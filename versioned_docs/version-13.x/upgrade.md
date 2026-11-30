@@ -644,7 +644,7 @@ pagination::simple-bootstrap-3
 **영향 가능성: 낮음**
 
 <!-- Global scopes removed inside a nested `where` closure now apply to the whole query. In previous versions, Laravel silently ignored them and still applied the scope to the outer query. This affects closures passed to `where`, `orWhere`, `whereNot`, and `orWhereNot` that call `withoutGlobalScope`, `withoutGlobalScopes`, or a local scope that removes a global scope, such as `onlyTrashed`: -->
-중첩된 `where` 클로저 안에서 제거한 전역 스코프는 이제 전체 쿼리에 적용됩니다. 이전 버전에서는 Laravel이 해당 제거를 조용히 무시하고 바깥 쿼리에 스코프를 계속 적용했습니다. 이 변경은 `withoutGlobalScope`, `withoutGlobalScopes` 또는 `onlyTrashed`처럼 전역 스코프를 제거하는 로컬 스코프를 호출하는 `where`, `orWhere`, `whereNot`, `orWhereNot`에 전달된 클로저에 영향을 줍니다.
+중첩된 `where` 클로저 안에서 전역 스코프를 제거하면 이제 전체 쿼리에서 해당 스코프가 제거됩니다. 이전 버전에서는 Laravel이 해당 제거를 조용히 무시하고 바깥 쿼리에 스코프를 계속 적용했습니다. 이 변경은 `withoutGlobalScope`, `withoutGlobalScopes` 또는 `onlyTrashed`처럼 전역 스코프를 제거하는 로컬 스코프를 호출하는 `where`, `orWhere`, `whereNot`, `orWhereNot`에 전달된 클로저에 영향을 줍니다.
 
 ```php
 User::where(function ($query) {

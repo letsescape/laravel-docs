@@ -1372,7 +1372,7 @@ Laravel이 최대 단계 수를 자동으로 계산할 때 이 속성은 복구�
 #### Handling Tool Failures
 
 <!-- When a tool throws an exception, the agent's run continues. The exception is reported to your application's exception handler, a `ToolFailed` [event](#events) is dispatched, and the model receives the failure as the tool's result, allowing it to explain what went wrong or try another approach. For example, if a tool throws an exception with the message "Order 1234 can no longer be refunded.", the model receives: -->
-도구에서 예외가 발생해도 에이전트 실행은 계속됩니다. 예외는 애플리케이션의 예외 핸들러에 전달되고 `ToolFailed` [event](#events)가 디스패치되며, 모델은 도구의 결과로 실패 내용을 전달받아 무엇이 잘못되었는지 설명하거나 다른 방법을 시도할 수 있습니다. 예를 들어 도구에서 "Order 1234는 더 이상 환불할 수 없습니다."라는 메시지와 함께 예외가 발생하면 모델은 다음 내용을 전달받습니다.
+도구에서 예외가 발생해도 에이전트 실행은 계속됩니다. 예외는 애플리케이션의 예외 핸들러에 전달되고 `ToolFailed` [event](#events)가 디스패치되며, 모델은 도구의 결과로 실패 내용을 전달받아 무엇이 잘못되었는지 설명하거나 다른 방법을 시도할 수 있습니다. 예를 들어 도구에서 "Order 1234 can no longer be refunded."라는 메시지와 함께 예외가 발생하면 모델은 다음 내용을 전달받습니다.
 
 ```text
 The tool call failed: Order 1234 can no longer be refunded.
@@ -3501,7 +3501,7 @@ $document->fileId;
 ```
 
 > [!NOTE]
-> 일반적으로 벡터 스토어에 이미 저장된 파일을 추가하면 반환된 문서 ID는 이전에 할당된 ID와 일치합니다. 하지만 일부 벡터 스토리지 프로바이더는 새로운 "문서 ID"를 반환할 수 있습니다. 따라서 나중에 참조할 수 있도록 두 ID를 모두 데이터베이스에 저장하는 것이 좋습니다.
+> 일반적으로 이미 저장된 파일을 벡터 스토어에 추가하면 반환된 문서 ID는 파일에 이전에 할당된 ID와 일치합니다. 하지만 일부 벡터 스토리지 프로바이더는 새로운 "문서 ID"를 반환할 수 있습니다. 따라서 나중에 참조할 수 있도록 두 ID를 모두 데이터베이스에 저장하는 것이 좋습니다.
 
 <!-- When adding a file to a Gemini store, Laravel waits for the import to finish so that the document is searchable once the call returns. A `Laravel\Ai\Exceptions\AiException` will be thrown if the import fails or exceeds five minutes, so you may wish to add Gemini files from a [queued job](/docs/13.x/queues). -->
 Gemini 스토어에 파일을 추가하면 Laravel은 호출이 반환된 후 문서를 검색할 수 있도록 가져오기가 완료될 때까지 기다립니다. 가져오기에 실패하거나 5분을 초과하면 `Laravel\Ai\Exceptions\AiException`이 발생하므로, [queued job](/docs/13.x/queues)에서 Gemini 파일을 추가하는 것이 좋습니다.
