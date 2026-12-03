@@ -26,7 +26,8 @@ const collections = [
       versions, stable: versions.find(v => v !== 'main')!}];
   }),
 ];
-const landings = ['/'];
+const landings = ['/', '/php/', '/rust/', '/go/', '/inertia/', '/php/ai/', '/php/ai/sdk/',
+  '/php/ai/boost/', '/php/ai/converse/', '/php/ai/agent-kit/', '/php/ai/mcp/'];
 type DocumentSource = {id: string; title?: string};
 const documents = new Map<string, Map<string, DocumentSource>>();
 const documentTargets = new Map<string, Map<string, string>>();

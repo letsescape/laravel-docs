@@ -1,0 +1,16 @@
+.fw-art > canvas { display: block; width: 100%; height: 100%; }
+.fw-art-php, .fw-art-inertia { background-color: #24221d; }
+.fw-art-rust { background-color: #0c0c0b; }
+.fw-art-go { background-color: #85894e; }
+.fw-art-go > canvas { height: calc(100% - 2.75rem); }
+.fw-trace-key {
+  display: flex; align-items: center; gap: clamp(6px, 1.2vw, 20px); height: 2.75rem;
+  padding-inline: clamp(8px, 3vw, 32px); border-top: 1px solid #ddddab44;
+  color: #eeefd1; font-family: monospace; font-size: clamp(7px, 1vw, 11px); line-height: 1.4;
+}
+.fw-trace-key span { display: inline-flex; gap: .5em; align-items: center; white-space: nowrap; }
+.fw-trace-key span::before { content: ''; display: block; width: 1.5em; height: .45em; background: #414424; }
+.fw-trace-key span:nth-child(2)::before { height: 1px; background: #d7d9b0; }
+.fw-trace-key span:nth-child(3)::before { background: #e9ebca; }
+.fw-trace-key span:nth-child(4)::before { height: 0; border-top: 1px dashed #ededca; background: none; }
+.fw-trace-key span:nth-child(5)::before { background: #62663b; }
