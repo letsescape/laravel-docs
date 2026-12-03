@@ -642,7 +642,7 @@ test.describe('Navbar — Localized homepage links', () => {
         const documentation = page.locator('.nav-mobile-submenu').getByRole('link', {name: 'Documentation', exact: true});
         await expect(documentation).toBeVisible();
         await documentation.press('Enter');
-        await expect(page).toHaveURL(new RegExp(`${prefix}/docs/${latestDocsVersion.replace('.', '\\.')}/?$`));
+        await expect(page).toHaveURL(new RegExp(`${prefix}${docsPath()}/?$`));
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('article')).toBeVisible();
         await expect(page.locator('.nav-mobile-overlay')).toHaveCount(0);
@@ -660,7 +660,7 @@ test.describe('Navbar — Localized homepage links', () => {
       await page.locator('.nav-mobile-hamburger').click();
       await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
       await page.locator('a.nav-mobile-menu-item', {hasText: 'Docs'}).press('Enter');
-      await expect(page).toHaveURL(new RegExp(`${prefix}/docs/${latestDocsVersion.replace('.', '\\.')}/?$`));
+      await expect(page).toHaveURL(new RegExp(`${prefix}${docsPath()}/?$`));
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('article')).toBeVisible();
       await expect(page.locator('.nav-mobile-overlay')).toHaveCount(0);
@@ -798,7 +798,7 @@ test.describe('Navbar — Localized homepage links', () => {
         }
 
         await docsLink.click();
-        await expect(page).toHaveURL(new RegExp(`${prefix}/docs/${latestDocsVersion.replace('.', '\\.')}/?$`));
+        await expect(page).toHaveURL(new RegExp(`${prefix}${docsPath()}/?$`));
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('article')).toBeVisible();
       });

@@ -12,7 +12,7 @@ function isDocumentToc(list: List): boolean {
 
 export default function documentTocPlugin(): Transformer<Root> {
   return (tree, file) => {
-    const nodes = tree.children.filter(node =>
+    const nodes = tree.children.filter(node => node.type !== 'yaml' &&
       !(node.type === 'html' && /^\s*<!--[\s\S]*-->\s*$/.test(node.value)));
     const [heading, list] = nodes;
     if (heading?.type !== 'heading' || heading.depth !== 1 ||

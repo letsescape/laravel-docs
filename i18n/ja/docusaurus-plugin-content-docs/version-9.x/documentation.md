@@ -195,4 +195,4 @@
     - [Socialite](/docs/9.x/socialite)
     - [Telescope](/docs/9.x/telescope)
     - [Valet](/docs/9.x/valet)
-- [API Documentation](https://api.laravel.com/docs/9.x)
+- [API Documentation](https://api.laravel.com/docs/9.x/)

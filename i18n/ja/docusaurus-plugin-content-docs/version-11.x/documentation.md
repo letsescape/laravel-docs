@@ -219,4 +219,4 @@
     - [Socialite](/docs/11.x/socialite)
     - [Telescope](/docs/11.x/telescope)
     - [Valet](/docs/11.x/valet)
-- [API Documentation](https://api.laravel.com/docs/11.x)
+- [API Documentation](https://api.laravel.com/docs/11.x/)

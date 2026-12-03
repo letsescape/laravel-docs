@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {docsPath, docsPathForVersion, latestDocsVersion, stableDocsVersions} from './utils/docs-version';
+import {docsPath, docsPathForVersion, docsVersionsForFramework, latestDocsVersion, stableDocsVersions, hasLocalDocs} from './utils/docs-version';
 
 const normalizePathname = (path: string): string =>
   path.length > 1 ? path.replace(/\/$/, '') : path;
@@ -73,7 +73,7 @@ test.describe('Docs rendering', () => {
     await expect(page.getByRole('heading', {level: 1})).toHaveText('ページが見つかりません');
     await page.waitForTimeout(3500);
     const original = new URL(page.url());
-    expect(normalizePathname(original.pathname)).toBe(`/ja${docsPath('verification-missing-page')}`);
+    expect(normalizePathname(original.pathname)).toBe('/ja/docs/verification-missing-page');
     expect(original.search).toBe('?check=1');
     expect(original.hash).toBe('#section');
   });
@@ -152,7 +152,7 @@ test.describe('Docs rendering', () => {
   test('sidebar labels stay in English while body text is localized', async ({page}) => {
     await page.goto(docsPath('collections'));
 
-    const sidebar = page.locator('.theme-doc-sidebar-container');
+    const sidebar = page.locator('.theme-doc-sidebar-container .menu__list').first();
     await expect(sidebar).toContainText('Getting Started');
     await expect(sidebar).toContainText('Collections');
     await expect(sidebar).not.toContainText(/[가-힣ぁ-んァ-ン一-龯]/);
@@ -218,6 +218,7 @@ test.describe('Docs rendering', () => {
   test('table of contents links point to rendered heading ids', async ({page}) => {
     await page.goto(docsPath());
 
+    await expect(page.locator('.table-of-contents a[href^="#"]').first()).toBeAttached();
     const brokenTocLinks = await page
       .locator('.table-of-contents a[href^="#"]')
       .evaluateAll((links) =>
@@ -237,6 +238,7 @@ test.describe('Docs rendering', () => {
     await page.goto(`${docsPath('upgrade')}#${upgradeAnchor}`);
 
     await expect(page.locator(`[id="${upgradeAnchor}"]`)).toBeVisible();
+    await expect(page.locator('.table-of-contents a[href^="#"]').first()).toBeAttached();
     const brokenTocLinks = await page
       .locator('.table-of-contents a[href^="#"]')
       .evaluateAll((links) =>
@@ -257,17 +259,70 @@ test.describe('Docs rendering', () => {
 
     await expect(page.getByRole('heading', {level: 1})).toContainText('Pulse');
 
-    const samplePath = 'sample';
-    await page.goto(`/docs/${samplePath}`);
-    await page.waitForURL(
-      (url) => normalizePathname(url.pathname) === docsPath(samplePath),
-    );
-    await page.waitForTimeout(3500);
-
-    expect(normalizePathname(new URL(page.url()).pathname)).toBe(
-      docsPath(samplePath),
-    );
   });
+
+  for (const {input, target, id} of [
+    {input: '/docs/', target: '/php/docs/installation/', id: 'meet-laravel'},
+    {input: '/docs/master/', target: '/php/docs/master/installation/', id: 'meet-laravel'},
+    {input: '/ja/docs/12.x/routing/', target: '/ja/php/docs/12.x/routing/', id: 'basic-routing'},
+    {input: `/php/docs/${latestDocsVersion}/routing/`, target: '/php/docs/routing/', id: 'basic-routing'},
+    {input: '/ja/php/docs/', target: '/ja/php/docs/installation/', id: 'meet-laravel'},
+  ]) {
+    test(`legacy ${input} preserves its query, locale and heading`, async ({page}) => {
+      const suffix = `?source=bookmark#${id}`;
+      await page.goto(input + suffix);
+      await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === target + suffix);
+      await expect(page.locator(`article [id="${id}"]`)).toBeInViewport();
+      await page.reload();
+      await expect(page.locator(`article [id="${id}"]`)).toBeInViewport();
+    });
+  }
+
+  for (const framework of ['rust', 'go'].filter(hasLocalDocs)) {
+    for (const prefix of ['', '/ja']) {
+      test(`${prefix || 'ko'} ${framework} mail illustration loads in HTML and public Markdown`, async ({page, request}) => {
+        const root = `${prefix}/${framework}/docs`;
+        await page.goto(root + '/mail/');
+        const picture = page.locator('article img[alt*="order-shipped"]');
+        await picture.scrollIntoViewIfNeeded();
+        await expect.poll(() => picture.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+        const rendered = await picture.evaluate(image => (image as HTMLImageElement).currentSrc);
+        const published = await request.get(root + '/0.x/mail.md');
+        expect(published.status()).toBe(200);
+        const markdown = await published.text();
+        const imageHref = markdown.match(/!\[[^\]]*\]\(([^)]+mail-order-shipped\.webp)\)/)?.[1];
+        expect(imageHref).toBe(root + '/0.x/images/mail-order-shipped.webp');
+        const linked = await request.get(imageHref!);
+        expect(linked.status()).toBe(200);
+        expect(linked.headers()['content-type']).toContain('image/webp');
+        const htmlAsset = await request.get(rendered);
+        expect(htmlAsset.status()).toBe(200);
+        expect(await htmlAsset.body()).toEqual(await linked.body());
+      });
+
+      test(`${prefix || 'ko'} ${framework} published versions keep their canonical URLs`, async ({page}) => {
+        const base = `${prefix}/${framework}/docs/`;
+        const versions = docsVersionsForFramework(framework);
+        const stable = versions.find(version => version !== 'main');
+        for (const version of versions) {
+          const target = base + (version === stable ? '' : version + '/') + 'routing/';
+          await page.goto(base + version + '/routing/');
+          await expect(page).toHaveURL(url => url.pathname === target);
+          await expect(page.locator('article h1')).toContainText('Routing');
+          await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href',
+            'https://laravel.chanhyung.kim' + target);
+          const missing = base + version + '/verification-missing-page/?via=bookmark#topic';
+          const response = await page.goto(missing);
+          expect(response?.status()).toBe(404);
+          await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+          await page.waitForTimeout(3500);
+          await expect(page.getByRole('heading', {level: 1})).toHaveText(
+            prefix ? 'ページが見つかりません' : '페이지를 찾을 수 없습니다.');
+          await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === missing);
+        }
+      });
+    }
+  }
 
   test('Japanese docs do not show the translation-in-progress banner', async ({page}) => {
     await page.goto('/ja/docs/13.x');

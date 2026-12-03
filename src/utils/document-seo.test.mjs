@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {addDocumentSeo} from './document-seo.mjs';
+import {documentSource, normalizeDocumentInput} from './document-input.mjs';
 
 const siteDir = '/fixture';
 const filePath = `${siteDir}/versioned_docs/version-13.x/routing.md`;
@@ -68,4 +69,40 @@ test('uses upgrade instructions instead of the preceding impact label', () => {
     const result = enrich(`# Upgrade Guide\n\n**${label}**\n\n의존성을 업데이트해야 합니다.`);
     assert.equal(result.frontMatter.description, '의존성을 업데이트해야 합니다.');
   }
+});
+test('document input owns installation routing independently of SEO metadata', () => {
+  for (const root of ['versioned_docs', 'rust_versioned_docs', 'go_versioned_docs',
+    'i18n/ja/docusaurus-plugin-content-docs', 'i18n/ko/docusaurus-plugin-content-docs-rust',
+    'i18n/ja/docusaurus-plugin-content-docs-go']) {
+    const filePath = `${siteDir}/${root}/version-0.x/installation.md`;
+    const result = {frontMatter: {slug: '/', title: 'Installation', description: 'Explicit'}, content: '# Installation'};
+    assert.equal(addDocumentSeo({siteDir, filePath, result}), result);
+    const normalized = normalizeDocumentInput({siteDir, filePath, result});
+    assert.equal(normalized.frontMatter.slug, '/installation');
+    assert.equal(result.frontMatter.slug, '/');
+    assert.equal(addDocumentSeo({siteDir, filePath, result: normalized}), normalized);
+    assert.equal(normalizeDocumentInput({siteDir, filePath, result: normalized}), normalized);
+    assert.equal(normalizeDocumentInput({siteDir, filePath: filePath + 'x', result}), result);
+    assert.equal(enrich(result.content, {slug: '/'}, filePath).frontMatter.slug, '/');
+  }
+});
+
+test('document identity shares locale and framework interpretation without admitting caches or unrelated inputs', () => {
+  assert.deepEqual(documentSource({siteDir, filePath: `${siteDir}/i18n/ja/docusaurus-plugin-content-docs-rust/version-main/nested/routing.md`}),
+    {framework: 'rust', locale: 'ja', version: 'main', id: 'nested/routing'});
+  assert.deepEqual(documentSource({siteDir, filePath: `${siteDir}/go_versioned_docs/version-0.x/routing.md`}),
+    {framework: 'go', locale: 'ko', version: '0.x', id: 'routing'});
+  assert.deepEqual(documentSource({siteDir, filePath: `${siteDir}/versioned_docs/version-13.x/routing.mdx`}),
+    {framework: 'php', locale: 'ko', version: '13.x', id: 'routing'});
+  for (const path of ['i18n/en/docusaurus-plugin-content-docs-rust/version-0.x/installation.md',
+    'versioned_docs/version-13.x/_partial.md', 'versioned_docs/version-13.x/origin/installation.md',
+    'versioned_docs/version-13.x/documentation.md', 'src/pages/installation.md', '../versioned_docs/version-13.x/installation.md']) {
+    const filePath = `${siteDir}/${path}`;
+    const result = {frontMatter: {slug: '/'}, content: '# Installation'};
+    assert.equal(documentSource({siteDir, filePath}), null);
+    assert.equal(normalizeDocumentInput({siteDir, filePath, result}), result);
+  }
+  const filePath = `${siteDir}/versioned_docs/version-13.x/routing.md`;
+  const result = {frontMatter: {slug: '/'}, content: '# Routing'};
+  assert.equal(normalizeDocumentInput({siteDir, filePath, result}), result);
 });

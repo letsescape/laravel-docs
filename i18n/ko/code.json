@@ -315,6 +315,12 @@
     "message": "검색 결과가 없습니다.",
     "description": "The paragraph for empty search result"
   },
+  "theme.SearchPage.failed": {
+    "message": "검색 결과를 불러오지 못했습니다."
+  },
+  "theme.SearchPage.retry": {
+    "message": "다시 시도"
+  },
   "theme.SearchPage.fetchingNewResults": {
     "message": "새로운 검색 결과를 불러오는 중입니다.",
     "description": "The paragraph for fetching new search results"

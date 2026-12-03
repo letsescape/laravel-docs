@@ -1,8 +1,9 @@
 import {test, expect} from '@playwright/test';
+import {load} from 'cheerio';
 import versions from '../versions.json';
+import {docsPath, docsPathForVersion, latestDocsVersion as stable} from './utils/docs-version';
 
 const host = 'https://laravel.chanhyung.kim';
-const stable = versions.find((version) => version !== 'master')!;
 
 for (const {locale, prefix, siteName, language} of [
   {locale: 'ko', prefix: '', siteName: 'Laravel 한국어 문서', language: '한국어 문서'},
@@ -16,15 +17,28 @@ for (const {locale, prefix, siteName, language} of [
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`^${host}${prefix}/?$`));
     const structured = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
       nodes.map((node) => JSON.parse(node.textContent ?? '{}')));
-    expect(structured.find((data) => data['@type'] === 'WebSite')).toMatchObject({name: 'Laravel Docs', url: `${host}/`});
-    const docsLink = page.locator('.hero-buttons a').first();
-    await expect(docsLink).toHaveAttribute('href', new RegExp(`^${prefix}/docs/${stable.replace('.', '\\.')}/?$`));
+    expect(structured).toEqual(locale === 'ko' ? [{
+      '@context': 'https://schema.org', '@type': 'WebSite', name: siteName,
+      alternateName: '라라벨 한국어 문서', url: `${host}/`,
+    }] : []);
+    const documentation = page.locator(`main a[href="${prefix}${docsPath()}"], main a[href="${prefix}${docsPath()}/"]`).first();
+    await expect(documentation).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    await page.evaluate(() => Reflect.set(window, '__schemaNavigationMarker', true));
+    await documentation.click();
+    const schemaTypes = () => page.locator('head script[type="application/ld+json"]').evaluateAll(nodes =>
+      nodes.map(node => JSON.parse(node.textContent!)['@type']));
+    await expect.poll(schemaTypes).toEqual(['BreadcrumbList']);
+    expect(await page.evaluate(() => Reflect.get(window, '__schemaNavigationMarker'))).toBe(true);
+    await page.goBack();
+    await expect.poll(schemaTypes).toEqual(locale === 'ko' ? ['WebSite'] : []);
   });
 
   for (const version of [...new Set([stable, versions.at(-1)!, 'master'])]) {
     test(`${locale} ${version} document metadata survives client navigation`, async ({page}) => {
-      await page.goto(`${prefix}/docs/${version}/routing/`);
-      const title = `Routing — Laravel ${version} ${language}`;
+      await page.goto(`${prefix}${docsPathForVersion(version, 'routing')}/`);
+      const topic = locale === 'ko' ? '라우팅 (Routing)' : 'Routing';
+      const title = `${topic} — Laravel ${version} ${language}`;
       await expect(page).toHaveTitle(title);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Routing');
@@ -34,17 +48,18 @@ for (const {locale, prefix, siteName, language} of [
       expect(description).not.toMatch(/^[-*]|Introduction/);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description!);
       await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', siteName);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}/docs/${version}/routing/`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}${docsPathForVersion(version, 'routing')}/`);
       await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
       await page.evaluate(() => Reflect.set(window, '__seoNavigationMarker', true));
-      await page.locator(`.theme-doc-markdown a[href^="${prefix}/docs/${version}/eloquent"][href$="#soft-deleting"]`).first().click();
-      const destinationTitle = `Eloquent: Getting Started — Laravel ${version} ${language}`;
+      await page.locator(`.theme-doc-markdown a[href^="${prefix}${docsPathForVersion(version, 'eloquent')}"][href$="#soft-deleting"]`).first().click();
+      const destinationTopic = locale === 'ko' ? 'Eloquent ORM 시작하기' : 'Eloquent: Getting Started';
+      const destinationTitle = `${destinationTopic} — Laravel ${version} ${language}`;
       await expect(page).toHaveTitle(destinationTitle);
       expect(await page.evaluate(() => Reflect.get(window, '__seoNavigationMarker'))).toBe(true);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Eloquent: Getting Started');
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Eloquent: Getting Started');
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}/docs/${version}/eloquent/`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}${docsPathForVersion(version, 'eloquent')}/`);
       await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', description!);
       const destinationDescription = await page.locator('meta[name="description"]').getAttribute('content');
       expect(destinationDescription).toContain('Eloquent');
@@ -54,10 +69,19 @@ for (const {locale, prefix, siteName, language} of [
     });
   }
 
+  test(`${locale} static 404 response excludes the error page from search`, async ({request}) => {
+    const response = await request.get(`${prefix}/404.html`);
+    expect(response.status()).toBe(200);
+    const $ = load(await response.text());
+    expect($('html').attr('lang')).toBe(locale);
+    expect($('head meta[name="robots"]').attr('content')).toBe('noindex, follow');
+    expect($('head link[rel="canonical"], head link[hreflang], head meta[property="og:url"]')).toHaveLength(0);
+  });
+
   test(`${locale} query page is noindex while search documentation remains indexable`, async ({page}) => {
     await page.goto(`${prefix}/q/?q=routing`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
-    await page.goto(`${prefix}/docs/${stable}/search/`);
+    await page.goto(`${prefix}${docsPath('search')}/`);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.locator('h1')).toHaveCount(1);
   });

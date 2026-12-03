@@ -1,13 +1,16 @@
 import React from 'react';
 import Head from '@docusaurus/Head';
+import {useLocation} from '@docusaurus/router';
 import Translate, {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import JsonLd from '@site/src/components/JsonLd';
 
 const TRANSLATION_IN_PROGRESS_LOCALES = new Set(['en']);
 
 function Root({children}: Readonly<{children: React.ReactNode}>): React.ReactElement {
   const {siteConfig, i18n} = useDocusaurusContext();
   const {currentLocale} = i18n;
+  const {pathname} = useLocation();
   const showTranslationBanner = TRANSLATION_IN_PROGRESS_LOCALES.has(currentLocale);
 
   const siteName = translate({
@@ -16,19 +19,18 @@ function Root({children}: Readonly<{children: React.ReactNode}>): React.ReactEle
     description: 'The localized Open Graph site name',
   });
 
-  const jsonLd = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'Laravel Docs',
-    url: new URL('/', siteConfig.url).href,
-  });
-
   return (
     <>
       <Head>
         <meta property="og:site_name" content={siteName} />
-        <script type="application/ld+json">{jsonLd}</script>
       </Head>
+      {pathname === '/' && <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: siteName,
+        alternateName: '라라벨 한국어 문서',
+        url: new URL('/', siteConfig.url).href,
+      }} />}
       {showTranslationBanner && (
         <div className="translation-banner" role="status">
           <Translate

@@ -49,12 +49,12 @@ assert.deepEqual(
   },
 );
 
-const processor = unified().use(remarkParse).use(replacePlaceholdersPlugin);
+const processor = unified().use(remarkParse).use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'});
 test('contribution email renders one visible link and preserves ordinary links', async () => {
   const markdown = '<a href="mailto:security@laravel.com">security@laravel.com</a> ' +
     'taylor@laravel.com [문서](https://laravel.com/docs)';
   const renderer = unified().use(remarkParse).use(remarkGfm)
-    .use(replacePlaceholdersPlugin).use(remarkRehype, {allowDangerousHtml: true}).use(rehypeRaw);
+    .use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'}).use(remarkRehype, {allowDangerousHtml: true}).use(rehypeRaw);
   const tree = await renderer.run(renderer.parse(markdown), {path: '/repo/versioned_docs/version-13.x/contributions.md'});
   const links = [];
   visit(tree, 'element', (node) => { if (node.tagName === 'a') links.push(node); });
@@ -85,8 +85,8 @@ test('renderer replaces version, installation, and stale links while preserving 
     });
     assert.equal(tree.children[0].children[0].value, 'Version 10.x');
     assert.deepEqual(links, [
-      '/docs/10.x/#installation',
-      '/docs/10.x/migrations#generating-migrations',
+      '/php/docs/10.x/installation/#installation',
+      '/php/docs/10.x/migrations/#generating-migrations',
       'https://example.com/docs/migrations#writing-migrations',
     ]);
     assert.deepEqual(code, ['{{version}}', '{{version}}\n[Example](#writing-migrations)']);
@@ -98,6 +98,16 @@ test('renderer retires a removed API link without losing its label', async () =>
     path: '/repo/versioned_docs/version-8.x/http-tests.md',
   });
   assert.deepEqual(tree.children[0].children, [{type: 'inlineCode', value: 'assertSimilarJson'}]);
+});
+
+test('renderer keeps version and link normalization for MDX document inputs', async () => {
+  const content = 'Version {{version}}\n\n[Routing](/docs/{{version}}/routing#parameters)\n\n`{{version}}`';
+  const tree = await processor.run(processor.parse(content), {
+    path: '/repo/versioned_docs/version-13.x/routing.mdx',
+  });
+  assert.equal(tree.children[0].children[0].value, 'Version 13.x');
+  assert.equal(tree.children[1].children[0].url, '/php/docs/routing/#parameters');
+  assert.equal(tree.children[2].children[0].value, '{{version}}');
 });
 
 test('renderer repairs the AI SDK schema link without changing the MCP schema link', async () => {
@@ -112,8 +122,8 @@ test('renderer repairs the AI SDK schema link without changing the MCP schema li
     const links = [];
     visit(tree, 'link', (node) => links.push(node.url));
     assert.deepEqual(links, [
-      '/docs/13.x/ai-sdk#tools',
-      '/docs/13.x/mcp#tool-input-schemas',
+      '/php/docs/ai-sdk/#tools',
+      '/php/docs/mcp/#tool-input-schemas',
     ]);
   }
 });

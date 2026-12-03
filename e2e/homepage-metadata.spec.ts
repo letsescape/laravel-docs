@@ -1,7 +1,5 @@
 import {test, expect} from '@playwright/test';
-import versions from '../versions.json';
-
-const stable = versions.find((version) => version !== 'master')!;
+import {docsPath} from './utils/docs-version';
 const siteUrl = 'https://laravel.chanhyung.kim';
 
 for (const {locale, prefix, language, heroTitle, docsLabel} of [
@@ -41,9 +39,9 @@ for (const {locale, prefix, language, heroTitle, docsLabel} of [
     }
     const docsLink = page.locator('.hero-buttons a').first();
     await expect(docsLink).toHaveText(docsLabel);
-    await expect(docsLink).toHaveAttribute('href', new RegExp(`^${prefix}/docs/${stable.replace('.', '\\.')}/?$`));
+    await expect(docsLink).toHaveAttribute('href', new RegExp(`^${prefix}${docsPath()}/?$`));
     await docsLink.click();
-    await expect(page).toHaveURL(new RegExp(`${prefix}/docs/${stable.replace('.', '\\.')}/?$`));
+    await expect(page).toHaveURL(new RegExp(`${prefix}${docsPath()}/?$`));
     await expect(page.locator('article')).toBeVisible();
     await page.goBack();
     await expect(page.locator('head title')).toHaveCount(1);

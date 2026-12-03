@@ -1,3 +1,4 @@
+import {canonicalPhpDocUrl} from './php-doc-url.mjs';
 import versions from '@site/versions.json';
 
 export const latestDocsVersion =
@@ -7,7 +8,5 @@ export const docsVersions = versions;
 
 export const docsPath = (slug = ''): string => {
   const normalizedSlug = slug.replace(/^\/+/, '').replace(/\/+$/, '');
-  return normalizedSlug
-    ? `/docs/${latestDocsVersion}/${normalizedSlug}`
-    : `/docs/${latestDocsVersion}`;
+  return canonicalPhpDocUrl(`/docs/${latestDocsVersion}/${normalizedSlug}`, latestDocsVersion);
 };

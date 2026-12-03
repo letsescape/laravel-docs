@@ -141,7 +141,7 @@ test.describe('Homepage — Desktop (1280px)', () => {
 
   test('H-4: 내부 문서 링크는 최신 안정 버전으로 연결', async ({page}) => {
     const docsLinks = await page
-      .locator('.homepage a[href^="/docs/"], .hp-footer a[href^="/docs/"], .nav-dropdowns-wrapper a[href^="/docs/"]')
+      .locator('.homepage a[href^="/php/docs/"], .hp-footer a[href^="/php/docs/"], .nav-dropdowns-wrapper a[href^="/php/docs/"]')
       .evaluateAll((links) =>
         links
           .map((link) => link.getAttribute('href'))

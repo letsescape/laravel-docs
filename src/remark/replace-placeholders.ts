@@ -3,21 +3,8 @@ import type {Transformer} from 'unified';
 import type {VFile} from 'vfile';
 import {visit} from 'unist-util-visit';
 
-import {staleLinkResolution} from '../utils/stale-links.mjs';
-
-/**
- * 파일 경로에서 버전 세그먼트 추출
- *
- * 예: ".../versioned_docs/version-11.x/mcp.md" → "11.x"
- */
-const VERSION_RE =
-  /(?:versioned_docs|docusaurus-plugin-content-docs)[/\\]version-([^/\\]+)[/\\]/;
-
-function extractVersion(filePath: string | undefined): string | null {
-  if (!filePath) return null;
-  const m = VERSION_RE.exec(filePath);
-  return m ? m[1] : null;
-}
+import {documentSource} from '../utils/document-input.mjs';
+import {replaceDocumentVersion, resolveDocumentLink} from '../utils/document-link-policy.mjs';
 
 /**
  * 폐기할 링크의 표시 텍스트 추출
@@ -39,35 +26,24 @@ function linkLabel(node: Link): string | null {
  *
  * 치환 규칙:
  * 1. `{{version}}` → 현재 파일이 속한 버전(예: `11.x`)
- * 2. `/docs/<version>/installation[#anchor]` → `/docs/<version>/[#anchor]`(번역본의 `installation.md`가 `slug: /`인 루트 페이지이므로 경로 보정)
+ * 2. PHP 문서 링크를 버전별 대표 경로로 변환
  * 3. 버전별 폐기 링크 → 레지스트리에 지정된 대체 링크, 일반 목차 텍스트 또는 링크 없는 인라인 코드
  *
  * - 코드 블록과 인라인 코드의 내용은 플레이스홀더 치환 대상에서 제외
  * - 사용자가 Laravel 코드 예제를 그대로 복사할 수 있도록 원형 보존
  */
-export default function replacePlaceholdersPlugin(): Transformer<Root> {
+export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
+  siteDir: string;
+  latestPhpVersion: string;
+}): Transformer<Root> {
   return (tree, file: VFile) => {
-    const version = extractVersion(file.path);
-    if (!version) return;
-
-    const applyText = (input: string): string =>
-      input.includes('{{version}}')
-        ? input.replaceAll('{{version}}', version)
-        : input;
-
-    // 링크 URL 보정: {{version}} 치환 + /installation 경로 → 루트
-    const applyUrl = (input: string): string => {
-      let out = applyText(input);
-      // /docs/<ver>/installation(#anchor)? → /docs/<ver>/(#anchor)?
-      out = out.replace(
-        /^(\/docs\/[^/]+\/)installation(#.*)?$/,
-        (_m, base: string, anchor = '') => `${base}${anchor}`,
-      );
-      return out;
-    };
+    if (!file.path) return;
+    const source = documentSource({siteDir, filePath: file.path});
+    if (!source) return;
+    const {framework, version} = source;
 
     visit(tree, 'text', (node: Text) => {
-      node.value = applyText(node.value);
+      node.value = replaceDocumentVersion(node.value, version);
     });
 
     const listParagraphs = new Set<Paragraph>();
@@ -88,12 +64,7 @@ export default function replacePlaceholdersPlugin(): Transformer<Root> {
 
     visit(tree, 'link', (node: Link, index, parent) => {
       if (!node.url) return;
-      const normalizedUrl = applyUrl(node.url);
-      const resolution = staleLinkResolution(normalizedUrl, version);
-      if (resolution === null) {
-        node.url = normalizedUrl;
-        return;
-      }
+      const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion});
       if (resolution.target !== null) {
         node.url = resolution.target;
         return;

@@ -59,8 +59,8 @@ test.describe('Document printing', () => {
   ]) {
     test(`links ${route} to its original Laravel document`, async ({page}) => {
       await page.goto(route);
-      await expect(page.locator('.docs-print-header a')).toHaveAttribute('href', `https://laravel.com/docs/${source}`);
-      await expect(page.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/docs/${source}`);
+      await expect(page.locator('.docs-print-header a')).toHaveAttribute('href', `https://laravel.com/php/docs/${source}`);
+      await expect(page.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/php/docs/${source}`);
       await page.emulateMedia({media: 'print'});
       await expect(page.locator('.docs-print-header')).toBeVisible();
       await expect(page.locator('.docs-print-header')).toContainText(route.startsWith('/ja') ? '日本語ドキュメント' : '한국어 문서');
@@ -99,7 +99,7 @@ test.describe('Document printing', () => {
     const firstQr = await page.locator('.docs-print-qr path').last().getAttribute('d');
     await page.locator('.pagination-nav__link--next').click();
     await expect(page.locator('.docs-print-qr path').last()).not.toHaveAttribute('d', firstQr!);
-    await expect(page.locator('.docs-print-header a')).not.toHaveAttribute('href', `https://laravel.com/docs/${latestDocsVersion}/configuration`);
+    await expect(page.locator('.docs-print-header a')).not.toHaveAttribute('href', `https://laravel.com/php/docs/${latestDocsVersion}/configuration`);
 
     await page.locator('.navbar__brand').click();
     await expect(page.locator('.homepage')).toBeVisible();

@@ -315,6 +315,12 @@
     "message": "検索結果が見つかりませんでした",
     "description": "The paragraph for empty search result"
   },
+  "theme.SearchPage.failed": {
+    "message": "検索結果を読み込めませんでした。"
+  },
+  "theme.SearchPage.retry": {
+    "message": "再試行"
+  },
   "theme.SearchPage.fetchingNewResults": {
     "message": "新しい検索結果を取得しています...",
     "description": "The paragraph for fetching new search results"
