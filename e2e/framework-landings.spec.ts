@@ -4,6 +4,42 @@ for (const [locale, prefix, label] of [
   ['ko', '', '페이지 섹션'],
   ['ja', '/ja', 'ページ内のセクション'],
 ]) {
+  for (const framework of ['php', 'rust', 'go', 'inertia']) {
+    test(`${locale} ${framework} artwork animates and stops with reduced motion`, async ({page}) => {
+      await page.setViewportSize({width: 1440, height: 900});
+      await page.goto(`${prefix}/${framework}/`);
+      const canvas = page.locator('.fw-page canvas');
+      await expect(canvas).toBeVisible();
+      const frame = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+      await expect.poll(() => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL())).not.toBe(frame);
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const still = await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+      await canvas.hover();
+      await page.waitForTimeout(250);
+      expect(await canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL()) === still).toBe(true);
+    });
+  }
+
+  test(`${locale} Inertia demos finish loading and replay on reentry`, async ({page}) => {
+    await page.goto(`${prefix}/inertia/`);
+    for (const [id, status] of [
+      ['inertia-routing', '200'], ['inertia-forms', '302'], ['inertia-ssr', 'hydrated'],
+      ['inertia-deferred', 'loaded'], ['inertia-infinite', 'page=4'],
+    ]) {
+      const demo = page.locator(`#${id} .fw-live-demo`);
+      await demo.scrollIntoViewIfNeeded();
+      await expect(demo.locator('.fw-preview-heading')).toContainText(status);
+      if (id === 'inertia-forms') await expect(demo.locator('progress')).toHaveAttribute('value', '100');
+      await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
+      await expect(demo.locator('.fw-preview-heading')).not.toContainText(status);
+    }
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await expect(page.locator('#inertia-forms .fw-preview-heading')).toContainText('302');
+    await expect(page.locator('#inertia-ssr .fw-preview-heading')).toContainText('hydrated');
+    await expect(page.locator('#inertia-deferred .fw-preview-heading')).toContainText('loaded');
+  });
+
   test(`${locale} framework command copy reflects success, failure, and recovery`, async ({page}) => {
     await page.addInitScript(() => {
       let attempts = 0;

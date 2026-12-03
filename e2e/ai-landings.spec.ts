@@ -3,6 +3,37 @@ import {expect, test} from '@playwright/test';
 for (const prefix of ['', '/ja']) {
   const locale = prefix ? 'ja' : 'ko';
 
+  for (const [route, count] of [['', 1], ['boost/', 1], ['converse/', 3], ['agent-kit/', 1]] as const) {
+    test(`${locale} AI ${route || 'overview'} scenes complete and respect reduced motion`, async ({page}) => {
+      await page.goto(`${prefix}/php/ai/${route}`);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      const scenes = page.locator('main [data-motion]');
+      await expect(scenes).toHaveCount(count);
+      for (const scene of await scenes.all()) {
+        await scene.scrollIntoViewIfNeeded();
+        await expect(scene).toHaveAttribute('data-motion', 'playing');
+        await expect.poll(() => scene.evaluate(el => el.getAnimations({subtree: true})
+          .every(animation => animation.playState === 'finished')), {timeout: 10000}).toBe(true);
+        const output = scene.locator('[class*="reveal"], [class*="stream"] > span[aria-hidden]');
+        expect(await output.count()).toBeGreaterThan(0);
+        for (const element of await output.all()) await expect(element).toHaveCSS('opacity', '1');
+      }
+      if (route === 'converse/') {
+        const frontend = page.locator('#converse-frontend');
+        await frontend.getByRole('button', {name: 'Vue', exact: true}).click();
+        await expect(frontend.locator('pre')).toContainText('v-slot');
+        await frontend.getByRole('button', {name: 'React', exact: true}).click();
+        await expect(frontend.locator('pre')).toContainText('messages.map');
+      }
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await page.reload();
+      for (const scene of await scenes.all()) {
+        await expect(scene).toHaveAttribute('data-motion', 'still');
+        expect(await scene.evaluate(el => el.getAnimations({subtree: true}).length)).toBe(0);
+      }
+    });
+  }
+
   test(`${locale} AI command copy reflects success, failure, and recovery`, async ({page}) => {
     await page.addInitScript(() => {
       let attempts = 0;
