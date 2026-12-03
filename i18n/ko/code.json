@@ -1,4 +1,10 @@
 {
+  "navbar.version.development": {
+    "message": "master (개발 버전)"
+  },
+  "navbar.version.label": {
+    "message": "문서 버전: {version}"
+  },
   "theme.ErrorPageContent.title": {
     "message": "페이지에 오류가 발생하였습니다.",
     "description": "The title of the fallback page when the page crashed"
@@ -195,7 +201,7 @@
     "description": "The first paragraph of the 404 page"
   },
   "theme.NotFound.p2": {
-    "message": "메인 페이지로 이동합니다.",
+    "message": "주소를 확인하거나 메인 페이지에서 다시 찾아보세요.",
     "description": "The 2nd paragraph of the 404 page"
   },
   "theme.NotFound.goHome": {

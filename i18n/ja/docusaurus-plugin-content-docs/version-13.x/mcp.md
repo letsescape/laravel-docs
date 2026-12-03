@@ -41,8 +41,10 @@
     - [App Tool Visibility](#app-tool-visibility)
     - [App Configuration](#app-configuration)
     - [Building Apps With Boost](#building-apps-with-boost)
+- [Skills](#skills)
 - [Metadata](#metadata)
 - [Icons](#icons)
+- [Client Capabilities](#client-capabilities)
 - [Authentication](#authentication)
     - [OAuth 2.1](#oauth)
     - [Sanctum](#sanctum)
@@ -63,7 +65,7 @@
 ## Introduction
 
 <!-- [Laravel MCP](https://github.com/laravel/mcp) provides a simple and elegant way for AI clients to interact with your Laravel application through the [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro). It offers an expressive, fluent interface for defining servers, tools, resources, and prompts that enable AI-powered interactions with your application. -->
-[Laravel MCP](https://github.com/laravel/mcp) は、AI クライアントが [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) を通じて Laravel アプリケーションと対話するためのシンプルかつエレガントな方法を提供します。サーバー、ツール、リソース、プロンプトを定義するための表現力豊かで流暢なインターフェイスを提供し、AI を活用したアプリケーションとの対話を可能にします。
+[Laravel MCP](https://github.com/laravel/mcp) は、AI クライアントが [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) を通じて Laravel アプリケーションと対話するためのシンプルかつエレガントな方法を提供します。サーバー、ツール、リソース、プロンプトを定義するための表現力豊かで Fluent なインターフェイスを提供し、AI を活用したアプリケーションとの対話を可能にします。
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -835,6 +837,48 @@ class CurrentWeatherTool extends Tool
 <!-- When using web-based servers, streaming responses automatically open an SSE (Server-Sent Events) stream, sending each yielded message as an event to the client. -->
 Web ベースのサーバーを使用する場合、ストリーミング応答は自動的に SSE (Server-Sent Events) ストリームを開き、生成された各メッセージをイベントとしてクライアントに送信します。
 
+<!-- To emit standard MCP progress notifications (`notifications/progress`), yield `Response::progress` from your generator. You may provide the current progress value along with optional `total` and `message` arguments: -->
+標準の MCP 進捗通知（`notifications/progress`）を送信するには、ジェネレータから `Response::progress` を yield します。現在の進捗値に加えて、任意で `total` と `message` 引数を指定できます。
+
+```php
+<?php
+
+namespace App\Mcp\Tools;
+
+use Generator;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Tool;
+
+class ImportFilesTool extends Tool
+{
+    /**
+     * Handle the tool request.
+     *
+     * @return \Generator<int, \Laravel\Mcp\Response>
+     */
+    public function handle(Request $request): Generator
+    {
+        $files = $request->array('files');
+
+        foreach ($files as $index => $file) {
+            yield Response::progress(
+                $index + 1,
+                total: count($files),
+                message: "Importing {$file}...",
+            );
+
+            $this->import($file);
+        }
+
+        yield Response::text('All files imported.');
+    }
+}
+```
+
+<!-- The server automatically attaches the request's `_meta.progressToken` to each progress notification. If the client did not include a `progressToken` with the request, progress notifications are omitted. -->
+サーバーは各進捗通知に、リクエストの `_meta.progressToken` を自動的に付与します。クライアントがリクエストに `progressToken` を含めなかった場合、進捗通知は送信されません。
+
 <a name="prompts"></a>
 <!-- ## Prompts -->
 ## Prompts
@@ -1055,7 +1099,7 @@ class DescribeWeatherPrompt extends Prompt
 ### Conditional Prompt Registration
 
 <!-- You may conditionally register prompts at runtime by implementing the `shouldRegister` method in your prompt class. This method allows you to determine whether a prompt should be available based on application state, configuration, or request parameters: -->
-プロンプト クラスに `shouldRegister` メソッドを実装することで、実行時にプロンプ​​トを条件付きで登録できます。この方法を使用すると、アプリケーションの状態、構成、または要求パラメーターに基づいてプロンプトを使用可能にするかどうかを決定できます。
+プロンプト クラスに `shouldRegister` メソッドを実装することで、実行時にプロンプトを条件付きで登録できます。この方法を使用すると、アプリケーションの状態、構成、または要求パラメーターに基づいてプロンプトを使用可能にするかどうかを決定できます。
 
 ```php
 <?php
@@ -1751,7 +1795,7 @@ class WeatherDashboardApp extends AppResource
 `Library` 列挙には、`Library::Tailwind` や `Library::Alpine` などの一般的なフロントエンド ライブラリ用の事前構成された CDN スクリプトが含まれており、それらの CDN オリジンは自動的に CSP にマージされます。 `Permission` 列挙型は、`Camera`、`Microphone`、`Geolocation`、`ClipboardWrite` などのブラウザー権限をカバーします。
 
 <!-- For computed or dynamic configuration, override the `appMeta` method on your resource using the fluent `AppMeta`, `Csp`, and `Permissions` builders from the `Laravel\Mcp\Server\Ui` namespace. -->
-計算構成または動的構成の場合は、`Laravel\Mcp\Server\Ui` 名前空間の流暢な `AppMeta`、`Csp`、および `Permissions` ビルダを使用して、リソースの `appMeta` メソッドをオーバーライドします。
+計算構成または動的構成の場合は、`Laravel\Mcp\Server\Ui` 名前空間の Fluent な `AppMeta`、`Csp`、および `Permissions` ビルダを使用して、リソースの `appMeta` メソッドをオーバーライドします。
 
 <a name="building-apps-with-boost"></a>
 <!-- ### Building Apps With Boost -->
@@ -1762,6 +1806,80 @@ Laravel MCP には、MCP アプリを構築するための専用の [Boost](/doc
 
 <!-- For the complete protocol reference, including the full client-side API and schema details, see the official [MCP Apps documentation](https://modelcontextprotocol.io/extensions/apps/overview). -->
 完全なクライアント側 API とスキーマの詳細を含む完全なプロトコル リファレンスについては、公式 [MCP Apps documentation](https://modelcontextprotocol.io/extensions/apps/overview) を参照してください。
+
+<a name="skills"></a>
+<!-- ## Skills -->
+## Skills
+
+<!-- Laravel MCP supports serving [Agent Skills](https://agentskills.io/specification) through the [MCP Skills extension](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills) (`io.modelcontextprotocol/skills`). Clients discover skills via `skills/list` and `skills/get` and read their files through `resources/read`. -->
+Laravel MCP では、[MCP Skills extension](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills)（`io.modelcontextprotocol/skills`）を通じて [Agent Skills](https://agentskills.io/specification) を提供できます。クライアントは `skills/list` と `skills/get` でスキルを検出し、`resources/read` でそのファイルを読み取ります。
+
+<!-- Each skill lives in a directory containing a `SKILL.md` file with YAML frontmatter (`name` matching the directory name, and `description`) along with any supporting files: -->
+各スキルは、YAML frontmatter（ディレクトリ名と一致する `name` と `description`）を含む `SKILL.md` ファイルと、必要に応じて補助ファイルを格納したディレクトリに配置します。
+
+```markdown
+---
+name: release-checklist
+description: Prepare a release using the bundled checklist.
+---
+
+# Release Checklist
+
+Read [the checklist](references/checklist.md) before preparing a release.
+```
+
+<!-- You may register skill directories directly on your server using the `$skills` property. Relative paths resolve from `resource_path()`, and defining `$skills` automatically advertises the skills extension and `resources` capability: -->
+`$skills` プロパティを使って、スキルのディレクトリをサーバーに直接登録できます。相対パスは `resource_path()` を基準に解決されます。また、`$skills` を定義すると、skills 拡張と `resources` capability が自動的に通知されます。
+
+```php
+use App\Mcp\Skills\ReleaseChecklist;
+use Laravel\Mcp\Server;
+
+class ProjectServer extends Server
+{
+    protected array $skills = [
+        'skills/house-style',
+        ReleaseChecklist::class,
+    ];
+}
+```
+
+<!-- When a skill needs conditional registration or a custom URI, scaffold a `Skill` class and `SKILL.md` file using the `make:mcp-skill` Artisan command: -->
+スキルを条件付きで登録したい場合やカスタム URI が必要な場合は、Artisan コマンド `make:mcp-skill` を使って `Skill` クラスと `SKILL.md` ファイルのひな形を作成します。
+
+```shell
+php artisan make:mcp-skill ReleaseChecklist
+```
+
+<!-- You may define a `shouldRegister` method (resolved through the container) to hide the skill from all skill and resource endpoints when it returns `false`, and use the `#[Uri]` attribute to customize its URI (defaulting to `skill://{name}/SKILL.md`): -->
+`shouldRegister` メソッド（コンテナ経由で解決されます）を定義すると、戻り値が `false` の場合に、すべてのスキルおよびリソースのエンドポイントからそのスキルを非表示にできます。また、`#[Uri]` 属性を使って URI を変更できます（デフォルトは `skill://{name}/SKILL.md` です）。
+
+```php
+<?php
+
+namespace App\Mcp\Skills;
+
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Uri;
+use Laravel\Mcp\Server\Skill;
+
+#[Uri('skill://engineering/release-checklist/SKILL.md')]
+class ReleaseChecklist extends Skill
+{
+    public function path(): string
+    {
+        return 'skills/release-checklist';
+    }
+
+    public function shouldRegister(Request $request): bool
+    {
+        return $request->user()?->can('prepare-releases') ?? false;
+    }
+}
+```
+
+<!-- Only `SKILL.md` appears in `resources/list`, while all supporting files in the directory are readable through `resources/read`. Dotfiles and symbolic links are skipped, and each skill is limited to 512 files and 16 MiB. -->
+`resources/list` に表示されるのは `SKILL.md` だけですが、ディレクトリ内の補助ファイルはすべて `resources/read` で読み取れます。ドットファイルとシンボリックリンクはスキップされ、各スキルのファイル数は 512 個、サイズは 16 MiB までに制限されます。
 
 <a name="metadata"></a>
 <!-- ## Metadata -->
@@ -1880,6 +1998,33 @@ class CurrentWeatherTool extends Tool
 
 </div>
 
+<a name="client-capabilities"></a>
+<!-- ## Client Capabilities -->
+## Client Capabilities
+
+<!-- MCP clients advertise their capabilities during initialization and include them on requests. Inside any tool, prompt, or resource handler, you may inspect whether the connected client declared a capability using the `clientSupports` method on the `Laravel\Mcp\Request` instance, using "dot" notation for nested capabilities: -->
+MCP クライアントは初期化時に自身のケイパビリティを通知し、リクエストにもその情報を含めます。ツール、プロンプト、リソースの各ハンドラ内では、`Laravel\Mcp\Request` インスタンスの `clientSupports` メソッドを使い、接続中のクライアントが特定のケイパビリティを宣言しているか確認できます。ネストされたケイパビリティは「ドット」記法で指定します。
+
+```php
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+
+/**
+ * Handle the tool request.
+ */
+public function handle(Request $request): Response
+{
+    if ($request->clientSupports('sampling.tools')) {
+        // ...
+    }
+
+    return Response::text('Done.');
+}
+```
+
+<!-- Capability objects declared as arrays (including empty objects such as `['sampling' => ['tools' => []]]`) evaluate to `true`. Boolean capability flags are returned as declared, so `['roots' => ['listChanged' => true]]` returns `true` for `roots.listChanged` while `['sampling' => ['enabled' => false]]` returns `false` for `sampling.enabled`. -->
+配列として宣言されたケイパビリティオブジェクトは、`['sampling' => ['tools' => []]]` のような空のオブジェクトも含め、`true` として評価されます。ブール値のケイパビリティフラグは宣言された値のまま返されるため、`['roots' => ['listChanged' => true]]` の場合、`roots.listChanged` は `true` を返し、`['sampling' => ['enabled' => false]]` の場合、`sampling.enabled` は `false` を返します。
+
 <a name="authentication"></a>
 <!-- ## Authentication -->
 ## Authentication
@@ -1891,7 +2036,7 @@ class CurrentWeatherTool extends Tool
 このセクションでは、外部の AI クライアントが**アプリケーションの MCP サーバー**にアクセスする方法を説明します。ユーザーの認証情報を使ってアプリケーションを別のサービスの MCP サーバーに接続する方法については、[client authentication](#client-authentication)を参照してください。
 
 <!-- There are two ways to authenticate access to your MCP server: simple, token based authentication via [Laravel Sanctum](/docs/13.x/sanctum) or any token which is passed via the `Authorization` HTTP header. Or, you may authenticate via OAuth using [Laravel Passport](/docs/13.x/passport). -->
-MCP サーバーへのアクセスを認証するには 2 つの方法があります。[Laravel Sanctum](/docs/13.x/sanctum) を介した単純なトークン ベースの認証、または `Authorization` HTTP ヘッダーを介して渡されるトークンです。または、[Laravel Passport](/docs/13.x/passport) を使用して OAuth 経由で認証することもできます。
+MCP サーバーへのアクセスを認証するには 2 つの方法があります。1 つは、[Laravel Sanctum](/docs/13.x/sanctum) または `Authorization` HTTP ヘッダーで渡す任意のトークンを使った、シンプルなトークンベースの認証です。もう 1 つは、[Laravel Passport](/docs/13.x/passport) を使った OAuth 認証です。
 
 <a name="oauth"></a>
 <!-- ### OAuth 2.1 -->
@@ -2039,6 +2184,9 @@ public function handle(Request $request): Response
     // ...
 }
 ```
+
+<!-- For guidance on securing MCP clients and servers, see the MCP [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices). -->
+MCP クライアントとサーバーのセキュリティ対策については、MCP の [Security Best Practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) を参照してください。
 
 <a name="client"></a>
 <!-- ## MCP Client -->
@@ -2480,6 +2628,15 @@ $response = WeatherServer::resource(...);
 $response = WeatherServer::actingAs($user)->tool(...);
 ```
 
+<!-- To simulate a client that advertises specific [client capabilities](#client-capabilities), chain the `withClientCapabilities` method before invoking a tool, prompt, resource, or completion. By default, the test client declares no capabilities: -->
+特定の [client capabilities](#client-capabilities) を通知するクライアントをシミュレートするには、ツール、プロンプト、リソース、または補完を呼び出す前に `withClientCapabilities` メソッドをチェーンします。デフォルトでは、テストクライアントは何のケイパビリティも宣言しません。
+
+```php
+$response = WeatherServer::withClientCapabilities([
+    'sampling' => ['tools' => []],
+])->tool(CurrentWeatherTool::class);
+```
+
 <!-- Once you receive the response, you may use various assertion methods to verify the content and status of the response. -->
 応答を受信したら、さまざまなアサーション メソッドを使用して、応答の内容とステータスを確認できます。
 
@@ -2497,6 +2654,55 @@ $response->assertOk();
 $response->assertSee('The current weather in New York City is 72°F and sunny.');
 ```
 
+<!-- For tools that return [structured content](#structured-responses), you may assert counts, values at specific paths, and the structure of the response: -->
+[structured content](#structured-responses) を返すツールでは、件数、特定のパスにある値、応答の構造をアサートできます。
+
+```php
+$response
+    ->assertStructuredContentCount(2, 'data')
+    ->assertStructuredContentPath('data.0.location', 'New York City')
+    ->assertStructuredContentPaths([
+        'data.0.temperature' => 72,
+        'data.1.temperature' => 68,
+    ])
+    ->assertStructuredContentStructure([
+        'data' => [
+            '*' => ['location', 'temperature'],
+        ],
+    ]);
+```
+
+<!-- Paths support "dot" notation. The `assertStructuredContentPath` method also accepts a closure to determine if the value passes a given truth test: -->
+パスには「ドット」記法を使えます。また、`assertStructuredContentPath` メソッドにはクロージャも渡せます。クロージャを使うと、値が指定した真偽条件を満たすかどうかを判定できます。
+
+```php
+$response->assertStructuredContentPath('data.0.temperature', fn (int $temperature): bool => $temperature > 70);
+```
+
+<!-- The following structured content assertions are available: -->
+次の構造化コンテンツのアサーションを使用できます。
+
+<!-- | Method | Description | | --- | --- | | `assertExactStructuredContent($data)` | Assert that the structured content matches the given array exactly. | | `assertSimilarStructuredContent($data)` | Assert that the structured content matches the given array, ignoring order. | | `assertStructuredContentCount($count, $key = null)` | Assert the number of items, optionally at a given key. | | `assertStructuredContentPath($path, $expect)` | Assert the value at a given path. | | `assertStructuredContentPaths($paths)` | Assert multiple path / value pairs. | | `assertStructuredContentPathCanonicalizing($path, $expect)` | Assert the values at a given path, ignoring order. | | `assertStructuredContentPathsCanonicalizing($paths)` | Assert multiple path / value pairs, ignoring order. | | `assertStructuredContentFragment($data)` | Assert that a fragment appears anywhere in the structured content. | | `assertStructuredContentFragments($data)` | Assert that each given fragment appears in the structured content. | | `assertStructuredContentMissing($data)` | Assert that a fragment does not appear in the structured content. | | `assertStructuredContentMissingExact($data)` | Assert that an exact fragment does not appear in the structured content. | | `assertStructuredContentMissingPath($path)` | Assert that a path does not exist. | | `assertStructuredContentMissingPaths($paths)` | Assert that multiple paths do not exist. | | `assertStructuredContentStructure($structure)` | Assert that the given keys exist, allowing additional keys. | | `assertExactStructuredContentStructure($structure)` | Assert that only the given keys exist. | | `assertStructuredContentIsArray($key = null)` | Assert that the structured content, optionally at a given key, is a JSON array. | | `assertStructuredContentIsObject($key = null)` | Assert that the structured content, optionally at a given key, is a JSON object. | -->
+| メソッド | 説明 |
+| --- | --- |
+| `assertExactStructuredContent($data)` | 構造化コンテンツが指定した配列と完全に一致することをアサートします。 |
+| `assertSimilarStructuredContent($data)` | 順序を無視して、構造化コンテンツが指定した配列と一致することをアサートします。 |
+| `assertStructuredContentCount($count, $key = null)` | 項目数をアサートします。必要に応じて、指定したキーの項目数を対象にできます。 |
+| `assertStructuredContentPath($path, $expect)` | 指定したパスの値をアサートします。 |
+| `assertStructuredContentPaths($paths)` | 複数のパスと値の組み合わせをアサートします。 |
+| `assertStructuredContentPathCanonicalizing($path, $expect)` | 順序を無視して、指定したパスの値をアサートします。 |
+| `assertStructuredContentPathsCanonicalizing($paths)` | 順序を無視して、複数のパスと値の組み合わせをアサートします。 |
+| `assertStructuredContentFragment($data)` | 構造化コンテンツ内のどこかに指定した断片が含まれることをアサートします。 |
+| `assertStructuredContentFragments($data)` | 指定した各断片が構造化コンテンツに含まれることをアサートします。 |
+| `assertStructuredContentMissing($data)` | 指定した断片が構造化コンテンツに含まれないことをアサートします。 |
+| `assertStructuredContentMissingExact($data)` | 指定した断片と完全に一致するものが構造化コンテンツに含まれないことをアサートします。 |
+| `assertStructuredContentMissingPath($path)` | 指定したパスが存在しないことをアサートします。 |
+| `assertStructuredContentMissingPaths($paths)` | 複数のパスが存在しないことをアサートします。 |
+| `assertStructuredContentStructure($structure)` | 追加のキーを許容しつつ、指定したキーが存在することをアサートします。 |
+| `assertExactStructuredContentStructure($structure)` | 指定したキーだけが存在することをアサートします。 |
+| `assertStructuredContentIsArray($key = null)` | 構造化コンテンツが JSON 配列であることをアサートします。必要に応じて、指定したキーの値を対象にできます。 |
+| `assertStructuredContentIsObject($key = null)` | 構造化コンテンツが JSON オブジェクトであることをアサートします。必要に応じて、指定したキーの値を対象にできます。 |
+
 <!-- You may assert that a response contains an error using the `assertHasErrors` method: -->
 `assertHasErrors` メソッドを使用して、応答にエラーが含まれていることをアサートできます。
 
@@ -2513,6 +2719,17 @@ $response->assertHasErrors([
 
 ```php
 $response->assertHasNoErrors();
+```
+
+<!-- To assert that a JSON-RPC error response carries a specific error code and, optionally, error `data`, use the `assertErrorCode` method: -->
+JSON-RPC エラー応答に特定のエラーコードと、必要に応じてエラー `data` が含まれていることをアサートするには、`assertErrorCode` メソッドを使用します。
+
+```php
+$response->assertErrorCode(-32602);
+
+$response->assertErrorCode(-32021, [
+    'requiredCapabilities' => ['sampling' => []],
+]);
 ```
 
 <!-- You may assert that a response contains specific metadata using the `assertName()`, `assertTitle()`, and `assertDescription()` methods: -->
@@ -2539,6 +2756,15 @@ $response->assertSentNotification('processing/progress', [
 ]);
 
 $response->assertNotificationCount(5);
+```
+
+<!-- For streaming tools that yield `Response::progress`, you may assert the emitted progress notifications using the `assertSentProgress` method: -->
+ストリーミングツールが `Response::progress` を yield する場合は、`assertSentProgress` メソッドを使って、送信された進捗通知を検証できます。
+
+```php
+$response
+    ->assertSentProgress(1, total: 2, message: 'Importing report.csv...')
+    ->assertSentProgress(2, total: 2);
 ```
 
 <!-- Finally, if you wish to inspect the raw response content, you may use the `dd` or `dump` methods to output the response for debugging purposes: -->

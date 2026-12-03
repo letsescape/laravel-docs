@@ -3,7 +3,7 @@ import type {Transformer} from 'unified';
 import type {VFile} from 'vfile';
 import {visit} from 'unist-util-visit';
 
-import {staleLinkResolution} from '../../scripts/stale-links.mjs';
+import {staleLinkResolution} from '../utils/stale-links.mjs';
 
 /**
  * 파일 경로에서 버전 세그먼트 추출
@@ -72,6 +72,17 @@ export default function replacePlaceholdersPlugin(): Transformer<Root> {
 
     const listParagraphs = new Set<Paragraph>();
     visit(tree, 'paragraph', (node, _index, parent) => {
+      let inHtmlAnchor = false;
+      node.children = node.children.flatMap((child) => {
+        if (child.type === 'html') {
+          if (/^<a(?:\s|>)/i.test(child.value)) {
+            inHtmlAnchor = !/<\/a\s*>$/i.test(child.value);
+          } else if (/^<\/a\s*>$/i.test(child.value)) {
+            inHtmlAnchor = false;
+          }
+        }
+        return inHtmlAnchor && child.type === 'link' ? child.children : [child];
+      });
       if (parent?.type === 'listItem') listParagraphs.add(node);
     });
 

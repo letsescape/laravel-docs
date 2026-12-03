@@ -33,7 +33,7 @@ function Notice(): ReactNode {
 
   return (
     <aside
-      className={styles.notice}
+      className={`theme-announcement-bar ${styles.notice}`}
       data-variant={announcement.variant}
       aria-label={text.label}>
       <div className={styles.content}>
@@ -67,7 +67,9 @@ function Notice(): ReactNode {
           className={styles.close}
           onClick={dismiss}
           aria-label={text.dismissLabel}>
-          <span aria-hidden="true">×</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+            <path d="m6 6 8 8M14 6l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
         </button>
       </div>
     </aside>

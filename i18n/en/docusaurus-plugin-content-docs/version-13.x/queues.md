@@ -117,6 +117,8 @@ php artisan migrate
 
 In order to use the `redis` queue driver, you should configure a Redis database connection in your `config/database.php` configuration file.
 
+If multiple instances of your application share a Redis server, each instance should use its own [key prefix](/docs/{{version}}/redis#key-prefixes) or Redis database. Otherwise, the queue worker of one instance may process jobs dispatched by another instance.
+
 > [!WARNING]
 > The `serializer` and `compression` Redis options are not supported by the `redis` queue driver.
 
@@ -1635,8 +1637,37 @@ public function retryUntil(): DateTime
 
 If both `retryUntil` and `tries` are defined, Laravel gives precedence to the `retryUntil` method.
 
+Alternatively, you may define a relative retry window using the `RetryFor` attribute on your job class:
+
+```php
+<?php
+
+namespace App\Jobs;
+
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\RetryFor;
+
+#[RetryFor(hours: 1)]
+class ProcessPodcast implements ShouldQueue
+{
+    use Queueable;
+}
+```
+
+The first argument specifies the duration in seconds, or you may pass named `minutes` and `hours` arguments:
+
+```php
+#[RetryFor(90)]
+#[RetryFor(minutes: 10)]
+#[RetryFor(hours: 4)]
+#[RetryFor(hours: 1, minutes: 30)]
+```
+
+If a `retryUntil` method or property is defined on the job class, it takes precedence over the `RetryFor` attribute.
+
 > [!NOTE]
-> You may also define a `Tries` attribute or `retryUntil` method on your [queued event listeners](/docs/{{version}}/events#queued-event-listeners) and [queued notifications](/docs/{{version}}/notifications#queueing-notifications).
+> You may also define a `Tries` or `RetryFor` attribute or `retryUntil` method on your [queued event listeners](/docs/{{version}}/events#queued-event-listeners) and [queued notifications](/docs/{{version}}/notifications#queueing-notifications).
 
 <a name="max-exceptions"></a>
 #### Max Exceptions
@@ -1982,6 +2013,30 @@ By default, the `release` method will release the job back onto the queue for im
 $this->release(10);
 
 $this->release(now()->plus(seconds: 10));
+```
+
+If your job defines a [backoff](#dealing-with-failed-jobs), you may use the `releaseUsingBackoff` method to release the job using the delay that its backoff specifies for the current attempt. When the backoff is an array and the job has been attempted more times than the array has values, the last value is used. If the job does not define a backoff, it is released for immediate processing:
+
+```php
+use Illuminate\Queue\Attributes\Backoff;
+
+#[Backoff([10, 30, 60])]
+class CheckPaymentStatus implements ShouldQueue
+{
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        if ($this->payment->isPending()) {
+            $this->releaseUsingBackoff();
+
+            return;
+        }
+
+        // ...
+    }
+}
 ```
 
 <a name="manually-failing-a-job"></a>

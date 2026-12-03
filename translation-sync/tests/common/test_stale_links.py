@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from sync.common.markdown import markdown_links
+from sync.common.markdown import markdown_links, mask_fenced_code_contents
 from sync.common.stale_links import (
     DEFAULT_STALE_LINK_REGISTRY,
     StaleLinkRegistryError,
@@ -141,7 +141,7 @@ class StaleLinkRegistryTests(unittest.TestCase):
 
         for version, version_documents in documents.items():
             for filename, body in version_documents.items():
-                for link in markdown_links(body):
+                for link in markdown_links(mask_fenced_code_contents(body)):
                     if link.image:
                         continue
                     resolves = _target_resolves(

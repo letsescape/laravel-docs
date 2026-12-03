@@ -1,4 +1,10 @@
 {
+  "navbar.version.development": {
+    "message": "master (開発版)"
+  },
+  "navbar.version.label": {
+    "message": "ドキュメントのバージョン: {version}"
+  },
   "theme.ErrorPageContent.title": {
     "message": "エラーが発生しました",
     "description": "The title of the fallback page when the page crashed"
@@ -195,7 +201,7 @@
     "description": "The first paragraph of the 404 page"
   },
   "theme.NotFound.p2": {
-    "message": "メインページに移動します。",
+    "message": "URLを確認するか、メインページから探してください。",
     "description": "The 2nd paragraph of the 404 page"
   },
   "theme.NotFound.goHome": {

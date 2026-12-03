@@ -131,6 +131,9 @@ php artisan migrate
 <!-- In order to use the `redis` queue driver, you should configure a Redis database connection in your `config/database.php` configuration file. -->
 `redis` 큐 드라이버를 사용하려면 `config/database.php` 설정 파일에서 Redis 데이터베이스 연결을 설정해야 합니다.
 
+<!-- If multiple instances of your application share a Redis server, each instance should use its own [key prefix](/docs/13.x/redis#key-prefixes) or Redis database. Otherwise, the queue worker of one instance may process jobs dispatched by another instance. -->
+애플리케이션 인스턴스 여러 개가 Redis 서버를 공유한다면 각 인스턴스는 자체 [key prefix](/docs/13.x/redis#key-prefixes) 또는 Redis 데이터베이스를 사용해야 합니다. 그렇지 않으면 한 인스턴스의 큐 워커가 다른 인스턴스에서 디스패치한 잡을 처리할 수 있습니다.
+
 > [!WARNING]
 > `redis` 큐 드라이버는 `serializer` 및 `compression` Redis 옵션을 지원하지 않습니다.
 
@@ -1806,8 +1809,40 @@ public function retryUntil(): DateTime
 <!-- If both `retryUntil` and `tries` are defined, Laravel gives precedence to the `retryUntil` method. -->
 `retryUntil`과 `tries`가 모두 정의되어 있으면 Laravel은 `retryUntil` 메서드를 우선합니다.
 
+<!-- Alternatively, you may define a relative retry window using the `RetryFor` attribute on your job class: -->
+또는 잡 클래스에 `RetryFor` 속성을 사용해 상대적인 재시도 기간을 정의할 수 있습니다.
+
+```php
+<?php
+
+namespace App\Jobs;
+
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Attributes\RetryFor;
+
+#[RetryFor(hours: 1)]
+class ProcessPodcast implements ShouldQueue
+{
+    use Queueable;
+}
+```
+
+<!-- The first argument specifies the duration in seconds, or you may pass named `minutes` and `hours` arguments: -->
+첫 번째 인수는 초 단위의 기간을 지정합니다. 또는 이름이 지정된 `minutes`와 `hours` 인수를 전달할 수 있습니다.
+
+```php
+#[RetryFor(90)]
+#[RetryFor(minutes: 10)]
+#[RetryFor(hours: 4)]
+#[RetryFor(hours: 1, minutes: 30)]
+```
+
+<!-- If a `retryUntil` method or property is defined on the job class, it takes precedence over the `RetryFor` attribute. -->
+잡 클래스에 `retryUntil` 메서드나 프로퍼티가 정의되어 있으면 `RetryFor` 속성보다 우선 적용됩니다.
+
 > [!NOTE]
-> [queued event listeners](/docs/13.x/events#queued-event-listeners)와 [queued notifications](/docs/13.x/notifications#queueing-notifications)에 `Tries` 속성을 정의하거나 `retryUntil` 메서드를 정의할 수도 있습니다.
+> [queued event listeners](/docs/13.x/events#queued-event-listeners)와 [queued notifications](/docs/13.x/notifications#queueing-notifications)에 `Tries` 또는 `RetryFor` 속성을 정의하거나 `retryUntil` 메서드를 정의할 수도 있습니다.
 
 <a name="max-exceptions"></a>
 <!-- #### Max Exceptions -->
@@ -2194,6 +2229,31 @@ public function handle(): void
 $this->release(10);
 
 $this->release(now()->plus(seconds: 10));
+```
+
+<!-- If your job defines a [backoff](#dealing-with-failed-jobs), you may use the `releaseUsingBackoff` method to release the job using the delay that its backoff specifies for the current attempt. When the backoff is an array and the job has been attempted more times than the array has values, the last value is used. If the job does not define a backoff, it is released for immediate processing: -->
+작업에 [backoff](#dealing-with-failed-jobs)를 정의했다면 `releaseUsingBackoff` 메서드를 사용해 현재 시도에 지정된 backoff 지연 시간만큼 작업을 다시 큐에 넣을 수 있습니다. backoff가 배열이고 작업의 시도 횟수가 배열의 값 개수보다 많으면 마지막 값을 사용합니다. 작업에 backoff가 정의되어 있지 않으면 즉시 처리되도록 작업을 다시 큐에 넣습니다.
+
+```php
+use Illuminate\Queue\Attributes\Backoff;
+
+#[Backoff([10, 30, 60])]
+class CheckPaymentStatus implements ShouldQueue
+{
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        if ($this->payment->isPending()) {
+            $this->releaseUsingBackoff();
+
+            return;
+        }
+
+        // ...
+    }
+}
 ```
 
 <a name="manually-failing-a-job"></a>

@@ -132,7 +132,7 @@ You may configure custom base URLs by adding a `url` parameter to your provider 
     'anthropic' => [
         'driver' => 'anthropic',
         'key' => env('ANTHROPIC_API_KEY'),
-        'url' => env('ANTHROPIC_BASE_URL'),
+        'url' => env('ANTHROPIC_URL'),
     ],
 ],
 ```
@@ -310,7 +310,7 @@ The AI SDK supports a variety of providers across its features. The following ta
 | STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
 | Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter |
 | Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
-| Classification | OpenAI, OpenAI Compatible, TypeSafe, OpenRouter |
+| Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter |
 | Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
 
 </div>
@@ -322,7 +322,7 @@ use Laravel\Ai\Enums\Lab;
 
 Lab::Anthropic;
 Lab::OpenAI;
-Lab::OpenAiCompatible;
+Lab::OpenAICompatible;
 Lab::Gemini;
 // ...
 ```
@@ -464,7 +464,17 @@ foreach ($response->steps as $step) {
 }
 ```
 
-> **Note:** The `raw` property is `null` when streaming a response, when using the Bedrock provider (which performs its API calls via the AWS SDK instead of an HTTP client), and on faked responses unless one is provided explicitly via `withRawResponse`.
+Image, transcription, embeddings, reranking, classification, and file responses expose the same `raw` property. For example, you may read the cost that OpenRouter reports for a request:
+
+```php
+use Laravel\Ai\Embeddings;
+
+$response = Embeddings::for(['Hello world'])->generate(provider: 'openrouter');
+
+$response->raw?->json('usage.cost');
+```
+
+> **Note:** The `raw` property is `null` when streaming a response, when using the Bedrock provider (which performs its API calls via the AWS SDK instead of an HTTP client), on embeddings that were entirely served from the [cache](#caching-embeddings), on serialized responses, and on faked responses unless one is provided explicitly via `withRawResponse`.
 
 <a name="conversation-context"></a>
 ### Conversation Context
@@ -1029,6 +1039,21 @@ Or, you can invoke an agent's `broadcastOnQueue` method to queue the agent opera
 );
 ```
 
+Each event is broadcast under its type, such as `stream_start`, `text_delta`, `tool_call`, `tool_result`, and `stream_end`. Errors returned by the provider are always broadcast as `error`, and the provider's own error code is available in the payload's `type` key. When a queued broadcast fails, a `stream_failed` event is broadcast so your frontend can stop waiting for the response. Since these are [custom broadcast names](/docs/{{version}}/broadcasting#broadcast-name), you should prefix them with a `.` when [listening with Laravel Echo](/docs/{{version}}/broadcasting#listening-for-events):
+
+```js
+Echo.channel('channel-name')
+    .listen('.text_delta', (event) => {
+        // event.delta...
+    })
+    .listen('.error', (event) => {
+        // event.type, event.message...
+    })
+    .listen('.stream_failed', (event) => {
+        // ...
+    });
+```
+
 <a name="skipping-oversized-events"></a>
 #### Skipping Oversized Events
 
@@ -1210,6 +1235,17 @@ class SupportAgent implements Agent, HasTools
 ```
 
 When Laravel derives the maximum number of steps automatically, this attribute adds one step for the repaired call. Explicit `MaxSteps` limits are unchanged.
+
+<a name="handling-tool-failures"></a>
+#### Handling Tool Failures
+
+When a tool throws an exception, the agent's run continues. The exception is reported to your application's exception handler, a `ToolFailed` [event](#events) is dispatched, and the model receives the failure as the tool's result, allowing it to explain what went wrong or try another approach. For example, if a tool throws an exception with the message "Order 1234 can no longer be refunded.", the model receives:
+
+```text
+The tool call failed: Order 1234 can no longer be refunded.
+```
+
+The failed result is available through the response's `toolResults`, and streamed responses emit it as a failed `tool_result` event. [Sub-agents](#sub-agents) used as tools are handled the same way when they throw.
 
 <a name="similarity-search"></a>
 #### Similarity Search
@@ -1688,7 +1724,7 @@ foreach ($stream as $event) {
 }
 ```
 
-Response values such as `text`, `usage`, and `toolResults` ignore preliminary events. The [Vercel protocol](#stream-protocols) renders them as native streaming tool output, so `useChat` displays the progress without any custom code, while the AG-UI protocol reports them as activity snapshots. The completed response's text, reasoning, citations, and usage include those of the sub-agent.
+Response values such as `text`, `usage`, and `toolResults` ignore preliminary events. The [Vercel protocol](#stream-protocols) renders them as native streaming tool output, so `useChat` displays the progress without any custom code, while the AG-UI protocol reports them as activity snapshots. The sub-agent's final text becomes the tool call's result, which is available through the completed response's `toolResults`. The completed response's `text`, `reasoning`, `citations`, and `usage` only include the parent agent's own output. To track the usage of a sub-agent, you may listen for the `AgentStreamed` [event](#events) and compare the event's `prompt->parentInvocationId` with the parent response's `invocationId`.
 
 <a name="middleware"></a>
 ### Middleware
@@ -2190,7 +2226,7 @@ $response = (new FileAssistant)
     ]));
 ```
 
-> [!IMPORTANT]
+> [!WARNING]
 > Paused turns are matched by their conversation and pending tool calls, not by the participant that paused them. Therefore, your application should authorize access to the conversation before resuming it, as demonstrated in the [complete approval flow](#complete-approval-flow), or verify access using the conversation store's `conversationBelongsTo` method.
 
 The boolean values `true` and `false` may be used as shorthand for approval and rejection. Every pending tool call must receive a decision. Unknown, missing, or previously resolved tool call IDs will cause an `ApprovalMismatchException` to be thrown. You may provide a default for calls without an explicit decision using the `approveRemaining` or `rejectRemaining` methods:
@@ -2348,7 +2384,7 @@ $response->firstImage();    // The first generated image...
 Generated images may be easily stored on the default disk configured in your application's `config/filesystems.php` configuration file:
 
 ```php
-$image = Image::of('A donut sitting on the kitchen counter');
+$image = Image::of('A donut sitting on the kitchen counter')->generate();
 
 $path = $image->store();
 $path = $image->storeAs('image.jpg');
@@ -2566,7 +2602,6 @@ Image::fromUpload($request->file('photo'));
 
 Audio::fromPath('/home/laravel/clip.mp3');
 Audio::fromStorage('clip.mp3');
-Audio::fromUpload($request->file('clip.mp3'));
 
 Video::fromPath('/home/laravel/video.mp4');
 Video::fromStorage('video.mp4');
@@ -2839,7 +2874,7 @@ $result->meta->provider;
 <a name="classifying-images"></a>
 ### Classifying Images
 
-When using the OpenAI, OpenAI-compatible, TypeSafe, or OpenRouter providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments):
+When using the OpenAI, OpenAI-compatible, Gemini, TypeSafe, or OpenRouter providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments):
 
 ```php
 use Laravel\Ai\Classification;
@@ -3411,7 +3446,9 @@ Image::assertGenerated(function (ImagePrompt $prompt) {
     return $prompt->contains('sunset') && $prompt->isLandscape();
 });
 
-Image::assertNotGenerated('Missing prompt');
+Image::assertNotGenerated(
+    fn (ImagePrompt $prompt) => $prompt->contains('Missing prompt')
+);
 
 Image::assertNothingGenerated();
 ```
@@ -3423,7 +3460,9 @@ Image::assertQueued(
     fn (QueuedImagePrompt $prompt) => $prompt->contains('sunset')
 );
 
-Image::assertNotQueued('Missing prompt');
+Image::assertNotQueued(
+    fn (QueuedImagePrompt $prompt) => $prompt->contains('Missing prompt')
+);
 
 Image::assertNothingQueued();
 ```
@@ -3466,7 +3505,9 @@ Audio::assertGenerated(function (AudioPrompt $prompt) {
     return $prompt->contains('Hello') && $prompt->isFemale();
 });
 
-Audio::assertNotGenerated('Missing prompt');
+Audio::assertNotGenerated(
+    fn (AudioPrompt $prompt) => $prompt->contains('Missing prompt')
+);
 
 Audio::assertNothingGenerated();
 ```
@@ -3478,7 +3519,9 @@ Audio::assertQueued(
     fn (QueuedAudioPrompt $prompt) => $prompt->contains('Hello')
 );
 
-Audio::assertNotQueued('Missing prompt');
+Audio::assertNotQueued(
+    fn (QueuedAudioPrompt $prompt) => $prompt->contains('Missing prompt')
+);
 
 Audio::assertNothingQueued();
 ```

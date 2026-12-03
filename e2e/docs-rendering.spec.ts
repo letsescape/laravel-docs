@@ -19,6 +19,89 @@ test.describe('Docs rendering', () => {
     await expect(page.getByRole('heading', {level: 1})).toContainText('Installation');
   });
 
+  test('preview serves document HEAD requests and static assets', async ({request}) => {
+    const document = await request.head(`${docsPath()}/`);
+    expect(document.status()).toBe(200);
+    expect(document.headers()['content-type']).toContain('text/html');
+    expect(await document.body()).toHaveLength(0);
+
+    const asset = await request.get('/img/favicon.png');
+    expect(asset.status()).toBe(200);
+    expect(asset.headers()['content-type']).toContain('image/png');
+    expect((await asset.body()).length).toBeGreaterThan(0);
+  });
+
+  test('preview returns the built 404 page for a missing path', async ({request}) => {
+    const response = await request.get('/preview-test-missing-page/');
+    expect(response.status()).toBe(404);
+    expect(response.headers()['content-type']).toContain('text/html');
+    expect(await response.text()).toContain('Laravel');
+  });
+
+  for (const {locale, prefix, title, homeLabel} of [
+    {locale: 'ko', prefix: '', title: '페이지를 찾을 수 없습니다.', homeLabel: '메인 페이지로 이동 →'},
+    {locale: 'ja', prefix: '/ja', title: 'ページが見つかりません', homeLabel: 'メインページへ移動 →'},
+  ]) {
+    test(`${locale} missing page keeps its locale and returns to its homepage`, async ({page}) => {
+      const path = `${prefix}/verification-missing-page/?check=1#section`;
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(title);
+      await expect(page.getByRole('link', {name: homeLabel})).toHaveAttribute('href', `${prefix}/`);
+      await expect(page).toHaveURL((url) => `${url.pathname}${url.search}${url.hash}` === path);
+      await page.waitForURL((url) => url.pathname === `${prefix}/`);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    });
+
+    test(`${locale} missing versioned document preserves its address and 404 page`, async ({page}) => {
+      const path = `${prefix}/docs/11.x/verification-missing-page/?check=1#section`;
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(title);
+      await page.waitForTimeout(3500);
+      const original = new URL(page.url());
+      expect(`${original.pathname}${original.search}${original.hash}`).toBe(path);
+      await expect(page.getByRole('heading', {level: 1})).toHaveText(title);
+    });
+  }
+
+  test('Japanese missing unversioned document keeps its query and fragment', async ({page}) => {
+    await page.goto('/ja/docs/verification-missing-page/?check=1#section');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.getByRole('heading', {level: 1})).toHaveText('ページが見つかりません');
+    await page.waitForTimeout(3500);
+    const original = new URL(page.url());
+    expect(normalizePathname(original.pathname)).toBe(`/ja${docsPath('verification-missing-page')}`);
+    expect(original.search).toBe('?check=1');
+    expect(original.hash).toBe('#section');
+  });
+
+  test('404 return paths cannot leave the locale or use malformed URLs', async ({page}) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    for (const [path, target] of [
+      ['/404.html?from=%2F%2Fexample.com%2F', '/'],
+      ['/404.html?from=%2F%2F%5B', '/'],
+      ['/ja/404.html?from=%2Fja%2F..%2Fdocs%2F11.x%2Fmissing%2F', '/ja/'],
+    ]) {
+      await page.goto(path);
+      const origin = new URL(page.url()).origin;
+      await page.waitForURL((url) => url.pathname === target);
+      expect(new URL(page.url()).origin).toBe(origin);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('preview survives malformed request paths and Host headers', async ({request}) => {
+    const malformedPath = await request.get('/%E0%A4%A');
+    expect(malformedPath.status()).toBe(400);
+    const malformedHost = await request.get('/', {headers: {host: '['}});
+    expect(malformedHost.status()).toBe(400);
+    expect((await request.get('/')).status()).toBe(200);
+  });
+
   test('collections page renders Laravel-specific HTML, anchors, and admonitions', async ({page}) => {
     await page.goto(docsPath('collections'));
 
@@ -102,6 +185,35 @@ test.describe('Docs rendering', () => {
     expect(box!.y).toBeGreaterThanOrEqual(0);
     expect(box!.y).toBeLessThan(220);
   });
+
+  for (const locale of ['', '/ja']) {
+    test(`${locale || 'ko'} repeated validation headings have distinct working permalinks`, async ({page}) => {
+      await page.goto(`${locale}${docsPath('validation')}`);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      await page.evaluate(() => document.fonts.ready);
+
+      const headings = page.getByRole('heading', {
+        level: 4,
+        name: 'Stopping on First Validation Failure',
+      });
+      await expect(headings).toHaveCount(2);
+      const ids = await headings.evaluateAll((elements) => elements.map((element) => element.id));
+      expect(ids[0]).toBe('stopping-on-first-validation-failure');
+      expect(ids[1]).not.toBe('');
+      expect(ids[1]).not.toBe(ids[0]);
+      for (const id of ids) {
+        await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
+      }
+
+      const secondHeading = headings.nth(1);
+      await secondHeading.locator('.hash-link').click();
+      await expect(page).toHaveURL((url) => url.hash === `#${ids[1]}`);
+      await expect.poll(() => secondHeading.evaluate((element) => element.getBoundingClientRect().top))
+        .toBeLessThan(220);
+      expect((await secondHeading.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+      expect((await headings.first().boundingBox())!.y).toBeLessThan(0);
+    });
+  }
 
   test('table of contents links point to rendered heading ids', async ({page}) => {
     await page.goto(docsPath());

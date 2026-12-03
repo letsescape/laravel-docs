@@ -72,6 +72,7 @@ PHP, Laravel 생태계, Docusaurus Markdown/MDX 구조, 한국어 기술 문서 
 - Markdown 링크의 대상 URL, path, query string, fragment는 수정하지 않습니다.
 - Markdown 링크는 `[`, `]`, `(`, `)`, 표시 텍스트, 대상을 포함한 문법 전체를 원문과 문자 단위로 유지합니다. 링크 대상을 추측해 확장하거나 다른 경로로 바꾸지 않습니다. 예를 들어 `[atomic locks](#atomic-locks)`를 `[atomic locks](/docs/{{version}}/cache#atomic-locks)`로 바꾸면 안 됩니다.
 - 링크 앞뒤의 한국어 문장은 자연스럽게 연결하고, 필요한 조사는 링크 뒤에 붙입니다.
+  링크 표시 텍스트가 동작이나 조건을 설명하면, 그 의미를 한국어 본문에도 명시하고 원문 링크를 곁들입니다.
   예: `[facade](/docs/{{version}}/facades)는 ...`
 - `documentation.md`의 category/doc label과 사이드바 label은 영어 원문을 그대로 둡니다.
 - `documentation.md`와 사이드바 항목 순서를 임의로 바꾸거나 알파벳순으로 정렬하지 않습니다.
@@ -194,6 +195,9 @@ heading, 문서 제목, 링크 label, 사이드바 label, navigation label, 코�
 - 기술 정확성이 자연스러움보다 우선합니다.
 - 원문의 조건, 예외, 제한, 버전 정보, 순서, 인과관계, 강도 표현을 보존합니다.
 - `may`, `can`, `must`, `should`, `required`, `optional`, `typically`, `recommended`, `deprecated`의 강도를 흐리지 않습니다.
+- `may not`은 문맥에 따라 금지와 가능성의 부정을 구분합니다. 이름 중복처럼 허용되지 않는 조건을 설명할 때는 `~해서는 안 됩니다`로 옮기고, `~하지 않을 수 있습니다`로 약화하지 않습니다.
+- 수치 범위의 경계 포함 여부를 보존합니다. `more than`과 `less than`은 초과와 미만이며, `at least`와 `at most`는 이상과 이하입니다. 원문 설명과 코드 예제가 다르더라도 번역 과정에서 임의로 일치시키지 않습니다.
+- 복합 기술 용어는 단어별 사전 뜻보다 기술적 의미를 우선합니다. 예를 들어 `fluent` API는 플루언트 API, `SSL termination`은 SSL 종단 처리, `translation layer`는 변환 계층으로 옮깁니다.
 - 영어 관사와 대명사인 `the`, `this`, `your`, `we`, `you`는 한국어에서 의미가 모호해지지 않으면 생략합니다.
 - 영어식 수동태, 명사화, 관계절, 무생물 주어 직역은 의미가 바뀌지 않는 범위에서 한국어다운 문장으로 옮깁니다.
 - 번역투와 AI 문체를 줄이되, 원문을 새로 쓰거나 의미를 넓히지 않습니다.

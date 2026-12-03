@@ -34,6 +34,7 @@
     - [Global Scopes](#global-scopes)
     - [Local Scopes](#local-scopes)
     - [Pending Attributes](#pending-attributes)
+    - [After Query Callbacks](#after-query-callbacks)
 - [Comparing Models](#comparing-models)
 - [Events](#events)
     - [Using Closures](#events-using-closures)
@@ -719,6 +720,27 @@ $flight = Flight::where('legs', '>', 3)->firstOr(function () {
 });
 ```
 
+<a name="retrieving-single-column-values"></a>
+#### Retrieving Single Column Values
+
+If you don't need an entire model, you may retrieve the value of a single column from the first model matching the query using the `value` method. If no matching model is found, `null` is returned:
+
+```php
+$name = Flight::where('active', 1)->value('name');
+```
+
+The `valueOrFail` method behaves like `value`; however, if no result is found, an `Illuminate\Database\Eloquent\ModelNotFoundException` will be thrown:
+
+```php
+$name = Flight::where('active', 1)->valueOrFail('name');
+```
+
+The `soleValue` method retrieves the column's value only if exactly one model matches the query. If no result is found, an `Illuminate\Database\Eloquent\ModelNotFoundException` will be thrown. If more than one model matches, an `Illuminate\Database\MultipleRecordsFoundException` will be thrown:
+
+```php
+$name = Flight::where('number', 'FR 900')->soleValue('name');
+```
+
 <a name="not-found-exceptions"></a>
 #### Not Found Exceptions
 
@@ -1157,7 +1179,7 @@ If you are utilizing [soft deleting models](#soft-deleting), you may permanently
 Flight::forceDestroy(1);
 ```
 
-> [!WARNING]
+> [!NOTE]
 > The `destroy` method loads each model individually and calls the `delete` method so that the `deleting` and `deleted` events are properly dispatched for each model.
 
 <a name="deleting-models-using-queries"></a>
@@ -1730,6 +1752,22 @@ To instruct the `withAttributes` method to not add `where` conditions to the que
 $query->withAttributes([
     'hidden' => true,
 ], asConditions: false);
+```
+
+<a name="after-query-callbacks"></a>
+### After Query Callbacks
+
+The `afterQuery` method allows you to register a closure that will be invoked with the results of the query after it has been executed. This is particularly useful within [local scopes](#local-scopes), as it allows the scope to modify the models it retrieves:
+
+```php
+#[Scope]
+protected function matching(Builder $query, string $term): void
+{
+    // Add a blog post excerpt property on each Post in the resulting collection...
+    $query->whereFullText('body', $term)->afterQuery(function (Collection $posts) use ($term) {
+        $posts->each(fn (Post $post) => $post->excerpt = Str::excerpt($post->body, $term));
+    });
+}
 ```
 
 <a name="comparing-models"></a>

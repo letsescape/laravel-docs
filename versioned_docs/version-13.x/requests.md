@@ -231,8 +231,8 @@ if ($request->hasHeader('X-Header-Name')) {
 }
 ```
 
-<!-- For convenience, the `bearerToken` method may be used to retrieve a bearer token from the `Authorization` header. If no such header is present, an empty string will be returned: -->
-편의를 위해 `bearerToken` 메서드를 사용하여 `Authorization` 헤더에서 Bearer 토큰을 조회할 수 있습니다. 해당 헤더가 없으면 빈 문자열이 반환됩니다.
+<!-- For convenience, the `bearerToken` method may be used to retrieve a bearer token from the `Authorization` header. If no token is present, `null` will be returned: -->
+편의를 위해 `bearerToken` 메서드를 사용하여 `Authorization` 헤더에서 베어러 토큰을 조회할 수 있습니다. 토큰이 없으면 `null`이 반환됩니다:
 
 ```php
 $token = $request->bearerToken();
@@ -332,7 +332,7 @@ Route::get('/', function (ServerRequestInterface $request) {
 ```
 
 > [!NOTE]
-> 라우트나 컨트롤러에서 PSR-7 응답 인스턴스를 반환하면, 프레임워크가 이를 자동으로 Laravel 응답 인스턴스로 다시 변환하여 표시합니다.
+> 라우트나 컨트롤러에서 PSR-7 응답 인스턴스를 반환하면 Laravel 응답 인스턴스로 자동 변환되어 프레임워크에서 표시됩니다.
 
 <a name="input"></a>
 <!-- ## Input -->
@@ -460,6 +460,7 @@ $name = $request->string('name')->trim();
 ```php
 $perPage = $request->integer('per_page');
 ```
+
 <a name="retrieving-boolean-input-values"></a>
 <!-- #### Retrieving Boolean Input Values -->
 #### Retrieving Boolean Input Values
@@ -470,6 +471,26 @@ $perPage = $request->integer('per_page');
 ```php
 $archived = $request->boolean('archived');
 ```
+
+<a name="retrieving-input-values-strictly"></a>
+<!-- #### Retrieving Input Values Strictly -->
+#### Retrieving Input Values Strictly
+
+<!-- The `string`, `integer`, `float`, and `boolean` methods cast whatever input they receive. For example, `?count=abc` is cast to `0` by the `integer` method, while `?name[]=taylor` causes the `string` method to trigger an "Array to string conversion" error. If you would rather receive the default value when the input does not have the expected type, you may pass `strict: true` to these methods: -->
+`string`, `integer`, `float`, `boolean` 메서드는 입력받은 값을 모두 형 변환합니다. 예를 들어 `integer` 메서드는 `?count=abc`를 `0`으로 변환하지만, `?name[]=taylor`를 입력하면 `string` 메서드에서 "Array to string conversion" 오류가 발생합니다. 입력값의 타입이 예상한 타입과 다를 때 기본값을 받으려면 이 메서드에 `strict: true`를 전달하면 됩니다.
+
+```php
+$count = $request->integer('count', 5, strict: true);
+
+$price = $request->float('price', strict: true);
+
+$name = $request->string('name', 'Guest', strict: true);
+
+$archived = $request->boolean('archived', strict: true);
+```
+
+<!-- When strict, the `integer` and `float` methods return the default unless the input is a valid integer or number, the `string` method returns the default unless the input is a string or a number, and the `boolean` method returns the default unless the input is one of `1`, `true`, `on`, `yes`, `0`, `false`, `off`, or `no`. -->
+strict 모드에서는 입력값이 유효한 정수 또는 숫자가 아니면 `integer`와 `float` 메서드가 기본값을 반환하고, 입력값이 문자열 또는 숫자가 아니면 `string` 메서드가 기본값을 반환합니다. `boolean` 메서드는 입력값이 `1`, `true`, `on`, `yes`, `0`, `false`, `off`, `no` 중 하나가 아니면 기본값을 반환합니다.
 
 <a name="retrieving-array-input-values"></a>
 <!-- #### Retrieving Array Input Values -->
@@ -528,6 +549,22 @@ $delay = $request->interval('delay', Unit::Minute);
 <!-- If the input value is present but has an invalid format, an `InvalidArgumentException` will be thrown; therefore, it is recommended that you validate the input before invoking the `interval` method. -->
 입력 값이 존재하지만 형식이 유효하지 않으면 `InvalidArgumentException`이 발생합니다. 따라서 `interval` 메서드를 호출하기 전에 입력 값을 유효성 검증하는 것이 좋습니다.
 
+<a name="retrieving-uuid-input-values"></a>
+<!-- #### Retrieving UUID and ULID Input Values -->
+#### Retrieving UUID and ULID Input Values
+
+<!-- Input values containing UUIDs or ULIDs may be retrieved using the `uuid` and `ulid` methods, which return `Ramsey\Uuid\UuidInterface` and `Symfony\Component\Uid\Ulid` instances respectively. If the request does not contain an input value with the given name, `null` will be returned: -->
+UUID 또는 ULID가 포함된 입력 값은 `uuid` 및 `ulid` 메서드로 가져올 수 있으며, 각각 `Ramsey\Uuid\UuidInterface` 및 `Symfony\Component\Uid\Ulid` 인스턴스를 반환합니다. 요청에 지정된 이름의 입력 값이 없으면 `null`을 반환합니다:
+
+```php
+$orderId = $request->uuid('order_id');
+
+$eventId = $request->ulid('event_id');
+```
+
+<!-- If the input value is present but is not a valid UUID or ULID, an `InvalidArgumentException` will be thrown; therefore, it is recommended that you validate the input before invoking these methods. -->
+입력값이 존재하지만 유효한 UUID 또는 ULID가 아니라면 `InvalidArgumentException`이 발생합니다. 따라서 이러한 메서드를 호출하기 전에 입력값을 유효성 검증하는 것이 좋습니다.
+
 <a name="retrieving-enum-input-values"></a>
 <!-- #### Retrieving Enum Input Values -->
 #### Retrieving Enum Input Values
@@ -555,6 +592,48 @@ $status = $request->enum('status', Status::class, Status::Pending);
 use App\Enums\Product;
 
 $products = $request->enums('products', Product::class);
+```
+
+<a name="retrieving-model-input-values"></a>
+<!-- #### Retrieving Model Input Values -->
+#### Retrieving Model Input Values
+
+<!-- When using [form requests](/docs/13.x/validation#form-request-validation), you may retrieve Eloquent models using the identifiers present in the request's input. The `model` method returns `null` if the input is empty or no matching record exists, while the `modelOrFail` method throws an `Illuminate\Database\Eloquent\ModelNotFoundException`. If the input value is an array of identifiers, you may use the `models` method to retrieve an Eloquent collection of the matching records: -->
+[form requests](/docs/13.x/validation#form-request-validation)를 사용할 때 요청 입력값에 포함된 식별자를 사용해 Eloquent 모델을 조회할 수 있습니다. 입력값이 비어 있거나 일치하는 레코드가 없으면 `model` 메서드는 `null`을 반환하고, `modelOrFail` 메서드는 `Illuminate\Database\Eloquent\ModelNotFoundException`을 발생시킵니다. 입력값이 식별자 배열이라면 `models` 메서드를 사용해 일치하는 레코드로 구성된 Eloquent 컬렉션을 조회할 수 있습니다.
+
+```php
+use App\Models\User;
+
+$user = $request->model('user_id', User::class);
+
+$user = $request->modelOrFail('user_id', User::class);
+
+$users = $request->models('user_ids', User::class);
+```
+
+<!-- If you omit the model class, Laravel will guess it from the input key by removing any `_id` or `_ids` suffix and converting the remaining name to its singular, "studly" case form. The model is resolved from your application's `Models` namespace, falling back to the application's root namespace if no such model exists: -->
+모델 클래스를 생략하면 Laravel은 입력 키에서 `_id` 또는 `_ids` 접미사를 제거하고, 남은 이름을 단수형 스터들리 케이스로 변환해 모델을 추론합니다. 모델은 애플리케이션의 `Models` 네임스페이스에서 확인하며, 해당 모델이 없으면 애플리케이션의 루트 네임스페이스에서 찾습니다.
+
+```php
+$user = $request->model('user_id'); // App\Models\User
+
+$users = $request->models('user_ids'); // Collection<App\Models\User>
+```
+
+<!-- You may also pass a closure to constrain the query used to retrieve the models. The closure receives an Eloquent query builder instance, and its conditions are grouped together before the identifiers from the request input are applied. The closure may be given as the second argument, or as the third argument after an explicit model class: -->
+클로저를 전달해 모델을 조회하는 쿼리를 제한할 수도 있습니다. 클로저는 Eloquent 쿼리 빌더 인스턴스를 받으며, 요청 입력값의 식별자를 적용하기 전에 클로저의 조건을 하나로 묶습니다. 클로저는 두 번째 인수로 전달하거나, 모델 클래스를 명시한 경우 세 번째 인수로 전달할 수 있습니다.
+
+```php
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+$user = $request->model('user_id', function (Builder $query) use ($request) {
+    $query->where('team_id', $request->user()->team_id);
+});
+
+$author = $request->modelOrFail('author_id', User::class, function (Builder $query) use ($request) {
+    $query->where('team_id', $request->user()->team_id);
+});
 ```
 
 <a name="retrieving-input-via-dynamic-properties"></a>
@@ -589,7 +668,7 @@ $input = $request->except('credit_card');
 ```
 
 > [!WARNING]
-> `only` 메서드는 요청한 모든 키 / 값 쌍을 반환합니다. 다만 요청에 존재하지 않는 키 / 값 쌍은 반환하지 않습니다.
+> `only` 메서드는 요청한 모든 키/값 쌍을 반환하지만, 요청에 포함되지 않은 키/값 쌍은 반환하지 않습니다.
 
 <a name="input-presence"></a>
 <!-- ### Input Presence -->
@@ -944,8 +1023,9 @@ $path = $request->photo->storeAs('images', 'filename.jpg');
 
 $path = $request->photo->storeAs('images', 'filename.jpg', 's3');
 ```
+
 > [!NOTE]
-> Laravel의 파일 저장소에 대한 자세한 내용은 전체 [file storage documentation](/docs/13.x/filesystem)를 확인하세요.
+> Laravel의 파일 저장소에 관한 자세한 내용은 전체 [file storage documentation](/docs/13.x/filesystem)를 참조하세요.
 
 <a name="configuring-trusted-proxies"></a>
 <!-- ## Configuring Trusted Proxies -->
@@ -981,7 +1061,7 @@ TLS / SSL 인증서를 종료하는 로드 밸런서 뒤에서 애플리케이�
 ```
 
 > [!NOTE]
-> AWS Elastic Load Balancing을 사용하고 있다면 `headers` 값은 `Request::HEADER_X_FORWARDED_AWS_ELB`이어야 합니다. 로드 밸런서가 [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4)의 표준 `Forwarded` 헤더를 사용한다면 `headers` 값은 `Request::HEADER_FORWARDED`이어야 합니다. `headers` 값에 사용할 수 있는 상수에 대한 자세한 내용은 Symfony의 [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html) 문서를 확인하세요.
+> AWS Elastic Load Balancing을 사용하는 경우 `headers` 값은 `Request::HEADER_X_FORWARDED_AWS_ELB`여야 합니다. 로드 밸런서가 [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4)의 표준 `Forwarded` 헤더를 사용하는 경우 `headers` 값은 `Request::HEADER_FORWARDED`여야 합니다. `headers` 값에 사용할 수 있는 상수에 대한 자세한 내용은 Symfony 문서의 [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html)을 참고하세요.
 
 <a name="trusting-all-proxies"></a>
 <!-- #### Trusting All Proxies -->

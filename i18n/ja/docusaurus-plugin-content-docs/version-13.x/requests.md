@@ -231,8 +231,8 @@ if ($request->hasHeader('X-Header-Name')) {
 }
 ```
 
-<!-- For convenience, the `bearerToken` method may be used to retrieve a bearer token from the `Authorization` header. If no such header is present, an empty string will be returned: -->
-便宜上、`bearerToken` メソッドを使用して、`Authorization` ヘッダーからベアラー トークンを取得できます。そのようなヘッダーが存在しない場合は、空の文字列が返されます。
+<!-- For convenience, the `bearerToken` method may be used to retrieve a bearer token from the `Authorization` header. If no token is present, `null` will be returned: -->
+便宜上、`bearerToken` メソッドを使って `Authorization` ヘッダーからベアラートークンを取得できます。トークンが存在しない場合は、`null` が返されます:
 
 ```php
 $token = $request->bearerToken();
@@ -332,7 +332,7 @@ Route::get('/', function (ServerRequestInterface $request) {
 ```
 
 > [!NOTE]
-> ルートまたはコントローラから PSR-7 応答インスタンスを返すと、それは自動的に Laravel 応答インスタンスに変換され、フレームワークによって表示されます。
+> ルートまたはコントローラから PSR-7 レスポンスインスタンスを返すと、Laravel のレスポンスインスタンスに自動的に変換され、フレームワークによって表示されます。
 
 <a name="input"></a>
 <!-- ## Input -->
@@ -472,6 +472,26 @@ $perPage = $request->integer('per_page');
 $archived = $request->boolean('archived');
 ```
 
+<a name="retrieving-input-values-strictly"></a>
+<!-- #### Retrieving Input Values Strictly -->
+#### Retrieving Input Values Strictly
+
+<!-- The `string`, `integer`, `float`, and `boolean` methods cast whatever input they receive. For example, `?count=abc` is cast to `0` by the `integer` method, while `?name[]=taylor` causes the `string` method to trigger an "Array to string conversion" error. If you would rather receive the default value when the input does not have the expected type, you may pass `strict: true` to these methods: -->
+`string`、`integer`、`float`、`boolean` メソッドは、受け取った入力をそのままキャストします。たとえば、`?count=abc` は `integer` メソッドによって `0` にキャストされます。一方、`?name[]=taylor` を渡すと、`string` メソッドで「Array to string conversion」エラーが発生します。入力が期待する型でない場合にデフォルト値を受け取りたいときは、これらのメソッドに `strict: true` を渡します。
+
+```php
+$count = $request->integer('count', 5, strict: true);
+
+$price = $request->float('price', strict: true);
+
+$name = $request->string('name', 'Guest', strict: true);
+
+$archived = $request->boolean('archived', strict: true);
+```
+
+<!-- When strict, the `integer` and `float` methods return the default unless the input is a valid integer or number, the `string` method returns the default unless the input is a string or a number, and the `boolean` method returns the default unless the input is one of `1`, `true`, `on`, `yes`, `0`, `false`, `off`, or `no`. -->
+厳密モードでは、入力が有効な整数または数値でない限り `integer` メソッドと `float` メソッドはデフォルト値を返します。`string` メソッドは、入力が文字列または数値でない限りデフォルト値を返します。`boolean` メソッドは、入力が `1`、`true`、`on`、`yes`、`0`、`false`、`off`、`no` のいずれでもない場合にデフォルト値を返します。
+
 <a name="retrieving-array-input-values"></a>
 <!-- #### Retrieving Array Input Values -->
 #### Retrieving Array Input Values
@@ -529,6 +549,22 @@ $delay = $request->interval('delay', Unit::Minute);
 <!-- If the input value is present but has an invalid format, an `InvalidArgumentException` will be thrown; therefore, it is recommended that you validate the input before invoking the `interval` method. -->
 入力値が存在するものの形式が無効な場合は、`InvalidArgumentException` がスローされます。したがって、`interval` メソッドを呼び出す前に入力を検証することをお勧めします。
 
+<a name="retrieving-uuid-input-values"></a>
+<!-- #### Retrieving UUID and ULID Input Values -->
+#### Retrieving UUID and ULID Input Values
+
+<!-- Input values containing UUIDs or ULIDs may be retrieved using the `uuid` and `ulid` methods, which return `Ramsey\Uuid\UuidInterface` and `Symfony\Component\Uid\Ulid` instances respectively. If the request does not contain an input value with the given name, `null` will be returned: -->
+UUID または ULID を含む入力値は、`uuid` メソッドと `ulid` メソッドで取得できます。これらのメソッドは、それぞれ `Ramsey\Uuid\UuidInterface` と `Symfony\Component\Uid\Ulid` のインスタンスを返します。指定した名前の入力値がリクエストに含まれていない場合は、`null` を返します。
+
+```php
+$orderId = $request->uuid('order_id');
+
+$eventId = $request->ulid('event_id');
+```
+
+<!-- If the input value is present but is not a valid UUID or ULID, an `InvalidArgumentException` will be thrown; therefore, it is recommended that you validate the input before invoking these methods. -->
+入力値が存在するものの、有効な UUID または ULID ではない場合、`InvalidArgumentException` がスローされます。そのため、これらのメソッドを呼び出す前に入力値をバリデーションすることをおすすめします。
+
 <a name="retrieving-enum-input-values"></a>
 <!-- #### Retrieving Enum Input Values -->
 #### Retrieving Enum Input Values
@@ -556,6 +592,48 @@ $status = $request->enum('status', Status::class, Status::Pending);
 use App\Enums\Product;
 
 $products = $request->enums('products', Product::class);
+```
+
+<a name="retrieving-model-input-values"></a>
+<!-- #### Retrieving Model Input Values -->
+#### Retrieving Model Input Values
+
+<!-- When using [form requests](/docs/13.x/validation#form-request-validation), you may retrieve Eloquent models using the identifiers present in the request's input. The `model` method returns `null` if the input is empty or no matching record exists, while the `modelOrFail` method throws an `Illuminate\Database\Eloquent\ModelNotFoundException`. If the input value is an array of identifiers, you may use the `models` method to retrieve an Eloquent collection of the matching records: -->
+[form requests](/docs/13.x/validation#form-request-validation) を使用する場合、リクエストの入力に含まれる識別子を使って Eloquent モデルを取得できます。入力が空、または一致するレコードが存在しない場合、`model` メソッドは `null` を返します。一方、`modelOrFail` メソッドは `Illuminate\Database\Eloquent\ModelNotFoundException` をスローします。入力値が識別子の配列であれば、`models` メソッドを使って一致するレコードを Eloquent コレクションとして取得できます。
+
+```php
+use App\Models\User;
+
+$user = $request->model('user_id', User::class);
+
+$user = $request->modelOrFail('user_id', User::class);
+
+$users = $request->models('user_ids', User::class);
+```
+
+<!-- If you omit the model class, Laravel will guess it from the input key by removing any `_id` or `_ids` suffix and converting the remaining name to its singular, "studly" case form. The model is resolved from your application's `Models` namespace, falling back to the application's root namespace if no such model exists: -->
+モデルクラスを省略すると、Laravel は入力キーから `_id` または `_ids` の接尾辞を取り除き、残りの名前を単数形の「StudlyCase」に変換して、モデルを推測します。モデルはアプリケーションの `Models` 名前空間から解決され、その名前空間にモデルが存在しない場合は、アプリケーションのルート名前空間から解決されます。
+
+```php
+$user = $request->model('user_id'); // App\Models\User
+
+$users = $request->models('user_ids'); // Collection<App\Models\User>
+```
+
+<!-- You may also pass a closure to constrain the query used to retrieve the models. The closure receives an Eloquent query builder instance, and its conditions are grouped together before the identifiers from the request input are applied. The closure may be given as the second argument, or as the third argument after an explicit model class: -->
+モデルの取得に使うクエリを制約するため、クロージャを渡すこともできます。クロージャには Eloquent クエリビルダのインスタンスが渡され、その条件はリクエストの入力に含まれる識別子が適用される前にグループ化されます。クロージャは第2引数として渡すか、モデルクラスを明示した場合は第3引数として渡せます。
+
+```php
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+
+$user = $request->model('user_id', function (Builder $query) use ($request) {
+    $query->where('team_id', $request->user()->team_id);
+});
+
+$author = $request->modelOrFail('author_id', User::class, function (Builder $query) use ($request) {
+    $query->where('team_id', $request->user()->team_id);
+});
 ```
 
 <a name="retrieving-input-via-dynamic-properties"></a>
@@ -590,7 +668,7 @@ $input = $request->except('credit_card');
 ```
 
 > [!WARNING]
-> `only` メソッドは、要求したすべてのキーと値のペアを返します。ただし、リクエストに存在しないキーと値のペアは返されません。
+> `only` メソッドは指定したすべてのキーと値のペアを返します。ただし、リクエストに含まれていないキーと値のペアは返しません。
 
 <a name="input-presence"></a>
 <!-- ### Input Presence -->
@@ -947,7 +1025,7 @@ $path = $request->photo->storeAs('images', 'filename.jpg', 's3');
 ```
 
 > [!NOTE]
-> Laravel のファイルストレージの詳細については、完全な [file storage documentation](/docs/13.x/filesystem) を確認してください。
+> Laravelでのファイルストレージについて詳しくは、[file storage documentation](/docs/13.x/filesystem)をご覧ください。
 
 <a name="configuring-trusted-proxies"></a>
 <!-- ## Configuring Trusted Proxies -->
@@ -983,7 +1061,7 @@ TLS / SSL 証明書を終了するロード バランサーの背後でアプリ
 ```
 
 > [!NOTE]
-> AWS Elastic Load Balancing を使用している場合、`headers` 値は `Request::HEADER_X_FORWARDED_AWS_ELB` である必要があります。ロード バランサーが [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4) の標準 `Forwarded` ヘッダーを使用する場合、`headers` の値は `Request::HEADER_FORWARDED` である必要があります。 `headers` 値で使用できる定数の詳細については、[trusting proxies](https://symfony.com/doc/current/deployment/proxies.html) に関する Symfony のドキュメントを確認してください。
+> AWS Elastic Load Balancing を使用している場合、`headers` の値には `Request::HEADER_X_FORWARDED_AWS_ELB` を指定します。ロードバランサーが [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4) の標準 `Forwarded` ヘッダーを使用している場合、`headers` の値には `Request::HEADER_FORWARDED` を指定します。`headers` の値に指定できる定数について詳しくは、Symfony の[trusting proxies](https://symfony.com/doc/current/deployment/proxies.html)に関するドキュメントを参照してください。
 
 <a name="trusting-all-proxies"></a>
 <!-- #### Trusting All Proxies -->

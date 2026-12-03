@@ -1288,7 +1288,7 @@ return new class extends Migration
 };
 ```
 
-> [!WARNING]
+> [!NOTE]
 > Support for default expressions depends on your database driver, database version, and the field type. Please refer to your database's documentation.
 
 <a name="column-order"></a>
@@ -1656,6 +1656,7 @@ For convenience, each migration operation will dispatch an [event](/docs/{{versi
 | `Illuminate\Database\Events\MigrationsEnded`     | A batch of migrations has finished.              |
 | `Illuminate\Database\Events\MigrationStarted`    | A single migration is about to be executed.      |
 | `Illuminate\Database\Events\MigrationEnded`      | A single migration has finished.                 |
+| `Illuminate\Database\Events\MigrationFailed`     | A single migration has failed.                   |
 | `Illuminate\Database\Events\NoPendingMigrations` | A migration command found no pending migrations. |
 | `Illuminate\Database\Events\SchemaDumped`        | A database schema dump has finished.             |
 | `Illuminate\Database\Events\SchemaLoaded`        | An existing database schema dump has loaded.     |
