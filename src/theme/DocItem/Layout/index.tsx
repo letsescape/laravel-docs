@@ -27,9 +27,9 @@ export default function DocItemLayout({children}: Props): ReactNode {
       <DocumentBreadcrumbs />
       <DocsNavigation />
       <ContentVisibility metadata={metadata} />
-      <DocVersionBanner />
       <div className={styles.layout}>
         <div className={styles.main}>
+          <DocVersionBanner className={styles.versionBanner} />
           <div className={styles.tools}>
             {section && <span className={styles.category}>{section}</span>}
             <div className={styles.compactCopy}><CopyMarkdown key={markdown} href={markdown} /></div>
