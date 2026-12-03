@@ -1,17 +1,17 @@
 import {test, expect} from '@playwright/test';
-import {docsPath} from './utils/docs-version';
+
 const siteUrl = 'https://laravel.chanhyung.kim';
 
 for (const {locale, prefix, language, heroTitle, docsLabel} of [
   {
     locale: 'ko', prefix: '', language: '한국어 문서',
-    heroTitle: 'Artisan과 에이전트를 위한 군더더기 없는 스택.',
-    docsLabel: '프레임워크 문서 보기',
+    heroTitle: 'Laravel로 애플리케이션을 만들고 더 큰 규모로 확장하세요.',
+    docsLabel: '문서 읽기',
   },
   {
     locale: 'ja', prefix: '/ja', language: '日本語ドキュメント',
-    heroTitle: 'Artisanとエージェントのための 無駄のないスタック。',
-    docsLabel: 'フレームワークのドキュメントを見る',
+    heroTitle: 'Laravelで、大きく育つアプリケーションをつくる。',
+    docsLabel: 'ドキュメントを読む',
   },
 ]) {
   test(`${locale} home metadata describes the localized documentation and preserves the official Hero`, async ({page}) => {
@@ -25,6 +25,7 @@ for (const {locale, prefix, language, heroTitle, docsLabel} of [
     await expect(description).not.toHaveAttribute('content', /비공식|非公式/);
     const descriptionText = await description.getAttribute('content');
     expect(descriptionText).toContain(language);
+    if (locale === 'ko') expect(descriptionText).toContain('라라벨');
     expect(descriptionText).not.toMatch(/\{(?:versionRange|versions)\}|\b(?:\d+\.x|master)\b/);
     for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
       await expect(page.locator(selector)).toHaveAttribute('content', title);
@@ -37,11 +38,11 @@ for (const {locale, prefix, language, heroTitle, docsLabel} of [
     for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
       await expect(page.locator(selector)).toHaveAttribute('content', `${siteUrl}/img/laravel-home.png`);
     }
-    const docsLink = page.locator('.hero-buttons a').first();
+    const docsLink = page.locator('.lh-product').nth(1).locator('.lh-product-link');
     await expect(docsLink).toHaveText(docsLabel);
-    await expect(docsLink).toHaveAttribute('href', new RegExp(`^${prefix}${docsPath()}/?$`));
+    await expect(docsLink).toHaveAttribute('href', new RegExp(`^${prefix}/php/docs/installation/?$`));
     await docsLink.click();
-    await expect(page).toHaveURL(new RegExp(`${prefix}${docsPath()}/?$`));
+    await expect(page).toHaveURL(new RegExp(`${prefix}/php/docs/installation/?$`));
     await expect(page.locator('article')).toBeVisible();
     await page.goBack();
     await expect(page.locator('head title')).toHaveCount(1);

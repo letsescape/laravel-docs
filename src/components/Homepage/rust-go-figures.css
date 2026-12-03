@@ -1,0 +1,26 @@
+.rg-lattice, .rg-queues { display: block; position: absolute; height: 100%; }
+.rg-lattice { inset: 0; width: 100%; background: #111110; }
+.rg-queues { top: 0; left: 50%; aspect-ratio: 400 / 330; width: auto; max-width: none; overflow: visible; translate: -50% 0; }
+.product-figure--go:has(.rg-queues) { background: #80874f; }
+
+.rg-oxide {
+  opacity: 0;
+  scale: .9;
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: opacity .5s ease-out, scale .5s ease-out;
+}
+.rg-pin {
+  opacity: 0;
+  translate: var(--rg-pin-x) var(--rg-pin-y);
+  transition: opacity .5s ease-out, translate .5s ease-out;
+}
+.lh-product-body:is(:hover, :focus-visible) .rg-oxide { opacity: 1; scale: 1.1; }
+.lh-product-body:is(:hover, :focus-visible) .rg-pin { opacity: 1; translate: 0 0; }
+@media (max-width: 1023px) {
+  .rg-lattice-grid { translate: 24px 0; }
+  .rg-last-column { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rg-pin, .rg-oxide { transition: none; }
+}

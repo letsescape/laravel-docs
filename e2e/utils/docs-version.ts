@@ -6,8 +6,7 @@ export const stableDocsVersions = versions.filter((version) => version !== 'mast
 export const latestDocsVersion = stableDocsVersions[0];
 
 export const docsPathForVersion = (version: string, slug = 'installation'): string => {
-  const normalizedSlug = slug.replace(/^\/+/, '').replace(/\/+$/, '') || 'installation';
-  const segments = ['php', 'docs', ...(version === latestDocsVersion ? [] : [version]), normalizedSlug];
+  const segments = ['php', 'docs', ...(version === latestDocsVersion ? [] : [version]), slug];
   return '/' + segments.join('/');
 };
 
@@ -21,5 +20,3 @@ export function docsVersionsForFramework(framework: string): string[] {
 }
 
 export const hasLocalDocs = (framework: string) => docsVersionsForFramework(framework).length > 0;
-
-export const latestDocsPathPattern = /^\/php\/docs\/(?!master(?:\/|$)|\d+\.x(?:\/|$))/;

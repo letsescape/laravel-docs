@@ -25,7 +25,7 @@ for (const {locale, prefix, siteName, language} of [
     await expect(documentation).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     await page.evaluate(() => Reflect.set(window, '__schemaNavigationMarker', true));
-    await documentation.click();
+    await page.locator('.navbar').getByRole('link', {name: 'Docs', exact: true}).click();
     const schemaTypes = () => page.locator('head script[type="application/ld+json"]').evaluateAll(nodes =>
       nodes.map(node => JSON.parse(node.textContent!)['@type']));
     await expect.poll(schemaTypes).toEqual(['BreadcrumbList']);

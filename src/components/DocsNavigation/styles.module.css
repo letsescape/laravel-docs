@@ -1,0 +1,139 @@
+.navigation, .headerTools {
+  --doc-control-line: #e9e8e6;
+  --doc-control-bg: #f9f9f8;
+  --doc-control-active: #fff;
+  --doc-control-active-line: #e2e1de;
+  --doc-control-ink: #21201c;
+  --doc-control-muted: #63635e;
+  --doc-tab-muted: #82827c;
+  --doc-key-ink: #8d8d86;
+  --doc-current-marker: #f61500;
+  --doc-tab-shadow: 0 1px 1px rgb(0 0 0 / 5%);
+}
+:global([data-theme='dark']) :is(.navigation, .headerTools) {
+  --doc-control-line: #222221;
+  --doc-control-bg: #191918;
+  --doc-control-active: #2a2a28;
+  --doc-control-active-line: #3b3a37;
+  --doc-control-ink: #eeeeec;
+  --doc-control-muted: #b5b3ad;
+  --doc-tab-muted: #7c7b74;
+  --doc-key-ink: #6f6d66;
+  --doc-current-marker: #f53003;
+  --doc-tab-shadow: none;
+}
+:global(.theme-doc-sidebar-container) div:has(> .navigation) { max-width: 100%; }
+.navigation {
+  display: grid; gap: .5rem; margin: 0 2rem; padding: 2rem 0 1.5rem;
+  border-bottom: 1px solid var(--doc-control-active-line);
+}
+.tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px; padding: 2px; height: 2rem;
+  border: 1px solid var(--doc-control-line); background: var(--doc-control-bg);
+}
+.tabs a {
+  display: grid; place-items: center; border: 1px solid transparent;
+  font-size: .75rem; font-weight: 500; line-height: 1; letter-spacing: -.01em;
+  color: var(--doc-tab-muted);
+}
+.tabs a:hover { background: var(--doc-control-active-line); color: var(--doc-control-ink); text-decoration: none; }
+.tabs a[aria-current] {
+  color: var(--doc-control-ink); background: var(--doc-control-active);
+  border-color: var(--doc-control-active-line); box-shadow: var(--doc-tab-shadow);
+}
+.tabs a span { position: relative; }
+.tabs a[aria-current] span::before {
+  content: ''; position: absolute; right: calc(100% + .375rem); top: 50%;
+  width: .25rem; height: .25rem; transform: translateY(-50%); background: var(--doc-current-marker);
+}
+.version { position: relative; display: flex; min-width: 0; }
+.version::after {
+  content: ''; position: absolute; right: 11px; top: calc(50% - 4px);
+  width: 6px; height: 6px; border: solid var(--doc-control-muted); border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg); pointer-events: none;
+}
+.version select, .navigation :global(.DocSearch-Button), .headerTools :global(.DocSearch-Button) {
+  box-sizing: border-box; min-width: 0; height: 32px; margin: 0;
+  background: transparent; border-radius: 0; box-shadow: none; cursor: pointer;
+  border: 1px solid var(--doc-control-line); color: var(--doc-control-muted);
+}
+.version select { appearance: none; width: 100%; padding: 0 28px 0 10px; font: .75rem var(--ifm-font-family-monospace); color: var(--doc-control-ink); }
+.version select:hover, .navigation :global(.DocSearch-Button:hover), .headerTools :global(.DocSearch-Button:hover) { background: var(--doc-control-bg); color: var(--doc-control-ink); }
+.version select:focus-visible, .tabs a:focus-visible { outline: 1px solid var(--doc-current-marker); outline-offset: 0; }
+.navigation :global(.DocSearch-Button) { width: 100%; padding: 0 10px; }
+.navigation :global(.DocSearch-Button-Container) { gap: .5rem; }
+.navigation :global(.DocSearch-Button-Placeholder) { padding: 0; font-size: .875rem; font-weight: 400; line-height: 1.25rem; letter-spacing: -.01em; }
+.navigation :global(.DocSearch-Button-Keys) { align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; padding: 0; }
+.navigation :global(.DocSearch-Button-Key:first-child) { font-size: 1rem; }
+.navigation :global(.DocSearch-Button-Key) {
+  display: inline; min-width: 0; width: auto; height: auto; margin: 0; padding: 0;
+  background: transparent; border: 0; box-shadow: none; font-size: .8125rem; line-height: 1; color: var(--doc-key-ink);
+}
+.navigation :global(.DocSearch-Search-Icon), .headerTools :global(.DocSearch-Search-Icon) { width: 18px; height: 18px; color: var(--doc-control-muted); }
+.headerTools { display: flex; flex: none; align-items: center; gap: 8px; }
+.headerTools :global(.DocSearch-Button) { display: grid; place-items: center; width: 32px; padding: 0; border: 0; }
+.headerTools :global(.DocSearch-Button-Placeholder), .headerTools :global(.DocSearch-Button-Keys) { display: none; }
+.headerTools select { width: 84px; }
+.mobileBar { display: none; }
+:global(html.docs-doc-page) { --doc-sidebar-width: 15rem; }
+@media (min-width: 1280px) {
+  :global(html.docs-doc-page) { --doc-sidebar-width: 16.5rem; }
+}
+@media (min-width: 1536px) {
+  :global(html.docs-doc-page) { --doc-sidebar-width: 18rem; }
+}
+
+@media (max-width: 1023px) {
+  :global(html.docs-doc-page) { --doc-mobile-bar-height: 2.75rem; }
+  :global(html.docs-doc-page .theme-doc-sidebar-container) { display: none; }
+  :global(html.docs-doc-page main) { max-width: 100%; }
+  .mobileBar {
+    position: sticky;
+    top: var(--site-navbar-height, 48px);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    height: var(--doc-mobile-bar-height);
+    padding-inline: var(--docs-gutter);
+    border-bottom: 1px solid var(--ifm-toc-border-color);
+    background: var(--ifm-background-color);
+    font-size: .875rem;
+  }
+  .mobileBar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobileBar > span::before { content: '›'; margin-right: .5rem; }
+  .mobileBar > button:first-child {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: .375rem;
+    margin-left: -.5rem;
+    padding: 0 .5rem;
+    height: 2rem;
+    color: var(--ifm-font-color-base);
+  }
+  .mobileBar > button:first-child:is(:hover, [aria-expanded=true]) { background: var(--ifm-hover-overlay); }
+  .mobileBar > button:first-child svg { width: 1.125rem; }
+  .panel {
+    position: absolute;
+    inset: calc(100% + 1px) 0 auto;
+    height: calc(100dvh - var(--site-navbar-height, 48px) - var(--doc-mobile-bar-height));
+    padding: 1.5rem var(--docs-gutter) 4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--ifm-background-color);
+  }
+  .panel .navigation { margin: 0; padding: 0 0 1.5rem; }
+  .panel .tabs { width: 100%; max-width: 16rem; }
+  .panel :global(.menu) { display: block; padding: 1.5rem 0 0; }
+}
+@media (max-width: 767px) {
+  .mobileBar { --docs-gutter: 1.5rem; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mobileBar { --docs-gutter: 3rem; }
+}
+@media print {
+  .mobileBar, .navigation { display: none; }
+}

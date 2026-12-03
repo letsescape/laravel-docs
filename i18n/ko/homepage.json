@@ -1,0 +1,135 @@
+{
+  "announcement": {
+    "title": "Laravel Rust와 Go를 소개합니다.",
+    "description": "Laravel의 개발 방식을 바탕으로 차세대 애플리케이션을 위해 처음부터 설계했습니다.",
+    "features": [
+      {
+        "title": "익숙한 Laravel",
+        "description": "라우팅, 모델, 큐, 인증까지 익숙한 방식 그대로 첫 파일부터 개발에 집중할 수 있습니다."
+      },
+      {
+        "title": "배포 전에 검사",
+        "description": "직접 작성한 코드와 에이전트가 작성한 코드 모두 실행 전에 컴파일러가 검사합니다."
+      },
+      {
+        "title": "가볍고 빠르게",
+        "description": "두 프레임워크 모두 단일 바이너리로 빌드됩니다. 적은 메모리로 많은 요청을 처리하고 Laravel Cloud에서 실행할 수 있습니다."
+      }
+    ],
+    "links": [
+      {
+        "label": "Laravel Rust 살펴보기",
+        "path": "/rust"
+      },
+      {
+        "label": "Laravel Go 살펴보기",
+        "path": "/go"
+      }
+    ]
+  },
+  "articles": [
+    {
+      "title": "대시보드 응답 시간을 907ms에서 354ms로 줄인 방법",
+      "author": "Mateus Guimarães",
+      "publishedAt": "2026-03-27T07:13:54Z",
+      "url": "https://laravel.com/blog/cutting-laravel-cloud-load-times-by-60-with-nightwatch",
+      "highlight": {
+        "label": "FASTER DASHBOARD",
+        "value": "60%"
+      }
+    },
+    {
+      "title": "초당 요청 17,000건. k6로 Laravel Cloud 부하 테스트하기",
+      "author": "Devon Garbalosa",
+      "publishedAt": "2026-03-25T11:35:18Z",
+      "url": "https://laravel.com/blog/k6-load-testing-on-laravel-cloud",
+      "highlight": {
+        "label": "REQUESTS PER SECOND",
+        "value": "17K"
+      }
+    },
+    {
+      "title": "Laravel Cloud의 스케일 투 제로 구현기",
+      "author": "Laravel Team",
+      "publishedAt": "2026-06-15T10:41:24Z",
+      "url": "https://laravel.com/blog/how-we-built-laravel-clouds-scale-to-zero",
+      "highlight": {
+        "label": "WAKE FROM ZERO",
+        "value": "~500ms"
+      }
+    }
+  ],
+  "events": [
+    {
+      "title": "Laravel 스위스 12월 밋업",
+      "date": "2026-12-09",
+      "location": "스위스 취리히",
+      "format": "오프라인",
+      "url": "https://luma.com/0dbqdaab"
+    },
+    {
+      "title": "Laravel 그리스 아테네 12월 밋업",
+      "date": "2026-12-17",
+      "location": "그리스 아테네",
+      "format": "오프라인",
+      "url": "https://luma.com/zzro331d"
+    },
+    {
+      "title": "Laracon India",
+      "date": "2027-03-20",
+      "location": "인도 고아",
+      "format": "오프라인",
+      "url": "https://laracon.in/"
+    }
+  ],
+  "jobs": [
+    {
+      "title": "어카운트 이그제큐티브",
+      "team": "GTM",
+      "region": "미국",
+      "url": "https://laravel.workable.com/jobs/5824608"
+    },
+    {
+      "title": "어카운트 이그제큐티브",
+      "team": "GTM",
+      "region": "유럽·중동·아프리카",
+      "url": "https://laravel.workable.com/jobs/5848089"
+    },
+    {
+      "title": "데이터베이스 마이그레이션 엔지니어",
+      "team": "엔지니어링",
+      "region": "전 세계",
+      "url": "https://laravel.workable.com/jobs/6102926"
+    },
+    {
+      "title": "시니어 사이트 신뢰성 엔지니어",
+      "team": "엔지니어링",
+      "region": "전 세계",
+      "url": "https://laravel.workable.com/jobs/6157454"
+    },
+    {
+      "title": "엔터프라이즈 고객 성공 엔지니어",
+      "team": "고객 성공",
+      "region": "아시아·태평양",
+      "url": "https://laravel.workable.com/jobs/6157505"
+    },
+    {
+      "title": "기술 지원 엔지니어",
+      "team": "고객 성공",
+      "region": "아시아·태평양",
+      "url": "https://laravel.workable.com/jobs/6273142"
+    },
+    {
+      "title": "솔루션 엔지니어",
+      "team": "GTM",
+      "region": "전 세계",
+      "url": "https://laravel.workable.com/jobs/6279469"
+    },
+    {
+      "title": "시니어 인프라 엔지니어",
+      "team": "엔지니어링",
+      "region": "전 세계",
+      "url": "https://laravel.workable.com/jobs/6303205"
+    }
+  ]
+}

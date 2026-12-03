@@ -586,7 +586,7 @@
     "description": "The title for the homepage"
   },
   "homepage.description": {
-    "message": "Laravel 한국어 문서. 설치, 라우팅, 인증, Eloquent ORM 등 주요 기능 안내.",
+    "message": "라라벨(Laravel) 한국어 문서입니다. PHP·Rust·Go 프레임워크의 설치와 라우팅, 데이터베이스 사용법을 살펴보고 Inertia와 AI 개발 도구를 알아보세요.",
     "description": "The description for the homepage"
   },
   "homepage.imageAlt": {
