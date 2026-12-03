@@ -12,8 +12,10 @@ for (const prefix of ['', '/ja']) {
       for (const scene of await scenes.all()) {
         await scene.scrollIntoViewIfNeeded();
         await expect(scene).toHaveAttribute('data-motion', 'playing');
-        await expect.poll(() => scene.evaluate(el => el.getAnimations({subtree: true})
-          .every(animation => animation.playState === 'finished')), {timeout: 10000}).toBe(true);
+        await expect.poll(() => scene.evaluate(el => {
+          const animations = el.getAnimations({subtree: true});
+          return animations.length > 0 && animations.every(animation => animation.playState === 'finished');
+        }), {timeout: 10000}).toBe(true);
         const output = scene.locator('[class*="reveal"], [class*="stream"] > span[aria-hidden]');
         expect(await output.count()).toBeGreaterThan(0);
         for (const element of await output.all()) await expect(element).toHaveCSS('opacity', '1');
@@ -27,6 +29,8 @@ for (const prefix of ['', '/ja']) {
       }
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      await expect(scenes).toHaveCount(count);
       for (const scene of await scenes.all()) {
         await expect(scene).toHaveAttribute('data-motion', 'still');
         expect(await scene.evaluate(el => el.getAnimations({subtree: true}).length)).toBe(0);
