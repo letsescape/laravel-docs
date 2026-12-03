@@ -175,6 +175,10 @@ test('installed loader preserves Markdown data and plugin-generated JSX', async 
 test('site hook applies the document boundary to source and every locale override', async () => {
   for (const root of [
     'versioned_docs',
+    'rust_versioned_docs',
+    'go_versioned_docs',
+    'i18n/ko/docusaurus-plugin-content-docs-rust',
+    'i18n/ja/docusaurus-plugin-content-docs-go',
     'i18n/ko/docusaurus-plugin-content-docs',
     'i18n/ja/docusaurus-plugin-content-docs',
   ]) {

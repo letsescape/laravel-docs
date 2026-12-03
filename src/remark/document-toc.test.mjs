@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import remarkFrontmatter from 'remark-frontmatter';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import {unified} from 'unified';
@@ -8,7 +9,7 @@ import safeHtmlPlugin from '../rehype/safe-html.mjs';
 import documentTocPlugin from './document-toc.ts';
 
 async function render(markdown, path = '/repo/versioned_docs/version-13.x/example.md') {
-  const processor = unified().use(remarkParse).use(documentTocPlugin)
+  const processor = unified().use(remarkParse).use(remarkFrontmatter).use(documentTocPlugin)
     .use(remarkRehype).use(safeHtmlPlugin);
   return processor.run(processor.parse(markdown), {path});
 }
@@ -18,7 +19,7 @@ for (const [path, label] of [
   ['i18n/ja/docusaurus-plugin-content-docs/version-13.x/example.md', '目次'],
 ]) {
   test(`marks the leading nested fragment list as ${label}`, async () => {
-    const tree = await render('<!-- # Original -->\n# Title\n\n- [Introduction](#introduction)\n  - [`Code`](#code)\n\n## Introduction\n\nBody.', path);
+    const tree = await render('---\nslug: /\n---\n\n<!-- # Original -->\n# Title\n\n- [Introduction](#introduction)\n  - [`Code`](#code)\n\n## Introduction\n\nBody.', path);
     const nav = tree.children.find(node => node.tagName === 'nav');
     assert.equal(nav.properties.role, 'navigation');
     assert.equal(nav.properties['aria-label'], label);

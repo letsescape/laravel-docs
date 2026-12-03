@@ -1,4 +1,4 @@
-import path from 'node:path';
+import {documentSource} from './document-input.mjs';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
 
@@ -14,15 +14,14 @@ function plainText(node) {
 const normalizeText = (node) => plainText(node).replace(/\s+/g, ' ').trim();
 
 export function addDocumentSeo({filePath, siteDir, result}) {
-  const relativePath = path.relative(siteDir, filePath).split(path.sep).join('/');
-  const match = /^(?:versioned_docs|i18n\/(ko|ja)\/docusaurus-plugin-content-docs)\/version-([^/]+)\/(.+)\.md$/.exec(relativePath);
-  if (!match || match[3].split('/').some((part) => part.startsWith('_') || part === 'origin') ||
-      ['documentation', 'readme'].includes(match[3].split('/').at(-1))) return result;
+  if (!filePath.endsWith('.md')) return result;
+  const source = documentSource({siteDir, filePath});
+  if (!source) return result;
 
   const {frontMatter, content} = result;
   if (frontMatter.title != null && frontMatter.description != null) return result;
-  const locale = match[1] ?? 'ko';
-  const isLicense = match[3] === 'license';
+  const {locale} = source;
+  const isLicense = source.id === 'license';
   const tree = parser.parse(content);
   const heading = tree.children.find((node) => node.type === 'heading');
   const title = heading?.depth === 1

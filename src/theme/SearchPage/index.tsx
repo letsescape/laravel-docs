@@ -10,7 +10,6 @@
 import React, {
   type ReactNode,
   useEffect,
-  useMemo,
   useReducer,
   useRef,
   useState,
@@ -23,7 +22,8 @@ import {liteClient} from 'algoliasearch/lite';
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
-import {useAllDocsData, useDocsPreferredVersion} from '@docusaurus/plugin-content-docs/client';
+import {frameworks, type Framework} from '@site/src/utils/framework-docs';
+import {useDocsSearchScope} from '@site/src/utils/docs-search-scope';
 import {
   HtmlClassNameProvider,
   PageMetadata,
@@ -32,7 +32,6 @@ import {
   useSearchQueryString,
 } from '@docusaurus/theme-common';
 import Translate, {translate} from '@docusaurus/Translate';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {
   useAlgoliaThemeConfig,
   useSearchResultUrlProcessor,
@@ -57,99 +56,6 @@ function useDocumentsFoundPlural() {
         {count},
       ),
     );
-}
-
-function useDocsSearchVersionsHelpers() {
-  const allDocsData = useAllDocsData();
-  const {preferredVersion, savePreferredVersionName} = useDocsPreferredVersion();
-
-  // State of the version select menus / algolia facet filters
-  // docsPluginId -> versionName map
-  const [selectedVersions, setSelectedVersions] = useState<{
-    [pluginId: string]: string;
-  }>({});
-  const preferredVersionName = preferredVersion?.name;
-  const searchVersions = useMemo(() =>
-    Object.entries(allDocsData).reduce<Record<string, string>>(
-      (acc, [pluginId, pluginData]) => ({
-        ...acc,
-        [pluginId]: selectedVersions[pluginId] ??
-          (pluginId === 'default' ? preferredVersionName : undefined) ??
-          pluginData.versions.find((version) => version.isLast)!.name,
-      }),
-      {},
-    ),
-    [allDocsData, preferredVersionName, selectedVersions],
-  );
-
-  // Set the value of a single select menu
-  const setSearchVersion = (pluginId: string, searchVersion: string) => {
-    setSelectedVersions((s) => ({...s, [pluginId]: searchVersion}));
-    if (pluginId === 'default') savePreferredVersionName(searchVersion);
-  };
-
-  const versioningEnabled = Object.values(allDocsData).some(
-    (docsData) => docsData.versions.length > 1,
-  );
-
-  return {
-    allDocsData,
-    versioningEnabled,
-    searchVersions,
-    setSearchVersion,
-  };
-}
-
-// We want to display one select per versioned docs plugin instance
-function SearchVersionSelectList({
-  docsSearchVersionsHelpers,
-}: {
-  docsSearchVersionsHelpers: ReturnType<typeof useDocsSearchVersionsHelpers>;
-}) {
-  const versionedPluginEntries = Object.entries(
-    docsSearchVersionsHelpers.allDocsData,
-  )
-    // Do not show a version select for unversioned docs plugin instances
-    .filter(([, docsData]) => docsData.versions.length > 1);
-
-  return (
-    <div
-      className={clsx(
-        'col',
-        'col--3',
-        'padding-left--none',
-        styles.searchVersionColumn,
-      )}>
-      {versionedPluginEntries.map(([pluginId, docsData]) => {
-        const labelPrefix =
-          versionedPluginEntries.length > 1 ? `${pluginId}: ` : '';
-        return (
-          <select
-            key={pluginId}
-            aria-label={translate({
-              id: 'navbar.version.label',
-              message: 'Documentation version: {version}',
-            }, {version: docsSearchVersionsHelpers.searchVersions[pluginId]!})}
-            onChange={(e) =>
-              docsSearchVersionsHelpers.setSearchVersion(
-                pluginId,
-                e.target.value,
-              )
-            }
-            value={docsSearchVersionsHelpers.searchVersions[pluginId]}
-            className={styles.searchVersionInput}>
-            {docsData.versions.map((version, i) => (
-              <option
-                key={i}
-                label={`${labelPrefix}${version.label}`}
-                value={version.name}
-              />
-            ))}
-          </select>
-        );
-      })}
-    </div>
-  );
 }
 
 function AlgoliaLogo(): ReactNode {
@@ -223,13 +129,14 @@ type ResultDispatcherState = {
   totalPages: number | null;
   lastPage: number | null;
   hasMore: boolean | null;
-  loading: boolean | null;
+  status: 'idle' | 'loading' | 'done' | 'error';
 };
 
 type ResultDispatcher =
   | {type: 'reset'; value?: undefined}
   | {type: 'loading'; value?: undefined}
-  | {type: 'update'; value: ResultDispatcherState; searchVersions: Record<string, string>}
+  | {type: 'error'; query: string; tag: string}
+  | {type: 'update'; value: ResultDispatcherState; tag: string}
   | {type: 'advance'; value?: undefined};
 
 function getSearchPageTitle(searchQuery: string | undefined): string {
@@ -253,15 +160,12 @@ function getSearchPageTitle(searchQuery: string | undefined): string {
 
 function SearchPageContent(): ReactNode {
   const {
-    i18n: {currentLocale},
-  } = useDocusaurusContext();
-  const {
     algolia: {appId, apiKey, indexName, contextualSearch},
   } = useAlgoliaThemeConfig();
   const processSearchResultUrl = useSearchResultUrlProcessor();
   const documentsFoundPlural = useDocumentsFoundPlural();
 
-  const docsSearchVersionsHelpers = useDocsSearchVersionsHelpers();
+  const scope = useDocsSearchScope();
   const [searchQuery, setSearchQuery] = useSearchQueryString();
   const pageTitle = getSearchPageTitle(searchQuery);
 
@@ -272,20 +176,24 @@ function SearchPageContent(): ReactNode {
     totalPages: null,
     lastPage: null,
     hasMore: null,
-    loading: null,
+    status: 'idle',
   };
   const [searchResultState, searchResultStateDispatcher] = useReducer(
-    (prevState: ResultDispatcherState, data: ResultDispatcher) => {
+    (prevState: ResultDispatcherState, data: ResultDispatcher): ResultDispatcherState => {
       switch (data.type) {
         case 'reset': {
           return initialSearchResultState;
         }
         case 'loading': {
-          return {...prevState, loading: true};
+          return {...prevState, status: 'loading'};
+        }
+        case 'error': {
+          if (data.query !== searchQuery || data.tag !== scope.tag) return prevState;
+          return {...prevState, status: 'error', hasMore: false};
         }
         case 'update': {
           if (searchQuery !== data.value.query ||
-              data.searchVersions !== docsSearchVersionsHelpers.searchVersions) {
+              data.tag !== scope.tag) {
             return prevState;
           }
 
@@ -313,18 +221,13 @@ function SearchPageContent(): ReactNode {
     initialSearchResultState,
   );
 
-  // respect settings from the theme config for facets
-  const disjunctiveFacets = contextualSearch
-    ? ['language', 'docusaurus_tag']
-    : [];
-
   const algoliaClient = liteClient(appId, apiKey);
   const algoliaHelper = algoliaSearchHelper(algoliaClient, indexName, {
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore: why errors happens after upgrading to TS 5.5 ?
     hitsPerPage: 15,
     advancedSyntax: true,
-    disjunctiveFacets,
+    facetFilters: contextualSearch ? scope.facetFilters : undefined,
   });
 
   algoliaHelper.on(
@@ -367,7 +270,7 @@ function SearchPageContent(): ReactNode {
 
       searchResultStateDispatcher({
         type: 'update',
-        searchVersions: docsSearchVersionsHelpers.searchVersions,
+        tag: scope.tag,
         value: {
           items,
           query,
@@ -375,11 +278,14 @@ function SearchPageContent(): ReactNode {
           totalPages: nbPages,
           lastPage: page,
           hasMore: nbPages > page + 1,
-          loading: false,
+          status: 'done',
         },
       });
     },
   );
+  algoliaHelper.on('error', () => {
+    searchResultStateDispatcher({type: 'error', query: searchQuery, tag: scope.tag});
+  });
 
   const [loaderRef, setLoaderRef] = useState<HTMLDivElement | null>(null);
   const prevY = useRef(0);
@@ -405,20 +311,6 @@ function SearchPageContent(): ReactNode {
   );
 
   const makeSearch = useEvent((page: number = 0) => {
-    if (contextualSearch) {
-      algoliaHelper.addDisjunctiveFacetRefinement('docusaurus_tag', 'default');
-      algoliaHelper.addDisjunctiveFacetRefinement('language', currentLocale);
-
-      Object.entries(docsSearchVersionsHelpers.searchVersions).forEach(
-        ([pluginId, searchVersion]) => {
-          algoliaHelper.addDisjunctiveFacetRefinement(
-            'docusaurus_tag',
-            `docs-${pluginId}-${searchVersion}`,
-          );
-        },
-      );
-    }
-
     algoliaHelper.setQuery(searchQuery).setPage(page).search();
   });
 
@@ -446,7 +338,7 @@ function SearchPageContent(): ReactNode {
       return () => clearTimeout(timeout);
     }
     return undefined;
-  }, [searchQuery, docsSearchVersionsHelpers.searchVersions, makeSearch]);
+  }, [searchQuery, scope.tag, makeSearch]);
 
   useEffect(() => {
     if (!searchResultState.lastPage || searchResultState.lastPage === 0) {
@@ -469,14 +361,14 @@ function SearchPageContent(): ReactNode {
         <meta property="robots" content="noindex, follow" />
       </Head>
 
-      <div className="container margin-vert--lg">
+      <main className="container margin-vert--lg">
         <Heading as="h1">{pageTitle}</Heading>
 
         <form className="row" onSubmit={(e) => e.preventDefault()}>
           <div
             className={clsx('col', styles.searchQueryColumn, {
-              'col--9': docsSearchVersionsHelpers.versioningEnabled,
-              'col--12': !docsSearchVersionsHelpers.versioningEnabled,
+              'col--7': contextualSearch,
+              'col--12': !contextualSearch,
             })}>
             <input
               type="search"
@@ -499,10 +391,32 @@ function SearchPageContent(): ReactNode {
             />
           </div>
 
-          {contextualSearch && docsSearchVersionsHelpers.versioningEnabled && (
-            <SearchVersionSelectList
-              docsSearchVersionsHelpers={docsSearchVersionsHelpers}
-            />
+          {contextualSearch && (
+            <div className={clsx('col col--5', styles.searchVersionColumn)}>
+              <select
+                name="framework"
+                aria-label={scope.currentLocale === 'ja' ? 'フレームワーク' : '프레임워크'}
+                value={scope.framework}
+                className={styles.searchVersionInput}
+                onChange={(event) => scope.select(event.target.value as Framework)}>
+                {scope.availableFrameworks.map((name) => (
+                  <option key={name} value={name}>{frameworks[name]}</option>
+                ))}
+              </select>
+              <select
+                name="version"
+                aria-label={translate({
+                  id: 'navbar.version.label',
+                  message: 'Documentation version: {version}',
+                }, {version: scope.version.name})}
+                value={scope.version.name}
+                className={styles.searchVersionInput}
+                onChange={(event) => scope.select(scope.framework, event.target.value)}>
+                {scope.versions.map(({name, label}) => (
+                  <option key={name} value={name}>{label}</option>
+                ))}
+              </select>
+            </div>
           )}
         </form>
 
@@ -533,8 +447,8 @@ function SearchPageContent(): ReactNode {
           </div>
         </div>
 
-        {searchResultState.items.length > 0 ? (
-          <main>
+        {searchResultState.items.length > 0 && (
+          <>
             {searchResultState.items.map(
               ({title, url, summary, breadcrumbs}, i) => (
                 <article key={i} className={styles.searchResultItem}>
@@ -573,22 +487,30 @@ function SearchPageContent(): ReactNode {
                 </article>
               ),
             )}
-          </main>
-        ) : (
-          [
-            searchQuery && !searchResultState.loading && (
-              <p key="no-results">
-                <Translate
-                  id="theme.SearchPage.noResultsText"
-                  description="The paragraph for empty search result">
-                  No results were found
-                </Translate>
-              </p>
-            ),
-            !!searchResultState.loading && (
-              <div key="spinner" className={styles.loadingSpinner} />
-            ),
-          ]
+          </>
+        )}
+        {searchResultState.status === 'done' && searchResultState.items.length === 0 && (
+          <p>
+            <Translate
+              id="theme.SearchPage.noResultsText"
+              description="The paragraph for empty search result">
+              No results were found
+            </Translate>
+          </p>
+        )}
+        {searchResultState.status === 'loading' && <div className={styles.loadingSpinner} />}
+        {searchResultState.status === 'error' && (
+          <div>
+            <p role="alert">
+              <Translate id="theme.SearchPage.failed">Unable to load search results.</Translate>
+            </p>
+            <button type="button" className="button button--secondary" onClick={() => {
+              searchResultStateDispatcher({type: 'loading'});
+              makeSearch(searchResultState.lastPage ?? 0);
+            }}>
+              <Translate id="theme.SearchPage.retry">Try again</Translate>
+            </button>
+          </div>
         )}
 
         {searchResultState.hasMore && (
@@ -600,7 +522,7 @@ function SearchPageContent(): ReactNode {
             </Translate>
           </div>
         )}
-      </div>
+      </main>
     </>
   );
 }

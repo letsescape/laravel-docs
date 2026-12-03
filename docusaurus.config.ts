@@ -1,7 +1,8 @@
+import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {themes as prismThemes} from 'prism-react-renderer';
-import type {Config} from '@docusaurus/types';
+import {docsPrismTheme} from './src/utils/docs-prism-theme';
+import type {Config, PluginConfig} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import autoLanguagePlugin from './src/remark/auto-language-plugin';
 import replacePlaceholdersPlugin from './src/remark/replace-placeholders';
@@ -16,6 +17,8 @@ import validateLocalAssetsPlugin, {
   isPathInside,
 } from './src/remark/validate-local-assets.mjs';
 import safeHtmlPlugin from './src/rehype/safe-html.mjs';
+import {upstreamDocLink} from './src/utils/upstream-doc-link.mjs';
+import {normalizeDocumentInput} from './src/utils/document-input.mjs';
 import {addDocumentSeo} from './src/utils/document-seo.mjs';
 import {parseDocumentFrontMatter} from './src/utils/document-front-matter.mjs';
 import versions from './versions.json';
@@ -25,50 +28,35 @@ import {DISMISSAL_ATTRIBUTE, DISMISSAL_STORAGE_KEY} from './src/theme/Announceme
 // This runs in Node.js.
 // Do not use client-side code here (browser APIs, JSX, etc.).
 
-// `versions.json`을 단일 출처로 사용
-// 새 버전 출시 시 해당 파일만 갱신하면 footer, navbar, lastVersion, path, sidebarPath에 자동 반영
-// master는 임시 버전이므로 안정 버전 후보에서 제외
-// 첫 번째 안정 버전을 LATEST_STABLE로 사용하고 안정 버전이 없으면 첫 항목 사용
-const LATEST_STABLE = versions.find((v) => v !== 'master') ?? versions[0];
 const DEFAULT_LOCALE = 'ko';
 const LOCALES = ['ko', 'ja'];
-const LOCALIZED_ROUTE_PREFIXES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
 const SITE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_DIRS = [path.join(SITE_DIR, 'static')];
-const MARKDOWN_SOURCE_ROOTS = [
-  path.join(SITE_DIR, 'versioned_docs'),
-  ...LOCALIZED_ROUTE_PREFIXES.map((locale) =>
-    path.join(SITE_DIR, 'i18n', locale, 'docusaurus-plugin-content-docs'),
-  ),
-];
-const MARKDOWN_ASSET_ROOTS = [...MARKDOWN_SOURCE_ROOTS, ...STATIC_DIRS];
-const DOCUMENT_SOURCE_ROOTS = [
-  ...MARKDOWN_SOURCE_ROOTS,
-  path.join(SITE_DIR, 'i18n', DEFAULT_LOCALE, 'docusaurus-plugin-content-docs'),
-];
-const SITEMAP_LASTMOD = process.env.DOCUSAURUS_SITEMAP_LASTMOD === '0' ? null : 'date';
-const DOCS_LATEST_REDIRECT_SCRIPT = `
-(function () {
-  var latest = ${JSON.stringify(LATEST_STABLE)};
-  var versions = ${JSON.stringify(versions)};
-  var locales = ${JSON.stringify(LOCALIZED_ROUTE_PREFIXES)};
-  var parts = window.location.pathname.replace(/^\\/+|\\/+$/g, '').split('/').filter(Boolean);
-  var locale = locales.indexOf(parts[0]) >= 0 ? parts.shift() : '';
-
-  if (parts[0] !== 'docs') return;
-
-  parts.shift();
-
-  if (parts.length === 0) {
-    window.location.replace('/' + (locale ? locale + '/' : '') + 'docs/' + latest + window.location.search + window.location.hash);
-    return;
+const latestPhpVersion = versions.find((v) => v !== 'master') ?? versions[0];
+const frameworkVersions: Record<string, string[]> = {php: versions};
+for (const framework of ['rust', 'go']) {
+  const versionsFile = path.join(SITE_DIR, `${framework}_versions.json`);
+  if (!existsSync(versionsFile)) continue;
+  const configured: string[] = JSON.parse(readFileSync(versionsFile, 'utf8'));
+  const available = configured.filter((version) => existsSync(path.join(
+    SITE_DIR, `${framework}_versioned_docs`, `version-${version}`, 'installation.md',
+  )));
+  const latest = configured.find((version) => version !== 'main');
+  if (latest && available.includes(latest)) {
+    frameworkVersions[framework] = available;
   }
-
-  if (versions.indexOf(parts[0]) >= 0) return;
-
-  window.location.replace('/' + (locale ? locale + '/' : '') + 'docs/' + latest + '/' + parts.join('/') + window.location.search + window.location.hash);
-})();
-`;
+}
+const FRAMEWORKS = ['php', 'rust', 'go'];
+const MARKDOWN_SOURCE_ROOTS = FRAMEWORKS.flatMap((framework) => {
+  const prefix = framework === 'php' ? '' : `${framework}_`;
+  const suffix = framework === 'php' ? '' : `-${framework}`;
+  return [
+    path.join(SITE_DIR, `${prefix}versioned_docs`),
+    ...LOCALES.map((locale) => path.join(SITE_DIR, 'i18n', locale, `docusaurus-plugin-content-docs${suffix}`)),
+  ];
+});
+const MARKDOWN_ASSET_ROOTS = [...MARKDOWN_SOURCE_ROOTS, ...STATIC_DIRS];
+const SITEMAP_LASTMOD = process.env.DOCUSAURUS_SITEMAP_LASTMOD === '0' ? null : 'date';
 
 const config: Config = {
   title: 'Laravel',
@@ -95,11 +83,6 @@ const config: Config = {
 })();
 `,
     }] : []),
-    {
-      tagName: 'script',
-      attributes: {},
-      innerHTML: DOCS_LATEST_REDIRECT_SCRIPT,
-    },
   ],
 
   // GitHub Pages deployment config.
@@ -116,7 +99,7 @@ const config: Config = {
   markdown: {
     format: 'detect',
     parseFrontMatter: async ({filePath, fileContent, defaultParseFrontMatter}) => {
-      const result = DOCUMENT_SOURCE_ROOTS.some((root) => isPathInside(root, filePath))
+      const result = MARKDOWN_SOURCE_ROOTS.some((root) => isPathInside(root, filePath))
         ? await parseDocumentFrontMatter({filePath, fileContent, defaultParseFrontMatter})
         : await defaultParseFrontMatter({filePath, fileContent});
       await assertFrontMatterImageAllowed({
@@ -125,10 +108,16 @@ const config: Config = {
         sourceRoots: MARKDOWN_SOURCE_ROOTS,
         allowedRoots: MARKDOWN_ASSET_ROOTS,
       });
-      return addDocumentSeo({filePath, siteDir: SITE_DIR, result});
+      const normalized = normalizeDocumentInput({filePath, siteDir: SITE_DIR, result});
+      return addDocumentSeo({filePath, siteDir: SITE_DIR, result: normalized});
     },
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: ({sourceFilePath, url}) => {
+        const upstream = upstreamDocLink({siteDir: SITE_DIR, filePath: path.resolve(sourceFilePath), url});
+        if (upstream) return upstream;
+        console.warn(`Unresolved Markdown link in ${sourceFilePath}: ${url}`);
+        return undefined;
+      },
     },
     mdx1Compat: {
       // 영어 원문 병기 주석(<!-- ... -->)은 빌드 산출물에 노출하지 않는 소스 전용 메타데이터
@@ -166,20 +155,22 @@ const config: Config = {
   themes: [],
 
   plugins: [
-    ['./src/plugins/latest-doc-redirects.mjs', {latestVersion: LATEST_STABLE}],
-    [
-      '@docusaurus/plugin-content-docs',
-      {
-        id: 'default',
-        path: `versioned_docs/version-${LATEST_STABLE}`,
-        routeBasePath: 'docs',
-        sidebarPath: `./versioned_sidebars/version-${LATEST_STABLE}-sidebars.json`,
-        // 버전 관리 설정
+    ['./src/plugins/latest-doc-redirects.mjs', {frameworkVersions}],
+    './src/plugins/public-markdown.mjs',
+    ...Object.entries(frameworkVersions).map(([framework, availableVersions]): PluginConfig => {
+      const prefix = framework === 'php' ? '' : `${framework}_`;
+      const latest = availableVersions.find((v) => v !== 'master' && v !== 'main') ?? availableVersions[0];
+      return ['@docusaurus/plugin-content-docs', {
+        id: framework === 'php' ? 'default' : framework,
+        path: `${prefix}versioned_docs/version-${latest}`,
+        routeBasePath: `${framework}/docs`,
+        sidebarPath: `./${prefix}versioned_sidebars/version-${latest}-sidebars.json`,
         includeCurrentVersion: false,
-        lastVersion: LATEST_STABLE,
-        versions: Object.fromEntries(
-          versions.map((v) => [v, {label: v, path: v}]),
-        ),
+        onlyIncludeVersions: availableVersions,
+        lastVersion: latest,
+        versions: Object.fromEntries(availableVersions.map((v) => [
+          v, {label: v, path: v === latest ? '' : v, ...(v === 'main' && {banner: 'unreleased'})},
+        ])),
         // 기타 설정
         editUrl: 'https://github.com/letsescape/laravel-docs/tree/main/',
         beforeDefaultRemarkPlugins: [
@@ -199,15 +190,13 @@ const config: Config = {
           githubAdmonitionPlugin,
           methodClassPlugin,
           stripPandocAttrsPlugin,
-          replacePlaceholdersPlugin,
-          autoLanguagePlugin,
+          [replacePlaceholdersPlugin, {siteDir: SITE_DIR, latestPhpVersion}],
+          [autoLanguagePlugin, {framework}],
         ],
         rehypePlugins: [safeHtmlPlugin],
         // origin/ 하위는 Laravel 원본 보관용
         // `{{version}}` 등의 서버 측 템플릿이 남아 있어 문서로 렌더링하면 링크가 깨지므로 사이트에서 제외
         // documentation.md는 사이드바 시드이므로 문서 페이지에서 제외
-        // readme.md는 installation.md의 `slug: /`와 동일한 버전 루트 경로 생성
-        // `/docs/<version>/` 중복 라우트 경고를 방지하기 위해 사이트에서 제외
         exclude: [
           '**/origin/**',
           '**/documentation.md',
@@ -218,8 +207,8 @@ const config: Config = {
           '**/*.test.{js,jsx,ts,tsx}',
           '**/__tests__/**',
         ],
-      },
-    ],
+      }];
+    }),
   ],
 
   presets: [
@@ -243,13 +232,14 @@ const config: Config = {
           containerId: 'GTM-MDN4L5LV',
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', './src/css/docs-blocks.css'],
         },
       } satisfies Preset.Options,
     ],
   ],
 
   themeConfig: {
+    docs: {sidebar: {autoCollapseCategories: true}},
     // 사이트의 기본 OG 이미지(메인 페이지에서는 별도 이미지로 재정의)
     image: 'img/laravel-docs.png',
 
@@ -291,7 +281,7 @@ const config: Config = {
       },
       items: [
         {
-          to: `/docs/${LATEST_STABLE}`,
+          to: '/php/docs/installation/',
           position: 'left',
           label: 'Docs',
         },
@@ -324,11 +314,11 @@ const config: Config = {
           items: [
             {
               label: 'Getting Started',
-              to: `/docs/${LATEST_STABLE}`,
+              to: '/php/docs/installation/',
             },
             {
               label: 'Architecture Concepts',
-              to: `/docs/${LATEST_STABLE}/container`,
+              to: '/php/docs/container/',
             },
           ],
         },
@@ -345,10 +335,12 @@ const config: Config = {
       copyright: `Copyright © 2025 kimchanhyung98. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: docsPrismTheme(false),
+      darkTheme: docsPrismTheme(true),
       additionalLanguages: [
         'php',
+        'rust',
+        'go',
         'bash',
         'ini',
         'nginx',

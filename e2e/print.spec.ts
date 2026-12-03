@@ -9,7 +9,7 @@ test.describe('Document printing', () => {
       await expect(page.locator('.docs-print-qr path')).toHaveCount(2);
       await expect(page.locator('.docs-print-header')).toBeHidden();
       await expect(page.locator('.navbar')).toBeVisible();
-      await expect(page.locator('.hp-footer')).toBeVisible();
+      await expect(page.locator('.site-footer')).toBeVisible();
 
       await context.setOffline(true);
       await page.emulateMedia({media: 'print'});
@@ -26,7 +26,7 @@ test.describe('Document printing', () => {
       await expect(code.locator('span[style]').first()).toHaveCSS('color', 'rgb(17, 17, 17)');
 
       for (const selector of [
-        '.navbar', '.theme-announcement-bar', '.hp-footer',
+        '.navbar', '.theme-announcement-bar', '.site-footer',
         '.theme-doc-sidebar-container', '.theme-doc-toc-desktop',
         '.theme-doc-toc-mobile', '.theme-doc-breadcrumbs',
         '.theme-doc-footer', '.pagination-nav', '.theme-back-to-top-button',
@@ -46,7 +46,7 @@ test.describe('Document printing', () => {
       await page.emulateMedia({media: 'screen'});
       await expect(page.locator('.docs-print-header')).toBeHidden();
       await expect(page.locator('.navbar')).toBeVisible();
-      await expect(page.locator('.hp-footer')).toBeVisible();
+      await expect(page.locator('.site-footer')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
     });
   }
@@ -59,8 +59,8 @@ test.describe('Document printing', () => {
   ]) {
     test(`links ${route} to its original Laravel document`, async ({page}) => {
       await page.goto(route);
-      await expect(page.locator('.docs-print-header a')).toHaveAttribute('href', `https://laravel.com/docs/${source}`);
-      await expect(page.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/docs/${source}`);
+      await expect(page.locator('.docs-print-header a')).toHaveAttribute('href', `https://laravel.com/php/docs/${source}`);
+      await expect(page.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/php/docs/${source}`);
       await page.emulateMedia({media: 'print'});
       await expect(page.locator('.docs-print-header')).toBeVisible();
       await expect(page.locator('.docs-print-header')).toContainText(route.startsWith('/ja') ? '日本語ドキュメント' : '한국어 문서');
@@ -99,16 +99,16 @@ test.describe('Document printing', () => {
     const firstQr = await page.locator('.docs-print-qr path').last().getAttribute('d');
     await page.locator('.pagination-nav__link--next').click();
     await expect(page.locator('.docs-print-qr path').last()).not.toHaveAttribute('d', firstQr!);
-    await expect(page.locator('.docs-print-header a')).not.toHaveAttribute('href', `https://laravel.com/docs/${latestDocsVersion}/configuration`);
+    await expect(page.locator('.docs-print-header a')).not.toHaveAttribute('href', `https://laravel.com/php/docs/${latestDocsVersion}/configuration`);
 
-    await page.locator('.navbar__brand').click();
+    await page.locator('.navbar').getByRole('link', {name: 'Laravel', exact: true}).click();
     await expect(page.locator('.homepage')).toBeVisible();
     await expect(page.locator('.docs-print-header')).toHaveCount(0);
     const background = await page.locator('html').evaluate(element => getComputedStyle(element).backgroundColor);
     await page.emulateMedia({media: 'print'});
     await expect(page.locator('html')).not.toHaveClass(/docs-doc-page/);
     await expect(page.locator('html')).toHaveCSS('background-color', background);
-    await expect(page.locator('.hp-footer')).toBeVisible();
+    await expect(page.locator('.site-footer')).toBeVisible();
   });
 
   test('prints the full document even with mobile search open', async ({page}) => {

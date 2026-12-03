@@ -2,7 +2,7 @@ import type {Transformer} from 'unified';
 import type {Code, Root} from 'mdast';
 import {visit} from 'unist-util-visit';
 
-function detectLanguage(code: string): string {
+function detectLanguage(code: string, framework: string): string {
   const trimmed = code.trim();
   if (!trimmed) return '';
 
@@ -10,7 +10,7 @@ function detectLanguage(code: string): string {
 
   // Shell/Bash
   if (
-    /^(php artisan|composer |npm |npx |cd |mkdir |curl |wget |sail |laravel |cp |mv |cat |echo |sudo |apt|brew |forge |git |docker |\.\/|pip |yarn )/.test(
+    /^(php artisan|cargo |rustup |go (?:run|test|build|mod|get|install|tool|env|version)\b|composer |npm |npx |cd |mkdir |curl |wget |sail |laravel |cp |mv |cat |echo |sudo |apt|brew |forge |git |docker |\.\/|pip |yarn )/.test(
       firstLine,
     )
   ) {
@@ -68,7 +68,7 @@ function detectLanguage(code: string): string {
 
   // YAML (key: value, but not PHP-like)
   if (
-    /^\w[\w.-]*\s*:/.test(firstLine) &&
+    /^\w[\w.-]*\s*:(?:\s|$)/.test(firstLine) &&
     !firstLine.includes('$') &&
     !firstLine.includes('->') &&
     !firstLine.includes('(')
@@ -76,19 +76,18 @@ function detectLanguage(code: string): string {
     return 'yaml';
   }
 
-  // Default to PHP for Laravel docs
-  return 'php';
+  return framework;
 }
 
 const LANG_ALIASES: Record<string, string> = {
   blade: 'markup',
 };
 
-export default function autoLanguagePlugin(): Transformer<Root> {
+export default function autoLanguagePlugin({framework}: {framework: string}): Transformer<Root> {
   return (tree) => {
     visit(tree, 'code', (node: Code) => {
       if (!node.lang && node.value) {
-        const detected = detectLanguage(node.value);
+        const detected = detectLanguage(node.value, framework);
         if (detected) {
           node.lang = detected;
         }

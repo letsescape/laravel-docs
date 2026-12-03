@@ -15,9 +15,10 @@ const fixture = async (t) => {
   return root;
 };
 
+const siteUrl = 'https://docs.example.test';
 const build = (outDir, routesPaths, baseUrl = '/') =>
-  latestDocRedirects({}, {latestVersion: '13.x'}).postBuild({
-    outDir, routesPaths, siteConfig: {baseUrl},
+  latestDocRedirects({}, {frameworkVersions: {php: ['master', '13.x', '12.x'], rust: ['0.x', 'main'], go: ['0.x', 'main']}}).postBuild({
+    outDir, routesPaths, siteConfig: {baseUrl, url: siteUrl},
   });
 
 test('postBuild uses emitted routes and the locale output directory', async (t) => {
@@ -26,24 +27,37 @@ test('postBuild uses emitted routes and the locale output directory', async (t) 
     const outDir = join(root, locale);
     build(outDir, [
       baseUrl,
-      `${baseUrl}docs/13.x/`,
-      `${baseUrl}docs/13.x/custom/nested/`,
-      `${baseUrl}docs/12.x/old-only/`,
-      `${baseUrl}docs/master/future-only/`,
+      `${baseUrl}php/docs/installation/`,
+      `${baseUrl}php/docs/custom/nested/`,
+      `${baseUrl}php/docs/12.x/old-only/`,
+      `${baseUrl}php/docs/master/future-only/`,
+      `${baseUrl}rust/docs/installation/`,
+      `${baseUrl}go/docs/main/installation/`,
       `${baseUrl}q/`,
     ], baseUrl);
 
-    for (const slug of ['', 'custom/nested/']) {
-      const html = readFileSync(join(outDir, 'docs', slug, 'index.html'), 'utf8');
-      const $ = load(html);
-      assert.equal($('link[rel=canonical]').attr('href'), `${baseUrl}docs/13.x/${slug}`);
+    for (const [alias, target] of [
+      ['docs', 'php/docs/installation'], ['php/docs', 'php/docs/installation'],
+      ['docs/13.x', 'php/docs/installation'], ['php/docs/13.x', 'php/docs/installation'],
+      ['docs/custom/nested', 'php/docs/custom/nested'],
+      ['docs/13.x/custom/nested', 'php/docs/custom/nested'],
+      ['docs/12.x/old-only', 'php/docs/12.x/old-only'],
+      ['docs/master/future-only', 'php/docs/master/future-only'],
+      ['rust/docs/0.x/installation', 'rust/docs/installation'],
+      ['go/docs/main', 'go/docs/main/installation'],
+    ]) {
+      const $ = load(readFileSync(join(outDir, alias, 'index.html'), 'utf8'));
+      assert.equal($('link[rel=canonical]').attr('href'), `${siteUrl}${baseUrl}${target}/`);
+      assert.equal($('meta[name=robots]').length, 0);
+      assert.equal($('meta[http-equiv=refresh]').attr('content'), `0; url=${baseUrl}${target}/`);
+      assert.equal($('body a').attr('href'), `${baseUrl}${target}/`);
       let location;
       runInNewContext($('script').text(), {window: {location: {
         search: '?source=nav', hash: '#example', replace: (url) => { location = url; },
       }}});
-      assert.equal(location, `${baseUrl}docs/13.x/${slug}?source=nav#example`);
+      assert.equal(location, `${baseUrl}${target}/?source=nav#example`);
     }
-    for (const absent of ['project', 'ja', 'docs/old-only', 'docs/future-only', 'docs/installation']) {
+    for (const absent of ['project', 'ja', 'docs/old-only', 'docs/future-only', 'go/docs/0.x/installation']) {
       assert.equal(existsSync(join(outDir, absent)), false);
     }
   }
@@ -51,7 +65,7 @@ test('postBuild uses emitted routes and the locale output directory', async (t) 
 
 test('postBuild does not invent a root redirect when no root route was emitted', async (t) => {
   const outDir = await fixture(t);
-  build(outDir, ['/docs/13.x/cache/']);
+  build(outDir, ['/php/docs/cache/']);
   assert.equal(existsSync(join(outDir, 'docs/index.html')), false);
   assert.equal(existsSync(join(outDir, 'docs/cache/index.html')), true);
 });
@@ -63,7 +77,7 @@ test('postBuild validates every route before writing', async (t) => {
     'a?b', 'a#b', 'x</script><script>alert(1)</script>', 'fullwidth．dot',
   ]) {
     const outDir = join(root, 'build');
-    assert.throws(() => build(outDir, ['/docs/13.x/cache/', `/docs/13.x/${slug}/`]), /unsafe redirect slug/);
+    assert.throws(() => build(outDir, ['/php/docs/cache/', `/php/docs/${slug}/`]), /unsafe redirect slug/);
     assert.equal(existsSync(outDir), false);
   }
 });
@@ -71,11 +85,11 @@ test('postBuild validates every route before writing', async (t) => {
 test('postBuild rejects collisions with emitted routes and duplicate aliases', async (t) => {
   const outDir = await fixture(t);
   for (const routes of [
-    ['/docs/13.x/cache/', '/docs/cache/'],
-    ['/docs/13.x/cache/', '/docs/cache'],
-    ['/docs/13.x/cache/', '/docs/13.x/cache/'],
+    ['/php/docs/cache/', '/docs/cache/'],
+    ['/php/docs/cache/', '/docs/cache'],
+    ['/php/docs/cache/', '/php/docs/cache/'],
   ]) {
-    assert.throws(() => build(outDir, ['/docs/13.x/', ...routes]), /conflicts with an existing route/);
+    assert.throws(() => build(outDir, ['/php/docs/installation/', ...routes]), /conflicts with an existing route/);
     assert.equal(existsSync(join(outDir, 'docs')), false);
   }
 });
@@ -84,7 +98,7 @@ test('postBuild preserves existing output files', async (t) => {
   const outDir = await fixture(t);
   mkdirSync(join(outDir, 'docs/cache'), {recursive: true});
   writeFileSync(join(outDir, 'docs/cache/index.html'), 'existing page');
-  assert.throws(() => build(outDir, ['/docs/13.x/', '/docs/13.x/cache/']), /already exists/);
+  assert.throws(() => build(outDir, ['/php/docs/installation/', '/php/docs/cache/']), /already exists/);
   assert.equal(existsSync(join(outDir, 'docs/index.html')), false);
   assert.equal(readFileSync(join(outDir, 'docs/cache/index.html'), 'utf8'), 'existing page');
 });
@@ -98,7 +112,7 @@ test('postBuild rejects symlinks in the output path', async (t) => {
     const link = join(outDir, relative);
     mkdirSync(join(link, '..'), {recursive: true});
     symlinkSync(outside, link);
-    assert.throws(() => build(outDir, ['/docs/13.x/cache/']), /physical directory/);
+    assert.throws(() => build(outDir, ['/php/docs/cache/']), /physical directory/);
     assert.equal(existsSync(join(outside, 'index.html')), false);
     assert.equal(existsSync(join(outside, 'docs')), false);
   }
@@ -106,7 +120,7 @@ test('postBuild rejects symlinks in the output path', async (t) => {
 
 test('plugin rejects unsafe version segments', () => {
   for (const latestVersion of ['', '../13.x', '/13.x', '13.x?query', null]) {
-    assert.throws(() => latestDocRedirects({}, {latestVersion}), /unsafe documentation version/);
+    assert.throws(() => latestDocRedirects({}, {frameworkVersions: {php: [latestVersion]}}), /unsafe documentation version/);
   }
 });
 

@@ -1,0 +1,135 @@
+import path from 'node:path';
+import {readFile} from 'node:fs/promises';
+import {unified} from 'unified';
+import remarkParse from 'remark-parse';
+import {visit} from 'unist-util-visit';
+import {parseDocumentFrontMatter} from '../utils/document-front-matter.mjs';
+import {documentResources} from '../utils/document-resources.mjs';
+import {replaceDocumentVersion, resolveDocumentLink} from '../utils/document-link-policy.mjs';
+import {upstreamDocLink} from '../utils/upstream-doc-link.mjs';
+import {assertPathAllowed} from '../remark/validate-local-assets.mjs';
+
+const parser = unified().use(remarkParse);
+
+// Edit source ranges so fenced and indented code, list formatting and raw HTML anchors stay intact.
+export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl}) {
+  const changes = [];
+  const tree = parser.parse(content);
+  const listParagraphs = new Set();
+  visit(tree, 'paragraph', (node, _index, parent) => {
+    if (parent?.type === 'listItem') listParagraphs.add(node);
+  });
+  visit(tree, (node, _index, parent) => {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    if (start === undefined || end === undefined) return;
+    const raw = content.slice(start, end);
+    if (node.type === 'html' && raw.includes('<!--')) {
+      let value = raw;
+      let previous;
+      do {
+        previous = value;
+        value = value.replace(/<!--[\s\S]*?-->/g, '');
+      } while (value !== previous);
+      changes.push({start, end, value});
+      return;
+    }
+    if (node.type === 'text' && raw.includes('{{version}}')) {
+      changes.push({start, end, value: replaceDocumentVersion(raw, version)});
+      return;
+    }
+    if (!['link', 'image', 'definition'].includes(node.type)) return;
+
+    const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion: latestPhp});
+    if (resolution.target === null) {
+      if (node.type !== 'link') return;
+      if (resolution.retireMode === 'standalone-list-label' &&
+          (parent?.type !== 'paragraph' || parent.children.length !== 1 || !listParagraphs.has(parent))) return;
+      const label = raw.slice(1, raw.lastIndexOf(']('));
+      changes.push({start, end, value: resolution.retireMode === 'bare-inline-code' ? `\`${label}\`` : label});
+      return;
+    }
+    let url = resolution.target;
+    if (url.startsWith('/php/docs/')) url = baseUrl + url.slice(1);
+    else if (/^[^:/?#][^:?#]*\.md(?:[?#]|$)/i.test(url)) url = linkToDocument(url);
+    else if (node.type === 'image') url = imageUrl(url);
+    if (url === node.url) return;
+
+    // Markdown destinations follow the label, and may be wrapped in angle brackets.
+    const labelEnd = node.children?.at(-1)?.position?.end.offset ?? start;
+    const prefix = raw.slice(labelEnd - start).match(node.type === 'definition' ? /^\s*\[[^\n]*?\]:\s*<?/ : /\]\(\s*<?/);
+    if (!prefix) return;
+    const index = labelEnd + prefix.index + prefix[0].length;
+    if (content.startsWith(node.url, index)) {
+      changes.push({start: index, end: index + node.url.length, value: url});
+    }
+  });
+  let next = 0;
+  const output = [];
+  for (const change of changes.sort((a, b) => a.start - b.start)) {
+    if (change.start < next) continue;
+    output.push(content.slice(next, change.start), change.value);
+    next = change.end;
+  }
+  output.push(content.slice(next));
+  return output.join('').replace(/^(?:[ \t]*\r?\n)+/, '');
+}
+
+export default function publicMarkdownPlugin({siteDir, baseUrl}) {
+  let collections = {};
+  return {
+    name: 'public-markdown',
+    allContentLoaded({allContent}) {
+      collections = allContent['docusaurus-plugin-content-docs'] ?? {};
+    },
+    configureWebpack(_config, isServer) {
+      if (isServer) return {};
+      return {plugins: [{
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('public-markdown', (compilation) => {
+            const {RawSource} = compiler.webpack.sources;
+            compilation.hooks.processAssets.tapPromise('public-markdown', async () => {
+              const versions = collections.default?.loadedVersions ?? [];
+              const latestPhp = versions.find((v) => v.isLast)?.versionName;
+              for (const [pluginId, {loadedVersions}] of Object.entries(collections)) {
+                for (const {versionName, docs, contentPath, contentPathLocalized} of loadedVersions) {
+                  const sourceFiles = new Map(docs.map((doc) => [
+                    path.resolve(siteDir, doc.source.replace(/^@site\//, '')), doc.permalink,
+                  ]));
+                  for (const doc of docs) {
+                    const filePath = path.resolve(siteDir, doc.source.replace(/^@site\//, ''));
+                    compilation.fileDependencies.add(filePath);
+                    const {framework, markdown} = documentResources(pluginId, versionName, doc.id, baseUrl);
+                    const {content} = await parseDocumentFrontMatter({filePath, fileContent: await readFile(filePath, 'utf8')});
+                    const imageFiles = new Map();
+                    const text = publicMarkdown(content, {
+                      framework, version: versionName, latestPhp, baseUrl,
+                      linkToDocument(url) {
+                        const [, filename, suffix] = /^([^?#]+)(.*)$/.exec(url);
+                        const target = sourceFiles.get(path.resolve(path.dirname(filePath), filename));
+                        return target ? target + suffix : upstreamDocLink({siteDir, filePath, url}) ?? url;
+                      },
+                      imageUrl(url) {
+                        // New framework docs keep their raster illustrations next to Markdown.
+                        if (!/^(?:\.\/)?images\/[\w.-]+\.(?:webp|png|jpe?g|gif|avif)$/i.test(url)) return url;
+                        const destination = path.posix.join(path.posix.dirname(markdown), url);
+                        imageFiles.set(destination.slice(baseUrl.length), path.resolve(path.dirname(filePath), url));
+                        return destination;
+                      },
+                    });
+                    for (const [filename, asset] of imageFiles) {
+                      await assertPathAllowed({candidate: asset, allowedRoots: [contentPath, contentPathLocalized].filter(Boolean), url: filename, filePath});
+                      compilation.fileDependencies.add(asset);
+                      compilation.emitAsset(filename, new RawSource(await readFile(asset)));
+                    }
+                    compilation.emitAsset(markdown.slice(baseUrl.length), new RawSource(text));
+                  }
+                }
+              }
+            });
+          });
+        },
+      }]};
+    },
+  };
+}

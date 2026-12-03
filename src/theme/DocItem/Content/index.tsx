@@ -5,18 +5,20 @@ import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import DocItemContent from '@theme-original/DocItem/Content';
 import type {Props} from '@theme/DocItem/Content';
 import {QRCodeSVG} from 'qrcode.react';
+import useDocumentResources from '../useDocumentResources';
+import '@site/src/css/document-prose.css';
 
 export default function DocItemContentWrapper(props: Props): ReactNode {
   const {metadata} = useDoc();
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const sourceUrl = `https://laravel.com/docs/${metadata.version}/${metadata.id}`;
+  const {original: sourceUrl, titlePrefix} = useDocumentResources();
   const language = currentLocale === 'ja' ? '日本語ドキュメント' : '한국어 문서';
 
   return (
     <>
       <div className="docs-print-header">
         <div>
-          <strong>Laravel {metadata.version} · {language}</strong>
+          <strong>{titlePrefix} {metadata.version} · {language}</strong>
           <a href={sourceUrl}>{sourceUrl}</a>
         </div>
         <BrowserOnly>

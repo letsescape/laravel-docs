@@ -117,6 +117,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: build
+      - name: Record artifact source commit
+        run: echo "Built from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy

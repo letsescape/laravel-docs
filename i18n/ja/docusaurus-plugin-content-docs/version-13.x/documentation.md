@@ -113,4 +113,4 @@
     - [Socialite](/docs/13.x/socialite)
     - [Telescope](/docs/13.x/telescope)
     - [Valet](/docs/13.x/valet)
-- [API Documentation](https://api.laravel.com/docs/13.x)
+- [API Documentation](https://api.laravel.com/docs/13.x/)

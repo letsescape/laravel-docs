@@ -1,131 +1,147 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
-import clsx from 'clsx';
-import {useThemeConfig, ErrorCauseBoundary, ThemeClassNames} from '@docusaurus/theme-common';
-import {splitNavbarItems, useNavbarMobileSidebar} from '@docusaurus/theme-common/internal';
-import NavbarItem from '@theme/NavbarItem';
-import NavbarColorModeToggle from '@theme/Navbar/ColorModeToggle';
-import SearchBar from '@theme/SearchBar';
-import NavbarMobileSidebarToggle from '@theme/Navbar/MobileSidebar/Toggle';
-import NavbarLogo from '@theme/Navbar/Logo';
-import NavbarSearch from '@theme/Navbar/Search';
-import IconMenu from '@theme/Icon/Menu';
+import React, {useEffect, useRef, useState} from 'react';
+import Link from '@docusaurus/Link';
 import {useLocation} from '@docusaurus/router';
-import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import NavbarDropdowns from '@site/src/components/Homepage/NavbarDropdowns';
+import {useAlternatePageUtils} from '@docusaurus/theme-common/internal';
+import NavbarColorModeToggle from '@theme/Navbar/ColorModeToggle';
+import NavbarDropdowns, {frameworkLinks, SiteLink, type NavLink} from '@site/src/components/Homepage/NavbarDropdowns';
+import {DocsHeaderTools} from '@site/src/components/DocsNavigation';
+import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import './styles.module.css';
 
-function useNavbarItems() {
-  return useThemeConfig().navbar.items as any[];
-}
+const cloud = {label: 'Cloud', href: 'https://laravel.com/cloud'};
+const blog = {label: 'Blog', href: 'https://laravel.com/blog'};
+const community = [
+  {label: 'Events', href: 'https://laravel.com/community'},
+  {label: 'Partners', href: 'https://laravel.com/partners'},
+];
+const aiLinks = [
+  {label: 'Laravel AI', href: '/php/ai/'},
+  {label: 'Laravel AI SDK', href: '/php/ai/sdk/'},
+  {label: 'Laravel Boost', href: '/php/ai/boost/'},
+  {label: 'Laravel Converse', href: '/php/ai/converse/'},
+  {label: 'Laravel Agent Kit', href: '/php/ai/agent-kit/'},
+  {label: 'Laravel MCP', href: '/php/ai/mcp/'},
+];
 
-function NavbarItems({items}: {items: any[]}) {
-  const {i18n: {currentLocale, localeConfigs}} = useDocusaurusContext();
-  return (
-    <>
-      {items.map((item, i) => (
-        <ErrorCauseBoundary
-          key={i}
-          onError={(error) =>
-            new Error(
-              `A theme navbar item failed to render.\n${JSON.stringify(item, null, 2)}`,
-              {cause: error},
-            )
-          }>
-          <NavbarItem
-            {...item}
-            {...(item.type === 'localeDropdown' && {
-              'aria-label': localeConfigs[currentLocale].label,
-              'data-locale-code': currentLocale.toUpperCase(),
-            })}
-          />
-        </ErrorCauseBoundary>
-      ))}
-    </>
-  );
-}
+export default function NavbarContent() {
+  const {i18n: {currentLocale, localeConfigs, locales}} = useDocusaurusContext();
+  const {pathname, search, hash} = useLocation();
+  const alternate = useAlternatePageUtils();
+  const docLink = useFrameworkDocLink();
+  const segments = pathname.replace(/^\/ja(?=\/|$)/, '').split('/').filter(Boolean);
+  const [section, subsection] = segments;
+  const framework = section === 'php' || section === 'rust' || section === 'go' ? section : undefined;
+  const isDoc = !!framework && subsection === 'docs';
+  const hasAi = framework === 'php' && !isDoc;
+  const docs = framework ? docLink(framework, 'installation') : 'https://laravel.com/inertia/docs';
+  const showDocs = !!framework || section === 'inertia';
+  const ja = currentLocale === 'ja';
+  const deploy = ja ? 'Cloud にデプロイ' : 'Cloud에 배포';
+  const localesMenu = locales.map(locale => ({
+    label: localeConfigs[locale].label,
+    href: alternate.createUrl({locale, fullyQualified: false}) + search + hash,
+  }));
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState('');
+  const [mobile, setMobile] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const theme = isDoc || section === 'q' ? 'auto' : framework === 'rust' ? 'dark' : 'light';
 
-function NavbarContentLayout({left, right}: {left: React.ReactNode; right: React.ReactNode}) {
-  const innerRef = useRef<HTMLDivElement>(null);
+  function closeMobile() {
+    dialog.current?.close();
+    setMobile(false);
+    setOpen('');
+  }
   useEffect(() => {
-    const navbar = innerRef.current?.closest('.navbar');
-    if (!navbar) return;
-    const root = document.documentElement;
-    const updateHeight = () => root.style.setProperty('--site-navbar-height', `${navbar.getBoundingClientRect().height}px`);
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(navbar);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty('--site-navbar-height');
+    closeMobile();
+  }, [pathname]);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0);
+    update();
+    window.addEventListener('scroll', update, {passive: true});
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  useEffect(() => {
+    if (!open || mobile) return;
+    const outside = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('.site-nav-group')) setOpen('');
     };
-  }, []);
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open, mobile]);
+  useEffect(() => {
+    if (!mobile) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const desktop = window.matchMedia('(min-width: 50rem)');
+    const onResize = () => { if (desktop.matches) closeMobile(); };
+    desktop.addEventListener('change', onResize);
+    return () => {
+      document.body.style.overflow = previous;
+      desktop.removeEventListener('change', onResize);
+    };
+  }, [mobile]);
+
+  function dropdown(label: string, links: NavLink[], inDialog: boolean, locale = false) {
+    const id = (inDialog ? 'mobile-' : 'desktop-') + label;
+    return <NavbarDropdowns label={label} links={links} mobile={inDialog} locale={locale}
+      open={open === id} onToggle={() => setOpen(value => value === id ? '' : id)}
+      onClose={() => setOpen(value => value === id ? '' : value)} />;
+  }
+  function navigation(inDialog: boolean) {
+    return <>
+      <SiteLink link={cloud} />
+      {dropdown('Frameworks', frameworkLinks, inDialog)}
+      {hasAi && dropdown('AI', aiLinks, inDialog)}
+      {showDocs && <Link to={docs} autoAddBaseUrl={false} aria-current={isDoc ? 'location' : undefined}>Docs</Link>}
+      {dropdown('Community', community, inDialog)}
+      <SiteLink link={blog} />
+      {!showDocs && <Link to={docLink('php')} autoAddBaseUrl={false}>Docs</Link>}
+    </>;
+  }
+  function containTab(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== 'Tab') return;
+    const controls = event.currentTarget.querySelectorAll<HTMLElement>('a[href], button');
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+
+  const localeMenu = (inDialog: boolean) => dropdown(localeConfigs[currentLocale].label, localesMenu, inDialog, true);
+  const brand = <Link to="/" aria-label="Laravel" className="site-nav-brand"><span aria-hidden="true" className="site-logo-mark" /></Link>;
+  const deployButton = <a className="site-nav-deploy" href={cloud.href}>{deploy}<span className="site-nav-arrow" aria-hidden="true" /></a>;
 
   return (
-    <div ref={innerRef} className="navbar__inner">
-      <div className={clsx(ThemeClassNames.layout.navbar.containerLeft, 'navbar__items')}>
-        {left}
+    <div className="site-nav-shell" data-palette={theme} data-scrolled={scrolled || undefined} data-document={isDoc || undefined}>
+      {brand}
+      <div className="site-nav-desktop">{navigation(false)}</div>
+      <div className="site-nav-actions">
+        {isDoc && <DocsHeaderTools />}
+        {(isDoc || section === 'q') && <NavbarColorModeToggle className="navbar-color-mode-toggle" />}
+        <div className="site-nav-desktop">{localeMenu(false)}{deployButton}</div>
+        <button type="button" className="site-nav-mobile-toggle" aria-label={ja ? 'メニューを開く' : '메뉴 열기'} aria-haspopup="dialog"
+          aria-expanded={mobile} onClick={() => { setOpen(''); dialog.current?.showModal(); setMobile(true); }}>
+          <span aria-hidden="true" className="site-nav-bars" />
+        </button>
       </div>
-      <div className={clsx(ThemeClassNames.layout.navbar.containerRight, 'navbar__items navbar__items--right')}>
-        {right}
-      </div>
+      <dialog ref={dialog} className="site-mobile-menu" aria-label={ja ? 'サイトメニュー' : '사이트 메뉴'}
+        onKeyDown={containTab}
+        onClick={event => { if ((event.target as Element).closest('a[href]')) closeMobile(); }}
+        onClose={() => { setMobile(false); setOpen(''); }}>
+        <div className="site-mobile-bar">{brand}<button type="button" aria-label={ja ? 'メニューを閉じる' : '메뉴 닫기'} onClick={closeMobile}><span aria-hidden="true" className="site-nav-bars" /></button></div>
+        <div className="site-mobile-links">{navigation(true)}{localeMenu(true)}</div>
+        <div className="site-mobile-bottom">
+          {mobile && isDoc && <NavbarColorModeToggle className="site-mobile-theme" />}
+          {deployButton}
+        </div>
+      </dialog>
     </div>
-  );
-}
-
-export default function NavbarContent(): React.ReactNode {
-  const mobileSidebar = useNavbarMobileSidebar();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const closeMobileMenu = useCallback(() => {
-    setMobileMenuOpen(false);
-    mobileMenuButtonRef.current?.focus({preventScroll: true});
-  }, []);
-  const items = useNavbarItems();
-  const [leftItems, rightItems] = splitNavbarItems(items);
-  const searchBarItem = items.find((item: any) => item.type === 'search');
-  const location = useLocation();
-  const homeUrl = useBaseUrl('/');
-  const isHomepage = location.pathname === homeUrl || location.pathname === homeUrl.replace(/\/$/, '') || location.pathname === '/index.html';
-  const showDefaultMobileSidebarToggle = mobileSidebar.shouldRender && !isHomepage;
-
-  return (
-    <>
-      <NavbarContentLayout
-        left={
-          <>
-            <NavbarLogo />
-            {isHomepage && (
-              <NavbarDropdowns mobileMenuOpen={mobileMenuOpen} onMobileMenuClose={closeMobileMenu} />
-            )}
-            {!isHomepage && <NavbarItems items={leftItems} />}
-          </>
-        }
-        right={
-          <>
-            <NavbarColorModeToggle className="navbar-color-mode-toggle" />
-            <NavbarItems items={rightItems} />
-            {!searchBarItem && (
-              <NavbarSearch>
-                <SearchBar />
-              </NavbarSearch>
-            )}
-            {isHomepage && (
-              <button
-                ref={mobileMenuButtonRef}
-                className="nav-mobile-hamburger"
-                aria-label="Open menu"
-                aria-expanded={mobileMenuOpen}
-                aria-controls="homepage-mobile-menu"
-                onClick={() => setMobileMenuOpen(true)}
-              >
-                <IconMenu />
-              </button>
-            )}
-            {showDefaultMobileSidebarToggle && <NavbarMobileSidebarToggle />}
-          </>
-        }
-      />
-    </>
   );
 }

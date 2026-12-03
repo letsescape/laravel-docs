@@ -5,7 +5,9 @@ import {PageMetadata} from '@docusaurus/theme-common';
 import Layout from '@theme/Layout';
 import NotFoundContent from '@theme/NotFound/Content';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {docsPath, docsVersions} from '@site/src/utils/docs';
+import {useAllDocsData} from '@docusaurus/plugin-content-docs/client';
+import {canonicalPhpDocUrl} from '@site/src/utils/php-doc-url.mjs';
+import {latestDocsVersion} from '@site/src/utils/docs';
 
 export default function NotFound(): ReactNode {
   const title = translate({
@@ -14,6 +16,7 @@ export default function NotFound(): ReactNode {
   });
   const {siteConfig, i18n} = useDocusaurusContext();
   const history = useHistory();
+  const docs = useAllDocsData();
 
   // siteConfig.baseUrl은 로케일별 빌드에서 이미 로케일 접두사 포함
   // 예: ja 빌드 → "/ja/"
@@ -23,9 +26,6 @@ export default function NotFound(): ReactNode {
     ? siteConfig.baseUrl
     : `${siteConfig.baseUrl}/`;
   const target = baseUrl;
-  const localizedDocsPath = (slug = '') =>
-    `${baseUrl.replace(/\/$/, '')}${docsPath(slug)}`.replace(/\/{2,}/g, '/');
-
   useEffect(() => {
     let {pathname, search, hash} = window.location;
 
@@ -53,37 +53,29 @@ export default function NotFound(): ReactNode {
       return undefined;
     }
 
-    const normalizedPath = pathname.replace(/\/+$/, '');
-    const docsPrefix = `${baseUrl}docs`.replace(/\/{2,}/g, '/');
-    const docsPrefixWithSlash = `${docsPrefix}/`;
-
-    if (normalizedPath === docsPrefix) {
-      window.location.replace(`${localizedDocsPath()}${search}${hash}`);
-      return undefined;
-    }
-
-    if (normalizedPath.startsWith(docsPrefixWithSlash)) {
-      const rest = normalizedPath.slice(docsPrefixWithSlash.length);
-      const [maybeVersion] = rest.split('/');
-
-      if (!docsVersions.includes(maybeVersion)) {
-        window.location.replace(`${localizedDocsPath(rest)}${search}${hash}`);
-        return undefined;
+    const localPath = '/' + pathname.slice(baseUrl.length);
+    const alias = canonicalPhpDocUrl(localPath, latestDocsVersion);
+    if (alias !== localPath) {
+      const canonical = baseUrl + alias.slice(1);
+      if (docs.default?.versions.some((version) => version.docs.some((doc) => doc.path.replace(/\/?$/, '/') === canonical))) {
+        window.location.replace(canonical + search + hash);
       }
-
       return undefined;
     }
+    if (/^\/(?:php|rust|go)\/docs(?:\/|$)/.test(localPath)) return undefined;
 
     const timeout = window.setTimeout(() => {
       window.location.replace(target);
     }, 3000);
 
     return () => window.clearTimeout(timeout);
-  }, [baseUrl, target, history, i18n]);
+  }, [baseUrl, target, history, i18n, docs]);
 
   return (
     <>
-      <PageMetadata title={title} />
+      <PageMetadata title={title}>
+        <meta name="robots" content="noindex, follow" />
+      </PageMetadata>
       <Layout>
         <NotFoundContent />
         <div className="container margin-top--md margin-bottom--lg">

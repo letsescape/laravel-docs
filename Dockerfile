@@ -19,5 +19,9 @@ COPY translation-sync/stale-links.json ./translation-sync/stale-links.json
 COPY translation-sync/sync/verification/anchors.py ./translation-sync/sync/verification/anchors.py
 COPY versioned_docs ./versioned_docs
 COPY versioned_sidebars ./versioned_sidebars
+RUN --mount=type=bind,target=/source \
+    for path in /source/rust_version* /source/go_version*; do \
+        if [ -e "$path" ]; then cp -R "$path" ./; fi; \
+    done
 
 CMD ["npm", "run", "build"]

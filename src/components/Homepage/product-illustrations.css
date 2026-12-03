@@ -1,0 +1,43 @@
+.product-figure { position: relative; isolation: isolate; overflow: hidden; }
+.product-figure--cloud { background: #006aff; }
+.product-figure--php { background: #f53003; }
+.product-figure--rust { background: #111; }
+.product-figure--go { background: #80874f; }
+
+.lh-product-scene, .lh-cloud-grid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* Tile the grain once instead of recomputing turbulence on every moving face. */
+.product-figure::after, .lh-chart-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: .68;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h128v128H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.lh-window-tall, .lh-window-night, .lh-window-tint, .lh-window-moonlight { opacity: 0; }
+.lh-window-tall { display: none; }
+.lh-window-moonlight, .lh-window-shadow { transform-box: fill-box; transform-origin: center top; }
+.lh-window-moonlight { transform: skewX(50deg); }
+.lh-product-body:is(:hover, :focus-visible) .lh-window-night,
+.lh-product-body:is(:hover, :focus-visible) .lh-window-moonlight { opacity: 1; }
+.lh-product-body:is(:hover, :focus-visible) .lh-window-moonlight { transform: none; }
+.lh-product-body:is(:hover, :focus-visible) .lh-window-shadow { opacity: 0; transform: skewX(50deg); }
+.lh-product-body:is(:hover, :focus-visible) .lh-window-tint { opacity: .32; }
+.lh-product-body:is(:hover, :focus-visible) .lh-window-orbit { transform: rotate(-90deg); }
+.lh-product-globe { display: block; flex: none; width: 1rem; height: 1rem; color: #898980; }
+.lh-meridian { transform-origin: center; }
+
+@media (min-width: 1024px) {
+  .lh-window-compact { display: none; }
+  .lh-window-tall { display: block; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lh-product-body:is(:hover, :focus-visible) .lh-cloud-slab { animation: lh-server-hover 1.7s ease-in-out infinite; }
+  .lh-window-shadow, .lh-window-moonlight, .lh-window-orbit, .lh-window-night, .lh-window-tint { transition: transform .8s ease-in-out, opacity .8s ease-in-out; }
+  .lh-product-body:is(:hover, :focus-visible) :is(.lh-window-shadow,.lh-window-moonlight,.lh-window-orbit,.lh-window-night,.lh-window-tint) { transition-duration: .6s; }
+  .lh-product-body:is(:hover, :focus-visible) .lh-meridian { animation: lh-globe-turn 2s ease-in-out infinite; }
+}
+@keyframes lh-server-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes lh-globe-turn { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }

@@ -1,68 +1,55 @@
-/**
- * Copyright (c) Facebook, Inc. and its affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
-
 import React, {type ReactNode} from 'react';
-import clsx from 'clsx';
-import {useWindowSize} from '@docusaurus/theme-common';
-import {useDoc} from '@docusaurus/plugin-content-docs/client';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {useDoc, useSidebarBreadcrumbs} from '@docusaurus/plugin-content-docs/client';
 import DocItemPaginator from '@theme/DocItem/Paginator';
 import DocVersionBanner from '@theme/DocVersionBanner';
-import DocVersionBadge from '@theme/DocVersionBadge';
-import DocItemFooter from '@theme/DocItem/Footer';
 import DocItemTOCMobile from '@theme/DocItem/TOC/Mobile';
 import DocItemTOCDesktop from '@theme/DocItem/TOC/Desktop';
 import DocItemContent from '@theme/DocItem/Content';
-import DocBreadcrumbs from '@theme/DocBreadcrumbs';
 import ContentVisibility from '@theme/ContentVisibility';
 import type {Props} from '@theme/DocItem/Layout';
-
-import styles from '@docusaurus/theme-classic/lib/theme/DocItem/Layout/styles.module.css';
-
-function useDocTOC() {
-  const {frontMatter, toc} = useDoc();
-  const windowSize = useWindowSize();
-
-  const hidden = frontMatter.hide_table_of_contents;
-  const canRender = !hidden && toc.length > 0;
-
-  const mobile = canRender ? <DocItemTOCMobile /> : undefined;
-
-  const desktop =
-    canRender && (windowSize === 'desktop' || windowSize === 'ssr') ? (
-      <DocItemTOCDesktop />
-    ) : undefined;
-
-  return {
-    hidden,
-    mobile,
-    desktop,
-  };
-}
+import DocsNavigation from '@site/src/components/DocsNavigation';
+import CopyMarkdown from './CopyMarkdown';
+import DocumentBreadcrumbs from './DocumentBreadcrumbs';
+import useDocumentResources from '../useDocumentResources';
+import styles from './styles.module.css';
 
 export default function DocItemLayout({children}: Props): ReactNode {
-  const docTOC = useDocTOC();
-  const {metadata} = useDoc();
+  const {metadata, frontMatter, toc} = useDoc();
+  const {markdown} = useDocumentResources();
+  const breadcrumbs = useSidebarBreadcrumbs();
+  const section = breadcrumbs?.at(-2)?.label;
+  const {i18n: {currentLocale}} = useDocusaurusContext();
+  const hasToc = toc.length > 0 && !frontMatter.hide_table_of_contents;
+
   return (
-    <div className="row">
-      <div className={clsx('col', !docTOC.hidden && styles.docItemCol)}>
-        <ContentVisibility metadata={metadata} />
-        <DocVersionBanner />
-        <div className={styles.docItemContainer}>
-          <DocBreadcrumbs />
-          <DocVersionBadge />
+    <>
+      <DocumentBreadcrumbs />
+      <DocsNavigation />
+      <ContentVisibility metadata={metadata} />
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          <DocVersionBanner className={styles.versionBanner} />
+          <div className={styles.tools}>
+            {section && <span className={styles.category}>{section}</span>}
+            <div className={styles.compactCopy}><CopyMarkdown key={markdown} href={markdown} /></div>
+          </div>
+          {hasToc && <DocItemTOCMobile />}
           <article>
-            {docTOC.mobile}
             <DocItemContent>{children}</DocItemContent>
-            <DocItemFooter />
           </article>
           <DocItemPaginator />
         </div>
+        <aside className={styles.rail} aria-label={currentLocale === 'ja' ? 'ページ内ナビゲーション' : '문서 내 탐색'}>
+          <CopyMarkdown key={markdown} href={markdown} />
+          {hasToc && (
+            <>
+              <p className={styles.tocHeading}>{currentLocale === 'ja' ? 'このページの内容' : '이 페이지의 내용'}</p>
+              <DocItemTOCDesktop />
+            </>
+          )}
+        </aside>
       </div>
-      {docTOC.desktop && <div className="col col--3">{docTOC.desktop}</div>}
-    </div>
+    </>
   );
 }

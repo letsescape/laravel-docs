@@ -225,4 +225,4 @@
     - [Socialite](/docs/master/socialite)
     - [Telescope](/docs/master/telescope)
     - [Valet](/docs/master/valet)
-- [API Documentation](https://api.laravel.com/docs/12.x)
+- [API Documentation](https://api.laravel.com/docs/12.x/)
