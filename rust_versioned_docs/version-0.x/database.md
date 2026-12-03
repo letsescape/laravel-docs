@@ -1,0 +1,1254 @@
+<!-- # Database -->
+# Database
+
+- [Introduction](#introduction)
+- [Configuration](#configuration)
+    - [Drivers](#drivers)
+    - [SQLite](#sqlite)
+    - [Defining more connections](#defining-more-connections)
+    - [Time precision](#time-precision)
+    - [Driver options](#typed-options-and-session-policy)
+- [Running queries](#raw-queries)
+    - [Running a select query](#running-a-select-query)
+    - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
+    - [Binding values](#captured-bindings)
+    - [Mapping rows to structs](#mapping-rows-to-structs)
+    - [Returning inserted IDs and rows](#typed-and-bulk-returning-writes)
+    - [JSON columns](#json-collections-and-identifiers)
+    - [Enums, UUIDs, and IP addresses](#enums-and-ip-addresses)
+    - [Dates and timestamps](#dates-and-timestamps)
+    - [Decimals](#decimals)
+    - [Streaming results](#scalars-streaming-and-multiple-results)
+    - [Handling errors](#metadata-errors-and-escaping)
+- [Transactions](#transactions)
+    - [Handling deadlocks](#retrying-concurrency-failures)
+    - [After-commit work](#after-commit-work-from-business-logic)
+    - [Managing a transaction yourself](#managing-a-transaction-yourself)
+- [Using multiple connections](#driver-neutral-connections)
+    - [Scoped default connections](#scoped-default-connections)
+    - [Adding connections at runtime](#laziness-and-dynamic-connections)
+- [Read and write connections](#read-and-write-connections)
+    - [Preventing stale reads across requests](#preventing-stale-database-reads)
+- [Listening for queries](#query-diagnostics)
+- [Native SQLx access](#native-sqlx-access)
+- [Testing](#testing)
+
+<a name="introduction"></a>
+<!-- ## Introduction -->
+## Introduction
+
+<!-- Almost every modern web application interacts with a database. Built on [SQLx](https://github.com/launchbadge/sqlx), Laravel provides first-party support for PostgreSQL, MySQL, MariaDB, and SQLite, whether you are working with raw SQL via `db::query!`, the fluent [query builder](queries.md), or [models](models.md). -->
+거의 모든 현대 웹 애플리케이션은 데이터베이스와 상호작용합니다. [SQLx](https://github.com/launchbadge/sqlx)를 기반으로 하는 Laravel은 `db::query!`의 원시 SQL, 플루언트 [query builder](queries.md), [models](models.md) 중 무엇을 사용하든 PostgreSQL, MySQL, MariaDB, SQLite를 공식 지원합니다.
+
+<!-- Most of your application's queries will go through models and the query builder. This guide walks through configuring your database connections, working with transactions and read replicas, and writing raw SQL when a query is clearest in SQL itself. To create and modify tables, see [migrations](migrations.md). -->
+대부분의 쿼리는 모델과 쿼리 빌더를 통해 실행합니다. 이 가이드는 연결 설정, 트랜잭션과 읽기 복제본 사용, SQL로 표현하는 것이 가장 명확할 때 원시 SQL을 작성하는 방법을 설명합니다. 테이블 생성과 변경은 [migrations](migrations.md)를 참고하세요.
+
+<a name="configuration"></a>
+<!-- ## Configuration -->
+## Configuration
+
+<!-- Database settings live in `src/config/database.rs`. New applications define a single `postgres` connection by default. Configure the default connection name with `DB_CONNECTION` and its connection string with `DATABASE_URL`: -->
+데이터베이스 설정은 `src/config/database.rs`에 있습니다. 새 애플리케이션은 기본적으로 `postgres` 연결 하나를 정의합니다. `DB_CONNECTION`으로 기본 연결 이름을, `DATABASE_URL`로 연결 문자열을 설정하세요.
+
+```ini
+DB_CONNECTION=postgres
+DATABASE_URL=postgres://postgres@127.0.0.1/laravel
+```
+
+<!-- Laravel selects the driver from the URL scheme: `postgres://`, `mysql://`, `mariadb://`, or `sqlite:`. Although MySQL and MariaDB share a wire protocol, their SQL syntax differs in places, so use `mariadb://` for MariaDB servers so the query builder generates MariaDB-compatible SQL. -->
+Laravel은 URL 스킴 `postgres://`, `mysql://`, `mariadb://`, `sqlite:`로 드라이버를 선택합니다. MySQL과 MariaDB는 통신 프로토콜을 공유하지만 일부 SQL 문법은 다르므로 MariaDB 서버에는 `mariadb://`를 사용하여 호환 SQL을 생성하게 하세요.
+
+<a name="drivers"></a>
+<!-- ### Drivers -->
+### Drivers
+
+<!-- Each database driver is enabled via a Cargo feature on `laravel-rust` so your application only compiles the drivers it uses. New applications enable `database-postgres` in `Cargo.toml`. To switch drivers or add another database engine, update the feature list in `Cargo.toml`: -->
+각 드라이버는 `laravel-rust`의 Cargo 기능으로 활성화되므로 사용하는 드라이버만 컴파일합니다. 새 애플리케이션은 `Cargo.toml`에서 `database-postgres`를 활성화합니다. 드라이버를 바꾸거나 다른 엔진을 추가하려면 `Cargo.toml`의 기능 목록을 갱신하세요.
+
+```toml
+[dependencies]
+laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite"] }
+```
+
+| 기능 | 데이터베이스 |
+| --- | --- |
+| `database-postgres` | PostgreSQL |
+| `database-mysql` | MySQL 및 MariaDB |
+| `database-sqlite` | SQLite |
+
+<!-- Without a driver feature, the `laravel::db` module doesn't exist, and the database session, cache, and queue drivers can't run. -->
+드라이버 기능이 없으면 `laravel::db` 모듈이 존재하지 않으며 데이터베이스 세션, 캐시, 큐 드라이버를 실행할 수 없습니다.
+
+<a name="sqlite"></a>
+<!-- ### SQLite -->
+### SQLite
+
+<!-- SQLite keeps the entire database in a single file with no separate server to run, making it convenient for local development and small applications. To use it instead of PostgreSQL, replace `database-postgres` with `database-sqlite` in `Cargo.toml`, then configure your `.env` file: -->
+SQLite는 별도 서버 없이 데이터베이스 전체를 한 파일에 저장하므로 로컬 개발과 작은 애플리케이션에 편리합니다. PostgreSQL 대신 사용하려면 `Cargo.toml`에서 `database-postgres`를 `database-sqlite`로 교체하고 `.env`를 설정하세요.
+
+```ini
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+```
+
+<!-- The path is relative to your application's root directory. `mode=rwc` creates the file on first use, provided the parent directory already exists. -->
+경로는 애플리케이션 루트 기준 상대 경로입니다. 부모 디렉터리가 이미 있으면 `mode=rwc`가 첫 사용 시 파일을 만듭니다.
+
+<!-- You may also set SQLite's [`journal_mode`](https://www.sqlite.org/pragma.html#pragma_journal_mode), [`synchronous`](https://www.sqlite.org/pragma.html#pragma_synchronous), and `busy_timeout` (in milliseconds) in the URL. Options you leave out keep their defaults. For example, the `wal` journal mode lets reads continue while another connection writes: -->
+URL에서 SQLite의 [`journal_mode`](https://www.sqlite.org/pragma.html#pragma_journal_mode), [`synchronous`](https://www.sqlite.org/pragma.html#pragma_synchronous), `busy_timeout`(밀리초)도 설정할 수 있습니다. 생략한 옵션은 기본값을 유지합니다. 예를 들어 `wal` 저널 모드는 다른 연결이 쓰는 동안에도 읽기를 허용합니다.
+
+```ini
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal
+```
+
+<a name="defining-more-connections"></a>
+<!-- ### Defining more connections -->
+### Defining more connections
+
+<!-- When your application talks to more than one database, such as a separate reporting database, register additional named connections in `src/config/database.rs`. Start from `Database::from_env(env)` so your default connection continues to read `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`, `DB_TIME_PRECISION`, and the [read and write](#read-and-write-connections) variables from the environment: -->
+별도 보고용 데이터베이스처럼 여러 데이터베이스와 통신한다면 `src/config/database.rs`에 이름이 있는 연결을 추가하세요. 기본 연결이 환경에서 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`, `DB_TIME_PRECISION`, [read and write](#read-and-write-connections) 변수를 계속 읽도록 `Database::from_env(env)`에서 시작하세요.
+
+```rust
+use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::{self, Env};
+
+#[config::section]
+fn database(env: &Env) -> Database {
+    let mut database = Database::from_env(env);
+
+    database.add_connection(
+        "reporting",
+        ConnectionConfig::new(env.get("REPORTING_DATABASE_URL").unwrap_or_default())
+            .max_connections(20),
+    );
+
+    database
+}
+```
+
+<!-- By default, each connection maintains a pool of up to 10 open connections. Under heavy concurrency, you can raise the default connection's pool size with `DB_MAX_CONNECTIONS`, keeping the combined total across all application instances below your database server's connection limit: -->
+각 연결은 기본적으로 최대 10개의 열린 연결 풀을 유지합니다. 동시성이 높으면 `DB_MAX_CONNECTIONS`로 기본 연결의 풀 크기를 늘릴 수 있습니다. 모든 애플리케이션 인스턴스의 합계가 데이터베이스 서버의 연결 한도를 넘지 않게 하세요.
+
+```ini
+DB_MAX_CONNECTIONS=20
+```
+
+<!-- For additional connections, chain `max_connections` on `ConnectionConfig`, as shown on `reporting` above. Queries wait up to 30 seconds to acquire a connection from the pool before returning an error. To adjust pool timeouts, call `acquire_timeout`, `idle_timeout`, or `max_lifetime` on `ConnectionConfig`, such as `.acquire_timeout(5.seconds())`. -->
+추가 연결은 위 `reporting`처럼 `ConnectionConfig`에 `max_connections`를 연결하세요. 쿼리는 풀의 연결을 얻기 위해 최대 30초 기다린 뒤 오류를 반환합니다. 타임아웃을 조절하려면 `.acquire_timeout(5.seconds())`처럼 `ConnectionConfig`의 `acquire_timeout`, `idle_timeout`, `max_lifetime`을 호출하세요.
+
+<!-- Laravel opens connection pools lazily on the first query, so an unreachable database does not prevent your application from booting unless your own boot hooks query it. -->
+Laravel은 첫 쿼리에 풀을 지연 개방하므로 부팅 훅에서 직접 조회하지 않는 한 데이터베이스에 연결할 수 없어도 애플리케이션 시작을 막지 않습니다.
+
+<!-- To run a query on a named connection, see [Using multiple connections](#driver-neutral-connections). -->
+이름이 있는 연결에서 조회하는 방법은 [Using multiple connections](#driver-neutral-connections)를 참고하세요.
+
+<a name="time-precision"></a>
+<!-- ### Time precision -->
+### Time precision
+
+<!-- By default, each database connection stores timestamps, date-times, and times with microsecond precision (6 fractional digits of seconds), matching the maximum precision supported by PostgreSQL and MySQL. Before sending a time value to the database, Laravel truncates it to the connection's precision rather than letting the database round it, and the [schema builder's](schema.md#column-types) time columns use the same precision by default. That way, a row written at `laravel::now()` is never rounded forward into the future, so a query for records up to `laravel::now()` always finds it. -->
+각 연결은 기본적으로 PostgreSQL과 MySQL의 최대 정밀도에 맞춰 타임스탬프, 날짜·시간, 시간을 마이크로초 정밀도(초 소수점 이하 6자리)로 저장합니다. Laravel은 데이터베이스의 반올림에 맡기는 대신 전송 전에 연결의 정밀도로 잘라내며 [schema builder's](schema.md#column-types) 시간 컬럼도 기본적으로 같은 정밀도를 사용합니다. 따라서 `laravel::now()`에 기록한 행이 미래로 반올림되지 않아 `laravel::now()`까지의 레코드를 찾는 쿼리에 항상 포함됩니다.
+
+<!-- To store whole seconds instead, or any other precision from `0` to `6`, set `DB_TIME_PRECISION` in your `.env` file: -->
+초 단위または `0`부터 `6`까지의 다른 정밀도로 저장하려면 `.env`의 `DB_TIME_PRECISION`을 설정하세요.
+
+```ini
+DB_TIME_PRECISION=0
+```
+
+<!-- For additional connections, chain `time_precision` on `ConnectionConfig` in `src/config/database.rs`: -->
+추가 연결은 `src/config/database.rs`의 `ConnectionConfig`에 `time_precision`을 연결하세요.
+
+```rust
+database.add_connection(
+    "legacy",
+    ConnectionConfig::new("mysql://app@10.0.0.5/legacy").time_precision(0),
+);
+```
+
+<!-- When customizing a column with `.precision(n)` in a migration, give it at least the connection's precision. A column with less precision than its connection causes the database to round incoming values instead of truncating them, while a column with higher precision still only receives values truncated to the connection's precision. -->
+마이그레이션에서 `.precision(n)`으로 컬럼을 지정할 때는 연결 이상의 정밀도를 주세요. 더 낮으면 데이터베이스가 값을 자르지 않고 반올림하며, 더 높아도 연결 정밀도로 잘라낸 값만 전달받습니다.
+
+> [!NOTE]
+> 이미 마이그레이션을 실행한 애플리케이션에서 `DB_TIME_PRECISION`을 바꾸면 `.precision(n).change()`로 기존 시간 컬럼을 갱신하는 마이그레이션을 새로 작성하세요.
+
+<a name="typed-options-and-session-policy"></a>
+<!-- ### Driver options -->
+### Driver options
+
+<!-- For TLS, Unix sockets, or other settings that don't fit in a URL, build the connection in `src/config/database.rs` from SQLx's options for your driver. `initialize` runs SQL each time the pool opens a new connection: -->
+TLS, Unix 소켓 등 URL에 넣기 어려운 설정은 `src/config/database.rs`에서 드라이버의 SQLx 옵션으로 연결을 구성하세요. `initialize`는 풀이 새 연결을 열 때마다 SQL을 실행합니다.
+
+```rust
+use laravel::config::database::{ConnectionConfig, Database};
+use laravel::config::{self, Env};
+use laravel::db::sqlx::postgres::{PgConnectOptions, PgSslMode};
+
+#[config::section]
+fn database(env: &Env) -> Database {
+    let mut database = Database::from_env(env);
+
+    let postgres = ConnectionConfig::postgres(
+        PgConnectOptions::new()
+            .host("db.internal")
+            .username("app")
+            .database("app")
+            .ssl_mode(PgSslMode::Require),
+    )
+    .initialize("SET search_path TO app, public");
+
+    database.add_connection("postgres", postgres);
+
+    database
+}
+```
+
+<!-- `ConnectionConfig::mysql`, `ConnectionConfig::mariadb`, and `ConnectionConfig::sqlite` accept the same builder options. When replacing the default connection with driver options, chain `max_connections` or `time_precision` directly on the `ConnectionConfig` if you need a custom pool size or time precision. -->
+`ConnectionConfig::mysql`, `ConnectionConfig::mariadb`, `ConnectionConfig::sqlite`도 같은 빌더 옵션을 받습니다. 드라이버 옵션으로 기본 연결을 교체하면서 풀 크기나 시간 정밀도를 바꾸려면 `ConnectionConfig`에 `max_connections`나 `time_precision`을 직접 연결하세요.
+
+<a name="raw-queries"></a>
+<!-- ## Running queries -->
+## Running queries
+
+<!-- Once your connection is configured, you may run queries with the `db::query!` macro. Write your SQL as usual, and wrap any Rust variable in braces. The macro binds each one as a query parameter, so a variable can never inject SQL. This handler finds a user by the ID in the URL, and responds with a `404` when there's no such user: -->
+연결 설정 후에는 `db::query!` 매크로로 조회할 수 있습니다. 평소처럼 SQL을 쓰고 Rust 변수를 중괄호로 감싸세요. 각각 쿼리 파라미터로 바인딩하므로 변수로 SQL을 주입할 수 없습니다. 다음 핸들러는 URL의 ID로 사용자를 찾아 없으면 `404`로 응답합니다.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+
+pub async fn show(Params(id): Params<i64>) -> laravel::Result<String> {
+    let user = db::query!("SELECT id, name FROM users WHERE id = {id}")
+        .select_one()
+        .await?
+        .or_abort(404)?;
+
+    let name: String = user.try_get("name")?;
+
+    Ok(name)
+}
+```
+
+<!-- The macro runs the query on your default connection. It doesn't check the SQL against your schema when you compile, so a misspelled column is an error when the query runs, not a compile error. -->
+매크로는 기본 연결에서 실행합니다. 컴파일 시 스키마와 SQL을 대조하지 않으므로 컬럼 오타는 컴파일 오류가 아닌 실행 시 오류가 됩니다.
+
+<a name="running-a-select-query"></a>
+<!-- ### Running a select query -->
+### Running a select query
+
+<!-- `select` returns every matching row, and `select_one` returns the first, if there is one. Read a row's columns with `try_get`, by name or by zero-based position: -->
+`select`는 일치하는 모든 행을, `select_one`은 있으면 첫 행을 반환합니다. `try_get`으로 이름이나 0부터 시작하는 위치를 지정해 컬럼을 읽으세요.
+
+```rust
+use laravel::db;
+
+let active = true;
+
+let users = db::query!("SELECT id, name FROM users WHERE active = {active}")
+    .select()
+    .await?;
+
+for user in users {
+    let name: String = user.try_get("name")?;
+}
+```
+
+<!-- Most of the time you'll want rows as structs instead, as [Mapping rows to structs](#mapping-rows-to-structs) shows. When a query returns a single value, such as a count, `scalar` returns it directly. It returns `None` when there's no row: -->
+대부분은 [Mapping rows to structs](#mapping-rows-to-structs)처럼 구조체로 행을 받는 편이 좋습니다. 개수처럼 값 하나만 반환하는 쿼리는 `scalar`로 직접 받으세요. 행이 없으면 `None`을 반환합니다.
+
+```rust
+let count = db::query!("SELECT COUNT(*) FROM users").scalar::<i64>().await?.unwrap_or(0);
+```
+
+<!-- When calling a stored procedure that returns multiple result sets, use `select_result_sets` to collect each set in order and read its `rows`: -->
+여러 결과 집합을 반환하는 저장 프로시저는 `select_result_sets`로 각 집합을 순서대로 모으고 `rows`를 읽으세요.
+
+```rust
+let account_id = 42;
+
+let sets = db::query!("CALL account_summary({account_id})")
+    .select_result_sets()
+    .await?;
+
+for row in &sets[0].rows {
+    let balance: i64 = row.try_get("balance")?;
+}
+
+for row in &sets[1].rows {
+    let invoice_id: i64 = row.try_get("id")?;
+}
+```
+
+<a name="running-insert-update-and-delete-statements"></a>
+<!-- ### Running insert, update, and delete statements -->
+### Running insert, update, and delete statements
+
+<!-- Use the `insert`, `update`, and `delete` methods to execute write statements against the database. Both `update` and `delete` return the number of rows affected by the query: -->
+데이터베이스 쓰기는 `insert`, `update`, `delete`로 실행하세요. `update`와 `delete`는 영향을 받은 행 수를 반환합니다.
+
+```rust
+use laravel::db;
+
+let (name, email) = ("Taylor", "taylor@example.com");
+
+db::query!("INSERT INTO users (name, email) VALUES ({name}, {email})")
+    .insert()
+    .await?;
+
+let updated = db::query!("UPDATE users SET votes = 100 WHERE name = {name}")
+    .update()
+    .await?;
+
+let deleted = db::query!("DELETE FROM users WHERE votes < 10").delete().await?;
+```
+
+<!-- To get the new row's ID back, see [Returning inserted IDs and rows](#typed-and-bulk-returning-writes). For statements that return nothing, such as `DROP TABLE`, use `statement`: -->
+새 행의 ID를 받는 방법은 [Returning inserted IDs and rows](#typed-and-bulk-returning-writes)를 참고하세요. `DROP TABLE`처럼 반환값이 없는 문장은 `statement`를 사용하세요.
+
+```rust
+db::query!("DROP TABLE users").statement().await?;
+```
+
+<!-- To run multiple statements separated by semicolons, use `unprepared`. Because it sends the SQL directly as written without preparing it, it cannot bind values and returns an error if the query contains any captured variables: -->
+세미콜론으로 구분된 여러 문장은 `unprepared`로 실행하세요. 준비 과정 없이 SQL을 작성된 대로 전송하므로 값을 바인딩할 수 없으며 캡처된 변수가 있으면 오류를 반환합니다.
+
+```rust
+db::query!(
+    "CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, message TEXT);
+     CREATE INDEX audit_logs_message_index ON audit_logs (message);"
+)
+.unprepared()
+.await?;
+```
+
+<a name="captured-bindings"></a>
+<!-- ### Binding values -->
+### Binding values
+
+<!-- A capture may name a variable or a field, such as `{email}`, `{user.id}`, or `{form.address.city}`. The macro borrows each one, so you can keep using your variables afterward. It accepts only names and fields, so compute anything else, such as a method call, into a variable first. -->
+캡처는 `{email}`, `{user.id}`, `{form.address.city}`처럼 변수나 필드 이름을 지정합니다. 매크로는 빌려서 사용하므로 이후에도 변수를 사용할 수 있습니다. 이름과 필드만 허용하므로 메서드 호출 등은 먼저 변수에 계산하세요.
+
+<!-- To match against a list, spread a `Vec`, array, or slice with `{...name}`. It binds one parameter per item: -->
+목록과 비교하려면 `{...name}`으로 `Vec`, 배열, 슬라이스를 펼치세요. 항목마다 파라미터 하나를 바인딩합니다.
+
+```rust
+use laravel::db;
+
+let roles = vec!["admin", "editor"];
+
+let users = db::query!("SELECT * FROM users WHERE role IN ({...roles})")
+    .select()
+    .await?;
+```
+
+<!-- An empty list returns an error without running the query, so check for one first when the list comes from input. Place captures outside SQL quotes and comments, and write a literal brace as `{{` or `}}`. -->
+빈 목록은 실행 없이 오류를 반환하므로 입력에서 받은 목록은 먼저 검사하세요. 캡처는 SQL 따옴표와 주석 밖에 두고, 중괄호 자체는 `{{` 또는 `}}`로 쓰세요.
+
+<a name="bulk-row-expansion"></a>
+<!-- #### Inserting many rows -->
+#### Inserting many rows
+
+<!-- To insert a collection in one statement, expand it with `{...users(name, email)}`. The expansion writes one parenthesized row per item, binding the fields you list: -->
+컬렉션을 한 문장으로 삽입하려면 `{...users(name, email)}`로 펼치세요. 항목마다 괄호로 묶인 행을 만들고 나열한 필드를 바인딩합니다.
+
+```rust
+use laravel::db;
+
+struct NewUser {
+    name: String,
+    email: String,
+}
+
+let users = vec![
+    NewUser { name: "Taylor".into(), email: "taylor@example.com".into() },
+    NewUser { name: "Jess".into(), email: "jess@example.com".into() },
+];
+
+let inserted = db::query!("INSERT INTO users (name, email) VALUES {...users(name, email)}")
+    .insert()
+    .await?;
+
+let count = inserted.rows_affected();
+```
+
+<!-- Put the expansion directly after `VALUES`, without parentheses around it. Each field is a parameter, and PostgreSQL and MySQL allow 65,535 parameters in one query, while SQLite allows 32,766. Insert a larger collection in chunks. -->
+확장 구문은 괄호로 감싸지 않고 `VALUES` 바로 뒤에 두세요. 필드마다 파라미터를 사용하며 PostgreSQL과 MySQL은 쿼리당 65,535개, SQLite는 32,766개까지 허용합니다. 더 큰 컬렉션은 청크로 나눠 삽입하세요.
+
+<a name="mapping-rows-to-structs"></a>
+<!-- ### Mapping rows to structs -->
+### Mapping rows to structs
+
+<!-- To map rows into your own structs, derive `db::FromRow` and call `select_as` or `select_one_as`. Fields map to columns by name, and `#[db(rename = "...")]` maps a field to a column with another name: -->
+행을 직접 만든 구조체에 매핑하려면 `db::FromRow`를 파생하고 `select_as` 또는 `select_one_as`를 호출하세요. 필드는 이름으로 컬럼에 매핑되며 `#[db(rename = "...")]`으로 다른 이름의 컬럼을 지정합니다.
+
+```rust
+use laravel::db;
+
+#[derive(Debug, db::FromRow)]
+struct Subscriber {
+    id: i64,
+    #[db(rename = "email_address")]
+    email: String,
+    nickname: Option<String>,
+}
+
+let id = 42;
+
+let subscriber: Option<Subscriber> =
+    db::query!("SELECT id, email_address, nickname FROM subscribers WHERE id = {id}")
+        .select_one_as()
+        .await?;
+
+let subscribers = db::query!("SELECT id, email_address, nickname FROM subscribers")
+    .select_as::<Subscriber>()
+    .await?;
+```
+
+<!-- Mapping ignores extra columns. A missing column, or a NULL in a field that isn't an `Option`, returns an error. To read one column from every row, map each row to the column's type: -->
+추가 컬럼은 무시합니다. 컬럼이 없거나 `Option`이 아닌 필드에 NULL이 있으면 오류입니다. 각 행에서 컬럼 하나를 읽으려면 해당 타입으로 매핑하세요.
+
+```rust
+let ids = db::query!("SELECT id FROM users WHERE active").select_as::<i64>().await?;
+```
+
+<!-- `#[db(json)]` decodes a JSON column into any field that implements `Deserialize`. On an `Option` field, both SQL NULL and JSON `null` read as `None`: -->
+`#[db(json)]`은 JSON 컬럼을 `Deserialize` 구현 필드로 디코딩합니다. `Option` 필드에서는 SQL NULL과 JSON `null` 모두 `None`으로 읽습니다.
+
+```rust
+#[derive(db::FromRow)]
+struct User {
+    id: i64,
+    #[db(json)]
+    roles: Vec<String>,
+    #[db(json)]
+    preferences: Option<serde_json::Value>,
+}
+```
+
+<!-- To map a column into a single-field wrapper struct, derive `Newtype`, which the [prelude](prelude.md) imports. The struct then binds and decodes as the value it wraps, so it works as a `FromRow` field and as a [model](models.md) column: -->
+컬럼을 단일 필드 래퍼 구조체에 매핑하려면 [prelude](prelude.md)가 임포트하는 `Newtype`을 파생하세요. 감싼 값으로 바인딩·디코딩되므로 `FromRow` 필드와 [model](models.md) 컬럼으로 사용할 수 있습니다.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+
+#[derive(Debug, Newtype)]
+struct Email(String);
+
+#[derive(Debug, db::FromRow)]
+struct Subscriber {
+    id: i64,
+    email: Email,
+}
+```
+
+<!-- For custom conversions, such as parsing an IANA timezone name from a text column into a `TimeZone`, implement `db::Decode`. `index` is the column's zero-based position in the row, which you can pass to `row.try_get` to read the underlying database value: -->
+텍스트 컬럼의 IANA 시간대 이름을 `TimeZone`으로 파싱하는 등 사용자 정의 변환에는 `db::Decode`를 구현하세요. `index`는 행에서 0부터 시작하는 컬럼 위치이며 `row.try_get`에 전달하여 원래 값을 읽을 수 있습니다.
+
+```rust
+use laravel::db::{AnyRow, Decode};
+use laravel::time::tz::TimeZone;
+
+struct UserTimeZone(TimeZone);
+
+impl Decode for UserTimeZone {
+    fn decode(row: &AnyRow, index: usize) -> laravel::Result<Self> {
+        let name: String = row.try_get(index)?;
+
+        Ok(Self(TimeZone::get(&name)?))
+    }
+}
+```
+
+<a name="typed-and-bulk-returning-writes"></a>
+<!-- ### Returning inserted IDs and rows -->
+### Returning inserted IDs and rows
+
+<!-- To retrieve the ID of a newly inserted row, call `insert_returning_id`. Include a `RETURNING id` clause on PostgreSQL and SQLite; on MySQL and MariaDB, omit the clause and Laravel automatically reads the auto-increment ID: -->
+새 행의 ID는 `insert_returning_id`로 가져오세요. PostgreSQL과 SQLite에는 `RETURNING id`를 넣고 MySQL과 MariaDB에서는 생략하면 Laravel이 자동 증가 ID를 읽습니다.
+
+```rust
+use laravel::db;
+
+let name = "Taylor";
+
+let id: Option<i64> = db::query!("INSERT INTO users (name) VALUES ({name}) RETURNING id")
+    .insert_returning_id()
+    .await?;
+```
+
+<!-- To get whole rows back from a write, write a `RETURNING` clause and use one of the returning methods. The `_as` methods map the rows with `db::FromRow`: -->
+쓰기에서 행 전체를 반환받으려면 `RETURNING` 절과 반환용 메서드를 사용하세요. `_as` 메서드는 `db::FromRow`로 매핑합니다.
+
+```rust
+#[derive(db::FromRow)]
+struct User {
+    id: i64,
+    name: String,
+}
+
+let (id, name) = (42, "Taylor Otwell");
+
+let user = db::query!("UPDATE users SET name = {name} WHERE id = {id} RETURNING id, name")
+    .update_returning_as::<User>()
+    .await?;
+```
+
+| 문장 | 첫 행 `Option<T>` | 전체 행 `Vec<T>` |
+| --- | --- | --- |
+| `INSERT` | `insert_returning_as` | `insert_returning_all_as` |
+| `UPDATE` | `update_returning_as` | `update_returning_all_as` |
+| `DELETE` | `delete_returning_as` | `delete_returning_all_as` |
+
+<!-- Each method also has a raw variant without the `_as` suffix, such as `insert_returning` or `update_returning_all`, which returns `AnyRow` values you can read with `try_get`: -->
+각 메서드는 `insert_returning`, `update_returning_all`처럼 `_as`가 없는 원시 형식도 제공하며, `try_get`으로 읽는 `AnyRow` 값을 반환합니다.
+
+```rust
+if let Some(row) = db::query!(
+    "UPDATE users SET name = {name} WHERE id = {id} RETURNING id, name"
+)
+.update_returning()
+.await?
+{
+    let updated_name: String = row.try_get("name")?;
+}
+```
+
+<!-- PostgreSQL and SQLite support `RETURNING` on `INSERT`, `UPDATE`, and `DELETE`, MariaDB supports it on `INSERT` and `DELETE`, and MySQL does not support `RETURNING`. -->
+PostgreSQL과 SQLite는 `INSERT`, `UPDATE`, `DELETE`의 `RETURNING`을 지원하고, MariaDB는 `INSERT`, `DELETE`만 지원하며 MySQL은 `RETURNING`을 지원하지 않습니다.
+
+<a name="json-collections-and-identifiers"></a>
+<!-- ### JSON columns -->
+### JSON columns
+
+<!-- To store a custom Rust type as JSON, derive `db::Json` alongside Serde's traits. Bind it in queries as a standard parameter and read it back with `try_get` or as a `FromRow` field: -->
+사용자 정의 Rust 타입을 JSON으로 저장하려면 Serde 트레이트와 함께 `db::Json`을 파생하세요. 일반 파라미터로 바인딩하고 `try_get`이나 `FromRow` 필드로 읽으세요.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, db::Json)]
+struct Preferences {
+    theme: String,
+    notifications: bool,
+}
+
+let id = 42;
+let preferences = Preferences { theme: "dark".into(), notifications: true };
+
+db::query!("UPDATE users SET preferences = {preferences} WHERE id = {id}")
+    .update()
+    .await?;
+
+let row = db::query!("SELECT preferences FROM users WHERE id = {id}")
+    .select_one()
+    .await?
+    .or_abort(404)?;
+
+let preferences: Preferences = row.try_get("preferences")?;
+```
+
+<!-- A `Vec` or other collection captured as `{roles}` binds as a single JSON value, while `{...roles}` spreads it into one parameter per item. PostgreSQL and MySQL store JSON in native JSON columns, and SQLite stores it as text. -->
+`{roles}`로 캡처한 `Vec` 등 컬렉션은 단일 JSON 값으로 바인딩되고 `{...roles}`는 항목별 파라미터로 펼칩니다. PostgreSQL과 MySQL은 네이티브 JSON 컬럼에, SQLite는 텍스트로 저장합니다.
+
+<a name="enums-and-ip-addresses"></a>
+<!-- ### Enums, UUIDs, and IP addresses -->
+### Enums, UUIDs, and IP addresses
+
+<!-- To store an enum without fields as text, derive `Enum`, which the [prelude](prelude.md) imports. It uses the same names as Serde, so `#[serde(rename_all)]` and `#[serde(rename)]` decide what's stored: -->
+필드 없는 열거형을 텍스트로 저장하려면 [prelude](prelude.md)의 `Enum`을 파생하세요. Serde와 같은 이름을 사용하므로 `#[serde(rename_all)]`과 `#[serde(rename)]`으로 저장값을 정합니다.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+enum Status {
+    PendingReview,
+    Active,
+}
+
+let id = 42;
+let status = Status::PendingReview;
+
+db::query!("UPDATE posts SET status = {status} WHERE id = {id}")
+    .update()
+    .await?;
+```
+
+<!-- This stores `pending_review`. Reading a string that matches no variant returns an error. For enums whose variants hold data, derive `db::Json` instead and store them in a JSON column such as `table.json("payment_method")` or `table.jsonb("payment_method")`: -->
+이는 `pending_review`를 저장합니다. 어느 배리언트에도 없는 문자열은 오류가 됩니다. 데이터를 담는 열거형은 `db::Json`을 파생하고 `table.json("payment_method")`나 `table.jsonb("payment_method")` 같은 JSON 컬럼에 저장하세요.
+
+```rust
+use laravel::db;
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, db::Json)]
+enum PaymentMethod {
+    Card { last4: String },
+    BankTransfer,
+}
+
+let id = 42;
+let method = PaymentMethod::Card { last4: "4242".into() };
+
+db::query!("UPDATE orders SET payment_method = {method} WHERE id = {id}")
+    .update()
+    .await?;
+```
+
+<!-- For UUIDs and ULIDs, use `laravel::str::Uuid` and `laravel::str::Ulid`. A `Uuid` binds as a native UUID on PostgreSQL and as text on other databases, and a `Ulid` always binds as text. `IpAddr` binds as text too, so store it in a text column, as the schema builder's `ip_address` column does: -->
+UUID와 ULID에는 `laravel::str::Uuid`, `laravel::str::Ulid`를 사용하세요. `Uuid`는 PostgreSQL에서 네이티브 UUID, 그 외에는 텍스트로 바인딩하며 `Ulid`는 항상 텍스트입니다. `IpAddr`도 텍스트로 바인딩되므로 스키마 빌더의 `ip_address`처럼 텍스트 컬럼에 저장하세요.
+
+```rust
+use std::net::IpAddr;
+
+use laravel::db;
+use laravel::str::{self, Ulid, Uuid};
+
+let id: Uuid = str::uuid();
+let trace_id: Ulid = str::ulid();
+let ip_address: IpAddr = "203.0.113.7".parse()?;
+
+db::query!(
+    "INSERT INTO logins (id, trace_id, ip_address) VALUES ({id}, {trace_id}, {ip_address})"
+)
+.insert()
+.await?;
+```
+
+<a name="dates-and-timestamps"></a>
+<!-- ### Dates and timestamps -->
+### Dates and timestamps
+
+<!-- Dates and times use the types in [`laravel::time`](time.md): -->
+날짜와 시간은 [`laravel::time`](time.md)의 타입을 사용합니다.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+use laravel::time::Timestamp;
+use laravel::time::civil::Date;
+
+let id = 42;
+let ships_on: Date = "2026-11-20".parse()?;
+let paid_at = laravel::now().timestamp();
+
+db::query!("UPDATE orders SET ships_on = {ships_on}, paid_at = {paid_at} WHERE id = {id}")
+    .update()
+    .await?;
+
+let order = db::query!("SELECT ships_on, paid_at FROM orders WHERE id = {id}")
+    .select_one()
+    .await?
+    .or_abort(404)?;
+
+let paid_at: Option<Timestamp> = order.try_get("paid_at")?;
+```
+
+| Rust 타입 | 담는 값 | PostgreSQL | MySQL | SQLite |
+| --- | --- | --- | --- | --- |
+| `time::civil::Date` | 달력 날짜 | `DATE` | `DATE` | 텍스트 |
+| `time::civil::Time` | 하루 중 시각 | `TIME` | `TIME` | 텍스트 |
+| `time::civil::DateTime` | 시간대 없는 날짜와 시간 | `TIMESTAMP` | `DATETIME` | 텍스트 |
+| `time::Timestamp` | 특정 순간 | `TIMESTAMPTZ` 또는 `TIMESTAMP` | `TIMESTAMP` 또는 `DATETIME` | 텍스트 |
+
+<!-- Laravel stores times in UTC, so a `Timestamp` field reads the schema builder's `timestamps()` columns on every database, even though some of those columns have no timezone. -->
+Laravel은 UTC로 저장하므로 `Timestamp` 필드는 시간대가 없는 컬럼을 포함하여 모든 데이터베이스의 `timestamps()` 컬럼을 읽습니다.
+
+<a name="decimals"></a>
+<!-- ### Decimals -->
+### Decimals
+
+<!-- For exact decimals such as prices or account balances, use `laravel::numeric::Decimal` rather than floating-point numbers: -->
+가격이나 잔액 같은 정확한 십진수에는 부동소수점 대신 `laravel::numeric::Decimal`을 사용하세요.
+
+```rust
+use laravel::db;
+use laravel::numeric::Decimal;
+use laravel::prelude::*;
+
+let id = 42;
+let subtotal: Decimal = "149.99".parse()?;
+let tax: Decimal = "12.37".parse()?;
+let total = (&subtotal + &tax).round(2);
+
+db::query!("UPDATE orders SET total = {total} WHERE id = {id}")
+    .update()
+    .await?;
+
+let order = db::query!("SELECT total FROM orders WHERE id = {id}")
+    .select_one()
+    .await?
+    .or_abort(404)?;
+
+let total: Decimal = order.try_get("total")?;
+```
+
+<!-- `Decimal` supports standard arithmetic (`+`, `-`, `*`, `/`), comparisons, and rounding helpers such as `.round(2)` and `.with_scale(2)`. Borrow operands like `&subtotal + &tax` when you want to reuse them afterward. -->
+`Decimal`은 표준 산술(`+`, `-`, `*`, `/`), 비교, `.round(2)`와 `.with_scale(2)` 같은 반올림 헬퍼를 지원합니다. 이후에도 재사용하려면 `&subtotal + &tax`처럼 피연산자를 빌리세요.
+
+<!-- `Decimal` maps to `NUMERIC` on PostgreSQL, `DECIMAL` on MySQL, and `NUMERIC` or text on SQLite. Parse decimals from strings rather than floats so they preserve every digit. Because SQLite has no native exact decimal type and stores fractional `NUMERIC` values as floating-point numbers (roughly 15 digits of precision), store higher-precision decimals in a text column on SQLite. -->
+`Decimal`은 PostgreSQL의 `NUMERIC`, MySQL의 `DECIMAL`, SQLite의 `NUMERIC` 또는 텍스트에 매핑됩니다. 모든 자릿수를 보존하려면 실수 대신 문자열에서 파싱하세요. SQLite에는 정확한 십진수 타입이 없고 소수 `NUMERIC`을 약 15자리 정밀도의 부동소수점으로 저장하므로 더 높은 정밀도는 텍스트 컬럼에 저장하세요.
+
+<a name="scalars-streaming-and-multiple-results"></a>
+<!-- ### Streaming results -->
+### Streaming results
+
+<!-- `select` loads every matching row into memory at once, which can exhaust memory when processing large tables such as a full subscriber list. To process rows one at a time, call `each` with an async closure; iteration stops immediately on the first error: -->
+`select`는 모든 일치 행을 한 번에 메모리에 올리므로 전체 구독자 목록 같은 큰 테이블을 처리하면 메모리가 고갈될 수 있습니다. 행별로 처리하려면 비동기 클로저를 `each`에 전달하세요. 첫 오류에서 즉시 멈춥니다.
+
+```rust
+use laravel::db;
+
+db::query!("SELECT email FROM subscribers").each(async |row| {
+    let email: String = row.try_get("email")?;
+
+    // Send the newsletter...
+
+    Ok(())
+}).await?;
+```
+
+<!-- `each` keeps a connection from the pool until it finishes, so keep slow work out of the closure. The closure can't change variables outside it. To collect rows, keep a running total, or stop early, use `cursor`, which returns a stream of rows: -->
+`each`는 끝날 때까지 풀의 연결을 유지하므로 클로저에서 느린 작업은 피하세요. 클로저는 바깥 변수를 변경할 수 없습니다. 행 수집, 누적 합계, 조기 종료에는 행 스트림을 반환하는 `cursor`를 사용하세요.
+
+```rust
+use laravel::db;
+use laravel::stream::TryStreamExt;
+
+let mut cursor = db::query!("SELECT id, email FROM subscribers ORDER BY id").cursor();
+let mut sent = 0;
+
+while let Some(row) = cursor.try_next().await? {
+    let email: String = row.try_get("email")?;
+
+    // Send the newsletter...
+
+    sent += 1;
+}
+```
+
+<!-- To map each streamed row directly into a struct deriving `db::FromRow`, use `cursor_as`: -->
+스트리밍 행을 `db::FromRow` 구조체로 바로 매핑하려면 `cursor_as`를 사용하세요.
+
+```rust
+use laravel::db;
+use laravel::stream::TryStreamExt;
+
+#[derive(db::FromRow)]
+struct Subscriber {
+    id: i64,
+    email: String,
+}
+
+let mut cursor = db::query!("SELECT id, email FROM subscribers ORDER BY id")
+    .cursor_as::<Subscriber>();
+
+while let Some(subscriber) = cursor.try_next().await? {
+    tracing::info!(id = subscriber.id, email = %subscriber.email, "Processing subscriber");
+}
+```
+
+<a name="metadata-errors-and-escaping"></a>
+<!-- ### Handling errors -->
+### Handling errors
+
+<!-- Query failures return standard `laravel::Error` values, so propagating them with `?` from a handler produces a `500` response. Each error message includes the database error, connection name, driver, and SQL query, such as `no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))`. Bound values are omitted from the message, and the error tracks the call site that built the query. To handle specific constraint failures, such as a duplicate email address, inspect the error with `db::is_unique_violation`: -->
+쿼리 실패는 표준 `laravel::Error`를 반환하므로 핸들러에서 `?`로 전파하면 `500` 응답이 됩니다. 각 메시지에는 `no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))`처럼 데이터베이스 오류, 연결 이름, 드라이버, SQL이 포함됩니다. 바인딩 값은 생략되며 오류는 쿼리를 만든 호출 위치를 추적합니다. 이메일 중복 같은 특정 제약 위반은 `db::is_unique_violation`으로 검사하세요.
+
+```rust
+use laravel::db;
+use laravel::prelude::*;
+
+#[laravel::input]
+#[validate(anyone)]
+pub struct Subscribe {
+    #[validate(required, email)]
+    email: String,
+}
+
+pub async fn subscribe(
+    Valid(Subscribe { email }): Valid<Subscribe>,
+) -> laravel::Result<Redirect> {
+    match db::query!("INSERT INTO subscribers (email) VALUES ({email})").insert().await {
+        Ok(_) => {}
+        Err(error) if db::is_unique_violation(&error) => {
+            // Already subscribed...
+        }
+        Err(error) => return Err(error),
+    }
+
+    Ok(Redirect::back())
+}
+```
+
+<!-- Laravel provides helpers to classify common database errors across PostgreSQL, MySQL, MariaDB, and SQLite: -->
+Laravel은 PostgreSQL, MySQL, MariaDB, SQLite의 일반적인 오류를 분류하는 헬퍼를 제공합니다.
+
+| 헬퍼 | 일치 조건 |
+| --- | --- |
+| `db::is_unique_violation(&error)` | 고유 키 또는 기본 키 제약 위반 |
+| `db::is_foreign_key_violation(&error)` | 외래 키 제약 위반 |
+| `db::is_check_violation(&error)` | `CHECK` 제약 위반 |
+| `db::is_lost_connection(&error)` | 연결 끊김, 서버 재시작, 장애 조치로 읽기 전용이 된 기본 서버 |
+
+<a name="transactions"></a>
+<!-- ## Transactions -->
+## Transactions
+
+<!-- When transferring funds between two accounts, both updates must succeed or fail together. Use `db::transaction` to run an async closure inside a database transaction on the default connection; Laravel commits automatically when the closure returns `Ok` and rolls back on error: -->
+두 계좌 간 이체에서는 두 갱신이 함께 성공하거나 실패해야 합니다. `db::transaction`으로 기본 연결의 트랜잭션 안에서 비동기 클로저를 실행하세요. `Ok`를 반환하면 자동 커밋하고 오류면 롤백합니다.
+
+```rust
+use laravel::db;
+
+let (from, to, amount) = (1_i64, 2_i64, 25_i64);
+
+db::transaction(async |tx| {
+    db::query!(tx, "UPDATE accounts SET balance = balance - {amount} WHERE id = {from}")
+        .update()
+        .await?;
+
+    db::query!(tx, "UPDATE accounts SET balance = balance + {amount} WHERE id = {to}")
+        .update()
+        .await?;
+
+    Ok(())
+})
+.await?;
+```
+
+<!-- The closure may borrow your variables and return a value, which `db::transaction` returns after the commit: -->
+클로저는 변수를 빌리고 값을 반환할 수 있으며 `db::transaction`은 커밋 후 그 값을 반환합니다.
+
+```rust
+let order_id: i64 = db::transaction(async |tx| {
+    let order_id = db::query!(
+        tx,
+        "INSERT INTO orders (user_id, total) VALUES ({user_id}, {total}) RETURNING id"
+    )
+        .insert_returning_id()
+        .await?
+        .expect("inserted order ID");
+
+    db::query!(tx, "INSERT INTO order_items (order_id, sku) VALUES ({order_id}, {sku})")
+        .insert()
+        .await?;
+
+    Ok(order_id)
+})
+.await?;
+```
+
+<!-- To run a transaction on another connection, call `transaction` on that connection: `db::connection("reporting")?.transaction(async |tx| { .. })`. -->
+다른 연결에서는 `db::connection("reporting")?.transaction(async |tx| { .. })`처럼 해당 연결의 `transaction`을 호출하세요.
+
+<!-- Inside the closure, every query on the transaction's connection joins the transaction, even queries that don't go through `tx`. A helper function can run a plain `db::query!` or a model query and still see uncommitted rows, and its writes roll back with yours. The database session, cache, and queue stores, the `unique` and `exists` [validation rules](validation.md#database-records), and awaited listeners all participate in the active transaction. -->
+클로저 안에서 해당 연결의 모든 쿼리는 `tx`를 거치지 않아도 트랜잭션에 참여합니다. 헬퍼 함수의 일반 `db::query!`나 모델 쿼리도 미커밋 행을 볼 수 있고 쓰기도 함께 롤백됩니다. 데이터베이스 세션, 캐시, 큐 저장소, `unique`와 `exists` [validation rules](validation.md#database-records), 대기하는 리스너도 활성 트랜잭션에 참여합니다.
+
+<!-- Calling `db::transaction` inside another transaction's closure creates a savepoint. When the inner closure fails, only its writes roll back, and the outer transaction carries on. A function may wrap its own writes in `db::transaction`, and it works the same whether or not you call it inside your transaction. -->
+다른 트랜잭션 클로저에서 `db::transaction`을 호출하면 세이브포인트가 생성됩니다. 내부가 실패하면 내부 쓰기만 롤백하고 외부 트랜잭션은 계속됩니다. 함수에서 자체 쓰기를 `db::transaction`으로 감싸도 외부 트랜잭션 안에서 호출하는지와 관계없이 동일하게 작동합니다.
+
+<!-- A few queries behave differently inside a transaction: -->
+일부 쿼리는 트랜잭션 안에서 다르게 동작합니다.
+
+<!--
+- A query from a task started with `task::spawn` fails, because the task could outlive the transaction. Await the work inside the transaction instead, or start it after the commit.
+- To write something that must survive a rollback, such as an audit entry, run it on `db::default_connection()?.outside_transaction()`.
+- On MySQL and SQLite, a query inside an `each` closure fails, because the cursor holds the transaction's connection. Read the rows with `select` first.
+- MySQL commits the transaction when it runs a statement that changes a table, such as `CREATE TABLE`, so keep schema changes out of transactions.
+-->
+- `task::spawn`으로 시작한 태스크의 쿼리는 트랜잭션보다 오래 살아남을 수 있어 실패합니다. 내부에서 기다리거나 커밋 후 시작하세요.
+- 감사 기록처럼 롤백 후에도 남아야 하는 쓰기는 `db::default_connection()?.outside_transaction()`에서 실행하세요.
+- MySQL과 SQLite는 커서가 연결을 보유하므로 `each` 클로저 안의 쿼리가 실패합니다. 먼저 `select`로 행을 읽으세요.
+- MySQL은 `CREATE TABLE` 같은 테이블 변경문을 실행하면 커밋하므로 스키마 변경은 트랜잭션 밖에서 하세요.
+
+<a name="retrying-concurrency-failures"></a>
+<!-- ### Handling deadlocks -->
+### Handling deadlocks
+
+<!-- Under high concurrency, two transactions can deadlock and cause the database to abort one of them. `transaction_with_attempts` retries the closure automatically when a deadlock or MySQL/SQLite lock wait timeout occurs, up to the total number of attempts specified: -->
+동시성이 높으면 두 트랜잭션이 데드락을 일으켜 하나가 중단될 수 있습니다. `transaction_with_attempts`는 데드락이나 MySQL/SQLite 잠금 대기 시간 초과 시 지정한 총 시도 횟수까지 클로저를 자동 재시도합니다.
+
+```rust
+use laravel::db;
+
+let id = 42_i64;
+
+db::transaction_with_attempts(3, async |tx| {
+    db::query!(tx, "UPDATE accounts SET balance = balance + 1 WHERE id = {id}")
+        .update()
+        .await?;
+
+    Ok(())
+})
+.await?;
+```
+
+<!-- Each attempt runs a fresh copy of the closure, so the closure must be `Clone`. It may borrow your variables, but not change them. Other errors, such as a constraint violation, don't retry. Keep side effects that can't run twice, such as sending an email, out of the closure, and register them as [after-commit work](#after-commit-work-from-business-logic) instead. -->
+각 시도는 클로저의 새 복사본을 실행하므로 `Clone`이어야 합니다. 변수를 빌릴 수 있지만 변경할 수는 없습니다. 제약 위반 등 다른 오류는 재시도하지 않습니다. 이메일처럼 두 번 실행하면 안 되는 부수 효과는 밖으로 빼고 [after-commit work](#after-commit-work-from-business-logic)로 등록하세요.
+
+<a name="after-commit-work-from-business-logic"></a>
+<!-- ### After-commit work -->
+### After-commit work
+
+<!-- Some work should happen only once the data it describes is committed, such as sending an order confirmation. `db::after_commit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and logs it once the order is committed: -->
+주문 확인 전송처럼 관련 데이터가 커밋된 후에만 해야 하는 일도 있습니다. `db::after_commit`은 트랜잭션을 전달하지 않고도 내부 어디서나 작업을 등록합니다. 다음 함수는 주문을 기록하고 커밋되면 로그를 남깁니다.
+
+```rust
+use laravel::db;
+
+pub async fn place_order(user_id: i64, total: i64) -> laravel::Result<()> {
+    db::query!("INSERT INTO orders (user_id, total) VALUES ({user_id}, {total})")
+        .insert()
+        .await?;
+
+    db::after_commit(async move || {
+        tracing::info!(user_id, "Order placed");
+
+        Ok(())
+    })
+    .await
+}
+
+db::transaction(async |_| place_order(1, 4_999).await).await?;
+```
+
+<!-- When no transaction is active, the callback runs immediately. If the transaction rolls back, Laravel discards it. Inside a nested savepoint, the callback waits until the outermost transaction commits. -->
+활성 트랜잭션이 없으면 즉시 실행합니다. 롤백되면 버립니다. 중첩 세이브포인트에서는 최외곽 트랜잭션의 커밋까지 기다립니다.
+
+<!-- The callback runs after the connection is released, so it may query the committed data. Its closure must own what it captures, which is why the example uses `async move`. If the callback fails, `db::transaction` returns an `AfterCommitError`, while the committed data remains saved. -->
+콜백은 연결 해제 후 실행되므로 커밋된 데이터를 조회할 수 있습니다. 캡처한 값을 소유해야 하므로 예제는 `async move`를 사용합니다. 콜백이 실패하면 데이터는 저장된 채 `db::transaction`이 `AfterCommitError`를 반환합니다.
+
+<!-- After-commit callbacks are held in memory, so they are lost if the process stops before they run. For durable follow-up work, [dispatch a queued job](queues.md) instead. Jobs dispatched inside a transaction automatically wait for the commit, and so do [events](events.md#database-transactions), except for listeners marked `at_dispatch`. -->
+커밋 후 콜백은 메모리에 있어 실행 전에 프로세스가 멈추면 사라집니다. 지속성이 필요하면 [dispatch a queued job](queues.md)으로 큐 잡을 보내세요. 트랜잭션 안에서 디스패치한 잡은 자동으로 커밋을 기다리며 [events](events.md#database-transactions)도 `at_dispatch` 리스너를 제외하면 같습니다.
+
+<a name="managing-a-transaction-yourself"></a>
+<!-- ### Managing a transaction yourself -->
+### Managing a transaction yourself
+
+<!-- `db::transaction` commits and rolls back for you, and it's the right choice for most code. When you need to decide yourself when to commit or roll back, call `db::begin`, or `begin` on a connection. Calling `begin` on a transaction creates a savepoint: -->
+`db::transaction`은 커밋과 롤백을 처리하므로 대부분의 코드에 적합합니다. 시점을 직접 결정하려면 `db::begin` 또는 연결의 `begin`을 호출하세요. 트랜잭션의 `begin`은 세이브포인트를 만듭니다.
+
+```rust
+use laravel::db;
+
+let mut transaction = db::begin().await?;
+
+db::query!(transaction, "INSERT INTO notes (body) VALUES ('Keep this note')")
+    .insert()
+    .await?;
+
+let mut savepoint = transaction.begin().await?;
+
+db::query!(savepoint, "INSERT INTO notes (body) VALUES ('Discard this note')")
+    .insert()
+    .await?;
+
+savepoint.rollback().await?;
+
+transaction.commit().await?;
+```
+
+<!-- Dropping a transaction you haven't committed rolls it back. Queries that don't go through the transaction, and `db::after_commit`, join it only inside `transaction.scope(async |tx| { .. })`. -->
+커밋하지 않은 트랜잭션을 버리면 롤백됩니다. 트랜잭션을 거치지 않는 쿼리와 `db::after_commit`은 `transaction.scope(async |tx| { .. })` 안에서만 참여합니다.
+
+<a name="driver-neutral-connections"></a>
+<!-- ## Using multiple connections -->
+## Using multiple connections
+
+<!-- `db::query!` runs on your default connection. To run a query on another, look the connection up by name with `db::connection` and pass it before the SQL: -->
+`db::query!`는 기본 연결에서 실행됩니다. 다른 연결은 `db::connection`으로 이름을 찾아 SQL 앞에 전달하세요.
+
+```rust
+use laravel::db;
+
+let reporting = db::connection("reporting")?;
+let month = "2026-10";
+
+let totals = db::query!(
+    reporting,
+    "SELECT region, SUM(total) FROM sales WHERE month = {month} GROUP BY region"
+)
+.select()
+.await?;
+```
+
+<!-- `db::default_connection()` returns the default connection. Connection handles are cheap to clone and do not open a pool until the first query runs. Because Laravel does not translate raw SQL across database engines, you can match on `connection.driver()` when writing database-specific SQL: -->
+`db::default_connection()`은 기본 연결을 반환합니다. 핸들 복제는 비용이 적고 첫 쿼리 전에는 풀을 열지 않습니다. Laravel은 엔진 간 원시 SQL을 변환하지 않으므로 전용 SQL을 작성할 때 `connection.driver()`로 분기할 수 있습니다.
+
+```rust
+use laravel::db::{self, Driver};
+
+let connection = db::default_connection()?;
+
+let version = match connection.driver() {
+    Driver::Postgres => db::query!(connection, "SELECT version()")
+        .scalar::<String>()
+        .await?,
+    Driver::MySql | Driver::MariaDb => db::query!(connection, "SELECT VERSION()")
+        .scalar::<String>()
+        .await?,
+    Driver::Sqlite => db::query!(connection, "SELECT sqlite_version()")
+        .scalar::<String>()
+        .await?,
+};
+```
+
+<a name="scoped-default-connections"></a>
+<!-- ### Scoped default connections -->
+### Scoped default connections
+
+<!-- Some applications keep each tenant in its own database, so every query in a request must go to that tenant's connection. `db::using_connection` changes the default connection while a future runs, for every query inside it, including the query builder's and your models': -->
+테넌트마다 별도 데이터베이스를 두는 애플리케이션은 요청의 모든 쿼리를 해당 연결로 보내야 합니다. `db::using_connection`은 future 실행 동안 쿼리 빌더와 모델을 포함한 내부 모든 쿼리의 기본 연결을 바꿉니다.
+
+```rust
+use laravel::db;
+
+db::using_connection("tenant_42", async {
+    let count = db::query!("SELECT COUNT(*) FROM projects").scalar::<i64>().await?;
+
+    // ...
+
+    Ok::<_, laravel::Error>(())
+})
+.await?;
+```
+
+<!-- The default goes back to the previous one when the future finishes. Tasks you start with `task::spawn` inherit the override, but raw Tokio tasks don't. -->
+future가 끝나면 이전 기본값으로 돌아갑니다. `task::spawn`으로 만든 태스크는 재정의를 상속하지만 원시 Tokio 태스크는 상속하지 않습니다.
+
+<a name="laziness-and-dynamic-connections"></a>
+<!-- ### Adding connections at runtime -->
+### Adding connections at runtime
+
+<!-- You can register and remove named connections at runtime by injecting `DatabaseManager`. Calling `add_connection` registers a connection lazily without opening its pool until the first query runs, and `remove_connection` unregisters it and closes its pool once active queries finish: -->
+`DatabaseManager`를 주입하여 실행 중 이름이 있는 연결을 등록·제거할 수 있습니다. `add_connection`은 첫 쿼리 전에는 풀을 열지 않고 지연 등록하며, `remove_connection`은 등록 해제 후 활성 쿼리가 끝나면 풀을 닫습니다.
+
+```rust
+use laravel::config::database::ConnectionConfig;
+use laravel::container::Inject;
+use laravel::db::DatabaseManager;
+
+pub async fn connect_shard(database: Inject<DatabaseManager>, shard: &str, url: String) {
+    database.add_connection(shard, ConnectionConfig::new(url));
+}
+
+pub async fn disconnect_shard(database: Inject<DatabaseManager>, shard: &str) {
+    database.remove_connection(shard);
+}
+```
+
+<!-- Registered connections remain in `DatabaseManager` until removed, so keep the number of named connections bounded. For one-off or temporary connections, such as importing from a customer-supplied database, call `database.connect` instead to create an unregistered connection whose pool closes automatically when the handle drops: -->
+등록 연결은 제거할 때까지 `DatabaseManager`에 남으므로 개수를 제한하세요. 고객 제공 데이터베이스에서 가져오는 일회성·임시 연결은 `database.connect`로 미등록 연결을 만드세요. 핸들을 버리면 풀이 자동으로 닫힙니다.
+
+```rust
+use laravel::config::database::ConnectionConfig;
+use laravel::container::Inject;
+use laravel::db::{self, DatabaseManager};
+
+pub async fn import_from(
+    database: Inject<DatabaseManager>,
+    url: String,
+) -> laravel::Result<i64> {
+    let external = database.connect(ConnectionConfig::new(url))?;
+
+    let count = db::query!(external, "SELECT COUNT(*) FROM customers")
+        .scalar::<i64>()
+        .await?
+        .unwrap_or(0);
+
+    Ok(count)
+}
+```
+
+<a name="read-and-write-connections"></a>
+<!-- ## Read and write connections -->
+## Read and write connections
+
+<!-- As your traffic grows, you may want to send `SELECT` statements to read replicas and every write to your primary database. List your replicas' hosts in `DB_READ_HOSTS`, separated by commas: -->
+트래픽이 늘면 `SELECT`를 읽기 복제본에, 모든 쓰기를 기본 데이터베이스에 보낼 수 있습니다. `DB_READ_HOSTS`에 복제본 호스트를 쉼표로 구분해 나열하세요.
+
+```ini
+DATABASE_URL=postgres://app:secret@primary.internal/app
+DB_READ_HOSTS=replica-1.internal,replica-2.internal:5433
+DB_STICKY=true
+```
+
+<!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host, and the port when you give one. Laravel picks a replica at random for each new connection. -->
+복제본은 `DATABASE_URL`의 자격 증명, 데이터베이스, 옵션을 사용하고 호스트 및 지정된 포트만 바꿉니다. 새 연결마다 무작위로 복제본을 고릅니다.
+
+<!-- Sometimes a replica needs its own credentials, such as a read-only user, or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list: -->
+읽기 전용 사용자 같은 별도 자격 증명이나 다른 데이터베이스 이름이 필요하면 호스트 대신 전체 URL을 나열하세요. Laravel은 URL을 그대로 사용하며 두 형식을 섞을 수도 있습니다.
+
+```ini
+DATABASE_URL=postgres://app:secret@primary.internal/app
+DB_READ_HOSTS=replica-1.internal,postgres://reader:secret@replica-2.internal/app
+```
+
+<!-- If your provider gives the primary its own URL, such as a writer endpoint that fails over to a new primary, set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
+프로바이더가 새 기본 서버로 장애 조치하는 쓰기 엔드포인트처럼 전용 URL을 제공하면 `DB_WRITE_URL`에 설정하세요. 쓰기와 트랜잭션은 `DB_WRITE_URL`을 쓰고 호스트만 지정한 복제본은 `DATABASE_URL`의 자격 증명, 데이터베이스, 옵션을 계속 사용합니다.
+
+```ini
+DATABASE_URL=postgres://app:secret@db.internal/app
+DB_WRITE_URL=postgres://app:secret@writer.db.internal/app
+DB_READ_HOSTS=reader-1.db.internal,reader-2.db.internal
+```
+
+<!-- Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. Tests that refresh the database still create their databases from `DATABASE_URL`. -->
+한 연결의 모든 URL은 같은 드라이버를 써야 하므로 PostgreSQL 쓰기 서버와 MySQL 복제본을 조합할 수 없습니다. 데이터베이스를 새로 만드는 테스트는 계속 `DATABASE_URL`을 사용합니다.
+
+<!-- These variables configure the default connection. To give another connection replicas, or to configure them in code, give the connection a `read` endpoint, and optionally a `write` endpoint, in `src/config/database.rs`: -->
+이 변수들은 기본 연결을 설정합니다. 다른 연결에 복제본을 추가하거나 코드로 설정하려면 `src/config/database.rs`에서 `read` 엔드포인트와 선택적인 `write` 엔드포인트를 지정하세요.
+
+```rust
+use laravel::config::database::{ConnectionConfig, Endpoint};
+
+database.add_connection(
+    "reporting",
+    ConnectionConfig::new("postgres://app:password@reporting/app")
+        .read(Endpoint::hosts(["reporting-replica-1", "reporting-replica-2"]))
+        .sticky(true),
+);
+```
+
+<!-- `Endpoint::hosts` keeps the connection's credentials, database, and options, and changes only the host. To connect with other credentials, use `Endpoint::new(url)` instead. To read a list in the same format as `DB_READ_HOSTS` from a variable of your own, use `env.get::<Endpoint>("REPORTING_READ_HOSTS")`. -->
+`Endpoint::hosts`는 자격 증명, 데이터베이스, 옵션을 유지하고 호스트만 바꿉니다. 다른 자격 증명은 `Endpoint::new(url)`을 쓰세요. 자체 변수에서 `DB_READ_HOSTS` 형식 목록을 읽으려면 `env.get::<Endpoint>("REPORTING_READ_HOSTS")`를 사용하세요.
+
+<!-- When you configure the default connection in code and call `apply_env`, each of these variables that's set replaces the setting it names, and the connection keeps the settings whose variables aren't set. -->
+코드에서 기본 연결을 설정하고 `apply_env`를 호출하면 지정된 환경 변수만 해당 설정을 대체하며, 없는 변수의 설정은 유지합니다.
+
+<!-- Laravel routes each query by the method that runs it. `select`, `select_one`, `scalar`, and cursors read from a replica. Writes, the returning methods, and every query in a transaction use the writer: `DB_WRITE_URL` when it's set, and `DATABASE_URL` otherwise. Raw queries, the query builder, and models all follow these rules. -->
+Laravel은 실행 메서드로 쿼리를 분배합니다. `select`, `select_one`, `scalar`, 커서는 복제본을 읽습니다. 쓰기, 반환 메서드, 트랜잭션의 모든 쿼리는 쓰기 서버를 쓰며, `DB_WRITE_URL`이 있으면 사용하고 없으면 `DATABASE_URL`을 사용합니다. 원시 쿼리, 빌더, 모델 모두 이 규칙을 따릅니다.
+
+<!-- Replicas can lag briefly behind the writer. With `sticky` enabled, once a request, queued job, or console command writes to the connection, subsequent reads use the writer for the remainder of that request, job, or command so it always reads its own writes. To force a single query onto the writer, such as reading a row written by another request, call `use_write_connection`: -->
+복제본에는 잠시 지연이 생길 수 있습니다. `sticky`를 켜면 요청, 큐 잡, 콘솔 명령어에서 한 번 쓰기 후 해당 실행이 끝날 때까지 읽기도 쓰기 서버를 사용하여 자신의 쓰기를 읽습니다. 다른 요청이 쓴 행을 읽는 등 단일 쿼리만 강제하려면 `use_write_connection`을 호출하세요.
+
+```rust
+use laravel::db;
+
+let id = 42_i64;
+
+let order = db::query!("SELECT * FROM orders WHERE id = {id}")
+    .use_write_connection()
+    .select_one()
+    .await?;
+```
+
+<!-- To send every read to the writer for the rest of the request, call `use_write_connection_when_reading(true)` on the connection. -->
+남은 요청의 모든 읽기를 쓰기 서버로 보내려면 연결에서 `use_write_connection_when_reading(true)`를 호출하세요.
+
+<a name="preventing-stale-database-reads"></a>
+<!-- ### Preventing stale reads across requests -->
+### Preventing stale reads across requests
+
+<!-- If a user updates a post and then reloads the page, a read replica may still show the old title. The `sticky` option ends when the update request ends. To send the user's next requests to the writer while replicas catch up, append `PreventStaleDatabaseReads` to the `web` middleware group in `src/app.rs`: -->
+게시물을 수정한 뒤 새로고침해도 복제본은 이전 제목을 보여줄 수 있습니다. `sticky`는 갱신 요청 종료와 함께 끝납니다. 복제본이 따라잡는 동안 다음 요청도 쓰기 서버로 보내려면 `src/app.rs`의 `web` 미들웨어 그룹에 `PreventStaleDatabaseReads`를 추가하세요.
+
+```rust
+use laravel::http::middleware::PreventStaleDatabaseReads;
+
+.with_middleware(|middleware, _| {
+    middleware.web(|web| {
+        web.append(PreventStaleDatabaseReads::default());
+    });
+})
+```
+
+<!-- For two seconds after a write to the default connection, the middleware sends reads on that connection to the writer for requests in the same session. If your replicas need more time, pass a duration instead: -->
+기본 연결에 쓴 후 2초 동안 같은 세션의 요청에서 해당 연결의 읽기를 쓰기 서버로 보냅니다. 복제본에 더 긴 시간이 필요하면 기간을 전달하세요.
+
+```rust
+use laravel::time::ToSpan;
+
+web.append(PreventStaleDatabaseReads::new(5.seconds()));
+```
+
+<!-- The middleware must run after `StartSession`. When you use the database session driver, Laravel loads the session from the writer even before the middleware runs. Reads from other sessions and on other connections keep their usual routing. -->
+`StartSession` 뒤에서 실행해야 합니다. 데이터베이스 세션 드라이버를 사용하면 미들웨어 실행 전에도 쓰기 서버에서 세션을 로드합니다. 다른 세션이나 다른 연결의 읽기는 기존 경로를 따릅니다.
+
+<a name="query-diagnostics"></a>
+<!-- ## Listening for queries -->
+## Listening for queries
+
+<!-- To see each query your application runs, such as to log slow ones, register a listener with `db::listen`. Do it in a `booted` callback in `src/app.rs`, or in a service provider's `boot` method: -->
+느린 쿼리 로깅 등 실행되는 각 쿼리를 보려면 `db::listen`으로 리스너를 등록하세요. `src/app.rs`의 `booted` 콜백이나 서비스 프로바이더의 `boot` 메서드에서 등록합니다.
+
+```rust
+use laravel::db;
+use laravel::time::ToSpan;
+
+.booted(async |_| {
+    db::listen(|query| {
+        if query.elapsed > 500.milliseconds() {
+            let types: Vec<_> = query
+                .bindings
+                .iter()
+                .map(|binding| binding.type_name)
+                .collect();
+
+            tracing::warn!(
+                connection = %query.connection,
+                sql = %query.sql,
+                bindings = ?types,
+                elapsed = %query.elapsed,
+                location = %query.location,
+                "Slow query",
+            );
+        }
+    });
+})
+```
+
+<!-- The listener receives a `QueryInfo` for every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions), exposing `connection`, `sql`, `elapsed`, `location`, and `bindings`. Each entry in `query.bindings` provides the parameter's Rust `type_name` while leaving `value` as `None` by default so passwords and tokens stay out of your logs. -->
+리스너는 모든 연결에서 성공한 쿼리마다 `QueryInfo`를 받습니다. [transactions](#transactions)의 시작·커밋·롤백·세이브포인트도 포함하며 `connection`, `sql`, `elapsed`, `location`, `bindings`를 제공합니다. `query.bindings`의 각 항목은 Rust `type_name`을 제공하지만 비밀번호와 토큰이 로그에 남지 않도록 `value`는 기본적으로 `None`입니다.
+
+<a name="native-sqlx-access"></a>
+<!-- ## Native SQLx access -->
+## Native SQLx access
+
+<!-- When you need something Laravel doesn't wrap, such as a type only one database has, use SQLx directly. Laravel re-exports it as `laravel::db::sqlx`. `db::default_connection_for` and `db::connection_for` return a connection for one driver, whose queries bind values with `bind` and return SQLx's own rows: -->
+특정 데이터베이스 전용 타입 등 Laravel이 감싸지 않은 기능이 필요하면 SQLx를 직접 사용하세요. `laravel::db::sqlx`로 재노출합니다. `db::default_connection_for`와 `db::connection_for`는 단일 드라이버 연결을 반환하며 `bind`로 값을 바인딩하고 SQLx 행을 반환합니다.
+
+```rust
+use laravel::db::{self, sqlx::{Postgres, Row}};
+
+let connection = db::default_connection_for::<Postgres>()?;
+
+let rows = connection
+    .query("SELECT name FROM users WHERE tags @> $1")
+    .bind(vec!["beta"])
+    .select()
+    .await?;
+
+let names = rows.iter().map(|row| row.try_get("name")).collect::<Result<Vec<String>, _>>()?;
+```
+
+<!-- PostgreSQL numbers its placeholders `$1`, `$2`, and so on, while MySQL and SQLite use `?`. For SQLx's own query functions, check out a native connection from the pool with `acquire`. It goes back to the pool when you drop it, so drop it as soon as you're done: -->
+PostgreSQL 자리표시자는 `$1`, `$2` 등 번호를 쓰며 MySQL과 SQLite는 `?`를 씁니다. SQLx 함수를 쓰려면 `acquire`로 풀에서 네이티브 연결을 얻으세요. 버리면 풀로 돌아가므로 사용 후 즉시 해제하세요.
+
+```rust
+let mut native = connection.acquire().await?;
+
+let count: i64 = db::sqlx::query_scalar("SELECT count(*) FROM users")
+    .fetch_one(&mut *native)
+    .await?;
+```
+
+<!-- In a transaction that you begin on such a connection, run SQLx queries on `tx.native()` instead, so they join the transaction. -->
+이 연결에서 시작한 트랜잭션 안에서는 참여하도록 SQLx 쿼리를 `tx.native()`에서 실행하세요.
+
+<!-- Queries you run on a native connection skip Laravel's query listeners and sticky reads. After writing through one on a sticky connection, call `connection.set_record_modification_state(true)`. -->
+네이티브 연결 쿼리는 Laravel 리스너와 sticky 읽기를 건너뜁니다. sticky 연결에서 이를 통해 쓴 후에는 `connection.set_record_modification_state(true)`를 호출하세요.
+
+<a name="testing"></a>
+<!-- ## Testing -->
+## Testing
+
+<!-- Tests that touch the database need tables to query and a clean slate each time. New applications call [`refresh_database`](testing.md#refreshing-the-database) in `src/testing.rs` so each test starts from your migrations and rolls back when it ends. For a complete overview of database assertions, seeding, and refreshing the database in tests, see [testing the database](testing.md#testing-the-database). -->
+데이터베이스 테스트에는 조회할 테이블과 매번 깨끗한 상태가 필요합니다. 새 애플리케이션은 `src/testing.rs`에서 [`refresh_database`](testing.md#refreshing-the-database)를 호출하여 마이그레이션으로 시작하고 종료 시 롤백합니다. 데이터베이스 어서션, 시딩, 초기화 전체 설명은 [testing the database](testing.md#testing-the-database)를 참고하세요.
