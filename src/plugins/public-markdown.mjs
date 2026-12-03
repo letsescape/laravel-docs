@@ -25,7 +25,13 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
     if (start === undefined || end === undefined) return;
     const raw = content.slice(start, end);
     if (node.type === 'html' && raw.includes('<!--')) {
-      changes.push({start, end, value: raw.replace(/<!--[\s\S]*?-->/g, '')});
+      let value = raw;
+      let previous;
+      do {
+        previous = value;
+        value = value.replace(/<!--[\s\S]*?-->/g, '');
+      } while (value !== previous);
+      changes.push({start, end, value});
       return;
     }
     if (node.type === 'text' && raw.includes('{{version}}')) {

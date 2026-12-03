@@ -29,7 +29,10 @@ function DocumentVersionSelect() {
           const name = event.target.value;
           const target = versions.find((item) => item.name === name);
           if (target) history.push(correspondingDoc(target, activeDoc.id));
-          else window.location.assign(`https://laravel.com/php/docs/${name}`);
+          else if (framework === 'php') {
+            const historicalVersion = historicalVersions.find((version) => version === name);
+            if (historicalVersion) window.location.assign(`https://laravel.com/php/docs/${historicalVersion}`);
+          }
         }}>
         {versions.map(({name, label}) => <option key={name} value={name}>{label}</option>)}
         {framework === 'php' && historicalVersions.filter((name) => !versions.some((v) => v.name === name)).map((name) => (

@@ -29,6 +29,14 @@ test('exports localized links and preserves Markdown examples verbatim', () => {
     assert.ok(result.includes(text), text);
   }
 });
+test('removing translation comments does not leave reconstructed comments', () => {
+  const result = publicMarkdown('<div><!<!-- translation -->-- hidden --></div>', {
+    framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl: '/',
+    linkToDocument: url => url, imageUrl: url => url,
+  });
+  assert.equal(result, '<div></div>');
+});
+
 test('HTML and public Markdown share document link policy across frameworks and locales', async () => {
   for (const [framework, version, source, expectedLinks] of [
     ['rust', '0.x', '[PHP routing](/docs/13.x/routing#parameters)', ['/php/docs/routing/#parameters']],
