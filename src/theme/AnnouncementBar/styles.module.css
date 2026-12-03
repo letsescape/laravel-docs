@@ -1,14 +1,27 @@
 .notice {
+  --notice-color: #b42318;
+  --notice-background: #fff1f1;
+  --notice-border: #f5f5f5;
+  --notice-hover: rgb(180 35 24 / 10%);
+  --notice-link-background: #fff;
+  --notice-link-border: #e5e5e5;
   position: relative;
   display: flex;
   align-items: center;
   min-height: 2.75rem;
   padding: 0.5rem 5.5rem;
-  color: #b42318;
-  background: linear-gradient(90deg, #fff1f1, #fff 60%);
-  border-bottom: 1px solid #f5f5f5;
+  color: var(--notice-color);
+  background: linear-gradient(90deg, var(--notice-background), #fff 60%);
+  border-bottom: 1px solid var(--notice-border);
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+.notice[data-variant='info'] {
+  --notice-color: #175cd3;
+  --notice-background: #eff8ff;
+  --notice-border: #b2ddff;
+  --notice-hover: rgb(23 92 211 / 10%);
 }
 
 :global(html[data-security-notice-initially-dismissed='true']) .notice {
@@ -73,8 +86,8 @@
   min-height: 1.625rem;
   padding: 0.25rem 0.625rem;
   color: #1b1b18;
-  background: #fff;
-  border: 1px solid #e5e5e5;
+  background: var(--notice-link-background);
+  border: 1px solid var(--notice-link-border);
   border-radius: 0.25rem;
   box-shadow: 0 0 1px rgb(0 0 0 / 3%), 0 1px 2px rgb(0 0 0 / 6%);
   font-size: 0.75rem;
@@ -84,7 +97,7 @@
 }
 
 .link:hover {
-  color: #b42318;
+  color: var(--notice-color);
   border-color: currentColor;
   text-decoration: none;
 }
@@ -110,7 +123,7 @@
 
 .close:hover,
 .githubLink:hover {
-  background: rgb(180 35 24 / 10%);
+  background: var(--notice-hover);
 }
 
 .message:focus-visible,
@@ -122,15 +135,25 @@
 }
 
 [data-theme='dark'] .notice {
-  color: #ffb4a5;
-  background: linear-gradient(90deg, #2e1714, #171717);
-  border-color: #62302a;
+  --notice-color: #ffb4a5;
+  --notice-background: #2e1714;
+  --notice-border: #62302a;
+  --notice-link-background: #281b19;
+  --notice-link-border: #935044;
+  background: linear-gradient(90deg, var(--notice-background), #171717);
+}
+
+[data-theme='dark'] .notice[data-variant='info'] {
+  --notice-color: #84caff;
+  --notice-background: #102a43;
+  --notice-border: #175cd3;
+  --notice-hover: rgb(132 202 255 / 10%);
+  --notice-link-background: #102a43;
+  --notice-link-border: #2e90fa;
 }
 
 [data-theme='dark'] .link {
-  color: #ffb4a5;
-  background: #281b19;
-  border-color: #935044;
+  color: var(--notice-color);
 }
 
 [data-theme='dark'] .link:hover {
