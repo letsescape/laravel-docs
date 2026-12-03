@@ -87,7 +87,7 @@ export function SdkFailoverDemo({ja}: {ja: boolean}) {
   return <div ref={ref} className={styles.failover} data-playing={visible} role="group" aria-label={ja ? 'プロバイダーの切り替え' : '공급자 전환 과정'}>
     <CodeWindow title="app/Http/Controllers/SupportController.php" code={promptCode} marked={2}/>
     <div className={styles.responses}>
-      <span>// response</span>
+      <span>{'// response'}</span>
       <div className={styles.status}><s>openai</s><b>429</b></div>
       <div className={styles.success}><div className={styles.status}>anthropic<b>200</b></div>
         <dl className={styles.tokenUsage}><div><dt>inputTokens</dt><dd>1,284</dd></div><div><dt>outputTokens</dt><dd>96</dd></div></dl>
