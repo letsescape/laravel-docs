@@ -107,4 +107,13 @@ for (const [locale, prefix] of [['ko', ''], ['ja', '/ja']]) {
     expect((await row.boundingBox())!.height).toBeLessThan(250);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   });
+
+  test(`${locale} Slack interaction setup keeps its route example in one Rust code block`, async ({page}) => {
+    await page.goto(`${prefix}/rust/docs/slack/`);
+    const code = page.locator('.theme-doc-markdown ol li pre.language-rust').filter({hasText: 'slack::interactions'});
+    await expect(code).toHaveCount(1);
+    await expect(code).toContainText('use laravel::slack;');
+    await expect(code).toContainText('pub fn routes(route: &mut Router)');
+    await expect(code).not.toContainText('```');
+  });
 }

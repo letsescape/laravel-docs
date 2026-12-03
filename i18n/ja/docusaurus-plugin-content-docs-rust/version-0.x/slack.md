@@ -407,19 +407,9 @@ Slackメッセージにインタラクティブなアクションボタン（`Bu
 <!-- 1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection: -->
 1. CSRF保護をスキップする `routes::api` に `slack::interactions` のルートを追加します。
 
-<!--
-    ```rust
-    use laravel::slack;
--->
     ```rust
     use laravel::slack;
 
-<!--
-    pub fn routes(route: &mut Router) {
-        route.post("/slack/interactions", slack::interactions);
-    }
-    ```
--->
     pub fn routes(route: &mut Router) {
         route.post("/slack/interactions", slack::interactions);
     }

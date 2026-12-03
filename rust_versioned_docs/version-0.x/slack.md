@@ -407,19 +407,9 @@ Slack 메시지에 대화형 액션 버튼(`Button::action`)이나 메뉴가 있
 <!-- 1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection: -->
 1. CSRF 보호를 건너뛰는 `routes::api`에 `slack::interactions` 라우트를 추가합니다.
 
-<!--
-    ```rust
-    use laravel::slack;
--->
     ```rust
     use laravel::slack;
 
-<!--
-    pub fn routes(route: &mut Router) {
-        route.post("/slack/interactions", slack::interactions);
-    }
-    ```
--->
     pub fn routes(route: &mut Router) {
         route.post("/slack/interactions", slack::interactions);
     }
