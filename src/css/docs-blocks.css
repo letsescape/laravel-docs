@@ -124,6 +124,7 @@
     color: var(--docs-block-text);
     font-size: 14px;
     line-height: 24px;
+    overflow-wrap: normal;
   }
 
   .theme-doc-markdown .docs-table-scroll :is(tr, th, td) {
@@ -134,6 +135,7 @@
 
   .theme-doc-markdown .docs-table-scroll thead {
     border-bottom: 1px solid var(--docs-block-border);
+    background: transparent;
   }
 
   .theme-doc-markdown .docs-table-scroll tbody tr:not(:last-child) {
@@ -143,6 +145,7 @@
   .theme-doc-markdown .docs-table-scroll :is(th, td) {
     padding: 12px 16px 12px 0;
     text-align: start;
+    vertical-align: baseline;
   }
 
   .theme-doc-markdown .docs-table-scroll :is(th, td):last-child {
@@ -150,10 +153,11 @@
   }
 
   .theme-doc-markdown .docs-table-scroll code {
-    white-space: nowrap;
+    white-space: normal;
   }
 
   .theme-doc-markdown .docs-table-scroll th {
+    vertical-align: bottom;
     color: var(--docs-table-heading);
     font: 400 11px/normal var(--docs-mono);
     text-transform: uppercase;

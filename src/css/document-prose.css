@@ -93,13 +93,13 @@
     font-weight: 500;
   }
 
-  .theme-doc-markdown :is(p, li, blockquote) a[href]:not(nav a) {
+  .theme-doc-markdown :is(p, li, td, blockquote) a[href]:not(nav a) {
     color: inherit;
     text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent);
     text-underline-offset: .2em;
   }
 
-  .theme-doc-markdown :is(p, li, blockquote) a[href]:not(nav a):is(:hover, :focus-visible) {
+  .theme-doc-markdown :is(p, li, td, blockquote) a[href]:not(nav a):is(:hover, :focus-visible) {
     color: var(--doc-heading);
     text-decoration-color: currentColor;
   }

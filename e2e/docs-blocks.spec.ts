@@ -78,3 +78,33 @@ test('a legacy PHP TIP retains its inline code and information icon', async ({pa
   await expect(tip).not.toContainText('[!TIP]');
   expect(await tip.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(141, 84, 197)');
 });
+
+for (const [locale, prefix] of [['ko', ''], ['ja', '/ja']]) {
+  test(`${locale} wide document tables keep identifiers readable and scroll within the article`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 900});
+    await page.goto(`${prefix}/php/docs/contracts/`);
+    const table = page.locator('.theme-doc-markdown table').first();
+    const link = table.locator('tbody a').first();
+    expect(await link.evaluate(el => el.getClientRects().length)).toBe(1);
+    const wrapper = table.locator('..');
+    expect(await wrapper.evaluate(el => el.scrollWidth)).toBeGreaterThan(await wrapper.evaluate(el => el.clientWidth));
+    await link.focus();
+    await link.press('ArrowRight');
+    await expect.poll(() => wrapper.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await link.press('Tab');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await expect(table.locator('thead')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(link).toHaveCSS('color', await table.evaluate(el => getComputedStyle(el).color));
+    }
+
+    await page.goto(`${prefix}/rust/docs/testing/`);
+    const methods = page.locator('.theme-doc-markdown table').filter({hasText: 'assert_invalid'}).first();
+    const header = (await methods.locator('thead').boundingBox())!;
+    expect(header.height).toBeLessThan(80);
+    const row = methods.locator('tbody tr').first();
+    expect((await row.boundingBox())!.height).toBeLessThan(250);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  });
+}
