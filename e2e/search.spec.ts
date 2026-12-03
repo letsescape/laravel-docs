@@ -94,6 +94,81 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
     }
   });
 
+  test(`${locale} opens the document menu and searches on mobile`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await mockSearch(page);
+    await page.goto(prefix + routing('php', '11.x'));
+    const menu = page.getByRole('button', {name: locale === 'ko' ? '목차' : '目次', exact: true});
+    const heading = page.locator('article h2[id]').nth(2);
+    await heading.evaluate((element) => element.scrollIntoView());
+    await expect(menu).toBeInViewport();
+    const menuBox = (await menu.boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(menuBox.y + menuBox.height);
+    await menu.click();
+    const nav = page.getByRole('navigation', {name: locale === 'ko' ? '문서 탐색' : 'ドキュメントナビゲーション'});
+    const panel = page.locator('#document-sidebar-panel');
+    const panelBox = (await panel.boundingBox())!;
+    expect(panelBox.x).toBe(0);
+    expect(panelBox.width).toBe(390);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(panel).toBeHidden();
+    await menu.click();
+    await expect(nav.getByRole('link', {name: 'PHP'})).toBeVisible();
+    const version = page.locator('.site-nav-actions select');
+    await expect(version).toHaveValue('11.x');
+    await version.selectOption(stable);
+    await expect(page).toHaveURL(new RegExp(routing('php', stable) + '$'));
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    const button = page.locator('.site-nav-actions .DocSearch-Button');
+    await button.click();
+    await expect(page.locator('.DocSearch-Input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  });
+
+  for (const framework of ['rust', 'go']) {
+    const publishedVersions = frameworkVersions[framework];
+    const published = publishedVersions.length > 0;
+    test(`${locale} ${framework} navigation and search use published documentation`, async ({page}) => {
+      const filters = await mockSearch(page);
+      const nav = page.getByRole('navigation', {name: locale === 'ko' ? '문서 탐색' : 'ドキュメントナビゲーション'});
+      await page.goto(prefix + docsPathForVersion(stable, 'billing'));
+      const tab = nav.getByRole('link', {name: framework === 'rust' ? 'Rust' : 'Go', exact: true});
+      await expect(tab).toHaveAttribute('href', published
+        ? `${prefix}/${framework}/docs/installation/` : `https://laravel.com/${framework}/docs/installation`);
+      await page.goto(prefix + routing('php', stable));
+      if (!published) {
+        await page.goto(`${prefix}/q/`);
+        await expect(page.locator(`${frameworkSelect} option[value="${framework}"]`)).toHaveCount(0);
+        return;
+      }
+      await tab.click();
+      const latest = publishedVersions.find(version => version !== 'main')!;
+      await expect(page).toHaveURL(new RegExp(`${prefix}${routing(framework, latest)}$`));
+      await expect.poll(() => nav.getByRole('combobox').locator('option').evaluateAll(options =>
+        options.map(option => (option as HTMLOptionElement).value),
+      )).toEqual(publishedVersions);
+      for (const version of publishedVersions) {
+        await nav.getByRole('combobox').selectOption(version);
+        await expect(page).toHaveURL(new RegExp(`${routing(framework, version)}$`));
+        filters.length = 0;
+        await nav.locator('.DocSearch-Button').click();
+        await page.locator('.DocSearch-Input').fill('routing');
+        await page.locator('.DocSearch-Container a[href*="/q/?"]').click();
+        await expect(page.locator(frameworkSelect)).toHaveValue(framework);
+        await expect(page.locator(versionSelect)).toHaveValue(version);
+        await expect(page.locator(`main article a[href="${prefix}${routing(framework, version)}"]`).first()).toBeVisible();
+        expect(filters.every((f) => f.includes(`language:${locale}`) &&
+          f.includes(`docs-${framework}-${version}`) && (f.match(/docusaurus_tag:/g) ?? []).length === 1)).toBe(true);
+        await page.goto(`${prefix}/q/?q=routing`);
+        await expect(page.locator(frameworkSelect)).toHaveValue(framework);
+        await expect(page.locator(versionSelect)).toHaveValue(version);
+        await page.goto(prefix + routing(framework, version));
+      }
+    });
+  }
+
   for (const version of ['11.x', 'master']) {
     test(`${locale} ${version} modal keeps its version in full search`, async ({page}) => {
       const filters = await mockSearch(page);

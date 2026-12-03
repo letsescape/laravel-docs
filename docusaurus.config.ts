@@ -1,7 +1,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {themes as prismThemes} from 'prism-react-renderer';
+import {docsPrismTheme} from './src/utils/docs-prism-theme';
 import type {Config, PluginConfig} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import autoLanguagePlugin from './src/remark/auto-language-plugin';
@@ -232,13 +232,14 @@ const config: Config = {
           containerId: 'GTM-MDN4L5LV',
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', './src/css/docs-blocks.css'],
         },
       } satisfies Preset.Options,
     ],
   ],
 
   themeConfig: {
+    docs: {sidebar: {autoCollapseCategories: true}},
     // 사이트의 기본 OG 이미지(메인 페이지에서는 별도 이미지로 재정의)
     image: 'img/laravel-docs.png',
 
@@ -334,8 +335,8 @@ const config: Config = {
       copyright: `Copyright © 2025 kimchanhyung98. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: docsPrismTheme(false),
+      darkTheme: docsPrismTheme(true),
       additionalLanguages: [
         'php',
         'rust',

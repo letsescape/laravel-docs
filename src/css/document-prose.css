@@ -1,0 +1,195 @@
+/* Keep the print stylesheet and its paper-specific type scale independent. */
+@media screen {
+  html.docs-doc-page {
+    --doc-anchor-offset: calc(var(--site-navbar-height) + var(--doc-mobile-bar-height, 0rem) + 1.5rem);
+    scroll-padding-top: var(--doc-anchor-offset);
+  }
+
+  .theme-doc-markdown .anchor { scroll-margin-top: var(--doc-anchor-offset); }
+
+  .theme-doc-markdown {
+    --doc-ink: #63635e;
+    --doc-heading: #21201c;
+    --doc-rule: #dad9d6;
+    --doc-marker: #8d8d86;
+    --doc-language-font: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic";
+    font-family: system-ui, var(--doc-language-font), sans-serif;
+    color: var(--doc-ink);
+    font-size: 1rem;
+    line-height: 1.75;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+  }
+
+  [data-theme='dark'] .theme-doc-markdown {
+    --doc-ink: #b5b3ad;
+    --doc-heading: #eeeeec;
+    --doc-rule: #3b3a37;
+    --doc-marker: #6f6d66;
+  }
+
+  .theme-doc-markdown:lang(ko) { word-break: keep-all; }
+  .theme-doc-markdown:lang(ja) {
+    --doc-language-font: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo;
+    line-break: strict;
+  }
+
+  .theme-doc-markdown :is(h1, h2, h3, h4, h5, h6) {
+    position: relative;
+    color: var(--doc-heading);
+    font-family: inherit;
+    font-weight: 500;
+  }
+
+  .theme-doc-markdown.markdown h1 {
+    margin: 0 0 2rem;
+    font-size: var(--doc-title-size, 2rem);
+    line-height: var(--doc-title-line-height, 1.15);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+
+  .theme-doc-markdown h2 {
+    margin: 3.5rem 0 1.25rem;
+    border-top: 1px solid var(--doc-rule);
+    padding-top: 2.5rem;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: -.02em;
+  }
+
+  .theme-doc-markdown h3 {
+    margin: 2.5rem 0 .75rem;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    letter-spacing: -.015em;
+  }
+
+  .theme-doc-markdown h4 {
+    margin: 2rem 0 .5rem;
+    font-size: 1rem;
+    line-height: 1.75rem;
+  }
+
+  .theme-doc-markdown :is(h5, h6) {
+    margin: 1.5rem 0 .5rem;
+    font-size: .875rem;
+    line-height: 1.5rem;
+  }
+
+  .theme-doc-markdown .hash-link {
+    position: absolute;
+    inset-inline-end: 100%;
+    padding: 0 .2em 0 0;
+    color: #f53003;
+    font-weight: 400;
+  }
+
+  .theme-doc-markdown > p { margin-block: 1.25rem; }
+  .theme-doc-markdown > p:has(> a:only-child:empty:is([id], [name])) { margin: 0; }
+
+  .theme-doc-markdown :is(p, li) strong {
+    color: var(--doc-heading);
+    font-weight: 500;
+  }
+
+  .theme-doc-markdown :is(p, li, blockquote) a[href]:not(nav a) {
+    color: inherit;
+    text-decoration: underline 1px color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: .2em;
+  }
+
+  .theme-doc-markdown :is(p, li, blockquote) a[href]:not(nav a):is(:hover, :focus-visible) {
+    color: var(--doc-heading);
+    text-decoration-color: currentColor;
+  }
+
+  .theme-doc-markdown :is(ol, ul):not(nav *) {
+    margin-block: 1.25rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  .theme-doc-markdown :is(ol, ul):not(nav *) > li {
+    margin-block: .5rem;
+    padding-inline-start: .375rem;
+  }
+
+  .theme-doc-markdown li::marker { color: var(--doc-marker); }
+  .theme-doc-markdown li :is(ol, ul, p):not(nav *) { margin-block: .5rem; }
+
+  .theme-doc-markdown > blockquote:not(.admonition) {
+    margin: 2rem 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+  }
+
+  .theme-doc-markdown > hr {
+    margin: 0;
+    height: 0;
+    border: 0;
+    border-top: 1px solid currentColor;
+  }
+
+  .theme-doc-markdown > nav {
+    display: var(--doc-outline-display, flex);
+    flex-direction: column;
+    margin: 0 0 3rem;
+    border-inline-start: 1px solid var(--doc-rule);
+  }
+
+  .theme-doc-markdown > nav :is(ul, ol, li) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .theme-doc-markdown > nav a {
+    display: block;
+    margin-inline-start: -1px;
+    border-inline-start: 1px solid transparent;
+    padding: .25rem 0 .25rem .875rem;
+    color: var(--doc-ink);
+    font-size: .875rem;
+    line-height: 1.25rem;
+    text-decoration: none;
+  }
+
+  .theme-doc-markdown > nav li li a { padding-inline-start: 1.75rem; }
+  .theme-doc-markdown > nav a:is(:hover, :focus-visible) {
+    color: var(--doc-heading);
+    border-inline-start-color: var(--doc-marker);
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .theme-doc-markdown { --doc-title-size: 2.5rem; --doc-title-line-height: 1.1; }
+}
+
+@media screen and (min-width: 1280px) {
+  .theme-doc-markdown { --doc-outline-display: none; }
+
+  .theme-doc-markdown > nav + h2,
+  .theme-doc-markdown > nav + p:has(> a:only-child:empty:is([id], [name])) + h2 {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media print {
+  .theme-doc-markdown { font-size: 1rem; line-height: 1.75; }
+  .theme-doc-markdown h1 { letter-spacing: -.045em; line-height: 1.1; }
+  .theme-doc-markdown h2 { margin-top: 3rem; letter-spacing: -.03em; }
+  .theme-doc-markdown h3 { font-size: 1.25rem; letter-spacing: -.02em; }
+  .theme-doc-markdown > nav {
+    margin: 1.5rem 0 2.5rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--ifm-toc-border-color);
+    font-size: .9375rem;
+  }
+}
+
+@media print and (max-width: 1023px) {
+  .theme-doc-markdown h1 { line-height: 1.16; }
+}

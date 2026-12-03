@@ -88,6 +88,11 @@
   :global(html.docs-doc-page) { --doc-mobile-bar-height: 2.75rem; }
   :global(html.docs-doc-page .theme-doc-sidebar-container) { display: none; }
   :global(html.docs-doc-page main) { max-width: 100%; }
+  :global(html.docs-doc-page main > .container) {
+    max-width: none;
+    padding-inline: 0;
+    padding-top: 0 !important;
+  }
   .mobileBar {
     position: sticky;
     top: var(--site-navbar-height, 48px);

@@ -1,5 +1,5 @@
 import {test, expect, type Locator} from '@playwright/test';
-import {docsPath, hasLocalDocs} from './utils/docs-version';
+import {docsPath, hasLocalDocs, latestDocsVersion} from './utils/docs-version';
 
 const locales = [{lang: 'ko', prefix: '', docs: '문서 탐색'}, {lang: 'ja', prefix: '/ja', docs: 'ドキュメントナビゲーション'}];
 const frameworks = ['rust', 'go', 'php', 'inertia'];
@@ -24,7 +24,7 @@ async function expectControlsReachable(region: Locator) {
   expect(obscured).toEqual([]);
 }
 
-for (const {lang, prefix} of locales) {
+for (const {lang, prefix, docs} of locales) {
   for (const [path, hasContextDocs, hasAI] of [
     ['/', false, false], ['/php/', true, true], ['/php/ai/boost/', true, true],
     ['/rust/', true, false], ['/go/', true, false], ['/inertia/', true, false],
@@ -89,6 +89,12 @@ for (const {lang, prefix} of locales) {
         if (width >= 800 && width < 1024) {
           const deploy = page.locator('.site-nav-deploy:visible');
           expect(Math.round(await deploy.evaluate(el => el.getBoundingClientRect().right))).toBe(width - 48);
+        }
+        if (path.includes('/docs/')) {
+          const tools = page.locator(width < 1024 ? '.site-nav-actions' : '.theme-doc-sidebar-container');
+          await expect(tools.getByRole('combobox')).toHaveValue(latestDocsVersion);
+          await expect(tools.locator('.DocSearch-Button')).toBeVisible();
+          await expect(page.locator('.DocSearch-Button:visible')).toHaveCount(1);
         }
         await expectControlsReachable(page.locator('.navbar'));
         if (width <= 390) {
@@ -173,6 +179,35 @@ for (const {lang, prefix} of locales) {
     await expect(page.locator('article h1')).toBeVisible();
   });
 
+  test(`${lang} document navigation retains framework, version and topic`, async ({page}) => {
+    await page.goto(prefix + '/php/docs/routing/');
+    const nav = page.getByRole('navigation', {name: docs});
+    await expect(nav.getByRole('combobox')).toHaveValue(latestDocsVersion);
+    for (const [framework, name] of [['rust', 'Rust'], ['go', 'Go']]) {
+      const tab = nav.getByRole('link', {name, exact: true});
+      if (!hasLocalDocs(framework)) {
+        await expect(tab).toHaveAttribute('href', `https://laravel.com/${framework}/docs/installation`);
+        continue;
+      }
+      await tab.click();
+      await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/routing/`);
+      await expect(nav.getByRole('combobox').locator('option')).toHaveText(['0.x']);
+      await page.goto(prefix + '/php/docs/billing/');
+      await nav.getByRole('link', {name, exact: true}).click();
+      await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/installation/`);
+      await page.goto(prefix + '/php/docs/routing/');
+    }
+  });
+
+  test(`${lang} unsupported PHP versions open the corresponding official edition`, async ({page}) => {
+    const target = 'https://laravel.com/php/docs/7.x';
+    await page.route(target, route => route.fulfill({contentType: 'text/html', body: '<title>7.x</title>'}));
+    await page.goto(prefix + docsPath('routing'));
+    const version = page.getByRole('navigation', {name: docs}).getByRole('combobox');
+    await version.selectOption('7.x');
+    await expect(page).toHaveURL(target);
+  });
+
   test(`${lang} language selection retains the edition, topic and fragment`, async ({page}) => {
     const source = '/php/docs/12.x/routing/?source=bookmark#basic-routing';
     await page.goto(prefix + source);
@@ -188,4 +223,19 @@ for (const {lang, prefix} of locales) {
     await expect(page.locator('#basic-routing')).toBeInViewport();
   });
 
+  test(`${lang} site and document menus open independently on mobile`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(prefix + docsPath('routing'));
+    const tocToggle = page.locator('main button[aria-controls="document-sidebar-panel"]');
+    await tocToggle.click();
+    const sidebar = page.locator('#document-sidebar-panel');
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.getByRole('navigation', {name: docs}).getByRole('link', {name: 'PHP'})).toBeVisible();
+    await expect(page.locator('.site-nav-actions select')).toHaveValue(latestDocsVersion);
+    await expect(page.locator('.site-mobile-menu')).toBeHidden();
+    await tocToggle.click();
+    await page.locator('.site-nav-mobile-toggle').click();
+    await expect(page.locator('.site-mobile-menu')).toBeVisible();
+    await expect(tocToggle).toHaveAttribute('aria-expanded', 'false');
+  });
 }

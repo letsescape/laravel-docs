@@ -41,6 +41,8 @@ function DocumentVersionSelect() {
 }
 
 export function DocsHeaderTools() {
+  const size = useWindowSize({desktopBreakpoint: 1023});
+  if (size !== 'mobile') return null;
   return <div className={styles.headerTools}><SearchBar /><DocumentVersionSelect /></div>;
 }
 

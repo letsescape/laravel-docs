@@ -191,17 +191,17 @@ for (const {locale, prefix, label} of locales) {
               alternateName: '라라벨 한국어 문서', url: `${origin}/`,
             }]);
           } else if (version) {
-            const items = $('.theme-doc-breadcrumbs .breadcrumbs__item').toArray().slice(1)
-              .flatMap(node => {
-                const link = $(node).find('.breadcrumbs__link');
-                const href = link.attr('href') ?? ($(node).hasClass('breadcrumbs__item--active') ? route : undefined);
-                // Link는 화면 href에 trailingSlash를 적용하지만 breadcrumb 데이터에는 적용하지 않는다.
-                return href ? [{name: normalizedText(link.text()), item: new URL(href, origin + route).href.replace(/\/$/, '')}] : [];
-              });
-            expect(structured).toEqual(items.length ? [{
+            const heading = $('h1').clone();
+            heading.find('.hash-link').remove();
+            const documentName = sourceRoutes!.get(route)!.title ?? normalizedText(heading.text());
+            expect(structured).toEqual([{
               '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-              itemListElement: items.map((item, index) => ({'@type': 'ListItem', position: index + 1, ...item})),
-            }] : []);
+              itemListElement: [
+                {'@type': 'ListItem', position: 1, name: locale === 'ja' ? 'ホーム' : '홈', item: `${origin}${prefix}/`},
+                {'@type': 'ListItem', position: 2, name: framework === 'php' ? 'Laravel PHP' : product, item: `${origin}${prefix}/${framework}/`},
+                {'@type': 'ListItem', position: 3, name: documentName, item: `${origin}${route}`},
+              ],
+            }]);
           } else {
             expect(structured).toEqual([]);
           }

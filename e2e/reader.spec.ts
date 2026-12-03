@@ -6,8 +6,8 @@ const readabilityPath = require.resolve('@mozilla/readability/Readability.js');
 test('separates site navigation and version metadata from the document', async ({page}) => {
   await page.goto(docsPath('authorization'));
   await expect(page.locator('.navbar')).toHaveAttribute('role', 'navigation');
-  await expect(page.locator('.theme-doc-version-badge')).toBeVisible();
-  await expect(page.locator('article .theme-doc-version-badge')).toHaveCount(0);
+  await expect(page.getByRole('combobox', {name: '문서 버전'})).toBeVisible();
+  await expect(page.locator('article select')).toHaveCount(0);
   await expect(page.locator('article .theme-doc-breadcrumbs')).toHaveCount(0);
   await expect(page.locator('article h1')).toHaveText('Authorization');
 });
@@ -45,6 +45,9 @@ for (const locale of ['ko', 'ja']) {
       const toc = page.locator('.theme-doc-markdown > nav');
       await expect(toc).toHaveAttribute('role', 'navigation');
       await expect(toc).toHaveAttribute('aria-label', locale === 'ja' ? '目次' : '목차');
+      await expect(toc).toBeHidden();
+      await page.setViewportSize({width: 960, height: 900});
+      await expect(toc).toBeVisible();
       await toc.locator('a').first().click();
       await expect(page).toHaveURL(/#introduction|#versioning-scheme/);
     });

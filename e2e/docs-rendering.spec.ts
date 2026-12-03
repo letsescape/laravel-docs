@@ -127,14 +127,14 @@ test.describe('Docs rendering', () => {
       ['filesystem', 'League\\Flysystem\\WhitespacePathNormalizer::normalizePath'],
     ]) {
       test(`${locale || 'ko'} ${slug} admonition scrolls without overflowing the page`, async ({page}) => {
-        await page.setViewportSize({width: 390, height: 844});
+        await page.setViewportSize({width: 320, height: 844});
         await page.goto(`${locale}${docsPath(slug)}`);
         await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
         await page.evaluate(() => document.fonts.ready);
 
         const admonition = page.locator('blockquote.admonition').filter({hasText: text});
         await expect(admonition).toHaveCount(1);
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
         expect(await admonition.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
 
         await admonition.hover();

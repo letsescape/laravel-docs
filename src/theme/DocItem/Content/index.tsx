@@ -6,6 +6,7 @@ import DocItemContent from '@theme-original/DocItem/Content';
 import type {Props} from '@theme/DocItem/Content';
 import {QRCodeSVG} from 'qrcode.react';
 import useDocumentResources from '../useDocumentResources';
+import '@site/src/css/document-prose.css';
 
 export default function DocItemContentWrapper(props: Props): ReactNode {
   const {metadata} = useDoc();
