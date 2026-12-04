@@ -16,12 +16,16 @@ function CopyCommand({command, ja}: {command: string; ja: boolean}) {
 
   return (
     <div className={styles.command} style={{'--characters': command.length} as CSSProperties}>
-      <span aria-hidden="true">$</span><code aria-label={command}><span aria-hidden="true">{command}</span></code>
+      <span aria-hidden="true">$</span><code><span>{command}</span></code>
       <button type="button" onClick={copy} aria-label={ja ? 'インストールコマンドをコピー' : '설치 명령 복사'}>
-        <span className={styles.copyIcon} aria-live="polite">
+        <span className={styles.copyIcon} aria-hidden="true">
           {status === 'done' ? '✓' : status === 'failed' ? (ja ? 'コピー失敗' : '복사 실패') : '⧉'}
         </span>
       </button>
+      <span className={styles.visuallyHidden} role="status">
+        {status === 'done' && (ja ? 'コピーしました' : '복사했습니다')}
+        {status === 'failed' && (ja ? 'コピー失敗' : '복사 실패')}
+      </span>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 export type NavLink = {
   label: string;
   href: string;
+  lang?: string;
 };
 
 export const frameworkLinks: NavLink[] = [
@@ -79,7 +80,7 @@ export default function NavbarDropdowns({label, links, open, onToggle, onClose, 
         }
       }}>
         {links.map(link => <li key={link.href}>
-          {locale ? <a href={link.href}>{link.label}</a> : <SiteLink link={link} onClick={onClose} />}
+          {locale ? <a href={link.href} lang={link.lang} hrefLang={link.lang}>{link.label}</a> : <SiteLink link={link} onClick={onClose} />}
         </li>)}
       </ul>}
     </div>

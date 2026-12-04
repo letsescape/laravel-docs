@@ -104,22 +104,26 @@ export default function DocsNavigation() {
   if (!sidebar) return windowSize === 'desktop' ? <DocsCollectionControls /> : null;
   if (windowSize === 'desktop') return null;
   return (
-    <div className={styles.mobileBar}>
+    <div className={styles.mobileBar} onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button ref={toggle} type="button" onClick={() => setOpen(!open)} aria-expanded={open}
         aria-controls="document-sidebar-panel" className="clean-btn">
         <IconMenu />
         {currentLocale === 'ja' ? '目次' : '목차'}
       </button>
       <span>{metadata.title}</span>
-      {open && <div id="document-sidebar-panel" className={styles.panel}>
-        <DocsCollectionControls onNavigate={() => setOpen(false)} />
-        <nav className="menu" aria-label={currentLocale === 'ja' ? 'ドキュメント一覧' : '문서 목록'}>
-          <ul className="theme-doc-sidebar-menu menu__list">
-            <DocSidebarItems items={sidebar.items} activePath={pathname} level={1}
-              onItemClick={item => { if (item.type === 'link' || (item.type === 'category' && item.href)) setOpen(false); }} />
-          </ul>
-        </nav>
-      </div>}
+      <div id="document-sidebar-panel" className={styles.panel} hidden={!open}>
+        {open && <>
+          <DocsCollectionControls onNavigate={() => setOpen(false)} />
+          <nav className="menu" aria-label={currentLocale === 'ja' ? 'ドキュメント一覧' : '문서 목록'}>
+            <ul className="theme-doc-sidebar-menu menu__list">
+              <DocSidebarItems items={sidebar.items} activePath={pathname} level={1}
+                onItemClick={item => { if (item.type === 'link' || (item.type === 'category' && item.href)) setOpen(false); }} />
+            </ul>
+          </nav>
+        </>}
+      </div>
     </div>
   );
 }

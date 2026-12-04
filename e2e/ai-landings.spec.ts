@@ -50,9 +50,14 @@ for (const prefix of ['', '/ja']) {
     await page.goto(`${prefix}/php/ai/boost/`);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const copy = page.getByRole('button', {name: locale === 'ko' ? '설치 명령 복사' : 'インストールコマンドをコピー'});
-    for (const status of ['✓', locale === 'ko' ? '복사 실패' : 'コピー失敗', '✓']) {
+    const command = copy.locator('..');
+    await expect(command.getByRole('code')).toMatchAriaSnapshot('- code: composer require laravel/boost --dev');
+    const success = locale === 'ko' ? '복사했습니다' : 'コピーしました';
+    const failure = locale === 'ko' ? '복사 실패' : 'コピー失敗';
+    for (const [icon, message] of [['✓', success], [failure, failure], ['✓', success]]) {
       await copy.click();
-      await expect(copy).toHaveText(status);
+      await expect(copy).toHaveText(icon);
+      await expect(command.getByRole('status')).toHaveText(message);
     }
     await expect(copy).toHaveText('⧉');
   });

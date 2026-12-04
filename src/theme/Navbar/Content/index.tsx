@@ -37,6 +37,7 @@ export default function NavbarContent() {
   const deploy = ja ? 'Cloud にデプロイ' : 'Cloud에 배포';
   const localesMenu = locales.map(locale => ({
     label: localeConfigs[locale].label,
+    lang: localeConfigs[locale].htmlLang,
     href: alternate.createUrl({locale, fullyQualified: false}) + search + hash,
   }));
   const dialog = useRef<HTMLDialogElement>(null);
