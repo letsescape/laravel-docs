@@ -69,6 +69,21 @@ class HtmlAnchorTests(unittest.TestCase):
         self.assertEqual(len(broken), 1)
         self.assertIn("target HTML missing", broken[0])
 
+    def test_checks_framework_document_anchors_in_every_locale(self):
+        for locale in ("", "ja/"):
+            for framework in ("php", "rust", "go"):
+                self.write(f"{locale}{framework}/docs/routing/index.html", """
+<h2 id="parameters">Parameters</h2>
+<a href="#parameters">Valid</a>
+<a href="#missing">Broken</a>
+""")
+        total, broken = anchors.validate_anchors(self.root)
+        self.assertEqual(total, 12)
+        self.assertEqual(len(broken), 6)
+        for locale in ("", "ja/"):
+            for framework in ("php", "rust", "go"):
+                self.assertTrue(any(f"{locale}{framework}/docs/routing/index.html:4" in item for item in broken))
+
     def test_accepts_same_origin_absolute_links_and_excludes_external_links(self):
         self.write("docs/13.x/index.html", """
 <h2 id="target">Target</h2>

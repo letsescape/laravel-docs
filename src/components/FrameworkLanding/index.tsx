@@ -171,7 +171,7 @@ export default function FrameworkLanding({product}: {product: ProductId}) {
             <div className="fw-hero-controls">
               <div className="fw-actions">
                 <a className="fw-button fw-primary" href={docUrl}>{action} <span aria-hidden="true">›</span></a>
-                {product === 'php' && <a className="fw-button" href="https://laravel.com/starter-kits">{text('스타터 키트 보기', 'スターターキットを見る')}</a>}
+                {product === 'php' && <a className="fw-button" href={link('/starter-kits/')}>{text('스타터 키트 보기', 'スターターキットを見る')}</a>}
                 {isInertia && <a className="fw-button" href="https://github.com/inertiajs/inertia">GitHub ↗</a>}
               </div>
               {!isInertia && <CopyCommand command={command} lang={lang} />}
@@ -193,7 +193,7 @@ export default function FrameworkLanding({product}: {product: ProductId}) {
             <section id={startId} className="fw-section fw-final">
               <h2>{page.name}{text('로 첫 프로젝트를 시작하세요.', ' で最初のプロジェクトを作成。')}</h2>
               <div className="fw-actions"><a className="fw-button fw-primary" href={docUrl}>{action} <span aria-hidden="true">›</span></a>
-                {(isInertia || product === 'php') && <a className="fw-button" href="https://laravel.com/starter-kits">{text('스타터 키트 보기', 'スターターキットを見る')}</a>}
+                {(isInertia || product === 'php') && <a className="fw-button" href={link('/starter-kits/')}>{text('스타터 키트 보기', 'スターターキットを見る')}</a>}
               </div>
             </section>
           </div>

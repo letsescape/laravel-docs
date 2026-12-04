@@ -12,7 +12,7 @@ import {assertPathAllowed} from '../remark/validate-local-assets.mjs';
 const parser = unified().use(remarkParse);
 
 // Edit source ranges so fenced and indented code, list formatting and raw HTML anchors stay intact.
-export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl}) {
+export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl, siteDir}) {
   const changes = [];
   const tree = parser.parse(content);
   const listParagraphs = new Set();
@@ -40,7 +40,7 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
     }
     if (!['link', 'image', 'definition'].includes(node.type)) return;
 
-    const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion: latestPhp});
+    const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion: latestPhp, siteDir});
     if (resolution.target === null) {
       if (node.type !== 'link') return;
       if (resolution.retireMode === 'standalone-list-label' &&
@@ -50,7 +50,7 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
       return;
     }
     let url = resolution.target;
-    if (url.startsWith('/php/docs/')) url = baseUrl + url.slice(1);
+    if (url.startsWith('/php/docs/') || (url !== node.url && url.startsWith('/'))) url = baseUrl + url.slice(1);
     else if (/^[^:/?#][^:?#]*\.md(?:[?#]|$)/i.test(url)) url = linkToDocument(url);
     else if (node.type === 'image') url = imageUrl(url);
     if (url === node.url) return;
@@ -103,7 +103,7 @@ export default function publicMarkdownPlugin({siteDir, baseUrl}) {
                     const {content} = await parseDocumentFrontMatter({filePath, fileContent: await readFile(filePath, 'utf8')});
                     const imageFiles = new Map();
                     const text = publicMarkdown(content, {
-                      framework, version: versionName, latestPhp, baseUrl,
+                      framework, version: versionName, latestPhp, baseUrl, siteDir,
                       linkToDocument(url) {
                         const [, filename, suffix] = /^([^?#]+)(.*)$/.exec(url);
                         const target = sourceFiles.get(path.resolve(path.dirname(filePath), filename));
