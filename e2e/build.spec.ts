@@ -170,6 +170,8 @@ for (const {locale, prefix, label} of locales) {
             expect(value('head meta[name="twitter:image"]')).toBe(image);
             if (new URL(image).origin === origin) expect(existsSync(join(buildDir, new URL(image).pathname))).toBe(true);
             expect(value('head link[rel="describedby"]', 'href')).toBe(`${origin}${prefix}/llms.txt`);
+          } else {
+            expect($('head link[rel="describedby"]')).toHaveLength(0);
           }
           if (version) {
             expect(value('head meta[name="docsearch:language"]')).toBe(locale);
@@ -280,24 +282,31 @@ for (const {locale, prefix, label} of locales) {
     const full = readFileSync(join(buildDir, prefix, 'llms-full.txt'), 'utf8');
     for (const file of [index, full]) expect(file.startsWith(`# Laravel ${label}`)).toBe(true);
     const expectedIndex = [`${origin}${prefix}/llms-full.txt`];
-    const expectedFull: string[] = [];
+    const expectedFull = new Map<string, string>();
     for (const {framework, versions, stable} of collections) {
       for (const version of versions) {
-        for (const {id} of documents.get(`${locale}/${framework}/${version}`)!.values()) {
+        for (const [route, {id}] of documents.get(`${locale}/${framework}/${version}`)!) {
           const url = `${origin}${prefix}/${framework}/docs/${version}/${id}.md`;
           expectedIndex.push(url);
-          if (version === stable) expectedFull.push(url);
+          if (version === stable) expectedFull.set(url, route);
         }
       }
     }
     const links = [...index.matchAll(/^- \[.*\]\(([^\s)]+)\)$/gm)].map(match => match[1]);
     expect(links.sort()).toEqual(expectedIndex.sort());
     const sections = [...full.matchAll(/^## Laravel (?:PHP|Go|Rust) \S+ — \[.*\]\(([^\s)]+)\)\n\n/gm)];
-    expect(sections.map(match => match[1]).sort()).toEqual(expectedFull.sort());
+    expect(sections.map(match => match[1]).sort()).toEqual([...expectedFull.keys()].sort());
     for (const [i, section] of sections.entries()) {
       const pathname = new URL(section[1]).pathname;
       const body = full.slice(section.index! + section[0].length, sections[i + 1]?.index);
-      expect(body.trimEnd(), pathname).toBe(readFileSync(join(buildDir, pathname), 'utf8').trimEnd());
+      const markdown = readFileSync(join(buildDir, pathname), 'utf8');
+      const route = expectedFull.get(section[1])!;
+      const fragmentPrefix = origin + route + '#';
+      expect(body.trimEnd().replaceAll(fragmentPrefix, '#'), pathname)
+        .toBe(markdown.trimEnd().replaceAll(fragmentPrefix, '#'));
+      if (route.endsWith('/docs/routing/')) {
+        expect(body, pathname).toContain('](' + fragmentPrefix + 'basic-routing)');
+      }
     }
   });
 }

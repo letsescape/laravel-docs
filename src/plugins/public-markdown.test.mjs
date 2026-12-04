@@ -18,19 +18,36 @@ test('LLM files index every published version and bundle only the current versio
       ['Laravel Go 0.x', true, 'go/docs/0.x/routing.md'],
     ].map(([name, isLast, path]) => ({
       name, isLast,
-      documents: [{title: 'Routing [URI]', url: base + path, text: `# Routing\n\n${name} sample text.`}],
+      documents: [{title: String.raw`Routing [App\URI]`, url: base + path, text: `# Routing\n\n${name} sample text.`}],
     }));
     const bundleUrl = base + 'llms-full.txt';
     const {'llms.txt': index, 'llms-full.txt': full} = llmFiles({locale, bundleUrl, groups});
     for (const file of [index, full]) assert.ok(file.startsWith('# ' + siteTitle));
     const links = [];
-    visit(unified().use(remarkParse).parse(index), 'link', node => links.push(node.url));
+    visit(unified().use(remarkParse).parse(index), 'link', node => {
+      if (node.url !== bundleUrl) assert.equal(node.children[0].value, String.raw`Routing [App\URI]`);
+      links.push(node.url);
+    });
     assert.deepEqual(links, [bundleUrl, ...groups.map(group => group.documents[0].url)]);
     for (const {name, isLast, documents: [doc]} of groups) {
       assert.ok(index.includes(`## ${name}\n`));
       assert.equal(full.includes(doc.url), isLast);
       assert.equal(full.includes(doc.text), isLast);
     }
+  }
+});
+
+test('bundle fragment destinations retain their source page while code examples and standalone Markdown are unchanged', () => {
+  const source = [
+    '[Section](<#introduction> "Intro")', '[More][intro]', '', '[intro]: #introduction',
+    '', '`[Example](#introduction)`', '', '```md', '[Section](#introduction)', '```',
+  ].join('\n');
+  for (const route of ['/php/docs/routing/', '/ja/php/docs/validation/']) {
+    const pageUrl = 'https://docs.example' + route;
+    const {text, bundleText} = publicMarkdown(source, {framework: 'php', version: '13.x', pageUrl});
+    assert.equal(text, source);
+    assert.equal(bundleText, source.replace('<#introduction>', `<${pageUrl}#introduction>`)
+      .replace('[intro]: #introduction', `[intro]: ${pageUrl}#introduction`));
   }
 });
 
@@ -43,7 +60,7 @@ test('exported official document and landing links retain the selected locale', 
   }
   const source = '[Sanctum](https://laravel.com/docs/sanctum#tokens)\n\n[AI](https://laravel.com/ai)\n\n[Laravel](https://laravel.com)';
   for (const baseUrl of ['/', '/ja/']) {
-    const output = publicMarkdown(source, {siteDir, framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl,
+    const {text: output} = publicMarkdown(source, {siteDir, framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl,
       linkToDocument: url => url, imageUrl: url => url});
     assert.equal(output, `[Sanctum](${baseUrl}php/docs/sanctum/#tokens)\n\n[AI](${baseUrl}php/ai/sdk/)\n\n[Laravel](${baseUrl})`);
   }
@@ -58,7 +75,7 @@ test('exports localized links and preserves Markdown examples verbatim', () => {
     '```blade', '<!-- Keep this -->', '[예제](/docs/{{version}}/installation)', '```', '',
     '    <!-- Indented example -->', '',
   ].join('\n');
-  const result = publicMarkdown(body, {
+  const {text: result} = publicMarkdown(body, {
     framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl: '/ja/',
     linkToDocument: () => '/ja/php/docs/mail/#writing',
     imageUrl: () => '/ja/php/docs/13.x/images/mail.webp',
@@ -73,7 +90,7 @@ test('exports localized links and preserves Markdown examples verbatim', () => {
   }
 });
 test('removing translation comments does not leave reconstructed comments', () => {
-  const result = publicMarkdown('<div><!<!-- translation -->-- hidden --></div>', {
+  const {text: result} = publicMarkdown('<div><!<!-- translation -->-- hidden --></div>', {
     framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl: '/',
     linkToDocument: url => url, imageUrl: url => url,
   });
@@ -96,7 +113,7 @@ test('HTML and public Markdown share document link policy across frameworks and 
     visit(htmlTree, 'inlineCode', node => htmlCode.push(node.value));
     assert.deepEqual(htmlLinks, expectedLinks);
     for (const baseUrl of ['/', '/ja/']) {
-      const output = publicMarkdown(source, {framework, version, latestPhp: '13.x', baseUrl,
+      const {text: output} = publicMarkdown(source, {framework, version, latestPhp: '13.x', baseUrl,
         linkToDocument: url => url, imageUrl: url => url});
       const markdownTree = unified().use(remarkParse).parse(output);
       const markdownLinks = []; const markdownCode = [];
