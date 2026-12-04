@@ -82,7 +82,7 @@ class HtmlAnchorTests(unittest.TestCase):
         self.assertEqual(len(broken), 6)
         for locale in ("", "ja/"):
             for framework in ("php", "rust", "go"):
-                self.assertTrue(any(f"{locale}{framework}/docs/routing/index.html:4" in item for item in broken))
+                self.assertTrue(any(item.startswith(f"{locale}{framework}/docs/routing/index.html:4 -> #missing:") for item in broken))
 
     def test_accepts_same_origin_absolute_links_and_excludes_external_links(self):
         self.write("docs/13.x/index.html", """
