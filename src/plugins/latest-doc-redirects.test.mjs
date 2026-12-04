@@ -16,6 +16,11 @@ const fixture = async (t) => {
 };
 
 const siteUrl = 'https://docs.example.test';
+function emitDocument(outDir, relative, html) {
+  mkdirSync(join(outDir, relative), {recursive: true});
+  writeFileSync(join(outDir, relative, 'index.html'), html);
+}
+
 const build = (outDir, routesPaths, baseUrl = '/') =>
   latestDocRedirects({}, {frameworkVersions: {php: ['master', '13.x', '12.x'], rust: ['0.x', 'main'], go: ['0.x', 'main']}}).postBuild({
     outDir, routesPaths, siteConfig: {baseUrl, url: siteUrl},
@@ -25,16 +30,21 @@ test('postBuild uses emitted routes and the locale output directory', async (t) 
   const root = await fixture(t);
   for (const [baseUrl, locale] of [['/project/', 'ko'], ['/project/ja/', 'ja']]) {
     const outDir = join(root, locale);
-    build(outDir, [
-      baseUrl,
-      `${baseUrl}php/docs/installation/`,
-      `${baseUrl}php/docs/custom/nested/`,
-      `${baseUrl}php/docs/12.x/old-only/`,
-      `${baseUrl}php/docs/master/future-only/`,
-      `${baseUrl}rust/docs/installation/`,
-      `${baseUrl}go/docs/main/installation/`,
-      `${baseUrl}q/`,
-    ], baseUrl);
+    const documents = ['php/docs/installation', 'php/docs/custom/nested', 'php/docs/12.x/old-only',
+      'php/docs/master/future-only', 'rust/docs/installation', 'go/docs/main/installation'];
+    for (const relative of documents) {
+      emitDocument(outDir, relative, `<html lang="${locale}"><head>
+        <title>${locale} · ${relative}</title>
+        <meta property="og:title" content="${relative}">
+        <meta property="og:url" content="${siteUrl}${baseUrl}${relative}/">
+        <meta property="og:description" content="A &amp; B &lt;script&gt;">
+        <meta property="og:image" content="${siteUrl}/img/card.png" onload="unexpected()">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111">
+        <meta name="robots" content="index"><script>unexpected()</script>
+        </head><body><p>Article</p></body></html>`);
+    }
+    build(outDir, [baseUrl, ...documents.map(doc => baseUrl + doc + '/'), `${baseUrl}q/`], baseUrl);
 
     for (const [alias, target] of [
       ['docs', 'php/docs/installation'], ['php/docs', 'php/docs/installation'],
@@ -47,6 +57,16 @@ test('postBuild uses emitted routes and the locale output directory', async (t) 
       ['go/docs/main', 'go/docs/main/installation'],
     ]) {
       const $ = load(readFileSync(join(outDir, alias, 'index.html'), 'utf8'));
+      assert.equal($('html').attr('lang'), locale);
+      assert.equal($('title').text(), `${locale} · ${target}`);
+      assert.equal($('meta[property="og:title"]').attr('content'), target);
+      assert.equal($('meta[property="og:url"]').attr('content'), `${siteUrl}${baseUrl}${target}/`);
+      assert.equal($('meta[property="og:description"]').attr('content'), 'A & B <script>');
+      assert.equal($('meta[property="og:image"]').attr('content'), `${siteUrl}/img/card.png`);
+      assert.equal($('meta[name="twitter:card"]').attr('content'), 'summary_large_image');
+      assert.equal($('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]').attr('content'), '#111');
+      assert.equal($('[onload], body p').length, 0);
+      assert.equal($('script').length, 1);
       assert.equal($('link[rel=canonical]').attr('href'), `${siteUrl}${baseUrl}${target}/`);
       assert.equal($('meta[name=robots]').length, 0);
       assert.equal($('meta[http-equiv=refresh]').attr('content'), `0; url=${baseUrl}${target}/`);
@@ -65,9 +85,21 @@ test('postBuild uses emitted routes and the locale output directory', async (t) 
 
 test('postBuild does not invent a root redirect when no root route was emitted', async (t) => {
   const outDir = await fixture(t);
+  emitDocument(outDir, 'php/docs/cache', '<title>Cache</title>');
   build(outDir, ['/php/docs/cache/']);
   assert.equal(existsSync(join(outDir, 'docs/index.html')), false);
   assert.equal(existsSync(join(outDir, 'docs/cache/index.html')), true);
+});
+
+test('postBuild rejects symlinked target HTML before publishing any aliases', async (t) => {
+  const root = await fixture(t);
+  const outDir = join(root, 'build');
+  emitDocument(outDir, 'php/docs/cache', '<title>Cache</title>');
+  emitDocument(root, 'outside', '<title>Unrelated page</title>');
+  mkdirSync(join(outDir, 'php/docs/routing'));
+  symlinkSync(join(root, 'outside/index.html'), join(outDir, 'php/docs/routing/index.html'));
+  assert.throws(() => build(outDir, ['/php/docs/cache/', '/php/docs/routing/']), /not a physical path/);
+  assert.equal(existsSync(join(outDir, 'docs')), false);
 });
 
 test('postBuild validates every route before writing', async (t) => {

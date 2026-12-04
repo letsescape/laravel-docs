@@ -1,9 +1,12 @@
 import {
   lstatSync,
   mkdirSync,
+  readFileSync,
+  realpathSync,
   writeFileSync,
 } from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
+import {load} from 'cheerio';
 
 const slugSegment = '[a-z0-9]+(?:-[a-z0-9]+)*';
 const slugPattern = new RegExp(`^${slugSegment}(?:/${slugSegment})*$`);
@@ -29,14 +32,27 @@ const scriptDataJson = (value) =>
       `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`,
   );
 
-export const redirectHtml = (target, canonical = target) => {
+export const redirectHtml = (target, canonical = target, documentHtml = '') => {
   const attributeTarget = escapeHtmlAttribute(target);
   const scriptTarget = scriptDataJson(target);
+  const $ = load(documentHtml);
+  const lang = $('html').attr('lang');
+  const title = $('head > title').text();
+  const preview = title ? [`<title>${escapeHtmlAttribute(title)}</title>`] : [];
+  for (const meta of $('head > meta').toArray()) {
+    const {property, name, content, media} = meta.attribs;
+    if (content === undefined) continue;
+    const isOg = property?.startsWith('og:');
+    if (!isOg && !name?.startsWith('twitter:') && name !== 'description' && name !== 'theme-color') continue;
+    const mediaAttribute = name === 'theme-color' && media ? ` media="${escapeHtmlAttribute(media)}"` : '';
+    preview.push(`<meta ${isOg ? 'property' : 'name'}="${escapeHtmlAttribute(isOg ? property : name)}" content="${escapeHtmlAttribute(content)}"${mediaAttribute}>`);
+  }
 
   return `<!doctype html>
-<html>
+<html${lang ? ` lang="${escapeHtmlAttribute(lang)}"` : ''}>
 <head>
 <meta charset="utf-8">
+${preview.join('\n')}
 <link rel="canonical" href="${escapeHtmlAttribute(canonical)}">
 <meta http-equiv="refresh" content="0; url=${attributeTarget}">
 <script>window.location.replace(${scriptTarget} + window.location.search + window.location.hash)</script>
@@ -91,7 +107,7 @@ export default function latestDocRedirects(_context, {frameworkVersions}) {
       const occupiedRoutes = new Set(routesPaths.map((route) => route.replace(/\/$/, '')));
       const plan = [];
 
-      function addAlias(relative, target) {
+      function aliasOutput(relative) {
         const alias = `${baseUrl}${relative}`;
         if (occupiedRoutes.has(alias)) {
           throw new Error(`redirect conflicts with an existing route: ${alias}`);
@@ -108,7 +124,7 @@ export default function latestDocRedirects(_context, {frameworkVersions}) {
           }
           if (directory === root) break;
         }
-        plan.push({outputFile, html: redirectHtml(target, new URL(target, url).href)});
+        return outputFile;
       }
 
       for (const {framework, versions, latest} of collections) {
@@ -119,17 +135,26 @@ export default function latestDocRedirects(_context, {frameworkVersions}) {
           const version = versions.includes(parts[0]) ? parts.shift() : latest;
           const slug = parts.join('/');
           if (!slugPattern.test(slug)) throw new Error(`unsafe redirect slug: ${slug}`);
-          for (const alias of aliasesForDocument(framework, version, latest, slug)) {
-            addAlias(alias, target);
-          }
+          const outputs = aliasesForDocument(framework, version, latest, slug).map(aliasOutput);
+          if (outputs.length) plan.push({target, outputs});
         }
       }
 
-      for (const {outputFile, html} of plan) {
-        mkdirSync(dirname(outputFile), {recursive: true});
-        writeFileSync(outputFile, html);
+      const redirects = plan.map(({target, outputs}) => {
+        const file = join(realpathSync(root), target.slice(baseUrl.length), 'index.html');
+        if (realpathSync(file) !== file) throw new Error(`redirect target is not a physical path: ${file}`);
+        const html = redirectHtml(target, new URL(target, url).href, readFileSync(file, 'utf8'));
+        return {outputs, html};
+      });
+      let count = 0;
+      for (const {outputs, html} of redirects) {
+        for (const outputFile of outputs) {
+          mkdirSync(dirname(outputFile), {recursive: true});
+          writeFileSync(outputFile, html);
+          count++;
+        }
       }
-      console.log(`[latest-doc-redirects] ${plan.length} redirects generated for ${baseUrl}`);
+      console.log(`[latest-doc-redirects] ${count} redirects generated for ${baseUrl}`);
     },
   };
 }
