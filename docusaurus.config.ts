@@ -240,8 +240,8 @@ const config: Config = {
 
   themeConfig: {
     docs: {sidebar: {autoCollapseCategories: true}},
-    // 사이트의 기본 OG 이미지(메인 페이지에서는 별도 이미지로 재정의)
-    image: 'img/laravel-docs.png',
+    // 페이지에 개별 공유 이미지가 없으면 프레임워크 공통 이미지를 사용한다.
+    image: 'img/laravel-home.png',
 
     // 다크 모드 설정
     colorMode: {

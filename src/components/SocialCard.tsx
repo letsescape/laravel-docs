@@ -1,0 +1,45 @@
+import React from 'react';
+import Head from '@docusaurus/Head';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import type {Product} from './AiLanding/content';
+import type {ProductId} from './FrameworkLanding/types';
+
+type Image = Product | ProductId | 'home' | 'starter-kits';
+
+// The product images are the cards linked by the corresponding laravel.com landing pages.
+const images: Record<Image, [file: string, width: number, height: number]> = {
+  home: ['laravel-home.png', 2400, 1260],
+  php: ['social/php.jpg', 2400, 1260],
+  rust: ['social/rust.jpg', 2400, 1260],
+  go: ['social/go.jpg', 2000, 1050],
+  inertia: ['social/inertia.jpg', 2400, 1260],
+  overview: ['social/overview.jpg', 2400, 1260],
+  sdk: ['social/sdk.png', 1200, 630],
+  boost: ['social/boost.jpg', 2400, 1260],
+  converse: ['social/converse.jpg', 2400, 1260],
+  'agent-kit': ['social/agent-kit.jpg', 2400, 1260],
+  mcp: ['social/mcp.jpg', 2400, 1260],
+  'starter-kits': ['social/starter-kits.png', 1200, 630],
+};
+
+export default function SocialCard({title, description, product, alt, image}: {
+  title: string;
+  description?: string;
+  product: Image;
+  alt: string;
+  image?: string;
+}) {
+  const [file, width, height] = images[product];
+  const url = useBaseUrl(image ?? `img/${file}`, {absolute: true});
+  return <Head>
+    <meta property="og:title" content={title} />
+    <meta name="twitter:title" content={title} />
+    {description && <meta name="twitter:description" content={description} />}
+    <meta property="og:image" content={url} />
+    <meta name="twitter:image" content={url} />
+    {!image && <meta property="og:image:alt" content={alt} />}
+    {!image && <meta name="twitter:image:alt" content={alt} />}
+    {!image && <meta property="og:image:width" content={String(width)} />}
+    {!image && <meta property="og:image:height" content={String(height)} />}
+  </Head>;
+}

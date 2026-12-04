@@ -33,10 +33,10 @@ for (const {locale, prefix, language, heroTitle, docsLabel} of [
     for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
       await expect(page.locator(selector)).toHaveAttribute('content', descriptionText!);
     }
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteUrl}${prefix}${prefix ? '/' : ''}`);
-    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${siteUrl}${prefix}${prefix ? '/' : ''}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteUrl}${prefix}/`);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${siteUrl}${prefix}/`);
     for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
-      await expect(page.locator(selector)).toHaveAttribute('content', `${siteUrl}/img/laravel-home.png`);
+      await expect(page.locator(selector)).toHaveAttribute('content', `${siteUrl}${prefix}/img/laravel-home.png`);
     }
     const docsLink = page.locator('.lh-product').nth(1).locator('.lh-product-link');
     await expect(docsLink).toHaveText(docsLabel);

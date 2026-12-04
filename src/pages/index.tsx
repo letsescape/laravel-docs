@@ -3,6 +3,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {translate} from '@docusaurus/Translate';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
+import SocialCard from '@site/src/components/SocialCard';
 import koreanHomepage from '@site/i18n/ko/homepage.json';
 import japaneseHomepage from '@site/i18n/ja/homepage.json';
 
@@ -23,14 +24,12 @@ const sections = [
 ];
 
 export default function Home(): ReactNode {
-  const {siteConfig, i18n} = useDocusaurusContext();
-  const {url} = siteConfig;
-  const {currentLocale, defaultLocale} = i18n;
+  const {i18n} = useDocusaurusContext();
+  const {currentLocale} = i18n;
   const ja = currentLocale === 'ja';
   const content = ja ? japaneseHomepage : koreanHomepage;
   const [activeSection, setActiveSection] = useState('cloud');
   const sectionLinks = useRef<HTMLUListElement>(null);
-  const pageUrl = currentLocale === defaultLocale ? url : `${url}/${currentLocale}/`;
 
   const title = translate({
     id: 'homepage.title',
@@ -87,18 +86,8 @@ export default function Home(): ReactNode {
     <Layout description={description}>
       <Head>
         <title>{title}</title>
-        <link rel="canonical" href={pageUrl} />
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:url" content={pageUrl} />
-        <meta property="og:image" content={`${url}/img/laravel-home.png`} />
-        <meta property="og:image:alt" content={imageAlt} />
-        <meta property="og:image:width" content="2400" />
-        <meta property="og:image:height" content="1260" />
-        <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
-        <meta name="twitter:image" content={`${url}/img/laravel-home.png`} />
       </Head>
+      <SocialCard title={title} description={description} product="home" alt={imageAlt} />
       <main className="homepage lh-home">
         <HeroSection ja={ja} />
         <div className="lh-content">

@@ -2,6 +2,7 @@ import React, {useEffect, useState, type CSSProperties, type ReactNode} from 're
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
+import SocialCard from '@site/src/components/SocialCard';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import {productNames, start, type Copy, type Example, type ProductPage} from './content';
@@ -77,8 +78,10 @@ export default function AiLanding({page, renderDemo}: {
     </div>
   );
 
+  const title = ja ? page.name : `${page.name} — ${page.topic}`;
   return (
-    <Layout title={ja ? page.name : `${page.name} — ${page.topic}`} description={description}>
+    <Layout title={title} description={description}>
+      <SocialCard title={title} description={description} product={page.id} alt={page.name} />
       <main className={styles.surface}>
         <div className={styles.frame}>
           <header className={styles.hero} data-product={page.id}>

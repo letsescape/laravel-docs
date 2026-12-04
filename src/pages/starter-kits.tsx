@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import Layout from '@theme/Layout';
+import SocialCard from '@site/src/components/SocialCard';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
@@ -50,7 +51,9 @@ export default function StarterKitsPage() {
     <a className="fw-button" href={video}>{text('영상 보기', '動画を見る')}</a>
   </div>;
   const image = (file: string, alt: string) => <img src={'/images/starter-kits/' + file + '.png'} alt={alt} loading="lazy" />;
-  return <Layout title={text('Laravel 스타터 키트 — React·Vue·Livewire·Svelte', 'Laravel スターターキット — React・Vue・Livewire・Svelte')} description={description}>
+  const pageTitle = text('Laravel 스타터 키트 — React·Vue·Livewire·Svelte', 'Laravel スターターキット — React・Vue・Livewire・Svelte');
+  return <Layout title={pageTitle} description={description}>
+    <SocialCard title={pageTitle} description={description} product="starter-kits" alt={text('Laravel 스타터 키트', 'Laravel スターターキット')} />
     <main className="fw-page sk-page">
       <div className="fw-frame">
         <section className="fw-hero">

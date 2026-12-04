@@ -155,11 +155,20 @@ for (const {locale, prefix, label} of locales) {
           if (!version) expect(title === ogTitle || title === `${ogTitle} | Laravel`).toBe(true);
           expect(new URL(value('head link[rel="canonical"]', 'href')).href).toBe(`${origin}${route}`);
           expect(value('head meta[property="og:site_name"]')).toBe(`Laravel ${label}`);
+          expect(value('head meta[property="og:locale"]')).toBe(locale === 'ko' ? 'ko_KR' : 'ja_JP');
+          expect(value('head meta[property="og:locale:alternate"]')).toBe(locale === 'ko' ? 'ja_JP' : 'ko_KR');
+          expect(value('head meta[name="theme-color"]')).toMatch(/^#[a-f\d]{6}$/i);
+          expect(value('head meta[name="twitter:url"]')).toBe(origin + route);
           const query = route === `${prefix}/q/`;
           if (!query) {
             const description = value('head meta[name="description"]');
             expect(description).not.toMatch(/^(?:[-*+]\s|\d+[.)]\s)/);
             expect(value('head meta[property="og:description"]')).toBe(description);
+            expect(value('head meta[name="twitter:description"]')).toBe(description);
+            expect(value('head meta[name="twitter:title"]')).toBe(ogTitle);
+            const image = value('head meta[property="og:image"]');
+            expect(value('head meta[name="twitter:image"]')).toBe(image);
+            if (new URL(image).origin === origin) expect(existsSync(join(buildDir, new URL(image).pathname))).toBe(true);
             expect(value('head link[rel="describedby"]', 'href')).toBe(`${origin}${prefix}/llms.txt`);
           }
           if (version) {
@@ -178,7 +187,7 @@ for (const {locale, prefix, label} of locales) {
             const sourceTitle = normalizedText(source.title ?? name);
             const topic = locale === 'ko' ? koreanDocTitles.get(sourceTitle) ?? sourceTitle : sourceTitle;
             expect(title).toBe(`${topic} — ${product} ${version} ${label}`);
-            expect(ogTitle).toBe(sourceTitle);
+            expect(ogTitle).toBe(`${topic} — ${framework === 'php' ? 'Laravel PHP' : product} ${version} ${label}`);
             expect(value('head link[rel="alternate"][type="text/markdown"]', 'href')).toBe(
               `${origin}${prefix}/${framework}/docs/${version}/${source.id}.md`);
           }
