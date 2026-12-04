@@ -1,9 +1,14 @@
 import {test, expect, type Locator} from '@playwright/test';
-import {docsPath, hasLocalDocs, latestDocsVersion} from './utils/docs-version';
+import {docsPath, docsVersionsForFramework, hasLocalDocs, latestDocsVersion} from './utils/docs-version';
 
 const locales = [{lang: 'ko', prefix: '', docs: '문서 탐색'}, {lang: 'ja', prefix: '/ja', docs: 'ドキュメントナビゲーション'}];
 const frameworks = ['rust', 'go', 'php', 'inertia'];
 const aiPages = ['ai', 'ai/sdk', 'ai/boost', 'ai/converse', 'ai/agent-kit', 'ai/mcp'];
+const pages = [
+  '/', ...frameworks.map(name => `/${name}/`), ...aiPages.map(slug => `/php/${slug}/`),
+  ...['php', 'rust', 'go'].filter(hasLocalDocs).map(name => `/${name}/docs/routing/`),
+  '/q/', '/404.html',
+];
 
 async function expectLinks(menu: Locator, paths: string[]) {
   for (const path of paths) {
@@ -25,11 +30,7 @@ async function expectControlsReachable(region: Locator) {
 }
 
 for (const {lang, prefix, docs} of locales) {
-  for (const [path, hasContextDocs, hasAI] of [
-    ['/', false, false], ['/php/', true, true], ['/php/ai/boost/', true, true],
-    ['/rust/', true, false], ['/go/', true, false], ['/inertia/', true, false],
-    ['/php/docs/routing/', true, false],
-  ] as const) {
+  for (const path of pages) {
     test(`${lang} ${path} desktop navigation and menu destinations`, async ({page}) => {
       await page.setViewportSize({width: 1440, height: 900});
       await page.goto(prefix + path, {waitUntil: 'domcontentloaded'});
@@ -37,8 +38,7 @@ for (const {lang, prefix, docs} of locales) {
       const nav = page.locator('.navbar');
       const items = nav.locator('.site-nav-shell > .site-nav-desktop').locator('a, button').filter({visible: true});
       await expect(items).toHaveText([
-        'Cloud', 'Frameworks', ...(hasAI ? ['AI'] : []), ...(hasContextDocs ? ['Docs'] : []), 'Community', 'Blog',
-        ...(!hasContextDocs ? ['Docs'] : []),
+        'Cloud', 'Frameworks', 'AI', 'Community', 'Blog', 'Docs',
       ]);
       const brands = nav.getByRole('link', {name: 'Laravel', exact: true});
       await expect(brands).toHaveAttribute('href', prefix + '/');
@@ -46,19 +46,14 @@ for (const {lang, prefix, docs} of locales) {
       await expect(nav.getByRole('link', {name: 'Blog', exact: true})).toHaveAttribute('href', 'https://laravel.com/blog');
       await expect(nav.locator('.site-nav-deploy').filter({visible: true})).toHaveAttribute('href', 'https://laravel.com/cloud');
       const documentation = nav.getByRole('link', {name: 'Docs', exact: true});
-      if (hasContextDocs) {
-        if (path.includes('/docs/')) {
-          await expect(documentation).toHaveAttribute('aria-current', 'location');
-          const ink = await nav.locator('.site-nav-shell').evaluate(el => getComputedStyle(el).color);
-          await expect(documentation).toHaveCSS('color', ink);
-          const muted = await nav.getByRole('link', {name: 'Blog', exact: true}).evaluate(el => getComputedStyle(el).color);
-          await expect(nav.getByRole('button', {name: 'Frameworks', exact: true})).toHaveCSS('color', muted);
-        }
-        const framework = path.split('/')[1];
-        if (framework === 'inertia') await expect(documentation).toHaveAttribute('href', 'https://laravel.com/inertia/docs');
-        else if (!hasLocalDocs(framework)) await expect(documentation).toHaveAttribute('href', `https://laravel.com/${framework}/docs/installation`);
-        else await expect(documentation).toHaveAttribute('href', new RegExp(`^${prefix}/${framework}/docs/(installation/?)?$`));
-      } else await expect(documentation).toHaveAttribute('href', prefix + docsPath() + '/');
+      await expect(documentation).toHaveAttribute('href', prefix + docsPath() + '/');
+      if (path.startsWith('/php/docs/')) {
+        await expect(documentation).toHaveAttribute('aria-current', 'location');
+        const ink = await nav.locator('.site-nav-shell').evaluate(el => getComputedStyle(el).color);
+        await expect(documentation).toHaveCSS('color', ink);
+        const muted = await nav.getByRole('link', {name: 'Blog', exact: true}).evaluate(el => getComputedStyle(el).color);
+        await expect(nav.getByRole('button', {name: 'Frameworks', exact: true})).toHaveCSS('color', muted);
+      } else await expect(documentation).not.toHaveAttribute('aria-current');
       const frameworkMenu = nav.getByRole('button', {name: 'Frameworks', exact: true});
       await frameworkMenu.press('Enter');
       await expectLinks(nav, frameworks.map(name => prefix + '/' + name));
@@ -68,31 +63,34 @@ for (const {lang, prefix, docs} of locales) {
       await expectLinks(nav, ['https://laravel.com/community', 'https://laravel.com/partners']);
       await page.keyboard.press('Escape');
       const ai = nav.getByRole('button', {name: 'AI', exact: true});
-      if (hasAI) {
-        await ai.click();
-        await expectLinks(nav, aiPages.map(slug => prefix + '/php/' + slug));
-      } else await expect(ai).toHaveCount(0);
+      await ai.click();
+      await expectLinks(nav, aiPages.map(slug => prefix + '/php/' + slug));
     });
   }
 
-  for (const width of [320, 390, 767, 768, 799, 800, 960, 1023, 1024, 1280, 1440]) {
-    test(`${lang} ${width}px header controls fit on the homepage and document`, async ({page}) => {
-      await page.setViewportSize({width, height: 900});
-      for (const path of ['/', '/php/', docsPath('routing')]) {
+  for (const width of [320, 390, 767, 768, 799, 800, 912, 913, 940, 941, 960, 1023, 1024, 1280, 1440, 1536, 1920, 2560, 3440, 3840]) {
+    for (const path of pages) {
+      test(`${lang} ${width}px ${path} header controls fit`, async ({page}) => {
+        await page.setViewportSize({width, height: 900});
         await page.goto(prefix + path, {waitUntil: 'domcontentloaded'});
         await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
         await expect(page.locator('.site-nav-mobile-toggle')).toBeVisible({visible: width < 800});
+        const header = await page.locator('.site-nav-shell').boundingBox();
+        expect(header?.x, path).toBe(0);
+        expect(header?.width, path).toBe(width);
+        const gutter = width < 768 ? 24 : width < 1024 ? 48 : 32;
         const logo = page.locator('.site-nav-brand:visible .site-logo-mark');
         const box = await logo.boundingBox();
-        expect(box?.x).toBe(width < 768 ? 24 : width < 1024 ? 48 : path.includes('/docs/') ? 32 : Math.max(64, (width - 1280) / 2) + 33);
+        expect(box?.x, path).toBe(gutter);
         expect(await page.locator('.navbar').evaluate(el => el.getBoundingClientRect().height)).toBe(width < 768 ? 48 : 64);
-        if (width >= 800 && width < 1024) {
+        if (width >= 800) {
           const deploy = page.locator('.site-nav-deploy:visible');
-          expect(Math.round(await deploy.evaluate(el => el.getBoundingClientRect().right))).toBe(width - 48);
+          expect(Math.round(await deploy.evaluate(el => el.getBoundingClientRect().right)), path).toBe(width - gutter);
         }
         if (path.includes('/docs/')) {
           const tools = page.locator(width < 1024 ? '.site-nav-actions' : '.theme-doc-sidebar-container');
-          await expect(tools.getByRole('combobox')).toHaveValue(latestDocsVersion);
+          const version = docsVersionsForFramework(path.split('/')[1]).filter(name => name !== 'master' && name !== 'main')[0];
+          await expect(tools.getByRole('combobox')).toHaveValue(version);
           await expect(tools.locator('.DocSearch-Button')).toBeVisible();
           await expect(page.locator('.DocSearch-Button:visible')).toHaveCount(1);
         }
@@ -101,9 +99,35 @@ for (const {lang, prefix, docs} of locales) {
           await page.evaluate(async () => { document.documentElement.style.fontSize = '32px'; await document.fonts.ready; });
           await expectControlsReachable(page.locator('.navbar'));
         }
-      }
-    });
+      });
+    }
   }
+
+  test(`${lang} wide header stays aligned through page navigation and scrolling`, async ({page}) => {
+    await page.setViewportSize({width: 1920, height: 1080});
+    await page.goto(prefix + '/');
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    const nav = page.locator('.navbar');
+    const header = nav.locator('.site-nav-shell');
+    for (const [menu, label, path, content] of [
+      ['Frameworks', 'Laravel PHP', '/php/', 'main.fw-php'],
+      ['AI', 'Laravel AI SDK', '/php/ai/sdk/', 'main [data-product="sdk"]'],
+      ['', 'Docs', docsPath() + '/', 'article h1'],
+      ['', 'Laravel', '/', 'main.homepage'],
+    ]) {
+      if (menu) await nav.getByRole('button', {name: menu, exact: true}).click();
+      await nav.getByRole('link', {name: label, exact: true}).click();
+      await expect(page).toHaveURL(prefix + path);
+      await expect(page.locator(content)).toBeVisible();
+      await page.evaluate(() => window.scrollTo({top: 300, behavior: 'instant'}));
+      await expect(header).toHaveAttribute('data-scrolled', 'true');
+      const box = await header.boundingBox();
+      expect(box).toMatchObject({x: 0, y: 0, width: 1920, height: 64});
+      expect((await nav.locator('.site-logo-mark:visible').boundingBox())?.x).toBe(32);
+      expect(await nav.locator('.site-nav-deploy:visible').evaluate(el => el.getBoundingClientRect().right)).toBe(1888);
+      await expectControlsReachable(nav);
+    }
+  });
 
   test(`${lang} sticky header and desktop menu respond to scroll, pointer and keyboard`, async ({page}) => {
     await page.setViewportSize({width: 960, height: 844});
@@ -164,20 +188,27 @@ for (const {lang, prefix, docs} of locales) {
     await expect(menu).toBeHidden();
   });
 
-  test(`${lang} mobile homepage Docs opens the localized PHP installation guide`, async ({page}) => {
-    await page.setViewportSize({width: 390, height: 844});
-    await page.goto(prefix + '/', {waitUntil: 'domcontentloaded'});
-    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
-    await page.locator('.site-nav-mobile-toggle').click();
-    const menu = page.getByRole('dialog');
-    const docsLink = menu.getByRole('link', {name: 'Docs', exact: true});
-    const target = prefix + docsPath() + '/';
-    await expect(menu.locator('.site-mobile-links > a')).toHaveText(['Cloud', 'Blog', 'Docs']);
-    await expect(docsLink).toHaveAttribute('href', target);
-    await docsLink.click();
-    await expect(page).toHaveURL(url => url.pathname === target);
-    await expect(page.locator('article h1')).toBeVisible();
-  });
+  for (const path of pages) {
+    test(`${lang} ${path} mobile menu opens the localized PHP installation guide`, async ({page}) => {
+      await page.setViewportSize({width: 390, height: 844});
+      await page.goto(prefix + path, {waitUntil: 'domcontentloaded'});
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      await page.locator('.site-nav-mobile-toggle').click();
+      const menu = page.getByRole('dialog');
+      const docsLink = menu.getByRole('link', {name: 'Docs', exact: true});
+      const target = prefix + docsPath() + '/';
+      await expect(menu.locator('.site-mobile-links > a')).toHaveText(['Cloud', 'Blog', 'Docs']);
+      await expect(menu.locator('.site-mobile-links > a, .site-mobile-links > .site-mobile-group > button')).toHaveText([
+        'Cloud', 'Frameworks', 'AI', 'Community', 'Blog', 'Docs', lang === 'ja' ? '日本語' : '한국어',
+      ]);
+      await menu.getByRole('button', {name: 'AI', exact: true}).click();
+      await expectLinks(menu, aiPages.map(slug => prefix + '/php/' + slug));
+      await expect(docsLink).toHaveAttribute('href', target);
+      await docsLink.click();
+      await expect(page).toHaveURL(target);
+      await expect(page.locator('article h1')).toBeVisible();
+    });
+  }
 
   test(`${lang} document navigation retains framework, version and topic`, async ({page}) => {
     await page.goto(prefix + '/php/docs/routing/');
