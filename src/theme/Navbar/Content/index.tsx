@@ -33,9 +33,6 @@ export default function NavbarContent() {
   const [section, subsection] = segments;
   const framework = section === 'php' || section === 'rust' || section === 'go' ? section : undefined;
   const isDoc = !!framework && subsection === 'docs';
-  const hasAi = framework === 'php' && !isDoc;
-  const docs = framework ? docLink(framework, 'installation') : 'https://laravel.com/inertia/docs';
-  const showDocs = !!framework || section === 'inertia';
   const ja = currentLocale === 'ja';
   const deploy = ja ? 'Cloud にデプロイ' : 'Cloud에 배포';
   const localesMenu = locales.map(locale => ({
@@ -93,11 +90,10 @@ export default function NavbarContent() {
     return <>
       <SiteLink link={cloud} />
       {dropdown('Frameworks', frameworkLinks, inDialog)}
-      {hasAi && dropdown('AI', aiLinks, inDialog)}
-      {showDocs && <Link to={docs} autoAddBaseUrl={false} aria-current={isDoc ? 'location' : undefined}>Docs</Link>}
+      {dropdown('AI', aiLinks, inDialog)}
       {dropdown('Community', community, inDialog)}
       <SiteLink link={blog} />
-      {!showDocs && <Link to={docLink('php')} autoAddBaseUrl={false}>Docs</Link>}
+      <Link to={docLink('php')} autoAddBaseUrl={false} aria-current={isDoc && framework === 'php' ? 'location' : undefined}>Docs</Link>
     </>;
   }
   function containTab(event: React.KeyboardEvent<HTMLDialogElement>) {

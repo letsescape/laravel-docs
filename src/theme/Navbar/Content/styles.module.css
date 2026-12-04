@@ -61,11 +61,6 @@
 }
 @media (min-width: 64rem) {
   :global(.site-nav-shell) { --nav-gutter: 32px; }
-  :global(.site-nav-shell:not([data-document])) {
-    width: calc(100% - 128px);
-    max-width: 1280px;
-    border-inline: 1px solid var(--site-line);
-  }
 }
 :global(.site-nav-shell button), :global(.site-mobile-menu button) {
   color: inherit;
@@ -139,12 +134,10 @@
 @media (min-width: 50rem) and (max-width: 57rem) {
   :global(.site-nav-language-icon) { display: block; }
   :global(.site-nav-desktop .site-nav-locale .site-nav-chevron) { display: none; }
-  :global(.site-nav-shell:has(.site-nav-desktop > :nth-child(6))) { column-gap: 12px; }
-  :global(.site-nav-shell:has(.site-nav-desktop > :nth-child(6)) > .site-nav-brand) { margin-right: 8px; }
+  :global(.site-nav-shell:has(.site-nav-desktop > :nth-child(6))) { column-gap: 6px; }
   :global(.site-nav-desktop .site-nav-locale .site-nav-label) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
-  :global(.site-nav-shell:has(.site-nav-desktop > :nth-child(5)) > .site-nav-desktop) { gap: 4px; }
 }
 @media (max-width: 49.999rem) {
   :global(.site-nav-desktop) { display: none; }
@@ -172,6 +165,10 @@
 }
 @media (min-width: 768px) { :global(.site-mobile-theme) { display: none; } }
 @media (min-width: 800px) and (max-width: 1023px) {
+  :global(.site-nav-shell > .site-nav-desktop) { gap: 2px; }
+  :global(.site-nav-shell > .site-nav-desktop .site-nav-trigger),
+  :global(.site-nav-shell > .site-nav-desktop > a) { padding-inline: 6px; }
+  :global(.site-nav-shell > .site-nav-desktop .site-nav-chevron) { width: 12px; }
   :global(.site-nav-shell[data-document] .site-nav-language-icon) { display: block; }
   :global(.site-nav-shell[data-document] .site-nav-locale .site-nav-chevron) { display: none; }
   :global(.site-nav-shell[data-document] .site-nav-locale .site-nav-label) {
@@ -183,7 +180,7 @@
   :global(.site-nav-shell[data-document] .site-nav-desktop),
   :global(.site-nav-shell[data-document] .site-nav-actions) { gap: 2px; }
   :global(.site-nav-shell[data-document] > .site-nav-desktop .site-nav-trigger),
-  :global(.site-nav-shell[data-document] > .site-nav-desktop > a),
+  :global(.site-nav-shell[data-document] > .site-nav-desktop > a) { padding-inline: 1px; }
   :global(.site-nav-shell[data-document] .site-nav-locale) { padding-inline: 3px; }
   :global(.site-nav-shell[data-document] .site-nav-deploy) { padding-inline: 8px; }
   :global(.site-nav-shell[data-document] .site-nav-actions select) { width: 74px; }
