@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {docsPath, docsPathForVersion, latestDocsVersion} from './utils/docs-version';
+import {docsPath, docsPathForVersion, docsVersionsForFramework, latestDocsVersion} from './utils/docs-version';
 
 test.describe('Document printing', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -51,21 +51,36 @@ test.describe('Document printing', () => {
     });
   }
 
-  for (const [route, source] of [
-    [docsPath(), `${latestDocsVersion}/installation`],
-    [`/ja${docsPath('collections')}`, `${latestDocsVersion}/collections`],
-    [docsPathForVersion('8.x', 'routing'), '8.x/routing'],
-    [docsPathForVersion('master', 'configuration'), 'master/configuration'],
-  ]) {
-    test(`links ${route} to its original Laravel document`, async ({page}) => {
-      await page.goto(route);
-      await expect(page.locator('.docs-print-header a')).toHaveAttribute('href', `https://laravel.com/php/docs/${source}`);
-      await expect(page.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/php/docs/${source}`);
-      await page.emulateMedia({media: 'print'});
-      await expect(page.locator('.docs-print-header')).toBeVisible();
-      await expect(page.locator('.docs-print-header')).toContainText(route.startsWith('/ja') ? '日本語ドキュメント' : '한국어 문서');
-    });
-  }
+  test.describe('without JavaScript', () => {
+    test.use({javaScriptEnabled: false});
+
+    const routes = [
+      [docsPath(), `php/docs/${latestDocsVersion}/installation`],
+      [`/ja${docsPath('collections')}`, `php/docs/${latestDocsVersion}/collections`],
+      ['/docs/8.x/routing', 'php/docs/8.x/routing'],
+      [docsPathForVersion('master', 'configuration'), 'php/docs/master/configuration'],
+    ];
+    for (const framework of ['go', 'rust']) {
+      const version = docsVersionsForFramework(framework).find(name => name !== 'master' && name !== 'main');
+      if (version) {
+        for (const prefix of ['', '/ja']) {
+          routes.push([`${prefix}/${framework}/docs/installation`, `${framework}/docs/${version}/installation`]);
+        }
+      }
+    }
+    for (const [route, source] of routes) {
+      test(`prints the source link and QR for ${route}`, async ({page}) => {
+        await page.goto(route);
+        await page.emulateMedia({media: 'print'});
+        const header = page.locator('.docs-print-header');
+        await expect(header).toBeVisible();
+        await expect(header).toContainText(route.startsWith('/ja') ? '日本語ドキュメント' : '한국어 문서');
+        await expect(header.locator('a')).toHaveAttribute('href', `https://laravel.com/${source}`);
+        await expect(header.locator('.docs-print-qr title')).toHaveText(`https://laravel.com/${source}`);
+        await expect(header.locator('.docs-print-qr path')).toHaveCount(2);
+      });
+    }
+  });
 
   test('prints code, tables, and method names without horizontal clipping', async ({page}) => {
     const viewportWidth = 680;
