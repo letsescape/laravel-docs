@@ -43,6 +43,7 @@ for (const {locale, prefix, siteName, language} of [
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Routing');
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Routing');
+      await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute('href', `${host}${prefix}/php/docs/${version}/routing.md`);
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description).toMatch(locale === 'ko' ? /[가-힣]/ : /[ぁ-んァ-ン一-龠]/);
       expect(description).not.toMatch(/^[-*]|Introduction/);
@@ -59,6 +60,7 @@ for (const {locale, prefix, siteName, language} of [
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Eloquent: Getting Started');
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Eloquent: Getting Started');
+      await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute('href', `${host}${prefix}/php/docs/${version}/eloquent.md`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}${docsPathForVersion(version, 'eloquent')}/`);
       await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', description!);
       const destinationDescription = await page.locator('meta[name="description"]').getAttribute('content');

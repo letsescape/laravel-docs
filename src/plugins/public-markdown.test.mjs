@@ -3,11 +3,36 @@ import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
-import {publicMarkdown} from './public-markdown.mjs';
+import {llmFiles, publicMarkdown} from './public-markdown.mjs';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
 import {visit} from 'unist-util-visit';
 import replacePlaceholders from '../remark/replace-placeholders.ts';
+
+test('LLM files index every published version and bundle only the current version of each framework', () => {
+  for (const [locale, prefix, siteTitle] of [['ko', '', 'Laravel 한국어 문서'], ['ja', '/ja', 'Laravel 日本語ドキュメント']]) {
+    const base = `https://docs.example${prefix}/`;
+    const groups = [
+      ['Laravel PHP 13.x', true, 'php/docs/13.x/routing.md'],
+      ['Laravel PHP 12.x', false, 'php/docs/12.x/routing.md'],
+      ['Laravel Go 0.x', true, 'go/docs/0.x/routing.md'],
+    ].map(([name, isLast, path]) => ({
+      name, isLast,
+      documents: [{title: 'Routing [URI]', url: base + path, text: `# Routing\n\n${name} sample text.`}],
+    }));
+    const bundleUrl = base + 'llms-full.txt';
+    const {'llms.txt': index, 'llms-full.txt': full} = llmFiles({locale, bundleUrl, groups});
+    for (const file of [index, full]) assert.ok(file.startsWith('# ' + siteTitle));
+    const links = [];
+    visit(unified().use(remarkParse).parse(index), 'link', node => links.push(node.url));
+    assert.deepEqual(links, [bundleUrl, ...groups.map(group => group.documents[0].url)]);
+    for (const {name, isLast, documents: [doc]} of groups) {
+      assert.ok(index.includes(`## ${name}\n`));
+      assert.equal(full.includes(doc.url), isLast);
+      assert.equal(full.includes(doc.text), isLast);
+    }
+  }
+});
 
 test('exported official document and landing links retain the selected locale', (t) => {
   const siteDir = mkdtempSync(path.join(tmpdir(), 'markdown-links-'));

@@ -18,6 +18,12 @@
 - 지원 버전: `master`, `13.x`, `12.x`, `11.x`, `10.x`, `9.x`, `8.x`
 - 문서 갱신: GitHub Actions `Sync Documentation Translation` 워크플로우 정기 또는 수동 실행 [#](.github/workflows/sync-translation.yml)
 
+### AI 도구에서 문서 읽기
+
+특정 버전의 문서가 필요하면 [한국어 목록](https://laravel.chanhyung.kim/llms.txt) 또는 [일본어 목록](https://laravel.chanhyung.kim/ja/llms.txt)에서 해당 Markdown 링크를 선택하세요. 각 목록에는 공개한 모든 프레임워크와 버전이 있습니다.
+
+PHP·Rust·Go에서 기본으로 표시하는 버전의 문서를 한 파일로 읽으려면 [한국어 전문](https://laravel.chanhyung.kim/llms-full.txt) 또는 [일본어 전문](https://laravel.chanhyung.kim/ja/llms-full.txt)을 사용하세요.
+
 ## 실행
 
 > Node.js 24 이상 필요 (`.nvmrc` 참고)

@@ -7,9 +7,9 @@ import useDocumentResources from '../useDocumentResources';
 
 export default function DocItemMetadata(): ReactNode {
   const {metadata, frontMatter, assets} = useDoc();
-  const {i18n: {currentLocale}} = useDocusaurusContext();
+  const {siteConfig: {url}, i18n: {currentLocale}} = useDocusaurusContext();
   const language = currentLocale === 'ja' ? '日本語ドキュメント' : '한국어 문서';
-  const {titlePrefix} = useDocumentResources();
+  const {markdown, titlePrefix} = useDocumentResources();
   const topic = currentLocale === 'ko' ? koreanDocTitles.get(metadata.title) ?? metadata.title : metadata.title;
   const title = `${topic} — ${titlePrefix} ${metadata.version} ${language}`;
 
@@ -21,6 +21,7 @@ export default function DocItemMetadata(): ReactNode {
     >
       <title>{title}</title>
       <meta property="og:title" content={metadata.title} />
+      <link rel="alternate" type="text/markdown" href={new URL(markdown, url).href} />
     </PageMetadata>
   );
 }
