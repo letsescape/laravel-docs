@@ -48,6 +48,7 @@ export default function NavbarContent() {
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const theme = isDoc || section === 'q' ? 'auto' : framework === 'rust' ? 'dark' : 'light';
+  const activeTheme = theme === 'auto' ? colorMode : theme;
 
   function closeMobile() {
     dialog.current?.close();
@@ -120,7 +121,7 @@ export default function NavbarContent() {
 
   return (
     <div className="site-nav-shell" data-palette={theme} data-scrolled={scrolled || undefined} data-document={isDoc || undefined}>
-      <Head><meta name="theme-color" content={(theme === 'auto' ? colorMode : theme) === 'dark' ? '#111110' : '#fdfdfc'} /></Head>
+      <Head><meta name="theme-color" content={activeTheme === 'dark' ? '#111110' : '#fdfdfc'} /></Head>
       {brand}
       <div className="site-nav-desktop">{navigation(false)}</div>
       <div className="site-nav-actions">

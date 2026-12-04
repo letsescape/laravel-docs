@@ -22,13 +22,13 @@ const images: Record<Image, [file: string, width: number, height: number]> = {
   'starter-kits': ['social/starter-kits.png', 1200, 630],
 };
 
-export default function SocialCard({title, description, product, alt, image}: {
+export default function SocialCard({title, description, product, alt, image}: Readonly<{
   title: string;
   description?: string;
   product: Image;
   alt: string;
   image?: string;
-}) {
+}>) {
   const [file, width, height] = images[product];
   const url = useBaseUrl(image ?? `img/${file}`, {absolute: true});
   return <Head>

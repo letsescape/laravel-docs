@@ -23,10 +23,10 @@ function CopyCommand({command, ja}: {command: string; ja: boolean}) {
           {status === 'done' ? '✓' : status === 'failed' ? (ja ? 'コピー失敗' : '복사 실패') : '⧉'}
         </span>
       </button>
-      <span className={styles.visuallyHidden} role="status">
+      <output className={styles.visuallyHidden}>
         {status === 'done' && (ja ? 'コピーしました' : '복사했습니다')}
         {status === 'failed' && (ja ? 'コピー失敗' : '복사 실패')}
-      </span>
+      </output>
     </div>
   );
 }
