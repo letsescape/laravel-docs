@@ -4,6 +4,33 @@ for (const [locale, prefix, label] of [
   ['ko', '', '페이지 섹션'],
   ['ja', '/ja', 'ページ内のセクション'],
 ]) {
+  test(`${locale} starter kits keep navigation local and update layout previews`, async ({page}) => {
+    await page.goto(prefix + '/php/');
+    await page.locator('.fw-hero a[href="' + prefix + '/starter-kits/"]').click();
+    await expect(page).toHaveURL(prefix + '/starter-kits/');
+    await expect(page.locator('.sk-kits > li')).toHaveCount(4);
+    await expect(page.locator('.site-nav-shell')).toHaveAttribute('data-palette', 'light');
+    for (const option of ['simple', 'card', 'split', 'sidebar', 'header']) {
+      const button = page.locator('.sk-layout-options').getByRole('button', {name: option, exact: true});
+      await button.click();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('.sk-layout-preview code')).toContainText(`-${option}-layout`);
+      await expect(page.locator('.sk-layout-preview img')).toHaveAttribute('src',
+        `/images/starter-kits/configure/${option === 'sidebar' ? 'dashboard' : option}.png`);
+      await expect.poll(() => page.locator('.sk-layout-preview img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({width, height: 900});
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+    await page.locator('.fw-primary').last().click();
+    await expect(page).toHaveURL(prefix + '/php/docs/starter-kits/');
+    await expect(page.locator('article')).toBeVisible();
+    await page.goto(prefix + '/inertia/');
+    await page.locator('.fw-final a[href="' + prefix + '/starter-kits/"]').click();
+    await expect(page).toHaveURL(prefix + '/starter-kits/');
+  });
+
   for (const framework of ['php', 'rust', 'go', 'inertia']) {
     test(`${locale} ${framework} artwork animates and stops with reduced motion`, async ({page}) => {
       await page.setViewportSize({width: 1440, height: 900});

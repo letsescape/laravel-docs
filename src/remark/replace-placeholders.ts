@@ -64,7 +64,7 @@ export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
 
     visit(tree, 'link', (node: Link, index, parent) => {
       if (!node.url) return;
-      const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion});
+      const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion, siteDir});
       if (resolution.target !== null) {
         node.url = resolution.target;
         return;

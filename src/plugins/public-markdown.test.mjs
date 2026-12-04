@@ -1,10 +1,28 @@
 import assert from 'node:assert/strict';
+import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import {test} from 'node:test';
 import {publicMarkdown} from './public-markdown.mjs';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
 import {visit} from 'unist-util-visit';
 import replacePlaceholders from '../remark/replace-placeholders.ts';
+
+test('exported official document and landing links retain the selected locale', (t) => {
+  const siteDir = mkdtempSync(path.join(tmpdir(), 'markdown-links-'));
+  t.after(() => rmSync(siteDir, {recursive: true, force: true}));
+  for (const file of ['versioned_docs/version-13.x/sanctum.md', 'src/pages/php/ai/sdk.tsx', 'src/pages/index.tsx']) {
+    mkdirSync(path.dirname(path.join(siteDir, file)), {recursive: true});
+    writeFileSync(path.join(siteDir, file), '');
+  }
+  const source = '[Sanctum](https://laravel.com/docs/sanctum#tokens)\n\n[AI](https://laravel.com/ai)\n\n[Laravel](https://laravel.com)';
+  for (const baseUrl of ['/', '/ja/']) {
+    const output = publicMarkdown(source, {siteDir, framework: 'php', version: '13.x', latestPhp: '13.x', baseUrl,
+      linkToDocument: url => url, imageUrl: url => url});
+    assert.equal(output, `[Sanctum](${baseUrl}php/docs/sanctum/#tokens)\n\n[AI](${baseUrl}php/ai/sdk/)\n\n[Laravel](${baseUrl})`);
+  }
+});
 
 test('exports localized links and preserves Markdown examples verbatim', () => {
   const body = [

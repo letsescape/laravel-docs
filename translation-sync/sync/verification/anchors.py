@@ -92,8 +92,7 @@ def validate_anchors(build_root):
                 continue
             path = unquote(target.path)
             local_path = path.removeprefix(base_path)
-            parts = local_path.strip("/").split("/")
-            if not (parts[0] == "docs" or len(parts) > 1 and parts[1] == "docs"):
+            if not re.match(r"^(?:ja/)?(?:(?:php|rust|go)/)?docs(?:/|$)", local_path.lstrip("/")):
                 continue
 
             total += 1

@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 
 import {unified} from 'unified';
@@ -50,6 +53,44 @@ assert.deepEqual(
 );
 
 const processor = unified().use(remarkParse).use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'});
+test('official links use available translations and keep unavailable destinations external', async (t) => {
+  const siteDir = mkdtempSync(path.join(tmpdir(), 'localized-links-'));
+  t.after(() => rmSync(siteDir, {recursive: true, force: true}));
+  for (const file of ['versioned_docs/version-13.x/sanctum.md', 'versioned_docs/version-12.x/sail.md',
+    'versioned_docs/version-13.x/installation.md', 'rust_versioned_docs/version-0.x/routing.md',
+    'go_versioned_docs/version-main/routing.md',
+    'versioned_docs/version-13.x/documentation.md', 'versioned_docs/version-13.x/origin/sanctum.md',
+    'src/pages/index.tsx', 'src/pages/php/ai/sdk.tsx', 'src/pages/starter-kits.tsx']) {
+    mkdirSync(path.dirname(path.join(siteDir, file)), {recursive: true});
+    writeFileSync(path.join(siteDir, file), '');
+  }
+  for (const framework of ['rust', 'go']) {
+    writeFileSync(path.join(siteDir, `${framework}_versions.json`), '["main", "0.x"]');
+  }
+  const pairs = [
+    ['https://laravel.com/docs/sanctum?from=fortify#api-token-authentication', '/php/docs/sanctum/?from=fortify#api-token-authentication'],
+    ['https://laravel.com/php/docs/12.x/sail', '/php/docs/12.x/sail/'],
+    ['https://laravel.com/php/docs', '/php/docs/installation/'],
+    ['https://laravel.com/rust/docs/0.x/routing#parameters', '/rust/docs/routing/#parameters'],
+    ['https://laravel.com/go/docs/main/routing', '/go/docs/main/routing/'],
+    ['https://laravel.com/ai', '/php/ai/sdk/'],
+    ['https://laravel.com', '/'],
+    ['https://laravel.com/starter-kits', '/starter-kits/'],
+    ...['https://laravel.com/docs/13.x/untranslated', 'https://laravel.com/docs/5.8/authentication',
+      'https://laravel.com/docs/documentation', 'https://laravel.com/docs/origin/sanctum',
+      'https://laravel.com/cloud', 'https://laravel.com.evil.test/docs/sanctum',
+      'https://example.com/docs/sanctum'].map(url => [url, url]),
+  ];
+  const markdown = pairs.map(([url], i) => `[Link ${i}](${url})`).join('\n\n');
+  const renderer = unified().use(remarkParse).use(replacePlaceholdersPlugin, {siteDir, latestPhpVersion: '13.x'});
+  for (const root of ['versioned_docs', 'i18n/ja/docusaurus-plugin-content-docs']) {
+    const tree = await renderer.run(renderer.parse(markdown), {path: `${siteDir}/${root}/version-13.x/fortify.md`});
+    const links = [];
+    visit(tree, 'link', node => links.push(node.url));
+    assert.deepEqual(links, pairs.map(([, expected]) => expected));
+  }
+});
+
 test('contribution email renders one visible link and preserves ordinary links', async () => {
   const markdown = '<a href="mailto:security@laravel.com">security@laravel.com</a> ' +
     'taylor@laravel.com [문서](https://laravel.com/docs)';
