@@ -83,16 +83,16 @@
 .codeLine { display: block; height: 1.75em; padding-inline: .55rem; }
 .codeLine i { display: inline-block; width: 2.15em; color: #99978e; font-style: normal; user-select: none; }
 .codeLine[data-marked=true] { color: var(--signal); background: #fff4f0; box-shadow: inset 1.5px 0 var(--signal); }
-.responses { display: grid; align-content: start; gap: .8rem; position: relative; }
+.responses { display: grid; align-content: start; gap: .8rem; position: relative; overflow-wrap: anywhere; }
 .responses::before { content: ''; position: absolute; inset: 23% auto 12% -15%; width: 15%; border: 1px dashed #c9c7c1; border-right: 0; }
 .responses > span { color: var(--muted); }
-.status { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-width: 0; padding: .2rem .65rem; border: 1px solid var(--line); background: #fff; }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; min-width: 0; padding: .2rem .65rem; border: 1px solid var(--line); background: #fff; }
 .status b { color: var(--signal); font-weight: 500; }
 .status s, .status span { color: var(--muted); }
 .responses > .status:first-of-type { border-style: dashed; }
 .success { box-shadow: 3px 3px #25232119; }
 .tokenUsage { margin: 0; background: white; padding: .2rem .65rem; border: 1px solid var(--line); border-top: 0; }
-.tokenUsage > div { display: flex; justify-content: space-between; gap: .4rem; padding-block: .5rem; }
+.tokenUsage > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; padding-block: .5rem; }
 .tokenUsage > div + div { border-top: 1px solid var(--line); }
 .tokenUsage dt { color: var(--muted); font-weight: 400; }
 .tokenUsage dd { margin: 0; }
