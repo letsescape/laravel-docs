@@ -80,5 +80,5 @@
 }
 .theme-doc-sidebar-menu .menu__link[aria-current='page']:not(.menu__link--sublist) {
   border-color: var(--sidebar-active);
-  color: var(--sidebar-active);
+  color: var(--docs-accent-text);
 }

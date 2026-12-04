@@ -39,7 +39,7 @@
 .body > :last-child, .reply p { margin-bottom: 0; }
 .code { border: 0; padding: 0; margin: 0; background: white; color: #37352e; overflow: auto; }
 .code code { background: transparent; border: 0; padding: 0; color: inherit; font: .72rem/1.75 var(--ifm-font-family-monospace); }
-.code i { display: inline-block; width: 2ch; color: #928f88; font-style: normal; margin-right: .75rem; text-align: end; }
+.code i { display: inline-block; width: 2ch; color: var(--ai-muted); font-style: normal; margin-right: .75rem; text-align: end; }
 .prompt { background: #f2f1ed; padding: .45rem .6rem; border-radius: .3rem; }
 .log { font: .75rem/1.6 var(--ifm-font-family-monospace); }
 .log > div { padding-block: .25rem; }

@@ -1,7 +1,6 @@
 .layout {
   display: grid;
   --rail-line: #dad9d6;
-  --rail-label: #8d8d86;
   --rail-text: #63635e;
   --rail-ink: #21201c;
   --rail-active: #f61500;
@@ -12,7 +11,6 @@
 
 :global([data-theme='dark']) .layout {
   --rail-line: #3b3a37;
-  --rail-label: #6f6d66;
   --rail-text: #b5b3ad;
   --rail-ink: #eeeeec;
   --rail-active: #f53003;
@@ -71,7 +69,7 @@
 
 .category,
 .tocHeading {
-  color: var(--rail-label);
+  color: var(--docs-muted-text);
   font-family: var(--ifm-font-family-monospace);
   font-size: .6875rem;
   font-weight: 400;
@@ -90,7 +88,7 @@
   line-height: 1rem;
   text-decoration: none;
 }
-.copy svg { color: var(--rail-label); }
+.copy svg { color: var(--docs-muted-text); }
 .copy:hover, .copy:focus-visible, .copy:hover svg { color: var(--rail-ink); text-decoration: none; }
 
 .compactCopy { display: none; }
@@ -133,7 +131,7 @@
 .rail li li li :global(.table-of-contents__link) { padding-inline-start: 2.125rem; }
 .rail :global(.table-of-contents__link):where(:hover) {
   color: var(--rail-ink);
-  border-color: var(--rail-label);
+  border-color: var(--docs-muted-text);
   text-decoration: none;
 }
 .rail :global(.table-of-contents__link[aria-current='location']) {
@@ -157,6 +155,7 @@
 @media screen {
   :global(html.docs-doc-page) { --ifm-background-color: #fff; }
   :global(html.docs-doc-page[data-theme='dark']) { --ifm-background-color: #111110; }
+  .layout :global(.pagination-nav) { --ifm-link-color: var(--docs-accent-text); }
   :global(.docs-doc-page .main-wrapper) { background-color: var(--ifm-background-color); }
   :global(html.docs-doc-page main > .container) { max-width: none; padding-inline: 0; padding-top: 0 !important; }
   .main:has(:global(.theme-doc-markdown) > nav) :global(.theme-doc-toc-mobile) { display: none; }

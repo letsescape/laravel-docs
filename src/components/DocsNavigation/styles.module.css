@@ -5,8 +5,6 @@
   --doc-control-active-line: #e2e1de;
   --doc-control-ink: #21201c;
   --doc-control-muted: #63635e;
-  --doc-tab-muted: #82827c;
-  --doc-key-ink: #8d8d86;
   --doc-current-marker: #f61500;
   --doc-tab-shadow: 0 1px 1px rgb(0 0 0 / 5%);
 }
@@ -17,8 +15,6 @@
   --doc-control-active-line: #3b3a37;
   --doc-control-ink: #eeeeec;
   --doc-control-muted: #b5b3ad;
-  --doc-tab-muted: #7c7b74;
-  --doc-key-ink: #6f6d66;
   --doc-current-marker: #f53003;
   --doc-tab-shadow: none;
 }
@@ -35,7 +31,7 @@
 .tabs a {
   display: grid; place-items: center; border: 1px solid transparent;
   font-size: .75rem; font-weight: 500; line-height: 1; letter-spacing: -.01em;
-  color: var(--doc-tab-muted);
+  color: var(--docs-muted-text);
 }
 .tabs a:hover { background: var(--doc-control-active-line); color: var(--doc-control-ink); text-decoration: none; }
 .tabs a[aria-current] {
@@ -68,7 +64,7 @@
 .navigation :global(.DocSearch-Button-Key:first-child) { font-size: 1rem; }
 .navigation :global(.DocSearch-Button-Key) {
   display: inline; min-width: 0; width: auto; height: auto; margin: 0; padding: 0;
-  background: transparent; border: 0; box-shadow: none; font-size: .8125rem; line-height: 1; color: var(--doc-key-ink);
+  background: transparent; border: 0; box-shadow: none; font-size: .8125rem; line-height: 1; color: var(--docs-muted-text);
 }
 .navigation :global(.DocSearch-Search-Icon), .headerTools :global(.DocSearch-Search-Icon) { width: 18px; height: 18px; color: var(--doc-control-muted); }
 .headerTools { display: flex; flex: none; align-items: center; gap: 8px; }

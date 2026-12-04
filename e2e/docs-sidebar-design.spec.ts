@@ -16,7 +16,7 @@ for (const locale of ['ko', 'ja']) {
       await expect(category).toHaveCSS('font-size', '14px');
       await expect(category).toHaveCSS('font-weight', '500');
       await expect(routing).toHaveAttribute('aria-current', 'page');
-      await expect(routing).toHaveCSS('color', 'rgb(245, 48, 3)');
+      await expect(routing).toHaveCSS('color', locale === 'ja' ? 'rgb(245, 48, 3)' : 'rgb(208, 41, 2)');
       await expect(routing).toHaveCSS('border-left-color', 'rgb(245, 48, 3)');
       await expect(routing).toHaveCSS('line-height', '20px');
       await expect(routing).toHaveCSS('font-weight', '400');
