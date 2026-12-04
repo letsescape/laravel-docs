@@ -200,7 +200,7 @@ for (const {locale, prefix, label} of locales) {
             expect(structured).toEqual([{
               '@context': 'https://schema.org', '@type': 'BreadcrumbList',
               itemListElement: [
-                {'@type': 'ListItem', position: 1, name: locale === 'ja' ? 'ホーム' : '홈', item: `${origin}${prefix}/`},
+                {'@type': 'ListItem', position: 1, name: `Laravel ${label}`, item: `${origin}${prefix}/`},
                 {'@type': 'ListItem', position: 2, name: framework === 'php' ? 'Laravel PHP' : product, item: `${origin}${prefix}/${framework}/`},
                 {'@type': 'ListItem', position: 3, name: documentName, item: `${origin}${route}`},
               ],
