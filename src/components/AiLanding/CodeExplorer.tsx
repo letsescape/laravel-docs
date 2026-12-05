@@ -1,7 +1,10 @@
 import React, {useId, useState, type KeyboardEvent} from 'react';
-import {Highlight, themes} from 'prism-react-renderer';
+import {Highlight} from 'prism-react-renderer';
+import {docsPrismTheme} from '../../utils/docs-prism-theme';
 import type {Copy, Example} from './content';
 import styles from './code-explorer.module.css';
+
+const codeTheme = docsPrismTheme(false);
 
 export interface CodeGroup {
   label: Copy;
@@ -56,7 +59,7 @@ export function CodeExplorer({groups, ja}: {groups: CodeGroup[]; ja: boolean}) {
       </div>
       <div id={id + '-code'} role="tabpanel" aria-labelledby={fileId(activeFile)} className={styles.code}
         tabIndex={0} key={category + '/' + file.name}>
-        <Highlight code={file.code} language="php" theme={themes.github}>{({tokens, getTokenProps}) =>
+        <Highlight code={file.code} language="php" theme={codeTheme}>{({tokens, getTokenProps}) =>
           <pre><code>{tokens.map((line, number) => <span className={styles.line} key={number}>
             <span aria-hidden="true" className={styles.number}>{number + 1}</span>
             {line.map((token, index) => token.empty ? null : <span key={index} {...getTokenProps({token})}/>)}

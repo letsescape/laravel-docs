@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Layout from '@theme/Layout';
+import SocialCard from '@site/src/components/SocialCard';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useFrameworkDocLink, type Framework} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
@@ -155,7 +156,9 @@ export default function FrameworkLanding({product}: {product: ProductId}) {
   if (!native) nav.push([startId, text('시작하기', 'はじめる')]);
   const command = 'laravel new example-app' + (native ? ' --' + product : '');
   const action = text(isInertia ? '문서 읽기' : '시작하기', isInertia ? 'ドキュメントを読む' : 'はじめる');
-  return <Layout title={text(`${page.name} — ${koreanTopics[product]}`, page.name)} description={description}>
+  const title = text(`${page.name} — ${koreanTopics[product]}`, page.name);
+  return <Layout title={title} description={description}>
+    <SocialCard title={title} description={description} product={product} alt={page.name} />
     <main className={'fw-page fw-' + product}>
       <div className="fw-frame">
         <section className="fw-hero">

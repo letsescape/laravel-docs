@@ -13,7 +13,7 @@ export function docsPrismTheme(dark: boolean): PrismTheme {
       {types: ['function', 'function-variable', 'macro'], style: {color: dark ? '#82aaff' : '#6f42c1'}},
       {types: ['class-name', 'builtin', 'constant', 'symbol'], style: {color: dark ? '#ffcb8b' : '#1976d2'}},
       {types: ['number', 'boolean', 'deleted'], style: {color: dark ? '#f78c6c' : '#1976d2'}},
-      {types: ['comment', 'prolog', 'doctype'], style: {color: dark ? '#697098' : '#6a737d'}},
+      {types: ['comment', 'prolog', 'doctype'], style: {color: dark ? '#838aae' : '#6a737d'}},
     ],
   };
 }

@@ -13,7 +13,7 @@ for (const {locale, prefix, siteName, language} of [
     await page.goto(`${prefix}/`);
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
     await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', siteName);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${host}/img/laravel-home.png`);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${host}${prefix}/img/laravel-home.png`);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`^${host}${prefix}/?$`));
     const structured = await page.locator('script[type="application/ld+json"]').evaluateAll((nodes) =>
       nodes.map((node) => JSON.parse(node.textContent ?? '{}')));
@@ -42,7 +42,10 @@ for (const {locale, prefix, siteName, language} of [
       await expect(page).toHaveTitle(title);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Routing');
-      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Routing');
+      for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+        await expect(page.locator(selector)).toHaveAttribute('content', `${topic} — Laravel PHP ${version} ${language}`);
+      }
+      await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute('href', `${host}${prefix}/php/docs/${version}/routing.md`);
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description).toMatch(locale === 'ko' ? /[가-힣]/ : /[ぁ-んァ-ン一-龠]/);
       expect(description).not.toMatch(/^[-*]|Introduction/);
@@ -58,7 +61,10 @@ for (const {locale, prefix, siteName, language} of [
       expect(await page.evaluate(() => Reflect.get(window, '__seoNavigationMarker'))).toBe(true);
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText('Eloquent: Getting Started');
-      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Eloquent: Getting Started');
+      for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+        await expect(page.locator(selector)).toHaveAttribute('content', `${destinationTopic} — Laravel PHP ${version} ${language}`);
+      }
+      await expect(page.locator('link[type="text/markdown"]')).toHaveAttribute('href', `${host}${prefix}/php/docs/${version}/eloquent.md`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}${docsPathForVersion(version, 'eloquent')}/`);
       await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', description!);
       const destinationDescription = await page.locator('meta[name="description"]').getAttribute('content');

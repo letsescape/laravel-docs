@@ -1,8 +1,8 @@
 .modalities, .failover, .server {
   --line: #deddd9;
   --faint: #f7f7f5;
-  --muted: #807f79;
-  --signal: #e83717;
+  --muted: var(--ai-muted);
+  --signal: var(--ai-accent);
   margin-top: 2rem;
   min-width: 0;
 }
@@ -81,7 +81,7 @@
 .codeWindow pre { flex: 1; margin: 0; padding: .5rem 0; background: white; border: 1px solid var(--line); border-radius: 0; color: inherit; font: inherit; overflow-x: auto; }
 .codeWindow code { display: block; min-width: max-content; padding: 0; background: transparent; border: 0; color: inherit; font: inherit; }
 .codeLine { display: block; height: 1.75em; padding-inline: .55rem; }
-.codeLine i { display: inline-block; width: 2.15em; color: #99978e; font-style: normal; user-select: none; }
+.codeLine i { display: inline-block; width: 2.15em; color: var(--muted); font-style: normal; user-select: none; }
 .codeLine[data-marked=true] { color: var(--signal); background: #fff4f0; box-shadow: inset 1.5px 0 var(--signal); }
 .responses { display: grid; align-content: start; gap: .8rem; position: relative; overflow-wrap: anywhere; }
 .responses::before { content: ''; position: absolute; inset: 23% auto 12% -15%; width: 15%; border: 1px dashed #c9c7c1; border-right: 0; }

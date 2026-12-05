@@ -247,6 +247,8 @@ for (const {lang, prefix, docs} of locales) {
     const nextLocale = lang === 'ko' ? 'ja' : 'ko';
     const target = (nextLocale === 'ja' ? '/ja' : '') + source;
     const link = page.locator('.navbar').getByRole('link', {name: nextLocale === 'ja' ? '日本語' : '한국어', exact: true});
+    await expect(link).toHaveAttribute('lang', nextLocale);
+    await expect(link).toHaveAttribute('hreflang', nextLocale);
     await expect(link).toHaveAttribute('href', target);
     await link.click();
     await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === target);
@@ -264,7 +266,16 @@ for (const {lang, prefix, docs} of locales) {
     await expect(sidebar.getByRole('navigation', {name: docs}).getByRole('link', {name: 'PHP'})).toBeVisible();
     await expect(page.locator('.site-nav-actions select')).toHaveValue(latestDocsVersion);
     await expect(page.locator('.site-mobile-menu')).toBeHidden();
-    await tocToggle.click();
+    await sidebar.getByRole('link').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(sidebar).toBeHidden();
+    await expect(page.locator('main :focus')).toBeVisible();
+    await tocToggle.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(sidebar.getByRole('link', {name: 'PHP', exact: true})).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(tocToggle).toBeFocused();
+    await expect(sidebar).toBeHidden();
     await page.locator('.site-nav-mobile-toggle').click();
     await expect(page.locator('.site-mobile-menu')).toBeVisible();
     await expect(tocToggle).toHaveAttribute('aria-expanded', 'false');

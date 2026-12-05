@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Link from '@docusaurus/Link';
+import Head from '@docusaurus/Head';
+import {useColorMode} from '@docusaurus/theme-common';
 import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useAlternatePageUtils} from '@docusaurus/theme-common/internal';
@@ -27,6 +29,7 @@ const aiLinks = [
 export default function NavbarContent() {
   const {i18n: {currentLocale, localeConfigs, locales}} = useDocusaurusContext();
   const {pathname, search, hash} = useLocation();
+  const {colorMode} = useColorMode();
   const alternate = useAlternatePageUtils();
   const docLink = useFrameworkDocLink();
   const segments = pathname.replace(/^\/ja(?=\/|$)/, '').split('/').filter(Boolean);
@@ -37,6 +40,7 @@ export default function NavbarContent() {
   const deploy = ja ? 'Cloud にデプロイ' : 'Cloud에 배포';
   const localesMenu = locales.map(locale => ({
     label: localeConfigs[locale].label,
+    lang: localeConfigs[locale].htmlLang,
     href: alternate.createUrl({locale, fullyQualified: false}) + search + hash,
   }));
   const dialog = useRef<HTMLDialogElement>(null);
@@ -44,6 +48,7 @@ export default function NavbarContent() {
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const theme = isDoc || section === 'q' ? 'auto' : framework === 'rust' ? 'dark' : 'light';
+  const activeTheme = theme === 'auto' ? colorMode : theme;
 
   function closeMobile() {
     dialog.current?.close();
@@ -116,6 +121,7 @@ export default function NavbarContent() {
 
   return (
     <div className="site-nav-shell" data-palette={theme} data-scrolled={scrolled || undefined} data-document={isDoc || undefined}>
+      <Head><meta name="theme-color" content={activeTheme === 'dark' ? '#111110' : '#fdfdfc'} /></Head>
       {brand}
       <div className="site-nav-desktop">{navigation(false)}</div>
       <div className="site-nav-actions">

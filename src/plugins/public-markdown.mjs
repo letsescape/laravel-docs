@@ -12,7 +12,7 @@ import {assertPathAllowed} from '../remark/validate-local-assets.mjs';
 const parser = unified().use(remarkParse);
 
 // Edit source ranges so fenced and indented code, list formatting and raw HTML anchors stay intact.
-export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl, siteDir}) {
+export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl, siteDir, pageUrl}) {
   const changes = [];
   const tree = parser.parse(content);
   const listParagraphs = new Set();
@@ -53,29 +53,58 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
     if (url.startsWith('/php/docs/') || (url !== node.url && url.startsWith('/'))) url = baseUrl + url.slice(1);
     else if (/^[^:/?#][^:?#]*\.md(?:[?#]|$)/i.test(url)) url = linkToDocument(url);
     else if (node.type === 'image') url = imageUrl(url);
-    if (url === node.url) return;
+    const pageFragment = pageUrl && node.type !== 'image' && url.startsWith('#');
+    if (url === node.url && !pageFragment) return;
 
     // Markdown destinations follow the label, and may be wrapped in angle brackets.
     const labelEnd = node.children?.at(-1)?.position?.end.offset ?? start;
     const prefix = raw.slice(labelEnd - start).match(node.type === 'definition' ? /^\s*\[[^\n]*?\]:\s*<?/ : /\]\(\s*<?/);
     if (!prefix) return;
     const index = labelEnd + prefix.index + prefix[0].length;
-    if (content.startsWith(node.url, index)) {
-      changes.push({start: index, end: index + node.url.length, value: url});
+    if (pageFragment && url === node.url) {
+      changes.push({start: index, end: index, value: '', bundleValue: pageUrl});
+    } else if (content.startsWith(node.url, index)) {
+      changes.push({start: index, end: index + node.url.length, value: url, bundleValue: pageFragment ? pageUrl + url : url});
     }
   });
-  let next = 0;
-  const output = [];
-  for (const change of changes.sort((a, b) => a.start - b.start)) {
-    if (change.start < next) continue;
-    output.push(content.slice(next, change.start), change.value);
-    next = change.end;
+  changes.sort((a, b) => a.start - b.start);
+  function render(bundle) {
+    let next = 0;
+    const output = [];
+    for (const change of changes) {
+      if (change.start < next) continue;
+      output.push(content.slice(next, change.start), bundle ? change.bundleValue ?? change.value : change.value);
+      next = change.end;
+    }
+    output.push(content.slice(next));
+    return output.join('').replace(/^(?:[ \t]*\r?\n)+/, '');
   }
-  output.push(content.slice(next));
-  return output.join('').replace(/^(?:[ \t]*\r?\n)+/, '');
+  return {text: render(false), bundleText: pageUrl ? render(true) : undefined};
 }
 
-export default function publicMarkdownPlugin({siteDir, baseUrl}) {
+export function llmFiles({locale, bundleUrl, groups}) {
+  const japanese = locale === 'ja';
+  const title = japanese ? 'Laravel 日本語ドキュメント' : 'Laravel 한국어 문서';
+  const summary = japanese ? 'フレームワークとバージョン別に整理した非公式の日本語訳です。'
+    : '프레임워크와 버전별로 정리한 비공식 한국어 번역입니다.';
+  const bundleTitle = japanese ? '各フレームワークの現行版の全文' : '프레임워크별 현재 버전 전문';
+  const index = [`# ${title}`, `> ${summary}`, `- [${bundleTitle}](${bundleUrl})`];
+  const full = [`# ${title} — ${bundleTitle}`, `> ${summary}`];
+
+  for (const {name, isLast, documents} of groups) {
+    const links = [];
+    for (const {title: documentTitle, url, text} of documents) {
+      const label = documentTitle.replace(/[[\]\\]/g, String.raw`\$&`).replace(/\s+/g, ' ');
+      const link = `[${label}](${url})`;
+      links.push(`- ${link}`);
+      if (isLast) full.push(`## ${name} — ${link}\n\n${text}`);
+    }
+    index.push(`## ${name}\n\n${links.join('\n')}`);
+  }
+  return {'llms.txt': index.join('\n\n') + '\n', 'llms-full.txt': full.join('\n\n') + '\n'};
+}
+
+export default function publicMarkdownPlugin({siteDir, baseUrl, siteConfig, i18n}) {
   let collections = {};
   return {
     name: 'public-markdown',
@@ -91,8 +120,12 @@ export default function publicMarkdownPlugin({siteDir, baseUrl}) {
             compilation.hooks.processAssets.tapPromise('public-markdown', async () => {
               const versions = collections.default?.loadedVersions ?? [];
               const latestPhp = versions.find((v) => v.isLast)?.versionName;
+              const groups = [];
               for (const [pluginId, {loadedVersions}] of Object.entries(collections)) {
-                for (const {versionName, docs, contentPath, contentPathLocalized} of loadedVersions) {
+                const product = {default: 'Laravel PHP', go: 'Laravel Go', rust: 'Laravel Rust'}[pluginId];
+                for (const {versionName, isLast, docs, contentPath, contentPathLocalized} of loadedVersions) {
+                  const documents = [];
+                  groups.push({name: `${product} ${versionName}`, isLast, documents});
                   const sourceFiles = new Map(docs.map((doc) => [
                     path.resolve(siteDir, doc.source.replace(/^@site\//, '')), doc.permalink,
                   ]));
@@ -102,8 +135,9 @@ export default function publicMarkdownPlugin({siteDir, baseUrl}) {
                     const {framework, markdown} = documentResources(pluginId, versionName, doc.id, baseUrl);
                     const {content} = await parseDocumentFrontMatter({filePath, fileContent: await readFile(filePath, 'utf8')});
                     const imageFiles = new Map();
-                    const text = publicMarkdown(content, {
+                    const {text, bundleText} = publicMarkdown(content, {
                       framework, version: versionName, latestPhp, baseUrl, siteDir,
+                      pageUrl: isLast ? new URL(doc.permalink.replace(/\/?$/, '/'), siteConfig.url).href : undefined,
                       linkToDocument(url) {
                         const [, filename, suffix] = /^([^?#]+)(.*)$/.exec(url);
                         const target = sourceFiles.get(path.resolve(path.dirname(filePath), filename));
@@ -123,8 +157,13 @@ export default function publicMarkdownPlugin({siteDir, baseUrl}) {
                       compilation.emitAsset(filename, new RawSource(await readFile(asset)));
                     }
                     compilation.emitAsset(markdown.slice(baseUrl.length), new RawSource(text));
+                    documents.push({title: doc.title, url: new URL(markdown, siteConfig.url).href, text: bundleText});
                   }
                 }
+              }
+              const files = llmFiles({locale: i18n.currentLocale, bundleUrl: new URL(baseUrl + 'llms-full.txt', siteConfig.url).href, groups});
+              for (const [filename, content] of Object.entries(files)) {
+                compilation.emitAsset(filename, new RawSource(content));
               }
             });
           });

@@ -155,11 +155,23 @@ for (const {locale, prefix, label} of locales) {
           if (!version) expect(title === ogTitle || title === `${ogTitle} | Laravel`).toBe(true);
           expect(new URL(value('head link[rel="canonical"]', 'href')).href).toBe(`${origin}${route}`);
           expect(value('head meta[property="og:site_name"]')).toBe(`Laravel ${label}`);
+          expect(value('head meta[property="og:locale"]')).toBe(locale === 'ko' ? 'ko_KR' : 'ja_JP');
+          expect(value('head meta[property="og:locale:alternate"]')).toBe(locale === 'ko' ? 'ja_JP' : 'ko_KR');
+          expect(value('head meta[name="theme-color"]')).toMatch(/^#[a-f\d]{6}$/i);
+          expect(value('head meta[name="twitter:url"]')).toBe(origin + route);
           const query = route === `${prefix}/q/`;
           if (!query) {
             const description = value('head meta[name="description"]');
             expect(description).not.toMatch(/^(?:[-*+]\s|\d+[.)]\s)/);
             expect(value('head meta[property="og:description"]')).toBe(description);
+            expect(value('head meta[name="twitter:description"]')).toBe(description);
+            expect(value('head meta[name="twitter:title"]')).toBe(ogTitle);
+            const image = value('head meta[property="og:image"]');
+            expect(value('head meta[name="twitter:image"]')).toBe(image);
+            if (new URL(image).origin === origin) expect(existsSync(join(buildDir, new URL(image).pathname))).toBe(true);
+            expect(value('head link[rel="describedby"]', 'href')).toBe(`${origin}${prefix}/llms.txt`);
+          } else {
+            expect($('head link[rel="describedby"]')).toHaveLength(0);
           }
           if (version) {
             expect(value('head meta[name="docsearch:language"]')).toBe(locale);
@@ -177,7 +189,9 @@ for (const {locale, prefix, label} of locales) {
             const sourceTitle = normalizedText(source.title ?? name);
             const topic = locale === 'ko' ? koreanDocTitles.get(sourceTitle) ?? sourceTitle : sourceTitle;
             expect(title).toBe(`${topic} — ${product} ${version} ${label}`);
-            expect(ogTitle).toBe(sourceTitle);
+            expect(ogTitle).toBe(`${topic} — ${framework === 'php' ? 'Laravel PHP' : product} ${version} ${label}`);
+            expect(value('head link[rel="alternate"][type="text/markdown"]', 'href')).toBe(
+              `${origin}${prefix}/${framework}/docs/${version}/${source.id}.md`);
           }
           const robots = $('head meta[name="robots"]').toArray()
             .flatMap((node) => ($(node).attr('content') ?? '').toLowerCase().split(/[\s,]+/));
@@ -197,7 +211,7 @@ for (const {locale, prefix, label} of locales) {
             expect(structured).toEqual([{
               '@context': 'https://schema.org', '@type': 'BreadcrumbList',
               itemListElement: [
-                {'@type': 'ListItem', position: 1, name: locale === 'ja' ? 'ホーム' : '홈', item: `${origin}${prefix}/`},
+                {'@type': 'ListItem', position: 1, name: `Laravel ${label}`, item: `${origin}${prefix}/`},
                 {'@type': 'ListItem', position: 2, name: framework === 'php' ? 'Laravel PHP' : product, item: `${origin}${prefix}/${framework}/`},
                 {'@type': 'ListItem', position: 3, name: documentName, item: `${origin}${route}`},
               ],
@@ -261,3 +275,38 @@ test('robots.txt declares both locale sitemaps exactly once', () => {
   expect(new Set(actual).size).toBe(actual.length);
   expect(actual.sort()).toEqual(locales.map(({prefix}) => `${origin}${prefix}/sitemap.xml`).sort());
 });
+
+for (const {locale, prefix, label} of locales) {
+  test(`${locale} LLM files index published Markdown and include each framework's default version`, () => {
+    const index = readFileSync(join(buildDir, prefix, 'llms.txt'), 'utf8');
+    const full = readFileSync(join(buildDir, prefix, 'llms-full.txt'), 'utf8');
+    for (const file of [index, full]) expect(file.startsWith(`# Laravel ${label}`)).toBe(true);
+    const expectedIndex = [`${origin}${prefix}/llms-full.txt`];
+    const expectedFull = new Map<string, string>();
+    for (const {framework, versions, stable} of collections) {
+      for (const version of versions) {
+        for (const [route, {id}] of documents.get(`${locale}/${framework}/${version}`)!) {
+          const url = `${origin}${prefix}/${framework}/docs/${version}/${id}.md`;
+          expectedIndex.push(url);
+          if (version === stable) expectedFull.set(url, route);
+        }
+      }
+    }
+    const links = [...index.matchAll(/^- \[.*\]\(([^\s)]+)\)$/gm)].map(match => match[1]);
+    expect(links.sort()).toEqual(expectedIndex.sort());
+    const sections = [...full.matchAll(/^## Laravel (?:PHP|Go|Rust) \S+ — \[.*\]\(([^\s)]+)\)\n\n/gm)];
+    expect(sections.map(match => match[1]).sort()).toEqual([...expectedFull.keys()].sort());
+    for (const [i, section] of sections.entries()) {
+      const pathname = new URL(section[1]).pathname;
+      const body = full.slice(section.index! + section[0].length, sections[i + 1]?.index);
+      const markdown = readFileSync(join(buildDir, pathname), 'utf8');
+      const route = expectedFull.get(section[1])!;
+      const fragmentPrefix = origin + route + '#';
+      expect(body.trimEnd().replaceAll(fragmentPrefix, '#'), pathname)
+        .toBe(markdown.trimEnd().replaceAll(fragmentPrefix, '#'));
+      if (route.endsWith('/docs/routing/')) {
+        expect(body, pathname).toContain('](' + fragmentPrefix + 'basic-routing)');
+      }
+    }
+  });
+}

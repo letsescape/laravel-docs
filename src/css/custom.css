@@ -23,6 +23,8 @@ body {
   --ifm-color-primary-light: #fd3b11;
   --ifm-color-primary-lighter: #fd451e;
   --ifm-color-primary-lightest: #fd6342;
+  --docs-muted-text: #6d6c67;
+  --docs-accent-text: #d02902;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 
@@ -44,6 +46,8 @@ body {
   --ifm-color-primary-light: #ff2a17;
   --ifm-color-primary-lighter: #ff3624;
   --ifm-color-primary-lightest: #ff5a4c;
+  --docs-muted-text: #929089;
+  --docs-accent-text: #f53003;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 
   /* Translation banner color variables for dark mode */

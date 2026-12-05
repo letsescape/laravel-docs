@@ -16,7 +16,6 @@
     --docs-callout-bg: #f9f9f8;
     --docs-block-text: #63635e;
     --docs-table-border: #e2e1de;
-    --docs-table-heading: #8d8d86;
   }
 
   [data-theme='dark'] .theme-doc-markdown {
@@ -26,7 +25,6 @@
     --docs-callout-bg: #191918;
     --docs-block-text: #b5b3ad;
     --docs-table-border: #31312e;
-    --docs-table-heading: #6f6d66;
   }
 
   .theme-doc-markdown :not(pre) > code {
@@ -64,7 +62,7 @@
     box-sizing: content-box;
     min-width: 2ch;
     padding-right: 2ch;
-    color: rgb(107 114 128 / 50%);
+    color: var(--docs-muted-text);
     text-align: right;
     user-select: none;
   }
@@ -158,7 +156,7 @@
 
   .theme-doc-markdown .docs-table-scroll th {
     vertical-align: bottom;
-    color: var(--docs-table-heading);
+    color: var(--docs-muted-text);
     font: 400 11px/normal var(--docs-mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;

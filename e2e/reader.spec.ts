@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {docsPath} from './utils/docs-version';
+import {docsPath, hasLocalDocs} from './utils/docs-version';
 
 const readabilityPath = require.resolve('@mozilla/readability/Readability.js');
 
@@ -12,11 +12,15 @@ test('separates site navigation and version metadata from the document', async (
   await expect(page.locator('article h1')).toHaveText('Authorization');
 });
 
+const readerRoutes = [
+  docsPath('authorization'), docsPath('collections'), docsPath('releases'),
+  ...['go', 'rust'].filter(hasLocalDocs).map(framework => `/${framework}/docs/authorization`),
+];
 for (const locale of ['ko', 'ja']) {
-  for (const slug of ['authorization', 'collections', 'releases']) {
-    test(`${locale} ${slug} excludes site navigation from reader extraction`, async ({page}) => {
+  for (const route of readerRoutes) {
+    test(`${locale} ${route} excludes site navigation from reader extraction`, async ({page}) => {
       const prefix = locale === 'ko' ? '' : '/ja';
-      await page.goto(`${prefix}${docsPath(slug)}`);
+      await page.goto(`${prefix}${route}`);
       await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
       const title = await page.locator('h1').innerText();
       const tables = await page.locator('.theme-doc-markdown table').evaluateAll(elements =>

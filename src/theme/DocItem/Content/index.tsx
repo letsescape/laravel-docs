@@ -1,5 +1,4 @@
 import React, {type ReactNode} from 'react';
-import BrowserOnly from '@docusaurus/BrowserOnly';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import DocItemContent from '@theme-original/DocItem/Content';
@@ -21,18 +20,14 @@ export default function DocItemContentWrapper(props: Props): ReactNode {
           <strong>{titlePrefix} {metadata.version} · {language}</strong>
           <a href={sourceUrl}>{sourceUrl}</a>
         </div>
-        <BrowserOnly>
-          {() => (
-            <QRCodeSVG
-              className="docs-print-qr"
-              value={sourceUrl}
-              title={sourceUrl}
-              size={128}
-              level="M"
-              marginSize={4}
-            />
-          )}
-        </BrowserOnly>
+        <QRCodeSVG
+          className="docs-print-qr"
+          value={sourceUrl}
+          title={sourceUrl}
+          size={128}
+          level="M"
+          marginSize={4}
+        />
       </div>
       <DocItemContent {...props} />
     </>

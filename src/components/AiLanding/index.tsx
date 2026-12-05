@@ -2,6 +2,7 @@ import React, {useEffect, useState, type CSSProperties, type ReactNode} from 're
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
+import SocialCard from '@site/src/components/SocialCard';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import {productNames, start, type Copy, type Example, type ProductPage} from './content';
@@ -16,12 +17,16 @@ function CopyCommand({command, ja}: {command: string; ja: boolean}) {
 
   return (
     <div className={styles.command} style={{'--characters': command.length} as CSSProperties}>
-      <span aria-hidden="true">$</span><code aria-label={command}><span aria-hidden="true">{command}</span></code>
+      <span aria-hidden="true">$</span><code><span>{command}</span></code>
       <button type="button" onClick={copy} aria-label={ja ? 'インストールコマンドをコピー' : '설치 명령 복사'}>
-        <span className={styles.copyIcon} aria-live="polite">
+        <span className={styles.copyIcon} aria-hidden="true">
           {status === 'done' ? '✓' : status === 'failed' ? (ja ? 'コピー失敗' : '복사 실패') : '⧉'}
         </span>
       </button>
+      <output className={styles.visuallyHidden}>
+        {status === 'done' && (ja ? 'コピーしました' : '복사했습니다')}
+        {status === 'failed' && (ja ? 'コピー失敗' : '복사 실패')}
+      </output>
     </div>
   );
 }
@@ -73,8 +78,10 @@ export default function AiLanding({page, renderDemo}: {
     </div>
   );
 
+  const title = ja ? page.name : `${page.name} — ${page.topic}`;
   return (
-    <Layout title={ja ? page.name : `${page.name} — ${page.topic}`} description={description}>
+    <Layout title={title} description={description}>
+      <SocialCard title={title} description={description} product={page.id} alt={page.name} />
       <main className={styles.surface}>
         <div className={styles.frame}>
           <header className={styles.hero} data-product={page.id}>
