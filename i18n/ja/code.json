@@ -574,11 +574,11 @@
     "description": "The title of the tag list page"
   },
   "homepage.title": {
-    "message": "Laravel 日本語ドキュメント",
+    "message": "ララベル日本語ドキュメント",
     "description": "The title for the homepage"
   },
   "homepage.description": {
-    "message": "Laravel 日本語ドキュメント。Laravel PHP、Rust、Goの各フレームワークとInertiaを紹介し、インストールからルーティング、データベースまで案内します。",
+    "message": "ララベル日本語ドキュメント。PHP・Rust・Goフレームワークのインストール、ルーティング、データベースの使い方。InertiaとAI開発ツール。",
     "description": "The description for the homepage"
   },
   "homepage.imageAlt": {

@@ -33,12 +33,12 @@ export default function Home(): ReactNode {
 
   const title = translate({
     id: 'homepage.title',
-    message: 'Laravel 한국어 문서',
+    message: '라라벨 한국어 문서',
     description: 'The title for the homepage',
   });
   const description = translate({
     id: 'homepage.description',
-    message: '라라벨(Laravel) 한국어 문서입니다. PHP·Rust·Go 프레임워크의 설치와 라우팅, 데이터베이스 사용법을 살펴보고 Inertia와 AI 개발 도구를 알아보세요.',
+    message: '라라벨 한국어 문서. PHP·Rust·Go 프레임워크의 설치, 라우팅, 데이터베이스 사용법. Inertia와 AI 개발 도구.',
     description: 'The description for the homepage',
   });
   const imageAlt = translate({
