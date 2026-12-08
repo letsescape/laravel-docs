@@ -1,4 +1,4 @@
-import {agentStack, faq, github, numbers, guide, type ProductPage} from '@site/src/components/AiLanding/content';
+import {agentStack, faq, github, guide, type ProductPage} from '@site/src/components/AiLanding/content';
 
 export const mcp: ProductPage = {
   id: 'mcp',
@@ -15,7 +15,6 @@ export const mcp: ProductPage = {
       {title: 'Prompts', body: ['반복하는 작업을 위한 프롬프트를 등록합니다.', '繰り返し行う作業のためのプロンプトを登録します。']},
     ]},
     {id: 'mcp-examples', label: ['예제', '実装例'], title: ['PHP로 구현하는 MCP 서버', 'PHP で実装する MCP サーバー'], body: ['서버와 도구를 등록하고 프롬프트, 리소스, 테스트를 작성하는 예제를 살펴보세요.', 'サーバーとツールの登録、プロンプト、リソース、テストの実装例を確認できます。']},
-    {id: 'mcp-stats', label: numbers, title: ['Laravel MCP 오픈 소스 현황', 'Laravel MCP の開発状況'], stats: ['v1.3.0', '69', '885', '10']},
     {id: 'mcp-faq', label: 'FAQ', title: faq, questions: [
       {q: ["Laravel MCP는 무엇인가요?", "Laravel MCP とは？"], a: ["Laravel 앱을 Model Context Protocol 서버로 제공하는 공식 오픈 소스 패키지입니다.", "Laravel アプリを Model Context Protocol サーバーとして提供する公式オープンソースパッケージです。"]},
       {q: ["어떻게 시작하나요?", "始め方は？"], a: ["Composer로 laravel/mcp를 추가한 뒤 서버 클래스를 생성하고 MCP 라우트에 등록합니다.", "Composer で laravel/mcp を追加し、サーバークラスを作成して MCP のルートに登録します。"]},

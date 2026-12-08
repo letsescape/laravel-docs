@@ -1,4 +1,4 @@
-import {faq, github, numbers, guide, type ProductPage} from '@site/src/components/AiLanding/content';
+import {faq, github, guide, type ProductPage} from '@site/src/components/AiLanding/content';
 
 export const boost: ProductPage = {
   id: 'boost',
@@ -20,7 +20,6 @@ export const boost: ProductPage = {
       {title: 'read-log-entries', body: ['최근 애플리케이션 로그 확인', '最近のアプリケーションログを確認']},
       {title: 'browser-logs', body: ['브라우저 콘솔의 오류 조사', 'ブラウザーコンソールのエラーを調査']},
     ]},
-    {id: 'boost-stats', label: numbers, title: ['Laravel Boost 오픈 소스 현황', 'Laravel Boost の開発状況'], stats: ['v2.11.1', '150', '3,698', '9']},
     {id: 'boost-setup', label: ['설치', 'セットアップ'], title: ['두 가지 명령으로 준비하기', '2 つのコマンドで準備'], examples: [{name: 'Terminal', code: 'composer require laravel/boost --dev\nphp artisan boost:install'}]},
     {id: 'boost-faq', label: 'FAQ', title: faq, questions: [
       {q: ["Laravel Boost란 무엇인가요?", "Laravel Boost とは？"], a: ["코딩 에이전트가 해당 앱의 구조와 패키지를 이해할 수 있도록 MCP 도구, 지침, 스킬, 문서 검색을 제공합니다.", "コーディングエージェントが対象アプリの構造とパッケージを把握するための MCP ツール、ガイドライン、スキル、文書検索を提供します。"]},

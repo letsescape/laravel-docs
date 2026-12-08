@@ -1,4 +1,4 @@
-import {agentStack, faq, github, numbers, guide, type ProductPage} from '@site/src/components/AiLanding/content';
+import {agentStack, faq, github, guide, type ProductPage} from '@site/src/components/AiLanding/content';
 
 export const sdk: ProductPage = {
   id: 'sdk',
@@ -16,7 +16,6 @@ export const sdk: ProductPage = {
     {id: 'sdk-video', label: ['영상', '動画'], title: ['AI SDK로 구현하는 과정을 확인하세요.', 'AI SDK を使った実装を見る'], link: {label: ['YouTube에서 영상 보기', 'YouTube で動画を見る'], href: 'https://www.youtube.com/watch?v=8MJ7r6niTus'}},
     {id: 'sdk-agents-code', label: ['에이전트 코드', 'エージェントのコード'], title: ['작은 클래스로 만드는 전용 에이전트', '小さなクラスで専用エージェントを作る']},
     {id: 'sdk-multimodal', label: ['멀티모달 API', 'マルチモーダル API'], title: ['입력과 출력에 맞게 API 선택하기', '入出力に合った API を選ぶ']},
-    {id: 'sdk-stats', label: numbers, title: ['Laravel AI SDK 오픈 소스 현황', 'Laravel AI SDK の開発状況'], stats: ['v1.5.0', '176', '1,292', '14']},
     {id: 'sdk-faq', label: 'FAQ', title: faq, questions: [
       {q: ["Laravel AI SDK는 어떤 패키지인가요?", "Laravel AI SDK とは？"], a: ["모델 호출, 에이전트, 음성·이미지, 벡터 검색을 Laravel 프로젝트에 추가하는 공식 패키지입니다.", "モデルの呼び出し、エージェント、音声・画像、ベクトル検索を Laravel プロジェクトに追加する公式パッケージです。"]},
       {q: ["어떤 애플리케이션을 만들 수 있나요?", "どんなアプリを作れますか？"], a: ["문서 검색, 고객 지원 에이전트, 음성 전사, 이미지 생성처럼 여러 기능을 조합할 수 있습니다.", "文書検索、サポートエージェント、音声の文字起こし、画像生成などを組み合わせられます。"]},

@@ -39,6 +39,7 @@ for (const prefix of ['', '/ja']) {
   }
 
   test(`${locale} AI command copy reflects success, failure, and recovery`, async ({page}) => {
+    await page.emulateMedia({reducedMotion: 'reduce'});
     await page.addInitScript(() => {
       let attempts = 0;
       Object.defineProperty(navigator, 'clipboard', {
@@ -51,6 +52,7 @@ for (const prefix of ['', '/ja']) {
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const copy = page.getByRole('button', {name: locale === 'ko' ? '설치 명령 복사' : 'インストールコマンドをコピー'});
     const command = copy.locator('..');
+    const bounds = await command.boundingBox();
     await expect(command.getByRole('code')).toMatchAriaSnapshot('- code: composer require laravel/boost --dev');
     const success = locale === 'ko' ? '복사했습니다' : 'コピーしました';
     const failure = locale === 'ko' ? '복사 실패' : 'コピー失敗';
@@ -58,29 +60,18 @@ for (const prefix of ['', '/ja']) {
       await copy.click();
       await expect(copy).toHaveText(icon);
       await expect(command.getByRole('status')).toHaveText(message);
+      await expect(command.getByRole('status')).toHaveCSS('clip-path', 'inset(50%)');
+      expect(await command.boundingBox()).toEqual(bounds);
     }
     await expect(copy).toHaveText('⧉');
   });
 
-  test(`${locale} AI landing FAQ and rolling statistics fit a narrow screen`, async ({page}) => {
+  test(`${locale} AI landing FAQ fits a narrow screen`, async ({page}) => {
     await page.setViewportSize({width: 320, height: 844});
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto(`${prefix}/php/ai/boost/`);
     await expect(page).toHaveTitle(locale === 'ko' ? /Laravel Boost.*코딩 에이전트/ : 'Laravel Boost | Laravel');
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
-    const stats = page.locator('#boost-stats dl');
-    await stats.scrollIntoViewIfNeeded();
-    await expect(stats).toHaveAttribute('data-visible', 'true');
-    for (const metric of await stats.locator('dd').all()) {
-      const value = await metric.locator(':scope > span:first-child').innerText();
-      const digits = metric.locator(':scope > [aria-hidden] > span');
-      await expect(digits).toHaveCount(Array.from(value).length);
-      expect(await digits.evaluateAll(chars => chars.map(char => {
-        const box = char.getBoundingClientRect();
-        const visible = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
-        return visible && char.contains(visible) ? visible.textContent : null;
-      }).join(''))).toBe(value);
-    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     const questions = page.locator('#boost-faq').getByRole('button');
     await questions.nth(0).click();

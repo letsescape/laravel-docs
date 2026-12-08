@@ -34,6 +34,7 @@
 .command button:hover { background: #ebeae6; color: var(--ai-ink); }
 .command > span:first-child, .kicker { color: var(--ai-accent); }
 .copyIcon { font-size: 1rem; }
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .columns { border-top: 1px solid var(--ai-line); }
 .sidebar { display: none; border-inline-end: 1px solid var(--ai-line); padding: 5rem 2rem; }
 .sidebar > div { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
@@ -45,7 +46,7 @@
 .section h2 { margin: 0; max-width: 45rem; font-size: 1.5rem; line-height: 1.3; letter-spacing: -.035em; }
 .section > p { margin-top: .65rem; }
 .kicker { margin-bottom: .8rem; font-size: .85rem; font-weight: 500; }
-.section .actions, .examples, .cards, .stats, .faq, .related { margin-top: 2rem; }
+.section .actions, .examples, .cards, .faq, .related { margin-top: 2rem; }
 .surface a:focus-visible, .surface button:focus-visible { outline: 2px solid var(--ai-accent); outline-offset: 2px; }
 .examples { border: 1px solid var(--ai-line); background: #f7f6f3; }
 .files { display: flex; overflow-x: auto; border-bottom: 1px solid var(--ai-line); }
@@ -53,14 +54,11 @@
 .files button { border: 0; border-right: 1px solid var(--ai-line); background: transparent; cursor: pointer; }
 .files button[aria-pressed=true] { color: var(--ai-ink); box-shadow: inset 0 -2px var(--ai-accent); }
 .examples pre { background: transparent; margin: 0; padding: 1.15rem; font: .86rem/1.75 var(--ifm-font-family-monospace); color: var(--ai-ink); overflow-x: auto; }
-.cards, .stats, .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1px; outline: 1px solid var(--ai-line); background: var(--ai-line); }
-.cards > *, .stats > *, .related > * { padding: 1.25rem; background: var(--ai-paper); }
+.cards, .related { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1px; outline: 1px solid var(--ai-line); background: var(--ai-line); }
+.cards > *, .related > * { padding: 1.25rem; background: var(--ai-paper); }
 .cards h3 { font-size: 1.02rem; margin: 0 0 .4rem; }
 .cards p, .faq p { color: var(--ai-muted); margin: 0; overflow-wrap: anywhere; }
 .cards p { font-size: .88rem; }
-.stats > div { display: flex; flex-direction: column-reverse; }
-.stats dd { margin: 0; font-size: 1.7rem; font-weight: 550; letter-spacing: -.04em; }
-.stats dt, .section > small { color: var(--ai-muted); font-size: .78rem; }
 .inlineLink { display: inline-block; margin-top: 1.25rem; }
 .surface .inlineLink, .surface .related a { color: var(--ai-ink); text-decoration: none; }
 .inlineLink:hover { text-decoration: underline; }
@@ -75,13 +73,6 @@
 .answer[inert] { grid-template-rows: 0fr; opacity: 0; }
 .answer > div { min-height: 0; overflow: hidden; }
 .answer p { margin: 0; padding: 0 0 1.5rem; font-size: .9375rem; }
-.stats dd { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1; }
-.stats dt { margin-top: .5rem; }
-.digits { display: inline-flex; font-variant-numeric: tabular-nums; }
-.digit, .digit > span > span { display: block; height: 1em; line-height: 1; }
-.digit { overflow: hidden; }
-.digit > span { display: block; transform: translateY(var(--digit-offset)); }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .surface:lang(ja) { word-break: normal; line-break: strict; }
 @media (hover: hover) and (min-width: 640px) {
   .faq:has(.question:hover button[aria-expanded=false]) .question:not(:hover) button[aria-expanded=false] { color: #777671; }
@@ -92,8 +83,6 @@
   .actions a { min-height: 3rem; }
   .heroActions .command { display: none; }
   .cards { grid-template-columns: 1fr; }
-  .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .stats > div { padding: 1rem .65rem; }
 }
 @media (min-width: 640px) {
   .hero { padding-block: 6rem 4rem; }
@@ -129,7 +118,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .heroInner { animation: arrive .42s ease-out both; }
   .command code span { animation: typeCommand 1.35s steps(var(--characters)) .4s both, caret 1s step-end infinite; }
-  .stats[data-visible=true] .digit > span { animation: rollDigit 1.2s cubic-bezier(.2,.65,.2,1) var(--digit-delay) both; }
 }
 @media (prefers-reduced-motion: reduce) {
   .question button, .answer, .chevron, .primary span { transition: none; }
@@ -137,4 +125,3 @@
 @keyframes arrive { from { opacity: 0; filter: blur(5px); transform: translateY(5%); } }
 @keyframes typeCommand { from { width: 0; } to { width: calc(var(--characters)*1ch); } }
 @keyframes caret { 50% { border-color: transparent; } }
-@keyframes rollDigit { from { transform: translateY(0); } to { transform: translateY(var(--digit-offset)); } }
