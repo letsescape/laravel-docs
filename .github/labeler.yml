@@ -1,0 +1,44 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.md'
+          - 'docs/**'
+          - 'content/**'
+
+site:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'src/**'
+          - 'static/**'
+          - 'docusaurus.config.*'
+          - 'sidebars.*'
+          - 'tsconfig.json'
+          - 'Dockerfile'
+          - 'docker-compose.yml'
+          - 'CNAME'
+
+sync:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'content-sync/**'
+          - 'Dockerfile.translate'
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'tests/**'
+          - 'src/**/*.test.mjs'
+          - 'playwright.config.*'
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'package{,-lock}.json'
+          - 'content-sync/{pyproject.toml,uv.lock}'
+          - '.github/dependabot.yml'
+
+github_actions:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/workflows/**'
+          - '.github/labeler.yml'
