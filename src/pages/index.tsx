@@ -4,8 +4,8 @@ import {translate} from '@docusaurus/Translate';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import SocialCard from '@site/src/components/SocialCard';
-import koreanHomepage from '@site/i18n/ko/homepage.json';
-import japaneseHomepage from '@site/i18n/ja/homepage.json';
+import koreanHomepage from '@site/src/i18n/ko/homepage.json';
+import japaneseHomepage from '@site/src/i18n/ja/homepage.json';
 
 import HeroSection from '@site/src/components/Homepage/HeroSection';
 import FrameworkSection from '@site/src/components/Homepage/FrameworkSection';

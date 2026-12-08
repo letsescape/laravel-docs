@@ -10,18 +10,14 @@ ENV DOCUSAURUS_SITEMAP_LASTMOD=0
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
-COPY docusaurus.config.ts sidebars.ts tsconfig.json versions.json ./
-COPY docs ./docs
-COPY i18n ./i18n
+COPY docusaurus.config.ts tsconfig.json ./
 COPY src ./src
 COPY static ./static
-COPY translation-sync/stale-links.json ./translation-sync/stale-links.json
-COPY translation-sync/sync/verification/anchors.py ./translation-sync/sync/verification/anchors.py
-COPY versioned_docs ./versioned_docs
-COPY versioned_sidebars ./versioned_sidebars
-RUN --mount=type=bind,target=/source \
-    for path in /source/rust_version* /source/go_version*; do \
-        if [ -e "$path" ]; then cp -R "$path" ./; fi; \
-    done
+COPY content-sync/stale-links.json ./content-sync/stale-links.json
+COPY content-sync/tools/anchors.py ./content-sync/tools/anchors.py
+COPY content/translations ./content/translations
+COPY content/sources/docs ./content/sources/docs
+COPY content/sidebars ./content/sidebars
+COPY content/versions ./content/versions
 
 CMD ["npm", "run", "build"]

@@ -10,7 +10,7 @@ export function upstreamDocLink({siteDir, filePath, url}) {
   if (!source || source.framework === 'php' || !target) return undefined;
   const {framework, version, id} = source;
   const slug = path.posix.join(path.posix.dirname(id), target[1]);
-  const original = path.join(siteDir, 'i18n', 'en', `docusaurus-plugin-content-docs-${framework}`, `version-${version}`, slug + '.md');
+  const original = path.resolve(siteDir, '../..', 'content/sources/docs', framework, version, slug + '.md');
   if (!existsSync(original)) return undefined;
   return `https://laravel.com/${framework}/docs/${version}/${slug}${target[2] ?? ''}`;
 }
