@@ -40,11 +40,18 @@ Laravel の機能フラグは、ユーザー、チーム、アプリケーショ
 <!-- By default, Laravel persists feature values in your database so every server agrees on each user's flag state and values survive deployments. Configure feature storage with these environment variables: -->
 デフォルトでは、Laravel は機能の値をデータベースに永続化します。これにより、すべてのサーバーで各ユーザーのフラグ状態が一致し、デプロイ後も値が保持されます。次の環境変数で機能ストレージを設定します。
 
+<!--
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FEATURE_STORE` | `database` | `database`, `memory`, or the name of a [custom store](#custom-stores). |
+| `DB_FEATURE_CONNECTION` | Default connection | Database connection used by the `database` store. |
+| `DB_FEATURE_TABLE` | `features` | Table name used by the `database` store. |
+-->
 | 変数 | デフォルト | 用途 |
 | --- | --- | --- |
-| `FEATURE_STORE` | `database` | `database`、`memory`、または [custom store](#custom-stores) の名前。 |
-| `DB_FEATURE_CONNECTION` | デフォルト接続 | `database` ストアが使用するデータベース接続。 |
-| `DB_FEATURE_TABLE` | `features` | `database` ストアが使用するテーブル名。 |
+| `FEATURE_STORE` | `database` | `database`、`memory`、または[custom store](#custom-stores)の名前。 |
+| `DB_FEATURE_CONNECTION` | デフォルトの接続 | `database`ストアが使用するデータベース接続。 |
+| `DB_FEATURE_TABLE` | `features` | `database`ストアで使用されるテーブル名。 |
 
 <!-- The `memory` store keeps resolved values in each process's memory and discards them on restart. It is ideal for local development and tests, and is used automatically when your application has no database configured. -->
 `memory` ストアは解決した値を各プロセスのメモリに保持し、再起動時に破棄します。ローカル開発やテストに適しており、アプリケーションにデータベースが設定されていない場合は自動的に使われます。
@@ -61,8 +68,8 @@ Laravel の機能フラグは、ユーザー、チーム、アプリケーショ
 laravel::feature::table!();
 ```
 
-<!-- If you'd like to customize the table, such as using a different table name or adding a column, replace the macro with the migration it stands for and edit it: -->
-別のテーブル名を使う、カラムを追加するなどのカスタマイズを行うには、マクロをその展開先のマイグレーションに置き換えて編集します。
+<!-- If you'd like to customize the table (using a different table name or adding a column, for example), replace the macro with the migration it stands for and edit it: -->
+テーブルをカスタマイズしたい場合（たとえば、別のテーブル名を使う、カラムを追加するなど）は、マクロを、それが表すマイグレーションに置き換えて編集してください。
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
@@ -111,8 +118,12 @@ pub fn new_api(user: &User) -> bool {
 <!-- `#[flag]` generates a unit struct with the same name as the function, which you pass when checking the feature. Misspelling a feature name fails at compile time. -->
 `#[flag]` は関数と同名のユニット構造体を生成し、機能のチェック時に渡します。機能名を誤るとコンパイル時にエラーになります。
 
+<!--
 > [!NOTE]
-> `#[flag]` は関数名でユニット構造体を定義するため、`let new_api = user.features().active(new_api).await?` はコンパイルできません。Rust が `let` パターン内の `new_api` を構造体として扱うためです。代わりにモジュールをインポートし、`features::new_api` として参照してください。
+> Because `#[flag]` defines a unit struct with the function's name, writing `let new_api = user.features().active(new_api).await?` will not compile because Rust treats `new_api` in the `let` pattern as the struct. Import the module instead and reference `features::new_api`.
+-->
+> [!NOTE]
+> `#[flag]` は関数と同じ名前のユニット構造体を定義するため、`let new_api = user.features().active(new_api).await?` と書くとコンパイルできません。Rust が `let` パターン内の `new_api` をその構造体として扱うためです。代わりにモジュールをインポートし、`features::new_api` を参照してください。
 
 <a name="stored-names"></a>
 <!-- ### Stored names -->
@@ -132,8 +143,8 @@ pub fn new_servers_api(user: &User) -> bool {
 }
 ```
 
-<!-- You can also use `name` to give a flag a cleaner identifier for templates or admin pages, such as `purchase-button`. -->
-`name` を使うと、`purchase-button` など、テンプレートや管理画面で扱いやすい識別子も指定できます。
+<!-- You can also use `name` to give a flag a cleaner identifier for templates or admin pages (`purchase-button`, for example). -->
+`name` を使って、テンプレートや管理ページ向けに、よりわかりやすい識別子（たとえば `purchase-button`）をフラグに付けることもできます。
 
 <a name="services-and-config"></a>
 <!-- ### Async features, services, and config -->
@@ -169,8 +180,8 @@ pub async fn new_editor(user: &User) -> laravel::Result<bool> {
 <!-- ## Rich values -->
 ## Rich values
 
-<!-- Not every feature is a simple boolean. For multi-variant experiments (such as testing three colors for a "Buy now" button), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`: -->
-すべての機能が単純な真偽値とは限りません。「今すぐ購入」ボタンの三色を試すような複数バリエーションの実験では `Option<T>` を返します。`Some(value)` はそのバリエーションで有効、`None` は無効を表します。値の型は `Serialize`、`Deserialize`、`Clone` を実装する必要があります。
+<!-- Not every feature is a simple boolean. For multi-variant experiments (testing three colors for a "Buy now" button, for example), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`: -->
+すべての機能が単純な真偽値で表されるわけではありません。複数のバリエーションを使う実験（たとえば、「今すぐ購入」ボタンで3色をテストする場合）では、`Option<T>` を返します。`Some(value)` はそのバリエーションで有効、`None` は無効を表します。値の型は `Serialize`、`Deserialize`、`Clone` を実装する必要があります。
 
 ```rust
 use laravel::feature::flag;
@@ -196,15 +207,15 @@ pub fn purchase_button(user: &User) -> Option<ButtonColor> {
 }
 ```
 
-<!-- Laravel stores rich values as JSON, such as `"seafoam-green"`. If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result. -->
-Laravel は複合的な値を `"seafoam-green"` などの JSON として保存します。列挙型のバリアントを削除した場合など、保存値を期待する型にデシリアライズできなくなると、フラグ関数を再実行して新しい結果を保存します。
+<!-- Laravel stores rich values as JSON (`"seafoam-green"`). If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result. -->
+Laravel はリッチな値を JSON（`"seafoam-green"`）として保存します。保存された値を期待される型にデシリアライズできなくなった場合（たとえば、列挙型のバリアントを削除した後）、Laravel はフラグ関数を再実行し、新しい結果を保存します。
 
 <a name="checking-features"></a>
 <!-- ## Checking features -->
 ## Checking features
 
-<!-- Every check pairs a feature with a scope, such as a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`. -->
-各チェックは、機能とユーザーやチームなどのスコープを組み合わせます。スコープで `.features()` を呼び、その後に `active` または `value` を呼びます。このメソッドは prelude の `HasFeatures` トレイトが提供します。
+<!-- Every check pairs a feature with a scope, like a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`. -->
+各チェックでは、機能をユーザーやチームなどのスコープと組み合わせます。スコープに対して `.features()`（prelude 内の `HasFeatures` トレイトが提供）を呼び出し、続いて `active` または `value` を呼び出します。
 
 <a name="users"></a>
 <!-- ### Users -->
@@ -264,11 +275,11 @@ impl HasFeatures for Team {
 }
 ```
 
-<!-- Use a short, permanent scope kind such as `"Team"`. Changing the scope kind orphans previously stored values for that type. -->
-`"Team"` のように短く永続的なスコープ種別を使ってください。種別を変更すると、その型で保存済みの値が参照されなくなります。
+<!-- Use a short, permanent scope kind like `"Team"`. Changing the scope kind orphans previously stored values for that type. -->
+`"Team"` のような、短く、将来も変更しないスコープ種別を使ってください。スコープ種別を変更すると、その型について以前に保存された値は関連付けを失います。
 
 <!-- A team-scoped flag function takes `&Team`. For example, this flag enables a new billing page for teams with 50 or more seats plus 1% of smaller teams: -->
-チームスコープのフラグ関数は `&Team` を受け取ります。次のフラグは、席数が 50 以上のチームと、それより小さいチームの 1% に新しい課金ページを有効化します。
+チームをスコープとするフラグ関数は `&Team` を受け取ります。たとえば、このフラグは、シート数が 50 以上のチームに加え、それより小規模なチームの 1% に対して、新しい請求ページを有効にします。
 
 ```rust
 use laravel::feature::flag;
@@ -340,8 +351,8 @@ pub async fn home(auth: Auth<User>) -> laravel::Result<Response> {
 <!-- ### Application-wide features -->
 ### Application-wide features
 
-<!-- When a feature has a single value for everyone, such as a scheduled maintenance banner, define a `#[flag]` function with no scope parameter: -->
-予定されたメンテナンスのバナーなど、全員で一つの値を使う機能には、スコープ引数のない `#[flag]` 関数を定義します。
+<!-- When a feature has a single value for everyone (a scheduled maintenance banner, for example), define a `#[flag]` function with no scope parameter: -->
+機能がすべてのユーザーに対して単一の値を持つ場合（定期メンテナンスのバナーなど）は、スコープパラメーターを持たない `#[flag]` 関数を定義します。
 
 ```rust
 use laravel::feature::flag;
@@ -457,15 +468,19 @@ use laravel::feature::ShareFeatures;
 {% endif %}
 ```
 
+<!--
 > [!WARNING]
-> UI 上のリンクやボタンを隠しても、その先のルートは保護されません。必ずルートのハンドラーで機能をチェックするか、[`RequireFeature`](#middleware) で保護してください。
+> Hiding a link or button in the UI does not protect the route behind it. Always check the feature in the route's handler or guard it with [`RequireFeature`](#middleware).
+-->
+> [!WARNING]
+> UI でリンクやボタンを非表示にしても、その背後にあるルートは保護されません。必ずルートのハンドラーで機能をチェックするか、[`RequireFeature`](#middleware) でルートを保護してください。
 
 <a name="eager-loading"></a>
 <!-- ### Eager loading -->
 ### Eager loading
 
-<!-- When rendering a list of scopes (such as a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query: -->
-チーム一覧のようにスコープのリストを描画して各機能をチェックする際、一件ずつ問い合わせるとストアに N+1 の検索が発生します。ループの前に `feature::load` を呼び、全スコープの値を一回のクエリで取得します。
+<!-- When rendering a list of scopes (like a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query: -->
+スコープの一覧（チームのテーブルなど）をレンダリングし、それぞれの機能をチェックする際に、1 件ずつクエリを実行すると、ストアに対して N+1 の検索が発生します。ループの前に `feature::load` を呼び出して、すべてのスコープの値を単一のクエリで取得します。
 
 ```rust
 use laravel::feature;
@@ -499,8 +514,8 @@ user.features().deactivate(features::new_api).await?;
 user.features().forget(features::purchase_button).await?;
 ```
 
-<!-- Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions such as `feature::deactivate(features::maintenance_banner).await?`. -->
-真偽値のフラグには `activate`、複合値のフラグには `activate_with` を使います。`forget` は保存行を削除し、次のチェックでフラグ関数を再実行させます。アプリケーション全体の機能には、`feature::deactivate(features::maintenance_banner).await?` など対応するトップレベル関数を呼びます。
+<!-- Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions, like `feature::deactivate(features::maintenance_banner).await?`. -->
+ブール値のフラグには `activate` を、リッチな値を持つフラグには `activate_with` を使用します。`forget` を呼び出すと保存された行が削除されるため、次回のチェック時にフラグ関数が再実行されます。アプリケーション全体の機能には、`feature::deactivate(features::maintenance_banner).await?` などの対応するトップレベル関数を呼び出します。
 
 <a name="every-scope-at-once"></a>
 <!-- ### Every scope at once -->
@@ -582,8 +597,8 @@ pub async fn update(
 }
 ```
 
-<!-- The JSON value must deserialize into the flag's expected type (such as `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
-JSON 値は、`ButtonColor::SeafoamGreen` に対する `"seafoam-green"` のように、フラグが期待する型へデシリアライズできなければなりません。不正な JSON 値はストアを変更せず、フラグ名を含む `422` レスポンスを返します。定義済みの全フラグを列挙するには `feature::defined()` を呼びます。
+<!-- The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
+JSON 値は、フラグが期待する型（`ButtonColor::SeafoamGreen` の場合は `"seafoam-green"`）にデシリアライズできる必要があります。無効な JSON 値の場合、ストアを変更せずに、フラグ名を示す `422` レスポンスが返されます。アプリケーションで定義されているすべてのフラグを一覧表示するには、`feature::defined()` を呼び出します。
 
 <a name="custom-stores"></a>
 <!-- ## Custom stores -->
@@ -649,8 +664,8 @@ impl FeatureStore for RedisFeatureStore {
 }
 ```
 
-<!-- `add` must check and insert atomically (such as an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`. -->
-`add` は、ユニークキー競合を無視する挿入などを使い、チェックと挿入をアトミックに行う必要があります。これにより、並行した初回チェックが一つの値に一致します。リモートの機能フラグサービスを使うストアでは `defined_for` も実装でき、Rust で未宣言のフラグを公開できます。呼び出し側は `user.features().find(name)` で検索できます。
+<!-- `add` must check and insert atomically (for example, an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`. -->
+`add` は、同時に行われる初回チェックで同じ値が得られるように、チェックと挿入をアトミックに実行する必要があります（たとえば、一意キーの競合を無視する挿入）。リモートの機能フラグサービスを利用するストアは、`defined_for` を実装して、Rust で宣言されていないフラグを公開することもできます。呼び出し側は、`user.features().find(name)` を通じてこれらのフラグを検索できます。
 
 <!-- Register your custom store in `src/app.rs` inside `with_services`, then select it with `FEATURE_STORE=redis`: -->
 `src/app.rs` の `with_services` 内でカスタムストアを登録し、`FEATURE_STORE=redis` で選択します。
@@ -691,8 +706,8 @@ async fn the_new_api_lists_servers(app: Application) {
 }
 ```
 
-<!-- To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (such as `&User`): -->
-スコープごとに異なる値を返すには、`&User` などフラグのスコープ引数を受け取るクロージャーを渡して `feature::fake_using` を呼びます。
+<!-- To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (`&User`): -->
+スコープごとに異なる値を返すには、フラグのスコープパラメーター（`&User`）を受け取るクロージャーを指定して `feature::fake_using` を呼び出します。
 
 ```rust
 feature::fake_using(features::new_api, |user| user.id == 1);

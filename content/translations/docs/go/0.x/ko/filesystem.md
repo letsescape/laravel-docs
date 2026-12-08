@@ -37,14 +37,21 @@
 <!-- Files live on named disks, and each disk is either a directory on your server or a bucket in S3-compatible storage. The `FILESYSTEM_DISK` environment variable names the default disk, which the `storage` package's functions use. Laravel defines three disks for you: -->
 파일은 이름이 있는 디스크에 저장되며, 각 디스크는 서버의 디렉터리이거나 S3 호환 스토리지의 버킷입니다. `FILESYSTEM_DISK` 환경 변수는 `storage` 패키지 함수가 사용하는 기본 디스크의 이름을 지정합니다. Laravel은 다음 세 가지 디스크를 제공합니다.
 
-| 디스크 | 위치 | 접근 |
+<!--
+| Disk | Location | Access |
+| --- | --- | --- |
+| `local` | `storage/app/private` (the default disk). | Your handlers and [temporary URLs](#temporary-urls). |
+| `public` | `storage/app/public`. | Anyone, from `/storage`. |
+| `s3` | The bucket that the `AWS_*` variables configure, once you set `AWS_BUCKET`. | Whoever your bucket's policy allows. |
+-->
+| 디스크 | 위치 | 접근 권한 |
 | --- | --- | --- |
 | `local` | `storage/app/private`(기본 디스크). | 핸들러 및 [temporary URLs](#temporary-urls). |
-| `public` | `storage/app/public`. | 누구나 `/storage`에서 접근. |
-| `s3` | `AWS_BUCKET`을 설정하면 `AWS_*` 변수로 구성되는 버킷. | 버킷 정책이 허용하는 사용자. |
+| `public` | `storage/app/public`. | 누구나 `/storage`에서 접근 가능. |
+| `s3` | `AWS_BUCKET`를 설정하면 `AWS_*` 변수로 구성되는 버킷. | 버킷 정책에서 허용하는 모든 사용자. |
 
-<!-- Most applications only need these disks. To add another disk, such as a directory for documents, add it to `cfg.Filesystems.Disks` in the [`configure` function](configuration.md#changing-laravels-configuration) of your application's options, which Laravel runs for your application and its tests. A local disk's root is relative to your application's [base path](configuration.md#the-base-path): -->
-대부분의 애플리케이션에는 이 디스크만으로 충분합니다. 문서용 디렉터리 등 다른 디스크를 추가하려면 애플리케이션 옵션의 [`configure` function](configuration.md#changing-laravels-configuration)에서 `cfg.Filesystems.Disks`에 추가하세요. Laravel은 애플리케이션과 테스트를 위해 이 함수를 실행합니다. 로컬 디스크의 루트는 애플리케이션 [base path](configuration.md#the-base-path)를 기준으로 합니다.
+<!-- Most applications only need these disks. To add another disk (for example, a directory for documents), add it to `cfg.Filesystems.Disks` in the [`configure` function](configuration.md#changing-laravels-configuration) of your application's options, which Laravel runs for your application and its tests. A local disk's root is relative to your application's [base path](configuration.md#the-base-path): -->
+대부분의 애플리케이션에는 이 디스크들만 있으면 됩니다. 다른 디스크(예: 문서용 디렉터리)를 추가하려면 애플리케이션 옵션의 [`configure` function](configuration.md#changing-laravels-configuration)에 있는 `cfg.Filesystems.Disks`에 추가하세요. Laravel은 애플리케이션과 해당 테스트를 위해 이를 실행합니다. 로컬 디스크의 루트는 애플리케이션의 [base path](configuration.md#the-base-path)를 기준으로 하는 상대 경로입니다:
 
 ```go
 // bootstrap/app.go
@@ -71,11 +78,11 @@ func configure(cfg *config.Config, env *config.Env) {
 <!-- ### The public disk -->
 ### The public disk
 
-<!-- The `public` disk stores files that anyone may download, such as user avatars. Laravel serves its files at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
-`public` 디스크는 사용자 아바타처럼 누구나 다운로드할 수 있는 파일을 저장합니다. Laravel은 이 파일을 `/storage`에서 제공하므로, `avatars/1.png`에 저장한 파일은 `https://example.com/storage/avatars/1.png`에서 제공됩니다.
+<!-- The `public` disk stores files that anyone may download, like user avatars. Laravel serves its files at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
+`public` 디스크는 사용자 아바타처럼 누구나 다운로드할 수 있는 파일을 저장합니다. Laravel은 이 디스크의 파일을 `/storage`에서 제공하므로, `avatars/1.png`에 저장된 파일은 `https://example.com/storage/avatars/1.png`에서 제공됩니다.
 
 <!-- A local disk that you add isn't served over HTTP until you give it a `Mount`, the URL path that serves the disk's files. With only a mount, the disk's files download only through [temporary URLs](#temporary-urls). Set `Public` to let anyone download them directly: -->
-직접 추가한 로컬 디스크는 파일을 제공할 URL 경로인 `Mount`를 지정하기 전까지 HTTP로 제공되지 않습니다. 마운트만 지정하면 [temporary URLs](#temporary-urls)를 통해서만 파일을 다운로드할 수 있습니다. 누구나 직접 다운로드할 수 있게 하려면 `Public`을 설정하세요.
+추가한 로컬 디스크는 디스크의 파일을 제공하는 URL 경로인 `Mount`를 지정하기 전까지 HTTP로 제공되지 않습니다. 마운트만 지정하면 디스크의 파일은 [temporary URLs](#temporary-urls)를 통해서만 다운로드할 수 있습니다. 누구나 파일을 직접 다운로드할 수 있도록 하려면 `Public`를 설정하세요:
 
 ```go
 cfg.Filesystems.Disks["images"] = config.LocalDisk{
@@ -101,16 +108,16 @@ cfg.Filesystems.Disks["documents"] = config.LocalDisk{
 ### Laravel Cloud Object Storage
 
 <!-- When you deploy to [Laravel Cloud](https://laravel.com/cloud), keep uploaded and generated files in [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) buckets rather than on the server's disk, because each deploy starts with a fresh disk and your instances don't share one. Laravel Cloud Object Storage works out of the box, with no AWS SDK to install. -->
-[Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 업로드하거나 생성한 파일을 서버 디스크 대신 [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) 버킷에 보관하세요. 배포할 때마다 새 디스크로 시작하며, 인스턴스 간에 디스크를 공유하지 않기 때문입니다. Laravel Cloud Object Storage는 AWS SDK를 설치하지 않고 바로 사용할 수 있습니다.
+[Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 업로드한 파일과 생성한 파일을 서버 디스크 대신 [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) 버킷에 보관하세요. 배포할 때마다 새 디스크로 시작하며 인스턴스 간에 디스크를 공유하지 않기 때문입니다. Laravel Cloud Object Storage는 AWS SDK를 설치할 필요 없이 바로 사용할 수 있습니다.
 
-<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel adds a disk for the bucket under the disk name you chose. That disk replaces any built-in disk with the same name, such as `local` or `public`, so your application may use local disks in development and Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, the `storage` package's functions use that bucket. -->
-Laravel Cloud 대시보드에서 환경에 버킷을 연결하면 Laravel은 선택한 디스크 이름으로 해당 버킷의 디스크를 추가합니다. 이 디스크는 `local`이나 `public`처럼 이름이 같은 기본 제공 디스크를 대체합니다. 따라서 코드를 바꾸지 않고 개발 환경에서는 로컬 디스크를, 운영 환경에서는 Cloud 버킷을 사용할 수 있습니다. 대시보드에서 버킷을 환경의 기본 디스크로 지정하면 `storage` 패키지 함수가 해당 버킷을 사용합니다.
+<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel adds a disk for the bucket under the disk name you chose. That disk replaces any built-in disk with the same name (`local` or `public`, for example), so your application may use local disks in development and Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, the `storage` package's functions use that bucket. -->
+Laravel Cloud 대시보드에서 환경에 버킷을 연결하면 Laravel은 선택한 디스크 이름으로 해당 버킷의 디스크를 추가합니다. 이 디스크는 이름이 같은 내장 디스크(예: `local` 또는 `public`)를 대체하므로, 코드를 변경하지 않고도 개발 환경에서는 로컬 디스크를, 프로덕션 환경에서는 Cloud 버킷을 사용할 수 있습니다. 대시보드에서 버킷을 환경의 기본 디스크로 지정하면 `storage` 패키지의 함수는 해당 버킷을 사용합니다.
 
 <!-- A bucket's visibility applies to all of its files. Files in a public bucket have [public URLs](#file-urls) on the bucket's public domain, while files in a private bucket download only through [temporary URLs](#temporary-urls), which last up to seven days. If your application stores both public and private files, attach a private bucket as the default disk and a public bucket named `public`. -->
-버킷의 공개 설정은 모든 파일에 적용됩니다. 공개 버킷의 파일에는 버킷 공개 도메인의 [public URLs](#file-urls)가 있습니다. 비공개 버킷의 파일은 최대 7일간 유효한 [temporary URLs](#temporary-urls)로만 다운로드할 수 있습니다. 공개 파일과 비공개 파일을 모두 저장하는 애플리케이션이라면 비공개 버킷을 기본 디스크로 연결하고, 공개 버킷은 `public`이라는 이름으로 연결하세요.
+버킷의 공개 여부는 버킷의 모든 파일에 적용됩니다. 공개 버킷의 파일에는 버킷의 공개 도메인에 [public URLs](#file-urls)가 있는 반면, 비공개 버킷의 파일은 최대 7일간 유효한 [temporary URLs](#temporary-urls)를 통해서만 다운로드할 수 있습니다. 애플리케이션이 공개 파일과 비공개 파일을 모두 저장한다면 비공개 버킷을 기본 디스크로 연결하고, 이름이 `public`인 공개 버킷을 연결하세요.
 
-<!-- To reach a Laravel Cloud bucket from outside Laravel Cloud, such as during local development, add a `config.CloudDisk` in your `configure` function with the bucket's name, endpoint, and access keys from the dashboard. Leave out `URL` for a private bucket: -->
-로컬 개발처럼 Laravel Cloud 외부에서 Laravel Cloud 버킷에 접근하려면 대시보드의 버킷 이름, 엔드포인트, 액세스 키로 `configure` 함수에 `config.CloudDisk`를 추가하세요. 비공개 버킷은 `URL`을 생략하세요.
+<!-- To reach a Laravel Cloud bucket from outside Laravel Cloud (during local development, for instance), add a `config.CloudDisk` in your `configure` function with the bucket's name, endpoint, and access keys from the dashboard. Leave out `URL` for a private bucket: -->
+Laravel Cloud 외부에서(예: 로컬 개발 중에) Laravel Cloud 버킷에 접근하려면 대시보드에 있는 버킷 이름, 엔드포인트, 액세스 키를 사용하여 `configure` 함수에 `config.CloudDisk`를 추가하세요. 비공개 버킷의 경우 `URL`를 생략하세요:
 
 ```go
 cfg.Filesystems.Disks["avatars"] = config.CloudDisk{
@@ -128,8 +135,8 @@ cfg.Filesystems.Disks["avatars"] = config.CloudDisk{
 <!-- ### S3-compatible disks -->
 ### S3-compatible disks
 
-<!-- To store files in Amazon S3 or another S3-compatible object store, set the `AWS_*` variables in your `.env` file. Setting `AWS_BUCKET` adds the `s3` disk, and Laravel signs its requests to S3 itself, so there's no AWS SDK to install. If you leave out the access key and secret, Laravel finds [credentials](#aws-credentials) the way the AWS command line tool does, such as from an EC2 or ECS IAM role: -->
-Amazon S3나 다른 S3 호환 객체 스토리지에 파일을 저장하려면 `.env` 파일에서 `AWS_*` 변수를 설정하세요. `AWS_BUCKET`을 설정하면 `s3` 디스크가 추가됩니다. Laravel이 S3 요청에 직접 서명하므로 AWS SDK를 설치할 필요가 없습니다. 액세스 키와 시크릿을 생략하면 Laravel은 AWS 명령줄 도구처럼 EC2 또는 ECS IAM 역할 등에서 [credentials](#aws-credentials)를 찾습니다.
+<!-- To store files in Amazon S3 or another S3-compatible object store, set the `AWS_*` variables in your `.env` file. Setting `AWS_BUCKET` adds the `s3` disk, and Laravel signs its requests to S3 itself, so there's no AWS SDK to install. If you leave out the access key and secret, Laravel finds [credentials](#aws-credentials) the way the AWS command line tool does, including from an EC2 or ECS IAM role: -->
+Amazon S3 또는 다른 S3 호환 객체 스토리지에 파일을 저장하려면 `.env` 파일에 `AWS_*` 변수를 설정하세요. `AWS_BUCKET`를 설정하면 `s3` 디스크가 추가되며, Laravel이 S3로 보내는 요청에 직접 서명하므로 AWS SDK를 설치할 필요가 없습니다. 액세스 키와 시크릿을 생략하면 Laravel은 EC2 또는 ECS IAM 역할에서 가져오는 방식을 포함하여 AWS 명령줄 도구와 같은 방식으로 [credentials](#aws-credentials)를 찾습니다:
 
 ```ini
 FILESYSTEM_DISK=s3
@@ -140,8 +147,8 @@ AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=your-bucket
 ```
 
-<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers such as MinIO that require path-style URLs. For Cloudflare R2, also set `AWS_DEFAULT_REGION` to `auto`: -->
-`s3` 디스크는 Cloudflare R2, DigitalOcean Spaces, MinIO를 포함한 모든 S3 호환 서비스와 함께 사용할 수 있습니다. `AWS_ENDPOINT`를 프로바이더의 엔드포인트로 설정하고, MinIO처럼 경로 방식 URL이 필요한 프로바이더에서는 `AWS_USE_PATH_STYLE_ENDPOINT`를 활성화하세요. Cloudflare R2에서는 `AWS_DEFAULT_REGION`도 `auto`로 설정하세요.
+<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers like MinIO that require path-style URLs. For Cloudflare R2, also set `AWS_DEFAULT_REGION` to `auto`: -->
+`s3` 디스크는 Cloudflare R2, DigitalOcean Spaces, MinIO를 비롯한 모든 S3 호환 서비스에서 작동합니다. `AWS_ENDPOINT`을 프로바이더의 엔드포인트로 설정하고, MinIO처럼 경로 스타일 URL이 필요한 프로바이더의 경우 `AWS_USE_PATH_STYLE_ENDPOINT`를 활성화하세요. Cloudflare R2의 경우 `AWS_DEFAULT_REGION`도 `auto`로 설정하세요:
 
 ```ini
 AWS_ENDPOINT=https://objects.example.com
@@ -149,11 +156,11 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 AWS_URL=https://cdn.example.com
 ```
 
-<!-- `AWS_URL` sets the start of the disk's [public file URLs](#file-urls), such as your CDN's domain. Your bucket's policy controls whether its files are publicly readable. Laravel never changes a file's permissions, so a public URL to a file in a private bucket doesn't expose the file. -->
-`AWS_URL`은 CDN 도메인처럼 디스크의 [public file URLs](#file-urls)에 사용할 시작 부분을 설정합니다. 파일의 공개 읽기 가능 여부는 버킷 정책이 제어합니다. Laravel은 파일 권한을 변경하지 않으므로, 비공개 버킷 파일의 공개 URL이 파일을 노출하지는 않습니다.
+<!-- `AWS_URL` sets the start of the disk's [public file URLs](#file-urls), like your CDN's domain. Your bucket's policy controls whether its files are publicly readable. Laravel never changes a file's permissions, so a public URL to a file in a private bucket doesn't expose the file. -->
+`AWS_URL`은 CDN 도메인처럼 디스크의 [public file URLs](#file-urls) 앞부분을 설정합니다. 버킷 정책에 따라 파일을 공개적으로 읽을 수 있는지가 결정됩니다. Laravel은 파일 권한을 절대 변경하지 않으므로, 비공개 버킷에 있는 파일의 공개 URL이 파일을 노출하지는 않습니다.
 
 <!-- To configure another S3 bucket, add a `config.S3Disk` in your `configure` function. You may also set `Credentials`, `Endpoint`, `PathStyle`, and `URL` to customize the disk: -->
-다른 S3 버킷을 구성하려면 `configure` 함수에 `config.S3Disk`를 추가하세요. `Credentials`, `Endpoint`, `PathStyle`, `URL`을 설정해 디스크를 맞춤 구성할 수도 있습니다.
+다른 S3 버킷을 구성하려면 `configure` 함수에 `config.S3Disk`을 추가하세요. `Credentials`, `Endpoint`, `PathStyle`, `URL`를 설정하여 디스크를 사용자 지정할 수도 있습니다:
 
 ```go
 cfg.Filesystems.Disks["documents"] = config.S3Disk{
@@ -234,17 +241,17 @@ err := storage.Use("s3").Put(r, "reports/monthly.csv", []byte("name,total\nTaylo
 ```
 
 <!-- Storage functions work anywhere your application runs, including handlers, [console commands](console.md), and [queued jobs](queues.md). Outside a handler, pass the `ctx` you received. Paths are relative to the disk's root, so `reports/monthly.csv` on the `local` disk maps to `storage/app/private/reports/monthly.csv`. A path that starts with `/` or contains a `..` segment fails with an error that matches `fs.ErrInvalid`. -->
-스토리지 함수는 핸들러, [console commands](console.md), [queued jobs](queues.md) 등 애플리케이션이 실행되는 모든 곳에서 사용할 수 있습니다. 핸들러 외부에서는 전달받은 `ctx`를 사용하세요. 경로는 디스크 루트를 기준으로 하므로 `local` 디스크의 `reports/monthly.csv`는 `storage/app/private/reports/monthly.csv`에 대응합니다. `/`로 시작하거나 `..` 세그먼트가 있는 경로는 `fs.ErrInvalid`와 일치하는 오류로 실패합니다.
+스토리지 함수는 핸들러, [console commands](console.md), [queued jobs](queues.md) 등 애플리케이션이 실행되는 모든 곳에서 작동합니다. 핸들러 외부에서는 전달받은 `ctx`를 전달하세요. 경로는 디스크 루트를 기준으로 한 상대 경로이므로, `local` 디스크의 `reports/monthly.csv`는 `storage/app/private/reports/monthly.csv`에 매핑됩니다. `/`로 시작하거나 `..` 세그먼트가 포함된 경로는 `fs.ErrInvalid`와 일치하는 오류와 함께 실패합니다.
 
-<!-- A few functions take a disk rather than a disk's name, such as `web.DiskDownload`. For those, `storage.From(ctx)` returns the default disk, and its `Disk` method returns another disk by name, as in `storage.From(r).Disk("public")`. -->
-`web.DiskDownload` 등 일부 함수는 디스크 이름 대신 디스크를 받습니다. 이 경우 `storage.From(ctx)`로 기본 디스크를 얻고, 해당 디스크의 `Disk` 메서드로 이름에 해당하는 다른 디스크를 얻으세요. 예를 들어 `storage.From(r).Disk("public")`처럼 사용합니다.
+<!-- A few functions take a disk rather than a disk's name, like `web.DiskDownload`. Pass `storage.From(r)` for the default disk, or `storage.Use("public")` for a named disk. -->
+`web.DiskDownload` 같은 일부 함수는 디스크 이름 대신 디스크를 받습니다. 기본 디스크에는 `storage.From(r)`을, 이름이 지정된 디스크에는 `storage.Use("public")`를 전달하세요.
 
 <a name="on-demand-disks"></a>
 <!-- ### On-demand disks -->
 ### On-demand disks
 
-<!-- When you need a disk that isn't defined in your configuration, such as a directory passed to a console command, build one with the `Build` method of `storage.From(ctx)`: -->
-콘솔 명령어에 전달된 디렉터리처럼 설정에 없는 디스크가 필요하면 `storage.From(ctx)`의 `Build` 메서드로 생성하세요.
+<!-- When you need a disk that isn't defined in your configuration (for example, a directory passed to a console command), build one with `storage.Build`: -->
+구성에 정의되지 않은 디스크(예: 콘솔 명령에 전달된 디렉터리)가 필요하면 `storage.Build`으로 생성하세요:
 
 ```go
 import (
@@ -252,7 +259,7 @@ import (
 	"go.laravel.com/storage"
 )
 
-imports, err := storage.From(ctx).Build(config.LocalDisk{Root: "/var/imports"})
+imports, err := storage.Build(ctx, config.LocalDisk{Root: "/var/imports"})
 if err != nil {
 	return err
 }
@@ -261,14 +268,14 @@ orders, err := imports.Get(ctx, "orders.csv")
 ```
 
 <!-- Laravel doesn't serve a built local disk, so it has no mount and can't generate URLs, though it can still send [downloads](#downloading-files). A built S3 or Laravel Cloud disk generates both public and temporary URLs as usual. -->
-Laravel은 이렇게 생성한 로컬 디스크를 제공하지 않으므로, 마운트가 없고 URL을 생성할 수 없습니다. 하지만 [downloads](#downloading-files)는 여전히 전송할 수 있습니다. 생성한 S3 또는 Laravel Cloud 디스크는 일반적인 경우와 마찬가지로 공개 URL과 임시 URL을 모두 생성합니다.
+Laravel은 이렇게 생성한 로컬 디스크를 서빙하지 않으므로, 이 디스크에는 마운트가 없고 URL을 생성할 수 없습니다. 하지만 [downloads](#downloading-files)은 여전히 전송할 수 있습니다. 이렇게 생성한 S3 또는 Laravel Cloud 디스크는 평소처럼 공개 URL과 임시 URL을 모두 생성합니다.
 
 <a name="retrieving-files"></a>
 <!-- ## Retrieving files -->
 ## Retrieving files
 
-<!-- Use `storage.Get` to read a file's bytes, or `storage.JSON` to decode a JSON file into the type you name in brackets, such as a struct of your own settings: -->
-파일의 바이트를 읽으려면 `storage.Get`을 사용하세요. JSON 파일을 자체 설정 구조체 등 대괄호에 지정한 타입으로 디코딩하려면 `storage.JSON`을 사용하세요.
+<!-- Use `storage.Get` to read a file's bytes, or `storage.JSON` to decode a JSON file into the type you name in brackets, like a settings struct: -->
+파일의 바이트를 읽으려면 `storage.Get`을 사용하고, JSON 파일을 설정 구조체처럼 대괄호 안에 지정한 타입으로 디코딩하려면 `storage.JSON`을 사용하세요:
 
 ```go
 import "go.laravel.com/storage"
@@ -283,8 +290,8 @@ contents, err := storage.Get(r, "reports/monthly.csv")
 settings, err := storage.JSON[Settings](r, "settings.json")
 ```
 
-<!-- Because `Get` and `JSON` read the whole file into memory, they refuse a file larger than 8 MiB with an error that matches `storage.ErrTooLarge`. For a larger file, raise the limit with `GetWithLimit`, or open the file with `ReadStream` and read it as you go. The `*storage.File` that `ReadStream` returns is an `io.ReadSeekCloser`, so you may pass it to anything that reads an `io.Reader`, such as `csv.NewReader`. Close the file when you're done: -->
-`Get`과 `JSON`은 파일 전체를 메모리에 읽으므로, 8 MiB를 초과하는 파일은 `storage.ErrTooLarge`와 일치하는 오류로 거부합니다. 더 큰 파일은 `GetWithLimit`으로 한도를 높이거나, `ReadStream`으로 파일을 열어 차례로 읽으세요. `ReadStream`이 반환하는 `*storage.File`은 `io.ReadSeekCloser`이므로 `csv.NewReader`처럼 `io.Reader`를 읽는 곳에 전달할 수 있습니다. 작업을 마치면 파일을 닫으세요.
+<!-- Because `Get` and `JSON` read the whole file into memory, they refuse a file larger than 8 MiB with an error that matches `storage.ErrTooLarge`. For a larger file, raise the limit with `GetWithLimit`, or open the file with `ReadStream` and read it as you go. The `*storage.File` that `ReadStream` returns is an `io.ReadSeekCloser`, so you may pass it to anything that reads an `io.Reader`, like `csv.NewReader`. Close the file when you're done: -->
+`Get`와 `JSON`는 파일 전체를 메모리로 읽어 들이므로, 8 MiB보다 큰 파일은 `storage.ErrTooLarge`와 일치하는 오류를 반환하며 거부합니다. 더 큰 파일을 처리하려면 `GetWithLimit`로 제한을 높이거나, `ReadStream`로 파일을 열어 필요한 만큼씩 읽으세요. `ReadStream`가 반환하는 `*storage.File`는 `io.ReadSeekCloser`이므로, `csv.NewReader`처럼 `io.Reader`를 읽는 어떤 대상에든 전달할 수 있습니다. 작업이 끝나면 파일을 닫으세요:
 
 ```go
 contents, err := storage.GetWithLimit(ctx, "exports/orders.csv", 32<<20)
@@ -339,8 +346,8 @@ func Show(r *web.Request) *web.Response {
 <!-- ### Downloading files -->
 ### Downloading files
 
-<!-- Return `web.DiskDownload` from a handler to prompt the browser to save a file. The browser saves the file under the name you pass, or under the path's filename when you pass `""`. To display a file in the browser instead, such as a PDF or an image, return `web.DiskFile`. Both answer with a `404` when the file doesn't exist: -->
-브라우저에서 파일 저장을 안내하려면 핸들러에서 `web.DiskDownload`를 반환하세요. 브라우저는 전달한 이름으로 파일을 저장하며, `""`를 전달하면 경로의 파일명을 사용합니다. PDF나 이미지처럼 브라우저에 파일을 표시하려면 `web.DiskFile`을 반환하세요. 두 함수 모두 파일이 없으면 `404`로 응답합니다.
+<!-- Return `web.DiskDownload` from a handler to prompt the browser to save a file. The browser saves the file under the name you pass, or under the path's filename when you pass `""`. To display a file in the browser instead (like a PDF or an image), return `web.DiskFile`. Both answer with a `404` when the file doesn't exist: -->
+브라우저에 파일을 저장하라는 메시지를 표시하려면 핸들러에서 `web.DiskDownload`를 반환하세요. 브라우저는 전달한 이름으로 파일을 저장하며, `""`를 전달하면 경로의 파일 이름으로 저장합니다. 대신 브라우저에서 파일(PDF나 이미지 등)을 표시하려면 `web.DiskFile`를 반환하세요. 둘 다 파일이 존재하지 않으면 `404`로 응답합니다:
 
 ```go
 package invoices
@@ -388,10 +395,10 @@ link, err := storage.TemporaryURL(r, "invoices/1.pdf", 5*time.Minute)
 ```
 
 <!-- On a local disk, Laravel signs the URL with your application key and serves the file from the disk's [mount](#the-public-disk). On S3 and Laravel Cloud, the signed URL sends the browser straight to your bucket. -->
-로컬 디스크에서는 Laravel이 애플리케이션 키로 URL에 서명하고 디스크의 [mount](#the-public-disk)에서 파일을 제공합니다. S3와 Laravel Cloud에서는 서명된 URL이 브라우저를 버킷으로 직접 연결합니다.
+로컬 디스크에서는 Laravel이 애플리케이션 키로 URL에 서명하고 디스크의 [mount](#the-public-disk)에서 파일을 제공합니다. S3와 Laravel Cloud에서는 서명된 URL이 브라우저를 버킷으로 바로 연결합니다.
 
-<!-- You may also let browsers upload a file straight to a disk, which keeps large files such as videos from passing through your application on S3 or Laravel Cloud. `TemporaryUploadURL` returns the signed URL, along with the HTTP method and headers the browser must send: -->
-브라우저가 디스크에 파일을 직접 업로드하도록 할 수도 있습니다. S3나 Laravel Cloud에서는 동영상 같은 대용량 파일이 애플리케이션을 거치지 않게 됩니다. `TemporaryUploadURL`은 서명된 URL과 함께 브라우저가 전송해야 할 HTTP 메서드와 헤더를 반환합니다.
+<!-- You may also let browsers upload a file straight to a disk, which keeps large files like videos from passing through your application on S3 or Laravel Cloud. `TemporaryUploadURL` returns the signed URL, along with the HTTP method and headers the browser must send: -->
+브라우저가 파일을 디스크에 직접 업로드하도록 할 수도 있습니다. 이렇게 하면 S3나 Laravel Cloud에서 동영상 같은 대용량 파일이 애플리케이션을 거치지 않습니다. `TemporaryUploadURL`는 서명된 URL과 함께 브라우저가 보내야 하는 HTTP 메서드와 헤더를 반환합니다:
 
 ```go
 upload, err := storage.TemporaryUploadURL(r, "incoming/video.mp4", 5*time.Minute)
@@ -410,19 +417,19 @@ return web.JSON(map[string]any{
 <!-- ### File metadata -->
 ### File metadata
 
-<!-- Use `Size`, `LastModified`, and `MimeType` to read one of a file's details, or a disk's `Metadata` method to read all three in one call. `Metadata` returns a `storage.Metadata` with `Size`, `ContentType`, and `LastModified` fields: -->
-파일 정보 하나를 읽으려면 `Size`, `LastModified`, `MimeType`을 사용하세요. 세 가지를 한 번에 읽으려면 디스크의 `Metadata` 메서드를 사용하세요. `Metadata`는 `Size`, `ContentType`, `LastModified` 필드가 있는 `storage.Metadata`를 반환합니다.
+<!-- Use `Size`, `LastModified`, and `MimeType` to read one of a file's details, or `Stat` to read all three in one call. `Stat` returns a `storage.Metadata` with `Size`, `ContentType`, and `LastModified` fields: -->
+파일의 세부 정보 중 하나를 읽으려면 `Size`, `LastModified`, `MimeType`를 사용하고, 한 번의 호출로 세 가지를 모두 읽으려면 `Stat`를 사용하세요. `Stat`는 `Size`, `ContentType`, `LastModified` 필드가 있는 `storage.Metadata`를 반환합니다:
 
 ```go
 size, err := storage.Size(r, "reports/monthly.csv")
 modified, err := storage.LastModified(r, "reports/monthly.csv")
 mimeType, err := storage.MimeType(r, "reports/monthly.csv")
 
-metadata, err := storage.From(r).Metadata(r, "reports/monthly.csv")
+metadata, err := storage.Stat(r, "reports/monthly.csv")
 ```
 
 <!-- Because the MIME type comes from the file's name or from the storage service rather than from the file's bytes, don't rely on `MimeType` for security checks. -->
-MIME 타입은 파일 바이트가 아니라 파일명 또는 스토리지 서비스에서 얻으므로, 보안 검사에 `MimeType`을 의존하지 마세요.
+MIME 유형은 파일의 바이트가 아닌 파일 이름이나 스토리지 서비스에서 가져오므로, 보안 검사에 `MimeType`를 의존하지 마세요.
 
 <a name="storing-files"></a>
 <!-- ## Storing files -->
@@ -451,8 +458,8 @@ err = storage.Put(r, "avatars/1.png", avatar.Body)
 <!-- ### Streaming large files -->
 ### Streaming large files
 
-<!-- `Put` holds the whole file in memory. For large files such as videos or database exports, use `WriteStream`, which writes the contents of an `io.Reader` to storage as they arrive. For example, this function from an import command [streams](http-client.md#streaming-responses) a partner's export to S3: -->
-`Put`은 파일 전체를 메모리에 보관합니다. 동영상이나 데이터베이스 내보내기 파일처럼 큰 파일에는 `WriteStream`을 사용하세요. `io.Reader`의 내용을 도착하는 대로 스토리지에 씁니다. 예를 들어 가져오기 명령어의 다음 함수는 파트너의 내보내기 파일을 S3로 [streams](http-client.md#streaming-responses)합니다.
+<!-- `Put` holds the whole file in memory. For large files like videos or database exports, use `WriteStream`, which writes the contents of an `io.Reader` to storage as they arrive. For example, this function from an import command [streams](http-client.md#streaming-responses) a partner's export to S3: -->
+`Put`는 파일 전체를 메모리에 보관합니다. 동영상이나 데이터베이스 내보내기 파일 같은 대용량 파일에는 `WriteStream`를 사용하세요. 이는 `io.Reader`의 내용이 들어오는 대로 스토리지에 씁니다. 예를 들어, 가져오기 명령에 포함된 다음 함수는 파트너의 내보내기 파일을 S3로 [streams](http-client.md#streaming-responses)합니다:
 
 ```go
 package commands
@@ -575,11 +582,11 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Extension` inspects the file's bytes rather than the name the client sent, so once the `Image` rule passes, it's always an image extension such as `png` or `jpg`. -->
-`Extension`은 클라이언트가 보낸 이름이 아니라 파일 바이트를 검사합니다. 따라서 `Image` 규칙을 통과하면 항상 `png`나 `jpg` 같은 이미지 확장자가 됩니다.
+<!-- `Extension` inspects the file's bytes rather than the name the client sent, so once the `Image` rule passes, it's always an image extension like `png` or `jpg`. -->
+`Extension`는 클라이언트가 보낸 이름이 아닌 파일의 바이트를 검사하므로, `Image` 규칙을 통과하면 항상 `png`나 `jpg` 같은 이미지 확장자입니다.
 
 <!-- Never pass the upload's `Name` to `StoreAs`, since users control that value and could overwrite another user's file. To learn more about inspecting uploaded files, check out the requests guide's section on [files](requests.md#files). -->
-사용자가 업로드의 `Name` 값을 제어하므로, 이 값을 `StoreAs`에 전달하면 다른 사용자의 파일을 덮어쓸 수 있습니다. 절대 전달하지 마세요. 업로드한 파일 검사에 대한 자세한 내용은 요청 가이드의 [files](requests.md#files) 절을 확인하세요.
+업로드의 `Name`을 `StoreAs`에 절대 전달하지 마세요. 사용자가 이 값을 제어하므로 다른 사용자의 파일을 덮어쓸 수 있습니다. 업로드된 파일을 검사하는 방법에 대해 자세히 알아보려면 요청 가이드의 [files](requests.md#files) 섹션을 확인하세요.
 
 <a name="deleting-files"></a>
 <!-- ## Deleting files -->

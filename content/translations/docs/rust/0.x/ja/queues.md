@@ -72,11 +72,11 @@ Laravelはデータベース、Redis、Amazon SQS、Laravel Cloudのマネージ
 <!-- ### Connections and queues -->
 ### Connections and queues
 
-<!-- Before you dispatch a job, it's important to know the difference between connections and queues. A connection is a backend that keeps jobs, such as your database or a Redis server. A queue is a named list of jobs on a connection, and a connection may have any number of them. -->
-ジョブをディスパッチする前に、接続とキューの違いを理解してください。接続はデータベースやRedisサーバーなど、ジョブを保持するバックエンドです。キューは接続上にある名前付きのジョブ一覧で、1つの接続に任意の数を作れます。
+<!-- Before you dispatch a job, it's important to know the difference between connections and queues. A connection is a backend that keeps jobs (like your database or a Redis server). A queue is a named list of jobs on a connection, and a connection may have any number of them. -->
+ジョブをディスパッチする前に、接続とキューの違いを理解しておくことが重要です。接続は、ジョブを保持するバックエンド（データベースや Redis サーバーなど）です。キューは、接続上にある名前付きのジョブリストで、1 つの接続に任意の数のキューを持たせることができます。
 
 <!-- When you dispatch a job without specifying a queue, it's pushed onto the connection's `default` queue. Using separate queues lets you prioritize work. For example, you may push urgent jobs onto a `high` queue and instruct your worker to process them first: -->
-キューを指定せずにジョブをディスパッチすると、接続の `default` キューに追加されます。キューを分けることで優先順位を付けられます。たとえば緊急のジョブを `high` キューに入れ、ワーカーに先に処理させられます。
+キューを指定せずにジョブをディスパッチすると、そのジョブは接続の `default` キューに追加されます。キューを分けることで、処理に優先順位を付けられます。たとえば、緊急のジョブを `high` キューに追加し、それらを先に処理するようワーカーに指示できます:
 
 ```shell
 laravel queue:work --queue=high,default
@@ -89,11 +89,19 @@ laravel queue:work --queue=high,default
 <!-- By default, Laravel uses the `database` queue connection and stores queued jobs in a `jobs` table on your default database connection. You can choose a different connection or customize the defaults through your environment variables: -->
 Laravelはデフォルトで `database` キュー接続を使い、デフォルトのデータベース接続の `jobs` テーブルにジョブを保存します。環境変数で別の接続を選んだり、デフォルト値を変更したりできます。
 
-| 変数 | 設定対象 | デフォルト |
+<!--
+| Variable | Sets | Default |
 | --- | --- | --- |
-| `QUEUE_CONNECTION` | デフォルト接続 | `database` |
-| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database` 接続のデータベース接続、テーブル、デフォルトキュー | デフォルトのデータベース接続、`jobs`、`default` |
-| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis` 接続のRedis接続とデフォルトキュー | `default`、`default` |
+| `QUEUE_CONNECTION` | The default connection | `database` |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | The `database` connection's database connection, table, and default queue | The default database connection, `jobs`, and `default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | The `redis` connection's Redis connection and default queue | `default` and `default` |
+| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database connection and `failed_jobs` |
+-->
+| 変数 | 設定内容 | デフォルト |
+| --- | --- | --- |
+| `QUEUE_CONNECTION` | デフォルトの接続 | `database` |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database`接続のデータベース接続、テーブル、デフォルトキュー | デフォルトのデータベース接続、`jobs`、`default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis`接続のRedis接続とデフォルトキュー | `default`と`default` |
 | `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs) の保存先 | デフォルトのデータベース接続と `failed_jobs` |
 
 <!-- The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables. -->
@@ -106,14 +114,24 @@ Laravelはデフォルトで `database` キュー接続を使い、デフォル�
 <!-- Laravel includes several built-in queue drivers: -->
 Laravelには複数のキュードライバが組み込まれています。
 
-| ドライバ | 動作 |
+<!--
+| Driver | Behavior |
 | --- | --- |
-| `database` | [database connections](database.md) のいずれかの [table](#the-jobs-table) にジョブを保存します |
-| `redis` | [Redis](#redis) にジョブを保存します。`redis` フィーチャーが必要です |
-| `sqs` | [Amazon SQS](#amazon-sqs) キューにジョブを送ります。`sqs` フィーチャーが必要です |
-| `cloud` | [Laravel Cloud's managed queues](#laravel-cloud) にジョブを送ります。`sqs` フィーチャーが必要です |
-| `sync` | 現在のプロセスで各ジョブを即座に実行し、ディスパッチからエラーを返します |
-| `discard` | ディスパッチしたジョブを実行せずに破棄します |
+| `database` | Stores jobs in a [table](#the-jobs-table) on one of your [database connections](database.md) |
+| `redis` | Stores jobs in [Redis](#redis). Requires the `redis` feature |
+| `sqs` | Pushes jobs to [Amazon SQS](#amazon-sqs) queues. Requires the `sqs` feature |
+| `cloud` | Pushes jobs to [Laravel Cloud's managed queues](#laravel-cloud). Requires the `sqs` feature |
+| `sync` | Runs each job immediately in the current process and returns any error from dispatch |
+| `discard` | Discards dispatched jobs without running them |
+-->
+| ドライバー | 動作 |
+| --- | --- |
+| `database` | [database connections](database.md)のいずれかにある[table](#the-jobs-table)にジョブを保存します |
+| `redis` | ジョブを[Redis](#redis)に保存します。`redis`機能が必要です |
+| `sqs` | ジョブを[Amazon SQS](#amazon-sqs)キューにプッシュします。`sqs`フィーチャーが必要です |
+| `cloud` | ジョブを[Laravel Cloud's managed queues](#laravel-cloud)にプッシュします。`sqs`フィーチャーが必要です |
+| `sync` | 現在のプロセスで各ジョブを即座に実行し、ディスパッチ時に発生したエラーを返します |
+| `discard` | ディスパッチされたジョブを実行せずに破棄します |
 
 <!-- The `sync` driver is useful during local development when you don't want to run a separate worker, and Laravel uses it by default in tests. To disable queued work entirely, set `QUEUE_CONNECTION=discard`. -->
 `sync` ドライバは別のワーカーを動かしたくないローカル開発に便利で、Laravelはテストでもデフォルトで使用します。キュー処理を完全に無効にするには `QUEUE_CONNECTION=discard` を設定してください。
@@ -138,7 +156,7 @@ laravel migrate
 ```
 
 <!-- If you customize `DB_QUEUE_TABLE` or `DB_QUEUE_FAILED_TABLE`, replace the macro with the migration it stands for and change the table names to match: -->
-`DB_QUEUE_TABLE` または `DB_QUEUE_FAILED_TABLE` を変更する場合は、マクロをそれが表すマイグレーションに置き換え、テーブル名を合わせてください。
+`DB_QUEUE_TABLE` または `DB_QUEUE_FAILED_TABLE` をカスタマイズする場合は、マクロをそれが表すマイグレーションに置き換え、テーブル名を一致するように変更してください:
 
 ```rust
 // database/migrations/0001_01_01_000002_create_jobs_table.rs
@@ -148,12 +166,14 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("jobs", |table| {
             table.id();
-            table.string("queue").index();
+            table.string("queue");
             table.long_text("payload");
             table.integer("attempts").default(0);
             table.timestamp("reserved_at").nullable();
             table.timestamp("available_at");
             table.timestamp("created_at");
+
+            table.index(["queue", "id"]);
         })
         .await?;
 
@@ -248,20 +268,31 @@ laravel-rust = { version = "0.1", features = ["database-postgres", "sqs"] }
 ```
 
 <!-- You can configure the `sqs` connection using these environment variables: -->
-次の環境変数で `sqs` 接続を設定できます。
+次の環境変数を使用して、`sqs` 接続を設定できます:
 
+<!--
+| Variable | Description | Default |
+| --- | --- | --- |
+| `AWS_DEFAULT_REGION` | The AWS region | The region resolved by the AWS SDK (for example, `AWS_REGION`) |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS credentials | Credentials resolved by the AWS SDK, such as a container's IAM role |
+| `SQS_PREFIX` | Base URL for your queues (`https://sqs.us-east-1.amazonaws.com/123456789012`) | Look up each queue's URL by name |
+| `SQS_SUFFIX` | Suffix appended to every queue name (like `-production`) | None |
+| `SQS_QUEUE` | The connection's default queue | `default` |
+| `AWS_ENDPOINT_URL_SQS` | Custom SQS endpoint (for example, a local emulator) | AWS's endpoint for the region |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | Stores payloads that exceed SQS limits in a cache store | Off, using the default cache store |
+-->
 | 変数 | 説明 | デフォルト |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | AWSリージョン | `AWS_REGION` など、AWS SDKが解決したリージョン |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS認証情報 | コンテナのIAMロールなど、AWS SDKが解決した認証情報 |
-| `SQS_PREFIX` | `https://sqs.us-east-1.amazonaws.com/123456789012` などのキューのベースURL | 名前で各キューのURLを取得 |
-| `SQS_SUFFIX` | `-production` など全キュー名に追加するサフィックス | なし |
+| `AWS_DEFAULT_REGION` | AWS リージョン | AWS SDK によって解決されるリージョン（例：`AWS_REGION`） |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | コンテナの IAM ロールなど、AWS SDK によって解決される認証情報 |
+| `SQS_PREFIX` | キューのベースURL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 名前で各キューのURLを検索 |
+| `SQS_SUFFIX` | すべてのキュー名に付加される接尾辞（`-production` など） | なし |
 | `SQS_QUEUE` | 接続のデフォルトキュー | `default` |
-| `AWS_ENDPOINT_URL_SQS` | ローカルエミュレーターなどのカスタムSQSエンドポイント | リージョンのAWSエンドポイント |
-| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQSの上限を超えるペイロードをキャッシュストアへ保存 | 無効、デフォルトのキャッシュストアを使用 |
+| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（例：ローカルエミュレーター） | 対象リージョンの AWS エンドポイント |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存します | オフ、デフォルトのキャッシュストアを使用 |
 
 <!-- Each queue name maps directly to an SQS queue. With the prefix and suffix above, the `emails` queue resolves to `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`. Because Laravel does not create SQS queues automatically, create them in AWS first. To enable long polling so idle workers wait for new jobs efficiently, configure each queue's receive message wait time in AWS up to 20 seconds. -->
-各キュー名はSQSキューへ直接対応します。上記のプレフィックスとサフィックスでは、`emails` キューは `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` になります。LaravelはSQSキューを自動作成しないため、先にAWSで作成してください。待機中のワーカーが効率的に新しいジョブを待つロングポーリングを有効にするには、AWSで各キューの受信待機時間を最大20秒に設定します。
+各キュー名は SQS キューに直接対応します。上記のプレフィックスとサフィックスを使用すると、`emails` キューは `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` に解決されます。Laravel は SQS キューを自動的に作成しないため、事前に AWS で作成してください。ロングポーリングを有効にして、待機中のワーカーが新しいジョブを効率的に待てるようにするには、AWS で各キューのメッセージ受信待機時間を最大 20 秒に設定してください。
 
 <!-- You may dispatch jobs with delays longer than SQS's 15-minute limit; Laravel holds them until they are due. Because failed jobs from SQS are written to the [`failed_jobs` table](#the-jobs-table), the `sqs` driver requires a database feature unless you discard failed jobs. -->
 SQSの15分制限を超える遅延でジョブをディスパッチできます。Laravelは実行時刻まで保持します。SQSの失敗したジョブは [`failed_jobs` table](#the-jobs-table) に記録するため、失敗したジョブを破棄する場合を除き、`sqs` ドライバにはデータベースのフィーチャーが必要です。
@@ -307,8 +338,8 @@ SQS FIFOキューはメッセージごとの遅延をサポートしないため
 <!-- #### Large payloads -->
 #### Large payloads
 
-<!-- SQS messages are limited to 1 MiB, and dispatching a larger job returns an error. To support larger payloads, set `SQS_OVERFLOW_ENABLED=true`. Oversized payloads are then stored in your [cache](cache.md) store while the SQS message carries only the cache key. Set `SQS_OVERFLOW_STORE` to choose a specific store, or omit it to use your default store. Make sure you use a shared cache store such as `database` or `redis` so all workers can read the payload. -->
-SQSメッセージは1 MiBに制限され、より大きなジョブをディスパッチするとエラーになります。大きなペイロードを扱うには `SQS_OVERFLOW_ENABLED=true` を設定します。超過分は [cache](cache.md) ストアに保存し、SQSメッセージにはキャッシュキーだけを含めます。`SQS_OVERFLOW_STORE` で特定のストアを選ぶか、省略してデフォルトストアを使ってください。全ワーカーがペイロードを読めるよう、`database` や `redis` など共有キャッシュストアを使用してください。
+<!-- SQS messages are limited to 1 MiB, and dispatching a larger job returns an error. To support larger payloads, set `SQS_OVERFLOW_ENABLED=true`. Oversized payloads are then stored in your [cache](cache.md) store while the SQS message carries only the cache key. Set `SQS_OVERFLOW_STORE` to choose a specific store, or omit it to use your default store. Make sure you use a shared cache store like `database` or `redis` so all workers can read the payload. -->
+SQS メッセージは 1 MiB に制限されており、それより大きいジョブをディスパッチするとエラーが返されます。より大きなペイロードをサポートするには、`SQS_OVERFLOW_ENABLED=true` を設定してください。これにより、サイズ制限を超えるペイロードは [cache](cache.md) ストアに保存され、SQS メッセージにはキャッシュキーのみが含まれます。特定のストアを選択するには `SQS_OVERFLOW_STORE` を設定し、デフォルトのストアを使用するには省略してください。すべてのワーカーがペイロードを読み取れるように、必ず `database` や `redis` などの共有キャッシュストアを使用してください。
 
 <a name="laravel-cloud"></a>
 <!-- ### Laravel Cloud -->
@@ -324,8 +355,8 @@ SQSメッセージは1 MiBに制限され、より大きなジョブをディス
 <!-- ### Defining your own connections -->
 ### Defining your own connections
 
-<!-- When you need an additional connection, such as a `reports` connection that stores its jobs in a `report_jobs` table on the `reporting` database connection, create a `src/config/queue.rs` [configuration file](configuration.md#config-files). Start from `Queue::from_env` to inherit the default connections and add your own. Multiple connections may share the same driver with different settings: -->
-`reporting` データベース接続の `report_jobs` テーブルにジョブを保存する `reports` 接続など、追加接続が必要な場合は `src/config/queue.rs` [configuration file](configuration.md#config-files) を作成します。`Queue::from_env` から始めてデフォルト接続を引き継ぎ、独自の接続を追加してください。同じドライバを異なる設定で複数の接続が共有できます。
+<!-- When you need an additional connection (for example, a `reports` connection that stores its jobs in a `report_jobs` table on the `reporting` database connection), create a `src/config/queue.rs` [configuration file](configuration.md#config-files). Start from `Queue::from_env` to inherit the default connections and add your own. Multiple connections may share the same driver with different settings: -->
+追加の接続が必要な場合（たとえば、`reporting` データベース接続の `report_jobs` テーブルにジョブを保存する `reports` 接続）、`src/config/queue.rs` [configuration file](configuration.md#config-files) を作成してください。`Queue::from_env` を起点としてデフォルトの接続を継承し、独自の接続を追加します。複数の接続で、設定を変えて同じドライバーを共有できます。
 
 ```rust
 // src/config/queue.rs
@@ -362,11 +393,11 @@ mod queue;
 <!-- ## Creating jobs -->
 ## Creating jobs
 
-<!-- A job is a struct that derives `Queueable`, paired with a `#[job]` impl containing its `handle` method. You can place jobs in any module, such as `src/jobs/`; Laravel discovers them automatically, so there is nothing to register. -->
-ジョブは `Queueable` をderiveする構造体と、`handle` メソッドを含む `#[job]` implの組み合わせです。`src/jobs/` など任意のモジュールに配置でき、Laravelが自動検出するため登録は不要です。
+<!-- A job is a struct that derives `Queueable`, paired with a `#[job]` impl containing its `handle` method. You can place jobs in any module (like `src/jobs/`); Laravel discovers them automatically, so there is nothing to register. -->
+ジョブは `Queueable` を derive する構造体で、`handle` メソッドを含む `#[job]` impl と対になります。ジョブは任意のモジュール（`src/jobs/` など）に配置できます。Laravel が自動的に検出するため、登録する必要はありません。
 
 <!-- For example, consider a podcast publishing application that processes each uploaded episode before publishing it. This job receives a podcast's ID and loads the `Podcast` model when it runs: -->
-たとえば、アップロードされた各エピソードを公開前に処理するポッドキャスト配信アプリケーションを考えてみます。このジョブはポッドキャストIDを受け取り、実行時に `Podcast` モデルを読み込みます。
+たとえば、アップロードされた各エピソードを公開前に処理するポッドキャスト公開アプリケーションを考えてみましょう。このジョブはポッドキャストの ID を受け取り、実行時に `Podcast` モデルを読み込みます。
 
 ```rust
 // src/jobs/process_podcast.rs
@@ -447,17 +478,17 @@ impl ProcessPodcast {
 }
 ```
 
-<!-- Pass the model directly when dispatching, as in `ProcessPodcast { podcast }.dispatch().await?`. `Option<Podcast>` and `Vec<Podcast>` fields also store keys and reload the models when the job runs. Relationships are not serialized, so load any relationships `handle` needs, such as `self.podcast.load(Podcast::episodes).await?`. -->
-`ProcessPodcast { podcast }.dispatch().await?` のように、ディスパッチ時にモデルを直接渡してください。`Option<Podcast>` や `Vec<Podcast>` フィールドもキーを保存し、実行時にモデルを再取得します。リレーションはシリアライズされないため、`self.podcast.load(Podcast::episodes).await?` のように `handle` で必要なリレーションを読み込んでください。
+<!-- Pass the model directly when dispatching (`ProcessPodcast { podcast }.dispatch().await?`). `Option<Podcast>` and `Vec<Podcast>` fields also store keys and reload the models when the job runs. Relationships are not serialized, so load any relationships `handle` needs, for example `self.podcast.load(Podcast::episodes).await?`. -->
+ディスパッチ時にはモデルを直接渡してください（`ProcessPodcast { podcast }.dispatch().await?`）。`Option<Podcast>` フィールドと `Vec<Podcast>` フィールドもキーを保存し、ジョブの実行時にモデルを再読み込みします。リレーションはシリアライズされないため、`handle` が必要とするリレーションは、たとえば `self.podcast.load(Podcast::episodes).await?` のように読み込んでください。
 
 <!-- If a model's row no longer exists when the job runs, the worker deletes the job without running it. For example, there's no reason to process a podcast that its author has since deleted, and retrying the job couldn't bring the record back anyway. The worker logs each job it deletes this way at the `info` level, naming the missing model and its keys, and the [`JobProcessed`](#events) event for the job reports the `MissingModels` outcome. For a `Vec<Podcast>` field, the worker leaves out the deleted records and runs the job with the remaining models. -->
-実行時にモデルの行がなくなっている場合、ワーカーはジョブを実行せず削除します。たとえば作成者が削除したポッドキャストを処理する理由はなく、再試行してもレコードは戻りません。ワーカーは削除したジョブごとに、存在しないモデル名とキーを `info` レベルで記録し、[`JobProcessed`](#events) イベントで `MissingModels` を報告します。`Vec<Podcast>` フィールドの場合は削除済みレコードを除き、残ったモデルで実行します。
+ジョブの実行時にモデルの行がすでに存在しない場合、ワーカーはジョブを実行せずに削除します。たとえば、その後に作成者が削除したポッドキャストを処理する理由はなく、ジョブを再試行してもレコードは復元できません。ワーカーは、このように削除した各ジョブについて、存在しないモデルとそのキーを明記して `info` レベルでログに記録し、そのジョブの [`JobProcessed`](#events) イベントは `MissingModels` という結果を報告します。`Vec<Podcast>` フィールドの場合、ワーカーは削除されたレコードを除外し、残りのモデルでジョブを実行します。
 
 <!-- When the deleted job is part of a [chain](#job-chains), the rest of the chain doesn't run, and the [chain's `catch` callback](#chain-failures) isn't called, since no job failed. In a [batch](#job-batches), the job and the rest of its chain count as skipped, so the batch can still finish and run its `then` callbacks. -->
-削除されたジョブが [chain](#job-chains) に含まれる場合、残りのチェーンは実行されません。ジョブは失敗していないため、[chain's `catch` callback](#chain-failures) も呼ばれません。[batch](#job-batches) ではそのジョブと残りのチェーンがスキップとして数えられるため、バッチは完了して `then` コールバックを実行できます。
+削除されたジョブが [chain](#job-chains) の一部である場合、チェーンの残りは実行されず、失敗したジョブがないため [chain's `catch` callback](#chain-failures) も呼び出されません。[batch](#job-batches) では、そのジョブとチェーンの残りはスキップされたものとして扱われるため、バッチは引き続き完了して `then` コールバックを実行できます。
 
-<!-- If a deleted record means something went wrong, such as a payment job whose invoice should never disappear, or a chain that must undo its earlier steps in `catch`, add `fail_when_missing_models` to fail the job permanently with a `MissingModels` error instead: -->
-請求書が消えてはならない決済ジョブや、`catch` で前の処理を取り消す必要があるチェーンなど、レコードの削除を異常として扱う場合は、`fail_when_missing_models` を追加して `MissingModels` エラーで恒久的に失敗させてください。
+<!-- If a deleted record means something went wrong (for example, a payment job whose invoice should never disappear, or a chain that must undo its earlier steps in `catch`), add `fail_when_missing_models` to fail the job permanently with a `MissingModels` error instead: -->
+レコードが削除されたことが何らかの問題を意味する場合（たとえば、請求書が決して消えてはならない支払いジョブや、`catch`でそれまでのステップを取り消す必要があるチェーンなど）、`fail_when_missing_models`を追加すると、代わりに`MissingModels`エラーでジョブを永続的に失敗させることができます。
 
 ```rust
 #[job(fail_when_missing_models)]
@@ -473,8 +504,8 @@ impl ChargeInvoice {
 <!-- ### Job names -->
 ### Job names
 
-<!-- Laravel records each job's name in the queue payload and resolves the job type by that name when a worker executes it. By default, the name is the type's module path, such as `app::jobs::ProcessPodcast`. If you rename or move the struct, jobs already sitting on the queue will fail to resolve. To keep a job's identifier stable across refactors, assign an explicit name: -->
-Laravelはキューペイロードにジョブ名を記録し、ワーカーの実行時にその名前から型を解決します。デフォルトは `app::jobs::ProcessPodcast` などのモジュールパスです。構造体の名前や配置を変えると、キューにあるジョブを解決できなくなります。リファクタリング後も識別子を安定させるには、名前を明示してください。
+<!-- Laravel records each job's name in the queue payload and resolves the job type by that name when a worker executes it. By default, the name is the type's module path (`app::jobs::ProcessPodcast`). If you rename or move the struct, jobs already sitting on the queue will fail to resolve. To keep a job's identifier stable across refactors, assign an explicit name: -->
+Laravelは各ジョブの名前をキューのペイロードに記録し、ワーカーがジョブを実行するときにその名前でジョブの型を解決します。デフォルトの名前は、その型のモジュールパス（`app::jobs::ProcessPodcast`）です。構造体の名前を変更したり移動したりすると、すでにキューに入っているジョブの型を解決できなくなります。リファクタリングを行ってもジョブの識別子が変わらないようにするには、明示的な名前を割り当てます。
 
 ```rust
 #[job(name = "podcasts.process")]
@@ -548,10 +579,10 @@ ProcessPodcast { podcast }
 ```
 
 <!-- `delay` accepts a duration span, a `Timestamp`, or a `ZonedDateTime`. The `sync` connection ignores delays and runs the job immediately. -->
-`delay` は期間、`Timestamp`、`ZonedDateTime` を受け取ります。`sync` 接続は遅延を無視して直ちに実行します。
+`delay`は、期間を表すスパン、`Timestamp`、または`ZonedDateTime`を受け取ります。`sync`接続は遅延を無視し、ジョブを即座に実行します。
 
-<!-- To route every dispatch of a job to a specific queue by default, set the [`queue` option](#job-options) on the job itself, such as `#[job(queue = "podcasts")]`. Calling `on_queue` at dispatch time overrides that default. -->
-すべてのディスパッチをデフォルトで特定のキューへ送るには、`#[job(queue = "podcasts")]` のようにジョブ自身へ [`queue` option](#job-options) を設定します。ディスパッチ時に `on_queue` を呼ぶと、この値を上書きします。
+<!-- To route every dispatch of a job to a specific queue by default, set the [`queue` option](#job-options) on the job itself (`#[job(queue = "podcasts")]`). Calling `on_queue` at dispatch time overrides that default. -->
+ジョブのディスパッチ先をデフォルトで常に特定のキューにするには、ジョブ自体に[`queue` option](#job-options)を設定します（`#[job(queue = "podcasts")]`）。ディスパッチ時に`on_queue`を呼び出すと、そのデフォルト設定が上書きされます。
 
 <a name="database-transactions"></a>
 <!-- ### Database transactions -->
@@ -686,19 +717,32 @@ impl ProcessPodcast {
 ```
 
 <!-- With these options, a failing job waits 10 seconds before its second attempt and one minute before its third before failing permanently. When `backoff` is a list, each entry sets the wait before the corresponding retry, and the final duration repeats for any subsequent retries. -->
-この設定では、失敗したジョブは2回目の前に10秒、3回目の前に1分待ち、その後恒久的に失敗します。`backoff` がリストの場合、各要素が対応する再試行前の待機時間を指定し、それ以降は最後の期間を繰り返します。
+これらのオプションを指定すると、失敗したジョブは2回目の試行まで10秒、3回目の試行まで1分待機し、その後は永続的に失敗します。`backoff`がリストの場合、各要素が対応する再試行までの待機時間を設定し、それ以降の再試行には最後の待機時間が繰り返し適用されます。
 
+<!--
+| Option | Description | Default |
+| --- | --- | --- |
+| `queue = "podcasts"` | Default queue when `on_queue` is not specified at dispatch | The connection's default queue |
+| `tries = 3` | Maximum number of attempts, including releases | `1` |
+| `backoff = 30.seconds()` | Wait before retrying, or a list like `[10.seconds(), 1.minutes()]` | No delay |
+| `timeout = 2.minutes()` | Maximum duration for a single attempt | 60 seconds |
+| `retry_for = 1.hours()` | Time window after dispatch during which the job may be retried, replacing `tries` | No limit |
+| `max_errors = 3` | Maximum failed attempts before [stopping retries](#limiting-errors) | Governed by `tries` |
+| `debounce_for`, `max_wait` | Deduplication window for [debounced jobs](#debounced-jobs) | Not debounced |
+| `name = "podcasts.process"` | Stable [job name](#job-names) stored in the queue payload | The type's path |
+| `fail_when_missing_models` | Fails the job when [a model row is missing](#models-in-jobs) | Deletes the job |
+-->
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
-| `queue = "podcasts"` | ディスパッチ時に `on_queue` がない場合のキュー | 接続のデフォルトキュー |
-| `tries = 3` | キューに戻した場合を含む最大試行回数 | `1` |
-| `backoff = 30.seconds()` | 再試行前の待機時間、または `[10.seconds(), 1.minutes()]` などのリスト | 遅延なし |
-| `timeout = 2.minutes()` | 1回の試行の最大時間 | 60秒 |
-| `retry_for = 1.hours()` | `tries` に代わるディスパッチ後の再試行可能期間 | 制限なし |
-| `max_errors = 3` | [stopping retries](#limiting-errors) で再試行を止めるまでの最大失敗回数 | `tries` に従う |
-| `debounce_for`, `max_wait` | [debounced jobs](#debounced-jobs) の重複排除期間 | デバウンスなし |
-| `name = "podcasts.process"` | ペイロードに保存する安定した [job name](#job-names) | 型のパス |
-| `fail_when_missing_models` | [a model row is missing](#models-in-jobs) の場合に失敗させる | ジョブを削除 |
+| `queue = "podcasts"` | ディスパッチ時に `on_queue` が指定されていない場合のデフォルトキュー | 接続のデフォルトキュー |
+| `tries = 3` | リリースを含む最大試行回数 | `1` |
+| `backoff = 30.seconds()` | 再試行までの待機時間、または `[10.seconds(), 1.minutes()]` のようなリスト | 遅延なし |
+| `timeout = 2.minutes()` | 1 回の試行の最大実行時間 | 60 秒 |
+| `retry_for = 1.hours()` | ディスパッチ後にジョブを再試行できる期間。`tries`を置き換えます | 制限なし |
+| `max_errors = 3` | [stopping retries](#limiting-errors) までの失敗試行回数の上限 | `tries` によって決定 |
+| `debounce_for`, `max_wait` | [debounced jobs](#debounced-jobs)の重複排除期間 | デバウンスなし |
+| `name = "podcasts.process"` | キューのペイロードに格納される安定した [job name](#job-names) | 型のパス |
+| `fail_when_missing_models` | [a model row is missing](#models-in-jobs)の場合にジョブを失敗させる | ジョブを削除する |
 
 <!-- Job options are attached to the job type, so updating them applies to jobs already sitting on the queue once you deploy the new code. -->
 ジョブのオプションは型に紐付くため、新しいコードをデプロイするとキュー内の既存ジョブにも変更が適用されます。
@@ -713,8 +757,8 @@ impl ProcessPodcast {
 <!-- ### Limiting errors -->
 ### Limiting errors
 
-<!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly, such as one waiting on an external rate limit, may need many attempts while still failing quickly if unexpected errors occur. Pair `retry_for` with `max_errors` so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
-外部のレート制限待ちなど、繰り返し [releases itself](#releasing-deleting-and-failing) するジョブでは、多くの試行を許しつつ、予期しないエラーでは速やかに失敗させたい場合があります。`retry_for` と `max_errors` を組み合わせると、期間内でキューへ戻し続けながら、指定回数のエラー後には恒久的に失敗できます。
+<!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly (like one waiting on an external rate limit) may need many attempts while still failing quickly if unexpected errors occur. Pair `retry_for` with `max_errors` so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
+繰り返し[releases itself](#releasing-deleting-and-failing)するジョブ（外部のレート制限の解除を待つジョブなど）では、多くの試行が必要になる一方で、予期しないエラーが発生した場合には速やかに失敗させる必要があります。`retry_for`と`max_errors`を組み合わせると、指定した時間内はジョブのリリースを繰り返しながら、エラーが一定回数に達した時点で永続的に失敗させることができます。
 
 ```rust
 #[job(retry_for = 1.hours(), max_errors = 3)]
@@ -723,8 +767,8 @@ impl SyncContacts {
 }
 ```
 
-<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store such as `database` or `redis`. -->
-ワーカーはデフォルトの [cache](cache.md) ストアでエラー回数を追跡するため、`database` や `redis` など共有ストアを使用してください。
+<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
+ワーカーはデフォルトの[cache](cache.md)ストアでエラー回数を追跡するため、`database`や`redis`などの共有ストアを使用してください。
 
 <a name="inside-a-job"></a>
 <!-- ## Inside a job -->
@@ -853,10 +897,10 @@ pub async fn mail_rate_limit(next: Next) -> laravel::Result<()> {
 ```
 
 <!-- `next.run()` executes the rest of the pipeline and returns its result, allowing your job middleware to run code before and after `handle`, or skip it altogether. Before `next`, a middleware function may accept any injected parameters that `handle` accepts, including `&Attempt` to release, delete, or fail the job. -->
-`next.run()` は残りのパイプラインを実行して結果を返すため、ミドルウェアは `handle` の前後でコードを動かしたり、実行自体を省略したりできます。`next` より前には `handle` と同じ注入パラメータを置け、ジョブの再投入・削除・失敗に使う `&Attempt` も受け取れます。
+`next.run()`はパイプラインの残りを実行してその結果を返すため、ジョブミドルウェアで`handle`の前後にコードを実行したり、その実行を完全にスキップしたりできます。ミドルウェア関数は、`next`の前に、`handle`が受け取る任意の注入パラメータを受け取ることができます。これには、ジョブをリリース、削除、または失敗させるための`&Attempt`も含まれます。
 
-<!-- To pass data from the job into a middleware function, such as a user ID, declare those parameters after `next`. Parameters before `next` are injected by Laravel, while parameters after `next` become arguments you pass when [assigning the middleware to a job](#assigning-middleware-to-jobs), such as `skip_unverified_users(self.user_id)`. For example, this middleware deletes the job when the user has not verified their email address: -->
-ユーザーIDなどジョブのデータをミドルウェアへ渡すには、`next` の後にパラメータを宣言します。`next` より前のパラメータはLaravelが注入し、`next` より後のパラメータは [assigning the middleware to a job](#assigning-middleware-to-jobs) の際に `skip_unverified_users(self.user_id)` などとして渡します。次のミドルウェアはメール未確認ならジョブを削除します。
+<!-- To pass data from the job into a middleware function (like a user ID), declare those parameters after `next`. Parameters before `next` are injected by Laravel, while parameters after `next` become arguments you pass when [assigning the middleware to a job](#assigning-middleware-to-jobs), for example `skip_unverified_users(self.user_id)`. For example, this middleware deletes the job when the user has not verified their email address: -->
+ジョブからミドルウェア関数にデータ（ユーザーIDなど）を渡すには、それらのパラメータを`next`の後に宣言します。`next`より前のパラメータはLaravelによって注入され、`next`より後のパラメータは、[assigning the middleware to a job](#assigning-middleware-to-jobs)際に渡す引数になります（例：`skip_unverified_users(self.user_id)`）。たとえば、次のミドルウェアは、ユーザーがメールアドレスを確認していない場合にジョブを削除します。
 
 ```rust
 use laravel::queue::{Attempt, Next, middleware};
@@ -1017,8 +1061,12 @@ queue::chain((
 .await?;
 ```
 
+<!--
 > [!NOTE]
-> チェーン内の各ジョブは冪等に設計してください。成功後に次のジョブをキューへ入れられなかった場合、ワーカーは完了済みのジョブを再試行します。
+> Design each job in a chain to be idempotent. If a job succeeds but the worker fails to enqueue the next job in the chain, the worker will retry the completed job.
+-->
+> [!NOTE]
+> チェーン内の各ジョブは冪等になるように設計してください。ジョブが成功しても、ワーカーがチェーン内の次のジョブをキューに追加できなかった場合、ワーカーは完了したジョブを再試行します。
 
 <a name="adding-jobs-to-the-chain"></a>
 <!-- ### Adding jobs to the chain -->
@@ -1149,11 +1197,18 @@ Laravelは `job_batches` と `job_batch_jobs` の2テーブルで進捗を追跡
 <!-- You can register [callbacks](#chain-failures) for three points in a batch's lifecycle. The worker invokes the matching method on your callback: -->
 バッチのライフサイクルの3つの時点に [callbacks](#chain-failures) を登録できます。ワーカーが該当メソッドを呼び出します。
 
-| メソッド | 呼び出すタイミング | 任意の引数 |
+<!--
+| Method | Invoked when | Optional arguments |
 | --- | --- | --- |
-| `then` | バッチ内の全ジョブが成功したとき | `&Batch` |
-| `catch` | 最初のジョブが恒久的に失敗したとき | `&Batch` と `&laravel::Error` |
-| `finally` | 成功、失敗、スキップを問わず全ジョブが終了したとき | `&Batch` |
+| `then` | Every job in the batch succeeds | `&Batch` |
+| `catch` | The first job in the batch fails permanently | `&Batch` and `&laravel::Error` |
+| `finally` | Every job has finished, whether it succeeded, failed, or was skipped | `&Batch` |
+-->
+| メソッド | 呼び出されるタイミング | オプションの引数 |
+| --- | --- | --- |
+| `then` | バッチ内のすべてのジョブが成功したとき | `&Batch` |
+| `catch` | バッチ内で最初のジョブが恒久的に失敗したとき | `&Batch` と `&laravel::Error` |
+| `finally` | 成功、失敗、スキップのいずれであっても、すべてのジョブが終了したとき | `&Batch` |
 
 <!-- For example, this callback marks the `Import` model complete or records the failure reason: -->
 たとえば次のコールバックは `Import` モデルを完了にするか、失敗理由を記録します。
@@ -1190,10 +1245,10 @@ impl ImportFinished {
 ```
 
 <!-- The `&Batch` parameter reflects the batch's state at the moment the callback runs. You may call `then`, `catch`, and `finally` multiple times to register additional callbacks. -->
-`&Batch` パラメータはコールバック実行時点の状態を反映します。`then`、`catch`、`finally` を複数回呼んでコールバックを追加できます。
+`&Batch` パラメータは、コールバックの実行時点でのバッチの状態を反映します。`then`、`catch`、`finally` を複数回呼び出して、追加のコールバックを登録できます。
 
-<!-- For a single-purpose callback, you can annotate an async function with `#[callback]` instead. Owned parameters such as `import_id` are stored with the batch, while framework parameters such as `&Batch` are injected when it runs: -->
-単一目的のコールバックは、非同期関数に `#[callback]` を付けて定義できます。`import_id` のような所有するパラメータはバッチと保存し、`&Batch` などフレームワークのパラメータは実行時に注入します。
+<!-- For a single-purpose callback, you can annotate an async function with `#[callback]` instead. Owned parameters like `import_id` are stored with the batch, while framework parameters like `&Batch` are injected when it runs: -->
+単一の目的を持つコールバックでは、代わりに非同期関数に `#[callback]` を付けることができます。`import_id` のような所有権を持つパラメータはバッチとともに保存され、`&Batch` のようなフレームワークのパラメータはコールバックの実行時に注入されます。
 
 ```rust
 use laravel::queue::Batch;
@@ -1242,8 +1297,8 @@ queue::chain(FlushPodcastCache)
     .await?;
 ```
 
-<!-- If the batch is cancelled, such as when one of its jobs fails, the outer chain stops as well. -->
-ジョブの失敗などでバッチがキャンセルされると、外側のチェーンも停止します。
+<!-- If the batch is cancelled (for example, when one of its jobs fails), the outer chain stops as well. -->
+バッチがキャンセルされると（たとえば、バッチ内のジョブのいずれかが失敗した場合）、外側のチェーンも停止します。
 
 <a name="adding-jobs-and-cancelling-batches"></a>
 <!-- ### Adding jobs and cancelling batches -->
@@ -1379,21 +1434,32 @@ laravel queue:work redis
 laravel queue:work --queue=high,default
 ```
 
+<!--
+| Option | Description | Default |
+| --- | --- | --- |
+| `[connection]` | The queue connection to process | The default connection |
+| `--queue=high,default` | Queues to process, in priority order | The connection's default queue |
+| `--concurrency=4` | Number of jobs to process concurrently | `1` |
+| `--sleep=3` | Seconds to wait before polling again when no jobs are available | `3` |
+| `--max-jobs=1000` | Exit after processing this many jobs | No limit |
+| `--max-time=3600` | Exit after running for this many seconds | No limit |
+| `--stop-when-empty` | Exit once all monitored queues are empty | Off |
+-->
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
-| `[connection]` | 処理するキュー接続 | デフォルト接続 |
-| `--queue=high,default` | 優先順の処理対象キュー | 接続のデフォルトキュー |
-| `--concurrency=4` | 同時処理ジョブ数 | `1` |
-| `--sleep=3` | ジョブがない場合の次のポーリングまでの秒数 | `3` |
-| `--max-jobs=1000` | 指定数の処理後に終了 | 制限なし |
-| `--max-time=3600` | 指定秒数の実行後に終了 | 制限なし |
-| `--stop-when-empty` | 全監視キューが空になったら終了 | 無効 |
+| `[connection]` | 処理するキュー接続 | デフォルトの接続 |
+| `--queue=high,default` | 処理するキュー（優先順位順） | 接続のデフォルトキュー |
+| `--concurrency=4` | 同時に処理するジョブの数 | `1` |
+| `--sleep=3` | 利用可能なジョブがない場合に、再度ポーリングするまで待機する秒数 | `3` |
+| `--max-jobs=1000` | 指定した数のジョブを処理した後に終了 | 制限なし |
+| `--max-time=3600` | 指定された秒数だけ実行した後に終了する | 制限なし |
+| `--stop-when-empty` | 監視対象のすべてのキューが空になったら終了する | オフ |
 
 <!-- Before exiting, the worker finishes any jobs currently in flight. -->
-ワーカーは実行中のジョブを完了してから終了します。
+ワーカーは終了する前に、現在実行中のジョブをすべて完了します。
 
-<!-- Queue workers also run your application's [ticks](tasks.md#ticks) alongside the HTTP server. If a tick only applies to web requests (such as flushing counters buffered by HTTP handlers), restrict it with `.when(|host| host.is_server())`. -->
-キューワーカーもHTTPサーバーとともにアプリケーションの [ticks](tasks.md#ticks) を実行します。HTTPハンドラーでバッファーしたカウンターの書き出しなど、Webリクエスト専用の処理は `.when(|host| host.is_server())` で制限してください。
+<!-- Queue workers also run your application's [ticks](tasks.md#ticks) alongside the HTTP server. If a tick only applies to web requests (like flushing counters buffered by HTTP handlers), restrict it with `.when(|host| host.is_server())`. -->
+キューワーカーも、HTTPサーバーと並行してアプリケーションの[ticks](tasks.md#ticks)を実行します。tickがウェブリクエストにのみ適用される場合（HTTPハンドラーでバッファリングされたカウンターのフラッシュなど）は、`.when(|host| host.is_server())`で実行を制限してください。
 
 <a name="worker-concurrency"></a>
 <!-- ### Worker concurrency -->
@@ -1406,8 +1472,8 @@ laravel queue:work --queue=high,default
 laravel queue:work --concurrency=8
 ```
 
-<!-- Because concurrent jobs share one worker process, concurrency works best for I/O-bound jobs waiting on the network or database. Offload CPU-heavy or blocking work, such as image processing, to [`task::spawn_blocking`](tasks.md#blocking-work) so it does not stall other jobs. You may also run multiple worker processes across one or more servers; each job is claimed by only one worker. -->
-ジョブは1プロセスを共有するため、ネットワークやデータベース待ちのI/O中心の処理に適しています。画像処理などCPU負荷の高い処理やブロッキング処理は [`task::spawn_blocking`](tasks.md#blocking-work) へ渡し、ほかのジョブを止めないでください。1台以上のサーバーで複数プロセスを実行することもでき、各ジョブを取得するのは1つのワーカーだけです。
+<!-- Because concurrent jobs share one worker process, concurrency works best for I/O-bound jobs waiting on the network or database. Offload CPU-heavy or blocking work (like image processing) to [`task::spawn_blocking`](tasks.md#blocking-work) so it does not stall other jobs. You may also run multiple worker processes across one or more servers; each job is claimed by only one worker. -->
+並行実行されるジョブは1つのワーカープロセスを共有するため、並行処理はネットワークやデータベースの応答を待つI/Oバウンドなジョブに最も適しています。CPU負荷の高い処理やブロッキング処理（画像処理など）は、他のジョブを停滞させないように[`task::spawn_blocking`](tasks.md#blocking-work)へオフロードしてください。1台以上のサーバーで複数のワーカープロセスを実行することもできます。各ジョブを取得するワーカーは1つだけです。
 
 <a name="running-workers-in-production"></a>
 <!-- ### Running workers in production -->
@@ -1460,15 +1526,15 @@ WantedBy=multi-user.target
 laravel queue:restart
 ```
 
-<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store such as `database` or `redis`. -->
-再起動の通知はデフォルトの [cache](cache.md) ストア経由で共有するため、`database` や `redis` など共有ストアを使ってください。
+<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
+再起動シグナルはデフォルトの[cache](cache.md)ストアを通じて連携されるため、`database`や`redis`などの共有ストアを使用してください。
 
 <a name="pausing-queues"></a>
 <!-- ### Pausing queues -->
 ### Pausing queues
 
-<!-- To stop workers from claiming jobs from a specific queue without shutting the workers down, such as during maintenance, pause the queue. Specify `connection:queue`, or pass only the queue name to target the default connection: -->
-メンテナンス時など、ワーカーを止めず特定のキューの取得だけ止めるには、そのキューを一時停止します。`connection:queue` を指定するか、デフォルト接続ならキュー名だけを渡します。
+<!-- To stop workers from claiming jobs from a specific queue without shutting the workers down (during maintenance, for example), pause the queue. Specify `connection:queue`, or pass only the queue name to target the default connection: -->
+ワーカーをシャットダウンせずに、特定のキューからジョブを取得するのを停止するには（メンテナンス中など）、キューを一時停止します。`connection:queue`を指定するか、デフォルトの接続を対象にする場合はキュー名のみを渡してください。
 
 ```shell
 laravel queue:pause database:emails
@@ -1489,8 +1555,8 @@ laravel queue:continue database:emails
 <!-- ### Counting jobs -->
 ### Counting jobs
 
-<!-- To monitor queue depth, call `sizes` on the queue manager, such as from a scheduled health check that alerts you when a queue backs up: -->
-キューの滞留件数を監視するには、キューマネージャーの `sizes` を呼びます。滞留時に通知する定期的なヘルスチェックなどに利用できます。
+<!-- To monitor queue depth, call `sizes` on the queue manager (for example, from a scheduled health check that alerts you when a queue backs up): -->
+キュー内のジョブ数を監視するには、キューマネージャーで`sizes`を呼び出します（たとえば、キューにジョブが滞留した際に通知する、定期実行のヘルスチェックから呼び出します）。
 
 ```rust
 use laravel::queue;
@@ -1542,8 +1608,12 @@ laravel queue:flush --hours=48
 laravel queue:clear redis --queue=emails
 ```
 
+<!--
 > [!NOTE]
-> [Laravel Cloud managed queues](#laravel-cloud) では、恒久的な失敗はデータベースの `failed_jobs` ではなくダッシュボードで追跡します。サーバーでCLIを実行せずに、エラーとペイロードの確認、個別・一括の再試行、失敗記録の削除を行えます。
+> When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running CLI commands against your server.
+-->
+> [!NOTE]
+> [Laravel Cloud managed queues](#laravel-cloud)を使用している場合、恒久的に失敗したジョブは、データベースの`failed_jobs`テーブルではなくLaravel Cloudダッシュボードで追跡されます。サーバーに対してCLIコマンドを実行しなくても、ダッシュボードから直接、エラーの詳細やペイロードの確認、失敗したジョブの個別または一括での再試行、失敗レコードの削除を行えます。
 
 <a name="events"></a>
 <!-- ## Events -->
@@ -1612,12 +1682,20 @@ pub async fn notify_on_job_failure(event: Event<JobFailed>) -> laravel::Result<(
 <!-- Common error types you can match on `event.error` include: -->
 `event.error` で判定できる一般的なエラー型は次のとおりです。
 
-| エラー型 | 原因 |
+<!--
+| Error type | Cause |
 | --- | --- |
-| `laravel::queue::JobTimedOut` | 試行が設定の `timeout` を超えた |
-| `laravel::queue::MissingModels` | `fail_when_missing_models` のジョブ実行前にモデルのレコードが削除された |
-| `laravel::rate_limit::TooManyAttempts` | レート制限により `retry_for` の期間内に実行できなかった |
-| アプリケーションエラー | `handle` が返す、または `attempt.fail(error)` に渡す任意のエラー型 |
+| `laravel::queue::JobTimedOut` | The attempt exceeded the job's configured `timeout` |
+| `laravel::queue::MissingModels` | A model field's database record was deleted before a job with `fail_when_missing_models` ran |
+| `laravel::rate_limit::TooManyAttempts` | A rate-limited job could not run before its `retry_for` window expired |
+| Application errors | Any error type returned from `handle` or passed to `attempt.fail(error)` |
+-->
+| エラーの種類 | 原因 |
+| --- | --- |
+| `laravel::queue::JobTimedOut` | 試行がジョブに設定された`timeout`を超えた |
+| `laravel::queue::MissingModels` | `fail_when_missing_models` を持つジョブが実行される前に、モデルフィールドのデータベースレコードが削除された |
+| `laravel::rate_limit::TooManyAttempts` | レート制限されたジョブが、`retry_for` の期間が終了するまでに実行できなかった |
+| アプリケーションエラー | `handle`から返される、または`attempt.fail(error)`に渡される任意のエラー型 |
 
 <!-- The `sync` connection and `dispatch_sync` do not dispatch these events. -->
 `sync` 接続と `dispatch_sync` はこれらのイベントをディスパッチしません。
@@ -1849,8 +1927,12 @@ queue.add_connection(
 );
 ```
 
+<!--
 > [!NOTE]
-> Laravelは設定された接続ごとに初回利用時にファクトリを1回呼び、アプリケーションの生存期間中キャッシュして同時リクエストやワーカーで共有します。TCPベースのドライバは内部に接続プールや再接続クライアントを保持してください。`laravel::http::client` ベースならLaravelのプール済みHTTPクライアントを自動共有します。
+> Laravel invokes your driver factory once per configured connection on first use and caches that instance for the lifetime of the application, sharing it across concurrent requests and workers. Drivers built on TCP protocols should hold a connection pool or reconnecting client internally, while drivers built on `laravel::http::client` share Laravel's pooled HTTP client automatically.
+-->
+> [!NOTE]
+> Laravel は、設定された接続ごとに初回使用時にドライバーファクトリーを一度呼び出し、そのインスタンスをアプリケーションの存続期間中キャッシュして、並行するリクエストとワーカー間で共有します。TCP プロトコルに基づくドライバーは、内部に接続プールまたは再接続機能を持つクライアントを保持する必要があります。一方、`laravel::http::client` に基づくドライバーは、Laravel のプールされた HTTP クライアントを自動的に共有します。
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -1888,14 +1970,14 @@ async fn uploading_a_podcast_queues_it_for_processing(app: Application) {
 }
 ```
 
-<!-- The predicate receives the deserialized job along with `id()`, `connection()`, `queue()`, and `delay()`. `connection()` reflects the connection requested at dispatch, and `delay()` compares directly with duration spans such as `job.delay() == 10.minutes()`. You can also assert with `assert_not_pushed::<T>()`, `assert_not_pushed_where`, and `assert_nothing_pushed()`. -->
-述語はデシリアライズされたジョブと `id()`、`connection()`、`queue()`、`delay()` を受け取ります。`connection()` はディスパッチで指定した接続を反映し、`delay()` は `job.delay() == 10.minutes()` のように期間と直接比較できます。`assert_not_pushed::<T>()`、`assert_not_pushed_where`、`assert_nothing_pushed()` でも検証できます。
+<!-- The predicate receives the deserialized job along with `id()`, `connection()`, `queue()`, and `delay()`. `connection()` reflects the connection requested at dispatch, and `delay()` compares directly with duration spans (`job.delay() == 10.minutes()`). You can also assert with `assert_not_pushed::<T>()`, `assert_not_pushed_where`, and `assert_nothing_pushed()`. -->
+述語は、デシリアライズされたジョブとともに `id()`、`connection()`、`queue()`、`delay()` を受け取ります。`connection()` はディスパッチ時に要求された接続を反映し、`delay()` は期間を表す値と直接比較できます（`job.delay() == 10.minutes()`）。`assert_not_pushed::<T>()`、`assert_not_pushed_where`、`assert_nothing_pushed()` を使ってアサートすることもできます。
 
-<!-- The fake respects database transactions and records jobs only after commit. It also round-trips each job through serialization so serialization bugs fail your test immediately. Model fields such as `job.user` are preserved without relationships and do not require database access inside the predicate. -->
-フェイクはトランザクションを尊重し、コミット後だけ記録します。またシリアライズとデシリアライズを行うため、そのバグはすぐにテストで検出できます。`job.user` などのモデルフィールドはリレーションなしで保持し、述語内のデータベースアクセスは不要です。
+<!-- The fake respects database transactions and records jobs only after commit. It also round-trips each job through serialization so serialization bugs fail your test immediately. Model fields like `job.user` are preserved without relationships and do not require database access inside the predicate. -->
+フェイクはデータベーストランザクションを尊重し、コミット後にのみジョブを記録します。また、各ジョブをシリアライズしてからデシリアライズするため、シリアライズのバグがあればテストは即座に失敗します。`job.user` のようなモデルフィールドはリレーションシップなしで保持され、述語内でデータベースにアクセスする必要はありません。
 
 <!-- To fake only specific job types, or fake everything except certain jobs, chain `only` or `except`. Unfaked jobs dispatch normally: -->
-特定の型だけ、または特定のジョブ以外をフェイクするには `only` や `except` をチェーンします。対象外は通常どおりディスパッチされます。
+特定のジョブ型のみをフェイクにする場合、または特定のジョブを除くすべてをフェイクにする場合は、`only` または `except` をチェーンします。フェイクにされていないジョブは通常どおりディスパッチされます:
 
 ```rust
 let queue = queue::fake().only::<ProcessPodcast>();

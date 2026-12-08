@@ -39,8 +39,8 @@ Laravel은 [sessions](session.md)와 "로그인 유지" 쿠키를 사용하는 �
 <!-- ## Setting up -->
 ## Setting up
 
-<!-- New applications include a `User` model, a `users` migration, and the session guard registered in `src/app.rs`, while leaving login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, such as signing users in by username instead of email. -->
-새 애플리케이션에는 `User` 모델, `users` 마이그레이션, `src/app.rs`에 등록된 세션 가드가 포함됩니다. 로그인, 회원가입, 로그아웃 라우트는 애플리케이션에서 구현합니다. 아래에서는 이메일 대신 사용자 이름으로 로그인하는 것처럼 각 부분을 조정할 수 있도록 구성 요소를 설명합니다.
+<!-- New applications include a `User` model, a `users` migration, and the session guard registered in `src/app.rs`, while leaving login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, like signing users in by username instead of email. -->
+새 애플리케이션에는 `User` 모델, `users` 마이그레이션, `src/app.rs`에 등록된 세션 가드가 포함되며, 로그인, 회원 가입, 로그아웃 라우트는 애플리케이션에서 직접 구현합니다. 아래 섹션에서는 이메일 대신 사용자 이름으로 로그인하도록 하는 등 각 구성 요소를 사용자 지정할 수 있도록 하나씩 살펴봅니다.
 
 <a name="your-user-type"></a>
 <!-- ### Your user type -->
@@ -72,13 +72,13 @@ pub struct User {
 ```
 
 <!-- Neither `PasswordHash` nor `RememberToken` implements `Serialize`, so `User` compiles only once you skip both fields. That way, neither the password hash nor the remember token can leak into a page or JSON response. -->
-`PasswordHash`와 `RememberToken`은 모두 `Serialize`를 구현하지 않으므로 두 필드를 모두 건너뛰도록 해야 `User`가 컴파일됩니다. 이렇게 하면 비밀번호 해시와 로그인 유지 토큰이 페이지나 JSON 응답에 노출되지 않습니다.
+`PasswordHash`와 `RememberToken`는 모두 `Serialize`를 구현하지 않으므로, 두 필드를 모두 건너뛰도록 해야만 `User`가 컴파일됩니다. 이렇게 하면 비밀번호 해시와 로그인 유지 토큰이 페이지나 JSON 응답에 노출되지 않습니다.
 
-<!-- Users log in with their email address. To log them in by another column, such as a username, mark its field with `#[auth(username)]`. -->
-사용자는 이메일 주소로 로그인합니다. 사용자 이름 같은 다른 컬럼으로 로그인하게 하려면 해당 필드에 `#[auth(username)]`을 지정하세요.
+<!-- Users log in with their email address. To log them in by another column, like a username, mark its field with `#[auth(username)]`. -->
+사용자는 이메일 주소로 로그인합니다. 사용자 이름과 같은 다른 열로 로그인하게 하려면 해당 필드에 `#[auth(username)]`를 지정하세요.
 
 <!-- The `users` table needs a `password` column and a nullable `remember_token` column. The default migration creates both: -->
-`users` 테이블에는 `password` 컬럼과 null을 허용하는 `remember_token` 컬럼이 필요합니다. 기본 마이그레이션은 둘 다 생성합니다.
+`users` 테이블에는 `password` 열과 null을 허용하는 `remember_token` 열이 필요합니다. 기본 마이그레이션은 두 열을 모두 생성합니다:
 
 ```rust
 tx.schema()
@@ -112,11 +112,11 @@ Application::configure()
     })
 ```
 
-<!-- `model::Users` looks up users by their email address (or whichever column is marked `#[auth(username)]`). If you need to block specific accounts from accessing your application, such as suspended users, you can reject their requests in a [middleware](middleware.md) or check their account status during [login](#handling-a-failed-login-yourself). -->
-`model::Users`는 이메일 주소나 `#[auth(username)]`이 지정된 컬럼으로 사용자를 조회합니다. 정지된 사용자처럼 특정 계정의 접근을 막아야 한다면 [middleware](middleware.md)에서 요청을 거부하거나 [login](#handling-a-failed-login-yourself) 중 계정 상태를 확인할 수 있습니다.
+<!-- `model::Users` looks up users by their email address (or whichever column is marked `#[auth(username)]`). If you need to block specific accounts from accessing your application (for example, suspended users), you can reject their requests in a [middleware](middleware.md) or check their account status during [login](#handling-a-failed-login-yourself). -->
+`model::Users`는 이메일 주소(또는 `#[auth(username)]`가 지정된 열)로 사용자를 조회합니다. 특정 계정(예: 정지된 사용자)이 애플리케이션에 접근하지 못하도록 차단해야 한다면, [middleware](middleware.md)에서 해당 요청을 거부하거나 [login](#handling-a-failed-login-yourself) 중에 계정 상태를 확인할 수 있습니다.
 
 <!-- An application registers a single session guard for one user type. For roles such as administrators, store the role on your `User` model and check it in a [policy](authorization.md). -->
-애플리케이션은 하나의 사용자 타입에 단일 세션 가드를 등록합니다. 관리자 같은 역할은 `User` 모델에 저장하고 [policy](authorization.md)에서 검사하세요.
+애플리케이션은 하나의 사용자 타입에 대해 단일 세션 가드를 등록합니다. 관리자와 같은 역할이 필요하면 `User` 모델에 역할을 저장하고 [policy](authorization.md)에서 확인하세요.
 
 <a name="marking-pages"></a>
 <!-- ### Marking pages -->
@@ -135,15 +135,24 @@ pub async fn show_login() -> Page {
 ```
 
 <!-- The attribute doesn't change the handler, so you route it and link to it as usual. You do not need to mark every page; only annotate the ones your application actually uses (for example, omit `verification_notice` and `verify_email` if your application does not require email verification): -->
-이 속성은 핸들러를 변경하지 않으므로 평소처럼 라우트를 지정하고 링크를 연결합니다. 모든 페이지를 표시할 필요는 없습니다. 실제 사용하는 페이지만 지정하세요. 예를 들어 이메일 인증이 필요 없다면 `verification_notice`와 `verify_email`을 생략합니다.
+이 속성은 핸들러를 변경하지 않으므로 평소처럼 라우트를 지정하고 링크를 연결하면 됩니다. 모든 페이지에 속성을 지정할 필요는 없습니다. 애플리케이션에서 실제로 사용하는 페이지에만 지정하세요(예를 들어, 애플리케이션에 이메일 인증이 필요하지 않다면 `verification_notice`와 `verify_email`는 생략하세요):
 
-| 속성 | 페이지 | 사용자를 보내는 주체 |
+<!--
+| Attribute | Page | Who sends users there |
 | --- | --- | --- |
-| `#[laravel::auth::page(login)]` | 로그인 페이지 | 비로그인 사용자를 보내는 [`Authenticate`](#redirecting-guests) |
-| `#[laravel::auth::page(home)]` | 대시보드 등 로그인한 사용자의 홈 | 로그인한 사용자를 보내는 [`RedirectIfAuthenticated`](#pages-for-guests-only) |
-| `#[laravel::auth::page(reset_password)]` | 새 비밀번호를 설정하는 폼 | [password reset emails](passwords.md#sending-reset-links)의 링크 |
-| `#[laravel::auth::page(verification_notice)]` | 이메일 인증을 요청하는 페이지 | 미인증 사용자를 보내는 [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
-| `#[laravel::auth::page(verify_email)]` | 이메일을 인증하는 핸들러 | [verification emails](verification.md#sending-verification-links)의 링크 |
+| `#[laravel::auth::page(login)]` | The login page | [`Authenticate`](#redirecting-guests), for guests |
+| `#[laravel::auth::page(home)]` | The logged-in user's home (for example, a dashboard) | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `#[laravel::auth::page(reset_password)]` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `#[laravel::auth::page(verification_notice)]` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email), for users who haven't |
+| `#[laravel::auth::page(verify_email)]` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
+-->
+| 속성 | 페이지 | 사용자를 해당 페이지로 보내는 주체 |
+| --- | --- | --- |
+| `#[laravel::auth::page(login)]` | 로그인 페이지 | 게스트의 경우 [`Authenticate`](#redirecting-guests) |
+| `#[laravel::auth::page(home)]` | 로그인한 사용자의 홈(예: 대시보드) | [`RedirectIfAuthenticated`](#pages-for-guests-only), 로그인한 사용자의 경우 |
+| `#[laravel::auth::page(reset_password)]` | 새 비밀번호를 설정하는 양식 | [password reset emails](passwords.md#sending-reset-links)에 있는 링크 |
+| `#[laravel::auth::page(verification_notice)]` | 사용자에게 이메일 인증을 요청하는 페이지 | 아직 인증하지 않은 사용자의 경우 [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `#[laravel::auth::page(verify_email)]` | 이메일을 확인하는 핸들러 | [verification emails](verification.md#sending-verification-links)의 링크 |
 
 <a name="logging-users-in"></a>
 <!-- ## Logging users in -->
@@ -246,8 +255,8 @@ auth.attempt(&form.email, &form.password)
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password, such as immediately after registration, pass them to `login`: -->
-회원가입 직후처럼 비밀번호 확인 없이 사용자를 로그인시키려면 `login`에 사용자를 전달하세요.
+<!-- To log in a user without checking a password (for example, right after registration), pass them to `login`: -->
+비밀번호를 확인하지 않고 사용자를 로그인시키려면(예: 회원 가입 직후), 해당 사용자를 `login`에 전달하세요:
 
 ```rust
 use laravel::auth::Auth;
@@ -368,8 +377,8 @@ if let Some(user_id) = auth.id().await? {
 }
 ```
 
-<!-- When you have a `&Request` without extractors, such as inside your Inertia middleware's [`share`](inertia.md#shared-data) method, call `request.user()` with an explicit type annotation: -->
-Inertia 미들웨어의 [`share`](inertia.md#shared-data) 메서드 내부처럼 추출기 없이 `&Request`만 있다면 명시적인 타입 애노테이션과 함께 `request.user()`를 호출하세요.
+<!-- When you have a `&Request` without extractors, like inside your Inertia middleware's [`share`](inertia.md#shared-data) method, call `request.user()` with an explicit type annotation: -->
+Inertia 미들웨어의 [`share`](inertia.md#shared-data) 메서드 내부처럼 추출기 없이 `&Request`를 사용하는 경우, 명시적 타입 표기와 함께 `request.user()`를 호출하세요:
 
 ```rust
 async fn share(&self, request: &Request) -> laravel::Result<Props> {
@@ -421,8 +430,8 @@ pub fn routes(route: &mut Router) {
 <!-- ### Pages for guests only -->
 ### Pages for guests only
 
-<!-- The `RedirectIfAuthenticated` middleware sends logged-in users to the [home page](#marking-pages), or else to `/`. Use it for pages that only guests need, such as the login page: -->
-`RedirectIfAuthenticated` 미들웨어는 로그인한 사용자를 [home page](#marking-pages)로 보내며, 없으면 `/`로 보냅니다. 로그인 페이지처럼 비로그인 사용자에게만 필요한 페이지에 사용하세요.
+<!-- The `RedirectIfAuthenticated` middleware sends logged-in users to the [home page](#marking-pages), or else to `/`. Use it for pages that only guests need, like the login page: -->
+`RedirectIfAuthenticated` 미들웨어는 로그인한 사용자를 [home page](#marking-pages)로 보내고, 그렇지 않으면 `/`로 보냅니다. 로그인 페이지처럼 게스트에게만 필요한 페이지에 사용하세요:
 
 ```rust
 use laravel::auth::RedirectIfAuthenticated;
@@ -530,8 +539,8 @@ pub async fn update(
 }
 ```
 
-<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, such as from a console command. -->
-비밀번호를 변경하면 공격자가 사용 중인 것을 포함해 다른 모든 세션과 "로그인 유지" 쿠키에서 로그아웃됩니다. 콘솔 명령어 등 다른 방식으로 저장해도 저장된 해시가 변경될 때마다 동일하게 동작합니다.
+<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way (for instance, from a console command). -->
+비밀번호를 변경하면 공격자가 사용 중인 것을 포함하여 다른 모든 세션과 "로그인 상태 유지" 쿠키에서 사용자가 로그아웃됩니다. 이는 저장된 해시가 변경될 때마다 발생하며, 다른 방식으로 저장하는 경우(예: 콘솔 명령에서)에도 마찬가지입니다.
 
 <a name="request-guards"></a>
 <!-- ## Stateless authentication -->
@@ -652,5 +661,5 @@ async fn users_can_log_in(app: Application) -> laravel::Result<()> {
 }
 ```
 
-<!-- `assert_authenticated` verifies that a user is signed into the session, `assert_authenticated_as(&user)` verifies which user is signed in, and `assert_guest` confirms that no user is authenticated (such as after submitting an invalid password). Passing `with_cookies_from(&response)` carries the response's session cookie into the next request. -->
-`assert_authenticated`는 사용자의 세션 로그인 여부를, `assert_authenticated_as(&user)`는 로그인한 사용자가 누구인지를 확인하며, `assert_guest`는 잘못된 비밀번호 제출 후처럼 인증된 사용자가 없음을 확인합니다. `with_cookies_from(&response)`를 전달하면 응답의 세션 쿠키를 다음 요청에 포함합니다.
+<!-- `assert_authenticated` verifies that a user is signed into the session, `assert_authenticated_as(&user)` verifies which user is signed in, and `assert_guest` confirms that no user is authenticated (for example, after submitting an invalid password). Passing `with_cookies_from(&response)` carries the response's session cookie into the next request. -->
+`assert_authenticated`는 사용자가 세션에 로그인되어 있는지 확인하고, `assert_authenticated_as(&user)`는 어떤 사용자가 로그인되어 있는지 확인하며, `assert_guest`는 인증된 사용자가 없는지 확인합니다(예: 잘못된 비밀번호를 제출한 후). `with_cookies_from(&response)`를 전달하면 응답의 세션 쿠키가 다음 요청으로 전달됩니다.

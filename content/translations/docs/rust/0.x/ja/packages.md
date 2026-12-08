@@ -28,13 +28,13 @@
 ## Introduction
 
 <!-- Packages are the primary way to extend Laravel with reusable functionality, from a payment provider client to a full admin panel with its own routes, views, and database tables. -->
-パッケージは、再利用可能な機能で Laravel を拡張する主な方法です。決済プロバイダのクライアントから、独自のルート、ビュー、データベーステーブルを持つ管理パネル全体まで提供できます。
+パッケージは、再利用可能な機能でLaravelを拡張するための主要な手段です。決済プロバイダーのクライアントから、独自のルート、ビュー、データベーステーブルを備えた本格的な管理パネルまで、さまざまな機能を提供できます。
 
-<!-- General-purpose Rust crates such as `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations. -->
-`reqwest` や `chrono` など汎用の Rust クレートは、`Cargo.toml` に加えればどのアプリケーションでも使えます。Laravel パッケージはさらに、`laravel-rust` に依存する標準の Rust ライブラリクレートとして [service provider](#service-providers) を通じて統合され、設定、サービス、ルート、ビュー、アセット、マイグレーションを追加します。
+<!-- General-purpose Rust crates like `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations. -->
+`reqwest`や`chrono`のような汎用Rustクレートは、`Cargo.toml`に追加するだけで、どのアプリケーションでも利用できます。Laravelパッケージは、さらに踏み込んだ機能を提供します。これらは`laravel-rust`に依存する標準のRustライブラリクレートであり、[service provider](#service-providers)を通じてアプリケーションと統合し、設定、サービス、ルート、ビュー、アセット、マイグレーションを追加します。
 
 <!-- To illustrate each piece, we'll build `example-package`, a package that serves inspiring quotes with its own configuration, service, routes, middleware, views, and stylesheet. -->
-各要素を説明するために、独自の設定、サービス、ルート、ミドルウェア、ビュー、スタイルシートを備え、心に響く名言を提供する `example-package` を作成します。
+各要素を説明するために、独自の設定、サービス、ルート、ミドルウェア、ビュー、スタイルシートを備え、心を奮い立たせる名言を配信するパッケージ`example-package`を作成します。
 
 <a name="creating-a-package"></a>
 <!-- ## Creating a package -->
@@ -109,23 +109,39 @@ impl ServiceProvider for InspireServiceProvider {
 <!-- Inside `register`, `Registrar` exposes builders corresponding to the callbacks in an application's `src/app.rs`: -->
 `register` 内では、`Registrar` がアプリケーションの `src/app.rs` のコールバックに対応するビルダを提供します。
 
-| ビルダ | 登録対象 | `src/app.rs` の対応項目 |
+<!--
+| Builder | Registers | Counterpart in `src/app.rs` |
 | --- | --- | --- |
-| `routing()` | [Routes](#routes) と埋め込み [assets](#assets) | `with_routing` |
-| `middleware()` | グローバル、`web`、`api` の [middleware](#middleware) | `with_middleware` |
-| `views()` | [View](#views) の名前空間、エンジン、共有データ | `with_views` |
+| `routing()` | [Routes](#routes) and embedded [assets](#assets) | `with_routing` |
+| `middleware()` | Global, `web`, and `api` [middleware](#middleware) | `with_middleware` |
+| `views()` | [View](#views) namespaces, engines, and shared data | `with_views` |
 | `events()` | [Event listeners](events.md) | `with_events` |
 | `commands()` | [Console commands](#commands) | `with_commands` |
 | `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
-| `ticks()` | サーバーとキューワーカーで繰り返す [Ticks](tasks.md#ticks) | `with_ticks` |
-| `errors()` | 独自の [error](#errors) ステータスとレンダラー | `with_errors` |
-| `logging()` | 独自の [`tracing` layers](#logging) | `with_logging` |
-| `head()` | 既定の [`<head>` tags](head.md) | `with_head` |
+| `ticks()` | [Ticks](tasks.md#ticks) that repeat in the server and queue workers | `with_ticks` |
+| `errors()` | Custom [error](#errors) statuses and renderers | `with_errors` |
+| `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
+| `head()` | Default [`<head>` tags](head.md) | `with_head` |
+| `migrations()` | Package [migrations](#migrations) | `with_migrations` |
+| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+-->
+| ビルダー | 登録対象 | `src/app.rs` 内の対応するもの |
+| --- | --- | --- |
+| `routing()` | [Routes](#routes) と埋め込みの [assets](#assets) | `with_routing` |
+| `middleware()` | グローバル、`web`、および`api`の[middleware](#middleware) | `with_middleware` |
+| `views()` | [View](#views)の名前空間、エンジン、共有データ | `with_views` |
+| `events()` | [Event listeners](events.md) | `with_events` |
+| `commands()` | [Console commands](#commands) | `with_commands` |
+| `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
+| `ticks()` | サーバーとキューワーカーで繰り返される[Ticks](tasks.md#ticks) | `with_ticks` |
+| `errors()` | カスタムの[error](#errors)ステータスとレンダラー | `with_errors` |
+| `logging()` | カスタム [`tracing` layers](#logging) | `with_logging` |
+| `head()` | デフォルトの [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | パッケージの [migrations](#migrations) | `with_migrations` |
-| `sessions()`、`cache()`、`mail()`、`queue()`、`features()` | [session store](session.md#session-stores-of-your-own) や [cache store](cache.md#custom-drivers) などの独自ドライバ | `with_services` |
+| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own)や[cache store](cache.md#custom-drivers)などのカスタムドライバー | `with_services` |
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
-パッケージは [authentication guards](authentication.md#registering-a-guard) を登録できません。`with_auth` でガードを登録できるのはアプリケーションだけです。
+パッケージは[authentication guards](authentication.md#registering-a-guard)を登録できません。ガードを`with_auth`経由で登録するのはアプリケーションのみです。
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -160,8 +176,8 @@ example-package = "0.1.0"
 <!-- ### Enabling package features -->
 ### Enabling package features
 
-<!-- To keep compile times fast and binaries small, packages often place optional capabilities (such as a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package: -->
-コンパイルを速くしバイナリを小さく保つため、パッケージでは名言を PDF に出力する `pdf` などの任意機能を Cargo の機能として提供することがよくあります。アプリは使用する機能だけをコンパイルできます。追加時に任意の機能を有効にできます。
+<!-- To keep compile times fast and binaries small, packages often place optional capabilities (for example, a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package: -->
+コンパイル時間を短く、バイナリを小さく保つために、パッケージではオプションの機能（たとえば、引用をPDFとしてエクスポートするための`pdf`機能）をCargoのフィーチャーで有効化する形にして、アプリケーションが実際に使用するものだけをコンパイルできるようにすることがよくあります。パッケージを追加するときに、オプションのフィーチャーを有効にできます。
 
 ```shell
 cargo add example-package --features pdf
@@ -326,8 +342,8 @@ pub async fn inspire(quotes: Inject<Quotes>) -> String {
 }
 ```
 
-<!-- Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path, such as `route!(example_package::inspire)?`. -->
-ルートハンドラーを `pub` にしてください。[routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers) のとおりハンドラーで識別するため、アプリは `route!(example_package::inspire)?` などのハンドラーパスでパッケージのルートにリンクします。
+<!-- Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path (for example, `route!(example_package::inspire)?`). -->
+ルートハンドラーを`pub`にしてください。[routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers)のため、アプリケーションはハンドラーのパス（たとえば、`route!(example_package::inspire)?`）を介してパッケージのルートにリンクします。
 
 <a name="middleware"></a>
 <!-- ## Middleware -->
@@ -477,18 +493,23 @@ cargo package --list
 ## Migrations
 
 <!-- Packages that store database tables can ship [migrations](migrations.md) and register them via `app.migrations()`. Running `migrate` in an application executes package and application migrations together in filename order: -->
-データベーステーブルを使うパッケージは [migrations](migrations.md) を含め、`app.migrations()` に登録できます。アプリで `migrate` を実行すると、パッケージとアプリのマイグレーションをまとめてファイル名順に実行します。
+データベーステーブルを保存するパッケージは、[migrations](migrations.md)を同梱し、`app.migrations()`経由で登録できます。アプリケーションで`migrate`を実行すると、パッケージとアプリケーションのマイグレーションがファイル名順にまとめて実行されます。
 
 ```rust
 use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
 
-fn register(&self, app: &mut Registrar) {
-    app.migrations().add(laravel::db::migrations!("database/migrations"));
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+impl ServiceProvider for InspireServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.migrations().add(migrations());
+    }
 }
 ```
 
 <!-- Because `laravel::db::migrations!` scans your `database/migrations` directory at compile time, Cargo will not automatically detect newly added migration files unless you instruct it to watch the directory. Add a `build.rs` file at the root of your package crate so Cargo recompiles whenever a migration file is added, edited, or renamed: -->
-`laravel::db::migrations!` はコンパイル時に `database/migrations` を走査するため、監視を指示しなければ Cargo は新しいファイルを検出しません。パッケージクレートのルートに `build.rs` を追加し、マイグレーションの追加、編集、名前変更時に再コンパイルさせます。
+`laravel::db::migrations!`はコンパイル時に`database/migrations`ディレクトリをスキャンするため、そのディレクトリを監視するよう指示しない限り、Cargoは新しく追加されたマイグレーションファイルを自動的に検出しません。マイグレーションファイルが追加、編集、または名前変更されるたびにCargoが再コンパイルするよう、パッケージクレートのルートに`build.rs`ファイルを追加してください。
 
 ```rust
 // build.rs
@@ -594,8 +615,8 @@ impl ServiceProvider for BillingServiceProvider {
 <!-- ## Logging -->
 ## Logging
 
-<!-- Packages can attach custom `tracing` layers (such as an error tracker or telemetry exporter) through `app.logging()`: -->
-パッケージは `app.logging()` を通じて、エラートラッカーやテレメトリーエクスポーターなどの独自 `tracing` レイヤーを追加できます。
+<!-- Packages can attach custom `tracing` layers (like an error tracker or telemetry exporter) through `app.logging()`: -->
+パッケージは、`app.logging()`を通じてカスタムの`tracing`レイヤー（エラートラッカーやテレメトリーエクスポーターなど）を追加できます。
 
 ```rust
 use laravel::container::Registrar;
@@ -651,10 +672,10 @@ async fn boot(&self, app: &Container) -> laravel::Result<()> {
 ## Testing packages
 
 <!-- Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will. -->
-統合テストはクレートのルートにある `tests/` ディレクトリ（例: `tests/package.rs`）に置きます。Cargo は `tests/` の各ファイルを独立したクレートとしてコンパイルするため、利用するアプリと同じように公開 API を通じてテストします。
+パッケージの統合テストは、パッケージクレートのルートにある`tests/`ディレクトリに配置してください（たとえば、`tests/package.rs`）。Cargoは`tests/`内のファイルを個別のクレートとしてコンパイルするため、テストでは、パッケージを利用するアプリケーションと同じように、公開APIを通じてパッケージを検証します。
 
-<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (such as `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
-`.html` 描画用の `minijinja` など、`[dependencies]` で有効にしていない機能をテストで使う場合、`Cargo.toml` の `[dev-dependencies]` に追加してください。利用するアプリには取り込まれません。
+<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
+パッケージの`[dependencies]`で有効にしていないLaravelのフィーチャー（たとえば、`.html`ビューをレンダリングするための`minijinja`）がテストに必要な場合は、`Cargo.toml`の`[dev-dependencies]`に追加してください。これにより、パッケージをインストールするアプリケーションにそのフィーチャーが取り込まれることはありません。
 
 ```toml
 # Cargo.toml

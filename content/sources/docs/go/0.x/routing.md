@@ -96,7 +96,7 @@ For most applications, you'll start by defining routes in `routes/web.go`. These
 
 If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. These routes are stateless, and they run within the `api` middleware group, which is empty by default. Laravel adds `/api` to the start of every path in `routes/api.go`, so a `/users` route defined in that file answers at `/api/users`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options.
 
-You may put your API under another prefix, such as one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`:
+You may put your API under another prefix, like one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`:
 
 ```go
 Routes: laravel.Routes{
@@ -106,9 +106,9 @@ Routes: laravel.Routes{
 },
 ```
 
-By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else, such as `/v1`, add its paths to the CORS middleware's `Paths` too.
+By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else (like `/v1`), add its paths to the CORS middleware's `Paths` too.
 
-Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose, such as `/webhooks/stripe`, rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself:
+Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose (for example, `/webhooks/stripe`), rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself:
 
 ```go
 // bootstrap/app.go
@@ -174,7 +174,7 @@ route.Match([]string{http.MethodGet, http.MethodPost}, "/search", search.Show)
 route.Any("/webhooks/stripe", webhooks.Stripe)
 ```
 
-Some libraries give you a standard `http.Handler`, such as a metrics endpoint, rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers).
+Some libraries give you a standard `http.Handler` (like a metrics endpoint), rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers).
 
 <a name="redirect-routes"></a>
 ### Redirect routes
@@ -224,14 +224,14 @@ You may also add a few options to the command. `--middleware` (or `-v`) shows ea
 <a name="route-parameters"></a>
 ## Route parameters
 
-To capture a segment of the path, such as a user's ID, define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path:
+To capture a segment of the path (like a user's ID), define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path:
 
 ```go
 route.Get("/users/{user}", users.Show)
 route.Get("/posts/{post}/comments/{comment}", comments.Show)
 ```
 
-Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer, such as `/users/taylor`, `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`:
+Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer (for example, `/users/taylor`), `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`:
 
 ```go
 package comments
@@ -259,7 +259,7 @@ A wildcard parameter, written with `...` after its name, captures the rest of th
 route.Get("/files/{path...}", files.Show)
 ```
 
-When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment such as `create` is more specific than a parameter such as `{user}`, and a parameter is more specific than a wildcard such as `{path...}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific, such as `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`, your application refuses to start, and Laravel names the file and line that registered each route.
+When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment (`create`) is more specific than a parameter (`{user}`), and a parameter is more specific than a wildcard (`{path...}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific (for example, `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`), your application refuses to start, and Laravel names the file and line that registered each route.
 
 > [!WARNING]
 > A wildcard may hold `..`, which climbs out of a directory. If you open a file that a wildcard names, open it with `os.OpenInRoot`, which refuses a path outside its directory.
@@ -301,11 +301,11 @@ A request whose parameter doesn't fit gets a `404`, before the route's middlewar
 
 | Constraint | Accepts |
 | --- | --- |
-| `routing.Number` | Digits, such as `42` |
-| `routing.Alpha` | Letters, such as `taylor` |
-| `routing.AlphaNumeric` | Letters and digits, such as `abc123` |
-| `routing.UUID` | A UUID, such as `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` |
-| `routing.ULID` | A ULID, such as `01ARZ3NDEKTSV4RRFFQ69G5FAV` |
+| `routing.Number` | Digits (`42`) |
+| `routing.Alpha` | Letters (`taylor`) |
+| `routing.AlphaNumeric` | Letters and digits (`abc123`) |
+| `routing.UUID` | A UUID (`9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`) |
+| `routing.ULID` | A ULID (`01ARZ3NDEKTSV4RRFFQ69G5FAV`) |
 | `routing.In(values...)` | Only the values you list |
 | `routing.Matches(pattern)` | Text that the regular expression matches as a whole |
 
@@ -320,7 +320,7 @@ route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+
 
 With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own.
 
-If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter:
+If many routes share a parameter (for example, an `id` in every admin route), call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter:
 
 ```go
 admin := route.Prefix("/admin").Where("id", routing.Number)
@@ -329,12 +329,12 @@ admin.Get("/users/{id}", adminusers.Show)
 admin.Get("/teams/{id}", adminteams.Show)
 ```
 
-`Where` restricts a [domain](#domain-routing) parameter too, such as the `{account}` in `{account}.example.com`.
+`Where` restricts a [domain](#domain-routing) parameter too, like the `{account}` in `{account}.example.com`.
 
 <a name="models-in-route-parameters"></a>
 ### Models in route parameters
 
-When a parameter holds a [model](models.md)'s ID, such as the post's ID in `/posts/{post}`, call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`:
+When a parameter holds a [model](models.md)'s ID (like the post's ID in `/posts/{post}`), call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`:
 
 ```go
 package posts
@@ -356,7 +356,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-To find the post by another column, such as its slug, name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route such as `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route).
+To find the post by another column (like its slug), name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route like `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route).
 
 <a name="named-routes"></a>
 ## Named routes
@@ -446,7 +446,7 @@ admin.Get("/users", adminusers.Index) // Answers /admin/users.
 <a name="middleware"></a>
 ### Middleware
 
-To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, such as a prefix. Laravel runs the middleware in the order you list them:
+To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, like a prefix. Laravel runs the middleware in the order you list them:
 
 ```go
 admin := route.Prefix("/admin").Middleware(auth.Authenticate{})
@@ -473,12 +473,12 @@ admin.Get("/", dashboard.Show)
 admin.Get("/status", status.Show).Without(auth.Authenticate{})
 ```
 
-`Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router, as in `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware).
+`Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router with `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware).
 
 <a name="route-name-prefixes"></a>
 ### Route name prefixes
 
-An admin area often has routes that mirror your public ones, such as a list of users in each, and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`:
+An admin area often has routes that mirror your public ones (like a list of users in each), and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`:
 
 ```go
 admin := route.Prefix("/admin").Name("admin.")
@@ -489,7 +489,7 @@ admin.Get("/users", adminusers.Index).Name("users.index") // Named admin.users.i
 <a name="domain-routing"></a>
 ### Domain routing
 
-Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, such as each customer's account in a multi-tenant application:
+Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, like each customer's account in a multi-tenant application:
 
 ```go
 route.Domain("admin.example.com").Group(func(route *routing.Router) {
@@ -514,7 +514,7 @@ func Show(r *web.Request) *web.Response {
 A domain parameter matches one part of the host, so `{account}.example.com` matches `acme.example.com` but not `eu.acme.example.com`. Routes with a domain take precedence over routes without one, and a domain with fewer parameters takes precedence over one with more, so `admin.example.com` reaches its own routes whichever group you register first.
 
 > [!WARNING]
-> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another host, such as `example.org` when your `APP_URL` is `https://example.com`, add that host to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another host (for example, `example.org` when your `APP_URL` is `https://example.com`), add that host to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
 
 When you link to a route on one of these domains, pass the domain's parameters along with the path's:
 
@@ -538,7 +538,7 @@ admin := route.Prefix("/admin").WithHead(head.Head{Robots: "noindex, nofollow"})
 admin.Get("/dashboard", dashboard.Show).WithHead(head.Head{Title: "Dashboard"})
 ```
 
-When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page).
+When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page).
 
 <a name="resource-routes"></a>
 ## Resource routes
@@ -676,7 +676,7 @@ signedIn.Middleware(auth.RequireVerifiedEmail{}).Resource("photos", routing.Reso
 })
 ```
 
-Every route keeps its conventional path and name, such as `photos.store`. To keep some actions from running one of the group's middleware, register those actions on a router from `Without`.
+Every route keeps its conventional path and name (`photos.store`, for example). To keep some actions from running one of the group's middleware, register those actions on a router from `Without`.
 
 <a name="fallback-routes"></a>
 ## Fallback routes
@@ -745,12 +745,12 @@ A server that accepts request bodies of any size lets one client fill its memory
 
 | Limit | Default | What it limits |
 | --- | --- | --- |
-| `Body` | 2 MiB | The size of a JSON or form body. |
+| `Body` | 2 MiB | The size of a JSON or form body, plus a cumulative JSON key budget of ten times `Body` (20 MiB by default). |
 | `Uploads` | 16 MiB | The size of a multipart body, including its files. |
 | `Fields` | 1000 | The number of fields in a JSON body, form body, or query string. |
 | `Files` | 20 | The number of files in a body. |
 
-The defaults suit most routes, but some routes need more room, such as a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body:
+The defaults suit most routes, but some routes need more room, like a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body:
 
 ```go
 import "go.laravel.com/web"
@@ -759,14 +759,14 @@ route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
 route.Post("/streams", streams.Ingest).Limits(web.Limits{Body: web.NoLimit})
 ```
 
-You may also call `Limits` on a router, such as `route.Prefix("/imports").Limits(...)`, to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file.
+You may also call `Limits` on a router (`route.Prefix("/imports").Limits(...)`) to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file.
 
 <a name="timeouts"></a>
 ## Timeouts
 
 A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route.
 
-Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs:
+Some routes need more time, like one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs:
 
 ```go
 import "time"
@@ -812,7 +812,7 @@ These are the settings `HandleCORS` takes:
 | Field | What it allows | When empty |
 | --- | --- | --- |
 | `Paths` | The paths that answer other origins, where `*` stands for any text | `api/*` |
-| `AllowedOrigins` | The origins that may call your application, such as `https://*.example.com` | Every origin, unless you set `AllowedOriginPatterns` |
+| `AllowedOrigins` | The origins that may call your application (for example, `https://*.example.com`) | Every origin, unless you set `AllowedOriginPatterns` |
 | `AllowedOriginPatterns` | Regular expressions for other origins that may call your application | None |
 | `AllowedMethods` | The methods other origins may use | Every method |
 | `AllowedHeaders` | The request headers other origins may send | Every header |
@@ -820,7 +820,7 @@ These are the settings `HandleCORS` takes:
 | `MaxAge` | How long a browser may remember a preflight's answer | The browser's default |
 | `AllowCredentials` | Whether requests may carry the visitor's cookies | `false` |
 
-When you need to allow origins that follow a pattern a `*` can't express, such as a preview deployment for each pull request at `https://pr-42.preview.example.com`, list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin:
+When you need to allow origins that follow a pattern a `*` can't express (like a preview deployment for each pull request at `https://pr-42.preview.example.com`), list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin:
 
 ```go
 m.Replace(middleware.HandleCORS{

@@ -40,11 +40,11 @@ laravel list                 # list every command
 laravel help route:list      # show a command's help
 ```
 
-<!-- In production, you run the binary you built with the same arguments, such as `./app migrate --force`. -->
-本番では、`./app migrate --force` のように、ビルドしたバイナリに同じ引数を渡して実行します。
+<!-- In production, you run the binary you built with the same arguments (`./app migrate --force`). -->
+本番環境では、ビルドしたバイナリを同じ引数で実行します（`./app migrate --force`）。
 
 <!-- Every command boots your application and executes inside an [application context](context.md), so `config`, `resolve`, URL helpers, and your [log channels](logging.md) work as they do in HTTP handlers. Because there is no incoming HTTP request, session and request helpers are not available. -->
-すべてのコマンドはアプリケーションを起動し、[application context](context.md)内で実行されるため、`config`、`resolve`、URLヘルパ、[log channels](logging.md)はHTTPハンドラーと同じように動作します。受信HTTPリクエストはないため、セッションとリクエストのヘルパは使えません。
+すべてのコマンドはアプリケーションを起動し、[application context](context.md)内で実行されるため、`config`、`resolve`、URL ヘルパー、および[log channels](logging.md)は HTTP ハンドラー内と同じように動作します。受信する HTTP リクエストがないため、セッションヘルパーとリクエストヘルパーは利用できません。
 
 <a name="writing-commands"></a>
 <!-- ## Writing commands -->
@@ -134,19 +134,29 @@ laravel posts:publish 3 7 12 -f --min-votes=10
 ```
 
 <!-- Each parameter's Rust type determines how clap parses it: -->
-各パラメータのRustの型によって、clapの解析方法が決まります。
+各パラメーターの Rust の型によって、clap がそのパラメーターをどのように解析するかが決まります:
 
-| タイプ | コマンドラインの動作 |
+<!--
+| Type | Command-line behavior |
 | --- | --- |
-| `i64`、`String`、`PathBuf` などの解析可能な型 | 必須の値。 |
-| `Option<T>` | 任意の値。 |
-| `#[arg(long)]` を付けた `bool` | `--force` などの真偽値スイッチ。 |
-| `Vec<T>` | `--tag rust --tag laravel` などの繰り返し指定する値。 |
-| `clap::ValueEnum` をderiveし、`#[arg(value_enum)]` を付けた列挙型 | `--help` に一覧表示されるバリアントの一つ。 |
-| `clap::Args` をderiveし、`#[command(flatten)]` を付けた構造体 | コマンド間で再利用する共通のオプショングループ。 |
+| `i64`, `String`, `PathBuf`, and other parsed types | Required value. |
+| `Option<T>` | Optional value. |
+| `bool` with `#[arg(long)]` | Boolean switch (`--force`). |
+| `Vec<T>` | Repeated value (`--tag rust --tag laravel`). |
+| Enum deriving `clap::ValueEnum` with `#[arg(value_enum)]` | One of the enum's variants, listed in `--help`. |
+| Struct deriving `clap::Args` with `#[command(flatten)]` | Shared group of options reused across commands. |
+-->
+| 型 | コマンドラインでの動作 |
+| --- | --- |
+| `i64`、`String`、`PathBuf`、およびその他の解析される型 | 必須の値。 |
+| `Option<T>` | 省略可能な値。 |
+| `#[arg(long)]` を指定した `bool` | ブール値のスイッチ（`--force`）。 |
+| `Vec<T>` | 繰り返し指定する値（`--tag rust --tag laravel`）。 |
+| `#[arg(value_enum)]` を指定して `clap::ValueEnum` を derive する列挙型 | `--help` に一覧表示される、その列挙型のバリアントのいずれか。 |
+| `#[command(flatten)]` を持つ、`clap::Args` を導出する構造体 | コマンド間で再利用される共通のオプショングループ。 |
 
-<!-- Command-level attributes, such as aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported: -->
-エイリアスなどのコマンド単位の属性はコマンド名の後に指定します。clapのすべての[command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes)をサポートします。
+<!-- Command-level attributes, like aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported: -->
+エイリアスなどのコマンドレベルの属性は、コマンド名の後に指定します。clap の [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) はすべてサポートされています:
 
 ```rust
 #[command("posts:publish", visible_alias = "publish")]
@@ -285,8 +295,8 @@ console.table(
 );
 ```
 
-<!-- To display a titled message block on stderr, such as post-install instructions, use `note`: -->
-インストール後の手順など、タイトル付きのメッセージブロックをstderrに表示するには `note` を使います。
+<!-- To display a titled message block on stderr (post-install instructions, for example), use `note`: -->
+タイトル付きのメッセージブロックを stderr に表示するには（インストール後の手順など）、`note` を使用します:
 
 ```rust
 console.note("Next steps", "Review your configuration, then run the import.");
@@ -314,8 +324,8 @@ console.markup(format!(
 ));
 ```
 
-<!-- Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags. -->
-色は `red` などのANSI名、`emerald-400` などの[Tailwind CSS colors](https://tailwindcss.com/docs/colors)、`#ff8800` などの16進コードで指定できます。信頼できない文字列やユーザーの入力は必ず `escape_markup` で囲み、`<` がタグとして解析されないようにしてください。
+<!-- Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags. -->
+色には ANSI 名（`red`）、[Tailwind CSS colors](https://tailwindcss.com/docs/colors)（`emerald-400`）、または16進数コード（`#ff8800`）を指定できます。`<` 文字がタグとして解析されないように、信頼できないテキストやユーザーが入力したテキストは必ず `escape_markup` で囲んでください。
 
 <a name="quiet-and-verbose-output"></a>
 <!-- ### Quiet and verbose output -->
@@ -340,13 +350,22 @@ console.very_verbose("Checking each user record");
 console.debug("Using the CSV importer");
 ```
 
-| フラグ | 表示する出力 |
+<!--
+| Flag | Output shown |
 | --- | --- |
-| `-q`、`--quiet` | `console.error` とコマンドの失敗のみ。 |
-| なし | 通常のメッセージ、出力、進捗表示。 |
-| `-v` | `verbose` 行を追加。 |
-| `-vv` | `very_verbose` 行を追加。 |
-| `-vvv` | `debug` 行を追加。 |
+| `-q`, `--quiet` | `console.error` and command failures only. |
+| None | Standard messages, output, and progress displays. |
+| `-v` | Adds `verbose` lines. |
+| `-vv` | Adds `very_verbose` lines. |
+| `-vvv` | Adds `debug` lines. |
+-->
+| フラグ | 表示される出力 |
+| --- | --- |
+| `-q`, `--quiet` | `console.error` とコマンドの失敗のみ。 |
+| なし | 標準メッセージ、出力、進捗表示。 |
+| `-v` | `verbose` の行を追加します。 |
+| `-vv` | `very_verbose` の行を追加します。 |
+| `-vvv` | `debug` 行を追加します。 |
 
 <!-- When computing diagnostic output is expensive, check the verbosity level before doing the work: -->
 診断出力の計算にコストがかかる場合は、処理の前に詳細度を確認してください。
@@ -443,8 +462,8 @@ let password = console
     .await?;
 ```
 
-<!-- In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (such as existing emails) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value. -->
-対話型ターミナルでは、正しい回答が入力されるまでバリデーションエラー後に再入力を求めます。`validate` は同期処理なので、既存のメールアドレスなど必要なデータはプロンプトの表示前に読み込んでください。`placeholder` はデフォルト値を設定せず、空の入力欄に薄いヒントを表示します。
+<!-- In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (existing emails, for example) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value. -->
+対話型ターミナルでは、検証エラーが発生すると、有効な回答が入力されるまでユーザーに再入力を求めます。`validate` は同期的に実行されるため、必要なデータ（既存のメールアドレスなど）はプロンプトを表示する前に読み込んでください。`placeholder` は、デフォルト値を設定せずに、空の入力欄に薄い色のヒントテキストを表示します。
 
 <a name="menus"></a>
 <!-- ### Menus -->
@@ -466,10 +485,10 @@ let roles = console
 ```
 
 <!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. -->
-デフォルト値は選択肢のインデックスではなく値に一致させます。どちらのメニューも `.searchable()` で入力による絞り込みが可能です。`multiselect` に `.required(true)` を指定すると、少なくとも一つの選択が必要になります。
+デフォルト値は、選択肢のインデックスではなく値と照合されます。どちらのメニューでも `.searchable()` をチェーンすると、ユーザーが文字を入力して選択肢を絞り込めます。また、`multiselect` に `.required(true)` をチェーンすると、少なくとも1つの選択が必須になります。
 
-<!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, such as an enum: -->
-選択肢の表示ラベルと戻り値を変えるには、`Choice` を渡してください。各 `Choice` にはヒントを含められ、列挙型などの値のRust型も維持されます。
+<!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum: -->
+選択肢の表示ラベルを返される値と異なるものにしたい場合は、`Choice` の項目を渡します。各 `Choice` にはヒントも含めることができ、列挙型など、値の Rust の型が保持されます。
 
 ```rust
 use laravel::console::Choice;
@@ -620,8 +639,8 @@ console
     .await?;
 ```
 
-<!-- The collection must have a known length (such as a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error. -->
-コレクションは `Vec`、配列、範囲など、長さが分かる必要があります。反復中にエラーが返ると、`progress_each` は即座に停止してそのエラーを返します。
+<!-- The collection must have a known length (a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error. -->
+コレクションの長さは既知である必要があります（`Vec`、配列、範囲など）。いずれかの反復でエラーが返されると、`progress_each` は直ちに停止し、そのエラーを返します。
 
 <a name="running-work-with-a-spinner"></a>
 <!-- ### Running work with a spinner -->
@@ -721,8 +740,8 @@ console.trap(Signal::Hangup, move |_| {
 <!-- ### Long-running commands -->
 ### Long-running commands
 
-<!-- Commands such as `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span: -->
-`serve`、`queue:work`、独自のフィードポーラーなどは停止するまで実行し続けます。Laravelはデフォルトでコマンドの全生存期間を `command` の[span](logging.md#command-context)で囲みます。終了しないコマンドではスパンが開いたままとなり、全処理が一つの未完了の[trace](tracing.md)にまとめられます。属性に `long_running` を追加すると、囲むスパンなしで実行できます。
+<!-- Commands like `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span: -->
+`serve`、`queue:work`、カスタムのフィードポーラーなどのコマンドは、停止されるまで無期限に実行されます。デフォルトでは、Laravel は各コマンドを、その実行期間全体にわたって `command` [span](logging.md#command-context) で囲みます。終了しないコマンドでは、そのスパンが永遠に開いたままとなり、すべての処理が1つの未完了の [trace](tracing.md) にまとめられます。コマンドを囲むスパンなしで実行するには、属性に `long_running` を追加します。
 
 ```rust
 use laravel::console::command;
@@ -846,11 +865,11 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values such as `Environment::Staging`. Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
-メニューには `expects_choice` と `expects_multiselect` を使い、`Environment::Staging` など実際の選択値を渡します。一つでも回答を指定したら、すべての質問への回答を指定する必要があります。未使用の期待値、予期しないプロンプト、バリデーションで拒否された回答があると失敗します。指定しなければ各プロンプトはデフォルトを使います。
+<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
+メニューには `expects_choice` と `expects_multiselect` を使用し、選択肢の内部の値（`Environment::Staging` など）を渡します。回答を1つでも事前に指定した場合は、コマンドが表示するすべてのプロンプトに対して回答を指定する必要があります。使用されなかった期待値、予期しないプロンプト、または検証で拒否された回答があると、テストは失敗します。回答を事前に指定しない場合、各プロンプトはデフォルト値を使用します。
 
 <!-- To test signal traps, send a simulated signal with `sends_signal`: -->
-シグナルの捕捉をテストするには、`sends_signal` で模擬シグナルを送ります。
+シグナルトラップをテストするには、`sends_signal` で模擬シグナルを送信します。
 
 ```rust
 use laravel::console::Signal;
@@ -864,5 +883,9 @@ app.command("posts:prune")
 <!-- Tests do not wait for a command's [background work](#background-work). -->
 テストではコマンドの[background work](#background-work)を待ちません。
 
+<!--
 > [!WARNING]
-> コマンドはテストでも実際の副作用を実行します。たとえば、`--show` なしで `key:generate` を実行すると、作業ディレクトリの `.env` を変更します。`serve` はテスト内では実行できないため、[HTTP tests](testing.md#making-requests)でルートをテストしてください。
+> Commands execute their real side effects in tests. For example, running `key:generate` without `--show` modifies `.env` in your working directory. `serve` cannot run inside a test; test your routes with [HTTP tests](testing.md#making-requests) instead.
+-->
+> [!WARNING]
+> コマンドはテスト内でも実際の副作用を発生させます。たとえば、`--show` なしで `key:generate` を実行すると、作業ディレクトリ内の `.env` が変更されます。`serve` はテスト内では実行できません。代わりに [HTTP tests](testing.md#making-requests) でルートをテストしてください。

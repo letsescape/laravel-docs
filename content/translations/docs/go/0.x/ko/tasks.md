@@ -17,11 +17,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Requests often need several independent pieces of data, such as the number of users and the number of orders for a dashboard. If you load them concurrently, the response is only as slow as the slowest query, rather than the sum of them all. Other work, such as telling a webhook that an order shipped, doesn't need to hold up the response at all. -->
-요청에는 대시보드의 사용자 수와 주문 수처럼 서로 독립적인 여러 데이터가 필요한 경우가 많습니다. 이를 동시에 로드하면 응답 시간은 모든 쿼리의 소요 시간을 합한 만큼이 아니라 가장 느린 쿼리만큼만 걸립니다. 주문이 발송됐음을 웹훅에 알리는 등의 다른 작업은 응답을 전혀 지연시킬 필요가 없습니다.
+<!-- Requests often need several independent pieces of data, such as the number of users and the number of orders for a dashboard. If you load them concurrently, the response is only as slow as the slowest query, rather than the sum of them all. Other work, like telling a webhook that an order shipped, doesn't need to hold up the response at all. -->
+요청에는 대시보드에 표시할 사용자 수와 주문 수처럼 서로 독립적인 여러 데이터가 필요한 경우가 많습니다. 이러한 데이터를 동시에 불러오면 응답 시간은 모든 쿼리의 실행 시간을 합한 만큼이 아니라 가장 느린 쿼리의 실행 시간만큼만 걸립니다. 주문이 배송되었다고 웹훅에 알리는 것과 같은 다른 작업은 응답을 전혀 지연시킬 필요가 없습니다.
 
 <!-- The `task` package runs work concurrently, gives work a time limit, and starts work in a goroutine whose result you collect later. Prefer it to a bare `go` statement. Each function you pass receives a context that carries the caller's application, logged-in user, and trace, so queries, the cache, the HTTP client, and logging work in it as they do in your handler. A panic in the function comes back to you as an error that responds with a `500`, where a panic in a goroutine of your own ends the whole process. -->
-`task` 패키지는 작업을 동시에 실행하고, 실행 시간을 제한하며, 나중에 결과를 받을 고루틴에서 작업을 시작합니다. 단독 `go` 문보다 이 패키지를 우선 사용하세요. 전달하는 각 함수는 호출자의 애플리케이션, 로그인한 사용자, 트레이스를 담은 컨텍스트를 받으므로, 쿼리, 캐시, HTTP 클라이언트, 로깅이 핸들러에서와 동일하게 작동합니다. 함수의 패닉은 `500` 응답을 만드는 오류로 돌아오지만, 직접 만든 고루틴의 패닉은 프로세스 전체를 종료합니다.
+`task` 패키지는 작업을 동시에 실행하고, 작업에 시간 제한을 설정하며, 나중에 결과를 수집할 수 있도록 고루틴에서 작업을 시작합니다. 단순한 `go` 문보다 이 패키지를 사용하는 것이 좋습니다. 전달하는 각 함수는 호출자의 애플리케이션, 로그인한 사용자, 트레이스가 담긴 컨텍스트를 받으므로 쿼리, 캐시, HTTP 클라이언트, 로깅이 핸들러에서와 동일하게 작동합니다. 함수에서 발생한 패닉은 `500` 응답을 반환하는 오류로 돌아오지만, 직접 만든 고루틴에서 발생한 패닉은 전체 프로세스를 종료합니다.
 
 <a name="running-work-concurrently"></a>
 <!-- ## Running work concurrently -->
@@ -75,8 +75,8 @@ users, orders, err := task.Both(r,
 )
 ```
 
-<!-- When the set of tasks is decided dynamically, such as in a loop or behind conditionals, create a group with `task.NewGroup`, start each function with `g.Go`, and wait for all of them with `g.Wait`: -->
-반복문이나 조건문처럼 태스크 집합을 동적으로 결정한다면 `task.NewGroup`으로 그룹을 만들고, `g.Go`로 각 함수를 시작한 뒤 `g.Wait`로 모두 끝날 때까지 기다리세요:
+<!-- When the set of tasks is decided dynamically (in a loop or behind conditionals, for example), create a group with `task.NewGroup`, start each function with `g.Go`, and wait for all of them with `g.Wait`: -->
+작업 집합이 동적으로 결정되는 경우(예를 들어 루프나 조건문에서), `task.NewGroup`으로 그룹을 만들고, `g.Go`으로 각 함수를 시작한 다음, `g.Wait`로 모든 함수가 완료될 때까지 기다립니다:
 
 ```go
 g := task.NewGroup(r)
@@ -131,8 +131,8 @@ func Latest(r *web.Request) *web.Response {
 <!-- ### Limiting how many run at once -->
 ### Limiting how many run at once
 
-<!-- Sometimes you have a list of things to fetch, such as the profile of each organization a user belongs to, and the API you call limits how many requests you may send at once. `task.Map` calls a function for each item, with at most the number of calls you give it running at the same time, and returns the results in the order of the items. For example, this handler fetches each organization's profile, five at a time: -->
-사용자가 속한 각 조직의 프로필처럼 가져올 대상이 여러 개 있고, 호출할 API가 동시 요청 수를 제한하는 경우가 있습니다. `task.Map`은 각 항목마다 함수를 호출하되, 동시에 실행되는 호출 수를 지정한 개수 이하로 제한하고 항목 순서대로 결과를 반환합니다. 예를 들어 다음 핸들러는 각 조직의 프로필을 한 번에 다섯 개씩 가져옵니다:
+<!-- Sometimes you have a list of things to fetch, like the profile of each organization a user belongs to, and the API you call limits how many requests you may send at once. `task.Map` calls a function for each item, with at most the number of calls you give it running at the same time, and returns the results in the order of the items. For example, this handler fetches each organization's profile, five at a time: -->
+사용자가 속한 각 조직의 프로필처럼 가져올 항목 목록이 있고, 호출하는 API가 한 번에 보낼 수 있는 요청 수를 제한하는 경우가 있습니다. `task.Map`은 각 항목에 대해 함수를 호출하되, 지정한 호출 수를 넘지 않도록 동시에 실행하고 항목 순서대로 결과를 반환합니다. 예를 들어 다음 핸들러는 각 조직의 프로필을 한 번에 다섯 개씩 가져옵니다:
 
 ```go
 package organizations
@@ -174,10 +174,10 @@ func Index(r *web.Request) *web.Response {
 ```
 
 <!-- `responses[0]` is the response for `laravel`, whichever request finished first. When one call fails, `Map` returns that call's error, starts no more calls, and ends the context of the calls still running, as `task.Run` does. -->
-어떤 요청이 먼저 끝나든 `responses[0]`은 `laravel`의 응답입니다. 한 호출이 실패하면 `Map`은 해당 오류를 반환하고 더 이상 새 호출을 시작하지 않으며, `task.Run`처럼 아직 실행 중인 호출의 컨텍스트를 종료합니다.
+어떤 요청이 먼저 완료되었든 `responses[0]`은 `laravel`에 대한 응답입니다. 호출 하나가 실패하면 `Map`은 해당 호출의 오류를 반환하고, 더 이상 호출을 시작하지 않으며, `task.Run`과 마찬가지로 아직 실행 중인 호출의 컨텍스트를 종료합니다.
 
-<!-- When the work produces no result slice, such as sending notifications to a list of recipients, use `task.Each` instead: -->
-수신자 목록에 알림을 보내는 것처럼 결과 슬라이스를 만들지 않는 작업에는 `task.Each`를 사용하세요:
+<!-- When the work produces no result slice (for example, sending notifications to a list of recipients), use `task.Each` instead: -->
+작업이 결과 슬라이스를 생성하지 않는 경우(예를 들어 수신자 목록에 알림을 보내는 경우)에는 대신 `task.Each`을 사용합니다:
 
 ```go
 err := task.Each(r, emails, 5, func(ctx context.Context, email string) error {
@@ -216,8 +216,8 @@ func Latest(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Timeout` returns as soon as the limit passes, even if the function ignores its context, and a handler that fails with a `*task.TimeoutError` responds with a `504 Gateway Timeout`. When the work has a fallback, check for the error with `errors.AsType` and use the fallback instead, such as the rates you last stored in the [cache](cache.md): -->
-함수가 컨텍스트를 무시하더라도 `Timeout`은 제한 시간이 지나면 즉시 반환하며, `*task.TimeoutError`로 실패한 핸들러는 `504 Gateway Timeout`으로 응답합니다. 대체 수단이 있는 작업이라면 `errors.AsType`으로 오류를 확인한 뒤 [cache](cache.md)에 마지막으로 저장한 환율처럼 대체 값을 사용하세요:
+<!-- `Timeout` returns as soon as the limit passes, even if the function ignores its context, and a handler that fails with a `*task.TimeoutError` responds with a `504 Gateway Timeout`. When the work has a fallback, check for the error with `errors.AsType` and use the fallback instead (like the rates you last stored in the [cache](cache.md)): -->
+`Timeout`은 함수가 컨텍스트를 무시하더라도 제한 시간이 지나면 즉시 반환하며, `*task.TimeoutError` 오류로 실패한 핸들러는 `504 Gateway Timeout` 응답을 반환합니다. 작업에 대체 수단이 있다면 `errors.AsType`으로 오류를 확인하고 대신 대체 수단을 사용합니다(예를 들어 [cache](cache.md)에 마지막으로 저장한 환율):
 
 ```go
 func Latest(r *web.Request) *web.Response {
@@ -240,8 +240,8 @@ func Latest(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To pause, such as between calls to an API that limits how often you may call it, use `task.Sleep`. Unlike `time.Sleep`, it returns early with an error when its context ends, such as when the visitor leaves or the server shuts down, so a long pause doesn't keep work running that nobody needs: -->
-호출 빈도를 제한하는 API에 요청하는 사이처럼 잠시 멈추려면 `task.Sleep`을 사용하세요. `time.Sleep`과 달리 방문자가 페이지를 떠나거나 서버가 종료되는 등 컨텍스트가 끝나면 오류와 함께 일찍 반환하므로, 긴 대기 시간 때문에 필요 없는 작업이 계속 실행되지 않습니다:
+<!-- To pause (for instance, between calls to a rate-limited API), use `task.Sleep`. Unlike `time.Sleep`, it returns early with an error when its context ends, like when the visitor leaves or the server shuts down, so a long pause doesn't keep work running that nobody needs: -->
+잠시 대기하려면(예를 들어 호출 빈도가 제한된 API를 호출하는 사이에) `task.Sleep`을 사용합니다. `time.Sleep`과 달리, 방문자가 떠나거나 서버가 종료되는 등 컨텍스트가 종료되면 오류와 함께 일찍 반환하므로, 대기 시간이 길어도 아무도 필요로 하지 않는 작업이 계속 실행되지 않습니다:
 
 ```go
 if err := task.Sleep(ctx, 500*time.Millisecond); err != nil {
@@ -286,21 +286,25 @@ func Ship(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The work's context carries the application, but not the request's cancellation or transaction, so the work carries on once the response has been sent. Read what the work needs from the request before you start it, such as the order's ID above, since the request's body and uploads are gone once the handler returns. Laravel [reports](errors.md#reporting-errors) the work's error or panic as it reports a handler's. Inside a transaction, the work starts once the transaction commits, so a webhook never hears about an order that was rolled back. -->
-작업의 컨텍스트는 애플리케이션을 담지만 요청의 취소나 트랜잭션은 포함하지 않으므로, 응답 전송 후에도 작업이 계속됩니다. 핸들러가 반환되면 요청 본문과 업로드가 사라지므로, 앞의 주문 ID처럼 작업에 필요한 값은 시작 전에 요청에서 읽으세요. Laravel은 핸들러와 마찬가지로 작업의 오류나 패닉을 보고([reports](errors.md#reporting-errors))합니다. 트랜잭션 안에서는 커밋 이후에 작업을 시작하므로, 롤백된 주문이 웹훅에 전달되는 일은 없습니다.
+<!-- The work's context carries the application, but not the request's cancellation or transaction, so the work carries on once the response has been sent. Read what the work needs from the request before you start it (like the order's ID above), since the request's body and uploads are gone once the handler returns. Laravel [reports](errors.md#reporting-errors) the work's error or panic as it reports a handler's. Inside a transaction, the work starts once the transaction commits, so a webhook never hears about an order that was rolled back. -->
+작업의 컨텍스트는 애플리케이션을 전달하지만 요청의 취소나 트랜잭션은 전달하지 않으므로, 응답이 전송된 후에도 작업이 계속됩니다. 핸들러가 반환되면 요청 본문과 업로드가 사라지므로, 작업을 시작하기 전에 요청에서 작업에 필요한 값(위 예제의 주문 ID 등)을 읽어 두세요. Laravel은 핸들러의 오류나 패닉을 보고하는 것과 같은 방식으로 작업의 오류나 패닉을 [reports](errors.md#reporting-errors)합니다. 트랜잭션 내부에서는 트랜잭션이 커밋된 후에 작업이 시작되므로, 롤백된 주문에 대한 정보가 웹훅에 전달되는 일은 없습니다.
 
 <!-- During a graceful shutdown, the server waits for background work in progress, up to `SERVER_SHUTDOWN_TIMEOUT`. Commands and jobs start background work by passing their `ctx` to `laravel.Background`, and a command waits for its background work before the process exits. To learn more, check out the console guide's section on [background work](console.md#background-work). -->
-정상 종료 중 서버는 `SERVER_SHUTDOWN_TIMEOUT`까지 진행 중인 백그라운드 작업을 기다립니다. 명령어와 잡은 자신의 `ctx`를 `laravel.Background`에 전달해 백그라운드 작업을 시작하며, 명령어는 프로세스가 종료되기 전에 해당 작업을 기다립니다. 자세한 내용은 콘솔 가이드의 [background work](console.md#background-work)를 참고하세요.
+정상 종료 중에 서버는 진행 중인 백그라운드 작업을 최대 `SERVER_SHUTDOWN_TIMEOUT` 동안 기다립니다. 명령과 잡은 자신의 `ctx`를 `laravel.Background`에 전달하여 백그라운드 작업을 시작하며, 명령은 프로세스가 종료되기 전에 자신의 백그라운드 작업이 끝날 때까지 기다립니다. 자세한 내용은 콘솔 가이드의 [background work](console.md#background-work) 섹션을 참고하세요.
 
+<!--
 > [!WARNING]
-> 백그라운드 작업은 [queue](queues.md)를 대체하지 않습니다. 실패해도 재시도하지 않으며, 프로세스가 비정상 종료되면 완료되지 않은 작업이 사라집니다. 카드 결제나 영수증 발송처럼 반드시 성공해야 하는 작업은 대신 큐에 잡을 디스패치하세요.
+> Background work isn't a replacement for a [queue](queues.md). Nothing retries it when it fails, and a crash loses the work that hasn't finished. For work that must succeed, such as charging a card or sending a receipt, dispatch a queued job instead.
+-->
+> [!WARNING]
+> 백그라운드 작업은 [queue](queues.md)를 대체하지 않습니다. 실패해도 재시도되지 않으며, 충돌이 발생하면 완료되지 않은 작업이 유실됩니다. 카드 결제나 영수증 발송처럼 반드시 성공해야 하는 작업은 대신 큐에 넣을 잡으로 디스패치하세요.
 
 <a name="starting-a-task"></a>
 <!-- ## Starting a task -->
 ## Starting a task
 
-<!-- Sometimes you want to start some work, do something else in the meantime, and collect the work's result later in the same handler. `task.Go` starts a function in a goroutine of its own and returns a `*task.Task` at once, and the task's `Wait` method waits for the function and returns its result. A method value such as `db.Table("orders").Count` is already a function of a context, so you may pass it directly: -->
-작업을 시작한 후 다른 일을 하다가 같은 핸들러에서 나중에 결과를 받아야 할 때가 있습니다. `task.Go`는 독립된 고루틴에서 함수를 시작하고 즉시 `*task.Task`를 반환하며, 태스크의 `Wait` 메서드는 함수가 끝날 때까지 기다린 뒤 결과를 반환합니다. `db.Table("orders").Count` 같은 메서드 값은 이미 컨텍스트를 받는 함수이므로 직접 전달할 수 있습니다:
+<!-- Sometimes you want to start some work, do something else in the meantime, and collect the work's result later in the same handler. `task.Go` starts a function in a goroutine of its own and returns a `*task.Task` at once, and the task's `Wait` method waits for the function and returns its result. A method value like `db.Table("orders").Count` is already a function of a context, so you may pass it directly: -->
+때로는 작업을 시작하고 그동안 다른 일을 한 다음, 같은 핸들러에서 나중에 작업 결과를 가져오고 싶을 수 있습니다. `task.Go`는 별도의 고루틴에서 함수를 시작하고 즉시 `*task.Task`를 반환하며, 태스크의 `Wait` 메서드는 함수가 끝날 때까지 기다린 후 결과를 반환합니다. `db.Table("orders").Count`와 같은 메서드 값은 이미 컨텍스트를 인자로 받는 함수이므로 직접 전달할 수 있습니다:
 
 ```go
 package dashboard
@@ -338,8 +342,8 @@ func Show(r *web.Request) *web.Response {
 <!-- ## Tasks in a transaction -->
 ## Tasks in a transaction
 
-<!-- Inside a transaction, such as inside `db.Transaction` or in a test that uses [`RefreshDatabase`](testing.md#refreshing-the-database), the functions you pass to the `task` package still run at the same time, and their queries run in the transaction. A transaction runs one query at a time, so the functions' queries take turns on its connection, while their other work, such as HTTP requests, runs at once. This means a handler that loads its data with `task.Run` works the same in your tests as it does in production. To run goroutines of your own inside a transaction, check out the database guide's section on [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction). -->
-`db.Transaction` 안이나 [`RefreshDatabase`](testing.md#refreshing-the-database)를 사용하는 테스트 같은 트랜잭션 내부에서도, `task` 패키지에 전달한 함수들은 동시에 실행되고 쿼리는 트랜잭션 안에서 실행됩니다. 트랜잭션은 한 번에 쿼리 하나만 실행하므로 함수들의 쿼리는 해당 연결을 번갈아 사용하며, HTTP 요청 등 나머지 작업은 동시에 실행됩니다. 따라서 `task.Run`으로 데이터를 로드하는 핸들러는 테스트에서도 운영 환경과 똑같이 작동합니다. 트랜잭션 안에서 직접 고루틴을 실행하려면 데이터베이스 가이드의 [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction)을 참고하세요.
+<!-- Inside a transaction (inside `db.Transaction`, or in a test that uses [`RefreshDatabase`](testing.md#refreshing-the-database)), the functions you pass to the `task` package still run at the same time, and their queries run in the transaction. A transaction runs one query at a time, so the functions' queries take turns on its connection, while their other work, like HTTP requests, runs at once. This means a handler that loads its data with `task.Run` works the same in your tests as it does in production. To run goroutines of your own inside a transaction, check out the database guide's section on [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction). -->
+트랜잭션 내부(`db.Transaction` 내부 또는 [`RefreshDatabase`](testing.md#refreshing-the-database)를 사용하는 테스트)에서도 `task` 패키지에 전달한 함수들은 동시에 실행되며, 함수의 쿼리는 해당 트랜잭션에서 실행됩니다. 트랜잭션은 한 번에 하나의 쿼리를 실행하므로, 함수들의 쿼리는 트랜잭션의 연결에서 차례로 실행되는 반면 HTTP 요청 같은 다른 작업은 동시에 실행됩니다. 따라서 `task.Run`로 데이터를 불러오는 핸들러는 테스트에서도 프로덕션과 동일하게 동작합니다. 트랜잭션 내부에서 직접 만든 고루틴을 실행하려면 데이터베이스 가이드의 [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction) 섹션을 참고하세요.
 
 <a name="ticks"></a>
 <!-- ## Ticks -->
@@ -375,19 +379,32 @@ func flushViewCounts(ctx context.Context) error {
 <!-- The interval counts from when the previous tick finishes, so ticks never overlap. You may configure a tick with these fields: -->
 간격은 이전 틱이 끝난 시점부터 계산하므로 틱이 겹쳐 실행되지 않습니다. 다음 필드로 틱을 설정할 수 있습니다:
 
+<!--
+| Field | Effect |
+| --- | --- |
+| `Name` | Names the tick in its log lines and in [tests](#testing-ticks). Every tick needs a name of its own. |
+| `Immediately` | Runs the first tick as soon as the process starts, rather than one interval later. |
+| `Jitter` | Waits up to this much longer or shorter than the interval, at random, so processes started together don't tick in lockstep. It must be shorter than `Every`. |
+| `RunOnShutdown` | Runs the tick one final time when the process stops, after the requests, jobs, and background work in progress finish, so what they buffered isn't lost. |
+| `When` | Runs the tick only in the [hosts](#choosing-where-ticks-run) for which the function returns `true`. |
+-->
 | 필드 | 효과 |
 | --- | --- |
-| `Name` | 로그 행과 [tests](#testing-ticks)에서 틱의 이름을 지정합니다. 모든 틱에는 고유한 이름이 필요합니다. |
-| `Immediately` | 한 간격을 기다리지 않고 프로세스가 시작되자마자 첫 틱을 실행합니다. |
-| `Jitter` | 함께 시작된 프로세스의 틱이 동시에 실행되지 않도록, 간격보다 이 시간만큼 길거나 짧게 무작위로 기다립니다. `Every`보다 짧아야 합니다. |
-| `RunOnShutdown` | 프로세스가 멈출 때 진행 중인 요청, 잡, 백그라운드 작업이 끝난 후 틱을 마지막으로 한 번 실행해, 버퍼링한 내용이 사라지지 않게 합니다. |
+| `Name` | 로그 줄과 [tests](#testing-ticks)에서 틱의 이름을 지정합니다. 각 틱에는 고유한 이름이 필요합니다. |
+| `Immediately` | 한 주기가 지난 후가 아니라 프로세스가 시작되는 즉시 첫 번째 틱을 실행합니다. |
+| `Jitter` | 함께 시작된 프로세스들이 동시에 틱을 실행하지 않도록, 대기 시간을 간격보다 무작위로 최대 이 값만큼 늘리거나 줄입니다. 이 값은 `Every`보다 짧아야 합니다. |
+| `RunOnShutdown` | 프로세스가 중지될 때 진행 중인 요청, 작업, 백그라운드 작업이 완료된 후 틱을 마지막으로 한 번 실행하여 버퍼링된 내용이 손실되지 않도록 합니다. |
 | `When` | 함수가 `true`를 반환하는 [hosts](#choosing-where-ticks-run)에서만 틱을 실행합니다. |
 
 <!-- Ticks run in `serve`, in every [queue worker](queues.md#running-the-worker) (`queue:work`), and in [long-running console commands](console.md#long-running-commands) that implement `WithTicks() bool`. Other commands, the scheduler, and tests don't run them on their own. -->
 틱은 `serve`, 모든 [queue worker](queues.md#running-the-worker)(`queue:work`), `WithTicks() bool`을 구현한 [long-running console commands](console.md#long-running-commands)에서 실행됩니다. 다른 명령어, 스케줄러, 테스트에서는 자동으로 실행되지 않습니다.
 
+<!--
 > [!NOTE]
-> 조건에 맞는 모든 프로세스가 각 틱을 독립적으로 실행합니다. 모든 서버에서 한 번만 실행하거나 하루 중 정해진 시각에 실행해야 하는 작업에는 [scheduler](scheduling.md)를 사용하세요.
+> Every matching process runs every tick independently. For work that should run once across all your servers, or at a time of day, use the [scheduler](scheduling.md) instead.
+-->
+> [!NOTE]
+> 조건에 일치하는 모든 프로세스는 각 틱을 독립적으로 실행합니다. 모든 서버에서 한 번만 실행해야 하거나 하루 중 특정 시각에 실행해야 하는 작업에는 대신 [scheduler](scheduling.md)을 사용하세요.
 
 <a name="choosing-where-ticks-run"></a>
 <!-- ### Choosing where ticks run -->
@@ -422,10 +439,10 @@ Ticks: []laravel.Tick{
 ```
 
 <!-- `host.IsServer()` matches the HTTP server, `host.IsWorker()` matches `queue:work` (with `host.Connection` and `host.Queues`), and `host.IsCommand()` matches a [long-running command](console.md#long-running-commands) that enables ticks (with `host.Command`). -->
-`host.IsServer()`는 HTTP 서버에, `host.IsWorker()`는 `queue:work`에(`host.Connection`, `host.Queues`와 함께), `host.IsCommand()`는 틱을 활성화한 [long-running command](console.md#long-running-commands)에(`host.Command`와 함께) 해당합니다.
+`host.IsServer()`은 HTTP 서버에 해당하고, `host.IsWorker()`은 `queue:work`에 해당하며(`host.Connection` 및 `host.Queues` 포함), `host.IsCommand()`은 틱을 활성화하는 [long-running command](console.md#long-running-commands)에 해당합니다(`host.Command` 포함).
 
-<!-- You may also inspect the current host anywhere in your application, such as inside a job or service, by calling `laravel.CurrentHost(ctx)`. It returns `false` in one-off console commands and tests: -->
-잡이나 서비스 내부 등 애플리케이션 어디서든 `laravel.CurrentHost(ctx)`를 호출해 현재 호스트를 확인할 수 있습니다. 일회성 콘솔 명령어나 테스트에서는 `false`를 반환합니다:
+<!-- You may also inspect the current host anywhere in your application (inside a job or service, for example) by calling `laravel.CurrentHost(ctx)`. It returns `false` in one-off console commands and tests: -->
+애플리케이션 어디에서나(예: 작업이나 서비스 내부에서) `laravel.CurrentHost(ctx)`을 호출하여 현재 호스트를 확인할 수도 있습니다. 일회성 콘솔 명령과 테스트에서는 `false`를 반환합니다:
 
 ```go
 if host, ok := laravel.CurrentHost(ctx); ok && host.IsWorker() {

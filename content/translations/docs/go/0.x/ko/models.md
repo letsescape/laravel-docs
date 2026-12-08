@@ -128,11 +128,18 @@ func Index(r *web.Request) *web.Response {
 <!-- Laravel infers table and column names by convention, so most models require no overrides: -->
 Laravel은 관례로 테이블과 컬럼 이름을 추론하므로 대부분의 모델에서는 재정의가 필요하지 않습니다.
 
-| 규칙 대상 | 규칙 | 재정의 |
+<!--
+| Convention | Rule | Override |
 | --- | --- | --- |
-| 테이블 | 구조체 이름을 스네이크 케이스의 복수형으로 변환. `BlogPost`는 `blog_posts`, `Category`는 `categories` | `TableName() string` 구현 |
-| 컬럼 | 필드 이름을 스네이크 케이스로 변환. `UserID`는 `user_id`, `PublishedAt`은 `published_at`, `GitHubToken`은 `git_hub_token` | 필드의 `db:"is_admin"` 태그 |
-| 컬럼이 아닌 필드 | ORM이 무시함 | `db:"-"` 또는 [relationship](model-relationships.md)의 `model` 태그 |
+| Table | The struct's name in snake case, made plural: `BlogPost` is `blog_posts`, and `Category` is `categories` | Implement `TableName() string` |
+| Column | The field's name in snake case: `UserID` is `user_id`, `PublishedAt` is `published_at`, and `GitHubToken` is `git_hub_token` | `db:"is_admin"` tag on the field |
+| Non-column field | Ignored by the ORM | `db:"-"`, or a `model` tag for a [relationship](model-relationships.md) |
+-->
+| 규약 | 규칙 | 재정의 |
+| --- | --- | --- |
+| 테이블 | 구조체 이름을 스네이크 케이스로 변환한 뒤 복수형으로 만듭니다: `BlogPost`는 `blog_posts`, `Category`는 `categories` | `TableName() string` 구현 |
+| 열 | 필드 이름을 스네이크 케이스로 변환: `UserID`는 `user_id`, `PublishedAt`는 `published_at`, `GitHubToken`는 `git_hub_token` | 필드의 `db:"is_admin"` 태그 |
+| 컬럼이 아닌 필드 | ORM에서 무시됨 | `db:"-"` 또는 [relationship](model-relationships.md)용 `model` 태그 |
 
 ```go
 type Person struct {
@@ -151,18 +158,27 @@ func (Person) TableName() string {
 ### Primary keys
 
 <!-- Laravel determines how new primary keys are generated from the `ID` field's type and `db` tag. Most tables use an auto-incrementing `int64` key assigned by the database: -->
-Laravel은 `ID` 필드의 타입과 `db` 태그로 새 기본 키 생성 방식을 결정합니다. 대부분의 테이블은 데이터베이스가 할당하는 자동 증가 `int64` 키를 사용합니다.
+Laravel은 `ID` 필드의 타입과 `db` 태그를 바탕으로 새 기본 키를 생성하는 방식을 결정합니다. 대부분의 테이블은 데이터베이스에서 할당하는 자동 증가 `int64` 키를 사용합니다:
 
+<!--
+| Key field | New keys |
+| --- | --- |
+| `int64`, `int32`, and other integer types | Assigned by the database (for example, the auto-incrementing column created by `table.ID()`) |
+| `uuid.UUID` | `Create`, `FirstOrCreate`, `InsertMany`, and `Upsert` generate a time-ordered version 7 UUID when zero (tag `db:",default"` to let the database assign one instead) |
+| `string` tagged `db:",uuid"` | Generates a version 7 UUID string when empty |
+| `string` tagged `db:",ulid"` | Generates a 26-character ULID string when empty |
+| Plain `string` or custom type | Must be provided explicitly when creating the model |
+-->
 | 키 필드 | 새 키 |
 | --- | --- |
-| `int64`, `int32` 및 기타 정수 타입 | `table.ID()`로 만든 자동 증가 컬럼처럼 데이터베이스가 할당함 |
-| `uuid.UUID` | 제로 값이면 `Create`, `FirstOrCreate`, `InsertMany`, `Upsert`가 시간순 버전 7 UUID를 생성함(대신 데이터베이스가 할당하게 하려면 `db:",default"` 태그 지정) |
-| `db:",uuid"` 태그가 있는 `string` | 비어 있으면 버전 7 UUID 문자열을 생성함 |
-| `db:",ulid"` 태그가 있는 `string` | 비어 있으면 26자 ULID 문자열을 생성함 |
-| 일반 `string` 또는 사용자 정의 타입 | 모델 생성 시 명시적으로 제공해야 함 |
+| `int64`, `int32` 및 기타 정수 타입 | 데이터베이스에서 할당(예: `table.ID()`로 생성된 자동 증가 컬럼) |
+| `uuid.UUID` | `Create`, `FirstOrCreate`, `InsertMany` 및 `Upsert`는 값이 0일 때 시간순으로 정렬되는 버전 7 UUID를 생성합니다(대신 데이터베이스에서 할당하도록 하려면 `db:",default"` 태그 지정) |
+| `db:",uuid"` 태그가 지정된 `string` | 비어 있으면 버전 7 UUID 문자열을 생성 |
+| `db:",ulid"` 태그가 지정된 `string` | 비어 있으면 26자 ULID 문자열을 생성합니다 |
+| 일반 `string` 또는 사용자 정의 타입 | 모델을 생성할 때 명시적으로 제공해야 함 |
 
-<!-- If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (such as `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters. -->
-모델 생성 전에 `uuid.UUID`, `db:",uuid"`, `db:",ulid"` 키를 직접 설정하면 Laravel은 그 값을 유지합니다. `uuid.UUID`처럼 `encoding.TextUnmarshaler`를 구현한 사용자 정의 키 타입은 [`model.FromRoute`](#finding-a-model-from-a-route)가 라우트 파라미터에서 파싱할 수 있습니다.
+<!-- If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (like `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters. -->
+모델을 생성하기 전에 `uuid.UUID`, `db:",uuid"` 또는 `db:",ulid"` 키를 직접 설정하면 Laravel은 해당 값을 유지합니다. `encoding.TextUnmarshaler`을 구현하는 사용자 정의 키 타입(예: `uuid.UUID`)을 사용하면 [`model.FromRoute`](#finding-a-model-from-a-route)이 라우트 매개변수에서 해당 키를 파싱할 수 있습니다.
 
 <a name="defining-fields"></a>
 <!-- ### Defining fields -->
@@ -202,11 +218,28 @@ type Invoice struct {
 <!-- Laravel supports the following field types out of the box (any of them may be a pointer `*T` for nullable columns): -->
 Laravel은 다음 필드 타입을 기본 지원합니다(null을 허용하는 컬럼에는 어느 타입이든 포인터 `*T`로 사용할 수 있습니다).
 
+<!--
+| Go type | Import | Column kind |
+| --- | --- | --- |
+| `int64`, `int32`, and other integer types | Built-in | Signed and unsigned integers |
+| `float32`, `float64` | Built-in | Floating-point numbers |
+| `numeric.Decimal` | `go.laravel.com/numeric` | Exact [decimals](database.md#dates-times-and-decimals) (money, rates) |
+| `bool` | Built-in | Booleans |
+| `string`, or a custom string type | Built-in | Text / `VARCHAR`, and [enum columns](#enum-columns) |
+| `[]byte` | Built-in | Binary / `BLOB` / `BYTEA` |
+| `time.Time` | `time` | Timestamps (`TIMESTAMPTZ` / `TIMESTAMP`) |
+| `date.Date` | `go.laravel.com/date` | Calendar dates |
+| `uuid.UUID` | `uuid` | [UUIDs](database.md#enums-uuids-and-ip-addresses) |
+| `netip.Addr` | `net/netip` | [IP addresses](database.md#enums-uuids-and-ip-addresses) |
+| `db.JSON[T]` | `go.laravel.com/db` | [JSON columns](#json-columns) |
+| `db.Vector` | `go.laravel.com/db` | Vector embeddings (`pgvector` / MariaDB) |
+| `crypt.Encrypted[T]` | `go.laravel.com/crypt` | [Encrypted columns](encryption.md#encrypting-model-columns) |
+-->
 | Go 타입 | 임포트 | 컬럼 종류 |
 | --- | --- | --- |
-| `int64`, `int32` 및 기타 정수 타입 | 내장 | 부호 있는 정수와 부호 없는 정수 |
+| `int64`, `int32` 및 기타 정수 타입 | 내장 | 부호 있는 정수 및 부호 없는 정수 |
 | `float32`, `float64` | 내장 | 부동소수점 숫자 |
-| `numeric.Decimal` | `go.laravel.com/numeric` | 정확한 [decimals](database.md#dates-times-and-decimals)(금액, 비율) |
+| `numeric.Decimal` | `go.laravel.com/numeric` | 정확한 [decimals](database.md#dates-times-and-decimals) (금액, 요율) |
 | `bool` | 내장 | 불리언 |
 | `string` 또는 사용자 정의 문자열 타입 | 내장 | 텍스트 / `VARCHAR` 및 [enum columns](#enum-columns) |
 | `[]byte` | 내장 | 바이너리 / `BLOB` / `BYTEA` |
@@ -215,7 +248,7 @@ Laravel은 다음 필드 타입을 기본 지원합니다(null을 허용하는 �
 | `uuid.UUID` | `uuid` | [UUIDs](database.md#enums-uuids-and-ip-addresses) |
 | `netip.Addr` | `net/netip` | [IP addresses](database.md#enums-uuids-and-ip-addresses) |
 | `db.JSON[T]` | `go.laravel.com/db` | [JSON columns](#json-columns) |
-| `db.Vector` | `go.laravel.com/db` | 벡터 임베딩(`pgvector` / MariaDB) |
+| `db.Vector` | `go.laravel.com/db` | 벡터 임베딩 (`pgvector` / MariaDB) |
 | `crypt.Encrypted[T]` | `go.laravel.com/crypt` | [Encrypted columns](encryption.md#encrypting-model-columns) |
 
 <!-- Custom types that implement `driver.Valuer` and `sql.Scanner` also work directly as model fields. When several models share columns such as `CreatedAt` and `UpdatedAt`, you may group them into an embedded struct; its fields map to columns as if declared directly on the model. -->
@@ -225,11 +258,11 @@ Laravel은 다음 필드 타입을 기본 지원합니다(null을 허용하는 �
 <!-- ### Database defaults -->
 ### Database defaults
 
-<!-- By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (such as a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`. -->
-기본적으로 `model.Create`는 제로 값으로 남겨 둔 필드를 포함하여 모든 컬럼을 씁니다. 기본값이 `'draft'`인 `status` 컬럼처럼 데이터베이스 기본값이 있다면 Go의 제로 값을 쓰면 기본값을 `""`로 덮어쓰게 됩니다.
+<!-- By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (like a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`. -->
+기본적으로 `model.Create`는 제로 값으로 남아 있는 필드를 포함해 모든 열에 값을 씁니다. 열에 데이터베이스 기본값이 있는 경우(예: 기본값이 `'draft'`인 `status` 열), Go의 제로 값을 쓰면 기본값을 `""`로 덮어쓰게 됩니다.
 
 <!-- Tag those fields with `db:",default"`. When a tagged field holds its zero value, `model.Create` omits the column from the `INSERT` so the database default applies, then reads the stored value back into the struct: -->
-그런 필드에는 `db:",default"` 태그를 지정하세요. 태그가 있는 필드가 제로 값이면 `model.Create`는 `INSERT`에서 컬럼을 생략하여 데이터베이스 기본값을 적용하고, 저장된 값을 구조체에 다시 읽어옵니다.
+해당 필드에 `db:",default"` 태그를 지정하세요. 태그가 지정된 필드가 제로 값을 가지면 `model.Create`는 `INSERT`에서 해당 열을 생략하여 데이터베이스 기본값이 적용되도록 한 다음, 저장된 값을 다시 읽어 구조체에 넣습니다:
 
 ```go
 type Order struct {
@@ -240,11 +273,11 @@ type Order struct {
 }
 ```
 
-<!-- Setting the field explicitly (such as `Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`. -->
-`Order{Status: "paid"}`처럼 필드를 명시적으로 설정하면 그 값을 씁니다. `db:"state,default"`처럼 `default`와 사용자 정의 컬럼 이름을 함께 사용할 수 있습니다.
+<!-- Setting the field explicitly (`Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`. -->
+필드를 명시적으로 설정하면(`Order{Status: "paid"}`) 지정한 값이 대신 기록됩니다. `db:"state,default"`처럼 `default`를 사용자 지정 열 이름과 함께 사용할 수 있습니다.
 
-<!-- Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (such as `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`. -->
-Go는 명시적인 제로 값과 생략된 필드를 구분하지 못합니다. 따라서 기본값이 있는 컬럼에 제로 값을 써야 한다면 포인터를 사용하세요. 예를 들어 `active`의 기본값이 `true`라면 `Active *bool`을 사용합니다. `nil`은 데이터베이스 기본값을 적용하고 `false`를 가리키는 포인터는 `false`를 씁니다.
+<!-- Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (for example, `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`. -->
+Go는 명시적인 제로 값과 생략된 필드를 구분할 수 없으므로, 기본값이 설정된 열에 제로 값을 써야 할 때는 포인터를 사용하세요(예: `active`의 기본값이 `true`인 경우 `Active *bool` 사용). `nil`은 데이터베이스 기본값을 사용하고, `false`를 가리키는 포인터는 `false`를 씁니다.
 
 <a name="timestamps"></a>
 <!-- ### Timestamps -->
@@ -281,8 +314,8 @@ type Customer struct {
 }
 ```
 
-<!-- Enum fields work directly with queries and writes, such as `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead. -->
-열거형 필드는 `WhereEq("plan", models.Pro)`나 `db.Values{"plan": models.Pro}`처럼 쿼리와 쓰기에 직접 사용할 수 있습니다. 추가 필드를 담은 구조화된 값을 저장하려면 [JSON column](#json-columns)을 사용하세요.
+<!-- Enum fields work directly with queries and writes, like `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead. -->
+열거형 필드는 `WhereEq("plan", models.Pro)` 및 `db.Values{"plan": models.Pro}`와 같은 쿼리 및 쓰기 작업에서 바로 사용할 수 있습니다. 추가 필드가 포함된 구조화된 값을 저장하려면 대신 [JSON column](#json-columns)를 사용하세요.
 
 <a name="json-columns"></a>
 <!-- ### JSON columns -->
@@ -332,8 +365,8 @@ JSON 경로 표현식, `WhereJSONContains`, `WhereJSONLength`에 대한 자세�
 <!-- ### Values over several columns -->
 ### Values over several columns
 
-<!-- When a value spans multiple columns, such as a price with an amount and currency that you want to sum and index separately, define a struct holding those columns and tag the model field with `db:",embed"`: -->
-금액과 통화를 별도로 합산하고 인덱싱하려는 가격처럼 값이 여러 컬럼에 걸쳐 있다면, 해당 컬럼을 담은 구조체를 정의하고 모델 필드에 `db:",embed"` 태그를 지정하세요.
+<!-- When a value spans multiple columns (like a price with an amount and currency that you want to sum and index separately), define a struct holding those columns and tag the model field with `db:",embed"`: -->
+하나의 값이 여러 열에 걸쳐 있는 경우(예: 금액과 통화를 별도로 합산하고 인덱싱하려는 가격), 해당 열을 담는 구조체를 정의하고 모델 필드에 `db:",embed"` 태그를 지정하세요:
 
 ```go
 // models/order.go
@@ -365,8 +398,8 @@ matching, err := model.Query[models.Order]().WhereEq("total", order.Total).Get(r
 large, err := model.Query[models.Order]().WhereGt("total_amount", 1000).Get(r)
 ```
 
-<!-- JSON serialization represents embedded fields as nested objects (such as `"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well. -->
-JSON 직렬화는 임베디드 필드를 `"total": {"amount": 1500, "currency": "USD"}` 같은 중첩 객체로 표현합니다. `db:",embed"` 태그는 [`db.Table`](queries.md) 쿼리에서도 작동합니다.
+<!-- JSON serialization represents embedded fields as nested objects (`"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well. -->
+JSON 직렬화는 임베디드 필드를 중첩된 객체로 표현합니다(`"total": {"amount": 1500, "currency": "USD"}`). `db:",embed"` 태그는 [`db.Table`](queries.md) 쿼리에서도 작동합니다.
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -413,11 +446,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (such as `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`. -->
-모델 키가 라우트 파라미터에서 온다면 보통 [`model.FromRoute`](#finding-a-model-from-a-route)를 대신 사용합니다. 이 함수는 `/posts/hello`처럼 파라미터 파싱에 실패해도 `404`를 반환합니다. 없는 행을 직접 처리하려면 `*db.NotFoundError`와 `sql.ErrNoRows` 모두에 일치하는 `db.IsNotFound(err)`를 확인하세요.
+<!-- When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (like `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`. -->
+모델의 키를 라우트 매개변수에서 가져오는 경우, 일반적으로 대신 [`model.FromRoute`](#finding-a-model-from-a-route)를 사용합니다. 이는 매개변수를 파싱하지 못한 경우(예: `/posts/hello`)에도 `404`를 반환합니다. 행이 없는 경우를 직접 처리하려면 `db.IsNotFound(err)`를 확인하세요. 이는 `*db.NotFoundError`와 `sql.ErrNoRows` 모두에 일치합니다.
 
 <!-- To retrieve several models by their IDs in a single query, pass the IDs to `FindMany`. It returns the matching models in the query's order and skips any ID with no row: -->
-여러 모델을 ID로 한 번에 조회하려면 ID들을 `FindMany`에 전달하세요. 일치하는 모델을 쿼리의 순서대로 반환하며, 행이 없는 ID는 건너뜁니다.
+단일 쿼리로 여러 모델을 ID로 조회하려면 `FindMany`에 ID를 전달하세요. 일치하는 모델을 쿼리의 정렬 순서대로 반환하며, 해당하는 행이 없는 ID는 건너뜁니다:
 
 ```go
 posts, err := model.Query[models.Post]().OrderBy("title").FindMany(r, form.PostIDs)
@@ -456,8 +489,12 @@ titles, err := model.Query[models.Post]().OrderBy("title").Pluck[string](r, "tit
 title, err := model.Query[models.Post]().WhereEq("id", 1).Value[string](r, "title")
 ```
 
+<!--
 > [!NOTE]
-> 모델 쿼리는 구조체를 채우기 위해 모든 컬럼을 선택합니다. 각 게시글의 댓글 수처럼 관련 행에서 계산한 값을 포함하려면 [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models)를 사용하세요. 일부 컬럼만 선택하여 사용자 정의 구조체에 담으려면 [`db.Table`](queries.md#retrieving-rows)을 사용하세요.
+> Model queries select every column to populate the struct. To include computed values from related rows (for example, each post's comment count), use [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models). To select a subset of columns into a custom struct, use [`db.Table`](queries.md#retrieving-rows) instead.
+-->
+> [!NOTE]
+> 모델 쿼리는 구조체를 채우기 위해 모든 열을 선택합니다. 관련 행에서 계산한 값(예: 각 게시물의 댓글 수)을 포함하려면 [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models)을 사용하세요. 일부 열을 선택하여 사용자 정의 구조체에 담으려면 대신 [`db.Table`](queries.md#retrieving-rows)을 사용하세요.
 
 <a name="filtering-models"></a>
 <!-- ### Filtering models -->
@@ -477,17 +514,30 @@ posts, err := model.Query[models.Post]().
 <!-- Model queries support the same conditions as the query builder: -->
 모델 쿼리는 쿼리 빌더와 같은 조건을 지원합니다.
 
-| 메서드 | 모델의 컬럼에 적용하는 일치 조건 |
+<!--
+| Method | Matches models where the column |
 | --- | --- |
-| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | `=`, `<>`, `<`, `<=`, `>`, `>=`로 `value`와 비교 |
-| `Where(column, operator, value)` | `=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, `not like`로 `value`와 비교 |
-| `WhereIn(column, values)`, `WhereNotIn` | 슬라이스나 [subquery](#comparing-with-subqueries)에 포함되거나 포함되지 않음. 빈 슬라이스는 어떤 행과도 일치하지 않음 |
-| `WhereBetween(column, low, high)` | 두 값 사이에 있음 |
-| `WhereNull(column)`, `WhereNotNull` | `NULL`인지 또는 아닌지 |
-| `WhereLike(column, pattern, caseSensitive)` | `like` 패턴과 일치함(`OrWhereLike`, `WhereNotLike`, `OrWhereNotLike`도 사용 가능) |
-| `WhereColumn(first, operator, second)` | 같은 행의 다른 컬럼과 비교 |
-| `WherePast(column)`, `WhereFuture` | 현재 시각 이전 또는 이후임 |
-| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTC 기준 오늘, 오늘 이전 또는 오늘 이후임 |
+| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, or `>=` |
+| `Where(column, operator, value)` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, or `not like` |
+| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries); an empty slice matches no rows |
+| `WhereBetween(column, low, high)` | Falls between two values |
+| `WhereNull(column)`, `WhereNotNull` | Is (or isn't) `NULL` |
+| `WhereLike(column, pattern, caseSensitive)` | Matches a `like` pattern (`OrWhereLike`, `WhereNotLike`, and `OrWhereNotLike` are also available) |
+| `WhereColumn(first, operator, second)` | Compares with another column on the same row |
+| `WherePast(column)`, `WhereFuture` | Is before (or after) the current time |
+| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | Falls on, before, or after today in UTC |
+-->
+| 메서드 | 열이 다음 조건을 만족하는 모델과 일치 |
+| --- | --- |
+| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | `=`, `<>`, `<`, `<=`, `>` 또는 `>=`를 사용하여 `value`와 비교 |
+| `Where(column, operator, value)` | `=`, `<>`, `<`, `<=`, `>`, `>=`, `like` 또는 `not like`를 사용하여 `value`와 비교 |
+| `WhereIn(column, values)`, `WhereNotIn` | 슬라이스 또는 [subquery](#comparing-with-subqueries)에 포함됨(또는 포함되지 않음); 빈 슬라이스는 어떤 행과도 일치하지 않음 |
+| `WhereBetween(column, low, high)` | 두 값 사이에 있는 경우 |
+| `WhereNull(column)`, `WhereNotNull` | `NULL`이거나 아님 |
+| `WhereLike(column, pattern, caseSensitive)` | `like` 패턴과 일치함 (`OrWhereLike`, `WhereNotLike`, `OrWhereNotLike`도 사용 가능) |
+| `WhereColumn(first, operator, second)` | 같은 행의 다른 열과 비교 |
+| `WherePast(column)`, `WhereFuture` | 현재 시간 이전(또는 이후)인 경우 |
+| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTC 기준으로 오늘이거나 오늘 이전 또는 이후임 |
 
 <!-- Use `OrWhere` (and `OrWhereEq`, `OrWhereGt`, and so on) to join conditions with `OR`, and `WhereGroup` to wrap grouped conditions in parentheses: -->
 조건을 `OR`로 연결하려면 `OrWhere`와 `OrWhereEq`, `OrWhereGt` 등을 사용하고, 조건 그룹을 괄호로 감싸려면 `WhereGroup`을 사용하세요.
@@ -551,8 +601,8 @@ averageVotes, err := model.Query[models.Post]().Avg[*float64](r, "votes")
 topVotes, err := model.Query[models.Post]().Max[*int64](r, "votes")
 ```
 
-<!-- `Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (such as `*float64` or `*int64`) when the query may match zero rows. -->
-`Sum`은 일치하는 행이 없으면 `0`을 반환합니다. SQL은 빈 집합의 `Avg`, `Min`, `Max`에 `NULL`을 반환하므로 일치하는 행이 없을 수 있다면 `*float64`나 `*int64` 같은 포인터 타입을 요청하세요.
+<!-- `Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (`*float64` or `*int64`) when the query may match zero rows. -->
+`Sum`는 일치하는 행이 없으면 `0`을 반환합니다. SQL은 빈 집합에 대한 `Avg`, `Min`, `Max`의 결과로 `NULL`을 반환하므로, 쿼리에 일치하는 행이 없을 수 있다면 포인터 타입(`*float64` 또는 `*int64`)을 요청하세요.
 
 <a name="comparing-with-subqueries"></a>
 <!-- ### Comparing with subqueries -->
@@ -695,8 +745,8 @@ posts, err := model.Query[models.Post]().
 posts, err := model.Query[models.Post]().Latest("created_at").Limit(10).Get(r)
 ```
 
-<!-- To order models by a value from another table (such as sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`: -->
-최근 로그인순으로 사용자를 정렬하는 등 다른 테이블의 값으로 모델을 정렬하려면 스칼라 [`db.Table`](queries.md) 서브쿼리를 `OrderBySub` 또는 `OrderBySubDesc`에 전달하세요.
+<!-- To order models by a value from another table (for example, sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`: -->
+다른 테이블의 값을 기준으로 모델을 정렬하려면(예: 가장 최근 로그인 시간을 기준으로 사용자 정렬), 스칼라 [`db.Table`](queries.md) 서브쿼리를 `OrderBySub` 또는 `OrderBySubDesc`에 전달하세요:
 
 ```go
 lastLogin := db.Table("logins").
@@ -707,10 +757,10 @@ users, err := model.Query[models.User]().OrderBySubDesc(lastLogin).Get(r)
 ```
 
 <!-- To sort by a relationship count, check out [ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models). -->
-연관관계 개수로 정렬하려면 [ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models)를 확인하세요.
+관계 개수를 기준으로 정렬하려면 [ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models)을 참고하세요.
 
-<!-- To sort rows in a custom domain order rather than alphabetically or numerically (such as urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last: -->
-긴급 지원 티켓을 우선순위가 높은 티켓보다 먼저 두는 등 문자나 숫자 순서가 아닌 도메인별 순서로 정렬하려면 `InOrderOf`를 사용하세요. 목록에 없는 값을 가진 행은 마지막에 표시됩니다.
+<!-- To sort rows in a custom domain order rather than alphabetically or numerically (like urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last: -->
+행을 알파벳순이나 숫자순 대신 도메인에 맞는 사용자 지정 순서로 정렬하려면(예: 긴급 지원 티켓을 우선순위가 높은 티켓보다 먼저 배치), `InOrderOf`을 사용하세요. 값이 목록에 없는 행은 마지막에 표시됩니다:
 
 ```go
 // models/ticket.go
@@ -748,8 +798,8 @@ tickets, err := model.Query[models.Ticket]().
 <!-- ### Comparing models -->
 ### Comparing models
 
-<!-- To check whether two model instances represent the same database row (such as verifying whether a comment's author also wrote the post), pass pointers to `model.Is`: -->
-댓글 작성자가 게시글도 작성했는지 확인하는 등 두 모델 인스턴스가 같은 데이터베이스 행을 나타내는지 확인하려면 포인터를 `model.Is`에 전달하세요.
+<!-- To check whether two model instances represent the same database row (for example, verifying whether a comment's author also wrote the post), pass pointers to `model.Is`: -->
+두 모델 인스턴스가 동일한 데이터베이스 행을 나타내는지 확인하려면(예: 댓글 작성자가 게시글도 작성했는지 확인), `model.Is`에 포인터를 전달하세요:
 
 ```go
 post, err := model.Query[models.Post]().With("user", "comments.user").Find(r, r.PathValue("post"))
@@ -770,8 +820,8 @@ for _, comment := range post.Comments {
 <!-- ## Finding a model from a route -->
 ## Finding a model from a route
 
-<!-- For routes that reference a model by key (such as `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record: -->
-`/posts/{post}`처럼 키로 모델을 참조하는 라우트에서는 `model.FromRoute`가 라우트 파라미터를 파싱하고 일치하는 레코드를 불러옵니다.
+<!-- For routes that reference a model by key (like `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record: -->
+키로 모델을 참조하는 라우트(예: `/posts/{post}`)에서는 `model.FromRoute`이 라우트 매개변수를 파싱하고 일치하는 레코드를 불러옵니다:
 
 ```go
 // routes/web.go
@@ -789,8 +839,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (such as `post.UserID`), call `model.Find` directly: -->
-`FromRoute`는 파라미터를 모델의 `ID` 필드 타입으로 파싱합니다. 파싱에 실패하거나 일치하는 행이 없으면 `*db.NotFoundError`(`404` 응답)를 반환합니다. `post.UserID`처럼 이미 타입이 있는 키를 가지고 있다면 `model.Find`를 직접 호출하세요.
+<!-- `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (like `post.UserID`), call `model.Find` directly: -->
+`FromRoute`는 매개변수를 모델의 `ID` 필드 타입으로 파싱하고, 파싱에 실패하거나 일치하는 행이 없으면 `*db.NotFoundError`(`404` 응답)를 반환합니다. 이미 타입이 지정된 키(예: `post.UserID`)가 있다면 `model.Find`를 직접 호출하세요:
 
 ```go
 author, err := model.Find[models.User](r, post.UserID)
@@ -800,8 +850,8 @@ author, err := model.Find[models.User](r, post.UserID)
 <!-- ### Customizing the key -->
 ### Customizing the key
 
-<!-- If every route for a model should resolve by a column other than `id` (such as `slug`), implement `RouteKeyName() string` on the model: -->
-모델의 모든 라우트가 `id`가 아닌 `slug` 같은 컬럼으로 모델을 찾도록 하려면 모델에 `RouteKeyName() string`을 구현하세요.
+<!-- If every route for a model should resolve by a column other than `id` (like `slug`), implement `RouteKeyName() string` on the model: -->
+모델의 모든 라우트에서 `id` 이외의 컬럼(예: `slug`)을 기준으로 모델을 찾아야 한다면, 모델에 `RouteKeyName() string`를 구현하세요:
 
 ```go
 // models/post.go
@@ -855,8 +905,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- This works across `belongs_to_many` relationships too (such as `/teams/{team}/members/{user}`), matching only members of that team. -->
-`/teams/{team}/members/{user}` 같은 `belongs_to_many` 연관관계에서도 작동하며 해당 팀의 구성원만 일치합니다.
+<!-- This works across `belongs_to_many` relationships too (for example, `/teams/{team}/members/{user}`), matching only members of that team. -->
+이는 `belongs_to_many` 관계에서도 작동하며(예: `/teams/{team}/members/{user}`), 해당 팀의 구성원만 일치하는 대상으로 찾습니다.
 
 <a name="creating-models"></a>
 <!-- ## Creating models -->
@@ -874,8 +924,8 @@ if err := model.Create(r, &post); err != nil {
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-<!-- When an insert violates a unique constraint (such as a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request. -->
-이메일 주소 중복처럼 삽입이 고유 제약 조건을 위반하면 `db.IsUniqueViolation(err)`가 `true`를 반환하므로 요청을 실패시키는 대신 이해하기 쉬운 유효성 검증 오류를 반환할 수 있습니다.
+<!-- When an insert violates a unique constraint (like a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request. -->
+삽입이 고유 제약 조건을 위반하면(예: 중복된 이메일 주소), `db.IsUniqueViolation(err)`는 `true`를 반환하므로 요청을 실패 처리하는 대신 이해하기 쉬운 유효성 검사 오류를 반환할 수 있습니다.
 
 <a name="taking-values-from-a-form"></a>
 <!-- ### Taking values from a form -->
@@ -1003,15 +1053,15 @@ if created {
 }
 ```
 
-<!-- Add a unique index on the lookup columns (such as `slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first. -->
-동시 요청이 중복 행을 삽입하지 못하도록 `slug`나 `email` 같은 조회 컬럼에 고유 인덱스를 추가하세요. 두 요청이 경합하면 고유 제약 조건이 충돌을 감지하고 두 번째 호출은 첫 호출이 만든 행을 반환합니다.
+<!-- Add a unique index on the lookup columns (`slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first. -->
+동시 요청이 중복 행을 삽입할 수 없도록 조회 열(`slug` 또는 `email`)에 고유 인덱스를 추가하세요. 두 요청이 경합하면 고유 제약 조건이 충돌을 감지하고, 두 번째 호출은 첫 번째 호출이 생성한 행을 반환합니다.
 
 <a name="upserts"></a>
 <!-- ### Upserts -->
 ### Upserts
 
-<!-- To insert new rows and update existing ones in a single SQL statement (such as syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict: -->
-상품 피드 동기화처럼 단일 SQL 문에서 새 행을 삽입하고 기존 행을 갱신하려면 모델, 고유 식별 컬럼, 충돌 시 갱신할 컬럼을 전달하여 `model.Upsert`를 호출하세요.
+<!-- To insert new rows and update existing ones in a single SQL statement (for example, syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict: -->
+단일 SQL 문으로 새 행을 삽입하고 기존 행을 업데이트하려면(예: 제품 피드 동기화), 모델, 고유 식별 열, 충돌 시 업데이트할 열을 지정하여 `model.Upsert`를 호출하세요:
 
 ```go
 func ImportProducts(ctx context.Context) error {
@@ -1033,8 +1083,8 @@ func ImportProducts(ctx context.Context) error {
 <!-- ### Replicating models -->
 ### Replicating models
 
-<!-- To copy an existing model into a new row (such as creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`: -->
-배송 주소로 청구 주소를 만드는 것처럼 기존 모델을 새 행으로 복사하려면 `model.Replicate`를 호출하세요. ID, 타임스탬프, 연관관계를 제로 값으로 초기화한 복사본을 반환하며, 이를 수정하고 `model.Create`로 삽입할 수 있습니다.
+<!-- To copy an existing model into a new row (like creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`: -->
+기존 모델을 새 행으로 복사하려면(예: 배송 주소로 청구 주소 생성), `model.Replicate`를 호출하세요. ID, 타임스탬프, 관계가 제로 값으로 초기화된 복사본을 반환하며, 이 복사본을 수정한 뒤 `model.Create`로 삽입할 수 있습니다:
 
 ```go
 billing := model.Replicate(shipping)
@@ -1046,8 +1096,8 @@ if err := model.Create(r, &billing); err != nil {
 }
 ```
 
-<!-- Any field you reset to its zero value (such as `Instructions = nil`) stores `NULL` or the column's database default when created. -->
-`Instructions = nil`처럼 제로 값으로 초기화한 필드는 생성 시 `NULL` 또는 컬럼의 데이터베이스 기본값으로 저장됩니다.
+<!-- Any field you reset to its zero value (`Instructions = nil`) stores `NULL` or the column's database default when created. -->
+제로 값(`Instructions = nil`)으로 재설정한 필드는 생성 시 `NULL` 또는 해당 열의 데이터베이스 기본값을 저장합니다.
 
 <a name="updating-models"></a>
 <!-- ## Updating models -->
@@ -1167,16 +1217,16 @@ err := model.Save(r, &post)
 <!-- ### Incrementing a column -->
 ### Incrementing a column
 
-<!-- To atomically adjust a numeric counter (such as a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value: -->
-동시 실행에서 갱신이 유실되지 않도록 게시글 투표 수 같은 숫자 카운터를 원자적으로 조정하려면 `model.Increment` 또는 `model.Decrement`를 사용하세요. 둘 다 SQL에서 실행되고(`votes = votes + 1`), `updated_at`을 갱신하며 [hooks](#hooks)와 [events](#events)를 실행하고 저장된 값으로 구조체를 갱신합니다.
+<!-- To atomically adjust a numeric counter (like a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value: -->
+동시 실행 시 업데이트 손실 없이 숫자 카운터(예: 게시물의 투표 수)를 원자적으로 조정하려면 `model.Increment` 또는 `model.Decrement`를 사용하세요. 둘 다 SQL에서 실행되고(`votes = votes + 1`), `updated_at`를 갱신하고, [hooks](#hooks)와 [events](#events)를 실행하며, 저장된 값으로 구조체를 업데이트합니다:
 
 ```go
 err := model.Increment(r, &post, "votes", 1)
 err = model.Decrement(r, &post, "votes", 1)
 ```
 
-<!-- For other SQL expressions, pass `db.Raw` to `model.Update`, such as `db.Values{"rating": db.Raw("rating * ?", 1.1)}`. -->
-다른 SQL 표현식에는 `db.Values{"rating": db.Raw("rating * ?", 1.1)}`처럼 `model.Update`에 `db.Raw`를 전달하세요.
+<!-- For other SQL expressions, pass `db.Raw` to `model.Update`: `db.Values{"rating": db.Raw("rating * ?", 1.1)}`. -->
+다른 SQL 표현식의 경우 `model.Update`에 `db.Raw`를 전달하세요: `db.Values{"rating": db.Raw("rating * ?", 1.1)}`.
 
 <a name="updating-many-rows"></a>
 <!-- ### Updating many rows -->
@@ -1334,11 +1384,11 @@ type User struct {
 }
 ```
 
-<!-- Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names such as `json:"createdAt"`. -->
-불러오지 않은 [relationships](model-relationships.md#serializing-relationships)와 제로 값을 생략하는 `omitzero`, `json:"createdAt"` 같은 사용자 정의 필드 이름을 비롯한 표준 `json` 태그 옵션을 그대로 사용할 수 있습니다.
+<!-- Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names like `json:"createdAt"`. -->
+로드되지 않은 [relationships](model-relationships.md#serializing-relationships) 및 제로 값을 생략하는 `omitzero`과 `json:"createdAt"` 같은 사용자 지정 필드 이름을 포함하여, 표준 `json` 태그 옵션은 평소처럼 작동합니다.
 
 <!-- When an endpoint needs a different JSON shape than your model, define a dedicated response struct and return it with `web.JSON`: -->
-엔드포인트에 모델과 다른 JSON 형태가 필요하다면 전용 응답 구조체를 정의하고 `web.JSON`으로 반환하세요.
+엔드포인트에 모델과 다른 JSON 구조가 필요한 경우, 전용 응답 구조체를 정의하고 `web.JSON`로 반환하세요:
 
 ```go
 type PublicProfile struct {
@@ -1417,10 +1467,17 @@ func slug(title string) string {
 }
 ```
 
-| 훅 | 받는 값 | 실행 시점 |
+<!--
+| Hook | Receives | Runs |
 | --- | --- | --- |
-| `Creating(ctx)` | 삽입할 모델 | 삽입 전. 훅이 변경한 내용도 삽입에 반영함 |
-| `Updating(ctx, values)` | 현재 모델과 쓸 `db.Values` | 갱신 전. `values`의 변경 내용을 갱신에 반영함 |
+| `Creating(ctx)` | The model about to be inserted | Before an insert; the insert writes any changes the hook makes |
+| `Updating(ctx, values)` | The current model and the `db.Values` being written | Before an update; the update writes any changes made to `values` |
+| `Deleting(ctx)` | The model | Before a delete |
+-->
+| 훅 | 전달받는 값 | 실행 시점 |
+| --- | --- | --- |
+| `Creating(ctx)` | 삽입될 모델 | 삽입 전; 삽입 시 훅이 변경한 내용이 모두 기록됨 |
+| `Updating(ctx, values)` | 현재 모델과 기록할 `db.Values` | 업데이트 전; 업데이트 시 `values`에 적용된 모든 변경 사항을 기록함 |
 | `Deleting(ctx)` | 모델 | 삭제 전 |
 
 <!-- During `Updating`, the model still holds its previous values while `values` contains the incoming changes (or every column for `model.Save`), so read updated fields from `values`. -->
@@ -1433,8 +1490,8 @@ func slug(title string) string {
 <!-- ## Events -->
 ## Events
 
-<!-- After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers, such as sending a welcome email whenever a new user signs up: -->
-단일 모델 쓰기가 끝날 때마다 Laravel은 `model.Created[M]`, `model.Updated[M]`, `model.Deleted[M]` [event](events.md)를 디스패치합니다. 새 사용자가 가입할 때 환영 이메일을 보내는 것처럼 부수 효과를 핸들러에 결합하지 않고 모델 쓰기에 반응하려면 리스너를 등록하세요.
+<!-- After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers (for example, sending a welcome email whenever a new user signs up): -->
+단일 모델 쓰기 작업이 수행될 때마다 Laravel은 `model.Created[M]`, `model.Updated[M]` 또는 `model.Deleted[M]` [event](events.md)을 디스패치합니다. 핸들러에 부수 효과를 결합하지 않고 모델 쓰기에 반응하려면 리스너를 등록하세요(예: 새 사용자가 가입할 때마다 환영 이메일 보내기):
 
 ```go
 // listeners/send_welcome_email.go
@@ -1488,8 +1545,8 @@ func NotifyPreviousEmail(ctx context.Context, e model.Updated[models.User]) erro
 <!-- ### Muting events -->
 ### Muting events
 
-<!-- To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields such as slugs are still populated: -->
-환영 이메일을 보내지 않아야 하는 [seeder](seeding.md)처럼 모델 이벤트를 디스패치하지 않고 쓰기를 수행하려면 `event.Muted(ctx)`를 전달하세요. 모델 훅은 여전히 실행되므로 슬러그 같은 파생 필드도 채워집니다.
+<!-- To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields like slugs are still populated: -->
+모델 이벤트를 디스패치하지 않고 쓰기 작업을 수행하려면(예: 환영 이메일을 보내지 않아야 하는 [seeder](seeding.md) 내부에서) `event.Muted(ctx)`을 전달하세요. 모델 훅은 계속 실행되므로 슬러그와 같은 파생 필드도 계속 채워집니다:
 
 ```go
 // database/seeders/users.go
@@ -1521,14 +1578,24 @@ func users(ctx context.Context) error {
 <!-- Hooks and events run only for writes that operate on model instances. Bulk query writes, `model.Upsert`, and `model.InsertMany` modify rows directly in SQL without hydrating models, so they skip both: -->
 훅과 이벤트는 모델 인스턴스를 대상으로 하는 쓰기에서만 실행됩니다. 대량 쿼리 쓰기, `model.Upsert`, `model.InsertMany`는 모델 객체를 채우지 않고 SQL에서 행을 직접 수정하므로 둘 다 건너뜁니다.
 
+<!--
+| Write | Hook | Event |
+| --- | --- | --- |
+| `model.Create`, `model.CreateMany`, `model.CreateRelated`, and `model.CreateManyRelated` | `Creating` | `Created` |
+| `model.FirstOrCreate` | `Creating` on insert | `Created` on insert |
+| `model.UpdateOrCreate` | `Creating` on insert, `Updating` on update | `Created` on insert, `Updated` on update |
+| `model.Update`, `model.Save`, `model.Increment`, and `model.Decrement` | `Updating` | `Updated` |
+| `model.Delete` and `model.Destroy` | `Deleting` | `Deleted` for each model |
+| `model.Upsert`, `model.InsertMany`, and `Update` / `Delete` on a query | None | None |
+-->
 | 쓰기 | 훅 | 이벤트 |
 | --- | --- | --- |
-| `model.Create`, `model.CreateMany`, `model.CreateRelated`, `model.CreateManyRelated` | `Creating` | `Created` |
+| `model.Create`, `model.CreateMany`, `model.CreateRelated` 및 `model.CreateManyRelated` | `Creating` | `Created` |
 | `model.FirstOrCreate` | 삽입 시 `Creating` | 삽입 시 `Created` |
-| `model.UpdateOrCreate` | 삽입 시 `Creating`, 갱신 시 `Updating` | 삽입 시 `Created`, 갱신 시 `Updated` |
-| `model.Update`, `model.Save`, `model.Increment`, `model.Decrement` | `Updating` | `Updated` |
-| `model.Delete`, `model.Destroy` | `Deleting` | 모델마다 `Deleted` |
-| `model.Upsert`, `model.InsertMany`, 쿼리의 `Update` / `Delete` | 없음 | 없음 |
+| `model.UpdateOrCreate` | 삽입 시 `Creating`, 업데이트 시 `Updating` | 삽입 시 `Created`, 업데이트 시 `Updated` |
+| `model.Update`, `model.Save`, `model.Increment` 및 `model.Decrement` | `Updating` | `Updated` |
+| `model.Delete` 및 `model.Destroy` | `Deleting` | 각 모델에 대해 `Deleted` |
+| 쿼리에서 `model.Upsert`, `model.InsertMany` 및 `Update` / `Delete` | 없음 | 없음 |
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -1550,5 +1617,5 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-<!-- Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (such as `post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions). -->
-자동 증가 시퀀스는 테스트가 바뀌어도 계속 증가하므로 `1`처럼 하드코딩한 숫자 대신 `post.ID`처럼 팩토리가 반환한 ID로 검증하세요. 데이터베이스 어서션, 테스트 데이터베이스 초기화와 시딩, 모델 이벤트 테스트의 자세한 내용은 테스트 가이드의 [database assertions](testing.md#database-assertions) 절을 확인하세요.
+<!-- Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (`post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions). -->
+자동 증가 시퀀스는 테스트 간에도 계속 증가하므로, `1` 같은 하드 코딩된 숫자 대신 팩토리가 반환한 ID(`post.ID`)를 기준으로 검증하세요. 데이터베이스 검증, 테스트 데이터베이스 초기화 및 시딩, 모델 이벤트 테스트에 대해 자세히 알아보려면 테스트 가이드의 [database assertions](testing.md#database-assertions) 섹션을 확인하세요.

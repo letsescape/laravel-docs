@@ -16,7 +16,7 @@
 
 Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code.
 
-When a setting needs more than a variable, such as a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake.
+When a setting needs more than a variable, like a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake.
 
 <a name="environment-configuration"></a>
 ## Environment configuration
@@ -28,9 +28,9 @@ Laravel reads your environment variables from your application's `.env` file. A 
 Variables set by your server or process manager take precedence over `.env`, so in production you may set them there instead.
 
 > [!WARNING]
-> Your `.env` file holds secrets such as your encryption key and database password, so don't commit it to source control.
+> Your `.env` file holds secrets like your encryption key and database password, so don't commit it to source control.
 
-Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$`, such as a password, place it in single quotes to keep it as written:
+Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$` (a password, for example), place it in single quotes to keep it as written:
 
 ```ini
 APP_NAME="My Application"
@@ -45,12 +45,12 @@ The `APP_ENV` variable names the environment your application runs in. Set it to
 
 Laravel is more careful in production. For example:
 
-- Commands that can destroy data, such as [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
+- Commands that can destroy data, like [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
 - Laravel [only answers requests](middleware.md#trusting-hosts) for the host in your `APP_URL` and its subdomains.
 
 You may also [run scheduled tasks](scheduling.md#additional-constraints) only in certain environments. Your tests always run in the `testing` environment.
 
-You may check the environment anywhere in your application, such as in a handler:
+You may check the environment anywhere in your application, including in a handler:
 
 ```rust
 use laravel::config::app::Environment;
@@ -69,7 +69,7 @@ if matches!(environment, Environment::Local | Environment::Staging) {
 <a name="config-files"></a>
 ## Configuration files
 
-Environment variables cover most settings, but some need code, such as an extra cache store or a second database connection. For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too.
+Environment variables cover most settings, but some need code (for example, an extra cache store or a second database connection). For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too.
 
 A configuration file is a function marked `#[config::section]` that receives the environment and returns one of the framework's sections. For example, to add a second database connection for a reporting database in `src/config/database.rs`, start from `Database::from_env(env)` and register the extra connection:
 
@@ -93,7 +93,7 @@ fn database(env: &Env) -> Database {
 
 `Database::from_env` reads your default connection from `DB_CONNECTION`, `DATABASE_URL`, and `DB_MAX_CONNECTIONS`. The [database guide](database.md#configuration) covers connections in detail.
 
-When you create a new configuration file, such as `src/config/cache.rs`, add a `mod` line for it to `src/config/mod.rs`:
+When you create a new configuration file (like `src/config/cache.rs`), add a `mod` line for it to `src/config/mod.rs`:
 
 ```rust
 // src/config/mod.rs
@@ -111,13 +111,13 @@ let domain: Option<String> = env.get("SESSION_DOMAIN");
 ```
 
 <a name="required-variables"></a>
-Read a variable your application can't run without, such as an API key, with `require` instead:
+Read a variable your application can't run without (like an API key) with `require` instead:
 
 ```rust
 let stripe_key: String = env.require("STRIPE_KEY");
 ```
 
-When a required variable is missing, or a variable has a value that doesn't make sense, such as `APP_DEBUG=maybe`, your application refuses to start and lists every problem:
+When a required variable is missing, or a variable has a value that doesn't make sense (`APP_DEBUG=maybe`, for example), your application refuses to start and lists every problem:
 
 ```text
 the environment is invalid:
@@ -128,7 +128,7 @@ the environment is invalid:
 <a name="accessing-configuration-values"></a>
 ### Accessing configuration values
 
-You may read your configuration anywhere in your application, such as in a handler, middleware, or a console command, by calling `laravel::config()`. Each part of the framework has its own section, such as `app`, `session`, or `mail`, and each setting is a field on it:
+You may read your configuration anywhere in your application (in a handler, middleware, or a console command) by calling `laravel::config()`. Each part of the framework has its own section (`app`, `session`, `mail`, and so on), and each setting is a field on it:
 
 ```rust
 use laravel::prelude::*;
@@ -140,7 +140,7 @@ pub async fn show() -> String {
 }
 ```
 
-Settings you add for your own application, such as your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section.
+Settings you add for your own application, like your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section.
 
 [Service providers](packages.md#service-providers), which packages use to plug into your application, are the exception. They run while your application is starting up, before `laravel::config()` is available, so they read configuration from the `app` they receive instead. The configuration is complete by then, so a provider may use it to decide what to register, such as a route you only want on your machine:
 
@@ -164,7 +164,7 @@ impl ServiceProvider for MailPreviewServiceProvider {
 <a name="your-own-config-sections"></a>
 ## Your own configuration sections
 
-When your application calls a third-party service such as Stripe, it needs the service's key, and perhaps settings of its own, such as how long to wait for a response. Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads.
+When your application calls a third-party service like Stripe, it needs the service's key, and perhaps settings of its own (for example, how long to wait for a response). Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads.
 
 Your application's `src/config/services.rs` starts with a section for Sentry, as an example of how to define one. It's a convenient home for the credentials of the services your application calls, but you don't have to use it. To add Stripe, add a section next to Sentry's:
 
@@ -222,7 +222,7 @@ pub async fn store(stripe: Section<Stripe>) -> laravel::Result<Redirect> {
 }
 ```
 
-Elsewhere, such as in a job or a console command, read it from the configuration with `section`:
+Elsewhere, like in a job or a console command, read it from the configuration with `section`:
 
 ```rust
 let key = &laravel::config().section::<Stripe>().key;

@@ -94,7 +94,7 @@ When the run reaches a sleep, a wait, or a step's retry backoff, it suspends. Th
 <a name="setup"></a>
 ## Setup
 
-Workflows need a [queue worker](queues.md#running-the-worker) on a connection that can delay jobs, such as `database`, `redis`, or `sqs`.
+Workflows need a [queue worker](queues.md#running-the-worker) on a connection that can delay jobs (`database`, `redis`, or `sqs`).
 
 Laravel finds a run's workflow by its name when the worker advances it, so register a value of each workflow type with your application. Create `workflows/workflows.go` with a list of your workflows:
 
@@ -170,7 +170,7 @@ Like a [job](queues.md#creating-jobs), a workflow is a struct whose fields are i
 
 `Handle` receives the `*workflow.Run`, whose methods are the workflow's durable operations: steps, sleeps, and waits. It returns an error, or a value and an error. A returned value is the run's output, which [`workflow.Find`](#inspecting-and-cancelling-runs) and `workflow:show` show. A returned error fails the run.
 
-Laravel encodes the workflow's fields as JSON when the run starts and decodes them on every advance, so give the fields `json` tags and keep them to plain data, such as IDs. Inside a step, read your services and database through the step's `ctx`, as in `services.From(ctx)`. For example, here is a complete workflow file that charges an order, emails the receipt, and returns the receipt as the run's output:
+Laravel encodes the workflow's fields as JSON when the run starts and decodes them on every advance, so give the fields `json` tags and keep them to plain data like IDs. Inside a step, read your services and database through the step's `ctx`, for example `services.From(ctx)`. For example, here is a complete workflow file that charges an order, emails the receipt, and returns the receipt as the run's output:
 
 ```go
 // workflows/checkout.go
@@ -238,7 +238,7 @@ func (c Checkout) sendReceipt(receipt Receipt) func(context.Context) error {
 }
 ```
 
-Laravel names a workflow after its package path and type, such as `app/workflows.Checkout`, and stores that name with each run. Renaming or moving the type would leave its runs with a name that nothing answers to, so give a workflow you might move a `WorkflowName` method. To send a workflow's jobs to a queue of their own, add a `WorkflowOptions` method too:
+Laravel names a workflow after its package path and type (for example, `app/workflows.Checkout`) and stores that name with each run. Renaming or moving the type would leave its runs with a name that nothing answers to, so give a workflow you might move a `WorkflowName` method. To send a workflow's jobs to a queue of their own, add a `WorkflowOptions` method too:
 
 ```go
 func (Checkout) WorkflowName() string {
@@ -250,7 +250,7 @@ func (Checkout) WorkflowOptions() workflow.Options {
 }
 ```
 
-A workflow may also have a `Failed` method, which Laravel calls once after the run fails for good, such as to mark the order as failed so your support team sees it:
+A workflow may also have a `Failed` method, which Laravel calls once after the run fails for good, for example to mark the order as failed so your support team sees it:
 
 ```go
 func (c Checkout) Failed(ctx context.Context, err error) error {
@@ -299,14 +299,14 @@ id, err := workflow.OnConnection("redis").
 	Start(r, workflows.OnboardUser{UserID: user.ID})
 ```
 
-To start the run at a set time, such as when a team's trial ends, use `DelayUntil`:
+To start the run at a set time, like when a team's trial ends, use `DelayUntil`:
 
 ```go
 id, err := workflow.DelayUntil(team.TrialEndsAt).
 	Start(r, workflows.ConvertTrial{TeamID: team.ID})
 ```
 
-A run started inside `db.Transaction` waits for the transaction to commit, and doesn't start at all if it rolls back, as [dispatching a job](queues.md#jobs-and-database-transactions) does. Laravel also keeps the request's [context values](context.md#adding-to-the-context), such as the active tenant, and restores them on every advance of the run.
+A run started inside `db.Transaction` waits for the transaction to commit, and doesn't start at all if it rolls back, as [dispatching a job](queues.md#jobs-and-database-transactions) does. Laravel also keeps the request's [context values](context.md#adding-to-the-context), like the active tenant, and restores them on every advance of the run.
 
 <a name="starting-a-run-once"></a>
 ### Starting a run once
@@ -338,7 +338,7 @@ func Submit(r *web.Request) *web.Response {
 <a name="attributes"></a>
 ### Attributes
 
-Attributes are short labels on a run, such as its tenant or the stage it's in. You may select runs by their attributes with `workflow:list --attribute`, and read them in `workflow:show` and `RunInfo.Attributes`. To give a run attributes when it starts, use `workflow.Attribute`:
+Attributes are short labels on a run, like its tenant or the stage it's in. You may select runs by their attributes with `workflow:list --attribute`, and read them in `workflow:show` and `RunInfo.Attributes`. To give a run attributes when it starts, use `workflow.Attribute`:
 
 ```go
 id, err := workflow.Attribute("tenant", "acme").
@@ -390,7 +390,7 @@ total, err := run.Step("total the order", func(ctx context.Context) (int64, erro
 })
 ```
 
-The value goes through JSON on every advance, the first one included, so return a type that survives encoding to JSON and back, such as a struct with `json` tags. For a step that returns nothing but an error, use `run.Do`:
+The value goes through JSON on every advance, the first one included, so return a type that survives encoding to JSON and back, like a struct with `json` tags. For a step that returns nothing but an error, use `run.Do`:
 
 ```go
 if err := run.Do("send receipt", c.sendReceipt(receipt)); err != nil {
@@ -460,12 +460,12 @@ func (c Checkout) chargeCard(ctx context.Context) (Receipt, error) {
 }
 ```
 
-`CurrentStep(ctx).Number` is the try's number, starting at 1, such as to change what the step does on its last try.
+`CurrentStep(ctx).Number` is the try's number, starting at 1, which you can check to change what the step does on its last try.
 
 <a name="permanent-step-failures"></a>
 ### Permanent step failures
 
-Some errors won't go away with another try, such as a card that the bank declined. To fail the step at once, return the error through `workflow.Fatal`:
+Some errors won't go away with another try, like a card that the bank declined. To fail the step at once, return the error through `workflow.Fatal`:
 
 ```go
 receipt, err := gateway.Charge(ctx, c.OrderID)
@@ -565,7 +565,7 @@ func (i ImportContacts) Handle(run *workflow.Run) error {
 - **Give each step and sleep its own name, and wait for each token once.** Reusing a step's name or a wait's token fails the run, as does reading one token's inbox through two inboxes.
 - **Run steps in goroutines only through `run.Go`, and wait for each task before you sleep or generate a token.** An unnamed sleep or a `run.NewToken` call while a task is outstanding fails the run, since its number could change on the next advance.
 
-When an operation suspends the run, it doesn't return, and code after it doesn't run in that advance. Deferred functions in `Handle` still run, so don't defer work that should happen once, such as sending an email.
+When an operation suspends the run, it doesn't return, and code after it doesn't run in that advance. Deferred functions in `Handle` still run, so don't defer work that should happen once, like sending an email.
 
 <a name="changing-a-workflow-with-runs-in-flight"></a>
 ### Changing a workflow with runs in flight
@@ -668,7 +668,7 @@ func Approve(r *web.Request) *web.Response {
 
 A token is an identifier, not a secret. Anyone who can reach the route can resume the run, so protect the route with a [policy](authorization.md) (for example, checking that the signed-in user manages the expense) or a [signed URL](urls.md#signed-urls).
 
-A token such as `expenses.42.decision` targets whichever unfinished run currently owns it, so an approval page left open in an old tab could still decide a newer run. If a page should only resume the run that rendered it, include the run's ID in the token and pass that token in the page's form or link (a [resume URL](#resume-urls) carries its token automatically):
+A token like `expenses.42.decision` targets whichever unfinished run currently owns it, so an approval page left open in an old tab could still decide a newer run. If a page should only resume the run that rendered it, include the run's ID in the token and pass that token in the page's form or link (a [resume URL](#resume-urls) carries its token automatically):
 
 ```go
 token := workflow.Token[Decision](
@@ -691,7 +691,7 @@ if !decided {
 }
 ```
 
-To inspect the run waiting for a token before resuming it, such as reading its attributes, call `workflow.WaitingFor`. It reports `false` when no run is currently waiting for the token, including a run that has [claimed](#early-resumes) the token but has not reached its wait yet:
+To inspect the run waiting for a token before resuming it (for example, to read its attributes), call `workflow.WaitingFor`. It reports `false` when no run is currently waiting for the token, including a run that has [claimed](#early-resumes) the token but has not reached its wait yet:
 
 ```go
 run, found, err := workflow.WaitingFor(r, token)
@@ -763,7 +763,7 @@ _, err := workflow.Resume(r, workflows.DecisionFor(expenseID), workflows.Approve
 
 A token is a string, so a model or a workflow struct may keep one.
 
-When no code of yours needs to know the token, such as for a wait that only a [resume URL](#resume-urls) reaches, `run.NewToken` generates one from the run's ID:
+When no code of yours needs to know the token (for example, for a wait that only a [resume URL](#resume-urls) reaches), `run.NewToken` generates one from the run's ID:
 
 ```go
 decision := run.NewToken[Decision]()
@@ -774,7 +774,7 @@ decision := run.NewToken[Decision]()
 
 When a route exists only to resume a workflow, like the `Approve` handler above, Laravel can make signed URLs that resume the run for you.
 
-`workflow.ResumeURL` returns a signed link that resumes the run with a fixed value, such as an "Approve" button in an email. Build the URL inside the step that sends the email:
+`workflow.ResumeURL` returns a signed link that resumes the run with a fixed value, like an "Approve" button in an email. Build the URL inside the step that sends the email:
 
 ```go
 token := DecisionFor(a.ExpenseID)
@@ -837,7 +837,7 @@ A request whose body isn't JSON gets a `400`, and the run keeps waiting. The run
 <a name="customizing-the-resume-response"></a>
 #### Customizing the response
 
-To answer with a page of your own in place of the `202 Accepted`, such as a "Thanks, the expense is approved" view, point the URL at one of your routes with `workflow.Through`, and give the route's parameters as names and values. The route's handler resumes the run with `workflow.Accept`, which checks the signature and returns the value:
+To answer with a page of your own in place of the `202 Accepted` (for example, a "Thanks, the expense is approved" view), point the URL at one of your routes with `workflow.Through`, and give the route's parameters as names and values. The route's handler resumes the run with `workflow.Accept`, which checks the signature and returns the value:
 
 ```go
 approve, err := workflow.ResumeURL(ctx, token, Approved,
@@ -866,7 +866,7 @@ func Decided(r *web.Request) *web.Response {
 }
 ```
 
-`Accept` returns an error that responds with `403` when the signature is invalid or expired, so `web.Fail` sends the right response. `resume.Outcome` is `workflow.ResumeNotFound` when no unfinished run owns the token, such as when a manager clicks the link again after the run finished. Route middleware run before the handler, so placing `Authenticate` on the route ensures only a signed-in user can resume the run.
+`Accept` returns an error that responds with `403` when the signature is invalid or expired, so `web.Fail` sends the right response. `resume.Outcome` is `workflow.ResumeNotFound` when no unfinished run owns the token, for example when a manager clicks the link again after the run finished. Route middleware run before the handler, so placing `Authenticate` on the route ensures only a signed-in user can resume the run.
 
 The signature proves only that your application made the URL, not who opened it, so anyone with the link can resume the run, including an email provider's link scanner. For a sensitive approval, put the route behind `Authenticate`, or link to a page whose form calls `workflow.Resume`.
 
@@ -921,7 +921,7 @@ Each vote reaches the inbox through `workflow.Resume` with the inbox's token, as
 
 Laravel records a read that timed out, so every later advance leaves the loop at the same read, even when a vote arrives afterward. A late vote isn't lost. The timeout applies only to that read, so a later `NextWithin` on the same inbox returns the vote at once.
 
-You may also build [resume and webhook URLs](#resume-urls) for an inbox's token, such as "Approve" and "Reject" links in each approver's email:
+You may also build [resume and webhook URLs](#resume-urls) for an inbox's token, like "Approve" and "Reject" links in each approver's email:
 
 ```go
 approve, err := workflow.ResumeURL(
@@ -964,7 +964,7 @@ cancelled, err := workflow.Cancel(ctx, id, "the customer closed their account")
 
 `Cancel` reports `false` when the run doesn't exist or has already ended.
 
-You may keep a run's ID on a model to find or cancel the run later, such as the onboarding run of each user. Add a nullable `onboarding_run_id` column in a migration, as a `uuid` column or a string of 36 characters, then add a `*workflow.RunID` field to your model:
+You may keep a run's ID on a model to find or cancel the run later, like each user's onboarding run. Add a nullable `onboarding_run_id` column in a migration, as a `uuid` column or a string of 36 characters, then add a `*workflow.RunID` field to your model:
 
 ```go
 type User struct {
@@ -1023,7 +1023,7 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 <a name="events"></a>
 ## Events
 
-Laravel dispatches [events](events.md) as runs end: `workflow.RunCompleted` when a workflow returns, `workflow.RunFailed` after a run fails for good and its `Failed` method has run, and `workflow.RunCancelled` with its `Reason` when a run is cancelled. Laravel also reports a failed run's error to your [error reporting](errors.md). Listeners receive the [context values](context.md#adding-to-the-context) the run started with, such as the active tenant, so their log entries include them:
+Laravel dispatches [events](events.md) as runs end: `workflow.RunCompleted` when a workflow returns, `workflow.RunFailed` after a run fails for good and its `Failed` method has run, and `workflow.RunCancelled` with its `Reason` when a run is cancelled. Laravel also reports a failed run's error to your [error reporting](errors.md). Listeners receive the [context values](context.md#adding-to-the-context) the run started with (including the active tenant), so their log entries include them:
 
 ```go
 // listeners/log_failed_workflow.go
@@ -1043,7 +1043,7 @@ func LogFailedWorkflow(ctx context.Context, e workflow.RunFailed) error {
 }
 ```
 
-Each advance of a run gets a [tracing](tracing.md) span named after the workflow, such as `workflow orders.checkout`, and each try of a step gets a child span, such as `step charge card`. The spans record the run's ID, the step's name, and the try's number. A span is marked failed when its advance or try fails. When a request starts or resumes a run, the advance it queues continues the request's trace, so the request and the work it set off appear in the same trace.
+Each advance of a run gets a [tracing](tracing.md) span named after the workflow (like `workflow orders.checkout`), and each try of a step gets a child span (like `step charge card`). The spans record the run's ID, the step's name, and the try's number. A span is marked failed when its advance or try fails. When a request starts or resumes a run, the advance it queues continues the request's trace, so the request and the work it set off appear in the same trace.
 
 <a name="writing-a-store"></a>
 ## Writing a store

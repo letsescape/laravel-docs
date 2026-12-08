@@ -87,8 +87,12 @@ export default function Show({ post }: { post: Post }) {
 <!-- Inertia support is built into Laravel, in the `inertia` package. [New applications](installation.md) come set up with React, TypeScript, Tailwind, and [Vite](vite.md), and add the Inertia middleware for you, so you can start [rendering pages](#rendering-pages) right away. -->
 Laravel은 `inertia` 패키지에 Inertia 지원을 내장하고 있습니다. [New applications](installation.md)에는 React, TypeScript, Tailwind, [Vite](vite.md)가 설정되어 있고 Inertia 미들웨어도 추가되므로 곧바로 [rendering pages](#rendering-pages)를 시작할 수 있습니다.
 
+<!--
 > [!NOTE]
-> 이 가이드는 Laravel과 Inertia의 통합 및 자주 쓰는 기능을 설명합니다. 영속 레이아웃, 수동 방문, 스크롤 관리, Vue·Svelte 어댑터 등 클라이언트 기능의 전체 내용은 [Inertia documentation](https://inertiajs.com/docs/v3)을 참고하세요.
+> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://inertiajs.com/docs/v3).
+-->
+> [!NOTE]
+> 이 가이드에서는 Inertia가 Laravel과 통합되는 방식과 가장 일반적인 기능을 다룹니다. 영구 레이아웃, 수동 방문, 스크롤 관리, Vue 또는 Svelte 어댑터와 같은 클라이언트 측 기능에 대한 자세한 내용은 [Inertia documentation](https://inertiajs.com/docs/v3)을 참고하세요.
 
 <a name="the-inertia-middleware"></a>
 <!-- ## The Inertia middleware -->
@@ -134,10 +138,10 @@ func share(r *web.Request) (inertia.Props, error) {
 ```
 
 <!-- The other fields of `inertia.Middleware` customize the [root view](#using-another-root-view) and [asset version](#asset-versioning), and turn on [history encryption](#history-encryption) for every page. `AllErrors` sends [every validation message](#validation-errors) of a field rather than only the first. If your `createInertiaApp` call mounts the page in an element other than `app`, set `RootID` to the same `id`. -->
-`inertia.Middleware`의 다른 필드로 [root view](#using-another-root-view)와 [asset version](#asset-versioning)을 변경하고 모든 페이지의 [history encryption](#history-encryption)을 활성화할 수 있습니다. `AllErrors`는 필드의 첫 번째 메시지만 보내는 대신 [every validation message](#validation-errors)를 보냅니다. `createInertiaApp` 호출이 페이지를 `app` 이외의 요소에 마운트한다면 `RootID`를 동일한 `id`로 설정하세요.
+`inertia.Middleware`의 다른 필드는 [root view](#using-another-root-view) 및 [asset version](#asset-versioning)을 사용자 지정하고 모든 페이지에서 [history encryption](#history-encryption)을 활성화합니다. `AllErrors`는 필드의 첫 번째 메시지만 보내는 대신 [every validation message](#validation-errors)을 보냅니다. `createInertiaApp` 호출이 `app` 이외의 요소에 페이지를 마운트하는 경우, `RootID`를 동일한 `id`로 설정하세요.
 
-<!-- Inertia works only on routes that run `inertia.Middleware`. Calling `inertia.Render` on a route outside the `web` group, such as a route in `routes/api.go`, returns a server error. -->
-Inertia는 `inertia.Middleware`를 실행하는 라우트에서만 작동합니다. `routes/api.go`의 라우트처럼 `web` 그룹 밖의 라우트에서 `inertia.Render`를 호출하면 서버 오류가 반환됩니다.
+<!-- Inertia works only on routes that run `inertia.Middleware`. Calling `inertia.Render` on a route outside the `web` group (for example, a route in `routes/api.go`) returns a server error. -->
+Inertia는 `inertia.Middleware`를 실행하는 라우트에서만 작동합니다. `web` 그룹 외부의 라우트(예: `routes/api.go`의 라우트)에서 `inertia.Render`를 호출하면 서버 오류가 반환됩니다.
 
 <a name="the-root-view"></a>
 <!-- ## The root view -->
@@ -162,18 +166,27 @@ Inertia는 `inertia.Middleware`를 실행하는 라우트에서만 작동합니�
 ```
 
 <!-- The root view's data is an `inertia.Root`, which holds these fields: -->
-루트 뷰의 데이터는 다음 필드를 가진 `inertia.Root`입니다.
+루트 뷰의 데이터는 다음 필드를 포함하는 `inertia.Root`입니다:
 
-| 루트 뷰의 요소 | 렌더링 내용 |
+<!--
+| In the root view | What it renders |
 | --- | --- |
-| `{{.Body}}` | Inertia가 페이지를 마운트하는 루트 요소. |
-| `{{.Head}}` | 페이지의 [head metadata](head.md#in-inertia-pages)와 그 뒤에 오는 [server-side rendering](#server-side-rendering)이 반환한 기타 head 태그입니다. |
-| `{{.Component}}` | `Users/Show` 같은 페이지 컴포넌트 이름입니다. |
-| `{{.Props}}`, `{{.URL}}`, `{{.Version}}` | 페이지의 props, URL, [asset version](#asset-versioning)입니다. |
-| `{{.Data}}` | 아래 예제처럼 핸들러가 `inertia.ViewData`로 전달한 데이터입니다. |
+| `{{.Body}}` | The root element where Inertia mounts the page. |
+| `{{.Head}}` | The page's [head metadata](head.md#in-inertia-pages), followed by any other head tags that [server-side rendering](#server-side-rendering) returns. |
+| `{{.Component}}` | The page component's name (for example, `Users/Show`). |
+| `{{.Props}}`, `{{.URL}}`, `{{.Version}}` | The page's props, URL, and [asset version](#asset-versioning). |
+| `{{.Data}}` | The data your handler passed with `inertia.ViewData`, as shown below. |
+-->
+| 루트 뷰에서 | 렌더링하는 내용 |
+| --- | --- |
+| `{{.Body}}` | Inertia가 페이지를 마운트하는 루트 요소입니다. |
+| `{{.Head}}` | 페이지의 [head metadata](head.md#in-inertia-pages) 뒤에 [server-side rendering](#server-side-rendering)가 반환하는 다른 모든 head 태그가 이어집니다. |
+| `{{.Component}}` | 페이지 컴포넌트의 이름(예: `Users/Show`). |
+| `{{.Props}}`, `{{.URL}}`, `{{.Version}}` | 페이지의 props, URL 및 [asset version](#asset-versioning). |
+| `{{.Data}}` | 아래에 표시된 것처럼 핸들러가 `inertia.ViewData`로 전달한 데이터입니다. |
 
-<!-- The root view is a standard [view](views.md), so it may call any of [Laravel's helpers](templates.md#laravels-helpers), such as `vite`, and it may use a layout. Sometimes the root view needs a value that the page component doesn't, such as a class on the `<html>` element for a dark theme. To pass data only to the root view for a single response without sending it as an Inertia prop, call `inertia.ViewData` before you render: -->
-루트 뷰는 표준 [view](views.md)이므로 `vite` 같은 [Laravel's helpers](templates.md#laravels-helpers)를 호출하고 레이아웃을 사용할 수 있습니다. 다크 테마를 위한 `<html>` 요소의 클래스처럼 페이지 컴포넌트에는 필요 없지만 루트 뷰에는 필요한 값이 있을 수 있습니다. 하나의 응답에서 Inertia prop으로 보내지 않고 루트 뷰에만 데이터를 전달하려면 렌더링 전에 `inertia.ViewData`를 호출하세요.
+<!-- The root view is a standard [view](views.md), so it may call any of [Laravel's helpers](templates.md#laravels-helpers) (like `vite`) and use a layout. Sometimes the root view needs a value that the page component doesn't, like a class on the `<html>` element for a dark theme. To pass data only to the root view for a single response without sending it as an Inertia prop, call `inertia.ViewData` before you render: -->
+루트 뷰는 표준 [view](views.md)이므로 [Laravel's helpers](templates.md#laravels-helpers)(예: `vite`)을 호출하고 레이아웃을 사용할 수 있습니다. 때로는 다크 테마를 위한 `<html>` 요소의 클래스처럼 페이지 컴포넌트에는 필요하지 않은 값이 루트 뷰에 필요할 수 있습니다. 단일 응답에서 데이터를 Inertia prop으로 보내지 않고 루트 뷰에만 전달하려면 렌더링 전에 `inertia.ViewData`를 호출하세요:
 
 ```go
 func Dashboard(r *web.Request) *web.Response {
@@ -289,8 +302,8 @@ route.Inertia("/about", "About")
 <!-- ### Props -->
 ### Props
 
-<!-- `inertia.Props` is a map from each prop's name to its value, and a value may be anything that encodes to JSON, such as a model. To set a nested prop, write its key with dots, so `"auth.permissions"` becomes `permissions` inside `auth`: -->
-`inertia.Props`는 각 prop 이름과 값을 연결하는 맵이며, 값으로는 모델처럼 JSON으로 인코딩할 수 있는 모든 것을 사용할 수 있습니다. 중첩 prop은 키에 점을 사용하여 설정합니다. 예를 들어 `"auth.permissions"`는 `auth` 안의 `permissions`가 됩니다.
+<!-- `inertia.Props` is a map from each prop's name to its value, and a value may be anything that encodes to JSON, including a model. To set a nested prop, write its key with dots, so `"auth.permissions"` becomes `permissions` inside `auth`: -->
+`inertia.Props`는 각 prop의 이름을 값에 매핑하는 맵이며, 값은 모델을 포함하여 JSON으로 인코딩할 수 있는 무엇이든 가능합니다. 중첩된 prop을 설정하려면 키에 점을 사용하세요. 그러면 `"auth.permissions"`이 `auth` 안에서 `permissions`가 됩니다:
 
 ```go
 return inertia.Render("Users/Show", inertia.Props{
@@ -319,17 +332,17 @@ return inertia.Render("Users/Show", props)
 추가하지 않은 prop은 `null`로 전송되지 않고 완전히 생략됩니다. 반면 nil 포인터는 페이지에서 `null`로 받습니다.
 
 <!-- Every prop is sent to the browser and visible to anyone inspecting the page. Send only what the page needs, and leave a struct's private fields out of its JSON with `json:"-"`, as the `User` model in new applications does for its password and remember token. -->
-모든 prop은 브라우저로 전송되어 페이지를 검사하는 누구나 볼 수 있습니다. 페이지에 필요한 값만 보내고, 새 애플리케이션의 `User` 모델이 비밀번호와 기억 토큰에 적용하는 것처럼 구조체의 비공개 필드를 `json:"-"`로 JSON에서 제외하세요.
+모든 prop은 브라우저로 전송되며 페이지를 검사하는 누구나 볼 수 있습니다. 페이지에 필요한 것만 보내고, 새 애플리케이션의 `User` 모델이 비밀번호와 로그인 유지 토큰에 대해 하는 것처럼 `json:"-"`을 사용하여 구조체의 비공개 필드를 JSON에서 제외하세요.
 
-<!-- JavaScript holds integers exactly only up to `9007199254740991`, so the browser rounds a larger one, such as a 64-bit ID from another system, and a link built from it would point at the wrong record. If your props hold such integers, set `PreserveBigIntegers: true` on `inertia.Middleware`, or call `inertia.PreserveBigIntegers(r)` in a single page's handler. If `PreserveBigIntegers` is enabled globally, call `inertia.PreserveBigIntegers(r, false)` to turn it off for a specific page. Inertia's client then receives each of those integers as a [`BigInt`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), so type the prop as `bigint` in your component. -->
-JavaScript는 `9007199254740991`까지만 정수를 정확히 표현합니다. 다른 시스템의 64비트 ID처럼 더 큰 정수는 브라우저가 반올림하므로, 이 값으로 만든 링크가 잘못된 레코드를 가리킬 수 있습니다. props에 이런 정수가 있다면 `inertia.Middleware`에 `PreserveBigIntegers: true`를 설정하거나 개별 페이지 핸들러에서 `inertia.PreserveBigIntegers(r)`를 호출하세요. `PreserveBigIntegers`를 전역으로 활성화했다면 `inertia.PreserveBigIntegers(r, false)`로 특정 페이지에서 끌 수 있습니다. Inertia 클라이언트는 해당 정수들을 [`BigInt`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt)로 받으므로 컴포넌트의 prop 타입은 `bigint`로 지정하세요.
+<!-- JavaScript holds integers exactly only up to `9007199254740991`, so the browser rounds a larger one (like a 64-bit ID from another system), and a link built from it would point at the wrong record. If your props hold such integers, set `PreserveBigIntegers: true` on `inertia.Middleware`, or call `inertia.PreserveBigIntegers(r)` in a single page's handler. If `PreserveBigIntegers` is enabled globally, call `inertia.PreserveBigIntegers(r, false)` to turn it off for a specific page. Inertia's client then receives each of those integers as a [`BigInt`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt), so type the prop as `bigint` in your component. -->
+JavaScript는 `9007199254740991`까지만 정수를 정확하게 저장하므로, 브라우저는 이보다 큰 정수(예: 다른 시스템의 64비트 ID)를 반올림하며 이 값으로 만든 링크는 잘못된 레코드를 가리키게 됩니다. prop에 이러한 정수가 포함되어 있다면 `inertia.Middleware`에 `PreserveBigIntegers: true`를 설정하거나 단일 페이지의 핸들러에서 `inertia.PreserveBigIntegers(r)`를 호출하세요. `PreserveBigIntegers`가 전역으로 활성화되어 있다면 `inertia.PreserveBigIntegers(r, false)`를 호출하여 특정 페이지에서 비활성화하세요. 그러면 Inertia 클라이언트는 이러한 정수를 각각 [`BigInt`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt)으로 받으므로, 컴포넌트에서 해당 prop의 타입을 `bigint`으로 지정하세요.
 
 <a name="deferred-props"></a>
 <!-- ### Deferred props -->
 ### Deferred props
 
-<!-- When a page includes expensive data that shouldn't delay the initial page render, such as a user's posts or dashboard analytics, wrap it in `inertia.Defer`. Inertia omits the prop from the first response and fetches it automatically in a background request right after the page mounts: -->
-사용자의 게시물이나 대시보드 분석처럼 비용이 큰 데이터가 초기 렌더링을 지연시키지 않아야 하면 `inertia.Defer`로 감싸세요. 첫 응답에서 해당 prop을 생략하고 페이지 마운트 직후 백그라운드 요청으로 자동 조회합니다.
+<!-- When a page includes expensive data that shouldn't delay the initial page render (for example, a user's posts or dashboard analytics), wrap it in `inertia.Defer`. Inertia omits the prop from the first response and fetches it automatically in a background request right after the page mounts: -->
+페이지에 초기 페이지 렌더링을 지연시켜서는 안 되는, 처리 비용이 큰 데이터(예: 사용자의 게시물이나 대시보드 분석 데이터)가 포함되어 있다면 `inertia.Defer`로 감싸세요. Inertia는 첫 응답에서 해당 prop을 생략하고 페이지가 마운트된 직후 백그라운드 요청으로 자동으로 가져옵니다:
 
 ```go
 package users
@@ -357,11 +370,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A prop function takes a `context.Context` and returns a value and an error, so you may pass a query's `Get` method as it is. For other work, pass a function literal, as in `inertia.Defer(func(ctx context.Context) (int, error) { ... })`. Laravel runs prop functions after your handler returns, when the page renders, and passes them the request's context. -->
-prop 함수는 `context.Context`를 받아 값과 오류를 반환하므로 쿼리의 `Get` 메서드를 그대로 전달할 수 있습니다. 다른 처리는 `inertia.Defer(func(ctx context.Context) (int, error) { ... })`처럼 함수 리터럴로 전달하세요. Laravel은 핸들러가 반환된 뒤 페이지가 렌더링될 때 prop 함수를 실행하고 요청의 컨텍스트를 전달합니다.
+<!-- A prop function takes a `context.Context` and returns a value and an error, so you may pass a query's `Get` method as it is. For other work, pass a function literal: `inertia.Defer(func(ctx context.Context) (int, error) { ... })`. Laravel runs prop functions after your handler returns, when the page renders, and passes them the request's context. -->
+prop 함수는 `context.Context`를 받아 값과 오류를 반환하므로 쿼리의 `Get` 메서드를 그대로 전달할 수 있습니다. 다른 작업에는 함수 리터럴을 전달하세요: `inertia.Defer(func(ctx context.Context) (int, error) { ... })`. Laravel은 핸들러가 반환된 후 페이지가 렌더링될 때 prop 함수를 실행하고 요청의 컨텍스트를 전달합니다.
 
 <!-- On the frontend, wrap the deferred content in Inertia's `<Deferred>` component and pass a `fallback` element to display while the prop is loading: -->
-프런트엔드에서는 지연 콘텐츠를 Inertia의 `<Deferred>`로 감싸고 로딩 중 표시할 `fallback` 요소를 전달하세요.
+프런트엔드에서는 지연된 콘텐츠를 Inertia의 `<Deferred>` 컴포넌트로 감싸고 prop이 로딩되는 동안 표시할 `fallback` 요소를 전달하세요:
 
 ```tsx
 import { Deferred } from '@inertiajs/react';
@@ -397,8 +410,8 @@ export default function Show({ user, posts }: { user: User; posts?: Post[] }) {
 <!-- ### Load when visible -->
 ### Load when visible
 
-<!-- Sometimes a section further down the page, such as comments or related items, doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia.Optional` on the server with Inertia's `<WhenVisible>` component on the frontend: -->
-댓글이나 관련 항목처럼 아래쪽 섹션은 실제로 스크롤하기 전에는 불러올 필요가 없을 수 있습니다. 서버의 `inertia.Optional`과 프런트엔드의 `<WhenVisible>`을 함께 사용하세요.
+<!-- Sometimes a section further down the page (like comments or related items) doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia.Optional` on the server with Inertia's `<WhenVisible>` component on the frontend: -->
+때로는 페이지 아래쪽의 섹션(예: 댓글이나 관련 항목)을 사용자가 실제로 그 위치까지 스크롤하지 않는 한 로드할 필요가 없습니다. 서버의 `inertia.Optional`를 프런트엔드의 Inertia `<WhenVisible>` 컴포넌트와 함께 사용하세요:
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -440,24 +453,34 @@ export default function Show({ post, comments }: { post: Post; comments?: Commen
 }
 ```
 
-<!-- You may pass a pixel `buffer` prop, such as `buffer={500}`, to start loading the data before the user scrolls all the way to the element. -->
-`buffer={500}`처럼 픽셀 단위 `buffer` prop을 전달하면 요소까지 스크롤하기 전에 로딩을 시작할 수 있습니다.
+<!-- You may pass a pixel `buffer` prop (`buffer={500}`) to start loading the data before the user scrolls all the way to the element. -->
+픽셀 단위의 `buffer` prop(`buffer={500}`)을 전달하면 사용자가 해당 요소까지 완전히 스크롤하기 전에 데이터 로딩을 시작할 수 있습니다.
 
 <a name="lazy-deferred-and-other-props"></a>
 <!-- ### Lazy and other props -->
 ### Lazy and other props
 
-<!-- Beyond deferred props, Inertia provides prop types that control when each prop is evaluated and how the client updates it during partial reloads, such as `router.reload({ only: ['posts'] })` when a user changes a filter: -->
-Inertia는 지연 props 외에도 각 prop의 평가 시점과 부분 다시 로드에서 클라이언트가 갱신하는 방식을 제어하는 prop 타입을 제공합니다. 예를 들어 사용자가 필터를 바꿀 때 `router.reload({ only: ['posts'] })`를 호출하는 경우에 적용됩니다.
+<!-- Beyond deferred props, Inertia provides prop types that control when each prop is evaluated and how the client updates it during partial reloads (for example, `router.reload({ only: ['posts'] })` when a user changes a filter): -->
+지연 prop 외에도 Inertia는 각 prop이 평가되는 시점과 부분 리로드 중 클라이언트가 해당 prop을 업데이트하는 방식을 제어하는 prop 타입을 제공합니다(예: 사용자가 필터를 변경할 때 `router.reload({ only: ['posts'] })`):
 
+<!--
+| Prop | Behavior |
+| --- | --- |
+| `inertia.Lazy(fn)` | Evaluated only when the response includes the prop. A plain function in `inertia.Props` is lazy, too. |
+| `inertia.Optional(fn)` | Sent only when a partial reload explicitly requests it. |
+| `inertia.Always(value)` | Included in every response, even partial reloads that didn't ask for it. |
+| `inertia.Merge(value)` | Appended to the existing prop value on the client (for example, in "load more" lists). Chain `.Prepend()` to put new items first, `.MatchOn("id")` to replace items the page already has, or `.AppendAt("data")` to merge only the list inside a [paginator](pagination.md). `inertia.DeepMerge(value)` merges at every depth. |
+| `inertia.Once(value)` | Resolved once and cached on the client. Chain `.For(24 * time.Hour)` to expire it after a duration, `.Until(t)` to expire it at a `time.Time`, or `.Fresh(condition)` to force a refresh when a condition is true. |
+| `inertia.Scroll(fn)` | Wraps a [paginator](pagination.md#infinite-scroll) for Inertia's `<InfiniteScroll>` component. |
+-->
 | Prop | 동작 |
 | --- | --- |
-| `inertia.Lazy(fn)` | 응답에 prop이 포함될 때만 평가됩니다. `inertia.Props`의 일반 함수도 지연 평가됩니다. |
-| `inertia.Optional(fn)` | 부분 리로드가 명시적으로 요청할 때만 전송. |
-| `inertia.Always(value)` | 요청하지 않은 부분 리로드를 포함한 모든 응답에 포함. |
-| `inertia.Merge(value)` | "더 보기" 목록처럼 클라이언트의 기존 prop 값 뒤에 추가합니다. `.Prepend()`로 새 항목을 앞에 넣고, `.MatchOn("id")`로 페이지에 이미 있는 항목을 교체하거나, `.AppendAt("data")`로 [paginator](pagination.md) 안의 목록만 병합할 수 있습니다. `inertia.DeepMerge(value)`는 모든 깊이에서 병합합니다. |
-| `inertia.Once(value)` | 한 번 평가하고 클라이언트에 캐시합니다. `.For(24 * time.Hour)`로 일정 기간 후 만료시키거나, `.Until(t)`로 `time.Time`에 만료시키거나, `.Fresh(condition)`으로 조건이 참일 때 강제로 새로 고칠 수 있습니다. |
-| `inertia.Scroll(fn)` | Inertia의 `<InfiniteScroll>` 컴포넌트용으로 [paginator](pagination.md#infinite-scroll)를 감쌉니다. |
+| `inertia.Lazy(fn)` | 응답에 해당 prop이 포함될 때만 평가됩니다. `inertia.Props`의 일반 함수도 지연 평가됩니다. |
+| `inertia.Optional(fn)` | 부분 새로고침에서 명시적으로 요청한 경우에만 전송됩니다. |
+| `inertia.Always(value)` | 모든 응답에 포함되며, 이를 요청하지 않은 부분 다시 로드에서도 포함됩니다. |
+| `inertia.Merge(value)` | 클라이언트의 기존 prop 값에 추가됩니다(예: "더 보기" 목록). 새 항목을 앞에 배치하려면 `.Prepend()`을, 페이지에 이미 있는 항목을 교체하려면 `.MatchOn("id")`를, [paginator](pagination.md) 내부의 목록만 병합하려면 `.AppendAt("data")`을 체이닝하세요. `inertia.DeepMerge(value)`는 모든 깊이에서 병합합니다. |
+| `inertia.Once(value)` | 한 번만 평가되고 클라이언트에 캐시됩니다. `.For(24 * time.Hour)`을 체이닝하면 일정 기간 후에 만료되고, `.Until(t)`를 체이닝하면 `time.Time`에 만료되며, `.Fresh(condition)`를 체이닝하면 조건이 참일 때 강제로 새로 고칩니다. |
+| `inertia.Scroll(fn)` | Inertia의 `<InfiniteScroll>` 컴포넌트용으로 [paginator](pagination.md#infinite-scroll)을 래핑합니다. |
 
 <!-- You may combine these with method calls, so `inertia.Defer(fn).Merge()` is a deferred prop that merges. -->
 메서드 호출로 이 기능들을 조합할 수 있습니다. 예를 들어 `inertia.Defer(fn).Merge()`는 병합되는 지연 prop입니다.
@@ -481,8 +504,8 @@ func share(r *web.Request) (inertia.Props, error) {
 }
 ```
 
-<!-- `Share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler, such as a shopping cart count stored in the session, wrap it in [`inertia.Lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders, after your handler returns: -->
-`Share`는 모든 요청에서 핸들러보다 먼저 실행됩니다. 공유 prop의 계산 비용이 크거나 세션에 저장된 장바구니 개수처럼 핸들러가 값을 변경할 수 있다면 [`inertia.Lazy`](#lazy-deferred-and-other-props)로 감싸세요. 그러면 핸들러가 반환된 뒤 페이지가 렌더링될 때 Inertia가 평가합니다.
+<!-- `Share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler (like a shopping cart count stored in the session), wrap it in [`inertia.Lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders, after your handler returns: -->
+`Share`는 모든 요청에서 핸들러보다 먼저 실행됩니다. 공유 prop의 계산 비용이 높거나 핸들러에서 수정될 수 있다면(예: 세션에 저장된 장바구니 항목 수), [`inertia.Lazy`](#lazy-deferred-and-other-props)로 감싸세요. 그러면 Inertia가 핸들러가 반환된 후 페이지를 렌더링할 때 해당 prop을 평가합니다:
 
 ```go
 package bootstrap
@@ -511,10 +534,10 @@ func share(r *web.Request) (inertia.Props, error) {
 ```
 
 <!-- Because `Share` reads the authenticated user before your handler runs, always redirect after logging a user in or out so the next page receives the updated user. -->
-`Share`가 핸들러 실행 전에 인증 사용자를 읽으므로 로그인이나 로그아웃 후에는 항상 리디렉션해 다음 페이지가 갱신된 사용자를 받게 하세요.
+`Share`는 핸들러가 실행되기 전에 인증된 사용자를 읽으므로, 다음 페이지가 갱신된 사용자 정보를 받도록 사용자를 로그인하거나 로그아웃한 후에는 항상 리디렉션하세요.
 
-<!-- Sometimes a prop belongs only on a group of routes, such as the active team on routes under `/teams/{team}`. Rather than checking the route inside `bootstrap/app.go`, call `inertia.Share` from that group's middleware or from a handler: -->
-`/teams/{team}` 아래 라우트의 활성 팀처럼 일부 라우트 그룹에만 필요한 prop도 있습니다. `bootstrap/app.go`에서 라우트를 확인하는 대신 해당 그룹의 미들웨어나 핸들러에서 `inertia.Share`를 호출하세요.
+<!-- Sometimes a prop belongs only on a group of routes, like the active team on routes under `/teams/{team}`. Rather than checking the route inside `bootstrap/app.go`, call `inertia.Share` from that group's middleware or from a handler: -->
+때로는 `/teams/{team}` 아래의 라우트에서 활성 팀을 나타내는 prop처럼 특정 라우트 그룹에만 필요한 prop이 있습니다. `bootstrap/app.go` 안에서 라우트를 확인하는 대신, 해당 그룹의 미들웨어나 핸들러에서 `inertia.Share`를 호출하세요:
 
 ```go
 func ShareTeam(r *web.Request, next web.Next) *web.Response {
@@ -529,8 +552,8 @@ func ShareTeam(r *web.Request, next web.Next) *web.Response {
 }
 ```
 
-<!-- Props shared with `inertia.Share` follow the same rules as `Middleware.Share`: a page's own prop replaces a shared prop of the same name, and dotted keys such as `"auth.can"` merge into a shared object. -->
-`inertia.Share`로 공유한 props는 `Middleware.Share`와 같은 규칙을 따릅니다. 페이지 자체 prop이 같은 이름의 공유 prop을 대체하고, `"auth.can"` 같은 점 표기 키는 공유 객체에 병합됩니다.
+<!-- Props shared with `inertia.Share` follow the same rules as `Middleware.Share`: a page's own prop replaces a shared prop of the same name, and dotted keys like `"auth.can"` merge into a shared object. -->
+`inertia.Share`로 공유한 prop에는 `Middleware.Share`와 동일한 규칙이 적용됩니다. 페이지 자체의 prop은 이름이 같은 공유 prop을 대체하고, `"auth.can"`처럼 점으로 구분된 키는 공유 객체에 병합됩니다.
 
 <a name="links-and-prefetching"></a>
 <!-- ## Links and prefetching -->
@@ -555,8 +578,8 @@ export default function Navigation() {
 }
 ```
 
-<!-- When a link uses a method other than `GET`, such as `POST` or `DELETE`, pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag. -->
-링크에서 `GET` 이외의 `POST`나 `DELETE` 같은 메서드를 사용한다면 `as="button"`을 전달하세요. 그러면 Inertia가 앵커 태그 대신 `<button>` 요소를 렌더링합니다.
+<!-- When a link uses a method other than `GET` (`POST` or `DELETE`), pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag. -->
+링크가 `GET` 이외의 메서드(`POST` 또는 `DELETE`)를 사용하는 경우, Inertia가 앵커 태그 대신 `<button>` 요소를 렌더링하도록 `as="button"`를 전달하세요.
 
 <a name="prefetching"></a>
 <!-- ### Prefetching -->
@@ -629,8 +652,8 @@ export default function CreatePost() {
 }
 ```
 
-<!-- When you need programmatic control over form state, such as modifying fields dynamically or resetting values after submission, use the `useForm` hook instead: -->
-필드의 동적 변경이나 제출 후 초기화처럼 폼 상태를 프로그래밍 방식으로 제어하려면 `useForm` 훅을 사용하세요.
+<!-- When you need programmatic control over form state (for example, modifying fields dynamically or resetting values after submission), use the `useForm` hook instead: -->
+폼 상태를 프로그래밍 방식으로 제어해야 하는 경우(예: 필드를 동적으로 수정하거나 제출 후 값을 초기화하는 경우), 대신 `useForm` 훅을 사용하세요:
 
 ```tsx
 import { useForm } from '@inertiajs/react';
@@ -723,21 +746,25 @@ func Store(r *web.Request) *web.Response {
 <!-- If validation fails, Laravel redirects back and populates `errors` on the page, so `<Form>` and `useForm` display each field's error right away while keeping the user's input intact. -->
 유효성 검증이 실패하면 Laravel은 이전 페이지로 리다이렉트하고 페이지의 `errors`를 채웁니다. 따라서 `<Form>`과 `useForm`은 사용자 입력을 유지하면서 각 필드의 오류를 즉시 표시합니다.
 
+<!--
 > [!NOTE]
-> 파일 업로드, 필드 초기화, 변경 상태 등 클라이언트 폼 옵션은 [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms)을 참고하세요.
+> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms).
+-->
+> [!NOTE]
+> 파일 업로드, 필드 초기화, 변경 여부 상태 및 기타 클라이언트 측 폼 옵션에 대해 자세히 알아보려면 [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms)를 확인하세요.
 
 <a name="validation-errors"></a>
 <!-- ### Validation errors -->
 ### Validation errors
 
-<!-- Validate form submissions with [`r.Validate`](validation.md), and pass its error to `web.Fail`. When validation fails, Laravel redirects back and populates the page's `errors` prop with each field's first message, such as `{"title": "The title field is required."}`, so Inertia's form helpers display each field's error. -->
-[`r.Validate`](validation.md)로 폼 제출을 검증하고 반환된 오류를 `web.Fail`에 전달하세요. 유효성 검증이 실패하면 Laravel은 이전 페이지로 리다이렉트하고 페이지의 `errors` prop에 `{"title": "The title field is required."}`처럼 각 필드의 첫 메시지를 채웁니다. 그러면 Inertia의 폼 헬퍼가 각 필드의 오류를 표시합니다.
+<!-- Validate form submissions with [`r.Validate`](validation.md), and pass its error to `web.Fail`. When validation fails, Laravel redirects back and populates the page's `errors` prop with each field's first message (`{"title": "The title field is required."}`), so Inertia's form helpers display each field's error. -->
+[`r.Validate`](validation.md)로 폼 제출 데이터의 유효성을 검사하고, 반환된 오류를 `web.Fail`에 전달하세요. 유효성 검사에 실패하면 Laravel은 이전 페이지로 리디렉션하고 페이지의 `errors` prop을 각 필드의 첫 번째 메시지(`{"title": "The title field is required."}`)로 채우므로, Inertia의 폼 헬퍼가 각 필드의 오류를 표시합니다.
 
-<!-- If your form shows every problem with a field at once, such as each rule a new password breaks, set `AllErrors: true` on `inertia.Middleware`. Each field then holds a list of its messages, so type `errors` as lists of strings on the page. -->
-새 비밀번호가 위반한 각 규칙처럼 한 필드의 모든 문제를 폼에 한꺼번에 표시하려면 `inertia.Middleware`에 `AllErrors: true`를 설정하세요. 그러면 각 필드는 메시지 목록을 가지므로 페이지의 `errors` 타입을 문자열 목록으로 지정하세요.
+<!-- If your form shows every problem with a field at once (like each rule a new password breaks), set `AllErrors: true` on `inertia.Middleware`. Each field then holds a list of its messages, so type `errors` as lists of strings on the page. -->
+폼에서 필드의 모든 문제를 한 번에 표시하려면(예: 새 비밀번호가 위반하는 각 규칙), `inertia.Middleware`에 `AllErrors: true`을 설정하세요. 그러면 각 필드에 메시지 목록이 담기므로, 페이지에서 `errors`의 각 필드 타입을 문자열 목록으로 지정하세요.
 
-<!-- If your handler detects an error that validation rules didn't catch, such as a name that is already taken, return [`web.Invalid`](validation.md#adding-errors-after-validation) with the field and its message. Laravel redirects back and populates the `errors` prop: -->
-이미 사용 중인 이름처럼 유효성 검증 규칙이 잡아내지 못한 오류를 핸들러가 발견하면 필드와 메시지를 지정한 [`web.Invalid`](validation.md#adding-errors-after-validation)를 반환하세요. Laravel이 이전 페이지로 리다이렉트하고 `errors` prop을 채웁니다.
+<!-- If your handler detects an error that validation rules didn't catch (for example, a name that is already taken), return [`web.Invalid`](validation.md#adding-errors-after-validation) with the field and its message. Laravel redirects back and populates the `errors` prop: -->
+핸들러가 유효성 검사 규칙에서 잡아내지 못한 오류(예: 이미 사용 중인 이름)를 감지하면 필드와 해당 메시지를 담아 [`web.Invalid`](validation.md#adding-errors-after-validation)을 반환하세요. Laravel은 이전 페이지로 리디렉션하고 `errors` prop을 채웁니다:
 
 ```go
 return web.Invalid("name", "This name is already in use.")
@@ -793,10 +820,10 @@ export default function Layout({ children }: { children: ReactNode }) {
 ### Redirects
 
 <!-- Redirect from Inertia handlers using [`web.Redirect`](responses.md#redirects) as usual. After a `PUT`, `PATCH`, or `DELETE` request, `inertia.Middleware` converts `302` redirects into `303` so the browser follows the redirect with a `GET` request. -->
-Inertia 핸들러에서도 평소처럼 [`web.Redirect`](responses.md#redirects)로 리다이렉트하세요. `PUT`, `PATCH`, `DELETE` 요청 뒤에는 `inertia.Middleware`가 `302` 리다이렉트를 `303`으로 변환하여 브라우저가 `GET` 요청으로 리다이렉트를 따르게 합니다.
+평소처럼 [`web.Redirect`](responses.md#redirects)을 사용하여 Inertia 핸들러에서 리디렉션하세요. `PUT`, `PATCH` 또는 `DELETE` 요청 후에는 `inertia.Middleware`가 `302` 리디렉션을 `303`으로 변환하므로 브라우저가 `GET` 요청으로 리디렉션을 따릅니다.
 
-<!-- Because an Inertia visit can't follow a redirect to another domain, return `inertia.Location` when redirecting to an external URL, such as a Stripe checkout page, or when you want to force a full page reload: -->
-Inertia 방문은 다른 도메인으로의 리다이렉트를 따를 수 없습니다. 따라서 Stripe 결제 페이지 같은 외부 URL로 리다이렉트하거나 페이지 전체를 강제로 다시 로드하려면 `inertia.Location`을 반환하세요.
+<!-- Because an Inertia visit can't follow a redirect to another domain, return `inertia.Location` when redirecting to an external URL (like a Stripe checkout page), or when you want to force a full page reload: -->
+Inertia 방문은 다른 도메인으로의 리디렉션을 따를 수 없으므로, 외부 URL(예: Stripe 결제 페이지)로 리디렉션하거나 전체 페이지를 강제로 새로고침하려면 `inertia.Location`을 반환하세요:
 
 ```go
 func Billing(r *web.Request) *web.Response {
@@ -982,8 +1009,12 @@ Inertia 클라이언트는 추가 HTTP 요청 없이 브라우저에서 해당 p
 <!-- Inertia's client sends the page's socket ID on every request, so broadcasting the event with a context from [`broadcast.ToOthers`](broadcasting.md#dispatch-options) skips refreshing the tab that triggered the change. -->
 Inertia 클라이언트는 모든 요청에 페이지의 소켓 ID를 보냅니다. 따라서 [`broadcast.ToOthers`](broadcasting.md#dispatch-options)의 컨텍스트로 이벤트를 브로드캐스트하면 변경을 일으킨 탭의 갱신을 건너뜁니다.
 
+<!--
 > [!WARNING]
-> 채널의 모든 구독자는 정확히 같은 브로드캐스트 페이로드를 받습니다. 모든 구독자가 볼 수 있는 prop 값만 브로드캐스트하고, 사용자별 데이터는 일반적인 부분 다시 로드로 갱신하세요.
+> Every subscriber on a channel receives the exact same broadcast payload. Only broadcast prop values that every subscriber is allowed to see, and let per-user data refresh with a normal partial reload.
+-->
+> [!WARNING]
+> 채널의 모든 구독자는 정확히 동일한 브로드캐스트 페이로드를 받습니다. 모든 구독자에게 열람이 허용된 prop 값만 브로드캐스트하고, 사용자별 데이터는 일반적인 부분 새로고침으로 갱신되도록 하세요.
 
 <a name="error-pages"></a>
 <!-- ## Error pages -->
@@ -999,11 +1030,11 @@ m.Web.Append(inertia.Middleware{
 })
 ```
 
-<!-- Your `Error` component in `resources/js/pages/Error.tsx` receives your shared props and an `error` prop holding the error's `status` and the `message` to show, such as `{"status": 404, "message": "Not Found"}`. The message is the status's reason phrase, except on a `403`, where it's the error's message, such as a policy's denial. Requests that expect JSON still receive JSON, and server errors in [debug mode](errors.md#debug-mode) still display the debug page. -->
-`resources/js/pages/Error.tsx`의 `Error` 컴포넌트는 공유 props와 함께 오류의 `status` 및 표시할 `message`가 담긴 `error` prop을 받습니다. 예를 들어 `{"status": 404, "message": "Not Found"}`입니다. 메시지는 상태 코드의 사유 문구이며, `403`에서는 폴리시의 거부 사유 같은 오류 메시지를 사용합니다. JSON을 기대하는 요청에는 여전히 JSON을 반환하고, [debug mode](errors.md#debug-mode)의 서버 오류에는 디버그 페이지를 표시합니다.
+<!-- Your `Error` component in `resources/js/pages/Error.tsx` receives your shared props and an `error` prop holding the error's `status` and the `message` to show (`{"status": 404, "message": "Not Found"}`). The message is the status's reason phrase, except on a `403`, where it's the error's message (like a policy's denial). Requests that expect JSON still receive JSON, and server errors in [debug mode](errors.md#debug-mode) still display the debug page. -->
+`resources/js/pages/Error.tsx`의 `Error` 컴포넌트는 공유 props와 함께 오류의 `status` 및 표시할 `message`를 담은 `error` prop을 받습니다(`{"status": 404, "message": "Not Found"}`). 메시지는 상태의 사유 문구이지만, `403`인 경우에는 오류 메시지(예: 정책의 거부 메시지)가 사용됩니다. JSON을 기대하는 요청은 여전히 JSON을 받으며, [debug mode](errors.md#debug-mode)에서 발생하는 서버 오류는 여전히 디버그 페이지를 표시합니다.
 
 <!-- On routes that run `inertia.Middleware`, this component replaces your HTML [error views](errors.md#error-pages). Because an unmatched URL doesn't run route middleware, new applications end `routes/web.go` with a [fallback route](routing.md#fallback-routes) so `404` pages render through your Inertia `Error` component as well: -->
-`inertia.Middleware`를 실행하는 라우트에서는 이 컴포넌트가 HTML [error views](errors.md#error-pages)를 대체합니다. 일치하지 않는 URL은 라우트 미들웨어를 실행하지 않으므로 새 애플리케이션은 `routes/web.go` 끝에 [fallback route](routing.md#fallback-routes)를 추가하여 `404` 페이지도 Inertia `Error` 컴포넌트로 렌더링합니다.
+`inertia.Middleware`를 실행하는 라우트에서는 이 컴포넌트가 HTML [error views](errors.md#error-pages)를 대체합니다. 일치하는 라우트가 없는 URL은 라우트 미들웨어를 실행하지 않으므로, 새 애플리케이션에서는 `routes/web.go`의 끝에 [fallback route](routing.md#fallback-routes)를 두어 `404` 페이지도 Inertia `Error` 컴포넌트를 통해 렌더링되도록 합니다:
 
 ```go
 route.Fallback(func(*web.Request) *web.Response {
@@ -1038,10 +1069,10 @@ func (e *CardDeclined) Respond(r *web.Request) *web.Response {
 ### Expired pages
 
 <!-- A request that fails [CSRF protection](csrf.md#how-laravel-protects-your-application) receives a `419 Page Expired` response. Modern browsers on HTTPS pass origin verification, but on plain HTTP or older browsers, a user whose session expired while a form was open gets a `419`. Because CSRF protection runs before `inertia.Middleware`, Laravel renders the built-in `419` page and Inertia's client displays it in a modal over the form. -->
-[CSRF protection](csrf.md#how-laravel-protects-your-application)에 실패한 요청은 `419 Page Expired` 응답을 받습니다. HTTPS의 최신 브라우저는 출처 확인을 통과하지만, 일반 HTTP나 오래된 브라우저에서 폼을 열어 둔 동안 세션이 만료되면 `419`가 발생합니다. CSRF 보호는 `inertia.Middleware`보다 먼저 실행되므로 Laravel은 내장 `419` 페이지를 렌더링하고 Inertia 클라이언트는 이를 폼 위의 모달로 표시합니다.
+[CSRF protection](csrf.md#how-laravel-protects-your-application)에 실패한 요청은 `419 Page Expired` 응답을 받습니다. HTTPS를 사용하는 최신 브라우저는 출처 검증을 통과하지만, 일반 HTTP나 구형 브라우저에서는 폼이 열려 있는 동안 세션이 만료된 사용자가 `419`를 받습니다. CSRF 보호는 `inertia.Middleware`보다 먼저 실행되므로, Laravel은 내장 `419` 페이지를 렌더링하고 Inertia 클라이언트는 이를 폼 위에 모달로 표시합니다.
 
-<!-- For a smoother experience, redirect the user back to their form with a notice. Write a function like `finishError` below, and set it as the [`Respond` function](errors.md#adjusting-every-error-response) of the `Errors` option in `bootstrap/app.go`, as in `Errors: web.Errors{Respond: finishError}`: -->
-더 자연스러운 사용자 경험을 제공하려면 알림과 함께 사용자를 폼으로 리다이렉트하세요. 아래의 `finishError` 같은 함수를 작성하고, `Errors: web.Errors{Respond: finishError}`처럼 `bootstrap/app.go`의 `Errors` 옵션에서 [`Respond` function](errors.md#adjusting-every-error-response)으로 설정하세요.
+<!-- For a smoother experience, redirect the user back to their form with a notice. Write a function like `finishError` below, and set it as the [`Respond` function](errors.md#adjusting-every-error-response) of the `Errors` option in `bootstrap/app.go` (`Errors: web.Errors{Respond: finishError}`): -->
+더 원활한 사용자 경험을 위해 안내 메시지와 함께 사용자를 폼으로 다시 리디렉션하세요. 아래의 `finishError`와 같은 함수를 작성하고, `bootstrap/app.go`의 `Errors` 옵션에서 [`Respond` function](errors.md#adjusting-every-error-response)로 설정하세요(`Errors: web.Errors{Respond: finishError}`):
 
 ```go
 func finishError(r *web.Request, res *web.Response, err error) *web.Response {
@@ -1093,10 +1124,10 @@ m.Web.Append(inertia.Middleware{
 ```
 
 <!-- Then call `inertia.ClearHistory(r)` in the handler that [logs the user out](authentication.md#logging-out). Inertia discards its encryption key so the browser's back button can no longer decrypt previously visited pages. -->
-그런 다음 [logs the user out](authentication.md#logging-out)을 처리하는 핸들러에서 `inertia.ClearHistory(r)`를 호출하세요. Inertia가 암호화 키를 버리므로 브라우저의 뒤로 가기 버튼으로 이전에 방문한 페이지를 더는 복호화할 수 없습니다.
+그런 다음 [logs the user out](authentication.md#logging-out) 핸들러에서 `inertia.ClearHistory(r)`를 호출하세요. Inertia가 암호화 키를 폐기하므로 브라우저의 뒤로 가기 버튼으로는 이전에 방문한 페이지를 더 이상 복호화할 수 없습니다.
 
-<!-- If you only want to encrypt specific pages, such as billing pages, leave `EncryptHistory` off and call `inertia.EncryptHistory(r)` in those pages' handlers: -->
-결제 페이지처럼 특정 페이지만 암호화하려면 `EncryptHistory`를 끈 상태로 두고 해당 페이지 핸들러에서 `inertia.EncryptHistory(r)`를 호출하세요.
+<!-- If you only want to encrypt specific pages (like billing pages), leave `EncryptHistory` off and call `inertia.EncryptHistory(r)` in those pages' handlers: -->
+특정 페이지(예: 청구 페이지)만 암호화하려면 `EncryptHistory`를 비활성화한 상태로 두고 해당 페이지의 핸들러에서 `inertia.EncryptHistory(r)`를 호출하세요:
 
 ```go
 inertia.EncryptHistory(r)
@@ -1121,10 +1152,10 @@ history 암호화는 HTTPS와 `localhost`에서만 제공되는 브라우저 Web
 ## Asset versioning
 
 <!-- When you deploy new frontend assets, users with your application already open are still running older JavaScript. Inertia detects a version mismatch on their next visit and performs a full page reload so they pick up the new assets. -->
-새 프런트엔드 애셋을 배포해도 이미 애플리케이션을 열어 둔 사용자는 이전 JavaScript를 계속 실행합니다. Inertia는 다음 방문에서 버전 불일치를 감지하고 전체 페이지를 다시 로드하여 새 애셋을 받게 합니다.
+새 프런트엔드 에셋을 배포해도 애플리케이션을 이미 열어 둔 사용자는 여전히 이전 JavaScript를 실행하고 있습니다. Inertia는 사용자의 다음 방문 시 버전 불일치를 감지하고 페이지 전체를 새로고침하여 새 에셋을 불러옵니다.
 
-<!-- By default, Laravel computes the asset version by hashing your Vite build manifest, so most applications don't need to change it. If you'd like to supply your own asset version, such as your release's Git commit, return it from the `Version` function of `inertia.Middleware`: -->
-기본적으로 Laravel은 Vite 빌드 매니페스트의 해시로 애셋 버전을 계산하므로 대부분의 애플리케이션은 변경할 필요가 없습니다. 릴리스의 Git 커밋처럼 자체 애셋 버전을 지정하려면 `inertia.Middleware`의 `Version` 함수에서 반환하세요.
+<!-- By default, Laravel computes the asset version by hashing your Vite build manifest, so most applications don't need to change it. If you'd like to supply your own asset version (for example, your release's Git commit), return it from the `Version` function of `inertia.Middleware`: -->
+기본적으로 Laravel은 Vite 빌드 매니페스트를 해싱하여 에셋 버전을 계산하므로 대부분의 애플리케이션에서는 이를 변경할 필요가 없습니다. 자체 에셋 버전(예: 릴리스의 Git 커밋)을 제공하려면 `inertia.Middleware`의 `Version` 함수에서 반환하세요:
 
 ```go
 m.Web.Append(inertia.Middleware{
@@ -1154,8 +1185,12 @@ INERTIA_SSR=true
 <!-- If the SSR server is unreachable or a page fails to render, Laravel logs the failure and falls back to normal client-side rendering. -->
 SSR 서버에 연결할 수 없거나 페이지 렌더링이 실패하면 Laravel은 실패를 로그에 기록하고 일반 클라이언트 측 렌더링으로 대체합니다.
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud)에 배포한다면 추가 서버 관리 없이 Cloud에서 Inertia SSR 서버를 빌드하고 실행할 수 있습니다.
+> If you deploy to [Laravel Cloud](https://laravel.com/cloud), Cloud can build and run your Inertia SSR server for you with no extra server management.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud)에 배포하면 별도의 서버 관리 없이 Cloud가 Inertia SSR 서버를 대신 빌드하고 실행할 수 있습니다.
 
 <a name="testing-pages"></a>
 <!-- ## Testing pages -->
@@ -1189,20 +1224,30 @@ func TestTheUserPageShowsTheUser(t *testing.T) {
 }
 ```
 
-<!-- Prop paths support "dot" notation, such as `user.name` or `users.0.name`. `AssertProp` compares the prop with the JSON your expected value encodes to, so you may pass a struct, a map, or a slice. `AssertInertia` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test. -->
-prop 경로는 `user.name`이나 `users.0.name` 같은 "점" 표기법을 지원합니다. `AssertProp`은 예상 값을 인코딩한 JSON과 prop을 비교하므로 구조체, 맵, 슬라이스를 전달할 수 있습니다. `AssertInertia`는 `resources/js/pages`에 일치하는 페이지 파일이 있는지도 확인하므로 컴포넌트 이름에 오타가 있으면 테스트가 실패합니다.
+<!-- Prop paths support "dot" notation (`user.name` or `users.0.name`). `AssertProp` compares the prop with the JSON your expected value encodes to, so you may pass a struct, a map, or a slice. `AssertInertia` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test. -->
+Prop 경로는 "점" 표기법(`user.name` 또는 `users.0.name`)을 지원합니다. `AssertProp`는 prop을 기대 값을 인코딩한 JSON과 비교하므로 구조체, 맵 또는 슬라이스를 전달할 수 있습니다. `AssertInertia`는 일치하는 페이지 파일이 `resources/js/pages`에 존재하는지도 확인하므로 컴포넌트 이름에 오타가 있으면 테스트가 실패합니다.
 
-| 어설션 | 검증 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertInertia(component)` | 페이지의 컴포넌트입니다. |
+| `AssertInertia(component)` | The page's component. |
+| `AssertProp(path, want)`, `AssertPropMissing(path)` | A prop's value, or that the page doesn't have the prop. |
+| `AssertDeferred(props...)` | That the page loads each prop after it renders. |
+| `AssertFlash(path, want)` | The page's [flash data](#flash-data). |
+| `AssertInertiaMatches(check)` | The props, with the [fluent JSON assertions](testing.md#fluent-json-assertions), as [Scoping assertions](#scoping-assertions) shows below. |
+| `AssertTitle(text)`, `AssertMeta(name, content)` | The page's [head metadata](head.md#testing-the-head). |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertInertia(component)` | 페이지의 컴포넌트. |
 | `AssertProp(path, want)`, `AssertPropMissing(path)` | prop의 값 또는 페이지에 해당 prop이 없음을 검증합니다. |
-| `AssertDeferred(props...)` | 페이지가 렌더링된 후 각 prop을 로드하는지 검증합니다. |
-| `AssertFlash(path, want)` | 페이지의 [flash data](#flash-data)입니다. |
-| `AssertInertiaMatches(check)` | 아래 [Scoping assertions](#scoping-assertions)처럼 [fluent JSON assertions](testing.md#fluent-json-assertions)로 props를 검증합니다. |
-| `AssertTitle(text)`, `AssertMeta(name, content)` | 페이지의 [head metadata](head.md#testing-the-head)입니다. |
+| `AssertDeferred(props...)` | 페이지가 렌더링된 후 각 prop을 로드하는지 확인합니다. |
+| `AssertFlash(path, want)` | 페이지의 [flash data](#flash-data). |
+| `AssertInertiaMatches(check)` | 아래 [Scoping assertions](#scoping-assertions)에 표시된 것처럼 [fluent JSON assertions](testing.md#fluent-json-assertions)을 포함한 props. |
+| `AssertTitle(text)`, `AssertMeta(name, content)` | 페이지의 [head metadata](head.md#testing-the-head). |
 
-<!-- Sometimes a test needs a prop's value for its next step, such as an invite link to follow. Decode the prop directly with `Prop[T]`, or decode the page's [flash data](#flash-data) with `Flash[T]`, such as a new API token that the page shows only once: -->
-따라가야 할 초대 링크처럼 테스트의 다음 단계에 prop 값이 필요할 때가 있습니다. `Prop[T]`로 prop을 직접 디코딩하거나, 페이지에 한 번만 표시되는 새 API 토큰처럼 페이지의 [flash data](#flash-data)를 `Flash[T]`로 디코딩하세요.
+<!-- Sometimes a test needs a prop's value for its next step, like an invite link to follow. Decode the prop directly with `Prop[T]`, or decode the page's [flash data](#flash-data) with `Flash[T]` (for example, a new API token that the page shows only once): -->
+때로는 테스트의 다음 단계에서 따라갈 초대 링크처럼 prop의 값이 필요합니다. `Prop[T]`로 prop을 직접 디코딩하거나, `Flash[T]`로 페이지의 [flash data](#flash-data)을 디코딩하세요(예: 페이지에서 한 번만 표시하는 새 API 토큰).
 
 ```go
 link := client.Get("/events/7").AssertOK().Prop[string]("inviteLink")
@@ -1229,8 +1274,8 @@ client.Get("/posts").AssertInertia("Posts/Index").AssertInertiaMatches(func(prop
 })
 ```
 
-<!-- A scoped function fails if any prop inside the scoped object goes unasserted, catching unexpected props that slip onto a page, such as a user's email address on a public list. Call `Etc` at the end of a scope when you want to allow remaining props without asserting on each of them. At the top level, you may leave props unchecked, such as `errors` and the props that every page shares. -->
-범위 지정 함수는 해당 객체 안에 검증하지 않은 prop이 하나라도 있으면 실패합니다. 따라서 공개 목록에 사용자 이메일이 포함되는 것처럼 페이지에 예상치 못한 prop이 들어가는 문제를 찾을 수 있습니다. 나머지 props를 각각 검증하지 않고 허용하려면 범위 끝에서 `Etc`를 호출하세요. 최상위 수준에서는 `errors`나 모든 페이지의 공유 props처럼 일부 props를 검증하지 않아도 됩니다.
+<!-- A scoped function fails if any prop inside the scoped object goes unasserted, catching unexpected props that slip onto a page, such as a user's email address on a public list. Call `Etc` at the end of a scope when you want to allow remaining props without asserting on each of them. At the top level, you may leave props unchecked, including `errors` and the props that every page shares. -->
+범위가 지정된 객체 안에 검증되지 않은 prop이 하나라도 있으면 해당 범위의 함수가 실패하므로, 공개 목록에 사용자의 이메일 주소가 포함되는 것처럼 페이지에 예기치 않게 들어간 prop을 잡아낼 수 있습니다. 나머지 prop을 각각 검증하지 않고 허용하려면 범위 끝에서 `Etc`를 호출하세요. 최상위 수준에서는 `errors` 및 모든 페이지가 공유하는 prop을 포함하여 prop을 검증하지 않아도 됩니다.
 
 <a name="testing-partial-reloads"></a>
 <!-- ### Testing partial reloads -->

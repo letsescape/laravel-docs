@@ -27,7 +27,7 @@
 
 Packages are the primary way to extend Laravel with reusable functionality, from a payment provider client to a full admin panel with its own routes, views, and database tables.
 
-General-purpose Rust crates such as `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations.
+General-purpose Rust crates like `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations.
 
 To illustrate each piece, we'll build `example-package`, a package that serves inspiring quotes with its own configuration, service, routes, middleware, views, and stylesheet.
 
@@ -103,7 +103,7 @@ Inside `register`, `Registrar` exposes builders corresponding to the callbacks i
 | `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
 | `head()` | Default [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | Package [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers such as a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
 
 Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`.
 
@@ -133,7 +133,7 @@ When developing a package locally alongside an application, you can point Cargo 
 <a name="enabling-package-features"></a>
 ### Enabling package features
 
-To keep compile times fast and binaries small, packages often place optional capabilities (such as a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package:
+To keep compile times fast and binaries small, packages often place optional capabilities (for example, a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package:
 
 ```shell
 cargo add example-package --features pdf
@@ -281,7 +281,7 @@ pub async fn inspire(quotes: Inject<Quotes>) -> String {
 }
 ```
 
-Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path, such as `route!(example_package::inspire)?`.
+Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path (for example, `route!(example_package::inspire)?`).
 
 <a name="middleware"></a>
 ## Middleware
@@ -414,9 +414,14 @@ Packages that store database tables can ship [migrations](migrations.md) and reg
 
 ```rust
 use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
 
-fn register(&self, app: &mut Registrar) {
-    app.migrations().add(laravel::db::migrations!("database/migrations"));
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+impl ServiceProvider for InspireServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.migrations().add(migrations());
+    }
 }
 ```
 
@@ -516,7 +521,7 @@ Consuming applications run their own `with_errors` callback after all providers,
 <a name="logging"></a>
 ## Logging
 
-Packages can attach custom `tracing` layers (such as an error tracker or telemetry exporter) through `app.logging()`:
+Packages can attach custom `tracing` layers (like an error tracker or telemetry exporter) through `app.logging()`:
 
 ```rust
 use laravel::container::Registrar;
@@ -568,7 +573,7 @@ The startup error names your provider so developers can immediately identify the
 
 Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will.
 
-If your tests need a Laravel feature your package does not enable in `[dependencies]` (such as `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package:
+If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package:
 
 ```toml
 # Cargo.toml

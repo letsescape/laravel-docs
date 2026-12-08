@@ -40,11 +40,11 @@ laravel list                 # list every command
 laravel help route:list      # show a command's help
 ```
 
-<!-- In production, you run the binary you built with the same arguments, such as `./app migrate --force`. -->
-운영 환경에서는 `./app migrate --force`처럼 빌드한 바이너리에 같은 인수를 전달합니다.
+<!-- In production, you run the binary you built with the same arguments (`./app migrate --force`). -->
+프로덕션에서는 빌드한 바이너리를 동일한 인수로 실행합니다(`./app migrate --force`).
 
 <!-- Every command boots your application and executes inside an [application context](context.md), so `config`, `resolve`, URL helpers, and your [log channels](logging.md) work as they do in HTTP handlers. Because there is no incoming HTTP request, session and request helpers are not available. -->
-모든 명령어는 애플리케이션을 부팅하고 [application context](context.md) 안에서 실행되므로 `config`, `resolve`, URL 헬퍼, [log channels](logging.md)가 HTTP 핸들러에서처럼 동작합니다. 들어오는 HTTP 요청이 없으므로 세션과 요청 헬퍼는 사용할 수 없습니다.
+모든 명령은 애플리케이션을 부팅하고 [application context](context.md) 내에서 실행되므로, `config`, `resolve`, URL 헬퍼 및 [log channels](logging.md)은 HTTP 핸들러에서와 동일하게 작동합니다. 들어오는 HTTP 요청이 없으므로 세션 및 요청 헬퍼는 사용할 수 없습니다.
 
 <a name="writing-commands"></a>
 <!-- ## Writing commands -->
@@ -134,19 +134,29 @@ laravel posts:publish 3 7 12 -f --min-votes=10
 ```
 
 <!-- Each parameter's Rust type determines how clap parses it: -->
-각 파라미터의 Rust 타입에 따라 clap의 파싱 방식이 결정됩니다.
+각 매개변수의 Rust 타입에 따라 clap이 해당 매개변수를 파싱하는 방식이 결정됩니다:
 
+<!--
+| Type | Command-line behavior |
+| --- | --- |
+| `i64`, `String`, `PathBuf`, and other parsed types | Required value. |
+| `Option<T>` | Optional value. |
+| `bool` with `#[arg(long)]` | Boolean switch (`--force`). |
+| `Vec<T>` | Repeated value (`--tag rust --tag laravel`). |
+| Enum deriving `clap::ValueEnum` with `#[arg(value_enum)]` | One of the enum's variants, listed in `--help`. |
+| Struct deriving `clap::Args` with `#[command(flatten)]` | Shared group of options reused across commands. |
+-->
 | 타입 | 명령줄 동작 |
 | --- | --- |
-| `i64`, `String`, `PathBuf`와 그 밖의 파싱 가능한 타입 | 필수 값. |
+| `i64`, `String`, `PathBuf` 및 기타 파싱되는 타입 | 필수 값. |
 | `Option<T>` | 선택적 값. |
-| `#[arg(long)]`을 붙인 `bool` | `--force` 같은 불리언 스위치. |
-| `Vec<T>` | `--tag rust --tag laravel` 같은 반복 값. |
-| `clap::ValueEnum`을 derive하고 `#[arg(value_enum)]`을 붙인 열거형 | `--help`에 나열되는 열거형의 배리언트 중 하나. |
-| `clap::Args`를 derive하고 `#[command(flatten)]`을 붙인 구조체 | 여러 명령어에서 재사용하는 공통 옵션 묶음. |
+| `#[arg(long)]`이 있는 `bool` | 불리언 스위치(`--force`). |
+| `Vec<T>` | 반복되는 값(`--tag rust --tag laravel`). |
+| `#[arg(value_enum)]`을 사용하여 `clap::ValueEnum`을 derive하는 열거형 | `--help`에 나열된 열거형의 배리언트 중 하나. |
+| `#[command(flatten)]`을 사용하여 `clap::Args`을 derive하는 구조체 | 여러 명령에서 재사용되는 공통 옵션 그룹. |
 
-<!-- Command-level attributes, such as aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported: -->
-별칭 같은 명령어 수준 속성은 명령어 이름 뒤에 둡니다. clap의 모든 [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes)를 지원합니다.
+<!-- Command-level attributes, like aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported: -->
+별칭과 같은 명령 수준 속성은 명령 이름 뒤에 옵니다. clap의 모든 [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes)이 지원됩니다:
 
 ```rust
 #[command("posts:publish", visible_alias = "publish")]
@@ -285,8 +295,8 @@ console.table(
 );
 ```
 
-<!-- To display a titled message block on stderr, such as post-install instructions, use `note`: -->
-설치 후 안내처럼 제목이 있는 메시지 블록을 stderr에 표시하려면 `note`를 사용하세요.
+<!-- To display a titled message block on stderr (post-install instructions, for example), use `note`: -->
+stderr에 제목이 있는 메시지 블록(예: 설치 후 안내)을 표시하려면 `note`을 사용하세요:
 
 ```rust
 console.note("Next steps", "Review your configuration, then run the import.");
@@ -314,8 +324,8 @@ console.markup(format!(
 ));
 ```
 
-<!-- Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags. -->
-색상에는 `red` 같은 ANSI 이름, `emerald-400` 같은 [Tailwind CSS colors](https://tailwindcss.com/docs/colors), `#ff8800` 같은 16진수 코드를 사용할 수 있습니다. 신뢰할 수 없거나 사용자가 제공한 텍스트는 항상 `escape_markup`으로 감싸 `<` 문자가 태그로 파싱되지 않게 하세요.
+<!-- Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags. -->
+색상에는 ANSI 이름(`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors)(`emerald-400`) 또는 16진수 코드(`#ff8800`)를 사용할 수 있습니다. 신뢰할 수 없거나 사용자가 제공한 텍스트는 항상 `escape_markup`로 감싸서 `<` 문자가 태그로 해석되지 않도록 하세요.
 
 <a name="quiet-and-verbose-output"></a>
 <!-- ### Quiet and verbose output -->
@@ -340,13 +350,22 @@ console.very_verbose("Checking each user record");
 console.debug("Using the CSV importer");
 ```
 
-| 플래그 | 표시할 출력 |
+<!--
+| Flag | Output shown |
 | --- | --- |
-| `-q`, `--quiet` | `console.error`와 명령어 실패만. |
-| 없음 | 일반 메시지, 출력, 진행 상황 표시. |
-| `-v` | `verbose` 행 추가. |
-| `-vv` | `very_verbose` 행 추가. |
-| `-vvv` | `debug` 행 추가. |
+| `-q`, `--quiet` | `console.error` and command failures only. |
+| None | Standard messages, output, and progress displays. |
+| `-v` | Adds `verbose` lines. |
+| `-vv` | Adds `very_verbose` lines. |
+| `-vvv` | Adds `debug` lines. |
+-->
+| 플래그 | 표시되는 출력 |
+| --- | --- |
+| `-q`, `--quiet` | `console.error` 및 명령 실패만 표시. |
+| 없음 | 표준 메시지, 출력 및 진행 상황 표시. |
+| `-v` | `verbose` 줄을 추가로 표시합니다. |
+| `-vv` | `very_verbose` 줄을 추가로 표시합니다. |
+| `-vvv` | `debug` 줄을 추가합니다. |
 
 <!-- When computing diagnostic output is expensive, check the verbosity level before doing the work: -->
 진단 출력을 계산하는 비용이 크다면 작업 전에 상세 수준을 확인하세요.
@@ -443,8 +462,8 @@ let password = console
     .await?;
 ```
 
-<!-- In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (such as existing emails) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value. -->
-대화형 터미널에서는 유효성 검증 오류가 나면 올바른 답을 입력할 때까지 다시 묻습니다. `validate`는 동기식이므로 기존 이메일 등 필요한 데이터는 프롬프트를 표시하기 전에 읽어두세요. `placeholder`는 기본값을 설정하지 않고 빈 입력에 옅은 안내 텍스트를 표시합니다.
+<!-- In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (existing emails, for example) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value. -->
+대화형 터미널에서는 유효성 검사 오류가 발생하면 사용자가 유효한 답변을 입력할 때까지 다시 입력을 요청합니다. `validate`는 동기식이므로 필요한 데이터(예: 기존 이메일 주소)는 프롬프트를 표시하기 전에 불러오세요. `placeholder`는 기본값을 설정하지 않고 빈 입력란에 흐리게 표시된 힌트 텍스트를 렌더링합니다.
 
 <a name="menus"></a>
 <!-- ### Menus -->
@@ -466,10 +485,10 @@ let roles = console
 ```
 
 <!-- Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection. -->
-기본값은 옵션의 인덱스가 아닌 값과 일치시킵니다. 두 메뉴 모두 `.searchable()`을 연결하면 입력으로 옵션을 필터링할 수 있고, `multiselect`에 `.required(true)`를 연결하면 최소 하나를 선택해야 합니다.
+기본값은 옵션의 인덱스가 아니라 값과 일치해야 합니다. 두 메뉴 중 어느 것이든 `.searchable()`를 체이닝하면 사용자가 입력하여 옵션을 필터링할 수 있고, `multiselect`에 `.required(true)`를 체이닝하면 하나 이상 선택하도록 요구할 수 있습니다.
 
-<!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, such as an enum: -->
-옵션의 표시 라벨과 반환값을 다르게 하려면 `Choice` 항목을 전달하세요. 각 `Choice`는 힌트를 포함할 수 있고 열거형 등 값의 Rust 타입을 유지합니다.
+<!-- When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum: -->
+옵션의 표시 레이블을 반환 값과 다르게 하려면 `Choice` 항목을 전달하세요. 각 `Choice`에는 힌트도 포함할 수 있으며, 열거형과 같은 값의 Rust 타입이 유지됩니다:
 
 ```rust
 use laravel::console::Choice;
@@ -620,8 +639,8 @@ console
     .await?;
 ```
 
-<!-- The collection must have a known length (such as a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error. -->
-컬렉션은 `Vec`, 배열, 범위처럼 길이를 알 수 있어야 합니다. 반복 중 오류가 발생하면 `progress_each`는 즉시 중단하고 그 오류를 반환합니다.
+<!-- The collection must have a known length (a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error. -->
+컬렉션은 길이를 알 수 있어야 합니다(`Vec`, 배열 또는 범위). 반복 중 하나라도 오류를 반환하면 `progress_each`는 즉시 중단하고 해당 오류를 반환합니다.
 
 <a name="running-work-with-a-spinner"></a>
 <!-- ### Running work with a spinner -->
@@ -721,8 +740,8 @@ console.trap(Signal::Hangup, move |_| {
 <!-- ### Long-running commands -->
 ### Long-running commands
 
-<!-- Commands such as `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span: -->
-`serve`, `queue:work` 또는 사용자 정의 피드 폴러 같은 명령어는 중단될 때까지 계속 실행됩니다. 기본적으로 Laravel은 각 명령어의 전체 생명주기를 `command` [span](logging.md#command-context)으로 감쌉니다. 종료하지 않는 명령어에서는 스팬이 계속 열린 채 모든 작업을 미완료 [trace](tracing.md) 하나로 묶습니다. 속성에 `long_running`을 추가하면 명령어를 감싸는 스팬 없이 실행합니다.
+<!-- Commands like `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span: -->
+`serve`, `queue:work` 또는 사용자 정의 피드 폴러와 같은 명령은 중지할 때까지 무기한 실행됩니다. 기본적으로 Laravel은 각 명령을 전체 수명 동안 `command` [span](logging.md#command-context)로 감쌉니다. 종료되지 않는 명령에서는 해당 스팬이 영원히 열린 상태로 유지되며 모든 작업을 하나의 완료되지 않은 [trace](tracing.md)로 묶습니다. 명령을 둘러싸는 스팬 없이 실행되도록 속성에 `long_running`를 추가하세요:
 
 ```rust
 use laravel::console::command;
@@ -846,11 +865,11 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values such as `Environment::Staging`. Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
-메뉴에는 `expects_choice`와 `expects_multiselect`를 사용하고 `Environment::Staging` 같은 실제 선택값을 전달합니다. 답을 하나라도 지정했다면 명령어의 모든 프롬프트에 답을 지정해야 합니다. 사용되지 않은 기대값, 예상하지 않은 질문, 유효성 검증에서 거부한 답이 있으면 테스트가 실패합니다. 답을 지정하지 않으면 각 프롬프트가 기본값을 사용합니다.
+<!-- Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default. -->
+메뉴에는 `expects_choice`와 `expects_multiselect`를 사용하고, 실제 선택 값(예: `Environment::Staging`)을 전달하세요. 답변을 하나라도 스크립트로 지정하면 명령이 표시하는 모든 프롬프트의 답변을 스크립트로 지정해야 합니다. 사용되지 않은 기대값, 예상치 못한 프롬프트 또는 유효성 검사에서 거부된 답변이 있으면 테스트가 실패합니다. 스크립트로 지정한 답변이 없으면 각 프롬프트는 기본값을 사용합니다.
 
 <!-- To test signal traps, send a simulated signal with `sends_signal`: -->
-신호 처리를 테스트하려면 `sends_signal`로 모의 신호를 보냅니다.
+시그널 트랩을 테스트하려면 `sends_signal`로 모의 시그널을 보내세요:
 
 ```rust
 use laravel::console::Signal;
@@ -864,5 +883,9 @@ app.command("posts:prune")
 <!-- Tests do not wait for a command's [background work](#background-work). -->
 테스트는 명령어의 [background work](#background-work)를 기다리지 않습니다.
 
+<!--
 > [!WARNING]
-> 명령어는 테스트에서도 실제 부수 효과를 실행합니다. 예를 들어 `--show` 없이 `key:generate`를 실행하면 작업 디렉터리의 `.env`가 수정됩니다. `serve`는 테스트 안에서 실행할 수 없으므로 [HTTP tests](testing.md#making-requests)로 라우트를 테스트하세요.
+> Commands execute their real side effects in tests. For example, running `key:generate` without `--show` modifies `.env` in your working directory. `serve` cannot run inside a test; test your routes with [HTTP tests](testing.md#making-requests) instead.
+-->
+> [!WARNING]
+> 명령은 테스트에서도 실제 부수 효과를 발생시킵니다. 예를 들어, `--show` 없이 `key:generate`를 실행하면 작업 디렉터리의 `.env`가 수정됩니다. `serve`는 테스트 내에서 실행할 수 없습니다. 대신 [HTTP tests](testing.md#making-requests)로 라우트를 테스트하세요.

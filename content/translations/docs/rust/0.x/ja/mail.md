@@ -44,12 +44,20 @@ Laravelには標準のSMTPトランスポートはありません。アプリケ
 <!-- The mail configuration names the default mailer, the sender, and the mailers themselves. To get started, set these variables in `.env`: -->
 メール設定では、デフォルトのメーラー、送信者、および使用するメーラーを指定します。まず`.env`に次の変数を設定します。
 
-| 変数 | 設定対象 | デフォルト |
+<!--
+| Variable | Sets | Default |
+| --- | --- | --- |
+| `MAIL_MAILER` | The default mailer | `log` |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't set its own | `hello@example.com`, named after `APP_NAME` |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The default queue connection and queue |
+| `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
+-->
+| 変数 | 設定内容 | デフォルト |
 | --- | --- | --- |
 | `MAIL_MAILER` | デフォルトのメーラー | `log` |
-| `MAIL_FROM_ADDRESS`、`MAIL_FROM_NAME` | 送信者を個別に指定しないメールの送信者 | アドレスは`hello@example.com`、名前は`APP_NAME` |
-| `MAIL_QUEUE_CONNECTION`、`MAIL_QUEUE` | [queued email](#queueing-mail)の投入先 | デフォルトのキュー接続とキュー |
-| `MAIL_LOGO_URL` | [email header](#mail-views)に表示する画像 | なし。ヘッダーに`APP_NAME`を表示 |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 送信者を個別に設定していないすべてのメールの送信者 | `hello@example.com`、名前は `APP_NAME` に由来 |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail) の送信先 | デフォルトのキュー接続とキュー |
+| `MAIL_LOGO_URL` | [email header](#mail-views)内の画像 | なし。そのため、ヘッダーには`APP_NAME`が表示されます |
 
 <a name="mailers"></a>
 <!-- ### Mailers -->
@@ -58,18 +66,26 @@ Laravelには標準のSMTPトランスポートはありません。アプリケ
 <!-- Each mailer sends email through a transport: -->
 各メーラーはトランスポートを通じてメールを送信します。
 
+<!--
+| Transport | Description |
+| --- | --- |
+| `resend` | Sends through [Resend's API](#resend). |
+| `ses` | Sends through [Amazon SES](#amazon-ses). Requires the `ses` feature. |
+| `log` | Writes each email to the application log instead of sending. |
+| `failover` | Tries mailers in order until one succeeds when [failing over](#failing-over). |
+-->
 | トランスポート | 説明 |
 | --- | --- |
-| `resend` | [Resend's API](#resend)経由で送信します。 |
-| `ses` | [Amazon SES](#amazon-ses)経由で送信します。`ses`機能が必要です。 |
-| `log` | メールを配信せず、アプリケーションログに記録します。 |
-| `failover` | [failing over](#failing-over)時に、成功するまで順番にメーラーを試します。 |
+| `resend` | [Resend's API](#resend) 経由で送信します。 |
+| `ses` | [Amazon SES](#amazon-ses) 経由で送信します。`ses` フィーチャーが必要です。 |
+| `log` | 各メールを送信せずにアプリケーションログに書き込みます。 |
+| `failover` | [failing over](#failing-over) の場合、いずれかが成功するまでメーラーを順番に試します。 |
 
 <!-- The `log` mailer is the default, so a new application sends nothing until you choose a provider. Keep it for local development. It logs each email's sender, recipients, subject, and plain-text body at `info`, and the HTML body at `debug`, so you can read what your application would have sent. -->
-デフォルトのメーラーは`log`なので、新しいアプリケーションはプロバイダーを選ぶまでメールを配信しません。ローカル開発ではこの設定を維持してください。各メールの送信者、受信者、件名、プレーンテキスト本文を`info`レベル、HTML本文を`debug`レベルで記録するため、実際に送信する内容を確認できます。
+デフォルトのメーラーは `log` なので、新しいアプリケーションはプロバイダーを選択するまで何も送信しません。ローカル開発ではそのまま使用してください。このメーラーは各メールの送信者、受信者、件名、プレーンテキスト本文を `info` レベルで、HTML 本文を `debug` レベルでログに記録するため、アプリケーションが送信するはずだった内容を確認できます。
 
-<!-- To send one email through a mailer other than the default, such as the `ses` mailer, start with `mail::mailer` instead of `mail::to`: -->
-1通だけデフォルト以外のメーラー（例：`ses`）で送るには、`mail::mailer`から始めます。通常の開始点は`mail::to`です。
+<!-- To send one email through a mailer other than the default (like the `ses` mailer), start with `mail::mailer` instead of `mail::to`: -->
+デフォルト以外のメーラー（`ses` メーラーなど）でメールを1通送信するには、`mail::to` の代わりに `mail::mailer` から始めます。
 
 ```rust
 mail::mailer("ses").to(&customer).send(OrderShipped::new(order)?).await?;
@@ -125,8 +141,8 @@ Amazon SESで送るには、Laravelの`ses`機能を`Cargo.toml`で有効にし�
 laravel-rust = { version = "0.1", features = ["ses"] }
 ```
 
-<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, such as a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set: -->
-`ses`メーラーは`AWS_DEFAULT_REGION`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN`を読み取ります。指定しない場合は、サーバーのIAMロールなどAWS SDKのデフォルトを使用します。`SES_CONFIGURATION_SET`を指定すると、すべてのメールにその設定セットを使用します。
+<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set: -->
+`ses` メーラーは `AWS_DEFAULT_REGION`、`AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` を読み取ります。これらがない場合は、サーバーの IAM ロールなど、AWS SDK のデフォルトを使用します。`SES_CONFIGURATION_SET` は、その設定セットを使用してすべてのメールを送信します。
 
 ```ini
 MAIL_MAILER=ses
@@ -181,8 +197,8 @@ fn mail(env: &Env) -> Mail {
 mod mail;
 ```
 
-<!-- You may then send through the mailer by name, as in `mail::mailer("marketing")`. -->
-これで`mail::mailer("marketing")`のようにメーラーを名前で指定して送信できます。
+<!-- You may then send through the mailer by name: `mail::mailer("marketing")`. -->
+その後、名前を指定してそのメーラーで送信できます：`mail::mailer("marketing")`。
 
 <a name="writing-mailables"></a>
 <!-- ## Writing mailables -->
@@ -202,14 +218,14 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name, as in `{{ order.id }}`, so each field's type must implement `Serialize`. -->
-メールビューの名前は、構造体名をケバブケースにしたものです。そのため`OrderShipped`は`resources/views/mail/order-shipped.html`をレンダリングします。ビューは`{{ order.id }}`のように各フィールドを名前で参照するため、各フィールドの型が`Serialize`を実装する必要があります。
+<!-- The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name (`{{ order.id }}`), so each field's type must implement `Serialize`. -->
+メールのビューには構造体名をケバブケースにした名前が付けられるため、`OrderShipped` は `resources/views/mail/order-shipped.html` をレンダリングします。ビューは各フィールドをその名前（`{{ order.id }}`）で読み取るため、各フィールドの型は `Serialize` を実装する必要があります。
 
 <!-- By default, `#[derive(Mailable)]` renders that view as the email's HTML body and automatically generates a matching [plain-text version](#plain-text-versions) from it, ensuring mail clients and spam filters receive both formats without you having to maintain two separate templates. -->
-デフォルトでは`#[derive(Mailable)]`がこのビューをHTML本文としてレンダリングし、対応する[plain-text version](#plain-text-versions)を自動生成します。2種類のテンプレートを管理しなくても、メールクライアントとスパムフィルターに両方の形式が届きます。
+デフォルトでは、`#[derive(Mailable)]` はそのビューをメールの HTML 本文としてレンダリングし、対応する [plain-text version](#plain-text-versions) をそこから自動生成します。これにより、2つの個別のテンプレートを管理しなくても、メールクライアントとスパムフィルターが両方の形式を受け取れます。
 
-<!-- You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (such as `"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path: -->
-`#[mail(..)]`のオプションで件名、HTMLビュー、プレーンテキストビューを指定できます。`subject`を省略すると、Laravelは構造体名を単語に分割します（例：`"Order Shipped"`）。件名には`{field}`プレースホルダーでフィールドを埋め込めます。`view`でデフォルトのテンプレートパスを変更できます。
+<!-- You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (`"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path: -->
+`#[mail(..)]` のオプションを使用して、件名、HTML ビュー、プレーンテキストビューをカスタマイズできます。`subject` を省略すると、Laravel は構造体名を単語に分割します（`"Order Shipped"`）。件名の文字列には、`{field}` プレースホルダーを使用して構造体のフィールドを埋め込むこともできます。また、`view` はデフォルトのテンプレートパスを上書きします。
 
 ```rust
 #[derive(Mailable)]
@@ -236,8 +252,8 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- When a mailable needs computed fields (such as a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context: -->
-ルートURLや書式付きの合計など計算したフィールドが必要な場合は、構造体にコンストラクタを定義します。送信のたびに呼び出し元が値を組み立てずに済みます。mailableはハンドラーやジョブ内で作成するため、コンストラクタでは`route!`、`laravel::config()`、現在のリクエストコンテキストを参照できます。
+<!-- When a mailable needs computed fields (like a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context: -->
+mailable に計算で求めるフィールド（ルート URL や書式設定された合計など）が必要な場合は、構造体にコンストラクターを定義し、呼び出し側がメールを送信するたびにそれらの値を組み立てずに済むようにします。mailable はハンドラーまたはジョブ内で構築するため、コンストラクターから `route!`、`laravel::config()`、現在のリクエストコンテキストにアクセスできます。
 
 ```rust
 use laravel::prelude::*;
@@ -298,25 +314,40 @@ impl Mailable for OrderShipped {
 <!-- `Message` is a builder with these methods: -->
 `Message`は次のメソッドを持つビルダーです。
 
-| メソッド | 設定対象 |
+<!--
+| Method | Sets |
 | --- | --- |
-| `from` | `MAIL_FROM_ADDRESS`を上書きする送信者。 |
-| `reply_to` | 返信先アドレス。 |
-| `to`、`cc`、`bcc` | 送信時に指定した宛先に追加する受信者。 |
+| `from` | The sender, instead of `MAIL_FROM_ADDRESS`. |
+| `reply_to` | Addresses that replies go to. |
+| `to`, `cc`, `bcc` | Recipients, added to the recipients the send names. |
+| `subject` | The subject. |
+| `view` | The HTML body, and a text body generated from the same view. |
+| `html`, `text` | The HTML or plain text body on its own, from a `View` or a string. |
+| `attach` | An [attachment](#attachments). |
+| `embed` | An [inline image](#inline-images). |
+| `header` | A custom header, like `List-Unsubscribe`. |
+| `tag` | A name and a value that the provider stores with the email, for filtering and webhooks. |
+| `with` | An option for one provider, like a [Resend template](#transport-options). |
+-->
+| メソッド | 設定内容 |
+| --- | --- |
+| `from` | `MAIL_FROM_ADDRESS` の代わりに使用する送信者。 |
+| `reply_to` | 返信先のアドレス。 |
+| `to`, `cc`, `bcc` | 受信者。送信で指定される受信者に追加されます。 |
 | `subject` | 件名。 |
-| `view` | HTML本文と、同じビューから生成するテキスト本文。 |
-| `html`、`text` | `View`または文字列から設定する、HTMLまたはプレーンテキスト単独の本文。 |
+| `view` | HTML 本文と、同じビューから生成されたテキスト本文。 |
+| `html`, `text` | `View` または文字列から、HTML またはプレーンテキストの本文のみを設定します。 |
 | `attach` | [attachment](#attachments)。 |
 | `embed` | [inline image](#inline-images)。 |
-| `header` | `List-Unsubscribe`などのカスタムヘッダー。 |
-| `tag` | フィルターやWebhookで使えるよう、プロバイダーがメールと一緒に保存する名前と値。 |
-| `with` | [Resend template](#transport-options)など特定のプロバイダー向けのオプション。 |
+| `header` | `List-Unsubscribe` などのカスタムヘッダー。 |
+| `tag` | フィルタリングや Webhook のために、プロバイダーがメールとともに保存する名前と値。 |
+| `with` | [Resend template](#transport-options) など、特定のプロバイダー用のオプション。 |
 
-<!-- `build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (such as `.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (such as `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply). -->
-`build`は`&self`を借用するため、[mail fake](#testing)はテストで検証するmailableを保持できます。フィールドは`.to(&self.user)`や`.text(&self.summary)`のように参照で渡してください。所有する値は必要に応じてクローンします。たとえば`.attach(self.pdf.clone())`では`Attachment`が内部のバイト列を低コストで共有します。
+<!-- `build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (`.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (for example, `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply). -->
+`build` は `&self` を借用するため、[mail fake](#testing) はテストでのアサーション用に mailable を保持できます。フィールドは参照で渡し（`.to(&self.user)` と `.text(&self.summary)`）、必要に応じて所有値をクローンしてください（たとえば、`Attachment` は内部のバイト列を低コストで共有するため、`.attach(self.pdf.clone())`）。
 
 <!-- Because `Message` itself implements `Mailable`, you may send quick one-off emails without defining a dedicated struct: -->
-`Message`自体が`Mailable`を実装しているので、専用の構造体を定義せずに単発のメールを送信できます。
+`Message` 自体が `Mailable` を実装しているため、専用の構造体を定義せずに、単発のメールを手軽に送信できます。
 
 ```rust
 use laravel::mail::{self, Message};
@@ -374,28 +405,47 @@ mail::to("ops@example.com")
 <!-- Laravel's built-in mail components give your emails a clean, modern design that looks great out of the box and works well for most applications, saving you from wrestling with email HTML and inline styles. Import the [macro components](templates.md#components-with-macros) from `laravel::mail.components` in each view that uses them, as shown above: -->
 Laravelの組み込みメールコンポーネントを使うと、メールのHTMLやインラインスタイルを細かく調整せずに、多くのアプリケーションに適したデザインを適用できます。上の例のように、使うビューごとに[macro components](templates.md#components-with-macros)を`laravel::mail.components`からインポートします。
 
+<!--
+| Component | Shows |
+| --- | --- |
+| `mail.button(label, url, color="primary", align="left")` | A link styled as a button: black, or white with a border when `color` is `"secondary"`. `align` also takes `"center"` and `"right"` |
+| `{% call mail.panel() %}..{% endcall %}` | A box that sets content apart |
+| `{% call mail.table() %}..{% endcall %}` | A wrapper for an HTML `<table>` |
+| `{% call mail.subcopy() %}..{% endcall %}` | Fine print below the body. Put it in the `subcopy` block |
+| `mail.header(name, url, logo=none)` | The header row that `laravel::mail.message` shows |
+| `{% call mail.footer() %}..{% endcall %}` | The footer row that `laravel::mail.message` shows |
+-->
 | コンポーネント | 表示内容 |
 | --- | --- |
-| `mail.button(label, url, color="primary", align="left")` | 黒いボタンとして表示するリンク。`color`が`"secondary"`なら白地に枠線を付けます。`align`には`"center"`と`"right"`も指定できます。 |
-| `{% call mail.panel() %}..{% endcall %}` | 内容を区切って表示するボックス |
-| `{% call mail.table() %}..{% endcall %}` | HTMLの`<table>`を囲む要素 |
-| `{% call mail.subcopy() %}..{% endcall %}` | 本文下の補足。`subcopy`ブロックに記述します。 |
-| `mail.header(name, url, logo=none)` | `laravel::mail.message`が表示するヘッダー行 |
-| `{% call mail.footer() %}..{% endcall %}` | `laravel::mail.message`が表示するフッター行 |
+| `mail.button(label, url, color="primary", align="left")` | ボタンとしてスタイル設定されたリンク。黒色、または`color`が`"secondary"`の場合は枠線付きの白色。`align`は`"center"`と`"right"`も受け取ります |
+| `{% call mail.panel() %}..{% endcall %}` | コンテンツを区別して表示するボックス |
+| `{% call mail.table() %}..{% endcall %}` | HTML の `<table>` 用のラッパー |
+| `{% call mail.subcopy() %}..{% endcall %}` | 本文の下に表示される注意書き。`subcopy`ブロックに配置してください |
+| `mail.header(name, url, logo=none)` | `laravel::mail.message` が表示するヘッダー行 |
+| `{% call mail.footer() %}..{% endcall %}` | `laravel::mail.message` が表示するフッター行 |
 
 <!-- `laravel::mail.message` has these blocks: -->
-`laravel::mail.message`には次のブロックがあります。
+`laravel::mail.message` には次のブロックがあります:
 
+<!--
+| Block | Holds | Default |
+| --- | --- | --- |
+| `content` | The email's body | Empty |
+| `subcopy` | Fine print, like the button's URL | Empty |
+| `header` | The header row | `mail.header(app_name, app_url, logo=mail_logo)` |
+| `footer` | The footer row | `© {{ app_name }}. All rights reserved.` |
+| `head` | Extra tags in `<head>` | Empty |
+-->
 | ブロック | 内容 | デフォルト |
 | --- | --- | --- |
-| `content` | メール本文 | 空 |
-| `subcopy` | ボタンのURLなどの補足 | 空 |
+| `content` | メールの本文 | 空 |
+| `subcopy` | ボタンのURLなどの補足情報 | 空 |
 | `header` | ヘッダー行 | `mail.header(app_name, app_url, logo=mail_logo)` |
 | `footer` | フッター行 | `© {{ app_name }}. All rights reserved.` |
-| `head` | `<head>`内の追加タグ | 空 |
+| `head` | `<head>` 内の追加タグ | 空 |
 
 <!-- Every mail view can read `app_name`, `app_url`, and `mail_logo`, from `APP_NAME`, `APP_URL`, and `MAIL_LOGO_URL`. -->
-すべてのメールビューから`app_name`、`app_url`、`mail_logo`を参照できます。それぞれ`APP_NAME`、`APP_URL`、`MAIL_LOGO_URL`に由来します。
+すべてのメールビューは、`APP_NAME`、`APP_URL`、`MAIL_LOGO_URL`から`app_name`、`app_url`、`mail_logo`を読み取ることができます。
 
 <a name="plain-text-versions"></a>
 <!-- ### Plain text versions -->
@@ -419,8 +469,8 @@ Track your order: https://acme.test/orders/42/track
 © Acme. All rights reserved.
 ```
 
-<!-- During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text, as in `{% if not mail_text %}<img src="..." alt="">{% endif %}`. To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable. -->
-2回目のレンダリングでは`mail_text`が真になるので、独自のビューでは`{% if not mail_text %}<img src="..." alt="">{% endif %}`のようにテキストに不要なマークアップを省けます。本文を自分で記述するには、`text`にビューまたは文字列を渡すか、導出したmailableに`text`オプションを設定します。
+<!-- During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text (`{% if not mail_text %}<img src="..." alt="">{% endif %}`). To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable. -->
+2回目のレンダリングでは、`mail_text`変数が true になるため、独自のビューではテキストに適さないマークアップ（`{% if not mail_text %}<img src="..." alt="">{% endif %}`）を省略できます。テキスト本文を自分で記述するには、`text`にビューまたは文字列を渡すか、派生した mailable で`text`オプションを設定します。
 
 <a name="customizing-the-layout"></a>
 <!-- ### Customizing the layout -->
@@ -470,6 +520,13 @@ Track your order: https://acme.test/orders/42/track
 <!-- To change the components or the frame itself, copy the framework's view from its `resources/views/mail/` directory into `resources/views/vendor/laravel/mail/`, keep the file name, and edit your copy. Laravel uses your copy in place of its own: -->
 コンポーネントや外枠を変更するには、フレームワークのビューを`resources/views/mail/`から`resources/views/vendor/laravel/mail/`へ同じファイル名でコピーして編集します。Laravelは元のビューの代わりにコピーを使用します。
 
+<!--
+| Framework view | Your copy |
+| --- | --- |
+| `laravel::mail.components` | `resources/views/vendor/laravel/mail/components.html` |
+| `laravel::mail.message` | `resources/views/vendor/laravel/mail/message.html` |
+| `laravel::mail.layout` | `resources/views/vendor/laravel/mail/layout.html` |
+-->
 | フレームワークのビュー | コピー先 |
 | --- | --- |
 | `laravel::mail.components` | `resources/views/vendor/laravel/mail/components.html` |
@@ -534,11 +591,11 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone, as in `OrderShipped::new(order.clone())?`. -->
-送信するとmailableの所有権が移ります。送信後も値を使う場合は、`OrderShipped::new(order.clone())?`のようにクローンをmailableに渡します。
+<!-- Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone (`OrderShipped::new(order.clone())?`). -->
+送信すると、mailable の所有権が移動します。送信後も値を使い続けるには、そのクローンを mailable に渡してください（`OrderShipped::new(order.clone())?`）。
 
 <!-- All three delivery methods render and validate the email immediately before returning, so template errors or invalid addresses surface at the call site before anything reaches your mail provider: -->
-3つの送信方法はいずれも、戻る前にその場でメールをレンダリングして検証します。テンプレートのエラーや不正なアドレスは、プロバイダーへの送信前に呼び出し元で明らかになります。
+3 つの配信メソッドはいずれも、戻る直前にメールをレンダリングして検証するため、メールプロバイダーに何かが届く前に、テンプレートのエラーや無効なアドレスが呼び出し元で明らかになります。
 
 <!--
 - **`queue`** pushes the rendered email onto your [queue](#queueing-mail), returning immediately while queue workers deliver it with automatic retries that survive crashes and deploys.
@@ -565,8 +622,8 @@ mail::queue(InvoicePaid { user, total, pdf }).await?;
 <!-- ### Recipients -->
 ### Recipients
 
-<!-- `to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, such as in `src/models/user.rs`: -->
-`to`、`cc`、`bcc`は`&str`、`String`、`(email, name)`の組、`Address`、またはそれらの配列・`Vec`・スライスを受け付けます。ユーザーを直接宛先にするには、`From<&User> for Address`を一度実装してください。たとえば`src/models/user.rs`に記述します。
+<!-- `to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, for example in `src/models/user.rs`: -->
+`to`、`cc`、`bcc` は、`&str`、`String`、`(email, name)` のペア、`Address`、またはそれらの配列、`Vec`、スライスを受け取ります。ユーザーに直接送信するには、例えば `src/models/user.rs` で `From<&User> for Address` を一度実装してください。
 
 ```rust
 use laravel::mail::Address;
@@ -713,8 +770,8 @@ let guide = Attachment::from_url("https://acme.test/guides/onboarding.pdf")
 <!-- #### Attaching in-memory bytes and uploads -->
 #### Attaching in-memory bytes and uploads
 
-<!-- Use `Attachment::from_bytes` when you already have the file's contents in memory (such as a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form: -->
-ファイルの内容がすでにメモリにある場合は`Attachment::from_bytes`を使います。生成済みの`Vec<u8>`や`String`などが該当します。`Attachment::from_upload`では、検証済みフォームの`receipt`フィールドなどの[uploaded file](requests.md#files)を添付できます。
+<!-- Use `Attachment::from_bytes` when you already have the file's contents in memory (a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form: -->
+ファイルの内容がすでにメモリ内にある場合（生成された `Vec<u8>` や `String`）は `Attachment::from_bytes` を使用し、検証済みフォームの `receipt` フィールドなどの [uploaded file](requests.md#files) を添付するには `Attachment::from_upload` を使用してください。
 
 ```rust
 let invoice = Attachment::from_bytes(pdf, format!("Invoice-{number}.pdf"));
@@ -951,14 +1008,24 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 <!-- `send` and `send_background` count as sent, and `queue` counts as queued: -->
 `send`と`send_background`は送信済み、`queue`はキュー投入済みとして数えます。
 
-| メソッド | 検証内容または戻り値 |
+<!--
+| Method | Asserts or returns |
 | --- | --- |
-| `assert_sent::<T>()`、`assert_queued::<T>()` | `T`型のmailableが1回以上送信またはキューに投入された |
-| `assert_sent_where::<T>(predicate)`、`assert_queued_where::<T>(predicate)` | 送信またはキューに投入された`T`型のメールが述語を満たす |
-| `assert_sent_times::<T>(count)`、`assert_queued_times::<T>(count)` | `T`型のmailableが正確に`count`回送信またはキューに投入された |
-| `assert_not_sent::<T>()` | `T`型のmailableが送信もキュー投入もされていない |
-| `assert_nothing_sent()` | 送信もキュー投入もされていない |
-| `sent::<T>()`、`queued::<T>()` | 送信またはキューに投入された`T`型の各メールとmailableを順番に返す |
+| `assert_sent::<T>()`, `assert_queued::<T>()` | A mailable of type `T` was sent, or queued, at least once |
+| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | A sent, or queued, email of type `T` matches the predicate |
+| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | A mailable of type `T` was sent, or queued, exactly `count` times |
+| `assert_not_sent::<T>()` | No mailable of type `T` was sent or queued |
+| `assert_nothing_sent()` | No email was sent or queued |
+| `sent::<T>()`, `queued::<T>()` | Each sent, or queued, email of type `T` with its mailable, in order |
+-->
+| メソッド | アサート内容または戻り値 |
+| --- | --- |
+| `assert_sent::<T>()`, `assert_queued::<T>()` | 型 `T` の mailable が少なくとも 1 回送信された、またはキューに追加された |
+| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | 送信済み、またはキューに登録済みの `T` 型のメールが述語に一致する |
+| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | 型 `T` の mailable が、ちょうど `count` 回送信された、またはキューに追加された |
+| `assert_not_sent::<T>()` | 型 `T` の mailable が送信もキューへの追加もされていない |
+| `assert_nothing_sent()` | メールが送信もキューへの追加もされていない |
+| `sent::<T>()`, `queued::<T>()` | 送信済み、またはキューに登録済みの型 `T` の各メールを、その mailable とともに順番に返す |
 
 <!-- The predicate passed to `assert_sent_where` or `assert_queued_where` receives the recorded email, which provides `subject()`, `html()`, `text()`, `has_to`, `has_cc`, `has_bcc`, and `mailable()` to inspect both the rendered message and the original mailable's fields: -->
 `assert_sent_where`または`assert_queued_where`に渡す述語は記録されたメールを受け取ります。`subject()`、`html()`、`text()`、`has_to`、`has_cc`、`has_bcc`、`mailable()`を使い、レンダリング済みメッセージと元のmailableのフィールドを検査できます。

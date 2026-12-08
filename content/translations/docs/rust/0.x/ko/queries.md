@@ -66,8 +66,8 @@ pub async fn index() -> laravel::Result<Json<Vec<User>>> {
 }
 ```
 
-<!-- A query is an ordinary Rust value. You may store it, return it from a function, and clone it. Nothing reaches the database until you await a method such as `get`, `count`, or `update`, and running a query only borrows it, so one query can count rows and then fetch them: -->
-쿼리는 일반 Rust 값입니다. 저장하거나 함수에서 반환하고 복제할 수 있습니다. `get`, `count`, `update` 같은 메서드를 await하기 전에는 데이터베이스에 전달되지 않습니다. 실행 시에도 쿼리를 빌리기만 하므로 같은 쿼리로 행 수를 센 다음 행을 가져올 수 있습니다.
+<!-- A query is an ordinary Rust value. You may store it, return it from a function, and clone it. Nothing reaches the database until you await a method like `get`, `count`, or `update`, and running a query only borrows it, so one query can count rows and then fetch them: -->
+쿼리는 일반적인 Rust 값입니다. 저장하거나 함수에서 반환하거나 복제할 수 있습니다. `get`, `count` 또는 `update` 같은 메서드를 await하기 전까지는 데이터베이스에 아무것도 전달되지 않으며, 쿼리를 실행할 때는 쿼리를 빌리기만 하므로 하나의 쿼리로 행 수를 센 다음 해당 행들을 가져올 수 있습니다:
 
 ```rust
 let active = db::table("users").filter(col("active").eq(true));
@@ -87,18 +87,29 @@ let users: Vec<User> = active.order_by("id").limit(20).get().await?;
 <!-- `get` maps every row with [`db::FromRow`](database.md#mapping-rows-to-structs), so a query returns structs, or single values when it selects one column: -->
 `get`은 [`db::FromRow`](database.md#mapping-rows-to-structs)로 각 행을 매핑하므로 쿼리는 구조체를 반환하고, 컬럼 하나를 선택하면 단일 값을 반환합니다.
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `get::<T>()` | Every row, as `Vec<T>` |
+| `first::<T>()` | The first row, or `None` |
+| `find::<T>(id)` | The row whose `id` column equals `id`, or `None` |
+| `sole::<T>()` | The only matching row. Fails with a `404` when no row matches, and a `500` when several do |
+| `value::<T>(column)` | One column of the first row, or `None` |
+| `pluck::<T>(column)` | One column of every row, as `Vec<T>` |
+| `exists()` | Whether any row matches |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
-| `get::<T>()` | 모든 행을 `Vec<T>`로 반환 |
-| `first::<T>()` | 첫 행 또는 `None` |
-| `find::<T>(id)` | `id` 컬럼이 `id`와 같은 행 또는 `None` |
-| `sole::<T>()` | 유일하게 일치하는 행. 없으면 `404`, 여러 개면 `500`으로 실패 |
-| `value::<T>(column)` | 첫 행의 컬럼 하나 또는 `None` |
-| `pluck::<T>(column)` | 모든 행의 컬럼 하나를 `Vec<T>`로 반환 |
-| `exists()` | 일치하는 행의 존재 여부 |
+| `get::<T>()` | 모든 행을 `Vec<T>` 형식으로 반환 |
+| `first::<T>()` | 첫 번째 행 또는 `None` |
+| `find::<T>(id)` | `id` 열이 `id`와 같은 행 또는 `None` |
+| `sole::<T>()` | 조건에 일치하는 유일한 행. 일치하는 행이 없으면 `404`로 실패하고, 여러 행이 일치하면 `500`로 실패함 |
+| `value::<T>(column)` | 첫 번째 행의 한 열 또는 `None` |
+| `pluck::<T>(column)` | 모든 행의 한 열을 `Vec<T>` 형태로 반환 |
+| `exists()` | 일치하는 행이 있는지 여부 |
 
-<!-- Specify the row type with a type annotation or turbofish, such as `first::<User>()`: -->
-타입 애노테이션이나 `first::<User>()` 같은 turbofish 문법으로 행 타입을 지정하세요.
+<!-- Specify the row type with a type annotation or turbofish (`first::<User>()`): -->
+타입 어노테이션이나 터보피시(`first::<User>()`)로 행 타입을 지정하세요:
 
 ```rust
 let user: Option<User> = db::table("users").find(42).await?;
@@ -226,8 +237,12 @@ let totals = db::table("orders")
     .group_by(["user_id"]);
 ```
 
+<!--
 > [!WARNING]
-> Laravel은 SQL 인젝션 방지를 위해 테이블명과 컬럼명을 모두 인용하지만, 신뢰할 수 없는 요청 입력을 컬럼명으로 전달하면 사용자가 읽거나 정렬해서는 안 되는 컬럼이 노출될 수 있습니다. 사용자 제공 컬럼명은 쿼리에 전달하기 전에 항상 명시적인 허용 목록으로 검증하세요.
+> Although Laravel quotes every table and column name to prevent SQL injection, passing untrusted request input as a column name can still expose columns users shouldn't be able to read or sort by. Always validate user-supplied column names against an explicit allowlist before passing them to a query.
+-->
+> [!WARNING]
+> Laravel은 SQL 인젝션을 방지하기 위해 모든 테이블 이름과 열 이름을 따옴표로 감싸지만, 신뢰할 수 없는 요청 입력을 열 이름으로 전달하면 사용자가 읽거나 정렬 기준으로 사용할 수 없어야 하는 열이 노출될 수 있습니다. 사용자가 제공한 열 이름을 쿼리에 전달하기 전에 항상 명시적인 허용 목록에 있는지 검증하세요.
 
 <a name="conditions"></a>
 <!-- ## Conditions -->
@@ -244,13 +259,25 @@ let totals = db::table("orders")
 db::table("users").filter(col("votes").ge(100));
 ```
 
+<!--
+| Method | SQL |
+| --- | --- |
+| `eq`, `ne` | `=`, `<>` |
+| `lt`, `le`, `gt`, `ge` | `<`, `<=`, `>`, `>=` |
+| `like` | `like`, or `ilike` on PostgreSQL |
+| `starts_with`, `ends_with`, `contains` | `like` with `%` and `_` escaped automatically |
+| `like_case_sensitive` | `like`, or `glob` on SQLite |
+| `is_in`, `is_not_in` | `in (...)`, `not in (...)` |
+| `is_null`, `is_not_null` | `is null`, `is not null` |
+| `between` | `between ... and ...` |
+-->
 | 메서드 | SQL |
 | --- | --- |
 | `eq`, `ne` | `=`, `<>` |
 | `lt`, `le`, `gt`, `ge` | `<`, `<=`, `>`, `>=` |
-| `like` | `like`, PostgreSQL에서는 `ilike` |
-| `starts_with`, `ends_with`, `contains` | `%`와 `_`를 자동 이스케이프하는 `like` |
-| `like_case_sensitive` | `like`, SQLite에서는 `glob` |
+| `like` | `like` 또는 PostgreSQL에서는 `ilike` |
+| `starts_with`, `ends_with`, `contains` | `%` 및 `_`가 자동으로 이스케이프되는 `like` |
+| `like_case_sensitive` | `like`, 또는 SQLite에서는 `glob` |
 | `is_in`, `is_not_in` | `in (...)`, `not in (...)` |
 | `is_null`, `is_not_null` | `is null`, `is not null` |
 | `between` | `between ... and ...` |
@@ -263,20 +290,20 @@ db::table("posts").filter(col("updated_at").gt(col("created_at")));
 ```
 
 <!-- `like` matches a pattern, ignoring case with each database's default settings. For literal prefix, suffix, or substring matching against user input, use `starts_with`, `ends_with`, or `contains`, which escape `%`, `_`, and `\` automatically. -->
-`like`는 각 데이터베이스의 기본 설정에 따라 대소문자를 구분하지 않고 패턴을 비교합니다. 사용자 입력의 접두사, 접미사, 부분 문자열을 문자 그대로 비교하려면 `%`, `_`, `\`를 자동 이스케이프하는 `starts_with`, `ends_with`, `contains`를 사용하세요.
+`like`는 각 데이터베이스의 기본 설정에 따라 대소문자를 구분하지 않고 패턴을 일치시킵니다. 사용자 입력을 대상으로 접두사, 접미사 또는 부분 문자열을 리터럴로 일치시키려면 `starts_with`, `ends_with` 또는 `contains`를 사용하세요. 이 메서드들은 `%`, `_` 및 `\`를 자동으로 이스케이프합니다.
 
-<!-- When case matters, such as for coupon codes, use `like_case_sensitive`. It distinguishes `SUMMER25` from `summer25` on every database regardless of the column's collation: -->
-쿠폰 코드처럼 대소문자가 중요하면 `like_case_sensitive`를 사용하세요. 컬럼의 정렬 규칙과 관계없이 모든 데이터베이스에서 `SUMMER25`와 `summer25`를 구분합니다.
+<!-- When case matters (for coupon codes, for example), use `like_case_sensitive`. It distinguishes `SUMMER25` from `summer25` on every database regardless of the column's collation: -->
+대소문자 구분이 중요한 경우(예: 쿠폰 코드)에는 `like_case_sensitive`를 사용하세요. 이 메서드는 열의 콜레이션에 관계없이 모든 데이터베이스에서 `SUMMER25`와 `summer25`를 구분합니다:
 
 ```rust
 db::table("coupons").filter(col("code").like_case_sensitive("SUMMER%"));
 ```
 
-<!-- On SQLite, its pattern must be a value, such as a string, rather than another column. -->
-SQLite에서는 패턴에 다른 컬럼 대신 문자열 같은 값을 사용해야 합니다.
+<!-- On SQLite, its pattern must be a value (like a string) rather than another column. -->
+SQLite에서는 패턴이 다른 열이 아닌 값(예: 문자열)이어야 합니다.
 
-<!-- `is_null` and `is_not_null` check for `NULL` and `NOT NULL`. Comparing with `None` (such as an `Option` field) also writes `is null`: -->
-`is_null`과 `is_not_null`은 `NULL`과 `NOT NULL`을 검사합니다. `Option` 필드처럼 `None`과 비교할 때도 `is null`을 생성합니다.
+<!-- `is_null` and `is_not_null` check for `NULL` and `NOT NULL`. Comparing with `None` (an `Option` field, for example) also writes `is null`: -->
+`is_null`와 `is_not_null`는 `NULL`와 `NOT NULL`를 확인합니다. `None`와 비교하는 경우(예: `Option` 필드)에도 `is null`를 작성합니다:
 
 ```rust
 db::table("users").filter(col("email_verified_at").is_not_null());
@@ -481,11 +508,11 @@ db::table("users").filter(!col("options->theme").json_has_key());
 db::table("users").filter(col("options->languages").json_length().gt(1));
 ```
 
-<!-- On PostgreSQL, MySQL, and MariaDB, `json_contains` can also match partial JSON objects, such as `col("options").json_contains(json!({ "theme": "dark" }))`. SQLite supports only single values and arrays of values, so passing a JSON object returns an error. -->
-PostgreSQL, MySQL, MariaDB에서 `json_contains`는 `col("options").json_contains(json!({ "theme": "dark" }))`처럼 부분 JSON 객체도 비교할 수 있습니다. SQLite는 단일 값과 값의 배열만 지원하므로 JSON 객체를 전달하면 오류를 반환합니다.
+<!-- On PostgreSQL, MySQL, and MariaDB, `json_contains` can also match partial JSON objects, like `col("options").json_contains(json!({ "theme": "dark" }))`. SQLite supports only single values and arrays of values, so passing a JSON object returns an error. -->
+PostgreSQL, MySQL 및 MariaDB에서는 `json_contains`로 `col("options").json_contains(json!({ "theme": "dark" }))`와 같이 부분 JSON 객체도 일치시킬 수 있습니다. SQLite는 단일 값과 값의 배열만 지원하므로 JSON 객체를 전달하면 오류를 반환합니다.
 
 <!-- A selected JSON path decodes into a `String` when it holds text. PostgreSQL, MySQL, and MariaDB return extracted JSON numbers and booleans as text, whereas SQLite returns them as numbers (`1` or `0` for booleans), so compare non-text JSON values in a condition rather than selecting them directly. -->
-선택한 JSON 경로에 텍스트가 있으면 `String`으로 디코딩됩니다. PostgreSQL, MySQL, MariaDB는 추출한 JSON 숫자와 불리언을 텍스트로 반환하고 SQLite는 숫자로 반환합니다(불리언은 `1` 또는 `0`). 따라서 텍스트가 아닌 JSON 값은 직접 선택하는 대신 조건에서 비교하세요.
+선택한 JSON 경로에 텍스트가 들어 있으면 `String`으로 디코딩됩니다. PostgreSQL, MySQL 및 MariaDB는 추출한 JSON 숫자와 불리언을 텍스트로 반환하지만, SQLite는 숫자로 반환합니다(불리언의 경우 `1` 또는 `0`). 따라서 텍스트가 아닌 JSON 값은 직접 선택하지 말고 조건에서 비교하세요.
 
 <a name="dates"></a>
 <!-- ### Dates -->
@@ -503,8 +530,8 @@ db::table("orders").filter(col("created_at").date().eq(halloween));
 db::table("orders").filter(col("created_at").year().eq(2026));
 ```
 
-<!-- Many date conditions compare with the current time, such as the invoices that are overdue or the orders placed today. `is_past` and `is_future` compare a column with `laravel::now()`. `is_today`, `is_before_today`, and `is_after_today` compare its date with today's date: -->
-연체된 청구서나 오늘 접수된 주문처럼 많은 날짜 조건은 현재 시각과 비교합니다. `is_past`와 `is_future`는 컬럼을 `laravel::now()`와 비교하고, `is_today`, `is_before_today`, `is_after_today`는 날짜를 오늘 날짜와 비교합니다.
+<!-- Many date conditions compare with the current time, like overdue invoices or orders placed today. `is_past` and `is_future` compare a column with `laravel::now()`. `is_today`, `is_before_today`, and `is_after_today` compare its date with today's date: -->
+기한이 지난 청구서나 오늘 접수된 주문처럼 많은 날짜 조건은 현재 시간과 비교합니다. `is_past`와 `is_future`는 열을 `laravel::now()`와 비교합니다. `is_today`, `is_before_today` 및 `is_after_today`는 해당 열의 날짜를 오늘 날짜와 비교합니다:
 
 ```rust
 db::table("invoices").filter(col("due_at").is_past() & col("paid_at").is_null());
@@ -540,11 +567,11 @@ let search = db::search(["title", "body"], "query builder");
 let articles = db::table("articles").filter(search.clone()).order_by(search).limit(10);
 ```
 
-<!-- The columns need a full-text index on exactly the searched columns. Create it in a migration with [`table.full_text`](schema.md#creating-indexes), such as `table.full_text(["title", "body"])`. -->
-검색 대상 컬럼과 정확히 일치하는 전문 검색 인덱스가 필요합니다. 마이그레이션에서 `table.full_text(["title", "body"])`처럼 [`table.full_text`](schema.md#creating-indexes)로 생성하세요.
+<!-- The columns need a full-text index on exactly the searched columns. Create it in a migration with [`table.full_text`](schema.md#creating-indexes), for example `table.full_text(["title", "body"])`. -->
+열에는 검색 대상 열과 정확히 일치하는 전문 검색 인덱스가 필요합니다. 마이그레이션에서 [`table.full_text`](schema.md#creating-indexes)를 사용하여 생성하세요. 예를 들면 `table.full_text(["title", "body"])`입니다.
 
 <!-- You can customize how the database parses search terms by chaining a variety of methods on `db::search`: -->
-`db::search`에 메서드를 연결하여 데이터베이스의 검색어 파싱 방식을 조정할 수 있습니다.
+`db::search`에 다양한 메서드를 체이닝하여 데이터베이스가 검색어를 파싱하는 방식을 사용자 지정할 수 있습니다:
 
 ```rust
 let search = db::search(["title", "body"], "\"query builder\" -legacy")
@@ -558,30 +585,44 @@ let articles = db::table("articles")
     .limit(10);
 ```
 
+<!--
+| Method | Database | Description |
+| --- | --- | --- |
+| `websearch()` | PostgreSQL | Search engine syntax: quotes for a phrase, `or`, and `-` to exclude a word |
+| `phrase()` | PostgreSQL | Match the words next to each other, in order |
+| `language(name)` | PostgreSQL | Set the text search configuration (`english` by default) |
+| `boolean()` | MySQL, MariaDB | Boolean mode: `+` before a required word, `-` before an excluded one, and `*` after a prefix |
+| `expanded()` | MySQL, MariaDB | Expand the search with words from the best matches |
+| `relevance()` | PostgreSQL, MySQL, MariaDB | Return the relevance score as an expression you may select |
+-->
 | 메서드 | 데이터베이스 | 설명 |
 | --- | --- | --- |
-| `websearch()` | PostgreSQL | 검색 엔진 문법. 구절에는 따옴표, `or`, 단어 제외에는 `-` 사용 |
-| `phrase()` | PostgreSQL | 단어가 순서대로 인접한 경우 일치 |
-| `language(name)` | PostgreSQL | 텍스트 검색 설정 지정(기본값 `english`) |
-| `boolean()` | MySQL, MariaDB | 불리언 모드. 필수 단어 앞에 `+`, 제외 단어 앞에 `-`, 접두사 뒤에 `*` 사용 |
-| `expanded()` | MySQL, MariaDB | 가장 잘 일치한 결과의 단어로 검색 확장 |
-| `relevance()` | PostgreSQL, MySQL, MariaDB | 관련성 점수를 선택 가능한 표현식으로 반환 |
+| `websearch()` | PostgreSQL | 검색 엔진 구문: 구문에는 따옴표, `or`, 단어를 제외하려면 `-` 사용 |
+| `phrase()` | PostgreSQL | 단어들이 순서대로 서로 인접한 경우 일치 |
+| `language(name)` | PostgreSQL | 텍스트 검색 구성 설정 (기본값: `english`) |
+| `boolean()` | MySQL, MariaDB | 불리언 모드: 필수 단어 앞에는 `+`, 제외할 단어 앞에는 `-`, 접두사 뒤에는 `*` |
+| `expanded()` | MySQL, MariaDB | 가장 잘 일치하는 결과의 단어로 검색 확장 |
+| `relevance()` | PostgreSQL, MySQL, MariaDB | 관련성 점수를 선택할 수 있는 표현식으로 반환 |
 
 <!-- A query that uses another database's method fails when it runs. PostgreSQL stems words, so "running" finds "run". MySQL doesn't, so search for `run*` with `boolean()` to match word beginnings. -->
-다른 데이터베이스용 메서드를 사용하는 쿼리는 실행 시 실패합니다. PostgreSQL은 어간을 분석하므로 "running"으로 "run"을 찾습니다. MySQL은 그렇지 않으므로 단어의 시작 부분을 찾으려면 `boolean()`으로 `run*`을 검색하세요.
+다른 데이터베이스의 메서드를 사용하는 쿼리는 실행 시 실패합니다. PostgreSQL은 단어의 어간을 추출하므로 "running"으로 "run"을 찾을 수 있습니다. MySQL은 어간을 추출하지 않으므로 단어의 시작 부분을 일치시키려면 `boolean()`을 사용하여 `run*`을 검색하세요.
 
+<!--
 > [!WARNING]
-> MySQL의 `boolean()` 모드는 `taylor@example.com`이나 `C++` 같은 일반 입력에도 구문 오류를 일으킵니다. 애플리케이션이 작성한 검색어에만 사용하세요. 검색창에서 입력받은 텍스트는 MySQL의 기본 모드나 PostgreSQL의 `websearch()`를 사용하세요.
+> MySQL's `boolean()` mode fails with a syntax error on ordinary input like `taylor@example.com` or `C++`. Use it only for terms your application writes. For text from a search box, use the default mode on MySQL, or `websearch()` on PostgreSQL.
+-->
+> [!WARNING]
+> MySQL의 `boolean()` 모드는 `taylor@example.com` 또는 `C++` 같은 일반적인 입력에서 구문 오류로 실패합니다. 애플리케이션이 작성하는 검색어에만 사용하세요. 검색창에서 입력한 텍스트에는 MySQL의 기본 모드 또는 PostgreSQL의 `websearch()`을 사용하세요.
 
 <a name="vector-similarity"></a>
 <!-- ### Vector similarity -->
 ### Vector similarity
 
-<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row, such as an embedding returned by an AI model, and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. -->
-벡터 검색은 정확한 단어 일치 대신 의미로 행을 찾습니다. AI 모델이 반환한 임베딩처럼 행마다 벡터 임베딩을 저장하고 대상 임베딩에 가장 가까운 행을 조회합니다. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장을 설치한 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다.
+<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, an embedding returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. -->
+벡터 검색은 정확한 단어 일치가 아닌 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩(예: AI 모델이 반환한 임베딩)을 저장하고 대상 임베딩과 가장 가까운 행을 조회하세요. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장이 설치된 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다.
 
 <!-- To store an embedding, wrap it in `db::vector`: -->
-임베딩을 저장하려면 `db::vector`로 감싸세요.
+임베딩을 저장하려면 `db::vector`으로 감싸세요:
 
 ```rust
 use laravel::db::{self, values};
@@ -687,8 +728,8 @@ db::table("users").order_by("id").for_page(3, 15); // limit 15 offset 30
 <!-- ## Conditional clauses -->
 ## Conditional clauses
 
-<!-- Sometimes you may want query clauses to apply only when a condition is met, such as filtering by an optional parameter from an incoming request. Use `when` to apply clauses when a boolean is true, and `when_some` to apply them when an `Option` contains a value: -->
-요청의 선택적 파라미터로 필터링하는 경우처럼 특정 조건이 충족될 때만 쿼리 절을 적용하고 싶을 수 있습니다. 불리언이 참일 때는 `when`, `Option`에 값이 있을 때는 `when_some`으로 적용하세요.
+<!-- Sometimes you may want query clauses to apply only when a condition is met, like filtering by an optional parameter from an incoming request. Use `when` to apply clauses when a boolean is true, and `when_some` to apply them when an `Option` contains a value: -->
+들어오는 요청의 선택적 매개변수로 필터링하는 경우처럼, 조건이 충족될 때만 쿼리 절을 적용하고 싶을 때가 있습니다. 불리언이 참일 때 절을 적용하려면 `when`을 사용하고, `Option`에 값이 있을 때 절을 적용하려면 `when_some`을 사용하세요:
 
 ```rust
 let only_verified = true;
@@ -757,8 +798,8 @@ let authors = db::table("users")
 <!-- ## Unions -->
 ## Unions
 
-<!-- You may combine the results of two or more queries using `db::union` (which removes duplicate rows) or `db::union_all` (which keeps all rows). Any clauses you chain onto the union, such as `order_by`, `limit`, or `filter`, apply to the combined result set: -->
-중복 행을 제거하는 `db::union` 또는 모든 행을 유지하는 `db::union_all`로 둘 이상의 쿼리 결과를 결합할 수 있습니다. union에 연결한 `order_by`, `limit`, `filter` 같은 절은 결합된 결과 집합에 적용됩니다.
+<!-- You may combine the results of two or more queries using `db::union` (which removes duplicate rows) or `db::union_all` (which keeps all rows). Any clauses you chain onto the union (`order_by`, `limit`, or `filter`, for example) apply to the combined result set: -->
+`db::union`(중복 행 제거) 또는 `db::union_all`(모든 행 유지)을 사용하여 둘 이상의 쿼리 결과를 결합할 수 있습니다. 유니온에 체이닝하는 모든 절(예: `order_by`, `limit` 또는 `filter`)은 결합된 결과 집합에 적용됩니다:
 
 ```rust
 use laravel::db::{self, col};
@@ -779,8 +820,8 @@ let smallest = db::table("orders").order_by("total").limit(3);
 let extremes = db::union_all([largest, smallest]);
 ```
 
-<!-- The queries must select the same number of columns. When you combine model queries, such as `db::union([Post::query().filter(..), Post::query().filter(..)])`, the union returns models. -->
-쿼리들은 같은 수의 컬럼을 선택해야 합니다. `db::union([Post::query().filter(..), Post::query().filter(..)])`처럼 모델 쿼리를 결합하면 union도 모델을 반환합니다.
+<!-- The queries must select the same number of columns. When you combine model queries (`db::union([Post::query().filter(..), Post::query().filter(..)])`), the union returns models. -->
+쿼리는 동일한 수의 열을 선택해야 합니다. 모델 쿼리(`db::union([Post::query().filter(..), Post::query().filter(..)])`)를 결합하면 유니온은 모델을 반환합니다.
 
 <a name="raw-expressions"></a>
 <!-- ## Raw expressions -->
@@ -861,8 +902,8 @@ db::table("users")
     .await?;
 ```
 
-<!-- When the rows come from a dynamic collection such as a `Vec`, map each item into `values!` and collect into a `Vec`: -->
-행이 `Vec` 같은 동적 컬렉션에서 온다면 각 항목을 `values!`로 매핑한 뒤 `Vec`로 모으세요.
+<!-- When the rows come from a dynamic collection like a `Vec`, map each item into `values!` and collect into a `Vec`: -->
+행이 `Vec` 같은 동적 컬렉션에서 오는 경우, 각 항목을 `values!`으로 매핑하고 `Vec`로 수집하세요:
 
 ```rust
 let emails = vec!["taylor@example.com", "abigail@example.com", "jess@example.com"];
@@ -875,11 +916,11 @@ let rows: Vec<_> = emails
 db::table("subscribers").insert(rows).await?;
 ```
 
-<!-- Because each value is sent as a bound parameter, very large batch inserts can hit your database's parameter limit (65,535 on PostgreSQL and MySQL, and 32,766 on SQLite). For large imports, iterate in chunks (such as `emails.chunks(1_000)`) and run a separate `insert` for each chunk. -->
-각 값은 바인딩된 파라미터로 전달되므로 매우 큰 배치 삽입은 데이터베이스의 파라미터 한도(PostgreSQL과 MySQL은 65,535, SQLite는 32,766)에 도달할 수 있습니다. 대량 가져오기는 `emails.chunks(1_000)`처럼 청크 단위로 반복하며 각각 별도의 `insert`를 실행하세요.
+<!-- Because each value is sent as a bound parameter, very large batch inserts can hit your database's parameter limit (65,535 on PostgreSQL and MySQL, and 32,766 on SQLite). For large imports, iterate in chunks (`emails.chunks(1_000)`, for example) and run a separate `insert` for each chunk. -->
+각 값은 바인딩된 매개변수로 전송되므로, 매우 큰 일괄 삽입은 데이터베이스의 매개변수 제한(PostgreSQL과 MySQL에서는 65,535, SQLite에서는 32,766)에 도달할 수 있습니다. 대량으로 가져올 때는 청크 단위로 순회하고(예: `emails.chunks(1_000)`) 각 청크마다 별도의 `insert`를 실행하세요.
 
 <!-- If the table has an auto-incrementing ID, use `insert_get_id` to insert a row and immediately retrieve its generated key, passing the key column name as the second argument (on MySQL, this must be the table's auto-increment column): -->
-자동 증가 ID가 있는 테이블에는 `insert_get_id`로 행을 삽입하고 생성된 키를 즉시 받을 수 있습니다. 두 번째 인수에 키 컬럼명을 전달하며, MySQL에서는 반드시 테이블의 자동 증가 컬럼이어야 합니다.
+테이블에 자동 증가 ID가 있다면, `insert_get_id`를 사용하여 행을 삽입하고 생성된 키를 즉시 가져올 수 있습니다. 두 번째 인수로 키 열 이름을 전달하세요(MySQL에서는 이 열이 테이블의 자동 증가 열이어야 합니다):
 
 ```rust
 let id = db::table("users").insert_get_id(values! { name: "Taylor" }, "id").await?;
@@ -897,8 +938,12 @@ db::table("users")
     .await?;
 ```
 
+<!--
 > [!WARNING]
-> `insert_or_ignore`는 키 중복 이외의 오류도 숨길 수 있습니다. 예를 들어 MySQL은 잘못된 값을 기본값으로 대체하여 행을 삽입할 수 있습니다. 잘못된 입력에서 반드시 쓰기가 실패해야 한다면 `insert`를 사용하세요.
+> `insert_or_ignore` may suppress errors other than duplicate keys. For example, MySQL may substitute a default for an invalid value and insert the row. Use `insert` when invalid input must fail the write.
+-->
+> [!WARNING]
+> `insert_or_ignore`는 중복 키 이외의 오류도 무시할 수 있습니다. 예를 들어 MySQL은 잘못된 값을 기본값으로 대체하고 행을 삽입할 수 있습니다. 잘못된 입력으로 인해 쓰기가 반드시 실패해야 한다면 `insert`를 사용하세요.
 
 <!-- To insert rows directly from the results of another query, use `insert_using`. The target column names are populated in the same order as the subquery's selected columns: -->
 다른 쿼리 결과에서 행을 직접 삽입하려면 `insert_using`을 사용하세요. 대상 컬럼은 서브쿼리가 선택한 컬럼과 같은 순서로 채워집니다.
@@ -959,8 +1004,8 @@ db::table("users")
     .await?;
 ```
 
-<!-- For updating numeric columns such as counters or balances, the query builder provides `increment` and `decrement`: -->
-카운터나 잔액 같은 숫자 컬럼을 갱신하도록 쿼리 빌더는 `increment`와 `decrement`를 제공합니다.
+<!-- For updating numeric columns like counters or balances, the query builder provides `increment` and `decrement`: -->
+카운터나 잔액 같은 숫자 열을 업데이트할 수 있도록 쿼리 빌더는 `increment`와 `decrement`를 제공합니다:
 
 ```rust
 db::table("users").filter(col("id").eq(1)).increment("votes", 5).await?;
@@ -986,10 +1031,10 @@ db::table("users")
 ```
 
 <!-- Because `update_or_insert` checks for a matching row before writing, two concurrent requests may both insert. Prefer [`upsert`](#upserts) when you need atomic conflict handling. -->
-`update_or_insert`는 쓰기 전에 일치하는 행을 찾으므로 동시 요청 두 개가 모두 삽입할 수 있습니다. 충돌을 원자적으로 처리해야 한다면 [`upsert`](#upserts)를 권장합니다.
+`update_or_insert`는 쓰기 전에 일치하는 행을 확인하므로, 동시에 들어온 두 요청이 모두 삽입을 수행할 수 있습니다. 원자적 충돌 처리가 필요하다면 [`upsert`](#upserts)를 사용하는 것이 좋습니다.
 
-<!-- Table-level updates and deletes cannot include joins, `having`, unions, ordering, or limits. If you need to constrain a write using those clauses, filter by a subquery such as `col("id").is_in(db::table(..))` instead. [Model queries](models.md#deleting-models) wrap the query in a subquery for you automatically, so they support joins, ordering, and limits directly. -->
-테이블 수준의 갱신과 삭제에는 조인, `having`, union, 정렬, 제한을 포함할 수 없습니다. 이러한 절로 쓰기 범위를 제한하려면 `col("id").is_in(db::table(..))` 같은 서브쿼리로 필터링하세요. [Model queries](models.md#deleting-models)는 자동으로 서브쿼리로 감싸므로 조인, 정렬, 제한을 직접 지원합니다.
+<!-- Table-level updates and deletes cannot include joins, `having`, unions, ordering, or limits. If you need to constrain a write using those clauses, filter by a subquery (`col("id").is_in(db::table(..))`) instead. [Model queries](models.md#deleting-models) wrap the query in a subquery for you automatically, so they support joins, ordering, and limits directly. -->
+테이블 수준의 업데이트와 삭제에는 조인, `having`, 유니온, 정렬 또는 제한을 포함할 수 없습니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면, 대신 하위 쿼리(`col("id").is_in(db::table(..))`)로 필터링하세요. [Model queries](models.md#deleting-models)는 쿼리를 자동으로 하위 쿼리로 감싸므로 조인, 정렬 및 제한을 직접 지원합니다.
 
 <a name="deletes"></a>
 <!-- ## Deletes -->

@@ -39,11 +39,18 @@ Laravel はユーザーの WebSocket 接続を維持する [Reverb](https://reve
 <!-- The `BROADCAST_CONNECTION` environment variable controls how Laravel publishes broadcasts: -->
 `BROADCAST_CONNECTION` 環境変数は Laravel のブロードキャストの発行方法を制御します。
 
+<!--
+| Connection | Behavior |
+| --- | --- |
+| `reverb` | Publishes events to a Reverb server. |
+| `log` | Writes each broadcast's event name, channels, and payload to the log instead of publishing. New applications use this for local development. |
+| `discard` | Drops all broadcasts without logging. Selected when `BROADCAST_CONNECTION` is unset or empty. |
+-->
 | 接続 | 動作 |
 | --- | --- |
-| `reverb` | Reverb サーバーへイベントを発行します。 |
-| `log` | 発行せず、各イベント名、チャネル、ペイロードをログに記録します。新しいアプリケーションはローカル開発でこれを使います。 |
-| `discard` | ログを残さずすべてのブロードキャストを破棄します。`BROADCAST_CONNECTION` が未設定か空の場合に選ばれます。 |
+| `reverb` | Reverb サーバーにイベントを配信します。 |
+| `log` | 各ブロードキャストを配信する代わりに、そのイベント名、チャンネル、ペイロードをログに書き込みます。新しいアプリケーションでは、ローカル開発にこれを使用します。 |
+| `discard` | ログを記録せずにすべてのブロードキャストを破棄します。`BROADCAST_CONNECTION` が未設定または空の場合に選択されます。 |
 
 <!-- To broadcast events to a browser on your machine, you need a running Reverb server. For local development, Laravel includes one behind the `reverb` feature. Add `reverb` to the features your application already enables for `laravel-rust` in `Cargo.toml`: -->
 ローカルのブラウザーへイベントを送るには、稼働中の Reverb サーバーが必要です。Laravel はローカル開発用に `reverb` 機能でサーバーを提供します。`Cargo.toml` の `laravel-rust` で有効にしている機能へ `reverb` を追加してください。
@@ -53,8 +60,8 @@ Laravel はユーザーの WebSocket 接続を維持する [Reverb](https://reve
 laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs", "reverb"] }
 ```
 
-<!-- Next, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values such as these work for local development without extra setup: -->
-次に `.env` で `BROADCAST_CONNECTION` を `reverb` に変え、認証情報を設定します。ローカル Reverb サーバーは `reverb` 接続と同じ `REVERB_APP_ID`、`REVERB_APP_KEY`、`REVERB_APP_SECRET` を読むため、次の値は追加設定なしでローカル開発に使えます。
+<!-- Next, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values like these work for local development without extra setup: -->
+次に、`BROADCAST_CONNECTION`を`reverb`に切り替え、`.env`ファイルで認証情報を設定します。ローカルのReverbサーバーは、`reverb`ブロードキャスト接続と同じ`REVERB_APP_ID`、`REVERB_APP_KEY`、`REVERB_APP_SECRET`変数を読み取るため、次のような値を使えば、追加の設定なしでローカル開発を行えます。
 
 ```ini
 BROADCAST_CONNECTION=reverb
@@ -101,8 +108,8 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- Dispatch the event as you normally would, such as from the handler that marks the order as shipped: -->
-注文を発送済みにするハンドラーなどから、通常どおりイベントをディスパッチします。
+<!-- Dispatch the event as you normally would, for example from the handler that marks the order as shipped: -->
+通常どおりイベントをディスパッチします。たとえば、注文を発送済みにするハンドラーからディスパッチします。
 
 ```rust
 use crate::events::OrderShipped;
@@ -145,10 +152,10 @@ pub struct OrderShipped {
 ```
 
 <!-- Use private channels for user-specific or order-specific updates, since anyone can subscribe to a public channel. -->
-公開チャネルは誰でも購読できるため、ユーザー別や注文別の更新にはプライベートチャネルを使ってください。
+パブリックチャンネルは誰でも購読できるため、ユーザー固有または注文固有の更新にはプライベートチャンネルを使用してください。
 
-<!-- By default, an event broadcasts under its struct name, such as `OrderShipped`. You may override this with the `name` option. When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot, such as `'.order.shipped'`. -->
-デフォルトの配信名は `OrderShipped` のような構造体名です。`name` オプションで変更できます。Echo で [listening for events](#listening-for-events) を行う場合、ドットを含むカスタム名には `'.order.shipped'` のように先頭にもドットを付けてください。
+<!-- By default, an event broadcasts under its struct name (like `OrderShipped`). You may override this with the `name` option. When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot (for example, `'.order.shipped'`). -->
+デフォルトでは、イベントはその構造体名（`OrderShipped`など）でブロードキャストされます。`name`オプションでこの名前を上書きできます。Echoで[listening for events](#listening-for-events)際は、ドットを含むカスタム名の先頭にドットを付けてください（例：`'.order.shipped'`）。
 
 <a name="the-payload"></a>
 <!-- ### The payload -->
@@ -182,8 +189,8 @@ pub struct OrderShipped {
 <!-- ### Custom broadcasts -->
 ### Custom broadcasts
 
-<!-- When the attribute isn't flexible enough, such as when you need a custom payload shape or want to broadcast only under certain conditions, mark the event with `#[event(broadcast)]` and implement the `Broadcast` trait. Implement `broadcast_on` to return the channels, and optionally implement `broadcast_with` for the payload, `broadcast_as` for the event name, and `broadcast_when` to conditionally skip broadcasting: -->
-独自のペイロード形式や条件付き送信など、属性だけでは足りない場合は `#[event(broadcast)]` を付けて `Broadcast` トレイトを実装します。チャネルを返す `broadcast_on` を実装し、必要に応じてペイロード用の `broadcast_with`、名前用の `broadcast_as`、条件付きスキップ用の `broadcast_when` を実装します。
+<!-- When the attribute isn't flexible enough, for example when you need a custom payload shape or want to broadcast only under certain conditions, mark the event with `#[event(broadcast)]` and implement the `Broadcast` trait. Implement `broadcast_on` to return the channels, and optionally implement `broadcast_with` for the payload, `broadcast_as` for the event name, and `broadcast_when` to conditionally skip broadcasting: -->
+カスタムのペイロード構造が必要な場合や、特定の条件下でのみブロードキャストしたい場合など、属性では十分な柔軟性が得られない場合は、イベントに`#[event(broadcast)]`を付け、`Broadcast`トレイトを実装してください。チャンネルを返す`broadcast_on`を実装し、必要に応じて、ペイロード用の`broadcast_with`、イベント名用の`broadcast_as`、条件に応じてブロードキャストをスキップするための`broadcast_when`を実装します。
 
 ```rust
 use laravel::broadcast::{Broadcast, Channel};
@@ -220,11 +227,11 @@ impl Broadcast for OrderUpdated {
 <!-- ## Authorizing subscriptions -->
 ## Authorizing subscriptions
 
-<!-- Before a browser can subscribe to a private or presence channel, Echo sends an authorization request to your application to verify that the current user may listen. New applications register their channels in `src/routes/channels.rs`, which `src/app.rs` passes to `routing.channels` to serve Echo's requests at `POST /broadcasting/auth`. Each channel pairs a pattern with an authorization callback that accepts the same arguments as a [handler](handlers.md), such as `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params`, and models. -->
-ブラウザーがプライベートやプレゼンスチャネルを購読する前に、Echo は現在のユーザーに受信権限があるか確認する認可リクエストを送ります。新しいアプリケーションは `src/routes/channels.rs` にチャネルを登録し、`src/app.rs` が `routing.channels` に渡して `POST /broadcasting/auth` で処理します。各チャネルはパターンと認可コールバックを組にし、`Authenticated<User>`、`Auth<User>`、`Inject<T>`、`Params`、モデルなど、[handler](handlers.md) と同じ引数を受け取ります。
+<!-- Before a browser can subscribe to a private or presence channel, Echo sends an authorization request to your application to verify that the current user may listen. New applications register their channels in `src/routes/channels.rs`, which `src/app.rs` passes to `routing.channels` to serve Echo's requests at `POST /broadcasting/auth`. Each channel pairs a pattern with an authorization callback that accepts the same arguments as a [handler](handlers.md), including `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params`, and models. -->
+ブラウザーがプライベートチャンネルやプレゼンスチャンネルを購読する前に、Echoはアプリケーションに認可リクエストを送信し、現在のユーザーがリッスンできるかどうかを確認します。新規アプリケーションでは、チャンネルを`src/routes/channels.rs`に登録します。`src/app.rs`がこれを`routing.channels`に渡し、`POST /broadcasting/auth`でEchoからのリクエストを処理します。各チャンネルは、パターンと認可コールバックを組み合わせたものです。このコールバックは、`Authenticated<User>`、`Auth<User>`、`Inject<T>`、`Params`、モデルなど、[handler](handlers.md)と同じ引数を受け取ります。
 
 <!-- For example, suppose your application has an `Order` [model](models.md) and each user has a `team_id` column. The following channel definitions allow signed-in users to subscribe to their own orders and to their team's presence channel: -->
-たとえば `Order` [model](models.md) があり、各ユーザーに `team_id` カラムがあるとします。次の定義はログイン済みユーザーに自分の注文と所属チームのプレゼンスチャネルの購読を許可します。
+たとえば、アプリケーションに`Order`[model](models.md)があり、各ユーザーに`team_id`カラムがあるとします。次のチャンネル定義では、サインイン済みのユーザーが自分の注文と所属チームのプレゼンスチャンネルを購読できます。
 
 ```rust
 use laravel::broadcast::{Channels, Member};
@@ -284,8 +291,12 @@ async fn team_order(team: Team, order: Order, user: Authenticated<User>) -> bool
 <!-- New applications include a sample `example-channel` in `src/routes/channels.rs` that returns `true`; replace it with your own channels. -->
 新しいアプリケーションの `src/routes/channels.rs` には `true` を返す `example-channel` があります。独自のチャネルに置き換えてください。
 
+<!--
 > [!WARNING]
-> チャネル登録だけでは認証は必須になりません。ユーザーを確認せず `true` を返すコールバックは、ゲストにも購読を許可します。
+> Registering a channel does not require authentication on its own. A callback that returns `true` without checking the user allows guests to subscribe as well.
+-->
+> [!WARNING]
+> チャンネルを登録するだけでは、認証は必須になりません。ユーザーを確認せずに`true`を返すコールバックでは、ゲストも購読できます。
 
 <a name="receiving-broadcasts"></a>
 <!-- ## Receiving broadcasts -->
@@ -330,11 +341,11 @@ configureEcho({
 });
 ```
 
-<!-- By default, Echo prefixes event names with `App.Events`, which Laravel Rust's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, such as `'OrderShipped'`. -->
-Echo はデフォルトで `App.Events` を付けますが、Laravel Rust のイベントでは使いません。`namespace: false` で無効化すると、`'OrderShipped'` など発行された名前のまま受信できます。
+<!-- By default, Echo prefixes event names with `App.Events`, which Laravel Rust's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, like `'OrderShipped'`. -->
+デフォルトでは、Echo はイベント名に `App.Events` というプレフィックスを付けますが、Laravel Rust のイベントではこのプレフィックスを使用しません。`namespace: false` を設定すると、このプレフィックスが無効になり、`'OrderShipped'` のように、ブロードキャスト時の正確な名前でイベントをリッスンできます。
 
 <!-- Finally, rebuild your assets with `npm run build`, or run `laravel dev` during local development. -->
-最後に `npm run build` でアセットを再ビルドするか、ローカル開発中は `laravel dev` を実行します。
+最後に、`npm run build` でアセットを再ビルドするか、ローカル開発中は `laravel dev` を実行してください。
 
 <a name="listening-for-events"></a>
 <!-- ### Listening for events -->
@@ -400,8 +411,12 @@ listen();
 leaveChannel();
 ```
 
+<!--
 > [!WARNING]
-> `namespace: false` でも Echo は名前のドットをバックスラッシュに変換します。`'.order.shipped'` や `'.export.progress'` のように先頭にドットを付けると、記述どおりの名前を使います。
+> Even with `namespace: false`, Echo converts dots inside an event name into backslashes. Prefix any event name that contains dots with a leading dot (for example, `'.order.shipped'` or `'.export.progress'`) so Echo uses the name as written.
+-->
+> [!WARNING]
+> `namespace: false` を設定していても、Echo はイベント名に含まれるドットをバックスラッシュに変換します。Echo が記述どおりの名前を使用するように、ドットを含むイベント名には先頭にドットを付けてください（例：`'.order.shipped'` または `'.export.progress'`）。
 
 <a name="public-and-presence-channels"></a>
 <!-- ### Public and presence channels -->
@@ -526,18 +541,26 @@ configureEcho({
 socketId.resolveUsing(() => echo().socketId());
 ```
 
-<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request, such as inside a queued job, you may exclude a specific socket directly with `except_socket("123.456")`. -->
-`fetch` の場合は Echo の `useSocketId` から ID を取得し、`X-Socket-ID` ヘッダーへ渡します。キュージョブなどリクエスト外では、`except_socket("123.456")` で特定ソケットを除外できます。
+<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request (for example, inside a queued job), you may exclude a specific socket directly with `except_socket("123.456")`. -->
+`fetch` でリクエストを送信する場合は、Echo の `useSocketId` フックからソケット ID を取得し、`X-Socket-ID` ヘッダーで渡してください。リクエストの外部（例えば、キューに入れられたジョブ内）では、`except_socket("123.456")` を使用して特定のソケットを直接除外できます。
 
 <!-- `broadcast::event` dispatches the event and runs its listeners like `dispatch`, with these additional options: -->
-`broadcast::event` は `dispatch` と同様にイベントとリスナを実行し、次の追加オプションを提供します。
+`broadcast::event` は、`dispatch` と同様にイベントをディスパッチしてそのリスナーを実行し、さらに次のオプションを利用できます：
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `to_others()` | Excludes the browser tab that sent the current request. |
+| `except_socket(id)` | Excludes the given socket ID. |
+| `via(name)` | Publishes through the named broadcast connection. |
+| `on_connection(name)`, `on_queue(name)` | Delivers the broadcast through the given queue connection or queue. |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `to_others()` | 現在のリクエストを送ったタブを除外します。 |
-| `except_socket(id)` | 指定ソケット ID を除外します。 |
-| `via(name)` | 指定名の接続で発行します。 |
-| `on_connection(name)`, `on_queue(name)` | 指定のキュー接続またはキューで配信します。 |
+| `to_others()` | 現在のリクエストを送信したブラウザーのタブを除外します。 |
+| `except_socket(id)` | 指定されたソケット ID を除外します。 |
+| `via(name)` | 指定された名前のブロードキャスト接続を通じて発行します。 |
+| `on_connection(name)`, `on_queue(name)` | 指定されたキュー接続またはキューを通じてブロードキャストを配信します。 |
 
 <a name="one-off-broadcasts"></a>
 <!-- ## One-off broadcasts -->
@@ -565,11 +588,11 @@ broadcast::private(format!("exports.{export_id}"))
 <!-- ## Queues and transactions -->
 ## Queues and transactions
 
-<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast, such as for an invalid `REVERB_APP_SECRET`, the job fails immediately with Reverb's error message. Inside a [database transaction](events.md#database-transactions), the broadcast waits until the transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data. -->
-イベントをディスパッチするとチャネルとペイロードを準備し、発行用ジョブをキューに入れます。Reverb に一時的に接続できなければ自動再試行します。`REVERB_APP_SECRET` の不正などで拒否されると、そのエラーメッセージとともに即座に失敗します。[database transaction](events.md#database-transactions) 内ではコミットまで待ち、ロールバック時は破棄するため、ブラウザーは取り消したデータの更新を受け取りません。
+<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast (for example, due to an invalid `REVERB_APP_SECRET`), the job fails immediately with Reverb's error message. Inside a [database transaction](events.md#database-transactions), the broadcast waits until the transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data. -->
+ブロードキャストイベントをディスパッチすると、チャネルとペイロードが準備され、それらを配信するためのジョブがキューに追加されます。Reverb に一時的に接続できない場合、ジョブは自動的に再試行されます。Reverb がブロードキャストを拒否した場合（たとえば、`REVERB_APP_SECRET` が無効な場合）、ジョブは Reverb のエラーメッセージとともに即座に失敗します。[database transaction](events.md#database-transactions) 内では、ブロードキャストはトランザクションがコミットされるまで待機し、ロールバックされると破棄されるため、ロールバックされたデータの更新がブラウザに届くことはありません。
 
 <!-- To publish without using the queue, add `immediately` to the `broadcast` attribute. Dispatching then publishes right away and returns any Reverb error directly. Inside a transaction, the broadcast still waits for the commit, and `db::transaction` returns any publish failure as an `AfterCommitError`: -->
-キューを使わず発行するには `broadcast` 属性へ `immediately` を追加します。即時発行し、Reverb のエラーを直接返します。トランザクション内では引き続きコミットを待ち、`db::transaction` は発行失敗を `AfterCommitError` として返します。
+キューを使用せずに配信するには、`broadcast` 属性に `immediately` を追加します。これにより、ディスパッチ時に即座に配信され、Reverb のエラーが発生した場合はそのエラーが直接返されます。トランザクション内では、ブロードキャストは引き続きコミットを待機し、配信に失敗すると、`db::transaction` はその失敗を `AfterCommitError` として返します:
 
 ```rust
 use laravel::event::Event;

@@ -16,14 +16,18 @@
 <!-- ## Meet Laravel -->
 ## Meet Laravel
 
+<!--
 > [!WARNING]
-> Go版Laravelは現在ベータ版です。1.0より前のリリースでは、APIや設定に互換性を損なう変更が入ることがあります。
+> Laravel for Go is currently in beta. Releases before 1.0 may include breaking changes to APIs and configuration.
+-->
+> [!WARNING]
+> Laravel for Goは現在ベータ版です。1.0より前のリリースには、APIや設定に対する破壊的変更が含まれる可能性があります。
 
 <!-- Laravel for Go is a full-stack web application framework. It includes the routing, middleware, sessions, database tools, queues, and testing helpers that every web application needs, so you can spend your time on what your application does. -->
-Go版LaravelはフルスタックのWebアプリケーションフレームワークです。Webアプリケーションに必要なルーティング、ミドルウェア、セッション、データベースツール、キュー、テストヘルパーを備えているため、アプリケーションの機能開発に集中できます。
+Laravel for GoはフルスタックのWebアプリケーションフレームワークです。あらゆるWebアプリケーションに必要なルーティング、ミドルウェア、セッション、データベースツール、キュー、テストヘルパーを備えているため、アプリケーションの機能の開発に時間を使えます。
 
-<!-- Laravel is built on Go's standard `net/http` package, which gives it a solid foundation: each request runs in its own goroutine, so a request waiting on the database or another service never holds up the rest. Your application is an `http.Handler`, each request embeds the standard `*http.Request`, and you may use the [handlers](handlers.md#standard-handlers) and [middleware](middleware.md#standard-middleware) that other Go libraries provide. On that foundation, Laravel adds a variety of full-stack features for building ambitious applications, from authentication and validation to queues, mail, notifications, and broadcasting. -->
-LaravelはGoの標準`net/http`パッケージを基盤とします。個々のリクエストが独立したゴルーチンで実行されるため、あるリクエストがデータベースや別のサービスの応答を待っていても、ほかの処理は進みます。アプリケーションは`http.Handler`であり、それぞれのリクエストには標準の`*http.Request`が埋め込まれています。ほかのGoライブラリが提供する[handlers](handlers.md#standard-handlers)や[middleware](middleware.md#standard-middleware)も利用できます。この基盤の上に、認証やバリデーションからキュー、メール、通知、ブロードキャストまで、本格的なアプリケーション開発に必要なフルスタックの機能を提供します。
+<!-- Laravel is built directly on Go's standard `net/http` package. Your application is an `http.Handler`, each request embeds the standard `*http.Request`, and you can use standard [handlers](handlers.md#standard-handlers) and [middleware](middleware.md#standard-middleware) from the rest of the Go ecosystem. On top of `net/http`, Laravel provides the full-stack features you need to build ambitious applications, from authentication and validation to queues, mail, notifications, and broadcasting. -->
+Laravelは、Goの標準`net/http`パッケージ上に直接構築されています。アプリケーションは`http.Handler`であり、各リクエストには標準の`*http.Request`が埋め込まれています。また、Goエコシステムのほかの標準[handlers](handlers.md#standard-handlers)や[middleware](middleware.md#standard-middleware)を使用できます。Laravelは`net/http`を基盤として、認証やバリデーションからキュー、メール、通知、ブロードキャストまで、意欲的なアプリケーションの構築に必要なフルスタックの機能を提供します。
 
 <a name="creating-an-application"></a>
 <!-- ## Creating an application -->
@@ -96,8 +100,12 @@ CLIはアプリケーションの暗号鍵も生成し、`.env`の`APP_KEY`に�
 <!-- Your `.env` file holds the settings that change between your machine and your servers, such as database URLs and API keys. Since it holds your secrets, don't commit it to source control. To learn more about `.env` and the settings Laravel reads from it, check out the [configuration guide](configuration.md). -->
 `.env`ファイルには、データベースのURLやAPIキーなど、開発用のコンピューターとサーバーとで異なる設定が入ります。秘密情報を含むため、バージョン管理にコミットしないでください。`.env`と、そこからLaravelが読み取る設定については、[configuration guide](configuration.md)を参照してください。
 
+<!--
 > [!NOTE]
-> プロジェクトの名前にかかわらず、アプリケーションのGoモジュール名は常に`app`です。自作パッケージのインポートパスは`app/`で始まります。たとえば`app/models`です。
+> Your application's Go module is always named `app`, whatever you call your project, so imports of your own packages start with `app/`, such as `app/models`.
+-->
+> [!NOTE]
+> プロジェクトにどのような名前を付けても、アプリケーションのGoモジュール名は常に`app`となるため、独自のパッケージのインポートは、`app/models`のように`app/`で始まります。
 
 <a name="databases-and-migrations"></a>
 <!-- ### Databases and migrations -->
@@ -110,8 +118,12 @@ CLIはアプリケーションの暗号鍵も生成し、`.env`の`APP_KEY`に�
 DATABASE_URL=postgres://postgres@127.0.0.1/laravel
 ```
 
+<!--
 > [!NOTE]
-> ローカルにPostgreSQLがまだない場合、[DBngin](https://dbngin.com/)（macOSとWindows）や[Postgres.app](https://postgresapp.com/)（macOS）を使うと、数回のクリックでローカルのPostgreSQLサーバーを起動できます。
+> If you don't have PostgreSQL installed locally yet, [DBngin](https://dbngin.com/) (macOS and Windows) and [Postgres.app](https://postgresapp.com/) (macOS) let you start a local PostgreSQL server in a few clicks.
+-->
+> [!NOTE]
+> PostgreSQLをまだローカルにインストールしていない場合は、[DBngin](https://dbngin.com/)（macOSおよびWindows）や[Postgres.app](https://postgresapp.com/)（macOS）を使うと、数回のクリックでローカルのPostgreSQLサーバーを起動できます。
 
 <!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, and queue tables: -->
 PostgreSQLサーバーのユーザー名、パスワード、ポートが異なる場合は、このURLを変更してください。設定の詳細はデータベースガイドの[configuration](database.md#configuration)を参照してください。次に、アプリケーションのディレクトリから[migrations](migrations.md)を実行し、`users`、`sessions`、キューのテーブルを作成します。
@@ -189,8 +201,12 @@ Inertiaの[server-side rendering](inertia.md#server-side-rendering)を使用す�
 <!-- When you're ready to put your application on a server, the [deployment guide](deployment.md) walks you through building, configuring, and running it in production. -->
 アプリケーションをサーバーにデプロイする際は、[deployment guide](deployment.md)を参照してください。本番環境でのビルド、設定、実行の手順を解説しています。
 
+<!--
 > [!WARNING]
-> デプロイする前に、`APP_ENV`が`production`、`APP_DEBUG`が`false`であることを確認してください。デバッグモードでは、サーバーエラーのページでエラーメッセージやパニック時のスタックトレースを誰でも閲覧できます。
+> Before you deploy, check that `APP_ENV` is `production` and `APP_DEBUG` is `false`. With debug mode on, a server error's page shows the error's message and a panic's stack trace, for anyone to see.
+-->
+> [!WARNING]
+> デプロイする前に、`APP_ENV`が`production`であり、`APP_DEBUG`が`false`であることを確認してください。デバッグモードが有効な場合、サーバーエラーのページにはエラーメッセージとパニックのスタックトレースが表示され、誰でも閲覧できます。
 
 <a name="health-checks"></a>
 <!-- ### Health checks -->

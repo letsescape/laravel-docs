@@ -40,7 +40,7 @@ Laravel reads these environment variables when configuring logging:
 | --- | --- | --- |
 | `LOG_LEVEL`, or `RUST_LOG` | The [level](#log-levels) of messages to write | `info` |
 | `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
-| `LOG_CHANNEL` | The [channels](#channels) to write to, such as `stderr,daily` | `stderr` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
 | `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
 | `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
 
@@ -66,7 +66,7 @@ The `text` format writes one human-readable line per message, making it easy to 
 LOG_FORMAT=json
 ```
 
-Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own, such as `request` or `job`, so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability:
+Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own (`request`, `job`, and so on) so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability:
 
 ```json
 {
@@ -86,7 +86,7 @@ Each JSON log entry is written on a single line. It starts with the entry's `tim
 }
 ```
 
-A command, scheduled task, tick, job, or workflow names itself with `name`, such as `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`.
+A command, scheduled task, tick, job, or workflow names itself with `name`, for example `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`.
 
 <a name="channels"></a>
 ### Channels
@@ -97,7 +97,7 @@ Channels control where Laravel writes your logs:
 | --- | --- |
 | `stderr` | Standard error, where process managers and containers collect logs. The default. |
 | `stdout` | Standard output. |
-| `daily` | A daily rotating file in `storage/logs`, such as `laravel.2026-10-04.log`. |
+| `daily` | A daily rotating file in `storage/logs` (for example, `laravel.2026-10-04.log`). |
 
 To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`.
 
@@ -153,7 +153,7 @@ Each message automatically includes the [context](#request-context) of the activ
 <a name="structured-fields"></a>
 ### Structured fields
 
-When a log message refers to a specific record such as a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes:
+When a log message refers to a specific record, like a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes:
 
 ```rust
 use laravel::model::update;
@@ -179,7 +179,7 @@ In `text` format, the fields appear after the message. In `json` format, each fi
 INFO request{id=4bf92f… method=POST path=/posts/42/publish route=/posts/{post}/publish}: app::http::handlers::posts: Post published post.id=42 user.id=7
 ```
 
-Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types such as `Timestamp` won't compile:
+Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types like `Timestamp` won't compile:
 
 ```rust
 tracing::warn!(%user.email, ?user.email_verified_at, "The welcome email bounced");
@@ -247,7 +247,7 @@ In `json` format, the error's type, location, and causes are under the entry's `
 {"time": "2026-11-25T15:02:58.476885Z", "level": "error", "message": "the report couldn't be read", "target": "laravel::errors", "error": {"type": "core::io::error::Error", "location": "src/http/handlers/reports.rs:42:31", "causes": ["No such file or directory (os error 2)"]}, "request": {"id": "4bf92f…", "method": "GET", "path": "/reports", "route": "/reports"}}
 ```
 
-The error handler only logs `5xx` failures. Client errors such as `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type).
+The error handler only logs `5xx` failures. Client errors like `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type).
 
 <a name="framework-log-lines"></a>
 ## Framework log lines

@@ -170,8 +170,12 @@ cargo clean --release
 cargo clean
 ```
 
+<!--
 > [!WARNING]
-> `.cargo/config.toml`에서 `build-dir`가 `~/.cargo/build/laravel-rust`를 가리키므로, 플래그 없이 `cargo clean`을 실행하면 컴퓨터에 있는 모든 Laravel 애플리케이션의 공유 빌드 캐시가 삭제됩니다. 이후 어떤 애플리케이션을 빌드하든 의존성을 처음부터 다시 컴파일합니다. 현재 프로젝트만 정리하려면 `cargo clean --workspace`를 사용하세요.
+> Because `.cargo/config.toml` points `build-dir` at `~/.cargo/build/laravel-rust`, running `cargo clean` with no flags deletes the shared build cache for every Laravel application on your machine. The next build of any application will recompile its dependencies from scratch. Use `cargo clean --workspace` when you only want to clean your current project.
+-->
+> [!WARNING]
+> `.cargo/config.toml`에서 `build-dir`이(가) `~/.cargo/build/laravel-rust`을(를) 가리키도록 설정하므로, 플래그 없이 `cargo clean`을(를) 실행하면 컴퓨터에 있는 모든 Laravel 애플리케이션의 공유 빌드 캐시가 삭제됩니다. 이후 어떤 애플리케이션이든 다음에 빌드할 때는 의존성을 처음부터 다시 컴파일합니다. 현재 프로젝트만 정리하려면 `cargo clean --workspace`을(를) 사용하세요.
 
 <a name="keeping-cargo-caches-lean"></a>
 <!-- ### Keeping Cargo caches lean -->
@@ -205,12 +209,12 @@ Laravel의 예측 가능한 디렉터리 구조, 강력한 정적 타입, 내장
 ### Project instructions and skills
 
 <!-- At the root of every new application, you'll find two instruction files and a `.agents/skills/` directory: -->
-새 애플리케이션의 루트에는 지침 파일 두 개와 `.agents/skills/` 디렉터리가 있습니다.
+새로 생성한 모든 애플리케이션의 루트에는 두 개의 지침 파일과 `.agents/skills/` 디렉터리가 있습니다:
 
 <!--
 - `AGENTS.md` gives coding agents a concise overview of your application's layout, verification commands, and conventions, including resource-oriented handlers, testing practices, and where new code belongs.
 - `CLAUDE.md` imports `@AGENTS.md`, so tools that look for either file read the same instructions.
-- `.agents/skills/` holds seven [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
+- `.agents/skills/` holds eight [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
     - `writing-laravel-rust-apps` helps agents locate the installed framework docs, organize code by domain, write lean CRUD handlers and sub-resources, extract reusable action functions under `src/actions/`, and follow Laravel for Rust idioms.
     - `database-and-models` covers `#[model]` structs, typed column queries, eager-loaded relationships, forward-only migrations, framework table macros, and keeping each model's policy and factory in the same file.
     - `validation-and-input` covers typed body validation (`Valid<T>` and `#[laravel::input]`), lenient query structs (`Query<T>` and `#[laravel::query]`), required authorization attributes, and custom validation rules.
@@ -218,20 +222,22 @@ Laravel의 예측 가능한 디렉터리 구조, 강력한 정적 타입, 내장
     - `queues-and-workflows` covers choosing between tasks, queued jobs, durable workflows, and events/listeners, declaring modules so attributes are discovered, deterministic workflow steps, and thin scheduled callbacks.
     - `testing-laravel-rust-apps` guides agents through writing HTTP feature tests under `tests/`, using `refresh_database` and model factories, faking subsystems, and testing jobs, listeners, and scheduled logic directly.
     - `inertia-frontend` guides agents through building Inertia v3, React, TypeScript, and Tailwind CSS v4 pages, forms, shared props, and Vite Plus assets.
+    - `upgrading-laravel-rust` guides agents through upgrading `laravel-rust`, reading the new release's bundled `docs/upgrade.md`, applying applicable breaking-change migrations, and verifying clippy and tests.
 -->
-- `AGENTS.md`는 리소스 중심 핸들러, 테스트 관행, 새 코드의 위치를 포함해 애플리케이션 구조, 검증 명령어, 규칙을 코딩 에이전트에 간결하게 알려 줍니다.
-- `CLAUDE.md`는 `@AGENTS.md`를 가져오므로 어느 파일을 찾는 도구든 동일한 지침을 읽습니다.
-- `.agents/skills/`에는 애플리케이션의 특정 영역에서 작업할 때 필요에 따라 불러오는 일곱 가지 [Agent Skills](https://agentskills.io)가 있습니다.
-    - `writing-laravel-rust-apps`는 설치된 프레임워크 문서 찾기, 도메인별 코드 구성, 간결한 CRUD 핸들러와 하위 리소스 작성, `src/actions/` 아래의 재사용 가능한 액션 함수 추출, Rust용 Laravel 관용 표현 준수를 돕습니다.
-    - `database-and-models`는 `#[model]` 구조체, 타입이 있는 컬럼 쿼리, 즉시 로딩한 연관관계, 전진 전용 마이그레이션, 프레임워크 테이블 매크로, 모델의 폴리시과 팩토리를 같은 파일에 두는 방식을 다룹니다.
-    - `validation-and-input`은 타입이 있는 본문 검증(`Valid<T>`와 `#[laravel::input]`), 관대한 쿼리 구조체(`Query<T>`와 `#[laravel::query]`), 필수 인가 속성, 사용자 정의 검증 규칙을 다룹니다.
-    - `auth-and-authorization`은 `Authenticatable` 사용자, `#[laravel::auth::page(...)]` 라우트, `Authenticated<User>`, `#[policy]` 구조체, 컴파일 시 검사하는 `user.authorize(...)` 검사를 다룹니다.
-    - `queues-and-workflows`는 태스크·큐 잡·영속 워크플로·이벤트/리스너의 선택, 속성을 발견할 수 있게 하는 모듈 선언, 결정적 워크플로 단계, 간결한 예약 콜백을 다룹니다.
-    - `testing-laravel-rust-apps`는 `tests/` 아래의 HTTP 기능 테스트 작성, `refresh_database`와 모델 팩토리 사용, 하위 시스템 fake, 잡·리스너·예약 로직의 직접 테스트를 안내합니다.
-    - `inertia-frontend`는 Inertia v3, React, TypeScript, Tailwind CSS v4 페이지와 폼, 공유 props, Vite Plus 자산을 만드는 방법을 안내합니다.
+- `AGENTS.md`은(는) 코딩 에이전트에게 애플리케이션의 구조, 검증 명령어, 규칙을 간결하게 설명하며, 리소스 중심 핸들러, 테스트 방식, 새 코드를 배치할 위치 등을 포함합니다.
+- `CLAUDE.md`은(는) `@AGENTS.md`을(를) 가져오므로, 두 파일 중 어느 것을 찾는 도구든 동일한 지침을 읽습니다.
+- `.agents/skills/`에는 에이전트가 애플리케이션의 특정 영역에서 작업할 때 필요에 따라 로드하는 8개의 [Agent Skills](https://agentskills.io)이(가) 있습니다:
+    - `writing-laravel-rust-apps`은(는) 에이전트가 설치된 프레임워크 문서를 찾고, 도메인별로 코드를 구성하고, 간결한 CRUD 핸들러와 하위 리소스를 작성하고, 재사용 가능한 액션 함수를 `src/actions/` 아래에 추출하고, Laravel for Rust의 관용적인 패턴을 따르도록 돕습니다.
+    - `database-and-models`은(는) `#[model]` 구조체, 타입이 지정된 컬럼 쿼리, 즉시 로딩된 관계, 순방향 전용 마이그레이션, 프레임워크 테이블 매크로, 각 모델의 정책과 팩토리를 같은 파일에 두는 방식을 다룹니다.
+    - `validation-and-input`은(는) 타입이 지정된 본문 유효성 검사(`Valid<T>` 및 `#[laravel::input]`), 엄격하지 않은 쿼리 구조체(`Query<T>` 및 `#[laravel::query]`), 필수 인가 속성, 사용자 정의 유효성 검사 규칙을 다룹니다.
+    - `auth-and-authorization`은(는) `Authenticatable` 사용자, `#[laravel::auth::page(...)]` 라우트, `Authenticated<User>`, `#[policy]` 구조체, 컴파일 시점에 검증되는 `user.authorize(...)` 검사를 다룹니다.
+    - `queues-and-workflows`은(는) 태스크, 대기열 작업, 내구성 있는 워크플로, 이벤트/리스너 중에서 선택하는 방법, 속성이 발견되도록 모듈을 선언하는 방법, 결정론적 워크플로 단계, 간결한 예약 콜백을 다룹니다.
+    - `testing-laravel-rust-apps`은(는) 에이전트가 `tests/` 아래에 HTTP 기능 테스트를 작성하고, `refresh_database` 및 모델 팩토리를 사용하고, 하위 시스템을 가짜 구현으로 대체하고, 작업, 리스너, 예약된 로직을 직접 테스트하도록 안내합니다.
+    - `inertia-frontend`은(는) 에이전트가 Inertia v3, React, TypeScript, Tailwind CSS v4 페이지, 폼, 공유 props, Vite Plus 에셋을 구축하도록 안내합니다.
+    - `upgrading-laravel-rust`은(는) 에이전트가 `laravel-rust`을(를) 업그레이드하고, 새 릴리스에 포함된 `docs/upgrade.md`을(를) 읽고, 해당하는 호환성 파괴 변경 사항에 대한 마이그레이션을 적용하고, clippy와 테스트를 통해 검증하도록 안내합니다.
 
 <!-- Update `AGENTS.md` and `.agents/skills/` as your application grows. Add notes about your domain terminology, custom services, and internal conventions so every agent session follows your team's patterns. -->
-애플리케이션이 성장하면 `AGENTS.md`와 `.agents/skills/`를 업데이트하세요. 도메인 용어, 사용자 정의 서비스, 내부 규칙에 관한 내용을 추가하면 모든 에이전트 세션이 팀의 패턴을 따를 수 있습니다.
+애플리케이션이 성장함에 따라 `AGENTS.md` 및 `.agents/skills/`을(를) 업데이트하세요. 모든 에이전트 세션이 팀의 패턴을 따르도록 도메인 용어, 사용자 정의 서비스, 내부 규칙에 관한 설명을 추가하세요.
 
 <a name="version-matched-framework-documentation"></a>
 <!-- ### Version-matched framework documentation -->

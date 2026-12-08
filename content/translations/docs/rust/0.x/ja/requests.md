@@ -95,10 +95,10 @@ if request.resembles("admin/*") {
 ```
 
 <!-- If your application runs behind a load balancer, `ip`, `host`, and `is_secure` describe the load balancer's request to your application, not the client's original request. Once you [trust the load balancer as a proxy](middleware.md#trusting-proxies), they describe the client's request instead. -->
-ロードバランサーの背後で動作する場合、`ip`、`host`、`is_secure` はクライアントの元のリクエストではなく、ロードバランサーから届いたリクエストを表します。ロードバランサーを信頼するプロキシに設定すると（[trust the load balancer as a proxy](middleware.md#trusting-proxies)）、クライアントのリクエストを表すようになります。
+アプリケーションがロードバランサーの背後で動作している場合、`ip`、`host`、`is_secure` は、クライアントの元のリクエストではなく、ロードバランサーからアプリケーションへのリクエストを表します。[trust the load balancer as a proxy](middleware.md#trusting-proxies)と、これらは代わりにクライアントのリクエストを表すようになります。
 
-<!-- Sometimes you'll want to link to the current page with a different query string, such as for sorting a list or moving between pages. Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`: -->
-一覧の並べ替えやページ移動など、異なるクエリ文字列で現在のページにリンクしたい場合があります。パラメータの追加、置換には `full_url_with_query`、削除には `full_url_without_query` を使います。たとえば `https://example.com/users?page=2` では次のようになります。
+<!-- Sometimes you'll want to link to the current page with a different query string (for sorting a list or moving between pages, for example). Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`: -->
+別のクエリ文字列で現在のページにリンクしたい場合があります（たとえば、リストの並べ替えやページ間の移動など）。クエリパラメーターを追加または置換するには `full_url_with_query` を、削除するには `full_url_without_query` を使用します。たとえば、`https://example.com/users?page=2` では次のようになります。
 
 ```rust
 // "https://example.com/users?page=2&sort=name"
@@ -106,23 +106,23 @@ request.full_url_with_query([("sort", "name")]);
 request.full_url_without_query(["page"]);        // "https://example.com/users"
 ```
 
-<!-- To learn more about reading a route parameter or checking which route matched the request, such as in a middleware, check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route). -->
-ルートパラメータの読み取りや、ミドルウェアなどで一致したルートを確認する方法は、ルーティングガイドの [accessing the current route](routing.md#accessing-the-current-route) を参照してください。
+<!-- To learn more about reading a route parameter or checking which route matched the request (for example, in a middleware), check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route). -->
+ルートパラメーターの読み取りや、リクエストにマッチしたルートの確認（たとえば、ミドルウェア内で行う場合）について詳しくは、ルーティングガイドの [accessing the current route](routing.md#accessing-the-current-route) のセクションを参照してください。
 
 <a name="request-headers"></a>
 <!-- ## Request headers -->
 ## Request headers
 
-<!-- To read a header the client sent, such as the `User-Agent` of the browser that made the request, use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header: -->
-ブラウザーの `User-Agent` などクライアントが送ったヘッダーを読むには `header` を使います。ヘッダーがなければ `None` を返します。トークン認証のAPIでは、`bearer_token` で `Authorization: Bearer` ヘッダーのトークンを取得できます。
+<!-- To read a header the client sent (like the `User-Agent` of the browser that made the request), use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header: -->
+クライアントが送信したヘッダー（リクエストを送信したブラウザーの `User-Agent` など）を読み取るには、`header` を使用します。クライアントがそのヘッダーを送信しなかった場合は、`None` を返します。API がトークンでクライアントを認証する場合、`bearer_token` は `Authorization: Bearer` ヘッダーからトークンを読み取ります。
 
 ```rust
 let agent = request.header("user-agent"); // Option<&str>
 let token = request.bearer_token();       // Option<&str>
 ```
 
-<!-- Sometimes you'll need every header the client sent, such as to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values: -->
-Webhook連携の設定中にプロバイダーからの内容を記録するなど、すべてのヘッダーが必要な場合は、リクエストの `HeaderMap` を返す `headers` を使います。マップを反復して各ヘッダーの名前と値を読めます。値にテキスト以外のバイトが含まれる場合があるため、その場合に失敗する `to_str` で変換してください。
+<!-- Sometimes you'll need every header the client sent, for example to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values: -->
+クライアントが送信したすべてのヘッダーが必要になる場合があります。たとえば、Webhook プロバイダーとの連携を設定している間に、プロバイダーから送信される内容をログに記録する場合です。その場合は、リクエストの `HeaderMap` を返す `headers` を使用します。マップをループ処理して、各ヘッダーの名前と値を読み取れます。ヘッダーの値にはテキストではないバイトが含まれることがあるため、`to_str` で変換してください。この変換は、そのような値に対しては失敗します。
 
 ```rust
 for (name, value) in request.headers() {
@@ -134,8 +134,8 @@ for (name, value) in request.headers() {
 }
 ```
 
-<!-- The map may also hold several values for one header name, such as when a client sends an `Accept` header more than once. To read all of them, use `get_all`: -->
-クライアントが `Accept` を複数回送る場合など、同じヘッダー名に複数の値があることもあります。すべて読むには `get_all` を使ってください。
+<!-- The map may also hold several values for one header name (for example, when a client sends an `Accept` header more than once). To read all of them, use `get_all`: -->
+マップには、1 つのヘッダー名に対して複数の値が格納されることもあります（たとえば、クライアントが `Accept` ヘッダーを複数回送信した場合）。それらをすべて読み取るには、`get_all` を使用します。
 
 ```rust
 for value in request.headers().get_all("accept") {
@@ -178,8 +178,8 @@ pub async fn show(request: Request) -> Response {
 }
 ```
 
-<!-- If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON, such as for an API client that sends `Accept: application/json`. For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
-JSONを希望するかだけ確認するには `wants_json` を使います。`Accept: application/json` を送るAPIクライアントなど、最も優先する型がJSONなら `true` を返します。次の例ではAPIクライアントに投稿をJSONで、それ以外にはページとして返します。
+<!-- If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON (like an API client that sends `Accept: application/json`). For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
+クライアントが JSON を求めているかどうかだけを知りたい場合は、`wants_json` を使用します。クライアントが最も優先する型が JSON の場合（`Accept: application/json` を送信する API クライアントなど）、`true` を返します。たとえば、このハンドラーは API クライアントには投稿を JSON として返し、それ以外にはページとして返します。
 
 ```rust
 use laravel::prelude::*;
@@ -210,8 +210,8 @@ if !request.prefetch() {
 <!-- ## Cookies -->
 ## Cookies
 
-<!-- To read a cookie the browser sent, such as the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`: -->
-選択したカラーテーマなど、ブラウザーからのCookieを読むには `cookie` を使います。`web` グループではLaravelがCookieを暗号化するため、`cookie` は復号した値を返します。ブラウザーが値を変更していた場合、`cookie` は `None` を返します。
+<!-- To read a cookie the browser sent, like the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`: -->
+ユーザーが選択したカラーテーマなど、ブラウザーが送信した Cookie を読み取るには、`cookie` を使用します。`web` グループ内のルートでは、Laravel が Cookie を暗号化するため、`cookie` は復号された値を返します。ブラウザーが Cookie の値を変更した場合、`cookie` は `None` を返します。
 
 ```rust
 let theme = request.cookie("theme"); // Option<String>
@@ -251,24 +251,24 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, such as turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`. -->
-HTMLフォームを読む際、`parse` はテキストを構造体の型へ自動変換します。`age=42` は `u32` に、選択したチェックボックスの `"on"` は `true` になります。未選択のチェックボックスは送信されないため、`bool` フィールドに `#[serde(default)]` を付けて `false` を既定値にします。省略や `null` を許すフィールドは `Option` で包んでください。
+<!-- When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`. -->
+HTMLフォームの送信データを読み取る際、`parse` はテキストフィールドを構造体で指定された型に自動的に変換します。たとえば、`age=42` を `u32` に、チェックされたチェックボックスの `"on"` 値を `true` に変換します。ブラウザーはチェックされていないチェックボックスをフォームの送信データから省略するため、チェックボックスの `bool` フィールドには `#[serde(default)]` を付けて、デフォルト値が `false` になるようにしてください。省略される場合や `null` になる場合がある任意のフィールドでは、フィールドの型を `Option` でラップしてください。
 
 <!-- Nested form fields deserialize into nested structs and lists, as JSON objects and arrays do. So `address[city]` fills the `city` field of an `address` struct, and `items[0][sku]` fills the `sku` of the first item in an `items` list. -->
-ネストしたフォームフィールドは、JSONのオブジェクトや配列と同様、ネストした構造体やリストに変換されます。`address[city]` は `address` 構造体の `city` を、`items[0][sku]` は `items` リストの先頭要素の `sku` を埋めます。
+ネストされたフォームフィールドは、JSONオブジェクトや配列と同様に、ネストされた構造体やリストにデシリアライズされます。そのため、`address[city]` は `address` 構造体の `city` フィールドに値を設定し、`items[0][sku]` は `items` リストの最初の要素の `sku` に値を設定します。
 
-<!-- If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message such as "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels). -->
-入力が型に合わないと `parse` は [`InvalidInput`](errors.md#invalid-input) で失敗し、不正な各フィールドを "The email field is required." などのメッセージで示します。Laravelはバリデーション失敗時と同様、ブラウザーをフォームへ戻し、他のクライアントには `422` を返します。メッセージはLaravelのルールと同じ英語です。変更や分かりやすいフィールド名の指定には `Valid<T>` を使ってください。詳細は [custom messages and labels](validation.md#custom-messages-and-labels) を参照してください。
+<!-- If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message like "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels). -->
+入力が指定した型に適合しない場合、`parse` は [`InvalidInput`](errors.md#invalid-input) エラーで失敗します。このエラーは、「emailフィールドは必須です。」のようなメッセージで、問題のあるすべてのフィールドを示します。Laravelはこのエラーに対して、バリデーションの失敗時と同じように応答します。ブラウザーをフォームにリダイレクトして戻し、その他のクライアントには `422` レスポンスを返します。これらは、Laravelのバリデーションルールで使用されるものと同じ英語のメッセージです。メッセージを変更したり、フィールドによりわかりやすい名前を付けたりするには、代わりに `Valid<T>` を使用してください。詳しくは、バリデーションガイドの [custom messages and labels](validation.md#custom-messages-and-labels) のセクションを参照してください。
 
 <!-- Laravel's default middleware trim whitespace from every input value except passwords, and turn empty strings into `null`. They do this for the query string and the body alike. To learn more about turning either one off or exempting a field, check out the middleware guide's section on [customizing the defaults](middleware.md#customizing-the-defaults). -->
-Laravelの標準ミドルウェアはパスワード以外の入力値の前後空白を除き、空文字を `null` にします。クエリ文字列と本文の両方が対象です。無効化やフィールドの除外は [customizing the defaults](middleware.md#customizing-the-defaults) を参照してください。
+Laravelのデフォルトのミドルウェアは、パスワードを除くすべての入力値から前後の空白を取り除き、空文字列を `null` に変換します。これはクエリ文字列とボディの両方に適用されます。どちらかを無効にする方法や、フィールドを対象外にする方法について詳しくは、ミドルウェアガイドの [customizing the defaults](middleware.md#customizing-the-defaults) のセクションを参照してください。
 
 <a name="query-string-input"></a>
 <!-- ### Query string input -->
 ### Query string input
 
-<!-- A search or listing page usually reads its filters from the query string, such as `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
-検索や一覧ページでは通常、`/products?status=archived&max_price=50` のようにクエリ文字列から条件を読みます。構造体に `#[laravel::query]` を付け、ハンドラーで `Query<T>` を受け取ってください。本文は無視し、クエリだけを読み、日付、列挙型、数値などの型付きフィールドへ変換します。
+<!-- A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
+検索ページや一覧ページでは通常、`/products?status=archived&max_price=50` のようなクエリ文字列からフィルターを読み取ります。構造体に `#[laravel::query]` を付け、ハンドラーで `Query<T>` 引数を受け取ってください。これはクエリ文字列のみを読み取り、リクエストにボディがあっても無視し、テキストを日付、列挙型、数値、その他の型付きフィールドに解析します。
 
 ```rust
 use laravel::prelude::*;
@@ -302,11 +302,11 @@ pub async fn index(Query(filters): Query<ProductFilters>) -> String {
 }
 ```
 
-<!-- `#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, such as `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`. -->
-`#[laravel::query]` は代替値があるフィールド（`Option<T>`、`#[default]`、`#[default = value]`）を寛容に扱います。空の検索フォーム（`?q=&page=`）や古いブックマーク（`?status=deleted&page=abc`）でも、ページを失敗させず不正な値を破棄し、`None` や既定値を使います。`#[validate(..)]` ルールも追加でき、上の `#[validate(min_value(1))]` では `?page=0` が `1` にフォールバックします。
+<!-- `#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, like `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`. -->
+`#[laravel::query]` は、フォールバック（`Option<T>`、`#[default]`、または `#[default = value]`）があるすべてのフィールドを寛容に処理します。ユーザーが空の検索フォーム（`?q=&page=`）を送信した場合や、古いブックマーク（`?status=deleted&page=abc`）を開いた場合、Laravelは不正なパラメーターを破棄し、ページをエラーにする代わりに `None` またはフィールドのデフォルト値を使用します。また、上記の `#[validate(min_value(1))]` のような `#[validate(..)]` ルールを付けることで、`?page=0` が `1` にフォールバックするようにできます。
 
 <!-- A field without `Option` or `#[default]` is required, such as `code: String` on an OAuth callback. If a required parameter is missing, blank, or invalid, Laravel returns `400 Bad Request` with an [`InvalidInput`](errors.md#invalid-input) error. On a route in the `web` group, a browser receives an HTML error page rather than a redirect. Requests that expect JSON and all requests to routes in the `api` group receive a JSON response that lists each field's errors. -->
-OAuthコールバックの `code: String` のように `Option` や `#[default]` のないフィールドは必須です。欠落、空、不正な値の場合、Laravelは [`InvalidInput`](errors.md#invalid-input) エラーと `400 Bad Request` を返します。`web` グループのブラウザーにはリダイレクトではなくHTMLエラーページを返します。JSONを期待するリクエストと `api` グループの全リクエストには、フィールドごとのエラー一覧をJSONで返します。
+`Option` も `#[default]` もないフィールドは、OAuthコールバックの `code: String` のように必須となります。必須パラメーターが欠落している、空である、または無効である場合、Laravelは [`InvalidInput`](errors.md#invalid-input) エラーとともに `400 Bad Request` を返します。`web` グループのルートでは、ブラウザーはリダイレクトの代わりにHTMLエラーページを受け取ります。JSONを期待するリクエストと、`api` グループのルートへのすべてのリクエストは、各フィールドのエラーを一覧にしたJSONレスポンスを受け取ります。
 
 <!-- Because `Query<T>` doesn't read the request body, it may appear in any position in your handler's arguments, including before `Valid<T>` or `Request`. When your handler already takes `Request`, you may also call `request.query::<ProductFilters>().await?` directly. -->
 `Query<T>` は本文を読まないため、`Valid<T>` や `Request` の前を含む任意の位置に置けます。すでに `Request` がある場合は `request.query::<ProductFilters>().await?` を直接呼ぶこともできます。
@@ -315,8 +315,8 @@ OAuthコールバックの `code: String` のように `Option` や `#[default]`
 <!-- ### The raw body and JSON -->
 ### The raw body and JSON
 
-<!-- `Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value, such as `[{"sku": "A"}]`. To deserialize the JSON body directly into a list or a single value, use `request.json()` instead: -->
-`Valid<T>` と `request.parse()` は名前付きフィールドだけを読むため、`[{"sku": "A"}]` のようにトップレベルが配列や単一値のJSONは読めません。直接リストや単一値へ変換するには `request.json()` を使います。
+<!-- `Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value (`[{"sku": "A"}]`). To deserialize the JSON body directly into a list or a single value, use `request.json()` instead: -->
+`Valid<T>` と `request.parse()` は名前付きフィールドのみを読み取るため、最上位が配列または単一の値（`[{"sku": "A"}]`）であるJSONボディは読み取れません。JSONボディをリストまたは単一の値に直接デシリアライズするには、代わりに `request.json()` を使用してください。
 
 ```rust
 use laravel::prelude::*;
@@ -336,11 +336,11 @@ pub async fn import(request: Request) -> laravel::Result<String> {
 }
 ```
 
-<!-- If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field, such as "The 1.sku field is required." for a second item with no `sku`. -->
-本文がJSONでなければ `json` は `400` エラーで失敗します。JSONが型に合わなければ `422` とフィールド名を返し、2番目の要素に `sku` がない場合は "The 1.sku field is required." のように示します。
+<!-- If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field (for example, "The 1.sku field is required." for a second item with no `sku`). -->
+本文が JSON でない場合、`json` は `400` エラーで失敗します。JSON が指定した型に適合しない場合は、フィールド名を示す `422` エラーで失敗します（たとえば、2 番目の項目に `sku` がない場合は「1.sku フィールドは必須です。」）。
 
-<!-- Sometimes you need the exact bytes the client sent, such as to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text, such as `{"name":"  Taylor  "}`. For a URL-encoded form, it's the encoded text, such as `name=++Taylor++`. A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory: -->
-StripeのWebhook署名を検証するなど、受信した正確なバイト列が必要なら `content` を使います。Laravelが解析や空白除去を行う前の本文をそのまま返します。JSONなら `{"name":"  Taylor  "}` のようなJSONテキスト、URLエンコード形式なら `name=++Taylor++` のような文字列です。本文がなければ空の値を返します。`multipart/form-data` ではファイルをメモリに保持せずディスクへ保存するため、`content` は `None` を返します。
+<!-- Sometimes you need the exact bytes the client sent, for example to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text (`{"name":"  Taylor  "}`). For a URL-encoded form, it's the encoded text (`name=++Taylor++`). A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory: -->
+Stripe からの Webhook の署名を検証する場合など、クライアントが送信した正確なバイト列が必要になることがあります。その場合は `content` を使用します。これは、Laravel が解析したり空白を取り除いたりする前の、クライアントが送信したとおりの本文を返します。JSON の本文の場合は JSON テキスト（`{"name":"  Taylor  "}`）です。URL エンコードされたフォームの場合は、エンコードされたテキスト（`name=++Taylor++`）です。本文のないリクエストでは空の値が返されます。`multipart/form-data` の本文の場合、`content` は `None` を返します。これは、Laravel が本文をメモリに保持するのではなく、アップロードされたファイルをディスクに保存するためです。
 
 ```rust
 let payload = request.content().or_abort(400)?;
@@ -364,15 +364,19 @@ let name: Option<String> = request.old("name");
 let tags = request.old::<Vec<String>>("tags").unwrap_or_default();
 ```
 
-<!-- To flash input yourself, such as after a check of your own fails, redirect back with the request's input: -->
-独自のチェックに失敗した場合など、入力を自分でフラッシュするには、リクエスト入力を添えて前のページへリダイレクトしてください。
+<!-- To flash input yourself (for example, after a check of your own fails), redirect back with the request's input: -->
+入力を自分でフラッシュするには（たとえば、独自のチェックに失敗した場合）、リクエストの入力を伴って元のページにリダイレクトします。
 
 ```rust
 return Ok(Redirect::back().with_input(&request));
 ```
 
+<!--
 > [!NOTE]
-> [Inertia](inertia.md) を使う場合、以前の入力は不要です。Inertiaフォームがブラウザー内に入力を保持します。
+> If your application uses [Inertia](inertia.md), you don't need old input. Inertia forms keep the user's input in the browser.
+-->
+> [!NOTE]
+> アプリケーションで [Inertia](inertia.md) を使用している場合、以前の入力は必要ありません。Inertia のフォームはユーザーの入力をブラウザに保持します。
 
 <a name="files"></a>
 <!-- ## Files -->
@@ -408,17 +412,17 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 ```
 
 <!-- Use `Option<UploadedFile>` for a file the user may leave out. If the user doesn't choose a file before submitting the form, the field is `None`. For a `multiple` file input named `photos[]`, use `Vec<UploadedFile>`, which holds the files in the order the user chose them. -->
-省略可能なファイルには `Option<UploadedFile>` を使います。選択せず送信すると `None` です。`photos[]` という名前の `multiple` 入力には、選択順にファイルを保持する `Vec<UploadedFile>` を使ってください。
+ユーザーが省略できるファイルには `Option<UploadedFile>` を使用します。ユーザーがファイルを選択せずにフォームを送信した場合、そのフィールドは `None` になります。`photos[]` という名前の `multiple` ファイル入力には `Vec<UploadedFile>` を使用します。これは、ユーザーが選択した順序でファイルを保持します。
 
-<!-- By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own, such as `.middleware(LimitUploads::megabytes(100))`. To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. -->
-アップロードを含むフォームは標準で最大16MB、ファイル数は20個までです。大きなファイルを許可するルートには `.middleware(LimitUploads::megabytes(100))` など独自の [`LimitUploads`](middleware.md#body-size) を設定してください。個数の上限は `SERVER_MAX_FILE_UPLOADS` で変更します。いずれかの上限を超えると、ハンドラー実行前に `413` を返します。
+<!-- By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own (`.middleware(LimitUploads::megabytes(100))`). To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. -->
+デフォルトでは、アップロードを含むフォームのサイズは最大 16 MB で、アップロードできるファイル数は最大 20 個です。ルートがより大きなファイルを受け付ける場合は、そのルート専用の [`LimitUploads`](middleware.md#body-size) ミドルウェアを設定します（`.middleware(LimitUploads::megabytes(100))`）。より多くのファイルを許可するには、`SERVER_MAX_FILE_UPLOADS` 環境変数を設定します。いずれかの制限を超えるフォームには、ハンドラーが実行される前に `413` レスポンスが返されます。
 
 <a name="file-names-types-and-extensions"></a>
 <!-- ### File names, types, and extensions -->
 ### File names, types, and extensions
 
-<!-- An `UploadedFile` tells you about the file the user uploaded, such as its size and type: -->
-`UploadedFile` は、アップロードしたファイルのサイズや型などを提供します。
+<!-- An `UploadedFile` tells you about the file the user uploaded, including its size and type: -->
+`UploadedFile` は、サイズや種類など、ユーザーがアップロードしたファイルに関する情報を提供します。
 
 ```rust
 let name = avatar.client_name();          // "Taylor's photo.PNG"
@@ -427,14 +431,18 @@ let content_type = avatar.content_type(); // Some("image/png")
 let extension = avatar.extension();       // Some("png")
 ```
 
-<!-- Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats, such as CSV and plain text files, don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows. -->
-Laravelはファイル名を信用せず、先頭のバイト列を読んで `content_type` と `extension` を判定します。PNGやPDFなどは識別可能なシグネチャで始まります。CSVやプレーンテキストにはシグネチャがなく、両メソッドは `None` を返します。CSVを受け付けるには、[files](validation.md#files) にあるように `extensions` ルールで名前を確認してください。
+<!-- Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats like CSV and plain text files don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows. -->
+Laravel は、ユーザーが付けた名前を信頼するのではなく、ファイルの先頭数バイトを読み取って `content_type` と `extension` を判定します。PNG 画像や PDF など、ほとんどの形式は識別可能なシグネチャで始まります。CSV やプレーンテキストファイルなどのテキスト形式にはシグネチャがないため、どちらのメソッドもこれらに対して `None` を返します。CSV のアップロードを受け付けるには、バリデーションガイドの [files](validation.md#files) の節で示すように、代わりに `extensions` ルールで名前をチェックします。
 
+<!--
 > [!WARNING]
-> `client_name`、`client_extension`、`client_content_type` はブラウザーが申告した値です。ファイルの種類の判定に信用せず、クライアントのファイル名をパスに使ってはいけません。
+> `client_name`, `client_extension`, and `client_content_type` return what the user's browser claimed. Never trust them to decide what a file is, and never use the client name as a path.
+-->
+> [!WARNING]
+> `client_name`、`client_extension`、`client_content_type` は、ユーザーのブラウザが申告した情報を返します。ファイルの正体を判断する際にこれらを決して信用せず、クライアント名をパスとして使用することも絶対に避けてください。
 
-<!-- Sometimes you'll want to read an uploaded file's contents yourself, such as to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV: -->
-CSVから連絡先を取り込むなど、内容を直接読む場合もあります。小さなファイルなら `bytes` が全体をメモリに読み込みます。次のハンドラーはアップロードしたCSVの各行を読みます。
+<!-- Sometimes you'll want to read an uploaded file's contents yourself, for example to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV: -->
+CSV ファイル内の連絡先をインポートする場合など、アップロードされたファイルの内容を自分で読み取りたいことがあります。小さなファイルの場合、`bytes` はファイル全体をメモリに読み込みます。例えば、次のハンドラーはアップロードされた CSV の各行を読み取ります。
 
 ```rust
 use laravel::http::UploadedFile;
@@ -459,8 +467,8 @@ pub async fn import(Valid(form): Valid<ImportContacts>) -> laravel::Result<Redir
 }
 ```
 
-<!-- For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself, such as a CSV parser: -->
-大きなファイルでは全体を一度にメモリへ読み込みたくない場合があります。Laravelは一時ファイルに保存し、`path` が場所を返すため、CSVパーサーなどファイルを直接読むライブラリに渡せます。
+<!-- For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself (like a CSV parser): -->
+大きなファイルの場合、一度に全体をメモリに読み込みたくないこともあります。Laravel はアップロードごとに一時ファイルに保存し、`path` はそのファイルの場所を返すため、ファイルを自ら読み取るライブラリ（CSV パーサーなど）に渡すことができます。
 
 ```rust
 let path = form.contacts.path(); // &Path
@@ -487,8 +495,8 @@ let path = avatar.store("avatars").disk("public").await?;
 let path = avatar.store_as("avatars", "profile.png").disk("public").await?;
 ```
 
-<!-- To learn more about storing uploads, such as validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
-保存前のバリデーションなど、詳しくはストレージガイドの [file uploads](filesystem.md#file-uploads) を参照してください。
+<!-- To learn more about storing uploads, including validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
+アップロードを先に検証する方法など、アップロードされたファイルの保存について詳しくは、ファイルストレージガイドの [file uploads](filesystem.md#file-uploads) のセクションを参照してください。
 
 <a name="typed-validated-input"></a>
 <!-- ## Typed, validated input -->

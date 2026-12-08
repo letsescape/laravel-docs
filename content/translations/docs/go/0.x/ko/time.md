@@ -23,16 +23,23 @@
 웹 애플리케이션은 글의 게시 시각 표시부터 초대와 체험 기간 만료까지 날짜와 타임스탬프를 끊임없이 다룹니다. Laravel의 날짜는 표준 라이브러리의 `time` 값이므로 이미 사용하는 모든 Go 라이브러리와 호환되고 별도 의존성도 필요하지 않습니다.
 
 <!-- Most application code works with three types: -->
-대부분의 애플리케이션 코드는 다음 세 타입을 사용합니다.
+대부분의 애플리케이션 코드는 세 가지 타입을 사용합니다:
 
+<!--
+| Type | Use it for |
+| --- | --- |
+| `time.Time` | A moment paired with a location, used for formatting, comparisons, and storage (`date.Now` returns one). |
+| `time.Duration` | A length of time, like a cache entry's lifetime or a job's delay. |
+| `date.Date` | A [calendar date](#calendar-dates) without a time of day, like an invoice's due date. |
+-->
 | 타입 | 용도 |
 | --- | --- |
-| `time.Time` | 위치 정보가 있는 특정 시점입니다. 서식 지정, 비교, 저장에 사용합니다(`date.Now`가 이 값을 반환합니다). |
-| `time.Duration` | 캐시 항목의 수명이나 잡의 지연 시간 같은 시간 길이입니다. |
-| `date.Date` | 청구서 만기일처럼 시각이 없는 [calendar date](#calendar-dates)입니다. |
+| `time.Time` | 위치 정보가 결합된 시점으로, 형식 지정, 비교 및 저장에 사용합니다(`date.Now`이 이 타입의 값을 반환합니다). |
+| `time.Duration` | 캐시 항목의 수명이나 작업의 지연 시간과 같은 시간의 길이. |
+| `date.Date` | 청구서의 납부 기한처럼 시각이 없는 [calendar date](#calendar-dates). |
 
-<!-- The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks such as `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times such as "3 minutes ago". -->
-`date` 패키지는 테스트에서 움직일 수 있는 시계의 현재 시각, `date.IsPast`와 `date.IsToday` 같은 검사, 일수가 적은 달의 마지막 날에서 멈추는 월 계산, "3분 전" 같은 상대 시각 등 표준 라이브러리에 없는 기능을 추가합니다.
+<!-- The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks like `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times like "3 minutes ago". -->
+`date` 패키지는 표준 라이브러리에 없는 기능을 추가합니다. 테스트에서 조정할 수 있는 시계의 현재 시각, `date.IsPast` 및 `date.IsToday` 같은 검사, 일수가 적은 달의 말일을 넘지 않는 월 단위 연산, 그리고 "3분 전" 같은 상대 시간 표현을 제공합니다.
 
 <a name="the-current-time"></a>
 <!-- ## The current time -->
@@ -70,8 +77,8 @@ if err != nil {
 local := post.CreatedAt.In(chicago)
 ```
 
-<!-- Laravel includes the IANA time zone database in your application's binary, so names such as `America/Chicago` load even on a server or container that doesn't have one installed. -->
-Laravel은 애플리케이션 바이너리에 IANA 시간대 데이터베이스를 포함합니다. 따라서 데이터베이스가 설치되지 않은 서버나 컨테이너에서도 `America/Chicago` 같은 이름을 불러올 수 있습니다.
+<!-- Laravel includes the IANA time zone database in your application's binary, so names like `America/Chicago` load even on a server or container that doesn't have one installed. -->
+Laravel은 애플리케이션 바이너리에 IANA 시간대 데이터베이스를 포함하므로, 이 데이터베이스가 설치되지 않은 서버나 컨테이너에서도 `America/Chicago` 같은 이름을 로드할 수 있습니다.
 
 <a name="formatting-dates"></a>
 <!-- ## Formatting dates -->
@@ -89,8 +96,8 @@ now.Format("Monday, 3:04 PM") // Monday, 2:30 PM
 now.Format(time.DateOnly)     // 2026-10-05
 ```
 
-<!-- The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, such as `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time. -->
-`time` 패키지 문서에는 모든 [layout element](https://pkg.go.dev/time#pkg-constants)와 `time.DateOnly`, `time.RFC3339` 등 미리 정의한 레이아웃이 나와 있습니다. 시간 값은 자체 위치를 기준으로 형식이 지정되므로 사용자의 현지 시각을 표시하려면 먼저 `In`으로 변환하세요.
+<!-- The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, including `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time. -->
+`time` 패키지 문서에는 모든 [layout element](https://pkg.go.dev/time#pkg-constants) 및 `time.DateOnly`와 `time.RFC3339`를 비롯한 미리 정의된 레이아웃이 나열되어 있습니다. 시각은 자체 시간대를 기준으로 형식이 지정되므로, 사용자의 현지 시각을 표시하려면 먼저 `In`로 변환하세요.
 
 <a name="dates-in-views"></a>
 <!-- ### Dates in views -->
@@ -132,8 +139,8 @@ renewsAt := date.AddMonths(subscription.StartedAt, 1)
 anniversary := date.AddYears(user.CreatedAt, 1)
 ```
 
-<!-- To move a time to the start or end of a period, such as to count the orders placed today, use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit: -->
-오늘 접수된 주문 수를 세는 경우처럼 시각을 기간의 시작이나 끝으로 이동하려면 다음 함수를 사용합니다. 각 함수는 시간 값의 위치를 유지합니다. 시간 값의 `Truncate` 메서드는 지정한 단위로 내림합니다.
+<!-- To move a time to the start or end of a period (for example, to count the orders placed today), use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit: -->
+시각을 기간의 시작이나 끝으로 옮기려면(예를 들어 오늘 접수된 주문 수를 세려면) 다음 함수를 사용하세요. 각 함수는 시각의 시간대를 유지하며, 시각의 `Truncate` 메서드는 지정한 단위로 내림합니다.
 
 ```go
 date.StartOfDay(now)      // October 5, 00:00:00
@@ -227,8 +234,8 @@ date.ForHumans(r, user.CreatedAt.AddDate(0, 0, 30)) // in 4 weeks
 date.CompactForHumans(r, user.CreatedAt) // 3m ago
 ```
 
-<!-- To describe a length of time instead, such as how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`: -->
-장애가 지속된 시간 등 시간의 길이를 표현하려면 `time.Duration`을 `date.DurationForHumans`에 전달합니다.
+<!-- To describe a length of time instead, like how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`: -->
+대신 장애가 지속된 시간처럼 시간의 길이를 표현하려면 `time.Duration`를 `date.DurationForHumans`에 전달하세요.
 
 ```go
 date.DurationForHumans(incident.ResolvedAt.Sub(incident.StartedAt)) // 4 minutes
@@ -260,8 +267,8 @@ dueToday := invoice.DueOn == today
 daysLeft := today.DaysUntil(invoice.DueOn)
 ```
 
-<!-- To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string such as `in 3 days`: -->
-날짜를 이동하려면 `AddDays`, `AddMonths`, `AddYears` 메서드를 호출합니다. `AddMonths`는 시간 값에 사용하는 `date.AddMonths`처럼 일수가 적은 달의 마지막 날에서 멈춥니다. 날짜를 표시하려면 레이아웃을 전달한 `Format`, `2026-11-20` 형식의 `String`, `in 3 days` 같은 문자열을 반환하는 `ForHumans`를 호출합니다.
+<!-- To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string like `in 3 days`: -->
+날짜를 옮기려면 해당 날짜의 `AddDays`, `AddMonths` 또는 `AddYears` 메서드를 호출하세요. `AddMonths`는 `date.AddMonths`가 시각에 대해 처리하는 것처럼 일수가 적은 달의 말일을 넘지 않습니다. 날짜를 표시하려면 레이아웃을 지정하여 `Format`를 호출하거나, `2026-11-20` 형식에는 `String`를, `in 3 days` 같은 문자열에는 `ForHumans`를 호출하세요.
 
 ```go
 invoice.DueOn.AddDays(-3)               // 2026-11-17
@@ -269,8 +276,8 @@ invoice.DueOn.Format("January 2, 2006") // November 20, 2026
 invoice.DueOn.ForHumans(r)              // in 3 days
 ```
 
-<!-- To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, such as to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago. -->
-시간 값에서 날짜를 얻으려면 `date.Of(t.In(chicago))`를 호출합니다. 시간 값 자체의 위치를 기준으로 날짜를 가져옵니다. 반대로 특정 날짜에 접수된 주문을 조회하는 경우 등에는 `invoice.DueOn.In(chicago)`가 시카고 기준으로 해당 날짜가 시작하는 자정을 반환합니다.
+<!-- To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, for example to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago. -->
+시각에서 날짜를 얻으려면 `date.Of(t.In(chicago))`를 호출하세요. 이 함수는 해당 시각의 자체 시간대를 기준으로 날짜를 가져옵니다. 반대로 변환하려는 경우, 예를 들어 특정 날짜에 접수된 주문을 조회하려는 경우에는 `invoice.DueOn.In(chicago)`가 시카고에서 해당 날짜가 시작되는 자정을 반환합니다.
 
 <a name="lengths-of-time"></a>
 <!-- ## Lengths of time -->
@@ -295,11 +302,11 @@ if err != nil {
 err = cache.Put(r, "users:count", count, 10*time.Minute)
 ```
 
-<!-- Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, such as `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`. -->
-잡 지연과 임시 서명 URL도 `queue.DelayUntil`과 `urls.TemporarySignedRouteUntil` 같은 `Until` 형식을 통해 명시적인 목표 시각을 받습니다.
+<!-- Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, including `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`. -->
+작업 지연과 임시 서명 URL도 `queue.DelayUntil` 및 `urls.TemporarySignedRouteUntil`를 비롯한 `Until` 형태를 통해 명시적인 목표 시각을 받습니다.
 
-<!-- Configuration holds lengths of time as `time.Duration` values too, such as your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`: -->
-설정에서도 시간 길이를 `time.Duration` 값으로 저장합니다. 예를 들어 세션 수명은 대부분의 애플리케이션에서 `SESSION_LIFETIME`으로 분 단위로 지정합니다. 코드로 설정하려면 `bootstrap/app.go`에 있는 옵션의 `Configure` 함수에서 해당 필드를 변경합니다.
+<!-- Configuration holds lengths of time as `time.Duration` values too, like your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`: -->
+설정에서도 세션 수명과 같은 시간 길이를 `time.Duration` 값으로 저장하며, 대부분의 애플리케이션은 `SESSION_LIFETIME`을 사용해 세션 수명을 분 단위로 설정합니다. 코드에서 시간 길이를 설정하려면 `bootstrap/app.go`에 있는 옵션의 `Configure` 함수에서 해당 필드를 변경하세요:
 
 ```go
 func Options() laravel.Options {
@@ -328,22 +335,22 @@ meetingAt, err := time.ParseInLocation("01/02/2006 3:04 PM", "10/05/2026 2:30 PM
 dueOn, err := date.Parse("2026-10-05")
 ```
 
-<!-- To build a time from its calendar parts, such as a meeting scheduled for 2:30 PM in Chicago, use `time.Date`: -->
-시카고 오후 2시 30분에 예정된 회의처럼 날짜 구성 요소로 시각을 만들려면 `time.Date`를 사용합니다.
+<!-- To build a time from its calendar parts (for example, a meeting scheduled for 2:30 PM in Chicago), use `time.Date`: -->
+달력상의 구성 요소로 시간을 만들려면(예를 들어, 시카고에서 오후 2:30에 예정된 회의) `time.Date`을 사용하세요:
 
 ```go
 meeting := time.Date(2026, time.October, 5, 14, 30, 0, 0, chicago)
 ```
 
-<!-- Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset, such as `2026-10-05T19:30:00Z`, and a `date.Date` field reads a date such as `2026-10-05`. In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`. -->
-요청 입력은 이 타입들로 직접 [binds](requests.md#retrieving-input)합니다. `time.Time` 필드는 `2026-10-05T19:30:00Z`처럼 UTC 오프셋을 포함한 타임스탬프를 읽고, `date.Date` 필드는 `2026-10-05` 같은 날짜를 읽습니다. 유효성 검증을 사용하는 폼에서는 [date rules](validation.md#dates-and-times)가 필드의 텍스트를 검사합니다. `Date`는 달력 날짜, `DateTime`은 타임스탬프, `DateFormat`은 사용자 지정 레이아웃의 텍스트를 검사하며, 이후 `time.ParseInLocation`으로 파싱합니다.
+<!-- Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset (`2026-10-05T19:30:00Z`), and a `date.Date` field reads a calendar date (`2026-10-05`). In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`. -->
+요청 입력은 이러한 타입으로 직접 [binds](requests.md#retrieving-input)됩니다. `time.Time` 필드는 UTC 오프셋이 있는 타임스탬프(`2026-10-05T19:30:00Z`)를 읽고, `date.Date` 필드는 달력 날짜(`2026-10-05`)를 읽습니다. 유효성 검사를 수행하는 폼에서 [date rules](validation.md#dates-and-times)는 필드의 텍스트를 검사합니다. 달력 날짜에는 `Date`, 타임스탬프에는 `DateTime`, 직접 지정한 레이아웃의 텍스트에는 `DateFormat`을 사용하며, 이 텍스트는 이후 `time.ParseInLocation`으로 파싱합니다.
 
 <a name="storing-dates"></a>
 <!-- ## Storing dates -->
 ## Storing dates
 
-<!-- Store moments such as a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL, such as `published_at`, is a pointer, which reads NULL as `nil`: -->
-게시글의 `created_at` 같은 시점은 `time.Time`으로 저장하고, 표시할 때 사용자의 위치로 변환합니다. `time.Time` 필드는 [`Timestamps()`](schema.md#column-types)와 `SoftDeletes()`로 만든 컬럼에 UTC로 매핑되며, `date.Date` 필드는 `date` 컬럼에 매핑됩니다. `published_at`처럼 NULL일 수 있는 컬럼은 포인터로 나타내며 NULL을 `nil`로 읽습니다.
+<!-- Store moments like a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL (like `published_at`) is a pointer, which reads NULL as `nil`: -->
+게시물의 `created_at`과 같은 시점은 `time.Time`으로 저장하고, 표시할 때 사용자의 시간대로 변환하세요. `time.Time` 필드는 [`Timestamps()`](schema.md#column-types)과 `SoftDeletes()`가 생성하는 컬럼에 UTC로 매핑되며, `date.Date` 필드는 `date` 컬럼에 매핑됩니다. NULL일 수 있는 컬럼(예: `published_at`)은 포인터이며, NULL을 `nil`로 읽습니다:
 
 ```go
 type Post struct {
@@ -359,10 +366,10 @@ recent, err := model.Query[models.Post]().
 ```
 
 <!-- By default, Laravel stores times with microsecond precision and truncates outgoing times to that precision before writing them to the database. You may change this with `DB_TIME_PRECISION`. To learn more, check out the database guide's section on [time precision](database.md#time-precision). -->
-Laravel은 기본적으로 마이크로초 정밀도로 시간을 저장하며, 데이터베이스에 쓰기 전에 저장할 시간을 해당 정밀도로 잘라냅니다. `DB_TIME_PRECISION`으로 변경할 수 있습니다. 자세한 내용은 데이터베이스 가이드의 [time precision](database.md#time-precision) 절을 참고하세요.
+기본적으로 Laravel은 시간을 마이크로초 정밀도로 저장하며, 데이터베이스에 쓰기 전에 저장할 시간을 해당 정밀도까지 잘라냅니다. `DB_TIME_PRECISION`으로 이를 변경할 수 있습니다. 자세한 내용은 데이터베이스 가이드의 [time precision](database.md#time-precision) 섹션을 참고하세요.
 
-<!-- A `time.Time` encodes to JSON as RFC 3339 text, such as `"2026-10-05T19:30:00Z"`, so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals). -->
-`time.Time`은 JSON에서 `"2026-10-05T19:30:00Z"` 같은 RFC 3339 텍스트로 인코딩되므로 JSON과 [Inertia](inertia.md) props를 통해 왕복 변환할 수 있습니다. 각 데이터베이스가 날짜와 시각을 저장하는 방식은 데이터베이스 가이드의 [dates, times, and decimals](database.md#dates-times-and-decimals) 절을 참고하세요.
+<!-- A `time.Time` encodes to JSON as RFC 3339 text (for example, `"2026-10-05T19:30:00Z"`), so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals). -->
+`time.Time`은 JSON에서 RFC 3339 텍스트(예: `"2026-10-05T19:30:00Z"`)로 인코딩되므로, JSON과 [Inertia](inertia.md) props를 통해 왕복 변환할 수 있습니다. 각 데이터베이스가 날짜와 시간을 저장하는 방식은 데이터베이스 가이드의 [dates, times, and decimals](database.md#dates-times-and-decimals) 섹션을 참고하세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

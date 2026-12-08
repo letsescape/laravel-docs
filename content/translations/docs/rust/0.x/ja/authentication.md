@@ -39,8 +39,8 @@ Laravel は [sessions](session.md) と「ログイン状態を保持する」Coo
 <!-- ## Setting up -->
 ## Setting up
 
-<!-- New applications include a `User` model, a `users` migration, and the session guard registered in `src/app.rs`, while leaving login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, such as signing users in by username instead of email. -->
-新しいアプリケーションには `User` モデル、`users` マイグレーション、`src/app.rs` に登録されたセッションガードが含まれます。ログイン、登録、ログアウトのルートはアプリケーション側で実装します。以下では、メールアドレスではなくユーザー名でログインする場合などに調整できるよう、各構成要素を説明します。
+<!-- New applications include a `User` model, a `users` migration, and the session guard registered in `src/app.rs`, while leaving login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, like signing users in by username instead of email. -->
+新しいアプリケーションには、`User`モデル、`users`マイグレーション、`src/app.rs`に登録されたセッションガードが含まれていますが、ログイン、登録、ログアウトのルートはアプリケーション側で定義します。以下のセクションでは、メールアドレスの代わりにユーザー名でログインできるようにするなど、各部分をカスタマイズできるように、それぞれを順に説明します。
 
 <a name="your-user-type"></a>
 <!-- ### Your user type -->
@@ -72,13 +72,13 @@ pub struct User {
 ```
 
 <!-- Neither `PasswordHash` nor `RememberToken` implements `Serialize`, so `User` compiles only once you skip both fields. That way, neither the password hash nor the remember token can leak into a page or JSON response. -->
-`PasswordHash` と `RememberToken` はどちらも `Serialize` を実装しないため、両フィールドを除外して初めて `User` がコンパイルできます。これにより、パスワードハッシュやログイン保持トークンがページや JSON レスポンスへ漏れるのを防ぎます。
+`PasswordHash`も`RememberToken`も`Serialize`を実装していないため、両方のフィールドをスキップして初めて`User`がコンパイルできます。これにより、パスワードハッシュもログイン状態を保持するためのトークンも、ページやJSONレスポンスに漏れることがなくなります。
 
-<!-- Users log in with their email address. To log them in by another column, such as a username, mark its field with `#[auth(username)]`. -->
-ユーザーはメールアドレスでログインします。ユーザー名など別のカラムでログインさせる場合は、そのフィールドに `#[auth(username)]` を付けます。
+<!-- Users log in with their email address. To log them in by another column, like a username, mark its field with `#[auth(username)]`. -->
+ユーザーはメールアドレスでログインします。ユーザー名など、別のカラムでログインできるようにするには、そのフィールドに`#[auth(username)]`を付けます。
 
 <!-- The `users` table needs a `password` column and a nullable `remember_token` column. The default migration creates both: -->
-`users` テーブルには `password` カラムと、null を許容する `remember_token` カラムが必要です。デフォルトのマイグレーションは両方を作成します。
+`users`テーブルには、`password`カラムとNULLを許容する`remember_token`カラムが必要です。デフォルトのマイグレーションは両方を作成します:
 
 ```rust
 tx.schema()
@@ -112,11 +112,11 @@ Application::configure()
     })
 ```
 
-<!-- `model::Users` looks up users by their email address (or whichever column is marked `#[auth(username)]`). If you need to block specific accounts from accessing your application, such as suspended users, you can reject their requests in a [middleware](middleware.md) or check their account status during [login](#handling-a-failed-login-yourself). -->
-`model::Users` はメールアドレス、または `#[auth(username)]` が付いたカラムでユーザーを検索します。停止されたユーザーなど、特定アカウントのアクセスを防ぐには、[middleware](middleware.md) でリクエストを拒否するか、[login](#handling-a-failed-login-yourself) 時にアカウントの状態を確認できます。
+<!-- `model::Users` looks up users by their email address (or whichever column is marked `#[auth(username)]`). If you need to block specific accounts from accessing your application (for example, suspended users), you can reject their requests in a [middleware](middleware.md) or check their account status during [login](#handling-a-failed-login-yourself). -->
+`model::Users`は、メールアドレス（または`#[auth(username)]`が付けられたカラム）でユーザーを検索します。特定のアカウント（たとえば、利用停止中のユーザー）によるアプリケーションへのアクセスをブロックする必要がある場合は、[middleware](middleware.md)でリクエストを拒否するか、[login](#handling-a-failed-login-yourself)時にアカウントの状態を確認できます。
 
 <!-- An application registers a single session guard for one user type. For roles such as administrators, store the role on your `User` model and check it in a [policy](authorization.md). -->
-アプリケーションには、一つのユーザー型に対して一つのセッションガードを登録します。管理者などの役割は `User` モデルに保存し、[policy](authorization.md) で検査してください。
+アプリケーションは、1つのユーザー型に対して1つのセッションガードを登録します。管理者などのロールについては、`User`モデルにロールを保存し、[policy](authorization.md)で確認します。
 
 <a name="marking-pages"></a>
 <!-- ### Marking pages -->
@@ -135,15 +135,24 @@ pub async fn show_login() -> Page {
 ```
 
 <!-- The attribute doesn't change the handler, so you route it and link to it as usual. You do not need to mark every page; only annotate the ones your application actually uses (for example, omit `verification_notice` and `verify_email` if your application does not require email verification): -->
-この属性はハンドラーを変更しないため、通常どおりルートを登録してリンクできます。すべてのページに付ける必要はなく、実際に使用するページだけに付けてください。例えばメール認証が不要なら、`verification_notice` と `verify_email` は省略します。
+この属性はハンドラーを変更しないため、通常どおりルートを設定し、リンクを張れます。すべてのページに属性を付ける必要はありません。アプリケーションで実際に使用するページだけに付けてください（たとえば、アプリケーションでメール認証が不要な場合は、`verification_notice`と`verify_email`を省略します）:
 
-| 属性 | ページ | ユーザーを送る主体 |
+<!--
+| Attribute | Page | Who sends users there |
 | --- | --- | --- |
-| `#[laravel::auth::page(login)]` | ログインページ | ゲストを送る [`Authenticate`](#redirecting-guests) |
-| `#[laravel::auth::page(home)]` | ダッシュボードなどログイン済みユーザーのホーム | ログイン済みユーザーを送る [`RedirectIfAuthenticated`](#pages-for-guests-only) |
-| `#[laravel::auth::page(reset_password)]` | 新しいパスワードを設定するフォーム | [password reset emails](passwords.md#sending-reset-links) 内のリンク |
-| `#[laravel::auth::page(verification_notice)]` | メール認証を求めるページ | 未認証のユーザーを送る [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
-| `#[laravel::auth::page(verify_email)]` | メールを認証するハンドラー | [verification emails](verification.md#sending-verification-links) 内のリンク |
+| `#[laravel::auth::page(login)]` | The login page | [`Authenticate`](#redirecting-guests), for guests |
+| `#[laravel::auth::page(home)]` | The logged-in user's home (for example, a dashboard) | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `#[laravel::auth::page(reset_password)]` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `#[laravel::auth::page(verification_notice)]` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email), for users who haven't |
+| `#[laravel::auth::page(verify_email)]` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
+-->
+| 属性 | ページ | ユーザーの遷移元 |
+| --- | --- | --- |
+| `#[laravel::auth::page(login)]` | ログインページ | ゲストの場合は [`Authenticate`](#redirecting-guests) |
+| `#[laravel::auth::page(home)]` | ログイン中のユーザーのホーム（例：ダッシュボード） | [`RedirectIfAuthenticated`](#pages-for-guests-only)（ログイン中のユーザーの場合） |
+| `#[laravel::auth::page(reset_password)]` | 新しいパスワードを設定するフォーム | [password reset emails](passwords.md#sending-reset-links)内のリンク |
+| `#[laravel::auth::page(verification_notice)]` | ユーザーにメールアドレスの確認を求めるページ | まだ確認していないユーザーに対して、[`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `#[laravel::auth::page(verify_email)]` | メールアドレスを検証するハンドラー | [verification emails](verification.md#sending-verification-links) 内のリンク |
 
 <a name="logging-users-in"></a>
 <!-- ## Logging users in -->
@@ -246,8 +255,8 @@ auth.attempt(&form.email, &form.password)
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password, such as immediately after registration, pass them to `login`: -->
-登録直後など、パスワードを確認せずにユーザーをログインさせるには、`login` にユーザーを渡します。
+<!-- To log in a user without checking a password (for example, right after registration), pass them to `login`: -->
+パスワードを確認せずにユーザーをログインさせるには（たとえば、登録直後など）、そのユーザーを `login` に渡します。
 
 ```rust
 use laravel::auth::Auth;
@@ -368,8 +377,8 @@ if let Some(user_id) = auth.id().await? {
 }
 ```
 
-<!-- When you have a `&Request` without extractors, such as inside your Inertia middleware's [`share`](inertia.md#shared-data) method, call `request.user()` with an explicit type annotation: -->
-Inertia ミドルウェアの [`share`](inertia.md#shared-data) メソッド内など、抽出器がなく `&Request` がある場合は、型を明示して `request.user()` を呼び出します。
+<!-- When you have a `&Request` without extractors, like inside your Inertia middleware's [`share`](inertia.md#shared-data) method, call `request.user()` with an explicit type annotation: -->
+Inertia ミドルウェアの [`share`](inertia.md#shared-data) メソッド内など、エクストラクターを使わずに `&Request` を扱う場合は、明示的な型注釈を付けて `request.user()` を呼び出します。
 
 ```rust
 async fn share(&self, request: &Request) -> laravel::Result<Props> {
@@ -421,8 +430,8 @@ pub fn routes(route: &mut Router) {
 <!-- ### Pages for guests only -->
 ### Pages for guests only
 
-<!-- The `RedirectIfAuthenticated` middleware sends logged-in users to the [home page](#marking-pages), or else to `/`. Use it for pages that only guests need, such as the login page: -->
-`RedirectIfAuthenticated` ミドルウェアはログイン済みユーザーを [home page](#marking-pages) へ送り、なければ `/` へ送ります。ログインページなど、ゲストだけが必要とするページに使います。
+<!-- The `RedirectIfAuthenticated` middleware sends logged-in users to the [home page](#marking-pages), or else to `/`. Use it for pages that only guests need, like the login page: -->
+`RedirectIfAuthenticated` ミドルウェアは、ログイン済みのユーザーを [home page](#marking-pages) に、それがなければ `/` にリダイレクトします。ログインページなど、ゲストだけが必要とするページに使用します。
 
 ```rust
 use laravel::auth::RedirectIfAuthenticated;
@@ -530,8 +539,8 @@ pub async fn update(
 }
 ```
 
-<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, such as from a console command. -->
-パスワードを変更すると、攻撃者が使用しているものも含め、他のすべてのセッションとログイン保持 Cookie からログアウトします。コンソールコマンドなど別の方法で保存した場合でも、保存済みハッシュが変わるたびに同じ処理が行われます。
+<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way (for instance, from a console command). -->
+パスワードを変更すると、攻撃者が使用しているものも含め、他のすべてのセッションと「ログイン状態を保持する」Cookie からユーザーがログアウトされます。これは、保存されたハッシュが変更されるたびに発生し、別の方法で保存した場合（たとえば、コンソールコマンドから）も同様です。
 
 <a name="request-guards"></a>
 <!-- ## Stateless authentication -->
@@ -652,5 +661,5 @@ async fn users_can_log_in(app: Application) -> laravel::Result<()> {
 }
 ```
 
-<!-- `assert_authenticated` verifies that a user is signed into the session, `assert_authenticated_as(&user)` verifies which user is signed in, and `assert_guest` confirms that no user is authenticated (such as after submitting an invalid password). Passing `with_cookies_from(&response)` carries the response's session cookie into the next request. -->
-`assert_authenticated` はセッションにログイン済みかを、`assert_authenticated_as(&user)` は誰がログインしているかを検証します。`assert_guest` は無効なパスワードを送信した後など、認証済みユーザーがいないことを確認します。`with_cookies_from(&response)` を渡すと、レスポンスのセッション Cookie が次のリクエストへ引き継がれます。
+<!-- `assert_authenticated` verifies that a user is signed into the session, `assert_authenticated_as(&user)` verifies which user is signed in, and `assert_guest` confirms that no user is authenticated (for example, after submitting an invalid password). Passing `with_cookies_from(&response)` carries the response's session cookie into the next request. -->
+`assert_authenticated` はユーザーがセッションにログインしていることを検証し、`assert_authenticated_as(&user)` はどのユーザーがログインしているかを検証し、`assert_guest` は認証済みのユーザーがいないことを確認します（たとえば、無効なパスワードを送信した後など）。`with_cookies_from(&response)` を渡すと、レスポンスのセッション Cookie が次のリクエストに引き継がれます。

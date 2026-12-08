@@ -13,7 +13,7 @@
 
 Every request and console command your application handles runs in its own context, a [Tokio task-local](https://docs.rs/tokio/latest/tokio/macro.task_local.html) value that holds your application along with the values that belong to that request or command.
 
-Deep inside your application, a function often needs a configuration value, a route's URL, or a service. Instead of passing the application down to every function that might need it, you may call helpers such as `laravel::config`, `laravel::url::route`, and `laravel::resolve` from any function, and they read what they need from the context.
+Deep inside your application, a function often needs a configuration value, a route's URL, or a service. Instead of passing the application down to every function that might need it, you may call helpers like `laravel::config`, `laravel::url::route`, and `laravel::resolve` from any function, and they read what they need from the context.
 
 For example, any function in your application may build a user's profile URL without taking the application as an argument:
 
@@ -76,7 +76,7 @@ let plan: Option<String> = context::get_hidden("plan");
 <a name="memoizing-with-once"></a>
 ## Memoizing with once
 
-Sometimes several parts of a request need the same value, such as a count that both the handler and a shared Inertia prop show. Rather than query it twice, mark an async function with `#[laravel::once]`. Its body runs once per request, and later calls get a clone of the first result. You may put these functions in any module, such as `src/models/mod.rs`, next to your models:
+Sometimes several parts of a request need the same value, such as a count that both the handler and a shared Inertia prop show. Rather than query it twice, mark an async function with `#[laravel::once]`. Its body runs once per request, and later calls get a clone of the first result. You may put these functions in any module, for example in `src/models/mod.rs` next to your models:
 
 ```rust
 use crate::models::User;
@@ -89,7 +89,7 @@ pub async fn user_count() -> laravel::Result<u64> {
 
 The body runs once even when several callers ask at the same time. The result is only remembered for the current request, so the next request runs the body again. `once` remembers an error like any other result, so a failed query isn't retried until the next request.
 
-Each caller gets a clone of the result, so the value must implement `Clone`. When it doesn't, or when it's large, such as a report built from thousands of rows, return it in an `Arc`. Every caller then shares the one value, and cloning the `Arc` only copies a pointer:
+Each caller gets a clone of the result, so the value must implement `Clone`. When it doesn't, or when it's large (for example, a report built from thousands of rows), return it in an `Arc`. Every caller then shares the one value, and cloning the `Arc` only copies a pointer:
 
 ```rust
 use std::sync::Arc;
@@ -116,7 +116,7 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 }
 ```
 
-Arguments must be owned values that implement `Hash`, such as an `i64` ID or a `String`. For example, pass `user.id` rather than a whole `User`, and `slug.to_owned()` rather than a `&str`.
+Arguments must be owned values that implement `Hash`, like an `i64` ID or a `String`. For example, pass `user.id` rather than a whole `User`, and `slug.to_owned()` rather than a `&str`.
 
 <a name="once-closures"></a>
 ### Once closures

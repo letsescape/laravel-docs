@@ -48,11 +48,11 @@ pub fn routes(route: &mut Router) {
 }
 ```
 
-<!-- Alongside `per_minute`, `Throttle` offers `per_second`, `per_hour`, `per_day`, and `per` with a custom span such as `Throttle::per(100, 5.minutes())`. You can also construct a `Throttle` from a [`Limit`](#limiting-your-own-code) with `Throttle::new(limit)`. -->
-`Throttle` には `per_minute` に加え、`per_second`、`per_hour`、`per_day`、および `Throttle::per(100, 5.minutes())` のように独自の期間を指定する `per` があります。`Throttle::new(limit)` を使い、[`Limit`](#limiting-your-own-code) から `Throttle` を作成することもできます。
+<!-- Alongside `per_minute`, `Throttle` offers `per_second`, `per_hour`, `per_day`, and `per` with a custom span like `Throttle::per(100, 5.minutes())`. You can also construct a `Throttle` from a [`Limit`](#limiting-your-own-code) with `Throttle::new(limit)`. -->
+`per_minute`に加えて、`Throttle`は`per_second`、`per_hour`、`per_day`、および`Throttle::per(100, 5.minutes())`のように任意の期間を指定できる`per`を提供します。また、`Throttle::new(limit)`を使って[`Limit`](#limiting-your-own-code)から`Throttle`を構築することもできます。
 
 <!-- Limits do not reset all at once at the end of a window. Instead, Laravel uses a [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm: a client can burst through its allowance immediately and then regains capacity steadily over time. With a limit of 60 requests per minute, a client that sends 60 requests in a few seconds can make its next request roughly one second later, and one more each second after that. -->
-時間枠の終わりに制限が一斉にリセットされるわけではありません。Laravel は [token bucket](https://en.wikipedia.org/wiki/Token_bucket) アルゴリズムを使用するため、クライアントは許容量を即座に使い切った後、時間とともに一定の速度で容量を回復します。毎分 60 リクエストの制限で数秒以内に 60 件を送った場合、約 1 秒後に次のリクエストが可能になり、その後も毎秒 1 件ずつ送れます。
+制限は、時間枠の終了時に一斉にリセットされるわけではありません。代わりに、Laravelは[token bucket](https://en.wikipedia.org/wiki/Token_bucket)アルゴリズムを使用します。クライアントは割り当てられたリクエスト数を一度に使い切ることができ、その後、時間の経過とともに利用可能なリクエスト数が一定のペースで回復します。1分あたり60リクエストの制限では、数秒間で60リクエストを送信したクライアントは、約1秒後に次のリクエストを送信でき、その後も1秒ごとにもう1件送信できます。
 
 <!-- Because `Throttle` is standard [middleware](middleware.md), you can apply it to route groups or middleware stacks. To rate limit every route in your API, append a throttle to the `api` middleware group in `src/app.rs`: -->
 `Throttle` は標準の [middleware](middleware.md) なので、ルートグループやミドルウェアスタックに適用できます。API のすべてのルートを制限するには、`src/app.rs` の `api` ミドルウェアグループにスロットルを追加します。
@@ -74,8 +74,8 @@ route
     .middleware(Throttle::per_minute(60).bucket("uploads"));
 ```
 
-<!-- If a route sits inside multiple groups that each define a throttle, every throttle evaluates the request. To exclude a route from an inherited throttle, such as a health check endpoint polled by your monitoring service, use [`without_middleware`](middleware.md#excluding-middleware): -->
-ルートがそれぞれスロットルを定義する複数のグループに属する場合、すべてのスロットルがリクエストを評価します。監視サービスがポーリングするヘルスチェックエンドポイントなどを、継承されたスロットルから除外するには [`without_middleware`](middleware.md#excluding-middleware) を使用します。
+<!-- If a route sits inside multiple groups that each define a throttle, every throttle evaluates the request. To exclude a route from an inherited throttle (for example, a health check endpoint polled by your monitoring service), use [`without_middleware`](middleware.md#excluding-middleware): -->
+それぞれがスロットルを定義している複数のグループにルートが含まれる場合、すべてのスロットルがリクエストを評価します。継承されたスロットルの対象からルートを除外するには（たとえば、監視サービスがポーリングするヘルスチェック用エンドポイント）、[`without_middleware`](middleware.md#excluding-middleware)を使用します。
 
 ```rust
 route.get("/status", status::show).without_middleware::<Throttle>();
@@ -86,10 +86,10 @@ route.get("/status", status::show).without_middleware::<Throttle>();
 ### How requests are counted
 
 <!-- Throttles track a separate counter for each client. For authenticated users, Laravel keys the counter by user ID so all of their requests share one limit across devices and IP addresses. For guests, Laravel keys the counter by IP address as resolved by your [trusted proxies](middleware.md#trusting-proxies). -->
-スロットルはクライアントごとに別のカウンターを追跡します。認証済みユーザーではユーザー ID をキーとし、デバイスや IP アドレスをまたいですべてのリクエストが 1 つの制限を共有します。ゲストでは、[trusted proxies](middleware.md#trusting-proxies) で解決した IP アドレスがカウンターのキーになります。
+スロットルはクライアントごとに個別のカウンターを管理します。認証済みユーザーの場合、LaravelはユーザーIDをカウンターのキーにするため、そのユーザーのすべてのリクエストは、デバイスやIPアドレスをまたいで1つの制限を共有します。ゲストの場合、Laravelは[trusted proxies](middleware.md#trusting-proxies)によって解決されたIPアドレスをカウンターのキーにします。
 
-<!-- Laravel resolves the authenticated user from the session or from a [request guard](authentication.md#request-guards) such as an `ApiTokens` guard. Because request guards authenticate inside `Authenticate::via`, attach `Throttle` after it so the throttle can identify the user rather than falling back to their IP address: -->
-Laravel はセッション、または `ApiTokens` ガードなどの [request guard](authentication.md#request-guards) から認証済みユーザーを解決します。リクエストガードは `Authenticate::via` 内で認証するため、その後に `Throttle` を付加して、IP アドレスにフォールバックせずユーザーを識別できるようにします。
+<!-- Laravel resolves the authenticated user from the session or from a [request guard](authentication.md#request-guards) like `ApiTokens`. Because request guards authenticate inside `Authenticate::via`, attach `Throttle` after it so the throttle can identify the user rather than falling back to their IP address: -->
+Laravelは、セッションまたは`ApiTokens`のような[request guard](authentication.md#request-guards)から認証済みユーザーを解決します。リクエストガードは`Authenticate::via`内で認証を行うため、その後に`Throttle`を追加して、スロットルがIPアドレスにフォールバックせずにユーザーを識別できるようにします。
 
 ```rust
 use laravel::auth::Authenticate;
@@ -136,11 +136,11 @@ route
 <!-- ### Choosing a limit for each request -->
 ### Choosing a limit for each request
 
-<!-- When the appropriate limit depends on the caller, such as offering higher API quotas on paid plans, write a [`#[middleware]` function](middleware.md#defining-middleware) that constructs a `Throttle` dynamically and delegates to its `handle` method. -->
-有料プランに高い API 割り当て量を提供する場合など、呼び出し元によって適切な制限が異なる場合は、`Throttle` を動的に作成し、その `handle` メソッドに処理を委譲する [`#[middleware]` function](middleware.md#defining-middleware) を作成します。
+<!-- When the appropriate limit depends on the caller (for example, offering higher API quotas on paid plans), write a [`#[middleware]` function](middleware.md#defining-middleware) that constructs a `Throttle` dynamically and delegates to its `handle` method. -->
+適切な制限が呼び出し元によって異なる場合（たとえば、有料プランでAPIの利用上限を引き上げる場合）は、`Throttle`を動的に構築し、その`handle`メソッドに処理を委譲する[`#[middleware]` function](middleware.md#defining-middleware)を記述します。
 
 <!-- For example, suppose each `User` is a member of a `Team` whose plan sets `api_requests_per_minute`. This middleware calls `by` to share a per-team limit across all members of a signed-in user's team, and falls back to a lower per-IP limit for guests: -->
-たとえば、各 `User` が、プランで `api_requests_per_minute` を設定する `Team` に所属するとします。このミドルウェアは `by` を呼び出してログインユーザーのチーム全員でチーム単位の制限を共有し、ゲストには低い IP 単位の制限を適用します。
+たとえば、各`User`が`Team`のメンバーであり、そのプランで`api_requests_per_minute`が設定されているとします。このミドルウェアは`by`を呼び出し、サインイン済みユーザーのチームの全メンバーでチーム単位の制限を共有し、ゲストの場合は、より低いIP単位の制限にフォールバックします。
 
 ```rust
 use laravel::auth::Auth;
@@ -210,10 +210,10 @@ X-RateLimit-Remaining: 42
 ```
 
 <!-- Requests that exceed the limit never reach your handler. Instead, Laravel returns a `429 Too Many Requests` response with a `Retry-After` header indicating how many seconds the client should wait before retrying. -->
-上限を超えたリクエストはハンドラーに到達しません。Laravel は再試行まで待つ秒数を示す `Retry-After` ヘッダーとともに `429 Too Many Requests` レスポンスを返します。
+制限を超えたリクエストがハンドラーに到達することはありません。代わりに、Laravelは、クライアントが再試行するまでに待機すべき秒数を示す`Retry-After`ヘッダーを付けて、`429 Too Many Requests`レスポンスを返します。
 
-<!-- Because the `429` response is produced from a `TooManyAttempts` [error](errors.md), Laravel renders JSON for API requests and an error page for browser requests. To render a custom response, such as an Inertia page showing the remaining wait time, register a renderer for `TooManyAttempts` in `src/app.rs`. Laravel still attaches the rate limit headers automatically: -->
-`429` レスポンスは `TooManyAttempts` [error](errors.md) から生成されるため、Laravel は API リクエストには JSON、ブラウザーリクエストにはエラーページを描画します。残り待機時間を示す Inertia ページなど、独自のレスポンスを描画するには、`src/app.rs` に `TooManyAttempts` のレンダラーを登録します。この場合もレート制限ヘッダーは自動的に付加されます。
+<!-- Because the `429` response is produced from a `TooManyAttempts` [error](errors.md), Laravel renders JSON for API requests and an error page for browser requests. To render a custom response, like an Inertia page showing the remaining wait time, register a renderer for `TooManyAttempts` in `src/app.rs`. Laravel still attaches the rate limit headers automatically: -->
+`429` レスポンスは `TooManyAttempts` [error](errors.md) から生成されるため、Laravel は API リクエストには JSON を、ブラウザーからのリクエストにはエラーページをレンダリングします。残りの待機時間を表示する Inertia ページなど、カスタムレスポンスをレンダリングするには、`src/app.rs` で `TooManyAttempts` のレンダラーを登録します。この場合も、Laravel はレート制限ヘッダーを自動的に付加します:
 
 ```rust
 use laravel::inertia::props;
@@ -333,10 +333,10 @@ impl SendNewsletter {
 ```
 
 <!-- Because a rate-limited job may be released many times before running, configure `retry_for` rather than a fixed `tries` count. If the next available slot falls past the job's `retry_for` window, Laravel fails the job immediately with `TooManyAttempts` rather than letting it wait. To also cap genuine failures while allowing releases, configure `max_errors` as described in [limiting errors](queues.md#limiting-errors). -->
-制限されたジョブは実行前に何度もキューに戻される可能性があるため、固定の `tries` 回数ではなく `retry_for` を設定してください。次に実行可能になる時点が `retry_for` の期間を超える場合、Laravel は待機させず、直ちに `TooManyAttempts` で失敗させます。キューへの返却を許可しつつ実際の失敗も制限するには、[limiting errors](queues.md#limiting-errors) の説明に従って `max_errors` を設定してください。
+レート制限を受けたジョブは、実行されるまでに何度もキューに戻される可能性があるため、固定の `tries` 回数ではなく `retry_for` を設定してください。次に実行可能なタイミングがジョブの `retry_for` の期間を過ぎる場合、Laravel はジョブを待機させず、`TooManyAttempts` で即座に失敗させます。キューに戻すことを許可しつつ、実際の失敗回数にも上限を設けるには、[limiting errors](queues.md#limiting-errors) の説明に従って `max_errors` を設定してください。
 
-<!-- If you want custom behavior when a job hits a rate limit, such as deleting it, match on the inner result instead of using `??`: -->
-制限に達したジョブを削除するなど独自の動作が必要なら、`??` を使わず内側の結果をパターンマッチしてください。
+<!-- If you want custom behavior when a job hits a rate limit (for example, deleting it), match on the inner result instead of using `??`: -->
+ジョブがレート制限に達したときにカスタム動作（たとえば、ジョブの削除）を行いたい場合は、`??` を使用する代わりに、内側の結果に対してパターンマッチを行ってください:
 
 ```rust
 use laravel::queue::Attempt;

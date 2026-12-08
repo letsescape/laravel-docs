@@ -42,7 +42,7 @@ pub struct OrderPlaced {
 }
 ```
 
-Events store owned values (such as `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request.
+Events store owned values (like `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request.
 
 <a name="defining-listeners"></a>
 ## Defining listeners
@@ -90,7 +90,7 @@ If your application's library crate is not named `app`, call `events.discover(en
 <a name="registering-listeners"></a>
 ### Registering listeners
 
-To register a listener without `#[listener]` (such as an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument:
+To register a listener without `#[listener]` (for example, an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument:
 
 ```rust
 use laravel::event::Event;
@@ -216,7 +216,7 @@ Queued listeners behave like [jobs](queues.md#inside-a-job). After `Event<T>`, t
 <a name="queue-options"></a>
 ### Queue options
 
-`#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (such as `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`:
+`#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (including `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`:
 
 ```rust
 #[listener(
@@ -233,7 +233,7 @@ pub async fn send_receipt(event: Event<OrderPlaced>) -> laravel::Result<()> {
 }
 ```
 
-Laravel identifies the queued job using the listener's module path, such as `app::listeners::send_receipt`. Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`.
+Laravel identifies the queued job using the listener's module path (for example, `app::listeners::send_receipt`). Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`.
 
 <a name="listener-structs"></a>
 ### Listener structs
@@ -320,7 +320,7 @@ impl SendProfileUpdatedEmail {
 }
 ```
 
-Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`, such as `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`.
+Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`: `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`.
 
 Debounced jobs are tracked in your default [cache](cache.md) store, so use a shared store like `database` or `redis` when running multiple servers. You can learn more about debouncing options in the [debounced jobs](queues.md#debounced-jobs) documentation.
 
@@ -455,7 +455,7 @@ let events = event::fake()
     .only::<OrderCancelled>();
 ```
 
-To fake every event except specific ones, chain `.except::<T>()`, such as `event::fake().except::<OrderShipped>()`.
+To fake every event except specific ones, chain `.except::<T>()` (for example, `event::fake().except::<OrderShipped>()`).
 
 <a name="testing-a-listener"></a>
 ### Testing a listener
@@ -534,7 +534,7 @@ async fn placing_an_order_queues_the_receipt(app: Application) -> laravel::Resul
 
 Because `event::fake()` prevents listeners from running at all, nothing reaches the queue when both are active. Use `queue::fake()` on its own when testing queued listeners.
 
-To test how a single job attempt behaves (such as a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job):
+To test how a single job attempt behaves (for instance, a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job):
 
 ```rust
 app.job(Queued::<send_receipt>::new(OrderPlaced {

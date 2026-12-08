@@ -48,19 +48,29 @@ docker run --rm -p 4318:4318 -p 16686:16686 jaegertracing/jaeger
 ```
 
 <!-- These are the environment variables most applications configure: -->
-대부분의 애플리케이션에서 설정하는 환경 변수는 다음과 같습니다.
+대부분의 애플리케이션에서 설정하는 환경 변수는 다음과 같습니다:
 
-| 변수 | 역할 |
+<!--
+| Variable | What it does |
 | --- | --- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | 트레이스를 전송할 기본 URL입니다. Laravel이 `/v1/traces`를 붙입니다. |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | 기본 URL에 `/v1/traces`를 붙이는 대신 사용하는 전체 트레이스 전송 URL입니다. |
-| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | `x-api-key=secret` 같은 API 키 등 포함할 요청 헤더입니다. |
-| `OTEL_SERVICE_NAME` | 트레이싱 도구에서 트레이스를 묶는 서비스 이름입니다. 기본값은 `APP_NAME`입니다. |
-| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` 같은 추가 서비스 속성입니다. |
-| `OTEL_SDK_DISABLED` | 엔드포인트 설정을 삭제하지 않고 내보내기를 끄려면 `true`로 설정합니다. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The base URL to send traces to. Laravel appends `/v1/traces`. |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | The full URL to send traces to, instead of appending `/v1/traces` to the base URL. |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | Request headers to include, like an API key (`x-api-key=secret`). |
+| `OTEL_SERVICE_NAME` | The service name your tracing tool groups traces under. Defaults to `APP_NAME`. |
+| `OTEL_RESOURCE_ATTRIBUTES` | Additional service attributes (for example, `deployment.environment.name=production`). |
+| `OTEL_SDK_DISABLED` | Set to `true` to disable exporting without removing your endpoint configuration. |
+-->
+| 변수 | 기능 |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | 트레이스를 전송할 기본 URL입니다. Laravel은 `/v1/traces`을 덧붙입니다. |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | 기본 URL에 `/v1/traces`을 추가하는 대신 트레이스를 전송할 전체 URL입니다. |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | API 키(`x-api-key=secret`) 등 포함할 요청 헤더입니다. |
+| `OTEL_SERVICE_NAME` | 트레이싱 도구에서 트레이스를 그룹화할 때 사용하는 서비스 이름입니다. 기본값은 `APP_NAME`입니다. |
+| `OTEL_RESOURCE_ATTRIBUTES` | 추가 서비스 속성(예: `deployment.environment.name=production`). |
+| `OTEL_SDK_DISABLED` | 엔드포인트 설정을 제거하지 않고 내보내기를 비활성화하려면 `true`로 설정하세요. |
 
 <!-- Laravel batches and exports spans in the background so incoming requests never wait on your tracing tool. If the collector is unreachable, your application keeps running and logs the error. Before a console command exits or the server shuts down, Laravel flushes any buffered spans. -->
-Laravel은 스팬을 백그라운드에서 모아 내보내므로 들어오는 요청이 트레이싱 도구를 기다리지 않습니다. 수집기에 연결할 수 없어도 애플리케이션은 계속 실행되며 오류를 기록합니다. 콘솔 명령어나 서버가 종료되기 전에 버퍼에 남은 스팬을 모두 전송합니다.
+Laravel은 백그라운드에서 스팬을 일괄 처리하고 내보내므로 수신 요청이 트레이싱 도구를 기다리는 일이 없습니다. 수집기에 연결할 수 없는 경우에도 애플리케이션은 계속 실행되며 오류를 로그에 기록합니다. 콘솔 명령이 종료되거나 서버가 종료되기 전에 Laravel은 버퍼에 저장된 모든 스팬을 내보냅니다.
 
 <a name="sentry"></a>
 <!-- ### Sentry -->
@@ -100,43 +110,66 @@ OTEL_TRACES_SAMPLER_ARG=0.1
 ## What's traced
 
 <!-- Laravel names each span and attaches attributes following OpenTelemetry's semantic conventions: -->
-Laravel은 OpenTelemetry의 의미 규약에 따라 각 스팬에 이름과 속성을 지정합니다.
+Laravel은 OpenTelemetry의 시맨틱 규약에 따라 각 스팬의 이름을 지정하고 속성을 추가합니다:
 
+<!--
+| Span | Name |
+| --- | --- |
+| Each HTTP request, except the [health route](routing.md#the-health-route) | The method and route (`GET /users/{user}`), with `HTTP` in place of non-standard methods like `PURGE` |
+| Each [console command](console.md), except [long-running commands](console.md#long-running-commands) | The command's name (`reports:generate`) |
+| Each attempt of a [queued job](queues.md) | The job's name |
+| Each [scheduled task](scheduling.md) | The task's description |
+| Each [tick](tasks.md#ticks) | The tick's name |
+| Each [background task](tasks.md#managed-background-work) started with `task::background` | `background` |
+| Each advance of a [workflow run](workflows.md#events) | `workflow` and the workflow's name (`workflow users.onboard`) |
+| Each attempt of a [workflow step](workflows.md#steps) | `step` and the step's name (`step charge card`) |
+| Each attempt of an [outgoing HTTP request](http-client.md) | The HTTP method (`GET`), or `HTTP` for a non-standard method |
+| Each [database](database.md) query | The SQL operation and table (`SELECT orders`), or the operation alone when no table applies |
+| Each [database transaction](database.md#transactions) begun, committed, or rolled back | `BEGIN`, `COMMIT`, or `ROLLBACK`, and `SAVEPOINT` or `RELEASE` for a nested transaction |
+| Each [cache](cache.md) operation | The operation name (`cache.get`) |
+| Each [Redis](redis.md) command or pipeline | The command name (`GET`) or `PIPELINE` |
+| Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
+| Each [SMS](sms.md) sent | `sms.send` |
+-->
 | 스팬 | 이름 |
 | --- | --- |
-| [health route](routing.md#the-health-route)를 제외한 각 HTTP 요청 | `GET /users/{user}` 같은 메서드와 라우트. `PURGE` 같은 비표준 메서드는 `HTTP`로 표시 |
-| [long-running commands](console.md#long-running-commands)를 제외한 각 [console command](console.md) | `reports:generate` 같은 명령어 이름 |
-| [queued job](queues.md)의 각 실행 시도 | 잡 이름 |
-| 각 [scheduled task](scheduling.md) | 태스크 설명 |
-| 각 [tick](tasks.md#ticks) | 틱 이름 |
-| `task::background`로 시작한 각 [background task](tasks.md#managed-background-work) | `background` |
-| [workflow run](workflows.md#events)의 각 진행 | `workflow users.onboard`처럼 `workflow`와 워크플로 이름 |
-| [workflow step](workflows.md#steps)의 각 실행 시도 | `step charge card`처럼 `step`과 단계 이름 |
-| [outgoing HTTP request](http-client.md)의 각 시도 | `GET` 같은 HTTP 메서드. 비표준 메서드는 `HTTP` |
-| 각 [database](database.md) 쿼리 | `SELECT orders` 같은 SQL 작업과 테이블. 해당 테이블이 없으면 작업만 표시 |
-| 시작, 커밋 또는 롤백한 각 [database transaction](database.md#transactions) | `BEGIN`, `COMMIT`, `ROLLBACK`. 중첩 트랜잭션은 `SAVEPOINT` 또는 `RELEASE` |
-| 각 [cache](cache.md) 작업 | `cache.get` 같은 잡 이름 |
-| 각 [Redis](redis.md) 명령어 또는 파이프라인 | `GET` 같은 명령어 이름 또는 `PIPELINE` |
-| 렌더링하거나 발송한 각 [email](mail.md#tracing-and-logging) | `mail.render` 또는 `mail.send` |
-| 발송한 각 [SMS](sms.md) | `sms.send` |
+| [health route](routing.md#the-health-route)을 제외한 각 HTTP 요청 | 메서드와 라우트(`GET /users/{user}`). `PURGE` 같은 비표준 메서드는 `HTTP`로 대체 |
+| [long-running commands](console.md#long-running-commands)을 제외한 각 [console command](console.md) | 명령 이름(`reports:generate`) |
+| [queued job](queues.md)의 각 시도 | 작업 이름 |
+| 각 [scheduled task](scheduling.md) | 작업의 설명 |
+| 각 [tick](tasks.md#ticks) | 틱의 이름 |
+| `task::background`로 시작된 각 [background task](tasks.md#managed-background-work) | `background` |
+| [workflow run](workflows.md#events)의 각 진행 | `workflow` 및 워크플로 이름(`workflow users.onboard`) |
+| [workflow step](workflows.md#steps)의 각 시도 | `step` 및 단계 이름(`step charge card`) |
+| [outgoing HTTP request](http-client.md)의 각 시도 | HTTP 메서드(`GET`), 비표준 메서드인 경우 `HTTP` |
+| 각 [database](database.md) 쿼리 | SQL 작업 및 테이블(`SELECT orders`), 또는 해당하는 테이블이 없으면 작업만 |
+| 시작, 커밋 또는 롤백된 각 [database transaction](database.md#transactions) | `BEGIN`, `COMMIT` 또는 `ROLLBACK`, 중첩 트랜잭션의 경우 `SAVEPOINT` 또는 `RELEASE` |
+| 각 [cache](cache.md) 작업 | 작업 이름(`cache.get`) |
+| 각 [Redis](redis.md) 명령 또는 파이프라인 | 명령 이름(`GET`) 또는 `PIPELINE` |
+| 렌더링되어 전송된 각 [email](mail.md#tracing-and-logging) | `mail.render` 또는 `mail.send` |
+| 전송된 각 [SMS](sms.md) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, or a database query, cache operation, Redis command, outgoing request, mail send, or SMS send fails. -->
-요청이 `5xx` 상태를 반환하거나 명령어가 오류로 종료되면 Laravel은 스팬을 실패로 표시합니다. 잡 시도, 예약 태스크, 틱, 백그라운드 태스크, 워크플로 실행·단계, 데이터베이스 쿼리, 캐시 작업, Redis 명령어, 외부 요청, 메일·SMS 발송이 실패할 때도 같습니다.
+Laravel은 요청이 `5xx` 상태를 반환하거나, 명령이 오류와 함께 종료되거나, 작업 시도, 예약된 작업, 틱, 백그라운드 작업, 워크플로 실행 또는 워크플로 단계가 실패하거나, 데이터베이스 쿼리, 캐시 작업, Redis 명령, 외부로 보내는 요청, 메일 전송 또는 SMS 전송이 실패하면 스팬을 실패로 표시합니다.
 
-<!-- When your own code fails a span, such as a handler returning `laravel::Error::msg("the payment gateway timed out")`, the span shows your error's message, so your tracing tool tells you why it failed. When the error came from Laravel, the span shows a short summary instead, because the error's message can quote your users' data. For example, a PostgreSQL error that quotes the value it couldn't cast shows `database error 22P02`, a rejected outgoing request shows `HTTP 404` without the response body, and a Resend rejection shows `Resend rejected the email with HTTP 422` without Resend's message, and a value Laravel couldn't decode or encode as JSON shows `JSON error` without quoting the value. The summary wins even when your code adds context to Laravel's error. Every failed span also records `error.type`, such as `22P02`, `404`, or `timeout`, so you can group failures in your tracing tool. Your logs and error reports still receive the full error. -->
-핸들러가 `laravel::Error::msg("the payment gateway timed out")`를 반환하는 것처럼 직접 작성한 코드로 스팬이 실패하면 오류 메시지가 표시되어 트레이싱 도구에서 원인을 알 수 있습니다. Laravel에서 발생한 오류는 메시지에 사용자 데이터가 포함될 수 있어 짧은 요약만 표시합니다. 예를 들어 형 변환에 실패한 값을 인용하는 PostgreSQL 오류는 `database error 22P02`로, 거부된 외부 요청은 응답 본문 없이 `HTTP 404`로 표시합니다. Resend가 거부한 경우 Resend 메시지 없이 `Resend rejected the email with HTTP 422`로 표시하고, Laravel이 JSON으로 디코딩하거나 인코딩할 수 없는 값은 실제 값 없이 `JSON error`로 표시합니다. 코드에서 Laravel 오류에 문맥을 추가해도 요약이 우선합니다. 실패한 모든 스팬에는 `22P02`, `404`, `timeout` 같은 `error.type`도 기록되어 트레이싱 도구에서 실패를 묶을 수 있습니다. 로그와 오류 보고에는 여전히 전체 오류가 전달됩니다.
+<!-- When your own code fails a span (for example, a handler returning `laravel::Error::msg("the payment gateway timed out")`), the span shows your error's message, so your tracing tool tells you why it failed. When the error came from Laravel, the span shows a short summary instead, because the error's message can quote your users' data. For example, a PostgreSQL error that quotes the value it couldn't cast shows `database error 22P02`, a rejected outgoing request shows `HTTP 404` without the response body, and a Resend rejection shows `Resend rejected the email with HTTP 422` without Resend's message, and a value Laravel couldn't decode or encode as JSON shows `JSON error` without quoting the value. The summary wins even when your code adds context to Laravel's error. Every failed span also records `error.type` (`22P02`, `404`, or `timeout`), so you can group failures in your tracing tool. Your logs and error reports still receive the full error. -->
+직접 작성한 코드로 인해 스팬이 실패하면(예: 핸들러가 `laravel::Error::msg("the payment gateway timed out")`을 반환하는 경우) 스팬에 해당 오류 메시지가 표시되므로 트레이싱 도구에서 실패 원인을 알 수 있습니다. 오류가 Laravel에서 발생한 경우에는 오류 메시지에 사용자의 데이터가 인용될 수 있으므로 스팬에 짧은 요약이 대신 표시됩니다. 예를 들어, 형 변환하지 못한 값을 인용하는 PostgreSQL 오류는 `database error 22P02`로 표시되고, 거부된 외부 요청은 응답 본문 없이 `HTTP 404`로 표시되며, Resend의 거부는 Resend 메시지 없이 `Resend rejected the email with HTTP 422`로 표시되고, Laravel이 JSON으로 디코딩하거나 인코딩하지 못한 값은 해당 값을 인용하지 않고 `JSON error`로 표시됩니다. 직접 작성한 코드가 Laravel 오류에 컨텍스트를 추가하더라도 요약이 우선합니다. 실패한 모든 스팬은 `error.type`(`22P02`, `404` 또는 `timeout`)도 기록하므로 트레이싱 도구에서 실패를 그룹화할 수 있습니다. 로그와 오류 보고서에는 여전히 전체 오류가 전달됩니다.
 
 <!-- Spans never include bound query parameters, Redis command arguments, phone numbers, or email addresses, subjects, and bodies. Laravel replaces every literal in a query's SQL with `?`, so `where email = 'taylor@laravel.com'` is exported as `where email = ?`. An outgoing request's URL keeps its query string's parameter names but replaces their values with `REDACTED`. -->
-스팬에는 바인딩된 쿼리 파라미터, Redis 명령어 인수, 전화번호, 이메일 주소·제목·본문이 포함되지 않습니다. Laravel은 쿼리 SQL의 모든 리터럴을 `?`로 바꾸므로 `where email = 'taylor@laravel.com'`은 `where email = ?`로 내보냅니다. 외부 요청 URL은 쿼리 문자열의 파라미터 이름을 유지하되 값을 `REDACTED`로 바꿉니다.
+스팬에는 바인딩된 쿼리 매개변수, Redis 명령 인수, 전화번호 또는 이메일 주소, 제목, 본문이 절대 포함되지 않습니다. Laravel은 쿼리의 SQL에 있는 모든 리터럴을 `?`로 바꾸므로 `where email = 'taylor@laravel.com'`는 `where email = ?`로 내보내집니다. 외부로 보내는 요청의 URL은 쿼리 문자열의 매개변수 이름을 유지하지만 값은 `REDACTED`로 바꿉니다.
 
 <!-- When the HTTP client retries a request, each attempt is a span of its own, and each retry records `http.request.resend_count`. A request that gets a `503` and then succeeds shows as one failed span followed by one successful span. -->
-HTTP 클라이언트가 요청을 재시도하면 각 시도가 별도 스팬이 되며 재시도마다 `http.request.resend_count`를 기록합니다. `503`을 받은 뒤 성공한 요청은 실패한 스팬 하나와 성공한 스팬 하나로 표시됩니다.
+HTTP 클라이언트가 요청을 재시도하면 각 시도가 별도의 스팬이 되며, 각 재시도는 `http.request.resend_count`을 기록합니다. `503`을 받은 뒤 성공하는 요청은 실패한 스팬 하나 다음에 성공한 스팬 하나가 이어지는 형태로 표시됩니다.
 
+<!--
 > [!WARNING]
-> Laravel은 `/reset-password/8f2c...` 같은 요청 경로와 각 캐시 키를 그대로 내보내며 스팬 안에서 기록한 로그 메시지도 그대로 내보냅니다. 경로, 캐시 키, 직접 작성하는 로그 메시지에 비밀 정보를 넣지 마세요.
+> Laravel exports a request's path (like `/reset-password/8f2c...`) and each cache key as written, and it exports the messages you log inside a span as they are. Don't put secrets in paths, cache keys, or your own log messages.
+-->
+> [!WARNING]
+> Laravel은 요청 경로(예: `/reset-password/8f2c...`)와 각 캐시 키를 작성된 그대로 내보내며, 스팬 안에서 로그로 기록한 메시지도 그대로 내보냅니다. 경로, 캐시 키 또는 직접 작성한 로그 메시지에 비밀 정보를 넣지 마세요.
 
 <!-- When OpenTelemetry tracing is enabled, JSON log lines also include the active span's `trace_id` and `span_id` so log tools can link directly to the trace. -->
-OpenTelemetry 트레이싱을 활성화하면 JSON 로그에도 활성 스팬의 `trace_id`와 `span_id`가 포함되므로 로그 도구에서 트레이스로 직접 연결할 수 있습니다.
+OpenTelemetry 트레이싱이 활성화되면 JSON 로그 줄에도 활성 스팬의 `trace_id`와 `span_id`가 포함되므로 로그 도구에서 트레이스로 직접 연결할 수 있습니다.
 
 <a name="your-own-spans"></a>
 <!-- ## Your own spans -->
@@ -225,5 +258,5 @@ Application::configure()
     })
 ```
 
-<!-- When a custom provider is registered, Laravel uses it instead of the `OTEL_*` exporter and shuts it down cleanly when your application exits. Because Laravel installs the provider before the Tokio runtime starts, exporters that require an active Tokio runtime during initialization (such as OTLP over gRPC) will panic. -->
-사용자 정의 프로바이더를 등록하면 Laravel은 `OTEL_*` 내보내기 대신 이를 사용하고 애플리케이션 종료 시 정상 종료합니다. Laravel은 Tokio 런타임이 시작되기 전에 프로바이더를 설치하므로 초기화에 실행 중인 Tokio 런타임이 필요한 내보내기(예를 들어 gRPC 기반 OTLP)는 패닉을 발생시킵니다.
+<!-- When a custom provider is registered, Laravel uses it instead of the `OTEL_*` exporter and shuts it down cleanly when your application exits. Because Laravel installs the provider before the Tokio runtime starts, exporters that require an active Tokio runtime during initialization (like OTLP over gRPC) will panic. -->
+사용자 정의 프로바이더가 등록되면 Laravel은 `OTEL_*` 익스포터 대신 해당 프로바이더를 사용하고, 애플리케이션이 종료될 때 이를 정상적으로 종료합니다. Laravel은 Tokio 런타임이 시작되기 전에 프로바이더를 설치하므로, 초기화 중에 활성 Tokio 런타임이 필요한 익스포터(예: gRPC를 통한 OTLP)는 패닉을 일으킵니다.

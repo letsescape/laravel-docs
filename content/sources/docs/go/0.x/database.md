@@ -90,7 +90,7 @@ SQLite keeps the entire database in a single file with no separate server to run
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
-The path is relative to your application's [base path](configuration.md#the-base-path), and a URL such as `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do.
+The path is relative to your application's [base path](configuration.md#the-base-path), and a URL like `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do.
 
 <a name="defining-more-connections"></a>
 ### Defining more connections
@@ -113,9 +113,9 @@ func configure(cfg *config.Config, env *config.Env) {
 }
 ```
 
-A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty, such as when the variable isn't set on your machine, each query on the connection fails with an error that says so.
+A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty (for example, when the variable isn't set on your machine), each query on the connection fails with an error that says so.
 
-Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL`, such as to switch between a local SQLite file and PostgreSQL:
+Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL` to switch between a local SQLite file and PostgreSQL:
 
 ```ini
 DB_CONNECTION=sqlite
@@ -129,7 +129,7 @@ DB_MAX_CONNECTIONS=25
 
 For named connections, set the `MaxConnections` field of `config.Connection`, as `reporting` does above. Laravel opens connections lazily on the first query, so an unreachable database does not prevent your application from starting.
 
-If every new pooled connection needs session settings, such as a PostgreSQL `search_path` or a SQLite `PRAGMA`, list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`:
+If every new pooled connection needs session settings (like a PostgreSQL `search_path` or a SQLite `PRAGMA`), list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`:
 
 ```go
 func configure(cfg *config.Config, env *config.Env) {
@@ -140,7 +140,7 @@ func configure(cfg *config.Config, env *config.Env) {
 To run a query on a named connection, see [Using more than one database](#using-more-than-one-database).
 
 > [!NOTE]
-> Tests ignore `DB_CONNECTION`, because [`RefreshDatabase`](#testing) names its test database after `DATABASE_URL`. To run your tests on another database, set `DATABASE_URL` for that run, such as `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`.
+> Tests ignore `DB_CONNECTION`, because [`RefreshDatabase`](#testing) names its test database after `DATABASE_URL`. To run your tests on another database, set `DATABASE_URL` for that run (for example, `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`).
 
 <a name="time-precision"></a>
 ### Time precision
@@ -182,7 +182,7 @@ DATABASE_URL=postgres://app:secret@db.internal/app?sslmode=require
 DATABASE_URL=mysql://app:secret@db.internal/app?tls=true
 ```
 
-PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), such as `tls` and `timeout`. If your password contains characters such as `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`.
+PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), including `tls` and `timeout`. If your password contains characters like `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`.
 
 <a name="running-queries"></a>
 ## Running queries
@@ -262,7 +262,7 @@ func Verified(ctx context.Context) ([]models.User, error) {
 }
 ```
 
-When a query selects a single column, such as each user's email address or a count, each row scans into a plain value instead:
+When a query selects a single column (like each user's email address or a count), each row scans into a plain value instead:
 
 ```go
 emails, err := db.Select[string](ctx, "select email from users where name like ?", "T%")
@@ -270,9 +270,9 @@ emails, err := db.Select[string](ctx, "select email from users where name like ?
 count, err := db.SelectOne[int64](ctx, "select count(*) from users")
 ```
 
-When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, such as in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.)
+When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, for example in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.)
 
-When calling a stored procedure on MySQL or MariaDB that returns multiple result sets, such as a customer's details and then their orders, use `db.SelectSets`. It scans each result set into the slice at the same position in its list:
+When calling a stored procedure on MySQL or MariaDB that returns multiple result sets (for example, a customer's details and then their orders), use `db.SelectSets`. It scans each result set into the slice at the same position in its list:
 
 ```go
 var users []models.User
@@ -300,7 +300,7 @@ if err != nil {
 updated, err := result.RowsAffected()
 ```
 
-Run statements that return nothing, such as `drop table`, with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids).
+Run statements that return nothing (like `drop table`) with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids).
 
 To run multiple statements separated by semicolons without preparing them or binding values, use `db.Unprepared`:
 
@@ -325,7 +325,7 @@ var nickname *string // nil, so the column becomes NULL
 _, err := db.Exec(ctx, "update users set nickname = ? where id = ?", nickname, 42)
 ```
 
-To match against a list, such as the users who have any of several roles, wrap the slice in `db.In`. It binds one value per item in place of its `?`:
+To match against a list (for example, the users who have any of several roles), wrap the slice in `db.In`. It binds one value per item in place of its `?`:
 
 ```go
 roles := []string{"admin", "editor"}
@@ -338,7 +338,7 @@ An empty slice returns an error without running the query, because `in ()` isn't
 <a name="inserting-many-rows"></a>
 #### Inserting many rows
 
-To insert a slice in one statement, such as a list of users you're importing, pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`:
+To insert a slice in one statement (like a list of users you're importing), pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`:
 
 ```go
 type NewUser struct {
@@ -396,7 +396,7 @@ type Post struct {
 <a name="returning-inserted-ids"></a>
 ### Returning inserted IDs
 
-After an insert, you'll often need the new row's ID, such as to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`:
+After an insert, you'll often need the new row's ID to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`:
 
 ```go
 id, err := db.SelectOne[int64](ctx, "insert into users (name) values (?) returning id", "Taylor")
@@ -447,9 +447,9 @@ user, err := db.SelectOne[User](ctx, "select id, roles, preferences from users w
 theme := user.Preferences.V.Theme
 ```
 
-Declare a nullable column's field as a pointer, such as `*db.JSON[Preferences]`, which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds, such as `"roles": ["admin", "billing"]`, rather than as an object with a `V` key. To filter by a key inside the document, such as every user whose theme is dark, check out the query builder's section on [JSON columns](queries.md#json-columns).
+Declare a nullable column's field as a pointer (`*db.JSON[Preferences]`), which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds (`"roles": ["admin", "billing"]`), rather than as an object with a `V` key. To filter by a key inside the document (for example, every user whose theme is dark), check out the query builder's section on [JSON columns](queries.md#json-columns).
 
-For custom conversions, such as a brand color stored as text like `#ff2d20`, give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces:
+For custom conversions (for example, a brand color stored as text like `#ff2d20`), give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces:
 
 ```go
 import (
@@ -487,7 +487,7 @@ func (c *Color) Scan(src any) error {
 <a name="enums-uuids-and-ip-addresses"></a>
 ### Enums, UUIDs, and IP addresses
 
-To store one of a few fixed values, such as a post's status, declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own:
+To store one of a few fixed values (like a post's status), declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own:
 
 ```go
 type Status string
@@ -500,7 +500,7 @@ const (
 _, err := db.Exec(ctx, "update posts set status = ? where id = ?", Published, 42)
 ```
 
-For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text, such as `203.0.113.7`, and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text:
+For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text (`203.0.113.7`) and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text:
 
 ```go
 import (
@@ -521,12 +521,12 @@ func RecordLogin(ctx context.Context, userID int64, ip netip.Addr) error {
 }
 ```
 
-Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field, such as `*netip.Addr`.
+Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field (`*netip.Addr`).
 
 <a name="dates-times-and-decimals"></a>
 ### Dates, times, and decimals
 
-Store moments, such as when an order was paid, as `time.Time`, and calendar dates with no time of day, such as the day an order ships, as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field, such as `*time.Time`:
+Store moments (like when an order was paid) as `time.Time`, and calendar dates with no time of day (like the day an order ships) as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field (`*time.Time`):
 
 ```go
 import (
@@ -583,7 +583,7 @@ func AddShipping(ctx context.Context, id int64) error {
 }
 ```
 
-`Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts, such as `1.5` and `1.50`, as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string, such as `"149.99"`, so a JavaScript client keeps every digit.
+`Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts (`1.5` and `1.50`) as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit.
 
 `Decimal` maps to a `decimal` column, which the schema builder creates with `table.Decimal`. Parse decimals from text with `numeric.Parse` rather than from floats, so they preserve every digit. Because SQLite has no exact decimal type and stores a `decimal` column's fractions as floats, which hold about 15 digits, store higher-precision decimals in a text column on SQLite.
 
@@ -612,7 +612,7 @@ A query that fails returns a `*db.QueryError`, so passing it to `web.Fail` from 
 Two kinds of failure usually need a different answer than a `500`:
 
 - When `SelectOne` finds no row, it returns a `*db.NotFoundError`, which responds with a `404`, so a handler that shows a record needs no check of its own. To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`.
-- When a write breaks a unique index, such as a second account with the same email address, `db.IsUniqueViolation(err)` reports it.
+- When a write breaks a unique index (for example, a second account with the same email address), `db.IsUniqueViolation(err)` reports it.
 
 For example, this handler subscribes an email address to a newsletter. When the address is already subscribed, it shows the user a validation error instead of a `500`:
 
@@ -706,14 +706,14 @@ To run a transaction on a named connection, pass `Transaction` or `TransactionVa
 
 Inside the function, everything that runs with its context joins the transaction: raw queries, the [query builder](queries.md), [model](models.md) writes and their hooks, [factories](factories.md), the [`Unique` and `Exists`](validation.md#database-records) validation rules, and any function of yours that you pass the context to. Writes to the [database cache store](cache.md#the-database-store) join it too, when the cache lives on the same database.
 
-Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function such as `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction.
+Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction.
 
 A few queries behave differently inside a transaction:
 
 - A goroutine that you start yourself and that queries after `Transaction` returns fails with `db.ErrTransactionEnded`, because the transaction is gone. Wait for the work inside the function, or give the goroutine `db.Outside(ctx)`.
 - To write something that must survive a rollback, such as a record of a failed payment attempt, run it with `db.Outside(ctx)`, which returns a copy of the context whose queries run outside the transaction. On SQLite, which lets one transaction write at a time, make such writes before the transaction begins or after it ends, because they wait for the transaction's lock.
 - A query inside a [`db.Cursor`](#streaming-results) loop fails with `db.ErrCursorOpen`, because the cursor holds the transaction's connection. Read the rows with `Select` first.
-- MySQL and MariaDB commit the transaction when they run a statement that changes a table, such as `create table`, so keep schema changes out of transactions.
+- MySQL and MariaDB commit the transaction when they run a statement that changes a table (like `create table`), so keep schema changes out of transactions.
 
 <a name="handling-deadlocks"></a>
 ### Handling deadlocks
@@ -728,12 +728,12 @@ err := db.TransactionWithAttempts(ctx, 3, func(ctx context.Context) error {
 })
 ```
 
-Other errors, such as a unique violation, don't retry. Keep side effects that can't run twice, such as sending an email, out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead.
+Other errors, like a unique violation, don't retry. Keep side effects that can't run twice (for example, sending an email) out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead.
 
 <a name="after-commit-work"></a>
 ### Work after the commit
 
-Some work should happen only once the data it describes is committed, such as emailing a receipt for an order. `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed:
+Some work should happen only once the data it describes is committed (like emailing a receipt for an order). `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed:
 
 ```go
 import (
@@ -835,7 +835,7 @@ func Reserve(ctx context.Context, items []models.OrderItem) error {
 }
 ```
 
-Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, such as `task.Run`, give each function a `db.Concurrent` context for you.
+Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, including `task.Run`, give each function a `db.Concurrent` context for you.
 
 A goroutine without `db.Concurrent` fails with `db.ErrSavepointOpen` while another goroutine's nested transaction is open. Inside a nested `db.Transaction`, run queries with the `ctx` that the inner function receives, because a query with the outer function's `ctx` fails with the same error.
 
@@ -896,7 +896,7 @@ ctx = conn.Context(ctx)
 unpaid, err := db.Table("invoices").WhereEq("paid", false).Count(ctx)
 ```
 
-A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once, such as in a map that one of your [services](services.md) keeps behind a mutex, and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool.
+A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once (for example, in a map that one of your [services](services.md) keeps behind a mutex) and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool.
 
 <a name="read-and-write-connections"></a>
 ## Read and write connections
@@ -906,10 +906,9 @@ As your traffic grows, you may want to send `select` statements to read replicas
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,replica-2.internal:5433
-DB_STICKY=true
 ```
 
-Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port, such as `replica-1.internal`, uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select.
+Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port (`replica-1.internal`) uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select.
 
 Sometimes a replica needs its own credentials, such as a read-only user, or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list:
 
@@ -918,7 +917,7 @@ DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,postgres://reader:secret@replica-2.internal/app
 ```
 
-If your provider gives the primary its own URL, such as a writer endpoint that fails over to a new primary, set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`:
+If your provider gives the primary its own URL (like a writer endpoint that fails over to a new primary), set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`:
 
 ```ini
 DATABASE_URL=postgres://app:secret@db.internal/app
@@ -926,14 +925,14 @@ DB_WRITE_URL=postgres://app:secret@writer.db.internal/app
 DB_READ_HOSTS=reader-1.db.internal,reader-2.db.internal
 ```
 
-Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL`, `ReadHosts`, and `Sticky` fields of its `config.Connection` instead.
+Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL` and `ReadHosts` fields of its `config.Connection` instead.
 
 A select outside a transaction reads from a replica, unless it locks rows with `LockForUpdate` or `SharedLock`. Every other statement, and every query in a transaction, uses the primary: `DB_WRITE_URL` when it's set, and `DATABASE_URL` otherwise. Raw queries, the query builder, and models all follow these rules.
 
-Replicas can lag briefly behind the primary. With `DB_STICKY` set to `true`, once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, so it always reads its own writes. To force a single query onto the primary, such as one that reads a row another request wrote a moment ago, run the query on `db.Writer(r)`:
+Replicas can lag briefly behind the primary. So once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, and it always reads its own writes. If you'd rather keep those reads on the replicas, set `DB_STICKY` to `false`, or set the `Sticky` field of a named connection's `config.Connection` to `config.NeverSticky`. To force a single query onto the primary (for example, one that reads a row another request wrote a moment ago), pass `db.Writer(r)` as the context:
 
 ```go
-post, err := db.Table("posts").On(db.Writer(r)).Find[models.Post](r, id)
+post, err := db.Table("posts").Find[models.Post](db.Writer(r), id)
 ```
 
 To send every read to the primary for the rest of the request, call `db.ReadFromWriter` with the request:
@@ -959,7 +958,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Keep `DB_STICKY=true` if reads in the request that made the write should also use the primary.
+For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Reads in the request that made the write already use the primary, unless you set `DB_STICKY` to `false`.
 
 If replicas typically take longer to catch up, set a longer window with `middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`. The middleware must run after the [session starts](session.md#interacting-with-the-session), on both the route that writes and the route that reads.
 
@@ -981,7 +980,7 @@ time=2026-11-10T14:03:27.512Z level=DEBUG msg=query sql="select * from users whe
 <a name="listening-for-queries"></a>
 ## Listening for queries
 
-To act on each query your application runs, such as to report slow ones, give your options a `QueryListener` in `bootstrap/app.go`:
+To act on each query your application runs (for example, to report slow ones), give your options a `QueryListener` in `bootstrap/app.go`:
 
 ```go
 // bootstrap/app.go
@@ -1014,7 +1013,7 @@ func Options() laravel.Options {
 }
 ```
 
-Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection`, such as `default` or `reporting`. The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`.
+Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection` (`default` or `reporting`, for example). The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`.
 
 <a name="using-databasesql-directly"></a>
 ## Using database/sql directly
@@ -1033,4 +1032,4 @@ If a library needs a `*sql.DB`, the `Pool` method returns the underlying one. Qu
 <a name="testing"></a>
 ## Testing
 
-Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours, such as `laravel_test_1`, built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database).
+Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours (like `laravel_test_1`), built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database).

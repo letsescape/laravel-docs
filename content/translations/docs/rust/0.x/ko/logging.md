@@ -41,15 +41,24 @@ LOG_LEVEL=info
 ```
 
 <!-- Laravel reads these environment variables when configuring logging: -->
-Laravel은 로깅을 설정할 때 다음 환경 변수를 읽습니다.
+Laravel은 로깅을 구성할 때 다음 환경 변수를 읽습니다:
 
-| 변수 | 설정 내용 | 기본값 |
+<!--
+| Variable | What it sets | Default |
 | --- | --- | --- |
-| `LOG_LEVEL`, 또는 `RUST_LOG` | 기록할 메시지의 [level](#log-levels) | `info` |
-| `LOG_FORMAT` | [format](#formats), `text` 또는 `json` | `text` |
-| `LOG_CHANNEL` | `stderr,daily` 등 기록할 [channels](#channels) | `stderr` |
+| `LOG_LEVEL`, or `RUST_LOG` | The [level](#log-levels) of messages to write | `info` |
+| `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
+-->
+| 변수 | 설정 항목 | 기본값 |
+| --- | --- | --- |
+| `LOG_LEVEL` 또는 `RUST_LOG` | 기록할 메시지의 [level](#log-levels) | `info` |
+| `LOG_FORMAT` | [format](#formats): `text` 또는 `json` | `text` |
+| `LOG_CHANNEL` | 기록할 [channels](#channels)(예: `stderr,daily`) | `stderr` |
 | `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
-| `LOG_DAILY_DAYS` | `daily` 채널의 파일 보관 일수. `0`이면 모두 보관 | `14` |
+| `LOG_DAILY_DAYS` | `daily` 채널에서 파일을 보관할 일수. 모든 파일을 보관하려면 `0` | `14` |
 
 <a name="log-levels"></a>
 <!-- ### Log levels -->
@@ -79,8 +88,8 @@ LOG_LEVEL=info,app=debug,sqlx=warn
 LOG_FORMAT=json
 ```
 
-<!-- Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own, such as `request` or `job`, so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability: -->
-각 JSON 로그 항목은 한 줄에 기록됩니다. 먼저 UTC 기준 `time`, `level`(`trace`, `debug`, `info`, `warning`, `error`), `message`, 기록한 모듈인 `target`이 나옵니다. 이어서 해당 항목을 작성한 요청, 명령어, 예약 작업, 틱, 잡, 워크플로가 `request`나 `job` 같은 개별 객체로 표시되므로 로그 수집기는 `request.path`, `job.queue`, `workflow.step` 같은 경로를 조회할 수 있습니다. 항목 자체의 필드는 `fields` 아래에, 추가한 [context values](#adding-context)는 `context` 아래에 있습니다. 다음 예제는 읽기 쉽도록 여러 줄로 표시했습니다.
+<!-- Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own (`request`, `job`, and so on) so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability: -->
+각 JSON 로그 항목은 한 줄로 기록됩니다. 항목은 UTC 기준의 `time`, `level`(`trace`, `debug`, `info`, `warning` 또는 `error`), `message`, 그리고 해당 항목을 기록한 모듈인 `target`로 시작합니다. 이어서 항목을 기록한 요청, 명령, 예약된 작업, 틱, 작업 또는 워크플로가 별도의 객체(`request`, `job` 등)로 표시되므로 로그 수집기가 `request.path`, `job.queue` 또는 `workflow.step` 같은 경로를 쿼리할 수 있습니다. 항목 자체의 필드는 `fields` 아래에 있고, 추가한 [context values](#adding-context)는 `context` 아래에 있습니다. 이 예제는 가독성을 위해 여러 줄로 표시했습니다:
 
 ```json
 {
@@ -100,24 +109,31 @@ LOG_FORMAT=json
 }
 ```
 
-<!-- A command, scheduled task, tick, job, or workflow names itself with `name`, such as `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`. -->
-명령어, 예약 작업, 틱, 잡, 워크플로는 `"job": {"name": "podcasts.process", "queue": "podcasts", …}`나 `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`처럼 `name`으로 이름을 나타냅니다. [Laravel Cloud](https://laravel.com/cloud)에서는 `laravel-cloud-socket` 채널이 같은 줄을 Cloud의 Logs 페이지로 보내며 요청 객체에는 Cloud의 요청 ID도 `cloud_request_id`로 포함됩니다. [OpenTelemetry tracing](tracing.md)을 활성화하면 JSON 줄에 `trace_id`와 `span_id`도 포함됩니다.
+<!-- A command, scheduled task, tick, job, or workflow names itself with `name`, for example `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`. -->
+명령, 예약된 작업, 틱, 작업 또는 워크플로는 `name`로 자신의 이름을 지정합니다. 예를 들면 `"job": {"name": "podcasts.process", "queue": "podcasts", …}` 또는 `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`입니다. [Laravel Cloud](https://laravel.com/cloud)에서는 `laravel-cloud-socket` 채널이 동일한 로그 줄을 Cloud의 Logs 페이지로 전송하며, 요청 객체에는 Cloud의 요청 ID도 `cloud_request_id`로 포함됩니다. [OpenTelemetry tracing](tracing.md)가 활성화되면 JSON 줄에 `trace_id`와 `span_id`도 포함됩니다.
 
 <a name="channels"></a>
 <!-- ### Channels -->
 ### Channels
 
 <!-- Channels control where Laravel writes your logs: -->
-채널은 Laravel이 로그를 기록할 위치를 결정합니다.
+채널은 Laravel이 로그를 기록할 위치를 제어합니다:
 
+<!--
+| Channel | Destination |
+| --- | --- |
+| `stderr` | Standard error, where process managers and containers collect logs. The default. |
+| `stdout` | Standard output. |
+| `daily` | A daily rotating file in `storage/logs` (for example, `laravel.2026-10-04.log`). |
+-->
 | 채널 | 대상 |
 | --- | --- |
-| `stderr` | 프로세스 관리자와 컨테이너가 로그를 수집하는 표준 오류. 기본값입니다. |
+| `stderr` | 프로세스 관리자와 컨테이너가 로그를 수집하는 표준 오류. 기본값. |
 | `stdout` | 표준 출력. |
-| `daily` | `laravel.2026-10-04.log`처럼 `storage/logs`에 있는 일별 순환 파일. |
+| `daily` | `storage/logs`에 있는 매일 순환되는 파일(예: `laravel.2026-10-04.log`). |
 
 <!-- To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`. -->
-여러 채널에 동시에 기록하려면 `LOG_CHANNEL`에서 채널 이름을 쉼표로 구분합니다.
+여러 채널에 동시에 기록하려면 `LOG_CHANNEL`에서 채널 이름을 쉼표로 구분하세요.
 
 <a name="channel-levels-and-formats"></a>
 <!-- ### Channel levels and formats -->
@@ -180,8 +196,8 @@ tracing::error!("The welcome email couldn't be sent");
 <!-- ### Structured fields -->
 ### Structured fields
 
-<!-- When a log message refers to a specific record such as a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes: -->
-로그 메시지가 게시물이나 사용자 같은 특정 레코드를 가리킬 때는 ID를 메시지 문자열에 삽입하지 말고 구조화된 필드로 전달합니다. 예를 들어 다음 핸들러는 사용자가 발행하는 게시물을 각각 기록합니다.
+<!-- When a log message refers to a specific record, like a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes: -->
+로그 메시지가 게시물이나 사용자 같은 특정 레코드를 참조하는 경우, 해당 ID를 메시지 문자열에 삽입하는 대신 구조화된 필드로 전달하세요. 예를 들어, 다음 핸들러는 사용자가 게시하는 각 게시물을 로그에 기록합니다:
 
 ```rust
 use laravel::model::update;
@@ -208,8 +224,8 @@ pub async fn publish(
 INFO request{id=4bf92f… method=POST path=/posts/42/publish route=/posts/{post}/publish}: app::http::handlers::posts: Post published post.id=42 user.id=7
 ```
 
-<!-- Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types such as `Timestamp` won't compile: -->
-구조화된 필드는 숫자, 문자열, 불리언을 직접 받습니다. 다른 타입을 `Display`나 `Debug` 구현으로 기록하려면 필드에 `%`(`Display`) 또는 `?`(`Debug`) 접두사를 붙입니다. 접두사가 없으면 `Timestamp` 같은 타입은 컴파일되지 않습니다.
+<!-- Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types like `Timestamp` won't compile: -->
+구조화된 필드는 숫자, 문자열, 불리언을 직접 받습니다. 다른 타입의 `Display` 또는 `Debug` 구현을 사용하여 로그에 기록하려면 필드 앞에 `%`(`Display`용) 또는 `?`(`Debug`용)를 붙이세요. 접두사가 없으면 `Timestamp` 같은 타입은 컴파일되지 않습니다:
 
 ```rust
 tracing::warn!(%user.email, ?user.email_verified_at, "The welcome email bounced");
@@ -291,8 +307,8 @@ ERROR request{id=… method=GET path=/reports}: laravel::errors: panic at src/ht
 {"time": "2026-11-25T15:02:58.476885Z", "level": "error", "message": "the report couldn't be read", "target": "laravel::errors", "error": {"type": "core::io::error::Error", "location": "src/http/handlers/reports.rs:42:31", "causes": ["No such file or directory (os error 2)"]}, "request": {"id": "4bf92f…", "method": "GET", "path": "/reports", "route": "/reports"}}
 ```
 
-<!-- The error handler only logs `5xx` failures. Client errors such as `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type). -->
-오류 핸들러는 `5xx` 실패만 기록합니다. `404`나 유효성 검증 실패 같은 클라이언트 오류는 예상 가능한 결과이므로 `error` 로그 항목을 생성하지 않습니다. 특정 서버 오류도 로그에서 제외하려면 [ignore its type](errors.md#ignoring-errors-by-type)을 설정합니다.
+<!-- The error handler only logs `5xx` failures. Client errors like `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type). -->
+오류 핸들러는 `5xx` 실패만 로그에 기록합니다. `404`이나 유효성 검사 실패 같은 클라이언트 오류는 예상된 결과이며 `error` 로그 항목을 생성하지 않습니다. 특정 서버 오류도 로그에서 제외하려면 [ignore its type](errors.md#ignoring-errors-by-type).
 
 <a name="framework-log-lines"></a>
 <!-- ## Framework log lines -->
@@ -305,18 +321,32 @@ Laravel은 내부 동작을 `laravel::` 대상으로 기록합니다. 대부분 
 LOG_LEVEL=info,laravel::cache=debug,sqlx::query=debug
 ```
 
-| 대상 | 레벨 | 기록 내용 |
+<!--
+| Target | Level | What it logs |
 | --- | --- | --- |
-| `laravel::request` | 로컬에서는 `info`, 그 외에는 `debug` | 완료된 각 요청의 `status`와 `duration_ms` |
-| `laravel::console` | `debug` | 완료된 각 [console command](console.md)의 `exit_code`와 `duration_ms` |
-| `laravel::queue` | `debug` | 처리된 각 [job](queues.md)의 `outcome`과 `duration_ms` |
-| `laravel::workflow` | `warn` | 재시도할 실패한 [workflow](workflows.md) 단계 시도와 `run`, `step`, `error` |
-| `laravel::http::client` | `debug` | 완료된 각 [outgoing request](http-client.md)의 `status` 또는 `error` 및 `duration_ms` |
-| `laravel::cache` | `debug` | [cache](cache.md#logging)가 읽고 쓰거나 삭제한 각 키 |
-| `laravel::redis` | `debug` | 인수를 제외한 각 [Redis](redis.md) 명령어 |
-| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging)가 보낸 각 이메일 |
-| `laravel::view` | `debug` | 렌더링한 각 [view](views.md)의 `duration_ms` |
-| `sqlx::query` | `debug` | 각 [database](database.md) 문(1초보다 오래 걸리면 `warn`으로 기록) |
+| `laravel::request` | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms` |
+| `laravel::console` | `debug` | Each completed [console command](console.md), including `exit_code` and `duration_ms` |
+| `laravel::queue` | `debug` | Each processed [job](queues.md), including `outcome` and `duration_ms` |
+| `laravel::workflow` | `warn` | Each failed [workflow](workflows.md) step attempt that will be retried, including `run`, `step`, and `error` |
+| `laravel::http::client` | `debug` | Each completed [outgoing request](http-client.md), including `status` or `error` and `duration_ms` |
+| `laravel::cache` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
+| `laravel::redis` | `debug` | Each [Redis](redis.md) command, without its arguments |
+| `laravel::mail` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging) |
+| `laravel::view` | `debug` | Each rendered [view](views.md), including `duration_ms` |
+| `sqlx::query` | `debug` | Each [database](database.md) statement (statements slower than one second log at `warn`) |
+-->
+| 대상 | 수준 | 기록하는 내용 |
+| --- | --- | --- |
+| `laravel::request` | 로컬에서는 `info`, 그 외에는 `debug` | `status` 및 `duration_ms`를 포함한 각 완료된 요청 |
+| `laravel::console` | `debug` | `exit_code` 및 `duration_ms`을 포함한 완료된 각 [console command](console.md) |
+| `laravel::queue` | `debug` | `outcome` 및 `duration_ms`을 포함한 처리된 각 [job](queues.md) |
+| `laravel::workflow` | `warn` | 재시도 예정인 각 실패한 [workflow](workflows.md) 단계 시도. `run`, `step`, `error` 포함 |
+| `laravel::http::client` | `debug` | `status` 또는 `error` 및 `duration_ms`을 포함한, 완료된 각 [outgoing request](http-client.md) |
+| `laravel::cache` | `debug` | [cache](cache.md#logging)이 읽거나 쓰거나 제거하는 각 키 |
+| `laravel::redis` | `debug` | 인수를 제외한 각 [Redis](redis.md) 명령 |
+| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging)에서 보낸 각 이메일 |
+| `laravel::view` | `debug` | `duration_ms`을 포함한 렌더링된 각 [view](views.md) |
+| `sqlx::query` | `debug` | 각 [database](database.md) 문(실행 시간이 1초를 초과하는 문은 `warn` 수준으로 기록됨) |
 
 <!-- Request lines log at `info` only while `APP_ENV` is `local`, so you can watch requests in your terminal as you develop. In production, your hosting platform's access logs typically already record each request, so Laravel logs these lines at `debug` to avoid writing every request twice. If nothing in front of your application keeps access logs, you may turn the lines back on: -->
 요청 로그는 `APP_ENV`가 `local`일 때만 `info`로 기록되므로 개발 중 터미널에서 요청을 볼 수 있습니다. 운영 환경에서는 호스팅 플랫폼의 접근 로그가 보통 이미 각 요청을 기록하므로, Laravel은 중복 기록을 피하기 위해 `debug`로 남깁니다. 애플리케이션 앞에서 접근 로그를 보관하는 계층이 없다면 다음과 같이 다시 활성화할 수 있습니다.

@@ -103,8 +103,8 @@ Laravel自体の設定も`config.From(ctx)`で取得できます。
 s.Command("emails:send Taylor --force").DailyAt("08:00")
 ```
 
-<!-- When your code computes an argument, such as a value from configuration, pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments: -->
-設定値などコードで引数を計算する場合は、コマンドラインの後に値を別途渡してください。スケジューラーは各引数をそのまま追加するため、空白、引用符、`$`のエスケープは不要です。別のプログラムを実行するには、プログラム名とその引数を受け取る`Exec`を使います。
+<!-- When your code computes an argument (like a value from configuration), pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments: -->
+コードで引数を算出する場合（設定から取得した値など）は、代わりにコマンドラインの後にその値を渡してください。スケジューラは各引数を指定されたとおりに追加するため、スペース、引用符、`$`をエスケープする必要はありません。別のプログラムを実行するには、`Exec`を使用します。プログラム名に続けて、その引数を指定します。
 
 ```go
 s.Command("backup:run --disk", config.From(ctx).Filesystems.Default).Daily()
@@ -156,11 +156,15 @@ s.Job(jobs.SendWeeklyDigest{}).
 * * * * * cd /path/to/your-app && ./app schedule:run >> /dev/null 2>&1
 ```
 
-<!-- Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed, such as while the server was down. -->
-実行対象のタスクは同時に動作し、`schedule:run`はすべての完了を待って終了します。タスクが失敗するとスケジューラーはエラーを記録し、他のタスクも実行してからステータス1で終了します。サーバー停止中などに逃した分のタスクを後で補って実行することはありません。
+<!-- Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed (while the server was down, for example). -->
+実行時刻を迎えたタスクは同時に実行され、`schedule:run`はすべてのタスクが完了するまで待機してから終了します。タスクが失敗した場合、スケジューラはエラーをログに記録し、ほかのタスクも引き続き実行したうえで、ステータス1で終了します。スケジューラは、実行できなかった分の処理を後から補うことはありません（サーバーが停止していた間など）。
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud)ではCloudがアプリケーションのスケジューラーを実行するため、cronエントリーは不要です。
+> On [Laravel Cloud](https://laravel.com/cloud), Cloud runs the scheduler for your application, so you don't need a cron entry.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud)では、Cloudがアプリケーションのスケジューラを実行するため、cronエントリは必要ありません。
 
 <a name="running-the-scheduler-locally"></a>
 <!-- ### Running the scheduler locally -->
@@ -191,23 +195,42 @@ laravel schedule:list
 <!-- The scheduler evaluates cron expressions, days of the week, and time windows in UTC. A task runs every minute unless you give it another frequency. You may choose any of these frequency methods: -->
 スケジューラーはcron式、曜日、時間帯をUTCで評価します。別の頻度を指定しない限り、タスクは毎分実行されます。次の頻度メソッドを選択できます。
 
+<!--
+| Method | Schedule |
+| --- | --- |
+| `Cron("*/5 8-17 * * MON-FRI")` | A custom five-field cron expression |
+| `EverySecond()`, `EveryFiveSeconds()`, `EveryThirtySeconds()`, and others | Several times within each minute, as [sub-minute tasks](#sub-minute-tasks) describes |
+| `EveryMinute()` | Every minute |
+| `EveryTwoMinutes()`, `EveryFiveMinutes()`, `EveryFifteenMinutes()`, and others | Every few minutes |
+| `Hourly()`, `HourlyAt(17)` | Every hour, at minute zero or the given minute |
+| `EveryTwoHours()`, `EverySixHours()`, and others | Every few hours, counting from midnight |
+| `Daily()`, `DailyAt("13:00")` | Every day, at midnight or the given time |
+| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | Every day at the two given hours, at minute zero or the given minute |
+| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | Sunday at midnight, or the given weekday and time |
+| `Monthly()`, `MonthlyOn(4, "15:00")` | The first day at midnight, or the given day and time |
+| `DaysOfMonth(1, 10, 20)` | The given days of the month, at midnight |
+| `TwiceMonthly(1, 16, "13:00")` | Two days of the month, at the given time |
+| `LastDayOfMonth("15:00")` | The month's last day, at the given time |
+| `Quarterly()`, `QuarterlyOn(4, "14:00")` | The first day of January, April, July, and October at midnight, or the given day and time of those months |
+| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | January 1st at midnight, or the given month, day, and time |
+-->
 | メソッド | スケジュール |
 | --- | --- |
-| `Cron("*/5 8-17 * * MON-FRI")` | 独自の5フィールドcron式 |
-| `EverySecond()`, `EveryFiveSeconds()`, `EveryThirtySeconds()`など | [sub-minute tasks](#sub-minute-tasks)で説明するように、1分間に複数回 |
+| `Cron("*/5 8-17 * * MON-FRI")` | カスタムの5フィールドcron式 |
+| `EverySecond()`、`EveryFiveSeconds()`、`EveryThirtySeconds()`、その他 | [sub-minute tasks](#sub-minute-tasks) に記載されているとおり、毎分、その1分間に複数回 |
 | `EveryMinute()` | 毎分 |
-| `EveryTwoMinutes()`, `EveryFiveMinutes()`, `EveryFifteenMinutes()`など | 数分ごと |
-| `Hourly()`, `HourlyAt(17)` | 毎時0分、または指定した分 |
-| `EveryTwoHours()`, `EverySixHours()`など | 午前0時を基準に数時間ごと |
-| `Daily()`, `DailyAt("13:00")` | 毎日午前0時、または指定した時刻 |
-| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | 毎日指定した2つの時の0分、または指定した分 |
-| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | 日曜日の午前0時、または指定した曜日と時刻 |
-| `Monthly()`, `MonthlyOn(4, "15:00")` | 毎月1日の午前0時、または指定した日と時刻 |
-| `DaysOfMonth(1, 10, 20)` | 毎月指定した日の午前0時 |
-| `TwiceMonthly(1, 16, "13:00")` | 毎月2つの日の指定した時刻 |
-| `LastDayOfMonth("15:00")` | 月末の指定した時刻 |
-| `Quarterly()`, `QuarterlyOn(4, "14:00")` | 1月・4月・7月・10月の1日午前0時、またはその月の指定した日と時刻 |
-| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1月1日の午前0時、または指定した月・日・時刻 |
+| `EveryTwoMinutes()`、`EveryFiveMinutes()`、`EveryFifteenMinutes()` など | 数分ごと |
+| `Hourly()`, `HourlyAt(17)` | 毎時0分または指定した分に実行 |
+| `EveryTwoHours()`、`EverySixHours()` など | 午前0時を起点に数時間ごと |
+| `Daily()`, `DailyAt("13:00")` | 毎日、午前0時または指定した時刻 |
+| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | 毎日、指定された2つの時刻の0分または指定された分に実行 |
+| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | 日曜日の午前0時、または指定された曜日と時刻 |
+| `Monthly()`, `MonthlyOn(4, "15:00")` | 初日の午前0時、または指定した日と時刻 |
+| `DaysOfMonth(1, 10, 20)` | 毎月の指定日の午前0時 |
+| `TwiceMonthly(1, 16, "13:00")` | 毎月2日間、指定した時刻に |
+| `LastDayOfMonth("15:00")` | 月の最終日の指定時刻 |
+| `Quarterly()`, `QuarterlyOn(4, "14:00")` | 1月、4月、7月、10月の1日の午前0時、またはそれらの月の指定した日と時刻 |
+| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1月1日の午前0時、または指定された月、日、時刻 |
 
 <!-- You may narrow a frequency to certain days of the week with `Weekdays`, `Weekends`, or `Mondays` through `Sundays`. `Days(time.Sunday, time.Wednesday)` picks the days you name, and `At("13:00")` sets the time of day. This task runs every Monday at 13:00: -->
 `Weekdays`、`Weekends`、`Mondays`から`Sundays`までのメソッドで、頻度を特定の曜日に絞れます。`Days(time.Sunday, time.Wednesday)`は指定した曜日を選び、`At("13:00")`は時刻を設定します。次のタスクは毎週月曜の13:00に実行されます。
@@ -220,8 +243,8 @@ s.Command("reports:generate").Weekly().Mondays().At("13:00")
 <!-- ### Additional constraints -->
 ### Additional constraints
 
-<!-- Sometimes a task should run only at certain times, such as sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight, such as `23:00` to `04:00`: -->
-営業時間中のメール送信など、特定の時間帯だけ実行するタスクもあります。`Between`は指定の時間帯だけ実行し、`UnlessBetween`はその時間帯の実行を省略します。どちらも終了時刻を含み、`23:00`から`04:00`のように午前0時をまたぐ時間帯を指定できます。
+<!-- Sometimes a task should run only at certain times, like sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight (for example, `23:00` to `04:00`): -->
+営業時間内にメールを送信する場合など、特定の時間帯にのみタスクを実行したいことがあります。`Between` は指定した時間帯にのみタスクを実行し、`UnlessBetween` は指定した時間帯にタスクをスキップします。どちらのメソッドも終了時刻を含み、時間帯は日付をまたぐこともできます（例：`23:00` から `04:00` まで）。
 
 ```go
 s.Command("emails:send").Hourly().Between("08:00", "17:00")
@@ -249,8 +272,8 @@ s.Command("emails:send").Daily().Skip(func(ctx context.Context) (bool, error) {
 <!-- ### Timezones -->
 ### Timezones
 
-<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions, such as sending a report at 8:00 AM Chicago time all year, schedule both candidate UTC hours and check the local hour in a `When` predicate: -->
-スケジューラーはすべての時刻をUTCで評価します。年中シカゴ時間の午前8時にレポートを送るなど、夏時間の切り替えをまたいで現地時刻に合わせる場合は、候補となる両方のUTC時刻を指定し、`When`の条件関数で現地の時を確認してください。
+<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions (sending a report at 8:00 AM Chicago time all year, for example), schedule both candidate UTC hours and check the local hour in a `When` predicate: -->
+スケジューラーはすべての時刻を UTC で評価します。夏時間の切り替えをまたいでタスクをローカルタイムゾーンに従わせる必要がある場合（たとえば、年間を通じてシカゴ時間の午前 8:00 にレポートを送信する場合）は、候補となる両方の UTC 時刻をスケジュールし、`When` 述語でローカル時刻の時を確認します。
 
 ```go
 chicago, _ := time.LoadLocation("America/Chicago")
@@ -271,22 +294,22 @@ s.Command("reports:send").TwiceDaily(13, 14).When(func(ctx context.Context) (boo
 s.Command("emails:send").EveryMinute().WithoutOverlapping()
 ```
 
-<!-- `WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, such as the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you. -->
-`WithoutOverlapping`はタスクの実行中、[cache](cache.md)にロックを保持します。各`schedule:run`は独立したプロセスなので、ロックテーブルを持つ[`database` store](cache.md#the-database-store)など、全プロセスで共有するストアが必要です。`memory`ストアは1つのプロセス内にロックを保持するため、次の分の`schedule:run`から見えません。`memory`ストアでロックを使用すると、`schedule:list`が警告します。
+<!-- `WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, like the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you. -->
+`WithoutOverlapping` はタスクの実行中、[cache](cache.md) 内にロックを保持します。各 `schedule:run` は独立したプロセスなので、ロックには、ロックテーブルを備えた [`database` store](cache.md#the-database-store) のように、すべてのプロセスで共有するストアが必要です。`memory` ストアは単一のプロセス内にロックを保持するため、次の分の `schedule:run` からはそのロックが見えません。`memory` ストアでロックを使用すると、`schedule:list` が警告します。
 
-<!-- If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Named`](cache.md#using-several-stores), and every task's locks go there: -->
-デフォルトのキャッシュストアが全プロセスで共有されない場合、`UseCache`でスケジューラーのロックを別のストアに保存できます。[`cache.Named`](cache.md#using-several-stores)から取得したストアを渡すと、全タスクのロックがそこに保存されます。
+<!-- If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Use`](cache.md#using-several-stores), and every task's locks go there: -->
+デフォルトのキャッシュストアがすべてのプロセスで共有されるものではない場合、`UseCache` を使用して、スケジューラーのロックを別のストアに保持できます。[`cache.Use`](cache.md#using-several-stores) から取得したストアを渡すと、すべてのタスクのロックがそのストアに保存されます。
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.UseCache(cache.Named(ctx, "database"))
+	s.UseCache(cache.Use("database"))
 
 	s.Command("emails:send").EveryMinute().WithoutOverlapping()
 }
 ```
 
 <!-- The lock expires after 24 hours, in case a crash leaves it behind. To choose a shorter time, use `WithoutOverlappingFor` with a length longer than the task's longest run: -->
-クラッシュでロックが残る場合に備えて、ロックは24時間後に失効します。短い期間を選ぶには、タスクの最長実行時間より長い期間で`WithoutOverlappingFor`を使ってください。
+クラッシュによってロックが残った場合に備え、ロックは 24 時間後に期限切れになります。より短い時間を指定するには、タスクの最長実行時間よりも長い期間を指定して `WithoutOverlappingFor` を使用します。
 
 ```go
 s.Call("prune-recent-users", pruneRecentUsers).EveryMinute().WithoutOverlappingFor(10 * time.Minute)
@@ -356,10 +379,10 @@ s.Command("orders:sync").EveryTenSeconds()
 ```
 
 <!-- When a sub-minute task is due, `schedule:run` keeps running for the rest of the minute and repeats the task within it. The other frequency methods still pick the minutes, so `EveryTenSeconds().Weekdays()` repeats only on weekdays. If a repeat comes due while the previous run is still going, the scheduler skips that repeat. Keep sub-minute tasks short by [scheduling a queued job](#scheduling-queued-jobs) for longer work, and use [`OnOneRunner`](#running-on-one-runner) when several servers run the scheduler. -->
-1分未満の間隔のタスクが対象になると、`schedule:run`はその分の残りの時間も実行を続け、タスクを繰り返します。他の頻度メソッドは引き続き実行する分を選ぶため、`EveryTenSeconds().Weekdays()`は平日だけ繰り返します。前の実行中に次の実行時刻になると、その回はスキップされます。長い処理は[scheduling a queued job](#scheduling-queued-jobs)を使い、短い間隔のタスクを短時間に保ってください。複数サーバーでスケジューラーを実行する場合は、[`OnOneRunner`](#running-on-one-runner)を使います。
+1 分未満の間隔で実行するタスクの実行時刻になると、`schedule:run` はその分の残りの時間も動作し続け、その間にタスクを繰り返し実行します。他の頻度指定メソッドは引き続き実行する分を選択するため、`EveryTenSeconds().Weekdays()` は平日にのみ繰り返し実行されます。前回の実行がまだ続いている間に次の繰り返しの実行時刻になった場合、スケジューラーはその回の実行をスキップします。時間のかかる処理には [scheduling a queued job](#scheduling-queued-jobs) を使用して、1 分未満の間隔で実行するタスクを短く保ち、複数のサーバーでスケジューラーを実行する場合は [`OnOneRunner`](#running-on-one-runner) を使用してください。
 
-<!-- For work that repeats inside each server process, such as flushing counts buffered in memory, use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry. -->
-メモリにバッファーした件数のフラッシュなど、各サーバープロセス内で繰り返す処理には[tick](tasks.md#ticks)を使ってください。tickは`serve`内で動作し、cronエントリーは不要です。
+<!-- For work that repeats inside each server process (like flushing counts buffered in memory), use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry. -->
+各サーバープロセス内で繰り返す処理（メモリにバッファリングしたカウントのフラッシュなど）には、代わりに [tick](tasks.md#ticks) を使用してください。Tick は `serve` 内で実行され、cron エントリは不要です。
 
 <a name="interrupting-sub-minute-tasks"></a>
 <!-- ### Interrupting sub-minute tasks -->
@@ -372,8 +395,8 @@ s.Command("orders:sync").EveryTenSeconds()
 ./app schedule:interrupt
 ```
 
-<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, such as `database` or `redis`, rather than `memory`. -->
-全サーバーで実行中の各`schedule:run`は、1秒以内にシグナルを検知します。以後の繰り返しは開始せず、実行中のタスクの完了を待って終了します。次の分の`schedule:run`は新しいバイナリを使います。シグナルはスケジューラーの[overlap locks](#preventing-overlap)と同じキャッシュストアを通るため、`memory`ではなく`database`や`redis`など全プロセスで共有するストアが必要です。
+<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, like `database` or `redis`, rather than `memory`. -->
+すべてのサーバーで実行中の各 `schedule:run` は、1 秒以内にシグナルを検知します。それ以降は繰り返しの実行を開始せず、すでに実行中のタスクが完了するのを待って終了します。次の分の `schedule:run` は新しいバイナリを使用します。シグナルはスケジューラーの [overlap locks](#preventing-overlap) と同じキャッシュストアを介して伝わるため、そのストアは `memory` ではなく、`database` や `redis` のようにすべてのプロセスで共有されるものである必要があります。
 
 <a name="task-output"></a>
 <!-- ## Task output -->
@@ -395,8 +418,8 @@ s.Command("emails:send").Daily().AppendOutputTo("storage/logs/emails.log")
 <!-- ## Task hooks -->
 ## Task hooks
 
-<!-- Sometimes you need to know how a task went, such as alerting someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file: -->
-夜間のインポート失敗を担当者に知らせる場合など、タスクの結果を知りたいことがあります。`Before`で実行前に、`After`、`OnSuccess`、`OnFailure`で実行後にコードを動かせます。エラーの返却、パニック、0以外の終了ステータスでタスクは失敗します。`Before`フックが失敗するとタスクは実行されません。他のフックは、タスクの`Err`、`ExitCode`、`Duration`、`Output`ファイルのパスを持つ`schedule.Result`を受け取ります。
+<!-- Sometimes you need to know how a task went, for example to alert someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file: -->
+夜間のインポートが失敗したときに誰かに通知する場合など、タスクの実行結果を知る必要があることがあります。`Before` を使うとタスクの実行前に、`After`、`OnSuccess`、`OnFailure` を使うとタスクの実行後にコードを実行できます。タスクは、エラーを返すか、パニックを起こすか、0 以外のステータスで終了すると失敗します。`Before` フックが失敗すると、タスクは実行されません。他のフックは `schedule.Result` を受け取ります。これには、タスクの `Err`、`ExitCode`、`Duration` と、`Output` ファイルのパスが含まれます。
 
 ```go
 s.Command("emails:send").Daily().
@@ -444,15 +467,23 @@ s.Command("reports:generate").Daily().
 <!-- ## Events -->
 ## Events
 
-<!-- Hooks handle one task at a time. To handle every task's failures in one place, such as reporting them all to your team's chat, listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run: -->
-フックは個々のタスクを処理します。すべての失敗をチームチャットに報告する場合など、全タスクの失敗を1か所で処理するには、実行中にスケジューラーが`schedule`パッケージからディスパッチする[events](events.md)をリッスンしてください。
+<!-- Hooks handle one task at a time. To handle every task's failures in one place (like reporting them all to your team's chat), listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run: -->
+フックは一度に1つのタスクを処理します。すべてのタスクの失敗を1か所で処理するには（たとえば、すべての失敗をチームのチャットに報告する場合）、タスクの実行に伴ってスケジューラーがディスパッチする、`schedule` パッケージの [events](events.md) をリッスンします。
 
-| イベント | ディスパッチのタイミング |
+<!--
+| Event | Dispatched when |
 | --- | --- |
-| `TaskStarting` | タスクの開始時。 |
-| `TaskFinished` | 成功・失敗にかかわらず、タスクとフックの完了時。 |
-| `TaskSkipped` | 実行時刻のタスクが`When`や`Skip`関数、他のランナー、重複防止ロックにより実行されないとき。 |
-| `TaskFailed` | タスク、チェック、ロック、フックの失敗時。 |
+| `TaskStarting` | A task starts. |
+| `TaskFinished` | A task and its hooks finish, whether or not the task succeeded. |
+| `TaskSkipped` | A due task doesn't run because of a `When` or `Skip` function, another runner, or an overlap lock. |
+| `TaskFailed` | A task, check, lock, or hook fails. |
+-->
+| イベント | ディスパッチされるタイミング |
+| --- | --- |
+| `TaskStarting` | タスクが開始したとき。 |
+| `TaskFinished` | タスクが成功したかどうかにかかわらず、タスクとそのフックが終了したとき。 |
+| `TaskSkipped` | 実行時刻になったタスクが、`When` または `Skip` 関数、別のランナー、あるいは重複実行防止ロックによって実行されないとき。 |
+| `TaskFailed` | タスク、チェック、ロック、またはフックが失敗したとき。 |
 
 <!-- Define a [listener](events.md#defining-listeners) in your `listeners` package to alert you when any task fails: -->
 いずれかのタスクが失敗したら通知するよう、`listeners`パッケージに[listener](events.md#defining-listeners)を定義してください。
@@ -482,8 +513,8 @@ Laravelがログ行に追加するフィールドの詳細は、ロギングガ�
 <!-- ## Scheduling from packages -->
 ## Scheduling from packages
 
-<!-- A package may ship tasks of its own, such as a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule: -->
-パッケージには毎朝のレポート生成など独自のタスクを含められます。`Register`メソッドから`app.Schedule`で登録すると、Laravelはアプリケーション自身のスケジュールより先に定義します。
+<!-- A package may ship tasks of its own, like a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule: -->
+パッケージには、毎朝生成するレポートなど、独自のタスクを含めることができます。パッケージは `Register` メソッド内で `app.Schedule` を使ってそれらをスケジュールし、Laravel はアプリケーション自体のスケジュールより先にそれらを定義します:
 
 ```go
 func (Package) Register(app *laravel.Registrar) error {

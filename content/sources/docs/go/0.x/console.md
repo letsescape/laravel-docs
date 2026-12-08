@@ -35,7 +35,7 @@ laravel list                  # list every command
 laravel help route:list       # show a command's help
 ```
 
-In production, you run the binary you built with the same arguments, such as `./app migrate --force`.
+In production, you run the binary you built with the same arguments, for example `./app migrate --force`.
 
 Every command receives a context that carries your application, so `config.From(ctx)`, your database queries, and your [log channels](logging.md) work as they do in handlers. Because there is no incoming HTTP request, a command has no session or cookies.
 
@@ -98,14 +98,14 @@ laravel posts:prune --days=90
 laravel posts:prune --help
 ```
 
-The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), such as a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input).
+The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), like a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input).
 
 <a name="arguments-and-options"></a>
 ### Arguments and options
 
 The `Flags` method declares the command's options on a standard `flag.FlagSet`, usually bound to the command's fields, as `--days` is bound to `p.days` above. Laravel parses the options before it calls `Run` and lists them in `--help`. Each run starts from the defaults you declared, so an option set on one run doesn't carry over to the next. If a command has no options, leave out `Flags`.
 
-Sometimes a command needs values that aren't options, such as the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again:
+Sometimes a command needs values that aren't options, like the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again:
 
 ```go
 package commands
@@ -164,9 +164,9 @@ Without an `Arguments` method, a command takes no arguments, and Laravel rejects
 <a name="exit-status"></a>
 ### Exit status
 
-A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line, such as an option the command doesn't have, exits with status 2 and shows the command's usage.
+A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line (for example, an option the command doesn't have) exits with status 2 and shows the command's usage.
 
-Sometimes a script that runs your command needs a status of its own, such as a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more:
+Sometimes a script that runs your command needs a status of its own, like a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more:
 
 ```go
 if len(problems) > 0 {
@@ -199,7 +199,7 @@ func Options() laravel.Options {
 }
 ```
 
-The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon, such as `posts`. If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them:
+The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon (like `posts`). If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them:
 
 ```go
 func (*PublishPosts) Aliases() []string { return []string{"publish"} }
@@ -231,7 +231,7 @@ c.NewLine()
 c.Line("Next steps...")
 ```
 
-`Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, such as a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up:
+`Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, like a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up:
 
 ```go
 c.Table([]string{"Invoice", "Status"}, [][]string{
@@ -247,13 +247,13 @@ c.Successf("Imported %d users.", imported)
 c.Linef("%d rows skipped", skipped)
 ```
 
-To display a titled message block, such as the next steps after an install, use `Note`:
+To display a titled message block (for example, the next steps after an install), use `Note`:
 
 ```go
 c.Note("Next steps", "Review your configuration, then run the import.")
 ```
 
-If you use a library that writes to an `io.Writer`, such as an `encoding/csv` writer, pass it `c.Stdout()`.
+If you use a library that writes to an `io.Writer`, like an `encoding/csv` writer, pass it `c.Stdout()`.
 
 <a name="styled-text"></a>
 ### Styled text
@@ -271,7 +271,7 @@ if err != nil {
 c.Markup("<fg=sky-400>Hello, " + console.Escape(name) + ".</>")
 ```
 
-Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap text you didn't write, such as the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles.
+Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap text you didn't write, like the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles.
 
 <a name="quiet-and-verbose-output"></a>
 ### Quiet and verbose output
@@ -317,7 +317,7 @@ if c.Verbosity >= console.Verbose {
 <a name="prompting-for-input"></a>
 ## Prompting for input
 
-When a command needs answers from the person running it, such as the name and email address of a new user, you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed, such as a password, and `Confirm` for yes or no questions:
+When a command needs answers from the person running it (for example, the name and email address of a new user), you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed (like a password), and `Confirm` for yes or no questions:
 
 ```go
 package commands
@@ -400,7 +400,7 @@ email, err := c.Ask(ctx, "What is their email address?",
 )
 ```
 
-`console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question, such as what the answer is for:
+`console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question explaining what the answer is for:
 
 ```go
 email, err := c.Ask(ctx, "What is their email address?",
@@ -411,7 +411,7 @@ email, err := c.Ask(ctx, "What is their email address?",
 <a name="menus"></a>
 ### Menus
 
-When the answer must be one of a few values, such as an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them:
+When the answer must be one of a few values, like an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them:
 
 ```go
 env, err := c.Choice(ctx, "Which environment?", []string{"production", "staging"},
@@ -444,7 +444,7 @@ env, err := c.Select(ctx, "Which environment?", []console.Item[Environment]{
 }, console.Default(Staging))
 ```
 
-`c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values, such as `Staging`, rather than their labels.
+`c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values (like `Staging`) rather than their labels.
 
 <a name="suggestions-and-multiline-answers"></a>
 ### Suggestions and multiline answers
@@ -557,7 +557,7 @@ spinner.Finish("Users loaded.")
 
 Call `Message` to change the display's label and `Hint` to show dimmed text under it. End every progress bar or spinner with `Finish`, `Cancel`, or `Fail`. These methods only change what the terminal shows, so return an error from `Run` to fail the command as well. You may call `Advance` from several goroutines at once.
 
-While a progress bar or spinner is showing, the messages your command writes, such as `c.Warn`, appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, such as in a log file, a progress bar shows only the message it ends with.
+While a progress bar or spinner is showing, the messages your command writes (like `c.Warn`) appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, for example in a log file, a progress bar shows only the message it ends with.
 
 <a name="processing-collections"></a>
 ### Processing collections
@@ -596,7 +596,7 @@ users, err := c.Spin("Loading users...", func() ([]models.User, error) {
 
 If the function returns an error, the spinner shows the failure and `Spin` returns the error.
 
-To show several progress bars and spinners together under one heading, such as for work that runs in goroutines of its own, start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`.
+To show several progress bars and spinners together under one heading (for example, for work running in its own goroutines), start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`.
 
 <a name="handling-signals"></a>
 ## Handling signals
@@ -802,7 +802,7 @@ func TestPruningDeletesOnlyStaleDrafts(t *testing.T) {
 }
 ```
 
-The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages, such as those from `Info`, `Success`, `Warn`, and `Error`, and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status.
+The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages (from `Info`, `Success`, `Warn`, and `Error`) and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status.
 
 `Command` splits the command line on spaces, and quotes group words into one argument. To pass exact argument strings, use `CommandArgs`:
 
@@ -821,7 +821,7 @@ client.Command("user:create",
 ).AssertSuccessful()
 ```
 
-Answer a `MultiChoice` with the choices separated by commas, such as `"admin, editor"`, a `Select` or `MultiSelect` with the items' labels, such as `"Staging"`, and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`.
+Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`.
 
 To test signal traps, send a simulated signal with `laraveltest.Signal`:
 

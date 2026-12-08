@@ -170,8 +170,12 @@ cargo clean --release
 cargo clean
 ```
 
+<!--
 > [!WARNING]
-> `.cargo/config.toml` の `build-dir` は `~/.cargo/build/laravel-rust` を指しているため、フラグなしの `cargo clean` はマシン上のすべてのLaravelアプリケーションの共有ビルドキャッシュを削除します。次回はどのアプリケーションでも依存関係を最初から再コンパイルします。現在のプロジェクトだけをクリーンする場合は、`cargo clean --workspace` を使ってください。
+> Because `.cargo/config.toml` points `build-dir` at `~/.cargo/build/laravel-rust`, running `cargo clean` with no flags deletes the shared build cache for every Laravel application on your machine. The next build of any application will recompile its dependencies from scratch. Use `cargo clean --workspace` when you only want to clean your current project.
+-->
+> [!WARNING]
+> `.cargo/config.toml` が `build-dir` の参照先を `~/.cargo/build/laravel-rust` に設定しているため、フラグなしで `cargo clean` を実行すると、マシン上のすべての Laravel アプリケーションで共有されるビルドキャッシュが削除されます。どのアプリケーションも、次回のビルド時には依存関係が最初から再コンパイルされます。現在のプロジェクトだけをクリーンアップしたい場合は、`cargo clean --workspace` を使用してください。
 
 <a name="keeping-cargo-caches-lean"></a>
 <!-- ### Keeping Cargo caches lean -->
@@ -205,12 +209,12 @@ Laravelの予測しやすいディレクトリ構成、強い静的型付け、�
 ### Project instructions and skills
 
 <!-- At the root of every new application, you'll find two instruction files and a `.agents/skills/` directory: -->
-新しいアプリケーションのルートには、2つの指示ファイルと `.agents/skills/` ディレクトリがあります。
+新しいアプリケーションのルートには、2 つの指示ファイルと `.agents/skills/` ディレクトリがあります。
 
 <!--
 - `AGENTS.md` gives coding agents a concise overview of your application's layout, verification commands, and conventions, including resource-oriented handlers, testing practices, and where new code belongs.
 - `CLAUDE.md` imports `@AGENTS.md`, so tools that look for either file read the same instructions.
-- `.agents/skills/` holds seven [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
+- `.agents/skills/` holds eight [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
     - `writing-laravel-rust-apps` helps agents locate the installed framework docs, organize code by domain, write lean CRUD handlers and sub-resources, extract reusable action functions under `src/actions/`, and follow Laravel for Rust idioms.
     - `database-and-models` covers `#[model]` structs, typed column queries, eager-loaded relationships, forward-only migrations, framework table macros, and keeping each model's policy and factory in the same file.
     - `validation-and-input` covers typed body validation (`Valid<T>` and `#[laravel::input]`), lenient query structs (`Query<T>` and `#[laravel::query]`), required authorization attributes, and custom validation rules.
@@ -218,20 +222,22 @@ Laravelの予測しやすいディレクトリ構成、強い静的型付け、�
     - `queues-and-workflows` covers choosing between tasks, queued jobs, durable workflows, and events/listeners, declaring modules so attributes are discovered, deterministic workflow steps, and thin scheduled callbacks.
     - `testing-laravel-rust-apps` guides agents through writing HTTP feature tests under `tests/`, using `refresh_database` and model factories, faking subsystems, and testing jobs, listeners, and scheduled logic directly.
     - `inertia-frontend` guides agents through building Inertia v3, React, TypeScript, and Tailwind CSS v4 pages, forms, shared props, and Vite Plus assets.
+    - `upgrading-laravel-rust` guides agents through upgrading `laravel-rust`, reading the new release's bundled `docs/upgrade.md`, applying applicable breaking-change migrations, and verifying clippy and tests.
 -->
-- `AGENTS.md` は、リソース指向のハンドラー、テストの慣行、新しいコードの配置先を含め、アプリケーション構成、検証コマンド、規約をエージェントに簡潔に伝えます。
-- `CLAUDE.md` は `@AGENTS.md` を取り込むため、どちらのファイルを探すツールでも同じ指示を読みます。
-- `.agents/skills/` には、アプリケーションの特定領域を扱う際に必要に応じて読み込む7つの [Agent Skills](https://agentskills.io) があります。
-    - `writing-laravel-rust-apps` は、インストール済みのドキュメントの検索、ドメイン別コード構成、簡潔なCRUDハンドラーとサブリソースの作成、`src/actions/` への再利用可能なアクション関数の抽出、Rust向けLaravelの慣習の適用を支援します。
-    - `database-and-models` は、`#[model]` 構造体、型付きカラムクエリ、Eagerロードしたリレーション、前進のみのマイグレーション、フレームワークのテーブルマクロ、各モデルと同じファイルにポリシーとファクトリーを置く構成を扱います。
-    - `validation-and-input` は、型付き本文バリデーション（`Valid<T>` と `#[laravel::input]`）、寛容なクエリ構造体（`Query<T>` と `#[laravel::query]`）、必須の認可属性、カスタムバリデーションルールを扱います。
-    - `auth-and-authorization` は、`Authenticatable` ユーザー、`#[laravel::auth::page(...)]` ルート、`Authenticated<User>`、`#[policy]` 構造体、コンパイル時に検証する `user.authorize(...)` チェックを扱います。
-    - `queues-and-workflows` は、タスク、キュージョブ、永続ワークフロー、イベント/リスナーの使い分け、属性を検出可能にするモジュール宣言、決定的なワークフローステップ、簡潔なスケジュールコールバックを扱います。
-    - `testing-laravel-rust-apps` は、`tests/` 配下のHTTP機能テスト作成、`refresh_database` とモデルファクトリーの利用、サブシステムのfake、ジョブ、リスナー、スケジュール処理の直接テストを案内します。
-    - `inertia-frontend` は、Inertia v3、React、TypeScript、Tailwind CSS v4のページ、フォーム、共有props、Vite Plusアセットの構築を案内します。
+- `AGENTS.md` は、アプリケーションの構成、検証コマンド、規約の簡潔な概要をコーディングエージェントに提供します。これには、リソース指向のハンドラー、テストの実践方法、新しいコードの配置場所が含まれます。
+- `CLAUDE.md` は `@AGENTS.md` をインポートするため、どちらのファイルを探すツールも同じ指示を読み込みます。
+- `.agents/skills/` には 8 つの [Agent Skills](https://agentskills.io) が格納されており、エージェントはアプリケーションの特定の領域で作業する際に、必要に応じて読み込みます。
+    - `writing-laravel-rust-apps` は、インストール済みのフレームワークドキュメントの場所の特定、ドメインごとのコードの整理、簡潔な CRUD ハンドラーとサブリソースの作成、`src/actions/` 配下への再利用可能なアクション関数の抽出、Laravel for Rust のイディオムへの準拠を支援します。
+    - `database-and-models` は、`#[model]` 構造体、型付きカラムクエリ、イーガーロードされたリレーション、前方のみに進むマイグレーション、フレームワークのテーブルマクロ、各モデルのポリシーとファクトリーを同じファイルに保持する方法を扱います。
+    - `validation-and-input` は、型付きのボディバリデーション（`Valid<T>` と `#[laravel::input]`）、制約の緩いクエリ構造体（`Query<T>` と `#[laravel::query]`）、必須の認可属性、カスタムバリデーションルールを扱います。
+    - `auth-and-authorization` は、`Authenticatable` ユーザー、`#[laravel::auth::page(...)]` ルート、`Authenticated<User>`、`#[policy]` 構造体、コンパイル時に検証される `user.authorize(...)` チェックを扱います。
+    - `queues-and-workflows` は、タスク、キューに入れるジョブ、永続的なワークフロー、イベント／リスナーの使い分け、属性が検出されるようにするモジュール宣言、決定論的なワークフローステップ、最小限の処理を行うスケジュール済みコールバックを扱います。
+    - `testing-laravel-rust-apps` は、`tests/` 配下での HTTP 機能テストの作成、`refresh_database` とモデルファクトリーの使用、サブシステムのフェイク化、ジョブ、リスナー、スケジュールされたロジックの直接テストについてエージェントを案内します。
+    - `inertia-frontend` は、Inertia v3、React、TypeScript、Tailwind CSS v4 を使用したページ、フォーム、共有 props、Vite Plus アセットの構築についてエージェントを案内します。
+    - `upgrading-laravel-rust` は、`laravel-rust` のアップグレード、新しいリリースに同梱された `docs/upgrade.md` の確認、該当する破壊的変更への移行の適用、clippy とテストによる検証についてエージェントを案内します。
 
 <!-- Update `AGENTS.md` and `.agents/skills/` as your application grows. Add notes about your domain terminology, custom services, and internal conventions so every agent session follows your team's patterns. -->
-アプリケーションの成長に合わせて `AGENTS.md` と `.agents/skills/` を更新してください。ドメイン用語、カスタムサービス、内部規約を追記し、すべてのエージェントセッションがチームのパターンに従えるようにします。
+アプリケーションの成長に合わせて、`AGENTS.md` と `.agents/skills/` を更新してください。ドメイン用語、カスタムサービス、内部規約に関するメモを追加し、すべてのエージェントセッションがチームのパターンに従うようにしてください。
 
 <a name="version-matched-framework-documentation"></a>
 <!-- ### Version-matched framework documentation -->

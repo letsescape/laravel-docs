@@ -28,11 +28,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, such as `web.JSON`, `web.View`, and `web.Redirect`. -->
-애플리케이션의 모든 라우트와 핸들러는 사용자의 브라우저나 API 클라이언트에 보낼 HTTP 응답을 반환합니다. Laravel의 모든 [handler](handlers.md)는 `*web.Response`를 반환하며, `web` 패키지는 `web.JSON`, `web.View`, `web.Redirect`처럼 응답 종류별 함수를 제공합니다.
+<!-- Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, including `web.JSON`, `web.View`, and `web.Redirect`. -->
+애플리케이션의 모든 라우트와 핸들러는 사용자의 브라우저나 API 클라이언트로 보낼 HTTP 응답을 반환합니다. Laravel에서는 모든 [handler](handlers.md)가 `*web.Response`를 반환하며, `web` 패키지는 `web.JSON`, `web.View`, `web.Redirect`를 비롯해 각 응답 유형에 맞는 함수를 제공합니다.
 
-<!-- Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, such as by setting its status code or attaching a header. -->
-핸들러가 일반 텍스트, JSON, 렌더링된 뷰, 리다이렉트, 파일 다운로드, 실시간 스트림 중 무엇을 반환하든 Laravel이 상태 코드, 헤더, 본문을 처리합니다. 각 함수는 응답을 반환하며, 핸들러에서 반환하기 전까지 상태 코드를 설정하거나 헤더를 추가하는 등의 변경을 계속할 수 있습니다.
+<!-- Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, for example by setting its status code or attaching a header. -->
+핸들러가 일반 텍스트, JSON, 렌더링된 뷰, 리다이렉트, 파일 다운로드, 실시간 스트림 중 무엇을 반환하든 Laravel이 상태 코드, 헤더, 본문을 처리합니다. 각 함수는 응답을 반환하며, 이 응답을 최종적으로 반환하기 전까지 상태 코드를 설정하거나 헤더를 추가하는 등의 변경을 계속할 수 있습니다.
 
 <a name="creating-responses"></a>
 <!-- ## Creating responses -->
@@ -129,8 +129,8 @@ func About(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Sometimes you already have HTML that you trust, such as a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application: -->
-빌드 단계에서 Markdown으로 생성한 이용약관 페이지처럼 신뢰할 수 있는 HTML이 이미 있을 수 있습니다. 이를 `web.HTML`에 전달하면 HTML 페이지로 전송합니다. `web.HTML`은 전달한 문자열을 이스케이프하지 않고 그대로 전송하므로, 사용자로부터 받은 값을 절대로 넣지 마세요. 다음 예제에서 생성된 `terms.html`은 핸들러 파일 옆에 있으며, `//go:embed`가 이를 애플리케이션에 포함하여 빌드합니다.
+<!-- Sometimes you already have HTML that you trust, like a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application: -->
+빌드 단계에서 Markdown으로 생성한 서비스 이용약관 페이지처럼, 신뢰할 수 있는 HTML이 이미 있는 경우도 있습니다. 이를 `web.HTML`에 전달하면 HTML 페이지로 보낼 수 있습니다. `web.HTML`는 문자열을 이스케이프하지 않고 전달한 그대로 보내므로, 사용자가 제공한 값을 절대로 넣지 마세요. 이 예제에서는 생성된 `terms.html`가 핸들러 파일과 같은 디렉터리에 있으며, `//go:embed`가 이를 애플리케이션에 포함하여 빌드합니다:
 
 ```go
 package legal
@@ -258,8 +258,8 @@ return web.Created(post).WithHeader("Location", link)
 <!-- ### Status codes and headers -->
 ### Status codes and headers
 
-<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, such as `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response: -->
-백그라운드 내보내기를 큐에 넣은 후 `202 Accepted`로 응답하는 경우처럼, 핸들러에 `200 OK` 이외의 상태 코드가 필요할 수 있습니다. 상태 코드를 설정하려면 응답에 `WithStatus`를 연결합니다.
+<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, like `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response: -->
+백그라운드 내보내기 작업을 큐에 추가한 후 `202 Accepted`로 응답하는 경우처럼, 핸들러가 `200 OK` 이외의 상태 코드로 응답해야 할 때도 있습니다. 상태 코드를 설정하려면 어떤 응답에든 `WithStatus`를 체이닝하세요:
 
 ```go
 package exports
@@ -277,8 +277,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults such as a view's `Content-Type`: -->
-응답에 헤더를 추가하려면 헤더마다 `WithHeader`를 한 번씩 연결합니다. 추가한 헤더는 뷰의 `Content-Type` 같은 기본값을 포함하여 같은 이름의 기존 헤더를 대체합니다.
+<!-- To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults like a view's `Content-Type`: -->
+응답에 헤더를 추가하려면 헤더마다 한 번씩 `WithHeader`를 체이닝하세요. 추가한 헤더는 뷰의 `Content-Type` 같은 기본값을 포함하여 이름이 같은 기존 헤더를 대체합니다:
 
 ```go
 func Feed(r *web.Request) *web.Response {
@@ -292,11 +292,11 @@ func Report(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header`, as in `res.Header.Add("Link", next)`. To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers). -->
-헤더를 대체하지 않고 두 번째 값을 추가하려면, `res.Header.Add("Link", next)`처럼 표준 `http.Header` 타입인 응답의 `Header` 필드를 사용합니다. 라우트 전체에 캐시 헤더를 설정하려면 [`CacheHeaders` middleware](middleware.md#cache-headers)를 사용합니다.
+<!-- If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header` (for example, `res.Header.Add("Link", next)`). To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers). -->
+헤더를 대체하는 대신 두 번째 값을 추가하려면 표준 `http.Header`인 응답의 `Header` 필드를 사용하세요(예: `res.Header.Add("Link", next)`). 라우트 전체에 캐싱 헤더를 설정하려면 [`CacheHeaders` middleware](middleware.md#cache-headers)를 사용하세요.
 
 <!-- Since every kind of response is a `*web.Response`, different branches of a handler may return different kinds of responses. For example, this handler answers an API client with JSON and a browser with a view: -->
-모든 응답은 `*web.Response`이므로, 핸들러의 분기마다 다른 종류의 응답을 반환할 수 있습니다. 예를 들어 다음 핸들러는 API 클라이언트에는 JSON으로, 브라우저에는 뷰로 응답합니다.
+모든 유형의 응답이 `*web.Response`이므로, 핸들러의 각 분기에서 서로 다른 유형의 응답을 반환할 수 있습니다. 예를 들어 다음 핸들러는 API 클라이언트에는 JSON으로, 브라우저에는 뷰로 응답합니다:
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -321,8 +321,8 @@ return web.Abort(http.StatusServiceUnavailable).WithHeader("Retry-After", "60")
 <!-- ### Cookies -->
 ### Cookies
 
-<!-- Sometimes a handler needs to store a small value in the user's browser, such as their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow: -->
-선호하는 색상 테마처럼 작은 값을 사용자의 브라우저에 저장해야 할 때가 있습니다. `WithCookie`로 보내는 응답에 쿠키를 추가하고, `WithoutCookie`로 브라우저의 쿠키를 제거할 수 있습니다. `cookie` 패키지는 쿠키를 만들며, `cookie.Forever`는 브라우저가 허용하는 최대 기간 동안 보관하는 쿠키를 만듭니다.
+<!-- Sometimes a handler needs to store a small value in the user's browser, like their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow: -->
+사용자가 선호하는 색상 테마처럼, 핸들러가 사용자의 브라우저에 작은 값을 저장해야 할 때도 있습니다. `WithCookie`로 전송할 응답에 쿠키를 추가하고, `WithoutCookie`로 브라우저에서 쿠키를 삭제할 수 있습니다. `cookie` 패키지는 쿠키를 생성하며, `cookie.Forever`는 브라우저가 허용하는 최대 기간 동안 보관하는 쿠키를 만듭니다:
 
 ```go
 package settings
@@ -348,8 +348,8 @@ func ForgetTheme(r *web.Request) *web.Response {
 <!-- ## Redirects -->
 ## Redirects
 
-<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL, such as a payment provider's checkout page, return `web.Redirect`. To send the user back to the page they came from, return `web.Back`: -->
-폼을 저장하거나 동작을 마치면 보통 페이지를 직접 렌더링하지 않고 사용자를 다른 페이지로 이동시킵니다. 결제 프로바이더의 결제 페이지처럼 경로나 전체 URL로 리다이렉트하려면 `web.Redirect`를 반환합니다. 사용자가 이전에 있던 페이지로 돌려보내려면 `web.Back`을 반환합니다.
+<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL (like a payment provider's checkout page), return `web.Redirect`. To send the user back to the page they came from, return `web.Back`: -->
+폼을 저장하거나 작업을 완료한 후에는 보통 페이지를 직접 렌더링하는 대신 사용자를 다른 페이지로 보냅니다. 경로나 전체 URL(예: 결제 서비스 제공업체의 결제 페이지)로 리디렉션하려면 `web.Redirect`을 반환하세요. 사용자를 이전 페이지로 돌려보내려면 `web.Back`을 반환하세요:
 
 ```go
 func Dashboard(r *web.Request) *web.Response {
@@ -377,11 +377,11 @@ func Update(r *web.Request) *web.Response {
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug, as in `/posts/{post:slug}`. To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
-Laravel은 `post` 파라미터를 게시물 ID로 채우며, `/posts/{post:slug}`처럼 라우트에 슬러그를 지정했다면 슬러그로 채웁니다. 자세한 내용은 URL 생성 가이드의 [models and your own types](urls.md#models-and-your-own-types)를 참고하세요.
+<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
+Laravel은 `post` 매개변수를 게시물의 ID로 채우며, 라우트에서 슬러그를 명시한 경우(예: `/posts/{post:slug}`)에는 게시물의 슬러그로 채웁니다. 자세한 내용은 URL 생성 가이드의 [models and your own types](urls.md#models-and-your-own-types) 섹션을 참고하세요.
 
-<!-- To attach query parameters to a redirect, such as the active tab or a filter, chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, such as the comments section of a post, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
-활성 탭이나 필터 같은 쿼리 파라미터를 리다이렉트에 추가하려면 `url.Values`를 전달한 `WithQuery`를 연결합니다. 게시물의 댓글 영역처럼 목적지 페이지의 특정 영역으로 스크롤하려면 `WithFragment`를 연결합니다. 예를 들어 다음은 `/posts/42?tab=comments#reply`로 리다이렉트합니다.
+<!-- To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
+리디렉션에 쿼리 매개변수(예: 활성 탭이나 필터)를 추가하려면 `url.Values`을 전달하여 `WithQuery`을 체이닝하세요. 사용자가 대상 페이지의 특정 섹션(예: 게시물의 댓글 섹션)으로 스크롤하도록 하려면 `WithFragment`을 체이닝하세요. 예를 들어, 다음은 `/posts/42?tab=comments#reply`로 리디렉션합니다:
 
 ```go
 return web.RedirectRoute("posts.show", "post", &post).
@@ -393,8 +393,8 @@ return web.RedirectRoute("posts.show", "post", &post).
 <!-- ### Redirecting with flashed session data -->
 ### Redirecting with flashed session data
 
-<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, such as showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect: -->
-폼 저장을 알리는 배너를 보여주는 경우처럼, 새 페이지로 리다이렉트하면서 [flashing data to the session](session.md#flash-data)을 함께 사용하는 경우가 많습니다. 다음 요청에 쓸 값을 플래시하려면 리다이렉트에 `With`를 연결합니다.
+<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, for example showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect: -->
+새 페이지로 리디렉션하는 작업과 [flashing data to the session](session.md#flash-data)은 함께 사용되는 경우가 많습니다. 예를 들어 폼이 저장되었음을 확인하는 배너를 표시할 때 그렇습니다. 다음 요청을 위해 값을 플래시하려면 리디렉션에 `With`을 체이닝하세요:
 
 ```go
 func Update(r *web.Request) *web.Response {
@@ -405,10 +405,10 @@ func Update(r *web.Request) *web.Response {
 ```
 
 <!-- The flashed value is available only for the next request. A view may read it with [`session "status"`](templates.md#session-data). If your application uses Inertia, flash the value with [`inertia.Flash`](inertia.md#flash-data) instead, so the next page receives it in its flash data. -->
-플래시한 값은 다음 요청에서만 사용할 수 있습니다. 뷰에서는 [`session "status"`](templates.md#session-data)로 읽을 수 있습니다. Inertia를 사용한다면 다음 페이지가 플래시 데이터로 받도록 [`inertia.Flash`](inertia.md#flash-data)로 값을 플래시합니다.
+플래시된 값은 다음 요청에서만 사용할 수 있습니다. 뷰에서는 [`session "status"`](templates.md#session-data)으로 이 값을 읽을 수 있습니다. 애플리케이션에서 Inertia를 사용한다면 대신 [`inertia.Flash`](inertia.md#flash-data)으로 값을 플래시하여 다음 페이지가 플래시 데이터로 이 값을 받도록 하세요.
 
-<!-- If a check in your handler fails, such as an expired coupon, you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input): -->
-쿠폰 만료처럼 핸들러의 확인 절차가 실패하면, 해당 필드 옆에 오류를 표시하도록 사용자를 이전 페이지로 돌려보낼 수 있습니다. 필드 이름과 메시지를 전달한 `WithError`를 리다이렉트에 연결하고, 폼이 [fill itself back in](requests.md#old-input)할 수 있도록 `WithInput`도 연결합니다.
+<!-- If a check in your handler fails (like an expired coupon), you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input): -->
+핸들러의 검사에서 실패한 경우(예: 만료된 쿠폰), 해당 필드 옆에 오류를 표시하면서 사용자를 이전 페이지로 돌려보낼 수 있습니다. 필드 이름과 메시지를 전달하여 리디렉션에 `WithError`을 체이닝하고, 폼이 [fill itself back in](requests.md#old-input)할 수 있도록 `WithInput`을 체이닝하세요:
 
 ```go
 return web.Back().WithError("coupon", "That coupon has expired.").WithInput()
@@ -443,8 +443,8 @@ func Store(r *web.Request) *web.Response {
 <!-- ### Redirect status codes -->
 ### Redirect status codes
 
-<!-- By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, such as `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good: -->
-기본적으로 리다이렉트는 `302 Found` 상태로 응답합니다. 다른 코드가 필요하면 리다이렉트에 `WithStatus`를 연결합니다. `303`에는 `http.StatusSeeOther`를, 영구 이동한 페이지에는 `http.StatusMovedPermanently`를 사용하는 식입니다.
+<!-- By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, for example `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good: -->
+기본적으로 리디렉션은 `302 Found` 상태 코드로 응답합니다. 다른 상태 코드가 필요하면 리디렉션에 `WithStatus`을 체이닝하세요. 예를 들어 `303`에는 `http.StatusSeeOther`을, 영구적으로 이동한 페이지에는 `http.StatusMovedPermanently`을 사용하세요:
 
 ```go
 return web.Redirect("/login").WithStatus(http.StatusSeeOther)
@@ -482,8 +482,8 @@ func Report(r *web.Request) *web.Response {
 <!-- ### File responses -->
 ### File responses
 
-<!-- To display a file directly in the browser instead of downloading it, such as an image or a PDF, return `web.File`. For example, this handler shows the invoice whose ID the route names, as in `/invoices/{invoice}`: -->
-이미지나 PDF를 다운로드하지 않고 브라우저에 바로 표시하려면 `web.File`을 반환합니다. 예를 들어 다음 핸들러는 `/invoices/{invoice}`처럼 라우트가 지정한 ID의 청구서를 표시합니다.
+<!-- To display a file directly in the browser instead of downloading it (like an image or a PDF), return `web.File`. For example, this handler shows the invoice for a route like `/invoices/{invoice}`: -->
+파일(예: 이미지나 PDF)을 다운로드하는 대신 브라우저에 직접 표시하려면 `web.File`을 반환하세요. 예를 들어, 다음 핸들러는 `/invoices/{invoice}`과 같은 라우트에서 청구서를 표시합니다:
 
 ```go
 package invoices
@@ -507,8 +507,12 @@ func Show(r *web.Request) *web.Response {
 <!-- For both `web.Download` and `web.File`, Laravel sets the `Content-Type` header from the file's extension and answers conditional and range requests, so browsers can cache the file and resume interrupted downloads. If the file doesn't exist, Laravel responds with a `404`. Relative paths resolve against your application's [base path](configuration.md#the-base-path) rather than the process's working directory. -->
 `web.Download`와 `web.File` 모두 Laravel이 확장자로 `Content-Type` 헤더를 설정하고 조건부 요청과 범위 요청에 응답하므로, 브라우저가 파일을 캐시하고 중단된 다운로드를 재개할 수 있습니다. 파일이 없으면 `404`로 응답합니다. 상대 경로는 프로세스의 작업 디렉터리가 아니라 애플리케이션의 [base path](configuration.md#the-base-path)를 기준으로 해석합니다.
 
+<!--
 > [!WARNING]
-> `r.PathValue`의 원시 파일 이름처럼 신뢰할 수 없는 사용자 입력으로 파일 경로를 직접 만들지 마세요. `..`가 들어 있거나 `/`로 시작하는 경로는 사용자가 애플리케이션이 읽을 수 있는 모든 파일을 읽게 할 수 있습니다. `r.PathInt`가 반환하는 정수 ID를 사용하거나, 데이터베이스에서 경로를 조회하거나, [storage disk](filesystem.md)에서 파일을 제공하세요.
+> Never build a file's path directly from untrusted user input, such as a raw filename from `r.PathValue`. A path containing `..` or a leading `/` could allow a user to read any file your application can read. Use an integer ID, as `r.PathInt` returns, look up the path in your database, or serve the file from a [storage disk](filesystem.md) instead.
+-->
+> [!WARNING]
+> `r.PathValue`에서 받은 원시 파일 이름처럼 신뢰할 수 없는 사용자 입력으로 파일 경로를 직접 만들지 마세요. `..`가 포함되거나 `/`로 시작하는 경로를 사용하면 사용자가 애플리케이션에서 읽을 수 있는 모든 파일을 읽게 될 수 있습니다. 대신 `r.PathInt`가 반환하는 것과 같은 정수 ID를 사용하거나, 데이터베이스에서 경로를 조회하거나, [storage disk](filesystem.md)에서 파일을 제공하세요.
 
 <!-- If a file is stored without an extension, set its content type yourself with `WithHeader`: -->
 확장자 없이 저장한 파일은 `WithHeader`로 콘텐츠 타입을 직접 설정합니다.
@@ -517,8 +521,8 @@ func Show(r *web.Request) *web.Response {
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-<!-- If you generated a temporary file on disk only for this response, such as a one-off export, register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
-일회성 내보내기처럼 이 응답만을 위해 디스크에 임시 파일을 만들었다면, 파일을 삭제하는 함수를 `r.OnFinish`에 등록합니다. Laravel은 응답 전송을 마친 후 함수를 호출합니다.
+<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
+이 응답만을 위해 디스크에 임시 파일을 생성했다면(예: 일회성 내보내기), 파일을 삭제하는 함수를 `r.OnFinish`에 등록하세요. Laravel은 응답 전송이 완료되면 이 함수를 호출합니다:
 
 ```go
 path := "storage/exports/tmp-users.csv"
@@ -530,22 +534,26 @@ r.OnFinish(func() { os.Remove(path) })
 return web.Download(path, "users.csv")
 ```
 
-<!-- For a file on one of your [storage disks](filesystem.md), such as an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk: -->
-S3 버킷 등 [storage disks](filesystem.md)에 있는 파일은 `web.DiskFile`과 `web.DiskDownload`를 사용합니다. 둘 다 디스크와 디스크 내 파일 경로를 받으며, `storage.From`은 애플리케이션의 기본 디스크를 반환합니다.
+<!-- For a file on one of your [storage disks](filesystem.md), like an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk: -->
+S3 버킷과 같은 [storage disks](filesystem.md) 중 하나에 있는 파일에는 `web.DiskFile`와 `web.DiskDownload`를 사용하세요. 둘 다 디스크와 해당 디스크의 파일 경로를 받으며, `storage.From`는 애플리케이션의 기본 디스크를 반환합니다:
 
 ```go
 return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
 ```
 
+<!--
 > [!NOTE]
-> Laravel은 `public` 디렉터리의 파일을 라우트 없이 제공합니다. 핸들러에서 제공 여부를 판단하는 비공개 파일에는 `web.File`과 `web.Download`를 사용합니다.
+> Laravel serves the files in your `public` directory without a route. Use `web.File` and `web.Download` for private files that your handlers decide whether to serve.
+-->
+> [!NOTE]
+> Laravel은 라우트 없이 `public` 디렉터리의 파일을 제공합니다. 핸들러에서 제공 여부를 결정하는 비공개 파일에는 `web.File`와 `web.Download`를 사용하세요.
 
 <a name="downloads-of-generated-content"></a>
 <!-- ### Downloads of generated content -->
 ### Downloads of generated content
 
-<!-- Sometimes you want to offer generated content as a download, such as a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name: -->
-CSV 내보내기처럼 생성한 콘텐츠를 디스크에 임시 파일로 쓰지 않고 다운로드로 제공하고 싶을 수 있습니다. 파일 이름과 `io.Reader`를 전달한 `web.Attachment`를 반환하면 Laravel이 이름으로 콘텐츠 타입을 설정합니다.
+<!-- Sometimes you want to offer generated content as a download, like a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name: -->
+때로는 디스크에 임시 파일을 먼저 쓰지 않고 CSV 내보내기처럼 생성된 콘텐츠를 다운로드로 제공하고 싶을 수 있습니다. 파일 이름과 임의의 `io.Reader`를 전달하여 `web.Attachment`를 반환하면 Laravel이 이름을 기반으로 콘텐츠 유형을 설정합니다:
 
 ```go
 package users
@@ -641,11 +649,11 @@ func Deploy(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can, such as whether the user may see the deployment, in the handler before you return the stream. -->
-클라이언트가 연결을 끊으면 쓰기가 실패하므로, 쓰기 오류를 반환하면 함수가 중지됩니다. 다른 오류를 반환하면 Laravel은 오류를 [reports](errors.md#reporting-errors)하고 응답을 갑자기 끝내, 클라이언트가 스트림이 중단되었음을 알 수 있게 합니다. 함수가 실행될 때는 이미 상태와 헤더를 보낸 뒤이므로 오류 페이지로 바꿀 수 없습니다. 사용자가 배포를 볼 권한이 있는지 등 확인할 수 있는 사항은 스트림을 반환하기 전에 핸들러에서 확인합니다.
+<!-- A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can (like whether the user may see the deployment) in the handler before you return the stream. -->
+클라이언트의 연결이 끊기면 쓰기가 실패하므로, 쓰기 오류를 반환하면 함수가 중지됩니다. 함수가 다른 오류를 반환하면 Laravel은 해당 오류를 [reports](errors.md#reporting-errors)하고 응답을 갑자기 종료하므로, 클라이언트는 스트림이 도중에 끊겼음을 알 수 있습니다. 함수가 실행될 때는 Laravel이 이미 상태와 헤더를 전송한 뒤이므로, 오류가 발생해도 오류 페이지로 전환할 수 없습니다. 스트림을 반환하기 전에 핸들러에서 확인할 수 있는 사항(예: 사용자가 배포를 볼 수 있는지)을 확인하세요.
 
 <!-- Streamed responses use `text/plain` by default. To send another content type, chain `WithHeader` onto the response: -->
-스트리밍 응답은 기본적으로 `text/plain`을 사용합니다. 다른 콘텐츠 타입을 보내려면 응답에 `WithHeader`를 연결합니다.
+스트리밍 응답은 기본적으로 `text/plain`를 사용합니다. 다른 콘텐츠 유형을 전송하려면 응답에 `WithHeader`를 체이닝하세요:
 
 ```go
 func Answer(r *web.Request) *web.Response {
@@ -698,8 +706,12 @@ func Export(r *web.Request) *web.Response {
 <!-- The route's [timeout](routing.md#timeouts) covers the handler but not the stream, so a stream may run for as long as it has something to send. -->
 라우트의 [timeout](routing.md#timeouts)은 핸들러에만 적용되고 스트림에는 적용되지 않으므로, 스트림은 전송할 내용이 있는 동안 계속 실행할 수 있습니다.
 
+<!--
 > [!NOTE]
-> Laravel은 핸들러가 반환한 후, 응답 본문을 보내기 전에 세션을 저장합니다. [session](session.md) 변경은 스트림을 쓰는 함수 안이 아니라 스트림을 반환하기 전 핸들러에서 수행합니다.
+> Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the stream, not inside the function that writes it.
+-->
+> [!NOTE]
+> Laravel은 핸들러가 반환된 후, 응답 본문을 전송하기 전에 세션을 저장합니다. [session](session.md) 변경은 스트림을 쓰는 함수 내부가 아니라, 스트림을 반환하기 전 핸들러에서 수행하세요.
 
 <!-- On the frontend, you may consume a streamed response with the `useStream` hook from `@laravel/stream-react` or `@laravel/stream-vue`. Install the package for your frontend: -->
 프런트엔드에서는 `@laravel/stream-react`나 `@laravel/stream-vue`의 `useStream` 훅으로 스트리밍 응답을 사용할 수 있습니다. 프런트엔드에 맞는 패키지를 설치합니다.
@@ -708,8 +720,8 @@ func Export(r *web.Request) *web.Response {
 npm install @laravel/stream-react
 ```
 
-<!-- `useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, such as `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
-`useStream`은 `POST` 요청을 보내므로, `routes/web.go`에서 `route.Post("/deploy", deploys.Deploy)`처럼 `route.Post`로 라우트를 등록합니다. 훅은 `web` 그룹이 설정한 `XSRF-TOKEN` 쿠키에서 CSRF 토큰을 읽습니다. `send`를 호출하면 들어오는 각 청크를 자동으로 `data`에 덧붙입니다.
+<!-- `useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, for example `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
+`useStream`은 `POST` 요청을 보내므로 `routes/web.go`에서 `route.Post`를 사용하여 라우트를 등록하세요. 예를 들면 `route.Post("/deploy", deploys.Deploy)`입니다. 이 훅은 `web` 그룹이 설정하는 `XSRF-TOKEN` 쿠키에서 CSRF 토큰을 읽습니다. `send`을 호출하면 훅이 수신되는 각 청크를 `data`에 자동으로 추가합니다:
 
 ```tsx
 import { useStream } from "@laravel/stream-react";
@@ -734,10 +746,10 @@ export default function Deploy() {
 ### Streamed JSON responses
 
 <!-- When you need to return a large list as JSON, such as every user in your database, loading the entire list into memory at once can be slow and expensive. Instead, return `web.StreamJSON`, which encodes and sends each item as it arrives. -->
-데이터베이스의 모든 사용자처럼 큰 목록을 JSON으로 반환할 때, 전체 목록을 한 번에 메모리에 올리면 느리고 비용이 많이 들 수 있습니다. 대신 각 항목이 도착하는 대로 인코딩하여 전송하는 `web.StreamJSON`을 반환합니다.
+데이터베이스의 모든 사용자와 같이 큰 목록을 JSON으로 반환해야 할 때, 전체 목록을 한 번에 메모리에 로드하면 속도가 느리고 비용이 많이 들 수 있습니다. 대신 각 항목이 도착하는 대로 인코딩하여 전송하는 `web.StreamJSON`을 반환하세요.
 
-<!-- Pass `web.StreamJSON` an iterator, such as a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array: -->
-데이터베이스의 행을 묶음으로 읽는 모델 쿼리의 [`LazyByID`](models.md#chunking-and-streaming) 같은 이터레이터를 `web.StreamJSON`에 전달합니다. Laravel은 항목을 JSON 배열로 전송합니다.
+<!-- Pass `web.StreamJSON` an iterator like a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array: -->
+`web.StreamJSON`에 모델 쿼리의 [`LazyByID`](models.md#chunking-and-streaming)처럼 데이터베이스에서 행을 배치 단위로 읽는 이터레이터를 전달하세요. Laravel은 항목들을 JSON 배열로 전송합니다:
 
 ```go
 package users
@@ -839,10 +851,10 @@ func Count(r *web.Request) *web.Response {
 ```
 
 <!-- `send` fails once the client disconnects, so returning its error stops the function cleanly. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. Make the function stop when the request ends, as the example does with `r.Done()`, or it keeps running after the user leaves the page. If you already have an `iter.Seq[web.Event]` that can't fail, pass it to `web.Events` instead. -->
-클라이언트가 연결을 끊으면 `send`가 실패하므로 그 오류를 반환하면 함수가 정상적으로 종료됩니다. 다른 오류를 반환하면 Laravel은 이를 [reports](errors.md#reporting-errors)하고 마지막 `</stream>` 이벤트 없이 스트림을 끝냅니다. 예제의 `r.Done()`처럼 요청이 끝날 때 함수도 중지하게 해야 합니다. 그렇지 않으면 사용자가 페이지를 떠난 뒤에도 실행됩니다. 실패할 수 없는 `iter.Seq[web.Event]`가 이미 있다면 `web.Events`에 대신 전달합니다.
+클라이언트의 연결이 끊기면 `send`이 실패하므로, 해당 오류를 반환하면 함수가 깔끔하게 종료됩니다. 함수가 다른 오류를 반환하면 Laravel은 해당 오류를 [reports](errors.md#reporting-errors)하고 마지막 `</stream>` 이벤트를 보내지 않은 채 스트림을 종료합니다. 예제에서 `r.Done()`을 사용하는 것처럼 요청이 끝나면 함수도 종료되도록 하세요. 그렇지 않으면 사용자가 페이지를 떠난 후에도 함수가 계속 실행됩니다. 실패할 수 없는 `iter.Seq[web.Event]`이 이미 있다면 대신 `web.Events`에 전달하세요.
 
-<!-- Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML, such as a table row for each post as it's published, pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event: -->
-Laravel은 이벤트의 `Data`가 문자열이나 `[]byte`면 그대로 보내고, 그 밖의 타입이면 JSON으로 보냅니다. 브라우저에서 별도로 수신할 수 있도록 이벤트에 사용자 정의 이름을 지정하려면 `Name`을 설정합니다. 게시물이 발행될 때마다 테이블 행을 보내는 등 HTML을 전송하려면, 뷰 이름과 데이터를 담은 `web.Partial`을 전달합니다. Laravel이 이벤트에 사용할 뷰를 렌더링합니다.
+<!-- Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML (for example, a table row for each post as it's published), pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event: -->
+Laravel은 데이터가 문자열이나 `[]byte`이면 이벤트의 `Data`을 그대로 보내고, 그 외에는 JSON으로 보냅니다. 브라우저가 별도로 수신할 수 있도록 이벤트에 사용자 지정 이름을 부여하려면 `Name`을 설정하세요. HTML을 보내려면(예를 들어, 각 게시물이 게시될 때마다 해당 게시물의 테이블 행을 보내려면) 뷰 이름과 해당 데이터가 담긴 `web.Partial`을 전달하세요. 그러면 Laravel이 해당 이벤트에 사용할 뷰를 렌더링합니다:
 
 ```go
 if err := send(web.Event{

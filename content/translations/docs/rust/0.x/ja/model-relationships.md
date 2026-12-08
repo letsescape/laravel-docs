@@ -88,15 +88,15 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<Page> {
 }
 ```
 
-<!-- Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods such as `post.comments()`), preventing accidental N+1 queries by design. -->
-リレーションが裏で自動的に遅延読み込みされることはありません。`with` で必要なものを先に読むか、`post.comments()` などで直接クエリする設計により、意図しない N+1 クエリを防ぎます。
+<!-- Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods like `post.comments()`), preventing accidental N+1 queries by design. -->
+リレーションがバックグラウンドで遅延ロードされることはありません。必要なリレーションは `with` で事前にロードする（または `post.comments()` などのメソッドで直接クエリする）ことで、意図しない N+1 クエリを設計上防ぎます。
 
 <a name="declaring-relationships"></a>
 <!-- ## Declaring relationships -->
 ## Declaring relationships
 
-<!-- Annotate a model field with the relationship attribute and its matching wrapper type (such as `#[belongs_to]` with `BelongsTo<User>` or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading). -->
-モデルのフィールドにリレーション属性と対応するラッパー型を指定します。たとえば `#[belongs_to]` に `BelongsTo<User>`、`#[has_many]` に `HasMany<Comment>` を使います。これらはデータベースのカラムではなく、[eager loading](#eager-loading) で要求するまでクエリ結果では未ロードの状態です。
+<!-- Annotate a model field with the relationship attribute and its matching wrapper type (`#[belongs_to]` with `BelongsTo<User>`, or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading). -->
+モデルのフィールドに、リレーション属性とそれに対応するラッパー型（`#[belongs_to]` と `BelongsTo<User>`、または `#[has_many]` と `HasMany<Comment>`）を指定します。リレーションフィールドはデータベースのカラムではなく、[eager loading](#eager-loading) で要求するまでは、クエリはデフォルトでそれらを未ロードの状態で返します。
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
@@ -125,8 +125,8 @@ pub struct User {
 }
 ```
 
-<!-- A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent, such as a `Profile` with a `user_id` column. Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found: -->
-`#[has_one]` も同じ命名規則で、`user_id` を持つ `Profile` など、親ごとに関連行が最大一つの場合に使います。存在しない可能性があれば対象を `Option` で包みます（`HasOne<Option<Profile>>`）。非オプションの `HasOne<Profile>` はプロファイルがないと読み込みに失敗します。
+<!-- A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent (for example, a `Profile` with a `user_id` column). Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found: -->
+`#[has_one]` リレーションも、親ごとに関連する行が最大1行存在する場合（たとえば、`user_id` カラムを持つ `Profile`）に同じ命名規則に従います。レコードが存在しない可能性がある場合は、対象の型を `Option` でラップしてください（`HasOne<Option<Profile>>`）。省略不可の `HasOne<Profile>` をロードすると、プロフィールが見つからない場合に失敗するためです。
 
 ```rust
 #[has_one]
@@ -281,19 +281,19 @@ pub struct User {
 pub latest_order: HasOne<Option<Order>>,
 ```
 
-<!-- To select a record by the largest or smallest value of a column, such as a user's largest order by price, use `of_many` with `max` or `min`: -->
-金額が最大の注文など、カラムの最大・最小値で選ぶには `of_many` に `max` または `min` を指定します。
+<!-- To select a record by the largest or smallest value of a column (like a user's largest order by price), use `of_many` with `max` or `min`: -->
+カラムの最大値または最小値でレコードを選択するには（たとえば、あるユーザーの価格が最も高い注文）、`of_many` を `max` または `min` とともに使用します。
 
 ```rust
 #[has_one(of_many(Order::price, max))]
 pub largest_order: HasOne<Option<Order>>,
 ```
 
-<!-- Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options, such as `#[morph_one(Image::imageable, latest_of_many)]`. -->
-同値なら `max` と `latest_of_many` は大きい主キー、`min` と `oldest_of_many` は小さい主キーを選びます。並び替えカラムが `NULL` の行は除外します。`#[morph_one]` と `#[has_one_through]` も、`#[morph_one(Image::imageable, latest_of_many)]` のように同じオプションを使えます。
+<!-- Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options (`#[morph_one(Image::imageable, latest_of_many)]`). -->
+値が同じ場合、`max` と `latest_of_many` では主キーが大きい方が、`min` と `oldest_of_many` では主キーが小さい方が選ばれます。並べ替えに使うカラムが `NULL` の行は除外されます。`#[morph_one]` と `#[has_one_through]` も同じオプションを受け付けます（`#[morph_one(Image::imageable, latest_of_many)]`）。
 
 <!-- A has-one-of-many relationship works like any other `#[has_one]` with `with`, `with_count`, and `has_where`. Conditions apply specifically to the single selected row, so this query finds users whose latest order is pending rather than users who have any pending order: -->
-has-one-of-many リレーションもほかの `#[has_one]` と同じく `with`、`with_count`、`has_where` で使えます。条件は選択した一行に適用されるため、次のクエリは保留注文が一件でもあるユーザーではなく、最新注文が保留中のユーザーを探します。
+has-one-of-many リレーションは、ほかの `#[has_one]` と同様に、`with`、`with_count`、`has_where` とともに使用できます。条件は選択された単一の行に対してのみ適用されるため、このクエリは保留中の注文があるユーザーではなく、最新の注文が保留中のユーザーを検索します。
 
 ```rust
 use crate::models::{Order, User};
@@ -305,8 +305,8 @@ let waiting = User::query()
     .await?;
 ```
 
-<!-- [Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (such as the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection. -->
-[Constrained eager loads](#constraining-eager-loads) も行の選択後に適用されます。`User::latest_order.query(|orders| orders.filter(..))` は最新注文を先に選び、フィルターを満たす場合だけ読みます。支払済みの最新注文など条件に合う行の*中から*選ぶ場合は、属性に [`filter`](#filtered-relationships) を宣言し、選択前に絞り込みます。
+<!-- [Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (like the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection. -->
+[Constrained eager loads](#constraining-eager-loads) も行の選択後に適用されます。`User::latest_order.query(|orders| orders.filter(..))` はまず最新の注文を選び、その注文がフィルターの条件を満たす場合にのみロードします。条件に一致する行の*中で*最新の注文（たとえば、支払い済みの最新の注文）が必要な場合は、リレーション属性に [`filter`](#filtered-relationships) を宣言して、選択前にフィルターが実行されるようにします。
 
 <a name="has-many-through"></a>
 <!-- ### Has one through and has many through -->
@@ -351,10 +351,10 @@ pub struct Environment {
 ```
 
 <!-- `#[has_many_through]` references two existing relationships: the parent's relationship to the intermediate model, followed by the intermediate model's relationship to the target model. Both steps may be `#[has_one]`, `#[has_many]`, `#[morph_one]`, or `#[morph_many]` (excluding [has-one-of-many](#has-one-of-many) relationships). Because keys are inherited from those two relationships, through attributes take no key options. -->
-`#[has_many_through]` は、親から中間モデル、中間モデルから対象モデルの順に、既存の二つのリレーションを参照します。両段階で `#[has_one]`、`#[has_many]`、`#[morph_one]`、`#[morph_many]` を使えますが、[has-one-of-many](#has-one-of-many) は除きます。キーは両リレーションから引き継ぐため、through 属性にキーオプションはありません。
+`#[has_many_through]` は、親から中間モデルへのリレーション、続いて中間モデルから対象モデルへのリレーションという、既存の2つのリレーションを参照します。どちらの段階も `#[has_one]`、`#[has_many]`、`#[morph_one]`、または `#[morph_many]` にできます（[has-one-of-many](#has-one-of-many) リレーションを除く）。キーはこれら2つのリレーションから継承されるため、through 属性はキーのオプションを受け付けません。
 
-<!-- `#[has_one_through]` follows the same pattern when at most one related row exists, such as reaching a car's owner through a mechanic's car: -->
-`#[has_one_through]` は、整備士の車を経由して所有者へアクセスする場合など、関連行が最大一つのときに同じパターンを使います。
+<!-- `#[has_one_through]` follows the same pattern when at most one related row exists, like reaching a car's owner through a mechanic's car: -->
+`#[has_one_through]` も、整備士の車を通じてその車の所有者を取得する場合のように、関連する行が最大で1つの場合には同じパターンに従います。
 
 ```rust
 #[has_one]
@@ -363,8 +363,8 @@ pub car: HasOne<Option<Car>>,
 pub car_owner: HasOneThrough<Option<Owner>>,
 ```
 
-<!-- To pick one of many rows through the intermediate model, such as a project's latest deployment across all environments, place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step: -->
-全環境を通じた最新デプロイなど、中間モデルを経て一件を選ぶ場合は、二段目に `latest_of_many` リレーションを参照せず、`#[has_one_through]` に [`latest_of_many`](#has-one-of-many) を直接付けます。
+<!-- To pick one of many rows through the intermediate model (for example, a project's latest deployment across all environments), place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step: -->
+中間モデルを通じて複数の行から1つを選ぶには（たとえば、プロジェクトのすべての環境にわたる最新のデプロイ）、2番目のステップで `latest_of_many` リレーションシップを参照するのではなく、[`latest_of_many`](#has-one-of-many) オプションを `#[has_one_through]` に直接指定します。
 
 ```rust
 #[has_one_through(
@@ -386,8 +386,8 @@ let deployments = project
     .await?;
 ```
 
-<!-- A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead, such as `create!(environment.deployments() { .. })`. Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`. -->
-through リレーションは、新しいデプロイの所有環境を決められないため読み取り専用です。`create!(environment.deployments() { .. })` のように環境から作成してください。`project.deployments()` 経由で作成すると、挿入前に失敗して `Environment::deployments` を示すエラーを返します。
+<!-- A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead (`create!(environment.deployments() { .. })`). Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`. -->
+through リレーションシップは、新しいデプロイをどの中間環境に属させるべきか判断できないため、読み取り専用です。代わりに、デプロイが属する環境を通じて作成してください（`create!(environment.deployments() { .. })`）。`project.deployments()` を通じて作成しようとすると、何も挿入される前に失敗し、`Environment::deployments` を明示したエラーが返されます。
 
 <a name="filtered-relationships"></a>
 <!-- ### Filtered relationships -->
@@ -427,8 +427,8 @@ let authors = User::query()
     .await?;
 ```
 
-<!-- The `filter` expression uses typed columns as in `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) such as `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`. -->
-`filter` は `query().filter(...)` と同様に型付きカラムを使い、名前と値の型をコンパイル時に検証します。`&` で結合したり `filter = Post::published()` のように [scope](models.md#scopes) を呼べます。`#[morph_to]` 以外の全属性が `filter` をサポートします。
+<!-- The `filter` expression uses typed columns like `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) like `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`. -->
+`filter` 式は `query().filter(...)` のような型付きカラムを使用するため、カラム名と値の型はコンパイル時に検証されます。`&` で条件を組み合わせたり、`filter = Post::published()` のような [scope](models.md#scopes) を呼び出したりできます。`#[morph_to]` を除くすべてのリレーションシップ属性が `filter` をサポートしています。
 
 <!-- #### Filtering join-row columns -->
 #### Filtering join-row columns
@@ -457,11 +457,11 @@ let comment = create!(post.approved_comments() { body: "Thanks!" }).await?;
 user.admin_roles().attach(&role).await?;
 ```
 
-<!-- Non-equality filters such as `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
-`!Post::published_at.is_null()` など等価以外の条件は自動設定されません。`user.published_posts()` から作った投稿も、`published_at` を設定しない限り下書きのままです。
+<!-- Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
+`!Post::published_at.is_null()` のような等価条件以外のフィルターでは値が自動的に設定されないため、`user.published_posts()` を通じて作成した投稿は、`published_at` を自分で設定しない限り下書きのままです。
 
 <!-- On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched: -->
-フィルター付き `#[belongs_to_many]` の書き込みメソッド（`detach`、`sync`、`toggle`、`update_join_row`）は一致する結合行だけを変更し、ほかのロールは維持します。
+フィルター付きの `#[belongs_to_many]` リレーションシップでは、書き込みメソッド（`detach`、`sync`、`toggle`、`update_join_row`）はフィルターに一致する結合行にのみ作用し、他のロールは変更しません。
 
 ```rust
 // Replaces only the user's admin roles, leaving non-admin roles intact...
@@ -608,8 +608,8 @@ let users = User::query()
 <!-- ### Filtering by the number of related rows -->
 ### Filtering by the number of related rows
 
-<!-- When checking for at least one related row isn't enough (such as a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number: -->
-投稿を三件以上持つ著者のランキングなど、一行以上あるかの確認だけでは足りない場合、`User::posts.count()` を数値と比較します。
+<!-- When checking for at least one related row isn't enough (for example, a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number: -->
+関連する行が少なくとも1つあるかどうかの確認だけでは不十分な場合（たとえば、投稿が3件以上ある著者を一覧表示するランキング）には、`User::posts.count()` を使用して数値と比較します。
 
 ```rust
 use crate::models::{Post, User};
@@ -807,11 +807,18 @@ for user in &users {
 <!-- The return type depends on the aggregate and column type: -->
 返却型は集計とカラムの型で決まります。
 
-| メソッド | カラム | 返却型 |
+<!--
+| Method | Columns | Return type |
 | --- | --- | --- |
-| `sum(column)` | 数値カラム | 整数は `i64`、浮動小数点は `f64`、小数は `Decimal`（関連行がなければ `0`） |
-| `avg(column)` | 数値カラム | `Option<f64>` |
-| `max(column)`, `min(column)` | 数値、テキスト、日付、時刻 | カラムの内部型の `Option<T>` |
+| `sum(column)` | Numeric columns | `i64` for integers, `f64` for floats, `Decimal` for decimals (`0` when no related rows exist) |
+| `avg(column)` | Numeric columns | `Option<f64>` |
+| `max(column)`, `min(column)` | Numbers, text, dates, and times | `Option<T>` for the column's inner type |
+-->
+| メソッド | カラム | 戻り値の型 |
+| --- | --- | --- |
+| `sum(column)` | 数値型のカラム | 整数の場合は`i64`、浮動小数点数の場合は`f64`、小数の場合は`Decimal`（関連する行が存在しない場合は`0`） |
+| `avg(column)` | 数値型のカラム | `Option<f64>` |
+| `max(column)`, `min(column)` | 数値、テキスト、日付、時刻 | カラムの内部型に対する `Option<T>` |
 
 <!-- Use `with_exists` to check whether any related row exists and read the boolean via `exists()`. Like `with_count`, it accepts a single relationship or a tuple: -->
 `with_exists` で関連行の存在を調べ、`exists()` で真偽値を読みます。`with_count` 同様、単一リレーションかタプルを受け取ります。
@@ -828,18 +835,18 @@ let writers = users
     .count();
 ```
 
-<!-- Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) such as `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`). -->
-全集計で制約付きリレーションを使え、`with_max(User::roles, Membership::expires_at)` のように [join-row columns](#defining-join-row-models) も集計できます。一つのフィールドに `with_count(User::posts)` と `with_sum(User::posts, Post::votes)` など複数の結果を同時に保持できます。
+<!-- Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) like `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`). -->
+制約付きのリレーションシップはすべての集計メソッドで使用でき、`with_max(User::roles, Membership::expires_at)`のように[join-row columns](#defining-join-row-models)を集計することもできます。1つのリレーションシップフィールドには、計算された複数の集計値を同時に格納できます（たとえば、`with_count(User::posts)`と`with_sum(User::posts, Post::votes)`の両方）。
 
 <!-- Because model queries hydrate every column of the model, they do not expose `select` or `add_select`. These relationship aggregate methods cover most summary views; for arbitrary custom projections, query [`db::table`](queries.md#retrieving-rows) into a struct deriving `db::FromRow`. -->
-モデルクエリは全カラムをハイドレーションするため `select` と `add_select` を公開しません。大半の集計表示はリレーションの集計メソッドで対応できます。任意のプロジェクションには [`db::table`](queries.md#retrieving-rows) をクエリし、`db::FromRow` を derive する構造体へ読みます。
+モデルクエリはモデルのすべてのカラムに値を読み込むため、`select`や`add_select`を公開していません。これらのリレーションシップ集計メソッドは、ほとんどのサマリービューに対応しています。任意のカスタムプロジェクションを使用する場合は、[`db::table`](queries.md#retrieving-rows)をクエリし、結果を`db::FromRow`を導出する構造体に読み込んでください。
 
 <a name="loading-into-models-you-already-have"></a>
 <!-- ### Loading into models you already have -->
 ### Loading into models you already have
 
-<!-- When you already hold a model (such as one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`: -->
-[route model binding](models.md#route-model-binding) などで取得済みのモデルやモデルの `Vec` がある場合、`with` と同じリレーションやタプルで `load` を呼びます。
+<!-- When you already hold a model (like one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`: -->
+モデル（[route model binding](models.md#route-model-binding)経由で注入されたものなど）またはモデルの`Vec`をすでに保持している場合は、`with`が受け付ける任意のリレーションシップまたはタプルを指定して`load`を呼び出してください。
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -962,8 +969,8 @@ if let Some(comments) = post.comments.try_loaded() {
 }
 ```
 
-<!-- If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (such as `sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add, such as ``add `.with_max(User::posts, Post::votes)` to the query``. -->
-`with_count` や `with_exists` の代わりに実体を読んだ場合も、`post.comments.count()` と `post.comments.exists()` はロード済みレコードを調べて動作します。要求していない `sum`、`max`、`min`、`avg` などは、``add `.with_max(User::posts, Post::votes)` to the query`` のように必要な呼び出しを示してパニックになります。
+<!-- If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (`sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add (for example, ``add `.with_max(User::posts, Post::votes)` to the query``). -->
+`with_count`や`with_exists`を呼び出す代わりにリレーションシップを読み込んだ場合でも、`post.comments.count()`と`post.comments.exists()`は読み込まれたレコードを調べることで動作します。要求していないその他の集計値（`sum`、`max`、`min`、または`avg`）を読み取ると、追加すべき具体的な呼び出し（たとえば、``add `.with_max(User::posts, Post::votes)` to the query``）を示してパニックが発生します。
 
 <a name="creating-related-models"></a>
 <!-- ## Creating and updating related models -->
@@ -1042,10 +1049,10 @@ let post = create!(Post {
 ```
 
 <!-- To learn more about nested and batched creates, check out [Creating related models together](models.md#creating-related-models-together). -->
-ネストした作成や一括作成の詳細は [Creating related models together](models.md#creating-related-models-together) を参照してください。
+ネストした作成やバッチでの作成について詳しくは、[Creating related models together](models.md#creating-related-models-together)を参照してください。
 
-<!-- To reassign a `#[belongs_to]` relationship to a different parent (such as transferring a post to another author), assign the new parent model inside `update!`: -->
-投稿を別の著者へ移すなど `#[belongs_to]` の親を変更するには、`update!` 内で新しい親モデルを割り当てます。
+<!-- To reassign a `#[belongs_to]` relationship to a different parent (for example, transferring a post to another author), assign the new parent model inside `update!`: -->
+`#[belongs_to]`リレーションシップを別の親に再割り当てするには（たとえば、投稿を別の著者に移す場合）、`update!`内で新しい親モデルを代入してください。
 
 ```rust
 use laravel::model::update;
@@ -1060,11 +1067,11 @@ Laravel はデータベースの `user_id` とメモリの `post.user` を更新
 <!-- ## Attaching and syncing join rows -->
 ## Attaching and syncing join rows
 
-<!-- Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (such as `post_tag` connecting `posts` and `tags`). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows. -->
-子テーブルに外部キーを置く一対多と異なり、多対多は `posts` と `tags` をつなぐ `post_tag` などの中間テーブルにリンクを保存します。結合行を手で挿入・削除する代わりに、`#[belongs_to_many]` で追加、解除、同期、切り替え、更新のヘルパを利用できます。
+<!-- Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (`post_tag` connecting `posts` and `tags`, for example). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows. -->
+外部キーが子テーブルに直接存在する1対多のリレーションシップとは異なり、多対多のリレーションシップでは、中間結合テーブル（たとえば、`posts`と`tags`を結ぶ`post_tag`）に関連付けを格納します。その結合テーブルの行を手動で挿入・削除する代わりに、Laravelでは、結合行の関連付け、関連付けの解除、同期、関連付け状態の切り替え、更新を行うヘルパーメソッドを`#[belongs_to_many]`リレーションシップ上で直接利用できます。
 
 <!-- To link one or more related records to a model, pass a model, a primary key, or an array, `Vec`, or slice of either to `attach`: -->
-一件以上を結び付けるには、`attach` にモデル、主キー、またはそれらの配列、`Vec`、スライスを渡します。
+1つ以上の関連レコードをモデルに関連付けるには、モデル、主キー、またはそれらのいずれかを要素とする配列、`Vec`、スライスを`attach`に渡してください。
 
 ```rust
 post.tags().attach(&rust).await?;
@@ -1170,11 +1177,11 @@ pub struct Membership {
 }
 ```
 
-<!-- List only the join-table columns you care about. By convention, the table name is the snake-case struct name (such as `role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships). -->
-必要な結合テーブルのカラムだけを列挙します。既定のテーブル名は構造体のスネークケースで、`RoleUser` は `role_user` です。別名は `#[join_row(table = "..")]` で指定します。フィールド型、`#[column("..")]`、`#[default]`、`created_at` / `updated_at` はモデルと同じです。`#[join_row]` は `Clone`、`Debug`、`Serialize` を自動 derive し、属性を join キーの下へシリアライズします（[serialize under a `join` key](#serializing-relationships)）。
+<!-- List only the join-table columns you care about. By convention, the table name is the snake-case struct name (`role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships). -->
+必要な結合テーブルのカラムのみを列挙します。規約では、テーブル名は構造体名をスネークケースにしたものです（`RoleUser` の場合は `role_user`）。別のテーブル名を指定するには `#[join_row(table = "..")]` を使用します。フィールドの型、`#[column("..")]`、`#[default]`、および `created_at` / `updated_at` タイムスタンプはモデルのフィールドと同様に機能し、`#[join_row]` は `Clone`、`Debug`、`Serialize` を自動的に導出するため、結合属性は [serialize under a `join` key](#serializing-relationships)。
 
 <!-- When defining the relationship on the model, pass the join-row struct as the second type parameter on both sides of the relationship (the relationship automatically inherits the table name from the join row): -->
-定義時は両側の二番目の型パラメータに結合行の構造体を渡します。テーブル名は結合行から自動的に引き継がれます。
+モデルでリレーションシップを定義する際は、リレーションシップの両側で結合行の構造体を第2型パラメータとして渡します（リレーションシップは結合行からテーブル名を自動的に継承します）。
 
 ```rust
 // src/models/user.rs
@@ -1273,8 +1280,8 @@ let expires_at = user
 <!-- ### Filtering and ordering by join-row columns -->
 ### Filtering and ordering by join-row columns
 
-<!-- `#[join_row]` generates typed column constants (such as `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct: -->
-`#[join_row]` は `Membership::expires_at` などの型付きカラム定数を生成します。結合テーブルを含むリレーションクエリ、制約付き Eager Loading、`has_where`、`doesnt_have_where`、`with_count` で使えます。構造体には再利用するクエリスコープやインスタンスメソッドも直接定義できます。
+<!-- `#[join_row]` generates typed column constants (like `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct: -->
+`#[join_row]` は、結合テーブルを結合するあらゆるクエリで使用できる型付きカラム定数（`Membership::expires_at` など）を生成します。リレーションシップクエリ、制約付きの Eager ロード、`has_where`、`doesnt_have_where`、`with_count` で使用できます。再利用可能なクエリスコープとインスタンスメソッドは、結合行の構造体に直接定義できます。
 
 ```rust
 use laravel::db::Condition;
@@ -1436,8 +1443,8 @@ user.roles().sync(memberships).await?;
 <!-- #### Partial updates with fill structs -->
 #### Partial updates with fill structs
 
-<!-- For partial updates such as `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values: -->
-`PATCH` フォームなどの部分更新には、結合行を対象に [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) フィールドを持つ [fill struct](models.md#fill-structs) を定義し、`joined!` の末尾で `..input` を展開します。省略フィールドは既存値を保ちます。
+<!-- For partial updates like `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values: -->
+`PATCH` フォームのような部分更新では、[`Sometimes`](models.md#updating-only-the-fields-a-request-sends) フィールドを持ち、結合行を対象とする [fill struct](models.md#fill-structs) を定義し、`joined!` の末尾で `..input` を展開することで、省略されたフィールドが既存の値を保持するようにします。
 
 ```rust
 use laravel::prelude::*;
@@ -2092,8 +2099,8 @@ pub async fn show(mut comment: Comment) -> laravel::Result<Json<Comment>> {
 }
 ```
 
-<!-- For a polymorphic many-to-many relationship that includes a join row (such as `MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`: -->
-`MorphToMany<Tag, Tagging>` など結合行付きのポリモーフィック多対多では、`MorphKey` は `type` と `id` を持つオブジェクトになります。
+<!-- For a polymorphic many-to-many relationship that includes a join row (`MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`: -->
+結合行（`MorphToMany<Tag, Tagging>`）を含むポリモーフィックな多対多リレーションシップでは、結合行の `MorphKey` フィールドは、`type` と `id` を含むオブジェクトとしてシリアライズされます。
 
 ```rust
 pub async fn show(mut post: Post) -> laravel::Result<Json<Post>> {

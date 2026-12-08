@@ -28,8 +28,8 @@
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request, such as in a [queued job](queues.md) or a [console command](console.md), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
-`urls`의 모든 함수는 URL을 만드는 위치를 알려 주는 `context.Context`를 첫 인수로 받습니다. HTTP 요청에서는 `r`을 전달하면 요청의 스킴과 호스트를 사용합니다. [queued job](queues.md)이나 [console command](console.md)처럼 요청 밖에서는 Laravel이 제공한 `ctx`를 전달하면 `APP_URL`을 사용합니다. 백그라운드 잡의 링크가 `http://localhost`를 가리키지 않도록 프로덕션에서 `APP_URL`을 공개 URL로 설정하세요.
+<!-- Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request (in a [queued job](queues.md) or a [console command](console.md), for example), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
+`urls` 패키지의 모든 함수는 첫 번째 인수로 `context.Context`을 받으며, 이를 통해 Laravel은 URL이 생성되는 위치를 알 수 있습니다. HTTP 요청 중에는 `r`을 전달하면 생성되는 URL에 해당 요청의 스킴과 호스트가 사용됩니다. 요청 외부(예: [queued job](queues.md) 또는 [console command](console.md))에서는 Laravel이 작업이나 명령에 제공한 `ctx`을 전달하면 Laravel은 대신 `APP_URL` 환경 변수를 사용합니다. 백그라운드 작업에서 전송한 링크가 `http://localhost`을 가리키지 않도록 프로덕션에서는 반드시 `APP_URL`을 애플리케이션의 공개 URL로 설정하세요:
 
 ```ini
 APP_URL=https://example.com
@@ -64,10 +64,10 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- `urls.Route` returns an error when no route has the name or a required parameter is missing. Pass the error to `web.Fail`, and Laravel responds with a `500` and [reports the error](errors.md). -->
-`urls.Route`는 이름이 없거나 필수 파라미터가 누락되면 오류를 반환합니다. `web.Fail`에 전달하면 Laravel은 `500`을 반환하고 [reports the error](errors.md)로 오류를 보고합니다.
+`urls.Route`은 해당 이름의 라우트가 없거나 필수 매개변수가 누락된 경우 오류를 반환합니다. 이 오류를 `web.Fail`에 전달하면 Laravel은 `500`로 응답하고 [reports the error](errors.md).
 
-<!-- In a template, pass the route's name and parameters to `route` instead, such as `{{route "users.show" "user" .ID}}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
-템플릿에서는 `{{route "users.show" "user" .ID}}`처럼 `route`에 이름과 파라미터를 전달하세요. 뷰의 링크는 [URLs](templates.md#urls)를 참고하세요. 핸들러에서 라우트로 리디렉션하려면 같은 파라미터를 받는 [`web.RedirectRoute`](responses.md#redirecting-to-routes)를 반환하세요.
+<!-- In a template, pass the route's name and parameters to `route` instead (`{{route "users.show" "user" .ID}}`). To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
+템플릿에서는 대신 라우트의 이름과 매개변수를 `route`에 전달하세요(`{{route "users.show" "user" .ID}}`). 뷰에서 링크를 생성하는 방법을 자세히 알아보려면 템플릿 가이드의 [URLs](templates.md#urls) 섹션을 확인하세요. 핸들러에서 사용자를 라우트로 리디렉션하려면 동일한 매개변수를 받는 [`web.RedirectRoute`](responses.md#redirecting-to-routes)을 반환하세요.
 
 <a name="route-parameters"></a>
 <!-- ### Route parameters -->
@@ -130,11 +130,11 @@ urls.Route(r, "users.show", "account", "acme", "user", 42)
 <!-- ### Models and your own types -->
 ### Models and your own types
 
-<!-- Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (such as `slug` for `{post:slug}`). -->
-[model](models.md) 링크를 자주 만들므로 모델 자체나 포인터를 라우트 파라미터로 전달할 수 있습니다. Laravel은 ID, [`RouteKeyName` method](models.md#finding-a-model-from-a-route)가 반환한 컬럼, 또는 자리표시자의 명시적 컬럼(`{post:slug}`의 `slug` 등)을 사용합니다.
+<!-- Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (like `slug` for `{post:slug}`). -->
+[model](models.md)에 대한 링크를 자주 생성하게 되므로 모델 자체나 모델을 가리키는 포인터를 라우트 매개변수로 전달할 수 있습니다. Laravel은 모델의 ID, 모델의 [`RouteKeyName` method](models.md#finding-a-model-from-a-route)이 반환하는 열 또는 라우트의 플레이스홀더에 지정된 특정 열(예: `{post:slug}`의 `slug`)로 매개변수를 채웁니다.
 
 <!-- For example, this API handler returns a post along with the URL to its comments: -->
-다음 API 핸들러는 게시물과 댓글 URL을 함께 반환합니다.
+예를 들어, 다음 API 핸들러는 게시물과 함께 해당 게시물의 댓글 URL을 반환합니다:
 
 ```go
 package posts
@@ -166,8 +166,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own, such as a category enum, give the type a `String` method that returns the text the URL should hold: -->
-Laravel은 `fmt.Sprint`처럼 서식화하므로 문자열, 정수, UUID를 바로 파라미터로 쓸 수 있습니다. 카테고리 열거형 같은 자체 타입은 URL에 들어갈 텍스트를 반환하는 `String` 메서드를 구현하세요.
+<!-- Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own (like a category enum), give the type a `String` method that returns the text the URL should hold: -->
+Laravel은 각 값을 `fmt.Sprint`과 같은 방식으로 형식화하므로 문자열, 정수, UUID는 모두 별도 설정 없이 라우트 매개변수로 사용할 수 있습니다. 직접 정의한 타입(예: 카테고리 열거형)을 전달하려면 해당 타입에 URL에 들어갈 텍스트를 반환하는 `String` 메서드를 추가하세요:
 
 ```go
 type Category int
@@ -190,8 +190,8 @@ link, err := urls.Route(r, "articles.category", "category", Engineering)
 <!-- ## URLs for paths -->
 ## URLs for paths
 
-<!-- Sometimes you need an absolute URL for a path that has no named route, such as a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL such as `https://laravel.com`, `urls.To` returns it unchanged: -->
-`public`의 정적 파일처럼 이름이 없는 경로의 절대 URL이 필요하면 `urls.To`에 경로를 전달하세요. 애플리케이션 스킴과 호스트를 붙입니다. `https://laravel.com` 같은 전체 URL이면 `urls.To`는 그대로 반환합니다.
+<!-- Sometimes you need an absolute URL for a path that has no named route, like a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL like `https://laravel.com`, `urls.To` returns it unchanged: -->
+때로는 `public` 디렉터리의 정적 파일처럼 이름이 지정된 라우트가 없는 경로의 절대 URL이 필요할 수 있습니다. 경로를 `urls.To`에 전달하면 Laravel은 애플리케이션의 스킴과 호스트를 앞에 붙입니다. `https://laravel.com`와 같은 전체 URL을 전달하면 `urls.To`은 이를 변경 없이 반환합니다:
 
 ```go
 import "go.laravel.com/urls"
@@ -248,8 +248,8 @@ import "go.laravel.com/urls"
 link, err := urls.SignedRoute(r, "unsubscribe", "user", 1)
 ```
 
-<!-- If the link should expire after a period of time, such as a temporary invoice download, use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time, such as a payment link that expires when the invoice falls due, use `urls.TemporarySignedRouteUntil` with that time: -->
-임시 청구서 다운로드처럼 일정 시간 후 만료되려면 `urls.TemporarySignedRoute`에 유효 기간을 전달하세요. 청구서 만기에 만료되는 결제 링크처럼 특정 시각에 멈추려면 `urls.TemporarySignedRouteUntil`에 시각을 전달하세요.
+<!-- If the link should expire after a period of time (like a temporary invoice download), use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time (for example, a payment link that expires when the invoice falls due), use `urls.TemporarySignedRouteUntil` with that time: -->
+일정 시간이 지난 후 링크가 만료되어야 하는 경우(예: 임시 청구서 다운로드), 링크의 유효 기간과 함께 `urls.TemporarySignedRoute`을 사용하세요. 특정 시각에 링크가 더 이상 작동하지 않아야 하는 경우(예: 청구서 납부 기한에 만료되는 결제 링크), 해당 시각과 함께 `urls.TemporarySignedRouteUntil`을 사용하세요:
 
 ```go
 import "time"
@@ -292,11 +292,15 @@ func Unsubscribe(r *web.Request) *web.Response {
 }
 ```
 
+<!--
 > [!WARNING]
-> 서명은 URL에 적용되며 요청 본문에는 적용되지 않습니다. 서명된 값은 `r.PathValue`의 라우트 파라미터나 `r.Query`의 쿼리에서 읽고 절대 `r.Validate`나 `r.Bind`에서 읽지 마세요.
+> The signature covers the URL, not the request body. Read signed values from route parameters with `r.PathValue` or from the query string with `r.Query`, never from `r.Validate` or `r.Bind`.
+-->
+> [!WARNING]
+> 서명은 요청 본문이 아닌 URL에 적용됩니다. 서명된 값은 `r.PathValue`를 사용하여 라우트 매개변수에서 읽거나 `r.Query`를 사용하여 쿼리 문자열에서 읽어야 하며, `r.Validate`나 `r.Bind`에서 읽어서는 안 됩니다.
 
-<!-- Some email providers automatically append tracking parameters, such as `utm_source`, to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`: -->
-일부 이메일 프로바이더는 `utm_source` 같은 추적 파라미터를 붙여 서명을 무효화합니다. 특정 라우트에서 허용하려면 `ValidateSignature`의 `Ignore`에 나열하세요.
+<!-- Some email providers automatically append tracking parameters like `utm_source` to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`: -->
+일부 이메일 제공업체는 발신 이메일의 링크에 `utm_source`와 같은 추적 매개변수를 자동으로 추가하며, 이로 인해 서명이 무효화됩니다. 단일 라우트에서 특정 쿼리 매개변수를 허용하려면 `ValidateSignature`의 `Ignore` 필드에 해당 매개변수를 나열하세요:
 
 ```go
 route.Get("/unsubscribe/{user}", newsletter.Unsubscribe).
@@ -322,10 +326,10 @@ TLS를 종료하는 로드 밸런서 뒤에서 실행하면 [trust the load bala
 ### Responding to invalid signed routes
 
 <!-- When someone opens a signed link that has expired or been modified, Laravel responds with a `403` error page that says "This link has expired" or "Invalid signature". The error that the `ValidateSignature` middleware fails with wraps `urls.ErrExpired` for a temporary link that has run out, or `urls.ErrInvalidSignature` for a missing or invalid signature, so `errors.Is` tells the two apart. -->
-만료·변조된 링크를 열면 "This link has expired" 또는 "Invalid signature"라는 `403` 오류 페이지를 반환합니다. `ValidateSignature` 오류는 만료 시 `urls.ErrExpired`, 서명이 없거나 잘못되면 `urls.ErrInvalidSignature`를 감싸므로 `errors.Is`로 구분합니다.
+누군가 만료되었거나 수정된 서명된 링크를 열면 Laravel은 "이 링크는 만료되었습니다" 또는 "유효하지 않은 서명"이라는 메시지가 표시된 `403` 오류 페이지로 응답합니다. `ValidateSignature` 미들웨어가 실패할 때 발생하는 오류는 임시 링크가 만료된 경우 `urls.ErrExpired`를, 서명이 없거나 유효하지 않은 경우 `urls.ErrInvalidSignature`를 래핑하므로, `errors.Is`로 두 경우를 구분할 수 있습니다.
 
-<!-- To render a custom response, such as offering to send a fresh link when one expires, write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
-만료 시 새 링크 발송을 제안하는 등의 사용자 정의 응답은 `bootstrap` 패키지에 [`Render` function](errors.md#rendering-errors)을 작성하고 `bootstrap/app.go`의 `Errors` 옵션의 `Render`로 지정하세요.
+<!-- To render a custom response (offering to send a fresh link when one expires, for example), write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
+사용자 정의 응답을 렌더링하려면(예를 들어 링크가 만료되면 새 링크 전송을 제안하는 응답), `bootstrap` 패키지에 [`Render` function](errors.md#rendering-errors)를 작성하고 이를 `bootstrap/app.go`의 `Errors` 옵션에서 `Render`로 설정하세요:
 
 ```go
 package bootstrap

@@ -35,10 +35,14 @@ Laravel의 뷰는 Go의 [`html/template`](https://pkg.go.dev/html/template)로 �
 ```
 
 <!-- New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [htmx](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md). -->
-새 Laravel 애플리케이션은 대화형 웹 애플리케이션에 가장 적합한 [Inertia](inertia.md)와 React로 UI 대부분을 만듭니다. 뷰는 [htmx](https://htmx.org) 같은 도구를 포함해 서버에서 렌더링하는 HTML 페이지가 필요할 때 유용합니다. Inertia의 [root view](inertia.md#the-root-view)와 HTML [emails](mail.md)에도 사용됩니다.
+새 Laravel 애플리케이션은 UI 대부분을 [Inertia](inertia.md)와 React로 구축하며, 이는 대화형 웹 애플리케이션에 가장 적합합니다. 뷰는 서버에서 렌더링한 HTML 페이지가 필요할 때([htmx](https://htmx.org) 같은 도구를 사용하는 경우 포함)뿐만 아니라 Inertia의 [root view](inertia.md#the-root-view) 및 HTML [emails](mail.md)에도 여전히 유용합니다.
 
+<!--
 > [!NOTE]
-> 반복문, 레이아웃, 헬퍼와 같은 템플릿 문법의 자세한 내용은 [templates guide](templates.md)를 참고하세요.
+> Looking for details on template syntax like loops, layouts, and helpers? Check out the [templates guide](templates.md).
+-->
+> [!NOTE]
+> 반복문, 레이아웃, 헬퍼 같은 템플릿 문법에 관한 자세한 내용을 찾고 계신가요? [templates guide](templates.md)를 확인하세요.
 
 <a name="creating-and-rendering-views"></a>
 <!-- ## Creating and rendering views -->
@@ -57,11 +61,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`, as in `web.View("about", nil)`. -->
-첫 번째 인수는 뷰 이름으로, `resources/views` 안의 경로에서 `.html` 확장자를 뺀 값입니다. 두 번째 인수는 뷰에 전달할 데이터이며 뷰에서 `.`으로 읽습니다. 데이터가 필요 없는 뷰에는 `web.View("about", nil)`처럼 `nil`을 전달하세요.
+<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`: `web.View("about", nil)`. -->
+첫 번째 인수는 뷰의 이름(`resources/views` 내 경로에서 `.html` 확장자를 제외한 값)이고, 두 번째 인수는 뷰에 전달할 데이터이며, 뷰에서는 이를 `.`으로 읽습니다. 데이터가 필요 없는 뷰에는 `nil`을 전달하세요: `web.View("about", nil)`.
 
 <!-- The view renders right after your handler returns. If the view doesn't exist, or reads a field that its data doesn't have, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page names the view and the line that failed. -->
-뷰는 핸들러가 반환한 직후 렌더링됩니다. 뷰가 없거나 데이터에 없는 필드를 읽으면 Laravel은 `500` 오류로 응답합니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지에 뷰 이름과 실패한 줄이 표시됩니다.
+뷰는 핸들러가 반환된 직후에 렌더링됩니다. 뷰가 존재하지 않거나 데이터에 없는 필드를 읽으면 Laravel은 `500` 오류로 응답합니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지에 뷰 이름과 오류가 발생한 줄이 표시됩니다.
 
 <!-- For a static page that needs no handler logic or data of its own, register it directly in `routes/web.go` with [`route.View("/about", "about", nil)`](routing.md#view-and-inertia-routes). -->
 별도의 핸들러 로직이나 데이터가 필요 없는 정적 페이지는 `routes/web.go`에서 [`route.View("/about", "about", nil)`](routing.md#view-and-inertia-routes)로 직접 등록하세요.
@@ -77,15 +81,15 @@ func Show(r *web.Request) *web.Response {
 return web.View("admin.profile", user)
 ```
 
-<!-- Views include other nested views using the same dot notation, such as `{{template "admin.sidebar" .}}`. Because dots stand for directories, keep them out of your file names. -->
-뷰는 `{{template "admin.sidebar" .}}`처럼 같은 점 표기법을 사용하여 다른 중첩 뷰를 포함합니다. 점은 디렉터리를 나타내므로 파일 이름에는 사용하지 마세요.
+<!-- Views include other nested views using the same dot notation (`{{template "admin.sidebar" .}}`). Because dots stand for directories, keep them out of your file names. -->
+뷰는 동일한 점 표기법(`{{template "admin.sidebar" .}}`)을 사용하여 다른 중첩 뷰를 포함합니다. 점은 디렉터리를 나타내므로 파일 이름에는 점을 넣지 마세요.
 
 <a name="determining-if-a-view-exists"></a>
 <!-- ### Determining if a view exists -->
 ### Determining if a view exists
 
-<!-- Sometimes a page has a view of its own for some records and a shared view for the rest, such as a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages): -->
-일부 요금제에 커스텀 레이아웃을 적용하는 가격 페이지처럼, 어떤 레코드에는 전용 뷰를 사용하고 나머지에는 공통 뷰를 사용하는 경우가 있습니다. 렌더링 전에 뷰가 있는지 확인하려면 요청과 뷰 이름으로 `view.Exists`를 호출하세요. 애플리케이션의 뷰와 [packages](#views-from-packages)가 등록한 뷰를 모두 확인합니다.
+<!-- Sometimes a page has a view of its own for some records and a shared view for the rest, like a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages): -->
+일부 요금제에 맞춤 레이아웃을 사용하는 가격 안내 페이지처럼, 페이지가 일부 레코드에는 전용 뷰를 사용하고 나머지에는 공통 뷰를 사용하는 경우가 있습니다. 렌더링하기 전에 뷰가 존재하는지 확인하려면 요청과 뷰 이름을 전달하여 `view.Exists`를 호출하세요. 이 함수는 애플리케이션의 뷰와 [packages](#views-from-packages)에서 등록한 뷰를 모두 확인합니다:
 
 ```go
 name := "plans." + plan.Slug
@@ -100,8 +104,8 @@ return web.View(name, plan)
 <!-- ### Rendering a view to a string -->
 ### Rendering a view to a string
 
-<!-- Sometimes you need a view's rendered HTML rather than an HTTP response, such as when saving a generated report to [file storage](filesystem.md). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes: -->
-생성한 보고서를 [file storage](filesystem.md)에 저장하는 경우처럼 HTTP 응답 대신 렌더링된 HTML이 필요할 때가 있습니다. 요청, 뷰 이름, 데이터를 전달해 `view.Render`를 호출하면 HTML을 바이트로 반환합니다.
+<!-- Sometimes you need a view's rendered HTML rather than an HTTP response (for example, when saving a generated report to [file storage](filesystem.md)). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes: -->
+HTTP 응답 대신 뷰에서 렌더링한 HTML이 필요한 경우가 있습니다(예를 들어 생성한 보고서를 [file storage](filesystem.md)에 저장할 때). 요청, 뷰 이름, 데이터를 전달하여 `view.Render`를 호출하면 HTML을 바이트로 반환합니다:
 
 ```go
 package reports
@@ -131,18 +135,22 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request, such as `csrfField`, `auth`, and `head`, fail the render. -->
-[job](queues.md)이나 [command](console.md)에서는 `r` 대신 전달받은 `ctx`를 사용하세요. 요청이 없어도 뷰는 `route`로 링크를 만들고 `config`를 읽을 수 있습니다. 하지만 `csrfField`, `auth`, `head`처럼 요청을 읽는 헬퍼는 렌더링을 실패시킵니다.
+<!-- In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request (`csrfField`, `auth`, and `head`) fail the render. -->
+[job](queues.md) 또는 [command](console.md)에서는 `r` 대신 전달받은 `ctx`를 전달하세요. 요청이 없어도 뷰는 `route`로 링크를 만들고 `config`을 읽을 수 있지만, 요청을 읽는 헬퍼(`csrfField`, `auth`, `head`)는 렌더링을 실패하게 합니다.
 
+<!--
 > [!WARNING]
-> 사이트의 레이아웃은 보통 `head`를 호출하므로, 해당 레이아웃을 확장한 뷰는 잡이나 명령어에서 렌더링할 수 없습니다. 이런 뷰에는 요청 헬퍼를 전혀 호출하지 않는 간단한 전용 레이아웃을 사용하세요.
+> Your site's layout usually calls `head`, so a view that extends that layout fails to render from a job or a command. Give such a view a small layout of its own that calls none of the request's helpers.
+-->
+> [!WARNING]
+> 사이트의 레이아웃은 보통 `head`을 호출하므로, 해당 레이아웃을 확장하는 뷰는 작업이나 명령에서 렌더링되지 않습니다. 이런 뷰에는 요청 헬퍼를 전혀 호출하지 않는 작은 전용 레이아웃을 만들어 주세요.
 
 <a name="passing-data-to-views"></a>
 <!-- ## Passing data to views -->
 ## Passing data to views
 
-<!-- A view receives one value from your handler. Most pages show more than one thing, such as a title and a list of users, so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`: -->
-뷰는 핸들러에서 값 하나를 받습니다. 대부분의 페이지는 제목과 사용자 목록처럼 여러 항목을 표시하므로 구조체를 전달하세요. 각 필드는 뷰에서 이름으로 읽는 값이 됩니다. 예를 들어 다음 핸들러는 사용자를 불러와 제목과 함께 뷰에 전달하므로, 아래 뷰에서 `.Users`를 순회하고 `{{.Title}}`을 렌더링할 수 있습니다.
+<!-- A view receives one value from your handler. Most pages show more than one thing (like a title and a list of users), so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`: -->
+뷰는 핸들러에서 하나의 값을 받습니다. 대부분의 페이지는 제목과 사용자 목록처럼 여러 항목을 표시하므로 구조체를 전달하세요. 그러면 구조체의 각 필드는 뷰에서 이름으로 읽을 수 있는 값이 됩니다. 예를 들어, 이 핸들러는 사용자를 불러와 제목과 함께 뷰에 전달하므로, 아래 뷰는 `.Users`을 순회하고 `{{.Title}}`을 렌더링할 수 있습니다:
 
 ```go
 package users
@@ -188,8 +196,8 @@ func Index(r *web.Request) *web.Response {
 <!-- ### Sharing data with all views -->
 ### Sharing data with all views
 
-<!-- When every view in your application needs the same value, such as your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler: -->
-고객 지원 이메일 주소처럼 모든 뷰에서 같은 값이 필요하다면 각 핸들러에서 전달하는 대신 `config` 헬퍼로 [configuration](configuration.md)에서 읽으세요.
+<!-- When every view in your application needs the same value, like your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler: -->
+애플리케이션의 모든 뷰에서 지원 이메일 주소처럼 동일한 값이 필요하다면, 각 핸들러에서 전달하는 대신 `config` 헬퍼를 사용해 [configuration](configuration.md)에서 읽으세요:
 
 ```html
 <a href="mailto:{{config.Mail.FromAddress}}">Contact support</a>
@@ -241,8 +249,8 @@ func ShareCurrent(r *web.Request, next web.Next) *web.Response {
 <!-- ### Passing markup -->
 ### Passing markup
 
-<!-- Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup, such as a post body converted from Markdown, pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose: -->
-뷰는 출력하는 모든 문자열을 이스케이프하므로 핸들러에서 만든 원시 HTML은 그대로 텍스트로 표시됩니다. Markdown에서 변환한 게시글 본문처럼 신뢰할 수 있는 HTML 마크업을 렌더링하려면 `template.HTML`로 뷰에 전달하세요. 여기서 `renderMarkdown`은 선택한 라이브러리로 Markdown을 변환하는 직접 작성한 함수입니다.
+<!-- Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup (like a post body converted from Markdown), pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose: -->
+뷰는 출력하는 모든 문자열을 이스케이프하므로, 핸들러에서 만든 원시 HTML은 일반 텍스트로 표시됩니다. Markdown에서 변환한 게시물 본문처럼 신뢰할 수 있는 HTML 마크업을 렌더링하려면, `template.HTML` 타입으로 뷰에 전달하세요. 여기서 `renderMarkdown`은 선택한 라이브러리를 사용해 Markdown을 변환하도록 직접 만든 함수입니다:
 
 ```go
 package posts
@@ -274,15 +282,19 @@ func Show(r *web.Request) *web.Response {
 <!-- The view then outputs `{{.Body}}` as markup. -->
 그러면 뷰는 `{{.Body}}`를 마크업으로 출력합니다.
 
+<!--
 > [!WARNING]
-> 신뢰할 수 없는 사용자 입력을 먼저 이스케이프하거나 안전하게 정제하지 않고 `template.HTML`로 변환하지 마세요. 이스케이프하지 않은 HTML은 작성된 그대로 렌더링되어 크로스 사이트 스크립팅(XSS) 공격을 허용할 수 있습니다.
+> Never convert untrusted user input to `template.HTML` without escaping or sanitizing it first. Unescaped HTML is rendered as written and can allow cross-site scripting (XSS) attacks.
+-->
+> [!WARNING]
+> 신뢰할 수 없는 사용자 입력은 먼저 이스케이프하거나 정제하지 않은 채 절대로 `template.HTML` 타입으로 변환하지 마세요. 이스케이프되지 않은 HTML은 작성된 그대로 렌더링되며 크로스 사이트 스크립팅(XSS) 공격을 허용할 수 있습니다.
 
 <a name="rendering-fragments"></a>
 <!-- ## Rendering fragments -->
 ## Rendering fragments
 
-<!-- Sometimes a request only needs one section of a page, such as a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block: -->
-제출 후 [htmx](https://htmx.org)가 제자리에서 교체하는 폼처럼 요청에 페이지의 일부만 필요한 경우가 있습니다. 별도의 뷰에 마크업을 중복 작성하는 대신 기존 뷰에서 이름이 지정된 블록 하나만 렌더링하세요. 예를 들어 다음 뷰는 폼을 `form` 블록으로 정의합니다.
+<!-- Sometimes a request only needs one section of a page, like a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block: -->
+때로는 제출 후 [htmx](https://htmx.org)이 기존 위치에서 교체하는 폼처럼, 요청에 페이지의 한 부분만 필요한 경우가 있습니다. 두 번째 뷰에 마크업을 복제하는 대신, 기존 뷰에서 이름이 지정된 블록 하나를 렌더링하세요. 예를 들어, 이 뷰는 폼을 `form` 블록으로 정의합니다:
 
 ```html
 <!-- resources/views/posts/create.html -->

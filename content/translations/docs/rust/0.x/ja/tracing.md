@@ -50,17 +50,27 @@ docker run --rm -p 4318:4318 -p 16686:16686 jaegertracing/jaeger
 <!-- These are the environment variables most applications configure: -->
 ほとんどのアプリケーションで設定する環境変数は次のとおりです。
 
-| 変数 | 役割 |
+<!--
+| Variable | What it does |
 | --- | --- |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | トレース送信先のベースURL。Laravelが `/v1/traces` を付加します。 |
-| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | ベースURLへの `/v1/traces` の付加に代えて使う、トレース送信先の完全なURL。 |
-| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | `x-api-key=secret` のようなAPIキーなど、送信に含めるリクエストヘッダー。 |
-| `OTEL_SERVICE_NAME` | トレーシングツールでトレースをグループ化するサービス名。デフォルトは `APP_NAME` です。 |
-| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment.name=production` などの追加のサービス属性。 |
-| `OTEL_SDK_DISABLED` | エンドポイント設定を消さずにエクスポートを無効化するには `true` を設定します。 |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The base URL to send traces to. Laravel appends `/v1/traces`. |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | The full URL to send traces to, instead of appending `/v1/traces` to the base URL. |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | Request headers to include, like an API key (`x-api-key=secret`). |
+| `OTEL_SERVICE_NAME` | The service name your tracing tool groups traces under. Defaults to `APP_NAME`. |
+| `OTEL_RESOURCE_ATTRIBUTES` | Additional service attributes (for example, `deployment.environment.name=production`). |
+| `OTEL_SDK_DISABLED` | Set to `true` to disable exporting without removing your endpoint configuration. |
+-->
+| 変数 | 機能 |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | トレースの送信先となるベース URL。Laravel は `/v1/traces` を追加します。 |
+| `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | ベース URL に `/v1/traces` を追加する代わりに使用する、トレース送信先の完全な URL。 |
+| `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | API キー（`x-api-key=secret`）など、含めるリクエストヘッダー。 |
+| `OTEL_SERVICE_NAME` | トレーシングツールがトレースをグループ化する際に使用するサービス名。デフォルトは `APP_NAME` です。 |
+| `OTEL_RESOURCE_ATTRIBUTES` | 追加のサービス属性（例：`deployment.environment.name=production`）。 |
+| `OTEL_SDK_DISABLED` | エンドポイント設定を削除せずにエクスポートを無効にするには、`true` に設定します。 |
 
 <!-- Laravel batches and exports spans in the background so incoming requests never wait on your tracing tool. If the collector is unreachable, your application keeps running and logs the error. Before a console command exits or the server shuts down, Laravel flushes any buffered spans. -->
-Laravelはバックグラウンドでスパンをまとめてエクスポートするため、受信リクエストがトレーシングツールを待つことはありません。コレクターに接続できなくてもアプリケーションは動き続け、エラーをログに記録します。コンソールコマンドの終了やサーバーの停止前に、バッファー内のスパンをフラッシュします。
+Laravel はバックグラウンドでスパンをバッチ処理してエクスポートするため、受信リクエストがトレーシングツールを待つことはありません。コレクターに接続できない場合も、アプリケーションは動作を続け、エラーをログに記録します。コンソールコマンドが終了する前、またはサーバーがシャットダウンする前に、Laravel はバッファリングされたすべてのスパンをフラッシュします。
 
 <a name="sentry"></a>
 <!-- ### Sentry -->
@@ -100,43 +110,66 @@ OTEL_TRACES_SAMPLER_ARG=0.1
 ## What's traced
 
 <!-- Laravel names each span and attaches attributes following OpenTelemetry's semantic conventions: -->
-LaravelはOpenTelemetryのセマンティック規約に従って、各スパンに名前と属性を付けます。
+Laravel は OpenTelemetry のセマンティック規約に従って、各スパンに名前を付け、属性を付与します。
 
+<!--
+| Span | Name |
+| --- | --- |
+| Each HTTP request, except the [health route](routing.md#the-health-route) | The method and route (`GET /users/{user}`), with `HTTP` in place of non-standard methods like `PURGE` |
+| Each [console command](console.md), except [long-running commands](console.md#long-running-commands) | The command's name (`reports:generate`) |
+| Each attempt of a [queued job](queues.md) | The job's name |
+| Each [scheduled task](scheduling.md) | The task's description |
+| Each [tick](tasks.md#ticks) | The tick's name |
+| Each [background task](tasks.md#managed-background-work) started with `task::background` | `background` |
+| Each advance of a [workflow run](workflows.md#events) | `workflow` and the workflow's name (`workflow users.onboard`) |
+| Each attempt of a [workflow step](workflows.md#steps) | `step` and the step's name (`step charge card`) |
+| Each attempt of an [outgoing HTTP request](http-client.md) | The HTTP method (`GET`), or `HTTP` for a non-standard method |
+| Each [database](database.md) query | The SQL operation and table (`SELECT orders`), or the operation alone when no table applies |
+| Each [database transaction](database.md#transactions) begun, committed, or rolled back | `BEGIN`, `COMMIT`, or `ROLLBACK`, and `SAVEPOINT` or `RELEASE` for a nested transaction |
+| Each [cache](cache.md) operation | The operation name (`cache.get`) |
+| Each [Redis](redis.md) command or pipeline | The command name (`GET`) or `PIPELINE` |
+| Each [email](mail.md#tracing-and-logging) rendered and sent | `mail.render` or `mail.send` |
+| Each [SMS](sms.md) sent | `sms.send` |
+-->
 | スパン | 名前 |
 | --- | --- |
-| [health route](routing.md#the-health-route)を除く各HTTPリクエスト | `GET /users/{user}` などのメソッドとルート。`PURGE` などの非標準メソッドは `HTTP` で表記 |
-| [long-running commands](console.md#long-running-commands)を除く各[console command](console.md) | `reports:generate` などのコマンド名 |
+| [health route](routing.md#the-health-route) を除く各 HTTP リクエスト | メソッドとルート（`GET /users/{user}`）。`PURGE` のような非標準のメソッドの代わりに `HTTP` を使用 |
+| [long-running commands](console.md#long-running-commands)を除く各[console command](console.md) | コマンド名（`reports:generate`） |
 | [queued job](queues.md)の各試行 | ジョブ名 |
 | 各[scheduled task](scheduling.md) | タスクの説明 |
-| 各[tick](tasks.md#ticks) | tickの名前 |
-| `task::background` で開始した各[background task](tasks.md#managed-background-work) | `background` |
-| [workflow run](workflows.md#events)の各進行 | `workflow users.onboard` のように `workflow` とワークフロー名 |
-| [workflow step](workflows.md#steps)の各試行 | `step charge card` のように `step` とステップ名 |
-| [outgoing HTTP request](http-client.md)の各試行 | `GET` などのHTTPメソッド。非標準メソッドは `HTTP` |
-| 各[database](database.md)クエリ | `SELECT orders` などのSQL操作とテーブル。対象テーブルがなければ操作のみ |
-| 開始、コミット、ロールバックした各[database transaction](database.md#transactions) | `BEGIN`、`COMMIT`、`ROLLBACK`。ネストしたトランザクションは `SAVEPOINT` または `RELEASE` |
-| 各[cache](cache.md)操作 | `cache.get` などの操作名 |
-| 各[Redis](redis.md)コマンドやパイプライン | `GET` などのコマンド名、または `PIPELINE` |
-| レンダリングまたは送信した各[email](mail.md#tracing-and-logging) | `mail.render` または `mail.send` |
-| 送信した各[SMS](sms.md) | `sms.send` |
+| 各[tick](tasks.md#ticks) | tick の名前 |
+| `task::background` で開始された各 [background task](tasks.md#managed-background-work) | `background` |
+| [workflow run](workflows.md#events) の各進行 | `workflow` とワークフローの名前（`workflow users.onboard`） |
+| [workflow step](workflows.md#steps) の各試行 | `step` とステップ名 (`step charge card`) |
+| [outgoing HTTP request](http-client.md)の各試行 | HTTP メソッド（`GET`）、非標準のメソッドの場合は`HTTP` |
+| 各[database](database.md)クエリ | SQL操作とテーブル（`SELECT orders`）、または該当するテーブルがない場合は操作のみ |
+| 開始、コミット、またはロールバックされた各[database transaction](database.md#transactions) | `BEGIN`、`COMMIT`、または`ROLLBACK`、およびネストされたトランザクションの場合は`SAVEPOINT`または`RELEASE` |
+| 各 [cache](cache.md) 操作 | 操作名（`cache.get`） |
+| 各 [Redis](redis.md) コマンドまたはパイプライン | コマンド名（`GET`）または `PIPELINE` |
+| レンダリングされ送信された各 [email](mail.md#tracing-and-logging) | `mail.render` または `mail.send` |
+| 送信される各[SMS](sms.md) | `sms.send` |
 
 <!-- Laravel marks a span as failed when a request returns a `5xx` status, a command exits with an error, a job attempt, scheduled task, tick, background task, workflow run, or workflow step fails, or a database query, cache operation, Redis command, outgoing request, mail send, or SMS send fails. -->
-リクエストが `5xx` ステータスを返した場合、コマンドがエラー終了した場合、ジョブの試行、スケジュール済みタスク、tick、バックグラウンドタスク、ワークフローの実行やステップが失敗した場合、またはデータベースクエリ、キャッシュ操作、Redisコマンド、外向きリクエスト、メール送信、SMS送信が失敗した場合、Laravelはスパンを失敗として記録します。
+Laravel は、リクエストが `5xx` ステータスを返した場合、コマンドがエラーで終了した場合、ジョブの試行、スケジュールされたタスク、tick、バックグラウンドタスク、ワークフローの実行、またはワークフローのステップが失敗した場合、あるいはデータベースクエリ、キャッシュ操作、Redis コマンド、外部へのリクエスト、メール送信、または SMS 送信が失敗した場合に、スパンを失敗としてマークします。
 
-<!-- When your own code fails a span, such as a handler returning `laravel::Error::msg("the payment gateway timed out")`, the span shows your error's message, so your tracing tool tells you why it failed. When the error came from Laravel, the span shows a short summary instead, because the error's message can quote your users' data. For example, a PostgreSQL error that quotes the value it couldn't cast shows `database error 22P02`, a rejected outgoing request shows `HTTP 404` without the response body, and a Resend rejection shows `Resend rejected the email with HTTP 422` without Resend's message, and a value Laravel couldn't decode or encode as JSON shows `JSON error` without quoting the value. The summary wins even when your code adds context to Laravel's error. Every failed span also records `error.type`, such as `22P02`, `404`, or `timeout`, so you can group failures in your tracing tool. Your logs and error reports still receive the full error. -->
-ハンドラーが `laravel::Error::msg("the payment gateway timed out")` を返す場合など、独自のコードによってスパンが失敗したときは、そのエラーメッセージが表示され、トレーシングツールで原因を確認できます。Laravelで発生したエラーの場合は、メッセージにユーザーデータが含まれる可能性があるため、短い要約を表示します。たとえば、型変換できなかった値を含むPostgreSQLエラーは `database error 22P02`、拒否された外向きリクエストはレスポンスボディを含めず `HTTP 404`、Resendによる拒否はResendのメッセージを含めず `Resend rejected the email with HTTP 422` と表示します。JSONとしてデコードまたはエンコードできなかった値は、値を含めず `JSON error` と表示します。コードでLaravelのエラーにコンテキストを追加しても、要約が優先されます。失敗したスパンには `22P02`、`404`、`timeout` などの `error.type` も記録されるため、ツールで失敗を分類できます。ログとエラーレポートには引き続き完全なエラーが渡されます。
+<!-- When your own code fails a span (for example, a handler returning `laravel::Error::msg("the payment gateway timed out")`), the span shows your error's message, so your tracing tool tells you why it failed. When the error came from Laravel, the span shows a short summary instead, because the error's message can quote your users' data. For example, a PostgreSQL error that quotes the value it couldn't cast shows `database error 22P02`, a rejected outgoing request shows `HTTP 404` without the response body, and a Resend rejection shows `Resend rejected the email with HTTP 422` without Resend's message, and a value Laravel couldn't decode or encode as JSON shows `JSON error` without quoting the value. The summary wins even when your code adds context to Laravel's error. Every failed span also records `error.type` (`22P02`, `404`, or `timeout`), so you can group failures in your tracing tool. Your logs and error reports still receive the full error. -->
+独自のコードによってスパンが失敗した場合（たとえば、ハンドラーが `laravel::Error::msg("the payment gateway timed out")` を返した場合）、スパンにはそのエラーのメッセージが表示されるため、トレーシングツールで失敗の理由を確認できます。エラーが Laravel に由来する場合は、エラーメッセージにユーザーのデータが引用される可能性があるため、スパンには代わりに短い要約が表示されます。たとえば、キャストできなかった値を引用する PostgreSQL エラーには `database error 22P02` が表示され、拒否された外部へのリクエストにはレスポンスボディを含めずに `HTTP 404` が表示され、Resend による拒否には Resend のメッセージを含めずに `Resend rejected the email with HTTP 422` が表示されます。また、Laravel が JSON としてデコードまたはエンコードできなかった値については、その値を引用せずに `JSON error` が表示されます。独自のコードが Laravel のエラーにコンテキストを追加した場合でも、要約が優先されます。失敗したすべてのスパンには `error.type`（`22P02`、`404`、または `timeout`）も記録されるため、トレーシングツールで失敗をグループ化できます。ログとエラーレポートには引き続き完全なエラーが渡されます。
 
 <!-- Spans never include bound query parameters, Redis command arguments, phone numbers, or email addresses, subjects, and bodies. Laravel replaces every literal in a query's SQL with `?`, so `where email = 'taylor@laravel.com'` is exported as `where email = ?`. An outgoing request's URL keeps its query string's parameter names but replaces their values with `REDACTED`. -->
-スパンにはバインドされたクエリパラメーター、Redisコマンド引数、電話番号、メールアドレス、件名、本文は含まれません。LaravelはクエリのSQLの全リテラルを `?` に置き換えるため、`where email = 'taylor@laravel.com'` は `where email = ?` としてエクスポートされます。外向きリクエストのURLはクエリパラメーター名を保持しますが、値を `REDACTED` に置き換えます。
+スパンには、バインドされたクエリパラメーター、Redis コマンドの引数、電話番号、メールアドレス、メールの件名や本文は一切含まれません。Laravel はクエリの SQL 内のすべてのリテラルを `?` に置き換えるため、`where email = 'taylor@laravel.com'` は `where email = ?` としてエクスポートされます。外部へのリクエストの URL では、クエリ文字列のパラメーター名は保持されますが、その値は `REDACTED` に置き換えられます。
 
 <!-- When the HTTP client retries a request, each attempt is a span of its own, and each retry records `http.request.resend_count`. A request that gets a `503` and then succeeds shows as one failed span followed by one successful span. -->
-HTTPクライアントがリクエストを再試行すると、各試行は個別のスパンとなり、再試行ごとに `http.request.resend_count` を記録します。`503` の後に成功したリクエストは、失敗スパン一つと、それに続く成功スパン一つとして表示されます。
+HTTP クライアントがリクエストを再試行する場合、各試行がそれぞれ独立したスパンとなり、再試行ごとに `http.request.resend_count` が記録されます。`503` を受け取った後に成功したリクエストは、1 つの失敗したスパンに続いて 1 つの成功したスパンとして表示されます。
 
+<!--
 > [!WARNING]
-> Laravelは `/reset-password/8f2c...` などのリクエストパスと各キャッシュキーをそのままエクスポートし、スパン内で記録したログメッセージもそのまま送信します。パス、キャッシュキー、独自のログメッセージに機密情報を含めないでください。
+> Laravel exports a request's path (like `/reset-password/8f2c...`) and each cache key as written, and it exports the messages you log inside a span as they are. Don't put secrets in paths, cache keys, or your own log messages.
+-->
+> [!WARNING]
+> Laravel は、リクエストのパス（`/reset-password/8f2c...` など）と各キャッシュキーを記述されたとおりにエクスポートし、スパン内でログに記録したメッセージもそのままエクスポートします。パス、キャッシュキー、または独自のログメッセージに秘密情報を含めないでください。
 
 <!-- When OpenTelemetry tracing is enabled, JSON log lines also include the active span's `trace_id` and `span_id` so log tools can link directly to the trace. -->
-OpenTelemetryのトレーシングが有効な場合、JSONログ行にもアクティブなスパンの `trace_id` と `span_id` が含まれ、ログツールからトレースへ直接リンクできます。
+OpenTelemetry トレーシングが有効な場合、JSON ログ行にはアクティブなスパンの `trace_id` と `span_id` も含まれるため、ログツールからトレースに直接リンクできます。
 
 <a name="your-own-spans"></a>
 <!-- ## Your own spans -->
@@ -225,5 +258,5 @@ Application::configure()
     })
 ```
 
-<!-- When a custom provider is registered, Laravel uses it instead of the `OTEL_*` exporter and shuts it down cleanly when your application exits. Because Laravel installs the provider before the Tokio runtime starts, exporters that require an active Tokio runtime during initialization (such as OTLP over gRPC) will panic. -->
-カスタムプロバイダーを登録すると、Laravelは `OTEL_*` エクスポーターの代わりにそれを使い、アプリケーション終了時に正常に停止します。プロバイダーはTokioランタイムの起動前に設定されるため、初期化時に実行中のTokioランタイムが必要なエクスポーター（gRPC経由のOTLPなど）はパニックします。
+<!-- When a custom provider is registered, Laravel uses it instead of the `OTEL_*` exporter and shuts it down cleanly when your application exits. Because Laravel installs the provider before the Tokio runtime starts, exporters that require an active Tokio runtime during initialization (like OTLP over gRPC) will panic. -->
+カスタムプロバイダーが登録されている場合、Laravel は `OTEL_*` エクスポーターの代わりにそのプロバイダーを使用し、アプリケーションの終了時に正常にシャットダウンします。Laravel は Tokio ランタイムが起動する前にプロバイダーを設定するため、初期化時にアクティブな Tokio ランタイムを必要とするエクスポーター（gRPC 経由の OTLP など）はパニックを起こします。

@@ -99,29 +99,51 @@ Laravel はアプリケーションの起動中、リクエストの処理やコ
 <!-- Inside `Register`, the `*laravel.Registrar` has a method for each of the options that an application sets in `bootstrap/app.go`: -->
 `Register` 内の `*laravel.Registrar` には、アプリケーションが `bootstrap/app.go` で設定する各オプションに対応するメソッドがあります。
 
-| メソッド | 追加するもの | `laravel.Options` の対応オプション |
+<!--
+| Method | Adds | Counterpart in `laravel.Options` |
 | --- | --- | --- |
-| `Env()`, `Config()` | 何も追加しません。[your settings](#configuration) を読むための環境と、アプリケーションの最終的な設定を返します。 | `Env`, `Config` |
-| `Services` | パッケージのジョブやアプリケーションのハンドラがコンテキスト経由で取得する、パッケージの [services](#services) | `Services` |
-| `Web`, `API`, `Bare` | ウェブまたは API グループの [Routes](#routes)、またはプレフィックスやグループミドルウェアのないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
-| `Channels` | パッケージの [broadcast channels](#routes) を購読できる対象 | `Routes.Channels` |
-| `Middleware` | グローバル、ウェブ、API の [middleware](#middleware) | `Middleware` |
-| `Views`, `ViewFuncs` | [View](#views) の名前空間と、すべてのビューから呼び出せる [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
-| `Assets` | `/vendor/<namespace>/` で提供する埋め込み済みの [assets](#assets) | なし |
+| `Env()`, `Config()` | Nothing. They return the environment to read [your settings](#configuration) from, and the application's final configuration. | `Env`, `Config` |
+| `Services` | The package's [services](#services), which its jobs and the application's handlers find through the context | `Services` |
+| `Web`, `API`, `Bare` | [Routes](#routes) in the web or API group, or bare routes without a prefix or group middleware | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Channels` | Who may subscribe to the package's [broadcast channels](#routes) | `Routes.Channels` |
+| `Middleware` | Global, web, and API [middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views) namespaces, and [functions](templates.md#functions-of-your-own) every view may call | `Views`, `ViewFuncs` |
+| `Assets` | Embedded [assets](#assets) served at `/vendor/<namespace>/` | None |
+| `Migrations`, `Seeders` | [Migrations](#migrations) that `migrate` runs, and [seeders](#seeders) that `db:seed` runs | `Migrations`, `Seeders` |
+| `Commands` | [Console commands](#commands) | `Commands` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands), and durable [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
+| `Ticks` | [Ticks](tasks.md#ticks) that repeat inside each server process | `Ticks` |
+| `Features` | [Feature flags](#feature-flags) | `Features` |
+| `Errors` | Custom [error](#errors) reporting and rendering | `Errors` |
+| `LogHandler` | A [log handler](#logging) that sees every record | `LogHandler` |
+| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | Custom stores (like a [cache store](cache.md#cache-stores-of-your-own) or [session store](session.md#session-stores-of-your-own)) that the application selects by name | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
+-->
+| メソッド | 追加するもの | `laravel.Options` 内の対応する項目 |
+| --- | --- | --- |
+| `Env()`, `Config()` | 何も追加しません。[your settings](#configuration) の読み取り元となる環境と、アプリケーションの最終的な設定を返します。 | `Env`, `Config` |
+| `Services` | パッケージの[services](#services)。パッケージのジョブとアプリケーションのハンドラーがコンテキストを通じて取得します | `Services` |
+| `Web`, `API`, `Bare` | web グループまたは API グループ内の [Routes](#routes)、またはプレフィックスもグループミドルウェアもないルート | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Channels` | パッケージの[broadcast channels](#routes)をサブスクライブできるユーザー | `Routes.Channels` |
+| `Middleware` | グローバル、Web、API の [middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views) 名前空間、およびすべてのビューから呼び出せる [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
+| `Assets` | `/vendor/<namespace>/` で配信される埋め込みの [assets](#assets) | なし |
 | `Migrations`, `Seeders` | `migrate` が実行する [Migrations](#migrations) と、`db:seed` が実行する [seeders](#seeders) | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
-| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands) と、永続的な [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)、および永続的な[workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
-| `Ticks` | 各サーバープロセス内で繰り返す [Ticks](tasks.md#ticks) | `Ticks` |
+| `Ticks` | 各サーバープロセス内で繰り返される[Ticks](tasks.md#ticks) | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
-| `Errors` | 独自の [error](#errors) の報告とレンダリング | `Errors` |
-| `LogHandler` | すべてのレコードを受け取る [log handler](#logging) | `LogHandler` |
-| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | アプリケーションが名前で選択する [cache store](cache.md#cache-stores-of-your-own) や [session store](session.md#session-stores-of-your-own) などの独自のストア | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport)、[queue connection](queues.md#writing-a-driver)、[notification channels](notifications.md#package-channels)、または [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `Errors` | カスタムの [error](#errors) レポートとレンダリング | `Errors` |
+| `LogHandler` | すべてのレコードを参照する [log handler](#logging) | `LogHandler` |
+| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | アプリケーションが名前で選択するカスタムストア（[cache store](cache.md#cache-stores-of-your-own)や[session store](session.md#session-stores-of-your-own)など） | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport)、[queue connection](queues.md#writing-a-driver)、[notification channels](notifications.md#package-channels)、または[Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
 | `SearchEngine` | `SEARCH_ENGINE` が選択する [search engine](search.md#custom-engines) | `SearchEngines` |
 
-<!-- When your package adds a store, give it a name of its own, such as `vault`. An application then selects it with the same setting that selects one of Laravel's stores, such as `CACHE_STORE=vault`. -->
-パッケージでストアを追加する際は、`vault` などの独自の名前を付けてください。アプリケーションは `CACHE_STORE=vault` のように、Laravel のストアを選ぶのと同じ設定でそれを選択します。
+<!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->
+パッケージがストアを追加する場合は、`vault` のような独自の名前を付けてください。アプリケーションは、Laravel の組み込みストアと同じ設定（たとえば `CACHE_STORE=vault`）を使って、そのストアを選択します。
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -174,15 +196,15 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- Laravel registers packages in the order you list them, so a package listed later appends its middleware after an earlier package's. Your application's own options, such as `Middleware`, `Commands`, and `Errors`, always apply after every package, so your application may change or remove anything a package adds. Your tests build their application from the same `bootstrap.Options`, so they install the package too. -->
-Laravel は列挙した順序でパッケージを登録するため、後のパッケージのミドルウェアは前のパッケージのミドルウェアの後ろに追加されます。`Middleware`、`Commands`、`Errors` などのアプリケーション自身のオプションは、常にすべてのパッケージの後に適用されるため、パッケージが追加したものをアプリケーションで変更または削除できます。テストも同じ `bootstrap.Options` からアプリケーションを構築するため、パッケージをインストールします。
+<!-- Laravel registers packages in the order you list them, so a package listed later appends its middleware after an earlier package's. Your application's own options (`Middleware`, `Commands`, `Errors`, and others) always apply after every package, so your application may change or remove anything a package adds. Your tests build their application from the same `bootstrap.Options`, so they install the package too. -->
+Laravel は指定された順序でパッケージを登録するため、後に指定されたパッケージのミドルウェアは、先に指定されたパッケージのミドルウェアの後に追加されます。アプリケーション独自のオプション（`Middleware`、`Commands`、`Errors` など）は、常にすべてのパッケージの後に適用されるため、アプリケーションはパッケージが追加したものを変更または削除できます。テストも同じ `bootstrap.Options` からアプリケーションを構築するため、パッケージもインストールされます。
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- Most packages expose settings that each application chooses, such as an API key or whether a feature is on. Give your package a `Config` type, and fill it at the top of `Register` from `app.Env()`. That's the environment Laravel reads its own settings from, so your package's settings come from `.env` on a developer's machine and from the process's environment on a server: -->
-ほとんどのパッケージは、API キーや機能の有効・無効など、各アプリケーションが選ぶ設定を公開します。パッケージに `Config` 型を用意し、`Register` の冒頭で `app.Env()` から値を設定してください。これは Laravel 自身も設定を読む環境なので、パッケージの設定は開発者のマシンでは `.env` から、サーバーではプロセスの環境から取得します。
+<!-- Most packages expose settings that each application chooses, like an API key or whether a feature is on. Give your package a `Config` type, and fill it at the top of `Register` from `app.Env()`. That's the environment Laravel reads its own settings from, so your package's settings come from `.env` on a developer's machine and from the process's environment on a server: -->
+ほとんどのパッケージは、API キーや機能を有効にするかどうかなど、各アプリケーションが選択する設定を公開します。パッケージに `Config` 型を用意し、`Register` の冒頭で `app.Env()` から値を設定してください。これは Laravel が自身の設定を読み取る環境と同じなので、パッケージの設定は、開発者のマシンでは `.env` から、サーバーではプロセスの環境から取得されます。
 
 ```go
 // Config is the package's settings.
@@ -211,11 +233,11 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Here, `builtIn` is the package's own list of quotes. If a variable holds a value that doesn't parse, such as `INSPIRE_HEADER=maybe`, the application refuses to start, and its error lists your package's setting beside any of Laravel's own settings that are invalid. -->
-ここで、`builtIn` はパッケージ自身の名言のリストです。変数に `INSPIRE_HEADER=maybe` のような解析できない値があると、アプリケーションは起動しません。エラーには、不正な Laravel 自身の設定とともに、パッケージの設定も表示されます。
+<!-- Here, `builtIn` is the package's own list of quotes. If a variable holds a value that doesn't parse, like `INSPIRE_HEADER=maybe`, the application refuses to start, and its error lists your package's setting beside any of Laravel's own settings that are invalid. -->
+ここで、`builtIn` はパッケージ独自の名言リストです。変数に `INSPIRE_HEADER=maybe` のような解析できない値が入っている場合、アプリケーションは起動を拒否し、エラーには、Laravel 自身の無効な設定とともにパッケージの設定も表示されます。
 
-<!-- Sometimes an application needs to set a value in code instead of in its environment, such as adding a quote of its own. To support that, let `New` take functions that change the settings after your package reads them from the environment: -->
-独自の名言を追加する場合など、環境ではなくコードで値を設定する必要があることもあります。これに対応するには、パッケージが環境から設定を読んだ後に設定を変更する関数を、`New` が受け取るようにしてください。
+<!-- Sometimes an application needs to set a value in code instead of in its environment, for example to add a quote of its own. To support that, let `New` take functions that change the settings after your package reads them from the environment: -->
+アプリケーションでは、たとえば独自の名言を追加するために、環境ではなくコードで値を設定する必要がある場合があります。これに対応するには、パッケージが環境から設定を読み取った後にその設定を変更する関数を、`New` が受け取るようにしてください。
 
 ```go
 // Quotes are inspiring quotes. Install them with laravel.Options.Packages.
@@ -307,15 +329,15 @@ func (q *Quotes) Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Start your routes' names with your package's name, such as `inspire.page`, so they don't collide with the application's own. Applications link to package routes by name, such as `urls.Route(r, "inspire.page")`. -->
-アプリケーション自身のルートと衝突しないように、`inspire.page` のようにパッケージ名でルート名を始めてください。アプリケーションは `urls.Route(r, "inspire.page")` のように、名前でパッケージのルートにリンクします。
+<!-- Start your routes' names with your package's name, like `inspire.page`, so they don't collide with the application's own. Applications link to package routes by name, for example `urls.Route(r, "inspire.page")`. -->
+アプリケーション独自のルート名と衝突しないよう、`inspire.page` のようにルート名の先頭にパッケージ名を付けてください。アプリケーションは、たとえば `urls.Route(r, "inspire.page")` のように、名前を使ってパッケージのルートにリンクします。
 
-<!-- If your package [broadcasts](broadcasting.md) on private or presence channels, such as a billing package that pushes each invoice's status to its owner, authorize those channels with `app.Channels`. It takes the same kind of function as an application's `Routes.Channels`. Laravel matches your patterns before the application's, so start each pattern with your package's name: -->
-各請求書の状態を所有者に送る課金パッケージなど、パッケージがプライベートチャネルやプレゼンスチャネルで [broadcasts](broadcasting.md) を行う場合は、`app.Channels` でそのチャネルを認可してください。アプリケーションの `Routes.Channels` と同じ種類の関数を受け取ります。Laravel はアプリケーションのパターンより先にパッケージのパターンを照合するため、各パターンをパッケージ名で始めてください。
+<!-- If your package [broadcasts](broadcasting.md) on private or presence channels (for example, a billing package that pushes each invoice's status to its owner), authorize those channels with `app.Channels`. It takes the same kind of function as an application's `Routes.Channels`. Laravel matches your patterns before the application's, so start each pattern with your package's name: -->
+パッケージがプライベートチャネルやプレゼンスチャネルで [broadcasts](broadcasting.md) を行う場合（たとえば、各請求書のステータスをその所有者にプッシュする請求パッケージ）、`app.Channels` でそれらのチャネルへのアクセスを認可してください。これは、アプリケーションの `Routes.Channels` と同じ種類の関数を受け取ります。Laravel はアプリケーションのパターンより先にパッケージのパターンを照合するため、各パターンの先頭にパッケージ名を付けてください。
 
 ```go
 app.Channels(func(channel *routing.Channels) {
-	channel.Private("billing.invoices.{invoice}", b.AuthorizeInvoice)
+	channel.PrivateRequest("billing.invoices.{invoice}", b.AuthorizeInvoice)
 })
 ```
 
@@ -359,8 +381,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Package views are `html/template` files, and they may call every one of [Laravel's helpers](templates.md#laravels-helpers), such as `csrfField`, `route`, and `vendorAsset`: -->
-パッケージのビューは `html/template` ファイルで、`csrfField`、`route`、`vendorAsset` など、すべての [Laravel's helpers](templates.md#laravels-helpers) を呼び出せます。
+<!-- Package views are `html/template` files, and they may call every one of [Laravel's helpers](templates.md#laravels-helpers), including `csrfField`, `route`, and `vendorAsset`: -->
+パッケージのビューは `html/template` ファイルで、`csrfField`、`route`、`vendorAsset` を含む [Laravel's helpers](templates.md#laravels-helpers) のすべてを呼び出せます。
 
 ```html
 <!-- views/quote.html -->
@@ -370,8 +392,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <a href="{{route "inspire.page"}}">Another</a>
 ```
 
-<!-- Render a namespaced view by its namespace and name, such as `inspire::quote`: -->
-`inspire::quote` のように、名前空間と名前を指定して、名前空間付きのビューをレンダリングしてください。
+<!-- Render a namespaced view by its namespace and name, like `inspire::quote`: -->
+名前空間付きのビューをレンダリングするには、`inspire::quote` のように名前空間と名前を指定します。
 
 ```go
 // Page answers GET /inspire/page with a quote on a page.
@@ -412,18 +434,18 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <link rel="stylesheet" href="{{vendorAsset "inspire" "inspire.css"}}">
 ```
 
-<!-- In Go code, such as a handler, call `view.VendorAsset(r, "inspire", "inspire.css")` instead. Laravel appends a hash of the file's contents to the URL (`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`) for cache busting. Applications may override any asset by placing a replacement file in `public/vendor/inspire/`. -->
-ハンドラなどの Go コードでは、代わりに `view.VendorAsset(r, "inspire", "inspire.css")` を呼び出してください。Laravel はキャッシュの更新を確実にするため、URL にファイル内容のハッシュを追加します（`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`）。アプリケーションは `public/vendor/inspire/` に代替ファイルを配置して、任意のアセットを上書きできます。
+<!-- In Go code, like a handler, call `view.VendorAsset(r, "inspire", "inspire.css")` instead. Laravel appends a hash of the file's contents to the URL (`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`) for cache busting. Applications may override any asset by placing a replacement file in `public/vendor/inspire/`. -->
+ハンドラーなどの Go コードでは、代わりに `view.VendorAsset(r, "inspire", "inspire.css")` を呼び出します。Laravel はキャッシュを無効化するために、ファイルの内容のハッシュを URL に追加します（`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`）。アプリケーションは、`public/vendor/inspire/` に置き換え用のファイルを配置することで、任意のアセットを上書きできます。
 
 <a name="building-assets-with-vite"></a>
 <!-- ### Building assets with Vite -->
 ### Building assets with Vite
 
-<!-- If your package compiles JavaScript or CSS with Vite, such as an admin dashboard's scripts, build the assets before you release, commit the built directory, and embed it with `//go:embed` so applications that install your package don't need Node or Vite. -->
-管理ダッシュボードのスクリプトなど、パッケージが Vite で JavaScript や CSS をコンパイルする場合は、リリース前にアセットをビルドし、ビルド済みディレクトリをコミットして `//go:embed` で埋め込んでください。これにより、パッケージをインストールするアプリケーションに Node や Vite は不要になります。
+<!-- If your package compiles JavaScript or CSS with Vite (for example, an admin dashboard's scripts), build the assets before you release, commit the built directory, and embed it with `//go:embed` so applications that install your package don't need Node or Vite. -->
+パッケージで Vite を使って JavaScript や CSS をコンパイルする場合（たとえば、管理ダッシュボードのスクリプトなど）、リリース前にアセットをビルドし、ビルド済みのディレクトリをコミットして、`//go:embed` で埋め込んでください。これにより、パッケージをインストールするアプリケーションで Node や Vite が不要になります。
 
 <!-- For a single entry point, this Vite 8 configuration outputs file names that stay the same from one build to the next (`dist/app.js` and `dist/style.css`): -->
-エントリポイントが 1 つの場合、次の Vite 8 設定は、ビルドを繰り返しても同じ名前のファイル（`dist/app.js` と `dist/style.css`）を出力します。
+エントリーポイントが1つの場合、この Vite 8 の設定では、ビルド間で変わらないファイル名（`dist/app.js` と `dist/style.css`）で出力されます。
 
 ```js
 import { defineConfig } from 'vite';
@@ -490,15 +512,15 @@ git tag v0.2.0
 app.Migrations(migrations.All...)
 ```
 
-<!-- Running `migrate` in an application executes package and application migrations together in name order, and `laraveltest.RefreshDatabase` builds them into the test database too. Start each migration's name with the time you created it, as `make:migration` does, such as `2026_11_11_090000_create_invoices_table`, so it runs after the tables it depends on. -->
-アプリケーションで `migrate` を実行すると、パッケージとアプリケーションのマイグレーションをまとめて名前順に実行し、`laraveltest.RefreshDatabase` もそれらをテストデータベースに適用します。依存するテーブルの後に実行されるように、`make:migration` と同様に、`2026_11_11_090000_create_invoices_table` など、作成時刻で各マイグレーション名を始めてください。
+<!-- Running `migrate` in an application executes package and application migrations together in name order, and `laraveltest.RefreshDatabase` builds them into the test database too. Start each migration's name with the time you created it, as `make:migration` does (for example, `2026_11_11_090000_create_invoices_table`), so it runs after the tables it depends on. -->
+アプリケーションで `migrate` を実行すると、パッケージとアプリケーションのマイグレーションがまとめて名前順に実行され、`laraveltest.RefreshDatabase` もそれらをテストデータベースに適用します。依存するテーブルの後に実行されるように、`make:migration` と同様に、各マイグレーションの名前を作成日時で始めてください（例：`2026_11_11_090000_create_invoices_table`）。
 
 <a name="seeders"></a>
 <!-- ### Seeders -->
 ### Seeders
 
-<!-- If your tables need rows before the application can work, such as the plans a billing package offers, ship a [seeder](seeding.md) that writes them, and register it with `app.Seeders`: -->
-課金パッケージが提供するプランなど、アプリケーションの動作前にテーブルへ行を用意する必要がある場合は、その行を書き込む [seeder](seeding.md) を提供し、`app.Seeders` で登録してください。
+<!-- If your tables need rows before the application can work, like the plans a billing package offers, ship a [seeder](seeding.md) that writes them, and register it with `app.Seeders`: -->
+課金パッケージが提供するプランのように、アプリケーションが動作する前にテーブルに行が必要な場合は、それらを書き込む [seeder](seeding.md) を同梱し、`app.Seeders` で登録してください。
 
 ```go
 app.Seeders(laravel.Seeder{Name: "billing:plans", Run: seedPlans})
@@ -511,8 +533,8 @@ app.Seeders(laravel.Seeder{Name: "billing:plans", Run: seedPlans})
 <!-- ## Commands and scheduled tasks -->
 ## Commands and scheduled tasks
 
-<!-- Packages can register their own [console commands](console.md#writing-commands), so applications gain new commands as soon as they install the package. A command's `Run` method receives a `ctx` that carries the application, so the command reads the same configuration and database as your routes. For anything else the command needs from your package, such as the quotes, give the command a field: -->
-パッケージは独自の [console commands](console.md#writing-commands) を登録できるため、アプリケーションはインストール直後から新しいコマンドを使えます。コマンドの `Run` メソッドはアプリケーションを保持する `ctx` を受け取るため、ルートと同じ設定とデータベースを参照します。名言など、コマンドがパッケージから追加で必要とする値は、コマンドのフィールドとして用意してください。
+<!-- Packages can register their own [console commands](console.md#writing-commands), so applications gain new commands as soon as they install the package. A command's `Run` method receives a `ctx` that carries the application, so the command reads the same configuration and database as your routes. For anything else the command needs from your package, like the quotes, give the command a field: -->
+パッケージは独自の [console commands](console.md#writing-commands) を登録できるため、アプリケーションはパッケージをインストールするとすぐに新しいコマンドを利用できます。コマンドの `Run` メソッドは、アプリケーションを保持する `ctx` を受け取るため、コマンドはルートと同じ設定とデータベースを読み取ります。引用文など、コマンドがパッケージから必要とするその他のものについては、コマンドにフィールドを設けてください。
 
 ```go
 // ListQuotes lists every inspiring quote.
@@ -540,10 +562,10 @@ app.Commands(&ListQuotes{quotes: q})
 ```
 
 <!-- Start your commands' names with your package's name, as `inspire:list` does, so `laravel list` shows them together. If an application defines a command with the same name, the application's command replaces the package's. -->
-`laravel list` でまとめて表示されるように、`inspire:list` のようにコマンド名をパッケージ名で始めてください。アプリケーションが同じ名前のコマンドを定義すると、アプリケーションのコマンドがパッケージのものを置き換えます。
+`laravel list` でコマンドがまとめて表示されるように、`inspire:list` と同様に、コマンドの名前をパッケージ名で始めてください。アプリケーションが同じ名前のコマンドを定義した場合、アプリケーションのコマンドがパッケージのコマンドを置き換えます。
 
-<!-- If your package needs to run recurring work, such as emailing a quote of the day to its subscribers each morning, write the work as a [queued job](queues.md#creating-jobs) and schedule it with `app.Schedule`, which takes the same kind of function as an application's [schedule](scheduling.md#scheduling-from-packages). Register a value of the job's type with `app.Jobs` too, so the application's workers know how to run it. If you leave the type out, dispatching the job returns an error: -->
-毎朝、購読者に今日の名言をメールで送る場合など、パッケージが繰り返し処理を実行する必要があるなら、[queued job](queues.md#creating-jobs) として作成し、`app.Schedule` でスケジュールしてください。これはアプリケーションの [schedule](scheduling.md#scheduling-from-packages) と同じ種類の関数を受け取ります。アプリケーションのワーカーがジョブの実行方法を認識できるように、ジョブの型の値も `app.Jobs` で登録してください。型を省略すると、ジョブのディスパッチ時にエラーを返します。
+<!-- If your package needs to run recurring work (for example, emailing a quote of the day to its subscribers each morning), write the work as a [queued job](queues.md#creating-jobs) and schedule it with `app.Schedule`, which takes the same kind of function as an application's [schedule](scheduling.md#scheduling-from-packages). Register a value of the job's type with `app.Jobs` too, so the application's workers know how to run it. If you leave the type out, dispatching the job returns an error: -->
+パッケージで定期的な処理（たとえば、毎朝、その日の名言を購読者にメールで送信する処理）を実行する必要がある場合は、その処理を[queued job](queues.md#creating-jobs)として記述し、`app.Schedule`でスケジュールします。これは、アプリケーションの[schedule](scheduling.md#scheduling-from-packages)と同じ種類の関数を受け取ります。アプリケーションのワーカーがジョブの実行方法を認識できるように、ジョブの型の値も`app.Jobs`で登録してください。この型を登録しないと、ジョブのディスパッチ時にエラーが返されます:
 
 ```go
 // SendDailyQuote emails the quote of the day to subscribers.
@@ -576,8 +598,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <!-- ## Feature flags -->
 ## Feature flags
 
-<!-- To roll out a change to your package gradually, such as a new quote picker, define a [feature flag](feature-flags.md) for it and register it with `app.Features`: -->
-新しい名言選択機能など、パッケージの変更を段階的に展開するには、対応する [feature flag](feature-flags.md) を定義し、`app.Features` で登録してください。
+<!-- To roll out a change to your package gradually, like a new quote picker, define a [feature flag](feature-flags.md) for it and register it with `app.Features`: -->
+新しい名言選択機能など、パッケージへの変更を段階的に展開するには、その変更用の[feature flag](feature-flags.md)を定義し、`app.Features`で登録します:
 
 ```go
 var NewPicker = feature.Define(
@@ -646,8 +668,8 @@ func (b *Billing) Register(app *laravel.Registrar) error {
 <!-- ## Logging -->
 ## Logging
 
-<!-- Packages can send the application's logs somewhere of their own, such as an error tracker, through `app.LogHandler`. It takes a function that receives the application's `slog` handler and returns a handler that sees every record first. Pass each record on to the application's handler as well, so the application's log channels still receive it. `slog.NewMultiHandler` sends each record to both: -->
-パッケージは `app.LogHandler` を通じて、アプリケーションのログをエラートラッカーなどの独自の送信先へ送れます。このメソッドは、アプリケーションの `slog` ハンドラを受け取り、すべてのレコードを先に受け取るハンドラを返す関数を受け取ります。アプリケーションのログチャネルにも届くように、各レコードをアプリケーションのハンドラにも渡してください。`slog.NewMultiHandler` は各レコードを両方へ送ります。
+<!-- Packages can send the application's logs somewhere of their own, like an error tracker, through `app.LogHandler`. It takes a function that receives the application's `slog` handler and returns a handler that sees every record first. Pass each record on to the application's handler as well, so the application's log channels still receive it. `slog.NewMultiHandler` sends each record to both: -->
+パッケージは、`app.LogHandler`を通じて、エラートラッカーなどの独自の送信先にアプリケーションのログを送信できます。これは、アプリケーションの`slog`ハンドラーを受け取り、すべてのレコードを最初に受け取るハンドラーを返す関数を受け取ります。アプリケーションのログチャネルにもレコードが届くように、各レコードをアプリケーションのハンドラーにも渡してください。`slog.NewMultiHandler`は各レコードを両方に送信します:
 
 ```go
 func (t *Tracker) Register(app *laravel.Registrar) error {
@@ -663,8 +685,8 @@ func (t *Tracker) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Here, `t.Handler` stands for the package's own `slog.Handler`, which sends records at or above the given level to the tracker. Your handler receives each record with the context it was logged with, so `web.RequestID(ctx)` returns the ID of the request that logged the record. To learn which records Laravel logs, such as a line for each request, check out the [logging guide](logging.md). -->
-ここで、`t.Handler` は指定レベル以上のレコードをトラッカーに送る、パッケージ独自の `slog.Handler` を表します。ハンドラは各レコードを記録時のコンテキストとともに受け取るため、`web.RequestID(ctx)` はそのレコードを記録したリクエストの ID を返します。リクエストごとのログ行など、Laravel がどのレコードを記録するかは、[logging guide](logging.md) を参照してください。
+<!-- Here, `t.Handler` stands for the package's own `slog.Handler`, which sends records at or above the given level to the tracker. Your handler receives each record with the context it was logged with, so `web.RequestID(ctx)` returns the ID of the request that logged the record. To learn which records Laravel logs (including a line for each request), check out the [logging guide](logging.md). -->
+ここで、`t.Handler`はパッケージ独自の`slog.Handler`を表し、指定されたレベル以上のレコードをトラッカーに送信します。ハンドラーは、各レコードをその記録時のコンテキストとともに受け取るため、`web.RequestID(ctx)`はそのレコードを記録したリクエストのIDを返します。Laravelがどのようなレコードをログに記録するか（リクエストごとの行を含む）については、[logging guide](logging.md)を参照してください。
 
 <a name="checks-at-startup"></a>
 <!-- ## Checks at startup -->
@@ -692,20 +714,20 @@ return nil
 ```
 
 <!-- The startup error names your package's type, so developers can immediately identify the failing package. -->
-起動エラーにはパッケージの型が表示されるため、開発者は失敗したパッケージをすぐに特定できます。
+起動時のエラーにはパッケージの型名が示されるため、開発者は問題のあるパッケージをすぐに特定できます。
 
-<!-- Laravel may call `Register` more than once on the same value, such as when a test looks up an application's migrations before it builds the application. Make each call set your package up identically by assigning its settings and lists in `Register`, as `q.all = slices.Concat(...)` does, rather than appending to what an earlier call left behind. -->
-テストがアプリケーションの構築前にマイグレーションを調べる場合など、Laravel は同じ値に対して `Register` を複数回呼び出すことがあります。前の呼び出しが残した内容に追記するのではなく、`q.all = slices.Concat(...)` のように `Register` で設定とリストを代入し、各呼び出しで同じ状態に初期化してください。
+<!-- Laravel may call `Register` more than once on the same value, for example when a test looks up an application's migrations before it builds the application. Make each call set your package up identically by assigning its settings and lists in `Register`, as `q.all = slices.Concat(...)` does, rather than appending to what an earlier call left behind. -->
+Laravelは、同じ値に対して`Register`を複数回呼び出すことがあります。たとえば、テストがアプリケーションを構築する前に、そのアプリケーションのマイグレーションを調べる場合です。前の呼び出しで残された内容に追加するのではなく、`q.all = slices.Concat(...)`のように`Register`内で設定やリストを代入し、呼び出すたびにパッケージが同じ状態に設定されるようにしてください。
 
 <a name="testing-packages"></a>
 <!-- ## Testing packages -->
 ## Testing packages
 
-<!-- Place your package's tests in `_test.go` files beside its code, such as `inspire_test.go`, in an `inspire_test` package. Because Go compiles an `_test` package separately, your tests exercise your package through its exported API, as an application will. -->
-パッケージのテストは、コードの隣にある `inspire_test.go` などの `_test.go` ファイルに置き、`inspire_test` パッケージで記述してください。Go は `_test` パッケージを別にコンパイルするため、テストはアプリケーションと同様に、公開 API を通じてパッケージを検証します。
+<!-- Place your package's tests in `_test.go` files beside its code (for example, `inspire_test.go`) in an `inspire_test` package. Because Go compiles an `_test` package separately, your tests exercise your package through its exported API, as an application will. -->
+パッケージのテストは、コードと同じ場所にある`_test.go`ファイル（たとえば`inspire_test.go`）に、`inspire_test`パッケージとして配置してください。Goは`_test`パッケージを個別にコンパイルするため、テストはアプリケーションと同様に、公開APIを通じてパッケージを検証します。
 
-<!-- Unlike an application, a package doesn't have a `bootstrap/app.go` or `tests/tests.go`. Extract a helper function, such as `newApp`, that passes `laravel.Options` with your package installed to `laraveltest.New` and accepts variadic `laraveltest.Option` values so individual tests can override settings: -->
-アプリケーションと異なり、パッケージには `bootstrap/app.go` や `tests/tests.go` がありません。`newApp` のようなヘルパー関数を抽出してください。この関数は、パッケージをインストールした `laravel.Options` を `laraveltest.New` に渡し、可変長の `laraveltest.Option` 値を受け取って、個々のテストで設定を上書きできるようにします。
+<!-- Unlike an application, a package doesn't have a `bootstrap/app.go` or `tests/tests.go`. Extract a helper function, like `newApp`, that passes `laravel.Options` with your package installed to `laraveltest.New` and accepts variadic `laraveltest.Option` values so individual tests can override settings: -->
+アプリケーションとは異なり、パッケージには`bootstrap/app.go`や`tests/tests.go`がありません。`newApp`のようなヘルパー関数を抽出してください。この関数は、パッケージがインストールされた`laravel.Options`を`laraveltest.New`に渡し、個々のテストで設定を上書きできるように、可変長引数として`laraveltest.Option`の値を受け取ります:
 
 ```go
 package inspire_test
@@ -736,13 +758,13 @@ func TestTheRouteAnswersWithAQuote(t *testing.T) {
 ```
 
 <!-- Extract the helper, not a shared application instance. Each call to `newApp` builds a fresh application with its own sessions, cache, fakes, clock, and configuration, so tests can't affect one another and may run in parallel with `t.Parallel()`. Calling `t.Helper()` makes Go report setup failures on the calling test's line instead of inside `newApp`. -->
-共有アプリケーションインスタンスではなく、ヘルパーを抽出してください。`newApp` を呼び出すたびに、独自のセッション、キャッシュ、フェイク、時計、設定を持つ新しいアプリケーションを構築します。そのため、テスト同士は影響せず、`t.Parallel()` で並列実行できます。`t.Helper()` を呼び出すと、Go はセットアップの失敗を `newApp` 内ではなく、呼び出し元のテストの行で報告します。
+共有のアプリケーションインスタンスではなく、ヘルパーを抽出してください。`newApp` を呼び出すたびに、独自のセッション、キャッシュ、フェイク、クロック、設定を持つ新しいアプリケーションが構築されるため、テスト同士が影響し合うことはなく、`t.Parallel()` を使って並列に実行できます。`t.Helper()` を呼び出すと、Go はセットアップの失敗を `newApp` の内部ではなく、呼び出し元のテストの行で報告します。
 
-<!-- As your test suite grows across multiple files, move `newApp` into a file such as `helpers_test.go` in `package inspire_test` so every `*_test.go` file in the package can call it. If your module has several Go packages that all need the same test application, place the helper in an `internal/testapp` package. -->
-テストスイートが複数ファイルに広がったら、`newApp` を `package inspire_test` の `helpers_test.go` などのファイルへ移し、パッケージ内のすべての `*_test.go` ファイルから呼び出せるようにしてください。モジュールに同じテストアプリケーションを必要とする複数の Go パッケージがある場合は、ヘルパーを `internal/testapp` パッケージに置いてください。
+<!-- As your test suite grows across multiple files, move `newApp` into a file like `helpers_test.go` in `package inspire_test` so every `*_test.go` file in the package can call it. If your module has several Go packages that all need the same test application, place the helper in an `internal/testapp` package. -->
+テストスイートが複数のファイルにまたがるようになったら、`newApp` を `package inspire_test` 内の `helpers_test.go` のようなファイルに移動し、パッケージ内のすべての `*_test.go` ファイルから呼び出せるようにしてください。モジュールに同じテスト用アプリケーションを必要とする Go パッケージが複数ある場合は、ヘルパーを `internal/testapp` パッケージに配置してください。
 
 <!-- When every test in your package needs shared setup, such as a database driver and [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) for package migrations, default environment variables, or a host route to verify package middleware, add that setup inside `newApp`. Prepend your shared `laraveltest.Option` values before `with...` so options passed by a single test override the defaults: -->
-パッケージのすべてのテストに共通のセットアップが必要な場合は、`newApp` 内に追加してください。たとえば、パッケージのマイグレーション用データベースドライバと [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database)、デフォルトの環境変数、パッケージのミドルウェアを検証するホスト側のルートなどです。個々のテストが渡すオプションでデフォルトを上書きできるように、共通の `laraveltest.Option` 値を `with...` の前に配置してください。
+パッケージ内のすべてのテストで共通のセットアップが必要な場合は、そのセットアップを `newApp` 内に追加してください。たとえば、パッケージのマイグレーション用のデータベースドライバーと [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database)、デフォルトの環境変数、パッケージのミドルウェアを検証するためのホスト側のルートなどです。個々のテストから渡されたオプションでデフォルトを上書きできるように、共通の `laraveltest.Option` 値を `with...` の前に追加してください。
 
 ```go
 // helpers_test.go
@@ -795,8 +817,8 @@ func TestTurningOffTheHeaderSkipsTheMiddleware(t *testing.T) {
 }
 ```
 
-<!-- If a single test needs to adjust `laravel.Options` directly, such as checking that a consuming application can remove your package's middleware, pass a `laraveltest.OptionFunc` to `newApp`: -->
-利用側のアプリケーションがパッケージのミドルウェアを削除できるか確認する場合など、特定のテストで `laravel.Options` を直接調整する必要があるなら、`newApp` に `laraveltest.OptionFunc` を渡してください。
+<!-- If a single test needs to adjust `laravel.Options` directly, for example to check that a consuming application can remove your package's middleware, pass a `laraveltest.OptionFunc` to `newApp`: -->
+個々のテストで `laravel.Options` を直接調整する必要がある場合、たとえばパッケージを利用するアプリケーションがそのパッケージのミドルウェアを削除できることを確認する場合は、`laraveltest.OptionFunc` を `newApp` に渡してください:
 
 ```go
 func TestAnApplicationCanRemoveTheMiddleware(t *testing.T) {

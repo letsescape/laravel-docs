@@ -40,8 +40,8 @@ Laravelは、パスワードの確認、[session](session.md)と「ログイン�
 <!-- ## Setting up -->
 ## Setting up
 
-<!-- New applications include a `User` model, a migration for the `users` table, and the session middleware in `bootstrap/app.go`, while leaving the login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, such as logging users in by username instead of email. -->
-新しいアプリケーションには、`User`モデル、`users`テーブルのマイグレーション、`bootstrap/app.go`のセッションミドルウェアが含まれます。ログイン、登録、ログアウトのルートはアプリケーションで実装します。以下の節では各要素を説明するため、メールアドレスの代わりにユーザー名でログインさせるなどのカスタマイズに利用できます。
+<!-- New applications include a `User` model, a migration for the `users` table, and the session middleware in `bootstrap/app.go`, while leaving the login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them (for example, logging users in by username instead of email). -->
+新しいアプリケーションには、`User`モデル、`users`テーブルのマイグレーション、`bootstrap/app.go`内のセッションミドルウェアが含まれていますが、ログイン、登録、ログアウトのルートはアプリケーション側で用意します。以下のセクションでは、それぞれの要素を順に説明し、カスタマイズできるようにします（たとえば、メールアドレスの代わりにユーザー名でユーザーをログインさせるなど）。
 
 <a name="your-user-type"></a>
 <!-- ### Your user type -->
@@ -116,25 +116,25 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- The type parameter names your user type. Without other settings, `auth.Session` finds users in that model's table, and users log in with their email address. To log them in by another column, such as a username, set `Username`: -->
-型パラメータでユーザーの型を指定します。ほかの設定がない場合、`auth.Session`はそのモデルのテーブルからユーザーを探し、メールアドレスでログインします。ユーザー名など、別のカラムでログインさせるには、`Username`を設定してください。
+<!-- The type parameter names your user type. Without other settings, `auth.Session` finds users in that model's table, and users log in with their email address. To log them in by another column, like a username, set `Username`: -->
+型パラメータはユーザーの型を指定します。他の設定がない場合、`auth.Session`はそのモデルのテーブルからユーザーを検索し、ユーザーはメールアドレスでログインします。ユーザー名など、別のカラムでログインさせるには、`Username`を設定します。
 
 ```go
 m.Web.Append(auth.Session[models.User]{Username: "username"})
 ```
 
-<!-- If you need to keep specific accounts out of your application, such as suspended users, you may [find users yourself](#finding-users-yourself) or check their account status during [login](#handling-a-failed-login-yourself). -->
-停止中のユーザーなど、特定のアカウントをアプリケーションに入れたくない場合は、[find users yourself](#finding-users-yourself)を利用するか、[login](#handling-a-failed-login-yourself)時にアカウントの状態を確認できます。
+<!-- If you need to keep specific accounts (like suspended users) out of your application, you may [find users yourself](#finding-users-yourself) or check their account status during [login](#handling-a-failed-login-yourself). -->
+特定のアカウント（利用停止中のユーザーなど）がアプリケーションを利用できないようにする必要がある場合は、[find users yourself](#finding-users-yourself)か、[login](#handling-a-failed-login-yourself)時にアカウントの状態を確認できます。
 
 <!-- An application has one `auth.Session` middleware, for one user type. For roles such as administrators, store the role on your `User` model and check it in an [ability](authorization.md). -->
-アプリケーションには、1つのユーザー型に対して1つの`auth.Session`ミドルウェアがあります。管理者などのロールは、`User`モデルに保存し、[ability](authorization.md)で確認してください。
+アプリケーションには、1つのユーザーの型に対して1つの`auth.Session`ミドルウェアがあります。管理者などのロールについては、`User`モデルにロールを保存し、[ability](authorization.md)で確認します。
 
 <a name="finding-users-yourself"></a>
 <!-- ### Finding users yourself -->
 ### Finding users yourself
 
-<!-- Laravel finds the user who logs in, loads the logged-in user on each request, and stores new passwords with `auth.ModelUsers`, which reads and writes your user model's table. If you need to customize those queries, such as to keep suspended accounts from logging in, write a type that embeds `auth.ModelUsers` and replaces the methods you need. For example, if your `users` table has a nullable `suspended_at` column, this type in `models/users.go` excludes suspended accounts: -->
-Laravelは、ユーザーモデルのテーブルを読み書きする`auth.ModelUsers`を使い、ログインするユーザーの検索、リクエストごとのログイン中ユーザーの読み込み、新しいパスワードの保存を行います。停止中のアカウントのログインを防ぐなど、クエリをカスタマイズするには、`auth.ModelUsers`を埋め込み、必要なメソッドを置き換える型を作成してください。たとえば、`users`テーブルにNULLを許容する`suspended_at`カラムがある場合、`models/users.go`の次の型は停止中のアカウントを除外します。
+<!-- Laravel finds the user who logs in, loads the logged-in user on each request, and stores new passwords with `auth.ModelUsers`, which reads and writes your user model's table. If you need to customize those queries, write a type that embeds `auth.ModelUsers` and replaces the methods you need. For example, if your `users` table has a nullable `suspended_at` column, this type in `models/users.go` excludes suspended accounts: -->
+Laravelは、ユーザーモデルのテーブルを読み書きする`auth.ModelUsers`を使用して、ログインするユーザーを検索し、リクエストごとにログイン済みのユーザーを読み込み、新しいパスワードを保存します。これらのクエリをカスタマイズする必要がある場合は、`auth.ModelUsers`を埋め込み、必要なメソッドを置き換える型を作成します。たとえば、`users`テーブルにNULLを許容する`suspended_at`カラムがある場合、`models/users.go`内のこの型は利用停止中のアカウントを除外します。
 
 ```go
 package models
@@ -180,13 +180,22 @@ Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 <!-- Laravel needs to know which routes serve a few core authentication pages, so it can redirect guests to your login form and build password reset and email verification links. Laravel finds each of these pages by its [route name](routing.md#named-routes), so give the routes your application has these names: -->
 Laravelは、ゲストをログインフォームにリダイレクトし、パスワードリセットやメール認証のリンクを作成するため、主要な認証ページを提供するルートを知る必要があります。各ページは[route name](routing.md#named-routes)で検索するため、アプリケーションにあるルートに次の名前を付けてください。
 
-| ルート名 | ページ | ユーザーの移動元 |
+<!--
+| Route name | Page | Who sends users there |
 | --- | --- | --- |
-| `login` | ログインページ | ゲストに対する[`Authenticate`](#redirecting-guests) |
-| `dashboard`、なければ`home` | ログイン中のユーザーのホーム | ログイン中のユーザーに対する[`RedirectIfAuthenticated`](#pages-for-guests-only) |
+| `login` | The login page | [`Authenticate`](#redirecting-guests), for guests |
+| `dashboard`, or else `home` | The logged-in user's home | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `password.reset` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `verification.notice` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `verification.verify` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
+-->
+| ルート名 | ページ | ユーザーのリダイレクト元 |
+| --- | --- | --- |
+| `login` | ログインページ | [`Authenticate`](#redirecting-guests)、ゲストの場合 |
+| `dashboard`、またはそれがなければ `home` | ログイン済みユーザーのホーム | ログイン済みユーザーの場合は [`RedirectIfAuthenticated`](#pages-for-guests-only) |
 | `password.reset` | 新しいパスワードを設定するフォーム | [password reset emails](passwords.md#sending-reset-links)内のリンク |
-| `verification.notice` | メール認証を求めるページ | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
-| `verification.verify` | メールを認証するハンドラ | [verification emails](verification.md#sending-verification-links)内のリンク |
+| `verification.notice` | ユーザーにメールアドレスの確認を求めるページ | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `verification.verify` | メールアドレスを確認するハンドラー | [verification emails](verification.md#sending-verification-links) 内のリンク |
 
 <!-- For example, this route in `routes/web.go` names your login page: -->
 たとえば、`routes/web.go`の次のルートは、ログインページに名前を付けます。
@@ -329,8 +338,8 @@ if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil 
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password, such as immediately after registration, pass them to `auth.Login`. The last argument says whether to remember them: -->
-登録直後など、パスワードを確認せずにログインさせるには、ユーザーを`auth.Login`に渡してください。最後の引数はログイン状態を保持するかどうかを指定します。
+<!-- To log in a user without checking a password (for example, right after registration), pass them to `auth.Login`. The last argument says whether to remember them: -->
+パスワードを確認せずにユーザーをログインさせるには（たとえば登録直後など）、そのユーザーを `auth.Login` に渡します。最後の引数は、ログイン状態を記憶するかどうかを指定します。
 
 ```go
 package registrations
@@ -510,13 +519,13 @@ if id := auth.ID(r); id != "" {
 ```
 
 <!-- Both take the context too, so they work in [middleware](middleware.md) and in the code your handlers call. -->
-どちらもコンテキストを受け取るため、[middleware](middleware.md)や、ハンドラが呼び出すコードでも動作します。
+どちらもコンテキストを受け取るため、[middleware](middleware.md) やハンドラーから呼び出すコードでも動作します。
 
-<!-- Your pages' layout usually shows the user too, such as in a navigation bar. You may share the logged-in user with every Inertia page from the `share` function in `bootstrap/app.go`, as the `auth.user` prop, so each handler doesn't pass it in. To learn more, check out the Inertia guide's section on [shared data](inertia.md#shared-data). In a [view](templates.md), the `user` function returns the logged-in user, as the templates guide's section on [users and abilities](templates.md#users-and-abilities) describes. -->
-ページのレイアウトでも、通常はナビゲーションバーなどにユーザーを表示します。各ハンドラで渡さずに済むように、`bootstrap/app.go`の`share`関数から、ログイン中のユーザーを`auth.user` propとしてすべてのInertiaページで共有できます。詳細は、Inertiaガイドの[shared data](inertia.md#shared-data)を参照してください。[view](templates.md)では、テンプレートガイドの[users and abilities](templates.md#users-and-abilities)で説明するように、`user`関数がログイン中のユーザーを返します。
+<!-- Your pages' layout usually shows the user too, like in a navigation bar. You may share the logged-in user with every Inertia page from the `share` function in `bootstrap/app.go`, as the `auth.user` prop, so each handler doesn't pass it in. To learn more, check out the Inertia guide's section on [shared data](inertia.md#shared-data). In a [view](templates.md), the `user` function returns the logged-in user, as the templates guide's section on [users and abilities](templates.md#users-and-abilities) describes. -->
+ページのレイアウトでも通常、ナビゲーションバーなどにユーザーを表示します。`bootstrap/app.go` の `share` 関数から、ログイン中のユーザーを `auth.user` プロパティとしてすべての Inertia ページと共有すれば、各ハンドラーで渡す必要がなくなります。詳しくは、Inertia ガイドの [shared data](inertia.md#shared-data) のセクションを参照してください。[view](templates.md) では、テンプレートガイドの [users and abilities](templates.md#users-and-abilities) のセクションで説明されているように、`user` 関数がログイン中のユーザーを返します。
 
-<!-- A [queued job](queues.md), a command, and a scheduled task have no logged-in user, so `auth.User` panics there. Give a job the user it acts for in a [model field](queues.md#models-in-jobs) instead. If the job runs code that reads the logged-in user from its context, such as a listener that records who published a post, log the user in with `auth.WithUser`. It returns a copy of the context in which the user is logged in, so `auth.User`, `auth.Check`, and `auth.Authorize` work as they do in a request: -->
-[queued job](queues.md)、コマンド、スケジュールタスクにはログイン中のユーザーがいないため、`auth.User`はパニックを起こします。代わりに、ジョブが代わって処理するユーザーを[model field](queues.md#models-in-jobs)で渡してください。投稿を公開したユーザーを記録するリスナのように、ジョブがコンテキストからログイン中のユーザーを読むコードを実行する場合は、`auth.WithUser`でユーザーをログインさせます。ユーザーがログインした状態のコンテキストのコピーを返すため、`auth.User`、`auth.Check`、`auth.Authorize`はリクエスト内と同様に動作します。
+<!-- A [queued job](queues.md), a command, and a scheduled task have no logged-in user, so `auth.User` panics there. Give a job the user it acts for in a [model field](queues.md#models-in-jobs) instead. If the job runs code that reads the logged-in user from its context, like a listener that records who published a post, log the user in with `auth.WithUser`. It returns a copy of the context in which the user is logged in, so `auth.User`, `auth.Check`, and `auth.Authorize` work as they do in a request: -->
+[queued job](queues.md)、コマンド、スケジュールされたタスクにはログイン中のユーザーがいないため、そこで `auth.User` を呼び出すとパニックが発生します。代わりに、ジョブが処理を代行する対象のユーザーを [model field](queues.md#models-in-jobs) でジョブに渡してください。投稿を公開したユーザーを記録するリスナーのように、コンテキストからログイン中のユーザーを読み取るコードをジョブが実行する場合は、`auth.WithUser` でユーザーをログインさせます。これは、そのユーザーがログインした状態のコンテキストのコピーを返すため、`auth.User`、`auth.Check`、`auth.Authorize` はリクエスト内と同じように動作します。
 
 ```go
 package jobs
@@ -586,8 +595,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 <!-- ### Pages for guests only -->
 ### Pages for guests only
 
-<!-- The `auth.RedirectIfAuthenticated` middleware sends logged-in users to the route named `dashboard`, or else `home`, or else `/`. Use it for pages that only guests need, such as the login page: -->
-`auth.RedirectIfAuthenticated`ミドルウェアは、ログイン中のユーザーを`dashboard`という名前のルートへ送り、なければ`home`、それもなければ`/`へ送ります。ログインページなど、ゲストだけが必要とするページに使用してください。
+<!-- The `auth.RedirectIfAuthenticated` middleware sends logged-in users to the route named `dashboard`, or else `home`, or else `/`. Use it for guest-only pages like the login page: -->
+`auth.RedirectIfAuthenticated` ミドルウェアは、ログイン中のユーザーを `dashboard` という名前のルートに送り、それがなければ `home`、それもなければ `/` に送ります。ログインページなど、ゲスト専用のページに使用してください。
 
 ```go
 route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
@@ -728,10 +737,10 @@ func Update(r *web.Request) *web.Response {
 ```
 
 <!-- The form's [`Authorize`](validation.md#authorizing-the-request) method sends a guest to the login page before the form is validated, and `hash.Password` keeps passwords within what bcrypt [reads](hashing.md#password-length). -->
-フォームの[`Authorize`](validation.md#authorizing-the-request)メソッドは、バリデーション前にゲストをログインページへ送ります。`hash.Password`は、パスワードをbcryptが[reads](hashing.md#password-length)する範囲内に制限します。
+フォームの [`Authorize`](validation.md#authorizing-the-request) メソッドは、フォームが検証される前にゲストをログインページに送り、`hash.Password` はパスワードを bcrypt が [reads](hashing.md#password-length) 範囲内に収めます。
 
-<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, such as from a command. -->
-パスワードを変更すると、攻撃者が使用しているものも含め、ほかのすべてのセッションと「ログイン状態を保持する」クッキーからユーザーをログアウトさせます。コマンドなど別の方法で保存した場合でも、保存されたハッシュが変わるたびにこの動作が行われます。
+<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, like from a command. -->
+パスワードを変更すると、攻撃者が使用しているものも含め、他のすべてのセッションと「ログイン状態を記憶する」Cookie からユーザーがログアウトされます。これは保存されたハッシュが変更されるたびに発生し、コマンドから保存するなど、別の方法で保存した場合も同様です。
 
 <a name="stateless-authentication"></a>
 <!-- ## Stateless authentication -->
@@ -837,8 +846,12 @@ func TestUsersCanLogIn(t *testing.T) {
 }
 ```
 
-<!-- `AssertAuthenticated` checks that the session has a logged-in user once the request has finished, `AssertAuthenticatedAs(&user)` checks which user, and `AssertGuest` checks that it has none, such as after a failed login. To check that a login remembered the user, use `AssertCookiePresent("remember_web")`. -->
-`AssertAuthenticated`は、リクエスト完了後にセッションにログイン中のユーザーがいるかを確認し、`AssertAuthenticatedAs(&user)`はそのユーザーを確認します。`AssertGuest`は、ログイン失敗後などにユーザーがいないことを確認します。ログイン状態の保持が設定されたかを確認するには、`AssertCookiePresent("remember_web")`を使ってください。
+<!-- `AssertAuthenticated` checks that the session has a logged-in user once the request has finished, `AssertAuthenticatedAs(&user)` checks which user, and `AssertGuest` checks that it has none (after a failed login, for example). To check that a login remembered the user, use `AssertCookiePresent("remember_web")`. -->
+`AssertAuthenticated` はリクエストの完了後にセッションにログイン中のユーザーがいることを確認し、`AssertAuthenticatedAs(&user)` はそれがどのユーザーかを確認し、`AssertGuest` はユーザーがいないことを確認します（たとえばログインに失敗した後など）。ログイン時にユーザーが記憶されたことを確認するには、`AssertCookiePresent("remember_web")` を使用します。
 
+<!--
 > [!NOTE]
-> 認証アサーションはセッションを読み取りますが、`ActingAs`はセッションを使わずにユーザーをログインさせます。そのため、ハンドラがユーザーをログインさせない限り、`ActingAs`で送信したリクエストは、これらのアサーションではゲストと見なされます。
+> The authentication assertions read the session, and `ActingAs` logs its user in without it. A request sent with `ActingAs` counts as a guest in these assertions unless the handler logs a user in.
+-->
+> [!NOTE]
+> 認証アサーションはセッションを読み取りますが、`ActingAs` はセッションを使わずにユーザーをログインさせます。`ActingAs` を使って送信されたリクエストは、ハンドラーがユーザーをログインさせない限り、これらのアサーションではゲストとして扱われます。

@@ -24,10 +24,10 @@ Most application code works with three types:
 | Type | Use it for |
 | --- | --- |
 | `time.Time` | A moment paired with a location, used for formatting, comparisons, and storage (`date.Now` returns one). |
-| `time.Duration` | A length of time, such as a cache entry's lifetime or a job's delay. |
-| `date.Date` | A [calendar date](#calendar-dates) without a time of day, such as an invoice's due date. |
+| `time.Duration` | A length of time, like a cache entry's lifetime or a job's delay. |
+| `date.Date` | A [calendar date](#calendar-dates) without a time of day, like an invoice's due date. |
 
-The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks such as `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times such as "3 minutes ago".
+The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks like `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times like "3 minutes ago".
 
 <a name="the-current-time"></a>
 ## The current time
@@ -60,7 +60,7 @@ if err != nil {
 local := post.CreatedAt.In(chicago)
 ```
 
-Laravel includes the IANA time zone database in your application's binary, so names such as `America/Chicago` load even on a server or container that doesn't have one installed.
+Laravel includes the IANA time zone database in your application's binary, so names like `America/Chicago` load even on a server or container that doesn't have one installed.
 
 <a name="formatting-dates"></a>
 ## Formatting dates
@@ -76,7 +76,7 @@ now.Format("Monday, 3:04 PM") // Monday, 2:30 PM
 now.Format(time.DateOnly)     // 2026-10-05
 ```
 
-The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, such as `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time.
+The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, including `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time.
 
 <a name="dates-in-views"></a>
 ### Dates in views
@@ -113,7 +113,7 @@ renewsAt := date.AddMonths(subscription.StartedAt, 1)
 anniversary := date.AddYears(user.CreatedAt, 1)
 ```
 
-To move a time to the start or end of a period, such as to count the orders placed today, use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit:
+To move a time to the start or end of a period (for example, to count the orders placed today), use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit:
 
 ```go
 date.StartOfDay(now)      // October 5, 00:00:00
@@ -198,7 +198,7 @@ In a table or activity feed, use `date.CompactForHumans` to shorten the unit whi
 date.CompactForHumans(r, user.CreatedAt) // 3m ago
 ```
 
-To describe a length of time instead, such as how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`:
+To describe a length of time instead, like how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`:
 
 ```go
 date.DurationForHumans(incident.ResolvedAt.Sub(incident.StartedAt)) // 4 minutes
@@ -227,7 +227,7 @@ dueToday := invoice.DueOn == today
 daysLeft := today.DaysUntil(invoice.DueOn)
 ```
 
-To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string such as `in 3 days`:
+To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string like `in 3 days`:
 
 ```go
 invoice.DueOn.AddDays(-3)               // 2026-11-17
@@ -235,7 +235,7 @@ invoice.DueOn.Format("January 2, 2006") // November 20, 2026
 invoice.DueOn.ForHumans(r)              // in 3 days
 ```
 
-To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, such as to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago.
+To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, for example to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago.
 
 <a name="lengths-of-time"></a>
 ## Lengths of time
@@ -258,9 +258,9 @@ if err != nil {
 err = cache.Put(r, "users:count", count, 10*time.Minute)
 ```
 
-Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, such as `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`.
+Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, including `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`.
 
-Configuration holds lengths of time as `time.Duration` values too, such as your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`:
+Configuration holds lengths of time as `time.Duration` values too, like your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`:
 
 ```go
 func Options() laravel.Options {
@@ -286,18 +286,18 @@ meetingAt, err := time.ParseInLocation("01/02/2006 3:04 PM", "10/05/2026 2:30 PM
 dueOn, err := date.Parse("2026-10-05")
 ```
 
-To build a time from its calendar parts, such as a meeting scheduled for 2:30 PM in Chicago, use `time.Date`:
+To build a time from its calendar parts (for example, a meeting scheduled for 2:30 PM in Chicago), use `time.Date`:
 
 ```go
 meeting := time.Date(2026, time.October, 5, 14, 30, 0, 0, chicago)
 ```
 
-Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset, such as `2026-10-05T19:30:00Z`, and a `date.Date` field reads a date such as `2026-10-05`. In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`.
+Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset (`2026-10-05T19:30:00Z`), and a `date.Date` field reads a calendar date (`2026-10-05`). In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`.
 
 <a name="storing-dates"></a>
 ## Storing dates
 
-Store moments such as a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL, such as `published_at`, is a pointer, which reads NULL as `nil`:
+Store moments like a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL (like `published_at`) is a pointer, which reads NULL as `nil`:
 
 ```go
 type Post struct {
@@ -314,7 +314,7 @@ recent, err := model.Query[models.Post]().
 
 By default, Laravel stores times with microsecond precision and truncates outgoing times to that precision before writing them to the database. You may change this with `DB_TIME_PRECISION`. To learn more, check out the database guide's section on [time precision](database.md#time-precision).
 
-A `time.Time` encodes to JSON as RFC 3339 text, such as `"2026-10-05T19:30:00Z"`, so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals).
+A `time.Time` encodes to JSON as RFC 3339 text (for example, `"2026-10-05T19:30:00Z"`), so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals).
 
 <a name="testing"></a>
 ## Testing

@@ -23,16 +23,23 @@
 Webアプリケーションでは、投稿日時の表示から招待や試用期間の失効まで、日付とタイムスタンプを常に扱います。Laravelの日付は標準ライブラリの `time` 値なので、既に使用しているすべてのGoライブラリと互換性があり、別の依存関係も不要です。
 
 <!-- Most application code works with three types: -->
-アプリケーションのコードでは、主に次の三つの型を使います。
+ほとんどのアプリケーションコードでは、次の3つの型を扱います。
 
+<!--
+| Type | Use it for |
+| --- | --- |
+| `time.Time` | A moment paired with a location, used for formatting, comparisons, and storage (`date.Now` returns one). |
+| `time.Duration` | A length of time, like a cache entry's lifetime or a job's delay. |
+| `date.Date` | A [calendar date](#calendar-dates) without a time of day, like an invoice's due date. |
+-->
 | 型 | 用途 |
 | --- | --- |
-| `time.Time` | 地域情報を持つ時点です。書式設定、比較、保存に使います（`date.Now` が返す値です）。 |
-| `time.Duration` | キャッシュ項目の有効期間やジョブの遅延時間などの時間の長さです。 |
-| `date.Date` | 請求書の支払期日など、時刻のない [calendar date](#calendar-dates) です。 |
+| `time.Time` | ロケーションと組み合わせた時点。書式設定、比較、保存に使用します（`date.Now` が返す型です）。 |
+| `time.Duration` | キャッシュエントリの有効期間やジョブの遅延時間など、時間の長さ。 |
+| `date.Date` | 請求書の支払期日のような、時刻を含まない [calendar date](#calendar-dates)。 |
 
-<!-- The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks such as `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times such as "3 minutes ago". -->
-`date` パッケージは、テストで動かせる時計の現在時刻、`date.IsPast` や `date.IsToday` などの判定、日数の少ない月の末日で止まる月の計算、「3分前」などの相対時刻といった標準ライブラリにない機能を追加します。
+<!-- The `date` package adds what the standard library leaves out: the current time on a clock your tests can move, checks like `date.IsPast` and `date.IsToday`, month arithmetic that stops at the end of a short month, and relative times like "3 minutes ago". -->
+`date` パッケージは、標準ライブラリにない機能を追加します。テストで進めたり戻したりできる時計の現在時刻、`date.IsPast` や `date.IsToday` などの判定、日数の少ない月の月末で止まる月単位の計算、「3 分前」のような相対時刻などです。
 
 <a name="the-current-time"></a>
 <!-- ## The current time -->
@@ -70,8 +77,8 @@ if err != nil {
 local := post.CreatedAt.In(chicago)
 ```
 
-<!-- Laravel includes the IANA time zone database in your application's binary, so names such as `America/Chicago` load even on a server or container that doesn't have one installed. -->
-LaravelはアプリケーションのバイナリにIANAタイムゾーンデータベースを含めます。そのため、データベースがインストールされていないサーバーやコンテナでも `America/Chicago` などの名前を読み込めます。
+<!-- Laravel includes the IANA time zone database in your application's binary, so names like `America/Chicago` load even on a server or container that doesn't have one installed. -->
+Laravel はアプリケーションのバイナリに IANA タイムゾーンデータベースを含めるため、このデータベースがインストールされていないサーバーやコンテナでも、`America/Chicago` などの名前を読み込めます。
 
 <a name="formatting-dates"></a>
 <!-- ## Formatting dates -->
@@ -89,8 +96,8 @@ now.Format("Monday, 3:04 PM") // Monday, 2:30 PM
 now.Format(time.DateOnly)     // 2026-10-05
 ```
 
-<!-- The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, such as `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time. -->
-`time` パッケージのドキュメントには、すべての [layout element](https://pkg.go.dev/time#pkg-constants) と、`time.DateOnly` や `time.RFC3339` などの定義済みレイアウトがあります。時刻は自身の地域で書式設定されるため、ユーザーの現地時刻を表示するには、先に `In` で変換してください。
+<!-- The `time` package's documentation lists every [layout element](https://pkg.go.dev/time#pkg-constants) and the predefined layouts, including `time.DateOnly` and `time.RFC3339`. A time formats in its own location, so convert it with `In` first to show a user's local time. -->
+`time` パッケージのドキュメントには、すべての [layout element](https://pkg.go.dev/time#pkg-constants) と、`time.DateOnly` や `time.RFC3339` を含む定義済みのレイアウトが記載されています。時刻はその時刻自身のロケーションで書式設定されるため、ユーザーの現地時刻を表示するには、まず `In` で変換してください。
 
 <a name="dates-in-views"></a>
 <!-- ### Dates in views -->
@@ -132,8 +139,8 @@ renewsAt := date.AddMonths(subscription.StartedAt, 1)
 anniversary := date.AddYears(user.CreatedAt, 1)
 ```
 
-<!-- To move a time to the start or end of a period, such as to count the orders placed today, use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit: -->
-今日の注文数を数える場合など、時刻を期間の開始や終了に移すには、次の関数を使います。各関数は時刻の地域を維持します。時刻の `Truncate` メソッドは、指定した単位に切り捨てます。
+<!-- To move a time to the start or end of a period (for example, to count the orders placed today), use these functions. Each keeps the time's location, and the time's `Truncate` method rounds it down to a unit: -->
+時刻を期間の開始または終了に移動するには（たとえば、今日の注文数を数える場合）、次の関数を使います。どの関数も時刻のロケーションを維持します。また、時刻の `Truncate` メソッドは、指定した単位に時刻を切り捨てます。
 
 ```go
 date.StartOfDay(now)      // October 5, 00:00:00
@@ -227,8 +234,8 @@ date.ForHumans(r, user.CreatedAt.AddDate(0, 0, 30)) // in 4 weeks
 date.CompactForHumans(r, user.CreatedAt) // 3m ago
 ```
 
-<!-- To describe a length of time instead, such as how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`: -->
-障害の継続時間など、時間の長さを表すには、`time.Duration` を `date.DurationForHumans` に渡します。
+<!-- To describe a length of time instead, like how long an outage lasted, pass a `time.Duration` to `date.DurationForHumans`: -->
+代わりに、障害が続いた時間などの時間の長さを表すには、`time.Duration` を `date.DurationForHumans` に渡します。
 
 ```go
 date.DurationForHumans(incident.ResolvedAt.Sub(incident.StartedAt)) // 4 minutes
@@ -260,8 +267,8 @@ dueToday := invoice.DueOn == today
 daysLeft := today.DaysUntil(invoice.DueOn)
 ```
 
-<!-- To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string such as `in 3 days`: -->
-日付を移動するには、`AddDays`、`AddMonths`、`AddYears` メソッドを呼び出します。`AddMonths` は時刻に使う `date.AddMonths` と同様に、日数の少ない月の末日で止まります。表示するには、レイアウトを渡す `Format`、`2026-11-20` 形式の `String`、`in 3 days` のような文字列を返す `ForHumans` を呼び出します。
+<!-- To move a date, call its `AddDays`, `AddMonths`, or `AddYears` method. `AddMonths` stops at the end of a short month, as `date.AddMonths` does for a time. To show a date, call `Format` with a layout, `String` for `2026-11-20`, or `ForHumans` for a string like `in 3 days`: -->
+日付を移動するには、その日付の `AddDays`、`AddMonths`、または `AddYears` メソッドを呼び出します。`AddMonths` は、時刻に対する `date.AddMonths` と同様に、日数の少ない月の月末で止まります。日付を表示するには、レイアウトを指定して `Format` を呼び出すか、`2026-11-20` には `String` を、`in 3 days` のような文字列には `ForHumans` を呼び出します。
 
 ```go
 invoice.DueOn.AddDays(-3)               // 2026-11-17
@@ -269,8 +276,8 @@ invoice.DueOn.Format("January 2, 2006") // November 20, 2026
 invoice.DueOn.ForHumans(r)              // in 3 days
 ```
 
-<!-- To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, such as to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago. -->
-時刻から日付を取得するには、`date.Of(t.In(chicago))` を呼び出します。時刻自身の地域での日付を取り出します。逆に、ある日の注文を検索する場合などには、`invoice.DueOn.In(chicago)` がシカゴでその日が始まる午前0時を返します。
+<!-- To get the date of a time, call `date.Of(t.In(chicago))`, which takes the date in the time's own location. To go the other way, for example to query the orders placed on a day, `invoice.DueOn.In(chicago)` returns midnight at the start of the date in Chicago. -->
+時刻の日付を取得するには、`date.Of(t.In(chicago))` を呼び出します。これは、その時刻自身のロケーションでの日付を取得します。逆の変換を行う場合、たとえば、ある日に行われた注文をクエリするには、`invoice.DueOn.In(chicago)` がシカゴでのその日付の開始時点である午前 0 時を返します。
 
 <a name="lengths-of-time"></a>
 <!-- ## Lengths of time -->
@@ -295,11 +302,11 @@ if err != nil {
 err = cache.Put(r, "users:count", count, 10*time.Minute)
 ```
 
-<!-- Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, such as `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`. -->
-ジョブの遅延や一時的な署名付きURLでも、`queue.DelayUntil` や `urls.TemporarySignedRouteUntil` などの `Until` 形式で明示的な目標時刻を指定できます。
+<!-- Job delays and temporary signed URLs also accept an explicit target time through their `Until` forms, including `queue.DelayUntil` and `urls.TemporarySignedRouteUntil`. -->
+ジョブの遅延と一時的な署名付き URL も、`queue.DelayUntil` や `urls.TemporarySignedRouteUntil` を含む `Until` 形式で、明示的な対象時刻を受け付けます。
 
-<!-- Configuration holds lengths of time as `time.Duration` values too, such as your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`: -->
-設定でも時間の長さは `time.Duration` 値で保持します。たとえばセッションの有効期間は、多くのアプリケーションで `SESSION_LIFETIME` を使って分単位で設定します。コードで設定するには、`bootstrap/app.go` にあるオプションの `Configure` 関数で対応するフィールドを変更します。
+<!-- Configuration holds lengths of time as `time.Duration` values too, like your session lifetime, which most applications set in minutes with `SESSION_LIFETIME`. To set one in code, change its field in your options' `Configure` function in `bootstrap/app.go`: -->
+設定では、セッションの有効期間などの時間の長さも `time.Duration` 値として保持します。ほとんどのアプリケーションでは、セッションの有効期間を `SESSION_LIFETIME` で分単位で設定します。コードで設定するには、`bootstrap/app.go` にあるオプションの `Configure` 関数で該当するフィールドを変更します。
 
 ```go
 func Options() laravel.Options {
@@ -328,22 +335,22 @@ meetingAt, err := time.ParseInLocation("01/02/2006 3:04 PM", "10/05/2026 2:30 PM
 dueOn, err := date.Parse("2026-10-05")
 ```
 
-<!-- To build a time from its calendar parts, such as a meeting scheduled for 2:30 PM in Chicago, use `time.Date`: -->
-シカゴの午後2時30分に予定された会議など、暦の要素から時刻を作るには、`time.Date` を使います。
+<!-- To build a time from its calendar parts (for example, a meeting scheduled for 2:30 PM in Chicago), use `time.Date`: -->
+カレンダー上の各要素から時刻を作成するには（たとえば、シカゴで午後 2:30 に予定されている会議）、`time.Date` を使用します。
 
 ```go
 meeting := time.Date(2026, time.October, 5, 14, 30, 0, 0, chicago)
 ```
 
-<!-- Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset, such as `2026-10-05T19:30:00Z`, and a `date.Date` field reads a date such as `2026-10-05`. In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`. -->
-リクエスト入力は、これらの型へ直接 [binds](requests.md#retrieving-input) します。`time.Time` フィールドは `2026-10-05T19:30:00Z` のようなUTCオフセット付きタイムスタンプを読み、`date.Date` フィールドは `2026-10-05` のような日付を読みます。バリデーション付きフォームでは、[date rules](validation.md#dates-and-times) がフィールドのテキストを検査します。`Date` は暦上の日付、`DateTime` はタイムスタンプ、`DateFormat` は独自のレイアウトのテキストを検査し、その後 `time.ParseInLocation` で解析します。
+<!-- Request input [binds](requests.md#retrieving-input) directly into these types: a `time.Time` field reads a timestamp with a UTC offset (`2026-10-05T19:30:00Z`), and a `date.Date` field reads a calendar date (`2026-10-05`). In a validated form, the [date rules](validation.md#dates-and-times) check a field's text: `Date` for a calendar date, `DateTime` for a timestamp, and `DateFormat` for text in a layout of your own, which you then parse with `time.ParseInLocation`. -->
+リクエストの入力は、これらの型に直接 [binds](requests.md#retrieving-input) されます。`time.Time` フィールドは UTC オフセット付きのタイムスタンプ（`2026-10-05T19:30:00Z`）を読み取り、`date.Date` フィールドはカレンダー上の日付（`2026-10-05`）を読み取ります。バリデーションを行うフォームでは、[date rules](validation.md#dates-and-times) がフィールドのテキストをチェックします。カレンダー上の日付には `Date`、タイムスタンプには `DateTime`、独自のレイアウトのテキストには `DateFormat` を使用し、そのテキストを `time.ParseInLocation` で解析します。
 
 <a name="storing-dates"></a>
 <!-- ## Storing dates -->
 ## Storing dates
 
-<!-- Store moments such as a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL, such as `published_at`, is a pointer, which reads NULL as `nil`: -->
-投稿の `created_at` などの時点は `time.Time` として保存し、表示時にユーザーの地域へ変換します。`time.Time` フィールドは、[`Timestamps()`](schema.md#column-types) と `SoftDeletes()` で作成されたカラムにUTCで対応し、`date.Date` フィールドは `date` カラムに対応します。`published_at` などNULLになり得るカラムはポインタで表し、NULLを `nil` として読み取ります。
+<!-- Store moments like a post's `created_at` as `time.Time`, and convert them to a user's location when you show them. A `time.Time` field maps to the columns created by [`Timestamps()`](schema.md#column-types) and `SoftDeletes()`, in UTC, and a `date.Date` field maps to `date` columns. A column that may be NULL (like `published_at`) is a pointer, which reads NULL as `nil`: -->
+投稿の `created_at` のような時点は `time.Time` として保存し、表示時にユーザーのロケーションに変換します。`time.Time` フィールドは、[`Timestamps()`](schema.md#column-types) と `SoftDeletes()` で作成されるカラムに UTC でマッピングされ、`date.Date` フィールドは `date` カラムにマッピングされます。NULL を許容するカラム（`published_at` など）はポインタで、NULL を `nil` として読み取ります。
 
 ```go
 type Post struct {
@@ -359,10 +366,10 @@ recent, err := model.Query[models.Post]().
 ```
 
 <!-- By default, Laravel stores times with microsecond precision and truncates outgoing times to that precision before writing them to the database. You may change this with `DB_TIME_PRECISION`. To learn more, check out the database guide's section on [time precision](database.md#time-precision). -->
-Laravelはデフォルトで時刻をマイクロ秒精度で保存し、データベースへの書き込み前に出力する時刻をその精度へ切り捨てます。`DB_TIME_PRECISION` で変更できます。詳細はデータベースガイドの [time precision](database.md#time-precision) を参照してください。
+デフォルトでは、Laravel は時刻をマイクロ秒精度で保存し、データベースに書き込む前に、書き込み対象の時刻をその精度に切り捨てます。これは `DB_TIME_PRECISION` で変更できます。詳しくは、データベースガイドの [time precision](database.md#time-precision) のセクションを参照してください。
 
-<!-- A `time.Time` encodes to JSON as RFC 3339 text, such as `"2026-10-05T19:30:00Z"`, so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals). -->
-`time.Time` はJSONでは `"2026-10-05T19:30:00Z"` のようなRFC 3339テキストにエンコードされるため、JSONや [Inertia](inertia.md) のpropsを介して相互変換できます。各データベースでの日付と時刻の保存方法は、データベースガイドの [dates, times, and decimals](database.md#dates-times-and-decimals) を参照してください。
+<!-- A `time.Time` encodes to JSON as RFC 3339 text (for example, `"2026-10-05T19:30:00Z"`), so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database stores dates and times, check out the database guide's section on [dates, times, and decimals](database.md#dates-times-and-decimals). -->
+`time.Time` は RFC 3339 形式のテキスト（たとえば `"2026-10-05T19:30:00Z"`）として JSON にエンコードされるため、JSON や [Inertia](inertia.md) の props を介して相互変換できます。各データベースが日付と時刻をどのように保存するかについては、データベースガイドの [dates, times, and decimals](database.md#dates-times-and-decimals) のセクションを参照してください。
 
 <a name="testing"></a>
 <!-- ## Testing -->

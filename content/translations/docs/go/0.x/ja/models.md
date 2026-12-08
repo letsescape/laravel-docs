@@ -128,11 +128,18 @@ func Index(r *web.Request) *web.Response {
 <!-- Laravel infers table and column names by convention, so most models require no overrides: -->
 Laravelは規約からテーブル名とカラム名を推論するため、ほとんどのモデルで上書きは不要です。
 
-| 対象 | 規則 | 上書き |
+<!--
+| Convention | Rule | Override |
 | --- | --- | --- |
-| テーブル | 構造体名をスネークケースの複数形に変換。`BlogPost` は `blog_posts`、`Category` は `categories` | `TableName() string` を実装 |
-| カラム | フィールド名をスネークケースに変換。`UserID` は `user_id`、`PublishedAt` は `published_at`、`GitHubToken` は `git_hub_token` | フィールドの `db:"is_admin"` タグ |
-| カラム以外のフィールド | ORMが無視します | `db:"-"`、または [relationship](model-relationships.md) の `model` タグ |
+| Table | The struct's name in snake case, made plural: `BlogPost` is `blog_posts`, and `Category` is `categories` | Implement `TableName() string` |
+| Column | The field's name in snake case: `UserID` is `user_id`, `PublishedAt` is `published_at`, and `GitHubToken` is `git_hub_token` | `db:"is_admin"` tag on the field |
+| Non-column field | Ignored by the ORM | `db:"-"`, or a `model` tag for a [relationship](model-relationships.md) |
+-->
+| 規約 | ルール | オーバーライド |
+| --- | --- | --- |
+| テーブル | 構造体名をスネークケースにして複数形にしたもの：`BlogPost` は `blog_posts`、`Category` は `categories` | `TableName() string` を実装する |
+| カラム | フィールド名をスネークケースにしたもの：`UserID` は `user_id`、`PublishedAt` は `published_at`、`GitHubToken` は `git_hub_token` | フィールドの `db:"is_admin"` タグ |
+| カラムに対応しないフィールド | ORM によって無視される | `db:"-"`、または [relationship](model-relationships.md) 用の `model` タグ |
 
 ```go
 type Person struct {
@@ -151,18 +158,27 @@ func (Person) TableName() string {
 ### Primary keys
 
 <!-- Laravel determines how new primary keys are generated from the `ID` field's type and `db` tag. Most tables use an auto-incrementing `int64` key assigned by the database: -->
-Laravelは `ID` フィールドの型と `db` タグから新しい主キーの生成方法を決めます。ほとんどのテーブルでは、データベースが割り当てる自動増分の `int64` キーを使います。
+Laravel は、`ID` フィールドの型と `db` タグから、新しい主キーの生成方法を決定します。ほとんどのテーブルでは、データベースによって割り当てられる自動インクリメントの `int64` キーを使用します:
 
+<!--
+| Key field | New keys |
+| --- | --- |
+| `int64`, `int32`, and other integer types | Assigned by the database (for example, the auto-incrementing column created by `table.ID()`) |
+| `uuid.UUID` | `Create`, `FirstOrCreate`, `InsertMany`, and `Upsert` generate a time-ordered version 7 UUID when zero (tag `db:",default"` to let the database assign one instead) |
+| `string` tagged `db:",uuid"` | Generates a version 7 UUID string when empty |
+| `string` tagged `db:",ulid"` | Generates a 26-character ULID string when empty |
+| Plain `string` or custom type | Must be provided explicitly when creating the model |
+-->
 | キーフィールド | 新しいキー |
 | --- | --- |
-| `int64`、`int32`、その他の整数型 | `table.ID()` で作成する自動増分カラムなど、データベースが割り当てます |
-| `uuid.UUID` | ゼロ値の場合、`Create`、`FirstOrCreate`、`InsertMany`、`Upsert` が時間順のバージョン7 UUIDを生成します（データベースに割り当てさせる場合は `db:",default"` タグを指定） |
-| `db:",uuid"` タグ付き `string` | 空の場合、バージョン7 UUID文字列を生成します |
-| `db:",ulid"` タグ付き `string` | 空の場合、26文字のULID文字列を生成します |
-| 通常の `string` またはカスタム型 | モデル作成時に明示的に指定する必要があります |
+| `int64`、`int32`、およびその他の整数型 | データベースによって割り当てられる（たとえば、`table.ID()` によって作成される自動インクリメント列） |
+| `uuid.UUID` | `Create`、`FirstOrCreate`、`InsertMany`、`Upsert`は、ゼロ値の場合に時系列順のバージョン7 UUIDを生成します（代わりにデータベースに割り当てさせるには、タグ`db:",default"`を指定します） |
+| `db:",uuid"` タグが付いた `string` | 空の場合、バージョン 7 の UUID 文字列を生成 |
+| `db:",ulid"` タグが付いた `string` | 空の場合、26 文字の ULID 文字列を生成 |
+| 通常の `string` またはカスタム型 | モデルの作成時に明示的に指定する必要があります |
 
-<!-- If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (such as `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters. -->
-モデル作成前に `uuid.UUID`、`db:",uuid"`、`db:",ulid"` のキーを自分で設定すると、Laravelはその値を保持します。`uuid.UUID` のように `encoding.TextUnmarshaler` を実装するカスタムキー型は、[`model.FromRoute`](#finding-a-model-from-a-route) でルートパラメータから解析できます。
+<!-- If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (like `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters. -->
+モデルを作成する前に `uuid.UUID`、`db:",uuid"`、または `db:",ulid"` のキーを自分で設定した場合、Laravel はその値を保持します。`encoding.TextUnmarshaler` を実装するカスタムキー型（`uuid.UUID` など）を使用すると、[`model.FromRoute`](#finding-a-model-from-a-route) がルートパラメータからそのキーを解析できます。
 
 <a name="defining-fields"></a>
 <!-- ### Defining fields -->
@@ -202,15 +218,32 @@ type Invoice struct {
 <!-- Laravel supports the following field types out of the box (any of them may be a pointer `*T` for nullable columns): -->
 Laravelは次のフィールド型を標準でサポートします（null許容カラムには、いずれもポインタ `*T` として使用できます）。
 
+<!--
+| Go type | Import | Column kind |
+| --- | --- | --- |
+| `int64`, `int32`, and other integer types | Built-in | Signed and unsigned integers |
+| `float32`, `float64` | Built-in | Floating-point numbers |
+| `numeric.Decimal` | `go.laravel.com/numeric` | Exact [decimals](database.md#dates-times-and-decimals) (money, rates) |
+| `bool` | Built-in | Booleans |
+| `string`, or a custom string type | Built-in | Text / `VARCHAR`, and [enum columns](#enum-columns) |
+| `[]byte` | Built-in | Binary / `BLOB` / `BYTEA` |
+| `time.Time` | `time` | Timestamps (`TIMESTAMPTZ` / `TIMESTAMP`) |
+| `date.Date` | `go.laravel.com/date` | Calendar dates |
+| `uuid.UUID` | `uuid` | [UUIDs](database.md#enums-uuids-and-ip-addresses) |
+| `netip.Addr` | `net/netip` | [IP addresses](database.md#enums-uuids-and-ip-addresses) |
+| `db.JSON[T]` | `go.laravel.com/db` | [JSON columns](#json-columns) |
+| `db.Vector` | `go.laravel.com/db` | Vector embeddings (`pgvector` / MariaDB) |
+| `crypt.Encrypted[T]` | `go.laravel.com/crypt` | [Encrypted columns](encryption.md#encrypting-model-columns) |
+-->
 | Goの型 | インポート | カラムの種類 |
 | --- | --- | --- |
-| `int64`、`int32`、その他の整数型 | 組み込み | 符号付き・符号なし整数 |
-| `float32`、`float64` | 組み込み | 浮動小数点数 |
-| `numeric.Decimal` | `go.laravel.com/numeric` | 正確な [decimals](database.md#dates-times-and-decimals)（金額、比率） |
+| `int64`、`int32`、およびその他の整数型 | 組み込み | 符号付き整数と符号なし整数 |
+| `float32`, `float64` | 組み込み | 浮動小数点数 |
+| `numeric.Decimal` | `go.laravel.com/numeric` | 正確な [decimals](database.md#dates-times-and-decimals)（金額、レート） |
 | `bool` | 組み込み | 真偽値 |
 | `string`、またはカスタム文字列型 | 組み込み | テキスト / `VARCHAR`、および [enum columns](#enum-columns) |
 | `[]byte` | 組み込み | バイナリ / `BLOB` / `BYTEA` |
-| `time.Time` | `time` | タイムスタンプ（`TIMESTAMPTZ` / `TIMESTAMP`） |
+| `time.Time` | `time` | タイムスタンプ (`TIMESTAMPTZ` / `TIMESTAMP`) |
 | `date.Date` | `go.laravel.com/date` | 暦日 |
 | `uuid.UUID` | `uuid` | [UUIDs](database.md#enums-uuids-and-ip-addresses) |
 | `netip.Addr` | `net/netip` | [IP addresses](database.md#enums-uuids-and-ip-addresses) |
@@ -225,11 +258,11 @@ Laravelは次のフィールド型を標準でサポートします（null許容
 <!-- ### Database defaults -->
 ### Database defaults
 
-<!-- By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (such as a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`. -->
-デフォルトでは、`model.Create` はゼロ値のままのフィールドも含めて全カラムを書き込みます。デフォルトが `'draft'` の `status` カラムなど、データベースのデフォルト値がある場合、Goのゼロ値を書き込むとデフォルトを `""` で上書きしてしまいます。
+<!-- By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (like a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`. -->
+デフォルトでは、`model.Create` はゼロ値のままのフィールドも含め、すべてのカラムに書き込みます。カラムにデータベースのデフォルト値がある場合（`status` カラムのデフォルト値が `'draft'` である場合など）、Go のゼロ値を書き込むと、デフォルト値が `""` で上書きされます。
 
 <!-- Tag those fields with `db:",default"`. When a tagged field holds its zero value, `model.Create` omits the column from the `INSERT` so the database default applies, then reads the stored value back into the struct: -->
-そのようなフィールドには `db:",default"` タグを付けてください。タグ付きフィールドがゼロ値の場合、`model.Create` は `INSERT` からカラムを省略してデータベースのデフォルトを適用し、保存された値を構造体へ読み戻します。
+これらのフィールドに `db:",default"` タグを付けます。タグ付きのフィールドがゼロ値の場合、`model.Create` は `INSERT` からそのカラムを省略してデータベースのデフォルト値が適用されるようにし、その後、保存された値を構造体に読み戻します。
 
 ```go
 type Order struct {
@@ -240,11 +273,11 @@ type Order struct {
 }
 ```
 
-<!-- Setting the field explicitly (such as `Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`. -->
-`Order{Status: "paid"}` のようにフィールドを明示的に設定すると、その値を書き込みます。`db:"state,default"` のように、`default` とカスタムカラム名を組み合わせられます。
+<!-- Setting the field explicitly (`Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`. -->
+フィールドを明示的に設定すると（`Order{Status: "paid"}`）、代わりに指定した値が書き込まれます。`db:"state,default"` のように、`default` をカスタムのカラム名と組み合わせることもできます。
 
-<!-- Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (such as `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`. -->
-Goは明示的なゼロ値と省略されたフィールドを区別できません。デフォルト付きカラムにゼロ値を書き込む場合は、ポインタを使ってください。たとえば `active` のデフォルトが `true` なら `Active *bool` を使います。`nil` はデータベースのデフォルトを使い、`false` へのポインタは `false` を書き込みます。
+<!-- Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (for example, `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`. -->
+Go は明示的なゼロ値と省略されたフィールドを区別できないため、デフォルト値が設定されたカラムにゼロ値を書き込む必要がある場合は、ポインタを使用します（たとえば、`active` のデフォルト値が `true` の場合は `Active *bool`）。`nil` はデータベースのデフォルト値を使用し、`false` へのポインタは `false` を書き込みます。
 
 <a name="timestamps"></a>
 <!-- ### Timestamps -->
@@ -281,8 +314,8 @@ type Customer struct {
 }
 ```
 
-<!-- Enum fields work directly with queries and writes, such as `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead. -->
-列挙型フィールドは、`WhereEq("plan", models.Pro)` や `db.Values{"plan": models.Pro}` のようにクエリや書き込みで直接使えます。追加フィールドを持つ構造化された値を保存する場合は、[JSON column](#json-columns) を使ってください。
+<!-- Enum fields work directly with queries and writes, like `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead. -->
+列挙型のフィールドは、`WhereEq("plan", models.Pro)` や `db.Values{"plan": models.Pro}` などのクエリや書き込みでそのまま使用できます。追加のフィールドを持つ構造化された値を保存するには、代わりに [JSON column](#json-columns) を使用します。
 
 <a name="json-columns"></a>
 <!-- ### JSON columns -->
@@ -332,8 +365,8 @@ JSONパス式、`WhereJSONContains`、`WhereJSONLength` の詳細は、[query bu
 <!-- ### Values over several columns -->
 ### Values over several columns
 
-<!-- When a value spans multiple columns, such as a price with an amount and currency that you want to sum and index separately, define a struct holding those columns and tag the model field with `db:",embed"`: -->
-金額と通貨を個別に集計・インデックス化したい価格など、値が複数カラムにまたがる場合は、それらを持つ構造体を定義し、モデルフィールドに `db:",embed"` タグを付けてください。
+<!-- When a value spans multiple columns (like a price with an amount and currency that you want to sum and index separately), define a struct holding those columns and tag the model field with `db:",embed"`: -->
+値が複数のカラムにまたがる場合（金額と通貨を持つ価格で、それぞれを個別に集計したりインデックスを作成したりしたい場合など）は、それらのカラムを保持する構造体を定義し、モデルのフィールドに `db:",embed"` タグを付けます。
 
 ```go
 // models/order.go
@@ -365,8 +398,8 @@ matching, err := model.Query[models.Order]().WhereEq("total", order.Total).Get(r
 large, err := model.Query[models.Order]().WhereGt("total_amount", 1000).Get(r)
 ```
 
-<!-- JSON serialization represents embedded fields as nested objects (such as `"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well. -->
-JSONシリアライズでは、埋め込みフィールドを `"total": {"amount": 1500, "currency": "USD"}` のような入れ子のオブジェクトで表します。`db:",embed"` タグは [`db.Table`](queries.md) クエリでも使えます。
+<!-- JSON serialization represents embedded fields as nested objects (`"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well. -->
+JSON シリアライズでは、埋め込みフィールドはネストされたオブジェクト（`"total": {"amount": 1500, "currency": "USD"}`）として表現されます。`db:",embed"` タグは [`db.Table`](queries.md) クエリでも使用できます。
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -413,11 +446,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (such as `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`. -->
-モデルのキーがルートパラメータに由来する場合は、通常 [`model.FromRoute`](#finding-a-model-from-a-route) を使います。これは `/posts/hello` などパラメータの解析に失敗した場合も `404` を返します。行がない場合を自分で処理するには、`*db.NotFoundError` と `sql.ErrNoRows` の両方に一致する `db.IsNotFound(err)` を確認してください。
+<!-- When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (like `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`. -->
+モデルのキーをルートパラメータから取得する場合、通常は代わりに [`model.FromRoute`](#finding-a-model-from-a-route) を使用します。これは、パラメータを解析できない場合（`/posts/hello` など）にも `404` を返します。行が見つからない場合を自分で処理するには、`db.IsNotFound(err)` を確認します。これは `*db.NotFoundError` と `sql.ErrNoRows` の両方に一致します。
 
 <!-- To retrieve several models by their IDs in a single query, pass the IDs to `FindMany`. It returns the matching models in the query's order and skips any ID with no row: -->
-複数のモデルをIDで1回のクエリで取得するには、IDを `FindMany` に渡してください。一致したモデルをクエリの順序で返し、行がないIDはスキップします。
+複数のモデルを ID に基づいて単一のクエリで取得するには、ID を `FindMany` に渡します。一致するモデルがクエリの並び順で返され、対応する行がない ID はスキップされます。
 
 ```go
 posts, err := model.Query[models.Post]().OrderBy("title").FindMany(r, form.PostIDs)
@@ -456,8 +489,12 @@ titles, err := model.Query[models.Post]().OrderBy("title").Pluck[string](r, "tit
 title, err := model.Query[models.Post]().WhereEq("id", 1).Value[string](r, "title")
 ```
 
+<!--
 > [!NOTE]
-> モデルクエリは構造体を設定するために全カラムを選択します。投稿ごとのコメント数など関連行から計算した値を含めるには、[`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models) を使ってください。一部のカラムをカスタム構造体へ取得するには、[`db.Table`](queries.md#retrieving-rows) を使ってください。
+> Model queries select every column to populate the struct. To include computed values from related rows (for example, each post's comment count), use [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models). To select a subset of columns into a custom struct, use [`db.Table`](queries.md#retrieving-rows) instead.
+-->
+> [!NOTE]
+> モデルクエリは、構造体に値を設定するためにすべてのカラムを選択します。関連する行から計算した値（たとえば、各投稿のコメント数）を含めるには、[`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models) を使用します。一部のカラムを選択してカスタム構造体に格納するには、代わりに [`db.Table`](queries.md#retrieving-rows) を使用します。
 
 <a name="filtering-models"></a>
 <!-- ### Filtering models -->
@@ -477,17 +514,30 @@ posts, err := model.Query[models.Post]().
 <!-- Model queries support the same conditions as the query builder: -->
 モデルクエリはクエリビルダと同じ条件をサポートします。
 
-| メソッド | モデルのカラムに対する一致条件 |
+<!--
+| Method | Matches models where the column |
 | --- | --- |
-| `WhereEq`、`WhereNe`、`WhereLt`、`WhereLe`、`WhereGt`、`WhereGe` | `=`、`<>`、`<`、`<=`、`>`、`>=` で `value` と比較 |
-| `Where(column, operator, value)` | `=`、`<>`、`<`、`<=`、`>`、`>=`、`like`、`not like` で `value` と比較 |
-| `WhereIn(column, values)`、`WhereNotIn` | スライスまたは [subquery](#comparing-with-subqueries) に含まれる、または含まれないこと。空のスライスはどの行にも一致しません |
-| `WhereBetween(column, low, high)` | 2つの値の間にあること |
-| `WhereNull(column)`、`WhereNotNull` | `NULL` である、またはないこと |
-| `WhereLike(column, pattern, caseSensitive)` | `like` パターンに一致すること（`OrWhereLike`、`WhereNotLike`、`OrWhereNotLike` も使用可能） |
-| `WhereColumn(first, operator, second)` | 同じ行の別カラムと比較 |
-| `WherePast(column)`、`WhereFuture` | 現在時刻より前、または後であること |
-| `WhereToday(column)`、`WhereBeforeToday`、`WhereAfterToday` | UTCで今日、今日より前、または今日より後であること |
+| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, or `>=` |
+| `Where(column, operator, value)` | Compares with `value` using `=`, `<>`, `<`, `<=`, `>`, `>=`, `like`, or `not like` |
+| `WhereIn(column, values)`, `WhereNotIn` | Is (or isn't) in a slice or [subquery](#comparing-with-subqueries); an empty slice matches no rows |
+| `WhereBetween(column, low, high)` | Falls between two values |
+| `WhereNull(column)`, `WhereNotNull` | Is (or isn't) `NULL` |
+| `WhereLike(column, pattern, caseSensitive)` | Matches a `like` pattern (`OrWhereLike`, `WhereNotLike`, and `OrWhereNotLike` are also available) |
+| `WhereColumn(first, operator, second)` | Compares with another column on the same row |
+| `WherePast(column)`, `WhereFuture` | Is before (or after) the current time |
+| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | Falls on, before, or after today in UTC |
+-->
+| メソッド | カラムが次の条件に一致するモデル |
+| --- | --- |
+| `WhereEq`, `WhereNe`, `WhereLt`, `WhereLe`, `WhereGt`, `WhereGe` | `=`、`<>`、`<`、`<=`、`>`、または`>=`を使用して`value`と比較する |
+| `Where(column, operator, value)` | `=`、`<>`、`<`、`<=`、`>`、`>=`、`like`、または`not like`を使用して`value`と比較する |
+| `WhereIn(column, values)`, `WhereNotIn` | スライスまたは[subquery](#comparing-with-subqueries)に含まれる（または含まれない）。空のスライスはどの行にも一致しない |
+| `WhereBetween(column, low, high)` | 2つの値の間にある |
+| `WhereNull(column)`, `WhereNotNull` | `NULL` である（または、ではない） |
+| `WhereLike(column, pattern, caseSensitive)` | `like` パターンに一致する（`OrWhereLike`、`WhereNotLike`、`OrWhereNotLike` も使用可能） |
+| `WhereColumn(first, operator, second)` | 同じ行の別のカラムと比較する |
+| `WherePast(column)`, `WhereFuture` | 現在の時刻より前（または後）である |
+| `WhereToday(column)`, `WhereBeforeToday`, `WhereAfterToday` | UTCで今日、今日より前、または今日より後の日付である |
 
 <!-- Use `OrWhere` (and `OrWhereEq`, `OrWhereGt`, and so on) to join conditions with `OR`, and `WhereGroup` to wrap grouped conditions in parentheses: -->
 条件を `OR` で結合するには `OrWhere`（および `OrWhereEq`、`OrWhereGt` など）を使い、条件を括弧でまとめるには `WhereGroup` を使ってください。
@@ -551,8 +601,8 @@ averageVotes, err := model.Query[models.Post]().Avg[*float64](r, "votes")
 topVotes, err := model.Query[models.Post]().Max[*int64](r, "votes")
 ```
 
-<!-- `Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (such as `*float64` or `*int64`) when the query may match zero rows. -->
-`Sum` は一致する行がない場合に `0` を返します。SQLは空集合の `Avg`、`Min`、`Max` に `NULL` を返すため、一致する行が0件の可能性がある場合は、`*float64` や `*int64` などのポインタ型を指定してください。
+<!-- `Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (`*float64` or `*int64`) when the query may match zero rows. -->
+`Sum` は、一致する行がない場合に `0` を返します。空の集合に対して、SQL は `Avg`、`Min`、`Max` の結果として `NULL` を返すため、クエリに一致する行がゼロになる可能性がある場合は、ポインター型（`*float64` または `*int64`）を指定してください。
 
 <a name="comparing-with-subqueries"></a>
 <!-- ### Comparing with subqueries -->
@@ -695,8 +745,8 @@ posts, err := model.Query[models.Post]().
 posts, err := model.Query[models.Post]().Latest("created_at").Limit(10).Get(r)
 ```
 
-<!-- To order models by a value from another table (such as sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`: -->
-最終ログイン日時でユーザーを並べるなど、別テーブルの値でモデルを並べ替えるには、スカラーの [`db.Table`](queries.md) サブクエリを `OrderBySub` または `OrderBySubDesc` に渡してください。
+<!-- To order models by a value from another table (for example, sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`: -->
+別のテーブルの値でモデルを並べ替えるには（たとえば、ユーザーを直近のログイン日時で並べ替える場合）、スカラーの [`db.Table`](queries.md) サブクエリを `OrderBySub` または `OrderBySubDesc` に渡します。
 
 ```go
 lastLogin := db.Table("logins").
@@ -709,8 +759,8 @@ users, err := model.Query[models.User]().OrderBySubDesc(lastLogin).Get(r)
 <!-- To sort by a relationship count, check out [ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models). -->
 リレーションの件数で並べ替えるには、[ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models) を参照してください。
 
-<!-- To sort rows in a custom domain order rather than alphabetically or numerically (such as urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last: -->
-緊急サポートチケットを高優先度チケットより先に置くなど、文字順や数値順ではなくドメイン固有の順序で並べるには、`InOrderOf` を使ってください。値がリストにない行は最後に表示されます。
+<!-- To sort rows in a custom domain order rather than alphabetically or numerically (like urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last: -->
+行をアルファベット順や数値順ではなく、ドメイン固有の順序（緊急のサポートチケットを高優先度のチケットより先にするなど）で並べ替えるには、`InOrderOf` を使用します。値がリストに含まれていない行は最後に表示されます。
 
 ```go
 // models/ticket.go
@@ -748,8 +798,8 @@ tickets, err := model.Query[models.Ticket]().
 <!-- ### Comparing models -->
 ### Comparing models
 
-<!-- To check whether two model instances represent the same database row (such as verifying whether a comment's author also wrote the post), pass pointers to `model.Is`: -->
-コメントの投稿者が記事も書いたかを確認するなど、2つのモデルインスタンスが同じデータベース行を表すか調べるには、ポインタを `model.Is` に渡してください。
+<!-- To check whether two model instances represent the same database row (for example, verifying whether a comment's author also wrote the post), pass pointers to `model.Is`: -->
+2つのモデルインスタンスがデータベースの同じ行を表しているかどうかを確認するには（たとえば、コメントの投稿者が記事の投稿者でもあるかを確認する場合）、`model.Is` にポインターを渡します。
 
 ```go
 post, err := model.Query[models.Post]().With("user", "comments.user").Find(r, r.PathValue("post"))
@@ -770,8 +820,8 @@ for _, comment := range post.Comments {
 <!-- ## Finding a model from a route -->
 ## Finding a model from a route
 
-<!-- For routes that reference a model by key (such as `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record: -->
-`/posts/{post}` のようにキーでモデルを参照するルートでは、`model.FromRoute` がルートパラメータを解析し、一致するレコードを取得します。
+<!-- For routes that reference a model by key (like `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record: -->
+キーでモデルを参照するルート（`/posts/{post}` など）では、`model.FromRoute` がルートパラメーターを解析し、一致するレコードを読み込みます。
 
 ```go
 // routes/web.go
@@ -789,8 +839,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (such as `post.UserID`), call `model.Find` directly: -->
-`FromRoute` はパラメータをモデルの `ID` フィールドの型に解析し、失敗した場合や一致する行がない場合は `*db.NotFoundError`（`404` レスポンス）を返します。`post.UserID` など型付きのキーがすでにある場合は、`model.Find` を直接呼び出してください。
+<!-- `FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (like `post.UserID`), call `model.Find` directly: -->
+`FromRoute` はパラメーターをモデルの `ID` フィールドの型に解析し、解析に失敗した場合や一致する行がない場合には `*db.NotFoundError`（`404` レスポンス）を返します。すでに型付きのキー（`post.UserID` など）がある場合は、`model.Find` を直接呼び出します。
 
 ```go
 author, err := model.Find[models.User](r, post.UserID)
@@ -800,8 +850,8 @@ author, err := model.Find[models.User](r, post.UserID)
 <!-- ### Customizing the key -->
 ### Customizing the key
 
-<!-- If every route for a model should resolve by a column other than `id` (such as `slug`), implement `RouteKeyName() string` on the model: -->
-モデルのすべてのルートで `id` 以外のカラム（`slug` など）を使って解決する場合は、モデルに `RouteKeyName() string` を実装してください。
+<!-- If every route for a model should resolve by a column other than `id` (like `slug`), implement `RouteKeyName() string` on the model: -->
+モデルのすべてのルートで、`id` 以外のカラム（`slug` など）によってモデルを解決する必要がある場合は、モデルに `RouteKeyName() string` を実装します。
 
 ```go
 // models/post.go
@@ -855,8 +905,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- This works across `belongs_to_many` relationships too (such as `/teams/{team}/members/{user}`), matching only members of that team. -->
-`/teams/{team}/members/{user}` などの `belongs_to_many` リレーションでも動作し、そのチームのメンバーだけに一致します。
+<!-- This works across `belongs_to_many` relationships too (for example, `/teams/{team}/members/{user}`), matching only members of that team. -->
+これは `belongs_to_many` リレーション（たとえば `/teams/{team}/members/{user}`）でも機能し、そのチームのメンバーだけにマッチします。
 
 <a name="creating-models"></a>
 <!-- ## Creating models -->
@@ -874,8 +924,8 @@ if err := model.Create(r, &post); err != nil {
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-<!-- When an insert violates a unique constraint (such as a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request. -->
-メールアドレスの重複など、挿入が一意制約に違反すると `db.IsUniqueViolation(err)` が `true` を返すため、リクエストを単に失敗させず、分かりやすいバリデーションエラーを返せます。
+<!-- When an insert violates a unique constraint (like a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request. -->
+挿入が一意制約に違反した場合（メールアドレスの重複など）、`db.IsUniqueViolation(err)` は `true` を返すため、リクエストを失敗させる代わりに、わかりやすいバリデーションエラーを返せます。
 
 <a name="taking-values-from-a-form"></a>
 <!-- ### Taking values from a form -->
@@ -1003,15 +1053,15 @@ if created {
 }
 ```
 
-<!-- Add a unique index on the lookup columns (such as `slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first. -->
-同時リクエストによる重複挿入を防ぐため、`slug` や `email` などの検索カラムに一意インデックスを追加してください。2つのリクエストが競合すると、一意制約が衝突を検出し、2つ目の呼び出しは最初の呼び出しが作成した行を返します。
+<!-- Add a unique index on the lookup columns (`slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first. -->
+同時リクエストによって重複行が挿入されないように、検索に使うカラム（`slug` または `email`）に一意インデックスを追加してください。2つのリクエストが競合すると、一意制約が衝突を検出し、2回目の呼び出しは1回目の呼び出しで作成された行を返します。
 
 <a name="upserts"></a>
 <!-- ### Upserts -->
 ### Upserts
 
-<!-- To insert new rows and update existing ones in a single SQL statement (such as syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict: -->
-商品フィードの同期など、1つのSQL文で新しい行の挿入と既存行の更新を行うには、モデル、一意に識別するカラム、競合時に更新するカラムを渡して `model.Upsert` を呼び出してください。
+<!-- To insert new rows and update existing ones in a single SQL statement (for example, syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict: -->
+単一の SQL 文で新しい行を挿入し、既存の行を更新するには（商品フィードの同期など）、モデル、一意に識別するためのカラム、競合時に更新するカラムを指定して `model.Upsert` を呼び出します。
 
 ```go
 func ImportProducts(ctx context.Context) error {
@@ -1033,8 +1083,8 @@ func ImportProducts(ctx context.Context) error {
 <!-- ### Replicating models -->
 ### Replicating models
 
-<!-- To copy an existing model into a new row (such as creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`: -->
-配送先住所から請求先住所を作るなど、既存モデルを新しい行へコピーするには、`model.Replicate` を呼び出してください。ID、タイムスタンプ、リレーションをゼロ値にしたコピーを返すため、変更して `model.Create` で挿入できます。
+<!-- To copy an existing model into a new row (like creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`: -->
+既存のモデルを新しい行にコピーするには（配送先住所から請求先住所を作成する場合など）、`model.Replicate` を呼び出します。ID、タイムスタンプ、リレーションがゼロ値にリセットされたコピーが返されるので、変更して `model.Create` で挿入できます。
 
 ```go
 billing := model.Replicate(shipping)
@@ -1046,8 +1096,8 @@ if err := model.Create(r, &billing); err != nil {
 }
 ```
 
-<!-- Any field you reset to its zero value (such as `Instructions = nil`) stores `NULL` or the column's database default when created. -->
-`Instructions = nil` などゼロ値に戻したフィールドは、作成時に `NULL` またはカラムのデータベースデフォルトを保存します。
+<!-- Any field you reset to its zero value (`Instructions = nil`) stores `NULL` or the column's database default when created. -->
+ゼロ値（`Instructions = nil`）にリセットしたフィールドには、作成時に `NULL` またはそのカラムのデータベースのデフォルト値が格納されます。
 
 <a name="updating-models"></a>
 <!-- ## Updating models -->
@@ -1167,16 +1217,16 @@ err := model.Save(r, &post)
 <!-- ### Incrementing a column -->
 ### Incrementing a column
 
-<!-- To atomically adjust a numeric counter (such as a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value: -->
-同時実行でも更新を失わず、投稿の投票数などの数値カウンタを原子的に調整するには、`model.Increment` または `model.Decrement` を使ってください。どちらもSQLで実行し（`votes = votes + 1`）、`updated_at` を更新し、[hooks](#hooks) と [events](#events) を実行して、保存された値を構造体へ反映します。
+<!-- To atomically adjust a numeric counter (like a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value: -->
+同時実行時に更新が失われることなく、数値カウンター（投稿の投票数など）をアトミックに調整するには、`model.Increment` または `model.Decrement` を使用します。どちらも SQL（`votes = votes + 1`）で実行され、`updated_at` をリフレッシュし、[hooks](#hooks) と [events](#events) を実行して、保存された値で構造体を更新します。
 
 ```go
 err := model.Increment(r, &post, "votes", 1)
 err = model.Decrement(r, &post, "votes", 1)
 ```
 
-<!-- For other SQL expressions, pass `db.Raw` to `model.Update`, such as `db.Values{"rating": db.Raw("rating * ?", 1.1)}`. -->
-ほかのSQL式には、`db.Values{"rating": db.Raw("rating * ?", 1.1)}` のように `model.Update` へ `db.Raw` を渡してください。
+<!-- For other SQL expressions, pass `db.Raw` to `model.Update`: `db.Values{"rating": db.Raw("rating * ?", 1.1)}`. -->
+その他の SQL 式については、`db.Raw` を `model.Update` に渡します: `db.Values{"rating": db.Raw("rating * ?", 1.1)}`。
 
 <a name="updating-many-rows"></a>
 <!-- ### Updating many rows -->
@@ -1334,11 +1384,11 @@ type User struct {
 }
 ```
 
-<!-- Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names such as `json:"createdAt"`. -->
-未取得の [relationships](model-relationships.md#serializing-relationships) やゼロ値を省く `omitzero`、`json:"createdAt"` のようなカスタムフィールド名など、標準の `json` タグオプションを通常どおり使えます。
+<!-- Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names like `json:"createdAt"`. -->
+標準の `json` タグオプションは通常どおり機能し、`omitzero`（未読み込みの [relationships](model-relationships.md#serializing-relationships) とゼロ値を省略）や、`json:"createdAt"` のようなカスタムフィールド名も使用できます。
 
 <!-- When an endpoint needs a different JSON shape than your model, define a dedicated response struct and return it with `web.JSON`: -->
-エンドポイントにモデルとは異なるJSONの形が必要な場合は、専用のレスポンス構造体を定義し、`web.JSON` で返してください。
+エンドポイントでモデルとは異なる JSON 構造が必要な場合は、専用のレスポンス構造体を定義し、`web.JSON` で返します:
 
 ```go
 type PublicProfile struct {
@@ -1417,10 +1467,17 @@ func slug(title string) string {
 }
 ```
 
-| フック | 受け取る値 | 実行時点 |
+<!--
+| Hook | Receives | Runs |
 | --- | --- | --- |
-| `Creating(ctx)` | 挿入予定のモデル | 挿入前。フックによる変更も書き込みます |
-| `Updating(ctx, values)` | 現在のモデルと書き込む `db.Values` | 更新前。`values` の変更を書き込みます |
+| `Creating(ctx)` | The model about to be inserted | Before an insert; the insert writes any changes the hook makes |
+| `Updating(ctx, values)` | The current model and the `db.Values` being written | Before an update; the update writes any changes made to `values` |
+| `Deleting(ctx)` | The model | Before a delete |
+-->
+| フック | 受け取るもの | 実行タイミング |
+| --- | --- | --- |
+| `Creating(ctx)` | 挿入される直前のモデル | 挿入前。フックが行った変更はすべて挿入時に書き込まれます |
+| `Updating(ctx, values)` | 現在のモデルと書き込み対象の `db.Values` | 更新前。更新時に `values` に加えられた変更が書き込まれます |
 | `Deleting(ctx)` | モデル | 削除前 |
 
 <!-- During `Updating`, the model still holds its previous values while `values` contains the incoming changes (or every column for `model.Save`), so read updated fields from `values`. -->
@@ -1433,8 +1490,8 @@ func slug(title string) string {
 <!-- ## Events -->
 ## Events
 
-<!-- After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers, such as sending a welcome email whenever a new user signs up: -->
-単一モデルへの各書き込み後、Laravelは `model.Created[M]`、`model.Updated[M]`、`model.Deleted[M]` の [event](events.md) をディスパッチします。新規ユーザー登録時のウェルカムメール送信など、付随する処理をハンドラに結び付けずモデル書き込みへ反応するには、リスナを登録してください。
+<!-- After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers (for example, sending a welcome email whenever a new user signs up): -->
+単一モデルへの書き込みが行われるたびに、Laravel は `model.Created[M]`、`model.Updated[M]`、または `model.Deleted[M]` の [event](events.md) をディスパッチします。ハンドラーに副作用を結び付けずにモデルへの書き込みに反応するには、リスナーを登録します（たとえば、新しいユーザーが登録するたびにウェルカムメールを送信する場合など）:
 
 ```go
 // listeners/send_welcome_email.go
@@ -1488,8 +1545,8 @@ func NotifyPreviousEmail(ctx context.Context, e model.Updated[models.User]) erro
 <!-- ### Muting events -->
 ### Muting events
 
-<!-- To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields such as slugs are still populated: -->
-ウェルカムメールを送るべきでない [seeder](seeding.md) などで、モデルイベントをディスパッチせず書き込むには、`event.Muted(ctx)` を渡してください。モデルフックは実行されるため、スラッグなどの派生フィールドは引き続き設定されます。
+<!-- To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields like slugs are still populated: -->
+モデルイベントをディスパッチせずに書き込みを行うには（たとえば、ウェルカムメールを送信すべきでない [seeder](seeding.md) 内など）、`event.Muted(ctx)` を渡します。モデルフックは引き続き実行されるため、スラッグなどの派生フィールドにも引き続き値が設定されます:
 
 ```go
 // database/seeders/users.go
@@ -1521,14 +1578,24 @@ func users(ctx context.Context) error {
 <!-- Hooks and events run only for writes that operate on model instances. Bulk query writes, `model.Upsert`, and `model.InsertMany` modify rows directly in SQL without hydrating models, so they skip both: -->
 フックとイベントは、モデルインスタンスを操作する書き込みでのみ実行されます。一括クエリ書き込み、`model.Upsert`、`model.InsertMany` はモデルの実体を作らずSQLで行を直接変更するため、両方をスキップします。
 
+<!--
+| Write | Hook | Event |
+| --- | --- | --- |
+| `model.Create`, `model.CreateMany`, `model.CreateRelated`, and `model.CreateManyRelated` | `Creating` | `Created` |
+| `model.FirstOrCreate` | `Creating` on insert | `Created` on insert |
+| `model.UpdateOrCreate` | `Creating` on insert, `Updating` on update | `Created` on insert, `Updated` on update |
+| `model.Update`, `model.Save`, `model.Increment`, and `model.Decrement` | `Updating` | `Updated` |
+| `model.Delete` and `model.Destroy` | `Deleting` | `Deleted` for each model |
+| `model.Upsert`, `model.InsertMany`, and `Update` / `Delete` on a query | None | None |
+-->
 | 書き込み | フック | イベント |
 | --- | --- | --- |
-| `model.Create`、`model.CreateMany`、`model.CreateRelated`、`model.CreateManyRelated` | `Creating` | `Created` |
+| `model.Create`、`model.CreateMany`、`model.CreateRelated`、および`model.CreateManyRelated` | `Creating` | `Created` |
 | `model.FirstOrCreate` | 挿入時に `Creating` | 挿入時に `Created` |
-| `model.UpdateOrCreate` | 挿入時に `Creating`、更新時に `Updating` | 挿入時に `Created`、更新時に `Updated` |
-| `model.Update`、`model.Save`、`model.Increment`、`model.Decrement` | `Updating` | `Updated` |
-| `model.Delete`、`model.Destroy` | `Deleting` | 各モデルに `Deleted` |
-| `model.Upsert`、`model.InsertMany`、クエリの `Update` / `Delete` | なし | なし |
+| `model.UpdateOrCreate` | 挿入時は `Creating`、更新時は `Updating` | 挿入時は `Created`、更新時は `Updated` |
+| `model.Update`、`model.Save`、`model.Increment`、および`model.Decrement` | `Updating` | `Updated` |
+| `model.Delete` と `model.Destroy` | `Deleting` | 各モデルに対して `Deleted` |
+| クエリに対する `model.Upsert`、`model.InsertMany`、および `Update` / `Delete` | なし | なし |
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -1550,5 +1617,5 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-<!-- Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (such as `post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions). -->
-自動増分シーケンスはテストをまたいで増え続けるため、`1` のような固定値ではなく、`post.ID` などファクトリが返したIDを使って検証してください。データベースアサーション、テストデータベースのリフレッシュとシーディング、モデルイベントのテストについては、テストガイドの [database assertions](testing.md#database-assertions) を参照してください。
+<!-- Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (`post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions). -->
+自動インクリメントのシーケンスはテストをまたいで増加し続けるため、`1`のようなハードコードされた数値ではなく、ファクトリが返す ID（`post.ID`）を使ってアサーションを行ってください。データベースのアサーション、テスト用データベースのリフレッシュとシーディング、モデルイベントのテストについて詳しくは、テストガイドの[database assertions](testing.md#database-assertions)のセクションを参照してください。

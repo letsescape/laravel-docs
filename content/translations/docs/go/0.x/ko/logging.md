@@ -41,16 +41,26 @@ LOG_LEVEL=info
 ```
 
 <!-- Laravel reads these environment variables when configuring logging: -->
-Laravel은 로깅을 설정할 때 다음 환경 변수를 읽습니다:
+Laravel은 로깅을 구성할 때 다음 환경 변수를 읽습니다:
 
-| 변수 | 설정 대상 | 기본값 |
+<!--
+| Variable | What it sets | Default |
 | --- | --- | --- |
-| `LOG_LEVEL` | 기록할 메시지의 [level](#log-levels). 필요하면 `info,sms=debug`처럼 패키지별로 재정의 | `info` |
+| `LOG_LEVEL` | The [level](#log-levels) of messages to write, with optional per-package overrides like `info,sms=debug` | `info` |
+| `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | A [channel's own format](#channel-levels-and-formats) | `LOG_FORMAT` |
+| `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
+-->
+| 변수 | 설정 항목 | 기본값 |
+| --- | --- | --- |
+| `LOG_LEVEL` | 기록할 메시지의 [level](#log-levels). `info,sms=debug`와 같은 패키지별 재정의를 선택적으로 지정할 수 있음 | `info` |
 | `LOG_FORMAT` | [format](#formats): `text` 또는 `json` | `text` |
-| `LOG_CHANNEL` | `stderr,daily` 등 기록 대상 [channels](#channels) | `stderr` |
-| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) 설정 | `LOG_LEVEL` |
-| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | [channel's own format](#channel-levels-and-formats) 설정 | `LOG_FORMAT` |
-| `LOG_DAILY_DAYS` | `daily` 채널의 파일 보관 일수. `0`이면 모두 보관 | `14` |
+| `LOG_CHANNEL` | 로그를 기록할 [channels](#channels)(예: `stderr,daily`) | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | [channel's own format](#channel-levels-and-formats) | `LOG_FORMAT` |
+| `LOG_DAILY_DAYS` | `daily` 채널에서 파일을 보관할 일수. 모든 파일을 보관하려면 `0` | `14` |
 
 <a name="log-levels"></a>
 <!-- ### Log levels -->
@@ -105,13 +115,20 @@ LOG_FORMAT=json
 ### Channels
 
 <!-- Channels control where Laravel writes your logs: -->
-채널은 Laravel이 로그를 기록할 위치를 결정합니다:
+채널은 Laravel이 로그를 기록할 위치를 제어합니다:
 
+<!--
+| Channel | Destination |
+| --- | --- |
+| `stderr` | Standard error, where process managers and containers collect logs. The default. |
+| `stdout` | Standard output. |
+| `daily` | A file for each day in `storage/logs` (like `laravel-2026-11-12.log`). |
+-->
 | 채널 | 대상 |
 | --- | --- |
-| `stderr` | 프로세스 관리자와 컨테이너가 로그를 수집하는 표준 오류. 기본값입니다. |
+| `stderr` | 프로세스 관리자와 컨테이너가 로그를 수집하는 표준 오류. 기본값. |
 | `stdout` | 표준 출력. |
-| `daily` | `laravel-2026-11-12.log`처럼 `storage/logs`에 저장하는 일별 파일. |
+| `daily` | `storage/logs`에 날짜별로 생성되는 파일(예: `laravel-2026-11-12.log`). |
 
 <!-- To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`. -->
 여러 채널에 동시에 기록하려면 `LOG_CHANNEL`에서 채널 이름을 쉼표로 구분하세요.
@@ -155,8 +172,8 @@ slog.WarnContext(ctx, "The mail provider is slow.")
 slog.ErrorContext(ctx, "The welcome email couldn't be sent.")
 ```
 
-<!-- Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context, such as with `slog.Info`, doesn't carry it, so always use the functions whose names end in `Context`. -->
-핸들러에서는 요청 `r`을 컨텍스트로 전달하고, 그 외의 코드에서는 전달받은 `ctx`를 사용하세요. 그러면 각 메시지에 활성 요청, 명령어 또는 잡의 [context](#request-context)가 자동으로 포함되므로 요청 ID를 직접 기록할 필요가 없습니다. `slog.Info`처럼 컨텍스트 없이 기록한 메시지에는 이 정보가 없으므로 항상 이름이 `Context`로 끝나는 함수를 사용하세요.
+<!-- Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context (with `slog.Info`, for example) doesn't carry it, so always use the functions whose names end in `Context`. -->
+핸들러에서는 요청 `r`을 컨텍스트로 전달하고, 그 외의 모든 곳에서는 코드가 전달받은 `ctx`을 전달하세요. 그러면 각 메시지에 현재 활성 요청, 명령 또는 작업의 [context](#request-context)이 자동으로 포함되므로 요청 ID를 직접 기록할 필요가 없습니다. 컨텍스트 없이 기록한 메시지(예: `slog.Info` 사용)에는 이 값이 포함되지 않으므로 항상 이름이 `Context`로 끝나는 함수를 사용하세요.
 
 <a name="structured-fields"></a>
 <!-- ### Structured fields -->
@@ -202,8 +219,8 @@ func Store(r *web.Request) *web.Response {
 time=2026-11-10T03:53:15.478Z level=INFO msg="Order placed." order=1042 total=4999 request_id=ab42b08da41e7b2ddd21a1bf552b06d7
 ```
 
-<!-- To nest several fields that belong together under one key, such as a customer's ID and email address, use `slog.Group`. In `text` format, the group's name prefixes each of its keys, as in `customer.id=7`: -->
-고객 ID와 이메일 주소처럼 관련된 여러 필드를 하나의 키 아래에 중첩하려면 `slog.Group`을 사용하세요. `text` 형식에서는 `customer.id=7`처럼 그룹 이름이 각 키의 접두사로 붙습니다:
+<!-- To nest several fields that belong together under one key (like a customer's ID and email address), use `slog.Group`. In `text` format, the group's name prefixes each of its keys (`customer.id=7`): -->
+고객의 ID와 이메일 주소처럼 서로 관련된 여러 필드를 하나의 키 아래에 중첩하려면 `slog.Group`을 사용하세요. `text` 형식에서는 그룹 이름이 각 키의 접두사로 붙습니다(`customer.id=7`):
 
 ```go
 slog.InfoContext(r, "Order placed.",
@@ -239,8 +256,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- In code that receives only a context, such as a service your handler calls, use `web.RequestID(ctx)` instead. -->
-핸들러가 호출하는 서비스처럼 컨텍스트만 받는 코드에서는 대신 `web.RequestID(ctx)`를 사용하세요.
+<!-- In code that receives only a context, like a service your handler calls, use `web.RequestID(ctx)` instead. -->
+핸들러가 호출하는 서비스처럼 컨텍스트만 전달받는 코드에서는 대신 `web.RequestID(ctx)`을 사용하세요.
 
 <a name="command-context"></a>
 <!-- ### Commands, jobs, and scheduled tasks -->
@@ -260,8 +277,8 @@ time=2026-11-10T04:00:00.112Z level=INFO msg="Generating the monthly report." co
 <!-- ### Adding context -->
 ### Adding context
 
-<!-- Sometimes every log line written during a request should include shared information, such as the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it: -->
-멀티 테넌트 애플리케이션의 현재 테넌트처럼, 요청 중 기록하는 모든 로그 줄에 공통 정보를 포함해야 할 때가 있습니다. Laravel의 `log` 패키지에 있는 `log.With`로 요청 컨텍스트에 값을 추가하면, 이후 해당 컨텍스트로 기록하는 모든 줄에 자동으로 붙습니다. 이 정보는 [middleware](middleware.md)에서 추가하기 좋습니다:
+<!-- Sometimes every log line written during a request should include shared information, like the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it: -->
+멀티테넌트 애플리케이션의 현재 테넌트처럼, 요청 처리 중 기록되는 모든 로그 줄에 공통 정보를 포함해야 할 때가 있습니다. Laravel의 `log` 패키지에 있는 `log.With`으로 요청 컨텍스트에 추가한 값은 이후 해당 컨텍스트로 기록되는 모든 로그 줄에 자동으로 첨부됩니다. [middleware](middleware.md)에서 이 정보를 추가하면 좋습니다:
 
 ```go
 package middleware
@@ -302,11 +319,11 @@ time=2026-11-10T03:53:15.478Z level=ERROR msg="charge declined" method=POST path
 time=2026-11-10T03:54:02.031Z level=ERROR msg="panic: runtime error: index out of range [3] with length 3" method=GET path=/reports location=/srv/app/handlers/reports/reports.go:27 type=*web.PanicError stack="goroutine 34 [running]:\n…" request_id=0b7e2d4c9a1f4e6b8d3c5a7f9e1b2d4c
 ```
 
-<!-- The error handler only logs `5xx` failures. Client errors such as a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors). -->
-오류 핸들러는 `5xx` 실패만 기록합니다. `404`나 유효성 검증 실패 같은 클라이언트 오류는 예상된 결과이므로 `error` 로그 줄을 생성하지 않습니다. 특정 서버 오류도 로그에서 제외하려면 [ignore it](errors.md#ignoring-errors)을 적용하세요.
+<!-- The error handler only logs `5xx` failures. Client errors like a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors). -->
+오류 핸들러는 `5xx` 실패만 기록합니다. `404`이나 유효성 검사 실패 같은 클라이언트 오류는 예상되는 결과이므로 `error` 로그 줄을 생성하지 않습니다. 특정 서버 오류도 로그에서 제외하려면 [ignore it](errors.md#ignoring-errors).
 
 <!-- When you handle an error and carry on, report it rather than logging it yourself. Call [`r.Report`](errors.md#reporting-and-carrying-on) in a handler, or `laravel.Report(ctx, err)` in other code, and Laravel logs the error and passes it to your error tracker. -->
-오류를 처리하고 계속 실행할 때는 직접 로그를 남기지 말고 오류를 보고하세요. 핸들러에서는 [`r.Report`](errors.md#reporting-and-carrying-on)를, 다른 코드에서는 `laravel.Report(ctx, err)`를 호출하면 Laravel이 오류를 기록하고 오류 추적기로 전달합니다.
+오류를 처리하고 계속 진행할 때는 직접 로그를 기록하는 대신 오류를 보고하세요. 핸들러에서는 [`r.Report`](errors.md#reporting-and-carrying-on)을, 다른 코드에서는 `laravel.Report(ctx, err)`을 호출하면 Laravel이 오류를 기록하고 오류 추적기로 전달합니다.
 
 <a name="framework-log-lines"></a>
 <!-- ## Framework log lines -->
@@ -319,19 +336,34 @@ Laravel은 자체 동작도 로깅합니다. 대부분의 줄은 `debug` 수준�
 LOG_LEVEL=debug
 ```
 
-| 메시지 | 수준 | 기록 대상 |
+<!--
+| Message | Level | What it logs |
 | --- | --- | --- |
-| `GET /users/7 200` 같은 메서드, 경로, 상태 | 로컬에서는 `info`, 그 외에는 `debug` | `status`와 `duration_ms`를 포함한 각 완료된 요청. [health route](routing.md#the-health-route) 요청은 항상 `debug`로 기록합니다. |
-| `command finished` | `debug` | `exit_code`와 `duration_ms`를 포함한 각 완료된 [console command](console.md) |
-| 잡 또는 작업의 오류 | `error` | `attempt`를 포함한 [queued job](queues.md)의 각 실패한 시도와 각 실패한 [scheduled task](scheduling.md) |
-| `a workflow step failed and will be tried again` | `warning` | `workflow`, `workflow_run`, `step`, `attempt`, `error`를 포함한 재시도 예정 [workflow](workflows.md) 단계의 각 실패 시도 |
-| `GET https://api.example.com/rates 200` 같은 메서드, URL, 상태 | `debug` | `status` 또는 `error`와 `duration_ms`를 포함한 각 완료된 [outgoing request](http-client.md#logging) |
-| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging)가 읽거나 쓰거나 제거하는 각 키 |
-| `mail sent` | `debug` | `mailer`, `id`, `mailable`을 포함한 [mailer](mail.md#tracing-and-logging)가 발송한 각 이메일 |
-| `SMS sent` | `debug` | `sender`와 `id`를 포함한 [SMS](sms.md) 발신자가 보낸 각 문자 메시지 |
-| `Slack message posted` | `debug` | `route`를 포함한 게시된 각 [Slack](slack.md) 메시지 |
-| `process finished` | `debug` | `program`, `exit_code`, `duration_ms`를 포함한 애플리케이션이 실행하는 각 [process](processes.md) |
-| `query` | `debug` | `sql`과 `duration_ms`를 포함한 각 [database](database.md#logging-queries) 구문 |
+| The method, path, and status (for example, `GET /users/7 200`) | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms`. Requests to the [health route](routing.md#the-health-route) always log at `debug`. |
+| `command finished` | `debug` | Each completed [console command](console.md), including `exit_code` and `duration_ms` |
+| The job's or task's error | `error` | Each failed attempt of a [queued job](queues.md), including `attempt`, and each failed [scheduled task](scheduling.md) |
+| `a workflow step failed and will be tried again` | `warning` | Each failed [workflow](workflows.md) step attempt that will be retried, including `workflow`, `workflow_run`, `step`, `attempt`, and `error` |
+| The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
+| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
+| `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
+| `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
+| `Slack message posted` | `debug` | Each [Slack](slack.md) message posted, including `route` |
+| `process finished` | `debug` | Each [process](processes.md) your application runs, including `program`, `exit_code`, and `duration_ms` |
+| `query` | `debug` | Each [database](database.md#logging-queries) statement, including `sql` and `duration_ms` |
+-->
+| 메시지 | 수준 | 기록하는 내용 |
+| --- | --- | --- |
+| 메서드, 경로 및 상태(예: `GET /users/7 200`) | 로컬에서는 `info`, 그 외에는 `debug` | `status` 및 `duration_ms`를 포함한 각 완료된 요청. [health route](routing.md#the-health-route)에 대한 요청은 항상 `debug` 수준으로 기록됩니다. |
+| `command finished` | `debug` | `exit_code` 및 `duration_ms`을 포함한 완료된 각 [console command](console.md) |
+| 작업 또는 태스크의 오류 | `error` | `attempt`을 포함한 [queued job](queues.md)의 각 실패한 시도와 실패한 각 [scheduled task](scheduling.md) |
+| `a workflow step failed and will be tried again` | `warning` | 재시도 예정인 각 실패한 [workflow](workflows.md) 단계 시도. `workflow`, `workflow_run`, `step`, `attempt`, `error` 포함 |
+| 메서드, URL 및 상태(예: `GET https://api.example.com/rates 200`) | `debug` | `status` 또는 `error` 및 `duration_ms`를 포함한 완료된 각 [outgoing request](http-client.md#logging) |
+| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging)이 읽거나 쓰거나 제거하는 각 키 |
+| `mail sent` | `debug` | [mailer](mail.md#tracing-and-logging)에서 보낸 각 이메일. `mailer`, `id`, `mailable` 포함 |
+| `SMS sent` | `debug` | [SMS](sms.md) 발신자가 보낸 각 텍스트 메시지(`sender` 및 `id` 포함) |
+| `Slack message posted` | `debug` | 게시된 각 [Slack](slack.md) 메시지(`route` 포함) |
+| `process finished` | `debug` | `program`, `exit_code`, `duration_ms`을(를) 포함하여 애플리케이션이 실행하는 각 [process](processes.md) |
+| `query` | `debug` | `sql` 및 `duration_ms`을 포함한 각 [database](database.md#logging-queries) 문 |
 
 <!-- While you develop, with `APP_ENV=local` and the `text` format, Laravel shortens the request lines on standard error and standard output to the method, status, path, and duration. The daily files keep every field: -->
 개발 중 `APP_ENV=local`과 `text` 형식을 사용하면 Laravel은 표준 오류와 표준 출력의 요청 로그 줄을 메서드, 상태, 경로, 소요 시간으로 줄여 표시합니다. 일별 파일에는 모든 필드를 유지합니다:
@@ -426,11 +458,11 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 }
 ```
 
-<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty, as in development and tests, Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
-Sentry는 `services.New`가 아닌 `LogHandler`에서 초기화하세요. Laravel은 서비스보다 먼저 로거를 구성하며, Sentry 핸들러는 핸들러 생성 시점에 존재하는 클라이언트를 통해 전송합니다. 함수는 `.env` 파일의 값을 받으므로 `SENTRY_DSN`도 이 파일에서 읽습니다. 개발 및 테스트 환경처럼 `SENTRY_DSN`이 비어 있으면 Sentry는 아무것도 전송하지 않습니다. 유효하지 않은 `SENTRY_DSN`을 지정하면 애플리케이션이 시작되지 않습니다.
+<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
+Sentry는 `services.New` 대신 `LogHandler`에서 초기화하세요. Laravel은 서비스보다 먼저 로거를 생성하며, Sentry 핸들러는 핸들러가 생성될 때 존재하는 클라이언트를 통해 전송합니다. 이 함수는 `.env` 파일의 값을 전달받으므로 `SENTRY_DSN`는 해당 파일에서 읽습니다. `SENTRY_DSN`가 비어 있으면(예: 개발 및 테스트 환경) Sentry는 아무것도 전송하지 않으며, `SENTRY_DSN`가 유효하지 않으면 애플리케이션이 시작되지 않습니다.
 
 <!-- Because the error handler logs every server failure at the `error` level, failures arrive in Sentry as log lines alongside errors you log yourself. Wrapping Sentry's handler with `web.LogHandler` gives each line the request ID, the job or task, and the [values you added to the request context](#adding-context). -->
-오류 핸들러가 모든 서버 실패를 `error` 수준으로 기록하므로, 실패는 직접 기록한 오류와 함께 로그 줄로 Sentry에 도착합니다. Sentry 핸들러를 `web.LogHandler`로 감싸면 각 줄에 요청 ID, 잡 또는 작업, [values you added to the request context](#adding-context)가 포함됩니다.
+오류 핸들러가 모든 서버 실패를 `error` 수준으로 기록하므로, 실패는 직접 기록한 오류와 함께 로그 줄로 Sentry에 전달됩니다. Sentry 핸들러를 `web.LogHandler`로 감싸면 각 로그 줄에 요청 ID, 작업 또는 태스크, 그리고 [values you added to the request context](#adding-context)가 포함됩니다.
 
 <!-- To also open a Sentry issue with a stack for each server error, send the error from your [report hook](errors.md#reporting-errors). Laravel calls the hook with each server error that a request, `r.Report`, or `laravel.Report` reports, and with the error that fails a command, a queued job, or a scheduled task. This hook tags the error with the request's ID and the values you added to the request's context: -->
 각 서버 오류에 대해 스택이 포함된 Sentry 이슈도 생성하려면 [report hook](errors.md#reporting-errors)에서 오류를 보내세요. Laravel은 요청, `r.Report`, `laravel.Report`가 보고한 각 서버 오류와 명령어, 큐에 넣은 잡, 예약 작업을 실패하게 한 오류로 이 훅을 호출합니다. 다음 훅은 오류에 요청 ID와 요청 컨텍스트에 추가한 값을 태그합니다:

@@ -70,11 +70,18 @@ Laravel は URL スキームの `postgres://`、`mysql://`、`mariadb://`、`sql
 laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite"] }
 ```
 
-| 機能 | データベース |
+<!--
+| Feature | Databases |
 | --- | --- |
 | `database-postgres` | PostgreSQL |
-| `database-mysql` | MySQL と MariaDB |
+| `database-mysql` | MySQL and MariaDB |
 | `database-sqlite` | SQLite |
+-->
+| フィーチャー | データベース |
+| --- | --- |
+| `database-postgres` | ポストグレスキューエル |
+| `database-mysql` | MySQL と MariaDB |
+| `database-sqlite` | エスキューライト |
 
 <!-- Without a driver feature, the `laravel::db` module doesn't exist, and the database session, cache, and queue drivers can't run. -->
 ドライバ機能がなければ `laravel::db` モジュールは存在せず、データベースのセッション、キャッシュ、キュードライバも動作しません。
@@ -133,11 +140,11 @@ fn database(env: &Env) -> Database {
 DB_MAX_CONNECTIONS=20
 ```
 
-<!-- For additional connections, chain `max_connections` on `ConnectionConfig`, as shown on `reporting` above. Queries wait up to 30 seconds to acquire a connection from the pool before returning an error. To adjust pool timeouts, call `acquire_timeout`, `idle_timeout`, or `max_lifetime` on `ConnectionConfig`, such as `.acquire_timeout(5.seconds())`. -->
-追加接続は上の `reporting` のように `ConnectionConfig` へ `max_connections` をチェーンします。クエリは接続取得を最大 30 秒待ち、その後エラーを返します。調整には `.acquire_timeout(5.seconds())` のように `ConnectionConfig` の `acquire_timeout`、`idle_timeout`、`max_lifetime` を呼びます。
+<!-- For additional connections, chain `max_connections` on `ConnectionConfig`, as shown on `reporting` above. Queries wait up to 30 seconds to acquire a connection from the pool before returning an error. To adjust pool timeouts, call `acquire_timeout`, `idle_timeout`, or `max_lifetime` on `ConnectionConfig` (for example, `.acquire_timeout(5.seconds())`). -->
+追加の接続では、上記の `reporting` で示したように、`ConnectionConfig` に `max_connections` をチェーンします。クエリは、プールから接続を取得するために最大 30 秒待機してから、エラーを返します。プールのタイムアウトを調整するには、`ConnectionConfig` で `acquire_timeout`、`idle_timeout`、または `max_lifetime` を呼び出します（例：`.acquire_timeout(5.seconds())`）。
 
 <!-- Laravel opens connection pools lazily on the first query, so an unreachable database does not prevent your application from booting unless your own boot hooks query it. -->
-Laravel は初回クエリでプールを遅延開設するため、独自の起動フックで問い合わせない限り、接続不能でも起動を妨げません。
+Laravel は最初のクエリ時に接続プールを遅延して開くため、独自の起動フックでデータベースにクエリを実行しない限り、データベースに到達できなくてもアプリケーションの起動は妨げられません。
 
 <!-- To run a query on a named connection, see [Using multiple connections](#driver-neutral-connections). -->
 名前付き接続での実行は [Using multiple connections](#driver-neutral-connections) を参照してください。
@@ -169,8 +176,12 @@ database.add_connection(
 <!-- When customizing a column with `.precision(n)` in a migration, give it at least the connection's precision. A column with less precision than its connection causes the database to round incoming values instead of truncating them, while a column with higher precision still only receives values truncated to the connection's precision. -->
 マイグレーションで `.precision(n)` を指定する場合は、接続以上の精度にしてください。低いとデータベースが切り捨てず丸め、高くても接続の精度に切り捨てた値しか受け取りません。
 
+<!--
 > [!NOTE]
-> マイグレーション済みのアプリで `DB_TIME_PRECISION` を変える場合は、`.precision(n).change()` で既存の時刻カラムを更新するマイグレーションを追加してください。
+> If you change `DB_TIME_PRECISION` in an application that has already run migrations, write a new migration to update your existing time columns with `.precision(n).change()`.
+-->
+> [!NOTE]
+> すでにマイグレーションを実行したアプリケーションで `DB_TIME_PRECISION` を変更する場合は、`.precision(n).change()` を使って既存の時刻カラムを更新する新しいマイグレーションを作成してください。
 
 <a name="typed-options-and-session-policy"></a>
 <!-- ### Driver options -->
@@ -253,8 +264,8 @@ for user in users {
 }
 ```
 
-<!-- Most of the time you'll want rows as structs instead, as [Mapping rows to structs](#mapping-rows-to-structs) shows. When a query returns a single value, such as a count, `scalar` returns it directly. It returns `None` when there's no row: -->
-多くの場合は [Mapping rows to structs](#mapping-rows-to-structs) のように構造体が便利です。件数など単一値のクエリには `scalar` を使い、行がなければ `None` が返ります。
+<!-- Most of the time you'll want rows as structs instead, as [Mapping rows to structs](#mapping-rows-to-structs) shows. When a query returns a single value (like a count), `scalar` returns it directly. It returns `None` when there's no row: -->
+ほとんどの場合、[Mapping rows to structs](#mapping-rows-to-structs) で示すように、行を構造体として取得したいでしょう。クエリが単一の値（件数など）を返す場合、`scalar` はその値を直接返します。行がない場合は `None` を返します。
 
 ```rust
 let count = db::query!("SELECT COUNT(*) FROM users").scalar::<i64>().await?.unwrap_or(0);
@@ -302,8 +313,8 @@ let updated = db::query!("UPDATE users SET votes = 100 WHERE name = {name}")
 let deleted = db::query!("DELETE FROM users WHERE votes < 10").delete().await?;
 ```
 
-<!-- To get the new row's ID back, see [Returning inserted IDs and rows](#typed-and-bulk-returning-writes). For statements that return nothing, such as `DROP TABLE`, use `statement`: -->
-新規行の ID 取得は [Returning inserted IDs and rows](#typed-and-bulk-returning-writes) を参照してください。`DROP TABLE` など戻り値のない文には `statement` を使います。
+<!-- To get the new row's ID back, see [Returning inserted IDs and rows](#typed-and-bulk-returning-writes). For statements that return nothing (like `DROP TABLE`), use `statement`: -->
+新しい行の ID を取得するには、[Returning inserted IDs and rows](#typed-and-bulk-returning-writes) を参照してください。何も返さない文（`DROP TABLE` など）には、`statement` を使用します。
 
 ```rust
 db::query!("DROP TABLE users").statement().await?;
@@ -325,11 +336,11 @@ db::query!(
 <!-- ### Binding values -->
 ### Binding values
 
-<!-- A capture may name a variable or a field, such as `{email}`, `{user.id}`, or `{form.address.city}`. The macro borrows each one, so you can keep using your variables afterward. It accepts only names and fields, so compute anything else, such as a method call, into a variable first. -->
-キャプチャは `{email}`、`{user.id}`、`{form.address.city}` のような変数やフィールドです。借用するため後でも使えます。名前とフィールドしか許容しないため、メソッド呼び出しなどは先に変数へ計算してください。
+<!-- A capture may name a variable or a field (`{email}`, `{user.id}`, or `{form.address.city}`). The macro borrows each one, so you can keep using your variables afterward. It accepts only names and fields, so compute anything else (like a method call) into a variable first. -->
+キャプチャには変数名またはフィールド（`{email}`、`{user.id}`、または `{form.address.city}`）を指定できます。マクロはそれぞれを借用するため、その後も変数を使い続けることができます。受け付けるのは名前とフィールドのみなので、それ以外のもの（メソッド呼び出しなど）は、先に計算して変数に格納してください。
 
 <!-- To match against a list, spread a `Vec`, array, or slice with `{...name}`. It binds one parameter per item: -->
-リストと照合するには `{...name}` で `Vec`、配列、スライスを展開します。項目ごとに 1 パラメータをバインドします。
+リストと照合するには、`{...name}` を使って `Vec`、配列、またはスライスを展開します。各要素に対して 1 つのパラメータがバインドされます。
 
 ```rust
 use laravel::db;
@@ -494,14 +505,21 @@ let user = db::query!("UPDATE users SET name = {name} WHERE id = {id} RETURNING 
     .await?;
 ```
 
-| 文 | 最初の行 `Option<T>` | 全行 `Vec<T>` |
+<!--
+| Statement | First row, as `Option<T>` | Every row, as `Vec<T>` |
+| --- | --- | --- |
+| `INSERT` | `insert_returning_as` | `insert_returning_all_as` |
+| `UPDATE` | `update_returning_as` | `update_returning_all_as` |
+| `DELETE` | `delete_returning_as` | `delete_returning_all_as` |
+-->
+| ステートメント | 最初の行（`Option<T>`） | すべての行（`Vec<T>`） |
 | --- | --- | --- |
 | `INSERT` | `insert_returning_as` | `insert_returning_all_as` |
 | `UPDATE` | `update_returning_as` | `update_returning_all_as` |
 | `DELETE` | `delete_returning_as` | `delete_returning_all_as` |
 
-<!-- Each method also has a raw variant without the `_as` suffix, such as `insert_returning` or `update_returning_all`, which returns `AnyRow` values you can read with `try_get`: -->
-各メソッドには `insert_returning` や `update_returning_all` のような `_as` なしの形式もあり、`try_get` で読む `AnyRow` を返します。
+<!-- Each method also has a raw variant without the `_as` suffix (`insert_returning` or `update_returning_all`), which returns `AnyRow` values you can read with `try_get`: -->
+各メソッドには、`_as` サフィックスのない raw バリアント（`insert_returning` または `update_returning_all`）もあり、`try_get` で読み取れる `AnyRow` 値を返します。
 
 ```rust
 if let Some(row) = db::query!(
@@ -580,8 +598,8 @@ db::query!("UPDATE posts SET status = {status} WHERE id = {id}")
     .await?;
 ```
 
-<!-- This stores `pending_review`. Reading a string that matches no variant returns an error. For enums whose variants hold data, derive `db::Json` instead and store them in a JSON column such as `table.json("payment_method")` or `table.jsonb("payment_method")`: -->
-これは `pending_review` を保存します。一致するバリアントがない文字列はエラーです。データを持つ列挙型は `db::Json` を導出し、`table.json("payment_method")` や `table.jsonb("payment_method")` の JSON カラムに保存します。
+<!-- This stores `pending_review`. Reading a string that matches no variant returns an error. For enums whose variants hold data, derive `db::Json` instead and store them in a JSON column (`table.json("payment_method")` or `table.jsonb("payment_method")`): -->
+これにより `pending_review` が保存されます。どのバリアントにも一致しない文字列を読み取ると、エラーが返されます。バリアントがデータを保持する列挙型では、代わりに `db::Json` を derive し、JSON カラム（`table.json("payment_method")` または `table.jsonb("payment_method")`）に保存します。
 
 ```rust
 use laravel::db;
@@ -650,12 +668,20 @@ let order = db::query!("SELECT ships_on, paid_at FROM orders WHERE id = {id}")
 let paid_at: Option<Timestamp> = order.try_get("paid_at")?;
 ```
 
-| Rust の型 | 保持する値 | PostgreSQL | MySQL | SQLite |
+<!--
+| Rust type | What it holds | PostgreSQL | MySQL | SQLite |
+| --- | --- | --- | --- | --- |
+| `time::civil::Date` | A calendar date | `DATE` | `DATE` | Text |
+| `time::civil::Time` | A time of day | `TIME` | `TIME` | Text |
+| `time::civil::DateTime` | A date and time, without a timezone | `TIMESTAMP` | `DATETIME` | Text |
+| `time::Timestamp` | An instant | `TIMESTAMPTZ` or `TIMESTAMP` | `TIMESTAMP` or `DATETIME` | Text |
+-->
+| Rustの型 | 格納する内容 | PostgreSQL | MySQL | SQLite |
 | --- | --- | --- | --- | --- |
 | `time::civil::Date` | 暦日 | `DATE` | `DATE` | テキスト |
-| `time::civil::Time` | 一日の時刻 | `TIME` | `TIME` | テキスト |
-| `time::civil::DateTime` | 時間帯なしの日時 | `TIMESTAMP` | `DATETIME` | テキスト |
-| `time::Timestamp` | 特定の瞬間 | `TIMESTAMPTZ` または `TIMESTAMP` | `TIMESTAMP` または `DATETIME` | テキスト |
+| `time::civil::Time` | 時刻 | `TIME` | `TIME` | テキスト |
+| `time::civil::DateTime` | タイムゾーンを含まない日付と時刻 | `TIMESTAMP` | `DATETIME` | テキスト |
+| `time::Timestamp` | ある瞬間 | `TIMESTAMPTZ` または `TIMESTAMP` | `TIMESTAMP` または `DATETIME` | テキスト |
 
 <!-- Laravel stores times in UTC, so a `Timestamp` field reads the schema builder's `timestamps()` columns on every database, even though some of those columns have no timezone. -->
 Laravel は UTC で保存するため、`Timestamp` は時間帯のないカラムも含め、全データベースの `timestamps()` を読み取れます。
@@ -689,18 +715,18 @@ let order = db::query!("SELECT total FROM orders WHERE id = {id}")
 let total: Decimal = order.try_get("total")?;
 ```
 
-<!-- `Decimal` supports standard arithmetic (`+`, `-`, `*`, `/`), comparisons, and rounding helpers such as `.round(2)` and `.with_scale(2)`. Borrow operands like `&subtotal + &tax` when you want to reuse them afterward. -->
-`Decimal` は算術（`+`、`-`、`*`、`/`）、比較、`.round(2)` や `.with_scale(2)` などに対応します。再利用する場合は `&subtotal + &tax` のようにオペランドを借用します。
+<!-- `Decimal` supports standard arithmetic (`+`, `-`, `*`, `/`), comparisons, and rounding helpers like `.round(2)` and `.with_scale(2)`. Borrow operands like `&subtotal + &tax` when you want to reuse them afterward. -->
+`Decimal` は、標準的な算術演算（`+`、`-`、`*`、`/`）、比較、および `.round(2)` や `.with_scale(2)` などの丸め用ヘルパーをサポートしています。後でオペランドを再利用したい場合は、`&subtotal + &tax` のように借用してください。
 
 <!-- `Decimal` maps to `NUMERIC` on PostgreSQL, `DECIMAL` on MySQL, and `NUMERIC` or text on SQLite. Parse decimals from strings rather than floats so they preserve every digit. Because SQLite has no native exact decimal type and stores fractional `NUMERIC` values as floating-point numbers (roughly 15 digits of precision), store higher-precision decimals in a text column on SQLite. -->
-`Decimal` は PostgreSQL の `NUMERIC`、MySQL の `DECIMAL`、SQLite の `NUMERIC` またはテキストへ対応します。全桁を保つには浮動小数点ではなく文字列から解析してください。SQLite は正確な十進数型がなく、小数の `NUMERIC` は約 15 桁の浮動小数点になるため、より高精度ならテキストカラムに保存します。
+`Decimal` は、PostgreSQL では `NUMERIC`、MySQL では `DECIMAL`、SQLite では `NUMERIC` またはテキストにマッピングされます。すべての桁を保持できるよう、小数は浮動小数点数ではなく文字列からパースしてください。SQLite にはネイティブの正確な小数型がなく、小数部分を持つ `NUMERIC` 値は浮動小数点数（精度は約 15 桁）として格納されるため、SQLite ではより高精度な小数をテキスト列に格納してください。
 
 <a name="scalars-streaming-and-multiple-results"></a>
 <!-- ### Streaming results -->
 ### Streaming results
 
-<!-- `select` loads every matching row into memory at once, which can exhaust memory when processing large tables such as a full subscriber list. To process rows one at a time, call `each` with an async closure; iteration stops immediately on the first error: -->
-`select` は全行を一度にメモリへ載せるため、全購読者など大きな表ではメモリ不足になる場合があります。1 行ずつなら非同期クロージャを `each` に渡します。最初のエラーで停止します。
+<!-- `select` loads every matching row into memory at once, which can exhaust memory when processing large tables like a full subscriber list. To process rows one at a time, call `each` with an async closure; iteration stops immediately on the first error: -->
+`select` は一致するすべての行を一度にメモリに読み込むため、購読者リスト全体のような大きなテーブルを処理すると、メモリを使い果たす可能性があります。行を1つずつ処理するには、非同期クロージャを渡して `each` を呼び出します。最初のエラーが発生すると、反復処理は直ちに停止します。
 
 ```rust
 use laravel::db;
@@ -758,8 +784,8 @@ while let Some(subscriber) = cursor.try_next().await? {
 <!-- ### Handling errors -->
 ### Handling errors
 
-<!-- Query failures return standard `laravel::Error` values, so propagating them with `?` from a handler produces a `500` response. Each error message includes the database error, connection name, driver, and SQL query, such as `no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))`. Bound values are omitted from the message, and the error tracks the call site that built the query. To handle specific constraint failures, such as a duplicate email address, inspect the error with `db::is_unique_violation`: -->
-失敗は通常の `laravel::Error` なので、ハンドラーで `?` を使うと `500` になります。メッセージには `no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))` のように DB エラー、接続名、ドライバ、SQL が含まれます。バインド値は省略し、構築した呼び出し位置を追跡します。メール重複などの制約違反は `db::is_unique_violation` で調べます。
+<!-- Query failures return standard `laravel::Error` values, so propagating them with `?` from a handler produces a `500` response. Each error message includes the database error, connection name, driver, and SQL query (for example, `no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))`). Bound values are omitted from the message, and the error tracks the call site that built the query. To handle specific constraint failures, like a duplicate email address, inspect the error with `db::is_unique_violation`: -->
+クエリの失敗は標準の `laravel::Error` 値を返すため、ハンドラから `?` で伝播させると、`500` レスポンスが生成されます。各エラーメッセージには、データベースエラー、接続名、ドライバ、SQL クエリ（例：`no such table: subscribers (Connection: primary, Driver: SQLite, SQL: INSERT INTO subscribers (email) VALUES (?))`）が含まれます。バインドされた値はメッセージから省略され、エラーはクエリを構築した呼び出し箇所を追跡します。メールアドレスの重複など、特定の制約違反を処理するには、`db::is_unique_violation` でエラーを調べます。
 
 ```rust
 use laravel::db;
@@ -790,12 +816,20 @@ pub async fn subscribe(
 <!-- Laravel provides helpers to classify common database errors across PostgreSQL, MySQL, MariaDB, and SQLite: -->
 Laravel は PostgreSQL、MySQL、MariaDB、SQLite に共通するエラー分類ヘルパを提供します。
 
-| ヘルパ | 対象 |
+<!--
+| Helper | Matches |
 | --- | --- |
-| `db::is_unique_violation(&error)` | 一意キーまたは主キー制約違反 |
+| `db::is_unique_violation(&error)` | Unique or primary key constraint violation |
+| `db::is_foreign_key_violation(&error)` | Foreign key constraint violation |
+| `db::is_check_violation(&error)` | `CHECK` constraint violation |
+| `db::is_lost_connection(&error)` | Dropped connection, server restart, or failed-over read-only primary |
+-->
+| ヘルパー | 一致するエラー |
+| --- | --- |
+| `db::is_unique_violation(&error)` | 一意制約または主キー制約の違反 |
 | `db::is_foreign_key_violation(&error)` | 外部キー制約違反 |
 | `db::is_check_violation(&error)` | `CHECK` 制約違反 |
-| `db::is_lost_connection(&error)` | 接続断、サーバー再起動、フェイルオーバーで読み取り専用になったプライマリ |
+| `db::is_lost_connection(&error)` | 接続の切断、サーバーの再起動、またはフェイルオーバーした読み取り専用のプライマリ |
 
 <a name="transactions"></a>
 <!-- ## Transactions -->
@@ -855,18 +889,20 @@ let order_id: i64 = db::transaction(async |tx| {
 トランザクション内で `db::transaction` を呼ぶとセーブポイントになります。内側が失敗すると内側の書き込みだけを戻し、外側は続きます。関数で書き込みを `db::transaction` に包めば、外側の有無にかかわらず同様に動作します。
 
 <!-- A few queries behave differently inside a transaction: -->
-トランザクション内で動作が変わるクエリもあります。
+一部のクエリは、トランザクション内では動作が異なります。
 
 <!--
 - A query from a task started with `task::spawn` fails, because the task could outlive the transaction. Await the work inside the transaction instead, or start it after the commit.
-- To write something that must survive a rollback, such as an audit entry, run it on `db::default_connection()?.outside_transaction()`.
+- To write something that must survive a rollback (like an audit entry), run it on `db::default_connection()?.outside_transaction()`.
 - On MySQL and SQLite, a query inside an `each` closure fails, because the cursor holds the transaction's connection. Read the rows with `select` first.
-- MySQL commits the transaction when it runs a statement that changes a table, such as `CREATE TABLE`, so keep schema changes out of transactions.
+- MySQL commits the transaction when it runs a statement that changes a table (`CREATE TABLE`, for example), so keep schema changes out of transactions.
+
+<a name="retrying-concurrency-failures"></a>
 -->
-- `task::spawn` のタスクはトランザクションより長く続く可能性があるためクエリが失敗します。内部で await するかコミット後に開始してください。
-- 監査記録などロールバック後も残す書き込みは `db::default_connection()?.outside_transaction()` で実行します。
-- MySQL と SQLite ではカーソルが接続を保持するため `each` 内のクエリが失敗します。先に `select` で取得してください。
-- MySQL は `CREATE TABLE` などの表変更文でコミットするため、スキーマ変更はトランザクション外で行います。
+- `task::spawn` で開始したタスクからのクエリは失敗します。タスクがトランザクションよりも長く存続する可能性があるためです。代わりに、トランザクション内でその処理を await するか、コミット後に開始してください。
+- ロールバック後も残す必要があるもの（監査エントリなど）を書き込むには、`db::default_connection()?.outside_transaction()` で実行してください。
+- MySQL と SQLite では、`each` クロージャ内のクエリは失敗します。カーソルがトランザクションの接続を保持しているためです。先に `select` で行を読み取ってください。
+- MySQL は、テーブルを変更するステートメント（たとえば `CREATE TABLE`）を実行するとトランザクションをコミットするため、スキーマの変更はトランザクションの外で行ってください。
 
 <a name="retrying-concurrency-failures"></a>
 <!-- ### Handling deadlocks -->
@@ -890,8 +926,8 @@ db::transaction_with_attempts(3, async |tx| {
 .await?;
 ```
 
-<!-- Each attempt runs a fresh copy of the closure, so the closure must be `Clone`. It may borrow your variables, but not change them. Other errors, such as a constraint violation, don't retry. Keep side effects that can't run twice, such as sending an email, out of the closure, and register them as [after-commit work](#after-commit-work-from-business-logic) instead. -->
-試行ごとに新しいコピーを使うため `Clone` が必要です。変数の借用はできますが変更はできません。制約違反などは再試行しません。メール送信など二重実行できない副作用は外に出し、[after-commit work](#after-commit-work-from-business-logic) に登録してください。
+<!-- Each attempt runs a fresh copy of the closure, so the closure must be `Clone`. It may borrow your variables, but not change them. Other errors (like a constraint violation) don't retry. Keep side effects that can't run twice, including sending an email, out of the closure, and register them as [after-commit work](#after-commit-work-from-business-logic) instead. -->
+各試行ではクロージャの新しいコピーが実行されるため、クロージャは `Clone` である必要があります。変数を借用することはできますが、変更することはできません。その他のエラー（制約違反など）では再試行されません。メールの送信など、2 回実行できない副作用はクロージャの外に置き、代わりに [after-commit work](#after-commit-work-from-business-logic) として登録してください。
 
 <a name="after-commit-work-from-business-logic"></a>
 <!-- ### After-commit work -->
@@ -1072,27 +1108,26 @@ pub async fn import_from(
 ## Read and write connections
 
 <!-- As your traffic grows, you may want to send `SELECT` statements to read replicas and every write to your primary database. List your replicas' hosts in `DB_READ_HOSTS`, separated by commas: -->
-負荷が増えたら `SELECT` をレプリカ、書き込みをプライマリに分けられます。`DB_READ_HOSTS` にホストをカンマ区切りで指定します。
+トラフィックが増えるにつれて、`SELECT` ステートメントをリードレプリカに送り、すべての書き込みをプライマリデータベースに送るようにしたくなることがあります。`DB_READ_HOSTS` にレプリカのホストをカンマ区切りで指定してください。
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,replica-2.internal:5433
-DB_STICKY=true
 ```
 
 <!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host, and the port when you give one. Laravel picks a replica at random for each new connection. -->
-レプリカは `DATABASE_URL` の認証情報、DB、オプションを使い、ホストと指定ポートだけを変更します。新しい接続ごとにランダム選択します。
+各レプリカは `DATABASE_URL` の認証情報、データベース、オプションを使用して接続し、ホストと、ポートが指定されている場合はポートだけを変更します。Laravel は、新しい接続ごとにレプリカをランダムに選択します。
 
-<!-- Sometimes a replica needs its own credentials, such as a read-only user, or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list: -->
-読み取り専用ユーザーなど独自の認証情報や DB 名が必要なら、ホストの代わりに完全 URL を指定します。そのまま使用され、両形式を混在できます。
+<!-- Sometimes a replica needs its own credentials (for example, a read-only user) or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list: -->
+レプリカに独自の認証情報（読み取り専用ユーザーなど）や別のデータベース名が必要になることがあります。そのレプリカには、ホストの代わりに完全な URL を指定すると、Laravel は記載されたとおりにその URL を使用します。1 つのリストに両方の形式を混在させることができます。
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,postgres://reader:secret@replica-2.internal/app
 ```
 
-<!-- If your provider gives the primary its own URL, such as a writer endpoint that fails over to a new primary, set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
-プロバイダが新しいプライマリへフェイルオーバーする書き込み先など独自 URL を提供する場合は `DB_WRITE_URL` に指定します。書き込みとトランザクションは `DB_WRITE_URL` を使い、ホストのみのレプリカは引き続き `DATABASE_URL` の認証情報、DB、オプションを使います。
+<!-- If your provider gives the primary its own URL (like a writer endpoint that fails over to a new primary), set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
+プロバイダーがプライマリ専用の URL（新しいプライマリにフェイルオーバーするライターエンドポイントなど）を提供している場合は、`DB_WRITE_URL` に設定してください。書き込みとトランザクションには `DB_WRITE_URL` が使用されるようになりますが、ホストのみを指定したレプリカは引き続き `DATABASE_URL` から認証情報、データベース、オプションを取得します。
 
 ```ini
 DATABASE_URL=postgres://app:secret@db.internal/app
@@ -1104,7 +1139,7 @@ DB_READ_HOSTS=reader-1.db.internal,reader-2.db.internal
 同一接続の URL は同じドライバが必須で、PostgreSQL の書き込み先と MySQL レプリカは組み合わせられません。DB をリフレッシュするテストは引き続き `DATABASE_URL` から作成します。
 
 <!-- These variables configure the default connection. To give another connection replicas, or to configure them in code, give the connection a `read` endpoint, and optionally a `write` endpoint, in `src/config/database.rs`: -->
-これらは既定接続用です。ほかの接続やコードで設定する場合は、`src/config/database.rs` に `read` と任意の `write` エンドポイントを渡します。
+これらの変数はデフォルト接続を設定します。別の接続にレプリカを設定する場合や、コードで設定する場合は、`src/config/database.rs` でその接続に `read` エンドポイントを指定し、必要に応じて `write` エンドポイントも指定してください。
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Endpoint};
@@ -1112,22 +1147,21 @@ use laravel::config::database::{ConnectionConfig, Endpoint};
 database.add_connection(
     "reporting",
     ConnectionConfig::new("postgres://app:password@reporting/app")
-        .read(Endpoint::hosts(["reporting-replica-1", "reporting-replica-2"]))
-        .sticky(true),
+        .read(Endpoint::hosts(["reporting-replica-1", "reporting-replica-2"])),
 );
 ```
 
 <!-- `Endpoint::hosts` keeps the connection's credentials, database, and options, and changes only the host. To connect with other credentials, use `Endpoint::new(url)` instead. To read a list in the same format as `DB_READ_HOSTS` from a variable of your own, use `env.get::<Endpoint>("REPORTING_READ_HOSTS")`. -->
-`Endpoint::hosts` は認証情報、DB、オプションを維持してホストだけ変えます。別の認証情報には `Endpoint::new(url)` を使います。独自変数で `DB_READ_HOSTS` 形式を読むには `env.get::<Endpoint>("REPORTING_READ_HOSTS")` を使います。
+`Endpoint::hosts` は接続の認証情報、データベース、オプションを維持し、ホストだけを変更します。別の認証情報で接続するには、代わりに `Endpoint::new(url)` を使用します。独自の変数から `DB_READ_HOSTS` と同じ形式のリストを読み取るには、`env.get::<Endpoint>("REPORTING_READ_HOSTS")` を使用します。
 
 <!-- When you configure the default connection in code and call `apply_env`, each of these variables that's set replaces the setting it names, and the connection keeps the settings whose variables aren't set. -->
 コードで既定接続を設定して `apply_env` を呼ぶと、存在する変数だけが該当設定を上書きし、未設定項目は維持します。
 
 <!-- Laravel routes each query by the method that runs it. `select`, `select_one`, `scalar`, and cursors read from a replica. Writes, the returning methods, and every query in a transaction use the writer: `DB_WRITE_URL` when it's set, and `DATABASE_URL` otherwise. Raw queries, the query builder, and models all follow these rules. -->
-Laravel は実行メソッドで振り分けます。`select`、`select_one`、`scalar`、カーソルはレプリカ、書き込み、返却メソッド、全トランザクションクエリは書き込み先です。`DB_WRITE_URL` があれば使い、なければ `DATABASE_URL` です。生クエリ、ビルダ、モデルすべてに適用します。
+Laravel は各クエリを、実行するメソッドに応じて振り分けます。`select`、`select_one`、`scalar`、およびカーソルはレプリカから読み取ります。書き込み、returning 系のメソッド、およびトランザクション内のすべてのクエリは、書き込み先を使用します。`DB_WRITE_URL` が設定されていればそれを使用し、そうでなければ `DATABASE_URL` を使用します。生のクエリ、クエリビルダー、モデルは、すべてこのルールに従います。
 
-<!-- Replicas can lag briefly behind the writer. With `sticky` enabled, once a request, queued job, or console command writes to the connection, subsequent reads use the writer for the remainder of that request, job, or command so it always reads its own writes. To force a single query onto the writer, such as reading a row written by another request, call `use_write_connection`: -->
-レプリカには短い遅延があり得ます。`sticky` 有効時、リクエスト、キュージョブ、コマンドで書くと、その実行の残りの読み取りは書き込み先になり、自分の更新を読めます。別リクエストが書いた行など単一クエリだけ強制するには `use_write_connection` を呼びます。
+<!-- Replicas can lag briefly behind the writer. So once a request, queued job, or console command writes to the connection, subsequent reads use the writer for the remainder of that request, job, or command, and it always reads its own writes. If you'd rather keep those reads on the replicas, set `DB_STICKY` to `false`, or call `.sticky(false)` on a connection you configure in code. To force a single query onto the writer (for example, reading a row written by another request), call `use_write_connection`: -->
+レプリカは、書き込み先への反映からわずかに遅れることがあります。そのため、リクエスト、キューに入れられたジョブ、またはコンソールコマンドが接続に書き込むと、そのリクエスト、ジョブ、またはコマンドの残りの処理では、以降の読み取りに書き込み先が使用され、自身が書き込んだ内容を常に読み取れます。これらの読み取りでも引き続きレプリカを使用したい場合は、`DB_STICKY` を `false` に設定するか、コードで設定する接続に対して `.sticky(false)` を呼び出します。単一のクエリで強制的に書き込み先を使用するには（たとえば、別のリクエストが書き込んだ行を読み取る場合）、`use_write_connection` を呼び出します。
 
 ```rust
 use laravel::db;
@@ -1176,8 +1210,8 @@ web.append(PreventStaleDatabaseReads::new(5.seconds()));
 <!-- ## Listening for queries -->
 ## Listening for queries
 
-<!-- To see each query your application runs, such as to log slow ones, register a listener with `db::listen`. Do it in a `booted` callback in `src/app.rs`, or in a service provider's `boot` method: -->
-遅いクエリの記録など、実行する各クエリを確認するには `db::listen` を登録します。`src/app.rs` の `booted` かサービスプロバイダの `boot` で行います。
+<!-- To see each query your application runs (for example, to log slow ones), register a listener with `db::listen`. Do it in a `booted` callback in `src/app.rs`, or in a service provider's `boot` method: -->
+アプリケーションが実行する各クエリを確認するには（たとえば、遅いクエリをログに記録するために）、`db::listen` でリスナーを登録します。これは、`src/app.rs` 内の `booted` コールバック、またはサービスプロバイダーの `boot` メソッドで行います。
 
 ```rust
 use laravel::db;
@@ -1212,8 +1246,8 @@ use laravel::time::ToSpan;
 <!-- ## Native SQLx access -->
 ## Native SQLx access
 
-<!-- When you need something Laravel doesn't wrap, such as a type only one database has, use SQLx directly. Laravel re-exports it as `laravel::db::sqlx`. `db::default_connection_for` and `db::connection_for` return a connection for one driver, whose queries bind values with `bind` and return SQLx's own rows: -->
-特定 DB 専用型などラッパーのない機能には SQLx を直接使います。`laravel::db::sqlx` で再公開されています。`db::default_connection_for` と `db::connection_for` は単一ドライバの接続を返し、`bind` で値を渡して SQLx の行を返します。
+<!-- When you need something Laravel doesn't wrap (like a type only one database has), use SQLx directly. Laravel re-exports it as `laravel::db::sqlx`. `db::default_connection_for` and `db::connection_for` return a connection for one driver, whose queries bind values with `bind` and return SQLx's own rows: -->
+Laravel がラップしていない機能（特定のデータベースにしかない型など）が必要な場合は、SQLx を直接使用します。Laravel は SQLx を `laravel::db::sqlx` として再エクスポートしています。`db::default_connection_for` と `db::connection_for` は、1 つのドライバー用の接続を返します。その接続のクエリは `bind` で値をバインドし、SQLx 自体の行を返します。
 
 ```rust
 use laravel::db::{self, sqlx::{Postgres, Row}};

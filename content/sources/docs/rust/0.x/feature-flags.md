@@ -52,7 +52,7 @@ The `database` store requires a `features` table, which is not created by defaul
 laravel::feature::table!();
 ```
 
-If you'd like to customize the table, such as using a different table name or adding a column, replace the macro with the migration it stands for and edit it:
+If you'd like to customize the table (using a different table name or adding a column, for example), replace the macro with the migration it stands for and edit it:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
@@ -115,7 +115,7 @@ pub fn new_servers_api(user: &User) -> bool {
 }
 ```
 
-You can also use `name` to give a flag a cleaner identifier for templates or admin pages, such as `purchase-button`.
+You can also use `name` to give a flag a cleaner identifier for templates or admin pages (`purchase-button`, for example).
 
 <a name="services-and-config"></a>
 ### Async features, services, and config
@@ -146,7 +146,7 @@ After the scope parameter, a flag function may also accept `Inject<T>` [services
 <a name="rich-values"></a>
 ## Rich values
 
-Not every feature is a simple boolean. For multi-variant experiments (such as testing three colors for a "Buy now" button), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`:
+Not every feature is a simple boolean. For multi-variant experiments (testing three colors for a "Buy now" button, for example), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`:
 
 ```rust
 use laravel::feature::flag;
@@ -172,12 +172,12 @@ pub fn purchase_button(user: &User) -> Option<ButtonColor> {
 }
 ```
 
-Laravel stores rich values as JSON, such as `"seafoam-green"`. If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result.
+Laravel stores rich values as JSON (`"seafoam-green"`). If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result.
 
 <a name="checking-features"></a>
 ## Checking features
 
-Every check pairs a feature with a scope, such as a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`.
+Every check pairs a feature with a scope, like a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`.
 
 <a name="users"></a>
 ### Users
@@ -231,7 +231,7 @@ impl HasFeatures for Team {
 }
 ```
 
-Use a short, permanent scope kind such as `"Team"`. Changing the scope kind orphans previously stored values for that type.
+Use a short, permanent scope kind like `"Team"`. Changing the scope kind orphans previously stored values for that type.
 
 A team-scoped flag function takes `&Team`. For example, this flag enables a new billing page for teams with 50 or more seats plus 1% of smaller teams:
 
@@ -298,7 +298,7 @@ When you want to check or update the guest scope directly without an `Option<Use
 <a name="application-wide-features"></a>
 ### Application-wide features
 
-When a feature has a single value for everyone, such as a scheduled maintenance banner, define a `#[flag]` function with no scope parameter:
+When a feature has a single value for everyone (a scheduled maintenance banner, for example), define a `#[flag]` function with no scope parameter:
 
 ```rust
 use laravel::feature::flag;
@@ -410,7 +410,7 @@ Templates can then call `feature(name)` with a flag's stored name. Passing an un
 <a name="eager-loading"></a>
 ### Eager loading
 
-When rendering a list of scopes (such as a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query:
+When rendering a list of scopes (like a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query:
 
 ```rust
 use laravel::feature;
@@ -442,7 +442,7 @@ user.features().deactivate(features::new_api).await?;
 user.features().forget(features::purchase_button).await?;
 ```
 
-Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions such as `feature::deactivate(features::maintenance_banner).await?`.
+Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions, like `feature::deactivate(features::maintenance_banner).await?`.
 
 <a name="every-scope-at-once"></a>
 ### Every scope at once
@@ -515,7 +515,7 @@ pub async fn update(
 }
 ```
 
-The JSON value must deserialize into the flag's expected type (such as `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`.
+The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`.
 
 <a name="custom-stores"></a>
 ## Custom stores
@@ -579,7 +579,7 @@ impl FeatureStore for RedisFeatureStore {
 }
 ```
 
-`add` must check and insert atomically (such as an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`.
+`add` must check and insert atomically (for example, an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`.
 
 Register your custom store in `src/app.rs` inside `with_services`, then select it with `FEATURE_STORE=redis`:
 
@@ -615,7 +615,7 @@ async fn the_new_api_lists_servers(app: Application) {
 }
 ```
 
-To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (such as `&User`):
+To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (`&User`):
 
 ```rust
 feature::fake_using(features::new_api, |user| user.id == 1);

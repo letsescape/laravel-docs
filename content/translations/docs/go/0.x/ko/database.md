@@ -82,11 +82,18 @@ func Options() laravel.Options {
 }
 ```
 
-| 패키지 | 드라이버 | 데이터베이스 |
+<!--
+| Package | Driver | Databases |
 | --- | --- | --- |
 | `db/postgres` | `postgres.Driver` | PostgreSQL |
-| `db/mysql` | `mysql.Driver` | MySQL 및 MariaDB |
+| `db/mysql` | `mysql.Driver` | MySQL and MariaDB |
 | `db/sqlite` | `sqlite.Driver` | SQLite |
+-->
+| 패키지 | 드라이버 | 데이터베이스 |
+| --- | --- | --- |
+| `db/postgres` | `postgres.Driver` | 포스트그레SQL |
+| `db/mysql` | `mysql.Driver` | MySQL 및 MariaDB |
+| `db/sqlite` | `sqlite.Driver` | 에스큐라이트 |
 
 <!-- If `DATABASE_URL` uses a scheme that no driver in the list handles, your application stops when it starts, and the error names the driver to add. -->
 `DATABASE_URL`의 스킴을 처리하는 드라이버가 목록에 없으면 애플리케이션이 시작 시 중단되고, 추가할 드라이버 이름이 오류에 표시됩니다.
@@ -102,8 +109,8 @@ SQLite는 별도 서버 없이 전체 데이터베이스를 파일 하나에 보
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
-<!-- The path is relative to your application's [base path](configuration.md#the-base-path), and a URL such as `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do. -->
-경로는 애플리케이션의 [base path](configuration.md#the-base-path)를 기준으로 하며, `sqlite:///var/data/app.sqlite` 같은 URL은 절대 경로를 나타냅니다. Laravel은 디렉터리가 이미 있으면 최초 사용 시 파일을 생성합니다. 또한 외래 키 제약 조건을 활성화하여 다른 데이터베이스처럼 SQLite에서도 강제합니다.
+<!-- The path is relative to your application's [base path](configuration.md#the-base-path), and a URL like `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do. -->
+경로는 애플리케이션의 [base path](configuration.md#the-base-path)을 기준으로 한 상대 경로이며, `sqlite:///var/data/app.sqlite`과 같은 URL은 절대 경로를 포함합니다. Laravel은 디렉터리가 이미 존재하는 경우 처음 사용할 때 파일을 생성하고, SQLite가 다른 데이터베이스처럼 외래 키 제약 조건을 적용하도록 해당 제약 조건을 활성화합니다.
 
 <a name="defining-more-connections"></a>
 <!-- ### Defining more connections -->
@@ -128,11 +135,11 @@ func configure(cfg *config.Config, env *config.Env) {
 }
 ```
 
-<!-- A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty, such as when the variable isn't set on your machine, each query on the connection fails with an error that says so. -->
-이름이 있는 연결은 `Options.Drivers`의 드라이버를 사용하므로 각 URL 스킴의 드라이버를 나열하세요. 컴퓨터에 변수가 설정되지 않은 경우처럼 연결 URL이 비어 있으면, 해당 연결의 모든 쿼리가 이 사실을 알리는 오류로 실패합니다.
+<!-- A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty (for example, when the variable isn't set on your machine), each query on the connection fails with an error that says so. -->
+이름이 지정된 연결은 `Options.Drivers`의 드라이버를 사용하므로 각 URL의 스킴에 해당하는 드라이버를 나열하세요. 연결의 URL이 비어 있으면(예를 들어, 컴퓨터에 변수가 설정되어 있지 않은 경우) 해당 연결에서 실행하는 모든 쿼리는 이를 알리는 오류와 함께 실패합니다.
 
-<!-- Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL`, such as to switch between a local SQLite file and PostgreSQL: -->
-이름이 있는 연결을 정의하면 `DB_CONNECTION`으로 그중 하나를 `DATABASE_URL` 대신 기본 데이터베이스로 지정할 수 있습니다. 예를 들어 로컬 SQLite 파일과 PostgreSQL 사이를 전환할 수 있습니다.
+<!-- Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL` to switch between a local SQLite file and PostgreSQL: -->
+애플리케이션에서 이름이 지정된 연결을 정의하면, `DB_CONNECTION`을 통해 `DATABASE_URL` 대신 그중 하나를 기본 데이터베이스로 지정하여 로컬 SQLite 파일과 PostgreSQL 간에 전환할 수 있습니다:
 
 ```ini
 DB_CONNECTION=sqlite
@@ -146,10 +153,10 @@ DB_MAX_CONNECTIONS=25
 ```
 
 <!-- For named connections, set the `MaxConnections` field of `config.Connection`, as `reporting` does above. Laravel opens connections lazily on the first query, so an unreachable database does not prevent your application from starting. -->
-이름이 있는 연결은 위의 `reporting`처럼 `config.Connection`의 `MaxConnections` 필드를 설정하세요. Laravel은 첫 쿼리에서 지연 방식으로 연결을 열기 때문에, 데이터베이스에 접근할 수 없어도 애플리케이션은 시작할 수 있습니다.
+이름이 지정된 연결의 경우, 위의 `reporting`처럼 `config.Connection`의 `MaxConnections` 필드를 설정하세요. Laravel은 첫 번째 쿼리에서 연결을 지연 방식으로 열므로, 데이터베이스에 연결할 수 없어도 애플리케이션을 시작할 수 있습니다.
 
-<!-- If every new pooled connection needs session settings, such as a PostgreSQL `search_path` or a SQLite `PRAGMA`, list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`: -->
-풀의 새 연결마다 PostgreSQL의 `search_path`나 SQLite의 `PRAGMA` 같은 세션 설정이 필요하면 `cfg.Database.Init` 또는 이름이 있는 `config.Connection`의 `Init`에 해당 문을 나열하세요.
+<!-- If every new pooled connection needs session settings (like a PostgreSQL `search_path` or a SQLite `PRAGMA`), list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`: -->
+풀에 새로 추가되는 모든 연결에 세션 설정(PostgreSQL의 `search_path` 또는 SQLite의 `PRAGMA` 등)이 필요하다면, `cfg.Database.Init` 또는 이름이 지정된 `config.Connection`의 `Init`에 해당 구문을 나열하세요:
 
 ```go
 func configure(cfg *config.Config, env *config.Env) {
@@ -158,10 +165,14 @@ func configure(cfg *config.Config, env *config.Env) {
 ```
 
 <!-- To run a query on a named connection, see [Using more than one database](#using-more-than-one-database). -->
-이름이 있는 연결에서 쿼리를 실행하는 방법은 [Using more than one database](#using-more-than-one-database)를 확인하세요.
+이름이 지정된 연결에서 쿼리를 실행하려면 [Using more than one database](#using-more-than-one-database)을 참조하세요.
 
+<!--
 > [!NOTE]
-> [`RefreshDatabase`](#testing)가 `DATABASE_URL`을 기준으로 테스트 데이터베이스 이름을 지정하므로 테스트는 `DB_CONNECTION`을 무시합니다. 다른 데이터베이스에서 테스트하려면 `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`처럼 해당 실행에 `DATABASE_URL`을 설정하세요.
+> Tests ignore `DB_CONNECTION`, because [`RefreshDatabase`](#testing) names its test database after `DATABASE_URL`. To run your tests on another database, set `DATABASE_URL` for that run (for example, `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`).
+-->
+> [!NOTE]
+> [`RefreshDatabase`](#testing)이 `DATABASE_URL`을 기준으로 테스트 데이터베이스의 이름을 지정하므로, 테스트는 `DB_CONNECTION`을 무시합니다. 다른 데이터베이스에서 테스트를 실행하려면 해당 실행에 대해 `DATABASE_URL`을 설정하세요(예: `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`).
 
 <a name="time-precision"></a>
 <!-- ### Time precision -->
@@ -192,8 +203,12 @@ cfg.Database.Connections = map[string]config.Connection{
 <!-- When customizing a column with `.Precision(n)` in a migration, give it at least the connection's precision. A column with less precision than its connection causes the database to round incoming values instead of truncating them, while a column with higher precision still only receives values truncated to the connection's precision. -->
 마이그레이션에서 `.Precision(n)`으로 컬럼을 설정할 때는 최소한 연결과 같은 정밀도를 지정하세요. 컬럼 정밀도가 연결보다 낮으면 데이터베이스가 입력값을 버리는 대신 반올림합니다. 더 높은 정밀도의 컬럼도 연결 정밀도로 잘린 값만 받습니다.
 
+<!--
 > [!NOTE]
-> 이미 마이그레이션을 실행한 애플리케이션에서 `DB_TIME_PRECISION`을 변경하면, `.Precision(n).Change()`로 기존 시간 컬럼을 갱신하는 새 마이그레이션을 작성하세요.
+> If you change `DB_TIME_PRECISION` in an application that has already run migrations, write a new migration to update your existing time columns with `.Precision(n).Change()`.
+-->
+> [!NOTE]
+> 이미 마이그레이션을 실행한 애플리케이션에서 `DB_TIME_PRECISION`을 변경하는 경우, `.Precision(n).Change()`을 사용해 기존 시간 열을 업데이트하는 새 마이그레이션을 작성하세요.
 
 <a name="driver-options"></a>
 <!-- ### Driver options -->
@@ -210,8 +225,8 @@ DATABASE_URL=postgres://app:secret@db.internal/app?sslmode=require
 DATABASE_URL=mysql://app:secret@db.internal/app?tls=true
 ```
 
-<!-- PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), such as `tls` and `timeout`. If your password contains characters such as `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`. -->
-PostgreSQL은 `sslmode`, `connect_timeout` 등 `psql` 도구와 같은 파라미터를 받습니다. MySQL과 MariaDB는 `tls`, `timeout` 등 [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters)를 받습니다. 비밀번호에 `@`, `/`, `:` 같은 문자가 있으면 URL에서 퍼센트 인코딩하세요. 예를 들어 `p@ss`는 `p%40ss`가 됩니다.
+<!-- PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), including `tls` and `timeout`. If your password contains characters like `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`. -->
+PostgreSQL은 `psql` 도구와 동일한 매개변수(예: `sslmode` 및 `connect_timeout`)를 받습니다. MySQL과 MariaDB는 `tls` 및 `timeout`을 포함한 [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters)을 받습니다. 비밀번호에 `@`, `/` 또는 `:` 같은 문자가 포함되어 있다면 URL에서 퍼센트 인코딩하세요. 그러면 `p@ss`은 `p%40ss`이 됩니다.
 
 <a name="running-queries"></a>
 <!-- ## Running queries -->
@@ -298,8 +313,8 @@ func Verified(ctx context.Context) ([]models.User, error) {
 }
 ```
 
-<!-- When a query selects a single column, such as each user's email address or a count, each row scans into a plain value instead: -->
-사용자 이메일 주소나 개수처럼 하나의 컬럼을 조회하면 각 행은 단순 값으로 스캔됩니다.
+<!-- When a query selects a single column (like each user's email address or a count), each row scans into a plain value instead: -->
+쿼리가 단일 열(예: 각 사용자의 이메일 주소 또는 개수)을 선택하면 각 행은 대신 일반 값으로 스캔됩니다:
 
 ```go
 emails, err := db.Select[string](ctx, "select email from users where name like ?", "T%")
@@ -307,11 +322,11 @@ emails, err := db.Select[string](ctx, "select email from users where name like ?
 count, err := db.SelectOne[int64](ctx, "select count(*) from users")
 ```
 
-<!-- When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, such as in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.) -->
-일치하는 행이 없으면 `Select`는 빈 슬라이스를 반환하고, `SelectOne`은 [Handling errors](#handling-errors)에 설명된 대로 `404`로 응답하는 `*db.NotFoundError`를 반환합니다. (리플렉션 헬퍼처럼 기존 포인터로 스캔해야 한다면 포인터 대상을 받는 `db.SelectInto`와 `db.SelectOneInto`를 사용하세요.)
+<!-- When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, for example in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.) -->
+일치하는 행이 없으면 `Select`은 빈 슬라이스를 반환하고, `SelectOne`은 `*db.NotFoundError`을 반환합니다. 이는 [Handling errors](#handling-errors)에서 설명하는 것처럼 `404`으로 응답합니다. (예를 들어 리플렉션 헬퍼에서 기존 포인터로 스캔해야 하는 경우, `db.SelectInto` 및 `db.SelectOneInto`은 대상 포인터를 받습니다.)
 
-<!-- When calling a stored procedure on MySQL or MariaDB that returns multiple result sets, such as a customer's details and then their orders, use `db.SelectSets`. It scans each result set into the slice at the same position in its list: -->
-MySQL이나 MariaDB에서 고객 정보와 주문 목록처럼 여러 결과 집합을 반환하는 저장 프로시저를 호출하려면 `db.SelectSets`를 사용하세요. 각 결과 집합을 목록의 같은 위치에 있는 슬라이스로 스캔합니다.
+<!-- When calling a stored procedure on MySQL or MariaDB that returns multiple result sets (for example, a customer's details and then their orders), use `db.SelectSets`. It scans each result set into the slice at the same position in its list: -->
+MySQL 또는 MariaDB에서 여러 결과 집합(예: 고객의 상세 정보와 그다음 해당 고객의 주문)을 반환하는 저장 프로시저를 호출할 때는 `db.SelectSets`을 사용하세요. 각 결과 집합을 목록의 동일한 위치에 있는 슬라이스로 스캔합니다:
 
 ```go
 var users []models.User
@@ -341,11 +356,11 @@ if err != nil {
 updated, err := result.RowsAffected()
 ```
 
-<!-- Run statements that return nothing, such as `drop table`, with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids). -->
-`drop table`처럼 아무것도 반환하지 않는 문도 `Exec`로 실행하세요. 새 행의 ID를 받으려면 [Returning inserted IDs](#returning-inserted-ids)를 확인하세요.
+<!-- Run statements that return nothing (like `drop table`) with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids). -->
+아무것도 반환하지 않는 구문(예: `drop table`)도 `Exec`으로 실행하세요. 새 행의 ID를 반환받으려면 [Returning inserted IDs](#returning-inserted-ids)을 참고하세요.
 
 <!-- To run multiple statements separated by semicolons without preparing them or binding values, use `db.Unprepared`: -->
-세미콜론으로 구분한 여러 문을 준비하거나 값을 바인딩하지 않고 실행하려면 `db.Unprepared`를 사용하세요.
+세미콜론으로 구분된 여러 구문을 준비하거나 값을 바인딩하지 않고 실행하려면 `db.Unprepared`을 사용하세요:
 
 ```go
 _, err := db.Unprepared(ctx, `
@@ -354,8 +369,12 @@ _, err := db.Unprepared(ctx, `
 `)
 ```
 
+<!--
 > [!WARNING]
-> 사용자 입력을 `db.Unprepared`에 직접 삽입하지 마세요. 파라미터 바인딩 없이 SQL을 그대로 전송합니다.
+> Never interpolate user input into `db.Unprepared`. It sends the SQL directly without parameter binding.
+-->
+> [!WARNING]
+> 사용자 입력을 `db.Unprepared`에 절대로 보간하지 마세요. 매개변수 바인딩 없이 SQL을 직접 전송합니다.
 
 <a name="binding-values"></a>
 <!-- ### Binding values -->
@@ -370,8 +389,8 @@ var nickname *string // nil, so the column becomes NULL
 _, err := db.Exec(ctx, "update users set nickname = ? where id = ?", nickname, 42)
 ```
 
-<!-- To match against a list, such as the users who have any of several roles, wrap the slice in `db.In`. It binds one value per item in place of its `?`: -->
-여러 역할 중 하나를 가진 사용자를 찾는 경우처럼 목록과 비교하려면 슬라이스를 `db.In`으로 감싸세요. 해당 `?` 자리에 항목마다 값 하나를 바인딩합니다.
+<!-- To match against a list (for example, the users who have any of several roles), wrap the slice in `db.In`. It binds one value per item in place of its `?`: -->
+목록과 일치하는 항목(예: 여러 역할 중 하나라도 가진 사용자)을 찾으려면 슬라이스를 `db.In`으로 감싸세요. 해당 `?` 자리에 항목당 하나의 값을 바인딩합니다:
 
 ```go
 roles := []string{"admin", "editor"}
@@ -386,8 +405,8 @@ users, err := db.Select[models.User](ctx, "select * from users where role in (?)
 <!-- #### Inserting many rows -->
 #### Inserting many rows
 
-<!-- To insert a slice in one statement, such as a list of users you're importing, pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`: -->
-가져올 사용자 목록처럼 슬라이스를 하나의 문으로 삽입하려면 `values` 뒤에 `db.Rows`로 전달하세요. `db.Rows`는 항목마다 괄호로 묶은 행 하나를 작성하고, 지정한 순서대로 컬럼을 넣습니다. 각 항목은 [Mapping rows to structs](#mapping-rows-to-structs)에 설명된 방식으로 필드를 컬럼에 매핑하는 구조체이거나 `db.Values`입니다.
+<!-- To insert a slice in one statement (like a list of users you're importing), pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`: -->
+슬라이스(예: 가져오는 사용자 목록)를 하나의 구문으로 삽입하려면 `values` 뒤에 `db.Rows`로 전달하세요. `db.Rows`는 각 항목마다 괄호로 묶인 행 하나를 작성하며, 지정한 열을 해당 순서대로 포함합니다. 각 항목은 [Mapping rows to structs](#mapping-rows-to-structs)의 설명에 따라 필드가 열에 매핑되는 구조체이거나 `db.Values`입니다:
 
 ```go
 type NewUser struct {
@@ -452,8 +471,8 @@ type Post struct {
 <!-- ### Returning inserted IDs -->
 ### Returning inserted IDs
 
-<!-- After an insert, you'll often need the new row's ID, such as to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`: -->
-삽입 후 해당 행을 표시하는 페이지로 리다이렉트하는 경우처럼 새 행의 ID가 필요한 일이 많습니다. 쿼리 빌더의 [`InsertGetID`](queries.md#inserts)는 모든 데이터베이스에서 ID를 반환합니다. PostgreSQL, SQLite, MariaDB에서 원시 SQL을 사용한다면 `returning` 절을 작성하고 `SelectOne`으로 ID를 읽으세요.
+<!-- After an insert, you'll often need the new row's ID to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`: -->
+삽입 후에는 새 행을 보여 주는 페이지로 리디렉션하기 위해 해당 행의 ID가 필요한 경우가 많습니다. 쿼리 빌더의 [`InsertGetID`](queries.md#inserts)는 모든 데이터베이스에서 이 ID를 반환합니다. PostgreSQL, SQLite, MariaDB의 원시 SQL에서는 `returning` 절을 작성하고 `SelectOne`로 ID를 읽으세요:
 
 ```go
 id, err := db.SelectOne[int64](ctx, "insert into users (name) values (?) returning id", "Taylor")
@@ -509,11 +528,11 @@ user, err := db.SelectOne[User](ctx, "select id, roles, preferences from users w
 theme := user.Preferences.V.Theme
 ```
 
-<!-- Declare a nullable column's field as a pointer, such as `*db.JSON[Preferences]`, which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds, such as `"roles": ["admin", "billing"]`, rather than as an object with a `V` key. To filter by a key inside the document, such as every user whose theme is dark, check out the query builder's section on [JSON columns](queries.md#json-columns). -->
-널을 허용하는 컬럼은 `*db.JSON[Preferences]`처럼 포인터 필드로 선언하세요. `NULL`이면 `nil`이 됩니다. 사용자를 JSON으로 반환할 때 `db.JSON` 필드는 `V` 키가 있는 객체가 아니라 `"roles": ["admin", "billing"]`처럼 보관한 값으로 인코딩됩니다. 어두운 테마를 사용하는 모든 사용자처럼 문서 내부의 키로 필터링하려면 쿼리 빌더의 [JSON columns](queries.md#json-columns) 절을 확인하세요.
+<!-- Declare a nullable column's field as a pointer (`*db.JSON[Preferences]`), which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds (`"roles": ["admin", "billing"]`), rather than as an object with a `V` key. To filter by a key inside the document (for example, every user whose theme is dark), check out the query builder's section on [JSON columns](queries.md#json-columns). -->
+NULL을 허용하는 열의 필드는 포인터(`*db.JSON[Preferences]`)로 선언하세요. 이 포인터는 `NULL`일 때 `nil`입니다. 사용자를 JSON으로 반환할 때 `db.JSON` 필드는 `V` 키가 있는 객체가 아니라 자신이 담고 있는 값(`"roles": ["admin", "billing"]`)으로 인코딩됩니다. 문서 내부의 키로 필터링하려면(예: 테마가 dark인 모든 사용자) 쿼리 빌더의 [JSON columns](queries.md#json-columns) 섹션을 참고하세요.
 
-<!-- For custom conversions, such as a brand color stored as text like `#ff2d20`, give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces: -->
-`#ff2d20` 같은 텍스트로 저장한 브랜드 색상처럼 사용자 정의 변환이 필요하면, 쓸 값을 반환하는 `Value` 메서드와 컬럼을 다시 읽는 `Scan` 메서드를 타입에 구현하세요. 이는 표준 라이브러리의 `driver.Valuer`와 `sql.Scanner` 인터페이스입니다.
+<!-- For custom conversions (for example, a brand color stored as text like `#ff2d20`), give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces: -->
+사용자 정의 변환(예: `#ff2d20` 같은 텍스트로 저장된 브랜드 색상)을 처리하려면 타입에 쓸 값을 반환하는 `Value` 메서드와 열의 값을 다시 읽는 `Scan` 메서드를 추가하세요. 이들은 표준 라이브러리의 `driver.Valuer` 및 `sql.Scanner` 인터페이스입니다:
 
 ```go
 import (
@@ -553,8 +572,8 @@ func (c *Color) Scan(src any) error {
 <!-- ### Enums, UUIDs, and IP addresses -->
 ### Enums, UUIDs, and IP addresses
 
-<!-- To store one of a few fixed values, such as a post's status, declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own: -->
-게시물 상태처럼 몇 가지 고정값 중 하나를 저장하려면 각 값의 상수가 있는 문자열 타입을 선언하세요. 문자열 타입은 보관한 문자열로 바인딩되고 스캔되므로 별도 메서드가 필요 없습니다.
+<!-- To store one of a few fixed values (like a post's status), declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own: -->
+몇 가지 고정된 값 중 하나(예: 게시물의 상태)를 저장하려면 문자열 타입을 선언하고 각 값에 대한 상수를 정의하세요. 문자열 타입은 자신이 담고 있는 문자열로 바인딩되고 스캔되므로 자체 메서드가 필요하지 않습니다:
 
 ```go
 type Status string
@@ -567,8 +586,8 @@ const (
 _, err := db.Exec(ctx, "update posts set status = ? where id = ?", Published, 42)
 ```
 
-<!-- For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text, such as `203.0.113.7`, and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text: -->
-UUID에는 표준 라이브러리의 `uuid.UUID`를, IP 주소에는 `netip.Addr`을 사용하세요. Laravel은 모든 데이터베이스에서 각 값을 `203.0.113.7` 같은 텍스트로 쓰고, 해당 타입으로 다시 읽습니다. 스키마 빌더의 [`UUID` and `IPAddress` columns](schema.md#column-types)가 이 텍스트를 저장합니다.
+<!-- For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text (`203.0.113.7`) and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text: -->
+UUID에는 표준 라이브러리의 `uuid.UUID`를 사용하고, IP 주소에는 `netip.Addr`를 사용하세요. Laravel은 모든 데이터베이스에서 각각을 텍스트(`203.0.113.7`)로 쓰고, 텍스트를 다시 해당 타입으로 읽어 들입니다. 스키마 빌더의 [`UUID` and `IPAddress` columns](schema.md#column-types)는 이 텍스트를 저장합니다:
 
 ```go
 import (
@@ -589,15 +608,15 @@ func RecordLogin(ctx context.Context, userID int64, ip netip.Addr) error {
 }
 ```
 
-<!-- Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field, such as `*netip.Addr`. -->
-`MarshalText`와 `UnmarshalText` 메서드를 모두 가진 자체 타입도 텍스트로 읽고 씁니다. 단, 문자열, 숫자, bool이거나 `Value`와 `Scan` 메서드가 있으면 예외입니다. `UnmarshalText`가 거부하는 값을 읽으면 오류를 반환합니다. 널을 허용하는 컬럼에는 `*netip.Addr` 같은 포인터 필드가 필요합니다.
+<!-- Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field (`*netip.Addr`). -->
+`MarshalText` 메서드와 `UnmarshalText` 메서드를 모두 가진 사용자 정의 타입도 텍스트로 쓰고 읽습니다. 단, 문자열, 숫자 또는 bool이거나 `Value` 및 `Scan` 메서드가 있는 경우는 제외됩니다. `UnmarshalText`가 거부하는 값을 읽으면 오류가 반환됩니다. NULL을 허용하는 열에는 포인터 필드(`*netip.Addr`)가 필요합니다.
 
 <a name="dates-times-and-decimals"></a>
 <!-- ### Dates, times, and decimals -->
 ### Dates, times, and decimals
 
-<!-- Store moments, such as when an order was paid, as `time.Time`, and calendar dates with no time of day, such as the day an order ships, as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field, such as `*time.Time`: -->
-주문 결제 시점 같은 시각은 `time.Time`으로, 주문 배송일처럼 시각이 없는 달력 날짜는 [`date.Date`](time.md#calendar-dates)로 저장하세요. 널을 허용하는 컬럼에는 `*time.Time` 같은 포인터 필드가 필요합니다.
+<!-- Store moments (like when an order was paid) as `time.Time`, and calendar dates with no time of day (like the day an order ships) as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field (`*time.Time`): -->
+시점(예: 주문이 결제된 시점)은 `time.Time`로 저장하고, 시간 정보가 없는 달력상의 날짜(예: 주문이 배송되는 날)는 [`date.Date`](time.md#calendar-dates)로 저장하세요. NULL을 허용하는 열에는 포인터 필드(`*time.Time`)가 필요합니다:
 
 ```go
 import (
@@ -624,10 +643,16 @@ func MarkPaid(ctx context.Context, id int64) (Order, error) {
 }
 ```
 
-| Go 타입 | 보관하는 값 | PostgreSQL | MySQL | SQLite |
+<!--
+| Go type | What it holds | PostgreSQL | MySQL | SQLite |
+| --- | --- | --- | --- | --- |
+| `date.Date` | A calendar date | `date` | `DATE` | Text |
+| `time.Time` | A moment | `timestamptz` or `timestamp` | `TIMESTAMP` or `DATETIME` | Text |
+-->
+| Go 타입 | 저장하는 값 | PostgreSQL | MySQL | SQLite |
 | --- | --- | --- | --- | --- |
 | `date.Date` | 달력 날짜 | `date` | `DATE` | 텍스트 |
-| `time.Time` | 시점 | `timestamptz` 또는 `timestamp` | `TIMESTAMP` 또는 `DATETIME` | 텍스트 |
+| `time.Time` | 특정 시점 | `timestamptz` 또는 `timestamp` | `TIMESTAMP` 또는 `DATETIME` | 텍스트 |
 
 <!-- Laravel writes every `time.Time` in UTC, whatever its location, and reads times back in UTC, so a `time.Time` field reads the schema builder's `Timestamps()` columns on every database, even though some of those columns have no timezone. -->
 Laravel은 `time.Time`의 위치와 관계없이 항상 UTC로 쓰고 UTC로 읽습니다. 따라서 일부 컬럼에 시간대가 없어도 `time.Time` 필드는 모든 데이터베이스에서 스키마 빌더의 `Timestamps()` 컬럼을 읽을 수 있습니다.
@@ -656,11 +681,11 @@ func AddShipping(ctx context.Context, id int64) error {
 }
 ```
 
-<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts, such as `1.5` and `1.50`, as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string, such as `"149.99"`, so a JavaScript client keeps every digit. -->
-`Add`, `Sub`, `Mul`은 정확한 연산을 수행합니다. `Div`와 `Round`는 지정한 자릿수로 반올림하며, 정확히 중간이면 0에서 멀어지는 방향으로 처리합니다. `==`는 `1.5`와 `1.50`처럼 같은 금액도 다르다고 판단할 수 있으므로 `==` 대신 `Cmp`나 `Equal`로 소수를 비교하세요. 널을 허용하는 컬럼에는 `*numeric.Decimal` 필드를 사용하세요. `Decimal`은 `"149.99"` 같은 문자열로 JSON 인코딩되므로 JavaScript 클라이언트에서도 모든 자릿수가 유지됩니다.
+<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts (`1.5` and `1.50`) as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit. -->
+`Add`, `Sub`, `Mul`는 정확하게 계산하지만, `Div`과 `Round`는 지정한 자릿수로 반올림하며 정확히 절반인 값은 0에서 멀어지는 방향으로 반올림합니다. `==`는 같은 두 값(`1.5`와 `1.50`)을 서로 다르다고 판단할 수 있으므로, 소수는 `==` 대신 `Cmp` 또는 `Equal`으로 비교하세요. null을 허용하는 컬럼에는 `*numeric.Decimal` 필드를 사용하세요. `Decimal`는 JSON에서 문자열(`"149.99"`)로 인코딩되므로 JavaScript 클라이언트에서도 모든 자릿수가 유지됩니다.
 
 <!-- `Decimal` maps to a `decimal` column, which the schema builder creates with `table.Decimal`. Parse decimals from text with `numeric.Parse` rather than from floats, so they preserve every digit. Because SQLite has no exact decimal type and stores a `decimal` column's fractions as floats, which hold about 15 digits, store higher-precision decimals in a text column on SQLite. -->
-`Decimal`은 스키마 빌더의 `table.Decimal`로 생성하는 `decimal` 컬럼에 매핑됩니다. 모든 자릿수를 보존하도록 부동소수점 대신 `numeric.Parse`로 텍스트에서 소수를 파싱하세요. SQLite는 정확한 소수 타입이 없고 `decimal` 컬럼의 소수를 약 15자리의 부동소수점으로 저장합니다. 따라서 SQLite에서 더 높은 정밀도가 필요하면 텍스트 컬럼에 저장하세요.
+`Decimal`는 `decimal` 컬럼에 매핑되며, 스키마 빌더는 `table.Decimal`로 이 컬럼을 생성합니다. 모든 자릿수를 보존하려면 부동소수점 수 대신 텍스트에서 `numeric.Parse`로 소수를 파싱하세요. SQLite에는 정확한 소수 타입이 없고 `decimal` 컬럼의 소수 부분을 약 15자리까지 저장하는 부동소수점 수로 저장하므로, SQLite에서 더 높은 정밀도의 소수는 텍스트 컬럼에 저장하세요.
 
 <a name="streaming-results"></a>
 <!-- ### Streaming results -->
@@ -690,17 +715,17 @@ for subscriber, err := range db.Cursor[Subscriber](ctx, "select * from subscribe
 실패한 쿼리는 `*db.QueryError`를 반환하므로 핸들러에서 `web.Fail`에 전달하면 `500` 응답을 생성하고 오류를 보고합니다. 오류 메시지에는 데이터베이스 오류와 SQL이 포함되지만 바인딩한 값은 제외되므로 비밀번호와 토큰은 로그에 남지 않습니다.
 
 <!-- Two kinds of failure usually need a different answer than a `500`: -->
-다음 두 종류의 실패에는 보통 `500`과 다른 응답이 필요합니다.
+다음 두 종류의 실패에는 일반적으로 `500`과 다른 응답이 필요합니다:
 
 <!--
 - When `SelectOne` finds no row, it returns a `*db.NotFoundError`, which responds with a `404`, so a handler that shows a record needs no check of its own. To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`.
-- When a write breaks a unique index, such as a second account with the same email address, `db.IsUniqueViolation(err)` reports it.
+- When a write breaks a unique index (for example, a second account with the same email address), `db.IsUniqueViolation(err)` reports it.
 -->
-- `SelectOne`이 행을 찾지 못하면 `404`로 응답하는 `*db.NotFoundError`를 반환하므로, 레코드를 표시하는 핸들러에서 별도로 확인할 필요가 없습니다. 행이 없는 경우를 직접 처리하려면 `*db.NotFoundError`와 `sql.ErrNoRows`에 모두 일치하는 `db.IsNotFound(err)`를 확인하세요.
-- 같은 이메일 주소로 두 번째 계정을 만드는 경우처럼 쓰기가 고유 인덱스를 위반하면 `db.IsUniqueViolation(err)`가 이를 알려줍니다.
+- `SelectOne`가 행을 찾지 못하면 `*db.NotFoundError`를 반환하며, 이는 `404` 응답을 생성하므로 레코드를 보여 주는 핸들러에서 별도로 확인할 필요가 없습니다. 누락된 행을 직접 처리하려면 `db.IsNotFound(err)`를 확인하세요. 이는 `*db.NotFoundError`와 `sql.ErrNoRows` 모두에 일치합니다.
+- 쓰기 작업이 고유 인덱스를 위반하면(예: 동일한 이메일 주소로 두 번째 계정을 생성하는 경우), `db.IsUniqueViolation(err)`가 이를 알려 줍니다.
 
 <!-- For example, this handler subscribes an email address to a newsletter. When the address is already subscribed, it shows the user a validation error instead of a `500`: -->
-예를 들어 다음 핸들러는 이메일 주소를 뉴스레터에 등록합니다. 이미 구독한 주소라면 `500` 대신 유효성 검증 오류를 표시합니다.
+예를 들어, 이 핸들러는 이메일 주소를 뉴스레터 구독자로 등록합니다. 해당 주소가 이미 구독 중이면 `500` 대신 사용자에게 유효성 검사 오류를 표시합니다:
 
 ```go
 // handlers/subscribers/subscribers.go
@@ -742,15 +767,26 @@ func Store(r *web.Request) *web.Response {
 <!-- To classify other common database errors across PostgreSQL, MySQL, MariaDB, and SQLite, `db.FailureOf(err)` returns the kind of failure: -->
 PostgreSQL, MySQL, MariaDB, SQLite 전반의 다른 일반적인 데이터베이스 오류를 분류하려면 실패 종류를 반환하는 `db.FailureOf(err)`를 사용하세요.
 
-| 실패 | 일치하는 오류 |
+<!--
+| Failure | Matches |
+| --- | --- |
+| `db.UniqueViolation` | Unique or primary key constraint violation |
+| `db.ForeignKeyViolation` | Foreign key constraint violation |
+| `db.CheckViolation` | [Check constraint](schema.md#check-constraints) violation |
+| `db.Deadlock`, `db.LockTimeout` | A transaction the database cancelled, or a statement that gave up waiting for a lock |
+| `db.ConnectionFailure`, `db.MissingDatabase` | A connection that couldn't open, or a database that doesn't exist |
+| `db.LostConnection` | Dropped connection, server restart, or failed-over primary that now refuses writes |
+| `db.InvalidValue` | A value that a column's type can't hold |
+-->
+| 실패 | 일치 조건 |
 | --- | --- |
 | `db.UniqueViolation` | 고유 키 또는 기본 키 제약 조건 위반 |
 | `db.ForeignKeyViolation` | 외래 키 제약 조건 위반 |
 | `db.CheckViolation` | [Check constraint](schema.md#check-constraints) 위반 |
-| `db.Deadlock`, `db.LockTimeout` | 데이터베이스가 취소한 트랜잭션 또는 잠금 대기를 중단한 문 |
-| `db.ConnectionFailure`, `db.MissingDatabase` | 열 수 없는 연결 또는 존재하지 않는 데이터베이스 |
-| `db.LostConnection` | 연결 끊김, 서버 재시작 또는 장애 조치 후 쓰기를 거부하는 이전 기본 서버 |
-| `db.InvalidValue` | 컬럼 타입에 저장할 수 없는 값 |
+| `db.Deadlock`, `db.LockTimeout` | 데이터베이스가 취소한 트랜잭션 또는 잠금 대기를 포기한 명령문 |
+| `db.ConnectionFailure`, `db.MissingDatabase` | 열 수 없었던 연결 또는 존재하지 않는 데이터베이스 |
+| `db.LostConnection` | 연결 끊김, 서버 재시작 또는 장애 조치 후 현재 쓰기를 거부하는 프라이머리 |
+| `db.InvalidValue` | 열의 타입이 담을 수 없는 값 |
 
 <a name="transactions"></a>
 <!-- ## Transactions -->
@@ -796,24 +832,26 @@ order, err := db.TransactionValue(r, func(ctx context.Context) (models.Order, er
 이름이 있는 연결에서 트랜잭션을 실행하려면 [`db.Connection`](#using-more-than-one-database)이 반환하는 컨텍스트를 `Transaction` 또는 `TransactionValue`에 전달하세요.
 
 <!-- Inside the function, everything that runs with its context joins the transaction: raw queries, the [query builder](queries.md), [model](models.md) writes and their hooks, [factories](factories.md), the [`Unique` and `Exists`](validation.md#database-records) validation rules, and any function of yours that you pass the context to. Writes to the [database cache store](cache.md#the-database-store) join it too, when the cache lives on the same database. -->
-함수 안에서 해당 컨텍스트로 실행하는 모든 작업은 트랜잭션에 참여합니다. 원시 쿼리, [query builder](queries.md), [model](models.md) 쓰기와 훅, [factories](factories.md), [`Unique` and `Exists`](validation.md#database-records) 유효성 검증 규칙, 컨텍스트를 전달한 자체 함수 모두 해당합니다. 캐시가 같은 데이터베이스에 있으면 [database cache store](cache.md#the-database-store) 쓰기도 참여합니다.
+함수 내부에서 해당 컨텍스트로 실행되는 모든 작업은 트랜잭션에 참여합니다. 원시 쿼리, [query builder](queries.md), [model](models.md) 쓰기와 그 훅, [factories](factories.md), [`Unique` and `Exists`](validation.md#database-records) 유효성 검사 규칙, 그리고 컨텍스트를 전달받는 사용자 정의 함수가 모두 포함됩니다. 캐시가 같은 데이터베이스에 있으면 [database cache store](cache.md#the-database-store)에 대한 쓰기도 참여합니다.
 
-<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function such as `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
-이미 트랜잭션에 속한 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트를 생성합니다. 내부 함수가 실패하면 해당 쓰기만 롤백하고 바깥 트랜잭션은 계속됩니다. 따라서 `accounts.Transfer` 같은 함수는 자신의 쓰기를 `db.Transaction`으로 감쌀 수 있으며, 호출자가 트랜잭션 안에 있는지와 관계없이 동일하게 동작합니다.
+<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
+이미 트랜잭션에 참여 중인 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 함수가 실패하면 해당 함수의 쓰기만 롤백되고 외부 트랜잭션은 계속됩니다. 따라서 `accounts.Transfer` 같은 함수는 자체 쓰기를 `db.Transaction`으로 감쌀 수 있으며, 호출자가 트랜잭션에 참여 중인지와 관계없이 동일하게 작동합니다.
 
 <!-- A few queries behave differently inside a transaction: -->
-일부 쿼리는 트랜잭션 안에서 다르게 동작합니다.
+일부 쿼리는 트랜잭션 내부에서 다르게 동작합니다:
 
 <!--
 - A goroutine that you start yourself and that queries after `Transaction` returns fails with `db.ErrTransactionEnded`, because the transaction is gone. Wait for the work inside the function, or give the goroutine `db.Outside(ctx)`.
 - To write something that must survive a rollback, such as a record of a failed payment attempt, run it with `db.Outside(ctx)`, which returns a copy of the context whose queries run outside the transaction. On SQLite, which lets one transaction write at a time, make such writes before the transaction begins or after it ends, because they wait for the transaction's lock.
 - A query inside a [`db.Cursor`](#streaming-results) loop fails with `db.ErrCursorOpen`, because the cursor holds the transaction's connection. Read the rows with `Select` first.
-- MySQL and MariaDB commit the transaction when they run a statement that changes a table, such as `create table`, so keep schema changes out of transactions.
+- MySQL and MariaDB commit the transaction when they run a statement that changes a table (like `create table`), so keep schema changes out of transactions.
+
+<a name="handling-deadlocks"></a>
 -->
-- 직접 시작한 고루틴이 `Transaction` 반환 후 쿼리를 실행하면 트랜잭션이 종료되었으므로 `db.ErrTransactionEnded`로 실패합니다. 함수 안에서 작업이 끝날 때까지 기다리거나 고루틴에 `db.Outside(ctx)`를 전달하세요.
-- 실패한 결제 시도 기록처럼 롤백 후에도 남아야 하는 쓰기는 `db.Outside(ctx)`로 실행하세요. 트랜잭션 밖에서 쿼리를 실행하는 컨텍스트 사본을 반환합니다. SQLite는 한 번에 하나의 트랜잭션만 쓸 수 있으므로 이런 쓰기는 트랜잭션의 잠금을 기다립니다. 트랜잭션 시작 전이나 종료 후에 실행하세요.
-- [`db.Cursor`](#streaming-results) 루프 안의 쿼리는 커서가 트랜잭션의 연결을 점유하므로 `db.ErrCursorOpen`으로 실패합니다. 먼저 `Select`로 행을 읽으세요.
-- MySQL과 MariaDB는 `create table`처럼 테이블을 변경하는 문을 실행할 때 트랜잭션을 커밋하므로, 스키마 변경은 트랜잭션 밖에서 수행하세요.
+- 직접 시작한 고루틴이 `Transaction`이 반환된 후에 쿼리를 실행하면 트랜잭션이 이미 종료되었으므로 `db.ErrTransactionEnded` 오류로 실패합니다. 함수 내부에서 작업이 끝날 때까지 기다리거나 고루틴에 `db.Outside(ctx)`을 전달하세요.
+- 실패한 결제 시도 기록처럼 롤백 후에도 유지되어야 하는 데이터를 쓰려면 `db.Outside(ctx)`으로 실행하세요. 이 함수는 쿼리가 트랜잭션 외부에서 실행되는 컨텍스트의 복사본을 반환합니다. 한 번에 하나의 트랜잭션만 쓰기를 수행할 수 있는 SQLite에서는 이러한 쓰기가 트랜잭션의 잠금이 해제되기를 기다리므로 트랜잭션이 시작되기 전이나 종료된 후에 수행하세요.
+- [`db.Cursor`](#streaming-results) 루프 내부의 쿼리는 커서가 트랜잭션의 연결을 점유하고 있으므로 `db.ErrCursorOpen` 오류로 실패합니다. 먼저 `Select`으로 행을 읽으세요.
+- MySQL과 MariaDB는 테이블을 변경하는 문(예: `create table`)을 실행할 때 트랜잭션을 커밋하므로 스키마 변경은 트랜잭션 외부에서 수행하세요.
 
 <a name="handling-deadlocks"></a>
 <!-- ### Handling deadlocks -->
@@ -830,15 +868,15 @@ err := db.TransactionWithAttempts(ctx, 3, func(ctx context.Context) error {
 })
 ```
 
-<!-- Other errors, such as a unique violation, don't retry. Keep side effects that can't run twice, such as sending an email, out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead. -->
-고유 제약 조건 위반 같은 다른 오류는 재시도하지 않습니다. 이메일 전송처럼 두 번 실행하면 안 되는 부수 효과는 함수에서 분리하고, [`AfterCommit`](#after-commit-work)으로 커밋까지 미루세요.
+<!-- Other errors, like a unique violation, don't retry. Keep side effects that can't run twice (for example, sending an email) out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead. -->
+고유성 제약 조건 위반 같은 다른 오류가 발생하면 재시도하지 않습니다. 두 번 실행해서는 안 되는 부수 효과(예: 이메일 전송)는 함수 내부에서 수행하지 말고, [`AfterCommit`](#after-commit-work)을 사용해 커밋될 때까지 미루세요.
 
 <a name="after-commit-work"></a>
 <!-- ### Work after the commit -->
 ### Work after the commit
 
-<!-- Some work should happen only once the data it describes is committed, such as emailing a receipt for an order. `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed: -->
-주문 영수증 이메일 전송처럼 관련 데이터가 커밋된 후에만 해야 하는 작업이 있습니다. `db.AfterCommit`은 트랜잭션을 전달하지 않고도 트랜잭션 내부 어디에서나 해당 작업을 등록합니다. 다음 함수는 주문을 기록하고 주문이 커밋되면 영수증을 보냅니다.
+<!-- Some work should happen only once the data it describes is committed (like emailing a receipt for an order). `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed: -->
+일부 작업은 관련 데이터가 커밋된 후에만 수행되어야 합니다(예: 주문 영수증을 이메일로 보내기). `db.AfterCommit`을 사용하면 트랜잭션을 여기저기 전달하지 않고도 트랜잭션 내부 어디에서나 해당 작업을 등록할 수 있습니다. 이 함수는 주문을 기록하고 주문이 커밋되면 영수증을 보냅니다:
 
 ```go
 import (
@@ -948,11 +986,11 @@ func Reserve(ctx context.Context, items []models.OrderItem) error {
 }
 ```
 
-<!-- Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, such as `task.Run`, give each function a `db.Concurrent` context for you. -->
-여기서 `app/inventory`는 `Reserve`가 자체 쿼리와 중첩 트랜잭션을 실행하는 자체 패키지를 나타냅니다. `task.Run` 같은 [`task`](tasks.md#tasks-in-a-transaction) 패키지 함수는 각 함수에 `db.Concurrent` 컨텍스트를 자동으로 전달합니다.
+<!-- Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, including `task.Run`, give each function a `db.Concurrent` context for you. -->
+여기서 `app/inventory`은 `Reserve`이 자체 쿼리와 중첩 트랜잭션을 실행하는 사용자 정의 패키지를 나타냅니다. `task.Run`을 비롯한 [`task`](tasks.md#tasks-in-a-transaction) 패키지의 함수들은 각 함수에 `db.Concurrent` 컨텍스트를 자동으로 제공합니다.
 
 <!-- A goroutine without `db.Concurrent` fails with `db.ErrSavepointOpen` while another goroutine's nested transaction is open. Inside a nested `db.Transaction`, run queries with the `ctx` that the inner function receives, because a query with the outer function's `ctx` fails with the same error. -->
-다른 고루틴의 중첩 트랜잭션이 열려 있는 동안 `db.Concurrent`가 없는 고루틴은 `db.ErrSavepointOpen`으로 실패합니다. 중첩된 `db.Transaction` 안에서는 내부 함수가 받은 `ctx`로 쿼리를 실행하세요. 바깥 함수의 `ctx`로 실행하는 쿼리도 같은 오류로 실패합니다.
+`db.Concurrent`을 사용하지 않는 고루틴은 다른 고루틴의 중첩 트랜잭션이 열려 있는 동안 `db.ErrSavepointOpen` 오류로 실패합니다. 중첩된 `db.Transaction` 내부에서는 내부 함수가 전달받은 `ctx`로 쿼리를 실행하세요. 외부 함수의 `ctx`로 실행하는 쿼리는 같은 오류로 실패하기 때문입니다.
 
 <a name="using-more-than-one-database"></a>
 <!-- ## Using more than one database -->
@@ -1018,35 +1056,34 @@ ctx = conn.Context(ctx)
 unpaid, err := db.Table("invoices").WhereEq("paid", false).Count(ctx)
 ```
 
-<!-- A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once, such as in a map that one of your [services](services.md) keeps behind a mutex, and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool. -->
-`*db.DB`는 연결 풀이며, `db.Open`은 첫 쿼리까지 실제로 연결하지 않습니다. [services](services.md) 중 하나가 뮤텍스로 보호하는 맵에 보관하는 방식처럼 고객별 데이터베이스를 한 번만 열고 재사용하세요. 요청마다 열면 연결이 열린 채 남기 때문입니다. 더 이상 필요 없는 `*db.DB`는 `Close`를 호출해 풀을 닫으세요.
+<!-- A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once (for example, in a map that one of your [services](services.md) keeps behind a mutex) and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool. -->
+`*db.DB`은 연결 풀이고, `db.Open`은 첫 번째 쿼리가 실행될 때까지 연결하지 않습니다. 요청마다 데이터베이스를 열면 연결이 열린 채로 남으므로, 각 고객의 데이터베이스는 한 번만 열고(예를 들어, [services](services.md) 중 하나가 뮤텍스로 보호하며 관리하는 맵에서) 재사용하세요. 더 이상 필요하지 않은 `*db.DB`에서 `Close`을 호출하여 해당 풀을 닫으세요.
 
 <a name="read-and-write-connections"></a>
 <!-- ## Read and write connections -->
 ## Read and write connections
 
 <!-- As your traffic grows, you may want to send `select` statements to read replicas and every write to your primary database. List the replicas' hosts in `DB_READ_HOSTS`: -->
-트래픽이 증가하면 `select` 문은 읽기 복제본으로 보내고 모든 쓰기는 기본 데이터베이스로 보내고 싶을 수 있습니다. `DB_READ_HOSTS`에 복제본의 호스트를 나열하세요.
+트래픽이 증가하면 `select` 문은 읽기 복제본으로 보내고 모든 쓰기는 주 데이터베이스로 보내고 싶을 수 있습니다. `DB_READ_HOSTS`에 복제본의 호스트를 나열하세요:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,replica-2.internal:5433
-DB_STICKY=true
 ```
 
-<!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port, such as `replica-1.internal`, uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select. -->
-각 복제본은 `DATABASE_URL`의 자격 증명, 데이터베이스, 옵션을 사용하고 호스트만 바꿔 연결합니다. `replica-1.internal`처럼 포트가 없는 호스트는 `DATABASE_URL`의 포트를 사용합니다. Laravel은 조회마다 복제본을 무작위로 선택합니다.
+<!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port (`replica-1.internal`) uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select. -->
+각 복제본은 `DATABASE_URL`의 자격 증명, 데이터베이스, 옵션을 사용하여 연결하며, 호스트만 변경합니다. 포트가 없는 호스트(`replica-1.internal`)는 `DATABASE_URL`의 포트를 사용합니다. Laravel은 각 select마다 복제본을 무작위로 선택합니다.
 
 <!-- Sometimes a replica needs its own credentials, such as a read-only user, or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list: -->
-읽기 전용 사용자 같은 별도 자격 증명이나 다른 데이터베이스 이름이 필요하면 호스트 대신 전체 URL을 나열하세요. Laravel은 URL을 그대로 사용하며 두 형식을 섞을 수도 있습니다.
+복제본에 읽기 전용 사용자와 같은 별도의 자격 증명이나 다른 데이터베이스 이름이 필요한 경우도 있습니다. 그런 복제본은 호스트 대신 전체 URL을 나열하면 Laravel이 작성된 그대로 URL을 사용합니다. 하나의 목록에 두 형식을 혼합할 수 있습니다:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,postgres://reader:secret@replica-2.internal/app
 ```
 
-<!-- If your provider gives the primary its own URL, such as a writer endpoint that fails over to a new primary, set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
-프로바이더가 새 기본 서버로 장애 조치하는 쓰기 엔드포인트처럼 전용 URL을 제공하면 `DB_WRITE_URL`에 설정하세요. 쓰기와 트랜잭션은 `DB_WRITE_URL`을 쓰고 호스트만 지정한 복제본은 `DATABASE_URL`의 자격 증명, 데이터베이스, 옵션을 계속 사용합니다.
+<!-- If your provider gives the primary its own URL (like a writer endpoint that fails over to a new primary), set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
+프로바이더가 주 데이터베이스에 전용 URL(새 주 데이터베이스로 장애 조치되는 쓰기 엔드포인트 등)을 제공한다면 `DB_WRITE_URL`에 설정하세요. 그러면 쓰기와 트랜잭션은 `DB_WRITE_URL`을 사용하고, 호스트만 지정된 복제본은 계속 `DATABASE_URL`에서 자격 증명, 데이터베이스, 옵션을 가져옵니다:
 
 ```ini
 DATABASE_URL=postgres://app:secret@db.internal/app
@@ -1054,21 +1091,21 @@ DB_WRITE_URL=postgres://app:secret@writer.db.internal/app
 DB_READ_HOSTS=reader-1.db.internal,reader-2.db.internal
 ```
 
-<!-- Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL`, `ReadHosts`, and `Sticky` fields of its `config.Connection` instead. -->
-하나의 연결에 속한 모든 URL은 같은 데이터베이스 드라이버를 사용해야 하므로, PostgreSQL 쓰기 서버와 MySQL 복제본을 조합할 수 없습니다. 이름이 있는 연결은 대신 `config.Connection`의 `WriteURL`, `ReadHosts`, `Sticky` 필드를 설정하세요.
+<!-- Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL` and `ReadHosts` fields of its `config.Connection` instead. -->
+한 연결의 모든 URL은 동일한 데이터베이스 드라이버를 사용해야 하므로 PostgreSQL 쓰기 서버와 MySQL 복제본을 함께 사용할 수 없습니다. 이름이 지정된 연결의 경우에는 해당 `config.Connection`의 `WriteURL` 및 `ReadHosts` 필드를 대신 설정하세요.
 
 <!-- A select outside a transaction reads from a replica, unless it locks rows with `LockForUpdate` or `SharedLock`. Every other statement, and every query in a transaction, uses the primary: `DB_WRITE_URL` when it's set, and `DATABASE_URL` otherwise. Raw queries, the query builder, and models all follow these rules. -->
-트랜잭션 밖의 조회는 `LockForUpdate`나 `SharedLock`으로 행을 잠그지 않는 한 복제본에서 읽습니다. 그 밖의 모든 문과 트랜잭션 안의 모든 쿼리는 기본 서버를 사용합니다. `DB_WRITE_URL`이 설정되어 있으면 이를 사용하고, 아니면 `DATABASE_URL`을 사용합니다. 원시 쿼리, 쿼리 빌더, 모델 모두 이 규칙을 따릅니다.
+트랜잭션 외부의 select는 `LockForUpdate` 또는 `SharedLock`으로 행을 잠그지 않는 한 복제본에서 읽습니다. 그 외 모든 문과 트랜잭션 내의 모든 쿼리는 주 데이터베이스를 사용합니다. `DB_WRITE_URL`가 설정되어 있으면 이를 사용하고, 그렇지 않으면 `DATABASE_URL`을 사용합니다. 원시 쿼리, 쿼리 빌더, 모델 모두 이 규칙을 따릅니다.
 
-<!-- Replicas can lag briefly behind the primary. With `DB_STICKY` set to `true`, once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, so it always reads its own writes. To force a single query onto the primary, such as one that reads a row another request wrote a moment ago, run the query on `db.Writer(r)`: -->
-복제본은 기본 서버보다 잠시 늦을 수 있습니다. `DB_STICKY`를 `true`로 설정하면 요청, 큐 잡, 콘솔 명령어가 연결에 쓰기를 수행한 이후 해당 연결의 읽기는 기본 서버를 사용하므로, 항상 자신이 쓴 내용을 읽습니다. 다른 요청이 방금 쓴 행을 읽는 경우처럼 단일 쿼리를 기본 서버로 강제하려면 `db.Writer(r)`에서 실행하세요.
+<!-- Replicas can lag briefly behind the primary. So once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, and it always reads its own writes. If you'd rather keep those reads on the replicas, set `DB_STICKY` to `false`, or set the `Sticky` field of a named connection's `config.Connection` to `config.NeverSticky`. To force a single query onto the primary (for example, one that reads a row another request wrote a moment ago), pass `db.Writer(r)` as the context: -->
+복제본은 주 데이터베이스보다 잠시 뒤처질 수 있습니다. 따라서 요청, 대기열의 작업 또는 콘솔 명령이 어떤 연결에 쓰기를 수행하면, 이후 해당 연결에서 읽을 때는 주 데이터베이스를 사용하여 항상 자신이 쓴 내용을 읽습니다. 이러한 읽기도 계속 복제본에서 수행하려면 `DB_STICKY`을 `false`로 설정하거나, 이름이 지정된 연결의 `config.Connection`에 있는 `Sticky` 필드를 `config.NeverSticky`로 설정하세요. 단일 쿼리가 주 데이터베이스에서 실행되도록 강제하려면(예를 들어, 다른 요청이 조금 전에 쓴 행을 읽는 쿼리) 컨텍스트로 `db.Writer(r)`을 전달하세요:
 
 ```go
-post, err := db.Table("posts").On(db.Writer(r)).Find[models.Post](r, id)
+post, err := db.Table("posts").Find[models.Post](db.Writer(r), id)
 ```
 
 <!-- To send every read to the primary for the rest of the request, call `db.ReadFromWriter` with the request: -->
-요청의 남은 기간 동안 모든 읽기를 기본 서버로 보내려면 요청을 전달하여 `db.ReadFromWriter`를 호출하세요.
+요청의 나머지 처리 과정에서 모든 읽기를 프라이머리로 보내려면 요청을 전달하여 `db.ReadFromWriter`를 호출하세요:
 
 ```go
 db.ReadFromWriter(r)
@@ -1093,11 +1130,11 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Keep `DB_STICKY=true` if reads in the request that made the write should also use the primary. -->
-요청이 기본 데이터베이스 연결에 쓰기를 수행하고 완료된 후 2초 동안, 같은 세션의 후속 요청은 해당 연결의 기본 서버에서 읽습니다. 다른 연결의 읽기와 다른 세션의 요청은 평소 라우팅을 유지합니다. 쓰기를 수행한 요청 안의 읽기도 기본 서버를 사용해야 한다면 `DB_STICKY=true`를 유지하세요.
+<!-- For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Reads in the request that made the write already use the primary, unless you set `DB_STICKY` to `false`. -->
+요청이 기본 데이터베이스 연결에 쓰기를 수행하고 종료된 후 2초 동안, 같은 세션의 후속 요청은 해당 연결의 프라이머리에서 읽습니다. 다른 연결의 읽기와 다른 세션의 요청은 기존 라우팅을 유지합니다. 쓰기를 수행한 요청 내의 읽기는 `DB_STICKY`를 `false`로 설정하지 않는 한 이미 프라이머리를 사용합니다.
 
 <!-- If replicas typically take longer to catch up, set a longer window with `middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`. The middleware must run after the [session starts](session.md#interacting-with-the-session), on both the route that writes and the route that reads. -->
-복제본이 따라잡는 데 보통 더 오래 걸리면 `middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`로 기간을 늘리세요. 미들웨어는 쓰기 라우트와 읽기 라우트 모두에서 [session starts](session.md#interacting-with-the-session) 이후에 실행되어야 합니다.
+일반적으로 복제본이 최신 상태를 따라잡는 데 더 오래 걸린다면 `middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`로 더 긴 시간 범위를 설정하세요. 미들웨어는 쓰기를 수행하는 라우트와 읽기를 수행하는 라우트 모두에서 [session starts](session.md#interacting-with-the-session) 이후에 실행되어야 합니다.
 
 <a name="logging-queries"></a>
 <!-- ## Logging queries -->
@@ -1121,8 +1158,8 @@ time=2026-11-10T14:03:27.512Z level=DEBUG msg=query sql="select * from users whe
 <!-- ## Listening for queries -->
 ## Listening for queries
 
-<!-- To act on each query your application runs, such as to report slow ones, give your options a `QueryListener` in `bootstrap/app.go`: -->
-느린 쿼리를 보고하는 것처럼 애플리케이션이 실행한 각 쿼리에 반응하려면 `bootstrap/app.go`의 옵션에 `QueryListener`를 지정하세요.
+<!-- To act on each query your application runs (for example, to report slow ones), give your options a `QueryListener` in `bootstrap/app.go`: -->
+애플리케이션이 실행하는 각 쿼리에 대해 작업을 수행하려면(예: 느린 쿼리 보고), `bootstrap/app.go`에서 옵션에 `QueryListener`를 지정하세요:
 
 ```go
 // bootstrap/app.go
@@ -1155,8 +1192,8 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection`, such as `default` or `reporting`. The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`. -->
-Laravel은 모든 연결에서 성공한 쿼리마다 리스너를 호출합니다. [transactions](#transactions)의 시작, 커밋, 롤백, 세이브포인트도 포함합니다. 리스너는 쿼리를 실행한 컨텍스트와 `db.ExecutedQuery`를 받습니다. 여기에는 `SQL`, `Duration`, `Dialect`와 `default` 또는 `reporting` 같은 `Connection`이 있습니다. SQL에는 플레이스홀더가 남지만 바인딩한 값은 없으므로 비밀번호와 토큰이 로그에 남지 않습니다. 리스너는 쿼리가 반환하기 전, 또는 행을 반환하는 쿼리의 행이 닫힌 후에 실행되므로 빠르게 처리하세요. `db.Open`으로 직접 연 연결은 `db.Config`의 `Listener` 필드를 설정하세요.
+<!-- Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection` (`default` or `reporting`, for example). The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`. -->
+Laravel은 [transactions](#transactions)의 시작, 커밋, 롤백, 세이브포인트를 포함하여 모든 연결에서 쿼리가 성공할 때마다 리스너를 호출합니다. 리스너는 쿼리를 실행한 컨텍스트와 `db.ExecutedQuery`를 전달받으며, 이를 통해 `SQL`, `Duration`, `Dialect`, `Connection`(예: `default` 또는 `reporting`)에 접근할 수 있습니다. SQL에는 플레이스홀더가 유지되지만 바인딩된 값은 포함되지 않으므로 비밀번호와 토큰이 로그에 남지 않습니다. 리스너는 쿼리가 반환되기 전에 실행되므로(행을 반환하는 쿼리는 행이 닫힌 후 실행), 빠르게 처리되도록 작성하세요. `db.Open`로 직접 여는 연결의 경우 해당 `db.Config`의 `Listener` 필드를 설정하세요.
 
 <a name="using-databasesql-directly"></a>
 <!-- ## Using database/sql directly -->
@@ -1180,5 +1217,5 @@ post, err := queries.New(db.From(r)).FindPost(r, id)
 <!-- ## Testing -->
 ## Testing
 
-<!-- Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours, such as `laravel_test_1`, built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database). -->
-데이터베이스를 사용하는 테스트에는 쿼리할 테이블과 매번 깨끗한 초기 상태가 필요합니다. 새 애플리케이션은 `tests/tests.go`에서 [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database)를 전달합니다. 따라서 각 테스트는 기존 데이터베이스와 나란히 `laravel_test_1` 같은 데이터베이스를 받고, [migrations](migrations.md)로 테이블을 구성한 뒤 테스트 종료 시 롤백되는 트랜잭션에서 실행됩니다. 테스트 요청과 `client.Context()`로 호출한 코드도 이 트랜잭션에서 실행됩니다. 데이터베이스 어서션, 시딩, 테스트에서 데이터베이스를 새로 준비하는 방법의 전체 설명은 테스트 가이드의 [testing the database](testing.md#testing-the-database)를 확인하세요.
+<!-- Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours (like `laravel_test_1`), built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database). -->
+데이터베이스에 접근하는 테스트에는 쿼리할 테이블과 매번 초기화된 상태가 필요합니다. 새 애플리케이션은 `tests/tests.go`에 [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database)를 전달하므로 각 테스트에는 사용자의 데이터베이스와 별도로 [migrations](migrations.md)가 구축한 데이터베이스(예: `laravel_test_1`)가 제공되며, 테스트는 종료 시 롤백되는 트랜잭션에서 실행됩니다. 테스트의 요청과 `client.Context()`로 호출하는 코드는 해당 트랜잭션에서 실행됩니다. 테스트에서의 데이터베이스 검증, 시딩, 데이터베이스 새로 고침에 대한 전체 개요는 테스트 가이드의 [testing the database](testing.md#testing-the-database) 섹션을 참고하세요.

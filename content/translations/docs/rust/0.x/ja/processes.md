@@ -26,8 +26,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Laravel's `laravel::process` module provides an expressive API for invoking external processes (such as `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries. -->
-Laravel の `laravel::process` モジュールは、アプリケーションから `ffmpeg` や `git` などの外部プロセスを呼び出す、表現力豊かな API を提供します。stdout、stderr、終了コードを取得し、タイムアウトを適用し、呼び出し元のリクエストがキャンセルされた場合は子プロセスを終了します。テストでは外部コマンドをフェイクに置き換えられるため、テストスイートがインストール済みのバイナリに依存しません。
+<!-- Laravel's `laravel::process` module provides an expressive API for invoking external processes (like `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries. -->
+Laravel の `laravel::process` モジュールは、アプリケーションから外部プロセス（`ffmpeg` や `git` など）を呼び出すための表現力豊かな API を提供します。標準出力、標準エラー出力、終了コードを取得し、タイムアウトを適用し、呼び出し元のリクエストがキャンセルされた場合には子プロセスを終了します。また、テストで外部コマンドを偽装できるため、テストスイートがインストール済みのバイナリに依存することはありません。
 
 <a name="running-processes"></a>
 <!-- ## Running processes -->
@@ -60,8 +60,8 @@ result.see_in_output("Merge");
 result.see_in_error_output("warning");
 ```
 
-<!-- For programs that output binary data such as images, read raw bytes with `output_bytes()` and `error_output_bytes()`. -->
-画像などのバイナリデータを出力するプログラムでは、`output_bytes()` と `error_output_bytes()` で生のバイト列を読み取ります。
+<!-- For programs that output binary data, like images, read raw bytes with `output_bytes()` and `error_output_bytes()`. -->
+画像などのバイナリデータを出力するプログラムでは、`output_bytes()` と `error_output_bytes()` を使って生のバイト列を読み取ります。
 
 <a name="failed-processes"></a>
 <!-- ### Failed processes -->
@@ -77,10 +77,10 @@ let result = process::run(["git", "pull"]).await?.ensure_successful()?;
 ```
 
 <!-- `ProcessFailed` includes the command, exit code, and trailing output in its message so failures are clear in logs. Returning it from a handler produces a `500` response; inspect it directly with `error.is::<ProcessFailed>()`. -->
-`ProcessFailed` のメッセージにはコマンド、終了コード、出力の末尾が含まれるため、ログで失敗の内容を明確に確認できます。ハンドラーから返すと `500` レスポンスになります。`error.is::<ProcessFailed>()` で直接確認できます。
+`ProcessFailed` はメッセージにコマンド、終了コード、出力の末尾を含めるため、ログで失敗の内容が明確になります。ハンドラーからこれを返すと、`500` レスポンスが生成されます。`error.is::<ProcessFailed>()` で直接確認できます。
 
-<!-- `run` itself returns an error when the binary cannot be started (such as an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures: -->
-バイナリを起動できない場合や、プロセスが [times out](#timeouts) した場合（`ProcessTimedOut`）には、`run` 自体がエラーを返します。たとえばプログラムが未インストールなら `ErrorKind::NotFound` の `io::Error` が発生します。返された `laravel::Error` を `downcast_ref` で調べ、特定の失敗を処理できます。
+<!-- `run` itself returns an error when the binary cannot be started (for example, an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures: -->
+`run` 自体は、バイナリを起動できない場合（たとえば、プログラムがインストールされていない場合は `ErrorKind::NotFound` を伴う `io::Error`）、またはプロセスが [times out](#timeouts) した場合（`ProcessTimedOut`）にエラーを返します。返された `laravel::Error` を `downcast_ref` で調べることで、特定の失敗に対処できます。
 
 ```rust
 use std::io;
@@ -118,8 +118,8 @@ match process::run(["ffmpeg", "-i", "clip.mp4", "thumb.jpg"]).await {
 <!-- ### Shell commands -->
 ### Shell commands
 
-<!-- When you need shell features such as pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows): -->
-パイプ、リダイレクト、グロブなどのシェル機能が必要な場合は、`Process::shell` を使います。Unix では `sh -c`、Windows では `cmd /C` を使用します。
+<!-- When you need shell features like pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows): -->
+パイプ、リダイレクト、グロブなどのシェル機能が必要な場合は、`Process::shell`（Unix では `sh -c`、Windows では `cmd /C`）を使用します。
 
 ```rust
 use laravel::process::Process;
@@ -129,8 +129,12 @@ let result = Process::shell("cat storage/logs/*.log | grep -c ERROR")
     .await?;
 ```
 
+<!--
 > [!WARNING]
-> 信頼できない入力をシェルコマンドへ埋め込んではいけません。`Process::shell(format!("convert {name} thumbnail.png"))` はコマンドインジェクションを許してしまいます。代わりに、ユーザー入力を `Process::new` の個別の引数として渡すと、シェルに解釈されません。
+> Never interpolate untrusted input into a shell command. `Process::shell(format!("convert {name} thumbnail.png"))` allows command injection. Pass user input as separate arguments to `Process::new` instead, where it is never interpreted by a shell.
+-->
+> [!WARNING]
+> 信頼できない入力をシェルコマンドに埋め込まないでください。`Process::shell(format!("convert {name} thumbnail.png"))` はコマンドインジェクションを可能にします。代わりに、ユーザー入力を個別の引数として `Process::new` に渡してください。そうすれば、シェルによって解釈されることはありません。
 
 <a name="process-options"></a>
 <!-- ## Process options -->
@@ -243,8 +247,8 @@ let result = Process::new(["wc", "-l"])
 <!-- ## Reading output while a process runs -->
 ## Reading output while a process runs
 
-<!-- For long-running builds or imports (such as inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive: -->
-[console command](console.md) 内でのビルドやインポートなど、時間のかかる処理では、`on_output` にコールバックを渡すと stdout と stderr のチャンクを到着時に受け取れます。
+<!-- For long-running builds or imports (for example, inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive: -->
+実行に時間がかかるビルドやインポート（たとえば、[console command](console.md) 内での実行）では、`on_output` にコールバックを渡すと、標準出力と標準エラー出力のチャンクを届くたびに受け取れます。
 
 ```rust
 use laravel::process::{OutputKind, Process};
@@ -524,8 +528,8 @@ processes
 processes.assert_nothing_ran();
 ```
 
-<!-- `Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces, such as `convert 'my photo.png' thumbnail.png`, compare `program()` and `arguments()` directly when checking exact argument lists: -->
-`Invocation` は `command`、`program`、`arguments`、`path`、`timeout`、`env`、`input` を公開します。コマンド文字列では `convert 'my photo.png' thumbnail.png` のように空白を含む引数が引用符で囲まれるため、厳密な引数リストを検証するときは `program()` と `arguments()` を直接比較してください。
+<!-- `Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces (like `convert 'my photo.png' thumbnail.png`), compare `program()` and `arguments()` directly when checking exact argument lists: -->
+`Invocation` は `command`、`program`、`arguments`、`path`、`timeout`、`env`、`input` を公開しています。コマンド文字列ではスペースを含む引数（`convert 'my photo.png' thumbnail.png` など）が引用符で囲まれるため、引数リストの完全一致を確認する場合は、`program()` と `arguments()` を直接比較してください。
 
 ```rust
 processes.assert_ran_where(|process| {

@@ -131,7 +131,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession`, such as an `api` route, panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first.
+Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession` (like an `api` route) panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first.
 
 > [!NOTE]
 > Laravel saves the session after your handler returns and before it sends the response. If you return a [streamed response](responses.md#streamed-responses), make any session changes in the handler before returning `web.Stream`, because Laravel calls the stream's function after the session is saved.
@@ -202,7 +202,7 @@ settings, ok := r.Session().Value[Settings]("settings")
 <a name="flash-data"></a>
 ### Flash data
 
-Sometimes you only want to store an item in the session for the next request, such as a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it:
+Sometimes you only want to store an item in the session for the next request, like a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it:
 
 ```go
 package posts
@@ -263,12 +263,12 @@ When a user logs out, call `Invalidate` to clear all session data and generate a
 r.Session().Invalidate()
 ```
 
-Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver such as `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere.
+Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver like `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere.
 
 <a name="session-stores-of-your-own"></a>
 ## Session stores of your own
 
-If you need to store sessions in a backend that Laravel's built-in drivers don't cover, such as Memcached, implement the `session.Store` interface:
+If you need to store sessions in a backend that Laravel's built-in drivers don't cover (Memcached, for example), implement the `session.Store` interface:
 
 ```go
 package sessions
@@ -311,7 +311,7 @@ Laravel encodes the session for you, and encrypts it when `SESSION_ENCRYPT` is `
 
 - `Read` returns the payload stored under the ID, or `nil` and no error when no session exists or when the session has been idle longer than its lifetime.
 - `Write` stores the payload. When `write.Existing` is `true`, update the record only if the session still exists so a session destroyed by a logout while the request ran stays destroyed. `write` also holds the user's ID, IP address, and user agent for stores that record them.
-- `Destroy` deletes a session, such as after its ID is regenerated or invalidated.
+- `Destroy` deletes a session (for example, after its ID is regenerated or invalidated).
 
 Each method receives the request's context, so your store may reach a client in your [services](services.md#in-jobs-commands-and-domain-packages) with `services.From(ctx)`.
 

@@ -84,8 +84,8 @@ assert_eq!(invoice.total, 12_000);
 assert_ne!(user.email, "other@example.com");
 ```
 
-<!-- An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions such as `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions: -->
-`Application` 引数は [Configuring your tests](#configuring-your-tests) に記載された専用の新しいアプリケーションを提供します。テスト全体がその中で実行されるため、`crypt::encrypt_string` や `laravel::config()` などを直接呼べます。それらの関数だけが必要なら引数を `_app` と名付けます。
+<!-- An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions like `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions: -->
+`Application` 引数を指定すると、[Configuring your tests](#configuring-your-tests) で説明されているように、テスト専用の新しいアプリケーションが提供されます。テスト全体がそのアプリケーション内で実行されるため、`crypt::encrypt_string` や `laravel::config()` などの関数を直接呼び出せます。これらの関数だけが必要な場合は、引数の名前を `_app` にします:
 
 ```rust
 use laravel::crypt;
@@ -157,14 +157,14 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-<!-- Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty, such as `APP_KEY` in CI without a `.env` file, `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run. -->
-`DATABASE_URL` や独自の API キーなど、`src/testing.rs` で上書きされない `.env` の変数は通常どおり適用されます。`.env` のない CI の `APP_KEY` など、`.env` の変数がないか空の場合、`for_testing` は新しい `APP_KEY` と上記の高速なインメモリ設定を補い、テストを実行できるようにします。
+<!-- Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty (for example, `APP_KEY` in CI without a `.env` file), `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run. -->
+`.env` 内の変数のうち、`src/testing.rs` で上書きされていないものは、`DATABASE_URL` やアプリケーション独自の API キーなども含め、通常どおり有効になります。`.env` 内の変数が存在しないか空の場合（たとえば、`.env` ファイルがない CI 環境での `APP_KEY`）、`for_testing` が新しい `APP_KEY` と、上記と同じ高速なインメモリのフォールバックを補い、テストを引き続き実行できるようにします。
 
-<!-- To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above, such as testing against a Redis cache configured in `.env`, remove that line from `with_envs`. -->
-全テストの変数を変更するには、`src/testing.rs` の `with_envs` に項目を追加、編集します。`.env` で設定した Redis キャッシュを使うなど、上書きより `.env` を優先したい場合は、対応する行を `with_envs` から削除します。
+<!-- To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above (like testing against a Redis cache configured in `.env`), remove that line from `with_envs`. -->
+すべてのテストで変数を変更するには、`src/testing.rs` 内の `with_envs` にエントリを追加するか、既存のエントリを編集します。上記の上書き設定の代わりに `.env` の値を有効にするには（`.env` で設定した Redis キャッシュを使ってテストする場合など）、`with_envs` からその行を削除します。
 
 <!-- In the `testing` environment, every job goes to the default queue connection, even one that names its own connection, so queued work runs during the test. -->
-`testing` 環境では独自の接続を指定したジョブも含め、すべてのジョブがデフォルトのキュー接続へ送られ、テスト中に実行されます。
+`testing` 環境では、独自の接続を指定しているジョブも含め、すべてのジョブがデフォルトのキュー接続に送られるため、キューに入れられた処理はテスト中に実行されます。
 
 <!-- You may also create a `.env.testing` file in your project root. When `.env.testing` exists, `for_testing` reads it instead of `.env`, and the overrides in `src/testing.rs` still apply on top of it. -->
 プロジェクトルートに `.env.testing` も作成できます。`.env.testing` が存在する場合、`for_testing` は `.env` の代わりに読み込み、その上に `src/testing.rs` の上書きを適用します。
@@ -185,8 +185,8 @@ async fn prices_are_shown_in_euros(app: Application) {
 }
 ```
 
-<!-- A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions such as `laravel::config()`. -->
-ファクトリを指定したテストは引数がなくてもアプリケーション内で実行されるため、`laravel::config()` などを呼ぶだけなら引数を省略できます。
+<!-- A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions like `laravel::config()`. -->
+ファクトリを指定したテストは、引数を取らない場合でもそのアプリケーション内で実行されるため、`laravel::config()` などの関数を呼び出すだけの場合は引数を省略できます。
 
 <a name="making-requests"></a>
 <!-- ## Making requests -->
@@ -229,8 +229,8 @@ Bearer トークンで API リクエストを認証するには、`Authorization
 app.get("/api/me").token("my-api-token").await.assert_ok();
 ```
 
-<!-- To simulate a request arriving from a specific IP address, such as when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing), call `with_ip`: -->
-[trusted proxies](middleware.md#trusting-proxies) や [rate limits](rate-limiting.md#testing) のテストなどで特定 IP からのリクエストを再現するには、`with_ip` を呼びます。
+<!-- To simulate a request arriving from a specific IP address (for example, when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing)), call `with_ip`: -->
+特定の IP アドレスから届くリクエストをシミュレートするには（たとえば、[trusted proxies](middleware.md#trusting-proxies) や [rate limits](rate-limiting.md#testing) をテストする場合）、`with_ip` を呼び出します:
 
 ```rust
 app.post("/login").with_ip([203, 0, 113, 7]).await.assert_redirect();
@@ -265,8 +265,8 @@ async fn users_can_sign_up(app: Application) {
 }
 ```
 
-<!-- To send a raw request body verbatim, such as a signed webhook payload, use `body` together with `header` for the content type: -->
-署名済み Webhook ペイロードなどの生の本文をそのまま送るには、`body` とコンテンツタイプ用の `header` を使います。
+<!-- To send a raw request body verbatim, like a signed webhook payload, use `body` together with `header` for the content type: -->
+署名付き Webhook ペイロードのような生のリクエストボディをそのまま送信するには、`body` と、コンテンツタイプを指定するための `header` を併用します:
 
 ```rust
 app.post("/webhooks/stripe")
@@ -311,8 +311,8 @@ app.post("/documents")
     .assert_invalid(&["document"]);
 ```
 
-<!-- Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (such as `image` or `mimes`) will reject it. -->
-`Attachment::fake` はファイルをゼロのバイトで満たすため、`image` や `mimes` のように内容を検査するバリデーションルールでは拒否されます。
+<!-- Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (`image` or `mimes`, for example) will reject it. -->
+`Attachment::fake` はファイルをゼロバイトで埋めるため、ファイルの内容を検査するバリデーションルール（たとえば `image` や `mimes`）では拒否されます。
 
 <a name="cookies-and-sessions"></a>
 <!-- ### Cookies and sessions -->
@@ -342,8 +342,8 @@ app.post("/checkout")
     .assert_session_missing("coupon");
 ```
 
-<!-- Session keys support dot notation such as `settings.theme`. Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure: -->
-セッションキーは `settings.theme` のようなドット記法に対応します。存在だけの検査は `assert_session_present`、復元した値のクロージャによる検査は `assert_session_where` を使います。
+<!-- Session keys support dot notation (`settings.theme`). Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure: -->
+セッションキーはドット記法（`settings.theme`）をサポートしています。キーが存在することだけを確認するには `assert_session_present` を、デシリアライズされたセッション値をクロージャで検査するには `assert_session_where` を使用します:
 
 ```rust
 app.post("/cart")
@@ -353,11 +353,11 @@ app.post("/cart")
     .assert_session_where("cart", |cart: Vec<u64>| cart.contains(&7));
 ```
 
-<!-- Session helpers apply only to routes running the session middleware (such as routes in the `web` group). -->
-セッションヘルパは、`web` グループなどセッションミドルウェアを実行するルートにのみ適用されます。
+<!-- Session helpers apply only to routes running the session middleware (like routes in the `web` group). -->
+セッションヘルパーは、セッションミドルウェアが実行されるルート（`web` グループ内のルートなど）にのみ適用されます。
 
 <!-- To send a cookie with a request, pass its plain-text value to `cookie(name, value)`. Laravel handles cookie encryption automatically so your handler receives the value whether or not [`EncryptCookies`](cookies.md) runs on that route. On the response, assert decrypted cookie values with `assert_cookie`, removed cookies with `assert_cookie_expired`, or presence with `assert_cookie_present` and `assert_cookie_missing`: -->
-Cookie を送るには平文の値を `cookie(name, value)` に渡します。暗号化は Laravel が処理するため、ルートで [`EncryptCookies`](cookies.md) が実行されるかに関係なくハンドラーが値を受け取れます。レスポンスでは `assert_cookie` で復号値を、`assert_cookie_expired` で削除を、`assert_cookie_present` と `assert_cookie_missing` で存在を検証します。
+リクエストで Cookie を送信するには、その平文の値を `cookie(name, value)` に渡します。Laravel は Cookie の暗号化を自動的に処理するため、そのルートで [`EncryptCookies`](cookies.md) が実行されるかどうかにかかわらず、ハンドラーはその値を受け取ります。レスポンスでは、`assert_cookie` で復号された Cookie の値を、`assert_cookie_expired` で Cookie が削除されたことを、`assert_cookie_present` と `assert_cookie_missing` で Cookie の有無をアサートします:
 
 ```rust
 app.get("/").cookie("theme", "dark").await.assert_see("dark");
@@ -478,13 +478,22 @@ app.get("/missing").await.assert_not_found();
 app.get("/custom").await.assert_status(418);
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `assert_status(code)` | The exact status code, as a number or `StatusCode` |
+| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | A `200`, `201`, `202`, or `204` with an empty body |
+| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | Any `2xx`, `4xx`, or `5xx` status |
+| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | A `400`, `401`, `403`, or `404` |
+| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | A `422`, `429`, or `500` |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `assert_status(code)` | 数値または `StatusCode` で指定する正確なステータス |
-| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | `200`、`201`、`202`、または本文が空の `204` |
-| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | 任意の `2xx`、`4xx`、`5xx` ステータス |
-| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | `400`、`401`、`403`、`404` |
-| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | `422`、`429`、`500` |
+| `assert_status(code)` | 数値または`StatusCode`で指定された正確なステータスコード |
+| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | 本文が空の `200`、`201`、`202`、または `204` |
+| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | `2xx`、`4xx`、または `5xx` のいずれかのステータス |
+| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | `400`、`401`、`403`、または`404` |
+| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | `422`、`429`、または`500` |
 
 <a name="redirect-assertions"></a>
 <!-- ### Redirect assertions -->
@@ -510,13 +519,22 @@ app.post("/invitations")
     .assert_redirect_to_signed_route(invitations::accept, &invitation);
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | Any redirect, a `302`, or a `301` |
+| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | A redirect to the path or URL, or to a URL containing the text |
+| `assert_redirect_to_route(handler, params)` | A redirect to the route of a handler |
+| `assert_redirect_to_signed_route(handler, params)` | A redirect to a valid [signed URL](urls.md#signed-urls) for the route |
+| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | A redirect back to the page the request came [from](#redirecting-back) |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | 任意のリダイレクト、`302`、`301` |
-| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | 指定パスや URL、または指定文字列を含む URL への転送 |
-| `assert_redirect_to_route(handler, params)` | ハンドラーのルートへの転送 |
-| `assert_redirect_to_signed_route(handler, params)` | ルートの有効な [signed URL](urls.md#signed-urls) への転送 |
-| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | 送信元のページへ戻る転送 [from](#redirecting-back) |
+| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | 任意のリダイレクト、`302`、または`301` |
+| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | 指定したパスまたはURL、あるいは指定したテキストを含むURLへのリダイレクト |
+| `assert_redirect_to_route(handler, params)` | ハンドラーのルートへのリダイレクト |
+| `assert_redirect_to_signed_route(handler, params)` | ルートの有効な [signed URL](urls.md#signed-urls) へのリダイレクト |
+| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | リクエストの送信元のページに戻るリダイレクト [from](#redirecting-back) |
 
 <a name="header-and-download-assertions"></a>
 <!-- ### Header and download assertions -->
@@ -539,11 +557,18 @@ app.get("/invoices/1/download")
     .assert_download("invoice-1.pdf");
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of it |
+| `assert_header_present(name)`, `assert_header_missing(name)` | That a header is present, or absent |
+| `assert_download(name)` | That the response downloads a file with the given filename |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | ヘッダーの正確な値または部分文字列 |
-| `assert_header_present(name)`, `assert_header_missing(name)` | ヘッダーの有無 |
-| `assert_download(name)` | 指定ファイル名でのダウンロード |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | ヘッダーの値の完全一致、またはその部分文字列 |
+| `assert_header_present(name)`, `assert_header_missing(name)` | ヘッダーが存在すること、または存在しないこと |
+| `assert_download(name)` | レスポンスが指定されたファイル名でファイルをダウンロードすること |
 
 <a name="content-assertions"></a>
 <!-- ### Content assertions -->
@@ -562,11 +587,18 @@ app.get("/posts")
     .assert_see_html("<h1>Posts</h1>");
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `assert_see(text)`, `assert_dont_see(text)` | That the body contains the text (or doesn't), matching both plain and HTML-escaped text |
+| `assert_see_in_order(&[..])` | That the body contains each string in sequence |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | That the body contains the raw HTML markup verbatim (or doesn't) |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `assert_see(text)`, `assert_dont_see(text)` | 通常の文字列と HTML エスケープ済み文字列の両方で、本文に含まれるかどうか |
-| `assert_see_in_order(&[..])` | 本文に各文字列が順序どおり含まれること |
-| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 生の HTML マークアップがそのまま本文に含まれるかどうか |
+| `assert_see(text)`, `assert_dont_see(text)` | プレーンテキストと HTML エスケープされたテキストの両方に一致する形で、本文にそのテキストが含まれる（または含まれない）こと |
+| `assert_see_in_order(&[..])` | ボディに各文字列が順番に含まれていること |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 本文に生の HTML マークアップがそのまま含まれている（または含まれていない）こと |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -589,11 +621,18 @@ app.post("/settings/password")
     .assert_invalid_in("password", &["password"]);
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `assert_invalid(&[..])`, `assert_valid(&[..])` | That the listed fields have validation errors, or have none |
+| `assert_invalid_messages(&[(field, text)])` | That each field has an error message containing the given text |
+| `assert_invalid_in(form, &[..])` | That the listed fields have errors in a [named form](validation.md#pages-with-several-forms) |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `assert_invalid(&[..])`, `assert_valid(&[..])` | 指定フィールドにバリデーションエラーがあるかどうか |
-| `assert_invalid_messages(&[(field, text)])` | 各フィールドのエラーに指定文字列が含まれること |
-| `assert_invalid_in(form, &[..])` | [named form](validation.md#pages-with-several-forms) の指定フィールドにエラーがあること |
+| `assert_invalid(&[..])`, `assert_valid(&[..])` | 指定されたフィールドにバリデーションエラーがあること、またはないこと |
+| `assert_invalid_messages(&[(field, text)])` | 各フィールドに、指定されたテキストを含むエラーメッセージがあること |
+| `assert_invalid_in(form, &[..])` | 指定されたフィールドに [named form](validation.md#pages-with-several-forms) 内でエラーがあること |
 
 <a name="inspecting-responses-directly"></a>
 <!-- ### Inspecting responses directly -->
@@ -617,11 +656,11 @@ println!("{}", response.text());
 <!-- ## Testing JSON APIs -->
 ## Testing JSON APIs
 
-<!-- `assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (such as `id`, `email`, or `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`. -->
-`assert_json` はレスポンス JSON のルートから部分一致を検証します。対象フィールドまでの構造を指定すると、`id`、`email`、`meta` などの余分なキーや配列末尾の追加要素は無視されます。配列はインデックス `0` から順に比較します。
+<!-- `assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (`id`, `email`, `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`. -->
+`assert_json` は、レスポンス JSON のルートから部分一致を行います。確認したいフィールドまでの構造を再現すると、Laravel はオブジェクト内の余分なキー（`id`、`email`、`meta`）と、配列の末尾にある余分な要素を無視します。配列の要素は、インデックス `0` から順番に比較されます。
 
 <!-- For example, if `/api/users` returns: -->
-たとえば `/api/users` が次の値を返すとします。
+例えば、`/api/users` が次を返す場合:
 
 ```json
 {
@@ -653,11 +692,11 @@ async fn users_are_listed(app: Application) {
 }
 ```
 
-<!-- When the assertion fails, the failure message points directly to the first mismatched path, such as `data.1.name`. -->
-失敗時のメッセージは `data.1.name` のように、最初に一致しなかったパスを直接示します。
+<!-- When the assertion fails, the failure message points directly to the first mismatched path (for example, `data.1.name`). -->
+アサーションが失敗すると、失敗メッセージは最初に一致しなかったパス（例えば、`data.1.name`）を直接示します。
 
 <!-- To assert a single value using dot notation, call `assert_json_path`; to check an array's length, use `assert_json_count` or `assert_json_count_at`: -->
-ドット記法で単一の値を検証するには `assert_json_path`、配列長には `assert_json_count` または `assert_json_count_at` を使います。
+ドット記法を使って単一の値を検証するには、`assert_json_path` を呼び出します。配列の長さを確認するには、`assert_json_count` または `assert_json_count_at` を使用します:
 
 ```rust
 app.get("/api/users")
@@ -677,10 +716,10 @@ app.get("/api/users")
 ```
 
 <!-- When you want to match the entire JSON payload with no extra keys or elements, use `assert_exact_json`, or `assert_similar_json` to ignore array ordering. -->
-追加のキーや要素を許さず全 JSON を照合するには `assert_exact_json`、配列の順序を無視するには `assert_similar_json` を使います。
+余分なキーや要素を許容せずに JSON ペイロード全体の一致を検証するには、`assert_exact_json` を使用します。配列の順序を無視するには、`assert_similar_json` を使用します。
 
-<!-- Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (such as one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere: -->
-`assert_json` はルートから照合しますが、`assert_json_fragment` は配列内の1要素など、ペイロードの任意の位置に JSON オブジェクトがあることを検証します。`assert_json_missing` はどこにもないことを確認します。
+<!-- Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (like one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere: -->
+`assert_json` がレスポンスのルートから一致を検証するのに対し、`assert_json_fragment` は JSON オブジェクトがペイロード内のどこかに存在すること（配列内の要素の 1 つとしてなど）を検証し、`assert_json_missing` はそれがどこにも存在しないことを検証します:
 
 ```rust
 app.get("/api/users")
@@ -737,15 +776,26 @@ app.get("/api/users").await.assert_json_matches(|json| {
 });
 ```
 
+<!--
+| Method | Asserts |
+| --- | --- |
+| `has(path)`, `has_any(&[..])`, `missing(path)` | That a path has a value, that one of the paths does, or that it has none |
+| `equals(path, value)` | The value at a path |
+| `satisfies(path, check)` | That the value at a path passes your check, read as the closure's argument type |
+| `contains(path, item)` | That a list item or object value equals `item` in full |
+| `has_count(path, n)`, `has_count_in(path, range)` | How many items a list or object has |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | The value at a path, a list's first item, or each item, in a closure |
+| `etc()` | Nothing: it allows the keys the closure doesn't assert on |
+-->
 | メソッド | 検証内容 |
 | --- | --- |
-| `has(path)`, `has_any(&[..])`, `missing(path)` | 指定パスの値の存在、いずれかのパスでの存在、または不在 |
-| `equals(path, value)` | 指定パスの値 |
-| `satisfies(path, check)` | クロージャの引数型として読んだ値が検査に合格すること |
-| `contains(path, item)` | リスト要素やオブジェクトの値が `item` と完全一致すること |
-| `has_count(path, n)`, `has_count_in(path, range)` | リストやオブジェクトの要素数 |
-| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | パスの値、先頭要素、各要素をクロージャで検証 |
-| `etc()` | 検証はせず、クロージャが確認しないキーを許可 |
+| `has(path)`, `has_any(&[..])`, `missing(path)` | パスに値があること、いずれかのパスに値があること、またはパスに値がないこと |
+| `equals(path, value)` | 指定したパスの値 |
+| `satisfies(path, check)` | パスにある値がクロージャの引数の型として読み取られ、指定したチェックに合格すること |
+| `contains(path, item)` | リストの項目またはオブジェクトの値が `item` と完全に等しいこと |
+| `has_count(path, n)`, `has_count_in(path, range)` | リストまたはオブジェクトの項目数 |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | パスにある値、リストの最初の項目、または各項目をクロージャ内で検証 |
+| `etc()` | 何も検証しません。クロージャがアサートしないキーを許可します |
 
 <a name="testing-inertia-pages"></a>
 <!-- ## Testing Inertia pages -->
@@ -853,33 +903,33 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-<!-- Each test borrows a numbered copy of that database, such as `laravel_test_1`, that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases. -->
-各テストは `laravel_test_1` のような番号付きコピーを借ります。他の実行中のテストは使わないため並列化できます。PostgreSQL と MySQL では Laravel がコピーを作成するので、ユーザーにはデータベース作成権限が必要です。
+<!-- Each test borrows a numbered copy of that database (`laravel_test_1`, for example) that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases. -->
+各テストは、実行中のほかのテストが使用していない、そのデータベースの番号付きコピー（たとえば`laravel_test_1`）を借りるため、テストは並列に実行されます。LaravelはPostgreSQLとMySQL上にコピーを作成するため、データベースユーザーにはデータベースを作成する権限が必要です。
 
-<!-- The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway, such as after editing a file that a migration reads, touch a source file before you run your tests: -->
-コピーはテスト実行間で維持され、毎回マイグレーションを待つ必要はありません。マイグレーションやスキーマを含むアプリケーションのコードを変えると再構築されますが、テストだけの変更では行いません。マイグレーションが読むファイルを編集した場合など、強制的に再構築するには実行前にソースファイルの時刻を更新します。
+<!-- The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway (for example, after editing a file that a migration reads), touch a source file before you run your tests: -->
+コピーはテストの実行後も保持されるため、テストのたびにマイグレーションを待つ必要はありません。マイグレーションやスキーマファイルを含むアプリケーションのコードを変更すると、Laravelはコピーを再構築します。テストだけを変更した場合は再構築しません。それでもコピーを再構築するには（たとえば、マイグレーションが読み込むファイルを編集した後など）、テストを実行する前にソースファイルをtouchしてください。
 
 ```shell
 touch src/app.rs && cargo test
 ```
 
 <!-- Each test runs in a transaction that's never committed, so its changes disappear when the test ends. Keep these differences in mind: -->
-各テストはコミットしないトランザクションで実行され、終了時に変更が消えます。次の違いに注意してください。
+各テストはコミットされないトランザクション内で実行されるため、テストが終了すると変更は消えます。次の違いに注意してください。
 
 <!--
-- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
-- Create tables in migrations, not in tests. On MySQL, a statement such as `CREATE TABLE` commits the transaction.
+- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones like `1`.
+- Create tables in migrations, not in tests. On MySQL, a statement like `CREATE TABLE` commits the transaction.
 - Rows that a test writes aren't visible to other processes, such as a queue worker you started yourself.
 -->
-- ロールバックしても自動増分 ID は戻らず、次のテストでも増え続けます。`1` のような固定値ではなく、アプリケーションが返した ID を検証してください。
-- テーブルはテスト内ではなくマイグレーションで作成します。MySQL の `CREATE TABLE` などはトランザクションをコミットします。
-- テストで書いた行は、自分で起動したキューワーカーなど別プロセスからは見えません。
+- 自動インクリメントのIDはロールバックでリセットされないため、テストが変わっても連番が続きます。`1`のような固定値ではなく、アプリケーションが返すIDをアサートしてください。
+- テーブルはテスト内ではなく、マイグレーションで作成してください。MySQLでは、`CREATE TABLE`のようなステートメントがトランザクションをコミットします。
+- テストが書き込んだ行は、自分で起動したキューワーカーなど、ほかのプロセスからは見えません。
 
 <!-- If your application has hundreds of migrations, rebuilding the copies can take a while. To build them faster, [squash your migrations](migrations.md#squashing-migrations) into a schema file. Laravel loads the file into each copy, then runs only the migrations you've added since. -->
-マイグレーションが数百件あると再構築に時間がかかります。[squash your migrations](migrations.md#squashing-migrations) に従ってスキーマファイルにまとめると高速になります。Laravel は各コピーにファイルを読み、その後に追加されたマイグレーションだけを実行します。
+アプリケーションに数百のマイグレーションがある場合、コピーの再構築に時間がかかることがあります。より速く構築するには、[squash your migrations](migrations.md#squashing-migrations)を行ってスキーマファイルにまとめてください。Laravelは各コピーにそのファイルを読み込み、その後に追加されたマイグレーションだけを実行します。
 
-<!-- To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (as in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md). -->
-必要な行は、[Acting as a user](#acting-as-a-user) と同様に [`create!`](models.md#creating-models)、または [model factories](factories.md) で作成します。
+<!-- To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (shown in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md). -->
+テストに必要な行を用意するには、[`create!`](models.md#creating-models)（[Acting as a user](#acting-as-a-user)で紹介）または[model factories](factories.md)を使って作成してください。
 
 <a name="seeding-the-database"></a>
 <!-- ### Seeding the database -->
@@ -915,8 +965,8 @@ async fn the_archive_lists_every_post(app: Application) -> laravel::Result<()> {
 }
 ```
 
-<!-- When most of your tests need the same rows, such as your roles, seed each test database once instead. Call `seed_once` in `src/testing.rs`: -->
-ロールなど、多くのテストが同じ行を必要とする場合は、データベースごとに1回投入します。`src/testing.rs` で `seed_once` を呼びます。
+<!-- When most of your tests need the same rows (like your roles), seed each test database once instead. Call `seed_once` in `src/testing.rs`: -->
+ほとんどのテストで同じ行（ロールなど）が必要な場合は、代わりに各テストデータベースに一度だけシードデータを投入してください。`src/testing.rs`で`seed_once`を呼び出します。
 
 ```rust
 pub fn configure() -> ApplicationBuilder {
@@ -970,23 +1020,33 @@ async fn cancelling_an_import_fails_it(app: Application) {
 }
 ```
 
+<!--
+| Assertion | Asserts |
+| --- | --- |
+| `assert_database_has(table, columns)` | That a row has all the given column values |
+| `assert_database_missing(table, columns)` | That no row has all the given column values |
+| `assert_database_count(table, count)` | That the table has exactly `count` rows |
+| `assert_database_empty(table)` | That the table has no rows |
+| `assert_model_exists(&model)` | That the model's table has a row with the model's key |
+| `assert_model_missing(&model)` | That the model's table has no row with the model's key |
+-->
 | アサーション | 検証内容 |
 | --- | --- |
-| `assert_database_has(table, columns)` | 指定した全カラム値を持つ行の存在 |
-| `assert_database_missing(table, columns)` | 指定した全カラム値を持つ行の不在 |
-| `assert_database_count(table, count)` | 行数が正確に `count` 件であること |
-| `assert_database_empty(table)` | 行が存在しないこと |
-| `assert_model_exists(&model)` | モデルのテーブルにそのキーの行があること |
-| `assert_model_missing(&model)` | モデルのテーブルにそのキーの行がないこと |
+| `assert_database_has(table, columns)` | 指定されたカラムの値をすべて持つ行が存在すること |
+| `assert_database_missing(table, columns)` | 指定された列の値すべてに一致する行が存在しないこと |
+| `assert_database_count(table, count)` | テーブルにちょうど `count` 行あること |
+| `assert_database_empty(table)` | テーブルに行が存在しないこと |
+| `assert_model_exists(&model)` | モデルのテーブルに、そのモデルのキーを持つ行が存在すること |
+| `assert_model_missing(&model)` | モデルのテーブルに、そのモデルのキーを持つ行が存在しないこと |
 
 <!-- `null` matches SQL NULL, and numbers and booleans match however the database stores them. Write dates and times in the database's own text format: PostgreSQL writes a `timestamptz` as `2026-10-23 12:00:00+00`, and MySQL writes a `DATETIME` as `2026-10-23 12:00:00`. When `assert_database_has` fails, it shows the rows that came closest, in that format. -->
-`null` は SQL NULL に一致し、数値と真偽値は保存形式に関係なく一致します。日時はデータベース固有の文字形式で指定します。PostgreSQL は `timestamptz` を `2026-10-23 12:00:00+00`、MySQL は `DATETIME` を `2026-10-23 12:00:00` とします。`assert_database_has` が失敗すると、その形式で最も近い行を表示します。
+`null` は SQL NULL と一致し、数値と真偽値はデータベースでの保存形式にかかわらず一致します。日付と時刻は、データベース固有のテキスト形式で記述してください。PostgreSQL は `timestamptz` を `2026-10-23 12:00:00+00` として書き出し、MySQL は `DATETIME` を `2026-10-23 12:00:00` として書き出します。`assert_database_has` が失敗すると、最も近い行がその形式で表示されます。
 
-<!-- To read a connection other than the default, name it with `connection`, as in `app.assert_database_count("audits", 1).connection("reporting").await`. -->
-別の接続を読むには、`app.assert_database_count("audits", 1).connection("reporting").await` のように `connection` で指定します。
+<!-- To read a connection other than the default, name it with `connection`: `app.assert_database_count("audits", 1).connection("reporting").await`. -->
+デフォルト以外の接続から読み取るには、`connection` でその名前を指定します: `app.assert_database_count("audits", 1).connection("reporting").await`。
 
 <!-- You can also query models directly inside a test and check their fields with standard assertions like `assert_eq!` and `assert!`, which is often cleaner when verifying enums, dates, or computed values: -->
-テスト内でモデルを直接取得し、`assert_eq!` や `assert!` でフィールドを調べることもできます。列挙型、日付、計算値の検証ではこの方が明確な場合が多くあります。
+テスト内でモデルを直接クエリし、`assert_eq!` や `assert!` などの標準のアサーションでフィールドを確認することもできます。列挙型、日付、計算値を検証する場合は、この方法のほうがすっきり書けることがよくあります:
 
 ```rust
 let import = Import::find_or_fail(import.id).await?;
@@ -999,11 +1059,11 @@ assert!(import.failed_at.is_some());
 <!-- ## Fakes -->
 ## Fakes
 
-<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (such as `let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
-テストで外部 API や実際のメール送信、外部プロセスを使う代わりに、Laravel の組み込みフェイクで呼び出しを捕捉、記録して検証できます。各 `fake()` は破棄するまで有効なガードを返すため、`let _ = ...` で捨てず、`let mail = mail::fake();` のように変数に束縛します。
+<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
+テストで外部 API を呼び出したり、実際のメールを送信したり、外部プロセスを実行したりする代わりに、Laravel には呼び出しを横取りしてアサーション用に記録する組み込みのフェイクが用意されています。各 `fake()` 関数は、ドロップされるまで有効なガードハンドルを返すため、`let _ = ...` で破棄せず、変数に束縛してください（`let mail = mail::fake();`）。
 
 <!-- Check out each subsystem's testing guide for its fake and assertion API: -->
-各サブシステムのフェイクとアサーション API は、それぞれのテストガイドを参照してください。
+フェイクとアサーションの API については、各サブシステムのテストガイドを参照してください:
 
 <!--
 - [Broadcasting](broadcasting.md#testing) (`broadcast::fake`)
@@ -1108,10 +1168,10 @@ async fn checkout_charges_the_customer(app: Application) {
 ```
 
 <!-- Be sure to swap the service before sending any requests that resolve it. -->
-サービスを解決するリクエストを送る前に必ず置き換えてください。
+サービスを解決するリクエストを送信する前に、必ずそのサービスを差し替えてください。
 
-<!-- When your handlers take a [trait contract](container.md#trait-contracts), such as `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
-ハンドラーが `Inject<dyn Geocoder>` などの [trait contract](container.md#trait-contracts) を受け取る場合、フェイクをトレイトを実装した小さな構造体にできます。検証用の `Arc` を保持し、`swap_as` で差し替えます。このフェイクは固定座標を返して問い合わせ住所を記録するので、実際のジオコーディングを呼びません。
+<!-- When your handlers take a [trait contract](container.md#trait-contracts) like `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
+ハンドラーが `Inject<dyn Geocoder>` のような [trait contract](container.md#trait-contracts) を受け取る場合、フェイクには、そのトレイトを実装する独自の小さな構造体を使えます。アサーション用にその `Arc` を手元に保持し、`swap_as` で差し替えてください。このフェイクのジオコーダーは固定の座標を返し、問い合わせを受けた各住所を記録するため、テストが実際のジオコーディングサービスを呼び出すことはありません:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -1168,22 +1228,22 @@ async fn invitations_expire_after_a_day(app: Application) {
 }
 ```
 
-<!-- `travel` takes a span in any unit, such as `25.hours()` or `1.month()`. After it travels, the application's time stands still until you call `travel_back`. You may also call these methods: -->
-`travel` は `25.hours()` や `1.month()` など任意の単位の期間を受け取ります。移動後の時間は `travel_back` を呼ぶまで停止します。次のメソッドも使えます。
+<!-- `travel` takes a span in any unit (`25.hours()` or `1.month()`, for example). After it travels, the application's time stands still until you call `travel_back`. You may also call these methods: -->
+`travel` は任意の単位の期間を受け取ります（たとえば `25.hours()` や `1.month()`）。時間を移動した後は、`travel_back` を呼び出すまでアプリケーションの時刻は止まったままになります。次のメソッドを呼び出すこともできます:
 
 <!--
-- `travel_to(time)` travels to a time, such as a `ZonedDateTime` or a `Timestamp`.
+- `travel_to(time)` travels to a specific time, like a `ZonedDateTime` or a `Timestamp`.
 - `freeze_time()` stops time where it is.
 - `freeze_second()` stops time at the start of the current second, so a time your test compares with one the database stored to the second matches exactly.
 - `travel_back()` returns to the present.
 -->
-- `travel_to(time)` は `ZonedDateTime` や `Timestamp` などで指定した時刻へ移動します。
-- `freeze_time()` は現在の時刻で停止します。
-- `freeze_second()` は現在秒の開始時点で止め、秒単位で保存されたデータベースの時刻とテストで正確に一致させます。
-- `travel_back()` は現在へ戻ります。
+- `travel_to(time)` は、`ZonedDateTime` や `Timestamp` などの特定の時刻に移動します。
+- `freeze_time()` は、その時点で時刻を停止します。
+- `freeze_second()` は、現在の秒の開始時点で時刻を停止するため、テストで比較する時刻が、データベースに秒単位で保存された時刻と完全に一致します。
+- `travel_back()` は、現在に戻ります。
 
 <!-- Each test application maintains an isolated clock, so concurrent tests never shift each other's time. Read the current time with [`laravel::now()`](time.md#the-current-time) rather than `ZonedDateTime::now()` or `SystemTime::now()` so tests can control it. -->
-時計はテストごとに分離され、並行実行でも干渉しません。テストで制御できるよう、`ZonedDateTime::now()` や `SystemTime::now()` の代わりに [`laravel::now()`](time.md#the-current-time) で現在時刻を取得します。
+各テストアプリケーションは独立した時計を維持するため、並行して実行されるテストが互いの時刻をずらすことはありません。テストで時刻を制御できるように、現在の時刻は `ZonedDateTime::now()` や `SystemTime::now()` ではなく [`laravel::now()`](time.md#the-current-time) で取得してください。
 
 <a name="testing-without-requests"></a>
 <!-- ## Testing without requests -->
@@ -1222,8 +1282,8 @@ async fn newsletters_can_be_sent(app: Application) {
 }
 ```
 
-<!-- Status messages such as `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`. -->
-`console.success` などは stderr に書くため、`assert_error_output_contains` で検証します。`line` やテーブルの stdout は `assert_output_contains` で確認します。不在の検証には `assert_output_missing`、`assert_error_output_missing`、`assert_no_output` も使えます。
+<!-- Status messages like `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`. -->
+`console.success` のようなステータスメッセージは stderr に書き込まれるため、`assert_error_output_contains` で検証してください。stdout への出力（`line` やテーブルからの出力）は `assert_output_contains` で検証してください。`assert_output_missing`、`assert_error_output_missing`、`assert_no_output` を使って、出力が存在しないことをアサートすることもできます。
 
 <!-- To simulate interactive user input, chain `expects_question`, `expects_confirmation`, or other `expects_` helpers before awaiting the command. To learn more, check out [Testing commands](console.md#testing-commands) in the console guide. -->
-対話的な入力を再現するには、コマンドを待機する前に `expects_question`、`expects_confirmation` などの `expects_` ヘルパを連結します。詳しくは [Testing commands](console.md#testing-commands) を参照してください。
+対話的なユーザー入力をシミュレートするには、コマンドを await する前に、`expects_question`、`expects_confirmation`、またはその他の `expects_` ヘルパーをチェーンします。詳しくは、コンソールガイドの [Testing commands](console.md#testing-commands) を参照してください。

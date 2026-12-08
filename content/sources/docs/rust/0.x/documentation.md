@@ -1,5 +1,6 @@
 - ## Getting Started
     - [Installation](installation.md)
+    - [Upgrading](upgrading.md)
     - [Development](development.md)
     - [Configuration](configuration.md)
     - [Directory Structure](structure.md)

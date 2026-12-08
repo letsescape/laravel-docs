@@ -79,8 +79,8 @@ func SendReceipt(ctx context.Context, e events.OrderPlaced) error {
 }
 ```
 
-<!-- The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, such as a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user. -->
-ハンドラーが `r` を使うように、リスナは `ctx` からアプリケーションを利用します。クエリやモデルの書き込みは `ctx` のデータベースで実行され、`config.From(ctx)` は設定を、[`services.From(ctx)`](services.md) は決済クライアントなどの独自サービスを返します。ディスパッチ元のコンテキストを受け取るため、リクエスト内では [`auth.User`](authentication.md#retrieving-the-logged-in-user) でログインユーザーを取得できます。
+<!-- The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, like a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user. -->
+リスナーは、ハンドラーが `r` を通じてアクセスするのと同様に、`ctx` を通じてアプリケーションの他の部分にアクセスします。`ctx` を使ったクエリやモデルの書き込みはデータベース上で実行され、`config.From(ctx)` は設定を返し、[`services.From(ctx)`](services.md) は決済プロバイダーのクライアントなど、独自のサービスを返します。リスナーはイベントのディスパッチ時に使用されたコンテキストを受け取るため、リクエスト中は [`auth.User`](authentication.md#retrieving-the-logged-in-user) がログイン中のユーザーを返します。
 
 <a name="registering-listeners"></a>
 <!-- ### Registering listeners -->
@@ -137,8 +137,8 @@ func RecordAuditEntry(ctx context.Context, e Auditable) error {
 <!-- ### Listeners from packages -->
 ### Listeners from packages
 
-<!-- A [package](packages.md) may react to your application's events too, such as sending a quote to each new user. A package registers its listeners in its `Register` method with `app.Listeners`: -->
-[package](packages.md) も、新規ユーザーへ格言を送るなど、アプリケーションのイベントに反応できます。`Register` メソッドで `app.Listeners` を使って登録します。
+<!-- A [package](packages.md) may react to your application's events too (sending a quote to each new user, for example). A package registers its listeners in its `Register` method with `app.Listeners`: -->
+[package](packages.md) もアプリケーションのイベントに反応できます（たとえば、新規ユーザーそれぞれに名言を送信するなど）。パッケージは、`Register` メソッド内で `app.Listeners` を使ってリスナーを登録します。
 
 ```go
 func (q *Quotes) Register(app *laravel.Registrar) error {
@@ -218,8 +218,8 @@ return order, nil
 <!-- ### Dispatching in the background -->
 ### Dispatching in the background
 
-<!-- When the caller doesn't need to wait for the listeners, such as a listener that pings an analytics service, dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once: -->
-分析サービスへの通知など、呼び出し元が待つ必要がなければ [background work](context.md#background-work) としてディスパッチします。`laravel.Background` は独自の goroutine で実行し、直ちに戻ります。
+<!-- When the caller doesn't need to wait for the listeners (like one that pings an analytics service), dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once: -->
+呼び出し元がリスナー（分析サービスに通知するリスナーなど）の処理を待つ必要がない場合は、イベントを [background work](context.md#background-work) としてディスパッチします。`laravel.Background` は専用の goroutine でディスパッチを実行し、すぐに戻ります。
 
 ```go
 placed := events.OrderPlaced{OrderID: order.ID, Email: customer.Email, Total: total}
@@ -232,8 +232,12 @@ laravel.Background(ctx, func(ctx context.Context) error {
 <!-- In a handler, call `r.Background` with the same function. Because nobody waits for the listeners, Laravel [reports](errors.md#reporting-errors) their errors. Inside a [database transaction](#database-transactions), the background work starts only after the transaction commits, and a rollback discards it. When the server [shuts down](lifecycle.md#shutting-down), it waits for background work up to `SERVER_SHUTDOWN_TIMEOUT`. -->
 ハンドラーでは同じ関数を `r.Background` に渡します。待機する呼び出し元がないため、Laravel が [reports](errors.md#reporting-errors) でエラーを報告します。[database transaction](#database-transactions) 内ではコミット後に開始し、ロールバック時は破棄します。サーバーの [shuts down](lifecycle.md#shutting-down) 時は `SERVER_SHUTDOWN_TIMEOUT` まで待機します。
 
+<!--
 > [!WARNING]
-> バックグラウンド処理はメモリにしか保持せず再試行しないため、クラッシュや再起動で失われる可能性があります。確実に完了させる処理には [queued listener](#queued-listeners) を使ってください。
+> Background work is kept only in memory and isn't retried, so a crash or restart can lose it. For work that must complete reliably, use a [queued listener](#queued-listeners).
+-->
+> [!WARNING]
+> バックグラウンド処理はメモリ内にのみ保持され、再試行されないため、クラッシュや再起動によって失われる可能性があります。確実に完了する必要がある処理には、[queued listener](#queued-listeners) を使用してください。
 
 <a name="queued-listeners"></a>
 <!-- ## Queued listeners -->
@@ -310,8 +314,8 @@ func (SendReceipt) JobOptions() queue.Options {
 laravel.ListenQueued(QueueReceipt).Connection("redis").Delay(10 * time.Minute)
 ```
 
-<!-- The queue stores the job under its type's name, such as `app/listeners.SendReceipt`. Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name. -->
-キューは `app/listeners.SendReceipt` のように型名でジョブを保存します。待機中のジョブがある可能性があるリスナを移動・改名する前に、旧名を返す [`JobName`](queues.md#job-names) を追加してください。
+<!-- The queue stores the job under its type's name (`app/listeners.SendReceipt`, for example). Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name. -->
+キューはジョブをその型の名前（たとえば `app/listeners.SendReceipt`）で保存します。ジョブがまだ待機中である可能性のあるキュー経由のリスナーを改名または移動する前に、古い名前を返す [`JobName`](queues.md#job-names) メソッドをジョブに追加してください。
 
 <a name="job-methods"></a>
 <!-- ### Job methods -->
@@ -320,13 +324,23 @@ laravel.ListenQueued(QueueReceipt).Connection("redis").Delay(10 * time.Minute)
 <!-- When a queued listener needs more than `Handle`, give its job any of the optional methods below `Handle` in this table: -->
 キューリスナに `Handle` 以外も必要なら、表の `Handle` の下にある任意のメソッドをジョブに追加します。
 
-| メソッド | 用途 |
+<!--
+| Method | Purpose |
 | --- | --- |
-| `Handle(ctx) error` | ワーカーでリスナの処理を実行します。 |
-| `Failed(ctx, err) error` | ジョブが [fails for good](queues.md#handling-failures) で最終失敗した際に後処理します。 |
-| `ShouldQueue() bool` | `false` を返してこのイベントのジョブ追加を省略します。 |
-| `JobOptions() queue.Options` | キュー、試行回数、バックオフ、タイムアウト、[debouncing](#debouncing-listeners) を指定します。 |
-| `Middleware() []queue.Middleware` | `Handle` を囲む [job middleware](queues.md#job-middleware) を返します。 |
+| `Handle(ctx) error` | Runs the listener's work on the worker. |
+| `Failed(ctx, err) error` | Cleans up when the job [fails for good](queues.md#handling-failures). |
+| `ShouldQueue() bool` | Returns `false` to skip pushing the job for this event. |
+| `JobOptions() queue.Options` | Chooses the job's queue, tries, backoff, timeout, and [debouncing](#debouncing-listeners). |
+| `Middleware() []queue.Middleware` | Returns [job middleware](queues.md#job-middleware) that wraps `Handle`. |
+| `DebounceID() string` | Groups [debounced](#debouncing-listeners) runs. |
+-->
+| メソッド | 目的 |
+| --- | --- |
+| `Handle(ctx) error` | ワーカー上でリスナーの処理を実行します。 |
+| `Failed(ctx, err) error` | ジョブが[fails for good](queues.md#handling-failures)ときにクリーンアップを行います。 |
+| `ShouldQueue() bool` | `false` を返すと、このイベントのジョブのプッシュをスキップします。 |
+| `JobOptions() queue.Options` | ジョブのキュー、試行回数、バックオフ、タイムアウト、および[debouncing](#debouncing-listeners)を選択します。 |
+| `Middleware() []queue.Middleware` | `Handle` をラップする [job middleware](queues.md#job-middleware) を返します。 |
 | `DebounceID() string` | [debounced](#debouncing-listeners) の実行をグループ化します。 |
 
 <!-- For example, this listener awards a gift card for orders of $50 or more (`Total` is in cents), and logs a warning if every try fails: -->
@@ -423,11 +437,11 @@ func (j SendProfileUpdatedEmail) Handle(ctx context.Context) error {
 }
 ```
 
-<!-- Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`, such as `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`. -->
-これで各ユーザーは最後の更新から一分後に一通受け取ります。`DebounceID` がなければ、全ユーザーの `SendProfileUpdatedEmail` が先行ジョブを置き換えます。保存を続けても送信するよう、`queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}` のように `MaxWait` で待機上限を設定してください。
+<!-- Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`: `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`. -->
+これで、各ユーザーは最後の更新から1分後にメールを1通だけ受け取ります。`DebounceID` がない場合、すべてのユーザーにわたって、各 `SendProfileUpdatedEmail` ジョブがそれ以前のジョブを置き換えてしまいます。ユーザーが保存を繰り返してもメールが確実に送信されるようにするには、`MaxWait` で待機時間に上限を設定します: `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`。
 
-<!-- The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, such as `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs). -->
-キューはデフォルトの [cache](cache.md) にデバウンスジョブを記録するため、`database` や `redis` など全サーバー共有のストアを使います。詳細は [debounced jobs](queues.md#debounced-jobs) を参照してください。
+<!-- The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, like `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs). -->
+キューは、デフォルトの [cache](cache.md) ストアでデバウンスされたジョブを追跡するため、`database` や `redis` のように、すべてのサーバーで共有するストアを使用してください。デバウンスのオプションについて詳しくは、キューガイドの [debounced jobs](queues.md#debounced-jobs) のセクションを参照してください。
 
 <a name="database-transactions"></a>
 <!-- ## Database transactions -->
@@ -478,17 +492,17 @@ func PlaceOrder(ctx context.Context, customer models.User, total int64) (models.
 ```
 
 <!-- Inside the transaction, `Dispatch` returns `nil` immediately and holds the event until the commit. If a held listener fails after the commit, the order is already saved, so `db.Transaction` [reports](errors.md#reporting-and-carrying-on) the listener's error and returns `nil`. To learn more about work that waits for a commit, check out the database guide's section on [after-commit work](database.md#after-commit-work). -->
-トランザクション内の `Dispatch` はすぐに `nil` を返し、コミットまでイベントを保持します。コミット後にリスナが失敗しても注文は保存済みなので、`db.Transaction` は [reports](errors.md#reporting-and-carrying-on) でエラーを報告して `nil` を返します。詳細は [after-commit work](database.md#after-commit-work) を参照してください。
+トランザクション内では、`Dispatch` は直ちに `nil` を返し、コミットまでイベントを保留します。保留されたリスナーがコミット後に失敗した場合、注文はすでに保存されているため、`db.Transaction` はリスナーのエラーを [reports](errors.md#reporting-and-carrying-on) し、`nil` を返します。コミットを待つ処理について詳しくは、データベースガイドの [after-commit work](database.md#after-commit-work) のセクションを参照してください。
 
-<!-- Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function, such as a handler's `r`, isn't in the transaction, so its dispatch runs the listeners at once, before the commit. -->
-`db.Transaction` が関数へ渡す `ctx` でディスパッチしてください。ハンドラーの `r` など外部のコンテキストはトランザクションに属さず、コミット前に即時実行されます。
+<!-- Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function (like a handler's `r`) isn't in the transaction, so its dispatch runs the listeners at once, before the commit. -->
+`db.Transaction` がその関数に渡す `ctx` を使ってディスパッチしてください。関数の外部のコンテキスト（ハンドラーの `r` など）はトランザクションに含まれないため、そのコンテキストでディスパッチすると、コミット前にリスナーが即座に実行されます。
 
 <a name="running-listeners-in-the-transaction"></a>
 <!-- ### Running listeners in the transaction -->
 ### Running listeners in the transaction
 
-<!-- Some listeners must take part in the transaction itself, such as one that reserves stock, which should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit: -->
-注文とともに成功またはロールバックすべき在庫確保などのリスナは、トランザクション自体への参加が必要です。`laravel.ListenAtDispatch` で登録すると、コミットを待たずディスパッチ時に実行されます。
+<!-- Some listeners must take part in the transaction itself, like one that reserves stock and should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit: -->
+在庫を確保し、注文とともに成功またはロールバックする必要があるリスナーなど、トランザクション自体に参加する必要があるリスナーもあります。これらのリスナーを `laravel.ListenAtDispatch` で登録すると、コミットを待たずに、イベントをディスパッチした時点で即座に実行されます:
 
 ```go
 // listeners/reserve_stock.go
@@ -572,10 +586,10 @@ func TestPlacingAnOrderDispatchesAnEvent(t *testing.T) {
 ```
 
 <!-- You may also call `AssertNotDispatched`, which takes a type or a match function, and `AssertNothingDispatched()`. To inspect the recorded events directly, `dispatched.Dispatched[events.OrderPlaced]()` returns them in the order they were dispatched. -->
-型またはマッチ関数を受け取る `AssertNotDispatched` と、`AssertNothingDispatched()` も使えます。記録を直接調べるには、`dispatched.Dispatched[events.OrderPlaced]()` が送信順に返します。
+型またはマッチ関数を受け取る `AssertNotDispatched` や、`AssertNothingDispatched()` を呼び出すこともできます。記録されたイベントを直接調べるには、`dispatched.Dispatched[events.OrderPlaced]()` を使用します。イベントがディスパッチされた順序で返されます。
 
-<!-- The fake records model events too, such as the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events. -->
-フェイクは、ファクトリで作成したユーザーの `model.Created[models.User]` なども記録します。上の例のように設置前に必要な行を作成すれば、リクエストのイベントだけを記録できます。各テストは `tests.New` で独自アプリケーションを作るため、並列でも互いのイベントは見えません。
+<!-- The fake records model events too, including the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events. -->
+フェイクは、ファクトリーが作成したユーザーの `model.Created[models.User]` イベントを含む、モデルイベントも記録します。上のテストのように、フェイクを設定する前にテストに必要な行を作成し、リクエストがディスパッチしたイベントだけがフェイクに記録されるようにしてください。各テストは `tests.New` で独自のアプリケーションを構築するため、並列で実行されるテストが互いのイベントを参照することはありません。
 
 <a name="faking-selected-events"></a>
 <!-- ### Faking selected events -->
@@ -590,15 +604,15 @@ dispatched := eventtest.New(client,
 )
 ```
 
-<!-- To fake every event except specific ones, use `eventtest.Except`, such as `eventtest.New(client, eventtest.Except(events.OrderShipped{}))`. -->
-特定のイベント以外をすべてフェイク化するには、`eventtest.New(client, eventtest.Except(events.OrderShipped{}))` のように `eventtest.Except` を使います。
+<!-- To fake every event except specific ones, use `eventtest.Except` (`eventtest.New(client, eventtest.Except(events.OrderShipped{}))`). -->
+特定のイベントを除くすべてのイベントをフェイクするには、`eventtest.Except`（`eventtest.New(client, eventtest.Except(events.OrderShipped{}))`）を使用してください。
 
 <a name="testing-a-listener"></a>
 <!-- ### Testing a listener -->
 ### Testing a listener
 
-<!-- To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client, such as the [mail fake](mail.md#testing), apply to the listener too: -->
-他のリスナを実行せず一つをテストするには、`client.Context()` とイベントで直接呼びます。コンテキストにはテスト対象アプリケーションが含まれるため、クエリはテストデータベースで動き、クライアントに設置した [mail fake](mail.md#testing) なども適用されます。
+<!-- To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client (like the [mail fake](mail.md#testing)) apply to the listener too: -->
+同じイベントの他のリスナーを実行せずに単一のリスナーをテストするには、`client.Context()`とイベントを渡してリスナーを呼び出します。コンテキストにはテスト対象のアプリケーションが含まれるため、リスナーのクエリはテスト用データベースで実行され、クライアントに設定したフェイク（[mail fake](mail.md#testing)など）もリスナーに適用されます。
 
 ```go
 func TestReservingStock(t *testing.T) {
@@ -639,10 +653,10 @@ func TestPlacingAnOrderQueuesTheReceipt(t *testing.T) {
 ```
 
 <!-- Because the event fake keeps listeners from running at all, nothing reaches the queue when both fakes are installed. Use the queue fake on its own when you test queued listeners. -->
-イベントのフェイクはリスナを実行しないため、両方を設置すると何もキューに入りません。キューリスナのテストには、キューのフェイクだけを使ってください。
+イベントのフェイクはリスナーの実行を完全に阻止するため、両方のフェイクを設定するとキューには何も届きません。キューに入るリスナーをテストするときは、キューのフェイクを単独で使用してください。
 
-<!-- To test the job's work, such as a release or a failure, build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
-再投入や失敗などのジョブ動作をテストするには、関数でジョブを作り、[`client.Attempt`](queues.md#testing-a-job) で一度の試行を実行します。
+<!-- To test the job's work (a release or a failure, for example), build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
+ジョブの動作（たとえばリリースや失敗）をテストするには、関数でジョブを作成し、[`client.Attempt`](queues.md#testing-a-job)で1回の試行を実行します。
 
 ```go
 job := listeners.QueueReceipt(events.OrderPlaced{

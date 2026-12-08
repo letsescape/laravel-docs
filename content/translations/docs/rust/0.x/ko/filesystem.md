@@ -36,11 +36,18 @@
 <!-- Files live on named disks, where each disk maps to either a local directory or an S3-compatible bucket. The `FILESYSTEM_DISK` environment variable selects the default disk used by top-level functions in `laravel::storage`. Laravel configures three disks out of the box: -->
 파일은 이름이 있는 디스크에 저장되며 각 디스크는 로컬 디렉터리나 S3 호환 버킷에 대응합니다. `FILESYSTEM_DISK` 환경 변수는 `laravel::storage`의 최상위 함수가 사용하는 기본 디스크를 선택합니다. Laravel은 기본적으로 세 디스크를 설정합니다.
 
-| 디스크 | 위치 | 접근 |
+<!--
+| Disk | Location | Access |
 | --- | --- | --- |
-| `local` | `storage/app/private`(기본 디스크). | 핸들러 및 [temporary URLs](#temporary-urls). |
-| `public` | `storage/app/public`. | `/storage`에서 공개 다운로드 가능. |
-| `s3` | `AWS_*` 변수로 설정한 버킷. | 버킷 정책으로 제어. |
+| `local` | `storage/app/private` (default disk). | Your handlers and [temporary URLs](#temporary-urls). |
+| `public` | `storage/app/public`. | Publicly downloadable from `/storage`. |
+| `s3` | Bucket configured via `AWS_*` variables. | Controlled by your bucket policy. |
+-->
+| 디스크 | 위치 | 접근 권한 |
+| --- | --- | --- |
+| `local` | `storage/app/private` (기본 디스크). | 핸들러 및 [temporary URLs](#temporary-urls). |
+| `public` | `storage/app/public`. | `/storage`에서 누구나 다운로드할 수 있습니다. |
+| `s3` | `AWS_*` 변수를 통해 구성된 버킷. | 버킷 정책에 따라 제어됨. |
 
 <!-- Most applications only need these built-in disks. To add another disk, create a `src/config/filesystems.rs` [configuration file](configuration.md#config-files) starting from `Filesystems::from_env` and register your disk. Local disk roots are resolved relative to your application's base path: -->
 대부분의 애플리케이션에는 기본 제공 디스크만으로 충분합니다. 디스크를 추가하려면 `Filesystems::from_env`에서 시작하는 `src/config/filesystems.rs` [configuration file](configuration.md#config-files)을 만들고 디스크를 등록하세요. 로컬 디스크 루트는 애플리케이션 기본 경로에 대한 상대 경로로 해석합니다.
@@ -71,11 +78,11 @@ mod filesystems;
 <!-- ### The public disk -->
 ### The public disk
 
-<!-- The `public` disk stores files intended to be publicly accessible, such as user avatars. Laravel serves its files directly at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
-`public` 디스크는 사용자 아바타처럼 공개 접근을 위한 파일을 저장합니다. Laravel이 `/storage`에서 파일을 직접 제공하므로 `avatars/1.png`에 저장한 파일은 `https://example.com/storage/avatars/1.png`로 제공됩니다.
+<!-- The `public` disk stores files intended to be publicly accessible, like user avatars. Laravel serves its files directly at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
+`public` 디스크는 사용자 아바타처럼 공개적으로 접근할 수 있도록 의도된 파일을 저장합니다. Laravel은 이 디스크의 파일을 `/storage`에서 직접 제공하므로, `avatars/1.png`에 저장된 파일은 `https://example.com/storage/avatars/1.png`에서 제공됩니다.
 
 <!-- Custom local disks are not served over HTTP until you assign a mount path. With only a mount path, files can only be downloaded via [temporary URLs](#temporary-urls). Chain `.public()` to allow direct public downloads as well: -->
-사용자 정의 로컬 디스크는 마운트 경로를 지정하기 전까지 HTTP로 제공되지 않습니다. 마운트 경로만 있으면 [temporary URLs](#temporary-urls)를 통해서만 다운로드할 수 있습니다. 직접 공개 다운로드도 허용하려면 `.public()`을 연결하세요.
+사용자 정의 로컬 디스크는 마운트 경로를 지정하기 전까지 HTTP로 제공되지 않습니다. 마운트 경로만 지정하면 파일은 [temporary URLs](#temporary-urls)을 통해서만 다운로드할 수 있습니다. 직접 공개 다운로드도 허용하려면 `.public()`을 체이닝하세요:
 
 ```rust
 filesystems.add_disk(
@@ -100,16 +107,16 @@ filesystems.add_disk(
 ### Laravel Cloud Object Storage
 
 <!-- When deploying to [Laravel Cloud](https://laravel.com/cloud), store uploaded and generated files in [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) buckets instead of the local filesystem, since container disks are reset on each deploy and aren't shared across instances. Laravel Cloud Object Storage works out of the box with no extra Cargo features or AWS SDK dependency. -->
-[Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 업로드하거나 생성한 파일을 로컬 파일시스템 대신 [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) 버킷에 저장하세요. 컨테이너 디스크는 배포마다 초기화되며 인스턴스 간에 공유되지 않기 때문입니다. Laravel Cloud Object Storage는 Cargo 기능 추가나 AWS SDK 의존성 없이 바로 사용할 수 있습니다.
+[Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 업로드한 파일과 생성한 파일을 로컬 파일시스템 대신 [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) 버킷에 저장하세요. 컨테이너 디스크는 배포할 때마다 초기화되며 인스턴스 간에 공유되지 않기 때문입니다. Laravel Cloud Object Storage는 추가 Cargo 기능이나 AWS SDK 의존성 없이 바로 사용할 수 있습니다.
 
-<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel registers it automatically under the disk name you chose. That replaces any built-in disk with the same name (such as `local` or `public`), so your application can keep using local disks in development and switch to Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, top-level `laravel::storage` calls target that bucket automatically. -->
-Laravel Cloud 대시보드에서 환경에 버킷을 연결하면 선택한 디스크 이름으로 자동 등록됩니다. 같은 이름의 기본 제공 디스크(`local`, `public` 등)를 대체하므로 코드를 바꾸지 않고 개발 환경에서는 로컬 디스크를, 프로덕션에서는 Cloud 버킷을 사용할 수 있습니다. 대시보드에서 버킷을 환경의 기본 디스크로 지정하면 최상위 `laravel::storage` 호출이 자동으로 해당 버킷을 대상으로 합니다.
+<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel registers it automatically under the disk name you chose. That replaces any built-in disk with the same name (like `local` or `public`), so your application can keep using local disks in development and switch to Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, top-level `laravel::storage` calls target that bucket automatically. -->
+Laravel Cloud 대시보드에서 환경에 버킷을 연결하면 Laravel이 선택한 디스크 이름으로 버킷을 자동 등록합니다. 이 버킷은 이름이 같은 내장 디스크(예: `local` 또는 `public`)를 대체하므로, 애플리케이션은 코드 변경 없이 개발 환경에서는 로컬 디스크를 계속 사용하고 프로덕션 환경에서는 Cloud 버킷으로 전환할 수 있습니다. 대시보드에서 버킷을 해당 환경의 기본 디스크로 지정하면 최상위 `laravel::storage` 호출은 자동으로 해당 버킷을 대상으로 합니다.
 
 <!-- A bucket's visibility applies to all of its files. Files in a public bucket have [public URLs](#file-urls) served from the bucket's public domain, while files in a private bucket are only accessible through signed [temporary URLs](#temporary-urls) (valid for up to seven days). If your application stores both public and private files, attach a private bucket as the default disk and a public bucket named `public`. -->
-버킷의 공개 범위는 모든 파일에 적용됩니다. 공개 버킷의 파일은 버킷 공개 도메인에서 제공하는 [public URLs](#file-urls)를 가지며, 비공개 버킷의 파일은 서명된 [temporary URLs](#temporary-urls)(최대 7일간 유효)를 통해서만 접근할 수 있습니다. 공개 파일과 비공개 파일을 모두 저장한다면 비공개 버킷을 기본 디스크로 연결하고 `public`이라는 이름의 공개 버킷을 연결하세요.
+버킷의 공개 여부는 버킷에 있는 모든 파일에 적용됩니다. 공개 버킷의 파일에는 버킷의 공개 도메인에서 제공되는 [public URLs](#file-urls)이 있으며, 비공개 버킷의 파일은 서명된 [temporary URLs](#temporary-urls)(최대 7일간 유효)을 통해서만 접근할 수 있습니다. 애플리케이션이 공개 파일과 비공개 파일을 모두 저장한다면 비공개 버킷을 기본 디스크로 연결하고, `public`이라는 이름의 공개 버킷을 연결하세요.
 
-<!-- To connect to a Laravel Cloud bucket from outside Laravel Cloud, such as during local development, register a `LaravelCloudDisk` in `src/config/filesystems.rs` using the bucket name, endpoint, and access keys from the dashboard (omit `.public_url(..)` for a private bucket): -->
-로컬 개발처럼 Laravel Cloud 외부에서 Cloud 버킷에 연결하려면 대시보드의 버킷 이름, 엔드포인트, 접근 키로 `src/config/filesystems.rs`에 `LaravelCloudDisk`를 등록하세요(비공개 버킷은 `.public_url(..)` 생략).
+<!-- To connect to a Laravel Cloud bucket from outside Laravel Cloud (for example, during local development), register a `LaravelCloudDisk` in `src/config/filesystems.rs` using the bucket name, endpoint, and access keys from the dashboard (omit `.public_url(..)` for a private bucket): -->
+Laravel Cloud 외부에서(예: 로컬 개발 중에) Laravel Cloud 버킷에 연결하려면 대시보드의 버킷 이름, 엔드포인트, 액세스 키를 사용하여 `src/config/filesystems.rs`에 `LaravelCloudDisk`을 등록하세요(비공개 버킷의 경우 `.public_url(..)` 생략):
 
 ```rust
 // src/config/filesystems.rs
@@ -151,8 +158,8 @@ AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=your-bucket
 ```
 
-<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers such as MinIO that require path-style URLs: -->
-`s3` 디스크는 Cloudflare R2, DigitalOcean Spaces, MinIO를 포함한 S3 호환 서비스에서 작동합니다. `AWS_ENDPOINT`를 프로바이더의 엔드포인트로 설정하고, MinIO처럼 경로 스타일 URL이 필요한 프로바이더에서는 `AWS_USE_PATH_STYLE_ENDPOINT`를 활성화하세요.
+<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers like MinIO that require path-style URLs: -->
+`s3` 디스크는 Cloudflare R2, DigitalOcean Spaces, MinIO를 비롯한 모든 S3 호환 서비스에서 작동합니다. `AWS_ENDPOINT`을 제공업체의 엔드포인트로 설정하고, MinIO처럼 경로 스타일 URL이 필요한 제공업체의 경우 `AWS_USE_PATH_STYLE_ENDPOINT`을 활성화하세요:
 
 ```ini
 AWS_ENDPOINT=https://objects.example.com
@@ -160,11 +167,11 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 AWS_URL=https://cdn.example.com
 ```
 
-<!-- `AWS_URL` sets the base URL for [public file URLs](#file-urls), such as a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file. -->
-`AWS_URL`은 CDN 도메인 같은 [public file URLs](#file-urls)의 기본 URL을 설정합니다. 파일의 공개 읽기 가능 여부는 버킷 정책으로 제어합니다. Laravel은 객체 ACL을 변경하지 않으므로 비공개 버킷에 공개 URL을 생성해도 파일이 노출되지 않습니다.
+<!-- `AWS_URL` sets the base URL for [public file URLs](#file-urls), for example a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file. -->
+`AWS_URL`은 [public file URLs](#file-urls)의 기본 URL(예: CDN 도메인)을 설정합니다. 파일을 공개적으로 읽을 수 있는지는 버킷 정책이 제어합니다. Laravel은 객체 ACL을 절대 변경하지 않으므로, 비공개 버킷의 공개 URL을 생성해도 파일이 노출되지 않습니다.
 
 <!-- To configure an additional S3 bucket, add an `S3Disk` in `src/config/filesystems.rs`. You may chain `credentials`, `endpoint`, `path_style`, and `public_url` to customize the disk: -->
-추가 S3 버킷을 설정하려면 `src/config/filesystems.rs`에 `S3Disk`를 추가하세요. `credentials`, `endpoint`, `path_style`, `public_url`을 연결해 디스크를 사용자 정의할 수 있습니다.
+추가 S3 버킷을 구성하려면 `src/config/filesystems.rs`에 `S3Disk`을 추가하세요. `credentials`, `endpoint`, `path_style`, `public_url`를 체이닝하여 디스크를 사용자 지정할 수 있습니다:
 
 ```rust
 use laravel::config::filesystems::S3Disk;
@@ -186,8 +193,8 @@ filesystems.add_disk(
 <!-- ### Read-through disks -->
 ### Read-through disks
 
-<!-- When migrating files from one disk to another (such as moving from local storage to S3), a read-through disk lets your application stay online during the transition. Reads check the primary disk first and fall back to the secondary disk on a miss, while writes always target the primary disk: -->
-로컬 저장소에서 S3로 옮기는 등 디스크 간에 파일을 마이그레이션할 때 read-through 디스크를 사용하면 전환 중에도 서비스를 계속 운영할 수 있습니다. 읽기는 기본 디스크를 먼저 확인하고 없으면 보조 디스크를 사용하며, 쓰기는 항상 기본 디스크를 대상으로 합니다.
+<!-- When migrating files from one disk to another (for example, moving from local storage to S3), a read-through disk lets your application stay online during the transition. Reads check the primary disk first and fall back to the secondary disk on a miss, while writes always target the primary disk: -->
+한 디스크에서 다른 디스크로 파일을 마이그레이션할 때(예: 로컬 스토리지에서 S3로 이동), 리드스루 디스크를 사용하면 전환 중에도 애플리케이션을 온라인 상태로 유지할 수 있습니다. 읽기 작업은 먼저 기본 디스크를 확인하고 파일이 없으면 보조 디스크에서 읽으며, 쓰기 작업은 항상 기본 디스크를 대상으로 합니다:
 
 ```rust
 use laravel::config::filesystems::ReadThroughDisk;
@@ -235,8 +242,8 @@ storage::disk("s3")?
 <!-- ### On-demand disks -->
 ### On-demand disks
 
-<!-- When you need a disk that isn't defined in your configuration (such as a directory passed to a console command), build one dynamically with `storage::build`: -->
-콘솔 명령어에 전달한 디렉터리처럼 설정에 정의되지 않은 디스크가 필요하면 `storage::build`로 동적으로 만드세요.
+<!-- When you need a disk that isn't defined in your configuration (for instance, a directory passed to a console command), build one dynamically with `storage::build`: -->
+구성에 정의되지 않은 디스크가 필요한 경우(예: 콘솔 명령에 전달된 디렉터리), `storage::build`으로 동적으로 생성하세요:
 
 ```rust
 use laravel::config::filesystems::LocalDisk;
@@ -317,8 +324,8 @@ pub async fn show(Params(name): Params<String>) -> laravel::Result<Bytes> {
 <!-- ### Downloading files -->
 ### Downloading files
 
-<!-- Return `storage::download` from a handler to prompt the browser to save a file. By default, the browser uses the path's filename; chain `.name(..)` to customize it. To display a file inline in the browser (such as a PDF or image), use `storage::response` instead. Both return `404` if the file does not exist: -->
-브라우저에서 파일 저장을 요청하려면 핸들러에서 `storage::download`를 반환하세요. 기본적으로 경로의 파일명을 사용하며 `.name(..)`을 연결하면 바꿀 수 있습니다. PDF나 이미지처럼 브라우저 안에서 표시하려면 `storage::response`를 사용하세요. 파일이 없으면 둘 다 `404`를 반환합니다.
+<!-- Return `storage::download` from a handler to prompt the browser to save a file. By default, the browser uses the path's filename; chain `.name(..)` to customize it. To display a file inline in the browser (like a PDF or image), use `storage::response` instead. Both return `404` if the file does not exist: -->
+브라우저에 파일 저장을 요청하려면 핸들러에서 `storage::download`을 반환하세요. 기본적으로 브라우저는 경로의 파일명을 사용합니다. 이를 사용자 지정하려면 `.name(..)`을 체이닝하세요. 브라우저에서 파일을 인라인으로 표시하려면(PDF나 이미지 등) 대신 `storage::response`를 사용하세요. 두 방식 모두 파일이 없으면 `404`을 반환합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -336,8 +343,8 @@ pub async fn invoice(
 }
 ```
 
-<!-- Because downloads pass through your handler, you can authorize every request. Use `download` for private files such as invoices rather than exposing a public URL. -->
-다운로드가 핸들러를 거치므로 각 요청을 인가할 수 있습니다. 청구서 같은 비공개 파일에는 공개 URL을 노출하지 말고 `download`를 사용하세요.
+<!-- Because downloads pass through your handler, you can authorize every request. Use `download` for private files like invoices rather than exposing a public URL. -->
+다운로드는 핸들러를 거치므로 모든 요청에 대해 권한을 확인할 수 있습니다. 청구서와 같은 비공개 파일에는 공개 URL을 노출하는 대신 `download`을 사용하세요.
 
 <a name="file-urls"></a>
 <!-- ### File URLs -->
@@ -475,8 +482,8 @@ local.move_to_disk_as(&s3, "reports/annual.pdf", "archive/annual.pdf").await?;
 <!-- ### File uploads -->
 ### File uploads
 
-<!-- User uploads such as avatars and documents arrive as `UploadedFile` fields on a [validated form](validation.md#files). Call `.store(directory)` to save the file under a randomly generated filename with an extension derived from its contents. `store` returns the stored path so you can persist it in your database: -->
-아바타나 문서 같은 사용자 업로드는 [validated form](validation.md#files)의 `UploadedFile` 필드로 전달됩니다. `.store(directory)`를 호출하면 내용으로 판단한 확장자와 무작위로 생성한 파일명으로 저장합니다. `store`가 저장 경로를 반환하므로 데이터베이스에 보관할 수 있습니다.
+<!-- User uploads (avatars, documents, and so on) arrive as `UploadedFile` fields on a [validated form](validation.md#files). Call `.store(directory)` to save the file under a randomly generated filename with an extension derived from its contents. `store` returns the stored path so you can persist it in your database: -->
+사용자가 업로드한 파일(아바타, 문서 등)은 [validated form](validation.md#files)의 `UploadedFile` 필드로 전달됩니다. `.store(directory)`를 호출하면 파일 내용에서 도출한 확장자와 무작위로 생성된 파일명으로 파일이 저장됩니다. `store`은 저장된 경로를 반환하므로 데이터베이스에 영구 저장할 수 있습니다:
 
 ```rust
 use laravel::http::UploadedFile;
@@ -521,11 +528,11 @@ pub async fn update(
 }
 ```
 
-<!-- `extension()` inspects the file's contents rather than the client-supplied filename, so after the `image` validation rule passes, it is guaranteed to be a valid image extension such as `png` or `jpg`. -->
-`extension()`은 클라이언트가 제공한 파일명 대신 파일 내용을 검사하므로 `image` 검증 규칙을 통과하면 `png`나 `jpg` 같은 유효한 이미지 확장자임을 보장합니다.
+<!-- `extension()` inspects the file's contents rather than the client-supplied filename, so after the `image` validation rule passes, it is guaranteed to be a valid image extension like `png` or `jpg`. -->
+`extension()`은 클라이언트가 제공한 파일명이 아닌 파일 내용을 검사하므로, `image` 유효성 검사 규칙을 통과하면 `png`나 `jpg` 같은 유효한 이미지 확장자임이 보장됩니다.
 
 <!-- Never pass `client_name` to `store_as`, since users control that value and could overwrite another user's file. To learn more about inspecting uploaded files, check out the [file uploads](requests.md#files) section of the requests guide. -->
-사용자가 제어하는 `client_name`을 `store_as`에 절대 전달하지 마세요. 다른 사용자의 파일을 덮어쓸 수 있습니다. 업로드 파일 검사에 관한 자세한 내용은 요청 가이드의 [file uploads](requests.md#files) 절을 참고하세요.
+`client_name`은 사용자가 제어하는 값이며 다른 사용자의 파일을 덮어쓸 수 있으므로 절대로 `store_as`에 전달하지 마세요. 업로드된 파일을 검사하는 방법에 대한 자세한 내용은 요청 가이드의 [file uploads](requests.md#files) 섹션을 확인하세요.
 
 <a name="deleting-files"></a>
 <!-- ## Deleting files -->

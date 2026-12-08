@@ -99,29 +99,51 @@ Laravel은 애플리케이션 시작 중 요청을 처리하거나 명령을 실
 <!-- Inside `Register`, the `*laravel.Registrar` has a method for each of the options that an application sets in `bootstrap/app.go`: -->
 `Register` 안의 `*laravel.Registrar`에는 애플리케이션이 `bootstrap/app.go`에서 설정하는 각 옵션에 대응하는 메서드가 있습니다.
 
-| 메서드 | 추가하는 항목 | `laravel.Options`의 대응 옵션 |
+<!--
+| Method | Adds | Counterpart in `laravel.Options` |
 | --- | --- | --- |
-| `Env()`, `Config()` | 추가하지 않습니다. [your settings](#configuration)를 읽을 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
-| `Services` | 패키지의 잡과 애플리케이션의 핸들러가 컨텍스트를 통해 찾는 패키지의 [services](#services) | `Services` |
-| `Web`, `API`, `Bare` | 웹 또는 API 그룹의 [Routes](#routes), 또는 접두사와 그룹 미들웨어가 없는 기본 라우트 | `Routes.Web`, `Routes.API`, `Routes.Bare` |
-| `Channels` | 패키지의 [broadcast channels](#routes)를 구독할 수 있는 대상 | `Routes.Channels` |
-| `Middleware` | 전역, 웹, API [middleware](#middleware) | `Middleware` |
-| `Views`, `ViewFuncs` | [View](#views) 네임스페이스와 모든 뷰에서 호출할 수 있는 [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
-| `Assets` | `/vendor/<namespace>/`에서 제공하는 내장 [assets](#assets) | 없음 |
-| `Migrations`, `Seeders` | `migrate`가 실행하는 [Migrations](#migrations)와 `db:seed`가 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
+| `Env()`, `Config()` | Nothing. They return the environment to read [your settings](#configuration) from, and the application's final configuration. | `Env`, `Config` |
+| `Services` | The package's [services](#services), which its jobs and the application's handlers find through the context | `Services` |
+| `Web`, `API`, `Bare` | [Routes](#routes) in the web or API group, or bare routes without a prefix or group middleware | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Channels` | Who may subscribe to the package's [broadcast channels](#routes) | `Routes.Channels` |
+| `Middleware` | Global, web, and API [middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views) namespaces, and [functions](templates.md#functions-of-your-own) every view may call | `Views`, `ViewFuncs` |
+| `Assets` | Embedded [assets](#assets) served at `/vendor/<namespace>/` | None |
+| `Migrations`, `Seeders` | [Migrations](#migrations) that `migrate` runs, and [seeders](#seeders) that `db:seed` runs | `Migrations`, `Seeders` |
 | `Commands` | [Console commands](#commands) | `Commands` |
-| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands)와 내구성 있는 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands), and durable [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
 | `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
-| `Ticks` | 각 서버 프로세스 안에서 반복하는 [Ticks](tasks.md#ticks) | `Ticks` |
+| `Ticks` | [Ticks](tasks.md#ticks) that repeat inside each server process | `Ticks` |
 | `Features` | [Feature flags](#feature-flags) | `Features` |
-| `Errors` | 커스텀 [error](#errors) 보고와 렌더링 | `Errors` |
-| `LogHandler` | 모든 레코드를 받는 [log handler](#logging) | `LogHandler` |
-| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | 애플리케이션이 이름으로 선택하는 [cache store](cache.md#cache-stores-of-your-own)나 [session store](session.md#session-stores-of-your-own) 같은 커스텀 저장소 | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
-| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport), [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
-| `SearchEngine` | `SEARCH_ENGINE`이 선택하는 [search engine](search.md#custom-engines) | `SearchEngines` |
+| `Errors` | Custom [error](#errors) reporting and rendering | `Errors` |
+| `LogHandler` | A [log handler](#logging) that sees every record | `LogHandler` |
+| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | Custom stores (like a [cache store](cache.md#cache-stores-of-your-own) or [session store](session.md#session-stores-of-your-own)) that the application selects by name | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | A [mailer](mail.md#writing-a-transport), a [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels), or [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `SearchEngine` | A [search engine](search.md#custom-engines) that `SEARCH_ENGINE` selects | `SearchEngines` |
+-->
+| 메서드 | 추가 항목 | `laravel.Options`의 대응 항목 |
+| --- | --- | --- |
+| `Env()`, `Config()` | 아무것도 추가하지 않습니다. [your settings](#configuration)를 읽을 환경과 애플리케이션의 최종 설정을 반환합니다. | `Env`, `Config` |
+| `Services` | 패키지의 작업과 애플리케이션의 핸들러가 컨텍스트를 통해 찾는 패키지의 [services](#services) | `Services` |
+| `Web`, `API`, `Bare` | 웹 또는 API 그룹의 [Routes](#routes), 또는 접두사나 그룹 미들웨어가 없는 라우트 | `Routes.Web`, `Routes.API`, `Routes.Bare` |
+| `Channels` | 패키지의 [broadcast channels](#routes)을(를) 구독할 수 있는 대상 | `Routes.Channels` |
+| `Middleware` | 전역, 웹 및 API [middleware](#middleware) | `Middleware` |
+| `Views`, `ViewFuncs` | [View](#views) 네임스페이스 및 모든 뷰에서 호출할 수 있는 [functions](templates.md#functions-of-your-own) | `Views`, `ViewFuncs` |
+| `Assets` | `/vendor/<namespace>/`에서 제공되는 임베디드 [assets](#assets) | 없음 |
+| `Migrations`, `Seeders` | `migrate`이 실행하는 [Migrations](#migrations) 및 `db:seed`이 실행하는 [seeders](#seeders) | `Migrations`, `Seeders` |
+| `Commands` | [Console commands](#commands) | `Commands` |
+| `Jobs`, `Workflows`, `Schedule` | [Queued jobs and scheduled tasks](#commands) 및 영속적인 [workflows](workflows.md) | `Jobs`, `Workflows`, `Schedule` |
+| `Listeners` | [Event listeners](events.md#listeners-from-packages) | `Listeners` |
+| `Ticks` | 각 서버 프로세스 내에서 반복되는 [Ticks](tasks.md#ticks) | `Ticks` |
+| `Features` | [Feature flags](#feature-flags) | `Features` |
+| `Errors` | 사용자 정의 [error](#errors) 보고 및 렌더링 | `Errors` |
+| `LogHandler` | 모든 레코드를 확인하는 [log handler](#logging) | `LogHandler` |
+| `CacheStore`, `SessionStore`, `FeatureStore`, `WorkflowStore` | 애플리케이션이 이름으로 선택하는 사용자 정의 스토어([cache store](cache.md#cache-stores-of-your-own) 또는 [session store](session.md#session-stores-of-your-own) 등) | `CacheStores`, `SessionStores`, `FeatureStore`, `WorkflowStore` |
+| `Mailer`, `QueueConnection`, `NotificationChannels`, `SlackActions` | [mailer](mail.md#writing-a-transport), [queue connection](queues.md#writing-a-driver), [notification channels](notifications.md#package-channels) 또는 [Slack actions](slack.md#writing-actions) | `Mailers`, `QueueConnections`, `NotificationChannels`, `SlackActions` |
+| `SearchEngine` | `SEARCH_ENGINE`가 선택하는 [search engine](search.md#custom-engines) | `SearchEngines` |
 
-<!-- When your package adds a store, give it a name of its own, such as `vault`. An application then selects it with the same setting that selects one of Laravel's stores, such as `CACHE_STORE=vault`. -->
-패키지에서 저장소를 추가할 때는 `vault`처럼 고유한 이름을 지정하세요. 애플리케이션은 `CACHE_STORE=vault`처럼 Laravel의 저장소를 선택할 때와 같은 설정으로 이를 선택합니다.
+<!-- When your package adds a store, give it a name of its own, like `vault`. An application then selects it with the same setting used for Laravel's built-in stores (for example, `CACHE_STORE=vault`). -->
+패키지가 저장소를 추가할 때는 `vault`처럼 고유한 이름을 지정하세요. 그러면 애플리케이션은 Laravel의 내장 저장소에 사용하는 것과 동일한 설정(예: `CACHE_STORE=vault`)으로 해당 저장소를 선택합니다.
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -174,15 +196,15 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- Laravel registers packages in the order you list them, so a package listed later appends its middleware after an earlier package's. Your application's own options, such as `Middleware`, `Commands`, and `Errors`, always apply after every package, so your application may change or remove anything a package adds. Your tests build their application from the same `bootstrap.Options`, so they install the package too. -->
-Laravel은 나열한 순서대로 패키지를 등록하므로 뒤에 나열한 패키지의 미들웨어는 앞선 패키지의 미들웨어 뒤에 추가됩니다. `Middleware`, `Commands`, `Errors` 같은 애플리케이션 자체 옵션은 항상 모든 패키지 뒤에 적용되므로 패키지가 추가한 모든 항목을 애플리케이션에서 변경하거나 제거할 수 있습니다. 테스트도 같은 `bootstrap.Options`에서 애플리케이션을 구성하므로 패키지가 설치됩니다.
+<!-- Laravel registers packages in the order you list them, so a package listed later appends its middleware after an earlier package's. Your application's own options (`Middleware`, `Commands`, `Errors`, and others) always apply after every package, so your application may change or remove anything a package adds. Your tests build their application from the same `bootstrap.Options`, so they install the package too. -->
+Laravel은 나열한 순서대로 패키지를 등록하므로, 나중에 나열된 패키지는 앞선 패키지의 미들웨어 뒤에 자신의 미들웨어를 추가합니다. 애플리케이션 자체 옵션(`Middleware`, `Commands`, `Errors` 등)은 항상 모든 패키지 뒤에 적용되므로, 애플리케이션은 패키지가 추가한 모든 항목을 변경하거나 제거할 수 있습니다. 테스트도 동일한 `bootstrap.Options`을 기반으로 애플리케이션을 구성하므로 패키지를 설치합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- Most packages expose settings that each application chooses, such as an API key or whether a feature is on. Give your package a `Config` type, and fill it at the top of `Register` from `app.Env()`. That's the environment Laravel reads its own settings from, so your package's settings come from `.env` on a developer's machine and from the process's environment on a server: -->
-대부분의 패키지는 API 키나 기능 활성화 여부처럼 각 애플리케이션이 선택할 설정을 제공합니다. 패키지에 `Config` 타입을 만들고 `Register`의 시작 부분에서 `app.Env()`로 값을 채우세요. Laravel이 자체 설정을 읽는 환경과 같으므로 개발자 컴퓨터에서는 `.env`에서, 서버에서는 프로세스 환경에서 패키지 설정을 읽습니다.
+<!-- Most packages expose settings that each application chooses, like an API key or whether a feature is on. Give your package a `Config` type, and fill it at the top of `Register` from `app.Env()`. That's the environment Laravel reads its own settings from, so your package's settings come from `.env` on a developer's machine and from the process's environment on a server: -->
+대부분의 패키지는 API 키나 기능 활성화 여부처럼 각 애플리케이션이 선택할 수 있는 설정을 제공합니다. 패키지에 `Config` 타입을 정의하고, `Register`의 시작 부분에서 `app.Env()`로부터 값을 읽어 채우세요. 이는 Laravel이 자체 설정을 읽는 환경이므로, 패키지 설정은 개발자 컴퓨터에서는 `.env`에서, 서버에서는 프로세스 환경에서 가져옵니다:
 
 ```go
 // Config is the package's settings.
@@ -211,11 +233,11 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Here, `builtIn` is the package's own list of quotes. If a variable holds a value that doesn't parse, such as `INSPIRE_HEADER=maybe`, the application refuses to start, and its error lists your package's setting beside any of Laravel's own settings that are invalid. -->
-여기서 `builtIn`은 패키지 자체의 명언 목록입니다. 변수에 `INSPIRE_HEADER=maybe`처럼 파싱할 수 없는 값이 있으면 애플리케이션은 시작하지 않습니다. 오류에는 잘못된 Laravel 자체 설정과 함께 해당 패키지의 설정도 표시됩니다.
+<!-- Here, `builtIn` is the package's own list of quotes. If a variable holds a value that doesn't parse, like `INSPIRE_HEADER=maybe`, the application refuses to start, and its error lists your package's setting beside any of Laravel's own settings that are invalid. -->
+여기서 `builtIn`은 패키지 자체의 명언 목록입니다. 변수에 `INSPIRE_HEADER=maybe`처럼 파싱할 수 없는 값이 있으면 애플리케이션이 시작을 거부하며, 오류에는 유효하지 않은 Laravel 자체 설정과 함께 패키지 설정도 나열됩니다.
 
-<!-- Sometimes an application needs to set a value in code instead of in its environment, such as adding a quote of its own. To support that, let `New` take functions that change the settings after your package reads them from the environment: -->
-자체 명언을 추가하는 것처럼 환경 대신 코드에서 값을 설정해야 하는 애플리케이션도 있습니다. 이를 지원하려면 패키지가 환경에서 설정을 읽은 뒤 설정을 바꾸는 함수들을 `New`가 받게 하세요.
+<!-- Sometimes an application needs to set a value in code instead of in its environment, for example to add a quote of its own. To support that, let `New` take functions that change the settings after your package reads them from the environment: -->
+때로는 애플리케이션이 자체 명언을 추가하는 경우처럼 환경 대신 코드에서 값을 설정해야 할 수 있습니다. 이를 지원하려면 패키지가 환경에서 설정을 읽은 후 해당 설정을 변경하는 함수들을 `New`이 받도록 하세요:
 
 ```go
 // Quotes are inspiring quotes. Install them with laravel.Options.Packages.
@@ -307,15 +329,15 @@ func (q *Quotes) Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Start your routes' names with your package's name, such as `inspire.page`, so they don't collide with the application's own. Applications link to package routes by name, such as `urls.Route(r, "inspire.page")`. -->
-애플리케이션 자체 라우트와 충돌하지 않도록 `inspire.page`처럼 라우트 이름을 패키지 이름으로 시작하세요. 애플리케이션은 `urls.Route(r, "inspire.page")`처럼 이름으로 패키지 라우트에 연결합니다.
+<!-- Start your routes' names with your package's name, like `inspire.page`, so they don't collide with the application's own. Applications link to package routes by name, for example `urls.Route(r, "inspire.page")`. -->
+라우트 이름은 `inspire.page`처럼 패키지 이름으로 시작하여 애플리케이션 자체 라우트 이름과 충돌하지 않도록 하세요. 애플리케이션은 `urls.Route(r, "inspire.page")`처럼 이름으로 패키지 라우트에 링크합니다.
 
-<!-- If your package [broadcasts](broadcasting.md) on private or presence channels, such as a billing package that pushes each invoice's status to its owner, authorize those channels with `app.Channels`. It takes the same kind of function as an application's `Routes.Channels`. Laravel matches your patterns before the application's, so start each pattern with your package's name: -->
-청구서별 상태를 소유자에게 보내는 결제 패키지처럼 패키지가 비공개 또는 프레즌스 채널로 [broadcasts](broadcasting.md)한다면 `app.Channels`로 해당 채널을 인가하세요. 애플리케이션의 `Routes.Channels`와 같은 종류의 함수를 받습니다. Laravel은 애플리케이션의 패턴보다 패키지의 패턴을 먼저 대조하므로 각 패턴을 패키지 이름으로 시작하세요.
+<!-- If your package [broadcasts](broadcasting.md) on private or presence channels (for example, a billing package that pushes each invoice's status to its owner), authorize those channels with `app.Channels`. It takes the same kind of function as an application's `Routes.Channels`. Laravel matches your patterns before the application's, so start each pattern with your package's name: -->
+패키지가 비공개 또는 프레즌스 채널에서 [broadcasts](broadcasting.md)하는 경우(예: 각 청구서의 상태를 소유자에게 푸시하는 청구 패키지), `app.Channels`을 사용하여 해당 채널에 대한 접근을 승인하세요. 이는 애플리케이션의 `Routes.Channels`와 같은 종류의 함수를 받습니다. Laravel은 애플리케이션의 패턴보다 패키지의 패턴을 먼저 매칭하므로, 각 패턴을 패키지 이름으로 시작하세요:
 
 ```go
 app.Channels(func(channel *routing.Channels) {
-	channel.Private("billing.invoices.{invoice}", b.AuthorizeInvoice)
+	channel.PrivateRequest("billing.invoices.{invoice}", b.AuthorizeInvoice)
 })
 ```
 
@@ -359,8 +381,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Package views are `html/template` files, and they may call every one of [Laravel's helpers](templates.md#laravels-helpers), such as `csrfField`, `route`, and `vendorAsset`: -->
-패키지 뷰는 `html/template` 파일이며 `csrfField`, `route`, `vendorAsset` 같은 모든 [Laravel's helpers](templates.md#laravels-helpers)를 호출할 수 있습니다.
+<!-- Package views are `html/template` files, and they may call every one of [Laravel's helpers](templates.md#laravels-helpers), including `csrfField`, `route`, and `vendorAsset`: -->
+패키지 뷰는 `html/template` 파일이며, `csrfField`, `route`, `vendorAsset`을 포함한 모든 [Laravel's helpers](templates.md#laravels-helpers)을 호출할 수 있습니다:
 
 ```html
 <!-- views/quote.html -->
@@ -370,8 +392,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <a href="{{route "inspire.page"}}">Another</a>
 ```
 
-<!-- Render a namespaced view by its namespace and name, such as `inspire::quote`: -->
-`inspire::quote`처럼 네임스페이스와 이름으로 네임스페이스가 있는 뷰를 렌더링하세요.
+<!-- Render a namespaced view by its namespace and name, like `inspire::quote`: -->
+`inspire::quote`처럼 네임스페이스와 이름으로 네임스페이스가 지정된 뷰를 렌더링하세요:
 
 ```go
 // Page answers GET /inspire/page with a quote on a page.
@@ -412,18 +434,18 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <link rel="stylesheet" href="{{vendorAsset "inspire" "inspire.css"}}">
 ```
 
-<!-- In Go code, such as a handler, call `view.VendorAsset(r, "inspire", "inspire.css")` instead. Laravel appends a hash of the file's contents to the URL (`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`) for cache busting. Applications may override any asset by placing a replacement file in `public/vendor/inspire/`. -->
-핸들러 같은 Go 코드에서는 대신 `view.VendorAsset(r, "inspire", "inspire.css")`를 호출하세요. Laravel은 캐시 무효화를 위해 URL에 파일 내용의 해시를 붙입니다(`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`). 애플리케이션은 `public/vendor/inspire/`에 대체 파일을 두어 에셋을 덮어쓸 수 있습니다.
+<!-- In Go code, like a handler, call `view.VendorAsset(r, "inspire", "inspire.css")` instead. Laravel appends a hash of the file's contents to the URL (`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`) for cache busting. Applications may override any asset by placing a replacement file in `public/vendor/inspire/`. -->
+핸들러 같은 Go 코드에서는 대신 `view.VendorAsset(r, "inspire", "inspire.css")`를 호출하세요. Laravel은 캐시 무효화를 위해 파일 내용의 해시를 URL(`/vendor/inspire/inspire.css?id=34b6aba934cd2bfe`)에 덧붙입니다. 애플리케이션은 `public/vendor/inspire/`에 대체 파일을 배치하여 어떤 에셋이든 재정의할 수 있습니다.
 
 <a name="building-assets-with-vite"></a>
 <!-- ### Building assets with Vite -->
 ### Building assets with Vite
 
-<!-- If your package compiles JavaScript or CSS with Vite, such as an admin dashboard's scripts, build the assets before you release, commit the built directory, and embed it with `//go:embed` so applications that install your package don't need Node or Vite. -->
-관리자 대시보드 스크립트처럼 패키지가 Vite로 JavaScript나 CSS를 컴파일한다면 릴리스 전에 에셋을 빌드하고 빌드 디렉터리를 커밋한 뒤 `//go:embed`로 포함하세요. 그러면 패키지를 설치하는 애플리케이션에 Node나 Vite가 필요하지 않습니다.
+<!-- If your package compiles JavaScript or CSS with Vite (for example, an admin dashboard's scripts), build the assets before you release, commit the built directory, and embed it with `//go:embed` so applications that install your package don't need Node or Vite. -->
+패키지에서 Vite로 JavaScript나 CSS를 컴파일한다면(예: 관리자 대시보드의 스크립트), 릴리스하기 전에 에셋을 빌드하고, 빌드된 디렉터리를 커밋하고, `//go:embed`로 임베드하세요. 그러면 패키지를 설치하는 애플리케이션에 Node나 Vite가 필요하지 않습니다.
 
 <!-- For a single entry point, this Vite 8 configuration outputs file names that stay the same from one build to the next (`dist/app.js` and `dist/style.css`): -->
-진입점이 하나일 때 다음 Vite 8 설정은 빌드마다 이름이 바뀌지 않는 파일(`dist/app.js`와 `dist/style.css`)을 출력합니다.
+진입점이 하나인 경우, 이 Vite 8 설정은 빌드할 때마다 동일하게 유지되는 파일 이름(`dist/app.js` 및 `dist/style.css`)으로 출력합니다:
 
 ```js
 import { defineConfig } from 'vite';
@@ -490,15 +512,15 @@ git tag v0.2.0
 app.Migrations(migrations.All...)
 ```
 
-<!-- Running `migrate` in an application executes package and application migrations together in name order, and `laraveltest.RefreshDatabase` builds them into the test database too. Start each migration's name with the time you created it, as `make:migration` does, such as `2026_11_11_090000_create_invoices_table`, so it runs after the tables it depends on. -->
-애플리케이션에서 `migrate`를 실행하면 패키지와 애플리케이션의 마이그레이션을 함께 이름순으로 실행하며, `laraveltest.RefreshDatabase`도 이를 테스트 데이터베이스에 구성합니다. 의존하는 테이블 뒤에 실행되도록 `make:migration`처럼 `2026_11_11_090000_create_invoices_table`과 같이 생성 시각으로 각 마이그레이션 이름을 시작하세요.
+<!-- Running `migrate` in an application executes package and application migrations together in name order, and `laraveltest.RefreshDatabase` builds them into the test database too. Start each migration's name with the time you created it, as `make:migration` does (for example, `2026_11_11_090000_create_invoices_table`), so it runs after the tables it depends on. -->
+애플리케이션에서 `migrate`를 실행하면 패키지와 애플리케이션의 마이그레이션이 이름순으로 함께 실행되며, `laraveltest.RefreshDatabase`는 테스트 데이터베이스에도 이를 적용합니다. 의존하는 테이블 뒤에 실행되도록, `make:migration`처럼 각 마이그레이션의 이름을 생성 시각으로 시작하세요(예: `2026_11_11_090000_create_invoices_table`).
 
 <a name="seeders"></a>
 <!-- ### Seeders -->
 ### Seeders
 
-<!-- If your tables need rows before the application can work, such as the plans a billing package offers, ship a [seeder](seeding.md) that writes them, and register it with `app.Seeders`: -->
-청구 패키지가 제공하는 요금제처럼 애플리케이션 동작 전에 테이블에 행이 필요하다면 해당 행을 쓰는 [seeder](seeding.md)를 제공하고 `app.Seeders`로 등록하세요.
+<!-- If your tables need rows before the application can work, like the plans a billing package offers, ship a [seeder](seeding.md) that writes them, and register it with `app.Seeders`: -->
+결제 패키지가 제공하는 요금제처럼 애플리케이션이 작동하기 전에 테이블에 행이 필요하다면, 해당 행을 기록하는 [seeder](seeding.md)를 함께 제공하고 `app.Seeders`로 등록하세요:
 
 ```go
 app.Seeders(laravel.Seeder{Name: "billing:plans", Run: seedPlans})
@@ -511,8 +533,8 @@ app.Seeders(laravel.Seeder{Name: "billing:plans", Run: seedPlans})
 <!-- ## Commands and scheduled tasks -->
 ## Commands and scheduled tasks
 
-<!-- Packages can register their own [console commands](console.md#writing-commands), so applications gain new commands as soon as they install the package. A command's `Run` method receives a `ctx` that carries the application, so the command reads the same configuration and database as your routes. For anything else the command needs from your package, such as the quotes, give the command a field: -->
-패키지는 자체 [console commands](console.md#writing-commands)를 등록할 수 있으므로 애플리케이션은 패키지를 설치하는 즉시 새 명령을 사용할 수 있습니다. 명령의 `Run` 메서드는 애플리케이션을 담은 `ctx`를 받으므로 라우트와 같은 설정과 데이터베이스를 읽습니다. 명언처럼 명령이 패키지에서 추가로 필요로 하는 값은 명령의 필드로 제공하세요.
+<!-- Packages can register their own [console commands](console.md#writing-commands), so applications gain new commands as soon as they install the package. A command's `Run` method receives a `ctx` that carries the application, so the command reads the same configuration and database as your routes. For anything else the command needs from your package, like the quotes, give the command a field: -->
+패키지는 자체 [console commands](console.md#writing-commands)를 등록할 수 있으므로, 애플리케이션은 패키지를 설치하는 즉시 새 명령을 사용할 수 있습니다. 명령의 `Run` 메서드는 애플리케이션을 담고 있는 `ctx`를 받으므로, 명령은 라우트와 동일한 설정과 데이터베이스를 읽습니다. 명언처럼 명령이 패키지에서 필요로 하는 그 밖의 항목은 명령에 필드를 추가하여 제공하세요:
 
 ```go
 // ListQuotes lists every inspiring quote.
@@ -540,10 +562,10 @@ app.Commands(&ListQuotes{quotes: q})
 ```
 
 <!-- Start your commands' names with your package's name, as `inspire:list` does, so `laravel list` shows them together. If an application defines a command with the same name, the application's command replaces the package's. -->
-`laravel list`에서 함께 표시되도록 `inspire:list`처럼 명령 이름을 패키지 이름으로 시작하세요. 애플리케이션이 같은 이름의 명령을 정의하면 애플리케이션 명령이 패키지 명령을 대체합니다.
+`laravel list`에서 명령들이 함께 표시되도록, `inspire:list`처럼 명령 이름을 패키지 이름으로 시작하세요. 애플리케이션이 같은 이름의 명령을 정의하면 애플리케이션의 명령이 패키지의 명령을 대체합니다.
 
-<!-- If your package needs to run recurring work, such as emailing a quote of the day to its subscribers each morning, write the work as a [queued job](queues.md#creating-jobs) and schedule it with `app.Schedule`, which takes the same kind of function as an application's [schedule](scheduling.md#scheduling-from-packages). Register a value of the job's type with `app.Jobs` too, so the application's workers know how to run it. If you leave the type out, dispatching the job returns an error: -->
-매일 아침 구독자에게 오늘의 명언을 이메일로 보내는 것처럼 패키지가 반복 작업을 실행해야 한다면 [queued job](queues.md#creating-jobs)으로 작성하고 `app.Schedule`로 예약하세요. 이 메서드는 애플리케이션의 [schedule](scheduling.md#scheduling-from-packages)과 같은 종류의 함수를 받습니다. 애플리케이션의 워커가 잡을 실행하는 방법을 알 수 있도록 잡 타입의 값도 `app.Jobs`로 등록하세요. 타입을 빠뜨리면 잡을 디스패치할 때 오류가 반환됩니다.
+<!-- If your package needs to run recurring work (for example, emailing a quote of the day to its subscribers each morning), write the work as a [queued job](queues.md#creating-jobs) and schedule it with `app.Schedule`, which takes the same kind of function as an application's [schedule](scheduling.md#scheduling-from-packages). Register a value of the job's type with `app.Jobs` too, so the application's workers know how to run it. If you leave the type out, dispatching the job returns an error: -->
+패키지에서 반복 작업을 실행해야 한다면(예를 들어 매일 아침 구독자에게 오늘의 명언을 이메일로 보내는 경우), 작업을 [queued job](queues.md#creating-jobs)로 작성하고 `app.Schedule`로 실행 일정을 설정하세요. 이는 애플리케이션의 [schedule](scheduling.md#scheduling-from-packages)와 같은 종류의 함수를 받습니다. 애플리케이션의 워커가 작업을 실행하는 방법을 알 수 있도록 작업 타입의 값을 `app.Jobs`에도 등록하세요. 타입을 등록하지 않으면 작업을 디스패치할 때 오류가 반환됩니다:
 
 ```go
 // SendDailyQuote emails the quote of the day to subscribers.
@@ -576,8 +598,8 @@ func (q *Quotes) Register(app *laravel.Registrar) error {
 <!-- ## Feature flags -->
 ## Feature flags
 
-<!-- To roll out a change to your package gradually, such as a new quote picker, define a [feature flag](feature-flags.md) for it and register it with `app.Features`: -->
-새 명언 선택기처럼 패키지의 변경 사항을 점진적으로 적용하려면 해당 [feature flag](feature-flags.md)를 정의하고 `app.Features`로 등록하세요.
+<!-- To roll out a change to your package gradually, like a new quote picker, define a [feature flag](feature-flags.md) for it and register it with `app.Features`: -->
+새로운 명언 선택기처럼 패키지의 변경 사항을 점진적으로 적용하려면, 해당 변경 사항에 대한 [feature flag](feature-flags.md)를 정의하고 `app.Features`로 등록하세요:
 
 ```go
 var NewPicker = feature.Define(
@@ -646,8 +668,8 @@ func (b *Billing) Register(app *laravel.Registrar) error {
 <!-- ## Logging -->
 ## Logging
 
-<!-- Packages can send the application's logs somewhere of their own, such as an error tracker, through `app.LogHandler`. It takes a function that receives the application's `slog` handler and returns a handler that sees every record first. Pass each record on to the application's handler as well, so the application's log channels still receive it. `slog.NewMultiHandler` sends each record to both: -->
-패키지는 `app.LogHandler`를 통해 애플리케이션의 로그를 오류 추적기 같은 자체 목적지로 보낼 수 있습니다. 이 메서드는 애플리케이션의 `slog` 핸들러를 받아 모든 레코드를 먼저 확인하는 핸들러를 반환하는 함수를 받습니다. 애플리케이션의 로그 채널도 계속 로그를 받도록 각 레코드를 애플리케이션의 핸들러에도 전달하세요. `slog.NewMultiHandler`는 각 레코드를 양쪽 모두에 보냅니다.
+<!-- Packages can send the application's logs somewhere of their own, like an error tracker, through `app.LogHandler`. It takes a function that receives the application's `slog` handler and returns a handler that sees every record first. Pass each record on to the application's handler as well, so the application's log channels still receive it. `slog.NewMultiHandler` sends each record to both: -->
+패키지는 `app.LogHandler`를 통해 애플리케이션의 로그를 오류 추적기 같은 자체 대상으로 보낼 수 있습니다. 이는 애플리케이션의 `slog` 핸들러를 받아 모든 레코드를 먼저 처리하는 핸들러를 반환하는 함수를 받습니다. 애플리케이션의 로그 채널에서도 레코드를 계속 수신할 수 있도록 각 레코드를 애플리케이션의 핸들러에도 전달하세요. `slog.NewMultiHandler`는 각 레코드를 양쪽 모두에 보냅니다:
 
 ```go
 func (t *Tracker) Register(app *laravel.Registrar) error {
@@ -663,8 +685,8 @@ func (t *Tracker) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- Here, `t.Handler` stands for the package's own `slog.Handler`, which sends records at or above the given level to the tracker. Your handler receives each record with the context it was logged with, so `web.RequestID(ctx)` returns the ID of the request that logged the record. To learn which records Laravel logs, such as a line for each request, check out the [logging guide](logging.md). -->
-여기서 `t.Handler`는 지정한 레벨 이상의 레코드를 추적기로 보내는 패키지 자체의 `slog.Handler`를 나타냅니다. 핸들러는 각 레코드를 로깅할 때의 컨텍스트와 함께 받으므로 `web.RequestID(ctx)`는 해당 레코드를 기록한 요청의 ID를 반환합니다. 요청마다 한 줄씩 기록하는 것처럼 Laravel이 어떤 레코드를 남기는지 알아보려면 [logging guide](logging.md)를 확인하세요.
+<!-- Here, `t.Handler` stands for the package's own `slog.Handler`, which sends records at or above the given level to the tracker. Your handler receives each record with the context it was logged with, so `web.RequestID(ctx)` returns the ID of the request that logged the record. To learn which records Laravel logs (including a line for each request), check out the [logging guide](logging.md). -->
+여기서 `t.Handler`는 패키지 자체의 `slog.Handler`를 나타내며, 지정된 수준 이상의 레코드를 추적기로 보냅니다. 핸들러는 각 레코드를 기록 당시의 컨텍스트와 함께 받으므로, `web.RequestID(ctx)`는 해당 레코드를 기록한 요청의 ID를 반환합니다. Laravel이 어떤 레코드를 기록하는지(요청마다 기록되는 한 줄을 포함하여) 알아보려면 [logging guide](logging.md)를 확인하세요.
 
 <a name="checks-at-startup"></a>
 <!-- ## Checks at startup -->
@@ -692,20 +714,20 @@ return nil
 ```
 
 <!-- The startup error names your package's type, so developers can immediately identify the failing package. -->
-시작 오류에는 패키지 타입이 명시되므로 개발자가 실패한 패키지를 즉시 식별할 수 있습니다.
+시작 시 발생하는 오류에는 패키지의 타입이 명시되므로 개발자가 문제가 발생한 패키지를 즉시 식별할 수 있습니다.
 
-<!-- Laravel may call `Register` more than once on the same value, such as when a test looks up an application's migrations before it builds the application. Make each call set your package up identically by assigning its settings and lists in `Register`, as `q.all = slices.Concat(...)` does, rather than appending to what an earlier call left behind. -->
-테스트가 애플리케이션을 구성하기 전에 마이그레이션을 조회하는 경우처럼 Laravel은 같은 값에서 `Register`를 여러 번 호출할 수 있습니다. 이전 호출이 남긴 값에 추가하는 대신 `q.all = slices.Concat(...)`처럼 `Register`에서 설정과 목록을 할당하여 각 호출이 패키지를 동일하게 설정하도록 하세요.
+<!-- Laravel may call `Register` more than once on the same value, for example when a test looks up an application's migrations before it builds the application. Make each call set your package up identically by assigning its settings and lists in `Register`, as `q.all = slices.Concat(...)` does, rather than appending to what an earlier call left behind. -->
+Laravel은 동일한 값에 대해 `Register`를 여러 번 호출할 수 있습니다. 예를 들어 테스트에서 애플리케이션을 빌드하기 전에 애플리케이션의 마이그레이션을 조회하는 경우가 그렇습니다. 이전 호출이 남긴 내용에 추가하는 대신, `q.all = slices.Concat(...)`처럼 `Register`에서 설정과 목록을 할당하여 호출할 때마다 패키지가 동일하게 설정되도록 하세요.
 
 <a name="testing-packages"></a>
 <!-- ## Testing packages -->
 ## Testing packages
 
-<!-- Place your package's tests in `_test.go` files beside its code, such as `inspire_test.go`, in an `inspire_test` package. Because Go compiles an `_test` package separately, your tests exercise your package through its exported API, as an application will. -->
-패키지 테스트는 코드 옆의 `inspire_test.go` 같은 `_test.go` 파일에 두고 `inspire_test` 패키지에 작성하세요. Go는 `_test` 패키지를 별도로 컴파일하므로 테스트는 애플리케이션처럼 공개된 API를 통해 패키지를 검증합니다.
+<!-- Place your package's tests in `_test.go` files beside its code (for example, `inspire_test.go`) in an `inspire_test` package. Because Go compiles an `_test` package separately, your tests exercise your package through its exported API, as an application will. -->
+패키지의 테스트는 코드 옆에 있는 `_test.go` 파일(예: `inspire_test.go`)에 작성하고, `inspire_test` 패키지에 넣으세요. Go는 `_test` 패키지를 별도로 컴파일하므로, 테스트는 애플리케이션에서와 마찬가지로 패키지의 공개 API를 통해 패키지를 테스트합니다.
 
-<!-- Unlike an application, a package doesn't have a `bootstrap/app.go` or `tests/tests.go`. Extract a helper function, such as `newApp`, that passes `laravel.Options` with your package installed to `laraveltest.New` and accepts variadic `laraveltest.Option` values so individual tests can override settings: -->
-애플리케이션과 달리 패키지에는 `bootstrap/app.go`나 `tests/tests.go`가 없습니다. `newApp` 같은 헬퍼 함수를 추출하세요. 이 함수는 패키지가 설치된 `laravel.Options`를 `laraveltest.New`에 전달하고 가변 인수인 `laraveltest.Option` 값을 받아 개별 테스트가 설정을 덮어쓸 수 있게 합니다.
+<!-- Unlike an application, a package doesn't have a `bootstrap/app.go` or `tests/tests.go`. Extract a helper function, like `newApp`, that passes `laravel.Options` with your package installed to `laraveltest.New` and accepts variadic `laraveltest.Option` values so individual tests can override settings: -->
+애플리케이션과 달리 패키지에는 `bootstrap/app.go`나 `tests/tests.go`가 없습니다. `newApp` 같은 헬퍼 함수를 추출하여 패키지가 설치된 `laravel.Options`를 `laraveltest.New`에 전달하고, 개별 테스트에서 설정을 재정의할 수 있도록 가변 인자로 `laraveltest.Option` 값을 받게 하세요:
 
 ```go
 package inspire_test
@@ -736,13 +758,13 @@ func TestTheRouteAnswersWithAQuote(t *testing.T) {
 ```
 
 <!-- Extract the helper, not a shared application instance. Each call to `newApp` builds a fresh application with its own sessions, cache, fakes, clock, and configuration, so tests can't affect one another and may run in parallel with `t.Parallel()`. Calling `t.Helper()` makes Go report setup failures on the calling test's line instead of inside `newApp`. -->
-공유 애플리케이션 인스턴스가 아닌 헬퍼를 추출하세요. `newApp`을 호출할 때마다 자체 세션, 캐시, 페이크, 시계, 설정을 가진 새 애플리케이션을 구성하므로 테스트가 서로 영향을 줄 수 없으며 `t.Parallel()`로 병렬 실행할 수 있습니다. `t.Helper()`를 호출하면 Go는 초기화 실패를 `newApp` 내부가 아닌 호출한 테스트의 줄에 보고합니다.
+공유 애플리케이션 인스턴스가 아니라 헬퍼를 추출하세요. `newApp`을 호출할 때마다 자체 세션, 캐시, 페이크, 시계, 구성을 갖춘 새 애플리케이션이 생성되므로 테스트가 서로 영향을 줄 수 없으며 `t.Parallel()`을 사용해 병렬로 실행할 수 있습니다. `t.Helper()`을 호출하면 Go가 설정 실패를 `newApp` 내부가 아닌 호출한 테스트의 해당 줄에서 보고합니다.
 
-<!-- As your test suite grows across multiple files, move `newApp` into a file such as `helpers_test.go` in `package inspire_test` so every `*_test.go` file in the package can call it. If your module has several Go packages that all need the same test application, place the helper in an `internal/testapp` package. -->
-테스트 모음이 여러 파일로 커지면 `newApp`을 `package inspire_test`의 `helpers_test.go` 같은 파일로 옮겨 패키지의 모든 `*_test.go` 파일에서 호출할 수 있게 하세요. 모듈에 같은 테스트 애플리케이션이 필요한 여러 Go 패키지가 있다면 헬퍼를 `internal/testapp` 패키지에 두세요.
+<!-- As your test suite grows across multiple files, move `newApp` into a file like `helpers_test.go` in `package inspire_test` so every `*_test.go` file in the package can call it. If your module has several Go packages that all need the same test application, place the helper in an `internal/testapp` package. -->
+테스트 스위트가 여러 파일로 확장되면 `newApp`을 `package inspire_test`의 `helpers_test.go` 같은 파일로 옮겨 패키지의 모든 `*_test.go` 파일에서 호출할 수 있도록 하세요. 모듈에 동일한 테스트 애플리케이션이 필요한 Go 패키지가 여러 개 있다면 헬퍼를 `internal/testapp` 패키지에 배치하세요.
 
 <!-- When every test in your package needs shared setup, such as a database driver and [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) for package migrations, default environment variables, or a host route to verify package middleware, add that setup inside `newApp`. Prepend your shared `laraveltest.Option` values before `with...` so options passed by a single test override the defaults: -->
-패키지의 모든 테스트에 공유 설정이 필요하면 `newApp` 안에 추가하세요. 예를 들어 패키지 마이그레이션용 데이터베이스 드라이버와 [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database), 기본 환경 변수, 패키지 미들웨어를 검증할 호스트 라우트가 해당합니다. 개별 테스트가 전달한 옵션으로 기본값을 덮어쓸 수 있도록 공유 `laraveltest.Option` 값을 `with...` 앞에 배치하세요.
+패키지의 모든 테스트에 패키지 마이그레이션을 위한 데이터베이스 드라이버와 [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database), 기본 환경 변수, 패키지 미들웨어를 검증하기 위한 호스트 라우트 등의 공통 설정이 필요하다면 해당 설정을 `newApp` 내부에 추가하세요. 개별 테스트에서 전달한 옵션이 기본값을 재정의하도록 공통 `laraveltest.Option` 값을 `with...` 앞에 추가하세요:
 
 ```go
 // helpers_test.go
@@ -795,8 +817,8 @@ func TestTurningOffTheHeaderSkipsTheMiddleware(t *testing.T) {
 }
 ```
 
-<!-- If a single test needs to adjust `laravel.Options` directly, such as checking that a consuming application can remove your package's middleware, pass a `laraveltest.OptionFunc` to `newApp`: -->
-사용하는 애플리케이션이 패키지 미들웨어를 제거할 수 있는지 확인하는 것처럼 특정 테스트에서 `laravel.Options`를 직접 조정해야 한다면 `newApp`에 `laraveltest.OptionFunc`를 전달하세요.
+<!-- If a single test needs to adjust `laravel.Options` directly, for example to check that a consuming application can remove your package's middleware, pass a `laraveltest.OptionFunc` to `newApp`: -->
+개별 테스트에서 `laravel.Options`을 직접 조정해야 한다면, 예를 들어 패키지를 사용하는 애플리케이션이 패키지의 미들웨어를 제거할 수 있는지 확인하려면 `newApp`에 `laraveltest.OptionFunc`을 전달하세요:
 
 ```go
 func TestAnApplicationCanRemoveTheMiddleware(t *testing.T) {

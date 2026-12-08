@@ -103,7 +103,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-Reading a relationship field never runs a query behind the scenes. You load the relationships you need up front with `With`, or query them directly with `model.Related`, and every query takes a context such as `r`. So you can always see where your code talks to the database, and a loop over posts can't quietly run a query for each post.
+Reading a relationship field never runs a query behind the scenes. You load the relationships you need up front with `With`, or query them directly with `model.Related`, and every query takes a context like `r`. So you can always see where your code talks to the database, and a loop over posts can't quietly run a query for each post.
 
 <a name="declaring-relationships"></a>
 ## Declaring relationships
@@ -116,8 +116,8 @@ Each kind of relationship holds either one related model or many of them. For ex
 | `model:"has_many"` | `[]Comment` | The models whose foreign keys refer to this one |
 | `model:"belongs_to"` | `*User` | The model this one's foreign key refers to |
 | `model:"belongs_to_many"` | `[]Tag` | The models a join table links to this one |
-| `model:"has_one_through,through=car.owner"` | `*Owner` | The model reached through another relationship, such as the owner of a mechanic's car |
-| `model:"has_many_through,through=environments.deployments"` | `[]Deployment` | The models reached through another relationship, such as the deployments of a project's environments |
+| `model:"has_one_through,through=car.owner"` | `*Owner` | The model reached through another relationship (for example, the owner of a mechanic's car) |
+| `model:"has_many_through,through=environments.deployments"` | `[]Deployment` | The models reached through another relationship (for example, the deployments of a project's environments) |
 | `model:"morph_to"` | `Commentable`, an interface | The model that this one's type and key columns refer to, which may be one of several types |
 | `model:"morph_one,name=imageable"` | `*Image` | The model whose type and key columns refer to this one |
 | `model:"morph_many,name=commentable"` | `[]Comment` | The models whose type and key columns refer to this one |
@@ -137,7 +137,7 @@ Relationships follow Laravel's naming conventions for keys and tables. If your c
 <a name="has-one-and-has-many"></a>
 ### Has one and has many
 
-A `has_many` relationship connects a model to any number of related rows. For example, a user has many posts, and each post's `user_id` column holds the user's ID. By default, Laravel expects the foreign key on the related table to be this model's type name in snake case followed by `_id`, such as `user_id` for `User` and `blog_post_id` for `BlogPost`. To give the `User` model in your application its posts, add a field:
+A `has_many` relationship connects a model to any number of related rows. For example, a user has many posts, and each post's `user_id` column holds the user's ID. By default, Laravel expects the foreign key on the related table to be this model's type name in snake case followed by `_id` (`user_id` for `User` and `blog_post_id` for `BlogPost`). To give the `User` model in your application its posts, add a field:
 
 ```go
 // models/user.go
@@ -151,7 +151,7 @@ type User struct {
 }
 ```
 
-A `has_one` relationship follows the same convention when each user has at most one related row, such as a `Profile` with a `user_id` column. Its field is a pointer, which stays nil when the user has no profile:
+A `has_one` relationship follows the same convention when each user has at most one related row, like a `Profile` with a `user_id` column. Its field is a pointer, which stays nil when the user has no profile:
 
 ```go
 Profile *Profile `json:"profile,omitzero" model:"has_one"`
@@ -166,7 +166,7 @@ AuthoredPosts []Post `json:"authored_posts,omitzero" model:"has_many,foreign_key
 <a name="belongs-to"></a>
 ### Belongs to
 
-A `belongs_to` relationship is the other side of a `has_one` or `has_many` relationship. It reads a foreign key column on this model that holds the related model's ID. By default, the foreign key is the relationship's name followed by `_id`, so `User` reads `user_id`. If the column is nullable, such as a post's `editor_id`, make the key field a pointer. A post without an editor then loads a nil `Editor`:
+A `belongs_to` relationship is the other side of a `has_one` or `has_many` relationship. It reads a foreign key column on this model that holds the related model's ID. By default, the foreign key is the relationship's name followed by `_id`, so `User` reads `user_id`. If the column is nullable (like a post's `editor_id`), make the key field a pointer. A post without an editor then loads a nil `Editor`:
 
 ```go
 // models/post.go
@@ -265,7 +265,7 @@ type User struct {
 
 `LatestOrder` holds the order with the largest ID, and `of_many=oldest` would pick the order with the smallest ID. The field stays nil for a user who hasn't placed an order.
 
-To pick by another column, such as when the order was placed or how much it cost, name the column after `max:` or `min:`. These relationships pick the most recently placed order and the most expensive order:
+To pick by another column (for example, when the order was placed or how much it cost), name the column after `max:` or `min:`. These relationships pick the most recently placed order and the most expensive order:
 
 ```go
 LatestOrder  *Order `json:"latest_order,omitzero" model:"has_one,of_many=max:placed_at"`
@@ -324,7 +324,7 @@ Car      *Car   `json:"car,omitzero" model:"has_one"`
 CarOwner *Owner `json:"car_owner,omitzero" model:"has_one_through,through=car.owner"`
 ```
 
-To pick one of many rows through the intermediate model, such as a project's latest deployment in any environment, put [`of_many`](#has-one-of-many) on the through relationship itself rather than on the intermediate model's relationship:
+To pick one of many rows through the intermediate model (like a project's latest deployment in any environment), put [`of_many`](#has-one-of-many) on the through relationship itself rather than on the intermediate model's relationship:
 
 ```go
 LatestDeployment *Deployment `json:"latest_deployment,omitzero" model:"has_one_through,through=environments.deployments,of_many=latest"`
@@ -338,7 +338,7 @@ deployments, err := model.Related[models.Deployment](&project, "deployments").
 	Get(r)
 ```
 
-A through relationship is read-only, because Laravel can't tell which environment a new deployment should belong to. Create the deployment through its environment instead, as in `model.CreateRelated(r, &environment, "deployments", &deployment)`. If you call `model.CreateRelated` through the project's `deployments` relationship, Laravel panics and points you to `Environment`'s `deployments` relationship.
+A through relationship is read-only, because Laravel can't tell which environment a new deployment should belong to. Create the deployment through its environment instead: `model.CreateRelated(r, &environment, "deployments", &deployment)`. If you call `model.CreateRelated` through the project's `deployments` relationship, Laravel panics and points you to `Environment`'s `deployments` relationship.
 
 <a name="filtered-relationships"></a>
 ### Filtered relationships
@@ -421,7 +421,7 @@ LatestPublishedPost *Post `json:"latest_published_post,omitzero" model:"has_one,
 PublishedComments []Comment `json:"published_comments,omitzero" model:"has_many_through,through=published_posts.comments"`
 ```
 
-A [nested route](models.md#nested-models) that finds a model through a filtered relationship, as in `model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")`, also finds only the rows the scope keeps.
+A [nested route](models.md#nested-models) that finds a model through a filtered relationship (`model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")`) also finds only the rows the scope keeps.
 
 <a name="querying-related-models"></a>
 ## Querying related models
@@ -526,7 +526,7 @@ users, err := model.Query[models.User]().
 <a name="filtering-by-the-number-of-related-models"></a>
 ### Filtering by the number of related models
 
-When checking for one related model isn't enough, such as for a leaderboard that lists only the users who have written three posts or more, pass `HasCount` the relationship, an operator, and a count. Laravel compares each user's number of posts with the count:
+When checking for one related model isn't enough (for example, a leaderboard that lists only the users who have written three posts or more), pass `HasCount` the relationship, an operator, and a count. Laravel compares each user's number of posts with the count:
 
 ```go
 prolific, err := model.Query[models.User]().HasCount("posts", ">=", 3).Get(r)
@@ -582,7 +582,7 @@ for _, post := range posts {
 }
 ```
 
-The query for the posts runs first. Then one more query loads the authors of all those posts, and Laravel puts each author in its post's `User` field. To load several relationships, name each one, as in `With("user", "comments")`. Each relationship runs one query, however many posts there are.
+The query for the posts runs first. Then one more query loads the authors of all those posts, and Laravel puts each author in its post's `User` field. To load several relationships, name each one: `With("user", "comments")`. Each relationship runs one query, however many posts there are.
 
 `With` works with every method that reads models, including `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID`, and the [paginators](pagination.md).
 
@@ -716,12 +716,12 @@ Each function needs a field of a type that can hold its result. Pointer fields w
 | `min=posts.votes`, `max=posts.votes` | The column's type, usually a pointer to it | `nil`, or the zero value |
 | `exists=posts` | `*bool` (or `bool`) | `false` (non-nil for `*bool`) |
 
-Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows, such as the votes on published posts, aggregate a [filtered relationship](#filtered-relationships), as in `sum=published_posts.votes`.
+Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows (like the votes on published posts), aggregate a [filtered relationship](#filtered-relationships) with `sum=published_posts.votes`.
 
 <a name="loading-into-models-you-already-have"></a>
 ### Loading into models you already have
 
-Sometimes you already have a model, such as a user from the route, and then need its relationships. Pass the model to `model.Load` with the relationship names, which may be dotted names like the names you pass to `With`:
+Sometimes you already have a model (like a user from the route) and then need its relationships. Pass the model to `model.Load` with the relationship names, which may be dotted names like the names you pass to `With`:
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -861,7 +861,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-Afterward, `comment` holds its new ID and its `post_id`. If the relationship names its own keys, such as `foreign_key=author_email,local_key=email`, Laravel sets those columns instead. `model.CreateRelated` works through `has_one`, `has_many`, `morph_one`, `morph_many`, and the relationships with join tables.
+Afterward, `comment` holds its new ID and its `post_id`. If the relationship names its own keys (`foreign_key=author_email,local_key=email`), Laravel sets those columns instead. `model.CreateRelated` works through `has_one`, `has_many`, `morph_one`, `morph_many`, and the relationships with join tables.
 
 Through a `belongs_to_many` relationship, `model.CreateRelated` inserts the related model and the join row that links it in one transaction. For example, this code creates a tag and links it to the post. If inserting the join row fails, Laravel removes the new tag too:
 
@@ -894,7 +894,7 @@ if err := model.Create(r, &post); err != nil {
 }
 ```
 
-To move a post that already exists to another author, such as when an editor transfers it, associate the new author and save the post with [`model.Save`](models.md#saving-every-column):
+To move a post that already exists to another author (for example, when an editor transfers it), associate the new author and save the post with [`model.Save`](models.md#saving-every-column):
 
 ```go
 model.Associate(&post, "user", &author)
@@ -909,7 +909,7 @@ if err := model.Save(r, &post); err != nil {
 
 Unlike a `has_many` relationship, whose foreign key lives on the related table, a `belongs_to_many` relationship stores its links in a join table, such as `post_tag` between `posts` and `tags`. Rather than insert and delete those rows yourself, you may attach, detach, sync, and toggle them with the functions in the `model` package. Each function takes a context, a pointer to the model, the relationship's name, and the related models or their IDs.
 
-To link related models to a model, pass them (or their IDs) to `model.Attach`. For example, a tag picker that saves each click might add one tag to a post from a route such as `/posts/{post}/tags/{tag}`:
+To link related models to a model, pass them (or their IDs) to `model.Attach`. For example, a tag picker that saves each click might add one tag to a post from a route like `/posts/{post}/tags/{tag}`:
 
 ```go
 func AddTag(r *web.Request) *web.Response {
@@ -931,7 +931,7 @@ func AddTag(r *web.Request) *web.Response {
 }
 ```
 
-`Attach` takes any number of persisted models or IDs, as in `model.Attach(r, &post, "tags", tag1, tag2)` or `model.Attach(r, &post, "tags", 1, 2)`. It inserts a join row even when the tag is already linked, and that insert fails on the join table's unique index. If some of the tags may already be linked, use `Sync` instead.
+`Attach` takes any number of persisted models or IDs: `model.Attach(r, &post, "tags", tag1, tag2)` or `model.Attach(r, &post, "tags", 1, 2)`. It inserts a join row even when the tag is already linked, and that insert fails on the join table's unique index. If some of the tags may already be linked, use `Sync` instead.
 
 To remove links without deleting the related models themselves, pass the models or IDs to `model.Detach`. It returns the number of join rows it deleted:
 
@@ -939,7 +939,7 @@ To remove links without deleting the related models themselves, pass the models 
 removed, err := model.Detach(r, &post, "tags", tag)
 ```
 
-When a form sends the complete set of related models that a model should have, such as the tags picked when the author edits a post, use `model.Sync`. It attaches the IDs that aren't linked yet and detaches the linked IDs that aren't in the list, in a transaction. To detach every tag, sync an empty list:
+When a form sends the complete set of related models that a model should have (like the tags picked when the author edits a post), use `model.Sync`. It attaches the IDs that aren't linked yet and detaches the linked IDs that aren't in the list, in a transaction. To detach every tag, sync an empty list:
 
 ```go
 type PostTags struct {
@@ -1135,12 +1135,12 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-To pass a role to a function that takes a `models.Role`, or to a write such as `model.Update`, pass `role.Role`.
+To pass a role to a function that takes a `models.Role`, or to a write like `model.Update`, pass `role.Role`.
 
 <a name="querying-join-rows-directly"></a>
 ### Querying join rows directly
 
-Sometimes you want a user's roles with their join rows without loading the roles into the user, such as to show one page of a long list. Pass the element type to `model.Related`. For example, this query paginates the user's roles 15 at a time, ordered by when each membership was created, and returns each role with its `Membership`:
+Sometimes you want a user's roles with their join rows without loading the roles into the user, to show one page of a long list. Pass the element type to `model.Related`. For example, this query paginates the user's roles 15 at a time, ordered by when each membership was created, and returns each role with its `Membership`:
 
 ```go
 roles, err := model.Related[models.UserRole](&user, "roles").
@@ -1159,7 +1159,7 @@ This works on every `belongs_to_many` relationship, including one whose field ho
 <a name="filtering-and-ordering-by-join-row-columns"></a>
 ### Filtering and ordering by join-row columns
 
-Sometimes you need only the related models whose join rows match a condition, such as the roles a user owns. A query of a `belongs_to_many` relationship joins the join table, so you may use the join table's columns in clauses when you prefix them with the table's name, as in `role_user.level`. This works in `model.Related` queries and in the functions you pass to `WithQuery`, `WithCountQuery`, `WhereHas`, and `WhereDoesntHave`. For example, this query loads each user's owner roles, newest first:
+Sometimes you need only the related models whose join rows match a condition, like the roles a user owns. A query of a `belongs_to_many` relationship joins the join table, so you may use the join table's columns in clauses when you prefix them with the table's name (`role_user.level`). This works in `model.Related` queries and in the functions you pass to `WithQuery`, `WithCountQuery`, `WhereHas`, and `WhereDoesntHave`. For example, this query loads each user's owner roles, newest first:
 
 ```go
 users, err := model.Query[models.User]().
@@ -1179,7 +1179,7 @@ owners, err := model.Query[models.User]().
 	Get(r)
 ```
 
-To check one user's level without loading their roles, such as in an [ability that queries the database](authorization.md#abilities-that-query-the-database), filter the relationship's query and call `Exists`. This query checks whether the user owns the `billing` role:
+To check one user's level without loading their roles (for example, in an [ability that queries the database](authorization.md#abilities-that-query-the-database)), filter the relationship's query and call `Exists`. This query checks whether the user owns the `billing` role:
 
 ```go
 isOwner, err := model.Related[models.Role](&user, "roles").
@@ -1259,7 +1259,7 @@ func (*Video) commentable() {}
 
 A `morph_to` field reads the two columns named after the field, so `Commentable` reads `commentable_type` and `commentable_id`. If those columns are nullable, make both column fields pointers, `*string` and `*int64`.
 
-The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold, such as after you rename `Clip` to `Video`, give the model a `MorphName` method:
+The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold (for example, after you rename `Clip` to `Video`), give the model a `MorphName` method:
 
 ```go
 // models/video.go
@@ -1291,7 +1291,7 @@ type Post struct {
 }
 ```
 
-A `morph_one` relationship follows the same pattern as `morph_many` when a parent has at most one related row, such as a post's cover image. In this example, `Image` has `ImageableType` and `ImageableID` fields and a `morph_to` field named `Imageable`, as `Comment` has `Commentable`.
+A `morph_one` relationship follows the same pattern as `morph_many` when a parent has at most one related row, like a post's cover image. In this example, `Image` has `ImageableType` and `ImageableID` fields and a `morph_to` field named `Imageable`, as `Comment` has `Commentable`.
 
 You may use `morph_many` and `morph_one` relationships with `With`, `Has`, `WhereHas`, `WithCount`, `model.Related`, and `model.CreateRelated`, as you would `has_many` and `has_one` relationships. They read only the rows whose type column holds the parent's morph name, so a video's comments never show up under the post with the same ID:
 
@@ -1304,7 +1304,7 @@ if err != nil {
 recent, err := model.Related[models.Comment](&post, "comments").Latest("created_at").Limit(10).Get(r)
 ```
 
-On a `morph_one` relationship, you may also use [`of_many`](#has-one-of-many) to pick a single standout record, such as a post's latest image:
+On a `morph_one` relationship, you may also use [`of_many`](#has-one-of-many) to pick a single standout record (like a post's latest image):
 
 ```go
 LatestImage *Image `json:"latest_image,omitzero" model:"morph_one,name=imageable,of_many=latest"`
@@ -1341,7 +1341,7 @@ func Index(r *web.Request) *web.Response {
 
 Laravel runs one query for each type that the comments refer to, so loading 50 comments on posts and videos takes three queries. If a comment's parent has been deleted, the comment loads a nil `Commentable`.
 
-Each kind of parent has relationships of its own, such as a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model. This query loads every comment with its parent, along with each post's author and each video's channel and tags:
+Each kind of parent has relationships of its own, like a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model. This query loads every comment with its parent, along with each post's author and each video's channel and tags:
 
 ```go
 comments, err := model.Query[models.Comment]().
@@ -1525,7 +1525,7 @@ if err := model.Attach(r, &video, "tags", tag.ID); err != nil {
 <a name="serializing-relationships"></a>
 ## Serializing relationships
 
-When you return a model as JSON, such as with `web.JSON` or in [Inertia](inertia.md) props, each loaded relationship encodes under its field's `json` name. So a page gets the related models without a response struct of its own. Because an unloaded relationship is nil, `omitzero` in the `json` tag leaves it out, and the response contains only the relationships you loaded:
+When you return a model as JSON (with `web.JSON` or in [Inertia](inertia.md) props), each loaded relationship encodes under its field's `json` name. So a page gets the related models without a response struct of its own. Because an unloaded relationship is nil, `omitzero` in the `json` tag leaves it out, and the response contains only the relationships you loaded:
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -1558,7 +1558,7 @@ A loaded `belongs_to` or `has_one` relationship with no related model is nil too
 
 #### Serializing aggregates
 
-A count or an aggregate encodes under its field's `json` name, such as `comments_count` or `posts_votes`, alongside the model's columns:
+A count or an aggregate encodes under its field's `json` name (`comments_count` or `posts_votes`), alongside the model's columns:
 
 ```json
 {
@@ -1572,7 +1572,7 @@ Because pointer fields such as `*int` and `*bool` stay nil until a query loads t
 
 #### Serializing join rows
 
-When a relationship's element type [holds a join row](#defining-join-row-models), each related model encodes with its join row nested under the join row field's `json` name, such as `join`:
+When a relationship's element type [holds a join row](#defining-join-row-models), each related model encodes with its join row nested under the join row field's `json` name (`join`, for example):
 
 ```json
 {
@@ -1594,7 +1594,7 @@ When a relationship's element type [holds a join row](#defining-join-row-models)
 
 #### Serializing polymorphic relationships
 
-A loaded `morph_to` relationship encodes as the model it holds, without a field that names the model's type. To tell which kind of model the parent is, read the comment's type column, such as `"commentable_type": "clip"` for a video:
+A loaded `morph_to` relationship encodes as the model it holds, without a field that names the model's type. To tell which kind of model the parent is, read the comment's type column (`"commentable_type": "clip"` for a video):
 
 ```json
 {

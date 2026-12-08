@@ -42,8 +42,12 @@
 <!-- Laravel's [views](views.md) use [Jinja](https://jinja.palletsprojects.com) template syntax, rendered by [MiniJinja](https://docs.rs/minijinja). Templates give you expressions, conditionals, loops, reusable layouts, filters, and macro components so your HTML stays clean and expressive. -->
 Laravel의 [views](views.md)는 [MiniJinja](https://docs.rs/minijinja)로 렌더링하는 [Jinja](https://jinja.palletsprojects.com) 템플릿 문법을 사용합니다. 템플릿은 표현식, 조건문, 반복문, 재사용 가능한 레이아웃, 필터, 매크로 컴포넌트를 제공하여 HTML을 깔끔하고 표현력 있게 유지합니다.
 
+<!--
 > [!NOTE]
-> 뷰 파일 위치와 핸들러의 데이터 전달 방법은 [views guide](views.md)를 참고하세요. 전체 언어 레퍼런스는 [MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html)을 참고하세요.
+> To learn where view files live and how handlers pass data to them, check out the [views guide](views.md). For the full template language reference, check out [MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html).
+-->
+> [!NOTE]
+> 뷰 파일의 위치와 핸들러가 뷰에 데이터를 전달하는 방법을 알아보려면 [views guide](views.md)를 참고하세요. 전체 템플릿 언어 레퍼런스는 [MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html)를 참고하세요.
 
 <a name="displaying-data"></a>
 <!-- ## Displaying data -->
@@ -80,11 +84,15 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <article>{{ post.body_html|safe }}</article>
 ```
 
+<!--
 > [!WARNING]
-> 이스케이프하지 않은 사용자 입력은 페이지에 스크립트를 주입할 수 있으므로 신뢰하는 HTML에만 `safe`를 사용하세요. 핸들러가 신뢰할 수 있는 HTML을 만들면 [`with_html`](views.md#passing-markup)로 전달하는 것을 우선하세요.
+> Only use `safe` on HTML you trust, since unescaped user input can inject scripts into your page. When your handler builds trusted HTML, prefer passing it with [`with_html`](views.md#passing-markup).
+-->
+> [!WARNING]
+> 이스케이프되지 않은 사용자 입력은 페이지에 스크립트를 삽입할 수 있으므로, 신뢰할 수 있는 HTML에만 `safe`를 사용하세요. 핸들러에서 신뢰할 수 있는 HTML을 생성할 때는 [`with_html`](views.md#passing-markup)를 사용해 전달하는 것이 좋습니다.
 
-<!-- Lists and maps output in a debug representation such as `["a", "b"]`. To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`. -->
-목록과 맵은 `["a", "b"]` 같은 디버그 형식으로 출력됩니다. 읽기 쉬운 텍스트로 만들려면 `join` 필터로 연결하세요. `{{ tags|join(", ") }}`.
+<!-- Lists and maps output in a debug representation (`["a", "b"]`). To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`. -->
+리스트와 맵은 디버그 표현 형식(`["a", "b"]`)으로 출력됩니다. 리스트를 읽기 쉬운 텍스트로 표시하려면 `join` 필터로 항목을 연결하세요: `{{ tags|join(", ") }}`.
 
 <a name="missing-data"></a>
 <!-- ### Missing data -->
@@ -115,8 +123,8 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- ### Passing data to scripts -->
 ### Passing data to scripts
 
-<!-- Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (such as Alpine's `x-data`). Always quote the attribute: -->
-차트의 데이터 포인트처럼 클라이언트 JavaScript가 핸들러의 데이터를 필요로 할 때가 있습니다. `<script>` 태그와 따옴표로 감싼 HTML 속성(Alpine의 `x-data` 등) 안에서 값을 안전하게 직렬화하려면 `js` 필터를 사용하세요. 속성은 항상 따옴표로 감싸세요.
+<!-- Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (like Alpine's `x-data`). Always quote the attribute: -->
+때로는 클라이언트 측 JavaScript에서 차트의 데이터 포인트와 같은 핸들러의 데이터가 필요합니다. `js` 필터를 사용하면 `<script>` 태그와 따옴표로 감싼 HTML 속성(예: Alpine의 `x-data`) 안에서 값을 안전하게 직렬화할 수 있습니다. 속성값은 항상 따옴표로 감싸세요:
 
 ```html
 <div x-data="{ points: {{ points|js }} }"></div>
@@ -126,8 +134,12 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 </script>
 ```
 
+<!--
 > [!WARNING]
-> 큰따옴표로 감싼 HTML 속성에는 절대 `tojson`을 사용하지 마세요. `tojson`은 큰따옴표를 이스케이프하지 않으므로 사용자 데이터가 속성 밖으로 빠져나갈 수 있습니다. `js`를 사용하거나 `data-points='{{ points|tojson }}'`처럼 `tojson`을 작은따옴표로 감싸세요.
+> Never use `tojson` inside a double-quoted HTML attribute. Because `tojson` doesn't escape double quotes, user data could break out of the attribute. Use `js`, or wrap `tojson` in single quotes (`data-points='{{ points|tojson }}'`).
+-->
+> [!WARNING]
+> 큰따옴표로 감싼 HTML 속성 안에서는 절대로 `tojson`를 사용하지 마세요. `tojson`는 큰따옴표를 이스케이프하지 않으므로 사용자 데이터가 속성 밖으로 벗어날 수 있습니다. `js`를 사용하거나 `tojson`를 작은따옴표로 감싸세요(`data-points='{{ points|tojson }}'`).
 
 <a name="raw-blocks"></a>
 <!-- ### Raw blocks -->
@@ -186,17 +198,30 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- ### Operators -->
 ### Operators
 
+<!--
+| Operators | Meaning |
+| --- | --- |
+| `+` `-` `*` `/` `%` | Arithmetic: `10 / 4` is `2.5`. |
+| `//` `**` | Floor division and exponentiation: `7 // 2` is `3`, `2 ** 3` is `8`. |
+| `==` `!=` `<` `<=` `>` `>=` | Comparison. |
+| `and` `or` `not` | Boolean logic. |
+| `in` | Membership in a list, string, or map: `"admin" in roles`. |
+| `~` | String concatenation: `"Order #" ~ order.id`. |
+| `x if condition else y` | Inline conditional: `{{ "Active" if user.active else "Inactive" }}`. |
+| `x is test` | A [value test](#checking-values) (`count is odd`). |
+| `x\|filter` | A [filter](#filters) (`name\|upper`). |
+-->
 | 연산자 | 의미 |
 | --- | --- |
-| `+` `-` `*` `/` `%` | 산술 연산. `10 / 4`는 `2.5`입니다. |
-| `//` `**` | 내림 나눗셈과 거듭제곱. `7 // 2`는 `3`, `2 ** 3`은 `8`입니다. |
+| `+` `-` `*` `/` `%` | 산술: `10 / 4`는 `2.5`입니다. |
+| `//` `**` | 내림 나눗셈과 거듭제곱: `7 // 2`는 `3`, `2 ** 3`는 `8`입니다. |
 | `==` `!=` `<` `<=` `>` `>=` | 비교. |
 | `and` `or` `not` | 불리언 논리. |
-| `in` | 목록, 문자열, 맵에 포함되는지 확인. `"admin" in roles`. |
-| `~` | 문자열 연결. `"Order #" ~ order.id`. |
-| `x if condition else y` | 인라인 조건식. `{{ "Active" if user.active else "Inactive" }}`. |
-| `x is test` | `count is odd` 같은 [value test](#checking-values). |
-| `x\|filter` | `name\|upper` 같은 [filter](#filters). |
+| `in` | 리스트, 문자열 또는 맵에 포함되는지 여부: `"admin" in roles`. |
+| `~` | 문자열 연결: `"Order #" ~ order.id`. |
+| `x if condition else y` | 인라인 조건식: `{{ "Active" if user.active else "Inactive" }}`. |
+| `x is test` | [value test](#checking-values)(`count is odd`). |
+| `x\|filter` | [filter](#filters)(`name\|upper`). |
 
 <a name="control-structures"></a>
 <!-- ## Control structures -->
@@ -219,15 +244,15 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 {% endif %}
 ```
 
-<!-- Use `not` to negate a condition, such as `{% if not user.verified %}`. -->
-`{% if not user.verified %}`처럼 `not`으로 조건을 부정하세요.
+<!-- Use `not` to negate a condition (`{% if not user.verified %}`). -->
+조건을 부정하려면 `not`를 사용하세요(`{% if not user.verified %}`).
 
 <a name="checking-values"></a>
 <!-- ### Checking values -->
 ### Checking values
 
-<!-- To test a value in a condition, such as checking whether a number is odd, write `is` (or `is not`) followed by a test name: -->
-숫자가 홀수인지 등 조건에서 값을 검사하려면 `is`(또는 `is not`) 뒤에 테스트 이름을 쓰세요.
+<!-- To test a value in a condition (for example, checking whether a number is odd), write `is` (or `is not`) followed by a test name: -->
+조건에서 값을 검사하려면(예: 숫자가 홀수인지 확인), `is`(또는 `is not`) 뒤에 테스트 이름을 작성하세요:
 
 ```html
 {% if user is defined %} ... {% endif %}
@@ -238,18 +263,32 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- Check out [MiniJinja's test reference](https://docs.rs/minijinja/latest/minijinja/tests/index.html) for the full list. These are the most common tests: -->
 전체 목록은 [MiniJinja's test reference](https://docs.rs/minijinja/latest/minijinja/tests/index.html)를 참고하세요. 자주 사용하는 테스트는 다음과 같습니다.
 
-| 테스트 | 값이 다음 조건일 때 통과 |
+<!--
+| Test | Passes when the value |
 | --- | --- |
-| `defined`, `undefined` | 뷰에 전달되었거나 전달되지 않았습니다. |
-| `none` | `None`입니다. |
-| `true`, `false`, `boolean` | `true`, `false`, 또는 둘 중 하나인 불리언입니다. |
-| `odd`, `even`, `divisibleby(n)` | 홀수, 짝수, `n`의 배수입니다. |
-| `number`, `integer`, `float`, `string` | 해당 타입입니다. |
-| `sequence`, `mapping`, `iterable` | 목록, 맵, 반복 가능한 컬렉션입니다. |
-| `startingwith(text)`, `endingwith(text)` | 지정한 텍스트로 시작하거나 끝나는 문자열입니다. |
-| `in(list)` | 목록에 있습니다(`in` 연산자와 동일). |
-| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | `==`, `!=`, `<`, `<=`, `>`, `>=`처럼 비교하며 `selectattr` 안에서 유용합니다. |
-| `safe` | 이미 신뢰하는 HTML로 표시되었습니다. |
+| `defined`, `undefined` | Was or wasn't passed to the view. |
+| `none` | Is `None`. |
+| `true`, `false`, `boolean` | Is `true`, `false`, or either boolean. |
+| `odd`, `even`, `divisibleby(n)` | Is odd, even, or a multiple of `n`. |
+| `number`, `integer`, `float`, `string` | Has that type. |
+| `sequence`, `mapping`, `iterable` | Is a list, map, or any iterable collection. |
+| `startingwith(text)`, `endingwith(text)` | Is a string starting or ending with the given text. |
+| `in(list)` | Appears in the list (equivalent to the `in` operator). |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Compares like `==`, `!=`, `<`, `<=`, `>`, and `>=`, useful inside `selectattr`. |
+| `safe` | Is already marked as trusted HTML. |
+-->
+| 테스트 | 값이 다음 조건을 충족하면 통과 |
+| --- | --- |
+| `defined`, `undefined` | 뷰에 전달되었거나 전달되지 않았을 때. |
+| `none` | `None`인 경우. |
+| `true`, `false`, `boolean` | `true`, `false` 또는 두 불리언 값 중 하나일 때. |
+| `odd`, `even`, `divisibleby(n)` | 홀수, 짝수 또는 `n`의 배수일 때. |
+| `number`, `integer`, `float`, `string` | 해당 타입인 경우. |
+| `sequence`, `mapping`, `iterable` | 리스트, 맵 또는 반복 가능한 컬렉션인 경우. |
+| `startingwith(text)`, `endingwith(text)` | 주어진 텍스트로 시작하거나 끝나는 문자열인 경우. |
+| `in(list)` | 목록에 포함되어 있을 때(`in` 연산자와 동일). |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | `==`, `!=`, `<`, `<=`, `>`, `>=`처럼 비교하며, `selectattr` 안에서 유용합니다. |
+| `safe` | 이미 신뢰할 수 있는 HTML로 표시되어 있을 때. |
 
 <a name="loops"></a>
 <!-- ### Loops -->
@@ -295,16 +334,28 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- Inside any `for` loop, the `loop` variable exposes information about the current iteration: -->
 모든 `for` 반복에서 `loop` 변수로 현재 반복 정보를 읽을 수 있습니다.
 
-| 프로퍼티 | 설명 |
+<!--
+| Property | Description |
 | --- | --- |
-| `loop.index` | 1부터 시작하는 현재 반복 횟수. |
+| `loop.index` | The current iteration, starting at 1. |
+| `loop.index0` | The current index, starting at 0. |
+| `loop.revindex`, `loop.revindex0` | Remaining iterations, counting down to 1 or 0. |
+| `loop.first`, `loop.last` | Whether this is the first or last iteration. |
+| `loop.length` | Total number of items in the loop. |
+| `loop.previtem`, `loop.nextitem` | The previous and next items (undefined at the boundaries). |
+| `loop.cycle(..)` | Cycles through its arguments (`loop.cycle("odd", "even")`). |
+| `loop.changed(..)` | Whether its argument changed since the previous iteration, useful for group headings. |
+-->
+| 속성 | 설명 |
+| --- | --- |
+| `loop.index` | 1부터 시작하는 현재 반복 횟수입니다. |
 | `loop.index0` | 0부터 시작하는 현재 인덱스. |
 | `loop.revindex`, `loop.revindex0` | 1 또는 0까지 감소하는 남은 반복 횟수. |
 | `loop.first`, `loop.last` | 첫 번째 또는 마지막 반복인지 여부. |
-| `loop.length` | 반복에 포함된 총 항목 수. |
-| `loop.previtem`, `loop.nextitem` | 이전과 다음 항목(경계에서는 미정의). |
-| `loop.cycle(..)` | `loop.cycle("odd", "even")`처럼 인수를 순환합니다. |
-| `loop.changed(..)` | 이전 반복 이후 인수가 바뀌었는지 여부로, 그룹 제목에 유용합니다. |
+| `loop.length` | 루프의 전체 항목 수. |
+| `loop.previtem`, `loop.nextitem` | 이전 항목과 다음 항목(경계에서는 정의되지 않음). |
+| `loop.cycle(..)` | 인수를 순환합니다(`loop.cycle("odd", "even")`). |
+| `loop.changed(..)` | 인수가 이전 반복 이후 변경되었는지 여부로, 그룹 제목에 유용합니다. |
 
 <a name="setting-variables"></a>
 <!-- ### Setting variables -->
@@ -392,8 +443,8 @@ Paid: {{ totals.paid }}
 {% endblock %}
 ```
 
-<!-- Any block a child view doesn't override keeps the layout's default content (such as `sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block: -->
-자식 뷰가 재정의하지 않은 블록은 위 `sidebar`처럼 기본 내용을 유지합니다. 기존 내용을 유지하고 덧붙이려면 자식 블록에서 `{{ super() }}`를 호출하세요.
+<!-- Any block a child view doesn't override keeps the layout's default content (`sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block: -->
+자식 뷰에서 재정의하지 않은 블록은 레이아웃의 기본 콘텐츠(위의 `sidebar`)를 유지합니다. 레이아웃의 콘텐츠를 유지하면서 내용을 추가하려면 자식 블록 안에서 `{{ super() }}`을 호출하세요:
 
 ```html
 {% block sidebar %}
@@ -426,8 +477,8 @@ Paid: {{ totals.paid }}
 {% endwith %}
 ```
 
-<!-- To skip an include silently if the file doesn't exist, add `ignore missing`, as in `{% include "partials.promo" ignore missing %}`. -->
-파일이 없을 때 조용히 건너뛰려면 `{% include "partials.promo" ignore missing %}`처럼 `ignore missing`을 추가하세요.
+<!-- To skip an include silently if the file doesn't exist, add `ignore missing`: `{% include "partials.promo" ignore missing %}`. -->
+파일이 없을 때 아무 알림 없이 포함을 건너뛰려면 `ignore missing`을 추가하세요: `{% include "partials.promo" ignore missing %}`.
 
 <a name="components-with-macros"></a>
 <!-- ## Components with macros -->
@@ -471,11 +522,11 @@ Paid: {{ totals.paid }}
 <!-- ### Component attributes -->
 ### Component attributes
 
-<!-- Reusable components often need to accept arbitrary HTML attributes such as extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`. -->
-재사용 컴포넌트는 추가 클래스나 `data-*` 같은 임의의 HTML 속성을 받아야 할 때가 많습니다. `attrs={}` 맵으로 받고 `attributes(..)`로 렌더링하세요.
+<!-- Reusable components often need to accept arbitrary HTML attributes like extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`. -->
+재사용 가능한 컴포넌트는 추가 클래스나 `data-*` 속성과 같은 임의의 HTML 속성을 받아야 하는 경우가 많습니다. 이러한 속성을 `attrs={}` 맵으로 받아 `attributes(..)`으로 렌더링하세요.
 
 <!-- Calling `merge` sets default attributes for the component: `class` and `style` values are merged with the caller's values, while any other caller-supplied attribute overrides its default: -->
-`merge`는 컴포넌트 기본 속성을 설정합니다. `class`와 `style`은 호출자가 준 값과 병합하고 나머지 속성은 호출자 값이 기본값을 덮어씁니다.
+`merge`을 호출하면 컴포넌트의 기본 속성이 설정됩니다. `class` 및 `style` 값은 호출자가 전달한 값과 병합되며, 호출자가 전달한 다른 모든 속성은 해당 기본값을 재정의합니다:
 
 ```html
 <!-- resources/views/components/button.html -->
@@ -512,17 +563,24 @@ Paid: {{ totals.paid }}
 </button>
 ```
 
-<!-- `attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute such as `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps such as `["btn", {"active": is_active}]`. -->
-`attributes`는 문자열과 숫자를 자동 이스케이프합니다. 불리언 `true`는 `disabled` 같은 값 없는 속성을 출력하고 `false`, `none`, 누락된 값은 속성을 생략합니다. `class`는 `["btn", {"active": is_active}]` 같은 목록과 조건부 맵을 받습니다.
+<!-- `attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute like `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps (`["btn", {"active": is_active}]`). -->
+`attributes`은 문자열과 숫자를 자동으로 이스케이프합니다. 불리언 `true`는 `disabled`처럼 값 없는 속성을 렌더링하며, `false`, `none` 또는 누락된 값은 해당 속성을 생략합니다. `class`는 리스트와 조건부 맵(`["btn", {"active": is_active}]`)을 받습니다.
 
-<!-- For default attributes whose names aren't valid identifiers (such as `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods: -->
-`aria-label`처럼 유효한 식별자가 아닌 기본 속성은 `.merge({"aria-label": label}, class="icon")`처럼 `merge`의 첫 인수로 맵을 전달하세요. 속성 객체는 다음 메서드도 제공합니다.
+<!-- For default attributes whose names aren't valid identifiers (like `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods: -->
+이름이 유효한 식별자가 아닌 기본 속성(예: `aria-label`)의 경우, `merge`의 첫 번째 인수로 맵을 전달하세요: `.merge({"aria-label": label}, class="icon")`. 속성은 다음 메서드도 제공합니다:
 
+<!--
+| Method | Description |
+| --- | --- |
+| `only(..)`, `except(..)` | Keeps only the named attributes, or excludes them: `attributes(attrs).except("id")`. |
+| `has(name)` | Returns whether the attribute is present. |
+| `get(name)` | Returns the attribute's value, or `none`. |
+-->
 | 메서드 | 설명 |
 | --- | --- |
-| `only(..)`, `except(..)` | 지정 속성만 남기거나 제외합니다. `attributes(attrs).except("id")`. |
-| `has(name)` | 속성이 존재하는지 반환합니다. |
-| `get(name)` | 속성 값 또는 `none`을 반환합니다. |
+| `only(..)`, `except(..)` | 지정된 이름의 속성만 유지하거나 제외합니다: `attributes(attrs).except("id")`. |
+| `has(name)` | 속성이 존재하는지 여부를 반환합니다. |
+| `get(name)` | 속성의 값 또는 `none`을 반환합니다. |
 
 <!-- A component wrapping another component may merge its own defaults and forward the attributes: -->
 다른 컴포넌트를 감싸는 컴포넌트는 자체 기본값을 병합하고 속성을 전달할 수 있습니다.
@@ -624,8 +682,8 @@ export default defineConfig({
 });
 ```
 
-<!-- After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute, such as `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`. While Vite's development server runs, Laravel omits `integrity` because files change as you save. -->
-다음 `npm run build` 후 `vite(...)`가 출력하는 모든 태그에는 `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`처럼 파일의 `integrity` 속성이 붙습니다. Vite 개발 서버 실행 중에는 저장할 때 파일이 바뀌므로 Laravel이 `integrity`를 생략합니다.
+<!-- After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute (for example, `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`). While Vite's development server runs, Laravel omits `integrity` because files change as you save. -->
+다음 `npm run build` 이후에는 `vite(...)`이 생성하는 모든 태그에 해당 파일의 `integrity` 속성(예: `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`)이 포함됩니다. Vite 개발 서버가 실행 중일 때는 저장할 때마다 파일이 변경되므로 Laravel이 `integrity`을 생략합니다.
 
 <a name="urls"></a>
 <!-- ### URLs -->
@@ -638,15 +696,15 @@ export default defineConfig({
 <a href="{{ url("/about") }}">About us</a>
 ```
 
-<!-- The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough, such as `posts::show` for `app::http::handlers::posts::show`: -->
-`route`는 `route:list`에 표시된 핸들러 경로를 지정하여 라우트 URL을 만듭니다. `app::http::handlers::posts::show` 대신 `posts::show`처럼 뒤쪽 구간만으로 충분합니다.
+<!-- The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough (`posts::show` for `app::http::handlers::posts::show`): -->
+`route` 함수는 `route:list`이 출력하는 핸들러 경로를 지정하여 라우트의 URL을 생성합니다. 경로의 끝부분만 지정해도 됩니다(`app::http::handlers::posts::show`의 경우 `posts::show`):
 
 ```html
 <a href="{{ route("posts::show", post) }}">{{ post.title }}</a>
 ```
 
-<!-- Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (such as `slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string: -->
-위치 인수는 [`laravel::url::route`](urls.md#route-parameters)와 같이 `{placeholders}`를 순서대로 채웁니다. 맵이나 모델은 `id` 또는 자리표시자가 지정한 컬럼(`{post:slug}`의 `slug` 등)으로 채웁니다. 키워드 인수는 이름으로 채우거나 쿼리 문자열에 추가됩니다.
+<!-- Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (`slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string: -->
+위치 인수는 [`laravel::url::route`](urls.md#route-parameters)에 맞춰 라우트의 `{placeholders}`을 순서대로 채웁니다. 맵이나 모델을 전달하면 해당 항목의 `id` 또는 플레이스홀더에 지정된 열의 값(`{post:slug}`의 경우 `slug`)으로 플레이스홀더를 채웁니다. 키워드 인수는 이름으로 플레이스홀더를 채우거나 쿼리 문자열에 추가됩니다:
 
 ```html
 {{ route("posts::index") }}                  {# http://localhost/posts #}
@@ -656,13 +714,17 @@ export default defineConfig({
 ```
 
 <!-- If more than one handler ends with the path you provided, rendering fails with an error listing the matches so you can include more of the module path. -->
-지정한 경로로 끝나는 핸들러가 여러 개면 일치 항목을 나열하는 오류가 발생하므로 모듈 경로를 더 길게 지정할 수 있습니다.
+지정한 경로로 끝나는 핸들러가 둘 이상이면 일치하는 항목을 나열하는 오류와 함께 렌더링이 실패하므로, 모듈 경로를 더 길게 지정할 수 있습니다.
 
-<!-- To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`, such as `{{ vendor_asset("inspire", "inspire.css") }}`. -->
-[package](packages.md#assets)가 제공하는 자산은 `{{ vendor_asset("inspire", "inspire.css") }}`처럼 `vendor_asset`으로 연결하세요.
+<!-- To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`: `{{ vendor_asset("inspire", "inspire.css") }}`. -->
+[package](packages.md#assets)에서 제공하는 애셋에 링크하려면 `vendor_asset`을 호출하세요: `{{ vendor_asset("inspire", "inspire.css") }}`.
 
+<!--
 > [!WARNING]
-> Rust 컴파일러는 템플릿 문자열을 검사하지 않으므로 핸들러나 모듈 이름을 바꾸면 이를 참조하는 템플릿이 깨집니다. 뷰를 렌더링하는 HTTP 테스트로 잘못된 라우트 이름을 일찍 찾으세요.
+> Because template strings aren't checked by the Rust compiler, renaming a handler or module breaks any template that names it. Write HTTP tests that render your views to catch broken route names early.
+-->
+> [!WARNING]
+> 템플릿 문자열은 Rust 컴파일러가 검사하지 않으므로 핸들러나 모듈의 이름을 변경하면 해당 이름을 사용하는 모든 템플릿이 제대로 작동하지 않게 됩니다. 뷰를 렌더링하는 HTTP 테스트를 작성하여 잘못된 라우트 이름을 조기에 발견하세요.
 
 <a name="head-metadata"></a>
 <!-- ### Head metadata -->
@@ -730,11 +792,11 @@ HTML 폼은 `GET`과 `POST`만 지원하므로 `PUT`, `PATCH`, `DELETE` 라우�
 {% endif %}
 ```
 
-<!-- Use "dot" notation for nested fields, such as `error("address.city")` and `old("address.city")`. `old` never returns password fields. -->
-중첩 필드에는 `error("address.city")`, `old("address.city")`처럼 점 표기법을 사용하세요. `old`는 비밀번호 필드를 반환하지 않습니다.
+<!-- Use "dot" notation for nested fields, like `error("address.city")` and `old("address.city")`. `old` never returns password fields. -->
+중첩된 필드에는 `error("address.city")` 및 `old("address.city")`처럼 "점" 표기법을 사용하세요. `old`은 비밀번호 필드를 절대 반환하지 않습니다.
 
 <!-- Every view also receives an `errors` map containing all messages per field. Use it for an error summary (`{% if errors %}`) or to list every error on a field (`{% for message in errors.email %}`). On a [page with several forms](validation.md#pages-with-several-forms), pass the form name to read its errors: `error("email", form="login")`. -->
-모든 뷰는 필드별 모든 메시지를 담은 `errors` 맵도 받습니다. 오류 요약(`{% if errors %}`)이나 필드별 전체 오류 목록(`{% for message in errors.email %}`)에 사용하세요. [page with several forms](validation.md#pages-with-several-forms)에서는 `error("email", form="login")`처럼 폼 이름을 전달하세요.
+모든 뷰는 각 필드의 모든 메시지가 담긴 `errors` 맵도 받습니다. 이를 사용하여 오류 요약을 표시하거나(`{% if errors %}`) 필드의 모든 오류를 나열하세요(`{% for message in errors.email %}`). [page with several forms](validation.md#pages-with-several-forms)에서는 폼 이름을 전달하여 해당 폼의 오류를 읽으세요: `error("email", form="login")`.
 
 <a name="session-data"></a>
 <!-- ### Session data -->
@@ -772,57 +834,112 @@ HTML 폼은 `GET`과 `POST`만 지원하므로 `PUT`, `PATCH`, `DELETE` 라우�
 <!-- These are the filters you'll reach for most often. Check out [MiniJinja's filter reference](https://docs.rs/minijinja/latest/minijinja/filters/index.html) for the complete list. -->
 자주 사용하는 필터는 다음과 같습니다. 전체 목록은 [MiniJinja's filter reference](https://docs.rs/minijinja/latest/minijinja/filters/index.html)를 참고하세요.
 
+<!--
+| Strings | Description |
+| --- | --- |
+| `upper`, `lower` | Converts text to uppercase or lowercase. |
+| `title`, `capitalize` | Capitalizes each word, or only the first word. |
+| `trim` | Strips whitespace from both ends. |
+| `replace(from, to)` | Replaces occurrences of text. |
+| `split(separator)`, `lines` | Splits a string into a list by separator or by lines. |
+| `format(..)` | Fills `%s` placeholders: `"%s of %s"\|format(page, pages)`. |
+| `urlencode` | Percent-encodes text for a URL query string. |
+-->
 | 문자열 | 설명 |
 | --- | --- |
-| `upper`, `lower` | 대문자 또는 소문자로 바꿉니다. |
-| `title`, `capitalize` | 각 단어 또는 첫 단어의 첫 글자를 대문자로 바꿉니다. |
-| `trim` | 양 끝의 공백을 제거합니다. |
-| `replace(from, to)` | 해당 텍스트를 치환합니다. |
-| `split(separator)`, `lines` | 구분자 또는 줄 단위로 문자열을 목록으로 나눕니다. |
-| `format(..)` | `%s`를 채웁니다. `"%s of %s"\|format(page, pages)`. |
-| `urlencode` | URL 쿼리 문자열용으로 퍼센트 인코딩합니다. |
+| `upper`, `lower` | 텍스트를 대문자 또는 소문자로 변환합니다. |
+| `title`, `capitalize` | 각 단어 또는 첫 번째 단어만 첫 글자를 대문자로 바꿉니다. |
+| `trim` | 양쪽 끝의 공백을 제거합니다. |
+| `replace(from, to)` | 일치하는 텍스트를 바꿉니다. |
+| `split(separator)`, `lines` | 구분자 또는 줄을 기준으로 문자열을 분할하여 리스트로 만듭니다. |
+| `format(..)` | `%s` 자리 표시자를 채웁니다: `"%s of %s"\|format(page, pages)`. |
+| `urlencode` | URL 쿼리 문자열에 사용할 텍스트를 퍼센트 인코딩합니다. |
 
+<!--
+| Lists | Description |
+| --- | --- |
+| `length`, `count` | Returns the number of items (also works on strings and maps). |
+| `join(separator)` | Joins items into a single string. |
+| `first`, `last` | Returns the first or last item. |
+| `min`, `max`, `sum` | Returns the smallest, largest, or total value. |
+| `sort`, `reverse`, `unique` | Sorts, reverses, or deduplicates items (`sort(attribute="name")` sorts by field). |
+| `map(attribute=..)` | Extracts a field from each item (`users\|map(attribute="email")`), or applies a filter (`map("upper")`). |
+| `select(test)`, `reject(test)` | Keeps or drops items matching a test: `numbers\|select("odd")`. |
+| `selectattr(field)`, `rejectattr(field)` | Keeps or drops items whose field is truthy or passes a test: `users\|selectattr("role", "eq", "admin")`. |
+| `groupby(field)` | Groups items by field into objects with `grouper` and `list`. |
+| `batch(size)`, `slice(count)` | Splits a list into fixed-size rows or a given number of columns. |
+-->
 | 목록 | 설명 |
 | --- | --- |
-| `length`, `count` | 항목 수를 반환합니다(문자열과 맵도 지원). |
-| `join(separator)` | 항목을 단일 문자열로 연결합니다. |
-| `first`, `last` | 첫 항목 또는 마지막 항목을 반환합니다. |
-| `min`, `max`, `sum` | 최솟값, 최댓값, 합계를 반환합니다. |
-| `sort`, `reverse`, `unique` | 정렬, 역순, 중복 제거를 수행합니다(`sort(attribute="name")`은 필드 기준 정렬). |
-| `map(attribute=..)` | 각 항목의 필드를 추출하거나(`users\|map(attribute="email")`) 필터를 적용합니다(`map("upper")`). |
-| `select(test)`, `reject(test)` | 테스트와 일치하는 항목을 남기거나 제거합니다. `numbers\|select("odd")`. |
-| `selectattr(field)`, `rejectattr(field)` | 필드가 참이거나 테스트를 통과하는 항목을 남기거나 제거합니다. `users\|selectattr("role", "eq", "admin")`. |
-| `groupby(field)` | 필드별로 묶어 `grouper`와 `list`를 가진 객체로 만듭니다. |
-| `batch(size)`, `slice(count)` | 목록을 고정 크기 행 또는 지정한 개수의 열로 나눕니다. |
+| `length`, `count` | 항목 수를 반환합니다(문자열과 맵에서도 작동합니다). |
+| `join(separator)` | 항목들을 하나의 문자열로 결합합니다. |
+| `first`, `last` | 첫 번째 또는 마지막 항목을 반환합니다. |
+| `min`, `max`, `sum` | 최솟값, 최댓값 또는 합계를 반환합니다. |
+| `sort`, `reverse`, `unique` | 항목을 정렬하거나, 순서를 뒤집거나, 중복을 제거합니다(`sort(attribute="name")`는 필드를 기준으로 정렬합니다). |
+| `map(attribute=..)` | 각 항목에서 필드를 추출하거나(`users\|map(attribute="email")`), 필터를 적용합니다(`map("upper")`). |
+| `select(test)`, `reject(test)` | 조건에 맞는 항목을 유지하거나 제거합니다: `numbers\|select("odd")`. |
+| `selectattr(field)`, `rejectattr(field)` | 필드가 참으로 평가되거나 테스트를 통과하는 항목을 유지하거나 제외합니다: `users\|selectattr("role", "eq", "admin")`. |
+| `groupby(field)` | 필드를 기준으로 항목을 그룹화하여 `grouper` 및 `list`이 있는 객체로 만듭니다. |
+| `batch(size)`, `slice(count)` | 목록을 고정 크기의 행 또는 지정된 수의 열로 나눕니다. |
 
+<!--
+| Numbers | Description |
+| --- | --- |
+| `round(precision)` | Rounds to a number of decimal places: `price\|round(2)`. |
+| `abs` | Returns the absolute value. |
+| `int`, `float` | Converts to an integer or floating-point number. |
+-->
 | 숫자 | 설명 |
 | --- | --- |
-| `round(precision)` | 지정한 소수 자릿수로 반올림합니다. `price\|round(2)`. |
+| `round(precision)` | 지정된 소수 자릿수로 반올림합니다: `price\|round(2)`. |
 | `abs` | 절댓값을 반환합니다. |
-| `int`, `float` | 정수나 부동소수점으로 변환합니다. |
+| `int`, `float` | 정수 또는 부동소수점 숫자로 변환합니다. |
 
+<!--
+| Dates | Description |
+| --- | --- |
+| `date(format)` | Formats a date in UTC using [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/): `created_at\|date` renders `October 5, 2026`, and `created_at\|date("%b %-d, %H:%M")` renders `Oct 5, 14:30`. Pass `tz="America/Chicago"` for another timezone. |
+| `for_humans` | Formats a relative time like `3 minutes ago` or `in 2 hours`, measured from [`laravel::now()`](time.md#the-current-time). |
+| `compact_for_humans` | Abbreviates the unit in a relative time: `{{ post.created_at\|compact_for_humans }}` renders `3m ago` instead of `3 minutes ago`. |
+-->
 | 날짜 | 설명 |
 | --- | --- |
-| `date(format)` | [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/)으로 UTC 날짜를 서식화합니다. `created_at\|date`는 `October 5, 2026`을, `created_at\|date("%b %-d, %H:%M")`는 `Oct 5, 14:30`을 출력합니다. 다른 시간대는 `tz="America/Chicago"`를 전달하세요. |
-| `for_humans` | [`laravel::now()`](time.md#the-current-time)를 기준으로 `3 minutes ago`, `in 2 hours` 같은 상대 시간을 만듭니다. |
-| `compact_for_humans` | 상대 시간 단위를 줄입니다. `{{ post.created_at\|compact_for_humans }}`는 `3 minutes ago` 대신 `3m ago`를 출력합니다. |
+| `date(format)` | [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/)을 사용하여 UTC 날짜의 형식을 지정합니다: `created_at\|date`는 `October 5, 2026`을 렌더링하고, `created_at\|date("%b %-d, %H:%M")`는 `Oct 5, 14:30`를 렌더링합니다. 다른 시간대를 사용하려면 `tz="America/Chicago"`을 전달하세요. |
+| `for_humans` | [`laravel::now()`](time.md#the-current-time)을 기준으로 측정한 상대 시간을 `3 minutes ago` 또는 `in 2 hours`와 같은 형식으로 표시합니다. |
+| `compact_for_humans` | 상대 시간의 단위를 축약합니다: `{{ post.created_at\|compact_for_humans }}`은 `3 minutes ago` 대신 `3m ago`를 표시합니다. |
 
-<!-- These filters accept ISO date and timestamp strings serialized by your models, such as `2026-10-05T14:30:00Z` and `2026-10-05`. -->
-이 필터들은 모델이 직렬화한 `2026-10-05T14:30:00Z`, `2026-10-05` 같은 ISO 날짜·타임스탬프 문자열을 받습니다.
+<!-- These filters accept ISO date and timestamp strings serialized by your models (for example, `2026-10-05T14:30:00Z` and `2026-10-05`). -->
+이 필터들은 모델에서 직렬화한 ISO 날짜 및 타임스탬프 문자열(예: `2026-10-05T14:30:00Z` 및 `2026-10-05`)을 받습니다.
 
+<!--
+| Maps | Description |
+| --- | --- |
+| `items` | Returns key-value pairs for iterating in a loop. |
+| `dictsort` | Returns key-value pairs sorted by key. |
+-->
 | 맵 | 설명 |
 | --- | --- |
-| `items` | 반복에 사용할 키-값 쌍을 반환합니다. |
-| `dictsort` | 키로 정렬한 키-값 쌍을 반환합니다. |
+| `items` | 루프에서 반복할 수 있도록 키-값 쌍을 반환합니다. |
+| `dictsort` | 키를 기준으로 정렬된 키-값 쌍을 반환합니다. |
 
+<!--
+| Other | Description |
+| --- | --- |
+| `default(value)`, `d(value)` | Returns a fallback when a variable is undefined. |
+| `safe` | Marks a value as trusted HTML so it isn't escaped. |
+| `escape`, `e` | Escapes a value immediately. |
+| `js` | Encodes a value safely for [scripts and quoted attributes](#passing-data-to-scripts). |
+| `tojson` | Serializes a value as JSON. |
+| `pprint` | Pretty-prints a value for debugging. |
+-->
 | 기타 | 설명 |
 | --- | --- |
-| `default(value)`, `d(value)` | 미정의 변수의 대체값을 반환합니다. |
-| `safe` | 이스케이프하지 않도록 신뢰하는 HTML로 표시합니다. |
-| `escape`, `e` | 즉시 이스케이프합니다. |
-| `js` | [scripts and quoted attributes](#passing-data-to-scripts)용으로 안전하게 인코딩합니다. |
-| `tojson` | JSON으로 직렬화합니다. |
-| `pprint` | 디버깅용으로 보기 좋게 출력합니다. |
+| `default(value)`, `d(value)` | 변수가 정의되지 않은 경우 대체 값을 반환합니다. |
+| `safe` | 값을 신뢰할 수 있는 HTML로 표시하여 이스케이프되지 않도록 합니다. |
+| `escape`, `e` | 값을 즉시 이스케이프합니다. |
+| `js` | [scripts and quoted attributes](#passing-data-to-scripts)에 사용할 수 있도록 값을 안전하게 인코딩합니다. |
+| `tojson` | 값을 JSON으로 직렬화합니다. |
+| `pprint` | 디버깅을 위해 값을 보기 좋게 출력합니다. |
 
 <a name="custom-filters-and-functions"></a>
 <!-- ### Custom filters and functions -->
@@ -860,12 +977,20 @@ Application::configure()
 <!-- In addition to [Laravel's helpers](#laravels-helpers) and `feature(..)` for [feature flags](feature-flags.md#sharing-features-with-pages), MiniJinja provides these built-in functions: -->
 [Laravel's helpers](#laravels-helpers)와 [feature flags](feature-flags.md#sharing-features-with-pages)용 `feature(..)` 외에 MiniJinja는 다음 내장 함수를 제공합니다.
 
+<!--
+| Function | Description |
+| --- | --- |
+| `range(stop)`, `range(start, stop, step)` | Generates a sequence of numbers: `{% for i in range(1, 6) %}`. |
+| `dict(..)` | Builds a map from keyword arguments: `dict(size="large", color="red")`. |
+| `namespace(..)` | Creates a mutable object for [updating values inside loops](#setting-variables). |
+| `debug()` | Outputs all variables in scope for [debugging templates](#debugging-templates). |
+-->
 | 함수 | 설명 |
 | --- | --- |
-| `range(stop)`, `range(start, stop, step)` | 숫자 시퀀스를 생성합니다. `{% for i in range(1, 6) %}`. |
-| `dict(..)` | 키워드 인수로 맵을 만듭니다. `dict(size="large", color="red")`. |
-| `namespace(..)` | [updating values inside loops](#setting-variables)에 쓸 변경 가능한 객체를 만듭니다. |
-| `debug()` | [debugging templates](#debugging-templates)를 위해 범위 내 모든 변수를 출력합니다. |
+| `range(stop)`, `range(start, stop, step)` | 숫자 시퀀스를 생성합니다: `{% for i in range(1, 6) %}`. |
+| `dict(..)` | 키워드 인수로 맵을 만듭니다: `dict(size="large", color="red")`. |
+| `namespace(..)` | [updating values inside loops](#setting-variables)에 사용할 가변 객체를 생성합니다. |
+| `debug()` | [debugging templates](#debugging-templates)의 스코프에 있는 모든 변수를 출력합니다. |
 
 <a name="whitespace-control"></a>
 <!-- ## Whitespace control -->
@@ -886,11 +1011,11 @@ Application::configure()
 <!-- ## Debugging templates -->
 ## Debugging templates
 
-<!-- A template that fails to render, such as one referencing a misspelled variable, produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source. -->
-오타가 있는 변수를 참조하는 등 렌더링에 실패하면 서버 오류가 발생합니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지에 템플릿 파일, 줄, 주변 소스를 강조 표시합니다.
+<!-- A template that fails to render (for example, one referencing a misspelled variable) produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source. -->
+렌더링에 실패하는 템플릿(예: 철자가 잘못된 변수를 참조하는 템플릿)은 서버 오류를 발생시킵니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지에 템플릿의 파일, 줄, 주변 소스가 강조 표시됩니다.
 
 <!-- To inspect every variable currently available in a template, output `debug()`: -->
-현재 템플릿에서 사용할 수 있는 모든 변수를 확인하려면 `debug()`를 출력하세요.
+템플릿에서 현재 사용할 수 있는 모든 변수를 확인하려면 `debug()`를 출력하세요:
 
 ```html
 <pre>{{ debug() }}</pre>

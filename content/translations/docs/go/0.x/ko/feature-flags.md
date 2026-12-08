@@ -29,11 +29,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Feature flags let you roll out new functionality gradually, without a deploy at each step. You may turn a new API on for your staff first, expand it to one customer in a hundred, and eventually turn it on for everyone. You may also run A/B experiments, such as showing each user one of three colors for your "Buy now" button and keeping the color that sells best. -->
-기능 플래그를 사용하면 매 단계마다 배포하지 않고 새 기능을 점진적으로 출시할 수 있습니다. 새 API를 직원에게 먼저 공개한 뒤 고객 100명 중 한 명으로 확대하고, 마지막에는 모든 사용자에게 공개할 수 있습니다. 각 사용자에게 "지금 구매" 버튼을 세 가지 색 중 하나로 표시하고 가장 많이 판매되는 색을 선택하는 등의 A/B 실험도 할 수 있습니다.
+<!-- Feature flags let you roll out new functionality gradually, without a deploy at each step. You may turn a new API on for your staff first, expand it to one customer in a hundred, and eventually turn it on for everyone. You may also run A/B experiments, for example showing each user one of three colors for your "Buy now" button and keeping the color that sells best. -->
+기능 플래그를 사용하면 매 단계마다 배포하지 않고도 새로운 기능을 점진적으로 출시할 수 있습니다. 먼저 직원들에게 새 API를 활성화하고, 고객 100명 중 1명으로 대상을 확대한 다음, 최종적으로 모든 사용자에게 활성화할 수 있습니다. A/B 실험도 실행할 수 있습니다. 예를 들어 각 사용자에게 "지금 구매" 버튼을 세 가지 색상 중 하나로 표시하고, 판매 실적이 가장 좋은 색상을 유지할 수 있습니다.
 
-<!-- In Laravel, a feature is a Go function that decides the feature's first value for a user, a team, or the whole application. Laravel stores that value, so the user gets the same answer on every later request until you change or forget it. The `feature` package defines your features and checks them with the context you pass it, such as the request in a handler. -->
-Laravel에서 기능은 사용자, 팀 또는 애플리케이션 전체의 첫 기능 값을 결정하는 Go 함수입니다. Laravel은 이 값을 저장하므로 값을 변경하거나 삭제할 때까지 사용자는 이후 모든 요청에서 같은 결과를 받습니다. `feature` 패키지는 기능을 정의하며, 핸들러의 요청처럼 전달받은 컨텍스트로 기능을 확인합니다.
+<!-- In Laravel, a feature is a Go function that decides the feature's first value for a user, a team, or the whole application. Laravel stores that value, so the user gets the same answer on every later request until you change or forget it. The `feature` package defines your features and checks them with the context you pass it, like the request in a handler. -->
+Laravel에서 기능은 사용자, 팀 또는 전체 애플리케이션에 대한 기능의 초기 값을 결정하는 Go 함수입니다. Laravel은 이 값을 저장하므로, 값을 변경하거나 삭제하기 전까지 사용자는 이후의 모든 요청에서 동일한 응답을 받습니다. `feature` 패키지는 기능을 정의하고, 핸들러의 요청과 같이 전달받은 컨텍스트를 사용하여 기능을 확인합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -42,10 +42,17 @@ Laravel에서 기능은 사용자, 팀 또는 애플리케이션 전체의 첫 �
 <!-- By default, Laravel stores feature values in your database, so every server agrees on each user's value and stored values survive deploys. Configure where Laravel stores feature values with these environment variables: -->
 기본적으로 Laravel은 기능 값을 데이터베이스에 저장합니다. 따라서 모든 서버에서 각 사용자의 값이 같고 배포 후에도 저장된 값이 유지됩니다. 다음 환경 변수로 기능 값의 저장 위치를 설정하세요.
 
+<!--
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FEATURE_STORE` | `database` | `database`, `memory`, or the name of a store that a [package](packages.md#what-a-package-can-add) adds. |
+| `DB_FEATURE_CONNECTION` | The default database | The `database` store's connection, one of [`cfg.Database.Connections`](database.md#using-more-than-one-database). |
+| `DB_FEATURE_TABLE` | `features` | The `database` store's table. |
+-->
 | 변수 | 기본값 | 용도 |
 | --- | --- | --- |
-| `FEATURE_STORE` | `database` | `database`, `memory` 또는 [package](packages.md#what-a-package-can-add)가 추가한 저장소 이름. |
-| `DB_FEATURE_CONNECTION` | 기본 데이터베이스 | `database` 저장소의 연결. [`cfg.Database.Connections`](database.md#using-more-than-one-database) 중 하나입니다. |
+| `FEATURE_STORE` | `database` | `database`, `memory` 또는 [package](packages.md#what-a-package-can-add)이 추가하는 저장소의 이름. |
+| `DB_FEATURE_CONNECTION` | 기본 데이터베이스 | `database` 저장소의 연결로, [`cfg.Database.Connections`](database.md#using-more-than-one-database) 중 하나입니다. |
 | `DB_FEATURE_TABLE` | `features` | `database` 저장소의 테이블. |
 
 <!-- The `memory` store keeps values in each process's memory and loses them when the process stops. It's fine for local development and tests, and Laravel uses it automatically when your application has no database, which is when `DATABASE_URL` isn't set. -->
@@ -150,8 +157,8 @@ var NewServersAPI = feature.Define(
 )
 ```
 
-<!-- A name may be any text, so you may also give a feature a name that reads well in your pages or admin screens, such as `purchase-button`. -->
-이름에는 임의의 텍스트를 사용할 수 있으므로 `purchase-button`처럼 페이지나 관리 화면에서 읽기 좋은 이름을 지정할 수도 있습니다.
+<!-- A name may be any text, so you may also give a feature a name that reads well in your pages or admin screens, like `purchase-button`. -->
+이름에는 어떤 텍스트든 사용할 수 있으므로, `purchase-button`처럼 페이지나 관리자 화면에서 읽기 좋은 이름을 기능에 지정할 수도 있습니다.
 
 <a name="services-and-config"></a>
 <!-- ### Queries, services, and configuration -->
@@ -196,8 +203,8 @@ var NewEditor = feature.Define("new_editor", func(ctx context.Context, user *mod
 <!-- ## Rich values -->
 ## Rich values
 
-<!-- Not every feature is on or off. For an experiment with several variants, such as testing three colors for your "Buy now" button, return the variant from the function, in any type that `encoding/json` can encode. The type's zero value, such as `""` or a nil pointer, means the feature is inactive: -->
-모든 기능이 켜짐과 꺼짐으로만 나뉘는 것은 아닙니다. "지금 구매" 버튼의 색상 세 가지를 시험하는 것처럼 여러 변형을 비교하는 실험에서는 `encoding/json`으로 인코딩할 수 있는 타입으로 함수에서 변형을 반환하세요. `""` 또는 nil 포인터처럼 타입의 제로 값은 기능이 비활성 상태임을 뜻합니다.
+<!-- Not every feature is on or off. For an experiment with several variants (for example, testing three colors for your "Buy now" button), return the variant from the function, in any type that `encoding/json` can encode. The type's zero value (`""` or a nil pointer) means the feature is inactive: -->
+모든 기능이 켜짐 또는 꺼짐 상태만 갖는 것은 아닙니다. 여러 변형을 사용하는 실험(예: "지금 구매" 버튼의 세 가지 색상 테스트)에서는 `encoding/json`이 인코딩할 수 있는 타입으로 함수에서 변형을 반환하세요. 해당 타입의 제로 값(`""` 또는 nil 포인터)은 기능이 비활성 상태임을 의미합니다:
 
 ```go
 // features/features.go
@@ -219,8 +226,8 @@ var PurchaseButton = feature.Define(
 )
 ```
 
-<!-- Laravel stores a rich value as JSON, such as `"seafoam-green"`. If a stored value no longer decodes into the feature's type, such as after you change the type from a string to a struct, Laravel runs the function again and stores the new result. -->
-Laravel은 리치 값을 `"seafoam-green"`과 같은 JSON으로 저장합니다. 타입을 문자열에서 구조체로 바꾼 경우처럼 저장된 값을 기능의 타입으로 더 이상 디코딩할 수 없으면, Laravel은 함수를 다시 실행하고 새 결과를 저장합니다.
+<!-- Laravel stores a rich value as JSON (like `"seafoam-green"`). If a stored value no longer decodes into the feature's type, for example after you change the type from a string to a struct, Laravel runs the function again and stores the new result. -->
+Laravel은 리치 값을 JSON으로 저장합니다(예: `"seafoam-green"`). 예를 들어 타입을 문자열에서 구조체로 변경한 후 저장된 값을 더 이상 기능의 타입으로 디코딩할 수 없으면, Laravel은 함수를 다시 실행하고 새 결과를 저장합니다.
 
 <a name="checking-features"></a>
 <!-- ## Checking features -->
@@ -306,11 +313,11 @@ func (t *Team) FeatureScope() string {
 }
 ```
 
-<!-- Pass `feature.KeyOf` a short kind that never changes, such as `"Team"`. Changing the kind orphans every value already stored for your teams. -->
-`feature.KeyOf`에는 `"Team"`처럼 변경하지 않을 짧은 종류 이름을 전달하세요. 종류 이름을 바꾸면 팀에 대해 이미 저장된 모든 값이 연결을 잃습니다.
+<!-- Pass `feature.KeyOf` a short kind that never changes, like `"Team"`. Changing the kind orphans every value already stored for your teams. -->
+`feature.KeyOf`에 `"Team"`처럼 절대 변경되지 않는 짧은 종류 식별자를 전달하세요. 종류 식별자를 변경하면 팀에 이미 저장된 모든 값이 연결을 잃습니다.
 
 <!-- A team feature's function takes a `*models.Team`. For example, this feature enables the new billing page for teams with 50 seats or more, and for one in a hundred smaller teams: -->
-팀 기능의 함수는 `*models.Team`을 받습니다. 예를 들어 다음 기능은 정원이 50명 이상인 팀과 더 작은 팀 100개 중 하나에 새 결제 페이지를 활성화합니다.
+팀 기능의 함수는 `*models.Team`을 받습니다. 예를 들어, 이 기능은 좌석 수가 50개 이상인 팀과 그보다 작은 팀 100개 중 하나에 대해 새 청구 페이지를 활성화합니다:
 
 ```go
 var BillingV2 = feature.Define("billing_v2", func(ctx context.Context, team *models.Team) (bool, error) {
@@ -354,8 +361,8 @@ var HolidayBanner = feature.Define(
 <!-- ### Application-wide features -->
 ### Application-wide features
 
-<!-- When a feature has one value for everyone, such as a banner that announces scheduled maintenance, define it with a function that takes `feature.Global` in place of a scope: -->
-예정된 점검 알림 배너처럼 기능이 모두에게 동일한 값을 갖는 경우에는 스코프 대신 `feature.Global`을 받는 함수로 정의하세요.
+<!-- When a feature has one value for everyone, like a banner announcing scheduled maintenance, define it with a function that takes `feature.Global` in place of a scope: -->
+예정된 유지보수를 알리는 배너처럼 기능이 모든 사람에게 동일한 값을 갖는 경우, 스코프 대신 `feature.Global`을 받는 함수로 정의하세요:
 
 ```go
 var MaintenanceBanner = feature.Define(
@@ -405,8 +412,8 @@ func API(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- To require several features, attach one `RequireFeature` for each. To return a different response when the feature is inactive, such as a redirect to an upgrade page, pass a handler to `Otherwise`, which runs in place of the route's handler: -->
-여러 기능을 요구하려면 각 기능에 대해 `RequireFeature`를 하나씩 연결하세요. 기능이 비활성일 때 업그레이드 페이지로 리디렉션하는 등의 다른 응답을 반환하려면 `Otherwise`에 핸들러를 전달하세요. 이 핸들러가 라우트의 핸들러 대신 실행됩니다.
+<!-- To require several features, attach one `RequireFeature` for each. To return a different response when the feature is inactive (like a redirect to an upgrade page), pass a handler to `Otherwise`, which runs in place of the route's handler: -->
+여러 기능을 필수로 요구하려면 각 기능에 대해 `RequireFeature`을 하나씩 연결하세요. 기능이 비활성 상태일 때 다른 응답(예: 업그레이드 페이지로 리디렉션)을 반환하려면 `Otherwise`에 핸들러를 전달하세요. 이 핸들러는 라우트의 핸들러 대신 실행됩니다:
 
 ```go
 route.Middleware(
@@ -416,8 +423,8 @@ route.Middleware(
 ).Get("/servers", servers.Index)
 ```
 
-<!-- For a custom scope such as a team, chain `For` with a function that resolves the scope from the request: -->
-팀과 같은 사용자 정의 스코프에서는 요청으로부터 스코프를 결정하는 함수를 `For`에 전달하여 체이닝하세요.
+<!-- For a custom scope like a team, chain `For` with a function that resolves the scope from the request: -->
+팀과 같은 사용자 정의 스코프의 경우, 요청에서 스코프를 구하는 함수를 전달하여 `For`을 체이닝하세요:
 
 ```go
 route.Middleware(
@@ -433,8 +440,8 @@ route.Middleware(
 <!-- ### Sharing features with pages -->
 ### Sharing features with pages
 
-<!-- Your pages often need feature values to show or hide parts of the UI, such as a link or a button's color. `All` returns the value of every feature of the scope's type, keyed by stored name. An inactive feature is `false` and a rich value is the variant itself, such as `"seafoam-green"`, so the map encodes as JSON that your pages can read: -->
-페이지에서는 링크 표시 여부나 버튼 색상처럼 UI의 일부를 표시하거나 숨기기 위해 기능 값이 필요한 경우가 많습니다. `All`은 해당 스코프 타입의 모든 기능 값을 저장 이름을 키로 하여 반환합니다. 비활성 기능은 `false`이고 리치 값은 `"seafoam-green"`처럼 변형 자체이므로, 이 맵은 페이지에서 읽을 수 있는 JSON으로 인코딩됩니다.
+<!-- Your pages often need feature values to show or hide parts of the UI, like a link or a button's color. `All` returns the value of every feature of the scope's type, keyed by stored name. An inactive feature is `false` and a rich value is the variant itself (for example, `"seafoam-green"`), so the map encodes as JSON that your pages can read: -->
+페이지에서 링크나 버튼 색상 같은 UI 요소를 표시하거나 숨기려면 기능 값이 필요한 경우가 많습니다. `All`는 해당 스코프 타입의 모든 기능 값을 저장된 이름을 키로 사용하여 반환합니다. 비활성 기능은 `false`이고 풍부한 값은 변형 값 자체(예: `"seafoam-green"`)이므로, 이 맵은 페이지에서 읽을 수 있는 JSON으로 인코딩됩니다:
 
 ```json
 { "new_api": true, "purchase-button": "seafoam-green", "holiday_banner": false }
@@ -462,10 +469,10 @@ func share(r *web.Request) (inertia.Props, error) {
 ```
 
 <!-- The map from `feature.For(user).All` leaves out application-wide features. If your pages need those too, add the map that `feature.All(r)` returns. -->
-`feature.For(user).All`의 맵에는 애플리케이션 전체 기능이 포함되지 않습니다. 페이지에 이 기능도 필요하다면 `feature.All(r)`가 반환하는 맵을 추가하세요.
+`feature.For(user).All`의 맵에는 애플리케이션 전체 기능이 포함되지 않습니다. 페이지에 이러한 기능도 필요하다면 `feature.All(r)`가 반환하는 맵을 추가하세요.
 
-<!-- If your pages are [views](views.md), every view has a built-in `feature` function that checks a feature by its stored name for the logged-in user, or globally for an application-wide feature. An inactive feature returns its type's zero value (such as `false` or `""`), a rich value returns the value itself, and a name that no feature has fails the render: -->
-페이지가 [views](views.md)라면 모든 뷰에서 내장 `feature` 함수로 저장 이름에 해당하는 기능을 확인할 수 있습니다. 로그인 사용자를 기준으로 확인하며 애플리케이션 전체 기능이면 전역으로 확인합니다. 비활성 기능은 타입의 제로 값(`false` 또는 `""` 등)을, 리치 값은 값 자체를 반환합니다. 어떤 기능에도 없는 이름을 사용하면 렌더링이 실패합니다.
+<!-- If your pages are [views](views.md), every view has a built-in `feature` function that checks a feature by its stored name for the logged-in user, or globally for an application-wide feature. An inactive feature returns its type's zero value (`false` or `""`), a rich value returns the value itself, and a name that no feature has fails the render: -->
+페이지가 [views](views.md)인 경우, 모든 뷰에는 로그인한 사용자의 기능을 저장된 이름으로 확인하거나 애플리케이션 전체 기능을 전역적으로 확인하는 내장 `feature` 함수가 있습니다. 비활성 기능은 해당 타입의 제로 값(`false` 또는 `""`)을 반환하고, 풍부한 값은 값 자체를 반환하며, 어떤 기능에도 해당하지 않는 이름을 사용하면 렌더링이 실패합니다:
 
 ```html
 {{if feature "new_api"}}
@@ -477,8 +484,8 @@ func share(r *web.Request) (inertia.Props, error) {
 {{end}}
 ```
 
-<!-- For a feature scoped to another model, such as a team, or in a mail view that has no logged-in user, pass the scope as the second argument: -->
-팀과 같은 다른 모델을 스코프로 하는 기능이나 로그인 사용자가 없는 메일 뷰에서는 스코프를 두 번째 인수로 전달하세요.
+<!-- For a feature scoped to another model, like a team, or in a mail view that has no logged-in user, pass the scope as the second argument: -->
+팀과 같은 다른 모델을 스코프로 하는 기능이나 로그인한 사용자가 없는 메일 뷰에서는 스코프를 두 번째 인수로 전달하세요:
 
 ```html
 {{if feature "billing_v2" .Team}}
@@ -486,8 +493,12 @@ func share(r *web.Request) (inertia.Props, error) {
 {{end}}
 ```
 
+<!--
 > [!WARNING]
-> 링크나 버튼을 숨겨도 그 뒤의 라우트가 보호되지는 않습니다. 라우트의 핸들러에서도 항상 기능을 확인하거나 [`RequireFeature`](#middleware)로 라우트를 보호하세요.
+> Hiding a link or button doesn't protect the route behind it. Always check the feature in the route's handler too, or guard the route with [`RequireFeature`](#middleware).
+-->
+> [!WARNING]
+> 링크나 버튼을 숨겨도 그 뒤에 있는 라우트는 보호되지 않습니다. 항상 라우트의 핸들러에서도 기능을 확인하거나, [`RequireFeature`](#middleware)로 라우트를 보호하세요.
 
 <a name="eager-loading"></a>
 <!-- ### Eager loading -->
@@ -541,8 +552,8 @@ var NewCheckout = feature.Define(
 <!-- ## Updating values -->
 ## Updating values
 
-<!-- You may update a scope's stored value yourself, such as to give a customer early access to the new API, from a handler, a command, or a job: -->
-고객에게 새 API의 사전 접근 권한을 주는 경우처럼 핸들러, 명령어 또는 잡에서 스코프의 저장된 값을 직접 갱신할 수 있습니다.
+<!-- You may update a scope's stored value yourself (for example, to give a customer early access to the new API) from a handler, a command, or a job: -->
+핸들러, 명령어 또는 작업에서 스코프에 저장된 값을 직접 업데이트할 수 있습니다(예: 고객에게 새 API에 대한 조기 액세스 권한을 부여하는 경우):
 
 ```go
 flags := feature.For(user)
@@ -553,8 +564,8 @@ err = flags.Deactivate(r, features.NewAPI)
 err = flags.Forget(r, features.PurchaseButton)
 ```
 
-<!-- Use `Activate` for features that return `bool`, and `ActivateWith` for features with a rich value. `Forget` deletes the stored value, so the next check runs the function again. For application-wide features, call the `feature` package's functions of the same names, such as `feature.Deactivate(r, features.MaintenanceBanner)`. -->
-`bool`을 반환하는 기능에는 `Activate`를, 리치 값이 있는 기능에는 `ActivateWith`를 사용하세요. `Forget`은 저장된 값을 삭제하므로 다음 확인에서 함수를 다시 실행합니다. 애플리케이션 전체 기능에는 `feature.Deactivate(r, features.MaintenanceBanner)`처럼 `feature` 패키지의 같은 이름 함수를 호출하세요.
+<!-- Use `Activate` for features that return `bool`, and `ActivateWith` for features with a rich value. `Forget` deletes the stored value, so the next check runs the function again. For application-wide features, call the `feature` package's functions of the same names, like `feature.Deactivate(r, features.MaintenanceBanner)`. -->
+`bool`를 반환하는 기능에는 `Activate`를 사용하고, 풍부한 값을 갖는 기능에는 `ActivateWith`를 사용하세요. `Forget`는 저장된 값을 삭제하므로 다음 확인 시 함수가 다시 실행됩니다. 애플리케이션 전체 기능의 경우 `feature.Deactivate(r, features.MaintenanceBanner)`처럼 `feature` 패키지에서 이름이 같은 함수를 호출하세요.
 
 <a name="every-scope-at-once"></a>
 <!-- ### Every scope at once -->
@@ -583,8 +594,8 @@ err = feature.ForEveryone().ActivateWith(r, features.PurchaseButton, features.Se
 laravel feature:purge new_api purchase-button
 ```
 
-<!-- Running `feature:purge` with no names purges every stored feature, so every feature is decided again. To keep some features, pass `--except` once for each feature you keep. You may also pass `--except-defined`, such as during a deploy, to purge only the features that are no longer in `Options.Features`: -->
-이름 없이 `feature:purge`를 실행하면 저장된 모든 기능을 퍼지하여 모든 기능을 다시 결정합니다. 일부 기능을 유지하려면 유지할 기능마다 `--except`를 전달하세요. 배포 시처럼 `Options.Features`에 더 이상 없는 기능만 퍼지하려면 `--except-defined`를 전달할 수도 있습니다.
+<!-- Running `feature:purge` with no names purges every stored feature, so every feature is decided again. To keep some features, pass `--except` once for each feature you keep. You may also pass `--except-defined` (for example, during a deploy) to purge only the features that are no longer in `Options.Features`: -->
+이름 없이 `feature:purge`를 실행하면 저장된 모든 기능이 삭제되므로 모든 기능이 다시 결정됩니다. 일부 기능을 유지하려면 유지할 기능마다 `--except`를 한 번씩 전달하세요. 또한 `--except-defined`를 전달하여(예: 배포 중에) 더 이상 `Options.Features`에 없는 기능만 삭제할 수도 있습니다:
 
 ```shell
 laravel feature:purge --except-defined
@@ -641,8 +652,8 @@ func UpdateFeature(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The value must be what the feature's type encodes to, such as `"seafoam-green"` for `features.SeafoamGreen`, and `false` or `null` deactivates the feature. When the value doesn't fit the feature's type, Laravel responds with a `422` that names the feature and stores nothing. To list every feature your application defines, call `feature.Defined(r)`. -->
-값은 `features.SeafoamGreen`의 `"seafoam-green"`처럼 기능의 타입이 인코딩되는 형태여야 하며, `false`나 `null`은 기능을 비활성화합니다. 값이 기능의 타입에 맞지 않으면 Laravel은 기능 이름이 담긴 `422`로 응답하고 아무것도 저장하지 않습니다. 애플리케이션에 정의된 모든 기능을 나열하려면 `feature.Defined(r)`를 호출하세요.
+<!-- The value must be what the feature's type encodes to (like `"seafoam-green"` for `features.SeafoamGreen`), and `false` or `null` deactivates the feature. When the value doesn't fit the feature's type, Laravel responds with a `422` that names the feature and stores nothing. To list every feature your application defines, call `feature.Defined(r)`. -->
+값은 기능의 타입이 인코딩되는 형태여야 하며(예: `features.SeafoamGreen`의 경우 `"seafoam-green"`), `false` 또는 `null`는 기능을 비활성화합니다. 값이 기능의 타입에 맞지 않으면 Laravel은 기능 이름이 명시된 `422`로 응답하며 아무것도 저장하지 않습니다. 애플리케이션에 정의된 모든 기능을 나열하려면 `feature.Defined(r)`를 호출하세요.
 
 <a name="feature-stores-of-your-own"></a>
 <!-- ## Feature stores of your own -->
@@ -718,8 +729,8 @@ func TestTheNewAPIListsServers(t *testing.T) {
 }
 ```
 
-<!-- To change a value partway through a test, call `feature.Fake` again. To return a different value for each scope, call `feature.FakeUsing` with a function that takes the feature's scope, such as a `*models.User`, and returns the scope's value: -->
-테스트 도중 값을 바꾸려면 `feature.Fake`를 다시 호출하세요. 스코프마다 다른 값을 반환하려면 `*models.User`와 같은 기능의 스코프를 받아 해당 스코프의 값을 반환하는 함수로 `feature.FakeUsing`을 호출하세요.
+<!-- To change a value partway through a test, call `feature.Fake` again. To return a different value for each scope, call `feature.FakeUsing` with a function that takes the feature's scope (like a `*models.User`) and returns the scope's value: -->
+테스트 도중 값을 변경하려면 `feature.Fake`를 다시 호출하세요. 스코프마다 다른 값을 반환하려면 기능의 스코프(예: `*models.User`)를 받아 해당 스코프의 값을 반환하는 함수와 함께 `feature.FakeUsing`를 호출하세요:
 
 ```go
 feature.FakeUsing(client.Context(), features.NewAPI, func(user *models.User) bool {

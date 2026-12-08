@@ -39,11 +39,11 @@ laravel list                  # list every command
 laravel help route:list       # show a command's help
 ```
 
-<!-- In production, you run the binary you built with the same arguments, such as `./app migrate --force`. -->
-本番では、`./app migrate --force` のように、ビルドしたバイナリに同じ引数を渡して実行します。
+<!-- In production, you run the binary you built with the same arguments, for example `./app migrate --force`. -->
+本番環境では、ビルドしたバイナリを同じ引数で実行します。たとえば、`./app migrate --force` です。
 
 <!-- Every command receives a context that carries your application, so `config.From(ctx)`, your database queries, and your [log channels](logging.md) work as they do in handlers. Because there is no incoming HTTP request, a command has no session or cookies. -->
-すべてのコマンドはアプリケーションを含むコンテキストを受け取るため、`config.From(ctx)`、データベースクエリ、[log channels](logging.md) はハンドラと同じように動作します。受信するHTTPリクエストがないため、コマンドにはセッションもクッキーもありません。
+すべてのコマンドはアプリケーションを保持するコンテキストを受け取るため、`config.From(ctx)`、データベースクエリ、[log channels](logging.md)はハンドラー内と同じように動作します。受信する HTTP リクエストがないため、コマンドにはセッションも Cookie もありません。
 
 <a name="writing-commands"></a>
 <!-- ## Writing commands -->
@@ -108,18 +108,18 @@ laravel posts:prune --days=90
 laravel posts:prune --help
 ```
 
-<!-- The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), such as a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input). -->
-`Run` が受け取る `ctx` はハンドラの `r` と同様にアプリケーションを含むため、`ctx` で実行するクエリはアプリケーションのデータベースを使います。`services.From(ctx)` は、決済プロバイダのクライアントなど、アプリケーション独自の [services](services.md) を返します。`*console.Console` の `c` は、コマンドの [output](#writing-output) を書き込み、[questions](#prompting-for-input) を尋ねます。
+<!-- The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), like a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input). -->
+`Run` が受け取る `ctx` は、ハンドラー内の `r` と同様にアプリケーションを保持するため、`ctx` で実行するクエリはアプリケーションのデータベースを使用します。`services.From(ctx)` は、決済プロバイダーのクライアントなど、アプリケーション独自の [services](services.md) を返します。`*console.Console` である `c` は、コマンドの [output](#writing-output) を書き出し、その [questions](#prompting-for-input) を尋ねます。
 
 <a name="arguments-and-options"></a>
 <!-- ### Arguments and options -->
 ### Arguments and options
 
 <!-- The `Flags` method declares the command's options on a standard `flag.FlagSet`, usually bound to the command's fields, as `--days` is bound to `p.days` above. Laravel parses the options before it calls `Run` and lists them in `--help`. Each run starts from the defaults you declared, so an option set on one run doesn't carry over to the next. If a command has no options, leave out `Flags`. -->
-`Flags` メソッドは標準の `flag.FlagSet` にコマンドのオプションを宣言します。上の `--days` が `p.days` にバインドされるように、通常はコマンドのフィールドにバインドします。Laravelは `Run` を呼び出す前にオプションを解析し、`--help` に一覧表示します。各実行は宣言したデフォルト値から始まるため、ある実行で設定したオプションが次の実行に引き継がれることはありません。オプションがなければ `Flags` を省略してください。
+`Flags` メソッドは、標準の `flag.FlagSet` にコマンドのオプションを宣言します。通常、これらはコマンドのフィールドにバインドされます。上の例では、`--days` が `p.days` にバインドされています。Laravel は `Run` を呼び出す前にオプションを解析し、`--help` に一覧表示します。実行のたびに宣言したデフォルト値から始まるため、ある実行で設定したオプションが次の実行に引き継がれることはありません。コマンドにオプションがない場合は、`Flags` を省略してください。
 
-<!-- Sometimes a command needs values that aren't options, such as the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again: -->
-公開する投稿のIDなど、オプションではない値が必要なコマンドもあります。Laravelはオプションの後の引数を `c.Args` に格納します。`Arguments` メソッドで説明すると、`--help` に表示され、必須引数がない場合にLaravelがステータス2で終了します。次のコマンドは受け取ったIDの投稿を公開し、公開済み投稿を再公開するための `--force` スイッチを受け付けます。
+<!-- Sometimes a command needs values that aren't options, like the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again: -->
+コマンドには、公開する投稿の ID など、オプションではない値が必要になることがあります。Laravel はオプションの後に続く引数を `c.Args` に格納します。`Arguments` メソッドでそれらを記述すると、`--help` に一覧表示され、必須の引数がない場合は Laravel がステータス 2 で終了します。このコマンドは、受け取った ID の投稿を公開し、公開済みの投稿を再び公開するための `--force` スイッチを受け付けます。
 
 ```go
 package commands
@@ -180,11 +180,11 @@ laravel posts:publish 3 7 12 --force
 <!-- ### Exit status -->
 ### Exit status
 
-<!-- A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line, such as an option the command doesn't have, exits with status 2 and shows the command's usage. -->
-`Run` が `nil` を返すコマンドはステータス0で終了します。`Run` がエラーを返すかパニックすると、Laravelはエラーを表示し、報告フックで [reports](errors.md#reporting-errors) して、ステータス1で終了します。そのため、夜間のインポートが読み取り先のサーバーに接続できない場合、エラーはcronログとエラートラッカーの両方に届き、返す前に自分で報告する必要はありません。存在しないオプションなどのコマンドラインの誤りはステータス2で終了し、コマンドの使用方法を表示します。
+<!-- A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line (for example, an option the command doesn't have) exits with status 2 and shows the command's usage. -->
+`Run` が `nil` を返すコマンドは、ステータス 0 で終了します。`Run` がエラーを返すかパニックを起こすと、Laravel はエラーを出力し、レポートフックを通じてそのエラーを[reports](errors.md#reporting-errors)し、ステータス 1 で終了します。そのため、夜間のインポート処理が読み取り元のサーバーに接続できない場合、エラーは cron ログだけでなくエラートラッカーにも届き、エラーを返す前に自分で報告する必要はありません。コマンドラインでの誤り（たとえば、そのコマンドに存在しないオプションを指定した場合）では、ステータス 2 で終了し、コマンドの使用方法を表示します。
 
-<!-- Sometimes a script that runs your command needs a status of its own, such as a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more: -->
-問題を見つけたら3で終了するチェックなど、コマンドを実行するスクリプトが独自のステータスを必要とする場合があります。ステータスを指定して `console.Exit` を返すと、Laravelは追加の表示や報告をせず、そのステータスで終了します。
+<!-- Sometimes a script that runs your command needs a status of its own, like a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more: -->
+コマンドを実行するスクリプトでは、問題が見つかったときに 3 で終了するチェックなど、独自のステータスが必要になることがあります。そのステータスを指定して `console.Exit` を返すと、Laravel はそれ以上何も出力や報告をせず、そのステータスで終了します。
 
 ```go
 if len(problems) > 0 {
@@ -220,8 +220,8 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon, such as `posts`. If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them: -->
-`list` コマンドは独自のコマンドをLaravelのコマンドと一緒に表示し、`posts` などコロンの前の接頭辞でグループ化します。よく使うコマンドには短い名前も付けられます。別名を列挙する `Aliases` メソッドを追加すると、コマンドのヘルプに表示されます。
+<!-- The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon (like `posts`). If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them: -->
+`list` コマンドは、独自のコマンドを Laravel のコマンドとともに、コロンの前のプレフィックス（`posts` など）でグループ化して表示します。よく実行するコマンドには、入力用の短い名前を付けることもできます。別名を列挙する `Aliases` メソッドを追加すると、コマンドのヘルプにそれらが表示されます。
 
 ```go
 func (*PublishPosts) Aliases() []string { return []string{"publish"} }
@@ -258,8 +258,8 @@ c.NewLine()
 c.Line("Next steps...")
 ```
 
-<!-- `Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, such as a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up: -->
-`Table` はヘッダの下に行を標準出力へ書き、端末の幅に合わせてセルを折り返します。ステータスなど値によってセルを色付けするには、`Paint` にセルとトーンを渡します。トーンには `console.Success`、`console.Warning`、`console.Error`、`console.Info`、`console.Accent`、`console.Muted` があり、列の位置は揃ったままです。
+<!-- `Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, like a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up: -->
+`Table` は、各ヘッダーの下に行を標準出力へ書き込み、端末の幅に収まるようにセル内のテキストを折り返します。ステータスなど、セルの値に応じて色を付けるには、`Paint` にセルの値とトーンを渡します。トーンには `console.Success`、`console.Warning`、`console.Error`、`console.Info`、`console.Accent`、`console.Muted` を使用できます。列の位置は揃ったままです:
 
 ```go
 c.Table([]string{"Invoice", "Status"}, [][]string{
@@ -276,15 +276,15 @@ c.Successf("Imported %d users.", imported)
 c.Linef("%d rows skipped", skipped)
 ```
 
-<!-- To display a titled message block, such as the next steps after an install, use `Note`: -->
-インストール後の次の手順など、タイトル付きのメッセージブロックを表示するには `Note` を使います。
+<!-- To display a titled message block (for example, the next steps after an install), use `Note`: -->
+タイトル付きのメッセージブロック（たとえば、インストール後の次の手順）を表示するには、`Note` を使用します:
 
 ```go
 c.Note("Next steps", "Review your configuration, then run the import.")
 ```
 
-<!-- If you use a library that writes to an `io.Writer`, such as an `encoding/csv` writer, pass it `c.Stdout()`. -->
-`encoding/csv` のライタなど、`io.Writer` に書き込むライブラリには `c.Stdout()` を渡します。
+<!-- If you use a library that writes to an `io.Writer`, like an `encoding/csv` writer, pass it `c.Stdout()`. -->
+`encoding/csv` ライターのように、`io.Writer` に書き込むライブラリを使用する場合は、そのライブラリに `c.Stdout()` を渡します。
 
 <a name="styled-text"></a>
 <!-- ### Styled text -->
@@ -304,8 +304,8 @@ if err != nil {
 c.Markup("<fg=sky-400>Hello, " + console.Escape(name) + ".</>")
 ```
 
-<!-- Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap text you didn't write, such as the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles. -->
-色には `red` などのANSI名、`emerald-400` などの [Tailwind CSS colors](https://tailwindcss.com/docs/colors)、`#ff8800` などの16進コードを使えます。上のユーザーの回答など、自分が書いたものではないテキストは必ず `console.Escape` で包み、テキスト内の `<` がタグとして解釈されないようにしてください。出力先が端末でなければ、`Markup` はスタイルなしでテキストを書き込みます。
+<!-- Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap text you didn't write, like the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles. -->
+色には ANSI 名（`red`）、[Tailwind CSS colors](https://tailwindcss.com/docs/colors)（`emerald-400`）、または16進数コード（`#ff8800`）を指定できます。上記のユーザーの回答のように、自分で書いていないテキストは必ず `console.Escape` で囲み、テキスト内の `<` がタグとして解釈されないようにしてください。出力先が端末でない場合、`Markup` はスタイルを適用せずにテキストを書き込みます。
 
 <a name="quiet-and-verbose-output"></a>
 <!-- ### Quiet and verbose output -->
@@ -330,13 +330,22 @@ c.VeryVerbose("Checking each user record")
 c.Debug("Using the CSV importer")
 ```
 
-| オプション | 表示する出力 |
+<!--
+| Option | Output shown |
 | --- | --- |
-| `-q`, `--quiet` | `c.Error` とコマンドの失敗のみ。 |
-| なし | 標準のメッセージ、結果、進捗。 |
-| `-v` | `Verbose` の行を追加。 |
-| `-vv` | `VeryVerbose` の行を追加。 |
-| `-vvv` | `Debug` の行を追加。 |
+| `-q`, `--quiet` | `c.Error` and command failures only. |
+| None | Standard messages, results, and progress. |
+| `-v` | Adds `Verbose` lines. |
+| `-vv` | Adds `VeryVerbose` lines. |
+| `-vvv` | Adds `Debug` lines. |
+-->
+| オプション | 表示される出力 |
+| --- | --- |
+| `-q`, `--quiet` | `c.Error`とコマンドの失敗のみ。 |
+| なし | 標準のメッセージ、結果、進捗状況。 |
+| `-v` | `Verbose`の行を追加します。 |
+| `-vv` | `VeryVerbose` の行を追加します。 |
+| `-vvv` | `Debug` の行を追加します。 |
 
 <!-- When working out a detail is expensive, such as a count that runs a query, compare `c.Verbosity` with the level first, so the query only runs when the line will show: -->
 クエリで件数を数えるなど、詳細情報の計算コストが高い場合は、先に `c.Verbosity` とレベルを比較してください。行が表示される場合だけクエリが実行されます。
@@ -356,8 +365,8 @@ if c.Verbosity >= console.Verbose {
 <!-- ## Prompting for input -->
 ## Prompting for input
 
-<!-- When a command needs answers from the person running it, such as the name and email address of a new user, you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed, such as a password, and `Confirm` for yes or no questions: -->
-新しいユーザーの名前やメールアドレスなど、実行者の回答が必要な場合は質問できます。テキストには `Ask`、パスワードなど入力中に隠す値には `Secret`、はい・いいえの質問には `Confirm` を使います。
+<!-- When a command needs answers from the person running it (for example, the name and email address of a new user), you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed (like a password), and `Confirm` for yes or no questions: -->
+コマンドの実行者から回答を得る必要がある場合（たとえば、新しいユーザーの名前やメールアドレスなど）、入力を求めることができます。テキストには `Ask`、パスワードのように入力中の内容を非表示にする入力には `Secret`、はい・いいえで答える質問には `Confirm` を使用します。
 
 ```go
 package commands
@@ -444,8 +453,8 @@ email, err := c.Ask(ctx, "What is their email address?",
 )
 ```
 
-<!-- `console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question, such as what the answer is for: -->
-`console.Placeholder` は空の回答欄に薄い色の例文を表示しますが、それを回答にはしません。`console.Hint` は、回答の用途などを質問の下に1行表示します。
+<!-- `console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question explaining what the answer is for: -->
+`console.Placeholder` は、回答が空のときに入力例を薄い文字で表示しますが、その例を回答として設定することはありません。`console.Hint` は、回答の用途を説明する行を質問の下に表示します。
 
 ```go
 email, err := c.Ask(ctx, "What is their email address?",
@@ -457,8 +466,8 @@ email, err := c.Ask(ctx, "What is their email address?",
 <!-- ### Menus -->
 ### Menus
 
-<!-- When the answer must be one of a few values, such as an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them: -->
-環境など、いくつかの値から回答を選ぶ場合はメニューを表示します。`Choice` は矢印キーで1つを選択させ、その値を返します。`MultiChoice` はスペースキーで複数選択でき、列挙した順序で選択値を返します。
+<!-- When the answer must be one of a few values, like an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them: -->
+環境のように、いくつかの値から回答を選ぶ必要がある場合は、メニューを表示します。`Choice` は選択肢を1つ選ぶように求め、実行者が矢印キーで選んだものを返します。`MultiChoice` はスペースキーで複数の選択肢を選べるようにし、それらを指定した一覧の順序で返します。
 
 ```go
 env, err := c.Choice(ctx, "Which environment?", []string{"production", "staging"},
@@ -493,8 +502,8 @@ env, err := c.Select(ctx, "Which environment?", []console.Item[Environment]{
 }, console.Default(Staging))
 ```
 
-<!-- `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values, such as `Staging`, rather than their labels. -->
-`c.MultiSelect` は複数の選択肢に対して同じ処理を行い、その値を返します。デフォルト値とバリデーション関数には、ラベルではなく `Staging` などの項目の値を使います。
+<!-- `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values (like `Staging`) rather than their labels. -->
+`c.MultiSelect` は複数の選択肢に対して同じことを行い、それらの値を返します。デフォルト値とバリデーション関数には、項目のラベルではなく値（`Staging` など）を渡します。
 
 <a name="suggestions-and-multiline-answers"></a>
 <!-- ### Suggestions and multiline answers -->
@@ -616,10 +625,10 @@ spinner.Finish("Users loaded.")
 ```
 
 <!-- Call `Message` to change the display's label and `Hint` to show dimmed text under it. End every progress bar or spinner with `Finish`, `Cancel`, or `Fail`. These methods only change what the terminal shows, so return an error from `Run` to fail the command as well. You may call `Advance` from several goroutines at once. -->
-表示ラベルを変えるには `Message`、その下に薄い文字を表示するには `Hint` を呼び出します。すべての進捗バーやスピナーを `Finish`、`Cancel`、`Fail` のいずれかで終了してください。これらは端末の表示だけを変えるため、コマンド自体も失敗させるには `Run` からエラーを返します。`Advance` は複数のゴルーチンから同時に呼び出せます。
+表示のラベルを変更するには `Message` を、その下に薄い文字でテキストを表示するには `Hint` を呼び出します。すべてのプログレスバーやスピナーを `Finish`、`Cancel`、または `Fail` で終了してください。これらのメソッドはターミナルの表示を変更するだけなので、コマンドも失敗させるには `Run` からエラーを返してください。`Advance` は複数のゴルーチンから同時に呼び出せます。
 
-<!-- While a progress bar or spinner is showing, the messages your command writes, such as `c.Warn`, appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, such as in a log file, a progress bar shows only the message it ends with. -->
-進捗バーやスピナーの表示中、`c.Warn` などのメッセージはその上に表示されます。質問は開始前に済ませ、表示は一度に1つにしてください。ログファイルなど出力先が端末でない場合、進捗バーは終了時のメッセージだけを表示します。
+<!-- While a progress bar or spinner is showing, the messages your command writes (like `c.Warn`) appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, for example in a log file, a progress bar shows only the message it ends with. -->
+プログレスバーやスピナーが表示されている間、コマンドが出力するメッセージ（`c.Warn` など）はその上に表示されます。質問は開始前に済ませ、一度に1つだけ表示してください。出力先がターミナルでない場合（たとえばログファイルの場合）、プログレスバーは終了時のメッセージだけを表示します。
 
 <a name="processing-collections"></a>
 <!-- ### Processing collections -->
@@ -662,10 +671,10 @@ users, err := c.Spin("Loading users...", func() ([]models.User, error) {
 ```
 
 <!-- If the function returns an error, the spinner shows the failure and `Spin` returns the error. -->
-関数がエラーを返すと、スピナーが失敗を表示し、`Spin` はエラーを返します。
+関数がエラーを返すと、スピナーは失敗を表示し、`Spin` はそのエラーを返します。
 
-<!-- To show several progress bars and spinners together under one heading, such as for work that runs in goroutines of its own, start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`. -->
-個別のゴルーチンで実行する処理など、1つの見出しの下に複数の進捗バーやスピナーを表示するには、`c.ProgressGroup` が返す `*console.ProgressGroup` から開始し、最後に `Finish` でグループを終了します。
+<!-- To show several progress bars and spinners together under one heading (for example, for work running in its own goroutines), start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`. -->
+複数のプログレスバーやスピナーを1つの見出しの下にまとめて表示するには（たとえば、それぞれ独自のゴルーチンで実行される処理の場合）、`c.ProgressGroup` が返す `*console.ProgressGroup` からそれらを開始し、その後 `Finish` でそのグループを終了します。
 
 <a name="handling-signals"></a>
 <!-- ## Handling signals -->
@@ -886,11 +895,11 @@ func TestPruningDeletesOnlyStaleDrafts(t *testing.T) {
 }
 ```
 
-<!-- The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages, such as those from `Info`, `Success`, `Warn`, and `Error`, and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status. -->
-コマンドはテストのプロセス内でテストクライアントのデータベースを使って実行されるため、テストが作成した行を参照できます。Laravelは標準出力と標準エラーを個別にキャプチャします。`Line` と `Table` の結果は標準出力（`AssertOutputContains`）へ、`Info`、`Success`、`Warn`、`Error` などのメッセージと `Run` が返すエラーは標準エラー（`AssertErrorOutputContains`）へ送られます。出力がないことは `AssertOutputMissing`、`AssertErrorOutputMissing`、`AssertNoOutput` で、終了ステータスは `AssertExitCode` または `AssertFailed` で確認します。
+<!-- The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages (from `Info`, `Success`, `Warn`, and `Error`) and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status. -->
+コマンドは、テストクライアントのデータベースを使用してテストのプロセス内で実行されるため、テストが作成した行を参照できます。Laravelは標準出力と標準エラー出力を個別にキャプチャします。`Line`と`Table`の結果は標準出力（`AssertOutputContains`）に送られ、メッセージ（`Info`、`Success`、`Warn`、`Error`からのもの）と`Run`が返すエラーは標準エラー出力（`AssertErrorOutputContains`）に送られます。出力がないことを確認するには`AssertOutputMissing`、`AssertErrorOutputMissing`、`AssertNoOutput`を使用し、終了ステータスを確認するには`AssertExitCode`または`AssertFailed`を使用します。
 
 <!-- `Command` splits the command line on spaces, and quotes group words into one argument. To pass exact argument strings, use `CommandArgs`: -->
-`Command` はコマンドラインを空白で分割し、引用符で囲んだ語を1つの引数にまとめます。正確な引数文字列を渡すには `CommandArgs` を使います。
+`Command`はコマンドラインをスペースで分割し、引用符は複数の単語を1つの引数にまとめます。引数の文字列をそのまま渡すには、`CommandArgs`を使用します:
 
 ```go
 client.CommandArgs([]string{"posts:publish", "42", "--force"}).AssertSuccessful()
@@ -908,11 +917,11 @@ client.Command("user:create",
 ).AssertSuccessful()
 ```
 
-<!-- Answer a `MultiChoice` with the choices separated by commas, such as `"admin, editor"`, a `Select` or `MultiSelect` with the items' labels, such as `"Staging"`, and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
-`MultiChoice` には `"admin, editor"` のようなカンマ区切りの選択肢、`Select` や `MultiSelect` には `"Staging"` のような項目のラベル、複数行プロンプトには `\n` で結合した行で回答します。コマンドの質問が次の回答と一致しない場合や、回答を用意した質問をしない場合はテストが失敗します。回答を渡さなければ、`-n` と同様に各プロンプトがデフォルト値を使います。
+<!-- Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
+`MultiChoice`には選択肢をカンマで区切って（`"admin, editor"`のように）、`Select`または`MultiSelect`には項目のラベルで（`"Staging"`のように）、複数行のプロンプトには各行を`\n`で結合して回答します。コマンドが次の回答に対応しない質問をした場合、または回答を用意した質問を一度もしなかった場合、テストは失敗します。回答がまったくない場合、`-n`の場合と同様に、各プロンプトはデフォルト値を使用します。
 
 <!-- To test signal traps, send a simulated signal with `laraveltest.Signal`: -->
-シグナルの捕捉をテストするには、`laraveltest.Signal` で模擬シグナルを送ります。
+シグナルトラップをテストするには、`laraveltest.Signal`で模擬シグナルを送信します:
 
 ```go
 client.Command("posts:prune", laraveltest.Signal(os.Interrupt)).
@@ -920,5 +929,9 @@ client.Command("posts:prune", laraveltest.Signal(os.Interrupt)).
 	AssertErrorOutputContains("Stopped.")
 ```
 
+<!--
 > [!WARNING]
-> コマンドはテストでも実際の処理を行います。たとえば、`--show` なしで `key:generate` を実行すると `.env` ファイルに書き込みます。`serve` はコンテキストが終了するまで戻らないため、ルートは [HTTP tests](testing.md#making-requests) でテストしてください。
+> Commands do their real work in tests. For example, running `key:generate` without `--show` writes your `.env` file. `serve` doesn't return until its context ends, so test your routes with [HTTP tests](testing.md#making-requests) instead.
+-->
+> [!WARNING]
+> コマンドはテスト内でも実際の処理を行います。たとえば、`--show`なしで`key:generate`を実行すると、`.env`ファイルに書き込みます。`serve`はそのコンテキストが終了するまで戻らないため、代わりに[HTTP tests](testing.md#making-requests)でルートをテストしてください。

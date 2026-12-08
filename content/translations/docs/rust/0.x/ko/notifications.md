@@ -20,23 +20,23 @@
 ## Introduction
 
 <!-- When a customer pays an invoice, you might email them, send a text message, and post the payment to their team's Slack channel. A notification describes that event once and builds a message for each channel, and Laravel delivers those messages to every user or team you specify. -->
-고객이 청구서를 결제하면 이메일과 문자 메시지를 보내고 팀의 Slack 채널에 결제 내역을 게시할 수 있습니다. 알림은 이 이벤트를 한 번 정의하고 채널별 메시지를 구성하며, Laravel은 지정한 모든 사용자나 팀에 메시지를 전달합니다.
+고객이 청구 금액을 결제하면 고객에게 이메일과 문자 메시지를 보내고 고객이 속한 팀의 Slack 채널에 결제 내역을 게시할 수 있습니다. 알림은 해당 이벤트를 한 번 정의하고 채널별 메시지를 구성하며, Laravel은 지정한 모든 사용자나 팀에 해당 메시지를 전달합니다.
 
-<!-- Laravel delivers notifications over email, SMS, Slack, and [custom package channels](#package-channels) such as Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md), inheriting the configuration and queues from those guides, so configure each channel you plan to use first. -->
-Laravel은 이메일, SMS, Slack 및 Discord 같은 [custom package channels](#package-channels)로 알림을 전달합니다. 이메일은 [mail](mail.md), 문자 메시지는 [SMS](sms.md)를 사용하며 해당 가이드의 설정과 큐를 공유하므로, 사용할 채널부터 설정하세요.
+<!-- Laravel delivers notifications over email, SMS, Slack, and [custom package channels](#package-channels) like Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md), inheriting the configuration and queues from those guides, so configure each channel you plan to use first. -->
+Laravel은 이메일, SMS, Slack 및 Discord와 같은 [custom package channels](#package-channels)을 통해 알림을 전달합니다. 이메일은 [mail](mail.md)을, 문자 메시지는 [SMS](sms.md)를 사용하며 해당 가이드의 설정과 큐를 그대로 사용하므로, 먼저 사용할 각 채널을 설정하세요.
 
-<!-- Keep notifications short and informational. To send one email with its own layout and attachments, such as an order receipt, send a [mailable](mail.md) directly. -->
-알림은 짧고 정보를 전달하는 내용으로 작성하세요. 주문 영수증처럼 자체 레이아웃과 첨부 파일이 있는 이메일 한 통을 보내려면 [mailable](mail.md)을 직접 전송하세요.
+<!-- Keep notifications short and informational. To send one email with its own layout and attachments (for example, an order receipt), send a [mailable](mail.md) directly. -->
+알림은 짧게 작성하고 정보를 전달하는 데 집중하세요. 고유한 레이아웃과 첨부 파일이 있는 이메일 하나(예: 주문 영수증)를 보내려면 [mailable](mail.md)을 직접 보내세요.
 
 <a name="writing-notifications"></a>
 <!-- ## Writing notifications -->
 ## Writing notifications
 
-<!-- Each notification is a struct holding the data its messages need, paired with an `impl` block annotated with `#[notification]`. Define a `mail`, `sms`, or `slack` method for each channel the notification supports, typically in a module such as `src/notifications.rs`. -->
-각 알림은 메시지에 필요한 데이터를 담는 구조체와 `#[notification]`이 붙은 `impl` 블록으로 구성됩니다. 보통 `src/notifications.rs` 같은 모듈에서 알림이 지원하는 채널별로 `mail`, `sms`, `slack` 메서드를 정의합니다.
+<!-- Each notification is a struct holding the data its messages need, paired with an `impl` block annotated with `#[notification]`. Define a `mail`, `sms`, or `slack` method for each channel the notification supports, typically in a module like `src/notifications.rs`. -->
+각 알림은 메시지에 필요한 데이터를 담는 구조체와 `#[notification]` 어노테이션이 붙은 `impl` 블록으로 구성됩니다. 일반적으로 `src/notifications.rs`와 같은 모듈에 알림이 지원하는 각 채널의 `mail`, `sms` 또는 `slack` 메서드를 정의합니다.
 
 <!-- For example, suppose your application has an `Invoice` [model](models.md) and an `InvoicePaidEmail` [mailable](#mail-messages). This notification alerts a user when their invoice is paid: -->
-예를 들어 애플리케이션에 `Invoice` [model](models.md)과 `InvoicePaidEmail` [mailable](#mail-messages)이 있다고 가정하겠습니다. 다음 알림은 청구서가 결제되면 사용자에게 알립니다.
+예를 들어, 애플리케이션에 `Invoice` [model](models.md)과 `InvoicePaidEmail` [mailable](#mail-messages)이 있다고 가정해 보겠습니다. 이 알림은 사용자의 청구 금액이 결제되면 해당 사용자에게 알립니다:
 
 ```rust
 use laravel::mail::Mailable;
@@ -61,13 +61,13 @@ impl InvoicePaid {
 ```
 
 <!-- Each method's second argument is the notifiable that receives the message, here a `&User`. Every method in one `impl` takes the same notifiable type. To send the notification to teams too, write a second `#[notification]` impl whose methods take `&Team`, as the [Slack example](#slack-messages) does. -->
-각 메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상으로, 여기서는 `&User`입니다. 하나의 `impl` 안에 있는 모든 메서드는 같은 수신 대상 타입을 받습니다. 팀에도 알림을 보내려면 [Slack example](#slack-messages)처럼 메서드가 `&Team`을 받는 두 번째 `#[notification]` 구현을 작성하세요.
+각 메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `&User`입니다. 하나의 `impl`에 있는 모든 메서드는 동일한 알림 수신 대상 타입을 받습니다. 팀에도 알림을 보내려면 [Slack example](#slack-messages)에서처럼 메서드가 `&Team`을 받는 두 번째 `#[notification]` impl을 작성하세요.
 
-<!-- Channel methods are synchronous, so load any related models or data you need before sending the notification. Because Laravel calls these methods in the handler or job that dispatches the notification, route URLs, configuration, and [context values](context.md) are available directly. If a channel method can fail (such as when generating a route URL), return a `laravel::Result` instead; any error aborts the send before any messages are delivered. -->
-채널 메서드는 동기식이므로 필요한 관련 모델이나 데이터를 알림 전송 전에 불러오세요. Laravel은 알림을 발송하는 핸들러나 잡에서 이 메서드를 호출하므로 라우트 URL, 설정, [context values](context.md)에 직접 접근할 수 있습니다. 라우트 URL 생성 등 채널 메서드에서 실패할 수 있는 작업을 수행한다면 `laravel::Result`를 반환하세요. 오류가 있으면 메시지가 하나라도 전달되기 전에 전송을 중단합니다.
+<!-- Channel methods are synchronous, so load any related models or data you need before sending the notification. Because Laravel calls these methods in the handler or job that dispatches the notification, route URLs, configuration, and [context values](context.md) are available directly. If a channel method can fail (for example, when generating a route URL), return a `laravel::Result` instead; any error aborts the send before any messages are delivered. -->
+채널 메서드는 동기식이므로 알림을 보내기 전에 필요한 관련 모델이나 데이터를 로드하세요. Laravel은 알림을 발송하는 핸들러나 작업에서 이러한 메서드를 호출하므로 라우트 URL, 설정 및 [context values](context.md)을 바로 사용할 수 있습니다. 채널 메서드가 실패할 수 있다면(예: 라우트 URL을 생성할 때) 대신 `laravel::Result`를 반환하세요. 오류가 발생하면 메시지가 하나라도 전달되기 전에 전송이 중단됩니다.
 
-<!-- A notification owns its data, as a [mailable](mail.md#writing-mailables) does, so the [fake](#testing) can keep it for your tests. When you still need a value after sending, clone it into the notification, as in `InvoicePaid { invoice: invoice.clone() }`. -->
-알림은 [mailable](mail.md#writing-mailables)처럼 데이터를 소유하므로 [fake](#testing)가 테스트용으로 보관할 수 있습니다. 전송 후에도 값이 필요하면 `InvoicePaid { invoice: invoice.clone() }`처럼 복제하여 알림에 넣으세요.
+<!-- A notification owns its data, as a [mailable](mail.md#writing-mailables) does, so the [fake](#testing) can keep it for your tests. When you still need a value after sending, clone it into the notification: `InvoicePaid { invoice: invoice.clone() }`. -->
+알림은 [mailable](mail.md#writing-mailables)처럼 자신의 데이터를 소유하므로, [fake](#testing)이 테스트를 위해 알림을 보관할 수 있습니다. 전송 후에도 값이 필요하다면 해당 값을 복제하여 알림에 넣으세요: `InvoicePaid { invoice: invoice.clone() }`.
 
 <a name="mail-messages"></a>
 <!-- ### Mail messages -->
@@ -109,8 +109,8 @@ fn sms(&self, _user: &User) -> sms::Message {
 <!-- ### Slack messages -->
 ### Slack messages
 
-<!-- `slack` returns a [`slack::Message`](slack.md#writing-messages), with blocks such as sections and buttons. Slack messages usually go to a team's channel rather than to one user. For example, suppose your application has a `Team` model with a `slack_channel_id` column: -->
-`slack`은 섹션이나 버튼 같은 블록을 담은 [`slack::Message`](slack.md#writing-messages)를 반환합니다. Slack 메시지는 보통 사용자 한 명보다 팀 채널로 보냅니다. 예를 들어 애플리케이션에 `slack_channel_id` 컬럼을 가진 `Team` 모델이 있다고 가정하겠습니다.
+<!-- `slack` returns a [`slack::Message`](slack.md#writing-messages), with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user. For example, suppose your application has a `Team` model with a `slack_channel_id` column: -->
+`slack`는 섹션과 버튼 같은 블록이 포함된 [`slack::Message`](slack.md#writing-messages)를 반환합니다. Slack 메시지는 보통 개별 사용자가 아닌 팀 채널로 전송됩니다. 예를 들어 애플리케이션에 `slack_channel_id` 열이 있는 `Team` 모델이 있다고 가정해 보겠습니다:
 
 ```rust
 use laravel::notification;
@@ -137,8 +137,8 @@ impl InvoicePaid {
 <!-- ## Notifiables -->
 ## Notifiables
 
-<!-- A notifiable is a type that receives notifications, such as `User` or `Team`. For each channel it supports, implement `ReceivesMail`, `ReceivesSms`, or `ReceivesSlack` to provide its email address, phone number, or [Slack route](slack.md#routing-notifications). Suppose your users table has a nullable `phone` column: -->
-알림 수신 대상은 `User`나 `Team`처럼 알림을 받는 타입입니다. 지원하는 채널별로 `ReceivesMail`, `ReceivesSms`, `ReceivesSlack`을 구현하여 이메일 주소, 전화번호, [Slack route](slack.md#routing-notifications)를 제공합니다. 사용자 테이블에 null을 허용하는 `phone` 컬럼이 있다고 가정하겠습니다.
+<!-- A notifiable is a type that receives notifications, like `User` or `Team`. For each channel it supports, implement `ReceivesMail`, `ReceivesSms`, or `ReceivesSlack` to provide its email address, phone number, or [Slack route](slack.md#routing-notifications). Suppose your users table has a nullable `phone` column: -->
+알림 수신 대상은 `User` 또는 `Team`처럼 알림을 받는 타입입니다. 지원하는 각 채널에 대해 `ReceivesMail`, `ReceivesSms` 또는 `ReceivesSlack`를 구현하여 이메일 주소, 전화번호 또는 [Slack route](slack.md#routing-notifications)를 제공합니다. users 테이블에 null을 허용하는 `phone` 열이 있다고 가정해 보겠습니다:
 
 ```rust
 use laravel::mail::Address;
@@ -201,8 +201,8 @@ pub async fn pay(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- `send` delivers messages immediately and waits for each provider to accept them. `to` accepts a reference to a single notifiable, a slice or `Vec` of notifiables, a `Vec` of references, an [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user), or a loaded [relationship](model-relationships.md#eager-loading) such as `&invoice.user` or `&team.members`. To notify multiple teams at once: -->
-`send`는 메시지를 즉시 전달하고 각 프로바이더가 수락할 때까지 기다립니다. `to`는 단일 수신 대상의 참조, 수신 대상의 슬라이스나 `Vec`, 참조의 `Vec`, [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user), 또는 `&invoice.user`, `&team.members`처럼 불러온 [relationship](model-relationships.md#eager-loading)을 받습니다. 여러 팀에 한 번에 알리려면 다음과 같이 작성합니다.
+<!-- `send` delivers messages immediately and waits for each provider to accept them. `to` accepts a reference to a single notifiable, a slice or `Vec` of notifiables, a `Vec` of references, an [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user), or a loaded [relationship](model-relationships.md#eager-loading) like `&invoice.user` or `&team.members`. To notify multiple teams at once: -->
+`send`는 메시지를 즉시 전달하고 각 프로바이더가 메시지를 수락할 때까지 기다립니다. `to`는 단일 알림 수신 대상에 대한 참조, 알림 수신 대상의 슬라이스 또는 `Vec`, 참조의 `Vec`, [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user) 또는 `&invoice.user`이나 `&team.members`처럼 로드된 [relationship](model-relationships.md#eager-loading)를 받습니다. 여러 팀에 한 번에 알림을 보내려면:
 
 ```rust
 let teams = Team::all().await?;
@@ -386,17 +386,17 @@ impl Discord {
 }
 ```
 
-<!-- `send`'s argument types become the channel's route and message types. Both must implement `Serialize` and `Deserialize`, because a queued job stores them. `send` runs in the application's context, so it may read configuration and resolve services, such as a [config section](configuration.md#your-own-config-sections) that holds an API token. -->
-`send`의 인수 타입이 채널의 라우트와 메시지 타입이 됩니다. 큐 잡이 이를 저장하므로 두 타입 모두 `Serialize`와 `Deserialize`를 구현해야 합니다. `send`는 애플리케이션 컨텍스트에서 실행되므로 API 토큰을 담은 [config section](configuration.md#your-own-config-sections)처럼 설정을 읽고 서비스를 조회할 수 있습니다.
+<!-- `send`'s argument types become the channel's route and message types. Both must implement `Serialize` and `Deserialize`, because a queued job stores them. `send` runs in the application's context, so it may read configuration and resolve services, including a [config section](configuration.md#your-own-config-sections) that holds an API token. -->
+`send`의 인자 타입은 채널의 라우트 타입과 메시지 타입이 됩니다. 큐에 등록된 작업이 이들을 저장하므로 두 타입 모두 `Serialize`와 `Deserialize`를 구현해야 합니다. `send`는 애플리케이션 컨텍스트에서 실행되므로, API 토큰을 보관하는 [config section](configuration.md#your-own-config-sections)를 포함하여 설정을 읽고 서비스를 리졸브할 수 있습니다.
 
 <!-- The optional `check` function runs on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
-선택적인 `check` 함수는 알림이 각 메시지를 구성할 때 실행됩니다. 프로바이더가 거부할 메시지는 큐 워커에 도달하기 전에 전송 코드와 테스트에서 실패합니다. Discord의 2,000자 제한처럼 프로바이더가 문서로 명시한 제한에 사용하세요.
+선택 사항인 `check` 함수는 알림이 각 메시지를 생성할 때 해당 메시지에 대해 실행됩니다. 따라서 프로바이더가 거부할 메시지는 큐 워커에서가 아니라 메시지를 보내는 코드와 테스트에서 실패합니다. Discord의 2,000자 제한처럼 프로바이더가 문서에 명시한 제한에 사용하세요.
 
-<!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (such as `discord_notifications::channels::Discord`). -->
-사용자 지정 채널의 알림을 큐에 넣으면 Laravel은 워커가 호출할 `send` 함수를 알 수 있도록 잡 페이로드에 채널의 `name`을 기록합니다. `name`을 생략하면 구조체의 전체 Rust 모듈 경로(예를 들어 `discord_notifications::channels::Discord`)를 사용합니다.
+<!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (for example, `discord_notifications::channels::Discord`). -->
+사용자 정의 채널의 알림을 큐에 등록하면 Laravel은 워커가 어느 채널의 `send` 함수를 호출해야 하는지 알 수 있도록 큐에 등록된 작업의 페이로드에 채널의 `name`를 기록합니다. `name`를 생략하면 Laravel은 구조체의 전체 Rust 모듈 경로(예: `discord_notifications::channels::Discord`)를 기본값으로 사용합니다.
 
 <!-- Giving your channel an explicit `name` decouples queued jobs from your module layout. That way, if you later move the struct to another module or rename it, jobs already sitting in the queue continue to run without failing: -->
-채널에 명시적인 `name`을 지정하면 큐 잡이 모듈 구조에 종속되지 않습니다. 나중에 구조체를 다른 모듈로 옮기거나 이름을 바꾸어도 이미 큐에 있는 잡이 실패 없이 계속 실행됩니다.
+채널에 명시적인 `name`를 지정하면 큐에 등록된 작업이 모듈 구조에 의존하지 않게 됩니다. 따라서 나중에 구조체를 다른 모듈로 옮기거나 이름을 바꾸더라도 이미 큐에 있는 작업은 실패하지 않고 계속 실행됩니다:
 
 ```rust
 #[notification::channel(name = "discord")]
@@ -485,17 +485,30 @@ notifications.assert_sent_to_where::<InvoicePaid>(&user, |sent| {
 <!-- The fake has these assertions: -->
 fake는 다음 검증 메서드를 제공합니다.
 
-| 메서드 | 검증 내용 또는 반환값 |
+<!--
+| Method | Asserts or returns |
 | --- | --- |
-| `assert_sent::<T>()` | 타입 `T`의 알림을 한 번 이상 전송하거나 큐에 넣었음 |
-| `assert_sent_to::<T>(&notifiable)` | 이 수신 대상에 타입 `T`의 알림을 전송하거나 큐에 넣었음 |
-| `assert_sent_to_where::<T>(&notifiable, predicate)` | 이 수신 대상의 타입 `T` 알림이 조건 함수에 부합함 |
-| `assert_not_sent_to::<T>(&notifiable)` | 이 수신 대상에 타입 `T`의 알림을 전송하거나 큐에 넣지 않았음 |
-| `assert_sent_where::<T>(predicate)` | 한 수신 대상의 타입 `T` 알림이 조건 함수에 부합함 |
-| `assert_sent_times::<T>(count)` | 타입 `T`의 알림이 정확히 `count`개의 수신 대상에 도달함 |
-| `assert_not_sent::<T>()` | 타입 `T`의 알림을 전송하거나 큐에 넣지 않았음 |
-| `assert_nothing_sent()` | 어떤 알림도 전송하거나 큐에 넣지 않았음 |
-| `sent::<T>()` | 알림과 함께 타입 `T`의 각 `SentNotification`을 순서대로 반환 |
+| `assert_sent::<T>()` | A notification of type `T` was sent or queued at least once |
+| `assert_sent_to::<T>(&notifiable)` | A notification of type `T` was sent or queued to this notifiable |
+| `assert_sent_to_where::<T>(&notifiable, predicate)` | A notification of type `T` to this notifiable matches the predicate |
+| `assert_not_sent_to::<T>(&notifiable)` | No notification of type `T` was sent or queued to this notifiable |
+| `assert_sent_where::<T>(predicate)` | A notification of type `T`, for one notifiable, matches the predicate |
+| `assert_sent_times::<T>(count)` | Notifications of type `T` reached exactly `count` notifiables |
+| `assert_not_sent::<T>()` | No notification of type `T` was sent or queued |
+| `assert_nothing_sent()` | No notification was sent or queued |
+| `sent::<T>()` | Each `SentNotification` of type `T` with its notification, in order |
+-->
+| 메서드 | 검증 또는 반환 내용 |
+| --- | --- |
+| `assert_sent::<T>()` | `T` 유형의 알림이 한 번 이상 전송되었거나 대기열에 추가되었음 |
+| `assert_sent_to::<T>(&notifiable)` | `T` 타입의 알림이 이 알림 수신 대상에게 전송되었거나 큐에 추가되었는지 확인 |
+| `assert_sent_to_where::<T>(&notifiable, predicate)` | 이 알림 수신 대상에 대한 `T` 유형의 알림이 조건자를 만족함 |
+| `assert_not_sent_to::<T>(&notifiable)` | 이 알림 수신 대상에게 `T` 유형의 알림이 전송되거나 대기열에 추가되지 않았음 |
+| `assert_sent_where::<T>(predicate)` | 한 알림 수신 대상에 대한 `T` 타입의 알림이 조건자를 만족함 |
+| `assert_sent_times::<T>(count)` | `T` 유형의 알림이 정확히 `count`개의 알림 수신 대상에 도달했는지 확인 |
+| `assert_not_sent::<T>()` | `T` 유형의 알림이 전송되거나 대기열에 추가되지 않았음 |
+| `assert_nothing_sent()` | 전송되거나 대기열에 추가된 알림이 없음 |
+| `sent::<T>()` | `T` 타입의 각 `SentNotification`과 해당 알림을 순서대로 반환 |
 
 <!-- The fake records both sent and queued notifications; use `SentNotification::queued()` to distinguish between them. -->
 fake는 전송한 알림과 큐에 넣은 알림을 모두 기록합니다. `SentNotification::queued()`로 구분하세요.

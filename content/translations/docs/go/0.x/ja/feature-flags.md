@@ -29,11 +29,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Feature flags let you roll out new functionality gradually, without a deploy at each step. You may turn a new API on for your staff first, expand it to one customer in a hundred, and eventually turn it on for everyone. You may also run A/B experiments, such as showing each user one of three colors for your "Buy now" button and keeping the color that sells best. -->
-機能フラグを使うと、各段階でデプロイせずに新機能を段階的に公開できます。新しいAPIをまずスタッフに公開し、次に顧客100人に1人へ広げ、最終的に全員へ公開できます。「今すぐ購入」ボタンをユーザーごとに3色のうち1色で表示し、最も売れる色を採用するなど、A/B実験にも使えます。
+<!-- Feature flags let you roll out new functionality gradually, without a deploy at each step. You may turn a new API on for your staff first, expand it to one customer in a hundred, and eventually turn it on for everyone. You may also run A/B experiments, for example showing each user one of three colors for your "Buy now" button and keeping the color that sells best. -->
+フィーチャーフラグを使うと、各段階でデプロイすることなく、新しい機能を段階的に展開できます。たとえば、新しいAPIをまずスタッフ向けに有効にし、次に100人に1人の顧客に対象を広げ、最終的に全員に対して有効にできます。また、A/Bテストを実施することもできます。たとえば、「今すぐ購入」ボタンを3色のうちいずれかの色で各ユーザーに表示し、最も売上につながる色を採用できます。
 
-<!-- In Laravel, a feature is a Go function that decides the feature's first value for a user, a team, or the whole application. Laravel stores that value, so the user gets the same answer on every later request until you change or forget it. The `feature` package defines your features and checks them with the context you pass it, such as the request in a handler. -->
-Laravelの機能は、ユーザー、チーム、またはアプリケーション全体に対する最初の機能の値を決めるGo関数です。Laravelはその値を保存するため、値を変更または削除するまで、ユーザーは以後のリクエストでも同じ結果を受け取ります。`feature` パッケージは機能を定義し、ハンドラのリクエストなど、渡されたコンテキストで機能を確認します。
+<!-- In Laravel, a feature is a Go function that decides the feature's first value for a user, a team, or the whole application. Laravel stores that value, so the user gets the same answer on every later request until you change or forget it. The `feature` package defines your features and checks them with the context you pass it, like the request in a handler. -->
+Laravelでは、フィーチャーとは、ユーザー、チーム、またはアプリケーション全体に対するフィーチャーの初期値を決定するGo関数です。Laravelはその値を保存するため、値を変更または削除するまで、ユーザーはそれ以降のリクエストでも毎回同じ結果を受け取ります。`feature`パッケージはフィーチャーを定義し、ハンドラー内のリクエストなど、渡されたコンテキストを使ってフィーチャーをチェックします。
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -42,11 +42,18 @@ Laravelの機能は、ユーザー、チーム、またはアプリケーショ�
 <!-- By default, Laravel stores feature values in your database, so every server agrees on each user's value and stored values survive deploys. Configure where Laravel stores feature values with these environment variables: -->
 デフォルトでは、Laravelは機能の値をデータベースに保存します。すべてのサーバーで各ユーザーの値が一致し、デプロイ後も保存した値が維持されます。次の環境変数で保存先を設定します。
 
+<!--
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FEATURE_STORE` | `database` | `database`, `memory`, or the name of a store that a [package](packages.md#what-a-package-can-add) adds. |
+| `DB_FEATURE_CONNECTION` | The default database | The `database` store's connection, one of [`cfg.Database.Connections`](database.md#using-more-than-one-database). |
+| `DB_FEATURE_TABLE` | `features` | The `database` store's table. |
+-->
 | 変数 | デフォルト | 用途 |
 | --- | --- | --- |
-| `FEATURE_STORE` | `database` | `database`、`memory`、または [package](packages.md#what-a-package-can-add) が追加するストア名。 |
-| `DB_FEATURE_CONNECTION` | デフォルトのデータベース | `database` ストアの接続。[`cfg.Database.Connections`](database.md#using-more-than-one-database) のいずれかです。 |
-| `DB_FEATURE_TABLE` | `features` | `database` ストアのテーブル。 |
+| `FEATURE_STORE` | `database` | `database`、`memory`、または[package](packages.md#what-a-package-can-add)が追加するストアの名前。 |
+| `DB_FEATURE_CONNECTION` | デフォルトのデータベース | `database`ストアの接続。[`cfg.Database.Connections`](database.md#using-more-than-one-database)のいずれか。 |
+| `DB_FEATURE_TABLE` | `features` | `database`ストアのテーブル。 |
 
 <!-- The `memory` store keeps values in each process's memory and loses them when the process stops. It's fine for local development and tests, and Laravel uses it automatically when your application has no database, which is when `DATABASE_URL` isn't set. -->
 `memory` ストアは各プロセスのメモリに値を保持し、プロセスが停止すると値を失います。ローカル開発やテストに適しています。アプリケーションにデータベースがない場合、つまり `DATABASE_URL` が未設定の場合は、Laravelが自動的に使用します。
@@ -150,8 +157,8 @@ var NewServersAPI = feature.Define(
 )
 ```
 
-<!-- A name may be any text, so you may also give a feature a name that reads well in your pages or admin screens, such as `purchase-button`. -->
-名前には任意のテキストを使えるため、`purchase-button` など、ページや管理画面で読みやすい名前も指定できます。
+<!-- A name may be any text, so you may also give a feature a name that reads well in your pages or admin screens, like `purchase-button`. -->
+名前には任意のテキストを使えるため、`purchase-button`のように、ページや管理画面で読みやすい名前を機能に付けることもできます。
 
 <a name="services-and-config"></a>
 <!-- ### Queries, services, and configuration -->
@@ -196,8 +203,8 @@ var NewEditor = feature.Define("new_editor", func(ctx context.Context, user *mod
 <!-- ## Rich values -->
 ## Rich values
 
-<!-- Not every feature is on or off. For an experiment with several variants, such as testing three colors for your "Buy now" button, return the variant from the function, in any type that `encoding/json` can encode. The type's zero value, such as `""` or a nil pointer, means the feature is inactive: -->
-すべての機能がオンとオフの二択とは限りません。「今すぐ購入」ボタンの3色を試すなど、複数のバリアントを比較する実験では、`encoding/json` でエンコードできる任意の型で関数からバリアントを返します。`""` やnilポインタなど、その型のゼロ値は機能が無効であることを表します。
+<!-- Not every feature is on or off. For an experiment with several variants (for example, testing three colors for your "Buy now" button), return the variant from the function, in any type that `encoding/json` can encode. The type's zero value (`""` or a nil pointer) means the feature is inactive: -->
+すべての機能がオンかオフかで表されるわけではありません。複数のバリエーションを使う実験（たとえば、「今すぐ購入」ボタンで3つの色をテストする場合）では、`encoding/json`でエンコードできる任意の型で、関数からバリエーションを返します。その型のゼロ値（`""`またはnilポインタ）は、機能が無効であることを意味します。
 
 ```go
 // features/features.go
@@ -219,8 +226,8 @@ var PurchaseButton = feature.Define(
 )
 ```
 
-<!-- Laravel stores a rich value as JSON, such as `"seafoam-green"`. If a stored value no longer decodes into the feature's type, such as after you change the type from a string to a struct, Laravel runs the function again and stores the new result. -->
-Laravelはリッチな値を `"seafoam-green"` などのJSONとして保存します。文字列から構造体へ型を変えた場合など、保存値を機能の型にデコードできなくなると、Laravelは関数を再実行して新しい結果を保存します。
+<!-- Laravel stores a rich value as JSON (like `"seafoam-green"`). If a stored value no longer decodes into the feature's type, for example after you change the type from a string to a struct, Laravel runs the function again and stores the new result. -->
+Laravelはリッチ値をJSON（`"seafoam-green"`など）として保存します。たとえば型を文字列から構造体に変更した後など、保存済みの値を機能の型にデコードできなくなった場合、Laravelは関数を再実行して新しい結果を保存します。
 
 <a name="checking-features"></a>
 <!-- ## Checking features -->
@@ -306,11 +313,11 @@ func (t *Team) FeatureScope() string {
 }
 ```
 
-<!-- Pass `feature.KeyOf` a short kind that never changes, such as `"Team"`. Changing the kind orphans every value already stored for your teams. -->
-`feature.KeyOf` には、`"Team"` など変更しない短い種類名を渡してください。種類名を変えると、チームに対する保存済みの値がすべて参照されなくなります。
+<!-- Pass `feature.KeyOf` a short kind that never changes, like `"Team"`. Changing the kind orphans every value already stored for your teams. -->
+`feature.KeyOf`には、`"Team"`のような、変更されることのない短い種別を渡します。種別を変更すると、チーム用にすでに保存されているすべての値が孤立します。
 
 <!-- A team feature's function takes a `*models.Team`. For example, this feature enables the new billing page for teams with 50 seats or more, and for one in a hundred smaller teams: -->
-チーム機能の関数は `*models.Team` を受け取ります。たとえば次の機能は、席数が50以上のチームと、それより小さいチーム100組に1組に、新しい請求ページを有効にします。
+チーム用の機能の関数は、`*models.Team`を受け取ります。たとえば、この機能は、シート数が50以上のチームと、それより小規模なチームの100分の1に対して、新しい請求ページを有効にします。
 
 ```go
 var BillingV2 = feature.Define("billing_v2", func(ctx context.Context, team *models.Team) (bool, error) {
@@ -354,8 +361,8 @@ var HolidayBanner = feature.Define(
 <!-- ### Application-wide features -->
 ### Application-wide features
 
-<!-- When a feature has one value for everyone, such as a banner that announces scheduled maintenance, define it with a function that takes `feature.Global` in place of a scope: -->
-予定されたメンテナンスを知らせるバナーなど、全員に対して同じ値を持つ機能は、スコープの代わりに `feature.Global` を受け取る関数で定義します。
+<!-- When a feature has one value for everyone, like a banner announcing scheduled maintenance, define it with a function that takes `feature.Global` in place of a scope: -->
+定期メンテナンスを告知するバナーのように、機能が全員に対して共通の値を持つ場合は、スコープの代わりに`feature.Global`を受け取る関数で定義します。
 
 ```go
 var MaintenanceBanner = feature.Define(
@@ -405,8 +412,8 @@ func API(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- To require several features, attach one `RequireFeature` for each. To return a different response when the feature is inactive, such as a redirect to an upgrade page, pass a handler to `Otherwise`, which runs in place of the route's handler: -->
-複数の機能を要求するには、各機能に1つずつ `RequireFeature` を適用します。機能が無効な場合にアップグレードページへリダイレクトするなど、別の応答を返すには、`Otherwise` にハンドラを渡します。このハンドラはルートのハンドラの代わりに実行されます。
+<!-- To require several features, attach one `RequireFeature` for each. To return a different response when the feature is inactive (like a redirect to an upgrade page), pass a handler to `Otherwise`, which runs in place of the route's handler: -->
+複数の機能を必須にするには、それぞれに対して`RequireFeature`を1つずつ適用します。機能が無効な場合に別のレスポンス（アップグレードページへのリダイレクトなど）を返すには、`Otherwise`にハンドラを渡します。このハンドラはルートのハンドラの代わりに実行されます。
 
 ```go
 route.Middleware(
@@ -416,8 +423,8 @@ route.Middleware(
 ).Get("/servers", servers.Index)
 ```
 
-<!-- For a custom scope such as a team, chain `For` with a function that resolves the scope from the request: -->
-チームなどのカスタムスコープでは、リクエストからスコープを解決する関数を渡して `For` をチェーンします。
+<!-- For a custom scope like a team, chain `For` with a function that resolves the scope from the request: -->
+チームのようなカスタムスコープでは、リクエストからスコープを解決する関数を渡して`For`をチェーンします。
 
 ```go
 route.Middleware(
@@ -433,8 +440,8 @@ route.Middleware(
 <!-- ### Sharing features with pages -->
 ### Sharing features with pages
 
-<!-- Your pages often need feature values to show or hide parts of the UI, such as a link or a button's color. `All` returns the value of every feature of the scope's type, keyed by stored name. An inactive feature is `false` and a rich value is the variant itself, such as `"seafoam-green"`, so the map encodes as JSON that your pages can read: -->
-ページでは、リンクの表示やボタンの色など、UIの一部を表示・非表示にするために機能の値が必要になることがあります。`All` は、そのスコープの型に属するすべての機能の値を、保存名をキーとして返します。無効な機能は `false`、リッチな値は `"seafoam-green"` などのバリアント自体になるため、このマップはページで読めるJSONにエンコードされます。
+<!-- Your pages often need feature values to show or hide parts of the UI, like a link or a button's color. `All` returns the value of every feature of the scope's type, keyed by stored name. An inactive feature is `false` and a rich value is the variant itself (for example, `"seafoam-green"`), so the map encodes as JSON that your pages can read: -->
+ページでは、リンクやボタンの色など、UI の一部を表示または非表示にするために、フィーチャーの値が必要になることがよくあります。`All` は、スコープの型に属するすべてのフィーチャーの値を、保存名をキーとして返します。非アクティブなフィーチャーは `false`、リッチ値はバリアントそのもの（たとえば `"seafoam-green"`）となるため、このマップはページで読み取れる JSON にエンコードされます。
 
 ```json
 { "new_api": true, "purchase-button": "seafoam-green", "holiday_banner": false }
@@ -462,10 +469,10 @@ func share(r *web.Request) (inertia.Props, error) {
 ```
 
 <!-- The map from `feature.For(user).All` leaves out application-wide features. If your pages need those too, add the map that `feature.All(r)` returns. -->
-`feature.For(user).All` のマップには、アプリケーション全体の機能は含まれません。ページでそれらも必要な場合は、`feature.All(r)` が返すマップを追加してください。
+`feature.For(user).All` のマップには、アプリケーション全体のフィーチャーは含まれません。ページでそれらも必要な場合は、`feature.All(r)` が返すマップを追加してください。
 
-<!-- If your pages are [views](views.md), every view has a built-in `feature` function that checks a feature by its stored name for the logged-in user, or globally for an application-wide feature. An inactive feature returns its type's zero value (such as `false` or `""`), a rich value returns the value itself, and a name that no feature has fails the render: -->
-ページが [views](views.md) の場合、すべてのビューに組み込みの `feature` 関数があり、保存名でログイン中のユーザーの機能を確認します。アプリケーション全体の機能ならグローバルに確認します。無効な機能は型のゼロ値（`false` や `""` など）、リッチな値はその値自体を返します。どの機能にもない名前を使うとレンダリングが失敗します。
+<!-- If your pages are [views](views.md), every view has a built-in `feature` function that checks a feature by its stored name for the logged-in user, or globally for an application-wide feature. An inactive feature returns its type's zero value (`false` or `""`), a rich value returns the value itself, and a name that no feature has fails the render: -->
+ページが [views](views.md) の場合、各ビューには組み込みの `feature` 関数があり、ログイン中のユーザーに対して保存名でフィーチャーをチェックします。アプリケーション全体のフィーチャーの場合は、グローバルにチェックします。非アクティブなフィーチャーはその型のゼロ値（`false` または `""`）を返し、リッチ値はその値自体を返します。どのフィーチャーにも存在しない名前を指定すると、レンダリングが失敗します。
 
 ```html
 {{if feature "new_api"}}
@@ -477,8 +484,8 @@ func share(r *web.Request) (inertia.Props, error) {
 {{end}}
 ```
 
-<!-- For a feature scoped to another model, such as a team, or in a mail view that has no logged-in user, pass the scope as the second argument: -->
-チームなど別のモデルをスコープとする機能や、ログイン中のユーザーがいないメールビューでは、スコープを第2引数として渡します。
+<!-- For a feature scoped to another model, like a team, or in a mail view that has no logged-in user, pass the scope as the second argument: -->
+チームなど、別のモデルをスコープとするフィーチャーの場合や、ログイン中のユーザーがいないメールビューの場合は、第 2 引数にスコープを渡してください。
 
 ```html
 {{if feature "billing_v2" .Team}}
@@ -486,8 +493,12 @@ func share(r *web.Request) (inertia.Props, error) {
 {{end}}
 ```
 
+<!--
 > [!WARNING]
-> リンクやボタンを隠しても、その先のルートは保護されません。必ずルートのハンドラでも機能を確認するか、[`RequireFeature`](#middleware) でルートを保護してください。
+> Hiding a link or button doesn't protect the route behind it. Always check the feature in the route's handler too, or guard the route with [`RequireFeature`](#middleware).
+-->
+> [!WARNING]
+> リンクやボタンを非表示にしても、その先のルートは保護されません。必ずルートのハンドラーでもフィーチャーをチェックするか、[`RequireFeature`](#middleware) でルートを保護してください。
 
 <a name="eager-loading"></a>
 <!-- ### Eager loading -->
@@ -541,8 +552,8 @@ var NewCheckout = feature.Define(
 <!-- ## Updating values -->
 ## Updating values
 
-<!-- You may update a scope's stored value yourself, such as to give a customer early access to the new API, from a handler, a command, or a job: -->
-顧客に新しいAPIへの早期アクセスを付与するなど、ハンドラ、コマンド、ジョブからスコープの保存値を自分で更新できます。
+<!-- You may update a scope's stored value yourself (for example, to give a customer early access to the new API) from a handler, a command, or a job: -->
+ハンドラー、コマンド、ジョブから、スコープに保存された値を自分で更新できます（たとえば、顧客に新しい API への早期アクセスを提供する場合）。
 
 ```go
 flags := feature.For(user)
@@ -553,8 +564,8 @@ err = flags.Deactivate(r, features.NewAPI)
 err = flags.Forget(r, features.PurchaseButton)
 ```
 
-<!-- Use `Activate` for features that return `bool`, and `ActivateWith` for features with a rich value. `Forget` deletes the stored value, so the next check runs the function again. For application-wide features, call the `feature` package's functions of the same names, such as `feature.Deactivate(r, features.MaintenanceBanner)`. -->
-`bool` を返す機能には `Activate`、リッチな値の機能には `ActivateWith` を使います。`Forget` は保存値を削除するため、次の確認で関数が再実行されます。アプリケーション全体の機能には、`feature.Deactivate(r, features.MaintenanceBanner)` など、`feature` パッケージの同名関数を呼び出します。
+<!-- Use `Activate` for features that return `bool`, and `ActivateWith` for features with a rich value. `Forget` deletes the stored value, so the next check runs the function again. For application-wide features, call the `feature` package's functions of the same names, like `feature.Deactivate(r, features.MaintenanceBanner)`. -->
+`bool` を返すフィーチャーには `Activate` を、リッチ値を持つフィーチャーには `ActivateWith` を使用してください。`Forget` は保存された値を削除するため、次のチェックでは関数が再実行されます。アプリケーション全体のフィーチャーには、`feature.Deactivate(r, features.MaintenanceBanner)` のように、`feature` パッケージの同名の関数を呼び出してください。
 
 <a name="every-scope-at-once"></a>
 <!-- ### Every scope at once -->
@@ -583,8 +594,8 @@ err = feature.ForEveryone().ActivateWith(r, features.PurchaseButton, features.Se
 laravel feature:purge new_api purchase-button
 ```
 
-<!-- Running `feature:purge` with no names purges every stored feature, so every feature is decided again. To keep some features, pass `--except` once for each feature you keep. You may also pass `--except-defined`, such as during a deploy, to purge only the features that are no longer in `Options.Features`: -->
-名前を指定せずに `feature:purge` を実行すると、保存されたすべての機能をパージし、すべての機能を再判定します。一部を維持するには、維持する機能ごとに `--except` を指定してください。デプロイ時などに `--except-defined` を渡すと、`Options.Features` に存在しなくなった機能だけをパージできます。
+<!-- Running `feature:purge` with no names purges every stored feature, so every feature is decided again. To keep some features, pass `--except` once for each feature you keep. You may also pass `--except-defined` (for example, during a deploy) to purge only the features that are no longer in `Options.Features`: -->
+名前を指定せずに `feature:purge` を実行すると、保存されているすべてのフィーチャーがパージされ、すべてのフィーチャーが再判定されます。一部のフィーチャーを保持するには、保持するフィーチャーごとに `--except` を 1 回渡してください。また、`--except-defined` を渡すと（たとえばデプロイ時に）、`Options.Features` に存在しなくなったフィーチャーのみをパージできます。
 
 ```shell
 laravel feature:purge --except-defined
@@ -641,8 +652,8 @@ func UpdateFeature(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The value must be what the feature's type encodes to, such as `"seafoam-green"` for `features.SeafoamGreen`, and `false` or `null` deactivates the feature. When the value doesn't fit the feature's type, Laravel responds with a `422` that names the feature and stores nothing. To list every feature your application defines, call `feature.Defined(r)`. -->
-値は、`features.SeafoamGreen` の `"seafoam-green"` のように、機能の型がエンコードされる形式である必要があります。`false` または `null` は機能を無効にします。値が機能の型に合わない場合、Laravelは機能名を含む `422` を返し、何も保存しません。アプリケーションに定義されたすべての機能を一覧にするには、`feature.Defined(r)` を呼び出します。
+<!-- The value must be what the feature's type encodes to (like `"seafoam-green"` for `features.SeafoamGreen`), and `false` or `null` deactivates the feature. When the value doesn't fit the feature's type, Laravel responds with a `422` that names the feature and stores nothing. To list every feature your application defines, call `feature.Defined(r)`. -->
+値は、機能の型がエンコードされる形式（`features.SeafoamGreen`の場合は`"seafoam-green"`など）である必要があり、`false`または`null`は機能を無効にします。値が機能の型に適合しない場合、Laravelは機能名を示す`422`を返し、何も保存しません。アプリケーションで定義されているすべての機能を一覧表示するには、`feature.Defined(r)`を呼び出します。
 
 <a name="feature-stores-of-your-own"></a>
 <!-- ## Feature stores of your own -->
@@ -718,8 +729,8 @@ func TestTheNewAPIListsServers(t *testing.T) {
 }
 ```
 
-<!-- To change a value partway through a test, call `feature.Fake` again. To return a different value for each scope, call `feature.FakeUsing` with a function that takes the feature's scope, such as a `*models.User`, and returns the scope's value: -->
-テストの途中で値を変えるには、`feature.Fake` を再度呼び出します。スコープごとに異なる値を返すには、`*models.User` など機能のスコープを受け取り、そのスコープの値を返す関数で `feature.FakeUsing` を呼び出します。
+<!-- To change a value partway through a test, call `feature.Fake` again. To return a different value for each scope, call `feature.FakeUsing` with a function that takes the feature's scope (like a `*models.User`) and returns the scope's value: -->
+テストの途中で値を変更するには、`feature.Fake`を再度呼び出します。スコープごとに異なる値を返すには、機能のスコープ（`*models.User`など）を受け取り、そのスコープの値を返す関数を指定して`feature.FakeUsing`を呼び出します:
 
 ```go
 feature.FakeUsing(client.Context(), features.NewAPI, func(user *models.User) bool {

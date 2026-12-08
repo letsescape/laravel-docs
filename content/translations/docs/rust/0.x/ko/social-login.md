@@ -47,11 +47,11 @@ MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
 ```
 
-<!-- When you create the application, the console also asks for a callback URL. That's where the provider sends the user after they approve your application. Laravel expects `/auth/{provider}/callback` on your application's URL, such as `https://example.com/auth/google/callback`. For local development, register `http://localhost:8000/auth/google/callback` too. -->
-애플리케이션 생성 시 콘솔에서 콜백 URL도 요청합니다. 프로바이더는 사용자가 애플리케이션을 승인하면 이 주소로 돌려보냅니다. Laravel은 `https://example.com/auth/google/callback`처럼 애플리케이션 URL의 `/auth/{provider}/callback`을 사용합니다. 로컬 개발용으로 `http://localhost:8000/auth/google/callback`도 등록하세요.
+<!-- When you create the application, the console also asks for a callback URL. That's where the provider sends the user after they approve your application. Laravel expects `/auth/{provider}/callback` on your application's URL (for example, `https://example.com/auth/google/callback`). For local development, register `http://localhost:8000/auth/google/callback` too. -->
+애플리케이션을 생성할 때 콘솔에서 콜백 URL도 요청합니다. 이 URL은 사용자가 애플리케이션을 승인한 후 프로바이더가 사용자를 보내는 위치입니다. Laravel은 애플리케이션 URL의 `/auth/{provider}/callback` 경로를 사용하도록 되어 있습니다(예: `https://example.com/auth/google/callback`). 로컬 개발을 위해 `http://localhost:8000/auth/google/callback`도 등록하세요.
 
 <!-- To use another callback URL, set `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, or `MICROSOFT_REDIRECT_URI` to the URL you registered with the provider, and give your [callback route](#routing) the same path. A path on its own is relative to your application's URL: -->
-다른 콜백 URL을 사용하려면 `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, `MICROSOFT_REDIRECT_URI`를 프로바이더에 등록한 URL로 설정하고 [callback route](#routing)도 같은 경로로 지정하세요. 경로만 지정하면 애플리케이션 URL을 기준으로 합니다.
+다른 콜백 URL을 사용하려면 `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI` 또는 `MICROSOFT_REDIRECT_URI`를 프로바이더에 등록한 URL로 설정하고, [callback route](#routing)에도 같은 경로를 지정하세요. 경로만 지정하면 애플리케이션 URL을 기준으로 하는 상대 경로가 됩니다:
 
 ```ini
 GOOGLE_REDIRECT_URI=/login/google/callback
@@ -88,12 +88,20 @@ Microsoft Entra 관리 센터에서 **앱 등록**을 열고 새 애플리케이
 <!-- The **Supported account types** you pick must match `MICROSOFT_TENANT`: -->
 선택한 **지원되는 계정 유형**은 `MICROSOFT_TENANT`와 일치해야 합니다.
 
+<!--
+| `MICROSOFT_TENANT` | Who can log in |
+| --- | --- |
+| `common` | Anyone with a work, school, or personal Microsoft account. The default |
+| `organizations` | Anyone with a work or school account |
+| `consumers` | Anyone with a personal Microsoft account |
+| A tenant ID | Only people in that one organization |
+-->
 | `MICROSOFT_TENANT` | 로그인할 수 있는 사용자 |
 | --- | --- |
-| `common` | 회사, 학교 또는 개인 Microsoft 계정이 있는 누구나. 기본값 |
-| `organizations` | 회사 또는 학교 계정이 있는 누구나 |
-| `consumers` | 개인 Microsoft 계정이 있는 누구나 |
-| 테넌트 ID | 해당 조직의 사용자만 |
+| `common` | 회사, 학교 또는 개인 Microsoft 계정이 있는 모든 사용자. 기본값 |
+| `organizations` | 회사 또는 학교 계정이 있는 모든 사용자 |
+| `consumers` | 개인 Microsoft 계정이 있는 모든 사용자 |
+| 테넌트 ID | 해당 조직에 속한 사람만 |
 
 <!-- Under **Token configuration**, add the `xms_edov` optional claim to the ID token. This claim confirms that a work or school account's email address is verified by Microsoft; without it, Laravel treats those addresses as unverified and will not [link the accounts](#linking-existing-accounts) to existing users. Personal Microsoft accounts do not need this claim. -->
 **토큰 구성**에서 ID 토큰에 선택적 클레임 `xms_edov`를 추가하세요. 이 클레임은 회사나 학교 계정의 이메일 주소를 Microsoft가 검증했음을 확인합니다. 없으면 Laravel은 주소를 미검증으로 취급하여 기존 사용자와 [link the accounts](#linking-existing-accounts)로 계정을 연결하지 않습니다. 개인 Microsoft 계정에는 이 클레임이 필요하지 않습니다.
@@ -122,8 +130,8 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 }
 ```
 
-<!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, such as `google` or `github`: -->
-이어서 `User` 모델에 필드를 추가하고 비밀번호를 `Option`으로 만드세요. `Provider` 필드는 `google`, `github` 같은 프로바이더 이름을 저장합니다.
+<!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, like `google` or `github`: -->
+그런 다음 `User` 모델에 필드를 추가하고 비밀번호를 `Option`로 만드세요. `Provider` 필드는 `google` 또는 `github`와 같은 프로바이더의 이름을 저장합니다:
 
 ```rust
 // src/models/user.rs
@@ -315,15 +323,15 @@ let profile = match social::user(provider).await {
 };
 ```
 
-<!-- Propagate the remaining errors with `?`. `Error::InvalidState` returns a `403` when the callback state does not match a login started in this session, such as reopening an old callback URL. `Error::Provider` returns a `502` when the provider returns an error or an untrusted response, and Laravel logs the details automatically. -->
-다른 오류는 `?`로 전파하세요. 이전 콜백 URL을 다시 여는 경우처럼 콜백 상태가 현재 세션에서 시작한 로그인과 일치하지 않으면 `Error::InvalidState`가 `403`을 반환합니다. 프로바이더가 오류나 신뢰할 수 없는 응답을 반환하면 `Error::Provider`가 `502`를 반환하고 Laravel이 상세 정보를 자동으로 기록합니다.
+<!-- Propagate the remaining errors with `?`. `Error::InvalidState` returns a `403` when the callback state does not match a login started in this session (for instance, reopening an old callback URL). `Error::Provider` returns a `502` when the provider returns an error or an untrusted response, and Laravel logs the details automatically. -->
+`?`로 나머지 오류를 전파하세요. `Error::InvalidState`는 콜백 상태가 이 세션에서 시작한 로그인과 일치하지 않을 때(예: 이전 콜백 URL을 다시 여는 경우) `403`를 반환합니다. `Error::Provider`는 프로바이더가 오류 또는 신뢰할 수 없는 응답을 반환할 때 `502`를 반환하며, Laravel은 세부 정보를 자동으로 로그에 기록합니다.
 
 <a name="access-scopes-and-optional-parameters"></a>
 <!-- ### Access scopes and optional parameters -->
 ### Access scopes and optional parameters
 
-<!-- Each provider asks for the user's profile and email address by default. To ask for more, such as access to the user's GitHub repositories, start with `social::provider` and add scopes before redirecting. The scopes add to the defaults: -->
-각 프로바이더는 기본적으로 사용자 프로필과 이메일을 요청합니다. GitHub 저장소 접근 등 추가 권한을 요청하려면 `social::provider`로 시작하여 리다이렉트 전에 스코프를 추가하세요. 스코프는 기본 목록에 더해집니다.
+<!-- Each provider asks for the user's profile and email address by default. To ask for more, like access to the user's GitHub repositories, start with `social::provider` and add scopes before redirecting. The scopes add to the defaults: -->
+각 프로바이더는 기본적으로 사용자의 프로필과 이메일 주소를 요청합니다. 사용자의 GitHub 저장소에 대한 접근 권한과 같이 더 많은 권한을 요청하려면 `social::provider`로 시작하여 리디렉션하기 전에 스코프를 추가하세요. 이 스코프는 기본 스코프에 추가됩니다:
 
 ```rust
 use laravel::auth::social::{self, Provider};
@@ -349,21 +357,33 @@ social::provider(Provider::GOOGLE).with([("prompt", "select_account")]).redirect
 ## Retrieving user details
 
 <!-- `social::user` returns a `social::User` containing the profile fields returned by the provider: -->
-`social::user`는 프로바이더가 반환한 프로필 필드를 담은 `social::User`를 반환합니다.
+`social::user`는 프로바이더가 반환한 프로필 필드가 포함된 `social::User`를 반환합니다:
 
+<!--
+| Field | Type | Description |
+| --- | --- | --- |
+| `provider` | `Provider` | The provider the user signed in with |
+| `id` | `String` | The user's stable provider ID |
+| `name` | `Option<String>` | The user's full name |
+| `nickname` | `Option<String>` | The user's username, like their GitHub username (`None` for Google and Microsoft) |
+| `email` | `Option<Email>` | The email address (`email.address`) and whether the provider verified it (`email.verified`) |
+| `avatar` | `Option<String>` | The user's avatar URL (`None` for Microsoft) |
+| `token` | `Token` | The OAuth access token for calling the provider's API on the user's behalf |
+| `raw` | `serde_json::Value` | Raw claims or profile payload returned by the provider |
+-->
 | 필드 | 타입 | 설명 |
 | --- | --- | --- |
-| `provider` | `Provider` | 로그인에 사용한 프로바이더 |
-| `id` | `String` | 사용자의 변하지 않는 프로바이더 ID |
+| `provider` | `Provider` | 사용자가 로그인할 때 사용한 프로바이더 |
+| `id` | `String` | 사용자의 변경되지 않는 프로바이더 ID |
 | `name` | `Option<String>` | 사용자의 전체 이름 |
-| `nickname` | `Option<String>` | GitHub 사용자 이름 등의 사용자명. Google과 Microsoft는 `None` |
-| `email` | `Option<Email>` | 이메일 주소(`email.address`)와 프로바이더의 검증 여부(`email.verified`) |
-| `avatar` | `Option<String>` | 사용자 아바타 URL. Microsoft는 `None` |
-| `token` | `Token` | 사용자를 대신해 프로바이더 API를 호출하는 OAuth 액세스 토큰 |
+| `nickname` | `Option<String>` | GitHub 사용자 이름과 같은 사용자의 사용자 이름(Google 및 Microsoft의 경우 `None`) |
+| `email` | `Option<Email>` | 이메일 주소(`email.address`) 및 프로바이더가 해당 주소를 인증했는지 여부(`email.verified`) |
+| `avatar` | `Option<String>` | 사용자의 아바타 URL (Microsoft의 경우 `None`) |
+| `token` | `Token` | 사용자를 대신해 프로바이더의 API를 호출하기 위한 OAuth 액세스 토큰 |
 | `raw` | `serde_json::Value` | 프로바이더가 반환한 원시 클레임 또는 프로필 페이로드 |
 
 <!-- `Token` holds the OAuth credentials: `access` (`String`), `refresh` (`Option<String>`), `expires_at` (`Option<Timestamp>`), and `scopes` (`Vec<String>`). If you need to call the provider's API later, store the `Token` in an [encrypted column](encryption.md#encrypted-lists-and-structs): -->
-`Token`은 OAuth 자격 증명인 `access`(`String`), `refresh`(`Option<String>`), `expires_at`(`Option<Timestamp>`), `scopes`(`Vec<String>`)를 보관합니다. 나중에 API를 호출해야 한다면 `Token`을 [encrypted column](encryption.md#encrypted-lists-and-structs)에 저장하세요.
+`Token`에는 OAuth 자격 증명인 `access`(`String`), `refresh`(`Option<String>`), `expires_at`(`Option<Timestamp>`), `scopes`(`Vec<String>`)이 들어 있습니다. 나중에 프로바이더의 API를 호출해야 한다면 `Token`을 [encrypted column](encryption.md#encrypted-lists-and-structs)에 저장하세요:
 
 ```rust
 // src/models/user.rs
@@ -426,11 +446,11 @@ laravel::abort_if(profile.provider == Provider::GOOGLE && profile.raw["hd"] != "
 <!-- ## Adding providers -->
 ## Adding providers
 
-<!-- If your users sign in through a service Laravel doesn't include out of the box, such as GitLab, Okta, or Keycloak, you may register your own OAuth 2.0 provider under any name you choose. Once registered, `social::redirect`, `social::user`, and `social::fake` accept that name alongside `google`, so the routes, callback handler, and tests on this page work without changes. Register `/auth/gitlab/callback` as the provider's callback URL, as you would for Google. -->
-GitLab, Okta, Keycloak처럼 Laravel이 기본 제공하지 않는 서비스를 사용한다면 원하는 이름으로 OAuth 2.0 프로바이더를 등록할 수 있습니다. 등록 후에는 `social::redirect`, `social::user`, `social::fake`가 `google`과 함께 그 이름도 받으므로, 이 페이지의 라우트·콜백 핸들러·테스트를 수정 없이 사용할 수 있습니다. Google과 마찬가지로 프로바이더의 콜백 URL에 `/auth/gitlab/callback`을 등록하세요.
+<!-- If your users sign in through a service Laravel doesn't include out of the box (GitLab, Okta, Keycloak, and so on), you may register your own OAuth 2.0 provider under any name you choose. Once registered, `social::redirect`, `social::user`, and `social::fake` accept that name alongside `google`, so the routes, callback handler, and tests on this page work without changes. Register `/auth/gitlab/callback` as the provider's callback URL, as you would for Google. -->
+사용자가 Laravel에서 기본으로 제공하지 않는 서비스(GitLab, Okta, Keycloak 등)를 통해 로그인한다면 원하는 이름으로 자체 OAuth 2.0 프로바이더를 등록할 수 있습니다. 등록하면 `social::redirect`, `social::user`, `social::fake`에서 `google`뿐 아니라 해당 이름도 사용할 수 있으므로, 이 페이지의 라우트, 콜백 핸들러, 테스트가 변경 없이 작동합니다. Google과 마찬가지로 `/auth/gitlab/callback`을 프로바이더의 콜백 URL로 등록하세요.
 
 <!-- Laravel handles OAuth state, PKCE, session verification, and token exchange for custom providers automatically. -->
-Laravel은 사용자 지정 프로바이더의 OAuth 상태, PKCE, 세션 검증, 토큰 교환을 자동으로 처리합니다.
+Laravel은 사용자 정의 프로바이더의 OAuth 상태, PKCE, 세션 검증, 토큰 교환을 자동으로 처리합니다.
 
 <!-- To add a provider, implement the `social::Driver` trait. Your driver supplies the provider's authorization URL, token URL, and default scopes, and its `user` method loads the user's profile from the issued tokens. For example, this GitLab driver reads its server's address from a field so it works with both `gitlab.com` and a self-hosted GitLab instance: -->
 프로바이더를 추가하려면 `social::Driver` 트레이트를 구현하세요. 드라이버는 인가 URL, 토큰 URL, 기본 스코프를 제공하고, `user` 메서드는 발급된 토큰으로 사용자 프로필을 로드합니다. 다음 GitLab 드라이버는 서버 주소를 필드에서 읽으므로 `gitlab.com`과 자체 호스팅 인스턴스에서 모두 작동합니다.
@@ -462,11 +482,11 @@ impl Driver for GitLab {
 }
 ```
 
-<!-- `tokens.user_info` fetches the profile from an OpenID Connect user info endpoint, which GitLab, Okta, Keycloak, and Auth0 all provide. It maps `sub` to `id`, `preferred_username` to `nickname`, `picture` to `avatar`, and `name`, `email`, and `email_verified` to the fields of the same name, while keeping every claim in `raw` so you may read extras such as GitLab's `groups`. Include the `openid` scope in `scopes` so the provider returns these standard claims. -->
-`tokens.user_info`는 GitLab, Okta, Keycloak, Auth0가 모두 제공하는 OpenID Connect 사용자 정보 엔드포인트에서 프로필을 가져옵니다. `sub`를 `id`로, `preferred_username`을 `nickname`으로, `picture`를 `avatar`로 매핑하고, `name`, `email`, `email_verified`는 같은 이름의 필드로 매핑합니다. 모든 클레임은 `raw`에도 남아 있으므로 GitLab의 `groups` 같은 추가 항목을 읽을 수 있습니다. 프로바이더가 이러한 표준 클레임을 반환하게 하려면 `scopes`에 `openid`를 포함하세요.
+<!-- `tokens.user_info` fetches the profile from an OpenID Connect user info endpoint, which GitLab, Okta, Keycloak, and Auth0 all provide. It maps `sub` to `id`, `preferred_username` to `nickname`, `picture` to `avatar`, and `name`, `email`, and `email_verified` to the fields of the same name, while keeping every claim in `raw` so you may read extra claims like GitLab's `groups`. Include the `openid` scope in `scopes` so the provider returns these standard claims. -->
+`tokens.user_info`은 GitLab, Okta, Keycloak, Auth0에서 모두 제공하는 OpenID Connect 사용자 정보 엔드포인트에서 프로필을 가져옵니다. `sub`을 `id`에, `preferred_username`을 `nickname`에, `picture`을 `avatar`에 매핑하고, `name`, `email`, `email_verified`를 각각 같은 이름의 필드에 매핑합니다. 또한 모든 클레임을 `raw`에 보존하므로 GitLab의 `groups` 같은 추가 클레임도 읽을 수 있습니다. 프로바이더가 이러한 표준 클레임을 반환하도록 `scopes`에 `openid` 스코프를 포함하세요.
 
 <!-- Give the server's address a [configuration section](configuration.md#your-own-config-sections) of its own, next to your other services, so each environment may set it in `.env`: -->
-다른 서비스 옆에 서버 주소용 [configuration section](configuration.md#your-own-config-sections)을 정의하여 환경마다 `.env`에서 설정할 수 있게 하세요.
+각 환경에서 `.env`을 통해 서버 주소를 설정할 수 있도록 다른 서비스와 나란히 서버 주소 전용 [configuration section](configuration.md#your-own-config-sections)을 마련하세요:
 
 ```rust
 // src/config/services.rs
@@ -513,8 +533,12 @@ GITLAB_CLIENT_SECRET=
 <!-- Registering a provider under `google`, `github`, or `microsoft` replaces Laravel's built-in driver. If you are shipping a provider in a [package](packages.md), call `app.social().extend(..)` from your service provider's `register` method instead. Application registrations run after packages, so an application may always override a package's provider by registering its own under the same name. -->
 `google`, `github`, `microsoft`로 프로바이더를 등록하면 Laravel 내장 드라이버를 교체합니다. [package](packages.md)로 제공하는 경우 서비스 프로바이더의 `register` 메서드에서 `app.social().extend(..)`를 호출하세요. 애플리케이션 등록은 패키지 뒤에 실행되므로, 같은 이름으로 직접 등록하여 패키지 프로바이더를 항상 재정의할 수 있습니다.
 
+<!--
 > [!WARNING]
-> `verified_email`은 프로바이더의 `email_verified` 클레임을 신뢰합니다. 고객의 Okta 조직처럼 다른 사람이 관리하는 프로바이더에서는 해당 관리자가 어떤 주소를 검증 완료로 인정할지 결정합니다. 이메일로 [Link existing accounts](#linking-existing-accounts)하여 기존 계정을 연결할 때는 관리자를 신뢰할 수 있는 프로바이더만 사용하세요.
+> `verified_email` trusts the provider's `email_verified` claim. On a provider that someone else administers, such as a customer's Okta organization, that administrator decides which addresses count as verified. [Link existing accounts](#linking-existing-accounts) by email address only through providers whose administrators you trust.
+-->
+> [!WARNING]
+> `verified_email`은 프로바이더의 `email_verified` 클레임을 신뢰합니다. 고객의 Okta 조직처럼 다른 사람이 관리하는 프로바이더에서는 해당 관리자가 어떤 주소를 검증된 것으로 간주할지 결정합니다. 관리자를 신뢰할 수 있는 프로바이더를 통해서만 이메일 주소로 [Link existing accounts](#linking-existing-accounts).
 
 <a name="reading-profiles-from-the-providers-api"></a>
 <!-- ### Reading profiles from the provider's API -->
@@ -613,8 +637,8 @@ async fn people_can_sign_up_with_google(app: Application) {
 }
 ```
 
-<!-- A fake user's `raw` is `null`, so code that reads it, such as the [`hd` check](#restricting-logins-to-your-organization), finds no claims and refuses the user. Give the fake user the claims the provider would send with `raw`: -->
-가짜 사용자의 `raw`는 `null`이므로 [`hd` check](#restricting-logins-to-your-organization)처럼 이를 읽는 코드는 클레임을 찾지 못하고 사용자를 거부합니다. 프로바이더가 보낼 클레임을 `raw`로 지정하세요.
+<!-- A fake user's `raw` is `null`, so code that reads it (like the [`hd` check](#restricting-logins-to-your-organization)) finds no claims and refuses the user. Give the fake user the claims the provider would send with `raw`: -->
+가짜 사용자의 `raw`은 `null`이므로, 이를 읽는 코드(예: [`hd` check](#restricting-logins-to-your-organization))는 클레임을 찾지 못하고 사용자를 거부합니다. `raw`을 사용하여 프로바이더가 보낼 클레임을 가짜 사용자에게 지정하세요:
 
 ```rust
 let _social = social::fake().with(
@@ -634,5 +658,5 @@ let _social = social::fake().denied(Provider::MICROSOFT);
 app.get("/auth/microsoft/callback").await.assert_redirect_to("/login");
 ```
 
-<!-- `social::fake()` also accepts the names of any [providers you add](#adding-providers), such as `.with("gitlab", social::User::fake("1234"))`. -->
-`social::fake()`는 `.with("gitlab", social::User::fake("1234"))`처럼 [providers you add](#adding-providers)에서 추가한 프로바이더 이름도 받습니다.
+<!-- `social::fake()` also accepts the names of any [providers you add](#adding-providers): `.with("gitlab", social::User::fake("1234"))`. -->
+`social::fake()`에는 모든 [providers you add](#adding-providers)의 이름도 사용할 수 있습니다: `.with("gitlab", social::User::fake("1234"))`.

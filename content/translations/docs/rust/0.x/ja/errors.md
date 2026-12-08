@@ -29,31 +29,35 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler returns an error, such as when a requested post doesn't exist or a database query fails, Laravel converts it into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
-新しいLaravelプロジェクトには、エラー処理があらかじめ設定されています。要求した投稿が存在しない、データベースクエリが失敗するなど、ハンドラーがエラーを返すと、LaravelはAPIクライアント向けにはJSON、ブラウザー向けにはエラーページのHTTPレスポンスに変換します。サーバーの [failure](#failures-and-expected-outcomes) であれば、原因を調べられるようログにも記録します。
+<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler returns an error (like a missing post or a failed database query), Laravel converts it into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
+新しい Laravel プロジェクトを作成すると、エラー処理はすでに設定されています。ハンドラーがエラー（投稿が見つからない場合やデータベースクエリが失敗した場合など）を返すたびに、Laravel はそれを HTTP レスポンスに変換します。API クライアントには JSON を、ブラウザーにはエラーページを返します。エラーがサーバーの[failure](#failures-and-expected-outcomes)である場合、Laravel は何が問題だったのかを調査できるように、そのエラーをログにも記録します。
 
 <!-- Whenever you need to customize how your application reports or renders errors, configure the error handler with `with_errors` in `src/app.rs`. -->
-アプリケーションによるエラーの報告やレンダリングを変更するには、`src/app.rs` の `with_errors` でエラーハンドラーを設定します。
+アプリケーションによるエラーの報告方法や表示方法をカスタマイズする必要がある場合は、`src/app.rs` の `with_errors` でエラーハンドラーを設定してください。
 
 <a name="debug-mode"></a>
 <!-- ## Debug mode -->
 ## Debug mode
 
 <!-- The `APP_DEBUG` environment variable controls how much detail Laravel exposes when a server failure occurs. When `APP_DEBUG=true`, browsers receive a detailed debug page showing the error, where it happened, its chain of causes, and the incoming request, while JSON responses include the error's type, file, and line. -->
-`APP_DEBUG` 環境変数は、サーバー障害時にLaravelが公開する詳細情報の量を制御します。`APP_DEBUG=true` では、ブラウザーにエラー、発生位置、原因の連鎖、受信リクエストを表示する詳細なデバッグページを返し、JSONレスポンスにはエラーの型、ファイル、行を含めます。
+環境変数 `APP_DEBUG` は、サーバー障害が発生したときに Laravel が公開する詳細情報の量を制御します。`APP_DEBUG=true` の場合、ブラウザーにはエラー、発生箇所、原因の連鎖、受信したリクエストを示す詳細なデバッグページが返され、JSON レスポンスにはエラーの型、ファイル、行が含まれます。
 
-<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with `"Server Error"` so internal messages written for your logs never leak to users. The only exception is a failure raised intentionally for clients with `abort_with`, such as `laravel::abort_with(503, "We're upgrading. Back in a minute.")`, which includes that message in JSON responses. -->
-`APP_DEBUG=false` では、Laravelは障害メッセージを `"Server Error"` に置き換え、ログ用の内部メッセージがユーザーに漏れないようにします。唯一の例外は、`laravel::abort_with(503, "We're upgrading. Back in a minute.")` のように `abort_with` でクライアント向けに意図的に発生させた障害で、JSONレスポンスにそのメッセージを含めます。
+<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with `"Server Error"` so internal messages written for your logs never leak to users. The only exception is a failure raised intentionally for clients with `abort_with` (for example, `laravel::abort_with(503, "We're upgrading. Back in a minute.")`), which includes that message in JSON responses. -->
+`APP_DEBUG=false` の場合、Laravel は障害メッセージを `"Server Error"` に置き換え、ログ用に書かれた内部メッセージがユーザーに漏れることを防ぎます。唯一の例外は、`abort_with`（たとえば `laravel::abort_with(503, "We're upgrading. Back in a minute.")`）を使ってクライアント向けに意図的に発生させた障害で、この場合は JSON レスポンスにそのメッセージが含まれます。
 
 <!-- New applications enable debug mode in `.env` for local development: -->
-新しいアプリケーションでは、ローカル開発用に `.env` でデバッグモードを有効にしています。
+新しいアプリケーションでは、ローカル開発用に `.env` でデバッグモードが有効になっています。
 
 ```ini
 APP_DEBUG=true
 ```
 
+<!--
 > [!WARNING]
-> 本番環境では必ず `APP_DEBUG` を `false` にしてください。デバッグページはスタックトレース、リクエストデータ、内部エラーメッセージをユーザーに公開します。
+> Always set `APP_DEBUG` to `false` in production. The debug page exposes stack traces, request data, and internal error messages to your users.
+-->
+> [!WARNING]
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグページは、スタックトレース、リクエストデータ、内部エラーメッセージをユーザーに公開します。
 
 <a name="returning-errors"></a>
 <!-- ## Returning errors -->
@@ -129,8 +133,8 @@ pub fn save_receipt(path: &str, contents: &str) -> Result<(), PaymentError> {
 <!-- ### Errors with their own status -->
 ### Errors with their own status
 
-<!-- To associate an HTTP status code with an error type, such as `409 Conflict` for a double booking, derive `Status` and add `#[status(..)]`. Returning that error from a handler with `?` then responds with that status: -->
-二重予約に対する `409 Conflict` など、エラー型にHTTPステータスコードを関連付けるには、`Status` を導出して `#[status(..)]` を付けます。ハンドラーから `?` でそのエラーを返すと、指定したステータスで応答します。
+<!-- To associate an HTTP status code with an error type (like `409 Conflict` for a double booking), derive `Status` and add `#[status(..)]`. Returning that error from a handler with `?` then responds with that status: -->
+HTTP ステータスコードをエラー型に関連付けるには（二重予約に対する `409 Conflict` など）、`Status` を導出し、`#[status(..)]` を追加します。その後、ハンドラーから `?` でそのエラーを返すと、そのステータスで応答します。
 
 ```rust
 use laravel::errors::Status;
@@ -162,11 +166,11 @@ pub enum PaymentError {
 }
 ```
 
-<!-- The status may be a numeric code such as `402` or a `StatusCode` constant such as `StatusCode::PAYMENT_REQUIRED`. -->
-ステータスには `402` などの数値コードや、`StatusCode::PAYMENT_REQUIRED` などの `StatusCode` 定数を指定できます。
+<!-- The status may be a numeric code (`402`) or a `StatusCode` constant (`StatusCode::PAYMENT_REQUIRED`). -->
+ステータスには、数値コード（`402`）または `StatusCode` 定数（`StatusCode::PAYMENT_REQUIRED`）を指定できます。
 
-<!-- You can't derive `Status` on an error type defined in another crate. Instead, map its status inside `with_errors` in `src/app.rs`. Mapping a type there also overrides a derived status, such as one from a package: -->
-別のクレートで定義されたエラー型には `Status` を導出できません。代わりに `src/app.rs` の `with_errors` 内でステータスをマッピングします。ここでの型のマッピングは、パッケージ由来などの導出されたステータスも上書きします。
+<!-- You can't derive `Status` on an error type defined in another crate. Instead, map its status inside `with_errors` in `src/app.rs`. Mapping a type there also overrides a derived status, like one from a package: -->
+別のクレートで定義されたエラー型に対して `Status` を導出することはできません。代わりに、`src/app.rs` の `with_errors` 内でそのステータスをマッピングします。そこで型をマッピングすると、パッケージ由来のものなど、導出されたステータスも上書きされます:
 
 ```rust
 use laravel::prelude::*;
@@ -213,8 +217,8 @@ let post = Post::find_or_fail(id)
 <!-- ## HTTP errors -->
 ## HTTP errors
 
-<!-- Sometimes a handler needs to stop and return an HTTP status directly, such as `404 Not Found` or `403 Forbidden`. The `abort!` macro returns from the handler immediately using the status code and optional message you provide. For example, if your `User` model has a `banned` field, this handler hides profiles of banned users: -->
-ハンドラーで処理を中断し、`404 Not Found` や `403 Forbidden` などのHTTPステータスを直接返したい場合があります。`abort!` マクロは、指定したステータスコードと任意のメッセージを使ってハンドラーから即座に戻ります。たとえば、`User` モデルに `banned` フィールドがある場合、次のハンドラーは利用禁止ユーザーのプロフィールを隠します。
+<!-- Sometimes a handler needs to stop and return an HTTP status directly (`404 Not Found` or `403 Forbidden`, for example). The `abort!` macro returns from the handler immediately using the status code and optional message you provide. For example, if your `User` model has a `banned` field, this handler hides profiles of banned users: -->
+ハンドラーは処理を停止し、HTTP ステータス（たとえば `404 Not Found` や `403 Forbidden`）を直接返す必要がある場合があります。`abort!` マクロは、指定されたステータスコードと任意のメッセージを使用して、ハンドラーから即座にリターンします。たとえば、`User` モデルに `banned` フィールドがある場合、このハンドラーは利用禁止になったユーザーのプロフィールを非表示にします:
 
 ```rust
 use laravel::prelude::*;
@@ -320,14 +324,16 @@ Laravelは `InvalidInput` を [validation](validation.md#adding-errors-after-val
 ## Failures and expected outcomes
 
 <!-- Laravel handles errors differently depending on their HTTP status code: -->
-LaravelはHTTPステータスコードに応じてエラーを異なる方法で処理します。
+Laravel は HTTP ステータスコードに応じてエラーを異なる方法で処理します:
 
 <!--
-- **Failures** have a `5xx` server status, such as `500` or `503`. Laravel reports them by logging the error and passing it to your [reporters](#reporting-errors), and hides their internal message from users unless you raised the error with `abort_with`.
-- **Expected outcomes** have any non-`5xx` status, usually a `4xx` client status such as `404`, `403`, or `422`. Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
+- **Failures** have a `5xx` server status (`500` or `503`, for example). Laravel reports them by logging the error and passing it to your [reporters](#reporting-errors), and hides their internal message from users unless you raised the error with `abort_with`.
+- **Expected outcomes** have any non-`5xx` status, usually a `4xx` client status like `404`, `403`, or `422`. Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
+
+<a name="reporting-and-carrying-on"></a>
 -->
-- **障害**は `500` や `503` などの `5xx` サーバーステータスを持ちます。Laravelはエラーをログに記録して [reporters](#reporting-errors) に渡して報告し、`abort_with` で発生させた場合を除いて内部メッセージをユーザーから隠します。
-- **想定される結果**は `5xx` 以外のステータスで、通常は `404`、`403`、`422` などの `4xx` クライアントステータスです。Laravelはこれらを報告しません。JSONレスポンスにはエラーメッセージ、HTMLエラーページにはステータスが表示されます。
+- **障害**は `5xx` のサーバーステータス（たとえば `500` や `503`）を持ちます。Laravel はエラーをログに記録し、[reporters](#reporting-errors) に渡すことで報告します。また、`abort_with` でエラーを発生させた場合を除き、内部メッセージをユーザーに表示しません。
+- **想定される結果**は `5xx` 以外のステータスを持ち、通常は `404`、`403`、`422` などの `4xx` のクライアントステータスです。Laravel はこれらを報告しません。JSON レスポンスにはエラーメッセージが含まれ、HTML エラーページにはステータスが表示されます。
 
 <a name="reporting-and-carrying-on"></a>
 <!-- ### Reporting and carrying on -->
@@ -379,24 +385,24 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<View> {
 <!-- ## Error pages -->
 ## Error pages
 
-<!-- Requests that [want JSON](requests.md#content-negotiation), along with every request to a route in the `api` group, receive errors as JSON, such as `{ "message": "Not Found" }`. All other requests receive an HTML error page. -->
-JSONを要求する [want JSON](requests.md#content-negotiation) リクエストと、`api` グループのルートへのすべてのリクエストには、`{ "message": "Not Found" }` などのJSONエラーを返します。それ以外にはHTMLエラーページを返します。
+<!-- Requests that [want JSON](requests.md#content-negotiation), along with every request to a route in the `api` group, receive errors as JSON (`{ "message": "Not Found" }`). All other requests receive an HTML error page. -->
+[want JSON](requests.md#content-negotiation)リクエストと、`api` グループ内のルートへのすべてのリクエストは、エラーを JSON（`{ "message": "Not Found" }`）として受け取ります。それ以外のすべてのリクエストは HTML エラーページを受け取ります。
 
 <!-- In JSON responses, `"message"` comes from the error that set the status code, whether passed to `abort!` or `abort_with`, or defined with `#[error("...")]` on an error type that [derives `Status`](#errors-with-their-own-status): -->
-JSONレスポンスの `"message"` は、ステータスコードを設定したエラーから取得します。`abort!` や `abort_with` に渡した場合も、[derives `Status`](#errors-with-their-own-status) によってステータスを導出した型の `#[error("...")]` で定義した場合も同様です。
+JSON レスポンスの `"message"` は、ステータスコードを設定したエラーに由来します。そのエラーが `abort!` または `abort_with` に渡されたものでも、[derives `Status`](#errors-with-their-own-status)エラー型に `#[error("...")]` で定義されたものでも同様です:
 
 ```rust
 laravel::abort!(404, "That post doesn't exist.");
 ```
 
 <!-- For example, returning `BookingConflict` (`409`) produces `"This time slot is already booked"`, even if you attached internal context. A missing model produces `ModelNotFound`'s message naming the model and key, while server failures return `"Server Error"` unless debug mode is enabled or you used `abort_with`. -->
-たとえば、`BookingConflict`（`409`）を返すと、内部コンテキストがあっても `"This time slot is already booked"` になります。モデルが存在しない場合はモデル名とキーを含む `ModelNotFound` のメッセージを返し、サーバー障害ではデバッグモードが有効な場合や `abort_with` を使った場合を除き `"Server Error"` を返します。
+たとえば、`BookingConflict`（`409`）を返すと、内部コンテキストを付加していても `"This time slot is already booked"` が生成されます。モデルが見つからない場合は、モデル名とキーを示す `ModelNotFound` のメッセージが生成されます。一方、サーバー障害では、デバッグモードが有効になっている場合や `abort_with` を使用した場合を除き、`"Server Error"` が返されます。
 
-<!-- HTML error pages display the status code and reason phrase, such as `"404 Not Found"` or `"419 Page Expired"`, whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTMLエラーページはデバッグモードにかかわらず、`"404 Not Found"` や `"419 Page Expired"` などのステータスコードと理由句を表示します。`403` ページは、[policy's denial](authorization.md#denying-with-a-message) が拒否理由を説明できるよう、代わりにエラーメッセージを表示します。デバッグモードが有効な場合、サーバー障害にはデバッグページを表示します。
+<!-- HTML error pages display the status code and reason phrase (`"404 Not Found"` or `"419 Page Expired"`), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
+HTML エラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由句（`"404 Not Found"` または `"419 Page Expired"`）が表示されます。`403` ページには代わりにエラーメッセージが表示されるため、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できます。デバッグモードがオンの場合、サーバー障害では代わりにデバッグページが表示されます。
 
-<!-- To customize your error pages, create a [view](views.md) named after the status code, such as `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives `status` and `message`: -->
-エラーページをカスタマイズするには、`resources/views/errors/404.html` などステータスコード名の [view](views.md) を作ります。専用ビューがないステータス向けに、`errors/4xx.html`、`errors/5xx.html` のフォールバックビューも作れます。各ビューは `status` と `message` を受け取ります。
+<!-- To customize your error pages, create a [view](views.md) named after the status code, like `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives `status` and `message`: -->
+エラーページをカスタマイズするには、`resources/views/errors/404.html` のようにステータスコードにちなんだ名前の [view](views.md) を作成します。専用のビューがないステータス用に、`errors/4xx.html` と `errors/5xx.html` にフォールバックビューを作成することもできます。各ビューは `status` と `message` を受け取ります。
 
 ```html
 {% extends "layouts.app" %}
@@ -555,15 +561,24 @@ errors.dont_flash(["ssn", "card.number", "card.cvc"]);
 ### Inspecting errors
 
 <!-- Inside reporters, responders, and tests, you may inspect a `laravel::Error` with these methods: -->
-レポーター、レスポンダー、テストでは、次のメソッドで `laravel::Error` を調べられます。
+レポーター、レスポンダー、テスト内では、次のメソッドを使用して `laravel::Error` を調べることができます。
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `status()` | Its status code (for example, `StatusCode::PAYMENT_REQUIRED`). |
+| `is::<PaymentError>()` | Whether it's a `PaymentError`. |
+| `downcast_ref::<PaymentError>()` | The underlying `PaymentError`, if it is one. |
+| `chain()` | Its context messages, followed by the error and its causes. |
+| `location()` | Where it was created (for example, `src/http/handlers/orders.rs:42:31`). |
+-->
 | メソッド | 戻り値 |
 | --- | --- |
-| `status()` | `StatusCode::PAYMENT_REQUIRED` などのステータスコード。 |
+| `status()` | そのステータスコード（例：`StatusCode::PAYMENT_REQUIRED`）。 |
 | `is::<PaymentError>()` | `PaymentError` かどうか。 |
-| `downcast_ref::<PaymentError>()` | `PaymentError` であれば、その内部の値。 |
-| `chain()` | コンテキストメッセージ、それに続くエラーと原因。 |
-| `location()` | `src/http/handlers/orders.rs:42:31` などの生成位置。 |
+| `downcast_ref::<PaymentError>()` | 該当する場合は、基になる `PaymentError`。 |
+| `chain()` | コンテキストメッセージに続いて、エラーとその原因。 |
+| `location()` | 作成された場所（例：`src/http/handlers/orders.rs:42:31`）。 |
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->

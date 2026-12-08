@@ -36,10 +36,14 @@ Laravelのビューは [Jinja](https://jinja.palletsprojects.com) 構文で記�
 ```
 
 <!-- New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [HTMX](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md). -->
-新しいLaravelアプリケーションは、対話的なWebアプリケーションに最適な [Inertia](inertia.md) とReactでUIの大部分を構築します。ビューは、[HTMX](https://htmx.org) などのツールを使う場合を含め、サーバーでレンダリングするHTMLページが必要なときに役立ちます。また、Inertiaの [root view](inertia.md#the-root-view) やHTMLの [emails](mail.md) にも使います。
+新しいLaravelアプリケーションでは、UIの大部分を[Inertia](inertia.md)とReactで構築します。この組み合わせは、インタラクティブなWebアプリケーションに最適です。ビューは、サーバーでレンダリングされたHTMLページが必要な場合（[HTMX](https://htmx.org)のようなツールを使用する場合を含む）や、Inertiaの[root view](inertia.md#the-root-view)、HTMLの[emails](mail.md)にも引き続き役立ちます。
 
+<!--
 > [!NOTE]
-> ループ、レイアウト、フィルター、コンポーネントなど、テンプレート構文の詳細は [templates guide](templates.md) を参照してください。
+> Looking for details on template syntax like loops, layouts, filters, and components? Check out the [templates guide](templates.md).
+-->
+> [!NOTE]
+> ループ、レイアウト、フィルター、コンポーネントなどのテンプレート構文について詳しく知りたい場合は、[templates guide](templates.md)をご覧ください。
 
 <a name="creating-and-rendering-views"></a>
 <!-- ## Creating and rendering views -->
@@ -57,11 +61,11 @@ pub async fn show() -> View {
 }
 ```
 
-<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()` as in `view("about", ())`. -->
-第1引数はビュー名（`resources/views` 内のパスから `.html` 拡張子を除いたもの）、第2引数はテンプレートに渡すデータです。データが不要なビューには `view("about", ())` のように `()` を渡します。
+<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()`: `view("about", ())`. -->
+第1引数はビュー名（`resources/views`内のパスから拡張子`.html`を除いたもの）、第2引数はテンプレートに渡すデータです。データを必要としないビューには、`()`を渡します：`view("about", ())`。
 
 <!-- If a view doesn't exist or references a variable that wasn't passed to it, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page points directly to the template's file and line. -->
-ビューが存在しない場合や、渡されていない変数を参照した場合、Laravelは `500` エラーを返します。[debug mode](errors.md#debug-mode) では、エラーページに該当するテンプレートのファイルと行が示されます。
+ビューが存在しない場合、またはビューに渡されていない変数を参照している場合、Laravelは`500`エラーを返します。[debug mode](errors.md#debug-mode)では、エラーページがテンプレートのファイルと行を直接示します。
 
 <!-- For a static page that needs no handler logic or data of its own, register it directly with [`route.view("/about", "about")`](routing.md#view-and-inertia-routes). -->
 ハンドラーのロジックや独自のデータが不要な静的ページは、[`route.view("/about", "about")`](routing.md#view-and-inertia-routes) で直接登録できます。
@@ -77,8 +81,8 @@ pub async fn show() -> View {
 view("admin.profile", data! { name => "Taylor" })
 ```
 
-<!-- Templates reference other nested views using the same dot notation, such as `{% extends "layouts.app" %}`. -->
-テンプレートから入れ子になった別のビューを参照するときも、`{% extends "layouts.app" %}` のように同じドット記法を使います。
+<!-- Templates reference other nested views using the same dot notation, for example `{% extends "layouts.app" %}`. -->
+テンプレートでは、同じドット記法を使用して、ネストされた他のビューを参照します。例：`{% extends "layouts.app" %}`。
 
 <a name="determining-if-a-view-exists"></a>
 <!-- ### Determining if a view exists -->
@@ -154,8 +158,8 @@ pub async fn index() -> laravel::Result<View> {
 <!-- ### Sharing data with all views -->
 ### Sharing data with all views
 
-<!-- When every view in your application needs the same value, such as your support email address, share it globally inside `with_views` in `src/app.rs`: -->
-サポート用メールアドレスのように、アプリケーションのすべてのビューで同じ値を使う場合は、`src/app.rs` の `with_views` 内でグローバルに共有します。
+<!-- When every view in your application needs the same value, like your support email address, share it globally inside `with_views` in `src/app.rs`: -->
+サポート用メールアドレスなど、アプリケーション内のすべてのビューで同じ値が必要な場合は、`src/app.rs`の`with_views`内でその値をグローバルに共有します：
 
 ```rust
 use laravel::foundation::ApplicationBuilder;
@@ -171,10 +175,10 @@ pub fn configure() -> ApplicationBuilder {
 ```
 
 <!-- A package may share data with all views by calling `app.views().share(...)` inside its service provider's `register` method. -->
-パッケージはサービスプロバイダの `register` メソッド内で `app.views().share(...)` を呼び出すことで、すべてのビューとデータを共有できます。
+パッケージは、サービスプロバイダーの`register`メソッド内で`app.views().share(...)`を呼び出すことで、すべてのビューとデータを共有できます。
 
-<!-- For data that varies per request, such as the logged-in user, call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value: -->
-ログイン中のユーザーなど、リクエストごとに異なるデータは [middleware](middleware.md) 内で `laravel::view::share` を呼び出して共有します。そのリクエスト中にレンダリングされるビューだけが共有値を受け取ります。
+<!-- For data that varies per request (for example, the logged-in user), call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value: -->
+リクエストごとに異なるデータ（ログイン中のユーザーなど）については、[middleware](middleware.md)内で`laravel::view::share`を呼び出します。そのリクエスト中にレンダリングされるビューだけが、共有された値を受け取ります：
 
 ```rust
 use laravel::http::{Next, Request, Response, middleware};
@@ -217,15 +221,19 @@ pub async fn show(post: Post) -> View {
 <!-- `markdown::to_html` escapes any raw HTML inside the Markdown input, so this example is safe even for user-authored posts. -->
 `markdown::to_html` はMarkdown入力に含まれる生のHTMLをエスケープするため、この例はユーザーが書いた投稿にも安全です。
 
+<!--
 > [!WARNING]
-> 信頼できないユーザー入力は、エスケープやサニタイズを行わずに `Html::raw` に直接渡してはいけません。エスケープされていないHTMLは記述どおりにレンダリングされ、クロスサイトスクリプティング（XSS）攻撃を許すおそれがあります。
+> Never pass untrusted user input directly to `Html::raw` without escaping or sanitizing it first. Unescaped HTML is rendered as written and can allow cross-site scripting (XSS) attacks.
+-->
+> [!WARNING]
+> 信頼できないユーザー入力を、事前にエスケープまたはサニタイズせずに `Html::raw` に直接渡してはいけません。エスケープされていない HTML は記述されたとおりにレンダリングされるため、クロスサイトスクリプティング（XSS）攻撃を許す可能性があります。
 
 <a name="rendering-fragments"></a>
 <!-- ## Rendering fragments -->
 ## Rendering fragments
 
-<!-- Sometimes a request only needs one section of a page, such as updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block: -->
-ユーザーの入力中に検索結果一覧を更新するときなど、リクエストでページの一部分だけが必要な場合があります。別のテンプレートにマークアップを複製する代わりに、既存ビューの名前付きブロックを1つだけレンダリングできます。たとえば、このビューは一覧を `results` ブロックで囲んでいます。
+<!-- Sometimes a request only needs one section of a page, like updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block: -->
+ユーザーの入力に応じて検索結果のリストを更新する場合など、リクエストでページの一部分だけが必要になることがあります。別のテンプレートにマークアップを重複して記述する代わりに、既存のビューから名前付きブロックを1つだけレンダリングします。たとえば、次のビューではリストを `results` ブロックで囲んでいます。
 
 ```html
 <!-- resources/views/users/index.html -->
@@ -318,17 +326,17 @@ impl ServiceProvider for BillingServiceProvider {
 ```
 
 <!-- Package views are referenced with a `namespace::` prefix, so `billing::invoice` resolves to the package's `resources/views/invoice.html`. To override a package's view in your application, place your customized template at `resources/views/vendor/billing/invoice.html`, which Laravel checks before falling back to the package's embedded copy. -->
-パッケージのビューは `namespace::` 接頭辞で参照するため、`billing::invoice` はパッケージの `resources/views/invoice.html` に解決されます。アプリケーションでパッケージのビューを上書きするには、カスタマイズしたテンプレートを `resources/views/vendor/billing/invoice.html` に配置します。Laravelはパッケージに埋め込まれたコピーを使う前に、このファイルを確認します。
+パッケージのビューは `namespace::` プレフィックスを付けて参照するため、`billing::invoice` はパッケージの `resources/views/invoice.html` に解決されます。アプリケーションでパッケージのビューを上書きするには、カスタマイズしたテンプレートを `resources/views/vendor/billing/invoice.html` に配置します。Laravel は、パッケージに埋め込まれたコピーにフォールバックする前に、この場所を確認します。
 
-<!-- `namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views`, such as `views.namespace("mail", "resources/mail")` inside `with_views`. -->
-アプリケーションの一部のビューを `resources/views` の外に置く場合、`namespace` にはディレクトリパスも渡せます。たとえば、`with_views` 内で `views.namespace("mail", "resources/mail")` を使います。
+<!-- `namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views` (for example, `views.namespace("mail", "resources/mail")` inside `with_views`). -->
+アプリケーション独自のビューの一部を `resources/views` の外に置きたい場合、`namespace` にはディレクトリパスも指定できます（たとえば、`with_views` 内で `views.namespace("mail", "resources/mail")` を指定します）。
 
 <a name="other-template-engines"></a>
 <!-- ## Other template engines -->
 ## Other template engines
 
-<!-- Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension such as `.md`, implement `laravel::view::Engine` and register it in a service provider: -->
-Laravelは [MiniJinja](https://docs.rs/minijinja) で `.html` テンプレートをレンダリングします。`.md` など別の拡張子に対応するには、`laravel::view::Engine` を実装し、サービスプロバイダに登録します。
+<!-- Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension like `.md`, implement `laravel::view::Engine` and register it in a service provider: -->
+Laravel は [MiniJinja](https://docs.rs/minijinja) を使用して `.html` テンプレートをレンダリングします。`.md` などの別のファイル拡張子に対応するには、`laravel::view::Engine` を実装し、サービスプロバイダーに登録します。
 
 ```rust
 use laravel::container::Registrar;

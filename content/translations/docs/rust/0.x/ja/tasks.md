@@ -16,11 +16,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Requests often need to perform several independent operations, such as counting both users and orders for a dashboard. Running those operations concurrently makes the response only as slow as the slowest query rather than the sum of all of them. Other work, such as notifying a webhook after an order ships, doesn't need to delay the HTTP response at all. -->
-リクエストでは、ダッシュボードのユーザー数と注文数の集計など、独立した複数の処理が必要になることがよくあります。並行実行すると、応答時間は全クエリの合計ではなく、最も遅いクエリの時間で決まります。注文の発送後に Webhook へ通知する処理などは、HTTP レスポンスを遅らせる必要がありません。
+<!-- Requests often need to perform several independent operations, such as counting both users and orders for a dashboard. Running those operations concurrently makes the response only as slow as the slowest query rather than the sum of all of them. Other work, like notifying a webhook after an order ships, doesn't need to delay the HTTP response at all. -->
+リクエストでは、ダッシュボード用にユーザー数と注文数の両方を数えるなど、複数の独立した処理を実行する必要がよくあります。これらの処理を並行して実行すると、レスポンスにかかる時間はすべてのクエリの合計時間ではなく、最も遅いクエリの時間で済みます。注文の発送後に Webhook に通知するような処理では、HTTP レスポンスを遅らせる必要はまったくありません。
 
 <!-- The `laravel::task` module provides helpers for running work concurrently and in the background. Prefer these helpers over `tokio::spawn`: they propagate the application's context and tracing span into the spawned work so `resolve`, `config`, the HTTP client, and logging continue working as expected. -->
-`laravel::task` モジュールは、処理を並行実行したりバックグラウンドで実行したりするヘルパを提供します。`tokio::spawn` よりこれらを優先してください。生成した処理へアプリケーションコンテキストとトレーシングスパンを伝えるため、`resolve`、`config`、HTTP クライアント、ロギングが期待どおりに動作し続けます。
+`laravel::task` モジュールは、処理を並行して実行したり、バックグラウンドで実行したりするためのヘルパーを提供します。`tokio::spawn` よりもこれらのヘルパーを優先して使用してください。アプリケーションのコンテキストとトレーシングスパンを起動された処理に伝播するため、`resolve`、`config`、HTTP クライアント、ログ出力が引き続き期待どおりに動作します。
 
 <a name="concurrent-operations"></a>
 <!-- ## Running operations concurrently -->
@@ -72,8 +72,8 @@ pub async fn rates() -> laravel::Result<String> {
 <!-- ### Limiting concurrency -->
 ### Limiting concurrency
 
-<!-- Sometimes you have a list of items to process, such as fetching the GitHub profile of each organization on a user's account, and the upstream API limits how many requests you may send at once. Pass the collection, the maximum number of operations to run at the same time, and an async closure to `task::map`: -->
-ユーザーのアカウントに属する各組織の GitHub プロフィールを取得するなど、一覧の各項目を処理する場合、上流 API が同時リクエスト数を制限することがあります。コレクション、同時に実行する最大処理数、非同期クロージャを `task::map` に渡してください。
+<!-- Sometimes you have a list of items to process (for example, fetching the GitHub profile of each organization on a user's account) and the upstream API limits how many requests you may send at once. Pass the collection, the maximum number of operations to run at the same time, and an async closure to `task::map`: -->
+処理する項目のリストがあり（たとえば、ユーザーのアカウントにある各組織の GitHub プロフィールを取得する場合）、上流の API が同時に送信できるリクエスト数を制限していることがあります。コレクション、同時に実行する処理の最大数、非同期クロージャを `task::map` に渡してください。
 
 ```rust
 use laravel::http::client;
@@ -122,8 +122,8 @@ pub async fn rates() -> laravel::Result<String> {
 }
 ```
 
-<!-- If the operation does not finish in time, `timeout` cancels it and returns a `task::TimedOut` error, which Laravel renders as a `504 Gateway Timeout` response. Since the outer `Result` only fails on timeout, you can match on it to fall back cleanly, such as returning cached rates: -->
-時間内に終わらないと、`timeout` は処理をキャンセルして `task::TimedOut` エラーを返し、Laravel はこれを `504 Gateway Timeout` レスポンスとして描画します。外側の `Result` はタイムアウト時だけ失敗するため、これをパターンマッチして、キャッシュしたレートを返すなどのフォールバックを行えます。
+<!-- If the operation does not finish in time, `timeout` cancels it and returns a `task::TimedOut` error, which Laravel renders as a `504 Gateway Timeout` response. Since the outer `Result` only fails on timeout, you can match on it to fall back cleanly, for example by returning cached rates: -->
+処理が制限時間内に完了しない場合、`timeout` はその処理をキャンセルして `task::TimedOut` エラーを返し、Laravel はこれを `504 Gateway Timeout` レスポンスとして返します。外側の `Result` はタイムアウト時にのみ失敗するため、それに対してパターンマッチを行うことで、たとえばキャッシュされたレートを返すといったフォールバックを簡潔に実装できます。
 
 ```rust
 use laravel::cache;
@@ -180,14 +180,18 @@ pub async fn ship(Params(id): Params<u64>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- The future returns `laravel::Result<()>`, and Laravel [reports](errors.md#reporting-errors) any errors or panics as it does for handlers. Capture owned values such as IDs with `async move`, and avoid reading the request or session inside the task since it may outlive the HTTP response. `background` itself only returns an error if the application has already started shutting down, so propagate it with `?`. -->
-future は `laravel::Result<()>` を返し、Laravel はハンドラーと同様にエラーやパニックを [reports](errors.md#reporting-errors) します。`async move` で ID などの所有する値をキャプチャし、タスクが HTTP レスポンスより長く続く場合があるため、タスク内でリクエストやセッションを読まないでください。`background` 自体がエラーを返すのはアプリケーションが終了を開始済みの場合だけなので、`?` で伝播してください。
+<!-- The future returns `laravel::Result<()>`, and Laravel [reports](errors.md#reporting-errors) any errors or panics as it does for handlers. Capture owned values like IDs with `async move`, and avoid reading the request or session inside the task since it may outlive the HTTP response. `background` itself only returns an error if the application has already started shutting down, so propagate it with `?`. -->
+Future は `laravel::Result<()>` を返し、Laravel はハンドラーの場合と同様に、エラーやパニックを [reports](errors.md#reporting-errors) します。ID などの所有権を持つ値は `async move` でキャプチャしてください。また、タスクは HTTP レスポンスの後も存続する可能性があるため、タスク内でリクエストやセッションを読み取ることは避けてください。`background` 自体がエラーを返すのは、アプリケーションがすでにシャットダウンを開始している場合のみなので、`?` で伝播してください。
 
 <!-- During graceful shutdown, the server waits for in-flight background work to complete, up to `SERVER_SHUTDOWN_TIMEOUT`. Console commands also wait for background work before exiting, so you may use `task::background` inside [commands](console.md#background-work) and [scheduled](scheduling.md) callbacks as well. -->
-グレースフルシャットダウン時、サーバーは最大 `SERVER_SHUTDOWN_TIMEOUT` まで実行中のバックグラウンド処理を待ちます。コンソールコマンドも終了前に待機するため、[commands](console.md#background-work) や [scheduled](scheduling.md) コールバックでも `task::background` を使えます。
+グレースフルシャットダウン中、サーバーは実行中のバックグラウンド処理が完了するまで、最大 `SERVER_SHUTDOWN_TIMEOUT` 待機します。コンソールコマンドも終了前にバックグラウンド処理を待機するため、[commands](console.md#background-work) や [scheduled](scheduling.md) コールバック内でも `task::background` を使用できます。
 
+<!--
 > [!WARNING]
-> バックグラウンド処理は [queue](queues.md) の代わりにはなりません。失敗時の再試行はなく、プロセスが予期せず終了すると未完了の処理は失われます。カード決済や領収書の送信など確実な成功が必要な処理は、キュージョブとしてディスパッチしてください。
+> Background work is not a replacement for a [queue](queues.md). Tasks are not retried on failure and any unfinished work is lost if the process exits unexpectedly. For work that must succeed reliably, such as charging a card or sending a receipt, dispatch a queued job instead.
+-->
+> [!WARNING]
+> バックグラウンド処理は [queue](queues.md) の代わりにはなりません。タスクは失敗しても再試行されず、プロセスが予期せず終了すると、未完了の処理はすべて失われます。カードへの請求や領収書の送信など、確実に成功させる必要がある処理には、代わりにキューに入れるジョブをディスパッチしてください。
 
 <a name="spawned-tasks"></a>
 <!-- ## Spawned tasks -->
@@ -222,8 +226,8 @@ pub async fn show() -> laravel::Result<Json<serde_json::Value>> {
 <!-- ## Blocking work -->
 ## Blocking work
 
-<!-- CPU-intensive work or synchronous libraries (such as image resizing or building a large export) block their OS thread until finished, delaying other requests sharing that thread. Offload blocking code with `task::spawn_blocking`, which runs the closure on a dedicated blocking thread pool while preserving your application context and tracing span: -->
-CPU 負荷の高い処理や同期ライブラリ（画像リサイズや大規模エクスポートの作成など）は、完了まで OS スレッドをブロックし、同じスレッドを共有するほかのリクエストを遅らせます。`task::spawn_blocking` でブロッキングコードを移してください。アプリケーションコンテキストとトレーシングスパンを保ちつつ、専用のブロッキングスレッドプールでクロージャを実行します。
+<!-- CPU-intensive work or synchronous libraries (like image resizing or building a large export) block their OS thread until finished, delaying other requests sharing that thread. Offload blocking code with `task::spawn_blocking`, which runs the closure on a dedicated blocking thread pool while preserving your application context and tracing span: -->
+CPU 負荷の高い処理や同期ライブラリ（画像のリサイズや大規模なエクスポートの作成など）は、完了するまで実行先の OS スレッドをブロックし、そのスレッドを共有するほかのリクエストを遅延させます。`task::spawn_blocking` を使用してブロッキングコードを別のスレッドに移してください。アプリケーションのコンテキストとトレーシングスパンを保持しながら、ブロッキング処理専用のスレッドプールでクロージャを実行します。
 
 ```rust
 use laravel::task;
@@ -246,8 +250,8 @@ pub async fn export() -> laravel::Result<String> {
 <!-- ## Ticks -->
 ## Ticks
 
-<!-- Sometimes each process of your application maintains in-memory state, such as buffered view counts that you flush periodically instead of writing to the database on every request. A tick runs an async callback on a repeating interval inside each server process and each queue worker. Register ticks with `with_ticks` in `src/app.rs`: -->
-リクエストごとにデータベースへ書く代わりに閲覧数をバッファに蓄えて定期的に保存するなど、各プロセスがメモリ内の状態を保持する場合があります。ティックは各サーバープロセスとキューワーカー内で、一定間隔で非同期コールバックを実行します。`src/app.rs` の `with_ticks` で登録してください。
+<!-- Sometimes each process of your application maintains in-memory state, like buffered view counts that you flush periodically instead of writing to the database on every request. A tick runs an async callback on a repeating interval inside each server process and each queue worker. Register ticks with `with_ticks` in `src/app.rs`: -->
+アプリケーションの各プロセスが、リクエストごとにデータベースへ書き込む代わりに定期的にフラッシュする、バッファリングされた閲覧数のようなインメモリの状態を保持することがあります。tick は、各サーバープロセスと各キューワーカー内で、一定の間隔で非同期コールバックを実行します。`src/app.rs` 内で `with_ticks` を使って tick を登録します:
 
 ```rust
 use laravel::prelude::*;
@@ -274,13 +278,22 @@ Application::configure()
 <!-- Each interval starts after the previous tick finishes, so ticks never overlap. You may configure a tick with the following methods: -->
 各間隔は前のティックの終了後に始まるため、ティックが重複することはありません。次のメソッドで設定できます。
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `name("flush-view-counts")` | Names the tick for log output and [testing](#testing-ticks). |
+| `immediately()` | Runs the first tick as soon as the process starts instead of waiting one interval. |
+| `jitter(2.seconds())` | Randomizes each wait by up to the given duration so processes started together don't tick in lockstep. |
+| `run_on_shutdown()` | Runs the tick one final time during shutdown after in-flight requests or jobs finish, flushing any remaining buffered state. |
+| `when(\|host\| host.is_server())` | Runs the tick only in the processes the closure accepts. |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `name("flush-view-counts")` | ログ出力と [testing](#testing-ticks) 用の名前を付けます。 |
-| `immediately()` | 1 間隔待たず、プロセスの開始直後に最初のティックを実行します。 |
-| `jitter(2.seconds())` | 各待機時間を指定期間までランダム化し、同時に開始したプロセスが足並みをそろえて実行するのを防ぎます。 |
-| `run_on_shutdown()` | 終了時に実行中のリクエストやジョブが終わった後で最後に 1 回実行し、残ったバッファの状態を保存します。 |
-| `when(\|host\| host.is_server())` | クロージャが許可するプロセスでだけティックを実行します。 |
+| `name("flush-view-counts")` | ログ出力と[testing](#testing-ticks)で使用するティックの名前を設定します。 |
+| `immediately()` | 1回分の間隔を待つ代わりに、プロセスの起動直後に最初のティックを実行します。 |
+| `jitter(2.seconds())` | 各待機時間を指定された期間の範囲内でランダムに変化させ、同時に起動されたプロセスのティックが足並みをそろえて実行されないようにします。 |
+| `run_on_shutdown()` | シャットダウン時に、処理中のリクエストまたはジョブが完了した後、ティックを最後にもう一度実行し、バッファーに残っている状態をすべてフラッシュします。 |
+| `when(\|host\| host.is_server())` | クロージャが受け入れるプロセスでのみティックを実行します。 |
 
 <!-- Ticks run in the HTTP server (`serve`) and in every [queue worker](queues.md#running-the-worker) (`queue:work`). Other console commands, the scheduler, and tests do not run them automatically. -->
 ティックは HTTP サーバー（`serve`）とすべての [queue worker](queues.md#running-the-worker)（`queue:work`）で実行されます。ほかのコンソールコマンド、スケジューラー、テストでは自動実行されません。
@@ -315,11 +328,11 @@ Application::configure()
     })
 ```
 
-<!-- `Host::Server` represents the HTTP server, while `Host::Worker` represents a queue worker and carries the connection and queue names it processes. To run ticks inside your own [long-running console commands](console.md#long-running-commands), add `with_ticks` to `#[command]` (such as `#[command("feeds:watch", long_running, with_ticks)]`), which sets the host to `Host::Command` containing the command's name. -->
-`Host::Server` は HTTP サーバーを表し、`Host::Worker` はキューワーカーを表して処理する接続名とキュー名を持ちます。独自の [long-running console commands](console.md#long-running-commands) で実行するには、`#[command]` に `with_ticks` を追加してください（例 `#[command("feeds:watch", long_running, with_ticks)]`）。これによりホストはコマンド名を持つ `Host::Command` になります。
+<!-- `Host::Server` represents the HTTP server, while `Host::Worker` represents a queue worker and carries the connection and queue names it processes. To run ticks inside your own [long-running console commands](console.md#long-running-commands), add `with_ticks` to `#[command]` (for example, `#[command("feeds:watch", long_running, with_ticks)]`), which sets the host to `Host::Command` containing the command's name. -->
+`Host::Server` は HTTP サーバーを表し、`Host::Worker` はキューワーカーを表し、そのワーカーが処理する接続名とキュー名を保持します。独自の [long-running console commands](console.md#long-running-commands) 内でティックを実行するには、`#[command]` に `with_ticks` を追加します（例：`#[command("feeds:watch", long_running, with_ticks)]`）。これにより、ホストはコマンド名を含む `Host::Command` に設定されます。
 
-<!-- You may also inspect the current process host anywhere in your application, such as inside a job or service, by calling `foundation::host()`. It returns `None` in one-off console commands and tests: -->
-ジョブやサービス内など、アプリケーションのどこからでも `foundation::host()` で現在のプロセスホストを調べられます。単発のコンソールコマンドとテストでは `None` を返します。
+<!-- You may also inspect the current process host anywhere in your application (inside a job or service, for instance) by calling `foundation::host()`. It returns `None` in one-off console commands and tests: -->
+`foundation::host()` を呼び出すことで、アプリケーション内のどこからでも（たとえばジョブやサービス内から）現在のプロセスのホストを確認することもできます。単発のコンソールコマンドやテストでは `None` を返します：
 
 ```rust
 use laravel::foundation;
@@ -329,8 +342,12 @@ if foundation::host().is_some_and(|host| host.is_worker()) {
 }
 ```
 
+<!--
 > [!NOTE]
-> 各サーバープロセスとキューワーカーは、該当するティックを独立して実行します。全サーバーで 1 回だけ実行する処理や、毎日の特定時刻に実行する処理には [scheduler](scheduling.md) を使ってください。
+> Every server process and queue worker runs its matching ticks independently. For work that should run once across your entire fleet or at a specific time of day, use the [scheduler](scheduling.md) instead.
+-->
+> [!NOTE]
+> 各サーバープロセスとキューワーカーは、それぞれに一致するティックを独立して実行します。フリート全体で一度だけ、または一日の特定の時刻に実行すべき処理には、代わりに [scheduler](scheduling.md) を使用してください。
 
 <a name="testing-ticks"></a>
 <!-- ### Testing ticks -->

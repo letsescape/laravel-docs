@@ -26,21 +26,21 @@ As you work, a few paths appear that Git ignores: Cargo's build output in `targe
 
 | Path | What it holds |
 | --- | --- |
-| `Cargo.toml` | Your project's name, its dependencies, and the framework's [Cargo features](database.md#drivers), such as the database driver. |
-| `build.rs` | Rebuilds your application when you add a migration, because your migrations compile into the binary. |
-| `.env` | Your [environment configuration](configuration.md#environment-configuration), such as your database URL and encryption key. |
-| `package.json` | Your frontend dependencies and the npm scripts, such as `npm run dev`. |
-| `vite.config.ts` | Vite's configuration: its plugins, your frontend's entry point, and the formatting and lint rules that `npm run check` applies. |
-| `database/migrations/` | Your [migrations](migrations.md), one Rust file per change. |
-| `database/seeders/` | Your [seeders](seeding.md), which fill a database with rows. |
+| `Cargo.toml` | Your project's name, dependencies, and [Cargo features](database.md#drivers) (including the database driver). |
+| `build.rs` | Cargo build script that triggers a rebuild when new database migrations are added. |
+| `.env` | Your [environment configuration](configuration.md#environment-configuration), like your database URL and encryption key. |
+| `package.json` | Your frontend dependencies and npm scripts (for example, `npm run dev`). |
+| `vite.config.ts` | Vite's configuration, including plugins, your frontend entry point, and the formatting and lint rules applied by `npm run check`. |
+| `database/migrations/` | Your application's [database migrations](migrations.md). |
+| `database/seeders/` | Your application's [database seeders](seeding.md) for populating initial or test data. |
 | `src/` | Your application's [Rust code](#the-src-directory). |
-| `resources/` | Your [frontend's source](#the-resources-directory), such as page components and styles. |
-| `public/` | Files your application serves as they are, such as `favicon.ico` and the assets in `public/build/`. |
-| `storage/` | [Files your application writes](#the-storage-directory) as it runs, such as uploads and logs. |
+| `resources/` | Your [frontend source](#the-resources-directory), including page components, views, and styles. |
+| `public/` | Publicly served static assets, including `favicon.ico` and the compiled Vite bundle in `public/build/`. |
+| `storage/` | [Generated application files](#the-storage-directory) like uploads and logs. |
 | `bootstrap/ssr/` | The [server-side rendering](inertia.md#server-side-rendering) bundle that `npm run build:ssr` builds. |
 | `tests/` | Your [tests](#the-tests-directory). |
 
-You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests find your code by that name, as in `use app::models::User`.
+You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests import your code under that name (for example, `use app::models::User`).
 
 <a name="the-resources-directory"></a>
 ### The `resources` directory
@@ -58,7 +58,7 @@ The `resources` directory holds your frontend's source, which Vite builds into `
 <a name="the-storage-directory"></a>
 ### The `storage` directory
 
-The `storage` directory holds the files your application writes, and Git ignores what's inside. `storage/app/` is for files your application keeps, such as uploads or a SQLite database. The `public` [disk](filesystem.md) stores its files in `storage/app/public`, and Laravel [serves them](filesystem.md#the-public-disk) at `/storage`, so a user can download an avatar stored at `avatars/1.png` from `/storage/avatars/1.png`. The `local` disk keeps private files in `storage/app/private`.
+The `storage` directory holds the files your application writes, and Git ignores what's inside. `storage/app/` is for files your application keeps, like uploads or a SQLite database. The `public` [disk](filesystem.md) stores its files in `storage/app/public`, and Laravel [serves them](filesystem.md#the-public-disk) at `/storage`, so a user can download an avatar stored at `avatars/1.png` from `/storage/avatars/1.png`. The `local` disk keeps private files in `storage/app/private`.
 
 In production, you'll usually store uploads in object storage instead, so every server sees the same files and they survive a redeploy. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) works out of the box with no extra Cargo features, and you can also use any [S3-compatible disk](filesystem.md#s3-compatible-disks) by enabling Laravel's `s3` feature.
 
@@ -79,7 +79,7 @@ Most of your code lives in `src`, with a module for each kind of code, such as `
 
 `src/app.rs` configures your application. Its `configure` function registers your migrations, your packages' [service providers](packages.md#service-providers), your [authentication](authentication.md) guard, your route files, and your [middleware](middleware.md). You'll come back to it whenever you register something new.
 
-`src/main.rs` runs that configuration. With no arguments, it serves your application, and with a command name, such as `laravel migrate`, it runs that [console command](console.md).
+`src/main.rs` runs that configuration. With no arguments, it serves your application, and with a command name (like `laravel migrate`), it runs that [console command](console.md).
 
 `src/testing.rs` starts from the same `configure` function, so your tests run the application you ship. It calls `for_testing` to read `.env.testing` or `.env`, applies your test environment overrides, and enables `refresh_database`, which gives each test its own database. `#[laravel::test]` calls its `create` function, so add test-only overrides there, as [Configuring your tests](testing.md#configuring-your-tests) describes.
 
@@ -90,7 +90,7 @@ Most of your code lives in `src`, with a module for each kind of code, such as `
 
 The `src/routes` directory holds your route files. Most routes belong in `web.rs`, whose routes run with sessions, encrypted cookies, [CSRF protection](csrf.md), and Inertia. Routes in `api.rs` are stateless, and Laravel prefixes their URIs with `/api`, so the `/version` route in `api.rs` responds at `/api/version`. `channels.rs` decides who may subscribe to your private and presence [broadcast channels](broadcasting.md). [Routing](routing.md#the-default-route-files) covers the route files in detail.
 
-Routes point at [handlers](handlers.md), the async functions in `src/http/handlers` that turn a request into a response. Give each resource its own module, such as `handlers::posts` for the routes that list, show, and store posts. `src/http/middleware` holds your [middleware](middleware.md), including `HandleInertiaRequests`, which [shares data](inertia.md#shared-data) with every page, and an example `#[middleware]` function you may replace.
+Routes point at [handlers](handlers.md), the async functions in `src/http/handlers` that turn a request into a response. Give each resource its own module, for example `handlers::posts` for the routes that list, show, and store posts. `src/http/middleware` holds your [middleware](middleware.md), including `HandleInertiaRequests`, which [shares data](inertia.md#shared-data) with every page, and an example `#[middleware]` function you may replace.
 
 <a name="models"></a>
 ### Models
@@ -100,7 +100,7 @@ The `src/models` directory holds your [models](models.md). A model is a struct t
 <a name="config-files"></a>
 ### Configuration files
 
-The `src/config` directory holds your [configuration files](configuration.md#config-files). Most settings come from your `.env` file, so a new application only has three: `database.rs` for your database connections, `cors.rs` for [cross-origin requests](routing.md#cors), and `services.rs` for [your own sections](configuration.md#your-own-config-sections), such as your Sentry DSN. When you need to change something environment variables can't express, such as adding a cache store, you add a file here.
+The `src/config` directory holds your [configuration files](configuration.md#config-files). Most settings come from your `.env` file, so a new application only has three: `database.rs` for your database connections, `cors.rs` for [cross-origin requests](routing.md#cors), and `services.rs` for [your own sections](configuration.md#your-own-config-sections), like your Sentry DSN. When you need to change something environment variables can't express (for example, adding a cache store), you add a file here.
 
 <a name="console-commands-and-the-schedule"></a>
 ### Console commands and the schedule
@@ -112,7 +112,7 @@ Your application starts with an example `inspire` command in `inspire.rs`, which
 <a name="events-and-listeners"></a>
 ### Events and listeners
 
-The `src/events` directory holds your [events](events.md), the structs that describe something your application did, such as `UserRegistered`. The `src/listeners` directory holds the `#[listener]` functions that respond to them. For example, a `send_welcome_email` listener might email each new user. Your application starts with one of each, `ExampleEvent` and `handle_example`, to show their shape.
+The `src/events` directory holds your [events](events.md), the structs that describe something your application did (like `UserRegistered`). The `src/listeners` directory holds the `#[listener]` functions that respond to them. For example, a `send_welcome_email` listener might email each new user. Your application starts with one of each, `ExampleEvent` and `handle_example`, to show their shape.
 
 <a name="adding-your-own-modules"></a>
 ### Adding your own modules

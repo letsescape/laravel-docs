@@ -97,7 +97,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 }
 ```
 
-The trait's other methods customize the [root view](#using-another-root-view) and [asset version](#asset-versioning), and `configure` adjusts settings such as [history encryption](#history-encryption).
+The trait's other methods customize the [root view](#using-another-root-view) and [asset version](#asset-versioning), and `configure` adjusts settings like [history encryption](#history-encryption).
 
 New applications register `HandleInertiaRequests` on the `web` [middleware group](middleware.md#middleware-groups) in `src/app.rs`:
 
@@ -109,7 +109,7 @@ New applications register `HandleInertiaRequests` on the `web` [middleware group
 })
 ```
 
-Inertia works only on routes that run `HandleInertiaRequests`. Calling `inertia::render` on a route outside the `web` group, such as an `api` route, returns a server error.
+Inertia works only on routes that run `HandleInertiaRequests`. Calling `inertia::render` on a route outside the `web` group (an `api` route, for example) returns a server error.
 
 <a name="the-root-view"></a>
 ## The root view
@@ -185,7 +185,7 @@ If a page needs no props beyond your [shared data](#shared-data), pass `()` as t
 <a name="props"></a>
 ### Props
 
-Build props with the `props!` macro, which works like `data!` for views. It accepts local variables by name as well as `name => value` pairs. Quote keys that aren't valid Rust identifiers, such as dot-notation paths for nested props:
+Build props with the `props!` macro, which works like `data!` for views. It accepts local variables by name as well as `name => value` pairs. Quote keys that aren't valid Rust identifiers, like dot-notation paths for nested props:
 
 ```rust
 inertia::render(
@@ -210,7 +210,7 @@ inertia::render("Users/Show", props! {
 })
 ```
 
-A prop inside a false `if` block is omitted completely rather than sent as `null` (unlike an `Option::None` value). If a conditional expression returns a prop helper such as `inertia::once` on one branch and `null` on the other, use `inertia::null()` so both branches have the same `Prop` type:
+A prop inside a false `if` block is omitted completely rather than sent as `null` (unlike an `Option::None` value). If a conditional expression returns a prop helper like `inertia::once` on one branch and `null` on the other, use `inertia::null()` so both branches have the same `Prop` type:
 
 ```rust
 inertia::render("Users/Show", props! {
@@ -258,7 +258,7 @@ pub async fn show(user: User) -> Page {
 }
 ```
 
-Because prop callbacks run after your handler returns, they can't borrow local variables from the handler. Capture owned values with `async move`, copying or cloning anything the handler also needs (such as `user_id` above).
+Because prop callbacks run after your handler returns, they can't borrow local variables from the handler. Capture owned values with `async move`, copying or cloning anything the handler also needs (like `user_id` above).
 
 On the frontend, wrap the deferred content in Inertia's `<Deferred>` component and pass a `fallback` element to display while the prop is loading:
 
@@ -298,7 +298,7 @@ posts => inertia::defer(async move || {
 <a name="load-when-visible"></a>
 ### Load when visible
 
-Sometimes a section further down the page, such as comments or related items, doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia::optional` on the server with Inertia's `<WhenVisible>` component on the frontend:
+Sometimes a section further down the page (comments or related items, for example) doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia::optional` on the server with Inertia's `<WhenVisible>` component on the frontend:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -340,19 +340,19 @@ export default function Show({ post, comments }: { post: Post; comments?: Commen
 }
 ```
 
-You may pass a pixel `buffer` prop, such as `buffer={500}`, to start loading the data before the user scrolls all the way to the element.
+You may pass a pixel `buffer` prop (`buffer={500}`, for example) to start loading the data before the user scrolls all the way to the element.
 
 <a name="lazy-deferred-and-other-props"></a>
 ### Lazy and other props
 
-Beyond deferred props, Inertia provides prop helpers that control when each prop is evaluated and how the client updates it during partial reloads (such as `router.reload({ only: ['posts'] })` when a user changes a filter):
+Beyond deferred props, Inertia provides prop helpers that control when each prop is evaluated and how the client updates it during partial reloads (for example, `router.reload({ only: ['posts'] })` when a user changes a filter):
 
 | Prop | Behavior |
 | --- | --- |
 | `inertia::lazy(async \|\| { .. })` | Evaluated only when the prop is included in the response. |
 | `inertia::optional(..)` | Sent only when a partial reload explicitly requests it. |
 | `inertia::always(value)` | Included in every response, even partial reloads that didn't ask for it. |
-| `inertia::merge(value)` | Appended to the existing prop value on the client, such as in "load more" lists. |
+| `inertia::merge(value)` | Appended to the existing prop value on the client, useful for "load more" lists. |
 | `inertia::once(..)` | Resolved once and cached on the client. Chain `.until(7.days())` to expire it after a span of time, or `.fresh_if(cond)` to force a refresh conditionally. |
 | `inertia::scroll_with(async \|\| { .. })` | Wraps a [paginator](pagination.md#infinite-scroll) for Inertia's `<InfiniteScroll>` component (`inertia::scroll(paginator)` wraps one you already fetched). |
 
@@ -361,7 +361,7 @@ You may chain `.when(condition, |prop| ..)` on any prop to apply modifiers condi
 <a name="shared-data"></a>
 ## Shared data
 
-Some data belongs on every page, such as the logged-in user shown in your navigation bar. Rather than passing it from every handler, return it from `HandleInertiaRequests::share` so every page receives it alongside its own props. Because `share` is async and returns `laravel::Result`, it may query the database and use `?`. Keep shared data lean, since every Inertia response carries it.
+Some data belongs on every page, like the logged-in user shown in your navigation bar. Rather than passing it from every handler, return it from `HandleInertiaRequests::share` so every page receives it alongside its own props. Because `share` is async and returns `laravel::Result`, it may query the database and use `?`. Keep shared data lean, since every Inertia response carries it.
 
 To share the logged-in user, call [`request.user()`](authentication.md#retrieving-the-logged-in-user). Pages receive `null` for guests:
 
@@ -383,7 +383,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 }
 ```
 
-`share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler (such as a shopping cart count stored in the session), wrap it in [`inertia::lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders after your handler returns. Because a lazy callback can't borrow `request`, clone the `Session` handle (which shares the request's session data) and move it into the closure:
+`share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler (a shopping cart count stored in the session, for example), wrap it in [`inertia::lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders after your handler returns. Because a lazy callback can't borrow `request`, clone the `Session` handle (which shares the request's session data) and move it into the closure:
 
 ```rust
 async fn share(&self, request: &Request) -> laravel::Result<Props> {
@@ -420,7 +420,7 @@ export default function Navigation() {
 }
 ```
 
-When a link uses a method other than `GET` (such as `POST` or `DELETE`), pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag.
+When a link uses a method other than `GET` (`POST` or `DELETE`, for example), pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag.
 
 <a name="prefetching"></a>
 ### Prefetching
@@ -480,7 +480,7 @@ export default function CreatePost() {
 }
 ```
 
-When you need programmatic control over form state, such as modifying fields dynamically or resetting values after submission, use the `useForm` hook instead:
+When you need programmatic control over form state (modifying fields dynamically or resetting values after submission), use the `useForm` hook instead:
 
 ```tsx
 import { useForm } from "@inertiajs/react";
@@ -560,7 +560,7 @@ If validation fails, Laravel redirects back automatically and populates `errors`
 
 Validate form submissions using [typed validation](validation.md) with `Valid<T>` or `request.validate::<T>().await?`. When validation fails, Laravel redirects back automatically and populates the page's `errors` prop so Inertia's form helpers display each field's error.
 
-If your handler detects an error that validation rules didn't catch, such as a name that is already taken, return it with `invalid!`, which redirects back and populates the `errors` prop automatically:
+If your handler detects an error that validation rules didn't catch, like a name that is already taken, return it with `invalid!`, which redirects back and populates the `errors` prop automatically:
 
 ```rust
 use laravel::validation::invalid;
@@ -627,7 +627,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
 Redirect from Inertia handlers using [`Redirect`](responses.md#redirects) as usual. After a `PUT`, `PATCH`, or `DELETE` request, Laravel automatically converts `302` redirects into `303` so the browser follows the redirect with a `GET` request.
 
-Because an Inertia XHR visit can't follow a redirect to another domain, return `inertia::location` when redirecting to an external URL (such as a Stripe checkout page) or when you want to force a full page reload:
+Because an Inertia XHR visit can't follow a redirect to another domain, return `inertia::location` when redirecting to an external URL (like a Stripe checkout page) or when you want to force a full page reload:
 
 ```rust
 use laravel::inertia::{self, HttpResponse};
@@ -810,7 +810,7 @@ On routes that run `HandleInertiaRequests`, this component replaces HTML [error 
 <a name="rendering-an-error-as-a-page"></a>
 ### Rendering an error as a page
 
-To render a specific error type with a dedicated Inertia page, such as a declined-card page with a link to update billing details, register an error [renderer](errors.md#rendering-errors) in `src/app.rs` and render the page through `request.inertia()`:
+To render a specific error type with a dedicated Inertia page (a declined-card page with a link to update billing details, for example), register an error [renderer](errors.md#rendering-errors) in `src/app.rs` and render the page through `request.inertia()`:
 
 ```rust
 use laravel::inertia::props;
@@ -968,7 +968,7 @@ async fn the_user_page_shows_the_user(app: Application) {
 }
 ```
 
-Prop paths support "dot" notation, such as `user.name` or `users.0.name`. Calling `component(...)` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test.
+Prop paths support "dot" notation, like `user.name` or `users.0.name`. Calling `component(...)` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test.
 
 | Assertion | Asserts |
 | --- | --- |
@@ -976,7 +976,7 @@ Prop paths support "dot" notation, such as `user.name` or `users.0.name`. Callin
 | `has(path)`, `missing(path)` | That a prop exists, or doesn't. |
 | `has_any(&[..])` | That at least one of the listed props exists. |
 | `equals(path, value)` | A prop's value (objects match regardless of key order). |
-| `satisfies(path, \|value: T\| ..)` | That a prop deserializes as `T` and satisfies the closure, such as `\|views: u64\| views > 10`. |
+| `satisfies(path, \|value: T\| ..)` | That a prop deserializes as `T` and satisfies the closure (for example, `\|views: u64\| views > 10`). |
 | `contains(path, item)` | That a list item or object value equals `item` in full. For partial checks, use `satisfies`. |
 | `has_count(path, count)`, `has_count_in(path, 1..=3)` | How many items a list or object prop contains. |
 | `deferred(group, &[..])` | The props deferred in a group. |

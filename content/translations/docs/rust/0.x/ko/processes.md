@@ -26,8 +26,8 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Laravel's `laravel::process` module provides an expressive API for invoking external processes (such as `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries. -->
-Laravel의 `laravel::process` 모듈은 애플리케이션에서 `ffmpeg`나 `git` 같은 외부 프로세스를 호출하는 표현력 있는 API를 제공합니다. stdout, stderr, 종료 코드를 캡처하고 시간 제한을 적용하며, 호출한 요청이 취소되면 자식 프로세스를 종료합니다. 테스트에서는 외부 명령어를 가짜로 대체할 수 있으므로 테스트 모음이 설치된 바이너리에 의존하지 않습니다.
+<!-- Laravel's `laravel::process` module provides an expressive API for invoking external processes (like `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries. -->
+Laravel의 `laravel::process` 모듈은 애플리케이션에서 외부 프로세스(예: `ffmpeg` 또는 `git`)를 호출할 수 있는 표현력 있는 API를 제공합니다. stdout, stderr, 종료 코드를 캡처하고, 시간 제한을 적용하며, 호출한 요청이 취소되면 자식 프로세스를 종료합니다. 또한 테스트에서 외부 명령을 가짜로 대체할 수 있어 테스트 스위트가 설치된 바이너리에 전혀 의존하지 않습니다.
 
 <a name="running-processes"></a>
 <!-- ## Running processes -->
@@ -60,8 +60,8 @@ result.see_in_output("Merge");
 result.see_in_error_output("warning");
 ```
 
-<!-- For programs that output binary data such as images, read raw bytes with `output_bytes()` and `error_output_bytes()`. -->
-이미지 같은 바이너리 데이터를 출력하는 프로그램에는 `output_bytes()`와 `error_output_bytes()`로 원시 바이트를 읽으세요.
+<!-- For programs that output binary data, like images, read raw bytes with `output_bytes()` and `error_output_bytes()`. -->
+이미지와 같은 바이너리 데이터를 출력하는 프로그램의 경우, `output_bytes()`과 `error_output_bytes()`로 원시 바이트를 읽으세요.
 
 <a name="failed-processes"></a>
 <!-- ### Failed processes -->
@@ -77,10 +77,10 @@ let result = process::run(["git", "pull"]).await?.ensure_successful()?;
 ```
 
 <!-- `ProcessFailed` includes the command, exit code, and trailing output in its message so failures are clear in logs. Returning it from a handler produces a `500` response; inspect it directly with `error.is::<ProcessFailed>()`. -->
-`ProcessFailed` 메시지에는 명령어, 종료 코드, 출력의 끝부분이 포함되므로 로그에서 실패를 명확히 확인할 수 있습니다. 핸들러에서 이를 반환하면 `500` 응답이 생성됩니다. `error.is::<ProcessFailed>()`로 직접 확인할 수 있습니다.
+`ProcessFailed`는 로그에서 실패 원인을 명확히 알 수 있도록 메시지에 명령, 종료 코드, 출력의 마지막 부분을 포함합니다. 핸들러에서 이를 반환하면 `500` 응답이 생성됩니다. `error.is::<ProcessFailed>()`로 직접 확인하세요.
 
-<!-- `run` itself returns an error when the binary cannot be started (such as an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures: -->
-바이너리를 시작할 수 없거나 프로세스가 [times out](#timeouts)될 때(`ProcessTimedOut`)는 `run` 자체가 오류를 반환합니다. 예를 들어 프로그램이 설치되지 않았으면 `ErrorKind::NotFound`인 `io::Error`가 발생합니다. 반환된 `laravel::Error`를 `downcast_ref`로 검사해 특정 실패를 처리할 수 있습니다.
+<!-- `run` itself returns an error when the binary cannot be started (for example, an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures: -->
+`run` 자체는 바이너리를 시작할 수 없을 때(예를 들어, 프로그램이 설치되어 있지 않아 `ErrorKind::NotFound`를 포함한 `io::Error`가 발생할 때) 또는 프로세스가 [times out](#timeouts)일 때(`ProcessTimedOut`) 오류를 반환합니다. 특정 실패를 처리하려면 반환된 `laravel::Error`를 `downcast_ref`로 확인할 수 있습니다:
 
 ```rust
 use std::io;
@@ -118,8 +118,8 @@ match process::run(["ffmpeg", "-i", "clip.mp4", "thumb.jpg"]).await {
 <!-- ### Shell commands -->
 ### Shell commands
 
-<!-- When you need shell features such as pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows): -->
-파이프, 리다이렉션, 글로브 같은 쉘 기능이 필요하면 `Process::shell`을 사용하세요. Unix에서는 `sh -c`, Windows에서는 `cmd /C`를 사용합니다.
+<!-- When you need shell features like pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows): -->
+파이프, 리디렉션, 글로브와 같은 셸 기능이 필요할 때는 `Process::shell`를 사용하세요(Unix에서는 `sh -c`, Windows에서는 `cmd /C`):
 
 ```rust
 use laravel::process::Process;
@@ -129,8 +129,12 @@ let result = Process::shell("cat storage/logs/*.log | grep -c ERROR")
     .await?;
 ```
 
+<!--
 > [!WARNING]
-> 신뢰할 수 없는 입력을 쉘 명령어에 절대 삽입하지 마세요. `Process::shell(format!("convert {name} thumbnail.png"))`는 명령어 주입을 허용합니다. 대신 사용자 입력을 `Process::new`의 개별 인수로 전달하면 쉘이 해석하지 않습니다.
+> Never interpolate untrusted input into a shell command. `Process::shell(format!("convert {name} thumbnail.png"))` allows command injection. Pass user input as separate arguments to `Process::new` instead, where it is never interpreted by a shell.
+-->
+> [!WARNING]
+> 신뢰할 수 없는 입력을 셸 명령에 절대 보간하지 마세요. `Process::shell(format!("convert {name} thumbnail.png"))`는 명령 주입을 허용합니다. 대신 사용자 입력을 `Process::new`에 별도의 인수로 전달하세요. 이렇게 전달된 입력은 셸에서 절대 해석되지 않습니다.
 
 <a name="process-options"></a>
 <!-- ## Process options -->
@@ -243,8 +247,8 @@ let result = Process::new(["wc", "-l"])
 <!-- ## Reading output while a process runs -->
 ## Reading output while a process runs
 
-<!-- For long-running builds or imports (such as inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive: -->
-[console command](console.md) 안에서 실행하는 빌드나 가져오기처럼 오래 걸리는 작업에서는 `on_output`에 콜백을 전달하면 stdout과 stderr 청크가 도착하는 즉시 받을 수 있습니다.
+<!-- For long-running builds or imports (for example, inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive: -->
+오래 실행되는 빌드나 가져오기 작업의 경우(예: [console command](console.md) 내부에서), `on_output`에 콜백을 전달하면 stdout과 stderr 청크를 도착하는 대로 받을 수 있습니다:
 
 ```rust
 use laravel::process::{OutputKind, Process};
@@ -524,8 +528,8 @@ processes
 processes.assert_nothing_ran();
 ```
 
-<!-- `Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces, such as `convert 'my photo.png' thumbnail.png`, compare `program()` and `arguments()` directly when checking exact argument lists: -->
-`Invocation`은 `command`, `program`, `arguments`, `path`, `timeout`, `env`, `input`을 제공합니다. 명령어 문자열은 `convert 'my photo.png' thumbnail.png`처럼 공백을 포함한 인수를 따옴표로 감싸므로, 정확한 인수 목록을 확인할 때는 `program()`과 `arguments()`를 직접 비교하세요.
+<!-- `Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces (like `convert 'my photo.png' thumbnail.png`), compare `program()` and `arguments()` directly when checking exact argument lists: -->
+`Invocation`는 `command`, `program`, `arguments`, `path`, `timeout`, `env`, `input`를 제공합니다. 명령 문자열에서는 공백이 포함된 인수(예: `convert 'my photo.png' thumbnail.png`)를 따옴표로 감싸므로, 정확한 인수 목록을 확인할 때는 `program()`와 `arguments()`를 직접 비교하세요:
 
 ```rust
 processes.assert_ran_where(|process| {

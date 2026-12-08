@@ -69,10 +69,10 @@ let posts = Post::search(terms)
 ```
 
 <!-- By default, Laravel uses the `database` engine, which runs each search directly against the model's table using `LIKE` conditions and your database's full-text indexes. Because it requires no extra service and no separate copy of your data, it's a great place to get started. -->
-Laravel은 기본적으로 `database` 엔진을 사용합니다. 이 엔진은 `LIKE` 조건과 데이터베이스의 전문 검색 인덱스를 사용해 모델의 테이블에서 직접 각 검색을 실행합니다. 추가 서비스나 별도의 데이터 사본이 필요하지 않으므로 처음 시작하기에 적합합니다.
+기본적으로 Laravel은 `database` 엔진을 사용하며, 이 엔진은 `LIKE` 조건과 데이터베이스의 전문 검색 인덱스를 사용하여 모델의 테이블에서 직접 각 검색을 실행합니다. 추가 서비스나 별도의 데이터 사본이 필요하지 않으므로 처음 시작하기에 좋습니다.
 
-<!-- When your application outgrows database search, such as when readers expect typo tolerance or a table holds millions of rows, you may switch to [Meilisearch](#meilisearch), [Typesense](#typesense), or [Turbopuffer](#turbopuffer) by changing your environment variables. These services keep a dedicated index of your searchable rows, and Laravel keeps that index [in sync](#keeping-the-index-in-sync) when your models change. Your model definitions and search queries stay the same across engines. -->
-독자가 오타 허용 기능을 기대하거나 테이블에 수백만 개의 행이 쌓이는 등 데이터베이스 검색만으로 애플리케이션의 요구를 충족하기 어려워지면 환경 변수를 변경해 [Meilisearch](#meilisearch), [Typesense](#typesense), [Turbopuffer](#turbopuffer)로 전환할 수 있습니다. 이 서비스들은 검색 가능한 행의 전용 인덱스를 유지하며, Laravel은 모델이 변경될 때 인덱스를 동기화합니다([in sync](#keeping-the-index-in-sync)). 모델 정의와 검색 쿼리는 엔진에 관계없이 동일하게 유지됩니다.
+<!-- When your application outgrows database search (for example, when readers expect typo tolerance or a table holds millions of rows), you may switch to [Meilisearch](#meilisearch), [Typesense](#typesense), or [Turbopuffer](#turbopuffer) by changing your environment variables. These services keep a dedicated index of your searchable rows, and Laravel keeps that index [in sync](#keeping-the-index-in-sync) when your models change. Your model definitions and search queries stay the same across engines. -->
+애플리케이션이 데이터베이스 검색만으로 감당하기 어려운 규모가 되면(예를 들어, 독자가 오타 허용을 기대하거나 테이블에 수백만 개의 행이 있는 경우), 환경 변수를 변경하여 [Meilisearch](#meilisearch), [Typesense](#typesense) 또는 [Turbopuffer](#turbopuffer)로 전환할 수 있습니다. 이러한 서비스는 검색 가능한 행의 전용 인덱스를 유지하며, Laravel은 모델이 변경될 때 해당 인덱스를 [in sync](#keeping-the-index-in-sync) 상태로 유지합니다. 모델 정의와 검색 쿼리는 엔진에 관계없이 동일하게 유지됩니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -89,21 +89,28 @@ laravel-rust = { version = "1", features = ["database-postgres", "search"] }
 <!-- Laravel reads your search settings from environment variables. The defaults work for most applications: -->
 Laravel은 환경 변수에서 검색 설정을 읽습니다. 기본값은 대부분의 애플리케이션에 적합합니다:
 
-| 변수 | 기본값 | 동작 |
+<!--
+| Variable | Default | What it does |
 | --- | --- | --- |
-| `SEARCH_ENGINE` | `database` | 검색 엔진을 `database`, `meilisearch`, `typesense`, `turbopuffer`, `discard` 중에서 선택합니다. |
-| `SEARCH_QUEUE` | `false` | 요청 처리 중이 아닌 큐에 등록한 잡([queued job](#queueing-syncs))에서 인덱스 동기화를 실행합니다. |
-| `SEARCH_PREFIX` | 접두사 없음 | 모든 인덱스 이름과 동기화 잠금 키 앞에 `staging_` 같은 문자열을 붙여, 검색 서비스나 캐시를 공유하는 애플리케이션끼리 충돌하지 않게 합니다. |
+| `SEARCH_ENGINE` | `database` | Selects the search engine: `database`, `meilisearch`, `typesense`, `turbopuffer`, or `discard`. |
+| `SEARCH_QUEUE` | `false` | Runs index syncs from a [queued job](#queueing-syncs) instead of during the request. |
+| `SEARCH_PREFIX` | No prefix | Prepends text (like `staging_`) to every index name and sync lock key so applications that share a search service or cache don't collide. |
+-->
+| 변수 | 기본값 | 기능 |
+| --- | --- | --- |
+| `SEARCH_ENGINE` | `database` | 검색 엔진을 선택합니다: `database`, `meilisearch`, `typesense`, `turbopuffer` 또는 `discard`. |
+| `SEARCH_QUEUE` | `false` | 요청 중에 실행하는 대신 [queued job](#queueing-syncs)에서 인덱스 동기화를 실행합니다. |
+| `SEARCH_PREFIX` | 접두사 없음 | 모든 인덱스 이름과 동기화 잠금 키 앞에 텍스트(예: `staging_`)를 추가하여 검색 서비스나 캐시를 공유하는 애플리케이션 간에 충돌이 발생하지 않도록 합니다. |
 
 <a name="search-engines"></a>
 <!-- ### Search engines -->
 ### Search engines
 
-<!-- The `database` engine searches PostgreSQL, MySQL, MariaDB, and SQLite directly and needs no extra environment variables. When you want to disable indexing and searching, such as on a staging server that shares production's database, set `SEARCH_ENGINE=discard`. The `discard` engine stores nothing, finds nothing, and never calls your [embedder](#embedding-your-models). -->
-`database` 엔진은 PostgreSQL, MySQL, MariaDB, SQLite를 직접 검색하며 추가 환경 변수가 필요하지 않습니다. 운영 데이터베이스를 공유하는 스테이징 서버처럼 인덱싱과 검색을 비활성화하려면 `SEARCH_ENGINE=discard`를 설정하세요. `discard` 엔진은 아무것도 저장하거나 찾지 않으며, [embedder](#embedding-your-models)를 호출하지도 않습니다.
+<!-- The `database` engine searches PostgreSQL, MySQL, MariaDB, and SQLite directly and needs no extra environment variables. When you want to disable indexing and searching (for example, on a staging server that shares production's database), set `SEARCH_ENGINE=discard`. The `discard` engine stores nothing, finds nothing, and never calls your [embedder](#embedding-your-models). -->
+`database` 엔진은 PostgreSQL, MySQL, MariaDB, SQLite를 직접 검색하며 추가 환경 변수가 필요하지 않습니다. 인덱싱과 검색을 비활성화하려면(예를 들어 프로덕션 데이터베이스를 공유하는 스테이징 서버에서) `SEARCH_ENGINE=discard`을 설정하세요. `discard` 엔진은 아무것도 저장하지 않고, 아무것도 찾지 않으며, [embedder](#embedding-your-models)를 절대 호출하지 않습니다.
 
 <!-- To use a dedicated search service, set `SEARCH_ENGINE` along with that service's credentials in your `.env` file. -->
-전용 검색 서비스를 사용하려면 `.env` 파일에 `SEARCH_ENGINE`과 해당 서비스의 자격 증명을 설정하세요.
+전용 검색 서비스를 사용하려면 `.env` 파일에 해당 서비스의 자격 증명과 함께 `SEARCH_ENGINE`을 설정하세요.
 
 <a name="meilisearch"></a>
 <!-- #### Meilisearch -->
@@ -188,10 +195,10 @@ laravel search:index Post
 ```
 
 <!-- Searching an index that doesn't exist yet returns empty results (and `null` for `raw`) rather than failing, so pages keep working before your first import. If searches on a new server find nothing at all, check that `SEARCH_PREFIX` matches the prefix used when creating the indexes. -->
-아직 존재하지 않는 인덱스를 검색하면 실패하지 않고 빈 결과(`raw`는 `null`)를 반환하므로, 처음 데이터를 가져오기 전에도 페이지는 계속 작동합니다. 새 서버에서 검색 결과가 전혀 나오지 않으면 `SEARCH_PREFIX`가 인덱스 생성 시 사용한 접두사와 일치하는지 확인하세요.
+아직 존재하지 않는 인덱스를 검색하면 실패하는 대신 빈 결과를 반환하므로(`raw`의 경우 `null` 반환), 첫 가져오기 전에도 페이지가 계속 작동합니다. 새 서버에서 검색 결과가 전혀 나오지 않으면 `SEARCH_PREFIX`가 인덱스를 생성할 때 사용한 접두사와 일치하는지 확인하세요.
 
-<!-- To delete an index along with all of its documents and settings, such as after renaming an index with `searchable(index = "..")`, run `search:delete-index` with the model's name or the index's name. `SEARCH_PREFIX` is added automatically unless the name already starts with it: -->
-`searchable(index = "..")`로 인덱스 이름을 바꾼 뒤처럼 인덱스와 그 안의 모든 문서 및 설정을 삭제하려면, 모델 이름이나 인덱스 이름을 전달해 `search:delete-index`를 실행하세요. 이름이 이미 `SEARCH_PREFIX`로 시작하지 않는 한 접두사가 자동으로 추가됩니다:
+<!-- To delete an index along with all of its documents and settings (after renaming an index with `searchable(index = "..")`, for example), run `search:delete-index` with the model's name or the index's name. `SEARCH_PREFIX` is added automatically unless the name already starts with it: -->
+인덱스와 함께 해당 인덱스의 모든 문서 및 설정을 삭제하려면(예를 들어 `searchable(index = "..")`으로 인덱스 이름을 변경한 후), 모델 이름이나 인덱스 이름을 지정하여 `search:delete-index`을 실행하세요. 이름이 이미 해당 접두사로 시작하지 않는 한 `SEARCH_PREFIX`가 자동으로 추가됩니다:
 
 ```shell
 laravel search:delete-index Post
@@ -229,8 +236,8 @@ impl Searchable for Post {}
 <!-- ### Marking fields -->
 ### Marking fields
 
-<!-- A search reads only the fields you mark, so unmarked columns such as `stripe_customer_id` stay out of your index. A bare `#[search]` marks a field as searchable text. To rank matches in one text field higher than another (on engines that support field weights), pass `weight`: -->
-검색은 표시된 필드만 읽으므로, `stripe_customer_id`처럼 표시하지 않은 컬럼은 인덱스에 포함되지 않습니다. 옵션 없는 `#[search]`는 필드를 검색 가능한 텍스트로 표시합니다. 필드 가중치를 지원하는 엔진에서 한 텍스트 필드의 일치를 다른 필드보다 높게 평가하려면 `weight`를 전달하세요:
+<!-- A search reads only the fields you mark, so unmarked columns like `stripe_customer_id` stay out of your index. A bare `#[search]` marks a field as searchable text. To rank matches in one text field higher than another (on engines that support field weights), pass `weight`: -->
+검색은 표시한 필드만 읽으므로 `stripe_customer_id` 같은 표시되지 않은 열은 인덱스에 포함되지 않습니다. 옵션 없이 `#[search]`만 사용하면 해당 필드를 검색 가능한 텍스트로 표시합니다. 한 텍스트 필드의 일치 결과에 다른 필드보다 높은 순위를 부여하려면(필드 가중치를 지원하는 엔진에서) `weight`를 전달하세요:
 
 ```rust
 use laravel::model::model;
@@ -256,8 +263,8 @@ impl Searchable for Post {}
 pub created_at: Timestamp,
 ```
 
-<!-- A text field may also be filterable or sortable. Write `text` beside `filterable` or `sortable` when a field should both match search terms and allow filtering, such as a category that readers search by typing or pick from a dropdown: -->
-텍스트 필드도 필터링하거나 정렬할 수 있습니다. 독자가 입력해서 검색하거나 드롭다운에서 선택하는 카테고리처럼, 검색어 일치와 필터링을 모두 허용해야 한다면 `filterable` 또는 `sortable` 옆에 `text`를 적으세요:
+<!-- A text field may also be filterable or sortable. Write `text` beside `filterable` or `sortable` when a field should both match search terms and allow filtering, like a category that readers search by typing or pick from a dropdown: -->
+텍스트 필드는 필터링이나 정렬도 가능할 수 있습니다. 독자가 입력하여 검색하거나 드롭다운에서 선택하는 카테고리처럼, 필드가 검색어와 일치하는지 확인하면서 필터링도 허용해야 한다면 `filterable` 또는 `sortable` 옆에 `text`를 작성하세요:
 
 ```rust
 #[search(text, filterable)]
@@ -267,12 +274,20 @@ pub category: String,
 <!-- Each field mark controls how the index treats that field: -->
 각 필드 표시는 인덱스가 해당 필드를 처리하는 방식을 제어합니다:
 
+<!--
+| Mark | Purpose |
+| --- | --- |
+| `#[search]` or `#[search(text)]` | Marks the field as searchable text. |
+| `#[search(weight = 3)]` | Ranks matches in this text field higher than lighter fields on engines that support weights. |
+| `#[search(filterable)]` | Makes the field available for search filters. |
+| `#[search(sortable)]` | Makes the field available for ordering search results. |
+-->
 | 표시 | 용도 |
 | --- | --- |
 | `#[search]` 또는 `#[search(text)]` | 필드를 검색 가능한 텍스트로 표시합니다. |
-| `#[search(weight = 3)]` | 가중치를 지원하는 엔진에서 이 텍스트 필드의 일치를 가중치가 낮은 필드보다 높게 평가합니다. |
+| `#[search(weight = 3)]` | 가중치를 지원하는 엔진에서 이 텍스트 필드의 일치 항목을 가중치가 더 낮은 필드의 일치 항목보다 높은 순위에 배치합니다. |
 | `#[search(filterable)]` | 검색 필터에서 필드를 사용할 수 있게 합니다. |
-| `#[search(sortable)]` | 검색 결과 정렬에 필드를 사용할 수 있게 합니다. |
+| `#[search(sortable)]` | 검색 결과 정렬에 이 필드를 사용할 수 있게 합니다. |
 
 <!-- Text marks apply to `String` fields, while `filterable` and `sortable` apply to any scalar column. The model's primary key is always indexed and can be filtered or ordered without a mark. Primary keys can't be marked for text search; if a query might be an ID, look the row up by primary key in your handler instead. -->
 텍스트 표시는 `String` 필드에 적용하며, `filterable`과 `sortable`은 모든 스칼라 컬럼에 적용할 수 있습니다. 모델의 기본 키는 항상 인덱싱되며 별도의 표시 없이 필터링하거나 정렬할 수 있습니다. 기본 키를 텍스트 검색 대상으로 표시할 수는 없습니다. 쿼리가 ID일 수 있다면 핸들러에서 기본 키로 행을 조회하세요.
@@ -289,14 +304,14 @@ pub category: String,
 #### Database
 
 <!-- On the `database` engine, a bare `#[search]` runs a case-insensitive substring `LIKE` match (`%terms%`) and `weight` is ignored. For better performance or stricter matching on database queries, you may use two additional text marks: -->
-`database` 엔진에서 옵션 없는 `#[search]`는 대소문자를 구분하지 않는 부분 문자열 `LIKE` 일치(`%terms%`)를 실행하며 `weight`는 무시합니다. 데이터베이스 쿼리에서 성능을 높이거나 더 엄격하게 일치시키려면 두 가지 텍스트 표시를 추가로 사용할 수 있습니다:
+`database` 엔진에서 별도 옵션 없는 `#[search]`는 대소문자를 구분하지 않는 부분 문자열 `LIKE` 일치 검색(`%terms%`)을 수행하며, `weight`는 무시됩니다. 데이터베이스 쿼리의 성능을 높이거나 더 엄격한 일치 조건을 적용하려면 두 가지 텍스트 표시를 추가로 사용할 수 있습니다:
 
 <!--
 - `#[search(prefix)]` runs a prefix `LIKE` match (`terms%`) that can use a standard index, which fits fields such as email addresses or slugs.
-- `#[search(full_text)]` runs a word-based full-text search ranked by relevance, which fits long text such as bios or article bodies.
+- `#[search(full_text)]` runs a word-based full-text search ranked by relevance, which fits long text like bios or article bodies.
 -->
-- `#[search(prefix)]`는 표준 인덱스를 사용할 수 있는 접두사 `LIKE` 일치(`terms%`)를 실행하며, 이메일 주소나 슬러그 같은 필드에 적합합니다.
-- `#[search(full_text)]`는 관련도순으로 정렬한 단어 기반 전문 검색을 실행하며, 자기소개나 글 본문 같은 긴 텍스트에 적합합니다.
+- `#[search(prefix)]`는 표준 인덱스를 사용할 수 있는 접두사 `LIKE` 일치 검색(`terms%`)을 수행하므로, 이메일 주소나 슬러그 같은 필드에 적합합니다.
+- `#[search(full_text)]`는 관련성에 따라 순위를 매기는 단어 기반 전문 검색을 수행하므로, 자기소개나 기사 본문 같은 긴 텍스트에 적합합니다.
 
 ```rust
 use laravel::model::model;
@@ -348,8 +363,8 @@ Turbopuffer는 전체 단어를 일치시키고 검색어의 마지막 단어를
 <!-- ### Naming the index -->
 ### Naming the index
 
-<!-- By default, each searchable model's index is named after its table, with `SEARCH_PREFIX` in front. On the `database` engine, the index is the table itself. If you'd like a different index name, such as when two models share one table, pass `index` to `searchable`: -->
-기본적으로 각 검색 가능 모델의 인덱스 이름은 테이블 이름 앞에 `SEARCH_PREFIX`를 붙인 형태입니다. `database` 엔진에서는 테이블 자체가 인덱스입니다. 두 모델이 한 테이블을 공유하는 경우처럼 다른 인덱스 이름을 사용하려면 `searchable`에 `index`를 전달하세요:
+<!-- By default, each searchable model's index is named after its table, with `SEARCH_PREFIX` in front. On the `database` engine, the index is the table itself. If you'd like a different index name (for example, when two models share one table), pass `index` to `searchable`: -->
+기본적으로 검색 가능한 각 모델의 인덱스 이름은 테이블 이름 앞에 `SEARCH_PREFIX`를 붙인 형태입니다. `database` 엔진에서는 테이블 자체가 인덱스입니다. 다른 인덱스 이름을 사용하려면(예를 들어 두 모델이 하나의 테이블을 공유하는 경우) `searchable`에 `index`를 전달하세요:
 
 ```rust
 #[model(searchable(index = "articles"))]
@@ -362,8 +377,8 @@ pub struct Post {
 <!-- ### Choosing which rows are searchable -->
 ### Choosing which rows are searchable
 
-<!-- By default, every row in the model's table is searchable. When only some rows should appear in search results, such as published posts and never drafts, implement `indexed` on `Searchable`. It receives the model's query and narrows it. Every search, sync, and import starts from the query it returns: -->
-기본적으로 모델 테이블의 모든 행을 검색할 수 있습니다. 초안은 제외하고 게시된 글만 표시하는 것처럼 일부 행만 검색 결과에 나타나야 한다면, `Searchable`에 `indexed`를 구현하세요. 이 메서드는 모델 쿼리를 받아 범위를 좁힙니다. 모든 검색, 동기화, 가져오기는 반환된 쿼리에서 시작합니다:
+<!-- By default, every row in the model's table is searchable. When only some rows should appear in search results (published posts and never drafts, for example), implement `indexed` on `Searchable`. It receives the model's query and narrows it. Every search, sync, and import starts from the query it returns: -->
+기본적으로 모델 테이블의 모든 행을 검색할 수 있습니다. 일부 행만 검색 결과에 표시되어야 하는 경우(예를 들어 게시된 글만 표시하고 초안은 절대 표시하지 않는 경우), `Searchable`에 `indexed`를 구현하세요. 이 메서드는 모델의 쿼리를 받아 범위를 좁힙니다. 모든 검색, 동기화, 가져오기는 이 메서드가 반환하는 쿼리에서 시작합니다:
 
 ```rust
 use laravel::db::Builder;
@@ -432,8 +447,8 @@ let ids = Post::search("rust").keys().await?;
 <!-- `first` returns `Option<Post>`, which is `None` when no row matches. -->
 `first`는 `Option<Post>`를 반환하며, 일치하는 행이 없으면 `None`입니다.
 
-<!-- `Post::search` returns a `laravel::search::Query<Post>`. If several handlers add the same filters to their searches, such as a public search page and an admin page that both search only published posts, you may write a function that takes and returns that type: -->
-`Post::search`는 `laravel::search::Query<Post>`를 반환합니다. 공개 검색 페이지와 관리자 페이지 모두 게시된 글만 검색하는 경우처럼 여러 핸들러가 검색에 동일한 필터를 추가한다면, 이 타입을 받아 반환하는 함수를 작성할 수 있습니다:
+<!-- `Post::search` returns a `laravel::search::Query<Post>`. If several handlers add the same filters to their searches (like a public search page and an admin page that both search only published posts), you may write a function that takes and returns that type: -->
+`Post::search`는 `laravel::search::Query<Post>`를 반환합니다. 여러 핸들러가 검색에 동일한 필터를 추가한다면(예를 들어 공개 검색 페이지와 관리자 페이지가 모두 게시된 글만 검색하는 경우), 해당 타입을 받아 반환하는 함수를 작성할 수 있습니다:
 
 ```rust
 use laravel::search::Query;
@@ -470,8 +485,8 @@ let posts = Post::search(terms)
     .await?;
 ```
 
-<!-- Some filters apply only when the reader asks for them, such as a category picked from a dropdown beside the search box. Instead of building the search in several steps, pass the optional value to `when_some`. Laravel applies the filter only when the value is `Some`, and passes it the value inside. If `Post` has a `category` field marked `#[search(filterable)]`, a handler might filter on the `category` query parameter only when the request has one: -->
-검색창 옆 드롭다운에서 카테고리를 선택하는 경우처럼, 일부 필터는 독자가 요청할 때만 적용합니다. 여러 단계로 검색을 구성하는 대신 선택적 값을 `when_some`에 전달하세요. Laravel은 값이 `Some`일 때만 필터를 적용하고 그 안의 값을 전달합니다. `Post`에 `#[search(filterable)]`로 표시된 `category` 필드가 있다면, 핸들러에서 요청에 `category` 쿼리 파라미터가 있을 때만 해당 값으로 필터링할 수 있습니다:
+<!-- Some filters apply only when the reader asks for them, like a category picked from a dropdown beside the search box. Instead of building the search in several steps, pass the optional value to `when_some`. Laravel applies the filter only when the value is `Some`, and passes it the value inside. If `Post` has a `category` field marked `#[search(filterable)]`, a handler might filter on the `category` query parameter only when the request has one: -->
+검색창 옆 드롭다운에서 선택하는 카테고리처럼, 일부 필터는 독자가 요청할 때만 적용됩니다. 검색을 여러 단계에 걸쳐 구성하는 대신, 선택적 값을 `when_some`에 전달하세요. Laravel은 값이 `Some`일 때만 필터를 적용하고, 그 안의 값을 필터에 전달합니다. `Post`에 `#[search(filterable)]`로 표시된 `category` 필드가 있다면, 핸들러는 요청에 `category` 쿼리 매개변수가 있을 때만 해당 매개변수로 필터링할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -499,11 +514,11 @@ pub async fn index(
 }
 ```
 
-<!-- `when` does the same for a `bool`, such as `.when(only_published, |search| search.filter(Post::published.eq(true)))`. -->
-`when`은 `.when(only_published, |search| search.filter(Post::published.eq(true)))`처럼 `bool`에 대해 같은 역할을 합니다.
+<!-- `when` does the same for a `bool`: `.when(only_published, |search| search.filter(Post::published.eq(true)))`. -->
+`when`는 `bool`에 대해 같은 작업을 수행합니다: `.when(only_published, |search| search.filter(Post::published.eq(true)))`.
 
-<!-- Each `filter` compares one field with a value, using `eq`, `ne`, `lt`, `le`, `gt`, or `ge`, or with a list of values, using `is_in` or `is_not_in`. Every match must pass each filter you add. To match any of several values of one field, such as posts in either of two categories, use `is_in`: -->
-각 `filter`는 `eq`, `ne`, `lt`, `le`, `gt`, `ge`로 필드 하나를 값과 비교하거나, `is_in`, `is_not_in`으로 값 목록과 비교합니다. 모든 일치 결과는 추가한 필터를 전부 통과해야 합니다. 두 카테고리 중 하나에 속하는 글처럼 한 필드의 여러 값 중 어느 하나와 일치시키려면 `is_in`을 사용하세요:
+<!-- Each `filter` compares one field with a value, using `eq`, `ne`, `lt`, `le`, `gt`, or `ge`, or with a list of values, using `is_in` or `is_not_in`. Every match must pass each filter you add. To match any of several values of one field (for example, posts in either of two categories), use `is_in`: -->
+각 `filter`는 `eq`, `ne`, `lt`, `le`, `gt` 또는 `ge`를 사용하여 하나의 필드를 값과 비교하거나, `is_in` 또는 `is_not_in`를 사용하여 값 목록과 비교합니다. 모든 일치 항목은 추가한 각 필터를 통과해야 합니다. 한 필드의 여러 값 중 하나와 일치하는 항목을 찾으려면(예: 두 카테고리 중 어느 하나에 속한 게시물) `is_in`를 사용하세요:
 
 ```rust
 let posts = Post::search(terms)
@@ -523,8 +538,8 @@ let posts = Post::search(terms)
 <!-- ### Loading relationships -->
 ### Loading relationships
 
-<!-- When your results need related models, such as each post's author, call `with`. It [eager-loads the relationships](model-relationships.md#eager-loading) onto the returned models as a model query's `with` does: -->
-각 글의 작성자처럼 결과에 관련 모델이 필요하면 `with`를 호출하세요. 모델 쿼리의 `with`와 마찬가지로 반환된 모델의 연관관계를 즉시 로딩합니다([eager-loads the relationships](model-relationships.md#eager-loading)):
+<!-- When your results need related models, like each post's author, call `with`. It [eager-loads the relationships](model-relationships.md#eager-loading) onto the returned models as a model query's `with` does: -->
+결과에 각 게시물의 작성자와 같은 관련 모델이 필요하면 `with`를 호출하세요. 모델 쿼리의 `with`와 마찬가지로 반환된 모델에 [eager-loads the relationships](model-relationships.md#eager-loading):
 
 ```rust
 let posts = Post::search(terms)
@@ -586,8 +601,8 @@ let posts = Post::search(terms)
     .await?;
 ```
 
-<!-- When you need more of the engine's response than the loaded models, such as Meilisearch's highlighted snippets, call `raw` instead of `get`. It returns the engine's full JSON response as a `serde_json::Value`. By default, Laravel asks Meilisearch and Typesense only for each document's primary key, so pass `attributesToRetrieve` on Meilisearch (or `include_fields` on Typesense) when you want additional fields in the raw response: -->
-Meilisearch의 강조 표시된 발췌문처럼 로드한 모델 외에 엔진 응답의 다른 정보가 필요하면 `get` 대신 `raw`를 호출하세요. 엔진의 전체 JSON 응답을 `serde_json::Value`로 반환합니다. 기본적으로 Laravel은 Meilisearch와 Typesense에 각 문서의 기본 키만 요청하므로, 원시 응답에 추가 필드가 필요하면 Meilisearch에서는 `attributesToRetrieve`를, Typesense에서는 `include_fields`를 전달하세요:
+<!-- When you need more of the engine's response than the loaded models (like Meilisearch's highlighted snippets), call `raw` instead of `get`. It returns the engine's full JSON response as a `serde_json::Value`. By default, Laravel asks Meilisearch and Typesense only for each document's primary key, so pass `attributesToRetrieve` on Meilisearch (or `include_fields` on Typesense) when you want additional fields in the raw response: -->
+로드된 모델 외에 엔진 응답의 다른 정보(예: Meilisearch의 강조 표시된 스니펫)가 필요하면 `get` 대신 `raw`를 호출하세요. 이 메서드는 엔진의 전체 JSON 응답을 `serde_json::Value`로 반환합니다. 기본적으로 Laravel은 Meilisearch와 Typesense에 각 문서의 기본 키만 요청하므로, 원시 응답에 추가 필드를 포함하려면 Meilisearch에서는 `attributesToRetrieve`를, Typesense에서는 `include_fields`를 전달하세요:
 
 ```rust
 use serde_json::json;
@@ -610,10 +625,10 @@ if let Some(hits) = response["hits"].as_array() {
 ```
 
 <!-- Any option with the same name as a parameter Laravel sends replaces Laravel's value. For example, passing Meilisearch's `filter` replaces Laravel's generated filters, and passing `limit` overrides Laravel's pagination size. -->
-Laravel이 전송하는 파라미터와 이름이 같은 옵션은 Laravel의 값을 대체합니다. 예를 들어 Meilisearch의 `filter`를 전달하면 Laravel이 생성한 필터를 대체하고, `limit`를 전달하면 Laravel의 페이지네이션 크기를 재정의합니다.
+Laravel이 전송하는 매개변수와 이름이 같은 옵션은 Laravel의 값을 대체합니다. 예를 들어 Meilisearch의 `filter`를 전달하면 Laravel이 생성한 필터가 대체되고, `limit`를 전달하면 Laravel의 페이지네이션 크기를 재정의합니다.
 
-<!-- Passing a native filter option is also how you express `OR` conditions across different fields. Because it replaces every filter Laravel builds (including tenant filters such as `team_id`), include all required conditions in the expression. For example, on Meilisearch, with `team_id`, `shared`, and `user_id` marked `filterable`: -->
-서로 다른 필드에 걸친 `OR` 조건도 엔진 고유의 필터 옵션을 전달해 표현합니다. 이 옵션은 `team_id` 같은 테넌트 필터를 포함해 Laravel이 만드는 모든 필터를 대체하므로, 필요한 조건을 표현식에 전부 포함하세요. 예를 들어 Meilisearch에서 `team_id`, `shared`, `user_id`를 `filterable`로 표시했다면 다음처럼 작성합니다:
+<!-- Passing a native filter option is also how you express `OR` conditions across different fields. Because it replaces every filter Laravel builds (including tenant filters like `team_id`), include all required conditions in the expression. For example, on Meilisearch, with `team_id`, `shared`, and `user_id` marked `filterable`: -->
+네이티브 필터 옵션을 전달하면 서로 다른 필드에 걸친 `OR` 조건도 표현할 수 있습니다. 이 옵션은 Laravel이 구성하는 모든 필터(`team_id`와 같은 테넌트 필터 포함)를 대체하므로, 표현식에 필요한 모든 조건을 포함하세요. 예를 들어 Meilisearch에서 `team_id`, `shared`, `user_id`가 `filterable`로 표시되어 있다면:
 
 ```rust
 let filter = format!(
@@ -828,8 +843,8 @@ impl Searchable for Post {}
 <!-- #### Typesense -->
 #### Typesense
 
-<!-- Set `TYPESENSE_EMBEDDING_MODEL` to a model Typesense supports, such as its built-in `ts/all-MiniLM-L12-v2`, then run `laravel search:index`. The command adds an `embedding` field that Typesense computes from your model's text fields: -->
-`TYPESENSE_EMBEDDING_MODEL`을 내장 모델인 `ts/all-MiniLM-L12-v2` 등 Typesense가 지원하는 모델로 설정하고 `laravel search:index`를 실행하세요. 이 명령어는 모델의 텍스트 필드에서 Typesense가 계산하는 `embedding` 필드를 추가합니다:
+<!-- Set `TYPESENSE_EMBEDDING_MODEL` to a model Typesense supports (like its built-in `ts/all-MiniLM-L12-v2`), then run `laravel search:index`. The command adds an `embedding` field that Typesense computes from your model's text fields: -->
+`TYPESENSE_EMBEDDING_MODEL`를 Typesense가 지원하는 모델(예: 내장 모델인 `ts/all-MiniLM-L12-v2`)로 설정한 다음 `laravel search:index`를 실행하세요. 이 명령은 Typesense가 모델의 텍스트 필드에서 계산하는 `embedding` 필드를 추가합니다:
 
 ```ini
 TYPESENSE_EMBEDDING_MODEL=ts/all-MiniLM-L12-v2
@@ -871,10 +886,10 @@ MEILISEARCH_EMBEDDING_API_KEY=sk-...
 Meilisearch는 각 인덱스의 설정에 임베더 구성을 저장하므로, 아직 데이터가 없는 새 애플리케이션이라도 `laravel search:index`를 실행해 검색 가능한 인덱스에 임베더를 등록하세요. Meilisearch는 각 모델에서 표시한 텍스트 필드를 빈 줄로 연결한 내용의 처음 400바이트를 임베딩합니다.
 
 <!-- If you later change the source, model, or marked text fields (or unset `MEILISEARCH_EMBEDDING_SOURCE`), run `laravel search:index` again to update or remove the embedder. -->
-나중에 소스, 모델, 표시한 텍스트 필드를 변경하거나 `MEILISEARCH_EMBEDDING_SOURCE`를 해제하면, `laravel search:index`를 다시 실행해 임베더를 업데이트하거나 제거하세요.
+나중에 소스, 모델 또는 표시된 텍스트 필드를 변경하거나 `MEILISEARCH_EMBEDDING_SOURCE` 설정을 해제하면, `laravel search:index`를 다시 실행하여 임베더를 업데이트하거나 제거하세요.
 
-<!-- If you'd rather configure an embedder in each index's settings yourself (such as one with a custom `documentTemplate`, as [Meilisearch's AI-powered search guide](https://www.meilisearch.com/docs/capabilities/hybrid_search/getting_started) describes), set `MEILISEARCH_EMBEDDER` to its name instead. Laravel then searches with that embedder without modifying its settings: -->
-각 인덱스 설정에서 임베더를 직접 구성하려면([Meilisearch's AI-powered search guide](https://www.meilisearch.com/docs/capabilities/hybrid_search/getting_started)에서 설명하는 사용자 지정 `documentTemplate`을 사용하는 경우 등), 대신 `MEILISEARCH_EMBEDDER`에 임베더 이름을 설정하세요. 그러면 Laravel은 설정을 수정하지 않고 해당 임베더로 검색합니다:
+<!-- If you'd rather configure an embedder in each index's settings yourself (for example, one with a custom `documentTemplate`, as [Meilisearch's AI-powered search guide](https://www.meilisearch.com/docs/capabilities/hybrid_search/getting_started) describes), set `MEILISEARCH_EMBEDDER` to its name instead. Laravel then searches with that embedder without modifying its settings: -->
+각 인덱스의 설정에서 임베더를 직접 구성하려면(예: [Meilisearch's AI-powered search guide](https://www.meilisearch.com/docs/capabilities/hybrid_search/getting_started)의 설명처럼 사용자 지정 `documentTemplate`를 사용하는 임베더), 대신 `MEILISEARCH_EMBEDDER`를 해당 임베더의 이름으로 설정하세요. 그러면 Laravel은 해당 임베더의 설정을 수정하지 않고 이를 사용하여 검색합니다:
 
 ```ini
 MEILISEARCH_EMBEDDER=posts
@@ -888,13 +903,13 @@ MEILISEARCH_EMBEDDER=posts
 애플리케이션이 검색 가능한 모델에 `create!`, `update!`, `delete`, `destroy`를 호출할 때마다 Laravel은 쓰기 작업의 [database transaction](database.md#transactions)이 커밋된 후 해당 행을 동기화합니다. 트랜잭션이 롤백되면 아무것도 동기화하지 않습니다.
 
 <!-- Typesense and Turbopuffer reflect a synced write as soon as it returns. Meilisearch applies writes asynchronously in the background, so a new or updated post may take a moment to appear in search results after the write completes. -->
-Typesense와 Turbopuffer는 동기화된 쓰기가 반환되자마자 결과를 반영합니다. Meilisearch는 백그라운드에서 비동기로 쓰기를 적용하므로, 쓰기가 완료된 후 새 글이나 수정된 글이 검색 결과에 나타나기까지 잠시 걸릴 수 있습니다.
+Typesense와 Turbopuffer는 동기화된 쓰기가 반환되는 즉시 이를 반영합니다. Meilisearch는 백그라운드에서 쓰기를 비동기적으로 적용하므로, 쓰기가 완료된 후 새 게시물이나 수정된 게시물이 검색 결과에 나타나기까지 잠시 걸릴 수 있습니다.
 
-<!-- Each sync re-reads the row through [`indexed`](#choosing-which-rows-are-searchable). If `indexed` still returns the row, Laravel sends its marked fields to the index. If it doesn't, such as when a post is unpublished or deleted, Laravel removes the row from the index. -->
-각 동기화는 [`indexed`](#choosing-which-rows-are-searchable)를 통해 행을 다시 읽습니다. `indexed`가 여전히 행을 반환하면 Laravel은 표시된 필드를 인덱스로 보냅니다. 글의 게시를 취소하거나 삭제해 행을 반환하지 않으면 인덱스에서 해당 행을 제거합니다.
+<!-- Each sync re-reads the row through [`indexed`](#choosing-which-rows-are-searchable). If `indexed` still returns the row, Laravel sends its marked fields to the index. If it doesn't (for example, when a post is unpublished or deleted), Laravel removes the row from the index. -->
+각 동기화는 [`indexed`](#choosing-which-rows-are-searchable)을 통해 행을 다시 읽습니다. `indexed`이 여전히 해당 행을 반환하면 Laravel은 표시된 필드를 인덱스로 보냅니다. 그렇지 않으면(예를 들어 게시물이 비공개로 전환되거나 삭제된 경우) Laravel은 인덱스에서 해당 행을 제거합니다.
 
-<!-- An update syncs only when it changes a marked field or the primary key, so updating an unmarked column such as a view count skips syncing. A model that defines `indexed` or `embedding_input` syncs on every update because Laravel can't tell which columns those methods inspect. To control which column changes trigger a sync instead, override `needs_reindex`: -->
-업데이트는 표시된 필드나 기본 키가 바뀔 때만 동기화하므로, 조회 수처럼 표시하지 않은 컬럼을 업데이트할 때는 동기화를 건너뜁니다. `indexed`나 `embedding_input`을 정의한 모델은 Laravel이 이 메서드들이 확인하는 컬럼을 알 수 없어 업데이트마다 동기화합니다. 어떤 컬럼의 변경이 동기화를 유발하는지 직접 제어하려면 `needs_reindex`를 재정의하세요:
+<!-- An update syncs only when it changes a marked field or the primary key, so updating an unmarked column like a view count skips syncing. A model that defines `indexed` or `embedding_input` syncs on every update because Laravel can't tell which columns those methods inspect. To control which column changes trigger a sync instead, override `needs_reindex`: -->
+업데이트는 표시된 필드나 기본 키를 변경할 때만 동기화되므로, 조회 수처럼 표시되지 않은 열을 업데이트하면 동기화를 건너뜁니다. `indexed` 또는 `embedding_input`을 정의한 모델은 Laravel이 해당 메서드에서 어떤 열을 확인하는지 알 수 없으므로 업데이트할 때마다 동기화됩니다. 대신 어떤 열의 변경이 동기화를 트리거할지 제어하려면 `needs_reindex`를 재정의하세요:
 
 ```rust
 use laravel::model::Changes;
@@ -907,8 +922,8 @@ impl Searchable for Post {
 }
 ```
 
-<!-- If the search engine fails during a sync, such as when the search service is unreachable, the database write still succeeds because the row is already saved. Instead of failing the write, Laravel [reports](errors.md#reporting-errors) the sync error with the model name and key, and `create!`, `update!`, `delete`, or the surrounding transaction returns as usual. For automatic retries during brief outages, enable [queued syncs](#queueing-syncs). Once the service recovers, pass the affected rows to `search::sync` or run `search:import` to resync the table. Because you call `search::sync` directly, it returns sync errors to the caller. -->
-검색 서비스에 연결할 수 없는 경우처럼 동기화 중 검색 엔진이 실패해도, 행은 이미 저장됐으므로 데이터베이스 쓰기는 성공합니다. Laravel은 쓰기를 실패시키는 대신 모델 이름과 키를 포함해 동기화 오류를 보고([reports](errors.md#reporting-errors))하며, `create!`, `update!`, `delete` 또는 이를 감싼 트랜잭션은 평소처럼 반환됩니다. 짧은 장애 동안 자동 재시도를 하려면 [queued syncs](#queueing-syncs)를 활성화하세요. 서비스가 복구되면 영향받은 행을 `search::sync`에 전달하거나 `search:import`를 실행해 테이블을 다시 동기화하세요. `search::sync`는 직접 호출하므로 동기화 오류를 호출자에게 반환합니다.
+<!-- If the search engine fails during a sync (for example, when the search service is unreachable), the database write still succeeds because the row is already saved. Instead of failing the write, Laravel [reports](errors.md#reporting-errors) the sync error with the model name and key, and `create!`, `update!`, `delete`, or the surrounding transaction returns as usual. For automatic retries during brief outages, enable [queued syncs](#queueing-syncs). Once the service recovers, pass the affected rows to `search::sync` or run `search:import` to resync the table. Because you call `search::sync` directly, it returns sync errors to the caller. -->
+동기화 중 검색 엔진에 오류가 발생해도(예를 들어 검색 서비스에 연결할 수 없는 경우) 행이 이미 저장되었으므로 데이터베이스 쓰기는 성공합니다. Laravel은 쓰기를 실패 처리하는 대신 모델 이름 및 키와 함께 동기화 오류를 [reports](errors.md#reporting-errors)하며, `create!`, `update!`, `delete` 또는 이를 감싸는 트랜잭션은 평소처럼 반환됩니다. 일시적인 장애 중에 자동으로 재시도하려면 [queued syncs](#queueing-syncs)를 활성화하세요. 서비스가 복구되면 영향을 받은 행을 `search::sync`에 전달하거나 `search:import`을 실행하여 테이블을 다시 동기화하세요. `search::sync`은 직접 호출하므로 동기화 오류를 호출자에게 반환합니다.
 
 <!-- The `database` engine queries the table directly and has no separate index to sync, except for the embeddings of a model that [declares them](#embedding-your-models). -->
 `database` 엔진은 테이블을 직접 쿼리하며, 임베딩을 선언한([declares them](#embedding-your-models)) 모델의 임베딩을 제외하면 동기화할 별도 인덱스가 없습니다.
@@ -924,11 +939,11 @@ impl Searchable for Post {
 SEARCH_QUEUE=true
 ```
 
-<!-- When an editor saves a post several times in a minute, the index only needs the final version. Laravel [debounces](queues.md#debounced-jobs) single-row syncs so the job waits 5 seconds for further edits (up to 1 minute maximum) before running. If the search service is temporarily unavailable, queued syncs retry up to 10 times with a 1, 5, and 30 second backoff before moving to the failed jobs table with an error naming the model and keys (such as ``syncing `Post` 42: ...``). -->
-편집자가 1분 동안 글을 여러 번 저장해도 인덱스에는 최종 버전만 필요합니다. Laravel은 단일 행 동기화에 디바운스([debounces](queues.md#debounced-jobs))를 적용하므로, 잡이 추가 수정을 5초 동안 기다린 뒤 실행됩니다(최대 대기 시간은 1분). 검색 서비스를 일시적으로 사용할 수 없으면, 큐에 등록된 동기화는 1초, 5초, 30초의 백오프로 최대 10회 재시도한 뒤 모델과 키가 명시된 오류(예: ``syncing `Post` 42: ...``)와 함께 실패한 잡 테이블로 이동합니다.
+<!-- When an editor saves a post several times in a minute, the index only needs the final version. Laravel [debounces](queues.md#debounced-jobs) single-row syncs so the job waits 5 seconds for further edits (up to 1 minute maximum) before running. If the search service is temporarily unavailable, queued syncs retry up to 10 times with a 1, 5, and 30 second backoff before moving to the failed jobs table with an error naming the model and keys (for example, ``syncing `Post` 42: ...``). -->
+편집자가 1분 동안 게시물을 여러 번 저장하더라도 인덱스에는 최종 버전만 필요합니다. Laravel은 단일 행 동기화에 [debounces](queues.md#debounced-jobs)를 적용하여 작업이 실행되기 전에 추가 수정을 기다리도록 5초 동안(최대 1분까지) 대기하게 합니다. 검색 서비스를 일시적으로 사용할 수 없는 경우, 큐에 등록된 동기화는 1초, 5초, 30초의 백오프 간격으로 최대 10번 재시도한 후 모델과 키를 명시하는 오류(예: ``syncing `Post` 42: ...``)와 함께 실패한 작업 테이블로 이동합니다.
 
 <!-- Each single-row sync also acquires a lock on that row in your default [cache](cache.md) store so an older, slower sync can't overwrite a newer one. If a queued sync finds the row locked, it releases back onto the queue for a second, which counts as one of its 10 tries. Because both debouncing and row locks live in your cache, use a shared cache store such as `database` or `redis` in production. -->
-각 단일 행 동기화는 기본 [cache](cache.md) 저장소에서 해당 행의 잠금도 획득하므로, 오래 걸린 이전 동기화가 최신 동기화 결과를 덮어쓸 수 없습니다. 큐에 등록된 동기화가 행이 잠겨 있음을 발견하면 1초 뒤 재시도하도록 큐에 돌려보내며, 이는 10번의 시도 중 한 번으로 계산됩니다. 디바운스와 행 잠금 모두 캐시에 저장되므로 운영 환경에서는 `database`나 `redis` 같은 공유 캐시 저장소를 사용하세요.
+각 단일 행 동기화는 기본 [cache](cache.md) 저장소에서 해당 행의 잠금도 획득하여, 이전의 느린 동기화가 최신 동기화를 덮어쓰지 못하게 합니다. 큐에 등록된 동기화가 행이 잠겨 있음을 확인하면 1초 후에 다시 시도하도록 큐로 반환되며, 이는 10번의 시도 중 한 번으로 계산됩니다. 디바운싱과 행 잠금 모두 캐시에 저장되므로 프로덕션에서는 `database` 또는 `redis` 같은 공유 캐시 저장소를 사용하세요.
 
 <!-- To adjust the debounce windows, create a `src/config/search.rs` [configuration file](configuration.md#config-files) and register it in `src/config/mod.rs`: -->
 디바운스 대기 시간을 조정하려면 `src/config/search.rs` [configuration file](configuration.md#config-files)을 생성하고 `src/config/mod.rs`에 등록하세요:
@@ -968,11 +983,11 @@ Post::query()
 search::sync(Post::query().filter(Post::author_id.eq(author.id))).await?;
 ```
 
-<!-- `search::sync` accepts a model query, a single model such as `&post`, or a list of models. It extracts their primary keys, re-queries the database through [`indexed`](#choosing-which-rows-are-searchable) in chunks of 500, upserts the rows that still match, and removes any keys that no longer exist or no longer match `indexed`. When `SEARCH_QUEUE=true`, it dispatches one queued job per 500 rows without debouncing. -->
-`search::sync`는 모델 쿼리, `&post` 같은 단일 모델, 모델 목록을 받습니다. 기본 키를 추출하고 [`indexed`](#choosing-which-rows-are-searchable)를 통해 500개씩 데이터베이스를 다시 쿼리합니다. 여전히 일치하는 행은 upsert하고, 더 이상 존재하지 않거나 `indexed`와 일치하지 않는 키는 제거합니다. `SEARCH_QUEUE=true`이면 디바운스 없이 500개 행마다 하나의 잡을 큐에 등록합니다.
+<!-- `search::sync` accepts a model query, a single model (`&post`), or a list of models. It extracts their primary keys, re-queries the database through [`indexed`](#choosing-which-rows-are-searchable) in chunks of 500, upserts the rows that still match, and removes any keys that no longer exist or no longer match `indexed`. When `SEARCH_QUEUE=true`, it dispatches one queued job per 500 rows without debouncing. -->
+`search::sync`은 모델 쿼리, 단일 모델(`&post`) 또는 모델 목록을 받습니다. 이들의 기본 키를 추출하고, [`indexed`](#choosing-which-rows-are-searchable)를 통해 500개씩 데이터베이스를 다시 조회하며, 여전히 일치하는 행을 업서트하고, 더 이상 존재하지 않거나 `indexed`에 더 이상 일치하지 않는 키를 제거합니다. `SEARCH_QUEUE=true`이면 디바운싱 없이 500개 행마다 큐 작업 하나를 디스패치합니다.
 
 <!-- When you already have the IDs of records to remove, `Post::destroy(ids).await?` deletes them and syncs the index automatically. For a query-based bulk delete, `search::sync` can't see rows that were already deleted, so load the posts first, run the delete, and pass them to `search::sync` to remove them from the index: -->
-삭제할 레코드의 ID를 이미 알고 있다면 `Post::destroy(ids).await?`로 삭제하고 인덱스를 자동으로 동기화할 수 있습니다. 쿼리 기반 일괄 삭제에서는 `search::sync`가 이미 삭제된 행을 찾을 수 없으므로, 글을 먼저 로드하고 삭제를 실행한 다음 해당 글을 `search::sync`에 전달해 인덱스에서 제거하세요:
+제거할 레코드의 ID를 이미 가지고 있다면 `Post::destroy(ids).await?`이 해당 레코드를 삭제하고 인덱스를 자동으로 동기화합니다. 쿼리 기반 일괄 삭제의 경우 `search::sync`은 이미 삭제된 행을 볼 수 없으므로, 먼저 게시물을 로드하고 삭제를 실행한 다음 이를 `search::sync`에 전달하여 인덱스에서 제거하세요:
 
 ```rust
 use laravel::search;
@@ -989,8 +1004,8 @@ search::sync(&deleted).await?;
 <!-- ### Pausing syncing -->
 ### Pausing syncing
 
-<!-- When you need to write many rows without syncing each one individually, such as inside a seeder that imports the whole table afterward, wrap the writes in `search::without_syncing`: -->
-나중에 테이블 전체를 가져오는 시더처럼 각 행을 개별적으로 동기화하지 않고 많은 행을 써야 한다면, 쓰기 작업을 `search::without_syncing`으로 감싸세요:
+<!-- When you need to write many rows without syncing each one individually (like inside a seeder that imports the whole table afterward), wrap the writes in `search::without_syncing`: -->
+각 행을 개별적으로 동기화하지 않고 여러 행을 써야 할 때는(예: 나중에 테이블 전체를 가져오는 시더 내부에서) 쓰기 작업을 `search::without_syncing`로 감싸세요:
 
 ```rust
 use laravel::search;
@@ -1160,8 +1175,8 @@ async fn the_search_page_finds_published_posts(
 }
 ```
 
-<!-- A model that [declares its embeddings](#embedding-your-models) calls your embedder each time it syncs, even on the `database` engine, so these tests would call your embedding provider. When a test doesn't care about search, such as a test of a post's edit form, run it on the `discard` engine instead. The `discard` engine indexes nothing, finds nothing, and never calls your embedder. To use it for every test, change the `SEARCH_ENGINE` override in `src/testing.rs`: -->
-임베딩을 선언한([declares its embeddings](#embedding-your-models)) 모델은 `database` 엔진에서도 동기화할 때마다 임베더를 호출하므로, 이러한 테스트는 임베딩 프로바이더를 호출하게 됩니다. 글 수정 폼 테스트처럼 검색과 무관한 테스트는 대신 `discard` 엔진에서 실행하세요. `discard` 엔진은 아무것도 인덱싱하거나 찾지 않으며, 임베더를 호출하지도 않습니다. 모든 테스트에 적용하려면 `src/testing.rs`의 `SEARCH_ENGINE` 재정의를 변경하세요:
+<!-- A model that [declares its embeddings](#embedding-your-models) calls your embedder each time it syncs, even on the `database` engine, so these tests would call your embedding provider. When a test doesn't care about search (for example, a test of a post's edit form), run it on the `discard` engine instead. The `discard` engine indexes nothing, finds nothing, and never calls your embedder. To use it for every test, change the `SEARCH_ENGINE` override in `src/testing.rs`: -->
+[declares its embeddings](#embedding-your-models)하는 모델은 `database` 엔진에서도 동기화할 때마다 임베더를 호출하므로, 이러한 테스트는 임베딩 프로바이더를 호출하게 됩니다. 검색과 관련 없는 테스트(예: 게시물 수정 폼 테스트)는 대신 `discard` 엔진에서 실행하세요. `discard` 엔진은 아무것도 인덱싱하지 않고, 아무것도 찾지 않으며, 임베더를 호출하지도 않습니다. 모든 테스트에서 이 엔진을 사용하려면 `src/testing.rs`의 `SEARCH_ENGINE` 재정의 값을 변경하세요:
 
 ```rust
 // src/testing.rs
@@ -1175,8 +1190,8 @@ async fn the_search_page_finds_published_posts(
 <!-- #### Testing against a dedicated engine -->
 #### Testing against a dedicated engine
 
-<!-- Engine-specific behavior, such as Typesense's typo tolerance, only shows up against the real service. Keep those tests in a separate file such as `tests/search_engines.rs` and mark them `#[ignore]`. Override `SEARCH_ENGINE` with `with_envs` and set a dedicated `SEARCH_PREFIX` (such as `test_blog_`) so deleting the test index never touches your development indexes: -->
-Typesense의 오타 허용처럼 엔진 고유의 동작은 실제 서비스에서만 확인할 수 있습니다. 이런 테스트는 `tests/search_engines.rs` 같은 별도 파일에 두고 `#[ignore]`를 표시하세요. `with_envs`로 `SEARCH_ENGINE`을 재정의하고 전용 `SEARCH_PREFIX`(예: `test_blog_`)를 설정해, 테스트 인덱스를 삭제해도 개발 인덱스에 영향을 주지 않게 하세요:
+<!-- Engine-specific behavior (like Typesense's typo tolerance) only shows up against the real service. Keep those tests in a separate file like `tests/search_engines.rs` and mark them `#[ignore]`. Override `SEARCH_ENGINE` with `with_envs` and set a dedicated `SEARCH_PREFIX` (`test_blog_`, for example) so deleting the test index never touches your development indexes: -->
+엔진별 동작(예: Typesense의 오타 허용)은 실제 서비스를 사용할 때만 나타납니다. 이러한 테스트는 `tests/search_engines.rs` 같은 별도 파일에 두고 `#[ignore]`로 표시하세요. `SEARCH_ENGINE`를 `with_envs`로 재정의하고 전용 `SEARCH_PREFIX`(예: `test_blog_`)를 설정하여 테스트 인덱스를 삭제해도 개발용 인덱스에 영향을 주지 않도록 하세요:
 
 ```rust
 // tests/search_engines.rs
@@ -1216,5 +1231,9 @@ cargo test -- --ignored
 cargo test --test search_engines -- --ignored
 ```
 
+<!--
 > [!NOTE]
-> MySQL과 MariaDB의 전문 검색은 아직 커밋되지 않은 트랜잭션 안에서 쓴 행을 볼 수 없습니다. [`refresh_database`](testing.md#refreshing-the-database)를 사용하는 테스트는 커밋하지 않고 롤백하므로, MySQL이나 MariaDB의 테스트에서는 `full_text` 일치를 찾지 못합니다. 이러한 테스트는 PostgreSQL에서 실행하세요.
+> On MySQL and MariaDB, a full-text search can't see rows written inside an uncommitted transaction. Because tests using [`refresh_database`](testing.md#refreshing-the-database) roll back without committing, a test on MySQL or MariaDB doesn't find `full_text` matches. Test them on PostgreSQL.
+-->
+> [!NOTE]
+> MySQL과 MariaDB에서는 전문 검색으로 커밋되지 않은 트랜잭션 내에서 작성된 행을 볼 수 없습니다. [`refresh_database`](testing.md#refreshing-the-database)를 사용하는 테스트는 커밋하지 않고 롤백하므로, MySQL이나 MariaDB에서 실행하는 테스트는 `full_text` 일치 항목을 찾지 못합니다. 이러한 항목은 PostgreSQL에서 테스트하세요.

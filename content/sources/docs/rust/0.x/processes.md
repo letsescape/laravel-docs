@@ -24,7 +24,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-Laravel's `laravel::process` module provides an expressive API for invoking external processes (such as `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries.
+Laravel's `laravel::process` module provides an expressive API for invoking external processes (like `ffmpeg` or `git`) from your application. It captures stdout, stderr, and exit codes, enforces timeouts, terminates child processes if the calling request is cancelled, and lets you fake external commands in tests so your suite never depends on installed binaries.
 
 <a name="running-processes"></a>
 ## Running processes
@@ -54,7 +54,7 @@ result.see_in_output("Merge");
 result.see_in_error_output("warning");
 ```
 
-For programs that output binary data such as images, read raw bytes with `output_bytes()` and `error_output_bytes()`.
+For programs that output binary data, like images, read raw bytes with `output_bytes()` and `error_output_bytes()`.
 
 <a name="failed-processes"></a>
 ### Failed processes
@@ -69,7 +69,7 @@ let result = process::run(["git", "pull"]).await?.ensure_successful()?;
 
 `ProcessFailed` includes the command, exit code, and trailing output in its message so failures are clear in logs. Returning it from a handler produces a `500` response; inspect it directly with `error.is::<ProcessFailed>()`.
 
-`run` itself returns an error when the binary cannot be started (such as an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures:
+`run` itself returns an error when the binary cannot be started (for example, an `io::Error` with `ErrorKind::NotFound` when the program is not installed) or when the process [times out](#timeouts) (`ProcessTimedOut`). You can inspect the returned `laravel::Error` with `downcast_ref` to handle specific failures:
 
 ```rust
 use std::io;
@@ -106,7 +106,7 @@ match process::run(["ffmpeg", "-i", "clip.mp4", "thumb.jpg"]).await {
 <a name="shell-commands"></a>
 ### Shell commands
 
-When you need shell features such as pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows):
+When you need shell features like pipes, redirects, or globs, use `Process::shell` (`sh -c` on Unix, `cmd /C` on Windows):
 
 ```rust
 use laravel::process::Process;
@@ -217,7 +217,7 @@ let result = Process::new(["wc", "-l"])
 <a name="process-output"></a>
 ## Reading output while a process runs
 
-For long-running builds or imports (such as inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive:
+For long-running builds or imports (for example, inside a [console command](console.md)), pass a callback to `on_output` to receive stdout and stderr chunks as they arrive:
 
 ```rust
 use laravel::process::{OutputKind, Process};
@@ -467,7 +467,7 @@ processes
 processes.assert_nothing_ran();
 ```
 
-`Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces, such as `convert 'my photo.png' thumbnail.png`, compare `program()` and `arguments()` directly when checking exact argument lists:
+`Invocation` exposes `command`, `program`, `arguments`, `path`, `timeout`, `env`, and `input`. Because command strings quote arguments containing spaces (like `convert 'my photo.png' thumbnail.png`), compare `program()` and `arguments()` directly when checking exact argument lists:
 
 ```rust
 processes.assert_ran_where(|process| {

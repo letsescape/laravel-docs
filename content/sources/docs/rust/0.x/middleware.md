@@ -28,7 +28,7 @@
 
 Middleware let you inspect and filter the HTTP requests that enter your application. For example, Laravel includes a middleware that checks whether the user is logged in. If they aren't, the middleware redirects them to your application's login page. If they are, the middleware lets the request continue on to your handler.
 
-You may write middleware of your own for all kinds of tasks besides authentication. For example, a logging middleware might record every request your application receives, and another might add a header to every response. Laravel includes several middleware of its own, such as the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in your application's `src/http/middleware` directory.
+You may write middleware of your own for all kinds of tasks besides authentication. For example, a logging middleware might record every request your application receives, and another might add a header to every response. Laravel includes several middleware of its own, including the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in your application's `src/http/middleware` directory.
 
 <a name="defining-middleware"></a>
 ## Defining middleware
@@ -56,7 +56,7 @@ If the token doesn't match, the middleware stops the request with a `403` [error
 <a name="middleware-arguments"></a>
 ### Middleware arguments
 
-A middleware may ask for the same arguments a handler does, such as a [service](container.md), a [configuration section](configuration.md#your-own-config-sections), a [route parameter](routing.md#route-parameters), or the logged-in user. Put these arguments before `request`. For example, this middleware logs which user made each request:
+A middleware may ask for the same arguments a handler does: a [service](container.md), a [configuration section](configuration.md#your-own-config-sections), a [route parameter](routing.md#route-parameters), or the logged-in user. Put these arguments before `request`. For example, this middleware logs which user made each request:
 
 ```rust
 use laravel::auth::Auth;
@@ -81,7 +81,7 @@ Keep in mind that `log_user` can only find the logged-in user after the session 
 <a name="middleware-and-responses"></a>
 ### Middleware and responses
 
-Some middleware do their work after the handler, such as adding a header to every response. Code before `next.run` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response:
+Some middleware do their work after the handler, like adding a header to every response. Code before `next.run` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response:
 
 ```rust
 use std::time::Instant;
@@ -104,7 +104,7 @@ pub async fn add_server_timing(request: Request, next: Next) -> Response {
 <a name="global-middleware"></a>
 ### Global middleware
 
-To run a middleware on every HTTP request to your application, such as the `add_server_timing` middleware above, append it to the global middleware in `src/app.rs`:
+To run a middleware on every HTTP request to your application (like `add_server_timing` above), append it to the global middleware in `src/app.rs`:
 
 ```rust
 use crate::http::middleware::add_server_timing;
@@ -151,7 +151,7 @@ route.get("/billing", billing::show).middleware((Authenticate, RequireVerifiedEm
 <a name="middleware-groups"></a>
 ### Middleware groups
 
-When several routes share the same set of middleware, such as billing pages that need a logged-in user with a verified email address, you may bundle the middleware into a `MiddlewareGroup`. Build the group in a function, then attach it to your routes as you would a single middleware:
+When several routes share the same set of middleware (for example, billing pages that need a logged-in user with a verified email address), you may bundle the middleware into a `MiddlewareGroup`. Build the group in a function, then attach it to your routes as you would a single middleware:
 
 ```rust
 use laravel::auth::{Authenticate, RequireVerifiedEmail};
@@ -195,7 +195,7 @@ route
     .without_middleware::<PreventRequestForgery>();
 ```
 
-If several routes need the same exception, such as all of your webhooks, call `without_middleware` before `group` instead. The routes in nested groups skip the middleware too:
+If several routes need the same exception, like all of your webhooks, call `without_middleware` before `group` instead. The routes in nested groups skip the middleware too:
 
 ```rust
 route.prefix("/webhooks").without_middleware::<PreventRequestForgery>().group(|route| {
@@ -204,7 +204,7 @@ route.prefix("/webhooks").without_middleware::<PreventRequestForgery>().group(|r
 });
 ```
 
-To exclude a middleware you wrote with `#[middleware]`, name its function, as in `without_middleware::<ensure_token_is_valid>()`.
+To exclude a middleware you wrote with `#[middleware]`, pass its function as the type argument: `without_middleware::<ensure_token_is_valid>()`.
 
 `without_middleware` can't exclude a global middleware, because global middleware run before Laravel knows which route matched. To change a global middleware, [replace or remove](#customizing-the-defaults) it.
 
@@ -216,7 +216,7 @@ When a request reaches a route, its middleware run in this order:
 1. The global middleware, which run on every request.
 2. The `web` or `api` middleware group, depending on whether the route is defined in `src/routes/web.rs` or `src/routes/api.rs`.
 3. Any middleware you assigned to a [route group](routing.md#route-groups) that contains the route. When groups are nested, the outer group's middleware run before the inner group's.
-4. Any middleware attached directly to the route's definition, such as `route.get(..).middleware(Authenticate)`.
+4. Any middleware attached directly to the route's definition (`route.get(..).middleware(Authenticate)`).
 
 Within each step, middleware run in the order you added them. On the way out, they see the response in the reverse order.
 
@@ -225,7 +225,7 @@ Global middleware run before Laravel matches a route, so they also run for reque
 <a name="middleware-parameters"></a>
 ## Middleware parameters
 
-Some middleware need a value from the route that uses them, such as the role a user must have to see a page. Put these parameters after `next`. For example, say each `User` has a `role`, and some routes are only for editors or admins:
+Some middleware need a value from the route that uses them, like the role a user must have to see a page. Put these parameters after `next`. For example, say each `User` has a `role`, and some routes are only for editors or admins:
 
 ```rust
 use laravel::auth::Auth;
@@ -252,7 +252,7 @@ pub async fn ensure_role(
 }
 ```
 
-To use `ensure_role` on a route, call it with the role the route requires, such as `ensure_role(Role::Admin)`. You don't pass `auth`, `request`, or `next` yourself, because Laravel provides those when the request comes in. In this example, editors may update posts, but only admins may delete them:
+To use `ensure_role` on a route, call it with the role the route requires (`ensure_role(Role::Admin)`). You don't pass `auth`, `request`, or `next` yourself, because Laravel provides those when the request comes in. In this example, editors may update posts, but only admins may delete them:
 
 ```rust
 route.put("/posts/{post}", posts::update).middleware(ensure_role(Role::Editor));
@@ -282,7 +282,7 @@ A new Laravel application comes with several middleware already registered. Some
 <a name="customizing-the-defaults"></a>
 ### Customizing the defaults
 
-Sometimes a default middleware needs a different setting, or isn't needed at all. For example, you may want CSRF protection everywhere except your webhooks, keep a `secret` field from being trimmed, or keep empty strings as strings. `replace` swaps in a middleware configured differently, in the original's place, and `remove` takes one out. Both look through the global middleware and the `web` and `api` groups. If the middleware appears in more than one of them, such as in both the `web` and `api` groups, it's replaced or removed in each:
+Sometimes a default middleware needs a different setting, or isn't needed at all. For example, you may want CSRF protection everywhere except your webhooks, keep a `secret` field from being trimmed, or keep empty strings as strings. `replace` swaps in a middleware configured differently, in the original's place, and `remove` takes one out. Both look through the global middleware and the `web` and `api` groups. If the middleware appears in more than one of them (in both the `web` and `api` groups, for example), it's replaced or removed in each:
 
 ```rust
 use laravel::http::middleware::{ConvertEmptyStringsToNull, PreventRequestForgery, TrimStrings};
@@ -309,17 +309,17 @@ List your load balancer's IP addresses or networks in `src/app.rs`:
 })
 ```
 
-If you don't know your load balancer's address, you may trust every proxy with `"*"`. The client's IP address is then the first one in `X-Forwarded-For`.
+If you don't know your load balancer's address, you may trust whichever proxy calls your application with `"*"`. The client's IP address is then the one that proxy saw, the last address in `X-Forwarded-For` that isn't the proxy's own. Addresses before it may have come from the client, so Laravel ignores them.
 
-On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts every proxy there.
+On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts the proxy that calls your application there, as `"*"` does.
 
 > [!WARNING]
-> Trust `"*"` only when your load balancer replaces any `X-Forwarded-For` header the client sent. Otherwise, the first address is whatever the client claims.
+> If requests pass through more than one proxy, such as a CDN in front of your load balancer, `"*"` reports the address of the proxy before the last one. List the networks of every proxy instead, so Laravel skips them all and finds the client.
 
 <a name="trusting-hosts"></a>
 ### Trusting hosts
 
-Laravel builds absolute URLs, such as password reset links, from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, it doesn't check hosts.
+Laravel builds absolute URLs (like password reset links) from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, it doesn't check hosts.
 
 If your application also serves other hosts, list them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself:
 
@@ -341,7 +341,7 @@ Laravel automatically adds two security headers to every response, including err
 
 If a response already sets either header, Laravel keeps the value you provided. If your reverse proxy or CDN already manages security headers for you, you may disable `SecurityHeaders` globally with `middleware.remove::<SecurityHeaders>()`.
 
-Sometimes a specific page needs to be embedded on other sites, such as a public widget. Because `SecurityHeaders` is global middleware, an individual route can't skip it with `without_middleware`. Instead, move `SecurityHeaders` from the global stack into the `web` group (and `api` if you'd like API responses to keep the headers) in `src/app.rs`:
+Sometimes a specific page, like a public widget, needs to be embedded on other sites. Because `SecurityHeaders` is global middleware, an individual route can't skip it with `without_middleware`. Instead, move `SecurityHeaders` from the global stack into the `web` group (and `api` if you'd like API responses to keep the headers) in `src/app.rs`:
 
 ```rust
 // src/app.rs
@@ -376,7 +376,7 @@ Every route limits how large a request's body may be, and how long handling the 
 <a name="body-size"></a>
 ### Body size
 
-A body read into memory, such as JSON or a form, may be up to 2 MB. A multipart form, whose files stream to disk, may be up to 16 MB. A larger body gets a `413 Content Too Large` response before the route's middleware and handler run, even when nothing reads it. A form may also have at most 1,000 fields and upload at most 20 files, which you may raise with the `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` environment variables.
+A body read into memory (JSON or a form, for example) may be up to 2 MB. A multipart form, whose files stream to disk, may be up to 16 MB. A larger body gets a `413 Content Too Large` response before the route's middleware and handler run, even when nothing reads it. A form may also have at most 1,000 fields and upload at most 20 files, which you may raise with the `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` environment variables. For a JSON body, the cumulative length of all keys (each counted with the keys it's nested in) is capped at ten times the route's `LimitBody` (20 MB by default), returning `413` if exceeded.
 
 `LimitBody` sets the limit for bodies read into memory, and `LimitUploads` sets the limit for multipart forms:
 
@@ -387,7 +387,7 @@ route.post("/videos", videos::store).middleware(LimitUploads::megabytes(500));
 route.post("/imports", imports::store).middleware(LimitBody::megabytes(10));
 ```
 
-Both have `bytes(..)` for an exact size, and `none()` to remove the limit, such as for a route that streams its body itself. To change the limits for every route, append them to the global middleware in `src/app.rs`:
+Both have `bytes(..)` for an exact size, and `none()` to remove the limit on routes that stream their body themselves. To change the limits for every route, append them to the global middleware in `src/app.rs`:
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -408,7 +408,7 @@ use laravel::http::middleware::Timeout;
 route.get("/reports/export", reports::export).middleware(Timeout::after(2.minutes()));
 ```
 
-`Timeout::none()` removes the limit, such as for a long poll. The timeout stops once your handler returns, so a [streamed response](responses.md#streamed-responses) may keep streaming past it.
+`Timeout::none()` removes the limit for routes like a long poll. The timeout stops once your handler returns, so a [streamed response](responses.md#streamed-responses) may keep streaming past it.
 
 <a name="rate-limiting"></a>
 ## Rate limiting
@@ -426,7 +426,7 @@ To learn more, including how to limit each user separately and how to choose a l
 <a name="cache-headers"></a>
 ## Cache headers
 
-Some pages look the same to every visitor, such as a pricing page. To let browsers and CDNs cache a route's responses, add `CacheHeaders` to the route or a group. Its methods are the `Cache-Control` directives: `public`, `private`, `no_cache`, `no_store`, `must_revalidate`, `immutable`, `max_age`, and `s_maxage`. With `etag`, a browser that already has a response's contents gets a `304 Not Modified` without the body:
+Some pages look the same to every visitor, like a pricing page. To let browsers and CDNs cache a route's responses, add `CacheHeaders` to the route or a group. Its methods are the `Cache-Control` directives: `public`, `private`, `no_cache`, `no_store`, `must_revalidate`, `immutable`, `max_age`, and `s_maxage`. With `etag`, a browser that already has a response's contents gets a `304 Not Modified` without the body:
 
 ```rust
 use laravel::http::middleware::CacheHeaders;
@@ -439,7 +439,7 @@ route
 `CacheHeaders` changes only successful responses to `GET` and `HEAD` requests, so error pages are never cached.
 
 > [!WARNING]
-> The `web` group sets cookies, such as the session cookie, on its responses, and shared caches shouldn't keep a response that sets cookies. Use `public` only on routes outside the `web` group, such as your API's.
+> The `web` group sets cookies (including the session cookie) on its responses, and shared caches shouldn't keep a response that sets cookies. Use `public` only on routes outside the `web` group, like your API's.
 
 <a name="tower-layers"></a>
 ## Tower layers
@@ -455,4 +455,4 @@ use tower_http::compression::CompressionLayer;
 })
 ```
 
-To remove a layer you added this way, name the layer's type, as in `middleware.remove::<CompressionLayer>()`.
+To remove a layer you added this way, name the layer's type: `middleware.remove::<CompressionLayer>()`.

@@ -102,7 +102,7 @@ Most production servers sit behind a load balancer that handles HTTPS. Tell Lara
 })
 ```
 
-Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when it's safe to trust every proxy instead.
+Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when trusting whichever proxy calls your application with `"*"` is enough instead.
 
 <a name="health-checks"></a>
 ### Health checks

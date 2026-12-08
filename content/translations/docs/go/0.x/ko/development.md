@@ -101,12 +101,12 @@ Laravel의 예측 가능한 패키지 배치, 명시적인 연결, 빠른 테스
 ### Project instructions and skills
 
 <!-- At the root of every new application, you'll find two instruction files and a `.agents/skills/` directory: -->
-새 애플리케이션의 루트에는 지침 파일 두 개와 `.agents/skills/` 디렉터리가 있습니다.
+새 애플리케이션의 루트에는 두 개의 지침 파일과 `.agents/skills/` 디렉터리가 있습니다:
 
 <!--
 - `AGENTS.md` gives coding agents a concise overview of your application's layout, verification commands, and conventions, including resource-oriented handler packages, testing practices, and where new packages belong.
 - `CLAUDE.md` imports `@AGENTS.md`, so tools that look for either file read the same instructions.
-- `.agents/skills/` holds seven [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
+- `.agents/skills/` holds eight [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
     - `writing-laravel-go-apps` helps agents locate the installed framework docs, organize packages by domain, write lean CRUD handler packages and sub-resources, extract reusable action functions in `actions/`, and follow Laravel for Go idioms.
     - `database-and-models` covers model structs, relationship tags and eager loading, forward-only migrations registered in `migrations.All`, framework table helpers, and factories in `database/factories/`.
     - `validation-and-input` covers typed body validation (`r.Validate` and `r.Bind`), query structs (`r.Query` and `r.QueryInto`), `validation.For` with `rule.Field`, `model.Unique`/`model.Exists`, and custom rules.
@@ -114,20 +114,22 @@ Laravel의 예측 가능한 패키지 배치, 명시적인 연결, 빠른 테스
     - `queues-and-workflows` covers choosing between background tasks, queued jobs, durable workflows, and events/listeners, explicit registration in `jobs.All`/`workflows.All`/`listeners.All`, deterministic workflow steps, and thin scheduled callbacks.
     - `testing-laravel-go-apps` guides agents through writing HTTP feature tests under `tests/feature/`, using `laraveltest.RefreshDatabase` and factories, faking subsystems, and testing jobs, listeners, and scheduled logic directly with `client.Context()`.
     - `inertia-frontend` guides agents through building Inertia v3, React, TypeScript, and Tailwind CSS v4 pages, forms, shared props, and Vite Plus assets.
+    - `upgrading-laravel-go` guides agents through upgrading `go.laravel.com`, reading the new release's bundled `docs/upgrade.md`, applying applicable breaking-change migrations, and verifying tests.
 -->
-- `AGENTS.md`는 리소스 중심 핸들러 패키지, 테스트 방식, 새 패키지의 위치를 비롯해 애플리케이션 구조, 검증 명령어, 관례를 코딩 에이전트에 간결하게 설명합니다.
-- `CLAUDE.md`는 `@AGENTS.md`를 임포트하므로 어느 파일을 찾는 도구든 같은 지침을 읽습니다.
-- `.agents/skills/`에는 에이전트가 애플리케이션의 특정 영역을 작업할 때 필요에 따라 로드하는 [Agent Skills](https://agentskills.io) 7개가 있습니다.
-    - `writing-laravel-go-apps`는 설치된 프레임워크 문서를 찾고, 도메인별로 패키지를 구성하고, 간결한 CRUD 핸들러 패키지와 하위 리소스를 작성하고, `actions/`에 재사용 가능한 액션 함수를 추출하고, Go용 Laravel 관례를 따르도록 돕습니다.
-    - `database-and-models`는 모델 구조체, 연관관계 태그와 즉시 로딩, `migrations.All`에 등록하는 전진 전용 마이그레이션, 프레임워크 테이블 헬퍼, `database/factories/`의 팩토리를 다룹니다.
-    - `validation-and-input`은 타입이 지정된 본문 유효성 검증(`r.Validate`, `r.Bind`), 쿼리 구조체(`r.Query`, `r.QueryInto`), `rule.Field`와 함께 쓰는 `validation.For`, `model.Unique`/`model.Exists`, 사용자 지정 규칙을 다룹니다.
-    - `auth-and-authorization`은 `auth.Session[models.User]`, `models.CurrentUser`, 이름이 있는 인증 라우트, `auth.Ability` 폴리시 함수, `auth.Authorize` 검사를 다룹니다.
-    - `queues-and-workflows`는 백그라운드 태스크·큐 잡·지속성 있는 워크플로·이벤트/리스너 선택, `jobs.All`/`workflows.All`/`listeners.All`의 명시적 등록, 결정적인 워크플로 단계, 간결한 예약 콜백을 다룹니다.
-    - `testing-laravel-go-apps`는 `tests/feature/`에 HTTP 기능 테스트를 작성하고, `laraveltest.RefreshDatabase`와 팩토리를 사용하고, 하위 시스템을 가짜로 대체하고, `client.Context()`로 잡·리스너·예약 로직을 직접 테스트하도록 안내합니다.
-    - `inertia-frontend`는 Inertia v3, React, TypeScript, Tailwind CSS v4의 페이지·폼·공유 속성·Vite Plus 에셋 구성을 안내합니다.
+- `AGENTS.md`는 코딩 에이전트에게 애플리케이션의 구조, 검증 명령어, 규칙을 간략히 설명하며, 리소스 중심의 핸들러 패키지, 테스트 방식, 새 패키지를 배치할 위치도 다룹니다.
+- `CLAUDE.md`는 `@AGENTS.md`를 가져오므로, 두 파일 중 어느 파일을 찾는 도구든 동일한 지침을 읽습니다.
+- `.agents/skills/`에는 에이전트가 애플리케이션의 특정 영역에서 작업할 때 필요에 따라 로드하는 8개의 [Agent Skills](https://agentskills.io)가 있습니다:
+    - `writing-laravel-go-apps`는 에이전트가 설치된 프레임워크 문서를 찾고, 도메인별로 패키지를 구성하고, 간결한 CRUD 핸들러 패키지와 하위 리소스를 작성하고, `actions/`에 재사용 가능한 액션 함수를 추출하고, Laravel for Go의 관용적인 작성 방식을 따르도록 돕습니다.
+    - `database-and-models`는 모델 구조체, 관계 태그와 즉시 로딩, `migrations.All`에 등록된 정방향 전용 마이그레이션, 프레임워크 테이블 헬퍼, `database/factories/`의 팩토리를 다룹니다.
+    - `validation-and-input`는 타입 기반 본문 유효성 검사(`r.Validate` 및 `r.Bind`), 쿼리 구조체(`r.Query` 및 `r.QueryInto`), `validation.For`와 `rule.Field`의 함께 사용, `model.Unique`/`model.Exists`, 사용자 정의 규칙을 다룹니다.
+    - `auth-and-authorization`는 `auth.Session[models.User]`, `models.CurrentUser`, 이름이 지정된 인증 라우트, `auth.Ability` 정책 함수, `auth.Authorize` 검사를 다룹니다.
+    - `queues-and-workflows`는 백그라운드 작업, 큐에 등록된 작업, 영속적 워크플로, 이벤트/리스너 중 선택하는 방법, `jobs.All`/`workflows.All`/`listeners.All`에서의 명시적 등록, 결정론적 워크플로 단계, 간결한 예약 콜백을 다룹니다.
+    - `testing-laravel-go-apps`는 에이전트가 `tests/feature/` 아래에 HTTP 기능 테스트를 작성하고, `laraveltest.RefreshDatabase`와 팩토리를 사용하고, 하위 시스템을 페이크로 대체하고, `client.Context()`로 작업, 리스너, 예약된 로직을 직접 테스트하도록 안내합니다.
+    - `inertia-frontend`는 에이전트가 Inertia v3, React, TypeScript, Tailwind CSS v4 페이지, 폼, 공유 props, Vite Plus 에셋을 만들도록 안내합니다.
+    - `upgrading-laravel-go`는 에이전트가 `go.laravel.com`를 업그레이드하고, 새 릴리스에 포함된 `docs/upgrade.md`를 읽고, 해당하는 호환성이 깨지는 변경 사항에 대한 마이그레이션을 적용하고, 테스트를 검증하도록 안내합니다.
 
 <!-- Update `AGENTS.md` and `.agents/skills/` as your application grows. Add notes about your domain terminology, custom services in `services/services.go`, and internal conventions so every agent session follows your team's patterns. -->
-애플리케이션이 성장하면 `AGENTS.md`와 `.agents/skills/`를 갱신하세요. 도메인 용어, `services/services.go`의 사용자 지정 서비스, 내부 관례를 기록하면 모든 에이전트 세션이 팀의 방식을 따를 수 있습니다.
+애플리케이션이 성장함에 따라 `AGENTS.md`와 `.agents/skills/`를 업데이트하세요. 모든 에이전트 세션이 팀의 패턴을 따르도록 도메인 용어, `services/services.go`의 사용자 정의 서비스, 내부 규칙에 대한 설명을 추가하세요.
 
 <a name="version-matched-framework-documentation"></a>
 <!-- ### Version-matched framework documentation -->

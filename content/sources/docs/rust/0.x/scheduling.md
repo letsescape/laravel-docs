@@ -96,13 +96,13 @@ fn schedule(schedule: &mut Schedule, config: &Config) {
 <a name="scheduling-commands-and-programs"></a>
 ### Scheduling commands and programs
 
-In addition to callbacks, you can schedule [console commands](console.md#writing-commands) and external programs. `command` runs one of your application's commands in a fresh process. Write the command line as you would in a terminal; the scheduler splits arguments using shell-style quoting without invoking a shell, so variables such as `$HOME` and globs such as `*` are passed literally:
+In addition to callbacks, you can schedule [console commands](console.md#writing-commands) and external programs. `command` runs one of your application's commands in a fresh process. Write the command line as you would in a terminal; the scheduler splits arguments using shell-style quoting without invoking a shell, so variables like `$HOME` and globs like `*` are passed literally:
 
 ```rust
 schedule.command("emails:send Taylor --force").daily_at("08:00");
 ```
 
-When an argument is computed at runtime, such as a value from configuration, append it with `args` so spaces, quotes, and `$` require no escaping. Use `exec` to schedule external executables with `args` as well:
+When an argument is computed at runtime (for example, a value from configuration), append it with `args` so spaces, quotes, and `$` require no escaping. Use `exec` to schedule external executables with `args` as well:
 
 ```rust
 use laravel::config::Config;
@@ -216,7 +216,7 @@ schedule.command("reports:generate").weekly().mondays().at("13:00");
 <a name="additional-constraints"></a>
 ### Additional constraints
 
-Use `between` to run a task only within a specific time window, or `unless_between` to skip it during that window. Both endpoints are inclusive, and windows may span midnight such as `23:00` to `04:00`:
+Use `between` to run a task only within a specific time window, or `unless_between` to skip it during that window. Both endpoints are inclusive, and windows may span midnight (for example, `23:00` to `04:00`):
 
 ```rust
 schedule.command("emails:send").hourly().between("08:00", "17:00");
@@ -246,7 +246,7 @@ schedule
 <a name="timezones"></a>
 ### Timezones
 
-The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions, such as sending a report at 8:00 AM Chicago time all year, schedule both candidate UTC hours and check the local hour in a `when` predicate:
+The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions (for instance, sending a report at 8:00 AM Chicago time all year), schedule both candidate UTC hours and check the local hour in a `when` predicate:
 
 ```rust
 schedule
@@ -266,7 +266,7 @@ By default, scheduled tasks run even if the previous instance is still executing
 schedule.command("emails:send").every_minute().without_overlapping();
 ```
 
-`without_overlapping` is especially useful for tasks whose duration varies unpredictably. It acquires a lock in your [cache](cache.md) store while the task runs. Because each `schedule:run` invocation runs in a separate process, configure a shared cache store such as `database` or `redis`; the default `memory` store is local to a single process and cannot coordinate across invocations.
+`without_overlapping` is especially useful for tasks whose duration varies unpredictably. It acquires a lock in your [cache](cache.md) store while the task runs. Because each `schedule:run` invocation runs in a separate process, configure a shared cache store like `database` or `redis`; the default `memory` store is local to a single process and cannot coordinate across invocations.
 
 If your default cache store is not shared, call `use_cache` to select a shared store for all scheduled tasks. The `database` store requires its [lock table](cache.md#the-database-store):
 
@@ -365,7 +365,7 @@ Because `schedule:run` keeps running for the rest of the minute when a sub-minut
 ./your-app schedule:interrupt
 ```
 
-Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new build. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, such as `database` or `redis`, rather than `memory`.
+Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new build. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares (like `database` or `redis`) rather than `memory`.
 
 <a name="output-and-hooks"></a>
 ## Task output
@@ -462,7 +462,7 @@ pub async fn log_failed_task(event: Event<ScheduledTaskFailed>) {
 <a name="scheduling-from-packages"></a>
 ## Scheduling from packages
 
-Packages can register their own scheduled tasks, such as a nightly cleanup or morning report, inside their [service provider's](packages.md#service-providers) `register` method:
+Packages can register their own scheduled tasks (like a nightly cleanup or morning report) inside their [service provider's](packages.md#service-providers) `register` method:
 
 ```rust
 use laravel::container::Registrar;
@@ -532,4 +532,4 @@ app.command("emails:send Taylor --force").await.assert_successful();
 app.job(SendWeeklyDigest).await.assert_succeeded();
 ```
 
-If your task's work depends on the date, such as a report that covers the previous month, [travel](testing.md#time-travel) to that date before you call the function, command, or job. To check when each task runs, run [`schedule:list`](#listing-tasks), which shows every task's next run time.
+If your task's work depends on the date (for example, a report covering the previous month), [travel](testing.md#time-travel) to that date before you call the function, command, or job. To check when each task runs, run [`schedule:list`](#listing-tasks), which shows every task's next run time.

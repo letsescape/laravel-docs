@@ -60,8 +60,12 @@ Inertia의 [server-side rendering](https://inertiajs.com/docs/v3/advanced/server
 <!-- Start the binary from your application's directory, the one that contains `public/`, `resources/`, and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
 `public/`, `resources/`, `storage/`가 있는 애플리케이션 디렉터리에서 바이너리를 시작하세요. 프로세스 관리자가 다른 위치에서 시작한다면 [`APP_BASE_PATH`](configuration.md#the-base-path)를 애플리케이션 디렉터리로 설정하세요.
 
+<!--
 > [!NOTE]
-> 로컬 `storage/` 디렉터리는 서버 하나에 속하며, 많은 호스팅 환경에서는 배포할 때마다 삭제됩니다. 프로덕션에서는 업로드를 [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage)나 [S3-compatible disk](filesystem.md#s3-compatible-disks)에 저장하세요.
+> A local `storage/` directory belongs to one server, and many hosts erase it on every deploy. In production, keep uploads in [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) or on an [S3-compatible disk](filesystem.md#s3-compatible-disks) instead.
+-->
+> [!NOTE]
+> 로컬 `storage/` 디렉터리는 서버 한 대에 속하며, 많은 호스트가 배포할 때마다 이를 삭제합니다. 프로덕션에서는 대신 업로드 파일을 [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) 또는 [S3-compatible disk](filesystem.md#s3-compatible-disks)에 보관하세요.
 
 <a name="environment-configuration"></a>
 <!-- ## Environment configuration -->
@@ -81,8 +85,12 @@ DATABASE_URL=postgres://app:secret@db.internal/example
 <!-- Use a different key in production than on your machine. On [Laravel Cloud](#deploying-to-laravel-cloud), each environment gets its own key automatically. On your own servers, generate one with `./example-app key:generate --show`. As your application grows, the [configuration guide](configuration.md) shows you how to add settings of your own and read them anywhere in your code. -->
 프로덕션에서는 로컬 머신과 다른 키를 사용하세요. [Laravel Cloud](#deploying-to-laravel-cloud)에서는 환경마다 자체 키가 자동으로 생성됩니다. 직접 관리하는 서버에서는 `./example-app key:generate --show`로 생성하세요. 애플리케이션이 커지면 [configuration guide](configuration.md)에서 자체 설정을 추가하고 코드 어디서든 읽는 방법을 확인할 수 있습니다.
 
+<!--
 > [!WARNING]
-> 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 모드를 켜면 서버 오류 발생 시 오류, 원인, 라우트, 요청을 담은 페이지가 누구에게나 표시됩니다.
+> Always set `APP_DEBUG` to `false` in production. With debug mode on, server errors render a page with the error, its causes, the route, and the request, for anyone to see.
+-->
+> [!WARNING]
+> 프로덕션에서는 항상 `APP_DEBUG`을 `false`로 설정하세요. 디버그 모드가 켜져 있으면 서버 오류 발생 시 오류, 원인, 라우트, 요청이 담긴 페이지가 렌더링되어 누구나 볼 수 있습니다.
 
 <a name="running-the-server"></a>
 <!-- ## Running the server -->
@@ -130,8 +138,8 @@ systemd나 컨테이너 플랫폼 같은 프로세스 관리자로 서버를 실
 })
 ```
 
-<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when it's safe to trust every proxy instead. -->
-목록에 넣을 값이 확실하지 않다면 미들웨어 가이드의 [trusting proxies](middleware.md#trusting-proxies) 절을 참고하세요. 로드 밸런서의 주소를 찾는 방법과 모든 프록시를 신뢰해도 안전한 경우를 설명합니다.
+<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when trusting whichever proxy calls your application with `"*"` is enough instead. -->
+목록에 무엇을 넣어야 할지 모르겠나요? 미들웨어 가이드의 [trusting proxies](middleware.md#trusting-proxies) 섹션에서는 로드 밸런서의 주소를 찾는 방법과, 그 대신 `"*"`을 사용해 애플리케이션을 호출하는 모든 프록시를 신뢰하는 것으로 충분한 경우를 설명합니다.
 
 <a name="health-checks"></a>
 <!-- ### Health checks -->

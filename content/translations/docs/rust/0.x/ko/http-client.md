@@ -51,11 +51,11 @@ use laravel::http::client;
 let response = client::get("https://example.com/users").await?;
 ```
 
-<!-- Awaiting sends the request and reads the entire response body. HTTP error statuses such as `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling). -->
-await하면 요청을 보내고 응답 본문 전체를 읽습니다. `404`나 `500` 같은 HTTP 오류 상태도 `Ok(response)`를 반환하며, `?`는 전송할 수 없거나 시간 초과가 발생했을 때만 실패합니다. 2xx가 아닌 상태를 자동으로 오류로 바꾸려면 [error handling](#error-handling)을 참고하세요.
+<!-- Awaiting sends the request and reads the entire response body. HTTP error statuses like `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling). -->
+await하면 요청을 보내고 응답 본문 전체를 읽습니다. `404` 또는 `500` 같은 HTTP 오류 상태도 `Ok(response)`를 반환합니다. `?`는 요청을 보내지 못했거나 시간이 초과된 경우에만 실패합니다. 2xx가 아닌 상태를 자동으로 오류로 변환하려면 [error handling](#error-handling)을 참조하세요.
 
 <!-- You may send requests from handlers, console commands, queued jobs, and listeners. Inside tasks you spawn yourself, use [`laravel::task::spawn`](tasks.md#spawned-tasks) rather than `tokio::spawn` so the task inherits your application's HTTP client context. -->
-핸들러, 콘솔 명령어, 큐에 넣은 잡, 리스너에서 요청을 보낼 수 있습니다. 직접 생성한 태스크 안에서는 `tokio::spawn` 대신 [`laravel::task::spawn`](tasks.md#spawned-tasks)을 사용해야 애플리케이션의 HTTP 클라이언트 문맥을 상속합니다.
+핸들러, 콘솔 명령, 큐에 등록된 작업, 리스너에서 요청을 보낼 수 있습니다. 직접 생성하는 태스크 안에서는 태스크가 애플리케이션의 HTTP 클라이언트 컨텍스트를 상속하도록 `tokio::spawn` 대신 [`laravel::task::spawn`](tasks.md#spawned-tasks)를 사용하세요.
 
 <a name="responses"></a>
 <!-- ### Responses -->
@@ -64,18 +64,32 @@ await하면 요청을 보내고 응답 본문 전체를 읽습니다. `404`나 `
 <!-- `Response` provides the following methods for inspecting the server's reply: -->
 `Response`는 서버 응답을 조사하는 다음 메서드를 제공합니다.
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `status()` | The `StatusCode`, which compares directly with integers (`response.status() == 404`). |
+| `successful()` | `true` for 2xx status codes. |
+| `redirect()` | `true` for 3xx status codes. |
+| `failed()` | `true` for 4xx or 5xx status codes. |
+| `client_error()`, `server_error()` | `true` for 4xx or 5xx status codes respectively. |
+| `header("x-name")` | The header value as `Option<&str>`. |
+| `headers()` | All response headers as `&HeaderMap`. |
+| `url()` | The final URL after following redirects. |
+| `bytes()`, `text()` | The response body as `&Bytes` or `&str`. |
+| `json::<T>()` | The body deserialized from JSON as `Result<T, Error>`. |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
 | `status()` | 정수와 직접 비교할 수 있는 `StatusCode`(`response.status() == 404`). |
-| `successful()` | 2xx 상태 코드이면 `true`. |
-| `redirect()` | 3xx 상태 코드이면 `true`. |
-| `failed()` | 4xx 또는 5xx 상태 코드이면 `true`. |
-| `client_error()`, `server_error()` | 각각 4xx, 5xx 상태 코드이면 `true`. |
-| `header("x-name")` | `Option<&str>`로 표현한 헤더 값. |
-| `headers()` | `&HeaderMap`으로 표현한 모든 응답 헤더. |
-| `url()` | 리디렉션을 따라간 뒤의 최종 URL. |
-| `bytes()`, `text()` | `&Bytes` 또는 `&str`로 표현한 응답 본문. |
-| `json::<T>()` | JSON에서 역직렬화한 본문을 `Result<T, Error>`로 반환. |
+| `successful()` | 2xx 상태 코드의 경우 `true`. |
+| `redirect()` | 3xx 상태 코드의 경우 `true`. |
+| `failed()` | 상태 코드가 4xx 또는 5xx인 경우 `true`. |
+| `client_error()`, `server_error()` | 각각 4xx 또는 5xx 상태 코드에 대해 `true`. |
+| `header("x-name")` | `Option<&str>` 형식의 헤더 값. |
+| `headers()` | 모든 응답 헤더를 `&HeaderMap` 형식으로 반환합니다. |
+| `url()` | 리디렉션을 따른 후의 최종 URL. |
+| `bytes()`, `text()` | `&Bytes` 또는 `&str` 형식의 응답 본문. |
+| `json::<T>()` | JSON에서 `Result<T, Error>` 타입으로 역직렬화된 본문. |
 
 <!-- Because the body is already buffered when the request resolves, `json()` and `text()` are synchronous. Decode JSON into your own struct or into `serde_json::Value` when you only need a few fields: -->
 요청이 완료될 때 본문이 이미 버퍼링되어 있으므로 `json()`과 `text()`는 동기 메서드입니다. 자체 구조체로 JSON을 디코딩하거나 일부 필드만 필요하면 `serde_json::Value`로 디코딩하세요.
@@ -370,8 +384,8 @@ client::get("https://api.github.com/repos/{owner}/{repo}")
     .await?;
 ```
 
-<!-- `url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding, such as a full base URL. -->
-`url_parameters`는 `query`처럼 쌍이나 `Serialize` 구조체를 받습니다. 전체 기본 URL처럼 경로 세그먼트 인코딩 없이 확장하려면 `{+name}`을 사용하세요.
+<!-- `url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding (for example, a full base URL). -->
+`url_parameters`는 쌍 또는 `query`와 같은 `Serialize` 구조체를 받습니다. 경로 세그먼트 인코딩 없이 매개변수를 확장하려면 `{+name}`를 사용하세요(예: 전체 기본 URL).
 
 <a name="timeouts"></a>
 <!-- ### Timeouts -->
@@ -448,8 +462,12 @@ client::get("https://example.com")
     .await?;
 ```
 
+<!--
 > [!WARNING]
-> 재시도는 같은 HTTP 요청을 다시 보냅니다. 멱등 연산이나 멱등성 키로 보호한 요청만 재시도하세요.
+> Retrying resends the same HTTP request. Only retry idempotent operations or requests protected by an idempotency key.
+-->
+> [!WARNING]
+> 재시도하면 동일한 HTTP 요청을 다시 전송합니다. 멱등 연산이나 멱등성 키로 보호된 요청만 재시도하세요.
 
 <a name="error-handling"></a>
 <!-- ### Error handling -->
@@ -473,12 +491,20 @@ let user: serde_json::Value = client::get("https://api.github.com/users/taylorot
 <!-- `client::Error` classifies failures into four variants: -->
 `client::Error`는 실패를 네 가지 변형으로 구분합니다.
 
+<!--
+| Variant | Cause |
+| --- | --- |
+| `Error::Connection` | No response arrived (unreachable host, TLS failure, or timeout). |
+| `Error::Status` | Non-2xx status returned with `ensure_successful` or `retry`. Call `error.response()` to inspect it. |
+| `Error::Decode` | `json()` could not deserialize the body into the target type. |
+| `Error::Invalid` | Request could not be constructed (invalid URL or header). |
+-->
 | 변형 | 원인 |
 | --- | --- |
-| `Error::Connection` | 응답이 도착하지 않음(호스트 접근 불가, TLS 실패, 시간 초과). |
-| `Error::Status` | `ensure_successful`이나 `retry`에서 2xx가 아닌 상태 반환. `error.response()`로 확인. |
-| `Error::Decode` | `json()`이 본문을 대상 타입으로 역직렬화하지 못함. |
-| `Error::Invalid` | 요청 생성 불가(잘못된 URL 또는 헤더). |
+| `Error::Connection` | 응답이 도착하지 않았습니다(호스트에 연결할 수 없음, TLS 실패 또는 시간 초과). |
+| `Error::Status` | `ensure_successful` 또는 `retry`에서 2xx가 아닌 상태가 반환되었습니다. `error.response()`를 호출하여 확인하세요. |
+| `Error::Decode` | `json()`이(가) 본문을 대상 타입으로 역직렬화하지 못했습니다. |
+| `Error::Invalid` | 요청을 구성할 수 없습니다(잘못된 URL 또는 헤더). |
 
 <!-- Match on `client::Error` to handle specific failure cases: -->
 특정 실패를 처리하려면 `client::Error`를 패턴 매칭하세요.
@@ -549,11 +575,11 @@ let responses: Vec<_> = stream::iter(["laravel", "symfony", "rust-lang"])
 <!-- ## Streaming responses -->
 ## Streaming responses
 
-<!-- For large downloads or streaming APIs (such as AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive. -->
-대용량 다운로드나 AI 채팅 완성 같은 스트리밍 API에서는 전체 본문을 메모리에 기다리는 대신 `stream()`을 호출하세요. `stream()`은 응답 헤더가 도착하면 즉시 `StreamedResponse`로 완료됩니다.
+<!-- For large downloads or streaming APIs (like AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive. -->
+대용량 다운로드나 스트리밍 API(예: AI 채팅 완성)의 경우, 전체 본문이 메모리에 로드될 때까지 기다리는 대신 `stream()`을 호출하세요. `stream()`은 응답 헤더가 도착하는 즉시 `StreamedResponse`로 완료됩니다.
 
 <!-- Call `chunks()` to iterate over the response body one chunk of bytes at a time: -->
-`chunks()`로 응답 본문을 바이트 청크 단위로 순회하세요.
+`chunks()`을 호출하여 응답 본문을 바이트 청크 단위로 순회하세요:
 
 ```rust
 use laravel::http::client;
@@ -653,6 +679,13 @@ pub async fn chat(openai: Section<OpenAi>) -> laravel::Result<EventStream> {
 <!-- Out of the box, the shared client uses the following defaults: -->
 공유 클라이언트는 다음 기본값을 사용합니다.
 
+<!--
+| Setting | Default |
+| --- | --- |
+| `timeout` | 30 seconds |
+| `connect_timeout` | 10 seconds |
+| `user_agent` | `Laravel-Rust/<version>` |
+-->
 | 설정 | 기본값 |
 | --- | --- |
 | `timeout` | 30초 |
@@ -863,8 +896,12 @@ let http = client::fake().with("api.github.com/*", client::failed_connection());
 <!-- Faked requests still execute client hooks and retry logic, without sleeping between retries. -->
 fake 요청도 클라이언트 훅과 재시도 로직을 실행하지만 재시도 사이에 대기하지 않습니다.
 
+<!--
 > [!NOTE]
-> `client::fake()`는 `laravel::http::client`로 보낸 요청을 가로챕니다. 자체 HTTP 클라이언트를 만드는 외부 SDK는 이 fake를 우회합니다.
+> `client::fake()` intercepts requests sent through `laravel::http::client`. Third-party SDKs that create their own internal HTTP client bypass this fake.
+-->
+> [!NOTE]
+> `client::fake()`은 `laravel::http::client`를 통해 전송되는 요청을 가로챕니다. 자체 내부 HTTP 클라이언트를 생성하는 서드파티 SDK는 이 가짜 응답 처리를 우회합니다.
 
 <a name="response-sequences"></a>
 <!-- ### Response sequences -->
@@ -979,18 +1016,32 @@ http.assert_nothing_sent();
 <!-- `Request` exposes the full outgoing request inside both `assert_sent` predicates and [fake callbacks](#fake-callbacks): -->
 `Request`는 `assert_sent` 조건 함수와 [fake callbacks](#fake-callbacks) 모두에서 전체 요청을 제공합니다.
 
+<!--
+| Method | Description |
+| --- | --- |
+| `method()` | The HTTP `Method` (`GET`, `POST`, etc.) |
+| `url()` | The full resolved URL, including base URL and query string |
+| `header(name)` | A header's text value as `Option<&str>` |
+| `has_header(name, value)` | Whether the header was sent with the given value |
+| `headers()` | All outgoing headers as a `HeaderMap` |
+| `body()` | The raw body bytes (`&[u8]`) |
+| `data()` | Parsed JSON, form, or multipart text fields as `serde_json::Value` |
+| `json::<T>()` | Deserializes a JSON body into a typed struct |
+| `files()` | Attached multipart files (`&[SentFile]`) |
+| `has_file(name, file_name)` | Whether a multipart file was attached with the given field and filename |
+-->
 | 메서드 | 설명 |
 | --- | --- |
 | `method()` | HTTP `Method`(`GET`, `POST` 등) |
-| `url()` | 기본 URL과 쿼리 문자열을 포함한 완전한 URL |
-| `header(name)` | `Option<&str>`로 표현한 헤더 텍스트 값 |
-| `has_header(name, value)` | 지정한 값의 헤더 전송 여부 |
-| `headers()` | `HeaderMap`으로 표현한 모든 전송 헤더 |
+| `url()` | 기본 URL과 쿼리 문자열을 포함한 완전히 해석된 URL |
+| `header(name)` | 헤더의 텍스트 값을 `Option<&str>`로 반환 |
+| `has_header(name, value)` | 헤더가 지정된 값으로 전송되었는지 여부 |
+| `headers()` | 모든 발신 헤더를 `HeaderMap` 형식으로 반환 |
 | `body()` | 원시 본문 바이트(`&[u8]`) |
-| `data()` | JSON, 폼, 멀티파트 텍스트 필드를 파싱한 `serde_json::Value` |
-| `json::<T>()` | JSON 본문을 타입이 있는 구조체로 역직렬화 |
-| `files()` | 첨부한 멀티파트 파일(`&[SentFile]`) |
-| `has_file(name, file_name)` | 지정 필드와 파일명으로 파일 첨부 여부 |
+| `data()` | `serde_json::Value` 형식으로 파싱된 JSON, 폼 또는 멀티파트 텍스트 필드 |
+| `json::<T>()` | JSON 본문을 타입이 지정된 구조체로 역직렬화합니다 |
+| `files()` | 첨부된 멀티파트 파일(`&[SentFile]`) |
+| `has_file(name, file_name)` | 지정된 필드와 파일 이름으로 멀티파트 파일이 첨부되었는지 여부 |
 
 <!-- For example, check multipart uploads with `has_file`: -->
 예를 들어 `has_file`로 멀티파트 업로드를 확인하세요.
@@ -1023,8 +1074,8 @@ let http = client::fake()
     .prevent_stray_requests();
 ```
 
-<!-- To allow specific live hosts (such as a local test server) while still blocking all other stray requests, use `allow_stray_requests`: -->
-다른 모든 예상 밖의 요청을 차단하면서 로컬 테스트 서버 같은 특정 실제 호스트만 허용하려면 `allow_stray_requests`를 사용하세요.
+<!-- To allow specific live hosts (for example, a local test server) while still blocking all other stray requests, use `allow_stray_requests`: -->
+다른 모든 의도치 않은 요청은 계속 차단하면서 특정 실제 호스트(예: 로컬 테스트 서버)를 허용하려면 `allow_stray_requests`을 사용하세요:
 
 ```rust
 use serde_json::json;

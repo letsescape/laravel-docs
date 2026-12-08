@@ -29,26 +29,30 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error, such as when a requested post doesn't exist or a database query fails, Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
-새 Laravel 프로젝트를 만들면 오류 처리가 이미 설정되어 있습니다. 요청한 게시글이 없거나 데이터베이스 쿼리가 실패하는 등 핸들러에서 오류가 발생하면 Laravel은 이를 HTTP 응답으로 변환합니다. API 클라이언트에는 JSON을, 브라우저에는 오류 페이지를 반환합니다. 오류가 서버 [failure](#failures-and-expected-outcomes)라면 원인을 조사할 수 있도록 로그에도 기록합니다.
+<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error (for example, when a requested post doesn't exist or a database query fails), Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
+새 Laravel 프로젝트를 생성하면 오류 처리가 이미 구성되어 있습니다. 핸들러가 오류로 실패할 때마다(예: 요청한 게시물이 없거나 데이터베이스 쿼리가 실패한 경우) Laravel은 오류를 HTTP 응답으로 변환합니다. API 클라이언트에는 JSON을, 브라우저에는 오류 페이지를 반환합니다. 오류가 서버 [failure](#failures-and-expected-outcomes)인 경우 Laravel은 문제의 원인을 조사할 수 있도록 로그도 기록합니다.
 
 <!-- Whenever you need to customize how your application reports or renders errors, set the `Errors` option in `bootstrap/app.go`. -->
-애플리케이션의 오류 보고나 렌더링 방식을 사용자 정의하려면 `bootstrap/app.go`의 `Errors` 옵션을 설정하세요.
+애플리케이션이 오류를 보고하거나 렌더링하는 방식을 사용자 정의해야 할 때는 `bootstrap/app.go`에서 `Errors` 옵션을 설정하세요.
 
 <a name="debug-mode"></a>
 <!-- ## Debug mode -->
 ## Debug mode
 
 <!-- The `APP_DEBUG` environment variable controls how much detail Laravel exposes when a server failure occurs. When `APP_DEBUG=true`, a failure's error page shows the error's message and its Go type, the source around the line that failed or panicked, the errors it wraps, and the request's headers and route, along with the stack for a panic. JSON responses include the type in an `error` key and a panic's stack in a `trace` key. The type is the one beneath any context you added with `fmt.Errorf`, so a `*db.QueryError` wrapped as `loading post 7: %w` is still shown as a `*db.QueryError`. -->
-`APP_DEBUG` 환경 변수는 서버 장애가 발생했을 때 Laravel이 공개할 세부 정보의 범위를 제어합니다. `APP_DEBUG=true`이면 오류 페이지에 오류 메시지와 Go 타입, 실패하거나 패닉이 발생한 줄 주변의 소스, 감싼 오류, 요청 헤더와 라우트를 표시합니다. 패닉이라면 스택도 표시합니다. JSON 응답은 `error` 키에 타입을, `trace` 키에 패닉의 스택을 포함합니다. 타입은 `fmt.Errorf`로 추가한 컨텍스트 내부의 실제 타입이므로 `loading post 7: %w`로 감싼 `*db.QueryError`도 `*db.QueryError`로 표시됩니다.
+`APP_DEBUG` 환경 변수는 서버 장애가 발생했을 때 Laravel이 노출하는 정보의 상세 수준을 제어합니다. `APP_DEBUG=true`인 경우 장애의 오류 페이지에는 오류 메시지와 Go 타입, 실패하거나 패닉이 발생한 줄 주변의 소스 코드, 래핑된 오류, 요청의 헤더와 라우트가 표시되며, 패닉의 경우 스택도 함께 표시됩니다. JSON 응답에는 `error` 키에 타입이, `trace` 키에 패닉의 스택이 포함됩니다. 이 타입은 `fmt.Errorf`로 추가한 컨텍스트 안쪽의 타입이므로, `loading post 7: %w`로 래핑된 `*db.QueryError`도 여전히 `*db.QueryError`로 표시됩니다.
 
-<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf`, such as `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`, whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development: -->
-`APP_DEBUG=false`이면 Laravel은 장애 메시지를 "Server Error"로 대체하므로 로그용 내부 메시지가 사용자에게 노출되지 않습니다. 유일한 예외는 `web.Abort`나 `web.Abortf`로 클라이언트에 의도적으로 전달한 장애입니다. 예를 들어 `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`의 메시지는 JSON 응답에 포함됩니다. 설정과 관계없이 Laravel은 전체 오류를 [logs](logging.md)에 기록합니다. 디버그 모드는 직접 켜지 않으면 꺼져 있으며, 새 애플리케이션은 로컬 개발을 위해 `.env`에서 활성화합니다.
+<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf` (like `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`), whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development: -->
+`APP_DEBUG=false`인 경우 Laravel은 장애 메시지를 "Server Error"로 대체하므로, 로그용으로 작성된 내부 메시지가 사용자에게 유출되지 않습니다. 유일한 예외는 `web.Abort` 또는 `web.Abortf`를 사용하여 클라이언트를 위해 의도적으로 발생시킨 장애(예: `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`)이며, 이 경우 JSON 응답에 해당 메시지가 포함됩니다. 설정과 관계없이 Laravel은 전체 오류를 [logs](logging.md)합니다. 디버그 모드는 직접 켜지 않는 한 꺼져 있으며, 새 애플리케이션에서는 로컬 개발을 위해 `.env`에서 활성화합니다.
 
 ```ini
 APP_DEBUG=true
 ```
 
+<!--
+> [!WARNING]
+> Always set `APP_DEBUG` to `false` in production. The debug page exposes stack traces and internal error messages, like a query or a file path, to your users.
+-->
 > [!WARNING]
 > 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 페이지는 스택 트레이스와 쿼리 또는 파일 경로 같은 내부 오류 메시지를 사용자에게 노출합니다.
 
@@ -80,10 +84,10 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- If the database query fails, `model.FromRoute` returns an error that responds with a `500`. If no user matches the route's ID, it returns a `*db.NotFoundError`, which responds with a `404` because it carries a [status of its own](#errors-with-their-own-status). -->
-데이터베이스 쿼리가 실패하면 `model.FromRoute`는 `500`으로 응답하는 오류를 반환합니다. 라우트의 ID에 맞는 사용자가 없으면 `*db.NotFoundError`를 반환합니다. 이 오류는 [status of its own](#errors-with-their-own-status)을 가지므로 `404`로 응답합니다.
+데이터베이스 쿼리가 실패하면 `model.FromRoute`는 `500`로 응답하는 오류를 반환합니다. 라우트의 ID와 일치하는 사용자가 없으면 `*db.NotFoundError`를 반환하며, 이 오류는 [status of its own](#errors-with-their-own-status)를 가지고 있으므로 `404`로 응답합니다.
 
-<!-- Only the handler turns an error into a response. The code your handlers call, such as a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls, returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`: -->
-오류를 응답으로 바꾸는 것은 핸들러뿐입니다. 잡에서도 호출하는 [your own packages](structure.md#adding-your-own-packages)의 함수처럼 핸들러가 호출하는 코드는 일반 `error`를 반환합니다. 특정 상황의 오류를 반환하려면 `errors.New`나 `fmt.Errorf`로 만드세요.
+<!-- Only the handler turns an error into a response. The code your handlers call (for example, a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls) returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`: -->
+오류를 응답으로 변환하는 것은 핸들러뿐입니다. 핸들러가 호출하는 코드(예: 작업에서도 호출하는 [your own packages](structure.md#adding-your-own-packages) 중 하나의 함수)는 일반적인 `error`를 반환합니다. 일회성 오류를 반환하려면 `errors.New` 또는 `fmt.Errorf`로 생성하세요:
 
 ```go
 func headerRow(contents string) (string, error) {
@@ -103,8 +107,8 @@ func headerRow(contents string) (string, error) {
 <!-- ### Defining your own errors -->
 ### Defining your own errors
 
-<!-- When the code that calls yours needs to tell one failure from another, such as a declined card from a database outage, give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, such as the reason a card was declined, define a type with an `Error` method: -->
-호출자가 카드 거절과 데이터베이스 중단처럼 서로 다른 실패를 구분해야 한다면 실패마다 자체 오류를 정의하세요. 세부 정보가 필요 없는 실패는 `errors.New`로 센티널 오류를 선언하세요. 카드 거절 사유처럼 세부 정보가 있는 실패는 `Error` 메서드를 가진 타입을 정의하세요.
+<!-- When the code that calls yours needs to tell one failure from another (like a declined card from a database outage), give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, like the reason a card was declined, define a type with an `Error` method: -->
+작성한 코드를 호출하는 쪽에서 서로 다른 장애를 구분해야 하는 경우(예: 카드 결제 거절과 데이터베이스 서비스 중단), 각 장애에 고유한 오류를 부여하세요. 세부 정보가 필요 없는 장애에는 `errors.New`로 센티널 오류를 선언하세요. 카드 결제가 거절된 이유처럼 세부 정보를 담는 장애에는 `Error` 메서드가 있는 타입을 정의하세요:
 
 ```go
 package billing
@@ -208,8 +212,8 @@ func (subscriptionRequired) Respond(r *web.Request) *web.Response {
 <!-- ### Adding context -->
 ### Adding context
 
-<!-- Low-level errors such as `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`: -->
-`connection refused` 같은 하위 수준 오류만으로는 오류 발생 시 애플리케이션이 무엇을 하던 중이었는지 알기 어렵습니다. 로그에 컨텍스트를 추가하려면 `fmt.Errorf`와 `%w`로 오류를 감싸세요.
+<!-- Low-level errors like `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`: -->
+`connection refused` 같은 저수준 오류는 오류가 발생했을 때 애플리케이션이 무엇을 하고 있었는지 거의 설명해 주지 않습니다. 로그에 맥락을 추가하려면 `fmt.Errorf` 및 `%w`로 오류를 감싸세요:
 
 ```go
 post, err := model.FromRoute[models.Post](r, "post")
@@ -228,8 +232,8 @@ if err != nil {
 <!-- ## HTTP errors -->
 ## HTTP errors
 
-<!-- Sometimes a handler needs to stop and respond with an HTTP status directly, such as `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it: -->
-핸들러를 중지하고 `404 Not Found`나 `403 Forbidden` 같은 HTTP 상태로 바로 응답해야 할 때가 있습니다. `web.Abort`는 지정한 상태 코드의 오류 응답을 반환합니다. 예를 들어 다음 핸들러는 게시글 작성자만 삭제할 수 있도록 합니다.
+<!-- Sometimes a handler needs to stop and respond with an HTTP status directly, like `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it: -->
+때로는 핸들러가 처리를 중단하고 `404 Not Found` 또는 `403 Forbidden` 같은 HTTP 상태로 직접 응답해야 합니다. `web.Abort`는 지정한 상태 코드에 해당하는 오류 응답을 반환합니다. 예를 들어, 다음 핸들러는 게시물 작성자만 해당 게시물을 삭제할 수 있도록 합니다:
 
 ```go
 package posts
@@ -259,8 +263,8 @@ func Destroy(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The user sees the status's standard text, such as "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does: -->
-사용자에게는 "Forbidden" 같은 상태의 표준 텍스트가 표시됩니다. 직접 작성한 메시지를 표시하려면 `fmt.Errorf`처럼 메시지 서식을 지정하는 `web.Abortf`를 사용하세요.
+<!-- The user sees the status's standard text, like "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does: -->
+사용자에게는 "Forbidden" 같은 해당 상태의 표준 문구가 표시됩니다. 대신 직접 작성한 메시지를 표시하려면 `web.Abortf`를 사용하세요. 이는 `fmt.Errorf`와 같은 방식으로 메시지의 형식을 지정합니다:
 
 ```go
 return web.Abortf(http.StatusConflict, "The name %q is taken.", user.Name)
@@ -340,17 +344,17 @@ Laravel은 이 오류를 실패한 [validation](validation.md#adding-errors-afte
 ## Failures and expected outcomes
 
 <!-- Laravel handles errors differently depending on their HTTP status code: -->
-Laravel은 HTTP 상태 코드에 따라 오류를 다르게 처리합니다.
+Laravel은 HTTP 상태 코드에 따라 오류를 다르게 처리합니다:
 
 <!--
-- **Failures** have a `5xx` server status, such as `500` or `503`. Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
-- **Expected outcomes** have any other status, usually a `4xx` client status such as `404`, `403`, or `422`. Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
+- **Failures** have a `5xx` server status (`500`, `503`, and so on). Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
+- **Expected outcomes** have any other status, usually a `4xx` client status (`404`, `403`, `422`, and so on). Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
 -->
-- **장애**는 `500`이나 `503` 같은 `5xx` 서버 상태를 가집니다. Laravel은 오류를 로그에 기록하고 [report hook](#reporting-errors)에 전달하여 보고하며, 디버그 모드가 아닐 때는 사용자에게 메시지를 숨깁니다.
-- **예상된 결과**는 그 외의 상태를 가지며, 보통 `404`, `403`, `422` 같은 `4xx` 클라이언트 상태입니다. Laravel은 이를 보고하지 않습니다. JSON 응답에는 오류 메시지를 포함하며 HTML 오류 페이지에는 상태를 표시합니다.
+- **실패**는 `5xx` 서버 상태(`500`, `503` 등)를 갖습니다. Laravel은 오류를 로그에 기록하고 [report hook](#reporting-errors)에 전달하여 보고하며, 디버그 모드가 아닐 때는 사용자에게 오류 메시지를 숨깁니다.
+- **예상된 결과**는 그 외의 상태를 가지며, 보통 `4xx` 클라이언트 상태(`404`, `403`, `422` 등)입니다. Laravel은 이를 보고하지 않습니다. JSON 응답에는 오류 메시지가 포함되고, HTML 오류 페이지에는 오류의 상태가 표시됩니다.
 
 <!-- A status you chose with `web.Abort`, `web.Abortf`, or a `web.Error` without an `Err` field isn't a fault, so Laravel doesn't report it, even a `503`. When something went wrong behind the status, give the error its cause with `%w` or the `Err` field, and Laravel reports the failure with its cause. -->
-`web.Abort`, `web.Abortf` 또는 `Err` 필드가 없는 `web.Error`로 직접 선택한 상태는 결함이 아니므로 `503`이라도 Laravel이 보고하지 않습니다. 그 상태의 원인이 실제 오류라면 `%w` 또는 `Err` 필드로 원인을 연결하세요. 그러면 Laravel은 원인과 함께 장애를 보고합니다.
+`web.Abort`, `web.Abortf` 또는 `Err` 필드가 없는 `web.Error`로 선택한 상태는 장애가 아니므로, `503`라도 Laravel은 이를 보고하지 않습니다. 해당 상태가 실제 문제로 인해 발생했다면 `%w` 또는 `Err` 필드로 오류에 원인을 지정하세요. 그러면 Laravel이 실패를 원인과 함께 보고합니다.
 
 <a name="reporting-and-carrying-on"></a>
 <!-- ### Reporting and carrying on -->
@@ -400,10 +404,10 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- `r.Report` logs the error with the request's [context](logging.md#adding-context) and passes it to your report hook. It skips expected outcomes, so reporting a `404` does nothing. -->
-`r.Report`는 요청의 [context](logging.md#adding-context)와 함께 오류를 로그에 남기고 보고 훅에 전달합니다. 예상된 결과는 건너뛰므로 `404`를 보고해도 아무 일도 일어나지 않습니다.
+`r.Report`는 요청의 [context](logging.md#adding-context)와 함께 오류를 로그에 기록하고 보고 훅에 전달합니다. 예상된 결과는 건너뛰므로 `404`를 보고해도 아무 일도 일어나지 않습니다.
 
-<!-- Code below the handler, such as a job or a function that a handler and a command both call, has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task: -->
-잡이나 핸들러와 명령어가 공통으로 호출하는 함수처럼 핸들러 아래의 코드에는 요청 대신 `ctx`가 있습니다. 이 코드는 요청, 잡, 명령어, 리스너, 예약 작업에서 동작하는 `laravel.Report`로 보고합니다.
+<!-- Code below the handler (like a job, or a function that a handler and a command both call) has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task: -->
+핸들러 하위의 코드(예: 작업 또는 핸들러와 명령이 모두 호출하는 함수)에는 요청 대신 `ctx`가 있습니다. 이 코드는 `laravel.Report`로 오류를 보고하며, 이는 요청, 작업, 명령, 리스너 또는 예약된 작업에서 사용할 수 있습니다:
 
 ```go
 if err := search.Index(ctx, post); err != nil {
@@ -418,31 +422,35 @@ if err := search.Index(ctx, post); err != nil {
 <!-- If a handler or a middleware panics, Laravel recovers the panic, reports a `*web.PanicError` that holds the panic's value and its stack, and renders a `500` response while your application continues serving other requests. Even so, return errors for failures you anticipate and reserve panics for bugs. -->
 핸들러나 미들웨어가 패닉을 일으키면 Laravel은 복구한 뒤 패닉 값과 스택을 포함한 `*web.PanicError`를 보고하고 `500` 응답을 렌더링합니다. 애플리케이션은 다른 요청을 계속 처리합니다. 그래도 예상할 수 있는 실패에는 오류를 반환하고, 패닉은 버그에만 사용하세요.
 
+<!--
 > [!WARNING]
-> 직접 시작한 고루틴의 패닉은 Laravel이 복구하지 못하므로 전체 프로세스가 종료됩니다. 패닉을 복구하고 보고하는 [`r.Background`](context.md#background-work)로 작업을 시작하거나 고루틴 안에서 직접 복구하세요.
+> Laravel doesn't recover a panic in a goroutine that you start yourself, so that panic ends the whole process. Start the work with [`r.Background`](context.md#background-work), which recovers and reports a panic, or recover in the goroutine yourself.
+-->
+> [!WARNING]
+> Laravel은 직접 시작한 고루틴의 패닉을 복구하지 않으므로, 해당 패닉은 전체 프로세스를 종료합니다. 패닉을 복구하고 보고하는 [`r.Background`](context.md#background-work)로 작업을 시작하거나, 고루틴 안에서 직접 복구하세요.
 
 <a name="error-pages"></a>
 <!-- ## Error pages -->
 ## Error pages
 
-<!-- Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, such as `{"message": "Not Found"}`. All other requests receive an HTML error page. -->
-[expect JSON](requests.md#content-negotiation)인 요청과 `routes/api.go`의 라우트로 보내는 모든 요청은 `{"message": "Not Found"}`처럼 JSON 오류를 받습니다. 그 외의 요청은 HTML 오류 페이지를 받습니다.
+<!-- Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, for example `{"message": "Not Found"}`. All other requests receive an HTML error page. -->
+[expect JSON](requests.md#content-negotiation) 요청과 `routes/api.go`의 라우트로 보내는 모든 요청은 오류를 JSON으로 받습니다. 예를 들면 `{"message": "Not Found"}`입니다. 그 외의 모든 요청은 HTML 오류 페이지를 받습니다.
 
 <!-- In JSON, the message comes from the error that set the status code, whether passed to `web.Abortf` or `web.Errorf`, or returned by the `Error` method of an error with a [`StatusCode` method](#errors-with-their-own-status): -->
-JSON의 메시지는 상태 코드를 설정한 오류에서 가져옵니다. `web.Abortf`나 `web.Errorf`에 전달한 메시지이거나, [`StatusCode` method](#errors-with-their-own-status)를 가진 오류의 `Error` 메서드가 반환한 메시지입니다.
+JSON에서 메시지는 상태 코드를 설정한 오류에서 가져옵니다. 이 오류는 `web.Abortf` 또는 `web.Errorf`에 전달된 오류이거나, [`StatusCode` method](#errors-with-their-own-status)가 있는 오류의 `Error` 메서드가 반환한 오류입니다:
 
 ```go
 return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
-<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase, such as "Not Found" or "Page Expired", and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
-예를 들어 `*billing.DeclinedError`(`402`)로 실패하면 컨텍스트로 감쌌더라도 "The card was declined: insufficient funds"가 표시됩니다. `web.Abort`는 "Not Found"나 "Page Expired" 같은 상태 설명 문구를 사용합니다. 데이터베이스 행이 없으면 디버그 모드가 아닐 때 "Not Found"를 표시합니다. 서버 장애는 디버그 모드가 켜져 있거나 `web.Abort` 또는 `web.Abortf`를 사용한 경우가 아니면 "Server Error"를 표시합니다.
+<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
+예를 들어, `*billing.DeclinedError`(`402`)로 실패하면 컨텍스트를 추가해 래핑했더라도 "카드가 거절되었습니다: 잔액 부족"이 표시됩니다. `web.Abort`는 상태의 사유 문구("찾을 수 없음" 또는 "페이지 만료" 등)를 표시하며, 데이터베이스 행이 없으면 디버그 모드가 아닐 때 "찾을 수 없음"을 표시합니다. 서버 오류는 디버그 모드가 켜져 있거나 `web.Abort` 또는 `web.Abortf`를 사용한 경우가 아니면 "서버 오류"를 표시합니다.
 
-<!-- HTML error pages display the status code and reason phrase, such as "404 Not Found" or "419 Page Expired", whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTML 오류 페이지는 디버그 모드와 관계없이 "404 Not Found"나 "419 Page Expired" 같은 상태 코드와 설명 문구를 표시합니다. `403` 페이지는 [policy's denial](authorization.md#denying-with-a-message)에서 접근 거절 이유를 설명할 수 있도록 대신 오류 메시지를 표시합니다. 디버그 모드가 켜져 있으면 서버 장애에는 디버그 페이지를 렌더링합니다.
+<!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
+HTML 오류 페이지는 디버그 모드가 켜져 있든 꺼져 있든 상태 코드와 사유 문구("404 찾을 수 없음" 또는 "419 페이지 만료" 등)를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)에서 접근이 거부된 이유를 설명할 수 있습니다. 디버그 모드가 켜져 있으면 서버 오류는 대신 디버그 페이지를 렌더링합니다.
 
-<!-- To customize your error pages, create a [view](views.md) named after the status code, such as `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title`, such as "Not Found", and the `Message` the page shows: -->
-오류 페이지를 사용자 정의하려면 `resources/views/errors/404.html`처럼 상태 코드로 이름을 지정한 [view](views.md)를 만드세요. 전용 뷰가 없는 상태에 사용할 기본 뷰를 `errors/4xx.html`과 `errors/5xx.html`에 만들 수도 있습니다. 각 뷰는 `Status`, "Not Found" 같은 `Title`, 페이지에 표시할 `Message`를 담은 `web.ErrorPage`를 받습니다.
+<!-- To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows: -->
+오류 페이지를 사용자 지정하려면 `resources/views/errors/404.html`처럼 상태 코드를 이름으로 하는 [view](views.md)를 만드세요. 전용 뷰가 없는 상태에 사용할 대체 뷰를 `errors/4xx.html`와 `errors/5xx.html`에 만들 수도 있습니다. 각 뷰는 `Status`, 해당 상태의 `Title`("찾을 수 없음" 등), 페이지에 표시되는 `Message`가 포함된 `web.ErrorPage`를 받습니다:
 
 ```html
 {{template "layout" .}}
@@ -601,15 +609,24 @@ Errors: web.Errors{
 ### Inspecting errors
 
 <!-- Inside your error handler's functions and your tests, you may inspect an error with these functions: -->
-오류 핸들러의 함수와 테스트 안에서는 다음 함수로 오류를 검사할 수 있습니다.
+오류 핸들러의 함수와 테스트 안에서 다음 함수로 오류를 검사할 수 있습니다:
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `web.StatusOf(err)` | The status the error responds with (like `402`), or `500` for an error that chooses none. |
+| `web.PublicMessage(r, err)` | The message the error's response shows the user. |
+| `errors.Is(err, billing.ErrBelowMinimum)` | Whether the error is or wraps `billing.ErrBelowMinimum`. |
+| `errors.AsType[*billing.DeclinedError](err)` | The underlying `*billing.DeclinedError`, if there is one. |
+| `err.Error()` | Its whole message, including any context you wrapped around it. |
+-->
 | 함수 | 반환값 |
 | --- | --- |
-| `web.StatusOf(err)` | `402` 같은 오류의 응답 상태. 상태를 지정하지 않은 오류는 `500`. |
-| `web.PublicMessage(r, err)` | 오류 응답에서 사용자에게 표시할 메시지. |
-| `errors.Is(err, billing.ErrBelowMinimum)` | 오류가 `billing.ErrBelowMinimum`이거나 이를 감싸는지 여부. |
-| `errors.AsType[*billing.DeclinedError](err)` | 내부에 있으면 해당 `*billing.DeclinedError`. |
-| `err.Error()` | 감싼 컨텍스트를 모두 포함한 전체 메시지. |
+| `web.StatusOf(err)` | 오류가 응답하는 상태(예: `402`), 또는 상태를 선택하지 않는 오류의 경우 `500`. |
+| `web.PublicMessage(r, err)` | 오류 응답이 사용자에게 표시하는 메시지. |
+| `errors.Is(err, billing.ErrBelowMinimum)` | 오류가 `billing.ErrBelowMinimum`이거나 이를 래핑하는지 여부. |
+| `errors.AsType[*billing.DeclinedError](err)` | 내부의 `*billing.DeclinedError`(있는 경우). |
+| `err.Error()` | 오류를 감싸며 추가한 컨텍스트를 포함한 전체 메시지. |
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->

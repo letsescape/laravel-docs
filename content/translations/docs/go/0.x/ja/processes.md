@@ -26,11 +26,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Laravel's `process` package runs external programs (such as `ffmpeg` to generate a video thumbnail or `git` during a deploy) and gives you their output and exit code. It stops a program that exceeds its timeout or whose request has ended, and lets you fake processes in tests so your suite never depends on binaries installed on the host machine. -->
-Laravel の `process` パッケージは、サムネイル生成の `ffmpeg` やデプロイ時の `git` など外部プログラムを実行し、出力と終了コードを返します。タイムアウトやリクエスト終了で停止し、テストでは fake に置き換えられるためホスト上のバイナリに依存しません。
+<!-- Laravel's `process` package runs external programs (like `ffmpeg` to generate a video thumbnail or `git` during a deploy) and gives you their output and exit code. It stops a program that exceeds its timeout or whose request has ended, and lets you fake processes in tests so your suite never depends on binaries installed on the host machine. -->
+Laravelの`process`パッケージは、外部プログラム（動画のサムネイルを生成する`ffmpeg`や、デプロイ時の`git`など）を実行し、その出力と終了コードを返します。タイムアウトを超過したプログラムや、リクエストが終了したプログラムを停止します。また、テストでプロセスを偽装できるため、テストスイートがホストマシンにインストールされたバイナリに依存することはありません。
 
 <!-- Every process takes a context, which carries your application. A handler passes `r`, and a job, listener, or command passes the `ctx` it received. Because each process runs through your application, your tests' [fakes](#testing) can answer every one of them. -->
-各プロセスはアプリケーションを持つコンテキストを受け取ります。ハンドラーは `r`、ジョブ、リスナ、コマンドは受け取った `ctx` を渡します。すべてアプリケーション経由で実行されるため、テストの [fakes](#testing) がすべてに応答できます。
+すべてのプロセスは、アプリケーションを保持するコンテキストを受け取ります。ハンドラーは`r`を渡し、ジョブ、リスナー、コマンドは受け取った`ctx`を渡します。各プロセスはアプリケーションを通じて実行されるため、テストの[fakes](#testing)ですべてのプロセスに応答できます。
 
 <a name="running-processes"></a>
 <!-- ## Running processes -->
@@ -58,20 +58,31 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- `Run` returns a `*process.Result`, which describes how the process ended and what it wrote: -->
-`Run` は終了状態と出力を持つ `*process.Result` を返します。
+`Run`は`*process.Result`を返します。これには、プロセスがどのように終了し、何を出力したかが記述されています：
 
-| フィールドまたはメソッド | 内容 |
+<!--
+| Field or method | What it holds |
 | --- | --- |
-| `Command` | `git log -1 '--format=%h %s'` などのコマンドライン |
-| `ExitCode` | 終了コード。強制終了時は `-1` |
+| `Command` | The command line, for example `git log -1 '--format=%h %s'` |
+| `ExitCode` | The exit code, or `-1` when the process was killed |
+| `Output` | Standard output |
+| `ErrorOutput` | Standard error |
+| `Successful()` | Whether the exit code is `0` |
+| `Failed()` | Whether the process exited with another code, or was killed |
+| `EnsureSuccessful()` | A `*process.ExitError` unless the process succeeded |
+-->
+| フィールドまたはメソッド | 格納される内容 |
+| --- | --- |
+| `Command` | コマンドライン。例: `git log -1 '--format=%h %s'` |
+| `ExitCode` | 終了コード、またはプロセスが強制終了された場合は `-1` |
 | `Output` | 標準出力 |
-| `ErrorOutput` | 標準エラー |
-| `Successful()` | 終了コードが `0` か |
-| `Failed()` | 他のコードで終了または強制終了したか |
-| `EnsureSuccessful()` | 成功しなかった場合に `*process.ExitError` |
+| `ErrorOutput` | 標準エラー出力 |
+| `Successful()` | 終了コードが `0` かどうか |
+| `Failed()` | プロセスが別のコードで終了したか、または強制終了されたか |
+| `EnsureSuccessful()` | プロセスが成功した場合を除き、`*process.ExitError` |
 
 <!-- `Output` and `ErrorOutput` are strings, and a Go string may hold binary data as well as text. For a program that writes an image, convert the output with `[]byte(res.Output)`. -->
-`Output` と `ErrorOutput` は文字列で、Go の文字列はバイナリも保持できます。画像を出力する場合は `[]byte(res.Output)` で変換します。
+`Output` と `ErrorOutput` は文字列であり、Go の文字列はテキストだけでなくバイナリデータも保持できます。画像を書き出すプログラムの場合は、`[]byte(res.Output)` で出力を変換してください。
 
 <a name="failed-processes"></a>
 <!-- ### Failed processes -->
@@ -88,17 +99,25 @@ _, err := process.EnsureSuccessful().Run(ctx, "git", "pull")
 取得済みの結果にも `res.EnsureSuccessful()` を呼べます。エラーにはコマンド、終了コード、出力の末尾が含まれ、ログで原因を確認できます。ハンドラーから `web.Fail` で返すとユーザーには `500` が返ります。
 
 <!-- `Run` returns these errors: -->
-`Run` は次のエラーを返します。
+`Run` は次のエラーを返します:
 
+<!--
+| Error | When |
+| --- | --- |
+| `*process.StartError` | The program couldn't start (for example, when it isn't installed). `errors.Is(err, exec.ErrNotFound)` reports a missing program |
+| `*process.ExitError` | The process failed, with `EnsureSuccessful`. Its `Result` field holds the `*process.Result` |
+| `*process.TimeoutError` | The process ran past its [timeout](#timeouts) and was killed |
+| An error that wraps the context's error | The context ended first (for example, when the client disconnected), and the process was killed. `errors.Is(err, context.Canceled)` reports it |
+-->
 | エラー | 発生条件 |
 | --- | --- |
-| `*process.StartError` | 未インストールなどで起動できない。`errors.Is(err, exec.ErrNotFound)` で不存在を判定 |
-| `*process.ExitError` | `EnsureSuccessful` 使用時に失敗。`Result` に `*process.Result` を保持 |
-| `*process.TimeoutError` | [timeout](#timeouts) を超えて強制終了 |
-| コンテキストのエラーを包むエラー | クライアント切断などで先にコンテキストが終了し強制終了。`errors.Is(err, context.Canceled)` で判定 |
+| `*process.StartError` | プログラムを起動できなかった場合（例えば、インストールされていない場合）。`errors.Is(err, exec.ErrNotFound)` はプログラムが見つからないことを報告します |
+| `*process.ExitError` | プロセスが `EnsureSuccessful` で失敗しました。その `Result` フィールドには `*process.Result` が格納されています |
+| `*process.TimeoutError` | プロセスが [timeout](#timeouts) を超えて実行され、強制終了された |
+| コンテキストのエラーをラップするエラー | コンテキストが先に終了し（たとえば、クライアントが切断された場合）、プロセスが強制終了された。`errors.Is(err, context.Canceled)` がこれを報告する |
 
-<!-- To handle particular failures, such as a missing program or an image the program can't read, match the error with `errors.Is` and `errors.As`: -->
-プログラムがない、画像を読めないなどの失敗は、`errors.Is` と `errors.As` で判定して処理します。
+<!-- To handle particular failures, like a missing program or an image the program can't read, match the error with `errors.Is` and `errors.As`: -->
+プログラムが見つからない場合や、プログラムが画像を読み取れない場合など、特定の失敗を処理するには、`errors.Is` と `errors.As` でエラーを照合します。
 
 ```go
 res, err := process.EnsureSuccessful().Run(r, "convert", path, "thumbnail.png")
@@ -125,15 +144,19 @@ case err != nil:
 res, err := process.Shell(r, "cat storage/logs/*.log | grep -c ERROR")
 ```
 
+<!--
 > [!WARNING]
-> ユーザー入力からシェルコマンドを構築してはいけません。`Shell(ctx, "convert "+name+" thumbnail.png")` は細工されたファイル名で任意のコマンドを実行できます。代わりに `Run` の引数として渡せば、内容にかかわらず一つの引数として扱われます。
+> Never build a shell command from user input. `Shell(ctx, "convert "+name+" thumbnail.png")` lets a crafted file name run commands of its own. Pass user input to `Run` as an argument instead, where it stays one argument whatever it contains.
+-->
+> [!WARNING]
+> ユーザー入力からシェルコマンドを組み立ててはいけません。`Shell(ctx, "convert "+name+" thumbnail.png")` では、細工されたファイル名によって任意のコマンドが実行される可能性があります。代わりに、ユーザー入力を引数として `Run` に渡してください。そうすれば、入力に何が含まれていても、1つの引数として扱われます。
 
 <a name="process-options"></a>
 <!-- ## Process options -->
 ## Process options
 
-<!-- To change how a process runs, such as its working directory, its time limit, its environment variables, or its standard input, chain options before you call `Run`. Each option returns a new runner and leaves the runner you called it on unchanged, so you may keep a runner as a template and run it again. For example, this importer runs the same script for users and then for posts: -->
-作業ディレクトリ、時間制限、環境変数、標準入力を変えるには `Run` の前にオプションを連結します。各オプションは元を変えず新しい実行器を返すため、ひな型として再利用できます。次のインポーターは同じスクリプトをユーザー、投稿の順に実行します。
+<!-- To change how a process runs (its working directory, time limit, environment variables, or standard input), chain options before you call `Run`. Each option returns a new runner and leaves the runner you called it on unchanged, so you may keep a runner as a template and run it again. For example, this importer runs the same script for users and then for posts: -->
+プロセスの実行方法（作業ディレクトリ、制限時間、環境変数、標準入力）を変更するには、`Run` を呼び出す前にオプションをチェーンします。各オプションは新しいランナーを返し、呼び出し元のランナーは変更しないため、ランナーをテンプレートとして保持して再実行できます。たとえば、次のインポーターは、ユーザーに対して実行した後、投稿に対して同じスクリプトを実行します。
 
 ```go
 importer := process.Dir("scripts").
@@ -148,8 +171,8 @@ posts, err := importer.Run(ctx, "bash", "import.sh", "posts")
 <!-- ### Working directory -->
 ### Working directory
 
-<!-- Processes start in your application's [base path](configuration.md#the-base-path). To run a process somewhere else, such as a `frontend` directory that holds your build scripts, pass the directory to `Dir`. `Dir` resolves a relative path against the base path, and you may also give an absolute path: -->
-プロセスは [base path](configuration.md#the-base-path) で開始します。ビルドスクリプトのある `frontend` など別の場所には `Dir` を使います。`Dir` は相対パスをベースパスから解決し、絶対パスも受け取ります。
+<!-- Processes start in your application's [base path](configuration.md#the-base-path). To run a process somewhere else, like a `frontend` directory that holds your build scripts, pass the directory to `Dir`. `Dir` resolves a relative path against the base path, and you may also give an absolute path: -->
+プロセスはアプリケーションの [base path](configuration.md#the-base-path) で起動します。ビルドスクリプトを格納する `frontend` ディレクトリなど、別の場所でプロセスを実行するには、そのディレクトリを `Dir` に渡します。`Dir` はベースパスを基準に相対パスを解決します。絶対パスを指定することもできます。
 
 ```go
 res, err := process.Dir("frontend").Run(ctx, "npm", "run", "build")
@@ -177,8 +200,8 @@ res, err := process.Timeout(10*time.Minute).
 <!-- ### Environment variables -->
 ### Environment variables
 
-<!-- Processes inherit your application's environment, including the values from your `.env` file. A script may need a variable of its own, such as the directory to import from. `Env` sets a variable, replacing an inherited variable with the same name, and `UnsetEnv` removes an inherited variable: -->
-プロセスは `.env` を含むアプリケーション環境を引き継ぎます。インポート元など独自の変数が必要な場合、`Env` で同名の変数を上書き設定し、`UnsetEnv` で継承した変数を削除できます。
+<!-- Processes inherit your application's environment, including the values from your `.env` file. A script may need a variable of its own, like the directory to import from. `Env` sets a variable, replacing an inherited variable with the same name, and `UnsetEnv` removes an inherited variable: -->
+プロセスは、`.env` ファイルの値を含め、アプリケーションの環境を継承します。スクリプトには、インポート元のディレクトリなど、独自の変数が必要になることがあります。`Env` は変数を設定し、継承した同名の変数を置き換えます。`UnsetEnv` は継承した変数を削除します。
 
 ```go
 res, err := process.Env("IMPORT_PATH", "storage/imports").
@@ -187,8 +210,8 @@ res, err := process.Env("IMPORT_PATH", "storage/imports").
 	Run(ctx, "bash", "import.sh")
 ```
 
-<!-- When you run a program you don't fully trust, keep secrets such as `APP_KEY` away from the program. `WithoutInheritingEnv` gives the process only the variables you set. Most programs need a `PATH` to find the programs they call, so set `PATH` too: -->
-完全には信頼できないプログラムへ `APP_KEY` などの秘密を渡さないでください。`WithoutInheritingEnv` は明示した変数だけを渡します。多くのプログラムは呼び出し先を探す `PATH` が必要なので、`PATH` も設定します。
+<!-- When you run a program you don't fully trust, keep secrets like `APP_KEY` away from the program. `WithoutInheritingEnv` gives the process only the variables you set. Most programs need a `PATH` to find the programs they call, so set `PATH` too: -->
+完全には信頼できないプログラムを実行するときは、`APP_KEY` などのシークレットをそのプログラムに渡さないようにしてください。`WithoutInheritingEnv` は、設定した変数だけをプロセスに渡します。ほとんどのプログラムは、呼び出すプログラムを見つけるために `PATH` を必要とするので、`PATH` も設定してください。
 
 ```go
 res, err := process.WithoutInheritingEnv().
@@ -201,8 +224,8 @@ res, err := process.WithoutInheritingEnv().
 <!-- ### Input -->
 ### Input
 
-<!-- Some programs read their input from standard input, such as `wc` counting lines. `Input` writes your text to the process's standard input, then closes it. Without `Input`, standard input is empty, so a program that reads it gets no input rather than waiting for some: -->
-行を数える `wc` などは標準入力から読み込みます。`Input` はテキストを書き込んで入力を閉じます。`Input` がなければ標準入力は空なので、待機せず入力なしで読み取りが終わります。
+<!-- Some programs read their input from standard input, like `wc` counting lines. `Input` writes your text to the process's standard input, then closes it. Without `Input`, standard input is empty, so a program that reads it gets no input rather than waiting for some: -->
+行数を数える `wc` のように、標準入力から入力を読み取るプログラムもあります。`Input` はテキストをプロセスの標準入力に書き込み、その後、標準入力を閉じます。`Input` を指定しない場合、標準入力は空になるため、それを読み取るプログラムは入力を待つのではなく、入力がない状態になります。
 
 ```go
 res, err := process.Input("Taylor\nAbigail\n").Run(r, "wc", "-l")
@@ -212,8 +235,8 @@ res, err := process.Input("Taylor\nAbigail\n").Run(r, "wc", "-l")
 <!-- ## Reading output while a process runs -->
 ## Reading output while a process runs
 
-<!-- A long build or import may take minutes, and you may want to show its progress as it goes, such as in a [console command](console.md). Give `Stdout` and `Stderr` a writer, and the runner copies the process's output to the writer as the process writes it. For example, this command shows a build's output in the terminal: -->
-長いビルドやインポートでは、[console command](console.md) などで進捗を表示したい場合があります。`Stdout` と `Stderr` に writer を渡すと、出力のたびにコピーします。次のコマンドはビルド出力をターミナルに表示します。
+<!-- A long build or import may take minutes, and you may want to show its progress as it goes, for example in a [console command](console.md). Give `Stdout` and `Stderr` a writer, and the runner copies the process's output to the writer as the process writes it. For example, this command shows a build's output in the terminal: -->
+長いビルドやインポートには数分かかることがあり、たとえば [console command](console.md) で、実行中の進捗を表示したい場合があります。`Stdout` と `Stderr` にライターを渡すと、ランナーはプロセスが出力を書き込むたびに、その出力をライターにコピーします。たとえば、次のコマンドはビルドの出力をターミナルに表示します。
 
 ```go
 func (*Build) Run(ctx context.Context, c *console.Console) error {
@@ -227,11 +250,11 @@ func (*Build) Run(ctx context.Context, c *console.Console) error {
 }
 ```
 
-<!-- The writer may be any `io.Writer`, such as a file. A write that fails doesn't stop the process, and `Run` returns the write's error once the process finishes. -->
-ファイルなど任意の `io.Writer` を使えます。書き込み失敗ではプロセスは停止せず、終了後に `Run` がそのエラーを返します。
+<!-- The writer may be any `io.Writer`, like a file. A write that fails doesn't stop the process, and `Run` returns the write's error once the process finishes. -->
+ライターには、ファイルなど、任意の `io.Writer` を使用できます。書き込みが失敗してもプロセスは停止せず、プロセスが終了すると `Run` がその書き込みのエラーを返します。
 
 <!-- When a process writes more output than you want to keep in memory, such as a database dump that you write to a file, `Quietly` leaves the output out of the `*process.Result`. The writers still receive all of the output: -->
-ファイルへ書くダンプなど、保持したくないほど出力が多い場合は `Quietly` で `*process.Result` から出力を除外します。writer は引き続き全出力を受け取ります。
+ファイルに書き込むデータベースダンプなど、メモリに保持したい量を超える出力をプロセスが書き込む場合、`Quietly` を使うと出力が `*process.Result` に含まれなくなります。ライターは引き続きすべての出力を受け取ります。
 
 ```go
 dump, err := os.Create(config.From(ctx).App.StoragePath("backups", "database.sql"))
@@ -272,8 +295,8 @@ res, err := importing.Wait()
 <!-- ### Reading output as it arrives -->
 ### Reading output as it arrives
 
-<!-- Sometimes you want to act on each piece of a started process's output while your code keeps control, such as to record an import's progress in your database as each line arrives. `Chunks` returns an iterator over the output, which you range over. The loop ends when the process closes its output, or when the context you give `Chunks` ends: -->
-行ごとにインポートの進捗を DB へ記録するなど、制御を保ちながら出力を処理したい場合があります。`Chunks` は range で反復できるイテレータを返します。出力が閉じるか、`Chunks` のコンテキストが終わるとループも終了します。
+<!-- Sometimes you want to act on each piece of a started process's output while your code keeps control, for example to record an import's progress in your database as each line arrives. `Chunks` returns an iterator over the output, which you range over. The loop ends when the process closes its output, or when the context you give `Chunks` ends: -->
+コード側で制御を維持しながら、起動したプロセスの出力を部分ごとに処理したい場合があります。たとえば、各行を受け取るたびにインポートの進捗をデータベースに記録する場合です。`Chunks` は出力を走査するイテレーターを返し、range で反復処理できます。プロセスが出力を閉じるか、`Chunks` に渡したコンテキストが終了すると、ループは終了します。
 
 ```go
 importing, err := process.Timeout(0).Start(ctx, "bash", "import.sh")
@@ -295,8 +318,8 @@ res, err := importing.Wait()
 <!-- ### Waiting for output -->
 ### Waiting for output
 
-<!-- Some programs keep running once they're ready, such as a server, and you need to know when the server is ready before you use it. `WaitUntil` passes each chunk of output to your function until the function returns `true`, such as for the chunk where the server says it's listening. `WaitUntil` returns `true` when a chunk matches, and `false` when the context ends first or the program exits before it's ready: -->
-サーバーなど準備後も動くプログラムでは、使用前に準備完了を確認します。`WaitUntil` は待ち受け開始の出力など、関数が `true` を返すまでチャンクを渡します。`WaitUntil` は一致すれば `true`、先にコンテキストやプログラムが終了すれば `false` を返します。
+<!-- Some programs keep running once they're ready (like a server), and you need to know when the server is ready before you use it. `WaitUntil` passes each chunk of output to your function until the function returns `true`, for example when the server prints its listening address. `WaitUntil` returns `true` when a chunk matches, and `false` when the context ends first or the program exits before it's ready: -->
+サーバーのように、準備が整ってからも実行を続けるプログラムもあり、使用する前にサーバーの準備が整ったことを知る必要があります。`WaitUntil` は、関数が `true` を返すまで、出力の各チャンクを指定した関数に渡します。たとえば、サーバーがリッスンアドレスを出力したときに、この値を返すようにします。`WaitUntil` は、チャンクが条件に一致すると `true` を返し、先にコンテキストが終了するか、準備が整う前にプログラムが終了すると `false` を返します。
 
 ```go
 server, err := process.Timeout(0).Start(ctx, "node", "bootstrap/ssr/app.js")
@@ -325,8 +348,8 @@ if !server.WaitUntil(ready, listening) {
 <!-- ### Signals and stopping -->
 ### Signals and stopping
 
-<!-- When you're done with a process that keeps running, such as the server above, stop it with `Stop` and a grace period. On Unix, `Stop` sends the process `SIGTERM` so it can clean up, and kills the process if it's still running when the grace period ends. On Windows, `Stop` kills the process at once. Like `Wait`, `Stop` returns the process's `*process.Result`: -->
-継続実行するプロセスを使い終えたら猶予時間を指定して `Stop` を呼びます。Unix の `Stop` は後処理用に `SIGTERM` を送り、猶予後も動いていれば強制終了します。Windows の `Stop` は即座に強制終了します。`Wait` と同様、`Stop` は `*process.Result` を返します。
+<!-- When you're done with a process that keeps running, like the server above, stop it with `Stop` and a grace period. On Unix, `Stop` sends the process `SIGTERM` so it can clean up, and kills the process if it's still running when the grace period ends. On Windows, `Stop` kills the process at once. Like `Wait`, `Stop` returns the process's `*process.Result`: -->
+上記のサーバーのように実行を続けるプロセスが不要になったら、`Stop` に猶予期間を指定して停止します。Unix では、`Stop` はプロセスがクリーンアップできるように `SIGTERM` を送信し、猶予期間が終了しても実行中であればプロセスを強制終了します。Windows では、`Stop` はプロセスを即座に強制終了します。`Wait` と同様に、`Stop` はプロセスの `*process.Result` を返します。
 
 ```go
 res, err := server.Stop(10 * time.Second)
@@ -339,15 +362,15 @@ res, err := server.Stop(10 * time.Second)
 err := server.Signal(syscall.SIGUSR2)
 ```
 
-<!-- On Unix, signals, `Stop`, timeouts, and the end of the context also reach the programs that the process started, such as the programs that a shell command runs. -->
-Unix ではシグナル、`Stop`、タイムアウト、コンテキスト終了は、シェルが起動するものなど子プログラムにも届きます。
+<!-- On Unix, signals, `Stop`, timeouts, and the end of the context also reach the child programs that the process started, including those spawned by a shell command. -->
+Unix では、シグナル、`Stop`、タイムアウト、コンテキストの終了は、シェルコマンドによって生成されたものも含め、プロセスが起動した子プログラムにも伝わります。
 
 <a name="concurrent-processes"></a>
 <!-- ## Concurrent processes -->
 ## Concurrent processes
 
-<!-- Sometimes you have several processes that don't depend on each other, such as two import scripts. Running them one after another takes as long as both together. Instead, pass a function for each process to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function runs its process with the `ctx` it receives: -->
-二つのインポートなど相互依存しない処理を順番に動かすと、合計時間がかかります。各関数を [`task.Run`](tasks.md#running-work-concurrently) に渡すと同時に実行し、すべてが返るまで待ちます。各関数は受け取った `ctx` でプロセスを実行します。
+<!-- Sometimes you have several processes that don't depend on each other, like two import scripts. Running them one after another takes as long as both together. Instead, pass a function for each process to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function runs its process with the `ctx` it receives: -->
+2 つのインポートスクリプトのように、互いに依存しないプロセスが複数ある場合があります。順番に実行すると、両方の実行時間を合計しただけの時間がかかります。代わりに、各プロセスに対応する関数を [`task.Run`](tasks.md#running-work-concurrently) に渡すと、それらの関数が同時に実行され、すべての関数が戻った時点で戻ります。各関数は、受け取った `ctx` を使ってプロセスを実行します。
 
 ```go
 var users, posts *process.Result
@@ -397,27 +420,31 @@ func TestImportingRunsTheScript(t *testing.T) {
 }
 ```
 
-<!-- Each test's application gets its own fake, so tests that run in parallel never share one. The fake also answers processes that your test runs with `client.Context()`, such as when it calls a job's `Handle` directly. -->
-テストアプリケーションごとに独立した fake を持つため、並列テストでも共有しません。ジョブの `Handle` を直接呼ぶ場合など、`client.Context()` から実行したプロセスにも応答します。
+<!-- Each test's application gets its own fake, so tests that run in parallel never share one. The fake also answers processes that your test runs with `client.Context()`, for example when it calls a job's `Handle` directly. -->
+各テストのアプリケーションには専用のフェイクが用意されるため、並列で実行されるテスト間でフェイクが共有されることはありません。このフェイクは、テストが `client.Context()` を使って実行するプロセスにも応答します。たとえば、ジョブの `Handle` を直接呼び出す場合です。
 
+<!--
 > [!NOTE]
-> [scheduler](scheduling.md) の `Exec` と `Shell` は `process` パッケージを使わないため、プロセスの fake の対象外です。
+> The [scheduler](scheduling.md) runs its `Exec` and `Shell` tasks without the `process` package, so a process fake doesn't cover them.
+-->
+> [!NOTE]
+> [scheduler](scheduling.md)は`process`パッケージを使わずに`Exec`タスクと`Shell`タスクを実行するため、プロセスのフェイクはこれらをカバーしません。
 
 <a name="faking-results"></a>
 <!-- ### Faking results -->
 ### Faking results
 
-<!-- To fake the commands that match a pattern, pass the pattern to `Respond`, where `*` matches anything. A pattern matches the whole command line, such as `git status` for `Run(ctx, "git", "status")`, and the first pattern that matches answers the command. Each pattern takes one of three answers: -->
-パターンに一致するコマンドを fake にするには `Respond` に渡します。`*` は任意に一致し、`Run(ctx, "git", "status")` の `git status` などコマンドライン全体を比較します。最初に一致したパターンが応答し、次の三種類の応答を使えます。
+<!-- To fake the commands that match a pattern, pass the pattern to `Respond`, where `*` matches anything. A pattern matches the whole command line (for example, `git status` for `Run(ctx, "git", "status")`), and the first pattern that matches answers the command. Each pattern takes one of three answers: -->
+パターンに一致するコマンドをフェイクするには、そのパターンを`Respond`に渡します。`*`は任意の内容に一致します。パターンはコマンドライン全体に対して照合され（たとえば、`Run(ctx, "git", "status")`の場合は`git status`）、最初に一致したパターンがコマンドに応答します。各パターンには、次の3種類の応答のいずれかを指定します。
 
 <!--
 - A `processtest.Result` gives the command that output and exit code.
 - `processtest.NewSequence` gives a different result each time the command runs, in turn.
 - `processtest.AnswerFunc` calls your function with the command, and the function returns the answer.
 -->
-- `processtest.Result` は指定した出力と終了コードを返します。
-- `processtest.NewSequence` は実行するたびに次の結果を返します。
-- `processtest.AnswerFunc` はコマンドを関数へ渡し、関数が応答を返します。
+- `processtest.Result`は、その出力と終了コードをコマンドに返します。
+- `processtest.NewSequence`は、コマンドが実行されるたびに異なる結果を順番に返します。
+- `processtest.AnswerFunc`は、コマンドを引数として指定した関数を呼び出し、その関数が応答を返します。
 
 <!-- This fake uses all three: -->
 次の fake は三つすべてを使います。
@@ -492,8 +519,8 @@ processes.AssertRanInOrder("git pull", "bash import.sh")
 processes.AssertNothingRan()
 ```
 
-<!-- To check more than the command line, such as the timeout a process ran with, use `AssertRanWhere`. Its function receives each `*process.Command`, and the assertion passes when the function returns `true` for at least one command. A `*process.Command` holds the process's `Program`, `Args`, `Script` for a shell command, `Dir`, `Timeout`, `IdleTimeout`, the `Env` variables you set, and `Input`. Its `String` method returns the command line: -->
-タイムアウトなども調べるには `AssertRanWhere` を使います。関数は各 `*process.Command` を受け取り、一つ以上で `true` なら通過します。`*process.Command` には `Program`、`Args`、シェル用の `Script`、`Dir`、`Timeout`、`IdleTimeout`、指定した `Env`、`Input` があり、`String` はコマンドラインを返します。
+<!-- To check more than the command line (like the timeout a process ran with), use `AssertRanWhere`. Its function receives each `*process.Command`, and the assertion passes when the function returns `true` for at least one command. A `*process.Command` holds the process's `Program`, `Args`, `Script` for a shell command, `Dir`, `Timeout`, `IdleTimeout`, the `Env` variables you set, and `Input`. Its `String` method returns the command line: -->
+コマンドライン以外の情報（プロセスの実行時のタイムアウトなど）を確認するには、`AssertRanWhere`を使います。その関数は各`*process.Command`を受け取り、少なくとも1つのコマンドに対して`true`を返すと、アサーションが成功します。`*process.Command`には、プロセスの`Program`、`Args`、シェルコマンドの場合の`Script`、`Dir`、`Timeout`、`IdleTimeout`、設定した`Env`変数、および`Input`が格納されます。その`String`メソッドはコマンドラインを返します。
 
 ```go
 processes.AssertRanWhere(func(cmd *process.Command) bool {
@@ -501,8 +528,8 @@ processes.AssertRanWhere(func(cmd *process.Command) bool {
 })
 ```
 
-<!-- A command line quotes an argument that contains spaces, as in `convert 'my photo.png' thumbnail.png`. To check arguments exactly as your code passed them, compare `Program` and `Args`: -->
-コマンドラインは `convert 'my photo.png' thumbnail.png` のように空白のある引数を引用します。渡した引数そのものを検査するには `Program` と `Args` を比較します。
+<!-- A command line quotes an argument that contains spaces, like `convert 'my photo.png' thumbnail.png`. To check arguments exactly as your code passed them, compare `Program` and `Args`: -->
+コマンドラインでは、`convert 'my photo.png' thumbnail.png`のように、スペースを含む引数が引用符で囲まれます。コードが渡したとおりの引数を正確に確認するには、`Program`と`Args`を比較します。
 
 ```go
 processes.AssertRanWhere(func(cmd *process.Command) bool {

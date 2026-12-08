@@ -59,13 +59,22 @@ SESSION_ENCRYPT=false
 <!-- You may customize the session cookie itself using these environment variables, though the defaults work well for most applications: -->
 次の環境変数でセッションクッキー自体をカスタマイズできますが、デフォルト値はほとんどのアプリケーションに適しています。
 
-| 変数 | 設定内容 | デフォルト |
+<!--
+| Variable | Sets | Default |
 | --- | --- | --- |
-| `SESSION_COOKIE` | クッキー名 | `laravel_session`のようなアプリケーション名 |
-| `SESSION_DOMAIN` | クッキーの`Domain` | なし |
-| `SESSION_SECURE_COOKIE` | HTTPSでのみクッキーを送信するか | リクエストがHTTPSで届いた場合 |
-| `SESSION_SAME_SITE` | クッキーの`SameSite` | `lax` |
-| `SESSION_EXPIRE_ON_CLOSE` | ブラウザーを閉じたときにセッションを終了するか | `false` |
+| `SESSION_COOKIE` | The cookie's name | the app's name, as `laravel_session` |
+| `SESSION_DOMAIN` | The cookie's `Domain` | none |
+| `SESSION_SECURE_COOKIE` | Whether the cookie is sent only over HTTPS | when the request arrived over HTTPS |
+| `SESSION_SAME_SITE` | The cookie's `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | Whether the session ends when the browser closes | `false` |
+-->
+| 変数 | 設定項目 | デフォルト |
+| --- | --- | --- |
+| `SESSION_COOKIE` | Cookie の名前 | アプリ名（`laravel_session` 形式） |
+| `SESSION_DOMAIN` | Cookie の `Domain` | なし |
+| `SESSION_SECURE_COOKIE` | Cookie を HTTPS 経由でのみ送信するかどうか | リクエストが HTTPS 経由で届いた場合 |
+| `SESSION_SAME_SITE` | Cookie の `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | ブラウザを閉じたときにセッションを終了するかどうか | `false` |
 
 <!-- The `cookie` driver works well as long as your sessions stay small. Browsers ignore cookies larger than 4 KB, and that limit includes any old input and validation errors flashed after a failed form submission, so a single long text field can overflow the cookie. In debug mode and in tests, a session that exceeds the cookie size limit fails the request. If you run into this limit, store less in the session or switch to the `database` or `redis` driver. -->
 `cookie`ドライバーはセッションを小さく保てる限り問題なく使えます。ブラウザーは4KBを超えるクッキーを無視します。この制限にはフォーム送信の失敗後にフラッシュされた以前の入力やバリデーションエラーも含まれるため、長いテキストフィールド1つだけで上限を超える場合があります。デバッグモードやテストでは、セッションがクッキーのサイズ制限を超えるとリクエストが失敗します。この制限に達する場合は、保存する量を減らすか`database`または`redis`ドライバーに切り替えてください。
@@ -159,11 +168,15 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession`, such as an `api` route, panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first. -->
-ルートミドルウェアでも`r.Session()`を呼び出せます。`api`ルートのように`StartSession`を実行しないルートで`r.Session()`を呼ぶとパニックが発生し、リクエストはサーバーエラーで失敗します。セッションのない可能性があるルートでも動作するミドルウェアでは、先に`r.HasSession()`を確認してください。
+<!-- Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession` (like an `api` route) panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first. -->
+ルートミドルウェアでも `r.Session()` を呼び出せます。`StartSession` を実行しないルート（`api` ルートなど）で `r.Session()` を呼び出すとパニックが発生し、リクエストはサーバーエラーで失敗します。セッションがない可能性のあるルートでミドルウェアを実行する場合は、まず `r.HasSession()` を確認してください。
 
+<!--
 > [!NOTE]
-> Laravelはハンドラーが戻った後、レスポンスの送信前にセッションを保存します。[streamed response](responses.md#streamed-responses)を返す場合、`web.Stream`を返す前にハンドラー内でセッションを変更してください。Laravelはセッションの保存後にストリームの関数を呼び出すためです。
+> Laravel saves the session after your handler returns and before it sends the response. If you return a [streamed response](responses.md#streamed-responses), make any session changes in the handler before returning `web.Stream`, because Laravel calls the stream's function after the session is saved.
+-->
+> [!NOTE]
+> Laravel は、ハンドラーが戻った後、レスポンスを送信する前にセッションを保存します。[streamed response](responses.md#streamed-responses) を返す場合は、`web.Stream` を返す前にハンドラー内でセッションへの変更をすべて行ってください。Laravel はセッションの保存後にストリームの関数を呼び出すためです。
 
 <a name="retrieving-data"></a>
 <!-- ### Retrieving data -->
@@ -240,8 +253,8 @@ settings, ok := r.Session().Value[Settings]("settings")
 <!-- ### Flash data -->
 ### Flash data
 
-<!-- Sometimes you only want to store an item in the session for the next request, such as a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it: -->
-フォーム送信後の確認バナーのように、次のリクエストまでだけセッションに項目を保存したい場合があります。`Flash`メソッドは現在と次のリクエストのために値を保存し、その後Laravelが削除します。
+<!-- Sometimes you only want to store an item in the session for the next request, like a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it: -->
+フォーム送信後の確認バナーのように、次のリクエストまでの間だけセッションに項目を保存したい場合があります。`Flash` メソッドは、現在のリクエストと次のリクエストの間、値を保存し、その後 Laravel が削除します。
 
 ```go
 package posts
@@ -310,15 +323,15 @@ r.Session().Regenerate()
 r.Session().Invalidate()
 ```
 
-<!-- Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver such as `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
-`Regenerate`と`Invalidate`は、どちらも新しいCSRFトークンを生成します。`database`や`redis`などのサーバー側ドライバーでは、古いセッションIDはすぐに使えなくなります。`cookie`ドライバーはサーバーに状態を持たないため、古いセッションクッキーのコピーは有効期限まで使用できます。ログアウトによってすべての場所でセッションを取り消す必要がある場合は、サーバー側ドライバーを使ってください。
+<!-- Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver like `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
+`Regenerate` と `Invalidate` はどちらも、新しい CSRF トークンも生成します。`database` や `redis` などのサーバー側ドライバーでは、古いセッション ID は即座に使用できなくなります。`cookie` ドライバーはサーバーに状態を保存しないため、古いセッション Cookie のコピーは有効期限が切れるまで有効です。そのため、ログアウト時にすべての場所でセッションを無効にする必要がある場合は、サーバー側ドライバーを使用してください。
 
 <a name="session-stores-of-your-own"></a>
 <!-- ## Session stores of your own -->
 ## Session stores of your own
 
-<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, such as Memcached, implement the `session.Store` interface: -->
-Memcachedなど、Laravel組み込みのドライバーが対応していないバックエンドにセッションを保存する場合は、`session.Store`インターフェイスを実装してください。
+<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover (Memcached, for example), implement the `session.Store` interface: -->
+Laravel の組み込みドライバーが対応していないバックエンド（Memcached など）にセッションを保存する必要がある場合は、`session.Store` インターフェースを実装してください。
 
 ```go
 package sessions
@@ -358,19 +371,19 @@ func (s *MemcachedStore) Destroy(ctx context.Context, id string) error {
 ```
 
 <!-- Laravel encodes the session for you, and encrypts it when `SESSION_ENCRYPT` is `true`, so your store saves each payload and returns it unchanged: -->
-Laravelがセッションをエンコードし、`SESSION_ENCRYPT`が`true`の場合は暗号化も行います。そのため、ストアは各ペイロードを保存し、そのまま返します。
+Laravel がセッションをエンコードし、`SESSION_ENCRYPT` が `true` の場合は暗号化も行うため、ストアでは各ペイロードを保存し、変更せずに返します。
 
 <!--
 - `Read` returns the payload stored under the ID, or `nil` and no error when no session exists or when the session has been idle longer than its lifetime.
 - `Write` stores the payload. When `write.Existing` is `true`, update the record only if the session still exists so a session destroyed by a logout while the request ran stays destroyed. `write` also holds the user's ID, IP address, and user agent for stores that record them.
-- `Destroy` deletes a session, such as after its ID is regenerated or invalidated.
+- `Destroy` deletes a session (for example, after its ID is regenerated or invalidated).
 -->
-- `Read`はIDに対応するペイロードを返します。セッションが存在しない場合や、有効期間より長くアイドル状態だった場合は、エラーなしで`nil`を返します。
-- `Write`はペイロードを保存します。`write.Existing`が`true`の場合は、セッションがまだ存在するときだけレコードを更新してください。これにより、リクエストの実行中にログアウトで破棄されたセッションは破棄されたままになります。`write`には、記録に対応するストア向けにユーザーID、IPアドレス、ユーザーエージェントも含まれます。
-- `Destroy`は、IDの再生成や無効化の後などにセッションを削除します。
+- `Read` は、その ID で保存されているペイロードを返します。セッションが存在しない場合や、セッションのアイドル時間が有効期間を超えている場合は、エラーなしで `nil` を返します。
+- `Write` はペイロードを保存します。`write.Existing` が `true` の場合は、セッションがまだ存在する場合にのみレコードを更新してください。これにより、リクエストの実行中にログアウトによって破棄されたセッションは、破棄されたままになります。`write` は、それらを記録するストア向けに、ユーザーの ID、IP アドレス、ユーザーエージェントも保持します。
+- `Destroy` はセッションを削除します（たとえば、セッション ID が再生成または無効化された後）。
 
 <!-- Each method receives the request's context, so your store may reach a client in your [services](services.md#in-jobs-commands-and-domain-packages) with `services.From(ctx)`. -->
-各メソッドはリクエストのコンテキストを受け取るため、ストアから`services.From(ctx)`を使って[services](services.md#in-jobs-commands-and-domain-packages)内のクライアントにアクセスできます。
+各メソッドはリクエストのコンテキストを受け取るため、ストアでは `services.From(ctx)` を使って [services](services.md#in-jobs-commands-and-domain-packages) 内のクライアントにアクセスできます。
 
 <!-- Two additional interfaces are optional. Implement `session.GarbageCollector` to delete expired sessions when your backend doesn't expire keys automatically, and implement `session.UserSessions` to delete a user's other sessions when they change their password if your store can look up sessions by user ID. -->
 追加の2つのインターフェイスは任意です。バックエンドがキーを自動失効させない場合は、`session.GarbageCollector`を実装して期限切れのセッションを削除します。ユーザーIDでセッションを検索できるストアでは、`session.UserSessions`を実装し、パスワード変更時にそのユーザーの他のセッションを削除します。

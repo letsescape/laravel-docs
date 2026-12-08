@@ -71,10 +71,10 @@ func TestTheWelcomePageRenders(t *testing.T) {
 ## Writing tests
 
 <!-- Laravel tests are ordinary Go tests, so you run them with the tools you already use. A test is a function whose name starts with `Test`, in a file whose name ends in `_test.go`. -->
-Laravelのテストは通常のGoテストなので、使い慣れたツールで実行できます。テストは名前が `Test` で始まる関数で、`_test.go` で終わるファイルに記述します。
+Laravelのテストは通常のGoのテストなので、使い慣れたツールで実行できます。テストは、名前が`_test.go`で終わるファイル内にある、名前が`Test`で始まる関数です。
 
-<!-- Your application's tests live in the `tests/feature` directory, in the `feature_test` package. New applications start with `tests/feature/welcome_test.go`, which checks the welcome page. Add a file beside it for each part of your application, such as `posts_test.go` for your posts. Each test builds your application with `tests.New`, which `tests/tests.go` defines: -->
-アプリケーションのテストは `tests/feature` ディレクトリの `feature_test` パッケージに置きます。新しいアプリケーションには、ウェルカムページを確認する `tests/feature/welcome_test.go` があります。投稿用の `posts_test.go` など、各部分のファイルを隣に追加します。各テストは `tests/tests.go` で定義された `tests.New` でアプリケーションを構築します。
+<!-- Your application's tests live in the `tests/feature` directory, in the `feature_test` package. New applications start with `tests/feature/welcome_test.go`, which checks the welcome page. Add a file beside it for each part of your application (like `posts_test.go` for your posts). Each test builds your application with `tests.New`, which `tests/tests.go` defines: -->
+アプリケーションのテストは、`tests/feature`ディレクトリの`feature_test`パッケージに配置します。新しいアプリケーションには、ウェルカムページを確認する`tests/feature/welcome_test.go`が用意されています。アプリケーションの各部分に対応するファイルを、その隣に追加してください（投稿用の`posts_test.go`など）。各テストは、`tests/tests.go`で定義されている`tests.New`を使ってアプリケーションを構築します。
 
 ```go
 package tests
@@ -111,11 +111,11 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 }
 ```
 
-<!-- `laraveltest.New` builds the application as `main.go` does, from [`bootstrap.Options`](structure.md#configuring-your-application), including your [services](services.md). Each option in `with` changes the application for one test, such as [`laraveltest.FakeDisk("public")`](filesystem.md#testing). Your application's `tests.New` adds [`RefreshDatabase`](#refreshing-the-database), so every test gets a database of its own. Keep what every test needs in `tests.New`, so each test only names what it changes. Tests of your jobs, listeners, and commands use `tests.New` too, so they belong in `tests/feature` as well. -->
-`laraveltest.New` は `main.go` と同様に、[`bootstrap.Options`](structure.md#configuring-your-application) から [services](services.md) を含むアプリケーションを構築します。`with` の各オプションは、[`laraveltest.FakeDisk("public")`](filesystem.md#testing) など1つのテスト向けの変更です。アプリケーションの `tests.New` は [`RefreshDatabase`](#refreshing-the-database) を追加し、各テストに独自のデータベースを与えます。共通の設定は `tests.New` に置き、各テストには変更点のみ指定してください。ジョブ、リスナ、コマンドも `tests.New` を使うため、そのテストも `tests/feature` に置きます。
+<!-- `laraveltest.New` builds the application as `main.go` does, from [`bootstrap.Options`](structure.md#configuring-your-application), including your [services](services.md). Each option in `with` changes the application for one test (for example, [`laraveltest.FakeDisk("public")`](filesystem.md#testing)). Your application's `tests.New` adds [`RefreshDatabase`](#refreshing-the-database), so every test gets a database of its own. Keep what every test needs in `tests.New`, so each test only names what it changes. Tests of your jobs, listeners, and commands use `tests.New` too, so they belong in `tests/feature` as well. -->
+`laraveltest.New`は、`main.go`と同様に、[`bootstrap.Options`](structure.md#configuring-your-application)から[services](services.md)を含むアプリケーションを構築します。`with`の各オプションは、1つのテスト用にアプリケーションを変更します（[`laraveltest.FakeDisk("public")`](filesystem.md#testing)など）。アプリケーションの`tests.New`は[`RefreshDatabase`](#refreshing-the-database)を追加するため、各テストには専用のデータベースが用意されます。すべてのテストに必要なものは`tests.New`にまとめ、各テストでは変更するものだけを指定するようにしてください。ジョブ、リスナー、コマンドのテストでも`tests.New`を使うため、それらも`tests/feature`に配置します。
 
 <!-- Code that only computes a value, such as a function that prices an order, doesn't need the application. Test it with a plain Go test beside the code, in the same package: -->
-注文価格の計算関数など、値だけを計算するコードにはアプリケーションは不要です。同じパッケージでコードの隣に通常のGoテストを書いてください。
+注文金額を計算する関数など、値を計算するだけのコードにはアプリケーションは必要ありません。同じパッケージ内でコードの隣に通常のGoのテストを配置してテストしてください。
 
 ```go
 package orders
@@ -159,17 +159,17 @@ go test ./tests/feature -run Invitations
 <!-- ## Configuring your tests -->
 ## Configuring your tests
 
-<!-- `laraveltest.New` reads your `.env` file (with variables set in your shell taking precedence), sets `APP_ENV` to `testing`, and applies the overrides passed with `laraveltest.Env` in `tests/tests.go`. Any variable in `.env` that `tests/tests.go` doesn't override, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. -->
-`laraveltest.New` はシェルの環境変数を優先して `.env` を読み、`APP_ENV` を `testing` に設定し、`tests/tests.go` の `laraveltest.Env` による上書きを適用します。`DATABASE_URL` や独自のAPIキーなど、`tests/tests.go` で上書きしない `.env` の変数は通常どおり有効です。
+<!-- `laraveltest.New` reads your `.env` file (with variables set in your shell taking precedence), sets `APP_ENV` to `testing`, and applies the overrides passed with `laraveltest.Env` in `tests/tests.go`. Any variable in `.env` that `tests/tests.go` doesn't override, including `DATABASE_URL` or your application's own API keys, takes effect as usual. -->
+`laraveltest.New`は`.env`ファイルを読み込み（シェルで設定された変数が優先されます）、`APP_ENV`を`testing`に設定し、`tests/tests.go`内の`laraveltest.Env`で渡された上書き設定を適用します。`.env`内の変数のうち、`tests/tests.go`で上書きされないものは、`DATABASE_URL`やアプリケーション独自のAPIキーも含め、通常どおり有効になります。
 
-<!-- If a variable in `.env` is missing or empty, such as `APP_KEY` in CI without a `.env` file, `laraveltest.New` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks that `tests/tests.go` sets so your tests still run. -->
-`.env` のないCIでの `APP_KEY` など、`.env` の変数がないか空の場合、`laraveltest.New` が新しい `APP_KEY` と、`tests/tests.go` と同じ高速なインメモリの代替設定を補い、テストを実行できるようにします。
+<!-- If a variable in `.env` is missing or empty (for example, `APP_KEY` in CI without a `.env` file), `laraveltest.New` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks that `tests/tests.go` sets so your tests still run. -->
+`.env`内の変数が存在しないか空の場合（`.env`ファイルのないCIでの`APP_KEY`など）、`laraveltest.New`は新しい`APP_KEY`と、`tests/tests.go`が設定するものと同じ高速なインメモリのフォールバックを補い、テストを引き続き実行できるようにします。
 
-<!-- To change a variable for every test, add or edit an entry in `laraveltest.Env` inside `tests/tests.go`. To let a `.env` value take effect instead of an override in `tests/tests.go`, such as testing against a Redis cache configured in `.env`, remove that entry from `tests/tests.go`. -->
-全テストの変数を変更するには、`tests/tests.go` の `laraveltest.Env` の項目を追加・編集します。`.env` で設定したRedisキャッシュを使う場合など、`tests/tests.go` の上書きではなく `.env` の値を有効にするには、`tests/tests.go` から該当項目を削除します。
+<!-- To change a variable for every test, add or edit an entry in `laraveltest.Env` inside `tests/tests.go`. To let a `.env` value take effect instead of an override in `tests/tests.go` (for example, testing against a Redis cache configured in `.env`), remove that entry from `tests/tests.go`. -->
+すべてのテストで変数を変更するには、`tests/tests.go`内の`laraveltest.Env`にエントリを追加するか、既存のエントリを編集してください。`tests/tests.go`の上書き設定の代わりに`.env`の値を有効にするには（`.env`で設定したRedisキャッシュを使ってテストする場合など）、`tests/tests.go`からそのエントリを削除してください。
 
 <!-- You may also create a `.env.testing` file in your project root. When `.env.testing` exists, `laraveltest.New` reads it instead of `.env`, and the overrides in `tests/tests.go` still apply on top of it. -->
-プロジェクトルートに `.env.testing` を作ることもできます。`.env.testing` があれば、`laraveltest.New` は `.env` の代わりにそれを読み、その上に `tests/tests.go` の上書きを適用します。
+プロジェクトのルートに`.env.testing`ファイルを作成することもできます。`.env.testing`が存在する場合、`laraveltest.New`は`.env`の代わりにそのファイルを読み込み、`tests/tests.go`の上書き設定は引き続きその上に適用されます。
 
 <!-- To override a variable for one test, pass `laraveltest.Env` to `tests.New`. Later `laraveltest.Env` options layer on top of earlier ones, and they configure both Laravel's settings and the settings your [services](services.md) and [packages](packages.md#testing-packages) read. For example, this test checks a page with debug mode off, as production runs: -->
 1つのテストで変数を上書きするには、`tests.New` に `laraveltest.Env` を渡します。後の `laraveltest.Env` は前の設定に重なり、Laravelと [services](services.md)、[packages](packages.md#testing-packages) が読む設定の両方に適用されます。次のテストは本番と同じくデバッグモードを無効にしてページを確認します。
@@ -197,8 +197,8 @@ func TestPricesAreShownInEuros(t *testing.T) {
 }
 ```
 
-<!-- Pass an empty string, such as `"STRIPE_KEY": ""`, to clear a variable inherited from `.env` for a single test. -->
-1つのテストで `.env` から継承した変数を空にするには、`"STRIPE_KEY": ""` のような空文字列を渡します。
+<!-- Pass an empty string (`"STRIPE_KEY": ""`) to clear a variable inherited from `.env` for a single test. -->
+空文字列（`"STRIPE_KEY": ""`）を渡すと、単一のテストで `.env` から継承した変数をクリアできます。
 
 <a name="making-requests"></a>
 <!-- ## Making requests -->
@@ -285,8 +285,8 @@ func TestUsersCanSignUp(t *testing.T) {
 }
 ```
 
-<!-- To send a raw body exactly as you wrote it, such as a signed webhook payload, use `PostBody`, `PutBody`, or `PatchBody` with the content type and bytes: -->
-署名付きWebhookペイロードなど、記述した生の本文をそのまま送るには、コンテンツタイプとバイト列を指定して `PostBody`、`PutBody`、`PatchBody` を使います。
+<!-- To send a raw body exactly as you wrote it (like a signed webhook payload), use `PostBody`, `PutBody`, or `PatchBody` with the content type and bytes: -->
+記述したとおりの生のボディ（署名付きの Webhook ペイロードなど）を送信するには、コンテンツタイプとバイト列を指定して `PostBody`、`PutBody`、または `PatchBody` を使用します。
 
 ```go
 client.WithHeader("Stripe-Signature", signature).
@@ -335,8 +335,8 @@ client.Upload("/documents", nil, webtest.FakeFile("document", "report.pdf", 6000
 	AssertInvalid("document")
 ```
 
-<!-- Because `FakeFile` fills the file with zeros, validation rules that check what a file contains, such as `rule.Image` and `rule.Mimes`, reject it. -->
-`FakeFile` はファイルをゼロで埋めるため、`rule.Image`、`rule.Mimes` など内容を検査するバリデーションルールは拒否します。
+<!-- Because `FakeFile` fills the file with zeros, validation rules that check what a file contains (`rule.Image` and `rule.Mimes`) reject it. -->
+`FakeFile` はファイルをゼロで埋めるため、ファイルの内容を検査するバリデーションルール（`rule.Image` と `rule.Mimes`）では拒否されます。
 
 <a name="cookies-and-sessions"></a>
 <!-- ### Cookies and sessions -->
@@ -355,8 +355,8 @@ func TestTheCartRemembersItsItems(t *testing.T) {
 }
 ```
 
-<!-- Every test starts with no session. To start one with data already in it, such as a coupon that an earlier page stored, call `WithSession`. Then use `AssertSessionHas` and `AssertSessionMissing` to check what the handler stored or [flashed](session.md#flash-data): -->
-各テストはセッションなしで始まります。前のページで保存したクーポンなど、データ入りのセッションで始めるには `WithSession` を呼び出します。`AssertSessionHas` と `AssertSessionMissing` で保存または [flashed](session.md#flash-data) された値を確認します。
+<!-- Every test starts with no session. To start one with data already in it (like a coupon that an earlier page stored), call `WithSession`. Then use `AssertSessionHas` and `AssertSessionMissing` to check what the handler stored or [flashed](session.md#flash-data): -->
+各テストはセッションがない状態で開始します。データ（前のページで保存したクーポンなど）がすでに入ったセッションを開始するには、`WithSession` を呼び出します。その後、`AssertSessionHas` と `AssertSessionMissing` を使用して、ハンドラーが保存した内容または [flashed](session.md#flash-data) を確認します。
 
 ```go
 client.WithSession(map[string]any{"coupon": "WELCOME10"}).
@@ -366,8 +366,8 @@ client.WithSession(map[string]any{"coupon": "WELCOME10"}).
 	AssertSessionMissing("coupon")
 ```
 
-<!-- Session keys may use dot notation, such as `settings.theme`. Use `AssertSessionPresent` to check only that a key has a value, or `AssertSessionWhere` to check the value with a function of your own, whose argument type is the type to read the value as: -->
-セッションキーには `settings.theme` などのドット記法を使えます。値の存在のみは `AssertSessionPresent`、独自の関数での検査は `AssertSessionWhere` を使います。関数の引数型が値を読み取る型になります。
+<!-- Session keys may use dot notation (`settings.theme`). Use `AssertSessionPresent` to check only that a key has a value, or `AssertSessionWhere` to check the value with a function of your own, whose argument type is the type to read the value as: -->
+セッションキーにはドット記法（`settings.theme`）を使用できます。キーに値があることだけを確認するには `AssertSessionPresent` を使用し、独自の関数で値を確認するには `AssertSessionWhere` を使用します。この関数の引数の型には、値を読み取る際の型を指定します。
 
 ```go
 client.Post("/cart", url.Values{"product": {"7"}}).
@@ -375,11 +375,11 @@ client.Post("/cart", url.Values{"product": {"7"}}).
 	AssertSessionWhere("cart", func(cart []int) bool { return slices.Contains(cart, 7) })
 ```
 
-<!-- The session assertions work only on routes that run the session middleware, such as the routes in `routes/web.go`. -->
-セッションのアサーションは、`routes/web.go` などセッションミドルウェアを実行するルートでのみ動作します。
+<!-- The session assertions work only on routes that run the session middleware, like the routes in `routes/web.go`. -->
+セッションのアサーションは、`routes/web.go` 内のルートのように、セッションミドルウェアを実行するルートでのみ機能します。
 
 <!-- To send a cookie of your own, call `WithCookie` with its plain value, even when the route [encrypts its cookies](cookies.md#cookies-and-encryption). On the response, `AssertCookie` checks a cookie's value as your application set it, before encryption, and `AssertCookieExpired` checks that the response removes a cookie. `AssertCookiePresent` and `AssertCookieMissing` check whether the response sets a cookie at all: -->
-独自のクッキーを送るには、ルートが [encrypts its cookies](cookies.md#cookies-and-encryption) する場合も、平文値で `WithCookie` を呼び出します。応答の `AssertCookie` は暗号化前の設定値、`AssertCookieExpired` はクッキーの削除を確認します。`AssertCookiePresent` と `AssertCookieMissing` は応答がクッキーを設定するかを確認します。
+独自の Cookie を送信するには、ルートが [encrypts its cookies](cookies.md#cookies-and-encryption) 場合でも、暗号化されていない値を指定して `WithCookie` を呼び出します。レスポンスでは、`AssertCookie` はアプリケーションが設定した暗号化前の Cookie の値を確認し、`AssertCookieExpired` はレスポンスが Cookie を削除することを確認します。`AssertCookiePresent` と `AssertCookieMissing` は、レスポンスが Cookie を設定するかどうかを確認します。
 
 ```go
 client.WithCookie("theme", "dark").Get("/").AssertSee("dark")
@@ -421,8 +421,8 @@ func TestChangingThePasswordLogsOutOtherDevices(t *testing.T) {
 <!-- ### Acting as a user -->
 ### Acting as a user
 
-<!-- Most pages of an application are for logged-in users, such as a dashboard. To send a request as a user, create one with a [factory](factories.md) and pass it to `ActingAs`, which returns a client whose requests are that user's: -->
-ダッシュボードなど、多くのページはログイン済みユーザー向けです。ユーザーとしてリクエストするには、[factory](factories.md) でユーザーを作り `ActingAs` に渡します。そのユーザーとして送信するクライアントを返します。
+<!-- Most pages of an application are for logged-in users, like a dashboard. To send a request as a user, create one with a [factory](factories.md) and pass it to `ActingAs`, which returns a client whose requests are that user's: -->
+アプリケーションのほとんどのページは、ダッシュボードのように、ログイン済みのユーザー向けです。ユーザーとしてリクエストを送信するには、[factory](factories.md) でユーザーを作成し、`ActingAs` に渡します。これにより、そのユーザーとしてリクエストを送信するクライアントが返されます。
 
 ```go
 package feature_test
@@ -528,14 +528,25 @@ client.Get("/missing").AssertNotFound()
 client.Get("/custom").AssertStatus(http.StatusTeapot)
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
+| --- | --- |
+| `AssertStatus(status)` | The exact status code |
+| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | A `200`, `201`, `202`, or `204` with an empty body |
+| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | Any `2xx`, `4xx`, or `5xx` status |
+| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | A `400`, `401`, `402`, `403`, or `404` |
+| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | A `405`, `406`, `408`, `409`, or `410` |
+| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | A `415`, `422`, `424`, or `429` |
+| `AssertInternalServerError()`, `AssertServiceUnavailable()` | A `500` or `503` |
+-->
+| アサーション | 検証内容 |
 | --- | --- |
 | `AssertStatus(status)` | 正確なステータスコード |
-| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | `200`、`201`、`202`、または本文が空の `204` |
-| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | 任意の `2xx`、`4xx`、`5xx` ステータス |
-| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | `400`、`401`、`402`、`403`、`404` |
-| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | `405`、`406`、`408`、`409`、`410` |
-| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | `415`、`422`、`424`、`429` |
+| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | ボディが空の `200`、`201`、`202`、または `204` |
+| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | `2xx`、`4xx`、または`5xx`のいずれかのステータス |
+| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | `400`、`401`、`402`、`403`、または`404`であること |
+| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | `405`、`406`、`408`、`409`、または`410` |
+| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | `415`、`422`、`424`、または`429`であること |
 | `AssertInternalServerError()`, `AssertServiceUnavailable()` | `500` または `503` |
 
 <a name="redirect-assertions"></a>
@@ -554,13 +565,22 @@ client.Post("/invitations", url.Values{"email": {"abigail@laravel.com"}}).
 	AssertRedirectToSignedRoute("invitations.accept", "invitation", 7)
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertRedirect(location)`, `AssertRedirectContains(text)` | 送ったリクエストが指定パス・URL、または指定テキストを含む場所へリダイレクトされたか |
+| `AssertRedirect(location)`, `AssertRedirectContains(text)` | That the request you sent redirected to the path or URL, or to a location that contains the text |
+| `AssertRedirectToRoute(name, params...)` | A redirect to the named route |
+| `AssertRedirectToSignedRoute(name, params...)` | A redirect to a valid [signed URL](urls.md#signed-urls) of the named route |
+| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | A redirect back to the page the request came [from](#redirecting-back) |
+| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | A `301`, `302`, `304`, `307`, or `308`, which you see only [without following redirects](#following-redirects) |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `AssertRedirect(location)`, `AssertRedirectContains(text)` | 送信したリクエストが、指定したパスまたはURL、あるいは指定したテキストを含む場所にリダイレクトされたこと |
 | `AssertRedirectToRoute(name, params...)` | 名前付きルートへのリダイレクト |
 | `AssertRedirectToSignedRoute(name, params...)` | 名前付きルートの有効な [signed URL](urls.md#signed-urls) へのリダイレクト |
-| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | リクエストの送信元 [from](#redirecting-back) ページへ戻るリダイレクト |
-| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | [without following redirects](#following-redirects) の場合だけ見える `301`、`302`、`304`、`307`、`308` |
+| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | リクエストの送信元ページへのリダイレクト [from](#redirecting-back) |
+| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | [without following redirects](#following-redirects)でのみ見られる、`301`、`302`、`304`、`307`、または`308` |
 
 <a name="header-and-download-assertions"></a>
 <!-- ### Header and download assertions -->
@@ -579,11 +599,18 @@ client.Get("/api/posts").
 client.Get("/invoices/1/download").AssertOK().AssertDownload("invoice-1.pdf")
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | ヘッダーの完全な値または一部 |
-| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | 応答にヘッダーが存在するかどうか |
-| `AssertDownload(name)` | 応答が指定名のファイルをダウンロードするか |
+| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | A header's exact value, or part of it |
+| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | That the response has the header, or doesn't |
+| `AssertDownload(name)` | That the response downloads a file with the name |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | ヘッダーの値の完全一致、または部分一致 |
+| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | レスポンスにヘッダーが含まれていること、または含まれていないこと |
+| `AssertDownload(name)` | レスポンスが指定された名前のファイルをダウンロードすること |
 
 <a name="content-assertions"></a>
 <!-- ### Content assertions -->
@@ -601,11 +628,18 @@ client.Get("/posts").
 	AssertSeeHTML("<h1>Posts</h1>")
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertSee(text)`, `AssertDontSee(text)` | 本文に原文またはテンプレートでエスケープしたテキストが含まれるかどうか |
-| `AssertSeeInOrder(texts...)` | 本文にテキストが指定順で含まれるか |
-| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | 本文に記述どおりのマークアップが含まれるかどうか |
+| `AssertSee(text)`, `AssertDontSee(text)` | That the body contains the text, or doesn't, as written or as a template escapes it |
+| `AssertSeeInOrder(texts...)` | That the body contains the texts in order |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | That the body contains the markup exactly as written, or doesn't |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `AssertSee(text)`, `AssertDontSee(text)` | 本文に、記述されたままのテキスト、またはテンプレートによってエスケープされたテキストが含まれること、あるいは含まれないこと |
+| `AssertSeeInOrder(texts...)` | 本文に指定された順序でテキストが含まれていること |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | ボディに記述どおりのマークアップが含まれていること、または含まれていないこと |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -624,19 +658,27 @@ client.Post("/settings/password", url.Values{"password": {"short"}}).
 	AssertInvalidIn("password", "password")
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertInvalid(fields...)` | 各フィールドのエラーでバリデーションが失敗したか |
-| `AssertValid(fields...)` | 指定フィールドにエラーがないか。フィールド省略時はバリデーション全体の成功 |
-| `AssertInvalidMessage(field, text)` | フィールドのエラーメッセージのいずれかがテキストを含むか |
-| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | エラーを [named bag](validation.md#pages-with-several-forms) に格納するフォームへの同じ検査 |
+| `AssertInvalid(fields...)` | That validation failed with an error for each field |
+| `AssertValid(fields...)` | That none of the fields has an error, or with no fields, that validation passed |
+| `AssertInvalidMessage(field, text)` | That one of the field's error messages contains the text |
+| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | The same checks, for a form that puts its errors in a [named bag](validation.md#pages-with-several-forms) |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `AssertInvalid(fields...)` | 各フィールドでエラーが発生し、バリデーションに失敗したこと |
+| `AssertValid(fields...)` | 指定したどのフィールドにもエラーがないこと、またはフィールドを指定しない場合はバリデーションに成功したこと |
+| `AssertInvalidMessage(field, text)` | フィールドのエラーメッセージのいずれかに指定のテキストが含まれていること |
+| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | エラーを [named bag](validation.md#pages-with-several-forms) に格納するフォームに対して、同じチェックを行います |
 
 <a name="inspecting-responses-directly"></a>
 <!-- ### Inspecting responses directly -->
 ### Inspecting responses directly
 
-<!-- For a check that no assertion covers, read the response's `Status`, `Header`, and `Body` fields, and report with `t.Errorf`, as in any Go test. `Cookie(name)` returns a cookie that the response set, holding its decrypted value, and `JSON[T]()` decodes the body into a value of type `T`. The `Request` field holds the request as your application saw it, such as which route answered: -->
-用意されたアサーションで確認できない場合は、`Status`、`Header`、`Body` を読み、通常のGoテストと同じく `t.Errorf` で報告します。`Cookie(name)` は設定されたクッキーの復号済み値を返し、`JSON[T]()` は本文を `T` 型にデコードします。`Request` には応答したルートなど、アプリケーションから見たリクエストが保持されます。
+<!-- For a check that no assertion covers, read the response's `Status`, `Header`, and `Body` fields, and report with `t.Errorf`, as in any Go test. `Cookie(name)` returns a cookie that the response set, holding its decrypted value, and `JSON[T]()` decodes the body into a value of type `T`. The `Request` field holds the request as your application saw it, including which route answered: -->
+どのアサーションでも対応できないチェックには、レスポンスの `Status`、`Header`、`Body` フィールドを読み取り、通常の Go テストと同様に `t.Errorf` で報告します。`Cookie(name)` は、レスポンスが設定した Cookie を、復号された値を保持した状態で返し、`JSON[T]()` はボディを `T` 型の値にデコードします。`Request` フィールドには、どのルートが応答したかも含め、アプリケーションが受け取った状態のリクエストが格納されています:
 
 ```go
 res := client.Get("/users/7").AssertOK()
@@ -655,11 +697,11 @@ Goがテストのログを表示するのは、失敗した場合か `go test` �
 <!-- ## Testing JSON APIs -->
 ## Testing JSON APIs
 
-<!-- `GetJSON` sends a `GET` request that asks for JSON back. `PostJSON`, `PutJSON`, and `PatchJSON` do the same and send a value of yours as the JSON body, such as a struct or a map. `DeleteJSON` sends a `DELETE` request that asks for JSON back, with an optional JSON body. -->
-`GetJSON` はJSON応答を要求する `GET` リクエストを送ります。`PostJSON`、`PutJSON`、`PatchJSON` も同様で、構造体やマップなどの値をJSON本文として送ります。`DeleteJSON` はJSON応答を要求する `DELETE` リクエストを送り、省略可能なJSON本文を指定できます。
+<!-- `GetJSON` sends a `GET` request that asks for JSON back. `PostJSON`, `PutJSON`, and `PatchJSON` do the same and send a value of yours (like a struct or a map) as the JSON body. `DeleteJSON` sends a `DELETE` request that asks for JSON back, with an optional JSON body. -->
+`GetJSON` は、JSON での応答を要求する `GET` リクエストを送信します。`PostJSON`、`PutJSON`、`PatchJSON` も同様に動作し、指定した値（構造体やマップなど）を JSON ボディとして送信します。`DeleteJSON` は、JSON での応答を要求する `DELETE` リクエストを送信し、必要に応じて JSON ボディを付けることができます。
 
-<!-- `AssertJSON` checks that the body contains a value. Mirror the structure down to the fields you care about, and Laravel ignores the keys of an object that you don't mention, such as `id`, `email`, or `meta`, and the items of a list after the ones you give. A list's items are compared in order, starting from the first. For example, if `/api/users` returns: -->
-`AssertJSON` は本文に値が含まれるかを検査します。確認したいフィールドまで構造を指定すると、`id`、`email`、`meta` など指定していないキーや、指定した要素より後のリスト要素は無視されます。リストは先頭から順に比較します。たとえば `/api/users` が次を返す場合:
+<!-- `AssertJSON` checks that the body contains a value. Mirror the structure down to the fields you care about, and Laravel ignores the keys of an object that you don't mention (`id`, `email`, or `meta`), and the items of a list after the ones you give. A list's items are compared in order, starting from the first. For example, if `/api/users` returns: -->
+`AssertJSON` は、ボディに値が含まれていることを確認します。確認したいフィールドまで構造を再現すると、Laravel は指定されていないオブジェクトのキー（`id`、`email`、`meta` など）と、指定した項目より後にあるリストの項目を無視します。リストの項目は、先頭から順番に比較されます。たとえば、`/api/users` が次の内容を返す場合:
 
 ```json
 {
@@ -687,11 +729,11 @@ func TestUsersAreListed(t *testing.T) {
 }
 ```
 
-<!-- When the assertion fails, the failure names where the JSON first differs, such as `data.1.name`. -->
-アサーションが失敗すると、`data.1.name` などJSONが最初に異なる場所を示します。
+<!-- When the assertion fails, the failure names where the JSON first differs (for example, `data.1.name`). -->
+アサーションが失敗すると、失敗メッセージに JSON が最初に異なる箇所（たとえば `data.1.name`）が示されます。
 
 <!-- To check one value by its dot path, call `AssertJSONPath`. A path's segments are object keys and list indexes, so `data.0.name` reads the first user's name. To count the items of a list or object, use `AssertJSONCount`, where the path `""` counts the body itself: -->
-ドット区切りのパスで値を確認するには `AssertJSONPath` を呼び出します。各部分はキーまたはリストのインデックスなので、`data.0.name` は最初のユーザー名を読みます。要素数は `AssertJSONCount` で確認し、パス `""` は本文自体を数えます。
+ドット区切りのパスで単一の値を確認するには、`AssertJSONPath` を呼び出します。パスの各セグメントはオブジェクトのキーまたはリストのインデックスなので、`data.0.name` は最初のユーザーの名前を読み取ります。リストやオブジェクトの項目数を数えるには、`AssertJSONCount` を使用します。パスに `""` を指定すると、ボディ自体の項目数を数えます:
 
 ```go
 client.GetJSON("/api/users").
@@ -709,10 +751,10 @@ client.GetJSON("/api/users").
 ```
 
 <!-- To match the whole body, with no other keys or items, use `AssertExactJSON`, or `AssertSimilarJSON` to accept lists in any order. -->
-他のキーや要素がなく本文全体が一致することを確認するには `AssertExactJSON` を使います。リストの順序を問わない場合は `AssertSimilarJSON` を使います。
+他のキーや項目を含めずにボディ全体を照合するには、`AssertExactJSON` を使用します。リストの順序を問わずに照合するには、`AssertSimilarJSON` を使用します。
 
-<!-- Whereas `AssertJSON` matches from the top of the body, `AssertJSONFragment` checks that an object appears anywhere in it, such as one user in a list, and `AssertJSONMissing` checks that it appears nowhere: -->
-`AssertJSON` は本文の最上位から照合しますが、`AssertJSONFragment` はリスト内のユーザーなど、本文のどこかにオブジェクトがあるかを確認します。`AssertJSONMissing` はどこにもないことを確認します。
+<!-- Whereas `AssertJSON` matches from the top of the body, `AssertJSONFragment` checks that an object appears anywhere in it (like one user in a list), and `AssertJSONMissing` checks that it appears nowhere: -->
+`AssertJSON` がボディの最上位から照合するのに対し、`AssertJSONFragment` はオブジェクトがボディ内のどこかに存在すること（リスト内の 1 人のユーザーなど）を確認し、`AssertJSONMissing` はそのオブジェクトがどこにも存在しないことを確認します:
 
 ```go
 client.GetJSON("/api/users").
@@ -790,15 +832,26 @@ client.GetJSON("/api/users").AssertJSONMatches(func(j *webtest.JSON) {
 })
 ```
 
-| メソッド | 検査内容 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | パスに値があるか、いずれかのパスにあるか、または値がないか |
-| `Equals(path, want)` | パスの値 |
-| `Where(path, check)` | 関数の引数型で読んだパスの値が独自の検査に通るか |
-| `Contains(path, item)` | リストまたはオブジェクトに要素が含まれるか |
-| `Count(path, n)`, `CountBetween(path, least, most)` | リストまたはオブジェクトの要素数 |
-| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | 専用の関数によるパスの値、リストの最初の要素、または全要素の検査 |
-| `Etc()` | 検査なし。関数が未検査のキーを許可 |
+| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | That a path has a value, that one of the paths does, or that it has none |
+| `Equals(path, want)` | The value at a path |
+| `Where(path, check)` | That the value at a path passes your check, read as the function's argument type |
+| `Contains(path, item)` | That a list or object has the item |
+| `Count(path, n)`, `CountBetween(path, least, most)` | How many items a list or object has |
+| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | The value at a path, a list's first item, or each item, with a function of its own |
+| `Etc()` | Nothing: it allows the keys the function doesn't check |
+-->
+| メソッド | 検証内容 |
+| --- | --- |
+| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | パスに値があること、いずれかのパスに値があること、またはパスに値がないこと |
+| `Equals(path, want)` | パスにある値 |
+| `Where(path, check)` | パスにある値を関数の引数の型として読み取り、指定したチェックに合格すること |
+| `Contains(path, item)` | リストまたはオブジェクトにその項目が含まれていること |
+| `Count(path, n)`, `CountBetween(path, least, most)` | リストまたはオブジェクトに含まれる項目数 |
+| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | パスにある値、リストの最初の項目、または各項目を、それぞれ専用の関数で検証 |
+| `Etc()` | 何も検証しません。関数がチェックしないキーを許可します |
 
 <a name="testing-inertia-pages"></a>
 <!-- ## Testing Inertia pages -->
@@ -822,8 +875,8 @@ client.Get("/users/1").
 <!-- ## Testing views -->
 ## Testing views
 
-<!-- A response that rendered a [view](views.md) keeps the view's name and the data your handler passed it, so you may check them without matching the HTML. `AssertViewIs` checks the name, and `AssertViewHas` checks a value at a dot path across map keys, exported struct fields, zero-argument exported methods (such as a paginator's `Items`), and slice indexes, such as `Users.0.Name` or `Posts.Items.0.Title`: -->
-[view](views.md) を描画した応答は、ビュー名と渡されたデータを保持するため、HTMLの照合なしで確認できます。`AssertViewIs` は名前を、`AssertViewHas` はマップキー、公開構造体フィールド、引数なしの公開メソッド（ページネータの `Items` など）、スライスのインデックスをたどるドットパスの値を確認します。たとえば `Users.0.Name` や `Posts.Items.0.Title` です。
+<!-- A response that rendered a [view](views.md) keeps the view's name and the data your handler passed it, so you may check them without matching the HTML. `AssertViewIs` checks the name, and `AssertViewHas` checks a value at a dot path across map keys, exported struct fields, zero-argument exported methods (like a paginator's `Items`), and slice indexes (`Users.0.Name` or `Posts.Items.0.Title`): -->
+[view](views.md)をレンダリングしたレスポンスは、ビューの名前とハンドラーが渡したデータを保持するため、HTMLを照合せずにそれらを確認できます。`AssertViewIs`は名前を確認し、`AssertViewHas`はマップのキー、エクスポートされた構造体フィールド、引数を取らないエクスポートされたメソッド（ページネーターの`Items`など）、スライスのインデックス（`Users.0.Name`または`Posts.Items.0.Title`）をたどるドット区切りのパスで値を確認します。
 
 ```go
 func TestTheUserListShowsEachUser(t *testing.T) {
@@ -844,8 +897,8 @@ func TestTheUserListShowsEachUser(t *testing.T) {
 <!-- ## Testing head metadata -->
 ## Testing head metadata
 
-<!-- To check a page's [head metadata](head.md), such as its title and social tags, use `AssertTitle`, `AssertMeta`, and `AssertMetaMissing`. They read the `<head>` of an HTML page or the `head` prop of an Inertia page, so one test works for both: -->
-タイトルやソーシャルタグなどの [head metadata](head.md) は、`AssertTitle`、`AssertMeta`、`AssertMetaMissing` で確認します。HTMLの `<head>` またはInertiaの `head` propを読むため、同じテストが両方で動きます。
+<!-- To check a page's [head metadata](head.md) (like its title and social tags), use `AssertTitle`, `AssertMeta`, and `AssertMetaMissing`. They read the `<head>` of an HTML page or the `head` prop of an Inertia page, so one test works for both: -->
+ページの[head metadata](head.md)（タイトルやソーシャルタグなど）を確認するには、`AssertTitle`、`AssertMeta`、`AssertMetaMissing`を使用します。これらはHTMLページの`<head>`またはInertiaページの`head`プロパティを読み取るため、1つのテストで両方に対応できます。
 
 ```go
 client.Get("/posts/1").
@@ -855,8 +908,8 @@ client.Get("/posts/1").
 	AssertMetaMissing("robots")
 ```
 
-<!-- For structured data, links such as a canonical URL, and the rest of the head assertions, check out the head guide's section on [testing the head](head.md#testing-the-head). -->
-構造化データ、canonical URLなどのリンク、その他のheadアサーションは、headガイドの [testing the head](head.md#testing-the-head) を参照してください。
+<!-- For structured data, links like a canonical URL, and the rest of the head assertions, check out the head guide's section on [testing the head](head.md#testing-the-head). -->
+構造化データ、正規URLなどのリンク、その他のheadアサーションについては、headガイドの[testing the head](head.md#testing-the-head)に関するセクションを参照してください。
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->
@@ -924,19 +977,19 @@ func TestPublishingAPostSavesIt(t *testing.T) {
 データベースを使わないアプリケーションでは、`tests/tests.go` から `laraveltest.RefreshDatabase` を削除すれば、テストにデータベースサーバーが不要になります。
 
 <!-- Each client runs in a transaction that's never committed, so its changes disappear when the test ends. The client's requests, its factories, and the code you call with [`client.Context()`](#calling-your-code-directly) all use that transaction, and your application's own transactions run as savepoints inside it. Keep these differences in mind: -->
-各クライアントはコミットしないトランザクションで動作し、終了時に変更が消えます。クライアントのリクエスト、ファクトリ、[`client.Context()`](#calling-your-code-directly) で呼ぶコードは同じトランザクションを使い、アプリケーション自身のトランザクションは内部のセーブポイントとして動作します。次の違いに注意してください。
+各クライアントはコミットされることのないトランザクション内で実行されるため、テストが終了すると変更は消えます。クライアントのリクエスト、ファクトリー、[`client.Context()`](#calling-your-code-directly)で呼び出すコードはすべてそのトランザクションを使用し、アプリケーション自体のトランザクションはその内部でセーブポイントとして実行されます。次の違いに注意してください。
 
 <!--
-- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
-- Create tables in migrations, not in tests. On MySQL, a statement such as `CREATE TABLE` commits the transaction.
-- Rows that a test writes aren't visible to other connections, such as a queue worker you started yourself.
+- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones like `1`.
+- Create tables in migrations, not in tests. On MySQL, a statement like `CREATE TABLE` commits the transaction.
+- Rows that a test writes aren't visible to other connections (for example, a queue worker you started yourself).
 -->
-- 自動増分IDはロールバックでリセットされず、次のテストにも続きます。`1` などの固定値ではなく、返されたIDを検証してください。
-- テーブルはテストではなくマイグレーションで作成してください。MySQLでは `CREATE TABLE` などがトランザクションをコミットします。
-- テストが書いた行は、別途起動したキューワーカーなど他の接続からは見えません。
+- 自動インクリメントIDはロールバックしてもリセットされないため、次のテストでもカウントが続きます。`1`のような固定値ではなく、アプリケーションが返すIDを検証してください。
+- テーブルはテストではなくマイグレーションで作成してください。MySQLでは、`CREATE TABLE`のような文はトランザクションをコミットします。
+- テストが書き込んだ行は、他の接続（たとえば、自分で起動したキューワーカー）からは見えません。
 
-<!-- To give a test the rows it needs, create them with the client's `Create` and a [model factory](factories.md), as in [Acting as a user](#acting-as-a-user). `Create` inserts the model through the client's transaction and fails the test when the insert fails. -->
-必要な行は、[Acting as a user](#acting-as-a-user) のようにクライアントの `Create` と [model factory](factories.md) で作ります。`Create` はクライアントのトランザクションで挿入し、失敗するとテストを失敗させます。
+<!-- To give a test the rows it needs, create them with the client's `Create` and a [model factory](factories.md), like in [Acting as a user](#acting-as-a-user). `Create` inserts the model through the client's transaction and fails the test when the insert fails. -->
+テストに必要な行を用意するには、[Acting as a user](#acting-as-a-user)と同様に、クライアントの`Create`と[model factory](factories.md)を使って作成します。`Create`はクライアントのトランザクションを通じてモデルを挿入し、挿入に失敗するとテストを失敗させます。
 
 <a name="seeding-the-database"></a>
 <!-- ### Seeding the database -->
@@ -962,8 +1015,8 @@ func TestTheArchiveListsEveryPost(t *testing.T) {
 }
 ```
 
-<!-- When most of your tests need the same rows, such as your roles, seed each copy of the test database once instead. Add `laraveltest.SeedOnce` beside `RefreshDatabase` in `tests/tests.go`: -->
-ロールなど、多くのテストで同じ行が必要なら、データベースのコピーごとに一度シードしてください。`tests/tests.go` で `RefreshDatabase` の隣に `laraveltest.SeedOnce` を追加します。
+<!-- When most of your tests need the same rows (like your roles), seed each copy of the test database once instead. Add `laraveltest.SeedOnce` beside `RefreshDatabase` in `tests/tests.go`: -->
+ほとんどのテストで同じ行（ロールなど）が必要な場合は、代わりにテストデータベースの各コピーに一度だけシードを投入します。`tests/tests.go`内の`RefreshDatabase`の隣に`laraveltest.SeedOnce`を追加してください。
 
 ```go
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
@@ -1004,20 +1057,30 @@ func TestCancellingAnImportFailsIt(t *testing.T) {
 }
 ```
 
-| アサーション | 検査内容 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertDatabaseHas(table, values)` | 指定した全カラム値を持つ行があるか |
-| `AssertDatabaseMissing(table, values)` | 指定した全カラム値を持つ行がないか |
-| `AssertDatabaseCount(table, count)` | テーブルに正確に `count` 行あるか |
-| `AssertDatabaseEmpty(table)` | テーブルに行がないか |
-| `AssertModelExists(&model)` | IDで検索したモデルの行が存在するか |
-| `AssertModelMissing(&model)` | モデルの行が存在しないか |
+| `AssertDatabaseHas(table, values)` | That a row has all the given column values |
+| `AssertDatabaseMissing(table, values)` | That no row has all the given column values |
+| `AssertDatabaseCount(table, count)` | That the table has exactly `count` rows |
+| `AssertDatabaseEmpty(table)` | That the table has no rows |
+| `AssertModelExists(&model)` | That the model's row exists, found by its ID |
+| `AssertModelMissing(&model)` | That the model's row doesn't exist |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `AssertDatabaseHas(table, values)` | 指定されたすべてのカラム値を持つ行が存在すること |
+| `AssertDatabaseMissing(table, values)` | 指定されたカラムの値をすべて持つ行が存在しないこと |
+| `AssertDatabaseCount(table, count)` | テーブルにちょうど`count`行あること |
+| `AssertDatabaseEmpty(table)` | テーブルに行が存在しないこと |
+| `AssertModelExists(&model)` | ID で検索したモデルの行が存在すること |
+| `AssertModelMissing(&model)` | モデルの行が存在しないこと |
 
 <!-- A `nil` value matches NULL. When `AssertDatabaseHas` fails, it shows the table's first rows, so you can see what your application wrote instead. -->
-`nil` はNULLと一致します。`AssertDatabaseHas` が失敗するとテーブルの先頭行を表示し、実際に書き込まれた内容を確認できます。
+`nil` 値は NULL に一致します。`AssertDatabaseHas` が失敗すると、テーブルの先頭の行が表示されるため、アプリケーションが代わりに何を書き込んだかを確認できます。
 
-<!-- The assertions read your default database. If your application writes to a [named connection](database.md#using-more-than-one-database), such as audit rows in a `reporting` database, call `OnConnection` with the connection's name first: -->
-アサーションはデフォルトのデータベースを読みます。`reporting` の監査行など [named connection](database.md#using-more-than-one-database) に書く場合は、先に接続名で `OnConnection` を呼びます。
+<!-- The assertions read your default database. If your application writes to a [named connection](database.md#using-more-than-one-database) (for example, audit rows in a `reporting` database), call `OnConnection` with the connection's name first: -->
+アサーションはデフォルトのデータベースを読み取ります。アプリケーションが [named connection](database.md#using-more-than-one-database) に書き込む場合（たとえば、`reporting` データベースの監査行）、まず接続名を指定して `OnConnection` を呼び出してください。
 
 ```go
 client.OnConnection("reporting").AssertDatabaseCount("audits", 1)
@@ -1084,18 +1147,22 @@ func TestPlacingAnOrder(t *testing.T) {
 <!-- A few fakes change what a request reads rather than what it sends. The `laraveltest.FakeDisk("public")` option replaces [storage disks](filesystem.md#testing) with temporary directories, and `feature.Fake(client.Context(), features.NewAPI, true)` pins a [feature flag](feature-flags.md#testing) to a value. -->
 一部のフェイクは送信内容ではなく、リクエストが読む内容を変更します。`laraveltest.FakeDisk("public")` は [storage disks](filesystem.md#testing) を一時ディレクトリに置き換え、`feature.Fake(client.Context(), features.NewAPI, true)` は [feature flag](feature-flags.md#testing) を値に固定します。
 
+<!--
 > [!NOTE]
-> アプリケーションは種類ごとに1つのフェイクを持つため、同じクライアントで同じパッケージの `New` を2回呼ぶとテストが失敗します。最初の戻り値を保持してください。
+> An application holds one fake of each kind, so a second call to the same package's `New` for one client fails the test. Keep the fake that the first call returned.
+-->
+> [!NOTE]
+> アプリケーションは種類ごとに1つのフェイクを保持するため、1つのクライアントに対して同じパッケージの `New` を2回呼び出すと、テストが失敗します。最初の呼び出しで返されたフェイクを保持してください。
 
 <a name="replacing-dependencies"></a>
 <!-- ## Replacing dependencies -->
 ## Replacing dependencies
 
 <!-- To test code that talks to an external system, such as a payment provider, replace the service your application uses with one that doesn't leave your process. Your handlers and jobs get their services from `services.From(ctx)`, which returns the services that `services.New` built for the application. Each test builds its own application, so a test may replace a service and has nothing to swap back afterwards. -->
-決済プロバイダなど外部システムと通信するコードには、プロセス外へ出ない実装でサービスを置き換えます。ハンドラーやジョブは `services.From(ctx)` からサービスを取得し、これは `services.New` が構築したものを返します。各テストが独自のアプリケーションを持つため、置き換え後に戻す必要はありません。
+決済プロバイダーなどの外部システムと通信するコードをテストするには、アプリケーションが使用するサービスを、プロセス内で完結するものに置き換えます。ハンドラーとジョブは `services.From(ctx)` からサービスを取得します。これは、`services.New` がアプリケーション用に構築したサービスを返します。各テストは独自のアプリケーションを構築するため、テストでサービスを置き換えても、後で元に戻す必要はありません。
 
-<!-- If the service sends its requests with Laravel's [HTTP client](http-client.md#base-urls-and-reusable-clients), fake them with `httpclienttest`, as [Fakes](#fakes) shows. For a client that makes its own requests, such as a provider's SDK, point it at a server your test starts. For example, say your `billing.Client` calls a provider at the address in its `BaseURL` field. This test starts a fake provider with the standard library's `httptest` package, and sets the `Billing` field of the services that `services.From(client.Context())` returns: -->
-Laravelの [HTTP client](http-client.md#base-urls-and-reusable-clients) を使う場合は、[Fakes](#fakes) のように `httpclienttest` で置き換えます。SDKなど独自に通信するクライアントは、テストで起動したサーバーへ向けます。`billing.Client` が `BaseURL` のアドレスを呼ぶとします。次のテストは標準の `httptest` で偽のプロバイダを起動し、`services.From(client.Context())` が返すサービスの `Billing` を設定します。
+<!-- If the service sends its requests with Laravel's [HTTP client](http-client.md#base-urls-and-reusable-clients), fake them with `httpclienttest`, as [Fakes](#fakes) shows. For a client that makes its own requests (like a provider's SDK), point it at a server your test starts. For example, say your `billing.Client` calls a provider at the address in its `BaseURL` field. This test starts a fake provider with the standard library's `httptest` package, and sets the `Billing` field of the services that `services.From(client.Context())` returns: -->
+サービスが Laravel の [HTTP client](http-client.md#base-urls-and-reusable-clients) でリクエストを送信する場合は、[Fakes](#fakes) で示すように、`httpclienttest` でリクエストをフェイクにします。独自にリクエストを行うクライアント（プロバイダーの SDK など）の場合は、テストで起動するサーバーを接続先に指定します。たとえば、`billing.Client` が自身の `BaseURL` フィールドにあるアドレスでプロバイダーを呼び出すとします。このテストでは、標準ライブラリの `httptest` パッケージを使ってフェイクのプロバイダーを起動し、`services.From(client.Context())` が返すサービスの `Billing` フィールドを設定します。
 
 ```go
 package feature_test
@@ -1128,10 +1195,10 @@ func TestInvoicesAreListed(t *testing.T) {
 ```
 
 <!-- The application reads its services on every request, so the next request uses the replacement, and the other services stay as `services.New` built them. -->
-アプリケーションは毎回サービスを読むため、次のリクエストは代替実装を使います。他のサービスは `services.New` が構築したままです。
+アプリケーションはリクエストごとにサービスを読み取るため、次のリクエストでは置き換えたサービスが使用され、ほかのサービスは `services.New` が構築したまま維持されます。
 
-<!-- When a service is an interface, such as a `Geocoder` that finds the coordinates of an address, your fake can be a small type of its own that implements the interface. This fake returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
-住所の座標を求める `Geocoder` などインターフェイスのサービスでは、それを実装する小さな型をフェイクにできます。次のフェイクは固定座標を返し、問い合わせた住所を記録するため、実際のジオコーディングサービスは呼びません。
+<!-- When a service is an interface (like a `Geocoder` that finds the coordinates of an address), your fake can be a small type of its own that implements the interface. This fake returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
+サービスがインターフェースの場合（住所の座標を検索する `Geocoder` など）、そのインターフェースを実装する小さな独自の型をフェイクとして使用できます。このフェイクは固定の座標を返し、問い合わせを受けた各住所を記録するため、テストが実際のジオコーディングサービスを呼び出すことはありません。
 
 ```go
 package feature_test
@@ -1169,15 +1236,19 @@ func TestStoresAreFoundNearTheAddress(t *testing.T) {
 }
 ```
 
+<!--
 > [!WARNING]
-> サービスを使う最初のリクエストより前に置き換え、実行中には変更しないでください。
+> Replace a service before the first request that uses it, and don't change it while a request is running.
+-->
+> [!WARNING]
+> サービスは、それを使用する最初のリクエストの前に置き換え、リクエストの実行中は変更しないでください。
 
 <a name="time-travel"></a>
 <!-- ## Time travel -->
 ## Time travel
 
-<!-- To test what happens later, such as an invitation expiring, move your application's time forward instead of waiting. For example, say your invitation links work for a day: -->
-招待の失効など将来の動作をテストするには、待機せずアプリケーションの時刻を進めます。たとえば招待リンクが1日有効だとします。
+<!-- To test what happens later (for example, an invitation expiring), move your application's time forward instead of waiting. For example, say your invitation links work for a day: -->
+後で起こること（たとえば、招待の有効期限切れ）をテストするには、待つ代わりにアプリケーションの時刻を進めます。たとえば、招待リンクが1日間有効だとします。
 
 ```go
 package feature_test
@@ -1204,23 +1275,23 @@ func TestInvitationsExpireAfterADay(t *testing.T) {
 ```
 
 <!-- `Travel` moves the time forward by a `time.Duration`. After it travels, the application's time stands still until you call `TravelBack`. Each method returns the client, so you may chain a request after it. You may also call these methods: -->
-`Travel` は `time.Duration` だけ時刻を進めます。移動後は `TravelBack` まで停止します。各メソッドはクライアントを返すため、その後にリクエストをチェーンできます。次のメソッドも使えます。
+`Travel` は、`time.Duration` だけ時刻を進めます。移動後、アプリケーションの時刻は `TravelBack` を呼び出すまで止まったままになります。各メソッドはクライアントを返すので、その後にリクエストをチェーンできます。次のメソッドも呼び出せます。
 
 <!--
-- `TravelTo(t)` travels to a `time.Time`. For a month or a year, add it to the current time, as in `client.TravelTo(client.Now().AddDate(0, 1, 0))`.
-- `Now()` returns the application's current time, for building times that your application compares with its own, such as a post scheduled two hours from now: `client.Now().Add(2 * time.Hour)`.
+- `TravelTo(t)` travels to a `time.Time`. For a month or a year, add it to the current time: `client.TravelTo(client.Now().AddDate(0, 1, 0))`.
+- `Now()` returns the application's current time, for building times that your application compares with its own (for example, a post scheduled two hours from now: `client.Now().Add(2 * time.Hour)`).
 - `Freeze()` stops time where it is.
 - `FreezeSecond()` stops time at the start of the current second, so a time your test compares with one the database stored to the second matches exactly.
 - `TravelBack()` returns to the present.
 -->
-- `TravelTo(t)` は指定の `time.Time` へ移動します。月や年単位では、`client.TravelTo(client.Now().AddDate(0, 1, 0))` のように現在時刻へ加算します。
-- `Now()` はアプリケーションの現在時刻を返します。2時間後の投稿予定を表す `client.Now().Add(2 * time.Hour)` など、アプリケーション自身の時刻と比較する値の作成に使います。
-- `Freeze()` は現在の時刻で停止します。
-- `FreezeSecond()` は現在の秒の開始で停止し、データベースが秒単位で保存した時刻と正確に比較できるようにします。
-- `TravelBack()` は現在へ戻ります。
+- `TravelTo(t)` は、`time.Time` に移動します。1か月や1年の場合は、現在の時刻に加算します：`client.TravelTo(client.Now().AddDate(0, 1, 0))`。
+- `Now()` はアプリケーションの現在の時刻を返します。アプリケーションが自身の時刻と比較する時刻を作成するために使います（たとえば、今から2時間後に予定された投稿：`client.Now().Add(2 * time.Hour)`）。
+- `Freeze()` は、その時点で時刻を停止します。
+- `FreezeSecond()` は、現在の秒の開始時点で時刻を停止します。これにより、テストで比較する時刻が、データベースに秒単位で保存された時刻と完全に一致します。
+- `TravelBack()` は、現在に戻ります。
 
 <!-- Laravel reads the moved time wherever it checks a time, such as for sessions, cache values, [signed URLs](urls.md#signed-urls), [rate limits](rate-limiting.md), delayed jobs, and model timestamps. Each test's application has its own clock, so tests running in parallel don't move each other's time. In your own code, read the time with [`date.Now(ctx)`](time.md#the-current-time) rather than `time.Now()`, so tests can move it. -->
-Laravelは、セッション、キャッシュ、[signed URLs](urls.md#signed-urls)、[rate limits](rate-limiting.md)、遅延ジョブ、モデルのタイムスタンプなど、時刻を確認する全箇所で移動後の値を読みます。各テストに独自の時計があるため、並列実行でも互いに影響しません。独自のコードでも時刻を移動できるよう、`time.Now()` ではなく [`date.Now(ctx)`](time.md#the-current-time) を使ってください。
+Laravel は、セッション、キャッシュ値、[signed URLs](urls.md#signed-urls)、[rate limits](rate-limiting.md)、遅延ジョブ、モデルのタイムスタンプなど、時刻を確認するあらゆる箇所で移動後の時刻を読み取ります。各テストのアプリケーションは独自の時計を持つため、並列で実行されるテストが互いの時刻を動かすことはありません。自分のコードでは、テストで時刻を動かせるように、`time.Now()` ではなく [`date.Now(ctx)`](time.md#the-current-time) で時刻を読み取ってください。
 
 <a name="calling-your-code-directly"></a>
 <!-- ## Calling your code directly -->
@@ -1283,8 +1354,12 @@ func TestPopularPostsStartWithTheMostVoted(t *testing.T) {
 <!-- For code that reads the logged-in user with `auth.User`, take the context from a client that acts as the user: `client.ActingAs(&user).Context()`. To run one attempt of a queued job as a worker would, through its middleware, use `client.Attempt`, which the queues guide's section on [testing a job](queues.md#testing-a-job) covers. -->
 `auth.User` でログインユーザーを読むコードには、`client.ActingAs(&user).Context()` のように、そのユーザーとして動くクライアントのコンテキストを使います。キュージョブをミドルウェア経由でワーカーと同じく1回試行するには `client.Attempt` を使います。キューガイドの [testing a job](queues.md#testing-a-job) で説明しています。
 
+<!--
 > [!NOTE]
-> `t.Context()` や `context.Background()` ではなく `client.Context()` を渡してください。前者はアプリケーションを持たないため、Laravelの関数がパニックになり、渡すべきコンテキストを通知します。
+> Pass `client.Context()`, not `t.Context()` or `context.Background()`. Those don't carry an application, so Laravel's functions panic and tell you which context to pass.
+-->
+> [!NOTE]
+> `t.Context()` や `context.Background()` ではなく、`client.Context()` を渡してください。それらはアプリケーションを保持していないため、Laravel の関数はパニックを起こし、どのコンテキストを渡すべきかを知らせます。
 
 <a name="testing-console-commands"></a>
 <!-- ## Testing console commands -->

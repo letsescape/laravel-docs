@@ -36,11 +36,18 @@
 <!-- Files live on named disks, where each disk maps to either a local directory or an S3-compatible bucket. The `FILESYSTEM_DISK` environment variable selects the default disk used by top-level functions in `laravel::storage`. Laravel configures three disks out of the box: -->
 ファイルは名前付きディスクに保存され、各ディスクはローカルディレクトリまたはS3互換バケットに対応します。`FILESYSTEM_DISK` 環境変数は、`laravel::storage` のトップレベル関数で使用するデフォルトディスクを選択します。Laravelは標準で3つのディスクを構成します。
 
-| ディスク | 場所 | アクセス |
+<!--
+| Disk | Location | Access |
 | --- | --- | --- |
-| `local` | `storage/app/private`（デフォルトディスク）。 | ハンドラーと [temporary URLs](#temporary-urls)。 |
-| `public` | `storage/app/public`。 | `/storage` から公開ダウンロード可能。 |
-| `s3` | `AWS_*` 変数で設定したバケット。 | バケットポリシーで制御。 |
+| `local` | `storage/app/private` (default disk). | Your handlers and [temporary URLs](#temporary-urls). |
+| `public` | `storage/app/public`. | Publicly downloadable from `/storage`. |
+| `s3` | Bucket configured via `AWS_*` variables. | Controlled by your bucket policy. |
+-->
+| ディスク | 保存先 | アクセス |
+| --- | --- | --- |
+| `local` | `storage/app/private`（デフォルトディスク）。 | ハンドラーと[temporary URLs](#temporary-urls)。 |
+| `public` | `storage/app/public`。 | `/storage`から誰でもダウンロード可能。 |
+| `s3` | `AWS_*` 変数で設定されたバケット。 | バケットポリシーによって制御されます。 |
 
 <!-- Most applications only need these built-in disks. To add another disk, create a `src/config/filesystems.rs` [configuration file](configuration.md#config-files) starting from `Filesystems::from_env` and register your disk. Local disk roots are resolved relative to your application's base path: -->
 ほとんどのアプリケーションでは標準ディスクで十分です。別のディスクを追加するには、`Filesystems::from_env` を起点とする `src/config/filesystems.rs` の [configuration file](configuration.md#config-files) を作成して登録してください。ローカルディスクのルートは、アプリケーションのベースパスからの相対パスとして解決されます。
@@ -71,11 +78,11 @@ mod filesystems;
 <!-- ### The public disk -->
 ### The public disk
 
-<!-- The `public` disk stores files intended to be publicly accessible, such as user avatars. Laravel serves its files directly at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
-`public` ディスクには、アバターなど一般公開するファイルを保存します。Laravelは `/storage` で直接配信するため、`avatars/1.png` に保存したファイルは `https://example.com/storage/avatars/1.png` で提供されます。
+<!-- The `public` disk stores files intended to be publicly accessible, like user avatars. Laravel serves its files directly at `/storage`, so a file stored at `avatars/1.png` is served at `https://example.com/storage/avatars/1.png`. -->
+`public` ディスクには、ユーザーのアバターなど、一般公開を意図したファイルを保存します。Laravel はそのファイルを `/storage` で直接配信するため、`avatars/1.png` に保存されたファイルは `https://example.com/storage/avatars/1.png` で配信されます。
 
 <!-- Custom local disks are not served over HTTP until you assign a mount path. With only a mount path, files can only be downloaded via [temporary URLs](#temporary-urls). Chain `.public()` to allow direct public downloads as well: -->
-カスタムローカルディスクは、マウントパスを指定するまでHTTPで配信されません。マウントパスのみの場合、[temporary URLs](#temporary-urls) 経由でのみダウンロードできます。直接の公開ダウンロードも許可するには、`.public()` をチェーンしてください。
+カスタムのローカルディスクは、マウントパスを割り当てるまで HTTP 経由で配信されません。マウントパスだけを指定した場合、ファイルは [temporary URLs](#temporary-urls) 経由でのみダウンロードできます。一般公開による直接ダウンロードも許可するには、`.public()` をチェーンします。
 
 ```rust
 filesystems.add_disk(
@@ -100,16 +107,16 @@ filesystems.add_disk(
 ### Laravel Cloud Object Storage
 
 <!-- When deploying to [Laravel Cloud](https://laravel.com/cloud), store uploaded and generated files in [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) buckets instead of the local filesystem, since container disks are reset on each deploy and aren't shared across instances. Laravel Cloud Object Storage works out of the box with no extra Cargo features or AWS SDK dependency. -->
-[Laravel Cloud](https://laravel.com/cloud) へデプロイする場合、アップロード、生成したファイルはローカルファイルシステムではなく [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) バケットに保存してください。コンテナのディスクはデプロイごとにリセットされ、インスタンス間で共有されないためです。Laravel Cloud Object Storageは、追加のCargo機能やAWS SDK依存関係なしで利用できます。
+[Laravel Cloud](https://laravel.com/cloud) にデプロイする場合は、アップロードされたファイルや生成されたファイルを、ローカルファイルシステムではなく [Laravel Cloud Object Storage](https://laravel.com/cloud/docs/resources/object-storage) のバケットに保存してください。コンテナのディスクはデプロイのたびにリセットされ、インスタンス間で共有されないためです。Laravel Cloud Object Storage は、追加の Cargo フィーチャーや AWS SDK への依存なしで、そのまま利用できます。
 
-<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel registers it automatically under the disk name you chose. That replaces any built-in disk with the same name (such as `local` or `public`), so your application can keep using local disks in development and switch to Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, top-level `laravel::storage` calls target that bucket automatically. -->
-Laravel Cloudダッシュボードで環境にバケットを接続すると、選択したディスク名で自動登録されます。同じ名前の標準ディスク（`local` や `public` など）を置き換えるため、コードを変更せずに開発ではローカルディスク、本番ではCloudバケットを使用できます。ダッシュボードで環境のデフォルトディスクに指定すると、トップレベルの `laravel::storage` 呼び出しは自動でそのバケットを使用します。
+<!-- When you attach a bucket to an environment in the Laravel Cloud dashboard, Laravel registers it automatically under the disk name you chose. That replaces any built-in disk with the same name (like `local` or `public`), so your application can keep using local disks in development and switch to Cloud buckets in production without changing your code. If you mark a bucket as the environment's default disk in the dashboard, top-level `laravel::storage` calls target that bucket automatically. -->
+Laravel Cloud ダッシュボードで環境にバケットを接続すると、Laravel は選択したディスク名でそのバケットを自動的に登録します。これにより、同じ名前の組み込みディスク（`local` や `public` など）が置き換えられるため、アプリケーションは開発時にはローカルディスクを使い続け、本番環境ではコードを変更せずに Cloud バケットに切り替えられます。ダッシュボードでバケットを環境のデフォルトディスクに指定すると、トップレベルの `laravel::storage` 呼び出しは自動的にそのバケットを対象とします。
 
 <!-- A bucket's visibility applies to all of its files. Files in a public bucket have [public URLs](#file-urls) served from the bucket's public domain, while files in a private bucket are only accessible through signed [temporary URLs](#temporary-urls) (valid for up to seven days). If your application stores both public and private files, attach a private bucket as the default disk and a public bucket named `public`. -->
-バケットの公開設定はすべてのファイルに適用されます。公開バケットのファイルには公開ドメインから配信される [public URLs](#file-urls) があり、非公開バケットのファイルには署名付き [temporary URLs](#temporary-urls)（最大7日間有効）でのみアクセスできます。公開、非公開の両方を保存する場合は、非公開バケットをデフォルトディスクとして接続し、`public` という名前の公開バケットを接続してください。
+バケットの公開設定は、そのバケット内のすべてのファイルに適用されます。公開バケット内のファイルには、バケットの公開ドメインから配信される [public URLs](#file-urls) があります。一方、非公開バケット内のファイルには、署名付きの [temporary URLs](#temporary-urls)（有効期間は最大7日間）を通じてのみアクセスできます。アプリケーションで公開ファイルと非公開ファイルの両方を保存する場合は、非公開バケットをデフォルトディスクとして接続し、`public` という名前の公開バケットを接続してください。
 
-<!-- To connect to a Laravel Cloud bucket from outside Laravel Cloud, such as during local development, register a `LaravelCloudDisk` in `src/config/filesystems.rs` using the bucket name, endpoint, and access keys from the dashboard (omit `.public_url(..)` for a private bucket): -->
-ローカル開発などLaravel Cloudの外からバケットへ接続するには、ダッシュボードのバケット名、エンドポイント、アクセスキーを使い、`src/config/filesystems.rs` に `LaravelCloudDisk` を登録してください（非公開バケットでは `.public_url(..)` を省略します）。
+<!-- To connect to a Laravel Cloud bucket from outside Laravel Cloud (for example, during local development), register a `LaravelCloudDisk` in `src/config/filesystems.rs` using the bucket name, endpoint, and access keys from the dashboard (omit `.public_url(..)` for a private bucket): -->
+Laravel Cloud の外部から Laravel Cloud バケットに接続するには（たとえばローカル開発時）、ダッシュボードのバケット名、エンドポイント、アクセスキーを使用して、`src/config/filesystems.rs` に `LaravelCloudDisk` を登録します（非公開バケットの場合は `.public_url(..)` を省略します）。
 
 ```rust
 // src/config/filesystems.rs
@@ -151,8 +158,8 @@ AWS_DEFAULT_REGION=us-east-1
 AWS_BUCKET=your-bucket
 ```
 
-<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers such as MinIO that require path-style URLs: -->
-`s3` ディスクはCloudflare R2、DigitalOcean Spaces、MinIOなど、S3互換サービスで動作します。`AWS_ENDPOINT` をプロバイダーのエンドポイントに設定し、MinIOなどパス形式のURLが必要な場合は `AWS_USE_PATH_STYLE_ENDPOINT` を有効にしてください。
+<!-- The `s3` disk works with any S3-compatible service, including Cloudflare R2, DigitalOcean Spaces, and MinIO. Set `AWS_ENDPOINT` to your provider's endpoint, and enable `AWS_USE_PATH_STYLE_ENDPOINT` for providers like MinIO that require path-style URLs: -->
+`s3` ディスクは、Cloudflare R2、DigitalOcean Spaces、MinIO を含む、あらゆる S3 互換サービスで動作します。`AWS_ENDPOINT` をプロバイダーのエンドポイントに設定し、MinIO のようにパス形式の URL を必要とするプロバイダーでは `AWS_USE_PATH_STYLE_ENDPOINT` を有効にしてください。
 
 ```ini
 AWS_ENDPOINT=https://objects.example.com
@@ -160,11 +167,11 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 AWS_URL=https://cdn.example.com
 ```
 
-<!-- `AWS_URL` sets the base URL for [public file URLs](#file-urls), such as a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file. -->
-`AWS_URL` はCDNドメインなど、[public file URLs](#file-urls) のベースURLを設定します。公開読み取りの可否はバケットポリシーで制御します。LaravelはオブジェクトACLを変更しないため、非公開バケットの公開URLを生成してもファイルは公開されません。
+<!-- `AWS_URL` sets the base URL for [public file URLs](#file-urls), for example a CDN domain. Your bucket's policy controls whether files are publicly readable; Laravel never alters object ACLs, so generating a public URL for a private bucket does not expose the file. -->
+`AWS_URL` は、[public file URLs](#file-urls) のベース URL（たとえば CDN ドメイン）を設定します。ファイルを一般公開で読み取り可能にするかどうかは、バケットのポリシーによって制御されます。Laravel はオブジェクトの ACL を一切変更しないため、非公開バケットの公開 URL を生成しても、ファイルが公開されることはありません。
 
 <!-- To configure an additional S3 bucket, add an `S3Disk` in `src/config/filesystems.rs`. You may chain `credentials`, `endpoint`, `path_style`, and `public_url` to customize the disk: -->
-追加のS3バケットを設定するには、`src/config/filesystems.rs` に `S3Disk` を追加してください。`credentials`、`endpoint`、`path_style`、`public_url` をチェーンしてカスタマイズできます。
+追加のS3バケットを設定するには、`src/config/filesystems.rs`に`S3Disk`を追加します。`credentials`、`endpoint`、`path_style`、`public_url`をチェーンして、ディスクをカスタマイズできます。
 
 ```rust
 use laravel::config::filesystems::S3Disk;
@@ -186,8 +193,8 @@ filesystems.add_disk(
 <!-- ### Read-through disks -->
 ### Read-through disks
 
-<!-- When migrating files from one disk to another (such as moving from local storage to S3), a read-through disk lets your application stay online during the transition. Reads check the primary disk first and fall back to the secondary disk on a miss, while writes always target the primary disk: -->
-ローカルストレージからS3への移行など、ディスク間でファイルを移す場合、read-throughディスクを使うと移行中も稼働を維持できます。読み取りではプライマリディスクを先に確認し、見つからなければセカンダリを使い、書き込みは常にプライマリへ行います。
+<!-- When migrating files from one disk to another (for example, moving from local storage to S3), a read-through disk lets your application stay online during the transition. Reads check the primary disk first and fall back to the secondary disk on a miss, while writes always target the primary disk: -->
+あるディスクから別のディスクへファイルを移行する場合（たとえば、ローカルストレージからS3へ移行する場合）、リードスルーディスクを使うと、移行中もアプリケーションをオンラインのまま維持できます。読み取りでは最初にプライマリディスクを確認し、見つからなければセカンダリディスクにフォールバックします。一方、書き込みは常にプライマリディスクを対象とします。
 
 ```rust
 use laravel::config::filesystems::ReadThroughDisk;
@@ -235,8 +242,8 @@ storage::disk("s3")?
 <!-- ### On-demand disks -->
 ### On-demand disks
 
-<!-- When you need a disk that isn't defined in your configuration (such as a directory passed to a console command), build one dynamically with `storage::build`: -->
-コンソールコマンドに渡すディレクトリなど、設定に定義されていないディスクが必要な場合は `storage::build` で動的に作成してください。
+<!-- When you need a disk that isn't defined in your configuration (for instance, a directory passed to a console command), build one dynamically with `storage::build`: -->
+設定で定義されていないディスクが必要な場合（たとえば、コンソールコマンドに渡されたディレクトリ）、`storage::build`を使って動的に構築します。
 
 ```rust
 use laravel::config::filesystems::LocalDisk;
@@ -317,8 +324,8 @@ pub async fn show(Params(name): Params<String>) -> laravel::Result<Bytes> {
 <!-- ### Downloading files -->
 ### Downloading files
 
-<!-- Return `storage::download` from a handler to prompt the browser to save a file. By default, the browser uses the path's filename; chain `.name(..)` to customize it. To display a file inline in the browser (such as a PDF or image), use `storage::response` instead. Both return `404` if the file does not exist: -->
-ブラウザーに保存を促すには、ハンドラーから `storage::download` を返してください。通常はパスのファイル名を使用し、`.name(..)` で変更できます。PDFや画像などをブラウザー内に表示するには `storage::response` を使います。どちらもファイルが存在しなければ `404` を返します。
+<!-- Return `storage::download` from a handler to prompt the browser to save a file. By default, the browser uses the path's filename; chain `.name(..)` to customize it. To display a file inline in the browser (like a PDF or image), use `storage::response` instead. Both return `404` if the file does not exist: -->
+ハンドラーから`storage::download`を返すと、ブラウザーにファイルの保存を促します。デフォルトでは、ブラウザーはパスのファイル名を使用します。カスタマイズするには、`.name(..)`をチェーンします。ファイル（PDFや画像など）をブラウザー内でインライン表示するには、代わりに`storage::response`を使用します。どちらもファイルが存在しない場合は`404`を返します。
 
 ```rust
 use laravel::prelude::*;
@@ -336,8 +343,8 @@ pub async fn invoice(
 }
 ```
 
-<!-- Because downloads pass through your handler, you can authorize every request. Use `download` for private files such as invoices rather than exposing a public URL. -->
-ダウンロードはハンドラーを通るため、各リクエストを認可できます。請求書などの非公開ファイルには、公開URLを出す代わりに `download` を使用してください。
+<!-- Because downloads pass through your handler, you can authorize every request. Use `download` for private files like invoices rather than exposing a public URL. -->
+ダウンロードはハンドラーを経由するため、すべてのリクエストで認可を行えます。請求書などの非公開ファイルには、公開URLを公開するのではなく、`download`を使用してください。
 
 <a name="file-urls"></a>
 <!-- ### File URLs -->
@@ -475,8 +482,8 @@ local.move_to_disk_as(&s3, "reports/annual.pdf", "archive/annual.pdf").await?;
 <!-- ### File uploads -->
 ### File uploads
 
-<!-- User uploads such as avatars and documents arrive as `UploadedFile` fields on a [validated form](validation.md#files). Call `.store(directory)` to save the file under a randomly generated filename with an extension derived from its contents. `store` returns the stored path so you can persist it in your database: -->
-アバターや文書などのアップロードは、[validated form](validation.md#files) の `UploadedFile` フィールドとして届きます。`.store(directory)` で、内容から判定した拡張子とランダムなファイル名で保存します。`store` は保存パスを返すため、データベースに保存できます。
+<!-- User uploads (avatars, documents, and so on) arrive as `UploadedFile` fields on a [validated form](validation.md#files). Call `.store(directory)` to save the file under a randomly generated filename with an extension derived from its contents. `store` returns the stored path so you can persist it in your database: -->
+ユーザーがアップロードしたファイル（アバター、ドキュメントなど）は、[validated form](validation.md#files)の`UploadedFile`フィールドとして届きます。`.store(directory)`を呼び出すと、ランダムに生成されたファイル名と、内容から判定された拡張子でファイルを保存します。`store`は保存先のパスを返すため、データベースに永続化できます。
 
 ```rust
 use laravel::http::UploadedFile;
@@ -521,11 +528,11 @@ pub async fn update(
 }
 ```
 
-<!-- `extension()` inspects the file's contents rather than the client-supplied filename, so after the `image` validation rule passes, it is guaranteed to be a valid image extension such as `png` or `jpg`. -->
-`extension()` はクライアントのファイル名ではなく内容を検査するため、`image` バリデーションルールを通過すれば、`png` や `jpg` など有効な画像拡張子であることが保証されます。
+<!-- `extension()` inspects the file's contents rather than the client-supplied filename, so after the `image` validation rule passes, it is guaranteed to be a valid image extension like `png` or `jpg`. -->
+`extension()`はクライアントが指定したファイル名ではなく、ファイルの内容を検査するため、`image`バリデーションルールを通過した後は、`png`や`jpg`などの有効な画像の拡張子であることが保証されます。
 
 <!-- Never pass `client_name` to `store_as`, since users control that value and could overwrite another user's file. To learn more about inspecting uploaded files, check out the [file uploads](requests.md#files) section of the requests guide. -->
-ユーザーが制御する `client_name` を `store_as` に渡してはいけません。他のユーザーのファイルを上書きできてしまいます。アップロードファイルの検査については、リクエストガイドの [file uploads](requests.md#files) を参照してください。
+`client_name`を`store_as`に渡してはいけません。その値はユーザーが制御でき、別のユーザーのファイルを上書きする可能性があるためです。アップロードされたファイルの検査について詳しくは、リクエストガイドの[file uploads](requests.md#files)セクションを参照してください。
 
 <a name="deleting-files"></a>
 <!-- ## Deleting files -->

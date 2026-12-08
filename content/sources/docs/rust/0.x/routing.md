@@ -30,7 +30,7 @@
 <a name="basic-routing"></a>
 ## Basic routing
 
-When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI, such as `GET /greeting`, and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response:
+When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI (`GET /greeting`, for example) and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response:
 
 ```rust
 use laravel::prelude::*;
@@ -192,14 +192,14 @@ You may also add a few options to the command. `-v` shows each route's middlewar
 <a name="route-parameters"></a>
 ## Route parameters
 
-To capture a segment of the URI, such as a user's ID, define a route parameter in braces:
+To capture a segment of the URI (like a user's ID), define a route parameter in braces:
 
 ```rust
 route.get("/users/{user}", users::show);
 route.get("/posts/{post}/comments/{comment}", comments::show);
 ```
 
-Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it, such as `u64` or `String`. Several parameters arrive as a tuple, in the order the URI names them:
+Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it (`u64` or `String`, for example). Several parameters arrive as a tuple, in the order the URI names them:
 
 ```rust
 use laravel::prelude::*;
@@ -213,7 +213,7 @@ pub async fn show_comment(Params((post, comment)): Params<(u64, u64)>) -> String
 }
 ```
 
-If a parameter doesn't parse into its type, such as `/users/taylor` for a `u64`, the request gets a `404` and your handler never runs.
+If a parameter doesn't parse into its type (like `/users/taylor` for a `u64`), the request gets a `404` and your handler never runs.
 
 A wildcard parameter, written as `{*path}`, captures the rest of the URI, including its slashes:
 
@@ -221,7 +221,7 @@ A wildcard parameter, written as `{*path}`, captures the rest of the URI, includ
 route.get("/files/{*path}", files::show);
 ```
 
-When several routes match a URI, Laravel compares them one segment at a time. A fixed segment such as `create` beats a parameter such as `{user}`, and a parameter beats a wildcard such as `{*path}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first.
+When several routes match a URI, Laravel compares them one segment at a time. A fixed segment (`create`) beats a parameter (`{user}`), and a parameter beats a wildcard (`{*path}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first.
 
 <a name="optional-parameters"></a>
 ### Optional parameters
@@ -256,7 +256,7 @@ A tuple works too, and is shorter when you have one or two parameters. For examp
 <a name="restricting-parameter-values"></a>
 ### Restricting parameter values
 
-A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values, such as the categories of a store, receive the parameter as an enum:
+A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values (for example, the categories of a store), receive the parameter as an enum:
 
 ```rust
 use laravel::prelude::*;
@@ -283,7 +283,7 @@ With this handler on `/categories/{category}`, `/categories/songs` reaches the h
 <a name="records-in-route-parameters"></a>
 ### Models in route parameters
 
-When a parameter holds a model's key, such as the post's ID in `/posts/{post}`, take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs:
+When a parameter holds a model's key (like the post's ID in `/posts/{post}`), take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs:
 
 ```rust
 use crate::models::Post;
@@ -293,9 +293,9 @@ pub async fn show(post: Post) -> String {
 }
 ```
 
-To find the post by another field, such as its slug, name the field after a colon, as in `/blog/{post:slug}`. To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key).
+To find the post by another field (like its slug), name the field after a colon (`/blog/{post:slug}`). To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key).
 
-To find a model outside a handler's arguments, such as in middleware, call `request.model` with the parameter's name:
+To find a model outside a handler's arguments (for example, in middleware), call `request.model` with the parameter's name:
 
 ```rust
 let post: Post = request.model("post").await?;
@@ -404,7 +404,7 @@ route.prefix("/admin").middleware(Authenticate).group(|route| {
 });
 ```
 
-`without_middleware` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware).
+`without_middleware` also works on middleware from the `web` and `api` groups (like CSRF protection), and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware).
 
 <a name="domain-routing"></a>
 ### Domain routing
@@ -431,10 +431,10 @@ pub async fn show(Params((account, user)): Params<(String, u64)>) -> String {
 }
 ```
 
-Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns such as `{account}.example.com`.
+Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns like `{account}.example.com`.
 
 > [!WARNING]
-> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another domain, such as `example.org` when your `APP_URL` is `https://example.com`, add that domain to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another domain (for example, `example.org` when your `APP_URL` is `https://example.com`), add that domain to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
 
 When you link to a route on one of these domains, pass the domain's parameters first, then the path's:
 
@@ -447,7 +447,7 @@ To learn more, check out the URL generation guide's section on [domain parameter
 <a name="head-metadata"></a>
 ### Head metadata
 
-`with_head` gives a route or a group its [head metadata](head.md), such as its title:
+`with_head` gives a route or a group its [head metadata](head.md), like its title:
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -459,7 +459,7 @@ route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route|
 });
 ```
 
-When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md).
+When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md).
 
 <a name="resource-routes"></a>
 ## Resource routes
@@ -488,7 +488,7 @@ Each public function in `photos` that has an action's name gets that action's ro
 | `PUT`, `PATCH` | `/photos/{photo}` | `photos::update` |
 | `DELETE` | `/photos/{photo}` | `photos::destroy` |
 
-A module without `create` or `edit`, such as an API module, gets only the other routes.
+A module without `create` or `edit` (for example, an API module) gets only the other routes.
 
 The routes are ordinary routes, so their handlers may take the photo as a [model](#records-in-route-parameters). Laravel finds the photo by the `{photo}` parameter, or responds with a `404`, and you may link to the route with the model itself:
 
@@ -651,7 +651,7 @@ In a form that uploads files, put `_method` before your file inputs. [Inertia](i
 <a name="accessing-the-current-route"></a>
 ## Accessing the current route
 
-Sometimes code other than the handler needs to know which route matched, such as [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter:
+Sometimes code other than the handler needs to know which route matched, for example [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter:
 
 ```rust
 if let Some(account) = request.route("account") {
@@ -659,7 +659,7 @@ if let Some(account) = request.route("account") {
 }
 ```
 
-If you need the parameter as another type, such as a number, use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type:
+If you need the parameter as another type (like a number), use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type:
 
 ```rust
 let user_id: u64 = request.route_as("user")?;
@@ -733,7 +733,7 @@ Your application answers health checks from load balancers and uptime monitors a
 })
 ```
 
-It responds with a `200` once your application has booted, and a `503` if it couldn't, such as when a package's boot check failed. It runs before any middleware, so probes by IP address work.
+It responds with a `200` once your application has booted, and a `503` if it couldn't (for example, when a package's boot check failed). It runs before any middleware, so probes by IP address work.
 
 The health route doesn't check your database. If your application shouldn't serve requests while its database is down, query the database in a `booted` callback in `src/app.rs`. If the query fails, the application doesn't start:
 

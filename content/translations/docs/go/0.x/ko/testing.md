@@ -71,10 +71,10 @@ func TestTheWelcomePageRenders(t *testing.T) {
 ## Writing tests
 
 <!-- Laravel tests are ordinary Go tests, so you run them with the tools you already use. A test is a function whose name starts with `Test`, in a file whose name ends in `_test.go`. -->
-Laravel 테스트는 일반 Go 테스트이므로 기존 도구로 실행합니다. 테스트는 이름이 `Test`로 시작하는 함수이며 `_test.go`로 끝나는 파일에 작성합니다.
+Laravel 테스트는 일반적인 Go 테스트이므로 이미 사용 중인 도구로 실행할 수 있습니다. 테스트는 이름이 `_test.go`로 끝나는 파일에 있는, 이름이 `Test`로 시작하는 함수입니다.
 
-<!-- Your application's tests live in the `tests/feature` directory, in the `feature_test` package. New applications start with `tests/feature/welcome_test.go`, which checks the welcome page. Add a file beside it for each part of your application, such as `posts_test.go` for your posts. Each test builds your application with `tests.New`, which `tests/tests.go` defines: -->
-애플리케이션 테스트는 `tests/feature` 디렉터리의 `feature_test` 패키지에 둡니다. 새 애플리케이션에는 환영 페이지를 확인하는 `tests/feature/welcome_test.go`가 있습니다. 게시글의 `posts_test.go`처럼 애플리케이션 각 부분의 파일을 옆에 추가합니다. 각 테스트는 `tests/tests.go`에 정의한 `tests.New`로 애플리케이션을 구성합니다.
+<!-- Your application's tests live in the `tests/feature` directory, in the `feature_test` package. New applications start with `tests/feature/welcome_test.go`, which checks the welcome page. Add a file beside it for each part of your application (like `posts_test.go` for your posts). Each test builds your application with `tests.New`, which `tests/tests.go` defines: -->
+애플리케이션의 테스트는 `tests/feature` 디렉터리의 `feature_test` 패키지에 있습니다. 새 애플리케이션에는 환영 페이지를 확인하는 `tests/feature/welcome_test.go`가 기본으로 포함됩니다. 애플리케이션의 각 부분에 대한 파일을 그 옆에 추가하세요(게시물용 `posts_test.go` 등). 각 테스트는 `tests/tests.go`에 정의된 `tests.New`로 애플리케이션을 구성합니다:
 
 ```go
 package tests
@@ -111,11 +111,11 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 }
 ```
 
-<!-- `laraveltest.New` builds the application as `main.go` does, from [`bootstrap.Options`](structure.md#configuring-your-application), including your [services](services.md). Each option in `with` changes the application for one test, such as [`laraveltest.FakeDisk("public")`](filesystem.md#testing). Your application's `tests.New` adds [`RefreshDatabase`](#refreshing-the-database), so every test gets a database of its own. Keep what every test needs in `tests.New`, so each test only names what it changes. Tests of your jobs, listeners, and commands use `tests.New` too, so they belong in `tests/feature` as well. -->
-`laraveltest.New`는 `main.go`처럼 [`bootstrap.Options`](structure.md#configuring-your-application)로 [services](services.md)를 포함한 애플리케이션을 구성합니다. `with`의 각 옵션은 [`laraveltest.FakeDisk("public")`](filesystem.md#testing)처럼 테스트 하나에 적용할 변경입니다. 애플리케이션의 `tests.New`는 [`RefreshDatabase`](#refreshing-the-database)를 추가하므로 각 테스트에 자체 데이터베이스가 제공됩니다. 공통으로 필요한 것은 `tests.New`에 두고 개별 테스트에는 차이만 지정하세요. 잡, 리스너, 명령어 테스트도 `tests.New`를 사용하므로 `tests/feature`에 둡니다.
+<!-- `laraveltest.New` builds the application as `main.go` does, from [`bootstrap.Options`](structure.md#configuring-your-application), including your [services](services.md). Each option in `with` changes the application for one test (for example, [`laraveltest.FakeDisk("public")`](filesystem.md#testing)). Your application's `tests.New` adds [`RefreshDatabase`](#refreshing-the-database), so every test gets a database of its own. Keep what every test needs in `tests.New`, so each test only names what it changes. Tests of your jobs, listeners, and commands use `tests.New` too, so they belong in `tests/feature` as well. -->
+`laraveltest.New`는 `main.go`와 마찬가지로 [`bootstrap.Options`](structure.md#configuring-your-application)를 기반으로 [services](services.md)를 포함한 애플리케이션을 구성합니다. `with`의 각 옵션은 해당 테스트에 사용할 애플리케이션을 변경합니다(예: [`laraveltest.FakeDisk("public")`](filesystem.md#testing)). 애플리케이션의 `tests.New`는 [`RefreshDatabase`](#refreshing-the-database)를 추가하므로 모든 테스트에 개별 데이터베이스가 제공됩니다. 모든 테스트에 필요한 사항은 `tests.New`에 두어 각 테스트에서는 변경할 사항만 지정하도록 하세요. 작업, 리스너, 명령어의 테스트도 `tests.New`를 사용하므로 `tests/feature`에 둡니다.
 
 <!-- Code that only computes a value, such as a function that prices an order, doesn't need the application. Test it with a plain Go test beside the code, in the same package: -->
-주문 가격을 계산하는 함수처럼 값만 계산하는 코드에는 애플리케이션이 필요하지 않습니다. 같은 패키지의 코드 옆에 일반 Go 테스트를 작성하세요.
+주문 금액을 계산하는 함수처럼 값만 계산하는 코드에는 애플리케이션이 필요하지 않습니다. 같은 패키지에서 코드 옆에 일반 Go 테스트를 작성하여 테스트하세요:
 
 ```go
 package orders
@@ -159,17 +159,17 @@ go test ./tests/feature -run Invitations
 <!-- ## Configuring your tests -->
 ## Configuring your tests
 
-<!-- `laraveltest.New` reads your `.env` file (with variables set in your shell taking precedence), sets `APP_ENV` to `testing`, and applies the overrides passed with `laraveltest.Env` in `tests/tests.go`. Any variable in `.env` that `tests/tests.go` doesn't override, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. -->
-`laraveltest.New`는 `.env`를 읽되 셸의 환경 변수를 우선하며, `APP_ENV`를 `testing`으로 설정하고 `tests/tests.go`의 `laraveltest.Env` 재정의를 적용합니다. `DATABASE_URL`이나 자체 API 키처럼 `tests/tests.go`에서 덮어쓰지 않은 `.env` 변수는 평소처럼 적용됩니다.
+<!-- `laraveltest.New` reads your `.env` file (with variables set in your shell taking precedence), sets `APP_ENV` to `testing`, and applies the overrides passed with `laraveltest.Env` in `tests/tests.go`. Any variable in `.env` that `tests/tests.go` doesn't override, including `DATABASE_URL` or your application's own API keys, takes effect as usual. -->
+`laraveltest.New`는 `.env` 파일을 읽고(셸에 설정된 변수가 우선함), `APP_ENV`를 `testing`으로 설정한 다음, `tests/tests.go`에서 `laraveltest.Env`로 전달한 재정의 값을 적용합니다. `DATABASE_URL`나 애플리케이션 자체 API 키를 포함하여 `.env`에 있는 변수 중 `tests/tests.go`에서 재정의하지 않은 변수는 평소대로 적용됩니다.
 
-<!-- If a variable in `.env` is missing or empty, such as `APP_KEY` in CI without a `.env` file, `laraveltest.New` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks that `tests/tests.go` sets so your tests still run. -->
-`.env` 파일이 없는 CI의 `APP_KEY`처럼 `.env` 변수가 없거나 비어 있으면 `laraveltest.New`가 새 `APP_KEY`와 `tests/tests.go`에서 설정하는 것과 같은 빠른 인메모리 대체값을 채워 테스트를 실행할 수 있게 합니다.
+<!-- If a variable in `.env` is missing or empty (for example, `APP_KEY` in CI without a `.env` file), `laraveltest.New` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks that `tests/tests.go` sets so your tests still run. -->
+`.env`의 변수가 없거나 비어 있으면(예: `.env` 파일이 없는 CI 환경의 `APP_KEY`), `laraveltest.New`는 새로운 `APP_KEY`와 `tests/tests.go`에서 설정하는 것과 동일한 빠른 인메모리 대체 값을 채워 테스트가 계속 실행되도록 합니다.
 
-<!-- To change a variable for every test, add or edit an entry in `laraveltest.Env` inside `tests/tests.go`. To let a `.env` value take effect instead of an override in `tests/tests.go`, such as testing against a Redis cache configured in `.env`, remove that entry from `tests/tests.go`. -->
-모든 테스트의 변수를 바꾸려면 `tests/tests.go` 안의 `laraveltest.Env` 항목을 추가하거나 수정합니다. `.env`에 설정한 Redis 캐시 테스트처럼 `tests/tests.go`의 재정의 대신 `.env` 값을 적용하려면 `tests/tests.go`에서 해당 항목을 제거합니다.
+<!-- To change a variable for every test, add or edit an entry in `laraveltest.Env` inside `tests/tests.go`. To let a `.env` value take effect instead of an override in `tests/tests.go` (for example, testing against a Redis cache configured in `.env`), remove that entry from `tests/tests.go`. -->
+모든 테스트에서 변수를 변경하려면 `tests/tests.go` 내의 `laraveltest.Env`에 항목을 추가하거나 수정하세요. `tests/tests.go`의 재정의 값 대신 `.env`의 값을 적용하려면(예: `.env`에 구성된 Redis 캐시를 사용하여 테스트하는 경우), `tests/tests.go`에서 해당 항목을 제거하세요.
 
 <!-- You may also create a `.env.testing` file in your project root. When `.env.testing` exists, `laraveltest.New` reads it instead of `.env`, and the overrides in `tests/tests.go` still apply on top of it. -->
-프로젝트 루트에 `.env.testing`을 만들 수도 있습니다. `.env.testing`이 있으면 `laraveltest.New`는 `.env` 대신 이 파일을 읽고, 그 위에 `tests/tests.go`의 재정의를 적용합니다.
+프로젝트 루트에 `.env.testing` 파일을 만들 수도 있습니다. `.env.testing`가 있으면 `laraveltest.New`는 `.env` 대신 이 파일을 읽으며, `tests/tests.go`의 재정의 값은 여전히 그 위에 적용됩니다.
 
 <!-- To override a variable for one test, pass `laraveltest.Env` to `tests.New`. Later `laraveltest.Env` options layer on top of earlier ones, and they configure both Laravel's settings and the settings your [services](services.md) and [packages](packages.md#testing-packages) read. For example, this test checks a page with debug mode off, as production runs: -->
 한 테스트의 변수를 재정의하려면 `tests.New`에 `laraveltest.Env`를 전달합니다. 뒤의 `laraveltest.Env` 옵션은 앞의 옵션을 덮어쓰며, Laravel 설정과 [services](services.md) 및 [packages](packages.md#testing-packages)가 읽는 설정에 모두 적용됩니다. 다음 테스트는 운영 환경처럼 디버그 모드를 끄고 페이지를 검사합니다.
@@ -197,8 +197,8 @@ func TestPricesAreShownInEuros(t *testing.T) {
 }
 ```
 
-<!-- Pass an empty string, such as `"STRIPE_KEY": ""`, to clear a variable inherited from `.env` for a single test. -->
-한 테스트에서 `.env`로부터 상속한 변수를 비우려면 `"STRIPE_KEY": ""`처럼 빈 문자열을 전달합니다.
+<!-- Pass an empty string (`"STRIPE_KEY": ""`) to clear a variable inherited from `.env` for a single test. -->
+단일 테스트에서 `.env`에서 상속된 변수를 지우려면 빈 문자열(`"STRIPE_KEY": ""`)을 전달하세요.
 
 <a name="making-requests"></a>
 <!-- ## Making requests -->
@@ -285,8 +285,8 @@ func TestUsersCanSignUp(t *testing.T) {
 }
 ```
 
-<!-- To send a raw body exactly as you wrote it, such as a signed webhook payload, use `PostBody`, `PutBody`, or `PatchBody` with the content type and bytes: -->
-서명된 웹훅 페이로드처럼 작성한 원시 본문을 그대로 보내려면 콘텐츠 타입과 바이트를 지정하여 `PostBody`, `PutBody`, `PatchBody`를 사용합니다.
+<!-- To send a raw body exactly as you wrote it (like a signed webhook payload), use `PostBody`, `PutBody`, or `PatchBody` with the content type and bytes: -->
+작성한 그대로의 원시 본문(예: 서명된 웹훅 페이로드)을 보내려면 콘텐츠 유형 및 바이트와 함께 `PostBody`, `PutBody` 또는 `PatchBody`를 사용하세요:
 
 ```go
 client.WithHeader("Stripe-Signature", signature).
@@ -335,8 +335,8 @@ client.Upload("/documents", nil, webtest.FakeFile("document", "report.pdf", 6000
 	AssertInvalid("document")
 ```
 
-<!-- Because `FakeFile` fills the file with zeros, validation rules that check what a file contains, such as `rule.Image` and `rule.Mimes`, reject it. -->
-`FakeFile`은 파일을 0으로 채우므로 `rule.Image`, `rule.Mimes`처럼 내용을 검사하는 유효성 검증 규칙은 이 파일을 거부합니다.
+<!-- Because `FakeFile` fills the file with zeros, validation rules that check what a file contains (`rule.Image` and `rule.Mimes`) reject it. -->
+`FakeFile`는 파일을 0으로 채우므로 파일의 내용을 검사하는 유효성 검사 규칙(`rule.Image` 및 `rule.Mimes`)은 이 파일을 거부합니다.
 
 <a name="cookies-and-sessions"></a>
 <!-- ### Cookies and sessions -->
@@ -355,8 +355,8 @@ func TestTheCartRemembersItsItems(t *testing.T) {
 }
 ```
 
-<!-- Every test starts with no session. To start one with data already in it, such as a coupon that an earlier page stored, call `WithSession`. Then use `AssertSessionHas` and `AssertSessionMissing` to check what the handler stored or [flashed](session.md#flash-data): -->
-각 테스트는 세션 없이 시작합니다. 이전 페이지에서 저장한 쿠폰처럼 데이터가 있는 세션으로 시작하려면 `WithSession`을 호출합니다. `AssertSessionHas`와 `AssertSessionMissing`으로 핸들러가 저장하거나 [flashed](session.md#flash-data)한 값을 확인합니다.
+<!-- Every test starts with no session. To start one with data already in it (like a coupon that an earlier page stored), call `WithSession`. Then use `AssertSessionHas` and `AssertSessionMissing` to check what the handler stored or [flashed](session.md#flash-data): -->
+모든 테스트는 세션 없이 시작합니다. 데이터가 이미 들어 있는 세션(예: 이전 페이지에서 저장한 쿠폰)으로 시작하려면 `WithSession`를 호출하세요. 그런 다음 `AssertSessionHas` 및 `AssertSessionMissing`를 사용하여 핸들러가 저장한 내용 또는 [flashed](session.md#flash-data)를 확인하세요:
 
 ```go
 client.WithSession(map[string]any{"coupon": "WELCOME10"}).
@@ -366,8 +366,8 @@ client.WithSession(map[string]any{"coupon": "WELCOME10"}).
 	AssertSessionMissing("coupon")
 ```
 
-<!-- Session keys may use dot notation, such as `settings.theme`. Use `AssertSessionPresent` to check only that a key has a value, or `AssertSessionWhere` to check the value with a function of your own, whose argument type is the type to read the value as: -->
-세션 키는 `settings.theme`처럼 점 표기법을 사용할 수 있습니다. 키에 값이 있는지만 확인하려면 `AssertSessionPresent`를, 직접 작성한 함수로 값을 검사하려면 `AssertSessionWhere`를 사용합니다. 함수 인수 타입이 값을 읽을 타입이 됩니다.
+<!-- Session keys may use dot notation (`settings.theme`). Use `AssertSessionPresent` to check only that a key has a value, or `AssertSessionWhere` to check the value with a function of your own, whose argument type is the type to read the value as: -->
+세션 키에는 점 표기법(`settings.theme`)을 사용할 수 있습니다. 키에 값이 있는지만 확인하려면 `AssertSessionPresent`를 사용하고, 직접 작성한 함수로 값을 확인하려면 `AssertSessionWhere`를 사용하세요. 이 함수의 인수 타입은 값을 읽어 들일 타입입니다:
 
 ```go
 client.Post("/cart", url.Values{"product": {"7"}}).
@@ -375,11 +375,11 @@ client.Post("/cart", url.Values{"product": {"7"}}).
 	AssertSessionWhere("cart", func(cart []int) bool { return slices.Contains(cart, 7) })
 ```
 
-<!-- The session assertions work only on routes that run the session middleware, such as the routes in `routes/web.go`. -->
-세션 단언은 `routes/web.go`의 라우트처럼 세션 미들웨어를 실행하는 라우트에서만 동작합니다.
+<!-- The session assertions work only on routes that run the session middleware, like the routes in `routes/web.go`. -->
+세션 어설션은 `routes/web.go`의 라우트처럼 세션 미들웨어를 실행하는 라우트에서만 작동합니다.
 
 <!-- To send a cookie of your own, call `WithCookie` with its plain value, even when the route [encrypts its cookies](cookies.md#cookies-and-encryption). On the response, `AssertCookie` checks a cookie's value as your application set it, before encryption, and `AssertCookieExpired` checks that the response removes a cookie. `AssertCookiePresent` and `AssertCookieMissing` check whether the response sets a cookie at all: -->
-직접 쿠키를 보내려면 라우트가 [encrypts its cookies](cookies.md#cookies-and-encryption)하더라도 평문 값으로 `WithCookie`를 호출합니다. 응답의 `AssertCookie`는 애플리케이션이 설정한 암호화 전 값을 검사하고 `AssertCookieExpired`는 쿠키를 제거하는지 검사합니다. `AssertCookiePresent`와 `AssertCookieMissing`은 응답에서 쿠키를 설정하는지 확인합니다.
+직접 지정한 쿠키를 보내려면 라우트가 [encrypts its cookies](cookies.md#cookies-and-encryption) 경우에도 평문 값으로 `WithCookie`를 호출하세요. 응답에서 `AssertCookie`는 암호화 전에 애플리케이션이 설정한 쿠키 값을 확인하고, `AssertCookieExpired`는 응답이 쿠키를 삭제하는지 확인합니다. `AssertCookiePresent` 및 `AssertCookieMissing`는 응답이 쿠키를 설정하는지 여부를 확인합니다:
 
 ```go
 client.WithCookie("theme", "dark").Get("/").AssertSee("dark")
@@ -421,8 +421,8 @@ func TestChangingThePasswordLogsOutOtherDevices(t *testing.T) {
 <!-- ### Acting as a user -->
 ### Acting as a user
 
-<!-- Most pages of an application are for logged-in users, such as a dashboard. To send a request as a user, create one with a [factory](factories.md) and pass it to `ActingAs`, which returns a client whose requests are that user's: -->
-대시보드처럼 애플리케이션의 많은 페이지는 로그인한 사용자용입니다. 특정 사용자로 요청하려면 [factory](factories.md)로 사용자를 만들고 `ActingAs`에 전달합니다. 해당 사용자의 요청을 보내는 클라이언트를 반환합니다.
+<!-- Most pages of an application are for logged-in users, like a dashboard. To send a request as a user, create one with a [factory](factories.md) and pass it to `ActingAs`, which returns a client whose requests are that user's: -->
+애플리케이션의 대부분 페이지는 대시보드처럼 로그인한 사용자를 위한 것입니다. 사용자로서 요청을 보내려면 [factory](factories.md)로 사용자를 생성하고 `ActingAs`에 전달하세요. 그러면 해당 사용자의 요청을 보내는 클라이언트가 반환됩니다:
 
 ```go
 package feature_test
@@ -528,14 +528,25 @@ client.Get("/missing").AssertNotFound()
 client.Get("/custom").AssertStatus(http.StatusTeapot)
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
+| --- | --- |
+| `AssertStatus(status)` | The exact status code |
+| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | A `200`, `201`, `202`, or `204` with an empty body |
+| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | Any `2xx`, `4xx`, or `5xx` status |
+| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | A `400`, `401`, `402`, `403`, or `404` |
+| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | A `405`, `406`, `408`, `409`, or `410` |
+| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | A `415`, `422`, `424`, or `429` |
+| `AssertInternalServerError()`, `AssertServiceUnavailable()` | A `500` or `503` |
+-->
+| 어설션 | 검증 내용 |
 | --- | --- |
 | `AssertStatus(status)` | 정확한 상태 코드 |
-| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | `200`, `201`, `202` 또는 본문이 비어 있는 `204` |
-| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | 모든 `2xx`, `4xx`, `5xx` 상태 |
-| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | `400`, `401`, `402`, `403`, `404` |
-| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | `405`, `406`, `408`, `409`, `410` |
-| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | `415`, `422`, `424`, `429` |
+| `AssertOK()`, `AssertCreated()`, `AssertAccepted()`, `AssertNoContent()` | 본문이 비어 있는 `200`, `201`, `202` 또는 `204` |
+| `AssertSuccessful()`, `AssertClientError()`, `AssertServerError()` | `2xx`, `4xx` 또는 `5xx` 중 하나에 해당하는 상태 |
+| `AssertBadRequest()`, `AssertUnauthorized()`, `AssertPaymentRequired()`, `AssertForbidden()`, `AssertNotFound()` | `400`, `401`, `402`, `403` 또는 `404` |
+| `AssertMethodNotAllowed()`, `AssertNotAcceptable()`, `AssertRequestTimeout()`, `AssertConflict()`, `AssertGone()` | `405`, `406`, `408`, `409` 또는 `410` |
+| `AssertUnsupportedMediaType()`, `AssertUnprocessable()`, `AssertFailedDependency()`, `AssertTooManyRequests()` | `415`, `422`, `424` 또는 `429` |
 | `AssertInternalServerError()`, `AssertServiceUnavailable()` | `500` 또는 `503` |
 
 <a name="redirect-assertions"></a>
@@ -554,13 +565,22 @@ client.Post("/invitations", url.Values{"email": {"abigail@laravel.com"}}).
 	AssertRedirectToSignedRoute("invitations.accept", "invitation", 7)
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertRedirect(location)`, `AssertRedirectContains(text)` | 보낸 요청이 지정한 경로·URL 또는 해당 텍스트를 포함한 위치로 리다이렉트되었는지 여부 |
-| `AssertRedirectToRoute(name, params...)` | 이름 있는 라우트로 리다이렉트되었는지 여부 |
-| `AssertRedirectToSignedRoute(name, params...)` | 이름 있는 라우트의 유효한 [signed URL](urls.md#signed-urls)로 리다이렉트되었는지 여부 |
-| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | 요청을 보낸 [from](#redirecting-back) 페이지로 돌아가는 리다이렉트 |
-| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | [without following redirects](#following-redirects)일 때만 볼 수 있는 `301`, `302`, `304`, `307`, `308` |
+| `AssertRedirect(location)`, `AssertRedirectContains(text)` | That the request you sent redirected to the path or URL, or to a location that contains the text |
+| `AssertRedirectToRoute(name, params...)` | A redirect to the named route |
+| `AssertRedirectToSignedRoute(name, params...)` | A redirect to a valid [signed URL](urls.md#signed-urls) of the named route |
+| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | A redirect back to the page the request came [from](#redirecting-back) |
+| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | A `301`, `302`, `304`, `307`, or `308`, which you see only [without following redirects](#following-redirects) |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertRedirect(location)`, `AssertRedirectContains(text)` | 보낸 요청이 해당 경로나 URL 또는 해당 텍스트가 포함된 위치로 리디렉션되었는지 확인 |
+| `AssertRedirectToRoute(name, params...)` | 이름이 지정된 라우트로 리디렉션되는지 확인 |
+| `AssertRedirectToSignedRoute(name, params...)` | 지정된 이름의 라우트에 대한 유효한 [signed URL](urls.md#signed-urls)(으)로 리디렉션되는지 |
+| `AssertRedirectBack()`, `AssertRedirectBackWithErrors(fields...)`, `AssertRedirectBackWithoutErrors()` | 요청이 온 페이지로 다시 리디렉션 [from](#redirecting-back) |
+| `AssertMovedPermanently()`, `AssertFound()`, `AssertNotModified()`, `AssertTemporaryRedirect()`, `AssertPermanentRedirect()` | [without following redirects](#following-redirects)에서만 볼 수 있는 `301`, `302`, `304`, `307` 또는 `308` |
 
 <a name="header-and-download-assertions"></a>
 <!-- ### Header and download assertions -->
@@ -579,11 +599,18 @@ client.Get("/api/posts").
 client.Get("/invoices/1/download").AssertOK().AssertDownload("invoice-1.pdf")
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | 헤더의 정확한 값 또는 일부 |
-| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | 응답에 해당 헤더가 있는지 또는 없는지 여부 |
-| `AssertDownload(name)` | 응답이 지정한 이름의 파일을 다운로드하는지 여부 |
+| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | A header's exact value, or part of it |
+| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | That the response has the header, or doesn't |
+| `AssertDownload(name)` | That the response downloads a file with the name |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertHeader(key, value)`, `AssertHeaderContains(key, text)` | 헤더의 정확한 값 또는 그 일부 |
+| `AssertHeaderPresent(key)`, `AssertHeaderMissing(key)` | 응답에 해당 헤더가 있거나 없는지 |
+| `AssertDownload(name)` | 응답이 해당 이름의 파일을 다운로드하는지 확인 |
 
 <a name="content-assertions"></a>
 <!-- ### Content assertions -->
@@ -601,11 +628,18 @@ client.Get("/posts").
 	AssertSeeHTML("<h1>Posts</h1>")
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertSee(text)`, `AssertDontSee(text)` | 본문에 원문 또는 템플릿에서 이스케이프한 텍스트가 있는지 또는 없는지 여부 |
-| `AssertSeeInOrder(texts...)` | 본문에 텍스트가 지정한 순서대로 있는지 여부 |
-| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | 본문에 작성한 마크업이 정확히 있는지 또는 없는지 여부 |
+| `AssertSee(text)`, `AssertDontSee(text)` | That the body contains the text, or doesn't, as written or as a template escapes it |
+| `AssertSeeInOrder(texts...)` | That the body contains the texts in order |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | That the body contains the markup exactly as written, or doesn't |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertSee(text)`, `AssertDontSee(text)` | 본문에 원문 그대로 또는 템플릿이 이스케이프 처리한 형태의 텍스트가 포함되어 있거나 포함되어 있지 않은지 확인 |
+| `AssertSeeInOrder(texts...)` | 본문에 해당 텍스트들이 순서대로 포함되어 있는지 |
+| `AssertSeeHTML(markup)`, `AssertDontSeeHTML(markup)` | 본문에 작성된 그대로의 마크업이 포함되어 있거나 포함되어 있지 않음 |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -624,19 +658,27 @@ client.Post("/settings/password", url.Values{"password": {"short"}}).
 	AssertInvalidIn("password", "password")
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertInvalid(fields...)` | 각 필드의 오류와 함께 유효성 검증이 실패했는지 여부 |
-| `AssertValid(fields...)` | 지정 필드에 오류가 없는지 여부. 필드가 없으면 유효성 검증 전체의 통과 여부 |
-| `AssertInvalidMessage(field, text)` | 필드 오류 메시지 중 하나가 해당 텍스트를 포함하는지 여부 |
-| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | 오류를 [named bag](validation.md#pages-with-several-forms)에 넣는 폼에 대한 같은 검사 |
+| `AssertInvalid(fields...)` | That validation failed with an error for each field |
+| `AssertValid(fields...)` | That none of the fields has an error, or with no fields, that validation passed |
+| `AssertInvalidMessage(field, text)` | That one of the field's error messages contains the text |
+| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | The same checks, for a form that puts its errors in a [named bag](validation.md#pages-with-several-forms) |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertInvalid(fields...)` | 각 필드에 오류가 발생하여 유효성 검사가 실패했는지 |
+| `AssertValid(fields...)` | 지정한 필드 중 어느 것에도 오류가 없거나, 필드를 지정하지 않은 경우 유효성 검사를 통과했는지 확인 |
+| `AssertInvalidMessage(field, text)` | 필드의 오류 메시지 중 하나에 해당 텍스트가 포함되어 있는지 확인 |
+| `AssertInvalidIn(bag, fields...)`, `AssertInvalidMessageIn(bag, field, text)`, `AssertValidIn(bag, fields...)` | 오류를 [named bag](validation.md#pages-with-several-forms)에 넣는 폼에 대해 동일한 검사를 수행 |
 
 <a name="inspecting-responses-directly"></a>
 <!-- ### Inspecting responses directly -->
 ### Inspecting responses directly
 
-<!-- For a check that no assertion covers, read the response's `Status`, `Header`, and `Body` fields, and report with `t.Errorf`, as in any Go test. `Cookie(name)` returns a cookie that the response set, holding its decrypted value, and `JSON[T]()` decodes the body into a value of type `T`. The `Request` field holds the request as your application saw it, such as which route answered: -->
-제공된 단언으로 확인할 수 없는 경우 응답의 `Status`, `Header`, `Body`를 읽고 일반 Go 테스트처럼 `t.Errorf`로 보고합니다. `Cookie(name)`은 응답에 설정된 쿠키의 복호화 값을 반환하며, `JSON[T]()`는 본문을 `T` 타입으로 디코딩합니다. `Request`에는 어느 라우트가 응답했는지 등 애플리케이션이 받은 요청 정보가 있습니다.
+<!-- For a check that no assertion covers, read the response's `Status`, `Header`, and `Body` fields, and report with `t.Errorf`, as in any Go test. `Cookie(name)` returns a cookie that the response set, holding its decrypted value, and `JSON[T]()` decodes the body into a value of type `T`. The `Request` field holds the request as your application saw it, including which route answered: -->
+어떤 단언으로도 확인할 수 없는 사항은 응답의 `Status`, `Header`, `Body` 필드를 읽고, 다른 Go 테스트에서처럼 `t.Errorf`로 보고하세요. `Cookie(name)`는 응답에서 설정한 쿠키를 반환하며, 이 쿠키에는 복호화된 값이 들어 있습니다. `JSON[T]()`는 본문을 `T` 타입의 값으로 디코딩합니다. `Request` 필드에는 어떤 라우트가 응답했는지를 포함하여 애플리케이션이 받은 요청이 담겨 있습니다:
 
 ```go
 res := client.Get("/users/7").AssertOK()
@@ -655,11 +697,11 @@ Go는 테스트가 실패하거나 `go test`에 `-v`를 전달한 경우에만 �
 <!-- ## Testing JSON APIs -->
 ## Testing JSON APIs
 
-<!-- `GetJSON` sends a `GET` request that asks for JSON back. `PostJSON`, `PutJSON`, and `PatchJSON` do the same and send a value of yours as the JSON body, such as a struct or a map. `DeleteJSON` sends a `DELETE` request that asks for JSON back, with an optional JSON body. -->
-`GetJSON`은 JSON 응답을 요청하는 `GET` 요청을 보냅니다. `PostJSON`, `PutJSON`, `PatchJSON`도 같은 방식으로 동작하며 구조체나 맵 같은 값을 JSON 본문으로 보냅니다. `DeleteJSON`은 JSON 응답을 요청하는 `DELETE` 요청을 보내며 JSON 본문을 선택적으로 지정할 수 있습니다.
+<!-- `GetJSON` sends a `GET` request that asks for JSON back. `PostJSON`, `PutJSON`, and `PatchJSON` do the same and send a value of yours (like a struct or a map) as the JSON body. `DeleteJSON` sends a `DELETE` request that asks for JSON back, with an optional JSON body. -->
+`GetJSON`는 JSON 응답을 요청하는 `GET` 요청을 보냅니다. `PostJSON`, `PutJSON`, `PatchJSON`도 같은 방식으로 동작하며, 제공한 값(구조체나 맵 등)을 JSON 본문으로 보냅니다. `DeleteJSON`는 JSON 응답을 요청하는 `DELETE` 요청을 보내며, 선택적으로 JSON 본문을 포함할 수 있습니다.
 
-<!-- `AssertJSON` checks that the body contains a value. Mirror the structure down to the fields you care about, and Laravel ignores the keys of an object that you don't mention, such as `id`, `email`, or `meta`, and the items of a list after the ones you give. A list's items are compared in order, starting from the first. For example, if `/api/users` returns: -->
-`AssertJSON`은 본문에 값이 포함되었는지 검사합니다. 관심 있는 필드까지 구조를 그대로 지정하면 `id`, `email`, `meta`처럼 지정하지 않은 객체 키와 지정한 항목 뒤의 목록 항목은 무시합니다. 목록 항목은 처음부터 순서대로 비교합니다. 예를 들어 `/api/users`가 다음을 반환한다면:
+<!-- `AssertJSON` checks that the body contains a value. Mirror the structure down to the fields you care about, and Laravel ignores the keys of an object that you don't mention (`id`, `email`, or `meta`), and the items of a list after the ones you give. A list's items are compared in order, starting from the first. For example, if `/api/users` returns: -->
+`AssertJSON`는 본문에 값이 포함되어 있는지 확인합니다. 확인하려는 필드까지 구조를 그대로 작성하면, Laravel은 명시하지 않은 객체의 키(`id`, `email` 또는 `meta`)와 제공한 리스트 항목 뒤에 오는 항목들을 무시합니다. 리스트의 항목은 첫 번째 항목부터 순서대로 비교됩니다. 예를 들어, `/api/users`가 다음을 반환한다면:
 
 ```json
 {
@@ -687,11 +729,11 @@ func TestUsersAreListed(t *testing.T) {
 }
 ```
 
-<!-- When the assertion fails, the failure names where the JSON first differs, such as `data.1.name`. -->
-단언이 실패하면 `data.1.name`처럼 JSON이 처음 달라진 위치를 표시합니다.
+<!-- When the assertion fails, the failure names where the JSON first differs (for example, `data.1.name`). -->
+단언이 실패하면 실패 메시지에 JSON이 처음으로 달라지는 위치(예: `data.1.name`)가 표시됩니다.
 
 <!-- To check one value by its dot path, call `AssertJSONPath`. A path's segments are object keys and list indexes, so `data.0.name` reads the first user's name. To count the items of a list or object, use `AssertJSONCount`, where the path `""` counts the body itself: -->
-점으로 구분한 경로의 값을 확인하려면 `AssertJSONPath`를 호출합니다. 경로의 각 부분은 객체 키나 목록 인덱스이므로 `data.0.name`은 첫 사용자 이름을 읽습니다. 목록이나 객체의 항목 수는 `AssertJSONCount`로 검사하며, `""` 경로는 본문 자체의 개수를 셉니다.
+점으로 구분된 경로로 값 하나를 확인하려면 `AssertJSONPath`를 호출하세요. 경로의 각 부분은 객체의 키와 리스트의 인덱스이므로, `data.0.name`는 첫 번째 사용자의 이름을 읽습니다. 리스트나 객체의 항목 수를 세려면 `AssertJSONCount`를 사용하세요. 이때 경로 `""`는 본문 자체의 항목 수를 셉니다:
 
 ```go
 client.GetJSON("/api/users").
@@ -709,10 +751,10 @@ client.GetJSON("/api/users").
 ```
 
 <!-- To match the whole body, with no other keys or items, use `AssertExactJSON`, or `AssertSimilarJSON` to accept lists in any order. -->
-다른 키나 항목 없이 전체 본문이 일치하는지 확인하려면 `AssertExactJSON`을 사용합니다. 목록 순서를 무시하려면 `AssertSimilarJSON`을 사용합니다.
+다른 키나 항목이 없는 본문 전체가 일치하는지 확인하려면 `AssertExactJSON`를 사용하세요. 리스트의 순서에 상관없이 허용하려면 `AssertSimilarJSON`를 사용하세요.
 
-<!-- Whereas `AssertJSON` matches from the top of the body, `AssertJSONFragment` checks that an object appears anywhere in it, such as one user in a list, and `AssertJSONMissing` checks that it appears nowhere: -->
-`AssertJSON`은 본문의 최상위부터 비교하지만 `AssertJSONFragment`는 목록의 사용자 하나처럼 객체가 본문 어디에든 나타나는지 검사합니다. `AssertJSONMissing`은 어디에도 나타나지 않는지 검사합니다.
+<!-- Whereas `AssertJSON` matches from the top of the body, `AssertJSONFragment` checks that an object appears anywhere in it (like one user in a list), and `AssertJSONMissing` checks that it appears nowhere: -->
+`AssertJSON`는 본문의 최상위부터 일치 여부를 확인하는 반면, `AssertJSONFragment`는 본문 내 어디든 객체가 있는지(리스트에 포함된 사용자 한 명 등) 확인하고, `AssertJSONMissing`는 어디에도 없는지 확인합니다:
 
 ```go
 client.GetJSON("/api/users").
@@ -790,15 +832,26 @@ client.GetJSON("/api/users").AssertJSONMatches(func(j *webtest.JSON) {
 })
 ```
 
-| 메서드 | 검사 내용 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | 경로에 값이 있는지, 경로 중 하나에 값이 있는지, 또는 값이 없는지 여부 |
-| `Equals(path, want)` | 경로의 값 |
-| `Where(path, check)` | 함수 인수 타입으로 읽은 경로의 값이 사용자 지정 검사를 통과하는지 여부 |
-| `Contains(path, item)` | 목록이나 객체에 해당 항목이 있는지 여부 |
-| `Count(path, n)`, `CountBetween(path, least, most)` | 목록이나 객체의 항목 수 |
-| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | 각각의 함수로 경로의 값, 목록의 첫 항목 또는 모든 항목을 검사 |
-| `Etc()` | 검사하지 않음. 함수가 검사하지 않은 키를 허용 |
+| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | That a path has a value, that one of the paths does, or that it has none |
+| `Equals(path, want)` | The value at a path |
+| `Where(path, check)` | That the value at a path passes your check, read as the function's argument type |
+| `Contains(path, item)` | That a list or object has the item |
+| `Count(path, n)`, `CountBetween(path, least, most)` | How many items a list or object has |
+| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | The value at a path, a list's first item, or each item, with a function of its own |
+| `Etc()` | Nothing: it allows the keys the function doesn't check |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `Has(path)`, `HasAny(paths...)`, `Missing(path)` | 경로에 값이 있는지, 경로 중 하나에 값이 있는지, 또는 경로에 값이 없는지 |
+| `Equals(path, want)` | 경로에 있는 값 |
+| `Where(path, check)` | 경로에 있는 값을 함수의 인수 타입으로 읽었을 때 지정한 검사를 통과하는지 확인 |
+| `Contains(path, item)` | 리스트 또는 객체에 해당 항목이 있는지 |
+| `Count(path, n)`, `CountBetween(path, least, most)` | 리스트나 객체에 포함된 항목 수 |
+| `Scope(path, check)`, `First(path, check)`, `Each(path, check)` | 경로에 있는 값, 목록의 첫 번째 항목 또는 각 항목을 별도의 함수로 검증 |
+| `Etc()` | 아무것도 검증하지 않음: 함수가 확인하지 않는 키를 허용함 |
 
 <a name="testing-inertia-pages"></a>
 <!-- ## Testing Inertia pages -->
@@ -822,8 +875,8 @@ client.Get("/users/1").
 <!-- ## Testing views -->
 ## Testing views
 
-<!-- A response that rendered a [view](views.md) keeps the view's name and the data your handler passed it, so you may check them without matching the HTML. `AssertViewIs` checks the name, and `AssertViewHas` checks a value at a dot path across map keys, exported struct fields, zero-argument exported methods (such as a paginator's `Items`), and slice indexes, such as `Users.0.Name` or `Posts.Items.0.Title`: -->
-[view](views.md)를 렌더링한 응답은 뷰 이름과 핸들러가 전달한 데이터를 보관하므로 HTML을 비교하지 않아도 됩니다. `AssertViewIs`는 이름을, `AssertViewHas`는 맵 키, 공개 구조체 필드, 인수가 없는 공개 메서드(페이지네이터의 `Items` 등), 슬라이스 인덱스를 지나는 점 경로의 값을 검사합니다. 예를 들면 `Users.0.Name`이나 `Posts.Items.0.Title`입니다.
+<!-- A response that rendered a [view](views.md) keeps the view's name and the data your handler passed it, so you may check them without matching the HTML. `AssertViewIs` checks the name, and `AssertViewHas` checks a value at a dot path across map keys, exported struct fields, zero-argument exported methods (like a paginator's `Items`), and slice indexes (`Users.0.Name` or `Posts.Items.0.Title`): -->
+[view](views.md)을 렌더링한 응답은 뷰의 이름과 핸들러가 전달한 데이터를 유지하므로 HTML을 대조하지 않고도 이를 확인할 수 있습니다. `AssertViewIs`은 이름을 확인하고, `AssertViewHas`는 맵 키, 내보낸 구조체 필드, 인수가 없는 내보낸 메서드(페이지네이터의 `Items` 등), 슬라이스 인덱스(`Users.0.Name` 또는 `Posts.Items.0.Title`)를 아우르는 점으로 구분된 경로의 값을 확인합니다:
 
 ```go
 func TestTheUserListShowsEachUser(t *testing.T) {
@@ -844,8 +897,8 @@ func TestTheUserListShowsEachUser(t *testing.T) {
 <!-- ## Testing head metadata -->
 ## Testing head metadata
 
-<!-- To check a page's [head metadata](head.md), such as its title and social tags, use `AssertTitle`, `AssertMeta`, and `AssertMetaMissing`. They read the `<head>` of an HTML page or the `head` prop of an Inertia page, so one test works for both: -->
-제목과 소셜 태그 등 페이지의 [head metadata](head.md)는 `AssertTitle`, `AssertMeta`, `AssertMetaMissing`으로 검사합니다. HTML 페이지의 `<head>` 또는 Inertia 페이지의 `head` prop을 읽으므로 같은 테스트를 양쪽에 사용할 수 있습니다.
+<!-- To check a page's [head metadata](head.md) (like its title and social tags), use `AssertTitle`, `AssertMeta`, and `AssertMetaMissing`. They read the `<head>` of an HTML page or the `head` prop of an Inertia page, so one test works for both: -->
+페이지의 [head metadata](head.md)(제목 및 소셜 태그 등)을 확인하려면 `AssertTitle`, `AssertMeta`, `AssertMetaMissing`을 사용하세요. 이들은 HTML 페이지의 `<head>` 또는 Inertia 페이지의 `head` prop을 읽으므로 하나의 테스트로 둘 다 확인할 수 있습니다:
 
 ```go
 client.Get("/posts/1").
@@ -855,8 +908,8 @@ client.Get("/posts/1").
 	AssertMetaMissing("robots")
 ```
 
-<!-- For structured data, links such as a canonical URL, and the rest of the head assertions, check out the head guide's section on [testing the head](head.md#testing-the-head). -->
-구조화 데이터, canonical URL 같은 링크, 나머지 head 단언은 head 가이드의 [testing the head](head.md#testing-the-head) 절을 참고하세요.
+<!-- For structured data, links like a canonical URL, and the rest of the head assertions, check out the head guide's section on [testing the head](head.md#testing-the-head). -->
+구조화된 데이터, 표준 URL 같은 링크, 그 밖의 head 검증에 대해서는 head 가이드의 [testing the head](head.md#testing-the-head) 섹션을 참고하세요.
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->
@@ -924,19 +977,19 @@ func TestPublishingAPostSavesIt(t *testing.T) {
 데이터베이스를 사용하지 않는 애플리케이션이라면 `tests/tests.go`에서 `laraveltest.RefreshDatabase`를 제거하세요. 테스트에 데이터베이스 서버가 필요하지 않게 됩니다.
 
 <!-- Each client runs in a transaction that's never committed, so its changes disappear when the test ends. The client's requests, its factories, and the code you call with [`client.Context()`](#calling-your-code-directly) all use that transaction, and your application's own transactions run as savepoints inside it. Keep these differences in mind: -->
-각 클라이언트는 커밋하지 않는 트랜잭션에서 실행하므로 테스트 종료 시 변경이 사라집니다. 클라이언트 요청, 팩토리, [`client.Context()`](#calling-your-code-directly)로 호출한 코드가 모두 이 트랜잭션을 사용하며, 애플리케이션 자체 트랜잭션은 내부 세이브포인트로 실행됩니다. 다음 차이에 유의하세요.
+각 클라이언트는 커밋되지 않는 트랜잭션에서 실행되므로 테스트가 끝나면 변경 사항이 사라집니다. 클라이언트의 요청, 팩토리, [`client.Context()`](#calling-your-code-directly)으로 호출하는 코드는 모두 해당 트랜잭션을 사용하며, 애플리케이션 자체의 트랜잭션은 그 안에서 세이브포인트로 실행됩니다. 다음 차이점을 염두에 두세요:
 
 <!--
-- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
-- Create tables in migrations, not in tests. On MySQL, a statement such as `CREATE TABLE` commits the transaction.
-- Rows that a test writes aren't visible to other connections, such as a queue worker you started yourself.
+- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones like `1`.
+- Create tables in migrations, not in tests. On MySQL, a statement like `CREATE TABLE` commits the transaction.
+- Rows that a test writes aren't visible to other connections (for example, a queue worker you started yourself).
 -->
-- 자동 증가 ID는 롤백으로 초기화되지 않으므로 다음 테스트에서도 이어집니다. `1` 같은 고정값 대신 애플리케이션이 반환한 ID를 단언하세요.
-- 테이블은 테스트 대신 마이그레이션에서 만드세요. MySQL의 `CREATE TABLE` 같은 명령문은 트랜잭션을 커밋합니다.
-- 테스트가 작성한 행은 직접 시작한 큐 워커 같은 다른 연결에서 보이지 않습니다.
+- 자동 증가 ID는 롤백해도 초기화되지 않으므로 다음 테스트에서도 계속 증가합니다. `1` 같은 고정된 ID 대신 애플리케이션이 반환하는 ID를 검증하세요.
+- 테이블은 테스트가 아닌 마이그레이션에서 생성하세요. MySQL에서는 `CREATE TABLE` 같은 문이 트랜잭션을 커밋합니다.
+- 테스트가 기록한 행은 다른 연결(예: 직접 시작한 큐 워커)에서는 보이지 않습니다.
 
-<!-- To give a test the rows it needs, create them with the client's `Create` and a [model factory](factories.md), as in [Acting as a user](#acting-as-a-user). `Create` inserts the model through the client's transaction and fails the test when the insert fails. -->
-필요한 행은 [Acting as a user](#acting-as-a-user)처럼 클라이언트의 `Create`와 [model factory](factories.md)로 만듭니다. `Create`는 클라이언트 트랜잭션으로 모델을 삽입하며 삽입 실패 시 테스트를 실패시킵니다.
+<!-- To give a test the rows it needs, create them with the client's `Create` and a [model factory](factories.md), like in [Acting as a user](#acting-as-a-user). `Create` inserts the model through the client's transaction and fails the test when the insert fails. -->
+테스트에 필요한 행을 제공하려면 [Acting as a user](#acting-as-a-user)에서처럼 클라이언트의 `Create`과 [model factory](factories.md)를 사용해 생성하세요. `Create`은 클라이언트의 트랜잭션을 통해 모델을 삽입하며, 삽입에 실패하면 테스트를 실패 처리합니다.
 
 <a name="seeding-the-database"></a>
 <!-- ### Seeding the database -->
@@ -962,8 +1015,8 @@ func TestTheArchiveListsEveryPost(t *testing.T) {
 }
 ```
 
-<!-- When most of your tests need the same rows, such as your roles, seed each copy of the test database once instead. Add `laraveltest.SeedOnce` beside `RefreshDatabase` in `tests/tests.go`: -->
-역할처럼 대부분의 테스트에 같은 행이 필요하면 테스트 데이터베이스 사본마다 한 번씩 시딩하세요. `tests/tests.go`에서 `RefreshDatabase` 옆에 `laraveltest.SeedOnce`를 추가합니다.
+<!-- When most of your tests need the same rows (like your roles), seed each copy of the test database once instead. Add `laraveltest.SeedOnce` beside `RefreshDatabase` in `tests/tests.go`: -->
+대부분의 테스트에 동일한 행(예: 역할)이 필요하다면, 대신 테스트 데이터베이스의 각 복사본에 한 번씩 시딩하세요. `tests/tests.go`에서 `RefreshDatabase` 옆에 `laraveltest.SeedOnce`을 추가하세요:
 
 ```go
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
@@ -1004,20 +1057,30 @@ func TestCancellingAnImportFailsIt(t *testing.T) {
 }
 ```
 
-| 단언 | 검사 내용 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `AssertDatabaseHas(table, values)` | 지정한 모든 컬럼 값을 가진 행이 있는지 여부 |
-| `AssertDatabaseMissing(table, values)` | 지정한 모든 컬럼 값을 가진 행이 없는지 여부 |
-| `AssertDatabaseCount(table, count)` | 테이블에 정확히 `count`개의 행이 있는지 여부 |
-| `AssertDatabaseEmpty(table)` | 테이블에 행이 없는지 여부 |
-| `AssertModelExists(&model)` | ID로 찾은 모델의 행이 있는지 여부 |
-| `AssertModelMissing(&model)` | 모델의 행이 없는지 여부 |
+| `AssertDatabaseHas(table, values)` | That a row has all the given column values |
+| `AssertDatabaseMissing(table, values)` | That no row has all the given column values |
+| `AssertDatabaseCount(table, count)` | That the table has exactly `count` rows |
+| `AssertDatabaseEmpty(table)` | That the table has no rows |
+| `AssertModelExists(&model)` | That the model's row exists, found by its ID |
+| `AssertModelMissing(&model)` | That the model's row doesn't exist |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `AssertDatabaseHas(table, values)` | 행에 지정된 모든 열 값이 있는지 확인 |
+| `AssertDatabaseMissing(table, values)` | 주어진 열 값을 모두 가진 행이 없음을 확인 |
+| `AssertDatabaseCount(table, count)` | 테이블에 정확히 `count`개의 행이 있는지 확인 |
+| `AssertDatabaseEmpty(table)` | 테이블에 행이 없는지 확인 |
+| `AssertModelExists(&model)` | ID로 찾은 모델의 행이 존재하는지 확인 |
+| `AssertModelMissing(&model)` | 모델의 행이 존재하지 않음 |
 
 <!-- A `nil` value matches NULL. When `AssertDatabaseHas` fails, it shows the table's first rows, so you can see what your application wrote instead. -->
-`nil`은 NULL과 일치합니다. `AssertDatabaseHas`가 실패하면 테이블의 첫 행들을 보여주므로 실제로 작성된 내용을 확인할 수 있습니다.
+`nil` 값은 NULL과 일치합니다. `AssertDatabaseHas`이 실패하면 테이블의 첫 몇 행을 표시하므로, 애플리케이션이 실제로 어떤 내용을 기록했는지 확인할 수 있습니다.
 
-<!-- The assertions read your default database. If your application writes to a [named connection](database.md#using-more-than-one-database), such as audit rows in a `reporting` database, call `OnConnection` with the connection's name first: -->
-단언은 기본 데이터베이스를 읽습니다. `reporting` 데이터베이스의 감사 행처럼 [named connection](database.md#using-more-than-one-database)에 기록한다면 먼저 연결 이름으로 `OnConnection`을 호출합니다.
+<!-- The assertions read your default database. If your application writes to a [named connection](database.md#using-more-than-one-database) (for example, audit rows in a `reporting` database), call `OnConnection` with the connection's name first: -->
+어설션은 기본 데이터베이스를 읽습니다. 애플리케이션이 [named connection](database.md#using-more-than-one-database)에 데이터를 기록하는 경우(예: `reporting` 데이터베이스의 감사 행), 먼저 연결 이름을 인수로 `OnConnection`을 호출하세요:
 
 ```go
 client.OnConnection("reporting").AssertDatabaseCount("audits", 1)
@@ -1084,18 +1147,22 @@ func TestPlacingAnOrder(t *testing.T) {
 <!-- A few fakes change what a request reads rather than what it sends. The `laraveltest.FakeDisk("public")` option replaces [storage disks](filesystem.md#testing) with temporary directories, and `feature.Fake(client.Context(), features.NewAPI, true)` pins a [feature flag](feature-flags.md#testing) to a value. -->
 일부 가짜 구현은 요청이 보내는 내용 대신 읽는 내용을 변경합니다. `laraveltest.FakeDisk("public")` 옵션은 [storage disks](filesystem.md#testing)를 임시 디렉터리로 바꾸고, `feature.Fake(client.Context(), features.NewAPI, true)`는 [feature flag](feature-flags.md#testing)를 지정한 값으로 고정합니다.
 
+<!--
 > [!NOTE]
-> 애플리케이션은 종류마다 가짜 구현 하나만 보유하므로 같은 클라이언트에 같은 패키지의 `New`를 두 번 호출하면 테스트가 실패합니다. 첫 호출의 반환값을 보관하세요.
+> An application holds one fake of each kind, so a second call to the same package's `New` for one client fails the test. Keep the fake that the first call returned.
+-->
+> [!NOTE]
+> 애플리케이션은 종류별로 하나의 페이크를 보유하므로, 하나의 클라이언트에 대해 같은 패키지의 `New`를 두 번째로 호출하면 테스트가 실패합니다. 첫 번째 호출에서 반환된 페이크를 보관하세요.
 
 <a name="replacing-dependencies"></a>
 <!-- ## Replacing dependencies -->
 ## Replacing dependencies
 
 <!-- To test code that talks to an external system, such as a payment provider, replace the service your application uses with one that doesn't leave your process. Your handlers and jobs get their services from `services.From(ctx)`, which returns the services that `services.New` built for the application. Each test builds its own application, so a test may replace a service and has nothing to swap back afterwards. -->
-결제 프로바이더 같은 외부 시스템과 통신하는 코드를 테스트하려면 애플리케이션 서비스를 프로세스 밖으로 나가지 않는 구현으로 바꿉니다. 핸들러와 잡은 `services.From(ctx)`로 서비스를 가져오며, 이는 `services.New`가 구성한 서비스를 반환합니다. 테스트마다 자체 애플리케이션을 만들므로 서비스를 바꾼 뒤 원복할 필요가 없습니다.
+결제 제공업체와 같은 외부 시스템과 통신하는 코드를 테스트하려면, 애플리케이션이 사용하는 서비스를 프로세스 밖으로 나가지 않는 서비스로 교체하세요. 핸들러와 작업은 `services.From(ctx)`에서 서비스를 가져오며, 이는 `services.New`가 애플리케이션을 위해 구성한 서비스를 반환합니다. 각 테스트는 자체 애플리케이션을 구성하므로, 테스트에서 서비스를 교체해도 나중에 원래대로 되돌릴 필요가 없습니다.
 
-<!-- If the service sends its requests with Laravel's [HTTP client](http-client.md#base-urls-and-reusable-clients), fake them with `httpclienttest`, as [Fakes](#fakes) shows. For a client that makes its own requests, such as a provider's SDK, point it at a server your test starts. For example, say your `billing.Client` calls a provider at the address in its `BaseURL` field. This test starts a fake provider with the standard library's `httptest` package, and sets the `Billing` field of the services that `services.From(client.Context())` returns: -->
-서비스가 Laravel의 [HTTP client](http-client.md#base-urls-and-reusable-clients)를 사용하면 [Fakes](#fakes)처럼 `httpclienttest`로 요청을 대체합니다. 프로바이더 SDK처럼 자체 요청을 보내는 클라이언트는 테스트에서 시작한 서버로 연결하세요. `billing.Client`가 `BaseURL`의 프로바이더 주소를 호출한다고 가정해 보겠습니다. 다음 테스트는 표준 라이브러리의 `httptest`로 가짜 프로바이더를 시작하고 `services.From(client.Context())`가 반환한 서비스의 `Billing` 필드를 설정합니다.
+<!-- If the service sends its requests with Laravel's [HTTP client](http-client.md#base-urls-and-reusable-clients), fake them with `httpclienttest`, as [Fakes](#fakes) shows. For a client that makes its own requests (like a provider's SDK), point it at a server your test starts. For example, say your `billing.Client` calls a provider at the address in its `BaseURL` field. This test starts a fake provider with the standard library's `httptest` package, and sets the `Billing` field of the services that `services.From(client.Context())` returns: -->
+서비스가 Laravel의 [HTTP client](http-client.md#base-urls-and-reusable-clients)로 요청을 보낸다면, [Fakes](#fakes)에서 설명한 대로 `httpclienttest`를 사용해 요청을 페이크로 처리하세요. 제공업체의 SDK처럼 자체적으로 요청을 보내는 클라이언트는 테스트에서 시작한 서버를 가리키도록 설정하세요. 예를 들어, `billing.Client`가 자신의 `BaseURL` 필드에 있는 주소로 제공업체를 호출한다고 가정해 보겠습니다. 이 테스트는 표준 라이브러리의 `httptest` 패키지로 가짜 제공업체를 시작하고, `services.From(client.Context())`가 반환하는 서비스의 `Billing` 필드를 설정합니다:
 
 ```go
 package feature_test
@@ -1128,10 +1195,10 @@ func TestInvoicesAreListed(t *testing.T) {
 ```
 
 <!-- The application reads its services on every request, so the next request uses the replacement, and the other services stay as `services.New` built them. -->
-애플리케이션은 요청마다 서비스를 읽으므로 다음 요청에서 대체 구현을 사용합니다. 다른 서비스는 `services.New`가 구성한 상태를 유지합니다.
+애플리케이션은 요청마다 서비스를 읽으므로 다음 요청은 교체된 서비스를 사용하며, 다른 서비스는 `services.New`가 구성한 상태로 유지됩니다.
 
-<!-- When a service is an interface, such as a `Geocoder` that finds the coordinates of an address, your fake can be a small type of its own that implements the interface. This fake returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
-주소 좌표를 찾는 `Geocoder`처럼 서비스가 인터페이스라면 이를 구현하는 작은 타입을 가짜 구현으로 만들 수 있습니다. 다음 가짜 구현은 고정 좌표를 반환하고 요청한 주소를 기록하므로 테스트에서 실제 지오코딩 서비스를 호출하지 않습니다.
+<!-- When a service is an interface (like a `Geocoder` that finds the coordinates of an address), your fake can be a small type of its own that implements the interface. This fake returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
+서비스가 주소의 좌표를 찾는 `Geocoder`처럼 인터페이스인 경우, 해당 인터페이스를 구현하는 작은 별도 타입으로 페이크를 만들 수 있습니다. 이 페이크는 고정된 좌표를 반환하고 요청받은 각 주소를 기록하므로, 테스트는 실제 지오코딩 서비스를 호출하지 않습니다:
 
 ```go
 package feature_test
@@ -1169,15 +1236,19 @@ func TestStoresAreFoundNearTheAddress(t *testing.T) {
 }
 ```
 
+<!--
 > [!WARNING]
-> 서비스를 사용하는 첫 요청 전에 대체하고, 요청 실행 중에는 변경하지 마세요.
+> Replace a service before the first request that uses it, and don't change it while a request is running.
+-->
+> [!WARNING]
+> 서비스를 사용하는 첫 번째 요청 전에 서비스를 교체하고, 요청이 실행 중일 때는 변경하지 마세요.
 
 <a name="time-travel"></a>
 <!-- ## Time travel -->
 ## Time travel
 
-<!-- To test what happens later, such as an invitation expiring, move your application's time forward instead of waiting. For example, say your invitation links work for a day: -->
-초대 만료처럼 나중에 일어날 일을 테스트하려면 기다리는 대신 애플리케이션 시간을 앞으로 이동합니다. 예를 들어 초대 링크가 하루 동안 유효하다고 가정해 보겠습니다.
+<!-- To test what happens later (for example, an invitation expiring), move your application's time forward instead of waiting. For example, say your invitation links work for a day: -->
+나중에 일어나는 일(예: 초대 만료)을 테스트하려면 기다리는 대신 애플리케이션의 시간을 앞으로 이동하세요. 예를 들어 초대 링크가 하루 동안 유효하다고 가정해 보겠습니다:
 
 ```go
 package feature_test
@@ -1204,23 +1275,23 @@ func TestInvitationsExpireAfterADay(t *testing.T) {
 ```
 
 <!-- `Travel` moves the time forward by a `time.Duration`. After it travels, the application's time stands still until you call `TravelBack`. Each method returns the client, so you may chain a request after it. You may also call these methods: -->
-`Travel`은 `time.Duration`만큼 시간을 앞으로 이동합니다. 이동 후에는 `TravelBack`을 호출할 때까지 시간이 멈춥니다. 각 메서드는 클라이언트를 반환하므로 뒤에 요청을 연결할 수 있습니다. 다음 메서드도 사용할 수 있습니다.
+`Travel`은 시간을 `time.Duration`만큼 앞으로 이동합니다. 이동한 후에는 `TravelBack`을 호출할 때까지 애플리케이션의 시간이 멈춰 있습니다. 각 메서드는 클라이언트를 반환하므로 뒤에 요청을 연결할 수 있습니다. 다음 메서드도 호출할 수 있습니다:
 
 <!--
-- `TravelTo(t)` travels to a `time.Time`. For a month or a year, add it to the current time, as in `client.TravelTo(client.Now().AddDate(0, 1, 0))`.
-- `Now()` returns the application's current time, for building times that your application compares with its own, such as a post scheduled two hours from now: `client.Now().Add(2 * time.Hour)`.
+- `TravelTo(t)` travels to a `time.Time`. For a month or a year, add it to the current time: `client.TravelTo(client.Now().AddDate(0, 1, 0))`.
+- `Now()` returns the application's current time, for building times that your application compares with its own (for example, a post scheduled two hours from now: `client.Now().Add(2 * time.Hour)`).
 - `Freeze()` stops time where it is.
 - `FreezeSecond()` stops time at the start of the current second, so a time your test compares with one the database stored to the second matches exactly.
 - `TravelBack()` returns to the present.
 -->
-- `TravelTo(t)`는 지정한 `time.Time`으로 이동합니다. 한 달이나 1년을 더하려면 `client.TravelTo(client.Now().AddDate(0, 1, 0))`처럼 현재 시각에 더합니다.
-- `Now()`는 애플리케이션의 현재 시각을 반환합니다. 두 시간 뒤에 게시할 글의 `client.Now().Add(2 * time.Hour)`처럼 애플리케이션이 자체 시각과 비교할 값을 만들 때 사용합니다.
-- `Freeze()`는 현재 시각에서 시간을 멈춥니다.
-- `FreezeSecond()`는 현재 초의 시작에서 멈춥니다. 데이터베이스가 초 단위로 저장한 시각과 테스트에서 정확히 비교할 수 있습니다.
+- `TravelTo(t)`은 `time.Time`으로 이동합니다. 한 달이나 일 년을 이동하려면 현재 시간에 해당 기간을 더하세요: `client.TravelTo(client.Now().AddDate(0, 1, 0))`.
+- `Now()`은 애플리케이션의 현재 시간을 반환하며, 애플리케이션이 자신의 시간과 비교할 시간을 만드는 데 사용합니다(예: 지금부터 두 시간 후에 게시하도록 예약된 게시물: `client.Now().Add(2 * time.Hour)`).
+- `Freeze()`는 시간을 현재 시점에 멈춥니다.
+- `FreezeSecond()`은 현재 초의 시작 시점에 시간을 멈추므로, 테스트에서 비교하는 시간이 데이터베이스에 초 단위로 저장된 시간과 정확히 일치합니다.
 - `TravelBack()`은 현재로 돌아옵니다.
 
 <!-- Laravel reads the moved time wherever it checks a time, such as for sessions, cache values, [signed URLs](urls.md#signed-urls), [rate limits](rate-limiting.md), delayed jobs, and model timestamps. Each test's application has its own clock, so tests running in parallel don't move each other's time. In your own code, read the time with [`date.Now(ctx)`](time.md#the-current-time) rather than `time.Now()`, so tests can move it. -->
-Laravel은 세션, 캐시 값, [signed URLs](urls.md#signed-urls), [rate limits](rate-limiting.md), 지연된 잡, 모델 타임스탬프 등 시간을 확인하는 모든 곳에서 이동한 시간을 읽습니다. 테스트마다 자체 시계가 있으므로 병렬 테스트가 서로의 시간을 바꾸지 않습니다. 자체 코드에서도 테스트로 시간을 이동할 수 있도록 `time.Now()` 대신 [`date.Now(ctx)`](time.md#the-current-time)를 사용하세요.
+Laravel은 세션, 캐시 값, [signed URLs](urls.md#signed-urls), [rate limits](rate-limiting.md), 지연된 작업, 모델 타임스탬프 등 시간을 확인하는 모든 곳에서 이동된 시간을 읽습니다. 각 테스트의 애플리케이션에는 자체 시계가 있으므로 병렬로 실행되는 테스트가 서로의 시간을 이동시키지 않습니다. 직접 작성하는 코드에서는 테스트가 시간을 이동시킬 수 있도록 `time.Now()` 대신 [`date.Now(ctx)`](time.md#the-current-time)로 시간을 읽으세요.
 
 <a name="calling-your-code-directly"></a>
 <!-- ## Calling your code directly -->
@@ -1283,8 +1354,12 @@ func TestPopularPostsStartWithTheMostVoted(t *testing.T) {
 <!-- For code that reads the logged-in user with `auth.User`, take the context from a client that acts as the user: `client.ActingAs(&user).Context()`. To run one attempt of a queued job as a worker would, through its middleware, use `client.Attempt`, which the queues guide's section on [testing a job](queues.md#testing-a-job) covers. -->
 `auth.User`로 로그인한 사용자를 읽는 코드에는 `client.ActingAs(&user).Context()`처럼 사용자로 동작하는 클라이언트의 컨텍스트를 사용합니다. 큐 잡을 미들웨어를 거쳐 워커처럼 한 번 실행하려면 `client.Attempt`를 사용하세요. 큐 가이드의 [testing a job](queues.md#testing-a-job)에서 설명합니다.
 
+<!--
 > [!NOTE]
-> `t.Context()`나 `context.Background()` 대신 `client.Context()`를 전달하세요. 앞의 두 컨텍스트는 애플리케이션을 담지 않으므로 Laravel 함수가 패닉을 일으키며 전달할 컨텍스트를 알려줍니다.
+> Pass `client.Context()`, not `t.Context()` or `context.Background()`. Those don't carry an application, so Laravel's functions panic and tell you which context to pass.
+-->
+> [!NOTE]
+> `t.Context()`나 `context.Background()`가 아닌 `client.Context()`을 전달하세요. 전자에는 애플리케이션이 포함되어 있지 않으므로 Laravel 함수가 패닉을 발생시키고 어떤 컨텍스트를 전달해야 하는지 알려줍니다.
 
 <a name="testing-console-commands"></a>
 <!-- ## Testing console commands -->

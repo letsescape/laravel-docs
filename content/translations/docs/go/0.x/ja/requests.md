@@ -53,11 +53,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Laravel reads the request's body before your handler runs, so JSON and form input are ready to use. A `web.Request` embeds Go's `*http.Request`, so the fields and methods you know from `net/http` keep their usual names, such as `r.Method`, `r.URL`, `r.Header`, and `r.PathValue`. If a library takes a standard request, you may pass it `r.Request`. -->
-Laravel はハンドラーの実行前にリクエストボディを読み取るため、JSON やフォームの入力をすぐに利用できます。`web.Request` は Go の `*http.Request` を埋め込んでいるため、`net/http` で使い慣れたフィールドやメソッドは、`r.Method`、`r.URL`、`r.Header`、`r.PathValue` などの名前のまま使えます。ライブラリが標準のリクエストを受け取る場合は、`r.Request` を渡せます。
+<!-- Laravel reads the request's body before your handler runs, so JSON and form input are ready to use. A `web.Request` embeds Go's `*http.Request`, so the fields and methods you know from `net/http` keep their usual names, including `r.Method`, `r.URL`, `r.Header`, and `r.PathValue`. If a library takes a standard request, you may pass it `r.Request`. -->
+Laravelはハンドラーが実行される前にリクエストのボディを読み取るため、JSONやフォームの入力をすぐに利用できます。`web.Request`にはGoの`*http.Request`が埋め込まれているため、`net/http`でおなじみのフィールドやメソッドは、`r.Method`、`r.URL`、`r.Header`、`r.PathValue`を含め、通常どおりの名前で利用できます。ライブラリが標準のリクエストを受け取る場合は、`r.Request`を渡せます。
 
 <!-- The request is also a `context.Context`. When you run a query, call the cache, or call a function of your own that takes a `ctx`, pass `r` itself. -->
-リクエストは `context.Context` でもあります。クエリを実行する場合、キャッシュを呼び出す場合、または `ctx` を受け取る独自の関数を呼び出す場合は、`r` 自体を渡してください。
+リクエストは`context.Context`でもあります。クエリの実行、キャッシュの呼び出し、または`ctx`を受け取る自作の関数の呼び出しでは、`r`自体を渡してください。
 
 <a name="request-path-host-and-method"></a>
 <!-- ## Request path, host, and method -->
@@ -92,10 +92,10 @@ if r.Is("admin/*") {
 ```
 
 <!-- If your application runs behind a load balancer, `r.IP`, `r.Host`, and `r.IsSecure` describe the load balancer's request to your application, not the client's original request. Once you [trust the load balancer as a proxy](middleware.md#trusting-proxies), they describe the client's request instead. -->
-アプリケーションがロードバランサーの背後で動作する場合、`r.IP`、`r.Host`、`r.IsSecure` は、クライアントの元のリクエストではなく、ロードバランサーからアプリケーションへのリクエストを表します。[trust the load balancer as a proxy](middleware.md#trusting-proxies) を設定すると、これらはクライアントのリクエストを表すようになります。
+アプリケーションがロードバランサーの背後で動作している場合、`r.IP`、`r.Host`、`r.IsSecure`は、クライアントの元のリクエストではなく、ロードバランサーからアプリケーションへのリクエストを表します。[trust the load balancer as a proxy](middleware.md#trusting-proxies)と、これらは代わりにクライアントのリクエストを表すようになります。
 
-<!-- Sometimes you'll want to link to the current page with a different query string, such as for sorting a list or moving between pages. Use `r.FullURLWithQuery` to add or replace query parameters, and `r.FullURLWithoutQuery` to remove them. For example, on `https://example.com/users?page=2`: -->
-一覧の並べ替えやページの移動などで、クエリ文字列を変更した現在のページへのリンクが必要になることがあります。クエリパラメーターを追加または置換するには `r.FullURLWithQuery`、削除するには `r.FullURLWithoutQuery` を使います。たとえば、`https://example.com/users?page=2` では次のようになります。
+<!-- Sometimes you'll want to link to the current page with a different query string, for example when sorting a list or moving between pages. Use `r.FullURLWithQuery` to add or replace query parameters, and `r.FullURLWithoutQuery` to remove them. For example, on `https://example.com/users?page=2`: -->
+リストの並べ替えやページ間の移動などで、クエリ文字列を変更して現在のページへのリンクを作成したい場合があります。クエリパラメーターの追加や置き換えには`r.FullURLWithQuery`を、削除には`r.FullURLWithoutQuery`を使用してください。たとえば、`https://example.com/users?page=2`では次のようになります。
 
 ```go
 import "net/url"
@@ -104,15 +104,15 @@ r.FullURLWithQuery(url.Values{"sort": {"name"}}) // "https://example.com/users?p
 r.FullURLWithoutQuery("page")                    // "https://example.com/users"
 ```
 
-<!-- To read a route parameter, such as the `{user}` in `/users/{user}`, use `r.PathValue` or `r.PathInt`. To learn more about route parameters, or about checking which route matched the request with `r.RouteIs`, check out the routing guide's sections on [route parameters](routing.md#route-parameters) and [accessing the current route](routing.md#accessing-the-current-route). -->
-`/users/{user}` の `{user}` のようなルートパラメーターを読み取るには、`r.PathValue` または `r.PathInt` を使います。ルートパラメーターや、`r.RouteIs` でリクエストに一致したルートを確認する方法については、ルーティングガイドの [route parameters](routing.md#route-parameters) と [accessing the current route](routing.md#accessing-the-current-route) を参照してください。
+<!-- To read a route parameter like `{user}` in `/users/{user}`, use `r.PathValue` or `r.PathInt`. To learn more about route parameters, or about checking which route matched the request with `r.RouteIs`, check out the routing guide's sections on [route parameters](routing.md#route-parameters) and [accessing the current route](routing.md#accessing-the-current-route). -->
+`/users/{user}`内の`{user}`のようなルートパラメーターを読み取るには、`r.PathValue`または`r.PathInt`を使用してください。ルートパラメーターや、`r.RouteIs`を使ってリクエストに一致したルートを確認する方法について詳しくは、ルーティングガイドの[route parameters](routing.md#route-parameters)と[accessing the current route](routing.md#accessing-the-current-route)のセクションを参照してください。
 
 <a name="request-headers"></a>
 <!-- ## Request headers -->
 ## Request headers
 
-<!-- To read a header the client sent, such as the `User-Agent` of the browser that made the request, use the standard `r.Header.Get`. It returns `""` when the client didn't send the header. If your API authenticates clients with tokens, `r.BearerToken` reads the token from an `Authorization: Bearer` header, and also returns `""` when there is none: -->
-リクエスト元のブラウザーの `User-Agent` など、クライアントが送信したヘッダーを読み取るには、標準の `r.Header.Get` を使います。クライアントがそのヘッダーを送信していない場合は `""` を返します。API がトークンでクライアントを認証する場合、`r.BearerToken` は `Authorization: Bearer` ヘッダーからトークンを読み取り、トークンがない場合も `""` を返します。
+<!-- To read a header the client sent, like the browser's `User-Agent`, use the standard `r.Header.Get`. It returns `""` when the client didn't send the header. If your API authenticates clients with tokens, `r.BearerToken` reads the token from an `Authorization: Bearer` header, and also returns `""` when there is none: -->
+ブラウザーの`User-Agent`など、クライアントが送信したヘッダーを読み取るには、標準の`r.Header.Get`を使用してください。クライアントがそのヘッダーを送信していない場合は、`""`を返します。APIがトークンでクライアントを認証する場合、`r.BearerToken`は`Authorization: Bearer`ヘッダーからトークンを読み取り、トークンがない場合も`""`を返します。
 
 ```go
 agent := r.Header.Get("User-Agent")
@@ -131,8 +131,8 @@ for name, values := range r.Header {
 }
 ```
 
-<!-- A client may send several values for one header name, such as an `Accept` header sent more than once. `r.Header.Get` returns only the first value. To read all of them, use `r.Header.Values`: -->
-クライアントは、`Accept` ヘッダーを複数回送る場合のように、一つのヘッダー名に複数の値を送信できます。`r.Header.Get` が返すのは最初の値だけです。すべての値を読み取るには、`r.Header.Values` を使います。
+<!-- A client may send several values for one header name, like an `Accept` header sent more than once. `r.Header.Get` returns only the first value. To read all of them, use `r.Header.Values`: -->
+`Accept`ヘッダーを複数回送信する場合など、クライアントは1つのヘッダー名に対して複数の値を送信することがあります。`r.Header.Get`は最初の値だけを返します。すべての値を読み取るには、`r.Header.Values`を使用してください。
 
 ```go
 for _, value := range r.Header.Values("Accept") {
@@ -175,8 +175,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If you only need to know whether to answer with JSON, use `r.ExpectsJSON`. It returns `true` for every request to a route in `routes/api.go`, even when an API client such as `curl` sends no `Accept` header, and for any request whose `Accept` header prefers JSON. Laravel makes the same check when it decides whether to render an error as JSON, so use `ExpectsJSON` for a handler that you register in both `routes/web.go` and `routes/api.go`. For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
-JSON で応答すべきかだけを判断するには、`r.ExpectsJSON` を使います。`curl` のような API クライアントが `Accept` ヘッダーを送信しなくても、`routes/api.go` のルートへのすべてのリクエストで `true` を返し、`Accept` ヘッダーが JSON を優先するリクエストでも同じ値を返します。Laravel もエラーを JSON で描画するかを同じ方法で判断するため、`routes/web.go` と `routes/api.go` の両方に登録するハンドラーでは `ExpectsJSON` を使ってください。たとえば、次のハンドラーは API クライアントには投稿を JSON で返し、それ以外にはページとして返します。
+<!-- If you only need to know whether to answer with JSON, use `r.ExpectsJSON`. It returns `true` for every request to a route in `routes/api.go`, even when an API client like `curl` sends no `Accept` header, and for any request whose `Accept` header prefers JSON. Laravel makes the same check when it decides whether to render an error as JSON, so use `ExpectsJSON` for a handler that you register in both `routes/web.go` and `routes/api.go`. For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
+JSONで応答するかどうかだけを知りたい場合は、`r.ExpectsJSON`を使用してください。`routes/api.go`内のルートへのすべてのリクエストに対して、`curl`のようなAPIクライアントが`Accept`ヘッダーを送信しない場合でも、`true`を返します。また、`Accept`ヘッダーでJSONを優先するすべてのリクエストに対しても同じ値を返します。LaravelはエラーをJSONとして表示するかどうかを判断する際にも同じ確認を行うため、`routes/web.go`と`routes/api.go`の両方に登録するハンドラーでは`ExpectsJSON`を使用してください。たとえば、次のハンドラーは、APIクライアントには投稿をJSONとして返し、それ以外にはページとして返します。
 
 ```go
 package posts
@@ -202,8 +202,8 @@ func Index(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Browsers and some frontend libraries, including Inertia, can load a page before the user clicks a link to it, so the page appears instantly when they do. These requests carry a `Sec-Purpose: prefetch` or `Purpose: prefetch` header, and `r.IsPrefetch` returns `true` for them. The user may never see a prefetched page, so skip side effects such as counting a page view: -->
-ブラウザーや Inertia を含む一部のフロントエンドライブラリは、ユーザーがリンクをクリックする前にページを読み込み、クリック時に即座に表示できます。これらのリクエストには `Sec-Purpose: prefetch` または `Purpose: prefetch` ヘッダーがあり、`r.IsPrefetch` は `true` を返します。ユーザーが先読みしたページを見るとは限らないため、ページビューの集計などの副作用は省略してください。
+<!-- Browsers and some frontend libraries, including Inertia, can load a page before the user clicks a link to it, so the page appears instantly when they do. These requests carry a `Sec-Purpose: prefetch` or `Purpose: prefetch` header, and `r.IsPrefetch` returns `true` for them. The user may never see a prefetched page, so skip side effects like counting a page view: -->
+ブラウザや、Inertiaを含む一部のフロントエンドライブラリは、ユーザーがリンクをクリックする前にページを読み込むことができるため、クリックするとすぐにページが表示されます。これらのリクエストには`Sec-Purpose: prefetch`または`Purpose: prefetch`ヘッダーが含まれ、`r.IsPrefetch`はこれらに対して`true`を返します。ユーザーがプリフェッチされたページを一度も見ない場合もあるため、ページビューのカウントなどの副作用はスキップしてください:
 
 ```go
 if !r.IsPrefetch() {
@@ -215,8 +215,8 @@ if !r.IsPrefetch() {
 <!-- ## Cookies -->
 ## Cookies
 
-<!-- To read a cookie's value, such as the color theme a user picked, use `r.CookieValue`. It returns `""` when the browser didn't send the cookie, so you may pair it with `cmp.Or` for a default: -->
-ユーザーが選んだカラーテーマなどの Cookie の値を読み取るには、`r.CookieValue` を使います。ブラウザーが Cookie を送信していない場合は `""` を返すため、`cmp.Or` と組み合わせてデフォルト値を指定できます。
+<!-- To read a cookie's value (for example, the color theme a user picked), use `r.CookieValue`. It returns `""` when the browser didn't send the cookie, so you may pair it with `cmp.Or` for a default: -->
+Cookieの値（たとえば、ユーザーが選択したカラーテーマ）を読み取るには、`r.CookieValue`を使用します。ブラウザがCookieを送信しなかった場合は`""`を返すため、`cmp.Or`と組み合わせてデフォルト値を指定できます:
 
 ```go
 theme := cmp.Or(r.CookieValue("theme"), "light")
@@ -270,20 +270,20 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- `r.Bind` reads form text as whatever type the field asks for. For example, `age=42` fills an `int`, and a checked checkbox's `on` fills a `bool` with `true`. Nested form fields fill nested structs and slices, so `address[city]` fills the `City` field of an `Address` struct, and `items[0][sku]` fills the `SKU` of the first item in an `Items` slice. If the request doesn't send a field, the struct's field keeps its zero value. If you need to bind into an already-populated struct, call `r.BindInto(&input)`. -->
-`r.Bind` はフォームのテキストを各フィールドの型として読み取ります。たとえば、`age=42` は `int` に値を設定し、チェック済みチェックボックスの `on` は `bool` に `true` を設定します。ネストしたフォームフィールドはネストした構造体やスライスに値を設定するため、`address[city]` は `Address` 構造体の `City` フィールドに、`items[0][sku]` は `Items` スライスの最初の要素の `SKU` に値を設定します。リクエストがフィールドを送信しない場合、その構造体フィールドはゼロ値を維持します。値がすでに設定された構造体にバインドするには、`r.BindInto(&input)` を呼び出してください。
+`r.Bind`は、フォームのテキストをフィールドが要求する型として読み取ります。たとえば、`age=42`は`int`に値を設定し、チェックされたチェックボックスの`on`は`bool`に`true`を設定します。ネストされたフォームフィールドは、ネストされた構造体やスライスに値を設定するため、`address[city]`は`Address`構造体の`City`フィールドに値を設定し、`items[0][sku]`は`Items`スライスの最初の要素の`SKU`に値を設定します。リクエストでフィールドが送信されない場合、構造体のフィールドはゼロ値を保持します。すでに値が設定された構造体にバインドする必要がある場合は、`r.BindInto(&input)`を呼び出してください。
 
-<!-- If a value doesn't fit the field's type, such as `age=abc`, `r.Bind` returns an [invalid input](errors.md#invalid-input) error that names every wrong field with a message such as "The age field must be an integer." Pass the error to `web.Fail` as it is, and Laravel responds as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. To change a message or give a field a friendlier name, use [`r.Validate`](#typed-validated-input) instead. -->
-`age=abc` のように値がフィールドの型に合わない場合、`r.Bind` は不正なフィールドすべての名前と「年齢フィールドは整数である必要があります。」などのメッセージを含む [invalid input](errors.md#invalid-input) エラーを返します。このエラーをそのまま `web.Fail` に渡すと、Laravel はバリデーション失敗時と同様に応答します。ブラウザーはフォームにリダイレクトし、ほかのクライアントには `422` レスポンスを返します。メッセージを変更したり、フィールドにわかりやすい名前を付けたりするには、代わりに [`r.Validate`](#typed-validated-input) を使ってください。
+<!-- If a value doesn't fit the field's type (like `age=abc`), `r.Bind` returns an [invalid input](errors.md#invalid-input) error that names every wrong field with a message like "The age field must be an integer." Pass the error to `web.Fail` as it is, and Laravel responds as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. To change a message or give a field a friendlier name, use [`r.Validate`](#typed-validated-input) instead. -->
+値がフィールドの型に合わない場合（`age=abc`など）、`r.Bind`は「ageフィールドは整数でなければなりません。」のようなメッセージで、不正なフィールドをすべて示す[invalid input](errors.md#invalid-input)エラーを返します。このエラーをそのまま`web.Fail`に渡すと、Laravelはバリデーション失敗時と同様に応答します。ブラウザをフォームにリダイレクトし、その他のクライアントには`422`レスポンスを返します。メッセージを変更したり、フィールドにわかりやすい名前を付けたりするには、代わりに[`r.Validate`](#typed-validated-input)を使用してください。
 
 <!-- Laravel's default middleware trim whitespace from every string of input except passwords, and turn empty strings into `nil`, so a field the user left blank reads as missing. They do this for the query string and the body alike. To learn more about turning either one off or exempting a field, check out the middleware guide's section on [customizing the defaults](middleware.md#customizing-the-defaults). -->
-Laravel のデフォルトのミドルウェアは、パスワード以外のすべての文字列入力の前後の空白を取り除き、空文字列を `nil` に変換します。そのため、ユーザーが空欄にしたフィールドは未入力として扱われます。この処理はクエリ文字列とボディの両方に適用されます。いずれかの処理を無効にする方法や特定のフィールドを除外する方法は、ミドルウェアガイドの [customizing the defaults](middleware.md#customizing-the-defaults) を参照してください。
+Laravelのデフォルトのミドルウェアは、パスワードを除くすべての入力文字列の前後の空白を削除し、空文字列を`nil`に変換するため、ユーザーが空欄にしたフィールドは未指定として読み取られます。クエリ文字列とボディの両方に対して、この処理が行われます。どちらかの処理を無効にする方法や、フィールドを対象から除外する方法については、ミドルウェアガイドの[customizing the defaults](middleware.md#customizing-the-defaults)のセクションを参照してください。
 
 <a name="query-string-input"></a>
 <!-- ### Query string input -->
 ### Query string input
 
-<!-- A search or listing page usually reads its filters from the query string, such as `/products?status=archived&max_price=50`. Describe the parameters as a struct with `json` tags and call `r.Query` or `r.QueryInto`. They read only the query string, ignoring any body the request has, and parse text into dates, numbers, slices, and other typed fields: -->
-検索ページや一覧ページでは通常、`/products?status=archived&max_price=50` のようにクエリ文字列から絞り込み条件を読み取ります。パラメーターを `json` タグ付きの構造体として定義し、`r.Query` または `r.QueryInto` を呼び出してください。これらはリクエストボディを無視してクエリ文字列だけを読み取り、テキストを日付、数値、スライスなどの型付きフィールドに解析します。
+<!-- A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Describe the parameters as a struct with `json` tags and call `r.Query` or `r.QueryInto`. They read only the query string, ignoring any body the request has, and parse text into dates, numbers, slices, and other typed fields: -->
+検索ページや一覧ページは通常、`/products?status=archived&max_price=50`のようなクエリ文字列からフィルターを読み取ります。`json`タグを付けた構造体としてパラメーターを定義し、`r.Query`または`r.QueryInto`を呼び出してください。これらはクエリ文字列のみを読み取り、リクエストのボディは無視して、テキストを日付、数値、スライス、その他の型付きフィールドに解析します:
 
 ```go
 package products
@@ -324,11 +324,11 @@ func Index(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `r.Query` and `r.QueryInto` are lenient for optional fields. When a visitor submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc&page=0`), Laravel drops the bad parameter and keeps the field's zero value (or its starting value in `r.QueryInto`, such as `Page: 1` above) instead of failing the page. -->
-`r.Query` と `r.QueryInto` は任意のフィールドを柔軟に扱います。訪問者が空の検索フォーム（`?q=&page=`）を送信したり、古いブックマーク（`?status=deleted&page=abc&page=0`）を開いたりしても、Laravel はページをエラーにせず、不正なパラメーターを除外します。フィールドはゼロ値、または `r.QueryInto` での初期値（上の `Page: 1` など）を維持します。
+<!-- `r.Query` and `r.QueryInto` are lenient for optional fields. When a visitor submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc&page=0`), Laravel drops the bad parameter and keeps the field's zero value (or its starting value in `r.QueryInto`, like `Page: 1` above) instead of failing the page. -->
+`r.Query`と`r.QueryInto`は、省略可能なフィールドを寛容に扱います。訪問者が空の検索フォーム（`?q=&page=`）を送信したり、古いブックマーク（`?status=deleted&page=abc&page=0`）を開いたりすると、Laravelはページをエラーにする代わりに、不正なパラメーターを破棄し、フィールドのゼロ値（または、上記の`Page: 1`のように、`r.QueryInto`での初期値）を保持します。
 
-<!-- When a query parameter is required (such as `code` and `state` on an OAuth callback), add `rule.Required` in `Rules()`. If a required parameter is missing, blank, or invalid, `r.Query` returns a `400 Bad Request` error wrapping `*web.InputError`: API clients receive a `400` JSON response listing each field's errors, and browsers receive a `400` error page rather than a redirect: -->
-OAuth コールバックの `code` や `state` など、クエリパラメーターが必須の場合は、`Rules()` に `rule.Required` を追加します。必須のパラメーターが欠落している、空である、または不正な場合、`r.Query` は `*web.InputError` をラップした `400 Bad Request` エラーを返します。API クライアントには各フィールドのエラーを列挙した `400` JSON レスポンスを、ブラウザーにはリダイレクトではなく `400` エラーページを返します。
+<!-- When a query parameter is required (like `code` and `state` on an OAuth callback), add `rule.Required` in `Rules()`. If a required parameter is missing, blank, or invalid, `r.Query` returns a `400 Bad Request` error wrapping `*web.InputError`: API clients receive a `400` JSON response listing each field's errors, and browsers receive a `400` error page rather than a redirect: -->
+クエリパラメーターが必須の場合（OAuthコールバックの`code`や`state`など）、`Rules()`に`rule.Required`を追加してください。必須パラメーターが未指定、空、または不正な場合、`r.Query`は`*web.InputError`をラップした`400 Bad Request`エラーを返します。APIクライアントは各フィールドのエラーを列挙した`400`のJSONレスポンスを受け取り、ブラウザはリダイレクトではなく`400`のエラーページを受け取ります:
 
 ```go
 type OAuthCallback struct {
@@ -358,8 +358,8 @@ func Callback(r *web.Request) *web.Response {
 <!-- ### The raw body and JSON -->
 ### The raw body and JSON
 
-<!-- `r.Validate` and `r.Bind` only read named fields, so they can't read a JSON body whose top level is an array or a single value, such as `[{"sku": "A-1", "quantity": 2}]`. To decode the JSON body directly into any type, call `r.JSON[T]()`, which returns a `400` error for empty or malformed JSON and leaves `r.Body` readable again (use `r.JSONInto(&dst)` to decode into an existing value): -->
-`r.Validate` と `r.Bind` は名前付きフィールドだけを読み取るため、`[{"sku": "A-1", "quantity": 2}]` のように最上位が配列や単一の値である JSON ボディは読み取れません。JSON ボディを任意の型に直接デコードするには、`r.JSON[T]()` を呼び出します。JSON が空または不正な形式の場合は `400` エラーを返し、`r.Body` は再び読み取れる状態にします。既存の値にデコードするには `r.JSONInto(&dst)` を使ってください。
+<!-- `r.Validate` and `r.Bind` only read named fields, so they can't read a JSON body whose top level is an array or a single value, for example `[{"sku": "A-1", "quantity": 2}]`. To decode the JSON body directly into any type, call `r.JSON[T]()`, which returns a `400` error for empty or malformed JSON and leaves `r.Body` readable again (use `r.JSONInto(&dst)` to decode into an existing value): -->
+`r.Validate` と `r.Bind` は名前付きフィールドのみを読み取るため、`[{"sku": "A-1", "quantity": 2}]` のようにトップレベルが配列や単一の値である JSON ボディは読み取れません。JSON ボディを任意の型に直接デコードするには、`r.JSON[T]()` を呼び出します。JSON が空または不正な形式の場合は `400` エラーを返し、`r.Body` を再び読み取れる状態にします（既存の値にデコードするには `r.JSONInto(&dst)` を使用します）。
 
 ```go
 package orders
@@ -387,8 +387,8 @@ func Import(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Sometimes you need the exact bytes the client sent, such as to verify the signature on a webhook from Stripe. Laravel reads a form or JSON body before your handler runs, but leaves the body's bytes in place, so you may read `r.Body` as you would in any Go program. It holds the body exactly as the client sent it, before Laravel trims any whitespace. For a JSON body, that's the JSON text, such as `{"name":"  Taylor  "}`. For a URL-encoded form, it's the encoded text, such as `name=++Taylor++`. For a `multipart/form-data` body, `r.Body` is empty, because Laravel saves uploaded files to disk as it reads the body rather than keeping the body in memory: -->
-Stripe の Webhook の署名を検証する場合など、クライアントが送信したバイト列そのものが必要になることがあります。Laravel はハンドラーの実行前にフォームや JSON のボディを読み取りますが、ボディのバイト列は残すため、通常の Go プログラムと同様に `r.Body` を読み取れます。そこには Laravel が空白を取り除く前の、クライアントが送信したままのボディが入っています。JSON ボディなら `{"name":"  Taylor  "}` のような JSON テキストです。URL エンコードされたフォームなら `name=++Taylor++` のようなエンコード済みテキストです。`multipart/form-data` ボディの場合、Laravel はボディをメモリに保持せず、読み取りながらアップロードファイルをディスクに保存するため、`r.Body` は空です。
+<!-- Sometimes you need the exact bytes the client sent, for example to verify the signature on a webhook from Stripe. Laravel reads a form or JSON body before your handler runs, but leaves the body's bytes in place, so you may read `r.Body` as you would in any Go program. It holds the body exactly as the client sent it, before Laravel trims any whitespace. For a JSON body, that's the JSON text (`{"name":"  Taylor  "}`). For a URL-encoded form, it's the encoded text (`name=++Taylor++`). For a `multipart/form-data` body, `r.Body` is empty, because Laravel saves uploaded files to disk as it reads the body rather than keeping the body in memory: -->
+Stripe からの Webhook の署名を検証する場合など、クライアントが送信した正確なバイト列が必要になることがあります。Laravel はハンドラーの実行前にフォームまたは JSON ボディを読み取りますが、ボディのバイト列は保持するため、通常の Go プログラムと同じように `r.Body` を読み取れます。そこには、Laravel が空白を除去する前の、クライアントが送信したとおりのボディが保持されています。JSON ボディの場合は JSON テキスト（`{"name":"  Taylor  "}`）、URL エンコードされたフォームの場合はエンコードされたテキスト（`name=++Taylor++`）です。`multipart/form-data` ボディの場合、Laravel はボディをメモリに保持せず、読み取りながらアップロードされたファイルをディスクに保存するため、`r.Body` は空になります。
 
 ```go
 import "io"
@@ -417,15 +417,19 @@ signature := r.Header.Get("Stripe-Signature")
 email, ok := r.Session().OldInput("email")
 ```
 
-<!-- To flash input yourself, such as after a check of your own fails, redirect back with the request's input. Laravel never keeps the `password`, `password_confirmation`, and `current_password` fields in old input: -->
-独自のチェックが失敗した場合など、入力を自分でフラッシュデータとして保存するには、リクエストの入力とともに前のページへリダイレクトします。Laravel は `password`、`password_confirmation`、`current_password` フィールドを以前の入力に保存することはありません。
+<!-- To flash input yourself (for example, after a check of your own fails), redirect back with the request's input. Laravel never keeps the `password`, `password_confirmation`, and `current_password` fields in old input: -->
+入力を自分でフラッシュデータとして保存するには（たとえば、独自のチェックに失敗した場合）、リクエストの入力を伴って元のページにリダイレクトします。Laravel は、`password`、`password_confirmation`、`current_password` フィールドを以前の入力に保持することはありません。
 
 ```go
 return web.Back().WithInput()
 ```
 
+<!--
 > [!NOTE]
-> [Inertia](inertia.md) を使う場合、以前の入力は不要です。Inertiaフォームがブラウザー内に入力を保持します。
+> If your application uses [Inertia](inertia.md), you don't need old input. Inertia forms keep the user's input in the browser.
+-->
+> [!NOTE]
+> アプリケーションで [Inertia](inertia.md) を使用している場合、以前の入力は必要ありません。Inertia のフォームはユーザーの入力をブラウザー内に保持します。
 
 <a name="files"></a>
 <!-- ## Files -->
@@ -435,8 +439,8 @@ return web.Back().WithInput()
 <!-- ### Retrieving uploaded files -->
 ### Retrieving uploaded files
 
-<!-- When a user uploads an avatar or attaches photos to a post, the files arrive in a `multipart/form-data` body, so the form needs `enctype="multipart/form-data"`. Declare each upload as a `*web.Upload` field (or `[]*web.Upload` for a multi-file input such as `<input type="file" name="photos[]" multiple>`) on your input struct and read it with `r.Validate` or `r.Bind`. A `*web.Upload` field is `nil` when the user didn't choose a file: -->
-ユーザーがアバターをアップロードしたり投稿に写真を添付したりすると、ファイルは `multipart/form-data` ボディで届くため、フォームに `enctype="multipart/form-data"` が必要です。入力構造体で各アップロードを `*web.Upload` フィールドとして宣言します。`<input type="file" name="photos[]" multiple>` のような複数ファイル入力には `[]*web.Upload` を使い、`r.Validate` または `r.Bind` で読み取ってください。ユーザーがファイルを選択しなかった場合、`*web.Upload` フィールドは `nil` です。
+<!-- When a user uploads an avatar or attaches photos to a post, the files arrive in a `multipart/form-data` body, so the form needs `enctype="multipart/form-data"`. Declare each upload as a `*web.Upload` field (or `[]*web.Upload` for a multi-file input like `<input type="file" name="photos[]" multiple>`) on your input struct and read it with `r.Validate` or `r.Bind`. A `*web.Upload` field is `nil` when the user didn't choose a file: -->
+ユーザーがアバターをアップロードしたり、投稿に写真を添付したりすると、ファイルは `multipart/form-data` ボディで届くため、フォームには `enctype="multipart/form-data"` が必要です。入力構造体で各アップロードを `*web.Upload` フィールド（`<input type="file" name="photos[]" multiple>` のような複数ファイルの入力には `[]*web.Upload`）として宣言し、`r.Validate` または `r.Bind` で読み取ります。ユーザーがファイルを選択しなかった場合、`*web.Upload` フィールドは `nil` になります。
 
 ```go
 package avatars
@@ -467,17 +471,17 @@ func Update(r *web.Request) *web.Response {
 ```
 
 <!-- To check a file's type and size before you use it, add file rules in `Rules()` and call `r.Validate`. To learn more, check out the validation guide's section on [validating files](validation.md#files). -->
-ファイルを使う前に型とサイズを確認するには、`Rules()` にファイルのルールを追加し、`r.Validate` を呼び出します。詳しくは、バリデーションガイドの [validating files](validation.md#files) を参照してください。
+ファイルを使用する前に種類とサイズを確認するには、`Rules()` にファイルのルールを追加し、`r.Validate` を呼び出します。詳しくは、バリデーションガイドの [validating files](validation.md#files) のセクションを参照してください。
 
-<!-- By default, a form with uploads may be up to 16 MiB, and may upload at most 20 files. If a route accepts larger files, raise its limit with `Limits`, such as `.Limits(web.Limits{Uploads: 100 << 20})` for 100 MiB. To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. To learn more, check out the routing guide's section on [request limits](routing.md#request-limits). -->
-デフォルトでは、アップロードを含むフォームは最大 16 MiB で、アップロードできるファイルは最大 20 個です。より大きなファイルを受け付けるルートでは、`Limits` で上限を引き上げてください。たとえば `.Limits(web.Limits{Uploads: 100 << 20})` は 100 MiB を指定します。ファイル数を増やすには、`SERVER_MAX_FILE_UPLOADS` 環境変数を設定します。いずれかの上限を超えたフォームには、ハンドラーの実行前に `413` レスポンスが返されます。詳しくは、ルーティングガイドの [request limits](routing.md#request-limits) を参照してください。
+<!-- By default, a form with uploads may be up to 16 MiB, and may upload at most 20 files. If a route accepts larger files, raise its limit with `Limits`, for example `.Limits(web.Limits{Uploads: 100 << 20})` for 100 MiB. To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. To learn more, check out the routing guide's section on [request limits](routing.md#request-limits). -->
+デフォルトでは、アップロードを含むフォームのサイズは最大 16 MiB、アップロードできるファイル数は最大 20 個です。ルートでより大きなファイルを受け付ける場合は、`Limits` で制限を引き上げます。たとえば、100 MiB にするには `.Limits(web.Limits{Uploads: 100 << 20})` を指定します。より多くのファイルを許可するには、環境変数 `SERVER_MAX_FILE_UPLOADS` を設定します。いずれかの制限を超えたフォームには、ハンドラーが実行される前に `413` レスポンスが返されます。詳しくは、ルーティングガイドの [request limits](routing.md#request-limits) のセクションを参照してください。
 
 <a name="file-names-types-and-extensions"></a>
 <!-- ### File names, types, and extensions -->
 ### File names, types, and extensions
 
-<!-- A `*web.Upload` tells you about the file the user uploaded, such as its size and type: -->
-`*web.Upload` は、ユーザーがアップロードしたファイルのサイズや型などの情報を提供します。
+<!-- A `*web.Upload` tells you about the file the user uploaded, including its size and type: -->
+`*web.Upload` は、サイズや種類など、ユーザーがアップロードしたファイルについての情報を提供します。
 
 ```go
 avatar.Name          // "Taylor's photo.PNG"
@@ -489,8 +493,12 @@ avatar.Extension()   // "png"
 <!-- Laravel determines `ContentType` and `Extension` by reading the file's own bytes, not by trusting the name the user gave it. So decide what to accept from `ContentType`. When Laravel can't recognize a file's type, `ContentType` returns `application/octet-stream` and `Extension` returns `""`. -->
 Laravel はユーザーが付けた名前を信用せず、ファイル自体のバイト列を読んで `ContentType` と `Extension` を決定します。そのため、受け入れるファイルは `ContentType` で判断してください。ファイルの型を認識できない場合、`ContentType` は `application/octet-stream`、`Extension` は `""` を返します。
 
+<!--
 > [!WARNING]
-> `Name` はユーザーのブラウザーが送信した名前からディレクトリを除いたものです。ファイルの種類を判断するために信用したり、パスとして使ったりしてはいけません。
+> `Name` is the name the user's browser sent, with any directory removed. Never trust it to decide what a file is, and never use it as a path.
+-->
+> [!WARNING]
+> `Name` は、ユーザーのブラウザーが送信した名前からディレクトリ部分を取り除いたものです。ファイルの種類を判断するためにこの名前を決して信用せず、パスとしても決して使用しないでください。
 
 <!-- Sometimes you'll want to read an uploaded file's contents yourself, such as to import the contacts in a CSV file. Laravel saves each upload to a temporary file, and `Open` opens that file for reading. For example, this handler reads an uploaded CSV file one row at a time, so even a large file never sits in memory all at once, and adds each row to a `contacts` table: -->
 CSV ファイルから連絡先をインポートする場合など、アップロードしたファイルの内容を自分で読むことがあります。Laravel は各アップロードを一時ファイルに保存し、`Open` はそのファイルを読み取り用に開きます。たとえば、次のハンドラーはアップロードされた CSV ファイルを 1 行ずつ読み、各行を `contacts` テーブルに追加します。そのため、大きなファイルでも全体を一度にメモリに保持しません。
@@ -580,8 +588,8 @@ path, err := avatar.Store(r, storage.Use("public"), "avatars")
 path, err := avatar.StoreAs(r, storage.Use("public"), "avatars", "profile.png")
 ```
 
-<!-- To learn more about storing uploads, such as validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
-保存前のバリデーションなど、詳しくはストレージガイドの [file uploads](filesystem.md#file-uploads) を参照してください。
+<!-- To learn more about storing uploads, including validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
+アップロードしたファイルを先に検証する方法など、アップロードしたファイルの保存について詳しくは、ファイルストレージガイドの [file uploads](filesystem.md#file-uploads) のセクションを参照してください。
 
 <a name="typed-validated-input"></a>
 <!-- ## Typed, validated input -->

@@ -108,29 +108,44 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Reading a relationship field never runs a query behind the scenes. You load the relationships you need up front with `With`, or query them directly with `model.Related`, and every query takes a context such as `r`. So you can always see where your code talks to the database, and a loop over posts can't quietly run a query for each post. -->
-リレーションのフィールドを読んでも、裏でクエリが実行されることはありません。必要なリレーションは `With` で事前に読み込むか、`model.Related` で直接取得します。すべてのクエリは `r` などのコンテキストを受け取ります。そのため、コードがデータベースと通信する場所を常に把握でき、記事を巡回するループが各記事のクエリを気付かないうちに実行することもありません。
+<!-- Reading a relationship field never runs a query behind the scenes. You load the relationships you need up front with `With`, or query them directly with `model.Related`, and every query takes a context like `r`. So you can always see where your code talks to the database, and a loop over posts can't quietly run a query for each post. -->
+リレーションシップのフィールドを読み取っても、裏でクエリが実行されることはありません。必要なリレーションシップは `With` であらかじめ読み込むか、`model.Related` で直接クエリし、すべてのクエリに `r` のようなコンテキストを渡します。そのため、コードのどこでデータベースとやり取りしているかを常に把握でき、投稿を処理するループ内で、投稿ごとにクエリがひそかに実行されることもありません。
 
 <a name="declaring-relationships"></a>
 <!-- ## Declaring relationships -->
 ## Declaring relationships
 
 <!-- Each kind of relationship holds either one related model or many of them. For example, a post has one author but many comments, so its `User` field is a pointer and its `Comments` field is a slice. To declare a relationship, tag a field with the kind of relationship and give the field the type that this table lists: -->
-リレーションの種類に応じて、一つまたは複数の関連モデルを保持します。例えば記事の著者は一人ですがコメントは複数あるため、`User` フィールドはポインター、`Comments` フィールドはスライスです。宣言するには、フィールドに種類のタグを付け、次の表の型を指定します：
+各種類のリレーションシップは、関連するモデルを1つ、または複数保持します。たとえば、投稿には著者が1人、コメントが複数あるため、`User` フィールドはポインタ、`Comments` フィールドはスライスになります。リレーションシップを宣言するには、フィールドにリレーションシップの種類を示すタグを付け、この表に記載されている型を指定します:
 
-| タグ | フィールド型 | 保持するもの |
+<!--
+| Tag | Field type | Holds |
 | --- | --- | --- |
-| `model:"has_one"` | `*Profile` | 外部キーがこのモデルを参照するモデル |
-| `model:"has_many"` | `[]Comment` | 外部キーがこのモデルを参照する複数のモデル |
+| `model:"has_one"` | `*Profile` | The model whose foreign key refers to this one |
+| `model:"has_many"` | `[]Comment` | The models whose foreign keys refer to this one |
+| `model:"belongs_to"` | `*User` | The model this one's foreign key refers to |
+| `model:"belongs_to_many"` | `[]Tag` | The models a join table links to this one |
+| `model:"has_one_through,through=car.owner"` | `*Owner` | The model reached through another relationship (for example, the owner of a mechanic's car) |
+| `model:"has_many_through,through=environments.deployments"` | `[]Deployment` | The models reached through another relationship (for example, the deployments of a project's environments) |
+| `model:"morph_to"` | `Commentable`, an interface | The model that this one's type and key columns refer to, which may be one of several types |
+| `model:"morph_one,name=imageable"` | `*Image` | The model whose type and key columns refer to this one |
+| `model:"morph_many,name=commentable"` | `[]Comment` | The models whose type and key columns refer to this one |
+| `model:"morph_to_many,name=taggable"` | `[]Tag` | The models a polymorphic join table links to this one |
+| `model:"morphed_by_many,name=taggable"` | `[]Post` | The models of one type that a polymorphic join table links to this one |
+-->
+| タグ | フィールドの型 | 保持するもの |
+| --- | --- | --- |
+| `model:"has_one"` | `*Profile` | 外部キーがこのモデルを参照しているモデル |
+| `model:"has_many"` | `[]Comment` | 外部キーがこのモデルを参照しているモデル |
 | `model:"belongs_to"` | `*User` | このモデルの外部キーが参照するモデル |
-| `model:"belongs_to_many"` | `[]Tag` | 結合テーブルがこのモデルに結び付けるモデル |
-| `model:"has_one_through,through=car.owner"` | `*Owner` | 整備士が担当する車の所有者など、別のリレーションを経由して到達するモデル |
-| `model:"has_many_through,through=environments.deployments"` | `[]Deployment` | プロジェクトの環境のデプロイなど、別のリレーションを経由して到達するモデル |
-| `model:"morph_to"` | インターフェース `Commentable` | このモデルの型とキーのカラムが参照するモデル。複数の型のいずれか |
-| `model:"morph_one,name=imageable"` | `*Image` | 型とキーのカラムがこのモデルを参照するモデル |
-| `model:"morph_many,name=commentable"` | `[]Comment` | 型とキーのカラムがこのモデルを参照する複数のモデル |
-| `model:"morph_to_many,name=taggable"` | `[]Tag` | ポリモーフィックな結合テーブルがこのモデルに結び付けるモデル |
-| `model:"morphed_by_many,name=taggable"` | `[]Post` | ポリモーフィックな結合テーブルがこのモデルに結び付ける、同じ型のモデル |
+| `model:"belongs_to_many"` | `[]Tag` | 中間テーブルがこのモデルに関連付けるモデル |
+| `model:"has_one_through,through=car.owner"` | `*Owner` | 別のリレーションを介して取得されるモデル（例：整備士の車の所有者） |
+| `model:"has_many_through,through=environments.deployments"` | `[]Deployment` | 別のリレーションシップを介して取得されるモデル（たとえば、プロジェクトの環境のデプロイ） |
+| `model:"morph_to"` | `Commentable`、インターフェース | このモデルの型カラムとキーカラムが参照するモデル。複数の型のいずれかになり得ます |
+| `model:"morph_one,name=imageable"` | `*Image` | 型とキーのカラムがこのモデルを参照しているモデル |
+| `model:"morph_many,name=commentable"` | `[]Comment` | 型カラムとキーカラムがこのモデルを参照しているモデル |
+| `model:"morph_to_many,name=taggable"` | `[]Tag` | ポリモーフィックな中間テーブルがこのモデルに関連付けるモデル |
+| `model:"morphed_by_many,name=taggable"` | `[]Post` | ポリモーフィックな中間テーブルがこのモデルに関連付ける、1つの型のモデル群 |
 
 <!-- The `morph` kinds are [polymorphic relationships](#polymorphic-relationships), which refer to more than one kind of model, such as a comment on either a post or a video. -->
 `morph` 系の種類は、記事または動画へのコメントのように、複数の種類のモデルを参照する [polymorphic relationships](#polymorphic-relationships) です。
@@ -149,8 +164,8 @@ model: Post has no relationship "coments": its relationships are user, comments
 <!-- ### Has one and has many -->
 ### Has one and has many
 
-<!-- A `has_many` relationship connects a model to any number of related rows. For example, a user has many posts, and each post's `user_id` column holds the user's ID. By default, Laravel expects the foreign key on the related table to be this model's type name in snake case followed by `_id`, such as `user_id` for `User` and `blog_post_id` for `BlogPost`. To give the `User` model in your application its posts, add a field: -->
-`has_many` リレーションは、モデルを任意の数の関連行に結び付けます。例えばユーザーは複数の記事を持ち、各記事の `user_id` カラムはユーザー ID を保持します。デフォルトでは関連テーブルの外部キーは、このモデルの型名をスネークケースにして `_id` を付けた名前とみなされます。`User` なら `user_id`、`BlogPost` なら `blog_post_id` です。アプリケーションの `User` モデルに記事を持たせるには、フィールドを追加します：
+<!-- A `has_many` relationship connects a model to any number of related rows. For example, a user has many posts, and each post's `user_id` column holds the user's ID. By default, Laravel expects the foreign key on the related table to be this model's type name in snake case followed by `_id` (`user_id` for `User` and `blog_post_id` for `BlogPost`). To give the `User` model in your application its posts, add a field: -->
+`has_many` リレーションシップは、モデルを任意の数の関連行に結び付けます。たとえば、ユーザーには複数の投稿があり、各投稿の `user_id` カラムにはユーザーの ID が格納されます。デフォルトでは、Laravel は関連テーブルの外部キーが、このモデルの型名をスネークケースにして `_id` を付けたもの（`User` なら `user_id`、`BlogPost` なら `blog_post_id`）であると想定します。アプリケーションの `User` モデルにその投稿を持たせるには、フィールドを追加します:
 
 ```go
 // models/user.go
@@ -164,8 +179,8 @@ type User struct {
 }
 ```
 
-<!-- A `has_one` relationship follows the same convention when each user has at most one related row, such as a `Profile` with a `user_id` column. Its field is a pointer, which stays nil when the user has no profile: -->
-`has_one` リレーションも同じ規則に従い、`user_id` カラムを持つ `Profile` のように、各ユーザーの関連行が最大一つの場合に使用します。フィールドはポインターで、プロフィールがなければ nil のままです：
+<!-- A `has_one` relationship follows the same convention when each user has at most one related row, like a `Profile` with a `user_id` column. Its field is a pointer, which stays nil when the user has no profile: -->
+各ユーザーに関連する行が最大 1 つの場合、`has_one` リレーションシップも同じ規約に従います。たとえば、`user_id` カラムを持つ `Profile` がこれに当たります。そのフィールドはポインターで、ユーザーにプロフィールがない場合は nil のままになります:
 
 ```go
 Profile *Profile `json:"profile,omitzero" model:"has_one"`
@@ -182,8 +197,8 @@ AuthoredPosts []Post `json:"authored_posts,omitzero" model:"has_many,foreign_key
 <!-- ### Belongs to -->
 ### Belongs to
 
-<!-- A `belongs_to` relationship is the other side of a `has_one` or `has_many` relationship. It reads a foreign key column on this model that holds the related model's ID. By default, the foreign key is the relationship's name followed by `_id`, so `User` reads `user_id`. If the column is nullable, such as a post's `editor_id`, make the key field a pointer. A post without an editor then loads a nil `Editor`: -->
-`belongs_to` は `has_one` または `has_many` リレーションの反対側です。関連モデルの ID を保持する、このモデルの外部キーカラムを読みます。デフォルトの外部キーはリレーション名に `_id` を付けたものなので、`User` は `user_id` を読みます。記事の `editor_id` のように NULL を許容するカラムなら、キーフィールドをポインターにします。編集者がいない記事では `Editor` が nil として読み込まれます：
+<!-- A `belongs_to` relationship is the other side of a `has_one` or `has_many` relationship. It reads a foreign key column on this model that holds the related model's ID. By default, the foreign key is the relationship's name followed by `_id`, so `User` reads `user_id`. If the column is nullable (like a post's `editor_id`), make the key field a pointer. A post without an editor then loads a nil `Editor`: -->
+`belongs_to` リレーションシップは、`has_one` または `has_many` リレーションシップの反対側に当たります。このモデルにある、関連モデルの ID を格納する外部キーカラムを読み取ります。デフォルトでは、外部キーはリレーションシップ名に `_id` を付けたものなので、`User` は `user_id` を読み取ります。カラムが NULL を許容する場合（投稿の `editor_id` など）は、キーフィールドをポインターにします。すると、編集者のいない投稿では、`Editor` が nil として読み込まれます:
 
 ```go
 // models/post.go
@@ -234,11 +249,18 @@ type Tag struct {
 <!-- By default, Laravel expects these names for the join table and its columns: -->
 デフォルトでは Laravel は結合テーブルとカラムに次の名前を想定します：
 
+<!--
+| Option | Default | For `Post` and `Tag` |
+| --- | --- | --- |
+| `table` | Both models' type names in snake case, in alphabetical order, joined by `_` | `post_tag` |
+| `parent_column` | This model's type name in snake case, followed by `_id` | `post_id` |
+| `related_column` | The related model's type name in snake case, followed by `_id` | `tag_id` |
+-->
 | オプション | デフォルト | `Post` と `Tag` の場合 |
 | --- | --- | --- |
-| `table` | 両モデルの型名をスネークケースにし、アルファベット順に `_` で結合 | `post_tag` |
-| `parent_column` | このモデルの型名をスネークケースにし、`_id` を追加 | `post_id` |
-| `related_column` | 関連モデルの型名をスネークケースにし、`_id` を追加 | `tag_id` |
+| `table` | 両モデルの型名をスネークケースにし、アルファベット順に並べ、`_`で連結したもの | `post_tag` |
+| `parent_column` | このモデルの型名をスネークケースにし、その後に `_id` を付けたもの | `post_id` |
+| `related_column` | 関連モデルの型名をスネークケースにし、その後に `_id` を付けたもの | `tag_id` |
 
 <!-- Create the join table in a [migration](migrations.md). Give its two key columns a unique index so that a post can't get the same tag twice: -->
 [migration](migrations.md) で結合テーブルを作成します。同じタグが記事に二重に付かないよう、二つのキーカラムにユニークインデックスを指定します：
@@ -289,10 +311,10 @@ type User struct {
 ```
 
 <!-- `LatestOrder` holds the order with the largest ID, and `of_many=oldest` would pick the order with the smallest ID. The field stays nil for a user who hasn't placed an order. -->
-`LatestOrder` は ID が最大の注文を保持し、`of_many=oldest` は ID が最小の注文を選びます。注文履歴のないユーザーではフィールドは nil のままです。
+`LatestOrder` は ID が最大の注文を保持し、`of_many=oldest` を指定すると ID が最小の注文が選ばれます。注文していないユーザーの場合、このフィールドは nil のままです。
 
-<!-- To pick by another column, such as when the order was placed or how much it cost, name the column after `max:` or `min:`. These relationships pick the most recently placed order and the most expensive order: -->
-注文日時や金額など別のカラムで選ぶには、`max:` または `min:` の後にカラム名を指定します。次のリレーションは、最も最近の注文と最も高額な注文を選びます：
+<!-- To pick by another column (for example, when the order was placed or how much it cost), name the column after `max:` or `min:`. These relationships pick the most recently placed order and the most expensive order: -->
+別のカラム（たとえば、注文日時や注文金額）で選ぶには、`max:` または `min:` の後にカラム名を指定します。次のリレーションは、最も最近行われた注文と最も高額な注文を選びます。
 
 ```go
 LatestOrder  *Order `json:"latest_order,omitzero" model:"has_one,of_many=max:placed_at"`
@@ -358,8 +380,8 @@ Car      *Car   `json:"car,omitzero" model:"has_one"`
 CarOwner *Owner `json:"car_owner,omitzero" model:"has_one_through,through=car.owner"`
 ```
 
-<!-- To pick one of many rows through the intermediate model, such as a project's latest deployment in any environment, put [`of_many`](#has-one-of-many) on the through relationship itself rather than on the intermediate model's relationship: -->
-全環境を通じたプロジェクトの最新デプロイなど、中間モデルを経由して複数行から一つを選ぶには、中間モデルのリレーションではなく、経由リレーション自体に [`of_many`](#has-one-of-many) を指定します：
+<!-- To pick one of many rows through the intermediate model (like a project's latest deployment in any environment), put [`of_many`](#has-one-of-many) on the through relationship itself rather than on the intermediate model's relationship: -->
+中間モデルを介して複数の行から 1 行を選ぶには（たとえば、環境を問わずプロジェクトの最新のデプロイを選ぶ場合）、中間モデルのリレーションではなく、through リレーション自体に [`of_many`](#has-one-of-many) を指定します。
 
 ```go
 LatestDeployment *Deployment `json:"latest_deployment,omitzero" model:"has_one_through,through=environments.deployments,of_many=latest"`
@@ -374,8 +396,8 @@ deployments, err := model.Related[models.Deployment](&project, "deployments").
 	Get(r)
 ```
 
-<!-- A through relationship is read-only, because Laravel can't tell which environment a new deployment should belong to. Create the deployment through its environment instead, as in `model.CreateRelated(r, &environment, "deployments", &deployment)`. If you call `model.CreateRelated` through the project's `deployments` relationship, Laravel panics and points you to `Environment`'s `deployments` relationship. -->
-Laravel は新しいデプロイがどの環境に属すべきか判断できないため、経由リレーションは読み取り専用です。代わりに `model.CreateRelated(r, &environment, "deployments", &deployment)` のように環境からデプロイを作成します。プロジェクトの `deployments` リレーションで `model.CreateRelated` を呼ぶと Laravel はパニックを起こし、`Environment` の `deployments` リレーションを案内します。
+<!-- A through relationship is read-only, because Laravel can't tell which environment a new deployment should belong to. Create the deployment through its environment instead: `model.CreateRelated(r, &environment, "deployments", &deployment)`. If you call `model.CreateRelated` through the project's `deployments` relationship, Laravel panics and points you to `Environment`'s `deployments` relationship. -->
+through リレーションは読み取り専用です。これは、新しいデプロイをどの環境に所属させるべきかを Laravel が判断できないためです。代わりに、その環境を介してデプロイを作成してください：`model.CreateRelated(r, &environment, "deployments", &deployment)`。プロジェクトの `deployments` リレーションを介して `model.CreateRelated` を呼び出すと、Laravel はパニックを発生させ、`Environment` の `deployments` リレーションを使うよう案内します。
 
 <a name="filtered-relationships"></a>
 <!-- ### Filtered relationships -->
@@ -470,8 +492,8 @@ LatestPublishedPost *Post `json:"latest_published_post,omitzero" model:"has_one,
 PublishedComments []Comment `json:"published_comments,omitzero" model:"has_many_through,through=published_posts.comments"`
 ```
 
-<!-- A [nested route](models.md#nested-models) that finds a model through a filtered relationship, as in `model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")`, also finds only the rows the scope keeps. -->
-`model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")` のように、フィルター付きのリレーションでモデルを探す [nested route](models.md#nested-models) も、スコープが残す行だけを取得します。
+<!-- A [nested route](models.md#nested-models) that finds a model through a filtered relationship (`model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")`) also finds only the rows the scope keeps. -->
+フィルタリングされたリレーション（`model.Related[models.Post](&user, "published_posts").FromRoute(r, "post")`）を介してモデルを検索する [nested route](models.md#nested-models) も、スコープによって残された行のみを検索します。
 
 <a name="querying-related-models"></a>
 <!-- ## Querying related models -->
@@ -563,14 +585,24 @@ popular, err := model.Query[models.User]().
 <!-- `WhereDoesntHave` and `WhereDoesntHaveRelation` (along with `WhereDoesntHaveRelationEq`) are the opposites. This table lists what each method keeps when you filter users by their posts: -->
 `WhereDoesntHave` と `WhereDoesntHaveRelation`（`WhereDoesntHaveRelationEq` を含む）は逆の条件です。次の表は記事でユーザーを絞り込むときに、各メソッドが残す対象を示します：
 
-| メソッド | 残すモデルの条件 |
+<!--
+| Method | Keeps the models that have |
 | --- | --- |
-| `Has("posts")` | 記事が一つ以上ある |
-| `WhereRelation("posts", "votes", ">", 10)` | 条件に一致する記事が一つ以上ある |
-| `WhereHas("posts", query)` | `query` に一致する記事が一つ以上ある |
-| `DoesntHave("posts")` | 記事がない |
-| `WhereDoesntHaveRelation("posts", "status", "=", "flagged")` | 条件に一致する記事がない。記事が一つもない場合も含む |
-| `WhereDoesntHave("posts", query)` | `query` に一致する記事がない。記事が一つもない場合も含む |
+| `Has("posts")` | At least one post |
+| `WhereRelation("posts", "votes", ">", 10)` | At least one post matching the condition |
+| `WhereHas("posts", query)` | At least one post that `query` matches |
+| `DoesntHave("posts")` | No posts |
+| `WhereDoesntHaveRelation("posts", "status", "=", "flagged")` | No post matching the condition, which includes having no posts |
+| `WhereDoesntHave("posts", query)` | No post that `query` matches, which includes having no posts |
+-->
+| メソッド | 次の条件を満たすモデルを保持 |
+| --- | --- |
+| `Has("posts")` | 少なくとも1件の投稿 |
+| `WhereRelation("posts", "votes", ">", 10)` | 条件に一致する投稿が少なくとも1件ある |
+| `WhereHas("posts", query)` | `query` が一致する投稿が少なくとも1つある |
+| `DoesntHave("posts")` | 投稿がない |
+| `WhereDoesntHaveRelation("posts", "status", "=", "flagged")` | 条件に一致する投稿がない（投稿がまったくない場合も含む） |
+| `WhereDoesntHave("posts", query)` | `query` に一致する投稿がない（投稿がまったくない場合も含む） |
 
 <!-- A dotted name looks through each relationship in turn. For example, `Has("posts.comments")` keeps the users who have a post with at least one comment, and `WhereRelationEq("posts.tags", "name", "go")` keeps the users who have a post tagged `go`. -->
 ドット区切りの名前は各リレーションを順にたどります。例えば `Has("posts.comments")` はコメントが一つ以上ある記事を持つユーザーを残し、`WhereRelationEq("posts.tags", "name", "go")` は `go` タグ付きの記事を持つユーザーを残します。
@@ -589,8 +621,8 @@ users, err := model.Query[models.User]().
 <!-- ### Filtering by the number of related models -->
 ### Filtering by the number of related models
 
-<!-- When checking for one related model isn't enough, such as for a leaderboard that lists only the users who have written three posts or more, pass `HasCount` the relationship, an operator, and a count. Laravel compares each user's number of posts with the count: -->
-記事を三つ以上書いたユーザーだけを載せるランキングなど、関連モデルが一つあるかどうかの確認では足りない場合、`HasCount` にリレーション、演算子、件数を渡します。Laravel は各ユーザーの記事数を指定した件数と比較します：
+<!-- When checking for one related model isn't enough (for example, a leaderboard that lists only the users who have written three posts or more), pass `HasCount` the relationship, an operator, and a count. Laravel compares each user's number of posts with the count: -->
+関連モデルが1件あるかどうかの確認だけでは不十分な場合（たとえば、投稿を3件以上書いたユーザーだけを表示するランキングの場合）は、`HasCount` にリレーションシップ、演算子、件数を渡します。Laravel は各ユーザーの投稿数を指定された件数と比較します。
 
 ```go
 prolific, err := model.Query[models.User]().HasCount("posts", ">=", 3).Get(r)
@@ -653,11 +685,11 @@ for _, post := range posts {
 }
 ```
 
-<!-- The query for the posts runs first. Then one more query loads the authors of all those posts, and Laravel puts each author in its post's `User` field. To load several relationships, name each one, as in `With("user", "comments")`. Each relationship runs one query, however many posts there are. -->
-最初に記事のクエリを実行します。続いて一回のクエリですべての記事の著者を読み込み、Laravel が各著者を記事の `User` フィールドに格納します。複数のリレーションを読み込むには `With("user", "comments")` のようにそれぞれの名前を指定します。記事の数にかかわらず、各リレーションは一回のクエリを実行します。
+<!-- The query for the posts runs first. Then one more query loads the authors of all those posts, and Laravel puts each author in its post's `User` field. To load several relationships, name each one: `With("user", "comments")`. Each relationship runs one query, however many posts there are. -->
+まず、投稿を取得するクエリが実行されます。次に、もう1つのクエリでそれらすべての投稿の著者を読み込み、Laravel が各著者を対応する投稿の `User` フィールドに格納します。複数のリレーションシップを読み込むには、それぞれの名前を指定します：`With("user", "comments")`。投稿が何件あっても、リレーションシップごとに1つのクエリが実行されます。
 
 <!-- `With` works with every method that reads models, including `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID`, and the [paginators](pagination.md). -->
-`With` は `Get`、`First`、`Find`、`Sole`、`ChunkByID`、`LazyByID`、[paginators](pagination.md) を含む、モデルを読むすべてのメソッドで使用できます。
+`With` は、`Get`、`First`、`Find`、`Sole`、`ChunkByID`、`LazyByID`、および [paginators](pagination.md) を含む、モデルを読み込むすべてのメソッドで使用できます。
 
 <a name="nested-eager-loading"></a>
 <!-- ### Nested eager loading -->
@@ -799,22 +831,30 @@ for _, user := range users {
 <!-- Each function needs a field of a type that can hold its result. Pointer fields with `omitzero` stay nil and are left out of JSON responses when a query doesn't load them, and plain value types work as well. This table lists the field type for each tag, and the value that the field holds when the user has no posts: -->
 各関数には結果を保持できる型のフィールドが必要です。`omitzero` を付けたポインターフィールドは、クエリで読み込まれない場合に nil のままで、JSON レスポンスから除外されます。通常の値型も使えます。次の表は各タグのフィールド型と、ユーザーに記事がない場合の値を示します：
 
+<!--
+| Tag | Field | Without related models |
+| --- | --- | --- |
+| `sum=posts.votes` | A pointer to an integer or float (or value type) | `nil`, or `0` for a value type |
+| `avg=posts.votes` | A float, usually `*float64` | `nil` |
+| `min=posts.votes`, `max=posts.votes` | The column's type, usually a pointer to it | `nil`, or the zero value |
+| `exists=posts` | `*bool` (or `bool`) | `false` (non-nil for `*bool`) |
+-->
 | タグ | フィールド | 関連モデルがない場合 |
 | --- | --- | --- |
-| `sum=posts.votes` | 整数または浮動小数点数へのポインター（または値型） | `nil`、値型なら `0` |
-| `avg=posts.votes` | 浮動小数点数。通常は `*float64` | `nil` |
-| `min=posts.votes`, `max=posts.votes` | カラムの型。通常はそのポインター | `nil` またはゼロ値 |
-| `exists=posts` | `*bool`（または `bool`） | `false`（`*bool` は nil ではない） |
+| `sum=posts.votes` | 整数または浮動小数点数へのポインタ（または値型） | `nil`、値型の場合は `0` |
+| `avg=posts.votes` | 浮動小数点数、通常は `*float64` | `nil` |
+| `min=posts.votes`, `max=posts.votes` | カラムの型、通常はその型へのポインタ | `nil`、またはゼロ値 |
+| `exists=posts` | `*bool`（または `bool`） | `false`（`*bool` の場合は nil ではない） |
 
-<!-- Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows, such as the votes on published posts, aggregate a [filtered relationship](#filtered-relationships), as in `sum=published_posts.votes`. -->
-ユーザーの数にかかわらず、各集計は一回のクエリを実行します。集計用フィールドがモデルにないと Laravel はパニックを起こし、追加すべきタグを示します。公開記事の得票数など一部の行だけを集計するには、`sum=published_posts.votes` のように [filtered relationship](#filtered-relationships) を集計します。
+<!-- Each aggregate runs one query, however many users there are. If the model has no field for an aggregate, Laravel panics and names the tag to add. To aggregate only some of the related rows (like the votes on published posts), aggregate a [filtered relationship](#filtered-relationships) with `sum=published_posts.votes`. -->
+各集計は、ユーザー数にかかわらず1つのクエリを実行します。モデルに集計用のフィールドがない場合、Laravelはパニックを起こし、追加すべきタグを示します。関連する行の一部だけ（公開済みの投稿への投票など）を集計するには、`sum=published_posts.votes`を使って[filtered relationship](#filtered-relationships)を集計します。
 
 <a name="loading-into-models-you-already-have"></a>
 <!-- ### Loading into models you already have -->
 ### Loading into models you already have
 
-<!-- Sometimes you already have a model, such as a user from the route, and then need its relationships. Pass the model to `model.Load` with the relationship names, which may be dotted names like the names you pass to `With`: -->
-ルートから取得したユーザーなど、すでにモデルがあり、その後でリレーションが必要になる場合があります。モデルと関係名を `model.Load` に渡します。`With` に渡す名前と同様に、ドット区切りの名前も使用できます：
+<!-- Sometimes you already have a model (like a user from the route) and then need its relationships. Pass the model to `model.Load` with the relationship names, which may be dotted names like the names you pass to `With`: -->
+すでにモデル（ルートから取得したユーザーなど）があり、その後でリレーションシップが必要になることがあります。モデルをリレーションシップ名とともに`model.Load`に渡してください。リレーションシップ名には、`With`に渡す名前と同様に、ドット区切りの名前も使用できます。
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -927,8 +967,12 @@ if post.Editor != nil {
 <!-- A count or an aggregate fills only its own field. For example, `WithCount("comments")` sets `CommentsCount` and leaves `Comments` nil, so `LoadMissing` still loads the comments. Likewise, because a loaded `belongs_to` or `has_one` relationship with no related model stays nil, `LoadMissing` and `LoadManyMissing` query for that relationship again. -->
 件数や集計は専用のフィールドだけを埋めます。例えば `WithCount("comments")` は `CommentsCount` を設定し、`Comments` を nil のままにするため、`LoadMissing` は引き続きコメントを読み込みます。同様に、関連モデルのない `belongs_to` や `has_one` は読み込んでも nil のままなので、`LoadMissing` と `LoadManyMissing` はそのリレーションを再度取得します。
 
+<!--
 > [!WARNING]
-> `With("user")` なしで取得した後の `post.User.Name` のように、未読み込みのリレーションを参照すると nil ポインターの参照でパニックになります。未読み込みの `has_many` を巡回してもパニックにはなりませんが、モデルは見つかりません。そのため、`With("comments")` を忘れたページは失敗する代わりにコメントを表示しません。
+> Reading through a relationship that wasn't loaded, such as `post.User.Name` after a query without `With("user")`, panics with a nil pointer dereference. Ranging over a `has_many` relationship that wasn't loaded doesn't panic, but finds no models, so a page that forgets `With("comments")` shows no comments rather than failing.
+-->
+> [!WARNING]
+> `With("user")`を指定せずにクエリを実行した後の`post.User.Name`など、ロードされていないリレーションシップを通じて読み取ると、nilポインターの参照外しによってパニックが発生します。ロードされていない`has_many`リレーションシップをrangeで反復処理してもパニックは発生しませんが、モデルは見つかりません。そのため、`With("comments")`を忘れたページは、エラーになるのではなくコメントを表示しません。
 
 <a name="creating-related-models"></a>
 <!-- ## Creating and updating related models -->
@@ -968,11 +1012,11 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Afterward, `comment` holds its new ID and its `post_id`. If the relationship names its own keys, such as `foreign_key=author_email,local_key=email`, Laravel sets those columns instead. `model.CreateRelated` works through `has_one`, `has_many`, `morph_one`, `morph_many`, and the relationships with join tables. -->
-その後、`comment` は新しい ID と `post_id` を保持します。`foreign_key=author_email,local_key=email` のように独自のキーを指定したリレーションでは、Laravel はそのカラムを設定します。`model.CreateRelated` は `has_one`、`has_many`、`morph_one`、`morph_many`、および結合テーブルを持つリレーションで動作します。
+<!-- Afterward, `comment` holds its new ID and its `post_id`. If the relationship names its own keys (`foreign_key=author_email,local_key=email`), Laravel sets those columns instead. `model.CreateRelated` works through `has_one`, `has_many`, `morph_one`, `morph_many`, and the relationships with join tables. -->
+その後、`comment`には新しいIDと`post_id`が格納されます。リレーションシップが独自のキーを指定している場合（`foreign_key=author_email,local_key=email`）、Laravelは代わりにそれらのカラムを設定します。`model.CreateRelated`は、`has_one`、`has_many`、`morph_one`、`morph_many`、および中間テーブルを持つリレーションシップを通じて動作します。
 
 <!-- Through a `belongs_to_many` relationship, `model.CreateRelated` inserts the related model and the join row that links it in one transaction. For example, this code creates a tag and links it to the post. If inserting the join row fails, Laravel removes the new tag too: -->
-`belongs_to_many` リレーションでは、`model.CreateRelated` は関連モデルと、それを結ぶ結合行を一つのトランザクションで挿入します。例えば次のコードはタグを作成し、記事に結び付けます。結合行の挿入が失敗すると、Laravel は新しいタグも削除します：
+`belongs_to_many`リレーションシップを通じて、`model.CreateRelated`は関連モデルとそれを結び付ける中間テーブルの行を1つのトランザクションで挿入します。たとえば、このコードはタグを作成し、投稿に結び付けます。中間テーブルへの行の挿入に失敗した場合、Laravelは新しいタグも削除します。
 
 ```go
 tag := models.Tag{Name: "Go"}
@@ -1006,8 +1050,8 @@ if err := model.Create(r, &post); err != nil {
 }
 ```
 
-<!-- To move a post that already exists to another author, such as when an editor transfers it, associate the new author and save the post with [`model.Save`](models.md#saving-every-column): -->
-編集者が記事を移管する場合など、既存の記事を別の著者に移すには、新しい著者を関連付けて [`model.Save`](models.md#saving-every-column) で記事を保存します：
+<!-- To move a post that already exists to another author (for example, when an editor transfers it), associate the new author and save the post with [`model.Save`](models.md#saving-every-column): -->
+既存の投稿を別の著者に移すには（たとえば、編集者が投稿を移管する場合）、新しい著者を関連付け、[`model.Save`](models.md#saving-every-column)で投稿を保存します。
 
 ```go
 model.Associate(&post, "user", &author)
@@ -1022,10 +1066,10 @@ if err := model.Save(r, &post); err != nil {
 ## Attaching and syncing join rows
 
 <!-- Unlike a `has_many` relationship, whose foreign key lives on the related table, a `belongs_to_many` relationship stores its links in a join table, such as `post_tag` between `posts` and `tags`. Rather than insert and delete those rows yourself, you may attach, detach, sync, and toggle them with the functions in the `model` package. Each function takes a context, a pointer to the model, the relationship's name, and the related models or their IDs. -->
-外部キーが関連テーブルにある `has_many` と異なり、`belongs_to_many` は `posts` と `tags` の間の `post_tag` のような結合テーブルにリンクを保存します。行を直接挿入・削除せず、`model` パッケージの関数で追加、解除、同期、切り替えができます。各関数はコンテキスト、モデルへのポインター、リレーション名、関連モデルまたはその ID を受け取ります。
+外部キーが関連テーブルにある`has_many`リレーションシップとは異なり、`belongs_to_many`リレーションシップは、`posts`と`tags`の間にある`post_tag`などの中間テーブルに関連付けを保存します。これらの行を自分で挿入・削除する代わりに、`model`パッケージの関数を使って、関連付け、解除、同期、切り替えを行えます。各関数は、コンテキスト、モデルへのポインター、リレーションシップ名、および関連モデルまたはそのIDを受け取ります。
 
-<!-- To link related models to a model, pass them (or their IDs) to `model.Attach`. For example, a tag picker that saves each click might add one tag to a post from a route such as `/posts/{post}/tags/{tag}`: -->
-関連モデルを結び付けるには、モデルまたはその ID を `model.Attach` に渡します。例えばクリックごとに保存するタグ選択機能は、`/posts/{post}/tags/{tag}` のようなルートから記事に一つのタグを追加できます：
+<!-- To link related models to a model, pass them (or their IDs) to `model.Attach`. For example, a tag picker that saves each click might add one tag to a post from a route like `/posts/{post}/tags/{tag}`: -->
+関連モデルをモデルに結び付けるには、それら（またはそのID）を`model.Attach`に渡します。たとえば、クリックするたびに保存するタグピッカーでは、`/posts/{post}/tags/{tag}`のようなルートから投稿にタグを1つ追加できます。
 
 ```go
 func AddTag(r *web.Request) *web.Response {
@@ -1047,18 +1091,18 @@ func AddTag(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Attach` takes any number of persisted models or IDs, as in `model.Attach(r, &post, "tags", tag1, tag2)` or `model.Attach(r, &post, "tags", 1, 2)`. It inserts a join row even when the tag is already linked, and that insert fails on the join table's unique index. If some of the tags may already be linked, use `Sync` instead. -->
-`Attach` は `model.Attach(r, &post, "tags", tag1, tag2)` や `model.Attach(r, &post, "tags", 1, 2)` のように、任意の数の保存済みモデルや ID を受け取ります。タグがすでにリンクされていても結合行を挿入するため、結合テーブルのユニークインデックスで失敗します。一部のタグがすでにリンクされている可能性がある場合は `Sync` を使用します。
+<!-- `Attach` takes any number of persisted models or IDs: `model.Attach(r, &post, "tags", tag1, tag2)` or `model.Attach(r, &post, "tags", 1, 2)`. It inserts a join row even when the tag is already linked, and that insert fails on the join table's unique index. If some of the tags may already be linked, use `Sync` instead. -->
+`Attach` は、永続化済みのモデルまたは ID を任意の数だけ受け取ります。`model.Attach(r, &post, "tags", tag1, tag2)` または `model.Attach(r, &post, "tags", 1, 2)` のように指定します。タグがすでに関連付けられている場合でも結合行を挿入し、その挿入は結合テーブルの一意インデックスによって失敗します。一部のタグがすでに関連付けられている可能性がある場合は、代わりに `Sync` を使用してください。
 
 <!-- To remove links without deleting the related models themselves, pass the models or IDs to `model.Detach`. It returns the number of join rows it deleted: -->
-関連モデル自体を削除せずリンクだけを解除するには、モデルまたは ID を `model.Detach` に渡します。削除した結合行の件数を返します：
+関連するモデル自体を削除せずに関連付けを解除するには、モデルまたは ID を `model.Detach` に渡します。削除した結合行の数が返されます。
 
 ```go
 removed, err := model.Detach(r, &post, "tags", tag)
 ```
 
-<!-- When a form sends the complete set of related models that a model should have, such as the tags picked when the author edits a post, use `model.Sync`. It attaches the IDs that aren't linked yet and detaches the linked IDs that aren't in the list, in a transaction. To detach every tag, sync an empty list: -->
-記事の編集時に選択したタグなど、フォームがモデルに必要な関連モデルの全体を送る場合は `model.Sync` を使用します。トランザクション内で未リンクの ID を追加し、リンク済みでリストにない ID を解除します。すべてのタグを解除するには空のリストを同期します：
+<!-- When a form sends the complete set of related models that a model should have (like the tags picked when the author edits a post), use `model.Sync`. It attaches the IDs that aren't linked yet and detaches the linked IDs that aren't in the list, in a transaction. To detach every tag, sync an empty list: -->
+モデルに関連付けるべきモデルの完全な集合をフォームが送信する場合（投稿の編集時に投稿者が選択したタグなど）は、`model.Sync` を使用します。トランザクション内で、まだ関連付けられていない ID を関連付け、関連付け済みの ID のうちリストにないものの関連付けを解除します。すべてのタグの関連付けを解除するには、空のリストを同期します。
 
 ```go
 type PostTags struct {
@@ -1269,15 +1313,15 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To pass a role to a function that takes a `models.Role`, or to a write such as `model.Update`, pass `role.Role`. -->
-`models.Role` を受け取る関数や `model.Update` などの書き込みにロールを渡すには、`role.Role` を渡します。
+<!-- To pass a role to a function that takes a `models.Role`, or to a write like `model.Update`, pass `role.Role`. -->
+`models.Role` を受け取る関数や、`model.Update` のような書き込み処理にロールを渡すには、`role.Role` を渡します。
 
 <a name="querying-join-rows-directly"></a>
 <!-- ### Querying join rows directly -->
 ### Querying join rows directly
 
-<!-- Sometimes you want a user's roles with their join rows without loading the roles into the user, such as to show one page of a long list. Pass the element type to `model.Related`. For example, this query paginates the user's roles 15 at a time, ordered by when each membership was created, and returns each role with its `Membership`: -->
-長い一覧の一ページを表示する場合など、ユーザー自体にロールを読み込まずに、ロールと結合行を取得したいことがあります。`model.Related` に要素型を渡します。例えば次のクエリはメンバーシップの作成日時順でユーザーのロールを 15 件ずつページ分割し、各ロールを `Membership` とともに返します：
+<!-- Sometimes you want a user's roles with their join rows without loading the roles into the user, to show one page of a long list. Pass the element type to `model.Related`. For example, this query paginates the user's roles 15 at a time, ordered by when each membership was created, and returns each role with its `Membership`: -->
+長いリストの 1 ページを表示するために、ユーザーにロールを読み込まずに、そのユーザーのロールを結合行とともに取得したい場合があります。`model.Related` に要素の型を渡してください。たとえば、次のクエリは、各メンバーシップの作成日時順にユーザーのロールを 15 件ずつページ分割し、各ロールをその `Membership` とともに返します。
 
 ```go
 roles, err := model.Related[models.UserRole](&user, "roles").
@@ -1299,8 +1343,8 @@ role, err := model.Related[models.UserRole](&user, "roles").Find(r, 2)
 <!-- ### Filtering and ordering by join-row columns -->
 ### Filtering and ordering by join-row columns
 
-<!-- Sometimes you need only the related models whose join rows match a condition, such as the roles a user owns. A query of a `belongs_to_many` relationship joins the join table, so you may use the join table's columns in clauses when you prefix them with the table's name, as in `role_user.level`. This works in `model.Related` queries and in the functions you pass to `WithQuery`, `WithCountQuery`, `WhereHas`, and `WhereDoesntHave`. For example, this query loads each user's owner roles, newest first: -->
-ユーザーが所有するロールなど、結合行が条件に合う関連モデルだけ必要な場合があります。`belongs_to_many` のクエリは結合テーブルを結合するため、`role_user.level` のようにテーブル名を前に付ければ、そのカラムを条件に使用できます。`model.Related` のクエリと、`WithQuery`、`WithCountQuery`、`WhereHas`、`WhereDoesntHave` に渡す関数で使用できます。例えば次のクエリは各ユーザーが所有者として持つロールを新しい順に読み込みます：
+<!-- Sometimes you need only the related models whose join rows match a condition, like the roles a user owns. A query of a `belongs_to_many` relationship joins the join table, so you may use the join table's columns in clauses when you prefix them with the table's name (`role_user.level`). This works in `model.Related` queries and in the functions you pass to `WithQuery`, `WithCountQuery`, `WhereHas`, and `WhereDoesntHave`. For example, this query loads each user's owner roles, newest first: -->
+ユーザーが所有するロールなど、結合行が条件に一致する関連モデルだけが必要な場合があります。`belongs_to_many` リレーションシップのクエリは結合テーブルを結合するため、結合テーブルの列にはテーブル名を接頭辞として付けることで（`role_user.level`）、句の中で使用できます。これは `model.Related` クエリでも、`WithQuery`、`WithCountQuery`、`WhereHas`、`WhereDoesntHave` に渡す関数でも使用できます。たとえば、次のクエリは、各ユーザーが所有者であるロールを新しい順に読み込みます。
 
 ```go
 users, err := model.Query[models.User]().
@@ -1321,8 +1365,8 @@ owners, err := model.Query[models.User]().
 	Get(r)
 ```
 
-<!-- To check one user's level without loading their roles, such as in an [ability that queries the database](authorization.md#abilities-that-query-the-database), filter the relationship's query and call `Exists`. This query checks whether the user owns the `billing` role: -->
-[ability that queries the database](authorization.md#abilities-that-query-the-database) などで、ロールを読み込まずに一人のユーザーのレベルを確認するには、リレーションのクエリを絞り込み `Exists` を呼び出します。次のクエリは、ユーザーが `billing` ロールを所有するか確認します：
+<!-- To check one user's level without loading their roles (for example, in an [ability that queries the database](authorization.md#abilities-that-query-the-database)), filter the relationship's query and call `Exists`. This query checks whether the user owns the `billing` role: -->
+ロールを読み込まずに 1 人のユーザーのレベルを確認するには（たとえば [ability that queries the database](authorization.md#abilities-that-query-the-database) 内で）、リレーションシップのクエリを絞り込み、`Exists` を呼び出します。次のクエリは、ユーザーが `billing` ロールを所有しているかどうかを確認します。
 
 ```go
 isOwner, err := model.Related[models.Role](&user, "roles").
@@ -1409,10 +1453,10 @@ func (*Video) commentable() {}
 ```
 
 <!-- A `morph_to` field reads the two columns named after the field, so `Commentable` reads `commentable_type` and `commentable_id`. If those columns are nullable, make both column fields pointers, `*string` and `*int64`. -->
-`morph_to` フィールドは自身の名前に基づく二つのカラムを読むため、`Commentable` は `commentable_type` と `commentable_id` を読みます。NULL を許容する場合、両方のカラムフィールドを `*string` と `*int64` のポインターにします。
+`morph_to` フィールドは、そのフィールドにちなんで名付けられた 2 つの列を読み取るため、`Commentable` は `commentable_type` と `commentable_id` を読み取ります。これらの列が NULL を許容する場合は、両方の列フィールドをポインターの `*string` と `*int64` にしてください。
 
-<!-- The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold, such as after you rename `Clip` to `Video`, give the model a `MorphName` method: -->
-型カラムは各モデルの morph 名を保存します。デフォルトでは型名のスネークケースなので、`Post` へのコメントは `post`、`BlogPost` へのコメントは `blog_post` を保存します。そのため、Go の型名を変えると行に必要な名前も変わります。`Clip` を `Video` に変更した後などに、既存の行の名前を維持するには、モデルに `MorphName` メソッドを追加します：
+<!-- The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold (for example, after you rename `Clip` to `Video`), give the model a `MorphName` method: -->
+typeカラムには、各モデルのモーフ名が格納されます。デフォルトでは、モデルのモーフ名はその型名をスネークケースにしたものなので、`Post`へのコメントには`post`が格納され、`BlogPost`へのコメントには`blog_post`が格納されます。そのため、Goの型名を変更すると、その行に必要な名前も変わります。行にすでに格納されている名前を維持するには（たとえば、`Clip`を`Video`に改名した後など）、モデルに`MorphName`メソッドを定義します。
 
 ```go
 // models/video.go
@@ -1447,11 +1491,11 @@ type Post struct {
 }
 ```
 
-<!-- A `morph_one` relationship follows the same pattern as `morph_many` when a parent has at most one related row, such as a post's cover image. In this example, `Image` has `ImageableType` and `ImageableID` fields and a `morph_to` field named `Imageable`, as `Comment` has `Commentable`. -->
-記事のカバー画像など、親の関連行が最大一つの場合、`morph_one` は `morph_many` と同じパターンに従います。この例の `Image` は `ImageableType`、`ImageableID`、および `Imageable` という `morph_to` フィールドを持ちます。これは `Comment` が `Commentable` を持つのと同じです。
+<!-- A `morph_one` relationship follows the same pattern as `morph_many` when a parent has at most one related row, like a post's cover image. In this example, `Image` has `ImageableType` and `ImageableID` fields and a `morph_to` field named `Imageable`, as `Comment` has `Commentable`. -->
+投稿のカバー画像のように、親に関連する行が最大1つの場合、`morph_one`リレーションは`morph_many`と同じパターンに従います。この例では、`Comment`に`Commentable`があるのと同様に、`Image`には`ImageableType`フィールドと`ImageableID`フィールド、および`Imageable`という名前の`morph_to`フィールドがあります。
 
 <!-- You may use `morph_many` and `morph_one` relationships with `With`, `Has`, `WhereHas`, `WithCount`, `model.Related`, and `model.CreateRelated`, as you would `has_many` and `has_one` relationships. They read only the rows whose type column holds the parent's morph name, so a video's comments never show up under the post with the same ID: -->
-`morph_many` と `morph_one` は、`has_many` や `has_one` と同様に `With`、`Has`、`WhereHas`、`WithCount`、`model.Related`、`model.CreateRelated` で使用できます。型カラムに親の morph 名を保持する行だけを読むため、同じ ID の記事の下に動画のコメントが表示されることはありません：
+`has_many`や`has_one`リレーションと同様に、`morph_many`や`morph_one`リレーションでも`With`、`Has`、`WhereHas`、`WithCount`、`model.Related`、`model.CreateRelated`を使用できます。これらは、typeカラムに親のモーフ名が格納されている行だけを読み取るため、動画のコメントが同じIDを持つ投稿のコメントとして表示されることはありません。
 
 ```go
 post, err := model.Query[models.Post]().With("comments", "image").FromRoute(r, "post")
@@ -1462,8 +1506,8 @@ if err != nil {
 recent, err := model.Related[models.Comment](&post, "comments").Latest("created_at").Limit(10).Get(r)
 ```
 
-<!-- On a `morph_one` relationship, you may also use [`of_many`](#has-one-of-many) to pick a single standout record, such as a post's latest image: -->
-`morph_one` リレーションでは、[`of_many`](#has-one-of-many) で記事の最新画像など、条件に合う一つのレコードを選ぶこともできます：
+<!-- On a `morph_one` relationship, you may also use [`of_many`](#has-one-of-many) to pick a single standout record (like a post's latest image): -->
+`morph_one`リレーションでは、[`of_many`](#has-one-of-many)を使用して、特定の条件で選ばれる1件のレコード（投稿の最新画像など）を取得することもできます。
 
 ```go
 LatestImage *Image `json:"latest_image,omitzero" model:"morph_one,name=imageable,of_many=latest"`
@@ -1501,10 +1545,10 @@ func Index(r *web.Request) *web.Response {
 ```
 
 <!-- Laravel runs one query for each type that the comments refer to, so loading 50 comments on posts and videos takes three queries. If a comment's parent has been deleted, the comment loads a nil `Commentable`. -->
-Laravel はコメントが参照する型ごとに一回のクエリを実行するため、記事と動画へのコメント 50 件の読み込みには三回のクエリが必要です。親が削除されている場合、コメントの `Commentable` は nil として読み込まれます。
+Laravelは、コメントが参照する型ごとに1回のクエリを実行するため、投稿と動画に対する50件のコメントを読み込むには、3回のクエリが必要です。コメントの親が削除されている場合、そのコメントの`Commentable`はnilとして読み込まれます。
 
-<!-- Each kind of parent has relationships of its own, such as a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model. This query loads every comment with its parent, along with each post's author and each video's channel and tags: -->
-親の種類ごとに、記事の著者や動画のチャネルなど独自のリレーションがあります。それらを読み込むには、必要な親モデルごとに `WithQuery` を一回呼び出します。Laravel は各関数を、その関数のモデルのクエリにだけ適用します。次のクエリは各コメントと親に加え、各記事の著者、各動画のチャネルとタグを読み込みます：
+<!-- Each kind of parent has relationships of its own, like a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model. This query loads every comment with its parent, along with each post's author and each video's channel and tags: -->
+親の種類ごとに、投稿の著者や動画のチャンネルなど、独自のリレーションがあります。これらのリレーションを読み込むには、リレーションが必要な親モデルごとに`WithQuery`を1回呼び出します。Laravelは、各関数を、その関数のモデルに対するクエリでのみ実行します。このクエリは、すべてのコメントとその親に加え、各投稿の著者、および各動画のチャンネルとタグを読み込みます。
 
 ```go
 comments, err := model.Query[models.Comment]().
@@ -1709,8 +1753,8 @@ if err := model.Attach(r, &video, "tags", tag.ID); err != nil {
 <!-- ## Serializing relationships -->
 ## Serializing relationships
 
-<!-- When you return a model as JSON, such as with `web.JSON` or in [Inertia](inertia.md) props, each loaded relationship encodes under its field's `json` name. So a page gets the related models without a response struct of its own. Because an unloaded relationship is nil, `omitzero` in the `json` tag leaves it out, and the response contains only the relationships you loaded: -->
-`web.JSON` や [Inertia](inertia.md) の props などでモデルを JSON として返すと、各読み込み済みリレーションはフィールドの `json` 名でエンコードされます。そのため、専用のレスポンス構造体なしでページに関連モデルを渡せます。未読み込みのリレーションは nil なので、`json` タグの `omitzero` が除外し、レスポンスには読み込んだリレーションだけが含まれます：
+<!-- When you return a model as JSON (with `web.JSON` or in [Inertia](inertia.md) props), each loaded relationship encodes under its field's `json` name. So a page gets the related models without a response struct of its own. Because an unloaded relationship is nil, `omitzero` in the `json` tag leaves it out, and the response contains only the relationships you loaded: -->
+モデルをJSONとして返す場合（`web.JSON`を使用するか、[Inertia](inertia.md)のpropsに含める場合）、読み込み済みの各リレーションは、そのフィールドの`json`名でエンコードされます。そのため、ページは専用のレスポンス構造体なしで関連モデルを取得できます。未読み込みのリレーションはnilなので、`json`タグの`omitzero`によって省略され、レスポンスには読み込んだリレーションだけが含まれます。
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -1746,8 +1790,8 @@ func Show(r *web.Request) *web.Response {
 <!-- #### Serializing aggregates -->
 #### Serializing aggregates
 
-<!-- A count or an aggregate encodes under its field's `json` name, such as `comments_count` or `posts_votes`, alongside the model's columns: -->
-件数や集計は、モデルのカラムとともに `comments_count` や `posts_votes` などのフィールドの `json` 名でエンコードされます：
+<!-- A count or an aggregate encodes under its field's `json` name (`comments_count` or `posts_votes`), alongside the model's columns: -->
+件数や集計値は、モデルのカラムとともに、そのフィールドの`json`名（`comments_count`または`posts_votes`）でエンコードされます。
 
 ```json
 {
@@ -1763,8 +1807,8 @@ func Show(r *web.Request) *web.Response {
 <!-- #### Serializing join rows -->
 #### Serializing join rows
 
-<!-- When a relationship's element type [holds a join row](#defining-join-row-models), each related model encodes with its join row nested under the join row field's `json` name, such as `join`: -->
-リレーションの要素型が [holds a join row](#defining-join-row-models) を行う場合、各関連モデルは結合行を、`join` などの結合行フィールドの `json` 名の下に入れ子にしてエンコードします：
+<!-- When a relationship's element type [holds a join row](#defining-join-row-models), each related model encodes with its join row nested under the join row field's `json` name (`join`, for example): -->
+リレーションの要素型が[holds a join row](#defining-join-row-models)の場合、各関連モデルは、その結合行が結合行フィールドの`json`名（たとえば`join`）の下にネストされた形でエンコードされます。
 
 ```json
 {
@@ -1787,8 +1831,8 @@ func Show(r *web.Request) *web.Response {
 <!-- #### Serializing polymorphic relationships -->
 #### Serializing polymorphic relationships
 
-<!-- A loaded `morph_to` relationship encodes as the model it holds, without a field that names the model's type. To tell which kind of model the parent is, read the comment's type column, such as `"commentable_type": "clip"` for a video: -->
-読み込んだ `morph_to` リレーションは、型名を示すフィールドを追加せず、保持するモデルとしてエンコードされます。親モデルの種類を知るには、動画の `"commentable_type": "clip"` のようにコメントの型カラムを読みます：
+<!-- A loaded `morph_to` relationship encodes as the model it holds, without a field that names the model's type. To tell which kind of model the parent is, read the comment's type column (`"commentable_type": "clip"` for a video): -->
+読み込み済みの`morph_to`リレーションは、保持しているモデルとしてエンコードされ、モデルの型を示すフィールドは含まれません。親がどの種類のモデルかを判別するには、コメントの型カラム（動画の場合は`"commentable_type": "clip"`）を読み取ります。
 
 ```json
 {

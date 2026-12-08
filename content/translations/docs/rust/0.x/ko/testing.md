@@ -84,8 +84,8 @@ assert_eq!(invoice.total, 12_000);
 assert_ne!(user.email, "other@example.com");
 ```
 
-<!-- An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions such as `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions: -->
-`Application` 인수는 [Configuring your tests](#configuring-your-tests)에서 설명하는 새 애플리케이션을 테스트에 제공합니다. 테스트 전체가 애플리케이션 안에서 실행되므로 `crypt::encrypt_string`이나 `laravel::config()` 같은 함수를 직접 호출할 수 있습니다. 이런 함수만 필요하다면 인수 이름을 `_app`으로 지정하세요.
+<!-- An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions like `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions: -->
+`Application` 인자는 테스트에 자체적인 새 애플리케이션을 제공하며, 이에 대해서는 [Configuring your tests](#configuring-your-tests)에서 설명합니다. 테스트 전체가 애플리케이션 안에서 실행되므로 `crypt::encrypt_string`나 `laravel::config()` 같은 함수를 직접 호출할 수 있습니다. 이러한 함수만 필요한 경우 인자 이름을 `_app`로 지정하세요:
 
 ```rust
 use laravel::crypt;
@@ -157,14 +157,14 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-<!-- Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty, such as `APP_KEY` in CI without a `.env` file, `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run. -->
-`DATABASE_URL`이나 자체 API 키처럼 `src/testing.rs`에서 재정의하지 않은 `.env` 변수는 평소처럼 적용됩니다. `.env`가 없는 CI의 `APP_KEY`처럼 `.env` 변수가 없거나 비어 있으면 `for_testing`은 새로운 `APP_KEY`와 위의 빠른 인메모리 기본값을 채워 테스트를 실행할 수 있게 합니다.
+<!-- Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty (for example, `APP_KEY` in CI without a `.env` file), `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run. -->
+`.env`에 있는 변수 중 `src/testing.rs`에서 재정의되지 않은 변수는 `DATABASE_URL`나 애플리케이션 자체 API 키와 같이 평소대로 적용됩니다. `.env`의 변수가 없거나 비어 있으면(예: `.env` 파일이 없는 CI의 `APP_KEY`), `for_testing`는 새 `APP_KEY`와 위와 동일한 빠른 인메모리 대체 설정을 채워 넣어 테스트가 계속 실행되도록 합니다.
 
-<!-- To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above, such as testing against a Redis cache configured in `.env`, remove that line from `with_envs`. -->
-모든 테스트의 변수를 바꾸려면 `src/testing.rs`의 `with_envs` 항목을 추가하거나 수정하세요. `.env`에 설정한 Redis 캐시로 테스트하는 경우처럼 위 재정의 대신 `.env` 값을 적용하려면 `with_envs`에서 해당 줄을 제거하세요.
+<!-- To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above (like testing against a Redis cache configured in `.env`), remove that line from `with_envs`. -->
+모든 테스트에 대해 변수를 변경하려면 `src/testing.rs` 안의 `with_envs`에 항목을 추가하거나 수정하세요. 위의 재정의 대신 `.env`의 값이 적용되도록 하려면(예: `.env`에 설정된 Redis 캐시를 대상으로 테스트하는 경우), `with_envs`에서 해당 줄을 제거하세요.
 
 <!-- In the `testing` environment, every job goes to the default queue connection, even one that names its own connection, so queued work runs during the test. -->
-`testing` 환경에서는 자체 연결을 지정한 잡도 포함해 모든 잡이 기본 큐 연결로 전달되므로 테스트 중에 큐 잡이 실행됩니다.
+`testing` 환경에서는 자체 연결을 지정한 작업을 포함해 모든 작업이 기본 큐 연결로 전달되므로, 큐에 들어간 작업이 테스트 중에 실행됩니다.
 
 <!-- You may also create a `.env.testing` file in your project root. When `.env.testing` exists, `for_testing` reads it instead of `.env`, and the overrides in `src/testing.rs` still apply on top of it. -->
 프로젝트 루트에 `.env.testing` 파일을 만들 수도 있습니다. `.env.testing`이 있으면 `for_testing`은 `.env` 대신 이를 읽고 그 위에 `src/testing.rs`의 재정의를 적용합니다.
@@ -185,8 +185,8 @@ async fn prices_are_shown_in_euros(app: Application) {
 }
 ```
 
-<!-- A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions such as `laravel::config()`. -->
-팩토리를 지정한 테스트는 인수가 없어도 애플리케이션 안에서 실행되므로 `laravel::config()` 같은 함수만 호출한다면 인수를 생략할 수 있습니다.
+<!-- A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions like `laravel::config()`. -->
+팩터리를 지정한 테스트는 인자를 받지 않아도 해당 애플리케이션 안에서 실행되므로, `laravel::config()` 같은 함수만 호출하는 경우 인자를 생략할 수 있습니다.
 
 <a name="making-requests"></a>
 <!-- ## Making requests -->
@@ -229,8 +229,8 @@ Bearer 토큰으로 API 요청을 인증하려면 `Authorization` 헤더를 설�
 app.get("/api/me").token("my-api-token").await.assert_ok();
 ```
 
-<!-- To simulate a request arriving from a specific IP address, such as when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing), call `with_ip`: -->
-[trusted proxies](middleware.md#trusting-proxies)나 [rate limits](rate-limiting.md#testing)를 테스트할 때처럼 특정 IP에서 온 요청을 재현하려면 `with_ip`를 호출하세요.
+<!-- To simulate a request arriving from a specific IP address (for example, when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing)), call `with_ip`: -->
+특정 IP 주소에서 들어오는 요청을 시뮬레이션하려면(예: [trusted proxies](middleware.md#trusting-proxies) 또는 [rate limits](rate-limiting.md#testing)를 테스트할 때), `with_ip`를 호출하세요:
 
 ```rust
 app.post("/login").with_ip([203, 0, 113, 7]).await.assert_redirect();
@@ -265,8 +265,8 @@ async fn users_can_sign_up(app: Application) {
 }
 ```
 
-<!-- To send a raw request body verbatim, such as a signed webhook payload, use `body` together with `header` for the content type: -->
-서명된 웹훅 페이로드처럼 원시 요청 본문을 그대로 보내려면 `body`와 콘텐츠 타입용 `header`를 함께 사용하세요.
+<!-- To send a raw request body verbatim, like a signed webhook payload, use `body` together with `header` for the content type: -->
+서명된 웹훅 페이로드처럼 원시 요청 본문을 그대로 보내려면 `body`를 사용하고, 콘텐츠 유형을 지정하는 `header`를 함께 사용하세요:
 
 ```rust
 app.post("/webhooks/stripe")
@@ -311,8 +311,8 @@ app.post("/documents")
     .assert_invalid(&["document"]);
 ```
 
-<!-- Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (such as `image` or `mimes`) will reject it. -->
-`Attachment::fake`는 파일을 0 바이트로 채우므로 `image`나 `mimes`처럼 파일 내용을 확인하는 유효성 검증 규칙은 이를 거부합니다.
+<!-- Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (`image` or `mimes`, for example) will reject it. -->
+`Attachment::fake`는 파일을 값이 0인 바이트로 채우므로, 파일 내용을 검사하는 유효성 검사 규칙(예: `image` 또는 `mimes`)은 해당 파일을 거부합니다.
 
 <a name="cookies-and-sessions"></a>
 <!-- ### Cookies and sessions -->
@@ -342,8 +342,8 @@ app.post("/checkout")
     .assert_session_missing("coupon");
 ```
 
-<!-- Session keys support dot notation such as `settings.theme`. Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure: -->
-세션 키는 `settings.theme` 같은 점 표기법을 지원합니다. 키 존재 여부만 검사하려면 `assert_session_present`, 역직렬화한 세션 값을 클로저로 확인하려면 `assert_session_where`를 사용하세요.
+<!-- Session keys support dot notation (`settings.theme`). Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure: -->
+세션 키는 점 표기법(`settings.theme`)을 지원합니다. 키가 존재하는지만 확인하려면 `assert_session_present`을 사용하고, 클로저로 역직렬화된 세션 값을 검사하려면 `assert_session_where`를 사용하세요:
 
 ```rust
 app.post("/cart")
@@ -353,11 +353,11 @@ app.post("/cart")
     .assert_session_where("cart", |cart: Vec<u64>| cart.contains(&7));
 ```
 
-<!-- Session helpers apply only to routes running the session middleware (such as routes in the `web` group). -->
-세션 헬퍼는 `web` 그룹처럼 세션 미들웨어를 실행하는 라우트에만 적용됩니다.
+<!-- Session helpers apply only to routes running the session middleware (like routes in the `web` group). -->
+세션 헬퍼는 세션 미들웨어가 실행되는 라우트(예: `web` 그룹의 라우트)에만 적용됩니다.
 
 <!-- To send a cookie with a request, pass its plain-text value to `cookie(name, value)`. Laravel handles cookie encryption automatically so your handler receives the value whether or not [`EncryptCookies`](cookies.md) runs on that route. On the response, assert decrypted cookie values with `assert_cookie`, removed cookies with `assert_cookie_expired`, or presence with `assert_cookie_present` and `assert_cookie_missing`: -->
-요청에 쿠키를 보내려면 평문 값을 `cookie(name, value)`에 전달하세요. Laravel이 암호화를 자동 처리하므로 해당 라우트에서 [`EncryptCookies`](cookies.md) 실행 여부와 관계없이 핸들러가 값을 받습니다. 응답에서는 `assert_cookie`로 복호화한 값을, `assert_cookie_expired`로 제거된 쿠키를, `assert_cookie_present`와 `assert_cookie_missing`으로 존재 여부를 검증하세요.
+요청에 쿠키를 함께 보내려면 쿠키의 일반 텍스트 값을 `cookie(name, value)`에 전달하세요. Laravel은 쿠키 암호화를 자동으로 처리하므로 해당 라우트에서 [`EncryptCookies`](cookies.md)이 실행되는지 여부와 관계없이 핸들러가 값을 받습니다. 응답에서는 `assert_cookie`로 복호화된 쿠키 값을, `assert_cookie_expired`으로 제거된 쿠키를, `assert_cookie_present` 및 `assert_cookie_missing`로 존재 여부를 검증하세요:
 
 ```rust
 app.get("/").cookie("theme", "dark").await.assert_see("dark");
@@ -478,13 +478,22 @@ app.get("/missing").await.assert_not_found();
 app.get("/custom").await.assert_status(418);
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `assert_status(code)` | 숫자나 `StatusCode`로 지정한 정확한 상태 코드 |
-| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | `200`, `201`, `202` 또는 본문이 빈 `204` |
-| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | 임의의 `2xx`, `4xx`, `5xx` 상태 |
-| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | `400`, `401`, `403`, `404` |
-| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | `422`, `429`, `500` |
+| `assert_status(code)` | The exact status code, as a number or `StatusCode` |
+| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | A `200`, `201`, `202`, or `204` with an empty body |
+| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | Any `2xx`, `4xx`, or `5xx` status |
+| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | A `400`, `401`, `403`, or `404` |
+| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | A `422`, `429`, or `500` |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_status(code)` | 숫자 또는 `StatusCode`로 지정한 정확한 상태 코드 |
+| `assert_ok()`, `assert_created()`, `assert_accepted()`, `assert_no_content()` | 본문이 비어 있는 `200`, `201`, `202` 또는 `204` |
+| `assert_successful()`, `assert_client_error()`, `assert_server_error()` | `2xx`, `4xx` 또는 `5xx` 중 하나에 해당하는 상태 |
+| `assert_bad_request()`, `assert_unauthorized()`, `assert_forbidden()`, `assert_not_found()` | `400`, `401`, `403` 또는 `404` |
+| `assert_unprocessable()`, `assert_too_many_requests()`, `assert_internal_server_error()` | `422`, `429` 또는 `500` |
 
 <a name="redirect-assertions"></a>
 <!-- ### Redirect assertions -->
@@ -510,13 +519,22 @@ app.post("/invitations")
     .assert_redirect_to_signed_route(invitations::accept, &invitation);
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | 임의의 리다이렉트, `302`, `301` |
-| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | 해당 경로나 URL 또는 지정 텍스트가 포함된 URL로의 리다이렉트 |
-| `assert_redirect_to_route(handler, params)` | 핸들러의 라우트로 리다이렉트 |
-| `assert_redirect_to_signed_route(handler, params)` | 라우트의 유효한 [signed URL](urls.md#signed-urls)로 리다이렉트 |
-| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | 요청 출발 페이지로 되돌아가는 리다이렉트 [from](#redirecting-back) |
+| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | Any redirect, a `302`, or a `301` |
+| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | A redirect to the path or URL, or to a URL containing the text |
+| `assert_redirect_to_route(handler, params)` | A redirect to the route of a handler |
+| `assert_redirect_to_signed_route(handler, params)` | A redirect to a valid [signed URL](urls.md#signed-urls) for the route |
+| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | A redirect back to the page the request came [from](#redirecting-back) |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_redirect()`, `assert_found()`, `assert_moved_permanently()` | 모든 리디렉션, `302` 또는 `301` |
+| `assert_redirect_to(path)`, `assert_redirect_contains(text)` | 경로나 URL 또는 해당 텍스트가 포함된 URL로 리디렉션되는지 확인 |
+| `assert_redirect_to_route(handler, params)` | 핸들러의 라우트로 리디렉션되는지 여부 |
+| `assert_redirect_to_signed_route(handler, params)` | 해당 라우트의 유효한 [signed URL](urls.md#signed-urls)로 리디렉션됨 |
+| `assert_redirect_back()`, `assert_redirect_back_with_errors(&[..])`, `assert_redirect_back_without_errors()` | 요청이 시작된 페이지로 다시 리디렉션됨 [from](#redirecting-back) |
 
 <a name="header-and-download-assertions"></a>
 <!-- ### Header and download assertions -->
@@ -539,11 +557,18 @@ app.get("/invoices/1/download")
     .assert_download("invoice-1.pdf");
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `assert_header(name, value)`, `assert_header_contains(name, text)` | 헤더의 정확한 값 또는 부분 문자열 |
-| `assert_header_present(name)`, `assert_header_missing(name)` | 헤더의 존재 여부 |
-| `assert_download(name)` | 응답이 지정한 파일 이름으로 다운로드하는지 여부 |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | A header's exact value, or a substring of it |
+| `assert_header_present(name)`, `assert_header_missing(name)` | That a header is present, or absent |
+| `assert_download(name)` | That the response downloads a file with the given filename |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_header(name, value)`, `assert_header_contains(name, text)` | 헤더의 정확한 값 또는 그 값의 부분 문자열 |
+| `assert_header_present(name)`, `assert_header_missing(name)` | 헤더가 존재하거나 존재하지 않는지 |
+| `assert_download(name)` | 응답이 지정된 파일 이름으로 파일을 다운로드하는지 확인 |
 
 <a name="content-assertions"></a>
 <!-- ### Content assertions -->
@@ -562,11 +587,18 @@ app.get("/posts")
     .assert_see_html("<h1>Posts</h1>");
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `assert_see(text)`, `assert_dont_see(text)` | 일반 텍스트와 HTML 이스케이프한 텍스트 모두를 대상으로 본문 포함 여부 |
-| `assert_see_in_order(&[..])` | 본문에 각 문자열이 순서대로 포함되는지 여부 |
-| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 원시 HTML 마크업이 그대로 본문에 포함되는지 여부 |
+| `assert_see(text)`, `assert_dont_see(text)` | That the body contains the text (or doesn't), matching both plain and HTML-escaped text |
+| `assert_see_in_order(&[..])` | That the body contains each string in sequence |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | That the body contains the raw HTML markup verbatim (or doesn't) |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_see(text)`, `assert_dont_see(text)` | 일반 텍스트와 HTML 이스케이프된 텍스트를 모두 일치 대상으로 하여 본문에 해당 텍스트가 포함되어 있는지(또는 포함되어 있지 않은지) 확인 |
+| `assert_see_in_order(&[..])` | 본문에 각 문자열이 순서대로 포함되어 있는지 |
+| `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 본문에 원시 HTML 마크업이 그대로 포함되어 있는지(또는 포함되어 있지 않은지) |
 
 <a name="validation-assertions"></a>
 <!-- ### Validation assertions -->
@@ -589,11 +621,18 @@ app.post("/settings/password")
     .assert_invalid_in("password", &["password"]);
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `assert_invalid(&[..])`, `assert_valid(&[..])` | 나열한 필드에 유효성 검증 오류가 있는지 여부 |
-| `assert_invalid_messages(&[(field, text)])` | 각 필드의 오류 메시지가 지정 텍스트를 포함하는지 여부 |
-| `assert_invalid_in(form, &[..])` | [named form](validation.md#pages-with-several-forms)에서 지정 필드에 오류가 있는지 여부 |
+| `assert_invalid(&[..])`, `assert_valid(&[..])` | That the listed fields have validation errors, or have none |
+| `assert_invalid_messages(&[(field, text)])` | That each field has an error message containing the given text |
+| `assert_invalid_in(form, &[..])` | That the listed fields have errors in a [named form](validation.md#pages-with-several-forms) |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_invalid(&[..])`, `assert_valid(&[..])` | 나열된 필드에 유효성 검사 오류가 있거나 없는지 |
+| `assert_invalid_messages(&[(field, text)])` | 각 필드에 주어진 텍스트가 포함된 오류 메시지가 있는지 |
+| `assert_invalid_in(form, &[..])` | 나열된 필드에 [named form](validation.md#pages-with-several-forms) 내 오류가 있는지 확인 |
 
 <a name="inspecting-responses-directly"></a>
 <!-- ### Inspecting responses directly -->
@@ -617,11 +656,11 @@ println!("{}", response.text());
 <!-- ## Testing JSON APIs -->
 ## Testing JSON APIs
 
-<!-- `assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (such as `id`, `email`, or `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`. -->
-`assert_json`은 응답 JSON 루트에서 시작해 부분 일치를 검사합니다. 확인할 필드까지 구조를 맞추면 객체의 추가 키인 `id`, `email`, `meta`나 배열 끝의 추가 항목은 무시합니다. 배열 요소는 인덱스 `0`부터 순서대로 비교합니다.
+<!-- `assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (`id`, `email`, `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`. -->
+`assert_json`는 응답 JSON의 루트부터 부분 일치를 수행합니다. 관심 있는 필드까지 구조를 그대로 반영하면 Laravel은 객체의 추가 키(`id`, `email`, `meta`)와 배열 끝의 추가 항목을 무시합니다. 배열 요소는 인덱스 `0`부터 순서대로 비교됩니다.
 
 <!-- For example, if `/api/users` returns: -->
-예를 들어 `/api/users`가 다음 값을 반환한다고 가정하겠습니다.
+예를 들어, `/api/users`가 다음을 반환한다면:
 
 ```json
 {
@@ -653,11 +692,11 @@ async fn users_are_listed(app: Application) {
 }
 ```
 
-<!-- When the assertion fails, the failure message points directly to the first mismatched path, such as `data.1.name`. -->
-어설션이 실패하면 `data.1.name`처럼 처음 불일치한 경로를 오류 메시지가 바로 가리킵니다.
+<!-- When the assertion fails, the failure message points directly to the first mismatched path (for example, `data.1.name`). -->
+검증이 실패하면 실패 메시지가 처음으로 일치하지 않는 경로(예: `data.1.name`)를 직접 가리킵니다.
 
 <!-- To assert a single value using dot notation, call `assert_json_path`; to check an array's length, use `assert_json_count` or `assert_json_count_at`: -->
-점 표기법으로 값 하나를 검증하려면 `assert_json_path`, 배열 길이를 확인하려면 `assert_json_count`나 `assert_json_count_at`을 사용하세요.
+점 표기법으로 단일 값을 검증하려면 `assert_json_path`를 호출하고, 배열의 길이를 확인하려면 `assert_json_count` 또는 `assert_json_count_at`를 사용하세요:
 
 ```rust
 app.get("/api/users")
@@ -677,10 +716,10 @@ app.get("/api/users")
 ```
 
 <!-- When you want to match the entire JSON payload with no extra keys or elements, use `assert_exact_json`, or `assert_similar_json` to ignore array ordering. -->
-추가 키나 요소 없이 전체 JSON 페이로드를 일치시키려면 `assert_exact_json`을 사용하고, 배열 순서를 무시하려면 `assert_similar_json`을 사용하세요.
+추가 키나 요소 없이 전체 JSON 페이로드가 일치하는지 확인하려면 `assert_exact_json`를 사용하고, 배열 순서를 무시하려면 `assert_similar_json`를 사용하세요.
 
-<!-- Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (such as one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere: -->
-`assert_json`이 응답 루트에서 일치를 검사하는 데 비해 `assert_json_fragment`는 배열 안의 한 항목처럼 페이로드 어디에든 JSON 객체가 있는지 검증합니다. `assert_json_missing`은 어디에도 없는지 확인합니다.
+<!-- Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (like one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere: -->
+`assert_json`는 응답의 루트부터 일치 여부를 확인하는 반면, `assert_json_fragment`는 JSON 객체가 페이로드 내 어느 위치에든 존재하는지(예: 배열 안의 항목 하나) 검증하고, `assert_json_missing`는 해당 객체가 어느 위치에도 존재하지 않는지 검증합니다:
 
 ```rust
 app.get("/api/users")
@@ -737,15 +776,26 @@ app.get("/api/users").await.assert_json_matches(|json| {
 });
 ```
 
-| 메서드 | 검증 대상 |
+<!--
+| Method | Asserts |
 | --- | --- |
-| `has(path)`, `has_any(&[..])`, `missing(path)` | 경로에 값이 있는지, 여러 경로 중 하나에 있는지, 없는지 여부 |
-| `equals(path, value)` | 해당 경로의 값 |
-| `satisfies(path, check)` | 해당 경로의 값을 클로저 인수 타입으로 읽었을 때 검사를 통과하는지 여부 |
-| `contains(path, item)` | 목록 항목이나 객체 값이 `item`과 완전히 일치하는지 여부 |
-| `has_count(path, n)`, `has_count_in(path, range)` | 목록이나 객체의 항목 수 |
-| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | 경로의 값, 목록 첫 항목, 각 항목을 클로저로 검사 |
-| `etc()` | 검사 없이 클로저가 검증하지 않은 키를 허용 |
+| `has(path)`, `has_any(&[..])`, `missing(path)` | That a path has a value, that one of the paths does, or that it has none |
+| `equals(path, value)` | The value at a path |
+| `satisfies(path, check)` | That the value at a path passes your check, read as the closure's argument type |
+| `contains(path, item)` | That a list item or object value equals `item` in full |
+| `has_count(path, n)`, `has_count_in(path, range)` | How many items a list or object has |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | The value at a path, a list's first item, or each item, in a closure |
+| `etc()` | Nothing: it allows the keys the closure doesn't assert on |
+-->
+| 메서드 | 검증 내용 |
+| --- | --- |
+| `has(path)`, `has_any(&[..])`, `missing(path)` | 경로에 값이 있는지, 경로 중 하나에 값이 있는지, 또는 경로에 값이 없는지 |
+| `equals(path, value)` | 경로에 있는 값 |
+| `satisfies(path, check)` | 경로에 있는 값을 클로저의 인수 타입으로 읽었을 때 지정한 검사를 통과하는지 확인 |
+| `contains(path, item)` | 목록 항목 또는 객체 값이 `item`과 완전히 일치하는지 확인 |
+| `has_count(path, n)`, `has_count_in(path, range)` | 리스트나 객체의 항목 수 |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | 클로저에서 특정 경로의 값, 목록의 첫 번째 항목 또는 각 항목을 검증 |
+| `etc()` | 아무것도 검증하지 않음: 클로저가 검증하지 않는 키를 허용함 |
 
 <a name="testing-inertia-pages"></a>
 <!-- ## Testing Inertia pages -->
@@ -853,33 +903,33 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-<!-- Each test borrows a numbered copy of that database, such as `laravel_test_1`, that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases. -->
-각 테스트는 `laravel_test_1` 같은 번호가 붙은 데이터베이스 복사본을 빌립니다. 다른 실행 중인 테스트는 이를 사용하지 않으므로 병렬 실행이 가능합니다. Laravel은 PostgreSQL과 MySQL에서 복사본을 생성하므로 데이터베이스 사용자에게 생성 권한이 필요합니다.
+<!-- Each test borrows a numbered copy of that database (`laravel_test_1`, for example) that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases. -->
+각 테스트는 실행 중인 다른 테스트가 사용하지 않는, 번호가 붙은 데이터베이스 복사본(예: `laravel_test_1`)을 빌려 사용하므로 테스트가 병렬로 실행됩니다. Laravel은 PostgreSQL과 MySQL에 복사본을 생성하므로 데이터베이스 사용자에게 데이터베이스 생성 권한이 필요합니다.
 
-<!-- The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway, such as after editing a file that a migration reads, touch a source file before you run your tests: -->
-복사본은 테스트 실행 사이에 유지되므로 매번 마이그레이션을 기다리지 않습니다. 마이그레이션이나 스키마 파일을 포함한 애플리케이션 코드를 바꾸면 Laravel이 복사본을 다시 만듭니다. 테스트만 수정하면 다시 만들지 않습니다. 마이그레이션이 읽는 파일을 수정했을 때처럼 강제로 다시 만들려면 테스트 전에 소스 파일의 수정 시각을 갱신하세요.
+<!-- The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway (for example, after editing a file that a migration reads), touch a source file before you run your tests: -->
+복사본은 테스트 실행 사이에도 유지되므로 테스트가 매번 마이그레이션을 기다리지 않아도 됩니다. 마이그레이션이나 스키마 파일을 포함한 애플리케이션 코드를 변경하면 Laravel이 복사본을 다시 만듭니다. 테스트만 변경하면 다시 만들지 않습니다. 그래도 복사본을 다시 만들려면(예를 들어 마이그레이션이 읽는 파일을 수정한 경우) 테스트를 실행하기 전에 소스 파일에 touch 명령을 실행하세요:
 
 ```shell
 touch src/app.rs && cargo test
 ```
 
 <!-- Each test runs in a transaction that's never committed, so its changes disappear when the test ends. Keep these differences in mind: -->
-각 테스트는 커밋하지 않는 트랜잭션에서 실행되므로 종료하면 변경이 사라집니다. 다음 차이를 기억하세요.
+각 테스트는 커밋되지 않는 트랜잭션에서 실행되므로 테스트가 끝나면 변경 사항이 사라집니다. 다음 차이점을 염두에 두세요:
 
 <!--
-- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
-- Create tables in migrations, not in tests. On MySQL, a statement such as `CREATE TABLE` commits the transaction.
+- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones like `1`.
+- Create tables in migrations, not in tests. On MySQL, a statement like `CREATE TABLE` commits the transaction.
 - Rows that a test writes aren't visible to other processes, such as a queue worker you started yourself.
 -->
-- 롤백은 자동 증가 ID를 초기화하지 않으므로 테스트 간에도 계속 증가합니다. `1` 같은 고정값 대신 애플리케이션이 반환한 ID를 검증하세요.
-- 테이블은 테스트가 아닌 마이그레이션에서 만드세요. MySQL의 `CREATE TABLE` 같은 구문은 트랜잭션을 커밋합니다.
-- 테스트가 쓴 행은 직접 실행한 큐 워커 같은 다른 프로세스에서 볼 수 없습니다.
+- 자동 증가 ID는 롤백해도 초기화되지 않으므로 한 테스트에서 다음 테스트로 넘어가도 계속 증가합니다. `1` 같은 고정된 ID가 아니라 애플리케이션이 반환하는 ID를 검증하세요.
+- 테이블은 테스트가 아니라 마이그레이션에서 생성하세요. MySQL에서는 `CREATE TABLE` 같은 구문이 트랜잭션을 커밋합니다.
+- 테스트가 기록한 행은 직접 시작한 큐 워커와 같은 다른 프로세스에서 보이지 않습니다.
 
 <!-- If your application has hundreds of migrations, rebuilding the copies can take a while. To build them faster, [squash your migrations](migrations.md#squashing-migrations) into a schema file. Laravel loads the file into each copy, then runs only the migrations you've added since. -->
-마이그레이션이 수백 개라면 복사본 재생성에 시간이 걸릴 수 있습니다. [squash your migrations](migrations.md#squashing-migrations)에 따라 스키마 파일로 압축하면 더 빠릅니다. Laravel은 각 복사본에 파일을 불러온 뒤 그 이후 추가된 마이그레이션만 실행합니다.
+애플리케이션에 마이그레이션이 수백 개 있으면 복사본을 다시 만드는 데 시간이 걸릴 수 있습니다. 더 빠르게 만들려면 [squash your migrations](migrations.md#squashing-migrations)하여 스키마 파일로 합치세요. Laravel은 각 복사본에 이 파일을 로드한 다음, 그 이후에 추가한 마이그레이션만 실행합니다.
 
-<!-- To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (as in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md). -->
-필요한 행은 [Acting as a user](#acting-as-a-user)에서처럼 [`create!`](models.md#creating-models)나 [model factories](factories.md)로 생성하세요.
+<!-- To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (shown in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md). -->
+테스트에 필요한 행을 제공하려면 [`create!`](models.md#creating-models)([Acting as a user](#acting-as-a-user)에 예시가 나와 있습니다) 또는 [model factories](factories.md)을 사용하여 생성하세요.
 
 <a name="seeding-the-database"></a>
 <!-- ### Seeding the database -->
@@ -915,8 +965,8 @@ async fn the_archive_lists_every_post(app: Application) -> laravel::Result<()> {
 }
 ```
 
-<!-- When most of your tests need the same rows, such as your roles, seed each test database once instead. Call `seed_once` in `src/testing.rs`: -->
-역할 데이터처럼 대부분의 테스트가 같은 행을 필요로 한다면 테스트 데이터베이스마다 한 번씩 시드하세요. `src/testing.rs`에서 `seed_once`를 호출합니다.
+<!-- When most of your tests need the same rows (like your roles), seed each test database once instead. Call `seed_once` in `src/testing.rs`: -->
+대부분의 테스트에 동일한 행(예: 역할)이 필요하면 대신 각 테스트 데이터베이스를 한 번씩 시딩하세요. `src/testing.rs`에서 `seed_once`을 호출하세요:
 
 ```rust
 pub fn configure() -> ApplicationBuilder {
@@ -970,23 +1020,33 @@ async fn cancelling_an_import_fails_it(app: Application) {
 }
 ```
 
-| 어설션 | 검증 대상 |
+<!--
+| Assertion | Asserts |
 | --- | --- |
-| `assert_database_has(table, columns)` | 지정한 모든 컬럼 값을 가진 행의 존재 |
-| `assert_database_missing(table, columns)` | 지정한 모든 컬럼 값을 가진 행의 부재 |
-| `assert_database_count(table, count)` | 테이블의 행이 정확히 `count`개인지 여부 |
-| `assert_database_empty(table)` | 테이블에 행이 없는지 여부 |
-| `assert_model_exists(&model)` | 모델 테이블에 모델 키를 가진 행이 있는지 여부 |
-| `assert_model_missing(&model)` | 모델 테이블에 모델 키를 가진 행이 없는지 여부 |
+| `assert_database_has(table, columns)` | That a row has all the given column values |
+| `assert_database_missing(table, columns)` | That no row has all the given column values |
+| `assert_database_count(table, count)` | That the table has exactly `count` rows |
+| `assert_database_empty(table)` | That the table has no rows |
+| `assert_model_exists(&model)` | That the model's table has a row with the model's key |
+| `assert_model_missing(&model)` | That the model's table has no row with the model's key |
+-->
+| 검증 메서드 | 검증 내용 |
+| --- | --- |
+| `assert_database_has(table, columns)` | 지정된 모든 열 값을 가진 행이 있는지 확인 |
+| `assert_database_missing(table, columns)` | 주어진 열 값을 모두 가진 행이 없음을 확인 |
+| `assert_database_count(table, count)` | 테이블에 정확히 `count`개의 행이 있는지 확인 |
+| `assert_database_empty(table)` | 테이블에 행이 없음 |
+| `assert_model_exists(&model)` | 모델의 테이블에 모델의 키를 가진 행이 있는지 확인 |
+| `assert_model_missing(&model)` | 모델의 테이블에 모델의 키를 가진 행이 없는지 확인 |
 
 <!-- `null` matches SQL NULL, and numbers and booleans match however the database stores them. Write dates and times in the database's own text format: PostgreSQL writes a `timestamptz` as `2026-10-23 12:00:00+00`, and MySQL writes a `DATETIME` as `2026-10-23 12:00:00`. When `assert_database_has` fails, it shows the rows that came closest, in that format. -->
-`null`은 SQL NULL과 일치하며 숫자와 불리언은 데이터베이스 저장 방식과 관계없이 일치합니다. 날짜와 시각은 데이터베이스의 텍스트 형식으로 작성하세요. PostgreSQL은 `timestamptz`를 `2026-10-23 12:00:00+00`, MySQL은 `DATETIME`을 `2026-10-23 12:00:00`으로 씁니다. `assert_database_has`가 실패하면 그 형식으로 가장 비슷한 행을 표시합니다.
+`null`은 SQL NULL과 일치하며, 숫자와 불리언은 데이터베이스의 저장 방식에 관계없이 일치합니다. 날짜와 시간은 데이터베이스 고유의 텍스트 형식으로 작성하세요. PostgreSQL은 `timestamptz`을 `2026-10-23 12:00:00+00` 형식으로, MySQL은 `DATETIME`을 `2026-10-23 12:00:00` 형식으로 기록합니다. `assert_database_has`가 실패하면 가장 근접하게 일치한 행을 해당 형식으로 표시합니다.
 
-<!-- To read a connection other than the default, name it with `connection`, as in `app.assert_database_count("audits", 1).connection("reporting").await`. -->
-기본 연결 외의 연결을 읽으려면 `app.assert_database_count("audits", 1).connection("reporting").await`처럼 `connection`으로 이름을 지정하세요.
+<!-- To read a connection other than the default, name it with `connection`: `app.assert_database_count("audits", 1).connection("reporting").await`. -->
+기본 연결이 아닌 다른 연결에서 읽으려면 `connection`으로 연결 이름을 지정하세요: `app.assert_database_count("audits", 1).connection("reporting").await`.
 
 <!-- You can also query models directly inside a test and check their fields with standard assertions like `assert_eq!` and `assert!`, which is often cleaner when verifying enums, dates, or computed values: -->
-테스트 안에서 모델을 직접 조회하고 `assert_eq!`, `assert!` 같은 표준 어설션으로 필드를 검사할 수도 있습니다. 열거형, 날짜, 계산 값을 검증할 때 더 명료한 경우가 많습니다.
+테스트 안에서 모델을 직접 쿼리하고 `assert_eq!` 및 `assert!` 같은 표준 어설션으로 필드를 확인할 수도 있습니다. 열거형, 날짜 또는 계산된 값을 검증할 때는 이 방법이 더 깔끔한 경우가 많습니다:
 
 ```rust
 let import = Import::find_or_fail(import.id).await?;
@@ -999,11 +1059,11 @@ assert!(import.failed_at.is_some());
 <!-- ## Fakes -->
 ## Fakes
 
-<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (such as `let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
-테스트에서 실제 외부 API, 이메일 전송, 외부 프로세스를 사용하는 대신 Laravel의 내장 가짜로 호출을 가로채고 기록해 검증할 수 있습니다. 각 `fake()`는 해제할 때까지 활성 상태인 가드 핸들을 반환하므로 `let _ = ...`로 버리지 말고 `let mail = mail::fake();`처럼 변수에 바인딩하세요.
+<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
+테스트에서 외부 API를 호출하거나, 실제 이메일을 보내거나, 외부 프로세스를 실행하는 대신 사용할 수 있도록 Laravel은 호출을 가로채고 어설션에 사용할 수 있게 기록하는 내장 페이크를 제공합니다. 각 `fake()` 함수는 드롭될 때까지 활성 상태를 유지하는 가드 핸들을 반환하므로, `let _ = ...`로 버리지 말고 변수에 바인딩하세요(`let mail = mail::fake();`).
 
 <!-- Check out each subsystem's testing guide for its fake and assertion API: -->
-각 하위 시스템의 가짜와 어설션 API는 해당 테스트 가이드를 참고하세요.
+각 하위 시스템의 페이크 및 어설션 API는 해당 시스템의 테스트 가이드를 확인하세요:
 
 <!--
 - [Broadcasting](broadcasting.md#testing) (`broadcast::fake`)
@@ -1108,10 +1168,10 @@ async fn checkout_charges_the_customer(app: Application) {
 ```
 
 <!-- Be sure to swap the service before sending any requests that resolve it. -->
-서비스를 해결하는 요청을 보내기 전에 반드시 교체하세요.
+서비스를 리졸브하는 요청을 보내기 전에 반드시 해당 서비스를 교체하세요.
 
-<!-- When your handlers take a [trait contract](container.md#trait-contracts), such as `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
-핸들러가 `Inject<dyn Geocoder>` 같은 [trait contract](container.md#trait-contracts)를 받으면 가짜는 그 트레이트를 구현한 별도 작은 구조체로 만들 수 있습니다. 검증용 `Arc`를 보관하고 `swap_as`로 교체하세요. 다음 가짜 지오코더는 고정 좌표를 반환하고 요청받은 주소를 기록하므로 테스트는 실제 지오코딩 서비스를 호출하지 않습니다.
+<!-- When your handlers take a [trait contract](container.md#trait-contracts) like `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service: -->
+핸들러가 `Inject<dyn Geocoder>` 같은 [trait contract](container.md#trait-contracts)을 받는 경우, 해당 트레이트를 구현하는 작은 별도의 구조체를 페이크로 사용할 수 있습니다. 어설션에 사용할 수 있도록 이 페이크의 `Arc`을 직접 보관하고, `swap_as`으로 교체하세요. 이 페이크 지오코더는 고정된 좌표를 반환하고 요청받은 각 주소를 기록하므로, 테스트에서는 실제 지오코딩 서비스를 전혀 호출하지 않습니다:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -1168,22 +1228,22 @@ async fn invitations_expire_after_a_day(app: Application) {
 }
 ```
 
-<!-- `travel` takes a span in any unit, such as `25.hours()` or `1.month()`. After it travels, the application's time stands still until you call `travel_back`. You may also call these methods: -->
-`travel`은 `25.hours()`나 `1.month()`처럼 임의 단위의 기간을 받습니다. 이동 후에는 `travel_back`을 호출할 때까지 애플리케이션 시간이 정지합니다. 다음 메서드도 사용할 수 있습니다.
+<!-- `travel` takes a span in any unit (`25.hours()` or `1.month()`, for example). After it travels, the application's time stands still until you call `travel_back`. You may also call these methods: -->
+`travel`은 임의의 단위로 표현된 시간 간격을 받습니다(예: `25.hours()` 또는 `1.month()`). 시간을 이동한 후에는 `travel_back`을 호출할 때까지 애플리케이션의 시간이 멈춰 있습니다. 다음 메서드도 호출할 수 있습니다:
 
 <!--
-- `travel_to(time)` travels to a time, such as a `ZonedDateTime` or a `Timestamp`.
+- `travel_to(time)` travels to a specific time, like a `ZonedDateTime` or a `Timestamp`.
 - `freeze_time()` stops time where it is.
 - `freeze_second()` stops time at the start of the current second, so a time your test compares with one the database stored to the second matches exactly.
 - `travel_back()` returns to the present.
 -->
-- `travel_to(time)`은 `ZonedDateTime`이나 `Timestamp` 같은 시점으로 이동합니다.
-- `freeze_time()`은 현재 시각에서 시간을 멈춥니다.
-- `freeze_second()`는 현재 초의 시작에서 시간을 멈춰 테스트의 시각과 데이터베이스에 초 단위로 저장한 시각이 정확히 일치하도록 합니다.
-- `travel_back()`은 현재로 돌아갑니다.
+- `travel_to(time)`는 `ZonedDateTime` 또는 `Timestamp`와 같은 특정 시각으로 이동합니다.
+- `freeze_time()`는 현재 시각에서 시간을 멈춥니다.
+- `freeze_second()`는 현재 초의 시작 지점에서 시간을 멈추므로, 테스트에서 비교하는 시각이 데이터베이스에 초 단위로 저장된 시각과 정확히 일치합니다.
+- `travel_back()`는 현재로 돌아옵니다.
 
 <!-- Each test application maintains an isolated clock, so concurrent tests never shift each other's time. Read the current time with [`laravel::now()`](time.md#the-current-time) rather than `ZonedDateTime::now()` or `SystemTime::now()` so tests can control it. -->
-각 테스트 애플리케이션은 격리된 시계를 유지하므로 동시 테스트가 서로의 시간을 바꾸지 않습니다. 테스트에서 제어할 수 있도록 `ZonedDateTime::now()`나 `SystemTime::now()` 대신 [`laravel::now()`](time.md#the-current-time)로 현재 시각을 읽으세요.
+각 테스트 애플리케이션은 독립된 시계를 유지하므로, 동시에 실행되는 테스트가 서로의 시간을 바꾸는 일은 없습니다. 테스트에서 시간을 제어할 수 있도록 `ZonedDateTime::now()`이나 `SystemTime::now()` 대신 [`laravel::now()`](time.md#the-current-time)로 현재 시각을 읽으세요.
 
 <a name="testing-without-requests"></a>
 <!-- ## Testing without requests -->
@@ -1222,8 +1282,8 @@ async fn newsletters_can_be_sent(app: Application) {
 }
 ```
 
-<!-- Status messages such as `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`. -->
-`console.success` 같은 상태 메시지는 stderr에 기록되므로 `assert_error_output_contains`로 검증하세요. `line`과 테이블의 stdout 출력은 `assert_output_contains`로 확인하세요. 출력이 없는지는 `assert_output_missing`, `assert_error_output_missing`, `assert_no_output`으로 검증할 수 있습니다.
+<!-- Status messages like `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`. -->
+`console.success`와 같은 상태 메시지는 stderr에 기록되므로 `assert_error_output_contains`로 검증하세요. stdout 출력(`line`와 표에서 생성되는 출력)은 `assert_output_contains`로 검증하세요. `assert_output_missing`, `assert_error_output_missing`, `assert_no_output`로 출력이 없다는 것도 단언할 수 있습니다.
 
 <!-- To simulate interactive user input, chain `expects_question`, `expects_confirmation`, or other `expects_` helpers before awaiting the command. To learn more, check out [Testing commands](console.md#testing-commands) in the console guide. -->
-대화형 사용자 입력을 재현하려면 명령어를 기다리기 전에 `expects_question`, `expects_confirmation` 등 `expects_` 헬퍼를 연결하세요. 자세한 내용은 콘솔 가이드의 [Testing commands](console.md#testing-commands)를 참고하세요.
+대화형 사용자 입력을 시뮬레이션하려면 명령을 await하기 전에 `expects_question`, `expects_confirmation` 또는 다른 `expects_` 헬퍼를 체이닝하세요. 자세한 내용은 콘솔 가이드의 [Testing commands](console.md#testing-commands)를 참고하세요.

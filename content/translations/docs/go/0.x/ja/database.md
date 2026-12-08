@@ -82,11 +82,18 @@ func Options() laravel.Options {
 }
 ```
 
-| パッケージ | ドライバ | データベース |
+<!--
+| Package | Driver | Databases |
 | --- | --- | --- |
 | `db/postgres` | `postgres.Driver` | PostgreSQL |
-| `db/mysql` | `mysql.Driver` | MySQLとMariaDB |
+| `db/mysql` | `mysql.Driver` | MySQL and MariaDB |
 | `db/sqlite` | `sqlite.Driver` | SQLite |
+-->
+| パッケージ | ドライバー | データベース |
+| --- | --- | --- |
+| `db/postgres` | `postgres.Driver` | ポストグレスキューエル |
+| `db/mysql` | `mysql.Driver` | MySQL および MariaDB |
+| `db/sqlite` | `sqlite.Driver` | エスキューライト |
 
 <!-- If `DATABASE_URL` uses a scheme that no driver in the list handles, your application stops when it starts, and the error names the driver to add. -->
 `DATABASE_URL`のスキームを処理するドライバが一覧にない場合、アプリケーションは起動時に停止し、エラーに追加すべきドライバの名前が表示されます。
@@ -102,8 +109,8 @@ SQLiteは、別のサーバーを起動せずにデータベース全体を1つ�
 DATABASE_URL=sqlite:storage/database.sqlite
 ```
 
-<!-- The path is relative to your application's [base path](configuration.md#the-base-path), and a URL such as `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do. -->
-パスはアプリケーションの[base path](configuration.md#the-base-path)からの相対パスであり、`sqlite:///var/data/app.sqlite`のようなURLは絶対パスを表します。ディレクトリが存在すれば、Laravelは最初の使用時にファイルを作成します。また、外部キー制約を有効にして、SQLiteでもほかのデータベースと同様に制約を適用します。
+<!-- The path is relative to your application's [base path](configuration.md#the-base-path), and a URL like `sqlite:///var/data/app.sqlite` holds an absolute path. Laravel creates the file on first use, provided its directory already exists, and turns on foreign key constraints so SQLite enforces them as the other databases do. -->
+パスはアプリケーションの [base path](configuration.md#the-base-path) からの相対パスで、`sqlite:///var/data/app.sqlite` のような URL には絶対パスが含まれます。Laravel は、ディレクトリがすでに存在する場合、初回使用時にファイルを作成し、外部キー制約を有効にして、SQLite でも他のデータベースと同様に制約が適用されるようにします。
 
 <a name="defining-more-connections"></a>
 <!-- ### Defining more connections -->
@@ -128,11 +135,11 @@ func configure(cfg *config.Config, env *config.Env) {
 }
 ```
 
-<!-- A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty, such as when the variable isn't set on your machine, each query on the connection fails with an error that says so. -->
-名前付き接続は`Options.Drivers`のドライバを使うため、各URLスキームのドライバを列挙してください。マシンで変数が未設定の場合など、接続URLが空の場合、その接続のすべてのクエリは、そのことを示すエラーで失敗します。
+<!-- A named connection uses the drivers in `Options.Drivers`, so list the driver for each URL's scheme. If a connection's URL is empty (for example, when the variable isn't set on your machine), each query on the connection fails with an error that says so. -->
+名前付き接続は `Options.Drivers` のドライバーを使用するため、各 URL のスキームに対応するドライバーを列挙してください。接続の URL が空の場合（たとえば、マシン上で変数が設定されていない場合）、その接続での各クエリは、その旨を示すエラーで失敗します。
 
-<!-- Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL`, such as to switch between a local SQLite file and PostgreSQL: -->
-名前付き接続を定義すると、`DB_CONNECTION`でその1つを`DATABASE_URL`に代わるデフォルトデータベースに指定できます。たとえば、ローカルのSQLiteファイルとPostgreSQLを切り替えられます。
+<!-- Once your application defines named connections, `DB_CONNECTION` may make one of them the default database in place of `DATABASE_URL` to switch between a local SQLite file and PostgreSQL: -->
+アプリケーションで名前付き接続を定義すると、`DB_CONNECTION` によって `DATABASE_URL` の代わりにそのいずれかをデフォルトのデータベースにして、ローカルの SQLite ファイルと PostgreSQL を切り替えられます。
 
 ```ini
 DB_CONNECTION=sqlite
@@ -146,10 +153,10 @@ DB_MAX_CONNECTIONS=25
 ```
 
 <!-- For named connections, set the `MaxConnections` field of `config.Connection`, as `reporting` does above. Laravel opens connections lazily on the first query, so an unreachable database does not prevent your application from starting. -->
-名前付き接続では、上記の`reporting`のように、`config.Connection`の`MaxConnections`フィールドを設定してください。Laravelは最初のクエリで遅延して接続を開くため、データベースに到達できなくても、アプリケーションの起動は妨げられません。
+名前付き接続では、上記の `reporting` と同様に、`config.Connection` の `MaxConnections` フィールドを設定してください。Laravel は最初のクエリ時に接続を遅延して開くため、データベースに到達できなくてもアプリケーションの起動は妨げられません。
 
-<!-- If every new pooled connection needs session settings, such as a PostgreSQL `search_path` or a SQLite `PRAGMA`, list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`: -->
-プールの新しい接続すべてに、PostgreSQLの`search_path`やSQLiteの`PRAGMA`などのセッション設定が必要な場合、`cfg.Database.Init`、または名前付き`config.Connection`の`Init`に、それらの文を列挙してください。
+<!-- If every new pooled connection needs session settings (like a PostgreSQL `search_path` or a SQLite `PRAGMA`), list those statements in `Init` on `cfg.Database.Init` or a named `config.Connection`: -->
+プール内の新しい接続すべてにセッション設定（PostgreSQL の `search_path` や SQLite の `PRAGMA` など）が必要な場合は、`cfg.Database.Init` または名前付きの `config.Connection` の `Init` に、それらのステートメントを列挙してください。
 
 ```go
 func configure(cfg *config.Config, env *config.Env) {
@@ -158,10 +165,14 @@ func configure(cfg *config.Config, env *config.Env) {
 ```
 
 <!-- To run a query on a named connection, see [Using more than one database](#using-more-than-one-database). -->
-名前付き接続でクエリを実行するには、[Using more than one database](#using-more-than-one-database)を参照してください。
+名前付き接続でクエリを実行するには、[Using more than one database](#using-more-than-one-database) を参照してください。
 
+<!--
 > [!NOTE]
-> [`RefreshDatabase`](#testing)は`DATABASE_URL`に基づいてテストデータベースに名前を付けるため、テストでは`DB_CONNECTION`を無視します。別のデータベースでテストするには、`DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`のように、その実行時の`DATABASE_URL`を設定してください。
+> Tests ignore `DB_CONNECTION`, because [`RefreshDatabase`](#testing) names its test database after `DATABASE_URL`. To run your tests on another database, set `DATABASE_URL` for that run (for example, `DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`).
+-->
+> [!NOTE]
+> [`RefreshDatabase`](#testing) は `DATABASE_URL` に基づいてテスト用データベースに名前を付けるため、テストでは `DB_CONNECTION` が無視されます。別のデータベースでテストを実行するには、その実行時に `DATABASE_URL` を設定してください（例：`DATABASE_URL=mysql://root@127.0.0.1/laravel go test ./...`）。
 
 <a name="time-precision"></a>
 <!-- ### Time precision -->
@@ -192,8 +203,12 @@ cfg.Database.Connections = map[string]config.Connection{
 <!-- When customizing a column with `.Precision(n)` in a migration, give it at least the connection's precision. A column with less precision than its connection causes the database to round incoming values instead of truncating them, while a column with higher precision still only receives values truncated to the connection's precision. -->
 マイグレーションで`.Precision(n)`を使ってカラムを調整する場合、少なくとも接続と同じ精度を指定してください。カラムの精度が接続より低いと、データベースは入力値を切り捨てずに丸めます。精度が高いカラムでも、接続の精度に切り捨てられた値しか受け取りません。
 
+<!--
 > [!NOTE]
-> マイグレーションを実行済みのアプリケーションで`DB_TIME_PRECISION`を変更した場合、`.Precision(n).Change()`で既存の時刻カラムを更新する新しいマイグレーションを作成してください。
+> If you change `DB_TIME_PRECISION` in an application that has already run migrations, write a new migration to update your existing time columns with `.Precision(n).Change()`.
+-->
+> [!NOTE]
+> すでにマイグレーションを実行したアプリケーションで `DB_TIME_PRECISION` を変更する場合は、`.Precision(n).Change()` を使用して既存の時刻カラムを更新する新しいマイグレーションを作成してください。
 
 <a name="driver-options"></a>
 <!-- ### Driver options -->
@@ -210,8 +225,8 @@ DATABASE_URL=postgres://app:secret@db.internal/app?sslmode=require
 DATABASE_URL=mysql://app:secret@db.internal/app?tls=true
 ```
 
-<!-- PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), such as `tls` and `timeout`. If your password contains characters such as `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`. -->
-PostgreSQLは、`sslmode`や`connect_timeout`など、`psql`ツールと同じパラメータを受け取ります。MySQLとMariaDBは、`tls`や`timeout`などの[options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters)を受け取ります。パスワードに`@`、`/`、`:`などの文字がある場合、URLではパーセントエンコードしてください。たとえば、`p@ss`は`p%40ss`になります。
+<!-- PostgreSQL takes the same parameters as its `psql` tool, such as `sslmode` and `connect_timeout`. MySQL and MariaDB take the [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters), including `tls` and `timeout`. If your password contains characters like `@`, `/`, or `:`, percent-encode it in the URL, so `p@ss` becomes `p%40ss`. -->
+PostgreSQL は、`sslmode` や `connect_timeout` など、`psql` ツールと同じパラメータを受け付けます。MySQL と MariaDB は、`tls` と `timeout` を含む [options of Go's MySQL driver](https://github.com/go-sql-driver/mysql#parameters) を受け付けます。パスワードに `@`、`/`、`:` などの文字が含まれる場合は、URL 内でパーセントエンコードしてください。これにより、`p@ss` は `p%40ss` になります。
 
 <a name="running-queries"></a>
 <!-- ## Running queries -->
@@ -298,8 +313,8 @@ func Verified(ctx context.Context) ([]models.User, error) {
 }
 ```
 
-<!-- When a query selects a single column, such as each user's email address or a count, each row scans into a plain value instead: -->
-ユーザーのメールアドレスや件数など、1つのカラムを選択するクエリでは、各行は単純な値にスキャンされます。
+<!-- When a query selects a single column (like each user's email address or a count), each row scans into a plain value instead: -->
+クエリが単一のカラム（各ユーザーのメールアドレスや件数など）を選択する場合、各行は代わりに単純な値にスキャンされます：
 
 ```go
 emails, err := db.Select[string](ctx, "select email from users where name like ?", "T%")
@@ -307,11 +322,11 @@ emails, err := db.Select[string](ctx, "select email from users where name like ?
 count, err := db.SelectOne[int64](ctx, "select count(*) from users")
 ```
 
-<!-- When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, such as in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.) -->
-一致する行がない場合、`Select`は空のスライスを返し、`SelectOne`は[Handling errors](#handling-errors)で説明するように、`404`で応答する`*db.NotFoundError`を返します。（リフレクション用のヘルパなど、既存のポインタにスキャンする必要がある場合、`db.SelectInto`と`db.SelectOneInto`は格納先のポインタを受け取ります。）
+<!-- When no row matches, `Select` returns an empty slice, and `SelectOne` returns a `*db.NotFoundError`, which responds with a `404`, as [Handling errors](#handling-errors) describes. (When you need to scan into an existing pointer, for example in reflection helpers, `db.SelectInto` and `db.SelectOneInto` take a pointer destination.) -->
+一致する行がない場合、`Select` は空のスライスを返し、`SelectOne` は `*db.NotFoundError` を返します。これは、[Handling errors](#handling-errors) で説明されているとおり、`404` で応答します。（リフレクション用のヘルパーなどで既存のポインタにスキャンする必要がある場合、`db.SelectInto` と `db.SelectOneInto` は格納先としてポインタを受け取ります。）
 
-<!-- When calling a stored procedure on MySQL or MariaDB that returns multiple result sets, such as a customer's details and then their orders, use `db.SelectSets`. It scans each result set into the slice at the same position in its list: -->
-MySQLやMariaDBで、顧客情報とその注文など、複数の結果セットを返すストアドプロシージャを呼ぶ場合は、`db.SelectSets`を使ってください。各結果セットを、リスト内の同じ位置にあるスライスにスキャンします。
+<!-- When calling a stored procedure on MySQL or MariaDB that returns multiple result sets (for example, a customer's details and then their orders), use `db.SelectSets`. It scans each result set into the slice at the same position in its list: -->
+MySQL または MariaDB で、複数の結果セット（顧客の詳細と、それに続くその顧客の注文など）を返すストアドプロシージャを呼び出す場合は、`db.SelectSets` を使用します。各結果セットは、リスト内の同じ位置にあるスライスにスキャンされます：
 
 ```go
 var users []models.User
@@ -341,11 +356,11 @@ if err != nil {
 updated, err := result.RowsAffected()
 ```
 
-<!-- Run statements that return nothing, such as `drop table`, with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids). -->
-`drop table`のように何も返さない文も、`Exec`で実行してください。新しい行のIDを取得するには、[Returning inserted IDs](#returning-inserted-ids)を参照してください。
+<!-- Run statements that return nothing (like `drop table`) with `Exec` too. To get the new row's ID back, see [Returning inserted IDs](#returning-inserted-ids). -->
+何も返さないステートメント（`drop table` など）も、`Exec` で実行します。新しい行の ID を取得するには、[Returning inserted IDs](#returning-inserted-ids) を参照してください。
 
 <!-- To run multiple statements separated by semicolons without preparing them or binding values, use `db.Unprepared`: -->
-セミコロンで区切った複数の文を、プリペアや値のバインドなしで実行するには、`db.Unprepared`を使ってください。
+セミコロンで区切られた複数のステートメントを、プリペアや値のバインドを行わずに実行するには、`db.Unprepared` を使用します：
 
 ```go
 _, err := db.Unprepared(ctx, `
@@ -354,8 +369,12 @@ _, err := db.Unprepared(ctx, `
 `)
 ```
 
+<!--
 > [!WARNING]
-> ユーザー入力を`db.Unprepared`に直接埋め込まないでください。パラメータをバインドせずにSQLをそのまま送信します。
+> Never interpolate user input into `db.Unprepared`. It sends the SQL directly without parameter binding.
+-->
+> [!WARNING]
+> ユーザー入力を `db.Unprepared` に埋め込むことは絶対に避けてください。これはパラメータのバインドを行わずに SQL を直接送信します。
 
 <a name="binding-values"></a>
 <!-- ### Binding values -->
@@ -370,8 +389,8 @@ var nickname *string // nil, so the column becomes NULL
 _, err := db.Exec(ctx, "update users set nickname = ? where id = ?", nickname, 42)
 ```
 
-<!-- To match against a list, such as the users who have any of several roles, wrap the slice in `db.In`. It binds one value per item in place of its `?`: -->
-複数のロールのいずれかを持つユーザーを探すなど、リストと照合するには、スライスを`db.In`でラップしてください。その`?`の位置で、各項目を1つの値としてバインドします。
+<!-- To match against a list (for example, the users who have any of several roles), wrap the slice in `db.In`. It binds one value per item in place of its `?`: -->
+リストに対して照合するには（たとえば、複数のロールのいずれかを持つユーザーを探す場合）、スライスを `db.In` でラップします。対応する `?` の位置に、項目ごとに 1 つの値をバインドします：
 
 ```go
 roles := []string{"admin", "editor"}
@@ -386,8 +405,8 @@ users, err := db.Select[models.User](ctx, "select * from users where role in (?)
 <!-- #### Inserting many rows -->
 #### Inserting many rows
 
-<!-- To insert a slice in one statement, such as a list of users you're importing, pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`: -->
-インポートするユーザー一覧など、スライスを1つの文で挿入するには、`values`の後に`db.Rows`で渡してください。`db.Rows`は、項目ごとに括弧で囲んだ行を1つ生成し、指定した順序でカラムを含めます。各項目には、[Mapping rows to structs](#mapping-rows-to-structs)で説明する方法でフィールドをカラムに対応付ける構造体、または`db.Values`を使います。
+<!-- To insert a slice in one statement (like a list of users you're importing), pass it with `db.Rows` after `values`. `db.Rows` writes one parenthesized row per item, holding the columns you name in that order. Each item is either a struct, whose fields map to columns as [Mapping rows to structs](#mapping-rows-to-structs) describes, or a `db.Values`: -->
+スライス（インポートするユーザーのリストなど）を1つのステートメントで挿入するには、`values`の後に`db.Rows`で渡します。`db.Rows`は各項目につき括弧で囲まれた行を1つ書き込み、指定した順序でカラムを含めます。各項目は、[Mapping rows to structs](#mapping-rows-to-structs)の説明に従ってフィールドがカラムに対応する構造体、または`db.Values`のいずれかです:
 
 ```go
 type NewUser struct {
@@ -452,8 +471,8 @@ type Post struct {
 <!-- ### Returning inserted IDs -->
 ### Returning inserted IDs
 
-<!-- After an insert, you'll often need the new row's ID, such as to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`: -->
-挿入後、その行を表示するページへリダイレクトする場合など、新しい行のIDが必要になることがよくあります。クエリビルダの[`InsertGetID`](queries.md#inserts)は、すべてのデータベースでIDを返します。PostgreSQL、SQLite、MariaDBで生のSQLを使う場合は、`returning`句を記述し、`SelectOne`でIDを読み取ってください。
+<!-- After an insert, you'll often need the new row's ID to redirect to the page that shows it. The query builder's [`InsertGetID`](queries.md#inserts) returns it on every database. In raw SQL on PostgreSQL, SQLite, and MariaDB, write a `returning` clause and read the ID with `SelectOne`: -->
+挿入後、その行を表示するページにリダイレクトするために、新しい行のIDが必要になることがよくあります。クエリビルダーの[`InsertGetID`](queries.md#inserts)は、すべてのデータベースでそのIDを返します。PostgreSQL、SQLite、MariaDBで生のSQLを使う場合は、`returning`句を記述し、`SelectOne`でIDを読み取ります:
 
 ```go
 id, err := db.SelectOne[int64](ctx, "insert into users (name) values (?) returning id", "Taylor")
@@ -509,11 +528,11 @@ user, err := db.SelectOne[User](ctx, "select id, roles, preferences from users w
 theme := user.Preferences.V.Theme
 ```
 
-<!-- Declare a nullable column's field as a pointer, such as `*db.JSON[Preferences]`, which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds, such as `"roles": ["admin", "billing"]`, rather than as an object with a `V` key. To filter by a key inside the document, such as every user whose theme is dark, check out the query builder's section on [JSON columns](queries.md#json-columns). -->
-NULLを許容するカラムのフィールドは、`*db.JSON[Preferences]`のようにポインタとして宣言してください。`NULL`の場合は`nil`になります。ユーザーをJSONとして返すとき、`db.JSON`フィールドは、`V`キーを持つオブジェクトではなく、`"roles": ["admin", "billing"]`のように保持している値としてエンコードされます。ダークテーマのユーザー全員など、ドキュメント内のキーで絞り込むには、クエリビルダの[JSON columns](queries.md#json-columns)を参照してください。
+<!-- Declare a nullable column's field as a pointer (`*db.JSON[Preferences]`), which is `nil` for `NULL`. When you return the user as JSON, a `db.JSON` field encodes as the value it holds (`"roles": ["admin", "billing"]`), rather than as an object with a `V` key. To filter by a key inside the document (for example, every user whose theme is dark), check out the query builder's section on [JSON columns](queries.md#json-columns). -->
+NULLを許容するカラムのフィールドは、ポインター（`*db.JSON[Preferences]`）として宣言します。`NULL`の場合は`nil`になります。ユーザーをJSONとして返すと、`db.JSON`フィールドは`V`キーを持つオブジェクトではなく、保持している値（`"roles": ["admin", "billing"]`）としてエンコードされます。ドキュメント内のキーで絞り込むには（たとえば、テーマがダークのユーザーをすべて取得する場合）、クエリビルダーの[JSON columns](queries.md#json-columns)のセクションを参照してください。
 
-<!-- For custom conversions, such as a brand color stored as text like `#ff2d20`, give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces: -->
-`#ff2d20`のようなテキストで保存するブランドカラーなど、独自の変換が必要な場合は、書き込む値を返す`Value`メソッドと、カラムを読み戻す`Scan`メソッドを型に実装してください。これらは標準ライブラリの`driver.Valuer`と`sql.Scanner`インターフェースです。
+<!-- For custom conversions (for example, a brand color stored as text like `#ff2d20`), give your type a `Value` method, which returns what to write, and a `Scan` method, which reads the column back. These are the standard library's `driver.Valuer` and `sql.Scanner` interfaces: -->
+独自の変換（たとえば、`#ff2d20`のようなテキストとして保存するブランドカラー）を行うには、書き込む内容を返す`Value`メソッドと、カラムを読み戻す`Scan`メソッドを型に実装します。これらは標準ライブラリの`driver.Valuer`と`sql.Scanner`インターフェースです:
 
 ```go
 import (
@@ -553,8 +572,8 @@ func (c *Color) Scan(src any) error {
 <!-- ### Enums, UUIDs, and IP addresses -->
 ### Enums, UUIDs, and IP addresses
 
-<!-- To store one of a few fixed values, such as a post's status, declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own: -->
-投稿の状態など、少数の固定値のいずれかを保存するには、各値の定数を持つ文字列型を宣言してください。文字列型は、保持する文字列としてバインドやスキャンが行われるため、独自のメソッドは不要です。
+<!-- To store one of a few fixed values (like a post's status), declare a string type with a constant for each value. A string type binds and scans as the string it holds, so it needs no methods of its own: -->
+いくつかの固定値のいずれか（投稿のステータスなど）を保存するには、文字列型を宣言し、各値に対応する定数を定義します。文字列型は、保持している文字列としてバインドおよびスキャンされるため、独自のメソッドは必要ありません:
 
 ```go
 type Status string
@@ -567,8 +586,8 @@ const (
 _, err := db.Exec(ctx, "update posts set status = ? where id = ?", Published, 42)
 ```
 
-<!-- For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text, such as `203.0.113.7`, and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text: -->
-UUIDには標準ライブラリの`uuid.UUID`を、IPアドレスには`netip.Addr`を使ってください。Laravelは、すべてのデータベースで各値を`203.0.113.7`のようなテキストとして書き込み、その型に読み戻します。スキーマビルダの[`UUID` and `IPAddress` columns](schema.md#column-types)が、そのテキストを保持します。
+<!-- For UUIDs, use the standard library's `uuid.UUID`, and for IP addresses, `netip.Addr`. Laravel writes each one as text (`203.0.113.7`) and reads the text back into the type, on every database. The schema builder's [`UUID` and `IPAddress` columns](schema.md#column-types) hold that text: -->
+UUIDには標準ライブラリの`uuid.UUID`を、IPアドレスには`netip.Addr`を使用します。Laravelは、すべてのデータベースでそれぞれをテキスト（`203.0.113.7`）として書き込み、そのテキストを元の型に読み戻します。スキーマビルダーの[`UUID` and `IPAddress` columns](schema.md#column-types)は、そのテキストを保持します:
 
 ```go
 import (
@@ -589,15 +608,15 @@ func RecordLogin(ctx context.Context, userID int64, ip netip.Addr) error {
 }
 ```
 
-<!-- Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field, such as `*netip.Addr`. -->
-`MarshalText`と`UnmarshalText`の両方を持つ独自の型も、テキストとして読み書きします。ただし、文字列、数値、boolである場合や、`Value`と`Scan`メソッドを持つ場合は除きます。`UnmarshalText`が拒否する値を読み取ると、エラーを返します。NULLを許容するカラムには、`*netip.Addr`のようなポインタフィールドが必要です。
+<!-- Any type of your own with both a `MarshalText` and an `UnmarshalText` method writes and reads as text too, unless it's a string, a number, or a bool, or it has `Value` and `Scan` methods. Reading a value that `UnmarshalText` refuses returns an error. A nullable column needs a pointer field (`*netip.Addr`). -->
+`MarshalText`メソッドと`UnmarshalText`メソッドの両方を持つ独自の型も、文字列、数値、boolのいずれかである場合、または`Value`メソッドと`Scan`メソッドを持つ場合を除き、テキストとして読み書きされます。`UnmarshalText`が受け付けない値を読み取ると、エラーが返されます。NULLを許容するカラムには、ポインターフィールド（`*netip.Addr`）が必要です。
 
 <a name="dates-times-and-decimals"></a>
 <!-- ### Dates, times, and decimals -->
 ### Dates, times, and decimals
 
-<!-- Store moments, such as when an order was paid, as `time.Time`, and calendar dates with no time of day, such as the day an order ships, as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field, such as `*time.Time`: -->
-注文の支払い時刻などの瞬間は`time.Time`で保存し、発送日など、時刻を持たないカレンダー上の日付は[`date.Date`](time.md#calendar-dates)で保存してください。NULLを許容するカラムには、`*time.Time`のようなポインタフィールドが必要です。
+<!-- Store moments (like when an order was paid) as `time.Time`, and calendar dates with no time of day (like the day an order ships) as [`date.Date`](time.md#calendar-dates). A nullable column needs a pointer field (`*time.Time`): -->
+ある瞬間（注文の支払いが行われた日時など）は`time.Time`として、時刻を含まない暦上の日付（注文の発送日など）は[`date.Date`](time.md#calendar-dates)として保存します。NULLを許容するカラムには、ポインターフィールド（`*time.Time`）が必要です:
 
 ```go
 import (
@@ -624,10 +643,16 @@ func MarkPaid(ctx context.Context, id int64) (Order, error) {
 }
 ```
 
-| Goの型 | 保持する値 | PostgreSQL | MySQL | SQLite |
+<!--
+| Go type | What it holds | PostgreSQL | MySQL | SQLite |
 | --- | --- | --- | --- | --- |
-| `date.Date` | カレンダー上の日付 | `date` | `DATE` | テキスト |
-| `time.Time` | ある瞬間 | `timestamptz`または`timestamp` | `TIMESTAMP`または`DATETIME` | テキスト |
+| `date.Date` | A calendar date | `date` | `DATE` | Text |
+| `time.Time` | A moment | `timestamptz` or `timestamp` | `TIMESTAMP` or `DATETIME` | Text |
+-->
+| Goの型 | 格納する値 | PostgreSQL | MySQL | SQLite |
+| --- | --- | --- | --- | --- |
+| `date.Date` | 暦日 | `date` | `DATE` | テキスト |
+| `time.Time` | ある時点 | `timestamptz` または `timestamp` | `TIMESTAMP` または `DATETIME` | テキスト |
 
 <!-- Laravel writes every `time.Time` in UTC, whatever its location, and reads times back in UTC, so a `time.Time` field reads the schema builder's `Timestamps()` columns on every database, even though some of those columns have no timezone. -->
 Laravelは、`time.Time`のロケーションに関係なく、常にUTCで書き込み、UTCで読み取ります。そのため、一部のカラムにタイムゾーンがなくても、`time.Time`フィールドは、すべてのデータベースでスキーマビルダの`Timestamps()`カラムを読み取れます。
@@ -656,11 +681,11 @@ func AddShipping(ctx context.Context, id int64) error {
 }
 ```
 
-<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts, such as `1.5` and `1.50`, as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string, such as `"149.99"`, so a JavaScript client keeps every digit. -->
-`Add`、`Sub`、`Mul`は正確に計算します。`Div`と`Round`は指定された桁数に丸め、ちょうど中間の場合はゼロから遠ざかる方向に丸めます。`==`は、`1.5`と`1.50`のような等しい金額を異なると判断する場合があるため、小数は`==`ではなく`Cmp`か`Equal`で比較してください。NULLを許容するカラムには、`*numeric.Decimal`フィールドを使います。`Decimal`は`"149.99"`のような文字列としてJSONにエンコードされるため、JavaScriptクライアントでもすべての桁が保持されます。
+<!-- `Add`, `Sub`, and `Mul` are exact, while `Div` and `Round` round half away from zero to the number of places you give them. Compare decimals with `Cmp` or `Equal` rather than `==`, because `==` can report two equal amounts (`1.5` and `1.50`) as different. Give a nullable column a `*numeric.Decimal` field. A `Decimal` encodes to JSON as a string (`"149.99"`), so a JavaScript client keeps every digit. -->
+`Add`、`Sub`、`Mul`は正確に計算しますが、`Div`と`Round`は指定された桁数に丸め、中間値はゼロから遠ざかる方向に丸めます。小数の比較には`==`ではなく`Cmp`または`Equal`を使用してください。`==`では、等しい2つの値（`1.5`と`1.50`）が異なると判定されることがあるためです。NULLを許容するカラムには`*numeric.Decimal`フィールドを使用してください。`Decimal`はJSONでは文字列（`"149.99"`）としてエンコードされるため、JavaScriptクライアントでもすべての桁が保持されます。
 
 <!-- `Decimal` maps to a `decimal` column, which the schema builder creates with `table.Decimal`. Parse decimals from text with `numeric.Parse` rather than from floats, so they preserve every digit. Because SQLite has no exact decimal type and stores a `decimal` column's fractions as floats, which hold about 15 digits, store higher-precision decimals in a text column on SQLite. -->
-`Decimal`は、スキーマビルダの`table.Decimal`で作成する`decimal`カラムにマッピングされます。すべての桁を保持するため、浮動小数点数からではなく、`numeric.Parse`でテキストから小数を解析してください。SQLiteには正確な小数型がなく、`decimal`カラムの小数を約15桁の浮動小数点数として保存します。そのため、SQLiteでより高精度の小数を保存する場合は、テキストカラムを使ってください。
+`Decimal`は`decimal`カラムに対応し、スキーマビルダーは`table.Decimal`でこのカラムを作成します。すべての桁を保持するため、小数は浮動小数点数からではなく、`numeric.Parse`を使ってテキストからパースしてください。SQLiteには正確な小数型がなく、`decimal`カラムの小数を約15桁の精度を持つ浮動小数点数として保存するため、SQLiteでより高精度の小数を扱う場合はテキストカラムに保存してください。
 
 <a name="streaming-results"></a>
 <!-- ### Streaming results -->
@@ -690,17 +715,17 @@ for subscriber, err := range db.Cursor[Subscriber](ctx, "select * from subscribe
 失敗したクエリは`*db.QueryError`を返すため、ハンドラから`web.Fail`に渡すと、`500`レスポンスを生成してエラーを報告します。エラーメッセージにはデータベースのエラーとSQLが含まれますが、バインドした値は含まれないため、パスワードやトークンはログに残りません。
 
 <!-- Two kinds of failure usually need a different answer than a `500`: -->
-通常、次の2種類の失敗には、`500`とは異なる応答が必要です。
+通常、次の2種類の失敗には`500`とは異なる応答が必要です。
 
 <!--
 - When `SelectOne` finds no row, it returns a `*db.NotFoundError`, which responds with a `404`, so a handler that shows a record needs no check of its own. To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`.
-- When a write breaks a unique index, such as a second account with the same email address, `db.IsUniqueViolation(err)` reports it.
+- When a write breaks a unique index (for example, a second account with the same email address), `db.IsUniqueViolation(err)` reports it.
 -->
-- `SelectOne`が行を見つけられない場合、`404`で応答する`*db.NotFoundError`を返すため、レコードを表示するハンドラで独自に確認する必要はありません。行がない場合を自分で処理するには、`*db.NotFoundError`と`sql.ErrNoRows`の両方に一致する`db.IsNotFound(err)`で確認してください。
-- 同じメールアドレスで2つ目のアカウントを作る場合など、書き込みが一意インデックスに違反すると、`db.IsUniqueViolation(err)`で検出できます。
+- `SelectOne`で行が見つからない場合は`*db.NotFoundError`が返され、`404`で応答するため、レコードを表示するハンドラーで独自にチェックする必要はありません。行が見つからない場合を自分で処理するには、`db.IsNotFound(err)`でチェックしてください。これは`*db.NotFoundError`と`sql.ErrNoRows`の両方に一致します。
+- 書き込みが一意インデックスに違反した場合（たとえば、同じメールアドレスを持つ2つ目のアカウント）、`db.IsUniqueViolation(err)`がそれを報告します。
 
 <!-- For example, this handler subscribes an email address to a newsletter. When the address is already subscribed, it shows the user a validation error instead of a `500`: -->
-たとえば、次のハンドラはメールアドレスをニュースレターに登録します。すでに購読中のアドレスなら、`500`ではなくバリデーションエラーを表示します。
+たとえば、このハンドラーはメールアドレスをニュースレターの購読に登録します。そのアドレスがすでに登録されている場合は、`500`の代わりにバリデーションエラーをユーザーに表示します。
 
 ```go
 // handlers/subscribers/subscribers.go
@@ -742,15 +767,26 @@ func Store(r *web.Request) *web.Response {
 <!-- To classify other common database errors across PostgreSQL, MySQL, MariaDB, and SQLite, `db.FailureOf(err)` returns the kind of failure: -->
 PostgreSQL、MySQL、MariaDB、SQLiteに共通するほかのデータベースエラーを分類するには、失敗の種類を返す`db.FailureOf(err)`を使ってください。
 
-| 失敗 | 対応するエラー |
+<!--
+| Failure | Matches |
 | --- | --- |
-| `db.UniqueViolation` | 一意キーまたは主キー制約違反 |
+| `db.UniqueViolation` | Unique or primary key constraint violation |
+| `db.ForeignKeyViolation` | Foreign key constraint violation |
+| `db.CheckViolation` | [Check constraint](schema.md#check-constraints) violation |
+| `db.Deadlock`, `db.LockTimeout` | A transaction the database cancelled, or a statement that gave up waiting for a lock |
+| `db.ConnectionFailure`, `db.MissingDatabase` | A connection that couldn't open, or a database that doesn't exist |
+| `db.LostConnection` | Dropped connection, server restart, or failed-over primary that now refuses writes |
+| `db.InvalidValue` | A value that a column's type can't hold |
+-->
+| エラーの種類 | 該当するエラー |
+| --- | --- |
+| `db.UniqueViolation` | 一意制約または主キー制約の違反 |
 | `db.ForeignKeyViolation` | 外部キー制約違反 |
-| `db.CheckViolation` | [Check constraint](schema.md#check-constraints)違反 |
-| `db.Deadlock`, `db.LockTimeout` | データベースが取り消したトランザクション、またはロック待機を打ち切った文 |
-| `db.ConnectionFailure`, `db.MissingDatabase` | 開けなかった接続、または存在しないデータベース |
-| `db.LostConnection` | 切断された接続、サーバーの再起動、またはフェイルオーバー後に書き込みを拒否する以前のプライマリ |
-| `db.InvalidValue` | カラムの型で保持できない値 |
+| `db.CheckViolation` | [Check constraint](schema.md#check-constraints) 違反 |
+| `db.Deadlock`, `db.LockTimeout` | データベースがキャンセルしたトランザクション、またはロックの待機を断念したステートメント |
+| `db.ConnectionFailure`, `db.MissingDatabase` | 開くことができなかった接続、または存在しないデータベース |
+| `db.LostConnection` | 接続の切断、サーバーの再起動、またはフェイルオーバーによって書き込みを拒否するようになったプライマリ |
+| `db.InvalidValue` | 列の型で保持できない値 |
 
 <a name="transactions"></a>
 <!-- ## Transactions -->
@@ -796,24 +832,26 @@ order, err := db.TransactionValue(r, func(ctx context.Context) (models.Order, er
 名前付き接続でトランザクションを実行するには、[`db.Connection`](#using-more-than-one-database)が返すコンテキストを`Transaction`または`TransactionValue`に渡してください。
 
 <!-- Inside the function, everything that runs with its context joins the transaction: raw queries, the [query builder](queries.md), [model](models.md) writes and their hooks, [factories](factories.md), the [`Unique` and `Exists`](validation.md#database-records) validation rules, and any function of yours that you pass the context to. Writes to the [database cache store](cache.md#the-database-store) join it too, when the cache lives on the same database. -->
-関数内でそのコンテキストを使うすべての処理が、トランザクションに参加します。生のクエリ、[query builder](queries.md)、[model](models.md)の書き込みとフック、[factories](factories.md)、[`Unique` and `Exists`](validation.md#database-records)バリデーションルール、コンテキストを渡した独自の関数が対象です。同じデータベースにキャッシュがある場合、[database cache store](cache.md#the-database-store)への書き込みも参加します。
+関数内では、そのコンテキストで実行されるものすべてがトランザクションに参加します。生のクエリ、[query builder](queries.md)、[model](models.md)の書き込みとそのフック、[factories](factories.md)、[`Unique` and `Exists`](validation.md#database-records)バリデーションルール、そしてコンテキストを渡した独自の関数が対象です。キャッシュが同じデータベースにある場合は、[database cache store](cache.md#the-database-store)への書き込みも参加します。
 
-<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function such as `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
-すでにトランザクションに属するコンテキストで`db.Transaction`を呼び出すと、セーブポイントを作成します。内側の関数が失敗した場合、その書き込みだけをロールバックし、外側のトランザクションは継続します。そのため、`accounts.Transfer`などの関数は自身の書き込みを`db.Transaction`で囲めます。呼び出し元がトランザクション内かどうかに関係なく、同じように動作します。
+<!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
+すでにトランザクション内にあるコンテキストで`db.Transaction`を呼び出すと、セーブポイントが作成されます。内側の関数が失敗すると、その関数による書き込みだけがロールバックされ、外側のトランザクションは続行されます。そのため、`accounts.Transfer`のような関数は、自身の書き込みを`db.Transaction`で囲むことができ、呼び出し元がトランザクション内にあるかどうかにかかわらず同じように動作します。
 
 <!-- A few queries behave differently inside a transaction: -->
-トランザクション内で動作が変わるクエリもあります。
+一部のクエリは、トランザクション内では動作が異なります。
 
 <!--
 - A goroutine that you start yourself and that queries after `Transaction` returns fails with `db.ErrTransactionEnded`, because the transaction is gone. Wait for the work inside the function, or give the goroutine `db.Outside(ctx)`.
 - To write something that must survive a rollback, such as a record of a failed payment attempt, run it with `db.Outside(ctx)`, which returns a copy of the context whose queries run outside the transaction. On SQLite, which lets one transaction write at a time, make such writes before the transaction begins or after it ends, because they wait for the transaction's lock.
 - A query inside a [`db.Cursor`](#streaming-results) loop fails with `db.ErrCursorOpen`, because the cursor holds the transaction's connection. Read the rows with `Select` first.
-- MySQL and MariaDB commit the transaction when they run a statement that changes a table, such as `create table`, so keep schema changes out of transactions.
+- MySQL and MariaDB commit the transaction when they run a statement that changes a table (like `create table`), so keep schema changes out of transactions.
+
+<a name="handling-deadlocks"></a>
 -->
-- 自分で開始したゴルーチンが`Transaction`の戻り後にクエリを実行すると、トランザクションがなくなっているため、`db.ErrTransactionEnded`で失敗します。関数内で処理の完了を待つか、ゴルーチンに`db.Outside(ctx)`を渡してください。
-- 失敗した支払い試行の記録など、ロールバック後も残す必要がある書き込みは、`db.Outside(ctx)`で実行してください。トランザクション外でクエリを実行するコンテキストのコピーを返します。SQLiteは一度に1つのトランザクションしか書き込めないため、こうした書き込みはトランザクションのロックを待ちます。トランザクションの開始前か終了後に実行してください。
-- [`db.Cursor`](#streaming-results)ループ内のクエリは、カーソルがトランザクションの接続を保持しているため、`db.ErrCursorOpen`で失敗します。先に`Select`で行を読み取ってください。
-- MySQLとMariaDBは、`create table`などのテーブルを変更する文を実行するとトランザクションをコミットするため、スキーマ変更はトランザクションの外で行ってください。
+- 自分で起動した goroutine が`Transaction`から戻った後にクエリを実行すると、トランザクションがすでに存在しないため、`db.ErrTransactionEnded`で失敗します。関数内で処理の完了を待つか、goroutine に`db.Outside(ctx)`を渡してください。
+- 失敗した支払い試行の記録など、ロールバック後も残す必要があるものを書き込むには、`db.Outside(ctx)`を使って実行してください。これは、クエリがトランザクションの外で実行されるコンテキストのコピーを返します。一度に書き込みを行えるトランザクションが1つだけの SQLite では、このような書き込みはトランザクションのロックが解放されるまで待機するため、トランザクションの開始前か終了後に行ってください。
+- [`db.Cursor`](#streaming-results)ループ内のクエリは、カーソルがトランザクションの接続を保持しているため、`db.ErrCursorOpen`で失敗します。まず`Select`で行を読み取ってください。
+- MySQL と MariaDB は、テーブルを変更するステートメント（`create table`など）を実行するとトランザクションをコミットするため、スキーマの変更はトランザクションの外で行ってください。
 
 <a name="handling-deadlocks"></a>
 <!-- ### Handling deadlocks -->
@@ -830,15 +868,15 @@ err := db.TransactionWithAttempts(ctx, 3, func(ctx context.Context) error {
 })
 ```
 
-<!-- Other errors, such as a unique violation, don't retry. Keep side effects that can't run twice, such as sending an email, out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead. -->
-一意制約違反など、ほかのエラーでは再試行しません。メール送信のように2回実行してはいけない副作用は関数の外に出し、[`AfterCommit`](#after-commit-work)でコミットまで保留してください。
+<!-- Other errors, like a unique violation, don't retry. Keep side effects that can't run twice (for example, sending an email) out of the function, and hold them until the commit with [`AfterCommit`](#after-commit-work) instead. -->
+一意性制約違反など、ほかのエラーでは再試行しません。2回実行できない副作用（メールの送信など）は関数の外に置き、代わりに[`AfterCommit`](#after-commit-work)を使ってコミットまで保留してください。
 
 <a name="after-commit-work"></a>
 <!-- ### Work after the commit -->
 ### Work after the commit
 
-<!-- Some work should happen only once the data it describes is committed, such as emailing a receipt for an order. `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed: -->
-注文の領収書メールの送信など、対象データがコミットされた後にだけ行うべき処理があります。`db.AfterCommit`は、トランザクションを引き回さずに、トランザクション内のどこからでもその処理を登録できます。次の関数は注文を記録し、コミット後に領収書を送ります。
+<!-- Some work should happen only once the data it describes is committed (like emailing a receipt for an order). `db.AfterCommit` registers that work from anywhere inside a transaction, without passing the transaction around. This function records an order, and sends the receipt once the order is committed: -->
+処理の中には、その対象となるデータがコミットされてから初めて実行すべきものがあります（注文の領収書をメールで送る場合など）。`db.AfterCommit`は、トランザクション自体を引き回すことなく、トランザクション内のどこからでもその処理を登録できます。この関数は注文を記録し、注文がコミットされたら領収書を送信します。
 
 ```go
 import (
@@ -948,11 +986,11 @@ func Reserve(ctx context.Context, items []models.OrderItem) error {
 }
 ```
 
-<!-- Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, such as `task.Run`, give each function a `db.Concurrent` context for you. -->
-ここで`app/inventory`は、`Reserve`が独自のクエリや入れ子のトランザクションを実行する、独自のパッケージを表します。`task.Run`などの[`task`](tasks.md#tasks-in-a-transaction)パッケージの関数は、各関数に`db.Concurrent`コンテキストを自動で渡します。
+<!-- Here `app/inventory` stands for a package of your own whose `Reserve` runs its own queries and nested transactions. The [`task`](tasks.md#tasks-in-a-transaction) package's functions, including `task.Run`, give each function a `db.Concurrent` context for you. -->
+ここで`app/inventory`は、`Reserve`が独自のクエリとネストしたトランザクションを実行する、自作のパッケージを表します。`task.Run`を含む[`task`](tasks.md#tasks-in-a-transaction)パッケージの関数は、各関数に`db.Concurrent`コンテキストを自動的に渡します。
 
 <!-- A goroutine without `db.Concurrent` fails with `db.ErrSavepointOpen` while another goroutine's nested transaction is open. Inside a nested `db.Transaction`, run queries with the `ctx` that the inner function receives, because a query with the outer function's `ctx` fails with the same error. -->
-別のゴルーチンの入れ子のトランザクションが開いている間、`db.Concurrent`のないゴルーチンは`db.ErrSavepointOpen`で失敗します。入れ子の`db.Transaction`内では、内側の関数が受け取る`ctx`でクエリを実行してください。外側の関数の`ctx`を使うクエリも、同じエラーで失敗します。
+`db.Concurrent`を使わない goroutine は、別の goroutine のネストしたトランザクションが開いている間、`db.ErrSavepointOpen`で失敗します。ネストした`db.Transaction`内では、内側の関数が受け取る`ctx`でクエリを実行してください。外側の関数の`ctx`を使ったクエリは、同じエラーで失敗するためです。
 
 <a name="using-more-than-one-database"></a>
 <!-- ## Using more than one database -->
@@ -1018,35 +1056,34 @@ ctx = conn.Context(ctx)
 unpaid, err := db.Table("invoices").WhereEq("paid", false).Count(ctx)
 ```
 
-<!-- A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once, such as in a map that one of your [services](services.md) keeps behind a mutex, and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool. -->
-`*db.DB`は接続プールであり、`db.Open`は最初のクエリまで実際には接続しません。[services](services.md)の1つがミューテックスで保護するマップに保持するなど、各顧客のデータベースを1回だけ開き、再利用してください。リクエストごとに開くと、接続が開いたまま残るためです。不要になった`*db.DB`では、`Close`を呼んでプールを閉じてください。
+<!-- A `*db.DB` is a pool of connections, and `db.Open` doesn't connect until the first query. Open each customer's database once (for example, in a map that one of your [services](services.md) keeps behind a mutex) and reuse it, because opening one for each request would leave its connections open. Call `Close` on a `*db.DB` you no longer need to close its pool. -->
+`*db.DB` は接続のプールであり、`db.Open` は最初のクエリが実行されるまで接続しません。顧客ごとのデータベースは一度だけ開き（たとえば、[services](services.md) のいずれかがミューテックスで保護して保持するマップ内で）、再利用してください。リクエストごとに開くと、その接続が開いたままになるためです。不要になった `*db.DB` に対して `Close` を呼び出し、そのプールを閉じてください。
 
 <a name="read-and-write-connections"></a>
 <!-- ## Read and write connections -->
 ## Read and write connections
 
 <!-- As your traffic grows, you may want to send `select` statements to read replicas and every write to your primary database. List the replicas' hosts in `DB_READ_HOSTS`: -->
-トラフィックが増えたら、`select`文を読み取りレプリカに、すべての書き込みをプライマリデータベースに送りたくなる場合があります。`DB_READ_HOSTS`にレプリカのホストを列挙してください。
+トラフィックが増えるにつれて、`select` 文をリードレプリカに送り、すべての書き込みをプライマリデータベースに送るようにしたくなるかもしれません。レプリカのホストを `DB_READ_HOSTS` に列挙してください:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,replica-2.internal:5433
-DB_STICKY=true
 ```
 
-<!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port, such as `replica-1.internal`, uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select. -->
-各レプリカは、`DATABASE_URL`の認証情報、データベース、オプションを使い、ホストだけを変更して接続します。`replica-1.internal`のようにポートのないホストは、`DATABASE_URL`のポートを使います。Laravelは、SELECTごとにレプリカをランダムに選びます。
+<!-- Each replica connects with `DATABASE_URL`'s credentials, database, and options, and changes only the host. A host without a port (`replica-1.internal`) uses `DATABASE_URL`'s port. Laravel picks a replica at random for each select. -->
+各レプリカは `DATABASE_URL` の認証情報、データベース、オプションを使って接続し、ホストだけを変更します。ポートを指定していないホスト（`replica-1.internal`）は、`DATABASE_URL` のポートを使います。Laravel は select ごとにレプリカをランダムに選択します。
 
 <!-- Sometimes a replica needs its own credentials, such as a read-only user, or a different database name. For that replica, list its full URL instead of its host, and Laravel uses the URL as written. You may mix both forms in one list: -->
-読み取り専用ユーザーなど独自の認証情報や DB 名が必要なら、ホストの代わりに完全 URL を指定します。そのまま使用され、両形式を混在できます。
+レプリカによっては、読み取り専用ユーザーなどの独自の認証情報や、別のデータベース名が必要な場合があります。そのレプリカにはホストの代わりに完全な URL を指定すると、Laravel はその URL を記述されたとおりに使います。1 つのリスト内で両方の形式を混在させることができます:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
 DB_READ_HOSTS=replica-1.internal,postgres://reader:secret@replica-2.internal/app
 ```
 
-<!-- If your provider gives the primary its own URL, such as a writer endpoint that fails over to a new primary, set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
-プロバイダが新しいプライマリへフェイルオーバーする書き込み先など独自 URL を提供する場合は `DB_WRITE_URL` に指定します。書き込みとトランザクションは `DB_WRITE_URL` を使い、ホストのみのレプリカは引き続き `DATABASE_URL` の認証情報、DB、オプションを使います。
+<!-- If your provider gives the primary its own URL (like a writer endpoint that fails over to a new primary), set it in `DB_WRITE_URL`. Writes and transactions then use `DB_WRITE_URL`, while host-only replicas still take their credentials, database, and options from `DATABASE_URL`: -->
+プロバイダーがプライマリ専用の URL（新しいプライマリにフェイルオーバーするライターエンドポイントなど）を提供している場合は、それを `DB_WRITE_URL` に設定してください。これにより、書き込みとトランザクションは `DB_WRITE_URL` を使いますが、ホストのみを指定したレプリカは引き続き `DATABASE_URL` から認証情報、データベース、オプションを取得します:
 
 ```ini
 DATABASE_URL=postgres://app:secret@db.internal/app
@@ -1054,21 +1091,21 @@ DB_WRITE_URL=postgres://app:secret@writer.db.internal/app
 DB_READ_HOSTS=reader-1.db.internal,reader-2.db.internal
 ```
 
-<!-- Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL`, `ReadHosts`, and `Sticky` fields of its `config.Connection` instead. -->
-1つの接続に属するすべてのURLは、同じデータベースドライバを使う必要があります。そのため、PostgreSQLの書き込み先とMySQLレプリカは組み合わせられません。名前付き接続では、代わりに`config.Connection`の`WriteURL`、`ReadHosts`、`Sticky`フィールドを設定してください。
+<!-- Every URL on a connection must use the same database driver, so you can't pair a PostgreSQL writer with MySQL replicas. For a named connection, set the `WriteURL` and `ReadHosts` fields of its `config.Connection` instead. -->
+1 つの接続に含まれるすべての URL は同じデータベースドライバーを使う必要があるため、PostgreSQL のライターと MySQL のレプリカを組み合わせることはできません。名前付き接続の場合は、代わりにその `config.Connection` の `WriteURL` フィールドと `ReadHosts` フィールドを設定してください。
 
 <!-- A select outside a transaction reads from a replica, unless it locks rows with `LockForUpdate` or `SharedLock`. Every other statement, and every query in a transaction, uses the primary: `DB_WRITE_URL` when it's set, and `DATABASE_URL` otherwise. Raw queries, the query builder, and models all follow these rules. -->
-トランザクション外のSELECTは、`LockForUpdate`か`SharedLock`で行をロックしない限り、レプリカから読み取ります。それ以外のすべての文と、トランザクション内のすべてのクエリは、プライマリを使います。`DB_WRITE_URL`が設定されていればそれを、なければ`DATABASE_URL`を使います。生のクエリ、クエリビルダ、モデルは、すべてこの規則に従います。
+トランザクション外の select は、`LockForUpdate` または `SharedLock` で行をロックする場合を除き、レプリカから読み取ります。それ以外のすべての文と、トランザクション内のすべてのクエリはプライマリを使います。`DB_WRITE_URL` が設定されている場合はそれを使い、そうでなければ `DATABASE_URL` を使います。生のクエリ、クエリビルダー、モデルはすべてこのルールに従います。
 
-<!-- Replicas can lag briefly behind the primary. With `DB_STICKY` set to `true`, once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, so it always reads its own writes. To force a single query onto the primary, such as one that reads a row another request wrote a moment ago, run the query on `db.Writer(r)`: -->
-レプリカは、プライマリより一時的に遅れる場合があります。`DB_STICKY`を`true`にすると、リクエスト、キュージョブ、コンソールコマンドが接続に書き込んだ後、その接続での読み取りはプライマリを使うため、常に自分の書き込みを読み取れます。別のリクエストが直前に書いた行を読むなど、1つのクエリをプライマリに強制するには、`db.Writer(r)`で実行してください。
+<!-- Replicas can lag briefly behind the primary. So once a request, queued job, or console command writes to a connection, its later reads on that connection use the primary, and it always reads its own writes. If you'd rather keep those reads on the replicas, set `DB_STICKY` to `false`, or set the `Sticky` field of a named connection's `config.Connection` to `config.NeverSticky`. To force a single query onto the primary (for example, one that reads a row another request wrote a moment ago), pass `db.Writer(r)` as the context: -->
+レプリカはプライマリより一時的に遅れることがあります。そのため、リクエスト、キュー内のジョブ、またはコンソールコマンドがある接続に一度書き込むと、その後の同じ接続での読み取りにはプライマリが使われ、常に自身の書き込みを読み取れます。これらの読み取りにも引き続きレプリカを使いたい場合は、`DB_STICKY` を `false` に設定するか、名前付き接続の `config.Connection` の `Sticky` フィールドを `config.NeverSticky` に設定してください。単一のクエリを強制的にプライマリで実行するには（たとえば、別のリクエストが直前に書き込んだ行を読み取るクエリ）、コンテキストとして `db.Writer(r)` を渡してください:
 
 ```go
-post, err := db.Table("posts").On(db.Writer(r)).Find[models.Post](r, id)
+post, err := db.Table("posts").Find[models.Post](db.Writer(r), id)
 ```
 
 <!-- To send every read to the primary for the rest of the request, call `db.ReadFromWriter` with the request: -->
-リクエストの残りの期間、すべての読み取りをプライマリへ送るには、リクエストを渡して`db.ReadFromWriter`を呼び出してください。
+リクエストの残りの処理ですべての読み取りをプライマリに送るには、リクエストを渡して `db.ReadFromWriter` を呼び出します。
 
 ```go
 db.ReadFromWriter(r)
@@ -1093,11 +1130,11 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Keep `DB_STICKY=true` if reads in the request that made the write should also use the primary. -->
-リクエストがデフォルトデータベース接続に書き込み、完了してから2秒間、同じセッションの後続リクエストは、その接続のプライマリから読み取ります。他の接続での読み取りや、別セッションのリクエストは、通常のルーティングを維持します。書き込みを行ったリクエスト内の読み取りもプライマリを使う必要がある場合は、`DB_STICKY=true`を維持してください。
+<!-- For two seconds after a request writes to the default database connection and finishes, later requests in the same session read from that connection's primary. Reads on other connections and requests from other sessions keep their usual routing. Reads in the request that made the write already use the primary, unless you set `DB_STICKY` to `false`. -->
+リクエストがデフォルトのデータベース接続に書き込みを行って終了してから2秒間、同じセッションの後続リクエストは、その接続のプライマリから読み取ります。他の接続での読み取りや、他のセッションからのリクエストは、通常のルーティングを維持します。書き込みを行ったリクエスト内の読み取りは、`DB_STICKY` を `false` に設定しない限り、すでにプライマリを使用します。
 
 <!-- If replicas typically take longer to catch up, set a longer window with `middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`. The middleware must run after the [session starts](session.md#interacting-with-the-session), on both the route that writes and the route that reads. -->
-レプリカが追いつくまでに通常もっと時間がかかる場合は、`middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}`で期間を延ばしてください。ミドルウェアは、書き込みルートと読み取りルートの両方で、[session starts](session.md#interacting-with-the-session)後に実行する必要があります。
+レプリカの同期が追いつくまでに通常より長い時間がかかる場合は、`middleware.PreventStaleDatabaseReads{Window: 5 * time.Second}` でより長い期間を設定してください。このミドルウェアは、書き込みを行うルートと読み取りを行うルートの両方で、[session starts](session.md#interacting-with-the-session)の後に実行する必要があります。
 
 <a name="logging-queries"></a>
 <!-- ## Logging queries -->
@@ -1121,8 +1158,8 @@ time=2026-11-10T14:03:27.512Z level=DEBUG msg=query sql="select * from users whe
 <!-- ## Listening for queries -->
 ## Listening for queries
 
-<!-- To act on each query your application runs, such as to report slow ones, give your options a `QueryListener` in `bootstrap/app.go`: -->
-遅いクエリの報告など、アプリケーションが実行した各クエリに対応するには、`bootstrap/app.go`のオプションに`QueryListener`を指定してください。
+<!-- To act on each query your application runs (for example, to report slow ones), give your options a `QueryListener` in `bootstrap/app.go`: -->
+アプリケーションが実行する各クエリに対して処理を行うには（たとえば、遅いクエリを報告する場合）、`bootstrap/app.go` でオプションに `QueryListener` を指定します。
 
 ```go
 // bootstrap/app.go
@@ -1155,8 +1192,8 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection`, such as `default` or `reporting`. The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`. -->
-Laravelは、すべての接続でクエリが成功するたびにリスナを呼び出します。[transactions](#transactions)の開始、コミット、ロールバック、セーブポイントも含みます。リスナは、クエリを実行したコンテキストと`db.ExecutedQuery`を受け取ります。これには、`SQL`、`Duration`、`Dialect`と、`default`や`reporting`などの`Connection`があります。SQLにはプレースホルダが残りますが、バインドした値はないため、パスワードやトークンはログに残りません。リスナはクエリが戻る前、または行を返すクエリでは行が閉じた後に実行されるため、高速に処理してください。`db.Open`で開いた接続では、`db.Config`の`Listener`フィールドを設定してください。
+<!-- Laravel calls the listener after every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions). It receives the context that ran the query and a `db.ExecutedQuery`, exposing `SQL`, `Duration`, `Dialect`, and `Connection` (`default` or `reporting`, for example). The SQL keeps its placeholders but not the bound values, so passwords and tokens stay out of your logs. The listener runs before the query returns (or once the rows close for queries that return rows), so keep it fast. For a connection you open yourself with `db.Open`, set the `Listener` field of its `db.Config`. -->
+Laravel は、[transactions](#transactions) の開始、コミット、ロールバック、セーブポイントを含め、すべての接続でクエリが成功するたびにリスナーを呼び出します。リスナーは、クエリを実行したコンテキストと、`SQL`、`Duration`、`Dialect`、`Connection`（たとえば `default` や `reporting`）を公開する `db.ExecutedQuery` を受け取ります。SQL にはプレースホルダーが保持されますが、バインドされた値は含まれないため、パスワードやトークンがログに記録されることはありません。リスナーはクエリから処理が戻る前に実行されるため（行を返すクエリでは、行がクローズされた時点）、短時間で処理を終えるようにしてください。`db.Open` で自分で開く接続の場合は、その `db.Config` の `Listener` フィールドを設定してください。
 
 <a name="using-databasesql-directly"></a>
 <!-- ## Using database/sql directly -->
@@ -1180,5 +1217,5 @@ post, err := queries.New(db.From(r)).FindPost(r, id)
 <!-- ## Testing -->
 ## Testing
 
-<!-- Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours, such as `laravel_test_1`, built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database). -->
-データベースを使うテストには、クエリ対象のテーブルと、毎回クリーンな初期状態が必要です。新しいアプリケーションでは、`tests/tests.go`で[`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database)を渡します。そのため、各テストには既存のデータベースと並んで`laravel_test_1`などのデータベースが用意され、[migrations](migrations.md)で構築されます。テストは、終了時にロールバックするトランザクションで実行されます。テストのリクエストと、`client.Context()`で呼び出すコードもそのトランザクション内で実行されます。データベースアサーション、シーディング、テストでのデータベース再構築の全体像は、テストガイドの[testing the database](testing.md#testing-the-database)を参照してください。
+<!-- Tests that touch the database need tables to query and a clean slate each time. New applications pass [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) in `tests/tests.go`, so each test gets a database beside yours (like `laravel_test_1`), built by your [migrations](migrations.md), and runs in a transaction that rolls back when the test ends. The test's requests and the code you call with `client.Context()` run in that transaction. For a complete overview of database assertions, seeding, and refreshing the database in tests, check out the testing guide's section on [testing the database](testing.md#testing-the-database). -->
+データベースにアクセスするテストには、クエリ対象のテーブルと、毎回初期化された状態が必要です。新しいアプリケーションでは `tests/tests.go` で [`laraveltest.RefreshDatabase`](testing.md#refreshing-the-database) を渡すため、各テストには、使用中のデータベースとは別に、[migrations](migrations.md) によって構築されたデータベース（`laravel_test_1` など）が用意され、テスト終了時にロールバックされるトランザクション内で実行されます。テストのリクエストと、`client.Context()` で呼び出すコードは、そのトランザクション内で実行されます。データベースのアサーション、シーディング、テストでのデータベースのリフレッシュについての詳しい概要は、テストガイドの[testing the database](testing.md#testing-the-database)に関するセクションを参照してください。

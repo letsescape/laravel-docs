@@ -70,13 +70,22 @@ func Show(r *web.Request) *web.Response {
 <!-- The `CACHE_STORE` environment variable selects the default store that the `cache` package's functions use. Laravel includes several built-in stores: -->
 `CACHE_STORE` 환경 변수는 `cache` 패키지의 함수가 사용할 기본 저장소를 선택합니다. Laravel에는 여러 내장 저장소가 있습니다.
 
-| 저장소 | 값 보관 위치 |
+<!--
+| Store | Keeps values |
 | --- | --- |
-| `memory` | 각 프로세스가 실행되는 동안 해당 프로세스의 메모리에 보관합니다. `CACHE_STORE`가 설정되지 않으면 Laravel이 이 저장소를 사용합니다. |
-| `database` | [the database store](#the-database-store)에서 설명하는 공유 [database](database.md) 테이블에 보관합니다. |
-| `redis` | [the Redis store](#the-redis-store)에서 설명하는 공유 [Redis](redis.md) 서버에 보관합니다. |
-| `failover` | [the failover store](#the-failover-store)에서 설명하듯 여러 저장소 중 처음으로 동작하는 저장소에 보관합니다. |
-| `discard` | 어디에도 보관하지 않습니다. 모든 읽기가 캐시 미스로 처리되어 캐싱을 끕니다. |
+| `memory` | In each process's memory, for as long as the process runs. Laravel uses it when `CACHE_STORE` isn't set. |
+| `database` | In a shared [database](database.md) table, as [the database store](#the-database-store) describes. |
+| `redis` | On a shared [Redis](redis.md) server, as [the Redis store](#the-redis-store) describes. |
+| `failover` | In the first of several stores that works, as [the failover store](#the-failover-store) describes. |
+| `discard` | Nowhere. Every read misses, which turns caching off. |
+-->
+| 저장소 | 값 보관 |
+| --- | --- |
+| `memory` | 프로세스가 실행되는 동안 각 프로세스의 메모리에 보관됩니다. Laravel은 `CACHE_STORE`이 설정되지 않은 경우 이 저장소를 사용합니다. |
+| `database` | [the database store](#the-database-store)에 설명된 대로 공유 [database](database.md) 테이블에 저장됩니다. |
+| `redis` | [the Redis store](#the-redis-store)에 설명된 대로 공유 [Redis](redis.md) 서버에 보관합니다. |
+| `failover` | [the failover store](#the-failover-store)에서 설명하는 대로, 여러 저장소 중 작동하는 첫 번째 저장소에 보관합니다. |
+| `discard` | 어디에도 저장하지 않습니다. 모든 읽기에서 캐시 미스가 발생하므로 캐싱이 비활성화됩니다. |
 
 <!-- New applications use the `database` store, so every process and server shares cached values, [locks](#atomic-locks), and [rate limits](rate-limiting.md): -->
 새 애플리케이션은 `database` 저장소를 사용하므로 모든 프로세스와 서버가 캐시된 값, [locks](#atomic-locks), [rate limits](rate-limiting.md)를 공유합니다.
@@ -88,8 +97,8 @@ CACHE_STORE=database
 <!-- The `memory` store works well while your application runs on a single server and doesn't need its cache to survive a restart. -->
 `memory` 저장소는 애플리케이션이 단일 서버에서 실행되고 재시작 후에도 캐시를 유지할 필요가 없을 때 적합합니다.
 
-<!-- Laravel puts `CACHE_PREFIX` in front of every cache key, so applications that share a store don't read each other's values. The prefix defaults to one built from your application's name, such as `laravel_cache_`. -->
-Laravel은 모든 캐시 키 앞에 `CACHE_PREFIX`를 붙여 저장소를 공유하는 애플리케이션이 서로의 값을 읽지 않게 합니다. 기본 접두사는 `laravel_cache_`처럼 애플리케이션 이름을 바탕으로 만듭니다.
+<!-- Laravel puts `CACHE_PREFIX` in front of every cache key, so applications that share a store don't read each other's values. The prefix defaults to one built from your application's name (like `laravel_cache_`). -->
+Laravel은 모든 캐시 키 앞에 `CACHE_PREFIX`를 붙이므로, 저장소를 공유하는 애플리케이션이 서로의 값을 읽지 않습니다. 접두사의 기본값은 애플리케이션 이름을 바탕으로 만들어집니다(예: `laravel_cache_`).
 
 <a name="the-database-store"></a>
 <!-- ### The database store -->
@@ -123,8 +132,12 @@ laravel cache:prune
 laravel cache:prune database
 ```
 
+<!--
 > [!NOTE]
-> 저장소의 데이터베이스에서 실행하는 [database transaction](database.md#transactions) 안에서는 캐시 쓰기도 트랜잭션에 참여하며, 트랜잭션이 실패하면 롤백됩니다. 캐시 쓰기를 트랜잭션과 독립적으로 유지하려면 `DB_CACHE_CONNECTION`으로 다른 데이터베이스에 캐시를 보관하세요. [Locks](#atomic-locks)는 트랜잭션에 참여하지 않으므로 잠금을 획득하는 즉시 다른 요청에도 보이며 롤백해도 해제되지 않습니다. 한 번에 하나의 쓰기만 허용하는 SQLite에서는 잠금도 트랜잭션에 참여합니다. 트랜잭션 밖에서 잠금을 획득하려 하면 트랜잭션이 끝날 때까지 기다리기 때문입니다.
+> Inside a [database transaction](database.md#transactions) on the store's database, cache writes join the transaction and roll back if the transaction fails. To keep cache writes independent of your transactions, keep the cache on another database with `DB_CACHE_CONNECTION`. [Locks](#atomic-locks) don't join your transactions, so other requests see a lock as soon as you take it, and a rollback doesn't release it. On SQLite, which allows only one write at a time, locks do join the transaction, because a lock taken outside would wait for the transaction to end.
+-->
+> [!NOTE]
+> 저장소 데이터베이스의 [database transaction](database.md#transactions) 내에서 캐시 쓰기는 트랜잭션에 참여하며, 트랜잭션이 실패하면 롤백됩니다. 캐시 쓰기를 트랜잭션과 독립적으로 유지하려면 `DB_CACHE_CONNECTION`를 사용하여 캐시를 다른 데이터베이스에 보관하세요. [Locks](#atomic-locks)는 트랜잭션에 참여하지 않으므로, 잠금을 획득하는 즉시 다른 요청에서 해당 잠금을 볼 수 있으며 롤백해도 잠금이 해제되지 않습니다. 한 번에 하나의 쓰기만 허용하는 SQLite에서는 잠금이 트랜잭션에 참여합니다. 트랜잭션 외부에서 잠금을 획득하려면 트랜잭션이 끝날 때까지 기다려야 하기 때문입니다.
 
 <a name="the-redis-store"></a>
 <!-- ### The Redis store -->
@@ -140,8 +153,12 @@ CACHE_STORE=redis
 <!-- If you'd like to send values or locks to other Redis connections, name them in `REDIS_CACHE_CONNECTION` and `REDIS_CACHE_LOCK_CONNECTION`. Redis expires keys on its own, so no pruning is needed. -->
 값이나 잠금을 다른 Redis 연결에 보내려면 `REDIS_CACHE_CONNECTION`과 `REDIS_CACHE_LOCK_CONNECTION`에 해당 이름을 지정하세요. Redis가 자체적으로 키를 만료시키므로 정리는 필요하지 않습니다.
 
+<!--
 > [!WARNING]
-> `redis` 저장소를 비우면 접두사와 관계없이 `cache` 연결의 Redis 데이터베이스에 있는 모든 키가 삭제됩니다. 기본 설정처럼 `cache` 연결에 별도의 Redis 데이터베이스를 사용하고, 직접 사용하는 Redis 키는 다른 데이터베이스에 보관하세요.
+> Flushing the `redis` store deletes every key in the `cache` connection's Redis database, whatever its prefix. Keep the `cache` connection on a Redis database of its own, as the default configuration does, and keep your own Redis keys in another database.
+-->
+> [!WARNING]
+> `redis` 저장소를 플러시하면 접두사에 관계없이 `cache` 연결의 Redis 데이터베이스에 있는 모든 키가 삭제됩니다. 기본 설정처럼 `cache` 연결에는 전용 Redis 데이터베이스를 사용하고, 직접 사용하는 Redis 키는 다른 데이터베이스에 보관하세요.
 
 <a name="the-failover-store"></a>
 <!-- ### The failover store -->
@@ -162,13 +179,13 @@ CACHE_FAILOVER_STORES=redis,database
 <!-- ### Using several stores -->
 ### Using several stores
 
-<!-- Most applications only need the store that `CACHE_STORE` selects. Sometimes you'll want a second store as well, such as keeping reports in the database while everything else is in Redis. Pass the store's name to `cache.Named`, which returns a `*cache.Cache` with a method for each function on this page: -->
-대부분의 애플리케이션은 `CACHE_STORE`로 선택한 저장소만 있으면 됩니다. 하지만 나머지는 Redis에 보관하면서 보고서는 데이터베이스에 보관하는 것처럼 두 번째 저장소도 필요한 경우가 있습니다. `cache.Named`에 저장소 이름을 전달하세요. 이 페이지의 각 함수에 대응하는 메서드를 가진 `*cache.Cache`를 반환합니다.
+<!-- Most applications only need the store that `CACHE_STORE` selects. Sometimes you'll want a second store as well, for example keeping reports in the database while everything else is in Redis. Pass the store's name to `cache.Use`, which returns a `*cache.Cache` with a method for each function on this page: -->
+대부분의 애플리케이션에는 `CACHE_STORE`가 선택하는 저장소만 있으면 됩니다. 때로는 두 번째 저장소도 필요할 수 있습니다. 예를 들어 보고서는 데이터베이스에 보관하고 나머지는 모두 Redis에 보관하는 경우입니다. 저장소 이름을 `cache.Use`에 전달하면 이 페이지의 각 함수에 해당하는 메서드를 갖춘 `*cache.Cache`가 반환됩니다:
 
 ```go
-reports := cache.Named(r, "database")
+reports := cache.Use("database")
 
-total, err := reports.Remember[int](
+total, err := reports.Remember(
 	r,
 	"reports:total",
 	time.Hour,
@@ -178,18 +195,18 @@ total, err := reports.Remember[int](
 )
 ```
 
-<!-- `cache.Named` takes the name of any store in the [table of stores](#configuration), a [store of your own](#cache-stores-of-your-own), or a store that a [package](packages.md) added. Naming a store that doesn't exist, or the `database` store in an application without a database, panics with a message that says what to fix. -->
-`cache.Named`는 [table of stores](#configuration)에 있는 저장소, [store of your own](#cache-stores-of-your-own) 또는 [package](packages.md)가 추가한 저장소의 이름을 받습니다. 존재하지 않는 저장소 이름을 지정하거나 데이터베이스가 없는 애플리케이션에서 `database` 저장소를 지정하면 수정할 사항을 알려주는 메시지와 함께 패닉이 발생합니다.
+<!-- `cache.Use` takes the name of any store in the [table of stores](#configuration), a [store of your own](#cache-stores-of-your-own), or a store that a [package](packages.md) added. Naming a store that doesn't exist, or the `database` store in an application without a database, panics when you call a method on it with a message that says what to fix. -->
+`cache.Use`는 [table of stores](#configuration)에 있는 저장소, [store of your own](#cache-stores-of-your-own) 또는 [package](packages.md)가 추가한 저장소의 이름을 받습니다. 존재하지 않는 저장소를 지정하거나 데이터베이스가 없는 애플리케이션에서 `database` 저장소를 지정하면, 해당 저장소의 메서드를 호출할 때 수정할 내용을 알려주는 메시지와 함께 패닉이 발생합니다.
 
 <a name="using-the-cache"></a>
 <!-- ## Using the cache -->
 ## Using the cache
 
-<!-- The `cache` package's functions, such as `Get` and `Remember`, take a `context.Context` first and use the cache of the application that the context carries. In a handler, pass the request, `r`. A [queued job](queues.md), an [event listener](events.md), or a [console command](console.md) passes the `ctx` it receives, so the same caching code works in each of them. -->
-`Get`과 `Remember` 같은 `cache` 패키지 함수는 첫 번째 인수로 `context.Context`를 받고, 해당 컨텍스트가 담고 있는 애플리케이션의 캐시를 사용합니다. 핸들러에서는 요청인 `r`을 전달하세요. [queued job](queues.md), [event listener](events.md), [console command](console.md)는 전달받은 `ctx`를 사용하므로 같은 캐싱 코드가 이들 모두에서 동작합니다.
+<!-- The `cache` package's functions (`Get`, `Remember`, and the rest) take a `context.Context` first and use the cache of the application that the context carries. In a handler, pass the request, `r`. A [queued job](queues.md), an [event listener](events.md), or a [console command](console.md) passes the `ctx` it receives, so the same caching code works in each of them. -->
+`cache` 패키지의 함수(`Get`, `Remember` 등)는 첫 번째 인자로 `context.Context`를 받고, 해당 컨텍스트에 담긴 애플리케이션의 캐시를 사용합니다. 핸들러에서는 요청인 `r`를 전달하세요. [queued job](queues.md), [event listener](events.md) 또는 [console command](console.md)에서는 전달받은 `ctx`를 넘기므로, 각각에서 동일한 캐싱 코드를 사용할 수 있습니다.
 
 <!-- If you'd like to use the cache in a goroutine that outlives the request, start the goroutine with [`r.Background`](context.md#background-work) and use the context it gives your function, rather than starting a goroutine of your own with `go`. -->
-요청보다 오래 실행되는 고루틴에서 캐시를 사용하려면 `go`로 직접 고루틴을 시작하는 대신 [`r.Background`](context.md#background-work)로 시작하고 함수에 전달되는 컨텍스트를 사용하세요.
+요청이 끝난 후에도 실행되는 고루틴에서 캐시를 사용하려면, `go`로 직접 고루틴을 시작하는 대신 [`r.Background`](context.md#background-work)로 고루틴을 시작하고 함수에 제공되는 컨텍스트를 사용하세요.
 
 <a name="retrieving-items"></a>
 <!-- ### Retrieving items -->
@@ -347,39 +364,43 @@ laravel cache:clear database
 <!-- Each running process keeps a `memory` store of its own, so `cache:clear` can't clear the `memory` store of a running web server. Restart the server to clear a `memory` store instead. -->
 실행 중인 각 프로세스는 자체 `memory` 저장소를 유지하므로 `cache:clear`로 실행 중인 웹 서버의 `memory` 저장소를 지울 수는 없습니다. `memory` 저장소를 지우려면 서버를 재시작하세요.
 
+<!--
 > [!WARNING]
-> 저장소를 비울 때는 `CACHE_PREFIX`를 무시합니다. `database` 저장소를 비우면 해당 테이블을 공유하는 다른 애플리케이션이 기록한 값까지 포함하여 캐시 테이블 전체가 비워집니다.
+> Flushing ignores `CACHE_PREFIX`. Flushing a `database` store empties the entire cache table, including values written by other applications that share that table.
+-->
+> [!WARNING]
+> 플러시는 `CACHE_PREFIX`을 무시합니다. `database` 저장소를 플러시하면 해당 테이블을 공유하는 다른 애플리케이션이 기록한 값을 포함하여 캐시 테이블 전체가 비워집니다.
 
 <a name="memoizing-reads"></a>
 <!-- ### Memoizing reads -->
 ### Memoizing reads
 
-<!-- When a single request reads the same cache key several times, such as a settings value that a middleware, the layout, and the handler each need, `cache.Memo` avoids the extra round trips to the store. It returns the default store with a memo, which keeps each value it reads in memory for the rest of the current request: -->
-미들웨어, 레이아웃, 핸들러가 각각 필요로 하는 설정값처럼 하나의 요청에서 같은 캐시 키를 여러 번 읽을 때 `cache.Memo`는 저장소와의 추가 왕복을 없앱니다. 메모를 포함한 기본 저장소를 반환하며, 읽은 각 값을 현재 요청이 끝날 때까지 메모리에 보관합니다.
+<!-- When a single request reads the same cache key several times (a settings value that a middleware, the layout, and the handler each need, for example), `cache.Memo` avoids the extra round trips to the store. It returns the default store with a memo, which keeps each value it reads in memory for the rest of the current request: -->
+단일 요청에서 같은 캐시 키를 여러 번 읽는 경우(예를 들어 미들웨어, 레이아웃, 핸들러에서 각각 필요한 설정 값), `cache.Memo`을 사용하면 저장소와의 추가 왕복 통신을 피할 수 있습니다. 이는 메모가 연결된 기본 저장소를 반환하며, 이 메모는 읽은 각 값을 현재 요청이 끝날 때까지 메모리에 유지합니다:
 
 ```go
-settings := cache.Memo(r)
+settings := cache.Memo()
 
 theme, ok, err := settings.Get[string](r, "settings:theme") // Reads the store...
 theme, ok, err = settings.Get[string](r, "settings:theme")  // Served from memory...
 ```
 
-<!-- Every `cache.Memo(r)` in one request shares the same memo, so a middleware and a handler read the store once between them. To memoize another store, call `Memo` on it, as in `cache.Named(r, "database").Memo()`. Writing or forgetting a key clears its memoized value, so the request always sees its own writes. -->
-한 요청 안의 모든 `cache.Memo(r)`는 같은 메모를 공유하므로 미들웨어와 핸들러가 합쳐서 저장소를 한 번만 읽습니다. 다른 저장소를 메모이제이션하려면 `cache.Named(r, "database").Memo()`처럼 해당 저장소의 `Memo`를 호출하세요. 키를 쓰거나 삭제하면 메모이제이션된 값도 지워지므로 요청은 항상 자신이 쓴 값을 읽습니다.
+<!-- Every `cache.Memo()` in one request shares the same memo, so a middleware and a handler read the store once between them. To memoize another store, call `Memo` on it: `cache.Use("database").Memo()`. Writing or forgetting a key clears its memoized value, so the request always sees its own writes. -->
+하나의 요청에 있는 모든 `cache.Memo()`은 같은 메모를 공유하므로, 미들웨어와 핸들러가 합쳐서 저장소를 한 번만 읽습니다. 다른 저장소에 메모이제이션을 적용하려면 해당 저장소에서 `Memo`을 호출하세요: `cache.Use("database").Memo()`. 키에 값을 쓰거나 키를 삭제하면 메모이제이션된 값이 지워지므로, 요청은 항상 자신이 쓴 값을 읽게 됩니다.
 
 <a name="atomic-locks"></a>
 <!-- ## Atomic locks -->
 ## Atomic locks
 
-<!-- Atomic locks let you coordinate work so only one process runs a critical section at a time, such as generating an expensive report that several users request at once. Locks on the `database` and `redis` stores are shared by every process and server. Locks on the `memory` store only coordinate within a single process, and the `discard` store doesn't enforce locks. -->
-원자적 잠금으로 작업을 조율하면 여러 사용자가 동시에 요청하는 비용이 큰 보고서 생성처럼 중요한 구간을 한 번에 하나의 프로세스만 실행할 수 있습니다. `database`와 `redis` 저장소의 잠금은 모든 프로세스와 서버가 공유합니다. `memory` 저장소의 잠금은 단일 프로세스 안에서만 조율하며 `discard` 저장소는 잠금을 강제하지 않습니다.
+<!-- Atomic locks let you coordinate work so only one process runs a critical section at a time, like generating an expensive report that several users request at once. Locks on the `database` and `redis` stores are shared by every process and server. Locks on the `memory` store only coordinate within a single process, and the `discard` store doesn't enforce locks. -->
+원자적 잠금을 사용하면 여러 사용자가 동시에 요청하는 비용이 많이 드는 보고서 생성과 같은 작업을 조율하여, 한 번에 하나의 프로세스만 임계 구역을 실행하도록 할 수 있습니다. `database` 및 `redis` 저장소의 잠금은 모든 프로세스와 서버에서 공유됩니다. `memory` 저장소의 잠금은 단일 프로세스 내에서만 작업을 조율하며, `discard` 저장소는 잠금을 강제하지 않습니다.
 
 <a name="managing-locks"></a>
 <!-- ### Managing locks -->
 ### Managing locks
 
 <!-- Call `cache.Lock` with a lock name and the longest time to hold the lock. `Run` tries to acquire the lock, runs your function if it succeeds, and releases the lock automatically when the function returns or panics. In this example, a request that arrives while the report is being generated gets a message instead of generating the report a second time: -->
-잠금 이름과 잠금을 유지할 최대 시간을 전달하여 `cache.Lock`을 호출하세요. `Run`은 잠금 획득을 시도하고 성공하면 함수를 실행한 뒤, 함수가 반환하거나 패닉을 일으키면 자동으로 잠금을 해제합니다. 다음 예제에서는 보고서가 생성되는 동안 도착한 요청이 보고서를 다시 생성하지 않고 메시지를 받습니다.
+잠금 이름과 잠금을 유지할 최대 시간을 전달하여 `cache.Lock`을 호출하세요. `Run`은 잠금 획득을 시도하고, 성공하면 함수를 실행하며, 함수가 반환하거나 패닉이 발생하면 자동으로 잠금을 해제합니다. 이 예제에서는 보고서가 생성되는 동안 도착한 요청에 대해 보고서를 다시 생성하는 대신 메시지를 반환합니다:
 
 ```go
 package reports
@@ -393,7 +414,7 @@ import (
 )
 
 func Generate(r *web.Request) *web.Response {
-	lock := cache.Lock(r, "reports", 10*time.Second)
+	lock := cache.Lock("reports", 10*time.Second)
 
 	acquired, err := lock.Run(r, func(ctx context.Context) error {
 		// Generate the report...
@@ -411,10 +432,10 @@ func Generate(r *web.Request) *web.Response {
 ```
 
 <!-- If the lock is unavailable, you may wait for it with `BlockRun`, passing how long to wait and the function to run. If the lock can't be taken before the time runs out, `BlockRun` returns a `*cache.LockTimeoutError`, which Laravel renders as a `423 Locked` response when you pass it to `web.Fail`: -->
-잠금을 사용할 수 없으면 `BlockRun`에 대기 시간과 실행할 함수를 전달하여 기다릴 수 있습니다. 시간이 끝나기 전에 잠금을 획득하지 못하면 `BlockRun`은 `*cache.LockTimeoutError`를 반환합니다. 이를 `web.Fail`에 전달하면 Laravel이 `423 Locked` 응답으로 렌더링합니다.
+잠금을 사용할 수 없다면, 대기할 시간과 실행할 함수를 전달하여 `BlockRun`으로 잠금을 기다릴 수 있습니다. 시간이 만료되기 전에 잠금을 획득하지 못하면 `BlockRun`은 `*cache.LockTimeoutError`을 반환하며, 이를 `web.Fail`에 전달하면 Laravel은 `423 Locked` 응답으로 렌더링합니다:
 
 ```go
-lock := cache.Lock(r, "reports", 10*time.Second)
+lock := cache.Lock("reports", 10*time.Second)
 err := lock.BlockRun(r, 5*time.Second, func(ctx context.Context) error {
 	// Lock acquired after waiting up to 5 seconds...
 	return nil
@@ -425,10 +446,10 @@ if err != nil {
 ```
 
 <!-- To manage acquisition and release yourself, such as when [refreshing a lock](#refreshing-locks) or releasing it in another process, call `Acquire` or `Block` paired with `defer lock.Release(r)`. -->
-[refreshing a lock](#refreshing-locks)을 하거나 다른 프로세스에서 해제하는 등 획득과 해제를 직접 관리하려면 `Acquire` 또는 `Block`을 `defer lock.Release(r)`와 함께 호출하세요.
+[refreshing a lock](#refreshing-locks)하거나 다른 프로세스에서 잠금을 해제할 때처럼 획득과 해제를 직접 관리하려면, `Acquire` 또는 `Block`를 `defer lock.Release(r)`과 함께 호출하세요.
 
-<!-- To handle a timeout yourself, such as to ask the user to try again later, check the error with `errors.AsType`: -->
-사용자에게 나중에 다시 시도하도록 요청하는 등 시간 초과를 직접 처리하려면 `errors.AsType`으로 오류를 확인하세요.
+<!-- To handle a timeout yourself (to ask the user to try again later, for example), check the error with `errors.AsType`: -->
+시간 초과를 직접 처리하려면(예를 들어 사용자에게 나중에 다시 시도하도록 요청하려면), `errors.AsType`으로 오류를 확인하세요:
 
 ```go
 if _, ok := errors.AsType[*cache.LockTimeoutError](err); ok {
@@ -439,15 +460,19 @@ if _, ok := errors.AsType[*cache.LockTimeoutError](err); ok {
 <!-- When protecting a [database transaction](database.md#transactions) with a lock, take the lock before you start the transaction, so the lock is released only after the transaction commits. -->
 잠금으로 [database transaction](database.md#transactions)을 보호할 때는 트랜잭션을 시작하기 전에 잠금을 획득하여 트랜잭션이 커밋된 뒤에만 잠금이 해제되게 하세요.
 
+<!--
 > [!WARNING]
-> `Acquire` 또는 `Block`으로 잠금을 직접 획득할 때는 획득한 모든 잠금을 `Release`로 해제하세요. 또는 자동으로 해제하는 `Run`과 `BlockRun`을 우선 사용하세요. 해제하지 않은 잠금은 시간이 끝날 때까지 유지되므로 잠금이 보호하는 작업보다 긴 시간을 선택하거나 작업이 진행되는 동안 잠금을 [refresh](#refreshing-locks)하세요.
+> When acquiring a lock manually with `Acquire` or `Block`, release every lock you take with `Release` (or prefer `Run` and `BlockRun`, which release automatically). A lock you don't release stays held until its time runs out, so choose a time longer than the work the lock protects, or [refresh](#refreshing-locks) the lock as the work progresses.
+-->
+> [!WARNING]
+> `Acquire` 또는 `Block`로 락을 수동으로 획득할 때는 획득한 모든 락을 `Release`로 해제하세요(또는 자동으로 해제하는 `Run`와 `BlockRun`를 사용하는 것이 좋습니다). 해제하지 않은 락은 유효 시간이 만료될 때까지 유지되므로, 락이 보호하는 작업보다 긴 시간을 설정하거나 작업이 진행되는 동안 락에 [refresh](#refreshing-locks)를 사용하세요.
 
 <a name="managing-locks-across-processes"></a>
 <!-- ### Managing locks across processes -->
 ### Managing locks across processes
 
-<!-- Sometimes you need to take a lock in one process and release it in another, such as taking a lock in a handler and releasing it when a [queued job](queues.md) completes. `Owner` returns the token that identifies the lock's holder, so pass that token to the job: -->
-핸들러에서 잠금을 획득하고 [queued job](queues.md)이 완료되면 해제하는 것처럼 한 프로세스에서 잠금을 획득한 뒤 다른 프로세스에서 해제해야 할 때가 있습니다. `Owner`는 잠금 보유자를 식별하는 토큰을 반환하므로 해당 토큰을 잡에 전달하세요.
+<!-- Sometimes you need to take a lock in one process and release it in another, like taking a lock in a handler and releasing it when a [queued job](queues.md) completes. `Owner` returns the token that identifies the lock's holder, so pass that token to the job: -->
+때로는 한 프로세스에서 락을 획득하고 다른 프로세스에서 해제해야 합니다. 예를 들어 핸들러에서 락을 획득하고 [queued job](queues.md)가 완료되면 해제하는 경우입니다. `Owner`는 락 보유자를 식별하는 토큰을 반환하므로, 이 토큰을 작업에 전달하세요:
 
 ```go
 package podcasts
@@ -468,7 +493,7 @@ func Process(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	lock := cache.Lock(r, "processing", 2*time.Minute)
+	lock := cache.Lock("processing", 2*time.Minute)
 
 	acquired, err := lock.Acquire(r)
 	if err != nil {
@@ -487,7 +512,7 @@ func Process(r *web.Request) *web.Response {
 ```
 
 <!-- Inside the job, restore the lock with `cache.RestoreLock` and the owner token, and release it: -->
-잡 안에서 `cache.RestoreLock`과 소유자 토큰으로 잠금을 복원한 뒤 해제하세요.
+작업 내에서 `cache.RestoreLock`와 소유자 토큰으로 락을 복원하고 해제하세요:
 
 ```go
 // jobs/process_podcast.go
@@ -507,17 +532,17 @@ type ProcessPodcast struct {
 func (j ProcessPodcast) Handle(ctx context.Context) error {
 	// Process the podcast...
 
-	_, err := cache.RestoreLock(ctx, "processing", j.Owner).Release(ctx)
+	_, err := cache.RestoreLock("processing", j.Owner).Release(ctx)
 
 	return err
 }
 ```
 
-<!-- To release a lock regardless of its current owner, call `ForceRelease`: -->
-현재 소유자와 관계없이 잠금을 해제하려면 `ForceRelease`를 호출하세요.
+<!-- To release a lock regardless of its current owner, call `ForceReleaseLock`: -->
+현재 소유자와 관계없이 락을 해제하려면 `ForceReleaseLock`를 호출하세요:
 
 ```go
-err := cache.RestoreLock(r, "processing", "").ForceRelease(r)
+err := cache.ForceReleaseLock(r, "processing")
 ```
 
 <a name="refreshing-locks"></a>
@@ -525,10 +550,10 @@ err := cache.RestoreLock(r, "processing", "").ForceRelease(r)
 ### Refreshing locks
 
 <!-- For long-running work, take a short lock and extend it as the work progresses rather than guessing a long time up front. `Refresh` extends the lock by its original lifetime from now, and reports `false` if another owner holds the lock: -->
-오래 걸리는 작업은 처음부터 긴 시간을 추측하는 대신 짧은 잠금을 획득하고 작업 진행에 따라 연장하세요. `Refresh`는 현재 시점부터 원래 수명만큼 잠금을 연장하고, 다른 소유자가 잠금을 보유하면 `false`를 반환합니다.
+오래 실행되는 작업의 경우, 처음부터 긴 시간을 추측해 설정하기보다는 유효 시간이 짧은 락을 획득하고 작업이 진행되는 동안 연장하세요. `Refresh`는 현재 시점부터 원래 유효 시간만큼 락을 연장하며, 다른 소유자가 락을 보유하고 있으면 `false`를 반환합니다:
 
 ```go
-lock := cache.Lock(r, "yearly-reports", time.Minute)
+lock := cache.Lock("yearly-reports", time.Minute)
 
 acquired, err := lock.Acquire(r)
 if err != nil {
@@ -553,10 +578,10 @@ for month := 1; month <= 12; month++ {
 ```
 
 <!-- If the lock expired and nobody else took it in the meantime, `Refresh` takes it again and reports `true`. Another process could have done some of the work while the lock was free, so refresh before each step rather than after it. -->
-잠금이 만료된 뒤 다른 프로세스가 획득하지 않았다면 `Refresh`가 다시 획득하고 `true`를 반환합니다. 잠금이 풀려 있던 동안 다른 프로세스가 작업 일부를 수행했을 수 있으므로 각 단계가 끝난 뒤가 아니라 시작하기 전에 갱신하세요.
+락이 만료된 후 그사이에 다른 누구도 획득하지 않았다면, `Refresh`는 락을 다시 획득하고 `true`를 반환합니다. 락이 해제되어 있는 동안 다른 프로세스가 작업의 일부를 수행했을 수 있으므로, 각 단계가 끝난 후가 아니라 시작하기 전에 갱신하세요.
 
-<!-- Because a restored lock doesn't know its original lifetime, extend it with `RefreshFor` instead, such as `RefreshFor(ctx, 2*time.Minute)`. -->
-복원된 잠금은 원래 수명을 모르므로 `RefreshFor(ctx, 2*time.Minute)`처럼 `RefreshFor`로 연장하세요.
+<!-- Because a restored lock doesn't know its original lifetime, extend it with `RefreshFor` instead (`RefreshFor(ctx, 2*time.Minute)`). -->
+복원된 락은 원래 유효 시간을 알지 못하므로, 대신 `RefreshFor`로 연장하세요(`RefreshFor(ctx, 2*time.Minute)`).
 
 <a name="logging"></a>
 <!-- ## Logging -->
@@ -569,20 +594,29 @@ for month := 1; month <= 12; month++ {
 LOG_LEVEL=debug
 ```
 
-| 메시지 | 기록 시점 |
+<!--
+| Message | Written when |
 | --- | --- |
-| `cache hit` | 읽을 때 값을 찾습니다. |
-| `cache missed` | 읽을 때 값을 찾지 못합니다. |
-| `cache written` | 값을 저장하거나 카운터가 바뀝니다. |
-| `cache forgotten` | 키를 제거합니다. |
-| `cache flushed` | 저장소를 비웁니다. |
+| `cache hit` | A read finds a value. |
+| `cache missed` | A read finds no value. |
+| `cache written` | A value is stored, or a counter changes. |
+| `cache forgotten` | A key is removed. |
+| `cache flushed` | A store is flushed. |
+-->
+| 메시지 | 기록되는 시점 |
+| --- | --- |
+| `cache hit` | 읽기 작업에서 값을 찾았을 때. |
+| `cache missed` | 읽기 작업에서 값을 찾지 못했을 때. |
+| `cache written` | 값이 저장되거나 카운터가 변경될 때. |
+| `cache forgotten` | 키가 제거될 때. |
+| `cache flushed` | 저장소가 플러시될 때. |
 
 <a name="cache-stores-of-your-own"></a>
 <!-- ## Cache stores of your own -->
 ## Cache stores of your own
 
-<!-- To store cached values in a backend without a built-in store, such as Memcached, implement the `cache.Store` interface. Your store only needs to keep bytes by key; Laravel handles JSON encoding, key prefixes, lifetimes, and logging for you: -->
-Memcached처럼 내장 저장소가 없는 백엔드에 캐시된 값을 저장하려면 `cache.Store` 인터페이스를 구현하세요. 저장소는 키별로 바이트를 보관하기만 하면 됩니다. Laravel이 JSON 인코딩, 키 접두사, 수명, 로깅을 처리합니다.
+<!-- To store cached values in a backend without a built-in store, like Memcached, implement the `cache.Store` interface. Your store only needs to keep bytes by key; Laravel handles JSON encoding, key prefixes, lifetimes, and logging for you: -->
+Memcached처럼 기본 제공 저장소가 없는 백엔드에 캐시된 값을 저장하려면 `cache.Store` 인터페이스를 구현하세요. 저장소는 키별로 바이트를 보관하기만 하면 됩니다. Laravel이 JSON 인코딩, 키 접두사, 유효 기간, 로깅을 처리합니다:
 
 ```go
 type Store interface {
@@ -625,8 +659,8 @@ return laravel.Options{
 CACHE_STORE=memcached
 ```
 
-<!-- The name works everywhere else a store's name does, such as `cache.Named(r, "memcached")` or `CACHE_FAILOVER_STORES=memcached,memory`. A store with the name of a built-in store, such as `redis`, replaces the built-in store. -->
-이 이름은 `cache.Named(r, "memcached")`나 `CACHE_FAILOVER_STORES=memcached,memory`처럼 저장소 이름을 쓰는 모든 곳에서 사용할 수 있습니다. `redis`처럼 내장 저장소와 같은 이름으로 등록하면 내장 저장소를 대체합니다.
+<!-- The name works everywhere else a store's name does, including `cache.Use("memcached")` and `CACHE_FAILOVER_STORES=memcached,memory`. A store with the name of a built-in store, like `redis`, replaces the built-in store. -->
+이 이름은 `cache.Use("memcached")` 및 `CACHE_FAILOVER_STORES=memcached,memory`을 포함해 저장소 이름이 사용되는 모든 곳에서 사용할 수 있습니다. `redis`처럼 기본 제공 저장소와 이름이 같은 저장소는 해당 기본 제공 저장소를 대체합니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -658,5 +692,5 @@ func TestReportsAreCached(t *testing.T) {
 }
 ```
 
-<!-- Cached values expire on the application's clock, so you may test what happens once a value expires using [time travel](testing.md#time-travel), such as `client.Travel(2 * time.Hour)`, instead of waiting. -->
-캐시된 값은 애플리케이션의 시계에 따라 만료되므로 기다리는 대신 `client.Travel(2 * time.Hour)` 같은 [time travel](testing.md#time-travel)로 값이 만료된 뒤의 동작을 테스트할 수 있습니다.
+<!-- Cached values expire on the application's clock, so you may test what happens once a value expires using [time travel](testing.md#time-travel) (`client.Travel(2 * time.Hour)`) instead of waiting. -->
+캐시된 값은 애플리케이션의 시계를 기준으로 만료되므로, 기다리는 대신 [time travel](testing.md#time-travel)(`client.Travel(2 * time.Hour)`)을 사용하여 값이 만료된 후 어떤 일이 발생하는지 테스트할 수 있습니다.

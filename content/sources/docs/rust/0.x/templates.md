@@ -73,7 +73,7 @@ To output trusted HTML without escaping it, apply the `safe` filter:
 > [!WARNING]
 > Only use `safe` on HTML you trust, since unescaped user input can inject scripts into your page. When your handler builds trusted HTML, prefer passing it with [`with_html`](views.md#passing-markup).
 
-Lists and maps output in a debug representation such as `["a", "b"]`. To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`.
+Lists and maps output in a debug representation (`["a", "b"]`). To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`.
 
 <a name="missing-data"></a>
 ### Missing data
@@ -99,7 +99,7 @@ To provide a fallback value for a missing variable, use the `default` filter:
 <a name="passing-data-to-scripts"></a>
 ### Passing data to scripts
 
-Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (such as Alpine's `x-data`). Always quote the attribute:
+Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (like Alpine's `x-data`). Always quote the attribute:
 
 ```html
 <div x-data="{ points: {{ points|js }} }"></div>
@@ -110,7 +110,7 @@ Sometimes client-side JavaScript needs data from your handler, such as data poin
 ```
 
 > [!WARNING]
-> Never use `tojson` inside a double-quoted HTML attribute. Because `tojson` doesn't escape double quotes, user data could break out of the attribute. Use `js`, or wrap `tojson` in single quotes such as `data-points='{{ points|tojson }}'`.
+> Never use `tojson` inside a double-quoted HTML attribute. Because `tojson` doesn't escape double quotes, user data could break out of the attribute. Use `js`, or wrap `tojson` in single quotes (`data-points='{{ points|tojson }}'`).
 
 <a name="raw-blocks"></a>
 ### Raw blocks
@@ -169,8 +169,8 @@ Access fields with dot notation, or bracket notation when a key isn't a valid id
 | `in` | Membership in a list, string, or map: `"admin" in roles`. |
 | `~` | String concatenation: `"Order #" ~ order.id`. |
 | `x if condition else y` | Inline conditional: `{{ "Active" if user.active else "Inactive" }}`. |
-| `x is test` | A [value test](#checking-values), such as `count is odd`. |
-| `x\|filter` | A [filter](#filters), such as `name\|upper`. |
+| `x is test` | A [value test](#checking-values) (`count is odd`). |
+| `x\|filter` | A [filter](#filters) (`name\|upper`). |
 
 <a name="control-structures"></a>
 ## Control structures
@@ -190,12 +190,12 @@ Use `if`, `elif`, and `else` blocks to render markup conditionally:
 {% endif %}
 ```
 
-Use `not` to negate a condition, such as `{% if not user.verified %}`.
+Use `not` to negate a condition (`{% if not user.verified %}`).
 
 <a name="checking-values"></a>
 ### Checking values
 
-To test a value in a condition, such as checking whether a number is odd, write `is` (or `is not`) followed by a test name:
+To test a value in a condition (for example, checking whether a number is odd), write `is` (or `is not`) followed by a test name:
 
 ```html
 {% if user is defined %} ... {% endif %}
@@ -264,7 +264,7 @@ Inside any `for` loop, the `loop` variable exposes information about the current
 | `loop.first`, `loop.last` | Whether this is the first or last iteration. |
 | `loop.length` | Total number of items in the loop. |
 | `loop.previtem`, `loop.nextitem` | The previous and next items (undefined at the boundaries). |
-| `loop.cycle(..)` | Cycles through its arguments, such as `loop.cycle("odd", "even")`. |
+| `loop.cycle(..)` | Cycles through its arguments (`loop.cycle("odd", "even")`). |
 | `loop.changed(..)` | Whether its argument changed since the previous iteration, useful for group headings. |
 
 <a name="setting-variables"></a>
@@ -345,7 +345,7 @@ Child views extend the layout with `extends` and override the blocks they need:
 {% endblock %}
 ```
 
-Any block a child view doesn't override keeps the layout's default content (such as `sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block:
+Any block a child view doesn't override keeps the layout's default content (`sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block:
 
 ```html
 {% block sidebar %}
@@ -374,7 +374,7 @@ To pass additional scoped variables to the included view, wrap it in `with`:
 {% endwith %}
 ```
 
-To skip an include silently if the file doesn't exist, add `ignore missing`, as in `{% include "partials.promo" ignore missing %}`.
+To skip an include silently if the file doesn't exist, add `ignore missing`: `{% include "partials.promo" ignore missing %}`.
 
 <a name="components-with-macros"></a>
 ## Components with macros
@@ -413,7 +413,7 @@ A `call` block passes inner markup to the macro, which renders it where `{{ call
 <a name="component-attributes"></a>
 ### Component attributes
 
-Reusable components often need to accept arbitrary HTML attributes such as extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`.
+Reusable components often need to accept arbitrary HTML attributes like extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`.
 
 Calling `merge` sets default attributes for the component: `class` and `style` values are merged with the caller's values, while any other caller-supplied attribute overrides its default:
 
@@ -452,9 +452,9 @@ Calling `merge` sets default attributes for the component: `class` and `style` v
 </button>
 ```
 
-`attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute such as `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps such as `["btn", {"active": is_active}]`.
+`attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute like `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps (`["btn", {"active": is_active}]`).
 
-For default attributes whose names aren't valid identifiers (such as `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods:
+For default attributes whose names aren't valid identifiers (like `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods:
 
 | Method | Description |
 | --- | --- |
@@ -548,7 +548,7 @@ export default defineConfig({
 });
 ```
 
-After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute, such as `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`. While Vite's development server runs, Laravel omits `integrity` because files change as you save.
+After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute (for example, `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`). While Vite's development server runs, Laravel omits `integrity` because files change as you save.
 
 <a name="urls"></a>
 ### URLs
@@ -559,13 +559,13 @@ The `url` function generates an absolute URL for a path in your application:
 <a href="{{ url("/about") }}">About us</a>
 ```
 
-The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough, such as `posts::show` for `app::http::handlers::posts::show`:
+The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough (`posts::show` for `app::http::handlers::posts::show`):
 
 ```html
 <a href="{{ route("posts::show", post) }}">{{ post.title }}</a>
 ```
 
-Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (such as `slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string:
+Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (`slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string:
 
 ```html
 {{ route("posts::index") }}                  {# http://localhost/posts #}
@@ -576,7 +576,7 @@ Positional arguments fill route `{placeholders}` in order, matching [`laravel::u
 
 If more than one handler ends with the path you provided, rendering fails with an error listing the matches so you can include more of the module path.
 
-To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`, such as `{{ vendor_asset("inspire", "inspire.css") }}`.
+To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`: `{{ vendor_asset("inspire", "inspire.css") }}`.
 
 > [!WARNING]
 > Because template strings aren't checked by the Rust compiler, renaming a handler or module breaks any template that names it. Write HTTP tests that render your views to catch broken route names early.
@@ -638,7 +638,7 @@ When a form fails [validation](validation.md#validating-in-a-handler), Laravel r
 {% endif %}
 ```
 
-Use "dot" notation for nested fields, such as `error("address.city")` and `old("address.city")`. `old` never returns password fields.
+Use "dot" notation for nested fields, like `error("address.city")` and `old("address.city")`. `old` never returns password fields.
 
 Every view also receives an `errors` map containing all messages per field. Use it for an error summary (`{% if errors %}`) or to list every error on a field (`{% for message in errors.email %}`). On a [page with several forms](validation.md#pages-with-several-forms), pass the form name to read its errors: `error("email", form="login")`.
 
@@ -703,10 +703,10 @@ These are the filters you'll reach for most often. Check out [MiniJinja's filter
 | Dates | Description |
 | --- | --- |
 | `date(format)` | Formats a date in UTC using [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/): `created_at\|date` renders `October 5, 2026`, and `created_at\|date("%b %-d, %H:%M")` renders `Oct 5, 14:30`. Pass `tz="America/Chicago"` for another timezone. |
-| `for_humans` | Formats a relative time such as `3 minutes ago` or `in 2 hours`, measured from [`laravel::now()`](time.md#the-current-time). |
+| `for_humans` | Formats a relative time like `3 minutes ago` or `in 2 hours`, measured from [`laravel::now()`](time.md#the-current-time). |
 | `compact_for_humans` | Abbreviates the unit in a relative time: `{{ post.created_at\|compact_for_humans }}` renders `3m ago` instead of `3 minutes ago`. |
 
-These filters accept ISO date and timestamp strings serialized by your models, such as `2026-10-05T14:30:00Z` and `2026-10-05`.
+These filters accept ISO date and timestamp strings serialized by your models (for example, `2026-10-05T14:30:00Z` and `2026-10-05`).
 
 | Maps | Description |
 | --- | --- |
@@ -776,7 +776,7 @@ Adding `-` inside a tag's delimiter strips surrounding whitespace (including new
 <a name="debugging-templates"></a>
 ## Debugging templates
 
-A template that fails to render, such as one referencing a misspelled variable, produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source.
+A template that fails to render (for example, one referencing a misspelled variable) produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source.
 
 To inspect every variable currently available in a template, output `debug()`:
 

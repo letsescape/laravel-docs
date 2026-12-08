@@ -95,10 +95,10 @@ if request.resembles("admin/*") {
 ```
 
 <!-- If your application runs behind a load balancer, `ip`, `host`, and `is_secure` describe the load balancer's request to your application, not the client's original request. Once you [trust the load balancer as a proxy](middleware.md#trusting-proxies), they describe the client's request instead. -->
-애플리케이션이 로드 밸런서 뒤에서 실행되면 `ip`, `host`, `is_secure`는 클라이언트의 원래 요청이 아닌 로드 밸런서가 애플리케이션에 보낸 요청을 나타냅니다. 로드 밸런서를 신뢰할 프록시로 설정하면([trust the load balancer as a proxy](middleware.md#trusting-proxies)) 클라이언트 요청을 나타냅니다.
+애플리케이션이 로드 밸런서 뒤에서 실행되는 경우, `ip`, `host`, `is_secure`는 클라이언트의 원래 요청이 아니라 로드 밸런서가 애플리케이션에 보내는 요청을 나타냅니다. [trust the load balancer as a proxy](middleware.md#trusting-proxies)하면 이들은 대신 클라이언트의 요청을 나타냅니다.
 
-<!-- Sometimes you'll want to link to the current page with a different query string, such as for sorting a list or moving between pages. Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`: -->
-목록 정렬이나 페이지 이동처럼 다른 쿼리 문자열로 현재 페이지에 연결해야 할 때가 있습니다. 쿼리 파라미터를 추가하거나 대체하려면 `full_url_with_query`를, 제거하려면 `full_url_without_query`를 사용하세요. 예를 들어 `https://example.com/users?page=2`에서는 다음과 같습니다.
+<!-- Sometimes you'll want to link to the current page with a different query string (for sorting a list or moving between pages, for example). Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`: -->
+때로는 다른 쿼리 문자열을 사용해 현재 페이지로 연결되는 링크를 만들고 싶을 수 있습니다(예를 들어 목록을 정렬하거나 페이지 사이를 이동할 때). 쿼리 매개변수를 추가하거나 바꾸려면 `full_url_with_query`를 사용하고, 제거하려면 `full_url_without_query`를 사용하세요. 예를 들어 `https://example.com/users?page=2`에서는 다음과 같이 사용합니다:
 
 ```rust
 // "https://example.com/users?page=2&sort=name"
@@ -106,23 +106,23 @@ request.full_url_with_query([("sort", "name")]);
 request.full_url_without_query(["page"]);        // "https://example.com/users"
 ```
 
-<!-- To learn more about reading a route parameter or checking which route matched the request, such as in a middleware, check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route). -->
-라우트 파라미터를 읽거나 미들웨어 등에서 어떤 라우트가 요청과 일치했는지 확인하는 방법은 라우팅 가이드의 [accessing the current route](routing.md#accessing-the-current-route) 절을 참고하세요.
+<!-- To learn more about reading a route parameter or checking which route matched the request (for example, in a middleware), check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route). -->
+라우트 매개변수를 읽거나 요청과 일치한 라우트를 확인하는 방법(예를 들어 미들웨어에서)에 대해 자세히 알아보려면 라우팅 가이드의 [accessing the current route](routing.md#accessing-the-current-route) 섹션을 참고하세요.
 
 <a name="request-headers"></a>
 <!-- ## Request headers -->
 ## Request headers
 
-<!-- To read a header the client sent, such as the `User-Agent` of the browser that made the request, use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header: -->
-요청한 브라우저의 `User-Agent` 등 클라이언트가 보낸 헤더를 읽으려면 `header`를 사용하세요. 헤더가 없으면 `None`을 반환합니다. API에서 토큰으로 클라이언트를 인증한다면 `bearer_token`으로 `Authorization: Bearer` 헤더의 토큰을 읽을 수 있습니다.
+<!-- To read a header the client sent (like the `User-Agent` of the browser that made the request), use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header: -->
+클라이언트가 보낸 헤더(예: 요청을 보낸 브라우저의 `User-Agent`)를 읽으려면 `header`를 사용하세요. 클라이언트가 해당 헤더를 보내지 않았다면 `None`를 반환합니다. API에서 토큰으로 클라이언트를 인증하는 경우, `bearer_token`는 `Authorization: Bearer` 헤더에서 토큰을 읽습니다:
 
 ```rust
 let agent = request.header("user-agent"); // Option<&str>
 let token = request.bearer_token();       // Option<&str>
 ```
 
-<!-- Sometimes you'll need every header the client sent, such as to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values: -->
-웹훅 연동을 설정하며 프로바이더가 보낸 정보를 기록하는 경우처럼 클라이언트가 보낸 모든 헤더가 필요할 때가 있습니다. 요청의 `HeaderMap`을 반환하는 `headers`를 사용하세요. 맵을 순회하며 각 헤더의 이름과 값을 읽을 수 있습니다. 헤더 값에는 텍스트가 아닌 바이트가 포함될 수 있으므로 그런 값에서 실패하는 `to_str`로 변환하세요.
+<!-- Sometimes you'll need every header the client sent, for example to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values: -->
+때로는 클라이언트가 보낸 모든 헤더가 필요할 수 있습니다. 예를 들어 웹훅 제공업체와의 연동을 설정하면서 해당 업체가 보내는 내용을 기록할 때가 그렇습니다. 이때는 요청의 `HeaderMap`를 반환하는 `headers`를 사용하세요. 맵을 순회하여 각 헤더의 이름과 값을 읽을 수 있습니다. 헤더 값에는 텍스트가 아닌 바이트가 포함될 수 있으므로 `to_str`로 변환하세요. 이러한 값은 변환에 실패합니다:
 
 ```rust
 for (name, value) in request.headers() {
@@ -134,8 +134,8 @@ for (name, value) in request.headers() {
 }
 ```
 
-<!-- The map may also hold several values for one header name, such as when a client sends an `Accept` header more than once. To read all of them, use `get_all`: -->
-클라이언트가 `Accept` 헤더를 여러 번 보내는 경우처럼 같은 헤더 이름에 여러 값이 있을 수 있습니다. 모두 읽으려면 `get_all`을 사용하세요.
+<!-- The map may also hold several values for one header name (for example, when a client sends an `Accept` header more than once). To read all of them, use `get_all`: -->
+맵에는 하나의 헤더 이름에 여러 값이 들어 있을 수도 있습니다(예를 들어 클라이언트가 `Accept` 헤더를 두 번 이상 보내는 경우). 이 값을 모두 읽으려면 `get_all`를 사용하세요:
 
 ```rust
 for value in request.headers().get_all("accept") {
@@ -178,8 +178,8 @@ pub async fn show(request: Request) -> Response {
 }
 ```
 
-<!-- If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON, such as for an API client that sends `Accept: application/json`. For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
-JSON 요청 여부만 확인하려면 `wants_json`을 사용하세요. `Accept: application/json`을 보내는 API 클라이언트처럼 가장 선호하는 타입이 JSON이면 `true`를 반환합니다. 다음 핸들러는 API 클라이언트에 게시물을 JSON으로, 나머지에는 페이지로 반환합니다.
+<!-- If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON (like an API client that sends `Accept: application/json`). For example, this handler returns the posts as JSON to API clients, and as a page to everyone else: -->
+클라이언트가 JSON을 원하는지만 확인하면 되는 경우에는 `wants_json`를 사용하세요. 클라이언트가 가장 선호하는 유형이 JSON이면 `true`를 반환합니다(예: `Accept: application/json`를 보내는 API 클라이언트). 예를 들어 다음 핸들러는 API 클라이언트에는 게시물을 JSON으로 반환하고, 그 외에는 페이지로 반환합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -210,8 +210,8 @@ if !request.prefetch() {
 <!-- ## Cookies -->
 ## Cookies
 
-<!-- To read a cookie the browser sent, such as the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`: -->
-사용자가 선택한 색상 테마 등 브라우저가 보낸 쿠키를 읽으려면 `cookie`를 사용하세요. `web` 그룹의 라우트에서는 Laravel이 쿠키를 암호화하므로 `cookie`는 복호화한 값을 반환합니다. 브라우저가 값을 변경했다면 `cookie`는 `None`을 반환합니다.
+<!-- To read a cookie the browser sent, like the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`: -->
+사용자가 선택한 색상 테마처럼 브라우저가 보낸 쿠키를 읽으려면 `cookie`를 사용하세요. `web` 그룹의 라우트에서는 Laravel이 쿠키를 암호화하므로 `cookie`는 복호화된 값을 반환합니다. 브라우저가 쿠키 값을 변경했다면 `cookie`는 `None`를 반환합니다:
 
 ```rust
 let theme = request.cookie("theme"); // Option<String>
@@ -251,24 +251,24 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, such as turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`. -->
-HTML 폼을 읽을 때 `parse`는 텍스트 필드를 구조체의 타입으로 자동 변환합니다. 예를 들어 `age=42`는 `u32`로, 체크된 체크박스의 `"on"` 값은 `true`로 바뀝니다. 브라우저는 체크하지 않은 체크박스를 제출하지 않으므로 `bool` 필드에 `#[serde(default)]`를 지정해 `false`를 기본값으로 사용하세요. 생략되거나 `null`일 수 있는 선택적 필드는 타입을 `Option`으로 감싸세요.
+<!-- When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`. -->
+HTML 폼 제출 데이터를 읽을 때 `parse`는 텍스트 필드를 구조체에 정의된 타입으로 자동 변환하여, `age=42`를 `u32`로 바꾸거나 선택된 체크박스의 `"on"` 값을 `true`로 바꿉니다. 브라우저는 폼 제출 시 선택되지 않은 체크박스를 생략하므로, 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하여 기본값이 `false`가 되도록 하세요. 생략되거나 `null`일 수 있는 선택적 필드는 해당 필드의 타입을 `Option`으로 감싸세요.
 
 <!-- Nested form fields deserialize into nested structs and lists, as JSON objects and arrays do. So `address[city]` fills the `city` field of an `address` struct, and `items[0][sku]` fills the `sku` of the first item in an `items` list. -->
-중첩 폼 필드는 JSON 객체와 배열처럼 중첩 구조체와 목록으로 역직렬화됩니다. `address[city]`는 `address` 구조체의 `city`를 채우고 `items[0][sku]`는 `items` 목록 첫 항목의 `sku`를 채웁니다.
+중첩된 폼 필드는 JSON 객체 및 배열과 마찬가지로 중첩된 구조체 및 리스트로 역직렬화됩니다. 따라서 `address[city]`는 `address` 구조체의 `city` 필드를 채우고, `items[0][sku]`는 `items` 리스트의 첫 번째 항목에 있는 `sku`를 채웁니다.
 
-<!-- If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message such as "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels). -->
-입력이 타입에 맞지 않으면 `parse`는 잘못된 모든 필드를 "The email field is required." 같은 메시지로 알려 주는 [`InvalidInput`](errors.md#invalid-input) 오류로 실패합니다. Laravel은 유효성 검증 실패와 마찬가지로 브라우저를 폼으로 돌려보내고 나머지 클라이언트에는 `422`를 반환합니다. 이는 Laravel 유효성 검증 규칙이 사용하는 것과 같은 영어 메시지입니다. 메시지를 변경하거나 필드에 더 친숙한 이름을 지정하려면 `Valid<T>`를 사용하세요. 자세한 내용은 [custom messages and labels](validation.md#custom-messages-and-labels)를 참고하세요.
+<!-- If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message like "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels). -->
+입력이 지정한 타입에 맞지 않으면 `parse`는 [`InvalidInput`](errors.md#invalid-input) 오류와 함께 실패하며, 이 오류는 "이메일 필드는 필수입니다."와 같은 메시지로 잘못된 필드를 모두 명시합니다. Laravel은 유효성 검사 실패와 동일하게 이 오류에 응답합니다. 브라우저는 폼으로 다시 리디렉션하고, 다른 클라이언트에는 `422` 응답을 보냅니다. 이 메시지들은 Laravel의 유효성 검사 규칙에서 사용하는 것과 동일한 영어 메시지입니다. 메시지를 변경하거나 필드에 더 친숙한 이름을 지정하려면 대신 `Valid<T>`를 사용하세요. 자세한 내용은 유효성 검사 가이드의 [custom messages and labels](validation.md#custom-messages-and-labels) 섹션을 참고하세요.
 
 <!-- Laravel's default middleware trim whitespace from every input value except passwords, and turn empty strings into `null`. They do this for the query string and the body alike. To learn more about turning either one off or exempting a field, check out the middleware guide's section on [customizing the defaults](middleware.md#customizing-the-defaults). -->
-Laravel의 기본 미들웨어는 비밀번호를 제외한 모든 입력값의 앞뒤 공백을 제거하고 빈 문자열을 `null`로 바꿉니다. 쿼리 문자열과 본문 모두에 적용합니다. 둘 중 하나를 끄거나 특정 필드를 제외하려면 미들웨어 가이드의 [customizing the defaults](middleware.md#customizing-the-defaults)를 참고하세요.
+Laravel의 기본 미들웨어는 비밀번호를 제외한 모든 입력값의 앞뒤 공백을 제거하고, 빈 문자열을 `null`로 변환합니다. 쿼리 문자열과 본문 모두에 동일하게 적용됩니다. 둘 중 하나를 끄거나 특정 필드를 제외하는 방법에 대한 자세한 내용은 미들웨어 가이드의 [customizing the defaults](middleware.md#customizing-the-defaults) 섹션을 참고하세요.
 
 <a name="query-string-input"></a>
 <!-- ### Query string input -->
 ### Query string input
 
-<!-- A search or listing page usually reads its filters from the query string, such as `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
-검색이나 목록 페이지는 보통 `/products?status=archived&max_price=50`처럼 쿼리 문자열에서 필터를 읽습니다. 구조체에 `#[laravel::query]`를 지정하고 핸들러에서 `Query<T>`를 받으세요. 본문을 무시하고 쿼리 문자열만 읽어 텍스트를 날짜, 열거형, 숫자 등 타입이 있는 필드로 파싱합니다.
+<!-- A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
+검색 또는 목록 페이지는 일반적으로 `/products?status=archived&max_price=50`와 같은 쿼리 문자열에서 필터를 읽습니다. 구조체에 `#[laravel::query]`를 지정하고 핸들러에서 `Query<T>` 인자를 받으세요. 쿼리 문자열만 읽고 요청에 포함된 본문은 무시하며, 텍스트를 날짜, 열거형, 숫자 및 기타 타입이 지정된 필드로 파싱합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -302,11 +302,11 @@ pub async fn index(Query(filters): Query<ProductFilters>) -> String {
 }
 ```
 
-<!-- `#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, such as `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`. -->
-`#[laravel::query]`는 대체값이 있는 모든 필드(`Option<T>`, `#[default]`, `#[default = value]`)를 관대하게 처리합니다. 사용자가 빈 검색 폼(`?q=&page=`)을 제출하거나 오래된 북마크(`?status=deleted&page=abc`)를 열면 페이지를 실패시키는 대신 잘못된 파라미터를 버리고 `None`이나 필드 기본값을 사용합니다. 위의 `#[validate(min_value(1))]`처럼 `#[validate(..)]` 규칙도 추가할 수 있으며 이때 `?page=0`은 `1`을 사용합니다.
+<!-- `#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, like `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`. -->
+`#[laravel::query]`는 대체값이 있는 모든 필드(`Option<T>`, `#[default]` 또는 `#[default = value]`)를 관대하게 처리합니다. 사용자가 빈 검색 폼(`?q=&page=`)을 제출하거나 오래된 북마크(`?status=deleted&page=abc`)를 열면, Laravel은 페이지를 실패 처리하는 대신 잘못된 매개변수를 버리고 `None` 또는 해당 필드의 기본값을 사용합니다. 위의 `#[validate(min_value(1))]`와 같은 `#[validate(..)]` 규칙을 추가하여 `?page=0`가 `1`으로 대체되도록 할 수도 있습니다.
 
 <!-- A field without `Option` or `#[default]` is required, such as `code: String` on an OAuth callback. If a required parameter is missing, blank, or invalid, Laravel returns `400 Bad Request` with an [`InvalidInput`](errors.md#invalid-input) error. On a route in the `web` group, a browser receives an HTML error page rather than a redirect. Requests that expect JSON and all requests to routes in the `api` group receive a JSON response that lists each field's errors. -->
-OAuth 콜백의 `code: String`처럼 `Option`이나 `#[default]`가 없는 필드는 필수입니다. 필수 파라미터가 없거나 비었거나 유효하지 않으면 Laravel은 [`InvalidInput`](errors.md#invalid-input) 오류와 `400 Bad Request`를 반환합니다. `web` 그룹 라우트의 브라우저에는 리디렉션 대신 HTML 오류 페이지를 보냅니다. JSON을 기대하는 요청과 `api` 그룹의 모든 요청에는 필드별 오류 목록을 담은 JSON을 반환합니다.
+OAuth 콜백의 `code: String`처럼 `Option`이나 `#[default]`이 없는 필드는 필수입니다. 필수 매개변수가 누락되거나 비어 있거나 유효하지 않으면 Laravel은 [`InvalidInput`](errors.md#invalid-input) 오류와 함께 `400 Bad Request`를 반환합니다. `web` 그룹에 속한 라우트에서는 브라우저가 리디렉션 대신 HTML 오류 페이지를 받습니다. JSON을 기대하는 요청과 `api` 그룹의 라우트에 대한 모든 요청은 각 필드의 오류를 나열하는 JSON 응답을 받습니다.
 
 <!-- Because `Query<T>` doesn't read the request body, it may appear in any position in your handler's arguments, including before `Valid<T>` or `Request`. When your handler already takes `Request`, you may also call `request.query::<ProductFilters>().await?` directly. -->
 `Query<T>`는 본문을 읽지 않으므로 `Valid<T>`나 `Request` 앞을 포함한 핸들러 인수의 어느 위치에나 둘 수 있습니다. 이미 `Request`를 받는다면 `request.query::<ProductFilters>().await?`를 직접 호출해도 됩니다.
@@ -315,8 +315,8 @@ OAuth 콜백의 `code: String`처럼 `Option`이나 `#[default]`가 없는 필�
 <!-- ### The raw body and JSON -->
 ### The raw body and JSON
 
-<!-- `Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value, such as `[{"sku": "A"}]`. To deserialize the JSON body directly into a list or a single value, use `request.json()` instead: -->
-`Valid<T>`와 `request.parse()`는 이름이 있는 필드만 읽으므로 `[{"sku": "A"}]`처럼 최상위가 배열이나 단일 값인 JSON 본문은 읽을 수 없습니다. 목록이나 단일 값으로 직접 역직렬화하려면 `request.json()`을 사용하세요.
+<!-- `Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value (`[{"sku": "A"}]`). To deserialize the JSON body directly into a list or a single value, use `request.json()` instead: -->
+`Valid<T>`와 `request.parse()`는 이름이 있는 필드만 읽으므로, 최상위가 배열이나 단일 값(`[{"sku": "A"}]`)인 JSON 본문은 읽을 수 없습니다. JSON 본문을 리스트나 단일 값으로 직접 역직렬화하려면 대신 `request.json()`를 사용하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -336,11 +336,11 @@ pub async fn import(request: Request) -> laravel::Result<String> {
 }
 ```
 
-<!-- If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field, such as "The 1.sku field is required." for a second item with no `sku`. -->
-본문이 JSON이 아니면 `json`은 `400` 오류로 실패합니다. JSON이 타입에 맞지 않으면 `422`와 필드명으로 실패합니다. 예를 들어 두 번째 항목에 `sku`가 없으면 "The 1.sku field is required."라는 메시지를 보냅니다.
+<!-- If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field (for example, "The 1.sku field is required." for a second item with no `sku`). -->
+본문이 JSON이 아니면 `json`은 `400` 오류로 실패합니다. JSON이 지정한 타입에 맞지 않으면 필드 이름이 명시된 `422` 오류로 실패합니다(예를 들어 두 번째 항목에 `sku`가 없으면 "1.sku 필드는 필수입니다.").
 
-<!-- Sometimes you need the exact bytes the client sent, such as to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text, such as `{"name":"  Taylor  "}`. For a URL-encoded form, it's the encoded text, such as `name=++Taylor++`. A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory: -->
-Stripe 웹훅의 서명 검증처럼 클라이언트가 보낸 정확한 바이트가 필요할 때는 `content`를 사용하세요. Laravel이 파싱하거나 공백을 제거하기 전의 본문을 그대로 반환합니다. JSON 본문은 `{"name":"  Taylor  "}` 같은 JSON 텍스트이고, URL 인코딩 폼은 `name=++Taylor++` 같은 인코딩 텍스트입니다. 본문이 없는 요청은 빈 값을 반환합니다. `multipart/form-data`에서는 Laravel이 본문을 메모리에 두지 않고 업로드 파일을 디스크에 저장하므로 `content`가 `None`을 반환합니다.
+<!-- Sometimes you need the exact bytes the client sent, for example to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text (`{"name":"  Taylor  "}`). For a URL-encoded form, it's the encoded text (`name=++Taylor++`). A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory: -->
+Stripe에서 보낸 웹훅의 서명을 검증하는 경우처럼 클라이언트가 보낸 정확한 바이트가 필요할 때가 있습니다. 이때는 `content`를 사용하세요. Laravel이 본문을 파싱하거나 공백을 제거하기 전, 클라이언트가 보낸 그대로의 본문을 반환합니다. JSON 본문의 경우 JSON 텍스트(`{"name":"  Taylor  "}`)가 반환됩니다. URL 인코딩된 폼의 경우 인코딩된 텍스트(`name=++Taylor++`)가 반환됩니다. 본문이 없는 요청은 빈 값을 반환합니다. `multipart/form-data` 본문의 경우 `content`는 `None`을 반환합니다. Laravel이 본문을 메모리에 유지하는 대신 업로드된 파일을 디스크에 저장하기 때문입니다:
 
 ```rust
 let payload = request.content().or_abort(400)?;
@@ -364,15 +364,19 @@ let name: Option<String> = request.old("name");
 let tags = request.old::<Vec<String>>("tags").unwrap_or_default();
 ```
 
-<!-- To flash input yourself, such as after a check of your own fails, redirect back with the request's input: -->
-직접 수행한 검사가 실패했을 때처럼 입력을 직접 일시 저장하려면 요청의 입력과 함께 이전 페이지로 리디렉션하세요.
+<!-- To flash input yourself (for example, after a check of your own fails), redirect back with the request's input: -->
+입력을 직접 플래시하려면(예를 들어 직접 수행한 검사에 실패한 경우) 요청의 입력과 함께 이전 페이지로 리다이렉트하세요:
 
 ```rust
 return Ok(Redirect::back().with_input(&request));
 ```
 
+<!--
 > [!NOTE]
-> [Inertia](inertia.md)를 사용하면 이전 입력이 필요하지 않습니다. Inertia 폼은 브라우저에 사용자 입력을 유지합니다.
+> If your application uses [Inertia](inertia.md), you don't need old input. Inertia forms keep the user's input in the browser.
+-->
+> [!NOTE]
+> 애플리케이션에서 [Inertia](inertia.md)를 사용한다면 이전 입력이 필요하지 않습니다. Inertia 폼은 사용자의 입력을 브라우저에 유지합니다.
 
 <a name="files"></a>
 <!-- ## Files -->
@@ -408,17 +412,17 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 ```
 
 <!-- Use `Option<UploadedFile>` for a file the user may leave out. If the user doesn't choose a file before submitting the form, the field is `None`. For a `multiple` file input named `photos[]`, use `Vec<UploadedFile>`, which holds the files in the order the user chose them. -->
-생략 가능한 파일은 `Option<UploadedFile>`을 사용하세요. 파일을 선택하지 않고 제출하면 `None`이 됩니다. `photos[]`라는 이름의 `multiple` 파일 입력에는 `Vec<UploadedFile>`을 사용하며 사용자가 선택한 순서대로 파일을 보관합니다.
+사용자가 생략할 수 있는 파일에는 `Option<UploadedFile>`을 사용하세요. 사용자가 파일을 선택하지 않고 폼을 제출하면 해당 필드는 `None`입니다. 이름이 `photos[]`인 `multiple` 파일 입력에는 `Vec<UploadedFile>`를 사용하세요. 사용자가 선택한 순서대로 파일이 저장됩니다.
 
-<!-- By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own, such as `.middleware(LimitUploads::megabytes(100))`. To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. -->
-업로드 폼은 기본적으로 최대 16MB이며 파일을 20개까지 업로드할 수 있습니다. 더 큰 파일을 받는 라우트에는 `.middleware(LimitUploads::megabytes(100))`처럼 자체 [`LimitUploads`](middleware.md#body-size) 미들웨어를 지정하세요. 파일 수를 늘리려면 `SERVER_MAX_FILE_UPLOADS` 환경 변수를 설정하세요. 어느 제한이든 초과하면 핸들러 실행 전에 `413`을 반환합니다.
+<!-- By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own (`.middleware(LimitUploads::megabytes(100))`). To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs. -->
+기본적으로 업로드가 포함된 폼의 크기는 최대 16 MB이며, 최대 20개의 파일을 업로드할 수 있습니다. 라우트에서 더 큰 파일을 허용하려면 해당 라우트에 별도의 [`LimitUploads`](middleware.md#body-size) 미들웨어를 지정하세요(`.middleware(LimitUploads::megabytes(100))`). 더 많은 파일을 허용하려면 `SERVER_MAX_FILE_UPLOADS` 환경 변수를 설정하세요. 어느 한도든 초과하는 폼은 핸들러가 실행되기 전에 `413` 응답을 받습니다.
 
 <a name="file-names-types-and-extensions"></a>
 <!-- ### File names, types, and extensions -->
 ### File names, types, and extensions
 
-<!-- An `UploadedFile` tells you about the file the user uploaded, such as its size and type: -->
-`UploadedFile`은 크기와 타입 등 업로드 파일의 정보를 제공합니다.
+<!-- An `UploadedFile` tells you about the file the user uploaded, including its size and type: -->
+`UploadedFile`은 크기와 타입을 비롯해 사용자가 업로드한 파일에 대한 정보를 제공합니다:
 
 ```rust
 let name = avatar.client_name();          // "Taylor's photo.PNG"
@@ -427,14 +431,18 @@ let content_type = avatar.content_type(); // Some("image/png")
 let extension = avatar.extension();       // Some("png")
 ```
 
-<!-- Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats, such as CSV and plain text files, don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows. -->
-Laravel은 사용자가 제공한 이름을 신뢰하지 않고 파일의 첫 바이트들을 읽어 `content_type`과 `extension`을 결정합니다. PNG, PDF 등 대부분의 형식은 식별 가능한 시그니처로 시작합니다. CSV나 일반 텍스트는 이러한 시그니처가 없어 두 메서드가 `None`을 반환합니다. CSV 업로드를 받으려면 유효성 검증 가이드의 [files](validation.md#files)처럼 `extensions` 규칙으로 이름을 확인하세요.
+<!-- Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats like CSV and plain text files don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows. -->
+Laravel은 사용자가 지정한 이름을 신뢰하는 대신 파일의 처음 몇 바이트를 읽어 `content_type`과 `extension`을 결정합니다. PNG 이미지와 PDF 같은 대부분의 형식은 식별 가능한 시그니처로 시작합니다. CSV와 일반 텍스트 파일 같은 텍스트 형식에는 이러한 시그니처가 없으므로 두 메서드 모두 해당 파일에 대해 `None`을 반환합니다. CSV 업로드를 허용하려면 유효성 검사 가이드의 [files](validation.md#files) 섹션에 나와 있는 것처럼, 대신 `extensions` 규칙으로 이름을 확인하세요.
 
+<!--
 > [!WARNING]
-> `client_name`, `client_extension`, `client_content_type`은 사용자 브라우저가 주장하는 값을 반환합니다. 파일 종류를 결정할 때 절대 신뢰하지 말고 클라이언트 파일명을 경로로 사용하지 마세요.
+> `client_name`, `client_extension`, and `client_content_type` return what the user's browser claimed. Never trust them to decide what a file is, and never use the client name as a path.
+-->
+> [!WARNING]
+> `client_name`, `client_extension`, `client_content_type`은 사용자의 브라우저가 주장한 값을 반환합니다. 파일이 무엇인지 판단할 때 이 값을 절대 신뢰하지 말고, 클라이언트 이름을 경로로 절대 사용하지 마세요.
 
-<!-- Sometimes you'll want to read an uploaded file's contents yourself, such as to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV: -->
-CSV 파일에서 연락처를 가져오는 등 파일 내용을 직접 읽어야 할 때가 있습니다. 작은 파일은 `bytes`로 전체를 메모리에 읽습니다. 다음 핸들러는 업로드된 CSV의 각 행을 읽습니다.
+<!-- Sometimes you'll want to read an uploaded file's contents yourself, for example to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV: -->
+CSV 파일의 연락처를 가져오는 경우처럼 업로드된 파일의 내용을 직접 읽고 싶을 때가 있습니다. 작은 파일의 경우 `bytes`는 파일 전체를 메모리로 읽어 들입니다. 예를 들어 다음 핸들러는 업로드된 CSV의 각 행을 읽습니다:
 
 ```rust
 use laravel::http::UploadedFile;
@@ -459,8 +467,8 @@ pub async fn import(Valid(form): Valid<ImportContacts>) -> laravel::Result<Redir
 }
 ```
 
-<!-- For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself, such as a CSV parser: -->
-큰 파일은 전체를 한 번에 메모리에 읽고 싶지 않을 수 있습니다. Laravel은 업로드 파일을 임시 파일로 저장하며 `path`가 위치를 반환하므로 CSV 파서 등 파일을 직접 읽는 라이브러리에 전달할 수 있습니다.
+<!-- For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself (like a CSV parser): -->
+큰 파일의 경우 파일 전체를 한 번에 메모리에 로드하고 싶지 않을 수 있습니다. Laravel은 업로드된 각 파일을 임시 파일로 저장하고, `path`는 해당 파일의 위치를 반환하므로 파일을 직접 읽는 라이브러리(예: CSV 파서)에 이 위치를 전달할 수 있습니다:
 
 ```rust
 let path = form.contacts.path(); // &Path
@@ -487,8 +495,8 @@ let path = avatar.store("avatars").disk("public").await?;
 let path = avatar.store_as("avatars", "profile.png").disk("public").await?;
 ```
 
-<!-- To learn more about storing uploads, such as validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
-저장 전 업로드 유효성 검증 등 자세한 내용은 파일 저장소 가이드의 [file uploads](filesystem.md#file-uploads)를 참고하세요.
+<!-- To learn more about storing uploads, including validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads). -->
+업로드된 파일을 먼저 검증하는 방법을 포함하여 업로드된 파일을 저장하는 방법을 자세히 알아보려면 파일 저장 가이드의 [file uploads](filesystem.md#file-uploads) 섹션을 확인하세요.
 
 <a name="typed-validated-input"></a>
 <!-- ## Typed, validated input -->

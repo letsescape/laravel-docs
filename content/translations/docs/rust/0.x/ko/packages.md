@@ -28,13 +28,13 @@
 ## Introduction
 
 <!-- Packages are the primary way to extend Laravel with reusable functionality, from a payment provider client to a full admin panel with its own routes, views, and database tables. -->
-패키지는 재사용할 기능으로 Laravel을 확장하는 주된 방법입니다. 결제 프로바이더 클라이언트부터 자체 라우트, 뷰, 데이터베이스 테이블을 갖춘 완전한 관리자 패널까지 만들 수 있습니다.
+패키지는 결제 제공업체 클라이언트부터 자체 라우트, 뷰, 데이터베이스 테이블을 갖춘 완전한 관리 패널까지, 재사용 가능한 기능으로 Laravel을 확장하는 주요 방법입니다.
 
-<!-- General-purpose Rust crates such as `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations. -->
-`reqwest`나 `chrono` 같은 범용 Rust 크레이트는 `Cargo.toml`에 추가하면 어느 애플리케이션에서나 사용할 수 있습니다. Laravel 패키지는 여기서 더 나아가 `laravel-rust`에 의존하는 표준 Rust 라이브러리 크레이트로, [service provider](#service-providers)를 통해 애플리케이션에 통합되어 설정, 서비스, 라우트, 뷰, 에셋, 마이그레이션을 추가합니다.
+<!-- General-purpose Rust crates like `reqwest` and `chrono` work in any application by adding them to `Cargo.toml`. Laravel packages go further: they are standard Rust library crates that depend on `laravel-rust` and integrate with an application through a [service provider](#service-providers), adding configuration, services, routes, views, assets, and migrations. -->
+`reqwest` 및 `chrono` 같은 범용 Rust 크레이트는 `Cargo.toml`에 추가하면 어떤 애플리케이션에서든 사용할 수 있습니다. Laravel 패키지는 여기서 더 나아갑니다. `laravel-rust`에 의존하는 표준 Rust 라이브러리 크레이트로, [service provider](#service-providers)를 통해 애플리케이션과 통합되어 설정, 서비스, 라우트, 뷰, 에셋, 마이그레이션을 추가합니다.
 
 <!-- To illustrate each piece, we'll build `example-package`, a package that serves inspiring quotes with its own configuration, service, routes, middleware, views, and stylesheet. -->
-각 부분을 설명하기 위해 자체 설정, 서비스, 라우트, 미들웨어, 뷰, 스타일시트로 영감을 주는 명언을 제공하는 `example-package`를 만들어 보겠습니다.
+각 구성 요소를 설명하기 위해 자체 설정, 서비스, 라우트, 미들웨어, 뷰, 스타일시트를 갖추고 영감을 주는 명언을 제공하는 패키지인 `example-package`를 만들어 보겠습니다.
 
 <a name="creating-a-package"></a>
 <!-- ## Creating a package -->
@@ -109,23 +109,39 @@ impl ServiceProvider for InspireServiceProvider {
 <!-- Inside `register`, `Registrar` exposes builders corresponding to the callbacks in an application's `src/app.rs`: -->
 `register` 안에서 `Registrar`는 애플리케이션의 `src/app.rs` 콜백에 대응하는 빌더를 제공합니다.
 
-| 빌더 | 등록 대상 | `src/app.rs`의 대응 항목 |
+<!--
+| Builder | Registers | Counterpart in `src/app.rs` |
 | --- | --- | --- |
-| `routing()` | [Routes](#routes)와 내장 [assets](#assets) | `with_routing` |
-| `middleware()` | 전역, `web`, `api` [middleware](#middleware) | `with_middleware` |
-| `views()` | [View](#views) 네임스페이스, 엔진, 공유 데이터 | `with_views` |
+| `routing()` | [Routes](#routes) and embedded [assets](#assets) | `with_routing` |
+| `middleware()` | Global, `web`, and `api` [middleware](#middleware) | `with_middleware` |
+| `views()` | [View](#views) namespaces, engines, and shared data | `with_views` |
 | `events()` | [Event listeners](events.md) | `with_events` |
 | `commands()` | [Console commands](#commands) | `with_commands` |
 | `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
-| `ticks()` | 서버와 큐 워커에서 반복하는 [Ticks](tasks.md#ticks) | `with_ticks` |
-| `errors()` | 사용자 지정 [error](#errors) 상태와 렌더러 | `with_errors` |
-| `logging()` | 사용자 지정 [`tracing` layers](#logging) | `with_logging` |
+| `ticks()` | [Ticks](tasks.md#ticks) that repeat in the server and queue workers | `with_ticks` |
+| `errors()` | Custom [error](#errors) statuses and renderers | `with_errors` |
+| `logging()` | Custom [`tracing` layers](#logging) | `with_logging` |
+| `head()` | Default [`<head>` tags](head.md) | `with_head` |
+| `migrations()` | Package [migrations](#migrations) | `with_migrations` |
+| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | Custom drivers, like a [session store](session.md#session-stores-of-your-own) or [cache store](cache.md#custom-drivers) | `with_services` |
+-->
+| 빌더 | 등록 대상 | `src/app.rs`의 대응 항목 |
+| --- | --- | --- |
+| `routing()` | [Routes](#routes) 및 내장 [assets](#assets) | `with_routing` |
+| `middleware()` | 전역, `web` 및 `api` [middleware](#middleware) | `with_middleware` |
+| `views()` | [View](#views) 네임스페이스, 엔진 및 공유 데이터 | `with_views` |
+| `events()` | [Event listeners](events.md) | `with_events` |
+| `commands()` | [Console commands](#commands) | `with_commands` |
+| `schedule()` | [Scheduled tasks](#commands) | `with_schedule` |
+| `ticks()` | 서버와 큐 워커에서 반복되는 [Ticks](tasks.md#ticks) | `with_ticks` |
+| `errors()` | 사용자 정의 [error](#errors) 상태 및 렌더러 | `with_errors` |
+| `logging()` | 사용자 정의 [`tracing` layers](#logging) | `with_logging` |
 | `head()` | 기본 [`<head>` tags](head.md) | `with_head` |
 | `migrations()` | 패키지 [migrations](#migrations) | `with_migrations` |
-| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own)나 [cache store](cache.md#custom-drivers) 같은 사용자 지정 드라이버 | `with_services` |
+| `sessions()`, `cache()`, `mail()`, `queue()`, `features()` | [session store](session.md#session-stores-of-your-own) 또는 [cache store](cache.md#custom-drivers) 같은 사용자 정의 드라이버 | `with_services` |
 
 <!-- Packages cannot register [authentication guards](authentication.md#registering-a-guard); only the application registers guards via `with_auth`. -->
-패키지는 [authentication guards](authentication.md#registering-a-guard)를 등록할 수 없습니다. 애플리케이션만 `with_auth`를 통해 가드를 등록합니다.
+패키지는 [authentication guards](authentication.md#registering-a-guard)을 등록할 수 없습니다. 애플리케이션만 `with_auth`을 통해 가드를 등록합니다.
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->
@@ -160,8 +176,8 @@ example-package = "0.1.0"
 <!-- ### Enabling package features -->
 ### Enabling package features
 
-<!-- To keep compile times fast and binaries small, packages often place optional capabilities (such as a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package: -->
-컴파일을 빠르게 하고 바이너리를 작게 유지하기 위해 패키지는 명언을 PDF로 내보내는 `pdf` 같은 선택 기능을 Cargo 기능으로 제공하는 경우가 많습니다. 따라서 앱은 실제 사용하는 기능만 컴파일합니다. 패키지를 추가할 때 선택 기능을 활성화할 수 있습니다.
+<!-- To keep compile times fast and binaries small, packages often place optional capabilities (for example, a `pdf` feature for exporting quotes as PDFs) behind Cargo features so applications only compile what they actually use. You can enable optional features when adding the package: -->
+컴파일 시간을 짧게 유지하고 바이너리 크기를 작게 유지하기 위해, 패키지는 선택적 기능(예: 인용문을 PDF로 내보내는 `pdf` 기능)을 Cargo 기능으로 제공하여 애플리케이션이 실제로 사용하는 것만 컴파일하도록 하는 경우가 많습니다. 패키지를 추가할 때 선택적 기능을 활성화할 수 있습니다:
 
 ```shell
 cargo add example-package --features pdf
@@ -326,8 +342,8 @@ pub async fn inspire(quotes: Inject<Quotes>) -> String {
 }
 ```
 
-<!-- Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path, such as `route!(example_package::inspire)?`. -->
-라우트 핸들러를 `pub`으로 만드세요. [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers)에서 설명하듯 핸들러로 라우트를 식별하므로 앱은 `route!(example_package::inspire)?` 같은 핸들러 경로로 패키지 라우트에 연결합니다.
+<!-- Make your route handlers `pub`. Because [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers), applications link to package routes via the handler path (for example, `route!(example_package::inspire)?`). -->
+라우트 핸들러를 `pub`으로 만드세요. [routes are identified by their handlers](routing.md#routes-are-identified-by-their-handlers)이므로 애플리케이션은 핸들러 경로(예: `route!(example_package::inspire)?`)를 통해 패키지 라우트에 연결합니다.
 
 <a name="middleware"></a>
 <!-- ## Middleware -->
@@ -477,18 +493,23 @@ cargo package --list
 ## Migrations
 
 <!-- Packages that store database tables can ship [migrations](migrations.md) and register them via `app.migrations()`. Running `migrate` in an application executes package and application migrations together in filename order: -->
-데이터베이스 테이블을 사용하는 패키지는 [migrations](migrations.md)를 포함하고 `app.migrations()`로 등록할 수 있습니다. 앱에서 `migrate`를 실행하면 패키지와 앱의 마이그레이션이 파일명 순서대로 함께 실행됩니다.
+데이터베이스 테이블을 저장하는 패키지는 [migrations](migrations.md)을 포함하여 배포하고 `app.migrations()`을 통해 등록할 수 있습니다. 애플리케이션에서 `migrate`을 실행하면 패키지와 애플리케이션의 마이그레이션이 파일 이름 순서로 함께 실행됩니다:
 
 ```rust
 use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
 
-fn register(&self, app: &mut Registrar) {
-    app.migrations().add(laravel::db::migrations!("database/migrations"));
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+impl ServiceProvider for InspireServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.migrations().add(migrations());
+    }
 }
 ```
 
 <!-- Because `laravel::db::migrations!` scans your `database/migrations` directory at compile time, Cargo will not automatically detect newly added migration files unless you instruct it to watch the directory. Add a `build.rs` file at the root of your package crate so Cargo recompiles whenever a migration file is added, edited, or renamed: -->
-`laravel::db::migrations!`는 컴파일 시 `database/migrations`를 검색하므로 디렉터리 감시를 지시하지 않으면 Cargo가 새 마이그레이션 파일을 자동 감지하지 않습니다. 패키지 크레이트 루트에 `build.rs`를 추가하여 파일 추가, 수정, 이름 변경 시 재컴파일하게 합니다.
+`laravel::db::migrations!`은 컴파일 시점에 `database/migrations` 디렉터리를 스캔하므로, Cargo에 해당 디렉터리를 감시하도록 지시하지 않으면 새로 추가된 마이그레이션 파일을 자동으로 감지하지 못합니다. 마이그레이션 파일이 추가되거나 수정되거나 이름이 변경될 때마다 Cargo가 다시 컴파일하도록 패키지 크레이트의 루트에 `build.rs` 파일을 추가하세요:
 
 ```rust
 // build.rs
@@ -594,8 +615,8 @@ impl ServiceProvider for BillingServiceProvider {
 <!-- ## Logging -->
 ## Logging
 
-<!-- Packages can attach custom `tracing` layers (such as an error tracker or telemetry exporter) through `app.logging()`: -->
-패키지는 `app.logging()`으로 오류 추적기나 텔레메트리 내보내기 같은 사용자 지정 `tracing` 계층을 연결할 수 있습니다.
+<!-- Packages can attach custom `tracing` layers (like an error tracker or telemetry exporter) through `app.logging()`: -->
+패키지는 `app.logging()`을 통해 사용자 정의 `tracing` 레이어(예: 오류 추적기 또는 텔레메트리 내보내기 도구)를 연결할 수 있습니다:
 
 ```rust
 use laravel::container::Registrar;
@@ -651,10 +672,10 @@ async fn boot(&self, app: &Container) -> laravel::Result<()> {
 ## Testing packages
 
 <!-- Place your package's integration tests in the `tests/` directory at the root of your package crate (for example, `tests/package.rs`). Because Cargo compiles files in `tests/` as separate crates, your tests exercise your package through its public API as a consuming application will. -->
-패키지 통합 테스트는 크레이트 루트의 `tests/` 디렉터리(예: `tests/package.rs`)에 둡니다. Cargo는 `tests/`의 각 파일을 별도 크레이트로 컴파일하므로 실제 사용하는 앱처럼 공개 API를 통해 패키지를 테스트합니다.
+패키지의 통합 테스트를 패키지 크레이트 루트의 `tests/` 디렉터리에 배치하세요(예: `tests/package.rs`). Cargo는 `tests/`에 있는 파일을 별도의 크레이트로 컴파일하므로, 테스트는 패키지를 사용하는 애플리케이션과 마찬가지로 패키지의 공개 API를 통해 패키지를 테스트합니다.
 
-<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (such as `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
-테스트에 `.html` 렌더링용 `minijinja`처럼 패키지의 `[dependencies]`에서 활성화하지 않은 기능이 필요하면 `Cargo.toml`의 `[dev-dependencies]`에 추가하세요. 패키지를 설치하는 앱에는 포함되지 않습니다.
+<!-- If your tests need a Laravel feature your package does not enable in `[dependencies]` (for instance, `minijinja` for rendering `.html` views), add it under `[dev-dependencies]` in `Cargo.toml` so it is never pulled into applications that install your package: -->
+테스트에 패키지의 `[dependencies]`에서 활성화하지 않은 Laravel 기능(예: `.html` 뷰를 렌더링하기 위한 `minijinja`)이 필요하다면, 패키지를 설치하는 애플리케이션에 해당 기능이 절대 포함되지 않도록 `Cargo.toml`의 `[dev-dependencies]` 아래에 추가하세요:
 
 ```toml
 # Cargo.toml

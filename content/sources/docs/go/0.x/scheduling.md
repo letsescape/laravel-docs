@@ -90,7 +90,7 @@ In addition to functions, you may schedule your own [console commands](console.m
 s.Command("emails:send Taylor --force").DailyAt("08:00")
 ```
 
-When your code computes an argument, such as a value from configuration, pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments:
+When your code computes an argument (like a value from configuration), pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments:
 
 ```go
 s.Command("backup:run --disk", config.From(ctx).Filesystems.Default).Daily()
@@ -134,7 +134,7 @@ The `schedule:run` command starts every task that's due in the current minute. O
 * * * * * cd /path/to/your-app && ./app schedule:run >> /dev/null 2>&1
 ```
 
-Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed, such as while the server was down.
+Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed (while the server was down, for example).
 
 > [!NOTE]
 > On [Laravel Cloud](https://laravel.com/cloud), Cloud runs the scheduler for your application, so you don't need a cron entry.
@@ -189,7 +189,7 @@ s.Command("reports:generate").Weekly().Mondays().At("13:00")
 <a name="additional-constraints"></a>
 ### Additional constraints
 
-Sometimes a task should run only at certain times, such as sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight, such as `23:00` to `04:00`:
+Sometimes a task should run only at certain times, like sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight (for example, `23:00` to `04:00`):
 
 ```go
 s.Command("emails:send").Hourly().Between("08:00", "17:00")
@@ -214,7 +214,7 @@ s.Command("emails:send").Daily().Skip(func(ctx context.Context) (bool, error) {
 <a name="timezones"></a>
 ### Timezones
 
-The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions, such as sending a report at 8:00 AM Chicago time all year, schedule both candidate UTC hours and check the local hour in a `When` predicate:
+The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions (sending a report at 8:00 AM Chicago time all year, for example), schedule both candidate UTC hours and check the local hour in a `When` predicate:
 
 ```go
 chicago, _ := time.LoadLocation("America/Chicago")
@@ -233,13 +233,13 @@ By default, a task starts even if its previous run is still going. To skip a run
 s.Command("emails:send").EveryMinute().WithoutOverlapping()
 ```
 
-`WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, such as the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you.
+`WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, like the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you.
 
-If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Named`](cache.md#using-several-stores), and every task's locks go there:
+If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Use`](cache.md#using-several-stores), and every task's locks go there:
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.UseCache(cache.Named(ctx, "database"))
+	s.UseCache(cache.Use("database"))
 
 	s.Command("emails:send").EveryMinute().WithoutOverlapping()
 }
@@ -304,7 +304,7 @@ s.Command("orders:sync").EveryTenSeconds()
 
 When a sub-minute task is due, `schedule:run` keeps running for the rest of the minute and repeats the task within it. The other frequency methods still pick the minutes, so `EveryTenSeconds().Weekdays()` repeats only on weekdays. If a repeat comes due while the previous run is still going, the scheduler skips that repeat. Keep sub-minute tasks short by [scheduling a queued job](#scheduling-queued-jobs) for longer work, and use [`OnOneRunner`](#running-on-one-runner) when several servers run the scheduler.
 
-For work that repeats inside each server process, such as flushing counts buffered in memory, use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry.
+For work that repeats inside each server process (like flushing counts buffered in memory), use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry.
 
 <a name="interrupting-sub-minute-tasks"></a>
 ### Interrupting sub-minute tasks
@@ -315,7 +315,7 @@ Because `schedule:run` keeps running for the rest of the minute when a sub-minut
 ./app schedule:interrupt
 ```
 
-Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, such as `database` or `redis`, rather than `memory`.
+Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, like `database` or `redis`, rather than `memory`.
 
 <a name="task-output"></a>
 ## Task output
@@ -333,7 +333,7 @@ A function or a job has no output to capture, so write [log](logging.md) entries
 <a name="task-hooks"></a>
 ## Task hooks
 
-Sometimes you need to know how a task went, such as alerting someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file:
+Sometimes you need to know how a task went, for example to alert someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file:
 
 ```go
 s.Command("emails:send").Daily().
@@ -377,7 +377,7 @@ Inside an `After` hook, which runs whether or not the task succeeded, call `resu
 <a name="events"></a>
 ## Events
 
-Hooks handle one task at a time. To handle every task's failures in one place, such as reporting them all to your team's chat, listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run:
+Hooks handle one task at a time. To handle every task's failures in one place (like reporting them all to your team's chat), listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run:
 
 | Event | Dispatched when |
 | --- | --- |
@@ -409,7 +409,7 @@ To learn more about the fields Laravel adds to log lines, check out the logging 
 <a name="scheduling-from-packages"></a>
 ## Scheduling from packages
 
-A package may ship tasks of its own, such as a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule:
+A package may ship tasks of its own, like a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule:
 
 ```go
 func (Package) Register(app *laravel.Registrar) error {

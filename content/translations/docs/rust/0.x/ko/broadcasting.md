@@ -39,11 +39,18 @@ Laravel은 사용자 WebSocket 연결을 유지하는 [Reverb](https://reverb.la
 <!-- The `BROADCAST_CONNECTION` environment variable controls how Laravel publishes broadcasts: -->
 `BROADCAST_CONNECTION` 환경 변수는 Laravel의 브로드캐스트 발행 방식을 제어합니다.
 
+<!--
+| Connection | Behavior |
+| --- | --- |
+| `reverb` | Publishes events to a Reverb server. |
+| `log` | Writes each broadcast's event name, channels, and payload to the log instead of publishing. New applications use this for local development. |
+| `discard` | Drops all broadcasts without logging. Selected when `BROADCAST_CONNECTION` is unset or empty. |
+-->
 | 연결 | 동작 |
 | --- | --- |
-| `reverb` | Reverb 서버에 이벤트를 발행합니다. |
-| `log` | 발행하는 대신 각 브로드캐스트의 이벤트 이름, 채널, 페이로드를 로그에 기록합니다. 새 애플리케이션은 로컬 개발에 이를 사용합니다. |
-| `discard` | 로그 없이 모든 브로드캐스트를 버립니다. `BROADCAST_CONNECTION`이 없거나 비어 있으면 선택됩니다. |
+| `reverb` | 이벤트를 Reverb 서버에 발행합니다. |
+| `log` | 각 브로드캐스트를 발행하는 대신 이벤트 이름, 채널, 페이로드를 로그에 기록합니다. 새 애플리케이션은 로컬 개발에 이 방식을 사용합니다. |
+| `discard` | 로그를 남기지 않고 모든 브로드캐스트를 버립니다. `BROADCAST_CONNECTION`이 설정되지 않았거나 비어 있을 때 선택됩니다. |
 
 <!-- To broadcast events to a browser on your machine, you need a running Reverb server. For local development, Laravel includes one behind the `reverb` feature. Add `reverb` to the features your application already enables for `laravel-rust` in `Cargo.toml`: -->
 로컬 브라우저로 이벤트를 브로드캐스트하려면 실행 중인 Reverb 서버가 필요합니다. Laravel은 로컬 개발용으로 `reverb` 기능에 서버를 포함합니다. `Cargo.toml`에서 애플리케이션이 이미 활성화한 `laravel-rust` 기능에 `reverb`를 추가하세요.
@@ -53,8 +60,8 @@ Laravel은 사용자 WebSocket 연결을 유지하는 [Reverb](https://reverb.la
 laravel-rust = { version = "0.1", features = ["database-postgres", "redis", "sqs", "reverb"] }
 ```
 
-<!-- Next, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values such as these work for local development without extra setup: -->
-다음으로 `.env` 파일에서 `BROADCAST_CONNECTION`을 `reverb`로 바꾸고 자격 증명을 정하세요. 로컬 Reverb 서버는 `reverb` 브로드캐스트 연결과 같은 `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` 변수를 읽으므로 다음 값은 추가 설정 없이 로컬 개발에 사용할 수 있습니다.
+<!-- Next, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values like these work for local development without extra setup: -->
+다음으로, `BROADCAST_CONNECTION`를 `reverb`로 변경하고 `.env` 파일에서 자격 증명을 설정하세요. 로컬 Reverb 서버는 `reverb` 브로드캐스트 연결과 동일한 `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` 변수를 읽으므로, 다음과 같은 값으로 추가 설정 없이 로컬 개발을 할 수 있습니다:
 
 ```ini
 BROADCAST_CONNECTION=reverb
@@ -101,8 +108,8 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- Dispatch the event as you normally would, such as from the handler that marks the order as shipped: -->
-주문을 배송됨으로 표시하는 핸들러 등에서 평소처럼 이벤트를 디스패치하세요.
+<!-- Dispatch the event as you normally would, for example from the handler that marks the order as shipped: -->
+평소처럼 이벤트를 디스패치하세요. 예를 들어 주문을 배송됨으로 표시하는 핸들러에서 디스패치할 수 있습니다:
 
 ```rust
 use crate::events::OrderShipped;
@@ -145,10 +152,10 @@ pub struct OrderShipped {
 ```
 
 <!-- Use private channels for user-specific or order-specific updates, since anyone can subscribe to a public channel. -->
-공개 채널은 누구나 구독할 수 있으므로 사용자별 또는 주문별 갱신에는 비공개 채널을 사용하세요.
+공개 채널은 누구나 구독할 수 있으므로, 사용자별 또는 주문별 업데이트에는 비공개 채널을 사용하세요.
 
-<!-- By default, an event broadcasts under its struct name, such as `OrderShipped`. You may override this with the `name` option. When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot, such as `'.order.shipped'`. -->
-기본적으로 이벤트는 `OrderShipped`처럼 구조체 이름으로 브로드캐스트합니다. `name` 옵션으로 바꿀 수 있습니다. Echo에서 [listening for events](#listening-for-events)를 사용할 때 점이 들어간 사용자 정의 이름에는 `'.order.shipped'`처럼 맨 앞에 점을 붙이세요.
+<!-- By default, an event broadcasts under its struct name (like `OrderShipped`). You may override this with the `name` option. When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot (for example, `'.order.shipped'`). -->
+기본적으로 이벤트는 구조체 이름(예: `OrderShipped`)으로 브로드캐스트됩니다. `name` 옵션으로 이를 재정의할 수 있습니다. Echo에서 [listening for events](#listening-for-events) 때는 점이 포함된 사용자 지정 이름 앞에 점을 붙이세요(예: `'.order.shipped'`).
 
 <a name="the-payload"></a>
 <!-- ### The payload -->
@@ -182,8 +189,8 @@ pub struct OrderShipped {
 <!-- ### Custom broadcasts -->
 ### Custom broadcasts
 
-<!-- When the attribute isn't flexible enough, such as when you need a custom payload shape or want to broadcast only under certain conditions, mark the event with `#[event(broadcast)]` and implement the `Broadcast` trait. Implement `broadcast_on` to return the channels, and optionally implement `broadcast_with` for the payload, `broadcast_as` for the event name, and `broadcast_when` to conditionally skip broadcasting: -->
-사용자 정의 페이로드 구조가 필요하거나 특정 조건에서만 전송할 때처럼 속성만으로 부족하면 이벤트에 `#[event(broadcast)]`를 붙이고 `Broadcast` 트레이트를 구현하세요. 채널을 반환하는 `broadcast_on`을 구현하고 필요에 따라 페이로드용 `broadcast_with`, 이벤트 이름용 `broadcast_as`, 조건부 전송 생략용 `broadcast_when`을 구현하세요.
+<!-- When the attribute isn't flexible enough, for example when you need a custom payload shape or want to broadcast only under certain conditions, mark the event with `#[event(broadcast)]` and implement the `Broadcast` trait. Implement `broadcast_on` to return the channels, and optionally implement `broadcast_with` for the payload, `broadcast_as` for the event name, and `broadcast_when` to conditionally skip broadcasting: -->
+사용자 지정 페이로드 형태가 필요하거나 특정 조건에서만 브로드캐스트하려는 경우처럼 속성만으로 충분히 유연하게 처리할 수 없다면, 이벤트에 `#[event(broadcast)]`를 지정하고 `Broadcast` 트레이트를 구현하세요. 채널을 반환하도록 `broadcast_on`를 구현하고, 필요에 따라 페이로드를 위한 `broadcast_with`, 이벤트 이름을 위한 `broadcast_as`, 조건에 따라 브로드캐스트를 건너뛰기 위한 `broadcast_when`를 구현하세요:
 
 ```rust
 use laravel::broadcast::{Broadcast, Channel};
@@ -220,11 +227,11 @@ impl Broadcast for OrderUpdated {
 <!-- ## Authorizing subscriptions -->
 ## Authorizing subscriptions
 
-<!-- Before a browser can subscribe to a private or presence channel, Echo sends an authorization request to your application to verify that the current user may listen. New applications register their channels in `src/routes/channels.rs`, which `src/app.rs` passes to `routing.channels` to serve Echo's requests at `POST /broadcasting/auth`. Each channel pairs a pattern with an authorization callback that accepts the same arguments as a [handler](handlers.md), such as `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params`, and models. -->
-브라우저가 비공개 또는 프레즌스 채널을 구독하기 전에 Echo는 현재 사용자에게 수신 권한이 있는지 확인하는 인가 요청을 애플리케이션에 보냅니다. 새 애플리케이션은 `src/routes/channels.rs`에 채널을 등록하며, `src/app.rs`가 이를 `routing.channels`에 전달하여 `POST /broadcasting/auth`에서 요청을 처리합니다. 각 채널은 패턴과 인가 콜백을 연결하며, 콜백은 `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params`, 모델 등 [handler](handlers.md)와 같은 인수를 받습니다.
+<!-- Before a browser can subscribe to a private or presence channel, Echo sends an authorization request to your application to verify that the current user may listen. New applications register their channels in `src/routes/channels.rs`, which `src/app.rs` passes to `routing.channels` to serve Echo's requests at `POST /broadcasting/auth`. Each channel pairs a pattern with an authorization callback that accepts the same arguments as a [handler](handlers.md), including `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params`, and models. -->
+브라우저가 비공개 채널이나 프레즌스 채널을 구독하기 전에, Echo는 현재 사용자에게 수신 권한이 있는지 확인하기 위해 애플리케이션에 권한 부여 요청을 보냅니다. 새 애플리케이션은 `src/routes/channels.rs`에 채널을 등록하며, `src/app.rs`는 이를 `routing.channels`에 전달하여 `POST /broadcasting/auth`에서 Echo의 요청을 처리합니다. 각 채널은 패턴과 권한 부여 콜백을 연결하며, 이 콜백은 [handler](handlers.md)와 동일한 인수를 받습니다. 여기에는 `Authenticated<User>`, `Auth<User>`, `Inject<T>`, `Params` 및 모델이 포함됩니다.
 
 <!-- For example, suppose your application has an `Order` [model](models.md) and each user has a `team_id` column. The following channel definitions allow signed-in users to subscribe to their own orders and to their team's presence channel: -->
-예를 들어 애플리케이션에 `Order` [model](models.md)이 있고 각 사용자에 `team_id` 컬럼이 있다고 가정합시다. 다음 채널 정의는 로그인한 사용자가 자신의 주문과 소속 팀의 프레즌스 채널을 구독하도록 허용합니다.
+예를 들어, 애플리케이션에 `Order` [model](models.md)이 있고 각 사용자에게 `team_id` 열이 있다고 가정해 보겠습니다. 다음 채널 정의는 로그인한 사용자가 자신의 주문과 자신이 속한 팀의 프레즌스 채널을 구독할 수 있도록 합니다:
 
 ```rust
 use laravel::broadcast::{Channels, Member};
@@ -284,8 +291,12 @@ async fn team_order(team: Team, order: Order, user: Authenticated<User>) -> bool
 <!-- New applications include a sample `example-channel` in `src/routes/channels.rs` that returns `true`; replace it with your own channels. -->
 새 애플리케이션에는 `src/routes/channels.rs`에 `true`를 반환하는 예제 `example-channel`이 있습니다. 직접 정의한 채널로 교체하세요.
 
+<!--
 > [!WARNING]
-> 채널을 등록하는 것만으로 인증이 요구되지는 않습니다. 사용자 확인 없이 `true`를 반환하는 콜백은 비로그인 사용자도 구독하도록 허용합니다.
+> Registering a channel does not require authentication on its own. A callback that returns `true` without checking the user allows guests to subscribe as well.
+-->
+> [!WARNING]
+> 채널을 등록하는 것만으로는 인증이 요구되지 않습니다. 사용자를 확인하지 않고 `true`를 반환하는 콜백은 게스트도 구독할 수 있도록 허용합니다.
 
 <a name="receiving-broadcasts"></a>
 <!-- ## Receiving broadcasts -->
@@ -330,11 +341,11 @@ configureEcho({
 });
 ```
 
-<!-- By default, Echo prefixes event names with `App.Events`, which Laravel Rust's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, such as `'OrderShipped'`. -->
-Echo는 기본적으로 이벤트 이름에 `App.Events`를 붙이지만 Laravel Rust 이벤트는 이를 사용하지 않습니다. `namespace: false`로 접두사를 끄면 `'OrderShipped'`처럼 발행된 이름 그대로 수신할 수 있습니다.
+<!-- By default, Echo prefixes event names with `App.Events`, which Laravel Rust's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, like `'OrderShipped'`. -->
+기본적으로 Echo는 이벤트 이름 앞에 `App.Events` 접두사를 붙이지만, Laravel Rust의 이벤트는 이 접두사를 사용하지 않습니다. `namespace: false`를 설정하면 이 접두사가 비활성화되어 `'OrderShipped'`처럼 브로드캐스트되는 정확한 이름으로 이벤트를 수신할 수 있습니다.
 
 <!-- Finally, rebuild your assets with `npm run build`, or run `laravel dev` during local development. -->
-마지막으로 `npm run build`로 자산을 다시 빌드하거나 로컬 개발 중에는 `laravel dev`를 실행하세요.
+마지막으로 `npm run build`로 에셋을 다시 빌드하거나, 로컬 개발 중에는 `laravel dev`를 실행하세요.
 
 <a name="listening-for-events"></a>
 <!-- ### Listening for events -->
@@ -400,8 +411,12 @@ listen();
 leaveChannel();
 ```
 
+<!--
 > [!WARNING]
-> `namespace: false`여도 Echo는 이벤트 이름의 점을 백슬래시로 바꿉니다. 점이 있는 이름에는 `'.order.shipped'`나 `'.export.progress'`처럼 맨 앞에 점을 붙여 이름 그대로 사용하게 하세요.
+> Even with `namespace: false`, Echo converts dots inside an event name into backslashes. Prefix any event name that contains dots with a leading dot (for example, `'.order.shipped'` or `'.export.progress'`) so Echo uses the name as written.
+-->
+> [!WARNING]
+> `namespace: false`를 설정해도 Echo는 이벤트 이름 안의 점을 백슬래시로 변환합니다. Echo가 이름을 작성된 그대로 사용하도록 점이 포함된 모든 이벤트 이름의 맨 앞에 점을 붙이세요(예: `'.order.shipped'` 또는 `'.export.progress'`).
 
 <a name="public-and-presence-channels"></a>
 <!-- ### Public and presence channels -->
@@ -526,18 +541,26 @@ configureEcho({
 socketId.resolveUsing(() => echo().socketId());
 ```
 
-<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request, such as inside a queued job, you may exclude a specific socket directly with `except_socket("123.456")`. -->
-`fetch`로 요청할 때는 Echo의 `useSocketId` 훅에서 ID를 읽어 `X-Socket-ID` 헤더로 전달하세요. 큐 잡 내부처럼 요청 외부에서는 `except_socket("123.456")`로 특정 소켓을 직접 제외할 수 있습니다.
+<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request (for example, inside a queued job), you may exclude a specific socket directly with `except_socket("123.456")`. -->
+`fetch`로 요청할 때는 Echo의 `useSocketId` 훅에서 소켓 ID를 읽어 `X-Socket-ID` 헤더로 전달하세요. 요청 외부에서는(예: 큐에 등록된 작업 내부) `except_socket("123.456")`로 특정 소켓을 직접 제외할 수 있습니다.
 
 <!-- `broadcast::event` dispatches the event and runs its listeners like `dispatch`, with these additional options: -->
-`broadcast::event`는 `dispatch`처럼 이벤트를 디스패치하고 리스너를 실행하며 다음 옵션을 추가로 제공합니다.
+`broadcast::event`는 `dispatch`처럼 이벤트를 디스패치하고 해당 리스너를 실행하며, 다음과 같은 추가 옵션을 제공합니다:
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `to_others()` | Excludes the browser tab that sent the current request. |
+| `except_socket(id)` | Excludes the given socket ID. |
+| `via(name)` | Publishes through the named broadcast connection. |
+| `on_connection(name)`, `on_queue(name)` | Delivers the broadcast through the given queue connection or queue. |
+-->
 | 메서드 | 효과 |
 | --- | --- |
 | `to_others()` | 현재 요청을 보낸 브라우저 탭을 제외합니다. |
-| `except_socket(id)` | 지정한 소켓 ID를 제외합니다. |
-| `via(name)` | 지정한 브로드캐스트 연결로 발행합니다. |
-| `on_connection(name)`, `on_queue(name)` | 지정한 큐 연결이나 큐로 전달합니다. |
+| `except_socket(id)` | 지정된 소켓 ID를 제외합니다. |
+| `via(name)` | 지정된 이름의 브로드캐스트 연결을 통해 발행합니다. |
+| `on_connection(name)`, `on_queue(name)` | 지정된 큐 연결 또는 큐를 통해 브로드캐스트를 전달합니다. |
 
 <a name="one-off-broadcasts"></a>
 <!-- ## One-off broadcasts -->
@@ -565,11 +588,11 @@ broadcast::private(format!("exports.{export_id}"))
 <!-- ## Queues and transactions -->
 ## Queues and transactions
 
-<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast, such as for an invalid `REVERB_APP_SECRET`, the job fails immediately with Reverb's error message. Inside a [database transaction](events.md#database-transactions), the broadcast waits until the transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data. -->
-브로드캐스트 이벤트를 디스패치하면 채널과 페이로드를 준비하고 발행용 잡을 큐에 넣습니다. Reverb에 일시적으로 연결할 수 없으면 잡이 자동 재시도됩니다. 잘못된 `REVERB_APP_SECRET` 등으로 Reverb가 거부하면 해당 오류 메시지와 함께 즉시 실패합니다. [database transaction](events.md#database-transactions) 안에서는 커밋까지 대기하고 롤백되면 버리므로, 브라우저는 롤백된 데이터의 갱신을 받지 않습니다.
+<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast (for example, due to an invalid `REVERB_APP_SECRET`), the job fails immediately with Reverb's error message. Inside a [database transaction](events.md#database-transactions), the broadcast waits until the transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data. -->
+브로드캐스트 이벤트를 디스패치하면 채널과 페이로드를 준비한 다음, 이를 발행할 작업을 큐에 넣습니다. 일시적으로 Reverb에 연결할 수 없으면 작업이 자동으로 재시도됩니다. Reverb가 브로드캐스트를 거부하면(예: 유효하지 않은 `REVERB_APP_SECRET` 때문인 경우) 작업은 Reverb의 오류 메시지와 함께 즉시 실패합니다. [database transaction](events.md#database-transactions) 내에서는 트랜잭션이 커밋될 때까지 브로드캐스트가 대기하며, 롤백 시에는 브로드캐스트가 폐기되므로 브라우저는 롤백된 데이터에 대한 업데이트를 받지 않습니다.
 
 <!-- To publish without using the queue, add `immediately` to the `broadcast` attribute. Dispatching then publishes right away and returns any Reverb error directly. Inside a transaction, the broadcast still waits for the commit, and `db::transaction` returns any publish failure as an `AfterCommitError`: -->
-큐 없이 발행하려면 `broadcast` 속성에 `immediately`를 추가하세요. 그러면 즉시 발행하고 Reverb 오류를 직접 반환합니다. 트랜잭션 안에서는 여전히 커밋을 기다리며 `db::transaction`은 발행 실패를 `AfterCommitError`로 반환합니다.
+큐를 사용하지 않고 발행하려면 `broadcast` 속성에 `immediately`를 추가하세요. 그러면 디스패치 시 즉시 발행하고 Reverb 오류가 발생하면 해당 오류를 직접 반환합니다. 트랜잭션 내에서는 여전히 커밋될 때까지 브로드캐스트가 대기하며, `db::transaction`는 발행 실패를 `AfterCommitError`로 반환합니다:
 
 ```rust
 use laravel::event::Event;

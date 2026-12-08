@@ -150,8 +150,8 @@ func Store(r *web.Request) *web.Response {
 <!-- ### Optional fields -->
 ### Optional fields
 
-<!-- If the user may leave a field empty, such as a post's excerpt, leave out `rule.Required`. Laravel's default `TrimStrings` and `ConvertEmptyStrings` [middleware](middleware.md#laravels-default-middleware) turn an empty text input into `null` before validation runs. If the user does fill in the field, the field's other rules still check the value: -->
-글 요약처럼 사용자가 비워 둘 수 있는 필드에는 `rule.Required`를 지정하지 않습니다. Laravel의 기본 `TrimStrings`와 `ConvertEmptyStrings` [middleware](middleware.md#laravels-default-middleware)는 유효성 검증 전에 빈 텍스트 입력을 `null`로 변환합니다. 사용자가 필드를 입력하면 해당 필드의 다른 규칙이 값을 검사합니다.
+<!-- If the user may leave a field empty (like a post's excerpt), leave out `rule.Required`. Laravel's default `TrimStrings` and `ConvertEmptyStrings` [middleware](middleware.md#laravels-default-middleware) turn an empty text input into `null` before validation runs. If the user does fill in the field, the field's other rules still check the value: -->
+사용자가 필드를 비워 둘 수 있다면(예: 게시물의 요약), `rule.Required`을 생략하세요. Laravel의 기본 `TrimStrings` 및 `ConvertEmptyStrings` [middleware](middleware.md#laravels-default-middleware)은 유효성 검사가 실행되기 전에 빈 텍스트 입력을 `null`로 변환합니다. 사용자가 필드를 채우면 해당 필드의 다른 규칙은 여전히 값을 검사합니다:
 
 ```go
 type StorePost struct {
@@ -167,8 +167,8 @@ func (f *StorePost) Rules() validation.Rules {
 }
 ```
 
-<!-- Ordinary rules, such as `Max` and `Date`, skip a field that's missing, blank, or `null`. Add `rule.Required` when an empty value should fail. If your handler needs to tell a field the user left empty from an empty string, declare the field as a pointer, as `Excerpt` is. The pointer is `nil` when the user left the field empty. -->
-`Max`나 `Date` 같은 일반 규칙은 누락되었거나 비어 있거나 `null`인 필드를 건너뜁니다. 빈 값을 실패로 처리해야 한다면 `rule.Required`를 추가합니다. 핸들러에서 사용자가 비워 둔 필드와 빈 문자열을 구분해야 한다면 `Excerpt`처럼 필드를 포인터로 선언합니다. 사용자가 필드를 비워 두면 포인터는 `nil`입니다.
+<!-- Ordinary rules like `Max` and `Date` skip a field that's missing, blank, or `null`. Add `rule.Required` when an empty value should fail. If your handler needs to tell a field the user left empty from an empty string, declare the field as a pointer, as `Excerpt` is. The pointer is `nil` when the user left the field empty. -->
+`Max` 및 `Date` 같은 일반 규칙은 누락되었거나 비어 있거나 `null`인 필드를 건너뜁니다. 빈 값이 유효성 검사에 실패해야 한다면 `rule.Required`을 추가하세요. 핸들러에서 사용자가 비워 둔 필드와 빈 문자열을 구분해야 한다면 `Excerpt`처럼 필드를 포인터로 선언하세요. 사용자가 필드를 비워 두면 포인터는 `nil`입니다.
 
 <a name="fields-a-request-may-leave-out"></a>
 <!-- ### Fields a request may leave out -->
@@ -223,22 +223,30 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
+<!--
+| The request | `Name` | `Bio` |
+| --- | --- | --- |
+| Leaves out both fields | Not present | Not present |
+| Sends `name` as `"Taylor"` | Present, `"Taylor"` | Not present |
+| Sends `bio` as `null` or blank | Not present | Present, `nil` |
+| Sends `name` as `null` or blank | Fails: "The name field is required." | Not present |
+-->
 | 요청 | `Name` | `Bio` |
 | --- | --- | --- |
 | 두 필드 모두 생략 | 없음 | 없음 |
 | `name`을 `"Taylor"`로 전송 | 있음, `"Taylor"` | 없음 |
-| `bio`를 `null` 또는 빈 값으로 전송 | 없음 | 있음, `nil` |
-| `name`을 `null` 또는 빈 값으로 전송 | 실패: "The name field is required." | 없음 |
+| `bio`을(를) `null` 또는 빈 값으로 보냄 | 없음 | 있음, `nil` |
+| `name`을 `null` 또는 빈 값으로 전송 | 실패: "name 필드는 필수입니다." | 없음 |
 
-<!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". A field that can't hold `null`, such as a `Sometimes[int]` quantity, fails as required when the request sends `null`, because the rules would otherwise skip the `null` and your handler would write a `0` that `Min` never checked. If `null` should clear the field, declare it as a pointer, as `Bio` is. You may pass `Sometimes` fields directly into [`db.Values`](models.md#updating-only-the-fields-a-request-sends): Laravel writes the fields the request sent and leaves out the ones it didn't. When you need to inspect a field yourself, `Get` returns its value and whether the request sent it. When a `Sometimes` field holds a struct, a missing field also skips that struct's rules, so an `Address`'s rules apply only when the request sends an `address`. -->
-따라서 `Sometimes` 필드의 `rule.Required`는 "보냈다면 비어 있으면 안 됨"을 의미합니다. `Sometimes[int]` 수량처럼 `null`을 담을 수 없는 필드에 요청이 `null`을 보내면 필수 값 오류가 발생합니다. 그렇지 않으면 규칙이 `null`을 건너뛰고 핸들러가 `Min`에서 확인하지 않은 `0`을 기록하기 때문입니다. `null`로 필드를 지워야 한다면 `Bio`처럼 포인터로 선언합니다. `Sometimes` 필드를 [`db.Values`](models.md#updating-only-the-fields-a-request-sends)에 직접 전달할 수 있습니다. Laravel은 요청이 보낸 필드만 기록하고 보내지 않은 필드는 제외합니다. 직접 필드를 확인해야 할 때는 `Get`으로 값과 요청에 포함되었는지를 확인할 수 있습니다. `Sometimes` 필드가 구조체를 담는 경우 필드가 누락되면 해당 구조체의 규칙도 건너뛰므로 `Address`의 규칙은 요청에 `address`가 있을 때만 적용됩니다.
+<!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". A field that can't hold `null` (for example, a `Sometimes[int]` quantity) fails as required when the request sends `null`, because the rules would otherwise skip the `null` and your handler would write a `0` that `Min` never checked. If `null` should clear the field, declare it as a pointer, as `Bio` is. You may pass `Sometimes` fields directly into [`db.Values`](models.md#updating-only-the-fields-a-request-sends): Laravel writes the fields the request sent and leaves out the ones it didn't. When you need to inspect a field yourself, `Get` returns its value and whether the request sent it. When a `Sometimes` field holds a struct, a missing field also skips that struct's rules, so an `Address`'s rules apply only when the request sends an `address`. -->
+따라서 `Sometimes` 필드의 `rule.Required`는 "전송된 경우 비어 있지 않아야 함"을 의미합니다. `null`를 담을 수 없는 필드(예: `Sometimes[int]` 수량)는 요청에서 `null`를 보내면 필수 값 검증에 실패합니다. 그렇지 않으면 규칙이 `null`를 건너뛰고 핸들러가 `Min`에서 검사하지 않은 `0`를 쓰게 되기 때문입니다. `null`로 필드를 비워야 한다면 `Bio`처럼 포인터로 선언하세요. `Sometimes` 필드는 [`db.Values`](models.md#updating-only-the-fields-a-request-sends)에 직접 전달할 수 있습니다. Laravel은 요청에서 보낸 필드만 쓰고 보내지 않은 필드는 제외합니다. 필드를 직접 검사해야 할 때는 `Get`가 해당 값과 요청에서 그 필드를 보냈는지 여부를 반환합니다. `Sometimes` 필드가 구조체를 담고 있으면 필드가 누락된 경우 해당 구조체의 규칙도 건너뜁니다. 따라서 `Address`의 규칙은 요청에서 `address`를 보낼 때만 적용됩니다.
 
 <a name="transforming-input-fields"></a>
 <!-- ### Transforming input fields -->
 ### Transforming input fields
 
-<!-- Sometimes you'll want to normalize a field's casing before you validate or store it, such as lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add a `transform:"lowercase"` or `transform:"uppercase"` tag to any string field on an input struct: -->
-데이터베이스 고유 인덱스가 사용자의 대소문자 입력에 관계없이 일치하도록 이메일 주소를 소문자로 바꾸거나 국가 코드와 쿠폰 코드를 대문자로 바꾸는 등, 유효성 검증이나 저장 전에 대소문자를 정규화해야 할 때가 있습니다. 입력 구조체의 문자열 필드에 `transform:"lowercase"` 또는 `transform:"uppercase"` 태그를 추가할 수 있습니다.
+<!-- Sometimes you'll want to normalize a field's casing before you validate or store it: lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add a `transform:"lowercase"` or `transform:"uppercase"` tag to any string field on an input struct: -->
+검증하거나 저장하기 전에 필드의 대소문자를 정규화하고 싶을 때가 있습니다. 사용자가 입력한 방식과 관계없이 데이터베이스의 고유 인덱스에서 동일하게 처리되도록 이메일 주소를 소문자로 변환하거나, 국가 코드와 쿠폰 코드를 대문자로 변환하는 경우입니다. 입력 구조체의 모든 문자열 필드에 `transform:"lowercase"` 또는 `transform:"uppercase"` 태그를 추가할 수 있습니다:
 
 ```go
 package auth
@@ -276,8 +284,8 @@ Laravel은 요청을 구조체에 바인딩할 때 `transform` 태그를 실행�
 <!-- ### Stopping on a field's first failure -->
 ### Stopping on a field's first failure
 
-<!-- Sometimes you'll want to stop checking a field after its first failure, such as to skip a database query for a title that's already too long. To do so, put `rule.Bail` first in the field's rules. In this example, if the title is longer than 255 characters, the `Unique` rule never queries the database: -->
-이미 너무 긴 제목에 대한 데이터베이스 조회를 생략하는 등, 필드에서 첫 실패가 발생한 뒤 검사를 중단하고 싶을 때가 있습니다. 이때 필드 규칙의 맨 앞에 `rule.Bail`을 배치합니다. 다음 예제에서는 제목이 255자를 넘으면 `Unique` 규칙이 데이터베이스를 조회하지 않습니다.
+<!-- Sometimes you'll want to stop checking a field after its first failure, to skip a database query for a title that's already too long. To do so, put `rule.Bail` first in the field's rules. In this example, if the title is longer than 255 characters, the `Unique` rule never queries the database: -->
+이미 너무 긴 제목에 대해 데이터베이스 쿼리를 실행하지 않도록, 필드 검사가 처음 실패하면 검사를 중단하고 싶을 때가 있습니다. 이렇게 하려면 필드 규칙의 맨 앞에 `rule.Bail`를 넣으세요. 이 예제에서는 제목이 255자보다 길면 `Unique` 규칙이 데이터베이스를 쿼리하지 않습니다:
 
 ```go
 rule.Field(&f.Title,
@@ -409,17 +417,17 @@ func Create(r *web.Request) *web.Response {
 선택 메뉴와 체크박스를 포함해 오류를 표시하는 완전한 폼은 템플릿 가이드의 [validation errors and old input](templates.md#validation-errors-and-old-input)을 참고하세요.
 
 <!-- If you need the errors or old input in a handler, `r.Session().Errors("")` returns the errors, and `r.Session().OldInput("title")` returns a field's submitted value and whether the request sent it. -->
-핸들러에서 오류나 이전 입력이 필요하면 `r.Session().Errors("")`로 오류를 가져옵니다. `r.Session().OldInput("title")`는 필드에 제출된 값과 요청에 해당 필드가 포함되었는지를 반환합니다.
+핸들러에서 오류나 이전 입력값이 필요하다면, `r.Session().Errors("")`는 오류를 반환하고 `r.Session().OldInput("title")`는 필드에 제출된 값과 요청에서 해당 필드를 보냈는지 여부를 반환합니다.
 
-<!-- Old input never includes passwords or uploaded files, so the user enters those again. Laravel leaves out any field named `password`, `password_confirmation`, or `current_password`. To keep other fields out of the session, such as a card number, list them in [`DontFlash`](errors.md#keeping-input-out-of-old-input). -->
-이전 입력에는 비밀번호와 업로드 파일이 포함되지 않으므로 사용자가 다시 입력해야 합니다. Laravel은 이름이 `password`, `password_confirmation`, `current_password`인 필드를 제외합니다. 카드 번호처럼 다른 필드도 세션에서 제외하려면 [`DontFlash`](errors.md#keeping-input-out-of-old-input)에 나열합니다.
+<!-- Old input never includes passwords or uploaded files, so the user enters those again. Laravel leaves out any field named `password`, `password_confirmation`, or `current_password`. To keep other fields out of the session (like a card number), list them in [`DontFlash`](errors.md#keeping-input-out-of-old-input). -->
+이전 입력값에는 비밀번호나 업로드된 파일이 절대 포함되지 않으므로 사용자가 다시 입력해야 합니다. Laravel은 이름이 `password`, `password_confirmation` 또는 `current_password`인 모든 필드를 제외합니다. 카드 번호 같은 다른 필드도 세션에서 제외하려면 [`DontFlash`](errors.md#keeping-input-out-of-old-input)에 나열하세요.
 
 <a name="pages-with-several-forms"></a>
 <!-- ### Pages with several forms -->
 ### Pages with several forms
 
-<!-- When a page has two forms with the same field, such as a login form and a registration form that both have an `email` field, give each form's errors a bag of their own to keep them apart. Validate with `r.ValidateIn` and the bag's name: -->
-로그인 폼과 가입 폼에 모두 `email` 필드가 있는 것처럼 한 페이지의 두 폼이 같은 필드를 사용한다면 각 폼의 오류에 별도의 백을 지정해 구분합니다. `r.ValidateIn`에 백 이름을 전달해 유효성을 검증합니다.
+<!-- When a page has two forms with the same field (for example, a login form and a registration form that both have an `email` field), give each form's errors a bag of their own to keep them apart. Validate with `r.ValidateIn` and the bag's name: -->
+페이지에 같은 필드가 있는 폼이 두 개 있다면(예: 둘 다 `email` 필드가 있는 로그인 폼과 회원가입 폼), 각 폼의 오류에 별도의 백을 지정하여 구분하세요. `r.ValidateIn`와 백 이름을 사용해 검증하세요:
 
 ```go
 form, err := r.ValidateIn[Login]("login")
@@ -431,8 +439,8 @@ if err != nil {
 <!-- #### Inertia -->
 #### Inertia
 
-<!-- Inertia pages receive a named bag's errors under its name, such as `errors.login.email`. Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
-Inertia 페이지는 이름 있는 백의 오류를 `errors.login.email`처럼 백 이름 아래에서 받습니다. `<Form>`에 `errorBag`을 전달하면 `errors` 렌더 프롭이 자동으로 해당 폼 범위로 제한됩니다.
+<!-- Inertia pages receive a named bag's errors under its name (`errors.login.email`, for example). Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
+Inertia 페이지는 이름이 지정된 백의 오류를 해당 이름 아래에서 받습니다(예: `errors.login.email`). `<Form>`에 `errorBag`를 전달하면 `errors` 렌더 프롭의 범위가 자동으로 해당 폼으로 한정됩니다:
 
 ```tsx
 import { Form } from "@inertiajs/react";
@@ -493,8 +501,8 @@ export default function LoginForm() {
 <!-- #### Dynamic form names -->
 #### Dynamic form names
 
-<!-- When a page repeats one form per item, such as an inline edit form for each comment, include a hidden `_form` input with a unique name like `comment-42`. `r.Validate` automatically uses `_form` as the error bag and leaves it out of old input. JSON responses don't name the bag. -->
-댓글별 인라인 수정 폼처럼 페이지에서 항목마다 같은 폼을 반복한다면 `comment-42`처럼 고유한 이름을 값으로 갖는 숨겨진 `_form` 입력을 포함합니다. `r.Validate`는 자동으로 `_form`을 오류 백으로 사용하며 이전 입력에서는 제외합니다. JSON 응답에는 백 이름이 붙지 않습니다.
+<!-- When a page repeats one form per item (for example, an inline edit form for each comment), include a hidden `_form` input with a unique name like `comment-42`. `r.Validate` automatically uses `_form` as the error bag and leaves it out of old input. JSON responses don't name the bag. -->
+페이지에서 항목마다 폼 하나를 반복해서 표시한다면(예: 각 댓글의 인라인 편집 폼), `comment-42`처럼 고유한 이름을 가진 숨겨진 `_form` 입력을 포함하세요. `r.Validate`는 자동으로 `_form`를 오류 백으로 사용하고 이전 입력값에서는 제외합니다. JSON 응답에서는 백에 이름을 지정하지 않습니다.
 
 <a name="request-hooks"></a>
 <!-- ## Authorization and rules from the request -->
@@ -551,8 +559,8 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Both methods are optional, and a form has one `Rules` method, which takes the request or takes nothing. When `Rules` can't build the rules, such as when a query fails, it returns the error, and `Validate` returns that error too. -->
-두 메서드는 모두 선택 사항입니다. 폼에는 요청을 받거나 인자를 받지 않는 `Rules` 메서드를 하나만 정의합니다. 쿼리 실패 등으로 `Rules`가 규칙을 구성할 수 없으면 오류를 반환하고 `Validate`도 같은 오류를 반환합니다.
+<!-- Both methods are optional, and a form has one `Rules` method, which takes the request or takes nothing. When `Rules` can't build the rules (for example, when a query fails), it returns the error, and `Validate` returns that error too. -->
+두 메서드는 모두 선택 사항이며, 폼에는 요청을 받거나 아무 인자도 받지 않는 `Rules` 메서드가 하나 있습니다. `Rules`이 규칙을 구성할 수 없으면(예: 쿼리가 실패한 경우) 오류를 반환하고, `Validate`도 해당 오류를 반환합니다.
 
 <a name="authorizing-the-request"></a>
 <!-- ### Authorizing the request -->
@@ -580,8 +588,8 @@ func (RenameTeam) Authorize(r *web.Request) error {
 }
 ```
 
-<!-- If any logged-in user may submit a form, such as a comment form, return `auth.Authenticated(r)`. A guest gets the same response as from the [`auth.Authenticate` middleware](authentication.md#redirecting-guests): a redirect to the login page, or a `401` for a request that expects JSON: -->
-댓글 폼처럼 로그인한 사용자라면 누구나 제출할 수 있는 폼에서는 `auth.Authenticated(r)`을 반환합니다. 게스트는 [`auth.Authenticate` middleware](authentication.md#redirecting-guests)와 같은 응답을 받습니다. 로그인 페이지로 리다이렉트하거나 JSON을 기대하는 요청에는 `401`을 반환합니다.
+<!-- If any logged-in user may submit a form (like a comment form), return `auth.Authenticated(r)`. A guest gets the same response as from the [`auth.Authenticate` middleware](authentication.md#redirecting-guests): a redirect to the login page, or a `401` for a request that expects JSON: -->
+로그인한 사용자라면 누구나 폼을 제출할 수 있는 경우(예: 댓글 폼), `auth.Authenticated(r)`을 반환하세요. 비로그인 사용자는 [`auth.Authenticate` middleware](authentication.md#redirecting-guests)에서와 동일한 응답을 받습니다. 즉, 로그인 페이지로 리디렉션되거나, JSON을 기대하는 요청의 경우 `401`를 받습니다:
 
 ```go
 func (StoreComment) Authorize(r *web.Request) error {
@@ -593,8 +601,8 @@ func (StoreComment) Authorize(r *web.Request) error {
 <!-- #### Authorizing with a policy -->
 #### Authorizing with a policy
 
-<!-- When a [policy](authorization.md) decides who may submit a form, return `auth.Authorize` with the policy's ability from `Authorize`. On a route such as `PUT /posts/{post}`, find the post, then check whether the current user may update it: -->
-[policy](authorization.md)가 폼 제출 권한을 결정한다면 `Authorize`에서 폴리시의 권한을 지정해 `auth.Authorize`를 반환합니다. `PUT /posts/{post}` 같은 라우트에서는 글을 찾고 현재 사용자가 수정할 수 있는지 확인합니다.
+<!-- When a [policy](authorization.md) decides who may submit a form, return `auth.Authorize` with the policy's ability from `Authorize`. On a route like `PUT /posts/{post}`, find the post, then check whether the current user may update it: -->
+[policy](authorization.md)이 폼을 제출할 수 있는 사용자를 결정하는 경우, `Authorize`에서 정책의 능력(ability)을 전달하여 `auth.Authorize`을 반환하세요. `PUT /posts/{post}`과 같은 라우트에서는 게시물을 찾은 다음 현재 사용자가 해당 게시물을 수정할 수 있는지 확인하세요:
 
 ```go
 func (UpdatePost) Authorize(r *web.Request) error {
@@ -701,42 +709,26 @@ func Apply(r *web.Request) *web.Response {
 }
 ```
 
-<!-- An `InputError`'s `Fields` holds the field errors, and its `Bag` names the form's [bag](#pages-with-several-forms). Chaining `WithErrors` onto a redirect flashes those errors to the session for the next request. Any other error means validation couldn't finish, such as a database outage during a [`Unique` rule](#database-records). Pass that error to `web.Fail`, so that Laravel reports it. -->
-`InputError`의 `Fields`에는 필드 오류가 있고 `Bag`에는 폼의 [bag](#pages-with-several-forms) 이름이 있습니다. 리다이렉트에 `WithErrors`를 연결하면 다음 요청을 위해 오류를 세션에 플래시합니다. 다른 오류는 [`Unique` rule](#database-records) 실행 중 데이터베이스 장애가 발생하는 등 유효성 검증을 완료하지 못했음을 뜻합니다. Laravel이 해당 오류를 보고하도록 `web.Fail`에 전달하세요.
+<!-- An `InputError`'s `Fields` holds the field errors, and its `Bag` names the form's [bag](#pages-with-several-forms). Chaining `WithErrors` onto a redirect flashes those errors to the session for the next request. Any other error means validation couldn't finish (for example, a database outage during a [`Unique` rule](#database-records)). Pass that error to `web.Fail`, so that Laravel reports it. -->
+`InputError`의 `Fields`에는 필드 오류가 들어 있고, `Bag`는 폼의 [bag](#pages-with-several-forms) 이름을 나타냅니다. 리디렉션에 `WithErrors`를 체이닝하면 다음 요청에서 사용할 수 있도록 해당 오류를 세션에 플래시 데이터로 저장합니다. 그 밖의 오류는 유효성 검사를 완료할 수 없었다는 뜻입니다(예: [`Unique` rule](#database-records) 도중 데이터베이스 장애가 발생한 경우). Laravel이 해당 오류를 보고할 수 있도록 `web.Fail`에 전달하세요.
 
 <a name="adding-rules-in-the-handler"></a>
 <!-- ### Adding rules in the handler -->
 ### Adding rules in the handler
 
-<!-- Sometimes a rule needs a value that only the handler has, such as the team the handler loaded. Give the form an unexported field for the value, set the field on a struct value, and pass its pointer to `r.ValidateInto`. Binding the input leaves unexported fields alone, so `Rules` reads the value you set. For example, this form ignores the team's own row when it checks that the name is unique: -->
-핸들러에서 불러온 팀처럼 핸들러에만 있는 값이 규칙에 필요할 수 있습니다. 폼에 외부로 노출하지 않는 필드를 추가하고 구조체 값에 해당 값을 설정한 뒤 포인터를 `r.ValidateInto`에 전달합니다. 입력 바인딩은 비공개 필드를 변경하지 않으므로 `Rules`는 직접 설정한 값을 읽습니다. 예를 들어 다음 폼은 이름의 고유성을 검사할 때 팀 자신의 행을 제외합니다.
+<!-- Sometimes a rule needs a value that only the handler has, like the team the handler loaded, or a small endpoint doesn't need a package-level form struct. Pass `rule.Field` arguments directly to `r.ValidateInto` to validate an inline struct with rules that capture the handler's values. For example, this handler ignores the team's own row when checking that the new name is unique: -->
+때로는 핸들러가 불러온 팀처럼 핸들러에만 있는 값이 규칙에 필요하거나, 작은 엔드포인트에는 패키지 수준의 폼 구조체가 필요하지 않을 수 있습니다. `rule.Field` 인자를 `r.ValidateInto`에 직접 전달하면 핸들러의 값을 캡처하는 규칙으로 인라인 구조체의 유효성을 검사할 수 있습니다. 예를 들어, 다음 핸들러는 새 이름이 고유한지 확인할 때 해당 팀 자체의 행을 무시합니다:
 
 ```go
 package teams
 
 import (
 	"go.laravel.com/model"
-	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
 	"app/models"
 )
-
-type RenameTeam struct {
-	Name string `json:"name"`
-	team models.Team
-}
-
-func (f *RenameTeam) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Name,
-			rule.Required,
-			rule.Max(255),
-			model.Unique[models.Team]().Ignore(f.team),
-		),
-	)
-}
 
 func Rename(r *web.Request) *web.Response {
 	team, err := model.FromRoute[models.Team](r, "team")
@@ -744,8 +736,17 @@ func Rename(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	form := RenameTeam{team: team}
-	if err := r.ValidateInto(&form); err != nil {
+	var form struct {
+		Name string `json:"name"`
+	}
+	err = r.ValidateInto(&form,
+		rule.Field(&form.Name,
+			rule.Required,
+			rule.Max(255),
+			model.Unique[models.Team]().Ignore(team),
+		),
+	)
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -755,8 +756,11 @@ func Rename(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `ValidateInto` still runs the form's `Authorize` method first. If validation fails, Laravel redirects a browser back to the form with the errors and the user's input, and gives an API client a `422` JSON response that lists the errors. (`ValidateInInto` offers the same pointer form for named bags.) -->
-`ValidateInto`도 폼의 `Authorize` 메서드를 먼저 실행합니다. 유효성 검증에 실패하면 브라우저는 오류와 사용자 입력과 함께 폼으로 리다이렉트하고 API 클라이언트에는 오류 목록을 담은 `422` JSON 응답을 반환합니다. (`ValidateInInto`는 이름 있는 백에 대해 같은 포인터 방식을 제공합니다.)
+<!-- When you prefer a named form struct with its own `Rules` and `Authorize` methods, add an unexported field for the loaded value, set it on the struct, and call `r.ValidateInto(&form)` with no extra arguments. Binding leaves unexported fields alone, so `Authorize` and `Rules` read what you set. (`ValidateInInto` takes a bag name before the pointer for [named error bags](#pages-with-several-forms), and `r.QueryInto` accepts inline `rule.Field` arguments the same way.) -->
+자체 `Rules` 및 `Authorize` 메서드가 있는 명명된 폼 구조체를 선호한다면, 불러온 값을 저장할 비공개 필드를 추가하고 구조체에 해당 값을 설정한 뒤 추가 인자 없이 `r.ValidateInto(&form)`를 호출하세요. 바인딩은 비공개 필드를 그대로 두므로 `Authorize`과 `Rules`는 설정한 값을 읽습니다. (`ValidateInInto`는 [named error bags](#pages-with-several-forms)을 위해 포인터 앞에 백 이름을 받으며, `r.QueryInto`도 같은 방식으로 인라인 `rule.Field` 인자를 받습니다.)
+
+<!-- If validation fails, Laravel redirects a browser back to the form with the errors and the user's input, and gives an API client a `422` JSON response that lists the errors. -->
+유효성 검사에 실패하면 Laravel은 오류 및 사용자의 입력과 함께 브라우저를 폼으로 다시 리디렉션하고, API 클라이언트에는 오류 목록이 담긴 `422` JSON 응답을 제공합니다.
 
 <a name="adding-errors-after-validation"></a>
 <!-- ### Adding errors after validation -->
@@ -820,11 +824,11 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To add an error to a nested field, name the field by its path, with dots between its levels, such as `items.0.quantity`. -->
-중첩 필드에 오류를 추가하려면 `items.0.quantity`처럼 계층 사이를 점으로 구분한 경로로 필드를 지정합니다.
+<!-- To add an error to a nested field, name the field by its dot-separated path (for example, `items.0.quantity`). -->
+중첩된 필드에 오류를 추가하려면 점으로 구분된 경로로 필드를 지정하세요(예: `items.0.quantity`).
 
 <!-- If you'd like to collect errors as you go, declare a `validation.Errors` and call `Add` with a field's path and a message for each problem you find. A field may get several messages. Pass the collected errors to `web.InvalidErrors`, and Laravel redirects the user back to the form with every error you added, or gives an API client a `422` JSON response that lists them. -->
-검사하면서 오류를 모으려면 `validation.Errors`를 선언하고 문제를 찾을 때마다 필드 경로와 메시지로 `Add`를 호출합니다. 한 필드에 여러 메시지를 추가할 수 있습니다. 모은 오류를 `web.InvalidErrors`에 전달하면 Laravel은 추가한 모든 오류와 함께 사용자를 폼으로 리다이렉트하거나 API 클라이언트에 오류 목록을 담은 `422` JSON 응답을 반환합니다.
+진행하면서 오류를 수집하려면 `validation.Errors`을 선언하고, 문제가 발견될 때마다 필드 경로와 메시지를 인수로 `Add`을 호출하세요. 한 필드에 여러 메시지가 있을 수 있습니다. 수집한 오류를 `web.InvalidErrors`에 전달하면 Laravel은 추가한 모든 오류와 함께 사용자를 폼으로 다시 리디렉션하거나, API 클라이언트에 오류 목록이 담긴 `422` JSON 응답을 반환합니다.
 
 <!-- For example, this handler checks each item of an order against the stock of its product: -->
 예를 들어 다음 핸들러는 주문의 각 항목을 해당 상품 재고와 비교합니다.
@@ -861,18 +865,18 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If the page has [several forms](#pages-with-several-forms), set the error's `Bag` to the form's bag, as in `&web.InputError{Bag: "booking", Fields: invalid}`. -->
-페이지에 [several forms](#pages-with-several-forms)가 있다면 `&web.InputError{Bag: "booking", Fields: invalid}`처럼 오류의 `Bag`를 해당 폼의 백으로 설정합니다.
+<!-- If the page has [several forms](#pages-with-several-forms), set the error's `Bag` to the form's bag: `&web.InputError{Bag: "booking", Fields: invalid}`. -->
+페이지에 [several forms](#pages-with-several-forms)이 있는 경우 오류의 `Bag`을 해당 폼의 백으로 설정하세요: `&web.InputError{Bag: "booking", Fields: invalid}`.
 
-<!-- To validate query string parameters (such as search filters that drop bad values, or required OAuth callback parameters), use [`r.Query`](requests.md#query-string-input). -->
-잘못된 값을 버리는 검색 필터나 필수 OAuth 콜백 파라미터처럼 쿼리 문자열 파라미터를 검증하려면 [`r.Query`](requests.md#query-string-input)를 사용합니다.
+<!-- To validate query string parameters (like search filters that drop bad values, or required OAuth callback parameters), use [`r.Query`](requests.md#query-string-input). -->
+쿼리 문자열 매개변수(잘못된 값을 제외하는 검색 필터나 필수 OAuth 콜백 매개변수 등)의 유효성을 검사하려면 [`r.Query`](requests.md#query-string-input)을 사용하세요.
 
 <a name="rules"></a>
 <!-- ## Available rules -->
 ## Available rules
 
-<!-- The sections below list every rule Laravel includes, grouped by the kind of value each rule checks. The rules are in the `go.laravel.com/validation/rule` package. You call a rule that takes settings as a function, such as `rule.Max(100)`, and use a rule without settings as a value, such as `rule.Required`: -->
-다음 절에서는 Laravel의 모든 규칙을 검사하는 값의 종류별로 나열합니다. 규칙은 `go.laravel.com/validation/rule` 패키지에 있습니다. 설정을 받는 규칙은 `rule.Max(100)`처럼 함수로 호출하고 설정이 없는 규칙은 `rule.Required`처럼 값으로 사용합니다.
+<!-- The sections below list every rule Laravel includes, grouped by the kind of value each rule checks. The rules are in the `go.laravel.com/validation/rule` package. You call a rule that takes settings as a function (`rule.Max(100)`), and use a rule without settings as a value (`rule.Required`): -->
+아래 섹션에서는 Laravel에 포함된 모든 규칙을 각 규칙이 검사하는 값의 종류별로 나열합니다. 규칙은 `go.laravel.com/validation/rule` 패키지에 있습니다. 설정을 받는 규칙은 함수로 호출하고(`rule.Max(100)`), 설정이 없는 규칙은 값으로 사용합니다(`rule.Required`):
 
 ```go
 func (f *StorePost) Rules() validation.Rules {
@@ -890,55 +894,97 @@ func (f *StorePost) Rules() validation.Rules {
 <!-- ### Text and choices -->
 ### Text and choices
 
-| 규칙 | 통과하는 값 |
+<!--
+| Rule | Passes when the value is |
 | --- | --- |
-| `Min(3)` | `string` 필드에서 3자 이상인 텍스트 |
-| `Max(255)` | `string` 필드에서 255자 이하인 텍스트 |
-| `In("draft", "published")` | 선택지 중 하나. 목록은 모든 항목이 선택지에 있어야 통과 |
-| `NotIn("admin", "root")` | 어느 선택지에도 해당하지 않음 |
-| `Confirmed` | `password_confirmation`처럼 `<name>_confirmation` 필드와 같은 값 |
-| `Same(&f.Email)` | 다른 필드와 같은 값 |
-| `Different(&f.Username)` | 다른 필드와 다른 값 |
-| `Alpha` | `José`처럼 언어에 관계없이 문자만 허용 |
-| `AlphaNum` | 모든 언어의 문자와 숫자 |
-| `AlphaDash` | 모든 언어의 문자, 숫자, 대시, 밑줄 |
-| `ASCII` | ASCII 문자만 허용. `jane_doe` 같은 사용자 이름에는 `AlphaDash`에 이 규칙을 추가 |
-| `Lowercase` | 이미 소문자인 값 |
-| `Uppercase` | 이미 대문자인 값 |
-| `StartsWith("+1", "+44")` | 지정한 접두사 중 하나로 시작 |
-| `EndsWith(".jpg", ".png")` | 지정한 접미사 중 하나로 끝남 |
-| `DoesntStartWith("_")` | 지정한 접두사 중 어느 것으로도 시작하지 않음 |
-| `DoesntEndWith(".exe")` | 지정한 접미사 중 어느 것으로도 끝나지 않음 |
-| `Digits(4)` | 정확히 4자리 숫자 |
-| `DigitsBetween(4, 6)` | 4자리 이상 6자리 이하 숫자 |
-| `MinDigits(4)` | 4자리 이상 숫자 |
-| `MaxDigits(6)` | 6자리 이하 숫자 |
-| `String` | `any` 타입 필드에서 텍스트. `string` 필드는 이미 이 규칙을 적용 |
+| `Min(3)` | Text of at least 3 characters, for a `string` field |
+| `Max(255)` | Text of at most 255 characters, for a `string` field |
+| `In("draft", "published")` | One of the choices. A list passes when every item is one |
+| `NotIn("admin", "root")` | None of the choices |
+| `Confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
+| `Same(&f.Email)` | The same as another field |
+| `Different(&f.Username)` | Different from another field |
+| `Alpha` | Letters only, from any language (for example, `José`) |
+| `AlphaNum` | Letters from any language, and numbers |
+| `AlphaDash` | Letters from any language, numbers, dashes, and underscores |
+| `ASCII` | ASCII characters only. Add it to `AlphaDash` for a username like `jane_doe` |
+| `Lowercase` | Already lowercase |
+| `Uppercase` | Already uppercase |
+| `StartsWith("+1", "+44")` | Starts with one of the prefixes |
+| `EndsWith(".jpg", ".png")` | Ends with one of the suffixes |
+| `DoesntStartWith("_")` | Starts with none of the prefixes |
+| `DoesntEndWith(".exe")` | Ends with none of the suffixes |
+| `Digits(4)` | Exactly 4 digits |
+| `DigitsBetween(4, 6)` | Between 4 and 6 digits |
+| `MinDigits(4)` | At least 4 digits |
+| `MaxDigits(6)` | At most 6 digits |
+| `String` | Text, for a field of type `any`. `string` fields have this rule already |
+-->
+| 규칙 | 값이 다음 조건을 만족하면 통과 |
+| --- | --- |
+| `Min(3)` | `string` 필드의 경우, 3자 이상의 텍스트 |
+| `Max(255)` | `string` 필드의 경우, 최대 255자의 텍스트 |
+| `In("draft", "published")` | 선택지 중 하나인 경우. 목록은 모든 항목이 선택지 중 하나이면 통과 |
+| `NotIn("admin", "root")` | 어떤 선택지에도 해당하지 않음 |
+| `Confirmed` | `<name>_confirmation` 필드와 같음(예: `password_confirmation`) |
+| `Same(&f.Email)` | 다른 필드와 같음 |
+| `Different(&f.Username)` | 다른 필드와 다름 |
+| `Alpha` | 언어에 관계없이 문자만 포함하는 경우(예: `José`) |
+| `AlphaNum` | 모든 언어의 문자 및 숫자 |
+| `AlphaDash` | 모든 언어의 문자, 숫자, 대시 및 밑줄 |
+| `ASCII` | ASCII 문자만 포함하는 경우. `jane_doe` 같은 사용자 이름에는 `AlphaDash`에 이 규칙을 추가하세요 |
+| `Lowercase` | 이미 소문자인 경우 |
+| `Uppercase` | 이미 대문자인 경우 |
+| `StartsWith("+1", "+44")` | 접두사 중 하나로 시작함 |
+| `EndsWith(".jpg", ".png")` | 접미사 중 하나로 끝남 |
+| `DoesntStartWith("_")` | 어떤 접두사로도 시작하지 않음 |
+| `DoesntEndWith(".exe")` | 지정된 접미사 중 어느 것으로도 끝나지 않음 |
+| `Digits(4)` | 정확히 4자리 숫자인 경우 |
+| `DigitsBetween(4, 6)` | 4~6자리 숫자 |
+| `MinDigits(4)` | 최소 4자리 숫자 |
+| `MaxDigits(6)` | 최대 6자리 |
+| `String` | `any` 유형의 필드에서 텍스트인 경우. `string` 필드에는 이미 이 규칙이 적용되어 있음 |
 
 <!-- Lengths count characters, not bytes, and limits are inclusive. -->
-길이는 바이트가 아닌 문자 수이며 경계값을 포함합니다.
+길이는 바이트 수가 아닌 문자 수로 계산하며, 경곗값을 포함합니다.
 
-<!-- `In` and `NotIn` also take the constants of an enum type, such as `rule.In(StatusDraft, StatusPublished)`. The rules compare each constant as a request would send it, so an `int` enum without a `MarshalText` method accepts `0` and `1`. If your choices are in a `[]string`, spread the slice into `In`, as in `rule.In(kinds...)`. -->
-`In`과 `NotIn`은 `rule.In(StatusDraft, StatusPublished)`처럼 열거형 타입의 상수도 받습니다. 각 상수를 요청으로 전송되는 형태로 비교하므로 `MarshalText` 메서드가 없는 `int` 열거형은 `0`과 `1`을 허용합니다. 선택지가 `[]string`에 있다면 `rule.In(kinds...)`처럼 슬라이스를 펼쳐 `In`에 전달합니다.
+<!-- `In` and `NotIn` also take the constants of an enum type: `rule.In(StatusDraft, StatusPublished)`. The rules compare each constant as a request would send it, so an `int` enum without a `MarshalText` method accepts `0` and `1`. If your choices are in a `[]string`, spread the slice into `In` with `rule.In(kinds...)`. -->
+`In`과 `NotIn`은 열거형 타입의 상수도 받습니다: `rule.In(StatusDraft, StatusPublished)`. 이 규칙들은 각 상수를 요청에서 전송되는 형태로 비교하므로, `MarshalText` 메서드가 없는 `int` 열거형은 `0`과 `1`을 허용합니다. 선택 항목이 `[]string`에 있다면, `rule.In(kinds...)`을 사용하여 슬라이스를 펼쳐 `In`에 전달하세요.
 
 <a name="sizes-and-numbers"></a>
 <!-- ### Sizes and numbers -->
 ### Sizes and numbers
 
-| 규칙 | 통과하는 값 |
+<!--
+| Rule | Passes when the value is |
+| --- | --- |
+| `Min(1)` | At least 1 |
+| `Max(100)` | At most 100 |
+| `Between(1, 99)` | From 1 to 99, inclusive |
+| `Size(12)` | Exactly 12 |
+| `GT(&f.Minimum)` | Greater than another field |
+| `GTE(&f.Minimum)` | Greater than or equal to another field |
+| `LT(&f.Price)` | Less than another field |
+| `LTE(&f.Price)` | Less than or equal to another field |
+| `Decimal(2)` | A number with exactly 2 decimal places |
+| `DecimalBetween(2, 4)` | A number with 2 to 4 decimal places |
+| `MultipleOf(12)` | A multiple of 12 |
+| `Numeric`, `Integer`, `Boolean` | A number, a whole number, or a boolean, for a field of type `any` or `string` |
+-->
+| 규칙 | 값이 다음 조건을 충족하면 통과 |
 | --- | --- |
 | `Min(1)` | 1 이상 |
 | `Max(100)` | 100 이하 |
 | `Between(1, 99)` | 1 이상 99 이하 |
-| `Size(12)` | 정확히 12 |
-| `GT(&f.Minimum)` | 다른 필드보다 큼 |
-| `GTE(&f.Minimum)` | 다른 필드 이상 |
+| `Size(12)` | 정확히 12일 때 |
+| `GT(&f.Minimum)` | 다른 필드의 값보다 큼 |
+| `GTE(&f.Minimum)` | 다른 필드의 값보다 크거나 같음 |
 | `LT(&f.Price)` | 다른 필드보다 작음 |
-| `LTE(&f.Price)` | 다른 필드 이하 |
-| `Decimal(2)` | 소수점 이하가 정확히 2자리인 숫자 |
-| `DecimalBetween(2, 4)` | 소수점 이하가 2자리 이상 4자리 이하인 숫자 |
+| `LTE(&f.Price)` | 다른 필드의 값보다 작거나 같을 때 |
+| `Decimal(2)` | 소수 자릿수가 정확히 2인 숫자 |
+| `DecimalBetween(2, 4)` | 소수 자릿수가 2~4인 숫자 |
 | `MultipleOf(12)` | 12의 배수 |
-| `Numeric`, `Integer`, `Boolean` | `any` 또는 `string` 타입 필드에서 숫자, 정수 또는 불리언 |
+| `Numeric`, `Integer`, `Boolean` | `any` 또는 `string` 타입의 필드에서 숫자, 정수 또는 불리언인 경우 |
 
 <!-- The size rules, `Min`, `Max`, `Between`, `Size`, and the comparisons, measure a field by its Go type: characters for a `string`, the value for a number, items for a slice or map, and kilobytes for an upload. So `rule.Max(100)` on a title allows 100 characters, and on an `int` it allows up to 100. They accept numbers sent as text, such as a form's `"12"`. For example, this form accepts an order of 1 to 100 items, and an optional rating from 0 to 5: -->
 크기 규칙인 `Min`, `Max`, `Between`, `Size`와 비교 규칙은 필드의 Go 타입에 따라 측정합니다. `string`은 글자 수, 숫자는 값, 슬라이스와 맵은 항목 수, 업로드는 킬로바이트를 사용합니다. 따라서 제목에 `rule.Max(100)`을 적용하면 100자를 허용하고 `int`에 적용하면 100까지 허용합니다. 폼의 `"12"`처럼 텍스트로 보낸 숫자도 허용합니다. 예를 들어 다음 폼은 1개부터 100개까지의 주문과 선택 사항인 0~5점의 평점을 받습니다.
@@ -1011,24 +1057,41 @@ func (f *StoreProduct) Rules() validation.Rules {
 <!-- ### Dates and times -->
 ### Dates and times
 
-| 규칙 | 통과하는 값 |
+<!--
+| Rule | Passes when the value is |
 | --- | --- |
-| `Date` | `2024-02-29`처럼 실제 존재하는 날짜 |
-| `DateTime` | `2024-02-29T09:30:00Z`처럼 초와 UTC 오프셋이 있는 타임스탬프 |
-| `DateFormat("02/01/2006")` | 지정한 레이아웃 중 하나에 맞는 텍스트 |
-| `Timezone` | `America/Chicago` 같은 시간대 이름 |
-| `After(&f.StartsOn)` | 다른 필드의 날짜·시간 또는 고정된 `date.Date`나 `time.Time`보다 이후 |
-| `AfterOrEqual(&f.StartsOn)` | 다른 필드의 날짜·시간 또는 고정된 `date.Date`나 `time.Time`과 같거나 이후 |
-| `Before(&f.EndsOn)` | 다른 필드의 날짜·시간 또는 고정된 `date.Date`나 `time.Time`보다 이전 |
-| `BeforeOrEqual(&f.EndsOn)` | 다른 필드의 날짜·시간 또는 고정된 `date.Date`나 `time.Time`과 같거나 이전 |
-| `DateEquals(&f.StartsOn)` | 다른 필드의 날짜·시간 또는 고정된 `date.Date`나 `time.Time`과 같음 |
+| `Date` | A real calendar date (for example, `2024-02-29`) |
+| `DateTime` | A timestamp with seconds and a UTC offset (for example, `2024-02-29T09:30:00Z`) |
+| `DateFormat("02/01/2006")` | Text in one of the layouts |
+| `Timezone` | A time zone name (for example, `America/Chicago`) |
+| `After(&f.StartsOn)` | After another field's date or time, or after a fixed `date.Date` or `time.Time` |
+| `AfterOrEqual(&f.StartsOn)` | On or after another field's date or time, or a fixed `date.Date` or `time.Time` |
+| `Before(&f.EndsOn)` | Before another field's date or time, or before a fixed `date.Date` or `time.Time` |
+| `BeforeOrEqual(&f.EndsOn)` | On or before another field's date or time, or a fixed `date.Date` or `time.Time` |
+| `DateEquals(&f.StartsOn)` | The same as another field's date or time, or a fixed `date.Date` or `time.Time` |
+| `AfterToday` | A date after today |
+| `TodayOrAfter` | Today or a later date |
+| `BeforeToday` | A date before today |
+| `TodayOrBefore` | Today or an earlier date |
+-->
+| 규칙 | 값이 다음 조건을 만족하면 통과 |
+| --- | --- |
+| `Date` | 실제 달력상 날짜(예: `2024-02-29`) |
+| `DateTime` | 초와 UTC 오프셋을 포함하는 타임스탬프(예: `2024-02-29T09:30:00Z`) |
+| `DateFormat("02/01/2006")` | 레이아웃 중 하나에 맞는 텍스트 |
+| `Timezone` | 시간대 이름(예: `America/Chicago`) |
+| `After(&f.StartsOn)` | 다른 필드의 날짜 또는 시간 이후이거나, 고정된 `date.Date` 또는 `time.Time` 이후인 경우 |
+| `AfterOrEqual(&f.StartsOn)` | 다른 필드의 날짜 또는 시간이나 고정된 `date.Date` 또는 `time.Time`와 같거나 그 이후인 경우 |
+| `Before(&f.EndsOn)` | 다른 필드의 날짜나 시간보다 이전이거나, 고정된 `date.Date` 또는 `time.Time`보다 이전인 경우 |
+| `BeforeOrEqual(&f.EndsOn)` | 다른 필드의 날짜나 시간 또는 고정된 `date.Date` 또는 `time.Time`와 같거나 그 이전인 경우 |
+| `DateEquals(&f.StartsOn)` | 다른 필드의 날짜 또는 시간과 같거나, 고정된 `date.Date` 또는 `time.Time`와 같음 |
 | `AfterToday` | 오늘 이후의 날짜 |
-| `TodayOrAfter` | 오늘 또는 이후의 날짜 |
+| `TodayOrAfter` | 오늘 또는 그 이후 날짜 |
 | `BeforeToday` | 오늘 이전의 날짜 |
-| `TodayOrBefore` | 오늘 또는 이전의 날짜 |
+| `TodayOrBefore` | 오늘 또는 그 이전 날짜 |
 
-<!-- An HTML `<input type="date">` submits a date such as `2024-02-29`. Declare the field as a [`date.Date`](time.md#calendar-dates) from `go.laravel.com/date`, and Laravel checks that the value is a real calendar date, as the `Date` rule does. Your handler then receives a typed date: -->
-HTML의 `<input type="date">`는 `2024-02-29` 같은 날짜를 제출합니다. `go.laravel.com/date`의 [`date.Date`](time.md#calendar-dates)로 필드를 선언하면 Laravel이 `Date` 규칙처럼 실제 존재하는 날짜인지 확인합니다. 그러면 핸들러는 타입이 지정된 날짜를 받습니다.
+<!-- An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`date.Date`](time.md#calendar-dates) from `go.laravel.com/date`, and Laravel checks that the value is a real calendar date, as the `Date` rule does. Your handler then receives a typed date: -->
+HTML `<input type="date">`은 `2024-02-29`과 같은 날짜를 제출합니다. 필드를 `go.laravel.com/date`의 [`date.Date`](time.md#calendar-dates)로 선언하면 Laravel은 `Date` 규칙과 마찬가지로 값이 실제 달력 날짜인지 확인합니다. 그러면 핸들러는 날짜 타입의 값을 받습니다:
 
 ```go
 package bookings
@@ -1062,8 +1125,8 @@ func (f *StoreBooking) Rules() validation.Rules {
 <!-- #### Date-times -->
 #### Date-times
 
-<!-- `DateTime` requires an RFC 3339 timestamp with seconds and a UTC offset, such as `2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`. A `time.Time` field checks this format on its own, as the `DateTime` rule does, and your handler receives the moment in time the value describes. When a rule such as `After` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
-`DateTime`에는 `2024-02-29T09:30:00Z`나 `2024-02-29T09:30:00-05:00`처럼 초와 UTC 오프셋이 있는 RFC 3339 타임스탬프가 필요합니다. `time.Time` 필드는 `DateTime` 규칙처럼 자체적으로 이 형식을 검사하며 핸들러는 해당 값이 나타내는 시점을 받습니다. `After` 같은 규칙이 두 타임스탬프를 비교할 때는 표기된 시계 시각이 아니라 실제 시점을 비교합니다. 예를 들어 뉴욕의 9:30은 UTC의 14:30이므로 `2024-02-29T09:30:00-05:00`은 `2024-02-29T10:00:00Z`보다 이후입니다.
+<!-- `DateTime` requires an RFC 3339 timestamp with seconds and a UTC offset (`2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`). A `time.Time` field checks this format on its own, as the `DateTime` rule does, and your handler receives the moment in time the value describes. When a rule like `After` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
+`DateTime`에는 초와 UTC 오프셋(`2024-02-29T09:30:00Z` 또는 `2024-02-29T09:30:00-05:00`)이 포함된 RFC 3339 타임스탬프가 필요합니다. `time.Time` 필드는 `DateTime` 규칙과 마찬가지로 이 형식을 자체적으로 검사하며, 핸들러는 해당 값이 나타내는 시점을 받습니다. `After`과 같은 규칙이 두 타임스탬프를 비교할 때는 적힌 시각이 아니라 각 타임스탬프가 나타내는 시점을 비교합니다. 예를 들어, 뉴욕의 9:30은 UTC로 14:30이므로 `2024-02-29T09:30:00-05:00`은 `2024-02-29T10:00:00Z`보다 이후입니다:
 
 ```go
 type StoreAppointment struct {
@@ -1079,18 +1142,22 @@ func (f *StoreAppointment) Rules() validation.Rules {
 }
 ```
 
+<!--
 > [!NOTE]
-> HTML의 `<input type="datetime-local">`은 `2024-02-29T09:30`처럼 오프셋 없는 시각을 제출하므로 `time.Time` 필드에서 읽을 수 없습니다. `rule.DateFormat("2006-01-02T15:04")`를 지정한 `string`으로 필드를 선언하고 핸들러에서 `time.ParseInLocation`과 선택한 시간대로 파싱하세요.
+> An HTML `<input type="datetime-local">` submits a time without an offset (like `2024-02-29T09:30`), so a `time.Time` field can't read it. Declare the field as a `string` with `rule.DateFormat("2006-01-02T15:04")`, and parse it in your handler with `time.ParseInLocation` and the time zone you choose.
+-->
+> [!NOTE]
+> HTML `<input type="datetime-local">`은 오프셋이 없는 시간(예: `2024-02-29T09:30`)을 제출하므로 `time.Time` 필드는 이를 읽을 수 없습니다. 필드를 `string`로 선언하고 `rule.DateFormat("2006-01-02T15:04")`를 적용한 다음, 핸들러에서 `time.ParseInLocation`와 선택한 시간대를 사용해 파싱하세요.
 
 <a name="date-formats"></a>
 <!-- #### Date formats -->
 #### Date formats
 
-<!-- The `Date` and `DateTime` rules accept only the standard formats that a browser's date inputs and most APIs send, such as `2024-02-29`. Sometimes dates arrive in another format, such as a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `DateFormat` instead, with the layout you expect, written as for [`time.Parse`](https://pkg.go.dev/time#pkg-constants), such as `02/01/2006`. The text must be a real date in exactly that layout, so `02/01/2006` rejects both `29/02/2023` and `1/02/2024`. -->
-`Date`와 `DateTime` 규칙은 `2024-02-29`처럼 브라우저 날짜 입력과 대부분의 API가 보내는 표준 형식만 허용합니다. 사용자가 일반 텍스트 입력에 생일을 `29/02/2024`로 작성하는 등 다른 형식으로 날짜를 받을 수도 있습니다. 이러한 필드에는 `DateFormat`을 사용하고 `02/01/2006`처럼 [`time.Parse`](https://pkg.go.dev/time#pkg-constants) 형식의 예상 레이아웃을 지정합니다. 텍스트는 정확히 해당 레이아웃에 맞는 실제 날짜여야 하므로 `02/01/2006`은 `29/02/2023`과 `1/02/2024`를 모두 거부합니다.
+<!-- The `Date` and `DateTime` rules accept only the standard formats that a browser's date inputs and most APIs send (`2024-02-29`). Sometimes dates arrive in another format, like a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `DateFormat` instead, with the layout you expect, written for [`time.Parse`](https://pkg.go.dev/time#pkg-constants) (for example, `02/01/2006`). The text must be a real date in exactly that layout, so `02/01/2006` rejects both `29/02/2023` and `1/02/2024`. -->
+`Date` 및 `DateTime` 규칙은 브라우저의 날짜 입력 필드와 대부분의 API가 보내는 표준 형식(`2024-02-29`)만 허용합니다. 사용자가 일반 텍스트 입력 필드에 `29/02/2024`로 입력하는 생일처럼, 날짜가 다른 형식으로 전달되는 경우도 있습니다. 이러한 필드에는 대신 `DateFormat`를 사용하고, [`time.Parse`](https://pkg.go.dev/time#pkg-constants)에 맞게 작성한 예상 레이아웃(예: `02/01/2006`)을 지정하세요. 텍스트는 해당 레이아웃과 정확히 일치하는 실제 날짜여야 하므로, `02/01/2006`은 `29/02/2023`과 `1/02/2024`를 모두 거부합니다.
 
 <!-- Since the text isn't in a standard format, declare the field as a `string`, and parse it into a date after validation: -->
-표준 형식이 아닌 텍스트이므로 필드를 `string`으로 선언하고 유효성 검증 후 날짜로 파싱합니다.
+텍스트가 표준 형식이 아니므로 필드를 `string`으로 선언하고, 유효성 검사 후 날짜로 파싱하세요:
 
 ```go
 package profile
@@ -1130,33 +1197,52 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The date comparison rules, such as `After` and `TodayOrAfter`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-`After`나 `TodayOrAfter` 같은 날짜 비교 규칙은 표준 형식만 이해합니다. 다른 형식으로 받은 날짜를 비교하려면 핸들러에서 파싱하고 비교합니다.
+<!-- The date comparison rules, including `After` and `TodayOrAfter`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
+`After` 및 `TodayOrAfter`을 포함한 날짜 비교 규칙은 표준 형식만 이해합니다. 따라서 다른 형식으로 전달되는 날짜를 비교하려면 핸들러에서 파싱하고 그곳에서 비교하세요.
 
 <a name="formats"></a>
 <!-- ### Formats -->
 ### Formats
 
-| 규칙 | 통과하는 값 |
+<!--
+| Rule | Passes when the value is |
+| --- | --- |
+| `Email` | An email address |
+| `URL` | An `http` or `https` URL |
+| `URLSchemes("https", "wss")` | A URL with one of the schemes |
+| `UUID` | A UUID in its hyphenated form |
+| `UUIDVersion(7)` | A UUID of version 7 |
+| `ULID` | A ULID |
+| `IP` | An IPv4 or IPv6 address |
+| `IPv4` | An IPv4 address |
+| `IPv6` | An IPv6 address |
+| `MACAddress` | A MAC address |
+| `HexColor` | A color like `#1e90ff` |
+| `JSON` | JSON text |
+| `Base64` | Padded Base64 text |
+| `Regex("^[A-Z]{3}$")` | Text that matches the pattern |
+| `NotRegex("(?i)admin")` | Text that doesn't match the pattern |
+-->
+| 규칙 | 값이 다음 조건을 만족하면 통과 |
 | --- | --- |
 | `Email` | 이메일 주소 |
 | `URL` | `http` 또는 `https` URL |
-| `URLSchemes("https", "wss")` | 지정한 스킴 중 하나를 사용하는 URL |
-| `UUID` | 하이픈 형식의 UUID |
-| `UUIDVersion(7)` | 버전 7 UUID |
-| `ULID` | ULID |
+| `URLSchemes("https", "wss")` | 지정된 스킴 중 하나를 사용하는 URL |
+| `UUID` | 하이픈이 포함된 형식의 UUID |
+| `UUIDVersion(7)` | 버전 7의 UUID |
+| `ULID` | ULID인 경우 |
 | `IP` | IPv4 또는 IPv6 주소 |
 | `IPv4` | IPv4 주소 |
 | `IPv6` | IPv6 주소 |
 | `MACAddress` | MAC 주소 |
 | `HexColor` | `#1e90ff` 같은 색상 |
 | `JSON` | JSON 텍스트 |
-| `Base64` | 패딩이 있는 Base64 텍스트 |
-| `Regex("^[A-Z]{3}$")` | 패턴에 일치하는 텍스트 |
-| `NotRegex("(?i)admin")` | 패턴에 일치하지 않는 텍스트 |
+| `Base64` | 패딩이 포함된 Base64 텍스트 |
+| `Regex("^[A-Z]{3}$")` | 패턴과 일치하는 텍스트 |
+| `NotRegex("(?i)admin")` | 패턴과 일치하지 않는 텍스트 |
 
 <!-- For example, this form checks a contact's email address, an optional website, and a callback URL that must use HTTPS: -->
-예를 들어 다음 폼은 연락처 이메일, 선택적 웹사이트, HTTPS가 필수인 콜백 URL을 검사합니다.
+예를 들어, 이 폼은 연락처의 이메일 주소, 선택 사항인 웹사이트, 그리고 반드시 HTTPS를 사용해야 하는 콜백 URL을 검사합니다:
 
 ```go
 type UpdateContact struct {
@@ -1195,21 +1281,32 @@ Go의 `regexp` 문법은 전후방 탐색이나 역참조를 지원하지 않습
 <!-- ### Presence and acceptance -->
 ### Presence and acceptance
 
-| 규칙 | 통과하는 필드 상태 |
+<!--
+| Rule | Passes when the field is |
 | --- | --- |
-| `Required` | 존재하며 비어 있지 않음. `0`과 `false`는 통과 |
-| `Filled` | 존재한다면 비어 있지 않음 |
-| `Present` | 비어 있어도 존재함 |
-| `Missing` | 없음. `null`도 실패 |
+| `Required` | Present and not empty. `0` and `false` pass |
+| `Filled` | Not empty, if it's present |
+| `Present` | Present, even if empty |
+| `Missing` | Absent. Even a `null` fails |
+| `Prohibited` | Absent or empty |
+| `Accepted` | `"yes"`, `"on"`, `"1"`, `1`, `true`, or `"true"` |
+| `Declined` | `"no"`, `"off"`, `"0"`, `0`, `false`, or `"false"` |
+-->
+| 규칙 | 필드가 다음 조건을 충족하면 통과 |
+| --- | --- |
+| `Required` | 존재하고 비어 있지 않음. `0` 및 `false`는 통과함 |
+| `Filled` | 존재하는 경우 비어 있지 않음 |
+| `Present` | 비어 있더라도 존재하는 경우 |
+| `Missing` | 존재하지 않음. `null`도 실패함 |
 | `Prohibited` | 없거나 비어 있음 |
 | `Accepted` | `"yes"`, `"on"`, `"1"`, `1`, `true` 또는 `"true"` |
 | `Declined` | `"no"`, `"off"`, `"0"`, `0`, `false` 또는 `"false"` |
 
 <!-- An empty value is `null`, blank text, or an empty list. Unlike other rules, these rules check fields that are missing or empty. When one of them fails, Laravel skips the field's later rules. The one rule that doesn't do this is `Prohibited`. If a field the user shouldn't have sent is also malformed, the user sees both errors. To learn more about rules that only apply when a condition holds, check out [conditional rules](#conditional-rules). -->
-빈 값은 `null`, 빈 텍스트, 빈 목록입니다. 다른 규칙과 달리 이 규칙들은 없거나 비어 있는 필드도 확인합니다. 이 중 하나가 실패하면 Laravel은 해당 필드의 뒤쪽 규칙을 건너뜁니다. 유일한 예외는 `Prohibited`입니다. 사용자가 보내면 안 되는 필드의 형식도 잘못되었다면 두 오류를 모두 표시합니다. 조건이 충족될 때만 적용되는 규칙은 [conditional rules](#conditional-rules)를 참고하세요.
+빈 값은 `null`, 빈 텍스트 또는 빈 목록입니다. 다른 규칙과 달리 이 규칙들은 누락되었거나 비어 있는 필드를 검사합니다. 이 중 하나가 실패하면 Laravel은 해당 필드의 나머지 규칙을 건너뜁니다. 이렇게 동작하지 않는 유일한 규칙은 `Prohibited`입니다. 사용자가 보내지 말았어야 할 필드의 형식까지 잘못된 경우, 사용자에게 두 오류가 모두 표시됩니다. 조건이 충족될 때만 적용되는 규칙에 대해 자세히 알아보려면 [conditional rules](#conditional-rules)을 참고하세요.
 
-<!-- Use `Accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so an optional checkbox needs no rule: its `bool` field is `false` when the box isn't checked: -->
-이용약관 동의처럼 반드시 선택해야 하는 체크박스에는 `Accepted`를 사용합니다. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로 선택 사항인 체크박스에는 규칙이 필요하지 않습니다. 선택하지 않으면 `bool` 필드가 `false`가 됩니다.
+<!-- Use `Accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so an optional checkbox needs no rule: its `bool` field is `false` when the box isn't checked: -->
+서비스 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `Accepted`를 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스에는 규칙이 필요하지 않습니다. 체크박스를 선택하지 않으면 해당 `bool` 필드의 값은 `false`입니다:
 
 ```go
 package auth
@@ -1240,8 +1337,8 @@ func (f *Register) Rules() validation.Rules {
 <!-- ### Database records -->
 ### Database records
 
-<!-- `model.Unique` checks that no row of a [model's](models.md) table already has the submitted value, such as a slug or email address that's already taken. `model.Exists` checks that some row of a model's table has the submitted value, such as the ID of a category the user picked: -->
-`model.Unique`는 이미 사용 중인 슬러그나 이메일 주소처럼 제출된 값이 [model's](models.md) 테이블의 어떤 행에도 없는지 확인합니다. `model.Exists`는 사용자가 고른 카테고리 ID처럼 제출된 값이 모델 테이블의 어떤 행에 있는지 확인합니다.
+<!-- `model.Unique` checks that no row of a [model's](models.md) table already has the submitted value (for example, a slug or email address that's already taken). `model.Exists` checks that some row of a model's table has the submitted value (like the ID of a category the user picked): -->
+`model.Unique`는 [model's](models.md) 테이블에 제출된 값을 이미 가진 행이 없는지 검사합니다(예: 이미 사용 중인 슬러그 또는 이메일 주소). `model.Exists`는 모델의 테이블에 제출된 값을 가진 행이 있는지 검사합니다(예: 사용자가 선택한 카테고리의 ID):
 
 ```go
 type StorePost struct {
@@ -1282,10 +1379,10 @@ rule.Field(&f.CategoryID, rule.Required, rule.Exists("categories", "id")),
 두 쌍의 규칙은 모두 요청의 [database](database.md)를 조회하며 요청에 트랜잭션이 있으면 그 안에서 실행됩니다. 실패하면 사용자에게 "The slug has already been taken."과 "The selected category id is invalid." 같은 메시지를 표시합니다.
 
 <!-- Each rule checks one value. To check each ID in a list, put `model.Exists` inside `rule.Each`, as `TagIDs` does in this example. That runs one query per item, so limit how many items the list may hold with `rule.Max`. -->
-각 규칙은 값 하나를 검사합니다. 목록의 각 ID를 검사하려면 다음 예제의 `TagIDs`처럼 `rule.Each` 안에 `model.Exists`를 넣습니다. 항목마다 쿼리를 하나씩 실행하므로 `rule.Max`로 목록의 최대 항목 수를 제한하세요.
+각 규칙은 하나의 값을 검사합니다. 목록의 각 ID를 검사하려면 이 예제의 `TagIDs`처럼 `model.Exists`를 `rule.Each` 안에 넣으세요. 이렇게 하면 항목마다 쿼리 하나가 실행되므로, `rule.Max`으로 목록에 포함할 수 있는 항목 수를 제한하세요.
 
-<!-- The comparison follows the column's collation. A MySQL column with a case-insensitive collation finds `Taylor@example.com` when the row has `taylor@example.com`, while PostgreSQL and SQLite compare text exactly. For fields whose casing you want to normalize before validation and storage, such as email addresses, add `transform:"lowercase"` as [Transforming input fields](#transforming-input-fields) describes. When you want to keep the user's original casing (such as a username or display name) while still rejecting case-insensitive duplicates across every database, call `IgnoreCase()` on `model.Unique` or `rule.Unique`: -->
-비교는 컬럼의 콜레이션을 따릅니다. 대소문자를 구분하지 않는 MySQL 컬럼은 행에 `taylor@example.com`이 있어도 `Taylor@example.com`을 찾지만 PostgreSQL과 SQLite는 텍스트를 정확히 비교합니다. 이메일 주소처럼 검증과 저장 전에 대소문자를 정규화하려면 [Transforming input fields](#transforming-input-fields)의 설명대로 `transform:"lowercase"`를 추가합니다. 사용자 이름이나 표시 이름처럼 사용자가 입력한 대소문자를 유지하면서 모든 데이터베이스에서 대소문자를 무시한 중복을 거부하려면 `model.Unique` 또는 `rule.Unique`에 `IgnoreCase()`를 호출합니다.
+<!-- The comparison follows the column's collation. A MySQL column with a case-insensitive collation finds `Taylor@example.com` when the row has `taylor@example.com`, while PostgreSQL and SQLite compare text exactly. For fields whose casing you want to normalize before validation and storage (like email addresses), add `transform:"lowercase"` as [Transforming input fields](#transforming-input-fields) describes. When you want to keep the user's original casing (for example, a username or display name) while still rejecting case-insensitive duplicates across every database, call `IgnoreCase()` on `model.Unique` or `rule.Unique`: -->
+비교는 열의 콜레이션을 따릅니다. 대소문자를 구분하지 않는 콜레이션을 사용하는 MySQL 열은 행에 `taylor@example.com`가 있으면 `Taylor@example.com`를 찾지만, PostgreSQL과 SQLite는 텍스트를 정확히 비교합니다. 이메일 주소처럼 유효성 검사와 저장 전에 대소문자를 정규화하려는 필드에는 [Transforming input fields](#transforming-input-fields)에 설명된 대로 `transform:"lowercase"`를 추가하세요. 사용자가 입력한 원래 대소문자를 유지하면서(예: 사용자 이름 또는 표시 이름) 모든 데이터베이스에서 대소문자를 구분하지 않고 중복을 거부하려면, `model.Unique` 또는 `rule.Unique`에서 `IgnoreCase()`를 호출하세요:
 
 ```go
 rule.Field(&f.Username, rule.Required, model.Unique[models.User]().IgnoreCase())
@@ -1334,8 +1431,8 @@ func (f *UpdateEmail) Rules(r *web.Request) (validation.Rules, error) {
 <!-- #### Filtering rows -->
 #### Filtering rows
 
-<!-- Sometimes only some rows should count, such as categories that haven't been archived. `Where` limits a `Unique` or `Exists` rule to the rows whose column holds a value, or is null when the value is `nil`. For example, this rule only accepts categories that aren't archived: -->
-보관 처리하지 않은 카테고리처럼 일부 행만 검사해야 할 때가 있습니다. `Where`는 컬럼이 지정한 값을 갖는 행으로 `Unique` 또는 `Exists` 규칙을 제한하며 값이 `nil`이면 null인 행으로 제한합니다. 다음 규칙은 보관 처리하지 않은 카테고리만 허용합니다.
+<!-- Sometimes only some rows should count, like categories that haven't been archived. `Where` limits a `Unique` or `Exists` rule to the rows whose column holds a value, or is null when the value is `nil`. For example, this rule only accepts categories that aren't archived: -->
+보관 처리되지 않은 카테고리처럼 일부 행만 검사 대상에 포함해야 할 때가 있습니다. `Where`는 `Unique` 또는 `Exists` 규칙의 대상을 열에 지정된 값이 있는 행으로 제한하며, 값이 `nil`이면 해당 열이 null인 행으로 제한합니다. 예를 들어, 이 규칙은 보관 처리되지 않은 카테고리만 허용합니다:
 
 ```go
 rule.Field(&f.CategoryID,
@@ -1443,17 +1540,27 @@ return laravel.Options{
 }
 ```
 
+<!--
+| Method | Requires |
+| --- | --- |
+| `Min(8)` | At least 8 characters |
+| `Max(64)` | At most 64 characters |
+| `Letters()` | At least one letter |
+| `MixedCase()` | At least one uppercase and one lowercase letter |
+| `Numbers()` | At least one number |
+| `Symbols()` | At least one symbol, punctuation character, or space |
+-->
 | 메서드 | 요구 사항 |
 | --- | --- |
-| `Min(8)` | 8자 이상 |
-| `Max(64)` | 64자 이하 |
-| `Letters()` | 문자 1개 이상 |
-| `MixedCase()` | 대문자와 소문자 각각 1개 이상 |
-| `Numbers()` | 숫자 1개 이상 |
-| `Symbols()` | 기호, 문장 부호 또는 공백 1개 이상 |
+| `Min(8)` | 최소 8자 |
+| `Max(64)` | 최대 64자 |
+| `Letters()` | 최소 한 개의 영문자 |
+| `MixedCase()` | 대문자와 소문자 각각 하나 이상 |
+| `Numbers()` | 숫자 최소 1개 |
+| `Symbols()` | 기호, 문장 부호 또는 공백이 하나 이상 포함되어야 함 |
 
-<!-- If a specific form needs different requirements than your application defaults, such as an admin password requiring 12 characters and a symbol, chain those methods directly onto `rule.Password` on that field: -->
-관리자 비밀번호에 12자와 기호를 요구하는 등 특정 폼에서 애플리케이션 기본값과 다른 조건이 필요하면 해당 필드의 `rule.Password`에 메서드를 직접 연결합니다.
+<!-- If a specific form needs different requirements than your application defaults (for example, an admin password requiring 12 characters and a symbol), chain those methods directly onto `rule.Password` on that field: -->
+특정 폼에 애플리케이션 기본값과 다른 요구 사항이 필요한 경우(예: 12자와 기호 하나가 필요한 관리자 비밀번호), 해당 필드의 `rule.Password`에 이 메서드들을 직접 체이닝하세요:
 
 ```go
 rule.Field(&f.Password, rule.Required, rule.Password.Min(12).Symbols(), hash.Password, rule.Confirmed)
@@ -1553,26 +1660,36 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A `*web.Upload` field is `nil` when the request sends no file, so the optional `Resume` field needs no extra rule. For an `<input type="file" name="photos[]" multiple>`, declare the field as a `[]*web.Upload`. Rules outside `rule.Each` count the files, and rules inside `rule.Each` check each file, as in `rule.Field(&f.Photos, rule.Max(5), rule.Each(rule.Image, rule.Max(5120)))`. -->
-요청에 파일이 없으면 `*web.Upload` 필드는 `nil`이므로 선택 사항인 `Resume`에는 추가 규칙이 필요하지 않습니다. `<input type="file" name="photos[]" multiple>`에는 필드를 `[]*web.Upload`로 선언합니다. `rule.Field(&f.Photos, rule.Max(5), rule.Each(rule.Image, rule.Max(5120)))`처럼 `rule.Each` 바깥의 규칙은 파일 수를 세고 `rule.Each` 안의 규칙은 각 파일을 검사합니다.
+<!-- A `*web.Upload` field is `nil` when the request sends no file, so the optional `Resume` field needs no extra rule. For an `<input type="file" name="photos[]" multiple>`, declare the field as a `[]*web.Upload`. Rules outside `rule.Each` count the files, and rules inside `rule.Each` check each file: `rule.Field(&f.Photos, rule.Max(5), rule.Each(rule.Image, rule.Max(5120)))`. -->
+요청에서 파일을 보내지 않으면 `*web.Upload` 필드는 `nil`이므로, 선택 사항인 `Resume` 필드에는 추가 규칙이 필요하지 않습니다. `<input type="file" name="photos[]" multiple>`의 경우 필드를 `[]*web.Upload`로 선언하세요. `rule.Each` 바깥의 규칙은 파일 수를 세고, `rule.Each` 안의 규칙은 각 파일을 검사합니다: `rule.Field(&f.Photos, rule.Max(5), rule.Each(rule.Image, rule.Max(5120)))`.
 
-| 규칙 | 통과하는 필드 |
+<!--
+| Rule | Passes when the field is |
 | --- | --- |
-| `File` | 업로드한 파일 |
-| `Image` | JPEG, PNG, GIF, BMP, WebP 이미지 |
-| `Mimes("pdf", "video/*")` | 지정한 형식 중 하나인 파일. `pdf` 같은 확장자 또는 모든 동영상을 뜻하는 `video/*` 같은 MIME 타입으로 지정 |
-| `Extensions("csv")` | 이름에 지정한 확장자 중 하나가 있는 파일 |
-| `Min(10)` | 10킬로바이트 이상인 파일 |
-| `Max(2048)` | 2,048킬로바이트 이하인 파일 |
+| `File` | An uploaded file |
+| `Image` | A JPEG, PNG, GIF, BMP, or WebP image |
+| `Mimes("pdf", "video/*")` | A file of one of these types, named by extension (`pdf`) or by MIME type (`video/*` for any video) |
+| `Extensions("csv")` | A file whose name has one of these extensions |
+| `Min(10)` | A file of at least 10 kilobytes |
+| `Max(2048)` | A file of at most 2,048 kilobytes |
+-->
+| 규칙 | 필드가 다음 조건을 충족하면 통과 |
+| --- | --- |
+| `File` | 업로드된 파일 |
+| `Image` | JPEG, PNG, GIF, BMP 또는 WebP 이미지 |
+| `Mimes("pdf", "video/*")` | 확장자(`pdf`) 또는 MIME 유형(모든 동영상의 경우 `video/*`)으로 지정한 유형 중 하나에 해당하는 파일 |
+| `Extensions("csv")` | 파일 이름의 확장자가 지정된 확장자 중 하나인 파일 |
+| `Min(10)` | 크기가 10킬로바이트 이상인 파일 |
+| `Max(2048)` | 크기가 2,048킬로바이트 이하인 파일 |
 
 <!-- `Image` and `Mimes` check the file's contents, not the name the user gave it or the type the browser claims, so a renamed executable fails `Image`. SVG fails `Image`, because an SVG can carry scripts. -->
-`Image`와 `Mimes`는 사용자가 붙인 이름이나 브라우저가 주장하는 타입이 아닌 파일 내용을 검사하므로 이름을 바꾼 실행 파일은 `Image`를 통과하지 못합니다. SVG에는 스크립트가 포함될 수 있으므로 SVG도 `Image`를 통과하지 못합니다.
+`Image` 및 `Mimes`은 사용자가 지정한 이름이나 브라우저가 주장하는 유형이 아니라 파일의 내용을 검사하므로, 이름을 바꾼 실행 파일은 `Image` 검증을 통과하지 못합니다. SVG는 스크립트를 포함할 수 있으므로 `Image` 검증을 통과하지 못합니다.
 
-<!-- `Extensions` only looks at the end of the file's name, such as `.csv`, so it can't tell whether a file named `contacts.csv` really is a CSV. Pair `Extensions` with `Mimes` when the format matters. -->
-`Extensions`는 `.csv`처럼 파일 이름의 끝부분만 보므로 `contacts.csv`라는 파일이 실제 CSV인지 판단할 수 없습니다. 형식이 중요하면 `Extensions`와 `Mimes`를 함께 사용합니다.
+<!-- `Extensions` only looks at the end of the file's name (`.csv`), so it can't tell whether a file named `contacts.csv` really is a CSV. Pair `Extensions` with `Mimes` when the format matters. -->
+`Extensions`은 파일 이름의 끝부분(`.csv`)만 확인하므로, 이름이 `contacts.csv`인 파일이 실제로 CSV인지 판단할 수 없습니다. 형식이 중요할 때는 `Extensions`을 `Mimes`와 함께 사용하세요.
 
 <!-- By default, a request may be up to 16 MiB and upload at most 20 files, and Laravel rejects a larger form before validation reads it. To accept larger files on a route, check out the routing guide's section on [request limits](routing.md#request-limits). -->
-기본적으로 요청 크기는 최대 16MiB이고 업로드 파일 수는 최대 20개입니다. Laravel은 더 큰 폼을 유효성 검증에서 읽기 전에 거부합니다. 특정 라우트에서 더 큰 파일을 허용하려면 라우팅 가이드의 [request limits](routing.md#request-limits)를 참고하세요.
+기본적으로 요청 크기는 최대 16 MiB이며 업로드할 수 있는 파일은 최대 20개입니다. Laravel은 이보다 큰 폼을 검증 과정에서 읽기 전에 거부합니다. 라우트에서 더 큰 파일을 허용하려면 라우팅 가이드의 [request limits](routing.md#request-limits) 섹션을 확인하세요.
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1598,10 +1715,10 @@ func (f *StoreShipment) Rules() validation.Rules {
 ```
 
 <!-- `rule.When` applies its rules only when the condition is `true`, and skips them when it's `false`. You may pass several rules to `rule.When`, including `rule.Bail` or `rule.Each`, and write any Go expression for the condition. -->
-`rule.When`은 조건이 `true`일 때만 규칙을 적용하고 `false`이면 건너뜁니다. `rule.Bail`이나 `rule.Each`를 포함해 여러 규칙을 `rule.When`에 전달할 수 있으며 조건에는 어떤 Go 표현식이든 사용할 수 있습니다.
+`rule.When`은 조건이 `true`일 때만 규칙을 적용하고, `false`일 때는 건너뜁니다. `rule.When`에 `rule.Bail` 또는 `rule.Each`를 포함한 여러 규칙을 전달할 수 있으며, 조건에는 어떤 Go 표현식이든 사용할 수 있습니다.
 
-<!-- Because `r.Bind` decodes form checkboxes (`"on"`, `"yes"`, `"1"`) and JSON booleans into `bool` fields, you may check a checkbox field directly, as in `rule.When(f.Gift, rule.Required)`. To check whether a field was sent at all, declare it as [`validation.Sometimes`](#fields-a-request-may-leave-out) and check `f.Email.Present`. To check a field inside an optional nested struct pointer, guard against `nil` first: -->
-`r.Bind`는 폼 체크박스(`"on"`, `"yes"`, `"1"`)와 JSON 불리언을 `bool` 필드로 디코딩하므로 `rule.When(f.Gift, rule.Required)`처럼 체크박스 필드를 직접 확인할 수 있습니다. 필드가 전송되었는지 확인하려면 [`validation.Sometimes`](#fields-a-request-may-leave-out)로 선언하고 `f.Email.Present`를 확인합니다. 선택 사항인 중첩 구조체 포인터 안의 필드를 확인하려면 먼저 `nil`인지 확인합니다.
+<!-- Because `r.Bind` decodes form checkboxes (`"on"`, `"yes"`, `"1"`) and JSON booleans into `bool` fields, you may check a checkbox field directly with `rule.When(f.Gift, rule.Required)`. To check whether a field was sent at all, declare it as [`validation.Sometimes`](#fields-a-request-may-leave-out) and check `f.Email.Present`. To check a field inside an optional nested struct pointer, guard against `nil` first: -->
+`r.Bind`은 폼 체크박스(`"on"`, `"yes"`, `"1"`)와 JSON 불리언을 `bool` 필드로 디코딩하므로, `rule.When(f.Gift, rule.Required)`로 체크박스 필드를 직접 확인할 수 있습니다. 필드가 전송되었는지 자체를 확인하려면 해당 필드를 [`validation.Sometimes`](#fields-a-request-may-leave-out)으로 선언하고 `f.Email.Present`을 확인하세요. 선택적 중첩 구조체 포인터 내부의 필드를 확인하려면 먼저 `nil`이 아닌지 확인하세요:
 
 ```go
 rule.Field(&f.Phone,
@@ -1613,11 +1730,11 @@ rule.Field(&f.Phone,
 <!-- ## Nested objects -->
 ## Nested objects
 
-<!-- Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object, as in `{"shipping": {"city": "Chicago"}}`, and an HTML form names the address's fields with brackets, as in `<input name="shipping[city]">`. Laravel reads both into the same struct. -->
-결제 시 배송지와 청구지처럼 요청이 관련 필드를 객체 안에 중첩하기도 합니다. JSON 클라이언트는 `{"shipping": {"city": "Chicago"}}`처럼 주소를 객체로 보내고 HTML 폼은 `<input name="shipping[city]">`처럼 대괄호로 주소 필드의 이름을 지정합니다. Laravel은 두 형식 모두 같은 구조체로 읽습니다.
+<!-- Sometimes a request nests related fields inside an object, like the shipping and billing addresses of a checkout. A JSON client sends each address as an object (`{"shipping": {"city": "Chicago"}}`), and an HTML form names the address's fields with brackets (`<input name="shipping[city]">`). Laravel reads both into the same struct. -->
+요청은 결제 시 배송지 주소와 청구지 주소처럼 관련 필드를 객체 안에 중첩하기도 합니다. JSON 클라이언트는 각 주소를 객체(`{"shipping": {"city": "Chicago"}}`)로 전송하고, HTML 폼은 대괄호를 사용하여 주소 필드의 이름을 지정합니다(`<input name="shipping[city]">`). Laravel은 두 형식 모두 동일한 구조체로 읽어 들입니다.
 
 <!-- To validate a nested object, declare it as its own struct and give that struct a `Rules` method of its own. Laravel checks every `Address` inside a validated form with those rules alongside the form's own `Rules` method: -->
-중첩 객체를 검증하려면 별도의 구조체로 선언하고 자체 `Rules` 메서드를 정의합니다. Laravel은 폼 자체의 `Rules` 메서드와 함께 해당 규칙으로 폼 안의 모든 `Address`를 검사합니다.
+중첩 객체를 검증하려면 별도의 구조체로 선언하고 해당 구조체에 자체 `Rules` 메서드를 정의하세요. Laravel은 폼 자체의 `Rules` 메서드와 함께 해당 규칙을 사용하여 검증 대상 폼 내부의 모든 `Address`을 검사합니다:
 
 ```go
 type Checkout struct {
@@ -1649,15 +1766,15 @@ func (a *Address) Rules() validation.Rules {
 }
 ```
 
-<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. Laravel runs `Address`'s `Rules` method on each bound address, so `a.Country == "US"` checks that address's own country. `Billing` is a pointer, so a customer may leave out the billing address, such as to be billed at the shipping address. When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
-배송지의 도시가 없으면 Laravel은 `shipping.city`에 오류를 보고하므로 폼에서 올바른 입력 옆에 표시할 수 있습니다. 바인딩된 각 주소에서 `Address`의 `Rules` 메서드를 실행하므로 `a.Country == "US"`는 해당 주소의 국가를 검사합니다. `Billing`은 포인터이므로 배송지로 청구하는 경우처럼 고객이 청구지를 생략할 수 있습니다. 요청에 청구지가 있으면 같은 `Address` 규칙으로 검사합니다.
+<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. Laravel runs `Address`'s `Rules` method on each bound address, so `a.Country == "US"` checks that address's own country. `Billing` is a pointer, so a customer may leave out the billing address to be billed at the shipping address. When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
+배송지 주소에 도시가 누락되어 있으면 Laravel은 `shipping.city` 키로 오류를 보고하므로, 폼에서 해당 입력란 옆에 오류를 표시할 수 있습니다. Laravel은 바인딩된 각 주소에 대해 `Address`의 `Rules` 메서드를 실행하므로, `a.Country == "US"`은 해당 주소 자체의 국가를 확인합니다. `Billing`은 포인터이므로, 고객은 청구지 주소를 생략하여 배송지 주소로 청구받을 수 있습니다. 요청에 청구지 주소가 포함되어 있으면 Laravel은 동일한 `Address` 규칙으로 검증합니다.
 
 <a name="validating-lists"></a>
 <!-- ## Validating lists -->
 ## Validating lists
 
-<!-- Many forms send lists, such as the items in an order or the tags on a post. A slice of a struct with its own `Rules` method, such as `[]OrderItem`, validates every item with those rules. For a list of text, numbers, or other single values, put the rules for each item inside `rule.Each`: -->
-주문 항목이나 글의 태그처럼 많은 폼이 목록을 전송합니다. `[]OrderItem`처럼 자체 `Rules` 메서드가 있는 구조체의 슬라이스는 해당 규칙으로 모든 항목을 검증합니다. 텍스트, 숫자 등 단일 값의 목록은 `rule.Each` 안에 각 항목의 규칙을 넣습니다.
+<!-- Many forms send lists, such as the items in an order or the tags on a post. A slice of a struct with its own `Rules` method (like `[]OrderItem`) validates every item with those rules. For a list of text, numbers, or other single values, put the rules for each item inside `rule.Each`: -->
+많은 폼은 주문의 항목이나 게시물의 태그처럼 목록을 전송합니다. 자체 `Rules` 메서드가 있는 구조체의 슬라이스(`[]OrderItem` 등)는 해당 규칙으로 모든 항목을 검증합니다. 텍스트, 숫자 또는 기타 단일 값의 목록에서는 각 항목에 대한 규칙을 `rule.Each` 안에 넣으세요:
 
 ```go
 type StoreOrder struct {
@@ -1691,22 +1808,34 @@ func (i *OrderItem) Rules() validation.Rules {
 }
 ```
 
-<!-- Rules outside `rule.Each` apply to the list itself, so `rule.Max(10)` limits how many tags it holds, and `rule.Required` would reject an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list, such as `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets, as in `tags[]=go` or `items[0][quantity]=2`, and JSON clients send arrays. -->
-`rule.Each` 바깥의 규칙은 목록 자체에 적용되므로 `rule.Max(10)`은 태그 수를 제한하고 `rule.Required`는 빈 목록을 거부합니다. Laravel은 목록 내 위치를 포함한 점 표기법으로 항목의 오류를 보고합니다. 예를 들어 세 번째 항목의 수량은 `items.2.quantity`, 네 번째 태그는 `tags.3`입니다. 폼은 `tags[]=go` 또는 `items[0][quantity]=2`처럼 대괄호로 목록을 제출하고 JSON 클라이언트는 배열을 보냅니다.
+<!-- Rules outside `rule.Each` apply to the list itself, so `rule.Max(10)` limits how many tags it holds, and `rule.Required` would reject an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list (`items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag). Forms submit lists with brackets (`tags[]=go` or `items[0][quantity]=2`), and JSON clients send arrays. -->
+`rule.Each` 밖의 규칙은 목록 자체에 적용되므로, `rule.Max(10)`은 목록에 포함할 수 있는 태그 수를 제한하고 `rule.Required`는 빈 목록을 거부합니다. Laravel은 목록 내 항목의 위치를 사용하여 항목의 오류를 "점" 표기법으로 보고합니다(세 번째 항목의 수량은 `items.2.quantity`, 네 번째 태그는 `tags.3`). 폼은 대괄호를 사용하여 목록을 제출하고(`tags[]=go` 또는 `items[0][quantity]=2`), JSON 클라이언트는 배열을 전송합니다.
 
 <!-- `GT(&i.Cost)` in `OrderItem`'s rules compares each item's price with that item's own cost. -->
-`OrderItem` 규칙의 `GT(&i.Cost)`는 각 항목의 가격을 같은 항목의 원가와 비교합니다.
+`OrderItem`의 규칙에 있는 `GT(&i.Cost)`은 각 항목의 가격을 해당 항목 자체의 원가와 비교합니다.
 
-| 규칙 | 통과하는 목록 |
+<!--
+| Rule | Passes when the list |
 | --- | --- |
-| `Min(1)` | 항목이 1개 이상 |
-| `Max(10)` | 항목이 10개 이하 |
-| `Distinct` | `rule.Each` 안에서 사용할 때 중복 항목이 없음 |
-| `Contains("editor")` | 나열된 모든 값을 포함 |
-| `DoesntContain("admin")` | 나열된 값을 하나도 포함하지 않음 |
-| `List` | 키가 `0`, `1`, `2` 등의 순서로 존재 |
-| `AllowedKeys("theme", "locale")` | 모든 키가 지정한 키에 포함되는 맵 |
-| `RequiredKeys("theme")` | 지정한 모든 키가 있는 맵 |
+| `Min(1)` | Has at least 1 item |
+| `Max(10)` | Has at most 10 items |
+| `Distinct` | Has no duplicate items, when used inside `rule.Each` |
+| `Contains("editor")` | Includes every one of the listed values |
+| `DoesntContain("admin")` | Includes none of the listed values |
+| `List` | Has keys `0`, `1`, `2`, and so on, in order |
+| `AllowedKeys("theme", "locale")` | Is a map whose keys are all among these |
+| `RequiredKeys("theme")` | Is a map that has every one of these keys |
+-->
+| 규칙 | 목록이 통과하는 조건 |
+| --- | --- |
+| `Min(1)` | 항목이 최소 1개 있음 |
+| `Max(10)` | 항목이 최대 10개 있음 |
+| `Distinct` | `rule.Each` 내부에서 사용될 때 중복 항목이 없음 |
+| `Contains("editor")` | 나열된 값을 모두 포함할 때 |
+| `DoesntContain("admin")` | 나열된 값을 하나도 포함하지 않을 때 |
+| `List` | `0`, `1`, `2` 등의 키가 순서대로 있음 |
+| `AllowedKeys("theme", "locale")` | 모든 키가 지정된 키 중 하나인 맵인 경우 |
+| `RequiredKeys("theme")` | 지정된 키를 모두 포함하는 맵인 경우 |
 
 <!-- For example, a user's preferences might arrive as a map of settings. You don't want to store keys your application doesn't know about, and every user needs a theme. `AllowedKeys` rejects keys you don't expect, and `RequiredKeys` requires some keys to exist: -->
 예를 들어 사용자 환경 설정을 설정값의 맵으로 받을 수 있습니다. 애플리케이션이 모르는 키는 저장하지 않아야 하며 모든 사용자에게 테마가 필요합니다. `AllowedKeys`는 예상하지 않은 키를 거부하고 `RequiredKeys`는 특정 키가 존재하도록 요구합니다.
@@ -1758,8 +1887,8 @@ func (f *UpdateRoles) Rules() validation.Rules {
 <!-- ## Custom messages and labels -->
 ## Custom messages and labels
 
-<!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." To show a different name in the messages, such as "email address" instead of "email", chain `Label` onto `rule.Field`. To replace a rule's message, chain `Message` onto the rule itself: -->
-모든 내장 규칙에는 "The email field is required."처럼 필드 이름이 들어간 영어 메시지가 있습니다. "email" 대신 "email address"처럼 메시지에 다른 이름을 표시하려면 `rule.Field`에 `Label`을 연결합니다. 규칙 메시지를 바꾸려면 규칙 자체에 `Message`를 연결합니다.
+<!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." To show a different name in the messages ("email address" instead of "email"), chain `Label` onto `rule.Field`. To replace a rule's message, chain `Message` onto the rule itself: -->
+모든 내장 규칙에는 "The email field is required."와 같이 필드 이름이 포함된 영어 메시지가 있습니다. 메시지에 다른 이름을 표시하려면("email" 대신 "email address"), `rule.Field`에 `Label`를 체이닝하세요. 규칙의 메시지를 바꾸려면 규칙 자체에 `Message`를 체이닝하세요:
 
 ```go
 type StoreUser struct {
@@ -1806,16 +1935,28 @@ func (f *StoreArticle) Rules() validation.Rules {
 <!-- Messages may use these placeholders: -->
 메시지에서는 다음 플레이스홀더를 사용할 수 있습니다.
 
-| 플레이스홀더 | 값 |
+<!--
+| Placeholder | Value |
 | --- | --- |
-| `:attribute` | 필드 레이블 |
-| `:Attribute`, `:ATTRIBUTE` | 첫 글자를 대문자로 또는 전체를 대문자로 쓴 레이블 |
+| `:attribute` | The field's label |
+| `:Attribute`, `:ATTRIBUTE` | The label with its first letter capitalized, or in capitals |
+| `:min`, `:max`, `:size`, `:value`, `:digits`, `:decimal` | The rule's limit |
+| `:other`, `:date` | The label of the field that a rule compares with |
+| `:values` | The values that a rule compares with |
+| `:format` | The layout of `DateFormat` |
+| `:unexpected` | The keys that `AllowedKeys` rejected |
+| `:index`, `:position` | The list item's index, from 0, or its position, from 1 |
+-->
+| 자리 표시자 | 값 |
+| --- | --- |
+| `:attribute` | 필드의 레이블 |
+| `:Attribute`, `:ATTRIBUTE` | 첫 글자를 대문자로 바꾸거나 전체를 대문자로 바꾼 레이블 |
 | `:min`, `:max`, `:size`, `:value`, `:digits`, `:decimal` | 규칙의 제한값 |
-| `:other`, `:date` | 비교 대상 필드의 레이블 |
-| `:values` | 규칙이 비교하는 값 |
+| `:other`, `:date` | 규칙이 비교 대상으로 사용하는 필드의 레이블 |
+| `:values` | 규칙이 비교 대상으로 사용하는 값 |
 | `:format` | `DateFormat`의 레이아웃 |
-| `:unexpected` | `AllowedKeys`가 거부한 키 |
-| `:index`, `:position` | 0부터 시작하는 목록 인덱스 또는 1부터 시작하는 위치 |
+| `:unexpected` | `AllowedKeys`이 거부한 키 |
+| `:index`, `:position` | 0부터 시작하는 목록 항목의 인덱스 또는 1부터 시작하는 위치 |
 
 <!-- A field's type checks its value too, even without a rule. For example, an `int` field rejects `"two"` and a `date.Date` field rejects text that isn't a valid date. To replace the message for that check, chain `Invalid` onto `rule.Field` (or `rule.Each` for list items): -->
 규칙이 없어도 필드 타입이 값을 검사합니다. 예를 들어 `int` 필드는 `"two"`를 거부하고 `date.Date` 필드는 올바른 날짜가 아닌 텍스트를 거부합니다. 이 검사 메시지를 바꾸려면 `rule.Field`에 `Invalid`를 연결합니다. 목록 항목은 `rule.Each`에 연결합니다.
@@ -1832,8 +1973,8 @@ func (f *StoreTickets) Rules() validation.Rules {
 }
 ```
 
-<!-- `Invalid` only replaces the message for a value that doesn't fit the field's type. Failures of the rules you give the field, such as `Required` or `Max`, keep their own messages. -->
-`Invalid`는 값이 필드 타입에 맞지 않을 때의 메시지만 바꿉니다. 필드에 지정한 `Required`나 `Max` 같은 규칙의 실패 메시지는 그대로 유지됩니다.
+<!-- `Invalid` only replaces the message for a value that doesn't fit the field's type. Failures of the rules you give the field, like `Required` or `Max`, keep their own messages. -->
+`Invalid`는 필드의 타입에 맞지 않는 값에 대한 메시지만 대체합니다. `Required`이나 `Max`처럼 필드에 지정한 규칙이 실패하면 해당 규칙의 메시지가 그대로 유지됩니다.
 
 <a name="custom-rules"></a>
 <!-- ## Custom rules -->
@@ -1882,21 +2023,21 @@ rule.Field(&f.Username, rule.Func(func(ctx context.Context, field validation.Fie
 ```
 
 <!-- A `validation.Field` gives the rule what it needs to check: -->
-`validation.Field`는 검사에 필요한 정보를 규칙에 제공합니다.
+`validation.Field`는 규칙이 검사에 필요한 정보를 제공합니다:
 
 <!--
 - `Value` is the bound Go value on the struct, a `validation.File` for an upload, or `nil` when the field is missing or `null`. You may also read it with `String`, `Number`, or `File` when writing a rule that handles several field types.
-- `Path` is the field's path, such as `items.7.slug`.
+- `Path` is the field's path (for example, `items.7.slug`).
 - `Other("country")` returns another field of the same struct. In a [nested struct's rules](#nested-objects), `Other("country")` reads the same address's country. Use "dot" notation to reach into a nested object, as in `Other("shipping.country")`.
-- `Input()` returns the whole request's input, for reading a field outside the current struct, such as a top-level `currency` from inside an order item's rules.
+- `Input()` returns the whole request's input, for reading a field outside the current struct (like a top-level `currency` from inside an order item's rules).
 -->
-- `Value`는 구조체에 바인딩된 Go 값이며 업로드는 `validation.File`, 필드가 없거나 `null`이면 `nil`입니다. 여러 필드 타입을 처리하는 규칙에서는 `String`, `Number`, `File`로 읽을 수도 있습니다.
-- `Path`는 `items.7.slug` 같은 필드 경로입니다.
-- `Other("country")`는 같은 구조체의 다른 필드를 반환합니다. [nested struct's rules](#nested-objects)에서 `Other("country")`는 같은 주소의 국가를 읽습니다. 중첩 객체에 접근하려면 `Other("shipping.country")`처럼 점 표기법을 사용합니다.
-- `Input()`은 요청의 전체 입력을 반환합니다. 주문 항목 규칙 안에서 최상위 `currency`를 읽는 등 현재 구조체 밖의 필드를 읽을 때 사용합니다.
+- `Value`는 구조체에 바인딩된 Go 값이며, 업로드의 경우 `validation.File`, 필드가 누락되었거나 `null`인 경우 `nil`입니다. 여러 필드 타입을 처리하는 규칙을 작성할 때는 `String`, `Number` 또는 `File`로도 이 값을 읽을 수 있습니다.
+- `Path`는 필드의 경로입니다(예: `items.7.slug`).
+- `Other("country")`는 같은 구조체의 다른 필드를 반환합니다. [nested struct's rules](#nested-objects)에서 `Other("country")`는 같은 주소의 국가를 읽습니다. `Other("shipping.country")`처럼 "점" 표기법을 사용하여 중첩 객체에 접근할 수 있습니다.
+- `Input()`는 현재 구조체 외부의 필드를 읽을 수 있도록 요청 전체의 입력을 반환합니다(예: 주문 항목의 규칙 내부에서 최상위 `currency`를 읽는 경우).
 
 <!-- `Fail`'s message may use `:attribute` for the field's label, and `:index` and `:position` for an item in a list. To replace a custom rule's message on a particular field, wrap the rule with `rule.Message(rules.Slug{}, "Choose a valid :attribute.")`. To add placeholders of your own, return a `*validation.Failure` whose `Replace` fills them in: -->
-`Fail` 메시지에서 필드 레이블은 `:attribute`, 목록 항목은 `:index`와 `:position`을 사용할 수 있습니다. 특정 필드에서 사용자 정의 규칙의 메시지를 바꾸려면 `rule.Message(rules.Slug{}, "Choose a valid :attribute.")`로 규칙을 감쌉니다. 직접 만든 플레이스홀더를 추가하려면 `Replace`에서 값을 채우는 `*validation.Failure`를 반환합니다.
+`Fail`의 메시지에서는 필드의 레이블에 `:attribute`을, 목록의 항목에 `:index`와 `:position`을 사용할 수 있습니다. 특정 필드에서 사용자 정의 규칙의 메시지를 대체하려면 규칙을 `rule.Message(rules.Slug{}, "Choose a valid :attribute.")`로 감싸세요. 자신만의 플레이스홀더를 추가하려면 `Replace`가 해당 값을 채우는 `*validation.Failure`를 반환하세요:
 
 ```go
 return &validation.Failure{
@@ -1946,8 +2087,8 @@ func (ValidCoupon) Validate(ctx context.Context, field validation.Field) error {
 }
 ```
 
-<!-- `db.Table` queries the request's database, inside the request's transaction when it has one. Put cheap rules first and add `rule.Bail`, so input that's already invalid never reaches the query. Return any error other than `field.Fail`'s, such as a failed query, as it is. It stops validation and reaches your error handler, rather than showing up as a field error. -->
-`db.Table`은 요청의 데이터베이스를 조회하며 트랜잭션이 있으면 그 안에서 실행합니다. 간단한 규칙을 먼저 배치하고 `rule.Bail`을 추가해 이미 잘못된 입력이 쿼리에 도달하지 않도록 합니다. 쿼리 실패처럼 `field.Fail`이 아닌 오류는 그대로 반환하세요. 필드 오류로 표시하는 대신 유효성 검증을 중단하고 오류 핸들러로 전달합니다.
+<!-- `db.Table` queries the request's database, inside the request's transaction when it has one. Put cheap rules first and add `rule.Bail`, so input that's already invalid never reaches the query. Return any error other than `field.Fail`'s (for example, a failed query) as it is. It stops validation and reaches your error handler, rather than showing up as a field error. -->
+`db.Table`는 요청의 데이터베이스를 쿼리하며, 요청에 트랜잭션이 있으면 그 안에서 실행합니다. 비용이 적게 드는 규칙을 먼저 배치하고 `rule.Bail`를 추가하여 이미 유효하지 않은 입력으로는 쿼리가 실행되지 않도록 하세요. `field.Fail`의 오류 이외의 오류(예: 쿼리 실패)는 그대로 반환하세요. 이러한 오류는 필드 오류로 표시되는 대신 유효성 검사를 중단하고 오류 핸들러로 전달됩니다.
 
 <a name="validating-data-without-a-request"></a>
 <!-- ## Validating data without a request -->
@@ -2003,11 +2144,11 @@ failed, err := validation.Validate(ctx, &user,
 )
 ```
 
-<!-- `Validate` returns the fields that failed, in the order the struct declares them, and an empty list when the row passes. A non-nil `err` means a rule couldn't complete, such as a failed database query, rather than invalid data. Without request data, zero values such as an empty string, a `nil` pointer or slice, or a zero `time.Time` count as missing for `rule.Required`. -->
-`Validate`는 실패한 필드를 구조체 선언 순서로 반환하고 행이 통과하면 빈 목록을 반환합니다. `err`이 nil이 아니면 데이터가 잘못된 것이 아니라 데이터베이스 쿼리 실패 등으로 규칙을 완료하지 못했다는 뜻입니다. 요청 데이터가 없으면 빈 문자열, `nil` 포인터나 슬라이스, 제로 값인 `time.Time` 같은 제로 값을 `rule.Required`에서 누락된 것으로 취급합니다.
+<!-- `Validate` returns the fields that failed, in the order the struct declares them, and an empty list when the row passes. A non-nil `err` means a rule couldn't complete (like a failed database query), rather than invalid data. Without request data, zero values such as an empty string, a `nil` pointer or slice, or a zero `time.Time` count as missing for `rule.Required`. -->
+`Validate`는 실패한 필드를 구조체에 선언된 순서대로 반환하며, 행이 검사를 통과하면 빈 목록을 반환합니다. `err`가 nil이 아니면 데이터가 유효하지 않다는 뜻이 아니라 규칙을 완료할 수 없었다는 뜻입니다(예: 데이터베이스 쿼리 실패). 요청 데이터가 없으면 빈 문자열, `nil` 포인터나 슬라이스, 또는 제로 값인 `time.Time`와 같은 제로 값은 `rule.Required`에서 누락된 것으로 간주합니다.
 
 <!-- To inspect the failures in a command or background job, loop over `failed.All` to visit each field and its messages in order, or call `failed.Messages` to read the messages for a single field: -->
-명령어나 백그라운드 잡에서 실패를 확인하려면 `failed.All`을 순회해 각 필드와 메시지를 순서대로 읽거나 `failed.Messages`로 한 필드의 메시지를 읽습니다.
+명령이나 백그라운드 작업에서 실패 내역을 확인하려면 `failed.All`를 순회하여 각 필드와 해당 메시지에 순서대로 접근하거나, `failed.Messages`를 호출하여 단일 필드의 메시지를 읽으세요:
 
 ```go
 if err != nil {

@@ -56,13 +56,22 @@ pub async fn show() -> laravel::Result<String> {
 <!-- The `CACHE_STORE` environment variable selects the default store used by the functions in `laravel::cache`. Laravel includes several built-in stores: -->
 `CACHE_STORE` 환경 변수는 `laravel::cache` 함수가 사용할 기본 저장소를 선택합니다. Laravel은 여러 내장 저장소를 제공합니다.
 
-| 저장소 | 저장 위치 |
+<!--
+| Store | Storage |
 | --- | --- |
-| `memory` | 각 프로세스의 수명 동안 해당 프로세스의 메모리에 저장합니다. `CACHE_STORE`가 없으면 Laravel이 사용합니다. |
-| `database` | [the database store](#the-database-store)용으로 설정한 공유 [database](database.md) 테이블에 저장합니다. |
-| `redis` | [the Redis store](#the-redis-store)용으로 설정한 공유 [Redis](redis.md) 서버에 저장합니다. |
-| `failover` | `database` 저장소에 저장하고 [failing over](#failing-over) 시 `memory`로 대체합니다. |
-| `discard` | 저장하지 않습니다. 모든 읽기가 캐시 미스로 처리되어 캐시를 사실상 비활성화합니다. |
+| `memory` | In each process's memory for the lifetime of the process. Laravel uses it when `CACHE_STORE` isn't set. |
+| `database` | In a shared [database](database.md) table configured for [the database store](#the-database-store). |
+| `redis` | In a shared [Redis](redis.md) server configured for [the Redis store](#the-redis-store). |
+| `failover` | In the `database` store, falling back to `memory` when [failing over](#failing-over). |
+| `discard` | Nowhere. Every read misses, effectively disabling caching. |
+-->
+| 저장소 | 저장 방식 |
+| --- | --- |
+| `memory` | 각 프로세스의 수명 동안 해당 프로세스의 메모리에 저장됩니다. Laravel은 `CACHE_STORE`이 설정되지 않은 경우 이 저장소를 사용합니다. |
+| `database` | [the database store](#the-database-store)용으로 구성된 공유 [database](database.md) 테이블에 저장됩니다. |
+| `redis` | [the Redis store](#the-redis-store)용으로 구성된 공유 [Redis](redis.md) 서버에 저장됩니다. |
+| `failover` | `database` 저장소에 저장하며, [failing over](#failing-over)인 경우 `memory`로 대체합니다. |
+| `discard` | 저장하지 않음. 모든 읽기에서 캐시 미스가 발생하여 사실상 캐싱이 비활성화됩니다. |
 
 <!-- New applications use the `database` store, so every process and server shares cached data: -->
 새 애플리케이션은 모든 프로세스와 서버가 캐시 데이터를 공유하도록 `database` 저장소를 사용합니다.
@@ -72,10 +81,10 @@ CACHE_STORE=database
 ```
 
 <!-- The `memory` store works well when your application runs on a single server and doesn't need its cache to survive a restart. -->
-애플리케이션이 서버 하나에서 실행되고 재시작 후에도 캐시를 유지할 필요가 없다면 `memory` 저장소가 적합합니다.
+`memory` 저장소는 애플리케이션이 단일 서버에서 실행되고 재시작 후에도 캐시를 유지할 필요가 없을 때 적합합니다.
 
-<!-- `CACHE_PREFIX` is prepended to every cache key so multiple applications sharing a store don't collide. It defaults to a prefix derived from your application's name, such as `my_app_cache_`. -->
-`CACHE_PREFIX`는 모든 캐시 키 앞에 붙어 같은 저장소를 공유하는 애플리케이션 간 충돌을 방지합니다. 기본값은 `my_app_cache_`처럼 애플리케이션 이름에서 만든 접두사입니다.
+<!-- `CACHE_PREFIX` is prepended to every cache key so multiple applications sharing a store don't collide. It defaults to a prefix derived from your application's name, like `my_app_cache_`. -->
+`CACHE_PREFIX`는 모든 캐시 키 앞에 추가되어 저장소를 공유하는 여러 애플리케이션 간의 충돌을 방지합니다. 기본값은 `my_app_cache_`처럼 애플리케이션 이름에서 파생된 접두사입니다.
 
 <a name="the-database-store"></a>
 <!-- ### The database store -->
@@ -130,8 +139,12 @@ laravel cache:prune
 laravel cache:prune reports
 ```
 
+<!--
 > [!NOTE]
-> 저장소 연결의 [database transaction](database.md#transactions) 안에서 캐시에 쓰면 해당 트랜잭션에 참여하며 실패 시 롤백됩니다. 캐시 쓰기를 트랜잭션과 독립적으로 유지하려면 `DB_CACHE_CONNECTION`으로 별도 연결을 할당하세요.
+> Inside a [database transaction](database.md#transactions) on the store's connection, cache writes participate in the transaction and roll back if the transaction fails. To keep cache writes independent of your transactions, assign the cache store a separate connection via `DB_CACHE_CONNECTION`.
+-->
+> [!NOTE]
+> 저장소 연결의 [database transaction](database.md#transactions) 내에서 캐시 쓰기는 트랜잭션에 참여하며, 트랜잭션이 실패하면 롤백됩니다. 캐시 쓰기를 트랜잭션과 독립적으로 유지하려면 `DB_CACHE_CONNECTION`를 통해 캐시 저장소에 별도의 연결을 할당하세요.
 
 <a name="the-redis-store"></a>
 <!-- ### The Redis store -->
@@ -145,10 +158,14 @@ CACHE_STORE=redis
 ```
 
 <!-- Use `REDIS_CACHE_CONNECTION` and `REDIS_CACHE_LOCK_CONNECTION` if you want to route values or locks to different Redis connections. Redis expires keys automatically, so no pruning is needed. -->
-값이나 잠금을 다른 Redis 연결로 보내려면 `REDIS_CACHE_CONNECTION`과 `REDIS_CACHE_LOCK_CONNECTION`을 사용하세요. Redis는 키를 자동 만료시키므로 별도 정리가 필요 없습니다.
+값이나 잠금을 다른 Redis 연결로 라우팅하려면 `REDIS_CACHE_CONNECTION`와 `REDIS_CACHE_LOCK_CONNECTION`를 사용하세요. Redis는 키를 자동으로 만료시키므로 정리 작업이 필요하지 않습니다.
 
+<!--
 > [!WARNING]
-> `redis` 저장소를 비우면 접두사와 관계없이 해당 연결의 Redis 데이터베이스에 있는 모든 키가 삭제됩니다. 기본 설정처럼 `cache` 연결에 별도 Redis 데이터베이스를 사용하세요. [cluster](redis.md#clusters)처럼 값과 잠금이 같은 데이터베이스를 공유하면 이름이 같은 캐시 값과 잠금은 같은 Redis 키를 사용하므로 서로 다른 이름을 지정하세요.
+> Flushing the `redis` store deletes every key in that connection's Redis database, regardless of prefix. Keep the `cache` connection on its own Redis database, as the default configuration does. When values and locks share a database (for example, on a [cluster](redis.md#clusters)), a cached value and a lock with the same name share the same Redis key, so give them distinct names.
+-->
+> [!WARNING]
+> `redis` 저장소를 비우면 접두사와 관계없이 해당 연결의 Redis 데이터베이스에 있는 모든 키가 삭제됩니다. 기본 구성과 마찬가지로 `cache` 연결이 전용 Redis 데이터베이스를 사용하도록 유지하세요. 값과 잠금이 데이터베이스를 공유하는 경우(예: [cluster](redis.md#clusters)에서), 이름이 같은 캐시된 값과 잠금은 동일한 Redis 키를 공유하므로 서로 다른 이름을 지정하세요.
 
 <a name="failing-over"></a>
 <!-- ### Failing over -->
@@ -175,8 +192,8 @@ Laravel은 저장소에서 실패가 시작될 때마다 경고를 기록합니�
 <!-- ### Defining your own stores -->
 ### Defining your own stores
 
-<!-- Most applications only need the built-in stores. When you need an additional store, such as a dedicated table for cached reports, create a `src/config/cache.rs` [configuration file](configuration.md#config-files) starting from `Cache::from_env` and add your store: -->
-대부분의 애플리케이션에는 내장 저장소면 충분합니다. 보고서 캐시 전용 테이블처럼 추가 저장소가 필요하다면 `Cache::from_env`를 바탕으로 `src/config/cache.rs` [configuration file](configuration.md#config-files)을 만들고 저장소를 추가하세요.
+<!-- Most applications only need the built-in stores. When you need an additional store, like a dedicated table for cached reports, create a `src/config/cache.rs` [configuration file](configuration.md#config-files) starting from `Cache::from_env` and add your store: -->
+대부분의 애플리케이션에는 기본 제공 저장소만 있으면 됩니다. 캐시된 보고서 전용 테이블과 같은 추가 저장소가 필요하면 `Cache::from_env`를 기반으로 `src/config/cache.rs` [configuration file](configuration.md#config-files)를 만들고 저장소를 추가하세요:
 
 ```rust
 // src/config/cache.rs
@@ -394,15 +411,19 @@ laravel cache:clear reports
 <!-- Each running process keeps a separate `memory` store, so `cache:clear` cannot clear the in-memory cache of a running web server. Restart the server to clear a `memory` store instead. -->
 실행 중인 프로세스마다 별도의 `memory` 저장소가 있으므로 `cache:clear`로 실행 중인 웹 서버의 인메모리 캐시를 비울 수는 없습니다. `memory` 저장소를 비우려면 서버를 재시작하세요.
 
+<!--
 > [!WARNING]
-> 저장소를 비울 때는 `CACHE_PREFIX`를 무시합니다. `database` 저장소를 비우면 같은 테이블을 공유하는 다른 애플리케이션의 항목까지 캐시 테이블 전체가 비워집니다.
+> Flushing ignores `CACHE_PREFIX`. Flushing a `database` store empties the entire cache table, including entries written by other applications sharing that table.
+-->
+> [!WARNING]
+> 비우기 작업은 `CACHE_PREFIX`를 무시합니다. `database` 저장소를 비우면 해당 테이블을 공유하는 다른 애플리케이션이 작성한 항목을 포함하여 전체 캐시 테이블이 비워집니다.
 
 <a name="memoizing-reads"></a>
 <!-- ### Memoizing reads -->
 ### Memoizing reads
 
-<!-- When a single request reads the same cache key multiple times, such as a configuration value needed across several components, `cache::memo()` avoids redundant round trips to the store. It wraps the default store and keeps read results in memory for the remainder of the current request: -->
-여러 컴포넌트에서 필요한 설정값처럼 한 요청에서 같은 캐시 키를 여러 번 읽을 때 `cache::memo()`는 저장소와의 반복 통신을 줄입니다. 기본 저장소를 감싸고 현재 요청이 끝날 때까지 읽은 결과를 메모리에 보관합니다.
+<!-- When a single request reads the same cache key multiple times (for example, a configuration value needed across several components), `cache::memo()` avoids redundant round trips to the store. It wraps the default store and keeps read results in memory for the remainder of the current request: -->
+단일 요청에서 동일한 캐시 키를 여러 번 읽는 경우(예: 여러 컴포넌트에서 필요한 구성 값), `cache::memo()`는 저장소와의 중복 왕복 통신을 방지합니다. 기본 저장소를 감싸고 현재 요청이 끝날 때까지 읽기 결과를 메모리에 유지합니다:
 
 ```rust
 use laravel::cache;
@@ -413,15 +434,15 @@ let theme: Option<String> = cache.get("settings:theme").await?; // Reads the sto
 let theme: Option<String> = cache.get("settings:theme").await?; // Served from memory...
 ```
 
-<!-- To memoize another store, call `.memo()` on it, such as `cache::store("reports")?.memo()`. Writing or forgetting a key clears its memoized entry so the request always sees its own writes. -->
-다른 저장소에 메모이제이션을 적용하려면 `cache::store("reports")?.memo()`처럼 `.memo()`를 호출하세요. 키를 쓰거나 지우면 메모이제이션 항목도 지워지므로 해당 요청에서 자신이 쓴 값을 항상 확인할 수 있습니다.
+<!-- To memoize another store, call `.memo()` on it: `cache::store("reports")?.memo()`. Writing or forgetting a key clears its memoized entry so the request always sees its own writes. -->
+다른 저장소를 메모이제이션하려면 해당 저장소에서 `.memo()`을 호출하세요: `cache::store("reports")?.memo()`. 키에 값을 쓰거나 키를 삭제하면 해당 키의 메모이제이션된 항목이 지워지므로 요청은 항상 자신이 쓴 값을 읽게 됩니다.
 
 <a name="atomic-locks"></a>
 <!-- ## Atomic locks -->
 ## Atomic locks
 
-<!-- Atomic locks allow you to coordinate distributed work so only one process executes a critical section at a time, such as generating an expensive report requested simultaneously by multiple users. Locks on the `database` and `redis` stores are shared across all processes and servers. Locks on the `memory` store only coordinate within a single process, and the `discard` store does not enforce locks. -->
-원자적 잠금은 여러 사용자가 동시에 요청한 고비용 보고서 생성처럼 임계 구역을 한 번에 하나의 프로세스만 실행하도록 분산 작업을 조정합니다. `database`와 `redis` 저장소의 잠금은 모든 프로세스와 서버에서 공유됩니다. `memory` 잠금은 프로세스 하나 안에서만 조정하며 `discard` 저장소는 잠금을 강제하지 않습니다.
+<!-- Atomic locks let you coordinate distributed work so only one process executes a critical section at a time, like generating an expensive report requested by several users at once. Locks on the `database` and `redis` stores are shared across all processes and servers. Locks on the `memory` store only coordinate within a single process, and the `discard` store does not enforce locks. -->
+원자적 잠금을 사용하면 여러 사용자가 동시에 요청한 비용이 많이 드는 보고서를 생성하는 작업처럼, 한 번에 하나의 프로세스만 임계 구역을 실행하도록 분산 작업을 조정할 수 있습니다. `database` 및 `redis` 저장소의 잠금은 모든 프로세스와 서버에서 공유됩니다. `memory` 저장소의 잠금은 단일 프로세스 내에서만 작업을 조정하며, `discard` 저장소는 잠금을 강제하지 않습니다.
 
 <a name="managing-locks"></a>
 <!-- ### Managing locks -->
@@ -495,8 +516,12 @@ match lock.block(5.seconds()).await {
 <!-- When protecting a [database transaction](database.md#transactions) with a lock, acquire the lock before starting the transaction so the lock is released only after the transaction commits. -->
 잠금으로 [database transaction](database.md#transactions)을 보호하려면 트랜잭션 시작 전에 잠금을 획득해 커밋이 끝난 뒤에만 해제되도록 하세요.
 
+<!--
 > [!WARNING]
-> `acquire` 또는 `block`을 기다려 획득한 잠금은 `release`로 명시적으로 해제해야 합니다. 잠금을 해제하지 않고 드롭하거나 패닉이 발생해도 자동 해제되지 않으며 유지 시간이 끝날 때까지 남습니다. 보호하는 작업보다 긴 시간을 선택하거나 작업 중에 잠금을 [refresh](#refreshing-locks)하세요. `get`을 사용하면 요청이 취소돼도 자동 해제됩니다.
+> Locks acquired via `acquire` or by awaiting `block` must be released explicitly with `release`. Dropping a lock or panicking does not release it, so it remains held until its duration expires. Choose a duration longer than the protected work, or [refresh](#refreshing-locks) the lock as work progresses. Using `get` releases the lock automatically, even if the request is cancelled.
+-->
+> [!WARNING]
+> `acquire`을 통해 획득하거나 `block`을 await하여 획득한 잠금은 `release`으로 명시적으로 해제해야 합니다. 잠금을 드롭하거나 패닉이 발생해도 잠금은 해제되지 않으므로, 지속 시간이 만료될 때까지 유지됩니다. 보호할 작업보다 긴 지속 시간을 선택하거나, 작업이 진행되는 동안 잠금을 [refresh](#refreshing-locks)하세요. `get`을 사용하면 요청이 취소되더라도 잠금이 자동으로 해제됩니다.
 
 <a name="managing-locks-across-processes"></a>
 <!-- ### Managing locks across processes -->
@@ -591,20 +616,29 @@ if lock.acquire().await? {
 LOG_LEVEL=info,laravel::cache=debug
 ```
 
-| 메시지 | 기록 시점 |
+<!--
+| Message | Written when |
 | --- | --- |
-| `Cache hit` | 읽기에서 값을 찾았습니다. |
-| `Cache missed` | 읽기에서 값을 찾지 못했습니다. |
-| `Cache key written` | 값을 저장했습니다. |
-| `Cache key forgotten` | 키를 제거했습니다. |
-| `Cache flushed` | 저장소를 비웠습니다. |
+| `Cache hit` | A read finds a value. |
+| `Cache missed` | A read finds no value. |
+| `Cache key written` | A value is stored. |
+| `Cache key forgotten` | A key is removed. |
+| `Cache flushed` | A store is flushed. |
+-->
+| 메시지 | 기록되는 시점 |
+| --- | --- |
+| `Cache hit` | 읽기 작업에서 값을 찾았을 때. |
+| `Cache missed` | 읽기 시 값을 찾지 못했을 때. |
+| `Cache key written` | 값이 저장될 때. |
+| `Cache key forgotten` | 키가 제거될 때. |
+| `Cache flushed` | 저장소가 비워질 때. |
 
 <a name="custom-drivers"></a>
 <!-- ## Custom drivers -->
 ## Custom drivers
 
-<!-- To store cached values in a backend without a built-in driver, such as Memcached, implement the `laravel::cache::Store` trait. Your driver only needs to store and retrieve encoded strings by key; Laravel handles JSON serialization, key prefixes, durations, and logging for you: -->
-Memcached처럼 내장 드라이버가 없는 백엔드에 캐시 값을 저장하려면 `laravel::cache::Store` 트레이트를 구현하세요. 드라이버는 키별 인코딩 문자열 저장과 조회만 담당하면 됩니다. JSON 직렬화, 키 접두사, 유지 시간, 로깅은 Laravel이 처리합니다.
+<!-- To store cached values in a backend without a built-in driver, like Memcached, implement the `laravel::cache::Store` trait. Your driver only needs to store and retrieve encoded strings by key; Laravel handles JSON serialization, key prefixes, durations, and logging for you: -->
+Memcached처럼 내장 드라이버가 없는 백엔드에 캐시된 값을 저장하려면 `laravel::cache::Store` 트레이트를 구현하세요. 드라이버는 키를 기준으로 인코딩된 문자열을 저장하고 조회하기만 하면 됩니다. Laravel이 JSON 직렬화, 키 접두사, 기간, 로깅을 처리합니다:
 
 ```rust
 use std::time::Duration;
@@ -714,8 +748,8 @@ cache.add_store("memcached", StoreConfig::custom("memcached"));
 CACHE_STORE=memcached
 ```
 
-<!-- If multiple stores share one driver with different settings, such as two Memcached servers, attach per-store settings with `StoreConfig::custom("memcached").settings(..)` and read them inside your factory via `definition.settings::<T>()`. -->
-Memcached 서버 두 개처럼 여러 저장소가 다른 설정으로 같은 드라이버를 공유한다면 `StoreConfig::custom("memcached").settings(..)`로 저장소별 설정을 지정하고 팩토리 안에서 `definition.settings::<T>()`로 읽으세요.
+<!-- If multiple stores share one driver with different settings (for example, two Memcached servers), attach per-store settings with `StoreConfig::custom("memcached").settings(..)` and read them inside your factory via `definition.settings::<T>()`. -->
+여러 저장소가 서로 다른 설정으로 하나의 드라이버를 공유하는 경우(예: Memcached 서버 두 대), `StoreConfig::custom("memcached").settings(..)`로 저장소별 설정을 추가하고 팩토리 내부에서 `definition.settings::<T>()`을 통해 해당 설정을 읽으세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

@@ -106,7 +106,7 @@ Laravel の予測しやすいパッケージ構成、明示的な接続、素早
 <!--
 - `AGENTS.md` gives coding agents a concise overview of your application's layout, verification commands, and conventions, including resource-oriented handler packages, testing practices, and where new packages belong.
 - `CLAUDE.md` imports `@AGENTS.md`, so tools that look for either file read the same instructions.
-- `.agents/skills/` holds seven [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
+- `.agents/skills/` holds eight [Agent Skills](https://agentskills.io) that agents load on demand when working on specific areas of your application:
     - `writing-laravel-go-apps` helps agents locate the installed framework docs, organize packages by domain, write lean CRUD handler packages and sub-resources, extract reusable action functions in `actions/`, and follow Laravel for Go idioms.
     - `database-and-models` covers model structs, relationship tags and eager loading, forward-only migrations registered in `migrations.All`, framework table helpers, and factories in `database/factories/`.
     - `validation-and-input` covers typed body validation (`r.Validate` and `r.Bind`), query structs (`r.Query` and `r.QueryInto`), `validation.For` with `rule.Field`, `model.Unique`/`model.Exists`, and custom rules.
@@ -114,20 +114,22 @@ Laravel の予測しやすいパッケージ構成、明示的な接続、素早
     - `queues-and-workflows` covers choosing between background tasks, queued jobs, durable workflows, and events/listeners, explicit registration in `jobs.All`/`workflows.All`/`listeners.All`, deterministic workflow steps, and thin scheduled callbacks.
     - `testing-laravel-go-apps` guides agents through writing HTTP feature tests under `tests/feature/`, using `laraveltest.RefreshDatabase` and factories, faking subsystems, and testing jobs, listeners, and scheduled logic directly with `client.Context()`.
     - `inertia-frontend` guides agents through building Inertia v3, React, TypeScript, and Tailwind CSS v4 pages, forms, shared props, and Vite Plus assets.
+    - `upgrading-laravel-go` guides agents through upgrading `go.laravel.com`, reading the new release's bundled `docs/upgrade.md`, applying applicable breaking-change migrations, and verifying tests.
 -->
-- `AGENTS.md` は、リソース中心のハンドラーパッケージ、テストの方針、新しいパッケージの配置先など、アプリケーション構成、検証コマンド、規約をエージェントに簡潔に説明します。
-- `CLAUDE.md` は `@AGENTS.md` をインポートするため、どちらのファイルを探すツールでも同じ指示を読みます。
-- `.agents/skills/` には、特定の領域を扱うときにエージェントが必要に応じて読む七つの [Agent Skills](https://agentskills.io) があります。
-    - `writing-laravel-go-apps` は、インストール済み文書の検索、ドメイン別のパッケージ構成、簡潔な CRUD ハンドラーパッケージとサブリソースの作成、`actions/` への再利用可能なアクション関数の抽出、Go 版 Laravel の慣例の適用を支援します。
-    - `database-and-models` は、モデル構造体、リレーションタグと Eager ローディング、`migrations.All` に登録する前進のみのマイグレーション、フレームワークのテーブルヘルパ、`database/factories/` のファクトリを扱います。
-    - `validation-and-input` は、型付きのリクエスト本体のバリデーション（`r.Validate` と `r.Bind`）、クエリ構造体（`r.Query` と `r.QueryInto`）、`rule.Field` と使う `validation.For`、`model.Unique`/`model.Exists`、カスタムルールを扱います。
-    - `auth-and-authorization` は、`auth.Session[models.User]`、`models.CurrentUser`、名前付き認証ルート、`auth.Ability` ポリシー関数、`auth.Authorize` の検査を扱います。
-    - `queues-and-workflows` は、バックグラウンドタスク、キュージョブ、永続ワークフロー、イベント/リスナの選択、`jobs.All`/`workflows.All`/`listeners.All` での明示的登録、決定的なワークフローステップ、簡潔なスケジュールコールバックを扱います。
-    - `testing-laravel-go-apps` は、`tests/feature/` での HTTP 機能テストの作成、`laraveltest.RefreshDatabase` とファクトリの利用、サブシステムのフェイク化、`client.Context()` によるジョブ・リスナ・スケジュール処理の直接テストを案内します。
-    - `inertia-frontend` は、Inertia v3、React、TypeScript、Tailwind CSS v4 のページ、フォーム、共有 props、Vite Plus アセットの構築を案内します。
+- `AGENTS.md` は、リソース指向のハンドラーパッケージ、テストの実践方法、新しいパッケージの配置場所など、アプリケーションの構成、検証コマンド、規約の簡潔な概要をコーディングエージェントに提供します。
+- `CLAUDE.md` は `@AGENTS.md` をインポートするため、どちらのファイルを探すツールも同じ指示を読みます。
+- `.agents/skills/` には8つの [Agent Skills](https://agentskills.io) が含まれており、エージェントはアプリケーションの特定の領域で作業するときに、必要に応じてそれらを読み込みます。
+    - `writing-laravel-go-apps` は、インストール済みのフレームワークドキュメントの検索、ドメイン別のパッケージ整理、簡潔な CRUD ハンドラーパッケージとサブリソースの作成、`actions/` での再利用可能なアクション関数の抽出、Laravel for Go の慣用的な書き方の遵守を支援します。
+    - `database-and-models` は、モデル構造体、リレーションシップタグと Eager Loading、`migrations.All` に登録する前進のみのマイグレーション、フレームワークのテーブルヘルパー、`database/factories/` 内のファクトリーを扱います。
+    - `validation-and-input` は、型付きのボディバリデーション（`r.Validate` と `r.Bind`）、クエリ構造体（`r.Query` と `r.QueryInto`）、`rule.Field` を使った `validation.For`、`model.Unique`/`model.Exists`、カスタムルールを扱います。
+    - `auth-and-authorization` は、`auth.Session[models.User]`、`models.CurrentUser`、名前付き認証ルート、`auth.Ability` ポリシー関数、`auth.Authorize` チェックを扱います。
+    - `queues-and-workflows` は、バックグラウンドタスク、キューに入れたジョブ、永続的なワークフロー、イベント/リスナーの使い分け、`jobs.All`/`workflows.All`/`listeners.All` での明示的な登録、決定論的なワークフローステップ、最小限の処理を行うスケジュール済みコールバックを扱います。
+    - `testing-laravel-go-apps` は、`tests/feature/` 配下での HTTP 機能テストの作成、`laraveltest.RefreshDatabase` とファクトリーの使用、サブシステムのフェイクへの置き換え、`client.Context()` を使ったジョブ、リスナー、スケジュールされたロジックの直接的なテストについて、エージェントを案内します。
+    - `inertia-frontend` は、Inertia v3、React、TypeScript、Tailwind CSS v4 を使ったページ、フォーム、共有 props、Vite Plus アセットの構築について、エージェントを案内します。
+    - `upgrading-laravel-go` は、`go.laravel.com` のアップグレード、新しいリリースに同梱された `docs/upgrade.md` の確認、該当する破壊的変更への移行の適用、テストの検証について、エージェントを案内します。
 
 <!-- Update `AGENTS.md` and `.agents/skills/` as your application grows. Add notes about your domain terminology, custom services in `services/services.go`, and internal conventions so every agent session follows your team's patterns. -->
-アプリケーションの成長に合わせて `AGENTS.md` と `.agents/skills/` を更新してください。ドメイン用語、`services/services.go` のカスタムサービス、内部規約を記録すると、各エージェントセッションがチームのパターンに従えます。
+アプリケーションの成長に合わせて `AGENTS.md` と `.agents/skills/` を更新してください。ドメイン用語、`services/services.go` 内のカスタムサービス、内部規約についてのメモを追加し、すべてのエージェントセッションがチームのパターンに従うようにしてください。
 
 <a name="version-matched-framework-documentation"></a>
 <!-- ### Version-matched framework documentation -->

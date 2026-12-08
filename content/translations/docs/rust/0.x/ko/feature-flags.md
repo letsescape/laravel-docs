@@ -40,11 +40,18 @@ Laravel의 기능 플래그는 사용자, 팀 또는 애플리케이션 전체�
 <!-- By default, Laravel persists feature values in your database so every server agrees on each user's flag state and values survive deployments. Configure feature storage with these environment variables: -->
 기본적으로 Laravel은 기능 값을 데이터베이스에 저장하여 모든 서버가 각 사용자의 플래그 상태에 동의하고 배포 후에도 값이 유지되게 합니다. 다음 환경 변수로 기능 저장소를 설정하세요.
 
+<!--
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FEATURE_STORE` | `database` | `database`, `memory`, or the name of a [custom store](#custom-stores). |
+| `DB_FEATURE_CONNECTION` | Default connection | Database connection used by the `database` store. |
+| `DB_FEATURE_TABLE` | `features` | Table name used by the `database` store. |
+-->
 | 변수 | 기본값 | 용도 |
 | --- | --- | --- |
 | `FEATURE_STORE` | `database` | `database`, `memory` 또는 [custom store](#custom-stores)의 이름. |
-| `DB_FEATURE_CONNECTION` | 기본 연결 | `database` 저장소가 사용하는 데이터베이스 연결. |
-| `DB_FEATURE_TABLE` | `features` | `database` 저장소가 사용하는 테이블 이름. |
+| `DB_FEATURE_CONNECTION` | 기본 연결 | `database` 저장소에서 사용하는 데이터베이스 연결입니다. |
+| `DB_FEATURE_TABLE` | `features` | `database` 저장소에서 사용하는 테이블 이름. |
 
 <!-- The `memory` store keeps resolved values in each process's memory and discards them on restart. It is ideal for local development and tests, and is used automatically when your application has no database configured. -->
 `memory` 저장소는 각 프로세스 메모리에 결정된 값을 보관하고 재시작 시 버립니다. 로컬 개발과 테스트에 적합하며, 애플리케이션에 데이터베이스가 설정되지 않으면 자동으로 사용됩니다.
@@ -61,8 +68,8 @@ Laravel의 기능 플래그는 사용자, 팀 또는 애플리케이션 전체�
 laravel::feature::table!();
 ```
 
-<!-- If you'd like to customize the table, such as using a different table name or adding a column, replace the macro with the migration it stands for and edit it: -->
-테이블 이름을 바꾸거나 컬럼을 추가하는 등 테이블을 사용자 지정하려면 매크로를 해당 마이그레이션 코드로 바꾸고 수정하세요.
+<!-- If you'd like to customize the table (using a different table name or adding a column, for example), replace the macro with the migration it stands for and edit it: -->
+테이블을 사용자 지정하려면(예를 들어 다른 테이블 이름을 사용하거나 열을 추가하려면), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
@@ -111,8 +118,12 @@ pub fn new_api(user: &User) -> bool {
 <!-- `#[flag]` generates a unit struct with the same name as the function, which you pass when checking the feature. Misspelling a feature name fails at compile time. -->
 `#[flag]`는 함수와 같은 이름의 유닛 구조체를 생성하며, 기능을 확인할 때 이를 전달합니다. 기능 이름의 오타는 컴파일 시점에 실패합니다.
 
+<!--
 > [!NOTE]
-> `#[flag]`는 함수 이름으로 유닛 구조체를 정의하므로 `let new_api = user.features().active(new_api).await?`는 컴파일되지 않습니다. Rust가 `let` 패턴의 `new_api`를 구조체로 해석하기 때문입니다. 모듈을 임포트하고 `features::new_api`로 참조하세요.
+> Because `#[flag]` defines a unit struct with the function's name, writing `let new_api = user.features().active(new_api).await?` will not compile because Rust treats `new_api` in the `let` pattern as the struct. Import the module instead and reference `features::new_api`.
+-->
+> [!NOTE]
+> `#[flag]`은 함수 이름으로 유닛 구조체를 정의하므로, `let new_api = user.features().active(new_api).await?`를 작성하면 Rust가 `let` 패턴의 `new_api`을 해당 구조체로 취급하여 컴파일되지 않습니다. 대신 모듈을 가져오고 `features::new_api`를 참조하세요.
 
 <a name="stored-names"></a>
 <!-- ### Stored names -->
@@ -132,8 +143,8 @@ pub fn new_servers_api(user: &User) -> bool {
 }
 ```
 
-<!-- You can also use `name` to give a flag a cleaner identifier for templates or admin pages, such as `purchase-button`. -->
-`name`을 사용해 `purchase-button`처럼 템플릿이나 관리자 페이지에서 쓰기 좋은 식별자를 지정할 수도 있습니다.
+<!-- You can also use `name` to give a flag a cleaner identifier for templates or admin pages (`purchase-button`, for example). -->
+`name`을 사용하여 템플릿이나 관리자 페이지에서 사용할 더 깔끔한 식별자(예: `purchase-button`)를 플래그에 지정할 수도 있습니다.
 
 <a name="services-and-config"></a>
 <!-- ### Async features, services, and config -->
@@ -169,8 +180,8 @@ pub async fn new_editor(user: &User) -> laravel::Result<bool> {
 <!-- ## Rich values -->
 ## Rich values
 
-<!-- Not every feature is a simple boolean. For multi-variant experiments (such as testing three colors for a "Buy now" button), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`: -->
-모든 기능이 단순한 불리언인 것은 아닙니다. 구매 버튼 색상 세 가지를 시험하는 등의 다변량 실험에서는 `Option<T>`를 반환하세요. `Some(value)`는 해당 변형이 활성화된 상태이고 `None`은 비활성 상태입니다. 값 타입은 `Serialize`, `Deserialize`, `Clone`을 구현해야 합니다.
+<!-- Not every feature is a simple boolean. For multi-variant experiments (testing three colors for a "Buy now" button, for example), return `Option<T>` where `Some(value)` is active with that variant and `None` is inactive. The value type must implement `Serialize`, `Deserialize`, and `Clone`: -->
+모든 기능이 단순한 불리언인 것은 아닙니다. 여러 변형을 사용하는 실험(예를 들어 "지금 구매" 버튼의 세 가지 색상 테스트)에서는 `Option<T>`을 반환하세요. 여기서 `Some(value)`은 해당 변형으로 활성화된 상태이고, `None`는 비활성화된 상태입니다. 값 타입은 `Serialize`, `Deserialize`, `Clone`를 구현해야 합니다:
 
 ```rust
 use laravel::feature::flag;
@@ -196,15 +207,15 @@ pub fn purchase_button(user: &User) -> Option<ButtonColor> {
 }
 ```
 
-<!-- Laravel stores rich values as JSON, such as `"seafoam-green"`. If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result. -->
-Laravel은 복합 값을 `"seafoam-green"` 같은 JSON으로 저장합니다. 열거형 변형을 삭제하는 등의 변경으로 저장된 값을 예상 타입으로 역직렬화할 수 없다면, 플래그 함수를 다시 실행하고 새 결과를 저장합니다.
+<!-- Laravel stores rich values as JSON (`"seafoam-green"`). If a stored value can no longer be deserialized into the expected type (for example, after you remove an enum variant), Laravel re-runs the flag function and stores the new result. -->
+Laravel은 복합 값을 JSON(`"seafoam-green"`)으로 저장합니다. 저장된 값을 더 이상 예상 타입으로 역직렬화할 수 없는 경우(예를 들어 열거형의 변형을 제거한 후), Laravel은 플래그 함수를 다시 실행하고 새 결과를 저장합니다.
 
 <a name="checking-features"></a>
 <!-- ## Checking features -->
 ## Checking features
 
-<!-- Every check pairs a feature with a scope, such as a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`. -->
-모든 확인은 기능과 사용자나 팀 같은 스코프를 짝지어 수행합니다. 스코프에서 `.features()`를 호출한 다음 `active`나 `value`를 호출하세요. 이 메서드는 prelude의 `HasFeatures` 트레이트가 제공합니다.
+<!-- Every check pairs a feature with a scope, like a user or a team. Call `.features()` on the scope (provided by the `HasFeatures` trait in the prelude), then call `active` or `value`. -->
+모든 확인은 기능을 사용자나 팀과 같은 스코프와 연결합니다. 스코프에서 `.features()`(프렐루드의 `HasFeatures` 트레이트가 제공)을 호출한 다음, `active` 또는 `value`을 호출하세요.
 
 <a name="users"></a>
 <!-- ### Users -->
@@ -264,11 +275,11 @@ impl HasFeatures for Team {
 }
 ```
 
-<!-- Use a short, permanent scope kind such as `"Team"`. Changing the scope kind orphans previously stored values for that type. -->
-`"Team"`처럼 짧고 영구적인 스코프 종류를 사용하세요. 스코프 종류를 바꾸면 해당 타입에 대해 이전에 저장한 값이 연결되지 않습니다.
+<!-- Use a short, permanent scope kind like `"Team"`. Changing the scope kind orphans previously stored values for that type. -->
+`"Team"`처럼 짧고 영구적인 스코프 종류를 사용하세요. 스코프 종류를 변경하면 해당 타입에 대해 이전에 저장된 값과의 연결이 끊어집니다.
 
 <!-- A team-scoped flag function takes `&Team`. For example, this flag enables a new billing page for teams with 50 or more seats plus 1% of smaller teams: -->
-팀 스코프의 플래그 함수는 `&Team`을 받습니다. 다음 플래그는 좌석이 50개 이상인 팀과 더 작은 팀의 1%에 새 결제 페이지를 활성화합니다.
+팀 스코프의 플래그 함수는 `&Team`을 받습니다. 예를 들어 이 플래그는 좌석 수가 50개 이상인 팀과 그보다 작은 팀의 1%에 대해 새 청구 페이지를 활성화합니다:
 
 ```rust
 use laravel::feature::flag;
@@ -340,8 +351,8 @@ pub async fn home(auth: Auth<User>) -> laravel::Result<Response> {
 <!-- ### Application-wide features -->
 ### Application-wide features
 
-<!-- When a feature has a single value for everyone, such as a scheduled maintenance banner, define a `#[flag]` function with no scope parameter: -->
-예정된 점검 배너처럼 모두에게 같은 값을 사용하는 기능은 스코프 파라미터 없이 `#[flag]` 함수를 정의하세요.
+<!-- When a feature has a single value for everyone (a scheduled maintenance banner, for example), define a `#[flag]` function with no scope parameter: -->
+기능이 모든 사용자에게 동일한 값을 갖는 경우(예: 예정된 유지보수 배너), 스코프 매개변수가 없는 `#[flag]` 함수를 정의하세요:
 
 ```rust
 use laravel::feature::flag;
@@ -457,15 +468,19 @@ use laravel::feature::ShareFeatures;
 {% endif %}
 ```
 
+<!--
 > [!WARNING]
-> UI에서 링크나 버튼을 숨겨도 그 뒤의 라우트가 보호되지는 않습니다. 항상 라우트 핸들러에서 기능을 확인하거나 [`RequireFeature`](#middleware)로 보호하세요.
+> Hiding a link or button in the UI does not protect the route behind it. Always check the feature in the route's handler or guard it with [`RequireFeature`](#middleware).
+-->
+> [!WARNING]
+> UI에서 링크나 버튼을 숨겨도 연결된 라우트는 보호되지 않습니다. 항상 라우트 핸들러에서 기능을 확인하거나 [`RequireFeature`](#middleware)로 라우트를 보호하세요.
 
 <a name="eager-loading"></a>
 <!-- ### Eager loading -->
 ### Eager loading
 
-<!-- When rendering a list of scopes (such as a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query: -->
-팀 테이블 같은 스코프 목록을 렌더링하며 각각의 기능을 확인할 때, 하나씩 조회하면 저장소에 N+1 조회가 발생합니다. 반복문 전에 `feature::load`를 호출하여 모든 스코프 값을 한 쿼리로 가져오세요.
+<!-- When rendering a list of scopes (like a table of teams) and checking a feature on each, querying one by one causes an N+1 lookup against the store. Call `feature::load` before the loop to fetch every scope's value in a single query: -->
+스코프 목록(예: 팀 테이블)을 렌더링하면서 각 스코프의 기능을 확인할 때, 하나씩 쿼리하면 저장소에 N+1 조회가 발생합니다. 루프 전에 `feature::load`를 호출하여 단일 쿼리로 모든 스코프의 값을 가져오세요:
 
 ```rust
 use laravel::feature;
@@ -499,8 +514,8 @@ user.features().deactivate(features::new_api).await?;
 user.features().forget(features::purchase_button).await?;
 ```
 
-<!-- Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions such as `feature::deactivate(features::maintenance_banner).await?`. -->
-불리언 플래그에는 `activate`를, 복합 값 플래그에는 `activate_with`를 사용하세요. `forget`은 저장된 행을 삭제하여 다음 확인에서 플래그 함수를 다시 실행하게 합니다. 애플리케이션 전체 기능에는 `feature::deactivate(features::maintenance_banner).await?`처럼 대응하는 최상위 함수를 호출합니다.
+<!-- Use `activate` for boolean flags and `activate_with` for rich-value flags. Calling `forget` deletes the stored row so the next check re-runs the flag function. For application-wide features, call the matching top-level functions, like `feature::deactivate(features::maintenance_banner).await?`. -->
+불리언 플래그에는 `activate`를, 다양한 타입의 값을 갖는 플래그에는 `activate_with`를 사용하세요. `forget`를 호출하면 저장된 행이 삭제되어 다음 확인 시 플래그 함수가 다시 실행됩니다. 애플리케이션 전체에 적용되는 기능에는 `feature::deactivate(features::maintenance_banner).await?`와 같은 해당 최상위 함수를 호출하세요.
 
 <a name="every-scope-at-once"></a>
 <!-- ### Every scope at once -->
@@ -582,8 +597,8 @@ pub async fn update(
 }
 ```
 
-<!-- The JSON value must deserialize into the flag's expected type (such as `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
-JSON 값은 `ButtonColor::SeafoamGreen`에 대한 `"seafoam-green"`처럼 플래그가 예상하는 타입으로 역직렬화할 수 있어야 합니다. 잘못된 JSON 값은 저장소를 수정하지 않고 플래그 이름을 포함한 `422` 응답을 반환합니다. 애플리케이션에 정의된 모든 플래그를 나열하려면 `feature::defined()`를 호출하세요.
+<!-- The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
+JSON 값은 플래그가 기대하는 타입(`ButtonColor::SeafoamGreen`의 경우 `"seafoam-green"`)으로 역직렬화되어야 합니다. 유효하지 않은 JSON 값은 저장소를 수정하지 않고 플래그 이름이 명시된 `422` 응답을 반환합니다. 애플리케이션에 정의된 모든 플래그를 나열하려면 `feature::defined()`를 호출하세요.
 
 <a name="custom-stores"></a>
 <!-- ## Custom stores -->
@@ -649,11 +664,11 @@ impl FeatureStore for RedisFeatureStore {
 }
 ```
 
-<!-- `add` must check and insert atomically (such as an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`. -->
-`add`는 고유 키 충돌을 무시하는 삽입처럼 확인과 삽입을 원자적으로 처리해야 합니다. 그래야 동시에 실행되는 최초 확인들이 같은 값에 동의합니다. 원격 기능 플래그 서비스를 사용하는 저장소는 `defined_for`도 구현하여 Rust에 선언되지 않은 플래그를 제공할 수 있습니다. 호출자는 `user.features().find(name)`으로 이를 찾을 수 있습니다.
+<!-- `add` must check and insert atomically (for example, an insert ignoring unique-key conflicts) so concurrent first-time checks agree on one value. Stores backed by a remote feature flag service can also implement `defined_for` to expose flags not declared in Rust, which callers can look up via `user.features().find(name)`. -->
+`add`는 동시에 수행되는 최초 확인들이 하나의 값으로 일치하도록 확인과 삽입을 원자적으로 수행해야 합니다(예: 고유 키 충돌을 무시하는 삽입). 원격 기능 플래그 서비스를 기반으로 하는 저장소는 `defined_for`도 구현하여 Rust에서 선언되지 않은 플래그를 노출할 수 있으며, 호출자는 `user.features().find(name)`를 통해 이러한 플래그를 조회할 수 있습니다.
 
 <!-- Register your custom store in `src/app.rs` inside `with_services`, then select it with `FEATURE_STORE=redis`: -->
-`src/app.rs`의 `with_services` 안에서 사용자 지정 저장소를 등록한 뒤 `FEATURE_STORE=redis`로 선택하세요.
+`src/app.rs`의 `with_services` 안에 사용자 정의 저장소를 등록한 다음, `FEATURE_STORE=redis`로 선택하세요:
 
 ```rust
 Application::configure()
@@ -691,8 +706,8 @@ async fn the_new_api_lists_servers(app: Application) {
 }
 ```
 
-<!-- To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (such as `&User`): -->
-스코프마다 다른 값을 반환하려면 `&User`처럼 플래그의 스코프 파라미터를 받는 클로저와 함께 `feature::fake_using`을 호출하세요.
+<!-- To return different values per scope, call `feature::fake_using` with a closure taking the flag's scope parameter (`&User`): -->
+스코프마다 다른 값을 반환하려면 플래그의 스코프 매개변수(`&User`)를 받는 클로저로 `feature::fake_using`를 호출하세요:
 
 ```rust
 feature::fake_using(features::new_api, |user| user.id == 1);

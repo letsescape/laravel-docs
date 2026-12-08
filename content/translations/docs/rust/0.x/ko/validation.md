@@ -93,10 +93,10 @@ pub struct StorePost {
 Laravel은 작성한 순서대로 각 필드의 규칙을 검사합니다. 사용할 수 있는 규칙은 [available rules](#rules)를 참고하세요.
 
 <!-- `#[validate(anyone)]` says that anyone who can reach the route may submit the form. Every type you validate from a request must say who may submit it. So a handler that validates a type without `anyone`, `authenticated`, or an [`authorize` function](#authorizing-the-request) doesn't compile. To keep the focus on the rules, the rule examples later on this page leave this attribute out, but your own types need it. -->
-`#[validate(anyone)]`은 라우트에 접근할 수 있는 누구나 폼을 제출할 수 있다는 뜻입니다. 요청에서 검증하는 모든 타입은 제출 가능한 사용자를 지정해야 합니다. 따라서 `anyone`, `authenticated`, [`authorize` function](#authorizing-the-request)이 없는 타입을 검증하는 핸들러는 컴파일되지 않습니다. 아래 규칙 예제는 규칙에 집중하도록 이 속성을 생략했지만 실제 타입에는 필요합니다.
+`#[validate(anyone)]`는 라우트에 접근할 수 있는 사람이라면 누구나 폼을 제출할 수 있음을 나타냅니다. 요청에서 유효성을 검사하는 모든 타입은 누가 제출할 수 있는지 명시해야 합니다. 따라서 `anyone`, `authenticated` 또는 [`authorize` function](#authorizing-the-request) 없이 타입의 유효성을 검사하는 핸들러는 컴파일되지 않습니다. 규칙에 집중할 수 있도록 이 페이지 뒷부분의 규칙 예제에서는 이 속성을 생략하지만, 직접 작성하는 타입에는 이 속성이 필요합니다.
 
-<!-- A `String` field accepts only text, and a number field such as `u32` accepts only numbers that fit it, so you don't need rules for the type. -->
-`String` 필드는 텍스트만 받고 `u32` 같은 숫자 필드는 해당 타입에 들어가는 숫자만 받으므로 타입을 검사하는 규칙은 필요 없습니다.
+<!-- A `String` field accepts only text, and a number field like `u32` accepts only numbers that fit it, so you don't need rules for the type. -->
+`String` 필드는 텍스트만 허용하고, `u32` 같은 숫자 필드는 해당 타입으로 표현할 수 있는 숫자만 허용하므로 타입에 대한 규칙은 필요하지 않습니다.
 
 <a name="handling-the-request"></a>
 <!-- ### Handling the request -->
@@ -141,15 +141,15 @@ pub async fn store(input: ValidRequest<StorePost>) -> laravel::Result<Redirect> 
 }
 ```
 
-<!-- If you only need to read the input, you don't need `into_parts`. You may read the input's fields through the `ValidRequest` itself, as in `input.title`, and its `request` method returns the request. -->
-입력을 읽기만 한다면 `into_parts`가 필요 없습니다. `input.title`처럼 `ValidRequest` 자체에서 입력 필드를 읽을 수 있고 `request` 메서드는 요청을 반환합니다.
+<!-- If you only need to read the input, you don't need `into_parts`. You may read the input's fields directly on the `ValidRequest` (`input.title`), and its `request` method returns the request. -->
+입력을 읽기만 하면 되는 경우에는 `into_parts`가 필요하지 않습니다. `ValidRequest`에서 입력 필드를 직접 읽을 수 있으며(`input.title`), `request` 메서드는 요청을 반환합니다.
 
 <a name="optional-fields"></a>
 <!-- ### Optional fields -->
 ### Optional fields
 
-<!-- If the user may leave a field empty, such as the date a post should be published, declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value: -->
-게시물 발행일처럼 사용자가 비워 둘 수 있는 필드는 `Option`으로 선언합니다. Laravel의 기본 `TrimStrings`, `ConvertEmptyStringsToNull` [middleware](middleware.md)는 유효성 검증 전에 빈 텍스트를 `null`로 바꾸며, `Option` 필드는 `null`을 `None`으로 받습니다. 사용자가 값을 입력하면 해당 필드의 다른 규칙은 여전히 값을 검사합니다.
+<!-- If the user may leave a field empty (like the date a post should be published), declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value: -->
+사용자가 필드를 비워 둘 수 있는 경우(예: 게시물을 게시할 날짜), 해당 필드를 `Option`로 선언하세요. Laravel의 기본 `TrimStrings` 및 `ConvertEmptyStringsToNull` [middleware](middleware.md)는 유효성 검사가 실행되기 전에 빈 텍스트 입력을 `null`로 변환하며, `Option` 필드는 `null`를 `None`로 받습니다. 사용자가 필드를 채운 경우에는 해당 필드의 다른 규칙이 여전히 값을 검사합니다:
 
 ```rust
 #[laravel::input]
@@ -161,8 +161,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- Ordinary rules, such as `max_length` and `date`, skip missing fields and blank strings. They skip `null` only on nullable fields, such as an `Option`. Add `required` when an empty value should fail. -->
-`max_length`, `date` 같은 일반 규칙은 누락된 필드와 빈 문자열을 건너뜁니다. `null`은 `Option`처럼 nullable 필드에서만 건너뜁니다. 빈 값이 실패해야 한다면 `required`를 추가합니다.
+<!-- Ordinary rules like `max_length` and `date` skip missing fields and blank strings. They skip `null` only on nullable fields (for example, an `Option`). Add `required` when an empty value should fail. -->
+`max_length` 및 `date` 같은 일반 규칙은 누락된 필드와 빈 문자열을 건너뜁니다. null을 허용하는 필드(예: `Option`)에서만 `null`를 건너뜁니다. 빈 값이 유효성 검사에 실패해야 하는 경우 `required`를 추가하세요.
 
 <a name="fields-a-request-may-leave-out"></a>
 <!-- ### Fields a request may leave out -->
@@ -187,12 +187,20 @@ pub struct EditProfile {
 }
 ```
 
+<!--
+| The request | `name` | `bio` |
+| --- | --- | --- |
+| Leaves out both fields | `Missing` | `Missing` |
+| Sends `name` as `"Taylor"` | `Present("Taylor")` | `Missing` |
+| Sends `bio` as `null` or blank | `Missing` | `Present(None)` |
+| Sends `name` as `null` or blank | Fails: "The name field is required." | `Missing` |
+-->
 | 요청 | `name` | `bio` |
 | --- | --- | --- |
-| 두 필드 모두 생략 | `Missing` | `Missing` |
-| `name`을 `"Taylor"`로 전송 | `Present("Taylor")` | `Missing` |
-| `bio`를 `null` 또는 빈 값으로 전송 | `Missing` | `Present(None)` |
-| `name`을 `null` 또는 빈 값으로 전송 | 실패: "The name field is required." | `Missing` |
+| 두 필드를 모두 생략함 | `Missing` | `Missing` |
+| `name`을(를) `"Taylor"`(으)로 전송 | `Present("Taylor")` | `Missing` |
+| `bio`을(를) `null` 또는 빈 값으로 전송 | `Missing` | `Present(None)` |
+| `name`을(를) `null` 또는 빈 값으로 전송 | 실패: "name 필드는 필수입니다." | `Missing` |
 
 <!-- So `required` on a `Sometimes` field means "not empty, if sent". A `Sometimes<String>` field that the request sends must hold text, even without `required`. To let a sent field be empty, declare it `Sometimes<Option<String>>`, as `bio` does. -->
 따라서 `Sometimes` 필드의 `required`는 전송했다면 비어 있으면 안 된다는 뜻입니다. 전송한 `Sometimes<String>` 필드는 `required`가 없어도 텍스트여야 합니다. 전송한 필드에 빈 값을 허용하려면 `bio`처럼 `Sometimes<Option<String>>`으로 선언합니다.
@@ -225,11 +233,11 @@ pub struct StorePost {
 }
 ```
 
-<!-- Rules such as `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
-`one_of`, `distinct` 같은 규칙은 Serde 이름으로 변형을 비교하므로 Rust의 변형 이름 대신 `one_of("draft")`로 작성합니다.
+<!-- Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
+`one_of` 및 `distinct` 같은 규칙은 Serde 이름으로 배리언트를 비교하므로, 배리언트의 Rust 이름 대신 `one_of("draft")`를 작성하세요.
 
 <!-- Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps: -->
-일부 애플리케이션은 ID를 별도 타입으로 감싸 `UserId` 자리에 `CategoryId`를 전달하지 못하게 합니다. 이런 래퍼에 `Newtype`을 파생하면 필드는 내부 타입과 같은 입력을 받고 검증합니다.
+일부 애플리케이션은 ID를 자체 타입으로 감싸므로, `UserId`이 들어갈 자리에 `CategoryId`를 전달할 수 없습니다. 이러한 래퍼에 `Newtype`를 파생시키면 필드가 감싸진 타입과 동일한 입력을 받아 유효성을 검사합니다:
 
 ```rust
 #[derive(Clone, Copy, Debug, Deserialize, Newtype)]
@@ -248,8 +256,8 @@ pub struct StorePost {
 <!-- ### Transforming input fields -->
 ### Transforming input fields
 
-<!-- Sometimes you'll want to normalize a field's casing before you validate or store it, such as lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct: -->
-검증하거나 저장하기 전에 필드의 대소문자를 정규화하고 싶을 때가 있습니다. 이메일 주소를 소문자로 바꿔 사용자 입력 방식에 관계없이 데이터베이스 고유 인덱스가 일치하게 하거나 국가·쿠폰 코드를 대문자로 바꾸는 경우입니다. 입력 또는 쿼리 구조체의 문자열 필드에 `#[transform(lowercase)]`나 `#[transform(uppercase)]`를 추가할 수 있습니다.
+<!-- Sometimes you'll want to normalize a field's casing before you validate or store it: lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct: -->
+유효성을 검사하거나 저장하기 전에 필드의 대소문자를 정규화하고 싶을 때가 있습니다. 사용자가 입력한 대소문자에 관계없이 데이터베이스의 고유 인덱스에서 일치하도록 이메일 주소를 소문자로 바꾸거나, 국가 코드와 쿠폰 코드를 대문자로 바꾸는 경우가 이에 해당합니다. 입력 또는 쿼리 구조체의 모든 문자열 필드에 `#[transform(lowercase)]` 또는 `#[transform(uppercase)]`를 추가할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -280,8 +288,8 @@ Laravel은 요청이 구조체에 바인딩되자마자 `#[transform(..)]`을 �
 <!-- ### Stopping on a field's first failure -->
 ### Stopping on a field's first failure
 
-<!-- Sometimes you'll want to stop checking a field after its first failure, such as to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database: -->
-이미 너무 긴 제목에 대해 데이터베이스 쿼리를 생략하는 것처럼 필드의 첫 실패 후 검사를 중단하고 싶을 수 있습니다. 필드 규칙에 `bail`을 추가하세요. 다음 예제에서 제목이 255자를 초과하면 `unique` 규칙은 데이터베이스를 조회하지 않습니다.
+<!-- Sometimes you'll want to stop checking a field after its first failure, for example to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database: -->
+필드 검사에서 처음 실패한 뒤에는 검사를 중단하고 싶을 때가 있습니다. 예를 들어 이미 너무 긴 제목에 대해 데이터베이스 쿼리를 건너뛰려는 경우입니다. 이렇게 하려면 필드의 규칙에 `bail`을 추가하세요. 이 예제에서는 제목이 255자를 초과하면 `unique` 규칙이 데이터베이스를 쿼리하지 않습니다:
 
 ```rust
 #[validate(bail, required, max_length(255), unique(Post::title))]
@@ -394,13 +402,13 @@ MiniJinja로 서버 측 템플릿을 렌더링하면 Laravel이 다음 요청을
 ```
 
 <!-- To see a complete form that shows its errors, check out the templates guide's section on [validation errors and old input](templates.md#validation-errors-and-old-input). -->
-오류를 표시하는 전체 폼 예제는 템플릿 가이드의 [validation errors and old input](templates.md#validation-errors-and-old-input)을 참고하세요.
+오류를 표시하는 완전한 폼을 보려면 템플릿 가이드의 [validation errors and old input](templates.md#validation-errors-and-old-input) 섹션을 확인하세요.
 
-<!-- If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths, such as `author.name`, and returns `None` when the field wasn't submitted or isn't that type. -->
-핸들러에서 이전 입력이 필요하면 [`request.old::<String>("title")`](requests.md#old-input)로 지정한 타입의 제출 값을 받을 수 있습니다. `author.name` 같은 점 경로를 지원하며 필드가 제출되지 않았거나 해당 타입이 아니면 `None`을 반환합니다.
+<!-- If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths (`author.name`) and returns `None` when the field wasn't submitted or isn't that type. -->
+핸들러에서 이전 입력이 필요하다면 [`request.old::<String>("title")`](requests.md#old-input)가 제출된 값을 지정한 타입으로 반환합니다. 점으로 구분된 경로(`author.name`)를 허용하며, 필드가 제출되지 않았거나 해당 타입이 아니면 `None`을 반환합니다.
 
 <!-- Old input never includes passwords or uploaded files, so the user enters those again. Laravel leaves out every [`Password`](hashing.md#password-fields) field of the validated type, and any field named `password`, `password_confirmation`, or `current_password`. To keep other fields out of the session, list them with [`dont_flash`](errors.md#keeping-input-out-of-old-input). -->
-이전 입력에는 비밀번호나 업로드 파일이 포함되지 않으므로 사용자가 다시 입력해야 합니다. Laravel은 검증된 타입의 모든 [`Password`](hashing.md#password-fields) 필드와 이름이 `password`, `password_confirmation`, `current_password`인 필드를 제외합니다. 다른 필드도 세션에서 제외하려면 [`dont_flash`](errors.md#keeping-input-out-of-old-input)로 나열합니다.
+이전 입력에는 비밀번호나 업로드된 파일이 절대 포함되지 않으므로 사용자가 다시 입력해야 합니다. Laravel은 유효성 검사를 받은 타입의 모든 [`Password`](hashing.md#password-fields) 필드와 이름이 `password`, `password_confirmation` 또는 `current_password`인 모든 필드를 제외합니다. 다른 필드도 세션에서 제외하려면 [`dont_flash`](errors.md#keeping-input-out-of-old-input)로 나열하세요.
 
 <a name="pages-with-several-forms"></a>
 <!-- ### Pages with several forms -->
@@ -425,8 +433,8 @@ pub struct Login {
 <!-- #### Inertia -->
 #### Inertia
 
-<!-- Inertia pages receive a named form's errors under its name, such as `errors.login.email`. Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
-Inertia 페이지는 `errors.login.email`처럼 폼 이름 아래에서 오류를 받습니다. `<Form>`에 `errorBag`을 전달하면 `errors` render prop이 자동으로 해당 폼 범위로 제한됩니다.
+<!-- Inertia pages receive a named form's errors under its name (for example, `errors.login.email`). Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
+Inertia 페이지는 이름이 지정된 폼의 오류를 해당 이름 아래에서 받습니다(예: `errors.login.email`). `<Form>`에 `errorBag`을 전달하면 `errors` 렌더 프롭의 범위가 자동으로 해당 폼으로 제한됩니다:
 
 ```tsx
 import { Form } from "@inertiajs/react";
@@ -484,8 +492,8 @@ MiniJinja 템플릿에서는 `error`에 폼 이름을 전달해 해당 폼의 �
 <!-- #### Scoping handler errors -->
 #### Scoping handler errors
 
-<!-- Errors that your handler returns after validation, such as with [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates: -->
-[`invalid!`](#adding-errors-after-validation)처럼 검증 후 핸들러가 반환하는 오류도 자동으로 같은 이름의 폼에 속합니다. 예를 들어 다음 핸들러는 `Valid<Login>`을 받으므로 `auth.attempt`가 잘못된 자격 증명을 거부하면 Inertia에서는 `errors.login.email`, MiniJinja에서는 `error("email", form="login")`에 오류가 나타납니다.
+<!-- Errors that your handler returns after validation, including those from [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates: -->
+[`invalid!`](#adding-errors-after-validation)에서 발생한 오류를 포함하여 핸들러가 유효성 검사 후 반환하는 오류는 자동으로 동일한 이름의 폼에 속하게 됩니다. 예를 들어, 이 핸들러는 `Valid<Login>`을 받으므로 `auth.attempt`이 잘못된 자격 증명을 거부하면 Inertia 페이지에서는 `errors.login.email` 아래에, MiniJinja 템플릿에서는 `error("email", form="login")` 아래에 오류가 표시됩니다:
 
 ```rust
 use laravel::auth::Auth;
@@ -501,8 +509,8 @@ pub async fn login(
 }
 ```
 
-<!-- When several forms on a page submit the same input type, such as a reply form under each comment, name each form with a hidden `_form` field instead, as in `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name. -->
-댓글마다 있는 답글 폼처럼 같은 입력 타입을 사용하는 여러 폼이 있다면 `<input type="hidden" name="_form" value="reply-7">`처럼 숨겨진 `_form` 필드로 이름을 지정합니다. 타입에도 이름이 있고 요청이 `_form`을 보내면 Laravel은 `_form`의 이름을 사용합니다.
+<!-- When several forms on a page submit the same input type (like a reply form under each comment), name each form with a hidden `_form` field instead: `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name. -->
+페이지의 여러 폼이 동일한 입력 타입을 제출하는 경우(각 댓글 아래의 답글 폼 등), 대신 숨겨진 `_form` 필드로 각 폼의 이름을 지정하세요: `<input type="hidden" name="_form" value="reply-7">`. 이름이 지정된 타입에 대해 요청이 `_form` 필드를 보내면 Laravel은 `_form` 필드의 이름을 사용합니다.
 
 <a name="request-hooks"></a>
 <!-- ## Authorization and rules from the request -->
@@ -600,14 +608,14 @@ async fn authorize(request: &Request) -> laravel::Result<bool> {
 ```
 
 <!-- You may skip writing `authorize` for the two most common answers: -->
-가장 흔한 두 가지 경우에는 `authorize`를 직접 작성하지 않아도 됩니다.
+가장 일반적인 두 가지 경우에는 `authorize` 작성을 생략할 수 있습니다:
 
 <!--
-- `#[validate(anyone)]` lets anyone submit the form, such as a contact form or a login form.
-- `#[validate(authenticated)]` lets any logged-in user submit it, such as a change-password form. A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
+- `#[validate(anyone)]` lets anyone submit the form (for example, a contact or login form).
+- `#[validate(authenticated)]` lets any logged-in user submit it (like a change-password form). A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
 -->
-- `#[validate(anyone)]`은 문의 폼이나 로그인 폼처럼 누구나 제출하도록 허용합니다.
-- `#[validate(authenticated)]`는 비밀번호 변경 폼처럼 로그인한 사용자 누구나 제출하도록 허용합니다. 게스트는 [`Authenticate`](authentication.md#redirecting-guests) 미들웨어와 같은 응답을 받으며 로그인 페이지로 리다이렉트되거나 JSON 요청에서는 `401`을 받습니다.
+- `#[validate(anyone)]`은 누구나 폼을 제출할 수 있게 합니다(예: 문의 폼이나 로그인 폼).
+- `#[validate(authenticated)]`은 로그인한 사용자라면 누구나 폼을 제출할 수 있게 합니다(예: 비밀번호 변경 폼). 비로그인 사용자는 [`Authenticate`](authentication.md#redirecting-guests) 미들웨어와 동일한 응답을 받습니다. 즉, 로그인 페이지로 리디렉션되거나 JSON을 기대하는 요청의 경우 `401`을 받습니다.
 
 ```rust
 #[laravel::input]
@@ -656,8 +664,8 @@ pub struct UpdatePost {
 }
 ```
 
-<!-- On a route such as `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, such as a `403` with its message. For a method without a record, leave out the arguments, as in `authorize(PostPolicy::create)`. To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
-`PUT /posts/{post}` 같은 라우트에서 Laravel은 게시물을 찾아 현재 사용자에 대해 `PostPolicy::update`를 확인합니다. 거부 시 메시지가 있는 `403` 같은 폴리시 응답을 받습니다. 레코드가 없는 메서드는 `authorize(PostPolicy::create)`처럼 인수를 생략합니다. 자세한 내용은 [authorizing a form](authorization.md#authorizing-a-form)을 참고하세요.
+<!-- On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
+`PUT /posts/{post}`과 같은 라우트에서 Laravel은 게시물을 찾고 현재 사용자에 대해 `PostPolicy::update`을 확인합니다. 거부되면 정책의 응답을 받으며, 일반적으로 해당 메시지가 포함된 `403`입니다. 레코드가 없는 메서드의 경우 인수를 생략하세요(`authorize(PostPolicy::create)`). 자세한 내용은 인가 가이드의 [authorizing a form](authorization.md#authorizing-a-form) 섹션을 참조하세요.
 
 <a name="adding-rules-from-the-request"></a>
 <!-- ### Adding rules from the request -->
@@ -819,8 +827,8 @@ pub async fn store(Valid(form): Valid<StoreBooking>) -> laravel::Result<Redirect
 }
 ```
 
-<!-- To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal such as `"items.0.quantity"` or a string expression such as `format!("items.{index}.quantity")`. To give a field several messages, pass a list: -->
-`invalid!`로 중첩 필드 오류를 추가하려면 `"items.0.quantity"` 같은 문자열 리터럴이나 `format!("items.{index}.quantity")` 같은 문자열 표현식으로 점 경로를 작성합니다. 필드에 여러 메시지를 지정하려면 목록을 전달합니다.
+<!-- To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal (`"items.0.quantity"`) or a string expression (`format!("items.{index}.quantity")`). To give a field several messages, pass a list: -->
+`invalid!`으로 중첩 필드에 오류를 추가하려면 필드 경로를 "점" 표기법으로 작성하세요. 따옴표로 감싼 리터럴(`"items.0.quantity"`)이나 문자열 표현식(`format!("items.{index}.quantity")`)을 사용할 수 있습니다. 필드에 여러 메시지를 지정하려면 목록을 전달하세요:
 
 ```rust
 invalid!(
@@ -865,8 +873,8 @@ pub async fn store(Valid(order): Valid<StoreOrder>) -> laravel::Result<Redirect>
 }
 ```
 
-<!-- To send the user somewhere other than back to the form, such as to their cart, redirect with the errors yourself: -->
-폼 대신 장바구니 같은 다른 곳으로 보내려면 오류를 담아 직접 리다이렉트합니다.
+<!-- To send the user somewhere other than back to the form (for example, to their cart), redirect with the errors yourself: -->
+사용자를 폼으로 돌려보내는 대신 다른 곳(예: 장바구니)으로 보내려면 오류를 포함하여 직접 리디렉션하세요:
 
 ```rust
 return Ok(redirect!(cart::show).with_errors(errors));
@@ -957,11 +965,11 @@ pub async fn import(Authenticated(user): Authenticated<User>) -> laravel::Result
 <!-- ## Filters that ignore bad values -->
 ## Filters that ignore bad values
 
-<!-- A list page often reads its filters from the query string, as in `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list. -->
-목록 페이지는 `/issues?priority=high&assignee=7`처럼 쿼리 문자열에서 필터를 읽는 경우가 많습니다. 사용자가 URL을 북마크하고 공유하므로 더는 유효하지 않은 필터 값이 들어올 수 있습니다. 북마크로 열면 오류를 표시할 이전 폼 페이지가 없어 뒤로 리다이렉트해도 도움이 되지 않습니다. 잘못된 필터를 빼고 목록을 보여 주는 편이 낫습니다.
+<!-- A list page often reads its filters from the query string, like `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list. -->
+목록 페이지는 흔히 `/issues?priority=high&assignee=7`과 같이 쿼리 문자열에서 필터를 읽습니다. 사용자는 이러한 URL을 북마크에 추가하고 공유하므로, 더 이상 유효하지 않은 값이 필터로 전달될 수 있습니다. 북마크를 연 사용자에게는 오류를 표시할 폼이 있는 이전 페이지가 없으므로, 뒤로 리디렉션해도 도움이 되지 않습니다. 잘못된 필터를 제외하고 목록을 표시하는 편이 낫습니다.
 
-<!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (such as an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
-필터 구조체에 `#[laravel::query]`를 붙이고 `Query<T>`로 추출합니다. 대체값(`Option<T>`, `#[default]`, `#[default = value]`)이 있는 필드는 관대하게 처리합니다. 파라미터가 비거나 디코딩되지 않거나(알 수 없는 열거형 값 또는 `i64`의 `assignee=abc`) `#[validate(..)]` 규칙을 실패하면 해당 필드만 버리고 대체값을 쓰며 나머지는 유지합니다.
+<!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (for example, an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
+필터 구조체에 `#[laravel::query]`를 지정하고 `Query<T>`로 추출하세요. 대체 값(`Option<T>`, `#[default]` 또는 `#[default = value]`)이 있는 모든 필드는 잘못된 값을 허용합니다. 매개변수가 비어 있거나, 디코딩할 수 없거나(예: 알 수 없는 열거형 값 또는 `i64`에 대한 `assignee=abc`), `#[validate(..)]` 규칙을 통과하지 못하면 Laravel은 해당 필드를 버리고 대체 값을 사용하며 나머지는 그대로 유지합니다:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -1019,8 +1027,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- When you add rules in code instead, such as in a [`rules` function](#adding-rules-from-the-request), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array: -->
-[`rules` function](#adding-rules-from-the-request)처럼 코드에서 규칙을 추가할 때는 같은 이름의 `Rule` 생성자를 사용합니다. `one_of`처럼 여러 값을 받는 규칙에는 배열로 전달합니다.
+<!-- When you add rules in code instead (for example, in a [`rules` function](#adding-rules-from-the-request)), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array: -->
+대신 코드에서 규칙을 추가하는 경우(예: [`rules` function](#adding-rules-from-the-request)에서), 각 규칙에는 같은 이름의 `Rule` 생성자가 있습니다. `one_of`처럼 여러 값을 받는 규칙은 해당 값들을 배열로 받습니다:
 
 ```rust
 rules
@@ -1035,30 +1043,56 @@ rules
 <!-- ### Text and choices -->
 ### Text and choices
 
-| 속성 | 통과하는 값 |
+<!--
+| Attribute | Passes when the value is |
 | --- | --- |
-| `string` | 텍스트. `String` 필드는 이미 이 규칙을 갖습니다 |
-| `min_length(3)` | 3자 이상의 텍스트 |
-| `max_length(255)` | 255자 이하의 텍스트 |
-| `one_of("draft", "published")` | 선택지 중 하나 |
-| `not_one_of("admin", "root")` | 어느 선택지에도 해당하지 않음 |
-| `confirmed` | `password_confirmation` 같은 `<name>_confirmation` 필드와 같음 |
+| `string` | Text. `String` fields have this rule already |
+| `min_length(3)` | Text of at least 3 characters |
+| `max_length(255)` | Text of at most 255 characters |
+| `one_of("draft", "published")` | One of the choices |
+| `not_one_of("admin", "root")` | None of the choices |
+| `confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
+| `same(email)` | The same as another field |
+| `different(username)` | Different from another field |
+| `alpha` | Letters only, from any language (like `José`) |
+| `alpha_num` | Letters from any language, and numbers |
+| `alpha_dash` | Letters from any language, numbers, dashes, and underscores |
+| `ascii` | ASCII characters only. Add it to `alpha_dash` for a username like `jane_doe` |
+| `lowercase` | Already lowercase |
+| `uppercase` | Already uppercase |
+| `starts_with("+1", "+44")` | Starts with one of the prefixes |
+| `ends_with(".jpg", ".png")` | Ends with one of the suffixes |
+| `doesnt_start_with("_")` | Starts with none of the prefixes |
+| `doesnt_end_with(".exe")` | Ends with none of the suffixes |
+| `digits(4)` | Exactly 4 digits |
+| `digits_between(4, 6)` | Between 4 and 6 digits |
+| `min_digits(4)` | At least 4 digits |
+| `max_digits(6)` | At most 6 digits |
+-->
+| 속성 | 값이 다음 조건을 만족하면 통과 |
+| --- | --- |
+| `string` | 텍스트인 경우. `String` 필드에는 이미 이 규칙이 적용되어 있음 |
+| `min_length(3)` | 최소 3자 길이의 텍스트 |
+| `max_length(255)` | 최대 255자의 텍스트 |
+| `one_of("draft", "published")` | 선택 항목 중 하나일 때 |
+| `not_one_of("admin", "root")` | 어떤 선택지에도 해당하지 않음 |
+| `confirmed` | `<name>_confirmation` 필드와 같음(예: `password_confirmation`) |
 | `same(email)` | 다른 필드와 같음 |
 | `different(username)` | 다른 필드와 다름 |
-| `alpha` | `José`처럼 모든 언어의 문자만 포함 |
-| `alpha_num` | 모든 언어의 문자와 숫자 |
-| `alpha_dash` | 모든 언어의 문자, 숫자, 대시, 밑줄 |
-| `ascii` | ASCII 문자만 포함. `jane_doe` 같은 사용자 이름에는 `alpha_dash`와 함께 사용 |
-| `lowercase` | 이미 소문자 |
-| `uppercase` | 이미 대문자 |
-| `starts_with("+1", "+44")` | 접두사 중 하나로 시작 |
-| `ends_with(".jpg", ".png")` | 접미사 중 하나로 끝남 |
-| `doesnt_start_with("_")` | 어느 접두사로도 시작하지 않음 |
-| `doesnt_end_with(".exe")` | 어느 접미사로도 끝나지 않음 |
-| `digits(4)` | 정확히 4자리 숫자 |
-| `digits_between(4, 6)` | 4~6자리 숫자 |
-| `min_digits(4)` | 4자리 이상 숫자 |
-| `max_digits(6)` | 6자리 이하 숫자 |
+| `alpha` | 언어에 관계없이 문자로만 구성됨(예: `José`) |
+| `alpha_num` | 모든 언어의 문자 및 숫자 |
+| `alpha_dash` | 모든 언어의 문자, 숫자, 대시 및 밑줄 |
+| `ascii` | ASCII 문자만 포함하는 경우. `jane_doe` 같은 사용자 이름에는 `alpha_dash`에 이 규칙을 추가하세요 |
+| `lowercase` | 이미 소문자인 경우 |
+| `uppercase` | 이미 대문자인 경우 |
+| `starts_with("+1", "+44")` | 접두사 중 하나로 시작함 |
+| `ends_with(".jpg", ".png")` | 접미사 중 하나로 끝날 때 |
+| `doesnt_start_with("_")` | 지정된 접두사 중 어느 것으로도 시작하지 않음 |
+| `doesnt_end_with(".exe")` | 지정된 접미사 중 어느 것으로도 끝나지 않음 |
+| `digits(4)` | 정확히 4자리 숫자인 경우 |
+| `digits_between(4, 6)` | 자릿수가 4에서 6 사이 |
+| `min_digits(4)` | 최소 4자리 숫자 |
+| `max_digits(6)` | 최대 6자리 숫자 |
 
 <!-- Lengths count characters, not bytes, and limits are inclusive. -->
 길이는 바이트가 아닌 문자 수이며 경계값을 포함합니다.
@@ -1067,17 +1101,31 @@ rules
 <!-- ### Numbers -->
 ### Numbers
 
-| 속성 | 통과하는 값 |
+<!--
+| Attribute | Passes when the value is |
+| --- | --- |
+| `min_value(1)` | At least 1 |
+| `max_value(100)` | At most 100 |
+| `between(0.0, 5.0)` | From 0 to 5, inclusive |
+| `gt(minimum)` | Greater than another field |
+| `gte(minimum)` | Greater than or equal to another field |
+| `lt(price)` | Less than another field |
+| `lte(price)` | Less than or equal to another field |
+| `decimal(2)` | A number with exactly 2 decimal places |
+| `decimal(2, 4)` | A number with 2 to 4 decimal places |
+| `multiple_of(12)` | A multiple of 12 |
+-->
+| 속성 | 값이 다음 조건을 충족하면 통과 |
 | --- | --- |
 | `min_value(1)` | 1 이상 |
 | `max_value(100)` | 100 이하 |
 | `between(0.0, 5.0)` | 0 이상 5 이하 |
-| `gt(minimum)` | 다른 필드보다 큼 |
-| `gte(minimum)` | 다른 필드 이상 |
+| `gt(minimum)` | 다른 필드보다 클 때 |
+| `gte(minimum)` | 다른 필드의 값보다 크거나 같음 |
 | `lt(price)` | 다른 필드보다 작음 |
-| `lte(price)` | 다른 필드 이하 |
-| `decimal(2)` | 정확히 소수 2자리 숫자 |
-| `decimal(2, 4)` | 소수 2~4자리 숫자 |
+| `lte(price)` | 다른 필드의 값보다 작거나 같음 |
+| `decimal(2)` | 소수 자릿수가 정확히 2인 숫자 |
+| `decimal(2, 4)` | 소수 자릿수가 2~4인 숫자 |
 | `multiple_of(12)` | 12의 배수 |
 
 <!-- These rules compare numbers, not text lengths, and they accept numbers sent as text, such as a form's `"12.50"`. For example, this form accepts an order of 1 to 100 items, and an optional rating from 0 to 5: -->
@@ -1133,24 +1181,41 @@ pub struct StoreProduct {
 <!-- ### Dates and times -->
 ### Dates and times
 
-| 속성 | 통과하는 값 |
+<!--
+| Attribute | Passes when the value is |
 | --- | --- |
-| `date` | `2024-02-29` 같은 실제 달력 날짜 |
-| `datetime` | `2024-02-29T09:30:00Z` 같은 UTC 오프셋 포함 타임스탬프 |
+| `date` | A real calendar date (`2024-02-29`) |
+| `datetime` | A timestamp with a UTC offset (`2024-02-29T09:30:00Z`) |
+| `date_format("%d/%m/%Y")` | Text in one of the formats |
+| `timezone` | A time zone name (for example, `America/Chicago`) |
+| `after(starts_on)` | After another field's date or time |
+| `after_or_equal(starts_on)` | On or after another field's date or time |
+| `before(ends_on)` | Before another field's date or time |
+| `before_or_equal(ends_on)` | On or before another field's date or time |
+| `date_equals(starts_on)` | The same as another field's date or time |
+| `after_today` | A date after today |
+| `today_or_after` | Today or a later date |
+| `before_today` | A date before today |
+| `today_or_before` | Today or an earlier date |
+-->
+| 속성 | 값이 다음 조건을 충족하면 통과 |
+| --- | --- |
+| `date` | 실제 달력에 존재하는 날짜(`2024-02-29`) |
+| `datetime` | UTC 오프셋이 포함된 타임스탬프(`2024-02-29T09:30:00Z`) |
 | `date_format("%d/%m/%Y")` | 형식 중 하나에 맞는 텍스트 |
-| `timezone` | `America/Chicago` 같은 시간대 이름 |
-| `after(starts_on)` | 다른 필드의 날짜나 시간 이후 |
-| `after_or_equal(starts_on)` | 다른 필드의 날짜나 시간과 같거나 이후 |
-| `before(ends_on)` | 다른 필드의 날짜나 시간 이전 |
-| `before_or_equal(ends_on)` | 다른 필드의 날짜나 시간과 같거나 이전 |
-| `date_equals(starts_on)` | 다른 필드의 날짜나 시간과 같음 |
-| `after_today` | 오늘 이후 날짜 |
+| `timezone` | 시간대 이름(예: `America/Chicago`) |
+| `after(starts_on)` | 다른 필드의 날짜 또는 시간보다 이후인 경우 |
+| `after_or_equal(starts_on)` | 다른 필드의 날짜 또는 시간과 같거나 그 이후인 경우 |
+| `before(ends_on)` | 다른 필드의 날짜 또는 시간보다 이전인 경우 |
+| `before_or_equal(ends_on)` | 다른 필드의 날짜 또는 시간과 같거나 그 이전인 경우 |
+| `date_equals(starts_on)` | 다른 필드의 날짜 또는 시간과 같음 |
+| `after_today` | 오늘 이후의 날짜 |
 | `today_or_after` | 오늘 또는 이후 날짜 |
-| `before_today` | 오늘 이전 날짜 |
-| `today_or_before` | 오늘 또는 이전 날짜 |
+| `before_today` | 오늘 이전의 날짜 |
+| `today_or_before` | 오늘 또는 그 이전 날짜 |
 
-<!-- An HTML `<input type="date">` submits a date such as `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date: -->
-HTML `<input type="date">`는 `2024-02-29` 같은 날짜를 제출합니다. 필드를 [`laravel::time::civil::Date`](time.md)로 선언하면 `date` 규칙처럼 실제 달력 날짜인지 검사하며 핸들러는 타입이 있는 날짜를 받습니다.
+<!-- An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date: -->
+HTML `<input type="date">`은 `2024-02-29`과 같은 날짜를 전송합니다. 필드를 [`laravel::time::civil::Date`](time.md)로 선언하면 Laravel은 `date` 규칙과 마찬가지로 값이 실제 달력상의 날짜인지 확인합니다. 그러면 핸들러는 날짜 타입의 값을 받습니다:
 
 ```rust
 use laravel::time::civil::Date;
@@ -1174,8 +1239,8 @@ pub struct StoreBooking {
 <!-- #### Date-times -->
 #### Date-times
 
-<!-- `datetime` requires an RFC 3339 timestamp with seconds and a UTC offset, such as `2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`. A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule such as `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
-`datetime`은 `2024-02-29T09:30:00Z`나 `2024-02-29T09:30:00-05:00`처럼 초와 UTC 오프셋이 있는 RFC 3339 타임스탬프를 요구합니다. [`laravel::time::Timestamp`](time.md) 필드는 `datetime`처럼 이 형식을 직접 검사하며 핸들러에는 해당 시점을 전달합니다. `after` 같은 규칙은 적힌 시계 시간이 아닌 실제 시점을 비교합니다. 뉴욕의 9:30은 UTC의 14:30이므로 `2024-02-29T09:30:00-05:00`은 `2024-02-29T10:00:00Z`보다 뒤입니다.
+<!-- `datetime` requires an RFC 3339 timestamp with seconds and a UTC offset (`2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`). A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule like `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
+`datetime`에는 초와 UTC 오프셋(`2024-02-29T09:30:00Z` 또는 `2024-02-29T09:30:00-05:00`)이 포함된 RFC 3339 타임스탬프가 필요합니다. [`laravel::time::Timestamp`](time.md) 필드는 `datetime` 규칙과 마찬가지로 이 형식을 자체적으로 검사하며, 핸들러는 해당 값이 나타내는 시점을 받습니다. `after`과 같은 규칙이 두 타임스탬프를 비교할 때는 표기된 시각이 아니라 각 타임스탬프가 나타내는 시점을 비교합니다. 예를 들어, 뉴욕의 9:30은 UTC로 14:30이므로 `2024-02-29T09:30:00-05:00`은 `2024-02-29T10:00:00Z`보다 이후입니다:
 
 ```rust
 use laravel::time::Timestamp;
@@ -1189,18 +1254,22 @@ pub struct StoreAppointment {
 }
 ```
 
+<!--
 > [!NOTE]
-> HTML `<input type="datetime-local">`은 오프셋 없는 시간을 보내므로 `datetime`을 통과할 수 없습니다. `date_format("%Y-%m-%dT%H:%M")`으로 검증하고 핸들러에서 시간대를 선택하세요.
+> An HTML `<input type="datetime-local">` submits a time without an offset, so it can't pass `datetime`. Validate it with `date_format("%Y-%m-%dT%H:%M")`, and choose the time zone in your handler.
+-->
+> [!NOTE]
+> HTML `<input type="datetime-local">`은 오프셋 없이 시간을 전송하므로 `datetime`을 통과할 수 없습니다. `date_format("%Y-%m-%dT%H:%M")`으로 유효성을 검사하고 핸들러에서 시간대를 선택하세요.
 
 <a name="date-formats"></a>
 <!-- #### Date formats -->
 #### Date formats
 
-<!-- The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send, such as `2024-02-29`. Sometimes dates arrive in another format, such as a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) such as `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`. -->
-`date`와 `datetime`은 브라우저 날짜 입력과 대부분의 API가 보내는 `2024-02-29` 같은 표준 형식만 받습니다. 텍스트 입력에 생일을 `29/02/2024`로 쓰는 등 다른 형식에는 `date_format`에 `%d/%m/%Y` 같은 [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html)을 지정합니다. 정확히 그 형식의 실제 날짜여야 하므로 `%d/%m/%Y`는 `29/02/2023`과 `1/02/2024`를 모두 거부합니다.
+<!-- The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send (like `2024-02-29`). Sometimes dates arrive in another format, for example a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) like `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`. -->
+`date` 및 `datetime` 규칙은 브라우저의 날짜 입력 요소와 대부분의 API가 전송하는 표준 형식(예: `2024-02-29`)만 허용합니다. 때로는 날짜가 다른 형식으로 전달되기도 합니다. 예를 들어 사용자가 일반 텍스트 입력란에 생일을 `29/02/2024`으로 입력하는 경우입니다. 이러한 필드에는 대신 `date_format`을 사용하고, 예상하는 형식을 `%d/%m/%Y`과 같은 [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html)으로 작성하세요. 텍스트는 정확히 해당 형식으로 된 실제 날짜여야 하므로, `%d/%m/%Y`은 `29/02/2023`과 `1/02/2024`을 모두 거부합니다.
 
 <!-- Since the text isn't in a standard format, declare the field as a `String`, and parse it into a date after validation: -->
-표준 형식의 텍스트가 아니므로 필드를 `String`으로 선언하고 검증 후 날짜로 파싱합니다.
+텍스트가 표준 형식이 아니므로 필드를 `String`으로 선언하고, 유효성 검사 후 날짜로 파싱하세요:
 
 ```rust
 use laravel::time::civil::Date;
@@ -1222,33 +1291,52 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 }
 ```
 
-<!-- The date comparison rules, such as `after` and `today_or_after`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-`after`, `today_or_after` 같은 날짜 비교 규칙은 표준 형식만 이해합니다. 다른 형식으로 들어온 날짜는 핸들러에서 파싱한 후 직접 비교하세요.
+<!-- The date comparison rules (`after`, `today_or_after`, and the rest) only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
+날짜 비교 규칙(`after`, `today_or_after` 등)은 표준 형식만 인식합니다. 따라서 다른 형식으로 전달된 날짜를 비교하려면 핸들러에서 파싱하고 그곳에서 비교하세요.
 
 <a name="formats"></a>
 <!-- ### Formats -->
 ### Formats
 
-| 속성 | 통과하는 값 |
+<!--
+| Attribute | Passes when the value is |
+| --- | --- |
+| `email` | An email address |
+| `url` | An `http` or `https` URL |
+| `url("https", "wss")` | A URL with one of the schemes |
+| `uuid` | A UUID in its hyphenated form |
+| `uuid(7)` | A UUID of version 7 |
+| `ulid` | A ULID |
+| `ip` | An IPv4 or IPv6 address |
+| `ipv4` | An IPv4 address |
+| `ipv6` | An IPv6 address |
+| `mac_address` | A MAC address |
+| `hex_color` | A color like `#1e90ff` |
+| `json` | JSON text |
+| `base64` | Padded Base64 text |
+| `regex(r"\A[A-Z]{3}\z")` | Text that matches the pattern |
+| `not_regex(r"(?i)admin")` | Text that doesn't match the pattern |
+-->
+| 속성 | 값이 다음 조건을 충족하면 통과 |
 | --- | --- |
 | `email` | 이메일 주소 |
 | `url` | `http` 또는 `https` URL |
-| `url("https", "wss")` | 지정한 스킴 중 하나의 URL |
-| `uuid` | 하이픈으로 구분한 UUID |
-| `uuid(7)` | 버전 7 UUID |
-| `ulid` | ULID |
+| `url("https", "wss")` | 지정된 스킴 중 하나를 사용하는 URL |
+| `uuid` | 하이픈으로 구분된 형식의 UUID |
+| `uuid(7)` | 버전 7의 UUID |
+| `ulid` | ULID인 경우 |
 | `ip` | IPv4 또는 IPv6 주소 |
 | `ipv4` | IPv4 주소 |
 | `ipv6` | IPv6 주소 |
 | `mac_address` | MAC 주소 |
-| `hex_color` | `#1e90ff` 같은 색상 |
+| `hex_color` | `#1e90ff`와 같은 색상 |
 | `json` | JSON 텍스트 |
-| `base64` | 패딩이 있는 Base64 텍스트 |
+| `base64` | 패딩이 포함된 Base64 텍스트 |
 | `regex(r"\A[A-Z]{3}\z")` | 패턴과 일치하는 텍스트 |
 | `not_regex(r"(?i)admin")` | 패턴과 일치하지 않는 텍스트 |
 
 <!-- For example, this form checks a contact's email address, an optional website, and a callback URL that must use HTTPS: -->
-예를 들어 다음 폼은 연락처 이메일, 선택적 웹사이트, HTTPS가 필수인 콜백 URL을 검사합니다.
+예를 들어, 이 폼은 연락처의 이메일 주소, 선택 사항인 웹사이트, HTTPS를 사용해야 하는 콜백 URL을 검사합니다:
 
 ```rust
 #[laravel::input]
@@ -1277,8 +1365,8 @@ pub struct StoreDevice {
 }
 ```
 
-<!-- Use the rules on `String` fields, or to require a UUID version, as in `uuid(7)`. -->
-규칙은 `String` 필드나 `uuid(7)`처럼 UUID 버전을 제한할 때 사용합니다.
+<!-- Use the rules on `String` fields, or to require a UUID version (`uuid(7)`). -->
+`String` 필드에 규칙을 사용하거나, 특정 UUID 버전을 요구하는 데 규칙을 사용하세요(`uuid(7)`).
 
 <a name="regular-expressions"></a>
 <!-- #### Regular expressions -->
@@ -1302,21 +1390,32 @@ Rust 정규식 문법은 전후방 탐색이나 역참조를 지원하지 않습
 <!-- ### Presence and acceptance -->
 ### Presence and acceptance
 
-| 속성 | 통과하는 값 |
+<!--
+| Attribute | Passes when the field is |
 | --- | --- |
-| `required` | 존재하고 비어 있지 않음. `0`, `false`는 통과 |
-| `filled` | 존재한다면 비어 있지 않음 |
-| `present` | 비어 있어도 존재 |
-| `missing` | 존재하지 않음. `null`도 실패 |
-| `prohibited` | 존재하지 않거나 비어 있음 |
+| `required` | Present and not empty. `0` and `false` pass |
+| `filled` | Not empty, if it's present |
+| `present` | Present, even if empty |
+| `missing` | Absent. Even a `null` fails |
+| `prohibited` | Absent or empty |
+| `accepted` | `"yes"`, `"on"`, `"1"`, `1`, `true`, or `"true"` |
+| `declined` | `"no"`, `"off"`, `"0"`, `0`, `false`, or `"false"` |
+-->
+| 속성 | 필드가 통과하는 조건 |
+| --- | --- |
+| `required` | 존재하고 비어 있지 않음. `0` 및 `false`는 통과함 |
+| `filled` | 존재하는 경우 비어 있지 않음 |
+| `present` | 비어 있더라도 존재함 |
+| `missing` | 존재하지 않을 때. `null`조차도 실패 |
+| `prohibited` | 없거나 비어 있음 |
 | `accepted` | `"yes"`, `"on"`, `"1"`, `1`, `true` 또는 `"true"` |
 | `declined` | `"no"`, `"off"`, `"0"`, `0`, `false` 또는 `"false"` |
 
 <!-- An empty value is `null`, blank text, or an empty list. Unlike other rules, these rules check fields that are missing or empty. When one of them fails, Laravel skips the field's later rules. The one rule that doesn't do this is `prohibited`. If a field the user shouldn't have sent is also malformed, the user sees both errors. To learn more about rules that only apply when another field has a certain value, such as `required_if`, check out [conditional rules](#conditional-rules). -->
-빈 값은 `null`, 빈 텍스트, 빈 목록입니다. 다른 규칙과 달리 이 규칙은 누락되거나 빈 필드도 검사하며 실패하면 이후 규칙을 건너뜁니다. 예외는 `prohibited`로, 전송하면 안 되는 필드의 형식도 잘못됐다면 두 오류를 모두 표시합니다. `required_if`처럼 다른 필드 값에 따라 적용되는 규칙은 [conditional rules](#conditional-rules)를 참고하세요.
+빈 값은 `null`, 빈 텍스트 또는 빈 목록입니다. 다른 규칙과 달리 이 규칙들은 누락되거나 비어 있는 필드를 검사합니다. 이 중 하나가 실패하면 Laravel은 해당 필드의 후속 규칙을 건너뜁니다. 이렇게 동작하지 않는 유일한 규칙은 `prohibited`입니다. 사용자가 보내지 말았어야 하는 필드의 형식까지 잘못된 경우, 사용자에게 두 오류가 모두 표시됩니다. `required_if`처럼 다른 필드가 특정 값을 가질 때만 적용되는 규칙에 대해 자세히 알아보려면 [conditional rules](#conditional-rules)을 참고하세요.
 
-<!-- Use `accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-약관 동의처럼 반드시 체크해야 하는 체크박스에는 `accepted`를 사용합니다. 브라우저는 체크하지 않은 항목을 보내지 않으므로 선택적 체크박스의 `bool` 필드에는 `#[serde(default)]`를 지정합니다. 없으면 체크하지 않은 항목이 "The newsletter field is required."로 실패합니다.
+<!-- Use `accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
+서비스 이용 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `accepted`를 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하세요. 이를 지정하지 않으면 선택하지 않은 체크박스는 "newsletter 필드는 필수입니다."라는 오류로 검증에 실패합니다:
 
 ```rust
 use laravel::hash::Password;
@@ -1338,8 +1437,8 @@ pub struct Register {
 <!-- ### Database records -->
 ### Database records
 
-<!-- `unique` checks that no row of a table already has the submitted value, such as an email address that's already taken. `exists` checks that some row of a table has the submitted value, such as the ID of a category the user picked. Pass each rule the column of the [model](models.md) to check: -->
-`unique`는 이미 사용 중인 이메일처럼 제출한 값이 테이블에 없는지 검사합니다. `exists`는 선택한 카테고리 ID처럼 해당 값이 어떤 행에 존재하는지 검사합니다. 각 규칙에는 검사할 [model](models.md) 컬럼을 전달합니다.
+<!-- `unique` checks that no row of a table already has the submitted value (for example, an email address that's already taken). `exists` checks that some row of a table has the submitted value (like the ID of a category the user picked). Pass each rule the column of the [model](models.md) to check: -->
+`unique`는 테이블의 어떤 행에도 제출된 값이 이미 존재하지 않는지 확인합니다(예: 이미 사용 중인 이메일 주소). `exists`는 테이블의 어떤 행에 제출된 값이 존재하는지 확인합니다(예: 사용자가 선택한 카테고리의 ID). 각 규칙에 검사할 [model](models.md)의 열을 전달하세요:
 
 ```rust
 use crate::models::{Category, Post, Tag};
@@ -1356,13 +1455,13 @@ pub struct StorePost {
 ```
 
 <!-- The rules query the model's table on the model's [database connection](database.md). The field's type must match the column's type, so a `String` field with `exists(Category::id)` doesn't compile. -->
-규칙은 모델의 [database connection](database.md)에서 테이블을 조회합니다. 필드와 컬럼의 타입은 같아야 하므로 `String` 필드의 `exists(Category::id)`는 컴파일되지 않습니다.
+이 규칙들은 모델의 [database connection](database.md)에서 모델의 테이블을 조회합니다. 필드 타입은 열 타입과 일치해야 하므로, `exists(Category::id)`가 지정된 `String` 필드는 컴파일되지 않습니다.
 
-<!-- For a table without a model, pass the table's name and then the column's name, as in `exists("categories", "id")`. Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection. -->
-모델이 없는 테이블에는 `exists("categories", "id")`처럼 테이블 이름 다음에 컬럼 이름을 전달합니다. 컬럼을 생략하면 Rust 필드 이름을 쓰므로 `slug`의 `unique("posts")`는 `posts.slug`를 검사합니다. 테이블 이름을 사용하면 항상 기본 연결을 조회합니다.
+<!-- For a table without a model, pass the table's name and then the column's name (`exists("categories", "id")`). Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection. -->
+모델이 없는 테이블의 경우 테이블 이름과 열 이름을 차례로 전달하세요(`exists("categories", "id")`). 열 이름이 없으면 규칙은 필드의 Rust 이름을 사용하므로, `slug`에 지정한 `unique("posts")`는 `posts.slug`를 검사합니다. 테이블 이름을 사용하면 항상 기본 연결로 조회합니다.
 
 <!-- Each rule checks one value. To check each ID in a list, use `each(exists(..))`. That runs one query per item, so limit the list with `max_items` and add `bail`, which stops a list that's too long before any queries run. -->
-각 규칙은 값 하나를 검사합니다. 목록의 각 ID를 검사하려면 `each(exists(..))`를 사용합니다. 항목마다 쿼리 하나를 실행하므로 `max_items`로 길이를 제한하고 쿼리 전에 너무 긴 목록을 중단하도록 `bail`을 추가하세요.
+각 규칙은 하나의 값을 검사합니다. 목록의 각 ID를 검사하려면 `each(exists(..))`를 사용하세요. 이 경우 항목마다 쿼리를 하나씩 실행하므로, `max_items`로 목록의 길이를 제한하고 `bail`를 추가하세요. 그러면 목록이 너무 길 경우 쿼리를 실행하기 전에 검사를 중단합니다.
 
 <!-- The comparison follows the column's collation. A MySQL column with a case-insensitive collation finds `Taylor@example.com` when the row has `taylor@example.com`, while PostgreSQL and SQLite compare text exactly. For fields like email addresses, add `#[transform(lowercase)]` to normalize the value before validation and storage, as [Transforming input fields](#transforming-input-fields) describes. -->
 비교는 컬럼의 정렬 규칙을 따릅니다. 대소문자를 구분하지 않는 MySQL 컬럼은 `taylor@example.com` 행에서 `Taylor@example.com`을 찾지만 PostgreSQL과 SQLite는 텍스트를 정확히 비교합니다. 이메일 같은 필드에는 [Transforming input fields](#transforming-input-fields)처럼 `#[transform(lowercase)]`를 추가해 검증·저장 전에 정규화합니다.
@@ -1419,8 +1518,8 @@ pub async fn update(
 <!-- #### Filtering rows -->
 #### Filtering rows
 
-<!-- Sometimes only some rows should count, such as categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived: -->
-보관 처리되지 않은 카테고리처럼 일부 행만 고려해야 할 때가 있습니다. `filter`는 `unique`나 `exists`를 [query builder condition](queries.md#conditions)에 맞는 행으로 제한합니다. 예를 들어 다음 규칙은 보관되지 않은 카테고리만 받습니다.
+<!-- Sometimes only some rows should count, like categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived: -->
+보관 처리되지 않은 카테고리처럼 일부 행만 검사 대상에 포함해야 할 때가 있습니다. `filter`는 `unique` 또는 `exists` 규칙의 대상을 [query builder condition](queries.md#conditions)를 충족하는 행으로 제한합니다. 예를 들어, 이 규칙은 보관 처리되지 않은 카테고리만 허용합니다:
 
 ```rust
 use crate::models::Category;
@@ -1432,11 +1531,11 @@ pub struct StorePost {
 }
 ```
 
-<!-- Combine conditions with `&`, `|`, and `!`, as in `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`, as in `exists("categories", "id", filter = col("archived_at").is_null())`. -->
-`filter = Category::active.eq(true) & !Category::hidden.eq(true)`처럼 `&`, `|`, `!`로 조건을 결합합니다. 테이블 이름을 사용할 때는 `exists("categories", "id", filter = col("archived_at").is_null())`처럼 `laravel::db::col`로 조건을 작성합니다.
+<!-- Combine conditions with `&`, `|`, and `!`, for example `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`: `exists("categories", "id", filter = col("archived_at").is_null())`. -->
+`&`, `|`, `!`로 조건을 조합하세요. 예를 들면 `filter = Category::active.eq(true) & !Category::hidden.eq(true)`입니다. 테이블 이름을 사용할 때는 `laravel::db::col`로 조건을 작성하세요: `exists("categories", "id", filter = col("archived_at").is_null())`.
 
 <!-- On a route that uses [route model binding](models.md#route-model-binding), such as `POST /projects/{project}/issues`, a filter often needs the bound model. Here, an issue's labels must belong to the project in the URL. To compare a column with that project's key, write `route::<Project>("project")` in the condition. The rule finds the project that `{project}` names and compares the column with its key: -->
-`POST /projects/{project}/issues`처럼 [route model binding](models.md#route-model-binding)을 사용하는 라우트에서는 필터가 바인딩된 모델을 필요로 하는 경우가 많습니다. 여기서는 이슈 레이블이 URL의 프로젝트에 속해야 합니다. 컬럼을 프로젝트 키와 비교하려면 조건에 `route::<Project>("project")`를 작성합니다. 규칙은 `{project}`가 가리키는 프로젝트를 찾아 그 키와 컬럼을 비교합니다.
+`POST /projects/{project}/issues`처럼 [route model binding](models.md#route-model-binding)을 사용하는 라우트에서는 필터에 바인딩된 모델이 필요한 경우가 많습니다. 여기서는 이슈의 레이블이 URL에 있는 프로젝트에 속해야 합니다. 열을 해당 프로젝트의 키와 비교하려면 조건에 `route::<Project>("project")`를 작성하세요. 이 규칙은 `{project}`가 지정하는 프로젝트를 찾아 열을 해당 프로젝트의 키와 비교합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -1504,8 +1603,8 @@ impl ValidatesRequest for StoreInvitation {
 }
 ```
 
-<!-- `Rule::unique` and `Rule::exists` return builders so you may chain options such as `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array: -->
-`Rule::unique`와 `Rule::exists`는 빌더를 반환하므로 `ignore`, `filter` 같은 옵션을 연결할 수 있습니다. 빌더는 다른 규칙과 타입이 다르므로 배열 대신 튜플로 결합합니다.
+<!-- `Rule::unique` and `Rule::exists` return builders so you may chain options like `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array: -->
+`Rule::unique`와 `Rule::exists`은 빌더를 반환하므로 `ignore`와 `filter` 같은 옵션을 체이닝할 수 있습니다. 빌더는 다른 규칙과 타입이 다르므로 배열 대신 튜플에서 다른 규칙과 결합하세요:
 
 ```rust
 rules.field(
@@ -1521,8 +1620,8 @@ rules.field(
 <!-- ### Passwords -->
 ### Passwords
 
-<!-- When users choose a new password, such as on your registration and password reset forms, you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules: -->
-가입·비밀번호 재설정처럼 새 비밀번호를 고르는 폼에는 보통 같은 복잡도 조건을 적용합니다. `password` 규칙은 애플리케이션의 기본 비밀번호 규칙으로 필드를 검증합니다.
+<!-- When users choose a new password (on your registration and password reset forms, for example), you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules: -->
+사용자가 새 비밀번호를 선택할 때(예를 들어 회원 가입 및 비밀번호 재설정 폼에서), 일반적으로 모든 폼에 동일한 복잡도 요구 사항을 적용하고 싶을 것입니다. `password` 규칙은 애플리케이션의 기본 비밀번호 규칙에 따라 필드를 검증합니다:
 
 ```rust
 use laravel::hash::Password;
@@ -1548,17 +1647,27 @@ Application::configure()
     })
 ```
 
+<!--
+| Method | Requires |
+| --- | --- |
+| `PasswordRule::min(8)` | At least 8 characters |
+| `max(64)` | At most 64 characters |
+| `letters()` | At least one letter |
+| `mixed_case()` | At least one uppercase and one lowercase letter |
+| `numbers()` | At least one number |
+| `symbols()` | At least one symbol, such as punctuation or a space |
+-->
 | 메서드 | 요구 사항 |
 | --- | --- |
-| `PasswordRule::min(8)` | 8자 이상 |
-| `max(64)` | 64자 이하 |
-| `letters()` | 문자 하나 이상 |
+| `PasswordRule::min(8)` | 최소 8자 |
+| `max(64)` | 최대 64자 |
+| `letters()` | 최소 한 개의 영문자 |
 | `mixed_case()` | 대문자와 소문자 각각 하나 이상 |
-| `numbers()` | 숫자 하나 이상 |
-| `symbols()` | 문장 부호나 공백 같은 기호 하나 이상 |
+| `numbers()` | 숫자 최소 1개 |
+| `symbols()` | 문장 부호나 공백 같은 기호가 하나 이상 포함되어야 함 |
 
-<!-- If a specific form needs different requirements than your application defaults, such as an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule: -->
-관리자 비밀번호에 12자와 기호를 요구하는 등 특정 폼의 조건이 기본값과 달라야 한다면 `password` 규칙에 옵션을 직접 전달합니다.
+<!-- If a specific form needs different requirements than your application defaults, for example an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule: -->
+특정 폼에 애플리케이션 기본값과 다른 요구 사항이 필요한 경우, 예를 들어 관리자 비밀번호에 12자와 기호가 필요하다면 해당 옵션을 `password` 규칙에 직접 전달하세요:
 
 ```rust
 #[validate(required, password(min = 12, symbols), confirmed)]
@@ -1622,25 +1731,35 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 ```
 
 <!-- Use `Option<UploadedFile>` for an optional file. For an `<input type="file" multiple>` named `photos[]`, use `Vec<UploadedFile>`, and the rules check every file. `min_items` and `max_items` limit how many files the list holds. -->
-선택적 파일에는 `Option<UploadedFile>`을 사용합니다. 이름이 `photos[]`인 `<input type="file" multiple>`에는 `Vec<UploadedFile>`을 사용하면 각 파일을 검증합니다. `min_items`, `max_items`는 파일 수를 제한합니다.
+선택적 파일에는 `Option<UploadedFile>`를 사용하세요. 이름이 `photos[]`인 `<input type="file" multiple>`에는 `Vec<UploadedFile>`를 사용하면 규칙이 모든 파일을 검사합니다. `min_items`와 `max_items`는 목록에 포함할 수 있는 파일 수를 제한합니다.
 
-| 속성 | 통과하는 필드 |
+<!--
+| Attribute | Passes when the field is |
 | --- | --- |
-| `file` | 업로드한 파일 |
-| `image` | JPEG, PNG, GIF, BMP 또는 WebP 이미지 |
-| `mimes("pdf", "video/*")` | `pdf` 같은 확장자 또는 모든 비디오를 나타내는 `video/*` 같은 MIME 타입으로 지정한 형식의 파일 |
-| `extensions("csv")` | 파일 이름이 지정한 확장자 중 하나로 끝남 |
-| `min_kilobytes(10)` | 10킬로바이트 이상 파일 |
-| `max_kilobytes(2048)` | 2,048킬로바이트 이하 파일 |
+| `file` | An uploaded file |
+| `image` | A JPEG, PNG, GIF, BMP, or WebP image |
+| `mimes("pdf", "video/*")` | A file of one of these types, named by extension (`pdf`) or by MIME type (`video/*` for any video) |
+| `extensions("csv")` | A file whose name has one of these extensions |
+| `min_kilobytes(10)` | A file of at least 10 kilobytes |
+| `max_kilobytes(2048)` | A file of at most 2,048 kilobytes |
+-->
+| 속성 | 필드가 통과하는 조건 |
+| --- | --- |
+| `file` | 업로드된 파일인 경우 |
+| `image` | JPEG, PNG, GIF, BMP 또는 WebP 이미지인 경우 |
+| `mimes("pdf", "video/*")` | 확장자(`pdf`) 또는 MIME 유형(모든 동영상은 `video/*`)으로 지정한 유형 중 하나에 해당하는 파일 |
+| `extensions("csv")` | 파일 이름의 확장자가 지정된 확장자 중 하나인 파일 |
+| `min_kilobytes(10)` | 크기가 최소 10킬로바이트인 파일 |
+| `max_kilobytes(2048)` | 크기가 최대 2,048킬로바이트인 파일 |
 
 <!-- `image` and `mimes` check the file's contents, not the name the user gave it, so a renamed text file fails `image`. SVG fails `image`, because an SVG can carry scripts. -->
-`image`와 `mimes`는 사용자 지정 이름이 아닌 파일 내용을 검사하므로 이름만 바꾼 텍스트 파일은 `image`에 실패합니다. SVG는 스크립트를 포함할 수 있어 `image`에 실패합니다.
+`image` 및 `mimes`은 사용자가 지정한 이름이 아니라 파일의 내용을 검사하므로, 이름을 바꾼 텍스트 파일은 `image` 검사를 통과하지 못합니다. SVG는 스크립트를 포함할 수 있으므로 `image` 검사를 통과하지 못합니다.
 
-<!-- A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name, such as `.csv`, so it can't tell whether a file named `contacts.csv` really is a CSV. -->
-CSV 같은 텍스트 형식은 내용만으로 식별할 표식이 없어 `mimes("csv")`는 모든 CSV를 거부합니다. 대신 `extensions`를 사용하세요. 다만 `.csv` 같은 파일명 끝부분만 확인하므로 `contacts.csv`가 실제 CSV인지는 알 수 없습니다.
+<!-- A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name (like `.csv`), so it can't tell whether a file named `contacts.csv` really is a CSV. -->
+CSV와 같은 텍스트 형식은 내용에 해당 형식을 식별할 수 있는 정보가 없으므로, `mimes("csv")`은 모든 CSV 파일을 거부합니다. 이러한 파일은 대신 `extensions`로 검사하세요. 이는 파일 이름의 끝부분(예: `.csv`)만 확인하므로, 이름이 `contacts.csv`인 파일이 실제로 CSV인지 판단할 수 없습니다.
 
 <!-- The [`LimitUploads`](middleware.md#body-size) middleware rejects a form that's too large before validation reads it, so set its limit above your largest `max_kilobytes`. -->
-[`LimitUploads`](middleware.md#body-size)는 검증 단계가 읽기 전에 너무 큰 폼을 거부하므로 제한값을 가장 큰 `max_kilobytes`보다 높게 설정하세요.
+[`LimitUploads`](middleware.md#body-size) 미들웨어는 유효성 검사에서 폼을 읽기 전에 너무 큰 폼을 거부하므로, 이 미들웨어의 제한을 가장 큰 `max_kilobytes` 값보다 높게 설정하세요.
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1661,23 +1780,42 @@ pub struct StoreShipment {
 }
 ```
 
-| 속성 | 필수이거나 비어 있어야 하는 조건 |
+<!--
+| Attribute | The field is required, or must be empty |
 | --- | --- |
-| `required_if(delivery, "ship")` | `delivery`가 `ship`이면 필수 |
-| `required_unless(delivery, "pickup")` | `delivery`가 `pickup`이 아니면 필수 |
+| `required_if(delivery, "ship")` | Required when `delivery` is `ship` |
+| `required_unless(delivery, "pickup")` | Required unless `delivery` is `pickup` |
+| `required_with(phone, email)` | Required when any of the fields isn't empty |
+| `required_with_all(phone, email)` | Required when none of the fields is empty |
+| `required_without(phone, email)` | Required when any of the fields is empty |
+| `required_without_all(phone, email)` | Required when all of the fields are empty |
+| `required_if_accepted(terms)` | Required when the field is [accepted](#presence-and-acceptance) |
+| `required_if_declined(terms)` | Required when the field is declined |
+| `prohibited_if(delivery, "pickup")` | Empty when `delivery` is `pickup` |
+| `prohibited_unless(delivery, "ship")` | Empty unless `delivery` is `ship` |
+| `prohibited_if_accepted(terms)` | Empty when the field is accepted |
+| `prohibited_if_declined(terms)` | Empty when the field is declined |
+| `prohibits(phone, email)` | The other fields must be empty when this one isn't |
+| `accepted_if(delivery, "ship")` | Accepted when `delivery` is `ship` |
+| `declined_if(delivery, "ship")` | Declined when `delivery` is `ship` |
+-->
+| 속성 | 필드가 필수이거나 비어 있어야 함 |
+| --- | --- |
+| `required_if(delivery, "ship")` | `delivery`이 `ship`일 때 필수 |
+| `required_unless(delivery, "pickup")` | `delivery`이(가) `pickup`이(가) 아니면 필수 |
 | `required_with(phone, email)` | 필드 중 하나라도 비어 있지 않으면 필수 |
-| `required_with_all(phone, email)` | 모든 필드가 비어 있지 않으면 필수 |
+| `required_with_all(phone, email)` | 모든 필드가 비어 있지 않을 때 필수 |
 | `required_without(phone, email)` | 필드 중 하나라도 비어 있으면 필수 |
-| `required_without_all(phone, email)` | 모든 필드가 비어 있으면 필수 |
-| `required_if_accepted(terms)` | 필드가 [accepted](#presence-and-acceptance)이면 필수 |
-| `required_if_declined(terms)` | 필드가 거절되면 필수 |
-| `prohibited_if(delivery, "pickup")` | `delivery`가 `pickup`이면 비어 있어야 함 |
-| `prohibited_unless(delivery, "ship")` | `delivery`가 `ship`이 아니면 비어 있어야 함 |
+| `required_without_all(phone, email)` | 모든 필드가 비어 있을 때 필수 |
+| `required_if_accepted(terms)` | 필드가 [accepted](#presence-and-acceptance)인 경우 필수 |
+| `required_if_declined(terms)` | 필드가 거부된 경우 필수 |
+| `prohibited_if(delivery, "pickup")` | `delivery`이 `pickup`이면 비어 있어야 함 |
+| `prohibited_unless(delivery, "ship")` | `delivery`이(가) `ship`이(가) 아니면 비어 있어야 함 |
 | `prohibited_if_accepted(terms)` | 필드가 수락되면 비어 있어야 함 |
-| `prohibited_if_declined(terms)` | 필드가 거절되면 비어 있어야 함 |
-| `prohibits(phone, email)` | 이 필드가 비어 있지 않으면 다른 필드는 비어 있어야 함 |
-| `accepted_if(delivery, "ship")` | `delivery`가 `ship`이면 수락되어야 함 |
-| `declined_if(delivery, "ship")` | `delivery`가 `ship`이면 거절되어야 함 |
+| `prohibited_if_declined(terms)` | 필드가 거부된 경우 비어 있어야 함 |
+| `prohibits(phone, email)` | 이 필드가 비어 있지 않으면 다른 필드는 비어 있어야 합니다 |
+| `accepted_if(delivery, "ship")` | `delivery`이 `ship`일 때 허용됨 |
+| `declined_if(delivery, "ship")` | `delivery`이 `ship`일 때 거부됨 |
 
 <!-- To check whether a field was submitted regardless of its value, use `present_if`, `present_unless`, `present_with`, `present_with_all`, `missing_if`, `missing_unless`, `missing_with`, or `missing_with_all`. -->
 값과 관계없이 제출 여부를 확인하려면 `present_if`, `present_unless`, `present_with`, `present_with_all`, `missing_if`, `missing_unless`, `missing_with`, `missing_with_all`을 사용합니다.
@@ -1726,11 +1864,11 @@ pub struct StoreOrder {
 }
 ```
 
-<!-- Rules you add in code, such as in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them, such as `"phoneNumber"`. -->
-[`rules` function](#adding-rules-from-the-request)처럼 코드로 추가한 규칙은 요청 입력에 직접 적용되므로 `"phoneNumber"` 같은 전송된 필드 이름을 사용합니다.
+<!-- Rules you add in code, for example in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them (like `"phoneNumber"`). -->
+코드에서 추가하는 규칙(예: [`rules` function](#adding-rules-from-the-request)에서 추가하는 규칙)은 요청의 입력에 직접 적용되므로, 요청에서 보내는 필드 이름(예: `"phoneNumber"`)을 사용합니다.
 
 <!-- The value a rule compares with must match exactly, so `required_if(country, "US")` doesn't apply when the request sends `"us"`. -->
-비교하는 값은 정확히 같아야 하므로 `required_if(country, "US")`는 `"us"`에 적용되지 않습니다.
+규칙이 비교하는 값은 정확히 일치해야 하므로, 요청에서 `"us"`을 보내면 `required_if(country, "US")`은 적용되지 않습니다.
 
 <!-- Booleans and numbers are more forgiving. HTML forms send every value as text, so a checked checkbox arrives as `"on"` rather than `true`. Laravel accounts for this, so `required_if(enabled, true)` applies whether a JSON client sends `true` or a form sends `"on"`. In the same way, `required_if(count, 2)` matches both `2` and `"2"`. -->
 불리언과 숫자는 더 유연합니다. HTML 폼은 모두 텍스트로 보내므로 체크된 체크박스는 `true` 대신 `"on"`으로 옵니다. Laravel은 이를 고려하므로 `required_if(enabled, true)`는 JSON의 `true`와 폼의 `"on"`에 모두 적용됩니다. 마찬가지로 `required_if(count, 2)`는 `2`와 `"2"` 모두에 일치합니다.
@@ -1739,11 +1877,11 @@ pub struct StoreOrder {
 <!-- ## Nested objects -->
 ## Nested objects
 
-<!-- Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object, as in `{"shipping": {"city": "Chicago"}}`, and an HTML form names the address's fields with brackets, as in `<input name="shipping[city]">`. Laravel reads both into the same shape. -->
-결제의 배송·청구 주소처럼 요청이 관련 필드를 객체로 중첩할 수도 있습니다. JSON은 `{"shipping": {"city": "Chicago"}}`처럼 주소를 객체로 보내고 HTML 폼은 `<input name="shipping[city]">`처럼 대괄호로 지정합니다. Laravel은 둘을 같은 형태로 읽습니다.
+<!-- Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object (`{"shipping": {"city": "Chicago"}}`), and an HTML form names the address's fields with brackets (`<input name="shipping[city]">`). Laravel reads both into the same shape. -->
+요청은 때때로 결제 시의 배송 주소와 청구 주소처럼 관련 필드를 객체 안에 중첩합니다. JSON 클라이언트는 각 주소를 객체(`{"shipping": {"city": "Chicago"}}`)로 보내고, HTML 폼은 대괄호를 사용하여 주소의 필드 이름을 지정합니다(`<input name="shipping[city]">`). Laravel은 둘 다 동일한 형태로 읽어 들입니다.
 
-<!-- To validate a nested object, declare it as its own struct marked `#[laravel::input]`, such as an `Address` struct. A field of that type, such as `shipping: Address`, then checks the nested object with the `Address` struct's rules: -->
-중첩 객체는 `Address`처럼 `#[laravel::input]`이 붙은 별도 구조체로 선언합니다. `shipping: Address` 같은 필드는 `Address`의 규칙으로 중첩 객체를 검증합니다.
+<!-- To validate a nested object, declare it as its own struct marked `#[laravel::input]`, like an `Address` struct. A field of that type (`shipping: Address`) then checks the nested object with the `Address` struct's rules: -->
+중첩 객체의 유효성을 검사하려면 `Address` 구조체처럼 `#[laravel::input]`이 지정된 별도의 구조체로 선언하세요. 그러면 해당 타입의 필드(`shipping: Address`)가 `Address` 구조체의 규칙으로 중첩 객체를 검사합니다:
 
 ```rust
 #[laravel::input]
@@ -1764,14 +1902,14 @@ pub struct Address {
 }
 ```
 
-<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address, such as to be billed at the shipping address. When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
-배송 주소의 도시가 없으면 `shipping.city`에 오류를 보고하므로 올바른 입력 옆에 표시할 수 있습니다. `billing`은 `Option`이라 배송지로 청구하는 경우 등 청구 주소를 생략할 수 있습니다. 청구 주소를 보내면 같은 `Address` 규칙으로 검사합니다.
+<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address (for example, to be billed at the shipping address). When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
+배송 주소에 도시가 누락되면 Laravel은 `shipping.city` 키로 오류를 보고하므로, 폼에서 해당 입력 옆에 오류를 표시할 수 있습니다. `billing` 필드는 `Option`이므로 고객은 청구 주소를 생략할 수 있습니다(예: 배송 주소로 청구받으려는 경우). 요청에 청구 주소가 포함되어 있으면 Laravel은 동일한 `Address` 규칙으로 이를 검사합니다.
 
-<!-- Only `StoreOrder` needs to say who may submit the form, such as with `#[validate(anyone)]`. The `Address` struct doesn't, because Laravel only checks it as part of an order. -->
-`#[validate(anyone)]` 같은 제출 권한 선언은 `StoreOrder`에만 필요합니다. `Address`는 주문의 일부로만 검사하므로 필요 없습니다.
+<!-- Only `StoreOrder` needs to say who may submit the form (for example, with `#[validate(anyone)]`). The `Address` struct doesn't, because Laravel only checks it as part of an order. -->
+폼을 제출할 수 있는 사람은 `StoreOrder`에서만 지정하면 됩니다(예: `#[validate(anyone)]` 사용). Laravel은 `Address` 구조체를 주문의 일부로만 검사하므로, 이 구조체에서는 지정할 필요가 없습니다.
 
 <!-- When you accept a nested object as a map instead of a struct, you may restrict its keys with `allowed_keys` and `required_keys`. For example, you might allow a contact's `name` and `email` while rejecting any other keys, and require that the `email` key is always present (even if its value is `null`): -->
-중첩 객체를 구조체 대신 맵으로 받으면 `allowed_keys`, `required_keys`로 키를 제한할 수 있습니다. 예를 들어 연락처의 `name`, `email`만 허용하고 다른 키는 거부하며, `email` 키는 값이 `null`이어도 반드시 존재하도록 할 수 있습니다.
+중첩 객체를 구조체 대신 맵으로 받는 경우, `allowed_keys`과 `required_keys`으로 키를 제한할 수 있습니다. 예를 들어 연락처의 `name`과 `email`만 허용하고 다른 키는 모두 거부하면서, `email` 키가 항상 존재하도록 요구할 수 있습니다(값이 `null`인 경우에도):
 
 ```rust
 use std::collections::HashMap;
@@ -1798,8 +1936,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- Laravel reports a value's errors under its key, such as `titles.fr`. -->
-Laravel은 `titles.fr`처럼 해당 키 아래에 값의 오류를 보고합니다.
+<!-- Laravel reports a value's errors under its key (for example, `titles.fr`). -->
+Laravel은 값의 오류를 해당 키(예: `titles.fr`)로 보고합니다.
 
 <a name="validating-lists"></a>
 <!-- ## Validating lists -->
@@ -1828,17 +1966,27 @@ pub struct OrderItem {
 }
 ```
 
-<!-- Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list, such as `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets, as in `tags[]=rust` or `items[0][quantity]=2`, and JSON clients send arrays. -->
-`each(...)` 밖의 규칙은 목록 자체에 적용되므로 `required`는 빈 목록을 거부합니다. 오류는 세 번째 항목 수량의 `items.2.quantity`, 네 번째 태그의 `tags.3`처럼 위치가 포함된 점 표기법으로 보고합니다. 폼은 `tags[]=rust`, `items[0][quantity]=2`처럼 대괄호를, JSON은 배열을 사용합니다.
+<!-- Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list: `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets (`tags[]=rust` or `items[0][quantity]=2`), and JSON clients send arrays. -->
+`each(...)` 밖의 규칙은 목록 자체에 적용되므로, `required`은 빈 목록을 거부합니다. Laravel은 목록에서 항목의 위치를 포함한 "점" 표기법으로 항목의 오류를 보고합니다. 세 번째 항목의 수량은 `items.2.quantity`로, 네 번째 태그는 `tags.3`로 표시합니다. 폼은 대괄호(`tags[]=rust` 또는 `items[0][quantity]=2`)를 사용하여 목록을 제출하고, JSON 클라이언트는 배열을 전송합니다.
 
-| 속성 | 통과하는 목록 |
+<!--
+| Attribute | Passes when the list |
 | --- | --- |
-| `min_items(1)` | 항목 1개 이상 |
-| `max_items(10)` | 항목 10개 이하 |
-| `distinct` | 중복 항목 없음 |
-| `contains("editor")` | 나열한 모든 값을 포함 |
-| `doesnt_contain("admin")` | 나열한 값을 하나도 포함하지 않음 |
-| `list` | 키가 `0`, `1`, `2` 등의 순서 |
+| `min_items(1)` | Has at least 1 item |
+| `max_items(10)` | Has at most 10 items |
+| `distinct` | Has no duplicate items |
+| `contains("editor")` | Includes every one of the listed values |
+| `doesnt_contain("admin")` | Includes none of the listed values |
+| `list` | Has keys `0`, `1`, `2`, and so on, in order |
+-->
+| 속성 | 목록이 통과하는 조건 |
+| --- | --- |
+| `min_items(1)` | 항목이 최소 1개 있음 |
+| `max_items(10)` | 항목이 최대 10개일 때 |
+| `distinct` | 중복 항목이 없음 |
+| `contains("editor")` | 나열된 값을 모두 포함할 때 |
+| `doesnt_contain("admin")` | 나열된 값을 하나도 포함하지 않음 |
+| `list` | `0`, `1`, `2` 등의 키가 순서대로 있음 |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
 `Option<Vec<T>>`는 누락된 목록을, `Vec<Option<T>>`는 `null` 항목을 허용합니다.
@@ -1862,8 +2010,8 @@ pub struct UpdateRoles {
 <!-- ## Custom messages and labels -->
 ## Custom messages and labels
 
-<!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." To show a different name in the messages, such as "email address" instead of "email", set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
-모든 내장 규칙에는 "The email field is required."처럼 필드 이름을 채운 영어 메시지가 있습니다. "email" 대신 "email address"처럼 표시 이름을 바꾸려면 필드의 `label`을 설정합니다. 규칙 메시지를 바꾸려면 규칙에 `.message(...)`를 바로 연결합니다.
+<!-- Every built-in rule has an English message with the field's name filled in, like "The email field is required." To show a different name in the messages ("email address" instead of "email", for example), set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
+모든 내장 규칙에는 "email 필드는 필수입니다."와 같이 필드 이름이 포함된 영어 메시지가 있습니다. 메시지에 다른 이름을 표시하려면(예를 들어 "email" 대신 "이메일 주소") 필드의 `label`을 설정하세요. 규칙의 메시지를 바꾸려면 규칙에 `.message(...)`을 직접 체이닝하세요:
 
 ```rust
 #[laravel::input]
@@ -1881,10 +2029,10 @@ pub struct StoreUser {
 이제 이메일이 없으면 "Please enter your email address.", 잘못되면 "The email address field must be a valid email address."로 표시됩니다. 레이블은 메시지만 바꾸며 `errors`의 필드 키는 바꾸지 않습니다.
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
-규칙 메시지가 다른 필드를 언급할 때도 그 필드 레이블을 사용합니다. `starts_on`이 "arrival date", `ends_on`이 "departure date"이면 `ends_on`의 `after(starts_on)` 실패 메시지는 "The departure date field must be a date after arrival date."입니다.
+규칙의 메시지에서 다른 필드를 언급할 때는 해당 필드의 레이블도 사용합니다. 예를 들어 `starts_on`의 레이블이 "도착일"이고 `ends_on`의 레이블이 "출발일"이면, `ends_on`의 `after(starts_on)` 규칙은 검증에 실패할 때 "출발일 필드는 도착일 이후의 날짜여야 합니다."라는 메시지를 표시합니다.
 
-<!-- For a list, put rules that check the whole list, such as `distinct`, on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
-목록 전체를 검사하는 `distinct` 같은 규칙은 필드에, 항목 하나를 검사하는 규칙은 `each(...)`에 둡니다. 둘 다 사용자 지정 메시지를 쓸 수 있고 `each(...)`에 `.label(...)`을 연결해 항목 이름을 지정할 수 있습니다.
+<!-- For a list, put rules that check the whole list (like `distinct`) on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
+리스트의 경우, 리스트 전체를 검사하는 규칙(예: `distinct`)은 필드에 지정하세요. 개별 항목을 검사하는 규칙은 `each(...)` 안에 지정하세요. 두 종류의 규칙 모두 사용자 지정 메시지를 설정할 수 있으며, `each(...)`에 `.label(...)`을 체이닝하여 항목의 이름을 지정할 수 있습니다:
 
 ```rust
 #[laravel::input]
@@ -1905,15 +2053,26 @@ pub struct StoreArticle {
 <!-- Messages may use these placeholders: -->
 메시지에서는 다음 플레이스홀더를 사용할 수 있습니다.
 
+<!--
+| Placeholder | Value |
+| --- | --- |
+| `:attribute` | The field's label. Without one, its name in words, so `last_name` reads "last name" |
+| `:Attribute`, `:ATTRIBUTE` | The label with its first letter capitalized, or in capitals |
+| `:min`, `:max`, `:digits` | The rule's limits or digit count |
+| `:other`, `:date` | The label of the field that a rule compares with |
+| `:value`, `:values` | The value or values that a rule compares with |
+| `:format` | The formats of `date_format` |
+| `:index`, `:position` | The list item's index, from 0, or its position, from 1 |
+-->
 | 플레이스홀더 | 값 |
 | --- | --- |
-| `:attribute` | 필드 레이블. 없으면 이름을 단어로 풀어 `last_name`은 "last name" |
-| `:Attribute`, `:ATTRIBUTE` | 첫 글자를 대문자로 또는 전체를 대문자로 쓴 레이블 |
-| `:min`, `:max`, `:digits` | 규칙의 제한값이나 숫자 자릿수 |
-| `:other`, `:date` | 비교 대상 필드의 레이블 |
-| `:value`, `:values` | 비교할 값 하나 또는 여러 값 |
+| `:attribute` | 필드의 레이블. 레이블이 없으면 필드 이름을 단어로 풀어 쓰므로 `last_name`은 "last name"으로 표시됨 |
+| `:Attribute`, `:ATTRIBUTE` | 첫 글자를 대문자로 바꾸거나 전체를 대문자로 바꾼 레이블 |
+| `:min`, `:max`, `:digits` | 규칙의 제한값 또는 자릿수 |
+| `:other`, `:date` | 규칙이 비교 대상으로 사용하는 필드의 레이블 |
+| `:value`, `:values` | 규칙이 비교 대상으로 사용하는 값 또는 값들 |
 | `:format` | `date_format`의 형식 |
-| `:index`, `:position` | 0부터 시작하는 목록 인덱스 또는 1부터 시작하는 위치 |
+| `:index`, `:position` | 0부터 시작하는 목록 항목의 인덱스 또는 1부터 시작하는 위치 |
 
 <!-- A field's type checks its value too, even without a rule. For example, a `u32` field rejects `"two"`, and a `Uuid` field rejects text that isn't a UUID. To replace the message for that check, set `invalid` on the field (or chain `.invalid(...)` onto `each(...)` for list items): -->
 규칙이 없어도 타입이 값을 검사합니다. 예를 들어 `u32`는 `"two"`를, `Uuid`는 UUID가 아닌 텍스트를 거부합니다. 이 검사 메시지를 바꾸려면 필드에 `invalid`를 지정합니다(목록 항목에는 `each(...)`에 `.invalid(...)`를 연결).
@@ -1930,8 +2089,8 @@ pub struct StoreTickets {
 }
 ```
 
-<!-- The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare, such as `required` or `max_length`, keep their own messages. -->
-`invalid`는 필드 타입에 맞지 않는 값의 메시지만 대체합니다. `required`, `max_length` 같은 선언 규칙은 자신의 메시지를 유지합니다.
+<!-- The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare (`required`, `max_length`, and so on) keep their own messages. -->
+`invalid` 메시지는 필드의 타입에 맞지 않는 값에 대한 메시지만 대체합니다. 선언한 규칙(`required`, `max_length` 등)이 실패하면 해당 규칙의 메시지가 그대로 유지됩니다.
 
 <a name="custom-rules"></a>
 <!-- ## Custom rules -->
@@ -1961,25 +2120,25 @@ pub struct StoreArticle {
 }
 ```
 
-<!-- A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code, such as in a [`rules` function](#adding-rules-from-the-request), wrap it with `Rule::custom(Slug)`. -->
-사용자 지정 규칙에는 `Slug`, `my_package::Slug`, `Slug::new().max_length(50)` 같은 Rust 표현식을 쓸 수 있습니다. [`rules` function](#adding-rules-from-the-request) 등 코드에서 추가하려면 `Rule::custom(Slug)`로 감쌉니다.
+<!-- A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code (for example, in a [`rules` function](#adding-rules-from-the-request)), wrap it with `Rule::custom(Slug)`. -->
+사용자 정의 규칙은 `Slug`, `my_package::Slug`, `Slug::new().max_length(50)` 같은 임의의 Rust 표현식입니다. 코드에서 규칙을 추가하려면(예: [`rules` function](#adding-rules-from-the-request)에서) `Rule::custom(Slug)`로 감싸세요.
 
 <!-- `Field` gives the rule what it needs to check: -->
-`Field`는 규칙이 검사할 정보를 제공합니다.
+`Field`는 규칙이 검사에 필요한 정보를 제공합니다:
 
 <!--
 - `value` is the submitted `InputValue`, or `None` when the field is missing. It holds text, numbers, booleans, arrays, objects, and uploaded files alike, so a custom rule may inspect a file with `value.as_file()` or read text with `value.as_str()`.
-- `name` is the field's path, such as `items.7.slug`.
-- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object, as in `get("shipping.country")`.
-- `input` is the whole request's input, for reading a field outside the current object, such as a top-level field from inside a list entry.
+- `name` is the field's path (`items.7.slug`, for example).
+- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object (`get("shipping.country")`).
+- `input` is the whole request's input, for reading a field outside the current object, like a top-level field from inside a list entry.
 -->
-- `value`는 제출된 `InputValue`이며 누락되면 `None`입니다. 텍스트, 숫자, 불리언, 배열, 객체, 업로드 파일을 모두 담으므로 `value.as_file()`로 파일을 검사하거나 `value.as_str()`로 텍스트를 읽을 수 있습니다.
-- `name`은 `items.7.slug` 같은 필드 경로입니다.
-- `get("other")`는 같은 구조체의 다른 필드를 읽으며 미전송 시 `None`입니다. 주소 목록이나 맵의 `get("country")`는 같은 주소의 국가를 읽습니다. 중첩 객체에는 `get("shipping.country")`처럼 점 표기법을 사용합니다.
-- `input`은 전체 요청 입력으로, 목록 항목 안에서 최상위 필드를 읽는 등 현재 객체 외부를 참조하는 데 사용합니다.
+- `value`는 제출된 `InputValue`이며, 필드가 없으면 `None`입니다. 텍스트, 숫자, 불리언, 배열, 객체, 업로드된 파일을 모두 담을 수 있으므로, 사용자 정의 규칙에서 `value.as_file()`로 파일을 검사하거나 `value.as_str()`로 텍스트를 읽을 수 있습니다.
+- `name`는 필드의 경로입니다(예: `items.7.slug`).
+- `get("other")`는 같은 구조체의 다른 필드를 읽으며, 요청에서 해당 필드를 보내지 않았으면 `None`입니다. 주소 목록이나 맵에서 `get("country")`는 같은 주소의 국가를 읽습니다. 중첩된 객체에 접근하려면 "점" 표기법을 사용하세요(`get("shipping.country")`).
+- `input`는 요청 전체의 입력이며, 목록 항목 내부에서 최상위 필드를 읽는 경우처럼 현재 객체 외부의 필드를 읽는 데 사용합니다.
 
-<!-- Both `get` and `input` name fields as the request sends them, such as `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`, and return `InputValue` values. For example, this rule reads the country of the address it checks: -->
-`get`과 `input`은 `#[serde(rename_all = "camelCase")]` 구조체의 `"shippingCountry"`처럼 전송된 필드 이름을 사용하고 `InputValue`를 반환합니다. 다음 규칙은 검사할 주소의 국가를 읽습니다.
+<!-- Both `get` and `input` name fields as the request sends them (for example, `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`), and return `InputValue` values. For example, this rule reads the country of the address it checks: -->
+`get`와 `input`는 모두 요청에서 전송된 필드 이름을 사용하며(예: `#[serde(rename_all = "camelCase")]`가 지정된 구조체의 경우 `"shippingCountry"`), `InputValue` 값을 반환합니다. 예를 들어, 다음 규칙은 검사하는 주소의 국가를 읽습니다:
 
 ```rust
 impl ValidationRule for PostalCode {
@@ -1996,11 +2155,18 @@ impl ValidationRule for PostalCode {
 <!-- Return `Ok(())` to accept the value, or `Err(field.reject(message))` to reject it. Laravel fills in these placeholders in your rule's message: -->
 값을 허용하려면 `Ok(())`, 거부하려면 `Err(field.reject(message))`를 반환합니다. Laravel이 규칙 메시지의 다음 플레이스홀더를 채웁니다.
 
+<!--
+| Placeholder | Value |
+| --- | --- |
+| `:attribute` | The field's label, or its name in words, so `postal_code` reads "postal code" |
+| `:Attribute`, `:ATTRIBUTE` | The same name with its first letter capitalized, or in capitals |
+| `:index`, `:position` | For an item in a list, its index from 0, or its position from 1 |
+-->
 | 플레이스홀더 | 값 |
 | --- | --- |
-| `:attribute` | 필드 레이블 또는 단어로 푼 이름. `postal_code`는 "postal code" |
-| `:Attribute`, `:ATTRIBUTE` | 첫 글자 또는 전체를 대문자로 쓴 같은 이름 |
-| `:index`, `:position` | 목록 항목의 0부터 시작하는 인덱스 또는 1부터 시작하는 위치 |
+| `:attribute` | 필드의 레이블 또는 필드 이름을 단어로 풀어 쓴 값으로, `postal_code`는 "postal code"로 표시됩니다 |
+| `:Attribute`, `:ATTRIBUTE` | 첫 글자를 대문자로 바꾸거나 전체를 대문자로 바꾼 동일한 이름 |
+| `:index`, `:position` | 리스트 항목의 경우, 0부터 시작하는 인덱스 또는 1부터 시작하는 위치 |
 
 <!-- To add placeholders of your own, build a `Message` and give each placeholder a value with `with`. For example, the `PostalCode` rule might name the country whose format the postal code doesn't match: -->
 직접 플레이스홀더를 추가하려면 `Message`를 만들고 `with`로 각 값을 지정합니다. 예를 들어 `PostalCode`는 우편번호 형식이 맞지 않는 국가를 명시할 수 있습니다.
@@ -2068,8 +2234,8 @@ pub struct Register {
 }
 ```
 
-<!-- Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, such as a database outage, stops validation and reaches your error handler, rather than showing up as a field error. -->
-비용이 적은 규칙을 먼저 배치하고 `bail`을 추가해 이미 잘못된 입력이 쿼리까지 도달하지 않도록 합니다. 데이터베이스 중단 등 `?`로 반환한 오류는 검증을 중단하고 필드 오류 대신 오류 핸들러로 전달됩니다.
+<!-- Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, like a database outage, stops validation and reaches your error handler, rather than showing up as a field error. -->
+처리 비용이 낮은 규칙을 먼저 배치하고 `bail`을 추가하면 이미 유효하지 않은 입력이 쿼리까지 도달하지 않습니다. 데이터베이스 장애처럼 `?`로 반환된 오류는 필드 오류로 표시되는 대신 유효성 검사를 중단하고 오류 핸들러로 전달됩니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

@@ -72,7 +72,7 @@ The first node's credentials and query apply to every node. Redis Cluster suppor
 <a name="running-commands"></a>
 ## Running commands
 
-Call `redis.Default` with a context to get your default connection's client, which has a method for every Redis command. In a handler, pass the request as the context. Each method takes the context too, and returns a command whose `Result` method waits for the reply. For example, this handler increments a post's view counter and returns the updated count:
+Call `redis.From` with a context to get your default connection's client, which has a method for every Redis command. In a handler, pass the request as the context. Each method takes the context too, and returns a command whose `Result` method waits for the reply. For example, this handler increments a post's view counter and returns the updated count:
 
 ```go
 package posts
@@ -90,7 +90,7 @@ func View(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	views, err := redis.Default(r).Incr(r, fmt.Sprintf("post:%d:views", id)).Result()
+	views, err := redis.From(r).Incr(r, fmt.Sprintf("post:%d:views", id)).Result()
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -104,7 +104,7 @@ Outside a request, such as in a [console command](console.md) or a [job](queues.
 Each command's reply has a Go type, such as `string` for `Get`, `[]string` for `LRange`, `int64` for `Incr`, and `map[string]string` for `HGetAll`. Looking up a missing list or hash returns an empty collection, but `Get` on a missing key returns the error `redis.Nil`, so check for it when a missing key is expected:
 
 ```go
-name, err := redis.Default(r).Get(r, "user:42:name").Result()
+name, err := redis.From(r).Get(r, "user:42:name").Result()
 if errors.Is(err, redis.Nil) {
 	name = "Guest"
 } else if err != nil {
@@ -149,7 +149,7 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	key := fmt.Sprintf("user:%d:preferences", id)
-	if err := redis.Default(r).Set(r, key, data, 0).Err(); err != nil {
+	if err := redis.From(r).Set(r, key, data, 0).Err(); err != nil {
 		return web.Fail(err)
 	}
 
@@ -162,7 +162,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	data, err := redis.Default(r).Get(r, fmt.Sprintf("user:%d:preferences", id)).Bytes()
+	data, err := redis.From(r).Get(r, fmt.Sprintf("user:%d:preferences", id)).Bytes()
 	if errors.Is(err, redis.Nil) {
 		return web.JSON(Preferences{Theme: "light"})
 	} else if err != nil {
@@ -183,7 +183,7 @@ If you'd rather not encode values yourself, keep them in the [cache](cache.md), 
 <a name="choosing-a-connection"></a>
 ### Choosing a connection
 
-Call `redis.Default` to access the default connection, or `redis.Connection` with a name to access another configured connection:
+Call `redis.From` to access the default connection, or `redis.Connection` with a name to access another configured connection:
 
 ```go
 reports := redis.Connection(r, "reports")
@@ -204,13 +204,13 @@ Every call with the same name returns the same client, which keeps a pool of con
 To decode a reply into a different type, such as raw bytes or a number, call a method such as `Bytes`, `Int`, or `Bool` in place of `Result`:
 
 ```go
-avatar, err := redis.Default(r).Get(r, "avatar:42").Bytes()
+avatar, err := redis.From(r).Get(r, "avatar:42").Bytes()
 ```
 
 For commands without a method on the client, pass the command and its arguments to `Do`, then read the reply with `Text`, `Int64`, `Slice`, or another of its methods:
 
 ```go
-info, err := redis.Default(r).Do(r, "CLIENT", "INFO").Text()
+info, err := redis.From(r).Do(r, "CLIENT", "INFO").Text()
 ```
 
 <a name="pipelines-and-transactions"></a>
@@ -222,7 +222,7 @@ The pipeline's function receives a `redis.Pipeliner`, re-exported from Laravel's
 
 ```go
 func (*ResetViews) Run(ctx context.Context, c *console.Console) error {
-	_, err := redis.Default(ctx).Pipelined(ctx, func(pipe redis.Pipeliner) error {
+	_, err := redis.From(ctx).Pipelined(ctx, func(pipe redis.Pipeliner) error {
 		for id := 1; id <= 1000; id++ {
 			pipe.Set(ctx, fmt.Sprintf("post:%d:views", id), 0, 0)
 		}
@@ -239,7 +239,7 @@ When your commands must execute atomically without other clients interleaving be
 ```go
 var userVisits, totalVisits *redis.IntCmd
 
-_, err := redis.Default(r).TxPipelined(r, func(tx redis.Pipeliner) error {
+_, err := redis.From(r).TxPipelined(r, func(tx redis.Pipeliner) error {
 	userVisits = tx.Incr(r, "user_visits")
 	totalVisits = tx.Incr(r, "total_visits")
 
@@ -270,7 +270,7 @@ end
 return counter
 `)
 
-counter, err := countVisit.Run(r, redis.Default(r), []string{"first-counter", "second-counter"}).Int64()
+counter, err := countVisit.Run(r, redis.From(r), []string{"first-counter", "second-counter"}).Int64()
 ```
 
 To learn more about writing Redis scripts, check out the [Redis Lua scripting documentation](https://redis.io/docs/latest/develop/programmability/eval-intro/).
@@ -290,7 +290,7 @@ if err != nil {
 	return web.Fail(err)
 }
 
-if err := redis.Default(r).Publish(r, "orders", message).Err(); err != nil {
+if err := redis.From(r).Publish(r, "orders", message).Err(); err != nil {
 	return web.Fail(err)
 }
 ```
@@ -299,7 +299,7 @@ Calling `Subscribe` opens a dedicated connection and delivers incoming messages 
 
 ```go
 func (*WatchOrders) Run(ctx context.Context, c *console.Console) error {
-	subscription := redis.Default(ctx).Subscribe(ctx, "orders")
+	subscription := redis.From(ctx).Subscribe(ctx, "orders")
 	defer subscription.Close()
 
 	messages := subscription.Channel()
@@ -339,7 +339,7 @@ A blocking command such as `BLPOP` waits until a value arrives. The command hold
 For example, this worker waits up to 5 seconds for an item on the `uploads` list, returning the list name and the item, or `redis.Nil` on timeout:
 
 ```go
-upload, err := redis.Default(ctx).BLPop(ctx, 5*time.Second, "uploads").Result()
+upload, err := redis.From(ctx).BLPop(ctx, 5*time.Second, "uploads").Result()
 ```
 
 A blocking command waits for as long as you ask, even past the client's response timeout, and stops waiting when its context ends.
@@ -352,10 +352,10 @@ When Redis restarts or fails over, the client automatically opens fresh connecti
 <a name="adding-connections-at-runtime"></a>
 ## Adding connections at runtime
 
-When a Redis connection's URL is not known until your application runs, such as a team's own server loaded from your database, you may add or replace connections with `Add` on `redis.From`. You can call it from handlers, console commands, or jobs:
+When a Redis connection's URL is not known until your application runs, such as a team's own server loaded from your database, you may add or replace connections with `Add` on `redis.Manager`. You can call it from handlers, console commands, or jobs:
 
 ```go
-redis.From(ctx).Add("team:"+team.Slug, config.RedisConnection{URL: team.RedisURL})
+redis.Manager(ctx).Add("team:"+team.Slug, config.RedisConnection{URL: team.RedisURL})
 
 keys, err := redis.Connection(ctx, "team:"+team.Slug).DBSize(ctx).Result()
 ```
@@ -365,7 +365,7 @@ Later calls to `redis.Connection` use the new settings. A client you received ea
 Because added connections stay in memory until removed, be sure to call `Remove` when retiring dynamic connections, such as after you delete a team. `Remove` closes the connection's client, and any command still running on it fails:
 
 ```go
-if err := redis.From(ctx).Remove("team:" + team.Slug); err != nil {
+if err := redis.Manager(ctx).Remove("team:" + team.Slug); err != nil {
 	return err
 }
 ```

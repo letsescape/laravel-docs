@@ -15,7 +15,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-Requests often need several independent pieces of data, such as the number of users and the number of orders for a dashboard. If you load them concurrently, the response is only as slow as the slowest query, rather than the sum of them all. Other work, such as telling a webhook that an order shipped, doesn't need to hold up the response at all.
+Requests often need several independent pieces of data, such as the number of users and the number of orders for a dashboard. If you load them concurrently, the response is only as slow as the slowest query, rather than the sum of them all. Other work, like telling a webhook that an order shipped, doesn't need to hold up the response at all.
 
 The `task` package runs work concurrently, gives work a time limit, and starts work in a goroutine whose result you collect later. Prefer it to a bare `go` statement. Each function you pass receives a context that carries the caller's application, logged-in user, and trace, so queries, the cache, the HTTP client, and logging work in it as they do in your handler. A panic in the function comes back to you as an error that responds with a `500`, where a panic in a goroutine of your own ends the whole process.
 
@@ -67,7 +67,7 @@ users, orders, err := task.Both(r,
 )
 ```
 
-When the set of tasks is decided dynamically, such as in a loop or behind conditionals, create a group with `task.NewGroup`, start each function with `g.Go`, and wait for all of them with `g.Wait`:
+When the set of tasks is decided dynamically (in a loop or behind conditionals, for example), create a group with `task.NewGroup`, start each function with `g.Go`, and wait for all of them with `g.Wait`:
 
 ```go
 g := task.NewGroup(r)
@@ -118,7 +118,7 @@ The first function to return wins, even when it returns an error. Once one funct
 <a name="limiting-how-many-run-at-once"></a>
 ### Limiting how many run at once
 
-Sometimes you have a list of things to fetch, such as the profile of each organization a user belongs to, and the API you call limits how many requests you may send at once. `task.Map` calls a function for each item, with at most the number of calls you give it running at the same time, and returns the results in the order of the items. For example, this handler fetches each organization's profile, five at a time:
+Sometimes you have a list of things to fetch, like the profile of each organization a user belongs to, and the API you call limits how many requests you may send at once. `task.Map` calls a function for each item, with at most the number of calls you give it running at the same time, and returns the results in the order of the items. For example, this handler fetches each organization's profile, five at a time:
 
 ```go
 package organizations
@@ -161,7 +161,7 @@ func Index(r *web.Request) *web.Response {
 
 `responses[0]` is the response for `laravel`, whichever request finished first. When one call fails, `Map` returns that call's error, starts no more calls, and ends the context of the calls still running, as `task.Run` does.
 
-When the work produces no result slice, such as sending notifications to a list of recipients, use `task.Each` instead:
+When the work produces no result slice (for example, sending notifications to a list of recipients), use `task.Each` instead:
 
 ```go
 err := task.Each(r, emails, 5, func(ctx context.Context, email string) error {
@@ -198,7 +198,7 @@ func Latest(r *web.Request) *web.Response {
 }
 ```
 
-`Timeout` returns as soon as the limit passes, even if the function ignores its context, and a handler that fails with a `*task.TimeoutError` responds with a `504 Gateway Timeout`. When the work has a fallback, check for the error with `errors.AsType` and use the fallback instead, such as the rates you last stored in the [cache](cache.md):
+`Timeout` returns as soon as the limit passes, even if the function ignores its context, and a handler that fails with a `*task.TimeoutError` responds with a `504 Gateway Timeout`. When the work has a fallback, check for the error with `errors.AsType` and use the fallback instead (like the rates you last stored in the [cache](cache.md)):
 
 ```go
 func Latest(r *web.Request) *web.Response {
@@ -221,7 +221,7 @@ func Latest(r *web.Request) *web.Response {
 }
 ```
 
-To pause, such as between calls to an API that limits how often you may call it, use `task.Sleep`. Unlike `time.Sleep`, it returns early with an error when its context ends, such as when the visitor leaves or the server shuts down, so a long pause doesn't keep work running that nobody needs:
+To pause (for instance, between calls to a rate-limited API), use `task.Sleep`. Unlike `time.Sleep`, it returns early with an error when its context ends, like when the visitor leaves or the server shuts down, so a long pause doesn't keep work running that nobody needs:
 
 ```go
 if err := task.Sleep(ctx, 500*time.Millisecond); err != nil {
@@ -264,7 +264,7 @@ func Ship(r *web.Request) *web.Response {
 }
 ```
 
-The work's context carries the application, but not the request's cancellation or transaction, so the work carries on once the response has been sent. Read what the work needs from the request before you start it, such as the order's ID above, since the request's body and uploads are gone once the handler returns. Laravel [reports](errors.md#reporting-errors) the work's error or panic as it reports a handler's. Inside a transaction, the work starts once the transaction commits, so a webhook never hears about an order that was rolled back.
+The work's context carries the application, but not the request's cancellation or transaction, so the work carries on once the response has been sent. Read what the work needs from the request before you start it (like the order's ID above), since the request's body and uploads are gone once the handler returns. Laravel [reports](errors.md#reporting-errors) the work's error or panic as it reports a handler's. Inside a transaction, the work starts once the transaction commits, so a webhook never hears about an order that was rolled back.
 
 During a graceful shutdown, the server waits for background work in progress, up to `SERVER_SHUTDOWN_TIMEOUT`. Commands and jobs start background work by passing their `ctx` to `laravel.Background`, and a command waits for its background work before the process exits. To learn more, check out the console guide's section on [background work](console.md#background-work).
 
@@ -274,7 +274,7 @@ During a graceful shutdown, the server waits for background work in progress, up
 <a name="starting-a-task"></a>
 ## Starting a task
 
-Sometimes you want to start some work, do something else in the meantime, and collect the work's result later in the same handler. `task.Go` starts a function in a goroutine of its own and returns a `*task.Task` at once, and the task's `Wait` method waits for the function and returns its result. A method value such as `db.Table("orders").Count` is already a function of a context, so you may pass it directly:
+Sometimes you want to start some work, do something else in the meantime, and collect the work's result later in the same handler. `task.Go` starts a function in a goroutine of its own and returns a `*task.Task` at once, and the task's `Wait` method waits for the function and returns its result. A method value like `db.Table("orders").Count` is already a function of a context, so you may pass it directly:
 
 ```go
 package dashboard
@@ -309,7 +309,7 @@ The function's context ends when the request does. If you never call `Wait`, the
 <a name="tasks-in-a-transaction"></a>
 ## Tasks in a transaction
 
-Inside a transaction, such as inside `db.Transaction` or in a test that uses [`RefreshDatabase`](testing.md#refreshing-the-database), the functions you pass to the `task` package still run at the same time, and their queries run in the transaction. A transaction runs one query at a time, so the functions' queries take turns on its connection, while their other work, such as HTTP requests, runs at once. This means a handler that loads its data with `task.Run` works the same in your tests as it does in production. To run goroutines of your own inside a transaction, check out the database guide's section on [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction).
+Inside a transaction (inside `db.Transaction`, or in a test that uses [`RefreshDatabase`](testing.md#refreshing-the-database)), the functions you pass to the `task` package still run at the same time, and their queries run in the transaction. A transaction runs one query at a time, so the functions' queries take turns on its connection, while their other work, like HTTP requests, runs at once. This means a handler that loads its data with `task.Run` works the same in your tests as it does in production. To run goroutines of your own inside a transaction, check out the database guide's section on [concurrent work in a transaction](database.md#concurrent-work-in-a-transaction).
 
 <a name="ticks"></a>
 ## Ticks
@@ -386,7 +386,7 @@ Ticks: []laravel.Tick{
 
 `host.IsServer()` matches the HTTP server, `host.IsWorker()` matches `queue:work` (with `host.Connection` and `host.Queues`), and `host.IsCommand()` matches a [long-running command](console.md#long-running-commands) that enables ticks (with `host.Command`).
 
-You may also inspect the current host anywhere in your application, such as inside a job or service, by calling `laravel.CurrentHost(ctx)`. It returns `false` in one-off console commands and tests:
+You may also inspect the current host anywhere in your application (inside a job or service, for example) by calling `laravel.CurrentHost(ctx)`. It returns `false` in one-off console commands and tests:
 
 ```go
 if host, ok := laravel.CurrentHost(ctx); ok && host.IsWorker() {

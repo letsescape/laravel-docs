@@ -40,17 +40,24 @@ Laravel은 사용자 WebSocket 연결을 유지하는 [Reverb](https://reverb.la
 <!-- The `BROADCAST_CONNECTION` environment variable controls how Laravel publishes broadcasts: -->
 `BROADCAST_CONNECTION` 환경 변수는 Laravel의 브로드캐스트 발행 방식을 제어합니다.
 
+<!--
+| Connection | Behavior |
+| --- | --- |
+| `reverb` | Publishes events to a Reverb server. |
+| `log` | Writes each broadcast's event name, channels, and payload to the log instead of publishing. New applications use this for local development. |
+| `discard` | Drops all broadcasts without logging. Selected when `BROADCAST_CONNECTION` is unset. |
+-->
 | 연결 | 동작 |
 | --- | --- |
-| `reverb` | Reverb 서버에 이벤트를 발행합니다. |
-| `log` | 발행하는 대신 각 브로드캐스트의 이벤트 이름, 채널, 페이로드를 로그에 기록합니다. 새 애플리케이션은 로컬 개발에 이 연결을 사용합니다. |
-| `discard` | 로그 없이 모든 브로드캐스트를 버립니다. `BROADCAST_CONNECTION`이 설정되지 않았을 때 선택됩니다. |
+| `reverb` | 이벤트를 Reverb 서버에 게시합니다. |
+| `log` | 각 브로드캐스트를 발행하는 대신 이벤트 이름, 채널 및 페이로드를 로그에 기록합니다. 새 애플리케이션은 로컬 개발에 이 연결을 사용합니다. |
+| `discard` | 로그를 남기지 않고 모든 브로드캐스트를 삭제합니다. `BROADCAST_CONNECTION`이 설정되지 않은 경우 선택됩니다. |
 
 <!-- Only a Reverb server can sign subscriptions, so with `log` or `discard`, Laravel refuses every subscription to a private or presence channel with a `403`, even when your callback allows it. To try private channels in the browser, run Reverb locally and switch to the `reverb` connection. -->
-구독에 서명할 수 있는 것은 Reverb 서버뿐이므로, `log`나 `discard`를 사용하면 콜백이 허용하더라도 Laravel은 비공개 또는 프레즌스 채널의 모든 구독을 `403`으로 거부합니다. 브라우저에서 비공개 채널을 시험하려면 Reverb를 로컬에서 실행하고 `reverb` 연결로 전환하세요.
+Reverb 서버만 구독에 서명할 수 있으므로, `log` 또는 `discard`을 사용하면 콜백에서 허용하더라도 Laravel은 비공개 또는 프레즌스 채널에 대한 모든 구독을 `403`으로 거부합니다. 브라우저에서 비공개 채널을 사용해 보려면 Reverb를 로컬에서 실행하고 `reverb` 연결로 전환하세요.
 
-<!-- To broadcast events to a browser on your machine, you need a running Reverb server. Laravel includes a local Reverb server through the `reverb:start` command. First, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values such as these work for local development without extra setup: -->
-로컬 컴퓨터의 브라우저에 이벤트를 브로드캐스트하려면 실행 중인 Reverb 서버가 필요합니다. Laravel은 `reverb:start` 명령어로 로컬 Reverb 서버를 제공합니다. 먼저 `.env` 파일에서 `BROADCAST_CONNECTION`을 `reverb`로 바꾸고 자격 증명을 설정하세요. 로컬 Reverb 서버는 `reverb` 브로드캐스트 연결과 동일한 `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` 변수를 읽으므로, 다음과 같은 값으로 추가 설정 없이 로컬 개발을 할 수 있습니다:
+<!-- To broadcast events to a browser on your machine, you need a running Reverb server. Laravel includes a local Reverb server through the `reverb:start` command. First, switch `BROADCAST_CONNECTION` to `reverb` and choose credentials in your `.env` file. The local Reverb server reads the same `REVERB_APP_ID`, `REVERB_APP_KEY`, and `REVERB_APP_SECRET` variables as the `reverb` broadcast connection, so values like these work for local development without extra setup: -->
+컴퓨터의 브라우저로 이벤트를 브로드캐스트하려면 실행 중인 Reverb 서버가 필요합니다. Laravel은 `reverb:start` 명령을 통해 로컬 Reverb 서버를 제공합니다. 먼저 `BROADCAST_CONNECTION`을 `reverb`로 변경하고 `.env` 파일에서 자격 증명을 지정하세요. 로컬 Reverb 서버는 `reverb` 브로드캐스트 연결과 동일한 `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET` 변수를 읽으므로, 다음과 같은 값을 사용하면 추가 설정 없이 로컬에서 개발할 수 있습니다:
 
 ```ini
 BROADCAST_CONNECTION=reverb
@@ -105,8 +112,8 @@ func (e OrderShipped) BroadcastOn() []broadcast.Channel {
 }
 ```
 
-<!-- Dispatch the event as you normally would, such as from the handler that marks the order as shipped: -->
-주문을 배송됨으로 표시하는 핸들러 등에서 평소처럼 이벤트를 디스패치하세요.
+<!-- Dispatch the event as you normally would, for example from the handler that marks the order as shipped: -->
+평소처럼 이벤트를 디스패치하세요. 예를 들어 주문을 배송 완료로 표시하는 핸들러에서 디스패치할 수 있습니다:
 
 ```go
 package orders
@@ -159,8 +166,8 @@ func (e OrderShipped) BroadcastOn() []broadcast.Channel {
 }
 ```
 
-<!-- Use private channels for user-specific or order-specific updates, since anyone can subscribe to a public channel. Separate the parts of a channel's name with dots, as in `orders.42`, since a name may only contain letters, digits, and `_ - = @ , . ;`. -->
-공개 채널은 누구나 구독할 수 있으므로 사용자별 또는 주문별 업데이트에는 비공개 채널을 사용하세요. 채널 이름에는 문자, 숫자, `_ - = @ , . ;`만 사용할 수 있으므로 `orders.42`처럼 이름의 각 부분을 점으로 구분하세요.
+<!-- Use private channels for user-specific or order-specific updates, since anyone can subscribe to a public channel. Separate the parts of a channel's name with dots (`orders.42`), since a name may only contain letters, digits, and `_ - = @ , . ;`. -->
+공개 채널은 누구나 구독할 수 있으므로 사용자별 또는 주문별 업데이트에는 비공개 채널을 사용하세요. 채널 이름에는 문자, 숫자, `_ - = @ , . ;`만 포함할 수 있으므로 이름의 각 부분을 점(`orders.42`)으로 구분하세요.
 
 <a name="the-payload"></a>
 <!-- ### The payload -->
@@ -188,8 +195,8 @@ type OrderShipped struct {
 <!-- ### Custom broadcasts -->
 ### Custom broadcasts
 
-<!-- Sometimes the event's fields aren't the right payload, such as when you need a custom payload shape or want to broadcast only under certain conditions. Laravel looks for a few optional methods on the event: `BroadcastWith` returns the payload, `BroadcastAs` returns the event name, and `BroadcastWhen` returns `false` to skip broadcasting: -->
-커스텀 페이로드 구조가 필요하거나 특정 조건에서만 브로드캐스트하려는 경우처럼, 이벤트 필드가 적절한 페이로드가 아닐 수 있습니다. Laravel은 이벤트에서 몇 가지 선택적 메서드를 확인합니다. `BroadcastWith`는 페이로드를, `BroadcastAs`는 이벤트 이름을 반환하며, `BroadcastWhen`은 `false`를 반환하여 브로드캐스트를 건너뜁니다:
+<!-- Sometimes the event's fields aren't the right payload, or you want to broadcast only under certain conditions. Laravel looks for a few optional methods on the event: `BroadcastWith` returns the payload, `BroadcastAs` returns the event name, and `BroadcastWhen` returns `false` to skip broadcasting: -->
+이벤트의 필드가 적절한 페이로드가 아닌 경우도 있고, 특정 조건에서만 브로드캐스트하려는 경우도 있습니다. Laravel은 이벤트에서 몇 가지 선택적 메서드를 찾습니다. `BroadcastWith`은 페이로드를 반환하고, `BroadcastAs`은 이벤트 이름을 반환하며, `BroadcastWhen`는 브로드캐스트를 건너뛰려면 `false`를 반환합니다:
 
 ```go
 package events
@@ -223,11 +230,11 @@ func (e OrderUpdated) BroadcastWhen() bool {
 }
 ```
 
-<!-- `BroadcastWith` must return a value that encodes as a JSON object. When `BroadcastWhen` returns `false`, or `BroadcastOn` returns no channels, Laravel skips the broadcast while still running the event's listeners. By default, an event broadcasts under its type's name, such as `OrderUpdated`. When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot, such as `'.order.updated'`. -->
-`BroadcastWith`는 JSON 객체로 인코딩되는 값을 반환해야 합니다. `BroadcastWhen`이 `false`를 반환하거나 `BroadcastOn`이 채널을 반환하지 않으면 Laravel은 브로드캐스트를 건너뛰지만 이벤트 리스너는 실행합니다. 기본적으로 이벤트는 `OrderUpdated` 같은 타입 이름으로 브로드캐스트됩니다. Echo에서 [listening for events](#listening-for-events)를 할 때 점이 포함된 커스텀 이름 앞에는 `'.order.updated'`처럼 점을 붙이세요.
+<!-- `BroadcastWith` must return a value that encodes as a JSON object. When `BroadcastWhen` returns `false`, or `BroadcastOn` returns no channels, Laravel skips the broadcast while still running the event's listeners. By default, an event broadcasts under its type's name (like `OrderUpdated`). When [listening for events](#listening-for-events) in Echo, prefix any custom name containing dots with a leading dot (`'.order.updated'`). -->
+`BroadcastWith`은 JSON 객체로 인코딩되는 값을 반환해야 합니다. `BroadcastWhen`이 `false`를 반환하거나 `BroadcastOn`이 채널을 반환하지 않으면, Laravel은 브로드캐스트를 건너뛰지만 이벤트의 리스너는 계속 실행합니다. 기본적으로 이벤트는 해당 타입의 이름(예: `OrderUpdated`)으로 브로드캐스트됩니다. Echo에서 [listening for events](#listening-for-events) 때는 점이 포함된 사용자 지정 이름 앞에 점을 붙이세요(`'.order.updated'`).
 
 <!-- To push updated values to Inertia's live props, give the event a `BroadcastProps` method, as covered in the [Inertia guide](inertia.md#broadcast-new-values). The props travel with the payload, so every subscriber receives them too. -->
-Inertia의 라이브 props에 갱신된 값을 푸시하려면 [Inertia guide](inertia.md#broadcast-new-values)에서 설명하는 대로 이벤트에 `BroadcastProps` 메서드를 추가하세요. props는 페이로드와 함께 전송되므로 모든 구독자가 받습니다.
+업데이트된 값을 Inertia의 라이브 props에 푸시하려면 [Inertia guide](inertia.md#broadcast-new-values)에서 설명하는 대로 이벤트에 `BroadcastProps` 메서드를 추가하세요. props는 페이로드와 함께 전송되므로 모든 구독자도 이를 받습니다.
 
 <a name="authorizing-subscriptions"></a>
 <!-- ## Authorizing subscriptions -->
@@ -237,7 +244,7 @@ Inertia의 라이브 props에 갱신된 값을 푸시하려면 [Inertia guide](i
 브라우저가 비공개 또는 프레즌스 채널을 구독하기 전에 Echo는 애플리케이션에 인가 요청을 보내 현재 사용자가 수신할 수 있는지 확인합니다. 새 애플리케이션은 `routes/channels.go`에 채널을 등록하고, `bootstrap/app.go`는 이를 `Routes.Channels`로 전달하여 `POST /broadcasting/auth`에서 Echo 요청을 처리합니다. 각 채널은 패턴과 요청을 받는 인가 콜백을 연결합니다. 콜백은 [handler](handlers.md)처럼 로그인한 사용자와 채널의 파라미터를 읽을 수 있습니다.
 
 <!-- For example, suppose your application has an `Order` [model](models.md) and each user has a `TeamID` field. The following channel definitions allow users to subscribe to their own orders and to their team's presence channel: -->
-예를 들어 애플리케이션에 `Order` [model](models.md)이 있고 각 사용자에게 `TeamID` 필드가 있다고 가정해 보겠습니다. 다음 채널 정의는 사용자가 자신의 주문과 자신의 팀 프레즌스 채널을 구독하도록 허용합니다:
+예를 들어 애플리케이션에 `Order` [model](models.md)이 있고 각 사용자에게 `TeamID` 필드가 있다고 가정해 보겠습니다. 다음 채널 정의를 사용하면 사용자는 자신의 주문과 자신이 속한 팀의 프레즌스 채널을 구독할 수 있습니다:
 
 ```go
 package routes
@@ -258,12 +265,7 @@ func Channels(channel *routing.Channels) {
 	channel.Presence("teams.{team}", team)
 }
 
-func order(r *web.Request) (bool, error) {
-	user := r.User[models.User]()
-	if user == nil {
-		return false, nil
-	}
-
+func order(r *web.Request, user *models.User) (bool, error) {
 	order, err := model.FromRoute[models.Order](r, "order")
 	if err != nil {
 		return false, err
@@ -272,9 +274,8 @@ func order(r *web.Request) (bool, error) {
 	return order.UserID == user.ID, nil
 }
 
-func team(r *web.Request) (*broadcast.Member, error) {
-	user := r.User[models.User]()
-	if user == nil || strconv.FormatInt(user.TeamID, 10) != r.PathValue("team") {
+func team(r *web.Request, user *models.User) (*broadcast.Member, error) {
+	if strconv.FormatInt(user.TeamID, 10) != r.PathValue("team") {
 		return nil, nil
 	}
 
@@ -285,20 +286,17 @@ func team(r *web.Request) (*broadcast.Member, error) {
 }
 ```
 
-<!-- A private channel callback returns `true` to authorize the subscription or `false` to deny it. A presence channel callback returns a `*broadcast.Member` with the member data visible to other subscribers on the channel, or `nil` to deny the subscription. Only include member fields that every subscriber on the channel may see, and take them from the signed-in user, never from the request's input. -->
-비공개 채널 콜백은 구독을 허용하려면 `true`, 거부하려면 `false`를 반환합니다. 프레즌스 채널 콜백은 채널의 다른 구독자에게 공개할 멤버 데이터를 담은 `*broadcast.Member`를 반환하며, 구독을 거부하려면 `nil`을 반환합니다. 채널의 모든 구독자가 볼 수 있는 멤버 필드만 포함하고, 반드시 요청 입력이 아니라 로그인한 사용자에서 가져오세요.
+<!-- Laravel rejects unauthenticated guests with a `403` before running your callback, so `user` is never `nil`. A private channel callback returns `true` to authorize the subscription or `false` to deny it. A presence channel callback returns a `*broadcast.Member` with the member data visible to other subscribers on the channel, or `nil` to deny the subscription. Only include member fields that every subscriber on the channel may see, and take them from the signed-in user, never from the request's input. -->
+Laravel은 콜백을 실행하기 전에 인증되지 않은 게스트를 `403`으로 거부하므로 `user`는 절대 `nil`이 아닙니다. 비공개 채널 콜백은 구독을 승인하려면 `true`를, 거부하려면 `false`를 반환합니다. 프레즌스 채널 콜백은 채널의 다른 구독자에게 표시할 멤버 데이터가 담긴 `*broadcast.Member`를 반환하거나, 구독을 거부하려면 `nil`을 반환합니다. 채널의 모든 구독자가 볼 수 있는 멤버 필드만 포함하고, 해당 값은 로그인한 사용자에게서 가져와야 하며 요청 입력에서 가져와서는 안 됩니다.
 
 <!-- Channel patterns omit the `private-` or `presence-` prefix, and each `{parameter}` matches a single dot-separated segment, which the callback reads with `r.PathValue` or binds to a model with `model.FromRoute`. Browsers cannot subscribe to any private or presence channel that has not been registered. -->
-채널 패턴에서는 `private-`나 `presence-` 접두사를 생략하며, 각 `{parameter}`는 점으로 구분된 한 구간에 일치합니다. 콜백은 이를 `r.PathValue`로 읽거나 `model.FromRoute`로 모델에 바인딩합니다. 브라우저는 등록되지 않은 비공개 또는 프레즌스 채널을 구독할 수 없습니다.
+채널 패턴에서는 `private-` 또는 `presence-` 접두사를 생략하며, 각 `{parameter}`는 점으로 구분된 단일 구간과 일치합니다. 콜백은 이 값을 `r.PathValue`로 읽거나 `model.FromRoute`로 모델에 바인딩합니다. 브라우저는 등록되지 않은 비공개 채널이나 프레즌스 채널을 구독할 수 없습니다.
 
-<!-- If a callback returns an error that would respond with a `401`, `403`, or `404` (such as from `auth.Authenticated(r)`, `auth.Authorize`, or a missing model), Laravel rejects the subscription with a `403` rather than redirecting to a login page. Any other error fails the request as it would fail a handler. The browser only learns that it was refused, so Laravel logs the reason along with the channel's name. -->
-콜백이 `401`, `403`, `404`로 응답할 오류를 반환하면(예: `auth.Authenticated(r)`, `auth.Authorize`, 존재하지 않는 모델에서 발생한 오류), Laravel은 로그인 페이지로 리다이렉트하지 않고 `403`으로 구독을 거부합니다. 다른 오류는 핸들러에서처럼 요청을 실패하게 합니다. 브라우저는 거부되었다는 사실만 알 수 있으므로 Laravel은 이유와 채널 이름을 로그에 기록합니다.
+<!-- If a callback returns an error that would respond with a `401`, `403`, or `404` (from `auth.Authorize` or a missing model, for example), Laravel rejects the subscription with a `403` rather than redirecting to a login page. Any other error fails the request as it would fail a handler. The browser only learns that it was refused, so Laravel logs the reason along with the channel's name. -->
+콜백이 `401`, `403` 또는 `404`로 응답할 오류를 반환하면(예: `auth.Authorize` 또는 모델 누락으로 인한 오류), Laravel은 로그인 페이지로 리디렉션하는 대신 `403`로 구독을 거부합니다. 그 밖의 오류는 핸들러에서와 마찬가지로 요청을 실패하게 합니다. 브라우저는 거부되었다는 사실만 알 수 있으므로 Laravel은 채널 이름과 함께 그 이유를 로그에 기록합니다.
 
-<!-- New applications include a sample `example-channel` in `routes/channels.go` that returns `true`; replace it with your own channels. -->
-새 애플리케이션의 `routes/channels.go`에는 `true`를 반환하는 예제 `example-channel`이 포함되어 있습니다. 자신의 채널로 교체하세요.
-
-> [!WARNING]
-> 채널을 등록하는 것만으로 인증이 요구되지는 않습니다. 사용자 확인 없이 `true`를 반환하는 콜백은 비로그인 사용자도 구독하도록 허용합니다.
+<!-- New applications include a sample `example-channel` in `routes/channels.go` that authorizes any signed-in user; replace it with your own channels. For a channel authenticated without a user model (such as a signed checkout token, or a reusable [package](packages.md#routes) that doesn't know the application's user type), use `channel.PrivateRequest` or `channel.PresenceRequest`, which pass only `*web.Request` and leave guest checks to your callback. -->
+새 애플리케이션의 `routes/channels.go`에는 로그인한 모든 사용자를 승인하는 샘플 `example-channel`이 포함되어 있습니다. 이를 자신의 채널로 교체하세요. 사용자 모델 없이 인증하는 채널(예: 서명된 결제 토큰이나 애플리케이션의 사용자 타입을 알지 못하는 재사용 가능한 [package](packages.md#routes))에는 `channel.PrivateRequest` 또는 `channel.PresenceRequest`를 사용하세요. 이들은 `*web.Request`만 전달하고 게스트 확인은 콜백에 맡깁니다.
 
 <a name="receiving-broadcasts"></a>
 <!-- ## Receiving broadcasts -->
@@ -343,11 +341,11 @@ configureEcho({
 });
 ```
 
-<!-- By default, Echo prefixes event names with `App.Events`, which Laravel's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, such as `'OrderShipped'`. -->
-기본적으로 Echo는 이벤트 이름에 `App.Events`를 접두사로 붙이지만 Laravel 이벤트는 이를 사용하지 않습니다. `namespace: false`를 설정하면 접두사가 비활성화되므로 `'OrderShipped'`처럼 실제 브로드캐스트 이름 그대로 이벤트를 수신할 수 있습니다.
+<!-- By default, Echo prefixes event names with `App.Events`, which Laravel's events do not use. Setting `namespace: false` disables that prefix so you can listen for events by the exact name they broadcast with, like `'OrderShipped'`. -->
+기본적으로 Echo는 이벤트 이름에 `App.Events` 접두사를 붙이지만, Laravel의 이벤트는 이 접두사를 사용하지 않습니다. `namespace: false`를 설정하면 이 접두사가 비활성화되므로 `'OrderShipped'`처럼 이벤트가 브로드캐스트되는 정확한 이름으로 이벤트를 수신할 수 있습니다.
 
 <!-- Finally, rebuild your assets with `npm run build`, or run `laravel dev` during local development. -->
-마지막으로 `npm run build`로 자산을 다시 빌드하거나 로컬 개발 중에는 `laravel dev`를 실행하세요.
+마지막으로 `npm run build`로 에셋을 다시 빌드하거나, 로컬 개발 중에는 `laravel dev`를 실행하세요.
 
 <a name="listening-for-events"></a>
 <!-- ### Listening for events -->
@@ -413,8 +411,12 @@ listen();
 leaveChannel();
 ```
 
+<!--
 > [!WARNING]
-> `namespace: false`여도 Echo는 이벤트 이름 안의 점을 백슬래시로 변환합니다. Echo가 이름을 그대로 사용하도록 점이 포함된 이벤트 이름 앞에는 `'.order.updated'`나 `'.export.progress'`처럼 점을 붙이세요.
+> Even with `namespace: false`, Echo converts dots inside an event name into backslashes. Prefix any event name that contains dots with a leading dot (like `'.order.updated'` or `'.export.progress'`) so Echo uses the name as written.
+-->
+> [!WARNING]
+> `namespace: false`를 사용하더라도 Echo는 이벤트 이름 안의 점을 백슬래시로 변환합니다. 점이 포함된 이벤트 이름 앞에는 점을 붙여서(예: `'.order.updated'` 또는 `'.export.progress'`) Echo가 이름을 작성된 그대로 사용하도록 하세요.
 
 <a name="public-and-presence-channels"></a>
 <!-- ### Public and presence channels -->
@@ -461,8 +463,8 @@ export function TeamMembers({ team }) {
 <!-- ### Client events -->
 ### Client events
 
-<!-- Sometimes a browser needs to notify other browsers directly without hitting your application server, such as showing a "typing" indicator. Send client events through Reverb with `whisper` and receive them with `listenForWhisper`. Client events work on private and presence channels: -->
-"입력 중" 표시처럼 애플리케이션 서버를 거치지 않고 다른 브라우저에 직접 알려야 할 때가 있습니다. `whisper`로 Reverb를 통해 클라이언트 이벤트를 보내고 `listenForWhisper`로 수신하세요. 클라이언트 이벤트는 비공개와 프레즌스 채널에서 작동합니다.
+<!-- Sometimes a browser needs to notify other browsers directly without hitting your application server, like showing a "typing" indicator. Send client events through Reverb with `whisper` and receive them with `listenForWhisper`. Client events work on private and presence channels: -->
+때로는 "입력 중" 표시처럼 애플리케이션 서버를 거치지 않고 브라우저가 다른 브라우저에 직접 알려야 할 때가 있습니다. `whisper`로 Reverb를 통해 클라이언트 이벤트를 보내고 `listenForWhisper`로 수신하세요. 클라이언트 이벤트는 비공개 채널과 프레즌스 채널에서 작동합니다:
 
 ```js
 import { useEffect } from 'react';
@@ -538,16 +540,22 @@ configureEcho({
 socketId.resolveUsing(() => echo().socketId());
 ```
 
-<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request, such as inside a queued job, you may exclude a specific socket directly with `broadcast.ExceptSocket(ctx, "123.456")`. -->
-`fetch`로 요청할 때는 Echo의 `useSocketId` 훅에서 소켓 ID를 읽고 `X-Socket-ID` 헤더로 전달하세요. 큐에 넣은 잡 내부처럼 요청 밖에서는 `broadcast.ExceptSocket(ctx, "123.456")`로 특정 소켓을 직접 제외할 수 있습니다.
+<!-- When making requests with `fetch`, read the socket ID from Echo's `useSocketId` hook and pass it in the `X-Socket-ID` header. Outside a request (inside a queued job, for example), you may exclude a specific socket directly with `broadcast.ExceptSocket(ctx, "123.456")`. -->
+`fetch`로 요청할 때는 Echo의 `useSocketId` 훅에서 소켓 ID를 읽어 `X-Socket-ID` 헤더로 전달하세요. 요청 외부에서는(예를 들어 큐에 등록된 작업 내부에서는) `broadcast.ExceptSocket(ctx, "123.456")`를 사용하여 특정 소켓을 직접 제외할 수 있습니다.
 
 <!-- An event may also choose how its broadcast travels by defining these optional methods: -->
-이벤트는 다음 선택적 메서드를 정의하여 브로드캐스트 전달 방식도 선택할 수 있습니다:
+이벤트는 다음 선택적 메서드를 정의하여 브로드캐스트가 전달되는 방식도 선택할 수 있습니다:
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `BroadcastVia() string` | Publishes through the named connection in `cfg.Broadcasting.Connections`. |
+| `BroadcastQueue() (connection, queue string)` | Delivers the broadcast through the given queue connection or queue. An empty string keeps the default. |
+-->
 | 메서드 | 효과 |
 | --- | --- |
-| `BroadcastVia() string` | `cfg.Broadcasting.Connections`에서 이름으로 지정한 연결을 통해 발행합니다. |
-| `BroadcastQueue() (connection, queue string)` | 지정한 큐 연결이나 큐를 통해 브로드캐스트를 전달합니다. 빈 문자열은 기본값을 유지합니다. |
+| `BroadcastVia() string` | `cfg.Broadcasting.Connections`에서 지정한 이름의 연결을 통해 발행합니다. |
+| `BroadcastQueue() (connection, queue string)` | 지정된 큐 연결 또는 큐를 통해 브로드캐스트를 전달합니다. 빈 문자열이면 기본값을 유지합니다. |
 
 <!-- For example, this event keeps its broadcasts on a queue of their own, so a busy feed doesn't hold up your application's other jobs: -->
 예를 들어 다음 이벤트는 전용 큐에 브로드캐스트를 넣어, 피드가 바빠도 애플리케이션의 다른 잡이 지연되지 않도록 합니다:
@@ -591,8 +599,8 @@ func (j ExportReport) Handle(ctx context.Context) error {
 }
 ```
 
-<!-- The payload must encode as a JSON object. `Send` delivers through the queue as broadcast events do, while `SendNow` publishes immediately. Both leave out a browser when you pass them the context that `ToOthers` or `ExceptSocket` returns. To choose a connection or queue, start with `broadcast.Via`, `broadcast.OnConnection`, or `broadcast.OnQueue`, as in `broadcast.OnQueue("exports").Send(...)`. Because the event name above contains dots, listen for it in Echo with a leading dot: `'.export.progress'`. -->
-페이로드는 JSON 객체로 인코딩되어야 합니다. `Send`는 브로드캐스트 이벤트처럼 큐를 통해 전달하며, `SendNow`는 즉시 발행합니다. 두 메서드 모두 `ToOthers`나 `ExceptSocket`이 반환한 컨텍스트를 전달하면 해당 브라우저를 제외합니다. 연결이나 큐를 선택하려면 `broadcast.OnQueue("exports").Send(...)`처럼 `broadcast.Via`, `broadcast.OnConnection`, `broadcast.OnQueue`로 시작하세요. 위 이벤트 이름에는 점이 있으므로 Echo에서 수신할 때는 `'.export.progress'`처럼 앞에 점을 붙이세요.
+<!-- The payload must encode as a JSON object. `Send` delivers through the queue as broadcast events do, while `SendNow` publishes immediately. Both leave out a browser when you pass them the context that `ToOthers` or `ExceptSocket` returns. To choose a connection or queue, start with `broadcast.Via`, `broadcast.OnConnection`, or `broadcast.OnQueue` (for example, `broadcast.OnQueue("exports").Send(...)`). Because the event name above contains dots, listen for it in Echo with a leading dot: `'.export.progress'`. -->
+페이로드는 JSON 객체로 인코딩되어야 합니다. `Send`은 브로드캐스트 이벤트처럼 큐를 통해 전달하고, `SendNow`은 즉시 발행합니다. 둘 다 `ToOthers` 또는 `ExceptSocket`이 반환하는 컨텍스트를 전달하면 특정 브라우저를 제외합니다. 연결이나 큐를 선택하려면 `broadcast.Via`, `broadcast.OnConnection` 또는 `broadcast.OnQueue`으로 시작하세요(예: `broadcast.OnQueue("exports").Send(...)`). 위의 이벤트 이름에는 점이 포함되어 있으므로, Echo에서 수신하려면 앞에 점을 붙이세요: `'.export.progress'`.
 
 <!-- One-off broadcasts do not dispatch an application event, so no listeners run. -->
 일회성 브로드캐스트는 애플리케이션 이벤트를 디스패치하지 않으므로 리스너가 실행되지 않습니다.
@@ -601,8 +609,8 @@ func (j ExportReport) Handle(ctx context.Context) error {
 <!-- ## Queues and transactions -->
 ## Queues and transactions
 
-<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast, such as for an invalid `REVERB_APP_SECRET`, the job fails immediately with Reverb's error message. Inside a [database transaction](database.md#transactions), the broadcast waits until the outermost transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data: -->
-브로드캐스트 이벤트를 디스패치하면 채널과 페이로드를 준비한 다음 이를 발행할 잡을 큐에 넣습니다. Reverb에 일시적으로 연결할 수 없으면 잡이 자동으로 재시도합니다. 유효하지 않은 `REVERB_APP_SECRET` 등의 이유로 Reverb가 브로드캐스트를 거부하면 잡은 Reverb의 오류 메시지와 함께 즉시 실패합니다. [database transaction](database.md#transactions) 안에서는 가장 바깥쪽 트랜잭션이 커밋될 때까지 브로드캐스트를 기다리며, 롤백하면 버립니다. 따라서 롤백된 데이터의 업데이트가 브라우저에 전달되지 않습니다:
+<!-- Dispatching a broadcast event prepares its channels and payload, then pushes a job onto your queue to publish them. If Reverb is temporarily unreachable, the job retries automatically. If Reverb rejects the broadcast (for an invalid `REVERB_APP_SECRET`, for example), the job fails immediately with Reverb's error message. Inside a [database transaction](database.md#transactions), the broadcast waits until the outermost transaction commits, and a rollback discards it so browsers never receive updates for rolled-back data: -->
+브로드캐스트 이벤트를 디스패치하면 채널과 페이로드를 준비한 다음, 이를 발행할 작업을 큐에 넣습니다. Reverb에 일시적으로 연결할 수 없으면 작업이 자동으로 재시도됩니다. Reverb가 브로드캐스트를 거부하면(예: 잘못된 `REVERB_APP_SECRET` 때문에) 작업은 Reverb의 오류 메시지와 함께 즉시 실패합니다. [database transaction](database.md#transactions) 내부에서는 가장 바깥쪽 트랜잭션이 커밋될 때까지 브로드캐스트가 대기하며, 롤백되면 브로드캐스트가 폐기되므로 브라우저는 롤백된 데이터의 업데이트를 받지 않습니다:
 
 ```go
 err := db.Transaction(r, func(ctx context.Context) error {
@@ -663,8 +671,8 @@ func TestShippingAnOrderBroadcastsIt(t *testing.T) {
 }
 ```
 
-<!-- The function receives the event and its `Broadcast`, which holds the channels and payload that subscribers would have received. `Payload` decodes the payload into a `map[string]any` (where JSON numbers decode as `float64`), or call `b.JSON[T]()` to decode it into a typed struct. The broadcast fake also provides `AssertBroadcastedTimes`, `AssertNotBroadcasted`, and `AssertNothingBroadcasted`, and `AssertBroadcasted` may be called with only the event's type, as in `broadcasts.AssertBroadcasted[events.OrderShipped]()`. To inspect a one-off broadcast, look it up by event name: -->
-함수는 이벤트와 구독자에게 전달되었을 채널 및 페이로드를 담은 `Broadcast`를 받습니다. `Payload`는 페이로드를 `map[string]any`로 디코딩하며(JSON 숫자는 `float64`가 됩니다), `b.JSON[T]()`로 타입이 있는 구조체로 디코딩할 수도 있습니다. 브로드캐스트 페이크는 `AssertBroadcastedTimes`, `AssertNotBroadcasted`, `AssertNothingBroadcasted`도 제공합니다. `AssertBroadcasted`는 `broadcasts.AssertBroadcasted[events.OrderShipped]()`처럼 이벤트 타입만으로 호출할 수 있습니다. 일회성 브로드캐스트를 확인하려면 이벤트 이름으로 조회하세요:
+<!-- The function receives the event and its `Broadcast`, which holds the channels and payload that subscribers would have received. `Payload` decodes the payload into a `map[string]any` (where JSON numbers decode as `float64`), or call `b.JSON[T]()` to decode it into a typed struct. The broadcast fake also provides `AssertBroadcastedTimes`, `AssertNotBroadcasted`, and `AssertNothingBroadcasted`, and `AssertBroadcasted` may be called with only the event's type: `broadcasts.AssertBroadcasted[events.OrderShipped]()`. To inspect a one-off broadcast, look it up by event name: -->
+이 함수는 이벤트와 해당 이벤트의 `Broadcast`을 받습니다. 여기에는 구독자가 받았을 채널과 페이로드가 담겨 있습니다. `Payload`은 페이로드를 `map[string]any`으로 디코딩합니다(이때 JSON 숫자는 `float64`으로 디코딩됩니다). 또는 `b.JSON[T]()`을 호출하여 타입이 지정된 구조체로 디코딩할 수 있습니다. 브로드캐스트 페이크는 `AssertBroadcastedTimes`, `AssertNotBroadcasted`, `AssertNothingBroadcasted`도 제공하며, `AssertBroadcasted`은 이벤트의 타입만으로 호출할 수 있습니다: `broadcasts.AssertBroadcasted[events.OrderShipped]()`. 일회성 브로드캐스트를 검사하려면 이벤트 이름으로 조회하세요:
 
 ```go
 progress := broadcasts.Named("export.progress")

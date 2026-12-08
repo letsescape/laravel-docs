@@ -44,7 +44,7 @@ New applications already render head metadata in Inertia's root view. If you cre
 <a name="in-views"></a>
 ### In views
 
-Call `head()` inside your layout's `<head>`, right after static tags such as `charset` and `viewport`:
+Call `head()` inside your layout's `<head>`, right after static tags like `charset` and `viewport`:
 
 ```html
 <!-- resources/views/layouts/app.html -->
@@ -72,12 +72,12 @@ createInertiaApp({
 
 Leave out Inertia's client-side `title` callback, because Laravel already applies your [title template](#titles) on the server. Set titles, descriptions, and social tags with `head::merge`, and reserve Inertia's `<Head>` component for tags the server doesn't render (if both set `<title>`, the client overwrites the title after hydration while crawlers still see the server's title).
 
-A [partial reload](inertia.md#lazy-deferred-and-other-props), such as `router.reload({ only: ['reviews'] })`, omits the `head` prop so the page keeps its existing head tags while refreshing other props.
+A [partial reload](inertia.md#lazy-deferred-and-other-props) (for example, `router.reload({ only: ['reviews'] })`) omits the `head` prop so the page keeps its existing head tags while refreshing other props.
 
 <a name="setting-defaults"></a>
 ## Setting defaults
 
-Out of the box, Laravel appends your application's name to every page title, such as `About · Laravel`. Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`:
+Out of the box, Laravel appends your application's name to every page title (`About · Laravel`). Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`:
 
 ```rust
 use laravel::head::{Head, OgType, TwitterCard};
@@ -96,14 +96,14 @@ Application::configure()
     })
 ```
 
-`canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters such as pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`.
+`canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters like pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`.
 
 <a name="titles"></a>
 ### Titles
 
 Page titles are formatted through a title template where `%s` is replaced by the page's title. By default, the template is `%s · {app name}`, so `title("About")` renders `About · Laravel`. Pages without a title render your application's name alone, and a `title(...)` set in global defaults renders as written without the template.
 
-To customize the template globally or for a route group (such as an admin area), call `title_template`. To bypass the template on a single page, use `exact_title`:
+To customize the template globally or for a route group (an admin area, for example), call `title_template`. To bypass the template on a single page, use `exact_title`:
 
 ```rust
 Head::new().title_template("%s | Laravel News")
@@ -114,7 +114,7 @@ Head::new().exact_title("Laravel | The Rust Web Framework")
 <a name="error-pages"></a>
 ### Error pages
 
-By default, every error page uses its HTTP status reason as its title, such as `Not Found · Laravel`. Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code:
+By default, every error page uses its HTTP status reason as its title (`Not Found · Laravel`). Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code:
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -163,7 +163,7 @@ When nested groups or a route set the same tag, Laravel uses the most specific v
 <a name="metadata-for-a-page"></a>
 ## Metadata for a page
 
-Most metadata depends on the current request, such as the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones.
+Most metadata depends on the current request, like the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones.
 
 For example, this handler sets a product's Open Graph image from its `image_url` and `image_alt` columns, and hides unpublished drafts from search engines:
 
@@ -225,7 +225,7 @@ Laravel merges metadata from five layers, from lowest priority to highest:
 4. Each `head::merge(...)` call made during the request, in the order called.
 5. On error responses, the HTTP status reason as the title, followed by `head.errors(...)` and `head.error(status, ...)`.
 
-For single-value tags such as `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags such as alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image.
+For single-value tags like `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags like alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image.
 
 <a name="open-graph-and-twitter"></a>
 ## Open Graph and Twitter
@@ -262,9 +262,9 @@ produces the following tags in the document's `<head>`:
 <meta name="twitter:image:alt" content="Trail Running Shoes">
 ```
 
-Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (such as the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks.
+Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (like the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks.
 
-Relative image paths such as `/images/shoes.jpg` are automatically expanded to absolute URLs, since social crawlers require full URLs.
+Relative image paths (`/images/shoes.jpg`, for example) are automatically expanded to absolute URLs, since social crawlers require full URLs.
 
 <a name="icons-hints-and-other-tags"></a>
 ## Icons, hints, and other tags
@@ -295,7 +295,7 @@ head.defaults(
 
 For any tag without a dedicated helper method, use `meta` or `link` as shown in the last two lines.
 
-On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (such as `page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist:
+On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (`page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist:
 
 ```rust
 use laravel::head::{self, Head};
@@ -342,7 +342,7 @@ head::merge(
 );
 ```
 
-For any other schema.org type, build it dynamically with `Thing`, such as `Thing::new("Recipe").set("name", "Pancakes")`. If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct:
+For any other schema.org type, build it dynamically with `Thing` (for example, `Thing::new("Recipe").set("name", "Pancakes")`). If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct:
 
 ```rust
 use laravel::head::schema::Schema;
@@ -388,7 +388,7 @@ async fn product_pages_have_social_tags(app: Application) {
 | `title(text)` | That the head contains a single `<title>` with the given text. |
 | `meta(name, content)` | That a `<meta>` tag with the given `name` or `property` has the expected content. |
 | `link(rel, href)` | That a `<link>` tag has the given `rel` and URL. |
-| `schema(type)` | That a JSON-LD schema has the given `@type`, such as `Product`. |
+| `schema(type)` | That a JSON-LD schema has the given `@type` (`Product`, for example). |
 | `has(key)`, `missing(key)` | That a tag matching the key exists or is absent (such as `robots`, `og:title`, or `canonical`). |
 
 To verify that a [partial reload](inertia.md#testing-partial-reloads) omits the `head` prop, reload the page and assert `missing("head")`:

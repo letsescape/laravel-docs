@@ -48,8 +48,8 @@ pub struct OrderPlaced {
 }
 ```
 
-<!-- Events store owned values (such as `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request. -->
-이벤트는 `&str` 대신 `String`처럼 소유권을 가진 값을 저장하므로 요청에서 빌려오는 대신 리스너에 필요한 데이터를 복제하거나 복사하세요.
+<!-- Events store owned values (like `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request. -->
+이벤트는 소유한 값(`&str` 대신 `String` 등)을 저장하므로, 요청에서 데이터를 빌리는 대신 리스너에 필요한 데이터를 복제하거나 복사하세요.
 
 <a name="defining-listeners"></a>
 <!-- ## Defining listeners -->
@@ -105,8 +105,8 @@ fn register(&self, app: &mut Registrar) {
 <!-- ### Registering listeners -->
 ### Registering listeners
 
-<!-- To register a listener without `#[listener]` (such as an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument: -->
-인라인 클로저나 다른 크레이트의 함수처럼 `#[listener]` 없이 리스너를 등록하려면 `src/app.rs`의 `with_events` 안에서 `events.listen`을 호출하세요. Laravel이 첫 인수로부터 이벤트 타입을 추론합니다.
+<!-- To register a listener without `#[listener]` (for example, an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument: -->
+`#[listener]` 없이 리스너(예: 인라인 클로저 또는 다른 크레이트에 정의된 함수)를 등록하려면 `src/app.rs`의 `with_events` 안에서 `events.listen`을 호출하세요. Laravel은 리스너의 첫 번째 인수에서 이벤트 타입을 추론합니다:
 
 ```rust
 use laravel::event::Event;
@@ -122,8 +122,12 @@ Application::configure()
 <!-- Packages can register listeners manually in their service provider's `register` method using `app.events().listen(..)`. -->
 패키지는 서비스 프로바이더의 `register` 메서드에서 `app.events().listen(..)`으로 리스너를 직접 등록할 수 있습니다.
 
+<!--
 > [!WARNING]
-> `#[listener]` 함수는 `events.listen`에도 전달하면 안 됩니다. 그렇게 하면 디스패치할 때마다 두 번 실행됩니다.
+> Do not also pass a `#[listener]` function to `events.listen`, or it will run twice for every dispatch.
+-->
+> [!WARNING]
+> `#[listener]` 함수를 `events.listen`에도 전달하지 마세요. 그러면 디스패치할 때마다 두 번 실행됩니다.
 
 <a name="dispatching-events"></a>
 <!-- ## Dispatching events -->
@@ -201,8 +205,12 @@ OrderPlaced {
 <!-- Because no caller awaits the task, Laravel [reports](errors.md) any listener errors automatically. Inside a [database transaction](#database-transactions), the background task starts only after the transaction commits, and a rollback discards it. During graceful shutdown, the server waits for in-flight background events up to `SERVER_SHUTDOWN_TIMEOUT`. -->
 태스크를 기다리는 호출자가 없으므로 Laravel이 리스너 오류를 자동으로 [reports](errors.md)합니다. [database transaction](#database-transactions) 안에서는 커밋 후에만 백그라운드 태스크가 시작되며 롤백되면 폐기됩니다. 정상 종료 시 서버는 `SERVER_SHUTDOWN_TIMEOUT`까지 진행 중인 백그라운드 이벤트를 기다립니다.
 
+<!--
 > [!WARNING]
-> 백그라운드 이벤트는 메모리에만 보관되며 재시도하지 않으므로 장애나 재시작으로 유실될 수 있습니다. 반드시 완료되어야 하는 작업에는 [queued listener](#queued-listeners)를 사용하세요.
+> Background events are kept only in memory and are not retried, so a crash or restart can lose them. For work that must complete reliably, use a [queued listener](#queued-listeners).
+-->
+> [!WARNING]
+> 백그라운드 이벤트는 메모리에만 유지되며 재시도되지 않으므로, 충돌이나 재시작으로 인해 유실될 수 있습니다. 안정적으로 완료되어야 하는 작업에는 [queued listener](#queued-listeners)을 사용하세요.
 
 <a name="queued-listeners"></a>
 <!-- ## Queued listeners -->
@@ -247,8 +255,8 @@ pub async fn send_receipt(event: Event<OrderPlaced>) -> laravel::Result<()> {
 <!-- ### Queue options -->
 ### Queue options
 
-<!-- `#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (such as `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`: -->
-`#[listener(queued, ..)]`는 `queue`, `tries`, `backoff`, `timeout` 같은 모든 [`#[job]` options](queues.md#job-options)와 `connection`, `delay`를 지원합니다.
+<!-- `#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (including `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`: -->
+`#[listener(queued, ..)]`은 모든 [`#[job]` options](queues.md#job-options)(`queue`, `tries`, `backoff`, `timeout` 포함)과 `connection` 및 `delay`을 지원합니다:
 
 ```rust
 #[listener(
@@ -265,8 +273,8 @@ pub async fn send_receipt(event: Event<OrderPlaced>) -> laravel::Result<()> {
 }
 ```
 
-<!-- Laravel identifies the queued job using the listener's module path, such as `app::listeners::send_receipt`. Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`. -->
-Laravel은 `app::listeners::send_receipt` 같은 리스너 모듈 경로로 큐 잡을 식별합니다. 아직 처리 중인 큐 잡이 있을 수 있는 리스너의 이름이나 위치를 바꾸기 전에는 `name = "app::listeners::send_receipt"`를 설정해 호환성을 유지하세요.
+<!-- Laravel identifies the queued job using the listener's module path (for example, `app::listeners::send_receipt`). Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`. -->
+Laravel은 리스너의 모듈 경로(예: `app::listeners::send_receipt`)를 사용하여 큐에 등록된 작업을 식별합니다. 큐에 등록된 작업이 아직 처리 중일 수 있는 리스너의 이름을 바꾸거나 위치를 옮기기 전에, `name = "app::listeners::send_receipt"`을 설정하여 호환성을 유지하세요.
 
 <a name="listener-structs"></a>
 <!-- ### Listener structs -->
@@ -275,13 +283,22 @@ Laravel은 `app::listeners::send_receipt` 같은 리스너 모듈 경로로 큐 
 <!-- When a queued listener needs additional hooks beyond `handle`, place `#[listener(queued)]` on a unit struct's `impl` block. Implement an async `handle` function along with any of the optional hooks below (none take `self`): -->
 큐 리스너에 `handle` 이외의 훅이 필요하면 유닛 구조체의 `impl` 블록에 `#[listener(queued)]`를 붙이세요. 비동기 `handle` 함수와 함께 아래 선택적 훅을 구현합니다. 어느 훅도 `self`를 받지 않습니다.
 
-| 함수 | 파라미터 | 목적 |
+<!--
+| Function | Parameters | Purpose |
 | --- | --- | --- |
-| `handle` | `Event<T>`와 서비스, 설정 절, `&Attempt` | 워커에서 리스너를 실행합니다. |
-| `failed` | `Event<T>`, `&laravel::Error`와 서비스, 설정 절, `&Attempt` | 잡이 영구 실패하면 정리합니다([fails permanently](queues.md#handling-failures)). |
-| `should_queue` | `&T` | 이 이벤트의 리스너를 큐에 넣지 않으려면 `false`를 반환합니다. |
-| `middleware` | `&T` | 리스너를 감싸는 [job middleware](queues.md#job-middleware)를 반환합니다. |
-| `debounce_id` | `&T` | 디바운스된 리스너 실행을 묶습니다([debounced](#debouncing-listeners)). |
+| `handle` | `Event<T>`, plus services, config sections, and `&Attempt` | Executes the listener on the worker. |
+| `failed` | `Event<T>`, `&laravel::Error`, plus services, config sections, and `&Attempt` | Cleans up when the job [fails permanently](queues.md#handling-failures). |
+| `should_queue` | `&T` | Returns `false` to skip queueing the listener for this event. |
+| `middleware` | `&T` | Returns [job middleware](queues.md#job-middleware) wrapping the listener. |
+| `debounce_id` | `&T` | Groups [debounced](#debouncing-listeners) listener runs. |
+-->
+| 함수 | 매개변수 | 용도 |
+| --- | --- | --- |
+| `handle` | `Event<T>` 및 서비스, 설정 섹션, `&Attempt` | 워커에서 리스너를 실행합니다. |
+| `failed` | `Event<T>`, `&laravel::Error` 및 서비스, 설정 섹션, `&Attempt` | 작업이 [fails permanently](queues.md#handling-failures)일 때 정리합니다. |
+| `should_queue` | `&T` | 이 이벤트에 대해 리스너를 큐에 넣지 않으려면 `false`를 반환합니다. |
+| `middleware` | `&T` | 리스너를 감싸는 [job middleware](queues.md#job-middleware)을 반환합니다. |
+| `debounce_id` | `&T` | [debounced](#debouncing-listeners) 리스너 실행을 그룹화합니다. |
 
 <!-- For example, this listener awards a gift card for orders of $50 or more (`total` in cents) and logs a warning if all retries fail: -->
 예를 들어 다음 리스너는 50달러 이상 주문에 기프트 카드를 지급하고(`total`은 센트 단위), 모든 재시도가 실패하면 경고를 기록합니다.
@@ -359,11 +376,11 @@ impl SendProfileUpdatedEmail {
 }
 ```
 
-<!-- Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`, such as `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`. -->
-이제 각 사용자는 마지막 수정 1분 후 이메일 한 통을 받습니다. `debounce_id`가 없으면 모든 사용자의 `Updated<User>` 이벤트가 하나의 디바운스 키를 공유합니다. 사용자가 계속 저장해도 리스너가 반드시 실행되게 하려면 `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`처럼 `max_wait`로 대기 시간을 제한하세요.
+<!-- Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`: `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`. -->
+이제 각 사용자는 마지막 업데이트로부터 1분 후에 이메일 한 통을 받습니다. `debounce_id`이 없으면 모든 사용자의 모든 `Updated<User>` 이벤트가 하나의 디바운스 키를 공유하게 됩니다. 사용자가 계속 저장하더라도 리스너가 실행되도록 보장하려면 `max_wait`로 최대 대기 시간을 제한하세요: `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`.
 
 <!-- Debounced jobs are tracked in your default [cache](cache.md) store, so use a shared store like `database` or `redis` when running multiple servers. You can learn more about debouncing options in the [debounced jobs](queues.md#debounced-jobs) documentation. -->
-디바운스된 잡은 기본 [cache](cache.md) 저장소에서 추적하므로 여러 서버를 실행할 때는 `database`나 `redis` 같은 공유 저장소를 사용하세요. 디바운스 옵션은 [debounced jobs](queues.md#debounced-jobs) 문서에서 자세히 설명합니다.
+디바운스된 작업은 기본 [cache](cache.md) 저장소에서 추적되므로, 여러 서버를 실행할 때는 `database` 또는 `redis` 같은 공유 저장소를 사용하세요. 디바운싱 옵션에 대한 자세한 내용은 [debounced jobs](queues.md#debounced-jobs) 문서에서 확인할 수 있습니다.
 
 <a name="database-transactions"></a>
 <!-- ## Database transactions -->
@@ -510,8 +527,8 @@ let events = event::fake()
     .only::<OrderCancelled>();
 ```
 
-<!-- To fake every event except specific ones, chain `.except::<T>()`, such as `event::fake().except::<OrderShipped>()`. -->
-특정 이벤트를 제외한 모든 이벤트를 가짜로 처리하려면 `.except::<T>()`를 연결하세요. 예를 들어 `event::fake().except::<OrderShipped>()`로 작성합니다.
+<!-- To fake every event except specific ones, chain `.except::<T>()` (for example, `event::fake().except::<OrderShipped>()`). -->
+특정 이벤트를 제외한 모든 이벤트를 페이크하려면 `.except::<T>()`을 체이닝하세요(예: `event::fake().except::<OrderShipped>()`).
 
 <a name="testing-a-listener"></a>
 <!-- ### Testing a listener -->
@@ -594,10 +611,10 @@ async fn placing_an_order_queues_the_receipt(app: Application) -> laravel::Resul
 ```
 
 <!-- Because `event::fake()` prevents listeners from running at all, nothing reaches the queue when both are active. Use `queue::fake()` on its own when testing queued listeners. -->
-`event::fake()`는 리스너 실행 자체를 막으므로 둘을 함께 사용하면 큐에 아무것도 도달하지 않습니다. 큐 리스너를 테스트할 때는 `queue::fake()`만 사용하세요.
+`event::fake()`은 리스너가 전혀 실행되지 않도록 하므로, 둘 다 활성화되어 있으면 큐에 아무것도 전달되지 않습니다. 큐에 등록되는 리스너를 테스트할 때는 `queue::fake()`만 사용하세요.
 
-<!-- To test how a single job attempt behaves (such as a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job): -->
-큐로 되돌리기나 실패 처리처럼 잡의 한 번의 시도 동작을 테스트하려면 [`app.job`](queues.md#testing-a-job)으로 큐 리스너 잡을 직접 실행하세요.
+<!-- To test how a single job attempt behaves (for instance, a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job): -->
+단일 작업 시도가 어떻게 동작하는지(예: 반환 또는 실패) 테스트하려면 [`app.job`](queues.md#testing-a-job)으로 큐에 등록된 리스너 작업을 직접 실행하세요:
 
 ```rust
 app.job(Queued::<send_receipt>::new(OrderPlaced {

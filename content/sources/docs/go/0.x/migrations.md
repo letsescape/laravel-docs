@@ -36,7 +36,7 @@ laravel make:migration create_posts_table
 
 The command also adds the new migration to the `All` list in `database/migrations/migrations.go`, which is how your application finds it. To learn more about that list, check out the section on [registering migrations](#registering-migrations).
 
-`make:migration` uses the migration's name to guess the table and whether the migration creates it. Names such as `create_posts_table` or `create_posts` start the migration with a new `posts` table that has an `id` and timestamps, while names such as `add_slug_to_posts_table` start it with an empty `schema.Alter` of `posts`, taking the table name after the final `_to_`, `_from_`, or `_in_`.
+`make:migration` uses the migration's name to guess the table and whether the migration creates it. Names like `create_posts_table` or `create_posts` start the migration with a new `posts` table that has an `id` and timestamps, while names like `add_slug_to_posts_table` start it with an empty `schema.Alter` of `posts`, taking the table name after the final `_to_`, `_from_`, or `_in_`.
 
 If the name doesn't say which table, the generated migration starts empty. You may also name the table yourself, with `--create=posts` for a new table or `--table=posts` for an existing one:
 
@@ -72,11 +72,11 @@ func createPostsTable(ctx context.Context) error {
 }
 ```
 
-To see every column type, index, and constraint you may add to a table, check out the [schema builder guide](schema.md). Migrations may also query the database as the rest of your application does, with [`db.Exec`](database.md#running-queries), the [query builder](queries.md), or [models](models.md), such as to fill in a new column for existing rows.
+To see every column type, index, and constraint you may add to a table, check out the [schema builder guide](schema.md). Migrations may also query the database as the rest of your application does, with [`db.Exec`](database.md#running-queries), the [query builder](queries.md), or [models](models.md) (for example, to fill in a new column for existing rows).
 
 Laravel runs each migration and its entry in the `migrations` table in a single transaction, which the migration's `ctx` carries. Every schema builder call, query, and model write that you run with `ctx` joins that transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the migration and run `migrate` again.
 
-MySQL and MariaDB commit the transaction whenever they run a statement that changes a table, such as `CREATE TABLE`, so a failed migration on those databases can leave its earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration.
+MySQL and MariaDB commit the transaction whenever they run a statement that changes a table (like `CREATE TABLE`), so a failed migration on those databases can leave its earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration.
 
 <a name="framework-tables"></a>
 ### Framework tables
@@ -107,12 +107,12 @@ var All = []db.Migration{
 | `session.CreateTable` | The [session driver's](session.md#the-database-session-table) `sessions` table |
 | `workflow.CreateTables` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
 
-If you'd like to customize one of these tables later, such as adding an index or a column, write a new forward migration after it has run.
+If you'd like to customize one of these tables later (adding an index or a column, for instance), write a new forward migration after it has run.
 
 <a name="changing-a-migration-that-has-run"></a>
 ### Changing a migration that has run
 
-Migrations only run forward: there's no `down` function or rollback command. Rolling back a schema change in production is often unsafe, because dropping tables or columns risks losing live data. To change or undo what an earlier migration did in a live application, write a new migration, such as one that drops a column an earlier migration added:
+Migrations only run forward: there's no `down` function or rollback command. Rolling back a schema change in production is often unsafe, because dropping tables or columns risks losing live data. To change or undo what an earlier migration did in a live application, write a new migration, like one that drops a column an earlier migration added:
 
 ```go
 // database/migrations/2026_11_12_090000_drop_posts_published_at.go
@@ -157,7 +157,7 @@ func indexPostsSlug(ctx context.Context) error {
 }
 ```
 
-Each statement commits immediately, and Laravel records the migration once the function returns `nil`. If a migration without a transaction fails partway through, the statements that already ran stay applied, and the next `migrate` runs the whole migration again from the top. Write these migrations so they're safe to run twice, such as with the `if exists` above.
+Each statement commits immediately, and Laravel records the migration once the function returns `nil`. If a migration without a transaction fails partway through, the statements that already ran stay applied, and the next `migrate` runs the whole migration again from the top. Write these migrations so they're safe to run twice (for example, using `if exists` as above).
 
 <a name="supporting-several-databases"></a>
 ### Supporting several databases
@@ -216,14 +216,14 @@ Migration                                Batch  Status
 2026_10_28_101500_create_comments_table         pending
 ```
 
-`pending, out of order` marks a pending migration that's older than one that has already run, such as a migration merged from another branch, and `migrate` will still run it. `ran, not registered` marks a migration that the database has run but `All` no longer lists, usually because you renamed or deleted it.
+`pending, out of order` marks a pending migration that's older than one that has already run (like a migration merged from another branch), and `migrate` will still run it. `ran, not registered` marks a migration that the database has run but `All` no longer lists, usually because you renamed or deleted it.
 
-When `database/migrations` has a migration file that `All` doesn't list, such as one you added by hand, `migrate:status` warns you about it, because `migrate` won't run it until you add it to `All`.
+When `database/migrations` has a migration file that `All` doesn't list (one you added by hand, for example), `migrate:status` warns you about it, because `migrate` won't run it until you add it to `All`.
 
 <a name="rebuilding-the-database"></a>
 ### Rebuilding the database
 
-During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (such as `citext`) and their objects intact:
+During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact:
 
 ```shell
 laravel migrate:fresh
@@ -231,7 +231,7 @@ laravel migrate:fresh
 
 `migrate:fresh` drops every table in the database, including tables that no migration created, so don't run it against a database that another application shares.
 
-To fill the database with rows right after rebuilding it, pass `--seed` to run your [seeders](seeding.md), or pass `--seeder=posts` to run one seeder by name:
+To seed the database right after rebuilding it, pass `--seed` to run your [seeders](seeding.md), or pass `--seeder=posts` to run one seeder by name:
 
 ```shell
 laravel migrate:fresh --seed
@@ -240,7 +240,7 @@ laravel migrate:fresh --seed
 <a name="choosing-a-connection"></a>
 ### Choosing a connection
 
-Migrations run on your default database, the one `DATABASE_URL` names, unless you pass `--database` to `migrate`, `migrate:fresh`, or `migrate:status` with the name of [another connection](database.md#using-more-than-one-database), such as a reporting database:
+Migrations run on your default database, the one `DATABASE_URL` names, unless you pass `--database` to `migrate`, `migrate:fresh`, or `migrate:status` with the name of [another connection](database.md#using-more-than-one-database), like a reporting database:
 
 ```shell
 laravel migrate --database reporting
@@ -251,7 +251,7 @@ The migration's `ctx` carries that connection, so the schema builder and `db.Exe
 <a name="running-migrations-in-production"></a>
 ### Running migrations in production
 
-Because migrations can change or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or isn't set. Pass `--force` to run without the prompt, such as in a deploy script. Without `--force`, a deploy script that has no terminal to answer the prompt fails rather than migrating. On a server, run your compiled binary directly rather than `laravel`:
+Because migrations can change or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or isn't set. Pass `--force` to run without the prompt (in a deploy script, for example). Without `--force`, a deploy script that has no terminal to answer the prompt fails rather than migrating. On a server, run your compiled binary directly rather than `laravel`:
 
 ```shell
 ./app migrate --force
@@ -322,7 +322,7 @@ When you run this command, Laravel writes your database's schema and the rows fr
 
 Passing `--prune` deletes the migration files in `database/migrations` (leaving `migrations.go` and any `_test.go` files in place) and empties `All` so the package continues to compile.
 
-When you run `migrate` on a database whose `migrations` table is empty, such as a new database or after `migrate:fresh`, Laravel first loads your connection's schema file and then runs any migrations added since the dump. `migrate:status` omits squashed migrations from the table and summarizes them on one line:
+When you run `migrate` on a database whose `migrations` table is empty (a new database, or right after `migrate:fresh`), Laravel first loads your connection's schema file and then runs any migrations added since the dump. `migrate:status` omits squashed migrations from the table and summarizes them on one line:
 
 ```text
 Migration                              Batch  Status

@@ -36,7 +36,7 @@ laravel list                 # list every command
 laravel help route:list      # show a command's help
 ```
 
-In production, you run the binary you built with the same arguments, such as `./app migrate --force`.
+In production, you run the binary you built with the same arguments (`./app migrate --force`).
 
 Every command boots your application and executes inside an [application context](context.md), so `config`, `resolve`, URL helpers, and your [log channels](logging.md) work as they do in HTTP handlers. Because there is no incoming HTTP request, session and request helpers are not available.
 
@@ -126,12 +126,12 @@ Each parameter's Rust type determines how clap parses it:
 | --- | --- |
 | `i64`, `String`, `PathBuf`, and other parsed types | Required value. |
 | `Option<T>` | Optional value. |
-| `bool` with `#[arg(long)]` | Boolean switch, such as `--force`. |
-| `Vec<T>` | Repeated value, such as `--tag rust --tag laravel`. |
+| `bool` with `#[arg(long)]` | Boolean switch (`--force`). |
+| `Vec<T>` | Repeated value (`--tag rust --tag laravel`). |
 | Enum deriving `clap::ValueEnum` with `#[arg(value_enum)]` | One of the enum's variants, listed in `--help`. |
 | Struct deriving `clap::Args` with `#[command(flatten)]` | Shared group of options reused across commands. |
 
-Command-level attributes, such as aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported:
+Command-level attributes, like aliases, follow the command name. Any of clap's [command attributes](https://docs.rs/clap/latest/clap/_derive/#command-attributes) are supported:
 
 ```rust
 #[command("posts:publish", visible_alias = "publish")]
@@ -254,7 +254,7 @@ console.table(
 );
 ```
 
-To display a titled message block on stderr, such as post-install instructions, use `note`:
+To display a titled message block on stderr (post-install instructions, for example), use `note`:
 
 ```rust
 console.note("Next steps", "Review your configuration, then run the import.");
@@ -280,7 +280,7 @@ console.markup(format!(
 ));
 ```
 
-Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags.
+Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap untrusted or user-supplied text with `escape_markup` so `<` characters are not parsed as tags.
 
 <a name="quiet-and-verbose-output"></a>
 ### Quiet and verbose output
@@ -397,7 +397,7 @@ let password = console
     .await?;
 ```
 
-In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (such as existing emails) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value.
+In an interactive terminal, validation errors re-prompt the user until they provide a valid answer. Because `validate` is synchronous, load any data it needs (existing emails, for example) before displaying the prompt. `placeholder` renders dimmed hint text in an empty input without setting a default value.
 
 <a name="menus"></a>
 ### Menus
@@ -418,7 +418,7 @@ let roles = console
 
 Defaults match an option's value rather than its index. Chain `.searchable()` on either menu to let users filter options by typing, and `.required(true)` on `multiselect` to require at least one selection.
 
-When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, such as an enum:
+When you want an option's display label to differ from its returned value, pass `Choice` items. Each `Choice` can also include a hint and preserves your value's Rust type, like an enum:
 
 ```rust
 use laravel::console::Choice;
@@ -554,7 +554,7 @@ console
     .await?;
 ```
 
-The collection must have a known length (such as a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error.
+The collection must have a known length (a `Vec`, array, or range). If any iteration returns an error, `progress_each` stops immediately and returns that error.
 
 <a name="running-work-with-a-spinner"></a>
 ### Running work with a spinner
@@ -643,7 +643,7 @@ console.trap(Signal::Hangup, move |_| {
 <a name="long-running-commands"></a>
 ### Long-running commands
 
-Commands such as `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span:
+Commands like `serve`, `queue:work`, or a custom feed poller run indefinitely until stopped. By default, Laravel wraps each command in a `command` [span](logging.md#command-context) for its entire lifetime. On a command that never exits, that span stays open forever and groups all work into a single unfinished [trace](tracing.md). Add `long_running` to the attribute so the command runs without an enclosing span:
 
 ```rust
 use laravel::console::command;
@@ -757,7 +757,7 @@ async fn it_creates_a_user(app: Application) {
 }
 ```
 
-Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values such as `Environment::Staging`. Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default.
+Use `expects_choice` and `expects_multiselect` for menus, passing the underlying choice values (like `Environment::Staging`). Once you script any answer, you must script every prompt the command asks; the test fails on an unused expectation, an unexpected prompt, or an answer rejected by validation. Without scripted answers, each prompt uses its default.
 
 To test signal traps, send a simulated signal with `sends_signal`:
 

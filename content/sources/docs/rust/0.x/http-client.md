@@ -45,7 +45,7 @@ use laravel::http::client;
 let response = client::get("https://example.com/users").await?;
 ```
 
-Awaiting sends the request and reads the entire response body. HTTP error statuses such as `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling).
+Awaiting sends the request and reads the entire response body. HTTP error statuses like `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling).
 
 You may send requests from handlers, console commands, queued jobs, and listeners. Inside tasks you spawn yourself, use [`laravel::task::spawn`](tasks.md#spawned-tasks) rather than `tokio::spawn` so the task inherits your application's HTTP client context.
 
@@ -336,7 +336,7 @@ client::get("https://api.github.com/repos/{owner}/{repo}")
     .await?;
 ```
 
-`url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding, such as a full base URL.
+`url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding (for example, a full base URL).
 
 <a name="timeouts"></a>
 ### Timeouts
@@ -494,7 +494,7 @@ let responses: Vec<_> = stream::iter(["laravel", "symfony", "rust-lang"])
 <a name="streaming-responses"></a>
 ## Streaming responses
 
-For large downloads or streaming APIs (such as AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive.
+For large downloads or streaming APIs (like AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive.
 
 Call `chunks()` to iterate over the response body one chunk of bytes at a time:
 
@@ -919,7 +919,7 @@ let http = client::fake()
     .prevent_stray_requests();
 ```
 
-To allow specific live hosts (such as a local test server) while still blocking all other stray requests, use `allow_stray_requests`:
+To allow specific live hosts (for example, a local test server) while still blocking all other stray requests, use `allow_stray_requests`:
 
 ```rust
 use serde_json::json;

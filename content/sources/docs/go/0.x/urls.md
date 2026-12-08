@@ -23,7 +23,7 @@ You may also generate signed URLs that protect route and query parameters from t
 <a name="configuration"></a>
 ## Configuration
 
-Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request, such as in a [queued job](queues.md) or a [console command](console.md), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`:
+Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request (in a [queued job](queues.md) or a [console command](console.md), for example), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`:
 
 ```ini
 APP_URL=https://example.com
@@ -56,7 +56,7 @@ func Store(r *web.Request) *web.Response {
 
 `urls.Route` returns an error when no route has the name or a required parameter is missing. Pass the error to `web.Fail`, and Laravel responds with a `500` and [reports the error](errors.md).
 
-In a template, pass the route's name and parameters to `route` instead, such as `{{route "users.show" "user" .ID}}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters.
+In a template, pass the route's name and parameters to `route` instead (`{{route "users.show" "user" .ID}}`). To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters.
 
 <a name="route-parameters"></a>
 ### Route parameters
@@ -111,7 +111,7 @@ urls.Route(r, "users.show", "account", "acme", "user", 42)
 <a name="models-and-your-own-types"></a>
 ### Models and your own types
 
-Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (such as `slug` for `{post:slug}`).
+Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (like `slug` for `{post:slug}`).
 
 For example, this API handler returns a post along with the URL to its comments:
 
@@ -145,7 +145,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own, such as a category enum, give the type a `String` method that returns the text the URL should hold:
+Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own (like a category enum), give the type a `String` method that returns the text the URL should hold:
 
 ```go
 type Category int
@@ -167,7 +167,7 @@ link, err := urls.Route(r, "articles.category", "category", Engineering)
 <a name="urls-for-paths"></a>
 ## URLs for paths
 
-Sometimes you need an absolute URL for a path that has no named route, such as a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL such as `https://laravel.com`, `urls.To` returns it unchanged:
+Sometimes you need an absolute URL for a path that has no named route, like a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL like `https://laravel.com`, `urls.To` returns it unchanged:
 
 ```go
 import "go.laravel.com/urls"
@@ -216,7 +216,7 @@ import "go.laravel.com/urls"
 link, err := urls.SignedRoute(r, "unsubscribe", "user", 1)
 ```
 
-If the link should expire after a period of time, such as a temporary invoice download, use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time, such as a payment link that expires when the invoice falls due, use `urls.TemporarySignedRouteUntil` with that time:
+If the link should expire after a period of time (like a temporary invoice download), use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time (for example, a payment link that expires when the invoice falls due), use `urls.TemporarySignedRouteUntil` with that time:
 
 ```go
 import "time"
@@ -258,7 +258,7 @@ func Unsubscribe(r *web.Request) *web.Response {
 > [!WARNING]
 > The signature covers the URL, not the request body. Read signed values from route parameters with `r.PathValue` or from the query string with `r.Query`, never from `r.Validate` or `r.Bind`.
 
-Some email providers automatically append tracking parameters, such as `utm_source`, to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`:
+Some email providers automatically append tracking parameters like `utm_source` to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`:
 
 ```go
 route.Get("/unsubscribe/{user}", newsletter.Unsubscribe).
@@ -281,7 +281,7 @@ If your application runs behind a load balancer that terminates TLS, [trust the 
 
 When someone opens a signed link that has expired or been modified, Laravel responds with a `403` error page that says "This link has expired" or "Invalid signature". The error that the `ValidateSignature` middleware fails with wraps `urls.ErrExpired` for a temporary link that has run out, or `urls.ErrInvalidSignature` for a missing or invalid signature, so `errors.Is` tells the two apart.
 
-To render a custom response, such as offering to send a fresh link when one expires, write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`:
+To render a custom response (offering to send a fresh link when one expires, for example), write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`:
 
 ```go
 package bootstrap

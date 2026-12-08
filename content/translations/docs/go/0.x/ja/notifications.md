@@ -21,23 +21,23 @@
 ## Introduction
 
 <!-- When a customer pays an invoice, you might email them, send a text message, and post the payment to their team's Slack channel. A notification describes that event once and builds a message for each channel, and Laravel delivers those messages to every user or team you specify. -->
-顧客が請求書を支払った際に、メールや SMS を送り、チームの Slack チャネルへ支払いを投稿することがあります。通知はそのイベントを一度定義してチャネルごとのメッセージを作成し、Laravel が指定したすべてのユーザーやチームに配信します。
+顧客が請求書の支払いを済ませたら、メールやテキストメッセージを送信し、その顧客のチームの Slack チャンネルに支払いについて投稿することがあります。通知はそのイベントを一度記述し、各チャネル向けのメッセージを構築します。Laravel はそれらのメッセージを、指定したすべてのユーザーやチームに配信します。
 
-<!-- Laravel delivers notifications over email, SMS, Slack, and [package channels](#package-channels) such as Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md). Both channels use the configuration and queues from those guides, so configure each channel you plan to use first. -->
-Laravelはメール、SMS、Slack、Discordなどの [package channels](#package-channels) で通知を配信します。メールは [mail](mail.md)、SMSは [SMS](sms.md) を使います。両チャネルは各ガイドの設定とキューを使うため、使用するチャネルを先に設定してください。
+<!-- Laravel delivers notifications over email, SMS, Slack, and [package channels](#package-channels) like Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md). Both channels use the configuration and queues from those guides, so configure each channel you plan to use first. -->
+Laravel は、メール、SMS、Slack、および Discord などの [package channels](#package-channels) を通じて通知を配信します。メールには [mail](mail.md) を、テキストメッセージには [SMS](sms.md) を使用します。どちらのチャネルも、それぞれのガイドで説明されている設定とキューを使用するため、まず使用する予定の各チャネルを設定してください。
 
-<!-- Keep notifications short and informational. To send one email with its own layout and attachments, such as an order receipt, send a [mailable](mail.md) directly. -->
-通知は短く、情報を伝える内容にしてください。注文の領収書など、独自のレイアウトと添付ファイルを持つメールを一通送る場合は、[mailable](mail.md) を直接送信します。
+<!-- Keep notifications short and informational. To send one email with its own layout and attachments (like an order receipt), send a [mailable](mail.md) directly. -->
+通知は短く、情報を伝える内容にしてください。独自のレイアウトと添付ファイルを持つメール（注文の領収書など）を1通送信するには、[mailable](mail.md) を直接送信してください。
 
 <a name="writing-notifications"></a>
 <!-- ## Writing notifications -->
 ## Writing notifications
 
-<!-- A notification is a type that holds the data its messages need. Its `Messages` method returns a `notification.Messages`, which holds the email in its `Mail` field and the messages for every other channel, such as a text message, in its `Channels` field. You may keep your notifications in a package such as `app/notifications`, one file for each. -->
-通知はメッセージに必要なデータを保持する型です。`Messages` メソッドは `notification.Messages` を返し、その `Mail` フィールドにメール、`Channels` フィールドにSMSなどほかの全チャネルのメッセージを保持します。通知は `app/notifications` などのパッケージに、1つずつ別ファイルで配置できます。
+<!-- A notification is a type that holds the data its messages need. Its `Messages` method returns a `notification.Messages`, which holds the email in its `Mail` field and the messages for every other channel (a text message, for example) in its `Channels` field. You may keep your notifications in a package like `app/notifications`, one file for each. -->
+通知は、メッセージに必要なデータを保持する型です。その `Messages` メソッドは `notification.Messages` を返します。これは、`Mail` フィールドにメールを、`Channels` フィールドにその他すべてのチャネル向けのメッセージ（テキストメッセージなど）を保持します。通知は、`app/notifications` のようなパッケージに、通知ごとに1つのファイルとして配置できます。
 
 <!-- For example, suppose your application has an `Invoice` [model](models.md) and an `InvoicePaidEmail` [mailable](#mail-messages). This notification alerts a user when their invoice is paid: -->
-例えば、アプリケーションに `Invoice` [model](models.md) と `InvoicePaidEmail` [mailable](#mail-messages) があるとします。次の通知は、請求書が支払われたことをユーザーに知らせます。
+たとえば、アプリケーションに `Invoice` [model](models.md) と `InvoicePaidEmail` [mailable](#mail-messages) があるとします。この通知は、請求書の支払いが完了したときにユーザーに知らせます。
 
 ```go
 // notifications/invoice_paid.go
@@ -122,8 +122,8 @@ sms.Text{Body: fmt.Sprintf("Invoice #%d is paid.", n.Invoice.ID), From: "+155555
 <!-- ### Slack messages -->
 ### Slack messages
 
-<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks such as sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in: -->
-Slackメッセージは通知の `Channels` に入れる [`slack.Message`](slack.md#writing-messages) で、セクションやボタンなどのブロックを持ちます。通常はユーザー1人ではなくチームのチャネルへ送るため、`Messages` メソッドがチームを受け取る通知に置きます。たとえばアプリケーションに `slack_channel_id` カラムを持つ `Team` モデルがあるとします。`Messages` はルートURLを生成できないため、ハンドラが `urls.Route(r, "invoices.show", "invoice", invoice.ID)` で請求書のURLを作成し、渡します。
+<!-- A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in: -->
+Slack メッセージは、通知の `Channels` に含まれる [`slack.Message`](slack.md#writing-messages) で、セクションやボタンなどのブロックを持ちます。Slack メッセージは通常、1人のユーザーではなくチームのチャンネルに送られるため、`Messages` メソッドがチームを受け取る通知に配置します。たとえば、アプリケーションに `slack_channel_id` カラムを持つ `Team` モデルがあるとします。`Messages` はルートの URL を構築できないため、ハンドラーが `urls.Route(r, "invoices.show", "invoice", invoice.ID)` を使って請求書の URL を構築し、それを渡します。
 
 ```go
 // notifications/team_invoice_paid.go
@@ -187,11 +187,11 @@ func (t Team) SlackRoute() slack.Route {
 }
 ```
 
-<!-- When one of these methods returns its zero value, such as an empty phone number, the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email. -->
-これらのメソッドが空の電話番号などのゼロ値を返すと、その通知対象の該当チャネルはエラーなしでスキップされます。電話番号なしで登録したユーザーもメールは受け取れます。
+<!-- When one of these methods returns its zero value (like an empty phone number), the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email. -->
+これらのメソッドのいずれかがゼロ値（空の電話番号など）を返すと、送信時には、その通知先のそのチャネルがエラーなしでスキップされます。電話番号を登録せずにサインアップしたユーザーにも、メールは届きます。
 
 <!-- A notifiable needs a method for every channel its notifications build. If `User` had no `SMSNumber` method, sending `InvoicePaid`, which builds a text message, would panic and name the interface to implement, here `sms.Notifiable`. -->
-通知対象には、通知が作成するすべてのチャネルに対応したメソッドが必要です。`User` に `SMSNumber` メソッドがないと、SMSを作成する `InvoicePaid` の送信時にパニックが発生し、実装が必要なインターフェース名、この例では `sms.Notifiable` が示されます。
+通知先には、その通知がメッセージを構築するすべてのチャネルに対応するメソッドが必要です。`User` に `SMSNumber` メソッドがない場合、テキストメッセージを構築する `InvoicePaid` を送信するとパニックが発生し、実装すべきインターフェース（ここでは `sms.Notifiable`）の名前が示されます。
 
 <a name="sending-notifications"></a>
 <!-- ## Sending notifications -->
@@ -233,8 +233,8 @@ func Pay(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Send` delivers the messages immediately and waits for each provider to accept them. A [command](console.md), a job, or a listener passes the `ctx` it received in place of `r`. Both functions take any number of notifiables, and when you have a slice of models from a query, such as `[]models.Team`, pass it directly to `notification.QueueAll` or `notification.SendAll`: -->
-`Send` はメッセージをすぐに配信し、各プロバイダが受け付けるまで待機します。[command](console.md)、ジョブ、リスナでは、`r` の代わりに受け取った `ctx` を渡します。両関数は任意の数の通知対象を受け取ります。クエリで取得した `[]models.Team` などのモデルのスライスは、`notification.QueueAll` または `notification.SendAll` に直接渡してください。
+<!-- `Send` delivers the messages immediately and waits for each provider to accept them. A [command](console.md), a job, or a listener passes the `ctx` it received in place of `r`. Both functions take any number of notifiables, and when you have a slice of models from a query (like `[]models.Team`), pass it directly to `notification.QueueAll` or `notification.SendAll`: -->
+`Send` はメッセージを即座に配信し、各プロバイダーが受け入れるまで待機します。[command](console.md)、ジョブ、リスナーは、受け取った `ctx` を `r` の代わりに渡します。どちらの関数も任意の数の通知対象を受け取ります。クエリから取得したモデルのスライス（`[]models.Team` など）がある場合は、`notification.QueueAll` または `notification.SendAll` に直接渡してください。
 
 ```go
 err := notification.SendAll(ctx, notifications.WeeklySummary{Report: report}, teams)
@@ -319,8 +319,8 @@ func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error) 
 <!-- ## Package channels -->
 ## Package channels
 
-<!-- Your users may want notifications where Laravel has no channel, such as Discord. A package can add that channel, and your notifications build its messages next to their email and text messages. -->
-ユーザーが Discord など Laravel に標準チャネルがない場所での通知を望むことがあります。パッケージでチャネルを追加すると、メールや SMS と一緒にそのメッセージも作成できます。
+<!-- Your users may want notifications where Laravel has no channel, like Discord. A package can add that channel, and your notifications build its messages next to their email and text messages. -->
+ユーザーは、Discord など、Laravel にチャネルがないサービスでの通知を望むかもしれません。パッケージでそのチャネルを追加でき、通知ではメールやテキストメッセージと並べて、そのチャネルのメッセージを構築できます。
 
 <a name="sending-through-a-package-channel"></a>
 <!-- ### Sending through a package channel -->
@@ -405,14 +405,14 @@ func send(ctx context.Context, webhookURL string, message Message) error {
 }
 ```
 
-<!-- The send function's argument types become the channel's route and message types. A queued job stores both as JSON, so they must encode to JSON and decode back, as a string and a struct with `json` tags do. The send function receives the worker's or the sender's `ctx`, so it may read configuration and the application's services, such as an API token. -->
-送信関数の引数の型が、チャネルの送信先とメッセージの型になります。キューのジョブは両方をJSONとして保存するため、文字列や `json` タグ付き構造体のようにJSONへエンコードし、元にデコードできなければなりません。送信関数はワーカーまたは送信元の `ctx` を受け取るため、APIトークンなどの設定やアプリケーションのサービスにアクセスできます。
+<!-- The send function's argument types become the channel's route and message types. A queued job stores both as JSON, so they must encode to JSON and decode back, as a string and a struct with `json` tags do. The send function receives the worker's or the sender's `ctx`, so it may read configuration and the application's services (for example, an API token). -->
+送信関数の引数の型が、チャネルのルートとメッセージの型になります。キューに入れられたジョブは両方を JSON として保存するため、文字列や `json` タグ付きの構造体と同様に、JSON へのエンコードと元の型へのデコードができる必要があります。送信関数はワーカーまたは送信元の `ctx` を受け取るため、設定やアプリケーションのサービス（API トークンなど）を読み取れます。
 
-<!-- When the message type has a `Validate() error` method, as `Message` does, Laravel calls it on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
-`Message` のようにメッセージ型が `Validate() error` メソッドを持つ場合、Laravelは通知が各メッセージを作成する際に呼び出します。これにより、プロバイダが拒否するメッセージはキューワーカーではなく、送信するコードやテストで失敗します。Discordの2,000文字制限など、プロバイダが文書化した制限に使ってください。
+<!-- When the message type has a `Validate() error` method, as `Message` does, Laravel calls it on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, like Discord's 2,000 characters. -->
+メッセージの型に、`Message` のように `Validate() error` メソッドがある場合、Laravel は通知が各メッセージを構築するときにそのメソッドを呼び出します。これにより、プロバイダーが拒否するようなメッセージは、キューワーカー上ではなく、送信するコード内やテストで失敗します。Discord の 2,000 文字制限など、プロバイダーが文書化している制限に使用してください。
 
 <!-- When the send function fails, the queued job tries again, unless the error has a `Permanent() bool` method that returns true. The error that `EnsureSuccessful` returns for a deleted webhook's `404` already has that method, so the Discord channel above stops retrying with no code of its own. -->
-送信関数が失敗すると、エラーにtrueを返す `Permanent() bool` メソッドがない限り、キューのジョブは再試行します。削除済みWebhookの `404` に対して `EnsureSuccessful` が返すエラーにはこのメソッドがあるため、上記のDiscordチャネルは独自の処理を書かずに再試行を止めます。
+送信関数が失敗すると、エラーに true を返す `Permanent() bool` メソッドがない限り、キューに入れられたジョブは再試行します。削除された Webhook の `404` に対して `EnsureSuccessful` が返すエラーには、すでにそのメソッドがあるため、上記の Discord チャネルは独自のコードを追加せずに再試行を停止します。
 
 <!-- When you queue a notification for a package channel, Laravel records the channel's name, here `"discord"`, in the queued job so workers know which channel's send function to call. Keep the name the same once your package is in use, so jobs already sitting in the queue continue to run. -->
 パッケージチャネルの通知をキューに入れると、Laravelはワーカーがどのチャネルの送信関数を呼ぶか分かるように、チャネル名、この例では `"discord"` をジョブに記録します。すでにキューにあるジョブが実行できるよう、パッケージの利用開始後は名前を変えないでください。
@@ -428,8 +428,8 @@ func (p *Package) Register(app *laravel.Registrar) error {
 }
 ```
 
-<!-- If you write a channel inside your own application instead, list it in your application's options in `bootstrap/app.go`, as in `NotificationChannels: []notification.Channel{discord.Channel}`. The application fails to start when two channels share a name or a message type. -->
-アプリケーション内でチャネルを作成する場合は、`NotificationChannels: []notification.Channel{discord.Channel}` のように `bootstrap/app.go` のアプリケーションオプションに指定してください。2つのチャネルが同じ名前またはメッセージ型を共有すると、アプリケーションは起動に失敗します。
+<!-- If you write a channel inside your own application instead, list it in your application's options in `bootstrap/app.go` (`NotificationChannels: []notification.Channel{discord.Channel}`). The application fails to start when two channels share a name or a message type. -->
+代わりに独自のアプリケーション内でチャネルを作成する場合は、`bootstrap/app.go` のアプリケーションオプションに登録してください（`NotificationChannels: []notification.Channel{discord.Channel}`）。2 つのチャネルが同じ名前またはメッセージの型を共有していると、アプリケーションの起動は失敗します。
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -519,18 +519,29 @@ sent.AssertSentTo(&customer, func(paid notificationtest.Sent[notifications.Invoi
 })
 ```
 
-<!-- The fake's assertions take the notification's type. `AssertSent` and `AssertSentTo` also take optional functions that receive each `notificationtest.Sent`, and when you pass one, Go infers the type from it, as the examples above do. Without one, name the type, as in `sent.AssertSentTo[notifications.InvoicePaid](&customer)`. The fake has these assertions: -->
-フェイクのアサーションは通知の型を受け取ります。`AssertSent` と `AssertSentTo` は各 `notificationtest.Sent` を受け取る任意の関数も受け取り、関数を渡すと上記の例のようにGoが型を推論します。関数を渡さない場合は、`sent.AssertSentTo[notifications.InvoicePaid](&customer)` のように型を指定してください。フェイクには次のアサーションがあります。
+<!-- The fake's assertions take the notification's type. `AssertSent` and `AssertSentTo` also take optional functions that receive each `notificationtest.Sent`, and when you pass one, Go infers the type from it, as the examples above do. Without one, name the type: `sent.AssertSentTo[notifications.InvoicePaid](&customer)`. The fake has these assertions: -->
+フェイクのアサーションは通知の型を受け取ります。`AssertSent` と `AssertSentTo` は、各 `notificationtest.Sent` を受け取る任意の関数も引数に取ります。関数を渡すと、上記の例のように、Go はその関数から型を推論します。関数を渡さない場合は、型を指定してください：`sent.AssertSentTo[notifications.InvoicePaid](&customer)`。フェイクには次のアサーションがあります。
 
-| メソッド | 検証内容または戻り値 |
+<!--
+| Method | Asserts or returns |
 | --- | --- |
-| `AssertSent[T](match...)` | `T` 型の通知が1回以上送信またはキュー投入され、`match` を渡した場合は一致すること |
-| `AssertSentTo[T](notifiable, match...)` | この通知対象に `T` 型の通知が送信またはキュー投入され、`match` を渡した場合は一致すること |
-| `AssertNotSentTo[T](notifiable)` | この通知対象に `T` 型の通知が送信もキュー投入もされていないこと |
-| `AssertSentTimes[T](count)` | `T` 型の通知が正確に `count` 個の通知対象に届いたこと |
-| `AssertNotSent[T]()` | `T` 型の通知が送信もキュー投入もされていないこと |
-| `AssertNothingSent()` | 送信またはキュー投入された通知がないこと |
-| `Sent[T]()` | 通知を含む `T` 型の各 `notificationtest.Sent` を順番に返す |
+| `AssertSent[T](match...)` | A notification of type `T` was sent or queued at least once, and matches when you pass `match` |
+| `AssertSentTo[T](notifiable, match...)` | A notification of type `T` was sent or queued to this notifiable, and matches when you pass `match` |
+| `AssertNotSentTo[T](notifiable)` | No notification of type `T` was sent or queued to this notifiable |
+| `AssertSentTimes[T](count)` | Notifications of type `T` reached exactly `count` notifiables |
+| `AssertNotSent[T]()` | No notification of type `T` was sent or queued |
+| `AssertNothingSent()` | No notification was sent or queued |
+| `Sent[T]()` | Each `notificationtest.Sent` of type `T` with its notification, in order |
+-->
+| メソッド | アサート内容または戻り値 |
+| --- | --- |
+| `AssertSent[T](match...)` | 型 `T` の通知が少なくとも1回送信またはキューに追加され、`match` を渡した場合はそれに一致する |
+| `AssertSentTo[T](notifiable, match...)` | 型 `T` の通知がこの通知先に送信されたか、送信待ちのキューに追加され、`match` を渡した場合はその条件に一致する |
+| `AssertNotSentTo[T](notifiable)` | 型 `T` の通知がこの通知対象に送信されておらず、キューにも登録されていない |
+| `AssertSentTimes[T](count)` | 型 `T` の通知が正確に `count` 件の通知対象に届いたこと |
+| `AssertNotSent[T]()` | 型 `T` の通知が送信もキューへの追加もされなかったこと |
+| `AssertNothingSent()` | 通知が送信もキューへの追加もされていない |
+| `Sent[T]()` | 型 `T` の各 `notificationtest.Sent` とその通知を順番に返す |
 
 <!-- The fake tells notifiables apart by their address and routes, so the test's own `customer` matches the user that the handler loaded. It records a queued notification in place of queueing it, so the test needs no worker, and a notification queued inside a transaction is recorded when the transaction commits. Use the `Queued` field to tell sent and queued notifications apart. -->
 フェイクはアドレスと送信先で通知対象を識別するため、テストの `customer` はハンドラが取得したユーザーと一致します。キューへの投入の代わりに通知を記録するため、テストにワーカーは不要です。トランザクション内でキューに入れた通知は、トランザクションのコミット時に記録されます。即時送信とキュー投入の通知は `Queued` フィールドで区別してください。

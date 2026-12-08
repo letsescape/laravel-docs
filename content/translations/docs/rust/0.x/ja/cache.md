@@ -56,13 +56,22 @@ pub async fn show() -> laravel::Result<String> {
 <!-- The `CACHE_STORE` environment variable selects the default store used by the functions in `laravel::cache`. Laravel includes several built-in stores: -->
 `CACHE_STORE` 環境変数で、`laravel::cache` の関数が使用するデフォルトストアを選択します。Laravel には複数の組み込みストアがあります。
 
-| ストア | 保存先 |
+<!--
+| Store | Storage |
 | --- | --- |
-| `memory` | 各プロセスの存続期間中、そのメモリに保存します。`CACHE_STORE` が未設定の場合に使用します。 |
-| `database` | [the database store](#the-database-store) 用に設定した共有 [database](database.md) テーブルに保存します。 |
-| `redis` | [the Redis store](#the-redis-store) 用に設定した共有 [Redis](redis.md) サーバーに保存します。 |
-| `failover` | `database` ストアを使い、[failing over](#failing-over) 時に `memory` へ切り替えます。 |
-| `discard` | 保存しません。すべての読み取りがミスになり、キャッシュを実質的に無効化します。 |
+| `memory` | In each process's memory for the lifetime of the process. Laravel uses it when `CACHE_STORE` isn't set. |
+| `database` | In a shared [database](database.md) table configured for [the database store](#the-database-store). |
+| `redis` | In a shared [Redis](redis.md) server configured for [the Redis store](#the-redis-store). |
+| `failover` | In the `database` store, falling back to `memory` when [failing over](#failing-over). |
+| `discard` | Nowhere. Every read misses, effectively disabling caching. |
+-->
+| ストア | ストレージ |
+| --- | --- |
+| `memory` | 各プロセスのメモリ内に、そのプロセスの存続期間中保存されます。`CACHE_STORE` が設定されていない場合、Laravel はこれを使用します。 |
+| `database` | [the database store](#the-database-store) 用に設定された共有の [database](database.md) テーブル内。 |
+| `redis` | [the Redis store](#the-redis-store) 用に構成された共有の [Redis](redis.md) サーバー内。 |
+| `failover` | `database`ストア内。[failing over](#failing-over)の場合は`memory`にフォールバックします。 |
+| `discard` | どこにも保存されません。すべての読み取りがキャッシュミスとなり、実質的にキャッシュが無効になります。 |
 
 <!-- New applications use the `database` store, so every process and server shares cached data: -->
 新しいアプリケーションは `database` ストアを使い、すべてのプロセスとサーバーでキャッシュデータを共有します。
@@ -72,10 +81,10 @@ CACHE_STORE=database
 ```
 
 <!-- The `memory` store works well when your application runs on a single server and doesn't need its cache to survive a restart. -->
-アプリケーションが1台のサーバーで動作し、再起動後にキャッシュを維持する必要がなければ、`memory` ストアが適しています。
+`memory` ストアは、アプリケーションが単一のサーバーで動作し、再起動後もキャッシュを保持する必要がない場合に適しています。
 
-<!-- `CACHE_PREFIX` is prepended to every cache key so multiple applications sharing a store don't collide. It defaults to a prefix derived from your application's name, such as `my_app_cache_`. -->
-`CACHE_PREFIX` はすべてのキャッシュキーに付けられ、同じストアを共有するアプリケーション間の衝突を防ぎます。デフォルトは `my_app_cache_` のようにアプリケーション名から生成した接頭辞です。
+<!-- `CACHE_PREFIX` is prepended to every cache key so multiple applications sharing a store don't collide. It defaults to a prefix derived from your application's name, like `my_app_cache_`. -->
+`CACHE_PREFIX` はすべてのキャッシュキーの先頭に付加され、ストアを共有する複数のアプリケーション間での衝突を防ぎます。デフォルトでは、`my_app_cache_` のように、アプリケーション名に由来するプレフィックスが使用されます。
 
 <a name="the-database-store"></a>
 <!-- ### The database store -->
@@ -130,8 +139,12 @@ laravel cache:prune
 laravel cache:prune reports
 ```
 
+<!--
 > [!NOTE]
-> ストアの接続上で [database transaction](database.md#transactions) を実行している場合、キャッシュへの書き込みもトランザクションに参加し、失敗するとロールバックされます。独立させるには、`DB_CACHE_CONNECTION` で専用の接続を割り当ててください。
+> Inside a [database transaction](database.md#transactions) on the store's connection, cache writes participate in the transaction and roll back if the transaction fails. To keep cache writes independent of your transactions, assign the cache store a separate connection via `DB_CACHE_CONNECTION`.
+-->
+> [!NOTE]
+> ストアの接続上の [database transaction](database.md#transactions) 内では、キャッシュへの書き込みはトランザクションに参加し、トランザクションが失敗するとロールバックされます。キャッシュへの書き込みをトランザクションから独立させるには、`DB_CACHE_CONNECTION` を使用してキャッシュストアに別の接続を割り当ててください。
 
 <a name="the-redis-store"></a>
 <!-- ### The Redis store -->
@@ -145,10 +158,14 @@ CACHE_STORE=redis
 ```
 
 <!-- Use `REDIS_CACHE_CONNECTION` and `REDIS_CACHE_LOCK_CONNECTION` if you want to route values or locks to different Redis connections. Redis expires keys automatically, so no pruning is needed. -->
-値やロックを別の Redis 接続に送る場合は、`REDIS_CACHE_CONNECTION` と `REDIS_CACHE_LOCK_CONNECTION` を使います。Redis はキーを自動失効させるため、削除処理は不要です。
+値やロックを別の Redis 接続に振り分ける場合は、`REDIS_CACHE_CONNECTION` と `REDIS_CACHE_LOCK_CONNECTION` を使用してください。Redis はキーを自動的に期限切れにするため、プルーニングは不要です。
 
+<!--
 > [!WARNING]
-> `redis` ストアをフラッシュすると、接頭辞に関係なく、その接続の Redis データベース内の全キーを削除します。デフォルト設定と同様、`cache` 接続には専用のデータベースを使ってください。[cluster](redis.md#clusters) などで値とロックが同じデータベースを共有すると、同名のキャッシュ値とロックは同じ Redis キーを使うため、異なる名前にしてください。
+> Flushing the `redis` store deletes every key in that connection's Redis database, regardless of prefix. Keep the `cache` connection on its own Redis database, as the default configuration does. When values and locks share a database (for example, on a [cluster](redis.md#clusters)), a cached value and a lock with the same name share the same Redis key, so give them distinct names.
+-->
+> [!WARNING]
+> `redis` ストアをフラッシュすると、プレフィックスに関係なく、その接続の Redis データベース内のすべてのキーが削除されます。デフォルト設定と同様に、`cache` 接続には専用の Redis データベースを使用してください。値とロックがデータベースを共有する場合（たとえば [cluster](redis.md#clusters) 上）、同じ名前のキャッシュ値とロックは同じ Redis キーを共有するため、それぞれに異なる名前を付けてください。
 
 <a name="failing-over"></a>
 <!-- ### Failing over -->
@@ -175,8 +192,8 @@ Laravel はストアで障害が起き始めると警告を記録します。フ
 <!-- ### Defining your own stores -->
 ### Defining your own stores
 
-<!-- Most applications only need the built-in stores. When you need an additional store, such as a dedicated table for cached reports, create a `src/config/cache.rs` [configuration file](configuration.md#config-files) starting from `Cache::from_env` and add your store: -->
-多くのアプリケーションでは組み込みストアで十分です。レポートのキャッシュ専用テーブルなどが必要な場合は、`Cache::from_env` を起点に `src/config/cache.rs` の [configuration file](configuration.md#config-files) を作成してストアを追加します。
+<!-- Most applications only need the built-in stores. When you need an additional store, like a dedicated table for cached reports, create a `src/config/cache.rs` [configuration file](configuration.md#config-files) starting from `Cache::from_env` and add your store: -->
+ほとんどのアプリケーションでは、組み込みのストアだけで十分です。キャッシュされたレポート専用のテーブルなど、追加のストアが必要な場合は、`Cache::from_env` を基に `src/config/cache.rs` [configuration file](configuration.md#config-files) を作成し、ストアを追加してください。
 
 ```rust
 // src/config/cache.rs
@@ -394,15 +411,19 @@ laravel cache:clear reports
 <!-- Each running process keeps a separate `memory` store, so `cache:clear` cannot clear the in-memory cache of a running web server. Restart the server to clear a `memory` store instead. -->
 各プロセスは別々の `memory` ストアを持つため、`cache:clear` では稼働中の Web サーバーのインメモリキャッシュを消去できません。`memory` ストアを消去するにはサーバーを再起動します。
 
+<!--
 > [!WARNING]
-> フラッシュは `CACHE_PREFIX` を無視します。`database` ストアのフラッシュでは、同じテーブルを共有する別アプリケーションの項目を含め、テーブル全体を空にします。
+> Flushing ignores `CACHE_PREFIX`. Flushing a `database` store empties the entire cache table, including entries written by other applications sharing that table.
+-->
+> [!WARNING]
+> フラッシュでは `CACHE_PREFIX` が無視されます。`database` ストアをフラッシュすると、そのテーブルを共有する他のアプリケーションが書き込んだエントリも含め、キャッシュテーブル全体が空になります。
 
 <a name="memoizing-reads"></a>
 <!-- ### Memoizing reads -->
 ### Memoizing reads
 
-<!-- When a single request reads the same cache key multiple times, such as a configuration value needed across several components, `cache::memo()` avoids redundant round trips to the store. It wraps the default store and keeps read results in memory for the remainder of the current request: -->
-複数のコンポーネントが必要とする設定値など、1回のリクエストで同じキーを何度も読む場合、`cache::memo()` はストアとの重複した通信を防ぎます。デフォルトストアをラップし、現在のリクエストが終わるまで読み取り結果をメモリに保持します。
+<!-- When a single request reads the same cache key multiple times (for example, a configuration value needed across several components), `cache::memo()` avoids redundant round trips to the store. It wraps the default store and keeps read results in memory for the remainder of the current request: -->
+単一のリクエストで同じキャッシュキーを複数回読み取る場合（たとえば、複数のコンポーネントで必要な設定値）、`cache::memo()` はストアへの冗長な往復を回避します。デフォルトのストアをラップし、現在のリクエストが終了するまで読み取り結果をメモリに保持します。
 
 ```rust
 use laravel::cache;
@@ -413,15 +434,15 @@ let theme: Option<String> = cache.get("settings:theme").await?; // Reads the sto
 let theme: Option<String> = cache.get("settings:theme").await?; // Served from memory...
 ```
 
-<!-- To memoize another store, call `.memo()` on it, such as `cache::store("reports")?.memo()`. Writing or forgetting a key clears its memoized entry so the request always sees its own writes. -->
-別のストアをメモ化するには、`cache::store("reports")?.memo()` のように `.memo()` を呼び出します。キーの書き込みや削除でメモ化した項目も消去されるため、リクエストは常に自身の書き込みを読み取れます。
+<!-- To memoize another store, call `.memo()` on it: `cache::store("reports")?.memo()`. Writing or forgetting a key clears its memoized entry so the request always sees its own writes. -->
+別のストアをメモ化するには、そのストアで `.memo()` を呼び出します: `cache::store("reports")?.memo()`。キーへの書き込みやキーの削除を行うと、メモ化されたエントリがクリアされるため、リクエストは常に自身の書き込みを参照できます。
 
 <a name="atomic-locks"></a>
 <!-- ## Atomic locks -->
 ## Atomic locks
 
-<!-- Atomic locks allow you to coordinate distributed work so only one process executes a critical section at a time, such as generating an expensive report requested simultaneously by multiple users. Locks on the `database` and `redis` stores are shared across all processes and servers. Locks on the `memory` store only coordinate within a single process, and the `discard` store does not enforce locks. -->
-アトミックロックは、複数ユーザーが同時に要求する高コストなレポート生成など、クリティカルセクションを1つのプロセスだけが実行するよう分散処理を調整します。`database` と `redis` のロックは全プロセスとサーバーで共有されます。`memory` は単一プロセス内だけで調整し、`discard` ストアはロックを強制しません。
+<!-- Atomic locks let you coordinate distributed work so only one process executes a critical section at a time, like generating an expensive report requested by several users at once. Locks on the `database` and `redis` stores are shared across all processes and servers. Locks on the `memory` store only coordinate within a single process, and the `discard` store does not enforce locks. -->
+アトミックロックを使うと、複数のユーザーが同時に要求した高コストなレポートの生成など、分散処理を調整して、一度に1つのプロセスだけがクリティカルセクションを実行するようにできます。`database` ストアと `redis` ストアのロックは、すべてのプロセスとサーバーで共有されます。`memory` ストアのロックは単一のプロセス内でのみ調整を行い、`discard` ストアはロックを強制しません。
 
 <a name="managing-locks"></a>
 <!-- ### Managing locks -->
@@ -495,8 +516,12 @@ match lock.block(5.seconds()).await {
 <!-- When protecting a [database transaction](database.md#transactions) with a lock, acquire the lock before starting the transaction so the lock is released only after the transaction commits. -->
 [database transaction](database.md#transactions) をロックで保護する場合は、開始前にロックを取得し、コミット後にのみ解放されるようにします。
 
+<!--
 > [!WARNING]
-> `acquire` または `block` の待機で取得したロックは、`release` で明示的に解放する必要があります。ドロップやパニックでは解放されず、有効期限まで保持されます。保護する処理より長い時間を選ぶか、処理中に [refresh](#refreshing-locks) してください。`get` なら、リクエストがキャンセルされても自動解放されます。
+> Locks acquired via `acquire` or by awaiting `block` must be released explicitly with `release`. Dropping a lock or panicking does not release it, so it remains held until its duration expires. Choose a duration longer than the protected work, or [refresh](#refreshing-locks) the lock as work progresses. Using `get` releases the lock automatically, even if the request is cancelled.
+-->
+> [!WARNING]
+> `acquire` を通じて、または `block` を await して取得したロックは、`release` で明示的に解放する必要があります。ロックをドロップしたりパニックが発生したりしてもロックは解放されず、有効期間が切れるまで保持されます。保護対象の処理よりも長い有効期間を選択するか、処理の進行に合わせてロックに対して [refresh](#refreshing-locks) を実行してください。`get` を使うと、リクエストがキャンセルされた場合でもロックが自動的に解放されます。
 
 <a name="managing-locks-across-processes"></a>
 <!-- ### Managing locks across processes -->
@@ -591,20 +616,29 @@ if lock.acquire().await? {
 LOG_LEVEL=info,laravel::cache=debug
 ```
 
-| メッセージ | 記録するタイミング |
+<!--
+| Message | Written when |
+| --- | --- |
+| `Cache hit` | A read finds a value. |
+| `Cache missed` | A read finds no value. |
+| `Cache key written` | A value is stored. |
+| `Cache key forgotten` | A key is removed. |
+| `Cache flushed` | A store is flushed. |
+-->
+| メッセージ | 記録されるタイミング |
 | --- | --- |
 | `Cache hit` | 読み取りで値が見つかったとき。 |
 | `Cache missed` | 読み取りで値が見つからなかったとき。 |
-| `Cache key written` | 値を保存したとき。 |
-| `Cache key forgotten` | キーを削除したとき。 |
-| `Cache flushed` | ストアをフラッシュしたとき。 |
+| `Cache key written` | 値が保存されたとき。 |
+| `Cache key forgotten` | キーが削除されたとき。 |
+| `Cache flushed` | ストアがフラッシュされたとき。 |
 
 <a name="custom-drivers"></a>
 <!-- ## Custom drivers -->
 ## Custom drivers
 
-<!-- To store cached values in a backend without a built-in driver, such as Memcached, implement the `laravel::cache::Store` trait. Your driver only needs to store and retrieve encoded strings by key; Laravel handles JSON serialization, key prefixes, durations, and logging for you: -->
-Memcached など組み込みドライバがないバックエンドには、`laravel::cache::Store` トレイトを実装します。ドライバはエンコード済み文字列をキーで保存、取得するだけでよく、JSON シリアライズ、接頭辞、有効期間、ログは Laravel が処理します。
+<!-- To store cached values in a backend without a built-in driver, like Memcached, implement the `laravel::cache::Store` trait. Your driver only needs to store and retrieve encoded strings by key; Laravel handles JSON serialization, key prefixes, durations, and logging for you: -->
+Memcached のように組み込みドライバーがないバックエンドにキャッシュ値を保存するには、`laravel::cache::Store` トレイトを実装します。ドライバーは、エンコードされた文字列をキーに基づいて保存・取得するだけで済みます。JSON シリアライズ、キーのプレフィックス、期間、ログ記録は Laravel が処理します。
 
 ```rust
 use std::time::Duration;
@@ -714,8 +748,8 @@ cache.add_store("memcached", StoreConfig::custom("memcached"));
 CACHE_STORE=memcached
 ```
 
-<!-- If multiple stores share one driver with different settings, such as two Memcached servers, attach per-store settings with `StoreConfig::custom("memcached").settings(..)` and read them inside your factory via `definition.settings::<T>()`. -->
-2台の Memcached サーバーなど、複数ストアが異なる設定で同じドライバを使う場合は、`StoreConfig::custom("memcached").settings(..)` で個別の設定を付け、ファクトリ内の `definition.settings::<T>()` で読み取ります。
+<!-- If multiple stores share one driver with different settings (for example, two Memcached servers), attach per-store settings with `StoreConfig::custom("memcached").settings(..)` and read them inside your factory via `definition.settings::<T>()`. -->
+複数のストアが異なる設定で同じドライバーを共有する場合（たとえば、2 台の Memcached サーバー）、`StoreConfig::custom("memcached").settings(..)` でストアごとの設定を付加し、ファクトリー内で `definition.settings::<T>()` を介して読み取ります。
 
 <a name="testing"></a>
 <!-- ## Testing -->

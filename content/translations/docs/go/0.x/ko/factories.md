@@ -82,11 +82,11 @@ func Unverified(_ *factory.Faker, user *models.User) {
 <!-- ### Where factories live -->
 ### Where factories live
 
-<!-- Keep each model's factory and its states in `database/factories`, in a file named for the model, such as `database/factories/post.go`. Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, such as `factories.Post`. -->
-각 모델의 팩토리와 상태는 `database/factories/post.go`처럼 모델 이름을 붙인 `database/factories`의 파일에 둡니다. 디렉터리의 모든 파일은 `factories` 패키지에 속하므로 테스트와 시더는 `app/database/factories`를 한 번 import하고 `factories.Post`처럼 이름으로 각 팩토리에 접근합니다.
+<!-- Keep each model's factory and its states in `database/factories`, in a file named for the model (for example, `database/factories/post.go`). Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, like `factories.Post`. -->
+각 모델의 팩토리와 상태는 `database/factories`에 모델 이름을 딴 파일(예: `database/factories/post.go`)로 보관하세요. 이 디렉터리의 모든 파일은 `factories` 패키지에 속하므로, 테스트와 시더에서는 `app/database/factories`를 한 번만 임포트하고 `factories.Post`처럼 이름으로 각 팩토리에 접근할 수 있습니다.
 
 <!-- A definition sets each column that has no default in the database. Leave out the ID and the timestamps, which the database and `model.Create` fill in, and any column you've tagged `db:",default"`. When you add a required column to a model, add it to the model's factory too, so the tests that use the factory keep passing. -->
-정의에서는 데이터베이스 기본값이 없는 모든 컬럼을 설정합니다. 데이터베이스와 `model.Create`가 채우는 ID와 타임스탬프, `db:",default"` 태그를 지정한 컬럼은 생략합니다. 모델에 필수 컬럼을 추가할 때 팩토리에도 추가하면 해당 팩토리를 사용하는 테스트가 계속 통과합니다.
+정의에서는 데이터베이스에 기본값이 없는 각 컬럼을 설정합니다. 데이터베이스와 `model.Create`가 채우는 ID와 타임스탬프, 그리고 `db:",default"` 태그를 지정한 컬럼은 제외하세요. 모델에 필수 컬럼을 추가할 때는 해당 모델의 팩토리에도 추가하여, 팩토리를 사용하는 테스트가 계속 통과하도록 하세요.
 
 <a name="parents-in-a-factory"></a>
 <!-- ### Parents in a factory -->
@@ -121,8 +121,8 @@ var Post = factory.New(func(fake *factory.Faker) models.Post {
 <!-- ### Factory states -->
 ### Factory states
 
-<!-- Factory states let you define reusable changes to a model's default values, such as a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes: -->
-팩토리 상태로 게시된 글이나 이메일을 확인하지 않은 사용자처럼 모델 기본값의 재사용 가능한 변경을 정의할 수 있습니다. 각 상태는 faker와 모델 포인터를 받아 변경할 컬럼을 설정하는 함수로 작성합니다.
+<!-- Factory states let you define reusable changes to a model's default values, like a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes: -->
+팩토리 상태를 사용하면 게시된 게시물이나 이메일 주소를 인증하지 않은 사용자처럼 모델의 기본값에 적용할 재사용 가능한 변경 사항을 정의할 수 있습니다. 각 상태는 faker와 모델 포인터를 받아 변경할 컬럼을 설정하는 함수로 작성하세요:
 
 ```go
 // database/factories/post.go
@@ -142,8 +142,8 @@ func Scheduled(fake *factory.Faker, post *models.Post) {
 post := client.Create(factories.Post.State(factories.Published))
 ```
 
-<!-- If a state needs a value from the caller, such as a post's title, write a function that takes the value and returns the state: -->
-게시글 제목처럼 호출자가 제공하는 값이 필요한 상태라면 값을 받아 상태를 반환하는 함수를 작성합니다.
+<!-- If a state needs a value from the caller (like a post's title), write a function that takes the value and returns the state: -->
+상태에 호출자가 제공하는 값(예: 게시물 제목)이 필요하다면, 해당 값을 받아 상태를 반환하는 함수를 작성하세요:
 
 ```go
 // database/factories/post.go
@@ -154,19 +154,23 @@ func Titled(title string) func(*factory.Faker, *models.Post) {
 }
 ```
 
-<!-- Then pass the returned state to `State` as you would any other, such as `factories.Post.State(factories.Titled("Hello"))`. -->
-반환된 상태는 다른 상태처럼 `State`에 전달합니다. 예를 들면 `factories.Post.State(factories.Titled("Hello"))`입니다.
+<!-- Then pass the returned state to `State` as you would any other: `factories.Post.State(factories.Titled("Hello"))`. -->
+그런 다음 다른 상태와 마찬가지로 반환된 상태를 `State`에 전달하세요: `factories.Post.State(factories.Titled("Hello"))`.
 
 <!-- A factory's methods return a new factory and leave the factory you call them on unchanged. If several tests use the same variation, you may call `State` once and keep the new factory in a variable: -->
-팩토리 메서드는 새 팩토리를 반환하고 호출 대상은 변경하지 않습니다. 여러 테스트에서 같은 변형을 사용한다면 `State`를 한 번 호출하고 새 팩토리를 변수에 보관할 수 있습니다.
+팩토리의 메서드는 새 팩토리를 반환하며, 메서드를 호출한 원래 팩토리는 변경하지 않습니다. 여러 테스트에서 동일한 변형을 사용한다면, `State`를 한 번 호출하고 새 팩토리를 변수에 저장해 둘 수 있습니다:
 
 ```go
 // database/factories/post.go
 var PublishedPost = Post.State(Published)
 ```
 
+<!--
 > [!NOTE]
-> 시간을 설정하는 상태는 `time.Now()` 대신 `fake.Now()`, `fake.Past`, `fake.Future`에서 시간을 읽어야 합니다. faker는 애플리케이션 시계를 기준으로 하므로 [travels in time](testing.md#time-travel) 테스트에서도 `Published`는 테스트 시각보다 하루 전을 게시글 날짜로 설정합니다.
+> A state that sets a time should read it from `fake.Now()`, `fake.Past`, or `fake.Future` rather than from `time.Now()`. The faker counts from your application's clock, so in a test that [travels in time](testing.md#time-travel), `Published` still dates the post a day before the test's time.
+-->
+> [!NOTE]
+> 시간을 설정하는 상태는 `time.Now()` 대신 `fake.Now()`, `fake.Past` 또는 `fake.Future`에서 시간을 읽어야 합니다. faker는 애플리케이션의 시계를 기준으로 시간을 계산하므로, [travels in time](testing.md#time-travel)하는 테스트에서도 `Published`는 게시물의 날짜를 테스트 시각보다 하루 전으로 설정합니다.
 
 <a name="creating-models-with-factories"></a>
 <!-- ## Creating models with factories -->
@@ -211,15 +215,19 @@ func users(ctx context.Context) error {
 <!-- Every factory in one `db:seed` run shares the run's faker, so the faker's [unique values](#unique-values) don't repeat across seeders, and it hashes the [password](#passwords) only once. -->
 한 번의 `db:seed` 실행에서 모든 팩토리는 같은 faker를 공유합니다. 따라서 시더 사이에서 [unique values](#unique-values)가 반복되지 않고 [password](#passwords)는 한 번만 해시합니다.
 
+<!--
 > [!NOTE]
-> 팩토리는 만드는 모든 모델에 [model events](models.md#events)를 발송하므로 리스너가 시딩한 사용자마다 환영 이메일을 보낼 수 있습니다. 이벤트 없이 시딩하려면 `ctx` 대신 `event.Muted(ctx)`를 전달하세요.
+> Factories dispatch [model events](models.md#events) for every model they create, so a listener might send a welcome email to each seeded user. To seed without events, pass `event.Muted(ctx)` in place of `ctx`.
+-->
+> [!NOTE]
+> 팩토리는 생성하는 모든 모델에 대해 [model events](models.md#events)를 디스패치하므로, 리스너가 시딩된 각 사용자에게 환영 이메일을 보낼 수 있습니다. 이벤트 없이 시딩하려면 `ctx` 대신 `event.Muted(ctx)`를 전달하세요.
 
 <a name="overriding-columns"></a>
 <!-- ### Overriding columns -->
 ### Overriding columns
 
-<!-- To set specific columns for one call, such as a user's name that a test checks on their profile page, pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type: -->
-프로필 페이지에서 검사할 사용자 이름처럼 한 호출에 특정 컬럼을 설정하려면 팩토리 뒤에 함수 리터럴을 전달합니다. 이 함수는 팩토리 상태 적용 후의 모델을 받으며, 컴파일러가 각 필드의 이름과 타입을 검사합니다.
+<!-- To set specific columns for one call (for example, a user's name that a test checks on their profile page), pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type: -->
+한 번의 호출에서 특정 컬럼을 설정하려면(예를 들어 테스트에서 프로필 페이지에 표시되는 사용자 이름을 확인하는 경우), 팩토리 뒤에 함수 리터럴을 전달하세요. 이 함수는 팩토리의 상태가 적용된 후 모델을 전달받으며, 컴파일러가 각 필드의 이름과 타입을 검사합니다:
 
 ```go
 taylor := client.Create(factories.User, func(u *models.User) {
@@ -273,8 +281,8 @@ users := client.CreateMany(10, factories.User.Sequence(func(_ *factory.Faker, us
 <!-- ## Factory relationships -->
 ## Factory relationships
 
-<!-- Most tests need related rows, such as a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does, such as `"user"` for `User` and `"posts"` for `Posts`. If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
-대부분의 테스트에는 게시글이 몇 개 있는 사용자나 태그가 있는 게시글처럼 관련 행이 필요합니다. 팩토리의 연관관계 메서드는 모델과 함께 이런 행을 만듭니다. 각 메서드는 `model.Load`처럼 `User`에는 `"user"`, `Posts`에는 `"posts"`와 같이 스네이크 케이스의 연관관계 필드 이름을 받습니다. 모델에 해당 이름의 연관관계가 없거나 종류가 다르면 해결 방법을 담은 메시지와 함께 패닉이 발생하므로 팩토리를 사용하는 첫 테스트에서 오류를 찾을 수 있습니다.
+<!-- Most tests need related rows, like a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does (`"user"` for `User`, `"posts"` for `Posts`). If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
+대부분의 테스트에는 게시물 몇 개가 있는 사용자나 태그가 있는 게시물처럼 관련된 행이 필요합니다. 팩토리의 관계 메서드는 모델과 함께 이러한 행을 생성합니다. 각 메서드는 `model.Load`와 마찬가지로 관계 필드의 이름을 스네이크 케이스로 받습니다(`User`의 경우 `"user"`, `Posts`의 경우 `"posts"`). 모델에 해당 이름의 관계가 없거나 관계의 종류가 올바르지 않으면, 메서드는 수정 방법을 명시하는 메시지와 함께 패닉을 발생시키므로 팩토리를 사용하는 첫 번째 테스트에서 실수를 발견하게 됩니다.
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
@@ -299,10 +307,10 @@ users := client.CreateMany(5, factories.User.Has(
 ```
 
 <!-- This creates 5 users, 15 posts, and 30 comments in one transaction. -->
-이 코드는 한 트랜잭션에서 사용자 5명, 게시글 15개, 댓글 30개를 만듭니다.
+이렇게 하면 하나의 트랜잭션에서 사용자 5명, 게시물 15개, 댓글 30개가 생성됩니다.
 
-<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model, such as a user's `Profile *Profile` field, use `HasOne`: -->
-사용자의 `Profile *Profile` 필드처럼 [`has_one`](model-relationships.md#has-one-and-has-many)은 모델 하나를 담으므로 `HasOne`을 사용합니다.
+<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model (like a user's `Profile *Profile` field), use `HasOne`: -->
+[`has_one`](model-relationships.md#has-one-and-has-many) 관계는 단일 모델을 보유하므로(사용자의 `Profile *Profile` 필드처럼), `HasOne`를 사용하세요:
 
 ```go
 user := client.Create(factories.User.HasOne("profile", factories.Profile))
@@ -355,8 +363,8 @@ tags := client.CreateMany(3, factories.Tag)
 posts := client.CreateMany(5, factories.Post.Attach("tags", tags[0], tags[1], tags[2]))
 ```
 
-<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, such as whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
-두 번째 호출은 게시글 5개 각각에 같은 태그 3개를 연결하고, 반환된 각 게시글은 태그를 담습니다. 태그 고정 여부처럼 조인 테이블의 추가 컬럼을 설정하려면 `HasWith`를 사용합니다. 이 메서드는 관련 모델의 0부터 시작하는 인덱스에 따라 각 조인 행의 값을 반환하는 함수를 받습니다. 다음 예제에서는 첫 태그만 고정합니다.
+<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
+두 번째 호출은 다섯 개의 게시물 각각에 동일한 세 개의 태그를 연결하며, 반환된 각 게시물은 자신의 태그를 보유합니다. 태그가 게시물에 고정되어 있는지 여부와 같은 조인 테이블의 추가 컬럼을 설정하려면 `HasWith`를 사용하세요. 이 메서드는 관련 모델의 0부터 시작하는 인덱스를 기준으로 각 조인 행의 값을 반환하는 함수를 받습니다. 이 예제에서는 첫 번째 태그가 고정되고 두 번째 태그는 고정되지 않습니다:
 
 ```go
 post := client.Create(factories.Post.HasWith("tags", 2, factories.Tag, func(i int) db.Values {
@@ -390,8 +398,8 @@ user := client.Create(factories.User)
 comments := client.CreateMany(3, factories.Comment.Recycle(user))
 ```
 
-<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice, such as `users`, to pick one of its models at random for each parent. -->
-이제 모든 댓글과 게시글이 `user`에 속합니다. `Recycle`은 `For`에 전달한 팩토리에도 적용되므로 `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)`는 댓글마다 `user`가 작성한 게시된 글을 만듭니다. `Recycle`에 `users` 같은 슬라이스를 전달하여 각 부모로 사용할 모델을 무작위로 고를 수도 있습니다.
+<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
+이제 모든 댓글과 모든 게시물이 `user`에 속합니다. `Recycle`는 `For`에 전달하는 팩토리에도 적용되므로, `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)`는 각 댓글에 대해 `user`가 작성한 게시된 게시물을 생성합니다. `Recycle`에 슬라이스(예: `users`)를 전달하여 각 부모에 대해 슬라이스에 있는 모델 중 하나를 무작위로 선택할 수도 있습니다.
 
 <a name="after-creating-callbacks"></a>
 <!-- ## After creating callbacks -->
@@ -448,18 +456,34 @@ func comments(ctx context.Context) error {
 <!-- Factory definitions, states, and sequences receive a `*factory.Faker`, which generates realistic random values on every run: -->
 팩토리 정의, 상태, 시퀀스는 실행할 때마다 실제와 비슷한 무작위 값을 생성하는 `*factory.Faker`를 받습니다.
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `Name()`, `FirstName()`, `LastName()`, `UserName()` | A person's name, or part of one |
+| `Email()` | An address at `example.com`, `example.org`, or `example.net`, which can't receive mail |
+| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsum text, and three words joined by hyphens for a slug |
+| `Number(1, 100)`, `Decimal(1, 999, 2)`, `Float(0, 5)` | An `int`, a `numeric.Decimal` with two digits after its point, or a `float64` in the range |
+| `Boolean(25)` | `true` 25% of the time |
+| `Pick("draft", "review", "live")` | One of the values |
+| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | A `time.Time` before or after the application's time, or between two times |
+| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | A `date.Date` before or after today, or between two calendar dates |
+| `Company()`, `StreetAddress()`, `City()`, `State()`, `PostalCode()`, `Country()`, `CountryCode()`, `PhoneNumber()` | Address book data |
+| `URL()`, `IPv4()`, `IPv6()` | Web and network addresses reserved for examples and documentation |
+| `UUID()`, `ULID()`, `Alphanumeric(10)` | Identifiers |
+| `Password()` | A hash of `"password"` |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
-| `Name()`, `FirstName()`, `LastName()`, `UserName()` | 사람 이름 또는 그 일부 |
-| `Email()` | 메일을 받을 수 없는 `example.com`, `example.org`, `example.net` 주소 |
-| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsum 텍스트. slug는 세 단어를 하이픈으로 연결 |
-| `Number(1, 100)`, `Decimal(1, 999, 2)`, `Float(0, 5)` | 범위 안의 `int`, 소수점 이하 두 자리인 `numeric.Decimal`, 또는 `float64` |
-| `Boolean(25)` | 25% 확률로 `true` |
-| `Pick("draft", "review", "live")` | 지정한 값 중 하나 |
-| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | 애플리케이션 시각 이전이나 이후, 또는 두 시각 사이의 `time.Time` |
-| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | 오늘 이전이나 이후, 또는 두 달력 날짜 사이의 `date.Date` |
+| `Name()`, `FirstName()`, `LastName()`, `UserName()` | 사람의 이름 또는 그 일부 |
+| `Email()` | 메일을 수신할 수 없는 `example.com`, `example.org` 또는 `example.net`의 주소 |
+| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsum 텍스트, 슬러그용으로 하이픈으로 연결한 세 단어 |
+| `Number(1, 100)`, `Decimal(1, 999, 2)`, `Float(0, 5)` | 범위 내의 `int`, 소수점 이하 두 자리의 `numeric.Decimal` 또는 `float64` |
+| `Boolean(25)` | 25%의 확률로 `true` |
+| `Pick("draft", "review", "live")` | 값 중 하나 |
+| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | 애플리케이션의 시각 이전이나 이후 또는 두 시각 사이의 `time.Time` |
+| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | 오늘 이전이나 이후 또는 두 달력 날짜 사이의 `date.Date` |
 | `Company()`, `StreetAddress()`, `City()`, `State()`, `PostalCode()`, `Country()`, `CountryCode()`, `PhoneNumber()` | 주소록 데이터 |
-| `URL()`, `IPv4()`, `IPv6()` | 예제와 문서용으로 예약된 웹 및 네트워크 주소 |
+| `URL()`, `IPv4()`, `IPv6()` | 예제 및 문서용으로 예약된 웹 및 네트워크 주소 |
 | `UUID()`, `ULID()`, `Alphanumeric(10)` | 식별자 |
 | `Password()` | `"password"`의 해시 |
 
@@ -474,8 +498,8 @@ func comments(ctx context.Context) error {
 Email: fake.Unique().Email(),
 ```
 
-<!-- When a generated value repeats several times in a row, `Unique()` appends a number, such as `ayla.hirthe.2@example.net`, so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table. -->
-생성한 값이 여러 번 연속으로 반복되면 `Unique()`는 `ayla.hirthe.2@example.net`처럼 숫자를 붙여 값이 고갈되지 않도록 합니다. `Unique().Number(..)`와 `Unique().Alphanumeric(..)`는 형식을 바꾸지 않고 숫자를 붙일 수 없으므로 범위가 거의 소진되면 패닉이 발생합니다. `Unique()`는 faker가 생성한 값만 추적하며 기존 데이터베이스 행은 추적하지 않습니다.
+<!-- When a generated value repeats several times in a row, `Unique()` appends a number (like `ayla.hirthe.2@example.net`) so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table. -->
+생성된 값이 여러 번 연속으로 반복되면 `Unique()`은 숫자(예: `ayla.hirthe.2@example.net`)를 덧붙여 값이 고갈되지 않도록 합니다. `Unique().Number(..)`과 `Unique().Alphanumeric(..)`은 값의 형식을 바꾸지 않고는 숫자를 덧붙일 수 없으므로, 범위가 거의 소진되면 패닉을 발생시킵니다. `Unique()`은 faker가 생성한 값만 추적하며, 데이터베이스 테이블에 이미 있는 행은 추적하지 않습니다.
 
 <a name="passwords"></a>
 <!-- ### Passwords -->
@@ -489,10 +513,10 @@ Email: fake.Unique().Email(),
 ### Repeatable values
 
 <!-- When a test fails on a fake value, you want the next run to fail on that value again. The test client seeds its faker from the test's name, so a test gets the same fake values each time it runs. -->
-가짜 값 때문에 테스트가 실패하면 다음 실행에서도 같은 값으로 실패해야 원인을 찾기 쉽습니다. 테스트 클라이언트는 테스트 이름을 faker의 시드로 사용하므로 실행할 때마다 같은 값을 생성합니다.
+가짜 값 때문에 테스트가 실패하면 다음 실행에서도 그 값으로 다시 실패하기를 원할 것입니다. 테스트 클라이언트는 테스트 이름을 기반으로 faker의 시드를 설정하므로, 테스트는 실행할 때마다 동일한 가짜 값을 받습니다.
 
-<!-- If you'd like the same values outside a test, such as in a seeder that builds a demo database, give the factories a faker with a `Seed` of your own through `factory.WithFaker`: -->
-데모 데이터베이스용 시더처럼 테스트 밖에서도 같은 값을 원한다면 `factory.WithFaker`로 직접 정한 `Seed`를 가진 faker를 팩토리에 제공합니다.
+<!-- If you'd like the same values outside a test (for example, in a seeder that builds a demo database), give the factories a faker with a `Seed` of your own through `factory.WithFaker`: -->
+테스트 외부에서도 동일한 값을 사용하려면(예: 데모 데이터베이스를 구축하는 시더에서), `factory.WithFaker`을 통해 직접 지정한 `Seed`이 설정된 faker를 팩토리에 전달하세요:
 
 ```go
 ctx = factory.WithFaker(ctx, &factory.Faker{Hasher: hash.From(ctx), Seed: 42})
@@ -528,5 +552,5 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-<!-- Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, such as `user.Email`. -->
-가짜 값은 테스트마다 다르므로 테스트에서 직접 지정한 값을 단언하거나 `user.Email`처럼 팩토리가 반환한 모델에서 읽으세요.
+<!-- Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, like `user.Email`. -->
+가짜 값은 테스트마다 달라지므로, 테스트에서 설정한 값을 기준으로 검증하거나 `user.Email`처럼 팩토리가 반환한 모델에서 값을 읽어 검증하세요.

@@ -14,13 +14,13 @@
 ## Introduction
 
 <!-- Every request and console command your application handles runs in its own context, a [Tokio task-local](https://docs.rs/tokio/latest/tokio/macro.task_local.html) value that holds your application along with the values that belong to that request or command. -->
-アプリケーションが処理する各リクエストとコンソールコマンドは、それぞれ独自のコンテキストで実行されます。コンテキストは、アプリケーションとそのリクエストやコマンドに属する値を保持する [Tokio task-local](https://docs.rs/tokio/latest/tokio/macro.task_local.html) の値です。
+アプリケーションが処理するリクエストとコンソールコマンドは、それぞれ独自のコンテキスト内で実行されます。コンテキストは、アプリケーションと、そのリクエストやコマンドに属する値を保持する [Tokio task-local](https://docs.rs/tokio/latest/tokio/macro.task_local.html) 値です。
 
-<!-- Deep inside your application, a function often needs a configuration value, a route's URL, or a service. Instead of passing the application down to every function that might need it, you may call helpers such as `laravel::config`, `laravel::url::route`, and `laravel::resolve` from any function, and they read what they need from the context. -->
-アプリケーションの奥深くにある関数でも、設定値、ルートの URL、サービスが必要になることがあります。必要とするすべての関数へアプリケーションを渡す代わりに、どの関数からでも `laravel::config`、`laravel::url::route`、`laravel::resolve` などのヘルパーを呼び出せます。これらはコンテキストから必要な値を読み取ります。
+<!-- Deep inside your application, a function often needs a configuration value, a route's URL, or a service. Instead of passing the application down to every function that might need it, you may call helpers like `laravel::config`, `laravel::url::route`, and `laravel::resolve` from any function, and they read what they need from the context. -->
+アプリケーションの奥深くにある関数では、設定値やルートの URL、サービスが必要になることがよくあります。アプリケーションを必要とする可能性のあるすべての関数に引き渡す代わりに、どの関数からでも `laravel::config`、`laravel::url::route`、`laravel::resolve` などのヘルパーを呼び出せます。これらのヘルパーは、必要なものをコンテキストから読み取ります。
 
 <!-- For example, any function in your application may build a user's profile URL without taking the application as an argument: -->
-たとえば、アプリケーション内のどの関数でも、アプリケーションを引数として受け取らずにユーザーのプロフィール URL を生成できます。
+たとえば、アプリケーション内のどの関数でも、アプリケーションを引数として受け取ることなく、ユーザーのプロフィール URL を生成できます。
 
 ```rust
 use crate::http::handlers::users;
@@ -90,8 +90,8 @@ let plan: Option<String> = context::get_hidden("plan");
 <!-- ## Memoizing with once -->
 ## Memoizing with once
 
-<!-- Sometimes several parts of a request need the same value, such as a count that both the handler and a shared Inertia prop show. Rather than query it twice, mark an async function with `#[laravel::once]`. Its body runs once per request, and later calls get a clone of the first result. You may put these functions in any module, such as `src/models/mod.rs`, next to your models: -->
-ハンドラーと共有 Inertia prop が表示する件数など、リクエストの複数の箇所で同じ値が必要なことがあります。二度問い合わせる代わりに、非同期関数に `#[laravel::once]` を付けます。本体はリクエストごとに一度実行され、以降の呼び出しには最初の結果のクローンが返されます。こうした関数は、モデルと同じ場所の `src/models/mod.rs` など、任意のモジュールに配置できます。
+<!-- Sometimes several parts of a request need the same value, such as a count that both the handler and a shared Inertia prop show. Rather than query it twice, mark an async function with `#[laravel::once]`. Its body runs once per request, and later calls get a clone of the first result. You may put these functions in any module, for example in `src/models/mod.rs` next to your models: -->
+ハンドラーと共有 Inertia プロパティの両方で表示する件数など、リクエストの複数の箇所で同じ値が必要になることがあります。2 回クエリを実行する代わりに、非同期関数に `#[laravel::once]` を付けます。その本体はリクエストごとに 1 回実行され、それ以降の呼び出しでは最初の結果のクローンが返されます。これらの関数は任意のモジュールに配置できます。たとえば、`src/models/mod.rs` にモデルと並べて配置できます。
 
 ```rust
 use crate::models::User;
@@ -103,10 +103,10 @@ pub async fn user_count() -> laravel::Result<u64> {
 ```
 
 <!-- The body runs once even when several callers ask at the same time. The result is only remembered for the current request, so the next request runs the body again. `once` remembers an error like any other result, so a failed query isn't retried until the next request. -->
-複数の呼び出し元が同時に要求しても、本体は一度しか実行されません。結果を保持するのは現在のリクエスト内だけなので、次のリクエストでは再び実行されます。`once` はエラーも他の結果と同じように保持するため、失敗したクエリは次のリクエストまで再試行されません。
+複数の呼び出し元が同時に呼び出した場合でも、本体は 1 回だけ実行されます。結果が記憶されるのは現在のリクエストの間だけなので、次のリクエストでは本体が再び実行されます。`once` はエラーもほかの結果と同様に記憶するため、失敗したクエリは次のリクエストまで再試行されません。
 
-<!-- Each caller gets a clone of the result, so the value must implement `Clone`. When it doesn't, or when it's large, such as a report built from thousands of rows, return it in an `Arc`. Every caller then shares the one value, and cloning the `Arc` only copies a pointer: -->
-各呼び出し元には結果のクローンが渡るため、値は `Clone` を実装する必要があります。実装していない場合や、数千行から構築したレポートのように値が大きい場合は、`Arc` に入れて返します。すべての呼び出し元が一つの値を共有し、`Arc` のクローンではポインターだけをコピーします。
+<!-- Each caller gets a clone of the result, so the value must implement `Clone`. When it doesn't, or when it's large (for example, a report built from thousands of rows), return it in an `Arc`. Every caller then shares the one value, and cloning the `Arc` only copies a pointer: -->
+各呼び出し元は結果のクローンを受け取るため、その値は `Clone` を実装している必要があります。実装していない場合や、値が大きい場合（たとえば、数千行から作成したレポート）は、`Arc` に包んで返してください。そうすると、すべての呼び出し元が 1 つの値を共有し、`Arc` のクローンではポインターだけがコピーされます。
 
 ```rust
 use std::sync::Arc;
@@ -135,8 +135,8 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 }
 ```
 
-<!-- Arguments must be owned values that implement `Hash`, such as an `i64` ID or a `String`. For example, pass `user.id` rather than a whole `User`, and `slug.to_owned()` rather than a `&str`. -->
-引数は `i64` の ID や `String` など、`Hash` を実装する所有された値でなければなりません。たとえば、`User` 全体ではなく `user.id` を渡し、`&str` ではなく `slug.to_owned()` を渡します。
+<!-- Arguments must be owned values that implement `Hash`, like an `i64` ID or a `String`. For example, pass `user.id` rather than a whole `User`, and `slug.to_owned()` rather than a `&str`. -->
+引数は、`i64` の ID や `String` のように、`Hash` を実装する所有された値である必要があります。たとえば、`User` 全体ではなく `user.id` を渡し、`&str` ではなく `slug.to_owned()` を渡してください。
 
 <a name="once-closures"></a>
 <!-- ### Once closures -->

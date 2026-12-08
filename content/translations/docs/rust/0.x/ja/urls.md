@@ -28,8 +28,8 @@
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- During an HTTP request, generated URLs use the scheme and host that the request arrived with. Outside of a request, such as in a [queued job](queues.md) or a [console command](console.md), Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
-HTTPリクエスト中に生成されるURLは、そのリクエストのスキームとホストを使用します。[queued job](queues.md) や [console command](console.md) など、リクエストの外側では代わりに `APP_URL` 環境変数を使用します。本番環境では、バックグラウンドジョブから送るリンクが `http://localhost` を指さないように、`APP_URL` をアプリケーションの公開URLに設定してください。
+<!-- During an HTTP request, generated URLs use the scheme and host that the request arrived with. Outside of a request (for example, in a [queued job](queues.md) or a [console command](console.md)), Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
+HTTP リクエストの処理中は、生成される URL に、そのリクエストで使用されたスキームとホストが使われます。リクエストの外部（たとえば、[queued job](queues.md) や [console command](console.md) 内）では、Laravel は代わりに環境変数 `APP_URL` を使用します。本番環境では、バックグラウンドジョブから送信されるリンクが `http://localhost` を指さないように、必ず `APP_URL` をアプリケーションの公開 URL に設定してください:
 
 ```ini
 APP_URL=https://example.com
@@ -51,11 +51,11 @@ use laravel::prelude::*;
 let url = route!(users::show, 1)?; // "http://example.com/users/1"
 ```
 
-<!-- `route!` returns a `laravel::Result` because the handler might not be registered on a route, or a required parameter might be missing. In a handler, `?` turns that failure into an [error](errors.md) response. When you need a function rather than a macro, such as inside generic code, call `url::route(handler, params)` directly. -->
-ハンドラーがルートに登録されていなかったり、必須パラメータが欠けていたりする可能性があるため、`route!` は `laravel::Result` を返します。ハンドラー内では `?` がこの失敗を [error](errors.md) レスポンスに変換します。ジェネリックなコード内などでマクロの代わりに関数が必要な場合は、`url::route(handler, params)` を直接呼び出してください。
+<!-- `route!` returns a `laravel::Result` because the handler might not be registered on a route, or a required parameter might be missing. In a handler, `?` turns that failure into an [error](errors.md) response. When you need a function rather than a macro, like inside generic code, call `url::route(handler, params)` directly. -->
+`route!` は、ハンドラーがルートに登録されていない可能性や、必須パラメーターが不足している可能性があるため、`laravel::Result` を返します。ハンドラー内では、`?` がその失敗を [error](errors.md) レスポンスに変換します。ジェネリックなコード内など、マクロではなく関数が必要な場合は、`url::route(handler, params)` を直接呼び出してください。
 
-<!-- In a template, pass the handler's path as a string instead, such as `{{ route("users::show", user) }}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`redirect!`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
-テンプレートでは、`{{ route("users::show", user) }}` のようにハンドラーのパスを文字列として渡します。ビューでのリンク生成については、テンプレートガイドの [URLs](templates.md#urls) を参照してください。ハンドラーからルートへリダイレクトするには、同じパラメータを受け取る [`redirect!`](responses.md#redirecting-to-routes) を返します。
+<!-- In a template, pass the handler's path as a string instead: `{{ route("users::show", user) }}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`redirect!`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
+テンプレート内では、代わりにハンドラーのパスを文字列として渡します: `{{ route("users::show", user) }}`。ビュー内でのリンク生成について詳しくは、テンプレートガイドの [URLs](templates.md#urls) セクションを参照してください。ハンドラーからユーザーをルートにリダイレクトするには、同じパラメーターを受け取る [`redirect!`](responses.md#redirecting-to-routes) を返してください。
 
 <a name="route-parameters"></a>
 <!-- ### Route parameters -->
@@ -81,11 +81,11 @@ route!(users::index, page = 2)?;
 route!(users::show, user = 1, tab = "posts")?;
 ```
 
-<!-- For query parameter names that aren't Rust identifiers, quote the key, such as `route!(users::index, "utm-source" = "newsletter")?`. -->
-Rustの識別子として使えないクエリパラメータ名は、`route!(users::index, "utm-source" = "newsletter")?` のようにキーを引用符で囲んでください。
+<!-- For query parameter names that aren't Rust identifiers, quote the key: `route!(users::index, "utm-source" = "newsletter")?`. -->
+クエリパラメーター名が Rust の識別子ではない場合は、キーを引用符で囲んでください: `route!(users::index, "utm-source" = "newsletter")?`。
 
 <!-- To omit trailing [optional parameters](routing.md#optional-parameters), leave them out or pass `None`. Passing `None` lets you forward `Option` values that your handler received directly to `route!`. For a route at `/archive/{year?}/{month?}`: -->
-末尾の [optional parameters](routing.md#optional-parameters) を省略するには、渡さないか `None` を渡します。`None` を渡せるため、ハンドラーが受け取った `Option` 値をそのまま `route!` に渡せます。`/archive/{year?}/{month?}` というルートの場合は次のようになります。
+末尾の [optional parameters](routing.md#optional-parameters) を省略するには、それらを指定しないか、`None` を渡してください。`None` を渡すことで、ハンドラーが受け取った `Option` 値を `route!` に直接渡せます。`/archive/{year?}/{month?}` にあるルートの場合:
 
 ```rust
 route!(archive::show)?;                 // "http://example.com/archive"
@@ -115,11 +115,11 @@ route!(users::show, account = "acme", user = 42)?;
 <!-- ### Models and your own types -->
 ### Models and your own types
 
-<!-- Since you'll often generate links for a [model](models.md), you may pass a reference to the model itself as a route parameter. Laravel automatically extracts the model's primary key, its custom `route_key`, or the specific column named in the route's placeholder (such as `slug` for `{post:slug}`). -->
-[model](models.md) へのリンクは頻繁に生成するため、モデル自体への参照をルートパラメータとして渡せます。Laravelはモデルの主キー、カスタム `route_key`、またはルートのプレースホルダーに指定した列（`{post:slug}` の `slug` など）を自動的に取り出します。
+<!-- Since you'll often generate links for a [model](models.md), you may pass a reference to the model itself as a route parameter. Laravel automatically extracts the model's primary key, its custom `route_key`, or the specific column named in the route's placeholder (like `slug` for `{post:slug}`). -->
+[model](models.md) へのリンクを生成することは多いため、モデル自体への参照をルートパラメーターとして渡せます。Laravel は、モデルの主キー、カスタムの `route_key`、またはルートのプレースホルダーで指定されたカラム（`{post:slug}` に対する `slug` など）を自動的に抽出します。
 
 <!-- For example, this API handler returns a post along with the URL to its comments: -->
-たとえば、このAPIハンドラーは投稿と、そのコメントへのURLを返します。
+たとえば、この API ハンドラーは、投稿とともに、そのコメントへの URL を返します:
 
 ```rust
 use laravel::prelude::*;
@@ -136,8 +136,8 @@ pub async fn show(post: Post) -> laravel::Result<Json<Value>> {
 }
 ```
 
-<!-- Strings, integers, UUIDs, and ULIDs all work as route parameters out of the box. If you'd like to pass a custom type of your own, such as an enum, implement the `RouteParam` trait: -->
-文字列、整数、UUID、ULIDは、すべて追加設定なしでルートパラメータとして使用できます。列挙型などの独自の型を渡すには、`RouteParam` トレイトを実装してください。
+<!-- Strings, integers, UUIDs, and ULIDs all work as route parameters out of the box. If you'd like to pass a custom type of your own, like an enum, implement the `RouteParam` trait: -->
+文字列、整数、UUID、ULID はすべて、そのままルートパラメーターとして使用できます。列挙型などの独自のカスタム型を渡したい場合は、`RouteParam` トレイトを実装してください:
 
 ```rust
 use laravel::prelude::*;
@@ -168,8 +168,8 @@ let url = route!(articles::by_category, Category::Engineering)?;
 <!-- ## URLs for paths -->
 ## URLs for paths
 
-<!-- Sometimes you need an absolute URL for a path that isn't backed by a route handler, such as a static file in your `public` directory. Pass the path to `url::to`, and Laravel prepends your application's scheme and host. If you pass a full URL such as `https://laravel.com`, `url::to` returns it unchanged: -->
-`public` ディレクトリの静的ファイルなど、ルートハンドラーを持たないパスへの絶対URLが必要な場合もあります。そのパスを `url::to` に渡すと、Laravelがアプリケーションのスキームとホストを先頭に付けます。`https://laravel.com` のような完全なURLを渡した場合、`url::to` はそのまま返します。
+<!-- Sometimes you need an absolute URL for a path that isn't backed by a route handler, such as a static file in your `public` directory. Pass the path to `url::to`, and Laravel prepends your application's scheme and host. If you pass a full URL like `https://laravel.com`, `url::to` returns it unchanged: -->
+`public` ディレクトリ内の静的ファイルなど、ルートハンドラーに対応していないパスの絶対 URL が必要になる場合があります。パスを `url::to` に渡すと、Laravel がアプリケーションのスキームとホストを先頭に付加します。`https://laravel.com` のような完全な URL を渡すと、`url::to` はそれを変更せずに返します。
 
 ```rust
 use laravel::url;
@@ -228,8 +228,8 @@ use laravel::url;
 let url = url::signed_route(newsletter::unsubscribe, 1)?;
 ```
 
-<!-- If the link should expire after a period of time, such as a temporary invoice download, use `url::temporary_signed_route`. Pass a duration from now (such as `30.minutes()`) or a specific [moment](time.md) when the link should stop working: -->
-一時的な請求書ダウンロードなど、一定時間後にリンクを失効させるには `url::temporary_signed_route` を使用します。現在からの期間（`30.minutes()` など）、またはリンクを失効させる具体的な [moment](time.md) を渡してください。
+<!-- If the link should expire after a period of time (for example, a temporary invoice download), use `url::temporary_signed_route`. Pass a duration from now (like `30.minutes()`) or a specific [moment](time.md) when the link should stop working: -->
+一定時間後にリンクを期限切れにする場合（たとえば、一時的な請求書のダウンロード）には、`url::temporary_signed_route` を使用します。現在からの期間（`30.minutes()` など）、またはリンクが機能しなくなる具体的な [moment](time.md) を渡します。
 
 ```rust
 use laravel::prelude::*;
@@ -271,11 +271,15 @@ pub async fn unsubscribe(request: Request) -> laravel::Result<Redirect> {
 }
 ```
 
+<!--
 > [!WARNING]
-> 署名が対象とするのはURLであり、リクエストボディは対象外です。署名された値はルートパラメータから、または [`Query<T>`](requests.md#query-string-input) や `request.query()` を使ってクエリ文字列から取得してください。`Valid<T>` や `request.parse()` からは決して取得しないでください。
+> The signature covers the URL, not the request body. Read signed values from route parameters, or from the query string with [`Query<T>`](requests.md#query-string-input) or `request.query()`, never from `Valid<T>` or `request.parse()`.
+-->
+> [!WARNING]
+> 署名の対象は URL であり、リクエストボディではありません。署名された値はルートパラメーターから読み取るか、[`Query<T>`](requests.md#query-string-input) または `request.query()` を使用してクエリ文字列から読み取ってください。`Valid<T>` や `request.parse()` からは決して読み取らないでください。
 
-<!-- Some email providers automatically append tracking parameters, such as `utm_source`, to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, pass them to `ValidateSignature::ignore(...)`: -->
-メールプロバイダによっては、送信メールのリンクに `utm_source` などの追跡パラメータを自動追加し、署名を無効にしてしまう場合があります。1つのルートで特定のクエリパラメータを許可するには、`ValidateSignature::ignore(...)` に渡してください。
+<!-- Some email providers automatically append tracking parameters like `utm_source` to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, pass them to `ValidateSignature::ignore(...)`: -->
+一部のメールプロバイダーは、送信メール内のリンクに `utm_source` などのトラッキングパラメーターを自動的に追加するため、署名が無効になります。単一のルートで特定のクエリパラメーターを許可するには、それらを `ValidateSignature::ignore(...)` に渡します。
 
 ```rust
 route
@@ -301,10 +305,10 @@ TLSを終端するロードバランサーの背後でアプリケーション�
 ### Responding to invalid signed routes
 
 <!-- When someone opens a signed link that has expired or been modified, Laravel responds with a generic `403` error page. The underlying error is an `InvalidSignature`, which distinguishes between `InvalidSignature::Expired` for a temporary link that has run out and `InvalidSignature::Incorrect` for a missing or invalid signature. -->
-期限切れ、または変更された署名付きリンクを開くと、Laravelは一般的な `403` エラーページを返します。内部のエラーは `InvalidSignature` で、期限切れの一時リンクを示す `InvalidSignature::Expired` と、署名が存在しないか無効なことを示す `InvalidSignature::Incorrect` を区別します。
+期限切れになった、または変更された署名付きリンクを誰かが開くと、Laravel は汎用の `403` エラーページを返します。その基になるエラーは `InvalidSignature` で、一時リンクの有効期限が切れた場合の `InvalidSignature::Expired` と、署名がないか無効な場合の `InvalidSignature::Incorrect` を区別します。
 
-<!-- To render a custom response, such as offering to send a fresh link when one expires, register an error [renderer](errors.md#rendering-errors) in `src/app.rs`: -->
-リンクの期限が切れたときに新しいリンクの送信を案内するなど、独自のレスポンスを描画するには、`src/app.rs` にエラーの [renderer](errors.md#rendering-errors) を登録してください。
+<!-- To render a custom response (for instance, offering to send a fresh link when one expires), register an error [renderer](errors.md#rendering-errors) in `src/app.rs`: -->
+カスタムレスポンスをレンダリングするには（たとえば、リンクの有効期限が切れたときに新しいリンクの送信を提案する場合）、`src/app.rs` にエラーの [renderer](errors.md#rendering-errors) を登録します。
 
 ```rust
 use laravel::url::InvalidSignature;

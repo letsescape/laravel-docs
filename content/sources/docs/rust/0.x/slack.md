@@ -54,7 +54,7 @@ Send it through `notification::to(&team).send(deployed)` once you've [set up a S
 <a name="setting-up-a-slack-app"></a>
 ## Setting up a Slack app
 
-Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace, such as alerts for your team:
+Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace (alerts for your team, for example):
 
 1. Open [Your Apps](https://api.slack.com/apps), select **Create New App**, then **From scratch**. Name the app and pick your workspace.
 2. Open **OAuth & Permissions**. Under **Bot Token Scopes**, add `chat:write`.
@@ -89,7 +89,7 @@ impl ReceivesSlack for Team {
 
 When `slack_route` returns `None`, as it does here for a team that hasn't picked a channel, the notifiable doesn't receive Slack messages.
 
-`Route::channel` takes a channel ID, such as `C0123ABCDEF`, or a name, such as `#ops`. Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID, such as `U0123ABCDEF`, posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings.
+`Route::channel` takes a channel ID (`C0123ABCDEF`) or a name (`#ops`). Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID (`U0123ABCDEF`) posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings.
 
 If you don't need to pick channels dynamically or manage a bot token, you can route notifications to a Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks) instead using `Route::webhook`. This is useful for letting customers paste a webhook URL into their notification settings, or for posting internal alerts without configuring `SLACK_BOT_TOKEN`:
 
@@ -109,13 +109,13 @@ Each incoming webhook is tied to the specific channel chosen when it was created
 <a name="posting-to-your-users-workspaces"></a>
 ### Posting to your users' workspaces
 
-A platform that notifies its customers, such as with deployment messages in each team's channel, needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace.
+A platform that notifies its customers (for example, with deployment messages in each team's channel) needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace.
 
 <a name="distributing-your-app"></a>
 #### Distributing your app
 
-1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL, such as `https://example.com/slack/callback`. It must use HTTPS.
-2. Add the bot token scopes your app needs, such as `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
+1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL (for example, `https://example.com/slack/callback`). It must use HTTPS.
+2. Add the bot token scopes your app needs, like `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
 3. Open **Manage Distribution** and activate public distribution. Other workspaces can then add your app without a listing in the Slack Marketplace.
 4. Copy the **Client ID** and **Client Secret** from **Basic Information**, and add them to your `.env` file:
 
@@ -218,7 +218,7 @@ impl ReceivesSlack for Team {
 }
 ```
 
-Teams often want their messages in another channel later, such as one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope.
+Teams often want their messages in another channel later, like one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope.
 
 <a name="writing-messages"></a>
 ## Writing messages
@@ -234,17 +234,17 @@ let message = Message::new("Invoice #42 was paid by Taylor");
 <a name="text-and-escaping"></a>
 ### Text and escaping
 
-Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, such as `*bold*`, `_italic_`, and `` `code` ``.
+Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, including `*bold*`, `_italic_`, and `` `code` ``.
 
 To send mentions, links, and dates, build `slack::Markdown`, which Laravel sends as it is:
 
 | Function | Returns |
 | --- | --- |
 | `slack::markdown!("*{}* paid", name)` | Markdown formatted like `format!` that escapes interpolated arguments unless they are `Markdown` |
-| `slack::mention(user_id)` | A mention that notifies the user, as in `<@U0123ABCDEF>` |
+| `slack::mention(user_id)` | A mention that notifies the user (`<@U0123ABCDEF>`) |
 | `slack::link(url, label)` | A link with an escaped label |
 | `slack::date(timestamp)` | A date and time that each reader sees in their own time zone |
-| `Markdown::raw(markup)` | Markup you write yourself, such as `<!here>` |
+| `Markdown::raw(markup)` | Markup you write yourself (for example, `<!here>`) |
 
 Combine them with `markdown!`:
 
@@ -296,9 +296,9 @@ let message = Message::new("Invoice #42 was paid")
 | `image(url, alt_text)` | An image |
 | `actions(elements)` | Buttons and menus side by side |
 | `context(elements)` | Small text and images |
-| `block(block)` | Any block, including a `serde_json::Value` for blocks without a builder, such as `rich_text` |
+| `block(block)` | Any block, including a `serde_json::Value` for blocks without a builder (like `rich_text`) |
 
-A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (such as `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`).
+A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (for example, `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`).
 
 Use `Button::link(label, url)` to open a URL and `Button::action(label, action)` to trigger an [interactive action](#writing-actions). Chain `.primary()` for a green button, `.danger()` for a red button, and `.confirm("Refund $1,200?")` to require confirmation before firing the action.
 
@@ -310,7 +310,7 @@ Use `Button::link(label, url)` to open a URL and `Button::action(label, action)`
 
 Beyond blocks, `Message` supports options for threading and link previews: call `thread(ts)` to reply inside an existing thread, `reply_broadcast()` to also echo the reply to the channel, and `unfurl_links(false)` or `unfurl_media(false)` to disable automatic previews.
 
-To post under another name or icon, such as a "Deploy bot" with a rocket, call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them:
+To post under another name or icon (a "Deploy bot" with a rocket, for example), call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them:
 
 ```rust
 use laravel::slack::Message;
@@ -327,7 +327,7 @@ Message::new("Deploy finished.")
 
 Slack refuses messages over its Block Kit limits, such as 50 blocks a message, 3,000 characters of section text, and 75 characters in a button's label. Laravel checks each message against these limits before it sends anything, so a message over a limit fails in your tests rather than only in production.
 
-When Slack refuses a message for another reason, the send fails with Slack's error, such as `channel_not_found` or `not_in_channel`.
+When Slack refuses a message for another reason, the send fails with Slack's error, like `channel_not_found` or `not_in_channel`.
 
 <a name="buttons-and-menus"></a>
 ## Buttons and menus
@@ -349,7 +349,7 @@ You only need to configure an interaction endpoint if your Slack messages includ
     }
     ```
 
-2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL, such as `https://example.com/api/slack/interactions`. If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
+2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL (like `https://example.com/api/slack/interactions`). If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
 3. Copy the **Signing Secret** from **Basic Information** into `SLACK_SIGNING_SECRET`.
 
 Slack expects a response within three seconds, so `slack::interactions` queues each action and responds immediately. [Run a queue worker](queues.md#running-the-worker), or set `QUEUE_CONNECTION=sync` in development to execute actions synchronously during the request.

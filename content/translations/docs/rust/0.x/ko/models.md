@@ -83,11 +83,11 @@ pub struct Post {
 }
 ```
 
-<!-- `#[default]` marks a column that has a database default (such as `votes` and `views`), allowing you to omit those fields in `create!` and receive the database-assigned value back. The `user` field is not a database column; it defines a [relationship](model-relationships.md#belongs-to) to the user who authored the post. -->
-`#[default]`는 `votes`, `views`처럼 데이터베이스 기본값이 있는 컬럼을 표시합니다. 따라서 `create!`에서 해당 필드를 생략하고 데이터베이스가 할당한 값을 반환받을 수 있습니다. `user` 필드는 데이터베이스 컬럼이 아니라 게시물을 작성한 사용자와의 [relationship](model-relationships.md#belongs-to)을 정의합니다.
+<!-- `#[default]` marks a column that has a database default (`votes` and `views`, for example), allowing you to omit those fields in `create!` and receive the database-assigned value back. The `user` field is not a database column; it defines a [relationship](model-relationships.md#belongs-to) to the user who authored the post. -->
+`#[default]`는 데이터베이스 기본값이 있는 열(예: `votes` 및 `views`)을 표시하며, 이를 통해 `create!`에서 해당 필드를 생략하고 데이터베이스가 할당한 값을 반환받을 수 있습니다. `user` 필드는 데이터베이스 열이 아니라 게시물을 작성한 사용자와의 [relationship](model-relationships.md#belongs-to)를 정의합니다.
 
 <!-- You can query a model directly from a route handler: -->
-라우트 핸들러에서 모델을 직접 조회할 수 있습니다.
+라우트 핸들러에서 직접 모델을 쿼리할 수 있습니다:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -125,12 +125,21 @@ pub async fn index() -> laravel::Result<Page> {
 <!-- Laravel infers table, primary key, and column names by convention, so most models require no overrides: -->
 Laravel은 규칙에 따라 테이블, 기본 키, 컬럼 이름을 추론하므로 대부분의 모델은 재정의가 필요하지 않습니다.
 
-| 규칙 대상 | 규칙 | 재정의 |
+<!--
+| Convention | Rule | Override |
+| --- | --- | --- |
+| Connection | The default connection | `#[model(connection = "directory")]` |
+| Table | The struct's name in snake case, made plural: `BlogPost` is `blog_posts`, and `Category` is `categories` | `#[model(table = "people")]` |
+| Key | The `id` field | `#[key]` on another field |
+| Column | The field's name | `#[column("is_admin")]` on the field |
+| Route key | The key | `#[model(route_key = "slug")]` |
+-->
+| 규약 | 규칙 | 재정의 |
 | --- | --- | --- |
 | 연결 | 기본 연결 | `#[model(connection = "directory")]` |
-| 테이블 | 구조체 이름을 스네이크 케이스의 복수형으로 변환합니다. `BlogPost`는 `blog_posts`, `Category`는 `categories`입니다. | `#[model(table = "people")]` |
+| 테이블 | 구조체 이름을 스네이크 케이스로 변환한 뒤 복수형으로 만듦: `BlogPost`는 `blog_posts`, `Category`는 `categories` | `#[model(table = "people")]` |
 | 키 | `id` 필드 | 다른 필드에 `#[key]` 지정 |
-| 컬럼 | 필드 이름 | 필드에 `#[column("is_admin")]` 지정 |
+| 열 | 필드 이름 | 필드에 `#[column("is_admin")]` 지정 |
 | 라우트 키 | 키 | `#[model(route_key = "slug")]` |
 
 ```rust
@@ -155,14 +164,22 @@ pub struct Person {
 ### Primary keys
 
 <!-- Laravel determines how new primary keys are generated from the key field's type. Most tables use an auto-incrementing `i64` key assigned by the database: -->
-Laravel은 키 필드의 타입을 기준으로 새 기본 키를 생성하는 방법을 결정합니다. 대부분의 테이블은 데이터베이스가 할당하는 자동 증가 `i64` 키를 사용합니다.
+Laravel은 키 필드의 타입에 따라 새 기본 키를 생성하는 방식을 결정합니다. 대부분의 테이블은 데이터베이스에서 할당하는 자동 증가 `i64` 키를 사용합니다:
 
+<!--
+| Key type | New keys |
+| --- | --- |
+| `i64`, `i32`, and the other integer types | Assigned by the database, like the auto-incrementing column created by `table.id()` |
+| `Uuid` | `create` generates a time-ordered version 7 UUID |
+| `Ulid` | `create` generates a ULID |
+| `String` | Must be provided explicitly when creating the model |
+-->
 | 키 타입 | 새 키 |
 | --- | --- |
-| `i64`, `i32` 및 기타 정수 타입 | `table.id()`로 만든 자동 증가 컬럼처럼 데이터베이스가 할당합니다. |
-| `Uuid` | `create`가 시간순으로 정렬되는 버전 7 UUID를 생성합니다. |
-| `Ulid` | `create`가 ULID를 생성합니다. |
-| `String` | 모델 생성 시 반드시 명시적으로 제공해야 합니다. |
+| `i64`, `i32` 및 기타 정수 타입 | `table.id()`로 생성된 자동 증가 열처럼 데이터베이스에서 할당 |
+| `Uuid` | `create`이(가) 시간순으로 정렬되는 버전 7 UUID를 생성함 |
+| `Ulid` | `create`가 ULID를 생성함 |
+| `String` | 모델을 생성할 때 명시적으로 제공해야 함 |
 
 <a name="defining-fields"></a>
 <!-- ### Defining fields -->
@@ -199,25 +216,46 @@ pub struct Invoice {
 <!-- Laravel supports the following field types out of the box (any of them may be wrapped in `Option<T>` for nullable columns): -->
 Laravel은 다음 필드 타입을 기본 지원합니다. nullable 컬럼에는 어떤 타입이든 `Option<T>`로 감쌀 수 있습니다.
 
-| Rust 타입 | 가져오기 | 컬럼 종류 |
+<!--
+| Rust type | Import | Column kind |
 | --- | --- | --- |
-| `i8`, `i16`, `i32`, `i64` | Prelude | 부호 있는 정수 |
-| `u8`, `u16`, `u32`, `u64`, `usize` | Prelude | 부호 없는 정수 |
-| `f32`, `f64` | Prelude | 부동소수점 수 |
-| `Decimal` | `laravel::numeric::Decimal` | 정확한 [decimals](database.md#decimals)(금액, 비율) |
-| `bool` | Prelude | 불리언 |
-| `String` | Prelude | 텍스트 / `VARCHAR` |
-| `Vec<u8>` | Prelude | 바이너리 / `BLOB` / `BYTEA` |
-| `Timestamp` | `laravel::time::Timestamp` | 타임스탬프(`TIMESTAMPTZ` / `TIMESTAMP`) |
-| `civil::Date`, `civil::Time`, `civil::DateTime` | `laravel::time::civil` | 달력 날짜, 시간, 날짜와 시간 |
-| `Uuid`, `Ulid` | `laravel::str` | UUID와 ULID |
-| `IpAddr`, `Ipv4Addr`, `Ipv6Addr` | `std::net` | IP 주소 |
+| `i8`, `i16`, `i32`, `i64` | Prelude | Signed integers |
+| `u8`, `u16`, `u32`, `u64`, `usize` | Prelude | Unsigned integers |
+| `f32`, `f64` | Prelude | Floating-point numbers |
+| `Decimal` | `laravel::numeric::Decimal` | Exact [decimals](database.md#decimals) (money, rates) |
+| `bool` | Prelude | Booleans |
+| `String` | Prelude | Text / `VARCHAR` |
+| `Vec<u8>` | Prelude | Binary / `BLOB` / `BYTEA` |
+| `Timestamp` | `laravel::time::Timestamp` | Timestamps (`TIMESTAMPTZ` / `TIMESTAMP`) |
+| `civil::Date`, `civil::Time`, `civil::DateTime` | `laravel::time::civil` | Calendar dates, times, and datetimes |
+| `Uuid`, `Ulid` | `laravel::str` | UUIDs and ULIDs |
+| `IpAddr`, `Ipv4Addr`, `Ipv6Addr` | `std::net` | IP addresses |
 | `Json<T>`, `serde_json::Value`, `#[derive(db::Json)]` | `laravel::db` | [JSON columns](#json-columns) |
 | `#[derive(Enum)]` | Prelude | [Enum columns](#enum-columns) |
-| `Vector` | `laravel::db::Vector` | 벡터 임베딩(`pgvector` / MariaDB) |
+| `Vector` | `laravel::db::Vector` | Vector embeddings (`pgvector` / MariaDB) |
 | `Encrypted<T>` | `laravel::crypt::Encrypted` | [Encrypted columns](encryption.md#encrypting-model-columns) |
-| `PasswordHash` | `laravel::hash::PasswordHash` | 해싱된 비밀번호 |
-| `RememberToken` | `laravel::auth::RememberToken` | 로그인 유지용 인증 토큰 |
+| `PasswordHash` | `laravel::hash::PasswordHash` | Hashed passwords |
+| `RememberToken` | `laravel::auth::RememberToken` | Authentication remember tokens |
+-->
+| Rust 타입 | 가져오기 | 열 종류 |
+| --- | --- | --- |
+| `i8`, `i16`, `i32`, `i64` | 프렐루드 | 부호 있는 정수 |
+| `u8`, `u16`, `u32`, `u64`, `usize` | 프렐루드 | 부호 없는 정수 |
+| `f32`, `f64` | 프렐루드 | 부동소수점 숫자 |
+| `Decimal` | `laravel::numeric::Decimal` | 정확한 [decimals](database.md#decimals) (금액, 비율) |
+| `bool` | 프렐루드 | 불리언 |
+| `String` | 프렐루드 | 텍스트 / `VARCHAR` |
+| `Vec<u8>` | 프렐루드 | 바이너리 / `BLOB` / `BYTEA` |
+| `Timestamp` | `laravel::time::Timestamp` | 타임스탬프 (`TIMESTAMPTZ` / `TIMESTAMP`) |
+| `civil::Date`, `civil::Time`, `civil::DateTime` | `laravel::time::civil` | 달력 날짜, 시간 및 날짜와 시간 |
+| `Uuid`, `Ulid` | `laravel::str` | UUID 및 ULID |
+| `IpAddr`, `Ipv4Addr`, `Ipv6Addr` | `std::net` | IP 주소 |
+| `Json<T>`, `serde_json::Value`, `#[derive(db::Json)]` | `laravel::db` | [JSON columns](#json-columns) |
+| `#[derive(Enum)]` | 프렐루드 | [Enum columns](#enum-columns) |
+| `Vector` | `laravel::db::Vector` | 벡터 임베딩 (`pgvector` / MariaDB) |
+| `Encrypted<T>` | `laravel::crypt::Encrypted` | [Encrypted columns](encryption.md#encrypting-model-columns) |
+| `PasswordHash` | `laravel::hash::PasswordHash` | 해시된 비밀번호 |
+| `RememberToken` | `laravel::auth::RememberToken` | 인증 상태 기억 토큰 |
 
 <a name="timestamps"></a>
 <!-- ### Timestamps -->
@@ -233,8 +271,8 @@ Laravel은 다음 필드 타입을 기본 지원합니다. nullable 컬럼에는
 <!-- ### Enum columns -->
 ### Enum columns
 
-<!-- To store a Rust enum in a text column, derive `Enum` alongside `Clone`, `Debug`, `Serialize`, and `Deserialize`. Laravel stores each variant using its Serde name (such as `"pro"` with `#[serde(rename_all = "snake_case")]`): -->
-Rust enum을 텍스트 컬럼에 저장하려면 `Clone`, `Debug`, `Serialize`, `Deserialize`와 함께 `Enum`을 derive하세요. Laravel은 각 variant를 Serde 이름으로 저장합니다. 예를 들어 `#[serde(rename_all = "snake_case")]`를 사용하면 `"pro"`로 저장됩니다.
+<!-- To store a Rust enum in a text column, derive `Enum` alongside `Clone`, `Debug`, `Serialize`, and `Deserialize`. Laravel stores each variant using its Serde name (`"pro"` with `#[serde(rename_all = "snake_case")]`): -->
+Rust 열거형을 텍스트 컬럼에 저장하려면 `Clone`, `Debug`, `Serialize`, `Deserialize`와 함께 `Enum`를 derive하세요. Laravel은 각 배리언트를 Serde 이름으로 저장합니다(`#[serde(rename_all = "snake_case")]`를 사용한 `"pro"`):
 
 ```rust
 // src/models/customer.rs
@@ -257,8 +295,8 @@ pub struct Customer {
 }
 ```
 
-<!-- Enum columns work with typed queries and writes, such as `Customer::plan.eq(Plan::Pro)` and `update!(customer { plan: Plan::Pro })`. To store an enum whose variants carry data, derive [`db::Json`](#json-columns) and store it in a JSON column instead. -->
-enum 컬럼은 `Customer::plan.eq(Plan::Pro)`와 `update!(customer { plan: Plan::Pro })` 같은 타입이 있는 쿼리와 쓰기를 지원합니다. variant에 데이터가 있는 enum을 저장하려면 [`db::Json`](#json-columns)을 derive하고 JSON 컬럼에 저장하세요.
+<!-- Enum columns work with typed queries and writes, like `Customer::plan.eq(Plan::Pro)` and `update!(customer { plan: Plan::Pro })`. To store an enum whose variants carry data, derive [`db::Json`](#json-columns) and store it in a JSON column instead. -->
+열거형 컬럼은 `Customer::plan.eq(Plan::Pro)` 및 `update!(customer { plan: Plan::Pro })` 같은 타입 지정 쿼리와 쓰기 작업에서 사용할 수 있습니다. 배리언트가 데이터를 포함하는 열거형을 저장하려면 [`db::Json`](#json-columns)를 derive하고 대신 JSON 컬럼에 저장하세요.
 
 <a name="json-columns"></a>
 <!-- ### JSON columns -->
@@ -288,10 +326,23 @@ pub struct User {
 ```
 
 <!-- If you don't need a dedicated struct, fields may also use `Json<Vec<T>>`, `Json<HashMap<K, V>>`, or `serde_json::Value`. -->
-전용 구조체가 필요하지 않다면 필드에 `Json<Vec<T>>`, `Json<HashMap<K, V>>`, `serde_json::Value`를 사용할 수도 있습니다.
+전용 구조체가 필요하지 않다면 필드에 `Json<Vec<T>>`, `Json<HashMap<K, V>>` 또는 `serde_json::Value`를 사용할 수도 있습니다.
+
+<!-- To fill a JSON column from a form, mark its struct `#[laravel::input]` instead of deriving `Deserialize`. Each field can then have its own [validation rules](validation.md#nested-objects): -->
+폼의 데이터로 JSON 컬럼을 채우려면 해당 구조체에 `Deserialize`를 derive하는 대신 `#[laravel::input]`를 지정하세요. 그러면 각 필드에 개별적으로 [validation rules](validation.md#nested-objects)를 지정할 수 있습니다:
+
+```rust
+#[laravel::input]
+#[derive(Clone, Debug, PartialEq, Serialize, db::Json)]
+pub struct Preferences {
+    #[validate(one_of("light", "dark"))]
+    pub theme: String,
+    pub notifications: bool,
+}
+```
 
 <!-- When creating a model with a `db::Json` field, pass a variable or wrap an inline struct literal in parentheses inside `create!` so it isn't parsed as a nested [related model](#creating-related-models-together): -->
-`db::Json` 필드가 있는 모델을 생성할 때는 `create!` 안에서 변수를 전달하거나 인라인 구조체 리터럴을 괄호로 감싸세요. 그러면 중첩된 [related model](#creating-related-models-together)로 해석되지 않습니다.
+`db::Json` 필드가 있는 모델을 생성할 때는 변수를 전달하거나 `create!` 안에서 인라인 구조체 리터럴을 괄호로 감싸서 중첩된 [related model](#creating-related-models-together)로 파싱되지 않도록 하세요:
 
 ```rust
 use laravel::model::create;
@@ -353,8 +404,8 @@ JSON 경로 표현식, `json_contains`, `json_length`의 자세한 내용은 [qu
 <!-- ### Values over several columns -->
 ### Values over several columns
 
-<!-- When a value spans multiple columns, such as a price with an amount and currency that you want to sum and index separately, derive `db::Embed` on a struct holding those columns and mark the model field `#[embed]`: -->
-금액과 통화를 각각 합산하거나 인덱싱하려는 가격처럼 값 하나가 여러 컬럼에 걸쳐 있을 때는 해당 컬럼을 가진 구조체에서 `db::Embed`를 derive하고 모델 필드에 `#[embed]`를 지정하세요.
+<!-- When a value spans multiple columns (like a price with an amount and currency that you want to sum and index separately), derive `db::Embed` on a struct holding those columns and mark the model field `#[embed]`: -->
+하나의 값이 여러 컬럼에 걸쳐 있는 경우(예: 금액과 통화로 구성되어 각각 따로 합산하고 인덱스를 생성하려는 가격), 해당 컬럼들을 담는 구조체에 `db::Embed`를 derive하고 모델 필드에 `#[embed]`를 지정하세요:
 
 ```rust
 // src/models/order.rs
@@ -417,8 +468,8 @@ let matching = Order::query().filter(Order::total.eq(&price)).get().await?;
 let others = Order::query().filter(Order::total.ne(&price)).get().await?;
 ```
 
-<!-- Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (such as `"total": { "amount": 1500, "currency": "USD" }`). -->
-업데이트는 실제로 변경된 하위 컬럼만 기록하며, JSON 직렬화는 필드를 `"total": { "amount": 1500, "currency": "USD" }` 같은 중첩 객체로 표현합니다.
+<!-- Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`). -->
+업데이트는 실제로 변경된 하위 컬럼만 기록하며, JSON 직렬화는 해당 필드를 중첩 객체(`"total": { "amount": 1500, "currency": "USD" }`)로 표현합니다.
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -527,15 +578,19 @@ let title = Post::query()
     .await?;
 ```
 
+<!--
 > [!NOTE]
-> 모델을 하이드레이션하려면 모든 컬럼이 필요하므로 모델 쿼리는 항상 모든 컬럼을 선택하며 `select`나 `add_select`를 제공하지 않습니다. 게시물별 댓글 수처럼 관련 레코드의 계산 값을 포함하려면 [`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows)를 사용하세요. 일부 컬럼만 선택해 사용자 정의 구조체에 담으려면 [`db::table`](queries.md#retrieving-rows)을 사용하세요.
+> Because hydrating a model requires every column, model queries always select all columns and do not expose `select` or `add_select`. To include computed values from related records, such as each post's comment count, use [`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows). To select only a subset of columns into a custom struct, use [`db::table`](queries.md#retrieving-rows) instead.
+-->
+> [!NOTE]
+> 모델을 하이드레이션하려면 모든 컬럼이 필요하므로 모델 쿼리는 항상 모든 컬럼을 선택하며 `select` 또는 `add_select`를 제공하지 않습니다. 각 게시물의 댓글 수처럼 관련 레코드에서 계산한 값을 포함하려면 [`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows)를 사용하세요. 일부 컬럼만 선택하여 사용자 정의 구조체에 담으려면 대신 [`db::table`](queries.md#retrieving-rows)를 사용하세요.
 
 <a name="filtering-with-typed-columns"></a>
 <!-- ### Filtering with typed columns -->
 ### Filtering with typed columns
 
-<!-- `#[model]` generates a typed column constant for every field on your struct, such as `Post::title` and `Post::votes`. Each column provides type-checked comparison methods like `eq`, `ne`, `lt`, `gt`, `is_in`, and `is_null`, so comparing a column against the wrong type fails at compile time: -->
-`#[model]`은 `Post::title`, `Post::votes`처럼 구조체의 모든 필드에 대해 타입이 있는 컬럼 상수를 생성합니다. 각 컬럼은 `eq`, `ne`, `lt`, `gt`, `is_in`, `is_null` 같은 타입 검사 비교 메서드를 제공하므로 컬럼을 잘못된 타입과 비교하면 컴파일 시점에 실패합니다.
+<!-- `#[model]` generates a typed column constant for every field on your struct (for example, `Post::title` and `Post::votes`). Each column provides type-checked comparison methods like `eq`, `ne`, `lt`, `gt`, `is_in`, and `is_null`, so comparing a column against the wrong type fails at compile time: -->
+`#[model]`는 구조체의 모든 필드에 대해 타입이 지정된 컬럼 상수를 생성합니다(예: `Post::title` 및 `Post::votes`). 각 컬럼은 `eq`, `ne`, `lt`, `gt`, `is_in`, `is_null`과 같이 타입 검사를 수행하는 비교 메서드를 제공하므로, 컬럼을 잘못된 타입의 값과 비교하면 컴파일 시점에 실패합니다:
 
 ```rust
 let posts = Post::query()
@@ -567,18 +622,32 @@ let posts = Post::query()
 <!-- Here are all of the comparison and ordering methods available on typed columns: -->
 타입이 있는 컬럼에서 사용할 수 있는 비교 및 정렬 메서드 전체는 다음과 같습니다.
 
-| 메서드 | 컬럼 | SQL |
+<!--
+| Method | Columns | SQL |
 | --- | --- | --- |
-| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | 모든 컬럼 | `=`, `<>`, `<`, `<=`, `>`, `>=` |
-| `is_in(values)`, `is_not_in(values)` | 모든 컬럼 | `in (...)`, `not in (...)`. 빈 `is_in`은 어떤 행과도 일치하지 않고, 빈 `is_not_in`은 모든 행과 일치합니다. [subquery](#comparing-with-subqueries)는 반환하는 행과 일치합니다. |
-| `between(low, high)` | 모든 컬럼 | `between ... and ...` |
-| `is_null()`, `is_not_null()` | `Option<T>` 컬럼 | `is null`, `is not null` |
-| `like(pattern)` | `String`과 `Option<String>` 컬럼 | `%`와 `_`를 와일드카드로 사용하는 `like` |
-| `like_case_sensitive(pattern)` | `String`과 `Option<String>` 컬럼 | 모든 데이터베이스에서 대소문자를 구분하는 `like` |
-| `starts_with`, `ends_with`, `contains` | `String`과 `Option<String>` 컬럼 | 텍스트의 `%`와 `_`가 해당 문자 자체에만 일치하는 `like` |
-| `is_past()`, `is_future()` | `Timestamp`와 `Option<Timestamp>` 컬럼 | [current time](queries.md#dates)보다 `<` 또는 `>` |
-| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp`와 `Option<Timestamp>` 컬럼 | 컬럼의 날짜가 UTC 기준 오늘 날짜와 `=`, `<`, `>` 관계인지 비교 |
-| `asc()`, `desc()` | 모든 컬럼 | 정렬 |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Every column | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_in(values)`, `is_not_in(values)` | Every column | `in (...)`, `not in (...)`. An empty `is_in` matches no rows, an empty `is_not_in` matches every row, and a [subquery](#comparing-with-subqueries) matches the rows it returns |
+| `between(low, high)` | Every column | `between ... and ...` |
+| `is_null()`, `is_not_null()` | `Option<T>` columns | `is null`, `is not null` |
+| `like(pattern)` | `String` and `Option<String>` columns | `like`, where `%` and `_` are wildcards |
+| `like_case_sensitive(pattern)` | `String` and `Option<String>` columns | Case-sensitive `like` across all databases |
+| `starts_with`, `ends_with`, `contains` | `String` and `Option<String>` columns | `like`, where `%` and `_` in the text match only themselves |
+| `is_past()`, `is_future()` | `Timestamp` and `Option<Timestamp>` columns | `<` or `>` the [current time](queries.md#dates) |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` and `Option<Timestamp>` columns | The column's date `=`, `<`, or `>` today's date in UTC |
+| `asc()`, `desc()` | Every column | An ordering |
+-->
+| 메서드 | 열 | SQL |
+| --- | --- | --- |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | 모든 열 | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_in(values)`, `is_not_in(values)` | 모든 열 | `in (...)`, `not in (...)`. 빈 `is_in`는 어떤 행과도 일치하지 않고, 빈 `is_not_in`는 모든 행과 일치하며, [subquery](#comparing-with-subqueries)는 자신이 반환하는 행과 일치합니다 |
+| `between(low, high)` | 모든 열 | `between ... and ...` |
+| `is_null()`, `is_not_null()` | `Option<T>` 열 | `is null`, `is not null` |
+| `like(pattern)` | `String` 및 `Option<String>` 열 | `like`, 여기서 `%` 및 `_`는 와일드카드 |
+| `like_case_sensitive(pattern)` | `String` 및 `Option<String>` 열 | 모든 데이터베이스에서 대소문자를 구분하는 `like` |
+| `starts_with`, `ends_with`, `contains` | `String` 및 `Option<String>` 열 | `like`, 텍스트의 `%` 및 `_`는 자기 자신과만 일치 |
+| `is_past()`, `is_future()` | `Timestamp` 및 `Option<Timestamp>` 열 | [current time](queries.md#dates)를 `<` 또는 `>` |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` 및 `Option<Timestamp>` 열 | 열의 날짜가 UTC 기준 오늘 날짜와 `=`, `<` 또는 `>` |
+| `asc()`, `desc()` | 모든 열 | 정렬 |
 
 <!-- You may also pass typed columns anywhere the query builder expects a column, including `order_by`, `pluck`, and `group_by([Post::user_id])`. -->
 `order_by`, `pluck`, `group_by([Post::user_id])` 등 쿼리 빌더가 컬럼을 받는 모든 위치에 타입이 있는 컬럼을 전달할 수도 있습니다.
@@ -669,8 +738,8 @@ let posts = Post::query()
 <!-- ### Scopes -->
 ### Scopes
 
-<!-- If you find yourself reusing the same filter across queries, such as popular or published posts, you can define a scope as an associated function on your model returning `db::Condition`, then pass it to `filter`: -->
-인기 게시물이나 공개된 게시물을 조회하는 것처럼 여러 쿼리에서 같은 필터를 재사용한다면, 모델에 `db::Condition`을 반환하는 연관 함수로 스코프를 정의한 뒤 `filter`에 전달할 수 있습니다.
+<!-- If you find yourself reusing the same filter across queries, like popular or published posts, you can define a scope as an associated function on your model returning `db::Condition`, then pass it to `filter`: -->
+인기 게시물이나 게시된 게시물처럼 여러 쿼리에서 같은 필터를 재사용한다면, 모델에 `db::Condition`을 반환하는 연관 함수로 스코프를 정의한 다음 `filter`에 전달할 수 있습니다:
 
 ```rust
 use laravel::db::Condition;
@@ -691,11 +760,11 @@ let posts = Post::query()
     .await?;
 ```
 
-<!-- Because `#[model]` defines a typed column constant for every field, give scopes distinct names from column fields (such as `is_published` rather than `published_at`). -->
-`#[model]`은 필드마다 타입이 있는 컬럼 상수를 정의하므로, 스코프에는 컬럼 필드와 다른 이름을 지정하세요. 예를 들어 `published_at` 대신 `is_published`를 사용합니다.
+<!-- Because `#[model]` defines a typed column constant for every field, give scopes distinct names from column fields (`is_published` rather than `published_at`). -->
+`#[model]`은 모든 필드에 대해 타입이 지정된 컬럼 상수를 정의하므로, 스코프에는 컬럼 필드와 다른 이름을 지정하세요(`published_at` 대신 `is_published`).
 
 <!-- Scopes may also accept parameters, such as filtering posts by a specific author: -->
-스코프는 특정 작성자의 게시물을 필터링하는 경우처럼 파라미터를 받을 수도 있습니다.
+스코프는 특정 작성자의 게시물을 필터링하는 경우처럼 매개변수를 받을 수도 있습니다:
 
 ```rust
 impl Post {
@@ -820,8 +889,8 @@ let tickets = Ticket::query()
 <!-- ### Comparing models -->
 ### Comparing models
 
-<!-- To check whether two model instances represent the same database record, such as checking whether a comment's author also wrote the post, call `is` or `is_not`. Loaded `#[belongs_to]` and `#[has_one]` relationships support both methods directly: -->
-댓글 작성자가 게시물 작성자와 같은지 확인하는 경우처럼, 두 모델 인스턴스가 같은 데이터베이스 레코드를 나타내는지 확인하려면 `is` 또는 `is_not`을 호출하세요. 로딩된 `#[belongs_to]`와 `#[has_one]` 연관관계도 두 메서드를 직접 지원합니다.
+<!-- To check whether two model instances represent the same database record (for example, whether a comment's author also wrote the post), call `is` or `is_not`. Loaded `#[belongs_to]` and `#[has_one]` relationships support both methods directly: -->
+두 모델 인스턴스가 같은 데이터베이스 레코드를 나타내는지 확인하려면(예를 들어 댓글 작성자가 게시물도 작성했는지 확인하려면), `is` 또는 `is_not`을 호출하세요. 로드된 `#[belongs_to]` 및 `#[has_one]` 관계는 두 메서드를 모두 직접 지원합니다:
 
 ```rust
 let post = Post::query()
@@ -842,8 +911,8 @@ for comment in &post.comments {
 <!-- ## Route model binding -->
 ## Route model binding
 
-<!-- Routes that inspect or modify a model typically include its key in the URL, such as `/posts/42`. Instead of querying the post manually, declare it as a handler parameter. Laravel resolves the model from the route parameter matching the struct name in snake case: `{post}` for `Post`, or `{blog_post}` for `BlogPost`: -->
-모델을 조회하거나 변경하는 라우트는 보통 `/posts/42`처럼 URL에 키를 포함합니다. 게시물을 직접 조회하는 대신 핸들러 파라미터로 선언하세요. Laravel은 구조체 이름의 스네이크 케이스와 일치하는 라우트 파라미터에서 모델을 구합니다. `Post`에는 `{post}`, `BlogPost`에는 `{blog_post}`를 사용합니다.
+<!-- Routes that inspect or modify a model typically include its key in the URL, like `/posts/42`. Instead of querying the post manually, declare it as a handler parameter. Laravel resolves the model from the route parameter matching the struct name in snake case: `{post}` for `Post`, or `{blog_post}` for `BlogPost`: -->
+모델을 조회하거나 수정하는 라우트는 일반적으로 `/posts/42`처럼 URL에 모델의 키를 포함합니다. 게시물을 수동으로 쿼리하는 대신 핸들러 매개변수로 선언하세요. Laravel은 구조체 이름의 스네이크 케이스 표기와 일치하는 라우트 매개변수에서 모델을 찾아옵니다. `Post`에는 `{post}`, `BlogPost`에는 `{blog_post}`을 사용합니다:
 
 ```rust
 // src/routes/web.rs
@@ -860,19 +929,19 @@ pub async fn show(post: Post) -> Page {
 }
 ```
 
-<!-- Laravel matches the parameter against the model's primary key or configured `route_key`. A missing record or an unparseable value, such as `/posts/hello` for an `i64` key, returns a `404` response automatically. -->
-Laravel은 파라미터를 모델의 기본 키 또는 설정된 `route_key`와 대조합니다. 레코드가 없거나 `i64` 키에 `/posts/hello`가 주어지는 것처럼 값을 파싱할 수 없으면 자동으로 `404` 응답을 반환합니다.
+<!-- Laravel matches the parameter against the model's primary key or configured `route_key`. A missing record or an unparseable value (like `/posts/hello` for an `i64` key) returns a `404` response automatically. -->
+Laravel은 매개변수를 모델의 기본 키 또는 설정된 `route_key`과 대조합니다. 레코드가 없거나 값을 파싱할 수 없으면(예: `i64` 키에 대한 `/posts/hello`) 자동으로 `404` 응답을 반환합니다.
 
 <!-- You may also pass a model directly to `route!` and `redirect!` in place of its raw key: -->
-`route!`와 `redirect!`에 원시 키 대신 모델을 직접 전달할 수도 있습니다.
+키의 원시 값 대신 모델을 `route!` 및 `redirect!`에 직접 전달할 수도 있습니다:
 
 ```rust
 // "/posts/42", or "/posts/hello-world" with route_key = "slug"
 Ok(redirect!(posts::show, &post))
 ```
 
-<!-- When a route binds two parameters of the same model type, such as `/users/{user}/friends/{friend}`, extract one as `user: User` and resolve the other with `request.model::<User>("friend").await?`. -->
-`/users/{user}/friends/{friend}`처럼 같은 모델 타입의 파라미터 두 개를 바인딩하는 라우트에서는 하나를 `user: User`로 추출하고 다른 하나를 `request.model::<User>("friend").await?`로 구하세요.
+<!-- When a route binds two parameters of the same model type, like `/users/{user}/friends/{friend}`, extract one as `user: User` and resolve the other with `request.model::<User>("friend").await?`. -->
+라우트가 `/users/{user}/friends/{friend}`처럼 같은 모델 타입의 매개변수 두 개를 바인딩하는 경우, 하나는 `user: User`로 추출하고 다른 하나는 `request.model::<User>("friend").await?`로 찾아오세요.
 
 <a name="customizing-the-key"></a>
 <!-- ### Customizing the key -->
@@ -905,8 +974,8 @@ route!(admin::posts::show, &post)?; // "http://localhost/admin/posts/42"
 <!-- ### Nested models -->
 ### Nested models
 
-<!-- A route can nest one model under another, such as `/users/{user}/blog/{post:slug}`. When the child parameter uses a [custom key](#customizing-the-key) like `{post:slug}`, Laravel scopes the post to that user automatically. A request for another user's post returns `404`, allowing two users to each own a post with the slug `hello-world`: -->
-라우트는 `/users/{user}/blog/{post:slug}`처럼 한 모델 아래에 다른 모델을 중첩할 수 있습니다. 자식 파라미터가 `{post:slug}` 같은 [custom key](#customizing-the-key)를 사용하면 Laravel은 게시물 범위를 해당 사용자로 자동 제한합니다. 다른 사용자의 게시물 요청은 `404`를 반환하므로, 두 사용자가 각각 `hello-world`라는 slug의 게시물을 가질 수 있습니다.
+<!-- A route can nest one model under another, like `/users/{user}/blog/{post:slug}`. When the child parameter uses a [custom key](#customizing-the-key) like `{post:slug}`, Laravel scopes the post to that user automatically. A request for another user's post returns `404`, allowing two users to each own a post with the slug `hello-world`: -->
+라우트는 `/users/{user}/blog/{post:slug}`처럼 한 모델 아래에 다른 모델을 중첩할 수 있습니다. 자식 매개변수가 `{post:slug}` 같은 [custom key](#customizing-the-key)을 사용하면 Laravel은 자동으로 게시물의 범위를 해당 사용자로 제한합니다. 다른 사용자의 게시물을 요청하면 `404`을 반환하므로, 두 사용자가 각각 슬러그가 `hello-world`인 게시물을 소유할 수 있습니다:
 
 ```rust
 route.get("/users/{user}/blog/{post:slug}", blog::show);
@@ -916,8 +985,8 @@ pub async fn show(user: User, post: Post) -> Page {
 }
 ```
 
-<!-- When the child parameter binds by primary key (as in `/users/{user}/posts/{post}`), Laravel binds it independently by default. To require that the child belong to the parent, call `scope_bindings` on the route or nested [`resource!`](routing.md#nested-resources): -->
-자식 파라미터가 `/users/{user}/posts/{post}`처럼 기본 키로 바인딩되면 Laravel은 기본적으로 독립적으로 바인딩합니다. 자식이 부모에 속해야 하도록 하려면 라우트나 중첩 [`resource!`](routing.md#nested-resources)에서 `scope_bindings`를 호출하세요.
+<!-- When the child parameter binds by primary key (`/users/{user}/posts/{post}`), Laravel binds it independently by default. To require that the child belong to the parent, call `scope_bindings` on the route or nested [`resource!`](routing.md#nested-resources): -->
+자식 매개변수가 기본 키(`/users/{user}/posts/{post}`)로 바인딩되면 Laravel은 기본적으로 이를 독립적으로 바인딩합니다. 자식이 반드시 부모에 속하도록 하려면 라우트나 중첩된 [`resource!`](routing.md#nested-resources)에서 `scope_bindings`을 호출하세요:
 
 ```rust
 route.get("/users/{user}/posts/{post}", posts::show).scope_bindings();
@@ -935,11 +1004,11 @@ route.scope_bindings().group(|route| {
 });
 ```
 
-<!-- Laravel resolves the scoped child through a [relationship](model-relationships.md) connecting the two models. First, it looks for a relationship on the parent matching the pluralized child parameter name (such as `User::posts` for `{post}`), supporting `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, and [through relationships](model-relationships.md#has-many-through). With `scope_bindings`, `/teams/{team}/members/{user}` matches only members of that team, and `/projects/{project}/deployments/{deployment}` matches only deployments belonging to that project's environments. If the parent has no matching relationship name, Laravel falls back to the child's `#[belongs_to]` relationship pointing to the parent, or to the sole relationship between the two models. [Has-one-of-many](model-relationships.md#has-one-of-many) relationships such as `latest_order` are never used to scope bindings, and [filtered relationships](model-relationships.md#filtered-relationships) such as `admins` never shadow an unfiltered relationship such as `members`. -->
-Laravel은 두 모델을 연결하는 [relationship](model-relationships.md)을 통해 범위가 제한된 자식 모델을 구합니다. 먼저 부모에서 자식 파라미터 이름의 복수형과 일치하는 연관관계를 찾습니다. 예를 들어 `{post}`에는 `User::posts`가 대응하며, `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, [through relationships](model-relationships.md#has-many-through)를 지원합니다. `scope_bindings`를 사용하면 `/teams/{team}/members/{user}`는 해당 팀의 구성원만, `/projects/{project}/deployments/{deployment}`는 해당 프로젝트의 환경에 속하는 배포만 찾습니다. 부모에 일치하는 이름의 연관관계가 없으면 부모를 가리키는 자식의 `#[belongs_to]` 연관관계 또는 두 모델 사이의 유일한 연관관계로 대체합니다. `latest_order` 같은 [Has-one-of-many](model-relationships.md#has-one-of-many) 연관관계는 바인딩 범위를 제한하는 데 사용하지 않으며, `admins` 같은 [filtered relationships](model-relationships.md#filtered-relationships)가 `members` 같은 필터 없는 연관관계보다 우선하지도 않습니다.
+<!-- Laravel resolves the scoped child through a [relationship](model-relationships.md) connecting the two models. First, it looks for a relationship on the parent matching the pluralized child parameter name (`User::posts` for `{post}`), supporting `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, and [through relationships](model-relationships.md#has-many-through). With `scope_bindings`, `/teams/{team}/members/{user}` matches only members of that team, and `/projects/{project}/deployments/{deployment}` matches only deployments belonging to that project's environments. If the parent has no matching relationship name, Laravel falls back to the child's `#[belongs_to]` relationship pointing to the parent, or to the sole relationship between the two models. [Has-one-of-many](model-relationships.md#has-one-of-many) relationships like `latest_order` are never used to scope bindings, and [filtered relationships](model-relationships.md#filtered-relationships) like `admins` never shadow an unfiltered relationship like `members`. -->
+Laravel은 두 모델을 연결하는 [relationship](model-relationships.md)을 통해 범위가 제한된 자식을 찾습니다. 먼저 부모에서 자식 매개변수 이름의 복수형과 일치하는 관계(`{post}`의 경우 `User::posts`)를 찾으며, `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, [through relationships](model-relationships.md#has-many-through)을 지원합니다. `scope_bindings`을 사용하면 `/teams/{team}/members/{user}`은 해당 팀의 구성원만 일치시키고, `/projects/{project}/deployments/{deployment}`는 해당 프로젝트의 환경에 속한 배포만 일치시킵니다. 부모에 이름이 일치하는 관계가 없으면 Laravel은 자식에서 부모를 가리키는 `#[belongs_to]` 관계 또는 두 모델 사이의 유일한 관계를 대신 사용합니다. `latest_order` 같은 [Has-one-of-many](model-relationships.md#has-one-of-many) 관계는 바인딩 범위를 제한하는 데 절대 사용되지 않으며, `admins` 같은 [filtered relationships](model-relationships.md#filtered-relationships)은 `members` 같은 필터링되지 않은 관계를 절대 가리지 않습니다.
 
-<!-- The parent parameter is the parameter immediately preceding the child, named after its model (such as `{user}` for `User`). You may also name the parent parameter after a `#[belongs_to]` relationship on the child, such as `{author}` when `Post` declares an `author` relationship: -->
-부모 파라미터는 자식 바로 앞의 파라미터이며, `User`에 대한 `{user}`처럼 모델 이름을 따릅니다. 자식의 `#[belongs_to]` 연관관계 이름으로 부모 파라미터를 지정할 수도 있습니다. 예를 들어 `Post`가 `author` 연관관계를 선언하면 `{author}`를 사용할 수 있습니다.
+<!-- The parent parameter is the parameter immediately preceding the child, named after its model (`{user}` for `User`). You may also name the parent parameter after a `#[belongs_to]` relationship on the child, such as `{author}` when `Post` declares an `author` relationship: -->
+부모 매개변수는 자식 바로 앞에 있는 매개변수이며, 해당 모델의 이름을 따서 지정합니다(`User`의 경우 `{user}`). 자식의 `#[belongs_to]` 관계 이름을 부모 매개변수 이름으로 사용할 수도 있습니다. 예를 들어 `Post`가 `author` 관계를 선언한 경우 `{author}`을 사용할 수 있습니다:
 
 ```rust
 use laravel::model::{BelongsTo, model};
@@ -1045,11 +1114,11 @@ fill 구조체는 선언된 필드만 쓰므로 클라이언트는 `user_id` 같
 - `#[fill(column = "nickname")]` maps the form field to a differently named column on the model.
 - `#[fill(skip)]` excludes the field from the model write, which is useful for extra inputs like `tag_ids` that you handle separately.
 -->
-- `#[fill(column = "nickname")]`은 폼 필드를 모델의 다른 이름을 가진 컬럼에 매핑합니다.
-- `#[fill(skip)]`은 모델 쓰기에서 필드를 제외합니다. 별도로 처리하는 `tag_ids` 같은 추가 입력에 유용합니다.
+- `#[fill(column = "nickname")]`은 폼 필드를 모델에서 이름이 다른 열에 매핑합니다.
+- `#[fill(skip)]`은 모델에 쓰는 작업에서 해당 필드를 제외하며, 별도로 처리하는 `tag_ids` 같은 추가 입력에 유용합니다.
 
-<!-- If you need to keep using `input` after creating the model, such as reading a `#[fill(skip)]` field, borrow it with `..&input` instead. For example, this handler creates a post and then attaches tags through a [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many): -->
-모델을 만든 뒤 `#[fill(skip)]` 필드를 읽는 등 `input`을 계속 사용해야 한다면 `..&input`으로 빌리세요. 예를 들어 다음 핸들러는 게시물을 만든 뒤 [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many)을 통해 태그를 연결합니다.
+<!-- If you need to keep using `input` after creating the model, for example to read a `#[fill(skip)]` field, borrow it with `..&input` instead. For example, this handler creates a post and then attaches tags through a [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many): -->
+모델을 생성한 후에도 `input`을 계속 사용해야 한다면, 예를 들어 `#[fill(skip)]` 필드를 읽어야 한다면, 대신 `..&input`로 빌리세요. 예를 들어 다음 핸들러는 게시물을 생성한 뒤 [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many)을 통해 태그를 연결합니다:
 
 ```rust
 use crate::models::Tag;
@@ -1090,8 +1159,8 @@ pub async fn store(
 <!-- #### Fill structs outside a request -->
 #### Fill structs outside a request
 
-<!-- When a fill struct doesn't come from an HTTP request, such as a domain struct used by a console command or background job, derive `Fill` directly with `#[fills(Post)]`, and add `Validate` if you also want to check its fields with [`validate`](validation.md#validating-outside-a-request): -->
-콘솔 명령어나 백그라운드 잡에서 사용하는 도메인 구조체처럼 fill 구조체가 HTTP 요청에서 오지 않는다면, `#[fills(Post)]`와 함께 `Fill`을 직접 derive하세요. [`validate`](validation.md#validating-outside-a-request)로 필드를 검사하려면 `Validate`도 추가하세요.
+<!-- When a fill struct doesn't come from an HTTP request (for example, a domain struct used by a console command or background job), derive `Fill` directly with `#[fills(Post)]`, and add `Validate` if you also want to check its fields with [`validate`](validation.md#validating-outside-a-request): -->
+fill 구조체가 HTTP 요청에서 비롯되지 않은 경우(예: 콘솔 명령이나 백그라운드 작업에서 사용하는 도메인 구조체), `#[fills(Post)]`과 함께 `Fill`을 직접 파생시키고, [`validate`](validation.md#validating-outside-a-request)으로 필드도 검사하려면 `Validate`를 추가하세요:
 
 ```rust
 use laravel::model::{Fill, create};
@@ -1130,8 +1199,8 @@ nullable이 아닌 컬럼은 `#[default]`가 지정됐거나, 생성되는 기�
 error[E0080]: evaluation panicked: can't create a `Post` without `user` (or `user_id`) and `title`
 ```
 
-<!-- When a required column is supplied dynamically by a fill struct, a [`creating` hook](#hooks), or a relationship builder such as `user.posts()`, Laravel defers the check until runtime and returns an error before executing the insert if anything is missing. You may also opt out of the compile-time check explicitly by ending the fields with `..`, as shown in [`first_or_create`](#finding-or-creating-models). -->
-fill 구조체, [`creating` hook](#hooks), `user.posts()` 같은 연관관계 빌더가 필수 컬럼을 동적으로 제공하면 Laravel은 검사를 런타임으로 미룹니다. 누락된 값이 있으면 삽입 실행 전에 오류를 반환합니다. [`first_or_create`](#finding-or-creating-models) 예제처럼 필드 목록을 `..`로 끝내면 컴파일 시점 검사를 명시적으로 생략할 수도 있습니다.
+<!-- When a required column is supplied dynamically by a fill struct, a [`creating` hook](#hooks), or a relationship builder like `user.posts()`, Laravel defers the check until runtime and returns an error before executing the insert if anything is missing. You may also opt out of the compile-time check explicitly by ending the fields with `..`, as shown in [`first_or_create`](#finding-or-creating-models). -->
+필수 열이 fill 구조체, [`creating` hook](#hooks) 또는 `user.posts()` 같은 관계 빌더를 통해 동적으로 제공되면 Laravel은 검사를 런타임까지 미루고, 누락된 항목이 있으면 삽입을 실행하기 전에 오류를 반환합니다. [`first_or_create`](#finding-or-creating-models)에 나와 있듯이 필드 끝에 `..`를 넣어 컴파일 타임 검사를 명시적으로 비활성화할 수도 있습니다.
 
 <a name="creating-related-models-together"></a>
 <!-- ### Creating related models together -->
@@ -1198,8 +1267,8 @@ pub async fn store(
 <!-- ### Finding or creating models -->
 ### Finding or creating models
 
-<!-- Sometimes you want to retrieve an existing record matching a condition, or insert it if no match exists (such as looking up a user by email). Pass a condition and a `create!` expression or fill struct to `first_or_create`: -->
-이메일로 사용자를 조회하는 경우처럼, 조건에 맞는 기존 레코드를 가져오거나 없으면 삽입하고 싶을 때가 있습니다. `first_or_create`에 조건과 `create!` 표현식 또는 fill 구조체를 전달하세요.
+<!-- Sometimes you want to retrieve an existing record matching a condition, or insert it if no match exists (for example, looking up a user by email). Pass a condition and a `create!` expression or fill struct to `first_or_create`: -->
+조건에 맞는 기존 레코드를 조회하거나, 일치하는 레코드가 없으면 삽입하고 싶을 때가 있습니다(예: 이메일로 사용자 조회). `first_or_create`에 조건과 `create!` 표현식 또는 fill 구조체를 전달하세요:
 
 ```rust
 use laravel::model::create;
@@ -1248,10 +1317,10 @@ let user = user.into_model();
 ```
 
 <!-- If another concurrent request inserts the row between the lookup and the insert, the losing request resolves to `Found`, ensuring the welcome email is sent only once. -->
-조회와 삽입 사이에 동시에 실행 중인 다른 요청이 행을 삽입하면 경쟁에서 진 요청은 `Found`로 처리되어 환영 이메일이 한 번만 전송됩니다.
+조회와 삽입 사이에 다른 동시 요청이 행을 삽입하면, 삽입에 실패한 요청은 `Found`로 처리되어 환영 이메일이 한 번만 전송됩니다.
 
-<!-- Add a unique index on the lookup columns (such as `email`) so concurrent requests cannot insert duplicate rows. With a unique index in place, Laravel catches the constraint violation from the losing insert and fetches the winning row automatically. -->
-동시 요청이 중복 행을 삽입하지 못하도록 `email` 같은 조회 컬럼에 고유 인덱스를 추가하세요. 고유 인덱스가 있으면 Laravel이 경쟁에서 진 삽입의 제약 조건 위반을 잡고 먼저 삽입된 행을 자동으로 가져옵니다.
+<!-- Add a unique index on the lookup columns (`email`, for example) so concurrent requests cannot insert duplicate rows. With a unique index in place, Laravel catches the constraint violation from the losing insert and fetches the winning row automatically. -->
+동시 요청이 중복 행을 삽입할 수 없도록 조회에 사용하는 열(예: `email`)에 고유 인덱스를 추가하세요. 고유 인덱스가 있으면 Laravel은 삽입에 실패한 요청의 제약 조건 위반을 포착하고 성공적으로 삽입된 행을 자동으로 가져옵니다.
 
 <a name="inserting-many-rows"></a>
 <!-- ### Inserting many rows -->
@@ -1272,8 +1341,8 @@ let inserted = User::insert(row!([
 .await?;
 ```
 
-<!-- When inserting a dynamic list of records, such as rows parsed from a CSV, map each item with a single-row `row!(User { .. })` instead: -->
-CSV에서 파싱한 행처럼 동적으로 구성된 레코드 목록을 삽입할 때는 각 항목을 단일 행용 `row!(User { .. })`로 매핑하세요.
+<!-- When inserting a dynamic list of records (like rows parsed from a CSV), map each item with a single-row `row!(User { .. })` instead: -->
+동적인 레코드 목록(예: CSV에서 파싱한 행)을 삽입할 때는 대신 단일 행 `row!(User { .. })`를 사용하여 각 항목을 매핑하세요:
 
 ```rust
 let rows = imports.into_iter().map(|item| {
@@ -1303,8 +1372,8 @@ let rows = row!([
 let affected = User::upsert(rows, [User::email], [User::name]).await?;
 ```
 
-<!-- Because typed columns carry their Rust type, Rust arrays only accept columns of the same type. When matching on or updating columns with different types (such as a `String` and an `Option<Timestamp>`), pass a tuple instead: -->
-타입이 있는 컬럼에는 Rust 타입 정보가 있으므로 Rust 배열에는 같은 타입의 컬럼만 담을 수 있습니다. `String`과 `Option<Timestamp>`처럼 다른 타입의 컬럼을 기준으로 찾거나 업데이트할 때는 튜플을 전달하세요.
+<!-- Because typed columns carry their Rust type, Rust arrays only accept columns of the same type. When matching on or updating columns with different types (for example, a `String` and an `Option<Timestamp>`), pass a tuple instead: -->
+타입이 지정된 열은 자신의 Rust 타입을 포함하므로, Rust 배열에는 같은 타입의 열만 넣을 수 있습니다. 서로 다른 타입의 열(예: `String`와 `Option<Timestamp>`)을 기준으로 일치 여부를 확인하거나 업데이트할 때는 대신 튜플을 전달하세요:
 
 ```rust
 // Same column types (`i64` and `i64`): pass an array...
@@ -1315,17 +1384,17 @@ User::upsert(users, [User::email], (User::name, User::email_verified_at)).await?
 ```
 
 <!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. PostgreSQL and SQLite require a unique index on the identifying columns. MySQL and MariaDB detect conflicts using every primary or unique index on the table, as with the [query builder's `upsert`](queries.md#upserts). -->
-같은 이메일의 사용자가 이미 있으면 `upsert`는 `name`과 `updated_at`만 업데이트하고 나머지 컬럼은 그대로 둡니다. PostgreSQL과 SQLite는 식별 컬럼에 고유 인덱스가 있어야 합니다. MySQL과 MariaDB는 [query builder's `upsert`](queries.md#upserts)와 마찬가지로 테이블의 모든 기본 또는 고유 인덱스로 충돌을 감지합니다.
+이메일이 일치하는 사용자가 이미 있으면, `upsert`는 `name`와 `updated_at`만 업데이트하고 나머지 모든 열은 그대로 둡니다. PostgreSQL과 SQLite에서는 식별에 사용하는 열에 고유 인덱스가 필요합니다. MySQL과 MariaDB는 [query builder's `upsert`](queries.md#upserts)와 마찬가지로 테이블의 모든 기본 키 인덱스 또는 고유 인덱스를 사용하여 충돌을 감지합니다.
 
-<!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent such as `user: &user` instead). -->
-`insert`와 `upsert`는 모델을 하이드레이션하지 않고 행을 쓰므로 [hooks](#hooks)를 실행하거나 [events](#events)를 디스패치하거나 중첩된 관련 모델을 만들지 않습니다. 관련 모델은 `user: &user`처럼 기존 부모를 전달하세요.
+<!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent like `user: &user` instead). -->
+`insert`와 `upsert`는 모델을 하이드레이션하지 않고 행을 기록하므로, [hooks](#hooks)을 실행하거나 [events](#events)를 디스패치하거나 중첩된 관련 모델을 생성하지 않습니다(대신 `user: &user`처럼 기존 부모를 전달하세요).
 
 <a name="replicating-models"></a>
 <!-- ### Replicating models -->
 ### Replicating models
 
-<!-- When you want to create a new record that shares most of its attributes with an existing model, such as duplicating a shipping address as a billing address, spread `..shipping.replicate()` at the end of `create!` and override only the fields that differ: -->
-배송지 주소를 청구지 주소로 복제하는 것처럼 기존 모델과 대부분의 속성을 공유하는 새 레코드를 만들려면 `create!` 끝에서 `..shipping.replicate()`를 펼치고 다른 필드만 재정의하세요.
+<!-- When you want to create a new record that shares most of its attributes with an existing model (like duplicating a shipping address as a billing address), spread `..shipping.replicate()` at the end of `create!` and override only the fields that differ: -->
+기존 모델과 대부분의 속성을 공유하는 새 레코드를 만들고 싶다면(예: 배송 주소를 복제하여 청구 주소로 사용), `create!` 끝에서 `..shipping.replicate()`를 펼치고 다른 필드만 재정의하세요:
 
 ```rust
 use laravel::model::create;
@@ -1396,11 +1465,11 @@ pub async fn update(
 }
 ```
 
-<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field such as `user: &other` updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely. -->
-필드 할당은 `create!`와 같은 규칙을 따릅니다. `None`을 전달하면 `Option` 컬럼을 비우고, `user: &other`처럼 `#[belongs_to]` 필드에 관련 모델을 전달하면 `user_id`를 업데이트합니다. await한 뒤에는 `post`가 메모리에 변경된 값을 반영합니다. 실제로 변경된 필드 값이 없으면 Laravel은 쿼리, 훅, 이벤트를 모두 건너뜁니다.
+<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely. -->
+필드 할당은 `create!`와 동일한 규칙을 따릅니다. `None`을 전달하면 `Option` 열이 비워지고, `#[belongs_to]` 필드에 관련 모델을 전달하면(`user: &other`) `user_id`가 업데이트됩니다. await 이후에는 메모리의 `post`에 업데이트된 값이 반영됩니다. 실제로 변경된 필드 값이 없으면 Laravel은 쿼리, 훅, 이벤트를 모두 건너뜁니다.
 
 <!-- To update multiple records in a single query, check out [Updating many rows](#updating-many-rows). -->
-한 번의 쿼리로 여러 레코드를 업데이트하는 방법은 [Updating many rows](#updating-many-rows)를 참고하세요.
+단일 쿼리로 여러 레코드를 업데이트하려면 [Updating many rows](#updating-many-rows)을 참고하세요.
 
 <a name="updating-only-the-fields-a-request-sends"></a>
 <!-- ### Updating only the fields a request sends -->
@@ -1439,20 +1508,20 @@ pub async fn update(
 ```
 
 <!-- With this form, sending `{"name": "Taylor"}` updates `name` without touching `bio`, whereas sending `{"bio": null}` clears `bio` without touching `name`. -->
-이 폼에서 `{"name": "Taylor"}`를 보내면 `bio`를 건드리지 않고 `name`을 업데이트합니다. `{"bio": null}`을 보내면 `name`을 건드리지 않고 `bio`를 비웁니다.
+이 폼에서 `{"name": "Taylor"}`을 보내면 `bio`를 건드리지 않고 `name`을 업데이트하고, `{"bio": null}`을 보내면 `name`를 건드리지 않고 `bio`를 비웁니다.
 
-<!-- Validation skips any `Sometimes` field omitted from the request, so `required` on `name` means the value cannot be empty when it is present. To learn more about validation rules and helper methods such as `present()`, check out [Fields a request may leave out](validation.md#fields-a-request-may-leave-out). -->
-유효성 검증은 요청에서 생략된 `Sometimes` 필드를 건너뜁니다. 따라서 `name`의 `required`는 값이 존재할 때 비어 있을 수 없다는 뜻입니다. 유효성 검증 규칙과 `present()` 같은 헬퍼 메서드의 자세한 내용은 [Fields a request may leave out](validation.md#fields-a-request-may-leave-out)을 참고하세요.
+<!-- Validation skips any `Sometimes` field omitted from the request, so `required` on `name` means the value cannot be empty when it is present. To learn more about validation rules and helper methods like `present()`, check out [Fields a request may leave out](validation.md#fields-a-request-may-leave-out). -->
+유효성 검사는 요청에서 생략된 모든 `Sometimes` 필드를 건너뜁니다. 따라서 `name`의 `required`은 값이 전달된 경우 비어 있을 수 없다는 의미입니다. 유효성 검사 규칙과 `present()` 같은 헬퍼 메서드에 대해 자세히 알아보려면 [Fields a request may leave out](validation.md#fields-a-request-may-leave-out)을 참고하세요.
 
 <!-- `create!` also skips missing `Sometimes` fields so their columns receive database defaults. Omit `Sometimes` on fields that a creation form must always supply. -->
-`create!`도 빠진 `Sometimes` 필드를 건너뛰므로 해당 컬럼에는 데이터베이스 기본값이 들어갑니다. 생성 폼에서 항상 제공해야 하는 필드에는 `Sometimes`를 사용하지 마세요.
+`create!`도 누락된 `Sometimes` 필드를 건너뛰므로 해당 열에는 데이터베이스 기본값이 적용됩니다. 생성 폼에서 항상 제공해야 하는 필드에는 `Sometimes`을 사용하지 마세요.
 
 <a name="incrementing-a-column"></a>
 <!-- ### Incrementing a column -->
 ### Incrementing a column
 
-<!-- Counters such as a post's view count are frequently updated by concurrent requests. Using `+=` or `-=` inside `update!` emits an atomic database update (such as `views = views + 1`) so concurrent increments never overwrite each other, and updates the in-memory model afterward: -->
-게시물 조회 수 같은 카운터는 동시 요청으로 자주 업데이트됩니다. `update!` 안에서 `+=` 또는 `-=`를 사용하면 `views = views + 1` 같은 원자적 데이터베이스 업데이트가 실행되어 동시 증가 작업이 서로 덮어쓰지 않습니다. 이후 메모리의 모델도 업데이트합니다.
+<!-- Counters like a post's view count are frequently updated by concurrent requests. Using `+=` or `-=` inside `update!` emits an atomic database update (`views = views + 1`) so concurrent increments never overwrite each other, and updates the in-memory model afterward: -->
+게시물 조회 수 같은 카운터는 동시 요청으로 자주 업데이트됩니다. `update!` 안에서 `+=` 또는 `-=`을 사용하면 원자적 데이터베이스 업데이트(`views = views + 1`)가 실행되므로 동시에 수행되는 증가 연산이 서로 덮어쓰는 일이 없으며, 이후 메모리의 모델도 업데이트됩니다:
 
 ```rust
 update!(post { views += 1 }).await?;
@@ -1481,15 +1550,15 @@ if input.draft {
 update.await?;
 ```
 
-<!-- Because an `Option` column's setter accepts multiple optional types, annotate `None` with its inner type (such as `None::<Timestamp>`). -->
-`Option` 컬럼의 setter는 여러 선택적 타입을 받으므로, `None::<Timestamp>`처럼 `None`에 내부 타입을 명시하세요.
+<!-- Because an `Option` column's setter accepts multiple optional types, annotate `None` with its inner type (`None::<Timestamp>`). -->
+`Option` 열의 세터는 여러 선택적 타입을 허용하므로 `None`에 내부 타입을 명시하세요(`None::<Timestamp>`).
 
 <a name="updating-many-rows"></a>
 <!-- ### Updating many rows -->
 ### Updating many rows
 
-<!-- When you need to apply the same change to every record matching a query, such as publishing all of a user's drafts, pass the query to `update!` instead of a single model to execute one bulk `UPDATE` statement without loading rows into memory: -->
-사용자의 모든 초안을 공개하는 경우처럼 쿼리에 맞는 모든 레코드에 같은 변경을 적용하려면, 단일 모델 대신 쿼리를 `update!`에 전달하세요. 행을 메모리에 불러오지 않고 하나의 대량 `UPDATE` 문을 실행합니다.
+<!-- When you need to apply the same change to every record matching a query (for example, publishing all of a user's drafts), pass the query to `update!` instead of a single model to execute one bulk `UPDATE` statement without loading rows into memory: -->
+쿼리와 일치하는 모든 레코드에 동일한 변경을 적용해야 하는 경우(예: 사용자의 모든 초안 게시), 단일 모델 대신 쿼리를 `update!`에 전달하면 행을 메모리에 로드하지 않고 하나의 일괄 `UPDATE` 문을 실행할 수 있습니다:
 
 ```rust
 use laravel::model::update;
@@ -1588,8 +1657,8 @@ post.refresh().await?;
 post.delete().await?;
 ```
 
-<!-- If you already know the primary keys of the records to delete, such as IDs selected in a bulk action, pass them to `destroy`. It loads each model before deleting it so [hooks](#hooks) and [events](#events) still run, and returns the number of deleted records: -->
-일괄 작업에서 선택한 ID처럼 삭제할 레코드의 기본 키를 이미 알고 있다면 `destroy`에 전달하세요. 각 모델을 먼저 불러온 뒤 삭제하므로 [hooks](#hooks)와 [events](#events)가 계속 실행되며, 삭제한 레코드 수를 반환합니다.
+<!-- If you already know the primary keys of the records to delete (like IDs selected in a bulk action), pass them to `destroy`. It loads each model before deleting it so [hooks](#hooks) and [events](#events) still run, and returns the number of deleted records: -->
+삭제할 레코드의 기본 키를 이미 알고 있다면(예: 일괄 작업에서 선택한 ID), `destroy`에 전달하세요. 각 모델을 삭제하기 전에 로드하므로 [hooks](#hooks) 및 [events](#events)가 여전히 실행되며, 삭제된 레코드 수를 반환합니다:
 
 ```rust
 let deleted = Post::destroy([1, 2, 3]).await?;
@@ -1632,10 +1701,10 @@ update!(drafts { published_at: laravel::now() }).await?;
 ## Serializing models
 
 <!-- Because `#[model]` derives `Serialize` automatically, you can return models directly from JSON endpoints (`Json(post)`) or pass them to Inertia pages (`props! { post }`) and views (`data! { post }`). By default, every column on your struct is included in the serialized output. -->
-`#[model]`은 `Serialize`를 자동으로 derive하므로 JSON 엔드포인트에서 모델을 직접 반환하거나(`Json(post)`), Inertia 페이지(`props! { post }`)와 뷰(`data! { post }`)에 전달할 수 있습니다. 기본적으로 구조체의 모든 컬럼이 직렬화된 출력에 포함됩니다.
+`#[model]`는 자동으로 `Serialize`를 파생하므로 JSON 엔드포인트에서 모델을 직접 반환하거나(`Json(post)`), Inertia 페이지(`props! { post }`) 및 뷰(`data! { post }`)에 전달할 수 있습니다. 기본적으로 구조체의 모든 컬럼이 직렬화된 출력에 포함됩니다.
 
-<!-- To hide a column from serialized responses, such as an internal note or billing identifier, annotate it with `#[serde(skip)]` (or `#[serde(skip_serializing)]` if the model also derives `Deserialize`): -->
-내부 메모나 청구 식별자 같은 컬럼을 직렬화된 응답에서 숨기려면 `#[serde(skip)]`를 지정하세요. 모델이 `Deserialize`도 derive한다면 `#[serde(skip_serializing)]`을 사용할 수 있습니다.
+<!-- To hide a column from serialized responses, like an internal note or billing identifier, annotate it with `#[serde(skip)]` (or `#[serde(skip_serializing)]` if the model also derives `Deserialize`): -->
+내부 메모나 청구 식별자 같은 컬럼을 직렬화된 응답에서 숨기려면 해당 컬럼에 `#[serde(skip)]`를 지정하세요(모델이 `Deserialize`도 파생한다면 `#[serde(skip_serializing)]`를 지정할 수도 있습니다):
 
 ```rust
 use laravel::auth::RememberToken;
@@ -1663,20 +1732,20 @@ pub struct User {
 민감한 값의 래퍼 타입인 `PasswordHash`, `RememberToken`, `Encrypted<T>`는 의도적으로 `Serialize`를 구현하지 않습니다. `#[serde(skip)]`를 지정하지 않으면 `#[model]`이 컴파일 시점에 거부하여 비밀 정보가 실수로 프런트엔드에 유출되지 않게 합니다.
 
 <!-- A few fields are skipped automatically without any attribute: -->
-일부 필드는 별도 속성 없이 자동으로 제외됩니다.
+일부 필드는 별도의 속성 없이 자동으로 제외됩니다:
 
 <!--
-- **Unloaded relationships:** `BelongsTo`, `HasOne`, `HasMany`, and other relationship fields are omitted from JSON unless you eager-load them with `with` (and relationship aggregates such as `posts_count` appear only when requested with `with_count`).
+- **Unloaded relationships:** `BelongsTo`, `HasOne`, `HasMany`, and other relationship fields are omitted from JSON unless you eager-load them with `with` (and relationship aggregates like `posts_count` appear only when requested with `with_count`).
 - **Framework metadata:** Internal fields added by `#[model]`, such as the database connection the record was loaded from, are always skipped.
 -->
-- **로딩하지 않은 연관관계:** `BelongsTo`, `HasOne`, `HasMany` 및 기타 연관관계 필드는 `with`로 즉시 로딩하지 않으면 JSON에서 제외됩니다. `posts_count` 같은 연관관계 집계도 `with_count`로 요청한 경우에만 표시됩니다.
-- **프레임워크 메타데이터:** 레코드를 불러온 데이터베이스 연결처럼 `#[model]`이 추가한 내부 필드는 항상 제외됩니다.
+- **로드되지 않은 관계:** `BelongsTo`, `HasOne`, `HasMany` 및 기타 관계 필드는 `with`로 즉시 로딩하지 않는 한 JSON에서 제외됩니다(또한 `posts_count` 같은 관계 집계는 `with_count`로 요청한 경우에만 표시됩니다).
+- **프레임워크 메타데이터:** 레코드를 로드한 데이터베이스 연결 등 `#[model]`가 추가하는 내부 필드는 항상 제외됩니다.
 
-<!-- Standard Serde attributes also work on models: use `#[serde(rename = "...")]` on a column, `#[serde(rename_all = "camelCase")]` on the struct (which renames columns, loaded relationships, and relationship aggregates), or `#[serde(skip_serializing_if = "Option::is_none")]` to omit `None` values. Derive `Deserialize` on a model only when you need to deserialize it back from JSON, such as when storing it in the [cache](cache.md). -->
-표준 Serde 속성도 모델에서 작동합니다. 컬럼에는 `#[serde(rename = "...")]`을, 구조체에는 컬럼·로딩된 연관관계·연관관계 집계의 이름을 바꾸는 `#[serde(rename_all = "camelCase")]`를 사용하세요. `None` 값을 생략하려면 `#[serde(skip_serializing_if = "Option::is_none")]`를 사용합니다. 모델을 [cache](cache.md)에 저장하는 경우처럼 JSON에서 다시 역직렬화해야 할 때만 `Deserialize`를 derive하세요.
+<!-- Standard Serde attributes also work on models: use `#[serde(rename = "...")]` on a column, `#[serde(rename_all = "camelCase")]` on the struct (which renames columns, loaded relationships, and relationship aggregates), or `#[serde(skip_serializing_if = "Option::is_none")]` to omit `None` values. Derive `Deserialize` on a model only when you need to deserialize it back from JSON, for example when storing it in the [cache](cache.md). -->
+표준 Serde 속성도 모델에 사용할 수 있습니다. 컬럼에는 `#[serde(rename = "...")]`를, 구조체에는 `#[serde(rename_all = "camelCase")]`를 사용하거나(컬럼, 로드된 관계 및 관계 집계의 이름을 변경합니다), `None` 값을 생략하려면 `#[serde(skip_serializing_if = "Option::is_none")]`를 사용하세요. 예를 들어 [cache](cache.md)에 저장할 때처럼 JSON에서 다시 역직렬화해야 하는 경우에만 모델에 `Deserialize`를 파생하세요.
 
-<!-- When an endpoint needs a different JSON shape than your model, such as exposing extra fields only to administrators or including computed properties, define a dedicated response struct deriving `Serialize` and return it with `Json`: -->
-관리자에게만 추가 필드를 공개하거나 계산된 프로퍼티를 포함하는 등 엔드포인트에서 모델과 다른 JSON 형태가 필요하면, `Serialize`를 derive하는 전용 응답 구조체를 정의하고 `Json`으로 반환하세요.
+<!-- When an endpoint needs a different JSON shape than your model (for example, exposing extra fields only to administrators or including computed properties), define a dedicated response struct deriving `Serialize` and return it with `Json`: -->
+엔드포인트에서 모델과 다른 JSON 구조가 필요한 경우(예: 관리자에게만 추가 필드를 노출하거나 계산된 속성을 포함하는 경우), `Serialize`를 파생하는 전용 응답 구조체를 정의하고 `Json`로 반환하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -1708,8 +1777,8 @@ pub async fn show(user: User) -> Json<PublicProfile> {
 <!-- ## Hooks -->
 ## Hooks
 
-<!-- Some invariants should apply to every write of a model regardless of where it originates, such as keeping an article's slug in sync with its title or preventing edits to locked articles. Model hooks run before a model write executes and may mutate the pending values or return an error to abort the operation. Annotate the model with `#[model(hooks)]` and implement `Hooks`. Every method has a default no-op implementation, so implement only the hooks you need: -->
-글의 slug를 제목과 일치시키거나 잠긴 글의 수정을 막는 것처럼, 어디에서 쓰기가 시작되든 모델의 모든 쓰기에 적용해야 하는 불변 조건이 있습니다. 모델 훅은 모델 쓰기가 실행되기 전에 동작하며, 대기 중인 값을 변경하거나 오류를 반환해 작업을 중단할 수 있습니다. 모델에 `#[model(hooks)]`를 지정하고 `Hooks`를 구현하세요. 모든 메서드는 기본적으로 아무 동작도 하지 않으므로 필요한 훅만 구현하면 됩니다.
+<!-- Some invariants should apply to every write of a model regardless of where it originates: keeping an article's slug in sync with its title, or preventing edits to locked articles. Model hooks run before a model write executes and may mutate the pending values or return an error to abort the operation. Annotate the model with `#[model(hooks)]` and implement `Hooks`. Every method has a default no-op implementation, so implement only the hooks you need: -->
+일부 불변 조건은 모델 쓰기가 어디서 시작되든 모든 쓰기에 적용되어야 합니다. 예를 들어 게시글의 슬러그를 제목과 동기화하거나 잠긴 게시글의 수정을 방지하는 것입니다. 모델 훅은 모델 쓰기가 실행되기 전에 실행되며, 쓰기 대기 중인 값을 변경하거나 오류를 반환하여 작업을 중단할 수 있습니다. 모델에 `#[model(hooks)]`를 지정하고 `Hooks`를 구현하세요. 모든 메서드에는 아무 작업도 하지 않는 기본 구현이 있으므로 필요한 훅만 구현하면 됩니다:
 
 ```rust
 use laravel::model::{Changes, Draft, Hooks, model};
@@ -1748,10 +1817,17 @@ impl Hooks for Article {
 }
 ```
 
+<!--
+| Hook | Receives | Runs |
+| --- | --- | --- |
+| `creating` | A `Draft` of the columns about to be inserted | Before an insert |
+| `updating` | The model with its changes, and the `Changes` | Before an update. The update also writes the changes the hook makes to the model |
+| `deleting` | The model | Before the delete |
+-->
 | 훅 | 받는 값 | 실행 시점 |
 | --- | --- | --- |
 | `creating` | 삽입할 컬럼의 `Draft` | 삽입 전 |
-| `updating` | 변경 사항이 반영된 모델과 `Changes` | 업데이트 전. 훅이 모델에 적용한 변경도 함께 기록합니다. |
+| `updating` | 변경 사항이 반영된 모델과 `Changes` | 업데이트 전. 업데이트 시 훅이 모델에 적용한 변경 사항도 기록됩니다 |
 | `deleting` | 모델 | 삭제 전 |
 
 <!-- Because no model instance exists before an insert, `creating` receives a `Draft` instead of `&mut Self`. Call `draft.get(column)` to inspect a pending column value (returning `Option`) and `draft.set(column, value)` to modify it. Implementing both `creating` and `updating` keeps `slug` in sync when a record is inserted and whenever its title changes. -->
@@ -1822,8 +1898,8 @@ update!(post { views += 1 }).quietly().await?;
 post.delete_quietly().await?;
 ```
 
-<!-- To mute model events across multiple operations, wrap the async block in `model::without_events`. Model hooks still execute inside the block, so derived fields such as slugs are still populated: -->
-여러 작업에 걸쳐 모델 이벤트를 비활성화하려면 비동기 블록을 `model::without_events`로 감싸세요. 블록 안에서도 모델 훅은 실행되므로 slug 같은 파생 필드는 계속 채워집니다.
+<!-- To mute model events across multiple operations, wrap the async block in `model::without_events`. Model hooks still execute inside the block, so derived fields like slugs are still populated: -->
+여러 작업에서 모델 이벤트를 비활성화하려면 async 블록을 `model::without_events`로 감싸세요. 블록 안에서도 모델 훅은 계속 실행되므로 슬러그 같은 파생 필드도 계속 채워집니다:
 
 ```rust
 use laravel::model::{self, create};
@@ -1844,13 +1920,22 @@ model::without_events(async {
 <!-- Hooks and events run only for writes that operate on model instances. Bulk query writes, `insert`, and `upsert` modify rows directly in SQL without hydrating models, so they skip both: -->
 훅과 이벤트는 모델 인스턴스를 대상으로 하는 쓰기에만 실행됩니다. 대량 쿼리 쓰기, `insert`, `upsert`는 모델을 하이드레이션하지 않고 SQL로 행을 직접 변경하므로 둘 다 건너뜁니다.
 
+<!--
+| Write | Hooks | Event |
+| --- | --- | --- |
+| `create!`, `create`, lists, related models, and creates through a relationship | `creating` for each row | `Created` for each row |
+| `first_or_create` and `update_or_create` | `creating` on insert, `updating` on update | `Created` on insert, `Updated` on update |
+| `update!`, `update`, `increment`, and `decrement` | `updating` | `Updated` |
+| `delete` and `destroy` | `deleting` | `Deleted` for each model |
+| `insert`, `upsert`, `update_values`, and `update!`, `update`, and `delete` on a query | None | None |
+-->
 | 쓰기 | 훅 | 이벤트 |
 | --- | --- | --- |
-| `create!`, `create`, 목록, 관련 모델, 연관관계를 통한 생성 | 행마다 `creating` | 행마다 `Created` |
-| `first_or_create`와 `update_or_create` | 삽입 시 `creating`, 업데이트 시 `updating` | 삽입 시 `Created`, 업데이트 시 `Updated` |
-| `update!`, `update`, `increment`, `decrement` | `updating` | `Updated` |
-| `delete`와 `destroy` | `deleting` | 모델마다 `Deleted` |
-| `insert`, `upsert`, `update_values`, 쿼리의 `update!`, `update`, `delete` | 없음 | 없음 |
+| `create!`, `create`, 목록, 관련 모델 및 관계를 통한 생성 | 각 행에 대해 `creating` | 각 행에 대해 `Created` |
+| `first_or_create` 및 `update_or_create` | 삽입 시 `creating`, 업데이트 시 `updating` | 삽입 시 `Created`, 업데이트 시 `Updated` |
+| `update!`, `update`, `increment` 및 `decrement` | `updating` | `Updated` |
+| `delete` 및 `destroy` | `deleting` | 각 모델에 대해 `Deleted` |
+| 쿼리에서 `insert`, `upsert`, `update_values` 및 `update!`, `update` 및 `delete` | 없음 | 없음 |
 
 <a name="testing"></a>
 <!-- ## Testing -->

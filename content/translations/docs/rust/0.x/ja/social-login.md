@@ -47,11 +47,11 @@ MICROSOFT_CLIENT_ID=
 MICROSOFT_CLIENT_SECRET=
 ```
 
-<!-- When you create the application, the console also asks for a callback URL. That's where the provider sends the user after they approve your application. Laravel expects `/auth/{provider}/callback` on your application's URL, such as `https://example.com/auth/google/callback`. For local development, register `http://localhost:8000/auth/google/callback` too. -->
-アプリケーション作成時には、コンソールでコールバック URL も指定します。プロバイダは、ユーザーがアプリケーションを承認した後にその URL へ戻します。Laravel は `https://example.com/auth/google/callback` のように、アプリケーション URL の `/auth/{provider}/callback` を想定します。ローカル開発用に `http://localhost:8000/auth/google/callback` も登録してください。
+<!-- When you create the application, the console also asks for a callback URL. That's where the provider sends the user after they approve your application. Laravel expects `/auth/{provider}/callback` on your application's URL (for example, `https://example.com/auth/google/callback`). For local development, register `http://localhost:8000/auth/google/callback` too. -->
+アプリケーションを作成するとき、コンソールではコールバック URL の入力も求められます。これは、ユーザーがアプリケーションを承認した後に、プロバイダーがユーザーをリダイレクトする先です。Laravel は、アプリケーションの URL 上の `/auth/{provider}/callback`（たとえば、`https://example.com/auth/google/callback`）を想定しています。ローカル開発では、`http://localhost:8000/auth/google/callback` も登録してください。
 
 <!-- To use another callback URL, set `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, or `MICROSOFT_REDIRECT_URI` to the URL you registered with the provider, and give your [callback route](#routing) the same path. A path on its own is relative to your application's URL: -->
-別のコールバック URL を使う場合は、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、`MICROSOFT_REDIRECT_URI` にプロバイダへ登録した URL を設定し、[callback route](#routing) も同じパスにします。パスだけを指定すると、アプリケーション URL に対する相対パスになります。
+別のコールバック URL を使用するには、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、または `MICROSOFT_REDIRECT_URI` にプロバイダーに登録した URL を設定し、[callback route](#routing) にも同じパスを指定してください。パスのみを指定した場合は、アプリケーションの URL からの相対パスになります:
 
 ```ini
 GOOGLE_REDIRECT_URI=/login/google/callback
@@ -88,12 +88,20 @@ Microsoft Entra 管理センターで **アプリの登録** を開き、新し�
 <!-- The **Supported account types** you pick must match `MICROSOFT_TENANT`: -->
 選択する **サポートされているアカウントの種類** は `MICROSOFT_TENANT` と一致させる必要があります。
 
+<!--
+| `MICROSOFT_TENANT` | Who can log in |
+| --- | --- |
+| `common` | Anyone with a work, school, or personal Microsoft account. The default |
+| `organizations` | Anyone with a work or school account |
+| `consumers` | Anyone with a personal Microsoft account |
+| A tenant ID | Only people in that one organization |
+-->
 | `MICROSOFT_TENANT` | ログインできるユーザー |
 | --- | --- |
-| `common` | 職場、学校、個人の Microsoft アカウントを持つ全員。デフォルト |
-| `organizations` | 職場または学校のアカウントを持つ全員 |
-| `consumers` | 個人の Microsoft アカウントを持つ全員 |
-| テナント ID | その組織のユーザーのみ |
+| `common` | 職場、学校、または個人の Microsoft アカウントを持つすべてのユーザー。デフォルト |
+| `organizations` | 職場または学校のアカウントを持つすべてのユーザー |
+| `consumers` | 個人用 Microsoft アカウントを持つすべてのユーザー |
+| テナント ID | その組織に所属するユーザーのみ |
 
 <!-- Under **Token configuration**, add the `xms_edov` optional claim to the ID token. This claim confirms that a work or school account's email address is verified by Microsoft; without it, Laravel treats those addresses as unverified and will not [link the accounts](#linking-existing-accounts) to existing users. Personal Microsoft accounts do not need this claim. -->
 **トークン構成** で、ID トークンに省略可能な `xms_edov` クレームを追加します。このクレームは、職場や学校のアカウントのメールアドレスを Microsoft が検証したことを示します。ない場合、Laravel は未検証として扱い、既存ユーザーと [link the accounts](#linking-existing-accounts) でアカウントを連携しません。個人の Microsoft アカウントには不要です。
@@ -122,8 +130,8 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 }
 ```
 
-<!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, such as `google` or `github`: -->
-続いて `User` モデルにフィールドを追加し、パスワードを `Option` にします。`Provider` フィールドは `google` や `github` などのプロバイダ名を保存します。
+<!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, like `google` or `github`: -->
+次に、`User` モデルにフィールドを追加し、パスワードを `Option` にします。`Provider` フィールドには、`google` や `github` などのプロバイダー名を保存します。
 
 ```rust
 // src/models/user.rs
@@ -315,15 +323,15 @@ let profile = match social::user(provider).await {
 };
 ```
 
-<!-- Propagate the remaining errors with `?`. `Error::InvalidState` returns a `403` when the callback state does not match a login started in this session, such as reopening an old callback URL. `Error::Provider` returns a `502` when the provider returns an error or an untrusted response, and Laravel logs the details automatically. -->
-他のエラーは `?` で伝播してください。古いコールバック URL を再度開く場合など、state が現在のセッションで開始したログインと一致しないと、`Error::InvalidState` は `403` を返します。プロバイダがエラーや信頼できないレスポンスを返すと、`Error::Provider` は `502` を返し、Laravel が詳細を自動でログに記録します。
+<!-- Propagate the remaining errors with `?`. `Error::InvalidState` returns a `403` when the callback state does not match a login started in this session (for instance, reopening an old callback URL). `Error::Provider` returns a `502` when the provider returns an error or an untrusted response, and Laravel logs the details automatically. -->
+残りのエラーは `?` で伝播させます。`Error::InvalidState` は、コールバックの state がこのセッションで開始されたログインと一致しない場合（たとえば、古いコールバック URL を再度開いた場合）、`403` を返します。`Error::Provider` は、プロバイダーがエラーまたは信頼できないレスポンスを返した場合、`502` を返し、Laravel が詳細を自動的にログに記録します。
 
 <a name="access-scopes-and-optional-parameters"></a>
 <!-- ### Access scopes and optional parameters -->
 ### Access scopes and optional parameters
 
-<!-- Each provider asks for the user's profile and email address by default. To ask for more, such as access to the user's GitHub repositories, start with `social::provider` and add scopes before redirecting. The scopes add to the defaults: -->
-各プロバイダはデフォルトでプロフィールとメールアドレスを要求します。GitHub リポジトリへのアクセスなどを追加するには、`social::provider` から始め、リダイレクト前にスコープを追加します。指定したスコープはデフォルトに追加されます。
+<!-- Each provider asks for the user's profile and email address by default. To ask for more, like access to the user's GitHub repositories, start with `social::provider` and add scopes before redirecting. The scopes add to the defaults: -->
+各プロバイダーは、デフォルトでユーザーのプロフィールとメールアドレスを要求します。ユーザーの GitHub リポジトリへのアクセスなど、追加の権限を要求するには、`social::provider` から始めて、リダイレクトする前にスコープを追加します。これらのスコープはデフォルトのスコープに追加されます。
 
 ```rust
 use laravel::auth::social::{self, Provider};
@@ -349,21 +357,33 @@ social::provider(Provider::GOOGLE).with([("prompt", "select_account")]).redirect
 ## Retrieving user details
 
 <!-- `social::user` returns a `social::User` containing the profile fields returned by the provider: -->
-`social::user` は、プロバイダが返したプロフィール項目を含む `social::User` を返します。
+`social::user` は、プロバイダーが返したプロフィールフィールドを含む `social::User` を返します。
 
-| フィールド | タイプ | 説明 |
+<!--
+| Field | Type | Description |
 | --- | --- | --- |
-| `provider` | `Provider` | ログインに使ったプロバイダ |
-| `id` | `String` | ユーザーの安定したプロバイダ ID |
-| `name` | `Option<String>` | ユーザーの氏名 |
-| `nickname` | `Option<String>` | GitHub のユーザー名など。Google と Microsoft では `None` |
-| `email` | `Option<Email>` | メールアドレス（`email.address`）とプロバイダによる検証の有無（`email.verified`） |
-| `avatar` | `Option<String>` | ユーザーのアバター URL。Microsoft では `None` |
-| `token` | `Token` | ユーザーに代わってプロバイダ API を呼び出す OAuth アクセストークン |
-| `raw` | `serde_json::Value` | プロバイダが返した生のクレームまたはプロフィールのペイロード |
+| `provider` | `Provider` | The provider the user signed in with |
+| `id` | `String` | The user's stable provider ID |
+| `name` | `Option<String>` | The user's full name |
+| `nickname` | `Option<String>` | The user's username, like their GitHub username (`None` for Google and Microsoft) |
+| `email` | `Option<Email>` | The email address (`email.address`) and whether the provider verified it (`email.verified`) |
+| `avatar` | `Option<String>` | The user's avatar URL (`None` for Microsoft) |
+| `token` | `Token` | The OAuth access token for calling the provider's API on the user's behalf |
+| `raw` | `serde_json::Value` | Raw claims or profile payload returned by the provider |
+-->
+| フィールド | 型 | 説明 |
+| --- | --- | --- |
+| `provider` | `Provider` | ユーザーがサインインに使用したプロバイダー |
+| `id` | `String` | プロバイダーにおけるユーザーの固定ID |
+| `name` | `Option<String>` | ユーザーのフルネーム |
+| `nickname` | `Option<String>` | GitHubのユーザー名など、ユーザーのユーザー名（GoogleとMicrosoftの場合は`None`） |
+| `email` | `Option<Email>` | メールアドレス（`email.address`）と、プロバイダーがそのアドレスを確認済みかどうか（`email.verified`） |
+| `avatar` | `Option<String>` | ユーザーのアバター URL（Microsoft の場合は `None`） |
+| `token` | `Token` | ユーザーに代わってプロバイダーの API を呼び出すための OAuth アクセストークン |
+| `raw` | `serde_json::Value` | プロバイダーから返された生のクレームまたはプロフィールのペイロード |
 
 <!-- `Token` holds the OAuth credentials: `access` (`String`), `refresh` (`Option<String>`), `expires_at` (`Option<Timestamp>`), and `scopes` (`Vec<String>`). If you need to call the provider's API later, store the `Token` in an [encrypted column](encryption.md#encrypted-lists-and-structs): -->
-`Token` は OAuth 認証情報の `access`（`String`）、`refresh`（`Option<String>`）、`expires_at`（`Option<Timestamp>`）、`scopes`（`Vec<String>`）を保持します。後でプロバイダ API を呼ぶ場合は、`Token` を [encrypted column](encryption.md#encrypted-lists-and-structs) に保存してください。
+`Token` は OAuth 認証情報を保持します。`access`（`String`）、`refresh`（`Option<String>`）、`expires_at`（`Option<Timestamp>`）、`scopes`（`Vec<String>`）です。後でプロバイダーの API を呼び出す必要がある場合は、`Token` を [encrypted column](encryption.md#encrypted-lists-and-structs) に保存してください:
 
 ```rust
 // src/models/user.rs
@@ -426,11 +446,11 @@ laravel::abort_if(profile.provider == Provider::GOOGLE && profile.raw["hd"] != "
 <!-- ## Adding providers -->
 ## Adding providers
 
-<!-- If your users sign in through a service Laravel doesn't include out of the box, such as GitLab, Okta, or Keycloak, you may register your own OAuth 2.0 provider under any name you choose. Once registered, `social::redirect`, `social::user`, and `social::fake` accept that name alongside `google`, so the routes, callback handler, and tests on this page work without changes. Register `/auth/gitlab/callback` as the provider's callback URL, as you would for Google. -->
-GitLab、Okta、Keycloak など標準では含まれないサービスを使う場合は、任意の名前で OAuth 2.0 プロバイダを登録できます。登録後は `social::redirect`、`social::user`、`social::fake` が `google` とともにその名前も受け付けるため、このページのルート、コールバック、テストを変更せずに利用できます。Google と同様に、コールバック URL として `/auth/gitlab/callback` を登録してください。
+<!-- If your users sign in through a service Laravel doesn't include out of the box (GitLab, Okta, Keycloak, and so on), you may register your own OAuth 2.0 provider under any name you choose. Once registered, `social::redirect`, `social::user`, and `social::fake` accept that name alongside `google`, so the routes, callback handler, and tests on this page work without changes. Register `/auth/gitlab/callback` as the provider's callback URL, as you would for Google. -->
+ユーザーが Laravel に標準で含まれていないサービス（GitLab、Okta、Keycloak など）を通じてサインインする場合は、独自の OAuth 2.0 プロバイダーを任意の名前で登録できます。登録すると、`social::redirect`、`social::user`、`social::fake` は `google` に加えてその名前も受け付けるため、このページのルート、コールバックハンドラー、テストは変更せずに動作します。Google の場合と同様に、`/auth/gitlab/callback` をプロバイダーのコールバック URL として登録してください。
 
 <!-- Laravel handles OAuth state, PKCE, session verification, and token exchange for custom providers automatically. -->
-Laravel は、カスタムプロバイダの OAuth state、PKCE、セッション検証、トークン交換を自動処理します。
+Laravel は、カスタムプロバイダーの OAuth state、PKCE、セッション検証、トークン交換を自動的に処理します。
 
 <!-- To add a provider, implement the `social::Driver` trait. Your driver supplies the provider's authorization URL, token URL, and default scopes, and its `user` method loads the user's profile from the issued tokens. For example, this GitLab driver reads its server's address from a field so it works with both `gitlab.com` and a self-hosted GitLab instance: -->
 プロバイダを追加するには `social::Driver` トレイトを実装します。ドライバは認可 URL、トークン URL、デフォルトスコープを提供し、`user` メソッドで発行されたトークンからプロフィールを取得します。次の GitLab ドライバはサーバーアドレスをフィールドから読むため、`gitlab.com` とセルフホストの両方で使えます。
@@ -462,11 +482,11 @@ impl Driver for GitLab {
 }
 ```
 
-<!-- `tokens.user_info` fetches the profile from an OpenID Connect user info endpoint, which GitLab, Okta, Keycloak, and Auth0 all provide. It maps `sub` to `id`, `preferred_username` to `nickname`, `picture` to `avatar`, and `name`, `email`, and `email_verified` to the fields of the same name, while keeping every claim in `raw` so you may read extras such as GitLab's `groups`. Include the `openid` scope in `scopes` so the provider returns these standard claims. -->
-`tokens.user_info` は、GitLab、Okta、Keycloak、Auth0 が提供する OpenID Connect のユーザー情報エンドポイントからプロフィールを取得します。`sub` を `id`、`preferred_username` を `nickname`、`picture` を `avatar` に対応させ、`name`、`email`、`email_verified` は同名のフィールドへ対応させます。すべてのクレームを `raw` に保持するため、GitLab の `groups` などの追加情報も読めます。標準クレームを返すよう、`scopes` に `openid` を含めてください。
+<!-- `tokens.user_info` fetches the profile from an OpenID Connect user info endpoint, which GitLab, Okta, Keycloak, and Auth0 all provide. It maps `sub` to `id`, `preferred_username` to `nickname`, `picture` to `avatar`, and `name`, `email`, and `email_verified` to the fields of the same name, while keeping every claim in `raw` so you may read extra claims like GitLab's `groups`. Include the `openid` scope in `scopes` so the provider returns these standard claims. -->
+`tokens.user_info` は、GitLab、Okta、Keycloak、Auth0 のいずれも提供している OpenID Connect のユーザー情報エンドポイントからプロフィールを取得します。`sub` を `id` に、`preferred_username` を `nickname` に、`picture` を `avatar` に、`name`、`email`、`email_verified` をそれぞれ同名のフィールドにマッピングします。また、すべてのクレームを `raw` に保持するため、GitLab の `groups` などの追加のクレームも読み取れます。プロバイダーがこれらの標準クレームを返すように、`scopes` に `openid` スコープを含めてください。
 
 <!-- Give the server's address a [configuration section](configuration.md#your-own-config-sections) of its own, next to your other services, so each environment may set it in `.env`: -->
-他のサービスとともにサーバーアドレス用の [configuration section](configuration.md#your-own-config-sections) を定義し、環境ごとに `.env` で設定できるようにします。
+各環境で `.env` にサーバーのアドレスを設定できるように、他のサービスと並べて、サーバーのアドレス専用の [configuration section](configuration.md#your-own-config-sections) を用意してください:
 
 ```rust
 // src/config/services.rs
@@ -513,8 +533,12 @@ GITLAB_CLIENT_SECRET=
 <!-- Registering a provider under `google`, `github`, or `microsoft` replaces Laravel's built-in driver. If you are shipping a provider in a [package](packages.md), call `app.social().extend(..)` from your service provider's `register` method instead. Application registrations run after packages, so an application may always override a package's provider by registering its own under the same name. -->
 `google`、`github`、`microsoft` の名前で登録すると Laravel の組み込みドライバを置き換えます。[package](packages.md) として提供する場合は、サービスプロバイダの `register` メソッドから `app.social().extend(..)` を呼びます。アプリケーションの登録はパッケージより後に実行されるため、同名で登録すればパッケージのプロバイダを上書きできます。
 
+<!--
 > [!WARNING]
-> `verified_email` はプロバイダの `email_verified` クレームを信頼します。顧客の Okta 組織など、他者が管理するプロバイダでは、その管理者が検証済みとするアドレスを決めます。メールで [Link existing accounts](#linking-existing-accounts) を行うのは、管理者を信頼できるプロバイダだけにしてください。
+> `verified_email` trusts the provider's `email_verified` claim. On a provider that someone else administers, such as a customer's Okta organization, that administrator decides which addresses count as verified. [Link existing accounts](#linking-existing-accounts) by email address only through providers whose administrators you trust.
+-->
+> [!WARNING]
+> `verified_email` は、プロバイダーの `email_verified` クレームを信頼します。顧客の Okta 組織など、他者が管理するプロバイダーでは、どのアドレスを検証済みとみなすかはその管理者が決定します。メールアドレスによる [Link existing accounts](#linking-existing-accounts) は、管理者を信頼できるプロバイダーを通じてのみ行ってください。
 
 <a name="reading-profiles-from-the-providers-api"></a>
 <!-- ### Reading profiles from the provider's API -->
@@ -613,8 +637,8 @@ async fn people_can_sign_up_with_google(app: Application) {
 }
 ```
 
-<!-- A fake user's `raw` is `null`, so code that reads it, such as the [`hd` check](#restricting-logins-to-your-organization), finds no claims and refuses the user. Give the fake user the claims the provider would send with `raw`: -->
-フェイクユーザーの `raw` は `null` です。そのため、[`hd` check](#restricting-logins-to-your-organization) のようにこれを読むコードはクレームを見つけられず、ユーザーを拒否します。プロバイダが送るクレームを `raw` で指定してください。
+<!-- A fake user's `raw` is `null`, so code that reads it (like the [`hd` check](#restricting-logins-to-your-organization)) finds no claims and refuses the user. Give the fake user the claims the provider would send with `raw`: -->
+偽のユーザーの `raw` は `null` なので、それを読み取るコード（[`hd` check](#restricting-logins-to-your-organization) など）はクレームを見つけられず、そのユーザーを拒否します。`raw` を使って、プロバイダーが送信するクレームを偽のユーザーに付与してください:
 
 ```rust
 let _social = social::fake().with(
@@ -634,5 +658,5 @@ let _social = social::fake().denied(Provider::MICROSOFT);
 app.get("/auth/microsoft/callback").await.assert_redirect_to("/login");
 ```
 
-<!-- `social::fake()` also accepts the names of any [providers you add](#adding-providers), such as `.with("gitlab", social::User::fake("1234"))`. -->
-`social::fake()` は、`.with("gitlab", social::User::fake("1234"))` のように、[providers you add](#adding-providers) で追加した名前も受け付けます。
+<!-- `social::fake()` also accepts the names of any [providers you add](#adding-providers): `.with("gitlab", social::User::fake("1234"))`. -->
+`social::fake()` は、任意の [providers you add](#adding-providers) の名前も受け付けます: `.with("gitlab", social::User::fake("1234"))`。

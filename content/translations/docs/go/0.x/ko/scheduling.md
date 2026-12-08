@@ -103,8 +103,8 @@ Laravel 자체 설정도 `config.From(ctx)`로 사용할 수 있습니다.
 s.Command("emails:send Taylor --force").DailyAt("08:00")
 ```
 
-<!-- When your code computes an argument, such as a value from configuration, pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments: -->
-설정값처럼 코드에서 인수를 계산한다면 명령줄 뒤에 해당 값을 별도로 전달하세요. 스케줄러는 각 인수를 그대로 추가하므로 공백, 따옴표, `$`를 이스케이프할 필요가 없습니다. 다른 프로그램은 프로그램 이름과 그 뒤의 인수들을 받는 `Exec`로 실행하세요.
+<!-- When your code computes an argument (like a value from configuration), pass the value after the command line instead. The scheduler adds each of those arguments exactly as given, so spaces, quotes, and `$` need no escaping. To run another program, use `Exec`, which takes the program's name followed by its arguments: -->
+코드에서 인수를 계산하는 경우(예: 설정에서 가져온 값)에는 해당 값을 명령줄 뒤에 전달하세요. 스케줄러는 각 인수를 주어진 그대로 추가하므로 공백, 따옴표, `$`를 이스케이프할 필요가 없습니다. 다른 프로그램을 실행하려면 프로그램 이름과 그 뒤에 인수를 받는 `Exec`를 사용하세요:
 
 ```go
 s.Command("backup:run --disk", config.From(ctx).Filesystems.Default).Daily()
@@ -156,11 +156,15 @@ s.Job(jobs.SendWeeklyDigest{}).
 * * * * * cd /path/to/your-app && ./app schedule:run >> /dev/null 2>&1
 ```
 
-<!-- Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed, such as while the server was down. -->
-실행할 작업들은 동시에 실행되며 `schedule:run`은 모든 작업이 끝난 뒤 종료됩니다. 작업이 실패하면 스케줄러는 오류를 로그에 기록하고 나머지 작업도 실행한 뒤 상태 코드 1로 종료합니다. 서버 중단 등으로 놓친 분의 작업을 나중에 보충 실행하지는 않습니다.
+<!-- Due tasks run at the same time, and `schedule:run` waits for all of them to finish before it exits. If a task fails, the scheduler logs the error, still runs the other tasks, and then exits with status 1. The scheduler doesn't catch up on minutes it missed (while the server was down, for example). -->
+실행 시간이 된 작업은 동시에 실행되며, `schedule:run`는 모든 작업이 완료될 때까지 기다린 후 종료됩니다. 작업이 실패하면 스케줄러는 오류를 기록하고 나머지 작업도 계속 실행한 다음 상태 코드 1로 종료됩니다. 스케줄러는 놓친 분 단위의 실행을 나중에 보충하지 않습니다(예: 서버가 중단되어 있던 동안).
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud)에서는 Cloud가 애플리케이션의 스케줄러를 실행하므로 cron 항목이 필요 없습니다.
+> On [Laravel Cloud](https://laravel.com/cloud), Cloud runs the scheduler for your application, so you don't need a cron entry.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud)에서는 Cloud가 애플리케이션의 스케줄러를 실행하므로 cron 항목이 필요하지 않습니다.
 
 <a name="running-the-scheduler-locally"></a>
 <!-- ### Running the scheduler locally -->
@@ -191,23 +195,42 @@ laravel schedule:list
 <!-- The scheduler evaluates cron expressions, days of the week, and time windows in UTC. A task runs every minute unless you give it another frequency. You may choose any of these frequency methods: -->
 스케줄러는 cron 표현식, 요일, 시간 구간을 UTC 기준으로 평가합니다. 다른 주기를 지정하지 않으면 작업은 매분 실행됩니다. 다음 주기 메서드 중 하나를 선택할 수 있습니다.
 
+<!--
+| Method | Schedule |
+| --- | --- |
+| `Cron("*/5 8-17 * * MON-FRI")` | A custom five-field cron expression |
+| `EverySecond()`, `EveryFiveSeconds()`, `EveryThirtySeconds()`, and others | Several times within each minute, as [sub-minute tasks](#sub-minute-tasks) describes |
+| `EveryMinute()` | Every minute |
+| `EveryTwoMinutes()`, `EveryFiveMinutes()`, `EveryFifteenMinutes()`, and others | Every few minutes |
+| `Hourly()`, `HourlyAt(17)` | Every hour, at minute zero or the given minute |
+| `EveryTwoHours()`, `EverySixHours()`, and others | Every few hours, counting from midnight |
+| `Daily()`, `DailyAt("13:00")` | Every day, at midnight or the given time |
+| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | Every day at the two given hours, at minute zero or the given minute |
+| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | Sunday at midnight, or the given weekday and time |
+| `Monthly()`, `MonthlyOn(4, "15:00")` | The first day at midnight, or the given day and time |
+| `DaysOfMonth(1, 10, 20)` | The given days of the month, at midnight |
+| `TwiceMonthly(1, 16, "13:00")` | Two days of the month, at the given time |
+| `LastDayOfMonth("15:00")` | The month's last day, at the given time |
+| `Quarterly()`, `QuarterlyOn(4, "14:00")` | The first day of January, April, July, and October at midnight, or the given day and time of those months |
+| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | January 1st at midnight, or the given month, day, and time |
+-->
 | 메서드 | 일정 |
 | --- | --- |
-| `Cron("*/5 8-17 * * MON-FRI")` | 사용자 정의 5필드 cron 표현식 |
-| `EverySecond()`, `EveryFiveSeconds()`, `EveryThirtySeconds()` 등 | [sub-minute tasks](#sub-minute-tasks)에 설명된 것처럼 매분 내에서 여러 번 실행 |
+| `Cron("*/5 8-17 * * MON-FRI")` | 사용자 지정 5필드 cron 표현식 |
+| `EverySecond()`, `EveryFiveSeconds()`, `EveryThirtySeconds()` 등 | [sub-minute tasks](#sub-minute-tasks)의 설명에 따라 매분 여러 번 |
 | `EveryMinute()` | 매분 |
 | `EveryTwoMinutes()`, `EveryFiveMinutes()`, `EveryFifteenMinutes()` 등 | 몇 분마다 |
-| `Hourly()`, `HourlyAt(17)` | 매시간 0분 또는 지정한 분 |
+| `Hourly()`, `HourlyAt(17)` | 매시간 0분 또는 지정한 분에 |
 | `EveryTwoHours()`, `EverySixHours()` 등 | 자정을 기준으로 몇 시간마다 |
-| `Daily()`, `DailyAt("13:00")` | 매일 자정 또는 지정한 시각 |
-| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | 매일 지정한 두 시간의 0분 또는 지정한 분 |
-| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | 일요일 자정 또는 지정한 요일과 시각 |
-| `Monthly()`, `MonthlyOn(4, "15:00")` | 매월 1일 자정 또는 지정한 날짜와 시각 |
-| `DaysOfMonth(1, 10, 20)` | 매월 지정한 날짜의 자정 |
-| `TwiceMonthly(1, 16, "13:00")` | 매월 두 날짜의 지정한 시각 |
-| `LastDayOfMonth("15:00")` | 매월 마지막 날의 지정한 시각 |
-| `Quarterly()`, `QuarterlyOn(4, "14:00")` | 1월·4월·7월·10월의 1일 자정 또는 해당 월의 지정한 날짜와 시각 |
-| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1월 1일 자정 또는 지정한 월·일·시각 |
+| `Daily()`, `DailyAt("13:00")` | 매일 자정 또는 지정된 시간에 |
+| `TwiceDaily(1, 13)`, `TwiceDailyAt(1, 13, 15)` | 매일 지정된 두 시간에, 0분 또는 지정된 분에 실행 |
+| `Weekly()`, `WeeklyOn(time.Monday, "08:00")` | 일요일 자정 또는 지정된 요일과 시간 |
+| `Monthly()`, `MonthlyOn(4, "15:00")` | 첫날 자정 또는 지정한 날짜와 시간 |
+| `DaysOfMonth(1, 10, 20)` | 매월 지정된 날짜의 자정 |
+| `TwiceMonthly(1, 16, "13:00")` | 매월 두 날짜의 지정된 시간에 |
+| `LastDayOfMonth("15:00")` | 매월 마지막 날, 지정된 시간에 |
+| `Quarterly()`, `QuarterlyOn(4, "14:00")` | 1월, 4월, 7월, 10월의 첫날 자정 또는 해당 월의 지정된 날짜와 시간 |
+| `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1월 1일 자정 또는 지정한 월, 일, 시간 |
 
 <!-- You may narrow a frequency to certain days of the week with `Weekdays`, `Weekends`, or `Mondays` through `Sundays`. `Days(time.Sunday, time.Wednesday)` picks the days you name, and `At("13:00")` sets the time of day. This task runs every Monday at 13:00: -->
 `Weekdays`, `Weekends`, `Mondays`부터 `Sundays`까지의 메서드로 주기를 특정 요일에 한정할 수 있습니다. `Days(time.Sunday, time.Wednesday)`는 지정한 요일을 선택하고 `At("13:00")`는 하루 중 시각을 설정합니다. 다음 작업은 매주 월요일 13:00에 실행됩니다.
@@ -220,8 +243,8 @@ s.Command("reports:generate").Weekly().Mondays().At("13:00")
 <!-- ### Additional constraints -->
 ### Additional constraints
 
-<!-- Sometimes a task should run only at certain times, such as sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight, such as `23:00` to `04:00`: -->
-업무 시간에 이메일을 보내는 것처럼 특정 시간에만 실행해야 하는 작업도 있습니다. `Between`은 지정한 시간 구간 안에서만 작업을 실행하고, `UnlessBetween`은 해당 구간에서 작업을 건너뜁니다. 두 메서드 모두 끝 시각을 포함하며, 구간은 `23:00`부터 `04:00`처럼 자정을 넘을 수 있습니다.
+<!-- Sometimes a task should run only at certain times, like sending emails during business hours. `Between` runs a task only within a window of time, and `UnlessBetween` skips the task within one. Both methods include the end times, and the window may cross midnight (for example, `23:00` to `04:00`): -->
+업무 시간에 이메일을 보내는 경우처럼, 특정 시간에만 작업을 실행해야 할 때가 있습니다. `Between`는 지정한 시간 범위 내에서만 작업을 실행하고, `UnlessBetween`는 지정한 시간 범위 내에서 작업을 건너뜁니다. 두 메서드 모두 종료 시각을 포함하며, 시간 범위는 자정을 넘길 수도 있습니다(예: `23:00`부터 `04:00`까지).
 
 ```go
 s.Command("emails:send").Hourly().Between("08:00", "17:00")
@@ -249,8 +272,8 @@ s.Command("emails:send").Daily().Skip(func(ctx context.Context) (bool, error) {
 <!-- ### Timezones -->
 ### Timezones
 
-<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions, such as sending a report at 8:00 AM Chicago time all year, schedule both candidate UTC hours and check the local hour in a `When` predicate: -->
-스케줄러는 모든 시각을 UTC로 평가합니다. 연중 시카고 시각 오전 8시에 보고서를 보내는 것처럼 일광 절약 시간 전환에 맞춰 현지 시간대를 따라야 한다면, 가능한 두 UTC 시각을 모두 예약하고 `When` 조건 함수에서 현지 시간을 확인하세요.
+<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions (sending a report at 8:00 AM Chicago time all year, for example), schedule both candidate UTC hours and check the local hour in a `When` predicate: -->
+스케줄러는 모든 시간을 UTC 기준으로 평가합니다. 일광 절약 시간제 전환에도 작업이 현지 시간대를 따라야 한다면(예: 연중 시카고 시간으로 오전 8:00에 보고서를 보내는 경우), 가능한 두 UTC 시각을 모두 예약하고 `When` 조건 함수에서 현지 시각을 확인하세요:
 
 ```go
 chicago, _ := time.LoadLocation("America/Chicago")
@@ -271,22 +294,22 @@ s.Command("reports:send").TwiceDaily(13, 14).When(func(ctx context.Context) (boo
 s.Command("emails:send").EveryMinute().WithoutOverlapping()
 ```
 
-<!-- `WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, such as the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you. -->
-`WithoutOverlapping`은 작업 실행 중 [cache](cache.md)에 잠금을 유지합니다. 각 `schedule:run`은 별도 프로세스이므로 잠금 테이블이 있는 [`database` store](cache.md#the-database-store)처럼 모든 프로세스가 공유하는 저장소가 필요합니다. `memory` 저장소는 한 프로세스 내부에 잠금을 보관하므로 다음 분의 `schedule:run`에서 볼 수 없습니다. `memory` 저장소로 잠금을 사용하면 `schedule:list`가 경고합니다.
+<!-- `WithoutOverlapping` holds a lock in your [cache](cache.md) while the task runs. Each `schedule:run` is its own process, so the lock needs a store that every process shares, like the [`database` store](cache.md#the-database-store) with its lock table. The `memory` store keeps the lock inside one process, where the next minute's `schedule:run` can't see it. If you use a lock with the `memory` store, `schedule:list` warns you. -->
+`WithoutOverlapping`는 작업이 실행되는 동안 [cache](cache.md)에 잠금을 유지합니다. 각 `schedule:run`는 별도의 프로세스이므로, 잠금에는 잠금 테이블이 있는 [`database` store](cache.md#the-database-store)처럼 모든 프로세스가 공유하는 저장소가 필요합니다. `memory` 저장소는 하나의 프로세스 내부에 잠금을 보관하므로 다음 분의 `schedule:run`는 이를 확인할 수 없습니다. `memory` 저장소에서 잠금을 사용하면 `schedule:list`가 경고를 표시합니다.
 
-<!-- If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Named`](cache.md#using-several-stores), and every task's locks go there: -->
-기본 캐시 저장소가 모든 프로세스에서 공유되지 않는다면 `UseCache`로 스케줄러 잠금을 다른 저장소에 둘 수 있습니다. [`cache.Named`](cache.md#using-several-stores)에서 가져온 저장소를 전달하면 모든 작업의 잠금이 그곳에 저장됩니다.
+<!-- If your default cache store isn't one that every process shares, you may keep the scheduler's locks in another store with `UseCache`. Pass it a store from [`cache.Use`](cache.md#using-several-stores), and every task's locks go there: -->
+기본 캐시 저장소가 모든 프로세스에서 공유하는 저장소가 아니라면, `UseCache`를 사용해 스케줄러의 잠금을 다른 저장소에 보관할 수 있습니다. [`cache.Use`](cache.md#using-several-stores)에서 가져온 저장소를 전달하면 모든 작업의 잠금이 해당 저장소에 보관됩니다:
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.UseCache(cache.Named(ctx, "database"))
+	s.UseCache(cache.Use("database"))
 
 	s.Command("emails:send").EveryMinute().WithoutOverlapping()
 }
 ```
 
 <!-- The lock expires after 24 hours, in case a crash leaves it behind. To choose a shorter time, use `WithoutOverlappingFor` with a length longer than the task's longest run: -->
-비정상 종료로 잠금이 남을 경우에 대비해 잠금은 24시간 후 만료됩니다. 더 짧은 시간을 선택하려면 작업의 최장 실행 시간보다 긴 기간으로 `WithoutOverlappingFor`를 사용하세요.
+비정상 종료로 잠금이 남는 경우에 대비해 잠금은 24시간 후에 만료됩니다. 더 짧은 시간을 지정하려면 작업의 최대 실행 시간보다 긴 기간을 `WithoutOverlappingFor`에 지정하세요:
 
 ```go
 s.Call("prune-recent-users", pruneRecentUsers).EveryMinute().WithoutOverlappingFor(10 * time.Minute)
@@ -356,10 +379,10 @@ s.Command("orders:sync").EveryTenSeconds()
 ```
 
 <!-- When a sub-minute task is due, `schedule:run` keeps running for the rest of the minute and repeats the task within it. The other frequency methods still pick the minutes, so `EveryTenSeconds().Weekdays()` repeats only on weekdays. If a repeat comes due while the previous run is still going, the scheduler skips that repeat. Keep sub-minute tasks short by [scheduling a queued job](#scheduling-queued-jobs) for longer work, and use [`OnOneRunner`](#running-on-one-runner) when several servers run the scheduler. -->
-1분 미만 주기의 작업을 실행할 때 `schedule:run`은 해당 분이 끝날 때까지 실행을 유지하며 그 안에서 작업을 반복합니다. 다른 주기 메서드는 여전히 실행할 분을 선택하므로 `EveryTenSeconds().Weekdays()`는 평일에만 반복합니다. 이전 실행 중 다음 반복 시각이 오면 스케줄러가 그 반복을 건너뜁니다. 오래 걸리는 처리는 [scheduling a queued job](#scheduling-queued-jobs)으로 넘겨 1분 미만 주기 작업을 짧게 유지하고, 여러 서버가 스케줄러를 실행한다면 [`OnOneRunner`](#running-on-one-runner)를 사용하세요.
+1분 미만 주기 작업의 실행 시점이 되면, `schedule:run`는 해당 분의 남은 시간 동안 계속 실행되며 그 안에서 작업을 반복합니다. 다른 주기 메서드는 여전히 실행할 분을 선택하므로, `EveryTenSeconds().Weekdays()`는 평일에만 반복됩니다. 이전 실행이 아직 진행 중일 때 다음 반복 실행 시점이 되면 스케줄러는 해당 반복을 건너뜁니다. 오래 걸리는 작업에는 [scheduling a queued job](#scheduling-queued-jobs) 방식을 사용해 1분 미만 주기 작업을 짧게 유지하고, 여러 서버에서 스케줄러를 실행할 때는 [`OnOneRunner`](#running-on-one-runner)를 사용하세요.
 
-<!-- For work that repeats inside each server process, such as flushing counts buffered in memory, use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry. -->
-메모리에 버퍼링한 카운트의 플러시처럼 각 서버 프로세스 안에서 반복할 처리는 [tick](tasks.md#ticks)을 사용하세요. 틱은 `serve` 안에서 실행되며 cron 항목이 필요 없습니다.
+<!-- For work that repeats inside each server process (like flushing counts buffered in memory), use a [tick](tasks.md#ticks) instead. Ticks run inside `serve` and need no cron entry. -->
+각 서버 프로세스 내부에서 반복되는 작업(예: 메모리에 버퍼링된 카운트 플러시)에는 대신 [tick](tasks.md#ticks)을 사용하세요. 틱은 `serve` 내부에서 실행되며 cron 항목이 필요하지 않습니다.
 
 <a name="interrupting-sub-minute-tasks"></a>
 <!-- ### Interrupting sub-minute tasks -->
@@ -372,8 +395,8 @@ s.Command("orders:sync").EveryTenSeconds()
 ./app schedule:interrupt
 ```
 
-<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, such as `database` or `redis`, rather than `memory`. -->
-모든 서버에서 실행 중인 각 `schedule:run`은 1초 안에 신호를 감지합니다. 더는 반복을 시작하지 않고 이미 실행 중인 작업이 끝나기를 기다린 뒤 종료합니다. 다음 분의 `schedule:run`은 새 바이너리를 사용합니다. 신호는 스케줄러의 [overlap locks](#preventing-overlap)와 같은 캐시 저장소로 전달되므로, 해당 저장소는 `memory`가 아니라 `database`나 `redis`처럼 모든 프로세스가 공유하는 것이어야 합니다.
+<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new binary. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, like `database` or `redis`, rather than `memory`. -->
+모든 서버에서 실행 중인 각 `schedule:run`는 1초 이내에 신호를 감지합니다. 더 이상 반복 실행을 시작하지 않고, 이미 실행 중인 작업이 완료되기를 기다린 후 종료합니다. 다음 분의 `schedule:run`는 새 바이너리를 사용합니다. 신호는 스케줄러의 [overlap locks](#preventing-overlap)와 동일한 캐시 저장소를 통해 전달되므로, 해당 저장소는 `memory`가 아니라 `database` 또는 `redis`처럼 모든 프로세스가 공유하는 저장소여야 합니다.
 
 <a name="task-output"></a>
 <!-- ## Task output -->
@@ -395,8 +418,8 @@ s.Command("emails:send").Daily().AppendOutputTo("storage/logs/emails.log")
 <!-- ## Task hooks -->
 ## Task hooks
 
-<!-- Sometimes you need to know how a task went, such as alerting someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file: -->
-야간 가져오기가 실패했을 때 담당자에게 알리는 것처럼 작업 결과를 알아야 할 때가 있습니다. `Before`로 작업 전에, `After`, `OnSuccess`, `OnFailure`로 작업 후에 코드를 실행할 수 있습니다. 작업은 오류 반환, 패닉, 0이 아닌 종료 상태일 때 실패합니다. `Before` 훅이 실패하면 작업은 실행되지 않습니다. 나머지 훅은 작업의 `Err`, `ExitCode`, `Duration`, `Output` 파일 경로가 담긴 `schedule.Result`를 받습니다.
+<!-- Sometimes you need to know how a task went, for example to alert someone when a nightly import fails. You may run code before a task with `Before`, and after the task with `After`, `OnSuccess`, and `OnFailure`. A task fails when it returns an error, panics, or exits with a status other than 0. If a `Before` hook fails, the task doesn't run. The other hooks receive a `schedule.Result`, which holds the task's `Err`, `ExitCode`, `Duration`, and the path of its `Output` file: -->
+야간 가져오기가 실패했을 때 누군가에게 알림을 보내는 경우처럼, 작업이 어떻게 진행되었는지 알아야 할 때가 있습니다. `Before`로 작업 전에 코드를 실행하고, `After`, `OnSuccess`, `OnFailure`로 작업 후에 코드를 실행할 수 있습니다. 작업이 오류를 반환하거나, 패닉을 일으키거나, 0 이외의 상태로 종료되면 작업이 실패합니다. `Before` 훅이 실패하면 작업이 실행되지 않습니다. 다른 훅은 `schedule.Result`을 받으며, 여기에는 작업의 `Err`, `ExitCode`, `Duration` 및 `Output` 파일의 경로가 들어 있습니다:
 
 ```go
 s.Command("emails:send").Daily().
@@ -444,15 +467,23 @@ s.Command("reports:generate").Daily().
 <!-- ## Events -->
 ## Events
 
-<!-- Hooks handle one task at a time. To handle every task's failures in one place, such as reporting them all to your team's chat, listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run: -->
-훅은 작업 하나씩 처리합니다. 모든 실패를 팀 채팅에 보고하는 것처럼 모든 작업의 실패를 한곳에서 처리하려면, 작업 실행 중 스케줄러가 `schedule` 패키지에서 디스패치하는 [events](events.md)를 수신하세요.
+<!-- Hooks handle one task at a time. To handle every task's failures in one place (like reporting them all to your team's chat), listen for the [events](events.md) that the scheduler dispatches from the `schedule` package as tasks run: -->
+훅은 한 번에 하나의 작업을 처리합니다. 모든 작업의 실패를 한곳에서 처리하려면(예: 팀 채팅에 모두 보고), 작업이 실행될 때 스케줄러가 디스패치하는 `schedule` 패키지의 [events](events.md)을 수신하세요:
 
-| 이벤트 | 디스패치 시점 |
+<!--
+| Event | Dispatched when |
+| --- | --- |
+| `TaskStarting` | A task starts. |
+| `TaskFinished` | A task and its hooks finish, whether or not the task succeeded. |
+| `TaskSkipped` | A due task doesn't run because of a `When` or `Skip` function, another runner, or an overlap lock. |
+| `TaskFailed` | A task, check, lock, or hook fails. |
+-->
+| 이벤트 | 발생 시점 |
 | --- | --- |
 | `TaskStarting` | 작업이 시작될 때. |
-| `TaskFinished` | 성공 여부와 관계없이 작업과 훅이 끝났을 때. |
-| `TaskSkipped` | 실행 시각이 된 작업이 `When` 또는 `Skip` 함수, 다른 실행 주체, 중복 실행 방지 잠금으로 실행되지 않을 때. |
-| `TaskFailed` | 작업, 조건 확인, 잠금, 훅이 실패할 때. |
+| `TaskFinished` | 작업의 성공 여부와 관계없이 작업과 해당 훅이 완료될 때. |
+| `TaskSkipped` | 실행 시간이 된 작업이 `When` 또는 `Skip` 함수, 다른 러너 또는 중복 실행 잠금으로 인해 실행되지 않을 때. |
+| `TaskFailed` | 작업, 검사, 잠금 또는 훅이 실패할 때. |
 
 <!-- Define a [listener](events.md#defining-listeners) in your `listeners` package to alert you when any task fails: -->
 어떤 작업이든 실패하면 알림을 받도록 `listeners` 패키지에 [listener](events.md#defining-listeners)를 정의하세요.
@@ -482,8 +513,8 @@ Laravel이 로그 줄에 추가하는 필드에 관한 자세한 내용은 로�
 <!-- ## Scheduling from packages -->
 ## Scheduling from packages
 
-<!-- A package may ship tasks of its own, such as a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule: -->
-패키지는 매일 아침 보고서를 생성하는 작업처럼 자체 작업을 제공할 수 있습니다. 패키지의 `Register` 메서드에서 `app.Schedule`로 예약하면 Laravel이 애플리케이션 자체 일정보다 먼저 정의합니다.
+<!-- A package may ship tasks of its own, like a report it generates every morning. The package schedules them from its `Register` method with `app.Schedule`, and Laravel defines them before the application's own schedule: -->
+패키지는 매일 아침 생성하는 보고서와 같은 자체 작업을 포함할 수 있습니다. 패키지는 `Register` 메서드에서 `app.Schedule`을 사용하여 이러한 작업을 예약하며, Laravel은 애플리케이션 자체 일정보다 먼저 이러한 작업을 정의합니다:
 
 ```go
 func (Package) Register(app *laravel.Registrar) error {

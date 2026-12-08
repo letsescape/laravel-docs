@@ -20,14 +20,14 @@
 
 When a customer pays an invoice, you might email them, send a text message, and post the payment to their team's Slack channel. A notification describes that event once and builds a message for each channel, and Laravel delivers those messages to every user or team you specify.
 
-Laravel delivers notifications over email, SMS, Slack, and [package channels](#package-channels) such as Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md). Both channels use the configuration and queues from those guides, so configure each channel you plan to use first.
+Laravel delivers notifications over email, SMS, Slack, and [package channels](#package-channels) like Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md). Both channels use the configuration and queues from those guides, so configure each channel you plan to use first.
 
-Keep notifications short and informational. To send one email with its own layout and attachments, such as an order receipt, send a [mailable](mail.md) directly.
+Keep notifications short and informational. To send one email with its own layout and attachments (like an order receipt), send a [mailable](mail.md) directly.
 
 <a name="writing-notifications"></a>
 ## Writing notifications
 
-A notification is a type that holds the data its messages need. Its `Messages` method returns a `notification.Messages`, which holds the email in its `Mail` field and the messages for every other channel, such as a text message, in its `Channels` field. You may keep your notifications in a package such as `app/notifications`, one file for each.
+A notification is a type that holds the data its messages need. Its `Messages` method returns a `notification.Messages`, which holds the email in its `Mail` field and the messages for every other channel (a text message, for example) in its `Channels` field. You may keep your notifications in a package like `app/notifications`, one file for each.
 
 For example, suppose your application has an `Invoice` [model](models.md) and an `InvoicePaidEmail` [mailable](#mail-messages). This notification alerts a user when their invoice is paid:
 
@@ -106,7 +106,7 @@ sms.Text{Body: fmt.Sprintf("Invoice #%d is paid.", n.Invoice.ID), From: "+155555
 <a name="slack-messages"></a>
 ### Slack messages
 
-A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks such as sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in:
+A Slack message is a [`slack.Message`](slack.md#writing-messages) in the notification's `Channels`, with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user, so they live in a notification whose `Messages` method takes a team. For example, suppose your application has a `Team` model with a `slack_channel_id` column. Because `Messages` can't build route URLs, the handler builds the invoice's URL with `urls.Route(r, "invoices.show", "invoice", invoice.ID)` and passes it in:
 
 ```go
 // notifications/team_invoice_paid.go
@@ -167,7 +167,7 @@ func (t Team) SlackRoute() slack.Route {
 }
 ```
 
-When one of these methods returns its zero value, such as an empty phone number, the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email.
+When one of these methods returns its zero value (like an empty phone number), the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email.
 
 A notifiable needs a method for every channel its notifications build. If `User` had no `SMSNumber` method, sending `InvoicePaid`, which builds a text message, would panic and name the interface to implement, here `sms.Notifiable`.
 
@@ -209,7 +209,7 @@ func Pay(r *web.Request) *web.Response {
 }
 ```
 
-`Send` delivers the messages immediately and waits for each provider to accept them. A [command](console.md), a job, or a listener passes the `ctx` it received in place of `r`. Both functions take any number of notifiables, and when you have a slice of models from a query, such as `[]models.Team`, pass it directly to `notification.QueueAll` or `notification.SendAll`:
+`Send` delivers the messages immediately and waits for each provider to accept them. A [command](console.md), a job, or a listener passes the `ctx` it received in place of `r`. Both functions take any number of notifiables, and when you have a slice of models from a query (like `[]models.Team`), pass it directly to `notification.QueueAll` or `notification.SendAll`:
 
 ```go
 err := notification.SendAll(ctx, notifications.WeeklySummary{Report: report}, teams)
@@ -282,7 +282,7 @@ In this example, every user gets the email, and only users who turned on text al
 <a name="package-channels"></a>
 ## Package channels
 
-Your users may want notifications where Laravel has no channel, such as Discord. A package can add that channel, and your notifications build its messages next to their email and text messages.
+Your users may want notifications where Laravel has no channel, like Discord. A package can add that channel, and your notifications build its messages next to their email and text messages.
 
 <a name="sending-through-a-package-channel"></a>
 ### Sending through a package channel
@@ -361,9 +361,9 @@ func send(ctx context.Context, webhookURL string, message Message) error {
 }
 ```
 
-The send function's argument types become the channel's route and message types. A queued job stores both as JSON, so they must encode to JSON and decode back, as a string and a struct with `json` tags do. The send function receives the worker's or the sender's `ctx`, so it may read configuration and the application's services, such as an API token.
+The send function's argument types become the channel's route and message types. A queued job stores both as JSON, so they must encode to JSON and decode back, as a string and a struct with `json` tags do. The send function receives the worker's or the sender's `ctx`, so it may read configuration and the application's services (for example, an API token).
 
-When the message type has a `Validate() error` method, as `Message` does, Laravel calls it on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters.
+When the message type has a `Validate() error` method, as `Message` does, Laravel calls it on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, like Discord's 2,000 characters.
 
 When the send function fails, the queued job tries again, unless the error has a `Permanent() bool` method that returns true. The error that `EnsureSuccessful` returns for a deleted webhook's `404` already has that method, so the Discord channel above stops retrying with no code of its own.
 
@@ -379,7 +379,7 @@ func (p *Package) Register(app *laravel.Registrar) error {
 }
 ```
 
-If you write a channel inside your own application instead, list it in your application's options in `bootstrap/app.go`, as in `NotificationChannels: []notification.Channel{discord.Channel}`. The application fails to start when two channels share a name or a message type.
+If you write a channel inside your own application instead, list it in your application's options in `bootstrap/app.go` (`NotificationChannels: []notification.Channel{discord.Channel}`). The application fails to start when two channels share a name or a message type.
 
 <a name="testing"></a>
 ## Testing
@@ -464,7 +464,7 @@ sent.AssertSentTo(&customer, func(paid notificationtest.Sent[notifications.Invoi
 })
 ```
 
-The fake's assertions take the notification's type. `AssertSent` and `AssertSentTo` also take optional functions that receive each `notificationtest.Sent`, and when you pass one, Go infers the type from it, as the examples above do. Without one, name the type, as in `sent.AssertSentTo[notifications.InvoicePaid](&customer)`. The fake has these assertions:
+The fake's assertions take the notification's type. `AssertSent` and `AssertSentTo` also take optional functions that receive each `notificationtest.Sent`, and when you pass one, Go infers the type from it, as the examples above do. Without one, name the type: `sent.AssertSentTo[notifications.InvoicePaid](&customer)`. The fake has these assertions:
 
 | Method | Asserts or returns |
 | --- | --- |

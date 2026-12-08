@@ -102,11 +102,11 @@ func (o OnboardUser) sendTips(ctx context.Context) error {
 <!-- ## Setup -->
 ## Setup
 
-<!-- Workflows need a [queue worker](queues.md#running-the-worker) on a connection that can delay jobs, such as `database`, `redis`, or `sqs`. -->
-ワークフローには、`database`、`redis`、`sqs`など、ジョブを遅延できる接続の[queue worker](queues.md#running-the-worker)が必要です。
+<!-- Workflows need a [queue worker](queues.md#running-the-worker) on a connection that can delay jobs (`database`, `redis`, or `sqs`). -->
+ワークフローには、ジョブを遅延できる接続（`database`、`redis`、または`sqs`）上の[queue worker](queues.md#running-the-worker)が必要です。
 
 <!-- Laravel finds a run's workflow by its name when the worker advances it, so register a value of each workflow type with your application. Create `workflows/workflows.go` with a list of your workflows: -->
-ワーカーが実行を進める際、Laravelは名前でワークフローを探すため、各ワークフロー型の値をアプリケーションに登録してください。ワークフローの一覧を持つ`workflows/workflows.go`を作成します。
+ワーカーが実行を進める際、Laravelは名前でその実行のワークフローを検索するため、各ワークフロー型の値をアプリケーションに登録してください。ワークフローの一覧を含む`workflows/workflows.go`を作成します:
 
 ```go
 // workflows/workflows.go
@@ -189,10 +189,10 @@ return laravel.Options{
 [job](queues.md#creating-jobs)と同様、ワークフローはフィールドを入力とする構造体です。`Handle`メソッドが処理を行います。各ワークフローを`workflows`ディレクトリの個別ファイルに置き、その値を`workflows.All`に登録してください。
 
 <!-- `Handle` receives the `*workflow.Run`, whose methods are the workflow's durable operations: steps, sleeps, and waits. It returns an error, or a value and an error. A returned value is the run's output, which [`workflow.Find`](#inspecting-and-cancelling-runs) and `workflow:show` show. A returned error fails the run. -->
-`Handle`は`*workflow.Run`を受け取ります。そのメソッドは、ステップ、スリープ、待機というワークフローの永続的な操作です。エラー、または値とエラーを返します。返した値は実行の出力で、[`workflow.Find`](#inspecting-and-cancelling-runs)と`workflow:show`に表示されます。エラーを返すと実行が失敗します。
+`Handle`は`*workflow.Run`を受け取ります。そのメソッドは、ステップ、スリープ、待機という、ワークフローの永続的な操作です。エラー、または値とエラーを返します。返された値は実行の出力となり、[`workflow.Find`](#inspecting-and-cancelling-runs)と`workflow:show`で表示されます。エラーが返されると実行は失敗します。
 
-<!-- Laravel encodes the workflow's fields as JSON when the run starts and decodes them on every advance, so give the fields `json` tags and keep them to plain data, such as IDs. Inside a step, read your services and database through the step's `ctx`, as in `services.From(ctx)`. For example, here is a complete workflow file that charges an order, emails the receipt, and returns the receipt as the run's output: -->
-Laravelは実行開始時にワークフローのフィールドをJSONにエンコードし、進行のたびにデコードするため、フィールドに`json`タグを付け、IDなどの単純なデータだけを保持してください。ステップ内では、`services.From(ctx)`のように、そのステップの`ctx`を通じてサービスやデータベースにアクセスします。たとえば、次は注文に課金し、領収書をメールで送り、実行の出力として領収書を返す完全なワークフローファイルです。
+<!-- Laravel encodes the workflow's fields as JSON when the run starts and decodes them on every advance, so give the fields `json` tags and keep them to plain data like IDs. Inside a step, read your services and database through the step's `ctx`, for example `services.From(ctx)`. For example, here is a complete workflow file that charges an order, emails the receipt, and returns the receipt as the run's output: -->
+Laravelは実行の開始時にワークフローのフィールドをJSONとしてエンコードし、実行を進めるたびにデコードするため、フィールドには`json`タグを付け、IDなどの単純なデータだけを保持してください。ステップ内では、そのステップの`ctx`を通じてサービスやデータベースにアクセスします。たとえば`services.From(ctx)`です。以下は、注文の代金を請求し、領収書をメールで送信して、実行の出力として領収書を返す、完全なワークフローファイルの例です:
 
 ```go
 // workflows/checkout.go
@@ -260,8 +260,8 @@ func (c Checkout) sendReceipt(receipt Receipt) func(context.Context) error {
 }
 ```
 
-<!-- Laravel names a workflow after its package path and type, such as `app/workflows.Checkout`, and stores that name with each run. Renaming or moving the type would leave its runs with a name that nothing answers to, so give a workflow you might move a `WorkflowName` method. To send a workflow's jobs to a queue of their own, add a `WorkflowOptions` method too: -->
-Laravelは`app/workflows.Checkout`のようにパッケージパスと型からワークフロー名を決め、各実行に保存します。型の名前や配置を変えると、既存の実行が持つ名前に対応する実装がなくなるため、移動する可能性のあるワークフローには`WorkflowName`メソッドを付けてください。専用キューにジョブを送るには、`WorkflowOptions`メソッドも追加します。
+<!-- Laravel names a workflow after its package path and type (for example, `app/workflows.Checkout`) and stores that name with each run. Renaming or moving the type would leave its runs with a name that nothing answers to, so give a workflow you might move a `WorkflowName` method. To send a workflow's jobs to a queue of their own, add a `WorkflowOptions` method too: -->
+Laravelは、パッケージパスと型に基づいてワークフローに名前を付け（たとえば`app/workflows.Checkout`）、その名前を各実行とともに保存します。型の名前を変更したり移動したりすると、既存の実行には対応するものがない名前が残るため、移動する可能性があるワークフローには`WorkflowName`メソッドを定義してください。ワークフローのジョブを専用のキューに送るには、`WorkflowOptions`メソッドも追加します:
 
 ```go
 func (Checkout) WorkflowName() string {
@@ -273,8 +273,8 @@ func (Checkout) WorkflowOptions() workflow.Options {
 }
 ```
 
-<!-- A workflow may also have a `Failed` method, which Laravel calls once after the run fails for good, such as to mark the order as failed so your support team sees it: -->
-ワークフローには、実行が最終的に失敗した後にLaravelが一度呼び出す`Failed`メソッドも定義できます。たとえば、注文を失敗として記録し、サポートチームが確認できるようにします。
+<!-- A workflow may also have a `Failed` method, which Laravel calls once after the run fails for good, for example to mark the order as failed so your support team sees it: -->
+ワークフローには`Failed`メソッドを定義することもできます。Laravelは実行の失敗が確定した後にこのメソッドを一度呼び出します。たとえば、サポートチームが確認できるように注文を失敗としてマークするために使用します:
 
 ```go
 func (c Checkout) Failed(ctx context.Context, err error) error {
@@ -327,16 +327,16 @@ id, err := workflow.OnConnection("redis").
 	Start(r, workflows.OnboardUser{UserID: user.ID})
 ```
 
-<!-- To start the run at a set time, such as when a team's trial ends, use `DelayUntil`: -->
-チームの試用期間の終了時など、指定時刻に実行を開始するには、`DelayUntil`を使用してください。
+<!-- To start the run at a set time, like when a team's trial ends, use `DelayUntil`: -->
+チームのトライアル終了時など、指定した時刻に実行を開始するには、`DelayUntil`を使用します:
 
 ```go
 id, err := workflow.DelayUntil(team.TrialEndsAt).
 	Start(r, workflows.ConvertTrial{TeamID: team.ID})
 ```
 
-<!-- A run started inside `db.Transaction` waits for the transaction to commit, and doesn't start at all if it rolls back, as [dispatching a job](queues.md#jobs-and-database-transactions) does. Laravel also keeps the request's [context values](context.md#adding-to-the-context), such as the active tenant, and restores them on every advance of the run. -->
-`db.Transaction`内で開始する実行は、[dispatching a job](queues.md#jobs-and-database-transactions)と同様にコミットを待ち、ロールバックされた場合は開始しません。Laravelはアクティブなテナントなど、リクエストの[context values](context.md#adding-to-the-context)も保持し、実行を進めるたびに復元します。
+<!-- A run started inside `db.Transaction` waits for the transaction to commit, and doesn't start at all if it rolls back, as [dispatching a job](queues.md#jobs-and-database-transactions) does. Laravel also keeps the request's [context values](context.md#adding-to-the-context), like the active tenant, and restores them on every advance of the run. -->
+`db.Transaction`内で開始された実行は、[dispatching a job](queues.md#jobs-and-database-transactions)と同様に、トランザクションがコミットされるまで待機し、ロールバックされた場合はまったく開始されません。Laravelは、アクティブなテナントなど、リクエストの[context values](context.md#adding-to-the-context)も保持し、実行を進めるたびに復元します。
 
 <a name="starting-a-run-once"></a>
 <!-- ### Starting a run once -->
@@ -372,8 +372,8 @@ func Submit(r *web.Request) *web.Response {
 <!-- ### Attributes -->
 ### Attributes
 
-<!-- Attributes are short labels on a run, such as its tenant or the stage it's in. You may select runs by their attributes with `workflow:list --attribute`, and read them in `workflow:show` and `RunInfo.Attributes`. To give a run attributes when it starts, use `workflow.Attribute`: -->
-属性は、テナントや現在の段階など、実行に付ける短いラベルです。`workflow:list --attribute`で属性によって実行を選び、`workflow:show`と`RunInfo.Attributes`で読み取れます。開始時に属性を付けるには、`workflow.Attribute`を使用してください。
+<!-- Attributes are short labels on a run, like its tenant or the stage it's in. You may select runs by their attributes with `workflow:list --attribute`, and read them in `workflow:show` and `RunInfo.Attributes`. To give a run attributes when it starts, use `workflow.Attribute`: -->
+属性は、テナントや現在のステージなど、実行に付ける短いラベルです。`workflow:list --attribute` で属性に基づいて実行を選択し、`workflow:show` と `RunInfo.Attributes` で属性を読み取ることができます。実行の開始時に属性を付けるには、`workflow.Attribute` を使用します:
 
 ```go
 id, err := workflow.Attribute("tenant", "acme").
@@ -432,8 +432,8 @@ total, err := run.Step("total the order", func(ctx context.Context) (int64, erro
 })
 ```
 
-<!-- The value goes through JSON on every advance, the first one included, so return a type that survives encoding to JSON and back, such as a struct with `json` tags. For a step that returns nothing but an error, use `run.Do`: -->
-値は初回を含む毎回の進行でJSONを経由するため、`json`タグ付きの構造体など、JSONへのエンコードと復元が可能な型を返してください。エラーだけを返すステップには、`run.Do`を使用してください。
+<!-- The value goes through JSON on every advance, the first one included, so return a type that survives encoding to JSON and back, like a struct with `json` tags. For a step that returns nothing but an error, use `run.Do`: -->
+値は、初回を含め、処理が進むたびに JSON を経由するため、`json` タグを持つ構造体など、JSON へのエンコードとデコードを経ても値が保持される型を返してください。エラー以外を返さないステップには、`run.Do` を使用します:
 
 ```go
 if err := run.Do("send receipt", c.sendReceipt(receipt)); err != nil {
@@ -510,15 +510,15 @@ func (c Checkout) chargeCard(ctx context.Context) (Receipt, error) {
 }
 ```
 
-<!-- `CurrentStep(ctx).Number` is the try's number, starting at 1, such as to change what the step does on its last try. -->
-`CurrentStep(ctx).Number`は1から始まる試行番号です。最後の試行でステップの動作を変える場合などに使用できます。
+<!-- `CurrentStep(ctx).Number` is the try's number, starting at 1, which you can check to change what the step does on its last try. -->
+`CurrentStep(ctx).Number` は試行の番号で、1 から始まります。この番号を確認することで、最後の試行でステップが行う処理を変更できます。
 
 <a name="permanent-step-failures"></a>
 <!-- ### Permanent step failures -->
 ### Permanent step failures
 
-<!-- Some errors won't go away with another try, such as a card that the bank declined. To fail the step at once, return the error through `workflow.Fatal`: -->
-銀行がカードを拒否した場合など、再試行しても解消しないエラーがあります。ステップを即座に失敗させるには、`workflow.Fatal`を通してエラーを返してください。
+<!-- Some errors won't go away with another try, like a card that the bank declined. To fail the step at once, return the error through `workflow.Fatal`: -->
+銀行に利用を拒否されたカードなど、再試行しても解消しないエラーもあります。ステップを即座に失敗させるには、`workflow.Fatal` を通してエラーを返します:
 
 ```go
 receipt, err := gateway.Charge(ctx, c.OrderID)
@@ -628,13 +628,13 @@ func (i ImportContacts) Handle(run *workflow.Run) error {
 - **Give each step and sleep its own name, and wait for each token once.** Reusing a step's name or a wait's token fails the run, as does reading one token's inbox through two inboxes.
 - **Run steps in goroutines only through `run.Go`, and wait for each task before you sleep or generate a token.** An unnamed sleep or a `run.NewToken` call while a task is outstanding fails the run, since its number could change on the next advance.
 -->
-- **すべてのI/Oはステップ内で実行してください。** ステップ外のクエリやHTTP呼び出しは、次の進行で異なる結果を返す可能性があります。
-- **ワークフローのフィールドと、ステップ、スリープ、待機の戻り値だけに基づいて分岐してください。** 時刻と乱数はステップ内で読み取ります。`run.ID()`と`run.StartedAt()`は毎回同じ値を返すため、どこでも使用できます。
-- **各ステップとスリープに固有の名前を付け、各トークンは一度だけ待ってください。** ステップ名や待機トークンを再利用すると実行が失敗します。2つの受信箱を通じて同じトークンを読み取る場合も同様です。
-- **goroutine内でステップを実行するには`run.Go`だけを使い、スリープやトークン生成の前に各タスクを待ってください。** タスクが未完了の間に、名前のないスリープや`run.NewToken`を呼ぶと、次の進行で番号が変わる可能性があるため、実行が失敗します。
+- **すべての I/O をステップ内で行ってください。** ステップ外のクエリや HTTP 呼び出しは、次に処理が進むときに異なる結果を返す可能性があります。
+- **分岐には、ワークフローのフィールドと、ステップ、スリープ、待機が返した値だけを使用してください。** 時刻や乱数の値はステップ内で読み取ってください。`run.ID()` と `run.StartedAt()` は処理が進むたびに同じ値を返すため、どこでも使用できます。
+- **各ステップとスリープに固有の名前を付け、各トークンに対する待機は一度だけ行ってください。** ステップの名前や待機のトークンを再利用すると、実行が失敗します。1 つのトークンの受信箱を 2 つの受信箱を通じて読み取った場合も同様です。
+- **goroutine 内でステップを実行する場合は必ず `run.Go` を使用し、スリープやトークンの生成の前に各タスクの完了を待ってください。** 未完了のタスクがある間に名前のないスリープや `run.NewToken` の呼び出しを行うと、次に処理が進むときにその番号が変わる可能性があるため、実行が失敗します。
 
-<!-- When an operation suspends the run, it doesn't return, and code after it doesn't run in that advance. Deferred functions in `Handle` still run, so don't defer work that should happen once, such as sending an email. -->
-操作が実行を中断すると、その操作は戻らず、その進行では後続のコードも実行されません。`Handle`でdeferした関数は実行されるため、メール送信など、一度だけ行うべき処理をdeferしないでください。
+<!-- When an operation suspends the run, it doesn't return, and code after it doesn't run in that advance. Deferred functions in `Handle` still run, so don't defer work that should happen once, like sending an email. -->
+操作によって実行が中断されると、その操作は戻らず、その回の処理では後続のコードも実行されません。`Handle` 内で defer に指定した関数は引き続き実行されるため、メールの送信など、一度だけ行うべき処理を defer に指定しないでください。
 
 <a name="changing-a-workflow-with-runs-in-flight"></a>
 <!-- ### Changing a workflow with runs in flight -->
@@ -643,13 +643,22 @@ func (i ImportContacts) Handle(run *workflow.Run) error {
 <!-- Workflows sleep and wait for days, so you'll often deploy a change to a workflow while some of its runs are in flight. When a sleeping run wakes, the worker runs your new `Handle`, and matches each step against the steps the run saved, by name. Adding and removing steps is safe, but renaming a step or changing what it returns needs care: -->
 ワークフローは数日間スリープしたり待機したりするため、実行が進行中のまま変更をデプロイすることがよくあります。スリープ中の実行が再開すると、ワーカーは新しい`Handle`を実行し、名前で各ステップを保存済みのステップと照合します。追加や削除は安全ですが、名前や戻り値を変更する場合は注意が必要です。
 
-| 変更 | 進行中の実行への影響 |
+<!--
+| Change | What happens to runs in flight |
 | --- | --- |
-| ステップの追加 | 新しいステップに到達すると実行します。 |
-| ステップの削除 | 保存済みの結果を無視します。 |
-| ステップ名の変更 | 新しい名前で再実行するため、副作用のあるステップの名前を変えないでください。 |
-| ステップの型の変更 | 保存済みのJSONを新しい型としてデコードできない場合、ステップ名を示して失敗します。 |
-| フローの書き換え | 新しいワークフロー型を作り、既存の実行が終わるまで古い型を保持してください。 |
+| Add a step | The run runs the new step once it reaches the step. |
+| Remove a step | The run ignores the step's saved result. |
+| Rename a step | The run runs the step again under its new name, so don't rename a step that has side effects. |
+| Change a step's type | The run fails, naming the step, unless the saved JSON still decodes as the new type. |
+| Rewrite the flow | Write a new workflow type, and keep the old one until its runs finish. |
+-->
+| 変更 | 実行中のワークフローへの影響 |
+| --- | --- |
+| ステップを追加する | 実行が新しいステップに到達すると、そのステップを実行します。 |
+| ステップを削除する | 実行は、そのステップの保存済みの結果を無視します。 |
+| ステップの名前を変更する | 実行中のワークフローは新しい名前でそのステップを再実行するため、副作用のあるステップの名前は変更しないでください。 |
+| ステップの型を変更する | 保存された JSON を新しい型として引き続きデコードできる場合を除き、実行は失敗し、そのステップの名前が示されます。 |
+| フローを書き直す | 新しいワークフロー型を作成し、古い型はその実行がすべて完了するまで残しておきます。 |
 
 <a name="sleeping"></a>
 <!-- ## Sleeping -->
@@ -745,10 +754,10 @@ func Approve(r *web.Request) *web.Response {
 `workflow.Resume`は、未完了の実行がトークンを所有して値を受け取ると`workflow.ResumeDelivered`を返します。所有する未完了の実行がなければ、何も保存せず`workflow.ResumeNotFound`を返すため、決定済みの経費を再クリックしても後の実行に影響しません。`db.Transaction`内では、`Resume`はコミットを待ち、`workflow.ResumeOnCommit`を返します。
 
 <!-- A token is an identifier, not a secret. Anyone who can reach the route can resume the run, so protect the route with a [policy](authorization.md) (for example, checking that the signed-in user manages the expense) or a [signed URL](urls.md#signed-urls). -->
-トークンは識別子であり、秘密情報ではありません。ルートにアクセスできる人なら誰でも実行を再開できるため、ログイン中のユーザーが経費を管理しているか確認する[policy](authorization.md)や、[signed URL](urls.md#signed-urls)でルートを保護してください。
+トークンは識別子であり、秘密情報ではありません。ルートにアクセスできる人なら誰でも実行を再開できるため、[policy](authorization.md)（たとえば、ログインしているユーザーがその経費を管理しているかを確認する）または[signed URL](urls.md#signed-urls)でルートを保護してください。
 
-<!-- A token such as `expenses.42.decision` targets whichever unfinished run currently owns it, so an approval page left open in an old tab could still decide a newer run. If a page should only resume the run that rendered it, include the run's ID in the token and pass that token in the page's form or link (a [resume URL](#resume-urls) carries its token automatically): -->
-`expenses.42.decision`などのトークンは、現在所有している未完了の実行を対象とするため、古いタブに開いたままの承認ページから、新しい実行の判断ができる場合があります。ページをレンダリングした実行だけを再開するには、トークンに実行IDを含め、フォームやリンクで渡してください。[resume URL](#resume-urls)はトークンを自動で含めます。
+<!-- A token like `expenses.42.decision` targets whichever unfinished run currently owns it, so an approval page left open in an old tab could still decide a newer run. If a page should only resume the run that rendered it, include the run's ID in the token and pass that token in the page's form or link (a [resume URL](#resume-urls) carries its token automatically): -->
+`expenses.42.decision`のようなトークンは、現在そのトークンを所有している未完了の実行を対象とするため、古いタブで開いたままの承認ページから、新しい実行に対する判断を確定できてしまう可能性があります。ページをレンダリングした実行だけをそのページから再開できるようにするには、トークンに実行のIDを含め、そのトークンをページのフォームまたはリンクで渡してください（[resume URL](#resume-urls)にはトークンが自動的に含まれます）。
 
 ```go
 token := workflow.Token[Decision](
@@ -773,8 +782,8 @@ if !decided {
 }
 ```
 
-<!-- To inspect the run waiting for a token before resuming it, such as reading its attributes, call `workflow.WaitingFor`. It reports `false` when no run is currently waiting for the token, including a run that has [claimed](#early-resumes) the token but has not reached its wait yet: -->
-再開前に属性を読むなど、トークンを待つ実行を調べるには、`workflow.WaitingFor`を呼び出してください。現在待機中の実行がなければ`false`を返します。トークンを[claimed](#early-resumes)していても、まだ待機に達していない実行もこの場合に含まれます。
+<!-- To inspect the run waiting for a token before resuming it (for example, to read its attributes), call `workflow.WaitingFor`. It reports `false` when no run is currently waiting for the token, including a run that has [claimed](#early-resumes) the token but has not reached its wait yet: -->
+トークンを待機している実行を再開する前に調べるには（たとえば、その属性を読み取るために）、`workflow.WaitingFor`を呼び出します。トークンを[claimed](#early-resumes)したものの、まだ待機に到達していない実行も含め、現在そのトークンを待機している実行がない場合は、`false`を返します。
 
 ```go
 run, found, err := workflow.WaitingFor(r, token)
@@ -852,10 +861,10 @@ _, err := workflow.Resume(r, workflows.DecisionFor(expenseID), workflows.Approve
 ```
 
 <!-- A token is a string, so a model or a workflow struct may keep one. -->
-トークンは文字列なので、モデルやワークフロー構造体に保持できます。
+トークンは文字列なので、モデルやワークフローの構造体で保持できます。
 
-<!-- When no code of yours needs to know the token, such as for a wait that only a [resume URL](#resume-urls) reaches, `run.NewToken` generates one from the run's ID: -->
-[resume URL](#resume-urls)だけが到達する待機など、独自コードがトークンを知る必要がない場合は、`run.NewToken`が実行IDからトークンを生成します。
+<!-- When no code of yours needs to know the token (for example, for a wait that only a [resume URL](#resume-urls) reaches), `run.NewToken` generates one from the run's ID: -->
+自分のコードでトークンを知る必要がない場合（たとえば、[resume URL](#resume-urls)からしか到達しない待機の場合）、`run.NewToken`で実行のIDからトークンを生成できます。
 
 ```go
 decision := run.NewToken[Decision]()
@@ -866,10 +875,10 @@ decision := run.NewToken[Decision]()
 ### Resume URLs
 
 <!-- When a route exists only to resume a workflow, like the `Approve` handler above, Laravel can make signed URLs that resume the run for you. -->
-上の`Approve`ハンドラーのように、ワークフローの再開専用のルートであれば、Laravelは実行を再開する署名付きURLを作成できます。
+上記の`Approve`ハンドラーのように、ワークフローを再開するためだけにルートが存在する場合、Laravelは実行を再開する署名付きURLを生成できます。
 
-<!-- `workflow.ResumeURL` returns a signed link that resumes the run with a fixed value, such as an "Approve" button in an email. Build the URL inside the step that sends the email: -->
-`workflow.ResumeURL`は、メールの「承認」ボタンのように、固定値で実行を再開する署名付きリンクを返します。メールを送るステップ内でURLを作成してください。
+<!-- `workflow.ResumeURL` returns a signed link that resumes the run with a fixed value, like an "Approve" button in an email. Build the URL inside the step that sends the email: -->
+`workflow.ResumeURL`は、メール内の「承認」ボタンのように、固定の値で実行を再開する署名付きリンクを返します。メールを送信するステップ内でURLを構築してください。
 
 ```go
 token := DecisionFor(a.ExpenseID)
@@ -937,8 +946,8 @@ scan, err := run.WaitFor(token)
 <!-- #### Customizing the response -->
 #### Customizing the response
 
-<!-- To answer with a page of your own in place of the `202 Accepted`, such as a "Thanks, the expense is approved" view, point the URL at one of your routes with `workflow.Through`, and give the route's parameters as names and values. The route's handler resumes the run with `workflow.Accept`, which checks the signature and returns the value: -->
-「ありがとうございます。経費を承認しました」など、`202 Accepted`の代わりに独自ページで応答するには、`workflow.Through`でURLをルートへ向け、ルートパラメータを名前と値で指定してください。ハンドラーは、署名を確認して値を返す`workflow.Accept`で実行を再開します。
+<!-- To answer with a page of your own in place of the `202 Accepted` (for example, a "Thanks, the expense is approved" view), point the URL at one of your routes with `workflow.Through`, and give the route's parameters as names and values. The route's handler resumes the run with `workflow.Accept`, which checks the signature and returns the value: -->
+`202 Accepted`の代わりに独自のページ（たとえば、「ありがとうございます。経費が承認されました」というビュー）を返すには、`workflow.Through`でURLの参照先を自分のルートのいずれかに設定し、ルートのパラメーターを名前と値で指定します。ルートのハンドラーは`workflow.Accept`で実行を再開します。これは署名を検証し、値を返します。
 
 ```go
 approve, err := workflow.ResumeURL(ctx, token, Approved,
@@ -967,11 +976,11 @@ func Decided(r *web.Request) *web.Response {
 }
 ```
 
-<!-- `Accept` returns an error that responds with `403` when the signature is invalid or expired, so `web.Fail` sends the right response. `resume.Outcome` is `workflow.ResumeNotFound` when no unfinished run owns the token, such as when a manager clicks the link again after the run finished. Route middleware run before the handler, so placing `Authenticate` on the route ensures only a signed-in user can resume the run. -->
-`Accept`は署名が無効または期限切れの場合、`403`で応答するエラーを返すため、`web.Fail`が適切なレスポンスを送ります。実行終了後に管理者がリンクを再クリックした場合など、トークンを所有する未完了の実行がなければ、`resume.Outcome`は`workflow.ResumeNotFound`です。ルートミドルウェアはハンドラーより先に実行されるため、`Authenticate`を付けるとログイン済みユーザーだけが再開できます。
+<!-- `Accept` returns an error that responds with `403` when the signature is invalid or expired, so `web.Fail` sends the right response. `resume.Outcome` is `workflow.ResumeNotFound` when no unfinished run owns the token, for example when a manager clicks the link again after the run finished. Route middleware run before the handler, so placing `Authenticate` on the route ensures only a signed-in user can resume the run. -->
+`Accept` は、署名が無効または期限切れの場合に `403` で応答するエラーを返すため、`web.Fail` が適切なレスポンスを送信します。トークンを所有する未完了の実行がない場合、`resume.Outcome` は `workflow.ResumeNotFound` になります。たとえば、実行が完了した後にマネージャーが再びリンクをクリックした場合がこれに該当します。ルートのミドルウェアはハンドラーより先に実行されるため、ルートに `Authenticate` を配置すると、サインイン済みのユーザーだけが実行を再開できます。
 
 <!-- The signature proves only that your application made the URL, not who opened it, so anyone with the link can resume the run, including an email provider's link scanner. For a sensitive approval, put the route behind `Authenticate`, or link to a page whose form calls `workflow.Resume`. -->
-署名はアプリケーションがURLを作成したことだけを証明し、誰が開いたかは証明しません。そのため、メールプロバイダーのリンクスキャナーを含め、リンクを持つ誰でも再開できます。機密性の高い承認では、ルートを`Authenticate`で保護するか、フォームで`workflow.Resume`を呼ぶページにリンクしてください。
+署名が証明するのは、その URL をアプリケーションが作成したことだけであり、誰が開いたかではありません。そのため、メールプロバイダーのリンクスキャナーも含め、リンクを持つ誰もが実行を再開できます。慎重な扱いが必要な承認では、ルートを `Authenticate` で保護するか、フォームから `workflow.Resume` を呼び出すページにリンクしてください。
 
 <a name="inboxes"></a>
 <!-- ### Inboxes -->
@@ -1027,10 +1036,10 @@ func (a ApproveLargeExpense) Handle(run *workflow.Run) (Outcome, error) {
 各投票は、単一の待機に値を渡す場合と同様、受信箱のトークンを指定した`workflow.Resume`で届きます。コードがreturnするか、5日が経過して`NextWithin`が`false`を返すとループが終了します。
 
 <!-- Laravel records a read that timed out, so every later advance leaves the loop at the same read, even when a vote arrives afterward. A late vote isn't lost. The timeout applies only to that read, so a later `NextWithin` on the same inbox returns the vote at once. -->
-Laravelはタイムアウトした読み取りを記録するため、その後に投票が届いても、以降の進行は同じ読み取りでループを抜けます。遅れた投票は失われません。タイムアウトはその読み取りにだけ適用されるため、後で同じ受信箱に`NextWithin`を呼ぶと、その投票をすぐに返します。
+Laravel はタイムアウトした読み取りを記録するため、その後に投票が届いた場合でも、以降の処理の進行では毎回同じ読み取りの箇所でループを抜けます。遅れて届いた投票が失われることはありません。タイムアウトはその読み取りだけに適用されるため、後で同じインボックスに対して `NextWithin` を呼び出すと、その投票が即座に返されます。
 
-<!-- You may also build [resume and webhook URLs](#resume-urls) for an inbox's token, such as "Approve" and "Reject" links in each approver's email: -->
-各承認者のメール内の「承認」「却下」リンクなど、受信箱のトークンに対する[resume and webhook URLs](#resume-urls)も作成できます。
+<!-- You may also build [resume and webhook URLs](#resume-urls) for an inbox's token, like "Approve" and "Reject" links in each approver's email: -->
+各承認者のメールに含める「承認」や「却下」のリンクのように、インボックスのトークンに対して [resume and webhook URLs](#resume-urls) を作成することもできます:
 
 ```go
 approve, err := workflow.ResumeURL(
@@ -1078,10 +1087,10 @@ cancelled, err := workflow.Cancel(ctx, id, "the customer closed their account")
 ```
 
 <!-- `Cancel` reports `false` when the run doesn't exist or has already ended. -->
-`Cancel`は実行が存在しないか、すでに終了している場合、`false`を返します。
+`Cancel` は、実行が存在しないか、すでに終了している場合に `false` を返します。
 
-<!-- You may keep a run's ID on a model to find or cancel the run later, such as the onboarding run of each user. Add a nullable `onboarding_run_id` column in a migration, as a `uuid` column or a string of 36 characters, then add a `*workflow.RunID` field to your model: -->
-各ユーザーのオンボーディング実行など、後で検索やキャンセルできるよう、実行IDをモデルに保持できます。マイグレーションにNULL許容の`onboarding_run_id`カラムを、`uuid`または36文字の文字列として追加し、モデルに`*workflow.RunID`フィールドを追加してください。
+<!-- You may keep a run's ID on a model to find or cancel the run later, like each user's onboarding run. Add a nullable `onboarding_run_id` column in a migration, as a `uuid` column or a string of 36 characters, then add a `*workflow.RunID` field to your model: -->
+各ユーザーのオンボーディングの実行など、後で実行を検索またはキャンセルできるように、実行の ID をモデルに保持できます。マイグレーションで、NULL を許容する `onboarding_run_id` カラムを `uuid` 型のカラムまたは 36 文字の文字列として追加し、モデルに `*workflow.RunID` フィールドを追加してください:
 
 ```go
 type User struct {
@@ -1113,14 +1122,24 @@ if user.OnboardingRunID != nil {
 <!-- ### Commands -->
 ### Commands
 
+<!--
+| Command | Description |
+| --- | --- |
+| `workflow:list` | Lists runs, newest first. Select them with `--status failed`, `--name orders.checkout`, and `--attribute tenant=acme`. |
+| `workflow:show ID` | Shows a run's input, status, attributes, and output or error, and each step's tries, time, and error. |
+| `workflow:retry ID` | Continues a failed run from the step that failed. The steps before it keep their results, and the failed step gets its tries back. |
+| `workflow:cancel ID` | Cancels unfinished runs. Pass `--reason` to say why. |
+| `workflow:recover` | Queues runs whose sleep, timeout, retry, or resume is due but have no wake-up queued. |
+| `workflow:prune` | Deletes runs that finished more than 24 hours ago, with their steps and resume values. Change the age with `--hours 72`. |
+-->
 | コマンド | 説明 |
 | --- | --- |
-| `workflow:list` | 実行を新しい順に一覧表示します。`--status failed`、`--name orders.checkout`、`--attribute tenant=acme`で選択します。 |
-| `workflow:show ID` | 実行の入力、ステータス、属性、出力またはエラーと、各ステップの試行回数、時間、エラーを表示します。 |
-| `workflow:retry ID` | 失敗したステップから実行を継続します。それ以前の結果を保持し、失敗したステップの試行回数を回復します。 |
-| `workflow:cancel ID` | 未完了の実行をキャンセルします。`--reason`で理由を指定します。 |
-| `workflow:recover` | スリープ、タイムアウト、再試行、再開の時刻に達していても起動がキューにない実行を、キューに投入します。 |
-| `workflow:prune` | 24時間より前に終了した実行を、ステップと再開値とともに削除します。`--hours 72`で期間を変更します。 |
+| `workflow:list` | 実行を新しい順に一覧表示します。`--status failed`、`--name orders.checkout`、`--attribute tenant=acme`で実行を選択します。 |
+| `workflow:show ID` | 実行の入力、ステータス、属性、出力またはエラー、および各ステップの試行回数、時間、エラーを表示します。 |
+| `workflow:retry ID` | 失敗した実行を、失敗したステップから再開します。それより前のステップの結果は保持され、失敗したステップの試行回数は元に戻ります。 |
+| `workflow:cancel ID` | 未完了の実行をキャンセルします。理由を指定するには `--reason` を渡します。 |
+| `workflow:recover` | スリープ、タイムアウト、再試行、または再開の時刻に達しているものの、ウェイクアップがキューに登録されていない実行をキューに登録します。 |
+| `workflow:prune` | 24 時間より前に終了した実行を、そのステップおよび再開値とともに削除します。経過時間は `--hours 72` で変更できます。 |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show` to print one line of JSON, for scripts and dashboards. -->
 スクリプトやダッシュボード向けに1行のJSONを出力するには、`workflow:list`または`workflow:show`に`--json`を渡してください。
@@ -1146,8 +1165,8 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 <!-- ## Events -->
 ## Events
 
-<!-- Laravel dispatches [events](events.md) as runs end: `workflow.RunCompleted` when a workflow returns, `workflow.RunFailed` after a run fails for good and its `Failed` method has run, and `workflow.RunCancelled` with its `Reason` when a run is cancelled. Laravel also reports a failed run's error to your [error reporting](errors.md). Listeners receive the [context values](context.md#adding-to-the-context) the run started with, such as the active tenant, so their log entries include them: -->
-Laravelは実行終了時に[events](events.md)をディスパッチします。ワークフローが返ると`workflow.RunCompleted`、最終的に失敗して`Failed`が実行されると`workflow.RunFailed`、キャンセルされると`Reason`付きの`workflow.RunCancelled`を送ります。失敗した実行のエラーは[error reporting](errors.md)にも報告します。リスナーはアクティブなテナントなど、開始時の[context values](context.md#adding-to-the-context)を受け取るため、ログにも含まれます。
+<!-- Laravel dispatches [events](events.md) as runs end: `workflow.RunCompleted` when a workflow returns, `workflow.RunFailed` after a run fails for good and its `Failed` method has run, and `workflow.RunCancelled` with its `Reason` when a run is cancelled. Laravel also reports a failed run's error to your [error reporting](errors.md). Listeners receive the [context values](context.md#adding-to-the-context) the run started with (including the active tenant), so their log entries include them: -->
+Laravel は実行の終了時に [events](events.md) をディスパッチします。ワークフローがリターンすると `workflow.RunCompleted`、実行の失敗が確定し、その `Failed` メソッドが実行された後に `workflow.RunFailed`、実行がキャンセルされると、その `Reason` とともに `workflow.RunCancelled` をディスパッチします。Laravel は、失敗した実行のエラーを [error reporting](errors.md) にも報告します。リスナーは、実行開始時の [context values](context.md#adding-to-the-context)（アクティブなテナントを含む）を受け取るため、リスナーのログエントリにはそれらが含まれます。
 
 ```go
 // listeners/log_failed_workflow.go
@@ -1167,8 +1186,8 @@ func LogFailedWorkflow(ctx context.Context, e workflow.RunFailed) error {
 }
 ```
 
-<!-- Each advance of a run gets a [tracing](tracing.md) span named after the workflow, such as `workflow orders.checkout`, and each try of a step gets a child span, such as `step charge card`. The spans record the run's ID, the step's name, and the try's number. A span is marked failed when its advance or try fails. When a request starts or resumes a run, the advance it queues continues the request's trace, so the request and the work it set off appear in the same trace. -->
-実行の各進行には、`workflow orders.checkout`のようなワークフロー名の[tracing](tracing.md)スパンが付き、各ステップの試行には`step charge card`などの子スパンが付きます。スパンは実行ID、ステップ名、試行番号を記録します。進行や試行が失敗すると、そのスパンが失敗とマークされます。リクエストが実行を開始・再開すると、キューに入れた進行はリクエストのトレースを引き継ぎ、リクエストと起動した処理が同じトレースに表示されます。
+<!-- Each advance of a run gets a [tracing](tracing.md) span named after the workflow (like `workflow orders.checkout`), and each try of a step gets a child span (like `step charge card`). The spans record the run's ID, the step's name, and the try's number. A span is marked failed when its advance or try fails. When a request starts or resumes a run, the advance it queues continues the request's trace, so the request and the work it set off appear in the same trace. -->
+実行が進行するたびに、ワークフローにちなんだ名前（`workflow orders.checkout` など）の [tracing](tracing.md) スパンが作成され、ステップの試行ごとに子スパン（`step charge card` など）が作成されます。これらのスパンには、実行の ID、ステップ名、試行番号が記録されます。進行処理または試行が失敗すると、そのスパンは失敗としてマークされます。リクエストが実行を開始または再開すると、キューに入れられた進行処理はリクエストのトレースを引き継ぐため、リクエストと、それによって開始された処理が同じトレースに表示されます。
 
 <a name="writing-a-store"></a>
 <!-- ## Writing a store -->

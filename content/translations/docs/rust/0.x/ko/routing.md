@@ -32,8 +32,8 @@
 <!-- ## Basic routing -->
 ## Basic routing
 
-<!-- When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI, such as `GET /greeting`, and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response: -->
-사용자가 페이지를 열거나 폼을 제출하면 Laravel은 `GET /greeting`처럼 요청의 메서드와 URI를 확인해 일치하는 라우트를 찾습니다. 라우트는 요청을 처리할 코드를 지정합니다. 가장 단순한 라우트는 URI와 응답을 반환하는 클로저를 연결합니다.
+<!-- When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI (`GET /greeting`, for example) and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response: -->
+누군가 애플리케이션의 페이지를 방문하거나 폼을 제출하면 Laravel은 요청의 메서드와 URI(예: `GET /greeting`)를 확인하고 일치하는 라우트를 찾습니다. 라우트는 어떤 코드가 요청을 처리해야 하는지 Laravel에 알려줍니다. 가장 간단한 라우트는 URI와 응답을 반환하는 클로저를 연결합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -218,16 +218,16 @@ laravel route:list
 <!-- ## Route parameters -->
 ## Route parameters
 
-<!-- To capture a segment of the URI, such as a user's ID, define a route parameter in braces: -->
-사용자 ID처럼 URI의 한 세그먼트를 가져오려면 중괄호 안에 라우트 파라미터를 정의하세요.
+<!-- To capture a segment of the URI (like a user's ID), define a route parameter in braces: -->
+URI의 세그먼트(예: 사용자 ID)를 캡처하려면 중괄호 안에 라우트 매개변수를 정의하세요:
 
 ```rust
 route.get("/users/{user}", users::show);
 route.get("/posts/{post}/comments/{comment}", comments::show);
 ```
 
-<!-- Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it, such as `u64` or `String`. Several parameters arrive as a tuple, in the order the URI names them: -->
-핸들러는 `Params` 추출기로 파라미터를 받습니다. 추출기는 각 파라미터를 `u64`나 `String`처럼 지정한 타입으로 파싱합니다. 파라미터가 여러 개면 URI에 나오는 순서대로 튜플로 전달됩니다.
+<!-- Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it (`u64` or `String`, for example). Several parameters arrive as a tuple, in the order the URI names them: -->
+핸들러는 `Params` 추출기로 매개변수를 받으며, 이 추출기는 각 매개변수를 지정한 타입(예: `u64` 또는 `String`)으로 파싱합니다. 매개변수가 여러 개라면 URI에 명시된 순서대로 튜플로 전달됩니다:
 
 ```rust
 use laravel::prelude::*;
@@ -241,18 +241,18 @@ pub async fn show_comment(Params((post, comment)): Params<(u64, u64)>) -> String
 }
 ```
 
-<!-- If a parameter doesn't parse into its type, such as `/users/taylor` for a `u64`, the request gets a `404` and your handler never runs. -->
-`u64` 타입에 `/users/taylor`가 들어오는 경우처럼 값이 해당 타입으로 파싱되지 않으면 요청에 `404`로 응답하며 핸들러는 실행되지 않습니다.
+<!-- If a parameter doesn't parse into its type (like `/users/taylor` for a `u64`), the request gets a `404` and your handler never runs. -->
+매개변수를 해당 타입으로 파싱할 수 없으면(예: `u64` 타입에 대해 `/users/taylor`이 주어진 경우), 요청에 `404` 응답이 반환되고 핸들러는 실행되지 않습니다.
 
 <!-- A wildcard parameter, written as `{*path}`, captures the rest of the URI, including its slashes: -->
-`{*path}`로 표기하는 와일드카드 파라미터는 슬래시를 포함한 나머지 URI 전체를 가져옵니다.
+`{*path}`으로 표기하는 와일드카드 매개변수는 슬래시를 포함한 URI의 나머지 부분을 캡처합니다:
 
 ```rust
 route.get("/files/{*path}", files::show);
 ```
 
-<!-- When several routes match a URI, Laravel compares them one segment at a time. A fixed segment such as `create` beats a parameter such as `{user}`, and a parameter beats a wildcard such as `{*path}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. -->
-여러 라우트가 URI와 일치하면 Laravel은 세그먼트를 하나씩 비교합니다. `create`처럼 고정된 세그먼트는 `{user}` 같은 파라미터보다 우선하고, 파라미터는 `{*path}` 같은 와일드카드보다 우선합니다. 따라서 `/users/{user}`를 먼저 등록했더라도 `/users/create` 요청은 `/users/create` 라우트로 연결됩니다.
+<!-- When several routes match a URI, Laravel compares them one segment at a time. A fixed segment (`create`) beats a parameter (`{user}`), and a parameter beats a wildcard (`{*path}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. -->
+여러 라우트가 URI와 일치하면 Laravel은 세그먼트를 하나씩 비교합니다. 고정 세그먼트(`create`)는 매개변수(`{user}`)보다 우선하고, 매개변수는 와일드카드(`{*path}`)보다 우선합니다. 따라서 `/users/{user}`을 먼저 등록했더라도 `/users/create`은 `/users/create` 라우트로 연결됩니다.
 
 <a name="optional-parameters"></a>
 <!-- ### Optional parameters -->
@@ -292,8 +292,8 @@ pub async fn show(Params(params): Params<ArchiveParams>) -> String {
 <!-- ### Restricting parameter values -->
 ### Restricting parameter values
 
-<!-- A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values, such as the categories of a store, receive the parameter as an enum: -->
-지정한 타입으로 파싱할 수 없는 파라미터에는 `404`로 응답하므로 타입 자체가 파라미터의 제약 조건이 됩니다. 상점의 카테고리처럼 정해진 값만 허용하려면 파라미터를 열거형으로 받으세요.
+<!-- A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values (for example, the categories of a store), receive the parameter as an enum: -->
+매개변수를 해당 타입으로 파싱할 수 없으면 `404`이 되므로, 선택한 타입이 곧 매개변수의 제약 조건이기도 합니다. 정해진 값 집합(예: 상점의 카테고리)만 허용하려면 매개변수를 열거형으로 받으세요:
 
 ```rust
 use laravel::prelude::*;
@@ -322,8 +322,8 @@ pub async fn show(Params(category): Params<Category>) -> &'static str {
 <!-- ### Models in route parameters -->
 ### Models in route parameters
 
-<!-- When a parameter holds a model's key, such as the post's ID in `/posts/{post}`, take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs: -->
-`/posts/{post}`의 게시물 ID처럼 파라미터에 모델 키가 들어 있다면 핸들러 인수로 [model](models.md#route-model-binding)을 받으세요. Laravel은 핸들러를 실행하기 전에 해당 ID의 게시물을 데이터베이스에서 조회해 전달합니다. 해당 ID의 게시물이 없으면 `404`로 응답하고 핸들러를 실행하지 않습니다.
+<!-- When a parameter holds a model's key (like the post's ID in `/posts/{post}`), take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs: -->
+매개변수에 모델의 키(예: `/posts/{post}`의 게시물 ID)가 들어 있다면 [model](models.md#route-model-binding)을 핸들러 인자로 받으세요. 핸들러가 실행되기 전에 Laravel은 데이터베이스에서 해당 ID의 게시물을 자동으로 조회하여 전달합니다. 해당 ID를 가진 게시물이 없으면 Laravel은 `404` 응답을 반환하고 핸들러는 실행되지 않습니다:
 
 ```rust
 use crate::models::Post;
@@ -333,11 +333,11 @@ pub async fn show(post: Post) -> String {
 }
 ```
 
-<!-- To find the post by another field, such as its slug, name the field after a colon, as in `/blog/{post:slug}`. To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key). -->
-슬러그 등 다른 필드로 게시물을 찾으려면 `/blog/{post:slug}`처럼 콜론 뒤에 필드 이름을 쓰세요. ID 이외의 값으로 모델을 찾는 방법은 모델 가이드의 [customizing the key](models.md#customizing-the-key) 항목을 참고하세요.
+<!-- To find the post by another field (like its slug), name the field after a colon (`/blog/{post:slug}`). To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key). -->
+다른 필드(예: 슬러그)로 게시물을 찾으려면 콜론 뒤에 필드 이름을 지정하세요(`/blog/{post:slug}`). ID 이외의 값으로 모델을 찾는 방법에 대해 자세히 알아보려면 모델 가이드의 [customizing the key](models.md#customizing-the-key) 섹션을 참고하세요.
 
-<!-- To find a model outside a handler's arguments, such as in middleware, call `request.model` with the parameter's name: -->
-미들웨어처럼 핸들러 인수 외부에서 모델을 찾으려면 파라미터 이름을 전달해 `request.model`을 호출하세요.
+<!-- To find a model outside a handler's arguments (for example, in middleware), call `request.model` with the parameter's name: -->
+핸들러의 인자 외부(예: 미들웨어)에서 모델을 찾으려면 매개변수 이름으로 `request.model`를 호출하세요:
 
 ```rust
 let post: Post = request.model("post").await?;
@@ -462,8 +462,8 @@ route.prefix("/admin").middleware(Authenticate).group(|route| {
 });
 ```
 
-<!-- `without_middleware` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
-`without_middleware`는 CSRF 보호처럼 `web`와 `api` 그룹에서 제공하는 미들웨어에도 적용됩니다. `group` 전에 호출하면 그룹 전체에 적용됩니다. 자세한 내용은 미들웨어 가이드의 [excluding middleware](middleware.md#excluding-middleware)를 참고하세요.
+<!-- `without_middleware` also works on middleware from the `web` and `api` groups (like CSRF protection), and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
+`without_middleware`는 `web` 및 `api` 그룹의 미들웨어(예: CSRF 보호)에도 적용되며, `group` 전에 호출하면 그룹 전체에도 적용됩니다. 자세히 알아보려면 미들웨어 가이드의 [excluding middleware](middleware.md#excluding-middleware) 섹션을 참고하세요.
 
 <a name="domain-routing"></a>
 <!-- ### Domain routing -->
@@ -493,14 +493,18 @@ pub async fn show(Params((account, user)): Params<(String, u64)>) -> String {
 }
 ```
 
-<!-- Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns such as `{account}.example.com`. -->
-도메인이 지정된 라우트가 도메인이 없는 라우트보다 우선합니다. 도메인이 지정된 라우트끼리는 먼저 등록한 라우트가 우선하므로 `{account}.example.com` 같은 패턴보다 특정 호스트를 먼저 등록하세요.
+<!-- Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns like `{account}.example.com`. -->
+도메인이 있는 라우트는 도메인이 없는 라우트보다 우선합니다. 도메인이 있는 라우트 중에서는 먼저 등록된 라우트가 우선하므로, `{account}.example.com` 같은 패턴보다 구체적인 호스트를 먼저 등록하세요.
 
+<!--
 > [!WARNING]
-> 운영 환경에서 Laravel은 `APP_URL`의 호스트와 그 하위 도메인에 대한 요청에만 응답합니다. `APP_URL`가 `https://example.com`일 때 `example.org`를 사용하는 것처럼 다른 도메인을 라우트에 지정하려면 해당 도메인을 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요. 추가하지 않으면 Laravel이 해당 요청을 `400`으로 거부합니다.
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another domain (for example, `example.org` when your `APP_URL` is `https://example.com`), add that domain to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+-->
+> [!WARNING]
+> 프로덕션 환경에서 Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대한 요청에만 응답합니다. 도메인 라우트가 다른 도메인을 사용한다면(예: `APP_URL`가 `https://example.com`일 때 `example.org`를 사용하는 경우), 해당 도메인을 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요. 그렇지 않으면 Laravel은 해당 도메인에 대한 요청을 `400`으로 거부합니다.
 
 <!-- When you link to a route on one of these domains, pass the domain's parameters first, then the path's: -->
-이러한 도메인의 라우트로 링크할 때는 도메인 파라미터를 먼저 전달하고 그다음 경로 파라미터를 전달하세요.
+이러한 도메인 중 하나에 있는 라우트로 연결되는 링크를 만들 때는 도메인의 매개변수를 먼저 전달한 다음 경로의 매개변수를 전달하세요:
 
 ```rust
 let url = route!(users::show, "acme", 42)?; // http://acme.example.com/users/42
@@ -513,8 +517,8 @@ let url = route!(users::show, "acme", 42)?; // http://acme.example.com/users/42
 <!-- ### Head metadata -->
 ### Head metadata
 
-<!-- `with_head` gives a route or a group its [head metadata](head.md), such as its title: -->
-`with_head`로 제목 등 라우트나 그룹의 [head metadata](head.md)를 설정할 수 있습니다.
+<!-- `with_head` gives a route or a group its [head metadata](head.md), like its title: -->
+`with_head`는 라우트나 그룹에 제목과 같은 [head metadata](head.md)를 지정합니다:
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -526,8 +530,8 @@ route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route|
 });
 ```
 
-<!-- When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md). -->
-라우트와 그룹에서 제목 등 같은 태그를 설정하면 Laravel은 라우트의 값을 사용합니다. 핸들러는 [`head::merge`](head.md)를 호출해 해당 페이지의 태그를 개별적으로 변경할 수 있습니다.
+<!-- When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md). -->
+라우트와 해당 그룹이 모두 동일한 태그(예: 제목)를 설정하면 Laravel은 라우트의 값을 사용합니다. 핸들러는 여전히 [`head::merge`](head.md)를 호출하여 자신의 페이지에 대한 모든 태그를 변경할 수 있습니다.
 
 <a name="resource-routes"></a>
 <!-- ## Resource routes -->
@@ -549,6 +553,17 @@ pub fn routes(route: &mut Router) {
 <!-- Each public function in `photos` that has an action's name gets that action's route: -->
 `photos` 안에서 액션 이름을 가진 각 공개 함수에 그 액션의 라우트가 할당됩니다.
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos` | `photos::index` |
+| `GET` | `/photos/create` | `photos::create` |
+| `POST` | `/photos` | `photos::store` |
+| `GET` | `/photos/{photo}` | `photos::show` |
+| `GET` | `/photos/{photo}/edit` | `photos::edit` |
+| `PUT`, `PATCH` | `/photos/{photo}` | `photos::update` |
+| `DELETE` | `/photos/{photo}` | `photos::destroy` |
+-->
 | 메서드 | URI | 핸들러 |
 | --- | --- | --- |
 | `GET` | `/photos` | `photos::index` |
@@ -559,11 +574,11 @@ pub fn routes(route: &mut Router) {
 | `PUT`, `PATCH` | `/photos/{photo}` | `photos::update` |
 | `DELETE` | `/photos/{photo}` | `photos::destroy` |
 
-<!-- A module without `create` or `edit`, such as an API module, gets only the other routes. -->
-API 모듈처럼 `create`나 `edit`이 없는 모듈에는 나머지 라우트만 등록됩니다.
+<!-- A module without `create` or `edit` (for example, an API module) gets only the other routes. -->
+`create` 또는 `edit`이 없는 모듈(예: API 모듈)에는 나머지 라우트만 생성됩니다.
 
 <!-- The routes are ordinary routes, so their handlers may take the photo as a [model](#records-in-route-parameters). Laravel finds the photo by the `{photo}` parameter, or responds with a `404`, and you may link to the route with the model itself: -->
-이 라우트도 일반 라우트이므로 핸들러에서 사진을 [model](#records-in-route-parameters)로 받을 수 있습니다. Laravel은 `{photo}` 파라미터로 사진을 찾고 없으면 `404`로 응답합니다. 모델 자체를 전달해 라우트로 링크할 수도 있습니다.
+이 라우트들은 일반 라우트이므로 핸들러에서 사진을 [model](#records-in-route-parameters)로 받을 수 있습니다. Laravel은 `{photo}` 매개변수로 사진을 찾거나 `404`로 응답하며, 모델 자체를 사용하여 해당 라우트로 연결되는 링크를 만들 수 있습니다:
 
 ```rust
 // src/http/handlers/photos.rs
@@ -614,6 +629,17 @@ pub mod comments;
 resource!(photos::comments);
 ```
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
+| `GET` | `/photos/{photo}/comments/create` | `photos::comments::create` |
+| `POST` | `/photos/{photo}/comments` | `photos::comments::store` |
+| `GET` | `/photos/{photo}/comments/{comment}` | `photos::comments::show` |
+| `GET` | `/photos/{photo}/comments/{comment}/edit` | `photos::comments::edit` |
+| `PUT`, `PATCH` | `/photos/{photo}/comments/{comment}` | `photos::comments::update` |
+| `DELETE` | `/photos/{photo}/comments/{comment}` | `photos::comments::destroy` |
+-->
 | 메서드 | URI | 핸들러 |
 | --- | --- | --- |
 | `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
@@ -643,6 +669,17 @@ pub async fn show(photo: Photo, comment: Comment) -> String {
 resource!(photos::comments).shallow();
 ```
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
+| `GET` | `/photos/{photo}/comments/create` | `photos::comments::create` |
+| `POST` | `/photos/{photo}/comments` | `photos::comments::store` |
+| `GET` | `/comments/{comment}` | `photos::comments::show` |
+| `GET` | `/comments/{comment}/edit` | `photos::comments::edit` |
+| `PUT`, `PATCH` | `/comments/{comment}` | `photos::comments::update` |
+| `DELETE` | `/comments/{comment}` | `photos::comments::destroy` |
+-->
 | 메서드 | URI | 핸들러 |
 | --- | --- | --- |
 | `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
@@ -678,6 +715,13 @@ resource!(profile).single();
 <!-- With `show`, `edit`, and `update` handlers in the `profile` module, these routes will be registered: -->
 `profile` 모듈에 `show`, `edit`, `update` 핸들러가 있으면 다음 라우트가 등록됩니다.
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/profile` | `profile::show` |
+| `GET` | `/profile/edit` | `profile::edit` |
+| `PUT`, `PATCH` | `/profile` | `profile::update` |
+-->
 | 메서드 | URI | 핸들러 |
 | --- | --- | --- |
 | `GET` | `/profile` | `profile::show` |
@@ -747,8 +791,8 @@ HTML 폼은 `GET`과 `POST` 요청만 보낼 수 있습니다. 폼에서 `PUT`, 
 <!-- ## Accessing the current route -->
 ## Accessing the current route
 
-<!-- Sometimes code other than the handler needs to know which route matched, such as [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter: -->
-일부 페이지에만 적용하는 [middleware](middleware.md)처럼 핸들러 외부의 코드에서 일치한 라우트를 알아야 할 때가 있습니다. 요청의 도메인 또는 경로 파라미터를 읽으려면 `request.route`를 호출하세요. 파라미터를 문자열로 반환하며 라우트에 해당 파라미터가 없으면 `None`을 반환합니다.
+<!-- Sometimes code other than the handler needs to know which route matched, for example [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter: -->
+일부 페이지에만 적용되는 [middleware](middleware.md)처럼, 핸들러 이외의 코드에서 어떤 라우트가 매칭되었는지 알아야 할 때가 있습니다. 요청에서 도메인 또는 경로 매개변수를 읽으려면 `request.route`을 호출하세요. 매개변수를 문자열로 반환하며, 라우트에 해당 매개변수가 없으면 `None`을 반환합니다:
 
 ```rust
 if let Some(account) = request.route("account") {
@@ -756,8 +800,8 @@ if let Some(account) = request.route("account") {
 }
 ```
 
-<!-- If you need the parameter as another type, such as a number, use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type: -->
-파라미터를 숫자 등 다른 타입으로 받으려면 해당 타입을 지정해 `route_as`를 사용하세요. 핸들러의 `Params`처럼 값이 타입과 맞지 않을 때 `404`로 응답합니다.
+<!-- If you need the parameter as another type (like a number), use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type: -->
+매개변수가 다른 타입(예: 숫자)으로 필요하다면, 대신 해당 타입과 함께 `route_as`을 사용하세요. 핸들러의 `Params`처럼, 값이 타입에 맞지 않으면 `404`으로 응답합니다:
 
 ```rust
 let user_id: u64 = request.route_as("user")?;
@@ -811,15 +855,27 @@ fn cors() -> Cors {
 }
 ```
 
-| 필드 | 허용 범위 | 기본값 |
+<!--
+| Field | What it allows | Default |
 | --- | --- | --- |
-| `paths` | 교차 출처 요청에 응답할 경로. `*`는 와일드카드 | `api/*` |
-| `origins` | 애플리케이션을 호출할 수 있는 출처. `*`는 와일드카드이며, 예를 들면 `https://*.example.com` | 모두 |
-| `origin_patterns` | 다른 출처를 지정하는 정규 표현식. 예를 들면 `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | 없음 |
+| `paths` | The paths that answer cross-origin requests, where `*` is a wildcard | `api/*` |
+| `origins` | The origins that may call your application, where `*` is a wildcard: `https://*.example.com` | any |
+| `origin_patterns` | Regular expressions for other origins: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | none |
+| `methods` | The methods they may use | any |
+| `headers` | The request headers they may send | any |
+| `exposed_headers` | The response headers their JavaScript may read | none |
+| `max_age` | How long browsers may cache a preflight's answer | none |
+| `credentials` | Whether requests may carry cookies | `false` |
+-->
+| 필드 | 허용하는 항목 | 기본값 |
+| --- | --- | --- |
+| `paths` | 교차 출처 요청에 응답하는 경로. 여기서 `*`는 와일드카드입니다 | `api/*` |
+| `origins` | 애플리케이션을 호출할 수 있는 출처. 여기서 `*`는 와일드카드입니다: `https://*.example.com` | 모두 |
+| `origin_patterns` | 다른 출처에 대한 정규 표현식: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | 없음 |
 | `methods` | 사용할 수 있는 메서드 | 모두 |
-| `headers` | 보낼 수 있는 요청 헤더 | 모두 |
-| `exposed_headers` | JavaScript에서 읽을 수 있는 응답 헤더 | 없음 |
-| `max_age` | 브라우저가 사전 요청(preflight) 응답을 캐시할 수 있는 기간 | 없음 |
+| `headers` | 전송할 수 있는 요청 헤더 | 모두 허용 |
+| `exposed_headers` | 해당 JavaScript가 읽을 수 있는 응답 헤더 | 없음 |
+| `max_age` | 브라우저가 프리플라이트 응답을 캐시할 수 있는 기간 | 없음 |
 | `credentials` | 요청에 쿠키를 포함할 수 있는지 여부 | `false` |
 
 <a name="the-health-route"></a>
@@ -838,11 +894,11 @@ fn cors() -> Cors {
 })
 ```
 
-<!-- It responds with a `200` once your application has booted, and a `503` if it couldn't, such as when a package's boot check failed. It runs before any middleware, so probes by IP address work. -->
-애플리케이션이 부팅되면 `200`으로 응답하고 패키지 부팅 검사 실패 등으로 부팅할 수 없으면 `503`으로 응답합니다. 모든 미들웨어보다 먼저 실행되므로 IP 주소로 상태를 확인할 수도 있습니다.
+<!-- It responds with a `200` once your application has booted, and a `503` if it couldn't (for example, when a package's boot check failed). It runs before any middleware, so probes by IP address work. -->
+애플리케이션이 부팅되면 `200`으로 응답하고, 부팅하지 못하면(예를 들어 패키지의 부팅 검사에 실패한 경우) `503`으로 응답합니다. 모든 미들웨어보다 먼저 실행되므로 IP 주소를 통한 상태 확인도 작동합니다.
 
 <!-- The health route doesn't check your database. If your application shouldn't serve requests while its database is down, query the database in a `booted` callback in `src/app.rs`. If the query fails, the application doesn't start: -->
-상태 확인 라우트는 데이터베이스를 검사하지 않습니다. 데이터베이스가 중단된 동안 애플리케이션이 요청을 처리하지 않아야 한다면 `src/app.rs`의 `booted` 콜백에서 데이터베이스에 쿼리를 실행하세요. 쿼리가 실패하면 애플리케이션이 시작되지 않습니다.
+상태 확인 라우트는 데이터베이스를 검사하지 않습니다. 데이터베이스가 중단된 동안 애플리케이션이 요청을 처리해서는 안 된다면, `src/app.rs`의 `booted` 콜백에서 데이터베이스를 쿼리하세요. 쿼리가 실패하면 애플리케이션이 시작되지 않습니다:
 
 ```rust
 use laravel::db;

@@ -75,7 +75,7 @@ When execution reaches a sleep, a wait, or a step retry backoff, the run suspend
 <a name="setup"></a>
 ## Setup
 
-Workflows require a [queue worker](queues.md#running-the-worker) backed by a connection that supports delayed jobs, such as `database`, `redis`, or `sqs`.
+Workflows require a [queue worker](queues.md#running-the-worker) backed by a connection that supports delayed jobs (`database`, `redis`, or `sqs`).
 
 <a name="the-workflow-tables"></a>
 ### The workflow tables
@@ -87,7 +87,7 @@ The `database` workflow store persists runs across five tables on your default d
 laravel::workflow::tables!();
 ```
 
-If you'd like to change the tables, such as adding an index, replace the macro with the migration it stands for and edit it:
+If you'd like to change the tables (for example, to add an index), replace the macro with the migration it stands for and edit it:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_workflow_tables.rs
@@ -265,7 +265,7 @@ let run_id = OnboardUser { user_id: user.id }
     .await?;
 ```
 
-Starting a workflow inside `db::transaction` waits until the transaction commits and is discarded on rollback, as [dispatching a job](queues.md#database-transactions) does. Laravel captures the current [context values](context.md), such as the active tenant, and restores them on every advance.
+Starting a workflow inside `db::transaction` waits until the transaction commits and is discarded on rollback, as [dispatching a job](queues.md#database-transactions) does. Laravel captures the current [context values](context.md), like the active tenant, and restores them on every advance.
 
 <a name="starting-a-run-once"></a>
 ### Starting a run once
@@ -295,7 +295,7 @@ A unique start returns `Started::New(run_id)` or `Started::Existing(run_id)`. Ca
 <a name="attributes"></a>
 ### Attributes
 
-Attributes attach searchable metadata to a run, such as its tenant or current stage. You can filter by them with `workflow:list --attribute` and inspect them via `workflow:show` or `RunInfo::attributes()`. Set initial attributes when starting a run:
+Attributes attach searchable metadata to a run, like its tenant or current stage. You can filter by them with `workflow:list --attribute` and inspect them via `workflow:show` or `RunInfo::attributes()`. Set initial attributes when starting a run:
 
 ```rust
 let run_id = OnboardUser { user_id: user.id }
@@ -319,7 +319,7 @@ Keep attribute values short and non-sensitive, since they remain stored for the 
 <a name="deleting-a-runs-data"></a>
 ### Deleting a run's data
 
-Workflow runs retain their input, step outputs, and final output until `workflow:prune` removes them. For workflows that handle sensitive data such as bank details, chain `purge_when_finished` to wipe those payloads as soon as the run completes, fails, or is cancelled:
+Workflow runs retain their input, step outputs, and final output until `workflow:prune` removes them. For workflows that handle sensitive data like bank details, chain `purge_when_finished` to wipe those payloads as soon as the run completes, fails, or is cancelled:
 
 ```rust
 let run_id = VerifyBankAccount { account_id }
@@ -333,7 +333,7 @@ The run still retains its ID, status, attributes, and step names and timestamps,
 <a name="steps"></a>
 ## Steps
 
-`run.step(name, work)` executes `work` once and persists its result under `name`. The work can be any future returning `laravel::Result<T>` where `T` is serializable, such as an async method on the workflow struct or an inline async block:
+`run.step(name, work)` executes `work` once and persists its result under `name`. The work can be any future returning `laravel::Result<T>` where `T` is serializable, including an async method on the workflow struct or an inline async block:
 
 ```rust
 let receipt = run.step("charge card", self.charge_card()).await?;
@@ -418,12 +418,12 @@ async fn charge_card(&self) -> laravel::Result<()> {
 }
 ```
 
-You can also inspect `step.attempt()` to see the 1-based attempt number, such as when adjusting behavior on the final retry.
+You can also inspect `step.attempt()` to see the 1-based attempt number, useful for adjusting behavior on the final retry.
 
 <a name="permanent-step-failures"></a>
 ### Permanent step failures
 
-To fail a step immediately without retrying, such as when a card is declined by the bank, wrap the error with `workflow::fatal`:
+To fail a step immediately without retrying (for example, when a card is declined by the bank), wrap the error with `workflow::fatal`:
 
 ```rust
 use laravel::workflow;
@@ -698,7 +698,7 @@ Plain strings remain supported wherever a token is accepted. `Token<T>` serializ
 
 When a route exists solely to resume a workflow, like the `approve` handler above, Laravel can generate signed URLs for you in two styles.
 
-`workflow::resume_url(token, value)` returns a `ResumeUrl` representing a signed link that embeds a fixed payload, such as an "Approve" button in an email. `ResumeUrl` implements `Display` and `Serialize`, so you can call `.to_string()` or pass it directly into a mailable, template, or JSON payload:
+`workflow::resume_url(token, value)` returns a `ResumeUrl` representing a signed link that embeds a fixed payload, like an "Approve" button in an email. `ResumeUrl` implements `Display` and `Serialize`, so you can call `.to_string()` or pass it directly into a mailable, template, or JSON payload:
 
 ```rust
 use laravel::mail;
@@ -789,7 +789,7 @@ let approval_url = workflow::resume_url("expenses.42.decision", Decision::Approv
     .respond(expenses::decided, 42)?;
 ```
 
-Extracting `Resume<T>` verifies the signature, resumes the workflow before your handler runs, and provides the decoded payload. Invalid or expired signatures return `403` without invoking the handler. `resume.outcome` is `Resumed::NotFound` if no unfinished run owns the token, such as when a user clicks the link again after the run has finished. Routes that do not extract `Resume<T>` fail to compile with `respond`. Route middleware runs beforehand, so attaching `Authenticate` ensures only signed-in users can resume the run.
+Extracting `Resume<T>` verifies the signature, resumes the workflow before your handler runs, and provides the decoded payload. Invalid or expired signatures return `403` without invoking the handler. `resume.outcome` is `Resumed::NotFound` if no unfinished run owns the token (for example, when a user clicks the link again after the run has finished). Routes that do not extract `Resume<T>` fail to compile with `respond`. Route middleware runs beforehand, so attaching `Authenticate` ensures only signed-in users can resume the run.
 
 Because the signature only proves that Laravel generated the URL and not who opened it, anyone with the link can trigger it, including automated email link scanners. For sensitive approvals, protect the route with `Authenticate` or link to a confirmation page that calls `workflow::resume` on form submission.
 
@@ -942,7 +942,7 @@ fn schedule(schedule: &mut Schedule) {
 <a name="events"></a>
 ## Events
 
-Laravel dispatches [events](events.md) from `laravel::workflow::events`: `RunCompleted` when a workflow finishes, `RunFailed` after a permanent failure and its `failed` hook, and `RunCancelled` with its `reason` when a run is cancelled. Failed runs are also reported to your error handler. Any [context values](context.md) captured when the run started, such as the active tenant, are restored before your [listeners](events.md#defining-listeners) execute so log entries include them automatically:
+Laravel dispatches [events](events.md) from `laravel::workflow::events`: `RunCompleted` when a workflow finishes, `RunFailed` after a permanent failure and its `failed` hook, and `RunCancelled` with its `reason` when a run is cancelled. Failed runs are also reported to your error handler. Any [context values](context.md) captured when the run started (like the active tenant) are restored before your [listeners](events.md#defining-listeners) execute so log entries include them automatically:
 
 ```rust
 use laravel::event::{Event, listener};
@@ -954,7 +954,7 @@ pub async fn log_failed_workflow(event: Event<RunFailed>) {
 }
 ```
 
-Each time a run advances, Laravel creates a [tracing](tracing.md) span named after the workflow, such as `workflow users.onboard`. Each step attempt creates a child span, such as `step charge card`, recording the run ID, step name, and attempt number. Both spans are marked failed on error, and starting or resuming a run continues the caller's trace so the triggering HTTP request and the workflow's execution appear in the same trace.
+Each time a run advances, Laravel creates a [tracing](tracing.md) span named after the workflow (`workflow users.onboard`). Each step attempt creates a child span (`step charge card`), recording the run ID, step name, and attempt number. Both spans are marked failed on error, and starting or resuming a run continues the caller's trace so the triggering HTTP request and the workflow's execution appear in the same trace.
 
 <a name="writing-a-store"></a>
 ## Writing a store

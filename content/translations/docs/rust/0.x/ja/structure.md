@@ -29,24 +29,41 @@
 <!-- ## The root directory -->
 ## The root directory
 
-| パス | 格納する内容 |
+<!--
+| Path | What it holds |
 | --- | --- |
-| `Cargo.toml` | プロジェクト名、依存関係、データベースドライバーなどのフレームワークの[Cargo features](database.md#drivers)を指定します。 |
-| `build.rs` | マイグレーションはバイナリにコンパイルされるため、マイグレーションを追加するとアプリケーションを再ビルドします。 |
-| `.env` | データベースURLや暗号化キーなどの[environment configuration](configuration.md#environment-configuration)を格納します。 |
-| `package.json` | フロントエンドの依存関係と、`npm run dev` などのnpmスクリプトを指定します。 |
-| `vite.config.ts` | プラグイン、フロントエンドのエントリーポイント、`npm run check` が適用するフォーマットとリントのルールなど、Viteの設定を指定します。 |
-| `database/migrations/` | 変更ごとに1つのRustファイルで記述した[migrations](migrations.md)を格納します。 |
-| `database/seeders/` | データベースに行を投入する[seeders](seeding.md)を格納します。 |
-| `src/` | アプリケーションの[Rust code](#the-src-directory)を格納します。 |
-| `resources/` | ページコンポーネントやスタイルなどの[frontend's source](#the-resources-directory)を格納します。 |
-| `public/` | `favicon.ico` や `public/build/` のアセットなど、アプリケーションがそのまま配信するファイルを格納します。 |
-| `storage/` | アップロードやログなど、実行中に書き込まれる[Files your application writes](#the-storage-directory)を格納します。 |
-| `bootstrap/ssr/` | `npm run build:ssr` がビルドする[server-side rendering](inertia.md#server-side-rendering)バンドルを格納します。 |
-| `tests/` | アプリケーションの[tests](#the-tests-directory)を格納します。 |
+| `Cargo.toml` | Your project's name, dependencies, and [Cargo features](database.md#drivers) (including the database driver). |
+| `build.rs` | Cargo build script that triggers a rebuild when new database migrations are added. |
+| `.env` | Your [environment configuration](configuration.md#environment-configuration), like your database URL and encryption key. |
+| `package.json` | Your frontend dependencies and npm scripts (for example, `npm run dev`). |
+| `vite.config.ts` | Vite's configuration, including plugins, your frontend entry point, and the formatting and lint rules applied by `npm run check`. |
+| `database/migrations/` | Your application's [database migrations](migrations.md). |
+| `database/seeders/` | Your application's [database seeders](seeding.md) for populating initial or test data. |
+| `src/` | Your application's [Rust code](#the-src-directory). |
+| `resources/` | Your [frontend source](#the-resources-directory), including page components, views, and styles. |
+| `public/` | Publicly served static assets, including `favicon.ico` and the compiled Vite bundle in `public/build/`. |
+| `storage/` | [Generated application files](#the-storage-directory) like uploads and logs. |
+| `bootstrap/ssr/` | The [server-side rendering](inertia.md#server-side-rendering) bundle that `npm run build:ssr` builds. |
+| `tests/` | Your [tests](#the-tests-directory). |
+-->
+| パス | 内容 |
+| --- | --- |
+| `Cargo.toml` | プロジェクトの名前、依存関係、および[Cargo features](database.md#drivers)（データベースドライバーを含む）。 |
+| `build.rs` | 新しいデータベースマイグレーションが追加されたときに再ビルドを実行する Cargo ビルドスクリプト。 |
+| `.env` | データベースのURLや暗号化キーなどの[environment configuration](configuration.md#environment-configuration)。 |
+| `package.json` | フロントエンドの依存関係と npm スクリプト（例：`npm run dev`）。 |
+| `vite.config.ts` | プラグイン、フロントエンドのエントリーポイント、`npm run check` によって適用されるフォーマットおよび lint のルールを含む Vite の設定。 |
+| `database/migrations/` | アプリケーションの[database migrations](migrations.md)。 |
+| `database/seeders/` | 初期データやテストデータを投入するための、アプリケーションの[database seeders](seeding.md)。 |
+| `src/` | アプリケーションの[Rust code](#the-src-directory)。 |
+| `resources/` | ページコンポーネント、ビュー、スタイルを含む、あなたの[frontend source](#the-resources-directory)。 |
+| `public/` | `favicon.ico`や`public/build/`内のコンパイル済みViteバンドルなど、公開配信される静的アセット。 |
+| `storage/` | アップロードやログなどの[Generated application files](#the-storage-directory)。 |
+| `bootstrap/ssr/` | `npm run build:ssr` がビルドする [server-side rendering](inertia.md#server-side-rendering) バンドル。 |
+| `tests/` | あなたの[tests](#the-tests-directory)。 |
 
-<!-- You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests find your code by that name, as in `use app::models::User`. -->
-`Cargo.toml` の `[package]` セクションでプロジェクト名を変更できます。ただし、`[lib]` の名前は `app` のままにしてください。Laravelとテストは、`use app::models::User` のように、その名前でコードを参照するためです。
+<!-- You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests import your code under that name (for example, `use app::models::User`). -->
+`Cargo.toml` の `[package]` セクションでプロジェクト名を変更できます。ただし、`[lib]` の名前は `app` のままにしてください。Laravel とテストはその名前でコードをインポートするためです（例：`use app::models::User`）。
 
 <a name="the-resources-directory"></a>
 <!-- ### The `resources` directory -->
@@ -55,23 +72,32 @@
 <!-- The `resources` directory holds your frontend's source, which Vite builds into `public/build/`: -->
 `resources` ディレクトリにはフロントエンドのソースを配置し、Viteがそれを `public/build/` にビルドします。
 
-| パス | 格納する内容 |
+<!--
+| Path | What it holds |
 | --- | --- |
-| `resources/js/app.tsx` | Inertiaを起動するフロントエンドのエントリーポイントです。 |
-| `resources/js/pages/` | [Inertia](inertia.md)のページコンポーネントを格納します。ハンドラーは名前を指定してレンダリングするため、`inertia::render("Welcome", ...)` は `Welcome.tsx` をレンダリングします。`Error.tsx` はアプリケーションの[error pages](inertia.md#error-pages)をレンダリングします。 |
-| `resources/views/app.html` | すべてのページをレンダリングするHTMLドキュメントである[root view](inertia.md#the-root-view)です。他の[views](views.md)も `resources/views` に配置します。 |
-| `resources/css/app.css` | Tailwindをインポートするスタイルを格納します。 |
-| `resources/images/` | ページがインポートする画像を格納します。Viteは他のアセットと一緒に画像をバンドルします。 |
+| `resources/js/app.tsx` | Your frontend's entry point, which starts Inertia. |
+| `resources/js/pages/` | Your [Inertia](inertia.md) page components. A handler renders one by name, so `inertia::render("Welcome", ...)` renders `Welcome.tsx`. `Error.tsx` renders your application's [error pages](inertia.md#error-pages). |
+| `resources/views/app.html` | The [root view](inertia.md#the-root-view), the HTML document that every page renders in. Your other [views](views.md) live in `resources/views` too. |
+| `resources/css/app.css` | Your styles, which import Tailwind. |
+| `resources/images/` | Images your pages import. Vite bundles them with your other assets. |
+-->
+| パス | 格納される内容 |
+| --- | --- |
+| `resources/js/app.tsx` | Inertia を起動するフロントエンドのエントリーポイント。 |
+| `resources/js/pages/` | [Inertia](inertia.md)のページコンポーネント。ハンドラーは名前を指定してコンポーネントをレンダリングするため、`inertia::render("Welcome", ...)`は`Welcome.tsx`をレンダリングします。`Error.tsx`はアプリケーションの[error pages](inertia.md#error-pages)をレンダリングします。 |
+| `resources/views/app.html` | すべてのページがその中にレンダリングされる HTML ドキュメント、[root view](inertia.md#the-root-view)。その他の [views](views.md) も `resources/views` にあります。 |
+| `resources/css/app.css` | Tailwind をインポートするスタイル。 |
+| `resources/images/` | ページがインポートする画像。Vite が他のアセットとともにバンドルします。 |
 
 <a name="the-storage-directory"></a>
 <!-- ### The `storage` directory -->
 ### The `storage` directory
 
-<!-- The `storage` directory holds the files your application writes, and Git ignores what's inside. `storage/app/` is for files your application keeps, such as uploads or a SQLite database. The `public` [disk](filesystem.md) stores its files in `storage/app/public`, and Laravel [serves them](filesystem.md#the-public-disk) at `/storage`, so a user can download an avatar stored at `avatars/1.png` from `/storage/avatars/1.png`. The `local` disk keeps private files in `storage/app/private`. -->
-`storage` ディレクトリにはアプリケーションが書き込むファイルを格納し、Gitはその内容を無視します。`storage/app/` は、アップロードやSQLiteデータベースなど、アプリケーションが保持するファイル用です。`public` [disk](filesystem.md)は `storage/app/public` にファイルを保存し、Laravelは `/storage` でそれらを配信します（[serves them](filesystem.md#the-public-disk)）。そのため、ユーザーは `avatars/1.png` に保存したアバターを `/storage/avatars/1.png` からダウンロードできます。`local` ディスクは非公開ファイルを `storage/app/private` に保持します。
+<!-- The `storage` directory holds the files your application writes, and Git ignores what's inside. `storage/app/` is for files your application keeps, like uploads or a SQLite database. The `public` [disk](filesystem.md) stores its files in `storage/app/public`, and Laravel [serves them](filesystem.md#the-public-disk) at `/storage`, so a user can download an avatar stored at `avatars/1.png` from `/storage/avatars/1.png`. The `local` disk keeps private files in `storage/app/private`. -->
+`storage`ディレクトリにはアプリケーションが書き込むファイルが格納され、その内容はGitに無視されます。`storage/app/`は、アップロードされたファイルやSQLiteデータベースなど、アプリケーションが保持するファイル用です。`public`[disk](filesystem.md)はファイルを`storage/app/public`に保存し、Laravelは`/storage`で[serves them](filesystem.md#the-public-disk)ため、ユーザーは`avatars/1.png`に保存されたアバターを`/storage/avatars/1.png`からダウンロードできます。`local`ディスクは非公開ファイルを`storage/app/private`に保持します。
 
 <!-- In production, you'll usually store uploads in object storage instead, so every server sees the same files and they survive a redeploy. [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) works out of the box with no extra Cargo features, and you can also use any [S3-compatible disk](filesystem.md#s3-compatible-disks) by enabling Laravel's `s3` feature. -->
-本番環境では通常、アップロードをオブジェクトストレージに保存します。これにより、すべてのサーバーが同じファイルを参照でき、再デプロイ後もファイルが保持されます。[Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage)はCargoの機能を追加せずにそのまま使えます。また、Laravelの `s3` 機能を有効にすれば、任意の[S3-compatible disk](filesystem.md#s3-compatible-disks)も使用できます。
+本番環境では通常、代わりにオブジェクトストレージにアップロードされたファイルを保存することで、すべてのサーバーから同じファイルを参照でき、再デプロイ後もファイルが保持されるようにします。[Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage)は追加のCargoフィーチャーなしですぐに使用でき、Laravelの`s3`フィーチャーを有効にすれば、任意の[S3-compatible disk](filesystem.md#s3-compatible-disks)も使用できます。
 
 <!-- `storage/logs/` holds log files when you use the `daily` [log channel](logging.md#channels). By default, logs go to standard error, so the directory stays empty until you change that setting. -->
 `daily` [log channel](logging.md#channels)を使用すると、`storage/logs/` にログファイルが保存されます。デフォルトではログは標準エラー出力に送られるため、その設定を変更するまではディレクトリは空のままです。
@@ -95,13 +121,13 @@
 ### Configuring your application
 
 <!-- `src/app.rs` configures your application. Its `configure` function registers your migrations, your packages' [service providers](packages.md#service-providers), your [authentication](authentication.md) guard, your route files, and your [middleware](middleware.md). You'll come back to it whenever you register something new. -->
-`src/app.rs` はアプリケーションを構成します。その `configure` 関数は、マイグレーション、パッケージの[service providers](packages.md#service-providers)、[authentication](authentication.md)ガード、ルートファイル、[middleware](middleware.md)を登録します。新しい要素を登録するたびに、このファイルを編集します。
+`src/app.rs`はアプリケーションを設定します。その`configure`関数は、マイグレーション、パッケージの[service providers](packages.md#service-providers)、[authentication](authentication.md)ガード、ルートファイル、[middleware](middleware.md)を登録します。何か新しいものを登録するたびに、この関数に戻ることになります。
 
-<!-- `src/main.rs` runs that configuration. With no arguments, it serves your application, and with a command name, such as `laravel migrate`, it runs that [console command](console.md). -->
-`src/main.rs` はその構成を実行します。引数がなければアプリケーションを配信し、`laravel migrate` のようなコマンド名を指定すると、その[console command](console.md)を実行します。
+<!-- `src/main.rs` runs that configuration. With no arguments, it serves your application, and with a command name (like `laravel migrate`), it runs that [console command](console.md). -->
+`src/main.rs`はその設定を実行します。引数がなければアプリケーションを配信し、コマンド名（`laravel migrate`など）が指定されていれば、その[console command](console.md)を実行します。
 
 <!-- `src/testing.rs` starts from the same `configure` function, so your tests run the application you ship. It calls `for_testing` to read `.env.testing` or `.env`, applies your test environment overrides, and enables `refresh_database`, which gives each test its own database. `#[laravel::test]` calls its `create` function, so add test-only overrides there, as [Configuring your tests](testing.md#configuring-your-tests) describes. -->
-`src/testing.rs` は同じ `configure` 関数から開始するため、テストは実際に出荷するアプリケーションを実行します。`for_testing` を呼び出して `.env.testing` または `.env` を読み込み、テスト環境の上書き設定を適用し、各テストに専用のデータベースを用意する `refresh_database` を有効にします。`#[laravel::test]` はこのファイルの `create` 関数を呼び出すため、[Configuring your tests](testing.md#configuring-your-tests)の説明に従い、テスト専用の上書き設定をここに追加してください。
+`src/testing.rs`は同じ`configure`関数から開始するため、テストでは出荷するアプリケーションが実行されます。`for_testing`を呼び出して`.env.testing`または`.env`を読み込み、テスト環境のオーバーライドを適用し、各テストに専用のデータベースを提供する`refresh_database`を有効にします。`#[laravel::test]`はその`create`関数を呼び出すため、[Configuring your tests](testing.md#configuring-your-tests)で説明されているように、テスト専用のオーバーライドをそこに追加してください。
 
 <!-- `src/lib.rs` declares your application's modules, as [Adding your own modules](#adding-your-own-modules) describes. -->
 `src/lib.rs` は、[Adding your own modules](#adding-your-own-modules)で説明するように、アプリケーションのモジュールを宣言します。
@@ -111,10 +137,10 @@
 ### Routes, handlers, and middleware
 
 <!-- The `src/routes` directory holds your route files. Most routes belong in `web.rs`, whose routes run with sessions, encrypted cookies, [CSRF protection](csrf.md), and Inertia. Routes in `api.rs` are stateless, and Laravel prefixes their URIs with `/api`, so the `/version` route in `api.rs` responds at `/api/version`. `channels.rs` decides who may subscribe to your private and presence [broadcast channels](broadcasting.md). [Routing](routing.md#the-default-route-files) covers the route files in detail. -->
-`src/routes` ディレクトリにはルートファイルを配置します。ほとんどのルートは `web.rs` に置きます。このファイルのルートは、セッション、暗号化されたCookie、[CSRF protection](csrf.md)、Inertiaを使用して実行されます。`api.rs` のルートはステートレスで、LaravelがURIに `/api` プレフィックスを付けるため、`api.rs` の `/version` ルートは `/api/version` で応答します。`channels.rs` は、プライベートおよびプレゼンスの[broadcast channels](broadcasting.md)を誰が購読できるかを決定します。ルートファイルの詳細は[Routing](routing.md#the-default-route-files)で説明しています。
+`src/routes`ディレクトリにはルートファイルが格納されます。ほとんどのルートは`web.rs`に配置します。このファイルのルートは、セッション、暗号化されたCookie、[CSRF protection](csrf.md)、Inertiaを使用して実行されます。`api.rs`のルートはステートレスで、LaravelはそのURIに`/api`というプレフィックスを付けるため、`api.rs`の`/version`ルートは`/api/version`で応答します。`channels.rs`は、プライベートおよびプレゼンス[broadcast channels](broadcasting.md)を誰が購読できるかを決定します。[Routing](routing.md#the-default-route-files)ではルートファイルについて詳しく説明しています。
 
-<!-- Routes point at [handlers](handlers.md), the async functions in `src/http/handlers` that turn a request into a response. Give each resource its own module, such as `handlers::posts` for the routes that list, show, and store posts. `src/http/middleware` holds your [middleware](middleware.md), including `HandleInertiaRequests`, which [shares data](inertia.md#shared-data) with every page, and an example `#[middleware]` function you may replace. -->
-ルートは、リクエストをレスポンスに変換する `src/http/handlers` 内の非同期関数である[handlers](handlers.md)を指します。投稿の一覧表示、詳細表示、保存を行うルート用の `handlers::posts` など、リソースごとに専用のモジュールを用意してください。`src/http/middleware` には[middleware](middleware.md)を配置します。すべてのページとデータを共有する `HandleInertiaRequests`（[shares data](inertia.md#shared-data)）と、置き換えて使える `#[middleware]` 関数の例が含まれます。
+<!-- Routes point at [handlers](handlers.md), the async functions in `src/http/handlers` that turn a request into a response. Give each resource its own module, for example `handlers::posts` for the routes that list, show, and store posts. `src/http/middleware` holds your [middleware](middleware.md), including `HandleInertiaRequests`, which [shares data](inertia.md#shared-data) with every page, and an example `#[middleware]` function you may replace. -->
+ルートは[handlers](handlers.md)を指します。これは`src/http/handlers`内にある、リクエストをレスポンスに変換する非同期関数です。各リソースに専用のモジュールを用意してください。たとえば、投稿の一覧表示、個別表示、保存を行うルートには`handlers::posts`を使用します。`src/http/middleware`には[middleware](middleware.md)が格納され、すべてのページと[shares data](inertia.md#shared-data)`HandleInertiaRequests`や、置き換え可能な`#[middleware]`関数のサンプルが含まれます。
 
 <a name="models"></a>
 <!-- ### Models -->
@@ -127,8 +153,8 @@
 <!-- ### Configuration files -->
 ### Configuration files
 
-<!-- The `src/config` directory holds your [configuration files](configuration.md#config-files). Most settings come from your `.env` file, so a new application only has three: `database.rs` for your database connections, `cors.rs` for [cross-origin requests](routing.md#cors), and `services.rs` for [your own sections](configuration.md#your-own-config-sections), such as your Sentry DSN. When you need to change something environment variables can't express, such as adding a cache store, you add a file here. -->
-`src/config` ディレクトリには[configuration files](configuration.md#config-files)を配置します。ほとんどの設定は `.env` ファイルから取得するため、新しいアプリケーションにある設定ファイルは3つだけです。データベース接続用の `database.rs`、[cross-origin requests](routing.md#cors)用の `cors.rs`、Sentry DSNなどの[your own sections](configuration.md#your-own-config-sections)用の `services.rs` です。キャッシュストアの追加など、環境変数で表現できない内容を変更する必要があるときは、ここにファイルを追加します。
+<!-- The `src/config` directory holds your [configuration files](configuration.md#config-files). Most settings come from your `.env` file, so a new application only has three: `database.rs` for your database connections, `cors.rs` for [cross-origin requests](routing.md#cors), and `services.rs` for [your own sections](configuration.md#your-own-config-sections), like your Sentry DSN. When you need to change something environment variables can't express (for example, adding a cache store), you add a file here. -->
+`src/config`ディレクトリには[configuration files](configuration.md#config-files)が格納されます。ほとんどの設定は`.env`ファイルから取得されるため、新しいアプリケーションには、データベース接続用の`database.rs`、[cross-origin requests](routing.md#cors)用の`cors.rs`、Sentry DSNなどの[your own sections](configuration.md#your-own-config-sections)用の`services.rs`の3つしかありません。環境変数では表現できない変更が必要になった場合（たとえば、キャッシュストアの追加）、ここにファイルを追加します。
 
 <a name="console-commands-and-the-schedule"></a>
 <!-- ### Console commands and the schedule -->
@@ -144,8 +170,8 @@
 <!-- ### Events and listeners -->
 ### Events and listeners
 
-<!-- The `src/events` directory holds your [events](events.md), the structs that describe something your application did, such as `UserRegistered`. The `src/listeners` directory holds the `#[listener]` functions that respond to them. For example, a `send_welcome_email` listener might email each new user. Your application starts with one of each, `ExampleEvent` and `handle_example`, to show their shape. -->
-`src/events` ディレクトリには、`UserRegistered` など、アプリケーションで起きたことを表す構造体である[events](events.md)を配置します。`src/listeners` ディレクトリには、それらに応答する `#[listener]` 関数を配置します。たとえば、`send_welcome_email` リスナは新しいユーザーにメールを送信できます。初期状態のアプリケーションには、それぞれの形式を示す `ExampleEvent` と `handle_example` が1つずつ用意されています。
+<!-- The `src/events` directory holds your [events](events.md), the structs that describe something your application did (like `UserRegistered`). The `src/listeners` directory holds the `#[listener]` functions that respond to them. For example, a `send_welcome_email` listener might email each new user. Your application starts with one of each, `ExampleEvent` and `handle_example`, to show their shape. -->
+`src/events` ディレクトリには、アプリケーションが行ったこと（`UserRegistered` など）を記述する構造体である [events](events.md) が格納されます。`src/listeners` ディレクトリには、それらに応答する `#[listener]` 関数が格納されます。たとえば、`send_welcome_email` リスナーは、新規ユーザーそれぞれにメールを送信するかもしれません。アプリケーションには、それぞれの形を示すために、`ExampleEvent` と `handle_example` が最初から1つずつ用意されています。
 
 <a name="adding-your-own-modules"></a>
 <!-- ### Adding your own modules -->
@@ -154,14 +180,24 @@
 <!-- As your application grows, you'll write code your application has no module for yet. Give each kind its own module. These are the usual ones: -->
 アプリケーションが成長すると、まだモジュールを用意していない種類のコードを書くようになります。種類ごとに専用のモジュールを作成してください。一般的には次のようなモジュールを使用します。
 
+<!--
+| Module | What it holds |
+| --- | --- |
+| `src/jobs/` | Your [queued jobs](queues.md#creating-jobs). |
+| `src/mail/` | Your [mailables](mail.md#writing-mailables). |
+| `src/notifications.rs` | Your [notifications](notifications.md#writing-notifications). |
+| `src/policies/` | Your [authorization policies](authorization.md#writing-policies). |
+| `src/services/` | Your [services](container.md), registered with [`#[singleton]` or `#[bind]`](container.md#service-functions). |
+| `src/features.rs` | Your [feature flags](feature-flags.md#defining-features). |
+-->
 | モジュール | 格納する内容 |
 | --- | --- |
-| `src/jobs/` | [queued jobs](queues.md#creating-jobs)を格納します。 |
-| `src/mail/` | [mailables](mail.md#writing-mailables)を格納します。 |
-| `src/notifications.rs` | [notifications](notifications.md#writing-notifications)を格納します。 |
-| `src/policies/` | [authorization policies](authorization.md#writing-policies)を格納します。 |
-| `src/services/` | [`#[singleton]` or `#[bind]`](container.md#service-functions)で登録した[services](container.md)を格納します。 |
-| `src/features.rs` | [feature flags](feature-flags.md#defining-features)を格納します。 |
+| `src/jobs/` | あなたの[queued jobs](queues.md#creating-jobs)。 |
+| `src/mail/` | あなたの[mailables](mail.md#writing-mailables)。 |
+| `src/notifications.rs` | あなたの[notifications](notifications.md#writing-notifications)。 |
+| `src/policies/` | あなたの[authorization policies](authorization.md#writing-policies)。 |
+| `src/services/` | [`#[singleton]` or `#[bind]`](container.md#service-functions) に登録された、独自の [services](container.md)。 |
+| `src/features.rs` | あなたの[feature flags](feature-flags.md#defining-features)。 |
 
 <!-- Declare each new module in `src/lib.rs`, and declare its files in the module's `mod.rs`. This `jobs` module holds a `SendWelcomeEmail` job in `src/jobs/send_welcome_email.rs`: -->
 新しいモジュールをそれぞれ `src/lib.rs` で宣言し、そのファイルをモジュールの `mod.rs` で宣言してください。次の `jobs` モジュールは、`src/jobs/send_welcome_email.rs` に `SendWelcomeEmail` ジョブを配置します。

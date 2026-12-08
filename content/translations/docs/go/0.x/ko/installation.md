@@ -16,14 +16,18 @@
 <!-- ## Meet Laravel -->
 ## Meet Laravel
 
+<!--
 > [!WARNING]
-> Go용 Laravel은 현재 베타 버전입니다. 1.0 이전 릴리스에서는 API와 설정이 이전 버전과 호환되지 않을 수 있습니다.
+> Laravel for Go is currently in beta. Releases before 1.0 may include breaking changes to APIs and configuration.
+-->
+> [!WARNING]
+> Laravel for Go는 현재 베타 버전입니다. 1.0 이전 릴리스에는 API와 설정에 호환성을 깨뜨리는 변경 사항이 포함될 수 있습니다.
 
 <!-- Laravel for Go is a full-stack web application framework. It includes the routing, middleware, sessions, database tools, queues, and testing helpers that every web application needs, so you can spend your time on what your application does. -->
-Go용 Laravel은 풀스택 웹 애플리케이션 프레임워크입니다. 웹 애플리케이션에 필요한 라우팅, 미들웨어, 세션, 데이터베이스 도구, 큐, 테스트 도우미를 제공하므로 애플리케이션의 기능 개발에 집중할 수 있습니다.
+Laravel for Go는 풀스택 웹 애플리케이션 프레임워크입니다. 모든 웹 애플리케이션에 필요한 라우팅, 미들웨어, 세션, 데이터베이스 도구, 큐, 테스트 헬퍼를 포함하므로 애플리케이션의 기능에 시간을 집중할 수 있습니다.
 
-<!-- Laravel is built on Go's standard `net/http` package, which gives it a solid foundation: each request runs in its own goroutine, so a request waiting on the database or another service never holds up the rest. Your application is an `http.Handler`, each request embeds the standard `*http.Request`, and you may use the [handlers](handlers.md#standard-handlers) and [middleware](middleware.md#standard-middleware) that other Go libraries provide. On that foundation, Laravel adds a variety of full-stack features for building ambitious applications, from authentication and validation to queues, mail, notifications, and broadcasting. -->
-Laravel은 Go 표준 `net/http` 패키지를 기반으로 합니다. 각 요청은 별도의 고루틴에서 실행되므로 한 요청이 데이터베이스나 다른 서비스를 기다려도 나머지 요청은 계속 진행됩니다. 애플리케이션은 `http.Handler`이며, 각 요청은 표준 `*http.Request`를 임베드합니다. 다른 Go 라이브러리가 제공하는 [handlers](handlers.md#standard-handlers)와 [middleware](middleware.md#standard-middleware)도 사용할 수 있습니다. Laravel은 이를 바탕으로 인증, 유효성 검증, 큐, 메일, 알림, 브로드캐스팅 등 복잡한 애플리케이션을 만드는 데 필요한 풀스택 기능을 제공합니다.
+<!-- Laravel is built directly on Go's standard `net/http` package. Your application is an `http.Handler`, each request embeds the standard `*http.Request`, and you can use standard [handlers](handlers.md#standard-handlers) and [middleware](middleware.md#standard-middleware) from the rest of the Go ecosystem. On top of `net/http`, Laravel provides the full-stack features you need to build ambitious applications, from authentication and validation to queues, mail, notifications, and broadcasting. -->
+Laravel은 Go의 표준 `net/http` 패키지를 직접 기반으로 구축되었습니다. 애플리케이션은 `http.Handler`이며, 각 요청은 표준 `*http.Request`를 임베딩하고, Go 생태계의 다른 곳에서 제공하는 표준 [handlers](handlers.md#standard-handlers) 및 [middleware](middleware.md#standard-middleware)를 사용할 수 있습니다. Laravel은 `net/http` 위에 인증과 유효성 검사부터 큐, 메일, 알림, 브로드캐스팅까지, 야심 찬 애플리케이션을 구축하는 데 필요한 풀스택 기능을 제공합니다.
 
 <a name="creating-an-application"></a>
 <!-- ## Creating an application -->
@@ -96,8 +100,12 @@ CLI는 애플리케이션의 암호화 키도 생성해 `.env`의 `APP_KEY` 값�
 <!-- Your `.env` file holds the settings that change between your machine and your servers, such as database URLs and API keys. Since it holds your secrets, don't commit it to source control. To learn more about `.env` and the settings Laravel reads from it, check out the [configuration guide](configuration.md). -->
 `.env` 파일에는 데이터베이스 URL과 API 키처럼 로컬 컴퓨터와 서버에서 달라지는 설정이 들어 있습니다. 비밀 정보가 있으므로 버전 관리 저장소에 커밋하지 마세요. `.env`와 Laravel이 이 파일에서 읽는 설정에 대해서는 [configuration guide](configuration.md)를 참고하세요.
 
+<!--
 > [!NOTE]
-> 프로젝트의 이름과 관계없이 애플리케이션의 Go 모듈 이름은 항상 `app`입니다. 따라서 직접 만든 패키지의 import 경로는 `app/`로 시작합니다. 예를 들면 `app/models`입니다.
+> Your application's Go module is always named `app`, whatever you call your project, so imports of your own packages start with `app/`, such as `app/models`.
+-->
+> [!NOTE]
+> 프로젝트 이름을 무엇으로 정하든 애플리케이션의 Go 모듈 이름은 항상 `app`이므로, 직접 작성한 패키지의 import 경로는 `app/models`처럼 `app/`로 시작합니다.
 
 <a name="databases-and-migrations"></a>
 <!-- ### Databases and migrations -->
@@ -110,8 +118,12 @@ CLI는 애플리케이션의 암호화 키도 생성해 `.env`의 `APP_KEY` 값�
 DATABASE_URL=postgres://postgres@127.0.0.1/laravel
 ```
 
+<!--
 > [!NOTE]
-> 로컬에 PostgreSQL을 아직 설치하지 않았다면 macOS와 Windows에서는 [DBngin](https://dbngin.com/)을, macOS에서는 [Postgres.app](https://postgresapp.com/)을 사용해 몇 번의 클릭으로 로컬 PostgreSQL 서버를 시작할 수 있습니다.
+> If you don't have PostgreSQL installed locally yet, [DBngin](https://dbngin.com/) (macOS and Windows) and [Postgres.app](https://postgresapp.com/) (macOS) let you start a local PostgreSQL server in a few clicks.
+-->
+> [!NOTE]
+> 아직 로컬에 PostgreSQL을 설치하지 않았다면, [DBngin](https://dbngin.com/)(macOS 및 Windows)와 [Postgres.app](https://postgresapp.com/)(macOS)를 사용해 몇 번의 클릭으로 로컬 PostgreSQL 서버를 시작할 수 있습니다.
 
 <!-- If your PostgreSQL server uses another user, password, or port, change this URL to match. To learn more about this setting, check out the database guide's section on [configuration](database.md#configuration). Then run your [migrations](migrations.md) from your application's directory to create the `users`, `sessions`, and queue tables: -->
 PostgreSQL 서버가 다른 사용자 이름, 비밀번호 또는 포트를 사용한다면 이 URL을 그에 맞게 바꾸세요. 이 설정은 데이터베이스 가이드의 [configuration](database.md#configuration) 항목에서 자세히 설명합니다. 그런 다음 애플리케이션 디렉터리에서 [migrations](migrations.md)를 실행해 `users`, `sessions`, 큐 테이블을 만드세요.
@@ -189,8 +201,12 @@ Inertia의 [server-side rendering](inertia.md#server-side-rendering)을 사용�
 <!-- When you're ready to put your application on a server, the [deployment guide](deployment.md) walks you through building, configuring, and running it in production. -->
 애플리케이션을 서버에 배포할 때는 [deployment guide](deployment.md)를 참고하세요. 운영 환경에서 빌드하고 설정하고 실행하는 방법을 설명합니다.
 
+<!--
 > [!WARNING]
-> 배포하기 전에 `APP_ENV`가 `production`이고 `APP_DEBUG`가 `false`인지 확인하세요. 디버그 모드에서는 누구나 서버 오류 페이지에서 오류 메시지와 패닉의 스택 트레이스를 볼 수 있습니다.
+> Before you deploy, check that `APP_ENV` is `production` and `APP_DEBUG` is `false`. With debug mode on, a server error's page shows the error's message and a panic's stack trace, for anyone to see.
+-->
+> [!WARNING]
+> 배포하기 전에 `APP_ENV`가 `production`이고 `APP_DEBUG`가 `false`인지 확인하세요. 디버그 모드가 켜져 있으면 서버 오류 페이지에 오류 메시지와 패닉의 스택 트레이스가 표시되어 누구나 볼 수 있습니다.
 
 <a name="health-checks"></a>
 <!-- ### Health checks -->

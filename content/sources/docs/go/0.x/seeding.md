@@ -18,7 +18,7 @@
 
 Laravel includes the ability to seed your database with test data using seeders, giving you a test account, sample records, and baseline reference data right after running migrations.
 
-A seeder is a named function that writes rows. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include:
+A seeder is a named function that populates your database with initial or test data. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include:
 
 ```go
 // database/seeders/seeders.go

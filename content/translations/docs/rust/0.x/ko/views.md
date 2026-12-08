@@ -36,10 +36,14 @@ Laravel의 뷰는 [Jinja](https://jinja.palletsprojects.com) 문법으로 작성
 ```
 
 <!-- New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [HTMX](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md). -->
-새 Laravel 애플리케이션은 대화형 웹 애플리케이션에 가장 적합한 [Inertia](inertia.md)와 React로 UI 대부분을 구성합니다. 뷰는 [HTMX](https://htmx.org) 같은 도구를 사용하는 경우를 포함해 서버에서 렌더링하는 HTML 페이지가 필요할 때 여전히 유용하며, Inertia의 [root view](inertia.md#the-root-view)와 HTML [emails](mail.md)에도 사용됩니다.
+새 Laravel 애플리케이션은 대부분의 UI를 [Inertia](inertia.md) 및 React로 구축하며, 이는 대화형 웹 애플리케이션에 가장 적합합니다. 뷰는 서버에서 렌더링한 HTML 페이지가 필요할 때([HTMX](https://htmx.org) 같은 도구를 사용하는 경우 포함)뿐만 아니라 Inertia의 [root view](inertia.md#the-root-view) 및 HTML [emails](mail.md)에도 여전히 유용합니다.
 
+<!--
 > [!NOTE]
-> 반복문, 레이아웃, 필터, 컴포넌트 같은 템플릿 문법의 자세한 내용은 [templates guide](templates.md)를 참고하세요.
+> Looking for details on template syntax like loops, layouts, filters, and components? Check out the [templates guide](templates.md).
+-->
+> [!NOTE]
+> 반복문, 레이아웃, 필터, 컴포넌트 같은 템플릿 문법에 대한 자세한 내용을 찾고 계신가요? [templates guide](templates.md)를 확인하세요.
 
 <a name="creating-and-rendering-views"></a>
 <!-- ## Creating and rendering views -->
@@ -57,11 +61,11 @@ pub async fn show() -> View {
 }
 ```
 
-<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()` as in `view("about", ())`. -->
-첫 번째 인수는 뷰 이름(`resources/views` 안의 경로에서 `.html` 확장자를 뺀 값)이며, 두 번째 인수는 템플릿에 전달할 데이터입니다. 데이터가 필요 없는 뷰에는 `view("about", ())`처럼 `()`를 전달합니다.
+<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()`: `view("about", ())`. -->
+첫 번째 인수는 뷰의 이름(`resources/views` 내의 경로에서 `.html` 확장자를 제외한 것)이고, 두 번째 인수는 템플릿에 전달할 데이터입니다. 데이터가 필요 없는 뷰에는 `()`를 전달하세요: `view("about", ())`.
 
 <!-- If a view doesn't exist or references a variable that wasn't passed to it, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page points directly to the template's file and line. -->
-뷰가 없거나 전달받지 않은 변수를 참조하면 Laravel은 `500` 오류를 반환합니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지가 해당 템플릿 파일과 줄을 직접 가리킵니다.
+뷰가 존재하지 않거나 전달받지 않은 변수를 참조하면 Laravel은 `500` 오류로 응답합니다. [debug mode](errors.md#debug-mode)에서는 오류 페이지가 템플릿의 파일과 줄을 직접 가리킵니다.
 
 <!-- For a static page that needs no handler logic or data of its own, register it directly with [`route.view("/about", "about")`](routing.md#view-and-inertia-routes). -->
 핸들러 로직이나 별도의 데이터가 필요 없는 정적 페이지는 [`route.view("/about", "about")`](routing.md#view-and-inertia-routes)로 바로 등록할 수 있습니다.
@@ -77,8 +81,8 @@ pub async fn show() -> View {
 view("admin.profile", data! { name => "Taylor" })
 ```
 
-<!-- Templates reference other nested views using the same dot notation, such as `{% extends "layouts.app" %}`. -->
-템플릿에서도 `{% extends "layouts.app" %}`처럼 같은 점 표기법으로 다른 중첩 뷰를 참조합니다.
+<!-- Templates reference other nested views using the same dot notation, for example `{% extends "layouts.app" %}`. -->
+템플릿은 동일한 점 표기법을 사용하여 다른 중첩 뷰를 참조합니다. 예를 들면 `{% extends "layouts.app" %}`입니다.
 
 <a name="determining-if-a-view-exists"></a>
 <!-- ### Determining if a view exists -->
@@ -154,8 +158,8 @@ pub async fn index() -> laravel::Result<View> {
 <!-- ### Sharing data with all views -->
 ### Sharing data with all views
 
-<!-- When every view in your application needs the same value, such as your support email address, share it globally inside `with_views` in `src/app.rs`: -->
-지원 이메일 주소처럼 애플리케이션의 모든 뷰에 같은 값이 필요하다면 `src/app.rs`의 `with_views` 안에서 전역으로 공유합니다.
+<!-- When every view in your application needs the same value, like your support email address, share it globally inside `with_views` in `src/app.rs`: -->
+애플리케이션의 모든 뷰에 지원 이메일 주소처럼 동일한 값이 필요하다면, `src/app.rs`의 `with_views` 내에서 해당 값을 전역으로 공유하세요:
 
 ```rust
 use laravel::foundation::ApplicationBuilder;
@@ -171,10 +175,10 @@ pub fn configure() -> ApplicationBuilder {
 ```
 
 <!-- A package may share data with all views by calling `app.views().share(...)` inside its service provider's `register` method. -->
-패키지는 서비스 프로바이더의 `register` 메서드에서 `app.views().share(...)`를 호출해 모든 뷰와 데이터를 공유할 수 있습니다.
+패키지는 서비스 프로바이더의 `register` 메서드 내에서 `app.views().share(...)`를 호출하여 모든 뷰와 데이터를 공유할 수 있습니다.
 
-<!-- For data that varies per request, such as the logged-in user, call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value: -->
-로그인한 사용자처럼 요청마다 달라지는 데이터는 [middleware](middleware.md) 안에서 `laravel::view::share`를 호출합니다. 해당 요청 중 렌더링되는 뷰만 공유 값을 받습니다.
+<!-- For data that varies per request (for example, the logged-in user), call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value: -->
+요청마다 달라지는 데이터(예: 로그인한 사용자)의 경우, [middleware](middleware.md) 내에서 `laravel::view::share`를 호출하세요. 해당 요청 중에 렌더링되는 뷰만 공유된 값을 받습니다:
 
 ```rust
 use laravel::http::{Next, Request, Response, middleware};
@@ -217,15 +221,19 @@ pub async fn show(post: Post) -> View {
 <!-- `markdown::to_html` escapes any raw HTML inside the Markdown input, so this example is safe even for user-authored posts. -->
 `markdown::to_html`은 Markdown 입력에 들어 있는 원시 HTML을 이스케이프하므로 이 예제는 사용자가 작성한 게시물에도 안전합니다.
 
+<!--
 > [!WARNING]
-> 신뢰할 수 없는 사용자 입력은 먼저 이스케이프하거나 정제하지 않은 상태로 `Html::raw`에 직접 전달해서는 안 됩니다. 이스케이프되지 않은 HTML은 작성된 그대로 렌더링되며 크로스 사이트 스크립팅(XSS) 공격을 허용할 수 있습니다.
+> Never pass untrusted user input directly to `Html::raw` without escaping or sanitizing it first. Unescaped HTML is rendered as written and can allow cross-site scripting (XSS) attacks.
+-->
+> [!WARNING]
+> 신뢰할 수 없는 사용자 입력은 먼저 이스케이프하거나 무해화하지 않은 상태로 `Html::raw`에 직접 전달하지 마세요. 이스케이프되지 않은 HTML은 작성된 그대로 렌더링되며 크로스 사이트 스크립팅(XSS) 공격을 허용할 수 있습니다.
 
 <a name="rendering-fragments"></a>
 <!-- ## Rendering fragments -->
 ## Rendering fragments
 
-<!-- Sometimes a request only needs one section of a page, such as updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block: -->
-사용자가 입력하는 동안 검색 결과 목록을 갱신할 때처럼 요청에 페이지의 한 부분만 필요한 경우가 있습니다. 두 번째 템플릿에 마크업을 중복 작성하는 대신 기존 뷰의 이름 있는 블록 하나를 렌더링할 수 있습니다. 예를 들어 이 뷰는 목록을 `results` 블록으로 감쌉니다.
+<!-- Sometimes a request only needs one section of a page, like updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block: -->
+사용자가 입력할 때 검색 결과 목록을 업데이트하는 경우처럼, 요청에 페이지의 한 부분만 필요한 경우가 있습니다. 두 번째 템플릿에 마크업을 복제하는 대신 기존 뷰에서 이름이 지정된 블록 하나만 렌더링하세요. 예를 들어, 다음 뷰는 목록을 `results` 블록으로 감쌉니다:
 
 ```html
 <!-- resources/views/users/index.html -->
@@ -318,17 +326,17 @@ impl ServiceProvider for BillingServiceProvider {
 ```
 
 <!-- Package views are referenced with a `namespace::` prefix, so `billing::invoice` resolves to the package's `resources/views/invoice.html`. To override a package's view in your application, place your customized template at `resources/views/vendor/billing/invoice.html`, which Laravel checks before falling back to the package's embedded copy. -->
-패키지 뷰는 `namespace::` 접두사로 참조하므로 `billing::invoice`는 패키지의 `resources/views/invoice.html`을 가리킵니다. 애플리케이션에서 패키지 뷰를 재정의하려면 사용자 지정 템플릿을 `resources/views/vendor/billing/invoice.html`에 배치합니다. Laravel은 패키지에 포함된 사본으로 대체하기 전에 이 파일부터 확인합니다.
+패키지 뷰는 `namespace::` 접두사로 참조하므로 `billing::invoice`은 패키지의 `resources/views/invoice.html`로 해석됩니다. 애플리케이션에서 패키지 뷰를 재정의하려면 사용자 지정 템플릿을 `resources/views/vendor/billing/invoice.html`에 배치하세요. Laravel은 패키지에 내장된 사본을 사용하기 전에 이 위치를 확인합니다.
 
-<!-- `namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views`, such as `views.namespace("mail", "resources/mail")` inside `with_views`. -->
-애플리케이션의 일부 뷰를 `resources/views` 외부에 두려면 `namespace`에 디렉터리 경로를 전달할 수도 있습니다. 예를 들어 `with_views` 안에서 `views.namespace("mail", "resources/mail")`을 사용할 수 있습니다.
+<!-- `namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views` (for example, `views.namespace("mail", "resources/mail")` inside `with_views`). -->
+애플리케이션 자체 뷰 중 일부를 `resources/views` 외부에 보관하려는 경우, `namespace`에 디렉터리 경로를 전달할 수도 있습니다(예: `with_views` 내부의 `views.namespace("mail", "resources/mail")`).
 
 <a name="other-template-engines"></a>
 <!-- ## Other template engines -->
 ## Other template engines
 
-<!-- Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension such as `.md`, implement `laravel::view::Engine` and register it in a service provider: -->
-Laravel은 [MiniJinja](https://docs.rs/minijinja)로 `.html` 템플릿을 렌더링합니다. `.md` 같은 다른 확장자를 지원하려면 `laravel::view::Engine`을 구현하고 서비스 프로바이더에 등록합니다.
+<!-- Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension like `.md`, implement `laravel::view::Engine` and register it in a service provider: -->
+Laravel은 [MiniJinja](https://docs.rs/minijinja)으로 `.html` 템플릿을 렌더링합니다. `.md` 같은 다른 파일 확장자를 지원하려면 `laravel::view::Engine`을 구현하고 서비스 프로바이더에 등록하세요:
 
 ```rust
 use laravel::container::Registrar;

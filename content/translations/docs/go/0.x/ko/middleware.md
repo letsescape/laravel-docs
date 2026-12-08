@@ -25,20 +25,20 @@
 ## Introduction
 
 <!-- Middleware let you inspect and filter the HTTP requests that enter your application. For example, Laravel includes a middleware that checks whether the user is signed in. If they aren't, the middleware redirects them to your application's login page. If they are, the middleware lets the request continue on to your handler. -->
-미들웨어를 사용하면 애플리케이션으로 들어오는 HTTP 요청을 검사하고 필터링할 수 있습니다. 예를 들어 Laravel에는 사용자 로그인 여부를 확인하는 미들웨어가 있습니다. 로그인하지 않았다면 애플리케이션의 로그인 페이지로 리다이렉트합니다. 로그인했다면 요청이 핸들러로 계속 진행되도록 허용합니다.
+미들웨어를 사용하면 애플리케이션으로 들어오는 HTTP 요청을 검사하고 필터링할 수 있습니다. 예를 들어, Laravel에는 사용자가 로그인했는지 확인하는 미들웨어가 포함되어 있습니다. 로그인하지 않았다면 미들웨어가 사용자를 애플리케이션의 로그인 페이지로 리디렉션합니다. 로그인했다면 요청이 핸들러로 계속 전달되도록 합니다.
 
-<!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, one middleware might check that the user has a paid subscription, and another might add a header to every response. Laravel includes several middleware of its own, such as the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in the package of the feature they belong to, such as a `billing` package for the middleware that checks subscriptions. -->
-인증 이외의 다양한 작업에도 미들웨어를 작성할 수 있습니다. 예를 들어 유료 구독 여부를 확인하거나 모든 응답에 헤더를 추가할 수 있습니다. Laravel에는 세션을 시작하거나 사이트 간 요청 위조로부터 폼을 보호하는 미들웨어 등 여러 기본 미들웨어가 있습니다. 직접 작성한 미들웨어는 보통 구독 확인 미들웨어를 `billing` 패키지에 두는 것처럼 해당 기능의 패키지에 둡니다.
+<!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, one middleware might check that the user has a paid subscription, and another might add a header to every response. Laravel includes several middleware of its own, including the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in the package of the feature they belong to, like a `billing` package for subscription checks. -->
+인증 외에도 다양한 작업을 위한 미들웨어를 직접 작성할 수 있습니다. 예를 들어, 어떤 미들웨어는 사용자가 유료 구독 중인지 확인하고, 다른 미들웨어는 모든 응답에 헤더를 추가할 수 있습니다. Laravel에는 세션을 시작하거나 크로스 사이트 요청 위조로부터 폼을 보호하는 미들웨어를 비롯해 여러 미들웨어가 내장되어 있습니다. 직접 작성한 미들웨어는 보통 구독 확인을 위한 `billing` 패키지처럼 해당 기능의 패키지에 둡니다.
 
 <!-- Laravel also limits how large each request's body may be and how long each request may take. You set these limits on your routes rather than with middleware. To learn more, check out the routing guide's sections on [request limits](routing.md#request-limits) and [timeouts](routing.md#timeouts). -->
-Laravel은 각 요청의 본문 크기와 처리 시간도 제한합니다. 이 제한은 미들웨어 대신 라우트에 설정합니다. 자세한 내용은 라우팅 가이드의 [request limits](routing.md#request-limits)와 [timeouts](routing.md#timeouts)를 참고하세요.
+Laravel은 각 요청의 본문 크기와 처리 시간도 제한합니다. 이러한 제한은 미들웨어 대신 라우트에서 설정합니다. 자세한 내용은 라우팅 가이드의 [request limits](routing.md#request-limits) 및 [timeouts](routing.md#timeouts) 섹션을 참고하세요.
 
 <a name="defining-middleware"></a>
 <!-- ## Defining middleware -->
 ## Defining middleware
 
-<!-- A middleware is a type with a `Handle` method. `Handle` receives the request and `next`, a function that passes the request on to the rest of your application, and it returns the response. Because each middleware lives in its feature's package, a route that uses it reads well, as in `billing.Subscribed{}`. For example, this middleware sends users without a subscription to the pricing page: -->
-미들웨어는 `Handle` 메서드가 있는 타입입니다. `Handle`은 요청과 애플리케이션의 나머지 부분으로 요청을 전달하는 함수인 `next`를 받아 응답을 반환합니다. 각 미들웨어를 해당 기능의 패키지에 두므로 `billing.Subscribed{}`처럼 라우트에서 읽기 쉽습니다. 예를 들어 다음 미들웨어는 구독하지 않은 사용자를 요금제 페이지로 보냅니다.
+<!-- A middleware is a type with a `Handle` method. `Handle` receives the request and `next`, a function that passes the request on to the rest of your application, and it returns the response. Because each middleware lives in its feature's package, a route that uses it reads clearly: `billing.Subscribed{}`. For example, this middleware sends users without a subscription to the pricing page: -->
+미들웨어는 `Handle` 메서드가 있는 타입입니다. `Handle`는 요청과, 요청을 애플리케이션의 나머지 부분으로 전달하는 함수인 `next`를 받아 응답을 반환합니다. 각 미들웨어가 해당 기능의 패키지에 있으므로 이를 사용하는 라우트는 `billing.Subscribed{}`처럼 명확하게 읽힙니다. 예를 들어, 다음 미들웨어는 구독하지 않은 사용자를 요금 안내 페이지로 보냅니다:
 
 ```go
 package billing
@@ -69,16 +69,20 @@ func (Subscribed) Handle(r *web.Request, next web.Next) *web.Response {
 ```
 
 <!-- If the user has no subscription, the middleware answers with a redirect and never calls `next`, so the handler doesn't run. If the lookup fails, `web.Fail(err)` turns the error into an [error response](errors.md), as it does in a handler. Otherwise, `next(r)` passes the request deeper into your application, and the middleware returns the response that comes back. -->
-사용자에게 구독이 없으면 미들웨어는 리다이렉트로 응답하고 `next`를 호출하지 않으므로 핸들러가 실행되지 않습니다. 조회에 실패하면 핸들러에서와 마찬가지로 `web.Fail(err)`이 오류를 [error response](errors.md)로 변환합니다. 그 외에는 `next(r)`이 요청을 애플리케이션 안쪽으로 전달하고 미들웨어는 돌아온 응답을 반환합니다.
+사용자가 구독하지 않았다면 미들웨어는 리디렉션으로 응답하고 `next`를 호출하지 않으므로 핸들러가 실행되지 않습니다. 조회에 실패하면 `web.Fail(err)`가 핸들러에서와 마찬가지로 오류를 [error response](errors.md)으로 변환합니다. 그 외의 경우에는 `next(r)`가 요청을 애플리케이션의 더 안쪽으로 전달하고, 미들웨어는 돌아온 응답을 반환합니다.
 
-<!-- A middleware reads what it needs from `r`, as a handler does: headers and input, a route parameter with `r.PathValue`, the signed-in user with `r.User`, and your application's [services](services.md) with `services.From(r)`. Keep in mind that `Subscribed` reads the signed-in user, so it must run on routes behind `auth.Authenticate`. To hand a value to the handler, such as the account that a subdomain names, put the value in the request's context. To learn how, check out the context guide's section on [adding values of your own](context.md#adding-values-of-your-own). -->
-미들웨어는 핸들러처럼 `r`에서 필요한 정보를 읽습니다. 헤더와 입력, `r.PathValue`로 라우트 파라미터, `r.User`로 로그인한 사용자, `services.From(r)`로 애플리케이션의 [services](services.md)를 읽습니다. `Subscribed`는 로그인한 사용자를 읽으므로 `auth.Authenticate`를 거치는 라우트에서 실행해야 합니다. 서브도메인이 가리키는 계정처럼 핸들러에 전달할 값은 요청 컨텍스트에 넣습니다. 방법은 컨텍스트 가이드의 [adding values of your own](context.md#adding-values-of-your-own)을 참고하세요.
+<!-- A middleware reads what it needs from `r`, as a handler does: headers and input, a route parameter with `r.PathValue`, the signed-in user with `r.User`, and your application's [services](services.md) with `services.From(r)`. Keep in mind that `Subscribed` reads the signed-in user, so it must run on routes behind `auth.Authenticate`. To hand a value to the handler (like the account that a subdomain names), put the value in the request's context. To learn how, check out the context guide's section on [adding values of your own](context.md#adding-values-of-your-own). -->
+미들웨어는 핸들러와 마찬가지로 `r`에서 필요한 정보를 읽습니다. 헤더와 입력을 읽고, `r.PathValue`로 라우트 매개변수를, `r.User`로 로그인한 사용자를, `services.From(r)`로 애플리케이션의 [services](services.md)를 읽습니다. `Subscribed`는 로그인한 사용자를 읽으므로 반드시 `auth.Authenticate`를 거친 라우트에서 실행되어야 한다는 점을 기억하세요. 핸들러에 값(예: 하위 도메인이 가리키는 계정)을 전달하려면 요청의 컨텍스트에 해당 값을 넣으세요. 방법은 컨텍스트 가이드의 [adding values of your own](context.md#adding-values-of-your-own) 섹션을 참고하세요.
 
+<!--
 > [!NOTE]
-> 이 예제는 사용자만 읽습니다. `r.Bind` 등으로 본문 입력을 읽으면 요청 본문을 읽게 되며 전역 미들웨어는 Laravel이 라우트의 요청 제한을 읽기 전에 실행됩니다. 입력을 안전하게 읽고 변환하는 방법은 요청 가이드의 [input in middleware](requests.md#input-in-middleware)를 참고하세요.
+> This example only reads the user. Reading body input (for example, with `r.Bind`) reads the request's body, and a global middleware runs before Laravel has read the route's request limits. To learn how to read and transform input safely, check out the requests guide's section on [input in middleware](requests.md#input-in-middleware).
+-->
+> [!NOTE]
+> 이 예제는 사용자만 읽습니다. 본문 입력을 읽으면(예: `r.Bind` 사용) 요청 본문을 읽게 되며, 전역 미들웨어는 Laravel이 라우트의 요청 제한을 읽기 전에 실행됩니다. 입력을 안전하게 읽고 변환하는 방법은 요청 가이드의 [input in middleware](requests.md#input-in-middleware) 섹션을 참고하세요.
 
 <!-- Some middleware are short enough that a type of their own would be clutter. You may write such a middleware as a function and convert it with `web.MiddlewareFunc`. For example, this middleware asks search engines not to index a preview page: -->
-별도 타입을 만들면 오히려 복잡해질 만큼 짧은 미들웨어도 있습니다. 이런 경우 함수로 작성하고 `web.MiddlewareFunc`로 변환할 수 있습니다. 예를 들어 다음 미들웨어는 검색 엔진에 미리 보기 페이지를 색인하지 않도록 요청합니다.
+일부 미들웨어는 코드가 짧아 별도의 타입을 만들면 오히려 코드가 번잡해집니다. 이런 미들웨어는 함수로 작성하고 `web.MiddlewareFunc`로 변환할 수 있습니다. 예를 들어, 다음 미들웨어는 검색 엔진에 미리보기 페이지를 색인하지 않도록 요청합니다:
 
 ```go
 func noIndex(r *web.Request, next web.Next) *web.Response {
@@ -92,8 +96,8 @@ route.Get("/preview", preview.Show).Middleware(web.MiddlewareFunc(noIndex))
 <!-- ### Middleware and responses -->
 ### Middleware and responses
 
-<!-- Some middleware do their work after the handler, such as adding a header to every response. Code before `next` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response: -->
-모든 응답에 헤더를 추가하는 것처럼 핸들러 이후에 작업하는 미들웨어도 있습니다. `next` 앞의 코드는 핸들러 전에 실행되고 뒤의 코드는 응답이 준비되면 실행됩니다. 다음 미들웨어는 요청에 걸린 시간을 측정하고 응답에 `Server-Timing` 헤더를 추가합니다.
+<!-- Some middleware do their work after the handler, like adding a header to every response. Code before `next` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response: -->
+일부 미들웨어는 모든 응답에 헤더를 추가하는 것처럼 핸들러가 실행된 후에 작업을 수행합니다. `next` 앞의 코드는 핸들러보다 먼저 실행되고, 그 뒤의 코드는 응답이 준비되면 실행됩니다. 예를 들어, 다음 미들웨어는 요청에 걸린 시간을 측정하고 응답에 `Server-Timing` 헤더를 추가합니다:
 
 ```go
 package metrics
@@ -118,11 +122,11 @@ func (Timing) Handle(r *web.Request, next web.Next) *web.Response {
 }
 ```
 
-<!-- `next` always returns a response, even when the handler fails. By then, Laravel has already turned the handler's error into an error page, so your middleware sees a status such as `404` or `500` in `res.Status`, and the headers it adds reach error pages too. -->
-핸들러가 실패해도 `next`는 항상 응답을 반환합니다. 그때는 Laravel이 이미 핸들러의 오류를 오류 페이지로 바꾸었으므로 미들웨어는 `res.Status`에서 `404`나 `500` 같은 상태를 확인하며 추가한 헤더는 오류 페이지에도 적용됩니다.
+<!-- `next` always returns a response, even when the handler fails. By then, Laravel has already turned the handler's error into an error page, so your middleware sees a status like `404` or `500` in `res.Status`, and the headers it adds reach error pages too. -->
+`next`는 핸들러가 실패하더라도 항상 응답을 반환합니다. 이 시점에는 Laravel이 이미 핸들러의 오류를 오류 페이지로 변환했으므로, 미들웨어는 `res.Status`에서 `404` 또는 `500` 같은 상태를 확인하게 되며, 미들웨어가 추가하는 헤더는 오류 페이지에도 적용됩니다.
 
-<!-- To do something after the response has been sent, such as removing a temporary file, register a function with `r.OnFinish`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
-임시 파일 삭제처럼 응답 전송 후에 작업하려면 `r.OnFinish`로 함수를 등록합니다. 자세한 내용은 컨텍스트 가이드의 [running work after the response](context.md#running-work-after-the-response)를 참고하세요.
+<!-- To do something after the response has been sent (for example, removing a temporary file), register a function with `r.OnFinish`. To learn more, check out the context guide's section on [running work after the response](context.md#running-work-after-the-response). -->
+응답이 전송된 후에 작업을 수행하려면(예: 임시 파일 삭제), `r.OnFinish`에 함수를 등록하세요. 자세한 내용은 컨텍스트 가이드의 [running work after the response](context.md#running-work-after-the-response) 섹션을 참고하세요.
 
 <a name="registering-middleware"></a>
 <!-- ## Registering middleware -->
@@ -132,8 +136,8 @@ func (Timing) Handle(r *web.Request, next web.Next) *web.Response {
 <!-- ### Global middleware -->
 ### Global middleware
 
-<!-- To run a middleware on every HTTP request to your application, such as the `metrics.Timing` middleware above, append it to the global middleware. Use the `Middleware` option in `bootstrap/app.go`, whose function receives Laravel's default middleware: -->
-앞의 `metrics.Timing`처럼 애플리케이션의 모든 HTTP 요청에 미들웨어를 실행하려면 전역 미들웨어에 추가합니다. `bootstrap/app.go`의 `Middleware` 옵션을 사용하면 함수가 Laravel의 기본 미들웨어를 받습니다.
+<!-- To run a middleware on every HTTP request to your application, like the `metrics.Timing` middleware above, append it to the global middleware. Use the `Middleware` option in `bootstrap/app.go`, whose function receives Laravel's default middleware: -->
+위의 `metrics.Timing` 미들웨어처럼 애플리케이션으로 들어오는 모든 HTTP 요청에서 미들웨어를 실행하려면 전역 미들웨어에 추가하세요. `bootstrap/app.go`의 `Middleware` 옵션을 사용하세요. 이 옵션의 함수는 Laravel의 기본 미들웨어를 전달받습니다:
 
 ```go
 package bootstrap
@@ -246,8 +250,8 @@ account.Get("/invoices", invoices.Index)
 account.Get("/billing", subscriptions.Edit).Without(billing.Subscribed{})
 ```
 
-<!-- `Without` also removes middleware from the `web` and `api` groups. For example, Stripe can't send a CSRF token with its webhook requests, so your webhook routes need to skip the `web` group's [CSRF protection](csrf.md#excluding-uris-from-protection). If several routes need the same exception, such as all of your webhooks, call `Without` on the router instead. Every route you register on the router it returns skips the middleware: -->
-`Without`은 `web`과 `api` 그룹의 미들웨어도 제거합니다. 예를 들어 Stripe는 웹훅 요청에 CSRF 토큰을 보낼 수 없으므로 웹훅 라우트는 `web` 그룹의 [CSRF protection](csrf.md#excluding-uris-from-protection)을 건너뛰어야 합니다. 모든 웹훅처럼 여러 라우트에 같은 예외가 필요하면 라우터에서 `Without`을 호출합니다. 반환된 라우터에 등록한 모든 라우트는 해당 미들웨어를 건너뜁니다.
+<!-- `Without` also removes middleware from the `web` and `api` groups. For example, Stripe can't send a CSRF token with its webhook requests, so your webhook routes need to skip the `web` group's [CSRF protection](csrf.md#excluding-uris-from-protection). If several routes need the same exception (like all of your webhooks), call `Without` on the router instead. Every route you register on the router it returns skips the middleware: -->
+`Without`는 `web` 및 `api` 그룹에서도 미들웨어를 제거합니다. 예를 들어, Stripe는 웹훅 요청에 CSRF 토큰을 보낼 수 없으므로 웹훅 라우트는 `web` 그룹의 [CSRF protection](csrf.md#excluding-uris-from-protection)를 건너뛰어야 합니다. 여러 라우트에 동일한 예외가 필요하다면(예: 모든 웹훅), 대신 라우터에서 `Without`를 호출하세요. 반환된 라우터에 등록하는 모든 라우트는 해당 미들웨어를 건너뜁니다:
 
 ```go
 import "go.laravel.com/middleware"
@@ -258,32 +262,32 @@ hooks.Post("/stripe", webhooks.Stripe)
 hooks.Post("/github", webhooks.GitHub)
 ```
 
-<!-- `Without` matches middleware by type, so `Without(billing.Plan{})` excludes a [`billing.Plan`](#middleware-with-settings) whatever its `Name` is. To exclude a middleware you wrote as a function, convert the same function again, as in `Without(web.MiddlewareFunc(noIndex))`. -->
-`Without`은 타입으로 미들웨어를 찾으므로 `Without(billing.Plan{})`은 `Name` 값에 관계없이 [`billing.Plan`](#middleware-with-settings)을 제외합니다. 함수로 작성한 미들웨어를 제외하려면 `Without(web.MiddlewareFunc(noIndex))`처럼 같은 함수를 다시 변환합니다.
+<!-- `Without` matches middleware by type, so `Without(billing.Plan{})` excludes a [`billing.Plan`](#middleware-with-settings) whatever its `Name` is. To exclude a middleware you wrote as a function, convert the same function again: `Without(web.MiddlewareFunc(noIndex))`. -->
+`Without`는 타입으로 미들웨어를 일치시키므로, `Without(billing.Plan{})`는 `Name` 값에 관계없이 [`billing.Plan`](#middleware-with-settings)를 제외합니다. 함수로 작성한 미들웨어를 제외하려면 동일한 함수를 다시 변환하세요: `Without(web.MiddlewareFunc(noIndex))`.
 
 <!-- `Without` can't exclude a global middleware, because global middleware run before Laravel matches a route. To change a global middleware, [replace or remove](#customizing-the-defaults) it. -->
-전역 미들웨어는 Laravel이 라우트를 찾기 전에 실행되므로 `Without`으로 제외할 수 없습니다. 전역 미들웨어를 바꾸려면 [replace or remove](#customizing-the-defaults)합니다.
+전역 미들웨어는 Laravel이 라우트를 매칭하기 전에 실행되므로 `Without`로는 전역 미들웨어를 제외할 수 없습니다. 전역 미들웨어를 변경하려면 해당 미들웨어를 [replace or remove](#customizing-the-defaults)하세요.
 
 <a name="ordering"></a>
 <!-- ### Ordering -->
 ### Ordering
 
 <!-- When a request reaches a route, its middleware run in this order: -->
-요청이 라우트에 도달하면 미들웨어는 다음 순서로 실행됩니다.
+요청이 라우트에 도달하면 해당 라우트의 미들웨어는 다음 순서로 실행됩니다:
 
 <!--
 1. The global middleware, which run on every request.
 2. The `web` or `api` middleware group, depending on whether the route is defined in `routes/web.go` or `routes/api.go`. [Bare routes](routing.md#the-default-route-files) skip this step.
 3. Any middleware you assigned to a [route group](routing.md#route-groups) that contains the route. When groups are nested, the outer group's middleware run before the inner group's.
-4. Any middleware attached directly to the route's definition, such as `route.Get(...).Middleware(auth.Authenticate{})`.
+4. Any middleware attached directly to the route's definition, like `route.Get(...).Middleware(auth.Authenticate{})`.
 -->
-1. 모든 요청에서 실행하는 전역 미들웨어.
-2. 라우트가 `routes/web.go`와 `routes/api.go` 중 어디에 정의되었는지에 따른 `web` 또는 `api` 미들웨어 그룹. [Bare routes](routing.md#the-default-route-files)는 이 단계를 건너뜁니다.
-3. 해당 라우트를 포함하는 [route group](routing.md#route-groups)에 지정한 미들웨어. 그룹이 중첩되어 있으면 바깥쪽 그룹이 안쪽 그룹보다 먼저 실행됩니다.
+1. 모든 요청에서 실행되는 전역 미들웨어.
+2. 라우트가 `routes/web.go` 또는 `routes/api.go` 중 어디에 정의되어 있는지에 따라 `web` 또는 `api` 미들웨어 그룹. [Bare routes](routing.md#the-default-route-files)은 이 단계를 건너뜁니다.
+3. 해당 라우트를 포함하는 [route group](routing.md#route-groups)에 할당한 미들웨어. 그룹이 중첩된 경우 바깥쪽 그룹의 미들웨어가 안쪽 그룹의 미들웨어보다 먼저 실행됩니다.
 4. `route.Get(...).Middleware(auth.Authenticate{})`처럼 라우트 정의에 직접 연결한 미들웨어.
 
 <!-- Within each step, middleware run in the order you added them. On the way out, they see the response in the reverse order. -->
-각 단계에서는 추가한 순서대로 실행됩니다. 응답이 나올 때는 역순으로 응답을 받습니다.
+각 단계에서 미들웨어는 추가한 순서대로 실행됩니다. 응답이 나갈 때는 역순으로 응답을 확인합니다.
 
 <!-- Global middleware run before Laravel matches a route, so they also run for requests that match no route. They also run before the `web` group starts the session, so they can't read the [current route](routing.md#accessing-the-current-route), the session, or the signed-in user. A middleware that needs any of these belongs on your routes, or in the `web` group. Middleware on your routes always run after `StartSession` and `auth.Session`. If you append a middleware to the `web` group, append it after the line in `bootstrap/app.go` that adds `auth.Session`. -->
 전역 미들웨어는 Laravel이 라우트를 찾기 전에 실행되므로 일치하는 라우트가 없는 요청에서도 실행됩니다. `web` 그룹이 세션을 시작하기 전이므로 [current route](routing.md#accessing-the-current-route), 세션, 로그인한 사용자를 읽을 수 없습니다. 이런 정보가 필요한 미들웨어는 라우트나 `web` 그룹에 둡니다. 라우트의 미들웨어는 항상 `StartSession`과 `auth.Session` 이후에 실행됩니다. `web` 그룹에 추가한다면 `bootstrap/app.go`에서 `auth.Session`을 추가하는 줄 뒤에 추가합니다.
@@ -299,8 +303,8 @@ laravel route:list --middleware
 <!-- ## Middleware with settings -->
 ## Middleware with settings
 
-<!-- Some middleware need a value from the route that uses them, such as the plan a user must have to see a page. Hold these settings in the middleware's fields. For example, this middleware answers with a `403` unless the signed-in user's plan is the one in its `Name` field: -->
-페이지 열람에 필요한 요금제처럼 미들웨어를 사용하는 라우트의 값이 필요한 경우가 있습니다. 이런 설정은 미들웨어 필드에 보관합니다. 예를 들어 다음 미들웨어는 로그인한 사용자의 요금제가 `Name` 필드와 다르면 `403`으로 응답합니다.
+<!-- Some middleware need a value from the route that uses them, like the plan a user must have to see a page. Hold these settings in the middleware's fields. For example, this middleware answers with a `403` unless the signed-in user's plan is the one in its `Name` field: -->
+일부 미들웨어에는 페이지를 보려면 사용자가 가입해야 하는 요금제처럼, 해당 미들웨어를 사용하는 라우트에서 제공하는 값이 필요합니다. 이러한 설정은 미들웨어의 필드에 저장하세요. 예를 들어 다음 미들웨어는 로그인한 사용자의 요금제가 `Name` 필드에 지정된 요금제가 아니면 `403`으로 응답합니다:
 
 ```go
 package billing
@@ -334,8 +338,8 @@ func (m Plan) Handle(r *web.Request, next web.Next) *web.Response {
 }
 ```
 
-<!-- To use `Plan` on a route, set its `Name` to the plan the route requires, such as `billing.Plan{Name: "team"}`. `Plan` reads the signed-in user, so list it after `auth.Authenticate`. In this example, users on the team plan may see the team's members, but only users on the enterprise plan may see its audit log: -->
-라우트에서 `Plan`을 사용하려면 `billing.Plan{Name: "team"}`처럼 `Name`을 필요한 요금제로 설정합니다. `Plan`은 로그인한 사용자를 읽으므로 `auth.Authenticate` 뒤에 나열합니다. 다음 예제에서 팀 요금제 사용자는 팀 구성원을 볼 수 있고 엔터프라이즈 요금제 사용자만 감사 로그를 볼 수 있습니다.
+<!-- To use `Plan` on a route, set its `Name` to the plan the route requires, for example `billing.Plan{Name: "team"}`. `Plan` reads the signed-in user, so list it after `auth.Authenticate`. In this example, users on the team plan may see the team's members, but only users on the enterprise plan may see its audit log: -->
+라우트에서 `Plan`을 사용하려면 `Name`을 해당 라우트에서 요구하는 요금제로 설정하세요. 예를 들면 `billing.Plan{Name: "team"}`입니다. `Plan`은 로그인한 사용자를 읽으므로 `auth.Authenticate` 뒤에 나열하세요. 이 예제에서는 team 요금제 사용자가 팀 구성원을 볼 수 있지만, 감사 로그는 enterprise 요금제 사용자만 볼 수 있습니다:
 
 ```go
 import "go.laravel.com/auth"
@@ -353,18 +357,32 @@ team.Get("/team/audit-log", auditlog.Index).Middleware(billing.Plan{Name: "enter
 <!-- A new Laravel application comes with several middleware already registered. Some run on every request, such as the ones that trim whitespace from form input and answer cross-origin requests to your API. Others run only for routes in the `web` group, where they start the session, encrypt your cookies, and protect your forms from cross-site request forgery. You don't need to set any of them up yourself, but it helps to know what each one does. They run in the order listed, and each is a type in the `middleware` package: -->
 새 Laravel 애플리케이션에는 여러 미들웨어가 등록되어 있습니다. 폼 입력의 앞뒤 공백을 제거하거나 API에 대한 교차 출처 요청에 응답하는 미들웨어는 모든 요청에서 실행됩니다. 다른 미들웨어는 `web` 그룹의 라우트에서만 실행하며 세션을 시작하고 쿠키를 암호화하며 사이트 간 요청 위조로부터 폼을 보호합니다. 직접 설정할 필요는 없지만 각각의 역할을 알아 두면 유용합니다. 아래 순서대로 실행되며 모두 `middleware` 패키지의 타입입니다.
 
-| 미들웨어 | 적용 위치 | 역할 |
+<!--
+| Middleware | Where | What it does |
 | --- | --- | --- |
-| 신뢰하는 프록시 | 다른 모든 처리 이전 | 요청이 [trusted proxy](#trusting-proxies)를 거치지 않았다면 `X-Forwarded-*` 헤더를 제거합니다. |
-| `SecurityHeaders` | 전역 | 모든 응답에 [security headers](#security-headers)를 추가합니다. |
+| Trusted proxies | Before all others | Removes `X-Forwarded-*` headers unless the request came through a [trusted proxy](#trusting-proxies). |
+| `SecurityHeaders` | Global | Adds [security headers](#security-headers) to every response. |
+| `TrustHosts` | Global | Rejects requests for [hosts your application doesn't serve](#trusting-hosts). |
+| `HandleCORS` | Global | Answers [cross-origin requests](routing.md#cors) to your API. |
+| `SpoofMethods` | Global | Lets [HTML forms](routing.md#form-method-spoofing) send `PUT`, `PATCH`, and `DELETE` requests. |
+| `TrimStrings` | Global | Trims whitespace from string input, except passwords. |
+| `ConvertEmptyStrings` | Global | Turns empty string input into `nil`, so a blank field reads as missing. |
+| `EncryptCookies` | `web` | Encrypts the [cookies](cookies.md) you set, and decrypts them when they come back. |
+| `StartSession` | `web` | Loads the [session](session.md) before the request and saves it after. |
+| `ValidateCSRFToken` | `web` | Rejects cross-site requests that change state, as [CSRF protection](csrf.md) explains. |
+-->
+| 미들웨어 | 실행 위치 | 역할 |
+| --- | --- | --- |
+| 신뢰할 수 있는 프록시 | 다른 모든 미들웨어보다 먼저 | 요청이 [trusted proxy](#trusting-proxies)을 거쳐 온 경우가 아니면 `X-Forwarded-*` 헤더를 제거합니다. |
+| `SecurityHeaders` | 전역 | 모든 응답에 [security headers](#security-headers)을 추가합니다. |
 | `TrustHosts` | 전역 | [hosts your application doesn't serve](#trusting-hosts)에 대한 요청을 거부합니다. |
 | `HandleCORS` | 전역 | API에 대한 [cross-origin requests](routing.md#cors)에 응답합니다. |
-| `SpoofMethods` | 전역 | [HTML forms](routing.md#form-method-spoofing)가 `PUT`, `PATCH`, `DELETE` 요청을 보내도록 합니다. |
+| `SpoofMethods` | 전역 | [HTML forms](routing.md#form-method-spoofing)이 `PUT`, `PATCH` 및 `DELETE` 요청을 보낼 수 있게 합니다. |
 | `TrimStrings` | 전역 | 비밀번호를 제외한 문자열 입력의 앞뒤 공백을 제거합니다. |
-| `ConvertEmptyStrings` | 전역 | 빈 문자열 입력을 `nil`로 바꾸어 빈 필드를 누락된 것으로 읽게 합니다. |
-| `EncryptCookies` | `web` | 설정하는 [cookies](cookies.md)를 암호화하고 다시 돌아오면 복호화합니다. |
-| `StartSession` | `web` | 요청 전에 [session](session.md)을 불러오고 이후에 저장합니다. |
-| `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md)의 설명처럼 상태를 변경하는 교차 사이트 요청을 거부합니다. |
+| `ConvertEmptyStrings` | 전역 | 빈 문자열 입력을 `nil`로 변환하여 빈 필드가 누락된 것으로 처리되게 합니다. |
+| `EncryptCookies` | `web` | 설정한 [cookies](cookies.md)을 암호화하고, 다시 돌아오면 복호화합니다. |
+| `StartSession` | `web` | 요청 전에 [session](session.md)을 로드하고 요청 후에 저장합니다. |
+| `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md)에서 설명하는 대로, 상태를 변경하는 크로스 사이트 요청을 거부합니다. |
 
 <!-- The `api` group is empty. New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
 `api` 그룹은 비어 있습니다. 새 애플리케이션은 `bootstrap/app.go`에서 `web` 그룹에 두 미들웨어도 추가합니다. [`auth.Session`](authentication.md#the-session-middleware)은 로그인한 사용자를 찾고 [`inertia.Middleware`](inertia.md#the-inertia-middleware)는 Inertia 페이지를 렌더링합니다.
@@ -413,24 +431,28 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- If you don't know your load balancer's address, such as behind a cloud load balancer whose address changes, you may trust every proxy with `"*"`. The visitor's IP address is then the first one in `X-Forwarded-For`. -->
-주소가 바뀌는 클라우드 로드 밸런서처럼 주소를 모른다면 `"*"`로 모든 프록시를 신뢰할 수 있습니다. 그러면 방문자 IP 주소는 `X-Forwarded-For`의 첫 번째 주소가 됩니다.
+<!-- If you don't know your load balancer's address (for example, behind a cloud load balancer whose address changes), you may trust whichever proxy calls your application with `"*"`. The visitor's IP address is then the last one in `X-Forwarded-For` that isn't that proxy's own. Laravel ignores the addresses before it, since the visitor may have sent them. -->
+로드 밸런서의 주소를 모르는 경우(예를 들어, 주소가 변경되는 클라우드 로드 밸런서 뒤에 있는 경우), `"*"`를 사용하여 애플리케이션을 호출하는 모든 프록시를 신뢰할 수 있습니다. 이때 방문자의 IP 주소는 `X-Forwarded-For`에서 해당 프록시 자체의 주소가 아닌 마지막 주소가 됩니다. Laravel은 그 앞에 있는 주소들은 방문자가 보냈을 수 있으므로 무시합니다.
 
-<!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts every proxy there. -->
-[Laravel Cloud](https://laravel.com/cloud)에서는 별도 설정이 필요하지 않습니다. 직접 프록시를 나열하지 않으면 Laravel은 모든 프록시를 신뢰합니다.
+<!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts the proxy that calls your application there, as `"*"` does. -->
+[Laravel Cloud](https://laravel.com/cloud)에서는 아무것도 구성할 필요가 없습니다. 프록시를 직접 나열하지 않는 한, Laravel은 `"*"`와 마찬가지로 해당 환경에서 애플리케이션을 호출하는 프록시를 신뢰합니다.
 
+<!--
 > [!WARNING]
-> 로드 밸런서가 방문자가 보낸 `X-Forwarded-For` 헤더를 교체하는 경우에만 `"*"`를 신뢰하세요. 그렇지 않으면 첫 주소를 방문자가 임의로 지정할 수 있고 [rate limits](rate-limiting.md)가 집계하는 주소를 선택할 수 있습니다.
+> If requests pass through more than one proxy, such as a CDN in front of your load balancer, `"*"` reports the CDN's address. List the networks of every proxy instead, so Laravel skips them all and finds the visitor.
+-->
+> [!WARNING]
+> 로드 밸런서 앞에 CDN이 있는 경우처럼 요청이 둘 이상의 프록시를 거치면, `"*"`는 CDN의 주소를 반환합니다. 대신 모든 프록시의 네트워크를 나열하면 Laravel이 해당 프록시를 모두 건너뛰고 방문자를 찾습니다.
 
 <a name="trusting-hosts"></a>
 <!-- ### Trusting hosts -->
 ### Trusting hosts
 
-<!-- Laravel builds absolute URLs, such as password reset links, from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, Laravel doesn't check hosts, so you may develop on any address. -->
-Laravel은 요청의 호스트로 비밀번호 재설정 링크 같은 절대 URL을 생성하므로 위조된 `Host` 헤더가 링크를 다른 사이트로 향하게 할 수 있습니다. 운영 환경에서는 `APP_URL`의 호스트와 하위 도메인 요청에만 응답하고 다른 호스트에는 `400 Bad Request`를 반환합니다. `local`과 `testing` 환경에서는 호스트를 검사하지 않으므로 어떤 주소에서든 개발할 수 있습니다.
+<!-- Laravel builds absolute URLs (like password reset links) from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, Laravel doesn't check hosts, so you may develop on any address. -->
+Laravel은 요청의 호스트를 기반으로 절대 URL(예: 비밀번호 재설정 링크)을 생성하므로, 위조된 `Host` 헤더로 인해 해당 링크가 다른 사이트를 가리킬 수 있습니다. 프로덕션에서 Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대한 요청에만 응답하며, 다른 호스트에는 `400 Bad Request`를 반환합니다. `local` 및 `testing` 환경에서는 Laravel이 호스트를 확인하지 않으므로 어떤 주소에서든 개발할 수 있습니다.
 
 <!-- If your application also serves other hosts, replace `TrustHosts` with one that lists them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-다른 호스트도 서비스한다면 해당 호스트를 나열한 `TrustHosts`로 교체합니다. 목록이 기본값을 대체하므로 `APP_URL`의 호스트도 포함합니다. `*.example.com`은 `example.com`의 모든 하위 도메인을 뜻하지만 `example.com` 자체는 포함하지 않습니다.
+애플리케이션이 다른 호스트에서도 서비스를 제공한다면, `TrustHosts`를 해당 호스트가 나열된 것으로 교체하세요. 이 목록은 기본값을 대체하므로 `APP_URL`의 호스트도 포함하세요. `*.example.com`는 `example.com`의 모든 하위 도메인을 의미하지만, `example.com` 자체는 포함하지 않습니다:
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -447,16 +469,22 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 <!-- Laravel adds two security headers to every response, including error pages and the files in your `public` directory, to protect your visitors against clickjacking and content sniffing: -->
 Laravel은 클릭재킹과 콘텐츠 스니핑으로부터 방문자를 보호하기 위해 오류 페이지와 `public` 디렉터리 파일을 포함한 모든 응답에 두 보안 헤더를 추가합니다.
 
-| 헤더 | 역할 |
+<!--
+| Header | What it does |
 | --- | --- |
-| `X-Frame-Options: SAMEORIGIN` | 다른 사이트가 `<iframe>`으로 페이지를 표시하지 못하게 하며 자체 페이지에서는 허용합니다. |
-| `X-Content-Type-Options: nosniff` | 브라우저가 내용으로 응답 타입을 추측하는 대신 전송한 `Content-Type`을 사용하도록 합니다. |
+| `X-Frame-Options: SAMEORIGIN` | Stops other sites from showing your pages in an `<iframe>`, while your own pages still may. |
+| `X-Content-Type-Options: nosniff` | Tells browsers to use the `Content-Type` you send instead of guessing a response's type from its content. |
+-->
+| 헤더 | 기능 |
+| --- | --- |
+| `X-Frame-Options: SAMEORIGIN` | 다른 사이트가 `<iframe>` 안에 사용자의 페이지를 표시하지 못하게 하지만, 사용자 자신의 페이지에서는 여전히 표시할 수 있습니다. |
+| `X-Content-Type-Options: nosniff` | 브라우저가 응답의 내용으로 유형을 추측하는 대신 전송된 `Content-Type`을 사용하도록 지시합니다. |
 
 <!-- If a response already sets either header, Laravel keeps your value. If your load balancer or CDN already adds these headers, you may remove the middleware with `m.Remove(middleware.SecurityHeaders{})`. -->
-응답에 이미 해당 헤더가 있으면 Laravel은 그 값을 유지합니다. 로드 밸런서나 CDN이 이미 추가한다면 `m.Remove(middleware.SecurityHeaders{})`로 미들웨어를 제거할 수 있습니다.
+응답에 이미 두 헤더 중 하나가 설정되어 있으면 Laravel은 해당 값을 유지합니다. 로드 밸런서나 CDN이 이미 이러한 헤더를 추가한다면 `m.Remove(middleware.SecurityHeaders{})`로 미들웨어를 제거할 수 있습니다.
 
-<!-- Sometimes one page needs to appear on other sites, such as a widget that your customers embed. `SecurityHeaders` is global middleware, so a route can't skip it with `Without`. Instead, move `SecurityHeaders` into the `web` group in `bootstrap/app.go`, and into the `api` group too if you'd like your API's responses to keep the headers: -->
-고객이 삽입하는 위젯처럼 특정 페이지를 다른 사이트에 표시해야 할 때가 있습니다. `SecurityHeaders`는 전역 미들웨어이므로 라우트에서 `Without`으로 건너뛸 수 없습니다. 대신 `bootstrap/app.go`에서 `SecurityHeaders`를 `web` 그룹으로 옮기고 API 응답에도 헤더를 유지하려면 `api` 그룹에도 넣습니다.
+<!-- Sometimes one page needs to appear on other sites, like a widget that your customers embed. `SecurityHeaders` is global middleware, so a route can't skip it with `Without`. Instead, move `SecurityHeaders` into the `web` group in `bootstrap/app.go`, and into the `api` group too if you'd like your API's responses to keep the headers: -->
+고객이 삽입하는 위젯처럼 페이지가 다른 사이트에 표시되어야 할 때가 있습니다. `SecurityHeaders`는 전역 미들웨어이므로 라우트에서 `Without`로 건너뛸 수 없습니다. 대신 `SecurityHeaders`를 `bootstrap/app.go`의 `web` 그룹으로 옮기고, API 응답에도 헤더를 유지하려면 `api` 그룹으로도 옮기세요:
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -514,14 +542,18 @@ route.Get("/plans", plans.Index).Middleware(middleware.CacheHeaders{
 })
 ```
 
-<!-- `Public` lets shared caches such as a CDN store the response, and `Private` lets only the visitor's browser store it. `MaxAge` is how long the response stays fresh. The other fields, such as `NoStore` and `SharedMaxAge`, set the rest of the `Cache-Control` directives. -->
-`Public`은 CDN 같은 공유 캐시가 응답을 저장하도록 허용하고 `Private`는 방문자 브라우저만 허용합니다. `MaxAge`는 응답이 최신 상태로 유지되는 시간입니다. `NoStore`, `SharedMaxAge` 같은 나머지 필드는 다른 `Cache-Control` 지시문을 설정합니다.
+<!-- `Public` lets shared caches like a CDN store the response, and `Private` lets only the visitor's browser store it. `MaxAge` is how long the response stays fresh. The other fields (`NoStore`, `SharedMaxAge`, and others) set the rest of the `Cache-Control` directives. -->
+`Public`는 CDN 같은 공유 캐시가 응답을 저장할 수 있게 하고, `Private`는 방문자의 브라우저만 응답을 저장할 수 있게 합니다. `MaxAge`는 응답이 최신 상태로 유지되는 시간입니다. 다른 필드(`NoStore`, `SharedMaxAge` 등)는 나머지 `Cache-Control` 지시문을 설정합니다.
 
 <!-- With `ETag`, a browser that already has the current version of a response gets an empty `304 Not Modified` instead of the body. Your handler still runs, so an ETag saves bandwidth, but not the work of building the response. -->
-`ETag`를 사용하면 현재 버전의 응답을 이미 가진 브라우저는 본문 대신 빈 `304 Not Modified`를 받습니다. 핸들러는 여전히 실행되므로 ETag는 대역폭을 줄이지만 응답 생성 작업은 줄이지 않습니다.
+`ETag`를 사용하면 현재 버전의 응답을 이미 가지고 있는 브라우저는 본문 대신 빈 `304 Not Modified`를 받습니다. 핸들러는 여전히 실행되므로 ETag는 대역폭을 절약하지만 응답을 생성하는 작업까지 줄여 주지는 않습니다.
 
+<!--
 > [!WARNING]
-> `web` 그룹은 응답에 세션 쿠키 등을 설정하며 공유 캐시는 쿠키를 설정하는 응답을 보관하면 안 됩니다. `Public`은 API처럼 `web` 그룹 밖의 라우트에만 사용하고 로그인한 사용자에 관한 정보를 표시하는 응답에는 절대 사용하지 마세요.
+> The `web` group sets cookies (like the session cookie) on its responses, and shared caches shouldn't keep a response that sets cookies. Use `Public` only on routes outside the `web` group, such as your API's, and never on a response that shows anything about the signed-in user.
+-->
+> [!WARNING]
+> `web` 그룹은 응답에 쿠키(예: 세션 쿠키)를 설정하며, 공유 캐시는 쿠키를 설정하는 응답을 보관해서는 안 됩니다. `Public`는 API 라우트처럼 `web` 그룹 외부에 있는 라우트에서만 사용하고, 로그인한 사용자에 관한 정보를 조금이라도 표시하는 응답에는 절대 사용하지 마세요.
 
 <a name="standard-middleware"></a>
 <!-- ## Standard middleware -->
@@ -549,11 +581,15 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- Laravel tells wrapped middleware apart by the function you wrapped. To [exclude](#excluding-middleware) or [remove](#customizing-the-defaults) a wrapped middleware, wrap the same function again, as in `Without(web.WrapMiddleware(headers.Handler))`. -->
-Laravel은 감싼 함수를 기준으로 래핑한 미들웨어를 구분합니다. [exclude](#excluding-middleware) 또는 [remove](#customizing-the-defaults)하려면 `Without(web.WrapMiddleware(headers.Handler))`처럼 같은 함수를 다시 감쌉니다.
+<!-- Laravel tells wrapped middleware apart by the function you wrapped. To [exclude](#excluding-middleware) or [remove](#customizing-the-defaults) a wrapped middleware, wrap the same function again: `Without(web.WrapMiddleware(headers.Handler))`. -->
+Laravel은 래핑한 함수를 기준으로 래핑된 미들웨어를 구분합니다. 래핑된 미들웨어를 [exclude](#excluding-middleware) 또는 [remove](#customizing-the-defaults)하려면 같은 함수를 다시 래핑하세요: `Without(web.WrapMiddleware(headers.Handler))`.
 
+<!--
 > [!NOTE]
-> 래핑한 미들웨어는 핸들러가 메모리에서 만든 응답의 본문을 변경할 수 있고 파일 응답이나 스트리밍 응답의 헤더도 변경할 수 있습니다.
+> A wrapped middleware can change the body of a response that your handler builds in memory, and it can change the headers of a file or streamed response.
+-->
+> [!NOTE]
+> 래핑된 미들웨어는 핸들러가 메모리에서 생성하는 응답의 본문을 변경할 수 있으며, 파일 응답이나 스트리밍 응답의 헤더도 변경할 수 있습니다.
 
 <!-- If you'd like to serve a standard `http.Handler` from a route instead, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
 대신 라우트에서 표준 `http.Handler`를 제공하려면 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers)를 참고하세요.

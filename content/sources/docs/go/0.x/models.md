@@ -140,13 +140,13 @@ Laravel determines how new primary keys are generated from the `ID` field's type
 
 | Key field | New keys |
 | --- | --- |
-| `int64`, `int32`, and other integer types | Assigned by the database, such as with the auto-incrementing column created by `table.ID()` |
+| `int64`, `int32`, and other integer types | Assigned by the database (for example, the auto-incrementing column created by `table.ID()`) |
 | `uuid.UUID` | `Create`, `FirstOrCreate`, `InsertMany`, and `Upsert` generate a time-ordered version 7 UUID when zero (tag `db:",default"` to let the database assign one instead) |
 | `string` tagged `db:",uuid"` | Generates a version 7 UUID string when empty |
 | `string` tagged `db:",ulid"` | Generates a 26-character ULID string when empty |
 | Plain `string` or custom type | Must be provided explicitly when creating the model |
 
-If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (such as `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters.
+If you set a `uuid.UUID`, `db:",uuid"`, or `db:",ulid"` key yourself before creating the model, Laravel preserves your value. A custom key type that implements `encoding.TextUnmarshaler` (like `uuid.UUID`) lets [`model.FromRoute`](#finding-a-model-from-a-route) parse it from route parameters.
 
 <a name="defining-fields"></a>
 ### Defining fields
@@ -203,7 +203,7 @@ Custom types that implement `driver.Valuer` and `sql.Scanner` also work directly
 <a name="database-defaults"></a>
 ### Database defaults
 
-By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (such as a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`.
+By default, `model.Create` writes every column, including fields left at their zero value. When a column has a database default (like a `status` column defaulting to `'draft'`), writing Go's zero value would overwrite the default with `""`.
 
 Tag those fields with `db:",default"`. When a tagged field holds its zero value, `model.Create` omits the column from the `INSERT` so the database default applies, then reads the stored value back into the struct:
 
@@ -216,9 +216,9 @@ type Order struct {
 }
 ```
 
-Setting the field explicitly (such as `Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`.
+Setting the field explicitly (`Order{Status: "paid"}`) writes your value instead. You may combine `default` with a custom column name, as in `db:"state,default"`.
 
-Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (such as `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`.
+Because Go cannot distinguish an explicit zero value from an omitted field, use a pointer when you need to write a zero value to a defaulted column (for example, `Active *bool` when `active` defaults to `true`): `nil` uses the database default, while a pointer to `false` writes `false`.
 
 <a name="timestamps"></a>
 ### Timestamps
@@ -250,7 +250,7 @@ type Customer struct {
 }
 ```
 
-Enum fields work directly with queries and writes, such as `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead.
+Enum fields work directly with queries and writes, like `WhereEq("plan", models.Pro)` and `db.Values{"plan": models.Pro}`. To store a structured value that carries additional fields, use a [JSON column](#json-columns) instead.
 
 <a name="json-columns"></a>
 ### JSON columns
@@ -294,7 +294,7 @@ To learn more about JSON path expressions, `WhereJSONContains`, and `WhereJSONLe
 <a name="values-over-several-columns"></a>
 ### Values over several columns
 
-When a value spans multiple columns, such as a price with an amount and currency that you want to sum and index separately, define a struct holding those columns and tag the model field with `db:",embed"`:
+When a value spans multiple columns (like a price with an amount and currency that you want to sum and index separately), define a struct holding those columns and tag the model field with `db:",embed"`:
 
 ```go
 // models/order.go
@@ -324,7 +324,7 @@ matching, err := model.Query[models.Order]().WhereEq("total", order.Total).Get(r
 large, err := model.Query[models.Order]().WhereGt("total_amount", 1000).Get(r)
 ```
 
-JSON serialization represents embedded fields as nested objects (such as `"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well.
+JSON serialization represents embedded fields as nested objects (`"total": {"amount": 1500, "currency": "USD"}`). The `db:",embed"` tag works with [`db.Table`](queries.md) queries as well.
 
 <a name="retrieving-models"></a>
 ## Retrieving models
@@ -367,7 +367,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (such as `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`.
+When a model's key comes from a route parameter, you will usually use [`model.FromRoute`](#finding-a-model-from-a-route) instead, which also returns a `404` when a parameter fails to parse (like `/posts/hello`). To handle a missing row yourself, check `db.IsNotFound(err)`, which matches both `*db.NotFoundError` and `sql.ErrNoRows`.
 
 To retrieve several models by their IDs in a single query, pass the IDs to `FindMany`. It returns the matching models in the query's order and skips any ID with no row:
 
@@ -406,7 +406,7 @@ title, err := model.Query[models.Post]().WhereEq("id", 1).Value[string](r, "titl
 ```
 
 > [!NOTE]
-> Model queries select every column to populate the struct. To include computed values from related rows (such as each post's comment count), use [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models). To select a subset of columns into a custom struct, use [`db.Table`](queries.md#retrieving-rows) instead.
+> Model queries select every column to populate the struct. To include computed values from related rows (for example, each post's comment count), use [`WithCount` and the other relationship aggregates](model-relationships.md#counting-related-models). To select a subset of columns into a custom struct, use [`db.Table`](queries.md#retrieving-rows) instead.
 
 <a name="filtering-models"></a>
 ### Filtering models
@@ -489,7 +489,7 @@ averageVotes, err := model.Query[models.Post]().Avg[*float64](r, "votes")
 topVotes, err := model.Query[models.Post]().Max[*int64](r, "votes")
 ```
 
-`Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (such as `*float64` or `*int64`) when the query may match zero rows.
+`Sum` returns `0` when no rows match. Because SQL returns `NULL` for `Avg`, `Min`, and `Max` on an empty set, request a pointer type (`*float64` or `*int64`) when the query may match zero rows.
 
 <a name="comparing-with-subqueries"></a>
 ### Comparing with subqueries
@@ -614,7 +614,7 @@ posts, err := model.Query[models.Post]().
 posts, err := model.Query[models.Post]().Latest("created_at").Limit(10).Get(r)
 ```
 
-To order models by a value from another table (such as sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`:
+To order models by a value from another table (for example, sorting users by their most recent login), pass a scalar [`db.Table`](queries.md) subquery to `OrderBySub` or `OrderBySubDesc`:
 
 ```go
 lastLogin := db.Table("logins").
@@ -626,7 +626,7 @@ users, err := model.Query[models.User]().OrderBySubDesc(lastLogin).Get(r)
 
 To sort by a relationship count, check out [ordering by a relationship count](model-relationships.md#filtering-by-the-number-of-related-models).
 
-To sort rows in a custom domain order rather than alphabetically or numerically (such as urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last:
+To sort rows in a custom domain order rather than alphabetically or numerically (like urgent support tickets before high-priority tickets), use `InOrderOf`. Rows whose value isn't in the list appear last:
 
 ```go
 // models/ticket.go
@@ -662,7 +662,7 @@ This returns urgent tickets first, then high-priority tickets, and then low and 
 <a name="comparing-models"></a>
 ### Comparing models
 
-To check whether two model instances represent the same database row (such as verifying whether a comment's author also wrote the post), pass pointers to `model.Is`:
+To check whether two model instances represent the same database row (for example, verifying whether a comment's author also wrote the post), pass pointers to `model.Is`:
 
 ```go
 post, err := model.Query[models.Post]().With("user", "comments.user").Find(r, r.PathValue("post"))
@@ -681,7 +681,7 @@ for _, comment := range post.Comments {
 <a name="finding-a-model-from-a-route"></a>
 ## Finding a model from a route
 
-For routes that reference a model by key (such as `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record:
+For routes that reference a model by key (like `/posts/{post}`), `model.FromRoute` parses the route parameter and loads the matching record:
 
 ```go
 // routes/web.go
@@ -699,7 +699,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-`FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (such as `post.UserID`), call `model.Find` directly:
+`FromRoute` parses the parameter into the type of the model's `ID` field and returns `*db.NotFoundError` (a `404` response) when parsing fails or no row matches. When you already have a typed key (like `post.UserID`), call `model.Find` directly:
 
 ```go
 author, err := model.Find[models.User](r, post.UserID)
@@ -708,7 +708,7 @@ author, err := model.Find[models.User](r, post.UserID)
 <a name="customizing-the-key"></a>
 ### Customizing the key
 
-If every route for a model should resolve by a column other than `id` (such as `slug`), implement `RouteKeyName() string` on the model:
+If every route for a model should resolve by a column other than `id` (like `slug`), implement `RouteKeyName() string` on the model:
 
 ```go
 // models/post.go
@@ -757,7 +757,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-This works across `belongs_to_many` relationships too (such as `/teams/{team}/members/{user}`), matching only members of that team.
+This works across `belongs_to_many` relationships too (for example, `/teams/{team}/members/{user}`), matching only members of that team.
 
 <a name="creating-models"></a>
 ## Creating models
@@ -773,7 +773,7 @@ if err := model.Create(r, &post); err != nil {
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-When an insert violates a unique constraint (such as a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request.
+When an insert violates a unique constraint (like a duplicate email address), `db.IsUniqueViolation(err)` returns `true` so you can return a friendly validation error instead of failing the request.
 
 <a name="taking-values-from-a-form"></a>
 ### Taking values from a form
@@ -890,12 +890,12 @@ if created {
 }
 ```
 
-Add a unique index on the lookup columns (such as `slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first.
+Add a unique index on the lookup columns (`slug` or `email`) so concurrent requests cannot insert duplicate rows; when two requests race, the unique constraint catches the collision and the second call returns the row created by the first.
 
 <a name="upserts"></a>
 ### Upserts
 
-To insert new rows and update existing ones in a single SQL statement (such as syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict:
+To insert new rows and update existing ones in a single SQL statement (for example, syncing a product feed), call `model.Upsert` with the models, the unique identifying columns, and the columns to update on conflict:
 
 ```go
 func ImportProducts(ctx context.Context) error {
@@ -915,7 +915,7 @@ The identifying columns must have a unique index. On conflict, `Upsert` updates 
 <a name="replicating-models"></a>
 ### Replicating models
 
-To copy an existing model into a new row (such as creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`:
+To copy an existing model into a new row (like creating a billing address from a shipping address), call `model.Replicate`. It returns a copy with zeroed ID, timestamps, and relationships that you can modify and insert with `model.Create`:
 
 ```go
 billing := model.Replicate(shipping)
@@ -927,7 +927,7 @@ if err := model.Create(r, &billing); err != nil {
 }
 ```
 
-Any field you reset to its zero value (such as `Instructions = nil`) stores `NULL` or the column's database default when created.
+Any field you reset to its zero value (`Instructions = nil`) stores `NULL` or the column's database default when created.
 
 <a name="updating-models"></a>
 ## Updating models
@@ -1036,14 +1036,14 @@ err := model.Save(r, &post)
 <a name="incrementing-a-column"></a>
 ### Incrementing a column
 
-To atomically adjust a numeric counter (such as a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value:
+To atomically adjust a numeric counter (like a post's vote count) without lost updates under concurrency, use `model.Increment` or `model.Decrement`. Both run in SQL (`votes = votes + 1`), refresh `updated_at`, run [hooks](#hooks) and [events](#events), and update the struct with the stored value:
 
 ```go
 err := model.Increment(r, &post, "votes", 1)
 err = model.Decrement(r, &post, "votes", 1)
 ```
 
-For other SQL expressions, pass `db.Raw` to `model.Update`, such as `db.Values{"rating": db.Raw("rating * ?", 1.1)}`.
+For other SQL expressions, pass `db.Raw` to `model.Update`: `db.Values{"rating": db.Raw("rating * ?", 1.1)}`.
 
 <a name="updating-many-rows"></a>
 ### Updating many rows
@@ -1184,7 +1184,7 @@ type User struct {
 }
 ```
 
-Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names such as `json:"createdAt"`.
+Standard `json` tag options work as usual, including `omitzero` (which omits unloaded [relationships](model-relationships.md#serializing-relationships) and zero values) and custom field names like `json:"createdAt"`.
 
 When an endpoint needs a different JSON shape than your model, define a dedicated response struct and return it with `web.JSON`:
 
@@ -1276,7 +1276,7 @@ Hooks run inside the same transaction as the write, and `ctx` carries that trans
 <a name="events"></a>
 ## Events
 
-After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers, such as sending a welcome email whenever a new user signs up:
+After each single-model write, Laravel dispatches a `model.Created[M]`, `model.Updated[M]`, or `model.Deleted[M]` [event](events.md). Register a listener to react to model writes without coupling side effects to your handlers (for example, sending a welcome email whenever a new user signs up):
 
 ```go
 // listeners/send_welcome_email.go
@@ -1326,7 +1326,7 @@ func NotifyPreviousEmail(ctx context.Context, e model.Updated[models.User]) erro
 <a name="muting-events"></a>
 ### Muting events
 
-To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields such as slugs are still populated:
+To perform writes without dispatching model events (for example, inside a [seeder](seeding.md) that shouldn't send welcome emails), pass `event.Muted(ctx)`. Model hooks still run, so derived fields like slugs are still populated:
 
 ```go
 // database/seeders/users.go
@@ -1383,4 +1383,4 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (such as `post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions).
+Because auto-increment sequences continue incrementing across tests, assert against the IDs returned by your factories (`post.ID`) rather than hard-coded numbers like `1`. To learn more about database assertions, refreshing and seeding test databases, and testing model events, check out the testing guide's section on [database assertions](testing.md#database-assertions).

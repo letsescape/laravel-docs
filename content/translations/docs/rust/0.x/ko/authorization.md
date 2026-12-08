@@ -23,10 +23,10 @@
 ## Introduction
 
 <!-- While [authentication](authentication.md) identifies who the current user is, authorization determines which actions they are permitted to perform. For example, in a blog application, any user may read a published post, while only its author may edit or delete it. -->
-[authentication](authentication.md)이 현재 사용자가 누구인지 확인한다면 인가는 그 사용자가 어떤 작업을 수행할 수 있는지 결정합니다. 예를 들어 블로그에서는 모든 사용자가 게시된 글을 읽을 수 있지만 수정하거나 삭제하는 것은 작성자만 가능할 수 있습니다.
+[authentication](authentication.md)이 현재 사용자가 누구인지 식별한다면, 인가는 해당 사용자가 어떤 작업을 수행할 수 있는지 결정합니다. 예를 들어 블로그 애플리케이션에서는 모든 사용자가 게시된 글을 읽을 수 있지만, 작성자만 해당 글을 수정하거나 삭제할 수 있습니다.
 
-<!-- Laravel organizes authorization rules into policies. Each policy is a struct whose methods define abilities (such as `update` or `delete`) for a specific model or resource. Because you pass the policy method itself when checking an ability, misspelled names or mismatched model types are caught at compile time: -->
-Laravel은 인가 규칙을 폴리시로 구성합니다. 각 폴리시는 특정 모델이나 리소스에 대한 권한(`update`, `delete` 등)을 메서드로 정의하는 구조체입니다. 권한 검사에 폴리시 메서드 자체를 전달하므로 이름의 오타나 모델 타입 불일치는 컴파일 시점에 발견됩니다.
+<!-- Laravel organizes authorization rules into policies. Each policy is a struct whose methods define abilities, like `update` or `delete`, for a specific model or resource. Because you pass the policy method itself when checking an ability, misspelled names or mismatched model types are caught at compile time: -->
+Laravel은 인가 규칙을 정책으로 구성합니다. 각 정책은 특정 모델이나 리소스에 대해 `update` 또는 `delete` 같은 권한을 메서드로 정의하는 구조체입니다. 권한을 확인할 때 정책 메서드 자체를 전달하므로, 이름의 오타나 모델 타입 불일치는 컴파일 시점에 발견됩니다:
 
 ```rust
 user.authorize(PostPolicy::update, &post).await?;
@@ -133,8 +133,8 @@ impl PostPolicy {
 }
 ```
 
-<!-- When you want to hide whether a record exists from unauthorized users (such as another team's private project), return `Access::deny_as_not_found()`, which responds with a `404` status instead of `403`: -->
-다른 팀의 비공개 프로젝트처럼 권한 없는 사용자에게 레코드 존재 여부를 숨기려면 `Access::deny_as_not_found()`를 반환합니다. 이 메서드는 `403` 대신 `404` 상태로 응답합니다.
+<!-- When you want to hide whether a record exists from unauthorized users (for example, another team's private project), return `Access::deny_as_not_found()`, which responds with a `404` status instead of `403`: -->
+권한이 없는 사용자에게 레코드의 존재 여부를 숨기려면(예: 다른 팀의 비공개 프로젝트), `Access::deny_as_not_found()`을 반환하세요. 그러면 `403` 대신 `404` 상태로 응답합니다:
 
 ```rust
 #[policy]
@@ -160,8 +160,8 @@ Access::deny_with_status(401)
 <!-- ### Abilities without a record -->
 ### Abilities without a record
 
-<!-- Some abilities don't involve a record yet, such as creating a post. Their methods take only the user. This one lets users create posts once they've verified their email: -->
-글 생성처럼 아직 레코드가 없는 권한도 있습니다. 이런 메서드는 사용자만 받습니다. 다음 예는 이메일 인증을 마친 사용자가 글을 만들 수 있도록 허용합니다.
+<!-- Some abilities don't involve a record yet, like creating a post. Their methods take only the user. This one lets users create posts once they've verified their email: -->
+게시글 생성처럼 아직 레코드가 관련되지 않은 권한도 있습니다. 이러한 권한의 메서드는 사용자만 인자로 받습니다. 다음 메서드는 이메일 인증을 마친 사용자가 게시글을 생성할 수 있도록 합니다:
 
 ```rust
 #[policy]
@@ -229,19 +229,19 @@ impl PostPolicy {
 ```
 
 <!-- The `before` method executes automatically before every other method in the policy: -->
-`before` 메서드는 폴리시의 다른 모든 메서드보다 먼저 자동으로 실행됩니다.
+`before` 메서드는 정책의 다른 모든 메서드보다 먼저 자동으로 실행됩니다:
 
 <!--
 - Returning `Some(true)` immediately grants permission without running the requested ability method.
 - Returning `Some(false)` immediately denies permission.
-- Returning `None` falls through to the requested ability method (such as `update` or `delete`) so it can decide for itself.
+- Returning `None` falls through to the requested ability method (`update`, `delete`, and so on) so it can decide for itself.
 -->
-- `Some(true)`를 반환하면 요청한 권한 메서드를 실행하지 않고 즉시 허용합니다.
-- `Some(false)`를 반환하면 즉시 거부합니다.
-- `None`을 반환하면 `update`나 `delete` 같은 요청된 권한 메서드로 넘어가 해당 메서드가 판단합니다.
+- `Some(true)`을 반환하면 요청된 권한 메서드를 실행하지 않고 즉시 권한을 부여합니다.
+- `Some(false)`을 반환하면 즉시 권한을 거부합니다.
+- `None`을 반환하면 요청된 권한 메서드(`update`, `delete` 등)로 실행을 넘겨 해당 메서드가 직접 판단하도록 합니다.
 
 <!-- Because `before` receives `&User`, it is skipped for unauthenticated guests, allowing guest-accessible methods that accept `Option<&User>` to evaluate guests directly. -->
-`before`는 `&User`를 받으므로 인증되지 않은 게스트에게는 실행되지 않습니다. 따라서 `Option<&User>`를 받는 게스트 접근 가능 메서드에서 게스트를 직접 평가할 수 있습니다.
+`before`은 `&User`을 받으므로 인증되지 않은 게스트에 대해서는 실행을 건너뜁니다. 따라서 `Option<&User>`을 받는 게스트 접근 가능 메서드가 게스트를 직접 평가할 수 있습니다.
 
 <!-- If your `before` check needs to know which ability is being evaluated (for example, allowing administrators everything except permanently deleting posts), accept the method's name as a second `&str` parameter: -->
 관리자에게 글 영구 삭제를 제외한 모든 작업을 허용하는 경우처럼 `before`에서 검사할 권한을 알아야 한다면, 메서드 이름을 두 번째 `&str` 파라미터로 받습니다.
@@ -291,8 +291,8 @@ impl PostPolicy {
 }
 ```
 
-<!-- If an asynchronous policy method returns an `Err` (such as from a failed database query), Laravel fails the request with a `500` server error rather than treating it as an authorization denial. -->
-비동기 폴리시 메서드가 데이터베이스 쿼리 실패 등으로 `Err`를 반환하면 Laravel은 인가 거부로 처리하지 않고 `500` 서버 오류로 요청을 실패 처리합니다.
+<!-- If an asynchronous policy method returns an `Err` (for example, from a failed database query), Laravel fails the request with a `500` server error rather than treating it as an authorization denial. -->
+비동기 정책 메서드가 `Err`을 반환하면(예: 데이터베이스 쿼리 실패로 인해), Laravel은 이를 인가 거부로 처리하는 대신 `500` 서버 오류로 요청을 실패 처리합니다.
 
 <a name="checking-abilities"></a>
 <!-- ## Checking abilities -->
@@ -334,10 +334,10 @@ pub async fn show(
 `authorize`는 거부되면 오류를 반환하므로 `?`가 [configured status and message](#denying-with-a-message)로 핸들러를 중단합니다. `can`은 `bool`을 반환하므로 직접 분기할 수 있습니다.
 
 <!-- Both methods come from the `Authorizable` trait imported by the [prelude](prelude.md) and automatically implemented for every `Authenticatable` model. -->
-두 메서드는 [prelude](prelude.md)가 가져오는 `Authorizable` 트레이트에서 제공되며, 모든 `Authenticatable` 모델에 자동으로 구현됩니다.
+두 메서드는 모두 [prelude](prelude.md)에서 가져오는 `Authorizable` 트레이트에서 제공되며, 이 트레이트는 모든 `Authenticatable` 모델에 자동으로 구현됩니다.
 
-<!-- For abilities that do not take a model or any additional arguments beyond the user (such as `PostPolicy::create`), pass `()` as the second argument: -->
-`PostPolicy::create`처럼 사용자 외에 모델이나 추가 인수를 받지 않는 권한은 두 번째 인수로 `()`를 전달합니다.
+<!-- For abilities that do not take a model or any additional arguments beyond the user, like `PostPolicy::create`, pass `()` as the second argument: -->
+`PostPolicy::create`처럼 사용자 외에 모델이나 추가 인수를 받지 않는 권한에는 두 번째 인수로 `()`를 전달하세요:
 
 ```rust
 pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
@@ -411,8 +411,8 @@ user.authorize(PostPolicy::move_to, (&post, &category)).await?;
 <!-- ### Authorizing a form -->
 ### Authorizing a form
 
-<!-- A [form type](validation.md#authorizing-the-request) can authorize the incoming request automatically using `#[validate(authorize(..))]`, so your handler does not need to call `authorize` itself. When the policy method expects a model (such as `Post` on a `/posts/{post}` route), pass `route("post")` to resolve that route parameter and pass the model to the policy: -->
-[form type](validation.md#authorizing-the-request)은 `#[validate(authorize(..))]`로 수신 요청을 자동 인가할 수 있어 핸들러에서 직접 `authorize`를 호출할 필요가 없습니다. 폴리시 메서드가 `/posts/{post}` 라우트의 `Post`처럼 모델을 요구하면 `route("post")`를 전달하여 라우트 파라미터를 해석하고 폴리시에 모델을 전달합니다.
+<!-- A [form type](validation.md#authorizing-the-request) can authorize the incoming request automatically using `#[validate(authorize(..))]`, so your handler does not need to call `authorize` itself. When the policy method expects a model, like `Post` on a `/posts/{post}` route, pass `route("post")` to resolve that route parameter and pass the model to the policy: -->
+[form type](validation.md#authorizing-the-request)는 `#[validate(authorize(..))]`를 사용하여 들어오는 요청의 권한을 자동으로 검사할 수 있으므로, 핸들러에서 직접 `authorize`를 호출할 필요가 없습니다. `/posts/{post}` 라우트의 `Post`처럼 정책 메서드가 모델을 요구하는 경우, `route("post")`를 전달하여 해당 라우트 매개변수를 해석하고 모델을 정책에 전달하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -435,10 +435,10 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 ```
 
 <!-- `Valid<UpdatePost>` checks `PostPolicy::update` for the current user before it validates the input. A user who may not update the post gets the denial's response, not validation errors. -->
-`Valid<UpdatePost>`는 입력 검증 전에 현재 사용자에 대해 `PostPolicy::update`를 검사합니다. 글을 수정할 수 없는 사용자는 유효성 검증 오류가 아닌 거부 응답을 받습니다.
+`Valid<UpdatePost>`는 입력의 유효성을 검사하기 전에 현재 사용자에 대해 `PostPolicy::update`를 확인합니다. 게시물을 수정할 권한이 없는 사용자는 유효성 검사 오류 대신 거부 응답을 받습니다.
 
-<!-- For an ability without a record, leave out the arguments, as in `#[validate(authorize(PostPolicy::create))]`. List several records in the method's order, as in `authorize(PostPolicy::move_to, route("post"), route("category"))`. -->
-레코드가 없는 권한은 `#[validate(authorize(PostPolicy::create))]`처럼 인수를 생략합니다. 여러 레코드는 `authorize(PostPolicy::move_to, route("post"), route("category"))`처럼 메서드 순서대로 나열합니다.
+<!-- For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. To authorize against several records, list them in the method's parameter order: `authorize(PostPolicy::move_to, route("post"), route("category"))`. -->
+레코드가 없는 권한에는 인수를 생략하세요: `#[validate(authorize(PostPolicy::create))]`. 여러 레코드에 대해 권한을 검사하려면 메서드의 매개변수 순서대로 나열하세요: `authorize(PostPolicy::move_to, route("post"), route("category"))`.
 
 <a name="checking-types-other-than-users"></a>
 <!-- ### Checking types other than users -->
@@ -464,8 +464,8 @@ impl ProjectPolicy {
 }
 ```
 
-<!-- Then check the team as you would a user, such as in a handler for the route `/teams/{team}/projects`: -->
-이제 `/teams/{team}/projects` 라우트의 핸들러 등에서 사용자를 검사하듯 팀을 검사합니다.
+<!-- Then check the team as you would a user, for example in a handler for the route `/teams/{team}/projects`: -->
+그런 다음 사용자를 검사할 때와 같은 방식으로 팀을 검사하세요. 예를 들어 `/teams/{team}/projects` 라우트의 핸들러에서 검사할 수 있습니다:
 
 ```rust
 pub async fn store(team: Team) -> laravel::Result<Redirect> {
@@ -549,8 +549,8 @@ pub async fn show(
 }
 ```
 
-<!-- For abilities that every page needs, such as whether the user may create posts, return them from your Inertia middleware's [`share`](inertia.md#shared-data) method, in `src/http/middleware`: -->
-사용자의 글 생성 가능 여부처럼 모든 페이지가 필요한 권한은 `src/http/middleware`에 있는 Inertia 미들웨어의 [`share`](inertia.md#shared-data) 메서드에서 반환합니다.
+<!-- For abilities that every page needs, like whether the user may create posts, return them from your Inertia middleware's [`share`](inertia.md#shared-data) method, in `src/http/middleware`: -->
+사용자가 게시물을 작성할 수 있는지 여부처럼 모든 페이지에 필요한 권한은 `src/http/middleware`에 있는 Inertia 미들웨어의 [`share`](inertia.md#shared-data) 메서드에서 반환하세요:
 
 ```rust
 use laravel::http::Request;
@@ -625,5 +625,5 @@ async fn only_the_author_may_update_a_post(app: Application) -> laravel::Result<
 }
 ```
 
-<!-- A policy method is an ordinary function, so a unit test may also call it directly with records you build in the test, as in `PostPolicy::update(&user, &post)`. `before` runs in a direct call too. -->
-폴리시 메서드는 일반 함수이므로 단위 테스트에서 생성한 레코드로 `PostPolicy::update(&user, &post)`처럼 직접 호출할 수도 있습니다. 직접 호출해도 `before`가 실행됩니다.
+<!-- A policy method is an ordinary function, so a unit test may also call it directly with records you build in the test, for example `PostPolicy::update(&user, &post)`. `before` runs in a direct call too. -->
+정책 메서드는 일반 함수이므로, 단위 테스트에서도 테스트 안에서 만든 레코드를 사용해 직접 호출할 수 있습니다. 예를 들면 `PostPolicy::update(&user, &post)`와 같습니다. 직접 호출할 때도 `before`가 실행됩니다.

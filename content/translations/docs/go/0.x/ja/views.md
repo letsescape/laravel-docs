@@ -35,10 +35,14 @@ Laravelのビューは、Goの[`html/template`](https://pkg.go.dev/html/template
 ```
 
 <!-- New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [htmx](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md). -->
-新しいLaravelアプリケーションは、インタラクティブなWebアプリケーションに最適な[Inertia](inertia.md)とReactでUIの大部分を構築します。ビューは、[htmx](https://htmx.org)などのツールを含め、サーバーでレンダリングするHTMLページが必要な場合にも役立ちます。また、Inertiaの[root view](inertia.md#the-root-view)やHTML[emails](mail.md)にも使用します。
+新しい Laravel アプリケーションは、UI の大部分を [Inertia](inertia.md) と React で構築します。これは、インタラクティブな Web アプリケーションに最適です。ビューは、サーバーでレンダリングされる HTML ページが必要な場合（[htmx](https://htmx.org) のようなツールを使う場合も含む）や、Inertia の [root view](inertia.md#the-root-view)、HTML [emails](mail.md) にも引き続き役立ちます。
 
+<!--
 > [!NOTE]
-> ループ、レイアウト、ヘルパーなどのテンプレート構文の詳細は、[templates guide](templates.md)を参照してください。
+> Looking for details on template syntax like loops, layouts, and helpers? Check out the [templates guide](templates.md).
+-->
+> [!NOTE]
+> ループ、レイアウト、ヘルパーなどのテンプレート構文について詳しく知りたい場合は、[templates guide](templates.md) を参照してください。
 
 <a name="creating-and-rendering-views"></a>
 <!-- ## Creating and rendering views -->
@@ -57,11 +61,11 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`, as in `web.View("about", nil)`. -->
-最初の引数はビュー名で、`resources/views`内のパスから`.html`拡張子を除いたものです。2番目の引数はビューに渡すデータで、ビューは`.`として読み取ります。データが不要なビューには、`web.View("about", nil)`のように`nil`を渡してください。
+<!-- The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`: `web.View("about", nil)`. -->
+第1引数はビューの名前（`resources/views` 内のパスから拡張子 `.html` を除いたもの）で、第2引数はビューに渡すデータです。ビューはこのデータを `.` として読み取ります。データが不要なビューには、`nil` を渡してください：`web.View("about", nil)`。
 
 <!-- The view renders right after your handler returns. If the view doesn't exist, or reads a field that its data doesn't have, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page names the view and the line that failed. -->
-ビューはハンドラーが返った直後にレンダリングされます。ビューが存在しない場合や、データにないフィールドを読み取った場合、Laravelは`500`エラーで応答します。[debug mode](errors.md#debug-mode)では、エラーページにビュー名と失敗した行が表示されます。
+ビューは、ハンドラーが戻った直後にレンダリングされます。ビューが存在しない場合、またはデータにないフィールドを読み取ろうとした場合、Laravel は `500` エラーを返します。[debug mode](errors.md#debug-mode) では、エラーページにビュー名とエラーが発生した行が表示されます。
 
 <!-- For a static page that needs no handler logic or data of its own, register it directly in `routes/web.go` with [`route.View("/about", "about", nil)`](routing.md#view-and-inertia-routes). -->
 独自のハンドラーロジックやデータが不要な静的ページは、`routes/web.go`で[`route.View("/about", "about", nil)`](routing.md#view-and-inertia-routes)を使って直接登録してください。
@@ -77,15 +81,15 @@ func Show(r *web.Request) *web.Response {
 return web.View("admin.profile", user)
 ```
 
-<!-- Views include other nested views using the same dot notation, such as `{{template "admin.sidebar" .}}`. Because dots stand for directories, keep them out of your file names. -->
-ビューは、`{{template "admin.sidebar" .}}`のように同じドット記法を使って、他のネストしたビューを含めます。ドットはディレクトリを表すため、ファイル名には含めないでください。
+<!-- Views include other nested views using the same dot notation (`{{template "admin.sidebar" .}}`). Because dots stand for directories, keep them out of your file names. -->
+ビューは、同じドット記法（`{{template "admin.sidebar" .}}`）を使って、ネストされた他のビューをインクルードします。ドットはディレクトリを表すため、ファイル名には含めないでください。
 
 <a name="determining-if-a-view-exists"></a>
 <!-- ### Determining if a view exists -->
 ### Determining if a view exists
 
-<!-- Sometimes a page has a view of its own for some records and a shared view for the rest, such as a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages): -->
-一部のプランだけにカスタムレイアウトを使う料金ページのように、特定のレコードには専用ビューを、それ以外には共通ビューを使う場合があります。レンダリング前にビューの存在を確認するには、リクエストとビュー名を指定して`view.Exists`を呼び出してください。アプリケーションのビューと、[packages](#views-from-packages)が登録したビューの両方を確認します。
+<!-- Sometimes a page has a view of its own for some records and a shared view for the rest, like a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages): -->
+一部のプランに独自のレイアウトを用意した料金ページのように、一部のレコードには専用のビューを、それ以外には共通のビューを使うページもあります。レンダリング前にビューが存在するかどうかを確認するには、リクエストとビュー名を渡して `view.Exists` を呼び出します。アプリケーションのビューと、[packages](#views-from-packages) によって登録されたビューの両方が確認されます：
 
 ```go
 name := "plans." + plan.Slug
@@ -100,8 +104,8 @@ return web.View(name, plan)
 <!-- ### Rendering a view to a string -->
 ### Rendering a view to a string
 
-<!-- Sometimes you need a view's rendered HTML rather than an HTTP response, such as when saving a generated report to [file storage](filesystem.md). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes: -->
-生成したレポートを[file storage](filesystem.md)に保存する場合など、HTTPレスポンスではなく、レンダリング済みのHTMLが必要なことがあります。リクエスト、ビュー名、データを指定して`view.Render`を呼び出すと、HTMLをバイト列として返します。
+<!-- Sometimes you need a view's rendered HTML rather than an HTTP response (for example, when saving a generated report to [file storage](filesystem.md)). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes: -->
+HTTP レスポンスではなく、ビューをレンダリングした HTML が必要な場合もあります（たとえば、生成したレポートを [file storage](filesystem.md) に保存する場合）。リクエスト、ビュー名、そのデータを渡して `view.Render` を呼び出すと、HTML がバイト列として返されます：
 
 ```go
 package reports
@@ -131,18 +135,22 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request, such as `csrfField`, `auth`, and `head`, fail the render. -->
-[job](queues.md)や[command](console.md)では、`r`の代わりに受け取った`ctx`を渡してください。リクエストがなくても、ビューは`route`でリンクを作成し、`config`を読み取れます。ただし、`csrfField`、`auth`、`head`など、リクエストを読み取るヘルパーを使うと、レンダリングが失敗します。
+<!-- In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request (`csrfField`, `auth`, and `head`) fail the render. -->
+[job](queues.md) または [command](console.md) では、`r` の代わりに、受け取った `ctx` を渡してください。リクエストがなくても、ビューは `route` でリンクを生成し、`config` を読み取ることはできますが、リクエストを読み取るヘルパー（`csrfField`、`auth`、`head`）を使うとレンダリングが失敗します。
 
+<!--
 > [!WARNING]
-> サイトのレイアウトは通常`head`を呼び出すため、そのレイアウトを拡張したビューは、ジョブやコマンドからレンダリングすると失敗します。そのようなビューには、リクエストのヘルパーを一切呼び出さない小さな専用レイアウトを用意してください。
+> Your site's layout usually calls `head`, so a view that extends that layout fails to render from a job or a command. Give such a view a small layout of its own that calls none of the request's helpers.
+-->
+> [!WARNING]
+> サイトのレイアウトは通常 `head` を呼び出すため、そのレイアウトを継承するビューはジョブやコマンドからレンダリングできません。そのようなビューには、リクエストのヘルパーを一切呼び出さない専用の小さなレイアウトを用意してください。
 
 <a name="passing-data-to-views"></a>
 <!-- ## Passing data to views -->
 ## Passing data to views
 
-<!-- A view receives one value from your handler. Most pages show more than one thing, such as a title and a list of users, so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`: -->
-ビューはハンドラーから1つの値を受け取ります。多くのページはタイトルやユーザー一覧など複数のものを表示するため、構造体を渡してください。各フィールドは、ビューが名前で読み取る値になります。たとえば、次のハンドラーはユーザーを読み込んでタイトルとともにビューに渡すため、下のビューは`.Users`をループし、`{{.Title}}`をレンダリングできます。
+<!-- A view receives one value from your handler. Most pages show more than one thing (like a title and a list of users), so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`: -->
+ビューはハンドラーから1つの値を受け取ります。ほとんどのページでは、タイトルとユーザー一覧のように複数のものを表示するため、構造体を渡します。その各フィールドは、ビューが名前で読み取れる値になります。たとえば、このハンドラーはユーザーを読み込み、タイトルとともにビューに渡すので、下のビューでは `.Users` をループ処理し、`{{.Title}}` をレンダリングできます。
 
 ```go
 package users
@@ -188,8 +196,8 @@ func Index(r *web.Request) *web.Response {
 <!-- ### Sharing data with all views -->
 ### Sharing data with all views
 
-<!-- When every view in your application needs the same value, such as your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler: -->
-サポート用メールアドレスなど、すべてのビューで同じ値が必要な場合は、各ハンドラーから渡す代わりに、`config`ヘルパーで[configuration](configuration.md)から読み取ってください。
+<!-- When every view in your application needs the same value, like your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler: -->
+サポート用メールアドレスのように、アプリケーション内のすべてのビューで同じ値が必要な場合は、各ハンドラーから渡すのではなく、`config` ヘルパーを使って [configuration](configuration.md) から読み取ります。
 
 ```html
 <a href="mailto:{{config.Mail.FromAddress}}">Contact support</a>
@@ -241,8 +249,8 @@ func ShareCurrent(r *web.Request, next web.Next) *web.Response {
 <!-- ### Passing markup -->
 ### Passing markup
 
-<!-- Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup, such as a post body converted from Markdown, pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose: -->
-ビューは出力するすべての文字列をエスケープするため、ハンドラーで作成した生のHTMLは文字列として表示されます。Markdownから変換した投稿本文など、信頼できるHTMLマークアップをレンダリングする場合は、`template.HTML`としてビューに渡してください。ここでの`renderMarkdown`は、選んだライブラリでMarkdownを変換する独自の関数です。
+<!-- Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup (like a post body converted from Markdown), pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose: -->
+ビューは出力するすべての文字列をエスケープするため、ハンドラーで組み立てた生のHTMLは、そのままのテキストとして表示されます。Markdownから変換した投稿本文のような信頼できるHTMLマークアップをレンダリングしたい場合は、`template.HTML` としてビューに渡してください。ここで、`renderMarkdown` は、選択したライブラリを使ってMarkdownを変換する独自の関数です。
 
 ```go
 package posts
@@ -274,15 +282,19 @@ func Show(r *web.Request) *web.Response {
 <!-- The view then outputs `{{.Body}}` as markup. -->
 すると、ビューは`{{.Body}}`をマークアップとして出力します。
 
+<!--
 > [!WARNING]
-> 信頼できないユーザー入力を、エスケープやサニタイズを行わずに`template.HTML`へ変換してはいけません。エスケープされていないHTMLはそのままレンダリングされ、クロスサイトスクリプティング（XSS）攻撃を許す可能性があります。
+> Never convert untrusted user input to `template.HTML` without escaping or sanitizing it first. Unescaped HTML is rendered as written and can allow cross-site scripting (XSS) attacks.
+-->
+> [!WARNING]
+> 信頼できないユーザー入力は、事前にエスケープまたはサニタイズせずに `template.HTML` に変換しないでください。エスケープされていないHTMLは記述どおりにレンダリングされ、クロスサイトスクリプティング（XSS）攻撃を許す可能性があります。
 
 <a name="rendering-fragments"></a>
 <!-- ## Rendering fragments -->
 ## Rendering fragments
 
-<!-- Sometimes a request only needs one section of a page, such as a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block: -->
-送信後に[htmx](https://htmx.org)がその場で置き換えるフォームなど、リクエストがページの一部分だけを必要とする場合があります。別のビューにマークアップを複製する代わりに、既存のビューから名前付きブロックを1つだけレンダリングしてください。たとえば、次のビューはフォームを`form`ブロックとして定義します。
+<!-- Sometimes a request only needs one section of a page, like a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block: -->
+リクエストによっては、送信後に [htmx](https://htmx.org) がその場で差し替えるフォームのように、ページの一部分だけが必要な場合があります。別のビューにマークアップを複製する代わりに、既存のビューから名前付きブロックを1つだけレンダリングします。たとえば、このビューではフォームを `form` ブロックとして定義しています。
 
 ```html
 <!-- resources/views/posts/create.html -->

@@ -60,20 +60,20 @@ pub async fn store(Valid(input): Valid<NewPost>) -> laravel::Result<Redirect> {
 ```
 
 <!-- Each handler takes only the arguments it needs, and Laravel provides them when the request comes in: -->
-각 핸들러는 필요한 인수만 받으며, Laravel은 요청이 들어오면 해당 인수를 제공합니다.
+각 핸들러는 필요한 인자만 받으며, 요청이 들어오면 Laravel이 해당 인자를 제공합니다:
 
 <!--
-- `show` takes the [post that the route's URI names](models.md#route-model-binding), such as post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
+- `show` takes the [post that the route's URI names](models.md#route-model-binding), for example post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
 - `store` takes the form's input after it has been [validated](validation.md). If the input is invalid, Laravel sends the user back to the form with the errors. Otherwise, `store` creates the post and redirects to the new post's page.
 -->
-- `show`는 `/posts/42`의 게시물 42처럼 [post that the route's URI names](models.md#route-model-binding)를 받습니다. 해당 ID의 게시물이 없으면 Laravel은 `404` 페이지로 응답하며 `show`는 실행되지 않습니다.
-- `store`는 [validated](validation.md) 처리를 거친 폼 입력을 받습니다. 입력이 유효하지 않으면 Laravel은 오류와 함께 사용자를 폼으로 돌려보냅니다. 유효하면 `store`는 게시물을 만들고 새 게시물 페이지로 리다이렉트합니다.
+- `show`는 [post that the route's URI names](models.md#route-model-binding)을 받습니다. 예를 들어 `/posts/42`의 경우 게시물 42를 받습니다. 해당 ID를 가진 게시물이 없으면 Laravel은 `404` 페이지로 응답하며, `show`는 실행되지 않습니다.
+- `store`는 [validated](validation.md)된 폼 입력을 받습니다. 입력이 유효하지 않으면 Laravel은 오류와 함께 사용자를 폼으로 돌려보냅니다. 그렇지 않으면 `store`는 게시물을 생성하고 새 게시물 페이지로 리디렉션합니다.
 
-<!-- Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, such as an error page. -->
-각 핸들러는 `laravel::Result`를 반환하므로 모든 오류에 `?`를 사용할 수 있습니다. 핸들러가 오류를 반환하면 Laravel은 오류를 오류 페이지 등의 응답으로 [renders](errors.md) 처리합니다.
+<!-- Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, like an error page. -->
+각 핸들러는 `laravel::Result`를 반환하므로 모든 오류에 `?`를 사용할 수 있습니다. 핸들러가 오류를 반환하면 Laravel은 오류를 오류 페이지와 같은 응답으로 [renders](errors.md)합니다.
 
 <!-- Once you've written a module, declare it in `src/http/handlers/mod.rs`, so your route files can use its handlers: -->
-모듈을 작성한 뒤에는 라우트 파일에서 해당 핸들러를 사용할 수 있도록 `src/http/handlers/mod.rs`에 선언하세요.
+모듈을 작성한 후에는 라우트 파일에서 해당 모듈의 핸들러를 사용할 수 있도록 `src/http/handlers/mod.rs`에 선언하세요:
 
 ```rust
 pub mod posts;
@@ -83,8 +83,8 @@ pub mod posts;
 <!-- ### Handlers and routes -->
 ### Handlers and routes
 
-<!-- Once you've written a handler, point a route at it in a route file, such as `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler: -->
-핸들러를 작성한 뒤 `src/routes/web.rs` 같은 라우트 파일에서 라우트를 핸들러에 연결하세요. 요청이 라우트의 URI와 일치하면 Laravel은 요청에서 핸들러 인수를 구성하고 핸들러를 호출합니다.
+<!-- Once you've written a handler, point a route at it in a route file like `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler: -->
+핸들러를 작성한 후에는 `src/routes/web.rs`와 같은 라우트 파일에서 라우트가 해당 핸들러를 가리키도록 설정하세요. 요청이 라우트의 URI와 일치하면 Laravel은 요청에서 핸들러의 인자를 구성하고 핸들러를 호출합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -98,11 +98,11 @@ pub fn routes(route: &mut Router) {
 }
 ```
 
-<!-- Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL, such as `http://example.com/posts/42`. To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers). -->
-각 라우트는 핸들러로 식별되므로 핸들러 이름을 지정해 라우트에 연결합니다. 예를 들어 `route!(posts::show, &post)?`는 `http://example.com/posts/42` 같은 게시물 URL을 반환합니다. 자세한 내용은 라우팅 가이드의 [linking to routes](routing.md#routes-are-identified-by-their-handlers) 절을 참고하세요.
+<!-- Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers). -->
+각 라우트는 핸들러로 식별되므로, 핸들러를 지정하여 라우트에 연결되는 링크를 만듭니다. 예를 들어 `route!(posts::show, &post)?`는 게시물의 URL(`http://example.com/posts/42`)을 반환합니다. 자세한 내용은 라우팅 가이드의 [linking to routes](routing.md#routes-are-identified-by-their-handlers) 섹션을 참고하세요.
 
-<!-- Some handlers should only run for certain users, such as a handler that creates posts, which only logged-in users should reach. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page: -->
-로그인한 사용자만 접근해야 하는 게시물 생성 핸들러처럼 일부 핸들러는 특정 사용자에게만 실행을 허용해야 합니다. 핸들러 실행 전에 요청을 검사하려면 핸들러의 라우트에 [middleware](middleware.md)를 연결하세요. 예를 들어 `Authenticate`는 게스트를 로그인 페이지로 리다이렉트합니다.
+<!-- Some handlers should only run for certain users; for example, only logged-in users should be able to create posts. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page: -->
+일부 핸들러는 특정 사용자에 대해서만 실행되어야 합니다. 예를 들어 로그인한 사용자만 게시물을 생성할 수 있어야 합니다. 핸들러가 실행되기 전에 요청을 확인하려면 핸들러의 라우트에 [middleware](middleware.md)를 연결하세요. 예를 들어 `Authenticate`는 게스트를 로그인 페이지로 리디렉션합니다:
 
 ```rust
 use laravel::auth::Authenticate;
@@ -121,21 +121,36 @@ route.post("/posts", posts::store).middleware(Authenticate);
 핸들러는 개수에 제한 없이 인수를 받을 수 있습니다. 각 인수는 추출기이며, Laravel이 핸들러를 호출하기 전에 요청에서 구성하는 타입입니다. 인수를 구성할 수 없으면 Laravel은 핸들러를 호출하지 않고 응답합니다. 예를 들어 게시물이 없으면 `404`로 응답하고 입력이 유효하지 않으면 폼으로 리다이렉트합니다.
 
 <!-- These are the arguments handlers take most often: -->
-핸들러에서 가장 자주 사용하는 인수는 다음과 같습니다.
+핸들러가 가장 자주 받는 인자는 다음과 같습니다:
 
-| 인수 | 설명 |
+<!--
+| Argument | What it is |
 | --- | --- |
-| `Post` 같은 모델 | 모델 이름을 사용하는 [route parameter](models.md#route-model-binding)가 찾은 모델입니다. |
-| `Authenticated<User>` | [logged-in user](authentication.md#retrieving-the-logged-in-user)입니다. 게스트는 로그인 페이지로 리다이렉트합니다. |
-| `Auth<User>` | 사용자 로그인과 로그아웃 및 게스트도 볼 수 있는 페이지에서 사용하는 [authentication](authentication.md) 상태입니다. |
-| `Valid<T>` | `T`로 [validated](validation.md) 처리한 요청 입력입니다. |
-| `Query<T>` | `#[laravel::query]` 구조체 `T`로 파싱한 [query string](requests.md#query-string-input)입니다. |
-| `Request` | 입력, `request.session()`으로 접근하는 [session](session.md), `request.user()`로 접근하는 로그인 사용자를 포함한 [request](requests.md)입니다. |
-| `Session` | `web` 그룹의 라우트에서 사용하는 요청의 [session](session.md)입니다. |
+| A model (like `Post`) | The model that the [route parameter](models.md#route-model-binding) named after it finds. |
+| `Authenticated<User>` | The [logged-in user](authentication.md#retrieving-the-logged-in-user). It redirects guests to your login page. |
+| `Auth<User>` | The [authentication](authentication.md) state, for logging users in and out, and for pages that guests see too. |
+| `Valid<T>` | The request's input, [validated](validation.md) into `T`. |
+| `Query<T>` | The [query string](requests.md#query-string-input), parsed into a `#[laravel::query]` struct `T`. |
+| `Request` | The [request](requests.md), with its input, its [session](session.md) through `request.session()`, and the logged-in user through `request.user()`. |
+| `Session` | The request's [session](session.md), on routes in the `web` group. |
+| `Params<T>` | The [route parameters](routing.md#route-parameters). |
+| `Inject<T>` | A [service](container.md) from the container. |
+| `Section<T>` | One of your own [configuration sections](configuration.md#your-own-config-sections). |
+| `Inertia` | The request's [Inertia](inertia.md) state, for page options beyond `inertia::render`. |
+-->
+| 인자 | 설명 |
+| --- | --- |
+| 모델(예: `Post`) | 해당 모델의 이름을 딴 [route parameter](models.md#route-model-binding)이 찾는 모델입니다. |
+| `Authenticated<User>` | [logged-in user](authentication.md#retrieving-the-logged-in-user)입니다. 비로그인 사용자를 로그인 페이지로 리디렉션합니다. |
+| `Auth<User>` | 사용자 로그인 및 로그아웃과 게스트도 볼 수 있는 페이지에 사용하는 [authentication](authentication.md) 상태입니다. |
+| `Valid<T>` | `T`로 [validated](validation.md)된 요청 입력. |
+| `Query<T>` | `#[laravel::query]` 구조체 `T`로 파싱된 [query string](requests.md#query-string-input). |
+| `Request` | 입력, `request.session()`을 통한 [session](session.md), `request.user()`을 통한 로그인한 사용자를 포함하는 [request](requests.md). |
+| `Session` | `web` 그룹의 라우트에서 요청의 [session](session.md). |
 | `Params<T>` | [route parameters](routing.md#route-parameters)입니다. |
-| `Inject<T>` | 컨테이너에서 가져온 [service](container.md)입니다. |
-| `Section<T>` | 직접 정의한 [configuration sections](configuration.md#your-own-config-sections) 중 하나입니다. |
-| `Inertia` | `inertia::render` 외의 페이지 옵션을 설정하는 요청의 [Inertia](inertia.md) 상태입니다. |
+| `Inject<T>` | 컨테이너의 [service](container.md). |
+| `Section<T>` | 직접 정의한 [configuration sections](configuration.md#your-own-config-sections) 중 하나. |
+| `Inertia` | `inertia::render` 이외의 페이지 옵션을 위한 요청의 [Inertia](inertia.md) 상태입니다. |
 
 <!-- `Valid<T>` and `Request` both read the request's body, and a body can only be read once. So a handler may take only one of them, and it must be the handler's last argument. For example, this handler updates the logged-in user's profile. It takes the user first and the validated form last: -->
 `Valid<T>`와 `Request`는 모두 요청 본문을 읽으며 본문은 한 번만 읽을 수 있습니다. 따라서 핸들러는 둘 중 하나만 받을 수 있고 반드시 마지막 인수여야 합니다. 예를 들어 다음 핸들러는 로그인한 사용자의 프로필을 갱신합니다. 사용자를 첫 번째 인수로, 검증한 폼을 마지막 인수로 받습니다.

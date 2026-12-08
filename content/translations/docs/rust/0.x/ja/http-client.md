@@ -51,11 +51,11 @@ use laravel::http::client;
 let response = client::get("https://example.com/users").await?;
 ```
 
-<!-- Awaiting sends the request and reads the entire response body. HTTP error statuses such as `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling). -->
-awaitすると送信し、レスポンス本文全体を読み取ります。`404` や `500` も `Ok(response)` を返し、`?` が失敗するのは送信不能やタイムアウトの場合だけです。2xx以外を自動でエラーにする方法は [error handling](#error-handling) を参照してください。
+<!-- Awaiting sends the request and reads the entire response body. HTTP error statuses like `404` or `500` still return `Ok(response)`; `?` fails only when the request could not be sent or timed out. To turn non-2xx statuses into errors automatically, see [error handling](#error-handling). -->
+await すると、リクエストが送信され、レスポンスボディ全体が読み込まれます。`404` や `500` のような HTTP エラーステータスでも `Ok(response)` が返されます。`?` が失敗するのは、リクエストを送信できなかった場合、またはタイムアウトした場合のみです。2xx 以外のステータスを自動的にエラーに変換するには、[error handling](#error-handling) を参照してください。
 
 <!-- You may send requests from handlers, console commands, queued jobs, and listeners. Inside tasks you spawn yourself, use [`laravel::task::spawn`](tasks.md#spawned-tasks) rather than `tokio::spawn` so the task inherits your application's HTTP client context. -->
-ハンドラー、コンソールコマンド、キュージョブ、リスナーから送信できます。自分で生成するタスクでは、アプリケーションのHTTPクライアントコンテキストを継承できるよう、`tokio::spawn` の代わりに [`laravel::task::spawn`](tasks.md#spawned-tasks) を使ってください。
+ハンドラー、コンソールコマンド、キューに登録されたジョブ、リスナーからリクエストを送信できます。自分で生成するタスク内では、タスクがアプリケーションの HTTP クライアントコンテキストを継承するように、`tokio::spawn` ではなく [`laravel::task::spawn`](tasks.md#spawned-tasks) を使用してください。
 
 <a name="responses"></a>
 <!-- ### Responses -->
@@ -64,18 +64,32 @@ awaitすると送信し、レスポンス本文全体を読み取ります。`40
 <!-- `Response` provides the following methods for inspecting the server's reply: -->
 `Response` はサーバーの応答を確認する次のメソッドを提供します。
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `status()` | The `StatusCode`, which compares directly with integers (`response.status() == 404`). |
+| `successful()` | `true` for 2xx status codes. |
+| `redirect()` | `true` for 3xx status codes. |
+| `failed()` | `true` for 4xx or 5xx status codes. |
+| `client_error()`, `server_error()` | `true` for 4xx or 5xx status codes respectively. |
+| `header("x-name")` | The header value as `Option<&str>`. |
+| `headers()` | All response headers as `&HeaderMap`. |
+| `url()` | The final URL after following redirects. |
+| `bytes()`, `text()` | The response body as `&Bytes` or `&str`. |
+| `json::<T>()` | The body deserialized from JSON as `Result<T, Error>`. |
+-->
 | メソッド | 戻り値 |
 | --- | --- |
 | `status()` | 整数と直接比較できる `StatusCode`（`response.status() == 404`）。 |
-| `successful()` | 2xxなら `true`。 |
-| `redirect()` | 3xxなら `true`。 |
-| `failed()` | 4xxまたは5xxなら `true`。 |
-| `client_error()`, `server_error()` | それぞれ4xx、5xxなら `true`。 |
-| `header("x-name")` | `Option<&str>` のヘッダー値。 |
-| `headers()` | すべてのレスポンスヘッダーを `&HeaderMap` で返す。 |
-| `url()` | リダイレクト後の最終URL。 |
-| `bytes()`、`text()` | `&Bytes` または `&str` のレスポンス本文。 |
-| `json::<T>()` | JSONからデシリアライズした本文を `Result<T, Error>` で返す。 |
+| `successful()` | ステータスコードが 2xx の場合は `true`。 |
+| `redirect()` | ステータスコードが 3xx の場合は `true`。 |
+| `failed()` | ステータスコードが4xxまたは5xxの場合は`true`。 |
+| `client_error()`, `server_error()` | それぞれ 4xx または 5xx のステータスコードの場合に `true`。 |
+| `header("x-name")` | `Option<&str>` としてのヘッダー値。 |
+| `headers()` | すべてのレスポンスヘッダーを `&HeaderMap` として返します。 |
+| `url()` | リダイレクトをたどった後の最終的な URL。 |
+| `bytes()`, `text()` | `&Bytes` または `&str` としてのレスポンスボディ。 |
+| `json::<T>()` | JSON から `Result<T, Error>` としてデシリアライズされたボディ。 |
 
 <!-- Because the body is already buffered when the request resolves, `json()` and `text()` are synchronous. Decode JSON into your own struct or into `serde_json::Value` when you only need a few fields: -->
 リクエスト完了時には本文がバッファリング済みのため、`json()` と `text()` は同期メソッドです。独自の構造体へ、または少数のフィールドだけが必要なら `serde_json::Value` へデコードしてください。
@@ -370,8 +384,8 @@ client::get("https://api.github.com/repos/{owner}/{repo}")
     .await?;
 ```
 
-<!-- `url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding, such as a full base URL. -->
-`url_parameters` は `query` と同様、ペアや `Serialize` 構造体を受け取ります。ベースURL全体などをセグメントエンコードせず展開するには `{+name}` を使います。
+<!-- `url_parameters` accepts pairs or a `Serialize` struct like `query`. Use `{+name}` to expand a parameter without path-segment encoding (for example, a full base URL). -->
+`url_parameters` は、ペアまたは `query` のような `Serialize` 構造体を受け取ります。パスセグメントのエンコーディングを行わずにパラメータを展開するには、`{+name}` を使用します（たとえば、完全なベース URL）。
 
 <a name="timeouts"></a>
 <!-- ### Timeouts -->
@@ -448,8 +462,12 @@ client::get("https://example.com")
     .await?;
 ```
 
+<!--
 > [!WARNING]
-> 再試行では同じHTTPリクエストを再送します。冪等な操作か冪等性キーで保護されたリクエストだけを再試行してください。
+> Retrying resends the same HTTP request. Only retry idempotent operations or requests protected by an idempotency key.
+-->
+> [!WARNING]
+> 再試行すると、同じ HTTP リクエストが再送信されます。冪等な操作、または冪等性キーで保護されたリクエストのみを再試行してください。
 
 <a name="error-handling"></a>
 <!-- ### Error handling -->
@@ -473,12 +491,20 @@ let user: serde_json::Value = client::get("https://api.github.com/users/taylorot
 <!-- `client::Error` classifies failures into four variants: -->
 `client::Error` は失敗を4種類に分類します。
 
+<!--
+| Variant | Cause |
+| --- | --- |
+| `Error::Connection` | No response arrived (unreachable host, TLS failure, or timeout). |
+| `Error::Status` | Non-2xx status returned with `ensure_successful` or `retry`. Call `error.response()` to inspect it. |
+| `Error::Decode` | `json()` could not deserialize the body into the target type. |
+| `Error::Invalid` | Request could not be constructed (invalid URL or header). |
+-->
 | バリアント | 原因 |
 | --- | --- |
-| `Error::Connection` | 応答なし（ホスト到達不能、TLS失敗、タイムアウト）。 |
-| `Error::Status` | `ensure_successful` または `retry` で2xx以外。`error.response()` で確認。 |
-| `Error::Decode` | `json()` が対象型へ変換できない。 |
-| `Error::Invalid` | リクエスト構築不能（不正なURLやヘッダー）。 |
+| `Error::Connection` | レスポンスが届かなかった（ホストに到達できない、TLS の失敗、またはタイムアウト）。 |
+| `Error::Status` | `ensure_successful` または `retry` で 2xx 以外のステータスが返されました。`error.response()` を呼び出して確認してください。 |
+| `Error::Decode` | `json()` がボディを対象の型にデシリアライズできませんでした。 |
+| `Error::Invalid` | リクエストを構築できませんでした（URL またはヘッダーが無効）。 |
 
 <!-- Match on `client::Error` to handle specific failure cases: -->
 個別の失敗を処理するには `client::Error` をパターンマッチしてください。
@@ -549,11 +575,11 @@ let responses: Vec<_> = stream::iter(["laravel", "symfony", "rust-lang"])
 <!-- ## Streaming responses -->
 ## Streaming responses
 
-<!-- For large downloads or streaming APIs (such as AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive. -->
-大きなダウンロードやAIチャット補完などでは、全本文をメモリへ読み込む代わりに `stream()` を呼びます。`stream()` はヘッダー到着時に `StreamedResponse` を返します。
+<!-- For large downloads or streaming APIs (like AI chat completions), call `stream()` instead of awaiting the full body into memory. `stream()` resolves to a `StreamedResponse` as soon as response headers arrive. -->
+大容量のダウンロードやストリーミング API（AI チャット補完など）では、本文全体がメモリに読み込まれるのを待つ代わりに、`stream()` を呼び出します。`stream()` は、レスポンスヘッダーが到着するとすぐに `StreamedResponse` に解決されます。
 
 <!-- Call `chunks()` to iterate over the response body one chunk of bytes at a time: -->
-`chunks()` で本文をバイトのチャンク単位に反復できます。
+`chunks()` を呼び出すと、レスポンス本文をバイトのチャンク単位で反復処理できます:
 
 ```rust
 use laravel::http::client;
@@ -653,10 +679,17 @@ pub async fn chat(openai: Section<OpenAi>) -> laravel::Result<EventStream> {
 <!-- Out of the box, the shared client uses the following defaults: -->
 共有クライアントは次の既定値を使います。
 
+<!--
+| Setting | Default |
+| --- | --- |
+| `timeout` | 30 seconds |
+| `connect_timeout` | 10 seconds |
+| `user_agent` | `Laravel-Rust/<version>` |
+-->
 | 設定 | デフォルト |
 | --- | --- |
-| `timeout` | 30秒 |
-| `connect_timeout` | 10秒 |
+| `timeout` | 30 秒 |
+| `connect_timeout` | 10 秒 |
 | `user_agent` | `Laravel-Rust/<version>` |
 
 <!-- To customize these defaults across your entire application, construct a `Client` and register it with `app.instance` inside `.with_services` in `src/app.rs`: -->
@@ -863,8 +896,12 @@ let http = client::fake().with("api.github.com/*", client::failed_connection());
 <!-- Faked requests still execute client hooks and retry logic, without sleeping between retries. -->
 fakeでもフックと再試行ロジックは実行されますが、試行間では待機しません。
 
+<!--
 > [!NOTE]
-> `client::fake()` は `laravel::http::client` 経由を捕捉します。独自HTTPクライアントを作る外部SDKは対象外です。
+> `client::fake()` intercepts requests sent through `laravel::http::client`. Third-party SDKs that create their own internal HTTP client bypass this fake.
+-->
+> [!NOTE]
+> `client::fake()` は、`laravel::http::client` を通じて送信されるリクエストをインターセプトします。独自の内部 HTTP クライアントを作成するサードパーティ製 SDK は、このフェイクを迂回します。
 
 <a name="response-sequences"></a>
 <!-- ### Response sequences -->
@@ -979,18 +1016,32 @@ http.assert_nothing_sent();
 <!-- `Request` exposes the full outgoing request inside both `assert_sent` predicates and [fake callbacks](#fake-callbacks): -->
 `Request` は `assert_sent` の条件関数と [fake callbacks](#fake-callbacks) の両方で、送信全体を公開します。
 
+<!--
+| Method | Description |
+| --- | --- |
+| `method()` | The HTTP `Method` (`GET`, `POST`, etc.) |
+| `url()` | The full resolved URL, including base URL and query string |
+| `header(name)` | A header's text value as `Option<&str>` |
+| `has_header(name, value)` | Whether the header was sent with the given value |
+| `headers()` | All outgoing headers as a `HeaderMap` |
+| `body()` | The raw body bytes (`&[u8]`) |
+| `data()` | Parsed JSON, form, or multipart text fields as `serde_json::Value` |
+| `json::<T>()` | Deserializes a JSON body into a typed struct |
+| `files()` | Attached multipart files (`&[SentFile]`) |
+| `has_file(name, file_name)` | Whether a multipart file was attached with the given field and filename |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `method()` | HTTPの `Method`（`GET`、`POST` など） |
-| `url()` | ベースURLとクエリ文字列を含む解決済みURL |
-| `header(name)` | `Option<&str>` のヘッダー文字列 |
-| `has_header(name, value)` | 指定値で送信したか |
-| `headers()` | 全送信ヘッダーの `HeaderMap` |
-| `body()` | 生の本文バイト（`&[u8]`） |
-| `data()` | JSON、フォーム、マルチパート文字列を解析した `serde_json::Value` |
-| `json::<T>()` | JSON本文を型付き構造体へ変換 |
-| `files()` | 添付マルチパートファイル（`&[SentFile]`） |
-| `has_file(name, file_name)` | 指定フィールド、ファイル名で添付したか |
+| `method()` | HTTP の `Method`（`GET`、`POST` など） |
+| `url()` | ベース URL とクエリ文字列を含む、解決済みの完全な URL |
+| `header(name)` | `Option<&str>` としてのヘッダーのテキスト値 |
+| `has_header(name, value)` | 指定された値でヘッダーが送信されたかどうか |
+| `headers()` | すべての送信ヘッダーを `HeaderMap` として取得 |
+| `body()` | 生のボディバイト列（`&[u8]`） |
+| `data()` | `serde_json::Value` として解析された JSON、フォーム、またはマルチパートのテキストフィールド |
+| `json::<T>()` | JSON ボディを型付き構造体にデシリアライズします |
+| `files()` | 添付されたマルチパートファイル（`&[SentFile]`） |
+| `has_file(name, file_name)` | 指定されたフィールド名とファイル名でマルチパートファイルが添付されているかどうか |
 
 <!-- For example, check multipart uploads with `has_file`: -->
 たとえば `has_file` でマルチパートのアップロードを確認します。
@@ -1023,8 +1074,8 @@ let http = client::fake()
     .prevent_stray_requests();
 ```
 
-<!-- To allow specific live hosts (such as a local test server) while still blocking all other stray requests, use `allow_stray_requests`: -->
-他の予期しない要求を遮断したままローカルテストサーバーなど特定の実ホストだけを許可するには、`allow_stray_requests` を使います。
+<!-- To allow specific live hosts (for example, a local test server) while still blocking all other stray requests, use `allow_stray_requests`: -->
+他のすべての意図しないリクエストを引き続きブロックしながら、特定の実際のホスト（たとえば、ローカルのテストサーバー）へのリクエストを許可するには、`allow_stray_requests` を使用します:
 
 ```rust
 use serde_json::json;

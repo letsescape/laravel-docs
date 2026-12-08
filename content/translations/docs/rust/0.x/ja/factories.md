@@ -155,8 +155,8 @@ impl PostFactory {
 <!-- ### Factory states -->
 ### Factory states
 
-<!-- Factory states let you define reusable modifications to a model's default attributes, such as a published post or a suspended user. Write each state as a method returning `Self` that calls `self.state(...)`, passing a closure that receives the create builder and `Faker`: -->
-ファクトリの状態は、公開済みの投稿や停止されたユーザーなど、デフォルト属性への再利用可能な変更を定義します。各状態を `Self` を返すメソッドとして書き、作成ビルダと `Faker` を受け取るクロージャを `self.state(...)` に渡してください。
+<!-- Factory states let you define reusable modifications to a model's default attributes, like a published post or a suspended user. Write each state as a method returning `Self` that calls `self.state(...)`, passing a closure that receives the create builder and `Faker`: -->
+ファクトリの状態を使うと、公開済みの投稿や利用停止中のユーザーなど、モデルのデフォルト属性に対する再利用可能な変更を定義できます。各状態は、`Self` を返すメソッドとして記述し、その中で `self.state(...)` を呼び出して、作成ビルダーと `Faker` を受け取るクロージャを渡します。
 
 ```rust
 // src/models/post.rs
@@ -224,8 +224,12 @@ let users = User::factory()
 let users = User::factory().count(50).create().quietly().await?;
 ```
 
+<!--
 > [!NOTE]
-> [database seeder](seeding.md#muting-model-events) 内では、各呼び出しに `quietly()` を付ける代わりに、`#[seeder(without_events)]` でシーダー全体のモデルイベントを抑止できます。
+> When running factories inside a [database seeder](seeding.md#muting-model-events), you can mute model events for the entire seeder using `#[seeder(without_events)]` instead of chaining `quietly()` on each call.
+-->
+> [!NOTE]
+> [database seeder](seeding.md#muting-model-events) 内でファクトリを実行する場合、各呼び出しに `quietly()` をチェーンする代わりに、`#[seeder(without_events)]` を使ってシーダー全体のモデルイベントを抑制できます。
 
 <a name="overriding-columns"></a>
 <!-- ### Overriding columns -->
@@ -328,11 +332,11 @@ let users = User::factory()
     .await?;
 ```
 
-<!-- This creates 5 users, 15 posts, and 30 comments in one transaction. Passing a factory for the wrong model type, such as `has(User::posts, Comment::factory())`, fails to compile. -->
-単一トランザクションで 5 人のユーザー、15 件の投稿、30 件のコメントを作成します。`has(User::posts, Comment::factory())` のように異なるモデル型のファクトリを渡すとコンパイルに失敗します。
+<!-- This creates 5 users, 15 posts, and 30 comments in one transaction. Passing a factory for the wrong model type (for example, `has(User::posts, Comment::factory())`) fails to compile. -->
+これにより、1つのトランザクションで 5 人のユーザー、15 件の投稿、30 件のコメントが作成されます。誤ったモデル型のファクトリを渡すと（例：`has(User::posts, Comment::factory())`）、コンパイルに失敗します。
 
-<!-- Because a [`#[has_one]`](model-relationships.md#has-one-and-has-many) relationship holds a single record (such as `profile: HasOne<Option<Profile>>`), pass a single factory without `count`: -->
-[`#[has_one]`](model-relationships.md#has-one-and-has-many) リレーションは `profile: HasOne<Option<Profile>>` のように単一レコードを持つため、`count` を付けずに単一ファクトリを渡してください。
+<!-- Because a [`#[has_one]`](model-relationships.md#has-one-and-has-many) relationship holds a single record (like `profile: HasOne<Option<Profile>>`), pass a single factory without `count`: -->
+[`#[has_one]`](model-relationships.md#has-one-and-has-many) リレーションは単一のレコードを保持するため（`profile: HasOne<Option<Profile>>` など）、`count` を付けずに単一のファクトリを渡します。
 
 ```rust
 let user = User::factory()
@@ -384,8 +388,8 @@ let comments = Comment::factory()
     .await?;
 ```
 
-<!-- The first argument must be a `#[belongs_to]` or `#[morph_to]` relationship descriptor on the model (such as `Post::user`), and passing a `create!` expression instead of a model or factory fails to compile. If a model has multiple relationships to the same target type, such as a category's `parent` and `children`, passing the wrong direction (`Category::children`) panics with a message pointing to the fix. -->
-最初の引数はモデルの `#[belongs_to]` または `#[morph_to]` リレーション記述子（`Post::user` など）である必要があり、モデルやファクトリの代わりに `create!` 式を渡すとコンパイルに失敗します。カテゴリーの `parent` と `children` のように同じ型へのリレーションが複数ある場合、逆方向の `Category::children` を渡すと修正方法を示すメッセージとともにパニックになります。
+<!-- The first argument must be a `#[belongs_to]` or `#[morph_to]` relationship descriptor on the model (like `Post::user`), and passing a `create!` expression instead of a model or factory fails to compile. If a model has multiple relationships to the same target type (for example, a category's `parent` and `children`), passing the wrong direction (`Category::children`) panics with a message pointing to the fix. -->
+最初の引数は、モデル上の `#[belongs_to]` または `#[morph_to]` のリレーション記述子（`Post::user` など）である必要があります。モデルやファクトリの代わりに `create!` 式を渡すと、コンパイルに失敗します。モデルが同じ対象の型に対して複数のリレーションを持つ場合（カテゴリの `parent` と `children` など）、誤った方向（`Category::children`）を渡すと、修正方法を示すメッセージとともにパニックが発生します。
 
 <a name="belongs-to-many"></a>
 <!-- ### Belongs to many -->
@@ -434,8 +438,8 @@ let post = Post::factory()
     .await?;
 ```
 
-<!-- For relationships declared with a [typed join row](model-relationships.md#defining-join-row-models) such as `BelongsToMany<Role, Membership>`, pass the join attributes using `joined!`: -->
-`BelongsToMany<Role, Membership>` のような [typed join row](model-relationships.md#defining-join-row-models) を使うリレーションには、`joined!` で結合属性を渡してください。
+<!-- For relationships declared with a [typed join row](model-relationships.md#defining-join-row-models) like `BelongsToMany<Role, Membership>`, pass the join attributes using `joined!`: -->
+`BelongsToMany<Role, Membership>` のように [typed join row](model-relationships.md#defining-join-row-models) を指定して宣言されたリレーションでは、`joined!` を使って結合属性を渡します。
 
 ```rust
 use laravel::model::joined;
@@ -450,10 +454,10 @@ let user = User::factory()
 ```
 
 <!-- Because the factory does not re-query typed join rows after inserting them, call `load(User::roles)` before reading join row fields. -->
-ファクトリは挿入後に型付き中間行を再取得しないため、行のフィールドを読む前に `load(User::roles)` を呼び出してください。
+ファクトリは型付きの結合行を挿入した後に再クエリしないため、結合行のフィールドを読み取る前に `load(User::roles)` を呼び出してください。
 
-<!-- `has` also works across [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) relationships and populates the type column on each join row. Relationships declared with a join row, such as `MorphToMany<Tag, Tagging>`, do not hydrate the created tags automatically, so call `load(Post::tags)` before reading them. -->
-`has` は [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) リレーションにも対応し、各中間行の型カラムを設定します。`MorphToMany<Tag, Tagging>` のように中間行を宣言するリレーションでは、作成したタグを自動的に読み込まないため、読む前に `load(Post::tags)` を呼び出してください。
+<!-- `has` also works across [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) relationships and populates the type column on each join row. Relationships declared with a join row (for example, `MorphToMany<Tag, Tagging>`) do not hydrate the created tags automatically, so call `load(Post::tags)` before reading them. -->
+`has` は [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) リレーションでも機能し、各結合行の型カラムに値を設定します。結合行を指定して宣言されたリレーション（`MorphToMany<Tag, Tagging>` など）では、作成されたタグが自動的にハイドレートされないため、読み取る前に `load(Post::tags)` を呼び出してください。
 
 <a name="recycling-models"></a>
 <!-- ### Recycling models -->
@@ -472,11 +476,11 @@ let comments = Comment::factory()
     .await?;
 ```
 
-<!-- Every comment and every post is now associated with `user`. `recycle` also reaches factories passed to `for_`, so `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` creates one post for `user`. You may also pass a slice such as `&users` to pick one model at random for each parent. -->
-すべてのコメントと投稿が `user` に関連付けられます。`recycle` は `for_` に渡すファクトリにも適用されるため、`Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` は `user` の投稿を 1 件作ります。`&users` のようなスライスを渡し、親ごとにランダムなモデルを選ぶこともできます。
+<!-- Every comment and every post is now associated with `user`. `recycle` also reaches factories passed to `for_`, so `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` creates one post for `user`. You may also pass a slice like `&users` to pick one model at random for each parent. -->
+すべてのコメントとすべての投稿が `user` に関連付けられます。`recycle` は `for_` に渡されたファクトリにも適用されるため、`Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` は `user` の投稿を1件作成します。また、`&users` のようなスライスを渡すと、各親に対してモデルを1つランダムに選択できます。
 
 <!-- You may also call `recycle` on a `create!` override: -->
-`create!` の上書きでも `recycle` を呼び出せます。
+`create!` のオーバーライドで `recycle` を呼び出すこともできます。
 
 ```rust
 let comment = create!(Comment::factory() { body: "Thanks!" })
@@ -544,26 +548,41 @@ Comment::factory()
 <!-- Factory definitions, states, and sequences receive a `Faker` instance that generates realistic random values on every run: -->
 ファクトリの定義、状態、シーケンスは、実行ごとに現実的なランダム値を生成する `Faker` インスタンスを受け取ります。
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `name()`, `first_name()`, `last_name()`, `user_name()` | A person's name, or part of one |
+| `email()` | An address at `example.com`, `example.org`, or `example.net`, which can't receive mail |
+| `word()`, `words(5)`, `slug()`, `sentence()`, `paragraph()`, `paragraphs(3)` | Lorem ipsum text and hyphenated slugs |
+| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | An integer, `Decimal`, or `f64` in the range |
+| `boolean(25)` | `true` 25% of the time |
+| `pick(&["draft", "review", "live"])` | One of the items |
+| `past(30.days())`, `future(1.week())`, `between(start, end)` | A `Timestamp` before, after, or between times |
+| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | A `Date` before, after, or between calendar dates |
+| `company()`, `street_address()`, `city()`, `state()`, `postal_code()`, `country()`, `country_code()`, `phone_number()` | Address book data |
+| `url()`, `ipv4()`, `ipv6()` | Web and network addresses reserved for examples and documentation |
+| `uuid()`, `ulid()`, `alphanumeric(10)` | Identifiers |
+-->
 | メソッド | 戻り値 |
 | --- | --- |
-| `name()`, `first_name()`, `last_name()`, `user_name()` | 人の名前またはその一部 |
-| `email()` | メールを受信できない `example.com`、`example.org`、`example.net` のアドレス |
-| `word()`, `words(5)`, `slug()`, `sentence()`, `paragraph()`, `paragraphs(3)` | Lorem ipsum の文章とハイフン区切りのスラッグ |
-| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | 範囲内の整数、`Decimal`、`f64` |
+| `name()`, `first_name()`, `last_name()`, `user_name()` | 人の名前、またはその一部 |
+| `email()` | `example.com`、`example.org`、または`example.net`のアドレス（メールを受信できません） |
+| `word()`, `words(5)`, `slug()`, `sentence()`, `paragraph()`, `paragraphs(3)` | Lorem ipsumのテキストとハイフン区切りのスラッグ |
+| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | 範囲内の整数、`Decimal`、または`f64` |
 | `boolean(25)` | 25% の確率で `true` |
-| `pick(&["draft", "review", "live"])` | 項目のいずれか |
-| `past(30.days())`, `future(1.week())`, `between(start, end)` | 指定時刻の前、後、間の `Timestamp` |
-| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | 指定暦日の前、後、間の `Date` |
-| `company()`, `street_address()`, `city()`, `state()`, `postal_code()`, `country()`, `country_code()`, `phone_number()` | アドレス帳のデータ |
-| `url()`, `ipv4()`, `ipv6()` | 例とドキュメント用に予約された Web・ネットワークアドレス |
+| `pick(&["draft", "review", "live"])` | 項目のいずれか1つ |
+| `past(30.days())`, `future(1.week())`, `between(start, end)` | 指定時刻より前、後、または時刻間の `Timestamp` |
+| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | 暦日より前、後、または暦日の間の `Date` |
+| `company()`, `street_address()`, `city()`, `state()`, `postal_code()`, `country()`, `country_code()`, `phone_number()` | アドレス帳データ |
+| `url()`, `ipv4()`, `ipv6()` | 例やドキュメント用に予約された Web アドレスとネットワークアドレス |
 | `uuid()`, `ulid()`, `alphanumeric(10)` | 識別子 |
 
 <a name="unique-values"></a>
 <!-- ### Unique values -->
 ### Unique values
 
-<!-- For columns with a unique index, such as `email`, chain `unique()` on `Faker` so generated values do not repeat within the running application: -->
-`email` のようにユニークインデックスがあるカラムには、`Faker` に `unique()` をチェーンし、実行中のアプリケーション内で値が重複しないようにします。
+<!-- For columns with a unique index, like `email`, chain `unique()` on `Faker` so generated values do not repeat within the running application: -->
+`email`のような一意インデックスを持つカラムでは、`Faker`に`unique()`をチェーンすることで、実行中のアプリケーション内で生成される値が重複しないようにします。
 
 ```rust
 create!(User {
@@ -573,25 +592,25 @@ create!(User {
 })
 ```
 
-<!-- When a generated value repeats several times in a row, `unique()` appends a number, such as `ayla.hirthe.2@example.net`, so it never runs out. `unique().number(..)` and `unique().alphanumeric(..)` cannot append a suffix and panic once their range is nearly exhausted. Note that `unique()` only tracks values generated in memory, not existing rows already in the database table. -->
-生成値が連続で何度か重複すると、`unique()` は `ayla.hirthe.2@example.net` のように数値を付けるため、値が尽きません。`unique().number(..)` と `unique().alphanumeric(..)` は接尾辞を追加できず、範囲をほぼ使い切るとパニックになります。`unique()` が追跡するのはメモリ内で生成した値だけで、テーブルの既存行は対象外です。
+<!-- When a generated value repeats several times in a row, `unique()` appends a number (for example, `ayla.hirthe.2@example.net`) so it never runs out. `unique().number(..)` and `unique().alphanumeric(..)` cannot append a suffix and panic once their range is nearly exhausted. Note that `unique()` only tracks values generated in memory, not existing rows already in the database table. -->
+生成された値が何度か連続して重複すると、`unique()`は数値を付加する（例：`ayla.hirthe.2@example.net`）ため、値が枯渇することはありません。`unique().number(..)`と`unique().alphanumeric(..)`は接尾辞を付加できないため、値の範囲をほぼ使い切るとパニックが発生します。なお、`unique()`が追跡するのはメモリ内で生成された値のみで、データベーステーブルにすでに存在する行は追跡しません。
 
 <a name="passwords"></a>
 <!-- ### Passwords -->
 ### Passwords
 
-<!-- When a factory assigns a plain-text string to a `PasswordHash` column (such as `password: "password"`), Laravel caches the bcrypt hash per application so creating 1,000 test users computes only one hash instead of 1,000. Calls to `create!` outside a factory always compute a fresh hash. -->
-ファクトリが `password: "password"` のように `PasswordHash` カラムへ平文を代入すると、Laravel はアプリケーションごとに bcrypt ハッシュをキャッシュします。そのためテストユーザーを 1,000 人作ってもハッシュ計算は 1,000 回ではなく 1 回です。ファクトリ外の `create!` は常に新しいハッシュを計算します。
+<!-- When a factory assigns a plain-text string to a `PasswordHash` column (like `password: "password"`), Laravel caches the bcrypt hash per application so creating 1,000 test users computes only one hash instead of 1,000. Calls to `create!` outside a factory always compute a fresh hash. -->
+ファクトリが`PasswordHash`カラムに平文の文字列（`password: "password"`など）を代入すると、Laravelはアプリケーションごとにbcryptハッシュをキャッシュするため、1,000人のテストユーザーを作成しても、ハッシュの計算は1,000回ではなく1回だけ行われます。ファクトリの外で`create!`を呼び出すと、常に新しいハッシュが計算されます。
 
 <a name="repeatable-values"></a>
 <!-- ### Repeatable values -->
 ### Repeatable values
 
 <!-- When a test fails on a fake value, you want the next run to fail on that value again. Tests marked with `#[laravel::test]` seed the application's faker from the test's name, so a test gets the same fake values each time it runs. -->
-偽データでテストが失敗したら、次回も同じ値で再現したいはずです。`#[laravel::test]` を付けたテストは名前で faker のシードを設定するため、実行のたびに同じ偽データになります。
+テストがフェイク値によって失敗した場合、次の実行でも同じ値で失敗してほしいものです。`#[laravel::test]`が付けられたテストは、テスト名をもとにアプリケーションのfakerにシードを設定するため、実行するたびに同じフェイク値が得られます。
 
-<!-- If you'd like repeatable values outside a test, such as in a seeder that builds a demo database, call `Faker::seed` with a seed of your own: -->
-デモデータベースを作るシーダーなど、テスト外でも再現可能な値が必要なら、独自のシードで `Faker::seed` を呼び出してください。
+<!-- If you'd like repeatable values outside a test (for example, in a seeder that builds a demo database), call `Faker::seed` with a seed of your own: -->
+テストの外（たとえば、デモ用データベースを構築するシーダー）で再現可能な値を使いたい場合は、独自のシードを指定して`Faker::seed`を呼び出してください。
 
 ```rust
 use laravel::model::Faker;

@@ -155,8 +155,8 @@ impl PostFactory {
 <!-- ### Factory states -->
 ### Factory states
 
-<!-- Factory states let you define reusable modifications to a model's default attributes, such as a published post or a suspended user. Write each state as a method returning `Self` that calls `self.state(...)`, passing a closure that receives the create builder and `Faker`: -->
-팩토리 상태는 발행된 게시물이나 정지된 사용자처럼 모델 기본 속성의 재사용 가능한 변경을 정의합니다. 각 상태를 `Self`를 반환하는 메서드로 작성하고, 생성 빌더와 `Faker`를 받는 클로저를 `self.state(...)`에 전달하세요.
+<!-- Factory states let you define reusable modifications to a model's default attributes, like a published post or a suspended user. Write each state as a method returning `Self` that calls `self.state(...)`, passing a closure that receives the create builder and `Faker`: -->
+팩토리 상태를 사용하면 게시된 게시물이나 정지된 사용자처럼 모델의 기본 속성에 적용할 재사용 가능한 변경 사항을 정의할 수 있습니다. 각 상태는 `Self`을 반환하고 `self.state(...)`을 호출하는 메서드로 작성하며, 생성 빌더와 `Faker`을 받는 클로저를 전달합니다:
 
 ```rust
 // src/models/post.rs
@@ -224,8 +224,12 @@ let users = User::factory()
 let users = User::factory().count(50).create().quietly().await?;
 ```
 
+<!--
 > [!NOTE]
-> [database seeder](seeding.md#muting-model-events) 안에서 팩토리를 실행할 때는 매번 `quietly()`를 연결하는 대신 `#[seeder(without_events)]`로 전체 시더의 모델 이벤트를 끌 수 있습니다.
+> When running factories inside a [database seeder](seeding.md#muting-model-events), you can mute model events for the entire seeder using `#[seeder(without_events)]` instead of chaining `quietly()` on each call.
+-->
+> [!NOTE]
+> [database seeder](seeding.md#muting-model-events) 내에서 팩토리를 실행할 때는 각 호출에 `quietly()`을 체이닝하는 대신 `#[seeder(without_events)]`을 사용하여 시더 전체의 모델 이벤트를 비활성화할 수 있습니다.
 
 <a name="overriding-columns"></a>
 <!-- ### Overriding columns -->
@@ -328,11 +332,11 @@ let users = User::factory()
     .await?;
 ```
 
-<!-- This creates 5 users, 15 posts, and 30 comments in one transaction. Passing a factory for the wrong model type, such as `has(User::posts, Comment::factory())`, fails to compile. -->
-단일 트랜잭션에서 사용자 5명, 게시물 15개, 댓글 30개를 생성합니다. `has(User::posts, Comment::factory())`처럼 잘못된 모델 타입의 팩토리를 전달하면 컴파일에 실패합니다.
+<!-- This creates 5 users, 15 posts, and 30 comments in one transaction. Passing a factory for the wrong model type (for example, `has(User::posts, Comment::factory())`) fails to compile. -->
+이렇게 하면 하나의 트랜잭션에서 사용자 5명, 게시물 15개, 댓글 30개가 생성됩니다. 잘못된 모델 타입의 팩토리를 전달하면(예: `has(User::posts, Comment::factory())`) 컴파일에 실패합니다.
 
-<!-- Because a [`#[has_one]`](model-relationships.md#has-one-and-has-many) relationship holds a single record (such as `profile: HasOne<Option<Profile>>`), pass a single factory without `count`: -->
-[`#[has_one]`](model-relationships.md#has-one-and-has-many) 연관관계는 `profile: HasOne<Option<Profile>>`처럼 단일 레코드를 담으므로 `count` 없이 단일 팩토리를 전달하세요.
+<!-- Because a [`#[has_one]`](model-relationships.md#has-one-and-has-many) relationship holds a single record (like `profile: HasOne<Option<Profile>>`), pass a single factory without `count`: -->
+[`#[has_one]`](model-relationships.md#has-one-and-has-many) 관계는 단일 레코드를 담으므로(예: `profile: HasOne<Option<Profile>>`), `count` 없이 단일 팩토리를 전달하세요:
 
 ```rust
 let user = User::factory()
@@ -384,8 +388,8 @@ let comments = Comment::factory()
     .await?;
 ```
 
-<!-- The first argument must be a `#[belongs_to]` or `#[morph_to]` relationship descriptor on the model (such as `Post::user`), and passing a `create!` expression instead of a model or factory fails to compile. If a model has multiple relationships to the same target type, such as a category's `parent` and `children`, passing the wrong direction (`Category::children`) panics with a message pointing to the fix. -->
-첫 인수는 모델의 `#[belongs_to]` 또는 `#[morph_to]` 연관관계 기술자(`Post::user` 등)여야 하며, 모델이나 팩토리 대신 `create!` 표현식을 전달하면 컴파일에 실패합니다. 카테고리의 `parent`와 `children`처럼 같은 대상 타입을 가리키는 연관관계가 여러 개면, 잘못된 방향(`Category::children`)을 전달할 때 해결 방법을 안내하는 메시지와 함께 패닉이 발생합니다.
+<!-- The first argument must be a `#[belongs_to]` or `#[morph_to]` relationship descriptor on the model (like `Post::user`), and passing a `create!` expression instead of a model or factory fails to compile. If a model has multiple relationships to the same target type (for example, a category's `parent` and `children`), passing the wrong direction (`Category::children`) panics with a message pointing to the fix. -->
+첫 번째 인수는 모델의 `#[belongs_to]` 또는 `#[morph_to]` 관계 디스크립터(예: `Post::user`)여야 하며, 모델이나 팩토리 대신 `create!` 표현식을 전달하면 컴파일에 실패합니다. 모델에 동일한 대상 타입을 가리키는 관계가 여러 개 있는 경우(예: 카테고리의 `parent` 및 `children`), 잘못된 방향(`Category::children`)을 전달하면 해결 방법을 안내하는 메시지와 함께 패닉이 발생합니다.
 
 <a name="belongs-to-many"></a>
 <!-- ### Belongs to many -->
@@ -434,8 +438,8 @@ let post = Post::factory()
     .await?;
 ```
 
-<!-- For relationships declared with a [typed join row](model-relationships.md#defining-join-row-models) such as `BelongsToMany<Role, Membership>`, pass the join attributes using `joined!`: -->
-`BelongsToMany<Role, Membership>`처럼 [typed join row](model-relationships.md#defining-join-row-models)로 선언된 연관관계는 `joined!`로 결합 속성을 전달하세요.
+<!-- For relationships declared with a [typed join row](model-relationships.md#defining-join-row-models) like `BelongsToMany<Role, Membership>`, pass the join attributes using `joined!`: -->
+`BelongsToMany<Role, Membership>`처럼 [typed join row](model-relationships.md#defining-join-row-models)으로 선언된 관계에서는 `joined!`을 사용하여 조인 속성을 전달하세요:
 
 ```rust
 use laravel::model::joined;
@@ -450,10 +454,10 @@ let user = User::factory()
 ```
 
 <!-- Because the factory does not re-query typed join rows after inserting them, call `load(User::roles)` before reading join row fields. -->
-팩토리는 삽입 후 타입이 있는 중간 행을 다시 조회하지 않으므로 중간 행 필드를 읽기 전에 `load(User::roles)`를 호출하세요.
+팩토리는 타입이 지정된 조인 행을 삽입한 후 다시 조회하지 않으므로, 조인 행의 필드를 읽기 전에 `load(User::roles)`을 호출하세요.
 
-<!-- `has` also works across [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) relationships and populates the type column on each join row. Relationships declared with a join row, such as `MorphToMany<Tag, Tagging>`, do not hydrate the created tags automatically, so call `load(Post::tags)` before reading them. -->
-`has`는 [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) 연관관계에서도 동작하고 각 중간 행의 타입 컬럼을 채웁니다. `MorphToMany<Tag, Tagging>`처럼 중간 행을 선언한 연관관계는 생성된 태그를 자동으로 채우지 않으므로 읽기 전에 `load(Post::tags)`를 호출하세요.
+<!-- `has` also works across [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) relationships and populates the type column on each join row. Relationships declared with a join row (for example, `MorphToMany<Tag, Tagging>`) do not hydrate the created tags automatically, so call `load(Post::tags)` before reading them. -->
+`has`은 [`#[morph_to_many]` and `#[morphed_by_many]`](model-relationships.md#many-to-many-polymorphic-relationships) 관계에서도 작동하며 각 조인 행의 타입 열을 채웁니다. 조인 행으로 선언된 관계(예: `MorphToMany<Tag, Tagging>`)는 생성된 태그를 자동으로 로드하지 않으므로, 태그를 읽기 전에 `load(Post::tags)`을 호출하세요.
 
 <a name="recycling-models"></a>
 <!-- ### Recycling models -->
@@ -472,11 +476,11 @@ let comments = Comment::factory()
     .await?;
 ```
 
-<!-- Every comment and every post is now associated with `user`. `recycle` also reaches factories passed to `for_`, so `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` creates one post for `user`. You may also pass a slice such as `&users` to pick one model at random for each parent. -->
-이제 모든 댓글과 게시물이 `user`에 연결됩니다. `recycle`은 `for_`에 전달된 팩토리에도 적용되므로 `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)`는 `user`의 게시물 하나를 만듭니다. `&users` 같은 슬라이스를 전달하여 부모마다 모델 하나를 무작위로 선택할 수도 있습니다.
+<!-- Every comment and every post is now associated with `user`. `recycle` also reaches factories passed to `for_`, so `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)` creates one post for `user`. You may also pass a slice like `&users` to pick one model at random for each parent. -->
+이제 모든 댓글과 모든 게시물이 `user`와 연결됩니다. `recycle`는 `for_`에 전달된 팩터리에도 적용되므로, `Comment::factory().for_(Comment::post, Post::factory()).recycle(&user)`는 `user`에 대한 게시물 하나를 생성합니다. `&users`와 같은 슬라이스를 전달하여 각 부모에 대해 모델 하나를 무작위로 선택할 수도 있습니다.
 
 <!-- You may also call `recycle` on a `create!` override: -->
-`create!` 재정의에서도 `recycle`을 호출할 수 있습니다.
+`create!` 재정의에서도 `recycle`를 호출할 수 있습니다:
 
 ```rust
 let comment = create!(Comment::factory() { body: "Thanks!" })
@@ -544,16 +548,31 @@ Comment::factory()
 <!-- Factory definitions, states, and sequences receive a `Faker` instance that generates realistic random values on every run: -->
 팩토리 정의, 상태, 시퀀스는 실행할 때마다 현실적인 무작위 값을 생성하는 `Faker` 인스턴스를 받습니다.
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `name()`, `first_name()`, `last_name()`, `user_name()` | A person's name, or part of one |
+| `email()` | An address at `example.com`, `example.org`, or `example.net`, which can't receive mail |
+| `word()`, `words(5)`, `slug()`, `sentence()`, `paragraph()`, `paragraphs(3)` | Lorem ipsum text and hyphenated slugs |
+| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | An integer, `Decimal`, or `f64` in the range |
+| `boolean(25)` | `true` 25% of the time |
+| `pick(&["draft", "review", "live"])` | One of the items |
+| `past(30.days())`, `future(1.week())`, `between(start, end)` | A `Timestamp` before, after, or between times |
+| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | A `Date` before, after, or between calendar dates |
+| `company()`, `street_address()`, `city()`, `state()`, `postal_code()`, `country()`, `country_code()`, `phone_number()` | Address book data |
+| `url()`, `ipv4()`, `ipv6()` | Web and network addresses reserved for examples and documentation |
+| `uuid()`, `ulid()`, `alphanumeric(10)` | Identifiers |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
-| `name()`, `first_name()`, `last_name()`, `user_name()` | 사람 이름 또는 이름의 일부 |
-| `email()` | 메일을 수신할 수 없는 `example.com`, `example.org`, `example.net` 주소 |
+| `name()`, `first_name()`, `last_name()`, `user_name()` | 사람의 이름 또는 그 일부 |
+| `email()` | 메일을 수신할 수 없는 `example.com`, `example.org` 또는 `example.net`의 주소 |
 | `word()`, `words(5)`, `slug()`, `sentence()`, `paragraph()`, `paragraphs(3)` | Lorem ipsum 텍스트와 하이픈으로 연결된 슬러그 |
-| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | 범위 내의 정수, `Decimal`, `f64` |
+| `number(1..=100)`, `decimal(1..=999, 2)`, `float(0.0..=5.0)` | 범위 내의 정수, `Decimal` 또는 `f64` |
 | `boolean(25)` | 25%의 확률로 `true` |
 | `pick(&["draft", "review", "live"])` | 항목 중 하나 |
-| `past(30.days())`, `future(1.week())`, `between(start, end)` | 지정 시각 이전, 이후 또는 사이의 `Timestamp` |
-| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | 지정 날짜 이전, 이후 또는 사이의 `Date` |
+| `past(30.days())`, `future(1.week())`, `between(start, end)` | 특정 시각 이전, 이후 또는 두 시각 사이의 `Timestamp` |
+| `past_date(30.days())`, `future_date(1.year())`, `date_between(start, end)` | 달력 날짜 이전, 이후 또는 사이의 `Date` |
 | `company()`, `street_address()`, `city()`, `state()`, `postal_code()`, `country()`, `country_code()`, `phone_number()` | 주소록 데이터 |
 | `url()`, `ipv4()`, `ipv6()` | 예제와 문서용으로 예약된 웹 및 네트워크 주소 |
 | `uuid()`, `ulid()`, `alphanumeric(10)` | 식별자 |
@@ -562,8 +581,8 @@ Comment::factory()
 <!-- ### Unique values -->
 ### Unique values
 
-<!-- For columns with a unique index, such as `email`, chain `unique()` on `Faker` so generated values do not repeat within the running application: -->
-`email`처럼 고유 인덱스가 있는 컬럼은 `Faker`에 `unique()`를 연결하여 실행 중인 애플리케이션 내에서 생성 값이 중복되지 않게 하세요.
+<!-- For columns with a unique index, like `email`, chain `unique()` on `Faker` so generated values do not repeat within the running application: -->
+`email`처럼 고유 인덱스가 있는 열의 경우, 실행 중인 애플리케이션 내에서 생성된 값이 중복되지 않도록 `Faker`에 `unique()`을 체이닝하세요:
 
 ```rust
 create!(User {
@@ -573,25 +592,25 @@ create!(User {
 })
 ```
 
-<!-- When a generated value repeats several times in a row, `unique()` appends a number, such as `ayla.hirthe.2@example.net`, so it never runs out. `unique().number(..)` and `unique().alphanumeric(..)` cannot append a suffix and panic once their range is nearly exhausted. Note that `unique()` only tracks values generated in memory, not existing rows already in the database table. -->
-생성 값이 연속해서 여러 번 반복되면 `unique()`는 `ayla.hirthe.2@example.net`처럼 숫자를 덧붙이므로 값이 고갈되지 않습니다. `unique().number(..)`와 `unique().alphanumeric(..)`는 접미사를 붙일 수 없으며 범위를 거의 소진하면 패닉이 발생합니다. `unique()`는 데이터베이스 테이블의 기존 행이 아닌 메모리에서 생성된 값만 추적한다는 점에 주의하세요.
+<!-- When a generated value repeats several times in a row, `unique()` appends a number (for example, `ayla.hirthe.2@example.net`) so it never runs out. `unique().number(..)` and `unique().alphanumeric(..)` cannot append a suffix and panic once their range is nearly exhausted. Note that `unique()` only tracks values generated in memory, not existing rows already in the database table. -->
+생성된 값이 연속으로 여러 번 반복되면 `unique()`은 숫자를 덧붙여(예: `ayla.hirthe.2@example.net`) 생성할 값이 고갈되지 않도록 합니다. `unique().number(..)` 및 `unique().alphanumeric(..)`은 접미사를 덧붙일 수 없으며, 범위가 거의 소진되면 패닉이 발생합니다. `unique()`은 메모리에서 생성된 값만 추적하며, 데이터베이스 테이블에 이미 존재하는 행은 추적하지 않는다는 점에 유의하세요.
 
 <a name="passwords"></a>
 <!-- ### Passwords -->
 ### Passwords
 
-<!-- When a factory assigns a plain-text string to a `PasswordHash` column (such as `password: "password"`), Laravel caches the bcrypt hash per application so creating 1,000 test users computes only one hash instead of 1,000. Calls to `create!` outside a factory always compute a fresh hash. -->
-팩토리가 `password: "password"`처럼 `PasswordHash` 컬럼에 평문 문자열을 할당하면 Laravel은 애플리케이션별로 bcrypt 해시를 캐시합니다. 따라서 테스트 사용자 1,000명을 만들어도 해시는 1,000번이 아니라 한 번만 계산합니다. 팩토리 외부의 `create!` 호출은 항상 새 해시를 계산합니다.
+<!-- When a factory assigns a plain-text string to a `PasswordHash` column (like `password: "password"`), Laravel caches the bcrypt hash per application so creating 1,000 test users computes only one hash instead of 1,000. Calls to `create!` outside a factory always compute a fresh hash. -->
+팩토리가 `PasswordHash` 열에 일반 텍스트 문자열(예: `password: "password"`)을 할당하면 Laravel은 애플리케이션별로 bcrypt 해시를 캐싱하므로, 테스트 사용자 1,000명을 생성할 때 해시를 1,000개 대신 하나만 계산합니다. 팩토리 외부에서 `create!`을 호출하면 항상 새 해시를 계산합니다.
 
 <a name="repeatable-values"></a>
 <!-- ### Repeatable values -->
 ### Repeatable values
 
 <!-- When a test fails on a fake value, you want the next run to fail on that value again. Tests marked with `#[laravel::test]` seed the application's faker from the test's name, so a test gets the same fake values each time it runs. -->
-가짜 값 때문에 테스트가 실패하면 다음 실행에서도 같은 값으로 재현하고 싶을 것입니다. `#[laravel::test]`가 붙은 테스트는 이름으로 애플리케이션의 faker 시드를 설정하므로 실행할 때마다 같은 가짜 값을 얻습니다.
+테스트가 가짜 값으로 인해 실패하면 다음 실행에서도 해당 값으로 다시 실패하기를 원할 것입니다. `#[laravel::test]`으로 표시된 테스트는 테스트 이름을 바탕으로 애플리케이션의 faker에 시드를 설정하므로, 테스트를 실행할 때마다 동일한 가짜 값을 얻습니다.
 
-<!-- If you'd like repeatable values outside a test, such as in a seeder that builds a demo database, call `Faker::seed` with a seed of your own: -->
-데모 데이터베이스를 만드는 시더처럼 테스트 외부에서도 반복 가능한 값이 필요하면 직접 정한 시드로 `Faker::seed`를 호출하세요.
+<!-- If you'd like repeatable values outside a test (for example, in a seeder that builds a demo database), call `Faker::seed` with a seed of your own: -->
+테스트 외부에서 재현 가능한 값을 사용하려면(예: 데모 데이터베이스를 구축하는 시더에서), 원하는 시드로 `Faker::seed`을 호출하세요:
 
 ```rust
 use laravel::model::Faker;

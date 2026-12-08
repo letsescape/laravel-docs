@@ -43,8 +43,12 @@
 <!-- Most pages need more than fixed HTML. For example, an orders page lists the logged-in user's orders, a sign-up form shows the errors from its last submission, and every page shares the same header and footer. Laravel's [views](views.md) are written with Go's [`html/template`](https://pkg.go.dev/html/template) package, which gives you conditions, loops, layouts, and components, and escapes every value for the place it appears. Laravel adds functions for the work most pages share, such as linking to routes, protecting forms, and loading assets. -->
 多くのページには固定の HTML 以上の機能が必要です。例えば、注文ページにはログインユーザーの注文を並べ、登録フォームには前回送信時のエラーを表示し、全ページで同じヘッダーとフッターを共有します。Laravel の [views](views.md) は Go の [`html/template`](https://pkg.go.dev/html/template) パッケージで記述します。このパッケージは条件分岐、ループ、レイアウト、コンポーネントを提供し、各値を表示先に応じてエスケープします。Laravel は、ルートへのリンク、フォームの保護、アセットの読み込みなど、多くのページで共通する処理の関数を追加します。
 
+<!--
 > [!NOTE]
-> ビューファイルの場所と、ハンドラからビューにデータを渡す方法は、[views guide](views.md) を参照してください。テンプレート言語の完全なリファレンスは、`html/template` と構文を共有する [`text/template`](https://pkg.go.dev/text/template) パッケージのドキュメントを参照してください。
+> To learn where view files live and how handlers pass data to them, check out the [views guide](views.md). For the full template language reference, check out the documentation of the [`text/template`](https://pkg.go.dev/text/template) package, whose syntax `html/template` shares.
+-->
+> [!NOTE]
+> ビューファイルの配置場所や、ハンドラーからビューにデータを渡す方法については、[views guide](views.md)を参照してください。テンプレート言語の完全なリファレンスについては、[`text/template`](https://pkg.go.dev/text/template)パッケージのドキュメントを参照してください。`html/template`も同じ構文を使用します。
 
 <a name="displaying-data"></a>
 <!-- ## Displaying data -->
@@ -69,35 +73,35 @@
 Hello, {{.User.Name | upper}}. You have {{len .Orders}} orders.
 ```
 
-<!-- You may also display values inside HTML attributes, such as an image's URL or its alt text. Quote the attribute's value as you would in plain HTML: -->
-画像の URL や代替テキストなど、HTML 属性内にも値を表示できます。通常の HTML と同様に、属性値を引用符で囲んでください。
+<!-- You may also display values inside HTML attributes, like an image's URL or its alt text. Quote the attribute's value as you would in plain HTML: -->
+画像のURLや代替テキストなど、HTML属性の中にも値を表示できます。通常のHTMLと同じように、属性値を引用符で囲んでください。
 
 ```html
 <img src="{{.User.AvatarURL}}" alt="{{.User.Name}}">
 ```
 
-<!-- Every view may also read your application's name, URL, and other settings with `config`, as in `{{config.App.Name}}`. -->
-すべてのビューで、`{{config.App.Name}}` のように `config` を使い、アプリケーション名、URL、その他の設定を読み取ることもできます。
+<!-- Every view may also read your application's name, URL, and other settings with `config` (for example, `{{config.App.Name}}`). -->
+どのビューからも、`config`を使ってアプリケーションの名前、URL、その他の設定を読み取れます（例：`{{config.App.Name}}`）。
 
 <a name="escaping"></a>
 <!-- ### Escaping -->
 ### Escaping
 
-<!-- Every value is escaped for the place it appears, so user input that contains a `<script>` tag shows as text and never runs. A `javascript:` link that a user typed renders as `#ZgotmplZ`, which goes nowhere, and a value in a `style` attribute can't add a background image of the user's choosing. Booleans display as `true` or `false`, as in `aria-expanded="{{.Open}}"`. -->
-すべての値は表示先に合わせてエスケープされるため、`<script>` タグを含むユーザー入力はテキストとして表示され、実行されません。ユーザーが入力した `javascript:` リンクは、どこにも移動しない `#ZgotmplZ` としてレンダリングされ、`style` 属性の値でユーザーが選んだ背景画像を追加することもできません。真偽値は、`aria-expanded="{{.Open}}"` のように `true` または `false` と表示されます。
+<!-- Every value is escaped for the place it appears, so user input that contains a `<script>` tag shows as text and never runs. A `javascript:` link that a user typed renders as `#ZgotmplZ`, which goes nowhere, and a value in a `style` attribute can't add a background image of the user's choosing. Booleans display as `true` or `false`: `aria-expanded="{{.Open}}"`. -->
+すべての値は表示される場所に応じてエスケープされるため、`<script>`タグを含むユーザー入力はテキストとして表示され、実行されることはありません。ユーザーが入力した`javascript:`リンクは、どこにも移動しない`#ZgotmplZ`として出力されます。また、`style`属性内の値によって、ユーザーが選んだ背景画像が追加されることもありません。ブール値は`true`または`false`として表示されます：`aria-expanded="{{.Open}}"`。
 
-<!-- A slice displays in Go's own format, such as `[go web]`. To show a list as readable text, join its items with `join`: `{{.Tags | join ", "}}`. -->
-スライスは `[go web]` など、Go 独自の形式で表示されます。一覧を読みやすいテキストとして表示するには、`join` で項目を結合してください：`{{.Tags | join ", "}}`。
+<!-- A slice displays in Go's own format (like `[go web]`). To show a list as readable text, join its items with `join`: `{{.Tags | join ", "}}`. -->
+スライスはGo独自の形式（`[go web]`など）で表示されます。リストを読みやすいテキストとして表示するには、`join`で要素を連結します：`{{.Tags | join ", "}}`。
 
-<!-- To display HTML that you trust as it is, such as the output of your own Markdown renderer, pass it from your handler as a `template.HTML`. To learn more, check out the views guide's section on [passing markup](views.md#passing-markup). -->
-独自の Markdown レンダラーの出力など、信頼する HTML をそのまま表示するには、ハンドラから `template.HTML` として渡してください。詳細は、ビューガイドの [passing markup](views.md#passing-markup) を参照してください。
+<!-- To display HTML that you trust as it is (for example, the output of your own Markdown renderer), pass it from your handler as a `template.HTML`. To learn more, check out the views guide's section on [passing markup](views.md#passing-markup). -->
+信頼できるHTML（たとえば、独自のMarkdownレンダラーの出力）をそのまま表示するには、ハンドラーから`template.HTML`として渡してください。詳しくは、ビューガイドの[passing markup](views.md#passing-markup)のセクションを参照してください。
 
 <a name="missing-data"></a>
 <!-- ### Missing data -->
 ### Missing data
 
-<!-- A view fails to render when it reads a field that its data doesn't have, such as a misspelled `{{.Titel}}`. It also fails when it reads a field through a nil pointer, such as `{{.User.Name}}` on a page for a guest whose `User` is nil. To show something only when a value is there, use `with`. It skips its body when the value is empty or nil, and inside the body, `.` is the value: -->
-`{{.Titel}}` のようなスペルミスなど、データにないフィールドを読むとビューのレンダリングは失敗します。`User` が nil のゲスト向けページで `{{.User.Name}}` を読むなど、nil ポインタ経由でフィールドを読む場合も失敗します。値があるときだけ内容を表示するには、`with` を使ってください。値が空か nil なら本体をスキップし、本体の中では `.` がその値を指します。
+<!-- A view fails to render when it reads a field that its data doesn't have (like a misspelled `{{.Titel}}`). It also fails when it reads a field through a nil pointer (for example, `{{.User.Name}}` on a page for a guest whose `User` is nil). To show something only when a value is there, use `with`. It skips its body when the value is empty or nil, and inside the body, `.` is the value: -->
+ビューに渡されたデータに存在しないフィールド（スペルを間違えた`{{.Titel}}`など）を読み取ると、ビューのレンダリングは失敗します。nilポインターを介してフィールドを読み取った場合も失敗します（たとえば、`User`がnilであるゲスト向けのページで`{{.User.Name}}`を読み取る場合）。値が存在するときだけ何かを表示するには、`with`を使います。値が空またはnilの場合は本体がスキップされ、本体の中では`.`がその値を表します。
 
 ```html
 {{with .User}}
@@ -118,8 +122,8 @@ Hello, {{.User.Name | upper}}. You have {{len .Orders}} orders.
 <!-- ### Passing data to scripts -->
 ### Passing data to scripts
 
-<!-- Sometimes a script on the page needs your handler's data, such as the points of a chart. Inside a `<script>` element, a value is written as a JavaScript value, so a slice becomes an array and a string is quoted: -->
-チャートのデータ点など、ページのスクリプトがハンドラのデータを必要とする場合があります。`<script>` 要素内では値が JavaScript の値として書き込まれるため、スライスは配列になり、文字列は引用符で囲まれます。
+<!-- Sometimes a script on the page needs your handler's data, like the points of a chart. Inside a `<script>` element, a value is written as a JavaScript value, so a slice becomes an array and a string is quoted: -->
+ページ内のスクリプトで、グラフの点など、ハンドラーのデータが必要になることがあります。`<script>`要素内では、値はJavaScriptの値として出力されるため、スライスは配列になり、文字列は引用符で囲まれます。
 
 ```html
 <script>
@@ -127,15 +131,19 @@ Hello, {{.User.Name | upper}}. You have {{len .Orders}} orders.
 </script>
 ```
 
-<!-- For an attribute that holds JavaScript, such as Alpine's `x-data`, encode the value as JSON with `json`. Always quote the attribute: -->
-Alpine の `x-data` のように JavaScript を含む属性では、`json` で値を JSON にエンコードしてください。属性は必ず引用符で囲んでください。
+<!-- For an attribute that holds JavaScript (like Alpine's `x-data`), encode the value as JSON with `json`. Always quote the attribute: -->
+JavaScript を保持する属性（Alpine の `x-data` など）では、`json` を使って値を JSON にエンコードします。属性値は必ず引用符で囲んでください:
 
 ```html
 <div x-data="{{json .Chart}}"></div>
 ```
 
+<!--
 > [!WARNING]
-> `<script>` 要素内では `json` を使わないでください。ビューが既に値を JavaScript として書き込むため、`json` の出力はオブジェクトではなく引用符で囲まれた文字列になります。
+> Don't use `json` inside a `<script>` element. The view already writes values there as JavaScript, so `json`'s output would arrive as a quoted string rather than an object.
+-->
+> [!WARNING]
+> `<script>` 要素内では `json` を使わないでください。ビューはすでにそこで値を JavaScript として出力するため、`json` の出力はオブジェクトではなく、引用符で囲まれた文字列として渡されます。
 
 <a name="literal-braces"></a>
 <!-- ### Literal braces -->
@@ -181,8 +189,8 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{$sizes := dict "small" 12 "large" 18}}
 ```
 
-<!-- Read a field, or a map's key, with a dot. When a key isn't a valid name, such as `first-name`, or when you want a list's item by its position, use `index`. Positions start at 0, and `last` returns a list's last item. `slice` takes part of a list, and `len` counts its items: -->
-フィールドやマップのキーはドットで読み取ります。`first-name` のようにキーが有効な名前でない場合や、リストの位置で項目を取得する場合は、`index` を使ってください。位置は 0 から始まり、`last` はリストの最後の項目を返します。`slice` はリストの一部を取得し、`len` は項目数を数えます。
+<!-- Read a field, or a map's key, with a dot. When a key isn't a valid name (like `first-name`), or when you want a list's item by its position, use `index`. Positions start at 0, and `last` returns a list's last item. `slice` takes part of a list, and `len` counts its items: -->
+フィールドやマップのキーは、ドットを使って読み取ります。キーが有効な名前ではない場合（`first-name` など）や、位置を指定してリストの要素を取得したい場合は、`index` を使います。位置は 0 から始まり、`last` はリストの最後の要素を返します。`slice` はリストの一部を取り出し、`len` は要素数を数えます:
 
 ```html
 {{.User.Name}}
@@ -201,19 +209,28 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 <!-- ### Operators -->
 ### Operators
 
-<!-- Templates have no operators such as `==` or `+`. Comparisons and logic are functions, and like every function, they take their arguments after their name: -->
-テンプレートには `==` や `+` などの演算子はありません。比較や論理演算は関数であり、ほかの関数と同じように名前の後に引数を取ります。
+<!-- Templates have no operators like `==` or `+`. Comparisons and logic are functions, and like every function, they take their arguments after their name: -->
+テンプレートには、`==` や `+` のような演算子はありません。比較と論理演算は関数であり、すべての関数と同様に、名前の後に引数を指定します:
 
+<!--
+| Functions | Meaning |
+| --- | --- |
+| `eq` `ne` `lt` `le` `gt` `ge` | Comparison: `eq .Status "paid"`. `eq` also takes several values, and passes when the first matches any of the others: `eq .Status "paid" "refunded"`. |
+| `and` `or` `not` | Boolean logic. `and` stops at the first empty value, so `and .User .User.Verified` is safe for a guest. |
+| `print`, `printf` | Joins values into text: `print "Order #" .ID`, or formats them as `fmt.Sprintf` does: `printf "%.2f" .Average`. |
+| `x \| function` | A pipeline, which passes `x` as the function's last argument: `.Name \| upper`. |
+| `(...)` | Groups a call inside another call: `len (index .Orders 0).Items`. |
+-->
 | 関数 | 意味 |
 | --- | --- |
-| `eq` `ne` `lt` `le` `gt` `ge` | 比較：`eq .Status "paid"`。`eq` は複数の値も受け取り、最初の値がほかのいずれかと一致すると真になります：`eq .Status "paid" "refunded"`。 |
-| `and` `or` `not` | 真偽値の論理演算。`and` は最初の空の値で停止するため、`and .User .User.Verified` はゲストにも安全です。 |
-| `print`, `printf` | 値をテキストに結合します：`print "Order #" .ID`。または `fmt.Sprintf` のように整形します：`printf "%.2f" .Average`。 |
-| `x \| function` | `x` を関数の最後の引数として渡すパイプライン：`.Name \| upper`。 |
-| `(...)` | 別の呼び出し内で呼び出しをグループ化します：`len (index .Orders 0).Items`。 |
+| `eq` `ne` `lt` `le` `gt` `ge` | 比較: `eq .Status "paid"`。`eq` は複数の値も受け取り、最初の値が他のいずれかの値と一致すると真になります: `eq .Status "paid" "refunded"`。 |
+| `and` `or` `not` | ブール論理。`and` は最初の空の値で停止するため、`and .User .User.Verified` はゲストに対しても安全です。 |
+| `print`, `printf` | 値を連結してテキストにします: `print "Order #" .ID`。または、`fmt.Sprintf` と同様に書式を設定します: `printf "%.2f" .Average`。 |
+| `x \| function` | `x` を関数の最後の引数として渡すパイプライン: `.Name \| upper`。 |
+| `(...)` | 別の呼び出しの中で呼び出しをグループ化します: `len (index .Orders 0).Items`。 |
 
-<!-- Comparing values of different types, such as the number `1` with the text `"1"`, fails the render with "incompatible types for comparison". Templates have no arithmetic, so add up values with `sum` from the [list functions](#working-with-lists), or work them out in your handler. For an inline choice between two values, write a short `if`, as in `{{if .Active}}Active{{else}}Inactive{{end}}`. -->
-数値 `1` とテキスト `"1"` など、異なる型の値を比較すると、"incompatible types for comparison" エラーでレンダリングが失敗します。テンプレートには算術演算がないため、[list functions](#working-with-lists) の `sum` で値を合計するか、ハンドラで計算してください。インラインで 2 つの値から選ぶ場合は、`{{if .Active}}Active{{else}}Inactive{{end}}` のように短い `if` を記述してください。
+<!-- Comparing values of different types (for example, the number `1` with the text `"1"`) fails the render with "incompatible types for comparison". Templates have no arithmetic, so add up values with `sum` from the [list functions](#working-with-lists), or work them out in your handler. For an inline choice between two values, write a short `if`: `{{if .Active}}Active{{else}}Inactive{{end}}`. -->
+異なる型の値（たとえば、数値 `1` とテキスト `"1"`）を比較すると、「incompatible types for comparison」というエラーでレンダリングが失敗します。テンプレートでは算術演算ができないため、[list functions](#working-with-lists) の `sum` を使って値を合計するか、ハンドラー内で計算してください。2つの値のいずれかをインラインで選ぶには、短い `if` を記述します：`{{if .Active}}Active{{else}}Inactive{{end}}`。
 
 <a name="control-structures"></a>
 <!-- ## Control structures -->
@@ -223,8 +240,8 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 <!-- ### If statements -->
 ### If statements
 
-<!-- Most pages show something different depending on their data, such as a message for a customer who hasn't ordered anything yet. Use `if`, `else if`, and `else` to choose what to render: -->
-まだ注文していない顧客へのメッセージなど、多くのページはデータによって表示内容を変えます。`if`、`else if`、`else` を使って、レンダリングする内容を選んでください。
+<!-- Most pages show something different depending on their data, like a message for a customer who hasn't ordered anything yet. Use `if`, `else if`, and `else` to choose what to render: -->
+ほとんどのページでは、まだ何も注文していない顧客へのメッセージなど、データに応じて異なる内容を表示します。`if`、`else if`、`else` を使って、レンダリングする内容を選択します：
 
 ```html
 {{if eq (len .Orders) 1}}
@@ -236,11 +253,11 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{end}}
 ```
 
-<!-- Use `not` to negate a condition, as in `{{if not .User.Verified}}`. -->
-`{{if not .User.Verified}}` のように、`not` で条件を否定してください。
+<!-- Use `not` to negate a condition: `{{if not .User.Verified}}`. -->
+条件を否定するには `not` を使います：`{{if not .User.Verified}}`。
 
-<!-- To render something only in one environment, such as an analytics script in production, compare the application's [environment](configuration.md#determining-the-current-environment) from `config`: -->
-本番環境の分析スクリプトなど、特定の環境でだけレンダリングするには、`config` のアプリケーションの [environment](configuration.md#determining-the-current-environment) を比較してください。
+<!-- To render something only in one environment (for example, an analytics script in production), compare the application's [environment](configuration.md#determining-the-current-environment) from `config`: -->
+特定の環境でのみ何かをレンダリングするには（たとえば、本番環境での解析スクリプト）、`config` から取得したアプリケーションの [environment](configuration.md#determining-the-current-environment) を比較します：
 
 ```html
 {{if eq config.App.Env "production"}}
@@ -255,16 +272,25 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 <!-- A condition passes when its value isn't empty, so `{{if .Orders}}` checks whether there are any orders, and `{{if .Coupon}}` checks whether a `*Coupon` was set. These values count as empty: -->
 条件は値が空でなければ真になるため、`{{if .Orders}}` は注文の有無を、`{{if .Coupon}}` は `*Coupon` が設定されたかどうかを確認します。次の値は空と見なされます。
 
-| 値 | 空と見なす条件 |
+<!--
+| Value | Empty when it's |
+| --- | --- |
+| A boolean | `false`. |
+| A number | `0`. |
+| A string | `""`. |
+| A slice or map | Without items, or nil. |
+| A pointer or interface | nil. |
+-->
+| 値 | 空とみなされる条件 |
 | --- | --- |
 | 真偽値 | `false`。 |
 | 数値 | `0`。 |
 | 文字列 | `""`。 |
-| スライスまたはマップ | 項目がない、または nil。 |
-| ポインタまたはインターフェース | nil。 |
+| スライスまたはマップ | 要素がない、または nil の場合。 |
+| ポインタまたはインターフェース | nil の場合。 |
 
-<!-- A struct is never empty, not even a zero `time.Time`. To check whether a time is set, call its `IsZero` method, as in `{{if not .ShippedAt.IsZero}}`, or store a nullable column as a `*time.Time`, which is nil when the column is `NULL`. -->
-構造体は、ゼロ値の `time.Time` でも空にはなりません。時刻が設定されているかを確認するには、`{{if not .ShippedAt.IsZero}}` のように `IsZero` メソッドを呼ぶか、NULL を許可するカラムを、値が `NULL` なら nil になる `*time.Time` として保持してください。
+<!-- A struct is never empty, not even a zero `time.Time`. To check whether a time is set, call its `IsZero` method (`{{if not .ShippedAt.IsZero}}`), or store a nullable column as a `*time.Time`, which is nil when the column is `NULL`. -->
+構造体は、ゼロ値の `time.Time` であっても空にはなりません。時刻が設定されているかを確認するには、その `IsZero` メソッドを呼び出すか（`{{if not .ShippedAt.IsZero}}`）、NULL を許容するカラムを `*time.Time` として格納します。この値は、カラムが `NULL` の場合に nil になります。
 
 <a name="loops"></a>
 <!-- ### Loops -->
@@ -315,15 +341,15 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{range $i, $tag := .Tags}}{{if $i}}, {{end}}{{$tag}}{{end}}
 ```
 
-<!-- To mark the first item, compare its index with `0`, as in `<li class="{{if eq $i 0}}first{{end}}">`. -->
-最初の項目に印を付けるには、`<li class="{{if eq $i 0}}first{{end}}">` のようにインデックスを `0` と比較してください。
+<!-- To mark the first item, compare its index with `0`: `<li class="{{if eq $i 0}}first{{end}}">`. -->
+最初の項目を示すには、そのインデックスを `0` と比較します：`<li class="{{if eq $i 0}}first{{end}}">`。
 
 <a name="setting-variables"></a>
 <!-- ### Setting variables -->
 ### Setting variables
 
-<!-- When you use a value more than once, such as an order total, assign it to a variable with `:=`: -->
-注文合計などの値を複数回使う場合は、`:=` で変数に代入してください。
+<!-- When you use a value more than once, like an order total, assign it to a variable with `:=`: -->
+注文合計のように、ある値を複数回使用する場合は、`:=` を使って変数に代入します。
 
 ```html
 {{$total := sum "Total" .Orders}}
@@ -401,18 +427,18 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{end}}
 ```
 
-<!-- Any block a page doesn't define keeps the layout's default content, such as the sidebar above. Laravel parses each view together with the files it includes, so the `content` that `users.index` defines never shows up in another page. To replace the sidebar on one page, define that block too: -->
-上のサイドバーなど、ページが定義しないブロックはレイアウトのデフォルトの内容を維持します。Laravel は各ビューを、そのビューがインクルードするファイルとともに解析するため、`users.index` が定義する `content` は別のページに現れません。特定のページのサイドバーを置き換えるには、そのブロックも定義してください。
+<!-- Any block a page doesn't define keeps the layout's default content (like the sidebar above). Laravel parses each view together with the files it includes, so the `content` that `users.index` defines never shows up in another page. To replace the sidebar on one page, define that block too: -->
+ページで定義されていないブロックは、レイアウトのデフォルトの内容を保持します（上記のサイドバーなど）。Laravel は各ビューを、そのビューがインクルードするファイルと一緒に解析するため、`users.index` が定義する `content` が別のページに表示されることはありません。あるページでサイドバーを置き換えるには、そのブロックも定義します。
 
 ```html
 {{define "sidebar"}}<p>Filter users by role.</p>{{end}}
 ```
 
 <!-- A page's block replaces the layout's default content entirely. To keep the default navigation and add to it, move the navigation into a view of its own and [include it](#including-views) from both the layout and the page. -->
-ページのブロックはレイアウトのデフォルトの内容を完全に置き換えます。デフォルトのナビゲーションを維持して内容を追加するには、ナビゲーションを独立したビューに移し、レイアウトとページの両方で [include it](#including-views) を適用してください。
+ページのブロックは、レイアウトのデフォルトの内容を完全に置き換えます。デフォルトのナビゲーションを保持したまま内容を追加するには、ナビゲーションを専用のビューに移し、レイアウトとページの両方から [include it](#including-views)。
 
-<!-- `head` renders the page's `<title>` through your application's title template, as in `Users · Laravel`, along with the description and social tags that the page's [head metadata](head.md) sets. A page may also set its own title by passing one to `head`, as in `{{head "Users"}}`. `head` writes its tags where you call it, so a call inside the page's `content` block would put the tags in the `<body>`. To let pages set the title, wrap the layout's `head` call in a block of its own: -->
-`head` はアプリケーションのタイトルテンプレートを使い、`Users · Laravel` のようなページの `<title>` と、ページの [head metadata](head.md) が設定した説明やソーシャルタグをレンダリングします。ページは `{{head "Users"}}` のように `head` にタイトルを渡して独自のタイトルを設定することもできます。`head` は呼び出した位置にタグを書き込むため、ページの `content` ブロック内で呼び出すとタグが `<body>` に入ります。ページからタイトルを設定できるように、レイアウトの `head` 呼び出しを独立したブロックで囲んでください。
+<!-- `head` renders the page's `<title>` through your application's title template (for example, `Users · Laravel`), along with the description and social tags that the page's [head metadata](head.md) sets. A page may also set its own title by passing one to `head`: `{{head "Users"}}`. `head` writes its tags where you call it, so a call inside the page's `content` block would put the tags in the `<body>`. To let pages set the title, wrap the layout's `head` call in a block of its own: -->
+`head` は、アプリケーションのタイトルテンプレートを通じてページの `<title>`（たとえば `Users · Laravel`）をレンダリングし、ページの [head metadata](head.md) が設定する説明とソーシャルタグもレンダリングします。ページは `head` にタイトルを渡して、独自のタイトルを設定することもできます：`{{head "Users"}}`。`head` は呼び出された場所にタグを書き出すため、ページの `content` ブロック内で呼び出すと、タグは `<body>` 内に配置されます。ページ側でタイトルを設定できるようにするには、レイアウトの `head` の呼び出しを専用のブロックで囲みます。
 
 ```html
 {{block "head" .}}{{head}}{{end}}
@@ -425,15 +451,15 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{define "head"}}{{head (print "Orders for " .Customer.Name)}}{{end}}
 ```
 
-<!-- A layout may extend another layout. For example, `resources/views/admin/layout.html` might render `layout` and define `content` as the admin menu followed by `{{block "admin" .}}{{end}}`. Each admin page then renders `admin.layout` and fills the `admin` block. Any block may also be rendered on its own as a [fragment](views.md#rendering-fragments), such as a form that htmx swaps in place. -->
-レイアウトは別のレイアウトを拡張できます。例えば、`resources/views/admin/layout.html` で `layout` をレンダリングし、管理メニューの後に `{{block "admin" .}}{{end}}` が続く内容を `content` として定義できます。各管理ページは `admin.layout` をレンダリングして `admin` ブロックを埋めます。htmx がその場で差し替えるフォームなど、どのブロックも [fragment](views.md#rendering-fragments) として単独でレンダリングできます。
+<!-- A layout may extend another layout. For example, `resources/views/admin/layout.html` might render `layout` and define `content` as the admin menu followed by `{{block "admin" .}}{{end}}`. Each admin page then renders `admin.layout` and fills the `admin` block. Any block may also be rendered on its own as a [fragment](views.md#rendering-fragments), like a form that htmx swaps in place. -->
+レイアウトは別のレイアウトを拡張できます。たとえば、`resources/views/admin/layout.html` で `layout` をレンダリングし、`content` を管理メニューの後に `{{block "admin" .}}{{end}}` が続く内容として定義できます。各管理ページは `admin.layout` をレンダリングし、`admin` ブロックの内容を設定します。また、htmx がその場で差し替えるフォームのように、どのブロックも単独で [fragment](views.md#rendering-fragments) としてレンダリングできます。
 
 <a name="including-views"></a>
 <!-- ### Including views -->
 ### Including views
 
-<!-- Some markup repeats within a page, such as a card for each post in a list. To include one view in another, name the view with `template`, and pass it the data it needs: -->
-一覧の各記事カードなど、ページ内で繰り返すマークアップがあります。ビューに別のビューを含めるには、`template` でビュー名を指定し、必要なデータを渡してください。
+<!-- Some markup repeats within a page, like a card for each post in a list. To include one view in another, name the view with `template`, and pass it the data it needs: -->
+一覧の各投稿に表示するカードのように、ページ内で繰り返し使われるマークアップもあります。あるビューを別のビューにインクルードするには、`template` でビュー名を指定し、必要なデータを渡します。
 
 ```html
 {{range .Posts}}
@@ -448,15 +474,15 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 {{template "posts.card" (dict "Post" . "Compact" true)}}
 ```
 
-<!-- `template` takes the view's name as written in the view, not a value from your data. To choose a view at run time, such as a page of its own for some plans, choose the name in your handler. To learn how, check out the views guide's section on [determining if a view exists](views.md#determining-if-a-view-exists). -->
-`template` は、データの値ではなくビュー内に直接書いたビュー名を受け取ります。一部のプラン専用のページなど、実行時にビューを選ぶには、ハンドラで名前を選んでください。方法は、ビューガイドの [determining if a view exists](views.md#determining-if-a-view-exists) を参照してください。
+<!-- `template` takes the view's name as written in the view, not a value from your data. To choose a view at run time (for example, a dedicated page for certain plans), choose the name in your handler. To learn how, check out the views guide's section on [determining if a view exists](views.md#determining-if-a-view-exists). -->
+`template` は、データ内の値ではなく、ビュー内に記述されたビュー名を受け取ります。実行時にビューを選ぶには（たとえば、特定のプラン向けの専用ページなど）、ハンドラーで名前を選択します。方法については、ビューガイドの[determining if a view exists](views.md#determining-if-a-view-exists)のセクションを参照してください。
 
 <a name="components"></a>
 <!-- ## Components -->
 ## Components
 
-<!-- Most applications repeat small pieces of markup, such as buttons and cards, across many pages. Write each piece once as a view in `resources/views/components`, and include it wherever you need it. A component that wraps other markup, such as a card around its content, takes that markup as one of its values: -->
-多くのアプリケーションでは、ボタンやカードなどの小さなマークアップを複数のページで繰り返します。各部分を `resources/views/components` のビューとして一度記述し、必要な箇所でインクルードしてください。内容を囲むカードなど、別のマークアップを包むコンポーネントは、そのマークアップを値の 1 つとして受け取ります。
+<!-- Most applications repeat small pieces of markup, like buttons and cards, across many pages. Write each piece once as a view in `resources/views/components`, and include it wherever you need it. A component that wraps other markup (for example, a card around its content) takes that markup as one of its values: -->
+ほとんどのアプリケーションでは、ボタンやカードなどの小さなマークアップを多くのページで繰り返し使用します。それぞれを `resources/views/components` 内のビューとして一度だけ記述し、必要な場所でインクルードします。他のマークアップを囲むコンポーネント（たとえば、コンテンツを囲むカード）は、そのマークアップを値の1つとして受け取ります。
 
 ```html
 <!-- resources/views/components/card.html -->
@@ -485,8 +511,8 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 <!-- ### Component attributes -->
 ### Component attributes
 
-<!-- Reusable components often need to accept extra HTML attributes, such as a class or a `data-` attribute. Take the attributes as a map, and write them on the component's element with `merge`, which adds the component's defaults. A `class` or `style` that the page passes adds to the default, and any other attribute the page passes replaces the default: -->
-再利用するコンポーネントでは、クラスや `data-` 属性などの追加 HTML 属性を受け取る必要がよくあります。属性をマップとして受け取り、コンポーネントのデフォルト値を追加する `merge` で要素に書き込んでください。ページから渡した `class` や `style` はデフォルト値に追加され、その他の属性はデフォルト値を置き換えます。
+<!-- Reusable components often need to accept extra HTML attributes, like a class or a `data-` attribute. Take the attributes as a map, and write them on the component's element with `merge`, which adds the component's defaults. A `class` or `style` that the page passes adds to the default, and any other attribute the page passes replaces the default: -->
+再利用可能なコンポーネントでは、クラスや `data-` 属性など、追加の HTML 属性を受け取る必要がよくあります。属性をマップとして受け取り、コンポーネントのデフォルト値を追加する `merge` を使って、コンポーネントの要素に書き出します。ページから渡される `class` または `style` はデフォルト値に追加され、ページから渡されるその他の属性はデフォルト値を置き換えます。
 
 ```html
 <!-- resources/views/components/button.html -->
@@ -505,18 +531,31 @@ Vue など一部のフロントエンドライブラリも、マークアップ�
 <button class="btn mr-2" data-order="42" disabled type="submit">Ship order</button>
 ```
 
-<!-- `merge` escapes each attribute's value, as `{{...}}` does. A value of `true` writes the bare name, as in `disabled`, and `false` leaves the attribute out. -->
-`merge` は `{{...}}` と同じように各属性値をエスケープします。値が `true` なら `disabled` のように名前だけを書き込み、`false` なら属性を省略します。
+<!-- Boolean attributes like `disabled` render without a value when `true` and are omitted when `false`. -->
+`disabled` などのブール属性は、`true` の場合は値なしでレンダリングされ、`false` の場合は省略されます。
+
+<!-- `merge` escapes every attribute value using Go's `html/template` rules for that attribute. If you need to pass a trusted URL, script, or style through `merge`, wrap it in `template.URL`, `template.JS`, or `template.CSS` in your handler: -->
+`merge` は、各属性に対する Go の `html/template` のルールに従って、すべての属性値をエスケープします。信頼できる URL、スクリプト、スタイルを `merge` 経由で渡す必要がある場合は、ハンドラー内で `template.URL`、`template.JS`、または `template.CSS` でラップしてください。
+
+```go
+return web.View("orders.show", map[string]any{
+	"PhoneURL": template.URL("tel:+15550100"),
+})
+```
+
+```html
+{{template "components.link" (dict "Label" "Call support" "Attrs" (dict "href" .PhoneURL))}}
+```
 
 <a name="laravels-helpers"></a>
 <!-- ## Laravel's helpers -->
 ## Laravel's helpers
 
-<!-- Laravel gives every view functions for the work most pages share, such as loading assets, generating URLs, rendering head metadata, protecting forms, and reading session data. Each helper reads what it needs, such as the current request, from the render, so you don't pass the request along yourself. -->
-Laravel は、アセットの読み込み、URL の生成、head メタデータのレンダリング、フォームの保護、セッションデータの読み取りなど、多くのページで共通する処理の関数をすべてのビューに提供します。各ヘルパは現在のリクエストなどの必要な情報をレンダリングから読み取るため、リクエストを自分で渡す必要はありません。
+<!-- Laravel gives every view functions for the work most pages share, such as loading assets, generating URLs, rendering head metadata, protecting forms, and reading session data. Each helper reads what it needs (like the current request) from the render, so you don't pass the request along yourself. -->
+Laravel は、アセットの読み込み、URL の生成、head メタデータのレンダリング、フォームの保護、セッションデータの読み取りなど、多くのページに共通する処理のための関数をすべてのビューに提供します。各ヘルパーは、現在のリクエストなど、必要なものをレンダリング時に読み取るため、自分でリクエストを引き渡す必要はありません。
 
 <!-- Every helper works in views that `web.View` renders, and in views that [`view.Render`](views.md#rendering-a-view-to-a-string) renders with a request. A [mail view](mail.md#mail-views), or a view that a job or a command renders, has no request. There, the helpers that read the request fail the render: `csrfField`, `csrfToken`, `old`, `selected`, `checked`, `error`, `errors`, `session`, `auth`, `guest`, `can`, `cannot`, and `head`. The other helpers still work: `user` returns nothing, `feature` works for application-wide flags or when you pass a scope, `route` and `url` build URLs that start with `APP_URL`, and `vite`, `viteAsset`, and `vendorAsset` need only the application. -->
-すべてのヘルパは、`web.View` がレンダリングするビューと、[`view.Render`](views.md#rendering-a-view-to-a-string) がリクエスト付きでレンダリングするビューで動作します。[mail view](mail.md#mail-views) やジョブまたはコマンドがレンダリングするビューには、リクエストがありません。その場合、リクエストを読むヘルパである `csrfField`、`csrfToken`、`old`、`selected`、`checked`、`error`、`errors`、`session`、`auth`、`guest`、`can`、`cannot`、`head` はレンダリングを失敗させます。その他のヘルパは動作します。`user` は何も返さず、`feature` はアプリケーション全体のフラグかスコープを渡した場合に動作し、`route` と `url` は `APP_URL` で始まる URL を生成します。`vite`、`viteAsset`、`vendorAsset` に必要なのはアプリケーションだけです。
+すべてのヘルパーは、`web.View` がレンダリングするビューと、[`view.Render`](views.md#rendering-a-view-to-a-string) がリクエスト付きでレンダリングするビューで動作します。[mail view](mail.md#mail-views) や、ジョブまたはコマンドがレンダリングするビューには、リクエストがありません。その場合、リクエストを読み取るヘルパーを使用するとレンダリングが失敗します。該当するのは、`csrfField`、`csrfToken`、`old`、`selected`、`checked`、`error`、`errors`、`session`、`auth`、`guest`、`can`、`cannot`、`head` です。その他のヘルパーは引き続き動作します。`user` は何も返さず、`feature` はアプリケーション全体のフラグに対して、またはスコープを渡した場合に動作し、`route` と `url` は `APP_URL` で始まる URL を生成し、`vite`、`viteAsset`、`vendorAsset` はアプリケーションのみを必要とします。
 
 <a name="assets-with-vite"></a>
 <!-- ### Assets with Vite -->
@@ -549,10 +588,10 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 ```
 
 <!-- If the route doesn't exist or a parameter is missing, the render fails, so a broken link shows up as an error in your tests rather than as a dead link on your site. To learn how to write those tests, check out the views guide's section on [testing views](views.md#testing-views). -->
-ルートが存在しない場合やパラメータが不足している場合はレンダリングが失敗するため、リンク切れがサイトに出る前にテストのエラーとして見つかります。テストの記述方法は、ビューガイドの [testing views](views.md#testing-views) を参照してください。
+ルートが存在しない場合やパラメーターが不足している場合はレンダリングが失敗するため、リンク切れはサイト上の無効なリンクとしてではなく、テストでエラーとして現れます。こうしたテストの書き方については、ビューガイドの[testing views](views.md#testing-views)のセクションを参照してください。
 
-<!-- For a path that has no route name, such as a page that `route.View` registers, `url` builds the full URL, as in `{{url "/about"}}`. To link to an asset shipped by a [package](packages.md#assets), call `vendorAsset`, as in `{{vendorAsset "inspire" "inspire.css"}}`. To render a paginator's page links, include Laravel's `pagination::links` view, as in `{{template "pagination::links" .Posts}}`. To learn more, check out the pagination guide's section on [rendering links in views](pagination.md#rendering-links-in-views). -->
-`route.View` が登録したページなど、ルート名のないパスには、`{{url "/about"}}` のように `url` で完全な URL を生成します。[package](packages.md#assets) が提供するアセットへのリンクには、`{{vendorAsset "inspire" "inspire.css"}}` のように `vendorAsset` を呼び出してください。ページネータのページリンクをレンダリングするには、`{{template "pagination::links" .Posts}}` のように Laravel の `pagination::links` ビューをインクルードしてください。詳細は、ページネーションガイドの [rendering links in views](pagination.md#rendering-links-in-views) を参照してください。
+<!-- For a path that has no route name (like a page that `route.View` registers), `url` builds the full URL: `{{url "/about"}}`. To link to an asset shipped by a [package](packages.md#assets), call `vendorAsset` (`{{vendorAsset "inspire" "inspire.css"}}`). To render a paginator's page links, include Laravel's `pagination::links` view (`{{template "pagination::links" .Posts}}`). To learn more, check out the pagination guide's section on [rendering links in views](pagination.md#rendering-links-in-views). -->
+ルート名のないパス（`route.View` が登録するページなど）では、`url` が完全な URL を構築します：`{{url "/about"}}`。[package](packages.md#assets) に同梱されたアセットにリンクするには、`vendorAsset` を呼び出します（`{{vendorAsset "inspire" "inspire.css"}}`）。ページネーターのページリンクをレンダリングするには、Laravel の `pagination::links` ビューをインクルードします（`{{template "pagination::links" .Posts}}`）。詳しくは、ページネーションガイドの [rendering links in views](pagination.md#rendering-links-in-views) のセクションをご覧ください。
 
 <a name="head-metadata"></a>
 <!-- ### Head metadata -->
@@ -568,8 +607,8 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 </head>
 ```
 
-<!-- Handlers customize a page's metadata with `head.Merge` before returning the view, as in `head.Merge(r, head.Head{Title: "Users"})`. To let a page set its title from inside a layout, check out the section on [layouts](#layouts). -->
-ハンドラはビューを返す前に、`head.Merge(r, head.Head{Title: "Users"})` のように `head.Merge` でページのメタデータを設定します。ページがレイアウト内からタイトルを設定する方法は、[layouts](#layouts) を参照してください。
+<!-- Handlers customize a page's metadata with `head.Merge` before returning the view: `head.Merge(r, head.Head{Title: "Users"})`. To let a page set its title from inside a layout, check out the section on [layouts](#layouts). -->
+ハンドラーは、ビューを返す前に `head.Merge` を使ってページのメタデータをカスタマイズします：`head.Merge(r, head.Head{Title: "Users"})`。ページがレイアウト内からタイトルを設定できるようにするには、[layouts](#layouts) のセクションをご覧ください。
 
 <a name="forms-and-csrf"></a>
 <!-- ### Forms and CSRF -->
@@ -616,8 +655,8 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 <textarea name="notes">{{old "notes" .Book.Notes}}</textarea>
 ```
 
-<!-- Select menus and checkboxes need a little more, because each option decides on its own whether it's chosen. For a select menu, `selected` reports whether an option is the field's choice, from what the user submitted or else from the current value. For checkboxes and radio buttons, `checked` reports whether the box is checked, from the same two sources. Values match when they display as the same text, so the number `3` matches the submitted text `"3"`, and a list, such as a post's tags, matches any of its items: -->
-選択メニューとチェックボックスでは、各選択肢が個別に選択状態を判断するため、少し追加の処理が必要です。選択メニューの `selected` は、ユーザーの送信値、または現在の値から、その選択肢がフィールドの選択値かどうかを返します。チェックボックスとラジオボタンの `checked` も、同じ 2 つの情報からチェック状態を返します。同じテキストで表示される値は一致するため、数値 `3` は送信されたテキスト `"3"` と一致し、記事のタグなどのリストは、そのいずれかの項目と一致すればよいことになります。
+<!-- Select menus and checkboxes need a little more, because each option decides on its own whether it's chosen. For a select menu, `selected` reports whether an option is the field's choice, from what the user submitted or else from the current value. For checkboxes and radio buttons, `checked` reports whether the box is checked, from the same two sources. Values match when they display as the same text, so the number `3` matches the submitted text `"3"`, and a list (like a post's tags) matches any of its items: -->
+選択メニューとチェックボックスでは、各選択肢が選択されているかどうかを個別に判断するため、もう少し処理が必要です。選択メニューでは、`selected` がユーザーの送信内容、またはそれがなければ現在の値に基づいて、その選択肢がフィールドで選択されているかどうかを返します。チェックボックスとラジオボタンでは、`checked` が同じ 2 つの情報源に基づいて、チェックされているかどうかを返します。値は同じテキストとして表示される場合に一致するため、数値 `3` は送信されたテキスト `"3"` と一致し、リスト（投稿のタグなど）はそのいずれかの項目と一致します：
 
 ```html
 <select name="rating">
@@ -656,15 +695,15 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 {{end}}
 ```
 
-<!-- If a page has [several forms](validation.md#pages-with-several-forms) whose errors go in named bags, pass the bag's name last, as in `{{error "email" "login"}}` and `{{errors "login"}}`. To learn how to show a form's errors without a redirect, such as for a form that htmx swaps in place, check out the views guide's section on [rendering fragments](views.md#rendering-fragments). -->
-ページに [several forms](validation.md#pages-with-several-forms) があり、エラーを名前付きバッグに入れる場合は、`{{error "email" "login"}}` や `{{errors "login"}}` のようにバッグ名を最後に渡してください。htmx がその場で差し替えるフォームなど、リダイレクトなしでフォームのエラーを表示する方法は、ビューガイドの [rendering fragments](views.md#rendering-fragments) を参照してください。
+<!-- If a page has [several forms](validation.md#pages-with-several-forms) whose errors go in named bags, pass the bag's name last: `{{error "email" "login"}}` and `{{errors "login"}}`. To learn how to show a form's errors without a redirect (for example, for a form that htmx swaps in place), check out the views guide's section on [rendering fragments](views.md#rendering-fragments). -->
+ページに、エラーが名前付きバッグに格納される [several forms](validation.md#pages-with-several-forms) がある場合は、バッグ名を最後に渡します：`{{error "email" "login"}}` と `{{errors "login"}}`。リダイレクトせずにフォームのエラーを表示する方法（たとえば、htmx がその場で差し替えるフォームの場合）については、ビューガイドの [rendering fragments](views.md#rendering-fragments) のセクションをご覧ください。
 
 <a name="users-and-abilities"></a>
 <!-- ### Users and abilities -->
 ### Users and abilities
 
-<!-- Most layouts show something different to a logged-in user, such as their name in place of a **Log in** link. `auth` reports whether a user is logged in, and `guest` reports whether the visitor is a guest. `user` returns the logged-in user, or nothing for a guest, so `with` shows the user's name only when there is a user: -->
-多くのレイアウトは、**ログイン** リンクの代わりに名前を表示するなど、ログインユーザーに異なる内容を表示します。`auth` はログインしているかを、`guest` は訪問者がゲストかを返します。`user` はログインユーザーを返し、ゲストなら何も返さないため、`with` はユーザーがいる場合だけ名前を表示します。
+<!-- Most layouts show something different to a logged-in user, like their name in place of a **Log in** link. `auth` reports whether a user is logged in, and `guest` reports whether the visitor is a guest. `user` returns the logged-in user, or nothing for a guest, so `with` shows the user's name only when there is a user: -->
+ほとんどのレイアウトでは、ログイン済みのユーザーに対して、**ログイン**リンクの代わりに名前を表示するなど、表示内容を変えます。`auth` はユーザーがログインしているかどうかを返し、`guest` は訪問者がゲストかどうかを返します。`user` はログイン済みのユーザーを返し、ゲストの場合は何も返さないため、`with` はユーザーが存在する場合にのみユーザー名を表示します：
 
 ```html
 <nav>
@@ -695,15 +734,19 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 <!-- `can` checks the ability as `auth.Can` does in a handler, so your handler doesn't need to work out which posts the user may edit. -->
 `can` はハンドラ内の `auth.Can` と同じように能力を確認するため、ハンドラでユーザーが編集できる記事を判断する必要はありません。
 
+<!--
 > [!WARNING]
-> リンクを隠しても、その先の操作は保護されません。操作のハンドラでは引き続き [`auth.Authorize`](authorization.md#checking-abilities) を呼び出す必要があります。
+> Hiding a link doesn't protect the action behind it. The handler for the action must still call [`auth.Authorize`](authorization.md#checking-abilities).
+-->
+> [!WARNING]
+> リンクを非表示にしても、そのリンク先のアクションは保護されません。そのアクションのハンドラーでは、引き続き [`auth.Authorize`](authorization.md#checking-abilities) を呼び出す必要があります。
 
 <a name="feature-flags"></a>
 <!-- ### Feature flags -->
 ### Feature flags
 
-<!-- To show or hide part of a page behind a [feature flag](feature-flags.md), call `feature` with the flag's stored name. It checks the flag for the logged-in user (or globally for an application-wide flag), returning its type's zero value (such as `false` or `""`) when inactive or the flag's value when active. For a flag scoped to another model, such as a team, pass the scope as the second argument: -->
-[feature flag](feature-flags.md) に応じてページの一部を表示または非表示にするには、保存されたフラグ名で `feature` を呼び出してください。ログインユーザーのフラグ、またはアプリケーション全体のフラグならグローバルなフラグを確認し、無効ならその型のゼロ値（`false` や `""` など）、有効ならフラグの値を返します。チームなど別のモデルをスコープとするフラグには、第 2 引数にスコープを渡してください。
+<!-- To show or hide part of a page behind a [feature flag](feature-flags.md), call `feature` with the flag's stored name. It checks the flag for the logged-in user (or globally for an application-wide flag), returning its type's zero value (`false` or `""`) when inactive or the flag's value when active. For a flag scoped to another model, like a team, pass the scope as the second argument: -->
+[feature flag](feature-flags.md) に応じてページの一部を表示または非表示にするには、保存されているフラグ名を指定して `feature` を呼び出します。ログイン済みのユーザーに対してフラグを確認し（アプリケーション全体のフラグの場合はグローバルに確認）、無効な場合はその型のゼロ値（`false` または `""`）を、有効な場合はフラグの値を返します。チームなど、別のモデルをスコープとするフラグの場合は、第 2 引数にスコープを渡します：
 
 ```html
 {{if feature "new_api"}}
@@ -726,18 +769,18 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 {{with session "status"}}<div class="alert">{{.}}</div>{{end}}
 ```
 
-<!-- `shared` reads a value that a middleware shared with every view, such as the team the user works in, as in `{{with shared "team"}}{{.Name}}{{end}}`. To learn how to share one, check out the views guide's section on [sharing data with all views](views.md#sharing-data-with-all-views). -->
-`shared` は、`{{with shared "team"}}{{.Name}}{{end}}` のように、ユーザーが所属するチームなど、ミドルウェアがすべてのビューに共有した値を読み取ります。共有方法は、ビューガイドの [sharing data with all views](views.md#sharing-data-with-all-views) を参照してください。
+<!-- `shared` reads a value that a middleware shared with every view (for example, the team the user works in): `{{with shared "team"}}{{.Name}}{{end}}`. To learn how to share one, check out the views guide's section on [sharing data with all views](views.md#sharing-data-with-all-views). -->
+`shared` は、ミドルウェアがすべてのビューと共有した値（たとえば、ユーザーが所属するチーム）を読み取ります：`{{with shared "team"}}{{.Name}}{{end}}`。値を共有する方法については、ビューガイドの [sharing data with all views](views.md#sharing-data-with-all-views) のセクションをご覧ください。
 
 <!-- `csrfField`, `csrfToken`, `old`, `selected`, `checked`, `error`, and `session` need a session. On routes outside the `web` middleware group, they render or return nothing. -->
-`csrfField`、`csrfToken`、`old`、`selected`、`checked`、`error`、`session` にはセッションが必要です。`web` ミドルウェアグループ外のルートでは、何もレンダリングまたは返却しません。
+`csrfField`、`csrfToken`、`old`、`selected`、`checked`、`error`、`session`にはセッションが必要です。`web`ミドルウェアグループ外のルートでは、何も描画せず、何も返しません。
 
 <a name="formatting-values"></a>
 <!-- ## Formatting values -->
 ## Formatting values
 
-<!-- Values often need formatting before they reach the page, such as a date in your customer's format or a name in title case. Laravel gives every view the formatting functions most pages need. A function that takes options takes the value last, so you may also pass the value through a pipeline with `|`, and chain pipelines from left to right: -->
-顧客に合わせた日付形式や各単語の先頭を大文字にした名前など、値はページに表示する前に整形が必要なことがよくあります。Laravel は、多くのページで必要な整形関数をすべてのビューに提供します。オプションを受け取る関数は値を最後に受け取るため、`|` のパイプラインで値を渡し、左から右へパイプラインをつなぐこともできます。
+<!-- Values often need formatting before they reach the page, like a date in your customer's format or a name in title case. Laravel gives every view the formatting functions most pages need. A function that takes options takes the value last, so you may also pass the value through a pipeline with `|`, and chain pipelines from left to right: -->
+値はページに表示される前に、顧客が使う形式の日付やタイトルケースの名前などに整形する必要がよくあります。Laravelは、ほとんどのページで必要となる整形関数をすべてのビューに提供します。オプションを受け取る関数は値を最後の引数として受け取るため、`|`を使ってパイプライン経由で値を渡し、パイプラインを左から右へとつなげることもできます。
 
 ```html
 <tr>
@@ -750,16 +793,28 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 </tr>
 ```
 
+<!--
+| Function | Result |
+| --- | --- |
+| `upper`, `lower` | The value's text in upper or lower case. |
+| `title` | Each word capitalized: `{{title "a nice title"}}` is `A Nice Title`. |
+| `date` | A `time.Time` in a [layout](https://pkg.go.dev/time#pkg-constants), `January 2, 2006` unless you give another: `{{date "Jan 2, 15:04" .PlacedAt}}`. Give a location after the layout to show it there: `{{date "Jan 2, 15:04" "America/Chicago" .PlacedAt}}`. Leave the location out for a `date` column, which holds a day rather than a moment. |
+| `forHumans` | How long ago, or until, a time is: `3 minutes ago`, or `in 2 hours`. |
+| `compactForHumans` | How long ago, or until, a time is, with an abbreviated unit: `{{compactForHumans .CreatedAt}}` renders `3m ago` instead of `3 minutes ago`. |
+| `now` | The current time on the application's clock, which [time travel](testing.md#time-travel) moves in tests: `{{date "2006" now}}`. |
+| `default` | A fallback for an empty value, such as `""`, `0`, `nil`, or a zero `time.Time`: `{{.Bio \| default "No bio yet."}}`. |
+| `round` | A number rounded to whole numbers, or to the decimals you give: `{{round 2 .Average}}`. A [`numeric.Decimal`](database.md#dates-times-and-decimals) rounds exactly and keeps those decimals, so `{{round 2 .Price}}` of `19.5` is `19.50`. |
+-->
 | 関数 | 結果 |
 | --- | --- |
-| `upper`, `lower` | 値のテキストを大文字または小文字にします。 |
-| `title` | 各単語の先頭を大文字にします。`{{title "a nice title"}}` は `A Nice Title` になります。 |
-| `date` | `time.Time` を [layout](https://pkg.go.dev/time#pkg-constants) の形式で表示し、指定がなければ `January 2, 2006` を使います：`{{date "Jan 2, 15:04" .PlacedAt}}`。地域の時刻で表示するには、レイアウトの後に地域を指定してください：`{{date "Jan 2, 15:04" "America/Chicago" .PlacedAt}}`。時点ではなく日付を保持する `date` カラムでは、地域を省略してください。 |
-| `forHumans` | 指定した時刻からの経過時間や、そこまでの残り時間を表示します：`3 minutes ago`、または `in 2 hours`。 |
-| `compactForHumans` | 経過時間や残り時間を短縮した単位で表示します。`{{compactForHumans .CreatedAt}}` は `3 minutes ago` の代わりに `3m ago` をレンダリングします。 |
-| `now` | アプリケーションの時計の現在時刻で、テストでは [time travel](testing.md#time-travel) で移動します：`{{date "2006" now}}`。 |
-| `default` | `""`、`0`、`nil`、ゼロ値の `time.Time` など、空の値の代替値です：`{{.Bio \| default "No bio yet."}}`。 |
-| `round` | 数値を整数、または指定した小数桁数に丸めます：`{{round 2 .Average}}`。[`numeric.Decimal`](database.md#dates-times-and-decimals) は正確に丸めて小数桁数を保持するため、`19.5` に対する `{{round 2 .Price}}` は `19.50` になります。 |
+| `upper`, `lower` | 値のテキストを大文字または小文字にしたもの。 |
+| `title` | 各単語の先頭を大文字に変換: `{{title "a nice title"}}` は `A Nice Title` になります。 |
+| `date` | [layout](https://pkg.go.dev/time#pkg-constants)形式の`time.Time`。別のものを指定しない限り`January 2, 2006`：`{{date "Jan 2, 15:04" .PlacedAt}}`。そのロケーションで表示するには、レイアウトの後にロケーションを指定します：`{{date "Jan 2, 15:04" "America/Chicago" .PlacedAt}}`。時点ではなく日付を保持する`date`列の場合は、ロケーションを省略します。 |
+| `forHumans` | ある時刻からどれくらい経過したか、またはその時刻まであとどれくらいか: `3 minutes ago`、または`in 2 hours`。 |
+| `compactForHumans` | ある時刻からの経過時間、またはある時刻までの残り時間を、単位を省略形にして表示します。`{{compactForHumans .CreatedAt}}` は `3 minutes ago` の代わりに `3m ago` を表示します。 |
+| `now` | アプリケーションのクロックの現在時刻。テストでは [time travel](testing.md#time-travel) がこのクロックを進めます: `{{date "2006" now}}`。 |
+| `default` | `""`、`0`、`nil`、またはゼロ値の `time.Time` などの空の値に対する代替値: `{{.Bio \| default "No bio yet."}}`。 |
+| `round` | 整数、または指定した小数点以下の桁数に丸めた数値: `{{round 2 .Average}}`。[`numeric.Decimal`](database.md#dates-times-and-decimals) は正確に丸め、その小数点以下の桁数を保持するため、`19.5` の `{{round 2 .Price}}` は `19.50` になります。 |
 
 <!-- `date`, `forHumans`, and `compactForHumans` also take a [`date.Date`](time.md#calendar-dates). Both relative formats show `today` for today's date. All three render nothing for a nil or zero `time.Time` or `date.Date`, so a nullable column or an empty create-form model doesn't need an `if` around it. -->
 `date`、`forHumans`、`compactForHumans` は [`date.Date`](time.md#calendar-dates) も受け取ります。2 つの相対形式は、今日の日付を `today` と表示します。3 つとも nil またはゼロ値の `time.Time` や `date.Date` には何もレンダリングしないため、NULL を許可するカラムや空の新規作成フォームのモデルを `if` で囲む必要はありません。
@@ -768,27 +823,41 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 <!-- ### Working with lists -->
 ### Working with lists
 
-<!-- A page often needs a list in a different shape than your handler loaded it, such as orders grouped by their status. Laravel adds these list functions to every view: -->
-ステータス別にまとめた注文など、ページではハンドラが読み込んだものとは異なる形の一覧が必要なことがあります。Laravel は次のリスト関数をすべてのビューに追加します。
+<!-- A page often needs a list in a different shape than your handler loaded it (for example, orders grouped by their status). Laravel adds these list functions to every view: -->
+ページでは、ハンドラーが読み込んだものとは異なる形式のリストが必要になることがよくあります（たとえば、ステータス別にグループ化された注文など）。Laravel は、すべてのビューに次のリスト関数を追加します。
 
+<!--
+| Function | Result |
+| --- | --- |
+| `list` | A list of the values you give, like fixed options: `{{range list "UTC" "America/Chicago"}}`. |
+| `join` | The items as text, joined by a separator: `{{.Tags \| join ", "}}`. |
+| `first`, `last` | The first or last item, or nothing for an empty list. |
+| `sort` | The items in order, or ordered by a field: `{{range sort "Name" .Users}}`. |
+| `reverse`, `unique` | The items in the opposite order, or without repeats. |
+| `pluck` | A field of each item: `{{pluck "Email" .Users \| join ", "}}`. |
+| `groupBy` | The items in groups that share a field, each with its `Key` and its `Items`. |
+| `batch` | The items in rows of a size, for a grid: `{{range batch 3 .Products}}`. |
+| `sum`, `min`, `max` | The total, smallest, or largest of the numbers, or of a field: `{{sum "Total" .Orders}}`. |
+| `seq` | The numbers from 1 to a last one, or from a first to a last: `{{range seq 1 5}}`. |
+-->
 | 関数 | 結果 |
 | --- | --- |
-| `list` | 固定の選択肢など、渡した値のリスト：`{{range list "UTC" "America/Chicago"}}`。 |
-| `join` | 区切り文字で結合した項目のテキスト：`{{.Tags \| join ", "}}`。 |
-| `first`, `last` | 最初または最後の項目。空のリストには何も返しません。 |
-| `sort` | 項目を順序どおりに、またはフィールドで並べ替えます：`{{range sort "Name" .Users}}`。 |
-| `reverse`, `unique` | 項目を逆順にするか、重複を除去します。 |
-| `pluck` | 各項目のフィールド：`{{pluck "Email" .Users \| join ", "}}`。 |
-| `groupBy` | 同じフィールド値を持つ項目をグループ化し、各グループに `Key` と `Items` を持たせます。 |
-| `batch` | グリッド用に指定サイズの行へ項目をまとめます：`{{range batch 3 .Products}}`。 |
-| `sum`, `min`, `max` | 数値またはフィールドの合計、最小値、最大値：`{{sum "Total" .Orders}}`。 |
-| `seq` | 1 から最後の数まで、または最初の数から最後の数までの数列：`{{range seq 1 5}}`。 |
+| `list` | 固定の選択肢など、指定した値のリスト: `{{range list "UTC" "America/Chicago"}}`。 |
+| `join` | 区切り文字で連結した、テキストとしての各項目: `{{.Tags \| join ", "}}`。 |
+| `first`, `last` | 最初または最後の要素。空のリストの場合は何も返しません。 |
+| `sort` | 順序どおりに、またはフィールドで並べ替えられた項目: `{{range sort "Name" .Users}}`。 |
+| `reverse`, `unique` | 順序を逆にした項目、または重複を除いた項目。 |
+| `pluck` | 各項目のフィールド: `{{pluck "Email" .Users \| join ", "}}`。 |
+| `groupBy` | フィールドを共有するグループにまとめられた項目。各グループには、その`Key`と`Items`が含まれます。 |
+| `batch` | グリッド用に、指定した数の項目を各行に配置したもの: `{{range batch 3 .Products}}`。 |
+| `sum`, `min`, `max` | 数値またはフィールドの合計値、最小値、最大値：`{{sum "Total" .Orders}}`。 |
+| `seq` | 1 から最後の数まで、または最初の数から最後の数までの数値: `{{range seq 1 5}}`。 |
 
-<!-- A field may name a nested field, such as `Author.Name`, or a key of a map. Money kept as [`numeric.Decimal`](database.md#dates-times-and-decimals) works with each function, so `sum` adds amounts exactly, and `sort`, `min`, and `max` compare them as numbers. `min` and `max` of an empty list return nothing, so pair them with `default` or `with`. -->
-フィールドには、`Author.Name` などのネストしたフィールドやマップのキーを指定できます。[`numeric.Decimal`](database.md#dates-times-and-decimals) で保持した金額は各関数で使えるため、`sum` は金額を正確に加算し、`sort`、`min`、`max` は数値として比較します。空のリストの `min` と `max` は何も返さないため、`default` や `with` と組み合わせてください。
+<!-- A field may name a nested field (like `Author.Name`) or a key of a map. Money kept as [`numeric.Decimal`](database.md#dates-times-and-decimals) works with each function, so `sum` adds amounts exactly, and `sort`, `min`, and `max` compare them as numbers. `min` and `max` of an empty list return nothing, so pair them with `default` or `with`. -->
+フィールドには、ネストされたフィールド（`Author.Name` など）やマップのキーを指定できます。[`numeric.Decimal`](database.md#dates-times-and-decimals) として保持されている金額は各関数で扱えるため、`sum` は金額を正確に加算し、`sort`、`min`、`max` は数値として比較します。空のリストに対する `min` と `max` は何も返さないため、`default` または `with` と組み合わせてください。
 
 <!-- For example, this orders page groups the orders by their status and shows each group's total: -->
-例えば、次の注文ページは注文をステータスごとにグループ化し、各グループの合計を表示します。
+たとえば、この注文ページでは注文をステータス別にグループ化し、各グループの合計を表示します。
 
 ```html
 {{range groupBy "Status" .Orders}}
@@ -804,8 +873,8 @@ URL を手書きすると、ルートのパスが変わったときにすべて�
 <!-- ### Functions of your own -->
 ### Functions of your own
 
-<!-- When the built-in functions don't cover what you need, such as naming an order's status for your customers, add a function of your own to the `ViewFuncs` option in `bootstrap/app.go`. Each function is an ordinary Go function. `ViewFuncs` receives `ctx`, the context of each render, so a function that needs the request or the application reads it from `ctx`, as Laravel's helpers do: -->
-顧客に表示する注文ステータスの名前を付けるなど、組み込み関数で要件を満たせない場合は、`bootstrap/app.go` の `ViewFuncs` オプションに独自の関数を追加してください。各関数は通常の Go 関数です。`ViewFuncs` は各レンダリングのコンテキストである `ctx` を受け取るため、リクエストやアプリケーションを必要とする関数は、Laravel のヘルパと同様に `ctx` から読み取ります。
+<!-- When the built-in functions don't cover what you need (for example, naming an order's status for your customers), add a function of your own to the `ViewFuncs` option in `bootstrap/app.go`. Each function is an ordinary Go function. `ViewFuncs` receives `ctx`, the context of each render, so a function that needs the request or the application reads it from `ctx`, as Laravel's helpers do: -->
+組み込み関数で必要な処理をまかなえない場合（たとえば、顧客向けに注文ステータスの名前を付ける場合）は、`bootstrap/app.go` の `ViewFuncs` オプションに独自の関数を追加します。各関数は通常の Go 関数です。`ViewFuncs` は各レンダリングのコンテキストである `ctx` を受け取るため、リクエストやアプリケーションを必要とする関数は、Laravel のヘルパーと同様に `ctx` から読み取ります。
 
 ```go
 // bootstrap/app.go
@@ -825,10 +894,10 @@ ViewFuncs: func(ctx context.Context) template.FuncMap {
 ```
 
 <!-- `daysLeft` reads the time from the application's clock with `date.Now(ctx)`, so [time travel](testing.md#time-travel) in a test moves it too. -->
-`daysLeft` は `date.Now(ctx)` でアプリケーションの時計から時刻を読むため、テストの [time travel](testing.md#time-travel) によってその時刻も移動します。
+`daysLeft` は `date.Now(ctx)` を使ってアプリケーションの時計から時刻を読み取るため、テスト内で [time travel](testing.md#time-travel) を行うと、その時刻も変わります。
 
-<!-- The `str`, `number`, and `date` packages have more functions than every view gets, such as `str.Limit` for shortening a description and `number.Cents` for showing an amount of money. You may add any of them to `ViewFuncs` as well. A generic function needs its type in brackets, as in `number.Cents[int64]`: -->
-`str`、`number`、`date` パッケージには、説明を短くする `str.Limit` や金額を表示する `number.Cents` など、各ビューに標準提供される以外の関数もあります。これらも `ViewFuncs` に追加できます。ジェネリック関数には、`number.Cents[int64]` のように角括弧で型を指定する必要があります。
+<!-- The `str`, `number`, and `date` packages have more functions than every view gets, such as `str.Limit` for shortening a description and `number.Cents` for showing an amount of money. You may add any of them to `ViewFuncs` as well. A generic function needs its type in brackets (`number.Cents[int64]`): -->
+`str`、`number`、`date` パッケージには、すべてのビューで利用できる関数以外にも、説明を短くする `str.Limit` や金額を表示する `number.Cents` などの関数があります。これらもどれでも `ViewFuncs` に追加できます。ジェネリック関数では、角括弧内に型を指定する必要があります（`number.Cents[int64]`）。
 
 ```go
 ViewFuncs: func(ctx context.Context) template.FuncMap {
@@ -846,11 +915,11 @@ ViewFuncs: func(ctx context.Context) template.FuncMap {
 <td>{{cents .TotalCents "USD"}}</td>
 ```
 
-<!-- To find the other functions you may add, such as `str.Excerpt`, `number.FileSize`, and `date.ForHumans`, check out the [strings and numbers guide](strings.md) and the [dates and time guide](time.md). -->
-`str.Excerpt`、`number.FileSize`、`date.ForHumans` など、追加できるその他の関数は、[strings and numbers guide](strings.md) と [dates and time guide](time.md) を参照してください。
+<!-- To find the other functions you may add (including `str.Excerpt`, `number.FileSize`, and `date.ForHumans`), check out the [strings and numbers guide](strings.md) and the [dates and time guide](time.md). -->
+追加できるほかの関数（`str.Excerpt`、`number.FileSize`、`date.ForHumans` など）については、[strings and numbers guide](strings.md) と [dates and time guide](time.md) を参照してください。
 
 <!-- A view passes each value to a function as it is, without converting it. So a function that takes a `string` fails on a named string type, such as `type Status string`, and the render stops with the error "wrong type for value; expected string". To accept such values, take `any` and format the value with `fmt.Sprint`, or take your own type: -->
-ビューは各値を変換せず、そのまま関数に渡します。そのため、`string` を取る関数は `type Status string` などの名前付き文字列型では失敗し、"wrong type for value; expected string" エラーでレンダリングが停止します。このような値を受け取るには、`any` を受け取って `fmt.Sprint` で整形するか、独自の型を受け取ってください。
+ビューは各値を変換せず、そのまま関数に渡します。そのため、`string` を受け取る関数は、`type Status string` のような名前付き文字列型では失敗し、「wrong type for value; expected string」というエラーでレンダリングが停止します。このような値を受け取るには、`any` を受け取って `fmt.Sprint` で値を整形するか、独自の型を受け取るようにします。
 
 ```go
 "headline": func(value any) string { return str.Headline(fmt.Sprint(value)) },
@@ -879,13 +948,13 @@ ViewFuncs: func(ctx context.Context) template.FuncMap {
 ## Debugging templates
 
 <!-- Laravel parses every view when the application starts. A view that doesn't parse, or that calls a function no one defined, stops the application with an error that names the file. -->
-Laravel はアプリケーションの起動時にすべてのビューを解析します。解析できないビューや未定義の関数を呼ぶビューがあると、ファイル名を示すエラーでアプリケーションが停止します。
+Laravel はアプリケーションの起動時にすべてのビューを解析します。解析できないビューや、定義されていない関数を呼び出すビューがあると、ファイル名を示すエラーが発生してアプリケーションが停止します。
 
-<!-- A misspelled field or view name, such as `{{.Titel}}`, parses fine and fails only when that line renders. The request then gets a `500` response, and the error names the view and the line. A mistake in a branch that rarely runs, such as inside `{{if .Refunded}}`, can wait a long time to show up. To catch it early, give each view a [test](views.md#testing-views) that renders each of its branches. -->
-`{{.Titel}}` などフィールド名やビュー名のスペルミスは解析には成功し、その行のレンダリング時にだけ失敗します。その場合、リクエストには `500` レスポンスが返り、エラーにはビューと行が示されます。`{{if .Refunded}}` 内など、まれに実行される分岐のミスは、長期間発見されないことがあります。早期に見つけるには、各ビューのすべての分岐をレンダリングする [test](views.md#testing-views) を作成してください。
+<!-- A misspelled field or view name (`{{.Titel}}`) parses fine and fails only when that line renders. The request then gets a `500` response, and the error names the view and the line. A mistake in a branch that rarely runs (for example, inside `{{if .Refunded}}`) can wait a long time to show up. To catch it early, give each view a [test](views.md#testing-views) that renders each of its branches. -->
+フィールド名やビュー名のスペルが間違っていても（`{{.Titel}}`）、解析は正常に行われ、その行がレンダリングされたときに初めてエラーになります。その場合、リクエストには `500` レスポンスが返され、エラーにはビュー名と行が示されます。めったに実行されない分岐内の間違い（たとえば、`{{if .Refunded}}` の内部）は、表面化するまでに長い時間がかかることがあります。早期に発見するには、各ビューに、そのすべての分岐をレンダリングする[test](views.md#testing-views)を用意してください。
 
 <!-- When a view doesn't show what you expect, look at the data it has. `dump` renders a value in Go syntax inside a `<pre>` element, and puts each field on a line of its own. For a pointer, `dump` shows the value it points to, so a nullable column reads `&"Pays by ACH"`, and `{{dump user}}` shows the logged-in user's fields: -->
-ビューが期待どおりに表示されない場合は、そのデータを確認してください。`dump` は `<pre>` 要素内で値を Go の構文としてレンダリングし、各フィールドを個別の行に表示します。ポインタの場合、`dump` は参照先の値を表示するため、NULL を許可するカラムは `&"Pays by ACH"` と表示され、`{{dump user}}` はログインユーザーのフィールドを表示します。
+ビューに期待どおりの内容が表示されない場合は、そのビューが持つデータを確認してください。`dump` は、`<pre>` 要素内に Go の構文で値をレンダリングし、各フィールドをそれぞれ別の行に表示します。ポインタの場合、`dump` は参照先の値を表示するため、NULL を許容するカラムは `&"Pays by ACH"` と表示され、`{{dump user}}` はログイン中のユーザーのフィールドを表示します：
 
 ```html
 {{dump .Invoice.LineItems}}

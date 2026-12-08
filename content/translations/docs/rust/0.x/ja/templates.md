@@ -42,8 +42,12 @@
 <!-- Laravel's [views](views.md) use [Jinja](https://jinja.palletsprojects.com) template syntax, rendered by [MiniJinja](https://docs.rs/minijinja). Templates give you expressions, conditionals, loops, reusable layouts, filters, and macro components so your HTML stays clean and expressive. -->
 Laravel の [views](views.md) は [MiniJinja](https://docs.rs/minijinja) で描画する [Jinja](https://jinja.palletsprojects.com) テンプレート構文を使います。式、条件分岐、ループ、再利用可能なレイアウト、フィルタ、マクロコンポーネントにより、HTML を簡潔で表現力豊かに保てます。
 
+<!--
 > [!NOTE]
-> ビューファイルの場所とハンドラーからのデータの渡し方は [views guide](views.md) を参照してください。言語全体のリファレンスは [MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html) にあります。
+> To learn where view files live and how handlers pass data to them, check out the [views guide](views.md). For the full template language reference, check out [MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html).
+-->
+> [!NOTE]
+> ビューファイルの配置場所や、ハンドラーからビューにデータを渡す方法については、[views guide](views.md)を参照してください。テンプレート言語の完全なリファレンスについては、[MiniJinja's syntax documentation](https://docs.rs/minijinja/latest/minijinja/syntax/index.html)を参照してください。
 
 <a name="displaying-data"></a>
 <!-- ## Displaying data -->
@@ -80,11 +84,15 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <article>{{ post.body_html|safe }}</article>
 ```
 
+<!--
 > [!WARNING]
-> 未エスケープの入力はスクリプトを注入できるため、信頼する HTML にだけ `safe` を使ってください。ハンドラーが信頼できる HTML を生成する場合は [`with_html`](views.md#passing-markup) での受け渡しを優先します。
+> Only use `safe` on HTML you trust, since unescaped user input can inject scripts into your page. When your handler builds trusted HTML, prefer passing it with [`with_html`](views.md#passing-markup).
+-->
+> [!WARNING]
+> エスケープされていないユーザー入力によってページにスクリプトが挿入される可能性があるため、`safe`は信頼できるHTMLにのみ使用してください。ハンドラーで信頼できるHTMLを組み立てる場合は、[`with_html`](views.md#passing-markup)で渡すことを推奨します。
 
-<!-- Lists and maps output in a debug representation such as `["a", "b"]`. To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`. -->
-リストやマップは `["a", "b"]` のようなデバッグ形式で出力されます。読みやすい文章にするには `join` フィルタで連結します。`{{ tags|join(", ") }}`。
+<!-- Lists and maps output in a debug representation (`["a", "b"]`). To format a list as readable text, join it with the `join` filter: `{{ tags|join(", ") }}`. -->
+リストとマップはデバッグ用の表現（`["a", "b"]`）で出力されます。リストを読みやすいテキストに整形するには、`join`フィルターで結合します：`{{ tags|join(", ") }}`。
 
 <a name="missing-data"></a>
 <!-- ### Missing data -->
@@ -115,8 +123,8 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- ### Passing data to scripts -->
 ### Passing data to scripts
 
-<!-- Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (such as Alpine's `x-data`). Always quote the attribute: -->
-グラフのデータ点など、JavaScript がハンドラーのデータを必要とする場合があります。`<script>` タグや引用符付き属性（Alpine の `x-data` など）で安全に直列化するには `js` フィルタを使います。属性は必ず引用符で囲んでください。
+<!-- Sometimes client-side JavaScript needs data from your handler, such as data points for a chart. Use the `js` filter to serialize values safely inside `<script>` tags and quoted HTML attributes (like Alpine's `x-data`). Always quote the attribute: -->
+クライアント側のJavaScriptで、グラフのデータポイントなど、ハンドラーからのデータが必要になることがあります。`js`フィルターを使用すると、`<script>`タグや引用符で囲まれたHTML属性（Alpineの`x-data`など）の中で値を安全にシリアライズできます。属性は必ず引用符で囲んでください：
 
 ```html
 <div x-data="{ points: {{ points|js }} }"></div>
@@ -126,8 +134,12 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 </script>
 ```
 
+<!--
 > [!WARNING]
-> 二重引用符の HTML 属性内で `tojson` を使ってはいけません。`tojson` は二重引用符をエスケープしないため、ユーザーデータが属性を抜け出す可能性があります。`js` を使うか、`data-points='{{ points|tojson }}'` のように `tojson` を単一引用符で囲んでください。
+> Never use `tojson` inside a double-quoted HTML attribute. Because `tojson` doesn't escape double quotes, user data could break out of the attribute. Use `js`, or wrap `tojson` in single quotes (`data-points='{{ points|tojson }}'`).
+-->
+> [!WARNING]
+> 二重引用符で囲まれたHTML属性内では、`tojson`を絶対に使用しないでください。`tojson`は二重引用符をエスケープしないため、ユーザーデータが属性の外に出てしまう可能性があります。`js`を使用するか、`tojson`を単一引用符で囲んでください（`data-points='{{ points|tojson }}'`）。
 
 <a name="raw-blocks"></a>
 <!-- ### Raw blocks -->
@@ -186,17 +198,30 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- ### Operators -->
 ### Operators
 
+<!--
+| Operators | Meaning |
+| --- | --- |
+| `+` `-` `*` `/` `%` | Arithmetic: `10 / 4` is `2.5`. |
+| `//` `**` | Floor division and exponentiation: `7 // 2` is `3`, `2 ** 3` is `8`. |
+| `==` `!=` `<` `<=` `>` `>=` | Comparison. |
+| `and` `or` `not` | Boolean logic. |
+| `in` | Membership in a list, string, or map: `"admin" in roles`. |
+| `~` | String concatenation: `"Order #" ~ order.id`. |
+| `x if condition else y` | Inline conditional: `{{ "Active" if user.active else "Inactive" }}`. |
+| `x is test` | A [value test](#checking-values) (`count is odd`). |
+| `x\|filter` | A [filter](#filters) (`name\|upper`). |
+-->
 | 演算子 | 意味 |
 | --- | --- |
-| `+` `-` `*` `/` `%` | 算術演算。`10 / 4` は `2.5` です。 |
-| `//` `**` | 切り捨て除算と累乗。`7 // 2` は `3`、`2 ** 3` は `8` です。 |
+| `+` `-` `*` `/` `%` | 算術演算: `10 / 4` は `2.5` です。 |
+| `//` `**` | 切り捨て除算と累乗: `7 // 2` は `3`、`2 ** 3` は `8` です。 |
 | `==` `!=` `<` `<=` `>` `>=` | 比較。 |
-| `and` `or` `not` | 論理演算。 |
-| `in` | リスト、文字列、マップに含まれるかを確認。`"admin" in roles`。 |
-| `~` | 文字列連結。`"Order #" ~ order.id`。 |
-| `x if condition else y` | インライン条件式。`{{ "Active" if user.active else "Inactive" }}`。 |
-| `x is test` | `count is odd` などの [value test](#checking-values)。 |
-| `x\|filter` | `name\|upper` などの [filter](#filters)。 |
+| `and` `or` `not` | ブール論理。 |
+| `in` | リスト、文字列、またはマップに含まれるかどうか: `"admin" in roles`。 |
+| `~` | 文字列の連結: `"Order #" ~ order.id`。 |
+| `x if condition else y` | インライン条件式: `{{ "Active" if user.active else "Inactive" }}`。 |
+| `x is test` | [value test](#checking-values)（`count is odd`）。 |
+| `x\|filter` | [filter](#filters)（`name\|upper`）。 |
 
 <a name="control-structures"></a>
 <!-- ## Control structures -->
@@ -219,15 +244,15 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 {% endif %}
 ```
 
-<!-- Use `not` to negate a condition, such as `{% if not user.verified %}`. -->
-`{% if not user.verified %}` のように `not` で条件を否定します。
+<!-- Use `not` to negate a condition (`{% if not user.verified %}`). -->
+条件を否定するには、`not` を使用します（`{% if not user.verified %}`）。
 
 <a name="checking-values"></a>
 <!-- ### Checking values -->
 ### Checking values
 
-<!-- To test a value in a condition, such as checking whether a number is odd, write `is` (or `is not`) followed by a test name: -->
-数値が奇数かなどを判定するには、`is`（または `is not`）にテスト名を続けます。
+<!-- To test a value in a condition (for example, checking whether a number is odd), write `is` (or `is not`) followed by a test name: -->
+条件内で値をテストするには（たとえば、数値が奇数かどうかを確認する場合）、`is`（または `is not`）に続けてテスト名を記述します。
 
 ```html
 {% if user is defined %} ... {% endif %}
@@ -238,18 +263,32 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- Check out [MiniJinja's test reference](https://docs.rs/minijinja/latest/minijinja/tests/index.html) for the full list. These are the most common tests: -->
 全一覧は [MiniJinja's test reference](https://docs.rs/minijinja/latest/minijinja/tests/index.html) を参照してください。よく使うものは次のとおりです。
 
-| テスト | 値が次の条件で成立 |
+<!--
+| Test | Passes when the value |
 | --- | --- |
-| `defined`, `undefined` | ビューに渡された、または渡されていません。 |
-| `none` | `None` です。 |
-| `true`, `false`, `boolean` | `true`、`false`、またはいずれかの真偽値です。 |
-| `odd`, `even`, `divisibleby(n)` | 奇数、偶数、`n` の倍数です。 |
-| `number`, `integer`, `float`, `string` | その型です。 |
-| `sequence`, `mapping`, `iterable` | リスト、マップ、反復可能なコレクションです。 |
-| `startingwith(text)`, `endingwith(text)` | 指定テキストで始まる、または終わる文字列です。 |
-| `in(list)` | リストに含まれます（`in` 演算子と同じ）。 |
-| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | `==`、`!=`、`<`、`<=`、`>`、`>=` と同様に比較し、`selectattr` 内で便利です。 |
-| `safe` | 信頼できる HTML としてマーク済みです。 |
+| `defined`, `undefined` | Was or wasn't passed to the view. |
+| `none` | Is `None`. |
+| `true`, `false`, `boolean` | Is `true`, `false`, or either boolean. |
+| `odd`, `even`, `divisibleby(n)` | Is odd, even, or a multiple of `n`. |
+| `number`, `integer`, `float`, `string` | Has that type. |
+| `sequence`, `mapping`, `iterable` | Is a list, map, or any iterable collection. |
+| `startingwith(text)`, `endingwith(text)` | Is a string starting or ending with the given text. |
+| `in(list)` | Appears in the list (equivalent to the `in` operator). |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Compares like `==`, `!=`, `<`, `<=`, `>`, and `>=`, useful inside `selectattr`. |
+| `safe` | Is already marked as trusted HTML. |
+-->
+| テスト | 値が次の条件を満たす場合に合格 |
+| --- | --- |
+| `defined`, `undefined` | ビューに渡された、または渡されなかった。 |
+| `none` | `None` である。 |
+| `true`, `false`, `boolean` | `true`、`false`、またはいずれかの真偽値である。 |
+| `odd`, `even`, `divisibleby(n)` | 奇数、偶数、または `n` の倍数である。 |
+| `number`, `integer`, `float`, `string` | その型である。 |
+| `sequence`, `mapping`, `iterable` | リスト、マップ、または任意の反復可能なコレクションである。 |
+| `startingwith(text)`, `endingwith(text)` | 指定されたテキストで始まる、または終わる文字列である。 |
+| `in(list)` | リストに含まれている場合（`in` 演算子と同等）。 |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | `==`、`!=`、`<`、`<=`、`>`、`>=`と同様に比較し、`selectattr`内で便利です。 |
+| `safe` | すでに信頼済みの HTML としてマークされている。 |
 
 <a name="loops"></a>
 <!-- ### Loops -->
@@ -295,16 +334,28 @@ Hello, {{ name|upper }}. You have {{ orders|length }} orders.
 <!-- Inside any `for` loop, the `loop` variable exposes information about the current iteration: -->
 すべての `for` ループで `loop` 変数から現在の反復情報を取得できます。
 
+<!--
+| Property | Description |
+| --- | --- |
+| `loop.index` | The current iteration, starting at 1. |
+| `loop.index0` | The current index, starting at 0. |
+| `loop.revindex`, `loop.revindex0` | Remaining iterations, counting down to 1 or 0. |
+| `loop.first`, `loop.last` | Whether this is the first or last iteration. |
+| `loop.length` | Total number of items in the loop. |
+| `loop.previtem`, `loop.nextitem` | The previous and next items (undefined at the boundaries). |
+| `loop.cycle(..)` | Cycles through its arguments (`loop.cycle("odd", "even")`). |
+| `loop.changed(..)` | Whether its argument changed since the previous iteration, useful for group headings. |
+-->
 | プロパティ | 説明 |
 | --- | --- |
-| `loop.index` | 1 始まりの現在の反復番号。 |
-| `loop.index0` | 0 始まりの現在のインデックス。 |
-| `loop.revindex`, `loop.revindex0` | 1 または 0 まで減少する残りの反復数。 |
+| `loop.index` | 1 から始まる、現在の反復回数。 |
+| `loop.index0` | 0 から始まる現在のインデックス。 |
+| `loop.revindex`, `loop.revindex0` | 残りの反復回数。1 または 0 までカウントダウンします。 |
 | `loop.first`, `loop.last` | 最初または最後の反復かどうか。 |
-| `loop.length` | ループ内の項目総数。 |
-| `loop.previtem`, `loop.nextitem` | 前と次の項目（境界では未定義）。 |
-| `loop.cycle(..)` | `loop.cycle("odd", "even")` のように引数を循環します。 |
-| `loop.changed(..)` | 前回から引数が変化したかを示し、グループ見出しに便利です。 |
+| `loop.length` | ループ内の項目の総数。 |
+| `loop.previtem`, `loop.nextitem` | 前後の項目（境界では未定義）。 |
+| `loop.cycle(..)` | 引数を順番に繰り返します（`loop.cycle("odd", "even")`）。 |
+| `loop.changed(..)` | 引数が前回の反復から変わったかどうか。グループの見出しに便利です。 |
 
 <a name="setting-variables"></a>
 <!-- ### Setting variables -->
@@ -392,8 +443,8 @@ Paid: {{ totals.paid }}
 {% endblock %}
 ```
 
-<!-- Any block a child view doesn't override keeps the layout's default content (such as `sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block: -->
-子が上書きしないブロックは、上の `sidebar` のようにデフォルトを保持します。元の内容に追加するには子ブロックで `{{ super() }}` を呼びます。
+<!-- Any block a child view doesn't override keeps the layout's default content (`sidebar` above). To keep the layout's content and append to it, call `{{ super() }}` inside the child block: -->
+子ビューがオーバーライドしないブロックには、レイアウトのデフォルトの内容（上記の`sidebar`）が保持されます。レイアウトの内容を保持して追記するには、子ブロック内で`{{ super() }}`を呼び出します:
 
 ```html
 {% block sidebar %}
@@ -426,8 +477,8 @@ Paid: {{ totals.paid }}
 {% endwith %}
 ```
 
-<!-- To skip an include silently if the file doesn't exist, add `ignore missing`, as in `{% include "partials.promo" ignore missing %}`. -->
-ファイルがない場合に黙ってスキップするには、`{% include "partials.promo" ignore missing %}` のように `ignore missing` を付けます。
+<!-- To skip an include silently if the file doesn't exist, add `ignore missing`: `{% include "partials.promo" ignore missing %}`. -->
+ファイルが存在しない場合に何も通知せずにインクルードをスキップするには、`ignore missing`を追加します: `{% include "partials.promo" ignore missing %}`。
 
 <a name="components-with-macros"></a>
 <!-- ## Components with macros -->
@@ -471,11 +522,11 @@ Paid: {{ totals.paid }}
 <!-- ### Component attributes -->
 ### Component attributes
 
-<!-- Reusable components often need to accept arbitrary HTML attributes such as extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`. -->
-再利用するコンポーネントにはクラスや `data-*` など任意の属性が必要なことがあります。`attrs={}` マップで受け取り、`attributes(..)` で描画します。
+<!-- Reusable components often need to accept arbitrary HTML attributes like extra classes or `data-*` attributes. Accept them as an `attrs={}` map and render them with `attributes(..)`. -->
+再利用可能なコンポーネントでは、追加のクラスや`data-*`属性など、任意のHTML属性を受け取る必要がよくあります。これらを`attrs={}`マップとして受け取り、`attributes(..)`でレンダリングします。
 
 <!-- Calling `merge` sets default attributes for the component: `class` and `style` values are merged with the caller's values, while any other caller-supplied attribute overrides its default: -->
-`merge` はデフォルト属性を設定します。`class` と `style` は呼び出し側の値と統合し、それ以外は呼び出し側の値が上書きします。
+`merge`を呼び出すと、コンポーネントのデフォルト属性が設定されます。`class`と`style`の値は呼び出し元の値とマージされ、それ以外の呼び出し元が指定した属性はデフォルト値を上書きします:
 
 ```html
 <!-- resources/views/components/button.html -->
@@ -512,17 +563,24 @@ Paid: {{ totals.paid }}
 </button>
 ```
 
-<!-- `attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute such as `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps such as `["btn", {"active": is_active}]`. -->
-`attributes` は文字列と数値を自動エスケープします。`true` は `disabled` のような値のない属性を出力し、`false`、`none`、未指定値は属性を省略します。`class` は `["btn", {"active": is_active}]` のようなリストや条件付きマップを受け取ります。
+<!-- `attributes` escapes strings and numbers automatically. Boolean `true` renders a bare attribute like `disabled`, while `false`, `none`, or missing values omit the attribute. `class` accepts lists and conditional maps (`["btn", {"active": is_active}]`). -->
+`attributes`は文字列と数値を自動的にエスケープします。真偽値の`true`は`disabled`のような値のない属性としてレンダリングされますが、`false`、`none`、または値が存在しない場合は属性が省略されます。`class`はリストと条件付きマップ（`["btn", {"active": is_active}]`）を受け取ります。
 
-<!-- For default attributes whose names aren't valid identifiers (such as `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods: -->
-`aria-label` のような識別子として無効な名前には、`.merge({"aria-label": label}, class="icon")` のように `merge` の第 1 引数へマップを渡します。属性は次のメソッドも提供します。
+<!-- For default attributes whose names aren't valid identifiers (like `aria-label`), pass a map as the first argument to `merge`: `.merge({"aria-label": label}, class="icon")`. Attributes also provide these methods: -->
+名前が有効な識別子ではないデフォルト属性（`aria-label`など）には、`merge`の第1引数としてマップを渡します: `.merge({"aria-label": label}, class="icon")`。属性には次のメソッドも用意されています:
 
+<!--
+| Method | Description |
+| --- | --- |
+| `only(..)`, `except(..)` | Keeps only the named attributes, or excludes them: `attributes(attrs).except("id")`. |
+| `has(name)` | Returns whether the attribute is present. |
+| `get(name)` | Returns the attribute's value, or `none`. |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `only(..)`, `except(..)` | 指定属性だけを残すか除外します。`attributes(attrs).except("id")`。 |
-| `has(name)` | 属性の有無を返します。 |
-| `get(name)` | 属性の値か `none` を返します。 |
+| `only(..)`, `except(..)` | 指定した名前の属性のみを保持するか、それらを除外します: `attributes(attrs).except("id")`。 |
+| `has(name)` | 属性が存在するかどうかを返します。 |
+| `get(name)` | 属性の値、または `none` を返します。 |
 
 <!-- A component wrapping another component may merge its own defaults and forward the attributes: -->
 別のコンポーネントを包む場合、独自のデフォルトを統合して属性を転送できます。
@@ -624,8 +682,8 @@ export default defineConfig({
 });
 ```
 
-<!-- After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute, such as `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`. While Vite's development server runs, Laravel omits `integrity` because files change as you save. -->
-次の `npm run build` 後、`vite(...)` のすべてのタグには `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>` のように `integrity` が付きます。開発サーバーでは保存のたびに変化するため Laravel は `integrity` を省略します。
+<!-- After your next `npm run build`, every tag that `vite(...)` emits carries its file's `integrity` attribute (for example, `<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`). While Vite's development server runs, Laravel omits `integrity` because files change as you save. -->
+次に`npm run build`を実行すると、`vite(...)`が出力するすべてのタグに、そのファイルの`integrity`属性（例：`<script type="module" src="/build/assets/app-4f2a.js" integrity="sha384-..."></script>`）が付与されます。Viteの開発サーバーが実行されている間は、保存するたびにファイルが変更されるため、Laravelは`integrity`を省略します。
 
 <a name="urls"></a>
 <!-- ### URLs -->
@@ -638,15 +696,15 @@ export default defineConfig({
 <a href="{{ url("/about") }}">About us</a>
 ```
 
-<!-- The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough, such as `posts::show` for `app::http::handlers::posts::show`: -->
-`route` は `route:list` のハンドラーパスで URL を生成します。`app::http::handlers::posts::show` には `posts::show` のように末尾だけでも十分です。
+<!-- The `route` function generates a URL for one of your routes by naming its handler's path as printed by `route:list`. The trailing segments are enough (`posts::show` for `app::http::handlers::posts::show`): -->
+`route`関数は、`route:list`で表示されるハンドラーのパスを指定することで、ルートのURLを生成します。末尾のセグメントだけで十分です（`app::http::handlers::posts::show`の場合は`posts::show`）：
 
 ```html
 <a href="{{ route("posts::show", post) }}">{{ post.title }}</a>
 ```
 
-<!-- Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (such as `slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string: -->
-位置引数は [`laravel::url::route`](urls.md#route-parameters) と同様に `{placeholders}` を順に埋めます。マップやモデルは `id` または指定カラム（`{post:slug}` の `slug` など）を使います。キーワード引数は名前で埋めるかクエリ文字列に追加されます。
+<!-- Positional arguments fill route `{placeholders}` in order, matching [`laravel::url::route`](urls.md#route-parameters). Passing a map or model fills the placeholder with its `id`, or with the column named in the placeholder (`slug` for `{post:slug}`). Keyword arguments fill placeholders by name or append to the query string: -->
+位置引数は、[`laravel::url::route`](urls.md#route-parameters)に対応する順序でルートの`{placeholders}`を埋めます。マップまたはモデルを渡すと、その`id`、またはプレースホルダーで指定されたカラム（`{post:slug}`の場合は`slug`）の値でプレースホルダーが埋められます。キーワード引数は、名前に対応するプレースホルダーを埋めるか、クエリ文字列に追加されます：
 
 ```html
 {{ route("posts::index") }}                  {# http://localhost/posts #}
@@ -656,13 +714,17 @@ export default defineConfig({
 ```
 
 <!-- If more than one handler ends with the path you provided, rendering fails with an error listing the matches so you can include more of the module path. -->
-末尾が一致するハンドラーが複数あると候補を示すエラーになるため、モジュールパスをより長く指定できます。
+指定したパスで終わるハンドラーが複数ある場合、レンダリングは失敗し、一致したハンドラーの一覧を含むエラーが表示されます。この一覧を参考に、モジュールパスをより長く指定できます。
 
-<!-- To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`, such as `{{ vendor_asset("inspire", "inspire.css") }}`. -->
-[package](packages.md#assets) のアセットには `{{ vendor_asset("inspire", "inspire.css") }}` のように `vendor_asset` を使います。
+<!-- To link to an asset shipped by a [package](packages.md#assets), call `vendor_asset`: `{{ vendor_asset("inspire", "inspire.css") }}`. -->
+[package](packages.md#assets)に同梱されているアセットにリンクするには、`vendor_asset`を呼び出します：`{{ vendor_asset("inspire", "inspire.css") }}`。
 
+<!--
 > [!WARNING]
-> Rust コンパイラはテンプレート文字列を検査しないため、ハンドラーやモジュールの改名は参照元を壊します。ビューを描画する HTTP テストで早期に検出してください。
+> Because template strings aren't checked by the Rust compiler, renaming a handler or module breaks any template that names it. Write HTTP tests that render your views to catch broken route names early.
+-->
+> [!WARNING]
+> テンプレート文字列はRustコンパイラによってチェックされないため、ハンドラーやモジュールの名前を変更すると、その名前を指定しているすべてのテンプレートが動作しなくなります。ビューをレンダリングするHTTPテストを書いて、無効になったルート名を早期に検出してください。
 
 <a name="head-metadata"></a>
 <!-- ### Head metadata -->
@@ -730,11 +792,11 @@ HTML フォームは `GET` と `POST` のみ対応するため、`PUT`、`PATCH`
 {% endif %}
 ```
 
-<!-- Use "dot" notation for nested fields, such as `error("address.city")` and `old("address.city")`. `old` never returns password fields. -->
-ネストしたフィールドには `error("address.city")` や `old("address.city")` のドット表記を使います。`old` はパスワードを返しません。
+<!-- Use "dot" notation for nested fields, like `error("address.city")` and `old("address.city")`. `old` never returns password fields. -->
+ネストされたフィールドには、`error("address.city")`や`old("address.city")`のように「ドット」記法を使用します。`old`はパスワードフィールドを返すことはありません。
 
 <!-- Every view also receives an `errors` map containing all messages per field. Use it for an error summary (`{% if errors %}`) or to list every error on a field (`{% for message in errors.email %}`). On a [page with several forms](validation.md#pages-with-several-forms), pass the form name to read its errors: `error("email", form="login")`. -->
-全ビューはフィールドごとの全メッセージを含む `errors` も受け取ります。概要（`{% if errors %}`）や全件表示（`{% for message in errors.email %}`）に使えます。[page with several forms](validation.md#pages-with-several-forms) では `error("email", form="login")` のようにフォーム名を渡します。
+すべてのビューには、フィールドごとのすべてのメッセージを含む`errors`マップも渡されます。エラーの概要を表示する場合（`{% if errors %}`）や、あるフィールドのすべてのエラーを一覧表示する場合（`{% for message in errors.email %}`）に使用してください。[page with several forms](validation.md#pages-with-several-forms)では、フォーム名を渡してそのフォームのエラーを取得します：`error("email", form="login")`。
 
 <a name="session-data"></a>
 <!-- ### Session data -->
@@ -772,57 +834,112 @@ HTML フォームは `GET` と `POST` のみ対応するため、`PUT`、`PATCH`
 <!-- These are the filters you'll reach for most often. Check out [MiniJinja's filter reference](https://docs.rs/minijinja/latest/minijinja/filters/index.html) for the complete list. -->
 よく使うフィルタは次のとおりです。全一覧は [MiniJinja's filter reference](https://docs.rs/minijinja/latest/minijinja/filters/index.html) を参照してください。
 
+<!--
+| Strings | Description |
+| --- | --- |
+| `upper`, `lower` | Converts text to uppercase or lowercase. |
+| `title`, `capitalize` | Capitalizes each word, or only the first word. |
+| `trim` | Strips whitespace from both ends. |
+| `replace(from, to)` | Replaces occurrences of text. |
+| `split(separator)`, `lines` | Splits a string into a list by separator or by lines. |
+| `format(..)` | Fills `%s` placeholders: `"%s of %s"\|format(page, pages)`. |
+| `urlencode` | Percent-encodes text for a URL query string. |
+-->
 | 文字列 | 説明 |
 | --- | --- |
-| `upper`, `lower` | 大文字または小文字へ変換します。 |
-| `title`, `capitalize` | 各単語または最初の単語の頭文字を大文字にします。 |
-| `trim` | 両端の空白を除去します。 |
-| `replace(from, to)` | 該当するテキストを置換します。 |
-| `split(separator)`, `lines` | 区切り文字または行で分割してリストにします。 |
-| `format(..)` | `%s` を埋めます。`"%s of %s"\|format(page, pages)`。 |
-| `urlencode` | URL クエリ文字列用にパーセントエンコードします。 |
+| `upper`, `lower` | テキストを大文字または小文字に変換します。 |
+| `title`, `capitalize` | 各単語、または最初の単語のみの先頭文字を大文字にします。 |
+| `trim` | 両端の空白文字を取り除きます。 |
+| `replace(from, to)` | 出現するテキストを置換します。 |
+| `split(separator)`, `lines` | 区切り文字または行単位で文字列を分割してリストにします。 |
+| `format(..)` | `%s` プレースホルダーを埋めます: `"%s of %s"\|format(page, pages)`。 |
+| `urlencode` | URLクエリ文字列用にテキストをパーセントエンコードします。 |
 
+<!--
+| Lists | Description |
+| --- | --- |
+| `length`, `count` | Returns the number of items (also works on strings and maps). |
+| `join(separator)` | Joins items into a single string. |
+| `first`, `last` | Returns the first or last item. |
+| `min`, `max`, `sum` | Returns the smallest, largest, or total value. |
+| `sort`, `reverse`, `unique` | Sorts, reverses, or deduplicates items (`sort(attribute="name")` sorts by field). |
+| `map(attribute=..)` | Extracts a field from each item (`users\|map(attribute="email")`), or applies a filter (`map("upper")`). |
+| `select(test)`, `reject(test)` | Keeps or drops items matching a test: `numbers\|select("odd")`. |
+| `selectattr(field)`, `rejectattr(field)` | Keeps or drops items whose field is truthy or passes a test: `users\|selectattr("role", "eq", "admin")`. |
+| `groupby(field)` | Groups items by field into objects with `grouper` and `list`. |
+| `batch(size)`, `slice(count)` | Splits a list into fixed-size rows or a given number of columns. |
+-->
 | リスト | 説明 |
 | --- | --- |
-| `length`, `count` | 項目数を返します（文字列やマップにも対応）。 |
-| `join(separator)` | 項目を 1 つの文字列に連結します。 |
+| `length`, `count` | 要素数を返します（文字列やマップにも使用できます）。 |
+| `join(separator)` | 要素を1つの文字列に結合します。 |
 | `first`, `last` | 最初または最後の項目を返します。 |
-| `min`, `max`, `sum` | 最小値、最大値、合計を返します。 |
-| `sort`, `reverse`, `unique` | 整列、逆順化、重複除去を行います（`sort(attribute="name")` はフィールドで整列）。 |
-| `map(attribute=..)` | 各項目のフィールドを抽出（`users\|map(attribute="email")`）、またはフィルタを適用します（`map("upper")`）。 |
-| `select(test)`, `reject(test)` | テストに一致する項目を保持・除去します。`numbers\|select("odd")`。 |
-| `selectattr(field)`, `rejectattr(field)` | フィールドが真またはテストに合格する項目を保持・除去します。`users\|selectattr("role", "eq", "admin")`。 |
-| `groupby(field)` | フィールドでグループ化し、`grouper` と `list` を持つオブジェクトにします。 |
-| `batch(size)`, `slice(count)` | 固定サイズの行または指定列数に分割します。 |
+| `min`, `max`, `sum` | 最小値、最大値、または合計値を返します。 |
+| `sort`, `reverse`, `unique` | 項目を並べ替え、逆順にするか、重複を除去します（`sort(attribute="name")` はフィールドで並べ替えます）。 |
+| `map(attribute=..)` | 各項目からフィールドを抽出する（`users\|map(attribute="email")`）か、フィルターを適用します（`map("upper")`）。 |
+| `select(test)`, `reject(test)` | テストに一致する項目を保持または除外します: `numbers\|select("odd")`。 |
+| `selectattr(field)`, `rejectattr(field)` | フィールドが真と評価されるか、テストに合格する項目を保持または除外します: `users\|selectattr("role", "eq", "admin")`。 |
+| `groupby(field)` | 項目をフィールドごとにグループ化し、`grouper` と `list` を持つオブジェクトにします。 |
+| `batch(size)`, `slice(count)` | リストを固定サイズの行、または指定された数の列に分割します。 |
 
+<!--
+| Numbers | Description |
+| --- | --- |
+| `round(precision)` | Rounds to a number of decimal places: `price\|round(2)`. |
+| `abs` | Returns the absolute value. |
+| `int`, `float` | Converts to an integer or floating-point number. |
+-->
 | 数値 | 説明 |
 | --- | --- |
-| `round(precision)` | 指定小数桁に丸めます。`price\|round(2)`。 |
+| `round(precision)` | 指定した小数点以下の桁数に丸めます: `price\|round(2)`。 |
 | `abs` | 絶対値を返します。 |
 | `int`, `float` | 整数または浮動小数点数に変換します。 |
 
+<!--
+| Dates | Description |
+| --- | --- |
+| `date(format)` | Formats a date in UTC using [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/): `created_at\|date` renders `October 5, 2026`, and `created_at\|date("%b %-d, %H:%M")` renders `Oct 5, 14:30`. Pass `tz="America/Chicago"` for another timezone. |
+| `for_humans` | Formats a relative time like `3 minutes ago` or `in 2 hours`, measured from [`laravel::now()`](time.md#the-current-time). |
+| `compact_for_humans` | Abbreviates the unit in a relative time: `{{ post.created_at\|compact_for_humans }}` renders `3m ago` instead of `3 minutes ago`. |
+-->
 | 日付 | 説明 |
 | --- | --- |
-| `date(format)` | [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/) で UTC 日付を整形します。`created_at\|date` は `October 5, 2026`、`created_at\|date("%b %-d, %H:%M")` は `Oct 5, 14:30` を出力します。別の時間帯には `tz="America/Chicago"` を渡します。 |
-| `for_humans` | [`laravel::now()`](time.md#the-current-time) を基準に `3 minutes ago` や `in 2 hours` などの相対時間に整形します。 |
-| `compact_for_humans` | 相対時間の単位を省略します。`{{ post.created_at\|compact_for_humans }}` は `3 minutes ago` の代わりに `3m ago` を出力します。 |
+| `date(format)` | [strftime syntax](https://docs.rs/jiff/latest/jiff/fmt/strtime/) を使用して UTC の日付をフォーマットします。`created_at\|date` は `October 5, 2026` と表示され、`created_at\|date("%b %-d, %H:%M")` は `Oct 5, 14:30` と表示されます。別のタイムゾーンを使用するには `tz="America/Chicago"` を渡します。 |
+| `for_humans` | [`laravel::now()`](time.md#the-current-time) を基準とした相対時間を、`3 minutes ago` や `in 2 hours` のような形式に整形します。 |
+| `compact_for_humans` | 相対時間の単位を省略形にします: `{{ post.created_at\|compact_for_humans }}` は `3 minutes ago` の代わりに `3m ago` を表示します。 |
 
-<!-- These filters accept ISO date and timestamp strings serialized by your models, such as `2026-10-05T14:30:00Z` and `2026-10-05`. -->
-これらはモデルが直列化した `2026-10-05T14:30:00Z` や `2026-10-05` などの ISO 文字列を受け取ります。
+<!-- These filters accept ISO date and timestamp strings serialized by your models (for example, `2026-10-05T14:30:00Z` and `2026-10-05`). -->
+これらのフィルターは、モデルによってシリアライズされた ISO 形式の日付文字列とタイムスタンプ文字列（たとえば、`2026-10-05T14:30:00Z` と `2026-10-05`）を受け付けます。
 
+<!--
+| Maps | Description |
+| --- | --- |
+| `items` | Returns key-value pairs for iterating in a loop. |
+| `dictsort` | Returns key-value pairs sorted by key. |
+-->
 | マップ | 説明 |
 | --- | --- |
-| `items` | 反復用のキーと値のペアを返します。 |
-| `dictsort` | キーで整列したペアを返します。 |
+| `items` | ループで反復処理するためのキーと値のペアを返します。 |
+| `dictsort` | キーでソートされたキーと値のペアを返します。 |
 
+<!--
+| Other | Description |
+| --- | --- |
+| `default(value)`, `d(value)` | Returns a fallback when a variable is undefined. |
+| `safe` | Marks a value as trusted HTML so it isn't escaped. |
+| `escape`, `e` | Escapes a value immediately. |
+| `js` | Encodes a value safely for [scripts and quoted attributes](#passing-data-to-scripts). |
+| `tojson` | Serializes a value as JSON. |
+| `pprint` | Pretty-prints a value for debugging. |
+-->
 | その他 | 説明 |
 | --- | --- |
-| `default(value)`, `d(value)` | 未定義の変数に代替値を返します。 |
-| `safe` | エスケープしないよう信頼できる HTML としてマークします。 |
-| `escape`, `e` | 直ちにエスケープします。 |
-| `js` | [scripts and quoted attributes](#passing-data-to-scripts) 用に安全にエンコードします。 |
-| `tojson` | JSON に直列化します。 |
-| `pprint` | デバッグ用に見やすく整形して出力します。 |
+| `default(value)`, `d(value)` | 変数が未定義の場合にフォールバック値を返します。 |
+| `safe` | 値を信頼できる HTML としてマークし、エスケープされないようにします。 |
+| `escape`, `e` | 値を即座にエスケープします。 |
+| `js` | [scripts and quoted attributes](#passing-data-to-scripts)向けに値を安全にエンコードします。 |
+| `tojson` | 値を JSON としてシリアライズします。 |
+| `pprint` | デバッグ用に値を整形して出力します。 |
 
 <a name="custom-filters-and-functions"></a>
 <!-- ### Custom filters and functions -->
@@ -860,12 +977,20 @@ Application::configure()
 <!-- In addition to [Laravel's helpers](#laravels-helpers) and `feature(..)` for [feature flags](feature-flags.md#sharing-features-with-pages), MiniJinja provides these built-in functions: -->
 [Laravel's helpers](#laravels-helpers) と [feature flags](feature-flags.md#sharing-features-with-pages) 用の `feature(..)` に加え、MiniJinja は次の関数を提供します。
 
+<!--
+| Function | Description |
+| --- | --- |
+| `range(stop)`, `range(start, stop, step)` | Generates a sequence of numbers: `{% for i in range(1, 6) %}`. |
+| `dict(..)` | Builds a map from keyword arguments: `dict(size="large", color="red")`. |
+| `namespace(..)` | Creates a mutable object for [updating values inside loops](#setting-variables). |
+| `debug()` | Outputs all variables in scope for [debugging templates](#debugging-templates). |
+-->
 | 関数 | 説明 |
 | --- | --- |
-| `range(stop)`, `range(start, stop, step)` | 数列を生成します。`{% for i in range(1, 6) %}`。 |
-| `dict(..)` | キーワード引数からマップを作ります。`dict(size="large", color="red")`。 |
-| `namespace(..)` | [updating values inside loops](#setting-variables) 用の変更可能なオブジェクトを作ります。 |
-| `debug()` | [debugging templates](#debugging-templates) 用にスコープ内の全変数を出力します。 |
+| `range(stop)`, `range(start, stop, step)` | 数値の列を生成します: `{% for i in range(1, 6) %}`。 |
+| `dict(..)` | キーワード引数からマップを構築します: `dict(size="large", color="red")`。 |
+| `namespace(..)` | [updating values inside loops](#setting-variables) 用のミュータブルなオブジェクトを作成します。 |
+| `debug()` | [debugging templates](#debugging-templates) のスコープ内にあるすべての変数を出力します。 |
 
 <a name="whitespace-control"></a>
 <!-- ## Whitespace control -->
@@ -886,11 +1011,11 @@ Application::configure()
 <!-- ## Debugging templates -->
 ## Debugging templates
 
-<!-- A template that fails to render, such as one referencing a misspelled variable, produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source. -->
-変数名の誤記などで描画に失敗するとサーバーエラーになります。[debug mode](errors.md#debug-mode) ではファイル、行、周辺ソースを強調表示します。
+<!-- A template that fails to render (for example, one referencing a misspelled variable) produces a server error. In [debug mode](errors.md#debug-mode), the error page highlights the template's file, line, and surrounding source. -->
+テンプレートのレンダリングに失敗すると（たとえば、スペルを間違えた変数を参照している場合）、サーバーエラーが発生します。[debug mode](errors.md#debug-mode)では、エラーページにテンプレートのファイル、行、およびその周辺のソースが強調表示されます。
 
 <!-- To inspect every variable currently available in a template, output `debug()`: -->
-テンプレートで使用できる全変数を調べるには `debug()` を出力します。
+テンプレート内で現在利用可能なすべての変数を確認するには、`debug()`を出力します:
 
 ```html
 <pre>{{ debug() }}</pre>

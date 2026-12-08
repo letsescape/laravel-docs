@@ -34,7 +34,7 @@ Laravel's views are [templates](templates.md) written in [Jinja](https://jinja.p
 New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [HTMX](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md).
 
 > [!NOTE]
-> Looking for details on template syntax such as loops, layouts, filters, and components? Check out the [templates guide](templates.md).
+> Looking for details on template syntax like loops, layouts, filters, and components? Check out the [templates guide](templates.md).
 
 <a name="creating-and-rendering-views"></a>
 ## Creating and rendering views
@@ -50,7 +50,7 @@ pub async fn show() -> View {
 }
 ```
 
-The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()` as in `view("about", ())`.
+The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the template. For a view that needs no data, pass `()`: `view("about", ())`.
 
 If a view doesn't exist or references a variable that wasn't passed to it, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page points directly to the template's file and line.
 
@@ -65,7 +65,7 @@ Views may be organized into subdirectories under `resources/views`. Use "dot" no
 view("admin.profile", data! { name => "Taylor" })
 ```
 
-Templates reference other nested views using the same dot notation, such as `{% extends "layouts.app" %}`.
+Templates reference other nested views using the same dot notation, for example `{% extends "layouts.app" %}`.
 
 <a name="determining-if-a-view-exists"></a>
 ### Determining if a view exists
@@ -133,7 +133,7 @@ pub async fn index() -> laravel::Result<View> {
 <a name="sharing-data-with-all-views"></a>
 ### Sharing data with all views
 
-When every view in your application needs the same value, such as your support email address, share it globally inside `with_views` in `src/app.rs`:
+When every view in your application needs the same value, like your support email address, share it globally inside `with_views` in `src/app.rs`:
 
 ```rust
 use laravel::foundation::ApplicationBuilder;
@@ -150,7 +150,7 @@ pub fn configure() -> ApplicationBuilder {
 
 A package may share data with all views by calling `app.views().share(...)` inside its service provider's `register` method.
 
-For data that varies per request, such as the logged-in user, call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value:
+For data that varies per request (for example, the logged-in user), call `laravel::view::share` inside a [middleware](middleware.md). Only views rendered during that request receive the shared value:
 
 ```rust
 use laravel::http::{Next, Request, Response, middleware};
@@ -195,7 +195,7 @@ pub async fn show(post: Post) -> View {
 <a name="rendering-fragments"></a>
 ## Rendering fragments
 
-Sometimes a request only needs one section of a page, such as updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block:
+Sometimes a request only needs one section of a page, like updating a search results list as the user types. Instead of duplicating markup in a second template, render a single named block from the existing view. For example, this view wraps its list in a `results` block:
 
 ```html
 <!-- resources/views/users/index.html -->
@@ -281,12 +281,12 @@ impl ServiceProvider for BillingServiceProvider {
 
 Package views are referenced with a `namespace::` prefix, so `billing::invoice` resolves to the package's `resources/views/invoice.html`. To override a package's view in your application, place your customized template at `resources/views/vendor/billing/invoice.html`, which Laravel checks before falling back to the package's embedded copy.
 
-`namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views`, such as `views.namespace("mail", "resources/mail")` inside `with_views`.
+`namespace` also accepts a directory path if you want to keep some of your application's own views outside `resources/views` (for example, `views.namespace("mail", "resources/mail")` inside `with_views`).
 
 <a name="other-template-engines"></a>
 ## Other template engines
 
-Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension such as `.md`, implement `laravel::view::Engine` and register it in a service provider:
+Laravel renders `.html` templates with [MiniJinja](https://docs.rs/minijinja). To support another file extension like `.md`, implement `laravel::view::Engine` and register it in a service provider:
 
 ```rust
 use laravel::container::Registrar;

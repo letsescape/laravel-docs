@@ -23,7 +23,7 @@ You may also generate signed URLs that protect route and query parameters from t
 <a name="configuration"></a>
 ## Configuration
 
-During an HTTP request, generated URLs use the scheme and host that the request arrived with. Outside of a request, such as in a [queued job](queues.md) or a [console command](console.md), Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`:
+During an HTTP request, generated URLs use the scheme and host that the request arrived with. Outside of a request (for example, in a [queued job](queues.md) or a [console command](console.md)), Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`:
 
 ```ini
 APP_URL=https://example.com
@@ -42,9 +42,9 @@ use laravel::prelude::*;
 let url = route!(users::show, 1)?; // "http://example.com/users/1"
 ```
 
-`route!` returns a `laravel::Result` because the handler might not be registered on a route, or a required parameter might be missing. In a handler, `?` turns that failure into an [error](errors.md) response. When you need a function rather than a macro, such as inside generic code, call `url::route(handler, params)` directly.
+`route!` returns a `laravel::Result` because the handler might not be registered on a route, or a required parameter might be missing. In a handler, `?` turns that failure into an [error](errors.md) response. When you need a function rather than a macro, like inside generic code, call `url::route(handler, params)` directly.
 
-In a template, pass the handler's path as a string instead, such as `{{ route("users::show", user) }}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`redirect!`](responses.md#redirecting-to-routes), which accepts the same parameters.
+In a template, pass the handler's path as a string instead: `{{ route("users::show", user) }}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`redirect!`](responses.md#redirecting-to-routes), which accepts the same parameters.
 
 <a name="route-parameters"></a>
 ### Route parameters
@@ -67,7 +67,7 @@ route!(users::index, page = 2)?;
 route!(users::show, user = 1, tab = "posts")?;
 ```
 
-For query parameter names that aren't Rust identifiers, quote the key, such as `route!(users::index, "utm-source" = "newsletter")?`.
+For query parameter names that aren't Rust identifiers, quote the key: `route!(users::index, "utm-source" = "newsletter")?`.
 
 To omit trailing [optional parameters](routing.md#optional-parameters), leave them out or pass `None`. Passing `None` lets you forward `Option` values that your handler received directly to `route!`. For a route at `/archive/{year?}/{month?}`:
 
@@ -95,7 +95,7 @@ route!(users::show, account = "acme", user = 42)?;
 <a name="models-and-your-own-types"></a>
 ### Models and your own types
 
-Since you'll often generate links for a [model](models.md), you may pass a reference to the model itself as a route parameter. Laravel automatically extracts the model's primary key, its custom `route_key`, or the specific column named in the route's placeholder (such as `slug` for `{post:slug}`).
+Since you'll often generate links for a [model](models.md), you may pass a reference to the model itself as a route parameter. Laravel automatically extracts the model's primary key, its custom `route_key`, or the specific column named in the route's placeholder (like `slug` for `{post:slug}`).
 
 For example, this API handler returns a post along with the URL to its comments:
 
@@ -114,7 +114,7 @@ pub async fn show(post: Post) -> laravel::Result<Json<Value>> {
 }
 ```
 
-Strings, integers, UUIDs, and ULIDs all work as route parameters out of the box. If you'd like to pass a custom type of your own, such as an enum, implement the `RouteParam` trait:
+Strings, integers, UUIDs, and ULIDs all work as route parameters out of the box. If you'd like to pass a custom type of your own, like an enum, implement the `RouteParam` trait:
 
 ```rust
 use laravel::prelude::*;
@@ -144,7 +144,7 @@ let url = route!(articles::by_category, Category::Engineering)?;
 <a name="urls-for-paths"></a>
 ## URLs for paths
 
-Sometimes you need an absolute URL for a path that isn't backed by a route handler, such as a static file in your `public` directory. Pass the path to `url::to`, and Laravel prepends your application's scheme and host. If you pass a full URL such as `https://laravel.com`, `url::to` returns it unchanged:
+Sometimes you need an absolute URL for a path that isn't backed by a route handler, such as a static file in your `public` directory. Pass the path to `url::to`, and Laravel prepends your application's scheme and host. If you pass a full URL like `https://laravel.com`, `url::to` returns it unchanged:
 
 ```rust
 use laravel::url;
@@ -195,7 +195,7 @@ use laravel::url;
 let url = url::signed_route(newsletter::unsubscribe, 1)?;
 ```
 
-If the link should expire after a period of time, such as a temporary invoice download, use `url::temporary_signed_route`. Pass a duration from now (such as `30.minutes()`) or a specific [moment](time.md) when the link should stop working:
+If the link should expire after a period of time (for example, a temporary invoice download), use `url::temporary_signed_route`. Pass a duration from now (like `30.minutes()`) or a specific [moment](time.md) when the link should stop working:
 
 ```rust
 use laravel::prelude::*;
@@ -236,7 +236,7 @@ pub async fn unsubscribe(request: Request) -> laravel::Result<Redirect> {
 > [!WARNING]
 > The signature covers the URL, not the request body. Read signed values from route parameters, or from the query string with [`Query<T>`](requests.md#query-string-input) or `request.query()`, never from `Valid<T>` or `request.parse()`.
 
-Some email providers automatically append tracking parameters, such as `utm_source`, to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, pass them to `ValidateSignature::ignore(...)`:
+Some email providers automatically append tracking parameters like `utm_source` to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, pass them to `ValidateSignature::ignore(...)`:
 
 ```rust
 route
@@ -259,7 +259,7 @@ If your application runs behind a load balancer that terminates TLS, [trust the 
 
 When someone opens a signed link that has expired or been modified, Laravel responds with a generic `403` error page. The underlying error is an `InvalidSignature`, which distinguishes between `InvalidSignature::Expired` for a temporary link that has run out and `InvalidSignature::Incorrect` for a missing or invalid signature.
 
-To render a custom response, such as offering to send a fresh link when one expires, register an error [renderer](errors.md#rendering-errors) in `src/app.rs`:
+To render a custom response (for instance, offering to send a fresh link when one expires), register an error [renderer](errors.md#rendering-errors) in `src/app.rs`:
 
 ```rust
 use laravel::url::InvalidSignature;

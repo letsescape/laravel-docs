@@ -86,7 +86,7 @@ if request.resembles("admin/*") {
 
 If your application runs behind a load balancer, `ip`, `host`, and `is_secure` describe the load balancer's request to your application, not the client's original request. Once you [trust the load balancer as a proxy](middleware.md#trusting-proxies), they describe the client's request instead.
 
-Sometimes you'll want to link to the current page with a different query string, such as for sorting a list or moving between pages. Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`:
+Sometimes you'll want to link to the current page with a different query string (for sorting a list or moving between pages, for example). Use `full_url_with_query` to add or replace query parameters, and `full_url_without_query` to remove them. For example, on `https://example.com/users?page=2`:
 
 ```rust
 // "https://example.com/users?page=2&sort=name"
@@ -94,19 +94,19 @@ request.full_url_with_query([("sort", "name")]);
 request.full_url_without_query(["page"]);        // "https://example.com/users"
 ```
 
-To learn more about reading a route parameter or checking which route matched the request, such as in a middleware, check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route).
+To learn more about reading a route parameter or checking which route matched the request (for example, in a middleware), check out the routing guide's section on [accessing the current route](routing.md#accessing-the-current-route).
 
 <a name="request-headers"></a>
 ## Request headers
 
-To read a header the client sent, such as the `User-Agent` of the browser that made the request, use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header:
+To read a header the client sent (like the `User-Agent` of the browser that made the request), use `header`. It returns `None` when the client didn't send the header. If your API authenticates clients with tokens, `bearer_token` reads the token from an `Authorization: Bearer` header:
 
 ```rust
 let agent = request.header("user-agent"); // Option<&str>
 let token = request.bearer_token();       // Option<&str>
 ```
 
-Sometimes you'll need every header the client sent, such as to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values:
+Sometimes you'll need every header the client sent, for example to log what a webhook provider sends you while you set up its integration. For that, use `headers`, which returns the request's `HeaderMap`. You may loop over the map to read each header's name and value. A header's value may contain bytes that aren't text, so convert it with `to_str`, which fails for those values:
 
 ```rust
 for (name, value) in request.headers() {
@@ -118,7 +118,7 @@ for (name, value) in request.headers() {
 }
 ```
 
-The map may also hold several values for one header name, such as when a client sends an `Accept` header more than once. To read all of them, use `get_all`:
+The map may also hold several values for one header name (for example, when a client sends an `Accept` header more than once). To read all of them, use `get_all`:
 
 ```rust
 for value in request.headers().get_all("accept") {
@@ -157,7 +157,7 @@ pub async fn show(request: Request) -> Response {
 }
 ```
 
-If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON, such as for an API client that sends `Accept: application/json`. For example, this handler returns the posts as JSON to API clients, and as a page to everyone else:
+If you only need to know whether the client wants JSON, use `wants_json`. It returns `true` when the type the client prefers most is JSON (like an API client that sends `Accept: application/json`). For example, this handler returns the posts as JSON to API clients, and as a page to everyone else:
 
 ```rust
 use laravel::prelude::*;
@@ -186,7 +186,7 @@ if !request.prefetch() {
 <a name="cookies"></a>
 ## Cookies
 
-To read a cookie the browser sent, such as the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`:
+To read a cookie the browser sent, like the color theme a user picked, use `cookie`. On routes in the `web` group, Laravel encrypts your cookies, so `cookie` returns the decrypted value. If the browser changed the cookie's value, `cookie` returns `None`:
 
 ```rust
 let theme = request.cookie("theme"); // Option<String>
@@ -222,18 +222,18 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 }
 ```
 
-When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, such as turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`.
+When reading HTML form submissions, `parse` automatically converts text fields into the types on your struct, turning `age=42` into a `u32` or a checked checkbox's `"on"` value into `true`. Because browsers omit unchecked checkboxes from form submissions, mark checkbox `bool` fields with `#[serde(default)]` so they default to `false`. For optional fields that may be omitted or `null`, wrap the field's type in `Option`.
 
 Nested form fields deserialize into nested structs and lists, as JSON objects and arrays do. So `address[city]` fills the `city` field of an `address` struct, and `items[0][sku]` fills the `sku` of the first item in an `items` list.
 
-If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message such as "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels).
+If the input doesn't fit your type, `parse` fails with an [`InvalidInput`](errors.md#invalid-input) error, which names every wrong field with a message like "The email field is required." Laravel responds to this error as it does to failed validation: it redirects a browser back to the form, and gives other clients a `422` response. These are the same English messages Laravel's validation rules use. If you'd like to change a message, or give a field a friendlier name, use `Valid<T>` instead. To learn more, check out the validation guide's section on [custom messages and labels](validation.md#custom-messages-and-labels).
 
 Laravel's default middleware trim whitespace from every input value except passwords, and turn empty strings into `null`. They do this for the query string and the body alike. To learn more about turning either one off or exempting a field, check out the middleware guide's section on [customizing the defaults](middleware.md#customizing-the-defaults).
 
 <a name="query-string-input"></a>
 ### Query string input
 
-A search or listing page usually reads its filters from the query string, such as `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields:
+A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields:
 
 ```rust
 use laravel::prelude::*;
@@ -267,7 +267,7 @@ pub async fn index(Query(filters): Query<ProductFilters>) -> String {
 }
 ```
 
-`#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, such as `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`.
+`#[laravel::query]` is lenient for every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`). When a user submits a blank search form (`?q=&page=`) or opens a stale bookmark (`?status=deleted&page=abc`), Laravel drops the bad parameter and uses `None` or the field's default instead of failing the page. You may also attach `#[validate(..)]` rules, like `#[validate(min_value(1))]` above, so `?page=0` falls back to `1`.
 
 A field without `Option` or `#[default]` is required, such as `code: String` on an OAuth callback. If a required parameter is missing, blank, or invalid, Laravel returns `400 Bad Request` with an [`InvalidInput`](errors.md#invalid-input) error. On a route in the `web` group, a browser receives an HTML error page rather than a redirect. Requests that expect JSON and all requests to routes in the `api` group receive a JSON response that lists each field's errors.
 
@@ -276,7 +276,7 @@ Because `Query<T>` doesn't read the request body, it may appear in any position 
 <a name="the-raw-body-and-json"></a>
 ### The raw body and JSON
 
-`Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value, such as `[{"sku": "A"}]`. To deserialize the JSON body directly into a list or a single value, use `request.json()` instead:
+`Valid<T>` and `request.parse()` only read named fields, so they can't read a JSON body whose top level is an array or a single value (`[{"sku": "A"}]`). To deserialize the JSON body directly into a list or a single value, use `request.json()` instead:
 
 ```rust
 use laravel::prelude::*;
@@ -296,9 +296,9 @@ pub async fn import(request: Request) -> laravel::Result<String> {
 }
 ```
 
-If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field, such as "The 1.sku field is required." for a second item with no `sku`.
+If the body isn't JSON, `json` fails with a `400` error. If the JSON doesn't fit your type, it fails with a `422` error that names the field (for example, "The 1.sku field is required." for a second item with no `sku`).
 
-Sometimes you need the exact bytes the client sent, such as to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text, such as `{"name":"  Taylor  "}`. For a URL-encoded form, it's the encoded text, such as `name=++Taylor++`. A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory:
+Sometimes you need the exact bytes the client sent, for example to verify the signature on a webhook from Stripe. For that, use `content`. It returns the body exactly as the client sent it, before Laravel parses it or trims any whitespace. For a JSON body, that's the JSON text (`{"name":"  Taylor  "}`). For a URL-encoded form, it's the encoded text (`name=++Taylor++`). A request without a body gives you an empty value. For a `multipart/form-data` body, `content` returns `None`, because Laravel saves uploaded files to disk rather than keeping the body in memory:
 
 ```rust
 let payload = request.content().or_abort(400)?;
@@ -319,7 +319,7 @@ let name: Option<String> = request.old("name");
 let tags = request.old::<Vec<String>>("tags").unwrap_or_default();
 ```
 
-To flash input yourself, such as after a check of your own fails, redirect back with the request's input:
+To flash input yourself (for example, after a check of your own fails), redirect back with the request's input:
 
 ```rust
 return Ok(Redirect::back().with_input(&request));
@@ -360,12 +360,12 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 
 Use `Option<UploadedFile>` for a file the user may leave out. If the user doesn't choose a file before submitting the form, the field is `None`. For a `multiple` file input named `photos[]`, use `Vec<UploadedFile>`, which holds the files in the order the user chose them.
 
-By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own, such as `.middleware(LimitUploads::megabytes(100))`. To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs.
+By default, a form with uploads may be up to 16 MB, and may upload at most 20 files. If a route accepts larger files, give it a [`LimitUploads`](middleware.md#body-size) middleware of its own (`.middleware(LimitUploads::megabytes(100))`). To allow more files, set the `SERVER_MAX_FILE_UPLOADS` environment variable. A form over either limit gets a `413` response before your handler runs.
 
 <a name="file-names-types-and-extensions"></a>
 ### File names, types, and extensions
 
-An `UploadedFile` tells you about the file the user uploaded, such as its size and type:
+An `UploadedFile` tells you about the file the user uploaded, including its size and type:
 
 ```rust
 let name = avatar.client_name();          // "Taylor's photo.PNG"
@@ -374,12 +374,12 @@ let content_type = avatar.content_type(); // Some("image/png")
 let extension = avatar.extension();       // Some("png")
 ```
 
-Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats, such as CSV and plain text files, don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows.
+Laravel determines `content_type` and `extension` by reading the first few bytes of the file, not by trusting the name the user gave it. Most formats, such as PNG images and PDFs, begin with a recognizable signature. Text formats like CSV and plain text files don't have one, so both methods return `None` for them. To accept a CSV upload, check its name with the `extensions` rule instead, as the validation guide's section on [files](validation.md#files) shows.
 
 > [!WARNING]
 > `client_name`, `client_extension`, and `client_content_type` return what the user's browser claimed. Never trust them to decide what a file is, and never use the client name as a path.
 
-Sometimes you'll want to read an uploaded file's contents yourself, such as to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV:
+Sometimes you'll want to read an uploaded file's contents yourself, for example to import the contacts in a CSV file. For a small file, `bytes` reads the whole file into memory. For example, this handler reads each row of an uploaded CSV:
 
 ```rust
 use laravel::http::UploadedFile;
@@ -404,7 +404,7 @@ pub async fn import(Valid(form): Valid<ImportContacts>) -> laravel::Result<Redir
 }
 ```
 
-For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself, such as a CSV parser:
+For a large file, you may not want to load it all into memory at once. Laravel saves each upload to a temporary file, and `path` returns where that file is, so you may pass it to a library that reads the file itself (like a CSV parser):
 
 ```rust
 let path = form.contacts.path(); // &Path
@@ -427,7 +427,7 @@ If you'd like to choose the file's name yourself, use `store_as` and pass the na
 let path = avatar.store_as("avatars", "profile.png").disk("public").await?;
 ```
 
-To learn more about storing uploads, such as validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads).
+To learn more about storing uploads, including validating an upload first, check out the file storage guide's section on [file uploads](filesystem.md#file-uploads).
 
 <a name="typed-validated-input"></a>
 ## Typed, validated input

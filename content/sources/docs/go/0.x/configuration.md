@@ -17,7 +17,7 @@
 
 Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code.
 
-When a setting needs more than a variable, such as a second database connection, you change it in a `Configure` function of your own. Laravel gives your code its settings as a typed `config.Config` struct, so a misspelled setting fails to compile instead of quietly reading an empty value.
+When a setting needs more than a variable (like a second database connection), you change it in a `Configure` function of your own. Laravel gives your code its settings as a typed `config.Config` struct, so a misspelled setting fails to compile instead of quietly reading an empty value.
 
 <a name="environment-configuration"></a>
 ## Environment configuration
@@ -26,12 +26,12 @@ It's often helpful to have different settings depending on where your applicatio
 
 Laravel reads your environment variables from the `.env` file in your application's root directory. A new application includes a `.env.example` file with the most common variables, and the installer copies it to `.env` for you. If you work with a team, keep `.env.example` up to date with placeholder values, so everyone can see which variables the application needs.
 
-Variables set by your server or process manager take precedence over `.env`, so in production you may set them there instead. When your application starts, Laravel also copies the `.env` file's variables into the process's environment, so a library that calls `os.Getenv`, such as a payment provider's SDK, sees them too.
+Variables set by your server or process manager take precedence over `.env`, so in production you may set them there instead. When your application starts, Laravel also copies the `.env` file's variables into the process's environment, so a library that calls `os.Getenv` (like a payment provider's SDK) sees them too.
 
 > [!WARNING]
-> Your `.env` file holds secrets such as your encryption key and database password, so don't commit it to source control.
+> Your `.env` file holds secrets like your encryption key and database password, so don't commit it to source control.
 
-Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$`, such as a password, place it in single quotes to keep it as written:
+Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$` (like a password), place it in single quotes to keep it as written:
 
 ```ini
 APP_NAME="My Application"
@@ -46,12 +46,12 @@ The `APP_ENV` variable names the environment your application runs in. Set it to
 
 Laravel is more careful in production. For example:
 
-- Commands that can destroy data, such as [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
+- Commands that can destroy data, like [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
 - Laravel [only answers requests](middleware.md#trusting-hosts) for the host in your `APP_URL` and its subdomains.
 
 You may also [run scheduled tasks](scheduling.md#additional-constraints) only in certain environments. Your tests always run in the `testing` environment.
 
-You may check the environment anywhere your code has a context, such as in a handler. The `config` package has constants for `local`, `testing`, `staging`, and `production`:
+You may check the environment anywhere your code has a context, like a handler. The `config` package has constants for `local`, `testing`, `staging`, and `production`:
 
 ```go
 env := config.From(r).App.Env
@@ -82,7 +82,7 @@ Each part of the framework has a section of `config.Config`, and each of its fie
 | `Database.URL` | `DATABASE_URL` | none | The [database](database.md#configuration) to connect to. |
 | `Database.WriteURL` | `DB_WRITE_URL` | `DATABASE_URL` | The database that writes and transactions use when the connection has [read replicas](database.md#read-and-write-connections). |
 | `Database.ReadHosts` | `DB_READ_HOSTS` | none | The [read replicas](database.md#read-and-write-connections), as hosts or full URLs separated by commas. |
-| `Database.Sticky` | `DB_STICKY` | `false` | Whether reads after a write use the primary [for the rest of the request](database.md#read-and-write-connections). |
+| `Database.Sticky` | `DB_STICKY` | `config.StickyAfterWrites` | Whether reads after a write use the primary [for the rest of the request](database.md#read-and-write-connections). Setting `DB_STICKY` to `false` sets it to `config.NeverSticky`. |
 | `Session.Driver` | `SESSION_DRIVER` | `cookie` | Where [session](session.md#configuration) data is kept. |
 | `Session.Lifetime` | `SESSION_LIFETIME` | `120` minutes | How long an idle session lasts. |
 | `Cache.Store` | `CACHE_STORE` | `memory` | Where the [cache](cache.md#configuration) keeps its values. |
@@ -101,7 +101,7 @@ The `config` package's documentation lists every field with the variable it read
 <a name="changing-laravels-configuration"></a>
 ## Changing Laravel's configuration
 
-Environment variables cover most settings, but some need code, such as a second database connection or a storage disk of your own. For those, give your options a `Configure` function in `bootstrap/app.go`. Laravel calls the function with the configuration it built from your environment, and the function changes only the fields it needs.
+Environment variables cover most settings, but some need code, like a second database connection or a storage disk of your own. For those, give your options a `Configure` function in `bootstrap/app.go`. Laravel calls the function with the configuration it built from your environment, and the function changes only the fields it needs.
 
 For example, to add a second database connection for a reporting database, add the connection to `cfg.Database.Connections`:
 
@@ -135,7 +135,7 @@ Laravel runs `configure` in your tests too, on the [test configuration](#configu
 <a name="reading-environment-variables"></a>
 ### Reading environment variables
 
-The `configure` function reads variables through its `env` argument. The `String`, `Int`, and `Bool` methods return the fallback you give them when the variable isn't set, or when it's empty, such as `REPORTING_DATABASE_URL=`. `List` splits a comma-separated value into a slice of strings:
+The `configure` function reads variables through its `env` argument. The `String`, `Int`, and `Bool` methods return the fallback you give them when the variable isn't set, or when it's empty (`REPORTING_DATABASE_URL=`). `List` splits a comma-separated value into a slice of strings:
 
 ```go
 lifetime := env.Int("SESSION_LIFETIME", 120)
@@ -152,7 +152,7 @@ For a setting with a type of its own, such as a length of time, `env.Value` take
 timeout := env.Value("REPORTING_TIMEOUT", 10*time.Second, time.ParseDuration)
 ```
 
-When a variable has a value that doesn't make sense, such as `APP_DEBUG=maybe`, your application refuses to start and lists every problem, including those in the variables your own code reads:
+When a variable has a value that doesn't make sense (like `APP_DEBUG=maybe`), your application refuses to start and lists every problem, including those in the variables your own code reads:
 
 ```text
 config: APP_DEBUG is set to "maybe", which isn't true or false
@@ -162,7 +162,7 @@ config: SERVER_PORT is set to "http", which isn't a port from 1 to 65535
 <a name="accessing-configuration-values"></a>
 ### Accessing configuration values
 
-You may read your configuration anywhere in your application, such as in a handler, middleware, a job, or a command, by calling `config.From` with the [context](context.md) your code receives. Each part of the framework has its own section, such as `App`, `Session`, or `Mail`, and each setting is a field on it. In a handler, pass the request:
+You may read your configuration anywhere in your application (handlers, middleware, jobs, or commands) by calling `config.From` with the [context](context.md) your code receives. Each part of the framework has its own section (`App`, `Session`, `Mail`, and so on), and each setting is a field on it. In a handler, pass the request:
 
 ```go
 package welcome
@@ -177,9 +177,9 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-Settings you add for your own application, such as your Stripe key, live on your application's services instead, as [your own settings](#your-own-settings) describes.
+Settings you add for your own application, like your Stripe key, live on your application's services instead, as [your own settings](#your-own-settings) describes.
 
-The functions that register your [routes](routing.md) and [customize your middleware](middleware.md#customizing-the-defaults) are the exception. They run while Laravel builds your application, before any request arrives, so they have no context to pass to `config.From`. Instead, they receive the configuration as their second argument. The configuration is complete by then, so a routes function may use it to decide what to register, such as a route you only want on your machine:
+The functions that register your [routes](routing.md) and [customize your middleware](middleware.md#customizing-the-defaults) are the exception. They run while Laravel builds your application, before any request arrives, so they have no context to pass to `config.From`. Instead, they receive the configuration as their second argument. The configuration is complete by then, so a routes function may use it to decide what to register, for example a route you only want on your machine:
 
 ```go
 // routes/web.go
@@ -197,7 +197,7 @@ Every request shares the same `config.Config`, so treat it as read-only once you
 <a name="your-own-settings"></a>
 ## Your own settings
 
-When your application calls a third-party service such as Stripe, it needs the service's key, and perhaps settings of its own, such as how long to wait for a response. Read those settings from the same environment Laravel reads, so they come from `.env` on your machine and from the process's environment on your servers.
+When your application calls a third-party service like Stripe, it needs the service's key, and perhaps settings of its own, such as how long to wait for a response. Read those settings from the same environment Laravel reads, so they come from `.env` on your machine and from the process's environment on your servers.
 
 Laravel passes that environment to `services.New`, the function in `services/services.go` that builds your application's [services](services.md). Read each setting where you build the service that uses it. For a few settings without a dedicated client, you may define a small struct directly in `services/services.go`, add a field to `Services`, and set it from the environment:
 
@@ -238,7 +238,7 @@ func From(ctx context.Context) *Services {
 }
 ```
 
-New applications already have the `From` function, which returns your services from a context. The `env` argument has the same [methods](#reading-environment-variables) as `configure`'s. If a variable holds a value they can't read, such as `STRIPE_TIMEOUT=soon`, your application refuses to start and lists the problem. Once an integration grows into a full client of its own, move it to its own package and wire it in `services.New`, as the services guide's section on [organizing services as your application grows](services.md#organizing-services-as-your-application-grows) describes.
+New applications already have the `From` function, which returns your services from a context. The `env` argument has the same [methods](#reading-environment-variables) as `configure`'s. If a variable holds a value they can't read, for example `STRIPE_TIMEOUT=soon`, your application refuses to start and lists the problem. Once an integration grows into a full client of its own, move it to its own package and wire it in `services.New`, as the services guide's section on [organizing services as your application grows](services.md#organizing-services-as-your-application-grows) describes.
 
 The `Timeout` field shows how to read a length of time. Environment variables hold plain text, so `time.Second` says that `STRIPE_TIMEOUT=30` means 30 seconds. Without the variable, the timeout is 10 seconds. The field always holds a `time.Duration` that you may pass straight to the [HTTP client](http-client.md), as the handler below does.
 
@@ -271,7 +271,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-Elsewhere, such as in a [job](queues.md#services-in-jobs) or a command, pass the `ctx` your code receives:
+Elsewhere, like in a [job](queues.md#services-in-jobs) or a command, pass the `ctx` your code receives:
 
 ```go
 key := services.From(ctx).Stripe.Key

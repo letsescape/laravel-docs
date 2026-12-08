@@ -93,10 +93,10 @@ pub struct StorePost {
 Laravelは記述した順序で各フィールドのルールを検査します。使用できるルールは [available rules](#rules) を参照してください。
 
 <!-- `#[validate(anyone)]` says that anyone who can reach the route may submit the form. Every type you validate from a request must say who may submit it. So a handler that validates a type without `anyone`, `authenticated`, or an [`authorize` function](#authorizing-the-request) doesn't compile. To keep the focus on the rules, the rule examples later on this page leave this attribute out, but your own types need it. -->
-`#[validate(anyone)]` は、そのルートに到達できる誰でもフォームを送信できることを示します。リクエストから検証するすべての型は、送信できる人を指定する必要があります。`anyone`、`authenticated`、[`authorize` function](#authorizing-the-request) のない型を検証するハンドラーはコンパイルできません。このページの後半の例ではルールに集中するため属性を省いていますが、実際の型には必要です。
+`#[validate(anyone)]` は、ルートにアクセスできる人なら誰でもフォームを送信できることを示します。リクエストからバリデーションするすべての型では、誰が送信できるかを指定する必要があります。そのため、`anyone`、`authenticated`、[`authorize` function](#authorizing-the-request) のいずれもない型をバリデーションするハンドラーはコンパイルできません。ルールに焦点を当てるため、このページの後半にあるルールの例ではこの属性を省略していますが、自分で定義する型には必要です。
 
-<!-- A `String` field accepts only text, and a number field such as `u32` accepts only numbers that fit it, so you don't need rules for the type. -->
-`String` フィールドはテキストだけを受け取り、`u32` などの数値フィールドは型に収まる数値だけを受け取るため、型を検査するルールは不要です。
+<!-- A `String` field accepts only text, and a number field like `u32` accepts only numbers that fit it, so you don't need rules for the type. -->
+`String` フィールドはテキストのみを受け付け、`u32` のような数値フィールドはその型で表現できる数値のみを受け付けるため、型に関するルールは必要ありません。
 
 <a name="handling-the-request"></a>
 <!-- ### Handling the request -->
@@ -141,15 +141,15 @@ pub async fn store(input: ValidRequest<StorePost>) -> laravel::Result<Redirect> 
 }
 ```
 
-<!-- If you only need to read the input, you don't need `into_parts`. You may read the input's fields through the `ValidRequest` itself, as in `input.title`, and its `request` method returns the request. -->
-入力を読むだけなら `into_parts` は不要です。`input.title` のように `ValidRequest` 自体からフィールドを読めて、`request` メソッドはリクエストを返します。
+<!-- If you only need to read the input, you don't need `into_parts`. You may read the input's fields directly on the `ValidRequest` (`input.title`), and its `request` method returns the request. -->
+入力を読み取るだけであれば、`into_parts` は必要ありません。`ValidRequest` 上で入力のフィールドを直接読み取ることができ（`input.title`）、その `request` メソッドはリクエストを返します。
 
 <a name="optional-fields"></a>
 <!-- ### Optional fields -->
 ### Optional fields
 
-<!-- If the user may leave a field empty, such as the date a post should be published, declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value: -->
-投稿の公開日など、ユーザーが空にできるフィールドは `Option` で宣言します。Laravelの標準の `TrimStrings` と `ConvertEmptyStringsToNull` [middleware](middleware.md) はバリデーション前に空のテキストを `null` に変換し、`Option` フィールドは `null` を `None` として受け取ります。値が入力されていれば、そのフィールドのほかのルールも検査します。
+<!-- If the user may leave a field empty (like the date a post should be published), declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value: -->
+ユーザーがフィールドを空にしてもよい場合（投稿の公開日など）は、そのフィールドを `Option` として宣言します。Laravel のデフォルトの `TrimStrings` と `ConvertEmptyStringsToNull` の [middleware](middleware.md) は、バリデーションの実行前に空のテキスト入力を `null` に変換し、`Option` フィールドは `null` を `None` として受け取ります。ユーザーがフィールドに入力した場合は、そのフィールドの他のルールが引き続き値をチェックします。
 
 ```rust
 #[laravel::input]
@@ -161,8 +161,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- Ordinary rules, such as `max_length` and `date`, skip missing fields and blank strings. They skip `null` only on nullable fields, such as an `Option`. Add `required` when an empty value should fail. -->
-`max_length` や `date` など通常のルールは、欠落フィールドと空文字列をスキップします。`null` は `Option` などnullableなフィールドでだけスキップします。空の値を失敗させるには `required` を追加します。
+<!-- Ordinary rules like `max_length` and `date` skip missing fields and blank strings. They skip `null` only on nullable fields (for example, an `Option`). Add `required` when an empty value should fail. -->
+`max_length` や `date` のような通常のルールは、欠落しているフィールドと空白文字列をスキップします。`null` をスキップするのは、null を許容するフィールド（たとえば `Option`）の場合のみです。空の値を不合格にする必要がある場合は、`required` を追加してください。
 
 <a name="fields-a-request-may-leave-out"></a>
 <!-- ### Fields a request may leave out -->
@@ -187,12 +187,20 @@ pub struct EditProfile {
 }
 ```
 
+<!--
+| The request | `name` | `bio` |
+| --- | --- | --- |
+| Leaves out both fields | `Missing` | `Missing` |
+| Sends `name` as `"Taylor"` | `Present("Taylor")` | `Missing` |
+| Sends `bio` as `null` or blank | `Missing` | `Present(None)` |
+| Sends `name` as `null` or blank | Fails: "The name field is required." | `Missing` |
+-->
 | リクエスト | `name` | `bio` |
 | --- | --- | --- |
-| 両方のフィールドを省略 | `Missing` | `Missing` |
-| `name` を `"Taylor"` で送信 | `Present("Taylor")` | `Missing` |
-| `bio` を `null` または空で送信 | `Missing` | `Present(None)` |
-| `name` を `null` または空で送信 | 失敗: "The name field is required." | `Missing` |
+| 両方のフィールドを省略する | `Missing` | `Missing` |
+| `name` を `"Taylor"` として送信 | `Present("Taylor")` | `Missing` |
+| `bio` を `null` または空欄として送信 | `Missing` | `Present(None)` |
+| `name` を `null` または空欄で送信 | 失敗: 「name フィールドは必須です。」 | `Missing` |
 
 <!-- So `required` on a `Sometimes` field means "not empty, if sent". A `Sometimes<String>` field that the request sends must hold text, even without `required`. To let a sent field be empty, declare it `Sometimes<Option<String>>`, as `bio` does. -->
 そのため、`Sometimes` フィールドの `required` は「送信された場合は空でない」という意味です。送信された `Sometimes<String>` は `required` がなくてもテキストが必要です。送信した値を空にできるようにするには、`bio` のように `Sometimes<Option<String>>` で宣言します。
@@ -225,11 +233,11 @@ pub struct StorePost {
 }
 ```
 
-<!-- Rules such as `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
-`one_of` や `distinct` などのルールはSerde名でバリアントを比較するため、Rustの名前ではなく `one_of("draft")` と記述します。
+<!-- Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
+`one_of` や `distinct` などのルールは、バリアントを Serde 名で比較するため、バリアントの Rust 名ではなく `one_of("draft")` と記述してください。
 
 <!-- Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps: -->
-IDを独自の型で包み、`UserId` の位置に `CategoryId` を渡せないようにするアプリケーションもあります。そのラッパーに `Newtype` を導出すると、内部の型と同じ入力を受け取り、検証します。
+アプリケーションによっては、ID を独自の型でラップし、`UserId` が必要な箇所に `CategoryId` を渡せないようにしています。このようなラッパーに `Newtype` を derive すると、そのフィールドはラップしている型と同じ入力を受け付け、検証します:
 
 ```rust
 #[derive(Clone, Copy, Debug, Deserialize, Newtype)]
@@ -248,8 +256,8 @@ pub struct StorePost {
 <!-- ### Transforming input fields -->
 ### Transforming input fields
 
-<!-- Sometimes you'll want to normalize a field's casing before you validate or store it, such as lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct: -->
-検証や保存前にフィールドの大文字小文字を正規化したい場合があります。メールを小文字にして入力形式にかかわらずデータベースの一意インデックスで一致させたり、国やクーポンのコードを大文字にしたりする場合です。入力やクエリ構造体の文字列フィールドに `#[transform(lowercase)]` または `#[transform(uppercase)]` を付けられます。
+<!-- Sometimes you'll want to normalize a field's casing before you validate or store it: lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct: -->
+検証や保存の前に、フィールドの大文字と小文字を正規化したい場合があります。たとえば、ユーザーがどのように入力してもデータベースの一意インデックスで一致するようにメールアドレスを小文字にしたり、国コードやクーポンコードを大文字にしたりする場合です。入力構造体やクエリ構造体の任意の文字列フィールドに、`#[transform(lowercase)]` または `#[transform(uppercase)]` を追加できます:
 
 ```rust
 use laravel::prelude::*;
@@ -280,8 +288,8 @@ Laravelはリクエストが構造体にバインドされるとすぐに `#[tra
 <!-- ### Stopping on a field's first failure -->
 ### Stopping on a field's first failure
 
-<!-- Sometimes you'll want to stop checking a field after its first failure, such as to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database: -->
-すでに長すぎるタイトルでデータベース照会を省くなど、最初の失敗後にフィールドの検査を止めたい場合があります。ルールに `bail` を追加します。次の例ではタイトルが255文字を超えると、`unique` はデータベースを照会しません。
+<!-- Sometimes you'll want to stop checking a field after its first failure, for example to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database: -->
+最初の失敗でフィールドのチェックを停止したい場合があります。たとえば、すでに長すぎるタイトルに対するデータベースクエリを省略する場合です。これを行うには、フィールドのルールに `bail` を追加します。この例では、タイトルが 255 文字より長い場合、`unique` ルールはデータベースへのクエリを実行しません:
 
 ```rust
 #[validate(bail, required, max_length(255), unique(Post::title))]
@@ -394,13 +402,13 @@ MiniJinjaでサーバー側テンプレートを描画すると、Laravelは次�
 ```
 
 <!-- To see a complete form that shows its errors, check out the templates guide's section on [validation errors and old input](templates.md#validation-errors-and-old-input). -->
-エラー表示を含む完全なフォームは、テンプレートガイドの [validation errors and old input](templates.md#validation-errors-and-old-input) を参照してください。
+エラーを表示するフォームの完全な例については、テンプレートガイドの [validation errors and old input](templates.md#validation-errors-and-old-input) のセクションを参照してください。
 
-<!-- If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths, such as `author.name`, and returns `None` when the field wasn't submitted or isn't that type. -->
-ハンドラーで以前の入力が必要なら、[`request.old::<String>("title")`](requests.md#old-input) が指定型で送信値を返します。`author.name` などのドットパスを受け付け、未送信または型が違う場合は `None` を返します。
+<!-- If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths (`author.name`) and returns `None` when the field wasn't submitted or isn't that type. -->
+ハンドラー内で以前の入力が必要な場合、[`request.old::<String>("title")`](requests.md#old-input) は送信された値を指定した型で返します。ドット区切りのパス（`author.name`）を受け付け、フィールドが送信されていない場合や、その型ではない場合は `None` を返します。
 
 <!-- Old input never includes passwords or uploaded files, so the user enters those again. Laravel leaves out every [`Password`](hashing.md#password-fields) field of the validated type, and any field named `password`, `password_confirmation`, or `current_password`. To keep other fields out of the session, list them with [`dont_flash`](errors.md#keeping-input-out-of-old-input). -->
-以前の入力にはパスワードとアップロードファイルを含めないため、ユーザーは再入力が必要です。Laravelは検証型の全 [`Password`](hashing.md#password-fields) フィールドと、`password`、`password_confirmation`、`current_password` という名前のフィールドを除外します。ほかもセッションから除外するには、[`dont_flash`](errors.md#keeping-input-out-of-old-input) に列挙します。
+以前の入力にはパスワードやアップロードされたファイルが含まれることはないため、ユーザーはそれらを再入力します。Laravel は、検証対象の型のすべての [`Password`](hashing.md#password-fields) フィールドと、`password`、`password_confirmation`、`current_password` という名前のフィールドを除外します。他のフィールドもセッションに保存しないようにするには、[`dont_flash`](errors.md#keeping-input-out-of-old-input) でそれらを列挙してください。
 
 <a name="pages-with-several-forms"></a>
 <!-- ### Pages with several forms -->
@@ -425,8 +433,8 @@ pub struct Login {
 <!-- #### Inertia -->
 #### Inertia
 
-<!-- Inertia pages receive a named form's errors under its name, such as `errors.login.email`. Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
-Inertiaページは `errors.login.email` などフォーム名の下にエラーを受け取ります。`<Form>` に `errorBag` を渡すと、`errors` render propが自動でそのフォームの範囲になります。
+<!-- Inertia pages receive a named form's errors under its name (for example, `errors.login.email`). Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically: -->
+Inertia ページは、名前付きフォームのエラーをその名前の下で受け取ります（例: `errors.login.email`）。`<Form>` に `errorBag` を渡すと、その `errors` レンダープロップのスコープが自動的にそのフォームに限定されます:
 
 ```tsx
 import { Form } from "@inertiajs/react";
@@ -484,8 +492,8 @@ MiniJinjaテンプレートでは `error` にフォーム名を渡してメッ�
 <!-- #### Scoping handler errors -->
 #### Scoping handler errors
 
-<!-- Errors that your handler returns after validation, such as with [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates: -->
-[`invalid!`](#adding-errors-after-validation) など、バリデーション後にハンドラーが返すエラーも同じ名前付きフォームに自動で属します。次のハンドラーは `Valid<Login>` を受け取るため、`auth.attempt` が不正な認証情報を拒否すると、Inertiaでは `errors.login.email`、MiniJinjaでは `error("email", form="login")` に表示されます。
+<!-- Errors that your handler returns after validation, including those from [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates: -->
+[`invalid!`](#adding-errors-after-validation)からのエラーを含め、バリデーション後にハンドラーが返すエラーは、同じ名前付きフォームに自動的にスコープされます。たとえば、このハンドラーは`Valid<Login>`を受け取るため、`auth.attempt`が無効な認証情報を拒否すると、エラーはInertiaページでは`errors.login.email`の下に、MiniJinjaテンプレートでは`error("email", form="login")`の下に表示されます。
 
 ```rust
 use laravel::auth::Auth;
@@ -501,8 +509,8 @@ pub async fn login(
 }
 ```
 
-<!-- When several forms on a page submit the same input type, such as a reply form under each comment, name each form with a hidden `_form` field instead, as in `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name. -->
-コメントごとの返信フォームなど、ページ内の複数フォームが同じ入力型を使う場合、`<input type="hidden" name="_form" value="reply-7">` のような隠し `_form` フィールドで命名します。型にも名前があるリクエストで `_form` が送られた場合、Laravelは `_form` の名前を使います。
+<!-- When several forms on a page submit the same input type (like a reply form under each comment), name each form with a hidden `_form` field instead: `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name. -->
+ページ内の複数のフォームが同じ入力型を送信する場合（各コメントの下にある返信フォームなど）は、代わりに非表示の`_form`フィールドで各フォームに名前を付けます：`<input type="hidden" name="_form" value="reply-7">`。名前が付いている型に対して、リクエストが`_form`フィールドも送信した場合、Laravelは`_form`フィールドの名前を使用します。
 
 <a name="request-hooks"></a>
 <!-- ## Authorization and rules from the request -->
@@ -600,14 +608,14 @@ async fn authorize(request: &Request) -> laravel::Result<bool> {
 ```
 
 <!-- You may skip writing `authorize` for the two most common answers: -->
-最も一般的な2つの場合には、`authorize` の実装を省けます。
+最も一般的な次の2つのケースでは、`authorize`の記述を省略できます。
 
 <!--
-- `#[validate(anyone)]` lets anyone submit the form, such as a contact form or a login form.
-- `#[validate(authenticated)]` lets any logged-in user submit it, such as a change-password form. A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
+- `#[validate(anyone)]` lets anyone submit the form (for example, a contact or login form).
+- `#[validate(authenticated)]` lets any logged-in user submit it (like a change-password form). A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
 -->
-- `#[validate(anyone)]` は問い合わせやログインフォームなど、誰でも送信できるようにします。
-- `#[validate(authenticated)]` はパスワード変更など、ログイン済みのユーザーに送信を許可します。ゲストには [`Authenticate`](authentication.md#redirecting-guests) ミドルウェアと同じ応答となり、ログインページへのリダイレクト、JSONを期待する場合は `401` を返します。
+- `#[validate(anyone)]`は、誰でもフォームを送信できるようにします（問い合わせフォームやログインフォームなど）。
+- `#[validate(authenticated)]`は、ログイン済みのユーザーなら誰でも送信できるようにします（パスワード変更フォームなど）。ゲストには、[`Authenticate`](authentication.md#redirecting-guests)ミドルウェアと同じレスポンスが返されます。ログインページへのリダイレクト、またはJSONを期待するリクエストには`401`が返されます。
 
 ```rust
 #[laravel::input]
@@ -656,8 +664,8 @@ pub struct UpdatePost {
 }
 ```
 
-<!-- On a route such as `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, such as a `403` with its message. For a method without a record, leave out the arguments, as in `authorize(PostPolicy::create)`. To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
-`PUT /posts/{post}` などのルートでは、Laravelが投稿を取得して現在のユーザーに対する `PostPolicy::update` を確認します。拒否時にはメッセージ付きの `403` などポリシーのレスポンスを返します。レコードのないメソッドは `authorize(PostPolicy::create)` のように引数を省きます。詳細は [authorizing a form](authorization.md#authorizing-a-form) を参照してください。
+<!-- On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form). -->
+`PUT /posts/{post}`のようなルートでは、Laravelは投稿を検索し、現在のユーザーに対して`PostPolicy::update`をチェックします。拒否された場合は、ポリシーのレスポンスが返されます。通常はメッセージ付きの`403`です。レコードを伴わないメソッドでは、引数を省略します（`authorize(PostPolicy::create)`）。詳しくは、認可ガイドの[authorizing a form](authorization.md#authorizing-a-form)のセクションを参照してください。
 
 <a name="adding-rules-from-the-request"></a>
 <!-- ### Adding rules from the request -->
@@ -819,8 +827,8 @@ pub async fn store(Valid(form): Valid<StoreBooking>) -> laravel::Result<Redirect
 }
 ```
 
-<!-- To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal such as `"items.0.quantity"` or a string expression such as `format!("items.{index}.quantity")`. To give a field several messages, pass a list: -->
-`invalid!` で入れ子フィールドにエラーを追加するには、`"items.0.quantity"` のようなリテラルや `format!("items.{index}.quantity")` のような文字列表現でドットパスを指定します。複数メッセージにはリストを渡します。
+<!-- To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal (`"items.0.quantity"`) or a string expression (`format!("items.{index}.quantity")`). To give a field several messages, pass a list: -->
+`invalid!`でネストされたフィールドにエラーを追加するには、フィールドのパスを「ドット」記法で、引用符で囲んだリテラル（`"items.0.quantity"`）または文字列式（`format!("items.{index}.quantity")`）として記述します。フィールドに複数のメッセージを設定するには、リストを渡します。
 
 ```rust
 invalid!(
@@ -865,8 +873,8 @@ pub async fn store(Valid(order): Valid<StoreOrder>) -> laravel::Result<Redirect>
 }
 ```
 
-<!-- To send the user somewhere other than back to the form, such as to their cart, redirect with the errors yourself: -->
-フォームではなくカートなど別の場所へ戻すには、エラー付きで自分でリダイレクトします。
+<!-- To send the user somewhere other than back to the form (for example, to their cart), redirect with the errors yourself: -->
+ユーザーをフォームに戻すのではなく別の場所（たとえばカート）に移動させるには、自分でエラーを伴うリダイレクトを行います。
 
 ```rust
 return Ok(redirect!(cart::show).with_errors(errors));
@@ -957,11 +965,11 @@ pub async fn import(Authenticated(user): Authenticated<User>) -> laravel::Result
 <!-- ## Filters that ignore bad values -->
 ## Filters that ignore bad values
 
-<!-- A list page often reads its filters from the query string, as in `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list. -->
-一覧ページは `/issues?priority=high&assignee=7` のようにクエリ文字列からフィルターを読むことがよくあります。URLは保存、共有されるため、無効になった値が届くこともあります。ブックマークから開くとエラー表示用の前のフォームがないので、戻すリダイレクトは役立ちません。不正なフィルターを除いて一覧を表示するほうが適切です。
+<!-- A list page often reads its filters from the query string, like `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list. -->
+一覧ページでは、`/issues?priority=high&assignee=7`のようにクエリ文字列からフィルターを読み取ることがよくあります。ユーザーはそれらのURLをブックマークしたり共有したりするため、フィルターに、すでに無効になった値が渡されることがあります。ブックマークを開いたユーザーには、エラーを表示するフォームのある前のページがないため、元のページにリダイレクトしても役に立ちません。無効なフィルターを除外して一覧を表示するほうが適切です。
 
-<!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (such as an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
-フィルター構造体に `#[laravel::query]` を付けて `Query<T>` で取得します。フォールバック（`Option<T>`、`#[default]`、`#[default = value]`）のあるフィールドは寛容です。空、デコード不能（不明な列挙値や `i64` に対する `assignee=abc`）、`#[validate(..)]` の失敗では、そのフィールドを捨ててフォールバックを使い、ほかは保持します。
+<!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (for example, an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
+フィルター構造体に `#[laravel::query]` を付け、`Query<T>` で抽出します。フォールバック（`Option<T>`、`#[default]`、または `#[default = value]`）を持つすべてのフィールドは、不正な値を許容します。パラメーターが空の場合、デコードできない場合（たとえば、未知の列挙型の値や、`i64` に対する `assignee=abc`）、または `#[validate(..)]` のルールを満たさない場合、Laravel はそのフィールドを破棄してフォールバックを使用し、残りのフィールドは保持します。
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -1019,8 +1027,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- When you add rules in code instead, such as in a [`rules` function](#adding-rules-from-the-request), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array: -->
-[`rules` function](#adding-rules-from-the-request) などコードで追加する場合、各ルールには同名の `Rule` コンストラクターがあります。`one_of` など複数の値を受け取るルールには配列を渡します。
+<!-- When you add rules in code instead (for example, in a [`rules` function](#adding-rules-from-the-request)), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array: -->
+代わりにコード内（たとえば [`rules` function](#adding-rules-from-the-request) 内）でルールを追加する場合、各ルールには同じ名前の `Rule` コンストラクターがあります。`one_of` のように複数の値を受け取るルールには、値を配列として渡します。
 
 ```rust
 rules
@@ -1035,30 +1043,56 @@ rules
 <!-- ### Text and choices -->
 ### Text and choices
 
-| 属性 | 通過する値 |
+<!--
+| Attribute | Passes when the value is |
 | --- | --- |
-| `string` | テキスト。`String` フィールドにはすでにこのルールがあります |
+| `string` | Text. `String` fields have this rule already |
+| `min_length(3)` | Text of at least 3 characters |
+| `max_length(255)` | Text of at most 255 characters |
+| `one_of("draft", "published")` | One of the choices |
+| `not_one_of("admin", "root")` | None of the choices |
+| `confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
+| `same(email)` | The same as another field |
+| `different(username)` | Different from another field |
+| `alpha` | Letters only, from any language (like `José`) |
+| `alpha_num` | Letters from any language, and numbers |
+| `alpha_dash` | Letters from any language, numbers, dashes, and underscores |
+| `ascii` | ASCII characters only. Add it to `alpha_dash` for a username like `jane_doe` |
+| `lowercase` | Already lowercase |
+| `uppercase` | Already uppercase |
+| `starts_with("+1", "+44")` | Starts with one of the prefixes |
+| `ends_with(".jpg", ".png")` | Ends with one of the suffixes |
+| `doesnt_start_with("_")` | Starts with none of the prefixes |
+| `doesnt_end_with(".exe")` | Ends with none of the suffixes |
+| `digits(4)` | Exactly 4 digits |
+| `digits_between(4, 6)` | Between 4 and 6 digits |
+| `min_digits(4)` | At least 4 digits |
+| `max_digits(6)` | At most 6 digits |
+-->
+| 属性 | 値が次の条件を満たす場合に検証に合格 |
+| --- | --- |
+| `string` | テキストである。`String` フィールドには、このルールがすでに適用されている |
 | `min_length(3)` | 3文字以上のテキスト |
 | `max_length(255)` | 255文字以下のテキスト |
 | `one_of("draft", "published")` | 選択肢のいずれか |
-| `not_one_of("admin", "root")` | どの選択肢にも該当しない |
-| `confirmed` | `password_confirmation` などの `<name>_confirmation` フィールドと一致 |
-| `same(email)` | 別のフィールドと一致 |
+| `not_one_of("admin", "root")` | いずれの選択肢にも該当しない |
+| `confirmed` | `<name>_confirmation` フィールドと同じ（例：`password_confirmation`） |
+| `same(email)` | 別のフィールドと同じ |
 | `different(username)` | 別のフィールドと異なる |
-| `alpha` | `José` など、任意の言語の文字のみ |
-| `alpha_num` | 任意の言語の文字と数字 |
+| `alpha` | 任意の言語の文字のみ（`José`など） |
+| `alpha_num` | 任意の言語の文字、および数字 |
 | `alpha_dash` | 任意の言語の文字、数字、ダッシュ、アンダースコア |
-| `ascii` | ASCII文字のみ。`jane_doe` などのユーザー名には `alpha_dash` と併用 |
-| `lowercase` | すでに小文字 |
-| `uppercase` | すでに大文字 |
-| `starts_with("+1", "+44")` | いずれかの接頭辞で始まる |
-| `ends_with(".jpg", ".png")` | いずれかの接尾辞で終わる |
-| `doesnt_start_with("_")` | どの接頭辞でも始まらない |
-| `doesnt_end_with(".exe")` | どの接尾辞でも終わらない |
+| `ascii` | ASCII文字のみ。`jane_doe`のようなユーザー名には、`alpha_dash`にこれを追加します |
+| `lowercase` | すでに小文字である |
+| `uppercase` | すでに大文字である |
+| `starts_with("+1", "+44")` | いずれかのプレフィックスで始まる |
+| `ends_with(".jpg", ".png")` | 指定された接尾辞のいずれかで終わる |
+| `doesnt_start_with("_")` | いずれのプレフィックスでも始まらない |
+| `doesnt_end_with(".exe")` | いずれの接尾辞でも終わらない |
 | `digits(4)` | ちょうど4桁の数字 |
-| `digits_between(4, 6)` | 4〜6桁の数字 |
-| `min_digits(4)` | 4桁以上の数字 |
-| `max_digits(6)` | 6桁以下の数字 |
+| `digits_between(4, 6)` | 4 桁から 6 桁の間 |
+| `min_digits(4)` | 4 桁以上 |
+| `max_digits(6)` | 6 桁以下 |
 
 <!-- Lengths count characters, not bytes, and limits are inclusive. -->
 長さはバイトではなく文字数で数え、境界値を含みます。
@@ -1067,18 +1101,32 @@ rules
 <!-- ### Numbers -->
 ### Numbers
 
-| 属性 | 通過する値 |
+<!--
+| Attribute | Passes when the value is |
 | --- | --- |
-| `min_value(1)` | 1以上 |
-| `max_value(100)` | 100以下 |
-| `between(0.0, 5.0)` | 0以上5以下 |
-| `gt(minimum)` | 別のフィールドより大きい |
+| `min_value(1)` | At least 1 |
+| `max_value(100)` | At most 100 |
+| `between(0.0, 5.0)` | From 0 to 5, inclusive |
+| `gt(minimum)` | Greater than another field |
+| `gte(minimum)` | Greater than or equal to another field |
+| `lt(price)` | Less than another field |
+| `lte(price)` | Less than or equal to another field |
+| `decimal(2)` | A number with exactly 2 decimal places |
+| `decimal(2, 4)` | A number with 2 to 4 decimal places |
+| `multiple_of(12)` | A multiple of 12 |
+-->
+| 属性 | 値が次の条件を満たす場合に検証に合格 |
+| --- | --- |
+| `min_value(1)` | 1 以上 |
+| `max_value(100)` | 100 以下 |
+| `between(0.0, 5.0)` | 0 以上 5 以下 |
+| `gt(minimum)` | 別のフィールドの値より大きい |
 | `gte(minimum)` | 別のフィールド以上 |
-| `lt(price)` | 別のフィールドより小さい |
-| `lte(price)` | 別のフィールド以下 |
-| `decimal(2)` | 小数点以下がちょうど2桁 |
-| `decimal(2, 4)` | 小数点以下が2〜4桁 |
-| `multiple_of(12)` | 12の倍数 |
+| `lt(price)` | 別のフィールドの値より小さい |
+| `lte(price)` | 別のフィールドの値以下 |
+| `decimal(2)` | 小数点以下の桁数がちょうど2桁の数値 |
+| `decimal(2, 4)` | 小数点以下の桁数が2から4の数値 |
+| `multiple_of(12)` | 12 の倍数 |
 
 <!-- These rules compare numbers, not text lengths, and they accept numbers sent as text, such as a form's `"12.50"`. For example, this form accepts an order of 1 to 100 items, and an optional rating from 0 to 5: -->
 これらはテキストの長さではなく数値を比較し、フォームの `"12.50"` など文字列で送信された数値も受け付けます。次のフォームは1〜100個の注文と、任意の0〜5の評価を受け付けます。
@@ -1133,24 +1181,41 @@ pub struct StoreProduct {
 <!-- ### Dates and times -->
 ### Dates and times
 
-| 属性 | 通過する値 |
+<!--
+| Attribute | Passes when the value is |
 | --- | --- |
-| `date` | `2024-02-29` など実在する日付 |
-| `datetime` | `2024-02-29T09:30:00Z` などUTCオフセットを含むタイムスタンプ |
-| `date_format("%d/%m/%Y")` | いずれかの形式に合うテキスト |
-| `timezone` | `America/Chicago` などのタイムゾーン名 |
-| `after(starts_on)` | 別のフィールドの日時より後 |
-| `after_or_equal(starts_on)` | 別のフィールドの日時以降 |
-| `before(ends_on)` | 別のフィールドの日時より前 |
-| `before_or_equal(ends_on)` | 別のフィールドの日時以前 |
-| `date_equals(starts_on)` | 別のフィールドの日時と一致 |
+| `date` | A real calendar date (`2024-02-29`) |
+| `datetime` | A timestamp with a UTC offset (`2024-02-29T09:30:00Z`) |
+| `date_format("%d/%m/%Y")` | Text in one of the formats |
+| `timezone` | A time zone name (for example, `America/Chicago`) |
+| `after(starts_on)` | After another field's date or time |
+| `after_or_equal(starts_on)` | On or after another field's date or time |
+| `before(ends_on)` | Before another field's date or time |
+| `before_or_equal(ends_on)` | On or before another field's date or time |
+| `date_equals(starts_on)` | The same as another field's date or time |
+| `after_today` | A date after today |
+| `today_or_after` | Today or a later date |
+| `before_today` | A date before today |
+| `today_or_before` | Today or an earlier date |
+-->
+| 属性 | 値が次の条件を満たす場合に検証に合格 |
+| --- | --- |
+| `date` | 実在する暦日（`2024-02-29`） |
+| `datetime` | UTC オフセット付きのタイムスタンプ（`2024-02-29T09:30:00Z`） |
+| `date_format("%d/%m/%Y")` | いずれかの形式のテキスト |
+| `timezone` | タイムゾーン名（例：`America/Chicago`） |
+| `after(starts_on)` | 別のフィールドの日付または時刻より後である |
+| `after_or_equal(starts_on)` | 別のフィールドの日付または時刻以降である |
+| `before(ends_on)` | 別のフィールドの日付または時刻より前である |
+| `before_or_equal(ends_on)` | 別のフィールドの日付または時刻以前である |
+| `date_equals(starts_on)` | 別のフィールドの日付または時刻と同じである |
 | `after_today` | 今日より後の日付 |
-| `today_or_after` | 今日または後の日付 |
+| `today_or_after` | 今日以降の日付 |
 | `before_today` | 今日より前の日付 |
-| `today_or_before` | 今日または前の日付 |
+| `today_or_before` | 今日またはそれ以前の日付 |
 
-<!-- An HTML `<input type="date">` submits a date such as `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date: -->
-HTMLの `<input type="date">` は `2024-02-29` などの日付を送ります。フィールドを [`laravel::time::civil::Date`](time.md) にすると、`date` と同様に実在する日付か検査し、ハンドラーは型付き日付を受け取ります。
+<!-- An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date: -->
+HTML の `<input type="date">` は、`2024-02-29` のような日付を送信します。フィールドを [`laravel::time::civil::Date`](time.md) として宣言すると、Laravel は `date` ルールと同様に、値が暦上の実在する日付であることを確認します。これにより、ハンドラーは型付きの日付を受け取ります:
 
 ```rust
 use laravel::time::civil::Date;
@@ -1174,8 +1239,8 @@ pub struct StoreBooking {
 <!-- #### Date-times -->
 #### Date-times
 
-<!-- `datetime` requires an RFC 3339 timestamp with seconds and a UTC offset, such as `2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`. A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule such as `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
-`datetime` は `2024-02-29T09:30:00Z` や `2024-02-29T09:30:00-05:00` のように秒とUTCオフセットを持つRFC 3339形式を要求します。[`laravel::time::Timestamp`](time.md) フィールドは `datetime` と同じ検査を行い、ハンドラーは値が表す時点を受け取ります。`after` などは表記上の時刻ではなく実際の時点を比較します。ニューヨークの9:30はUTCの14:30なので、`2024-02-29T09:30:00-05:00` は `2024-02-29T10:00:00Z` より後です。
+<!-- `datetime` requires an RFC 3339 timestamp with seconds and a UTC offset (`2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`). A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule like `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC: -->
+`datetime` には、秒と UTC オフセット（`2024-02-29T09:30:00Z` または `2024-02-29T09:30:00-05:00`）を含む RFC 3339 タイムスタンプが必要です。[`laravel::time::Timestamp`](time.md) フィールドは、`datetime` ルールと同様にこの形式を自動的に検証し、ハンドラーはその値が表す時点を受け取ります。`after` のようなルールが 2 つのタイムスタンプを比較する際は、記述された時計上の時刻ではなく、それらが表す時点を比較します。たとえば、ニューヨークの 9:30 は UTC では 14:30 なので、`2024-02-29T09:30:00-05:00` は `2024-02-29T10:00:00Z` より後になります:
 
 ```rust
 use laravel::time::Timestamp;
@@ -1189,18 +1254,22 @@ pub struct StoreAppointment {
 }
 ```
 
+<!--
 > [!NOTE]
-> HTMLの `<input type="datetime-local">` はオフセットなしの時刻を送るため、`datetime` を通過しません。`date_format("%Y-%m-%dT%H:%M")` で検証し、ハンドラーでタイムゾーンを選択してください。
+> An HTML `<input type="datetime-local">` submits a time without an offset, so it can't pass `datetime`. Validate it with `date_format("%Y-%m-%dT%H:%M")`, and choose the time zone in your handler.
+-->
+> [!NOTE]
+> HTML の `<input type="datetime-local">` はオフセットを含まない時刻を送信するため、`datetime` に合格できません。`date_format("%Y-%m-%dT%H:%M")` で検証し、ハンドラーでタイムゾーンを選択してください。
 
 <a name="date-formats"></a>
 <!-- #### Date formats -->
 #### Date formats
 
-<!-- The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send, such as `2024-02-29`. Sometimes dates arrive in another format, such as a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) such as `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`. -->
-`date` と `datetime` は、ブラウザーの日付入力や多くのAPIが送る `2024-02-29` などの標準形式だけを受け付けます。誕生日をテキスト欄に `29/02/2024` と入力する場合などは、`date_format` に `%d/%m/%Y` のような [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) を指定します。その形式と完全一致する実在の日付が必要なので、`%d/%m/%Y` は `29/02/2023` と `1/02/2024` の両方を拒否します。
+<!-- The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send (like `2024-02-29`). Sometimes dates arrive in another format, for example a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) like `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`. -->
+`date` ルールと `datetime` ルールは、ブラウザーの日付入力やほとんどの API が送信する標準形式（`2024-02-29` など）のみを受け付けます。日付が別の形式で届くこともあります。たとえば、ユーザーが通常のテキスト入力欄に `29/02/2024` と入力する誕生日などです。そのようなフィールドには、代わりに `date_format` を使用し、想定する形式を `%d/%m/%Y` のような [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) で指定してください。テキストは、その形式に厳密に従った実在する日付である必要があるため、`%d/%m/%Y` は `29/02/2023` と `1/02/2024` の両方を拒否します。
 
 <!-- Since the text isn't in a standard format, declare the field as a `String`, and parse it into a date after validation: -->
-標準形式ではないため、`String` として宣言し、バリデーション後に日付へパースします。
+テキストが標準形式ではないため、フィールドを `String` として宣言し、検証後に日付として解析してください:
 
 ```rust
 use laravel::time::civil::Date;
@@ -1222,33 +1291,52 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 }
 ```
 
-<!-- The date comparison rules, such as `after` and `today_or_after`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-`after` や `today_or_after` などの日付比較ルールは標準形式だけに対応します。別形式で届く日付はハンドラーでパースし、そこで比較してください。
+<!-- The date comparison rules (`after`, `today_or_after`, and the rest) only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
+日付比較ルール（`after`、`today_or_after` など）が認識するのは標準形式のみです。そのため、別の形式で届いた日付を比較するには、ハンドラー内で解析し、そこで比較してください。
 
 <a name="formats"></a>
 <!-- ### Formats -->
 ### Formats
 
-| 属性 | 通過する値 |
+<!--
+| Attribute | Passes when the value is |
+| --- | --- |
+| `email` | An email address |
+| `url` | An `http` or `https` URL |
+| `url("https", "wss")` | A URL with one of the schemes |
+| `uuid` | A UUID in its hyphenated form |
+| `uuid(7)` | A UUID of version 7 |
+| `ulid` | A ULID |
+| `ip` | An IPv4 or IPv6 address |
+| `ipv4` | An IPv4 address |
+| `ipv6` | An IPv6 address |
+| `mac_address` | A MAC address |
+| `hex_color` | A color like `#1e90ff` |
+| `json` | JSON text |
+| `base64` | Padded Base64 text |
+| `regex(r"\A[A-Z]{3}\z")` | Text that matches the pattern |
+| `not_regex(r"(?i)admin")` | Text that doesn't match the pattern |
+-->
+| 属性 | 検証に合格する値の条件 |
 | --- | --- |
 | `email` | メールアドレス |
-| `url` | `http` または `https` のURL |
-| `url("https", "wss")` | いずれかのスキームのURL |
-| `uuid` | ハイフン形式のUUID |
-| `uuid(7)` | バージョン7のUUID |
-| `ulid` | ULID |
-| `ip` | IPv4またはIPv6アドレス |
-| `ipv4` | IPv4アドレス |
-| `ipv6` | IPv6アドレス |
-| `mac_address` | MACアドレス |
-| `hex_color` | `#1e90ff` などの色 |
-| `json` | JSONテキスト |
-| `base64` | パディング付きBase64テキスト |
+| `url` | `http` または `https` の URL |
+| `url("https", "wss")` | いずれかのスキームを持つ URL |
+| `uuid` | ハイフン付き形式の UUID |
+| `uuid(7)` | バージョン 7 の UUID |
+| `ulid` | ULID である |
+| `ip` | IPv4 または IPv6 アドレス |
+| `ipv4` | IPv4 アドレスである |
+| `ipv6` | IPv6 アドレスである |
+| `mac_address` | MAC アドレスである場合 |
+| `hex_color` | `#1e90ff` のような色 |
+| `json` | JSON テキスト |
+| `base64` | パディング付きのBase64テキスト |
 | `regex(r"\A[A-Z]{3}\z")` | パターンに一致するテキスト |
 | `not_regex(r"(?i)admin")` | パターンに一致しないテキスト |
 
 <!-- For example, this form checks a contact's email address, an optional website, and a callback URL that must use HTTPS: -->
-たとえば次のフォームは、連絡先メール、任意のWebサイト、HTTPSが必須のコールバックURLを検査します。
+たとえば、このフォームでは、連絡先のメールアドレス、任意のウェブサイト、および HTTPS を使用する必要があるコールバック URL を検証します。
 
 ```rust
 #[laravel::input]
@@ -1277,8 +1365,8 @@ pub struct StoreDevice {
 }
 ```
 
-<!-- Use the rules on `String` fields, or to require a UUID version, as in `uuid(7)`. -->
-ルールは `String` フィールドや、`uuid(7)` のようにUUIDのバージョンを要求するときに使います。
+<!-- Use the rules on `String` fields, or to require a UUID version (`uuid(7)`). -->
+`String` フィールドにルールを使用するか、UUID のバージョンを指定するために使用します（`uuid(7)`）。
 
 <a name="regular-expressions"></a>
 <!-- #### Regular expressions -->
@@ -1302,21 +1390,32 @@ Rustの正規表現構文は先読み・後読みや後方参照をサポート�
 <!-- ### Presence and acceptance -->
 ### Presence and acceptance
 
-| 属性 | 通過する値 |
+<!--
+| Attribute | Passes when the field is |
 | --- | --- |
-| `required` | 存在して空でない。`0` と `false` は通過 |
+| `required` | Present and not empty. `0` and `false` pass |
+| `filled` | Not empty, if it's present |
+| `present` | Present, even if empty |
+| `missing` | Absent. Even a `null` fails |
+| `prohibited` | Absent or empty |
+| `accepted` | `"yes"`, `"on"`, `"1"`, `1`, `true`, or `"true"` |
+| `declined` | `"no"`, `"off"`, `"0"`, `0`, `false`, or `"false"` |
+-->
+| 属性 | フィールドが次の条件を満たす場合に合格 |
+| --- | --- |
+| `required` | 存在し、空でない場合。`0` と `false` は検証に合格します |
 | `filled` | 存在する場合は空でない |
-| `present` | 空でも存在する |
-| `missing` | 存在しない。`null` でも失敗 |
-| `prohibited` | 存在しないか空 |
-| `accepted` | `"yes"`、`"on"`、`"1"`、`1`、`true`、または `"true"` |
-| `declined` | `"no"`、`"off"`、`"0"`、`0`、`false`、または `"false"` |
+| `present` | 空であっても存在する |
+| `missing` | 存在しない。`null` であっても検証に失敗する |
+| `prohibited` | 存在しない、または空である |
+| `accepted` | `"yes"`、`"on"`、`"1"`、`1`、`true`、または`"true"` |
+| `declined` | `"no"`、`"off"`、`"0"`、`0`、`false`、または`"false"` |
 
 <!-- An empty value is `null`, blank text, or an empty list. Unlike other rules, these rules check fields that are missing or empty. When one of them fails, Laravel skips the field's later rules. The one rule that doesn't do this is `prohibited`. If a field the user shouldn't have sent is also malformed, the user sees both errors. To learn more about rules that only apply when another field has a certain value, such as `required_if`, check out [conditional rules](#conditional-rules). -->
-空の値とは `null`、空テキスト、空リストです。通常のルールと異なり、欠落や空のフィールドも検査し、失敗すると後続ルールをスキップします。例外は `prohibited` で、送信禁止のフィールドの形式も不正なら両方のエラーを表示します。`required_if` など別フィールドの値に依存するルールは [conditional rules](#conditional-rules) を参照してください。
+空の値とは、`null`、空白のテキスト、または空のリストです。他のルールとは異なり、これらのルールは存在しないフィールドや空のフィールドもチェックします。いずれかのルールで検証に失敗すると、Laravelはそのフィールドの後続のルールをスキップします。唯一の例外は`prohibited`です。ユーザーが送信すべきでないフィールドの形式も不正な場合、ユーザーには両方のエラーが表示されます。`required_if`のように、別のフィールドが特定の値を持つ場合にのみ適用されるルールについては、[conditional rules](#conditional-rules)を参照してください。
 
-<!-- Use `accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-利用規約への同意など、必須チェックボックスには `accepted` を使います。ブラウザーは未選択項目を送信しないため、任意チェックボックスの `bool` フィールドに `#[serde(default)]` を付けます。なければ未選択時に "The newsletter field is required." で失敗します。
+<!-- Use `accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
+利用規約への同意など、ユーザーが必ずチェックを入れる必要があるチェックボックスには`accepted`を使用します。ブラウザはチェックされていないチェックボックスをまったく送信しないため、任意のチェックボックスの`bool`フィールドには`#[serde(default)]`を指定してください。これがないと、チェックされていない場合に「newsletterフィールドは必須です。」というエラーで検証に失敗します。
 
 ```rust
 use laravel::hash::Password;
@@ -1338,8 +1437,8 @@ pub struct Register {
 <!-- ### Database records -->
 ### Database records
 
-<!-- `unique` checks that no row of a table already has the submitted value, such as an email address that's already taken. `exists` checks that some row of a table has the submitted value, such as the ID of a category the user picked. Pass each rule the column of the [model](models.md) to check: -->
-`unique` は使用済みメールなど、送信値を持つ行がテーブルにないことを検査します。`exists` は選択したカテゴリIDなど、その値を持つ行があることを検査します。各ルールに検査対象の [model](models.md) カラムを渡します。
+<!-- `unique` checks that no row of a table already has the submitted value (for example, an email address that's already taken). `exists` checks that some row of a table has the submitted value (like the ID of a category the user picked). Pass each rule the column of the [model](models.md) to check: -->
+`unique`は、送信された値を持つ行がテーブルにまだ存在しないことをチェックします（たとえば、すでに使用されているメールアドレス）。`exists`は、送信された値を持つ行がテーブルに存在することをチェックします（ユーザーが選択したカテゴリのIDなど）。各ルールには、チェック対象となる[model](models.md)のカラムを渡します。
 
 ```rust
 use crate::models::{Category, Post, Tag};
@@ -1356,13 +1455,13 @@ pub struct StorePost {
 ```
 
 <!-- The rules query the model's table on the model's [database connection](database.md). The field's type must match the column's type, so a `String` field with `exists(Category::id)` doesn't compile. -->
-ルールはモデルの [database connection](database.md) でテーブルを照会します。フィールドとカラムの型は一致が必要で、`String` フィールドの `exists(Category::id)` はコンパイルできません。
+これらのルールは、モデルの[database connection](database.md)でモデルのテーブルにクエリを実行します。フィールドの型はカラムの型と一致する必要があるため、`exists(Category::id)`を指定した`String`フィールドはコンパイルできません。
 
-<!-- For a table without a model, pass the table's name and then the column's name, as in `exists("categories", "id")`. Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection. -->
-モデルのないテーブルには `exists("categories", "id")` のようにテーブル名、カラム名を渡します。カラム名を省くとRustフィールド名を使うため、`slug` の `unique("posts")` は `posts.slug` を検査します。テーブル名を使う場合は常にデフォルト接続を照会します。
+<!-- For a table without a model, pass the table's name and then the column's name (`exists("categories", "id")`). Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection. -->
+モデルのないテーブルでは、テーブル名、カラム名の順に渡します（`exists("categories", "id")`）。カラム名がない場合、ルールはフィールドのRustでの名前を使用するため、`slug`に指定した`unique("posts")`は`posts.slug`をチェックします。テーブル名を指定すると、常にデフォルトの接続でクエリが実行されます。
 
 <!-- Each rule checks one value. To check each ID in a list, use `each(exists(..))`. That runs one query per item, so limit the list with `max_items` and add `bail`, which stops a list that's too long before any queries run. -->
-各ルールは1つの値を検査します。リスト内の各IDには `each(exists(..))` を使います。項目ごとにクエリを実行するため、`max_items` と `bail` で、長すぎるリストを照会前に止めてください。
+各ルールは1つの値をチェックします。リスト内の各IDをチェックするには、`each(exists(..))`を使用します。これは項目ごとに1回のクエリを実行するため、`max_items`でリストを制限し、`bail`を追加してください。これにより、長すぎるリストはクエリが実行される前に処理が停止します。
 
 <!-- The comparison follows the column's collation. A MySQL column with a case-insensitive collation finds `Taylor@example.com` when the row has `taylor@example.com`, while PostgreSQL and SQLite compare text exactly. For fields like email addresses, add `#[transform(lowercase)]` to normalize the value before validation and storage, as [Transforming input fields](#transforming-input-fields) describes. -->
 比較はカラムの照合順序に従います。大文字小文字を区別しないMySQLカラムでは `taylor@example.com` の行が `Taylor@example.com` に一致しますが、PostgreSQLとSQLiteは厳密に比較します。メールなどには [Transforming input fields](#transforming-input-fields) のように `#[transform(lowercase)]` を付け、バリデーション・保存前に正規化します。
@@ -1419,8 +1518,8 @@ pub async fn update(
 <!-- #### Filtering rows -->
 #### Filtering rows
 
-<!-- Sometimes only some rows should count, such as categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived: -->
-アーカイブされていないカテゴリなど、一部の行だけを対象にする場合があります。`filter` は `unique` や `exists` を [query builder condition](queries.md#conditions) に合う行に制限します。次の例は未アーカイブのカテゴリだけを受け付けます。
+<!-- Sometimes only some rows should count, like categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived: -->
+アーカイブされていないカテゴリなど、一部の行だけを対象にする必要がある場合があります。`filter`は、`unique`または`exists`ルールの対象を、[query builder condition](queries.md#conditions)を満たす行に限定します。たとえば、このルールはアーカイブされていないカテゴリのみを受け入れます。
 
 ```rust
 use crate::models::Category;
@@ -1432,11 +1531,11 @@ pub struct StorePost {
 }
 ```
 
-<!-- Combine conditions with `&`, `|`, and `!`, as in `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`, as in `exists("categories", "id", filter = col("archived_at").is_null())`. -->
-`filter = Category::active.eq(true) & !Category::hidden.eq(true)` のように `&`、`|`、`!` で条件を組み合わせます。テーブル名の場合は、`exists("categories", "id", filter = col("archived_at").is_null())` のように `laravel::db::col` で条件を記述します。
+<!-- Combine conditions with `&`, `|`, and `!`, for example `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`: `exists("categories", "id", filter = col("archived_at").is_null())`. -->
+`&`、`|`、`!`を使用して条件を組み合わせます。例：`filter = Category::active.eq(true) & !Category::hidden.eq(true)`。テーブル名を指定する場合は、`laravel::db::col`を使用して条件を記述します：`exists("categories", "id", filter = col("archived_at").is_null())`。
 
 <!-- On a route that uses [route model binding](models.md#route-model-binding), such as `POST /projects/{project}/issues`, a filter often needs the bound model. Here, an issue's labels must belong to the project in the URL. To compare a column with that project's key, write `route::<Project>("project")` in the condition. The rule finds the project that `{project}` names and compares the column with its key: -->
-`POST /projects/{project}/issues` など [route model binding](models.md#route-model-binding) を使うルートでは、フィルターがバインド済みモデルを必要とすることがあります。ここではイシューのラベルがURLのプロジェクトに属する必要があります。カラムをプロジェクトのキーと比較するには条件に `route::<Project>("project")` を書きます。ルールは `{project}` のプロジェクトを取得してキーとカラムを比較します。
+`POST /projects/{project}/issues` など、[route model binding](models.md#route-model-binding) を使用するルートでは、フィルターにバインドされたモデルが必要になることがよくあります。ここでは、イシューのラベルは URL 内のプロジェクトに属している必要があります。カラムをそのプロジェクトのキーと比較するには、条件に `route::<Project>("project")` を記述します。このルールは、`{project}` が指定するプロジェクトを見つけ、そのキーとカラムを比較します。
 
 ```rust
 use laravel::prelude::*;
@@ -1504,8 +1603,8 @@ impl ValidatesRequest for StoreInvitation {
 }
 ```
 
-<!-- `Rule::unique` and `Rule::exists` return builders so you may chain options such as `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array: -->
-`Rule::unique` と `Rule::exists` はビルダを返し、`ignore` や `filter` を連結できます。ビルダは他のルールと型が異なるため、配列ではなくタプルで組み合わせます。
+<!-- `Rule::unique` and `Rule::exists` return builders so you may chain options like `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array: -->
+`Rule::unique` と `Rule::exists` はビルダーを返すため、`ignore` や `filter` などのオプションをチェーンできます。ビルダーは他のルールとは型が異なるため、他のルールと組み合わせる際は、配列ではなくタプルを使用します。
 
 ```rust
 rules.field(
@@ -1521,8 +1620,8 @@ rules.field(
 <!-- ### Passwords -->
 ### Passwords
 
-<!-- When users choose a new password, such as on your registration and password reset forms, you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules: -->
-登録やパスワード再設定などでは、通常すべてのフォームで同じ複雑さを要求します。`password` ルールはアプリケーションのデフォルトパスワードルールでフィールドを検証します。
+<!-- When users choose a new password (on your registration and password reset forms, for example), you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules: -->
+ユーザーが新しいパスワードを選ぶ際（たとえば、登録フォームやパスワードリセットフォーム）、通常はどのフォームでも同じ複雑さの要件を適用したいでしょう。`password` ルールは、アプリケーションのデフォルトのパスワードルールに照らしてフィールドを検証します。
 
 ```rust
 use laravel::hash::Password;
@@ -1548,17 +1647,27 @@ Application::configure()
     })
 ```
 
+<!--
+| Method | Requires |
+| --- | --- |
+| `PasswordRule::min(8)` | At least 8 characters |
+| `max(64)` | At most 64 characters |
+| `letters()` | At least one letter |
+| `mixed_case()` | At least one uppercase and one lowercase letter |
+| `numbers()` | At least one number |
+| `symbols()` | At least one symbol, such as punctuation or a space |
+-->
 | メソッド | 要件 |
 | --- | --- |
 | `PasswordRule::min(8)` | 8文字以上 |
-| `max(64)` | 64文字以下 |
-| `letters()` | 文字を1つ以上 |
-| `mixed_case()` | 大文字と小文字をそれぞれ1つ以上 |
-| `numbers()` | 数字を1つ以上 |
-| `symbols()` | 句読点や空白など記号を1つ以上 |
+| `max(64)` | 最大64文字 |
+| `letters()` | 少なくとも1文字の英字 |
+| `mixed_case()` | 大文字と小文字をそれぞれ少なくとも1文字 |
+| `numbers()` | 少なくとも1つの数字 |
+| `symbols()` | 句読点やスペースなどの記号を少なくとも1つ |
 
-<!-- If a specific form needs different requirements than your application defaults, such as an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule: -->
-管理者用に12文字と記号を要求するなど、特定のフォームで要件を変えるには、`password` ルールへ直接オプションを渡します。
+<!-- If a specific form needs different requirements than your application defaults, for example an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule: -->
+特定のフォームでアプリケーションのデフォルトとは異なる要件が必要な場合、たとえば管理者パスワードに 12 文字と記号を要求する場合は、それらのオプションを `password` ルールに直接渡します。
 
 ```rust
 #[validate(required, password(min = 12, symbols), confirmed)]
@@ -1622,25 +1731,35 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 ```
 
 <!-- Use `Option<UploadedFile>` for an optional file. For an `<input type="file" multiple>` named `photos[]`, use `Vec<UploadedFile>`, and the rules check every file. `min_items` and `max_items` limit how many files the list holds. -->
-任意のファイルには `Option<UploadedFile>` を使います。`photos[]` という名前の `<input type="file" multiple>` には `Vec<UploadedFile>` を使い、各ファイルを検査します。`min_items` と `max_items` はファイル数を制限します。
+任意のファイルには `Option<UploadedFile>` を使用します。`photos[]` という名前の `<input type="file" multiple>` には `Vec<UploadedFile>` を使用すると、ルールがすべてのファイルをチェックします。`min_items` と `max_items` は、リストに含めるファイル数を制限します。
 
-| 属性 | 通過するフィールド |
+<!--
+| Attribute | Passes when the field is |
 | --- | --- |
-| `file` | アップロードファイル |
-| `image` | JPEG、PNG、GIF、BMP、WebPの画像 |
-| `mimes("pdf", "video/*")` | `pdf` のような拡張子か、全動画を示す `video/*` のようなMIMEタイプで指定した種類のファイル |
-| `extensions("csv")` | 名前がいずれかの拡張子で終わるファイル |
-| `min_kilobytes(10)` | 10キロバイト以上のファイル |
-| `max_kilobytes(2048)` | 2,048キロバイト以下のファイル |
+| `file` | An uploaded file |
+| `image` | A JPEG, PNG, GIF, BMP, or WebP image |
+| `mimes("pdf", "video/*")` | A file of one of these types, named by extension (`pdf`) or by MIME type (`video/*` for any video) |
+| `extensions("csv")` | A file whose name has one of these extensions |
+| `min_kilobytes(10)` | A file of at least 10 kilobytes |
+| `max_kilobytes(2048)` | A file of at most 2,048 kilobytes |
+-->
+| 属性 | フィールドが次の条件を満たす場合に合格 |
+| --- | --- |
+| `file` | アップロードされたファイルである |
+| `image` | JPEG、PNG、GIF、BMP、または WebP の画像 |
+| `mimes("pdf", "video/*")` | 拡張子（`pdf`）または MIME タイプ（任意の動画には `video/*`）で指定された、いずれかの種類のファイルである |
+| `extensions("csv")` | ファイル名がこれらの拡張子のいずれかを持つファイル |
+| `min_kilobytes(10)` | 10 キロバイト以上のファイル |
+| `max_kilobytes(2048)` | 2,048 キロバイト以下のファイル |
 
 <!-- `image` and `mimes` check the file's contents, not the name the user gave it, so a renamed text file fails `image`. SVG fails `image`, because an SVG can carry scripts. -->
-`image` と `mimes` は名前ではなく内容を検査するため、名前を変えただけのテキストは `image` に失敗します。SVGもスクリプトを含められるため `image` に失敗します。
+`image` と `mimes` は、ユーザーが付けた名前ではなくファイルの内容をチェックするため、名前を変更したテキストファイルは `image` に合格しません。SVG にはスクリプトを含められるため、SVG は `image` に合格しません。
 
-<!-- A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name, such as `.csv`, so it can't tell whether a file named `contacts.csv` really is a CSV. -->
-CSVなどのテキスト形式は内容に識別情報がないため、`mimes("csv")` はすべてのCSVを拒否します。代わりに `extensions` を使ってください。ただし `.csv` など名前の末尾しか確認せず、`contacts.csv` が本当にCSVかは判別できません。
+<!-- A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name (like `.csv`), so it can't tell whether a file named `contacts.csv` really is a CSV. -->
+CSV のようなテキスト形式には、その形式を識別できるものが内容に含まれていないため、`mimes("csv")` はすべての CSV ファイルを拒否します。これらのファイルは、代わりに `extensions` でチェックしてください。これはファイル名の末尾（`.csv` など）しか確認しないため、`contacts.csv` という名前のファイルが本当に CSV かどうかは判別できません。
 
 <!-- The [`LimitUploads`](middleware.md#body-size) middleware rejects a form that's too large before validation reads it, so set its limit above your largest `max_kilobytes`. -->
-[`LimitUploads`](middleware.md#body-size) はバリデーション前に大きすぎるフォームを拒否するため、上限を最大の `max_kilobytes` より大きくしてください。
+[`LimitUploads`](middleware.md#body-size) ミドルウェアは、バリデーションがフォームを読み込む前に、大きすぎるフォームを拒否するため、その上限を最大の `max_kilobytes` より大きく設定してください。
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1661,23 +1780,42 @@ pub struct StoreShipment {
 }
 ```
 
-| 属性 | 必須または空である条件 |
+<!--
+| Attribute | The field is required, or must be empty |
 | --- | --- |
-| `required_if(delivery, "ship")` | `delivery` が `ship` なら必須 |
-| `required_unless(delivery, "pickup")` | `delivery` が `pickup` でなければ必須 |
-| `required_with(phone, email)` | いずれかのフィールドが空でなければ必須 |
-| `required_with_all(phone, email)` | すべてのフィールドが空でなければ必須 |
-| `required_without(phone, email)` | いずれかのフィールドが空なら必須 |
-| `required_without_all(phone, email)` | すべてのフィールドが空なら必須 |
-| `required_if_accepted(terms)` | フィールドが [accepted](#presence-and-acceptance) なら必須 |
-| `required_if_declined(terms)` | フィールドが拒否なら必須 |
-| `prohibited_if(delivery, "pickup")` | `delivery` が `pickup` なら空 |
-| `prohibited_unless(delivery, "ship")` | `delivery` が `ship` でなければ空 |
-| `prohibited_if_accepted(terms)` | フィールドが承諾なら空 |
-| `prohibited_if_declined(terms)` | フィールドが拒否なら空 |
-| `prohibits(phone, email)` | このフィールドが空でなければ他は空であること |
-| `accepted_if(delivery, "ship")` | `delivery` が `ship` なら承諾 |
-| `declined_if(delivery, "ship")` | `delivery` が `ship` なら拒否 |
+| `required_if(delivery, "ship")` | Required when `delivery` is `ship` |
+| `required_unless(delivery, "pickup")` | Required unless `delivery` is `pickup` |
+| `required_with(phone, email)` | Required when any of the fields isn't empty |
+| `required_with_all(phone, email)` | Required when none of the fields is empty |
+| `required_without(phone, email)` | Required when any of the fields is empty |
+| `required_without_all(phone, email)` | Required when all of the fields are empty |
+| `required_if_accepted(terms)` | Required when the field is [accepted](#presence-and-acceptance) |
+| `required_if_declined(terms)` | Required when the field is declined |
+| `prohibited_if(delivery, "pickup")` | Empty when `delivery` is `pickup` |
+| `prohibited_unless(delivery, "ship")` | Empty unless `delivery` is `ship` |
+| `prohibited_if_accepted(terms)` | Empty when the field is accepted |
+| `prohibited_if_declined(terms)` | Empty when the field is declined |
+| `prohibits(phone, email)` | The other fields must be empty when this one isn't |
+| `accepted_if(delivery, "ship")` | Accepted when `delivery` is `ship` |
+| `declined_if(delivery, "ship")` | Declined when `delivery` is `ship` |
+-->
+| 属性 | フィールドが必須、または空である必要がある |
+| --- | --- |
+| `required_if(delivery, "ship")` | `delivery` が `ship` の場合は必須 |
+| `required_unless(delivery, "pickup")` | `delivery` が `pickup` でない場合は必須 |
+| `required_with(phone, email)` | いずれかのフィールドが空でない場合に必須 |
+| `required_with_all(phone, email)` | どのフィールドも空でない場合に必須 |
+| `required_without(phone, email)` | いずれかのフィールドが空の場合は必須 |
+| `required_without_all(phone, email)` | すべてのフィールドが空の場合に必須 |
+| `required_if_accepted(terms)` | フィールドが[accepted](#presence-and-acceptance)の場合に必須 |
+| `required_if_declined(terms)` | フィールドが拒否された場合に必須 |
+| `prohibited_if(delivery, "pickup")` | `delivery` が `pickup` の場合は空であること |
+| `prohibited_unless(delivery, "ship")` | `delivery` が `ship` でない場合は空でなければならない |
+| `prohibited_if_accepted(terms)` | フィールドが承認された場合は空でなければならない |
+| `prohibited_if_declined(terms)` | フィールドが拒否された場合は空である必要がある |
+| `prohibits(phone, email)` | このフィールドが空でない場合、他のフィールドは空でなければなりません |
+| `accepted_if(delivery, "ship")` | `delivery` が `ship` の場合に受け入れられる |
+| `declined_if(delivery, "ship")` | `delivery` が `ship` の場合は拒否 |
 
 <!-- To check whether a field was submitted regardless of its value, use `present_if`, `present_unless`, `present_with`, `present_with_all`, `missing_if`, `missing_unless`, `missing_with`, or `missing_with_all`. -->
 値にかかわらず送信の有無を調べるには、`present_if`、`present_unless`、`present_with`、`present_with_all`、`missing_if`、`missing_unless`、`missing_with`、`missing_with_all` を使います。
@@ -1726,11 +1864,11 @@ pub struct StoreOrder {
 }
 ```
 
-<!-- Rules you add in code, such as in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them, such as `"phoneNumber"`. -->
-[`rules` function](#adding-rules-from-the-request) などコードで追加するルールは入力を直接扱うため、`"phoneNumber"` など送信時の名前を使います。
+<!-- Rules you add in code, for example in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them (like `"phoneNumber"`). -->
+コード内で追加するルール（たとえば、[`rules` function](#adding-rules-from-the-request)内のルール）は、リクエストの入力を直接処理するため、リクエストで送信されるとおりのフィールド名（`"phoneNumber"`など）を使用します。
 
 <!-- The value a rule compares with must match exactly, so `required_if(country, "US")` doesn't apply when the request sends `"us"`. -->
-比較値は完全一致が必要なので、`required_if(country, "US")` は `"us"` に適用されません。
+ルールの比較対象の値は完全に一致する必要があるため、リクエストで`"us"`が送信された場合、`required_if(country, "US")`は適用されません。
 
 <!-- Booleans and numbers are more forgiving. HTML forms send every value as text, so a checked checkbox arrives as `"on"` rather than `true`. Laravel accounts for this, so `required_if(enabled, true)` applies whether a JSON client sends `true` or a form sends `"on"`. In the same way, `required_if(count, 2)` matches both `2` and `"2"`. -->
 真偽値と数値は柔軟です。HTMLフォームはすべてテキストで送り、選択済みチェックボックスは `true` ではなく `"on"` になります。Laravelはそれを考慮するので、`required_if(enabled, true)` はJSONの `true` とフォームの `"on"` の両方に適用されます。同様に `required_if(count, 2)` は `2` と `"2"` に一致します。
@@ -1739,11 +1877,11 @@ pub struct StoreOrder {
 <!-- ## Nested objects -->
 ## Nested objects
 
-<!-- Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object, as in `{"shipping": {"city": "Chicago"}}`, and an HTML form names the address's fields with brackets, as in `<input name="shipping[city]">`. Laravel reads both into the same shape. -->
-購入時の配送先と請求先など、関連フィールドをオブジェクトに入れ子にすることがあります。JSONは `{"shipping": {"city": "Chicago"}}` のようなオブジェクト、HTMLは `<input name="shipping[city]">` のような角括弧の名前で送ります。Laravelは両方を同じ形に読み込みます。
+<!-- Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object (`{"shipping": {"city": "Chicago"}}`), and an HTML form names the address's fields with brackets (`<input name="shipping[city]">`). Laravel reads both into the same shape. -->
+リクエストでは、関連するフィールドをオブジェクト内にネストすることがあります。たとえば、購入手続きにおける配送先住所と請求先住所などです。JSONクライアントは各住所をオブジェクト（`{"shipping": {"city": "Chicago"}}`）として送信し、HTMLフォームは角括弧を使って住所のフィールドに名前を付けます（`<input name="shipping[city]">`）。Laravelはどちらも同じ形式に読み込みます。
 
-<!-- To validate a nested object, declare it as its own struct marked `#[laravel::input]`, such as an `Address` struct. A field of that type, such as `shipping: Address`, then checks the nested object with the `Address` struct's rules: -->
-入れ子オブジェクトは `Address` など `#[laravel::input]` 付きの独立した構造体で宣言します。`shipping: Address` は `Address` のルールで中のオブジェクトを検証します。
+<!-- To validate a nested object, declare it as its own struct marked `#[laravel::input]`, like an `Address` struct. A field of that type (`shipping: Address`) then checks the nested object with the `Address` struct's rules: -->
+ネストされたオブジェクトを検証するには、`Address`構造体のように、`#[laravel::input]`を付けた独立した構造体として宣言します。その型のフィールド（`shipping: Address`）は、`Address`構造体のルールを使ってネストされたオブジェクトを検証します。
 
 ```rust
 #[laravel::input]
@@ -1764,14 +1902,14 @@ pub struct Address {
 }
 ```
 
-<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address, such as to be billed at the shipping address. When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
-配送先の都市がないと `shipping.city` にエラーを返し、適切な入力欄の横に表示できます。`billing` は `Option` なので、配送先へ請求する場合などに省略できます。送信されれば同じ `Address` ルールで検査します。
+<!-- If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address (for example, to be billed at the shipping address). When the request does include a billing address, Laravel checks it with the same `Address` rules. -->
+配送先住所に市区町村がない場合、Laravelは`shipping.city`にエラーを報告するため、フォームで該当する入力欄の横にエラーを表示できます。`billing`フィールドは`Option`なので、顧客は請求先住所を省略できます（たとえば、配送先住所を請求先にする場合）。リクエストに請求先住所が含まれている場合、Laravelは同じ`Address`のルールで検証します。
 
-<!-- Only `StoreOrder` needs to say who may submit the form, such as with `#[validate(anyone)]`. The `Address` struct doesn't, because Laravel only checks it as part of an order. -->
-送信者の指定である `#[validate(anyone)]` などは `StoreOrder` だけに必要です。`Address` は注文の一部としてのみ検査するので不要です。
+<!-- Only `StoreOrder` needs to say who may submit the form (for example, with `#[validate(anyone)]`). The `Address` struct doesn't, because Laravel only checks it as part of an order. -->
+フォームを送信できるユーザーを指定する必要があるのは、`StoreOrder`だけです（たとえば、`#[validate(anyone)]`を使用します）。`Address`構造体では必要ありません。Laravelは注文の一部としてのみこの構造体を検証するためです。
 
 <!-- When you accept a nested object as a map instead of a struct, you may restrict its keys with `allowed_keys` and `required_keys`. For example, you might allow a contact's `name` and `email` while rejecting any other keys, and require that the `email` key is always present (even if its value is `null`): -->
-構造体の代わりにマップで受け取る場合、`allowed_keys` と `required_keys` でキーを制限できます。連絡先の `name` と `email` だけを許可し、ほかは拒否し、`email` は値が `null` でも必ず存在するよう要求できます。
+ネストされたオブジェクトを構造体ではなくマップとして受け取る場合、`allowed_keys`と`required_keys`でキーを制限できます。たとえば、連絡先の`name`と`email`を許可し、それ以外のキーを拒否するとともに、`email`キーが常に存在することを必須にできます（値が`null`であっても）。
 
 ```rust
 use std::collections::HashMap;
@@ -1798,8 +1936,8 @@ pub struct StorePost {
 }
 ```
 
-<!-- Laravel reports a value's errors under its key, such as `titles.fr`. -->
-Laravelは `titles.fr` などのキーの下に値のエラーを報告します。
+<!-- Laravel reports a value's errors under its key (for example, `titles.fr`). -->
+Laravelは、値のエラーをそのキー（たとえば、`titles.fr`）に報告します。
 
 <a name="validating-lists"></a>
 <!-- ## Validating lists -->
@@ -1828,17 +1966,27 @@ pub struct OrderItem {
 }
 ```
 
-<!-- Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list, such as `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets, as in `tags[]=rust` or `items[0][quantity]=2`, and JSON clients send arrays. -->
-`each(...)` 外のルールはリスト自体に適用され、`required` は空リストを拒否します。エラーは3番目の数量の `items.2.quantity`、4番目のタグの `tags.3` など、位置を含むドット記法で報告します。フォームは `tags[]=rust` や `items[0][quantity]=2` の角括弧、JSONは配列で送信します。
+<!-- Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list: `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets (`tags[]=rust` or `items[0][quantity]=2`), and JSON clients send arrays. -->
+`each(...)` の外側のルールはリスト自体に適用されるため、`required` は空のリストを拒否します。Laravel は、リスト内の項目の位置を含む「ドット」記法で項目のエラーを報告します。3 番目の項目の数量なら `items.2.quantity`、4 番目のタグなら `tags.3` となります。フォームは角括弧（`tags[]=rust` または `items[0][quantity]=2`）を使ってリストを送信し、JSON クライアントは配列を送信します。
 
-| 属性 | 通過するリスト |
+<!--
+| Attribute | Passes when the list |
 | --- | --- |
-| `min_items(1)` | 項目が1つ以上 |
-| `max_items(10)` | 項目が10個以下 |
-| `distinct` | 重複項目がない |
-| `contains("editor")` | 列挙した値をすべて含む |
-| `doesnt_contain("admin")` | 列挙した値をいずれも含まない |
-| `list` | キーが `0`、`1`、`2` の順 |
+| `min_items(1)` | Has at least 1 item |
+| `max_items(10)` | Has at most 10 items |
+| `distinct` | Has no duplicate items |
+| `contains("editor")` | Includes every one of the listed values |
+| `doesnt_contain("admin")` | Includes none of the listed values |
+| `list` | Has keys `0`, `1`, `2`, and so on, in order |
+-->
+| 属性 | リストが検証に合格する条件 |
+| --- | --- |
+| `min_items(1)` | 要素が 1 個以上ある |
+| `max_items(10)` | 要素数が 10 個以下である |
+| `distinct` | 重複する項目がない |
+| `contains("editor")` | 指定された値をすべて含む |
+| `doesnt_contain("admin")` | 指定された値をいずれも含まない |
+| `list` | キーが `0`、`1`、`2`、…の順に並んでいる |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
 `Option<Vec<T>>` は欠落リスト、`Vec<Option<T>>` は `null` 項目を受け付けます。
@@ -1862,8 +2010,8 @@ pub struct UpdateRoles {
 <!-- ## Custom messages and labels -->
 ## Custom messages and labels
 
-<!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." To show a different name in the messages, such as "email address" instead of "email", set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
-全組み込みルールには "The email field is required." のようにフィールド名を入れた英語メッセージがあります。"email" を "email address" にするなど表示名を変えるには `label` を指定します。メッセージの置換にはルールへ `.message(...)` を直接連結します。
+<!-- Every built-in rule has an English message with the field's name filled in, like "The email field is required." To show a different name in the messages ("email address" instead of "email", for example), set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
+すべての組み込みルールには、「emailフィールドは必須です。」のように、フィールド名が埋め込まれた英語のメッセージがあります。メッセージに別の名前を表示するには（たとえば「email」の代わりに「メールアドレス」）、フィールドの`label`を設定します。ルールのメッセージを置き換えるには、ルールに直接`.message(...)`をチェーンします。
 
 ```rust
 #[laravel::input]
@@ -1881,10 +2029,10 @@ pub struct StoreUser {
 これでメール未入力時は "Please enter your email address.", 不正時は "The email address field must be a valid email address." になります。ラベルはメッセージだけを変え、`errors` のキーは変えません。
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
-他のフィールドを示すメッセージもそのラベルを使います。`starts_on` が "arrival date"、`ends_on` が "departure date" なら、`ends_on` の `after(starts_on)` は "The departure date field must be a date after arrival date." で失敗します。
+ルールのメッセージで別のフィールドに言及する場合、そのフィールドのラベルも使用されます。たとえば、`starts_on`のラベルが「到着日」で、`ends_on`のラベルが「出発日」の場合、`ends_on`の`after(starts_on)`ルールに違反すると、「出発日フィールドには、到着日より後の日付を指定する必要があります。」というメッセージが表示されます。
 
-<!-- For a list, put rules that check the whole list, such as `distinct`, on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
-`distinct` など全体のルールはフィールドに、単一項目のルールは `each(...)` に置きます。どちらも独自メッセージを設定でき、`each(...)` へ `.label(...)` を連結すると項目名を指定できます。
+<!-- For a list, put rules that check the whole list (like `distinct`) on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
+リストの場合、リスト全体をチェックするルール（`distinct`など）はフィールドに指定します。個々の項目をチェックするルールは`each(...)`内に指定します。どちらの種類のルールにもカスタムメッセージを設定でき、`each(...)`に`.label(...)`をチェーンして項目に名前を付けることもできます。
 
 ```rust
 #[laravel::input]
@@ -1905,15 +2053,26 @@ pub struct StoreArticle {
 <!-- Messages may use these placeholders: -->
 メッセージでは次のプレースホルダーを使えます。
 
+<!--
+| Placeholder | Value |
+| --- | --- |
+| `:attribute` | The field's label. Without one, its name in words, so `last_name` reads "last name" |
+| `:Attribute`, `:ATTRIBUTE` | The label with its first letter capitalized, or in capitals |
+| `:min`, `:max`, `:digits` | The rule's limits or digit count |
+| `:other`, `:date` | The label of the field that a rule compares with |
+| `:value`, `:values` | The value or values that a rule compares with |
+| `:format` | The formats of `date_format` |
+| `:index`, `:position` | The list item's index, from 0, or its position, from 1 |
+-->
 | プレースホルダー | 値 |
 | --- | --- |
-| `:attribute` | フィールドのラベル。なければ名前を単語にし、`last_name` は "last name" |
-| `:Attribute`, `:ATTRIBUTE` | 先頭または全体を大文字にしたラベル |
-| `:min`, `:max`, `:digits` | ルールの制限値や桁数 |
-| `:other`, `:date` | 比較先フィールドのラベル |
-| `:value`, `:values` | 比較する1つまたは複数の値 |
+| `:attribute` | フィールドのラベル。ラベルがない場合は、フィールド名を単語に分けたもの。したがって、`last_name` は「last name」と表示されます |
+| `:Attribute`, `:ATTRIBUTE` | 先頭の文字を大文字にしたラベル、またはすべて大文字にしたラベル |
+| `:min`, `:max`, `:digits` | ルールの制限値または桁数 |
+| `:other`, `:date` | ルールが比較対象とするフィールドのラベル |
+| `:value`, `:values` | ルールが比較対象とする値（単一または複数） |
 | `:format` | `date_format` の形式 |
-| `:index`, `:position` | 0始まりのリスト項目インデックス、または1始まりの位置 |
+| `:index`, `:position` | 0 から始まるリスト項目のインデックス、または 1 から始まる位置 |
 
 <!-- A field's type checks its value too, even without a rule. For example, a `u32` field rejects `"two"`, and a `Uuid` field rejects text that isn't a UUID. To replace the message for that check, set `invalid` on the field (or chain `.invalid(...)` onto `each(...)` for list items): -->
 ルールがなくても型が値を検査します。`u32` は `"two"`、`Uuid` はUUIDでないテキストを拒否します。そのメッセージを変えるにはフィールドに `invalid` を指定し、リスト項目では `each(...)` に `.invalid(...)` を連結します。
@@ -1930,8 +2089,8 @@ pub struct StoreTickets {
 }
 ```
 
-<!-- The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare, such as `required` or `max_length`, keep their own messages. -->
-`invalid` は型に合わない値のメッセージだけを置き換えます。`required` や `max_length` など宣言したルールは自身のメッセージを保持します。
+<!-- The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare (`required`, `max_length`, and so on) keep their own messages. -->
+`invalid` メッセージは、フィールドの型に適合しない値に対するメッセージのみを置き換えます。宣言したルール（`required`、`max_length` など）に違反した場合は、それぞれ固有のメッセージが維持されます。
 
 <a name="custom-rules"></a>
 <!-- ## Custom rules -->
@@ -1961,25 +2120,25 @@ pub struct StoreArticle {
 }
 ```
 
-<!-- A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code, such as in a [`rules` function](#adding-rules-from-the-request), wrap it with `Rule::custom(Slug)`. -->
-カスタムルールは `Slug`、`my_package::Slug`、`Slug::new().max_length(50)` などのRust式です。[`rules` function](#adding-rules-from-the-request) などコードで追加するときは `Rule::custom(Slug)` で包みます。
+<!-- A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code (for example, in a [`rules` function](#adding-rules-from-the-request)), wrap it with `Rule::custom(Slug)`. -->
+カスタムルールには、`Slug`、`my_package::Slug`、`Slug::new().max_length(50)` など、任意の Rust 式を使用できます。コード内（たとえば [`rules` function](#adding-rules-from-the-request) 内）で追加するには、`Rule::custom(Slug)` でラップします。
 
 <!-- `Field` gives the rule what it needs to check: -->
-`Field` はルールに必要な検査情報を渡します。
+`Field` は、チェックに必要な情報をルールに提供します。
 
 <!--
 - `value` is the submitted `InputValue`, or `None` when the field is missing. It holds text, numbers, booleans, arrays, objects, and uploaded files alike, so a custom rule may inspect a file with `value.as_file()` or read text with `value.as_str()`.
-- `name` is the field's path, such as `items.7.slug`.
-- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object, as in `get("shipping.country")`.
-- `input` is the whole request's input, for reading a field outside the current object, such as a top-level field from inside a list entry.
+- `name` is the field's path (`items.7.slug`, for example).
+- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object (`get("shipping.country")`).
+- `input` is the whole request's input, for reading a field outside the current object, like a top-level field from inside a list entry.
 -->
-- `value` は送信された `InputValue`、欠落時は `None` です。テキスト、数値、真偽値、配列、オブジェクト、アップロードファイルを保持するので、`value.as_file()` でファイルを検査し、`value.as_str()` でテキストを読めます。
-- `name` は `items.7.slug` などのフィールドパスです。
-- `get("other")` は同じ構造体の別フィールドを読み、未送信なら `None` です。住所一覧やマップの `get("country")` は同じ住所の国を読みます。入れ子には `get("shipping.country")` のドット記法を使います。
-- `input` はリクエスト全体の入力で、リスト項目内から最上位フィールドを読むなど現在のオブジェクト外を参照します。
+- `value` は送信された `InputValue` で、フィールドが存在しない場合は `None` です。テキスト、数値、ブール値、配列、オブジェクト、アップロードされたファイルをいずれも保持するため、カスタムルールでは `value.as_file()` でファイルを調べたり、`value.as_str()` でテキストを読み取ったりできます。
+- `name` はフィールドのパスです（たとえば `items.7.slug`）。
+- `get("other")` は同じ構造体の別のフィールドを読み取り、リクエストでそのフィールドが送信されなかった場合は `None` を返します。住所のリストやマップでは、`get("country")` は同じ住所の国を読み取ります。ネストされたオブジェクト内にアクセスするには、「ドット」記法を使用します（`get("shipping.country")`）。
+- `input` はリクエスト全体の入力で、リストの要素内からトップレベルのフィールドを読み取るなど、現在のオブジェクトの外にあるフィールドを読み取るために使用します。
 
-<!-- Both `get` and `input` name fields as the request sends them, such as `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`, and return `InputValue` values. For example, this rule reads the country of the address it checks: -->
-`get` と `input` は `#[serde(rename_all = "camelCase")]` の `"shippingCountry"` など送信時の名前を使い、`InputValue` を返します。次のルールは対象住所の国を読みます。
+<!-- Both `get` and `input` name fields as the request sends them (for example, `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`), and return `InputValue` values. For example, this rule reads the country of the address it checks: -->
+`get` と `input` はどちらも、リクエストで送信される名前でフィールドを指定し（たとえば、`#[serde(rename_all = "camelCase")]` を持つ構造体では `"shippingCountry"`）、`InputValue` の値を返します。たとえば、次のルールはチェック対象の住所の国を読み取ります。
 
 ```rust
 impl ValidationRule for PostalCode {
@@ -1996,11 +2155,18 @@ impl ValidationRule for PostalCode {
 <!-- Return `Ok(())` to accept the value, or `Err(field.reject(message))` to reject it. Laravel fills in these placeholders in your rule's message: -->
 許可するには `Ok(())`、拒否するには `Err(field.reject(message))` を返します。Laravelはメッセージ内の次のプレースホルダーを埋めます。
 
+<!--
+| Placeholder | Value |
+| --- | --- |
+| `:attribute` | The field's label, or its name in words, so `postal_code` reads "postal code" |
+| `:Attribute`, `:ATTRIBUTE` | The same name with its first letter capitalized, or in capitals |
+| `:index`, `:position` | For an item in a list, its index from 0, or its position from 1 |
+-->
 | プレースホルダー | 値 |
 | --- | --- |
-| `:attribute` | フィールドラベル、または単語にした名前。`postal_code` は "postal code" |
-| `:Attribute`, `:ATTRIBUTE` | 同じ名前の先頭または全体を大文字にしたもの |
-| `:index`, `:position` | リスト項目の0始まりのインデックス、または1始まりの位置 |
+| `:attribute` | フィールドのラベル、またはフィールド名を単語で表したもの。たとえば、`postal_code` は「postal code」となります |
+| `:Attribute`, `:ATTRIBUTE` | 同じ名前の先頭の文字を大文字にしたもの、またはすべて大文字にしたもの |
+| `:index`, `:position` | リスト内の項目の場合、0から始まるインデックス、または1から始まる位置 |
 
 <!-- To add placeholders of your own, build a `Message` and give each placeholder a value with `with`. For example, the `PostalCode` rule might name the country whose format the postal code doesn't match: -->
 独自のプレースホルダーには `Message` を作り、`with` で値を設定します。`PostalCode` は郵便番号の形式が合わない国を示せます。
@@ -2068,8 +2234,8 @@ pub struct Register {
 }
 ```
 
-<!-- Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, such as a database outage, stops validation and reaches your error handler, rather than showing up as a field error. -->
-軽いルールを先に置き `bail` を付けると、すでに不正な入力でクエリを実行せずに済みます。データベース停止など `?` のエラーはバリデーションを止め、フィールドエラーではなくエラーハンドラーに届きます。
+<!-- Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, like a database outage, stops validation and reaches your error handler, rather than showing up as a field error. -->
+処理コストの低いルールを先に配置し、`bail`を追加することで、すでに無効な入力がクエリに到達しないようにします。データベースの停止など、`?`で返されるエラーは、フィールドエラーとして表示されるのではなく、バリデーションを停止してエラーハンドラーに渡されます。
 
 <a name="testing"></a>
 <!-- ## Testing -->

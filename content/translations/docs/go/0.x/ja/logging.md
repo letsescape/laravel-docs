@@ -41,16 +41,26 @@ LOG_LEVEL=info
 ```
 
 <!-- Laravel reads these environment variables when configuring logging: -->
-Laravel はロギングを設定するとき、次の環境変数を読み取ります：
+Laravel は、ログを設定する際に次の環境変数を読み取ります。
 
+<!--
+| Variable | What it sets | Default |
+| --- | --- | --- |
+| `LOG_LEVEL` | The [level](#log-levels) of messages to write, with optional per-package overrides like `info,sms=debug` | `info` |
+| `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | A [channel's own format](#channel-levels-and-formats) | `LOG_FORMAT` |
+| `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
+-->
 | 変数 | 設定内容 | デフォルト |
 | --- | --- | --- |
-| `LOG_LEVEL` | 書き込むメッセージの [level](#log-levels)。必要に応じて `info,sms=debug` のようにパッケージ別に上書き | `info` |
-| `LOG_FORMAT` | [format](#formats)：`text` または `json` | `text` |
-| `LOG_CHANNEL` | `stderr,daily` などの書き込み先 [channels](#channels) | `stderr` |
-| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) の設定 | `LOG_LEVEL` |
-| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | [channel's own format](#channel-levels-and-formats) の設定 | `LOG_FORMAT` |
-| `LOG_DAILY_DAYS` | `daily` チャネルがファイルを保持する日数。`0` ならすべて保持 | `14` |
+| `LOG_LEVEL` | 書き込むメッセージの[level](#log-levels)。`info,sms=debug`のようにパッケージごとのオーバーライドを任意で指定可能 | `info` |
+| `LOG_FORMAT` | [format](#formats): `text` または `json` | `text` |
+| `LOG_CHANNEL` | 書き込み先の[channels](#channels)（例：`stderr,daily`） | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | [channel's own format](#channel-levels-and-formats) | `LOG_FORMAT` |
+| `LOG_DAILY_DAYS` | `daily` チャンネルがファイルを保持する日数。すべて保持する場合は `0` | `14` |
 
 <a name="log-levels"></a>
 <!-- ### Log levels -->
@@ -105,16 +115,23 @@ LOG_FORMAT=json
 ### Channels
 
 <!-- Channels control where Laravel writes your logs: -->
-チャネルは Laravel がログを書き込む場所を決定します：
+チャンネルは、Laravel がログを書き込む場所を制御します。
 
-| チャネル | 書き込み先 |
+<!--
+| Channel | Destination |
 | --- | --- |
-| `stderr` | プロセスマネージャーやコンテナがログを収集する標準エラー出力。デフォルトです。 |
+| `stderr` | Standard error, where process managers and containers collect logs. The default. |
+| `stdout` | Standard output. |
+| `daily` | A file for each day in `storage/logs` (like `laravel-2026-11-12.log`). |
+-->
+| チャンネル | 出力先 |
+| --- | --- |
+| `stderr` | プロセスマネージャーやコンテナがログを収集する標準エラー出力。デフォルト。 |
 | `stdout` | 標準出力。 |
-| `daily` | `laravel-2026-11-12.log` のような、`storage/logs` 内の日別ファイル。 |
+| `daily` | `storage/logs` 内の日ごとのファイル（`laravel-2026-11-12.log` など）。 |
 
 <!-- To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`. -->
-複数のチャネルに同時に書き込むには、`LOG_CHANNEL` でチャネル名をカンマで区切ります。
+複数のチャンネルに同時に書き込むには、`LOG_CHANNEL`でチャンネル名をカンマで区切ります。
 
 <a name="channel-levels-and-formats"></a>
 <!-- ### Channel levels and formats -->
@@ -155,8 +172,8 @@ slog.WarnContext(ctx, "The mail provider is slow.")
 slog.ErrorContext(ctx, "The welcome email couldn't be sent.")
 ```
 
-<!-- Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context, such as with `slog.Info`, doesn't carry it, so always use the functions whose names end in `Context`. -->
-ハンドラーではリクエスト `r` をコンテキストとして渡し、それ以外ではコードが受け取った `ctx` を渡してください。各メッセージにアクティブなリクエスト、コマンド、ジョブの [context](#request-context) が自動的に含まれるため、リクエスト ID を手動で記録する必要はありません。`slog.Info` のようにコンテキストなしで記録したメッセージには含まれないため、常に名前が `Context` で終わる関数を使用してください。
+<!-- Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context (with `slog.Info`, for example) doesn't carry it, so always use the functions whose names end in `Context`. -->
+ハンドラではリクエスト`r`をコンテキストとして渡し、それ以外の場所ではコードが受け取る`ctx`を渡します。各メッセージには、実行中のリクエスト、コマンド、またはジョブの[context](#request-context)が自動的に含まれるため、リクエストIDを手動でログに記録する必要はありません。コンテキストなしで（たとえば`slog.Info`で）記録されたメッセージにはこれが含まれないため、名前が`Context`で終わる関数を常に使用してください。
 
 <a name="structured-fields"></a>
 <!-- ### Structured fields -->
@@ -202,8 +219,8 @@ func Store(r *web.Request) *web.Response {
 time=2026-11-10T03:53:15.478Z level=INFO msg="Order placed." order=1042 total=4999 request_id=ab42b08da41e7b2ddd21a1bf552b06d7
 ```
 
-<!-- To nest several fields that belong together under one key, such as a customer's ID and email address, use `slog.Group`. In `text` format, the group's name prefixes each of its keys, as in `customer.id=7`: -->
-顧客の ID とメールアドレスなど、関連する複数のフィールドを一つのキーの下に入れ子にするには、`slog.Group` を使用します。`text` 形式では `customer.id=7` のように、各キーの前にグループ名が付きます：
+<!-- To nest several fields that belong together under one key (like a customer's ID and email address), use `slog.Group`. In `text` format, the group's name prefixes each of its keys (`customer.id=7`): -->
+関連する複数のフィールド（顧客のIDとメールアドレスなど）を1つのキーの下にネストするには、`slog.Group`を使用します。`text`形式では、グループ内の各キーにグループ名が接頭辞として付加されます（`customer.id=7`）。
 
 ```go
 slog.InfoContext(r, "Order placed.",
@@ -239,8 +256,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- In code that receives only a context, such as a service your handler calls, use `web.RequestID(ctx)` instead. -->
-ハンドラーから呼び出すサービスなど、コンテキストだけを受け取るコードでは、代わりに `web.RequestID(ctx)` を使用します。
+<!-- In code that receives only a context, like a service your handler calls, use `web.RequestID(ctx)` instead. -->
+ハンドラが呼び出すサービスなど、コンテキストのみを受け取るコードでは、代わりに`web.RequestID(ctx)`を使用します。
 
 <a name="command-context"></a>
 <!-- ### Commands, jobs, and scheduled tasks -->
@@ -260,8 +277,8 @@ time=2026-11-10T04:00:00.112Z level=INFO msg="Generating the monthly report." co
 <!-- ### Adding context -->
 ### Adding context
 
-<!-- Sometimes every log line written during a request should include shared information, such as the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it: -->
-マルチテナントアプリケーションの現在のテナントなど、リクエスト中のすべてのログ行に共通情報を含めるべき場合があります。Laravel の `log` パッケージの `log.With` でリクエストのコンテキストに追加した値は、その後にそのコンテキストで記録するすべての行に自動的に付与されます。追加する場所としては [middleware](middleware.md) が適しています：
+<!-- Sometimes every log line written during a request should include shared information, like the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it: -->
+マルチテナントアプリケーションの現在のテナントなど、リクエスト中に書き込まれるすべてのログ行に共通の情報を含めたい場合があります。Laravelの`log`パッケージにある`log.With`を使ってリクエストのコンテキストに追加した値は、その後、そのコンテキストで記録されるすべてのログ行に自動的に付加されます。これを追加する場所としては[middleware](middleware.md)が適しています。
 
 ```go
 package middleware
@@ -302,11 +319,11 @@ time=2026-11-10T03:53:15.478Z level=ERROR msg="charge declined" method=POST path
 time=2026-11-10T03:54:02.031Z level=ERROR msg="panic: runtime error: index out of range [3] with length 3" method=GET path=/reports location=/srv/app/handlers/reports/reports.go:27 type=*web.PanicError stack="goroutine 34 [running]:\n…" request_id=0b7e2d4c9a1f4e6b8d3c5a7f9e1b2d4c
 ```
 
-<!-- The error handler only logs `5xx` failures. Client errors such as a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors). -->
-エラーハンドラーが記録するのは `5xx` の失敗だけです。`404` やバリデーションの失敗などのクライアントエラーは想定内の結果であり、`error` 行を生成しません。特定のサーバーエラーもログから除外するには、[ignore it](errors.md#ignoring-errors) を適用してください。
+<!-- The error handler only logs `5xx` failures. Client errors like a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors). -->
+エラーハンドラは`5xx`の失敗のみをログに記録します。`404`やバリデーションの失敗などのクライアントエラーは想定内の結果であり、`error`のログ行は生成されません。特定のサーバーエラーもログから除外するには、[ignore it](errors.md#ignoring-errors)。
 
 <!-- When you handle an error and carry on, report it rather than logging it yourself. Call [`r.Report`](errors.md#reporting-and-carrying-on) in a handler, or `laravel.Report(ctx, err)` in other code, and Laravel logs the error and passes it to your error tracker. -->
-エラーを処理して続行する場合は、自分でログを記録するのではなく報告してください。ハンドラーでは [`r.Report`](errors.md#reporting-and-carrying-on)、それ以外では `laravel.Report(ctx, err)` を呼び出すと、Laravel がエラーを記録し、エラートラッカーへ渡します。
+エラーを処理して続行する場合は、自分でログに記録するのではなく、報告してください。ハンドラでは[`r.Report`](errors.md#reporting-and-carrying-on)を、それ以外のコードでは`laravel.Report(ctx, err)`を呼び出すと、Laravelがエラーをログに記録し、エラートラッカーに渡します。
 
 <a name="framework-log-lines"></a>
 <!-- ## Framework log lines -->
@@ -319,18 +336,33 @@ Laravel は自身の動作も記録します。これらの行の大部分は `d
 LOG_LEVEL=debug
 ```
 
-| メッセージ | レベル | 記録内容 |
+<!--
+| Message | Level | What it logs |
 | --- | --- | --- |
-| `GET /users/7 200` などのメソッド、パス、ステータス | ローカルでは `info`、それ以外では `debug` | `status` と `duration_ms` を含む各完了リクエスト。[health route](routing.md#the-health-route) へのリクエストは常に `debug` で記録。 |
-| `command finished` | `debug` | `exit_code` と `duration_ms` を含む各完了 [console command](console.md) |
-| ジョブまたはタスクのエラー | `error` | `attempt` を含む [queued job](queues.md) の各失敗試行と、各失敗 [scheduled task](scheduling.md) |
-| `a workflow step failed and will be tried again` | `warning` | `workflow`、`workflow_run`、`step`、`attempt`、`error` を含む、再試行予定の [workflow](workflows.md) ステップの各失敗試行 |
-| `GET https://api.example.com/rates 200` などのメソッド、URL、ステータス | `debug` | `status` または `error`、および `duration_ms` を含む各完了 [outgoing request](http-client.md#logging) |
-| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging) が読み取り、書き込み、削除する各キー |
-| `mail sent` | `debug` | `mailer`、`id`、`mailable` を含む、[mailer](mail.md#tracing-and-logging) が送信した各メール |
-| `SMS sent` | `debug` | `sender` と `id` を含む、[SMS](sms.md) センダーが送信した各テキストメッセージ |
-| `Slack message posted` | `debug` | `route` を含む、投稿された各 [Slack](slack.md) メッセージ |
-| `process finished` | `debug` | `program`、`exit_code`、`duration_ms` を含む、アプリケーションが実行する各 [process](processes.md) |
+| The method, path, and status (for example, `GET /users/7 200`) | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms`. Requests to the [health route](routing.md#the-health-route) always log at `debug`. |
+| `command finished` | `debug` | Each completed [console command](console.md), including `exit_code` and `duration_ms` |
+| The job's or task's error | `error` | Each failed attempt of a [queued job](queues.md), including `attempt`, and each failed [scheduled task](scheduling.md) |
+| `a workflow step failed and will be tried again` | `warning` | Each failed [workflow](workflows.md) step attempt that will be retried, including `workflow`, `workflow_run`, `step`, `attempt`, and `error` |
+| The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
+| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
+| `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
+| `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
+| `Slack message posted` | `debug` | Each [Slack](slack.md) message posted, including `route` |
+| `process finished` | `debug` | Each [process](processes.md) your application runs, including `program`, `exit_code`, and `duration_ms` |
+| `query` | `debug` | Each [database](database.md#logging-queries) statement, including `sql` and `duration_ms` |
+-->
+| メッセージ | レベル | 記録する内容 |
+| --- | --- | --- |
+| メソッド、パス、ステータス（例：`GET /users/7 200`） | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト（`status`と`duration_ms`を含む）。[health route](routing.md#the-health-route)へのリクエストは常に`debug`でログに記録されます。 |
+| `command finished` | `debug` | 完了した各[console command](console.md)（`exit_code`と`duration_ms`を含む） |
+| ジョブまたはタスクのエラー | `error` | `attempt`を含む[queued job](queues.md)の各失敗試行、および失敗した各[scheduled task](scheduling.md) |
+| `a workflow step failed and will be tried again` | `warning` | 再試行される、失敗した各 [workflow](workflows.md) ステップの試行。`workflow`、`workflow_run`、`step`、`attempt`、`error` を含む |
+| メソッド、URL、ステータス（例：`GET https://api.example.com/rates 200`） | `debug` | 完了した各[outgoing request](http-client.md#logging)。`status`または`error`、および`duration_ms`を含む |
+| `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | [cache](cache.md#logging) が読み取り、書き込み、または削除する各キー |
+| `mail sent` | `debug` | [mailer](mail.md#tracing-and-logging) によって送信された各メール。`mailer`、`id`、`mailable` を含む |
+| `SMS sent` | `debug` | [SMS](sms.md) 送信者が送信した各テキストメッセージ（`sender` と `id` を含む） |
+| `Slack message posted` | `debug` | 投稿された各[Slack](slack.md)メッセージ（`route`を含む） |
+| `process finished` | `debug` | アプリケーションが実行する各[process](processes.md)（`program`、`exit_code`、`duration_ms`を含む） |
 | `query` | `debug` | `sql` と `duration_ms` を含む各 [database](database.md#logging-queries) 文 |
 
 <!-- While you develop, with `APP_ENV=local` and the `text` format, Laravel shortens the request lines on standard error and standard output to the method, status, path, and duration. The daily files keep every field: -->
@@ -426,11 +458,11 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 }
 ```
 
-<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty, as in development and tests, Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
-Sentry は `services.New` ではなく `LogHandler` で初期化してください。Laravel はサービスより先にロガーを構築し、Sentry のハンドラーは作成時点で存在するクライアントを通じて送信します。関数は `.env` ファイルの値を受け取るため、`SENTRY_DSN` はそこから読み取られます。開発環境やテストのように `SENTRY_DSN` が空の場合、Sentry は何も送信しません。無効な `SENTRY_DSN` はアプリケーションの起動を停止させます。
+<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
+Sentry は `services.New` ではなく `LogHandler` で初期化してください。Laravel はサービスより先にロガーを構築し、Sentry のハンドラーは、そのハンドラーが作成された時点で存在するクライアントを通じて送信します。この関数は `.env` ファイルの値を受け取るため、`SENTRY_DSN` はそこから読み取られます。`SENTRY_DSN` が空の場合（たとえば開発時やテスト時）、Sentry は何も送信せず、`SENTRY_DSN` が無効な場合はアプリケーションが起動しなくなります。
 
 <!-- Because the error handler logs every server failure at the `error` level, failures arrive in Sentry as log lines alongside errors you log yourself. Wrapping Sentry's handler with `web.LogHandler` gives each line the request ID, the job or task, and the [values you added to the request context](#adding-context). -->
-エラーハンドラーはすべてのサーバーエラーを `error` レベルで記録するため、エラーは自分で記録したエラーとともにログ行として Sentry に届きます。Sentry のハンドラーを `web.LogHandler` でラップすると、各行にリクエスト ID、ジョブまたはタスク、および [values you added to the request context](#adding-context) が付与されます。
+エラーハンドラーはすべてのサーバー障害を `error` レベルでログに記録するため、障害は、自分でログに記録したエラーとともにログ行として Sentry に届きます。Sentry のハンドラーを `web.LogHandler` でラップすると、各行にリクエスト ID、ジョブまたはタスク、および [values you added to the request context](#adding-context) が付与されます。
 
 <!-- To also open a Sentry issue with a stack for each server error, send the error from your [report hook](errors.md#reporting-errors). Laravel calls the hook with each server error that a request, `r.Report`, or `laravel.Report` reports, and with the error that fails a command, a queued job, or a scheduled task. This hook tags the error with the request's ID and the values you added to the request's context: -->
 サーバーエラーごとにスタック付きの Sentry イシューも作成するには、[report hook](errors.md#reporting-errors) からエラーを送信します。Laravel はリクエスト、`r.Report`、`laravel.Report` が報告した各サーバーエラーと、コマンド、キュージョブ、スケジュールタスクを失敗させたエラーを渡してこのフックを呼び出します。このフックは、リクエスト ID とリクエストコンテキストに追加した値をエラーにタグ付けします：

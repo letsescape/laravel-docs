@@ -81,15 +81,15 @@ func Store(r *web.Request) *web.Response {
 
 Each handler reads only what it needs from the request:
 
-- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route), such as post 42 for `/posts/42`. If no post has that ID, `model.FromRoute` returns an error, and `web.Fail` responds with a `404` page.
+- `Show` finds the [post that the route's path names](models.md#finding-a-model-from-a-route) (like post 42 for `/posts/42`). If no post has that ID, `model.FromRoute` returns an error, and `web.Fail` responds with a `404` page.
 - `Store` [validates](validation.md) the form's input into a `NewPost`. If the input is invalid, `web.Fail` sends the user back to the form with the errors. Otherwise, `Store` creates the post and redirects to the new post's page.
 
-When a handler gets an error back, such as from a failed database query, it returns `web.Fail(err)`. Laravel [renders](errors.md) the error as a response, such as an error page, and reports it when it's a server error. If a handler needs to answer with a status of its own, such as a `403` for a user who may not see a post, it returns `web.Abort(http.StatusForbidden)`. To learn more, check out the error handling guide's section on [HTTP errors](errors.md#http-errors).
+When a handler gets an error back (from a failed database query, for example), it returns `web.Fail(err)`. Laravel [renders](errors.md) the error as a response (like an error page) and reports it when it's a server error. If a handler needs to answer with a status of its own, like a `403` for a user who may not see a post, it returns `web.Abort(http.StatusForbidden)`. To learn more, check out the error handling guide's section on [HTTP errors](errors.md#http-errors).
 
 <a name="handlers-and-routes"></a>
 ### Handlers and routes
 
-Once you've written a handler, point a route at it in a route file, such as `routes/web.go`. When a request matches the route's path, Laravel reads the request's body and calls the handler:
+Once you've written a handler, point a route at it in a route file like `routes/web.go`. When a request matches the route's path, Laravel reads the request's body and calls the handler:
 
 ```go
 package routes
@@ -108,9 +108,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", "post", &post)` returns the post's URL, such as `http://example.com/posts/42`. To learn more, check out the routing guide's section on [named routes](routing.md#named-routes).
+A route's name lets the rest of your application link to it without repeating its path. For example, `urls.Route(r, "posts.show", "post", &post)` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [named routes](routing.md#named-routes).
 
-Some handlers should only run for certain users, such as a handler that creates posts, which only logged-in users should reach. To check the request before the handler runs, attach a [middleware](middleware.md#assigning-middleware-to-routes) to the handler's route. For example, `auth.Authenticate` redirects guests to your login page:
+Some handlers should only run for certain users, like a handler that creates posts and should only be reachable when logged in. To check the request before the handler runs, attach a [middleware](middleware.md#assigning-middleware-to-routes) to the handler's route. For example, `auth.Authenticate` redirects guests to your login page:
 
 ```go
 import "go.laravel.com/auth"
@@ -123,7 +123,7 @@ Many packages hold the same set of handlers: `Index`, `Create`, `Store`, `Show`,
 <a name="reading-the-request"></a>
 ## Reading the request
 
-Every handler has the same signature, `func(r *web.Request) *web.Response`, and reads what it needs from `r`. The request embeds Go's `*http.Request`, so `r.Header`, `r.URL`, and `r.PathValue` are the standard ones you already know. The request is also a [context](context.md), so pass `r` to anything that waits, such as a database query. Then the query stops [when the request ends](context.md#when-a-request-ends), such as when the visitor closes the page.
+Every handler has the same signature, `func(r *web.Request) *web.Response`, and reads what it needs from `r`. The request embeds Go's `*http.Request`, so `r.Header`, `r.URL`, and `r.PathValue` are the standard ones you already know. The request is also a [context](context.md), so pass `r` to anything that waits, like a database query. Then the query stops [when the request ends](context.md#when-a-request-ends), for example when the visitor closes the page.
 
 These are the calls handlers make most often:
 
@@ -178,7 +178,7 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-Because the request embeds `*http.Request`, you may also call its standard methods, such as `r.FormValue`. However, prefer `r.Validate` and the input methods above to `r.FormValue` and to decoding `r.Body` yourself. The standard methods return an empty value or an error your handler must turn into a response, so a user with invalid input never sees what went wrong. With `r.Validate`, a form gets its errors back after a redirect, and a JSON client gets them as JSON.
+Because the request embeds `*http.Request`, you may also call its standard methods like `r.FormValue`. However, prefer `r.Validate` and the input methods above to `r.FormValue` and to decoding `r.Body` yourself. The standard methods return an empty value or an error your handler must turn into a response, so a user with invalid input never sees what went wrong. With `r.Validate`, a form gets its errors back after a redirect, and a JSON client gets them as JSON.
 
 <a name="handlers-with-dependencies"></a>
 ## Handlers with dependencies
@@ -204,11 +204,11 @@ func Index(r *web.Request) *web.Response {
 }
 ```
 
-Middleware call `services.From(r)` too, on the request they receive. Functions below your handlers take a `ctx context.Context` and call `services.From(ctx)`, so they work from a job or a command too. A package's services come from the package instead, such as `inspire.From(r)`. To learn more, check out the packages guide's section on [services](packages.md#services).
+Middleware call `services.From(r)` too, on the request they receive. Functions below your handlers take a `ctx context.Context` and call `services.From(ctx)`, so they work from a job or a command too. A package's services come from the package instead (`inspire.From(r)`, for example). To learn more, check out the packages guide's section on [services](packages.md#services).
 
-In a test, you may replace one service with a fake, such as a billing client that never charges a card. Each application your tests build has its own services, so you have nothing to swap back afterward. To learn how, check out the testing guide's section on [replacing dependencies](testing.md#replacing-dependencies).
+In a test, you may replace one service with a fake, like a billing client that never charges a card. Each application your tests build has its own services, so you have nothing to swap back afterward. To learn how, check out the testing guide's section on [replacing dependencies](testing.md#replacing-dependencies).
 
-A value that belongs to a single request, such as the logged-in user, isn't a service. The request's context carries it instead. If you'd like a middleware to add a value of your own, such as the team that a subdomain names, check out the context guide's section on [adding values of your own](context.md#adding-values-of-your-own).
+A value that belongs to a single request (like the logged-in user) isn't a service. The request's context carries it instead. If you'd like a middleware to add a value of your own, such as the team that a subdomain names, check out the context guide's section on [adding values of your own](context.md#adding-values-of-your-own).
 
 <a name="standard-handlers"></a>
 ## Standard handlers

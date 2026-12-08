@@ -20,23 +20,23 @@
 ## Introduction
 
 <!-- When a customer pays an invoice, you might email them, send a text message, and post the payment to their team's Slack channel. A notification describes that event once and builds a message for each channel, and Laravel delivers those messages to every user or team you specify. -->
-顧客が請求書を支払った際に、メールや SMS を送り、チームの Slack チャネルへ支払いを投稿することがあります。通知はそのイベントを一度定義してチャネルごとのメッセージを作成し、Laravel が指定したすべてのユーザーやチームに配信します。
+顧客が請求書の支払いを済ませたとき、メールやテキストメッセージを送り、顧客のチームの Slack チャンネルに支払いについて投稿することがあります。通知では、そのイベントを一度定義し、チャンネルごとにメッセージを作成します。Laravel は、それらのメッセージを指定したすべてのユーザーやチームに配信します。
 
-<!-- Laravel delivers notifications over email, SMS, Slack, and [custom package channels](#package-channels) such as Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md), inheriting the configuration and queues from those guides, so configure each channel you plan to use first. -->
-Laravel はメール、SMS、Slack、Discord などの [custom package channels](#package-channels) で通知を配信します。メールは [mail](mail.md)、テキストメッセージは [SMS](sms.md) を使い、それぞれのガイドの設定とキューを引き継ぐため、使用するチャネルを先に設定してください。
+<!-- Laravel delivers notifications over email, SMS, Slack, and [custom package channels](#package-channels) like Discord. Email uses [mail](mail.md) and text messages use [SMS](sms.md), inheriting the configuration and queues from those guides, so configure each channel you plan to use first. -->
+Laravel は、メール、SMS、Slack、および Discord などの [custom package channels](#package-channels) を通じて通知を配信します。メールには [mail](mail.md)、テキストメッセージには [SMS](sms.md) を使用し、それぞれのガイドの設定とキューを引き継ぐため、使用する各チャンネルを先に設定してください。
 
-<!-- Keep notifications short and informational. To send one email with its own layout and attachments, such as an order receipt, send a [mailable](mail.md) directly. -->
-通知は短く、情報を伝える内容にしてください。注文の領収書など、独自のレイアウトと添付ファイルを持つメールを一通送る場合は、[mailable](mail.md) を直接送信します。
+<!-- Keep notifications short and informational. To send one email with its own layout and attachments (for example, an order receipt), send a [mailable](mail.md) directly. -->
+通知は短く、情報を伝える内容にしてください。独自のレイアウトや添付ファイルを持つメール（注文の領収書など）を1通送る場合は、[mailable](mail.md) を直接送信してください。
 
 <a name="writing-notifications"></a>
 <!-- ## Writing notifications -->
 ## Writing notifications
 
-<!-- Each notification is a struct holding the data its messages need, paired with an `impl` block annotated with `#[notification]`. Define a `mail`, `sms`, or `slack` method for each channel the notification supports, typically in a module such as `src/notifications.rs`. -->
-各通知は、メッセージに必要なデータを持つ構造体と `#[notification]` を付けた `impl` ブロックの組み合わせです。通常は `src/notifications.rs` などのモジュールで、対応するチャネルごとに `mail`、`sms`、`slack` メソッドを定義します。
+<!-- Each notification is a struct holding the data its messages need, paired with an `impl` block annotated with `#[notification]`. Define a `mail`, `sms`, or `slack` method for each channel the notification supports, typically in a module like `src/notifications.rs`. -->
+各通知は、メッセージに必要なデータを保持する構造体と、`#[notification]` アノテーションを付けた `impl` ブロックの組み合わせです。通知が対応するチャンネルごとに、`mail`、`sms`、または `slack` メソッドを定義します。通常は `src/notifications.rs` のようなモジュールに定義します。
 
 <!-- For example, suppose your application has an `Invoice` [model](models.md) and an `InvoicePaidEmail` [mailable](#mail-messages). This notification alerts a user when their invoice is paid: -->
-例えば、アプリケーションに `Invoice` [model](models.md) と `InvoicePaidEmail` [mailable](#mail-messages) があるとします。次の通知は、請求書が支払われたことをユーザーに知らせます。
+たとえば、アプリケーションに `Invoice` [model](models.md) と `InvoicePaidEmail` [mailable](#mail-messages) があるとします。この通知は、請求書の支払いが完了したときにユーザーに知らせます。
 
 ```rust
 use laravel::mail::Mailable;
@@ -61,13 +61,13 @@ impl InvoicePaid {
 ```
 
 <!-- Each method's second argument is the notifiable that receives the message, here a `&User`. Every method in one `impl` takes the same notifiable type. To send the notification to teams too, write a second `#[notification]` impl whose methods take `&Team`, as the [Slack example](#slack-messages) does. -->
-各メソッドの第 2 引数は、メッセージを受け取る通知先で、ここでは `&User` です。一つの `impl` 内のすべてのメソッドは同じ通知先の型を受け取ります。チームにも通知するには、[Slack example](#slack-messages) のように `&Team` を受け取るメソッドを持つ別の `#[notification]` 実装を作成します。
+各メソッドの第2引数は、メッセージを受け取る通知先で、ここでは `&User` です。1つの `impl` 内のすべてのメソッドは、同じ通知先の型を受け取ります。チームにも通知を送信するには、[Slack example](#slack-messages) と同様に、メソッドが `&Team` を受け取る2つ目の `#[notification]` impl を記述してください。
 
-<!-- Channel methods are synchronous, so load any related models or data you need before sending the notification. Because Laravel calls these methods in the handler or job that dispatches the notification, route URLs, configuration, and [context values](context.md) are available directly. If a channel method can fail (such as when generating a route URL), return a `laravel::Result` instead; any error aborts the send before any messages are delivered. -->
-チャネルメソッドは同期処理なので、必要な関連モデルやデータは通知の送信前に読み込んでください。Laravel は通知を送るハンドラーやジョブからこれらを呼び出すため、ルート URL、設定、[context values](context.md) を直接利用できます。ルート URL の生成などで失敗する可能性がある場合は `laravel::Result` を返します。エラーがあると、どのメッセージも配信される前に送信が中止されます。
+<!-- Channel methods are synchronous, so load any related models or data you need before sending the notification. Because Laravel calls these methods in the handler or job that dispatches the notification, route URLs, configuration, and [context values](context.md) are available directly. If a channel method can fail (for example, when generating a route URL), return a `laravel::Result` instead; any error aborts the send before any messages are delivered. -->
+チャンネルのメソッドは同期的に実行されるため、必要な関連モデルやデータは通知を送信する前に読み込んでください。Laravel は通知を送出するハンドラーやジョブの中でこれらのメソッドを呼び出すため、ルート URL、設定、[context values](context.md) を直接利用できます。チャンネルのメソッドが失敗する可能性がある場合（ルート URL を生成する場合など）は、代わりに `laravel::Result` を返してください。エラーが発生すると、メッセージが1件も配信される前に送信が中止されます。
 
-<!-- A notification owns its data, as a [mailable](mail.md#writing-mailables) does, so the [fake](#testing) can keep it for your tests. When you still need a value after sending, clone it into the notification, as in `InvoicePaid { invoice: invoice.clone() }`. -->
-通知は [mailable](mail.md#writing-mailables) と同様にデータを所有するため、[fake](#testing) がテスト用に保持できます。送信後も値が必要な場合は、`InvoicePaid { invoice: invoice.clone() }` のように複製して通知に渡します。
+<!-- A notification owns its data, as a [mailable](mail.md#writing-mailables) does, so the [fake](#testing) can keep it for your tests. When you still need a value after sending, clone it into the notification: `InvoicePaid { invoice: invoice.clone() }`. -->
+通知は [mailable](mail.md#writing-mailables) と同様に自身のデータを所有するため、[fake](#testing) はテスト用にそのデータを保持できます。送信後も値が必要な場合は、その値をクローンして通知に渡してください：`InvoicePaid { invoice: invoice.clone() }`。
 
 <a name="mail-messages"></a>
 <!-- ### Mail messages -->
@@ -109,8 +109,8 @@ fn sms(&self, _user: &User) -> sms::Message {
 <!-- ### Slack messages -->
 ### Slack messages
 
-<!-- `slack` returns a [`slack::Message`](slack.md#writing-messages), with blocks such as sections and buttons. Slack messages usually go to a team's channel rather than to one user. For example, suppose your application has a `Team` model with a `slack_channel_id` column: -->
-`slack` はセクションやボタンなどのブロックを持つ [`slack::Message`](slack.md#writing-messages) を返します。Slack メッセージは通常、一人のユーザーではなくチームのチャネルへ送ります。例えば `slack_channel_id` カラムを持つ `Team` モデルがあるとします。
+<!-- `slack` returns a [`slack::Message`](slack.md#writing-messages), with blocks like sections and buttons. Slack messages usually go to a team's channel rather than to one user. For example, suppose your application has a `Team` model with a `slack_channel_id` column: -->
+`slack` は、セクションやボタンなどのブロックを含む [`slack::Message`](slack.md#writing-messages) を返します。Slack メッセージは通常、個々のユーザーではなくチームのチャンネルに送信されます。たとえば、アプリケーションに `slack_channel_id` カラムを持つ `Team` モデルがあるとします。
 
 ```rust
 use laravel::notification;
@@ -137,8 +137,8 @@ impl InvoicePaid {
 <!-- ## Notifiables -->
 ## Notifiables
 
-<!-- A notifiable is a type that receives notifications, such as `User` or `Team`. For each channel it supports, implement `ReceivesMail`, `ReceivesSms`, or `ReceivesSlack` to provide its email address, phone number, or [Slack route](slack.md#routing-notifications). Suppose your users table has a nullable `phone` column: -->
-通知先とは、`User` や `Team` など通知を受け取る型です。対応チャネルごとに `ReceivesMail`、`ReceivesSms`、`ReceivesSlack` を実装して、メールアドレス、電話番号、[Slack route](slack.md#routing-notifications) を提供します。ユーザーテーブルに null を許容する `phone` カラムがあるとします。
+<!-- A notifiable is a type that receives notifications, like `User` or `Team`. For each channel it supports, implement `ReceivesMail`, `ReceivesSms`, or `ReceivesSlack` to provide its email address, phone number, or [Slack route](slack.md#routing-notifications). Suppose your users table has a nullable `phone` column: -->
+通知先とは、`User` や `Team` のように通知を受け取る型です。対応するチャンネルごとに `ReceivesMail`、`ReceivesSms`、または `ReceivesSlack` を実装し、メールアドレス、電話番号、または [Slack route](slack.md#routing-notifications) を提供します。users テーブルに null 許容の `phone` カラムがあるとします。
 
 ```rust
 use laravel::mail::Address;
@@ -201,8 +201,8 @@ pub async fn pay(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- `send` delivers messages immediately and waits for each provider to accept them. `to` accepts a reference to a single notifiable, a slice or `Vec` of notifiables, a `Vec` of references, an [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user), or a loaded [relationship](model-relationships.md#eager-loading) such as `&invoice.user` or `&team.members`. To notify multiple teams at once: -->
-`send` はメッセージを即座に配信し、各プロバイダが受け付けるまで待機します。`to` は単一の通知先への参照、通知先のスライスや `Vec`、参照の `Vec`、[`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user)、または `&invoice.user` や `&team.members` のような読み込み済み [relationship](model-relationships.md#eager-loading) を受け取ります。複数のチームへ一度に通知する例です。
+<!-- `send` delivers messages immediately and waits for each provider to accept them. `to` accepts a reference to a single notifiable, a slice or `Vec` of notifiables, a `Vec` of references, an [`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user), or a loaded [relationship](model-relationships.md#eager-loading) like `&invoice.user` or `&team.members`. To notify multiple teams at once: -->
+`send` はメッセージを即座に配信し、各プロバイダーが受け付けるまで待機します。`to` は、単一の通知先への参照、通知先のスライスまたは `Vec`、参照の `Vec`、[`Authenticated<User>`](authentication.md#retrieving-the-logged-in-user)、あるいは `&invoice.user` や `&team.members` のような読み込み済みの [relationship](model-relationships.md#eager-loading) を受け取ります。複数のチームに一度に通知するには、次のようにします。
 
 ```rust
 let teams = Team::all().await?;
@@ -386,17 +386,17 @@ impl Discord {
 }
 ```
 
-<!-- `send`'s argument types become the channel's route and message types. Both must implement `Serialize` and `Deserialize`, because a queued job stores them. `send` runs in the application's context, so it may read configuration and resolve services, such as a [config section](configuration.md#your-own-config-sections) that holds an API token. -->
-`send` の引数の型がチャネルのルートとメッセージの型になります。キューのジョブが保存するため、両方に `Serialize` と `Deserialize` の実装が必要です。`send` はアプリケーションのコンテキストで動作するので、API トークンを持つ [config section](configuration.md#your-own-config-sections) などの設定を読み、サービスを解決できます。
+<!-- `send`'s argument types become the channel's route and message types. Both must implement `Serialize` and `Deserialize`, because a queued job stores them. `send` runs in the application's context, so it may read configuration and resolve services, including a [config section](configuration.md#your-own-config-sections) that holds an API token. -->
+`send` の引数の型が、チャンネルのルートとメッセージの型になります。キューに入れられたジョブがこれらを保存するため、どちらも `Serialize` と `Deserialize` を実装する必要があります。`send` はアプリケーションのコンテキストで実行されるため、API トークンを保持する [config section](configuration.md#your-own-config-sections) を含め、設定の読み取りやサービスの解決を行えます。
 
 <!-- The optional `check` function runs on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
-省略可能な `check` 関数は、通知が各メッセージを作成するときに実行されます。プロバイダが拒否するメッセージは、キューワーカーではなく送信コードやテストで失敗します。Discord の 2,000 文字制限など、プロバイダが公開する制限に使ってください。
+省略可能な `check` 関数は、通知が各メッセージを構築する際に、そのメッセージに対して実行されます。これにより、プロバイダーが拒否するようなメッセージは、キューワーカー上ではなく、送信するコード内やテストで失敗します。Discord の 2,000 文字という制限など、プロバイダーが文書化している制限に使用してください。
 
-<!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (such as `discord_notifications::channels::Discord`). -->
-独自チャネルの通知をキューに入れると、ワーカーが呼び出す `send` 関数を識別できるよう、Laravel はジョブのペイロードにチャネルの `name` を記録します。`name` を省略すると、`discord_notifications::channels::Discord` など構造体の完全な Rust モジュールパスを使います。
+<!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (for example, `discord_notifications::channels::Discord`). -->
+カスタムチャンネルへの通知をキューに入れると、Laravel はそのチャンネルの `name` をキュー内のジョブのペイロードに記録し、ワーカーがどのチャンネルの `send` 関数を呼び出すべきか判断できるようにします。`name` を省略すると、Laravel はデフォルトで構造体の完全な Rust モジュールパス（たとえば `discord_notifications::channels::Discord`）を使用します。
 
 <!-- Giving your channel an explicit `name` decouples queued jobs from your module layout. That way, if you later move the struct to another module or rename it, jobs already sitting in the queue continue to run without failing: -->
-明示的な `name` を指定すると、キューのジョブをモジュール構成から切り離せます。後から構造体を別のモジュールへ移動したり名前を変えたりしても、すでにキューにあるジョブは失敗せずに動き続けます。
+チャンネルに明示的な `name` を指定すると、キュー内のジョブがモジュール構成に依存しなくなります。そのため、後で構造体を別のモジュールに移動したり名前を変更したりしても、すでにキューに入っているジョブは失敗せずに実行され続けます。
 
 ```rust
 #[notification::channel(name = "discord")]
@@ -485,17 +485,30 @@ notifications.assert_sent_to_where::<InvoicePaid>(&user, |sent| {
 <!-- The fake has these assertions: -->
 fake には次の検証メソッドがあります。
 
-| メソッド | 検証内容または戻り値 |
+<!--
+| Method | Asserts or returns |
 | --- | --- |
-| `assert_sent::<T>()` | 型 `T` の通知を 1 回以上送信またはキューに投入したこと |
-| `assert_sent_to::<T>(&notifiable)` | この通知先へ型 `T` の通知を送信またはキューに投入したこと |
-| `assert_sent_to_where::<T>(&notifiable, predicate)` | この通知先への型 `T` の通知が判定関数に一致すること |
-| `assert_not_sent_to::<T>(&notifiable)` | この通知先へ型 `T` の通知を送信もキューに投入もしていないこと |
-| `assert_sent_where::<T>(predicate)` | 一つの通知先への型 `T` の通知が判定関数に一致すること |
-| `assert_sent_times::<T>(count)` | 型 `T` の通知が正確に `count` 個の通知先に届いたこと |
-| `assert_not_sent::<T>()` | 型 `T` の通知を送信もキューに投入もしていないこと |
-| `assert_nothing_sent()` | どの通知も送信もキューに投入もしていないこと |
-| `sent::<T>()` | 通知を伴う型 `T` の各 `SentNotification` を順番に返す |
+| `assert_sent::<T>()` | A notification of type `T` was sent or queued at least once |
+| `assert_sent_to::<T>(&notifiable)` | A notification of type `T` was sent or queued to this notifiable |
+| `assert_sent_to_where::<T>(&notifiable, predicate)` | A notification of type `T` to this notifiable matches the predicate |
+| `assert_not_sent_to::<T>(&notifiable)` | No notification of type `T` was sent or queued to this notifiable |
+| `assert_sent_where::<T>(predicate)` | A notification of type `T`, for one notifiable, matches the predicate |
+| `assert_sent_times::<T>(count)` | Notifications of type `T` reached exactly `count` notifiables |
+| `assert_not_sent::<T>()` | No notification of type `T` was sent or queued |
+| `assert_nothing_sent()` | No notification was sent or queued |
+| `sent::<T>()` | Each `SentNotification` of type `T` with its notification, in order |
+-->
+| メソッド | アサート内容または戻り値 |
+| --- | --- |
+| `assert_sent::<T>()` | 型 `T` の通知が少なくとも1回送信されたか、キューに追加された |
+| `assert_sent_to::<T>(&notifiable)` | 型 `T` の通知がこの通知対象に送信されたか、キューに追加された |
+| `assert_sent_to_where::<T>(&notifiable, predicate)` | この通知対象への `T` 型の通知が述語に一致する |
+| `assert_not_sent_to::<T>(&notifiable)` | 型 `T` の通知がこの通知対象に送信されておらず、キューにも登録されていない |
+| `assert_sent_where::<T>(predicate)` | 1つの通知対象に対する型 `T` の通知が述語に一致する |
+| `assert_sent_times::<T>(count)` | 型 `T` の通知が正確に `count` 個の通知対象に届いた |
+| `assert_not_sent::<T>()` | 型 `T` の通知が送信もキューへの追加もされていない |
+| `assert_nothing_sent()` | 通知が送信もキューへの追加もされていない |
+| `sent::<T>()` | 型 `T` の各 `SentNotification` とその通知を順に返す |
 
 <!-- The fake records both sent and queued notifications; use `SentNotification::queued()` to distinguish between them. -->
 fake は送信済みとキュー投入済みの両方の通知を記録します。区別するには `SentNotification::queued()` を使います。

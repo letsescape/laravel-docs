@@ -55,10 +55,10 @@ pub async fn store(Valid(input): Valid<NewPost>) -> laravel::Result<Redirect> {
 
 Each handler takes only the arguments it needs, and Laravel provides them when the request comes in:
 
-- `show` takes the [post that the route's URI names](models.md#route-model-binding), such as post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
+- `show` takes the [post that the route's URI names](models.md#route-model-binding), for example post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
 - `store` takes the form's input after it has been [validated](validation.md). If the input is invalid, Laravel sends the user back to the form with the errors. Otherwise, `store` creates the post and redirects to the new post's page.
 
-Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, such as an error page.
+Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, like an error page.
 
 Once you've written a module, declare it in `src/http/handlers/mod.rs`, so your route files can use its handlers:
 
@@ -69,7 +69,7 @@ pub mod posts;
 <a name="handlers-and-routes"></a>
 ### Handlers and routes
 
-Once you've written a handler, point a route at it in a route file, such as `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler:
+Once you've written a handler, point a route at it in a route file like `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler:
 
 ```rust
 use laravel::prelude::*;
@@ -83,9 +83,9 @@ pub fn routes(route: &mut Router) {
 }
 ```
 
-Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL, such as `http://example.com/posts/42`. To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers).
+Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers).
 
-Some handlers should only run for certain users, such as a handler that creates posts, which only logged-in users should reach. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page:
+Some handlers should only run for certain users; for example, only logged-in users should be able to create posts. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page:
 
 ```rust
 use laravel::auth::Authenticate;
@@ -104,7 +104,7 @@ These are the arguments handlers take most often:
 
 | Argument | What it is |
 | --- | --- |
-| A model, such as `Post` | The model that the [route parameter](models.md#route-model-binding) named after it finds. |
+| A model (like `Post`) | The model that the [route parameter](models.md#route-model-binding) named after it finds. |
 | `Authenticated<User>` | The [logged-in user](authentication.md#retrieving-the-logged-in-user). It redirects guests to your login page. |
 | `Auth<User>` | The [authentication](authentication.md) state, for logging users in and out, and for pages that guests see too. |
 | `Valid<T>` | The request's input, [validated](validation.md) into `T`. |

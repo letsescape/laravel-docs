@@ -33,7 +33,7 @@ Laravel's views are [templates](templates.md) written with Go's [`html/template`
 New Laravel applications build most of their UI with [Inertia](inertia.md) and React, which is the best fit for interactive web applications. Views are still useful whenever you want server-rendered HTML pages (including with tools like [htmx](https://htmx.org)), as well as for Inertia's [root view](inertia.md#the-root-view) and HTML [emails](mail.md).
 
 > [!NOTE]
-> Looking for details on template syntax such as loops, layouts, and helpers? Check out the [templates guide](templates.md).
+> Looking for details on template syntax like loops, layouts, and helpers? Check out the [templates guide](templates.md).
 
 <a name="creating-and-rendering-views"></a>
 ## Creating and rendering views
@@ -50,7 +50,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`, as in `web.View("about", nil)`.
+The first argument is the view's name (its path inside `resources/views` without the `.html` extension), and the second argument is the data to pass to the view, which the view reads as `.`. For a view that needs no data, pass `nil`: `web.View("about", nil)`.
 
 The view renders right after your handler returns. If the view doesn't exist, or reads a field that its data doesn't have, Laravel responds with a `500` error. In [debug mode](errors.md#debug-mode), the error page names the view and the line that failed.
 
@@ -65,12 +65,12 @@ Views may be organized into subdirectories under `resources/views`. Use "dot" no
 return web.View("admin.profile", user)
 ```
 
-Views include other nested views using the same dot notation, such as `{{template "admin.sidebar" .}}`. Because dots stand for directories, keep them out of your file names.
+Views include other nested views using the same dot notation (`{{template "admin.sidebar" .}}`). Because dots stand for directories, keep them out of your file names.
 
 <a name="determining-if-a-view-exists"></a>
 ### Determining if a view exists
 
-Sometimes a page has a view of its own for some records and a shared view for the rest, such as a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages):
+Sometimes a page has a view of its own for some records and a shared view for the rest, like a pricing page with a custom layout for a few plans. To check whether a view exists before rendering it, call `view.Exists` with the request and the view's name. It checks both your application's views and views registered by [packages](#views-from-packages):
 
 ```go
 name := "plans." + plan.Slug
@@ -84,7 +84,7 @@ return web.View(name, plan)
 <a name="rendering-a-view-to-a-string"></a>
 ### Rendering a view to a string
 
-Sometimes you need a view's rendered HTML rather than an HTTP response, such as when saving a generated report to [file storage](filesystem.md). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes:
+Sometimes you need a view's rendered HTML rather than an HTTP response (for example, when saving a generated report to [file storage](filesystem.md)). Call `view.Render` with the request, the view's name, and its data, and it returns the HTML as bytes:
 
 ```go
 package reports
@@ -114,7 +114,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request, such as `csrfField`, `auth`, and `head`, fail the render.
+In a [job](queues.md) or a [command](console.md), pass the `ctx` it received instead of `r`. Without a request, the view may still build links with `route` and read `config`, but the helpers that read the request (`csrfField`, `auth`, and `head`) fail the render.
 
 > [!WARNING]
 > Your site's layout usually calls `head`, so a view that extends that layout fails to render from a job or a command. Give such a view a small layout of its own that calls none of the request's helpers.
@@ -122,7 +122,7 @@ In a [job](queues.md) or a [command](console.md), pass the `ctx` it received ins
 <a name="passing-data-to-views"></a>
 ## Passing data to views
 
-A view receives one value from your handler. Most pages show more than one thing, such as a title and a list of users, so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`:
+A view receives one value from your handler. Most pages show more than one thing (like a title and a list of users), so pass a struct, and each of its fields becomes a value the view reads by name. For example, this handler loads the users and passes them to the view along with a title, so the view below can loop over `.Users` and render `{{.Title}}`:
 
 ```go
 package users
@@ -166,7 +166,7 @@ A view can read only exported fields and methods, so name them with a capital le
 <a name="sharing-data-with-all-views"></a>
 ### Sharing data with all views
 
-When every view in your application needs the same value, such as your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler:
+When every view in your application needs the same value, like your support email address, read it from your [configuration](configuration.md) with the `config` helper rather than passing it from each handler:
 
 ```html
 <a href="mailto:{{config.Mail.FromAddress}}">Contact support</a>
@@ -213,7 +213,7 @@ When two middleware share a value under the same name, views receive the value f
 <a name="passing-markup"></a>
 ### Passing markup
 
-Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup, such as a post body converted from Markdown, pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose:
+Because views escape every string they output, raw HTML built in your handler would appear as literal text. When you want to render trusted HTML markup (like a post body converted from Markdown), pass it to the view as a `template.HTML`. Here, `renderMarkdown` is your own function that converts Markdown with the library you choose:
 
 ```go
 package posts
@@ -250,7 +250,7 @@ The view then outputs `{{.Body}}` as markup.
 <a name="rendering-fragments"></a>
 ## Rendering fragments
 
-Sometimes a request only needs one section of a page, such as a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block:
+Sometimes a request only needs one section of a page, like a form that [htmx](https://htmx.org) swaps in place after a submission. Instead of duplicating markup in a second view, render a single named block from the existing view. For example, this view defines its form as a `form` block:
 
 ```html
 <!-- resources/views/posts/create.html -->

@@ -51,8 +51,8 @@ pub async fn show(product: Product) -> laravel::Result<View> {
 <!-- ### In views -->
 ### In views
 
-<!-- Call `head()` inside your layout's `<head>`, right after static tags such as `charset` and `viewport`: -->
-레이아웃의 `<head>` 안에서 `charset`, `viewport` 같은 정적 태그 바로 뒤에 `head()`를 호출합니다.
+<!-- Call `head()` inside your layout's `<head>`, right after static tags like `charset` and `viewport`: -->
+레이아웃의 `<head>` 안에서 `charset` 및 `viewport` 같은 정적 태그 바로 뒤에 `head()`을 호출하세요:
 
 ```html
 <!-- resources/views/layouts/app.html -->
@@ -82,17 +82,17 @@ createInertiaApp({
 ```
 
 <!-- Leave out Inertia's client-side `title` callback, because Laravel already applies your [title template](#titles) on the server. Set titles, descriptions, and social tags with `head::merge`, and reserve Inertia's `<Head>` component for tags the server doesn't render (if both set `<title>`, the client overwrites the title after hydration while crawlers still see the server's title). -->
-Laravel이 서버에서 이미 [title template](#titles)을 적용하므로 Inertia의 클라이언트 측 `title` 콜백은 생략합니다. 제목, 설명과 소셜 태그는 `head::merge`로 설정하고, Inertia의 `<Head>` 컴포넌트는 서버가 렌더링하지 않는 태그에만 사용합니다. 둘 다 `<title>`을 설정하면 크롤러는 서버의 제목을 보는 반면 클라이언트는 하이드레이션 후 제목을 덮어씁니다.
+Laravel이 이미 서버에서 [title template](#titles)을 적용하므로 Inertia의 클라이언트 측 `title` 콜백은 생략하세요. 제목, 설명, 소셜 태그는 `head::merge`로 설정하고, Inertia의 `<Head>` 컴포넌트는 서버에서 렌더링하지 않는 태그에만 사용하세요(양쪽 모두 `<title>`을 설정하면 하이드레이션 후 클라이언트가 제목을 덮어쓰지만, 크롤러에는 여전히 서버의 제목이 보입니다).
 
-<!-- A [partial reload](inertia.md#lazy-deferred-and-other-props), such as `router.reload({ only: ['reviews'] })`, omits the `head` prop so the page keeps its existing head tags while refreshing other props. -->
-`router.reload({ only: ['reviews'] })` 같은 [partial reload](inertia.md#lazy-deferred-and-other-props)는 `head` prop을 생략하므로 다른 prop을 갱신하면서 기존 헤드 태그를 유지합니다.
+<!-- A [partial reload](inertia.md#lazy-deferred-and-other-props) (for example, `router.reload({ only: ['reviews'] })`) omits the `head` prop so the page keeps its existing head tags while refreshing other props. -->
+[partial reload](inertia.md#lazy-deferred-and-other-props)(예: `router.reload({ only: ['reviews'] })`)는 `head` prop을 생략하므로 페이지는 다른 prop을 새로 고치는 동안 기존 head 태그를 유지합니다.
 
 <a name="setting-defaults"></a>
 <!-- ## Setting defaults -->
 ## Setting defaults
 
-<!-- Out of the box, Laravel appends your application's name to every page title, such as `About · Laravel`. Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`: -->
-Laravel은 기본적으로 `About · Laravel`처럼 모든 페이지 제목에 애플리케이션 이름을 붙입니다. 대부분의 애플리케이션은 기본 설명, 정규 URL과 소셜 태그도 모든 페이지에 필요합니다. `src/app.rs`의 `with_head` 안에서 기본값을 설정합니다.
+<!-- Out of the box, Laravel appends your application's name to every page title (`About · Laravel`). Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`: -->
+Laravel은 기본적으로 모든 페이지 제목에 애플리케이션 이름을 덧붙입니다(`About · Laravel`). 대부분의 애플리케이션에서는 모든 페이지에 기본 설명, 대표 URL, 소셜 태그도 필요합니다. `src/app.rs`의 `with_head` 안에서 기본값을 설정하세요:
 
 ```rust
 use laravel::head::{Head, OgType, TwitterCard};
@@ -111,18 +111,18 @@ Application::configure()
     })
 ```
 
-<!-- `canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters such as pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`. -->
-`canonical()`은 쿼리 문자열을 제외한 현재 URL의 `<link rel="canonical">` 태그를 출력하므로 `/products?utm_source=news`와 `/products`가 하나의 정규 URL을 공유합니다. 페이지 번호 같은 특정 쿼리 파라미터를 보존하려면 `canonical_with_query(["page"])`를 사용합니다. 전혀 다른 URL을 지정하려면 `canonical_url("/products/1")`을 사용합니다.
+<!-- `canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters like pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`. -->
+`canonical()`은 현재 URL에서 쿼리 문자열을 제외한 URL에 대한 `<link rel="canonical">` 태그를 출력하므로 `/products?utm_source=news`와 `/products`는 하나의 대표 URL을 공유합니다. 페이지네이션과 같은 특정 쿼리 매개변수를 유지하려면 `canonical_with_query(["page"])`를 사용하세요. 완전히 다른 URL을 가리키려면 `canonical_url("/products/1")`를 사용하세요.
 
 <a name="titles"></a>
 <!-- ### Titles -->
 ### Titles
 
 <!-- Page titles are formatted through a title template where `%s` is replaced by the page's title. By default, the template is `%s · {app name}`, so `title("About")` renders `About · Laravel`. Pages without a title render your application's name alone, and a `title(...)` set in global defaults renders as written without the template. -->
-페이지 제목은 `%s`를 페이지 제목으로 바꾸는 제목 템플릿으로 구성됩니다. 기본 템플릿은 `%s · {app name}`이므로 `title("About")`은 `About · Laravel`로 렌더링됩니다. 제목이 없는 페이지는 애플리케이션 이름만 표시하고, 전역 기본값의 `title(...)`은 템플릿 없이 지정한 그대로 표시합니다.
+페이지 제목은 제목 템플릿을 통해 형식이 지정되며, 템플릿의 `%s`은 페이지 제목으로 대체됩니다. 기본 템플릿은 `%s · {app name}`이므로 `title("About")`는 `About · Laravel`로 렌더링됩니다. 제목이 없는 페이지는 애플리케이션 이름만 렌더링하며, 전역 기본값에 설정된 `title(...)`는 템플릿 없이 작성된 그대로 렌더링됩니다.
 
-<!-- To customize the template globally or for a route group (such as an admin area), call `title_template`. To bypass the template on a single page, use `exact_title`: -->
-전역 또는 관리자 영역 같은 라우트 그룹의 템플릿을 바꾸려면 `title_template`을 호출합니다. 단일 페이지에서 템플릿을 적용하지 않으려면 `exact_title`을 사용합니다.
+<!-- To customize the template globally or for a route group (an admin area, for example), call `title_template`. To bypass the template on a single page, use `exact_title`: -->
+전역적으로 또는 라우트 그룹(예: 관리자 영역)에 대해 템플릿을 사용자 지정하려면 `title_template`을 호출하세요. 단일 페이지에서 템플릿을 적용하지 않으려면 `exact_title`을 사용하세요:
 
 ```rust
 Head::new().title_template("%s | Laravel News")
@@ -134,8 +134,8 @@ Head::new().exact_title("Laravel | The Rust Web Framework")
 <!-- ### Error pages -->
 ### Error pages
 
-<!-- By default, every error page uses its HTTP status reason as its title, such as `Not Found · Laravel`. Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code: -->
-기본적으로 모든 오류 페이지는 `Not Found · Laravel`처럼 HTTP 상태 사유를 제목으로 사용합니다. 검색 엔진이 오류 페이지를 색인하지 않도록 하고 `404` 페이지에 더 명확한 설명을 제공하려면 `with_head` 안에서 오류 메타데이터를 설정합니다. 모든 오류에는 `errors`, 특정 상태 코드에는 `error`를 사용합니다.
+<!-- By default, every error page uses its HTTP status reason as its title (`Not Found · Laravel`). Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code: -->
+기본적으로 모든 오류 페이지는 HTTP 상태의 사유 문구를 제목으로 사용합니다(`Not Found · Laravel`). 검색 엔진이 오류 페이지를 색인해서는 안 되므로(또한 `404` 페이지에는 더 명확한 설명이 도움이 되므로), `with_head` 안에서 모든 오류 페이지에는 `errors`을, 특정 상태 코드에는 `error`를 사용하여 오류 메타데이터를 설정하세요:
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -189,11 +189,11 @@ pub fn routes(route: &mut Router) {
 <!-- ## Metadata for a page -->
 ## Metadata for a page
 
-<!-- Most metadata depends on the current request, such as the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones. -->
-제품의 이름이나 사진처럼 대부분의 메타데이터는 현재 요청에 따라 달라집니다. 응답이 렌더링되기 전에 핸들러나 미들웨어에서 `head::merge`를 호출합니다. 한 요청에서 `head::merge`를 여러 번 호출할 수 있으며 나중 호출이 이전 호출을 덮어씁니다.
+<!-- Most metadata depends on the current request, like the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones. -->
+대부분의 메타데이터는 특정 제품의 이름과 사진처럼 현재 요청에 따라 달라집니다. 응답이 렌더링되기 전에 핸들러나 미들웨어에서 `head::merge`을 호출하세요. 요청 중에 `head::merge`을 여러 번 호출할 수 있으며, 나중에 호출한 값이 이전에 호출한 값을 덮어씁니다.
 
 <!-- For example, this handler sets a product's Open Graph image from its `image_url` and `image_alt` columns, and hides unpublished drafts from search engines: -->
-예를 들어 다음 핸들러는 `image_url`과 `image_alt` 컬럼으로 제품의 Open Graph 이미지를 설정하고, 공개되지 않은 초안을 검색 엔진에서 숨깁니다.
+예를 들어, 이 핸들러는 제품의 `image_url` 및 `image_alt` 열을 사용해 Open Graph 이미지를 설정하고, 게시되지 않은 초안을 검색 엔진에서 숨깁니다:
 
 ```rust
 use laravel::head::{self, Head, OgImage, OgType};
@@ -257,14 +257,14 @@ Laravel은 다음 다섯 계층의 메타데이터를 낮은 우선순위부터 
 4. Each `head::merge(...)` call made during the request, in the order called.
 5. On error responses, the HTTP status reason as the title, followed by `head.errors(...)` and `head.error(status, ...)`.
 -->
-1. 대체 제목으로 사용하는 애플리케이션 이름.
+1. 대체 제목으로 사용되는 애플리케이션 이름.
 2. `src/app.rs`에서 `head.defaults(...)`로 등록한 전역 기본값.
-3. 라우트 그룹의 메타데이터, 그다음 라우트에 직접 연결된 메타데이터.
-4. 요청 중 호출 순서대로 적용되는 각 `head::merge(...)` 호출.
-5. 오류 응답에서는 HTTP 상태 사유를 제목으로 사용하고, 그다음 `head.errors(...)`와 `head.error(status, ...)`를 적용.
+3. 라우트 그룹에 연결된 메타데이터, 그다음 라우트에 직접 연결된 메타데이터.
+4. 요청 중에 이루어진 각 `head::merge(...)` 호출. 호출 순서대로 적용됩니다.
+5. 오류 응답에서는 HTTP 상태 사유를 제목으로 사용하고, 그다음 `head.errors(...)` 및 `head.error(status, ...)`를 적용합니다.
 
-<!-- For single-value tags such as `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags such as alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image. -->
-`title`이나 `description` 같은 단일 값 태그는 가장 높은 계층이 우선하고 하위 계층의 다른 태그는 유지됩니다. 따라서 핸들러가 제목만 설정하면 라우트의 설명은 유지됩니다. 대체 언어 같은 반복 가능한 태그는 상위 계층에서 같은 항목을 재정의하지 않는 한 결합됩니다. 페이지의 Open Graph 이미지, 동영상, 오디오는 전역 기본값을 대체하므로 제품 사진과 사이트의 기본 소셜 이미지가 함께 렌더링되지 않습니다.
+<!-- For single-value tags like `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags like alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image. -->
+`title`이나 `description`처럼 값이 하나인 태그는 가장 높은 계층이 우선하며, 낮은 계층의 다른 태그는 유지됩니다(따라서 핸들러가 제목만 설정하면 라우트의 설명은 그대로 유지됩니다). 대체 언어처럼 반복 가능한 태그는 더 높은 계층에서 동일한 항목을 다시 정의하지 않는 한 합쳐집니다. 페이지의 Open Graph 이미지, 동영상 또는 오디오 파일은 전역 기본값의 해당 항목을 대체하므로, 제품 사진이 사이트의 기본 소셜 이미지와 함께 렌더링되지 않습니다.
 
 <a name="open-graph-and-twitter"></a>
 <!-- ## Open Graph and Twitter -->
@@ -304,11 +304,11 @@ head::merge(
 <meta name="twitter:image:alt" content="Trail Running Shoes">
 ```
 
-<!-- Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (such as the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks. -->
-페이지에 Open Graph 태그가 하나라도 있으면 `og:title`과 `og:description`은 자동으로 페이지 제목과 설명을 대체값으로 사용합니다. 마찬가지로 기본 카드 같은 Twitter 태그가 있으면 Twitter 태그는 Open Graph 값을 대체값으로 사용합니다. `og_title`, `og_description`, `twitter_title`, `twitter_description`, `twitter_image`로 명시한 값은 항상 이러한 대체값보다 우선합니다.
+<!-- Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (like the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks. -->
+페이지에 Open Graph 태그가 하나라도 있으면 `og:title` 및 `og:description`은 자동으로 페이지의 제목과 설명을 대체 값으로 사용합니다. 마찬가지로 페이지에 Twitter 태그(예: 기본 카드)가 있으면 Twitter 태그는 Open Graph 값을 대체 값으로 사용합니다. `og_title`, `og_description`, `twitter_title`, `twitter_description` 또는 `twitter_image`으로 명시적으로 설정한 값은 항상 이러한 대체 값보다 우선합니다.
 
-<!-- Relative image paths such as `/images/shoes.jpg` are automatically expanded to absolute URLs, since social crawlers require full URLs. -->
-소셜 크롤러는 전체 URL이 필요하므로 `/images/shoes.jpg` 같은 상대 이미지 경로는 자동으로 절대 URL로 확장됩니다.
+<!-- Relative image paths (`/images/shoes.jpg`, for example) are automatically expanded to absolute URLs, since social crawlers require full URLs. -->
+소셜 크롤러는 전체 URL을 요구하므로 상대 이미지 경로(예: `/images/shoes.jpg`)는 자동으로 절대 URL로 확장됩니다.
 
 <a name="icons-hints-and-other-tags"></a>
 <!-- ## Icons, hints, and other tags -->
@@ -340,10 +340,10 @@ head.defaults(
 ```
 
 <!-- For any tag without a dedicated helper method, use `meta` or `link` as shown in the last two lines. -->
-전용 헬퍼 메서드가 없는 태그는 마지막 두 줄처럼 `meta`나 `link`를 사용합니다.
+전용 헬퍼 메서드가 없는 태그에는 마지막 두 줄에 나온 것처럼 `meta` 또는 `link`를 사용하세요.
 
-<!-- On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (such as `page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist: -->
-페이지네이션 페이지에서는 페이지네이터를 `paginated`에 전달합니다. `page`나 `cursor` 같은 페이지 파라미터를 정규 URL에 유지하고, 인접 페이지가 있으면 `<link rel="prev">`와 `<link rel="next">` 태그를 출력합니다.
+<!-- On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (`page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist: -->
+페이지가 나뉜 페이지에서는 페이지네이터를 `paginated`에 전달하세요. 이 메서드는 페이지네이터의 페이지 매개변수(`page` 또는 `cursor`)를 정규 URL에 유지하고, 인접한 페이지가 있으면 `<link rel="prev">` 및 `<link rel="next">` 태그를 출력합니다:
 
 ```rust
 use laravel::head::{self, Head};
@@ -393,8 +393,8 @@ head::merge(
 );
 ```
 
-<!-- For any other schema.org type, build it dynamically with `Thing`, such as `Thing::new("Recipe").set("name", "Pancakes")`. If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
-그 밖의 schema.org 타입은 `Thing::new("Recipe").set("name", "Pancakes")`처럼 `Thing`으로 동적으로 구성합니다. 애플리케이션 전반에서 사용자 정의 스키마 타입을 재사용하려면 `Serialize` 구조체에 `Schema`를 구현합니다.
+<!-- For any other schema.org type, build it dynamically with `Thing` (for example, `Thing::new("Recipe").set("name", "Pancakes")`). If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
+그 밖의 schema.org 타입은 `Thing`을 사용해 동적으로 생성하세요(예: `Thing::new("Recipe").set("name", "Pancakes")`). 애플리케이션 전반에서 사용자 정의 스키마 타입을 재사용한다면, `Serialize` 구조체에 `Schema`을 구현하세요:
 
 ```rust
 use laravel::head::schema::Schema;
@@ -438,16 +438,25 @@ async fn product_pages_have_social_tags(app: Application) {
 }
 ```
 
-| 어설션 | 확인하는 내용 |
+<!--
+| Assertion | What it checks |
 | --- | --- |
-| `title(text)` | 헤드에 지정한 텍스트의 `<title>`이 하나만 있는지 확인. |
-| `meta(name, content)` | 지정한 `name` 또는 `property`의 `<meta>` 태그가 예상 콘텐츠를 가지는지 확인. |
-| `link(rel, href)` | `<link>` 태그가 지정한 `rel`과 URL을 가지는지 확인. |
-| `schema(type)` | JSON-LD 스키마가 `Product` 같은 지정한 `@type`을 가지는지 확인. |
-| `has(key)`, `missing(key)` | `robots`, `og:title`, `canonical` 같은 키와 일치하는 태그의 존재 여부 확인. |
+| `title(text)` | That the head contains a single `<title>` with the given text. |
+| `meta(name, content)` | That a `<meta>` tag with the given `name` or `property` has the expected content. |
+| `link(rel, href)` | That a `<link>` tag has the given `rel` and URL. |
+| `schema(type)` | That a JSON-LD schema has the given `@type` (`Product`, for example). |
+| `has(key)`, `missing(key)` | That a tag matching the key exists or is absent (such as `robots`, `og:title`, or `canonical`). |
+-->
+| 단언 | 확인하는 내용 |
+| --- | --- |
+| `title(text)` | head에 지정된 텍스트를 가진 `<title>`이 하나만 포함되어 있는지 확인합니다. |
+| `meta(name, content)` | 지정된 `name` 또는 `property`이 있는 `<meta>` 태그가 예상한 내용을 포함하는지 확인합니다. |
+| `link(rel, href)` | `<link>` 태그에 지정된 `rel` 및 URL이 있는지 확인합니다. |
+| `schema(type)` | JSON-LD 스키마에 지정된 `@type`(예: `Product`)이 있는지 확인합니다. |
+| `has(key)`, `missing(key)` | 키와 일치하는 태그(예: `robots`, `og:title` 또는 `canonical`)가 존재하거나 없는지 확인합니다. |
 
 <!-- To verify that a [partial reload](inertia.md#testing-partial-reloads) omits the `head` prop, reload the page and assert `missing("head")`: -->
-[partial reload](inertia.md#testing-partial-reloads)가 `head` prop을 생략하는지 검증하려면 페이지를 다시 로드하고 `missing("head")`를 어설션합니다.
+[partial reload](inertia.md#testing-partial-reloads)에서 `head` prop이 생략되는지 확인하려면 페이지를 다시 로드하고 `missing("head")`를 단언하세요:
 
 ```rust
 #[laravel::test]

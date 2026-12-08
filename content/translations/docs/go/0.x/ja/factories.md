@@ -82,11 +82,11 @@ func Unverified(_ *factory.Faker, user *models.User) {
 <!-- ### Where factories live -->
 ### Where factories live
 
-<!-- Keep each model's factory and its states in `database/factories`, in a file named for the model, such as `database/factories/post.go`. Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, such as `factories.Post`. -->
-各モデルのファクトリとステートは、`database/factories/post.go` のようにモデル名を付けた `database/factories` 内のファイルに置きます。すべてのファイルは `factories` パッケージに属するため、テストやシーダでは `app/database/factories` を一度importし、`factories.Post` などの名前で参照します。
+<!-- Keep each model's factory and its states in `database/factories`, in a file named for the model (for example, `database/factories/post.go`). Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, like `factories.Post`. -->
+各モデルのファクトリとそのステートは、`database/factories` 内のモデル名に対応するファイル（例：`database/factories/post.go`）に配置します。このディレクトリ内のすべてのファイルは `factories` パッケージに属するため、テストやシーダーでは `app/database/factories` を一度インポートすれば、`factories.Post` のように名前で各ファクトリにアクセスできます。
 
 <!-- A definition sets each column that has no default in the database. Leave out the ID and the timestamps, which the database and `model.Create` fill in, and any column you've tagged `db:",default"`. When you add a required column to a model, add it to the model's factory too, so the tests that use the factory keep passing. -->
-定義では、データベースにデフォルト値のない各カラムを設定します。データベースと `model.Create` が設定するIDとタイムスタンプ、`db:",default"` タグを付けたカラムは省略します。モデルに必須カラムを追加するときはファクトリにも追加し、それを使うテストが通り続けるようにします。
+定義では、データベースにデフォルト値がない各カラムを設定します。データベースと `model.Create` が値を設定する ID とタイムスタンプ、および `db:",default"` タグを付けたカラムは省略してください。モデルに必須カラムを追加したら、そのモデルのファクトリにも追加し、ファクトリを使用するテストが引き続き成功するようにしてください。
 
 <a name="parents-in-a-factory"></a>
 <!-- ### Parents in a factory -->
@@ -121,8 +121,8 @@ var Post = factory.New(func(fake *factory.Faker) models.Post {
 <!-- ### Factory states -->
 ### Factory states
 
-<!-- Factory states let you define reusable changes to a model's default values, such as a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes: -->
-ファクトリのステートでは、公開済み投稿やメール未確認ユーザーなど、モデルのデフォルト値への再利用可能な変更を定義できます。fakerとモデルへのポインタを受け取り、変更対象のカラムを設定する関数として書きます。
+<!-- Factory states let you define reusable changes to a model's default values, like a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes: -->
+ファクトリのステートを使うと、公開済みの投稿やメールアドレスをまだ確認していないユーザーなど、モデルのデフォルト値に対する再利用可能な変更を定義できます。各ステートは、faker とモデルへのポインタを受け取り、変更対象のカラムを設定する関数として記述します。
 
 ```go
 // database/factories/post.go
@@ -142,8 +142,8 @@ func Scheduled(fake *factory.Faker, post *models.Post) {
 post := client.Create(factories.Post.State(factories.Published))
 ```
 
-<!-- If a state needs a value from the caller, such as a post's title, write a function that takes the value and returns the state: -->
-投稿のタイトルなど呼び出し側の値が必要なステートでは、その値を受け取ってステートを返す関数を書きます。
+<!-- If a state needs a value from the caller (like a post's title), write a function that takes the value and returns the state: -->
+ステートが呼び出し元からの値（投稿のタイトルなど）を必要とする場合は、その値を受け取ってステートを返す関数を記述します。
 
 ```go
 // database/factories/post.go
@@ -154,19 +154,23 @@ func Titled(title string) func(*factory.Faker, *models.Post) {
 }
 ```
 
-<!-- Then pass the returned state to `State` as you would any other, such as `factories.Post.State(factories.Titled("Hello"))`. -->
-返されたステートは他と同様に `State` へ渡します。たとえば `factories.Post.State(factories.Titled("Hello"))` です。
+<!-- Then pass the returned state to `State` as you would any other: `factories.Post.State(factories.Titled("Hello"))`. -->
+次に、返されたステートを他のステートと同じように `State` に渡します：`factories.Post.State(factories.Titled("Hello"))`。
 
 <!-- A factory's methods return a new factory and leave the factory you call them on unchanged. If several tests use the same variation, you may call `State` once and keep the new factory in a variable: -->
-ファクトリのメソッドは新しいファクトリを返し、呼び出し元は変更しません。複数のテストで同じ変種を使う場合は、`State` を一度呼び出し、新しいファクトリを変数に保持できます。
+ファクトリのメソッドは新しいファクトリを返し、呼び出し元のファクトリは変更しません。複数のテストで同じバリエーションを使用する場合は、`State` を一度呼び出し、新しいファクトリを変数に保持できます。
 
 ```go
 // database/factories/post.go
 var PublishedPost = Post.State(Published)
 ```
 
+<!--
 > [!NOTE]
-> 時刻を設定するステートは、`time.Now()` ではなく `fake.Now()`、`fake.Past`、`fake.Future` から読み取ってください。fakerはアプリケーションの時計を基準とするため、[travels in time](testing.md#time-travel) を行うテストでも `Published` はテスト時刻の1日前を投稿日とします。
+> A state that sets a time should read it from `fake.Now()`, `fake.Past`, or `fake.Future` rather than from `time.Now()`. The faker counts from your application's clock, so in a test that [travels in time](testing.md#time-travel), `Published` still dates the post a day before the test's time.
+-->
+> [!NOTE]
+> 時刻を設定するステートでは、`time.Now()` ではなく、`fake.Now()`、`fake.Past`、または `fake.Future` から時刻を取得してください。faker はアプリケーションの時計を基準にするため、[travels in time](testing.md#time-travel) テストでも、`Published` は投稿の日付をテスト時刻の1日前に設定します。
 
 <a name="creating-models-with-factories"></a>
 <!-- ## Creating models with factories -->
@@ -211,15 +215,19 @@ func users(ctx context.Context) error {
 <!-- Every factory in one `db:seed` run shares the run's faker, so the faker's [unique values](#unique-values) don't repeat across seeders, and it hashes the [password](#passwords) only once. -->
 1回の `db:seed` 実行で全ファクトリがfakerを共有するため、シーダ間で [unique values](#unique-values) が重複せず、[password](#passwords) のハッシュ計算も1回だけです。
 
+<!--
 > [!NOTE]
-> ファクトリは作成するすべてのモデルで [model events](models.md#events) を発行するため、リスナが各ユーザーへ歓迎メールを送ることがあります。イベントなしでシードするには、`ctx` の代わりに `event.Muted(ctx)` を渡してください。
+> Factories dispatch [model events](models.md#events) for every model they create, so a listener might send a welcome email to each seeded user. To seed without events, pass `event.Muted(ctx)` in place of `ctx`.
+-->
+> [!NOTE]
+> ファクトリは作成するすべてのモデルに対して [model events](models.md#events) をディスパッチするため、リスナーがシードされた各ユーザーにウェルカムメールを送信する可能性があります。イベントを発生させずにシードするには、`ctx` の代わりに `event.Muted(ctx)` を渡してください。
 
 <a name="overriding-columns"></a>
 <!-- ### Overriding columns -->
 ### Overriding columns
 
-<!-- To set specific columns for one call, such as a user's name that a test checks on their profile page, pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type: -->
-プロフィールページで検査するユーザー名など、1回の呼び出しで特定カラムを設定するには、ファクトリの後に関数リテラルを渡します。ステート適用後のモデルを受け取り、コンパイラが各フィールドの名前と型を検査します。
+<!-- To set specific columns for one call (for example, a user's name that a test checks on their profile page), pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type: -->
+1回の呼び出しで特定のカラムを設定するには（たとえば、テストでプロフィールページ上のユーザー名を確認する場合）、ファクトリーの後に関数リテラルを渡します。この関数は、ファクトリーのステートが実行された後のモデルを受け取り、コンパイラが各フィールドの名前と型をチェックします。
 
 ```go
 taylor := client.Create(factories.User, func(u *models.User) {
@@ -273,8 +281,8 @@ users := client.CreateMany(10, factories.User.Sequence(func(_ *factory.Faker, us
 <!-- ## Factory relationships -->
 ## Factory relationships
 
-<!-- Most tests need related rows, such as a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does, such as `"user"` for `User` and `"posts"` for `Posts`. If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
-多くのテストには、複数の投稿を持つユーザーやタグ付き投稿などの関連行が必要です。ファクトリのリレーションメソッドはモデルと一緒にこれらを作ります。各メソッドは `model.Load` と同じく、`User` には `"user"`、`Posts` には `"posts"` など、スネークケースのフィールド名を受け取ります。対応するリレーションがない、または種類が違う場合は修正方法を示すメッセージでパニックになり、最初に使うテストで誤りを発見できます。
+<!-- Most tests need related rows, like a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does (`"user"` for `User`, `"posts"` for `Posts`). If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake. -->
+ほとんどのテストでは、いくつかの投稿を持つユーザーやタグ付きの投稿など、関連する行が必要です。ファクトリーのリレーションシップメソッドは、モデルとともにそれらの行を作成します。各メソッドは、`model.Load` と同様に、リレーションシップフィールドの名前をスネークケースで受け取ります（`User` には `"user"`、`Posts` には `"posts"`）。モデルにその名前のリレーションシップがない場合、またはリレーションシップの種類が正しくない場合、メソッドは修正方法を示すメッセージとともにパニックを起こすため、そのファクトリーを使用する最初のテストで間違いが見つかります。
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
@@ -299,10 +307,10 @@ users := client.CreateMany(5, factories.User.Has(
 ```
 
 <!-- This creates 5 users, 15 posts, and 30 comments in one transaction. -->
-これは1つのトランザクションで、5人のユーザー、15件の投稿、30件のコメントを作ります。
+これにより、1つのトランザクションで 5 件のユーザー、15 件の投稿、30 件のコメントが作成されます。
 
-<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model, such as a user's `Profile *Profile` field, use `HasOne`: -->
-ユーザーの `Profile *Profile` フィールドなど、[`has_one`](model-relationships.md#has-one-and-has-many) は1つのモデルを持つため、`HasOne` を使います。
+<!-- Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model (like a user's `Profile *Profile` field), use `HasOne`: -->
+[`has_one`](model-relationships.md#has-one-and-has-many) リレーションシップは単一のモデルを保持するため（ユーザーの `Profile *Profile` フィールドなど）、`HasOne` を使用します。
 
 ```go
 user := client.Create(factories.User.HasOne("profile", factories.Profile))
@@ -355,8 +363,8 @@ tags := client.CreateMany(3, factories.Tag)
 posts := client.CreateMany(5, factories.Post.Attach("tags", tags[0], tags[1], tags[2]))
 ```
 
-<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, such as whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
-2番目の呼び出しは5件すべての投稿に同じ3つのタグを関連付け、戻された各投稿はタグを保持します。タグを固定するかなど、結合テーブルの追加カラムを設定するには `HasWith` を使います。関連モデルの0始まりのインデックスに応じて結合行の値を返す関数を受け取ります。次の例は最初のタグを固定し、2番目は固定しません。
+<!-- The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't: -->
+2回目の呼び出しでは、同じ3つのタグを5件の投稿すべてに関連付け、返された各投稿はそのタグを保持します。タグが投稿にピン留めされているかどうかなど、中間テーブルに追加のカラムを設定するには、`HasWith` を使用します。これは、関連モデルの0始まりのインデックスに基づいて、中間テーブルの各行の値を返す関数を受け取ります。この例では、最初のタグはピン留めされ、2番目のタグはピン留めされません。
 
 ```go
 post := client.Create(factories.Post.HasWith("tags", 2, factories.Tag, func(i int) db.Values {
@@ -390,8 +398,8 @@ user := client.Create(factories.User)
 comments := client.CreateMany(3, factories.Comment.Recycle(user))
 ```
 
-<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice, such as `users`, to pick one of its models at random for each parent. -->
-これで全コメントと投稿が `user` に属します。`Recycle` は `For` へ渡すファクトリにも適用されるため、`factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` はコメントごとに `user` の公開済み投稿を作ります。`Recycle` に `users` などのスライスを渡し、各親をランダムに選ぶこともできます。
+<!-- Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent. -->
+これで、すべてのコメントとすべての投稿が `user` に属します。`Recycle` は `For` に渡すファクトリーにも適用されるため、`factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` はコメントごとに `user` による公開済みの投稿を作成します。また、`Recycle` にスライス（`users` など）を渡すと、親ごとにそのスライス内のモデルを1つランダムに選択できます。
 
 <a name="after-creating-callbacks"></a>
 <!-- ## After creating callbacks -->
@@ -448,20 +456,36 @@ func comments(ctx context.Context) error {
 <!-- Factory definitions, states, and sequences receive a `*factory.Faker`, which generates realistic random values on every run: -->
 ファクトリの定義、ステート、シーケンスは、実行ごとに現実的なランダム値を生成する `*factory.Faker` を受け取ります。
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `Name()`, `FirstName()`, `LastName()`, `UserName()` | A person's name, or part of one |
+| `Email()` | An address at `example.com`, `example.org`, or `example.net`, which can't receive mail |
+| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsum text, and three words joined by hyphens for a slug |
+| `Number(1, 100)`, `Decimal(1, 999, 2)`, `Float(0, 5)` | An `int`, a `numeric.Decimal` with two digits after its point, or a `float64` in the range |
+| `Boolean(25)` | `true` 25% of the time |
+| `Pick("draft", "review", "live")` | One of the values |
+| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | A `time.Time` before or after the application's time, or between two times |
+| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | A `date.Date` before or after today, or between two calendar dates |
+| `Company()`, `StreetAddress()`, `City()`, `State()`, `PostalCode()`, `Country()`, `CountryCode()`, `PhoneNumber()` | Address book data |
+| `URL()`, `IPv4()`, `IPv6()` | Web and network addresses reserved for examples and documentation |
+| `UUID()`, `ULID()`, `Alphanumeric(10)` | Identifiers |
+| `Password()` | A hash of `"password"` |
+-->
 | メソッド | 戻り値 |
 | --- | --- |
-| `Name()`, `FirstName()`, `LastName()`, `UserName()` | 人名またはその一部 |
-| `Email()` | メールを受信できない `example.com`、`example.org`、`example.net` のアドレス |
-| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsumのテキスト。slugは3語をハイフンで連結 |
+| `Name()`, `FirstName()`, `LastName()`, `UserName()` | 人の名前、またはその一部 |
+| `Email()` | `example.com`、`example.org`、または`example.net`のアドレス（メールを受信できません） |
+| `Word()`, `Words(5)`, `Slug()`, `Sentence()`, `Paragraph()`, `Paragraphs(3)` | Lorem ipsumテキスト、およびスラッグ用に3つの単語をハイフンで連結したもの |
 | `Number(1, 100)`, `Decimal(1, 999, 2)`, `Float(0, 5)` | 範囲内の `int`、小数点以下2桁の `numeric.Decimal`、または `float64` |
-| `Boolean(25)` | 25%の確率で `true` |
-| `Pick("draft", "review", "live")` | 指定した値のいずれか |
-| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | アプリケーション時刻の前後、または2つの時刻の間の `time.Time` |
-| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | 今日の前後、または2つの暦上の日付の間の `date.Date` |
-| `Company()`, `StreetAddress()`, `City()`, `State()`, `PostalCode()`, `Country()`, `CountryCode()`, `PhoneNumber()` | 住所録のデータ |
+| `Boolean(25)` | 25%の確率で`true` |
+| `Pick("draft", "review", "live")` | 値のいずれか1つ |
+| `Past(30 * 24 * time.Hour)`, `Future(7 * 24 * time.Hour)`, `Between(start, end)` | アプリケーションの時刻より前または後、あるいは2つの時刻の間の `time.Time` |
+| `PastDate(30 * 24 * time.Hour)`, `FutureDate(365 * 24 * time.Hour)`, `DateBetween(start, end)` | 今日より前または後、あるいは2つの暦日の間の`date.Date` |
+| `Company()`, `StreetAddress()`, `City()`, `State()`, `PostalCode()`, `Country()`, `CountryCode()`, `PhoneNumber()` | アドレス帳データ |
 | `URL()`, `IPv4()`, `IPv6()` | 例やドキュメント用に予約されたWebアドレスとネットワークアドレス |
 | `UUID()`, `ULID()`, `Alphanumeric(10)` | 識別子 |
-| `Password()` | `"password"` のハッシュ |
+| `Password()` | `"password"`のハッシュ |
 
 <a name="unique-values"></a>
 <!-- ### Unique values -->
@@ -474,8 +498,8 @@ func comments(ctx context.Context) error {
 Email: fake.Unique().Email(),
 ```
 
-<!-- When a generated value repeats several times in a row, `Unique()` appends a number, such as `ayla.hirthe.2@example.net`, so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table. -->
-生成値が連続して何度も重複すると、`Unique()` は `ayla.hirthe.2@example.net` のように数値を付け、枯渇しないようにします。`Unique().Number(..)` と `Unique().Alphanumeric(..)` は形式を変えずに数値を付けられないため、範囲がほぼ尽きるとパニックになります。`Unique()` が追跡するのはfakerの生成値だけで、既存のデータベース行は対象外です。
+<!-- When a generated value repeats several times in a row, `Unique()` appends a number (like `ayla.hirthe.2@example.net`) so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table. -->
+生成された値が何回か連続して重複すると、`Unique()` は（`ayla.hirthe.2@example.net` のように）数値を付加するため、値が尽きることはありません。`Unique().Number(..)` と `Unique().Alphanumeric(..)` は値の形式を変えずに数値を付加できないため、範囲内の値をほぼ使い切るとパニックを起こします。なお、`Unique()` が追跡するのは faker が生成した値のみで、データベーステーブルにすでに存在する行は追跡しません。
 
 <a name="passwords"></a>
 <!-- ### Passwords -->
@@ -489,10 +513,10 @@ Email: fake.Unique().Email(),
 ### Repeatable values
 
 <!-- When a test fails on a fake value, you want the next run to fail on that value again. The test client seeds its faker from the test's name, so a test gets the same fake values each time it runs. -->
-偽の値でテストが失敗した場合、次も同じ値で失敗を再現したいはずです。テストクライアントはテスト名をfakerのシードとするため、実行のたびに同じ値になります。
+偽の値が原因でテストが失敗した場合、次の実行でも同じ値で失敗するようにしたいものです。テストクライアントはテスト名を基に faker のシードを設定するため、テストを実行するたびに同じ偽の値が得られます。
 
-<!-- If you'd like the same values outside a test, such as in a seeder that builds a demo database, give the factories a faker with a `Seed` of your own through `factory.WithFaker`: -->
-デモ用データベースのシーダなど、テスト外でも同じ値が必要なら、独自の `Seed` を持つfakerを `factory.WithFaker` で指定します。
+<!-- If you'd like the same values outside a test (for example, in a seeder that builds a demo database), give the factories a faker with a `Seed` of your own through `factory.WithFaker`: -->
+テストの外でも同じ値を使いたい場合（たとえば、デモ用データベースを構築するシーダーなど）は、`factory.WithFaker` を通じて、独自の `Seed` を設定した faker をファクトリに渡してください。
 
 ```go
 ctx = factory.WithFaker(ctx, &factory.Faker{Hasher: hash.From(ctx), Seed: 42})
@@ -528,5 +552,5 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-<!-- Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, such as `user.Email`. -->
-偽の値はテストごとに異なるため、テストで設定した値を検証するか、`user.Email` のようにファクトリの戻り値から読み取ってください。
+<!-- Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, like `user.Email`. -->
+偽の値はテストごとに異なるため、テストで設定した値に対してアサーションを行うか、`user.Email` のようにファクトリが返したモデルから値を読み取ってください。

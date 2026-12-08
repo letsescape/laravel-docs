@@ -73,7 +73,7 @@ Factories insert their models with [`model.Create`](models.md#creating-models), 
 <a name="where-factories-live"></a>
 ### Where factories live
 
-Keep each model's factory and its states in `database/factories`, in a file named for the model, such as `database/factories/post.go`. Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, such as `factories.Post`.
+Keep each model's factory and its states in `database/factories`, in a file named for the model (for example, `database/factories/post.go`). Every file in the directory belongs to the `factories` package, so tests and seeders import `app/database/factories` once and reach each factory by name, like `factories.Post`.
 
 A definition sets each column that has no default in the database. Leave out the ID and the timestamps, which the database and `model.Create` fill in, and any column you've tagged `db:",default"`. When you add a required column to a model, add it to the model's factory too, so the tests that use the factory keep passing.
 
@@ -105,7 +105,7 @@ Before the factory inserts each post, it creates a user with the `User` factory 
 <a name="factory-states"></a>
 ### Factory states
 
-Factory states let you define reusable changes to a model's default values, such as a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes:
+Factory states let you define reusable changes to a model's default values, like a published post or a user who hasn't verified their email address. Write each state as a function that takes the faker and a pointer to the model and sets the columns it changes:
 
 ```go
 // database/factories/post.go
@@ -124,7 +124,7 @@ To apply states, pass them to the factory's `State` method. States run after the
 post := client.Create(factories.Post.State(factories.Published))
 ```
 
-If a state needs a value from the caller, such as a post's title, write a function that takes the value and returns the state:
+If a state needs a value from the caller (like a post's title), write a function that takes the value and returns the state:
 
 ```go
 // database/factories/post.go
@@ -135,7 +135,7 @@ func Titled(title string) func(*factory.Faker, *models.Post) {
 }
 ```
 
-Then pass the returned state to `State` as you would any other, such as `factories.Post.State(factories.Titled("Hello"))`.
+Then pass the returned state to `State` as you would any other: `factories.Post.State(factories.Titled("Hello"))`.
 
 A factory's methods return a new factory and leave the factory you call them on unchanged. If several tests use the same variation, you may call `State` once and keep the new factory in a variable:
 
@@ -190,7 +190,7 @@ Every factory in one `db:seed` run shares the run's faker, so the faker's [uniqu
 <a name="overriding-columns"></a>
 ### Overriding columns
 
-To set specific columns for one call, such as a user's name that a test checks on their profile page, pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type:
+To set specific columns for one call (for example, a user's name that a test checks on their profile page), pass a function literal after the factory. The function receives the model after the factory's states have run, and the compiler checks each field's name and type:
 
 ```go
 taylor := client.Create(factories.User, func(u *models.User) {
@@ -236,7 +236,7 @@ users := client.CreateMany(10, factories.User.Sequence(func(_ *factory.Faker, us
 <a name="factory-relationships"></a>
 ## Factory relationships
 
-Most tests need related rows, such as a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does, such as `"user"` for `User` and `"posts"` for `Posts`. If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake.
+Most tests need related rows, like a user with a few posts or a post with tags. A factory's relationship methods create those rows along with the model. Each method takes the name of a relationship field in snake case, as `model.Load` does (`"user"` for `User`, `"posts"` for `Posts`). If the model has no relationship by that name, or the relationship is of the wrong kind, the method panics with a message that names the fix, so the first test that uses the factory finds the mistake.
 
 <a name="has-one-and-has-many"></a>
 ### Has one and has many
@@ -259,7 +259,7 @@ users := client.CreateMany(5, factories.User.Has(
 
 This creates 5 users, 15 posts, and 30 comments in one transaction.
 
-Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model, such as a user's `Profile *Profile` field, use `HasOne`:
+Because a [`has_one`](model-relationships.md#has-one-and-has-many) relationship holds a single model (like a user's `Profile *Profile` field), use `HasOne`:
 
 ```go
 user := client.Create(factories.User.HasOne("profile", factories.Profile))
@@ -305,7 +305,7 @@ tags := client.CreateMany(3, factories.Tag)
 posts := client.CreateMany(5, factories.Post.Attach("tags", tags[0], tags[1], tags[2]))
 ```
 
-The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, such as whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't:
+The second call links the same three tags to every one of the five posts, and each returned post holds its tags. To set extra columns on the join table, like whether a tag is pinned to the post, use `HasWith`, which takes a function that returns each join row's values by the related model's zero-based index. In this example, the first tag is pinned and the second isn't:
 
 ```go
 post := client.Create(factories.Post.HasWith("tags", 2, factories.Tag, func(i int) db.Values {
@@ -335,7 +335,7 @@ user := client.Create(factories.User)
 comments := client.CreateMany(3, factories.Comment.Recycle(user))
 ```
 
-Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice, such as `users`, to pick one of its models at random for each parent.
+Every comment and every post now belongs to `user`. `Recycle` also reaches factories you pass to `For`, so `factories.Comment.For("commentable", factories.PublishedPost).Recycle(user)` creates a published post by `user` for each comment. You may also pass `Recycle` a slice (like `users`) to pick one of its models at random for each parent.
 
 <a name="after-creating-callbacks"></a>
 ## After creating callbacks
@@ -408,7 +408,7 @@ For columns with a unique index, such as `email`, call `Unique()` before the met
 Email: fake.Unique().Email(),
 ```
 
-When a generated value repeats several times in a row, `Unique()` appends a number, such as `ayla.hirthe.2@example.net`, so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table.
+When a generated value repeats several times in a row, `Unique()` appends a number (like `ayla.hirthe.2@example.net`) so it never runs out. `Unique().Number(..)` and `Unique().Alphanumeric(..)` can't append a number without changing the value's shape, so they panic once their range is nearly exhausted. Note that `Unique()` only tracks the values the faker generated, not rows already in the database table.
 
 <a name="passwords"></a>
 ### Passwords
@@ -420,7 +420,7 @@ When a generated value repeats several times in a row, `Unique()` appends a numb
 
 When a test fails on a fake value, you want the next run to fail on that value again. The test client seeds its faker from the test's name, so a test gets the same fake values each time it runs.
 
-If you'd like the same values outside a test, such as in a seeder that builds a demo database, give the factories a faker with a `Seed` of your own through `factory.WithFaker`:
+If you'd like the same values outside a test (for example, in a seeder that builds a demo database), give the factories a faker with a `Seed` of your own through `factory.WithFaker`:
 
 ```go
 ctx = factory.WithFaker(ctx, &factory.Faker{Hasher: hash.From(ctx), Seed: 42})
@@ -454,4 +454,4 @@ func TestUsersCanDeleteTheirPosts(t *testing.T) {
 }
 ```
 
-Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, such as `user.Email`.
+Because fake values vary from one test to the next, assert against values your test set, or read them from the models the factory returned, like `user.Email`.

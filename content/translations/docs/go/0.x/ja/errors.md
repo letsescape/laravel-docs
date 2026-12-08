@@ -29,28 +29,32 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error, such as when a requested post doesn't exist or a database query fails, Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
-新しいLaravelプロジェクトを作成すると、エラー処理はすでに設定されています。要求した投稿がない場合やデータベースクエリが失敗した場合など、ハンドラーがエラーで失敗すると、LaravelはHTTPレスポンスに変換します。APIクライアントにはJSONを、ブラウザにはエラーページを返します。サーバーの[failure](#failures-and-expected-outcomes)の場合は、原因を調査できるようログにも記録します。
+<!-- When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error (for example, when a requested post doesn't exist or a database query fails), Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong. -->
+Laravelの新しいプロジェクトを作成すると、エラー処理はすでに設定されています。ハンドラーがエラーで失敗するたびに（たとえば、リクエストされた投稿が存在しない場合やデータベースクエリが失敗した場合）、LaravelはそのエラーをHTTPレスポンスに変換します。APIクライアントにはJSONを、ブラウザーにはエラーページを返します。エラーがサーバーの[failure](#failures-and-expected-outcomes)である場合、Laravelはログにも記録するため、何が問題だったのかを調査できます。
 
 <!-- Whenever you need to customize how your application reports or renders errors, set the `Errors` option in `bootstrap/app.go`. -->
-アプリケーションのエラー報告やレンダリング方法をカスタマイズするには、`bootstrap/app.go`の`Errors`オプションを設定してください。
+アプリケーションでのエラーの報告方法や表示方法をカスタマイズする必要がある場合は、`bootstrap/app.go`の`Errors`オプションを設定してください。
 
 <a name="debug-mode"></a>
 <!-- ## Debug mode -->
 ## Debug mode
 
 <!-- The `APP_DEBUG` environment variable controls how much detail Laravel exposes when a server failure occurs. When `APP_DEBUG=true`, a failure's error page shows the error's message and its Go type, the source around the line that failed or panicked, the errors it wraps, and the request's headers and route, along with the stack for a panic. JSON responses include the type in an `error` key and a panic's stack in a `trace` key. The type is the one beneath any context you added with `fmt.Errorf`, so a `*db.QueryError` wrapped as `loading post 7: %w` is still shown as a `*db.QueryError`. -->
-`APP_DEBUG`環境変数は、サーバー障害時にLaravelが公開する詳細情報の範囲を制御します。`APP_DEBUG=true`の場合、エラーページにはメッセージ、Goの型、失敗やパニックが発生した行の周辺ソース、ラップしたエラー、リクエストのヘッダーとルートが表示されます。パニックではスタックも表示します。JSONレスポンスは`error`キーに型を、`trace`キーにパニックのスタックを含めます。型は`fmt.Errorf`で追加したコンテキストの内側の型なので、`loading post 7: %w`でラップした`*db.QueryError`も`*db.QueryError`として表示されます。
+`APP_DEBUG`環境変数は、サーバー障害が発生したときにLaravelが公開する情報の詳細度を制御します。`APP_DEBUG=true`の場合、障害のエラーページには、エラーメッセージとそのGoの型、失敗またはパニックが発生した行の周辺のソースコード、ラップしているエラー、リクエストのヘッダーとルートが表示され、パニックの場合はスタックも表示されます。JSONレスポンスには、`error`キーに型が、`trace`キーにパニックのスタックが含まれます。この型は、`fmt.Errorf`で追加したコンテキストの内側にある型なので、`loading post 7: %w`としてラップされた`*db.QueryError`も、`*db.QueryError`として表示されます。
 
-<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf`, such as `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`, whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development: -->
-`APP_DEBUG=false`の場合、Laravelは障害メッセージを「Server Error」に置き換えるため、ログ向けの内部メッセージがユーザーに漏れません。唯一の例外は、`web.Abort`や`web.Abortf`でクライアントに意図的に返す障害です。たとえば、`web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`のメッセージはJSONレスポンスに含まれます。設定にかかわらず、Laravelは完全なエラーを[logs](logging.md)に記録します。デバッグモードは有効にしない限り無効で、新しいアプリケーションはローカル開発用に`.env`で有効にします。
+<!-- When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf` (like `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`), whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development: -->
+`APP_DEBUG=false`の場合、Laravelは障害メッセージを「Server Error」に置き換えるため、ログ用に書かれた内部メッセージがユーザーに漏れることはありません。唯一の例外は、`web.Abort`または`web.Abortf`を使ってクライアント向けに意図的に発生させた障害（`web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`など）で、そのメッセージはJSONレスポンスに含まれます。設定にかかわらず、Laravelはエラー全体を[logs](logging.md)。デバッグモードは有効にしない限り無効ですが、新しいアプリケーションではローカル開発用に`.env`で有効にされています。
 
 ```ini
 APP_DEBUG=true
 ```
 
+<!--
 > [!WARNING]
-> 本番環境では必ず`APP_DEBUG`を`false`に設定してください。デバッグページは、スタックトレースや、クエリ、ファイルパスなどの内部エラーメッセージをユーザーに公開します。
+> Always set `APP_DEBUG` to `false` in production. The debug page exposes stack traces and internal error messages, like a query or a file path, to your users.
+-->
+> [!WARNING]
+> 本番環境では、必ず`APP_DEBUG`を`false`に設定してください。デバッグページは、スタックトレースや、クエリやファイルパスなどの内部エラーメッセージをユーザーに公開します。
 
 <a name="returning-errors"></a>
 <!-- ## Returning errors -->
@@ -80,10 +84,10 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- If the database query fails, `model.FromRoute` returns an error that responds with a `500`. If no user matches the route's ID, it returns a `*db.NotFoundError`, which responds with a `404` because it carries a [status of its own](#errors-with-their-own-status). -->
-データベースクエリが失敗すると、`model.FromRoute`は`500`で応答するエラーを返します。ルートのIDに一致するユーザーがなければ、`*db.NotFoundError`を返します。このエラーは[status of its own](#errors-with-their-own-status)を持つため、`404`で応答します。
+データベースクエリが失敗すると、`model.FromRoute`は`500`で応答するエラーを返します。ルートのIDに一致するユーザーがいない場合は、`*db.NotFoundError`を返します。このエラーは[status of its own](#errors-with-their-own-status)を持つため、`404`で応答します。
 
-<!-- Only the handler turns an error into a response. The code your handlers call, such as a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls, returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`: -->
-エラーをレスポンスに変換するのはハンドラーだけです。ジョブからも呼ばれる[your own packages](structure.md#adding-your-own-packages)内の関数など、ハンドラーが呼び出すコードは通常の`error`を返します。その場限りのエラーを返すには、`errors.New`や`fmt.Errorf`で作成してください。
+<!-- Only the handler turns an error into a response. The code your handlers call (for example, a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls) returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`: -->
+エラーをレスポンスに変換するのはハンドラーだけです。ハンドラーが呼び出すコード（たとえば、ジョブからも呼び出される、[your own packages](structure.md#adding-your-own-packages)のいずれかにある関数）は、通常の`error`を返します。その場限りのエラーを返したい場合は、`errors.New`または`fmt.Errorf`で作成してください。
 
 ```go
 func headerRow(contents string) (string, error) {
@@ -103,8 +107,8 @@ func headerRow(contents string) (string, error) {
 <!-- ### Defining your own errors -->
 ### Defining your own errors
 
-<!-- When the code that calls yours needs to tell one failure from another, such as a declined card from a database outage, give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, such as the reason a card was declined, define a type with an `Error` method: -->
-呼び出し元がカードの拒否とデータベース停止などの失敗を区別する必要がある場合は、失敗ごとに独自のエラーを用意してください。詳細が不要な失敗には、`errors.New`でセンチネルエラーを宣言します。カードが拒否された理由などの詳細を持つ失敗には、`Error`メソッドを持つ型を定義してください。
+<!-- When the code that calls yours needs to tell one failure from another (like a declined card from a database outage), give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, like the reason a card was declined, define a type with an `Error` method: -->
+自分のコードを呼び出す側で、ある障害を別の障害と区別する必要がある場合（カードの決済拒否とデータベースの停止を区別する場合など）は、その障害専用のエラーを用意してください。詳細情報が不要な障害には、`errors.New`でセンチネルエラーを宣言します。カードの決済が拒否された理由など、詳細情報を持つ障害には、`Error`メソッドを持つ型を定義します。
 
 ```go
 package billing
@@ -208,8 +212,8 @@ func (subscriptionRequired) Respond(r *web.Request) *web.Response {
 <!-- ### Adding context -->
 ### Adding context
 
-<!-- Low-level errors such as `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`: -->
-`connection refused`などの低水準のエラーだけでは、発生時にアプリケーションが何をしていたかを説明できないことが多いものです。ログ用のコンテキストを追加するには、`fmt.Errorf`と`%w`でエラーをラップしてください。
+<!-- Low-level errors like `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`: -->
+`connection refused`のような低レベルのエラーだけでは、発生時にアプリケーションが何をしていたかはほとんどわかりません。ログにコンテキストを付加するには、`fmt.Errorf`と`%w`を使ってエラーをラップします。
 
 ```go
 post, err := model.FromRoute[models.Post](r, "post")
@@ -228,8 +232,8 @@ if err != nil {
 <!-- ## HTTP errors -->
 ## HTTP errors
 
-<!-- Sometimes a handler needs to stop and respond with an HTTP status directly, such as `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it: -->
-ハンドラーを停止し、`404 Not Found`や`403 Forbidden`などのHTTPステータスで直接応答する必要がある場合があります。`web.Abort`は、指定したステータスコードのエラーレスポンスを返します。たとえば、次のハンドラーは投稿の著者だけに削除を許可します。
+<!-- Sometimes a handler needs to stop and respond with an HTTP status directly, like `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it: -->
+ハンドラーでは、処理を停止して`404 Not Found`や`403 Forbidden`などのHTTPステータスを直接返す必要がある場合があります。`web.Abort`は、指定したステータスコードのエラーレスポンスを返します。たとえば、次のハンドラーでは、投稿の作成者だけがその投稿を削除できます。
 
 ```go
 package posts
@@ -259,8 +263,8 @@ func Destroy(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The user sees the status's standard text, such as "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does: -->
-ユーザーには「Forbidden」などの標準ステータステキストが表示されます。独自のメッセージを表示するには、`fmt.Errorf`と同様にメッセージを整形する`web.Abortf`を使用してください。
+<!-- The user sees the status's standard text, like "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does: -->
+ユーザーには「Forbidden」のような、そのステータスの標準テキストが表示されます。代わりに独自のメッセージを表示するには、`web.Abortf`を使います。これは`fmt.Errorf`と同様にメッセージを整形します。
 
 ```go
 return web.Abortf(http.StatusConflict, "The name %q is taken.", user.Name)
@@ -340,17 +344,17 @@ Laravelはこのエラーを[validation](validation.md#adding-errors-after-valid
 ## Failures and expected outcomes
 
 <!-- Laravel handles errors differently depending on their HTTP status code: -->
-LaravelはHTTPステータスコードに応じてエラーを異なる方法で処理します。
+Laravelは、HTTPステータスコードに応じてエラーを異なる方法で処理します。
 
 <!--
-- **Failures** have a `5xx` server status, such as `500` or `503`. Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
-- **Expected outcomes** have any other status, usually a `4xx` client status such as `404`, `403`, or `422`. Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
+- **Failures** have a `5xx` server status (`500`, `503`, and so on). Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
+- **Expected outcomes** have any other status, usually a `4xx` client status (`404`, `403`, `422`, and so on). Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
 -->
-- **障害**は、`500`や`503`などの`5xx`サーバーステータスを持ちます。Laravelはエラーをログに記録し、[report hook](#reporting-errors)に渡して報告し、デバッグモード以外ではユーザーにメッセージを見せません。
-- **想定された結果**はそれ以外のステータスで、通常は`404`、`403`、`422`などの`4xx`クライアントステータスです。Laravelはこれらを報告しません。JSONレスポンスにはエラーメッセージを含め、HTMLエラーページにはステータスを表示します。
+- **障害**は、`5xx`のサーバーステータス（`500`、`503`など）を持ちます。Laravelはエラーをログに記録し、[report hook](#reporting-errors)に渡すことで報告します。また、デバッグモード以外では、そのメッセージをユーザーに表示しません。
+- **想定される結果**は、それ以外のステータスを持ち、通常は`4xx`のクライアントステータス（`404`、`403`、`422`など）です。Laravelはこれらを報告しません。JSONレスポンスにはエラーメッセージが含まれますが、HTMLエラーページにはステータスが表示されます。
 
 <!-- A status you chose with `web.Abort`, `web.Abortf`, or a `web.Error` without an `Err` field isn't a fault, so Laravel doesn't report it, even a `503`. When something went wrong behind the status, give the error its cause with `%w` or the `Err` field, and Laravel reports the failure with its cause. -->
-`web.Abort`、`web.Abortf`、または`Err`フィールドのない`web.Error`で選択したステータスは故障ではないため、`503`であってもLaravelは報告しません。そのステータスの背後で問題が起きている場合は、`%w`または`Err`フィールドで原因を付けてください。Laravelは原因とともに障害を報告します。
+`web.Abort`、`web.Abortf`、または`Err`フィールドのない`web.Error`で選択したステータスは障害ではないため、`503`であってもLaravelは報告しません。そのステータスの背後で何か問題が発生した場合は、`%w`または`Err`フィールドを使ってエラーに原因を設定すると、Laravelはその原因とともに障害を報告します。
 
 <a name="reporting-and-carrying-on"></a>
 <!-- ### Reporting and carrying on -->
@@ -400,10 +404,10 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- `r.Report` logs the error with the request's [context](logging.md#adding-context) and passes it to your report hook. It skips expected outcomes, so reporting a `404` does nothing. -->
-`r.Report`はリクエストの[context](logging.md#adding-context)とともにエラーをログに記録し、報告フックに渡します。想定された結果はスキップするため、`404`を報告しても何も起こりません。
+`r.Report`は、リクエストの[context](logging.md#adding-context)とともにエラーをログに記録し、報告フックに渡します。想定される結果はスキップするため、`404`を報告しても何も起こりません。
 
-<!-- Code below the handler, such as a job or a function that a handler and a command both call, has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task: -->
-ジョブや、ハンドラーとコマンドが共通して呼ぶ関数など、ハンドラーの下のコードにはリクエストではなく`ctx`があります。そのコードでは、リクエスト、ジョブ、コマンド、リスナー、スケジュールされたタスクで使える`laravel.Report`で報告します。
+<!-- Code below the handler (like a job, or a function that a handler and a command both call) has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task: -->
+ハンドラーより下位のコード（ジョブや、ハンドラーとコマンドの両方から呼び出される関数など）には、リクエストの代わりに`ctx`があります。このコードでは`laravel.Report`を使って報告します。これは、リクエスト、ジョブ、コマンド、リスナー、スケジュールされたタスクで動作します。
 
 ```go
 if err := search.Index(ctx, post); err != nil {
@@ -418,31 +422,35 @@ if err := search.Index(ctx, post); err != nil {
 <!-- If a handler or a middleware panics, Laravel recovers the panic, reports a `*web.PanicError` that holds the panic's value and its stack, and renders a `500` response while your application continues serving other requests. Even so, return errors for failures you anticipate and reserve panics for bugs. -->
 ハンドラーやミドルウェアでパニックが起きると、Laravelは復旧し、パニックの値とスタックを含む`*web.PanicError`を報告して、`500`レスポンスをレンダリングします。アプリケーションは他のリクエストを処理し続けます。それでも、想定できる失敗にはエラーを返し、パニックはバグのために残してください。
 
+<!--
 > [!WARNING]
-> 自分で開始したgoroutineのパニックはLaravelが復旧しないため、プロセス全体が終了します。パニックを復旧して報告する[`r.Background`](context.md#background-work)で処理を開始するか、goroutine内で自分で復旧してください。
+> Laravel doesn't recover a panic in a goroutine that you start yourself, so that panic ends the whole process. Start the work with [`r.Background`](context.md#background-work), which recovers and reports a panic, or recover in the goroutine yourself.
+-->
+> [!WARNING]
+> Laravel は、自分で開始した goroutine 内のパニックをリカバリーしないため、そのパニックによってプロセス全体が終了します。パニックをリカバリーして報告する [`r.Background`](context.md#background-work) で処理を開始するか、goroutine 内で自分でリカバリーしてください。
 
 <a name="error-pages"></a>
 <!-- ## Error pages -->
 ## Error pages
 
-<!-- Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, such as `{"message": "Not Found"}`. All other requests receive an HTML error page. -->
-[expect JSON](requests.md#content-negotiation)に該当するリクエストと、`routes/api.go`のルートへのすべてのリクエストは、`{"message": "Not Found"}`などのJSONエラーを受け取ります。それ以外はHTMLエラーページを受け取ります。
+<!-- Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, for example `{"message": "Not Found"}`. All other requests receive an HTML error page. -->
+[expect JSON](requests.md#content-negotiation)リクエストと、`routes/api.go` 内のルートへのすべてのリクエストは、`{"message": "Not Found"}` などの JSON 形式でエラーを受け取ります。それ以外のすべてのリクエストは HTML エラーページを受け取ります。
 
 <!-- In JSON, the message comes from the error that set the status code, whether passed to `web.Abortf` or `web.Errorf`, or returned by the `Error` method of an error with a [`StatusCode` method](#errors-with-their-own-status): -->
-JSONのメッセージは、ステータスコードを設定したエラーから取得します。`web.Abortf`や`web.Errorf`に渡したもの、または[`StatusCode` method](#errors-with-their-own-status)を持つエラーの`Error`メソッドが返したメッセージです。
+JSON では、メッセージはステータスコードを設定したエラーに由来します。これは、`web.Abortf` または `web.Errorf` に渡されたエラーでも、[`StatusCode` method](#errors-with-their-own-status)を持つエラーの `Error` メソッドによって返されたメッセージでも同様です。
 
 ```go
 return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
-<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase, such as "Not Found" or "Page Expired", and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
-たとえば、`*billing.DeclinedError`（`402`）で失敗すると、コンテキストでラップしていても「The card was declined: insufficient funds」と表示されます。`web.Abort`は「Not Found」や「Page Expired」などのステータスの理由句を使います。データベースの行がない場合、デバッグモード以外では「Not Found」と表示されます。サーバー障害は、デバッグモードが有効な場合や`web.Abort`または`web.Abortf`を使った場合を除き、「Server Error」と表示されます。
+<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
+たとえば、`*billing.DeclinedError`（`402`）で失敗すると、コンテキストを付加してラップしていても、「カードが拒否されました: 残高不足」が生成されます。`web.Abort` はステータスの理由句（「見つかりません」や「ページの有効期限切れ」など）を生成し、データベースの行が見つからない場合は、デバッグモード以外では「見つかりません」が生成されます。サーバーの障害では、デバッグモードがオンになっているか、`web.Abort` または `web.Abortf` を使用した場合を除き、「サーバーエラー」が生成されます。
 
-<!-- HTML error pages display the status code and reason phrase, such as "404 Not Found" or "419 Page Expired", whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTMLエラーページは、デバッグモードの有効・無効にかかわらず、「404 Not Found」や「419 Page Expired」などのステータスコードと理由句を表示します。`403`ページでは、[policy's denial](authorization.md#denying-with-a-message)でアクセス拒否の理由を説明できるよう、代わりにエラーメッセージを表示します。デバッグモードが有効な場合、サーバー障害にはデバッグページをレンダリングします。
+<!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
+HTML エラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由句（「404 見つかりません」や「419 ページの有効期限切れ」など）が表示されます。`403` ページでは、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できるように、代わりにエラーのメッセージが表示されます。デバッグモードがオンの場合、サーバーの障害では代わりにデバッグページがレンダリングされます。
 
-<!-- To customize your error pages, create a [view](views.md) named after the status code, such as `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title`, such as "Not Found", and the `Message` the page shows: -->
-エラーページをカスタマイズするには、`resources/views/errors/404.html`など、ステータスコードを名前にした[view](views.md)を作成してください。専用ビューのないステータス用に、`errors/4xx.html`と`errors/5xx.html`にフォールバックビューも作成できます。各ビューは、`Status`、「Not Found」などの`Title`、ページに表示する`Message`を持つ`web.ErrorPage`を受け取ります。
+<!-- To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows: -->
+エラーページをカスタマイズするには、`resources/views/errors/404.html` のように、ステータスコードにちなんだ名前の[view](views.md)を作成します。専用のビューがないステータスに対応するために、`errors/4xx.html` と `errors/5xx.html` にフォールバック用のビューを作成することもできます。各ビューは、`Status`、その `Title`（「見つかりません」など）、ページに表示する `Message` を含む `web.ErrorPage` を受け取ります。
 
 ```html
 {{template "layout" .}}
@@ -601,15 +609,24 @@ Errors: web.Errors{
 ### Inspecting errors
 
 <!-- Inside your error handler's functions and your tests, you may inspect an error with these functions: -->
-エラーハンドラーの関数やテスト内では、次の関数でエラーを調べられます。
+エラーハンドラーの関数内やテスト内では、次の関数を使用してエラーを調べることができます:
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `web.StatusOf(err)` | The status the error responds with (like `402`), or `500` for an error that chooses none. |
+| `web.PublicMessage(r, err)` | The message the error's response shows the user. |
+| `errors.Is(err, billing.ErrBelowMinimum)` | Whether the error is or wraps `billing.ErrBelowMinimum`. |
+| `errors.AsType[*billing.DeclinedError](err)` | The underlying `*billing.DeclinedError`, if there is one. |
+| `err.Error()` | Its whole message, including any context you wrapped around it. |
+-->
 | 関数 | 戻り値 |
 | --- | --- |
-| `web.StatusOf(err)` | `402`など、エラーが応答するステータス。指定がないエラーでは`500`。 |
-| `web.PublicMessage(r, err)` | エラーレスポンスでユーザーに表示するメッセージ。 |
-| `errors.Is(err, billing.ErrBelowMinimum)` | エラーが`billing.ErrBelowMinimum`であるか、それをラップしているか。 |
-| `errors.AsType[*billing.DeclinedError](err)` | 内部にあれば、その`*billing.DeclinedError`。 |
-| `err.Error()` | ラップしたコンテキストをすべて含む完全なメッセージ。 |
+| `web.StatusOf(err)` | エラーが応答するステータス（`402` など）、またはステータスを選択しないエラーの場合は `500`。 |
+| `web.PublicMessage(r, err)` | エラーのレスポンスがユーザーに表示するメッセージ。 |
+| `errors.Is(err, billing.ErrBelowMinimum)` | エラーが `billing.ErrBelowMinimum` であるか、またはそれをラップしているかどうか。 |
+| `errors.AsType[*billing.DeclinedError](err)` | 存在する場合は、基になる `*billing.DeclinedError`。 |
+| `err.Error()` | ラップして付加したコンテキストを含む、メッセージ全体。 |
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->

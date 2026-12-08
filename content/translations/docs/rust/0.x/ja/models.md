@@ -83,11 +83,11 @@ pub struct Post {
 }
 ```
 
-<!-- `#[default]` marks a column that has a database default (such as `votes` and `views`), allowing you to omit those fields in `create!` and receive the database-assigned value back. The `user` field is not a database column; it defines a [relationship](model-relationships.md#belongs-to) to the user who authored the post. -->
-`#[default]` は、`votes` や `views` などデータベースのデフォルト値を持つカラムを示します。これにより、`create!` でそのフィールドを省略して、データベースが割り当てた値を取得できます。`user` フィールドはデータベースのカラムではなく、投稿の作成者との[relationship](model-relationships.md#belongs-to)を定義します。
+<!-- `#[default]` marks a column that has a database default (`votes` and `views`, for example), allowing you to omit those fields in `create!` and receive the database-assigned value back. The `user` field is not a database column; it defines a [relationship](model-relationships.md#belongs-to) to the user who authored the post. -->
+`#[default]` は、データベースのデフォルト値を持つカラム（例：`votes` と `views`）を示します。これにより、`create!` でこれらのフィールドを省略し、データベースが割り当てた値を受け取ることができます。`user` フィールドはデータベースのカラムではなく、投稿を作成したユーザーへの [relationship](model-relationships.md#belongs-to) を定義します。
 
 <!-- You can query a model directly from a route handler: -->
-ルートハンドラーからモデルを直接検索できます。
+ルートハンドラから直接モデルに対してクエリを実行できます：
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -125,10 +125,19 @@ pub async fn index() -> laravel::Result<Page> {
 <!-- Laravel infers table, primary key, and column names by convention, so most models require no overrides: -->
 Laravelは規約に従ってテーブル名、主キー、カラム名を推論するため、ほとんどのモデルでは上書き指定が不要です。
 
-| 対象 | 規則 | 上書き |
+<!--
+| Convention | Rule | Override |
 | --- | --- | --- |
-| 接続 | デフォルト接続 | `#[model(connection = "directory")]` |
-| テーブル | 構造体名をスネークケースの複数形にします。`BlogPost` は `blog_posts`、`Category` は `categories` です。 | `#[model(table = "people")]` |
+| Connection | The default connection | `#[model(connection = "directory")]` |
+| Table | The struct's name in snake case, made plural: `BlogPost` is `blog_posts`, and `Category` is `categories` | `#[model(table = "people")]` |
+| Key | The `id` field | `#[key]` on another field |
+| Column | The field's name | `#[column("is_admin")]` on the field |
+| Route key | The key | `#[model(route_key = "slug")]` |
+-->
+| 規約 | ルール | オーバーライド |
+| --- | --- | --- |
+| 接続 | デフォルトの接続 | `#[model(connection = "directory")]` |
+| テーブル | 構造体名をスネークケースにして複数形にしたもの: `BlogPost` は `blog_posts`、`Category` は `categories` | `#[model(table = "people")]` |
 | キー | `id` フィールド | 別のフィールドに `#[key]` を指定 |
 | カラム | フィールド名 | フィールドに `#[column("is_admin")]` を指定 |
 | ルートキー | キー | `#[model(route_key = "slug")]` |
@@ -155,14 +164,22 @@ pub struct Person {
 ### Primary keys
 
 <!-- Laravel determines how new primary keys are generated from the key field's type. Most tables use an auto-incrementing `i64` key assigned by the database: -->
-Laravelはキーのフィールド型から、新しい主キーの生成方法を決定します。ほとんどのテーブルでは、データベースが割り当てる自動増分の `i64` キーを使用します。
+Laravel は、キーのフィールドの型に基づいて、新しい主キーの生成方法を決定します。ほとんどのテーブルでは、データベースによって割り当てられる自動インクリメントの `i64` キーを使用します:
 
+<!--
+| Key type | New keys |
+| --- | --- |
+| `i64`, `i32`, and the other integer types | Assigned by the database, like the auto-incrementing column created by `table.id()` |
+| `Uuid` | `create` generates a time-ordered version 7 UUID |
+| `Ulid` | `create` generates a ULID |
+| `String` | Must be provided explicitly when creating the model |
+-->
 | キーの型 | 新しいキー |
 | --- | --- |
-| `i64`、`i32`、その他の整数型 | `table.id()` で作成する自動増分カラムなど、データベースが割り当てます。 |
-| `Uuid` | `create` が時系列順に並ぶバージョン7のUUIDを生成します。 |
-| `Ulid` | `create` がULIDを生成します。 |
-| `String` | モデル作成時に明示的に指定する必要があります。 |
+| `i64`、`i32`、およびその他の整数型 | `table.id()` によって作成される自動インクリメント列のように、データベースによって割り当てられる |
+| `Uuid` | `create` が時系列順のバージョン 7 UUID を生成 |
+| `Ulid` | `create` が ULID を生成 |
+| `String` | モデルの作成時に明示的に指定する必要があります |
 
 <a name="defining-fields"></a>
 <!-- ### Defining fields -->
@@ -199,25 +216,46 @@ pub struct Invoice {
 <!-- Laravel supports the following field types out of the box (any of them may be wrapped in `Option<T>` for nullable columns): -->
 Laravelは次のフィールド型を標準でサポートします。NULLを許容するカラムでは、どの型も `Option<T>` で包めます。
 
+<!--
+| Rust type | Import | Column kind |
+| --- | --- | --- |
+| `i8`, `i16`, `i32`, `i64` | Prelude | Signed integers |
+| `u8`, `u16`, `u32`, `u64`, `usize` | Prelude | Unsigned integers |
+| `f32`, `f64` | Prelude | Floating-point numbers |
+| `Decimal` | `laravel::numeric::Decimal` | Exact [decimals](database.md#decimals) (money, rates) |
+| `bool` | Prelude | Booleans |
+| `String` | Prelude | Text / `VARCHAR` |
+| `Vec<u8>` | Prelude | Binary / `BLOB` / `BYTEA` |
+| `Timestamp` | `laravel::time::Timestamp` | Timestamps (`TIMESTAMPTZ` / `TIMESTAMP`) |
+| `civil::Date`, `civil::Time`, `civil::DateTime` | `laravel::time::civil` | Calendar dates, times, and datetimes |
+| `Uuid`, `Ulid` | `laravel::str` | UUIDs and ULIDs |
+| `IpAddr`, `Ipv4Addr`, `Ipv6Addr` | `std::net` | IP addresses |
+| `Json<T>`, `serde_json::Value`, `#[derive(db::Json)]` | `laravel::db` | [JSON columns](#json-columns) |
+| `#[derive(Enum)]` | Prelude | [Enum columns](#enum-columns) |
+| `Vector` | `laravel::db::Vector` | Vector embeddings (`pgvector` / MariaDB) |
+| `Encrypted<T>` | `laravel::crypt::Encrypted` | [Encrypted columns](encryption.md#encrypting-model-columns) |
+| `PasswordHash` | `laravel::hash::PasswordHash` | Hashed passwords |
+| `RememberToken` | `laravel::auth::RememberToken` | Authentication remember tokens |
+-->
 | Rustの型 | インポート | カラムの種類 |
 | --- | --- | --- |
-| `i8`, `i16`, `i32`, `i64` | Prelude | 符号付き整数 |
+| `i8`, `i16`, `i32`, `i64` | プレリュード | 符号付き整数 |
 | `u8`, `u16`, `u32`, `u64`, `usize` | Prelude | 符号なし整数 |
-| `f32`, `f64` | Prelude | 浮動小数点数 |
-| `Decimal` | `laravel::numeric::Decimal` | 正確な[decimals](database.md#decimals)（金額、率） |
-| `bool` | Prelude | 真偽値 |
-| `String` | Prelude | テキスト / `VARCHAR` |
-| `Vec<u8>` | Prelude | バイナリ / `BLOB` / `BYTEA` |
-| `Timestamp` | `laravel::time::Timestamp` | タイムスタンプ（`TIMESTAMPTZ` / `TIMESTAMP`） |
+| `f32`, `f64` | プレリュード | 浮動小数点数 |
+| `Decimal` | `laravel::numeric::Decimal` | 正確な [decimals](database.md#decimals)（金額、レート） |
+| `bool` | プレリュード | 真偽値 |
+| `String` | プレリュード | テキスト / `VARCHAR` |
+| `Vec<u8>` | プレリュード | バイナリ / `BLOB` / `BYTEA` |
+| `Timestamp` | `laravel::time::Timestamp` | タイムスタンプ (`TIMESTAMPTZ` / `TIMESTAMP`) |
 | `civil::Date`, `civil::Time`, `civil::DateTime` | `laravel::time::civil` | 暦日、時刻、日時 |
 | `Uuid`, `Ulid` | `laravel::str` | UUIDとULID |
 | `IpAddr`, `Ipv4Addr`, `Ipv6Addr` | `std::net` | IPアドレス |
 | `Json<T>`, `serde_json::Value`, `#[derive(db::Json)]` | `laravel::db` | [JSON columns](#json-columns) |
-| `#[derive(Enum)]` | Prelude | [Enum columns](#enum-columns) |
-| `Vector` | `laravel::db::Vector` | ベクトル埋め込み（`pgvector` / MariaDB） |
+| `#[derive(Enum)]` | プレリュード | [Enum columns](#enum-columns) |
+| `Vector` | `laravel::db::Vector` | ベクトル埋め込み (`pgvector` / MariaDB) |
 | `Encrypted<T>` | `laravel::crypt::Encrypted` | [Encrypted columns](encryption.md#encrypting-model-columns) |
 | `PasswordHash` | `laravel::hash::PasswordHash` | ハッシュ化されたパスワード |
-| `RememberToken` | `laravel::auth::RememberToken` | ログイン状態を保持する認証トークン |
+| `RememberToken` | `laravel::auth::RememberToken` | 認証状態を保持するためのトークン |
 
 <a name="timestamps"></a>
 <!-- ### Timestamps -->
@@ -233,8 +271,8 @@ Laravelは次のフィールド型を標準でサポートします。NULLを許
 <!-- ### Enum columns -->
 ### Enum columns
 
-<!-- To store a Rust enum in a text column, derive `Enum` alongside `Clone`, `Debug`, `Serialize`, and `Deserialize`. Laravel stores each variant using its Serde name (such as `"pro"` with `#[serde(rename_all = "snake_case")]`): -->
-Rustのenumをテキストカラムに保存するには、`Clone`、`Debug`、`Serialize`、`Deserialize` とともに `Enum` を導出してください。Laravelは各バリアントをSerdeの名前で保存します。たとえば、`#[serde(rename_all = "snake_case")]` を使うと `"pro"` になります。
+<!-- To store a Rust enum in a text column, derive `Enum` alongside `Clone`, `Debug`, `Serialize`, and `Deserialize`. Laravel stores each variant using its Serde name (`"pro"` with `#[serde(rename_all = "snake_case")]`): -->
+Rust の列挙型をテキストカラムに保存するには、`Clone`、`Debug`、`Serialize`、`Deserialize` とともに `Enum` を derive します。Laravel は各バリアントをその Serde 名（`#[serde(rename_all = "snake_case")]` を指定した場合は `"pro"`）で保存します:
 
 ```rust
 // src/models/customer.rs
@@ -257,8 +295,8 @@ pub struct Customer {
 }
 ```
 
-<!-- Enum columns work with typed queries and writes, such as `Customer::plan.eq(Plan::Pro)` and `update!(customer { plan: Plan::Pro })`. To store an enum whose variants carry data, derive [`db::Json`](#json-columns) and store it in a JSON column instead. -->
-enumのカラムは、`Customer::plan.eq(Plan::Pro)` や `update!(customer { plan: Plan::Pro })` などの型付きクエリや書き込みに対応します。バリアントがデータを持つenumを保存するには、[`db::Json`](#json-columns)を導出してJSONカラムに保存してください。
+<!-- Enum columns work with typed queries and writes, like `Customer::plan.eq(Plan::Pro)` and `update!(customer { plan: Plan::Pro })`. To store an enum whose variants carry data, derive [`db::Json`](#json-columns) and store it in a JSON column instead. -->
+列挙型カラムは、`Customer::plan.eq(Plan::Pro)` や `update!(customer { plan: Plan::Pro })` など、型付きのクエリや書き込みで使用できます。バリアントがデータを持つ列挙型を保存するには、[`db::Json`](#json-columns) を derive し、代わりに JSON カラムに保存します。
 
 <a name="json-columns"></a>
 <!-- ### JSON columns -->
@@ -288,10 +326,23 @@ pub struct User {
 ```
 
 <!-- If you don't need a dedicated struct, fields may also use `Json<Vec<T>>`, `Json<HashMap<K, V>>`, or `serde_json::Value`. -->
-専用の構造体が不要であれば、フィールドに `Json<Vec<T>>`、`Json<HashMap<K, V>>`、`serde_json::Value` も使用できます。
+専用の構造体が必要ない場合は、フィールドに `Json<Vec<T>>`、`Json<HashMap<K, V>>`、`serde_json::Value` を使用することもできます。
+
+<!-- To fill a JSON column from a form, mark its struct `#[laravel::input]` instead of deriving `Deserialize`. Each field can then have its own [validation rules](validation.md#nested-objects): -->
+フォームから JSON カラムに値を設定するには、`Deserialize` を derive する代わりに、その構造体に `#[laravel::input]` を付けます。これにより、各フィールドに独自の [validation rules](validation.md#nested-objects) を設定できます:
+
+```rust
+#[laravel::input]
+#[derive(Clone, Debug, PartialEq, Serialize, db::Json)]
+pub struct Preferences {
+    #[validate(one_of("light", "dark"))]
+    pub theme: String,
+    pub notifications: bool,
+}
+```
 
 <!-- When creating a model with a `db::Json` field, pass a variable or wrap an inline struct literal in parentheses inside `create!` so it isn't parsed as a nested [related model](#creating-related-models-together): -->
-`db::Json` フィールドを持つモデルを作成するときは、`create!` 内で変数を渡すか、インラインの構造体リテラルを丸括弧で囲んでください。これにより、ネストした[related model](#creating-related-models-together)として解析されるのを防げます。
+`db::Json` フィールドを持つモデルを作成する場合は、変数を渡すか、`create!` 内でインラインの構造体リテラルを括弧で囲み、ネストされた [related model](#creating-related-models-together) として解析されないようにします:
 
 ```rust
 use laravel::model::create;
@@ -353,8 +404,8 @@ JSONパス式、`json_contains`、`json_length` の詳細は、[query builder's 
 <!-- ### Values over several columns -->
 ### Values over several columns
 
-<!-- When a value spans multiple columns, such as a price with an amount and currency that you want to sum and index separately, derive `db::Embed` on a struct holding those columns and mark the model field `#[embed]`: -->
-個別に集計やインデックス化をしたい金額と通貨を持つ価格のように、1つの値が複数のカラムにまたがる場合は、それらのカラムを持つ構造体で `db::Embed` を導出し、モデルのフィールドに `#[embed]` を付けてください。
+<!-- When a value spans multiple columns (like a price with an amount and currency that you want to sum and index separately), derive `db::Embed` on a struct holding those columns and mark the model field `#[embed]`: -->
+値が複数のカラムにまたがる場合（金額と通貨を個別に集計したりインデックスを付けたりしたい価格など）は、それらのカラムを保持する構造体で `db::Embed` を derive し、モデルのフィールドに `#[embed]` を付けます:
 
 ```rust
 // src/models/order.rs
@@ -417,8 +468,8 @@ let matching = Order::query().filter(Order::total.eq(&price)).get().await?;
 let others = Order::query().filter(Order::total.ne(&price)).get().await?;
 ```
 
-<!-- Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (such as `"total": { "amount": 1500, "currency": "USD" }`). -->
-更新では実際に変わったサブカラムだけを書き込み、JSONへのシリアライズでは、`"total": { "amount": 1500, "currency": "USD" }` のようなネストしたオブジェクトでフィールドを表します。
+<!-- Updates only write the sub-columns that actually changed, and JSON serialization represents the field as a nested object (`"total": { "amount": 1500, "currency": "USD" }`). -->
+更新時には実際に変更されたサブカラムだけが書き込まれ、JSON シリアライズではフィールドがネストされたオブジェクト（`"total": { "amount": 1500, "currency": "USD" }`）として表現されます。
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -527,15 +578,19 @@ let title = Post::query()
     .await?;
 ```
 
+<!--
 > [!NOTE]
-> モデルのハイドレーションにはすべてのカラムが必要なため、モデルクエリは常に全カラムを選択し、`select` や `add_select` は公開しません。投稿ごとのコメント数など、関連レコードから計算した値を含めるには、[`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows)を使います。一部のカラムだけを独自の構造体に取得するには、[`db::table`](queries.md#retrieving-rows)を使用してください。
+> Because hydrating a model requires every column, model queries always select all columns and do not expose `select` or `add_select`. To include computed values from related records, such as each post's comment count, use [`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows). To select only a subset of columns into a custom struct, use [`db::table`](queries.md#retrieving-rows) instead.
+-->
+> [!NOTE]
+> モデルのハイドレーションにはすべてのカラムが必要なため、モデルのクエリは常にすべてのカラムを選択し、`select` や `add_select` は公開していません。各投稿のコメント数など、関連レコードから計算した値を含めるには、[`with_count` and other relationship aggregates](model-relationships.md#counting-related-rows) を使用します。一部のカラムだけを選択してカスタム構造体に格納するには、代わりに [`db::table`](queries.md#retrieving-rows) を使用します。
 
 <a name="filtering-with-typed-columns"></a>
 <!-- ### Filtering with typed columns -->
 ### Filtering with typed columns
 
-<!-- `#[model]` generates a typed column constant for every field on your struct, such as `Post::title` and `Post::votes`. Each column provides type-checked comparison methods like `eq`, `ne`, `lt`, `gt`, `is_in`, and `is_null`, so comparing a column against the wrong type fails at compile time: -->
-`#[model]` は、`Post::title` や `Post::votes` のように、構造体の全フィールドに型付きのカラム定数を生成します。各カラムには `eq`、`ne`、`lt`、`gt`、`is_in`、`is_null` などの型検査付き比較メソッドがあり、異なる型との比較はコンパイル時に失敗します。
+<!-- `#[model]` generates a typed column constant for every field on your struct (for example, `Post::title` and `Post::votes`). Each column provides type-checked comparison methods like `eq`, `ne`, `lt`, `gt`, `is_in`, and `is_null`, so comparing a column against the wrong type fails at compile time: -->
+`#[model]` は、構造体の各フィールドに対して型付きのカラム定数（たとえば `Post::title` や `Post::votes`）を生成します。各カラムは、`eq`、`ne`、`lt`、`gt`、`is_in`、`is_null` などの型チェック付き比較メソッドを提供するため、カラムを誤った型の値と比較するとコンパイル時にエラーになります:
 
 ```rust
 let posts = Post::query()
@@ -567,18 +622,32 @@ let posts = Post::query()
 <!-- Here are all of the comparison and ordering methods available on typed columns: -->
 型付きカラムで利用できる比較と並べ替えのメソッドは次のとおりです。
 
+<!--
+| Method | Columns | SQL |
+| --- | --- | --- |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Every column | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_in(values)`, `is_not_in(values)` | Every column | `in (...)`, `not in (...)`. An empty `is_in` matches no rows, an empty `is_not_in` matches every row, and a [subquery](#comparing-with-subqueries) matches the rows it returns |
+| `between(low, high)` | Every column | `between ... and ...` |
+| `is_null()`, `is_not_null()` | `Option<T>` columns | `is null`, `is not null` |
+| `like(pattern)` | `String` and `Option<String>` columns | `like`, where `%` and `_` are wildcards |
+| `like_case_sensitive(pattern)` | `String` and `Option<String>` columns | Case-sensitive `like` across all databases |
+| `starts_with`, `ends_with`, `contains` | `String` and `Option<String>` columns | `like`, where `%` and `_` in the text match only themselves |
+| `is_past()`, `is_future()` | `Timestamp` and `Option<Timestamp>` columns | `<` or `>` the [current time](queries.md#dates) |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` and `Option<Timestamp>` columns | The column's date `=`, `<`, or `>` today's date in UTC |
+| `asc()`, `desc()` | Every column | An ordering |
+-->
 | メソッド | カラム | SQL |
 | --- | --- | --- |
 | `eq`, `ne`, `lt`, `le`, `gt`, `ge` | すべてのカラム | `=`, `<>`, `<`, `<=`, `>`, `>=` |
-| `is_in(values)`, `is_not_in(values)` | すべてのカラム | `in (...)`、`not in (...)`。空の `is_in` はどの行にも一致せず、空の `is_not_in` はすべての行に一致します。[subquery](#comparing-with-subqueries)は、それが返す行に一致します。 |
+| `is_in(values)`, `is_not_in(values)` | すべてのカラム | `in (...)`, `not in (...)`。空の `is_in` はどの行にも一致せず、空の `is_not_in` はすべての行に一致し、[subquery](#comparing-with-subqueries) はそれが返す行に一致します |
 | `between(low, high)` | すべてのカラム | `between ... and ...` |
 | `is_null()`, `is_not_null()` | `Option<T>` カラム | `is null`, `is not null` |
-| `like(pattern)` | `String` と `Option<String>` のカラム | `%` と `_` をワイルドカードとする `like` |
-| `like_case_sensitive(pattern)` | `String` と `Option<String>` のカラム | すべてのデータベースで大文字と小文字を区別する `like` |
-| `starts_with`, `ends_with`, `contains` | `String` と `Option<String>` のカラム | テキスト中の `%` と `_` がその文字自体にのみ一致する `like` |
-| `is_past()`, `is_future()` | `Timestamp` と `Option<Timestamp>` のカラム | [current time](queries.md#dates)より `<` または `>` |
-| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` と `Option<Timestamp>` のカラム | カラムの日付をUTCの今日の日付と `=`、`<`、`>` で比較 |
-| `asc()`, `desc()` | すべてのカラム | 並べ替え |
+| `like(pattern)` | `String` および `Option<String>` のカラム | `like`（`%` と `_` はワイルドカード） |
+| `like_case_sensitive(pattern)` | `String` および `Option<String>` のカラム | すべてのデータベースで大文字と小文字を区別する `like` |
+| `starts_with`, `ends_with`, `contains` | `String` および `Option<String>` のカラム | `like`。ただし、テキスト内の `%` と `_` はそれぞれ自身にのみ一致します |
+| `is_past()`, `is_future()` | `Timestamp`および`Option<Timestamp>`のカラム | [current time](queries.md#dates)を`<`または`>` |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` および `Option<Timestamp>` のカラム | カラムの日付が UTC での今日の日付に対して `=`、`<`、または `>` |
+| `asc()`, `desc()` | すべてのカラム | 並び順 |
 
 <!-- You may also pass typed columns anywhere the query builder expects a column, including `order_by`, `pluck`, and `group_by([Post::user_id])`. -->
 `order_by`、`pluck`、`group_by([Post::user_id])` など、クエリビルダがカラムを受け取る場所であれば、どこでも型付きカラムを渡せます。
@@ -669,8 +738,8 @@ let posts = Post::query()
 <!-- ### Scopes -->
 ### Scopes
 
-<!-- If you find yourself reusing the same filter across queries, such as popular or published posts, you can define a scope as an associated function on your model returning `db::Condition`, then pass it to `filter`: -->
-人気の投稿や公開済みの投稿など、クエリ間で同じフィルターを再利用する場合は、`db::Condition` を返すモデルの関連関数としてスコープを定義し、`filter` に渡せます。
+<!-- If you find yourself reusing the same filter across queries, like popular or published posts, you can define a scope as an associated function on your model returning `db::Condition`, then pass it to `filter`: -->
+人気の投稿や公開済みの投稿など、同じフィルターを複数のクエリで再利用する場合は、`db::Condition`を返すモデルの関連関数としてスコープを定義し、それを`filter`に渡すことができます。
 
 ```rust
 use laravel::db::Condition;
@@ -691,11 +760,11 @@ let posts = Post::query()
     .await?;
 ```
 
-<!-- Because `#[model]` defines a typed column constant for every field, give scopes distinct names from column fields (such as `is_published` rather than `published_at`). -->
-`#[model]` は各フィールドに型付きのカラム定数を定義するため、スコープにはカラムフィールドとは異なる名前を付けます。たとえば、`published_at` の代わりに `is_published` を使用します。
+<!-- Because `#[model]` defines a typed column constant for every field, give scopes distinct names from column fields (`is_published` rather than `published_at`). -->
+`#[model]`はすべてのフィールドに対して型付きのカラム定数を定義するため、スコープにはカラムフィールドとは異なる名前を付けてください（`published_at`ではなく`is_published`）。
 
 <!-- Scopes may also accept parameters, such as filtering posts by a specific author: -->
-特定の作成者の投稿を絞り込む場合など、スコープでパラメータを受け取ることもできます。
+スコープは、特定の著者で投稿を絞り込む場合などに、パラメーターを受け取ることもできます。
 
 ```rust
 impl Post {
@@ -820,8 +889,8 @@ let tickets = Ticket::query()
 <!-- ### Comparing models -->
 ### Comparing models
 
-<!-- To check whether two model instances represent the same database record, such as checking whether a comment's author also wrote the post, call `is` or `is_not`. Loaded `#[belongs_to]` and `#[has_one]` relationships support both methods directly: -->
-コメントの作成者が投稿の作成者と同じか確認する場合など、2つのモデルインスタンスが同じデータベースレコードを表すか調べるには、`is` または `is_not` を呼び出します。読み込み済みの `#[belongs_to]` と `#[has_one]` リレーションも、これらのメソッドを直接サポートします。
+<!-- To check whether two model instances represent the same database record (for example, whether a comment's author also wrote the post), call `is` or `is_not`. Loaded `#[belongs_to]` and `#[has_one]` relationships support both methods directly: -->
+2つのモデルインスタンスが同じデータベースレコードを表しているかどうか（たとえば、コメントの著者がその投稿も書いたかどうか）を確認するには、`is`または`is_not`を呼び出します。読み込み済みの`#[belongs_to]`および`#[has_one]`リレーションシップでは、両方のメソッドを直接使用できます。
 
 ```rust
 let post = Post::query()
@@ -842,8 +911,8 @@ for comment in &post.comments {
 <!-- ## Route model binding -->
 ## Route model binding
 
-<!-- Routes that inspect or modify a model typically include its key in the URL, such as `/posts/42`. Instead of querying the post manually, declare it as a handler parameter. Laravel resolves the model from the route parameter matching the struct name in snake case: `{post}` for `Post`, or `{blog_post}` for `BlogPost`: -->
-モデルを参照や変更するルートは、通常 `/posts/42` のようにURLにキーを含めます。投稿を自分で検索する代わりに、ハンドラーのパラメータとして宣言してください。Laravelは、構造体名のスネークケースに一致するルートパラメータからモデルを解決します。`Post` には `{post}`、`BlogPost` には `{blog_post}` が対応します。
+<!-- Routes that inspect or modify a model typically include its key in the URL, like `/posts/42`. Instead of querying the post manually, declare it as a handler parameter. Laravel resolves the model from the route parameter matching the struct name in snake case: `{post}` for `Post`, or `{blog_post}` for `BlogPost`: -->
+モデルを参照または変更するルートには、通常、`/posts/42`のようにURLにそのキーが含まれます。投稿を手動でクエリする代わりに、ハンドラーのパラメーターとして宣言します。Laravelは、構造体名をスネークケースにした名前と一致するルートパラメーターからモデルを解決します。`Post`の場合は`{post}`、`BlogPost`の場合は`{blog_post}`です。
 
 ```rust
 // src/routes/web.rs
@@ -860,19 +929,19 @@ pub async fn show(post: Post) -> Page {
 }
 ```
 
-<!-- Laravel matches the parameter against the model's primary key or configured `route_key`. A missing record or an unparseable value, such as `/posts/hello` for an `i64` key, returns a `404` response automatically. -->
-Laravelはパラメータをモデルの主キーまたは設定された `route_key` と照合します。レコードが見つからない場合や、`i64` のキーに対する `/posts/hello` のように値を解析できない場合は、自動的に `404` レスポンスを返します。
+<!-- Laravel matches the parameter against the model's primary key or configured `route_key`. A missing record or an unparseable value (like `/posts/hello` for an `i64` key) returns a `404` response automatically. -->
+Laravelは、パラメーターをモデルの主キーまたは設定された`route_key`と照合します。レコードが存在しない場合や値を解析できない場合（`i64`キーに対する`/posts/hello`など）は、自動的に`404`レスポンスを返します。
 
 <!-- You may also pass a model directly to `route!` and `redirect!` in place of its raw key: -->
-`route!` と `redirect!` に、キーの値の代わりにモデルを直接渡すこともできます。
+生のキーの代わりに、モデルを`route!`および`redirect!`に直接渡すこともできます。
 
 ```rust
 // "/posts/42", or "/posts/hello-world" with route_key = "slug"
 Ok(redirect!(posts::show, &post))
 ```
 
-<!-- When a route binds two parameters of the same model type, such as `/users/{user}/friends/{friend}`, extract one as `user: User` and resolve the other with `request.model::<User>("friend").await?`. -->
-`/users/{user}/friends/{friend}` のように同じモデル型のパラメータを2つバインドする場合は、一方を `user: User` として抽出し、もう一方を `request.model::<User>("friend").await?` で解決します。
+<!-- When a route binds two parameters of the same model type, like `/users/{user}/friends/{friend}`, extract one as `user: User` and resolve the other with `request.model::<User>("friend").await?`. -->
+`/users/{user}/friends/{friend}`のように、ルートが同じモデル型の2つのパラメーターをバインドする場合は、一方を`user: User`として抽出し、もう一方を`request.model::<User>("friend").await?`で解決します。
 
 <a name="customizing-the-key"></a>
 <!-- ### Customizing the key -->
@@ -905,8 +974,8 @@ route!(admin::posts::show, &post)?; // "http://localhost/admin/posts/42"
 <!-- ### Nested models -->
 ### Nested models
 
-<!-- A route can nest one model under another, such as `/users/{user}/blog/{post:slug}`. When the child parameter uses a [custom key](#customizing-the-key) like `{post:slug}`, Laravel scopes the post to that user automatically. A request for another user's post returns `404`, allowing two users to each own a post with the slug `hello-world`: -->
-ルートでは `/users/{user}/blog/{post:slug}` のように、あるモデルの下に別のモデルをネストできます。子パラメータが `{post:slug}` のような[custom key](#customizing-the-key)を使うと、Laravelは投稿の検索範囲をそのユーザーに自動で限定します。別のユーザーの投稿へのリクエストは `404` を返すため、2人のユーザーがそれぞれ `hello-world` というslugの投稿を持てます。
+<!-- A route can nest one model under another, like `/users/{user}/blog/{post:slug}`. When the child parameter uses a [custom key](#customizing-the-key) like `{post:slug}`, Laravel scopes the post to that user automatically. A request for another user's post returns `404`, allowing two users to each own a post with the slug `hello-world`: -->
+ルートでは、`/users/{user}/blog/{post:slug}` のように、あるモデルを別のモデルの下にネストできます。子パラメータが `{post:slug}` のような [custom key](#customizing-the-key) を使用する場合、Laravel は投稿のスコープをそのユーザーに自動的に限定します。別のユーザーの投稿へのリクエストは `404` を返すため、2 人のユーザーがそれぞれスラッグ `hello-world` の投稿を所有できます:
 
 ```rust
 route.get("/users/{user}/blog/{post:slug}", blog::show);
@@ -916,8 +985,8 @@ pub async fn show(user: User, post: Post) -> Page {
 }
 ```
 
-<!-- When the child parameter binds by primary key (as in `/users/{user}/posts/{post}`), Laravel binds it independently by default. To require that the child belong to the parent, call `scope_bindings` on the route or nested [`resource!`](routing.md#nested-resources): -->
-子パラメータを `/users/{user}/posts/{post}` のように主キーでバインドする場合、Laravelはデフォルトでは独立してバインドします。子が親に属することを必須にするには、ルートまたはネストした [`resource!`](routing.md#nested-resources) で `scope_bindings` を呼び出してください。
+<!-- When the child parameter binds by primary key (`/users/{user}/posts/{post}`), Laravel binds it independently by default. To require that the child belong to the parent, call `scope_bindings` on the route or nested [`resource!`](routing.md#nested-resources): -->
+子パラメータが主キー（`/users/{user}/posts/{post}`）でバインドされる場合、Laravel はデフォルトでそれを独立してバインドします。子が親に属することを必須にするには、ルートまたはネストされた [`resource!`](routing.md#nested-resources) で `scope_bindings` を呼び出します:
 
 ```rust
 route.get("/users/{user}/posts/{post}", posts::show).scope_bindings();
@@ -935,11 +1004,11 @@ route.scope_bindings().group(|route| {
 });
 ```
 
-<!-- Laravel resolves the scoped child through a [relationship](model-relationships.md) connecting the two models. First, it looks for a relationship on the parent matching the pluralized child parameter name (such as `User::posts` for `{post}`), supporting `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, and [through relationships](model-relationships.md#has-many-through). With `scope_bindings`, `/teams/{team}/members/{user}` matches only members of that team, and `/projects/{project}/deployments/{deployment}` matches only deployments belonging to that project's environments. If the parent has no matching relationship name, Laravel falls back to the child's `#[belongs_to]` relationship pointing to the parent, or to the sole relationship between the two models. [Has-one-of-many](model-relationships.md#has-one-of-many) relationships such as `latest_order` are never used to scope bindings, and [filtered relationships](model-relationships.md#filtered-relationships) such as `admins` never shadow an unfiltered relationship such as `members`. -->
-Laravelは、2つのモデルを結ぶ[relationship](model-relationships.md)を通じてスコープ内の子モデルを解決します。まず、子パラメータ名の複数形に一致する親のリレーションを探します。たとえば、`{post}` に対する `User::posts` です。`#[has_one]`、`#[has_many]`、`#[belongs_to_many]`、[through relationships](model-relationships.md#has-many-through)に対応します。`scope_bindings` を使うと、`/teams/{team}/members/{user}` はそのチームのメンバーだけに、`/projects/{project}/deployments/{deployment}` はそのプロジェクトの環境に属するデプロイだけに一致します。親に一致するリレーション名がなければ、親を指す子の `#[belongs_to]` リレーション、または両モデル間の唯一のリレーションにフォールバックします。`latest_order` などの[Has-one-of-many](model-relationships.md#has-one-of-many)リレーションはバインディングのスコープに使用されません。また、`admins` などの[filtered relationships](model-relationships.md#filtered-relationships)が、`members` などのフィルターなしのリレーションより優先されることもありません。
+<!-- Laravel resolves the scoped child through a [relationship](model-relationships.md) connecting the two models. First, it looks for a relationship on the parent matching the pluralized child parameter name (`User::posts` for `{post}`), supporting `#[has_one]`, `#[has_many]`, `#[belongs_to_many]`, and [through relationships](model-relationships.md#has-many-through). With `scope_bindings`, `/teams/{team}/members/{user}` matches only members of that team, and `/projects/{project}/deployments/{deployment}` matches only deployments belonging to that project's environments. If the parent has no matching relationship name, Laravel falls back to the child's `#[belongs_to]` relationship pointing to the parent, or to the sole relationship between the two models. [Has-one-of-many](model-relationships.md#has-one-of-many) relationships like `latest_order` are never used to scope bindings, and [filtered relationships](model-relationships.md#filtered-relationships) like `admins` never shadow an unfiltered relationship like `members`. -->
+Laravel は、2 つのモデルを接続する [relationship](model-relationships.md) を通じて、スコープが限定された子を解決します。まず、子パラメータ名を複数形にした名前（`{post}` に対して `User::posts`）に一致するリレーションを親で探します。`#[has_one]`、`#[has_many]`、`#[belongs_to_many]`、[through relationships](model-relationships.md#has-many-through) がサポートされています。`scope_bindings` を使用すると、`/teams/{team}/members/{user}` はそのチームのメンバーにのみ一致し、`/projects/{project}/deployments/{deployment}` はそのプロジェクトの環境に属するデプロイにのみ一致します。親に一致するリレーション名がない場合、Laravel は親を指す子の `#[belongs_to]` リレーション、または 2 つのモデル間の唯一のリレーションにフォールバックします。`latest_order` のような [Has-one-of-many](model-relationships.md#has-one-of-many) リレーションがバインディングのスコープの限定に使用されることはなく、`admins` のような [filtered relationships](model-relationships.md#filtered-relationships) が `members` のようなフィルタリングされていないリレーションを隠すこともありません。
 
-<!-- The parent parameter is the parameter immediately preceding the child, named after its model (such as `{user}` for `User`). You may also name the parent parameter after a `#[belongs_to]` relationship on the child, such as `{author}` when `Post` declares an `author` relationship: -->
-親パラメータは子の直前に置くパラメータで、`User` に対する `{user}` のようにモデル名に合わせます。子の `#[belongs_to]` リレーション名を親パラメータに使うこともできます。たとえば、`Post` が `author` リレーションを宣言している場合は `{author}` を使えます。
+<!-- The parent parameter is the parameter immediately preceding the child, named after its model (`{user}` for `User`). You may also name the parent parameter after a `#[belongs_to]` relationship on the child, such as `{author}` when `Post` declares an `author` relationship: -->
+親パラメータは、子の直前にあるパラメータで、そのモデルにちなんだ名前（`User` に対して `{user}`）が付けられています。親パラメータには、子の `#[belongs_to]` リレーションにちなんだ名前を付けることもできます。たとえば、`Post` が `author` リレーションを宣言している場合は `{author}` にできます:
 
 ```rust
 use laravel::model::{BelongsTo, model};
@@ -1045,11 +1114,11 @@ fill構造体は宣言したフィールドだけを書き込むため、クラ�
 - `#[fill(column = "nickname")]` maps the form field to a differently named column on the model.
 - `#[fill(skip)]` excludes the field from the model write, which is useful for extra inputs like `tag_ids` that you handle separately.
 -->
-- `#[fill(column = "nickname")]` は、フォームフィールドをモデル上の異なる名前のカラムに対応付けます。
-- `#[fill(skip)]` は、そのフィールドをモデルへの書き込みから除外します。別に処理する `tag_ids` などの追加入力に便利です。
+- `#[fill(column = "nickname")]` は、フォームフィールドをモデル上の異なる名前のカラムにマッピングします。
+- `#[fill(skip)]` は、モデルへの書き込みからフィールドを除外します。これは、個別に処理する `tag_ids` のような追加の入力に便利です。
 
-<!-- If you need to keep using `input` after creating the model, such as reading a `#[fill(skip)]` field, borrow it with `..&input` instead. For example, this handler creates a post and then attaches tags through a [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many): -->
-モデル作成後に `#[fill(skip)]` フィールドを読むなど、引き続き `input` を使う必要がある場合は、`..&input` で借用します。たとえば、次のハンドラーは投稿を作成した後、[`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many)を通じてタグを関連付けます。
+<!-- If you need to keep using `input` after creating the model, for example to read a `#[fill(skip)]` field, borrow it with `..&input` instead. For example, this handler creates a post and then attaches tags through a [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many): -->
+モデルの作成後も `input` を使用し続ける必要がある場合、たとえば `#[fill(skip)]` フィールドを読み取る場合は、代わりに `..&input` で借用してください。たとえば、このハンドラは投稿を作成し、その後 [`#[belongs_to_many]` relationship](model-relationships.md#belongs-to-many) を通じてタグを関連付けます:
 
 ```rust
 use crate::models::Tag;
@@ -1090,8 +1159,8 @@ pub async fn store(
 <!-- #### Fill structs outside a request -->
 #### Fill structs outside a request
 
-<!-- When a fill struct doesn't come from an HTTP request, such as a domain struct used by a console command or background job, derive `Fill` directly with `#[fills(Post)]`, and add `Validate` if you also want to check its fields with [`validate`](validation.md#validating-outside-a-request): -->
-コンソールコマンドやバックグラウンドジョブで使うドメイン構造体など、fill構造体がHTTPリクエスト由来でない場合は、`#[fills(Post)]` とともに `Fill` を直接導出します。[`validate`](validation.md#validating-outside-a-request)でフィールドを検査したい場合は、`Validate` も追加してください。
+<!-- When a fill struct doesn't come from an HTTP request (for example, a domain struct used by a console command or background job), derive `Fill` directly with `#[fills(Post)]`, and add `Validate` if you also want to check its fields with [`validate`](validation.md#validating-outside-a-request): -->
+fill 構造体が HTTP リクエストに由来しない場合（たとえば、コンソールコマンドやバックグラウンドジョブで使用されるドメイン構造体の場合）は、`#[fills(Post)]` を指定して `Fill` を直接導出し、[`validate`](validation.md#validating-outside-a-request) でフィールドもチェックしたい場合は `Validate` を追加します:
 
 ```rust
 use laravel::model::{Fill, create};
@@ -1130,8 +1199,8 @@ NULLを許容しないカラムは、`#[default]` が付いている場合、生
 error[E0080]: evaluation panicked: can't create a `Post` without `user` (or `user_id`) and `title`
 ```
 
-<!-- When a required column is supplied dynamically by a fill struct, a [`creating` hook](#hooks), or a relationship builder such as `user.posts()`, Laravel defers the check until runtime and returns an error before executing the insert if anything is missing. You may also opt out of the compile-time check explicitly by ending the fields with `..`, as shown in [`first_or_create`](#finding-or-creating-models). -->
-fill構造体、[`creating` hook](#hooks)、`user.posts()` のようなリレーションビルダが必須カラムを動的に設定する場合、Laravelは実行時まで検査を延期します。欠けている値があれば、挿入を実行する前にエラーを返します。[`first_or_create`](#finding-or-creating-models)の例のように、フィールドの末尾を `..` にして、コンパイル時の検査を明示的に省略することもできます。
+<!-- When a required column is supplied dynamically by a fill struct, a [`creating` hook](#hooks), or a relationship builder like `user.posts()`, Laravel defers the check until runtime and returns an error before executing the insert if anything is missing. You may also opt out of the compile-time check explicitly by ending the fields with `..`, as shown in [`first_or_create`](#finding-or-creating-models). -->
+必須カラムが fill 構造体、[`creating` hook](#hooks)、または `user.posts()` のようなリレーションビルダーによって動的に指定される場合、Laravel はチェックを実行時まで延期し、不足があれば挿入を実行する前にエラーを返します。[`first_or_create`](#finding-or-creating-models) に示すように、フィールドの末尾に `..` を指定することで、コンパイル時のチェックを明示的に無効にすることもできます。
 
 <a name="creating-related-models-together"></a>
 <!-- ### Creating related models together -->
@@ -1198,8 +1267,8 @@ pub async fn store(
 <!-- ### Finding or creating models -->
 ### Finding or creating models
 
-<!-- Sometimes you want to retrieve an existing record matching a condition, or insert it if no match exists (such as looking up a user by email). Pass a condition and a `create!` expression or fill struct to `first_or_create`: -->
-メールアドレスでユーザーを検索する場合など、条件に一致する既存レコードを取得し、なければ挿入したいことがあります。`first_or_create` に条件と `create!` 式、またはfill構造体を渡してください。
+<!-- Sometimes you want to retrieve an existing record matching a condition, or insert it if no match exists (for example, looking up a user by email). Pass a condition and a `create!` expression or fill struct to `first_or_create`: -->
+条件に一致する既存のレコードを取得し、一致するものがなければ挿入したい場合があります（たとえば、メールアドレスでユーザーを検索する場合）。条件と、`create!` 式または fill 構造体を `first_or_create` に渡します。
 
 ```rust
 use laravel::model::create;
@@ -1248,10 +1317,10 @@ let user = user.into_model();
 ```
 
 <!-- If another concurrent request inserts the row between the lookup and the insert, the losing request resolves to `Found`, ensuring the welcome email is sent only once. -->
-検索と挿入の間に別の同時リクエストが行を挿入した場合、競合で後れたリクエストは `Found` になり、ウェルカムメールが1回だけ送られるようになります。
+検索から挿入までの間に別の同時リクエストが行を挿入した場合、競合に負けたリクエストは `Found` に解決され、ウェルカムメールが一度だけ送信されることが保証されます。
 
-<!-- Add a unique index on the lookup columns (such as `email`) so concurrent requests cannot insert duplicate rows. With a unique index in place, Laravel catches the constraint violation from the losing insert and fetches the winning row automatically. -->
-同時リクエストによる行の重複挿入を防ぐため、`email` などの検索カラムに一意インデックスを追加します。一意インデックスがあれば、Laravelは競合で後れた挿入の制約違反を捕捉し、先に挿入された行を自動取得します。
+<!-- Add a unique index on the lookup columns (`email`, for example) so concurrent requests cannot insert duplicate rows. With a unique index in place, Laravel catches the constraint violation from the losing insert and fetches the winning row automatically. -->
+検索に使うカラム（たとえば `email`）に一意インデックスを追加し、同時リクエストが重複する行を挿入できないようにします。一意インデックスがあれば、Laravel は競合に負けた挿入による制約違反を捕捉し、競合に勝った行を自動的に取得します。
 
 <a name="inserting-many-rows"></a>
 <!-- ### Inserting many rows -->
@@ -1272,8 +1341,8 @@ let inserted = User::insert(row!([
 .await?;
 ```
 
-<!-- When inserting a dynamic list of records, such as rows parsed from a CSV, map each item with a single-row `row!(User { .. })` instead: -->
-CSVから解析した行など、動的なレコードのリストを挿入する場合は、各項目を単一行用の `row!(User { .. })` で変換してください。
+<!-- When inserting a dynamic list of records (like rows parsed from a CSV), map each item with a single-row `row!(User { .. })` instead: -->
+動的なレコードのリスト（CSV から解析した行など）を挿入する場合は、代わりに単一行の `row!(User { .. })` を使って各項目をマッピングします。
 
 ```rust
 let rows = imports.into_iter().map(|item| {
@@ -1303,8 +1372,8 @@ let rows = row!([
 let affected = User::upsert(rows, [User::email], [User::name]).await?;
 ```
 
-<!-- Because typed columns carry their Rust type, Rust arrays only accept columns of the same type. When matching on or updating columns with different types (such as a `String` and an `Option<Timestamp>`), pass a tuple instead: -->
-型付きカラムはRustの型情報を持つため、Rust配列には同じ型のカラムしか格納できません。`String` と `Option<Timestamp>` など、異なる型のカラムで照合や更新を行う場合は、タプルを渡してください。
+<!-- Because typed columns carry their Rust type, Rust arrays only accept columns of the same type. When matching on or updating columns with different types (for example, a `String` and an `Option<Timestamp>`), pass a tuple instead: -->
+型付きカラムはそれぞれの Rust の型を保持するため、Rust の配列には同じ型のカラムしか格納できません。異なる型のカラム（たとえば `String` と `Option<Timestamp>`）を照合または更新する場合は、代わりにタプルを渡します。
 
 ```rust
 // Same column types (`i64` and `i64`): pass an array...
@@ -1315,17 +1384,17 @@ User::upsert(users, [User::email], (User::name, User::email_verified_at)).await?
 ```
 
 <!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. PostgreSQL and SQLite require a unique index on the identifying columns. MySQL and MariaDB detect conflicts using every primary or unique index on the table, as with the [query builder's `upsert`](queries.md#upserts). -->
-一致するメールアドレスのユーザーがすでにいる場合、`upsert` は `name` と `updated_at` だけを更新し、他のカラムは変更しません。PostgreSQLとSQLiteでは、識別用カラムに一意インデックスが必要です。MySQLとMariaDBは、[query builder's `upsert`](queries.md#upserts)と同様に、テーブル上のすべての主キーまたは一意インデックスで競合を検出します。
+メールアドレスが一致するユーザーがすでに存在する場合、`upsert` は `name` と `updated_at` のみを更新し、ほかのすべてのカラムは変更しません。PostgreSQL と SQLite では、識別に使うカラムに一意インデックスが必要です。MySQL と MariaDB は、[query builder's `upsert`](queries.md#upserts) と同様に、テーブル上のすべての主キーインデックスまたは一意インデックスを使って競合を検出します。
 
-<!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent such as `user: &user` instead). -->
-`insert` と `upsert` はモデルをハイドレーションせずに行を書き込むため、[hooks](#hooks)の実行、[events](#events)のディスパッチ、ネストした関連モデルの作成は行いません。関連モデルには、`user: &user` のように既存の親を渡してください。
+<!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent like `user: &user` instead). -->
+`insert` と `upsert` はモデルをハイドレートせずに行を書き込むため、[hooks](#hooks) の実行、[events](#events) のディスパッチ、ネストされた関連モデルの作成は行いません（代わりに `user: &user` のように既存の親を渡してください）。
 
 <a name="replicating-models"></a>
 <!-- ### Replicating models -->
 ### Replicating models
 
-<!-- When you want to create a new record that shares most of its attributes with an existing model, such as duplicating a shipping address as a billing address, spread `..shipping.replicate()` at the end of `create!` and override only the fields that differ: -->
-配送先住所を請求先住所に複製する場合など、既存モデルとほとんどの属性を共有する新しいレコードを作るには、`create!` の最後に `..shipping.replicate()` を展開し、異なるフィールドだけを上書きします。
+<!-- When you want to create a new record that shares most of its attributes with an existing model (like duplicating a shipping address as a billing address), spread `..shipping.replicate()` at the end of `create!` and override only the fields that differ: -->
+既存のモデルと属性の大部分を共有する新しいレコードを作成したい場合（配送先住所を請求先住所として複製する場合など）は、`create!` の末尾で `..shipping.replicate()` を展開し、異なるフィールドだけを上書きします。
 
 ```rust
 use laravel::model::create;
@@ -1396,11 +1465,11 @@ pub async fn update(
 }
 ```
 
-<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field such as `user: &other` updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely. -->
-フィールドへの代入は `create!` と同じ規則に従います。`None` を渡すと `Option` カラムを空にし、`user: &other` のように `#[belongs_to]` フィールドに関連モデルを渡すと `user_id` を更新します。await後は、メモリ上の `post` に更新値が反映されます。実際に変わったフィールド値がなければ、Laravelはクエリ、フック、イベントをすべて省略します。
+<!-- Field assignments follow the same rules as `create!`: passing `None` clears an `Option` column, and passing a related model to a `#[belongs_to]` field (`user: &other`) updates `user_id`. After awaiting, `post` reflects the updated values in memory. If no field values actually changed, Laravel skips the query, hooks, and events completely. -->
+フィールドへの代入は `create!` と同じルールに従います。`None` を渡すと `Option` カラムがクリアされ、`#[belongs_to]` フィールドに関連モデルを渡すと（`user: &other`）、`user_id` が更新されます。await 後、`post` には更新後の値がメモリ上で反映されます。フィールドの値が実際には何も変更されていない場合、Laravel はクエリ、フック、イベントをすべてスキップします。
 
 <!-- To update multiple records in a single query, check out [Updating many rows](#updating-many-rows). -->
-1つのクエリで複数のレコードを更新する方法は、[Updating many rows](#updating-many-rows)を参照してください。
+単一のクエリで複数のレコードを更新するには、[Updating many rows](#updating-many-rows) を参照してください。
 
 <a name="updating-only-the-fields-a-request-sends"></a>
 <!-- ### Updating only the fields a request sends -->
@@ -1439,20 +1508,20 @@ pub async fn update(
 ```
 
 <!-- With this form, sending `{"name": "Taylor"}` updates `name` without touching `bio`, whereas sending `{"bio": null}` clears `bio` without touching `name`. -->
-このフォームで `{"name": "Taylor"}` を送ると、`bio` を変えずに `name` を更新します。`{"bio": null}` を送ると、`name` を変えずに `bio` を空にします。
+このフォームでは、`{"name": "Taylor"}` を送信すると `bio` を変更せずに `name` が更新され、`{"bio": null}` を送信すると `name` を変更せずに `bio` がクリアされます。
 
-<!-- Validation skips any `Sometimes` field omitted from the request, so `required` on `name` means the value cannot be empty when it is present. To learn more about validation rules and helper methods such as `present()`, check out [Fields a request may leave out](validation.md#fields-a-request-may-leave-out). -->
-バリデーションはリクエストから省略された `Sometimes` フィールドをスキップします。そのため、`name` の `required` は、値が送信された場合に空であってはならないことを意味します。バリデーションルールや `present()` などのヘルパメソッドについては、[Fields a request may leave out](validation.md#fields-a-request-may-leave-out)を参照してください。
+<!-- Validation skips any `Sometimes` field omitted from the request, so `required` on `name` means the value cannot be empty when it is present. To learn more about validation rules and helper methods like `present()`, check out [Fields a request may leave out](validation.md#fields-a-request-may-leave-out). -->
+バリデーションでは、リクエストから省略された `Sometimes` フィールドはすべてスキップされるため、`name` に指定した `required` は、値が存在する場合に空であってはならないことを意味します。バリデーションルールや `present()` などのヘルパーメソッドについて詳しくは、[Fields a request may leave out](validation.md#fields-a-request-may-leave-out) を参照してください。
 
 <!-- `create!` also skips missing `Sometimes` fields so their columns receive database defaults. Omit `Sometimes` on fields that a creation form must always supply. -->
-`create!` も省略された `Sometimes` フィールドをスキップするため、そのカラムにはデータベースのデフォルト値が入ります。作成フォームで必ず指定すべきフィールドには `Sometimes` を使わないでください。
+`create!` も欠落している `Sometimes` フィールドをスキップするため、それらのカラムにはデータベースのデフォルト値が適用されます。作成フォームで必ず指定しなければならないフィールドには、`Sometimes` を付けないでください。
 
 <a name="incrementing-a-column"></a>
 <!-- ### Incrementing a column -->
 ### Incrementing a column
 
-<!-- Counters such as a post's view count are frequently updated by concurrent requests. Using `+=` or `-=` inside `update!` emits an atomic database update (such as `views = views + 1`) so concurrent increments never overwrite each other, and updates the in-memory model afterward: -->
-投稿の閲覧数などのカウンターは、同時リクエストによって頻繁に更新されます。`update!` 内で `+=` や `-=` を使うと、`views = views + 1` のようなアトミックなデータベース更新を発行し、同時の加算が互いを上書きしないようにします。その後、メモリ上のモデルも更新します。
+<!-- Counters like a post's view count are frequently updated by concurrent requests. Using `+=` or `-=` inside `update!` emits an atomic database update (`views = views + 1`) so concurrent increments never overwrite each other, and updates the in-memory model afterward: -->
+投稿の閲覧数などのカウンターは、同時に発生するリクエストによって頻繁に更新されます。`update!` 内で `+=` または `-=` を使用すると、アトミックなデータベース更新（`views = views + 1`）が実行されるため、同時に行われるインクリメントが互いを上書きすることはなく、その後メモリ上のモデルが更新されます。
 
 ```rust
 update!(post { views += 1 }).await?;
@@ -1481,15 +1550,15 @@ if input.draft {
 update.await?;
 ```
 
-<!-- Because an `Option` column's setter accepts multiple optional types, annotate `None` with its inner type (such as `None::<Timestamp>`). -->
-`Option` カラムのsetterは複数の省略可能な型を受け取るため、`None::<Timestamp>` のように `None` に内部の型を明示してください。
+<!-- Because an `Option` column's setter accepts multiple optional types, annotate `None` with its inner type (`None::<Timestamp>`). -->
+`Option` カラムのセッターは複数のオプショナル型を受け付けるため、`None` に内部の型を注釈として付けてください（`None::<Timestamp>`）。
 
 <a name="updating-many-rows"></a>
 <!-- ### Updating many rows -->
 ### Updating many rows
 
-<!-- When you need to apply the same change to every record matching a query, such as publishing all of a user's drafts, pass the query to `update!` instead of a single model to execute one bulk `UPDATE` statement without loading rows into memory: -->
-ユーザーの全下書きを公開するなど、クエリに一致するすべてのレコードに同じ変更を加えるには、単一モデルの代わりにクエリを `update!` に渡します。行をメモリへ読み込まず、1つの一括 `UPDATE` 文を実行します。
+<!-- When you need to apply the same change to every record matching a query (for example, publishing all of a user's drafts), pass the query to `update!` instead of a single model to execute one bulk `UPDATE` statement without loading rows into memory: -->
+クエリに一致するすべてのレコードに同じ変更を適用する必要がある場合（たとえば、あるユーザーの下書きをすべて公開する場合）は、単一のモデルの代わりにクエリを `update!` に渡すことで、行をメモリに読み込まずに、一括処理する `UPDATE` 文を1つ実行できます。
 
 ```rust
 use laravel::model::update;
@@ -1588,8 +1657,8 @@ post.refresh().await?;
 post.delete().await?;
 ```
 
-<!-- If you already know the primary keys of the records to delete, such as IDs selected in a bulk action, pass them to `destroy`. It loads each model before deleting it so [hooks](#hooks) and [events](#events) still run, and returns the number of deleted records: -->
-一括操作で選択したIDなど、削除対象レコードの主キーがすでに分かっていれば、`destroy` に渡します。各モデルを読み込んでから削除するため、[hooks](#hooks)と[events](#events)も実行され、削除したレコード数を返します。
+<!-- If you already know the primary keys of the records to delete (like IDs selected in a bulk action), pass them to `destroy`. It loads each model before deleting it so [hooks](#hooks) and [events](#events) still run, and returns the number of deleted records: -->
+削除するレコードの主キーがすでにわかっている場合（一括操作で選択した ID など）は、それらを `destroy` に渡します。各モデルを読み込んでから削除するため、[hooks](#hooks) と [events](#events) も引き続き実行され、削除されたレコード数が返されます。
 
 ```rust
 let deleted = Post::destroy([1, 2, 3]).await?;
@@ -1632,10 +1701,10 @@ update!(drafts { published_at: laravel::now() }).await?;
 ## Serializing models
 
 <!-- Because `#[model]` derives `Serialize` automatically, you can return models directly from JSON endpoints (`Json(post)`) or pass them to Inertia pages (`props! { post }`) and views (`data! { post }`). By default, every column on your struct is included in the serialized output. -->
-`#[model]` は `Serialize` を自動導出するため、JSONエンドポイントからモデルを直接返したり（`Json(post)`）、Inertiaページ（`props! { post }`）やビュー（`data! { post }`）に渡したりできます。デフォルトでは、構造体のすべてのカラムがシリアライズ結果に含まれます。
+`#[model]` は `Serialize` を自動的に導出するため、JSON エンドポイントからモデルを直接返したり（`Json(post)`）、Inertia ページ（`props! { post }`）やビュー（`data! { post }`）に渡したりできます。デフォルトでは、構造体のすべてのカラムがシリアライズされた出力に含まれます。
 
-<!-- To hide a column from serialized responses, such as an internal note or billing identifier, annotate it with `#[serde(skip)]` (or `#[serde(skip_serializing)]` if the model also derives `Deserialize`): -->
-内部メモや請求識別子などのカラムをシリアライズ結果から隠すには、`#[serde(skip)]` を指定します。モデルが `Deserialize` も導出する場合は、`#[serde(skip_serializing)]` を使えます。
+<!-- To hide a column from serialized responses, like an internal note or billing identifier, annotate it with `#[serde(skip)]` (or `#[serde(skip_serializing)]` if the model also derives `Deserialize`): -->
+内部メモや請求用の識別子などのカラムをシリアライズされたレスポンスから隠すには、`#[serde(skip)]`（モデルが `Deserialize` も導出する場合は `#[serde(skip_serializing)]`）を付けます。
 
 ```rust
 use laravel::auth::RememberToken;
@@ -1663,20 +1732,20 @@ pub struct User {
 機密値を包む型（`PasswordHash`、`RememberToken`、`Encrypted<T>`）は意図的に `Serialize` を実装していません。`#[serde(skip)]` を指定しなければ `#[model]` がコンパイル時に拒否し、秘密情報が誤ってフロントエンドへ漏れるのを防ぎます。
 
 <!-- A few fields are skipped automatically without any attribute: -->
-一部のフィールドは、属性を付けなくても自動的に省略されます。
+一部のフィールドは、属性を付けなくても自動的にスキップされます。
 
 <!--
-- **Unloaded relationships:** `BelongsTo`, `HasOne`, `HasMany`, and other relationship fields are omitted from JSON unless you eager-load them with `with` (and relationship aggregates such as `posts_count` appear only when requested with `with_count`).
+- **Unloaded relationships:** `BelongsTo`, `HasOne`, `HasMany`, and other relationship fields are omitted from JSON unless you eager-load them with `with` (and relationship aggregates like `posts_count` appear only when requested with `with_count`).
 - **Framework metadata:** Internal fields added by `#[model]`, such as the database connection the record was loaded from, are always skipped.
 -->
-- **未読み込みのリレーション:** `BelongsTo`、`HasOne`、`HasMany` などのリレーションフィールドは、`with` でEager LoadingしなければJSONから除外されます。`posts_count` などのリレーション集計も、`with_count` で要求した場合のみ含まれます。
-- **フレームワークのメタデータ:** レコードの読み込み元のデータベース接続など、`#[model]` が追加する内部フィールドは常に除外されます。
+- **未読み込みのリレーション:** `BelongsTo`、`HasOne`、`HasMany` などのリレーションフィールドは、`with` で Eager ロードしない限り JSON から省略されます（また、`posts_count` などのリレーションの集計値は、`with_count` で要求した場合にのみ含まれます）。
+- **フレームワークのメタデータ:** レコードの読み込み元のデータベース接続など、`#[model]` によって追加される内部フィールドは常にスキップされます。
 
-<!-- Standard Serde attributes also work on models: use `#[serde(rename = "...")]` on a column, `#[serde(rename_all = "camelCase")]` on the struct (which renames columns, loaded relationships, and relationship aggregates), or `#[serde(skip_serializing_if = "Option::is_none")]` to omit `None` values. Derive `Deserialize` on a model only when you need to deserialize it back from JSON, such as when storing it in the [cache](cache.md). -->
-標準のSerde属性もモデルで使えます。カラムには `#[serde(rename = "...")]`、構造体にはカラム、読み込み済みリレーション、リレーション集計の名前を変更する `#[serde(rename_all = "camelCase")]` を指定します。`None` を除外するには `#[serde(skip_serializing_if = "Option::is_none")]` を使用します。[cache](cache.md)に保存する場合など、JSONからモデルに戻す必要があるときだけ `Deserialize` を導出してください。
+<!-- Standard Serde attributes also work on models: use `#[serde(rename = "...")]` on a column, `#[serde(rename_all = "camelCase")]` on the struct (which renames columns, loaded relationships, and relationship aggregates), or `#[serde(skip_serializing_if = "Option::is_none")]` to omit `None` values. Derive `Deserialize` on a model only when you need to deserialize it back from JSON, for example when storing it in the [cache](cache.md). -->
+標準の Serde 属性もモデルで使用できます。カラムには `#[serde(rename = "...")]`、構造体には `#[serde(rename_all = "camelCase")]`（カラム、読み込み済みのリレーション、リレーションの集計値の名前を変更します）を使用し、`None` 値を省略するには `#[serde(skip_serializing_if = "Option::is_none")]` を使用します。モデルで `Deserialize` を導出するのは、[cache](cache.md) に保存する場合など、JSON からモデルへデシリアライズする必要がある場合だけにしてください。
 
-<!-- When an endpoint needs a different JSON shape than your model, such as exposing extra fields only to administrators or including computed properties, define a dedicated response struct deriving `Serialize` and return it with `Json`: -->
-管理者だけに追加フィールドを公開したり、計算したプロパティを含めたりするなど、モデルとは異なるJSON形式が必要な場合は、`Serialize` を導出する専用のレスポンス構造体を定義し、`Json` で返してください。
+<!-- When an endpoint needs a different JSON shape than your model (for example, exposing extra fields only to administrators or including computed properties), define a dedicated response struct deriving `Serialize` and return it with `Json`: -->
+エンドポイントでモデルとは異なる JSON 構造が必要な場合（管理者にのみ追加のフィールドを公開する場合や、計算されたプロパティを含める場合など）は、`Serialize` を導出する専用のレスポンス構造体を定義し、`Json` で返します。
 
 ```rust
 use laravel::prelude::*;
@@ -1708,8 +1777,8 @@ pub async fn show(user: User) -> Json<PublicProfile> {
 <!-- ## Hooks -->
 ## Hooks
 
-<!-- Some invariants should apply to every write of a model regardless of where it originates, such as keeping an article's slug in sync with its title or preventing edits to locked articles. Model hooks run before a model write executes and may mutate the pending values or return an error to abort the operation. Annotate the model with `#[model(hooks)]` and implement `Hooks`. Every method has a default no-op implementation, so implement only the hooks you need: -->
-記事のslugをタイトルと同期させたり、ロックされた記事の編集を防いだりするなど、呼び出し元にかかわらず、モデルのすべての書き込みで維持すべき条件があります。モデルフックは書き込み前に実行され、書き込み予定の値を変更したり、エラーを返して処理を中断したりできます。モデルに `#[model(hooks)]` を指定し、`Hooks` を実装してください。各メソッドはデフォルトでは何もしないため、必要なフックだけ実装します。
+<!-- Some invariants should apply to every write of a model regardless of where it originates: keeping an article's slug in sync with its title, or preventing edits to locked articles. Model hooks run before a model write executes and may mutate the pending values or return an error to abort the operation. Annotate the model with `#[model(hooks)]` and implement `Hooks`. Every method has a default no-op implementation, so implement only the hooks you need: -->
+記事のスラッグをタイトルと同期させたり、ロックされた記事の編集を防いだりするなど、一部の不変条件は、書き込み元に関係なくモデルのすべての書き込みに適用されるべきです。モデルフックはモデルの書き込みが実行される前に動作し、書き込み予定の値を変更したり、エラーを返して操作を中止したりできます。モデルに `#[model(hooks)]` を付け、`Hooks` を実装してください。すべてのメソッドには何もしないデフォルト実装があるため、必要なフックだけを実装します。
 
 ```rust
 use laravel::model::{Changes, Draft, Hooks, model};
@@ -1748,10 +1817,17 @@ impl Hooks for Article {
 }
 ```
 
-| フック | 受け取る値 | 実行時点 |
+<!--
+| Hook | Receives | Runs |
 | --- | --- | --- |
-| `creating` | 挿入予定のカラムの `Draft` | 挿入前 |
-| `updating` | 変更を反映したモデルと `Changes` | 更新前。フックがモデルに加えた変更も書き込みます。 |
+| `creating` | A `Draft` of the columns about to be inserted | Before an insert |
+| `updating` | The model with its changes, and the `Changes` | Before an update. The update also writes the changes the hook makes to the model |
+| `deleting` | The model | Before the delete |
+-->
+| フック | 受け取る引数 | 実行タイミング |
+| --- | --- | --- |
+| `creating` | 挿入される列の `Draft` | 挿入前 |
+| `updating` | 変更が適用されたモデルと`Changes` | 更新前。フックがモデルに加えた変更も、この更新で書き込まれます |
 | `deleting` | モデル | 削除前 |
 
 <!-- Because no model instance exists before an insert, `creating` receives a `Draft` instead of `&mut Self`. Call `draft.get(column)` to inspect a pending column value (returning `Option`) and `draft.set(column, value)` to modify it. Implementing both `creating` and `updating` keeps `slug` in sync when a record is inserted and whenever its title changes. -->
@@ -1822,8 +1898,8 @@ update!(post { views += 1 }).quietly().await?;
 post.delete_quietly().await?;
 ```
 
-<!-- To mute model events across multiple operations, wrap the async block in `model::without_events`. Model hooks still execute inside the block, so derived fields such as slugs are still populated: -->
-複数の操作にわたってモデルイベントを抑止するには、非同期ブロックを `model::without_events` で包みます。ブロック内でもモデルフックは実行されるので、slugなどの派生フィールドは引き続き設定されます。
+<!-- To mute model events across multiple operations, wrap the async block in `model::without_events`. Model hooks still execute inside the block, so derived fields like slugs are still populated: -->
+複数の操作にわたってモデルイベントを抑制するには、async ブロックを `model::without_events` で囲みます。ブロック内でもモデルフックは引き続き実行されるため、スラッグなどの派生フィールドにも引き続き値が設定されます:
 
 ```rust
 use laravel::model::{self, create};
@@ -1844,13 +1920,22 @@ model::without_events(async {
 <!-- Hooks and events run only for writes that operate on model instances. Bulk query writes, `insert`, and `upsert` modify rows directly in SQL without hydrating models, so they skip both: -->
 フックとイベントが実行されるのは、モデルインスタンスを操作する書き込みだけです。一括クエリによる書き込み、`insert`、`upsert` は、モデルをハイドレーションせずSQLで直接行を変更するため、どちらも省略します。
 
+<!--
+| Write | Hooks | Event |
+| --- | --- | --- |
+| `create!`, `create`, lists, related models, and creates through a relationship | `creating` for each row | `Created` for each row |
+| `first_or_create` and `update_or_create` | `creating` on insert, `updating` on update | `Created` on insert, `Updated` on update |
+| `update!`, `update`, `increment`, and `decrement` | `updating` | `Updated` |
+| `delete` and `destroy` | `deleting` | `Deleted` for each model |
+| `insert`, `upsert`, `update_values`, and `update!`, `update`, and `delete` on a query | None | None |
+-->
 | 書き込み | フック | イベント |
 | --- | --- | --- |
-| `create!`、`create`、リスト、関連モデル、リレーションを通じた作成 | 各行で `creating` | 各行で `Created` |
-| `first_or_create` と `update_or_create` | 挿入時に `creating`、更新時に `updating` | 挿入時に `Created`、更新時に `Updated` |
-| `update!`、`update`、`increment`、`decrement` | `updating` | `Updated` |
-| `delete` と `destroy` | `deleting` | 各モデルで `Deleted` |
-| `insert`、`upsert`、`update_values`、クエリでの `update!`、`update`、`delete` | なし | なし |
+| `create!`、`create`、リスト、関連モデル、およびリレーションシップを通じた作成 | 各行に対して `creating` | 各行に対して `Created` |
+| `first_or_create` と `update_or_create` | 挿入時は `creating`、更新時は `updating` | 挿入時は `Created`、更新時は `Updated` |
+| `update!`、`update`、`increment`、および`decrement` | `updating` | `Updated` |
+| `delete` と `destroy` | `deleting` | モデルごとに `Deleted` |
+| クエリに対する `insert`、`upsert`、`update_values`、および `update!`、`update`、および `delete` | なし | なし |
 
 <a name="testing"></a>
 <!-- ## Testing -->

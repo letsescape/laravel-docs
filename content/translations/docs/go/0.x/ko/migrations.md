@@ -41,13 +41,13 @@ laravel make:migration create_posts_table
 ```
 
 <!-- The command also adds the new migration to the `All` list in `database/migrations/migrations.go`, which is how your application finds it. To learn more about that list, check out the section on [registering migrations](#registering-migrations). -->
-이 명령어는 새 마이그레이션을 `database/migrations/migrations.go`의 `All` 목록에도 추가하며, 애플리케이션은 이 목록에서 마이그레이션을 찾습니다. 목록에 대한 자세한 내용은 [registering migrations](#registering-migrations) 절을 참고하세요.
+이 명령은 `database/migrations/migrations.go`의 `All` 목록에도 새 마이그레이션을 추가하며, 애플리케이션은 이 목록을 통해 마이그레이션을 찾습니다. 이 목록에 대한 자세한 내용은 [registering migrations](#registering-migrations) 섹션을 참고하세요.
 
-<!-- `make:migration` uses the migration's name to guess the table and whether the migration creates it. Names such as `create_posts_table` or `create_posts` start the migration with a new `posts` table that has an `id` and timestamps, while names such as `add_slug_to_posts_table` start it with an empty `schema.Alter` of `posts`, taking the table name after the final `_to_`, `_from_`, or `_in_`. -->
-`make:migration`은 마이그레이션 이름으로 대상 테이블과 테이블 생성 여부를 추론합니다. `create_posts_table` 또는 `create_posts` 같은 이름은 `id`와 타임스탬프가 있는 새 `posts` 테이블을 생성하는 코드로 시작합니다. `add_slug_to_posts_table` 같은 이름은 마지막 `_to_`, `_from_`, `_in_` 뒤에서 테이블 이름을 가져와 `posts`에 대한 빈 `schema.Alter`로 시작합니다.
+<!-- `make:migration` uses the migration's name to guess the table and whether the migration creates it. Names like `create_posts_table` or `create_posts` start the migration with a new `posts` table that has an `id` and timestamps, while names like `add_slug_to_posts_table` start it with an empty `schema.Alter` of `posts`, taking the table name after the final `_to_`, `_from_`, or `_in_`. -->
+`make:migration`은 마이그레이션 이름을 사용하여 테이블과 해당 마이그레이션이 테이블을 생성하는지 여부를 추론합니다. `create_posts_table` 또는 `create_posts` 같은 이름을 사용하면 `id`와 타임스탬프가 있는 새 `posts` 테이블로 마이그레이션을 시작합니다. 반면 `add_slug_to_posts_table` 같은 이름을 사용하면 마지막 `_to_`, `_from_` 또는 `_in_` 뒤에 오는 부분을 테이블 이름으로 사용하여 `posts`에 대한 빈 `schema.Alter`로 마이그레이션을 시작합니다.
 
 <!-- If the name doesn't say which table, the generated migration starts empty. You may also name the table yourself, with `--create=posts` for a new table or `--table=posts` for an existing one: -->
-이름에서 테이블을 알 수 없으면 빈 마이그레이션이 생성됩니다. 새 테이블에는 `--create=posts`, 기존 테이블에는 `--table=posts`를 사용하여 테이블을 직접 지정할 수도 있습니다:
+이름에 어떤 테이블인지 명시되어 있지 않으면 생성된 마이그레이션은 빈 상태로 시작합니다. 새 테이블에는 `--create=posts`을, 기존 테이블에는 `--table=posts`을 사용하여 테이블 이름을 직접 지정할 수도 있습니다:
 
 ```shell
 laravel make:migration add_featured_flag --table=posts
@@ -83,14 +83,14 @@ func createPostsTable(ctx context.Context) error {
 }
 ```
 
-<!-- To see every column type, index, and constraint you may add to a table, check out the [schema builder guide](schema.md). Migrations may also query the database as the rest of your application does, with [`db.Exec`](database.md#running-queries), the [query builder](queries.md), or [models](models.md), such as to fill in a new column for existing rows. -->
-테이블에 추가할 수 있는 모든 컬럼 타입, 인덱스, 제약 조건은 [schema builder guide](schema.md)를 참고하세요. 마이그레이션에서도 애플리케이션의 다른 부분처럼 [`db.Exec`](database.md#running-queries), [query builder](queries.md), [models](models.md)로 데이터베이스를 쿼리할 수 있습니다. 예를 들어 기존 행의 새 컬럼을 채울 수 있습니다.
+<!-- To see every column type, index, and constraint you may add to a table, check out the [schema builder guide](schema.md). Migrations may also query the database as the rest of your application does, with [`db.Exec`](database.md#running-queries), the [query builder](queries.md), or [models](models.md) (for example, to fill in a new column for existing rows). -->
+테이블에 추가할 수 있는 모든 컬럼 타입, 인덱스, 제약 조건을 보려면 [schema builder guide](schema.md)를 참고하세요. 마이그레이션에서도 애플리케이션의 다른 부분과 마찬가지로 [`db.Exec`](database.md#running-queries), [query builder](queries.md) 또는 [models](models.md)을 사용하여 데이터베이스를 쿼리할 수 있습니다(예를 들어 기존 행의 새 컬럼을 채우는 경우).
 
 <!-- Laravel runs each migration and its entry in the `migrations` table in a single transaction, which the migration's `ctx` carries. Every schema builder call, query, and model write that you run with `ctx` joins that transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the migration and run `migrate` again. -->
-Laravel은 각 마이그레이션의 실행과 `migrations` 테이블에 대한 기록을 하나의 트랜잭션에서 수행하며, 마이그레이션의 `ctx`가 이 트랜잭션을 전달합니다. `ctx`로 실행하는 모든 스키마 빌더 호출, 쿼리, 모델 쓰기는 이 트랜잭션에 참여합니다. PostgreSQL과 SQLite에서는 실패한 마이그레이션이 일부 스키마 변경을 남기지 않고 완전히 롤백되므로, 마이그레이션을 수정하고 `migrate`를 다시 실행할 수 있습니다.
+Laravel은 각 마이그레이션의 실행과 `migrations` 테이블의 해당 항목 기록을 하나의 트랜잭션에서 처리하며, 이 트랜잭션은 마이그레이션의 `ctx`를 통해 전달됩니다. `ctx`를 사용하여 실행하는 모든 스키마 빌더 호출, 쿼리, 모델 쓰기는 해당 트랜잭션에 참여합니다. PostgreSQL과 SQLite에서는 실패한 마이그레이션이 부분적인 스키마 변경을 남기지 않고 완전히 롤백되므로, 마이그레이션을 수정하고 `migrate`를 다시 실행할 수 있습니다.
 
-<!-- MySQL and MariaDB commit the transaction whenever they run a statement that changes a table, such as `CREATE TABLE`, so a failed migration on those databases can leave its earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration. -->
-MySQL과 MariaDB는 `CREATE TABLE`처럼 테이블을 변경하는 구문을 실행할 때마다 트랜잭션을 커밋합니다. 따라서 이 데이터베이스에서는 마이그레이션이 실패해도 앞선 구문의 적용 결과가 남을 수 있습니다. MySQL과 MariaDB에서 마이그레이션이 일부만 적용되는 일을 피하려면 각 테이블 변경을 별도의 마이그레이션에 두세요.
+<!-- MySQL and MariaDB commit the transaction whenever they run a statement that changes a table (like `CREATE TABLE`), so a failed migration on those databases can leave its earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration. -->
+MySQL과 MariaDB는 테이블을 변경하는 문(예: `CREATE TABLE`)을 실행할 때마다 트랜잭션을 커밋하므로, 이러한 데이터베이스에서는 마이그레이션이 실패해도 앞서 실행한 문이 적용된 상태로 남을 수 있습니다. MySQL과 MariaDB에서 마이그레이션이 일부만 적용되는 것을 방지하려면 각 테이블 변경을 별도의 마이그레이션으로 분리하세요.
 
 <a name="framework-tables"></a>
 <!-- ### Framework tables -->
@@ -115,23 +115,32 @@ var All = []db.Migration{
 }
 ```
 
-| 헬퍼 | 생성 대상 |
+<!--
+| Helper | Creates |
 | --- | --- |
-| `cache.CreateTables` | [cache store's](cache.md#the-database-store)의 `cache` 및 `cache_locks` 테이블 |
-| `feature.CreateTable` | [feature flag store's](feature-flags.md#the-features-table)의 `features` 테이블 |
-| `queue.CreateTables` | [queue's](queues.md#the-jobs-table)의 `jobs`, `failed_jobs`, `job_batches`, `job_batch_jobs` 테이블 |
-| `session.CreateTable` | [session driver's](session.md#the-database-session-table)의 `sessions` 테이블 |
-| `workflow.CreateTables` | [workflow store's](workflows.md#the-workflow-tables)의 `workflow_*` 테이블 5개 |
+| `cache.CreateTables` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
+| `feature.CreateTable` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
+| `queue.CreateTables` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
+| `session.CreateTable` | The [session driver's](session.md#the-database-session-table) `sessions` table |
+| `workflow.CreateTables` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
+-->
+| 헬퍼 | 생성하는 테이블 |
+| --- | --- |
+| `cache.CreateTables` | [cache store's](cache.md#the-database-store) `cache` 및 `cache_locks` 테이블 |
+| `feature.CreateTable` | [feature flag store's](feature-flags.md#the-features-table) `features` 테이블 |
+| `queue.CreateTables` | [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches` 및 `job_batch_jobs` 테이블 |
+| `session.CreateTable` | [session driver's](session.md#the-database-session-table) `sessions` 테이블 |
+| `workflow.CreateTables` | [workflow store's](workflows.md#the-workflow-tables) 다섯 개의 `workflow_*` 테이블 |
 
-<!-- If you'd like to customize one of these tables later, such as adding an index or a column, write a new forward migration after it has run. -->
-나중에 인덱스나 컬럼을 추가하는 등 이러한 테이블을 변경하려면, 해당 마이그레이션 실행 후 새 전진 마이그레이션을 작성하세요.
+<!-- If you'd like to customize one of these tables later (adding an index or a column, for instance), write a new forward migration after it has run. -->
+나중에 이러한 테이블 중 하나를 사용자 정의하려면(예: 인덱스나 컬럼 추가), 해당 마이그레이션이 실행된 후 새 정방향 마이그레이션을 작성하세요.
 
 <a name="changing-a-migration-that-has-run"></a>
 <!-- ### Changing a migration that has run -->
 ### Changing a migration that has run
 
-<!-- Migrations only run forward: there's no `down` function or rollback command. Rolling back a schema change in production is often unsafe, because dropping tables or columns risks losing live data. To change or undo what an earlier migration did in a live application, write a new migration, such as one that drops a column an earlier migration added: -->
-마이그레이션은 앞으로만 실행하며 `down` 함수나 롤백 명령어는 없습니다. 운영 환경에서 스키마 변경을 되돌리면 테이블이나 컬럼 삭제로 실제 데이터가 손실될 수 있으므로 안전하지 않은 경우가 많습니다. 운영 중인 애플리케이션에서 이전 마이그레이션의 변경을 수정하거나 되돌리려면 새 마이그레이션을 작성하세요. 예를 들어 이전 마이그레이션이 추가한 컬럼을 삭제하는 마이그레이션을 작성할 수 있습니다:
+<!-- Migrations only run forward: there's no `down` function or rollback command. Rolling back a schema change in production is often unsafe, because dropping tables or columns risks losing live data. To change or undo what an earlier migration did in a live application, write a new migration, like one that drops a column an earlier migration added: -->
+마이그레이션은 정방향으로만 실행됩니다. `down` 함수나 롤백 명령은 없습니다. 테이블이나 컬럼을 삭제하면 실제 운영 데이터가 손실될 위험이 있으므로, 프로덕션에서 스키마 변경을 롤백하는 것은 안전하지 않은 경우가 많습니다. 운영 중인 애플리케이션에서 이전 마이그레이션이 수행한 작업을 변경하거나 되돌리려면, 이전 마이그레이션이 추가한 컬럼을 삭제하는 것과 같은 새 마이그레이션을 작성하세요:
 
 ```go
 // database/migrations/2026_11_12_090000_drop_posts_published_at.go
@@ -145,8 +154,12 @@ func dropPostsPublishedAt(ctx context.Context) error {
 <!-- Laravel tracks each migration by the `Name` its entry in `All` gives it, which `make:migration` sets to the file's name without `.go`. Once a migration has run in a shared or production environment, never edit or rename it: an edited migration won't run again, and a renamed migration will run a second time. -->
 Laravel은 `All`의 각 항목에 지정된 `Name`으로 마이그레이션을 추적합니다. `make:migration`은 이 값을 파일 이름에서 `.go`를 뺀 이름으로 설정합니다. 공유 환경이나 운영 환경에서 실행한 마이그레이션은 절대 수정하거나 이름을 바꾸지 마세요. 수정한 마이그레이션은 다시 실행되지 않으며, 이름을 바꾼 마이그레이션은 두 번째로 실행됩니다.
 
+<!--
 > [!NOTE]
-> 로컬 개발 중 애플리케이션을 출시하기 전이나 새 마이그레이션을 배포하기 전에는 테이블의 기존 마이그레이션을 직접 수정하고 [`migrate:fresh`](#rebuilding-the-database)를 실행하여 로컬 데이터베이스를 처음부터 다시 만들 수 있습니다.
+> During local development, before your application has launched or before a new migration has been deployed, you may edit the table's existing migration directly and run [`migrate:fresh`](#rebuilding-the-database) to rebuild your local database from scratch.
+-->
+> [!NOTE]
+> 로컬 개발 중에 애플리케이션을 출시하기 전이나 새 마이그레이션을 배포하기 전이라면, 테이블의 기존 마이그레이션을 직접 수정하고 [`migrate:fresh`](#rebuilding-the-database)를 실행하여 로컬 데이터베이스를 처음부터 다시 구축할 수 있습니다.
 
 <a name="running-a-migration-without-a-transaction"></a>
 <!-- ### Running a migration without a transaction -->
@@ -180,8 +193,8 @@ func indexPostsSlug(ctx context.Context) error {
 }
 ```
 
-<!-- Each statement commits immediately, and Laravel records the migration once the function returns `nil`. If a migration without a transaction fails partway through, the statements that already ran stay applied, and the next `migrate` runs the whole migration again from the top. Write these migrations so they're safe to run twice, such as with the `if exists` above. -->
-각 구문은 즉시 커밋되며, 함수가 `nil`을 반환하면 Laravel이 마이그레이션을 기록합니다. 트랜잭션 없는 마이그레이션이 중간에 실패하면 이미 실행된 구문은 적용된 상태로 남고, 다음 `migrate`는 전체 마이그레이션을 처음부터 다시 실행합니다. 위의 `if exists`처럼 두 번 실행해도 안전하도록 이러한 마이그레이션을 작성하세요.
+<!-- Each statement commits immediately, and Laravel records the migration once the function returns `nil`. If a migration without a transaction fails partway through, the statements that already ran stay applied, and the next `migrate` runs the whole migration again from the top. Write these migrations so they're safe to run twice (for example, using `if exists` as above). -->
+각 구문은 즉시 커밋되며, 함수가 `nil`을 반환하면 Laravel이 마이그레이션을 기록합니다. 트랜잭션 없이 실행되는 마이그레이션이 도중에 실패하면 이미 실행된 구문은 적용된 상태로 유지되며, 다음 `migrate` 실행 시 전체 마이그레이션이 처음부터 다시 실행됩니다. 이러한 마이그레이션은 두 번 실행해도 안전하도록 작성하세요(예: 위와 같이 `if exists` 사용).
 
 <a name="supporting-several-databases"></a>
 <!-- ### Supporting several databases -->
@@ -250,28 +263,28 @@ Migration                                Batch  Status
 2026_10_28_101500_create_comments_table         pending
 ```
 
-<!-- `pending, out of order` marks a pending migration that's older than one that has already run, such as a migration merged from another branch, and `migrate` will still run it. `ran, not registered` marks a migration that the database has run but `All` no longer lists, usually because you renamed or deleted it. -->
-`pending, out of order`는 다른 브랜치에서 병합한 마이그레이션처럼, 이미 실행된 마이그레이션보다 오래된 대기 중 마이그레이션을 나타내며 `migrate`는 이 마이그레이션도 실행합니다. `ran, not registered`는 데이터베이스에서 실행했지만 `All`에 더 이상 없는 마이그레이션을 나타냅니다. 보통 이름을 바꾸거나 삭제했을 때 발생합니다.
+<!-- `pending, out of order` marks a pending migration that's older than one that has already run (like a migration merged from another branch), and `migrate` will still run it. `ran, not registered` marks a migration that the database has run but `All` no longer lists, usually because you renamed or deleted it. -->
+`pending, out of order`는 이미 실행된 마이그레이션보다 오래된 대기 중인 마이그레이션(예: 다른 브랜치에서 병합된 마이그레이션)을 나타내며, `migrate`는 이 마이그레이션도 실행합니다. `ran, not registered`는 데이터베이스에서 실행되었지만 `All`에 더 이상 나열되지 않는 마이그레이션을 나타내며, 대개 이름을 바꾸거나 삭제했기 때문에 발생합니다.
 
-<!-- When `database/migrations` has a migration file that `All` doesn't list, such as one you added by hand, `migrate:status` warns you about it, because `migrate` won't run it until you add it to `All`. -->
-수동으로 추가한 파일처럼 `database/migrations`에 있지만 `All`에는 없는 마이그레이션 파일이 있으면 `migrate:status`가 경고합니다. `All`에 추가하기 전에는 `migrate`가 해당 파일을 실행하지 않기 때문입니다.
+<!-- When `database/migrations` has a migration file that `All` doesn't list (one you added by hand, for example), `migrate:status` warns you about it, because `migrate` won't run it until you add it to `All`. -->
+`database/migrations`에 `All`에 나열되지 않은 마이그레이션 파일(예: 직접 추가한 파일)이 있으면 `migrate:status`가 경고합니다. `All`에 추가하기 전까지는 `migrate`가 해당 마이그레이션을 실행하지 않기 때문입니다.
 
 <a name="rebuilding-the-database"></a>
 <!-- ### Rebuilding the database -->
 ### Rebuilding the database
 
-<!-- During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (such as `citext`) and their objects intact: -->
-로컬 개발 중에는 데이터베이스를 처음부터 다시 만들고 싶을 수 있습니다. `migrate:fresh` 명령어는 데이터베이스의 모든 테이블과 뷰를 삭제한 뒤 모든 마이그레이션을 처음부터 실행합니다. PostgreSQL에서는 검색 경로에 있는 스키마의 함수, 프로시저, 사용자 정의 타입(enum 포함), 도메인, 시퀀스도 삭제합니다. 설치된 확장(`citext` 등)과 해당 확장의 객체는 그대로 유지합니다:
+<!-- During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact: -->
+로컬 개발 중에 데이터베이스를 처음부터 다시 구축하고 싶을 수 있습니다. `migrate:fresh` 명령은 데이터베이스의 모든 테이블과 뷰를 삭제한 다음, 모든 마이그레이션을 처음부터 실행합니다. PostgreSQL에서는 검색 경로에 있는 스키마의 함수, 프로시저, 사용자 정의 타입(enum 포함), 도메인, 시퀀스도 삭제하지만, 설치된 확장(예: `citext`)과 해당 확장의 객체는 그대로 유지합니다:
 
 ```shell
 laravel migrate:fresh
 ```
 
 <!-- `migrate:fresh` drops every table in the database, including tables that no migration created, so don't run it against a database that another application shares. -->
-`migrate:fresh`는 마이그레이션으로 생성하지 않은 테이블까지 포함해 데이터베이스의 모든 테이블을 삭제합니다. 따라서 다른 애플리케이션과 공유하는 데이터베이스에는 실행하지 마세요.
+`migrate:fresh`는 마이그레이션으로 생성하지 않은 테이블을 포함하여 데이터베이스의 모든 테이블을 삭제하므로, 다른 애플리케이션과 공유하는 데이터베이스에서는 실행하지 마세요.
 
-<!-- To fill the database with rows right after rebuilding it, pass `--seed` to run your [seeders](seeding.md), or pass `--seeder=posts` to run one seeder by name: -->
-데이터베이스를 다시 만든 직후 행을 채우려면 `--seed`를 전달하여 [seeders](seeding.md)를 실행하세요. 이름으로 시더 하나를 실행하려면 `--seeder=posts`를 전달하세요:
+<!-- To seed the database right after rebuilding it, pass `--seed` to run your [seeders](seeding.md), or pass `--seeder=posts` to run one seeder by name: -->
+데이터베이스를 다시 구축한 직후 시딩하려면 `--seed`를 전달하여 [seeders](seeding.md)를 실행하거나, `--seeder=posts`를 전달하여 이름으로 지정한 시더 하나를 실행하세요:
 
 ```shell
 laravel migrate:fresh --seed
@@ -281,8 +294,8 @@ laravel migrate:fresh --seed
 <!-- ### Choosing a connection -->
 ### Choosing a connection
 
-<!-- Migrations run on your default database, the one `DATABASE_URL` names, unless you pass `--database` to `migrate`, `migrate:fresh`, or `migrate:status` with the name of [another connection](database.md#using-more-than-one-database), such as a reporting database: -->
-마이그레이션은 기본적으로 `DATABASE_URL`이 지정한 데이터베이스에서 실행됩니다. 보고용 데이터베이스 등 [another connection](database.md#using-more-than-one-database)의 이름을 `--database`와 함께 `migrate`, `migrate:fresh`, `migrate:status`에 전달하면 다른 데이터베이스에서 실행할 수 있습니다:
+<!-- Migrations run on your default database, the one `DATABASE_URL` names, unless you pass `--database` to `migrate`, `migrate:fresh`, or `migrate:status` with the name of [another connection](database.md#using-more-than-one-database), like a reporting database: -->
+마이그레이션은 기본 데이터베이스, 즉 `DATABASE_URL`에 지정된 데이터베이스에서 실행됩니다. 보고용 데이터베이스와 같은 [another connection](database.md#using-more-than-one-database)의 이름을 `--database` 옵션으로 `migrate`, `migrate:fresh` 또는 `migrate:status`에 전달하면 해당 데이터베이스에서 실행됩니다:
 
 ```shell
 laravel migrate --database reporting
@@ -295,8 +308,8 @@ laravel migrate --database reporting
 <!-- ### Running migrations in production -->
 ### Running migrations in production
 
-<!-- Because migrations can change or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or isn't set. Pass `--force` to run without the prompt, such as in a deploy script. Without `--force`, a deploy script that has no terminal to answer the prompt fails rather than migrating. On a server, run your compiled binary directly rather than `laravel`: -->
-마이그레이션은 운영 데이터를 변경하거나 삭제할 수 있으므로, `APP_ENV`가 `production`이거나 설정되지 않았을 때 `migrate`와 `migrate:fresh`는 실행 확인을 요청합니다. 배포 스크립트 등에서 확인 없이 실행하려면 `--force`를 전달하세요. `--force`가 없으면 확인에 응답할 터미널이 없는 배포 스크립트는 마이그레이션을 수행하지 않고 실패합니다. 서버에서는 `laravel` 대신 컴파일된 바이너리를 직접 실행하세요:
+<!-- Because migrations can change or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or isn't set. Pass `--force` to run without the prompt (in a deploy script, for example). Without `--force`, a deploy script that has no terminal to answer the prompt fails rather than migrating. On a server, run your compiled binary directly rather than `laravel`: -->
+마이그레이션은 프로덕션 데이터를 변경하거나 삭제할 수 있으므로, `migrate` 및 `migrate:fresh`는 `APP_ENV`가 `production`이거나 설정되지 않은 경우 항상 확인을 요청합니다. 확인 메시지 없이 실행하려면(예를 들어 배포 스크립트에서) `--force`를 전달하세요. `--force`가 없으면 확인 메시지에 응답할 터미널이 없는 배포 스크립트는 마이그레이션을 수행하지 않고 실패합니다. 서버에서는 `laravel` 대신 컴파일된 바이너리를 직접 실행하세요:
 
 ```shell
 ./app migrate --force
@@ -305,8 +318,12 @@ laravel migrate --database reporting
 <!-- When you deploy to several servers, run `migrate` from a single server or deploy step. If two servers do run it at once, `migrate` holds a database lock while it runs, so each migration still runs only once. -->
 여러 서버에 배포할 때는 한 서버나 하나의 배포 단계에서 `migrate`를 실행하세요. 두 서버가 동시에 실행하더라도 `migrate`는 실행 중 데이터베이스 잠금을 유지하므로 각 마이그레이션은 여전히 한 번만 실행됩니다.
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 배포 명령어에 `./app migrate --force`를 넣으세요. Cloud는 인스턴스 수에 관계없이 배포마다 이 명령어를 한 번만 실행하므로 직접 조정할 필요가 없습니다.
+> When you deploy on [Laravel Cloud](https://laravel.com/cloud), put `./app migrate --force` in your deploy commands. Cloud runs them once per deploy, however many instances you have, so you don't need to coordinate this yourself.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud)에 배포할 때는 배포 명령에 `./app migrate --force`를 넣으세요. Cloud는 인스턴스 수에 관계없이 배포마다 이 명령을 한 번 실행하므로, 이를 직접 조율할 필요가 없습니다.
 
 <a name="registering-migrations"></a>
 <!-- ## Registering migrations -->
@@ -377,10 +394,10 @@ laravel schema:dump --prune
 이 명령어를 실행하면 Laravel은 데이터베이스의 스키마와 `migrations` 테이블의 행을 `database/schema/<connection>-schema.sql`에 기록합니다. 기본 커넥션에서는 `database/schema/default-schema.sql`을 사용합니다. `DB_CONNECTION`이 이름이 있는 [connection](database.md#using-more-than-one-database)을 선택한 경우에는 `<name>-schema.sql`을 사용합니다. 다른 커넥션을 덤프하려면 `--database`를, 다른 위치에 파일을 쓰려면 `--path`를, `migrations` 테이블의 행을 제외하려면 `--without-migration-data`를 전달하세요.
 
 <!-- Passing `--prune` deletes the migration files in `database/migrations` (leaving `migrations.go` and any `_test.go` files in place) and empties `All` so the package continues to compile. -->
-`--prune`을 전달하면 `database/migrations`의 마이그레이션 파일을 삭제하고 `All`을 비워 패키지가 계속 컴파일되도록 합니다. `migrations.go`와 `_test.go` 파일은 그대로 둡니다.
+`--prune`를 전달하면 `database/migrations`의 마이그레이션 파일이 삭제되고(`migrations.go` 및 모든 `_test.go` 파일은 그대로 유지됨), 패키지를 계속 컴파일할 수 있도록 `All`가 비워집니다.
 
-<!-- When you run `migrate` on a database whose `migrations` table is empty, such as a new database or after `migrate:fresh`, Laravel first loads your connection's schema file and then runs any migrations added since the dump. `migrate:status` omits squashed migrations from the table and summarizes them on one line: -->
-새 데이터베이스나 `migrate:fresh` 이후처럼 `migrations` 테이블이 빈 데이터베이스에서 `migrate`를 실행하면, Laravel은 먼저 커넥션의 스키마 파일을 불러온 뒤 덤프 이후 추가된 마이그레이션을 실행합니다. `migrate:status`는 통합된 마이그레이션을 표에서 제외하고 한 줄로 요약합니다:
+<!-- When you run `migrate` on a database whose `migrations` table is empty (a new database, or right after `migrate:fresh`), Laravel first loads your connection's schema file and then runs any migrations added since the dump. `migrate:status` omits squashed migrations from the table and summarizes them on one line: -->
+`migrations` 테이블이 비어 있는 데이터베이스(새 데이터베이스 또는 `migrate:fresh` 직후의 데이터베이스)에서 `migrate`를 실행하면 Laravel은 먼저 해당 연결의 스키마 파일을 로드한 다음 덤프 이후 추가된 마이그레이션을 실행합니다. `migrate:status`는 통합된 마이그레이션을 표에서 생략하고 한 줄로 요약합니다:
 
 ```text
 Migration                              Batch  Status
@@ -436,8 +453,12 @@ laravel migrate --database=testing
 laravel schema:dump --database=testing --prune
 ```
 
+<!--
 > [!WARNING]
-> 마이그레이션 압축은 PostgreSQL, MySQL, MariaDB, SQLite를 지원하며 데이터베이스 명령행 클라이언트인 `pg_dump`와 `psql`, `mysqldump`와 `mysql`, 또는 `sqlite3`를 사용합니다. CI와 프로덕션 서버를 포함해 스키마를 덤프하거나 불러오는 모든 머신에 클라이언트를 설치하세요. 인메모리 SQLite 테스트 데이터베이스는 클라이언트 없이 스키마 파일을 직접 불러옵니다.
+> Migration squashing supports PostgreSQL, MySQL, MariaDB, and SQLite, and uses the database's command-line client (`pg_dump` and `psql`, `mysqldump` and `mysql`, or `sqlite3`). Install the client on any machine that dumps or loads a schema, including CI and production servers. In-memory SQLite test databases load the schema file directly without the client.
+-->
+> [!WARNING]
+> 마이그레이션 통합은 PostgreSQL, MySQL, MariaDB 및 SQLite를 지원하며, 데이터베이스의 명령줄 클라이언트(`pg_dump` 및 `psql`, `mysqldump` 및 `mysql` 또는 `sqlite3`)를 사용합니다. CI 및 프로덕션 서버를 포함하여 스키마를 덤프하거나 로드하는 모든 머신에 클라이언트를 설치하세요. 인메모리 SQLite 테스트 데이터베이스는 클라이언트 없이 스키마 파일을 직접 로드합니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

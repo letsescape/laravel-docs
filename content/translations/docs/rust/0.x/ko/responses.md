@@ -122,8 +122,8 @@ pub async fn about() -> View {
 }
 ```
 
-<!-- Sometimes you already have HTML that you trust, such as a terms of service page that your build step generates from Markdown. Wrap it in `Html::raw` to send it as HTML without escaping it: -->
-빌드 단계에서 Markdown으로 생성한 이용 약관 페이지처럼 신뢰할 수 있는 HTML이 이미 있을 수 있습니다. `Html::raw`로 감싸면 이스케이프하지 않고 HTML로 전송합니다.
+<!-- Sometimes you already have HTML that you trust, like a terms of service page that your build step generates from Markdown. Wrap it in `Html::raw` to send it as HTML without escaping it: -->
+빌드 단계에서 Markdown으로 생성한 서비스 약관 페이지처럼, 이미 신뢰할 수 있는 HTML이 있는 경우도 있습니다. 이스케이프하지 않고 HTML로 보내려면 `Html::raw`로 감싸세요:
 
 ```rust
 use laravel::view::Html;
@@ -215,8 +215,8 @@ pub async fn store(
 <!-- ### Status codes and headers -->
 ### Status codes and headers
 
-<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, such as `202 Accepted` after queuing a background export. To set a status code, return it in a tuple with your response body: -->
-백그라운드 내보내기를 큐에 넣은 후의 `202 Accepted`처럼 `200 OK` 이외의 상태 코드가 필요할 수 있습니다. 상태 코드를 설정하려면 응답 본문과 함께 튜플로 반환합니다.
+<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, like `202 Accepted` after queuing a background export. To set a status code, return it in a tuple with your response body: -->
+백그라운드 내보내기를 큐에 추가한 후 `202 Accepted`로 응답하는 경우처럼, 핸들러가 `200 OK` 이외의 상태 코드로 응답해야 할 때도 있습니다. 상태 코드를 설정하려면 응답 본문과 함께 튜플로 반환하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -237,8 +237,8 @@ pub async fn readiness() -> Response {
 }
 ```
 
-<!-- To attach a header to any response, call `with_header`, or call `with_headers` to attach several headers at once. A header you attach replaces any existing header of the same name, including defaults such as a view's `Content-Type`: -->
-응답에 헤더 하나를 붙이려면 `with_header`, 여러 개를 한 번에 붙이려면 `with_headers`를 호출합니다. 추가한 헤더는 뷰의 `Content-Type` 같은 기본값을 포함해 같은 이름의 기존 헤더를 대체합니다.
+<!-- To attach a header to any response, call `with_header`, or call `with_headers` to attach several headers at once. A header you attach replaces any existing header of the same name, including defaults like a view's `Content-Type`: -->
+어떤 응답에든 헤더를 추가하려면 `with_header`를 호출하고, 여러 헤더를 한 번에 추가하려면 `with_headers`를 호출하세요. 추가한 헤더는 뷰의 `Content-Type` 같은 기본값을 포함하여 이름이 같은 기존 헤더를 대체합니다:
 
 ```rust
 use laravel::prelude::*;
@@ -277,8 +277,8 @@ pub async fn show(request: Request) -> Response {
 <!-- ### Cookies -->
 ### Cookies
 
-<!-- Sometimes a handler needs to store a small value in the user's browser, such as their preferred color theme. You may attach a cookie to any outgoing response with `with_cookie`, and expire a cookie early with `without_cookie`: -->
-선호하는 색상 테마처럼 작은 값을 브라우저에 저장해야 할 수 있습니다. `with_cookie`로 응답에 쿠키를 추가하고 `without_cookie`로 쿠키를 조기 만료시킬 수 있습니다.
+<!-- Sometimes a handler needs to store a small value in the user's browser, like their preferred color theme. You may attach a cookie to any outgoing response with `with_cookie`, and expire a cookie early with `without_cookie`: -->
+핸들러가 사용자가 선호하는 색상 테마 같은 작은 값을 사용자의 브라우저에 저장해야 할 때도 있습니다. `with_cookie`로 어떤 발신 응답에든 쿠키를 추가할 수 있으며, `without_cookie`로 쿠키를 조기에 만료시킬 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -299,8 +299,8 @@ pub async fn forget_theme() -> Redirect {
 <!-- ## Redirects -->
 ## Redirects
 
-<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL, such as a payment provider's checkout page, return `Redirect::to`. To send the user back to the page they came from, return `Redirect::back()`: -->
-폼을 저장하거나 동작을 마친 후에는 보통 페이지를 바로 렌더링하지 않고 다른 페이지로 이동시킵니다. 결제 프로바이더의 결제 페이지 같은 경로나 전체 URL로 보내려면 `Redirect::to`, 이전 페이지로 돌려보내려면 `Redirect::back()`을 반환합니다.
+<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL (for example, a payment provider's checkout page), return `Redirect::to`. To send the user back to the page they came from, return `Redirect::back()`: -->
+폼을 저장하거나 작업을 완료한 후에는 보통 페이지를 직접 렌더링하기보다 사용자를 다른 페이지로 이동시킵니다. 경로나 전체 URL(예: 결제 제공업체의 결제 페이지)로 리디렉션하려면 `Redirect::to`를 반환하세요. 사용자를 이전에 있던 페이지로 돌려보내려면 `Redirect::back()`를 반환하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -323,8 +323,8 @@ pub async fn update() -> Redirect {
 <!-- ### Redirecting to routes -->
 ### Redirecting to routes
 
-<!-- To redirect to one of your application's routes, pass [its handler](routing.md#routes-are-identified-by-their-handlers) to `redirect!` (available in the [prelude](prelude.md)). Route parameters work as they do in [`route!`](urls.md#route-parameters): pass the handler alone when the route has no parameters, pass positional parameters such as a model, or pass named `key = value` pairs. This handler creates a post from the [`NewPost`](#created-and-no-content) form and redirects to the new post's page: -->
-애플리케이션 라우트로 이동하려면 [its handler](routing.md#routes-are-identified-by-their-handlers)를 [prelude](prelude.md)의 `redirect!`에 전달합니다. 라우트 파라미터는 [`route!`](urls.md#route-parameters)와 같습니다. 파라미터가 없으면 핸들러만, 있으면 모델 같은 위치 인수나 `key = value` 이름 쌍을 전달합니다. 다음 핸들러는 [`NewPost`](#created-and-no-content) 폼에서 게시물을 생성하고 해당 게시물 페이지로 리다이렉트합니다.
+<!-- To redirect to one of your application's routes, pass [its handler](routing.md#routes-are-identified-by-their-handlers) to `redirect!` (available in the [prelude](prelude.md)). Route parameters work as they do in [`route!`](urls.md#route-parameters): pass the handler alone when the route has no parameters, pass positional parameters like a model, or pass named `key = value` pairs. This handler creates a post from the [`NewPost`](#created-and-no-content) form and redirects to the new post's page: -->
+애플리케이션의 라우트 중 하나로 리디렉션하려면 [its handler](routing.md#routes-are-identified-by-their-handlers)를 `redirect!`에 전달하세요([prelude](prelude.md)에서 사용 가능). 라우트 매개변수는 [`route!`](urls.md#route-parameters)에서와 동일하게 작동합니다. 라우트에 매개변수가 없으면 핸들러만 전달하고, 모델 같은 위치 매개변수를 전달하거나, 이름이 지정된 `key = value` 쌍을 전달하세요. 이 핸들러는 [`NewPost`](#created-and-no-content) 폼으로 게시물을 만들고 새 게시물의 페이지로 리디렉션합니다:
 
 ```rust
 use laravel::model::create;
@@ -342,8 +342,8 @@ pub async fn store(
 }
 ```
 
-<!-- To attach query parameters to a redirect, such as the active tab or a filter, pass named parameters directly or chain `with_query` with any `Serialize` value (such as key-value pairs or a struct). To scroll the user to a specific section of the destination page, such as the comments section of a post, chain `with_fragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
-현재 탭이나 필터 같은 쿼리 파라미터를 붙이려면 이름 있는 파라미터를 직접 전달하거나 키-값 쌍이나 구조체 같은 `Serialize` 값으로 `with_query`를 연결합니다. 게시물의 댓글 영역 같은 특정 위치로 스크롤하려면 `with_fragment`를 연결합니다. 다음은 `/posts/42?tab=comments#reply`로 이동합니다.
+<!-- To attach query parameters to a redirect (the active tab or a filter, for example), pass named parameters directly or chain `with_query` with any `Serialize` value (key-value pairs or a struct). To scroll the user to a specific section of the destination page, like the comments section of a post, chain `with_fragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
+리디렉션에 쿼리 매개변수(예: 활성 탭 또는 필터)를 추가하려면 이름이 지정된 매개변수를 직접 전달하거나, 임의의 `Serialize` 값(키-값 쌍 또는 구조체)을 받는 `with_query`를 체이닝하세요. 게시물의 댓글 섹션처럼 대상 페이지의 특정 섹션으로 사용자를 스크롤하려면 `with_fragment`를 체이닝하세요. 예를 들어, 다음은 `/posts/42?tab=comments#reply`로 리디렉션합니다:
 
 ```rust
 redirect!(posts::show, &post)
@@ -358,8 +358,8 @@ redirect!(posts::show, &post)
 <!-- ### Redirecting with flashed session data -->
 ### Redirecting with flashed session data
 
-<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, such as showing a banner that confirms a form was saved. To flash a value for the next request, chain `with` onto the redirect: -->
-폼 저장 확인 배너처럼 페이지 이동과 세션 플래시 데이터 저장([flashing data to the session](session.md#flash-data))은 함께 쓰일 때가 많습니다. 다음 요청용 값을 플래시하려면 리다이렉트에 `with`를 연결합니다.
+<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, like showing a banner that confirms a form was saved. To flash a value for the next request, chain `with` onto the redirect: -->
+폼이 저장되었음을 확인하는 배너를 표시하는 경우처럼, 새 페이지로 리디렉션하는 작업과 [flashing data to the session](session.md#flash-data)는 함께 이루어지는 경우가 많습니다. 다음 요청에 사용할 값을 플래시하려면 리디렉션에 `with`를 체이닝하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -435,8 +435,8 @@ pub async fn report() -> File {
 <!-- ### File responses -->
 ### File responses
 
-<!-- To display a file directly in the browser instead of downloading it, such as an image or a PDF, return `File::new`: -->
-이미지나 PDF를 다운로드하지 않고 브라우저에 직접 표시하려면 `File::new`를 반환합니다.
+<!-- To display a file directly in the browser instead of downloading it (an image or a PDF, for example), return `File::new`: -->
+파일을 다운로드하는 대신 브라우저에 직접 표시하려면(예: 이미지나 PDF) `File::new`를 반환하세요:
 
 ```rust
 use laravel::http::File;
@@ -450,8 +450,12 @@ pub async fn invoice(Params(id): Params<u64>) -> File {
 <!-- For both `File::download` and `File::new`, Laravel sets the `Content-Type` header from the file's extension and supports conditional and range requests, so browsers can cache the file and resume interrupted downloads. If the file doesn't exist on disk, Laravel responds with a `404`. Relative paths resolve against your application's [base path](configuration.md#the-base-path) rather than the process's working directory. -->
 `File::download`와 `File::new` 모두 확장자로 `Content-Type`을 정하며 조건부 요청과 범위 요청을 지원하므로 브라우저가 파일을 캐시하고 중단된 다운로드를 재개할 수 있습니다. 디스크에 파일이 없으면 `404`로 응답합니다. 상대 경로는 프로세스 작업 디렉터리가 아닌 애플리케이션 [base path](configuration.md#the-base-path)를 기준으로 해석합니다.
 
+<!--
 > [!WARNING]
-> 요청의 파일 이름처럼 신뢰할 수 없는 사용자 입력으로 `File` 경로를 직접 만들지 마세요. `..`나 선행 `/`가 있는 경로는 디스크의 임의 파일을 읽게 할 수 있습니다. 타입이 있는 ID를 사용하거나 데이터베이스에서 경로를 찾거나 [filesystem disk](filesystem.md)를 통해 제공하세요.
+> Never build a `File` path directly from untrusted user input, such as a raw filename from the request. A path containing `..` or a leading `/` could allow a user to read arbitrary files on disk. Use a typed ID, look up the path from your database, or serve files through a [filesystem disk](filesystem.md) instead.
+-->
+> [!WARNING]
+> 요청에서 받은 가공되지 않은 파일명처럼 신뢰할 수 없는 사용자 입력으로 `File` 경로를 직접 구성하지 마세요. `..`가 포함되거나 `/`로 시작하는 경로는 사용자가 디스크의 임의 파일을 읽을 수 있게 할 수 있습니다. 대신 타입이 지정된 ID를 사용하거나, 데이터베이스에서 경로를 조회하거나, [filesystem disk](filesystem.md)를 통해 파일을 제공하세요.
 
 <!-- If a file is stored without an extension, specify its content type explicitly with `content_type`: -->
 확장자 없이 저장된 파일은 `content_type`으로 콘텐츠 타입을 명시합니다.
@@ -462,8 +466,8 @@ pub async fn avatar(Params(id): Params<u64>) -> File {
 }
 ```
 
-<!-- If you generated a temporary file on disk solely for this response, such as a one-off export, call `delete_after_send` so Laravel removes the file once it's sent: -->
-일회성 내보내기처럼 응답을 위해서만 임시 파일을 만들었다면 `delete_after_send`를 호출해 전송 후 Laravel이 삭제하도록 합니다.
+<!-- If you generated a temporary file on disk solely for this response (a one-off export, for example), call `delete_after_send` so Laravel removes the file once it's sent: -->
+이 응답만을 위해 디스크에 임시 파일을 생성했다면(예: 일회성 내보내기), 파일 전송 후 Laravel이 파일을 삭제하도록 `delete_after_send`를 호출하세요:
 
 ```rust
 pub async fn export() -> File {
@@ -473,15 +477,19 @@ pub async fn export() -> File {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel은 `public` 디렉터리의 정적 파일을 라우트 없이 제공합니다. 라우트에서 제공 여부를 결정할 비공개 파일에 `File`을 사용합니다.
+> Laravel serves static files in your `public` directory without a route. Use `File` for private files that your routes decide whether to serve.
+-->
+> [!NOTE]
+> Laravel은 라우트 없이 `public` 디렉터리의 정적 파일을 제공합니다. 라우트에서 제공 여부를 결정하는 비공개 파일에는 `File`를 사용하세요.
 
 <a name="downloads-of-generated-content"></a>
 <!-- ### Downloads of generated content -->
 ### Downloads of generated content
 
-<!-- Sometimes you want to offer generated content as a download, such as a CSV export, without writing a temporary file to disk first. Return a `Download` with the filename and contents, and Laravel sets the content type from the filename: -->
-CSV 내보내기처럼 임시 파일을 먼저 만들지 않고 생성한 콘텐츠를 다운로드로 제공하려면 파일 이름과 내용을 담은 `Download`를 반환합니다. Laravel은 파일 이름으로 콘텐츠 타입을 정합니다.
+<!-- Sometimes you want to offer generated content as a download, like a CSV export, without writing a temporary file to disk first. Return a `Download` with the filename and contents, and Laravel sets the content type from the filename: -->
+CSV 내보내기처럼 생성된 콘텐츠를 먼저 디스크에 임시 파일로 쓰지 않고 다운로드로 제공하고 싶을 때가 있습니다. 파일명과 내용을 담은 `Download`를 반환하면 Laravel이 파일명을 기준으로 콘텐츠 타입을 설정합니다:
 
 ```rust
 use laravel::http::Download;
@@ -501,8 +509,8 @@ pub async fn export() -> laravel::Result<Download> {
 }
 ```
 
-<!-- For a large export, holding the entire file in memory isn't practical. Instead, pass a [stream](#streamed-responses) of chunks to `Download::try_stream` when producing chunks can fail, such as reading rows with a model's `cursor`. Laravel sends each chunk as it's produced: -->
-대규모 내보내기에서 파일 전체를 메모리에 두기는 비효율적입니다. 모델의 `cursor`로 행을 읽는 것처럼 청크 생성이 실패할 수 있다면 청크의 [stream](#streamed-responses)을 `Download::try_stream`에 전달합니다. Laravel은 각 청크가 생성되는 대로 전송합니다.
+<!-- For a large export, holding the entire file in memory isn't practical. Instead, pass a [stream](#streamed-responses) of chunks to `Download::try_stream` when producing chunks can fail (like reading rows with a model's `cursor`). Laravel sends each chunk as it's produced: -->
+대용량 데이터를 내보낼 때 파일 전체를 메모리에 유지하는 것은 실용적이지 않습니다. 대신 청크 생성이 실패할 수 있는 경우(예: 모델의 `cursor`로 행을 읽는 경우), 청크로 이루어진 [stream](#streamed-responses)를 `Download::try_stream`에 전달하세요. Laravel은 각 청크가 생성되는 대로 전송합니다:
 
 ```rust
 use laravel::http::Download;
@@ -566,8 +574,12 @@ pub async fn answer() -> Streamed {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel은 핸들러가 반환한 뒤 응답 본문을 보내기 전에 세션을 저장합니다. [session](session.md) 변경은 생성자 클로저 내부가 아니라 핸들러가 스트리밍 응답을 반환하기 전에 처리합니다.
+> Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the streamed response, not inside the producer closure.
+-->
+> [!NOTE]
+> Laravel은 핸들러가 반환된 후 응답 본문을 전송하기 전에 세션을 저장합니다. [session](session.md) 변경은 생성자 클로저 내부가 아니라, 스트리밍 응답을 반환하기 전에 핸들러에서 수행하세요.
 
 <!-- If you already have an infallible `Stream` of bytes or strings (or build one with `stream!`), pass it directly to `Streamed::new`. The `laravel::stream` module re-exports the stream utilities you'll need, including `StreamExt` for methods like `map` and `filter` and the `stream!` and `try_stream!` macros for building async streams with `yield`. -->
 실패하지 않는 바이트나 문자열 `Stream`이 이미 있거나 `stream!`으로 만든다면 `Streamed::new`에 직접 전달합니다. `laravel::stream` 모듈은 `map`, `filter` 등의 메서드용 `StreamExt`와 `yield`로 비동기 스트림을 구성하는 `stream!`, `try_stream!` 매크로 등 필요한 유틸리티를 재내보내기합니다.
@@ -579,8 +591,8 @@ pub async fn answer() -> Streamed {
 npm install @laravel/stream-react
 ```
 
-<!-- `useStream` sends a `POST` request, so register the route with `route.post` in `src/routes/web.rs`, such as `route.post("/deploy", deploys::deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
-`useStream`은 `POST` 요청을 보내므로 `src/routes/web.rs`에서 `route.post`로 등록합니다. 예를 들면 `route.post("/deploy", deploys::deploy)`입니다. 훅은 `web` 그룹이 설정한 `XSRF-TOKEN` 쿠키에서 CSRF 토큰을 읽습니다. `send`를 호출하면 들어오는 청크를 자동으로 `data`에 추가합니다.
+<!-- `useStream` sends a `POST` request, so register the route with `route.post` in `src/routes/web.rs` (`route.post("/deploy", deploys::deploy)`). The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
+`useStream`는 `POST` 요청을 보내므로 `src/routes/web.rs`에서 `route.post`로 라우트를 등록하세요(`route.post("/deploy", deploys::deploy)`). 이 훅은 `web` 그룹이 설정하는 `XSRF-TOKEN` 쿠키에서 CSRF 토큰을 읽습니다. `send`를 호출하면 훅이 수신되는 각 청크를 `data`에 자동으로 추가합니다:
 
 ```tsx
 import { useStream } from "@laravel/stream-react";
@@ -604,11 +616,11 @@ export default function Deploy() {
 <!-- ### Streamed JSON responses -->
 ### Streamed JSON responses
 
-<!-- When you need to return a large list as JSON, such as every user in your database, loading the entire list into memory at once can be slow and expensive. Instead, return a `JsonStream`, which serializes and sends each item as it arrives. -->
-데이터베이스의 전체 사용자처럼 큰 목록을 JSON으로 반환할 때 한꺼번에 메모리로 읽으면 느리고 비용이 클 수 있습니다. 항목이 도착할 때마다 직렬화하고 전송하는 `JsonStream`을 반환합니다.
+<!-- When you need to return a large list as JSON (every user in your database, for example), loading the entire list into memory at once can be slow and expensive. Instead, return a `JsonStream`, which serializes and sends each item as it arrives. -->
+큰 목록을 JSON으로 반환해야 할 때(예: 데이터베이스의 모든 사용자), 전체 목록을 한 번에 메모리에 로드하면 속도가 느리고 비용이 많이 들 수 있습니다. 대신 각 항목이 도착하는 대로 직렬화하여 전송하는 `JsonStream`을 반환하세요.
 
-<!-- Use `JsonStream::try_new` with a stream that can fail, such as a model query's `cursor`, which reads one row at a time from the database. By default, `JsonStream` sends the items as a JSON array: -->
-데이터베이스에서 한 행씩 읽는 모델 쿼리의 `cursor`처럼 실패 가능한 스트림에는 `JsonStream::try_new`를 사용합니다. `JsonStream`은 기본적으로 JSON 배열로 항목을 보냅니다.
+<!-- Use `JsonStream::try_new` with a stream that can fail, like a model query's `cursor`, which reads one row at a time from the database. By default, `JsonStream` sends the items as a JSON array: -->
+데이터베이스에서 한 번에 한 행씩 읽는 모델 쿼리의 `cursor`처럼 실패할 수 있는 스트림에는 `JsonStream::try_new`을 사용하세요. 기본적으로 `JsonStream`은 항목을 JSON 배열로 전송합니다:
 
 ```rust
 use laravel::http::JsonStream;
@@ -710,11 +722,11 @@ use laravel::http::sse::Event;
 sender.send(Event::new("export-progress", Json(json!({ "percent": export.percent })))).await?;
 ```
 
-<!-- If you already have an infallible `Stream`, such as a [Redis subscription](redis.md#pubsub) transformed with `StreamExt::map`, pass it directly to `EventStream::new`. -->
-`StreamExt::map`으로 변환한 [Redis subscription](redis.md#pubsub)처럼 실패하지 않는 `Stream`이 있다면 `EventStream::new`에 직접 전달합니다.
+<!-- If you already have an infallible `Stream`, like a [Redis subscription](redis.md#pubsub) transformed with `StreamExt::map`, pass it directly to `EventStream::new`. -->
+`StreamExt::map`로 변환한 [Redis subscription](redis.md#pubsub)처럼 실패하지 않는 `Stream`이 이미 있다면, 이를 `EventStream::new`에 직접 전달하세요.
 
 <!-- On the frontend, the `useEventStream` hook from `@laravel/stream-react` or `@laravel/stream-vue` listens for `update` events and updates `message` as each one arrives: -->
-프런트엔드에서는 `@laravel/stream-react`나 `@laravel/stream-vue`의 `useEventStream` 훅이 `update` 이벤트를 수신하고 도착할 때마다 `message`를 갱신합니다.
+프런트엔드에서는 `@laravel/stream-react` 또는 `@laravel/stream-vue`의 `useEventStream` 훅이 `update` 이벤트를 수신하고 각 이벤트가 도착할 때마다 `message`를 업데이트합니다:
 
 ```tsx
 import { useEventStream } from "@laravel/stream-react";

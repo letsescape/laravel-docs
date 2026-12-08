@@ -19,10 +19,10 @@
 ## Introduction
 
 <!-- Laravel includes the ability to seed your database with test data using seeders, giving you a test account, sample records, and baseline reference data right after running migrations. -->
-Laravel はシーダでテストデータを投入でき、マイグレーション直後にテストアカウント、サンプルレコード、基本の参照データを用意できます。
+Laravel には、シーダーを使用してデータベースにテストデータを投入する機能があり、マイグレーションの実行直後にテストアカウント、サンプルレコード、基準となる参照データを用意できます。
 
-<!-- A seeder is a named function that writes rows. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include: -->
-シーダは行を書き込む名前付き関数です。新規アプリケーションでは `database/seeders/seeders.go` に列挙し、`db:seed` が順番にすべて実行します。次の例は新規アプリケーションに含まれる `User` の [factory](factories.md) でテストユーザーを作成します。
+<!-- A seeder is a named function that populates your database with initial or test data. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include: -->
+シーダーは、データベースに初期データやテストデータを投入する名前付き関数です。新しいアプリケーションでは、シーダーを `database/seeders/seeders.go` に列挙し、`db:seed` がリスト内のすべてのシーダーを順番に実行します。たとえば、このシーダーは、新しいアプリケーションに含まれる `User` [factory](factories.md) を使用してテストユーザーを作成します:
 
 ```go
 // database/seeders/seeders.go

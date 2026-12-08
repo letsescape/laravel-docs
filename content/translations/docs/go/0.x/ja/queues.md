@@ -74,11 +74,11 @@ Laravel はデータベース、Redis、Amazon SQS、Laravel Cloud の管理キ�
 <!-- ### Connections and queues -->
 ### Connections and queues
 
-<!-- Before you dispatch a job, it's important to know the difference between connections and queues. A connection is a backend that keeps jobs, such as your database or a Redis server. A queue is a named list of jobs on a connection, and a connection may have any number of them. -->
-ディスパッチの前に、接続とキューの違いを理解してください。接続はデータベースや Redis サーバーなどの保存先です。キューは接続内の名前付きジョブ一覧で、一つの接続に任意の数を作れます。
+<!-- Before you dispatch a job, it's important to know the difference between connections and queues. A connection is a backend that keeps jobs, like your database or a Redis server. A queue is a named list of jobs on a connection, and a connection may have any number of them. -->
+ジョブをディスパッチする前に、接続とキューの違いを理解しておくことが重要です。接続とは、データベースやRedisサーバーのように、ジョブを保持するバックエンドです。キューとは、接続上にある名前付きのジョブのリストで、1つの接続に任意の数のキューを持たせることができます。
 
 <!-- When you dispatch a job without specifying a queue, it's pushed onto the connection's `default` queue. Using separate queues lets you prioritize work. For example, you may push urgent jobs onto a `high` queue and instruct your worker to process them first: -->
-キューを省略すると、接続の `default` キューへ追加します。キューを分ければ優先順位を付けられます。たとえば緊急ジョブを `high` へ送り、ワーカーに先に処理させられます。
+キューを指定せずにジョブをディスパッチすると、その接続の`default`キューに追加されます。キューを分けることで、処理に優先順位を付けることができます。たとえば、緊急のジョブを`high`キューに追加し、それらを先に処理するようワーカーに指示できます:
 
 ```shell
 laravel queue:work --queue=high,default
@@ -91,12 +91,20 @@ laravel queue:work --queue=high,default
 <!-- By default, Laravel uses the `database` queue connection and stores queued jobs in a `jobs` table on your default database connection. An application without `DATABASE_URL` uses the `sync` connection instead, which runs each job as soon as it's dispatched. You may choose a different connection or customize the defaults through your environment variables: -->
 デフォルトは `database` 接続で、標準のデータベース接続の `jobs` テーブルへ保存します。`DATABASE_URL` がなければ、ディスパッチ直後に実行する `sync` を使います。環境変数で接続やデフォルト値を変更できます。
 
+<!--
+| Variable | Sets | Default |
+| --- | --- | --- |
+| `QUEUE_CONNECTION` | The default connection | `database`, or `sync` without a database |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | The `database` connection's [database connection](database.md#using-more-than-one-database), table, and default queue | The default database, `jobs`, and `default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | The `redis` connection's Redis connection and default queue | `default` and `default` |
+| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | Where [failed jobs](#failed-jobs) are stored | The default database and `failed_jobs` |
+-->
 | 変数 | 設定対象 | デフォルト |
 | --- | --- | --- |
-| `QUEUE_CONNECTION` | デフォルト接続 | `database`、データベースがなければ `sync` |
-| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database` 接続の [database connection](database.md#using-more-than-one-database)、テーブル、標準キュー | 標準データベース、`jobs`、`default` |
-| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis` 接続の Redis 接続と標準キュー | `default`、`default` |
-| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs) の保存先 | 標準データベース、`failed_jobs` |
+| `QUEUE_CONNECTION` | デフォルトの接続 | `database`、またはデータベースがない場合は `sync` |
+| `DB_QUEUE_CONNECTION`, `DB_QUEUE_TABLE`, `DB_QUEUE` | `database`接続の[database connection](database.md#using-more-than-one-database)、テーブル、デフォルトキュー | デフォルトのデータベース、`jobs`、`default` |
+| `REDIS_QUEUE_CONNECTION`, `REDIS_QUEUE` | `redis`接続のRedis接続とデフォルトキュー | `default`と`default` |
+| `DB_QUEUE_FAILED_CONNECTION`, `DB_QUEUE_FAILED_TABLE` | [failed jobs](#failed-jobs) の保存先 | デフォルトのデータベースと `failed_jobs` |
 
 <!-- The [Amazon SQS](#amazon-sqs) and [Laravel Cloud](#laravel-cloud) connections have their own environment variables. -->
 [Amazon SQS](#amazon-sqs) と [Laravel Cloud](#laravel-cloud) にはそれぞれ専用の環境変数があります。
@@ -108,14 +116,24 @@ laravel queue:work --queue=high,default
 <!-- Laravel includes several built-in queue drivers: -->
 Laravel には次のキュードライバが組み込まれています。
 
-| ドライバ | 動作 |
+<!--
+| Driver | Behavior |
 | --- | --- |
-| `database` | [database connections](database.md) の一つの [table](#the-jobs-table) に保存します。 |
-| `redis` | [Redis](#redis) に保存します。 |
-| `sqs` | [Amazon SQS](#amazon-sqs) キューに追加します。 |
-| `cloud` | [Laravel Cloud's managed queues](#laravel-cloud) に追加します。 |
-| `sync` | ディスパッチ直後に現在のプロセスで実行し、エラーをディスパッチから返します。 |
-| `discard` | 実行せず破棄します。 |
+| `database` | Stores jobs in a [table](#the-jobs-table) on one of your [database connections](database.md) |
+| `redis` | Stores jobs in [Redis](#redis) |
+| `sqs` | Pushes jobs to [Amazon SQS](#amazon-sqs) queues |
+| `cloud` | Pushes jobs to [Laravel Cloud's managed queues](#laravel-cloud) |
+| `sync` | Runs each job as soon as you dispatch it, in the current process, and returns its error from the dispatch |
+| `discard` | Discards dispatched jobs without running them |
+-->
+| ドライバー | 動作 |
+| --- | --- |
+| `database` | [database connections](database.md)のいずれかの[table](#the-jobs-table)にジョブを保存します |
+| `redis` | ジョブを[Redis](#redis)に保存します |
+| `sqs` | ジョブを[Amazon SQS](#amazon-sqs)キューにプッシュします |
+| `cloud` | ジョブを[Laravel Cloud's managed queues](#laravel-cloud)にプッシュします |
+| `sync` | 各ジョブをディスパッチするとすぐに現在のプロセスで実行し、そのエラーをディスパッチから返します |
+| `discard` | ディスパッチされたジョブを実行せずに破棄します |
 
 <!-- The `sync` driver is useful during local development when you don't want to run a separate worker, and Laravel uses it by default in tests. To turn queued work off entirely, set `QUEUE_CONNECTION=discard`. -->
 `sync` はローカル開発で別ワーカーを起動したくない場合に便利で、テストでもデフォルトです。キュー処理を完全に無効にするには `QUEUE_CONNECTION=discard` を設定します。
@@ -181,20 +199,31 @@ cfg.Queue.Connections["redis"] = redisQueue
 ### Amazon SQS
 
 <!-- To use [Amazon SQS](https://aws.amazon.com/sqs/) for your queues, set `QUEUE_CONNECTION=sqs`. You may configure the `sqs` connection using these environment variables: -->
-[Amazon SQS](https://aws.amazon.com/sqs/) には `QUEUE_CONNECTION=sqs` を指定します。次の環境変数で `sqs` 接続を設定できます。
+キューに [Amazon SQS](https://aws.amazon.com/sqs/) を使用するには、`QUEUE_CONNECTION=sqs` を設定します。次の環境変数を使用して、`sqs` 接続を設定できます。
 
+<!--
+| Variable | Description | Default |
+| --- | --- | --- |
+| `AWS_DEFAULT_REGION` | The AWS region | The [region AWS finds](filesystem.md#aws-credentials) (`AWS_REGION`, for example) |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS credentials | The [default credential chain](filesystem.md#aws-credentials) (like a container's IAM role) |
+| `SQS_PREFIX` | Base URL for your queues (`https://sqs.us-east-1.amazonaws.com/123456789012`) | Look up each queue's URL by name |
+| `SQS_SUFFIX` | Suffix appended to every queue name (`-production`) | None |
+| `SQS_QUEUE` | The connection's default queue | `default` |
+| `AWS_ENDPOINT_URL_SQS` | Custom SQS endpoint (like a local emulator) | AWS's endpoint for the region |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | Stores payloads that exceed SQS limits in a cache store | Off, using the default cache store |
+-->
 | 変数 | 説明 | デフォルト |
 | --- | --- | --- |
-| `AWS_DEFAULT_REGION` | AWS リージョン | `AWS_REGION` などの [region AWS finds](filesystem.md#aws-credentials) |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | コンテナの IAM ロールなどの [default credential chain](filesystem.md#aws-credentials) |
-| `SQS_PREFIX` | `https://sqs.us-east-1.amazonaws.com/123456789012` などのベース URL | キュー名から URL を検索 |
-| `SQS_SUFFIX` | `-production` など全キュー名に付く接尾辞 | なし |
-| `SQS_QUEUE` | 接続の標準キュー | `default` |
-| `AWS_ENDPOINT_URL_SQS` | ローカルエミュレーターなど独自エンドポイント | リージョンの AWS エンドポイント |
-| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | 上限超過のペイロードをキャッシュへ保存 | 無効、標準キャッシュを使用 |
+| `AWS_DEFAULT_REGION` | AWS リージョン | [region AWS finds](filesystem.md#aws-credentials)（例：`AWS_REGION`） |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | AWS 認証情報 | [default credential chain](filesystem.md#aws-credentials)（コンテナの IAM ロールなど） |
+| `SQS_PREFIX` | キューのベースURL（`https://sqs.us-east-1.amazonaws.com/123456789012`） | 名前で各キューのURLを検索 |
+| `SQS_SUFFIX` | すべてのキュー名に付加されるサフィックス（`-production`） | なし |
+| `SQS_QUEUE` | 接続のデフォルトキュー | `default` |
+| `AWS_ENDPOINT_URL_SQS` | カスタム SQS エンドポイント（ローカルエミュレーターなど） | リージョンの AWS エンドポイント |
+| `SQS_OVERFLOW_ENABLED`, `SQS_OVERFLOW_STORE` | SQS の制限を超えるペイロードをキャッシュストアに保存します | オフ、デフォルトのキャッシュストアを使用 |
 
 <!-- Each queue name maps directly to an SQS queue. With the prefix and suffix above, the `emails` queue resolves to `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production`. Because Laravel doesn't create SQS queues, create them in AWS first. To enable long polling so idle workers wait for new jobs efficiently, set each queue's receive message wait time in AWS, up to 20 seconds. -->
-キュー名は SQS のキューに直接対応します。上記の接頭辞・接尾辞では `emails` が `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` になります。Laravel は SQS キューを作らないため、先に AWS で作成します。効率的なロングポーリングのため、AWS 側で各キューの受信待機時間を最大 20 秒に設定できます。
+各キュー名は SQS キューに直接対応します。上記のプレフィックスとサフィックスを使用すると、`emails` キューは `https://sqs.us-east-1.amazonaws.com/123456789012/emails-production` に解決されます。Laravel は SQS キューを作成しないため、まず AWS で作成してください。アイドル状態のワーカーが新しいジョブを効率よく待機できるようにロングポーリングを有効にするには、AWS で各キューのメッセージ受信待機時間を最大 20 秒に設定してください。
 
 <!-- You may dispatch jobs with delays longer than SQS's 15-minute limit, and Laravel holds them until they're due. Because failed jobs from SQS are written to the [`failed_jobs` table](#the-jobs-table), keep that migration unless you discard failed jobs. -->
 SQS の 15 分の上限を超える遅延も指定でき、Laravel が予定時刻まで保持します。SQS の失敗ジョブは [`failed_jobs` table](#the-jobs-table) に保存するため、破棄設定でない限りマイグレーションを残してください。
@@ -225,10 +254,10 @@ func Ship(r *web.Request) *web.Response {
 ```
 
 <!-- A [chain](#job-chains) or [batch](#job-batches) dispatched with `OnGroup` puts every one of its jobs in the group. -->
-`OnGroup` 付きの [chain](#job-chains) や [batch](#job-batches) は全ジョブをそのグループへ入れます。
+`OnGroup` を指定してディスパッチされた [chain](#job-chains) または [batch](#job-batches) は、そのすべてのジョブをそのグループに配置します。
 
-<!-- SQS FIFO queues drop any job whose deduplication ID matches another job dispatched within the last five minutes. By default, Laravel generates a unique ID for each dispatch, so duplicate dispatches run separately. To deduplicate jobs instead, such as when a customer clicks the ship button twice, pass your own `DeduplicationID`: -->
-SQS FIFO は直近五分以内の他のジョブと重複排除 ID が同じものを破棄します。Laravel は通常、送信ごとに一意 ID を作るので重複送信も別々に実行します。配送ボタンの二度押しなどを除去するには、独自の `DeduplicationID` を渡してください。
+<!-- SQS FIFO queues drop any job whose deduplication ID matches another job dispatched within the last five minutes. By default, Laravel generates a unique ID for each dispatch, so duplicate dispatches run separately. To deduplicate jobs instead (for example, when a customer clicks the ship button twice), pass your own `DeduplicationID`: -->
+SQS FIFO キューは、重複排除 ID が過去 5 分以内にディスパッチされた別のジョブと一致するジョブをすべて破棄します。デフォルトでは、Laravel はディスパッチごとに一意の ID を生成するため、重複したディスパッチは個別に実行されます。代わりにジョブの重複を排除するには（たとえば、顧客が出荷ボタンを 2 回クリックした場合）、独自の `DeduplicationID` を渡してください。
 
 ```go
 _, err := queue.OnQueue("orders.fifo").
@@ -263,8 +292,8 @@ SQS メッセージは 1 MiB が上限で、超過するとエラーになりま
 <!-- ### Defining your own connections -->
 ### Defining your own connections
 
-<!-- When you need an additional connection, such as a `reports` connection that stores its jobs in a `report_jobs` table on the `reporting` [database connection](database.md#using-more-than-one-database), add it to `cfg.Queue.Connections` in your options' [`configure` function](configuration.md#changing-laravels-configuration). Laravel calls `configure` with the default connections already in place, for your application and its tests, and several connections may share the same driver with different settings: -->
-`reporting` の [database connection](database.md#using-more-than-one-database) の `report_jobs` に保存する `reports` などを追加するには、[`configure` function](configuration.md#changing-laravels-configuration) で `cfg.Queue.Connections` へ登録します。アプリとテストの両方で、デフォルト接続を用意した後に `configure` を呼びます。同じドライバを異なる設定で複数の接続に使えます。
+<!-- When you need an additional connection (for example, a `reports` connection that stores its jobs in a `report_jobs` table on the `reporting` [database connection](database.md#using-more-than-one-database)), add it to `cfg.Queue.Connections` in your options' [`configure` function](configuration.md#changing-laravels-configuration). Laravel calls `configure` with the default connections already in place, for your application and its tests, and several connections may share the same driver with different settings: -->
+追加の接続が必要な場合（たとえば、`reporting` [database connection](database.md#using-more-than-one-database) 上の `report_jobs` テーブルにジョブを保存する `reports` 接続）、オプションの [`configure` function](configuration.md#changing-laravels-configuration) 内で `cfg.Queue.Connections` に追加してください。Laravel は、アプリケーションとそのテストに対して、デフォルトの接続がすでに設定された状態で `configure` を呼び出します。複数の接続で、設定を変えて同じドライバーを共有できます。
 
 ```go
 // bootstrap/app.go
@@ -345,10 +374,10 @@ laravel make:job store.FulfillOrder
 コマンドは `store/fulfill_order.go` を生成し、`jobs.All` に `store.FulfillOrder{}` を登録します。アプリケーションのパッケージ構成の詳細は、構造ガイドの [adding your own packages](structure.md#adding-your-own-packages) を参照してください。
 
 <!-- Because the queue stores a job's exported fields as JSON until a worker runs it, a job should carry plain data or [models](#models-in-jobs) rather than database connections or open files. A `json` tag renames a field, and `json:"-"` leaves one out. -->
-キューは実行まで公開フィールドを JSON 保存するため、接続や開いたファイルではなく通常のデータや [models](#models-in-jobs) を保持します。`json` タグは名前を変え、`json:"-"` は除外します。
+キューはワーカーがジョブを実行するまで、ジョブのエクスポートされたフィールドを JSON として保存するため、ジョブにはデータベース接続や開いているファイルではなく、単純なデータや [models](#models-in-jobs) を保持させてください。`json` タグはフィールドの名前を変更し、`json:"-"` はフィールドを除外します。
 
-<!-- `Handle` returns `nil` when the job succeeds, or an error to fail it. Its `ctx` carries your application, so the job reaches the database, the cache, the queue, and your configuration through `ctx`, as a command does, though there is no HTTP request, session, or logged-in user. Laravel carries the [log values](context.md#adding-to-the-context) of the context that dispatched the job, such as the active tenant, into the job's `ctx`. -->
-`Handle` は成功時に `nil`、失敗時にエラーを返します。`ctx` がアプリを保持するため、コマンドと同様に `ctx` から データベース・キャッシュ・キュー・設定を利用できますが、HTTP リクエスト、セッション、ログインユーザーはありません。Laravel はテナントなど元の [log values](context.md#adding-to-the-context) をジョブの `ctx` へ引き継ぎます。
+<!-- `Handle` returns `nil` when the job succeeds, or an error to fail it. Its `ctx` carries your application, so the job reaches the database, the cache, the queue, and your configuration through `ctx`, as a command does, though there is no HTTP request, session, or logged-in user. Laravel carries the [log values](context.md#adding-to-the-context) of the context that dispatched the job (like the active tenant) into the job's `ctx`. -->
+`Handle` は、ジョブが成功すると `nil` を返し、失敗させる場合はエラーを返します。その `ctx` はアプリケーションを保持しているため、ジョブはコマンドと同様に、`ctx` を通じてデータベース、キャッシュ、キュー、設定にアクセスできます。ただし、HTTP リクエスト、セッション、ログイン中のユーザーは存在しません。Laravel は、ジョブをディスパッチしたコンテキストの [log values](context.md#adding-to-the-context)（アクティブなテナントなど）を、ジョブの `ctx` に引き継ぎます。
 
 <a name="models-in-jobs"></a>
 <!-- ### Models in jobs -->
@@ -378,11 +407,11 @@ func (j SendWelcomeEmail) Handle(ctx context.Context) error {
 }
 ```
 
-<!-- Pass a model you've saved when dispatching, as in `jobs.SendWelcomeEmail{User: user}`, because a model without an ID fails the dispatch. A `*models.User` field also stores only the user's ID and may be nil, and a `[]models.User` field stores each user's ID. Relationships aren't stored, so load any relationships `Handle` needs, such as `model.Load(ctx, &j.User, "posts")`. -->
-ID のないモデルは送信に失敗するため、`jobs.SendWelcomeEmail{User: user}` のように保存済みを渡します。`*models.User` も ID だけを保持して nil を許容し、`[]models.User` は各 ID を保存します。リレーションは保存されないので、`Handle` に必要なものは `model.Load(ctx, &j.User, "posts")` などで読み込んでください。
+<!-- Pass a model you've saved when dispatching (`jobs.SendWelcomeEmail{User: user}`), because a model without an ID fails the dispatch. A `*models.User` field also stores only the user's ID and may be nil, and a `[]models.User` field stores each user's ID. Relationships aren't stored, so load any relationships `Handle` needs with `model.Load(ctx, &j.User, "posts")`. -->
+ID のないモデルではディスパッチが失敗するため、ディスパッチ時には保存済みのモデルを渡してください（`jobs.SendWelcomeEmail{User: user}`）。`*models.User` フィールドもユーザーの ID のみを保存し、nil にすることもできます。また、`[]models.User` フィールドは各ユーザーの ID を保存します。リレーションは保存されないため、`Handle` が必要とするリレーションは `model.Load(ctx, &j.User, "posts")` で読み込んでください。
 
-<!-- If a model lives in [another database](database.md#using-more-than-one-database), such as a reporting database, name its connection in the tag: -->
-レポート用などの [another database](database.md#using-more-than-one-database) に属する場合、タグに接続名を指定します。
+<!-- If a model lives in [another database](database.md#using-more-than-one-database) (like a reporting database), name its connection in the tag: -->
+モデルが [another database](database.md#using-more-than-one-database)（レポート用データベースなど）に存在する場合は、タグにその接続名を指定してください。
 
 ```go
 type SummarizeRegion struct {
@@ -415,8 +444,8 @@ func (ChargeInvoice) JobOptions() queue.Options {
 <!-- ### Services in jobs -->
 ### Services in jobs
 
-<!-- A job's fields hold data and models, so a job that needs a service of your own, such as a payment provider's client, can't carry it. It reaches your application's [services](services.md) from its `ctx` instead, with `services.From`: -->
-フィールドはデータやモデルを保持するため、決済プロバイダーのクライアントなどの独自サービス自体は格納できません。`ctx` から `services.From` でアプリの [services](services.md) を取得します。
+<!-- A job's fields hold data and models, so a job that needs a service of your own (like a payment provider's client) can't carry it. It reaches your application's [services](services.md) from its `ctx` instead, with `services.From`: -->
+ジョブのフィールドはデータやモデルを保持するため、独自のサービス（決済プロバイダーのクライアントなど）を必要とするジョブに、そのサービスを持たせることはできません。代わりに、`services.From` を使って、ジョブの `ctx` からアプリケーションの [services](services.md) にアクセスします。
 
 ```go
 // jobs/charge_invoice.go
@@ -447,8 +476,8 @@ func (j ChargeInvoice) Handle(ctx context.Context) error {
 <!-- ### Job names -->
 ### Job names
 
-<!-- Laravel records each job's name in the queue payload and finds the job's type by that name when a worker runs it. By default, the name is the type's package path and name, such as `app/jobs.ProcessPodcast`. If you rename or move the type, jobs already sitting on the queue have no type to run. To keep a job's name stable across refactors, give it a `JobName` method: -->
-Laravel はペイロードへ名前を記録し、実行時にその名前で型を探します。標準は `app/jobs.ProcessPodcast` のようなパッケージパスと型名です。移動・改名すると待機ジョブの型が見つからなくなるため、安定した名前を返す `JobName` を追加します。
+<!-- Laravel records each job's name in the queue payload and finds the job's type by that name when a worker runs it. By default, the name is the type's package path and name (`app/jobs.ProcessPodcast`, for example). If you rename or move the type, jobs already sitting on the queue have no type to run. To keep a job's name stable across refactors, give it a `JobName` method: -->
+Laravel は各ジョブの名前をキューのペイロードに記録し、ワーカーがジョブを実行するときに、その名前でジョブの型を検索します。デフォルトでは、名前は型のパッケージパスと型名です（例：`app/jobs.ProcessPodcast`）。型の名前を変更したり、型を移動したりすると、すでにキューに入っているジョブには実行する型がなくなります。リファクタリングしてもジョブの名前を維持するには、`JobName` メソッドを定義します。
 
 ```go
 func (ProcessPodcast) JobName() string { return "podcasts.process" }
@@ -533,10 +562,10 @@ _, err := queue.DelayUntil(event.StartsAt.Add(-time.Hour)).
 ```
 
 <!-- A time that has already passed runs the job without waiting. The `sync` connection ignores delays and runs the job immediately. -->
-過去の時刻なら待たずに実行します。`sync` は遅延を無視して即時実行します。
+すでに過ぎた時刻を指定すると、ジョブは待機せずに実行されます。`sync` 接続は遅延を無視し、ジョブを即座に実行します。
 
-<!-- To route every dispatch of a job to a specific queue by default, set the [`Queue` option](#job-options) on the job itself, such as `queue.Options{Queue: "podcasts"}`. Calling `OnQueue` at dispatch time overrides that default. -->
-常に使う標準キューは、ジョブ自身の [`Queue` option](#job-options) に `queue.Options{Queue: "podcasts"}` のように設定します。送信時の `OnQueue` で上書きできます。
+<!-- To route every dispatch of a job to a specific queue by default, set the [`Queue` option](#job-options) on the job itself (`queue.Options{Queue: "podcasts"}`). Calling `OnQueue` at dispatch time overrides that default. -->
+ジョブをディスパッチするたびに、デフォルトで特定のキューに送るには、ジョブ自体に [`Queue` option](#job-options) を設定します（`queue.Options{Queue: "podcasts"}`）。ディスパッチ時に `OnQueue` を呼び出すと、そのデフォルト設定が上書きされます。
 
 <a name="jobs-and-database-transactions"></a>
 <!-- ### Database transactions -->
@@ -568,8 +597,8 @@ err := db.Transaction(r, func(ctx context.Context) error {
 <!-- ### Synchronous dispatching -->
 ### Synchronous dispatching
 
-<!-- If you want to execute a job immediately within the current process instead of pushing it to a queue, such as in a command that you run by hand and want to watch finish, call `queue.DispatchSync`: -->
-手動で実行したコマンドの完了を確認したい場合など、キューに送らず現在のプロセス内でジョブをすぐに実行するには、`queue.DispatchSync` を呼び出します。
+<!-- If you want to execute a job immediately within the current process instead of pushing it to a queue (for example, in a command that you run by hand and want to watch finish), call `queue.DispatchSync`: -->
+ジョブをキューに投入せず、現在のプロセス内で即座に実行したい場合（たとえば、手動で実行し、完了まで見届けたいコマンド内など）は、`queue.DispatchSync` を呼び出します。
 
 ```go
 err := queue.DispatchSync(r, jobs.ProcessPodcast{PodcastID: podcast.ID})
@@ -582,8 +611,8 @@ err := queue.DispatchSync(r, jobs.ProcessPodcast{PodcastID: podcast.ID})
 <!-- ### Dispatching jobs in bulk -->
 ### Dispatching jobs in bulk
 
-<!-- To enqueue many jobs at once, such as one for each of a podcast's subscribers, pass them, or a typed slice of them, to `queue.Bulk`. Laravel sends them in as few backend requests as possible rather than pushing each job individually: -->
-ポッドキャストの購読者ごとに一つずつ作る場合など、多数のジョブを一度にキューへ入れるには、ジョブまたは型付きのジョブスライスを `queue.Bulk` に渡します。Laravel は個別に投入せず、できるだけ少ないバックエンドリクエストで送信します。
+<!-- To enqueue many jobs at once (like one for each of a podcast's subscribers), pass them, or a typed slice of them, to `queue.Bulk`. Laravel sends them in as few backend requests as possible rather than pushing each job individually: -->
+多数のジョブを一度にキューに入れるには（ポッドキャストの購読者ごとに1つずつジョブを作成する場合など）、それらのジョブ、またはそれらを格納した型付きスライスを `queue.Bulk` に渡します。Laravel は各ジョブを個別に投入するのではなく、できるだけ少ないバックエンドリクエストでまとめて送信します。
 
 ```go
 subscriberIDs, err := db.Table("subscribers").
@@ -643,8 +672,8 @@ func (j UpdateSearchIndex) Handle(ctx context.Context) error {
 return queue.Options{DebounceFor: 30 * time.Second, MaxWait: 2 * time.Minute}
 ```
 
-<!-- Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store such as `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
-Laravel はデフォルトの [cache](cache.md) ストアでデバウンスの状態を追跡するため、`database` や `redis` などの共有ストアを使用してください。`sync` 接続はジョブをすぐに実行するため、ディスパッチをデバウンスしません。
+<!-- Laravel tracks debounce state in your default [cache](cache.md) store, so make sure you use a shared store like `database` or `redis`. Because the `sync` connection executes jobs immediately, it doesn't debounce dispatches. -->
+Laravel はデフォルトの [cache](cache.md) ストアでデバウンスの状態を追跡するため、必ず `database` や `redis` のような共有ストアを使用してください。`sync` 接続はジョブを即座に実行するため、ディスパッチのデバウンスを行いません。
 
 <a name="job-options"></a>
 <!-- ## Retries and timeouts -->
@@ -667,22 +696,34 @@ func (ProcessPodcast) JobOptions() queue.Options {
 <!-- With these options, a failing job waits 10 seconds before its second attempt and one minute before its third before failing permanently. Each entry in `Backoff` sets the wait before the corresponding retry, and the final duration repeats for any later retries. -->
 この設定では、失敗したジョブは 2 回目の試行前に 10 秒、3 回目の試行前に 1 分待ち、その後に恒久的な失敗となります。`Backoff` の各要素は対応する再試行までの待ち時間を指定し、それ以降の再試行には最後の期間が繰り返し適用されます。
 
+<!--
+| Option | Description | Default |
+| --- | --- | --- |
+| `Queue` | Default queue when the dispatch doesn't call `OnQueue` | The connection's default queue |
+| `Tries` | Maximum number of attempts, including releases | `1` |
+| `Backoff` | Wait before each retry | No delay |
+| `Timeout` | Maximum duration for a single attempt | 60 seconds |
+| `RetryFor` | Time window after dispatch during which the job may be retried, replacing `Tries` | No limit |
+| `MaxErrors` | Maximum failed attempts before [stopping retries](#limiting-errors) | Governed by `Tries` |
+| `DebounceFor`, `MaxWait` | Deduplication window for [debounced jobs](#debounced-jobs) | Not debounced |
+| `FailWhenMissingModels` | Fails the job when [a model row is missing](#models-in-jobs) | Deletes the job |
+-->
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
-| `Queue` | ディスパッチで `OnQueue` を呼ばない場合のデフォルトキュー | 接続のデフォルトキュー |
-| `Tries` | 解放を含む最大試行回数 | `1` |
-| `Backoff` | 各再試行までの待ち時間 | 遅延なし |
+| `Queue` | ディスパッチ時に `OnQueue` を呼び出さない場合のデフォルトキュー | 接続のデフォルトキュー |
+| `Tries` | リリースを含む最大試行回数 | `1` |
+| `Backoff` | 各再試行までの待機時間 | 遅延なし |
 | `Timeout` | 1 回の試行の最大実行時間 | 60 秒 |
-| `RetryFor` | `Tries` の代わりに、ディスパッチ後の再試行を許可する期間 | 制限なし |
-| `MaxErrors` | [stopping retries](#limiting-errors) までに許可する最大失敗回数 | `Tries` に従う |
+| `RetryFor` | `Tries` に代わり、ディスパッチ後にジョブを再試行できる期間 | 制限なし |
+| `MaxErrors` | [stopping retries](#limiting-errors)までの最大失敗回数 | `Tries`によって決まる |
 | `DebounceFor`, `MaxWait` | [debounced jobs](#debounced-jobs) の重複排除期間 | デバウンスなし |
-| `FailWhenMissingModels` | [a model row is missing](#models-in-jobs) の場合にジョブを失敗させる | ジョブを削除 |
+| `FailWhenMissingModels` | [a model row is missing](#models-in-jobs) の場合にジョブを失敗にする | ジョブを削除する |
 
-<!-- The worker calls `JobOptions` on the job it reads from the queue, so updating the method applies to jobs already sitting on the queue once you deploy the new code. Because the method receives the job, it may also return options from the job's fields, such as a `Tries` that the dispatching code chose. -->
-ワーカーはキューから読み取ったジョブの `JobOptions` を呼び出すため、メソッドを更新して新しいコードをデプロイすると、すでにキューで待機中のジョブにも適用されます。メソッドはジョブを受け取るので、ディスパッチするコードが選んだ `Tries` など、ジョブのフィールドからオプションを返すこともできます。
+<!-- The worker calls `JobOptions` on the job it reads from the queue, so updating the method applies to jobs already sitting on the queue once you deploy the new code. Because the method receives the job, it may also return options from the job's fields, like a `Tries` value that the dispatching code chose. -->
+ワーカーはキューから読み取ったジョブの`JobOptions`を呼び出すため、このメソッドを更新すると、新しいコードをデプロイした時点で、すでにキューにあるジョブにも変更が適用されます。このメソッドはジョブを受け取るため、ディスパッチするコードが選択した`Tries`の値など、ジョブのフィールドに基づくオプションを返すこともできます。
 
 <!-- When a job exceeds its `Timeout`, the worker ends the attempt's `ctx` and fails the attempt with a `*queue.TimeoutError`. Go can't stop a goroutine from outside, so pass `ctx` to the queries and requests your job makes, and they stop when the context ends. -->
-ジョブが `Timeout` を超えると、ワーカーは試行の `ctx` を終了し、`*queue.TimeoutError` で試行を失敗させます。Go は外部からゴルーチンを停止できないため、ジョブのクエリやリクエストに `ctx` を渡してください。コンテキストが終了すると、それらも停止します。
+ジョブが`Timeout`を超えると、ワーカーはその試行の`ctx`を終了し、`*queue.TimeoutError`で試行を失敗させます。Goでは外部からgoroutineを停止できないため、ジョブが実行するクエリやリクエストに`ctx`を渡してください。そうすると、コンテキストが終了したときにそれらも停止します。
 
 <!-- When an attempt fails and the job will be retried, the worker logs the error as a warning. Once a job fails permanently, the worker records it in the [failed jobs table](#failed-jobs), calls its [`Failed` method](#handling-failures), and reports the error, which logs it and passes it to your [error reporting](errors.md#reporting-errors). A job with a `RetryFor` fails permanently as soon as its window would end before its next attempt, and the failed job keeps that attempt's error. -->
 試行が失敗して再試行する場合、ワーカーはエラーを警告として記録します。ジョブが恒久的に失敗すると、ワーカーは [failed jobs table](#failed-jobs) に記録し、[`Failed` method](#handling-failures) を呼び、エラーを報告します。報告されたエラーはログに記録され、[error reporting](errors.md#reporting-errors) に渡されます。`RetryFor` があるジョブは、次の試行より前に期間が終了することになった時点で恒久的に失敗し、その試行のエラーを保持します。
@@ -691,8 +732,8 @@ func (ProcessPodcast) JobOptions() queue.Options {
 <!-- ### Limiting errors -->
 ### Limiting errors
 
-<!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly, such as one waiting on an external rate limit, may need many attempts while still failing quickly if unexpected errors occur. Pair `RetryFor` with `MaxErrors`, so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
-外部のレート制限を待つなど、繰り返し [releases itself](#releasing-deleting-and-failing) するジョブは、多くの試行を必要としつつ、予期しないエラーには早く失敗する必要がある場合があります。`RetryFor` と `MaxErrors` を組み合わせると、指定期間内で解放を繰り返しながら、一定数のエラーが発生したら恒久的に失敗させられます。
+<!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly (for example, one waiting on an external rate limit) may need many attempts while still failing quickly if unexpected errors occur. Pair `RetryFor` with `MaxErrors`, so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
+[releases itself](#releasing-deleting-and-failing)を繰り返すジョブ（たとえば、外部のレート制限の解除を待つジョブ）では、多くの試行が必要になる一方で、予期しないエラーが発生した場合には速やかに失敗させる必要があることがあります。`RetryFor`と`MaxErrors`を組み合わせると、ジョブは指定した時間枠内で解放を繰り返しながら、エラーが一定回数に達した時点で恒久的に失敗するようになります。
 
 ```go
 func (SyncContacts) JobOptions() queue.Options {
@@ -700,8 +741,8 @@ func (SyncContacts) JobOptions() queue.Options {
 }
 ```
 
-<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store such as `database` or `redis`. -->
-ワーカーはデフォルトの [cache](cache.md) ストアでエラー数を追跡するため、`database` や `redis` などの共有ストアを使用します。
+<!-- Workers track error counts in your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
+ワーカーはデフォルトの[cache](cache.md)ストアでエラー回数を追跡するため、`database`や`redis`などの共有ストアを使用してください。
 
 <a name="inside-a-job"></a>
 <!-- ## Inside a job -->
@@ -819,10 +860,10 @@ func MailRateLimit(ctx context.Context, next func(ctx context.Context) error) er
 ```
 
 <!-- `next(ctx)` runs the rest of the job and returns its error, allowing your middleware to run code before and after `Handle`, or skip it altogether. The middleware's `ctx` is the job's, so it may call `queue.AttemptOf(ctx)` and return `queue.Release`, `queue.Delete`, or `queue.Fail` as `Handle` would. -->
-`next(ctx)` はジョブの残りを実行してエラーを返すため、ミドルウェアは `Handle` の前後にコードを実行したり、実行自体を省略したりできます。ミドルウェアの `ctx` はジョブのものなので、`queue.AttemptOf(ctx)` を呼び出したり、`Handle` と同様に `queue.Release`、`queue.Delete`、`queue.Fail` を返したりできます。
+`next(ctx)`はジョブの残りの処理を実行し、そのエラーを返します。これにより、ミドルウェアは`Handle`の前後でコードを実行したり、その実行を完全にスキップしたりできます。ミドルウェアの`ctx`はジョブのものなので、`Handle`と同様に、`queue.AttemptOf(ctx)`を呼び出して`queue.Release`、`queue.Delete`、または`queue.Fail`を返すことができます。
 
-<!-- To pass data from the job into a middleware, such as a user ID, write a function that takes the data and returns a `queue.Middleware`. You then call it with the job's fields when [assigning the middleware to a job](#assigning-middleware-to-jobs), such as `SkipUnverifiedUsers(j.UserID)`. For example, this middleware deletes the job when the user hasn't verified their email address: -->
-ユーザー ID など、ジョブのデータをミドルウェアへ渡すには、データを受け取り `queue.Middleware` を返す関数を書きます。[assigning the middleware to a job](#assigning-middleware-to-jobs) の際に、`SkipUnverifiedUsers(j.UserID)` のようにジョブのフィールドを渡して呼び出します。たとえば次のミドルウェアは、ユーザーがメールアドレスを確認していない場合にジョブを削除します。
+<!-- To pass data from the job into a middleware (like a user ID), write a function that takes the data and returns a `queue.Middleware`. You then call it with the job's fields when [assigning the middleware to a job](#assigning-middleware-to-jobs): `SkipUnverifiedUsers(j.UserID)`. For example, this middleware deletes the job when the user hasn't verified their email address: -->
+ジョブからミドルウェアにデータ（ユーザーIDなど）を渡すには、そのデータを受け取って`queue.Middleware`を返す関数を作成します。その後、[assigning the middleware to a job](#assigning-middleware-to-jobs)際に、ジョブのフィールドを渡してその関数を呼び出します：`SkipUnverifiedUsers(j.UserID)`。たとえば、次のミドルウェアは、ユーザーがメールアドレスを確認していない場合にジョブを削除します。
 
 ```go
 func SkipUnverifiedUsers(userID int64) queue.Middleware {
@@ -973,8 +1014,12 @@ _, err := queue.NewChain(
 	Dispatch(r)
 ```
 
+<!--
 > [!NOTE]
-> チェーンの各ジョブはべき等に設計してください。ジョブが成功した後でワーカーが次のジョブをキューに入れられないと、完了したジョブを再試行します。
+> Design each job in a chain to be idempotent. If a job succeeds but the worker fails to enqueue the next job in the chain, the worker will retry the completed job.
+-->
+> [!NOTE]
+> チェーン内の各ジョブは冪等になるように設計してください。ジョブが成功しても、ワーカーがチェーン内の次のジョブをキューに追加できなかった場合、ワーカーは完了したジョブを再試行します。
 
 <a name="adding-jobs-to-the-chain"></a>
 <!-- ### Adding jobs to the chain -->
@@ -1107,11 +1152,18 @@ Laravel は `job_batches` と `job_batch_jobs` の二つのデータベーステ
 <!-- You may register [callbacks](#chain-failures) for three points in a batch's lifecycle. Like a chain's callbacks, they're structs listed in `jobs.All`, and the worker calls the method with the same name as the point: -->
 バッチのライフサイクルの 3 時点に [callbacks](#chain-failures) を登録できます。チェーンのコールバックと同様に `jobs.All` に登録する構造体で、ワーカーはその時点と同じ名前のメソッドを呼び出します。
 
-| メソッド | 呼び出すタイミング |
+<!--
+| Method | Called when |
 | --- | --- |
-| `Then(ctx context.Context) error` | バッチのすべてのジョブが成功したとき |
-| `Catch(ctx context.Context, err error) error` | バッチ内で最初にジョブが恒久的に失敗したとき |
-| `Finally(ctx context.Context) error` | 成功、失敗、スキップを問わず、すべてのジョブが終了したとき |
+| `Then(ctx context.Context) error` | Every job in the batch succeeds |
+| `Catch(ctx context.Context, err error) error` | The first job in the batch fails permanently |
+| `Finally(ctx context.Context) error` | Every job has finished, whether it succeeded, failed, or was skipped |
+-->
+| メソッド | 呼び出されるタイミング |
+| --- | --- |
+| `Then(ctx context.Context) error` | バッチ内のすべてのジョブが成功したとき |
+| `Catch(ctx context.Context, err error) error` | バッチ内のジョブが初めて永続的に失敗したとき |
+| `Finally(ctx context.Context) error` | 成功、失敗、スキップのいずれであっても、すべてのジョブが終了したとき |
 
 <!-- For example, this callback marks the import complete or records the failure reason: -->
 たとえば次のコールバックは、インポートを完了にするか失敗理由を記録します。
@@ -1147,8 +1199,8 @@ func (c ImportFinished) Catch(ctx context.Context, err error) error {
 }
 ```
 
-<!-- When a callback needs the batch's job counts, such as to log how many jobs failed, its method may also take a `*queue.Batch` after `ctx`. The batch reflects its state at the moment the callback runs: -->
-失敗したジョブ数を記録するなど、コールバックでバッチ内のジョブ数が必要な場合は、メソッドで `ctx` の後に `*queue.Batch` も受け取れます。バッチにはコールバックの実行時点の状態が反映されます。
+<!-- When a callback needs the batch's job counts (for example, to log how many jobs failed), its method may also take a `*queue.Batch` after `ctx`. The batch reflects its state at the moment the callback runs: -->
+コールバックでバッチのジョブ数が必要な場合（たとえば、失敗したジョブ数をログに記録する場合）、そのメソッドは `ctx` の後に `*queue.Batch` も受け取ることができます。バッチには、コールバックが実行される時点の状態が反映されます。
 
 ```go
 func (c ImportFinished) Finally(ctx context.Context, batch *queue.Batch) error {
@@ -1193,8 +1245,8 @@ _, err := queue.NewChain(
 ).Dispatch(r)
 ```
 
-<!-- If the batch is cancelled, such as when one of its jobs fails, the outer chain stops as well. -->
-ジョブの失敗などでバッチがキャンセルされると、外側のチェーンも停止します。
+<!-- If the batch is cancelled (for example, when one of its jobs fails), the outer chain stops as well. -->
+バッチがキャンセルされると（たとえば、バッチ内のジョブのいずれかが失敗した場合）、外側のチェーンも停止します。
 
 <a name="adding-jobs-and-cancelling-batches"></a>
 <!-- ### Adding jobs and cancelling batches -->
@@ -1240,8 +1292,8 @@ func (j SplitImport) Handle(ctx context.Context) error {
 <!-- ### Inspecting batches -->
 ### Inspecting batches
 
-<!-- Use `queue.FindBatch` to look up a batch by ID and report its progress, such as on the import's page. It reports false if no matching batch exists: -->
-`queue.FindBatch` で ID からバッチを検索し、インポートのページなどに進捗を表示します。一致するバッチがなければ false を返します。
+<!-- Use `queue.FindBatch` to look up a batch by ID and report its progress on an import status page. It reports false if no matching batch exists: -->
+`queue.FindBatch` を使用すると、ID でバッチを検索し、インポートのステータスページでその進捗を表示できます。一致するバッチが存在しない場合は false を返します。
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -1264,8 +1316,8 @@ func Show(r *web.Request) *web.Response {
 <!-- ### Batch failures -->
 ### Batch failures
 
-<!-- By default, when any job in a batch fails permanently, Laravel cancels the batch, calls its `Catch` callbacks, and skips the remaining jobs. To keep processing the remaining jobs even if some fail, such as an import that should keep every row that imports cleanly, call `AllowFailures`: -->
-デフォルトでは、バッチ内のジョブが一つでも恒久的に失敗すると、Laravel はバッチをキャンセルし、`Catch` コールバックを呼んで残りをスキップします。正常に取り込める行はすべて残したいインポートなど、一部が失敗しても残りを処理するには、`AllowFailures` を呼び出します。
+<!-- By default, when any job in a batch fails permanently, Laravel cancels the batch, calls its `Catch` callbacks, and skips the remaining jobs. To keep processing the remaining jobs even if some fail (like an import that should keep every row that imports cleanly), call `AllowFailures`: -->
+デフォルトでは、バッチ内のいずれかのジョブが恒久的に失敗すると、Laravel はバッチをキャンセルし、その `Catch` コールバックを呼び出して、残りのジョブをスキップします。一部のジョブが失敗しても残りのジョブの処理を続行するには（正常にインポートできたすべての行を保持する必要があるインポートなど）、`AllowFailures` を呼び出します。
 
 ```go
 _, err := queue.NewBatch(importJobs).
@@ -1339,15 +1391,26 @@ laravel queue:work redis
 laravel queue:work --queue=high,default
 ```
 
+<!--
+| Option | Description | Default |
+| --- | --- | --- |
+| `CONNECTION` | The queue connection to process | The default connection |
+| `--queue=high,default` | Queues to process, in priority order | The connection's default queue |
+| `--concurrency=4` | Number of jobs to process concurrently | `1` |
+| `--sleep=3` | Seconds to wait before polling again when no jobs are available | `3` |
+| `--max-jobs=1000` | Exit after processing this many jobs | No limit |
+| `--max-time=3600` | Exit after running for this many seconds | No limit |
+| `--stop-when-empty` | Exit once all monitored queues are empty | Off |
+-->
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
-| `CONNECTION` | 処理するキュー接続 | デフォルト接続 |
-| `--queue=high,default` | 優先順に並べた処理対象キュー | 接続のデフォルトキュー |
+| `CONNECTION` | 処理するキュー接続 | デフォルトの接続 |
+| `--queue=high,default` | 処理するキュー（優先順位順） | 接続のデフォルトキュー |
 | `--concurrency=4` | 同時に処理するジョブ数 | `1` |
-| `--sleep=3` | 実行可能なジョブがない場合、次のポーリングまで待つ秒数 | `3` |
-| `--max-jobs=1000` | この数のジョブを処理したら終了 | 制限なし |
-| `--max-time=3600` | この秒数の経過後に終了 | 制限なし |
-| `--stop-when-empty` | 監視するすべてのキューが空になると終了 | 無効 |
+| `--sleep=3` | 処理可能なジョブがない場合に再度ポーリングするまで待機する秒数 | `3` |
+| `--max-jobs=1000` | 指定された数のジョブを処理した後に終了する | 制限なし |
+| `--max-time=3600` | 指定した秒数だけ実行した後に終了 | 制限なし |
+| `--stop-when-empty` | 監視対象のすべてのキューが空になったら終了する | オフ |
 
 <!-- Before exiting, the worker finishes any jobs currently in flight. -->
 ワーカーは現在実行中のジョブを完了してから終了します。
@@ -1417,15 +1480,15 @@ WantedBy=multi-user.target
 laravel queue:restart
 ```
 
-<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store such as `database` or `redis`. -->
-再起動シグナルはデフォルトの [cache](cache.md) ストアを介して調整するため、`database` や `redis` などの共有ストアを使います。
+<!-- Restart signals are coordinated through your default [cache](cache.md) store, so use a shared store like `database` or `redis`. -->
+再起動シグナルはデフォルトの [cache](cache.md) ストアを通じて連携されるため、`database` や `redis` のような共有ストアを使用してください。
 
 <a name="pausing-queues"></a>
 <!-- ### Pausing queues -->
 ### Pausing queues
 
-<!-- To stop workers from claiming jobs from a specific queue without shutting the workers down, such as during maintenance, pause the queue. Specify `connection:queue`, or pass only the queue name to target the default connection: -->
-メンテナンス中などに、ワーカーを停止せず特定キューのジョブ取得を止めるには、キューを一時停止します。`connection:queue` を指定するか、デフォルト接続ならキュー名だけを渡します。
+<!-- To stop workers from claiming jobs from a specific queue without shutting the workers down (for example, during maintenance), pause the queue. Specify `connection:queue`, or pass only the queue name to target the default connection: -->
+ワーカーをシャットダウンせずに、特定のキューからのジョブ取得を停止するには（メンテナンス中など）、キューを一時停止します。`connection:queue` を指定するか、キュー名のみを渡してデフォルトの接続を対象にします:
 
 ```shell
 laravel queue:pause database:emails
@@ -1446,8 +1509,8 @@ laravel queue:continue database:emails
 <!-- ### Counting jobs -->
 ### Counting jobs
 
-<!-- To monitor queue depth, call `Sizes` on the application's queue, such as from a scheduled health check that alerts you when a queue backs up: -->
-キューの深さを監視するには、アプリケーションのキューで `Sizes` を呼びます。たとえばキューの滞留時に通知する定期ヘルスチェックで使えます。
+<!-- To monitor queue depth, call `Sizes` on the application's queue (for example, from a scheduled health check that alerts you when a queue backs up): -->
+キュー内のジョブ数を監視するには、アプリケーションのキューで `Sizes` を呼び出します（たとえば、キューにジョブが滞留したときに通知する定期的なヘルスチェックから呼び出します）:
 
 ```go
 sizes, ok, err := queue.From(ctx).Sizes(ctx, "database", "emails")
@@ -1494,15 +1557,19 @@ laravel queue:forget 01a1cd68-56b9-7d71-b378-e1ee2d238aa1
 laravel queue:flush --hours=48
 ```
 
-<!-- To delete all pending jobs from a queue, such as emails queued by mistake, run `queue:clear`: -->
-誤ってキューに入れたメールなど、キューの待機ジョブをすべて削除するには、`queue:clear` を実行します。
+<!-- To delete all pending jobs from a queue (like emails queued by mistake), run `queue:clear`: -->
+キューから保留中のジョブをすべて削除するには（誤ってキューに追加されたメールなど）、`queue:clear` を実行します:
 
 ```shell
 laravel queue:clear database --queue=emails
 ```
 
+<!--
 > [!NOTE]
-> [Laravel Cloud managed queues](#laravel-cloud) では、恒久的に失敗したジョブをデータベースの `failed_jobs` テーブルではなく Laravel Cloud のダッシュボードで追跡します。サーバー上でコマンドを実行せず、ダッシュボードからエラー詳細やペイロードの確認、個別または一括の再試行、失敗レコードの削除を行えます。
+> When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running commands against your server.
+-->
+> [!NOTE]
+> [Laravel Cloud managed queues](#laravel-cloud) を使用している場合、失敗が確定したジョブは、データベースの `failed_jobs` テーブルではなく Laravel Cloud ダッシュボードで追跡されます。サーバーに対してコマンドを実行することなく、ダッシュボードから直接、エラーの詳細やペイロードを確認したり、失敗したジョブを個別または一括で再試行したり、失敗レコードを削除したりできます。
 
 <a name="events"></a>
 <!-- ## Events -->
@@ -1569,13 +1636,22 @@ func NotifyOnJobFailure(ctx context.Context, e queue.JobFailed) error {
 <!-- Common error types you may match on `Err` include: -->
 `Err` で照合できる一般的なエラー型は次のとおりです。
 
-| エラー型 | 原因 |
+<!--
+| Error type | Cause |
 | --- | --- |
-| `*queue.TimeoutError` | 試行がジョブに設定した `Timeout` を超えた |
-| `*queue.MissingModelsError` | `FailWhenMissingModels` を設定したジョブの実行前に、[model field](#models-in-jobs) のデータベース行が削除された |
+| `*queue.TimeoutError` | The attempt exceeded the job's configured `Timeout` |
+| `*queue.MissingModelsError` | A [model field](#models-in-jobs)'s database row was deleted before a job with `FailWhenMissingModels` ran |
+| `*queue.PanicError` | The job panicked |
+| `*rate.TooManyAttemptsError` | A rate-limited job couldn't run before its `RetryFor` window expired |
+| Application errors | Any error returned from `Handle` or passed to `queue.Fail(err)` |
+-->
+| エラーの種類 | 原因 |
+| --- | --- |
+| `*queue.TimeoutError` | 試行がジョブに設定された `Timeout` を超えた |
+| `*queue.MissingModelsError` | `FailWhenMissingModels` を持つジョブが実行される前に、[model field](#models-in-jobs) のデータベース行が削除された |
 | `*queue.PanicError` | ジョブでパニックが発生した |
-| `*rate.TooManyAttemptsError` | レート制限されたジョブが `RetryFor` の期限までに実行できなかった |
-| アプリケーションエラー | `Handle` が返した、または `queue.Fail(err)` に渡した任意のエラー |
+| `*rate.TooManyAttemptsError` | レート制限されたジョブが、`RetryFor` の期間が終了する前に実行できなかった |
+| アプリケーションエラー | `Handle` から返された、または `queue.Fail(err)` に渡された任意のエラー |
 
 <!-- The `sync` connection and `DispatchSync` don't dispatch these events. -->
 `sync` 接続と `DispatchSync` はこれらのイベントをディスパッチしません。
@@ -1781,8 +1857,12 @@ func TestTheDriverKeepsTheContract(t *testing.T) {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel はアプリケーションの生存期間中、各接続のドライバー値をすべてのディスパッチとワーカーのゴルーチンで共有するため、メソッドは並行利用に対して安全でなければなりません。TCP ベースのドライバーは接続プールまたは再接続可能なクライアントを保持するべきです。HTTP クライアントベースのドライバーは、例のように `httpclient.New` で作ったクライアントを一つ保持するべきです。このクライアントはリクエスト間で接続を再利用します。
+> Laravel shares each connection's driver value across every dispatch and every worker goroutine for the lifetime of the application, so its methods must be safe for concurrent use. Drivers built on TCP protocols should hold a connection pool or a reconnecting client, and drivers built on the HTTP client should hold one client from `httpclient.New`, as the example does, which reuses its connections across requests.
+-->
+> [!NOTE]
+> Laravel は、アプリケーションの存続期間中、各接続のドライバー値をすべてのディスパッチとすべてのワーカー goroutine で共有するため、そのメソッドは並行して安全に使用できる必要があります。TCP プロトコルに基づくドライバーは接続プールまたは再接続機能を持つクライアントを保持し、HTTP クライアントに基づくドライバーは、例のように `httpclient.New` のクライアントを1つ保持する必要があります。このクライアントはリクエスト間で接続を再利用します。
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -1836,11 +1916,11 @@ func TestUploadingAPodcastQueuesItForProcessing(t *testing.T) {
 }
 ```
 
-<!-- The match function receives a `queuetest.Job`, which holds the job in `Job` along with its `ID`, `Connection`, `Queue`, and `Delay`. `Connection` reflects the connection requested at dispatch, and `Delay` is a `time.Duration`, so you may compare it directly, as in `job.Delay == 10*time.Minute`. You may also assert with `AssertNotPushed[T]()`, which takes the same optional match function, and `AssertNothingPushed()`, and `Pushed[T]()` returns the recorded jobs of a type. -->
-マッチ関数は `queuetest.Job` を受け取り、`Job` 内のジョブに加えて `ID`、`Connection`、`Queue`、`Delay` を参照できます。`Connection` はディスパッチ時に要求した接続を反映します。`Delay` は `time.Duration` なので、`job.Delay == 10*time.Minute` のように直接比較できます。同じ任意のマッチ関数を受け取る `AssertNotPushed[T]()` や `AssertNothingPushed()` でも検証でき、`Pushed[T]()` は指定型の記録済みジョブを返します。
+<!-- The match function receives a `queuetest.Job`, which holds the job in `Job` along with its `ID`, `Connection`, `Queue`, and `Delay`. `Connection` reflects the connection requested at dispatch, and `Delay` is a `time.Duration`, so you may compare it directly (`job.Delay == 10*time.Minute`). You may also assert with `AssertNotPushed[T]()`, which takes the same optional match function, and `AssertNothingPushed()`, and `Pushed[T]()` returns the recorded jobs of a type. -->
+マッチ関数は `queuetest.Job` を受け取ります。これは、ジョブを `Job` に保持し、その `ID`、`Connection`、`Queue`、`Delay` も保持します。`Connection` はディスパッチ時に要求された接続を反映し、`Delay` は `time.Duration` なので、直接比較できます（`job.Delay == 10*time.Minute`）。同じ任意のマッチ関数を受け取る `AssertNotPushed[T]()` や、`AssertNothingPushed()` を使ってアサーションを行うこともできます。また、`Pushed[T]()` は、ある型の記録されたジョブを返します。
 
 <!-- The fake respects database transactions and records jobs only after commit. It also stores and reads back each job as the queue would, so a job the queue can't store fails your test immediately. -->
-フェイクはデータベーストランザクションに従い、コミット後にのみジョブを記録します。また、キューと同様に各ジョブを保存して読み戻すため、キューで保存できないジョブはその場でテストを失敗させます。
+フェイクはデータベーストランザクションに従い、コミット後にのみジョブを記録します。また、キューと同じように各ジョブを保存して読み戻すため、キューが保存できないジョブがあると、テストは即座に失敗します。
 
 <!-- To fake only specific job types, or fake everything except certain jobs, pass `queuetest.Only` or `queuetest.Except` with a value of each type. Unfaked jobs dispatch normally: -->
 特定のジョブ型だけをフェイクにする場合や、特定のジョブ以外をすべてフェイクにする場合は、各型の値とともに `queuetest.Only` または `queuetest.Except` を渡します。フェイクにしないジョブは通常どおりディスパッチされます。

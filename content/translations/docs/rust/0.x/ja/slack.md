@@ -60,8 +60,8 @@ impl Deployed {
 <!-- ## Setting up a Slack app -->
 ## Setting up a Slack app
 
-<!-- Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace, such as alerts for your team: -->
-Slackメッセージを送信する前に、Slackアプリを作成します。このアプリはメッセージを投稿するBotで、そのトークンを `SLACK_BOT_TOKEN` に設定します。チームへのアラートなど、自分のワークスペースへ投稿するには次のように設定します。
+<!-- Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace (alerts for your team, for example): -->
+Slackメッセージを送信する前に、Slackアプリを作成します。このアプリはメッセージを投稿するボットで、そのトークンを`SLACK_BOT_TOKEN`に設定します。自分のワークスペースに投稿する場合（チームへのアラートなど）は、次の手順に従います。
 
 <!--
 1. Open [Your Apps](https://api.slack.com/apps), select **Create New App**, then **From scratch**. Name the app and pick your workspace.
@@ -70,11 +70,11 @@ Slackメッセージを送信する前に、Slackアプリを作成します。�
 4. Copy the **Bot User OAuth Token**, which starts with `xoxb-`, into `SLACK_BOT_TOKEN`.
 5. Invite the app to each channel it posts to, by typing `/invite @YourApp` in the channel.
 -->
-1. [Your Apps](https://api.slack.com/apps) を開き、**Create New App**、**From scratch** の順に選択します。アプリに名前を付け、ワークスペースを選びます。
-2. **OAuth & Permissions** を開き、**Bot Token Scopes** に `chat:write` を追加します。
-3. **Install to Workspace**、**Allow** の順に選択します。
-4. `xoxb-` で始まる **Bot User OAuth Token** をコピーして `SLACK_BOT_TOKEN` に設定します。
-5. 投稿先の各チャネルで `/invite @YourApp` と入力し、アプリを招待します。
+1. [Your Apps](https://api.slack.com/apps)を開き、**Create New App**、**From scratch**の順に選択します。アプリに名前を付け、ワークスペースを選択します。
+2. **OAuth & Permissions**を開きます。**Bot Token Scopes**で`chat:write`を追加します。
+3. **Install to Workspace**、**Allow**の順に選択します。
+4. `xoxb-`で始まる**Bot User OAuth Token**を`SLACK_BOT_TOKEN`にコピーします。
+5. アプリが投稿する各チャンネルで`/invite @YourApp`と入力し、そのチャンネルにアプリを招待します。
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
 招待なしで任意の公開チャネルへ投稿するには、`chat:write.public` スコープも追加してください。非公開チャネルでは常に招待が必要です。
@@ -108,13 +108,13 @@ impl ReceivesSlack for Team {
 ```
 
 <!-- When `slack_route` returns `None`, as it does here for a team that hasn't picked a channel, the notifiable doesn't receive Slack messages. -->
-この例のチャネル未選択のチームのように `slack_route` が `None` を返した場合、その通知先はSlackメッセージを受信しません。
+ここでチャンネルを選択していないチームの場合のように、`slack_route`が`None`を返すと、通知対象はSlackメッセージを受信しません。
 
-<!-- `Route::channel` takes a channel ID, such as `C0123ABCDEF`, or a name, such as `#ops`. Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID, such as `U0123ABCDEF`, posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings. -->
-`Route::channel` は `C0123ABCDEF` のようなチャネルID、または `#ops` のような名前を受け取ります。名前が変更されても使えるため、IDを推奨します。チャネルIDはSlackのチャネル詳細の最下部にあります。Slackアプリ設定の **App Home** で **Messages Tab** を有効にしてから `U0123ABCDEF` のようなユーザーIDを渡すと、そのユーザーとアプリのダイレクトメッセージへ投稿します。
+<!-- `Route::channel` takes a channel ID (`C0123ABCDEF`) or a name (`#ops`). Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID (`U0123ABCDEF`) posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings. -->
+`Route::channel`は、チャンネルID（`C0123ABCDEF`）または名前（`#ops`）を受け取ります。チャンネル名が変更されても引き続き使えるため、IDの使用を推奨します。チャンネルIDは、Slackのチャンネル詳細の下部に表示されます。Slackアプリの設定で**App Home**の**Messages Tab**を有効にすると、ユーザーID（`U0123ABCDEF`）を渡すことで、そのユーザーとアプリ間のダイレクトメッセージに投稿できます。
 
 <!-- If you don't need to pick channels dynamically or manage a bot token, you can route notifications to a Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks) instead using `Route::webhook`. This is useful for letting customers paste a webhook URL into their notification settings, or for posting internal alerts without configuring `SLACK_BOT_TOKEN`: -->
-チャネルの動的な選択やBotトークンの管理が不要な場合は、`Route::webhook` を使ってSlackの [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks) へ通知を送れます。顧客に通知設定へWebhook URLを貼り付けてもらう場合や、`SLACK_BOT_TOKEN` を設定せずに内部アラートを投稿する場合に便利です。
+チャンネルを動的に選択したり、ボットトークンを管理したりする必要がなければ、代わりに`Route::webhook`を使ってSlackの[incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)に通知をルーティングできます。これは、顧客が通知設定にWebhook URLを貼り付けられるようにする場合や、`SLACK_BOT_TOKEN`を設定せずに内部向けのアラートを投稿する場合に便利です。
 
 ```rust
 use laravel::notification::ReceivesSlack;
@@ -134,23 +134,23 @@ impl ReceivesSlack for Team {
 <!-- ### Posting to your users' workspaces -->
 ### Posting to your users' workspaces
 
-<!-- A platform that notifies its customers, such as with deployment messages in each team's channel, needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace. -->
-各チームのチャネルにデプロイ通知を送るなど、顧客へ通知するプラットフォームでは、各顧客のワークスペースにアプリを追加する必要があります。顧客がSlackのOAuthフローでアプリを追加すると、そのワークスペースのBotトークンがアプリケーションに発行されます。
+<!-- A platform that notifies its customers (for example, with deployment messages in each team's channel) needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace. -->
+顧客に通知するプラットフォーム（たとえば、各チームのチャンネルにデプロイメッセージを送るプラットフォーム）では、各顧客のワークスペースにアプリを追加する必要があります。各顧客がSlackのOAuthフローを通じてアプリを追加すると、アプリケーションはその顧客のワークスペース用のボットトークンを取得します。
 
 <a name="distributing-your-app"></a>
 <!-- #### Distributing your app -->
 #### Distributing your app
 
 <!--
-1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL, such as `https://example.com/slack/callback`. It must use HTTPS.
-2. Add the bot token scopes your app needs, such as `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
+1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL (for example, `https://example.com/slack/callback`). It must use HTTPS.
+2. Add the bot token scopes your app needs, like `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
 3. Open **Manage Distribution** and activate public distribution. Other workspaces can then add your app without a listing in the Slack Marketplace.
 4. Copy the **Client ID** and **Client Secret** from **Basic Information**, and add them to your `.env` file:
 -->
-1. アプリ設定で **OAuth & Permissions** を開きます。**Redirect URLs** に `https://example.com/slack/callback` などのコールバックURLを追加します。HTTPSが必須です。
-2. `chat:write` や `incoming-webhook` など、アプリに必要なBotトークンスコープを追加します。`incoming-webhook` がある場合、アプリを追加する人がSlackの同意画面でチャネルを選びます。
-3. **Manage Distribution** を開き、公開配布を有効にします。これにより、Slack Marketplaceへ掲載しなくても、ほかのワークスペースにアプリを追加できます。
-4. **Basic Information** から **Client ID** と **Client Secret** をコピーし、`.env` ファイルに追加します。
+1. アプリの設定で**OAuth & Permissions**を開きます。**Redirect URLs**にコールバックURL（例：`https://example.com/slack/callback`）を追加します。このURLはHTTPSを使用する必要があります。
+2. `chat:write`や`incoming-webhook`など、アプリに必要なボットトークンスコープを追加します。`incoming-webhook`を使用すると、アプリを追加する人がSlackの同意画面でチャンネルを選択します。
+3. **Manage Distribution**を開き、公開配布を有効にします。これにより、Slack Marketplaceに掲載しなくても、他のワークスペースからアプリを追加できるようになります。
+4. **Basic Information**から**Client ID**と**Client Secret**をコピーし、`.env`ファイルに追加します。
 
 ```ini
 SLACK_CLIENT_ID=1234567890.1234567890
@@ -260,8 +260,8 @@ impl ReceivesSlack for Team {
 }
 ```
 
-<!-- Teams often want their messages in another channel later, such as one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope. -->
-後からチームが、設定ページで選んだ別のチャネルなどへメッセージを送信したい場合があります。そのチャネルIDを `slack_channel_id` に保存し、`/invite @YourApp` でアプリを招待してもらってください。アプリに `chat:write.public` スコープがあれば、公開チャネルへの招待は不要です。
+<!-- Teams often want their messages in another channel later, like one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope. -->
+チームは後から、設定ページで選んだチャンネルなど、別のチャンネルでメッセージを受け取りたいと考えることがよくあります。その場合は、そのチャンネルのIDを`slack_channel_id`に保存し、`/invite @YourApp`を使ってアプリをチャンネルに招待するようチームに依頼します。アプリに`chat:write.public`スコープがある場合、パブリックチャンネルへの招待は不要です。
 
 <a name="writing-messages"></a>
 <!-- ## Writing messages -->
@@ -280,22 +280,31 @@ let message = Message::new("Invoice #42 was paid by Taylor");
 <!-- ### Text and escaping -->
 ### Text and escaping
 
-<!-- Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, such as `*bold*`, `_italic_`, and `` `code` ``. -->
-Slackは `&`、`<`、`>` をマークアップとして解釈します。たとえば `<!channel>` はチャネル全体への通知、`<https://example.com|click>` はリンクです。Laravelはメッセージに渡されたすべての文字列でこれらをエスケープするため、`<!channel>` と名乗る顧客がチャネル全体に通知することはできません。`*bold*`、`_italic_`、`` `code` `` など、Slackのほかの書式は文字列内でも使用できます。
+<!-- Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, including `*bold*`, `_italic_`, and `` `code` ``. -->
+Slack は `&`、`<`、`>` をマークアップとして解釈します。たとえば、`<!channel>` はチャンネル全体に通知し、`<https://example.com|click>` はリンクになります。Laravel はメッセージに渡す文字列すべてでこれらの文字をエスケープするため、顧客が自分の名前を `<!channel>` にしても、チャンネル全体に通知することはできません。`*bold*`、`_italic_`、`` `code` `` など、Slack のその他の書式設定は文字列内でも引き続き機能します。
 
 <!-- To send mentions, links, and dates, build `slack::Markdown`, which Laravel sends as it is: -->
-メンション、リンク、日時を送るには、Laravelがそのまま送信する `slack::Markdown` を作成してください。
+メンション、リンク、日時を送信するには、`slack::Markdown` を構築します。Laravel はこれをそのまま送信します:
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `slack::markdown!("*{}* paid", name)` | Markdown formatted like `format!` that escapes interpolated arguments unless they are `Markdown` |
+| `slack::mention(user_id)` | A mention that notifies the user (`<@U0123ABCDEF>`) |
+| `slack::link(url, label)` | A link with an escaped label |
+| `slack::date(timestamp)` | A date and time that each reader sees in their own time zone |
+| `Markdown::raw(markup)` | Markup you write yourself (for example, `<!here>`) |
+-->
 | 関数 | 戻り値 |
 | --- | --- |
-| `slack::markdown!("*{}* paid", name)` | `format!` と同様に整形し、補間する引数が `Markdown` 以外ならエスケープするMarkdown |
-| `slack::mention(user_id)` | `<@U0123ABCDEF>` のようにユーザーへ通知するメンション |
-| `slack::link(url, label)` | ラベルをエスケープしたリンク |
-| `slack::date(timestamp)` | 各読者のタイムゾーンで表示される日時 |
-| `Markdown::raw(markup)` | `<!here>` など自分で記述したマークアップ |
+| `slack::markdown!("*{}* paid", name)` | `format!` のように書式設定された Markdown。補間される引数が `Markdown` でない限り、それらをエスケープします |
+| `slack::mention(user_id)` | ユーザーに通知するメンション（`<@U0123ABCDEF>`） |
+| `slack::link(url, label)` | ラベルがエスケープされたリンク |
+| `slack::date(timestamp)` | 各閲覧者のタイムゾーンで表示される日時 |
+| `Markdown::raw(markup)` | 自分で記述するマークアップ（例：`<!here>`） |
 
 <!-- Combine them with `markdown!`: -->
-`markdown!` で組み合わせます。
+`markdown!` を使って組み合わせます:
 
 ```rust
 use laravel::slack;
@@ -341,34 +350,49 @@ let message = Message::new("Invoice #42 was paid")
     .context(["Sent by Example"]);
 ```
 
-| メソッド | 追加する内容 |
+<!--
+| Method | Adds |
 | --- | --- |
-| `header(text)` | 大きく太いプレーンテキスト |
-| `section(section)` | `Section`、またはそのテキスト |
+| `header(text)` | Large, bold, plain text |
+| `section(section)` | A `Section`, or text for one |
+| `divider()` | A line between blocks |
+| `image(url, alt_text)` | An image |
+| `actions(elements)` | Buttons and menus side by side |
+| `context(elements)` | Small text and images |
+| `block(block)` | Any block, including a `serde_json::Value` for blocks without a builder (like `rich_text`) |
+-->
+| メソッド | 追加する要素 |
+| --- | --- |
+| `header(text)` | 大きな太字のプレーンテキスト |
+| `section(section)` | `Section`、またはそのためのテキスト |
 | `divider()` | ブロック間の区切り線 |
 | `image(url, alt_text)` | 画像 |
-| `actions(elements)` | 横並びのボタンやメニュー |
+| `actions(elements)` | 横に並んだボタンとメニュー |
 | `context(elements)` | 小さなテキストと画像 |
-| `block(block)` | `rich_text` などビルダのないブロック用の `serde_json::Value` を含む任意のブロック |
+| `block(block)` | 任意のブロック。ビルダーのないブロック（`rich_text` など）用の `serde_json::Value` も含む |
 
-<!-- A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (such as `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`). -->
-`Section` にはMarkdownテキスト、2列表示のフィールドを最大10個、アクセサリー要素（ボタン、メニュー、画像）を1つ含められます。`actions` と `context` は同じ型の要素の配列を受け取り、異なる型を混在させる場合は `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))` のようなタプルを受け取ります。
+<!-- A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (for example, `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`). -->
+`Section` には、Markdown テキスト、最大 10 個の 2 列のフィールド、および 1 つのアクセサリ要素（ボタン、メニュー、または画像）を含めることができます。`actions` と `context` は、同じ型の要素の配列、または要素の型が混在する場合はタプル（例：`.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`）を受け取ります。
 
 <!-- Use `Button::link(label, url)` to open a URL and `Button::action(label, action)` to trigger an [interactive action](#writing-actions). Chain `.primary()` for a green button, `.danger()` for a red button, and `.confirm("Refund $1,200?")` to require confirmation before firing the action. -->
-URLを開くには `Button::link(label, url)`、[interactive action](#writing-actions) を実行するには `Button::action(label, action)` を使用します。`.primary()` で緑、`.danger()` で赤のボタンにし、`.confirm("Refund $1,200?")` をチェーンすると実行前の確認を求められます。
+URL を開くには `Button::link(label, url)` を、[interactive action](#writing-actions) をトリガーするには `Button::action(label, action)` を使用します。緑色のボタンにするには `.primary()` を、赤色のボタンにするには `.danger()` を、アクションの実行前に確認を求めるには `.confirm("Refund $1,200?")` をチェーンします。
 
+<!--
 > [!NOTE]
-> 設計中にメッセージのレイアウトを確認するには、`message.builder_url()` を出力してください。作成したブロックが読み込まれたSlackのBlock Kit Builderを開けます。
+> To inspect a message's layout while designing it, print `message.builder_url()`, which opens Slack's Block Kit Builder preloaded with your blocks.
+-->
+> [!NOTE]
+> メッセージの設計中にレイアウトを確認するには、`message.builder_url()` を出力します。これにより、ブロックがあらかじめ読み込まれた Slack の Block Kit Builder が開きます。
 
 <a name="message-options"></a>
 <!-- ### Message options -->
 ### Message options
 
 <!-- Beyond blocks, `Message` supports options for threading and link previews: call `thread(ts)` to reply inside an existing thread, `reply_broadcast()` to also echo the reply to the channel, and `unfurl_links(false)` or `unfurl_media(false)` to disable automatic previews. -->
-`Message` はブロック以外にも、スレッドやリンクプレビューのオプションをサポートします。既存スレッド内への返信は `thread(ts)`、返信をチャネルにも表示するには `reply_broadcast()`、自動プレビューの無効化は `unfurl_links(false)` または `unfurl_media(false)` を呼び出します。
+ブロックに加えて、`Message` はスレッドとリンクプレビューのオプションをサポートしています。既存のスレッド内で返信するには `thread(ts)` を、返信をチャンネルにも表示するには `reply_broadcast()` を、自動プレビューを無効にするには `unfurl_links(false)` または `unfurl_media(false)` を呼び出します。
 
-<!-- To post under another name or icon, such as a "Deploy bot" with a rocket, call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them: -->
-ロケットのアイコンを使うデプロイBotなど、別の名前やアイコンで投稿するには、`username(name)`、`icon_emoji(":rocket:")`、`icon_url(url)` を呼び出します。`chat:write.customize` スコープが必要で、Webhookでは無視されます。
+<!-- To post under another name or icon (a "Deploy bot" with a rocket, for example), call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them: -->
+別の名前やアイコン（たとえば、ロケットのアイコンを使った「Deploy bot」）で投稿するには、`username(name)`、`icon_emoji(":rocket:")`、または `icon_url(url)` を呼び出します。これらには `chat:write.customize` スコープが必要で、Webhook では無視されます。
 
 ```rust
 use laravel::slack::Message;
@@ -385,10 +409,10 @@ Message::new("Deploy finished.")
 ### Slack's limits
 
 <!-- Slack refuses messages over its Block Kit limits, such as 50 blocks a message, 3,000 characters of section text, and 75 characters in a button's label. Laravel checks each message against these limits before it sends anything, so a message over a limit fails in your tests rather than only in production. -->
-Slackはメッセージあたり50ブロック、セクションテキスト3,000文字、ボタンのラベル75文字など、Block Kitの上限を超えたメッセージを拒否します。Laravelは送信前に各メッセージを検査するため、上限超過は本番環境で初めて発覚するのではなく、テストでも失敗します。
+Slack は、メッセージあたり 50 ブロック、セクションテキスト 3,000 文字、ボタンのラベル 75 文字など、Block Kit の制限を超えるメッセージを拒否します。Laravel は何かを送信する前に各メッセージがこれらの制限内に収まっているか確認するため、制限を超えたメッセージは本番環境でのみ失敗するのではなく、テストで失敗します。
 
-<!-- When Slack refuses a message for another reason, the send fails with Slack's error, such as `channel_not_found` or `not_in_channel`. -->
-別の理由でSlackがメッセージを拒否した場合、`channel_not_found` や `not_in_channel` などSlackのエラーで送信が失敗します。
+<!-- When Slack refuses a message for another reason, the send fails with Slack's error, like `channel_not_found` or `not_in_channel`. -->
+Slack が別の理由でメッセージを拒否した場合、送信は `channel_not_found` や `not_in_channel` などの Slack のエラーで失敗します。
 
 <a name="buttons-and-menus"></a>
 <!-- ## Buttons and menus -->
@@ -402,10 +426,10 @@ Slackはメッセージあたり50ブロック、セクションテキスト3,00
 ### Receiving interactions
 
 <!-- You only need to configure an interaction endpoint if your Slack messages include interactive action buttons (`Button::action`) or menus. If you only send one-way notifications or link buttons (`Button::link`), you can skip this setup. -->
-Slackメッセージにインタラクティブなアクションボタン（`Button::action`）やメニューを含める場合だけ、インタラクション用エンドポイントが必要です。一方向の通知やリンクボタン（`Button::link`）だけなら、この設定は省略できます。
+インタラクションエンドポイントの設定が必要なのは、Slack メッセージにインタラクティブなアクションボタン（`Button::action`）またはメニューが含まれる場合のみです。一方向の通知やリンクボタン（`Button::link`）のみを送信する場合は、この設定を省略できます。
 
-<!-- 1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection: -->
-1. CSRF保護をスキップする `routes::api` に `slack::interactions` のルートを追加します。
+<!--
+1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection:
 
     ```rust
     use laravel::slack;
@@ -415,15 +439,24 @@ Slackメッセージにインタラクティブなアクションボタン（`Bu
     }
     ```
 
-<!--
-2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL, such as `https://example.com/api/slack/interactions`. If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
+2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL (like `https://example.com/api/slack/interactions`). If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
 3. Copy the **Signing Secret** from **Basic Information** into `SLACK_SIGNING_SECRET`.
 -->
-2. アプリ設定で **Interactivity & Shortcuts** を開き、**Interactivity** を有効にします。**Request URL** を `https://example.com/api/slack/interactions` などのルートURLに設定します。`slack::interactions` はHTTPでリクエストを受けるため、**Socket Mode** が有効なら、先に **Settings** で無効にしてください。
+1. `slack::interactions` 用のルートを `routes::api` に追加します。ここに定義されたルートでは CSRF 保護がスキップされます。
+
+    ```rust
+    use laravel::slack;
+
+    pub fn routes(route: &mut Router) {
+        route.post("/slack/interactions", slack::interactions);
+    }
+    ```
+
+2. アプリの設定で **Interactivity & Shortcuts** を開き、**Interactivity** をオンにします。**Request URL** をルートの URL（`https://example.com/api/slack/interactions` など）に設定します。**Socket Mode** が有効になっている場合は、まず **Settings** でオフにしてください。`slack::interactions` は HTTP 経由でリクエストを受信するためです。
 3. **Basic Information** の **Signing Secret** を `SLACK_SIGNING_SECRET` にコピーします。
 
 <!-- Slack expects a response within three seconds, so `slack::interactions` queues each action and responds immediately. [Run a queue worker](queues.md#running-the-worker), or set `QUEUE_CONNECTION=sync` in development to execute actions synchronously during the request. -->
-Slackは3秒以内の応答を要求するため、`slack::interactions` は各アクションをキューへ入れ、直ちに応答します。[Run a queue worker](queues.md#running-the-worker) に従ってキューワーカーを起動するか、開発環境で `QUEUE_CONNECTION=sync` を設定し、リクエスト中に同期実行してください。
+Slack は 3 秒以内の応答を期待するため、`slack::interactions` は各アクションをキューに入れ、すぐに応答します。[Run a queue worker](queues.md#running-the-worker)か、開発時には `QUEUE_CONNECTION=sync` を設定して、リクエスト中にアクションを同期的に実行してください。
 
 <a name="writing-actions"></a>
 <!-- ### Writing actions -->
@@ -500,8 +533,12 @@ impl Refund {
 }
 ```
 
+<!--
 > [!NOTE]
-> ユーザーの `slack_id` を設定するには、多くのアプリはSlackの [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web APIメソッドでメールアドレスから検索してユーザーにキャッシュするか、OAuthでSlackアカウントを接続した際に保存します。メールアドレス検索には `users:read.email` Botスコープが必要です。
+> To populate a user's `slack_id`, most apps either look it up by email using Slack's [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web API method (which requires the `users:read.email` bot scope) and cache the ID on the user, or store it when a user connects their Slack account via OAuth.
+-->
+> [!NOTE]
+> ユーザーの `slack_id` を設定するために、ほとんどのアプリでは、Slack の [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web API メソッド（`users:read.email` ボットスコープが必要）を使ってメールアドレスで検索し、その ID をユーザー情報にキャッシュするか、ユーザーが OAuth 経由で Slack アカウントを連携したときに保存します。
 
 <a name="menus"></a>
 <!-- ### Menus -->

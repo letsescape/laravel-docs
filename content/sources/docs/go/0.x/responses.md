@@ -26,9 +26,9 @@
 <a name="introduction"></a>
 ## Introduction
 
-Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, such as `web.JSON`, `web.View`, and `web.Redirect`.
+Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, including `web.JSON`, `web.View`, and `web.Redirect`.
 
-Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, such as by setting its status code or attaching a header.
+Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, for example by setting its status code or attaching a header.
 
 <a name="creating-responses"></a>
 ## Creating responses
@@ -116,7 +116,7 @@ func About(r *web.Request) *web.Response {
 }
 ```
 
-Sometimes you already have HTML that you trust, such as a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application:
+Sometimes you already have HTML that you trust, like a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application:
 
 ```go
 package legal
@@ -236,7 +236,7 @@ return web.Created(post).WithHeader("Location", link)
 <a name="status-codes-and-headers"></a>
 ### Status codes and headers
 
-Sometimes a handler needs to respond with a status code other than `200 OK`, such as `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response:
+Sometimes a handler needs to respond with a status code other than `200 OK`, like `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response:
 
 ```go
 package exports
@@ -254,7 +254,7 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults such as a view's `Content-Type`:
+To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults like a view's `Content-Type`:
 
 ```go
 func Feed(r *web.Request) *web.Response {
@@ -268,7 +268,7 @@ func Report(r *web.Request) *web.Response {
 }
 ```
 
-If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header`, as in `res.Header.Add("Link", next)`. To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers).
+If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header` (for example, `res.Header.Add("Link", next)`). To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers).
 
 Since every kind of response is a `*web.Response`, different branches of a handler may return different kinds of responses. For example, this handler answers an API client with JSON and a browser with a view:
 
@@ -293,7 +293,7 @@ return web.Abort(http.StatusServiceUnavailable).WithHeader("Retry-After", "60")
 <a name="cookies"></a>
 ### Cookies
 
-Sometimes a handler needs to store a small value in the user's browser, such as their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow:
+Sometimes a handler needs to store a small value in the user's browser, like their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow:
 
 ```go
 package settings
@@ -317,7 +317,7 @@ To learn more about cookie lifetimes, attributes, and how Laravel encrypts cooki
 <a name="redirects"></a>
 ## Redirects
 
-After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL, such as a payment provider's checkout page, return `web.Redirect`. To send the user back to the page they came from, return `web.Back`:
+After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL (like a payment provider's checkout page), return `web.Redirect`. To send the user back to the page they came from, return `web.Back`:
 
 ```go
 func Dashboard(r *web.Request) *web.Response {
@@ -342,9 +342,9 @@ To redirect to one of your application's [named routes](routing.md#named-routes)
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug, as in `/posts/{post:slug}`. To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types).
+Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types).
 
-To attach query parameters to a redirect, such as the active tab or a filter, chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, such as the comments section of a post, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`:
+To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`:
 
 ```go
 return web.RedirectRoute("posts.show", "post", &post).
@@ -355,7 +355,7 @@ return web.RedirectRoute("posts.show", "post", &post).
 <a name="redirecting-with-flashed-session-data"></a>
 ### Redirecting with flashed session data
 
-Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, such as showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect:
+Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, for example showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect:
 
 ```go
 func Update(r *web.Request) *web.Response {
@@ -367,7 +367,7 @@ func Update(r *web.Request) *web.Response {
 
 The flashed value is available only for the next request. A view may read it with [`session "status"`](templates.md#session-data). If your application uses Inertia, flash the value with [`inertia.Flash`](inertia.md#flash-data) instead, so the next page receives it in its flash data.
 
-If a check in your handler fails, such as an expired coupon, you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input):
+If a check in your handler fails (like an expired coupon), you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input):
 
 ```go
 return web.Back().WithError("coupon", "That coupon has expired.").WithInput()
@@ -398,7 +398,7 @@ func Store(r *web.Request) *web.Response {
 <a name="redirect-status-codes"></a>
 ### Redirect status codes
 
-By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, such as `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good:
+By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, for example `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good:
 
 ```go
 return web.Redirect("/login").WithStatus(http.StatusSeeOther)
@@ -429,7 +429,7 @@ func Report(r *web.Request) *web.Response {
 <a name="file-responses"></a>
 ### File responses
 
-To display a file directly in the browser instead of downloading it, such as an image or a PDF, return `web.File`. For example, this handler shows the invoice whose ID the route names, as in `/invoices/{invoice}`:
+To display a file directly in the browser instead of downloading it (like an image or a PDF), return `web.File`. For example, this handler shows the invoice for a route like `/invoices/{invoice}`:
 
 ```go
 package invoices
@@ -461,7 +461,7 @@ If a file is stored without an extension, set its content type yourself with `Wi
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-If you generated a temporary file on disk only for this response, such as a one-off export, register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent:
+If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent:
 
 ```go
 path := "storage/exports/tmp-users.csv"
@@ -473,7 +473,7 @@ r.OnFinish(func() { os.Remove(path) })
 return web.Download(path, "users.csv")
 ```
 
-For a file on one of your [storage disks](filesystem.md), such as an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk:
+For a file on one of your [storage disks](filesystem.md), like an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk:
 
 ```go
 return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
@@ -485,7 +485,7 @@ return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
 <a name="downloads-of-generated-content"></a>
 ### Downloads of generated content
 
-Sometimes you want to offer generated content as a download, such as a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name:
+Sometimes you want to offer generated content as a download, like a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name:
 
 ```go
 package users
@@ -576,7 +576,7 @@ func Deploy(r *web.Request) *web.Response {
 }
 ```
 
-A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can, such as whether the user may see the deployment, in the handler before you return the stream.
+A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can (like whether the user may see the deployment) in the handler before you return the stream.
 
 Streamed responses use `text/plain` by default. To send another content type, chain `WithHeader` onto the response:
 
@@ -638,7 +638,7 @@ On the frontend, you may consume a streamed response with the `useStream` hook f
 npm install @laravel/stream-react
 ```
 
-`useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, such as `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`:
+`useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, for example `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`:
 
 ```tsx
 import { useStream } from "@laravel/stream-react";
@@ -663,7 +663,7 @@ export default function Deploy() {
 
 When you need to return a large list as JSON, such as every user in your database, loading the entire list into memory at once can be slow and expensive. Instead, return `web.StreamJSON`, which encodes and sends each item as it arrives.
 
-Pass `web.StreamJSON` an iterator, such as a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array:
+Pass `web.StreamJSON` an iterator like a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array:
 
 ```go
 package users
@@ -761,7 +761,7 @@ func Count(r *web.Request) *web.Response {
 
 `send` fails once the client disconnects, so returning its error stops the function cleanly. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. Make the function stop when the request ends, as the example does with `r.Done()`, or it keeps running after the user leaves the page. If you already have an `iter.Seq[web.Event]` that can't fail, pass it to `web.Events` instead.
 
-Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML, such as a table row for each post as it's published, pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event:
+Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML (for example, a table row for each post as it's published), pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event:
 
 ```go
 if err := send(web.Event{

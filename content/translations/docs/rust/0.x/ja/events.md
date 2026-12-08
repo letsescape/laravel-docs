@@ -48,8 +48,8 @@ pub struct OrderPlaced {
 }
 ```
 
-<!-- Events store owned values (such as `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request. -->
-イベントは `&str` ではなく `String` のように所有権を持つ値を保存するため、リクエストから借用せず、リスナに必要なデータをcloneまたはcopyしてください。
+<!-- Events store owned values (like `String` rather than `&str`), so clone or copy any data your listeners need instead of borrowing from the request. -->
+イベントは所有権を持つ値（`&str` ではなく `String` など）を格納するため、リスナーが必要とするデータはリクエストから借用せず、クローンまたはコピーしてください。
 
 <a name="defining-listeners"></a>
 <!-- ## Defining listeners -->
@@ -105,8 +105,8 @@ fn register(&self, app: &mut Registrar) {
 <!-- ### Registering listeners -->
 ### Registering listeners
 
-<!-- To register a listener without `#[listener]` (such as an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument: -->
-インラインクロージャや別のクレートで定義した関数など、`#[listener]` なしでリスナを登録するには、`src/app.rs` の `with_events` 内で `events.listen` を呼び出します。Laravelはリスナの最初の引数からイベントの型を推論します。
+<!-- To register a listener without `#[listener]` (for example, an inline closure or a function defined in another crate), call `events.listen` inside `with_events` in `src/app.rs`. Laravel infers the event type from the listener's first argument: -->
+`#[listener]` を使わずにリスナー（たとえば、インラインクロージャや別のクレートで定義された関数）を登録するには、`src/app.rs` の `with_events` 内で `events.listen` を呼び出します。Laravel はリスナーの第1引数からイベントの型を推論します。
 
 ```rust
 use laravel::event::Event;
@@ -122,6 +122,10 @@ Application::configure()
 <!-- Packages can register listeners manually in their service provider's `register` method using `app.events().listen(..)`. -->
 パッケージはサービスプロバイダの `register` メソッドで `app.events().listen(..)` を使い、リスナを手動登録できます。
 
+<!--
+> [!WARNING]
+> Do not also pass a `#[listener]` function to `events.listen`, or it will run twice for every dispatch.
+-->
 > [!WARNING]
 > `#[listener]` 関数を `events.listen` にも渡さないでください。渡すと、ディスパッチのたびに2回実行されます。
 
@@ -201,8 +205,12 @@ OrderPlaced {
 <!-- Because no caller awaits the task, Laravel [reports](errors.md) any listener errors automatically. Inside a [database transaction](#database-transactions), the background task starts only after the transaction commits, and a rollback discards it. During graceful shutdown, the server waits for in-flight background events up to `SERVER_SHUTDOWN_TIMEOUT`. -->
 タスクを待機する呼び出し元がないため、Laravelはリスナのエラーを自動的に報告します（[reports](errors.md)）。[database transaction](#database-transactions)内ではコミット後にだけバックグラウンドタスクが開始され、ロールバックされると破棄されます。グレースフルシャットダウン時、サーバーは進行中のバックグラウンドイベントを `SERVER_SHUTDOWN_TIMEOUT` まで待機します。
 
+<!--
 > [!WARNING]
-> バックグラウンドイベントはメモリ内だけに保持され、再試行されないため、クラッシュや再起動で失われる場合があります。確実に完了する必要がある処理には[queued listener](#queued-listeners)を使ってください。
+> Background events are kept only in memory and are not retried, so a crash or restart can lose them. For work that must complete reliably, use a [queued listener](#queued-listeners).
+-->
+> [!WARNING]
+> バックグラウンドイベントはメモリ内にのみ保持され、再試行されないため、クラッシュや再起動によって失われる可能性があります。確実に完了する必要がある処理には、[queued listener](#queued-listeners) を使用してください。
 
 <a name="queued-listeners"></a>
 <!-- ## Queued listeners -->
@@ -247,8 +255,8 @@ pub async fn send_receipt(event: Event<OrderPlaced>) -> laravel::Result<()> {
 <!-- ### Queue options -->
 ### Queue options
 
-<!-- `#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (such as `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`: -->
-`#[listener(queued, ..)]` は、`queue`、`tries`、`backoff`、`timeout` などすべての[`#[job]` options](queues.md#job-options)に加え、`connection` と `delay` もサポートします。
+<!-- `#[listener(queued, ..)]` supports all [`#[job]` options](queues.md#job-options) (including `queue`, `tries`, `backoff`, and `timeout`), as well as `connection` and `delay`: -->
+`#[listener(queued, ..)]` は、すべての [`#[job]` options](queues.md#job-options)（`queue`、`tries`、`backoff`、`timeout` を含む）に加え、`connection` と `delay` もサポートしています。
 
 ```rust
 #[listener(
@@ -265,8 +273,8 @@ pub async fn send_receipt(event: Event<OrderPlaced>) -> laravel::Result<()> {
 }
 ```
 
-<!-- Laravel identifies the queued job using the listener's module path, such as `app::listeners::send_receipt`. Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`. -->
-Laravelは `app::listeners::send_receipt` のようなリスナのモジュールパスでキュージョブを識別します。未処理のキュージョブが残っている可能性があるリスナの名前や場所を変える前に、`name = "app::listeners::send_receipt"` を指定して互換性を保ってください。
+<!-- Laravel identifies the queued job using the listener's module path (for example, `app::listeners::send_receipt`). Before renaming or moving a listener that may still have queued jobs in flight, preserve compatibility by setting `name = "app::listeners::send_receipt"`. -->
+Laravel はリスナーのモジュールパス（たとえば、`app::listeners::send_receipt`）を使ってキュー内のジョブを識別します。キューに入れられた未完了のジョブがまだ存在する可能性のあるリスナーの名前を変更したり、移動したりする前に、`name = "app::listeners::send_receipt"` を設定して互換性を維持してください。
 
 <a name="listener-structs"></a>
 <!-- ### Listener structs -->
@@ -275,13 +283,22 @@ Laravelは `app::listeners::send_receipt` のようなリスナのモジュー�
 <!-- When a queued listener needs additional hooks beyond `handle`, place `#[listener(queued)]` on a unit struct's `impl` block. Implement an async `handle` function along with any of the optional hooks below (none take `self`): -->
 キューリスナに `handle` 以外のフックが必要な場合は、ユニット構造体の `impl` ブロックに `#[listener(queued)]` を付けてください。非同期の `handle` 関数と、必要な任意のフックを実装します。どのフックも `self` を受け取りません。
 
-| 関数 | パラメータ | 目的 |
+<!--
+| Function | Parameters | Purpose |
 | --- | --- | --- |
-| `handle` | `Event<T>` とサービス、設定セクション、`&Attempt` | ワーカーでリスナを実行します。 |
-| `failed` | `Event<T>`、`&laravel::Error` とサービス、設定セクション、`&Attempt` | ジョブが永続的に失敗したときに後処理を行います（[fails permanently](queues.md#handling-failures)）。 |
-| `should_queue` | `&T` | このイベントのリスナをキューに入れない場合に `false` を返します。 |
-| `middleware` | `&T` | リスナを囲む[job middleware](queues.md#job-middleware)を返します。 |
-| `debounce_id` | `&T` | デバウンスするリスナの実行をグループ化します（[debounced](#debouncing-listeners)）。 |
+| `handle` | `Event<T>`, plus services, config sections, and `&Attempt` | Executes the listener on the worker. |
+| `failed` | `Event<T>`, `&laravel::Error`, plus services, config sections, and `&Attempt` | Cleans up when the job [fails permanently](queues.md#handling-failures). |
+| `should_queue` | `&T` | Returns `false` to skip queueing the listener for this event. |
+| `middleware` | `&T` | Returns [job middleware](queues.md#job-middleware) wrapping the listener. |
+| `debounce_id` | `&T` | Groups [debounced](#debouncing-listeners) listener runs. |
+-->
+| 関数 | パラメーター | 目的 |
+| --- | --- | --- |
+| `handle` | `Event<T>`、およびサービス、設定セクション、`&Attempt` | ワーカー上でリスナーを実行します。 |
+| `failed` | `Event<T>`、`&laravel::Error`、およびサービス、設定セクション、`&Attempt` | ジョブが[fails permanently](queues.md#handling-failures)ときにクリーンアップします。 |
+| `should_queue` | `&T` | `false` を返すと、このイベントのリスナーをキューに入れる処理をスキップします。 |
+| `middleware` | `&T` | リスナーをラップする [job middleware](queues.md#job-middleware) を返します。 |
+| `debounce_id` | `&T` | [debounced](#debouncing-listeners) リスナーの実行をグループ化します。 |
 
 <!-- For example, this listener awards a gift card for orders of $50 or more (`total` in cents) and logs a warning if all retries fail: -->
 たとえば、次のリスナは50ドル以上の注文にギフトカードを付与し（`total` はセント単位）、すべての再試行に失敗した場合に警告を記録します。
@@ -359,11 +376,11 @@ impl SendProfileUpdatedEmail {
 }
 ```
 
-<!-- Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`, such as `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`. -->
-これで各ユーザーは最後の更新から1分後にメールを1通受け取ります。`debounce_id` がなければ、すべてのユーザーの `Updated<User>` イベントで一つのデバウンスキーを共有します。ユーザーが保存し続けてもリスナを確実に実行するには、`#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]` のように `max_wait` で待機時間を制限してください。
+<!-- Each user now receives a single email one minute after their last update. Without `debounce_id`, every `Updated<User>` event would share a single debounce key across all users. To guarantee the listener still runs if a user keeps saving continuously, cap the wait with `max_wait`: `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`. -->
+これで、各ユーザーは最後の更新から1分後に1通のメールを受け取ります。`debounce_id` がない場合、すべての `Updated<User>` イベントが、全ユーザーにわたって単一のデバウンスキーを共有することになります。ユーザーが継続的に保存し続けてもリスナーが確実に実行されるようにするには、`max_wait` で待機時間に上限を設定します: `#[listener(queued, debounce_for = 1.minutes(), max_wait = 5.minutes())]`。
 
 <!-- Debounced jobs are tracked in your default [cache](cache.md) store, so use a shared store like `database` or `redis` when running multiple servers. You can learn more about debouncing options in the [debounced jobs](queues.md#debounced-jobs) documentation. -->
-デバウンスされたジョブはデフォルトの[cache](cache.md)ストアで管理するため、複数のサーバーでは `database` や `redis` のような共有ストアを使用してください。オプションの詳細は[debounced jobs](queues.md#debounced-jobs)のドキュメントを参照してください。
+デバウンスされたジョブはデフォルトの [cache](cache.md) ストアで追跡されるため、複数のサーバーを実行する場合は `database` や `redis` などの共有ストアを使用してください。デバウンスのオプションについて詳しくは、[debounced jobs](queues.md#debounced-jobs) のドキュメントを参照してください。
 
 <a name="database-transactions"></a>
 <!-- ## Database transactions -->
@@ -510,8 +527,8 @@ let events = event::fake()
     .only::<OrderCancelled>();
 ```
 
-<!-- To fake every event except specific ones, chain `.except::<T>()`, such as `event::fake().except::<OrderShipped>()`. -->
-特定のイベント以外をすべて偽装するには、`.except::<T>()` をチェーンします。たとえば、`event::fake().except::<OrderShipped>()` と記述します。
+<!-- To fake every event except specific ones, chain `.except::<T>()` (for example, `event::fake().except::<OrderShipped>()`). -->
+特定のイベントを除くすべてのイベントをフェイクするには、`.except::<T>()` をチェーンします（例: `event::fake().except::<OrderShipped>()`）。
 
 <a name="testing-a-listener"></a>
 <!-- ### Testing a listener -->
@@ -594,10 +611,10 @@ async fn placing_an_order_queues_the_receipt(app: Application) -> laravel::Resul
 ```
 
 <!-- Because `event::fake()` prevents listeners from running at all, nothing reaches the queue when both are active. Use `queue::fake()` on its own when testing queued listeners. -->
-`event::fake()` はリスナの実行自体を防ぐため、両方を有効にするとキューには何も届きません。キューリスナのテストでは `queue::fake()` だけを使ってください。
+`event::fake()` はリスナーの実行を完全に阻止するため、両方が有効な場合はキューに何も届きません。キューに登録されるリスナーをテストする場合は、`queue::fake()` を単独で使用してください。
 
-<!-- To test how a single job attempt behaves (such as a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job): -->
-キューに戻す処理や失敗処理など、ジョブの一回の試行の動作を検証するには、[`app.job`](queues.md#testing-a-job)でキューリスナのジョブを直接実行してください。
+<!-- To test how a single job attempt behaves (for instance, a release or failure), run the queued listener job directly with [`app.job`](queues.md#testing-a-job): -->
+ジョブの1回の実行試行がどのように動作するか（たとえば、リリースや失敗）をテストするには、[`app.job`](queues.md#testing-a-job) を使用して、キューに登録されるリスナージョブを直接実行します:
 
 ```rust
 app.job(Queued::<send_receipt>::new(OrderPlaced {

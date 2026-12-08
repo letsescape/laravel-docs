@@ -41,11 +41,11 @@
 laravel make:migration create_posts_table
 ```
 
-<!-- `make:migration` infers the target table and operation from the migration name. Names such as `create_posts_table` or `create_posts` scaffold a new `posts` table with an `id` and timestamps, while names such as `add_slug_to_posts_table` scaffold an `alter("posts", ..)` block by extracting the table name after the final `_to_`, `_from_`, or `_in_`. -->
-`make:migration` はマイグレーション名から対象テーブルと操作を推測します。`create_posts_table` や `create_posts` という名前では、`id` とタイムスタンプを持つ新しい `posts` テーブルのひな形を生成します。`add_slug_to_posts_table` などの名前では、最後の `_to_`、`_from_`、`_in_` の後ろからテーブル名を抽出し、`alter("posts", ..)` ブロックを生成します。
+<!-- `make:migration` infers the target table and operation from the migration name. Names like `create_posts_table` or `create_posts` scaffold a new `posts` table with an `id` and timestamps, while names like `add_slug_to_posts_table` scaffold an `alter("posts", ..)` block by extracting the table name after the final `_to_`, `_from_`, or `_in_`. -->
+`make:migration` は、マイグレーション名から対象のテーブルと操作を推論します。`create_posts_table` や `create_posts` のような名前の場合、`id` とタイムスタンプを持つ新しい `posts` テーブルの雛形を生成します。一方、`add_slug_to_posts_table` のような名前の場合、最後の `_to_`、`_from_`、または `_in_` の後にあるテーブル名を抽出し、`alter("posts", ..)` ブロックの雛形を生成します。
 
 <!-- If the table cannot be inferred from the name, the generated migration starts empty. You can also specify the table explicitly with `--create=posts` for a new table or `--table=posts` for an existing one. -->
-名前からテーブルを推測できない場合は、空のマイグレーションを生成します。新しいテーブルは `--create=posts`、既存のテーブルは `--table=posts` で明示的に指定することもできます。
+名前からテーブルを推論できない場合、生成されるマイグレーションは空の状態になります。新しいテーブルには `--create=posts`、既存のテーブルには `--table=posts` を使用して、テーブルを明示的に指定することもできます。
 
 <a name="migration-structure"></a>
 <!-- ## Migration structure -->
@@ -73,14 +73,14 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 }
 ```
 
-<!-- To see every column type, index, and constraint available on the table blueprint, check out the [Schema Builder](schema.md) guide. Migrations may also execute queries with the same [query API](database.md#raw-queries) as the rest of your application, such as running `db::query!` to backfill a new column. Because `migrate` runs inside your application context, `config()` and container services are available as well. -->
-テーブルのブループリントで利用できるカラム型、インデックス、制約は [Schema Builder](schema.md) ガイドを参照してください。マイグレーションでもアプリケーションのほかの部分と同じ [query API](database.md#raw-queries) でクエリを実行できます。たとえば `db::query!` で新しいカラムに既存データを補完できます。`migrate` はアプリケーションのコンテキスト内で実行されるため、`config()` やコンテナのサービスも利用できます。
+<!-- To see every column type, index, and constraint available on the table blueprint, check out the [Schema Builder](schema.md) guide. Migrations may also execute queries with the same [query API](database.md#raw-queries) as the rest of your application (for example, running `db::query!` to backfill a new column). Because `migrate` runs inside your application context, `config()` and container services are available as well. -->
+テーブルブループリントで利用できるすべてのカラム型、インデックス、制約については、[Schema Builder](schema.md) ガイドを参照してください。マイグレーションでは、アプリケーションの他の部分と同じ [query API](database.md#raw-queries) を使用してクエリを実行することもできます（たとえば、`db::query!` を実行して新しいカラムにデータを補完できます）。`migrate` はアプリケーションのコンテキスト内で実行されるため、`config()` やコンテナのサービスも利用できます。
 
 <!-- When `migrate` accepts `&mut AnyTransaction<'_>`, Laravel wraps both your migration and its entry in the `migrations` table inside a single transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the file and re-run `migrate`. Any query executed on the migration's connection automatically participates in the transaction. -->
-`migrate` が `&mut AnyTransaction<'_>` を受け取る場合、Laravel はマイグレーションと `migrations` テーブルへの記録を単一のトランザクションに含めます。PostgreSQL と SQLite では失敗時に部分的なスキーマ変更を残さずロールバックされるため、ファイルを修正して `migrate` を再実行できます。マイグレーションの接続で実行するクエリはすべて、自動的にそのトランザクションへ参加します。
+`migrate` が `&mut AnyTransaction<'_>` を受け取る場合、Laravel はマイグレーションと `migrations` テーブル内の対応するエントリの両方を、単一のトランザクションで囲みます。PostgreSQL と SQLite では、マイグレーションが失敗すると、スキーマ変更が部分的に残ることなく完全にロールバックされるため、ファイルを修正して `migrate` を再実行できます。マイグレーションの接続で実行されるクエリは、すべて自動的にそのトランザクションに参加します。
 
-<!-- MySQL and MariaDB issue an implicit commit whenever a DDL statement such as `CREATE TABLE` runs, so a failed migration on those engines can leave earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration file. -->
-MySQL と MariaDB は `CREATE TABLE` などの DDL 文の実行時に暗黙的にコミットするため、マイグレーションが失敗しても先行する文の変更が残ることがあります。これらのエンジンで一部だけが適用された状態を避けるには、テーブル変更ごとに個別のマイグレーションファイルを使ってください。
+<!-- MySQL and MariaDB issue an implicit commit whenever a DDL statement like `CREATE TABLE` runs, so a failed migration on those engines can leave earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration file. -->
+MySQL と MariaDB は、`CREATE TABLE` のような DDL 文が実行されるたびに暗黙的なコミットを行うため、これらのエンジンでは、マイグレーションが失敗しても、それ以前の文が適用されたままになることがあります。MySQL と MariaDB でマイグレーションが部分的に適用されるのを避けるには、テーブルの変更をそれぞれ個別のマイグレーションファイルに記述してください。
 
 <a name="framework-tables"></a>
 <!-- ### Framework tables -->
@@ -94,23 +94,32 @@ Laravel の一部のデータベースドライバーは、`database` キャッ�
 laravel::cache::tables!();
 ```
 
+<!--
+| Macro | Creates |
+| --- | --- |
+| `laravel::cache::tables!()` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
+| `laravel::feature::table!()` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
+| `laravel::queue::tables!()` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
+| `laravel::session::table!()` | The [session driver's](session.md#the-database-session-table) `sessions` table |
+| `laravel::workflow::tables!()` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
+-->
 | マクロ | 作成対象 |
 | --- | --- |
-| `laravel::cache::tables!()` | [cache store's](cache.md#the-database-store) `cache` と `cache_locks` テーブル |
+| `laravel::cache::tables!()` | [cache store's](cache.md#the-database-store) `cache` および `cache_locks` テーブル |
 | `laravel::feature::table!()` | [feature flag store's](feature-flags.md#the-features-table) `features` テーブル |
-| `laravel::queue::tables!()` | [queue's](queues.md#the-jobs-table) `jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs` テーブル |
+| `laravel::queue::tables!()` | [queue's](queues.md#the-jobs-table)の`jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs`テーブル |
 | `laravel::session::table!()` | [session driver's](session.md#the-database-session-table) `sessions` テーブル |
-| `laravel::workflow::tables!()` | [workflow store's](workflows.md#the-workflow-tables) 5つの `workflow_*` テーブル |
+| `laravel::workflow::tables!()` | [workflow store's](workflows.md#the-workflow-tables) の5つの `workflow_*` テーブル |
 
-<!-- Each macro defines the migration's `migrate` function and runs it in a transaction. If you'd like to change one of these tables later, such as renaming it or adding a column, replace the macro with the migration its guide shows and edit it. A migration that has already run doesn't run again, so make changes to a table that already exists in a new migration. -->
-各マクロはマイグレーションの `migrate` 関数を定義し、トランザクション内で実行します。後でテーブル名の変更やカラム追加を行いたい場合は、ガイドに記載されたマイグレーションでマクロを置き換えて編集します。実行済みのマイグレーションは再実行されないため、既存テーブルへの変更は新しいマイグレーションで行ってください。
+<!-- Each macro defines the migration's `migrate` function and runs it in a transaction. If you'd like to change one of these tables later (renaming it or adding a column, for example), replace the macro with the migration its guide shows and edit it. A migration that has already run doesn't run again, so make changes to a table that already exists in a new migration. -->
+各マクロはマイグレーションの `migrate` 関数を定義し、トランザクション内で実行します。後でこれらのテーブルを変更する場合（名前の変更やカラムの追加など）は、マクロをそのガイドに示されているマイグレーションに置き換えて編集してください。実行済みのマイグレーションは再実行されないため、既存のテーブルへの変更は新しいマイグレーションで行ってください。
 
 <a name="changing-a-migration-that-has-run"></a>
 <!-- ### Changing a migration that has run -->
 ### Changing a migration that has run
 
-<!-- Migrations are forward-only: there is no `down` function or rollback command. Rolling back a schema change in production is often unsafe because dropping tables or columns risks losing live data, so modifying or undoing a previous migration in a live application is done by writing a new forward migration (such as dropping a column added earlier): -->
-マイグレーションは前進のみで、`down` 関数やロールバックコマンドはありません。本番でスキーマ変更を戻す操作は、テーブルやカラムの削除によって稼働中のデータを失う危険があり、安全でないことが多いためです。稼働中のアプリケーションで以前の変更を修正または取り消すには、先に追加したカラムの削除など、新しい前進型のマイグレーションを作成します。
+<!-- Migrations are forward-only: there is no `down` function or rollback command. Rolling back a schema change in production is often unsafe because dropping tables or columns risks losing live data, so modifying or undoing a previous migration in a live application is done by writing a new forward migration (for example, dropping a column added earlier): -->
+マイグレーションは前進のみです。`down` 関数やロールバックコマンドはありません。本番環境でスキーマの変更をロールバックすることは、テーブルやカラムの削除によって稼働中のデータが失われるおそれがあるため、安全でない場合がよくあります。そのため、稼働中のアプリケーションで以前のマイグレーションを変更したり、その変更を取り消したりするには、新しい前進マイグレーションを作成します（たとえば、以前追加したカラムを削除します）。
 
 ```rust
 // database/migrations/2026_11_02_090000_drop_posts_published_at.rs
@@ -128,8 +137,12 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 <!-- Laravel tracks each migration by its filename (without `.rs`). Once a migration has run in a shared or production environment, never edit or rename it: an edited migration will not run again, and a renamed migration will run a second time. -->
 Laravel は `.rs` を除いたファイル名で各マイグレーションを追跡します。共有環境や本番環境で一度実行したものは、編集や名前変更をしてはいけません。編集しても再実行されず、名前を変えるともう一度実行されます。
 
+<!--
 > [!NOTE]
-> アプリケーションの公開前、または新しいマイグレーションのデプロイ前のローカル開発では、テーブルの既存マイグレーションを直接編集し、[`migrate:fresh`](#rebuilding-the-database) でローカルデータベースを最初から再構築できます。
+> During local development before your application has launched (or before a new migration has been deployed), you can modify the table's existing migration directly and run [`migrate:fresh`](#rebuilding-the-database) to rebuild your local database from scratch.
+-->
+> [!NOTE]
+> アプリケーションの公開前（または新しいマイグレーションのデプロイ前）のローカル開発中は、テーブルの既存のマイグレーションを直接変更し、[`migrate:fresh`](#rebuilding-the-database) を実行してローカルデータベースを最初から再構築できます。
 
 <a name="running-a-migration-without-a-transaction"></a>
 <!-- ### Running a migration without a transaction -->
@@ -156,8 +169,8 @@ pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
 }
 ```
 
-<!-- Each statement commits immediately, and Laravel records the migration once `migrate` returns `Ok(())`. If a non-transactional migration fails partway through, statements that already ran remain applied and the next `migrate` run will execute the file from the top, so write these migrations to be idempotent (such as using `IF EXISTS` above). -->
-各文は直ちにコミットされ、`migrate` が `Ok(())` を返すと Laravel がマイグレーションを記録します。トランザクションを使わないマイグレーションが途中で失敗した場合、実行済みの変更は残り、次の `migrate` はファイルの先頭から実行します。そのため、上の `IF EXISTS` のように冪等性を持たせてください。
+<!-- Each statement commits immediately, and Laravel records the migration once `migrate` returns `Ok(())`. If a non-transactional migration fails partway through, statements that already ran remain applied and the next `migrate` run will execute the file from the top, so write these migrations to be idempotent (using `IF EXISTS` above, for example). -->
+各ステートメントは即座にコミットされ、`migrate` が `Ok(())` を返すと、Laravel はマイグレーションを記録します。トランザクションを使用しないマイグレーションが途中で失敗すると、実行済みのステートメントは適用されたままになり、次回の `migrate` の実行時にはファイルの先頭から実行されます。そのため、これらのマイグレーションは冪等になるように記述してください（たとえば、上記の `IF EXISTS` を使用します）。
 
 <a name="supporting-several-databases"></a>
 <!-- ### Supporting several databases -->
@@ -227,11 +240,11 @@ Migration                                  Batch  Status
 2026_10_28_101500_create_comments_table           pending
 ```
 
-<!-- `pending, out of order` indicates a pending migration with an earlier timestamp than one that has already run (such as a migration merged from another branch); `migrate` will still execute it. `ran, not registered` indicates a migration recorded in the database that is no longer present in your application, usually because its file was renamed or deleted. -->
-`pending, out of order` は、別ブランチからマージした場合など、実行済みのものより古いタイムスタンプを持つ未実行のマイグレーションを示します。`migrate` はこれも実行します。`ran, not registered` はデータベースに記録がある一方、アプリケーション内には存在しないマイグレーションを示し、通常はファイルの名前変更や削除が原因です。
+<!-- `pending, out of order` indicates a pending migration with an earlier timestamp than one that has already run (like a migration merged from another branch); `migrate` will still execute it. `ran, not registered` indicates a migration recorded in the database that is no longer present in your application, usually because its file was renamed or deleted. -->
+`pending, out of order` は、実行済みのマイグレーションよりも古いタイムスタンプを持つ未実行のマイグレーション（別のブランチからマージされたマイグレーションなど）を示します。`migrate` はそれも実行します。`ran, not registered` は、データベースに記録されているものの、アプリケーションには存在しなくなったマイグレーションを示します。通常は、ファイルの名前が変更されたか、削除されたことが原因です。
 
-<!-- After you [squash your migrations](#squashing-migrations), the migrations in the schema dump no longer have files. `migrate:status` leaves them out of the list and counts them on one line below it instead, such as `42 migrations are squashed into the schema dump.` -->
-[squash your migrations](#squashing-migrations) を行うと、スキーマダンプに含まれたマイグレーションにはファイルがなくなります。`migrate:status` はそれらを一覧から除外し、その下に `42 migrations are squashed into the schema dump.` のような1行で件数を示します。
+<!-- After you [squash your migrations](#squashing-migrations), the migrations in the schema dump no longer have files. `migrate:status` leaves them out of the list and counts them on one line below it instead, like `42 migrations are squashed into the schema dump.` -->
+[squash your migrations](#squashing-migrations)すると、スキーマダンプに含まれるマイグレーションのファイルはなくなります。`migrate:status` はそれらを一覧から除外し、代わりに一覧の下の1行に、`42 migrations are squashed into the schema dump.` のように件数を表示します。
 
 <a name="rebuilding-the-database"></a>
 <!-- ### Rebuilding the database -->
@@ -244,11 +257,11 @@ Migration                                  Batch  Status
 laravel migrate:fresh
 ```
 
-<!-- `migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (such as `citext`) and their objects intact. -->
-`migrate:fresh` は Laravel のマイグレーション以外で作成したテーブルもすべて削除するため、別のアプリケーションと共有するデータベースでは実行を避けてください。PostgreSQL では検索パス上のスキーマにある関数、プロシージャ、列挙型を含むカスタム型、ドメイン、シーケンスも削除しますが、`citext` などのインストール済み拡張とそのオブジェクトは維持します。
+<!-- `migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact. -->
+`migrate:fresh` は、Laravel のマイグレーション以外で作成されたテーブルも含め、データベース内のすべてのテーブルを削除するため、別のアプリケーションと共有しているデータベースに対して実行することは避けてください。PostgreSQL では、インストール済みの拡張機能（`citext` など）とそのオブジェクトはそのまま残し、検索パス上のスキーマにある関数、プロシージャ、カスタム型（列挙型を含む）、ドメイン、シーケンスも削除します。
 
 <!-- To seed the database immediately after rebuilding it, pass `--seed` to run your [default seeder](seeding.md), or pass `--seeder=posts` to run a specific seeder: -->
-再構築直後にデータを投入するには、`--seed` で [default seeder](seeding.md) を実行するか、`--seeder=posts` で特定のシーダーを実行します。
+データベースを再構築した直後にシードを投入するには、`--seed` を渡して [default seeder](seeding.md) を実行するか、`--seeder=posts` を渡して特定のシーダーを実行してください。
 
 ```shell
 laravel migrate:fresh --seed
@@ -269,8 +282,8 @@ laravel migrate --database reporting
 <!-- ### Running migrations in production -->
 ### Running migrations in production
 
-<!-- Because migrations can alter or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or unset. Pass `--force` to run without prompting, such as in a deployment script (on a server, invoke your compiled binary directly rather than `laravel`): -->
-マイグレーションは本番データを変更、削除できるため、`APP_ENV` が `production` または未設定の場合、`migrate` と `migrate:fresh` は確認を求めます。デプロイスクリプトなどで確認なしに実行するには `--force` を渡します。サーバーでは `laravel` ではなくコンパイル済みのバイナリを直接呼び出してください。
+<!-- Because migrations can alter or drop production data, `migrate` and `migrate:fresh` ask for confirmation whenever `APP_ENV` is `production` or unset. Pass `--force` to run without prompting, for example in a deployment script (on a server, invoke your compiled binary directly rather than `laravel`): -->
+マイグレーションは本番環境のデータを変更または削除する可能性があるため、`migrate` と `migrate:fresh` は、`APP_ENV` が `production` または未設定の場合、必ず確認を求めます。デプロイスクリプトなどで確認なしに実行するには、`--force` を渡してください（サーバー上では、`laravel` ではなくコンパイル済みバイナリを直接呼び出してください）。
 
 ```shell
 ./app migrate --force
@@ -279,29 +292,35 @@ laravel migrate --database reporting
 <!-- When deploying across multiple servers, run `migrate` from a single server or deployment step. Because `migrate` does not acquire a distributed lock, running it concurrently from multiple instances can cause two servers to execute the same migration at once. -->
 複数サーバーへデプロイするときは、1台のサーバーまたは1つのデプロイステップから `migrate` を実行します。`migrate` は分散ロックを取得しないため、複数インスタンスで並行実行すると、2台のサーバーが同じマイグレーションを同時に実行する可能性があります。
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud) ではデプロイコマンドが各デプロイで自動的に1回実行されるため、自分で調整する必要はありません。
+> When deploying on [Laravel Cloud](https://laravel.com/cloud), deployment commands automatically run once per deployment, so you do not need to coordinate this yourself.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud) にデプロイする場合、デプロイコマンドはデプロイごとに自動的に一度だけ実行されるため、自分で調整する必要はありません。
 
 <a name="registering-migrations"></a>
 <!-- ## Registering migrations -->
 ## Registering migrations
 
 <!-- New applications register their `database/migrations` directory in `src/app.rs`, so every migration you add there runs automatically: -->
-新しいアプリケーションは `src/app.rs` で `database/migrations` ディレクトリを登録するため、そこに追加するマイグレーションはすべて自動的に実行されます。
+新しいアプリケーションでは、`src/app.rs` に `database/migrations` ディレクトリが登録されているため、そこに追加したすべてのマイグレーションが自動的に実行されます。
 
 ```rust
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         // ...
 }
 ```
 
-<!-- The `migrations!` macro reads that directory at compile time and embeds every `.rs` file directly inside it. Subdirectories are not scanned, so keep all migration files directly inside `database/migrations`. -->
-`migrations!` マクロはコンパイル時にそのディレクトリを読み取り、直下のすべての `.rs` ファイルを組み込みます。サブディレクトリは検索しないため、すべてのファイルを `database/migrations` の直下に置いてください。
+<!-- The `migrations!` macro reads that directory at compile time, embeds every `.rs` file directly inside it, and defines the `migrations` function that returns them. Subdirectories are not scanned, so keep all migration files directly inside `database/migrations`. -->
+`migrations!` マクロはコンパイル時にそのディレクトリを読み取り、直下にあるすべての `.rs` ファイルを埋め込み、それらを返す `migrations` 関数を定義します。サブディレクトリは走査されないため、すべてのマイグレーションファイルを `database/migrations` の直下に配置してください。
 
 <a name="rebuilding-after-adding-a-migration"></a>
 <!-- ### Rebuilding after adding a migration -->
@@ -325,18 +344,23 @@ fn main() {
 ### Package migrations
 
 <!-- Packages can ship their own migrations and register them in their [service provider's](packages.md#service-providers) `register` method. Laravel runs package migrations alongside your application's migrations in filename order: -->
-パッケージは独自のマイグレーションを配布し、[service provider's](packages.md#service-providers) `register` メソッドで登録できます。Laravel はパッケージとアプリケーションのマイグレーションを合わせてファイル名順に実行します。
+パッケージは独自のマイグレーションを同梱し、[service provider's](packages.md#service-providers) の `register` メソッドで登録できます。Laravel は、パッケージのマイグレーションをアプリケーションのマイグレーションとともにファイル名順で実行します。
 
 ```rust
 use laravel::container::Registrar;
+use laravel::foundation::ServiceProvider;
 
-fn register(&self, app: &mut Registrar) {
-    app.migrations().add(laravel::db::migrations!("database/migrations"));
+laravel::db::migrations!(fn migrations = "database/migrations");
+
+impl ServiceProvider for InspireServiceProvider {
+    fn register(&self, app: &mut Registrar) {
+        app.migrations().add(migrations());
+    }
 }
 ```
 
 <!-- The path is relative to the package's `Cargo.toml`, and the package needs a `build.rs` watching `database/migrations`, as covered in the [package development guide](packages.md#migrations). -->
-パスはパッケージの `Cargo.toml` を基準とします。また、[package development guide](packages.md#migrations) で説明しているとおり、パッケージには `database/migrations` を監視する `build.rs` が必要です。
+パスはパッケージの `Cargo.toml` からの相対パスです。また、[package development guide](packages.md#migrations) で説明されているように、パッケージには `database/migrations` を監視する `build.rs` が必要です。
 
 <a name="squashing-migrations"></a>
 <!-- ## Squashing migrations -->
@@ -366,13 +390,15 @@ laravel migrate:fresh --schema-path=database/schema/archive-schema.sql
 ```
 
 <!-- New applications embed `database/schema` into the compiled binary alongside your migrations so a server running only your binary can still build a new database after pruning. Both directories are registered in `src/app.rs` and watched in `build.rs`: -->
-新しいアプリケーションは、マイグレーションとともに `database/schema` もバイナリへ組み込むため、ファイル整理後でもバイナリだけで新しいデータベースを構築できます。両ディレクトリは `src/app.rs` に登録し、`build.rs` で監視します。
+新しいアプリケーションでは、マイグレーションとともに `database/schema` がコンパイル済みバイナリに埋め込まれるため、バイナリのみを実行するサーバーでも、プルーニング後に新しいデータベースを構築できます。両方のディレクトリは `src/app.rs` に登録され、`build.rs` で監視されます。
 
 ```rust
 // src/app.rs
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
-        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         // ...
 }
@@ -385,7 +411,7 @@ fn main() {
 ```
 
 <!-- If no embedded schema file exists for a connection, Laravel reads `database/schema/<connection>-schema.sql` from disk instead. -->
-接続に対応する埋め込みスキーマがない場合は、ディスクの `database/schema/<connection>-schema.sql` を読み込みます。
+接続に対応する埋め込みスキーマファイルが存在しない場合、Laravel は代わりにディスクから `database/schema/<connection>-schema.sql` を読み取ります。
 
 <!-- If your application's tests use a different database connection than local development, dump a schema file for that connection too so your tests can build their database from it: -->
 テストでローカル開発とは異なる接続を使う場合は、その接続用のスキーマもダンプし、テストのデータベース構築に使えるようにします。
@@ -398,8 +424,12 @@ laravel schema:dump --database=testing --prune
 <!-- You should commit your schema files to source control so other developers on your team can quickly create your application's initial database structure. -->
 チームのほかの開発者が初期データベース構造を素早く作成できるよう、スキーマファイルをソース管理にコミットしてください。
 
+<!--
 > [!WARNING]
-> マイグレーションの集約は PostgreSQL、MySQL、MariaDB、SQLite に対応し、`pg_dump` と `psql`、`mysqldump` と `mysql`、または `sqlite3` というデータベースのコマンドラインクライアントを使います。CI や本番サーバーを含め、スキーマの出力や読み込みを行うすべてのマシンにクライアントをインストールしてください。インメモリ SQLite のテストデータベースはクライアントなしでファイルを直接読み込みます。
+> Migration squashing supports PostgreSQL, MySQL, MariaDB, and SQLite, and uses the database's command-line client (`pg_dump` and `psql`, `mysqldump` and `mysql`, or `sqlite3`). Install the client on any machine that dumps or loads a schema, including CI and production servers. In-memory SQLite test databases load the schema file directly without the client.
+-->
+> [!WARNING]
+> マイグレーションのスカッシュは PostgreSQL、MySQL、MariaDB、SQLite をサポートしており、データベースのコマンドラインクライアント（`pg_dump` と `psql`、`mysqldump` と `mysql`、または `sqlite3`）を使用します。CI サーバーや本番サーバーを含め、スキーマをダンプまたは読み込むすべてのマシンにクライアントをインストールしてください。インメモリの SQLite テストデータベースは、クライアントを使用せずにスキーマファイルを直接読み込みます。
 
 <a name="testing"></a>
 <!-- ## Testing -->

@@ -70,13 +70,22 @@ func Show(r *web.Request) *web.Response {
 <!-- The `CACHE_STORE` environment variable selects the default store that the `cache` package's functions use. Laravel includes several built-in stores: -->
 `CACHE_STORE` 環境変数は、`cache` パッケージの関数が使用するデフォルトのストアを選択します。Laravel には、いくつかの組み込みストアがあります。
 
-| ストア | 値の保存先 |
+<!--
+| Store | Keeps values |
 | --- | --- |
-| `memory` | 各プロセスの実行中、そのプロセスのメモリに保存します。`CACHE_STORE` が設定されていない場合、Laravel はこのストアを使います。 |
-| `database` | [the database store](#the-database-store) で説明する、共有の [database](database.md) テーブルに保存します。 |
-| `redis` | [the Redis store](#the-redis-store) で説明する、共有の [Redis](redis.md) サーバーに保存します。 |
-| `failover` | [the failover store](#the-failover-store) で説明するように、複数のストアのうち最初に動作するストアに保存します。 |
-| `discard` | どこにも保存しません。すべての読み取りがキャッシュミスになり、キャッシュを無効にします。 |
+| `memory` | In each process's memory, for as long as the process runs. Laravel uses it when `CACHE_STORE` isn't set. |
+| `database` | In a shared [database](database.md) table, as [the database store](#the-database-store) describes. |
+| `redis` | On a shared [Redis](redis.md) server, as [the Redis store](#the-redis-store) describes. |
+| `failover` | In the first of several stores that works, as [the failover store](#the-failover-store) describes. |
+| `discard` | Nowhere. Every read misses, which turns caching off. |
+-->
+| ストア | 値の保持先 |
+| --- | --- |
+| `memory` | 各プロセスのメモリ内に、プロセスが実行されている間保持されます。Laravel は、`CACHE_STORE` が設定されていない場合にこれを使用します。 |
+| `database` | [the database store](#the-database-store)で説明されているように、共有の[database](database.md)テーブル内。 |
+| `redis` | [the Redis store](#the-redis-store) に記載されているように、共有の [Redis](redis.md) サーバー上。 |
+| `failover` | [the failover store](#the-failover-store) で説明されているように、複数のストアのうち最初に動作するストアに保持します。 |
+| `discard` | どこにも保持しません。すべての読み取りがキャッシュミスとなり、キャッシュが無効になります。 |
 
 <!-- New applications use the `database` store, so every process and server shares cached values, [locks](#atomic-locks), and [rate limits](rate-limiting.md): -->
 新しいアプリケーションは `database` ストアを使うため、すべてのプロセスとサーバーがキャッシュされた値、[locks](#atomic-locks)、[rate limits](rate-limiting.md) を共有します。
@@ -86,10 +95,10 @@ CACHE_STORE=database
 ```
 
 <!-- The `memory` store works well while your application runs on a single server and doesn't need its cache to survive a restart. -->
-`memory` ストアは、アプリケーションが単一のサーバーで動作し、再起動後にキャッシュを保持する必要がない場合に適しています。
+`memory` ストアは、アプリケーションを単一のサーバーで実行し、再起動後もキャッシュを保持する必要がない場合に適しています。
 
-<!-- Laravel puts `CACHE_PREFIX` in front of every cache key, so applications that share a store don't read each other's values. The prefix defaults to one built from your application's name, such as `laravel_cache_`. -->
-Laravel はすべてのキャッシュキーの先頭に `CACHE_PREFIX` を付け、ストアを共有するアプリケーションが互いの値を読み取らないようにします。デフォルトのプレフィックスは、`laravel_cache_` のようにアプリケーション名から生成します。
+<!-- Laravel puts `CACHE_PREFIX` in front of every cache key, so applications that share a store don't read each other's values. The prefix defaults to one built from your application's name (like `laravel_cache_`). -->
+Laravel はすべてのキャッシュキーの先頭に `CACHE_PREFIX` を付けるため、ストアを共有するアプリケーションが互いの値を読み取ることはありません。プレフィックスのデフォルト値は、アプリケーション名から生成されます（`laravel_cache_` など）。
 
 <a name="the-database-store"></a>
 <!-- ### The database store -->
@@ -123,8 +132,12 @@ laravel cache:prune
 laravel cache:prune database
 ```
 
+<!--
 > [!NOTE]
-> ストアのデータベース上の [database transaction](database.md#transactions) 内では、キャッシュへの書き込みもトランザクションに参加し、トランザクションが失敗するとロールバックされます。キャッシュへの書き込みをトランザクションから独立させるには、`DB_CACHE_CONNECTION` で別のデータベースにキャッシュを保存してください。[Locks](#atomic-locks) はトランザクションに参加しないため、取得したロックはすぐに他のリクエストからも見え、ロールバックしても解放されません。同時に 1 つの書き込みしか許可しない SQLite では、ロックもトランザクションに参加します。トランザクション外でロックを取得すると、トランザクションの終了を待つことになるためです。
+> Inside a [database transaction](database.md#transactions) on the store's database, cache writes join the transaction and roll back if the transaction fails. To keep cache writes independent of your transactions, keep the cache on another database with `DB_CACHE_CONNECTION`. [Locks](#atomic-locks) don't join your transactions, so other requests see a lock as soon as you take it, and a rollback doesn't release it. On SQLite, which allows only one write at a time, locks do join the transaction, because a lock taken outside would wait for the transaction to end.
+-->
+> [!NOTE]
+> ストアのデータベース上の [database transaction](database.md#transactions) 内では、キャッシュへの書き込みはトランザクションに参加し、トランザクションが失敗するとロールバックされます。キャッシュへの書き込みをトランザクションから独立させるには、`DB_CACHE_CONNECTION` を使ってキャッシュを別のデータベースに保存してください。[Locks](#atomic-locks) はトランザクションに参加しないため、ロックを取得するとすぐに他のリクエストからもそのロックが見えるようになり、ロールバックしても解放されません。同時に 1 つの書き込みしか許可しない SQLite では、ロックはトランザクションに参加します。トランザクションの外でロックを取得しようとすると、トランザクションが終了するまで待機することになるためです。
 
 <a name="the-redis-store"></a>
 <!-- ### The Redis store -->
@@ -140,8 +153,12 @@ CACHE_STORE=redis
 <!-- If you'd like to send values or locks to other Redis connections, name them in `REDIS_CACHE_CONNECTION` and `REDIS_CACHE_LOCK_CONNECTION`. Redis expires keys on its own, so no pruning is needed. -->
 値やロックを別の Redis 接続に送るには、`REDIS_CACHE_CONNECTION` と `REDIS_CACHE_LOCK_CONNECTION` に接続名を指定してください。Redis が自動的にキーを期限切れにするため、整理は不要です。
 
+<!--
 > [!WARNING]
-> `redis` ストアをフラッシュすると、プレフィックスに関係なく、`cache` 接続の Redis データベース内のすべてのキーが削除されます。デフォルト設定と同様に、`cache` 接続には専用の Redis データベースを使い、独自の Redis キーは別のデータベースに保存してください。
+> Flushing the `redis` store deletes every key in the `cache` connection's Redis database, whatever its prefix. Keep the `cache` connection on a Redis database of its own, as the default configuration does, and keep your own Redis keys in another database.
+-->
+> [!WARNING]
+> `redis` ストアをフラッシュすると、プレフィックスに関係なく、`cache` 接続の Redis データベース内のすべてのキーが削除されます。デフォルト設定と同様に、`cache` 接続には専用の Redis データベースを使用し、独自の Redis キーは別のデータベースに保存してください。
 
 <a name="the-failover-store"></a>
 <!-- ### The failover store -->
@@ -162,13 +179,13 @@ CACHE_FAILOVER_STORES=redis,database
 <!-- ### Using several stores -->
 ### Using several stores
 
-<!-- Most applications only need the store that `CACHE_STORE` selects. Sometimes you'll want a second store as well, such as keeping reports in the database while everything else is in Redis. Pass the store's name to `cache.Named`, which returns a `*cache.Cache` with a method for each function on this page: -->
-ほとんどのアプリケーションでは、`CACHE_STORE` が選択するストアだけで十分です。ただし、他のデータを Redis に保存しながらレポートをデータベースに保存する場合など、2 つ目のストアが必要になることもあります。`cache.Named` にストア名を渡してください。このページの各関数に対応するメソッドを持つ `*cache.Cache` を返します。
+<!-- Most applications only need the store that `CACHE_STORE` selects. Sometimes you'll want a second store as well, for example keeping reports in the database while everything else is in Redis. Pass the store's name to `cache.Use`, which returns a `*cache.Cache` with a method for each function on this page: -->
+ほとんどのアプリケーションでは、`CACHE_STORE` が選択するストアだけで十分です。ただし、レポートをデータベースに保存し、それ以外をすべて Redis に保存する場合など、2 つ目のストアも使いたいことがあります。`cache.Use` にストア名を渡すと、このページの各関数に対応するメソッドを持つ `*cache.Cache` が返されます。
 
 ```go
-reports := cache.Named(r, "database")
+reports := cache.Use("database")
 
-total, err := reports.Remember[int](
+total, err := reports.Remember(
 	r,
 	"reports:total",
 	time.Hour,
@@ -178,18 +195,18 @@ total, err := reports.Remember[int](
 )
 ```
 
-<!-- `cache.Named` takes the name of any store in the [table of stores](#configuration), a [store of your own](#cache-stores-of-your-own), or a store that a [package](packages.md) added. Naming a store that doesn't exist, or the `database` store in an application without a database, panics with a message that says what to fix. -->
-`cache.Named` は、[table of stores](#configuration) にあるストア、[store of your own](#cache-stores-of-your-own)、または [package](packages.md) が追加したストアの名前を受け取ります。存在しないストアを指定した場合や、データベースのないアプリケーションで `database` ストアを指定した場合は、修正すべき内容を示すメッセージとともにパニックが発生します。
+<!-- `cache.Use` takes the name of any store in the [table of stores](#configuration), a [store of your own](#cache-stores-of-your-own), or a store that a [package](packages.md) added. Naming a store that doesn't exist, or the `database` store in an application without a database, panics when you call a method on it with a message that says what to fix. -->
+`cache.Use` は、[table of stores](#configuration) 内の任意のストアの名前、[store of your own](#cache-stores-of-your-own)、または [package](packages.md) が追加したストアを受け取ります。存在しないストアを指定した場合や、データベースのないアプリケーションで `database` ストアを指定した場合は、そのメソッドを呼び出したときに、修正すべき内容を示すメッセージとともにパニックが発生します。
 
 <a name="using-the-cache"></a>
 <!-- ## Using the cache -->
 ## Using the cache
 
-<!-- The `cache` package's functions, such as `Get` and `Remember`, take a `context.Context` first and use the cache of the application that the context carries. In a handler, pass the request, `r`. A [queued job](queues.md), an [event listener](events.md), or a [console command](console.md) passes the `ctx` it receives, so the same caching code works in each of them. -->
-`Get` や `Remember` などの `cache` パッケージの関数は、最初に `context.Context` を受け取り、そのコンテキストが保持するアプリケーションのキャッシュを使います。ハンドラではリクエストの `r` を渡してください。[queued job](queues.md)、[event listener](events.md)、[console command](console.md) は受け取った `ctx` を渡すため、同じキャッシュ処理のコードがそれぞれで動作します。
+<!-- The `cache` package's functions (`Get`, `Remember`, and the rest) take a `context.Context` first and use the cache of the application that the context carries. In a handler, pass the request, `r`. A [queued job](queues.md), an [event listener](events.md), or a [console command](console.md) passes the `ctx` it receives, so the same caching code works in each of them. -->
+`cache` パッケージの関数（`Get`、`Remember` など）は、最初の引数として `context.Context` を受け取り、そのコンテキストが保持するアプリケーションのキャッシュを使用します。ハンドラーでは、リクエスト `r` を渡してください。[queued job](queues.md)、[event listener](events.md)、[console command](console.md) では、受け取った `ctx` を渡すため、同じキャッシュ用コードがいずれでも動作します。
 
 <!-- If you'd like to use the cache in a goroutine that outlives the request, start the goroutine with [`r.Background`](context.md#background-work) and use the context it gives your function, rather than starting a goroutine of your own with `go`. -->
-リクエストの終了後も動作する goroutine でキャッシュを使うには、`go` で独自に goroutine を開始する代わりに、[`r.Background`](context.md#background-work) で開始し、関数に渡されるコンテキストを使ってください。
+リクエストの終了後も動作し続ける goroutine でキャッシュを使用したい場合は、`go` で独自に goroutine を起動する代わりに、[`r.Background`](context.md#background-work) で goroutine を起動し、関数に渡されるコンテキストを使用してください。
 
 <a name="retrieving-items"></a>
 <!-- ### Retrieving items -->
@@ -347,6 +364,10 @@ laravel cache:clear database
 <!-- Each running process keeps a `memory` store of its own, so `cache:clear` can't clear the `memory` store of a running web server. Restart the server to clear a `memory` store instead. -->
 実行中の各プロセスは独自の `memory` ストアを保持するため、`cache:clear` では実行中のウェブサーバーの `memory` ストアを消去できません。`memory` ストアを消去するには、サーバーを再起動してください。
 
+<!--
+> [!WARNING]
+> Flushing ignores `CACHE_PREFIX`. Flushing a `database` store empties the entire cache table, including values written by other applications that share that table.
+-->
 > [!WARNING]
 > フラッシュは `CACHE_PREFIX` を無視します。`database` ストアをフラッシュすると、そのテーブルを共有する他のアプリケーションが書き込んだ値も含め、キャッシュテーブル全体が空になります。
 
@@ -354,32 +375,32 @@ laravel cache:clear database
 <!-- ### Memoizing reads -->
 ### Memoizing reads
 
-<!-- When a single request reads the same cache key several times, such as a settings value that a middleware, the layout, and the handler each need, `cache.Memo` avoids the extra round trips to the store. It returns the default store with a memo, which keeps each value it reads in memory for the rest of the current request: -->
-ミドルウェア、レイアウト、ハンドラがそれぞれ必要とする設定値など、1 つのリクエストで同じキャッシュキーを何度も読み取る場合、`cache.Memo` はストアへの追加の往復をなくします。メモを付けたデフォルトのストアを返し、読み取った各値を現在のリクエストの終了までメモリに保持します。
+<!-- When a single request reads the same cache key several times (a settings value that a middleware, the layout, and the handler each need, for example), `cache.Memo` avoids the extra round trips to the store. It returns the default store with a memo, which keeps each value it reads in memory for the rest of the current request: -->
+1 つのリクエストで同じキャッシュキーを何度も読み取る場合（たとえば、ミドルウェア、レイアウト、ハンドラーのそれぞれが必要とする設定値）、`cache.Memo` を使うとストアとの余分な往復を避けられます。これはメモ付きのデフォルトストアを返し、読み取った各値を現在のリクエストが終了するまでメモリに保持します:
 
 ```go
-settings := cache.Memo(r)
+settings := cache.Memo()
 
 theme, ok, err := settings.Get[string](r, "settings:theme") // Reads the store...
 theme, ok, err = settings.Get[string](r, "settings:theme")  // Served from memory...
 ```
 
-<!-- Every `cache.Memo(r)` in one request shares the same memo, so a middleware and a handler read the store once between them. To memoize another store, call `Memo` on it, as in `cache.Named(r, "database").Memo()`. Writing or forgetting a key clears its memoized value, so the request always sees its own writes. -->
-1 つのリクエスト内のすべての `cache.Memo(r)` は同じメモを共有するため、ミドルウェアとハンドラを合わせてストアを 1 回だけ読み取ります。別のストアをメモ化するには、`cache.Named(r, "database").Memo()` のように、そのストアの `Memo` を呼び出してください。キーに書き込むか削除するとメモ化した値も消去されるため、リクエストは常に自身が書き込んだ値を読み取ります。
+<!-- Every `cache.Memo()` in one request shares the same memo, so a middleware and a handler read the store once between them. To memoize another store, call `Memo` on it: `cache.Use("database").Memo()`. Writing or forgetting a key clears its memoized value, so the request always sees its own writes. -->
+1 つのリクエスト内のすべての `cache.Memo()` は同じメモを共有するため、ミドルウェアとハンドラーを合わせてもストアの読み取りは 1 回だけです。別のストアをメモ化するには、そのストアで `Memo` を呼び出します: `cache.Use("database").Memo()`。キーへの書き込みやキーの削除を行うと、メモ化された値がクリアされるため、リクエストは常に自身の書き込みを参照できます。
 
 <a name="atomic-locks"></a>
 <!-- ## Atomic locks -->
 ## Atomic locks
 
-<!-- Atomic locks let you coordinate work so only one process runs a critical section at a time, such as generating an expensive report that several users request at once. Locks on the `database` and `redis` stores are shared by every process and server. Locks on the `memory` store only coordinate within a single process, and the `discard` store doesn't enforce locks. -->
-アトミックロックで処理を調整すると、複数のユーザーが同時に要求する高コストなレポート生成などのクリティカルセクションを、一度に 1 つのプロセスだけが実行できます。`database` と `redis` ストアのロックは、すべてのプロセスとサーバーで共有します。`memory` ストアのロックは単一プロセス内だけで調整し、`discard` ストアはロックを強制しません。
+<!-- Atomic locks let you coordinate work so only one process runs a critical section at a time, like generating an expensive report that several users request at once. Locks on the `database` and `redis` stores are shared by every process and server. Locks on the `memory` store only coordinate within a single process, and the `discard` store doesn't enforce locks. -->
+アトミックロックを使うと、複数のユーザーが同時に要求する高コストなレポートの生成などで、一度に 1 つのプロセスだけがクリティカルセクションを実行するよう処理を調整できます。`database` ストアと `redis` ストアのロックは、すべてのプロセスとサーバーで共有されます。`memory` ストアのロックは単一のプロセス内でのみ調整を行い、`discard` ストアはロックを強制しません。
 
 <a name="managing-locks"></a>
 <!-- ### Managing locks -->
 ### Managing locks
 
 <!-- Call `cache.Lock` with a lock name and the longest time to hold the lock. `Run` tries to acquire the lock, runs your function if it succeeds, and releases the lock automatically when the function returns or panics. In this example, a request that arrives while the report is being generated gets a message instead of generating the report a second time: -->
-ロック名とロックを保持する最大時間を指定して、`cache.Lock` を呼び出してください。`Run` はロックの取得を試み、成功すると関数を実行し、関数が戻るかパニックが発生すると自動的にロックを解放します。次の例では、レポートの生成中に到着したリクエストは、レポートを再度生成せずにメッセージを受け取ります。
+ロック名とロックを保持する最長時間を指定して `cache.Lock` を呼び出します。`Run` はロックの取得を試み、成功すると指定した関数を実行し、その関数が戻るかパニックを起こすとロックを自動的に解放します。この例では、レポートの生成中に届いたリクエストには、レポートを再度生成する代わりにメッセージを返します:
 
 ```go
 package reports
@@ -393,7 +414,7 @@ import (
 )
 
 func Generate(r *web.Request) *web.Response {
-	lock := cache.Lock(r, "reports", 10*time.Second)
+	lock := cache.Lock("reports", 10*time.Second)
 
 	acquired, err := lock.Run(r, func(ctx context.Context) error {
 		// Generate the report...
@@ -411,10 +432,10 @@ func Generate(r *web.Request) *web.Response {
 ```
 
 <!-- If the lock is unavailable, you may wait for it with `BlockRun`, passing how long to wait and the function to run. If the lock can't be taken before the time runs out, `BlockRun` returns a `*cache.LockTimeoutError`, which Laravel renders as a `423 Locked` response when you pass it to `web.Fail`: -->
-ロックを取得できない場合は、`BlockRun` に待ち時間と実行する関数を渡して待機できます。制限時間内にロックを取得できないと、`BlockRun` は `*cache.LockTimeoutError` を返します。これを `web.Fail` に渡すと、Laravel は `423 Locked` レスポンスとしてレンダリングします。
+ロックが利用できない場合は、待機時間と実行する関数を渡して `BlockRun` で待機できます。時間切れになるまでにロックを取得できない場合、`BlockRun` は `*cache.LockTimeoutError` を返します。これを `web.Fail` に渡すと、Laravel は `423 Locked` レスポンスとしてレンダリングします:
 
 ```go
-lock := cache.Lock(r, "reports", 10*time.Second)
+lock := cache.Lock("reports", 10*time.Second)
 err := lock.BlockRun(r, 5*time.Second, func(ctx context.Context) error {
 	// Lock acquired after waiting up to 5 seconds...
 	return nil
@@ -425,10 +446,10 @@ if err != nil {
 ```
 
 <!-- To manage acquisition and release yourself, such as when [refreshing a lock](#refreshing-locks) or releasing it in another process, call `Acquire` or `Block` paired with `defer lock.Release(r)`. -->
-[refreshing a lock](#refreshing-locks) を行う場合や別のプロセスで解放する場合など、取得と解放を自分で管理するには、`Acquire` または `Block` を `defer lock.Release(r)` と組み合わせて呼び出してください。
+[refreshing a lock](#refreshing-locks) 場合や別のプロセスでロックを解放する場合など、取得と解放を自分で管理するには、`Acquire` または `Block` を `defer lock.Release(r)` と組み合わせて呼び出します。
 
-<!-- To handle a timeout yourself, such as to ask the user to try again later, check the error with `errors.AsType`: -->
-ユーザーに後で再試行するよう求める場合など、タイムアウトを自分で処理するには、`errors.AsType` でエラーを確認してください。
+<!-- To handle a timeout yourself (to ask the user to try again later, for example), check the error with `errors.AsType`: -->
+タイムアウトを自分で処理するには（たとえば、後でもう一度試すようユーザーに案内する場合）、`errors.AsType` でエラーを確認します:
 
 ```go
 if _, ok := errors.AsType[*cache.LockTimeoutError](err); ok {
@@ -439,15 +460,19 @@ if _, ok := errors.AsType[*cache.LockTimeoutError](err); ok {
 <!-- When protecting a [database transaction](database.md#transactions) with a lock, take the lock before you start the transaction, so the lock is released only after the transaction commits. -->
 ロックで [database transaction](database.md#transactions) を保護する場合は、トランザクションを開始する前にロックを取得し、トランザクションのコミット後にだけロックが解放されるようにしてください。
 
+<!--
 > [!WARNING]
-> `Acquire` または `Block` で手動でロックを取得する場合は、取得したすべてのロックを `Release` で解放してください。あるいは、自動的に解放する `Run` と `BlockRun` を優先してください。解放しないロックは有効期間が切れるまで保持されるため、保護する処理よりも長い期間を選ぶか、処理の進行に合わせてロックを [refresh](#refreshing-locks) してください。
+> When acquiring a lock manually with `Acquire` or `Block`, release every lock you take with `Release` (or prefer `Run` and `BlockRun`, which release automatically). A lock you don't release stays held until its time runs out, so choose a time longer than the work the lock protects, or [refresh](#refreshing-locks) the lock as the work progresses.
+-->
+> [!WARNING]
+> `Acquire` または `Block` で手動でロックを取得する場合は、取得したすべてのロックを `Release` で解放してください（または、自動的に解放する `Run` と `BlockRun` を優先して使用してください）。解放しないロックは有効期間が切れるまで保持されるため、ロックで保護する処理よりも長い時間を選ぶか、処理の進行に合わせてロックを [refresh](#refreshing-locks) してください。
 
 <a name="managing-locks-across-processes"></a>
 <!-- ### Managing locks across processes -->
 ### Managing locks across processes
 
-<!-- Sometimes you need to take a lock in one process and release it in another, such as taking a lock in a handler and releasing it when a [queued job](queues.md) completes. `Owner` returns the token that identifies the lock's holder, so pass that token to the job: -->
-ハンドラでロックを取得し、[queued job](queues.md) の完了時に解放する場合など、あるプロセスで取得したロックを別のプロセスで解放する必要があることがあります。`Owner` はロックの所有者を識別するトークンを返すため、そのトークンをジョブに渡してください。
+<!-- Sometimes you need to take a lock in one process and release it in another, like taking a lock in a handler and releasing it when a [queued job](queues.md) completes. `Owner` returns the token that identifies the lock's holder, so pass that token to the job: -->
+ハンドラーでロックを取得し、[queued job](queues.md) が完了したときに解放する場合のように、あるプロセスでロックを取得し、別のプロセスで解放する必要があることもあります。`Owner` はロックの保持者を識別するトークンを返すので、そのトークンをジョブに渡してください。
 
 ```go
 package podcasts
@@ -468,7 +493,7 @@ func Process(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	lock := cache.Lock(r, "processing", 2*time.Minute)
+	lock := cache.Lock("processing", 2*time.Minute)
 
 	acquired, err := lock.Acquire(r)
 	if err != nil {
@@ -487,7 +512,7 @@ func Process(r *web.Request) *web.Response {
 ```
 
 <!-- Inside the job, restore the lock with `cache.RestoreLock` and the owner token, and release it: -->
-ジョブ内で、`cache.RestoreLock` と所有者のトークンを使ってロックを復元し、解放してください。
+ジョブ内で、`cache.RestoreLock` と所有者トークンを使ってロックを復元し、解放します。
 
 ```go
 // jobs/process_podcast.go
@@ -507,17 +532,17 @@ type ProcessPodcast struct {
 func (j ProcessPodcast) Handle(ctx context.Context) error {
 	// Process the podcast...
 
-	_, err := cache.RestoreLock(ctx, "processing", j.Owner).Release(ctx)
+	_, err := cache.RestoreLock("processing", j.Owner).Release(ctx)
 
 	return err
 }
 ```
 
-<!-- To release a lock regardless of its current owner, call `ForceRelease`: -->
-現在の所有者に関係なくロックを解放するには、`ForceRelease` を呼び出してください。
+<!-- To release a lock regardless of its current owner, call `ForceReleaseLock`: -->
+現在の所有者に関係なくロックを解放するには、`ForceReleaseLock` を呼び出します。
 
 ```go
-err := cache.RestoreLock(r, "processing", "").ForceRelease(r)
+err := cache.ForceReleaseLock(r, "processing")
 ```
 
 <a name="refreshing-locks"></a>
@@ -525,10 +550,10 @@ err := cache.RestoreLock(r, "processing", "").ForceRelease(r)
 ### Refreshing locks
 
 <!-- For long-running work, take a short lock and extend it as the work progresses rather than guessing a long time up front. `Refresh` extends the lock by its original lifetime from now, and reports `false` if another owner holds the lock: -->
-時間のかかる処理では、最初から長い時間を見積もる代わりに、短いロックを取得して処理の進行に合わせて延長してください。`Refresh` は現在から元の有効期間だけロックを延長し、別の所有者がロックを保持している場合は `false` を返します。
+長時間実行される処理では、あらかじめ長い時間を推測するのではなく、有効期間の短いロックを取得し、処理の進行に合わせて延長してください。`Refresh` は現在の時点から元の有効期間分だけロックを延長し、別の所有者がロックを保持している場合は `false` を返します。
 
 ```go
-lock := cache.Lock(r, "yearly-reports", time.Minute)
+lock := cache.Lock("yearly-reports", time.Minute)
 
 acquired, err := lock.Acquire(r)
 if err != nil {
@@ -553,10 +578,10 @@ for month := 1; month <= 12; month++ {
 ```
 
 <!-- If the lock expired and nobody else took it in the meantime, `Refresh` takes it again and reports `true`. Another process could have done some of the work while the lock was free, so refresh before each step rather than after it. -->
-ロックが期限切れになり、その間に他のプロセスが取得していなければ、`Refresh` が再び取得して `true` を返します。ロックが空いている間に別のプロセスが処理の一部を行った可能性があるため、各ステップの後ではなく前に更新してください。
+ロックの有効期間が切れ、その間に誰も取得していなかった場合、`Refresh` はロックを再取得し、`true` を返します。ロックが空いていた間に別のプロセスが処理の一部を実行した可能性があるため、各ステップの後ではなく前に更新してください。
 
-<!-- Because a restored lock doesn't know its original lifetime, extend it with `RefreshFor` instead, such as `RefreshFor(ctx, 2*time.Minute)`. -->
-復元したロックは元の有効期間を知らないため、`RefreshFor(ctx, 2*time.Minute)` のように `RefreshFor` で延長してください。
+<!-- Because a restored lock doesn't know its original lifetime, extend it with `RefreshFor` instead (`RefreshFor(ctx, 2*time.Minute)`). -->
+復元されたロックは元の有効期間を認識していないため、代わりに `RefreshFor` で延長してください（`RefreshFor(ctx, 2*time.Minute)`）。
 
 <a name="logging"></a>
 <!-- ## Logging -->
@@ -569,20 +594,29 @@ for month := 1; month <= 12; month++ {
 LOG_LEVEL=debug
 ```
 
-| メッセージ | 記録するタイミング |
+<!--
+| Message | Written when |
+| --- | --- |
+| `cache hit` | A read finds a value. |
+| `cache missed` | A read finds no value. |
+| `cache written` | A value is stored, or a counter changes. |
+| `cache forgotten` | A key is removed. |
+| `cache flushed` | A store is flushed. |
+-->
+| メッセージ | 書き込まれるタイミング |
 | --- | --- |
 | `cache hit` | 読み取りで値が見つかったとき。 |
 | `cache missed` | 読み取りで値が見つからなかったとき。 |
-| `cache written` | 値を保存したか、カウンタが変わったとき。 |
-| `cache forgotten` | キーを削除したとき。 |
-| `cache flushed` | ストアをフラッシュしたとき。 |
+| `cache written` | 値が保存されたとき、またはカウンターが変化したとき。 |
+| `cache forgotten` | キーが削除されたとき。 |
+| `cache flushed` | ストアがフラッシュされたとき。 |
 
 <a name="cache-stores-of-your-own"></a>
 <!-- ## Cache stores of your own -->
 ## Cache stores of your own
 
-<!-- To store cached values in a backend without a built-in store, such as Memcached, implement the `cache.Store` interface. Your store only needs to keep bytes by key; Laravel handles JSON encoding, key prefixes, lifetimes, and logging for you: -->
-Memcached のように組み込みストアがないバックエンドにキャッシュの値を保存するには、`cache.Store` インターフェースを実装してください。ストアはキーごとにバイト列を保持するだけで十分です。Laravel が JSON エンコード、キープレフィックス、有効期間、ログを処理します。
+<!-- To store cached values in a backend without a built-in store, like Memcached, implement the `cache.Store` interface. Your store only needs to keep bytes by key; Laravel handles JSON encoding, key prefixes, lifetimes, and logging for you: -->
+Memcached のように組み込みのストアがないバックエンドにキャッシュ値を保存するには、`cache.Store` インターフェースを実装します。ストアはキーごとにバイト列を保持するだけで済みます。JSON エンコーディング、キーのプレフィックス、有効期間、ログ記録は Laravel が処理します。
 
 ```go
 type Store interface {
@@ -625,8 +659,8 @@ return laravel.Options{
 CACHE_STORE=memcached
 ```
 
-<!-- The name works everywhere else a store's name does, such as `cache.Named(r, "memcached")` or `CACHE_FAILOVER_STORES=memcached,memory`. A store with the name of a built-in store, such as `redis`, replaces the built-in store. -->
-この名前は、`cache.Named(r, "memcached")` や `CACHE_FAILOVER_STORES=memcached,memory` など、ストア名を使うすべての場所で利用できます。`redis` などの組み込みストアと同じ名前のストアは、その組み込みストアを置き換えます。
+<!-- The name works everywhere else a store's name does, including `cache.Use("memcached")` and `CACHE_FAILOVER_STORES=memcached,memory`. A store with the name of a built-in store, like `redis`, replaces the built-in store. -->
+この名前は、`cache.Use("memcached")` や `CACHE_FAILOVER_STORES=memcached,memory` を含め、ストア名を使用できるすべての場所で使用できます。`redis` のような組み込みストアと同じ名前のストアは、その組み込みストアを置き換えます。
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -658,5 +692,5 @@ func TestReportsAreCached(t *testing.T) {
 }
 ```
 
-<!-- Cached values expire on the application's clock, so you may test what happens once a value expires using [time travel](testing.md#time-travel), such as `client.Travel(2 * time.Hour)`, instead of waiting. -->
-キャッシュされた値はアプリケーションの時計に従って期限切れになるため、実際に待つ代わりに、`client.Travel(2 * time.Hour)` などの [time travel](testing.md#time-travel) で値の期限切れ後の動作をテストできます。
+<!-- Cached values expire on the application's clock, so you may test what happens once a value expires using [time travel](testing.md#time-travel) (`client.Travel(2 * time.Hour)`) instead of waiting. -->
+キャッシュ値はアプリケーションの時計に基づいて期限切れになるため、待つ代わりに [time travel](testing.md#time-travel)（`client.Travel(2 * time.Hour)`）を使用して、値の期限が切れた後の動作をテストできます。

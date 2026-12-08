@@ -76,15 +76,26 @@ func Show(r *web.Request) *web.Response {
 <!-- A `*httpclient.Response` holds the response's `Status`, `Header`, `Body`, and final `URL` as fields. It also has these methods for inspecting the response: -->
 `*httpclient.Response`는 응답의 `Status`, `Header`, `Body`, 최종 `URL`을 필드로 보관합니다. 응답을 살펴보는 다음 메서드도 제공합니다:
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `Successful()` | Whether the status is 2xx |
+| `Redirect()` | Whether the status is 3xx |
+| `Failed()` | Whether the status is 4xx or 5xx |
+| `ClientError()`, `ServerError()` | Whether the status is 4xx, or 5xx |
+| `Text()` | The body as a string |
+| `JSON[T]()` | The decoded value, or an error when the body isn't JSON that fits `T` |
+| `EnsureSuccessful()` | A `*StatusError` when the status isn't 2xx |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
-| `Successful()` | 상태가 2xx인지 여부 |
-| `Redirect()` | 상태가 3xx인지 여부 |
-| `Failed()` | 상태가 4xx 또는 5xx인지 여부 |
-| `ClientError()`, `ServerError()` | 상태가 각각 4xx, 5xx인지 여부 |
+| `Successful()` | 상태 코드가 2xx인지 여부 |
+| `Redirect()` | 상태 코드가 3xx인지 여부 |
+| `Failed()` | 상태 코드가 4xx 또는 5xx인지 여부 |
+| `ClientError()`, `ServerError()` | 상태 코드가 4xx 또는 5xx인지 여부 |
 | `Text()` | 문자열로 된 본문 |
-| `JSON[T]()` | 디코딩된 값. 본문이 `T`에 맞는 JSON이 아니라면 오류 |
-| `EnsureSuccessful()` | 상태가 2xx가 아니라면 `*StatusError` |
+| `JSON[T]()` | 디코딩된 값, 또는 본문이 `T`에 맞는 JSON이 아닌 경우 오류 |
+| `EnsureSuccessful()` | 상태 코드가 2xx가 아닐 때 `*StatusError` |
 
 <!-- To read a JSON body, decode it into a struct of your own. Give the struct's fields `json` tags, because Laravel decodes JSON with `encoding/json/v2`, which matches names exactly. When you only need a field or two, you may decode into a `map[string]any` instead: -->
 JSON 본문을 읽으려면 자체 구조체로 디코딩하세요. Laravel은 이름이 정확히 일치해야 하는 `encoding/json/v2`로 JSON을 디코딩하므로, 구조체 필드에 `json` 태그를 지정하세요. 필드 한두 개만 필요하다면 대신 `map[string]any`로 디코딩할 수 있습니다:
@@ -155,8 +166,8 @@ res, err = httpclient.BodyFile("storage/app/backup.zip", "application/zip").
 <!-- ### Attaching files -->
 ### Attaching files
 
-<!-- Some APIs take files, such as a report to store or an image to process. To upload files as a multipart form, give `Attach` the form field's name and an `httpclient.Attachment`. The client sends any `Form` fields alongside the files: -->
-일부 API는 저장할 보고서나 처리할 이미지 같은 파일을 받습니다. 멀티파트 폼으로 파일을 업로드하려면 `Attach`에 폼 필드 이름과 `httpclient.Attachment`를 전달하세요. 클라이언트는 모든 `Form` 필드도 파일과 함께 보냅니다:
+<!-- Some APIs take files, like a report to store or an image to process. To upload files as a multipart form, give `Attach` the form field's name and an `httpclient.Attachment`. The client sends any `Form` fields alongside the files: -->
+일부 API는 저장할 보고서나 처리할 이미지 같은 파일을 받습니다. 파일을 멀티파트 폼으로 업로드하려면 `Attach`에 폼 필드 이름과 `httpclient.Attachment`을 전달하세요. 클라이언트는 `Form` 필드도 파일과 함께 전송합니다:
 
 ```go
 res, err := httpclient.Attach("report", httpclient.AttachFile("storage/app/reports/q3.pdf")).
@@ -335,16 +346,16 @@ func Dashboard(r *web.Request) *web.Response {
 <!-- ### URL parameters -->
 ### URL parameters
 
-<!-- Don't build a URL from user input with `fmt.Sprintf`, because a value such as `../admin` changes the path you request. Instead, write `{name}` placeholders in the URL, and give `URLParameters` each placeholder's name followed by its value. The client encodes each value as a single path segment: -->
-`../admin` 같은 값이 요청 경로를 바꿀 수 있으므로 `fmt.Sprintf`로 사용자 입력에서 URL을 만들지 마세요. 대신 URL에 `{name}` 자리 표시자를 쓰고, `URLParameters`에 각 자리 표시자의 이름 다음에 값을 전달하세요. 클라이언트는 각 값을 하나의 경로 세그먼트로 인코딩합니다:
+<!-- Don't build a URL from user input with `fmt.Sprintf`, because a value like `../admin` changes the path you request. Instead, write `{name}` placeholders in the URL, and give `URLParameters` each placeholder's name followed by its value. The client encodes each value as a single path segment: -->
+`fmt.Sprintf`으로 사용자 입력에서 URL을 만들지 마세요. `../admin` 같은 값이 요청 경로를 바꾸기 때문입니다. 대신 URL에 `{name}` 플레이스홀더를 작성하고, `URLParameters`에 각 플레이스홀더의 이름과 그 값을 차례로 전달하세요. 클라이언트는 각 값을 하나의 경로 세그먼트로 인코딩합니다:
 
 ```go
 res, err := httpclient.URLParameters("owner", "laravel", "repo", "framework").
 	Get(r, "https://api.github.com/repos/{owner}/{repo}")
 ```
 
-<!-- To insert a value without encoding it, such as a whole base URL, write `{+name}`. For example, `{+api}/users` with `"api", "https://api.example.com/v2"` requests `https://api.example.com/v2/users`. -->
-전체 기본 URL처럼 값을 인코딩 없이 넣으려면 `{+name}`을 사용하세요. 예를 들어 `{+api}/users`에 `"api", "https://api.example.com/v2"`를 전달하면 `https://api.example.com/v2/users`로 요청합니다.
+<!-- To insert a value without encoding it (like a whole base URL), write `{+name}`. For example, `{+api}/users` with `"api", "https://api.example.com/v2"` requests `https://api.example.com/v2/users`. -->
+인코딩하지 않고 값(예: 기본 URL 전체)을 삽입하려면 `{+name}`을 작성하세요. 예를 들어 `{+api}/users`에 `"api", "https://api.example.com/v2"`을 사용하면 `https://api.example.com/v2/users`을 요청합니다.
 
 <a name="timeouts"></a>
 <!-- ### Timeouts -->
@@ -357,15 +368,15 @@ res, err := httpclient.URLParameters("owner", "laravel", "repo", "framework").
 res, err := httpclient.Timeout(3*time.Second).Get(r, "https://example.com")
 ```
 
-<!-- A request that times out returns a `*httpclient.ConnectionError`, whose `Timeout()` method returns `true`. To change how long the request waits to connect, use `ConnectTimeout`. The request also stops when its context ends, such as when the visitor leaves the page. To change the defaults for every request, [configure the client](#configuring-the-client). -->
-시간이 초과된 요청은 `*httpclient.ConnectionError`를 반환하며, 이 오류의 `Timeout()` 메서드는 `true`를 반환합니다. 연결을 기다리는 시간을 바꾸려면 `ConnectTimeout`을 사용하세요. 방문자가 페이지를 떠나는 경우처럼 컨텍스트가 종료되어도 요청이 중단됩니다. 모든 요청의 기본값을 바꾸려면 [configure the client](#configuring-the-client)를 참고하세요.
+<!-- A request that times out returns a `*httpclient.ConnectionError`, whose `Timeout()` method returns `true`. To change how long the request waits to connect, use `ConnectTimeout`. The request also stops when its context ends, for example when the visitor leaves the page. To change the defaults for every request, [configure the client](#configuring-the-client). -->
+시간이 초과된 요청은 `*httpclient.ConnectionError`을 반환하며, 이 값의 `Timeout()` 메서드는 `true`을 반환합니다. 요청이 연결을 기다리는 시간을 변경하려면 `ConnectTimeout`을 사용하세요. 방문자가 페이지를 떠나는 경우처럼 요청의 컨텍스트가 종료될 때도 요청이 중단됩니다. 모든 요청의 기본값을 변경하려면 [configure the client](#configuring-the-client).
 
 <a name="retries"></a>
 <!-- ### Retries -->
 ### Retries
 
-<!-- Services sometimes fail for a moment, such as during a deploy or under heavy load, and the same request succeeds a second later. To try a request again when it can't connect, or when it gets a status outside 2xx, use `Retry`. Give `Retry` the number of attempts to make and how long to wait between them. If you give several waits, the client uses each in turn and then repeats the last one: -->
-배포 중이거나 부하가 높은 상황에서는 서비스가 잠깐 실패했다가 1초 뒤에 같은 요청이 성공하기도 합니다. 연결할 수 없거나 2xx 이외의 상태를 받았을 때 요청을 다시 시도하려면 `Retry`를 사용하세요. `Retry`에 시도 횟수와 시도 사이의 대기 시간을 전달하세요. 대기 시간을 여러 개 지정하면 클라이언트는 순서대로 사용한 뒤 마지막 값을 반복합니다:
+<!-- Services sometimes fail for a moment (during a deploy or under heavy load, for example), and the same request succeeds a second later. To try a request again when it can't connect, or when it gets a status outside 2xx, use `Retry`. Give `Retry` the number of attempts to make and how long to wait between them. If you give several waits, the client uses each in turn and then repeats the last one: -->
+서비스는 때때로 잠깐 실패하지만(예: 배포 중이거나 부하가 심할 때), 1초 후에는 같은 요청이 성공하기도 합니다. 연결할 수 없거나 2xx 범위를 벗어난 상태를 받았을 때 요청을 다시 시도하려면 `Retry`을 사용하세요. `Retry`에 시도 횟수와 시도 사이의 대기 시간을 전달하세요. 대기 시간을 여러 개 전달하면 클라이언트는 각 시간을 순서대로 사용한 다음 마지막 시간을 반복해서 사용합니다:
 
 ```go
 res, err := httpclient.JSON(map[string]string{"event": "order.shipped"}).
@@ -413,8 +424,12 @@ res, err := httpclient.Retry(3, 100*time.Millisecond).
 	Get(r, "https://example.com")
 ```
 
+<!--
 > [!WARNING]
-> 재시도는 같은 요청을 다시 보냅니다. 읽기 요청이나 멱등성 키가 있는 결제처럼 반복해도 안전한 요청만 재시도하세요.
+> A retry sends the same request again. Retry only requests that are safe to repeat, such as a read or a payment with an idempotency key.
+-->
+> [!WARNING]
+> 재시도는 같은 요청을 다시 전송합니다. 읽기 요청이나 멱등성 키가 있는 결제 요청처럼 반복해도 안전한 요청만 재시도하세요.
 
 <a name="error-handling"></a>
 <!-- ### Error handling -->
@@ -428,17 +443,25 @@ res, err := httpclient.EnsureSuccessful().Get(r, "https://api.github.com/users/t
 ```
 
 <!-- You may also call `res.EnsureSuccessful()` on a response you've already inspected. The client returns these errors: -->
-이미 확인한 응답에 `res.EnsureSuccessful()`을 호출할 수도 있습니다. 클라이언트는 다음 오류를 반환합니다:
+이미 확인한 응답에서 `res.EnsureSuccessful()`을 호출할 수도 있습니다. 클라이언트는 다음 오류를 반환합니다:
 
+<!--
+| Error | When |
+| --- | --- |
+| `*httpclient.ConnectionError` | No response arrived, because the host couldn't be reached, TLS failed, or the request timed out |
+| `*httpclient.StatusError` | The status was outside 2xx, with `EnsureSuccessful` or `Retry`. Its `Response` field holds the response |
+| `*httpclient.DecodeError` | `JSON` couldn't decode the body into the value you gave it |
+| Any other error | The request couldn't be sent (for example, an invalid URL or header) |
+-->
 | 오류 | 발생 조건 |
 | --- | --- |
-| `*httpclient.ConnectionError` | 호스트에 연결할 수 없거나, TLS가 실패하거나, 요청 시간이 초과되어 응답을 받지 못함 |
-| `*httpclient.StatusError` | `EnsureSuccessful` 또는 `Retry` 사용 시 상태가 2xx 범위 밖임. `Response` 필드에 응답이 들어 있음 |
-| `*httpclient.DecodeError` | `JSON`이 본문을 지정한 값으로 디코딩할 수 없음 |
-| 그 외의 오류 | 잘못된 URL이나 헤더 등의 이유로 요청을 보낼 수 없음 |
+| `*httpclient.ConnectionError` | 호스트에 연결할 수 없거나, TLS가 실패하거나, 요청 시간이 초과되어 응답이 도착하지 않은 경우 |
+| `*httpclient.StatusError` | 상태 코드가 2xx 범위를 벗어났으며, `EnsureSuccessful` 또는 `Retry`인 경우. `Response` 필드에 응답이 저장됨 |
+| `*httpclient.DecodeError` | `JSON`이 본문을 전달한 값으로 디코딩하지 못한 경우 |
+| 그 밖의 모든 오류 | 요청을 전송할 수 없는 경우(예: 잘못된 URL 또는 헤더) |
 
-<!-- To handle particular failures, such as a timeout or a missing user, match the error with `errors.As`: -->
-타임아웃이나 존재하지 않는 사용자처럼 특정 실패를 처리하려면 `errors.As`로 오류를 판별하세요:
+<!-- To handle particular failures, like a timeout or a missing user, match the error with `errors.As`: -->
+시간 초과나 사용자 없음과 같은 특정 실패를 처리하려면 `errors.As`로 오류가 일치하는지 확인하세요:
 
 ```go
 res, err := httpclient.EnsureSuccessful().Get(r, "https://api.github.com/users/taylorotwell")
@@ -466,8 +489,8 @@ httpclient: the request to https://api.example.com/users returned 404 Not Found:
 <!-- ## Concurrent requests -->
 ## Concurrent requests
 
-<!-- Sometimes you need several responses that don't depend on each other, such as a repository and its latest release. Sending the requests one after another makes your user wait for each in turn. Instead, pass a function for each request to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function sends its request with the `ctx` it receives: -->
-저장소와 최신 릴리스처럼 서로 의존하지 않는 여러 응답이 필요할 수 있습니다. 요청을 하나씩 보내면 사용자는 각각을 차례로 기다려야 합니다. 대신 요청마다 함수를 [`task.Run`](tasks.md#running-work-concurrently)에 전달하세요. 이 함수는 전달된 함수들을 동시에 실행하고 모두 반환하면 반환합니다. 각 함수는 받은 `ctx`로 요청을 보냅니다:
+<!-- Sometimes you need several responses that don't depend on each other, like a repository and its latest release. Sending the requests one after another makes your user wait for each in turn. Instead, pass a function for each request to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function sends its request with the `ctx` it receives: -->
+저장소와 해당 저장소의 최신 릴리스처럼 서로 의존하지 않는 여러 응답이 필요할 때가 있습니다. 요청을 하나씩 순서대로 보내면 사용자는 각 요청이 끝날 때까지 차례로 기다려야 합니다. 대신 각 요청에 대한 함수를 [`task.Run`](tasks.md#running-work-concurrently)에 전달하세요. 이 함수는 전달받은 함수들을 동시에 실행하고 모든 함수가 반환되면 반환합니다. 각 함수는 전달받은 `ctx`로 요청을 보냅니다:
 
 ```go
 package releases
@@ -527,11 +550,11 @@ if err != nil {
 <!-- ## Streaming responses -->
 ## Streaming responses
 
-<!-- Sending a request reads the whole body into memory. For a large download, or an API that answers in pieces, such as an AI model that streams its reply, use `Stream` instead. `Stream` takes the HTTP method as well as the URL, and returns the standard `*http.Response` as soon as the headers arrive, so you read the body as it comes in. Close the body once you're done. -->
-요청을 보내면 본문 전체를 메모리로 읽습니다. 대용량 다운로드나 응답을 스트리밍하는 AI 모델처럼 응답을 나누어 보내는 API에는 대신 `Stream`을 사용하세요. `Stream`은 URL과 함께 HTTP 메서드를 받으며, 헤더가 도착하는 즉시 표준 `*http.Response`를 반환하므로 본문이 들어오는 대로 읽을 수 있습니다. 작업을 마치면 본문을 닫으세요.
+<!-- Sending a request reads the whole body into memory. For a large download, or an API that answers in pieces (like an AI model streaming its reply), use `Stream` instead. `Stream` takes the HTTP method as well as the URL, and returns the standard `*http.Response` as soon as the headers arrive, so you read the body as it comes in. Close the body once you're done. -->
+요청을 보내면 본문 전체를 메모리로 읽어 들입니다. 대용량 다운로드나 응답을 나누어 보내는 API(예: 답변을 스트리밍하는 AI 모델)에는 대신 `Stream`을 사용하세요. `Stream`은 URL과 함께 HTTP 메서드를 받고, 헤더가 도착하는 즉시 표준 `*http.Response`를 반환하므로 본문이 도착하는 대로 읽을 수 있습니다. 작업을 마치면 본문을 닫으세요.
 
 <!-- For example, this handler writes a large export to your [`local` disk](filesystem.md#streaming-large-files) without holding the whole export in memory: -->
-예를 들어 다음 핸들러는 대용량 내보내기 데이터 전체를 메모리에 보관하지 않고 [`local` disk](filesystem.md#streaming-large-files)에 기록합니다:
+예를 들어, 이 핸들러는 내보내기 데이터 전체를 메모리에 보관하지 않고 대용량 내보내기 데이터를 [`local` disk](filesystem.md#streaming-large-files)에 씁니다:
 
 ```go
 res, err := httpclient.EnsureSuccessful().
@@ -625,12 +648,20 @@ func Show(r *web.Request) *web.Response {
 <!-- Every request your application sends, whether it starts from `httpclient.Get` or from a template in your services, goes through your application's client. Sharing one client lets requests across your application reuse their connections, default timeouts, and hooks. The client starts from these defaults, which are fine for most applications: -->
 `httpclient.Get`에서 시작하든 서비스의 템플릿에서 시작하든, 애플리케이션이 보내는 모든 요청은 애플리케이션의 클라이언트를 거칩니다. 하나의 클라이언트를 공유하면 애플리케이션 전반의 요청이 커넥션, 기본 타임아웃, 훅을 재사용할 수 있습니다. 클라이언트는 대부분의 애플리케이션에 적합한 다음 기본값으로 시작합니다:
 
+<!--
+| Setting | Default |
+| --- | --- |
+| Timeout | 30 seconds |
+| Connect timeout | 10 seconds |
+| Redirects | Up to 10 |
+| `User-Agent` | `Laravel-Go/` and the framework's version |
+-->
 | 설정 | 기본값 |
 | --- | --- |
 | 타임아웃 | 30초 |
-| 연결 타임아웃 | 10초 |
-| 리다이렉트 | 최대 10회 |
-| `User-Agent` | `Laravel-Go/`와 프레임워크 버전 |
+| 연결 시간 초과 | 10초 |
+| 리디렉션 | 최대 10 |
+| `User-Agent` | `Laravel-Go/` 및 프레임워크 버전 |
 
 <!-- To change these settings for every request, set `HTTP` in the `laravel.Options` in `bootstrap/app.go`. Your function receives Laravel's client and returns the client your application uses: -->
 모든 요청에 대해 이 설정을 바꾸려면 `bootstrap/app.go`의 `laravel.Options`에서 `HTTP`를 설정하세요. 이 함수는 Laravel의 클라이언트를 받고 애플리케이션이 사용할 클라이언트를 반환합니다:
@@ -656,10 +687,10 @@ HTTP: func(client *httpclient.Client) *httpclient.Client {
 테스트에서 여전히 요청을 페이크로 대체할 수 있도록, 반환할 클라이언트는 `httpclient.New`가 아닌 받은 클라이언트에서 만드세요.
 
 <!-- Hooks let you inspect or change every request and response that passes through a client. `BeforeSending` hooks run in the order you added them, before each attempt is sent, and a hook that returns an error fails the request. `AfterResponse` hooks see every response that comes back, including the response to each retried attempt and faked responses in tests. If a hook signs the body, read the body with `req.GetBody`, so the request still has its body to send. -->
-훅을 사용하면 클라이언트를 거치는 모든 요청과 응답을 살펴보거나 변경할 수 있습니다. `BeforeSending` 훅은 각 시도를 보내기 전에 추가한 순서대로 실행되며, 훅이 오류를 반환하면 요청이 실패합니다. `AfterResponse` 훅은 재시도한 각 응답과 테스트의 페이크 응답을 포함해 돌아오는 모든 응답을 확인합니다. 훅에서 본문에 서명한다면 요청이 전송할 본문을 유지하도록 `req.GetBody`로 본문을 읽으세요.
+훅을 사용하면 클라이언트를 통과하는 모든 요청과 응답을 검사하거나 변경할 수 있습니다. `BeforeSending` 훅은 각 시도가 전송되기 전에 추가한 순서대로 실행되며, 훅이 오류를 반환하면 요청이 실패합니다. `AfterResponse` 훅은 재시도할 때마다 돌아오는 응답과 테스트의 가짜 응답을 포함해 반환되는 모든 응답을 확인합니다. 훅이 본문에 서명하는 경우, 요청에 전송할 본문이 그대로 남아 있도록 `req.GetBody`로 본문을 읽으세요.
 
-<!-- If a `BeforeSending` hook should only apply to one API, such as a hook that adds credentials, check the request's URL before you change the request: -->
-자격 증명을 추가하는 훅처럼 `BeforeSending` 훅을 특정 API에만 적용해야 한다면, 요청을 변경하기 전에 요청 URL을 확인하세요:
+<!-- If a `BeforeSending` hook should only apply to one API (like one that adds credentials), check the request's URL before you change the request: -->
+`BeforeSending` 훅을 하나의 API에만 적용해야 한다면(예: 자격 증명을 추가하는 훅), 요청을 변경하기 전에 요청의 URL을 확인하세요:
 
 ```go
 client.BeforeSending(func(req *http.Request) error {
@@ -675,8 +706,8 @@ client.BeforeSending(func(req *http.Request) error {
 <!-- ### Transport options -->
 ### Transport options
 
-<!-- When an API needs connection options, such as a proxy, a private certificate authority, or a client certificate, give `Transport` an `*http.Transport` of your own with those options. `Transport` also takes any `http.RoundTripper` that wraps another, such as one that records metrics. To change how the client follows redirects, give `CheckRedirect` a policy, which works as the `CheckRedirect` field of `http.Client` does. To follow no redirects, return `http.ErrUseLastResponse`: -->
-API에 프록시, 사설 인증 기관, 클라이언트 인증서 등의 연결 옵션이 필요하다면 해당 옵션을 설정한 자체 `*http.Transport`를 `Transport`에 전달하세요. `Transport`는 메트릭을 기록하는 구현처럼 다른 전송 계층을 감싸는 어떤 `http.RoundTripper`도 받습니다. 클라이언트가 리다이렉트를 따르는 방식을 바꾸려면 `CheckRedirect`에 정책을 전달하세요. 이는 `http.Client`의 `CheckRedirect` 필드와 같은 방식으로 동작합니다. 리다이렉트를 전혀 따르지 않으려면 `http.ErrUseLastResponse`를 반환하세요:
+<!-- When an API needs connection options, such as a proxy, a private certificate authority, or a client certificate, give `Transport` an `*http.Transport` of your own with those options. `Transport` also takes any `http.RoundTripper` that wraps another, like one that records metrics. To change how the client follows redirects, give `CheckRedirect` a policy, which works as the `CheckRedirect` field of `http.Client` does. To follow no redirects, return `http.ErrUseLastResponse`: -->
+API에 프록시, 사설 인증 기관, 클라이언트 인증서 등의 연결 옵션이 필요한 경우, 해당 옵션을 설정한 자체 `*http.Transport`을 `Transport`에 전달하세요. `Transport`에는 메트릭을 기록하는 것처럼 다른 구현을 감싸는 `http.RoundTripper`도 전달할 수 있습니다. 클라이언트가 리디렉션을 따르는 방식을 변경하려면 `CheckRedirect`에 정책을 전달하세요. 이 정책은 `http.Client`의 `CheckRedirect` 필드와 같은 방식으로 동작합니다. 리디렉션을 전혀 따르지 않으려면 `http.ErrUseLastResponse`을 반환하세요:
 
 ```go
 transport := http.DefaultTransport.(*http.Transport).Clone()
@@ -772,11 +803,11 @@ func TestShowsAGitHubProfile(t *testing.T) {
 }
 ```
 
-<!-- Each test's application gets its own fake, so tests that run in parallel never share a fake. An application takes only one fake, and a second call to `httpclienttest.New` for the same test client fails the test, so give that single fake a pattern for each API your test calls. The fake also answers requests that your test sends itself with `client.Context()`, such as by calling a job's `Handle`. -->
-각 테스트의 애플리케이션에는 자체 페이크가 있으므로 병렬로 실행하는 테스트는 페이크를 공유하지 않습니다. 애플리케이션에는 페이크 하나만 설정할 수 있으며, 같은 테스트 클라이언트에 `httpclienttest.New`를 두 번째로 호출하면 테스트가 실패합니다. 따라서 하나의 페이크에 테스트가 호출하는 API별 패턴을 지정하세요. 페이크는 잡의 `Handle`을 호출하는 경우처럼 테스트가 `client.Context()`로 직접 보내는 요청에도 응답합니다.
+<!-- Each test's application gets its own fake, so tests that run in parallel never share a fake. An application takes only one fake, and a second call to `httpclienttest.New` for the same test client fails the test, so give that single fake a pattern for each API your test calls. The fake also answers requests that your test sends itself with `client.Context()` (for example, by calling a job's `Handle`). -->
+각 테스트의 애플리케이션에는 자체 가짜 구현이 제공되므로, 병렬로 실행되는 테스트끼리는 가짜 구현을 공유하지 않습니다. 애플리케이션은 가짜 구현을 하나만 사용할 수 있으며, 같은 테스트 클라이언트에 대해 `httpclienttest.New`을 두 번째로 호출하면 테스트가 실패합니다. 따라서 테스트에서 호출하는 각 API의 패턴을 그 하나의 가짜 구현에 지정하세요. 가짜 구현은 테스트 자체에서 `client.Context()`을 사용해 보내는 요청에도 응답합니다(예: 작업의 `Handle`를 호출하는 경우).
 
 <!-- To fake specific URLs, pass URL patterns to `Respond`. A pattern may match anywhere in the URL, and `*` matches anything. Each request gets the answer of the first pattern that matches it. `httpclienttest.Status`, `Text`, and `JSON` make a response, and `WithStatus`, `WithHeader`, and `WithBody` change the response: -->
-특정 URL을 페이크로 대체하려면 `Respond`에 URL 패턴을 전달하세요. 패턴은 URL의 어느 부분과도 일치할 수 있으며 `*`는 모든 내용과 일치합니다. 각 요청은 처음으로 일치한 패턴의 응답을 받습니다. `httpclienttest.Status`, `Text`, `JSON`은 응답을 만들고 `WithStatus`, `WithHeader`, `WithBody`는 응답을 변경합니다:
+특정 URL에 가짜 응답을 제공하려면 `Respond`에 URL 패턴을 전달하세요. 패턴은 URL의 어느 부분에서든 일치할 수 있으며, `*`는 무엇이든 일치합니다. 각 요청에는 처음으로 일치하는 패턴의 응답이 제공됩니다. `httpclienttest.Status`, `Text`, `JSON`는 응답을 만들고, `WithStatus`, `WithHeader`, `WithBody`는 응답을 변경합니다:
 
 ```go
 github := httpclienttest.New(client).
@@ -799,10 +830,14 @@ github := httpclienttest.New(client).Respond("api.github.com/*", httpclienttest.
 ```
 
 <!-- Faked requests go through the client's hooks and retries as real requests do, but they don't wait between retries. -->
-페이크 요청은 실제 요청처럼 클라이언트의 훅과 재시도를 거치지만, 재시도 사이에 기다리지는 않습니다.
+가짜로 처리되는 요청은 실제 요청과 마찬가지로 클라이언트의 훅과 재시도를 거치지만, 재시도 사이에 대기하지 않습니다.
 
+<!--
 > [!NOTE]
-> 페이크는 Laravel의 HTTP 클라이언트로 보낸 요청에 응답합니다. 자체 `http.Client`가 있는 SDK처럼 직접 요청을 보내는 라이브러리는 페이크로 대체하지 않습니다. 이러한 라이브러리가 테스트에서 시작한 서버를 사용하도록 지정하는 방법은 테스트 가이드의 [replacing dependencies](testing.md#replacing-dependencies) 절을 참고하세요.
+> The fake answers requests sent with Laravel's HTTP client. It doesn't fake libraries that make their own requests, like an SDK with its own `http.Client`. To learn how to point such a library at a server your test starts, check out the testing guide's section on [replacing dependencies](testing.md#replacing-dependencies).
+-->
+> [!NOTE]
+> 가짜 구현은 Laravel의 HTTP 클라이언트로 전송한 요청에 응답합니다. 자체 `http.Client`을 사용하는 SDK처럼 직접 요청을 보내는 라이브러리는 가짜로 처리하지 않습니다. 이러한 라이브러리가 테스트에서 시작한 서버를 사용하도록 설정하는 방법은 테스트 가이드의 [replacing dependencies](testing.md#replacing-dependencies) 섹션을 확인하세요.
 
 <a name="response-sequences"></a>
 <!-- ### Response sequences -->
@@ -819,8 +854,8 @@ github := httpclienttest.New(client).Respond("api.github.com/*", httpclienttest.
 ))
 ```
 
-<!-- Once a sequence runs out, its requests fail with `httpclient.ErrNotFaked`. To keep answering instead, give `WhenEmpty` the answer for every later request. `WhenEmpty` takes any answer, such as a response, `FailedConnection()`, or an [`AnswerFunc`](#fake-callbacks): -->
-시퀀스를 모두 사용하면 이후 요청은 `httpclient.ErrNotFaked`로 실패합니다. 계속 응답하려면 `WhenEmpty`에 이후 모든 요청에 사용할 응답을 지정하세요. `WhenEmpty`는 응답, `FailedConnection()`, [`AnswerFunc`](#fake-callbacks) 등 어떤 응답도 받습니다:
+<!-- Once a sequence runs out, its requests fail with `httpclient.ErrNotFaked`. To keep answering instead, give `WhenEmpty` the answer for every later request. `WhenEmpty` takes any answer, including a response, `FailedConnection()`, or an [`AnswerFunc`](#fake-callbacks): -->
+시퀀스가 소진되면 해당 요청은 `httpclient.ErrNotFaked` 오류로 실패합니다. 계속 응답하려면 이후의 모든 요청에 사용할 응답을 `WhenEmpty`에 전달하세요. `WhenEmpty`에는 응답, `FailedConnection()`, [`AnswerFunc`](#fake-callbacks) 등 어떤 응답이든 전달할 수 있습니다:
 
 ```go
 httpclienttest.NewSequence(httpclienttest.Text("Hello World")).
@@ -831,8 +866,8 @@ httpclienttest.NewSequence(httpclienttest.Text("Hello World")).
 <!-- ### Fake callbacks -->
 ### Fake callbacks
 
-<!-- Sometimes the answer depends on the request, such as a status that depends on the token the request sends. Use `httpclienttest.AnswerFunc`, whose function receives the request and returns any answer: -->
-요청에서 보낸 토큰에 따라 상태가 달라지는 경우처럼 응답이 요청에 따라 달라질 수 있습니다. 요청을 받아 임의의 응답을 반환하는 함수를 사용하는 `httpclienttest.AnswerFunc`를 사용하세요:
+<!-- Sometimes the answer depends on the request, like a status that depends on the token the request sends. Use `httpclienttest.AnswerFunc`, whose function receives the request and returns any answer: -->
+요청에서 보내는 토큰에 따라 상태가 달라지는 경우처럼, 응답이 요청에 따라 달라질 때가 있습니다. 요청을 받아 임의의 응답을 반환하는 함수를 사용하는 `httpclienttest.AnswerFunc`을 사용하세요:
 
 ```go
 api := httpclienttest.New(client).Respond(
@@ -893,19 +928,32 @@ github.AssertNothingSent()
 ```
 
 <!-- An `*httpclienttest.Request` holds the whole request, in both `AssertSent` functions and [fake callbacks](#fake-callbacks): -->
-`AssertSent` 함수와 [fake callbacks](#fake-callbacks) 모두에서 `*httpclienttest.Request`는 요청 전체를 보관합니다:
+`*httpclienttest.Request`은 `AssertSent` 함수와 [fake callbacks](#fake-callbacks) 모두에서 전체 요청을 담습니다:
 
+<!--
+| Field or method | Description |
+| --- | --- |
+| `Method` | The HTTP method (for example, `GET`) |
+| `URL` | The full URL, including the base URL and the query string |
+| `Header` | Every header, as an `http.Header` |
+| `HasHeader(name, value)` | Whether the header was sent with exactly this value |
+| `Body` | The raw body, as `[]byte` |
+| `Data()` | A JSON object body or a form's fields, as a `map[string]any` |
+| `JSON[T]()` | Decodes a JSON body into a type of your own |
+| `Files` | The files attached to a multipart form |
+| `HasFile(field, name)` | Whether a file was attached under this form field with this file name |
+-->
 | 필드 또는 메서드 | 설명 |
 | --- | --- |
-| `Method` | `GET` 같은 HTTP 메서드 |
+| `Method` | HTTP 메서드(예: `GET`) |
 | `URL` | 기본 URL과 쿼리 문자열을 포함한 전체 URL |
-| `Header` | `http.Header`로 된 모든 헤더 |
-| `HasHeader(name, value)` | 헤더를 정확히 이 값으로 보냈는지 여부 |
-| `Body` | `[]byte`로 된 원시 본문 |
-| `Data()` | `map[string]any`로 된 JSON 객체 본문 또는 폼 필드 |
-| `JSON[T]()` | JSON 본문을 자체 타입으로 디코딩 |
+| `Header` | `http.Header` 형식의 모든 헤더 |
+| `HasHeader(name, value)` | 헤더가 정확히 이 값으로 전송되었는지 여부 |
+| `Body` | `[]byte` 형식의 원시 본문 |
+| `Data()` | `map[string]any` 형식의 JSON 객체 본문 또는 폼 필드 |
+| `JSON[T]()` | JSON 본문을 사용자 정의 타입으로 디코딩합니다 |
 | `Files` | 멀티파트 폼에 첨부된 파일 |
-| `HasFile(field, name)` | 이 폼 필드에 이 파일 이름으로 파일을 첨부했는지 여부 |
+| `HasFile(field, name)` | 이 폼 필드에 이 파일 이름으로 파일이 첨부되었는지 여부 |
 
 <!-- For example, check a multipart upload with `HasFile`: -->
 예를 들어 `HasFile`로 멀티파트 업로드를 확인하세요:

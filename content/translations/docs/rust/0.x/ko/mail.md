@@ -44,12 +44,20 @@ Laravel은 SMTP 전송기를 기본 제공하지 않습니다. 애플리케이�
 <!-- The mail configuration names the default mailer, the sender, and the mailers themselves. To get started, set these variables in `.env`: -->
 메일 설정에서 기본 메일러, 발신자, 사용할 메일러를 지정합니다. 먼저 `.env`에 다음 변수를 설정하세요.
 
-| 변수 | 설정 항목 | 기본값 |
+<!--
+| Variable | Sets | Default |
+| --- | --- | --- |
+| `MAIL_MAILER` | The default mailer | `log` |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't set its own | `hello@example.com`, named after `APP_NAME` |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The default queue connection and queue |
+| `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
+-->
+| 변수 | 설정 대상 | 기본값 |
 | --- | --- | --- |
 | `MAIL_MAILER` | 기본 메일러 | `log` |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 따로 지정하지 않은 메일의 발신자 | 주소는 `hello@example.com`, 이름은 `APP_NAME` |
-| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)을 넣을 위치 | 기본 큐 연결과 큐 |
-| `MAIL_LOGO_URL` | [email header](#mail-views)에 표시할 이미지 | 없음. 헤더에 `APP_NAME` 표시 |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 별도로 설정하지 않은 모든 이메일의 발신자 | `hello@example.com`, 이름은 `APP_NAME`에서 따옴 |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)이(가) 전달되는 위치 | 기본 큐 연결 및 큐 |
+| `MAIL_LOGO_URL` | [email header](#mail-views)의 이미지 | 없음. 따라서 헤더에 `APP_NAME` 표시 |
 
 <a name="mailers"></a>
 <!-- ### Mailers -->
@@ -58,18 +66,26 @@ Laravel은 SMTP 전송기를 기본 제공하지 않습니다. 애플리케이�
 <!-- Each mailer sends email through a transport: -->
 각 메일러는 전송기를 통해 메일을 보냅니다.
 
-| 전송기 | 설명 |
+<!--
+| Transport | Description |
 | --- | --- |
-| `resend` | [Resend's API](#resend)를 통해 보냅니다. |
-| `ses` | [Amazon SES](#amazon-ses)를 통해 보냅니다. `ses` 기능이 필요합니다. |
-| `log` | 메일을 발송하지 않고 애플리케이션 로그에 기록합니다. |
-| `failover` | [failing over](#failing-over) 시 성공할 때까지 메일러를 차례로 시도합니다. |
+| `resend` | Sends through [Resend's API](#resend). |
+| `ses` | Sends through [Amazon SES](#amazon-ses). Requires the `ses` feature. |
+| `log` | Writes each email to the application log instead of sending. |
+| `failover` | Tries mailers in order until one succeeds when [failing over](#failing-over). |
+-->
+| 전송 방식 | 설명 |
+| --- | --- |
+| `resend` | [Resend's API](#resend)을 통해 전송합니다. |
+| `ses` | [Amazon SES](#amazon-ses)을 통해 전송합니다. `ses` 기능이 필요합니다. |
+| `log` | 각 이메일을 전송하는 대신 애플리케이션 로그에 기록합니다. |
+| `failover` | [failing over](#failing-over)일 때 하나가 성공할 때까지 메일러를 순서대로 시도합니다. |
 
 <!-- The `log` mailer is the default, so a new application sends nothing until you choose a provider. Keep it for local development. It logs each email's sender, recipients, subject, and plain-text body at `info`, and the HTML body at `debug`, so you can read what your application would have sent. -->
-기본 메일러는 `log`이므로 새 애플리케이션은 프로바이더를 선택하기 전까지 메일을 발송하지 않습니다. 로컬 개발에서는 이 설정을 유지하세요. 메일마다 발신자, 수신자, 제목, 일반 텍스트 본문은 `info` 레벨에, HTML 본문은 `debug` 레벨에 기록하므로 실제로 보낼 내용을 확인할 수 있습니다.
+`log` 메일러가 기본값이므로 새 애플리케이션은 제공업체를 선택하기 전까지 아무것도 전송하지 않습니다. 로컬 개발에서는 이 메일러를 그대로 사용하세요. 각 이메일의 발신자, 수신자, 제목, 일반 텍스트 본문은 `info` 수준으로, HTML 본문은 `debug` 수준으로 기록하므로 애플리케이션이 전송했을 내용을 읽어 볼 수 있습니다.
 
-<!-- To send one email through a mailer other than the default, such as the `ses` mailer, start with `mail::mailer` instead of `mail::to`: -->
-메일 한 통만 기본 메일러 대신 `ses` 등의 다른 메일러로 보내려면 `mail::mailer`로 시작하세요. 기본 방식은 `mail::to`입니다.
+<!-- To send one email through a mailer other than the default (like the `ses` mailer), start with `mail::mailer` instead of `mail::to`: -->
+기본 메일러가 아닌 다른 메일러(예: `ses` 메일러)를 통해 이메일 한 통을 보내려면 `mail::to` 대신 `mail::mailer`로 시작하세요:
 
 ```rust
 mail::mailer("ses").to(&customer).send(OrderShipped::new(order)?).await?;
@@ -125,8 +141,8 @@ Amazon SES로 보내려면 Laravel의 `ses` 기능을 `Cargo.toml`에서 활성�
 laravel-rust = { version = "0.1", features = ["ses"] }
 ```
 
-<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, such as a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set: -->
-`ses` 메일러는 `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`를 읽습니다. 이 값들이 없으면 서버의 IAM 역할 등 AWS SDK의 기본 설정을 사용합니다. `SES_CONFIGURATION_SET`을 지정하면 모든 메일을 해당 구성 세트로 보냅니다.
+<!-- The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set: -->
+`ses` 메일러는 `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`를 읽습니다. 이 값들이 없으면 서버의 IAM 역할과 같은 AWS SDK의 기본값을 사용합니다. `SES_CONFIGURATION_SET`는 해당 구성 세트를 사용하여 모든 이메일을 전송합니다:
 
 ```ini
 MAIL_MAILER=ses
@@ -181,8 +197,8 @@ fn mail(env: &Env) -> Mail {
 mod mail;
 ```
 
-<!-- You may then send through the mailer by name, as in `mail::mailer("marketing")`. -->
-이제 `mail::mailer("marketing")`처럼 이름을 지정해 해당 메일러로 보낼 수 있습니다.
+<!-- You may then send through the mailer by name: `mail::mailer("marketing")`. -->
+그런 다음 이름으로 메일러를 지정하여 전송할 수 있습니다: `mail::mailer("marketing")`.
 
 <a name="writing-mailables"></a>
 <!-- ## Writing mailables -->
@@ -202,14 +218,14 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name, as in `{{ order.id }}`, so each field's type must implement `Serialize`. -->
-메일 뷰 이름은 구조체 이름을 케밥 표기법으로 바꾼 값입니다. 따라서 `OrderShipped`는 `resources/views/mail/order-shipped.html`를 렌더링합니다. 뷰는 `{{ order.id }}`처럼 이름으로 각 필드를 읽으므로 각 필드의 타입은 `Serialize`를 구현해야 합니다.
+<!-- The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name (`{{ order.id }}`), so each field's type must implement `Serialize`. -->
+이메일의 뷰 이름은 구조체 이름을 케밥 케이스로 변환한 것이므로 `OrderShipped`는 `resources/views/mail/order-shipped.html`를 렌더링합니다. 뷰는 각 필드를 이름으로 읽으므로(`{{ order.id }}`), 각 필드의 타입은 `Serialize`를 구현해야 합니다.
 
 <!-- By default, `#[derive(Mailable)]` renders that view as the email's HTML body and automatically generates a matching [plain-text version](#plain-text-versions) from it, ensuring mail clients and spam filters receive both formats without you having to maintain two separate templates. -->
-기본적으로 `#[derive(Mailable)]`는 이 뷰를 HTML 본문으로 렌더링하고 같은 내용의 [plain-text version](#plain-text-versions)을 자동 생성합니다. 템플릿을 두 개 관리하지 않아도 메일 클라이언트와 스팸 필터가 두 형식을 모두 받습니다.
+기본적으로 `#[derive(Mailable)]`는 해당 뷰를 이메일의 HTML 본문으로 렌더링하고, 이를 바탕으로 일치하는 [plain-text version](#plain-text-versions)을 자동으로 생성합니다. 따라서 별도의 템플릿 두 개를 유지 관리하지 않아도 메일 클라이언트와 스팸 필터가 두 형식을 모두 받게 됩니다.
 
-<!-- You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (such as `"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path: -->
-`#[mail(..)]` 옵션으로 제목과 HTML 뷰, 일반 텍스트 뷰를 지정할 수 있습니다. `subject`를 생략하면 Laravel은 구조체 이름을 단어로 나눕니다(예: `"Order Shipped"`). 제목의 `{field}` 자리표시자로 구조체 필드를 삽입할 수 있고, `view`로 기본 템플릿 경로를 변경할 수 있습니다.
+<!-- You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (`"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path: -->
+`#[mail(..)]`의 옵션을 사용하여 제목, HTML 뷰, 일반 텍스트 뷰를 사용자 지정할 수 있습니다. `subject`를 생략하면 Laravel은 구조체 이름을 단어로 변환합니다(`"Order Shipped"`). 제목 문자열에는 `{field}` 자리 표시자를 사용하여 구조체 필드 값을 삽입할 수도 있으며, `view`는 기본 템플릿 경로를 재정의합니다:
 
 ```rust
 #[derive(Mailable)]
@@ -236,8 +252,8 @@ pub struct OrderShipped {
 }
 ```
 
-<!-- When a mailable needs computed fields (such as a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context: -->
-라우트 URL이나 서식이 적용된 합계처럼 계산된 필드가 필요하면 구조체에 생성자를 정의하세요. 메일을 보낼 때마다 호출자가 값을 만들 필요가 없습니다. 핸들러나 잡 안에서 mailable을 생성하므로 생성자는 `route!`, `laravel::config()` 및 현재 요청 컨텍스트에 접근할 수 있습니다.
+<!-- When a mailable needs computed fields (like a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context: -->
+메일러블에 계산된 필드(예: 라우트 URL 또는 형식이 지정된 합계)가 필요하면 구조체에 생성자를 정의하여 호출자가 이메일을 보낼 때마다 해당 값을 만들 필요가 없도록 하세요. 핸들러나 작업 안에서 메일러블을 생성하므로 생성자는 `route!`, `laravel::config()` 및 현재 요청 컨텍스트에 접근할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -298,25 +314,40 @@ impl Mailable for OrderShipped {
 <!-- `Message` is a builder with these methods: -->
 `Message`는 다음 메서드를 제공하는 빌더입니다.
 
+<!--
+| Method | Sets |
+| --- | --- |
+| `from` | The sender, instead of `MAIL_FROM_ADDRESS`. |
+| `reply_to` | Addresses that replies go to. |
+| `to`, `cc`, `bcc` | Recipients, added to the recipients the send names. |
+| `subject` | The subject. |
+| `view` | The HTML body, and a text body generated from the same view. |
+| `html`, `text` | The HTML or plain text body on its own, from a `View` or a string. |
+| `attach` | An [attachment](#attachments). |
+| `embed` | An [inline image](#inline-images). |
+| `header` | A custom header, like `List-Unsubscribe`. |
+| `tag` | A name and a value that the provider stores with the email, for filtering and webhooks. |
+| `with` | An option for one provider, like a [Resend template](#transport-options). |
+-->
 | 메서드 | 설정 항목 |
 | --- | --- |
-| `from` | `MAIL_FROM_ADDRESS`를 재정의할 발신자. |
-| `reply_to` | 회신을 받을 주소. |
-| `to`, `cc`, `bcc` | 전송 시 지정한 수신자에 추가할 수신자. |
+| `from` | `MAIL_FROM_ADDRESS` 대신 사용할 발신자. |
+| `reply_to` | 답장을 받을 주소. |
+| `to`, `cc`, `bcc` | 수신자, 전송에서 지정하는 수신자에 추가됩니다. |
 | `subject` | 제목. |
-| `view` | HTML 본문과 같은 뷰에서 생성한 텍스트 본문. |
-| `html`, `text` | `View` 또는 문자열로 지정한 HTML 전용 또는 일반 텍스트 전용 본문. |
+| `view` | HTML 본문과 동일한 뷰에서 생성된 텍스트 본문. |
+| `html`, `text` | `View` 또는 문자열로 HTML 본문이나 일반 텍스트 본문만 설정합니다. |
 | `attach` | [attachment](#attachments). |
 | `embed` | [inline image](#inline-images). |
-| `header` | `List-Unsubscribe` 같은 사용자 정의 헤더. |
-| `tag` | 필터링과 웹훅을 위해 프로바이더가 메일과 함께 저장하는 이름과 값. |
-| `with` | [Resend template](#transport-options)처럼 특정 프로바이더에만 적용할 옵션. |
+| `header` | `List-Unsubscribe`와 같은 사용자 정의 헤더. |
+| `tag` | 필터링과 웹훅을 위해 제공업체가 이메일과 함께 저장하는 이름과 값. |
+| `with` | [Resend template](#transport-options)와 같은 특정 프로바이더용 옵션. |
 
-<!-- `build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (such as `.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (such as `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply). -->
-`build`는 `&self`를 빌립니다. 따라서 테스트에서 [mail fake](#testing)가 검증할 mailable을 보관할 수 있습니다. 필드는 `.to(&self.user)`, `.text(&self.summary)`처럼 참조로 전달하세요. 소유권이 있는 값은 필요할 때 복제하세요. 예를 들어 `.attach(self.pdf.clone())`에서 `Attachment`은 내부 바이트를 저렴하게 공유합니다.
+<!-- `build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (`.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (for example, `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply). -->
+`build`는 `&self`를 빌려서 [mail fake](#testing)가 테스트의 단언에 사용할 mailable을 보관할 수 있게 합니다. 필드는 참조로 전달하고(`.to(&self.user)` 및 `.text(&self.summary)`), 필요할 때 소유한 값을 복제하세요(예: `.attach(self.pdf.clone())`. `Attachment`는 내부 바이트를 적은 비용으로 공유하기 때문입니다).
 
 <!-- Because `Message` itself implements `Mailable`, you may send quick one-off emails without defining a dedicated struct: -->
-`Message` 자체가 `Mailable`을 구현하므로 전용 구조체 없이도 간단한 일회성 메일을 보낼 수 있습니다.
+`Message` 자체가 `Mailable`를 구현하므로, 전용 구조체를 정의하지 않고도 일회성 이메일을 간단히 보낼 수 있습니다:
 
 ```rust
 use laravel::mail::{self, Message};
@@ -374,28 +405,47 @@ mail::to("ops@example.com")
 <!-- Laravel's built-in mail components give your emails a clean, modern design that looks great out of the box and works well for most applications, saving you from wrestling with email HTML and inline styles. Import the [macro components](templates.md#components-with-macros) from `laravel::mail.components` in each view that uses them, as shown above: -->
 Laravel의 기본 메일 컴포넌트를 사용하면 HTML 메일의 인라인 스타일을 일일이 조정하지 않아도 대부분의 애플리케이션에 맞는 디자인을 적용할 수 있습니다. 위 예처럼 사용할 뷰마다 [macro components](templates.md#components-with-macros)를 `laravel::mail.components`에서 가져오세요.
 
+<!--
+| Component | Shows |
+| --- | --- |
+| `mail.button(label, url, color="primary", align="left")` | A link styled as a button: black, or white with a border when `color` is `"secondary"`. `align` also takes `"center"` and `"right"` |
+| `{% call mail.panel() %}..{% endcall %}` | A box that sets content apart |
+| `{% call mail.table() %}..{% endcall %}` | A wrapper for an HTML `<table>` |
+| `{% call mail.subcopy() %}..{% endcall %}` | Fine print below the body. Put it in the `subcopy` block |
+| `mail.header(name, url, logo=none)` | The header row that `laravel::mail.message` shows |
+| `{% call mail.footer() %}..{% endcall %}` | The footer row that `laravel::mail.message` shows |
+-->
 | 컴포넌트 | 표시 내용 |
 | --- | --- |
-| `mail.button(label, url, color="primary", align="left")` | 버튼 모양의 검은색 링크. `color`가 `"secondary"`이면 흰색 바탕에 테두리를 표시합니다. `align`는 `"center"`와 `"right"`도 지원합니다. |
-| `{% call mail.panel() %}..{% endcall %}` | 내용을 구분해 표시하는 상자 |
-| `{% call mail.table() %}..{% endcall %}` | HTML `<table>`를 감싸는 요소 |
-| `{% call mail.subcopy() %}..{% endcall %}` | 본문 아래의 작은 안내문. `subcopy` 블록에 넣습니다. |
-| `mail.header(name, url, logo=none)` | `laravel::mail.message`가 표시하는 헤더 행 |
-| `{% call mail.footer() %}..{% endcall %}` | `laravel::mail.message`가 표시하는 푸터 행 |
+| `mail.button(label, url, color="primary", align="left")` | 버튼 스타일의 링크: 검은색이며, `color`이 `"secondary"`이면 테두리가 있는 흰색입니다. `align`은 `"center"`와 `"right"`도 받습니다. |
+| `{% call mail.panel() %}..{% endcall %}` | 콘텐츠를 구분해 주는 상자 |
+| `{% call mail.table() %}..{% endcall %}` | HTML `<table>`용 래퍼 |
+| `{% call mail.subcopy() %}..{% endcall %}` | 본문 아래의 작은 글씨. `subcopy` 블록에 넣으세요 |
+| `mail.header(name, url, logo=none)` | `laravel::mail.message`이 표시하는 헤더 행 |
+| `{% call mail.footer() %}..{% endcall %}` | `laravel::mail.message`이 표시하는 푸터 행 |
 
 <!-- `laravel::mail.message` has these blocks: -->
-`laravel::mail.message`는 다음 블록을 제공합니다.
+`laravel::mail.message`에는 다음 블록이 있습니다:
 
-| 블록 | 내용 | 기본값 |
+<!--
+| Block | Holds | Default |
 | --- | --- | --- |
-| `content` | 메일 본문 | 비어 있음 |
-| `subcopy` | 버튼 URL 같은 보충 설명 | 비어 있음 |
+| `content` | The email's body | Empty |
+| `subcopy` | Fine print, like the button's URL | Empty |
+| `header` | The header row | `mail.header(app_name, app_url, logo=mail_logo)` |
+| `footer` | The footer row | `© {{ app_name }}. All rights reserved.` |
+| `head` | Extra tags in `<head>` | Empty |
+-->
+| 블록 | 포함 내용 | 기본값 |
+| --- | --- | --- |
+| `content` | 이메일 본문 | 비어 있음 |
+| `subcopy` | 버튼의 URL과 같은 세부 안내 문구 | 비어 있음 |
 | `header` | 헤더 행 | `mail.header(app_name, app_url, logo=mail_logo)` |
 | `footer` | 푸터 행 | `© {{ app_name }}. All rights reserved.` |
 | `head` | `<head>`의 추가 태그 | 비어 있음 |
 
 <!-- Every mail view can read `app_name`, `app_url`, and `mail_logo`, from `APP_NAME`, `APP_URL`, and `MAIL_LOGO_URL`. -->
-모든 메일 뷰에서 `app_name`, `app_url`, `mail_logo`를 읽을 수 있습니다. 각각 `APP_NAME`, `APP_URL`, `MAIL_LOGO_URL`에서 가져온 값입니다.
+모든 메일 뷰는 `APP_NAME`, `APP_URL`, `MAIL_LOGO_URL`에서 `app_name`, `app_url`, `mail_logo`를 읽을 수 있습니다.
 
 <a name="plain-text-versions"></a>
 <!-- ### Plain text versions -->
@@ -419,8 +469,8 @@ Track your order: https://acme.test/orders/42/track
 © Acme. All rights reserved.
 ```
 
-<!-- During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text, as in `{% if not mail_text %}<img src="..." alt="">{% endif %}`. To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable. -->
-두 번째 렌더링에서는 `mail_text` 변수가 참입니다. 따라서 직접 작성한 뷰에서 `{% if not mail_text %}<img src="..." alt="">{% endif %}`처럼 텍스트에 필요 없는 마크업을 제외할 수 있습니다. 텍스트 본문을 직접 작성하려면 `text`에 뷰 또는 문자열을 전달하거나 파생 mailable에 `text` 옵션을 설정하세요.
+<!-- During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text (`{% if not mail_text %}<img src="..." alt="">{% endif %}`). To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable. -->
+두 번째 렌더링 중에는 `mail_text` 변수가 true이므로, 직접 만든 뷰에서 텍스트에 적합하지 않은 마크업(`{% if not mail_text %}<img src="..." alt="">{% endif %}`)을 생략할 수 있습니다. 텍스트 본문을 직접 작성하려면 `text`에 뷰나 문자열을 전달하거나, 파생된 mailable에서 `text` 옵션을 설정하세요.
 
 <a name="customizing-the-layout"></a>
 <!-- ### Customizing the layout -->
@@ -470,7 +520,14 @@ Track your order: https://acme.test/orders/42/track
 <!-- To change the components or the frame itself, copy the framework's view from its `resources/views/mail/` directory into `resources/views/vendor/laravel/mail/`, keep the file name, and edit your copy. Laravel uses your copy in place of its own: -->
 컴포넌트나 바깥 틀을 바꾸려면 프레임워크 뷰를 `resources/views/mail/`에서 `resources/views/vendor/laravel/mail/`로 같은 파일명으로 복사한 뒤 수정하세요. Laravel은 프레임워크의 원본 대신 이 복사본을 사용합니다.
 
-| 프레임워크 뷰 | 복사본 |
+<!--
+| Framework view | Your copy |
+| --- | --- |
+| `laravel::mail.components` | `resources/views/vendor/laravel/mail/components.html` |
+| `laravel::mail.message` | `resources/views/vendor/laravel/mail/message.html` |
+| `laravel::mail.layout` | `resources/views/vendor/laravel/mail/layout.html` |
+-->
+| 프레임워크 뷰 | 사용자 복사본 |
 | --- | --- |
 | `laravel::mail.components` | `resources/views/vendor/laravel/mail/components.html` |
 | `laravel::mail.message` | `resources/views/vendor/laravel/mail/message.html` |
@@ -534,11 +591,11 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone, as in `OrderShipped::new(order.clone())?`. -->
-메일을 보내면 mailable의 소유권이 이전됩니다. 전송 후에도 값을 사용하려면 `OrderShipped::new(order.clone())?`처럼 복제한 값을 mailable에 전달하세요.
+<!-- Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone (`OrderShipped::new(order.clone())?`). -->
+전송 시 mailable의 소유권이 이전됩니다. 전송 후에도 값을 계속 사용하려면 mailable에 복제본을 전달하세요(`OrderShipped::new(order.clone())?`).
 
 <!-- All three delivery methods render and validate the email immediately before returning, so template errors or invalid addresses surface at the call site before anything reaches your mail provider: -->
-세 전송 방식 모두 반환 전에 즉시 메일을 렌더링하고 검증합니다. 템플릿 오류나 잘못된 주소는 메일 프로바이더에 무엇이든 전송하기 전에 호출한 위치에서 확인할 수 있습니다.
+세 가지 전송 메서드 모두 반환하기 직전에 이메일을 렌더링하고 유효성을 검사하므로, 메일 제공업체에 무엇이든 전달되기 전에 호출 지점에서 템플릿 오류나 잘못된 주소가 드러납니다:
 
 <!--
 - **`queue`** pushes the rendered email onto your [queue](#queueing-mail), returning immediately while queue workers deliver it with automatic retries that survive crashes and deploys.
@@ -565,8 +622,8 @@ mail::queue(InvoicePaid { user, total, pdf }).await?;
 <!-- ### Recipients -->
 ### Recipients
 
-<!-- `to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, such as in `src/models/user.rs`: -->
-`to`, `cc`, `bcc`는 `&str`, `String`, `(email, name)` 쌍, `Address` 또는 이들의 배열, `Vec`, 슬라이스를 받습니다. 사용자에게 바로 보내려면 `From<&User> for Address`를 한 번 구현하세요. 다음은 `src/models/user.rs`에 작성하는 예입니다.
+<!-- `to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, for example in `src/models/user.rs`: -->
+`to`, `cc`, `bcc`는 `&str`, `String`, `(email, name)` 쌍, `Address` 또는 이들로 구성된 배열, `Vec`, 슬라이스를 받습니다. 사용자에게 직접 전송하려면 `From<&User> for Address`를 한 번 구현하세요. 예를 들어 `src/models/user.rs`에 구현할 수 있습니다:
 
 ```rust
 use laravel::mail::Address;
@@ -713,8 +770,8 @@ let guide = Attachment::from_url("https://acme.test/guides/onboarding.pdf")
 <!-- #### Attaching in-memory bytes and uploads -->
 #### Attaching in-memory bytes and uploads
 
-<!-- Use `Attachment::from_bytes` when you already have the file's contents in memory (such as a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form: -->
-이미 파일 내용이 메모리에 있다면 `Attachment::from_bytes`를 사용하세요. 생성한 `Vec<u8>`나 `String`가 그 예입니다. 검증된 폼의 `receipt` 필드 같은 [uploaded file](requests.md#files)를 첨부하려면 `Attachment::from_upload`를 사용하세요.
+<!-- Use `Attachment::from_bytes` when you already have the file's contents in memory (a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form: -->
+파일 내용이 이미 메모리에 있는 경우(생성된 `Vec<u8>` 또는 `String`) `Attachment::from_bytes`를 사용하고, 유효성 검사를 통과한 폼의 `receipt` 필드와 같은 [uploaded file](requests.md#files)를 첨부하려면 `Attachment::from_upload`를 사용하세요:
 
 ```rust
 let invoice = Attachment::from_bytes(pdf, format!("Invoice-{number}.pdf"));
@@ -951,14 +1008,24 @@ async fn shipping_an_order_emails_the_customer(app: Application) -> laravel::Res
 <!-- `send` and `send_background` count as sent, and `queue` counts as queued: -->
 `send`와 `send_background`는 발송, `queue`는 큐 등록으로 집계합니다.
 
-| 메서드 | 검증 또는 반환 내용 |
+<!--
+| Method | Asserts or returns |
 | --- | --- |
-| `assert_sent::<T>()`, `assert_queued::<T>()` | `T` 타입의 mailable이 한 번 이상 발송되거나 큐에 등록됨 |
-| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | 발송되거나 큐에 등록된 `T` 타입의 메일이 조건을 만족함 |
-| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | `T` 타입의 mailable이 정확히 `count`번 발송되거나 큐에 등록됨 |
-| `assert_not_sent::<T>()` | `T` 타입의 mailable이 발송되거나 큐에 등록되지 않음 |
-| `assert_nothing_sent()` | 발송되거나 큐에 등록된 메일이 없음 |
-| `sent::<T>()`, `queued::<T>()` | 발송되거나 큐에 등록된 `T` 타입의 메일과 mailable을 순서대로 반환 |
+| `assert_sent::<T>()`, `assert_queued::<T>()` | A mailable of type `T` was sent, or queued, at least once |
+| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | A sent, or queued, email of type `T` matches the predicate |
+| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | A mailable of type `T` was sent, or queued, exactly `count` times |
+| `assert_not_sent::<T>()` | No mailable of type `T` was sent or queued |
+| `assert_nothing_sent()` | No email was sent or queued |
+| `sent::<T>()`, `queued::<T>()` | Each sent, or queued, email of type `T` with its mailable, in order |
+-->
+| 메서드 | 검증하거나 반환하는 내용 |
+| --- | --- |
+| `assert_sent::<T>()`, `assert_queued::<T>()` | `T` 타입의 mailable이 한 번 이상 전송되었거나 큐에 추가되었음 |
+| `assert_sent_where::<T>(predicate)`, `assert_queued_where::<T>(predicate)` | 전송되었거나 큐에 추가된 `T` 타입의 이메일이 조건자를 만족함 |
+| `assert_sent_times::<T>(count)`, `assert_queued_times::<T>(count)` | `T` 타입의 mailable이 정확히 `count`번 전송되었거나 큐에 추가되었음 |
+| `assert_not_sent::<T>()` | `T` 타입의 mailable이 전송되거나 큐에 추가되지 않았음 |
+| `assert_nothing_sent()` | 전송되거나 큐에 추가된 이메일이 없음 |
+| `sent::<T>()`, `queued::<T>()` | 전송되었거나 대기열에 추가된 `T` 타입의 각 이메일과 해당 mailable을 순서대로 반환 |
 
 <!-- The predicate passed to `assert_sent_where` or `assert_queued_where` receives the recorded email, which provides `subject()`, `html()`, `text()`, `has_to`, `has_cc`, `has_bcc`, and `mailable()` to inspect both the rendered message and the original mailable's fields: -->
 `assert_sent_where` 또는 `assert_queued_where`에 전달하는 조건 함수는 기록된 메일을 받습니다. `subject()`, `html()`, `text()`, `has_to`, `has_cc`, `has_bcc`, `mailable()`를 통해 렌더링된 메시지와 원래 mailable 필드를 검사할 수 있습니다.

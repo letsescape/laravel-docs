@@ -59,13 +59,22 @@ SESSION_ENCRYPT=false
 <!-- You may customize the session cookie itself using these environment variables, though the defaults work well for most applications: -->
 다음 환경 변수로 세션 쿠키 자체를 사용자 정의할 수 있습니다. 다만 기본값은 대부분의 애플리케이션에 적합합니다.
 
+<!--
+| Variable | Sets | Default |
+| --- | --- | --- |
+| `SESSION_COOKIE` | The cookie's name | the app's name, as `laravel_session` |
+| `SESSION_DOMAIN` | The cookie's `Domain` | none |
+| `SESSION_SECURE_COOKIE` | Whether the cookie is sent only over HTTPS | when the request arrived over HTTPS |
+| `SESSION_SAME_SITE` | The cookie's `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | Whether the session ends when the browser closes | `false` |
+-->
 | 변수 | 설정 항목 | 기본값 |
 | --- | --- | --- |
-| `SESSION_COOKIE` | 쿠키 이름 | `laravel_session`과 같은 애플리케이션 이름 |
+| `SESSION_COOKIE` | 쿠키 이름 | `laravel_session` 형식의 앱 이름 |
 | `SESSION_DOMAIN` | 쿠키의 `Domain` | 없음 |
-| `SESSION_SECURE_COOKIE` | HTTPS에서만 쿠키를 전송할지 여부 | 요청이 HTTPS로 도착한 경우 |
+| `SESSION_SECURE_COOKIE` | 쿠키를 HTTPS를 통해서만 전송할지 여부 | 요청이 HTTPS를 통해 들어온 경우 |
 | `SESSION_SAME_SITE` | 쿠키의 `SameSite` | `lax` |
-| `SESSION_EXPIRE_ON_CLOSE` | 브라우저를 닫으면 세션을 종료할지 여부 | `false` |
+| `SESSION_EXPIRE_ON_CLOSE` | 브라우저를 닫을 때 세션을 종료할지 여부 | `false` |
 
 <!-- The `cookie` driver works well as long as your sessions stay small. Browsers ignore cookies larger than 4 KB, and that limit includes any old input and validation errors flashed after a failed form submission, so a single long text field can overflow the cookie. In debug mode and in tests, a session that exceeds the cookie size limit fails the request. If you run into this limit, store less in the session or switch to the `database` or `redis` driver. -->
 `cookie` 드라이버는 세션 크기가 작게 유지되는 동안 잘 작동합니다. 브라우저는 4KB보다 큰 쿠키를 무시합니다. 이 한도에는 폼 제출 실패 후 플래시된 이전 입력과 유효성 검증 오류도 포함되므로, 긴 텍스트 필드 하나만으로도 쿠키 한도를 초과할 수 있습니다. 디버그 모드와 테스트에서는 세션이 쿠키 크기 한도를 초과하면 요청이 실패합니다. 이 한도에 도달하면 세션에 저장하는 양을 줄이거나 `database` 또는 `redis` 드라이버로 전환하세요.
@@ -159,11 +168,15 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession`, such as an `api` route, panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first. -->
-라우트 미들웨어에서도 `r.Session()`을 호출할 수 있습니다. `api` 라우트처럼 `StartSession`을 실행하지 않는 라우트에서 `r.Session()`을 호출하면 패닉이 발생하고 요청은 서버 오류로 실패합니다. 미들웨어가 세션이 없을 수 있는 라우트에서도 실행된다면 먼저 `r.HasSession()`을 확인하세요.
+<!-- Route middleware may call `r.Session()` as well. Calling `r.Session()` on a route that doesn't run `StartSession` (like an `api` route) panics, and the request fails with a server error. If your middleware runs on routes that might not have a session, check `r.HasSession()` first. -->
+라우트 미들웨어에서도 `r.Session()`를 호출할 수 있습니다. `StartSession`를 실행하지 않는 라우트(예: `api` 라우트)에서 `r.Session()`를 호출하면 패닉이 발생하고 요청이 서버 오류로 실패합니다. 세션이 없을 수도 있는 라우트에서 미들웨어가 실행된다면 먼저 `r.HasSession()`를 확인하세요.
 
+<!--
 > [!NOTE]
-> Laravel은 핸들러가 반환된 뒤 응답을 보내기 전에 세션을 저장합니다. [streamed response](responses.md#streamed-responses)를 반환한다면 `web.Stream`을 반환하기 전에 핸들러에서 세션 변경을 모두 수행하세요. Laravel은 세션을 저장한 뒤에 스트림 함수를 호출하기 때문입니다.
+> Laravel saves the session after your handler returns and before it sends the response. If you return a [streamed response](responses.md#streamed-responses), make any session changes in the handler before returning `web.Stream`, because Laravel calls the stream's function after the session is saved.
+-->
+> [!NOTE]
+> Laravel은 핸들러가 반환된 후 응답을 보내기 전에 세션을 저장합니다. [streamed response](responses.md#streamed-responses)을 반환하는 경우, Laravel은 세션이 저장된 후에 스트림의 함수를 호출하므로 `web.Stream`을 반환하기 전에 핸들러에서 세션 변경을 모두 수행하세요.
 
 <a name="retrieving-data"></a>
 <!-- ### Retrieving data -->
@@ -240,8 +253,8 @@ settings, ok := r.Session().Value[Settings]("settings")
 <!-- ### Flash data -->
 ### Flash data
 
-<!-- Sometimes you only want to store an item in the session for the next request, such as a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it: -->
-폼 제출 후의 확인 배너처럼 다음 요청까지만 세션에 항목을 저장하고 싶을 때가 있습니다. `Flash` 메서드는 현재 요청과 다음 요청을 위해 값을 저장하며, 그 이후 Laravel이 삭제합니다.
+<!-- Sometimes you only want to store an item in the session for the next request, like a confirmation banner after a form submission. The `Flash` method stores a value for the current request and the next request, after which Laravel deletes it: -->
+폼 제출 후 표시하는 확인 배너처럼, 다음 요청을 위해서만 세션에 항목을 저장하고 싶을 때가 있습니다. `Flash` 메서드는 현재 요청과 다음 요청 동안 값을 저장하며, 그 이후에는 Laravel이 해당 값을 삭제합니다:
 
 ```go
 package posts
@@ -310,15 +323,15 @@ r.Session().Regenerate()
 r.Session().Invalidate()
 ```
 
-<!-- Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver such as `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
-`Regenerate`와 `Invalidate`는 모두 새 CSRF 토큰도 생성합니다. `database`나 `redis` 같은 서버 측 드라이버에서는 이전 세션 ID가 즉시 작동하지 않게 됩니다. `cookie` 드라이버는 서버에 상태를 저장하지 않으므로 이전 세션 쿠키의 사본은 만료될 때까지 유효합니다. 따라서 로그아웃 시 모든 곳에서 세션을 취소해야 한다면 서버 측 드라이버를 사용하세요.
+<!-- Both `Regenerate` and `Invalidate` also generate a new CSRF token. With a server-side driver like `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
+`Regenerate`와 `Invalidate` 모두 새 CSRF 토큰도 생성합니다. `database`나 `redis` 같은 서버 측 드라이버를 사용하면 이전 세션 ID는 즉시 작동하지 않게 됩니다. `cookie` 드라이버는 서버에 상태를 저장하지 않으므로 이전 세션 쿠키의 복사본은 만료될 때까지 유효합니다. 따라서 로그아웃 시 모든 곳에서 세션을 무효화해야 한다면 서버 측 드라이버를 사용하세요.
 
 <a name="session-stores-of-your-own"></a>
 <!-- ## Session stores of your own -->
 ## Session stores of your own
 
-<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, such as Memcached, implement the `session.Store` interface: -->
-Memcached처럼 Laravel 내장 드라이버가 지원하지 않는 백엔드에 세션을 저장해야 한다면 `session.Store` 인터페이스를 구현하세요.
+<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover (Memcached, for example), implement the `session.Store` interface: -->
+Laravel의 내장 드라이버가 지원하지 않는 백엔드(예: Memcached)에 세션을 저장해야 한다면 `session.Store` 인터페이스를 구현하세요:
 
 ```go
 package sessions
@@ -358,19 +371,19 @@ func (s *MemcachedStore) Destroy(ctx context.Context, id string) error {
 ```
 
 <!-- Laravel encodes the session for you, and encrypts it when `SESSION_ENCRYPT` is `true`, so your store saves each payload and returns it unchanged: -->
-Laravel이 세션을 인코딩하고, `SESSION_ENCRYPT`가 `true`이면 암호화도 처리합니다. 따라서 저장소는 각 페이로드를 저장하고 변경 없이 반환하면 됩니다.
+Laravel은 세션을 인코딩하고 `SESSION_ENCRYPT`가 `true`이면 암호화도 수행하므로, 스토어는 각 페이로드를 저장하고 변경 없이 반환합니다:
 
 <!--
 - `Read` returns the payload stored under the ID, or `nil` and no error when no session exists or when the session has been idle longer than its lifetime.
 - `Write` stores the payload. When `write.Existing` is `true`, update the record only if the session still exists so a session destroyed by a logout while the request ran stays destroyed. `write` also holds the user's ID, IP address, and user agent for stores that record them.
-- `Destroy` deletes a session, such as after its ID is regenerated or invalidated.
+- `Destroy` deletes a session (for example, after its ID is regenerated or invalidated).
 -->
-- `Read`는 해당 ID에 저장된 페이로드를 반환합니다. 세션이 없거나 수명보다 오래 비활성 상태였으면 오류 없이 `nil`을 반환합니다.
-- `Write`는 페이로드를 저장합니다. `write.Existing`이 `true`이면 세션이 아직 존재할 때만 레코드를 갱신하세요. 그러면 요청 처리 중 로그아웃으로 삭제된 세션이 계속 삭제 상태로 유지됩니다. `write`에는 이를 기록하는 저장소를 위해 사용자 ID, IP 주소, 사용자 에이전트도 포함됩니다.
-- `Destroy`는 ID가 재생성되거나 무효화된 경우 등에서 세션을 삭제합니다.
+- `Read`는 해당 ID로 저장된 페이로드를 반환합니다. 세션이 없거나 세션의 유휴 시간이 수명을 초과한 경우에는 오류 없이 `nil`을 반환합니다.
+- `Write`는 페이로드를 저장합니다. `write.Existing`이 `true`이면 세션이 여전히 존재할 때만 레코드를 업데이트하여, 요청 실행 중 로그아웃으로 삭제된 세션이 삭제된 상태로 유지되도록 하세요. `write`에는 사용자 ID, IP 주소, 사용자 에이전트를 기록하는 스토어를 위해 이러한 정보도 포함되어 있습니다.
+- `Destroy`는 세션을 삭제합니다(예: 세션 ID가 재생성되거나 무효화된 후).
 
 <!-- Each method receives the request's context, so your store may reach a client in your [services](services.md#in-jobs-commands-and-domain-packages) with `services.From(ctx)`. -->
-각 메서드는 요청의 컨텍스트를 받으므로 저장소에서 `services.From(ctx)`로 [services](services.md#in-jobs-commands-and-domain-packages)의 클라이언트에 접근할 수 있습니다.
+각 메서드는 요청의 컨텍스트를 받으므로, 스토어는 `services.From(ctx)`을 사용하여 [services](services.md#in-jobs-commands-and-domain-packages)의 클라이언트에 접근할 수 있습니다.
 
 <!-- Two additional interfaces are optional. Implement `session.GarbageCollector` to delete expired sessions when your backend doesn't expire keys automatically, and implement `session.UserSessions` to delete a user's other sessions when they change their password if your store can look up sessions by user ID. -->
 두 가지 추가 인터페이스는 선택 사항입니다. 백엔드가 키를 자동으로 만료시키지 않는다면 `session.GarbageCollector`를 구현하여 만료된 세션을 삭제하세요. 저장소가 사용자 ID로 세션을 조회할 수 있다면 `session.UserSessions`를 구현하여 비밀번호 변경 시 사용자의 다른 세션을 삭제하세요.

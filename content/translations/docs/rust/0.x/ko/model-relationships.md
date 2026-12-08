@@ -88,15 +88,15 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<Page> {
 }
 ```
 
-<!-- Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods such as `post.comments()`), preventing accidental N+1 queries by design. -->
-연관관계는 내부에서 자동 지연 로딩되지 않습니다. 필요한 연관관계를 `with`로 미리 로드하거나 `post.comments()` 같은 메서드로 직접 쿼리하므로, 의도치 않은 N+1 쿼리를 설계상 방지합니다.
+<!-- Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods like `post.comments()`), preventing accidental N+1 queries by design. -->
+관계는 내부적으로 지연 로딩되지 않습니다. 필요한 관계는 `with`로 미리 로드하거나 `post.comments()` 같은 메서드로 직접 쿼리하여, 의도치 않은 N+1 쿼리가 발생하지 않도록 설계되었습니다.
 
 <a name="declaring-relationships"></a>
 <!-- ## Declaring relationships -->
 ## Declaring relationships
 
-<!-- Annotate a model field with the relationship attribute and its matching wrapper type (such as `#[belongs_to]` with `BelongsTo<User>` or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading). -->
-모델 필드에 연관관계 속성과 대응하는 래퍼 타입을 지정합니다. 예를 들어 `#[belongs_to]`에는 `BelongsTo<User>`, `#[has_many]`에는 `HasMany<Comment>`를 사용합니다. 연관관계 필드는 데이터베이스 컬럼이 아니며 [eager loading](#eager-loading)으로 요청하기 전까지 쿼리는 미로드 상태로 반환합니다.
+<!-- Annotate a model field with the relationship attribute and its matching wrapper type (`#[belongs_to]` with `BelongsTo<User>`, or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading). -->
+모델 필드에 관계 속성과 그에 맞는 래퍼 타입(`#[belongs_to]`와 `BelongsTo<User>` 또는 `#[has_many]`와 `HasMany<Comment>`)을 지정하세요. 관계 필드는 데이터베이스 열이 아니며, [eager loading](#eager-loading)를 통해 요청하기 전까지 쿼리는 기본적으로 관계를 로드하지 않은 상태로 반환합니다.
 
 <a name="has-one-and-has-many"></a>
 <!-- ### Has one and has many -->
@@ -125,8 +125,8 @@ pub struct User {
 }
 ```
 
-<!-- A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent, such as a `Profile` with a `user_id` column. Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found: -->
-`#[has_one]`도 같은 명명 규칙을 따르며, `user_id`가 있는 `Profile`처럼 부모당 관련 행이 최대 하나일 때 사용합니다. 레코드가 없을 수 있으면 대상 타입을 `Option`으로 감쌉니다(`HasOne<Option<Profile>>`). 필수가 아닌 타입으로 감싸지 않은 `HasOne<Profile>`은 프로필이 없으면 로딩에 실패합니다.
+<!-- A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent (for example, a `Profile` with a `user_id` column). Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found: -->
+부모마다 관련 행이 최대 하나만 존재하는 경우(예: `user_id` 열이 있는 `Profile`), `#[has_one]` 관계도 같은 명명 규칙을 따릅니다. 레코드가 존재하지 않을 수 있다면 대상 타입을 `Option`로 감싸세요(`HasOne<Option<Profile>>`). 프로필을 찾지 못하면 선택적이지 않은 `HasOne<Profile>`를 로드하는 데 실패하기 때문입니다:
 
 ```rust
 #[has_one]
@@ -281,19 +281,19 @@ pub struct User {
 pub latest_order: HasOne<Option<Order>>,
 ```
 
-<!-- To select a record by the largest or smallest value of a column, such as a user's largest order by price, use `of_many` with `max` or `min`: -->
-가격이 가장 큰 주문처럼 컬럼 최댓값이나 최솟값으로 선택하려면 `of_many`에 `max` 또는 `min`을 사용합니다.
+<!-- To select a record by the largest or smallest value of a column (like a user's largest order by price), use `of_many` with `max` or `min`: -->
+열의 최댓값이나 최솟값을 기준으로 레코드를 선택하려면(예: 사용자의 주문 중 가격이 가장 높은 주문), `of_many`를 `max` 또는 `min`와 함께 사용하세요:
 
 ```rust
 #[has_one(of_many(Order::price, max))]
 pub largest_order: HasOne<Option<Order>>,
 ```
 
-<!-- Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options, such as `#[morph_one(Image::imageable, latest_of_many)]`. -->
-동률이면 `max`, `latest_of_many`는 큰 기본 키를, `min`, `oldest_of_many`는 작은 기본 키를 선택합니다. 정렬 컬럼이 `NULL`인 행은 제외됩니다. `#[morph_one]`과 `#[has_one_through]`도 `#[morph_one(Image::imageable, latest_of_many)]`처럼 같은 옵션을 받습니다.
+<!-- Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options (`#[morph_one(Image::imageable, latest_of_many)]`). -->
+값이 같으면 `max`와 `latest_of_many`는 기본 키가 더 큰 행을, `min`와 `oldest_of_many`는 기본 키가 더 작은 행을 선택합니다. 정렬 기준 열이 `NULL`인 행은 제외됩니다. `#[morph_one]`와 `#[has_one_through]`도 같은 옵션을 지원합니다(`#[morph_one(Image::imageable, latest_of_many)]`).
 
 <!-- A has-one-of-many relationship works like any other `#[has_one]` with `with`, `with_count`, and `has_where`. Conditions apply specifically to the single selected row, so this query finds users whose latest order is pending rather than users who have any pending order: -->
-has-one-of-many 연관관계는 다른 `#[has_one]`처럼 `with`, `with_count`, `has_where`와 함께 동작합니다. 조건은 선택된 단일 행에 적용되므로 다음 쿼리는 보류 주문이 하나라도 있는 사용자가 아니라 최신 주문이 보류 상태인 사용자를 찾습니다.
+has-one-of-many 관계는 다른 `#[has_one]`와 마찬가지로 `with`, `with_count`, `has_where`와 함께 작동합니다. 조건은 선택된 단일 행에만 적용되므로, 이 쿼리는 대기 중인 주문이 하나라도 있는 사용자가 아니라 가장 최근 주문이 대기 중인 사용자를 찾습니다:
 
 ```rust
 use crate::models::{Order, User};
@@ -305,8 +305,8 @@ let waiting = User::query()
     .await?;
 ```
 
-<!-- [Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (such as the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection. -->
-[Constrained eager loads](#constraining-eager-loads)도 행 선택 후 적용됩니다. `User::latest_order.query(|orders| orders.filter(..))`는 최신 주문을 먼저 선택하고 필터를 만족할 때만 로드합니다. 결제된 최신 주문처럼 조건에 맞는 행 *중에서* 최신 주문을 찾으려면 연관관계 속성에 [`filter`](#filtered-relationships)를 선언해 선택 전에 필터를 실행합니다.
+<!-- [Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (like the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection. -->
+[Constrained eager loads](#constraining-eager-loads)도 행을 선택한 후에 적용됩니다. `User::latest_order.query(|orders| orders.filter(..))`는 가장 최근 주문을 먼저 선택하고, 필터를 충족하는 경우에만 로드합니다. 조건에 맞는 행 *중에서* 가장 최근 주문(예: 결제된 주문 중 가장 최근 주문)을 원한다면, 관계 속성에 [`filter`](#filtered-relationships)를 선언하여 선택 전에 필터가 실행되도록 하세요.
 
 <a name="has-many-through"></a>
 <!-- ### Has one through and has many through -->
@@ -351,10 +351,10 @@ pub struct Environment {
 ```
 
 <!-- `#[has_many_through]` references two existing relationships: the parent's relationship to the intermediate model, followed by the intermediate model's relationship to the target model. Both steps may be `#[has_one]`, `#[has_many]`, `#[morph_one]`, or `#[morph_many]` (excluding [has-one-of-many](#has-one-of-many) relationships). Because keys are inherited from those two relationships, through attributes take no key options. -->
-`#[has_many_through]`는 기존 연관관계 두 개를 참조합니다. 먼저 부모와 중간 모델, 다음으로 중간 모델과 대상 모델의 연관관계입니다. 두 단계 모두 `#[has_one]`, `#[has_many]`, `#[morph_one]`, `#[morph_many]`를 사용할 수 있지만 [has-one-of-many](#has-one-of-many)는 제외합니다. 키는 두 연관관계에서 상속하므로 through 속성에는 키 옵션이 없습니다.
+`#[has_many_through]`는 기존 관계 두 개를 참조합니다. 먼저 부모에서 중간 모델로의 관계를 참조하고, 이어서 중간 모델에서 대상 모델로의 관계를 참조합니다. 두 단계 모두 `#[has_one]`, `#[has_many]`, `#[morph_one]` 또는 `#[morph_many]`일 수 있습니다([has-one-of-many](#has-one-of-many) 관계 제외). 키는 이 두 관계에서 상속되므로, through 속성은 키 옵션을 받지 않습니다.
 
-<!-- `#[has_one_through]` follows the same pattern when at most one related row exists, such as reaching a car's owner through a mechanic's car: -->
-`#[has_one_through]`는 정비공의 자동차를 거쳐 자동차 소유자를 찾는 것처럼 관련 행이 최대 하나인 경우 같은 패턴을 따릅니다.
+<!-- `#[has_one_through]` follows the same pattern when at most one related row exists, like reaching a car's owner through a mechanic's car: -->
+관련 행이 최대 하나만 존재하는 경우, 정비사의 자동차를 통해 자동차 소유자에 접근하는 것처럼 `#[has_one_through]`도 같은 패턴을 따릅니다:
 
 ```rust
 #[has_one]
@@ -363,8 +363,8 @@ pub car: HasOne<Option<Car>>,
 pub car_owner: HasOneThrough<Option<Owner>>,
 ```
 
-<!-- To pick one of many rows through the intermediate model, such as a project's latest deployment across all environments, place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step: -->
-모든 환경 중 프로젝트의 최신 배포처럼 중간 모델을 통해 여러 행 중 하나를 선택하려면, 두 번째 단계에 `latest_of_many` 연관관계를 참조하는 대신 `#[has_one_through]`에 [`latest_of_many`](#has-one-of-many) 옵션을 직접 둡니다.
+<!-- To pick one of many rows through the intermediate model (for example, a project's latest deployment across all environments), place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step: -->
+중간 모델을 통해 여러 행 중 하나를 선택하려면(예: 모든 환경에 걸쳐 프로젝트의 최신 배포 선택), 두 번째 단계에서 `latest_of_many` 관계를 참조하는 대신 `#[has_one_through]`에 [`latest_of_many`](#has-one-of-many) 옵션을 직접 지정하세요:
 
 ```rust
 #[has_one_through(
@@ -386,8 +386,8 @@ let deployments = project
     .await?;
 ```
 
-<!-- A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead, such as `create!(environment.deployments() { .. })`. Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`. -->
-through 연관관계는 새 배포를 소유할 중간 환경을 결정할 수 없어 읽기 전용입니다. `create!(environment.deployments() { .. })`처럼 환경을 통해 생성합니다. `project.deployments()`로 생성을 시도하면 삽입 전에 실패하며 `Environment::deployments`를 명시한 오류를 반환합니다.
+<!-- A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead (`create!(environment.deployments() { .. })`). Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`. -->
+through 관계는 어떤 중간 환경이 새 배포를 소유해야 하는지 결정할 수 없으므로 읽기 전용입니다. 대신 해당 환경을 통해 배포를 생성하세요(`create!(environment.deployments() { .. })`). `project.deployments()`을 통해 생성을 시도하면 아무것도 삽입하기 전에 실패하며, `Environment::deployments`을 명시하는 오류를 반환합니다.
 
 <a name="filtered-relationships"></a>
 <!-- ### Filtered relationships -->
@@ -427,8 +427,8 @@ let authors = User::query()
     .await?;
 ```
 
-<!-- The `filter` expression uses typed columns as in `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) such as `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`. -->
-`filter`는 `query().filter(...)`처럼 타입이 있는 컬럼을 사용하므로 컬럼명과 값 타입을 컴파일 시점에 검사합니다. 조건을 `&`로 결합하거나 `filter = Post::published()`처럼 [scope](models.md#scopes)를 호출할 수 있습니다. `#[morph_to]`를 제외한 모든 연관관계 속성이 `filter`를 지원합니다.
+<!-- The `filter` expression uses typed columns like `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) like `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`. -->
+`filter` 표현식은 `query().filter(...)`처럼 타입이 지정된 컬럼을 사용하므로, 컴파일 시점에 컬럼 이름과 값 타입이 검증됩니다. `&`로 조건을 결합하거나 `filter = Post::published()` 같은 [scope](models.md#scopes)을 호출할 수 있습니다. `#[morph_to]`를 제외한 모든 관계 속성은 `filter`을 지원합니다.
 
 <!-- #### Filtering join-row columns -->
 #### Filtering join-row columns
@@ -457,11 +457,11 @@ let comment = create!(post.approved_comments() { body: "Thanks!" }).await?;
 user.admin_roles().attach(&role).await?;
 ```
 
-<!-- Non-equality filters such as `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
-`!Post::published_at.is_null()` 같은 동등 조건 외의 필터는 자동으로 채워지지 않습니다. 따라서 `user.published_posts()`로 생성한 게시물은 `published_at`을 직접 설정하지 않으면 초안으로 남습니다.
+<!-- Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself. -->
+`!Post::published_at.is_null()` 같은 동등 비교가 아닌 필터는 값을 자동으로 채우지 않으므로, `user.published_posts()`을 통해 생성한 게시물은 `published_at`을 직접 설정하지 않는 한 초안으로 남습니다.
 
 <!-- On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched: -->
-필터가 있는 `#[belongs_to_many]`에서 쓰기 메서드(`detach`, `sync`, `toggle`, `update_join_row`)는 필터와 일치하는 조인 행만 변경하고 다른 역할은 유지합니다.
+필터가 적용된 `#[belongs_to_many]` 관계에서 쓰기 메서드(`detach`, `sync`, `toggle`, `update_join_row`)는 필터와 일치하는 조인 행에만 영향을 주며, 다른 역할은 그대로 유지합니다:
 
 ```rust
 // Replaces only the user's admin roles, leaving non-admin roles intact...
@@ -608,8 +608,8 @@ let users = User::query()
 <!-- ### Filtering by the number of related rows -->
 ### Filtering by the number of related rows
 
-<!-- When checking for at least one related row isn't enough (such as a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number: -->
-게시물이 세 개 이상인 작성자 순위처럼 관련 행이 하나 이상인지 확인하는 것만으로 부족하다면 `User::posts.count()`를 숫자와 비교합니다.
+<!-- When checking for at least one related row isn't enough (for example, a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number: -->
+관련 행이 하나 이상 존재하는지 확인하는 것만으로 충분하지 않은 경우(예: 게시물이 3개 이상인 작성자를 나열하는 순위표), `User::posts.count()`을 사용하여 숫자와 비교하세요:
 
 ```rust
 use crate::models::{Post, User};
@@ -807,11 +807,18 @@ for user in &users {
 <!-- The return type depends on the aggregate and column type: -->
 반환 타입은 집계 함수와 컬럼 타입에 따라 달라집니다.
 
-| 메서드 | 컬럼 | 반환 타입 |
+<!--
+| Method | Columns | Return type |
 | --- | --- | --- |
-| `sum(column)` | 숫자 컬럼 | 정수는 `i64`, 실수는 `f64`, 소수는 `Decimal`(관련 행이 없으면 `0`) |
-| `avg(column)` | 숫자 컬럼 | `Option<f64>` |
-| `max(column)`, `min(column)` | 숫자, 텍스트, 날짜와 시간 | 컬럼 내부 타입의 `Option<T>` |
+| `sum(column)` | Numeric columns | `i64` for integers, `f64` for floats, `Decimal` for decimals (`0` when no related rows exist) |
+| `avg(column)` | Numeric columns | `Option<f64>` |
+| `max(column)`, `min(column)` | Numbers, text, dates, and times | `Option<T>` for the column's inner type |
+-->
+| 메서드 | 열 | 반환 타입 |
+| --- | --- | --- |
+| `sum(column)` | 숫자형 열 | 정수는 `i64`, 부동소수점 수는 `f64`, 십진수는 `Decimal` (관련 행이 없으면 `0`) |
+| `avg(column)` | 숫자형 열 | `Option<f64>` |
+| `max(column)`, `min(column)` | 숫자, 텍스트, 날짜 및 시간 | 열의 내부 타입에 대한 `Option<T>` |
 
 <!-- Use `with_exists` to check whether any related row exists and read the boolean via `exists()`. Like `with_count`, it accepts a single relationship or a tuple: -->
 `with_exists`로 관련 행 존재 여부를 확인하고 `exists()`로 불리언을 읽습니다. `with_count`처럼 단일 연관관계나 튜플을 받습니다.
@@ -828,18 +835,18 @@ let writers = users
     .count();
 ```
 
-<!-- Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) such as `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`). -->
-모든 집계 메서드에 제약 연관관계를 사용할 수 있고, `with_max(User::roles, Membership::expires_at)`처럼 [join-row columns](#defining-join-row-models)도 집계할 수 있습니다. 한 연관관계 필드는 `with_count(User::posts)`와 `with_sum(User::posts, Post::votes)`처럼 여러 집계 결과를 동시에 저장할 수 있습니다.
+<!-- Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) like `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`). -->
+제약 조건이 있는 관계는 모든 집계 메서드에서 작동하며, `with_max(User::roles, Membership::expires_at)`처럼 [join-row columns](#defining-join-row-models)도 집계할 수 있습니다. 하나의 관계 필드에 여러 계산된 집계 값을 동시에 저장할 수 있습니다(예: `with_count(User::posts)`와 `with_sum(User::posts, Post::votes)` 모두).
 
 <!-- Because model queries hydrate every column of the model, they do not expose `select` or `add_select`. These relationship aggregate methods cover most summary views; for arbitrary custom projections, query [`db::table`](queries.md#retrieving-rows) into a struct deriving `db::FromRow`. -->
-모델 쿼리는 모델의 모든 컬럼을 하이드레이션하므로 `select`, `add_select`를 제공하지 않습니다. 대부분의 요약 화면은 연관관계 집계 메서드로 처리할 수 있습니다. 임의의 사용자 정의 프로젝션에는 [`db::table`](queries.md#retrieving-rows)을 쿼리해 `db::FromRow`를 파생하는 구조체로 받습니다.
+모델 쿼리는 모델의 모든 열을 채우므로 `select`나 `add_select`을 노출하지 않습니다. 이러한 관계 집계 메서드는 대부분의 요약 뷰를 지원합니다. 임의의 사용자 정의 프로젝션이 필요한 경우, [`db::table`](queries.md#retrieving-rows)를 쿼리하여 결과를 `db::FromRow`을 파생하는 구조체에 담으세요.
 
 <a name="loading-into-models-you-already-have"></a>
 <!-- ### Loading into models you already have -->
 ### Loading into models you already have
 
-<!-- When you already hold a model (such as one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`: -->
-[route model binding](models.md#route-model-binding)으로 주입된 모델이나 모델의 `Vec`을 이미 가지고 있다면 `with`가 받는 연관관계나 튜플로 `load`를 호출합니다.
+<!-- When you already hold a model (like one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`: -->
+이미 모델(예: [route model binding](models.md#route-model-binding)을 통해 주입된 모델)이나 모델의 `Vec`를 보유하고 있다면, `with`에서 허용하는 관계 또는 튜플을 전달하여 `load`를 호출하세요:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -962,8 +969,8 @@ if let Some(comments) = post.comments.try_loaded() {
 }
 ```
 
-<!-- If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (such as `sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add, such as ``add `.with_max(User::posts, Post::votes)` to the query``. -->
-`with_count`, `with_exists` 대신 연관관계를 로드해도 `post.comments.count()`, `post.comments.exists()`는 로드한 레코드를 검사해 동작합니다. 요청하지 않은 `sum`, `max`, `min`, `avg` 같은 다른 집계는 ``add `.with_max(User::posts, Post::votes)` to the query``처럼 추가할 호출을 명시하며 패닉을 일으킵니다.
+<!-- If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (`sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add (for example, ``add `.with_max(User::posts, Post::votes)` to the query``). -->
+`with_count`나 `with_exists`을 호출하는 대신 관계를 로드한 경우에도 `post.comments.count()`와 `post.comments.exists()`는 로드된 레코드를 검사하여 작동합니다. 요청하지 않은 다른 집계 값(`sum`, `max`, `min` 또는 `avg`)을 읽으면 추가해야 할 정확한 호출(예: ``add `.with_max(User::posts, Post::votes)` to the query``)을 안내하는 패닉이 발생합니다.
 
 <a name="creating-related-models"></a>
 <!-- ## Creating and updating related models -->
@@ -1042,10 +1049,10 @@ let post = create!(Post {
 ```
 
 <!-- To learn more about nested and batched creates, check out [Creating related models together](models.md#creating-related-models-together). -->
-중첩 생성과 일괄 생성은 [Creating related models together](models.md#creating-related-models-together)를 참조하세요.
+중첩 생성과 일괄 생성에 대해 자세히 알아보려면 [Creating related models together](models.md#creating-related-models-together)를 확인하세요.
 
-<!-- To reassign a `#[belongs_to]` relationship to a different parent (such as transferring a post to another author), assign the new parent model inside `update!`: -->
-게시물을 다른 작성자에게 넘기는 것처럼 `#[belongs_to]`를 다른 부모로 재할당하려면 `update!` 안에 새 부모 모델을 할당합니다.
+<!-- To reassign a `#[belongs_to]` relationship to a different parent (for example, transferring a post to another author), assign the new parent model inside `update!`: -->
+`#[belongs_to]` 관계를 다른 부모에 다시 할당하려면(예: 게시물을 다른 작성자에게 이전하는 경우), `update!` 안에서 새 부모 모델을 할당하세요:
 
 ```rust
 use laravel::model::update;
@@ -1060,11 +1067,11 @@ Laravel은 데이터베이스의 `user_id`와 메모리의 `post.user`를 갱신
 <!-- ## Attaching and syncing join rows -->
 ## Attaching and syncing join rows
 
-<!-- Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (such as `post_tag` connecting `posts` and `tags`). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows. -->
-자식 테이블에 직접 외래 키를 두는 일대다와 달리 다대다는 `posts`, `tags`를 연결하는 `post_tag` 같은 중간 테이블에 연결을 저장합니다. 조인 테이블의 행을 직접 삽입하고 삭제할 필요 없이 `#[belongs_to_many]`에서 연결, 해제, 동기화, 전환, 갱신하는 헬퍼를 제공합니다.
+<!-- Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (`post_tag` connecting `posts` and `tags`, for example). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows. -->
+외래 키가 자식 테이블에 직접 있는 일대다 관계와 달리, 다대다 관계는 중간 조인 테이블에 연결을 저장합니다(예: `posts`와 `tags`를 연결하는 `post_tag`). 해당 조인 테이블에서 행을 수동으로 삽입하고 삭제하는 대신, Laravel은 조인 행의 연결, 연결 해제, 동기화, 토글 및 업데이트를 위한 헬퍼 메서드를 `#[belongs_to_many]` 관계에 직접 제공합니다.
 
 <!-- To link one or more related records to a model, pass a model, a primary key, or an array, `Vec`, or slice of either to `attach`: -->
-하나 이상의 관련 레코드를 연결하려면 `attach`에 모델, 기본 키, 또는 이들의 배열, `Vec`, 슬라이스를 전달합니다.
+하나 이상의 관련 레코드를 모델에 연결하려면, 모델이나 기본 키 또는 둘 중 한 유형의 배열, `Vec` 또는 슬라이스를 `attach`에 전달하세요:
 
 ```rust
 post.tags().attach(&rust).await?;
@@ -1170,11 +1177,11 @@ pub struct Membership {
 }
 ```
 
-<!-- List only the join-table columns you care about. By convention, the table name is the snake-case struct name (such as `role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships). -->
-필요한 조인 테이블 컬럼만 나열합니다. 기본 테이블명은 구조체의 스네이크 케이스 이름으로 `RoleUser`는 `role_user`입니다. 다른 이름은 `#[join_row(table = "..")]`로 지정합니다. 필드 타입, `#[column("..")]`, `#[default]`, `created_at` / `updated_at`은 모델 필드와 동일하게 동작합니다. `#[join_row]`는 `Clone`, `Debug`, `Serialize`를 자동 파생해 조인 속성을 join 키 아래 직렬화합니다([serialize under a `join` key](#serializing-relationships)).
+<!-- List only the join-table columns you care about. By convention, the table name is the snake-case struct name (`role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships). -->
+필요한 조인 테이블 열만 나열하세요. 관례상 테이블 이름은 구조체 이름을 스네이크 케이스로 변환한 것입니다(`RoleUser`의 경우 `role_user`). 다른 테이블 이름을 지정하려면 `#[join_row(table = "..")]`를 사용하세요. 필드 타입, `#[column("..")]`, `#[default]`, `created_at` / `updated_at` 타임스탬프는 모델 필드처럼 작동하며, `#[join_row]`는 `Clone`, `Debug`, `Serialize`를 자동으로 파생하므로 조인 속성이 [serialize under a `join` key](#serializing-relationships).
 
 <!-- When defining the relationship on the model, pass the join-row struct as the second type parameter on both sides of the relationship (the relationship automatically inherits the table name from the join row): -->
-모델에 연관관계를 정의할 때 양쪽 모두 두 번째 타입 파라미터로 조인 행 구조체를 전달합니다. 연관관계는 조인 행의 테이블명을 자동으로 상속합니다.
+모델에서 관계를 정의할 때 관계 양쪽에서 조인 행 구조체를 두 번째 타입 매개변수로 전달하세요(관계는 조인 행에서 테이블 이름을 자동으로 상속합니다):
 
 ```rust
 // src/models/user.rs
@@ -1273,8 +1280,8 @@ let expires_at = user
 <!-- ### Filtering and ordering by join-row columns -->
 ### Filtering and ordering by join-row columns
 
-<!-- `#[join_row]` generates typed column constants (such as `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct: -->
-`#[join_row]`는 `Membership::expires_at` 같은 타입 있는 컬럼 상수를 생성합니다. 조인 테이블을 포함한 연관관계 쿼리, 제약 즉시 로딩, `has_where`, `doesnt_have_where`, `with_count` 등에서 사용할 수 있습니다. 조인 행 구조체에 재사용할 쿼리 스코프와 인스턴스 메서드를 직접 정의할 수 있습니다.
+<!-- `#[join_row]` generates typed column constants (like `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct: -->
+`#[join_row]`는 조인 테이블을 조인하는 모든 쿼리에서 사용할 수 있는 타입이 지정된 열 상수(예: `Membership::expires_at`)를 생성합니다. 여기에는 관계 쿼리, 제약 조건이 적용된 즉시 로딩, `has_where`, `doesnt_have_where`, `with_count`가 포함됩니다. 조인 행 구조체에 재사용 가능한 쿼리 스코프와 인스턴스 메서드를 직접 정의할 수 있습니다:
 
 ```rust
 use laravel::db::Condition;
@@ -1436,8 +1443,8 @@ user.roles().sync(memberships).await?;
 <!-- #### Partial updates with fill structs -->
 #### Partial updates with fill structs
 
-<!-- For partial updates such as `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values: -->
-`PATCH` 폼 같은 부분 갱신에는 조인 행을 대상으로 [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) 필드가 있는 [fill struct](models.md#fill-structs)를 정의하고 `joined!` 끝에서 `..input`을 펼칩니다. 그러면 생략된 필드는 기존 값을 유지합니다.
+<!-- For partial updates like `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values: -->
+`PATCH` 폼과 같은 부분 업데이트의 경우, [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) 필드를 사용하여 조인 행을 대상으로 하는 [fill struct](models.md#fill-structs)를 정의하고 `joined!` 끝에서 `..input`를 펼쳐 생략된 필드가 기존 값을 유지하도록 하세요:
 
 ```rust
 use laravel::prelude::*;
@@ -2092,8 +2099,8 @@ pub async fn show(mut comment: Comment) -> laravel::Result<Json<Comment>> {
 }
 ```
 
-<!-- For a polymorphic many-to-many relationship that includes a join row (such as `MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`: -->
-`MorphToMany<Tag, Tagging>`처럼 조인 행을 포함한 다형성 다대다에서는 조인 행의 `MorphKey`가 `type`, `id`를 담은 객체로 직렬화됩니다.
+<!-- For a polymorphic many-to-many relationship that includes a join row (`MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`: -->
+조인 행(`MorphToMany<Tag, Tagging>`)을 포함하는 다형적 다대다 관계에서는 조인 행의 `MorphKey` 필드가 `type`와 `id`를 포함하는 객체로 직렬화됩니다:
 
 ```rust
 pub async fn show(mut post: Post) -> laravel::Result<Json<Post>> {

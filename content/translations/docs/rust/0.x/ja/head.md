@@ -51,7 +51,7 @@ pub async fn show(product: Product) -> laravel::Result<View> {
 <!-- ### In views -->
 ### In views
 
-<!-- Call `head()` inside your layout's `<head>`, right after static tags such as `charset` and `viewport`: -->
+<!-- Call `head()` inside your layout's `<head>`, right after static tags like `charset` and `viewport`: -->
 レイアウトの `<head>` 内で、`charset` や `viewport` などの静的タグの直後に `head()` を呼び出します。
 
 ```html
@@ -82,17 +82,17 @@ createInertiaApp({
 ```
 
 <!-- Leave out Inertia's client-side `title` callback, because Laravel already applies your [title template](#titles) on the server. Set titles, descriptions, and social tags with `head::merge`, and reserve Inertia's `<Head>` component for tags the server doesn't render (if both set `<title>`, the client overwrites the title after hydration while crawlers still see the server's title). -->
-Laravel はサーバーですでに [title template](#titles) を適用するため、Inertia のクライアント側 `title` コールバックは省きます。タイトル、説明、ソーシャルタグは `head::merge` で設定し、Inertia の `<Head>` はサーバーがレンダリングしないタグに使います（両方で `<title>` を設定すると、クローラーはサーバーのタイトルを見ますが、クライアントはハイドレーション後に上書きします）。
+Laravel はすでにサーバー側で [title template](#titles) を適用するため、Inertia のクライアント側の `title` コールバックは省略してください。タイトル、説明、ソーシャルタグは `head::merge` で設定し、Inertia の `<Head>` コンポーネントはサーバーがレンダリングしないタグにのみ使用してください（両方で `<title>` を設定すると、ハイドレーション後にクライアントがタイトルを上書きしますが、クローラーには引き続きサーバー側のタイトルが表示されます）。
 
-<!-- A [partial reload](inertia.md#lazy-deferred-and-other-props), such as `router.reload({ only: ['reviews'] })`, omits the `head` prop so the page keeps its existing head tags while refreshing other props. -->
-`router.reload({ only: ['reviews'] })` などの [partial reload](inertia.md#lazy-deferred-and-other-props) は `head` prop を省くため、ほかの prop を更新しながら既存のヘッドタグを維持します。
+<!-- A [partial reload](inertia.md#lazy-deferred-and-other-props) (for example, `router.reload({ only: ['reviews'] })`) omits the `head` prop so the page keeps its existing head tags while refreshing other props. -->
+[partial reload](inertia.md#lazy-deferred-and-other-props)（たとえば `router.reload({ only: ['reviews'] })`）では `head` プロパティが省略されるため、ページは既存の head タグを保持したまま、ほかのプロパティを更新します。
 
 <a name="setting-defaults"></a>
 <!-- ## Setting defaults -->
 ## Setting defaults
 
-<!-- Out of the box, Laravel appends your application's name to every page title, such as `About · Laravel`. Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`: -->
-Laravel は標準で `About · Laravel` のように全ページのタイトルへアプリケーション名を追加します。多くのアプリケーションでは、デフォルトの説明、正規 URL、ソーシャルタグも全ページに必要です。`src/app.rs` の `with_head` 内でデフォルトを設定します。
+<!-- Out of the box, Laravel appends your application's name to every page title (`About · Laravel`). Most applications also want a default description, canonical URL, and social tags on every page. Configure defaults inside `with_head` in `src/app.rs`: -->
+Laravel は標準で、すべてのページタイトルにアプリケーション名を付加します（`About · Laravel`）。ほとんどのアプリケーションでは、すべてのページにデフォルトの説明、正規 URL、ソーシャルタグも必要になります。`src/app.rs` の `with_head` 内でデフォルト値を設定します。
 
 ```rust
 use laravel::head::{Head, OgType, TwitterCard};
@@ -111,18 +111,18 @@ Application::configure()
     })
 ```
 
-<!-- `canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters such as pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`. -->
-`canonical()` はクエリ文字列を除いた現在の URL の `<link rel="canonical">` タグを出力するため、`/products?utm_source=news` と `/products` は同じ正規 URL を共有します。ページ番号など特定のクエリパラメーターを保持するには `canonical_with_query(["page"])`、別の URL を指定するには `canonical_url("/products/1")` を使用します。
+<!-- `canonical()` outputs a `<link rel="canonical">` tag for the current URL without its query string, so `/products?utm_source=news` and `/products` share one canonical URL. To preserve specific query parameters like pagination, use `canonical_with_query(["page"])`. To point at a different URL altogether, use `canonical_url("/products/1")`. -->
+`canonical()` は、現在の URL からクエリ文字列を除いた `<link rel="canonical">` タグを出力するため、`/products?utm_source=news` と `/products` は同じ正規 URL を共有します。ページネーションなどの特定のクエリパラメーターを保持するには、`canonical_with_query(["page"])` を使用します。まったく別の URL を指定するには、`canonical_url("/products/1")` を使用します。
 
 <a name="titles"></a>
 <!-- ### Titles -->
 ### Titles
 
 <!-- Page titles are formatted through a title template where `%s` is replaced by the page's title. By default, the template is `%s · {app name}`, so `title("About")` renders `About · Laravel`. Pages without a title render your application's name alone, and a `title(...)` set in global defaults renders as written without the template. -->
-ページタイトルは、`%s` をタイトルに置き換えるテンプレートで整形されます。デフォルトは `%s · {app name}` なので、`title("About")` は `About · Laravel` として表示されます。タイトルのないページはアプリケーション名のみを表示し、グローバルなデフォルトの `title(...)` はテンプレートを使わず指定どおりに表示されます。
+ページタイトルはタイトルテンプレートを使って整形され、`%s` がページのタイトルに置き換えられます。デフォルトのテンプレートは `%s · {app name}` なので、`title("About")` は `About · Laravel` としてレンダリングされます。タイトルのないページではアプリケーション名だけがレンダリングされ、グローバルなデフォルト値で設定された `title(...)` は、テンプレートを適用せずに記述されたとおりにレンダリングされます。
 
-<!-- To customize the template globally or for a route group (such as an admin area), call `title_template`. To bypass the template on a single page, use `exact_title`: -->
-グローバルまたは管理画面などのルートグループでテンプレートを変更するには `title_template` を呼び出します。一つのページでテンプレートを使わない場合は `exact_title` を使用します。
+<!-- To customize the template globally or for a route group (an admin area, for example), call `title_template`. To bypass the template on a single page, use `exact_title`: -->
+テンプレートをグローバルに、またはルートグループ（管理エリアなど）に対してカスタマイズするには、`title_template` を呼び出します。単一のページでテンプレートを適用しないようにするには、`exact_title` を使用します。
 
 ```rust
 Head::new().title_template("%s | Laravel News")
@@ -134,8 +134,8 @@ Head::new().exact_title("Laravel | The Rust Web Framework")
 <!-- ### Error pages -->
 ### Error pages
 
-<!-- By default, every error page uses its HTTP status reason as its title, such as `Not Found · Laravel`. Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code: -->
-デフォルトでは、すべてのエラーページが `Not Found · Laravel` のように HTTP ステータスの理由をタイトルに使います。検索エンジンにエラーページをインデックスさせず、`404` ページに明確な説明を与えるため、`with_head` 内でエラーメタデータを設定します。全エラーには `errors`、特定のステータスコードには `error` を使います。
+<!-- By default, every error page uses its HTTP status reason as its title (`Not Found · Laravel`). Since search engines shouldn't index error pages (and a `404` page benefits from a clearer description), configure error metadata inside `with_head` using `errors` for all error pages and `error` for a specific status code: -->
+デフォルトでは、すべてのエラーページは HTTP ステータスの理由句をタイトルとして使用します（`Not Found · Laravel`）。検索エンジンはエラーページをインデックスに登録すべきではなく、`404` ページにはより明確な説明があると役立つため、`with_head` 内でエラーメタデータを設定します。すべてのエラーページには `errors` を、特定のステータスコードには `error` を使用します。
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -189,11 +189,11 @@ pub fn routes(route: &mut Router) {
 <!-- ## Metadata for a page -->
 ## Metadata for a page
 
-<!-- Most metadata depends on the current request, such as the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones. -->
-商品の名前や写真など、多くのメタデータは現在のリクエストに依存します。応答がレンダリングされる前に、ハンドラーやミドルウェアで `head::merge` を呼び出します。一つのリクエスト中に `head::merge` を複数回呼び出せ、後の呼び出しが前の値を上書きします。
+<!-- Most metadata depends on the current request, like the name and photo of a specific product. Call `head::merge` in a handler or middleware before the response renders. You may call `head::merge` multiple times during a request, and later calls override earlier ones. -->
+ほとんどのメタデータは、特定の商品の名前や写真のように、現在のリクエストに依存します。レスポンスがレンダリングされる前に、ハンドラーまたはミドルウェアで `head::merge` を呼び出してください。リクエスト中に `head::merge` を複数回呼び出すことができ、後の呼び出しが前の呼び出しを上書きします。
 
 <!-- For example, this handler sets a product's Open Graph image from its `image_url` and `image_alt` columns, and hides unpublished drafts from search engines: -->
-たとえば、次のハンドラーは `image_url` と `image_alt` カラムから商品の Open Graph 画像を設定し、未公開の下書きを検索エンジンから隠します。
+たとえば、このハンドラーは商品の `image_url` カラムと `image_alt` カラムから Open Graph 画像を設定し、未公開の下書きを検索エンジンから隠します。
 
 ```rust
 use laravel::head::{self, Head, OgImage, OgType};
@@ -257,14 +257,14 @@ Laravel は次の五つの層のメタデータを、優先度の低い順にマ
 4. Each `head::merge(...)` call made during the request, in the order called.
 5. On error responses, the HTTP status reason as the title, followed by `head.errors(...)` and `head.error(status, ...)`.
 -->
-1. フォールバックのタイトルとして使用するアプリケーション名。
-2. `src/app.rs` の `head.defaults(...)` で登録したグローバルなデフォルト。
-3. ルートグループのメタデータと、それに続くルートに直接追加されたメタデータ。
-4. リクエスト中の各 `head::merge(...)` 呼び出しを、呼び出した順に適用したもの。
-5. エラー応答では HTTP ステータスの理由をタイトルに使い、その後に `head.errors(...)` と `head.error(status, ...)` を適用したもの。
+1. フォールバックのタイトルとして使用されるアプリケーション名。
+2. `src/app.rs` 内で `head.defaults(...)` によって登録されたグローバルのデフォルト値。
+3. ルートグループに付加されたメタデータ、続いてルートに直接付加されたメタデータ。
+4. リクエスト中に行われた各 `head::merge(...)` 呼び出し（呼び出された順）。
+5. エラーレスポンスでは、タイトルとしての HTTP ステータスの理由句、続いて `head.errors(...)` と `head.error(status, ...)`。
 
-<!-- For single-value tags such as `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags such as alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image. -->
-`title` や `description` などの単一値のタグは最上位の層を優先し、下位層のほかのタグは保持します（ハンドラーがタイトルだけを設定してもルートの説明は残ります）。代替言語など繰り返し可能なタグは、上位層が同じ項目を再定義しない限り結合されます。ページの Open Graph 画像、動画、音声はグローバルなデフォルトを置き換えるため、商品の写真とサイトのデフォルトのソーシャル画像が同時に表示されることはありません。
+<!-- For single-value tags like `title` or `description`, the highest layer takes precedence while lower layers retain their other tags (so a route's description stays intact when a handler only sets the title). Repeatable tags like alternate languages are combined unless a higher layer defines the same entry again. A page's Open Graph images, videos, or audio files replace those from the global defaults so a product's photo isn't rendered alongside your site's default social image. -->
+`title` や `description` のような単一値のタグでは、最上位のレイヤーが優先され、下位のレイヤーのその他のタグは保持されます（そのため、ハンドラーがタイトルのみを設定した場合、ルートの説明はそのまま保持されます）。代替言語のような繰り返し指定できるタグは、上位のレイヤーで同じエントリーが再定義されない限り、結合されます。ページの Open Graph の画像、動画、音声ファイルは、グローバルのデフォルト値を置き換えるため、商品の写真がサイトのデフォルトのソーシャル画像と並んでレンダリングされることはありません。
 
 <a name="open-graph-and-twitter"></a>
 <!-- ## Open Graph and Twitter -->
@@ -304,11 +304,11 @@ head::merge(
 <meta name="twitter:image:alt" content="Trail Running Shoes">
 ```
 
-<!-- Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (such as the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks. -->
-ページに Open Graph タグが一つでもあれば、`og:title` と `og:description` は自動的にページのタイトルと説明をフォールバックに使います。同様に、デフォルトのカードなどの Twitter タグがあると、Twitter タグは Open Graph の値をフォールバックに使います。`og_title`、`og_description`、`twitter_title`、`twitter_description`、`twitter_image` で明示した値は、常にこれらより優先されます。
+<!-- Once a page has any Open Graph tag, `og:title` and `og:description` fall back to the page's title and description automatically. Similarly, once a page has a Twitter tag (like the default card), Twitter tags fall back to the Open Graph values. Any value you set explicitly with `og_title`, `og_description`, `twitter_title`, `twitter_description`, or `twitter_image` always takes precedence over these fallbacks. -->
+ページにいずれかの Open Graph タグがあると、`og:title` と `og:description` は自動的にページのタイトルと説明にフォールバックします。同様に、ページに Twitter タグ（デフォルトのカードなど）があると、Twitter タグは Open Graph の値にフォールバックします。`og_title`、`og_description`、`twitter_title`、`twitter_description`、または `twitter_image` で明示的に設定した値は、常にこれらのフォールバックより優先されます。
 
-<!-- Relative image paths such as `/images/shoes.jpg` are automatically expanded to absolute URLs, since social crawlers require full URLs. -->
-ソーシャルクローラーは完全な URL を必要とするため、`/images/shoes.jpg` などの相対画像パスは自動的に絶対 URL へ展開されます。
+<!-- Relative image paths (`/images/shoes.jpg`, for example) are automatically expanded to absolute URLs, since social crawlers require full URLs. -->
+ソーシャルクローラーは完全な URL を必要とするため、相対画像パス（たとえば `/images/shoes.jpg`）は自動的に絶対 URL に展開されます。
 
 <a name="icons-hints-and-other-tags"></a>
 <!-- ## Icons, hints, and other tags -->
@@ -340,10 +340,10 @@ head.defaults(
 ```
 
 <!-- For any tag without a dedicated helper method, use `meta` or `link` as shown in the last two lines. -->
-専用のヘルパーメソッドがないタグには、最後の二行のように `meta` または `link` を使います。
+専用のヘルパーメソッドがないタグには、最後の 2 行に示すように `meta` または `link` を使用してください。
 
-<!-- On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (such as `page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist: -->
-ページ分割したページでは、ページネーターを `paginated` に渡します。`page` や `cursor` などのページパラメーターを正規 URL に保持し、隣接ページがあれば `<link rel="prev">` と `<link rel="next">` タグを出力します。
+<!-- On paginated pages, pass your paginator to `paginated`. It keeps the paginator's page parameter (`page` or `cursor`) in the canonical URL and emits `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist: -->
+ページ分割されたページでは、ページネーターを `paginated` に渡してください。これにより、ページネーターのページパラメーター（`page` または `cursor`）が正規 URL に保持され、前後のページが存在する場合は `<link rel="prev">` タグと `<link rel="next">` タグが出力されます。
 
 ```rust
 use laravel::head::{self, Head};
@@ -393,8 +393,8 @@ head::merge(
 );
 ```
 
-<!-- For any other schema.org type, build it dynamically with `Thing`, such as `Thing::new("Recipe").set("name", "Pancakes")`. If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
-そのほかの schema.org 型は、`Thing::new("Recipe").set("name", "Pancakes")` のように `Thing` で動的に構築します。独自のスキーマ型をアプリケーション全体で再利用する場合は、`Serialize` 構造体に `Schema` を実装します。
+<!-- For any other schema.org type, build it dynamically with `Thing` (for example, `Thing::new("Recipe").set("name", "Pancakes")`). If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
+その他の schema.org 型は、`Thing` を使って動的に構築します（例：`Thing::new("Recipe").set("name", "Pancakes")`）。アプリケーション全体でカスタムスキーマ型を再利用する場合は、`Serialize` 構造体に `Schema` を実装します：
 
 ```rust
 use laravel::head::schema::Schema;
@@ -438,16 +438,25 @@ async fn product_pages_have_social_tags(app: Application) {
 }
 ```
 
-| アサーション | 確認する内容 |
+<!--
+| Assertion | What it checks |
 | --- | --- |
-| `title(text)` | 指定したテキストを持つ `<title>` がヘッドに一つだけあること。 |
-| `meta(name, content)` | 指定した `name` または `property` の `<meta>` が期待する内容を持つこと。 |
-| `link(rel, href)` | `<link>` タグが指定した `rel` と URL を持つこと。 |
-| `schema(type)` | JSON-LD スキーマが `Product` など指定した `@type` を持つこと。 |
-| `has(key)`, `missing(key)` | `robots`、`og:title`、`canonical` などのキーに一致するタグが存在する、または存在しないこと。 |
+| `title(text)` | That the head contains a single `<title>` with the given text. |
+| `meta(name, content)` | That a `<meta>` tag with the given `name` or `property` has the expected content. |
+| `link(rel, href)` | That a `<link>` tag has the given `rel` and URL. |
+| `schema(type)` | That a JSON-LD schema has the given `@type` (`Product`, for example). |
+| `has(key)`, `missing(key)` | That a tag matching the key exists or is absent (such as `robots`, `og:title`, or `canonical`). |
+-->
+| アサーション | 検証内容 |
+| --- | --- |
+| `title(text)` | head に、指定されたテキストを持つ `<title>` が1つだけ含まれていること。 |
+| `meta(name, content)` | 指定された `name` または `property` を持つ `<meta>` タグに、期待される内容が含まれていること。 |
+| `link(rel, href)` | `<link>` タグが指定された `rel` と URL を持つこと。 |
+| `schema(type)` | JSON-LD スキーマが指定された `@type`（例：`Product`）を持つこと。 |
+| `has(key)`, `missing(key)` | キーに一致するタグ（`robots`、`og:title`、`canonical`など）が存在する、または存在しないこと。 |
 
 <!-- To verify that a [partial reload](inertia.md#testing-partial-reloads) omits the `head` prop, reload the page and assert `missing("head")`: -->
-[partial reload](inertia.md#testing-partial-reloads) で `head` prop が省かれることを検証するには、ページを再読み込みし、`missing("head")` をアサートします。
+[partial reload](inertia.md#testing-partial-reloads) が `head` プロパティを含まないことを確認するには、ページを再読み込みし、`missing("head")` をアサートします:
 
 ```rust
 #[laravel::test]

@@ -60,20 +60,20 @@ pub async fn store(Valid(input): Valid<NewPost>) -> laravel::Result<Redirect> {
 ```
 
 <!-- Each handler takes only the arguments it needs, and Laravel provides them when the request comes in: -->
-各ハンドラーは必要な引数だけを受け取り、リクエストが届くと Laravel がそれらを用意します。
+各ハンドラは必要な引数だけを受け取り、リクエストが届くと Laravel がそれらを提供します。
 
 <!--
-- `show` takes the [post that the route's URI names](models.md#route-model-binding), such as post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
+- `show` takes the [post that the route's URI names](models.md#route-model-binding), for example post 42 for `/posts/42`. If no post has that ID, Laravel responds with a `404` page, and `show` never runs.
 - `store` takes the form's input after it has been [validated](validation.md). If the input is invalid, Laravel sends the user back to the form with the errors. Otherwise, `store` creates the post and redirects to the new post's page.
 -->
-- `show` は、`/posts/42` の記事42のように [post that the route's URI names](models.md#route-model-binding) を受け取ります。その ID の記事が存在しなければ、Laravel は `404` ページを返し、`show` は実行されません。
-- `store` は [validated](validation.md) 処理を終えたフォーム入力を受け取ります。入力が無効な場合、Laravel はエラーとともにユーザーをフォームへ戻します。有効な場合は `store` が記事を作成し、新しい記事のページへリダイレクトします。
+- `show` は [post that the route's URI names](models.md#route-model-binding) を受け取ります。たとえば、`/posts/42` なら投稿 42 です。その ID の投稿が存在しない場合、Laravel は `404` ページで応答し、`show` は実行されません。
+- `store` は、[validated](validation.md)されたフォームの入力を受け取ります。入力が無効な場合、Laravel はエラーとともにユーザーをフォームに戻します。それ以外の場合、`store` は投稿を作成し、新しい投稿のページにリダイレクトします。
 
-<!-- Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, such as an error page. -->
-各ハンドラーは `laravel::Result` を返すため、エラーに対して `?` を使用できます。ハンドラーがエラーを返すと、Laravel はそのエラーをエラーページなどのレスポンスとして [renders](errors.md) します。
+<!-- Each handler returns a `laravel::Result`, so it may use `?` on any error. When a handler returns an error, Laravel [renders](errors.md) the error as a response, like an error page. -->
+各ハンドラは `laravel::Result` を返すため、どのエラーに対しても `?` を使用できます。ハンドラがエラーを返すと、Laravel はそのエラーをエラーページなどのレスポンスとして[renders](errors.md)します。
 
 <!-- Once you've written a module, declare it in `src/http/handlers/mod.rs`, so your route files can use its handlers: -->
-モジュールを作成したら、ルートファイルからハンドラーを使用できるように `src/http/handlers/mod.rs` で宣言します。
+モジュールを書いたら、ルートファイルからそのハンドラを使えるように、`src/http/handlers/mod.rs` で宣言します。
 
 ```rust
 pub mod posts;
@@ -83,8 +83,8 @@ pub mod posts;
 <!-- ### Handlers and routes -->
 ### Handlers and routes
 
-<!-- Once you've written a handler, point a route at it in a route file, such as `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler: -->
-ハンドラーを作成したら、`src/routes/web.rs` などのルートファイルでルートをそのハンドラーに結び付けます。リクエストがルートの URI に一致すると、Laravel はリクエストからハンドラーの引数を構築してハンドラーを呼び出します。
+<!-- Once you've written a handler, point a route at it in a route file like `src/routes/web.rs`. When a request matches the route's URI, Laravel builds the handler's arguments from the request and calls the handler: -->
+ハンドラを書いたら、`src/routes/web.rs` などのルートファイルでルートをそのハンドラに関連付けます。リクエストがルートの URI に一致すると、Laravel はリクエストからハンドラの引数を構築し、ハンドラを呼び出します。
 
 ```rust
 use laravel::prelude::*;
@@ -98,11 +98,11 @@ pub fn routes(route: &mut Router) {
 }
 ```
 
-<!-- Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL, such as `http://example.com/posts/42`. To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers). -->
-各ルートはハンドラーで識別されるため、ハンドラーを指定してルートへのリンクを作成します。たとえば `route!(posts::show, &post)?` は `http://example.com/posts/42` のような記事の URL を返します。詳しくはルーティングガイドの [linking to routes](routing.md#routes-are-identified-by-their-handlers) を参照してください。
+<!-- Since each route is identified by its handler, you link to a route by naming its handler. For example, `route!(posts::show, &post)?` returns the post's URL (`http://example.com/posts/42`). To learn more, check out the routing guide's section on [linking to routes](routing.md#routes-are-identified-by-their-handlers). -->
+各ルートはハンドラによって識別されるため、ハンドラを指定することでルートへのリンクを作成できます。たとえば、`route!(posts::show, &post)?` は投稿の URL（`http://example.com/posts/42`）を返します。詳しくは、ルーティングガイドの [linking to routes](routing.md#routes-are-identified-by-their-handlers) のセクションを参照してください。
 
-<!-- Some handlers should only run for certain users, such as a handler that creates posts, which only logged-in users should reach. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page: -->
-記事を作成するハンドラーにはログイン済みのユーザーだけがアクセスできるようにするなど、一部のハンドラーは特定のユーザーに限って実行すべきです。ハンドラー実行前にリクエストを確認するには、そのルートに [middleware](middleware.md) を付けます。たとえば `Authenticate` はゲストをログインページへリダイレクトします。
+<!-- Some handlers should only run for certain users; for example, only logged-in users should be able to create posts. To check the request before the handler runs, attach a [middleware](middleware.md) to the handler's route. For example, `Authenticate` redirects guests to your login page: -->
+一部のハンドラは、特定のユーザーに対してのみ実行する必要があります。たとえば、投稿を作成できるのはログイン済みのユーザーだけにする必要があります。ハンドラの実行前にリクエストをチェックするには、ハンドラのルートに [middleware](middleware.md) を追加します。たとえば、`Authenticate` はゲストをログインページにリダイレクトします。
 
 ```rust
 use laravel::auth::Authenticate;
@@ -121,21 +121,36 @@ route.post("/posts", posts::store).middleware(Authenticate);
 ハンドラーは任意の数の引数を受け取れます。各引数はエクストラクター、つまりハンドラーの呼び出し前に Laravel がリクエストから構築する型です。引数を構築できなければ、ハンドラーを呼び出さずにレスポンスを返します。たとえば記事が存在しなければ `404` を返し、入力が無効ならフォームへリダイレクトします。
 
 <!-- These are the arguments handlers take most often: -->
-ハンドラーでよく使用する引数は次のとおりです。
+ハンドラが最もよく受け取る引数は次のとおりです。
 
+<!--
+| Argument | What it is |
+| --- | --- |
+| A model (like `Post`) | The model that the [route parameter](models.md#route-model-binding) named after it finds. |
+| `Authenticated<User>` | The [logged-in user](authentication.md#retrieving-the-logged-in-user). It redirects guests to your login page. |
+| `Auth<User>` | The [authentication](authentication.md) state, for logging users in and out, and for pages that guests see too. |
+| `Valid<T>` | The request's input, [validated](validation.md) into `T`. |
+| `Query<T>` | The [query string](requests.md#query-string-input), parsed into a `#[laravel::query]` struct `T`. |
+| `Request` | The [request](requests.md), with its input, its [session](session.md) through `request.session()`, and the logged-in user through `request.user()`. |
+| `Session` | The request's [session](session.md), on routes in the `web` group. |
+| `Params<T>` | The [route parameters](routing.md#route-parameters). |
+| `Inject<T>` | A [service](container.md) from the container. |
+| `Section<T>` | One of your own [configuration sections](configuration.md#your-own-config-sections). |
+| `Inertia` | The request's [Inertia](inertia.md) state, for page options beyond `inertia::render`. |
+-->
 | 引数 | 説明 |
 | --- | --- |
-| `Post` などのモデル | モデル名を持つ [route parameter](models.md#route-model-binding) によって取得されるモデルです。 |
-| `Authenticated<User>` | [logged-in user](authentication.md#retrieving-the-logged-in-user) です。ゲストをログインページへリダイレクトします。 |
-| `Auth<User>` | ログイン、ログアウト、およびゲストも閲覧するページで使用する [authentication](authentication.md) の状態です。 |
-| `Valid<T>` | `T` として [validated](validation.md) 処理したリクエスト入力です。 |
-| `Query<T>` | `#[laravel::query]` 構造体 `T` に解析した [query string](requests.md#query-string-input) です。 |
-| `Request` | 入力、`request.session()` からアクセスする [session](session.md)、`request.user()` からアクセスするログインユーザーを含む [request](requests.md) です。 |
-| `Session` | `web` グループのルートで使用するリクエストの [session](session.md) です。 |
+| モデル（`Post` など） | そのモデルにちなんで名付けられた [route parameter](models.md#route-model-binding) が見つけるモデル。 |
+| `Authenticated<User>` | [logged-in user](authentication.md#retrieving-the-logged-in-user)。ゲストをログインページにリダイレクトします。 |
+| `Auth<User>` | ユーザーのログインとログアウト、およびゲストも閲覧するページに使用する [authentication](authentication.md) 状態。 |
+| `Valid<T>` | リクエストの入力。[validated](validation.md)によって`T`に変換されます。 |
+| `Query<T>` | `#[laravel::query]` 構造体 `T` にパースされた [query string](requests.md#query-string-input)。 |
+| `Request` | [request](requests.md)。その入力、`request.session()` を通じて取得できる [session](session.md)、および `request.user()` を通じて取得できるログイン中のユーザーを含みます。 |
+| `Session` | `web` グループ内のルートにおける、リクエストの [session](session.md)。 |
 | `Params<T>` | [route parameters](routing.md#route-parameters) です。 |
-| `Inject<T>` | コンテナから取得する [service](container.md) です。 |
-| `Section<T>` | 独自に定義した [configuration sections](configuration.md#your-own-config-sections) の1つです。 |
-| `Inertia` | `inertia::render` 以外のページオプションを設定するための、リクエストの [Inertia](inertia.md) 状態です。 |
+| `Inject<T>` | コンテナから取得した [service](container.md)。 |
+| `Section<T>` | 独自に定義した [configuration sections](configuration.md#your-own-config-sections) のいずれか。 |
+| `Inertia` | リクエストの [Inertia](inertia.md) 状態。`inertia::render` 以外のページオプション用。 |
 
 <!-- `Valid<T>` and `Request` both read the request's body, and a body can only be read once. So a handler may take only one of them, and it must be the handler's last argument. For example, this handler updates the logged-in user's profile. It takes the user first and the validated form last: -->
 `Valid<T>` と `Request` はどちらもリクエスト本文を読み取り、本文は1度しか読み取れません。そのためハンドラーはどちらか一方だけを受け取ることができ、それは最後の引数である必要があります。たとえば次のハンドラーはログインユーザーのプロフィールを更新します。最初にユーザー、最後に検証済みのフォームを受け取ります。

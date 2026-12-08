@@ -53,7 +53,7 @@ New applications already render head metadata in Inertia's root view. If you cre
 <a name="in-views"></a>
 ### In views
 
-Call `head` inside your layout's `<head>` element, right after the tags that are the same on every page, such as `charset` and `viewport`:
+Call `head` inside your layout's `<head>` element, right after the tags that are the same on every page, like `charset` and `viewport`:
 
 ```html
 <!-- resources/views/layout.html -->
@@ -68,7 +68,7 @@ Call `head` inside your layout's `<head>` element, right after the tags that are
 
 Because the head renders along with the view, call `head.Merge` before your handler returns. Load your stylesheets and scripts after `{{head}}` with [`vite`](templates.md#assets-with-vite).
 
-A view may also set its own title by passing one to `head`, as in `{{head "Users"}}`. Laravel renders that title through the [title template](#titles) and uses it in place of any title your handler merged. To learn how a page sets its title from inside a layout, check out the templates guide's section on [layouts](templates.md#layouts).
+A view may also set its own title by passing one to `head`: `{{head "Users"}}`. Laravel renders that title through the [title template](#titles) and uses it in place of any title your handler merged. To learn how a page sets its title from inside a layout, check out the templates guide's section on [layouts](templates.md#layouts).
 
 <a name="in-inertia-pages"></a>
 ### In Inertia pages
@@ -84,12 +84,12 @@ createInertiaApp({
 
 Leave out Inertia's client-side `title` callback, because Laravel already applies your [title template](#titles) on the server. Set titles, descriptions, and social tags with `head.Merge`, and keep Inertia's `<Head>` component for tags the server doesn't render. If both set a `<title>`, the client replaces the server's title once the page hydrates, while crawlers still read the server's title.
 
-A [partial reload](inertia.md#lazy-deferred-and-other-props), such as `router.reload({ only: ['reviews'] })`, leaves out the `head` prop, so the page keeps its existing head tags while its other props refresh.
+A [partial reload](inertia.md#lazy-deferred-and-other-props) like `router.reload({ only: ['reviews'] })` leaves out the `head` prop, so the page keeps its existing head tags while its other props refresh.
 
 <a name="setting-defaults"></a>
 ## Setting defaults
 
-Out of the box, Laravel adds your application's name to every page title, such as `About · Laravel`. Most applications also want a default description, a canonical link, and social tags on every page. To set those defaults, give the `Head` option in `bootstrap/app.go` a `head.Config`:
+Out of the box, Laravel adds your application's name to every page title, like `About · Laravel`. Most applications also want a default description, a canonical link, and social tags on every page. To set those defaults, give the `Head` option in `bootstrap/app.go` a `head.Config`:
 
 ```go
 package bootstrap
@@ -115,14 +115,14 @@ func Options() laravel.Options {
 }
 ```
 
-`head.CurrentURL()` renders a `<link rel="canonical">` tag for the current URL without its query string, so `/posts?utm_source=news` and `/posts` share one canonical URL. To keep specific query parameters, such as the page number of a list, name them, as in `head.CurrentURL("page")`. To point at a different URL altogether, use `head.CanonicalURL("/posts/1")`.
+`head.CurrentURL()` renders a `<link rel="canonical">` tag for the current URL without its query string, so `/posts?utm_source=news` and `/posts` share one canonical URL. To keep specific query parameters (like the page number of a list), name them: `head.CurrentURL("page")`. To point at a different URL altogether, use `head.CanonicalURL("/posts/1")`.
 
 <a name="titles"></a>
 ### Titles
 
 Page titles render through a title template, where `%s` is replaced by the page's title. By default, the template is `%s · ` followed by your application's name, so a page titled `About` renders `About · Laravel`. Pages without a title render your application's name alone, and a `Title` set in the defaults renders as written, without the template.
 
-To customize the template for every page or for a [route group](#metadata-for-routes), such as an admin area, set `TitleTemplate`. To render a single page's title as written, merge a template of `"%s"` along with the title:
+To customize the template for every page or for a [route group](#metadata-for-routes) (like an admin area), set `TitleTemplate`. To render a single page's title as written, merge a template of `"%s"` along with the title:
 
 ```go
 Defaults: head.Head{
@@ -137,7 +137,7 @@ head.Merge(r, head.Head{Title: "Laravel News: Every update in one place", TitleT
 <a name="error-pages"></a>
 ### Error pages
 
-By default, every error page uses its status's reason phrase as its title, such as `Not Found · Laravel`. Since search engines shouldn't index error pages, and a `404` page benefits from a clearer description, give `head.Config` an `Errors` function. Laravel calls it with the response's status, and it returns the error page's metadata:
+By default, every error page uses its status's reason phrase as its title, like `Not Found · Laravel`. Since search engines shouldn't index error pages, and a `404` page benefits from a clearer description, give `head.Config` an `Errors` function. Laravel calls it with the response's status, and it returns the error page's metadata:
 
 ```go
 Head: head.Config{
@@ -245,10 +245,10 @@ Laravel merges metadata from six layers, from lowest priority to highest:
 2. The defaults in `head.Config`, set in `bootstrap/app.go`.
 3. Metadata attached to route groups, followed by metadata attached directly to the route.
 4. Each `head.Merge` call made during the request, in the order called.
-5. The title a view passes to `head`, as in `{{head "Users"}}`.
+5. The title a view passes to `head` (for example, `{{head "Users"}}`).
 6. On error pages, the status's reason phrase as the title, followed by the metadata from the `Errors` function.
 
-For each field, such as `Title` or `Description`, the highest layer that sets it takes precedence, while lower layers keep their other fields. So a route's description stays in place when a handler only sets the title. `Meta`, `Links`, `ThemeColors`, `Icons`, `Preconnect`, `Preloads`, and `Feeds` combine across layers, and a higher layer replaces matching entries such as the same `Meta` name, the same `ThemeColor` media query, or a link with the same `Rel` and `Hreflang`. A page's `Images` replace those from the lower layers, so a post's photo isn't rendered alongside your site's default social image.
+For each field (`Title`, `Description`, and so on), the highest layer that sets it takes precedence, while lower layers keep their other fields. So a route's description stays in place when a handler only sets the title. `Meta`, `Links`, `ThemeColors`, `Icons`, `Preconnect`, `Preloads`, and `Feeds` combine across layers, and a higher layer replaces matching entries like the same `Meta` name, the same `ThemeColor` media query, or a link with the same `Rel` and `Hreflang`. A page's `Images` replace those from the lower layers, so a post's photo isn't rendered alongside your site's default social image.
 
 <a name="open-graph-and-twitter"></a>
 ## Open Graph and Twitter
@@ -282,13 +282,13 @@ produces the following tags in the document's `<head>`:
 <meta name="twitter:image:alt" content="Introducing head metadata">
 ```
 
-Once a page has any Open Graph field, such as `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title` or `og:description` you set:
+Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title` or `og:description` you set:
 
 ```go
 head.Merge(r, head.Head{Meta: map[string]string{"og:title": "Read this first"}})
 ```
 
-Relative image paths such as `/images/social.jpg` are expanded to absolute URLs, since social crawlers require full URLs.
+Relative image paths like `/images/social.jpg` are expanded to absolute URLs, since social crawlers require full URLs.
 
 <a name="icons-hints-and-other-tags"></a>
 ## Icons, hints, and other tags
@@ -320,7 +320,7 @@ Head: head.Config{
 
 For `Preloads` with `As: "font"`, Laravel adds a `crossorigin` attribute automatically unless you set `CrossOrigin` explicitly, because browsers always fetch preloaded fonts in CORS mode. For RSS feeds, use `head.RSS` in place of `head.Atom`.
 
-For any `<meta>` tag without a dedicated field, such as an article's author, add the tag to `Meta` by name. Open Graph names, such as `og:locale` and `article:author`, render with a `property` attribute, and other names render with a `name` attribute:
+For any `<meta>` tag without a dedicated field (like an article's author), add the tag to `Meta` by name. Open Graph names (like `og:locale` and `article:author`) render with a `property` attribute, and other names render with a `name` attribute:
 
 ```go
 head.Merge(r, head.Head{Meta: map[string]string{
@@ -338,7 +338,7 @@ head.Merge(r, head.Head{Links: []head.Link{
 }})
 ```
 
-On paginated pages, pass your paginator to `head.Paginated`. It keeps the paginator's page parameter (such as `page` or `cursor`) in the canonical URL and adds `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist:
+On paginated pages, pass your paginator to `head.Paginated`. It keeps the paginator's page parameter (`page` or `cursor`) in the canonical URL and adds `<link rel="prev">` and `<link rel="next">` tags when neighboring pages exist:
 
 ```go
 package posts
@@ -410,7 +410,7 @@ func Show(r *web.Request) *web.Response {
 
 Unlike other fields, a layer's schemas add to the lower layers' schemas, so you may describe your site once with a `jsonld.WebSite` in the [defaults](#setting-defaults) while each page adds its own.
 
-For any other schema.org type, use a `jsonld.Thing` with the type under `@type`, such as `jsonld.Thing{"@type": "Recipe", "name": "Pancakes"}`. If you reuse a custom schema type across your application, give a struct of your own a `SchemaType` method:
+For any other schema.org type, use a `jsonld.Thing` with the type under `@type`, for example `jsonld.Thing{"@type": "Recipe", "name": "Pancakes"}`. If you reuse a custom schema type across your application, give a struct of your own a `SchemaType` method:
 
 ```go
 type JobPosting struct {
@@ -452,10 +452,10 @@ func TestPostPagesHaveSocialTags(t *testing.T) {
 | --- | --- |
 | `AssertTitle(text)` | That the head contains a single `<title>` with the given text. |
 | `AssertMeta(name, content)` | That a `<meta>` tag with the given `name` or `property` has the expected content. |
-| `AssertMetaMissing(name)` | That the head has no `<meta>` tag with the given `name` or `property`, such as `robots`. |
+| `AssertMetaMissing(name)` | That the head has no `<meta>` tag with the given `name` or `property`, like `robots`. |
 | `AssertLink(rel, href)` | That a `<link>` tag has the given `rel` and URL. |
-| `AssertLinkMissing(rel)` | That the head has no `<link>` tag with the given `rel`, such as `canonical` on an error page. |
-| `AssertSchema(type)` | That a JSON-LD schema has the given `@type`, such as `Product`. |
+| `AssertLinkMissing(rel)` | That the head has no `<link>` tag with the given `rel`, like `canonical` on an error page. |
+| `AssertSchema(type)` | That a JSON-LD schema has the given `@type`, like `Product`. |
 
 To verify that a [partial reload](inertia.md#testing-partial-reloads) leaves out the `head` prop, reload the page and assert `AssertPropMissing("head")`:
 

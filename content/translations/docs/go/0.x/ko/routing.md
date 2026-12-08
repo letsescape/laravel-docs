@@ -102,10 +102,10 @@ func Options() laravel.Options {
 대부분의 애플리케이션은 `routes/web.go`에 라우트를 정의하는 것부터 시작합니다. 브라우저가 방문하는 이 페이지들은 `web` [middleware group](middleware.md#middleware-groups)에서 실행되며 암호화된 쿠키, [session](session.md), [CSRF protection](csrf.md)를 사용합니다.
 
 <!-- If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. These routes are stateless, and they run within the `api` middleware group, which is empty by default. Laravel adds `/api` to the start of every path in `routes/api.go`, so a `/users` route defined in that file answers at `/api/users`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options. -->
-다른 애플리케이션이나 스크립트, 서비스에서 호출할 API 라우트는 `routes/api.go`에 정의합니다. 이 라우트들은 상태를 유지하지 않으며 기본적으로 비어 있는 `api` 미들웨어 그룹에서 실행됩니다. Laravel은 `routes/api.go`에 정의된 모든 경로 앞에 `/api`를 붙입니다. 따라서 이 파일에 정의한 `/users` 라우트는 `/api/users`에서 응답합니다. 이 라우트들의 [errors](errors.md) 응답은 항상 JSON 형식입니다. 애플리케이션에 API가 없다면 옵션에서 `API`를 생략하세요.
+다른 애플리케이션, 스크립트 또는 서비스에서 애플리케이션의 API를 호출한다면 해당 라우트를 `routes/api.go`에 정의하세요. 이 라우트는 상태를 유지하지 않으며, 기본적으로 비어 있는 `api` 미들웨어 그룹 내에서 실행됩니다. Laravel은 `routes/api.go`에 있는 모든 경로의 시작 부분에 `/api`를 추가하므로, 이 파일에 정의된 `/users` 라우트는 `/api/users`에서 응답합니다. 이 라우트의 [errors](errors.md)는 항상 JSON입니다. 애플리케이션에 API가 없다면 옵션에서 `API`를 제외하세요.
 
-<!-- You may put your API under another prefix, such as one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`: -->
-버전 번호를 포함하는 등 다른 접두사 아래에 API를 둘 수도 있습니다. `bootstrap/app.go`에서 라우트 함수와 함께 `APIPrefix`를 설정하세요.
+<!-- You may put your API under another prefix, like one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`: -->
+버전 번호가 포함된 접두사처럼 다른 접두사 아래에 API를 배치할 수 있습니다. `bootstrap/app.go`에서 라우트 함수와 함께 `APIPrefix`를 설정하세요:
 
 ```go
 Routes: laravel.Routes{
@@ -115,11 +115,11 @@ Routes: laravel.Routes{
 },
 ```
 
-<!-- By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else, such as `/v1`, add its paths to the CORS middleware's `Paths` too. -->
-기본적으로 [CORS](#cors)는 다른 출처에서 `/api` 아래의 경로만 호출하도록 허용합니다. 접두사가 `/v1`처럼 다른 경로에서 시작하면 그 경로를 CORS 미들웨어의 `Paths`에도 추가하세요.
+<!-- By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else (like `/v1`), add its paths to the CORS middleware's `Paths` too. -->
+기본적으로 [CORS](#cors)는 다른 출처에서 `/api` 아래의 경로만 호출할 수 있도록 허용합니다. 접두사가 다른 곳에서 시작한다면(예: `/v1`), 해당 경로를 CORS 미들웨어의 `Paths`에도 추가하세요.
 
-<!-- Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose, such as `/webhooks/stripe`, rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself: -->
-결제 서비스의 웹훅처럼 두 파일 모두에 맞지 않는 라우트도 있습니다. 웹훅은 브라우저가 보내지 않으므로 세션과 CSRF 검사가 필요 없습니다. 결제 서비스는 `/api` 아래 경로 대신 `/webhooks/stripe`처럼 지정한 경로를 호출합니다. 이런 라우트는 별도 함수에 등록하고 Laravel의 `Bare` 옵션에 전달하세요. 세션, CSRF 검사, 접두사가 자동으로 적용되지 않으므로 필요한 미들웨어를 직접 선택합니다.
+<!-- Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose (for example, `/webhooks/stripe`), rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself: -->
+결제 제공업체의 웹훅처럼 어느 파일에도 속하지 않는 라우트가 필요할 때가 있습니다. 웹훅은 브라우저에서 오는 요청이 아니므로 세션이나 CSRF 검사가 필요하지 않으며, 제공업체는 `/api` 아래가 아니라 여러분이 선택한 경로(예: `/webhooks/stripe`)에 웹훅이 있을 것으로 기대합니다. 이 라우트를 별도의 함수에 등록하고 Laravel에 `Bare`로 전달하세요. 이 함수의 라우트에는 세션, CSRF 검사, 접두사가 적용되지 않으므로 미들웨어를 직접 선택해야 합니다:
 
 ```go
 // bootstrap/app.go
@@ -189,8 +189,8 @@ route.Match([]string{http.MethodGet, http.MethodPost}, "/search", search.Show)
 route.Any("/webhooks/stripe", webhooks.Stripe)
 ```
 
-<!-- Some libraries give you a standard `http.Handler`, such as a metrics endpoint, rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
-일부 라이브러리는 메트릭 엔드포인트 등에 Laravel 핸들러 대신 표준 `http.Handler`를 제공합니다. `route.Handle`로 등록하는 방법은 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers) 항목을 참고하세요.
+<!-- Some libraries give you a standard `http.Handler` (like a metrics endpoint), rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
+일부 라이브러리는 Laravel 핸들러 대신 표준 `http.Handler`를 제공합니다(예: 메트릭 엔드포인트). `route.Handle`로 이를 마운트하는 방법은 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers) 섹션을 참고하세요.
 
 <a name="redirect-routes"></a>
 <!-- ### Redirect routes -->
@@ -251,16 +251,16 @@ laravel route:list
 <!-- ## Route parameters -->
 ## Route parameters
 
-<!-- To capture a segment of the path, such as a user's ID, define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path: -->
-사용자 ID처럼 경로의 한 구간을 추출하려면 중괄호로 라우트 파라미터를 정의하세요. 파라미터 하나는 구간 전체를 차지하므로 `/users/user-{id}`은 유효한 경로가 아닙니다.
+<!-- To capture a segment of the path (like a user's ID), define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path: -->
+경로의 세그먼트(예: 사용자 ID)를 캡처하려면 중괄호 안에 라우트 매개변수를 정의하세요. 각 매개변수는 세그먼트 전체를 차지하므로 `/users/user-{id}`는 유효한 경로가 아닙니다:
 
 ```go
 route.Get("/users/{user}", users.Show)
 route.Get("/posts/{post}/comments/{comment}", comments.Show)
 ```
 
-<!-- Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer, such as `/users/taylor`, `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`: -->
-핸들러는 `r.PathValue`에 파라미터 이름을 전달해 해당 구간을 문자열로 읽습니다. 숫자가 필요하면 `int64`를 반환하는 `r.PathInt`를 호출하세요. `/users/taylor`처럼 구간의 값이 정수가 아니면 `PathInt`가 오류를 반환합니다. 해당 오류를 `web.Fail`에 전달하면 `404`로 응답합니다.
+<!-- Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer (for example, `/users/taylor`), `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`: -->
+핸들러는 `r.PathValue`를 사용하여 각 매개변수를 이름으로 읽으며, 이 메서드는 세그먼트를 문자열로 반환합니다. 매개변수가 숫자로 필요하면 대신 `r.PathInt`를 호출하세요. 이 메서드는 `int64`를 반환합니다. 세그먼트가 정수가 아니면(예: `/users/taylor`) `PathInt`는 오류를 반환하며, 이 오류를 `web.Fail`에 전달하면 `404`로 응답합니다:
 
 ```go
 package comments
@@ -289,11 +289,15 @@ func Show(r *web.Request) *web.Response {
 route.Get("/files/{path...}", files.Show)
 ```
 
-<!-- When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment such as `create` is more specific than a parameter such as `{user}`, and a parameter is more specific than a wildcard such as `{path...}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific, such as `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`, your application refuses to start, and Laravel names the file and line that registered each route. -->
-여러 라우트가 경로와 일치하면 Laravel은 등록 순서와 관계없이 가장 구체적인 라우트를 선택합니다. `create`와 같은 고정 구간은 `{user}` 같은 파라미터보다 구체적이며, 파라미터는 `{path...}` 같은 와일드카드보다 구체적입니다. 따라서 `/users/{user}`를 먼저 등록했더라도 `/users/create` 요청은 `/users/create` 라우트에 도달합니다. `/teams/all/new`과 일치하는 `/teams/{team}/new`와 `/teams/all/{view}`처럼 어느 쪽도 더 구체적이지 않으면 애플리케이션은 시작하지 않습니다. Laravel이 각 라우트를 등록한 파일과 줄을 알려 줍니다.
+<!-- When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment (`create`) is more specific than a parameter (`{user}`), and a parameter is more specific than a wildcard (`{path...}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific (for example, `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`), your application refuses to start, and Laravel names the file and line that registered each route. -->
+여러 라우트가 한 경로와 일치하면 Laravel은 처음 등록한 라우트가 아니라 가장 구체적인 라우트를 선택합니다. 고정 세그먼트(`create`)는 매개변수(`{user}`)보다 구체적이고, 매개변수는 와일드카드(`{path...}`)보다 구체적입니다. 따라서 `/users/{user}`를 먼저 등록했더라도 `/users/create`는 `/users/create` 라우트로 연결됩니다. 두 라우트 중 어느 쪽도 더 구체적이지 않으면(예: 둘 다 `/teams/all/new`와 일치하는 `/teams/{team}/new`와 `/teams/all/{view}`), 애플리케이션은 시작을 거부하고 Laravel은 각 라우트가 등록된 파일과 줄을 알려 줍니다.
 
+<!--
 > [!WARNING]
-> 와일드카드 값에는 상위 디렉터리로 이동하는 `..`가 포함될 수 있습니다. 와일드카드가 지정하는 파일을 열 때는 기준 디렉터리 바깥의 경로를 거부하는 `os.OpenInRoot`를 사용하세요.
+> A wildcard may hold `..`, which climbs out of a directory. If you open a file that a wildcard names, open it with `os.OpenInRoot`, which refuses a path outside its directory.
+-->
+> [!WARNING]
+> 와일드카드에는 디렉터리를 벗어나 상위로 이동하는 `..`이 포함될 수 있습니다. 와일드카드가 가리키는 파일을 열 때는 해당 디렉터리 밖의 경로를 거부하는 `os.OpenInRoot`로 여세요.
 
 <a name="optional-parameters"></a>
 <!-- ### Optional parameters -->
@@ -334,20 +338,31 @@ route.Get("/users/{user}", users.Show).Where("user", routing.Number)
 ```
 
 <!-- A request whose parameter doesn't fit gets a `404`, before the route's middleware and handler run. An optional parameter that the request leaves out isn't checked. These are the constraints the `routing` package provides: -->
-파라미터가 조건에 맞지 않으면 라우트 미들웨어와 핸들러를 실행하기 전에 `404`를 반환합니다. 요청에서 생략한 선택적 파라미터는 검사하지 않습니다. `routing` 패키지가 제공하는 제약 조건은 다음과 같습니다.
+파라미터가 제약 조건에 맞지 않는 요청은 라우트의 미들웨어와 핸들러가 실행되기 전에 `404`을 받습니다. 요청에서 생략한 선택적 파라미터는 검사하지 않습니다. `routing` 패키지가 제공하는 제약 조건은 다음과 같습니다:
 
+<!--
+| Constraint | Accepts |
+| --- | --- |
+| `routing.Number` | Digits (`42`) |
+| `routing.Alpha` | Letters (`taylor`) |
+| `routing.AlphaNumeric` | Letters and digits (`abc123`) |
+| `routing.UUID` | A UUID (`9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`) |
+| `routing.ULID` | A ULID (`01ARZ3NDEKTSV4RRFFQ69G5FAV`) |
+| `routing.In(values...)` | Only the values you list |
+| `routing.Matches(pattern)` | Text that the regular expression matches as a whole |
+-->
 | 제약 조건 | 허용하는 값 |
 | --- | --- |
-| `routing.Number` | `42` 같은 숫자 |
-| `routing.Alpha` | `taylor` 같은 영문자 |
-| `routing.AlphaNumeric` | `abc123` 같은 영문자와 숫자 |
-| `routing.UUID` | `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` 같은 UUID |
-| `routing.ULID` | `01ARZ3NDEKTSV4RRFFQ69G5FAV` 같은 ULID |
-| `routing.In(values...)` | 나열한 값만 허용 |
-| `routing.Matches(pattern)` | 문자열 전체가 정규 표현식과 일치하는 값 |
+| `routing.Number` | 숫자(`42`) |
+| `routing.Alpha` | 문자(`taylor`) |
+| `routing.AlphaNumeric` | 문자와 숫자(`abc123`) |
+| `routing.UUID` | UUID 형식의 값(`9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`) |
+| `routing.ULID` | ULID 형식의 값(`01ARZ3NDEKTSV4RRFFQ69G5FAV`) |
+| `routing.In(values...)` | 나열한 값만 |
+| `routing.Matches(pattern)` | 정규 표현식과 전체가 일치하는 텍스트 |
 
 <!-- For example, a store may sell only movies, songs, and paintings, and its posts may have slugs of lowercase letters, digits, and dashes: -->
-예를 들어 상점에서 영화, 노래, 그림만 판매하고 게시물의 슬러그에는 소문자, 숫자, 하이픈만 허용할 수 있습니다.
+예를 들어, 상점에서는 영화, 노래, 그림만 판매하고, 게시물의 슬러그는 소문자, 숫자, 대시로 구성될 수 있습니다:
 
 ```go
 route.Get("/categories/{category}", categories.Show).
@@ -357,10 +372,10 @@ route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+
 ```
 
 <!-- With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own. -->
-이 라우트에서 `/categories/songs`는 상점의 노래 목록을 열고 `/categories/podcasts`는 `404`를 반환합니다. 제약 조건의 타입은 `func(string) bool`이므로 직접 작성한 함수도 전달할 수 있습니다.
+이 라우트에서 `/categories/songs`는 상점의 노래에 접근하고, `/categories/podcasts`는 `404`가 됩니다. 제약 조건은 `func(string) bool`이므로 직접 만든 함수를 전달할 수도 있습니다.
 
-<!-- If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
-관리자 라우트마다 쓰는 `id`처럼 여러 라우트가 같은 파라미터를 사용한다면 라우터에 `Where`를 호출하세요. 반환된 라우터에 등록한 라우트에는 그 파라미터의 제약 조건이 적용됩니다. 해당 파라미터가 없는 라우트에는 영향을 주지 않습니다. 같은 파라미터에 라우트 자체의 `Where`가 있으면 라우터의 제약 조건을 대체합니다.
+<!-- If many routes share a parameter (for example, an `id` in every admin route), call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
+여러 라우트가 매개변수를 공유한다면(예: 모든 관리자 라우트의 `id`), 대신 라우터에서 `Where`를 호출하세요. 반환된 라우터에 등록하는 라우트는 해당 매개변수를 제한하며, 해당 매개변수가 없는 라우트는 영향을 받지 않습니다. 라우트 자체의 `Where`는 동일한 매개변수에 대한 라우터의 제약 조건을 대체합니다:
 
 ```go
 admin := route.Prefix("/admin").Where("id", routing.Number)
@@ -369,15 +384,15 @@ admin.Get("/users/{id}", adminusers.Show)
 admin.Get("/teams/{id}", adminteams.Show)
 ```
 
-<!-- `Where` restricts a [domain](#domain-routing) parameter too, such as the `{account}` in `{account}.example.com`. -->
-`Where`는 `{account}.example.com`의 `{account}`처럼 [domain](#domain-routing)의 파라미터에도 제약 조건을 적용합니다.
+<!-- `Where` restricts a [domain](#domain-routing) parameter too, like the `{account}` in `{account}.example.com`. -->
+`Where`는 `{account}.example.com`의 `{account}`처럼 [domain](#domain-routing) 매개변수도 제한합니다.
 
 <a name="models-in-route-parameters"></a>
 <!-- ### Models in route parameters -->
 ### Models in route parameters
 
-<!-- When a parameter holds a [model](models.md)'s ID, such as the post's ID in `/posts/{post}`, call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`: -->
-`/posts/{post}`에서 게시물 ID처럼 파라미터가 [model](models.md)의 ID를 담고 있으면 핸들러에서 `model.FromRoute`를 호출해 모델을 찾으세요. 해당 ID를 가진 게시물이 없거나 값이 ID가 아니면 `FromRoute`는 `404` 응답으로 이어지는 오류를 반환합니다.
+<!-- When a parameter holds a [model](models.md)'s ID (like the post's ID in `/posts/{post}`), call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`: -->
+매개변수에 [model](models.md)의 ID가 들어 있다면(예: `/posts/{post}`의 게시물 ID), 핸들러에서 `model.FromRoute`를 호출하여 모델을 찾으세요. 해당 ID를 가진 게시물이 없거나 값이 ID가 아니라면, `FromRoute`는 `404`로 응답하는 오류를 반환합니다:
 
 ```go
 package posts
@@ -399,8 +414,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To find the post by another column, such as its slug, name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route such as `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
-슬러그 등 다른 컬럼으로 게시물을 찾으려면 `/blog/{post:slug}`처럼 콜론 뒤에 컬럼 이름을 지정하세요. 그러면 `model.FromRoute`가 해당 컬럼으로 게시물을 조회합니다. `FromRoute`는 요청만 필요하므로 [middleware](middleware.md)에서도 사용할 수 있습니다. `/users/{user}/posts/{post}`처럼 중첩된 라우트에서는 한 사용자의 게시물이 다른 사용자의 URL에 노출되지 않도록 해당 사용자를 통해 게시물을 찾으세요. 자세한 내용은 모델 가이드의 [finding a model from a route](models.md#finding-a-model-from-a-route) 항목을 참고하세요.
+<!-- To find the post by another column (like its slug), name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route like `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
+다른 열(예: 슬러그)로 게시물을 찾으려면 `/blog/{post:slug}`처럼 콜론 뒤에 열 이름을 지정하세요. 그러면 `model.FromRoute`가 해당 열로 게시물을 조회합니다. `FromRoute`는 요청만 필요하므로 [middleware](middleware.md)에서도 작동합니다. `/users/{user}/posts/{post}`와 같은 중첩 라우트에서는 해당 사용자를 통해 게시물을 찾아, 한 사용자의 게시물이 다른 사용자의 URL에 표시되는 일이 없도록 하세요. 자세한 내용은 모델 가이드의 [finding a model from a route](models.md#finding-a-model-from-a-route) 섹션을 참고하세요.
 
 <a name="named-routes"></a>
 <!-- ## Named routes -->
@@ -506,8 +521,8 @@ admin.Get("/users", adminusers.Index) // Answers /admin/users.
 <!-- ### Middleware -->
 ### Middleware
 
-<!-- To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, such as a prefix. Laravel runs the middleware in the order you list them: -->
-그룹 내 모든 라우트에서 [middleware](middleware.md)를 실행하려면 `Middleware`를 호출하세요. 접두사 등의 설정과 조합할 수 있습니다. Laravel은 나열한 순서대로 미들웨어를 실행합니다.
+<!-- To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, like a prefix. Laravel runs the middleware in the order you list them: -->
+그룹의 모든 라우트에서 [middleware](middleware.md)를 실행하려면 `Middleware`를 호출하세요. 접두사 같은 다른 설정과 함께 사용할 수 있습니다. Laravel은 나열한 순서대로 미들웨어를 실행합니다:
 
 ```go
 admin := route.Prefix("/admin").Middleware(auth.Authenticate{})
@@ -536,15 +551,15 @@ admin.Get("/", dashboard.Show)
 admin.Get("/status", status.Show).Without(auth.Authenticate{})
 ```
 
-<!-- `Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router, as in `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
-`Without`은 CSRF 보호와 같이 `web` 및 `api` 그룹에서 제공하는 미들웨어에도 적용됩니다. `route.Without(middleware.ValidateCSRFToken{})`처럼 라우터에서 호출하면 그룹 전체에 적용됩니다. 자세한 내용은 미들웨어 가이드의 [excluding middleware](middleware.md#excluding-middleware) 항목을 참고하세요.
+<!-- `Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router with `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
+`Without`는 CSRF 보호와 같이 `web` 및 `api` 그룹에 속한 미들웨어에도 작동하며, `route.Without(middleware.ValidateCSRFToken{})`를 사용하여 라우터에서 호출하면 그룹 전체에도 작동합니다. 자세한 내용은 미들웨어 가이드의 [excluding middleware](middleware.md#excluding-middleware) 섹션을 참고하세요.
 
 <a name="route-name-prefixes"></a>
 <!-- ### Route name prefixes -->
 ### Route name prefixes
 
-<!-- An admin area often has routes that mirror your public ones, such as a list of users in each, and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`: -->
-관리자 영역과 공개 영역이 각각 사용자 목록을 제공하는 경우처럼 두 영역의 라우트 구조가 같으면 이름이 충돌할 수 있습니다. `Name` 메서드는 그룹 내 모든 라우트 이름에 접두사를 붙입니다. Laravel은 입력한 접두사를 그대로 붙이므로 끝에 `.`을 넣으세요.
+<!-- An admin area often has routes that mirror your public ones (like a list of users in each), and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`: -->
+관리자 영역에는 공개 영역의 라우트와 유사한 라우트(예: 각 영역의 사용자 목록)가 있는 경우가 많아 이름이 충돌할 수 있습니다. `Name` 메서드는 그룹에 속한 모든 라우트의 이름에 접두사를 추가합니다. Laravel은 작성한 그대로 접두사를 추가하므로 접두사 끝에 `.`을 붙이세요:
 
 ```go
 admin := route.Prefix("/admin").Name("admin.")
@@ -556,8 +571,8 @@ admin.Get("/users", adminusers.Index).Name("users.index") // Named admin.users.i
 <!-- ### Domain routing -->
 ### Domain routing
 
-<!-- Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, such as each customer's account in a multi-tenant application: -->
-그룹을 특정 호스트로 제한하려면 `Domain`을 사용하세요. 멀티테넌트 애플리케이션에서 고객별 계정을 구분하는 경우처럼 도메인은 호스트의 일부를 파라미터로 받을 수 있습니다.
+<!-- Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, like each customer's account in a multi-tenant application: -->
+그룹을 특정 호스트로 제한하려면 `Domain`을 사용하세요. 도메인은 멀티테넌트 애플리케이션의 각 고객 계정처럼 호스트의 일부를 매개변수로 캡처할 수 있습니다:
 
 ```go
 route.Domain("admin.example.com").Group(func(route *routing.Router) {
@@ -581,13 +596,17 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- A domain parameter matches one part of the host, so `{account}.example.com` matches `acme.example.com` but not `eu.acme.example.com`. Routes with a domain take precedence over routes without one, and a domain with fewer parameters takes precedence over one with more, so `admin.example.com` reaches its own routes whichever group you register first. -->
-도메인 파라미터 하나는 호스트의 한 부분과 일치하므로 `{account}.example.com`은 `acme.example.com`과 일치하지만 `eu.acme.example.com`와는 일치하지 않습니다. 도메인을 지정한 라우트가 그렇지 않은 라우트보다 우선하고, 파라미터가 적은 도메인이 많은 도메인보다 우선합니다. 따라서 어느 그룹을 먼저 등록해도 `admin.example.com` 요청은 해당 도메인 전용 라우트에 도달합니다.
+도메인 매개변수는 호스트의 한 부분과 일치하므로 `{account}.example.com`은 `acme.example.com`과 일치하지만 `eu.acme.example.com`과는 일치하지 않습니다. 도메인이 있는 라우트는 도메인이 없는 라우트보다 우선하며, 매개변수가 적은 도메인은 매개변수가 많은 도메인보다 우선합니다. 따라서 어느 그룹을 먼저 등록하든 `admin.example.com`은 해당 도메인의 라우트로 연결됩니다.
 
+<!--
 > [!WARNING]
-> 운영 환경에서 Laravel은 `APP_URL`의 호스트와 그 하위 도메인에 대한 요청에만 응답합니다. `APP_URL`이 `https://example.com`인데 도메인 라우트가 `example.org` 같은 다른 호스트를 사용한다면 해당 호스트를 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요. 추가하지 않으면 Laravel은 `400`으로 요청을 거부합니다.
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another host (for example, `example.org` when your `APP_URL` is `https://example.com`), add that host to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+-->
+> [!WARNING]
+> 프로덕션 환경에서 Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대한 요청에만 응답합니다. 도메인 라우트가 다른 호스트를 사용한다면(예: `APP_URL`이 `https://example.com`일 때 `example.org`을 사용하는 경우), 해당 호스트를 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요. 그렇지 않으면 Laravel은 해당 호스트에 대한 요청을 `400`으로 거부합니다.
 
 <!-- When you link to a route on one of these domains, pass the domain's parameters along with the path's: -->
-이 도메인 중 하나에 있는 라우트로 링크할 때는 경로 파라미터와 함께 도메인 파라미터도 전달하세요.
+이러한 도메인 중 하나에 있는 라우트로 링크할 때는 경로 매개변수와 함께 도메인 매개변수도 전달하세요:
 
 ```go
 // http://acme.example.com/users/42
@@ -612,8 +631,8 @@ admin := route.Prefix("/admin").WithHead(head.Head{Robots: "noindex, nofollow"})
 admin.Get("/dashboard", dashboard.Show).WithHead(head.Head{Title: "Dashboard"})
 ```
 
-<!-- When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page). -->
-라우트와 그룹이 제목 등 같은 태그를 지정하면 Laravel은 라우트의 값을 사용합니다. 핸들러는 [`head.Merge`](head.md#metadata-for-a-page)를 호출해 해당 페이지의 태그를 개별적으로 바꿀 수 있습니다.
+<!-- When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page). -->
+라우트와 해당 그룹이 동일한 태그(예: 제목)를 설정하면 Laravel은 라우트의 값을 사용합니다. 핸들러는 여전히 [`head.Merge`](head.md#metadata-for-a-page)을 호출하여 자신의 페이지에 대한 모든 태그를 변경할 수 있습니다.
 
 <a name="resource-routes"></a>
 <!-- ## Resource routes -->
@@ -643,6 +662,17 @@ route.Resource("photos", routing.Resource{
 <!-- Each field you set gets its action's route and name: -->
 설정한 각 필드에 해당 동작의 라우트와 이름이 지정됩니다.
 
+<!--
+| Field | Method | URI | Route name |
+| --- | --- | --- | --- |
+| `Index` | `GET` | `/photos` | `photos.index` |
+| `Create` | `GET` | `/photos/create` | `photos.create` |
+| `Store` | `POST` | `/photos` | `photos.store` |
+| `Show` | `GET` | `/photos/{photo}` | `photos.show` |
+| `Edit` | `GET` | `/photos/{photo}/edit` | `photos.edit` |
+| `Update` | `PUT` or `PATCH` | `/photos/{photo}` | `photos.update` |
+| `Destroy` | `DELETE` | `/photos/{photo}` | `photos.destroy` |
+-->
 | 필드 | 메서드 | URI | 라우트 이름 |
 | --- | --- | --- | --- |
 | `Index` | `GET` | `/photos` | `photos.index` |
@@ -766,8 +796,8 @@ signedIn.Middleware(auth.RequireVerifiedEmail{}).Resource("photos", routing.Reso
 })
 ```
 
-<!-- Every route keeps its conventional path and name, such as `photos.store`. To keep some actions from running one of the group's middleware, register those actions on a router from `Without`. -->
-각 라우트는 `photos.store`처럼 규칙에 따른 경로와 이름을 유지합니다. 그룹 미들웨어 일부를 특정 동작에서 제외하려면 `Without`이 반환하는 라우터에 해당 동작을 등록하세요.
+<!-- Every route keeps its conventional path and name (`photos.store`, for example). To keep some actions from running one of the group's middleware, register those actions on a router from `Without`. -->
+모든 라우트는 관례에 따른 경로와 이름(예: `photos.store`)을 유지합니다. 일부 액션에서 그룹의 미들웨어 중 하나가 실행되지 않도록 하려면 `Without`의 라우터에 해당 액션을 등록하세요.
 
 <a name="fallback-routes"></a>
 <!-- ## Fallback routes -->
@@ -846,17 +876,25 @@ if r.RouteIs("admin.*") {
 ## Request limits
 
 <!-- A server that accepts request bodies of any size lets one client fill its memory or disk. So Laravel limits every request body, and responds with a `413 Content Too Large` when a request goes over a limit: -->
-서버가 요청 본문을 크기 제한 없이 받으면 클라이언트 하나가 메모리나 디스크를 모두 차지할 수 있습니다. Laravel은 모든 요청 본문에 제한을 적용하고 한도를 초과하는 요청에 `413 Content Too Large`를 반환합니다.
+크기에 제한 없이 요청 본문을 허용하는 서버는 클라이언트 하나가 메모리나 디스크를 가득 채울 수 있게 합니다. 따라서 Laravel은 모든 요청 본문에 제한을 적용하고, 요청이 제한을 초과하면 `413 Content Too Large`로 응답합니다:
 
+<!--
+| Limit | Default | What it limits |
+| --- | --- | --- |
+| `Body` | 2 MiB | The size of a JSON or form body, plus a cumulative JSON key budget of ten times `Body` (20 MiB by default). |
+| `Uploads` | 16 MiB | The size of a multipart body, including its files. |
+| `Fields` | 1000 | The number of fields in a JSON body, form body, or query string. |
+| `Files` | 20 | The number of files in a body. |
+-->
 | 제한 | 기본값 | 제한 대상 |
 | --- | --- | --- |
-| `Body` | 2 MiB | JSON 또는 폼 본문의 크기 |
-| `Uploads` | 16 MiB | 파일을 포함한 멀티파트 본문의 크기 |
-| `Fields` | 1000 | JSON 본문, 폼 본문 또는 쿼리 문자열의 필드 수 |
-| `Files` | 20 | 본문에 포함된 파일 수 |
+| `Body` | 2 MiB | JSON 또는 폼 본문의 크기와, `Body`의 10배인 누적 JSON 키 허용량(기본값 20 MiB). |
+| `Uploads` | 16 MiB | 파일을 포함한 멀티파트 본문의 크기. |
+| `Fields` | 1000 | JSON 본문, 폼 본문 또는 쿼리 문자열의 필드 수. |
+| `Files` | 20 | 본문에 포함된 파일 수. |
 
-<!-- The defaults suit most routes, but some routes need more room, such as a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body: -->
-기본값은 대부분의 라우트에 적합하지만 동영상 업로드 등에는 더 큰 한도가 필요합니다. 해당 라우트에 `Limits`를 호출하면 다른 라우트의 기본값을 유지하면서 한도를 높일 수 있습니다. 요청 본문을 직접 스트리밍하는 라우트에서 제한을 없애려면 `web.NoLimit`을 전달하세요.
+<!-- The defaults suit most routes, but some routes need more room, like a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body: -->
+기본값은 대부분의 라우트에 적합하지만, 동영상 업로드처럼 더 큰 한도가 필요한 라우트도 있습니다. 해당 라우트에서 `Limits`를 호출하면 한도를 높일 수 있으며, 애플리케이션의 나머지 부분은 기본값을 유지합니다. 요청 본문을 직접 스트리밍하는 라우트의 한도를 없애려면 `web.NoLimit`를 전달하세요:
 
 ```go
 import "go.laravel.com/web"
@@ -865,18 +903,18 @@ route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
 route.Post("/streams", streams.Ingest).Limits(web.Limits{Body: web.NoLimit})
 ```
 
-<!-- You may also call `Limits` on a router, such as `route.Prefix("/imports").Limits(...)`, to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file. -->
-`route.Prefix("/imports").Limits(...)`처럼 라우터에서 `Limits`를 호출해 그룹 내 모든 라우트의 제한을 바꿀 수도 있습니다. 값이 0인 필드는 해당 라우트에 적용된 기존 한도를 유지합니다. 애플리케이션 전체의 필드 수와 파일 수 기본값은 `.env` 파일의 `SERVER_MAX_INPUT_VARS`와 `SERVER_MAX_FILE_UPLOADS`으로 설정하세요.
+<!-- You may also call `Limits` on a router (`route.Prefix("/imports").Limits(...)`) to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file. -->
+라우터(`route.Prefix("/imports").Limits(...)`)에서 `Limits`를 호출하여 그룹에 속한 모든 라우트의 한도를 변경할 수도 있습니다. 필드를 0으로 두면 해당 라우트의 기존 한도가 유지됩니다. 애플리케이션 전체의 기본 필드 수와 파일 수를 변경하려면 `.env` 파일에서 `SERVER_MAX_INPUT_VARS`와 `SERVER_MAX_FILE_UPLOADS`를 설정하세요.
 
 <a name="timeouts"></a>
 <!-- ## Timeouts -->
 ## Timeouts
 
 <!-- A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route. -->
-느린 쿼리를 무기한 기다리는 핸들러는 연결을 계속 점유합니다. 이런 핸들러가 많아지면 다른 방문자가 연결할 자리가 없어집니다. 그래서 각 라우트의 기본 응답 제한 시간은 30초입니다. 더 오래 걸리면 방문자는 `503 Service Unavailable` 응답을 받고 Laravel은 라우트 이름을 포함한 오류를 보고합니다.
+느린 쿼리를 무한정 기다리는 핸들러는 연결을 열린 상태로 유지하며, 이런 핸들러가 많아지면 다른 방문자를 위한 여유가 없어집니다. 따라서 각 라우트에는 응답할 시간이 30초 주어집니다. 라우트가 이보다 오래 걸리면 방문자는 `503 Service Unavailable` 응답을 받고, Laravel은 해당 라우트의 이름이 포함된 오류를 보고합니다.
 
-<!-- Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
-대용량 보고서를 생성하는 라우트 등에는 시간이 더 필요할 수 있습니다. 라우트나 그룹에서 `Timeout`을 호출해 제한 시간을 바꾸세요. 0으로 설정하면 시간 제한을 없앱니다.
+<!-- Some routes need more time, like one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
+대용량 보고서를 생성하는 라우트처럼 시간이 더 필요한 라우트도 있습니다. 라우트나 그룹에서 `Timeout`를 호출하여 타임아웃을 변경하세요. 타임아웃을 0으로 설정하면 라우트가 필요한 만큼 시간을 사용할 수 있습니다:
 
 ```go
 import "time"
@@ -889,8 +927,12 @@ exports := route.Prefix("/exports").Timeout(5 * time.Minute)
 <!-- The timeout covers the route's middleware and handler, but not sending the response, so a [streamed response](responses.md#streamed-responses) or a large download may keep going past it. -->
 제한 시간은 라우트 미들웨어와 핸들러에 적용됩니다. 응답 전송에는 적용되지 않으므로 [streamed response](responses.md#streamed-responses)나 대용량 다운로드는 제한 시간이 지난 뒤에도 계속될 수 있습니다.
 
+<!--
 > [!WARNING]
-> 제한 시간이 되면 Laravel은 방문자에게 응답하고 [request's context](context.md#when-a-request-ends)를 취소합니다. 핸들러 자체를 강제로 중단할 수는 없습니다. 각 쿼리와 HTTP 호출에도 `r`을 전달해 해당 작업도 중단되도록 하세요.
+> At the deadline, Laravel answers the visitor and cancels the [request's context](context.md#when-a-request-ends), but it can't stop your handler. Pass `r` to every query and HTTP call, so their work stops too.
+-->
+> [!WARNING]
+> 제한 시간에 도달하면 Laravel은 방문자에게 응답하고 [request's context](context.md#when-a-request-ends)를 취소하지만, 핸들러를 중지할 수는 없습니다. 모든 쿼리와 HTTP 호출에 `r`를 전달하여 해당 작업도 중지되도록 하세요.
 
 <a name="cors"></a>
 <!-- ## CORS -->
@@ -922,21 +964,33 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ```
 
 <!-- These are the settings `HandleCORS` takes: -->
-`HandleCORS`가 받는 설정은 다음과 같습니다.
+`HandleCORS`에서 받는 설정은 다음과 같습니다:
 
-| 필드 | 허용하는 내용 | 비어 있을 때 |
+<!--
+| Field | What it allows | When empty |
 | --- | --- | --- |
-| `Paths` | 다른 출처의 요청에 응답하는 경로. `*`는 임의의 텍스트를 나타냅니다. | `api/*` |
-| `AllowedOrigins` | `https://*.example.com`처럼 애플리케이션 호출을 허용할 출처 | `AllowedOriginPatterns`를 설정하지 않으면 모든 출처 |
-| `AllowedOriginPatterns` | 호출을 허용할 추가 출처의 정규 표현식 | 없음 |
+| `Paths` | The paths that answer other origins, where `*` stands for any text | `api/*` |
+| `AllowedOrigins` | The origins that may call your application (for example, `https://*.example.com`) | Every origin, unless you set `AllowedOriginPatterns` |
+| `AllowedOriginPatterns` | Regular expressions for other origins that may call your application | None |
+| `AllowedMethods` | The methods other origins may use | Every method |
+| `AllowedHeaders` | The request headers other origins may send | Every header |
+| `ExposedHeaders` | The response headers their JavaScript may read | None |
+| `MaxAge` | How long a browser may remember a preflight's answer | The browser's default |
+| `AllowCredentials` | Whether requests may carry the visitor's cookies | `false` |
+-->
+| 필드 | 허용하는 항목 | 비어 있을 때 |
+| --- | --- | --- |
+| `Paths` | 다른 출처에 응답하는 경로. `*`는 임의의 텍스트를 나타냅니다 | `api/*` |
+| `AllowedOrigins` | 애플리케이션을 호출할 수 있는 출처(예: `https://*.example.com`) | `AllowedOriginPatterns`를 설정하지 않으면 모든 출처 |
+| `AllowedOriginPatterns` | 애플리케이션을 호출할 수 있는 다른 출처에 대한 정규 표현식 | 없음 |
 | `AllowedMethods` | 다른 출처에서 사용할 수 있는 메서드 | 모든 메서드 |
 | `AllowedHeaders` | 다른 출처에서 보낼 수 있는 요청 헤더 | 모든 헤더 |
-| `ExposedHeaders` | 다른 출처의 JavaScript가 읽을 수 있는 응답 헤더 | 없음 |
-| `MaxAge` | 브라우저가 프리플라이트 응답을 기억하는 시간 | 브라우저 기본값 |
+| `ExposedHeaders` | 해당 JavaScript에서 읽을 수 있는 응답 헤더 | 없음 |
+| `MaxAge` | 브라우저가 프리플라이트 요청의 응답을 기억할 수 있는 시간 | 브라우저의 기본값 |
 | `AllowCredentials` | 요청에 방문자의 쿠키를 포함할 수 있는지 여부 | `false` |
 
-<!-- When you need to allow origins that follow a pattern a `*` can't express, such as a preview deployment for each pull request at `https://pr-42.preview.example.com`, list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin: -->
-풀 리퀘스트마다 `https://pr-42.preview.example.com` 같은 미리보기 주소를 배포하는 경우처럼 `*`만으로 표현할 수 없는 출처를 허용하려면 `AllowedOriginPatterns`에 정규 표현식을 지정하세요. Laravel은 출처의 일부만 표현식과 일치해도 허용합니다. 출처 전체를 검사하려면 표현식을 `^`로 시작하고 `$`로 끝내세요.
+<!-- When you need to allow origins that follow a pattern a `*` can't express (like a preview deployment for each pull request at `https://pr-42.preview.example.com`), list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin: -->
+`*`로 표현할 수 없는 패턴을 따르는 출처(예: `https://pr-42.preview.example.com`에 있는 각 풀 리퀘스트의 미리보기 배포)를 허용해야 한다면, 해당 출처에 대한 정규식을 `AllowedOriginPatterns`에 나열하세요. Laravel은 정규식이 출처의 어느 부분과든 일치하면 해당 출처를 허용하므로, 출처 전체와 일치하도록 정규식을 `^`로 시작하고 `$`로 끝내세요:
 
 ```go
 m.Replace(middleware.HandleCORS{

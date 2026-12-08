@@ -122,8 +122,8 @@ pub async fn about() -> View {
 }
 ```
 
-<!-- Sometimes you already have HTML that you trust, such as a terms of service page that your build step generates from Markdown. Wrap it in `Html::raw` to send it as HTML without escaping it: -->
-ビルド時に Markdown から生成した利用規約など、信頼できる HTML がすでにある場合は、`Html::raw` で包むとエスケープせず HTML として送信できます。
+<!-- Sometimes you already have HTML that you trust, like a terms of service page that your build step generates from Markdown. Wrap it in `Html::raw` to send it as HTML without escaping it: -->
+ビルドステップで Markdown から生成する利用規約ページのように、信頼できる HTML がすでにある場合もあります。エスケープせずに HTML として送信するには、`Html::raw` でラップします:
 
 ```rust
 use laravel::view::Html;
@@ -215,8 +215,8 @@ pub async fn store(
 <!-- ### Status codes and headers -->
 ### Status codes and headers
 
-<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, such as `202 Accepted` after queuing a background export. To set a status code, return it in a tuple with your response body: -->
-バックグラウンドのエクスポートをキューへ登録した後の `202 Accepted` など、`200 OK` 以外のステータスが必要なことがあります。設定するには、ボディとともにタプルで返します。
+<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, like `202 Accepted` after queuing a background export. To set a status code, return it in a tuple with your response body: -->
+バックグラウンドでのエクスポートをキューに追加した後に `202 Accepted` を返す場合など、ハンドラーが `200 OK` 以外のステータスコードで応答する必要があることもあります。ステータスコードを設定するには、レスポンスボディとともにタプルで返します:
 
 ```rust
 use laravel::prelude::*;
@@ -237,8 +237,8 @@ pub async fn readiness() -> Response {
 }
 ```
 
-<!-- To attach a header to any response, call `with_header`, or call `with_headers` to attach several headers at once. A header you attach replaces any existing header of the same name, including defaults such as a view's `Content-Type`: -->
-レスポンスに一つのヘッダーを付けるには `with_header`、複数をまとめて付けるには `with_headers` を呼びます。追加したヘッダーは、ビューの `Content-Type` などのデフォルトも含め、同名の既存ヘッダーを置き換えます。
+<!-- To attach a header to any response, call `with_header`, or call `with_headers` to attach several headers at once. A header you attach replaces any existing header of the same name, including defaults like a view's `Content-Type`: -->
+任意のレスポンスにヘッダーを付加するには `with_header` を呼び出し、複数のヘッダーを一度に付加するには `with_headers` を呼び出します。付加したヘッダーは、ビューの `Content-Type` などのデフォルト値も含め、同じ名前の既存のヘッダーを置き換えます:
 
 ```rust
 use laravel::prelude::*;
@@ -277,8 +277,8 @@ pub async fn show(request: Request) -> Response {
 <!-- ### Cookies -->
 ### Cookies
 
-<!-- Sometimes a handler needs to store a small value in the user's browser, such as their preferred color theme. You may attach a cookie to any outgoing response with `with_cookie`, and expire a cookie early with `without_cookie`: -->
-好みのカラーテーマなど小さな値をブラウザーに保存したい場合は、`with_cookie` で送信するレスポンスに Cookie を付け、`without_cookie` で早期に失効させられます。
+<!-- Sometimes a handler needs to store a small value in the user's browser, like their preferred color theme. You may attach a cookie to any outgoing response with `with_cookie`, and expire a cookie early with `without_cookie`: -->
+ハンドラーで、好みのカラーテーマなどの小さな値をユーザーのブラウザーに保存する必要があることもあります。`with_cookie` を使うと任意の送信レスポンスに Cookie を付加でき、`without_cookie` を使うと Cookie を期限前に失効させることができます:
 
 ```rust
 use laravel::prelude::*;
@@ -299,8 +299,8 @@ Cookie の有効期間、属性、Laravel の暗号化については [cookies g
 <!-- ## Redirects -->
 ## Redirects
 
-<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL, such as a payment provider's checkout page, return `Redirect::to`. To send the user back to the page they came from, return `Redirect::back()`: -->
-フォーム保存や処理の完了後は、通常、直接ページをレンダリングせず別ページへ移動させます。決済プロバイダの購入ページなどのパスや完全な URL へは `Redirect::to`、元のページへは `Redirect::back()` を返します。
+<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL (for example, a payment provider's checkout page), return `Redirect::to`. To send the user back to the page they came from, return `Redirect::back()`: -->
+フォームを保存したりアクションを完了したりした後は、通常、ページを直接レンダリングするのではなく、ユーザーを別のページに移動させます。パスまたは完全な URL（たとえば、決済プロバイダーのチェックアウトページ）にリダイレクトするには、`Redirect::to` を返します。ユーザーを元のページに戻すには、`Redirect::back()` を返します:
 
 ```rust
 use laravel::prelude::*;
@@ -323,8 +323,8 @@ pub async fn update() -> Redirect {
 <!-- ### Redirecting to routes -->
 ### Redirecting to routes
 
-<!-- To redirect to one of your application's routes, pass [its handler](routing.md#routes-are-identified-by-their-handlers) to `redirect!` (available in the [prelude](prelude.md)). Route parameters work as they do in [`route!`](urls.md#route-parameters): pass the handler alone when the route has no parameters, pass positional parameters such as a model, or pass named `key = value` pairs. This handler creates a post from the [`NewPost`](#created-and-no-content) form and redirects to the new post's page: -->
-アプリケーションのルートへ移動するには、[its handler](routing.md#routes-are-identified-by-their-handlers) を [prelude](prelude.md) の `redirect!` に渡します。パラメータは [`route!`](urls.md#route-parameters) と同じで、なければハンドラーのみ、あればモデルなどの位置引数や名前付きの `key = value` を渡します。次のハンドラーは [`NewPost`](#created-and-no-content) フォームから投稿を作り、そのページへリダイレクトします。
+<!-- To redirect to one of your application's routes, pass [its handler](routing.md#routes-are-identified-by-their-handlers) to `redirect!` (available in the [prelude](prelude.md)). Route parameters work as they do in [`route!`](urls.md#route-parameters): pass the handler alone when the route has no parameters, pass positional parameters like a model, or pass named `key = value` pairs. This handler creates a post from the [`NewPost`](#created-and-no-content) form and redirects to the new post's page: -->
+アプリケーションのルートのいずれかにリダイレクトするには、[its handler](routing.md#routes-are-identified-by-their-handlers) を `redirect!`（[prelude](prelude.md) で利用可能）に渡します。ルートパラメーターは [`route!`](urls.md#route-parameters) と同じように機能します。ルートにパラメーターがない場合はハンドラーのみを渡し、モデルなどの位置パラメーターを渡すか、名前付きの `key = value` ペアを渡します。このハンドラーは [`NewPost`](#created-and-no-content) フォームから投稿を作成し、新しい投稿のページにリダイレクトします:
 
 ```rust
 use laravel::model::create;
@@ -342,8 +342,8 @@ pub async fn store(
 }
 ```
 
-<!-- To attach query parameters to a redirect, such as the active tab or a filter, pass named parameters directly or chain `with_query` with any `Serialize` value (such as key-value pairs or a struct). To scroll the user to a specific section of the destination page, such as the comments section of a post, chain `with_fragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
-選択中のタブやフィルターなどをクエリに付けるには、名前付きパラメータを直接渡すか、キーと値のペアや構造体などの `Serialize` 値で `with_query` をつなぎます。投稿のコメント欄などへスクロールさせるには `with_fragment` をつなぎます。次の例は `/posts/42?tab=comments#reply` へ移動します。
+<!-- To attach query parameters to a redirect (the active tab or a filter, for example), pass named parameters directly or chain `with_query` with any `Serialize` value (key-value pairs or a struct). To scroll the user to a specific section of the destination page, like the comments section of a post, chain `with_fragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
+リダイレクトにクエリパラメーター（アクティブなタブやフィルターなど）を付加するには、名前付きパラメーターを直接渡すか、任意の `Serialize` 値（キーと値のペアまたは構造体）を指定して `with_query` をチェーンします。投稿のコメント欄など、移動先ページの特定のセクションまでスクロールさせるには、`with_fragment` をチェーンします。たとえば、次の例では `/posts/42?tab=comments#reply` にリダイレクトします:
 
 ```rust
 redirect!(posts::show, &post)
@@ -358,8 +358,8 @@ redirect!(posts::show, &post)
 <!-- ### Redirecting with flashed session data -->
 ### Redirecting with flashed session data
 
-<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, such as showing a banner that confirms a form was saved. To flash a value for the next request, chain `with` onto the redirect: -->
-フォーム保存を知らせるバナーなど、ページ移動とセッションへのフラッシュ（[flashing data to the session](session.md#flash-data)）はよく組み合わせます。次のリクエスト用の値をフラッシュするには `with` をつなぎます。
+<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, like showing a banner that confirms a form was saved. To flash a value for the next request, chain `with` onto the redirect: -->
+フォームが保存されたことを確認するバナーを表示する場合など、新しいページへのリダイレクトと [flashing data to the session](session.md#flash-data) はよく組み合わせて使われます。次のリクエスト用に値をフラッシュするには、リダイレクトに `with` をチェーンします:
 
 ```rust
 use laravel::prelude::*;
@@ -435,8 +435,8 @@ pub async fn report() -> File {
 <!-- ### File responses -->
 ### File responses
 
-<!-- To display a file directly in the browser instead of downloading it, such as an image or a PDF, return `File::new`: -->
-画像や PDF をダウンロードせずブラウザーで直接表示するには、`File::new` を返します。
+<!-- To display a file directly in the browser instead of downloading it (an image or a PDF, for example), return `File::new`: -->
+ファイルをダウンロードするのではなく、ブラウザに直接表示する場合（画像や PDF など）は、`File::new` を返します:
 
 ```rust
 use laravel::http::File;
@@ -450,8 +450,12 @@ pub async fn invoice(Params(id): Params<u64>) -> File {
 <!-- For both `File::download` and `File::new`, Laravel sets the `Content-Type` header from the file's extension and supports conditional and range requests, so browsers can cache the file and resume interrupted downloads. If the file doesn't exist on disk, Laravel responds with a `404`. Relative paths resolve against your application's [base path](configuration.md#the-base-path) rather than the process's working directory. -->
 `File::download` と `File::new` はどちらも拡張子から `Content-Type` を決め、条件付き・範囲リクエストをサポートするため、キャッシュや中断したダウンロードの再開が可能です。ファイルがなければ `404` になります。相対パスはプロセスの作業ディレクトリではなく、アプリケーションの [base path](configuration.md#the-base-path) から解決します。
 
+<!--
 > [!WARNING]
-> リクエストの生のファイル名など信頼できない入力から、直接 `File` のパスを作らないでください。`..` や先頭の `/` によりディスク上の任意のファイルを読める可能性があります。型付き ID、データベースのパス検索、または [filesystem disk](filesystem.md) を使ってください。
+> Never build a `File` path directly from untrusted user input, such as a raw filename from the request. A path containing `..` or a leading `/` could allow a user to read arbitrary files on disk. Use a typed ID, look up the path from your database, or serve files through a [filesystem disk](filesystem.md) instead.
+-->
+> [!WARNING]
+> リクエストから受け取った未加工のファイル名など、信頼できないユーザー入力から `File` のパスを直接組み立てないでください。`..` を含むパスや `/` で始まるパスは、ユーザーがディスク上の任意のファイルを読み取れるようにしてしまう可能性があります。代わりに、型付きの ID を使用するか、データベースからパスを取得するか、[filesystem disk](filesystem.md) を通じてファイルを配信してください。
 
 <!-- If a file is stored without an extension, specify its content type explicitly with `content_type`: -->
 拡張子のないファイルは `content_type` で明示します。
@@ -462,8 +466,8 @@ pub async fn avatar(Params(id): Params<u64>) -> File {
 }
 ```
 
-<!-- If you generated a temporary file on disk solely for this response, such as a one-off export, call `delete_after_send` so Laravel removes the file once it's sent: -->
-一回限りのエクスポートなど、レスポンス専用に一時ファイルを作った場合は `delete_after_send` を呼び、送信後に削除させます。
+<!-- If you generated a temporary file on disk solely for this response (a one-off export, for example), call `delete_after_send` so Laravel removes the file once it's sent: -->
+このレスポンスのためだけにディスク上に一時ファイルを生成した場合（1 回限りのエクスポートなど）は、`delete_after_send` を呼び出すと、送信後に Laravel がファイルを削除します:
 
 ```rust
 pub async fn export() -> File {
@@ -473,15 +477,19 @@ pub async fn export() -> File {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel は `public` の静的ファイルをルートなしで配信します。提供可否をルートで判断する非公開ファイルには `File` を使います。
+> Laravel serves static files in your `public` directory without a route. Use `File` for private files that your routes decide whether to serve.
+-->
+> [!NOTE]
+> Laravel は、`public` ディレクトリ内の静的ファイルをルートなしで配信します。配信するかどうかをルートで判断する非公開ファイルには、`File` を使用してください。
 
 <a name="downloads-of-generated-content"></a>
 <!-- ### Downloads of generated content -->
 ### Downloads of generated content
 
-<!-- Sometimes you want to offer generated content as a download, such as a CSV export, without writing a temporary file to disk first. Return a `Download` with the filename and contents, and Laravel sets the content type from the filename: -->
-CSV エクスポートなど、一時ファイルを作らず生成内容をダウンロードさせるには、ファイル名と内容を持つ `Download` を返します。Laravel はファイル名からコンテンツタイプを設定します。
+<!-- Sometimes you want to offer generated content as a download, like a CSV export, without writing a temporary file to disk first. Return a `Download` with the filename and contents, and Laravel sets the content type from the filename: -->
+CSV エクスポートなど、生成したコンテンツを、先にディスクへ一時ファイルを書き込まずにダウンロードとして提供したい場合があります。ファイル名と内容を指定した `Download` を返すと、Laravel がファイル名からコンテンツタイプを設定します:
 
 ```rust
 use laravel::http::Download;
@@ -501,8 +509,8 @@ pub async fn export() -> laravel::Result<Download> {
 }
 ```
 
-<!-- For a large export, holding the entire file in memory isn't practical. Instead, pass a [stream](#streamed-responses) of chunks to `Download::try_stream` when producing chunks can fail, such as reading rows with a model's `cursor`. Laravel sends each chunk as it's produced: -->
-大きなエクスポートでファイル全体をメモリに保持するのは現実的ではありません。モデルの `cursor` で行を読むなど、チャンク生成が失敗し得る場合は [stream](#streamed-responses) を `Download::try_stream` に渡します。生成されたチャンクから順に送信します。
+<!-- For a large export, holding the entire file in memory isn't practical. Instead, pass a [stream](#streamed-responses) of chunks to `Download::try_stream` when producing chunks can fail (like reading rows with a model's `cursor`). Laravel sends each chunk as it's produced: -->
+大規模なエクスポートでは、ファイル全体をメモリに保持するのは現実的ではありません。チャンクの生成が失敗する可能性がある場合（モデルの `cursor` で行を読み取る場合など）は、代わりにチャンクの [stream](#streamed-responses) を `Download::try_stream` に渡します。Laravel は各チャンクが生成されるたびに送信します:
 
 ```rust
 use laravel::http::Download;
@@ -566,8 +574,12 @@ pub async fn answer() -> Streamed {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel はハンドラーが返った後、ボディ送信前にセッションを保存します。[session](session.md) の変更は生成用クロージャ内ではなく、ストリーミングレスポンスを返す前にハンドラーで行ってください。
+> Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the streamed response, not inside the producer closure.
+-->
+> [!NOTE]
+> Laravel は、ハンドラーが戻った後、レスポンスボディを送信する前にセッションを保存します。[session](session.md) への変更は、生成用クロージャの内部ではなく、ストリーミングレスポンスを返す前にハンドラー内で行ってください。
 
 <!-- If you already have an infallible `Stream` of bytes or strings (or build one with `stream!`), pass it directly to `Streamed::new`. The `laravel::stream` module re-exports the stream utilities you'll need, including `StreamExt` for methods like `map` and `filter` and the `stream!` and `try_stream!` macros for building async streams with `yield`. -->
 失敗しないバイト列や文字列の `Stream` がある場合（`stream!` で作った場合も含む）は `Streamed::new` に直接渡します。`laravel::stream` は、`map` や `filter` 用の `StreamExt`、`yield` で非同期ストリームを作る `stream!` と `try_stream!` など、必要なユーティリティを再エクスポートします。
@@ -579,8 +591,8 @@ pub async fn answer() -> Streamed {
 npm install @laravel/stream-react
 ```
 
-<!-- `useStream` sends a `POST` request, so register the route with `route.post` in `src/routes/web.rs`, such as `route.post("/deploy", deploys::deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
-`useStream` は `POST` を送るので、`src/routes/web.rs` で `route.post` を使い、`route.post("/deploy", deploys::deploy)` などと登録します。フックは `web` グループが設定した `XSRF-TOKEN` Cookie から CSRF トークンを読みます。`send` を呼ぶと、受信チャンクが自動で `data` に追加されます。
+<!-- `useStream` sends a `POST` request, so register the route with `route.post` in `src/routes/web.rs` (`route.post("/deploy", deploys::deploy)`). The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
+`useStream` は `POST` リクエストを送信するため、`src/routes/web.rs` で `route.post` を使ってルートを登録してください（`route.post("/deploy", deploys::deploy)`）。このフックは、`web` グループが設定する `XSRF-TOKEN` Cookie から CSRF トークンを読み取ります。`send` を呼び出すと、フックは受信した各チャンクを自動的に `data` に追加します:
 
 ```tsx
 import { useStream } from "@laravel/stream-react";
@@ -604,11 +616,11 @@ export default function Deploy() {
 <!-- ### Streamed JSON responses -->
 ### Streamed JSON responses
 
-<!-- When you need to return a large list as JSON, such as every user in your database, loading the entire list into memory at once can be slow and expensive. Instead, return a `JsonStream`, which serializes and sends each item as it arrives. -->
-データベースの全ユーザーなど大きなリストを JSON で返す際、全体をメモリへ読むと時間とコストがかかります。代わりに、到着した項目からシリアライズして送る `JsonStream` を返します。
+<!-- When you need to return a large list as JSON (every user in your database, for example), loading the entire list into memory at once can be slow and expensive. Instead, return a `JsonStream`, which serializes and sends each item as it arrives. -->
+大きなリスト（たとえば、データベース内のすべてのユーザー）をJSONとして返す必要がある場合、リスト全体を一度にメモリに読み込むと、時間とコストがかかることがあります。代わりに、各項目が到着するたびにシリアライズして送信する`JsonStream`を返します。
 
-<!-- Use `JsonStream::try_new` with a stream that can fail, such as a model query's `cursor`, which reads one row at a time from the database. By default, `JsonStream` sends the items as a JSON array: -->
-モデルクエリの `cursor` など、データベースから一行ずつ読み失敗し得るストリームには `JsonStream::try_new` を使います。`JsonStream` はデフォルトで JSON 配列を送ります。
+<!-- Use `JsonStream::try_new` with a stream that can fail, like a model query's `cursor`, which reads one row at a time from the database. By default, `JsonStream` sends the items as a JSON array: -->
+データベースから一度に1行ずつ読み取るモデルクエリの`cursor`など、失敗する可能性があるストリームには`JsonStream::try_new`を使用します。デフォルトでは、`JsonStream`は項目をJSON配列として送信します。
 
 ```rust
 use laravel::http::JsonStream;
@@ -710,11 +722,11 @@ use laravel::http::sse::Event;
 sender.send(Event::new("export-progress", Json(json!({ "percent": export.percent })))).await?;
 ```
 
-<!-- If you already have an infallible `Stream`, such as a [Redis subscription](redis.md#pubsub) transformed with `StreamExt::map`, pass it directly to `EventStream::new`. -->
-`StreamExt::map` で変換した [Redis subscription](redis.md#pubsub) など、失敗しない `Stream` があれば `EventStream::new` に直接渡します。
+<!-- If you already have an infallible `Stream`, like a [Redis subscription](redis.md#pubsub) transformed with `StreamExt::map`, pass it directly to `EventStream::new`. -->
+`StreamExt::map`で変換した[Redis subscription](redis.md#pubsub)など、失敗することのない`Stream`がすでにある場合は、それを`EventStream::new`に直接渡します。
 
 <!-- On the frontend, the `useEventStream` hook from `@laravel/stream-react` or `@laravel/stream-vue` listens for `update` events and updates `message` as each one arrives: -->
-フロントエンドでは `@laravel/stream-react` または `@laravel/stream-vue` の `useEventStream` が `update` を購読し、到着するたび `message` を更新します。
+フロントエンドでは、`@laravel/stream-react`または`@laravel/stream-vue`の`useEventStream`フックが`update`イベントをリッスンし、各イベントが到着するたびに`message`を更新します。
 
 ```tsx
 import { useEventStream } from "@laravel/stream-react";

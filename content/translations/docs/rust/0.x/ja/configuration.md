@@ -17,10 +17,10 @@
 ## Introduction
 
 <!-- Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code. -->
-アプリケーションには、データベースの認証情報、メールサーバー、呼び出すサービスのキーなど、手元のマシンとサーバーで異なる設定が必要です。Laravel はその大半を環境変数から読み取るため、設定コードを書く必要はほとんどありません。
+アプリケーションには、データベースの認証情報、メールサーバー、呼び出すサービスのキーなど、手元のマシンとサーバーで異なる設定が必要です。Laravel はこれらの設定のほとんどを環境変数から読み込むため、設定用のコードを書く必要はほとんどありません。
 
-<!-- When a setting needs more than a variable, such as a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake. -->
-二つ目のデータベース接続など、変数だけでは足りない設定は、`src/config/` の設定ファイルを更新するか、独自のファイルを追加します。すべての設定は型を持つフィールドなので、設定名のタイプミスは見過ごされずコンパイルエラーになります。
+<!-- When a setting needs more than a variable, like a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake. -->
+2 つ目のデータベース接続など、変数だけでは足りない設定が必要な場合は、`src/config/` にある設定ファイルのいずれかを更新するか、独自の設定ファイルを追加します。すべての設定は型付きのフィールドなので、設定名のスペルを間違えると、気づかれないままのミスではなくコンパイルエラーになります。
 
 <a name="environment-configuration"></a>
 <!-- ## Environment configuration -->
@@ -33,13 +33,17 @@
 Laravel はアプリケーションの `.env` ファイルから環境変数を読み取ります。新しいアプリケーションには一般的な変数を記した `.env.example` が含まれ、インストーラーがこれを `.env` にコピーします。チームで開発する場合は、プレースホルダー値を使って `.env.example` を最新に保ち、必要な変数を全員が確認できるようにしてください。
 
 <!-- Variables set by your server or process manager take precedence over `.env`, so in production you may set them there instead. -->
-サーバーやプロセスマネージャーが設定した変数は `.env` より優先されるため、本番ではそちらで設定することもできます。
+サーバーやプロセスマネージャーで設定された変数は `.env` よりも優先されるため、本番環境ではそちらで設定することもできます。
 
+<!--
 > [!WARNING]
-> `.env` ファイルには暗号化キーやデータベースのパスワードなどの機密情報が含まれるため、ソース管理にコミットしないでください。
+> Your `.env` file holds secrets like your encryption key and database password, so don't commit it to source control.
+-->
+> [!WARNING]
+> `.env` ファイルには暗号化キーやデータベースのパスワードなどの機密情報が含まれているため、ソース管理にコミットしないでください。
 
-<!-- Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$`, such as a password, place it in single quotes to keep it as written: -->
-空白を含む値は二重引用符で囲みます。値から `${NAME}` でほかの変数を参照できます。パスワードなど `$` を含む値は、記述どおりに保持するため単一引用符で囲んでください。
+<!-- Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$` (a password, for example), place it in single quotes to keep it as written: -->
+スペースを含む値はダブルクォートで囲んでください。値の中では、`${NAME}` の形式で別の変数を参照できます。値に `$` が含まれている場合（パスワードなど）は、記述したとおりに保持するためにシングルクォートで囲んでください。
 
 ```ini
 APP_NAME="My Application"
@@ -55,20 +59,20 @@ DATABASE_URL='postgres://app:s3cr$t@127.0.0.1/app'
 `APP_ENV` 変数はアプリケーションの実行環境の名前を指定します。手元のマシンでは `local`、サーバーでは `production` に設定します。`APP_ENV` が未設定の場合は `production` として実行されます。
 
 <!-- Laravel is more careful in production. For example: -->
-Laravel は本番環境でより慎重に動作します。たとえば、次のような動作があります。
+Laravel は本番環境ではより慎重に動作します。例：
 
 <!--
-- Commands that can destroy data, such as [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
+- Commands that can destroy data, like [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
 - Laravel [only answers requests](middleware.md#trusting-hosts) for the host in your `APP_URL` and its subdomains.
 -->
-- [`migrate`](migrations.md#running-migrations-in-production) などデータを破壊する可能性があるコマンドは、実行前に確認を求めます。
-- Laravel は `APP_URL` のホストとそのサブドメインへのリクエストにのみ応答します（[only answers requests](middleware.md#trusting-hosts)）。
+- [`migrate`](migrations.md#running-migrations-in-production) など、データを破壊する可能性があるコマンドは、実行前に確認を求めます。
+- Laravel は、`APP_URL` のホストとそのサブドメインに対して[only answers requests](middleware.md#trusting-hosts)。
 
 <!-- You may also [run scheduled tasks](scheduling.md#additional-constraints) only in certain environments. Your tests always run in the `testing` environment. -->
-特定の環境でのみスケジュールタスクを実行することもできます（[run scheduled tasks](scheduling.md#additional-constraints)）。テストは常に `testing` 環境で実行されます。
+特定の環境でのみ[run scheduled tasks](scheduling.md#additional-constraints)こともできます。テストは常に `testing` 環境で実行されます。
 
-<!-- You may check the environment anywhere in your application, such as in a handler: -->
-ハンドラーなど、アプリケーションのどこからでも環境を確認できます。
+<!-- You may check the environment anywhere in your application, including in a handler: -->
+ハンドラー内を含め、アプリケーションのどこからでも環境を確認できます:
 
 ```rust
 use laravel::config::app::Environment;
@@ -88,11 +92,11 @@ if matches!(environment, Environment::Local | Environment::Staging) {
 <!-- ## Configuration files -->
 ## Configuration files
 
-<!-- Environment variables cover most settings, but some need code, such as an extra cache store or a second database connection. For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too. -->
-大半の設定は環境変数で対応できますが、追加のキャッシュストアや二つ目のデータベース接続など、コードが必要なものもあります。その場合は `src/config/` に設定ファイルを作成します。データベースと CORS の設定ファイルはすでに含まれているので、それらを編集することもできます。
+<!-- Environment variables cover most settings, but some need code (for example, an extra cache store or a second database connection). For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too. -->
+ほとんどの設定は環境変数で指定できますが、一部の設定にはコードが必要です（たとえば、追加のキャッシュストアや2つ目のデータベース接続）。そのような設定には、`src/config/`に設定ファイルを作成してください。アプリケーションにはデータベースとCORSの設定ファイルがすでに含まれているため、それらを編集することもできます。
 
 <!-- A configuration file is a function marked `#[config::section]` that receives the environment and returns one of the framework's sections. For example, to add a second database connection for a reporting database in `src/config/database.rs`, start from `Database::from_env(env)` and register the extra connection: -->
-設定ファイルは、環境を受け取ってフレームワークの設定セクションを一つ返す、`#[config::section]` を付けた関数です。たとえば `src/config/database.rs` にレポート用データベースの二つ目の接続を追加するには、`Database::from_env(env)` から始めて追加の接続を登録します。
+設定ファイルは、`#[config::section]`が付けられた関数で、環境を受け取り、フレームワークのセクションのいずれかを返します。たとえば、`src/config/database.rs`にレポート用データベースへの2つ目のデータベース接続を追加するには、`Database::from_env(env)`を起点として追加の接続を登録します:
 
 ```rust
 // src/config/database.rs
@@ -113,10 +117,10 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- `Database::from_env` reads your default connection from `DB_CONNECTION`, `DATABASE_URL`, and `DB_MAX_CONNECTIONS`. The [database guide](database.md#configuration) covers connections in detail. -->
-`Database::from_env` は `DB_CONNECTION`、`DATABASE_URL`、`DB_MAX_CONNECTIONS` からデフォルトの接続を読み取ります。接続の詳細は [database guide](database.md#configuration) で説明しています。
+`Database::from_env`は、`DB_CONNECTION`、`DATABASE_URL`、`DB_MAX_CONNECTIONS`からデフォルトの接続を読み取ります。接続については、[database guide](database.md#configuration)で詳しく説明しています。
 
-<!-- When you create a new configuration file, such as `src/config/cache.rs`, add a `mod` line for it to `src/config/mod.rs`: -->
-`src/config/cache.rs` などの新しい設定ファイルを作ったら、対応する `mod` 行を `src/config/mod.rs` に追加します。
+<!-- When you create a new configuration file (like `src/config/cache.rs`), add a `mod` line for it to `src/config/mod.rs`: -->
+新しい設定ファイル（`src/config/cache.rs`など）を作成したら、そのファイルに対応する`mod`行を`src/config/mod.rs`に追加してください:
 
 ```rust
 // src/config/mod.rs
@@ -136,15 +140,15 @@ let domain: Option<String> = env.get("SESSION_DOMAIN");
 ```
 
 <a name="required-variables"></a>
-<!-- Read a variable your application can't run without, such as an API key, with `require` instead: -->
-API キーなど、アプリケーションの実行に不可欠な変数は `require` で読み取ります。
+<!-- Read a variable your application can't run without (like an API key) with `require` instead: -->
+アプリケーションの実行に不可欠な変数（APIキーなど）を読み取るには、代わりに`require`を使用します:
 
 ```rust
 let stripe_key: String = env.require("STRIPE_KEY");
 ```
 
-<!-- When a required variable is missing, or a variable has a value that doesn't make sense, such as `APP_DEBUG=maybe`, your application refuses to start and lists every problem: -->
-必須の変数がない場合や、`APP_DEBUG=maybe` のように値が不適切な場合、アプリケーションは起動せず、すべての問題を一覧表示します。
+<!-- When a required variable is missing, or a variable has a value that doesn't make sense (`APP_DEBUG=maybe`, for example), your application refuses to start and lists every problem: -->
+必須の変数が存在しない場合や、変数に不適切な値が設定されている場合（たとえば`APP_DEBUG=maybe`）、アプリケーションは起動を拒否し、すべての問題を一覧表示します:
 
 ```text
 the environment is invalid:
@@ -156,8 +160,8 @@ the environment is invalid:
 <!-- ### Accessing configuration values -->
 ### Accessing configuration values
 
-<!-- You may read your configuration anywhere in your application, such as in a handler, middleware, or a console command, by calling `laravel::config()`. Each part of the framework has its own section, such as `app`, `session`, or `mail`, and each setting is a field on it: -->
-`laravel::config()` を呼び出すと、ハンドラー、ミドルウェア、コンソールコマンドなど、どこからでも設定を読み取れます。フレームワークの各部分には `app`、`session`、`mail` などのセクションがあり、設定値はそのフィールドになっています。
+<!-- You may read your configuration anywhere in your application (in a handler, middleware, or a console command) by calling `laravel::config()`. Each part of the framework has its own section (`app`, `session`, `mail`, and so on), and each setting is a field on it: -->
+`laravel::config()`を呼び出すことで、アプリケーションのどこからでも（ハンドラー、ミドルウェア、コンソールコマンド内でも）設定を読み取れます。フレームワークの各部分には、それぞれ独自のセクション（`app`、`session`、`mail`など）があり、各設定はそのセクションのフィールドです:
 
 ```rust
 use laravel::prelude::*;
@@ -169,11 +173,11 @@ pub async fn show() -> String {
 }
 ```
 
-<!-- Settings you add for your own application, such as your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section. -->
-Stripe キーなど独自の設定は、自分で定義したセクション（[sections of your own](#your-own-config-sections)）に置きます。ハンドラーでは `Section<Stripe>`、そのほかでは `laravel::config().section::<Stripe>()` のように型を指定して読み取ります。フレームワークのセクションも同様なので、`Section<App>` はハンドラーに `app` セクションを渡します。
+<!-- Settings you add for your own application, like your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section. -->
+Stripeのキーなど、アプリケーション独自の設定は[sections of your own](#your-own-config-sections)に配置します。これらは型を指定して読み取ります。ハンドラーでは`Section<Stripe>`を、それ以外の場所では`laravel::config().section::<Stripe>()`を使います。フレームワークのセクションも同じように扱えるため、`Section<App>`を使うとハンドラーで`app`セクションを受け取れます。
 
 <!-- [Service providers](packages.md#service-providers), which packages use to plug into your application, are the exception. They run while your application is starting up, before `laravel::config()` is available, so they read configuration from the `app` they receive instead. The configuration is complete by then, so a provider may use it to decide what to register, such as a route you only want on your machine: -->
-パッケージがアプリケーションへ機能を組み込むための [Service providers](packages.md#service-providers) は例外です。起動中、`laravel::config()` が利用可能になる前に実行されるため、受け取った `app` から設定を読みます。その時点で設定は完成しており、手元のマシンだけで使うルートなど、登録内容の判断に利用できます。
+パッケージがアプリケーションに組み込まれるために使う[Service providers](packages.md#service-providers)は例外です。これらはアプリケーションの起動中、`laravel::config()`が利用可能になる前に実行されるため、代わりに受け取った`app`から設定を読み取ります。その時点で設定はすべて揃っているため、プロバイダーは設定を使って登録するものを決められます。たとえば、自分のマシンでのみ有効にしたいルートなどです。
 
 ```rust
 use laravel::container::Registrar;
@@ -196,11 +200,11 @@ impl ServiceProvider for MailPreviewServiceProvider {
 <!-- ## Your own configuration sections -->
 ## Your own configuration sections
 
-<!-- When your application calls a third-party service such as Stripe, it needs the service's key, and perhaps settings of its own, such as how long to wait for a response. Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads. -->
-Stripe などの外部サービスを呼び出す場合、サービスのキーと、応答を待つ時間などの独自設定が必要です。`Section` を derive する構造体を用意し、各フィールドに読み取る環境変数名を指定して、専用のセクションを作成します。
+<!-- When your application calls a third-party service like Stripe, it needs the service's key, and perhaps settings of its own (for example, how long to wait for a response). Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads. -->
+アプリケーションがStripeのようなサードパーティーのサービスを呼び出す場合、そのサービスのキーが必要です。また、独自の設定（たとえば、応答を待つ時間）が必要になることもあります。これらの設定には独自のセクションを用意します。これは`Section`を導出する構造体で、各フィールドには読み取る環境変数の名前を指定します。
 
 <!-- Your application's `src/config/services.rs` starts with a section for Sentry, as an example of how to define one. It's a convenient home for the credentials of the services your application calls, but you don't have to use it. To add Stripe, add a section next to Sentry's: -->
-アプリケーションの `src/config/services.rs` には、定義例として Sentry のセクションが用意されています。呼び出すサービスの認証情報を置くのに便利ですが、利用は必須ではありません。Stripe を追加するには、Sentry の隣にセクションを追加します。
+アプリケーションの`src/config/services.rs`には、セクションの定義例として、最初からSentry用のセクションが用意されています。アプリケーションが呼び出すサービスの認証情報を置くのに便利な場所ですが、使う必要はありません。Stripeを追加するには、Sentryのセクションの隣にセクションを追加します:
 
 ```rust
 // src/config/services.rs
@@ -232,12 +236,20 @@ pub struct Stripe {
 <!-- Each field's `#[env(..)]` takes the variable's name, followed by any of these options: -->
 各フィールドの `#[env(..)]` には、変数名の後に次のオプションを指定できます。
 
+<!--
+| Option | Means | Example |
+| --- | --- | --- |
+| `required` | The application won't start without the variable | `#[env("STRIPE_KEY", required)]` |
+| `default = ..` | The value to use when the variable isn't set | `#[env("STRIPE_REGION", default = "us")]` gives `"us"` |
+| `seconds`, `minutes` | The variable is a whole number of seconds or minutes | `#[env("STRIPE_TIMEOUT", seconds)]` reads `STRIPE_TIMEOUT=30` as 30 seconds |
+| `separator = ","` | The variable is a list, split on the separator, for a `Vec<String>` field | `#[env("ADMIN_ROLES", separator = ",")]` reads `ADMIN_ROLES=admin,editor` as `["admin", "editor"]` |
+-->
 | オプション | 意味 | 例 |
 | --- | --- | --- |
-| `required` | 変数がなければアプリケーションは起動しない | `#[env("STRIPE_KEY", required)]` |
-| `default = ..` | 変数が未設定の場合に使用する値 | `#[env("STRIPE_REGION", default = "us")]` は `"us"` を返す |
-| `seconds`, `minutes` | 変数を秒または分の整数値として扱う | `#[env("STRIPE_TIMEOUT", seconds)]` は `STRIPE_TIMEOUT=30` を 30 秒として読む |
-| `separator = ","` | `Vec<String>` フィールド用の、区切り文字で分割するリスト | `#[env("ADMIN_ROLES", separator = ",")]` は `ADMIN_ROLES=admin,editor` を `["admin", "editor"]` として読む |
+| `required` | この変数がないとアプリケーションは起動しません | `#[env("STRIPE_KEY", required)]` |
+| `default = ..` | 変数が設定されていない場合に使用する値 | `#[env("STRIPE_REGION", default = "us")]` は `"us"` になります |
+| `seconds`, `minutes` | 変数は秒数または分数を表す整数 | `#[env("STRIPE_TIMEOUT", seconds)]` は `STRIPE_TIMEOUT=30` を 30 秒として読み取る |
+| `separator = ","` | 変数は、`Vec<String>` フィールド用に区切り文字で分割されるリスト | `#[env("ADMIN_ROLES", separator = ",")]` は `ADMIN_ROLES=admin,editor` を `["admin", "editor"]` として読み取る |
 
 <!-- To use your section in a handler, accept it as a `Section` argument: -->
 ハンドラーでセクションを使用するには、`Section` 引数として受け取ります。
@@ -260,8 +272,8 @@ pub async fn store(stripe: Section<Stripe>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- Elsewhere, such as in a job or a console command, read it from the configuration with `section`: -->
-ジョブやコンソールコマンドなどの場所では、`section` を使って設定から読み取ります。
+<!-- Elsewhere, like in a job or a console command, read it from the configuration with `section`: -->
+ジョブやコンソールコマンドなど、ほかの場所では、`section` を使って設定から読み取ります:
 
 ```rust
 let key = &laravel::config().section::<Stripe>().key;
@@ -274,8 +286,12 @@ let key = &laravel::config().section::<Stripe>().key;
 <!-- `APP_DEBUG` controls how much the user sees when something goes wrong. With debug mode on, server errors render a detailed page with the error, its causes, the route, and the request. Debug mode also picks up changes to your views without a restart. Your application's `.env.example` turns debug mode on for local development. -->
 `APP_DEBUG` は問題発生時にユーザーへ見せる情報量を制御します。デバッグモードでは、サーバーエラー時にエラー、原因、ルート、リクエストを含む詳細ページを表示します。ビューの変更も再起動せずに反映されます。アプリケーションの `.env.example` はローカル開発向けにデバッグモードを有効にしています。
 
+<!--
 > [!WARNING]
-> 本番環境では必ず `APP_DEBUG` を `false` に設定してください。デバッグページはアプリケーションの機密情報をユーザーに見せる可能性があります。
+> Always set `APP_DEBUG` to `false` in production. Debug pages can show your users sensitive details about your application.
+-->
+> [!WARNING]
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグページには、アプリケーションに関する機密情報がユーザーに表示される可能性があります。
 
 <a name="the-base-path"></a>
 <!-- ## The base path -->

@@ -55,11 +55,11 @@ func API(route *routing.Router, cfg *config.Config) {
 }
 ```
 
-<!-- Alongside `middleware.ThrottlePerMinute`, you may use `middleware.ThrottlePerSecond`, `middleware.ThrottlePerHour`, `middleware.ThrottlePerDay`, or `middleware.ThrottlePer` with a span of your own, such as `middleware.ThrottlePer(100, 5*time.Minute)`. Each returns a `middleware.Throttle` value you may refine with chaining methods. -->
-`middleware.ThrottlePerMinute` 외에 `middleware.ThrottlePerSecond`, `middleware.ThrottlePerHour`, `middleware.ThrottlePerDay`를 사용할 수 있습니다. `middleware.ThrottlePer(100, 5*time.Minute)`처럼 `middleware.ThrottlePer`에 원하는 기간을 지정해도 됩니다. 각 함수는 메서드 체인으로 조정할 수 있는 `middleware.Throttle`을 반환합니다.
+<!-- Alongside `middleware.ThrottlePerMinute`, you may use `middleware.ThrottlePerSecond`, `middleware.ThrottlePerHour`, `middleware.ThrottlePerDay`, or `middleware.ThrottlePer` with a span of your own (`middleware.ThrottlePer(100, 5*time.Minute)`). Each returns a `middleware.Throttle` value you may refine with chaining methods. -->
+`middleware.ThrottlePerMinute` 외에도 `middleware.ThrottlePerSecond`, `middleware.ThrottlePerHour`, `middleware.ThrottlePerDay` 또는 직접 지정한 시간 간격을 사용하는 `middleware.ThrottlePer`(`middleware.ThrottlePer(100, 5*time.Minute)`)를 사용할 수 있습니다. 각각은 메서드 체이닝으로 세부 설정을 조정할 수 있는 `middleware.Throttle` 값을 반환합니다.
 
 <!-- Limits don't reset all at once at the end of a window. Instead, Laravel uses a [token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm: a client may use its whole allowance in a burst, and then gets attempts back steadily over time. With a limit of 60 requests per minute, a client that sends 60 requests in a few seconds may make its next request about one second later, and one more each second after that. -->
-한도는 기간이 끝날 때 한꺼번에 초기화되지 않습니다. Laravel은 [token bucket](https://en.wikipedia.org/wiki/Token_bucket) 알고리즘을 사용하므로, 클라이언트는 허용량을 한 번에 소진한 뒤 시간이 흐르면서 일정하게 시도 가능 횟수를 회복합니다. 분당 60회 제한에서 몇 초 안에 60회를 요청하면 약 1초 후 다음 요청을 할 수 있고, 이후에도 매초 한 번씩 할 수 있습니다.
+제한은 시간 구간이 끝날 때 한꺼번에 초기화되지 않습니다. 대신 Laravel은 [token bucket](https://en.wikipedia.org/wiki/Token_bucket) 알고리즘을 사용합니다. 클라이언트는 허용량 전체를 한 번에 몰아서 사용할 수 있으며, 이후 시간이 지남에 따라 시도 가능 횟수가 꾸준히 회복됩니다. 분당 요청 60회로 제한된 경우, 몇 초 안에 요청을 60회 보낸 클라이언트는 약 1초 후에 다음 요청을 보낼 수 있고, 그 이후에는 매초 하나씩 더 보낼 수 있습니다.
 
 <!-- Because `Throttle` is ordinary [middleware](middleware.md), you may also attach it to route groups and middleware groups. To rate limit every route in your API, append a throttle to the `api` middleware group in `bootstrap/app.go`: -->
 `Throttle`은 일반 [middleware](middleware.md)이므로 라우트 그룹과 미들웨어 그룹에도 추가할 수 있습니다. 모든 API 라우트에 적용하려면 `bootstrap/app.go`의 `api` 미들웨어 그룹에 추가하세요.
@@ -78,8 +78,8 @@ route.Post("/uploads", uploads.Store).
 	Middleware(middleware.ThrottlePerMinute(60).WithBucket("uploads"))
 ```
 
-<!-- If a route sits inside several groups that each have a throttle, every throttle counts the request. To keep a group's throttle off one route, such as a health check that your monitoring service polls, call [`Without`](middleware.md#excluding-middleware) on the route: -->
-라우트가 제한이 있는 여러 그룹에 속하면 각각 요청을 셉니다. 모니터링 서비스가 조회하는 상태 검사처럼 특정 라우트에 그룹 제한을 적용하지 않으려면 라우트에서 [`Without`](middleware.md#excluding-middleware)을 호출하세요.
+<!-- If a route sits inside several groups that each have a throttle, every throttle counts the request. To keep a group's throttle off one route (like a health check that your monitoring service polls), call [`Without`](middleware.md#excluding-middleware) on the route: -->
+각각 요청 제한이 적용된 여러 그룹에 라우트가 속해 있으면, 모든 요청 제한이 해당 요청을 집계합니다. 특정 라우트(예: 모니터링 서비스가 주기적으로 조회하는 상태 확인 라우트)에 그룹의 요청 제한이 적용되지 않도록 하려면 해당 라우트에서 [`Without`](middleware.md#excluding-middleware)를 호출하세요:
 
 ```go
 route.Get("/status", status.Show).Without(middleware.Throttle{})
@@ -90,10 +90,10 @@ route.Get("/status", status.Show).Without(middleware.Throttle{})
 ### How requests are counted
 
 <!-- A throttle keeps a separate count for each client. For a logged-in user, Laravel counts by the user's ID, so all of the user's requests share one limit across devices and IP addresses. For a guest, Laravel counts by IP address, as your [trusted proxies](middleware.md#trusting-proxies) report it. -->
-제한은 클라이언트마다 별도 횟수를 관리합니다. 로그인한 사용자는 ID로 집계하므로 기기나 IP가 달라도 한도를 공유합니다. 게스트는 [trusted proxies](middleware.md#trusting-proxies)가 보고한 IP 주소로 집계합니다.
+요청 제한은 클라이언트별로 횟수를 따로 집계합니다. 로그인한 사용자의 경우 Laravel은 사용자 ID를 기준으로 집계하므로, 해당 사용자의 모든 요청은 기기와 IP 주소에 관계없이 하나의 제한을 공유합니다. 비로그인 사용자의 경우 Laravel은 [trusted proxies](middleware.md#trusting-proxies)가 보고한 IP 주소를 기준으로 집계합니다.
 
-<!-- Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) such as an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via`, so the throttle can identify the user rather than falling back to their IP address: -->
-Laravel은 세션이나 API 토큰을 읽는 `apitokens.User` 같은 [request guard](authentication.md#stateless-authentication)에서 로그인 사용자를 찾습니다. 요청 가드는 `auth.Via` 안에서 로그인시키므로, IP로 대체하지 않고 사용자를 식별할 수 있도록 제한 미들웨어를 `auth.Via` 뒤에 두세요.
+<!-- Laravel finds the logged-in user from the session, or from a [request guard](authentication.md#stateless-authentication) like an `apitokens.User` guard that reads API tokens. Because a request guard logs the user in inside `auth.Via`, put the throttle after `auth.Via`, so the throttle can identify the user rather than falling back to their IP address: -->
+Laravel은 세션이나 API 토큰을 읽는 `apitokens.User` 가드와 같은 [request guard](authentication.md#stateless-authentication)에서 로그인한 사용자를 찾습니다. 요청 가드는 `auth.Via` 내부에서 사용자를 로그인시키므로, 요청 제한이 IP 주소를 대신 사용하는 것이 아니라 사용자를 식별할 수 있도록 `auth.Via` 뒤에 요청 제한을 배치하세요:
 
 ```go
 import "go.laravel.com/auth"
@@ -133,11 +133,11 @@ route.Post("/signups", signups.Store).
 <!-- ### Choosing a limit for each request -->
 ### Choosing a limit for each request
 
-<!-- When the right limit depends on the caller, such as higher API quotas on paid plans, write a [middleware](middleware.md#defining-middleware) that builds a `Throttle` for each request and calls its `Handle` method. -->
-유료 요금제의 더 높은 API 할당량처럼 호출자에 따라 한도가 달라지면, 요청마다 `Throttle`을 만들고 `Handle`을 호출하는 [middleware](middleware.md#defining-middleware)를 작성하세요.
+<!-- When the right limit depends on the caller (for example, higher API quotas on paid plans), write a [middleware](middleware.md#defining-middleware) that builds a `Throttle` for each request and calls its `Handle` method. -->
+적절한 제한이 호출자에 따라 달라지는 경우(예: 유료 요금제의 더 높은 API 할당량), 요청마다 `Throttle`를 생성하고 해당 `Handle` 메서드를 호출하는 [middleware](middleware.md#defining-middleware)를 작성하세요.
 
 <!-- For example, suppose each `models.User` belongs to a `models.Team` whose plan sets `APIRequestsPerMinute`. This middleware chains `WithKey` to share one count across every member of a logged-in user's team, and gives guests a lower limit, counted by IP address: -->
-각 `models.User`가 요금제로 `APIRequestsPerMinute`를 정하는 `models.Team`에 속한다고 가정해 보겠습니다. 다음 미들웨어는 `WithKey`로 로그인한 사용자의 팀원 모두가 횟수를 공유하게 하고, 게스트에는 IP별로 더 낮은 한도를 적용합니다.
+예를 들어, 각 `models.User`가 요금제에서 `APIRequestsPerMinute`를 설정하는 `models.Team`에 속한다고 가정해 보겠습니다. 이 미들웨어는 `WithKey`를 체이닝하여 로그인한 사용자가 속한 팀의 모든 구성원이 하나의 집계 횟수를 공유하도록 하고, 비로그인 사용자에게는 IP 주소를 기준으로 집계하는 더 낮은 제한을 적용합니다:
 
 ```go
 package teams
@@ -248,11 +248,11 @@ Errors: web.Errors{
 <!-- ## Limiting your own code -->
 ## Limiting your own code
 
-<!-- Not every rate limit belongs on an entire route. You might limit a user to sending 5 messages per minute inside a broader handler, or throttle calls to a third-party API from a background job. For these cases, call the functions in the `rate` package directly. Each function takes a context first, which in a handler is the request, then a key string that names what you're limiting, such as `messages:` followed by the user's ID. -->
-모든 제한이 라우트 전체에 적용되는 것은 아닙니다. 더 큰 핸들러 안에서 메시지 전송을 사용자당 분당 5개로 제한하거나, 백그라운드 잡의 외부 API 호출을 제한할 수 있습니다. 이런 경우 `rate` 패키지 함수를 직접 호출하세요. 각 함수는 첫 인수로 컨텍스트(핸들러에서는 요청), 다음으로 `messages:` 뒤에 사용자 ID를 붙인 것처럼 제한 대상을 나타내는 키 문자열을 받습니다.
+<!-- Not every rate limit belongs on an entire route. You might limit a user to sending 5 messages per minute inside a broader handler, or throttle calls to a third-party API from a background job. For these cases, call the functions in the `rate` package directly. Each function takes a context first, which in a handler is the request, then a key string that names what you're limiting, like `messages:` followed by the user's ID. -->
+모든 요청 제한을 라우트 전체에 적용해야 하는 것은 아닙니다. 더 많은 기능을 수행하는 핸들러 안에서 사용자가 분당 메시지를 5개까지만 보내도록 제한하거나, 백그라운드 작업에서 서드 파티 API 호출을 제한할 수도 있습니다. 이런 경우에는 `rate` 패키지의 함수를 직접 호출하세요. 각 함수는 첫 번째 인수로 컨텍스트를 받으며, 핸들러에서는 요청이 이 컨텍스트에 해당합니다. 그다음에는 `messages:` 뒤에 사용자 ID를 붙인 값처럼 제한 대상을 식별하는 키 문자열을 받습니다.
 
 <!-- `rate.Attempt` records an attempt and checks whether it's within the limit. It returns the `rate.Quota` that's left when the attempt is allowed, or a `*rate.TooManyAttemptsError` when it's throttled. In a handler, pass the error to `web.Fail`, and a throttled call gets the same `429` response that `Throttle` sends. This handler, on a route that requires a logged-in user, lets each user send 5 messages per minute: -->
-`rate.Attempt`는 시도를 기록하고 한도 안인지 확인합니다. 허용되면 남은 `rate.Quota`, 제한되면 `*rate.TooManyAttemptsError`를 반환합니다. 핸들러에서 오류를 `web.Fail`에 전달하면 `Throttle`과 같은 `429` 응답이 됩니다. 로그인 필수 라우트의 다음 핸들러는 사용자마다 분당 메시지 5개를 허용합니다.
+`rate.Attempt`는 시도를 기록하고 제한 범위 내에 있는지 확인합니다. 시도가 허용되면 남은 `rate.Quota`를 반환하고, 제한되면 `*rate.TooManyAttemptsError`를 반환합니다. 핸들러에서 오류를 `web.Fail`에 전달하면 제한된 호출은 `Throttle`가 보내는 것과 동일한 `429` 응답을 받습니다. 로그인이 필요한 라우트의 이 핸들러는 각 사용자가 분당 5개의 메시지를 보낼 수 있도록 합니다:
 
 ```go
 package messages
@@ -402,10 +402,10 @@ func (j SendNewsletter) Handle(ctx context.Context) error {
 ```
 
 <!-- Because a rate-limited job may be released many times before it runs, give the job a `RetryFor` rather than a fixed number of tries. If the next available attempt falls past the job's `RetryFor`, the worker fails the job right away with the `*rate.TooManyAttemptsError` rather than letting it wait. To also cap genuine failures while allowing releases, set `MaxErrors` as described in [limiting errors](queues.md#limiting-errors). -->
-속도 제한된 잡은 실행 전 여러 번 큐로 돌아갈 수 있으므로, 고정 시도 횟수 대신 `RetryFor`를 지정하세요. 다음 허용 시점이 잡의 `RetryFor`를 넘으면 워커는 기다리게 하지 않고 즉시 `*rate.TooManyAttemptsError`로 실패 처리합니다. 큐 복귀는 허용하면서 실제 오류 수를 제한하려면 [limiting errors](queues.md#limiting-errors)처럼 `MaxErrors`를 설정하세요.
+속도 제한이 적용된 작업은 실행되기 전에 여러 번 큐로 반환될 수 있으므로, 작업에 고정된 시도 횟수 대신 `RetryFor`를 지정하세요. 다음 시도 가능 시점이 작업의 `RetryFor`를 넘으면 워커는 작업을 대기시키는 대신 `*rate.TooManyAttemptsError`와 함께 즉시 실패 처리합니다. 큐로 반환하는 것은 허용하면서 실제 실패 횟수도 제한하려면 [limiting errors](queues.md#limiting-errors)에 설명된 대로 `MaxErrors`를 설정하세요.
 
-<!-- If you want custom behavior when a job hits a rate limit, such as dropping the newsletter, check for the error with `errors.AsType` instead of returning it. Returning `nil` finishes the job without sending anything: -->
-한도에 걸렸을 때 뉴스레터를 버리는 등의 처리가 필요하면 오류를 반환하지 말고 `errors.AsType`으로 확인하세요. `nil`을 반환하면 아무것도 보내지 않고 잡을 완료합니다.
+<!-- If you want custom behavior when a job hits a rate limit (dropping the newsletter, for example), check for the error with `errors.AsType` instead of returning it. Returning `nil` finishes the job without sending anything: -->
+작업이 속도 제한에 도달했을 때 사용자 지정 동작(예: 뉴스레터 발송 취소)을 수행하려면 오류를 반환하는 대신 `errors.AsType`로 해당 오류인지 확인하세요. `nil`를 반환하면 아무것도 보내지 않고 작업을 완료합니다:
 
 ```go
 _, err := rate.Attempt(ctx, "newsletter", rate.PerSecond(14))

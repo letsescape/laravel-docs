@@ -83,8 +83,8 @@ impl OnboardUser {
 <!-- ## Setup -->
 ## Setup
 
-<!-- Workflows require a [queue worker](queues.md#running-the-worker) backed by a connection that supports delayed jobs, such as `database`, `redis`, or `sqs`. -->
-워크플로에는 `database`, `redis`, `sqs`처럼 지연된 잡을 지원하는 연결을 사용하는 [queue worker](queues.md#running-the-worker)가 필요합니다.
+<!-- Workflows require a [queue worker](queues.md#running-the-worker) backed by a connection that supports delayed jobs (`database`, `redis`, or `sqs`). -->
+워크플로에는 지연 작업을 지원하는 연결(`database`, `redis` 또는 `sqs`)을 기반으로 하는 [queue worker](queues.md#running-the-worker)이 필요합니다.
 
 <a name="the-workflow-tables"></a>
 <!-- ### The workflow tables -->
@@ -98,8 +98,8 @@ impl OnboardUser {
 laravel::workflow::tables!();
 ```
 
-<!-- If you'd like to change the tables, such as adding an index, replace the macro with the migration it stands for and edit it: -->
-인덱스를 추가하는 등 테이블을 변경하려면 매크로를 해당 마이그레이션으로 대체한 뒤 수정하세요.
+<!-- If you'd like to change the tables (for example, to add an index), replace the macro with the migration it stands for and edit it: -->
+테이블을 변경하려면(예: 인덱스 추가), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_workflow_tables.rs
@@ -229,10 +229,16 @@ fn workflow(env: &Env) -> Workflow {
 <!-- `#[workflow]` accepts two options: -->
 `#[workflow]`는 두 가지 옵션을 받습니다.
 
+<!--
+| Option | Description |
+| --- | --- |
+| `name = "users.onboard"` | Stable identifier persisted for runs. Defaults to the type's module path |
+| `queue = "workflows"` | Default queue for the run's jobs when `on_queue` is not set at start |
+-->
 | 옵션 | 설명 |
 | --- | --- |
-| `name = "users.onboard"` | 실행에 저장되는 고정 식별자. 기본값은 타입의 모듈 경로 |
-| `queue = "workflows"` | 시작 시 `on_queue`를 설정하지 않았을 때 실행의 잡에 사용할 기본 큐 |
+| `name = "users.onboard"` | 실행에 대해 영구 저장되는 안정적인 식별자. 기본값은 타입의 모듈 경로 |
+| `queue = "workflows"` | 시작 시 `on_queue`이 설정되지 않은 경우 실행에 속한 작업의 기본 큐 |
 
 <!-- In-flight runs resolve their workflow implementation by name, so renaming or moving a struct without an explicit `name` orphans active runs. Assign a stable `name` before deploying a workflow to production. -->
 진행 중인 실행은 이름으로 워크플로 구현을 찾습니다. 따라서 명시적인 `name` 없이 구조체의 이름이나 위치를 변경하면 활성 실행이 구현을 찾지 못합니다. 워크플로를 프로덕션에 배포하기 전에 고정된 `name`을 지정하세요.
@@ -291,8 +297,8 @@ let run_id = OnboardUser { user_id: user.id }
     .await?;
 ```
 
-<!-- Starting a workflow inside `db::transaction` waits until the transaction commits and is discarded on rollback, as [dispatching a job](queues.md#database-transactions) does. Laravel captures the current [context values](context.md), such as the active tenant, and restores them on every advance. -->
-`db::transaction` 안에서 워크플로를 시작하면 [dispatching a job](queues.md#database-transactions)과 마찬가지로 트랜잭션이 커밋될 때까지 기다리며, 롤백되면 폐기됩니다. Laravel은 활성 테넌트와 같은 현재 [context values](context.md)를 캡처하고 실행을 진행할 때마다 복원합니다.
+<!-- Starting a workflow inside `db::transaction` waits until the transaction commits and is discarded on rollback, as [dispatching a job](queues.md#database-transactions) does. Laravel captures the current [context values](context.md), like the active tenant, and restores them on every advance. -->
+`db::transaction` 내부에서 워크플로를 시작하면 [dispatching a job](queues.md#database-transactions)와 마찬가지로 트랜잭션이 커밋될 때까지 대기하며, 롤백 시에는 폐기됩니다. Laravel은 활성 테넌트와 같은 현재 [context values](context.md)를 캡처하고 실행이 진행될 때마다 복원합니다.
 
 <a name="starting-a-run-once"></a>
 <!-- ### Starting a run once -->
@@ -326,8 +332,8 @@ pub async fn submit(Params(expense_id): Params<i64>) -> laravel::Result<Redirect
 <!-- ### Attributes -->
 ### Attributes
 
-<!-- Attributes attach searchable metadata to a run, such as its tenant or current stage. You can filter by them with `workflow:list --attribute` and inspect them via `workflow:show` or `RunInfo::attributes()`. Set initial attributes when starting a run: -->
-속성을 사용하면 테넌트나 현재 단계와 같은 검색 가능한 메타데이터를 실행에 연결할 수 있습니다. `workflow:list --attribute`로 속성을 기준으로 필터링하고, `workflow:show` 또는 `RunInfo::attributes()`로 확인할 수 있습니다. 실행을 시작할 때 초기 속성을 설정하세요.
+<!-- Attributes attach searchable metadata to a run, like its tenant or current stage. You can filter by them with `workflow:list --attribute` and inspect them via `workflow:show` or `RunInfo::attributes()`. Set initial attributes when starting a run: -->
+속성은 테넌트나 현재 단계와 같이 검색 가능한 메타데이터를 실행에 연결합니다. `workflow:list --attribute`로 속성을 기준으로 필터링하고, `workflow:show` 또는 `RunInfo::attributes()`를 통해 속성을 확인할 수 있습니다. 실행을 시작할 때 초기 속성을 설정하세요:
 
 ```rust
 let run_id = OnboardUser { user_id: user.id }
@@ -355,8 +361,8 @@ run.set_attribute("phase", "shipping");
 <!-- ### Deleting a run's data -->
 ### Deleting a run's data
 
-<!-- Workflow runs retain their input, step outputs, and final output until `workflow:prune` removes them. For workflows that handle sensitive data such as bank details, chain `purge_when_finished` to wipe those payloads as soon as the run completes, fails, or is cancelled: -->
-워크플로 실행은 `workflow:prune`이 제거할 때까지 입력, 단계 출력, 최종 출력을 보관합니다. 은행 정보와 같은 민감한 데이터를 처리하는 워크플로에서는 `purge_when_finished`를 연결하여 실행이 완료, 실패 또는 취소되는 즉시 해당 페이로드를 삭제하세요.
+<!-- Workflow runs retain their input, step outputs, and final output until `workflow:prune` removes them. For workflows that handle sensitive data like bank details, chain `purge_when_finished` to wipe those payloads as soon as the run completes, fails, or is cancelled: -->
+워크플로 실행은 `workflow:prune`가 제거할 때까지 입력, 단계 출력, 최종 출력을 보관합니다. 은행 정보와 같은 민감한 데이터를 처리하는 워크플로에서는 `purge_when_finished`를 체이닝하여 실행이 완료되거나 실패하거나 취소되는 즉시 해당 페이로드를 삭제하세요:
 
 ```rust
 let run_id = VerifyBankAccount { account_id }
@@ -372,8 +378,8 @@ let run_id = VerifyBankAccount { account_id }
 <!-- ## Steps -->
 ## Steps
 
-<!-- `run.step(name, work)` executes `work` once and persists its result under `name`. The work can be any future returning `laravel::Result<T>` where `T` is serializable, such as an async method on the workflow struct or an inline async block: -->
-`run.step(name, work)`는 `work`를 한 번 실행하고 그 결과를 `name` 아래에 저장합니다. 작업에는 `laravel::Result<T>`를 반환하는 임의의 퓨처를 사용할 수 있으며, `T`는 직렬화 가능해야 합니다. 예를 들어 워크플로 구조체의 비동기 메서드나 인라인 비동기 블록을 사용할 수 있습니다.
+<!-- `run.step(name, work)` executes `work` once and persists its result under `name`. The work can be any future returning `laravel::Result<T>` where `T` is serializable, including an async method on the workflow struct or an inline async block: -->
+`run.step(name, work)`는 `work`를 한 번 실행하고 그 결과를 `name`에 영구 저장합니다. 작업에는 워크플로 구조체의 비동기 메서드나 인라인 비동기 블록을 포함하여, 직렬화 가능한 `T`를 사용하는 `laravel::Result<T>`를 반환하는 모든 퓨처를 사용할 수 있습니다:
 
 ```rust
 let receipt = run.step("charge card", self.charge_card()).await?;
@@ -465,15 +471,15 @@ async fn charge_card(&self) -> laravel::Result<()> {
 }
 ```
 
-<!-- You can also inspect `step.attempt()` to see the 1-based attempt number, such as when adjusting behavior on the final retry. -->
-마지막 재시도에서 동작을 조정하는 경우처럼 시도 횟수를 알아야 한다면 `step.attempt()`로 1부터 시작하는 시도 번호를 확인할 수도 있습니다.
+<!-- You can also inspect `step.attempt()` to see the 1-based attempt number, useful for adjusting behavior on the final retry. -->
+`step.attempt()`를 확인하면 1부터 시작하는 시도 번호도 알 수 있으며, 이는 마지막 재시도에서 동작을 조정할 때 유용합니다.
 
 <a name="permanent-step-failures"></a>
 <!-- ### Permanent step failures -->
 ### Permanent step failures
 
-<!-- To fail a step immediately without retrying, such as when a card is declined by the bank, wrap the error with `workflow::fatal`: -->
-은행이 카드를 거절한 경우처럼 재시도 없이 단계를 즉시 실패시키려면 오류를 `workflow::fatal`로 감싸세요.
+<!-- To fail a step immediately without retrying (for example, when a card is declined by the bank), wrap the error with `workflow::fatal`: -->
+재시도 없이 단계를 즉시 실패 처리하려면(예: 은행에서 카드 결제를 거절한 경우) 오류를 `workflow::fatal`로 감싸세요:
 
 ```rust
 use laravel::workflow;
@@ -587,13 +593,22 @@ async fn handle(self, run: &Run) -> laravel::Result<()> {
 <!-- Because workflows can sleep or wait for days, you will often deploy changes to a workflow while existing runs are still in flight. When a sleeping run wakes up, Laravel runs your newly deployed `handle` method and matches each `run.step` call against the step names already recorded for that run. That makes adding or removing steps safe in most cases, while renaming steps or changing stored return types requires extra care: -->
 워크플로는 며칠 동안 슬립하거나 대기할 수 있으므로, 기존 실행이 진행 중인 상태에서 워크플로 변경 사항을 배포하는 경우가 많습니다. 슬립 중인 실행이 깨어나면 Laravel은 새로 배포한 `handle` 메서드를 실행하고 각 `run.step` 호출을 해당 실행에 이미 기록된 단계 이름과 대조합니다. 따라서 대부분의 경우 단계 추가나 제거는 안전하지만, 단계 이름을 바꾸거나 저장된 반환 타입을 변경할 때는 주의가 필요합니다.
 
-| 변경 | 진행 중인 실행에 미치는 영향 |
+<!--
+| Change | Effect on in-flight runs |
 | --- | --- |
-| 단계 추가 | 새 단계에 도달하면 한 번 실행 |
-| 단계 제거 | 이전에 기록된 결과를 무시 |
-| 단계 이름 변경 | 새 이름으로 다시 실행하므로 부수 효과가 있는 단계의 이름 변경은 피할 것 |
-| 단계의 출력 타입 변경 | 저장된 JSON을 여전히 역직렬화할 수 있는 경우가 아니면 단계 이름을 명시하며 실패. `#[serde(default)]`와 `#[serde(alias)]` 사용 |
-| 흐름 재작성 | 새 워크플로 구조체를 도입하고 기존 실행이 끝날 때까지 이전 구조체를 유지 |
+| Add a step | Runs the new step once reached |
+| Remove a step | Ignores the previously recorded result |
+| Rename a step | Executes it again under the new name, so avoid renaming steps with side effects |
+| Change a step's output type | Fails naming the step unless stored JSON still deserializes; use `#[serde(default)]` and `#[serde(alias)]` |
+| Rewrite the flow | Introduce a new workflow struct and retain the old one until existing runs finish |
+-->
+| 변경 사항 | 진행 중인 실행에 미치는 영향 |
+| --- | --- |
+| 단계 추가 | 새 단계에 도달하면 해당 단계를 실행함 |
+| 단계 제거 | 이전에 기록된 결과를 무시함 |
+| 단계 이름 변경 | 새 이름으로 다시 실행되므로 부수 효과가 있는 단계의 이름은 변경하지 마세요 |
+| 단계의 출력 타입 변경 | 저장된 JSON이 여전히 역직렬화되는 경우가 아니면 단계 이름을 명시하며 실패함; `#[serde(default)]` 및 `#[serde(alias)]` 사용 |
+| 흐름 재작성 | 새 워크플로 구조체를 도입하고 기존 실행이 완료될 때까지 이전 구조체를 유지하세요 |
 
 <a name="sleeping"></a>
 <!-- ## Sleeping -->
@@ -785,10 +800,10 @@ workflow::resume(decision(expense_id), Decision::Approved).await?;
 ### Resume URLs
 
 <!-- When a route exists solely to resume a workflow, like the `approve` handler above, Laravel can generate signed URLs for you in two styles. -->
-위의 `approve` 핸들러처럼 라우트가 워크플로를 재개하는 용도로만 존재한다면, Laravel이 두 가지 방식의 서명된 URL을 생성할 수 있습니다.
+위의 `approve` 핸들러처럼 워크플로를 재개하기 위한 용도로만 라우트가 존재하는 경우, Laravel은 두 가지 방식으로 서명된 URL을 생성할 수 있습니다.
 
-<!-- `workflow::resume_url(token, value)` returns a `ResumeUrl` representing a signed link that embeds a fixed payload, such as an "Approve" button in an email. `ResumeUrl` implements `Display` and `Serialize`, so you can call `.to_string()` or pass it directly into a mailable, template, or JSON payload: -->
-`workflow::resume_url(token, value)`는 이메일의 "승인" 버튼처럼 고정 페이로드를 포함하는 서명된 링크를 나타내는 `ResumeUrl`을 반환합니다. `ResumeUrl`은 `Display`와 `Serialize`를 구현하므로 `.to_string()`을 호출하거나 mailable, 템플릿, JSON 페이로드에 직접 전달할 수 있습니다.
+<!-- `workflow::resume_url(token, value)` returns a `ResumeUrl` representing a signed link that embeds a fixed payload, like an "Approve" button in an email. `ResumeUrl` implements `Display` and `Serialize`, so you can call `.to_string()` or pass it directly into a mailable, template, or JSON payload: -->
+`workflow::resume_url(token, value)`는 이메일의 "승인" 버튼처럼 고정된 페이로드가 포함된 서명된 링크를 나타내는 `ResumeUrl`를 반환합니다. `ResumeUrl`는 `Display`와 `Serialize`를 구현하므로, `.to_string()`를 호출하거나 mailable, 템플릿 또는 JSON 페이로드에 직접 전달할 수 있습니다:
 
 ```rust
 use laravel::mail;
@@ -884,11 +899,11 @@ let approval_url = workflow::resume_url("expenses.42.decision", Decision::Approv
     .respond(expenses::decided, 42)?;
 ```
 
-<!-- Extracting `Resume<T>` verifies the signature, resumes the workflow before your handler runs, and provides the decoded payload. Invalid or expired signatures return `403` without invoking the handler. `resume.outcome` is `Resumed::NotFound` if no unfinished run owns the token, such as when a user clicks the link again after the run has finished. Routes that do not extract `Resume<T>` fail to compile with `respond`. Route middleware runs beforehand, so attaching `Authenticate` ensures only signed-in users can resume the run. -->
-`Resume<T>`를 추출하면 서명을 검증하고, 핸들러를 실행하기 전에 워크플로를 재개한 뒤 디코딩된 페이로드를 제공합니다. 서명이 유효하지 않거나 만료되었다면 핸들러를 호출하지 않고 `403`을 반환합니다. 실행이 끝난 뒤 사용자가 링크를 다시 클릭하는 경우처럼 토큰을 소유한 미완료 실행이 없으면 `resume.outcome`은 `Resumed::NotFound`입니다. `Resume<T>`를 추출하지 않는 라우트는 `respond`와 함께 사용하면 컴파일에 실패합니다. 라우트 미들웨어는 먼저 실행되므로, `Authenticate`를 연결하면 로그인한 사용자만 실행을 재개할 수 있습니다.
+<!-- Extracting `Resume<T>` verifies the signature, resumes the workflow before your handler runs, and provides the decoded payload. Invalid or expired signatures return `403` without invoking the handler. `resume.outcome` is `Resumed::NotFound` if no unfinished run owns the token (for example, when a user clicks the link again after the run has finished). Routes that do not extract `Resume<T>` fail to compile with `respond`. Route middleware runs beforehand, so attaching `Authenticate` ensures only signed-in users can resume the run. -->
+`Resume<T>`를 추출하면 서명을 검증하고, 핸들러가 실행되기 전에 워크플로를 재개하며, 디코딩된 페이로드를 제공합니다. 유효하지 않거나 만료된 서명은 핸들러를 호출하지 않고 `403`을 반환합니다. 토큰을 소유한 미완료 실행이 없으면(예를 들어, 실행이 완료된 후 사용자가 링크를 다시 클릭하는 경우) `resume.outcome`는 `Resumed::NotFound`입니다. `Resume<T>`를 추출하지 않는 라우트는 `respond`와 함께 사용하면 컴파일에 실패합니다. 라우트 미들웨어가 먼저 실행되므로, `Authenticate`를 연결하면 로그인한 사용자만 실행을 재개할 수 있습니다.
 
 <!-- Because the signature only proves that Laravel generated the URL and not who opened it, anyone with the link can trigger it, including automated email link scanners. For sensitive approvals, protect the route with `Authenticate` or link to a confirmation page that calls `workflow::resume` on form submission. -->
-서명은 Laravel이 URL을 생성했다는 사실만 증명하며, 누가 열었는지는 증명하지 않습니다. 따라서 자동 이메일 링크 스캐너를 포함해 링크를 가진 누구나 실행을 재개할 수 있습니다. 민감한 승인에는 `Authenticate`로 라우트를 보호하거나, 폼 제출 시 `workflow::resume`을 호출하는 확인 페이지로 연결하세요.
+서명은 Laravel이 URL을 생성했다는 사실만 증명하고 누가 열었는지는 증명하지 않으므로, 자동화된 이메일 링크 스캐너를 포함하여 링크를 가진 누구나 이를 트리거할 수 있습니다. 민감한 승인 작업의 경우, `Authenticate`로 라우트를 보호하거나 폼 제출 시 `workflow::resume`을 호출하는 확인 페이지로 연결하세요.
 
 <a name="inboxes"></a>
 <!-- ### Inboxes -->
@@ -1020,14 +1035,24 @@ if let Some(run_id) = user.onboarding_run_id {
 <!-- ### Commands -->
 ### Commands
 
+<!--
+| Command | Description |
+| --- | --- |
+| `workflow:list` | Lists runs, newest first. Filter with `--status=failed`, `--name=users.onboard`, and `--attribute tenant=acme` |
+| `workflow:show {id}` | Displays a run's input, status, attributes, output or error, and each step's attempts, timing, and errors |
+| `workflow:retry {id}` | Resumes a failed run from the failing step while keeping earlier recorded steps intact and resetting the step's retries |
+| `workflow:cancel {id}` | Cancels active runs. Pass `--reason="..."` to record why |
+| `workflow:recover` | Requeues runs whose sleep, timeout, retry, or resume is due without a pending wake-up job |
+| `workflow:prune` | Removes runs finished more than 24 hours ago, with their steps and resume values. Customize retention with `--hours=72` |
+-->
 | 명령어 | 설명 |
 | --- | --- |
-| `workflow:list` | 실행을 최신순으로 나열. `--status=failed`, `--name=users.onboard`, `--attribute tenant=acme`로 필터링 |
-| `workflow:show {id}` | 실행의 입력, 상태, 속성, 출력 또는 오류와 각 단계의 시도 횟수, 시간 정보, 오류를 표시 |
-| `workflow:retry {id}` | 이전에 기록된 단계는 그대로 유지하고 실패한 단계의 재시도 횟수를 초기화하여 실패 지점부터 실행 재개 |
-| `workflow:cancel {id}` | 활성 실행 취소. `--reason="..."`를 전달하여 사유 기록 |
-| `workflow:recover` | 슬립, 타임아웃, 재시도 또는 재개 시점이 되었지만 대기 중인 깨우기 잡이 없는 실행을 큐에 다시 추가 |
-| `workflow:prune` | 24시간보다 이전에 끝난 실행과 해당 단계, 재개 값을 제거. `--hours=72`로 보관 기간 변경 |
+| `workflow:list` | 실행 목록을 최신순으로 표시합니다. `--status=failed`, `--name=users.onboard`, `--attribute tenant=acme`으로 필터링합니다 |
+| `workflow:show {id}` | 실행의 입력, 상태, 속성, 출력 또는 오류와 각 단계의 시도, 시간 정보 및 오류를 표시합니다 |
+| `workflow:retry {id}` | 이전에 기록된 단계는 그대로 유지하고 해당 단계의 재시도 횟수를 초기화하면서 실패한 단계를 시작으로 실패한 실행을 재개합니다 |
+| `workflow:cancel {id}` | 활성 실행을 취소합니다. 이유를 기록하려면 `--reason="..."`을 전달하세요 |
+| `workflow:recover` | 대기 중인 깨우기 작업 없이 절전, 시간 초과, 재시도 또는 재개 시점이 도래한 실행을 큐에 다시 추가합니다 |
+| `workflow:prune` | 완료된 지 24시간이 지난 실행을 해당 단계 및 재개 값과 함께 삭제합니다. `--hours=72`로 보존 기간을 사용자 지정합니다 |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show {id}` for single-line JSON output suitable for scripts and dashboards. -->
 스크립트와 대시보드에 적합한 한 줄 JSON 출력을 얻으려면 `workflow:list` 또는 `workflow:show {id}`에 `--json`을 전달하세요.
@@ -1056,8 +1081,8 @@ fn schedule(schedule: &mut Schedule) {
 <!-- ## Events -->
 ## Events
 
-<!-- Laravel dispatches [events](events.md) from `laravel::workflow::events`: `RunCompleted` when a workflow finishes, `RunFailed` after a permanent failure and its `failed` hook, and `RunCancelled` with its `reason` when a run is cancelled. Failed runs are also reported to your error handler. Any [context values](context.md) captured when the run started, such as the active tenant, are restored before your [listeners](events.md#defining-listeners) execute so log entries include them automatically: -->
-Laravel은 `laravel::workflow::events`의 [events](events.md)를 디스패치합니다. 워크플로가 끝나면 `RunCompleted`를, 영구적인 실패와 `failed` 훅 실행 뒤에는 `RunFailed`를, 실행이 취소되면 `reason`을 포함한 `RunCancelled`를 디스패치합니다. 실패한 실행은 오류 핸들러에도 보고됩니다. 활성 테넌트처럼 실행 시작 시 캡처한 [context values](context.md)는 [listeners](events.md#defining-listeners)가 실행되기 전에 복원되므로 로그 항목에도 자동으로 포함됩니다.
+<!-- Laravel dispatches [events](events.md) from `laravel::workflow::events`: `RunCompleted` when a workflow finishes, `RunFailed` after a permanent failure and its `failed` hook, and `RunCancelled` with its `reason` when a run is cancelled. Failed runs are also reported to your error handler. Any [context values](context.md) captured when the run started (like the active tenant) are restored before your [listeners](events.md#defining-listeners) execute so log entries include them automatically: -->
+Laravel은 `laravel::workflow::events`에서 [events](events.md)를 디스패치합니다. 워크플로가 완료되면 `RunCompleted`를, 영구적인 실패가 발생하고 해당 `failed` 훅이 실행된 후에는 `RunFailed`를, 실행이 취소되면 해당 `reason`와 함께 `RunCancelled`를 디스패치합니다. 실패한 실행은 오류 핸들러에도 보고됩니다. 실행이 시작될 때 캡처된 모든 [context values](context.md)(예: 활성 테넌트)는 [listeners](events.md#defining-listeners)가 실행되기 전에 복원되므로 로그 항목에 자동으로 포함됩니다:
 
 ```rust
 use laravel::event::{Event, listener};
@@ -1069,8 +1094,8 @@ pub async fn log_failed_workflow(event: Event<RunFailed>) {
 }
 ```
 
-<!-- Each time a run advances, Laravel creates a [tracing](tracing.md) span named after the workflow, such as `workflow users.onboard`. Each step attempt creates a child span, such as `step charge card`, recording the run ID, step name, and attempt number. Both spans are marked failed on error, and starting or resuming a run continues the caller's trace so the triggering HTTP request and the workflow's execution appear in the same trace. -->
-실행을 진행할 때마다 Laravel은 `workflow users.onboard`처럼 워크플로의 이름을 딴 [tracing](tracing.md) 스팬을 생성합니다. 각 단계의 시도는 `step charge card`와 같은 자식 스팬을 생성하고 실행 ID, 단계 이름, 시도 번호를 기록합니다. 오류가 발생하면 두 스팬 모두 실패로 표시됩니다. 실행을 시작하거나 재개하면 호출자의 트레이스를 이어 가므로, 실행을 유발한 HTTP 요청과 워크플로 실행이 같은 트레이스에 나타납니다.
+<!-- Each time a run advances, Laravel creates a [tracing](tracing.md) span named after the workflow (`workflow users.onboard`). Each step attempt creates a child span (`step charge card`), recording the run ID, step name, and attempt number. Both spans are marked failed on error, and starting or resuming a run continues the caller's trace so the triggering HTTP request and the workflow's execution appear in the same trace. -->
+실행이 진행될 때마다 Laravel은 워크플로의 이름을 딴 [tracing](tracing.md) 스팬(`workflow users.onboard`)을 생성합니다. 각 단계 시도는 하위 스팬(`step charge card`)을 생성하며, 실행 ID, 단계 이름, 시도 횟수를 기록합니다. 오류가 발생하면 두 스팬 모두 실패로 표시되며, 실행을 시작하거나 재개하면 호출자의 트레이스가 이어지므로 실행을 유발한 HTTP 요청과 워크플로 실행이 동일한 트레이스에 나타납니다.
 
 <a name="writing-a-store"></a>
 <!-- ## Writing a store -->

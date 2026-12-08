@@ -29,10 +29,10 @@
 ## Introduction
 
 <!-- Middleware let you inspect and filter the HTTP requests that enter your application. For example, Laravel includes a middleware that checks whether the user is logged in. If they aren't, the middleware redirects them to your application's login page. If they are, the middleware lets the request continue on to your handler. -->
-ミドルウェアを使うと、アプリケーションへ届く HTTP リクエストを検査してフィルタリングできます。たとえば Laravel にはログイン状態を確認するミドルウェアが含まれています。未ログインならログインページへリダイレクトし、ログイン済みならハンドラーへ処理を進めます。
+ミドルウェアを使うと、アプリケーションに入ってくるHTTPリクエストを検査し、フィルタリングできます。たとえば、Laravelにはユーザーがログインしているかどうかを確認するミドルウェアが含まれています。ログインしていない場合、ミドルウェアはユーザーをアプリケーションのログインページにリダイレクトします。ログインしている場合、ミドルウェアはリクエストをハンドラへ進めます。
 
-<!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, a logging middleware might record every request your application receives, and another might add a header to every response. Laravel includes several middleware of its own, such as the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in your application's `src/http/middleware` directory. -->
-認証以外のさまざまな処理にも独自のミドルウェアを作成できます。ログ用ミドルウェアで全リクエストを記録したり、別のミドルウェアで全応答にヘッダーを追加したりできます。Laravel には、セッションの開始やクロスサイトリクエストフォージェリからフォームを保護するものなど、複数のミドルウェアが付属します。独自のミドルウェアは通常 `src/http/middleware` に配置します。
+<!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, a logging middleware might record every request your application receives, and another might add a header to every response. Laravel includes several middleware of its own, including the ones that start the session and protect your forms from cross-site request forgery. Your own middleware usually live in your application's `src/http/middleware` directory. -->
+認証以外にも、さまざまな処理のために独自のミドルウェアを作成できます。たとえば、ログ記録用のミドルウェアでアプリケーションが受信するすべてのリクエストを記録したり、別のミドルウェアですべてのレスポンスにヘッダーを追加したりできます。Laravelには、セッションを開始するものや、クロスサイトリクエストフォージェリからフォームを保護するものなど、いくつかのミドルウェアが組み込まれています。独自のミドルウェアは通常、アプリケーションの`src/http/middleware`ディレクトリに配置します。
 
 <a name="defining-middleware"></a>
 <!-- ## Defining middleware -->
@@ -57,15 +57,19 @@ pub async fn ensure_token_is_valid(request: Request, next: Next) -> laravel::Res
 <!-- If the token doesn't match, the middleware stops the request with a `403` [error page](errors.md). Otherwise, `next.run(request)` passes the request deeper into your application, and the middleware returns the response that comes back. A middleware that never fails may return `Response` instead of `laravel::Result<Response>`. -->
 トークンが一致しなければ、`403` の [error page](errors.md) でリクエストを停止します。一致すれば `next.run(request)` が次の処理へ渡し、ミドルウェアは返ってきた応答を返します。失敗しないミドルウェアは `laravel::Result<Response>` の代わりに `Response` を返せます。
 
+<!--
 > [!NOTE]
-> この例はヘッダーのみを読みます。Laravel は必要になるまでリクエストボディを読み取らないため、フォームや JSON 入力を使うミドルウェアは先にボディを読み込む必要があります。詳細はリクエストガイドの [input in middleware](requests.md#input-in-middleware) を参照してください。
+> This example only reads a header. Laravel doesn't read a request's body until something asks for it, so a middleware that needs form or JSON input has to load the body first. To learn more, check out the requests guide's section on [input in middleware](requests.md#input-in-middleware).
+-->
+> [!NOTE]
+> この例ではヘッダーのみを読み取ります。Laravelは、必要とされるまでリクエストボディを読み取らないため、フォームやJSONの入力を必要とするミドルウェアは、まずボディを読み込む必要があります。詳しくは、リクエストガイドの[input in middleware](requests.md#input-in-middleware)に関するセクションを参照してください。
 
 <a name="middleware-arguments"></a>
 <!-- ### Middleware arguments -->
 ### Middleware arguments
 
-<!-- A middleware may ask for the same arguments a handler does, such as a [service](container.md), a [configuration section](configuration.md#your-own-config-sections), a [route parameter](routing.md#route-parameters), or the logged-in user. Put these arguments before `request`. For example, this middleware logs which user made each request: -->
-ミドルウェアは [service](container.md)、[configuration section](configuration.md#your-own-config-sections)、[route parameter](routing.md#route-parameters)、ログインユーザーなど、ハンドラーと同じ引数を要求できます。これらは `request` の前に置きます。次の例は、各リクエストを送ったユーザーを記録します。
+<!-- A middleware may ask for the same arguments a handler does: a [service](container.md), a [configuration section](configuration.md#your-own-config-sections), a [route parameter](routing.md#route-parameters), or the logged-in user. Put these arguments before `request`. For example, this middleware logs which user made each request: -->
+ミドルウェアは、ハンドラと同じ引数を要求できます。[service](container.md)、[configuration section](configuration.md#your-own-config-sections)、[route parameter](routing.md#route-parameters)、またはログイン中のユーザーです。これらの引数は`request`の前に配置してください。たとえば、次のミドルウェアは、各リクエストを行ったユーザーをログに記録します。
 
 ```rust
 use laravel::auth::Auth;
@@ -92,8 +96,8 @@ pub async fn log_user(
 <!-- ### Middleware and responses -->
 ### Middleware and responses
 
-<!-- Some middleware do their work after the handler, such as adding a header to every response. Code before `next.run` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response: -->
-全応答へのヘッダー追加など、ハンドラーの後で処理を行うミドルウェアもあります。`next.run` より前のコードはハンドラー前に、後のコードは応答の準備ができてから実行されます。次の例はリクエストの所要時間を測り、応答へ `Server-Timing` ヘッダーを追加します。
+<!-- Some middleware do their work after the handler, like adding a header to every response. Code before `next.run` runs before your handler, and code after it runs once the response is ready. For example, this middleware measures how long the request took, and adds a `Server-Timing` header to the response: -->
+すべてのレスポンスにヘッダーを追加するなど、ハンドラの後で処理を行うミドルウェアもあります。`next.run`より前のコードはハンドラの前に実行され、その後のコードはレスポンスの準備ができてから実行されます。たとえば、次のミドルウェアはリクエストにかかった時間を測定し、レスポンスに`Server-Timing`ヘッダーを追加します。
 
 ```rust
 use std::time::Instant;
@@ -118,8 +122,8 @@ pub async fn add_server_timing(request: Request, next: Next) -> Response {
 <!-- ### Global middleware -->
 ### Global middleware
 
-<!-- To run a middleware on every HTTP request to your application, such as the `add_server_timing` middleware above, append it to the global middleware in `src/app.rs`: -->
-上記の `add_server_timing` のようにすべての HTTP リクエストで実行するミドルウェアは、`src/app.rs` のグローバルミドルウェアに追加します。
+<!-- To run a middleware on every HTTP request to your application (like `add_server_timing` above), append it to the global middleware in `src/app.rs`: -->
+アプリケーションへのすべてのHTTPリクエストでミドルウェアを実行するには（上記の`add_server_timing`など）、`src/app.rs`のグローバルミドルウェアの末尾に追加します。
 
 ```rust
 use crate::http::middleware::add_server_timing;
@@ -171,8 +175,8 @@ route.get("/billing", billing::show).middleware((Authenticate, RequireVerifiedEm
 <!-- ### Middleware groups -->
 ### Middleware groups
 
-<!-- When several routes share the same set of middleware, such as billing pages that need a logged-in user with a verified email address, you may bundle the middleware into a `MiddlewareGroup`. Build the group in a function, then attach it to your routes as you would a single middleware: -->
-メール認証済みのログインユーザーが必要な請求ページなど、複数のルートが同じ構成を使う場合は `MiddlewareGroup` にまとめられます。関数でグループを構築し、単一ミドルウェアと同様にルートへ付けます。
+<!-- When several routes share the same set of middleware (for example, billing pages that need a logged-in user with a verified email address), you may bundle the middleware into a `MiddlewareGroup`. Build the group in a function, then attach it to your routes as you would a single middleware: -->
+複数のルートで同じ一連のミドルウェアを共有する場合（たとえば、メールアドレスの確認が済んでいるログイン中のユーザーを必要とする請求ページ）、ミドルウェアを`MiddlewareGroup`にまとめることができます。関数内でグループを構築し、単一のミドルウェアと同じようにルートに適用します。
 
 ```rust
 use laravel::auth::{Authenticate, RequireVerifiedEmail};
@@ -219,8 +223,8 @@ route
     .without_middleware::<PreventRequestForgery>();
 ```
 
-<!-- If several routes need the same exception, such as all of your webhooks, call `without_middleware` before `group` instead. The routes in nested groups skip the middleware too: -->
-すべての Webhook など複数のルートで同じ例外が必要なら、`group` の前に `without_middleware` を呼び出します。ネストしたグループのルートでも省かれます。
+<!-- If several routes need the same exception, like all of your webhooks, call `without_middleware` before `group` instead. The routes in nested groups skip the middleware too: -->
+すべてのWebhookなど、複数のルートで同じ除外が必要な場合は、代わりに`group`の前に`without_middleware`を呼び出してください。ネストしたグループ内のルートでも、そのミドルウェアがスキップされます。
 
 ```rust
 route.prefix("/webhooks").without_middleware::<PreventRequestForgery>().group(|route| {
@@ -229,32 +233,32 @@ route.prefix("/webhooks").without_middleware::<PreventRequestForgery>().group(|r
 });
 ```
 
-<!-- To exclude a middleware you wrote with `#[middleware]`, name its function, as in `without_middleware::<ensure_token_is_valid>()`. -->
-`#[middleware]` で作成したものを除外するには、`without_middleware::<ensure_token_is_valid>()` のように関数名を指定します。
+<!-- To exclude a middleware you wrote with `#[middleware]`, pass its function as the type argument: `without_middleware::<ensure_token_is_valid>()`. -->
+`#[middleware]` で作成したミドルウェアを除外するには、その関数を型引数として渡します: `without_middleware::<ensure_token_is_valid>()`。
 
 <!-- `without_middleware` can't exclude a global middleware, because global middleware run before Laravel knows which route matched. To change a global middleware, [replace or remove](#customizing-the-defaults) it. -->
-グローバルミドルウェアはルートの照合前に実行されるため、`without_middleware` では除外できません。変更するには置き換えまたは削除します（[replace or remove](#customizing-the-defaults)）。
+グローバルミドルウェアは、Laravel がどのルートに一致したかを把握する前に実行されるため、`without_middleware` では除外できません。グローバルミドルウェアを変更するには、[replace or remove](#customizing-the-defaults)してください。
 
 <a name="ordering"></a>
 <!-- ### Ordering -->
 ### Ordering
 
 <!-- When a request reaches a route, its middleware run in this order: -->
-リクエストがルートに到達すると、ミドルウェアは次の順に実行されます。
+リクエストがルートに到達すると、そのミドルウェアは次の順序で実行されます:
 
 <!--
 1. The global middleware, which run on every request.
 2. The `web` or `api` middleware group, depending on whether the route is defined in `src/routes/web.rs` or `src/routes/api.rs`.
 3. Any middleware you assigned to a [route group](routing.md#route-groups) that contains the route. When groups are nested, the outer group's middleware run before the inner group's.
-4. Any middleware attached directly to the route's definition, such as `route.get(..).middleware(Authenticate)`.
+4. Any middleware attached directly to the route's definition (`route.get(..).middleware(Authenticate)`).
 -->
 1. すべてのリクエストで実行されるグローバルミドルウェア。
-2. ルートが `src/routes/web.rs` と `src/routes/api.rs` のどちらで定義されたかに応じた `web` または `api` グループ。
-3. ルートを含む [route group](routing.md#route-groups) に割り当てたミドルウェア。グループがネストしていれば外側から実行されます。
-4. `route.get(..).middleware(Authenticate)` など、ルート定義に直接付けたミドルウェア。
+2. ルートが `src/routes/web.rs` と `src/routes/api.rs` のどちらで定義されているかに応じて、`web` または `api` ミドルウェアグループ。
+3. そのルートを含む [route group](routing.md#route-groups) に割り当てたミドルウェア。グループがネストされている場合、外側のグループのミドルウェアが内側のグループのミドルウェアより先に実行されます。
+4. ルートの定義に直接追加されたミドルウェア（`route.get(..).middleware(Authenticate)`）。
 
 <!-- Within each step, middleware run in the order you added them. On the way out, they see the response in the reverse order. -->
-各段階では追加順に実行されます。戻りの経路では逆順に応答を受け取ります。
+各ステップ内では、ミドルウェアは追加した順序で実行されます。レスポンスが戻る際には、逆の順序でレスポンスを受け取ります。
 
 <!-- Global middleware run before Laravel matches a route, so they also run for requests that match no route. They also run before the `web` group starts the session, so they can't see the session or the logged-in user. A middleware that needs either one belongs on your routes, or in the `web` group, where it runs after `StartSession`. -->
 グローバルミドルウェアはルート照合前に実行されるため、一致するルートがないリクエストでも動作します。また `web` グループのセッション開始前なので、セッションやログインユーザーにはアクセスできません。それらが必要ならルートまたは `web` グループへ配置し、`StartSession` の後に実行します。
@@ -263,8 +267,8 @@ route.prefix("/webhooks").without_middleware::<PreventRequestForgery>().group(|r
 <!-- ## Middleware parameters -->
 ## Middleware parameters
 
-<!-- Some middleware need a value from the route that uses them, such as the role a user must have to see a page. Put these parameters after `next`. For example, say each `User` has a `role`, and some routes are only for editors or admins: -->
-ページ閲覧に必要なロールなど、利用するルートから値を受け取るミドルウェアもあります。これらのパラメーターは `next` の後に置きます。たとえば各 `User` に `role` があり、一部のルートは編集者や管理者専用だとします。
+<!-- Some middleware need a value from the route that uses them, like the role a user must have to see a page. Put these parameters after `next`. For example, say each `User` has a `role`, and some routes are only for editors or admins: -->
+ミドルウェアによっては、ページを閲覧するためにユーザーが持っている必要のあるロールなど、そのミドルウェアを使用するルートからの値が必要です。これらのパラメータは `next` の後に配置します。たとえば、各 `User` が `role` を持ち、一部のルートは編集者または管理者専用であるとします:
 
 ```rust
 use laravel::auth::Auth;
@@ -291,8 +295,8 @@ pub async fn ensure_role(
 }
 ```
 
-<!-- To use `ensure_role` on a route, call it with the role the route requires, such as `ensure_role(Role::Admin)`. You don't pass `auth`, `request`, or `next` yourself, because Laravel provides those when the request comes in. In this example, editors may update posts, but only admins may delete them: -->
-ルートで `ensure_role` を使うには、`ensure_role(Role::Admin)` のように必要なロールを渡して呼びます。`auth`、`request`、`next` はリクエスト時に Laravel が渡すので自分では渡しません。この例では編集者は投稿を更新できますが、削除できるのは管理者だけです。
+<!-- To use `ensure_role` on a route, call it with the role the route requires (`ensure_role(Role::Admin)`). You don't pass `auth`, `request`, or `next` yourself, because Laravel provides those when the request comes in. In this example, editors may update posts, but only admins may delete them: -->
+ルートで `ensure_role` を使用するには、そのルートが要求するロールを指定して呼び出します（`ensure_role(Role::Admin)`）。`auth`、`request`、`next` はリクエストが届いたときに Laravel が提供するため、自分で渡す必要はありません。この例では、編集者は投稿を更新できますが、削除できるのは管理者だけです:
 
 ```rust
 route.put("/posts/{post}", posts::update).middleware(ensure_role(Role::Editor));
@@ -309,25 +313,39 @@ Laravel はリクエストごとにパラメーターを複製するため、そ
 <!-- A new Laravel application comes with several middleware already registered. Some run on every request, such as the ones that trim whitespace from form input and answer cross-origin requests to your API. Others run only for routes in the `web` group, where they start the session, encrypt your cookies, and protect your forms from cross-site request forgery. You don't need to set any of them up yourself, but it helps to know what each one does. They run in the order listed: -->
 新しい Laravel アプリケーションには複数のミドルウェアが登録済みです。フォーム入力の空白除去や API へのクロスオリジンリクエストへの応答など、全リクエストで実行されるものがあります。そのほかは `web` グループだけでセッション開始、Cookie 暗号化、CSRF 保護を行います。自分で設定する必要はありませんが、役割を知っておくと役立ちます。次の順に実行されます。
 
-| ミドルウェア | 場所 | 動作 |
+<!--
+| Middleware | Where | What it does |
 | --- | --- | --- |
-| 信頼するプロキシ | すべての処理の前 | [trusted proxy](#trusting-proxies) を経由したリクエスト以外の `X-Forwarded-*` ヘッダーを除去します。 |
-| `SecurityHeaders` | グローバル | すべての応答に [security headers](#security-headers) を追加します。 |
-| `TrustHosts` | グローバル | アプリケーションが扱わないホストへのリクエストを拒否します（[hosts your application doesn't serve](#trusting-hosts)）。 |
+| Trusted proxies | Before all others | Removes `X-Forwarded-*` headers unless the request came through a [trusted proxy](#trusting-proxies). |
+| `SecurityHeaders` | Global | Adds [security headers](#security-headers) to every response. |
+| `TrustHosts` | Global | Rejects requests for [hosts your application doesn't serve](#trusting-hosts). |
+| `HandleCors` | Global | Answers [cross-origin requests](routing.md#cors) to your API. |
+| `SpoofMethods` | Global | Lets [HTML forms](routing.md#form-method-spoofing) send `PUT`, `PATCH`, and `DELETE` requests. |
+| `TrimStrings` | Global | Trims whitespace from string input, except passwords. |
+| `ConvertEmptyStringsToNull` | Global | Turns empty string input into `null`. |
+| `EncryptCookies` | `web` | Encrypts the [cookies](cookies.md) you set, and decrypts them when they come back. |
+| `StartSession` | `web` | Loads the [session](session.md) before the request and saves it after. |
+| `PreventRequestForgery` | `web` | Rejects cross-site requests that change state, as [CSRF protection](csrf.md) explains. |
+-->
+| ミドルウェア | 実行場所 | 機能 |
+| --- | --- | --- |
+| 信頼済みプロキシ | 他のすべてのミドルウェアより前 | リクエストが [trusted proxy](#trusting-proxies) を経由していない限り、`X-Forwarded-*` ヘッダーを削除します。 |
+| `SecurityHeaders` | グローバル | すべてのレスポンスに [security headers](#security-headers) を追加します。 |
+| `TrustHosts` | グローバル | [hosts your application doesn't serve](#trusting-hosts)へのリクエストを拒否します。 |
 | `HandleCors` | グローバル | API への [cross-origin requests](routing.md#cors) に応答します。 |
-| `SpoofMethods` | グローバル | [HTML forms](routing.md#form-method-spoofing) から `PUT`、`PATCH`、`DELETE` リクエストを送れるようにします。 |
-| `TrimStrings` | グローバル | パスワード以外の文字列入力の前後の空白を除去します。 |
-| `ConvertEmptyStringsToNull` | グローバル | 空の文字列入力を `null` に変換します。 |
-| `EncryptCookies` | `web` | 設定する [cookies](cookies.md) を暗号化し、戻ってきた際に復号します。 |
-| `StartSession` | `web` | リクエスト前に [session](session.md) を読み、後に保存します。 |
-| `PreventRequestForgery` | `web` | [CSRF protection](csrf.md) で説明する、状態を変更するクロスサイトリクエストを拒否します。 |
+| `SpoofMethods` | グローバル | [HTML forms](routing.md#form-method-spoofing) が `PUT`、`PATCH`、`DELETE` リクエストを送信できるようにします。 |
+| `TrimStrings` | グローバル | パスワードを除く文字列入力の前後の空白を削除します。 |
+| `ConvertEmptyStringsToNull` | グローバル | 空文字列の入力を `null` に変換します。 |
+| `EncryptCookies` | `web` | 設定した[cookies](cookies.md)を暗号化し、戻ってきたときに復号します。 |
+| `StartSession` | `web` | リクエストの前に[session](session.md)を読み込み、リクエストの後に保存します。 |
+| `PreventRequestForgery` | `web` | [CSRF protection](csrf.md)で説明されているように、状態を変更するクロスサイトリクエストを拒否します。 |
 
 <a name="customizing-the-defaults"></a>
 <!-- ### Customizing the defaults -->
 ### Customizing the defaults
 
-<!-- Sometimes a default middleware needs a different setting, or isn't needed at all. For example, you may want CSRF protection everywhere except your webhooks, keep a `secret` field from being trimmed, or keep empty strings as strings. `replace` swaps in a middleware configured differently, in the original's place, and `remove` takes one out. Both look through the global middleware and the `web` and `api` groups. If the middleware appears in more than one of them, such as in both the `web` and `api` groups, it's replaced or removed in each: -->
-標準ミドルウェアの設定を変えたり、不要なものを取り除いたりする場合があります。Webhook 以外を CSRF 保護する、`secret` の空白を残す、空文字列を維持する場合などです。`replace` は元の位置に設定の異なるミドルウェアを置き、`remove` は取り除きます。どちらもグローバルと `web`、`api` グループを調べます。`web` と `api` の両方など複数箇所にあれば、各箇所で置き換えまたは削除します。
+<!-- Sometimes a default middleware needs a different setting, or isn't needed at all. For example, you may want CSRF protection everywhere except your webhooks, keep a `secret` field from being trimmed, or keep empty strings as strings. `replace` swaps in a middleware configured differently, in the original's place, and `remove` takes one out. Both look through the global middleware and the `web` and `api` groups. If the middleware appears in more than one of them (in both the `web` and `api` groups, for example), it's replaced or removed in each: -->
+デフォルトのミドルウェアに別の設定が必要になったり、ミドルウェア自体が不要になったりすることがあります。たとえば、Webhook 以外のすべての場所で CSRF 保護を有効にする、`secret` フィールドがトリミングされないようにする、空文字列を文字列のまま保持する、といった場合です。`replace` は元のミドルウェアを異なる設定のミドルウェアに置き換え、`remove` はミドルウェアを削除します。どちらもグローバルミドルウェアと `web` および `api` グループを検索します。ミドルウェアがこれらの複数の場所に存在する場合（たとえば、`web` と `api` の両方のグループにある場合）、それぞれで置き換えまたは削除されます:
 
 ```rust
 use laravel::http::middleware::{ConvertEmptyStringsToNull, PreventRequestForgery, TrimStrings};
@@ -358,24 +376,28 @@ TLS を終端するロードバランサーの背後で動作する場合、元�
 })
 ```
 
-<!-- If you don't know your load balancer's address, you may trust every proxy with `"*"`. The client's IP address is then the first one in `X-Forwarded-For`. -->
-ロードバランサーのアドレスが不明なら、`"*"` で全プロキシを信頼できます。この場合、クライアント IP は `X-Forwarded-For` の先頭のアドレスです。
+<!-- If you don't know your load balancer's address, you may trust whichever proxy calls your application with `"*"`. The client's IP address is then the one that proxy saw, the last address in `X-Forwarded-For` that isn't the proxy's own. Addresses before it may have come from the client, so Laravel ignores them. -->
+ロードバランサーのアドレスがわからない場合は、`"*"` を使って、アプリケーションを呼び出す任意のプロキシを信頼できます。この場合、クライアントの IP アドレスは、そのプロキシが認識したアドレス、つまり `X-Forwarded-For` に含まれるプロキシ自身のものではない最後のアドレスになります。それより前のアドレスはクライアントから送られた可能性があるため、Laravel は無視します。
 
-<!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts every proxy there. -->
-[Laravel Cloud](https://laravel.com/cloud) では設定不要です。自分でプロキシを列挙しない限り、すべてのプロキシを信頼します。
+<!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts the proxy that calls your application there, as `"*"` does. -->
+[Laravel Cloud](https://laravel.com/cloud) では、何も設定する必要はありません。プロキシを自分で列挙しない限り、Laravel は `"*"` と同様に、そこでアプリケーションを呼び出すプロキシを信頼します。
 
+<!--
 > [!WARNING]
-> ロードバランサーがクライアントからの `X-Forwarded-For` ヘッダーを置き換える場合にのみ `"*"` を信頼してください。そうでなければ、先頭のアドレスはクライアントが主張する任意の値になります。
+> If requests pass through more than one proxy, such as a CDN in front of your load balancer, `"*"` reports the address of the proxy before the last one. List the networks of every proxy instead, so Laravel skips them all and finds the client.
+-->
+> [!WARNING]
+> ロードバランサーの前段に CDN がある場合など、リクエストが複数のプロキシを通過する場合、`"*"` は最後のプロキシの直前にあるプロキシのアドレスを返します。代わりに、すべてのプロキシのネットワークを列挙してください。そうすることで、Laravel はそれらをすべてスキップしてクライアントを見つけます。
 
 <a name="trusting-hosts"></a>
 <!-- ### Trusting hosts -->
 ### Trusting hosts
 
-<!-- Laravel builds absolute URLs, such as password reset links, from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, it doesn't check hosts. -->
-Laravel はリクエストのホストからパスワードリセットなどの絶対 URL を作るため、偽装した `Host` ヘッダーでリンク先を別サイトに向けられます。本番では `APP_URL` のホストとそのサブドメインだけに応答し、ほかは `400 Bad Request` になります。`local` と `testing` 環境ではホストを確認しません。
+<!-- Laravel builds absolute URLs (like password reset links) from the request's host, so a forged `Host` header could point those links at another site. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, and other hosts get a `400 Bad Request`. In the `local` and `testing` environments, it doesn't check hosts. -->
+Laravel はリクエストのホストから絶対 URL（パスワードリセットリンクなど）を生成するため、偽造された `Host` ヘッダーによって、それらのリンクが別のサイトを指す可能性があります。本番環境では、Laravel は `APP_URL` に指定されたホストとそのサブドメインへのリクエストにのみ応答し、それ以外のホストへのリクエストには `400 Bad Request` を返します。`local` および `testing` 環境では、ホストをチェックしません。
 
 <!-- If your application also serves other hosts, list them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-ほかのホストも扱う場合は列挙します。このリストはデフォルトを置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` の全サブドメインを意味しますが、`example.com` 自体は含みません。
+アプリケーションがほかのホストでもリクエストを処理する場合は、それらを列挙してください。このリストはデフォルトを置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` のすべてのサブドメインを意味しますが、`example.com` 自体は含みません:
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -390,16 +412,22 @@ Laravel はリクエストのホストからパスワードリセットなどの
 <!-- Laravel automatically adds two security headers to every response, including error pages and static files in `public/`, to protect your users against clickjacking and MIME-type sniffing: -->
 Laravel はクリックジャッキングと MIME タイプスニッフィングからユーザーを守るため、エラーページと `public/` の静的ファイルを含む全応答へ二つのセキュリティヘッダーを追加します。
 
-| ヘッダー | 動作 |
+<!--
+| Header | What it does |
 | --- | --- |
-| `X-Frame-Options: SAMEORIGIN` | 同一オリジンのフレームを許可しながら、ほかのサイトによる `<iframe>` への埋め込みを防ぎます。 |
-| `X-Content-Type-Options: nosniff` | ブラウザーが内容から型を推測せず、送信した `Content-Type` ヘッダーに従うよう指示します。 |
+| `X-Frame-Options: SAMEORIGIN` | Prevents other sites from embedding your pages in an `<iframe>`, while still allowing framing from your own origin. |
+| `X-Content-Type-Options: nosniff` | Tells browsers to honor the `Content-Type` header you send instead of guessing a response's type from its content. |
+-->
+| ヘッダー | 機能 |
+| --- | --- |
+| `X-Frame-Options: SAMEORIGIN` | 同一オリジンからのフレーム表示を許可しつつ、他のサイトがあなたのページを `<iframe>` に埋め込むことを防ぎます。 |
+| `X-Content-Type-Options: nosniff` | レスポンスの内容から種類を推測するのではなく、送信された `Content-Type` ヘッダーに従うようブラウザーに指示します。 |
 
 <!-- If a response already sets either header, Laravel keeps the value you provided. If your reverse proxy or CDN already manages security headers for you, you may disable `SecurityHeaders` globally with `middleware.remove::<SecurityHeaders>()`. -->
-応答ですでにヘッダーを設定していれば、その値を保持します。リバースプロキシや CDN が管理している場合、`middleware.remove::<SecurityHeaders>()` で `SecurityHeaders` をグローバルに無効化できます。
+レスポンスにいずれかのヘッダーがすでに設定されている場合、Laravel は指定された値を保持します。リバースプロキシや CDN がすでにセキュリティヘッダーを管理している場合は、`middleware.remove::<SecurityHeaders>()` で `SecurityHeaders` をグローバルに無効化できます。
 
-<!-- Sometimes a specific page needs to be embedded on other sites, such as a public widget. Because `SecurityHeaders` is global middleware, an individual route can't skip it with `without_middleware`. Instead, move `SecurityHeaders` from the global stack into the `web` group (and `api` if you'd like API responses to keep the headers) in `src/app.rs`: -->
-公開ウィジェットなど特定のページを他サイトに埋め込む場合があります。`SecurityHeaders` はグローバルなので、個別のルートで `without_middleware` による除外はできません。`src/app.rs` で `SecurityHeaders` をグローバルから `web` グループに移します。API 応答にも必要なら `api` にも追加します。
+<!-- Sometimes a specific page, like a public widget, needs to be embedded on other sites. Because `SecurityHeaders` is global middleware, an individual route can't skip it with `without_middleware`. Instead, move `SecurityHeaders` from the global stack into the `web` group (and `api` if you'd like API responses to keep the headers) in `src/app.rs`: -->
+公開ウィジェットなど、特定のページを他のサイトに埋め込む必要がある場合があります。`SecurityHeaders` はグローバルミドルウェアなので、個別のルートで `without_middleware` を使ってスキップすることはできません。代わりに、`src/app.rs` で `SecurityHeaders` をグローバルスタックから `web` グループ（API レスポンスでもヘッダーを保持したい場合は `api` にも）に移動してください。
 
 ```rust
 // src/app.rs
@@ -439,11 +467,11 @@ route.get("/widget", widget::show).without_middleware::<SecurityHeaders>();
 <!-- ### Body size -->
 ### Body size
 
-<!-- A body read into memory, such as JSON or a form, may be up to 2 MB. A multipart form, whose files stream to disk, may be up to 16 MB. A larger body gets a `413 Content Too Large` response before the route's middleware and handler run, even when nothing reads it. A form may also have at most 1,000 fields and upload at most 20 files, which you may raise with the `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` environment variables. -->
-JSON やフォームなどメモリに読むボディは最大 2 MB、ファイルをディスクへストリーミングするマルチパートフォームは最大 16 MB です。超過したボディは、読み取り処理がなくてもルートのミドルウェアとハンドラーが動く前に `413 Content Too Large` になります。フォームは最大 1,000 フィールド、アップロードは最大 20 ファイルで、`SERVER_MAX_INPUT_VARS` と `SERVER_MAX_FILE_UPLOADS` で増やせます。
+<!-- A body read into memory (JSON or a form, for example) may be up to 2 MB. A multipart form, whose files stream to disk, may be up to 16 MB. A larger body gets a `413 Content Too Large` response before the route's middleware and handler run, even when nothing reads it. A form may also have at most 1,000 fields and upload at most 20 files, which you may raise with the `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` environment variables. For a JSON body, the cumulative length of all keys (each counted with the keys it's nested in) is capped at ten times the route's `LimitBody` (20 MB by default), returning `413` if exceeded. -->
+メモリに読み込むボディ（JSON やフォームなど）のサイズは、最大 2 MB です。ファイルがディスクにストリーミングされるマルチパートフォームのサイズは、最大 16 MB です。これを超えるボディには、読み取りが一切行われない場合でも、ルートのミドルウェアとハンドラーが実行される前に `413 Content Too Large` レスポンスが返されます。また、フォームのフィールド数は最大 1,000 個、アップロードできるファイル数は最大 20 個で、これらの上限は環境変数 `SERVER_MAX_INPUT_VARS` と `SERVER_MAX_FILE_UPLOADS` で引き上げることができます。JSON ボディでは、すべてのキーの累積長（各キーについて、そのキーを内包するキーも含めて数えます）の上限はルートの `LimitBody` の 10 倍（デフォルトでは 20 MB）で、超過すると `413` が返されます。
 
 <!-- `LimitBody` sets the limit for bodies read into memory, and `LimitUploads` sets the limit for multipart forms: -->
-`LimitBody` はメモリに読むボディ、`LimitUploads` はマルチパートフォームの上限を設定します。
+`LimitBody` はメモリに読み込むボディの上限を設定し、`LimitUploads` はマルチパートフォームの上限を設定します。
 
 ```rust
 use laravel::http::middleware::{LimitBody, LimitUploads};
@@ -452,8 +480,8 @@ route.post("/videos", videos::store).middleware(LimitUploads::megabytes(500));
 route.post("/imports", imports::store).middleware(LimitBody::megabytes(10));
 ```
 
-<!-- Both have `bytes(..)` for an exact size, and `none()` to remove the limit, such as for a route that streams its body itself. To change the limits for every route, append them to the global middleware in `src/app.rs`: -->
-どちらも正確なサイズを指定する `bytes(..)` と、ボディを自分でストリーミングするルートなどで制限をなくす `none()` を提供します。全ルートで変更するには、`src/app.rs` のグローバルミドルウェアに追加します。
+<!-- Both have `bytes(..)` for an exact size, and `none()` to remove the limit on routes that stream their body themselves. To change the limits for every route, append them to the global middleware in `src/app.rs`: -->
+どちらにも、正確なサイズを指定する `bytes(..)` と、ボディを自らストリーミングするルートの上限を解除する `none()` があります。すべてのルートの上限を変更するには、`src/app.rs` のグローバルミドルウェアにこれらを追加してください。
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -476,8 +504,8 @@ use laravel::http::middleware::Timeout;
 route.get("/reports/export", reports::export).middleware(Timeout::after(2.minutes()));
 ```
 
-<!-- `Timeout::none()` removes the limit, such as for a long poll. The timeout stops once your handler returns, so a [streamed response](responses.md#streamed-responses) may keep streaming past it. -->
-`Timeout::none()` はロングポーリングなどのために制限を取り除きます。タイムアウトはハンドラーの返却時に終了するため、[streamed response](responses.md#streamed-responses) はその時間を超えて送信を続けられます。
+<!-- `Timeout::none()` removes the limit for routes like a long poll. The timeout stops once your handler returns, so a [streamed response](responses.md#streamed-responses) may keep streaming past it. -->
+`Timeout::none()` は、ロングポーリングなどのルートの制限を解除します。ハンドラーが戻るとタイムアウトの計測は停止するため、[streamed response](responses.md#streamed-responses) はその時間を超えてストリーミングを続けることができます。
 
 <a name="rate-limiting"></a>
 <!-- ## Rate limiting -->
@@ -499,8 +527,8 @@ route.post("/messages", messages::store).middleware(Throttle::per_minute(60));
 <!-- ## Cache headers -->
 ## Cache headers
 
-<!-- Some pages look the same to every visitor, such as a pricing page. To let browsers and CDNs cache a route's responses, add `CacheHeaders` to the route or a group. Its methods are the `Cache-Control` directives: `public`, `private`, `no_cache`, `no_store`, `must_revalidate`, `immutable`, `max_age`, and `s_maxage`. With `etag`, a browser that already has a response's contents gets a `304 Not Modified` without the body: -->
-料金ページなど、全訪問者に同じ内容を表示するページもあります。ブラウザーや CDN で応答をキャッシュさせるには、ルートまたはグループに `CacheHeaders` を追加します。メソッドは `Cache-Control` 指示子の `public`、`private`、`no_cache`、`no_store`、`must_revalidate`、`immutable`、`max_age`、`s_maxage` です。`etag` を使うと、内容を持っているブラウザーへ本文なしの `304 Not Modified` を返します。
+<!-- Some pages look the same to every visitor, like a pricing page. To let browsers and CDNs cache a route's responses, add `CacheHeaders` to the route or a group. Its methods are the `Cache-Control` directives: `public`, `private`, `no_cache`, `no_store`, `must_revalidate`, `immutable`, `max_age`, and `s_maxage`. With `etag`, a browser that already has a response's contents gets a `304 Not Modified` without the body: -->
+料金ページなど、どの訪問者にも同じ内容を表示するページがあります。ブラウザーや CDN がルートのレスポンスをキャッシュできるようにするには、ルートまたはグループに `CacheHeaders` を追加します。そのメソッドは `Cache-Control` ディレクティブに対応しており、`public`、`private`、`no_cache`、`no_store`、`must_revalidate`、`immutable`、`max_age`、`s_maxage` があります。`etag` を使うと、レスポンスの内容をすでに持っているブラウザーには、ボディなしの `304 Not Modified` が返されます。
 
 ```rust
 use laravel::http::middleware::CacheHeaders;
@@ -511,10 +539,14 @@ route
 ```
 
 <!-- `CacheHeaders` changes only successful responses to `GET` and `HEAD` requests, so error pages are never cached. -->
-`CacheHeaders` は `GET` と `HEAD` の成功応答だけを変更するため、エラーページはキャッシュされません。
+`CacheHeaders` は `GET` リクエストと `HEAD` リクエストに対する成功レスポンスのみを変更するため、エラーページがキャッシュされることはありません。
 
+<!--
 > [!WARNING]
-> `web` グループは応答にセッション Cookie などを設定します。共有キャッシュは Cookie を設定する応答を保持すべきではありません。`public` は API など `web` グループ外のルートでのみ使用してください。
+> The `web` group sets cookies (including the session cookie) on its responses, and shared caches shouldn't keep a response that sets cookies. Use `public` only on routes outside the `web` group, like your API's.
+-->
+> [!WARNING]
+> `web` グループはレスポンスに Cookie（セッション Cookie を含む）を設定します。共有キャッシュは、Cookie を設定するレスポンスを保存すべきではありません。`public` は、API のルートなど、`web` グループ外のルートでのみ使用してください。
 
 <a name="tower-layers"></a>
 <!-- ## Tower layers -->
@@ -532,5 +564,5 @@ use tower_http::compression::CompressionLayer;
 })
 ```
 
-<!-- To remove a layer you added this way, name the layer's type, as in `middleware.remove::<CompressionLayer>()`. -->
-この方法で追加したレイヤーは、`middleware.remove::<CompressionLayer>()` のように型を指定して削除します。
+<!-- To remove a layer you added this way, name the layer's type: `middleware.remove::<CompressionLayer>()`. -->
+この方法で追加したレイヤーを削除するには、レイヤーの型を指定します: `middleware.remove::<CompressionLayer>()`。

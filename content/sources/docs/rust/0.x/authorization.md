@@ -22,7 +22,7 @@
 
 While [authentication](authentication.md) identifies who the current user is, authorization determines which actions they are permitted to perform. For example, in a blog application, any user may read a published post, while only its author may edit or delete it.
 
-Laravel organizes authorization rules into policies. Each policy is a struct whose methods define abilities (such as `update` or `delete`) for a specific model or resource. Because you pass the policy method itself when checking an ability, misspelled names or mismatched model types are caught at compile time:
+Laravel organizes authorization rules into policies. Each policy is a struct whose methods define abilities, like `update` or `delete`, for a specific model or resource. Because you pass the policy method itself when checking an ability, misspelled names or mismatched model types are caught at compile time:
 
 ```rust
 user.authorize(PostPolicy::update, &post).await?;
@@ -120,7 +120,7 @@ impl PostPolicy {
 }
 ```
 
-When you want to hide whether a record exists from unauthorized users (such as another team's private project), return `Access::deny_as_not_found()`, which responds with a `404` status instead of `403`:
+When you want to hide whether a record exists from unauthorized users (for example, another team's private project), return `Access::deny_as_not_found()`, which responds with a `404` status instead of `403`:
 
 ```rust
 #[policy]
@@ -144,7 +144,7 @@ Access::deny_with_status(401)
 <a name="abilities-without-a-record"></a>
 ### Abilities without a record
 
-Some abilities don't involve a record yet, such as creating a post. Their methods take only the user. This one lets users create posts once they've verified their email:
+Some abilities don't involve a record yet, like creating a post. Their methods take only the user. This one lets users create posts once they've verified their email:
 
 ```rust
 #[policy]
@@ -210,7 +210,7 @@ The `before` method executes automatically before every other method in the poli
 
 - Returning `Some(true)` immediately grants permission without running the requested ability method.
 - Returning `Some(false)` immediately denies permission.
-- Returning `None` falls through to the requested ability method (such as `update` or `delete`) so it can decide for itself.
+- Returning `None` falls through to the requested ability method (`update`, `delete`, and so on) so it can decide for itself.
 
 Because `before` receives `&User`, it is skipped for unauthenticated guests, allowing guest-accessible methods that accept `Option<&User>` to evaluate guests directly.
 
@@ -259,7 +259,7 @@ impl PostPolicy {
 }
 ```
 
-If an asynchronous policy method returns an `Err` (such as from a failed database query), Laravel fails the request with a `500` server error rather than treating it as an authorization denial.
+If an asynchronous policy method returns an `Err` (for example, from a failed database query), Laravel fails the request with a `500` server error rather than treating it as an authorization denial.
 
 <a name="checking-abilities"></a>
 ## Checking abilities
@@ -298,7 +298,7 @@ pub async fn show(
 
 Both methods come from the `Authorizable` trait imported by the [prelude](prelude.md) and automatically implemented for every `Authenticatable` model.
 
-For abilities that do not take a model or any additional arguments beyond the user (such as `PostPolicy::create`), pass `()` as the second argument:
+For abilities that do not take a model or any additional arguments beyond the user, like `PostPolicy::create`, pass `()` as the second argument:
 
 ```rust
 pub async fn create(user: Authenticated<User>) -> laravel::Result<Page> {
@@ -365,7 +365,7 @@ user.authorize(PostPolicy::move_to, (&post, &category)).await?;
 <a name="authorizing-a-form"></a>
 ### Authorizing a form
 
-A [form type](validation.md#authorizing-the-request) can authorize the incoming request automatically using `#[validate(authorize(..))]`, so your handler does not need to call `authorize` itself. When the policy method expects a model (such as `Post` on a `/posts/{post}` route), pass `route("post")` to resolve that route parameter and pass the model to the policy:
+A [form type](validation.md#authorizing-the-request) can authorize the incoming request automatically using `#[validate(authorize(..))]`, so your handler does not need to call `authorize` itself. When the policy method expects a model, like `Post` on a `/posts/{post}` route, pass `route("post")` to resolve that route parameter and pass the model to the policy:
 
 ```rust
 use laravel::prelude::*;
@@ -389,7 +389,7 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 
 `Valid<UpdatePost>` checks `PostPolicy::update` for the current user before it validates the input. A user who may not update the post gets the denial's response, not validation errors.
 
-For an ability without a record, leave out the arguments, as in `#[validate(authorize(PostPolicy::create))]`. List several records in the method's order, as in `authorize(PostPolicy::move_to, route("post"), route("category"))`.
+For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. To authorize against several records, list them in the method's parameter order: `authorize(PostPolicy::move_to, route("post"), route("category"))`.
 
 <a name="checking-types-other-than-users"></a>
 ### Checking types other than users
@@ -413,7 +413,7 @@ impl ProjectPolicy {
 }
 ```
 
-Then check the team as you would a user, such as in a handler for the route `/teams/{team}/projects`:
+Then check the team as you would a user, for example in a handler for the route `/teams/{team}/projects`:
 
 ```rust
 pub async fn store(team: Team) -> laravel::Result<Redirect> {
@@ -488,7 +488,7 @@ pub async fn show(
 }
 ```
 
-For abilities that every page needs, such as whether the user may create posts, return them from your Inertia middleware's [`share`](inertia.md#shared-data) method, in `src/http/middleware`:
+For abilities that every page needs, like whether the user may create posts, return them from your Inertia middleware's [`share`](inertia.md#shared-data) method, in `src/http/middleware`:
 
 ```rust
 use laravel::http::Request;
@@ -560,4 +560,4 @@ async fn only_the_author_may_update_a_post(app: Application) -> laravel::Result<
 }
 ```
 
-A policy method is an ordinary function, so a unit test may also call it directly with records you build in the test, as in `PostPolicy::update(&user, &post)`. `before` runs in a direct call too.
+A policy method is an ordinary function, so a unit test may also call it directly with records you build in the test, for example `PostPolicy::update(&user, &post)`. `before` runs in a direct call too.

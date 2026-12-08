@@ -19,10 +19,10 @@
 ## Introduction
 
 <!-- Laravel includes the ability to seed your database with test data using seeders, giving you a test account, sample records, and baseline reference data right after running migrations. -->
-Laravel은 시더로 데이터베이스에 테스트 데이터를 넣을 수 있어, 마이그레이션 직후 테스트 계정과 예제 레코드, 기본 참조 데이터를 준비할 수 있습니다.
+Laravel은 시더를 사용해 데이터베이스에 테스트 데이터를 채우는 기능을 제공하므로, 마이그레이션을 실행한 직후 테스트 계정, 샘플 레코드, 기본 참조 데이터를 사용할 수 있습니다.
 
-<!-- A seeder is a named function that writes rows. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include: -->
-시더는 행을 쓰는 이름 있는 함수입니다. 새 애플리케이션은 `database/seeders/seeders.go`에 시더를 나열하며 `db:seed`는 목록의 모든 시더를 순서대로 실행합니다. 예를 들어 다음 시더는 새 애플리케이션의 `User` [factory](factories.md)로 테스트 사용자를 만듭니다.
+<!-- A seeder is a named function that populates your database with initial or test data. New applications list their seeders in `database/seeders/seeders.go`, and `db:seed` runs every seeder in the list, in order. For example, this seeder creates a test user with the `User` [factory](factories.md) that new applications include: -->
+시더는 데이터베이스에 초기 데이터나 테스트 데이터를 채우는 이름이 있는 함수입니다. 새 애플리케이션은 `database/seeders/seeders.go`에 시더 목록을 정의하며, `db:seed`는 목록에 있는 모든 시더를 순서대로 실행합니다. 예를 들어, 이 시더는 새 애플리케이션에 포함된 `User` [factory](factories.md)를 사용해 테스트 사용자를 생성합니다:
 
 ```go
 // database/seeders/seeders.go

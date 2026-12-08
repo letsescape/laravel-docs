@@ -59,13 +59,22 @@ SESSION_ENCRYPT=false
 <!-- You may customize the session cookie itself using these environment variables, though the defaults work well for most applications: -->
 대부분의 애플리케이션에는 기본값이 적합하지만, 다음 환경 변수로 세션 쿠키 자체를 조정할 수 있습니다.
 
-| 변수 | 설정 대상 | 기본값 |
+<!--
+| Variable | Sets | Default |
 | --- | --- | --- |
-| `SESSION_COOKIE` | 쿠키 이름 | `my_app_session` 형태의 앱 이름 |
+| `SESSION_COOKIE` | The cookie's name | the app's name, as `my_app_session` |
+| `SESSION_DOMAIN` | The cookie's `Domain` | none |
+| `SESSION_SECURE_COOKIE` | Whether the cookie is sent only over HTTPS | when `APP_URL` is `https` |
+| `SESSION_SAME_SITE` | The cookie's `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | Whether the session ends when the browser closes | `false` |
+-->
+| 변수 | 설정 항목 | 기본값 |
+| --- | --- | --- |
+| `SESSION_COOKIE` | 쿠키 이름 | `my_app_session` 형식의 앱 이름 |
 | `SESSION_DOMAIN` | 쿠키의 `Domain` | 없음 |
-| `SESSION_SECURE_COOKIE` | HTTPS로만 쿠키를 전송할지 여부 | `APP_URL`이 `https`일 때 |
+| `SESSION_SECURE_COOKIE` | 쿠키를 HTTPS로만 전송할지 여부 | `APP_URL`이 `https`일 때 |
 | `SESSION_SAME_SITE` | 쿠키의 `SameSite` | `lax` |
-| `SESSION_EXPIRE_ON_CLOSE` | 브라우저를 닫으면 세션을 종료할지 여부 | `false` |
+| `SESSION_EXPIRE_ON_CLOSE` | 브라우저를 닫을 때 세션을 종료할지 여부 | `false` |
 
 <!-- The `cookie` driver works well as long as your sessions stay small. Browsers ignore cookies larger than 4 KB, and that limit includes any old input and validation errors flashed after a failed form submission, so a single long text field can overflow the cookie. In debug mode and in tests, a session that exceeds the cookie size limit fails the request. If you run into this limit, store less in the session or switch to the `database` or `redis` driver. -->
 `cookie` 드라이버는 세션 크기가 작게 유지되는 한 잘 동작합니다. 브라우저는 4KB보다 큰 쿠키를 무시합니다. 이 제한에는 폼 전송 실패 후 플래시 데이터로 저장한 이전 입력과 유효성 검증 오류도 포함되므로 긴 텍스트 필드 하나로 쿠키 용량을 초과할 수 있습니다. 디버그 모드와 테스트에서는 세션이 쿠키 크기 제한을 초과하면 요청이 실패합니다. 이 제한에 도달하면 세션에 저장하는 양을 줄이거나 `database` 또는 `redis` 드라이버로 전환하세요.
@@ -82,8 +91,8 @@ SESSION_ENCRYPT=false
 laravel::session::table!();
 ```
 
-<!-- If you'd like to change the table, such as storing UUIDs in `user_id` because your users use UUIDs as primary keys, replace the macro with the migration it stands for and edit it. For UUIDs, define `user_id` with `table.uuid("user_id")`: -->
-사용자의 기본 키가 UUID여서 `user_id`에 UUID를 저장하는 경우처럼 테이블을 변경하려면, 매크로를 해당 마이그레이션 코드로 바꾸고 수정하세요. UUID를 사용하려면 `table.uuid("user_id")`로 `user_id`를 정의합니다.
+<!-- If you'd like to change the table (for example, storing UUIDs in `user_id` because your users use UUIDs as primary keys), replace the macro with the migration it stands for and edit it. For UUIDs, define `user_id` with `table.uuid("user_id")`: -->
+테이블을 변경하려면(예를 들어, 사용자가 UUID를 기본 키로 사용하므로 `user_id`에 UUID를 저장하는 경우), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요. UUID의 경우 `table.uuid("user_id")`를 사용하여 `user_id`을 정의하세요:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
@@ -166,11 +175,15 @@ pub async fn show(session: Session) -> String {
 }
 ```
 
-<!-- Route middleware may take a `Session` argument as well. Taking `Session` on a route that doesn't run `StartSession`, such as an `api` route, fails the request with a server error. If your handler already takes a `Request` argument, or runs on a route that might not have a session, call `request.session()` instead, which returns a `laravel::Result<&Session>`. -->
-라우트 미들웨어도 `Session` 인수를 받을 수 있습니다. `api` 라우트처럼 `StartSession`을 실행하지 않는 라우트에서 `Session`을 받으면 서버 오류로 요청이 실패합니다. 핸들러가 이미 `Request` 인수를 받거나 세션이 없을 수 있는 라우트에서 실행된다면 `laravel::Result<&Session>`을 반환하는 `request.session()`을 호출하세요.
+<!-- Route middleware may take a `Session` argument as well. Taking `Session` on a route that doesn't run `StartSession`, like an `api` route, fails the request with a server error. If your handler already takes a `Request` argument, or runs on a route that might not have a session, call `request.session()` instead, which returns a `laravel::Result<&Session>`. -->
+라우트 미들웨어도 `Session` 인수를 받을 수 있습니다. `api` 라우트처럼 `StartSession`를 실행하지 않는 라우트에서 `Session`을 받으면 서버 오류로 요청이 실패합니다. 핸들러가 이미 `Request` 인수를 받거나 세션이 없을 수도 있는 라우트에서 실행된다면, 대신 `request.session()`를 호출하세요. 이 메서드는 `laravel::Result<&Session>`을 반환합니다.
 
+<!--
 > [!NOTE]
-> Laravel은 핸들러가 반환된 뒤 응답 본문을 보내기 전에 세션을 저장합니다. [streamed response](responses.md#streamed-responses)를 반환한다면 스트림을 반환하기 전에 핸들러에서 세션 변경을 마치세요.
+> Laravel saves the session after your handler returns and before it sends the response body. If you return a [streamed response](responses.md#streamed-responses), make any session changes in the handler before returning the stream.
+-->
+> [!NOTE]
+> Laravel은 핸들러가 반환된 후 응답 본문을 보내기 전에 세션을 저장합니다. [streamed response](responses.md#streamed-responses)을 반환하는 경우, 스트림을 반환하기 전에 핸들러에서 세션 변경을 모두 수행하세요.
 
 <a name="retrieving-data"></a>
 <!-- ### Retrieving data -->
@@ -306,15 +319,15 @@ session.regenerate()?;
 session.invalidate()?;
 ```
 
-<!-- Both `regenerate` and `invalidate` also generate a new CSRF token. With a server-side driver such as `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
-`regenerate`와 `invalidate`는 모두 새 CSRF 토큰도 생성합니다. `database`나 `redis` 같은 서버 측 드라이버에서는 이전 세션 ID를 즉시 사용할 수 없게 됩니다. `cookie` 드라이버는 서버에 상태를 저장하지 않으므로 이전 세션 쿠키의 사본이 만료될 때까지 유효합니다. 로그아웃 시 모든 곳에서 세션을 무효화해야 한다면 서버 측 드라이버를 사용하세요.
+<!-- Both `regenerate` and `invalidate` also generate a new CSRF token. With a server-side driver like `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
+`regenerate`과 `invalidate`은 모두 새 CSRF 토큰도 생성합니다. `database`나 `redis` 같은 서버 측 드라이버를 사용하면 이전 세션 ID는 즉시 작동을 멈춥니다. `cookie` 드라이버는 서버에 상태를 저장하지 않으므로 이전 세션 쿠키의 사본은 만료될 때까지 유효합니다. 따라서 로그아웃 시 모든 곳에서 세션을 무효화해야 한다면 서버 측 드라이버를 사용하세요.
 
 <a name="session-stores-of-your-own"></a>
 <!-- ## Session stores of your own -->
 ## Session stores of your own
 
-<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, such as Memcached, implement the `SessionStore` trait: -->
-Memcached처럼 내장 드라이버에서 지원하지 않는 백엔드에 세션을 저장해야 한다면 `SessionStore` 트레이트를 구현하세요.
+<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, like Memcached, implement the `SessionStore` trait: -->
+Memcached처럼 Laravel의 내장 드라이버가 지원하지 않는 백엔드에 세션을 저장해야 한다면 `SessionStore` 트레이트를 구현하세요:
 
 ```rust
 use std::time::Duration;
@@ -351,19 +364,19 @@ impl SessionStore for MemcachedStore {
 ```
 
 <!-- Laravel serializes and encrypts the session for you, so your store saves each payload and returns it unchanged: -->
-Laravel이 세션을 직렬화하고 암호화하므로 저장소는 각 페이로드를 저장했다가 그대로 반환하면 됩니다.
+Laravel이 세션의 직렬화와 암호화를 처리하므로, 저장소는 각 페이로드를 저장하고 변경 없이 반환합니다:
 
 <!--
 - `read` returns the payload stored under the ID, or `None` when no session exists or when the session has been idle longer than `lifetime`.
 - `write` stores the payload. When `write` is `Write::Existing`, update the record only if the session still exists so a session destroyed by a logout while the request ran stays destroyed. `identity` holds the user's ID, IP address, and user agent for stores that record them.
-- `destroy` deletes a session, such as after its ID is regenerated or invalidated.
+- `destroy` deletes a session (for example, after its ID is regenerated or invalidated).
 -->
-- `read`는 ID에 저장된 페이로드를 반환합니다. 세션이 없거나 `lifetime`보다 오래 유휴 상태였다면 `None`을 반환합니다.
-- `write`는 페이로드를 저장합니다. `write`가 `Write::Existing`이면 세션이 여전히 존재할 때만 레코드를 갱신하세요. 요청 도중 로그아웃으로 삭제된 세션이 다시 살아나지 않도록 하기 위해서입니다. 이를 기록하는 저장소를 위해 `identity`에는 사용자 ID, IP 주소, 사용자 에이전트가 포함됩니다.
-- `destroy`는 ID가 다시 생성되거나 무효화된 후와 같은 경우에 세션을 삭제합니다.
+- `read`은 해당 ID로 저장된 페이로드를 반환하며, 세션이 없거나 세션의 유휴 시간이 `lifetime`보다 길면 `None`을 반환합니다.
+- `write`는 페이로드를 저장합니다. `write`가 `Write::Existing`이면 세션이 여전히 존재하는 경우에만 레코드를 업데이트하여, 요청 실행 중 로그아웃으로 삭제된 세션이 삭제된 상태로 유지되도록 하세요. `identity`은 사용자 ID, IP 주소, 사용자 에이전트를 기록하는 저장소를 위해 이 정보들을 보관합니다.
+- `destroy`는 세션을 삭제합니다(예를 들어, 세션 ID가 재생성되거나 무효화된 후).
 
 <!-- Two additional methods are optional. Implement `collect_garbage` to delete expired sessions when your backend doesn't expire keys automatically, and implement `destroy_others` to delete a user's other sessions when they change their password if your store can look up sessions by user ID. -->
-선택적으로 두 메서드를 더 구현할 수 있습니다. 백엔드가 키를 자동 만료시키지 않으면 `collect_garbage`로 만료된 세션을 삭제하세요. 저장소가 사용자 ID로 세션을 찾을 수 있다면 `destroy_others`를 구현해 비밀번호 변경 시 해당 사용자의 다른 세션을 삭제할 수 있습니다.
+두 가지 추가 메서드는 선택 사항입니다. 백엔드가 키를 자동으로 만료시키지 않는 경우 만료된 세션을 삭제하도록 `collect_garbage`을 구현하세요. 저장소가 사용자 ID로 세션을 조회할 수 있다면, 사용자가 비밀번호를 변경할 때 해당 사용자의 다른 세션을 삭제하도록 `destroy_others`을 구현하세요.
 
 <!-- Once you've implemented the store, register it as a driver in `src/app.rs` and select it with `SESSION_DRIVER=memcached`: -->
 저장소 구현을 마치면 `src/app.rs`에 드라이버로 등록하고 `SESSION_DRIVER=memcached`로 선택하세요.
@@ -377,8 +390,8 @@ Application::configure()
     })
 ```
 
-<!-- The factory receives the [container](container.md), so it may resolve services such as a client registered as a singleton. A package may register a custom driver by calling `app.sessions().extend(...)` inside its [service provider's](packages.md#service-providers) `register` method. -->
-팩토리는 [container](container.md)를 받으므로 싱글턴으로 등록한 클라이언트 같은 서비스를 해결할 수 있습니다. 패키지는 [service provider's](packages.md#service-providers) `register` 메서드에서 `app.sessions().extend(...)`를 호출해 사용자 정의 드라이버를 등록할 수 있습니다.
+<!-- The factory receives the [container](container.md), so it may resolve services like a client registered as a singleton. A package may register a custom driver by calling `app.sessions().extend(...)` inside its [service provider's](packages.md#service-providers) `register` method. -->
+팩터리는 [container](container.md)을 받으므로 싱글턴으로 등록된 클라이언트 같은 서비스를 해결할 수 있습니다. 패키지는 자체 [service provider's](packages.md#service-providers)의 `register` 메서드 내에서 `app.sessions().extend(...)`을 호출하여 사용자 정의 드라이버를 등록할 수 있습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

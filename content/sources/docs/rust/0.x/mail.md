@@ -59,7 +59,7 @@ Each mailer sends email through a transport:
 
 The `log` mailer is the default, so a new application sends nothing until you choose a provider. Keep it for local development. It logs each email's sender, recipients, subject, and plain-text body at `info`, and the HTML body at `debug`, so you can read what your application would have sent.
 
-To send one email through a mailer other than the default, such as the `ses` mailer, start with `mail::mailer` instead of `mail::to`:
+To send one email through a mailer other than the default (like the `ses` mailer), start with `mail::mailer` instead of `mail::to`:
 
 ```rust
 mail::mailer("ses").to(&customer).send(OrderShipped::new(order)?).await?;
@@ -108,7 +108,7 @@ To send through Amazon SES, enable Laravel's `ses` feature in your `Cargo.toml`:
 laravel-rust = { version = "0.1", features = ["ses"] }
 ```
 
-The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, such as a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set:
+The `ses` mailer reads `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it uses the AWS SDK's defaults, like a server's IAM role. `SES_CONFIGURATION_SET` sends every email with that configuration set:
 
 ```ini
 MAIL_MAILER=ses
@@ -157,7 +157,7 @@ Then add the file to `src/config/mod.rs`:
 mod mail;
 ```
 
-You may then send through the mailer by name, as in `mail::mailer("marketing")`.
+You may then send through the mailer by name: `mail::mailer("marketing")`.
 
 <a name="writing-mailables"></a>
 ## Writing mailables
@@ -175,11 +175,11 @@ pub struct OrderShipped {
 }
 ```
 
-The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name, as in `{{ order.id }}`, so each field's type must implement `Serialize`.
+The email's view is named after the struct in kebab case, so `OrderShipped` renders `resources/views/mail/order-shipped.html`. The view reads each field by its name (`{{ order.id }}`), so each field's type must implement `Serialize`.
 
 By default, `#[derive(Mailable)]` renders that view as the email's HTML body and automatically generates a matching [plain-text version](#plain-text-versions) from it, ensuring mail clients and spam filters receive both formats without you having to maintain two separate templates.
 
-You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (such as `"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path:
+You can customize the subject, HTML view, and plain-text view using options in `#[mail(..)]`. If you omit `subject`, Laravel converts the struct name into words (`"Order Shipped"`). Subject strings may also interpolate struct fields using `{field}` placeholders, and `view` overrides the default template path:
 
 ```rust
 #[derive(Mailable)]
@@ -205,7 +205,7 @@ pub struct OrderShipped {
 }
 ```
 
-When a mailable needs computed fields (such as a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context:
+When a mailable needs computed fields (like a route URL or a formatted total), define a constructor on the struct so callers do not have to build those values every time they send the email. Because you construct the mailable inside your handler or job, the constructor has access to `route!`, `laravel::config()`, and the current request context:
 
 ```rust
 use laravel::prelude::*;
@@ -272,11 +272,11 @@ impl Mailable for OrderShipped {
 | `html`, `text` | The HTML or plain text body on its own, from a `View` or a string. |
 | `attach` | An [attachment](#attachments). |
 | `embed` | An [inline image](#inline-images). |
-| `header` | A custom header, such as `List-Unsubscribe`. |
+| `header` | A custom header, like `List-Unsubscribe`. |
 | `tag` | A name and a value that the provider stores with the email, for filtering and webhooks. |
-| `with` | An option for one provider, such as a [Resend template](#transport-options). |
+| `with` | An option for one provider, like a [Resend template](#transport-options). |
 
-`build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (such as `.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (such as `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply).
+`build` borrows `&self` so the [mail fake](#testing) can retain the mailable for assertions in tests. Pass fields by reference (`.to(&self.user)` and `.text(&self.summary)`), and clone owned values when needed (for example, `.attach(self.pdf.clone())`, since `Attachment` shares its underlying bytes cheaply).
 
 Because `Message` itself implements `Mailable`, you may send quick one-off emails without defining a dedicated struct:
 
@@ -343,7 +343,7 @@ Laravel's built-in mail components give your emails a clean, modern design that 
 | Block | Holds | Default |
 | --- | --- | --- |
 | `content` | The email's body | Empty |
-| `subcopy` | Fine print, such as the button's URL | Empty |
+| `subcopy` | Fine print, like the button's URL | Empty |
 | `header` | The header row | `mail.header(app_name, app_url, logo=mail_logo)` |
 | `footer` | The footer row | `© {{ app_name }}. All rights reserved.` |
 | `head` | Extra tags in `<head>` | Empty |
@@ -370,7 +370,7 @@ Track your order: https://acme.test/orders/42/track
 © Acme. All rights reserved.
 ```
 
-During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text, as in `{% if not mail_text %}<img src="..." alt="">{% endif %}`. To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable.
+During the second render, the `mail_text` variable is true, so your own views may leave out markup that has no place in text (`{% if not mail_text %}<img src="..." alt="">{% endif %}`). To write the text body yourself, pass a view or a string to `text`, or set the `text` option on a derived mailable.
 
 <a name="customizing-the-layout"></a>
 ### Customizing the layout
@@ -471,7 +471,7 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 }
 ```
 
-Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone, as in `OrderShipped::new(order.clone())?`.
+Sending takes ownership of the mailable. To keep using a value after you send it, give the mailable a clone (`OrderShipped::new(order.clone())?`).
 
 All three delivery methods render and validate the email immediately before returning, so template errors or invalid addresses surface at the call site before anything reaches your mail provider:
 
@@ -493,7 +493,7 @@ mail::queue(InvoicePaid { user, total, pdf }).await?;
 <a name="recipients"></a>
 ### Recipients
 
-`to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, such as in `src/models/user.rs`:
+`to`, `cc`, and `bcc` accept a `&str`, a `String`, an `(email, name)` pair, an `Address`, or an array, `Vec`, or slice of them. To send to your users directly, implement `From<&User> for Address` once, for example in `src/models/user.rs`:
 
 ```rust
 use laravel::mail::Address;
@@ -625,7 +625,7 @@ let guide = Attachment::from_url("https://acme.test/guides/onboarding.pdf")
 
 #### Attaching in-memory bytes and uploads
 
-Use `Attachment::from_bytes` when you already have the file's contents in memory (such as a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form:
+Use `Attachment::from_bytes` when you already have the file's contents in memory (a generated `Vec<u8>` or `String`), or `Attachment::from_upload` to attach an [uploaded file](requests.md#files), such as the `receipt` field of a validated form:
 
 ```rust
 let invoice = Attachment::from_bytes(pdf, format!("Invoice-{number}.pdf"));

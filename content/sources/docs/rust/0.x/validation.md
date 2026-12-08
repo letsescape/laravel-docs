@@ -85,7 +85,7 @@ Laravel checks each field's rules in the order you write them. To learn more abo
 
 `#[validate(anyone)]` says that anyone who can reach the route may submit the form. Every type you validate from a request must say who may submit it. So a handler that validates a type without `anyone`, `authenticated`, or an [`authorize` function](#authorizing-the-request) doesn't compile. To keep the focus on the rules, the rule examples later on this page leave this attribute out, but your own types need it.
 
-A `String` field accepts only text, and a number field such as `u32` accepts only numbers that fit it, so you don't need rules for the type.
+A `String` field accepts only text, and a number field like `u32` accepts only numbers that fit it, so you don't need rules for the type.
 
 <a name="handling-the-request"></a>
 ### Handling the request
@@ -125,12 +125,12 @@ pub async fn store(input: ValidRequest<StorePost>) -> laravel::Result<Redirect> 
 }
 ```
 
-If you only need to read the input, you don't need `into_parts`. You may read the input's fields through the `ValidRequest` itself, as in `input.title`, and its `request` method returns the request.
+If you only need to read the input, you don't need `into_parts`. You may read the input's fields directly on the `ValidRequest` (`input.title`), and its `request` method returns the request.
 
 <a name="optional-fields"></a>
 ### Optional fields
 
-If the user may leave a field empty, such as the date a post should be published, declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value:
+If the user may leave a field empty (like the date a post should be published), declare the field as an `Option`. Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull` [middleware](middleware.md) turn an empty text input into `null` before validation runs, and an `Option` field receives `null` as `None`. If the user does fill in the field, the field's other rules still check the value:
 
 ```rust
 #[laravel::input]
@@ -142,7 +142,7 @@ pub struct StorePost {
 }
 ```
 
-Ordinary rules, such as `max_length` and `date`, skip missing fields and blank strings. They skip `null` only on nullable fields, such as an `Option`. Add `required` when an empty value should fail.
+Ordinary rules like `max_length` and `date` skip missing fields and blank strings. They skip `null` only on nullable fields (for example, an `Option`). Add `required` when an empty value should fail.
 
 <a name="fields-a-request-may-leave-out"></a>
 ### Fields a request may leave out
@@ -198,7 +198,7 @@ pub struct StorePost {
 }
 ```
 
-Rules such as `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name.
+Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name.
 
 Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps:
 
@@ -218,7 +218,7 @@ pub struct StorePost {
 <a name="transforming-input-fields"></a>
 ### Transforming input fields
 
-Sometimes you'll want to normalize a field's casing before you validate or store it, such as lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct:
+Sometimes you'll want to normalize a field's casing before you validate or store it: lowercasing email addresses so database unique indexes match regardless of how the user typed them, or uppercasing country and coupon codes. You may add `#[transform(lowercase)]` or `#[transform(uppercase)]` to any string field on an input or query struct:
 
 ```rust
 use laravel::prelude::*;
@@ -246,7 +246,7 @@ Laravel runs `#[transform(..)]` as soon as the request binds into the struct, be
 <a name="bail"></a>
 ### Stopping on a field's first failure
 
-Sometimes you'll want to stop checking a field after its first failure, such as to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database:
+Sometimes you'll want to stop checking a field after its first failure, for example to skip a database query for a title that's already too long. To do so, add `bail` to the field's rules. In this example, if the title is longer than 255 characters, the `unique` rule never queries the database:
 
 ```rust
 #[validate(bail, required, max_length(255), unique(Post::title))]
@@ -343,7 +343,7 @@ Your views also receive every error in an `errors` map, keyed by field, so `erro
 
 To see a complete form that shows its errors, check out the templates guide's section on [validation errors and old input](templates.md#validation-errors-and-old-input).
 
-If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths, such as `author.name`, and returns `None` when the field wasn't submitted or isn't that type.
+If you need old input in a handler, [`request.old::<String>("title")`](requests.md#old-input) returns the submitted value as the type you name. It accepts dotted paths (`author.name`) and returns `None` when the field wasn't submitted or isn't that type.
 
 Old input never includes passwords or uploaded files, so the user enters those again. Laravel leaves out every [`Password`](hashing.md#password-fields) field of the validated type, and any field named `password`, `password_confirmation`, or `current_password`. To keep other fields out of the session, list them with [`dont_flash`](errors.md#keeping-input-out-of-old-input).
 
@@ -367,7 +367,7 @@ pub struct Login {
 
 #### Inertia
 
-Inertia pages receive a named form's errors under its name, such as `errors.login.email`. Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically:
+Inertia pages receive a named form's errors under its name (for example, `errors.login.email`). Pass `errorBag` to `<Form>` so its `errors` render prop is scoped to that form automatically:
 
 ```tsx
 import { Form } from "@inertiajs/react";
@@ -421,7 +421,7 @@ Every named form's errors are also in `form_errors`, keyed by form name. Use `fo
 
 #### Scoping handler errors
 
-Errors that your handler returns after validation, such as with [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates:
+Errors that your handler returns after validation, including those from [`invalid!`](#adding-errors-after-validation), are automatically scoped to the same named form. For example, because this handler accepts `Valid<Login>`, when `auth.attempt` rejects invalid credentials, the error appears under `errors.login.email` in Inertia pages and `error("email", form="login")` in MiniJinja templates:
 
 ```rust
 use laravel::auth::Auth;
@@ -437,7 +437,7 @@ pub async fn login(
 }
 ```
 
-When several forms on a page submit the same input type, such as a reply form under each comment, name each form with a hidden `_form` field instead, as in `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name.
+When several forms on a page submit the same input type (like a reply form under each comment), name each form with a hidden `_form` field instead: `<input type="hidden" name="_form" value="reply-7">`. If a request sends a `_form` field for a type that also has a name, Laravel uses the `_form` field's name.
 
 <a name="request-hooks"></a>
 ## Authorization and rules from the request
@@ -528,8 +528,8 @@ async fn authorize(request: &Request) -> laravel::Result<bool> {
 
 You may skip writing `authorize` for the two most common answers:
 
-- `#[validate(anyone)]` lets anyone submit the form, such as a contact form or a login form.
-- `#[validate(authenticated)]` lets any logged-in user submit it, such as a change-password form. A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
+- `#[validate(anyone)]` lets anyone submit the form (for example, a contact or login form).
+- `#[validate(authenticated)]` lets any logged-in user submit it (like a change-password form). A guest gets the same response as from the [`Authenticate`](authentication.md#redirecting-guests) middleware: a redirect to the login page, or a `401` for a request that expects JSON.
 
 ```rust
 #[laravel::input]
@@ -574,7 +574,7 @@ pub struct UpdatePost {
 }
 ```
 
-On a route such as `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, such as a `403` with its message. For a method without a record, leave out the arguments, as in `authorize(PostPolicy::create)`. To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form).
+On a route like `PUT /posts/{post}`, Laravel finds the post and checks `PostPolicy::update` for the current user. A denial gets the policy's response, typically a `403` with its message. For a method without a record, leave out the arguments (`authorize(PostPolicy::create)`). To learn more, check out the authorization guide's section on [authorizing a form](authorization.md#authorizing-a-form).
 
 <a name="adding-rules-from-the-request"></a>
 ### Adding rules from the request
@@ -725,7 +725,7 @@ pub async fn store(Valid(form): Valid<StoreBooking>) -> laravel::Result<Redirect
 }
 ```
 
-To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal such as `"items.0.quantity"` or a string expression such as `format!("items.{index}.quantity")`. To give a field several messages, pass a list:
+To add an error to a nested field with `invalid!`, write the field's path in "dot" notation, either as a quoted literal (`"items.0.quantity"`) or a string expression (`format!("items.{index}.quantity")`). To give a field several messages, pass a list:
 
 ```rust
 invalid!(
@@ -768,7 +768,7 @@ pub async fn store(Valid(order): Valid<StoreOrder>) -> laravel::Result<Redirect>
 }
 ```
 
-To send the user somewhere other than back to the form, such as to their cart, redirect with the errors yourself:
+To send the user somewhere other than back to the form (for example, to their cart), redirect with the errors yourself:
 
 ```rust
 return Ok(redirect!(cart::show).with_errors(errors));
@@ -853,9 +853,9 @@ To learn more about `Fill` structs, check out the models guide's section on [fil
 <a name="lenient-input"></a>
 ## Filters that ignore bad values
 
-A list page often reads its filters from the query string, as in `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list.
+A list page often reads its filters from the query string, like `/issues?priority=high&assignee=7`. Users bookmark and share those URLs, so a filter may arrive with a value that's no longer valid. Redirecting back doesn't help a user who opened a bookmark, because there's no previous page with a form to show the error on. It's better to drop the bad filter and show the list.
 
-Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (such as an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest:
+Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (for example, an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -909,7 +909,7 @@ pub struct StorePost {
 }
 ```
 
-When you add rules in code instead, such as in a [`rules` function](#adding-rules-from-the-request), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array:
+When you add rules in code instead (for example, in a [`rules` function](#adding-rules-from-the-request)), each rule has a `Rule` constructor with the same name. A rule that takes several values, such as `one_of`, takes them as an array:
 
 ```rust
 rules
@@ -929,13 +929,13 @@ Most rules skip missing fields and blank strings. Add `required` to a field that
 | `max_length(255)` | Text of at most 255 characters |
 | `one_of("draft", "published")` | One of the choices |
 | `not_one_of("admin", "root")` | None of the choices |
-| `confirmed` | The same as the `<name>_confirmation` field, such as `password_confirmation` |
+| `confirmed` | The same as the `<name>_confirmation` field (for example, `password_confirmation`) |
 | `same(email)` | The same as another field |
 | `different(username)` | Different from another field |
-| `alpha` | Letters only, from any language, such as `José` |
+| `alpha` | Letters only, from any language (like `José`) |
 | `alpha_num` | Letters from any language, and numbers |
 | `alpha_dash` | Letters from any language, numbers, dashes, and underscores |
-| `ascii` | ASCII characters only. Add it to `alpha_dash` for a username such as `jane_doe` |
+| `ascii` | ASCII characters only. Add it to `alpha_dash` for a username like `jane_doe` |
 | `lowercase` | Already lowercase |
 | `uppercase` | Already uppercase |
 | `starts_with("+1", "+44")` | Starts with one of the prefixes |
@@ -1014,10 +1014,10 @@ For money and other exact amounts, use `laravel::numeric::Decimal` rather than `
 
 | Attribute | Passes when the value is |
 | --- | --- |
-| `date` | A real calendar date, such as `2024-02-29` |
-| `datetime` | A timestamp with a UTC offset, such as `2024-02-29T09:30:00Z` |
+| `date` | A real calendar date (`2024-02-29`) |
+| `datetime` | A timestamp with a UTC offset (`2024-02-29T09:30:00Z`) |
 | `date_format("%d/%m/%Y")` | Text in one of the formats |
-| `timezone` | A time zone name, such as `America/Chicago` |
+| `timezone` | A time zone name (for example, `America/Chicago`) |
 | `after(starts_on)` | After another field's date or time |
 | `after_or_equal(starts_on)` | On or after another field's date or time |
 | `before(ends_on)` | Before another field's date or time |
@@ -1028,7 +1028,7 @@ For money and other exact amounts, use `laravel::numeric::Decimal` rather than `
 | `before_today` | A date before today |
 | `today_or_before` | Today or an earlier date |
 
-An HTML `<input type="date">` submits a date such as `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date:
+An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date:
 
 ```rust
 use laravel::time::civil::Date;
@@ -1049,7 +1049,7 @@ In this example, a guest may book a stay that starts today or later, and ends on
 <a name="date-times"></a>
 #### Date-times
 
-`datetime` requires an RFC 3339 timestamp with seconds and a UTC offset, such as `2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`. A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule such as `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC:
+`datetime` requires an RFC 3339 timestamp with seconds and a UTC offset (`2024-02-29T09:30:00Z` or `2024-02-29T09:30:00-05:00`). A [`laravel::time::Timestamp`](time.md) field checks this format on its own, as the `datetime` rule does, and your handler receives the moment in time the value describes. When a rule like `after` compares two timestamps, it compares the moments they describe, not the clock times as written. For example, `2024-02-29T09:30:00-05:00` is after `2024-02-29T10:00:00Z`, because 9:30 in New York is 14:30 in UTC:
 
 ```rust
 use laravel::time::Timestamp;
@@ -1069,7 +1069,7 @@ pub struct StoreAppointment {
 <a name="date-formats"></a>
 #### Date formats
 
-The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send, such as `2024-02-29`. Sometimes dates arrive in another format, such as a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) such as `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`.
+The `date` and `datetime` rules accept only the standard formats that a browser's date inputs and most APIs send (like `2024-02-29`). Sometimes dates arrive in another format, for example a birthday that users type as `29/02/2024` into a plain text input. For those fields, use `date_format` instead, with the format you expect, written as a [strftime format](https://docs.rs/jiff/latest/jiff/fmt/strtime/index.html) like `%d/%m/%Y`. The text must be a real date in exactly that format, so `%d/%m/%Y` rejects both `29/02/2023` and `1/02/2024`.
 
 Since the text isn't in a standard format, declare the field as a `String`, and parse it into a date after validation:
 
@@ -1093,7 +1093,7 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 }
 ```
 
-The date comparison rules, such as `after` and `today_or_after`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there.
+The date comparison rules (`after`, `today_or_after`, and the rest) only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there.
 
 <a name="formats"></a>
 ### Formats
@@ -1110,7 +1110,7 @@ The date comparison rules, such as `after` and `today_or_after`, only understand
 | `ipv4` | An IPv4 address |
 | `ipv6` | An IPv6 address |
 | `mac_address` | A MAC address |
-| `hex_color` | A color such as `#1e90ff` |
+| `hex_color` | A color like `#1e90ff` |
 | `json` | JSON text |
 | `base64` | Padded Base64 text |
 | `regex(r"\A[A-Z]{3}\z")` | Text that matches the pattern |
@@ -1144,7 +1144,7 @@ pub struct StoreDevice {
 }
 ```
 
-Use the rules on `String` fields, or to require a UUID version, as in `uuid(7)`.
+Use the rules on `String` fields, or to require a UUID version (`uuid(7)`).
 
 <a name="regular-expressions"></a>
 #### Regular expressions
@@ -1176,7 +1176,7 @@ Rust's regex syntax doesn't support look-around or backreferences.
 
 An empty value is `null`, blank text, or an empty list. Unlike other rules, these rules check fields that are missing or empty. When one of them fails, Laravel skips the field's later rules. The one rule that doesn't do this is `prohibited`. If a field the user shouldn't have sent is also malformed, the user sees both errors. To learn more about rules that only apply when another field has a certain value, such as `required_if`, check out [conditional rules](#conditional-rules).
 
-Use `accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.":
+Use `accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.":
 
 ```rust
 use laravel::hash::Password;
@@ -1197,7 +1197,7 @@ pub struct Register {
 <a name="database-records"></a>
 ### Database records
 
-`unique` checks that no row of a table already has the submitted value, such as an email address that's already taken. `exists` checks that some row of a table has the submitted value, such as the ID of a category the user picked. Pass each rule the column of the [model](models.md) to check:
+`unique` checks that no row of a table already has the submitted value (for example, an email address that's already taken). `exists` checks that some row of a table has the submitted value (like the ID of a category the user picked). Pass each rule the column of the [model](models.md) to check:
 
 ```rust
 use crate::models::{Category, Post, Tag};
@@ -1215,7 +1215,7 @@ pub struct StorePost {
 
 The rules query the model's table on the model's [database connection](database.md). The field's type must match the column's type, so a `String` field with `exists(Category::id)` doesn't compile.
 
-For a table without a model, pass the table's name and then the column's name, as in `exists("categories", "id")`. Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection.
+For a table without a model, pass the table's name and then the column's name (`exists("categories", "id")`). Without a column name, the rule uses the field's Rust name, so `unique("posts")` on `slug` checks `posts.slug`. A table name always queries the default connection.
 
 Each rule checks one value. To check each ID in a list, use `each(exists(..))`. That runs one query per item, so limit the list with `max_items` and add `bail`, which stops a list that's too long before any queries run.
 
@@ -1267,7 +1267,7 @@ The rule finds the team as a `team: Team` handler argument would, so it also wor
 <a name="filtering-rows"></a>
 #### Filtering rows
 
-Sometimes only some rows should count, such as categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived:
+Sometimes only some rows should count, like categories that haven't been archived. `filter` limits a `unique` or `exists` rule to the rows that meet a [query builder condition](queries.md#conditions). For example, this rule only accepts categories that aren't archived:
 
 ```rust
 use crate::models::Category;
@@ -1279,7 +1279,7 @@ pub struct StorePost {
 }
 ```
 
-Combine conditions with `&`, `|`, and `!`, as in `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`, as in `exists("categories", "id", filter = col("archived_at").is_null())`.
+Combine conditions with `&`, `|`, and `!`, for example `filter = Category::active.eq(true) & !Category::hidden.eq(true)`. With a table name, write the condition with `laravel::db::col`: `exists("categories", "id", filter = col("archived_at").is_null())`.
 
 On a route that uses [route model binding](models.md#route-model-binding), such as `POST /projects/{project}/issues`, a filter often needs the bound model. Here, an issue's labels must belong to the project in the URL. To compare a column with that project's key, write `route::<Project>("project")` in the condition. The rule finds the project that `{project}` names and compares the column with its key:
 
@@ -1347,7 +1347,7 @@ impl ValidatesRequest for StoreInvitation {
 }
 ```
 
-`Rule::unique` and `Rule::exists` return builders so you may chain options such as `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array:
+`Rule::unique` and `Rule::exists` return builders so you may chain options like `ignore` and `filter`. Because a builder has a different type from other rules, combine it with other rules in a tuple rather than an array:
 
 ```rust
 rules.field(
@@ -1362,7 +1362,7 @@ rules.field(
 <a name="passwords"></a>
 ### Passwords
 
-When users choose a new password, such as on your registration and password reset forms, you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules:
+When users choose a new password (on your registration and password reset forms, for example), you'll usually want every form to enforce the same complexity requirements. The `password` rule validates a field against your application's default password rules:
 
 ```rust
 use laravel::hash::Password;
@@ -1396,7 +1396,7 @@ Application::configure()
 | `numbers()` | At least one number |
 | `symbols()` | At least one symbol, such as punctuation or a space |
 
-If a specific form needs different requirements than your application defaults, such as an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule:
+If a specific form needs different requirements than your application defaults, for example an admin password requiring 12 characters and a symbol, pass those options directly to the `password` rule:
 
 ```rust
 #[validate(required, password(min = 12, symbols), confirmed)]
@@ -1459,14 +1459,14 @@ Use `Option<UploadedFile>` for an optional file. For an `<input type="file" mult
 | --- | --- |
 | `file` | An uploaded file |
 | `image` | A JPEG, PNG, GIF, BMP, or WebP image |
-| `mimes("pdf", "video/*")` | A file of one of these types, named by extension, such as `pdf`, or by MIME type, such as `video/*` for any video |
+| `mimes("pdf", "video/*")` | A file of one of these types, named by extension (`pdf`) or by MIME type (`video/*` for any video) |
 | `extensions("csv")` | A file whose name has one of these extensions |
 | `min_kilobytes(10)` | A file of at least 10 kilobytes |
 | `max_kilobytes(2048)` | A file of at most 2,048 kilobytes |
 
 `image` and `mimes` check the file's contents, not the name the user gave it, so a renamed text file fails `image`. SVG fails `image`, because an SVG can carry scripts.
 
-A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name, such as `.csv`, so it can't tell whether a file named `contacts.csv` really is a CSV.
+A text format such as CSV has nothing in its contents that identifies it, so `mimes("csv")` rejects every CSV file. Check those files with `extensions` instead. It only looks at the end of the file's name (like `.csv`), so it can't tell whether a file named `contacts.csv` really is a CSV.
 
 The [`LimitUploads`](middleware.md#body-size) middleware rejects a form that's too large before validation reads it, so set its limit above your largest `max_kilobytes`.
 
@@ -1548,7 +1548,7 @@ pub struct StoreOrder {
 }
 ```
 
-Rules you add in code, such as in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them, such as `"phoneNumber"`.
+Rules you add in code, for example in a [`rules` function](#adding-rules-from-the-request), work on the request's input directly, so they name fields as the request sends them (like `"phoneNumber"`).
 
 The value a rule compares with must match exactly, so `required_if(country, "US")` doesn't apply when the request sends `"us"`.
 
@@ -1557,9 +1557,9 @@ Booleans and numbers are more forgiving. HTML forms send every value as text, so
 <a name="nested-objects"></a>
 ## Nested objects
 
-Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object, as in `{"shipping": {"city": "Chicago"}}`, and an HTML form names the address's fields with brackets, as in `<input name="shipping[city]">`. Laravel reads both into the same shape.
+Sometimes a request nests related fields inside an object, such as the shipping and billing addresses of a checkout. A JSON client sends each address as an object (`{"shipping": {"city": "Chicago"}}`), and an HTML form names the address's fields with brackets (`<input name="shipping[city]">`). Laravel reads both into the same shape.
 
-To validate a nested object, declare it as its own struct marked `#[laravel::input]`, such as an `Address` struct. A field of that type, such as `shipping: Address`, then checks the nested object with the `Address` struct's rules:
+To validate a nested object, declare it as its own struct marked `#[laravel::input]`, like an `Address` struct. A field of that type (`shipping: Address`) then checks the nested object with the `Address` struct's rules:
 
 ```rust
 #[laravel::input]
@@ -1580,9 +1580,9 @@ pub struct Address {
 }
 ```
 
-If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address, such as to be billed at the shipping address. When the request does include a billing address, Laravel checks it with the same `Address` rules.
+If the shipping address is missing its city, Laravel reports the error under `shipping.city`, so your form can show it next to the right input. The `billing` field is an `Option`, so a customer may leave out the billing address (for example, to be billed at the shipping address). When the request does include a billing address, Laravel checks it with the same `Address` rules.
 
-Only `StoreOrder` needs to say who may submit the form, such as with `#[validate(anyone)]`. The `Address` struct doesn't, because Laravel only checks it as part of an order.
+Only `StoreOrder` needs to say who may submit the form (for example, with `#[validate(anyone)]`). The `Address` struct doesn't, because Laravel only checks it as part of an order.
 
 When you accept a nested object as a map instead of a struct, you may restrict its keys with `allowed_keys` and `required_keys`. For example, you might allow a contact's `name` and `email` while rejecting any other keys, and require that the `email` key is always present (even if its value is `null`):
 
@@ -1610,7 +1610,7 @@ pub struct StorePost {
 }
 ```
 
-Laravel reports a value's errors under its key, such as `titles.fr`.
+Laravel reports a value's errors under its key (for example, `titles.fr`).
 
 <a name="validating-lists"></a>
 ## Validating lists
@@ -1637,7 +1637,7 @@ pub struct OrderItem {
 }
 ```
 
-Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list, such as `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets, as in `tags[]=rust` or `items[0][quantity]=2`, and JSON clients send arrays.
+Rules outside `each(...)` apply to the list itself, so `required` rejects an empty list. Laravel reports an item's errors in "dot" notation, with the item's position in the list: `items.2.quantity` for the quantity of the third item, or `tags.3` for the fourth tag. Forms submit lists with brackets (`tags[]=rust` or `items[0][quantity]=2`), and JSON clients send arrays.
 
 | Attribute | Passes when the list |
 | --- | --- |
@@ -1666,7 +1666,7 @@ pub struct UpdateRoles {
 <a name="custom-messages-and-labels"></a>
 ## Custom messages and labels
 
-Every built-in rule has an English message with the field's name filled in, such as "The email field is required." To show a different name in the messages, such as "email address" instead of "email", set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule:
+Every built-in rule has an English message with the field's name filled in, like "The email field is required." To show a different name in the messages ("email address" instead of "email", for example), set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule:
 
 ```rust
 #[laravel::input]
@@ -1684,7 +1684,7 @@ A missing email now reads "Please enter your email address.", and an invalid one
 
 When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date."
 
-For a list, put rules that check the whole list, such as `distinct`, on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items:
+For a list, put rules that check the whole list (like `distinct`) on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items:
 
 ```rust
 #[laravel::input]
@@ -1728,7 +1728,7 @@ pub struct StoreTickets {
 }
 ```
 
-The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare, such as `required` or `max_length`, keep their own messages.
+The `invalid` message only replaces the message for a value that doesn't fit the field's type. Failures of the rules you declare (`required`, `max_length`, and so on) keep their own messages.
 
 <a name="custom-rules"></a>
 ## Custom rules
@@ -1756,16 +1756,16 @@ pub struct StoreArticle {
 }
 ```
 
-A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code, such as in a [`rules` function](#adding-rules-from-the-request), wrap it with `Rule::custom(Slug)`.
+A custom rule is any Rust expression, such as `Slug`, `my_package::Slug`, or `Slug::new().max_length(50)`. To add one in code (for example, in a [`rules` function](#adding-rules-from-the-request)), wrap it with `Rule::custom(Slug)`.
 
 `Field` gives the rule what it needs to check:
 
 - `value` is the submitted `InputValue`, or `None` when the field is missing. It holds text, numbers, booleans, arrays, objects, and uploaded files alike, so a custom rule may inspect a file with `value.as_file()` or read text with `value.as_str()`.
-- `name` is the field's path, such as `items.7.slug`.
-- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object, as in `get("shipping.country")`.
-- `input` is the whole request's input, for reading a field outside the current object, such as a top-level field from inside a list entry.
+- `name` is the field's path (`items.7.slug`, for example).
+- `get("other")` reads another field of the same struct, or `None` when the request didn't send it. In a list or map of addresses, `get("country")` reads the same address's country. Use "dot" notation to reach into a nested object (`get("shipping.country")`).
+- `input` is the whole request's input, for reading a field outside the current object, like a top-level field from inside a list entry.
 
-Both `get` and `input` name fields as the request sends them, such as `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`, and return `InputValue` values. For example, this rule reads the country of the address it checks:
+Both `get` and `input` name fields as the request sends them (for example, `"shippingCountry"` for a struct with `#[serde(rename_all = "camelCase")]`), and return `InputValue` values. For example, this rule reads the country of the address it checks:
 
 ```rust
 impl ValidationRule for PostalCode {
@@ -1848,7 +1848,7 @@ pub struct Register {
 }
 ```
 
-Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, such as a database outage, stops validation and reaches your error handler, rather than showing up as a field error.
+Put cheap rules first and add `bail`, so input that's already invalid never reaches the query. An error returned with `?`, like a database outage, stops validation and reaches your error handler, rather than showing up as a field error.
 
 <a name="testing"></a>
 ## Testing

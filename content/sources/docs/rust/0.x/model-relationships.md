@@ -83,12 +83,12 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<Page> {
 }
 ```
 
-Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods such as `post.comments()`), preventing accidental N+1 queries by design.
+Relationships are never lazy-loaded behind the scenes. Load the relationships you need up front with `with` (or query them directly through methods like `post.comments()`), preventing accidental N+1 queries by design.
 
 <a name="declaring-relationships"></a>
 ## Declaring relationships
 
-Annotate a model field with the relationship attribute and its matching wrapper type (such as `#[belongs_to]` with `BelongsTo<User>` or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading).
+Annotate a model field with the relationship attribute and its matching wrapper type (`#[belongs_to]` with `BelongsTo<User>`, or `#[has_many]` with `HasMany<Comment>`). Relationship fields are not database columns, and queries return them unloaded by default until you request them through [eager loading](#eager-loading).
 
 <a name="has-one-and-has-many"></a>
 ### Has one and has many
@@ -115,7 +115,7 @@ pub struct User {
 }
 ```
 
-A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent, such as a `Profile` with a `user_id` column. Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found:
+A `#[has_one]` relationship follows the same naming convention when at most one related row exists per parent (for example, a `Profile` with a `user_id` column). Wrap the target type in `Option` (`HasOne<Option<Profile>>`) whenever a record may not exist, because loading a non-optional `HasOne<Profile>` fails if no profile is found:
 
 ```rust
 #[has_one]
@@ -256,14 +256,14 @@ To order by a timestamp or other column instead of the primary key, pass the col
 pub latest_order: HasOne<Option<Order>>,
 ```
 
-To select a record by the largest or smallest value of a column, such as a user's largest order by price, use `of_many` with `max` or `min`:
+To select a record by the largest or smallest value of a column (like a user's largest order by price), use `of_many` with `max` or `min`:
 
 ```rust
 #[has_one(of_many(Order::price, max))]
 pub largest_order: HasOne<Option<Order>>,
 ```
 
-Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options, such as `#[morph_one(Image::imageable, latest_of_many)]`.
+Ties are broken by the larger primary key for `max` and `latest_of_many`, and by the smaller primary key for `min` and `oldest_of_many`. Rows where the ordering column is `NULL` are excluded. `#[morph_one]` and `#[has_one_through]` accept the same options (`#[morph_one(Image::imageable, latest_of_many)]`).
 
 A has-one-of-many relationship works like any other `#[has_one]` with `with`, `with_count`, and `has_where`. Conditions apply specifically to the single selected row, so this query finds users whose latest order is pending rather than users who have any pending order:
 
@@ -277,7 +277,7 @@ let waiting = User::query()
     .await?;
 ```
 
-[Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (such as the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection.
+[Constrained eager loads](#constraining-eager-loads) also apply after the row is chosen: `User::latest_order.query(|orders| orders.filter(..))` picks the latest order first and loads it only if it satisfies the filter. If you want the latest order *among* rows matching a condition (like the latest paid order), declare a [`filter`](#filtered-relationships) on the relationship attribute so the filter runs before the selection.
 
 <a name="has-many-through"></a>
 ### Has one through and has many through
@@ -321,7 +321,7 @@ pub struct Environment {
 
 `#[has_many_through]` references two existing relationships: the parent's relationship to the intermediate model, followed by the intermediate model's relationship to the target model. Both steps may be `#[has_one]`, `#[has_many]`, `#[morph_one]`, or `#[morph_many]` (excluding [has-one-of-many](#has-one-of-many) relationships). Because keys are inherited from those two relationships, through attributes take no key options.
 
-`#[has_one_through]` follows the same pattern when at most one related row exists, such as reaching a car's owner through a mechanic's car:
+`#[has_one_through]` follows the same pattern when at most one related row exists, like reaching a car's owner through a mechanic's car:
 
 ```rust
 #[has_one]
@@ -330,7 +330,7 @@ pub car: HasOne<Option<Car>>,
 pub car_owner: HasOneThrough<Option<Owner>>,
 ```
 
-To pick one of many rows through the intermediate model, such as a project's latest deployment across all environments, place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step:
+To pick one of many rows through the intermediate model (for example, a project's latest deployment across all environments), place the [`latest_of_many`](#has-one-of-many) option directly on `#[has_one_through]` rather than referencing a `latest_of_many` relationship as the second step:
 
 ```rust
 #[has_one_through(
@@ -351,7 +351,7 @@ let deployments = project
     .await?;
 ```
 
-A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead, such as `create!(environment.deployments() { .. })`. Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`.
+A through relationship is read-only because it cannot determine which intermediate environment should own a new deployment. Create deployments through their environment instead (`create!(environment.deployments() { .. })`). Attempting to create through `project.deployments()` fails before inserting anything and returns an error naming `Environment::deployments`.
 
 <a name="filtered-relationships"></a>
 ### Filtered relationships
@@ -388,7 +388,7 @@ let authors = User::query()
     .await?;
 ```
 
-The `filter` expression uses typed columns as in `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) such as `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`.
+The `filter` expression uses typed columns like `query().filter(...)`, so column names and value types are verified at compile time. You may combine conditions with `&` or call a [scope](models.md#scopes) like `filter = Post::published()`. Every relationship attribute except `#[morph_to]` supports `filter`.
 
 #### Filtering join-row columns
 
@@ -413,7 +413,7 @@ let comment = create!(post.approved_comments() { body: "Thanks!" }).await?;
 user.admin_roles().attach(&role).await?;
 ```
 
-Non-equality filters such as `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself.
+Non-equality filters like `!Post::published_at.is_null()` are not populated automatically, so a post created via `user.published_posts()` remains a draft unless you set `published_at` yourself.
 
 On a filtered `#[belongs_to_many]` relationship, write methods (`detach`, `sync`, `toggle`, and `update_join_row`) affect only join rows matching the filter, leaving other roles untouched:
 
@@ -548,7 +548,7 @@ let users = User::query()
 <a name="filtering-by-the-number-of-related-rows"></a>
 ### Filtering by the number of related rows
 
-When checking for at least one related row isn't enough (such as a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number:
+When checking for at least one related row isn't enough (for example, a leaderboard listing authors with three or more posts), use `User::posts.count()` and compare it against a number:
 
 ```rust
 use crate::models::{Post, User};
@@ -747,14 +747,14 @@ let writers = users
     .count();
 ```
 
-Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) such as `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`).
+Constrained relationships work with every aggregate method, and you may also aggregate [join-row columns](#defining-join-row-models) like `with_max(User::roles, Membership::expires_at)`. A single relationship field can store multiple computed aggregates simultaneously (for example, both `with_count(User::posts)` and `with_sum(User::posts, Post::votes)`).
 
 Because model queries hydrate every column of the model, they do not expose `select` or `add_select`. These relationship aggregate methods cover most summary views; for arbitrary custom projections, query [`db::table`](queries.md#retrieving-rows) into a struct deriving `db::FromRow`.
 
 <a name="loading-into-models-you-already-have"></a>
 ### Loading into models you already have
 
-When you already hold a model (such as one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`:
+When you already hold a model (like one injected via [route model binding](models.md#route-model-binding)) or a `Vec` of models, call `load` with any relationship or tuple accepted by `with`:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -866,7 +866,7 @@ if let Some(comments) = post.comments.try_loaded() {
 }
 ```
 
-If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (such as `sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add, such as ``add `.with_max(User::posts, Post::votes)` to the query``.
+If you loaded a relationship rather than calling `with_count` or `with_exists`, `post.comments.count()` and `post.comments.exists()` still work by inspecting the loaded records. Reading any other aggregate (`sum`, `max`, `min`, or `avg`) that was not requested panics with the exact call to add (for example, ``add `.with_max(User::posts, Post::votes)` to the query``).
 
 <a name="creating-related-models"></a>
 ## Creating and updating related models
@@ -940,7 +940,7 @@ let post = create!(Post {
 
 To learn more about nested and batched creates, check out [Creating related models together](models.md#creating-related-models-together).
 
-To reassign a `#[belongs_to]` relationship to a different parent (such as transferring a post to another author), assign the new parent model inside `update!`:
+To reassign a `#[belongs_to]` relationship to a different parent (for example, transferring a post to another author), assign the new parent model inside `update!`:
 
 ```rust
 use laravel::model::update;
@@ -953,7 +953,7 @@ Laravel updates `user_id` in the database and refreshes `post.user` in memory so
 <a name="attaching-and-syncing-join-rows"></a>
 ## Attaching and syncing join rows
 
-Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (such as `post_tag` connecting `posts` and `tags`). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows.
+Unlike one-to-many relationships where a foreign key lives directly on the child table, many-to-many relationships store their links in an intermediate join table (`post_tag` connecting `posts` and `tags`, for example). Rather than inserting and deleting rows in that join table manually, Laravel provides helper methods directly on your `#[belongs_to_many]` relationship for attaching, detaching, syncing, toggling, and updating join rows.
 
 To link one or more related records to a model, pass a model, a primary key, or an array, `Vec`, or slice of either to `attach`:
 
@@ -1052,7 +1052,7 @@ pub struct Membership {
 }
 ```
 
-List only the join-table columns you care about. By convention, the table name is the snake-case struct name (such as `role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships).
+List only the join-table columns you care about. By convention, the table name is the snake-case struct name (`role_user` for `RoleUser`); use `#[join_row(table = "..")]` to specify a different table name. Field types, `#[column("..")]`, `#[default]`, and `created_at` / `updated_at` timestamps work like model fields, and `#[join_row]` automatically derives `Clone`, `Debug`, and `Serialize` so join attributes [serialize under a `join` key](#serializing-relationships).
 
 When defining the relationship on the model, pass the join-row struct as the second type parameter on both sides of the relationship (the relationship automatically inherits the table name from the join row):
 
@@ -1145,7 +1145,7 @@ Calling `user.roles().get()` directly continues to return plain `Role` models wi
 <a name="filtering-by-join-row-columns"></a>
 ### Filtering and ordering by join-row columns
 
-`#[join_row]` generates typed column constants (such as `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct:
+`#[join_row]` generates typed column constants (like `Membership::expires_at`) that work in any query joining the join table: relationship queries, constrained eager loads, `has_where`, `doesnt_have_where`, and `with_count`. You may define reusable query scopes and instance methods directly on the join-row struct:
 
 ```rust
 use laravel::db::Condition;
@@ -1298,7 +1298,7 @@ user.roles().sync(memberships).await?;
 
 #### Partial updates with fill structs
 
-For partial updates such as `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values:
+For partial updates like `PATCH` forms, define a [fill struct](models.md#fill-structs) targeting the join row with [`Sometimes`](models.md#updating-only-the-fields-a-request-sends) fields and spread `..input` at the end of `joined!` so omitted fields keep their existing values:
 
 ```rust
 use laravel::prelude::*;
@@ -1894,7 +1894,7 @@ For a comment belonging to a `Video`, that handler returns:
 }
 ```
 
-For a polymorphic many-to-many relationship that includes a join row (such as `MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`:
+For a polymorphic many-to-many relationship that includes a join row (`MorphToMany<Tag, Tagging>`), the join row's `MorphKey` field serializes as an object containing `type` and `id`:
 
 ```rust
 pub async fn show(mut post: Post) -> laravel::Result<Json<Post>> {

@@ -24,14 +24,14 @@ Most application code works with three types:
 | --- | --- |
 | `ZonedDateTime` | A moment paired with a timezone, used for formatting and calendar calculations (`laravel::now()` returns one). |
 | `Timestamp` | A timezone-independent instant, ideal for database storage and comparisons. |
-| `civil::Date` | A calendar date without a time of day, such as a birthday. |
+| `civil::Date` | A calendar date without a time of day, like a birthday. |
 
-The `Dates` trait in `laravel::time` adds convenience helpers such as `is_past`, `plus`, `minus`, `diff_in_days`, and `format` to all three types, and is included in the [prelude](prelude.md).
+The `Dates` trait in `laravel::time` adds convenience helpers (`is_past`, `plus`, `minus`, `diff_in_days`, `format`) to all three types, and is included in the [prelude](prelude.md).
 
 <a name="the-current-time"></a>
 ## The current time
 
-`laravel::now()` returns the current time as a `ZonedDateTime` in UTC. You may call it anywhere in your application, such as in a handler or a job:
+`laravel::now()` returns the current time as a `ZonedDateTime` in UTC. You may call it anywhere in your application, including in a handler or a job:
 
 ```rust
 let now = laravel::now();
@@ -52,7 +52,7 @@ Laravel has no application-wide timezone setting. Its clock, time travel in test
 let chicago = laravel::now().in_tz("America/Chicago")?;
 ```
 
-Jiff includes the IANA time zone database, so names such as `America/Chicago` work even on a server that doesn't have one installed.
+Jiff includes the IANA time zone database, so names like `America/Chicago` work even on a server that doesn't have one installed.
 
 <a name="formatting-dates"></a>
 ## Formatting dates
@@ -102,7 +102,7 @@ now.plus(1.month());   // A month after January 31 is February 28
 
 Days, weeks, and months follow the date's timezone, so adding a day across a daylight saving change preserves the same time of day. For spans from user input, use Jiff's `checked_add` and `checked_sub` instead, which return an error rather than panicking when the computed date falls outside the years -9999 to 9999.
 
-To move a date to the start or end of a period, such as to count the orders placed today, use these Jiff methods. Each returns a `Result`:
+To move a date to the start or end of a period (for example, to count the orders placed today), use these Jiff methods. Each returns a `Result`:
 
 ```rust
 use laravel::time::Unit;
@@ -137,7 +137,7 @@ The other checks are `is_today`, `is_tomorrow`, `is_yesterday`, `is_weekend`, an
 user.created_at.in_tz("America/Chicago")?.is_today();
 ```
 
-To compare two dates, use operators such as `<` and `==`, or `is_same_day` and `is_between` (`is_between` is inclusive of both endpoints):
+To compare two dates, use standard operators like `<` and `==`, or `is_same_day` and `is_between` (`is_between` is inclusive of both endpoints):
 
 ```rust
 let starts_at = laravel::now();
@@ -167,7 +167,7 @@ let trial_ends_at = user.created_at.plus(30.days());
 let days_left = laravel::now().timestamp().diff_in_days(&trial_ends_at);
 ```
 
-For a span broken across several units, such as 2 hours and 30 minutes, use Jiff's `until` and `since`. Pass a `(Unit, &date)` tuple when you want to specify the largest unit in the span:
+For a span broken across several units (2 hours and 30 minutes, for example), use Jiff's `until` and `since`. Pass a `(Unit, &date)` tuple when you want to specify the largest unit in the span:
 
 ```rust
 use laravel::time::Unit;
@@ -211,9 +211,9 @@ let count = User::query().count().await?;
 cache::put("users:count", count, 10.minutes()).await?;
 ```
 
-Job delays and temporary URL expirations also accept an explicit target date such as `laravel::now().end_of_day()?`.
+Job delays and temporary URL expirations also accept an explicit target date, like `laravel::now().end_of_day()?`.
 
-When Laravel stores or exposes a configured duration (such as your session lifetime), it uses `ExactDuration`. You may compare it directly against a span (such as `lifetime > 1.hour()`), and it dereferences to `std::time::Duration` for standard library or third-party APIs. To assign one in [configuration](configuration.md), call `.into()` on a span in `src/app.rs`:
+When Laravel stores or exposes a configured duration (your session lifetime, for example), it uses `ExactDuration`. You may compare it directly against a span (`lifetime > 1.hour()`), and it dereferences to `std::time::Duration` for standard library or third-party APIs. To assign one in [configuration](configuration.md), call `.into()` on a span in `src/app.rs`:
 
 ```rust
 Application::configure()
@@ -246,7 +246,7 @@ Request [input](requests.md#retrieving-input) deserializes directly into these t
 <a name="storing-and-serializing-dates"></a>
 ## Storing dates
 
-Store instants such as a post's `created_at` as `Timestamp`, and convert them to `ZonedDateTime` when formatting for a user's local timezone. `Timestamp` maps to the columns created by [`timestamps()`](schema.md#column-types) and `soft_deletes()`, while `civil::Date` maps to `date` columns:
+Store instants like a post's `created_at` as `Timestamp`, and convert them to `ZonedDateTime` when formatting for a user's local timezone. `Timestamp` maps to the columns created by [`timestamps()`](schema.md#column-types) and `soft_deletes()`, while `civil::Date` maps to `date` columns:
 
 ```rust
 use laravel::db;
@@ -267,7 +267,7 @@ let recent: Vec<Post> = db::table("posts")
 
 By default, Laravel stores timestamps with microsecond precision (6 fractional digits) and truncates outgoing values to that precision before writing them to the database. You can customize this with `DB_TIME_PRECISION`; see [time precision](database.md#time-precision) in the database guide for details.
 
-Jiff's types support Serde. A `Timestamp` serializes as RFC 3339 text, such as `"2026-10-05T19:30:00Z"`, so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database engine stores dates and timestamps, check out [dates and timestamps](database.md#dates-and-timestamps) in the database guide.
+Jiff's types support Serde. A `Timestamp` serializes as RFC 3339 text (`"2026-10-05T19:30:00Z"`), so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database engine stores dates and timestamps, check out [dates and timestamps](database.md#dates-and-timestamps) in the database guide.
 
 <a name="testing"></a>
 ## Testing

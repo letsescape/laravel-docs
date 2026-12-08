@@ -41,15 +41,24 @@ LOG_LEVEL=info
 ```
 
 <!-- Laravel reads these environment variables when configuring logging: -->
-Laravelはロギングの設定時に次の環境変数を読み込みます。
+Laravel は、ログを設定する際に次の環境変数を読み取ります:
 
+<!--
+| Variable | What it sets | Default |
+| --- | --- | --- |
+| `LOG_LEVEL`, or `RUST_LOG` | The [level](#log-levels) of messages to write | `info` |
+| `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
+-->
 | 変数 | 設定内容 | デフォルト |
 | --- | --- | --- |
-| `LOG_LEVEL`、または `RUST_LOG` | 記録するメッセージの [level](#log-levels) | `info` |
-| `LOG_FORMAT` | [format](#formats)、`text` または `json` | `text` |
-| `LOG_CHANNEL` | `stderr,daily` など、書き込み先の [channels](#channels) | `stderr` |
-| `LOG_DAILY_LEVEL`、`LOG_STDERR_LEVEL`、`LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
-| `LOG_DAILY_DAYS` | `daily` チャネルのファイル保持日数。`0` はすべて保持 | `14` |
+| `LOG_LEVEL`、または `RUST_LOG` | 書き込むメッセージの [level](#log-levels) | `info` |
+| `LOG_FORMAT` | [format](#formats): `text` または `json` | `text` |
+| `LOG_CHANNEL` | 書き込み先の[channels](#channels)（例：`stderr,daily`） | `stderr` |
+| `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
+| `LOG_DAILY_DAYS` | `daily` チャンネルが保持するファイルの日数。すべて保持する場合は `0` | `14` |
 
 <a name="log-levels"></a>
 <!-- ### Log levels -->
@@ -79,8 +88,8 @@ LOG_LEVEL=info,app=debug,sqlx=warn
 LOG_FORMAT=json
 ```
 
-<!-- Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own, such as `request` or `job`, so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability: -->
-各JSONログ項目は1行に書き込まれます。先頭にはUTCの `time`、`level`（`trace`、`debug`、`info`、`warning`、`error`）、`message`、記録元モジュールの `target` が並びます。続いて、項目を書いたリクエスト、コマンド、スケジュールタスク、tick、ジョブ、ワークフローが `request` や `job` など独立したオブジェクトになるため、ログ集約ツールは `request.path`、`job.queue`、`workflow.step` などのパスを検索できます。項目固有のフィールドは `fields`、追加した [context values](#adding-context) は `context` に入ります。次の例は読みやすくするため複数行で示しています。
+<!-- Each JSON log entry is written on a single line. It starts with the entry's `time` in UTC, its `level` (`trace`, `debug`, `info`, `warning`, or `error`), its `message`, and its `target`, the module that logged it. The request, command, scheduled task, tick, job, or workflow that wrote the entry follows as an object of its own (`request`, `job`, and so on) so log aggregators can query paths like `request.path`, `job.queue`, or `workflow.step`. The entry's own fields are under `fields`, and the [context values](#adding-context) you add are under `context`. This example is formatted across multiple lines for readability: -->
+各 JSON ログエントリは 1 行で書き込まれます。先頭には、エントリの UTC での `time`、`level`（`trace`、`debug`、`info`、`warning`、または `error`）、`message`、そしてログを記録したモジュールである `target` が並びます。続いて、エントリを書き込んだリクエスト、コマンド、スケジュールされたタスク、tick、ジョブ、またはワークフローが、それぞれ独立したオブジェクト（`request`、`job` など）として記録されるため、ログ集約ツールは `request.path`、`job.queue`、`workflow.step` などのパスをクエリできます。エントリ自体のフィールドは `fields` の下に、追加した [context values](#adding-context) は `context` の下に格納されます。この例は、読みやすくするために複数行に整形されています:
 
 ```json
 {
@@ -100,24 +109,31 @@ LOG_FORMAT=json
 }
 ```
 
-<!-- A command, scheduled task, tick, job, or workflow names itself with `name`, such as `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`. -->
-コマンド、スケジュールタスク、tick、ジョブ、ワークフローは、`"job": {"name": "podcasts.process", "queue": "podcasts", …}` や `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}` のように `name` で自身を識別します。[Laravel Cloud](https://laravel.com/cloud) では、`laravel-cloud-socket` チャネルが同じ行をCloudのLogsページへ送り、リクエストオブジェクトにはCloudのリクエストIDが `cloud_request_id` として含まれます。[OpenTelemetry tracing](tracing.md) を有効にすると、JSON行には `trace_id` と `span_id` も含まれます。
+<!-- A command, scheduled task, tick, job, or workflow names itself with `name`, for example `"job": {"name": "podcasts.process", "queue": "podcasts", …}` or `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}`. On [Laravel Cloud](https://laravel.com/cloud), the `laravel-cloud-socket` channel sends these same lines to Cloud's Logs page, and a request's object also carries Cloud's request ID as `cloud_request_id`. When [OpenTelemetry tracing](tracing.md) is enabled, JSON lines also include `trace_id` and `span_id`. -->
+コマンド、スケジュールされたタスク、tick、ジョブ、またはワークフローは、`name` を使って自身の名前を示します。たとえば、`"job": {"name": "podcasts.process", "queue": "podcasts", …}` や `"workflow": {"name": "orders.fulfil", "run": "…", "step": "charge", "attempt": 1}` です。[Laravel Cloud](https://laravel.com/cloud) では、`laravel-cloud-socket` チャネルがこれらと同じ行を Cloud の Logs ページに送信し、リクエストのオブジェクトには Cloud のリクエスト ID も `cloud_request_id` として含まれます。[OpenTelemetry tracing](tracing.md) が有効な場合、JSON 行には `trace_id` と `span_id` も含まれます。
 
 <a name="channels"></a>
 <!-- ### Channels -->
 ### Channels
 
 <!-- Channels control where Laravel writes your logs: -->
-チャネルはLaravelがログを書き込む場所を制御します。
+チャネルは、Laravel がログを書き込む場所を制御します:
 
-| チャネル | 書き込み先 |
+<!--
+| Channel | Destination |
 | --- | --- |
-| `stderr` | プロセスマネージャーやコンテナがログを収集する標準エラー出力。デフォルトです。 |
+| `stderr` | Standard error, where process managers and containers collect logs. The default. |
+| `stdout` | Standard output. |
+| `daily` | A daily rotating file in `storage/logs` (for example, `laravel.2026-10-04.log`). |
+-->
+| チャンネル | 出力先 |
+| --- | --- |
+| `stderr` | 標準エラー出力。プロセスマネージャーやコンテナはここからログを収集します。デフォルトです。 |
 | `stdout` | 標準出力。 |
-| `daily` | `laravel.2026-10-04.log` など、`storage/logs` 内で日ごとにローテーションするファイル。 |
+| `daily` | `storage/logs` 内の日次ローテーションファイル（例：`laravel.2026-10-04.log`）。 |
 
 <!-- To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`. -->
-複数のチャネルへ同時に書き込むには、`LOG_CHANNEL` でチャネル名をカンマ区切りで指定します。
+複数のチャネルに同時に書き込むには、`LOG_CHANNEL`でチャネル名をカンマ区切りで指定します。
 
 <a name="channel-levels-and-formats"></a>
 <!-- ### Channel levels and formats -->
@@ -180,8 +196,8 @@ tracing::error!("The welcome email couldn't be sent");
 <!-- ### Structured fields -->
 ### Structured fields
 
-<!-- When a log message refers to a specific record such as a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes: -->
-ログメッセージが投稿やユーザーなど特定のレコードを参照するときは、IDをメッセージ文字列に埋め込む代わりに構造化フィールドとして渡します。たとえば、次のハンドラーはユーザーが公開した各投稿を記録します。
+<!-- When a log message refers to a specific record, like a post or user, pass its IDs as structured fields rather than interpolating them into the message string. For example, this handler logs each post a user publishes: -->
+ログメッセージが投稿やユーザーなどの特定のレコードに言及する場合は、そのIDをメッセージ文字列に埋め込むのではなく、構造化フィールドとして渡します。たとえば、次のハンドラーはユーザーが公開する各投稿をログに記録します。
 
 ```rust
 use laravel::model::update;
@@ -208,8 +224,8 @@ pub async fn publish(
 INFO request{id=4bf92f… method=POST path=/posts/42/publish route=/posts/{post}/publish}: app::http::handlers::posts: Post published post.id=42 user.id=7
 ```
 
-<!-- Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types such as `Timestamp` won't compile: -->
-構造化フィールドは数値、文字列、真偽値を直接受け取ります。別の型を `Display` または `Debug` の実装で記録するには、フィールドに `%`（`Display`）または `?`（`Debug`）を付けます。接頭辞がないと、`Timestamp` などの型はコンパイルできません。
+<!-- Structured fields accept numbers, strings, and booleans directly. To log another type using its `Display` or `Debug` implementation, prefix the field with `%` (for `Display`) or `?` (for `Debug`). Without a prefix, types like `Timestamp` won't compile: -->
+構造化フィールドには、数値、文字列、真偽値をそのまま渡せます。他の型をその`Display`または`Debug`の実装を使ってログに記録するには、フィールドの前に`%`（`Display`の場合）または`?`（`Debug`の場合）を付けます。接頭辞がないと、`Timestamp`などの型はコンパイルできません。
 
 ```rust
 tracing::warn!(%user.email, ?user.email_verified_at, "The welcome email bounced");
@@ -291,8 +307,8 @@ ERROR request{id=… method=GET path=/reports}: laravel::errors: panic at src/ht
 {"time": "2026-11-25T15:02:58.476885Z", "level": "error", "message": "the report couldn't be read", "target": "laravel::errors", "error": {"type": "core::io::error::Error", "location": "src/http/handlers/reports.rs:42:31", "causes": ["No such file or directory (os error 2)"]}, "request": {"id": "4bf92f…", "method": "GET", "path": "/reports", "route": "/reports"}}
 ```
 
-<!-- The error handler only logs `5xx` failures. Client errors such as `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type). -->
-エラーハンドラーが記録するのは `5xx` の障害だけです。`404` やバリデーション失敗などのクライアントエラーは想定される結果なので、`error` ログ項目を生成しません。特定のサーバーエラーもログから除外するには、[ignore its type](errors.md#ignoring-errors-by-type) を設定します。
+<!-- The error handler only logs `5xx` failures. Client errors like `404` or failed validation are expected outcomes and don't produce `error` log entries. To exclude a specific server error from your logs as well, [ignore its type](errors.md#ignoring-errors-by-type). -->
+エラーハンドラーは`5xx`の失敗のみをログに記録します。`404`やバリデーションの失敗などのクライアントエラーは想定される結果であり、`error`のログエントリは生成されません。特定のサーバーエラーもログから除外するには、[ignore its type](errors.md#ignoring-errors-by-type)。
 
 <a name="framework-log-lines"></a>
 <!-- ## Framework log lines -->
@@ -305,18 +321,32 @@ Laravelは内部動作を `laravel::` ターゲットに記録します。多く
 LOG_LEVEL=info,laravel::cache=debug,sqlx::query=debug
 ```
 
-| ターゲット | レベル | 記録内容 |
+<!--
+| Target | Level | What it logs |
 | --- | --- | --- |
-| `laravel::request` | ローカルでは `info`、それ以外は `debug` | 完了した各リクエスト。`status` と `duration_ms` を含む |
-| `laravel::console` | `debug` | 完了した各 [console command](console.md)。`exit_code` と `duration_ms` を含む |
-| `laravel::queue` | `debug` | 処理した各 [job](queues.md)。`outcome` と `duration_ms` を含む |
-| `laravel::workflow` | `warn` | 再試行する、失敗した各 [workflow](workflows.md) ステップ試行。`run`、`step`、`error` を含む |
-| `laravel::http::client` | `debug` | 完了した各 [outgoing request](http-client.md)。`status` または `error` と `duration_ms` を含む |
-| `laravel::cache` | `debug` | [cache](cache.md#logging) が読み書き、削除した各キー |
-| `laravel::redis` | `debug` | 引数を除いた各 [Redis](redis.md) コマンド |
-| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging) が送信した各メール |
-| `laravel::view` | `debug` | レンダリングした各 [view](views.md)。`duration_ms` を含む |
-| `sqlx::query` | `debug` | 各 [database](database.md) ステートメント（1秒を超えると `warn` で記録） |
+| `laravel::request` | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms` |
+| `laravel::console` | `debug` | Each completed [console command](console.md), including `exit_code` and `duration_ms` |
+| `laravel::queue` | `debug` | Each processed [job](queues.md), including `outcome` and `duration_ms` |
+| `laravel::workflow` | `warn` | Each failed [workflow](workflows.md) step attempt that will be retried, including `run`, `step`, and `error` |
+| `laravel::http::client` | `debug` | Each completed [outgoing request](http-client.md), including `status` or `error` and `duration_ms` |
+| `laravel::cache` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
+| `laravel::redis` | `debug` | Each [Redis](redis.md) command, without its arguments |
+| `laravel::mail` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging) |
+| `laravel::view` | `debug` | Each rendered [view](views.md), including `duration_ms` |
+| `sqlx::query` | `debug` | Each [database](database.md) statement (statements slower than one second log at `warn`) |
+-->
+| ターゲット | レベル | 記録する内容 |
+| --- | --- | --- |
+| `laravel::request` | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト（`status`と`duration_ms`を含む） |
+| `laravel::console` | `debug` | 完了した各[console command](console.md)（`exit_code`と`duration_ms`を含む） |
+| `laravel::queue` | `debug` | 処理された各[job](queues.md)（`outcome`と`duration_ms`を含む） |
+| `laravel::workflow` | `warn` | 再試行される、失敗した各 [workflow](workflows.md) ステップの試行。`run`、`step`、`error` を含む |
+| `laravel::http::client` | `debug` | 完了した各[outgoing request](http-client.md)（`status`または`error`、および`duration_ms`を含む） |
+| `laravel::cache` | `debug` | [cache](cache.md#logging)が読み取り、書き込み、または削除する各キー |
+| `laravel::redis` | `debug` | 各[Redis](redis.md)コマンド（引数を除く） |
+| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging) によって送信された各メール |
+| `laravel::view` | `debug` | レンダリングされた各[view](views.md)（`duration_ms`を含む） |
+| `sqlx::query` | `debug` | 各 [database](database.md) ステートメント（実行に1秒を超える時間がかかるステートメントは `warn` でログに記録されます） |
 
 <!-- Request lines log at `info` only while `APP_ENV` is `local`, so you can watch requests in your terminal as you develop. In production, your hosting platform's access logs typically already record each request, so Laravel logs these lines at `debug` to avoid writing every request twice. If nothing in front of your application keeps access logs, you may turn the lines back on: -->
 リクエスト行は `APP_ENV` が `local` のときだけ `info` で記録され、開発中にターミナルで確認できます。本番ではホスティング基盤のアクセスログが通常すでに各リクエストを記録するため、Laravelは二重記録を避けるよう `debug` にします。アプリケーションの前段でアクセスログを保存していない場合は、これらの行を再び有効にできます。

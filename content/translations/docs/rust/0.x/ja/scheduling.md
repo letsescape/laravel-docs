@@ -105,15 +105,15 @@ fn schedule(schedule: &mut Schedule, config: &Config) {
 <!-- ### Scheduling commands and programs -->
 ### Scheduling commands and programs
 
-<!-- In addition to callbacks, you can schedule [console commands](console.md#writing-commands) and external programs. `command` runs one of your application's commands in a fresh process. Write the command line as you would in a terminal; the scheduler splits arguments using shell-style quoting without invoking a shell, so variables such as `$HOME` and globs such as `*` are passed literally: -->
-コールバックに加え、[console commands](console.md#writing-commands) や外部プログラムも予約できます。`command` は新しいプロセスでアプリケーションのコマンドを実行します。ターミナルと同じ形式で記述すると、スケジューラはシェルを起動せず、シェル形式の引用規則で引数を分割するため、`$HOME` のような変数や `*` のような glob は文字どおり渡されます。
+<!-- In addition to callbacks, you can schedule [console commands](console.md#writing-commands) and external programs. `command` runs one of your application's commands in a fresh process. Write the command line as you would in a terminal; the scheduler splits arguments using shell-style quoting without invoking a shell, so variables like `$HOME` and globs like `*` are passed literally: -->
+コールバックに加えて、[console commands](console.md#writing-commands)や外部プログラムをスケジュールできます。`command`は、アプリケーションのコマンドの1つを新しいプロセスで実行します。ターミナルで入力するのと同じようにコマンドラインを記述してください。スケジューラはシェルを起動せずに、シェル形式の引用符の規則に従って引数を分割するため、`$HOME`のような変数や`*`のようなグロブはそのまま渡されます。
 
 ```rust
 schedule.command("emails:send Taylor --force").daily_at("08:00");
 ```
 
-<!-- When an argument is computed at runtime, such as a value from configuration, append it with `args` so spaces, quotes, and `$` require no escaping. Use `exec` to schedule external executables with `args` as well: -->
-設定値など実行時に決まる引数は `args` で追加すると、空白、引用符、`$` をエスケープする必要がありません。外部実行ファイルの予約にも `exec` と `args` を使います。
+<!-- When an argument is computed at runtime (for example, a value from configuration), append it with `args` so spaces, quotes, and `$` require no escaping. Use `exec` to schedule external executables with `args` as well: -->
+引数が実行時に計算される場合（たとえば、設定から取得した値）は、`args`で追加すると、スペース、引用符、`$`をエスケープする必要がなくなります。外部の実行可能ファイルをスケジュールするには、`exec`を使用し、同様に`args`を指定します。
 
 ```rust
 use laravel::config::Config;
@@ -182,8 +182,12 @@ schedule
 <!-- Due tasks run concurrently, and `schedule:run` waits for all of them to finish before exiting. If a task fails, Laravel reports the error to your [error handler](errors.md#reporting-errors) and continues running the remaining tasks. The scheduler does not backfill missed minutes after downtime. -->
 実行予定のタスクは並行実行され、`schedule:run` はすべての完了を待って終了します。タスクが失敗すると Laravel は [error handler](errors.md#reporting-errors) に報告し、残りの実行を続けます。停止中に実行できなかった分は後から補いません。
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud) へのデプロイでは、cron エントリーを手動設定せずに Cloud がアプリケーションのスケジューラを自動管理・実行できます。
+> When deploying on [Laravel Cloud](https://laravel.com/cloud), Cloud can manage and run the scheduler for your application automatically without requiring a manual cron entry.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud)にデプロイする場合、Cloudは手動でcronエントリを追加することなく、アプリケーションのスケジューラを自動的に管理および実行できます。
 
 <a name="running-the-scheduler-locally"></a>
 <!-- ### Running the scheduler locally -->
@@ -214,23 +218,42 @@ laravel schedule:list
 <!-- By default, scheduled tasks run every minute, and all frequencies are evaluated in UTC. You can customize the schedule using any of these frequency methods: -->
 既定ではタスクは毎分実行され、すべての頻度は UTC で評価されます。以下の頻度メソッドでスケジュールを調整できます。
 
+<!--
+| Method | Schedule |
+| --- | --- |
+| `cron("*/5 8-17 * * MON-FRI")` | A custom five-field cron expression |
+| `every_second()`, `every_five_seconds()`, `every_thirty_seconds()`, and others | Several times within each minute, as [sub-minute tasks](#sub-minute-tasks) describes |
+| `every_minute()` | Every minute |
+| `every_two_minutes()`, `every_five_minutes()`, `every_fifteen_minutes()`, and others | Every few minutes |
+| `hourly()`, `hourly_at(17)` | Every hour, at minute zero or the given minute |
+| `every_two_hours()`, `every_six_hours()`, and others | Every few hours, counting from midnight |
+| `daily()`, `daily_at("13:00")` | Every day, at midnight or the given time |
+| `twice_daily(1, 13)`, `twice_daily_at(1, 13, 15)` | Every day at the two given hours, at minute zero or the given minute |
+| `weekly()`, `weekly_on(Weekday::Monday, "08:00")` | Sunday at midnight, or the given weekday and time |
+| `monthly()`, `monthly_on(4, "15:00")` | The first day at midnight, or the given day and time |
+| `days_of_month([1, 10, 20])` | The given days of the month, at midnight |
+| `twice_monthly(1, 16, "13:00")` | Two days of the month, at the given time |
+| `last_day_of_month("15:00")` | The month's last day, at the given time |
+| `quarterly()`, `quarterly_on(4, "14:00")` | The first day of January, April, July, and October at midnight, or the given day and time of those months |
+| `yearly()`, `yearly_on(6, 1, "17:00")` | January 1st at midnight, or the given month, day, and time |
+-->
 | メソッド | スケジュール |
 | --- | --- |
-| `cron("*/5 8-17 * * MON-FRI")` | 5 フィールドの独自 cron 式 |
-| `every_second()`、`every_five_seconds()`、`every_thirty_seconds()` など | [sub-minute tasks](#sub-minute-tasks) の説明どおり、1 分内に複数回 |
+| `cron("*/5 8-17 * * MON-FRI")` | カスタムの5フィールドcron式 |
+| `every_second()`、`every_five_seconds()`、`every_thirty_seconds()` など | [sub-minute tasks](#sub-minute-tasks) の説明に従って、毎分複数回 |
 | `every_minute()` | 毎分 |
-| `every_two_minutes()`、`every_five_minutes()`、`every_fifteen_minutes()` など | 数分ごと |
-| `hourly()`、`hourly_at(17)` | 毎時 0 分または指定した分 |
-| `every_two_hours()`、`every_six_hours()` など | 午前 0 時を起点に数時間ごと |
-| `daily()`、`daily_at("13:00")` | 毎日午前 0 時または指定時刻 |
-| `twice_daily(1, 13)`、`twice_daily_at(1, 13, 15)` | 毎日指定した 2 つの時の 0 分または指定した分 |
-| `weekly()`、`weekly_on(Weekday::Monday, "08:00")` | 日曜午前 0 時または指定した曜日と時刻 |
-| `monthly()`、`monthly_on(4, "15:00")` | 毎月 1 日午前 0 時または指定した日と時刻 |
-| `days_of_month([1, 10, 20])` | 毎月指定した日の午前 0 時 |
-| `twice_monthly(1, 16, "13:00")` | 毎月 2 つの日の指定時刻 |
-| `last_day_of_month("15:00")` | 毎月末日の指定時刻 |
-| `quarterly()`、`quarterly_on(4, "14:00")` | 1 月、4 月、7 月、10 月の 1 日午前 0 時、またはその月の指定した日と時刻 |
-| `yearly()`、`yearly_on(6, 1, "17:00")` | 1 月 1 日午前 0 時、または指定した月、日、時刻 |
+| `every_two_minutes()`、`every_five_minutes()`、`every_fifteen_minutes()`など | 数分ごと |
+| `hourly()`, `hourly_at(17)` | 毎時0分または指定した分 |
+| `every_two_hours()`、`every_six_hours()`、その他 | 午前0時を起点として数時間ごと |
+| `daily()`, `daily_at("13:00")` | 毎日、午前0時または指定した時刻 |
+| `twice_daily(1, 13)`, `twice_daily_at(1, 13, 15)` | 毎日、指定した2つの時刻の0分または指定した分に実行 |
+| `weekly()`, `weekly_on(Weekday::Monday, "08:00")` | 日曜日の午前0時、または指定された曜日と時刻 |
+| `monthly()`, `monthly_on(4, "15:00")` | 1日の午前0時、または指定された日時 |
+| `days_of_month([1, 10, 20])` | 毎月の指定日の午前0時 |
+| `twice_monthly(1, 16, "13:00")` | 毎月2日、指定した時刻に |
+| `last_day_of_month("15:00")` | 月の最終日の指定時刻 |
+| `quarterly()`, `quarterly_on(4, "14:00")` | 1月、4月、7月、10月の1日の午前0時、またはそれらの月の指定された日と時刻 |
+| `yearly()`, `yearly_on(6, 1, "17:00")` | 1月1日の午前0時、または指定された月、日、時刻 |
 
 <!-- You may narrow a frequency to certain days of the week with `weekdays`, `weekends`, or `mondays` through `sundays`. `days([Weekday::Sunday, Weekday::Wednesday])` picks specific weekdays, and `at("13:00")` sets the time of day. This task runs every Monday at 13:00: -->
 `weekdays`、`weekends`、または `mondays` から `sundays` のメソッドで曜日を絞れます。`days([Weekday::Sunday, Weekday::Wednesday])` は特定の曜日を選び、`at("13:00")` は時刻を設定します。次のタスクは毎週月曜の 13:00 に実行されます。
@@ -243,8 +266,8 @@ schedule.command("reports:generate").weekly().mondays().at("13:00");
 <!-- ### Additional constraints -->
 ### Additional constraints
 
-<!-- Use `between` to run a task only within a specific time window, or `unless_between` to skip it during that window. Both endpoints are inclusive, and windows may span midnight such as `23:00` to `04:00`: -->
-指定時間帯だけ実行するには `between`、その時間帯を除外するには `unless_between` を使います。両端の時刻を含み、`23:00` から `04:00` のように午前 0 時をまたぐ時間帯も指定できます。
+<!-- Use `between` to run a task only within a specific time window, or `unless_between` to skip it during that window. Both endpoints are inclusive, and windows may span midnight (for example, `23:00` to `04:00`): -->
+タスクを特定の時間帯内でのみ実行するには `between` を、その時間帯の実行をスキップするには `unless_between` を使用します。開始時刻と終了時刻はどちらも範囲に含まれ、時間帯は午前0時をまたぐこともできます（例：`23:00` から `04:00` まで）。
 
 ```rust
 schedule.command("emails:send").hourly().between("08:00", "17:00");
@@ -277,8 +300,8 @@ schedule
 <!-- ### Timezones -->
 ### Timezones
 
-<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions, such as sending a report at 8:00 AM Chicago time all year, schedule both candidate UTC hours and check the local hour in a `when` predicate: -->
-スケジューラはすべての時刻を UTC で評価します。年間を通してシカゴの午前 8 時にレポートを送るなど、夏時間の切り替えにも現地時刻を維持する場合は、候補となる 2 つの UTC 時刻を予約し、`when` 述語で現地時刻を確認します。
+<!-- The scheduler evaluates all times in UTC. If a task must follow a local timezone across daylight saving transitions (for instance, sending a report at 8:00 AM Chicago time all year), schedule both candidate UTC hours and check the local hour in a `when` predicate: -->
+スケジューラはすべての時刻を UTC で評価します。夏時間の切り替えをまたいでタスクを現地のタイムゾーンに従わせる必要がある場合（たとえば、年間を通してシカゴ時間の午前 8:00 にレポートを送信する場合）は、候補となる両方の UTC 時刻をスケジュールし、`when` 述語で現地の時刻を確認します。
 
 ```rust
 schedule
@@ -300,11 +323,11 @@ schedule
 schedule.command("emails:send").every_minute().without_overlapping();
 ```
 
-<!-- `without_overlapping` is especially useful for tasks whose duration varies unpredictably. It acquires a lock in your [cache](cache.md) store while the task runs. Because each `schedule:run` invocation runs in a separate process, configure a shared cache store such as `database` or `redis`; the default `memory` store is local to a single process and cannot coordinate across invocations. -->
-`without_overlapping` は所要時間が予測できないタスクに特に便利です。実行中は [cache](cache.md) ストアにロックを取得します。`schedule:run` は呼び出しごとに別プロセスで動くため、`database` や `redis` などの共有キャッシュストアを設定してください。既定の `memory` ストアは単一プロセス内に限定され、呼び出し間の調整には使えません。
+<!-- `without_overlapping` is especially useful for tasks whose duration varies unpredictably. It acquires a lock in your [cache](cache.md) store while the task runs. Because each `schedule:run` invocation runs in a separate process, configure a shared cache store like `database` or `redis`; the default `memory` store is local to a single process and cannot coordinate across invocations. -->
+`without_overlapping` は、実行時間が予測できない形で変動するタスクに特に便利です。タスクの実行中は [cache](cache.md) ストアでロックを取得します。`schedule:run` の各呼び出しは別々のプロセスで実行されるため、`database` や `redis` などの共有キャッシュストアを設定してください。デフォルトの `memory` ストアは単一プロセス内でのみ有効であり、呼び出し間の調整はできません。
 
 <!-- If your default cache store is not shared, call `use_cache` to select a shared store for all scheduled tasks. The `database` store requires its [lock table](cache.md#the-database-store): -->
-既定のキャッシュストアが共有されていなければ、`use_cache` で全予約タスク用の共有ストアを選択します。`database` ストアには [lock table](cache.md#the-database-store) が必要です。
+デフォルトのキャッシュストアが共有されていない場合は、`use_cache` を呼び出して、すべてのスケジュール済みタスクに使用する共有ストアを選択してください。`database` ストアには、その [lock table](cache.md#the-database-store) が必要です。
 
 ```rust
 #[schedule::tasks]
@@ -419,8 +442,8 @@ schedule.command("orders:sync").every_second();
 ./your-app schedule:interrupt
 ```
 
-<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new build. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares, such as `database` or `redis`, rather than `memory`. -->
-全サーバーの実行中の各 `schedule:run` は、1 秒以内にシグナルを認識します。繰り返しの追加を止め、実行中タスクの完了を待って終了します。次の分の `schedule:run` は新ビルドを使います。シグナルは [overlap locks](#preventing-overlap) と同じキャッシュストアを経由するため、`memory` ではなく `database` や `redis` のように全プロセスで共有するストアが必要です。
+<!-- Each `schedule:run` in progress, on every server, notices the signal within a second. It starts no more repeats, waits for the tasks already running to finish, and exits. The next minute's `schedule:run` uses your new build. The signal travels through the same cache store as the scheduler's [overlap locks](#preventing-overlap), so that store must be one every process shares (like `database` or `redis`) rather than `memory`. -->
+すべてのサーバーで実行中の各 `schedule:run` は、1秒以内にシグナルを検知します。それ以降の繰り返し実行を開始せず、すでに実行中のタスクが完了するのを待ってから終了します。次の分の `schedule:run` は新しいビルドを使用します。シグナルはスケジューラの [overlap locks](#preventing-overlap) と同じキャッシュストアを介して伝達されるため、そのストアは `memory` ではなく、すべてのプロセスが共有するもの（`database` や `redis` など）である必要があります。
 
 <a name="output-and-hooks"></a>
 <!-- ## Task output -->
@@ -500,12 +523,20 @@ schedule
 <!-- The scheduler dispatches [events](events.md) in `laravel::schedule::events` throughout each task's lifecycle. Listening for `ScheduledTaskFailed` lets you centralize alerting for all scheduled task failures: -->
 スケジューラはタスクのライフサイクルを通して `laravel::schedule::events` の [events](events.md) を送出します。`ScheduledTaskFailed` を監視すれば、すべての予約タスクの失敗通知を一元化できます。
 
-| イベント | 送出されるタイミング |
+<!--
+| Event | Dispatched when |
 | --- | --- |
-| `ScheduledTaskStarting` | タスクの開始時。 |
-| `ScheduledTaskFinished` | 結果にかかわらずタスクとフックが終了したとき。 |
-| `ScheduledTaskSkipped` | `when` や `skip` の述語、別のランナー、重複防止ロックにより予定タスクを省略したとき。 |
-| `ScheduledTaskFailed` | タスク、述語、ロック、フックが失敗したとき。 |
+| `ScheduledTaskStarting` | A task starts. |
+| `ScheduledTaskFinished` | A task and its hooks finish, regardless of outcome. |
+| `ScheduledTaskSkipped` | A due task is skipped due to a `when` or `skip` predicate, another runner, or an overlap lock. |
+| `ScheduledTaskFailed` | A task, predicate, lock, or hook fails. |
+-->
+| イベント | ディスパッチされるタイミング |
+| --- | --- |
+| `ScheduledTaskStarting` | タスクが開始されたとき。 |
+| `ScheduledTaskFinished` | 結果にかかわらず、タスクとそのフックが終了したとき。 |
+| `ScheduledTaskSkipped` | 実行時刻を迎えたタスクが、`when` または `skip` の述語、別のランナー、または重複実行防止ロックによってスキップされたとき。 |
+| `ScheduledTaskFailed` | タスク、述語、ロック、またはフックが失敗したとき。 |
 
 <!-- Define a [listener](events.md#defining-listeners) in `src/listeners/` to monitor task execution or alert on failures: -->
 タスクの監視や失敗通知には、`src/listeners/` に [listener](events.md#defining-listeners) を定義します。
@@ -528,8 +559,8 @@ pub async fn log_failed_task(event: Event<ScheduledTaskFailed>) {
 <!-- ## Scheduling from packages -->
 ## Scheduling from packages
 
-<!-- Packages can register their own scheduled tasks, such as a nightly cleanup or morning report, inside their [service provider's](packages.md#service-providers) `register` method: -->
-パッケージは [service provider's](packages.md#service-providers) `register` メソッド内で、夜間のクリーンアップや朝のレポートなど独自のタスクを予約できます。
+<!-- Packages can register their own scheduled tasks (like a nightly cleanup or morning report) inside their [service provider's](packages.md#service-providers) `register` method: -->
+パッケージは、独自のスケジュールされたタスク（夜間のクリーンアップや朝のレポートなど）を [service provider's](packages.md#service-providers) の `register` メソッド内で登録できます。
 
 ```rust
 use laravel::container::Registrar;
@@ -605,5 +636,5 @@ app.command("emails:send Taylor --force").await.assert_successful();
 app.job(SendWeeklyDigest).await.assert_succeeded();
 ```
 
-<!-- If your task's work depends on the date, such as a report that covers the previous month, [travel](testing.md#time-travel) to that date before you call the function, command, or job. To check when each task runs, run [`schedule:list`](#listing-tasks), which shows every task's next run time. -->
-前月のレポートなど処理が日付に依存する場合は、関数、コマンド、ジョブを呼ぶ前にその日付へ [travel](testing.md#time-travel) してください。実行時刻は、全タスクの次回実行時刻を表示する [`schedule:list`](#listing-tasks) で確認できます。
+<!-- If your task's work depends on the date (for example, a report covering the previous month), [travel](testing.md#time-travel) to that date before you call the function, command, or job. To check when each task runs, run [`schedule:list`](#listing-tasks), which shows every task's next run time. -->
+タスクの処理が日付に依存する場合（たとえば、前月を対象とするレポート）、関数、コマンド、またはジョブを呼び出す前に、その日付に [travel](testing.md#time-travel) してください。各タスクがいつ実行されるかを確認するには、[`schedule:list`](#listing-tasks) を実行してください。すべてのタスクの次回実行時刻が表示されます。

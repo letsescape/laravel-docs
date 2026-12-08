@@ -29,7 +29,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-Most applications email their users, such as a confirmation when an order ships or a link that resets a forgotten password. With the `mail` package, you represent each kind of email as a mailable, a type whose `Build` method returns the message to send with an email [view](views.md) as its body. You then deliver it through Resend, Amazon SES, or a [transport you write yourself](#writing-a-transport).
+Most applications email their users: order shipping confirmations, password reset links, and similar notifications. With the `mail` package, you represent each kind of email as a mailable, a type whose `Build` method returns the message to send with an email [view](views.md) as its body. You then deliver it through Resend, Amazon SES, or a [transport you write yourself](#writing-a-transport).
 
 <a name="configuration"></a>
 ## Configuration
@@ -46,7 +46,7 @@ The mail configuration names the default mailer, the sender, and the mailers the
 <a name="mailers"></a>
 ### Mailers
 
-A mailer is a named way to send email, such as through Resend or Amazon SES. `MAIL_MAILER` chooses the mailer that every email goes through unless the code that sends it names another. Laravel includes these mailers:
+A mailer is a named way to send email, like Resend or Amazon SES. `MAIL_MAILER` chooses the mailer that every email goes through unless the code that sends it names another. Laravel includes these mailers:
 
 | Mailer | Description |
 | --- | --- |
@@ -115,7 +115,7 @@ AWS_DEFAULT_REGION=us-east-1
 SES_CONFIGURATION_SET=transactional
 ```
 
-The `ses` mailer reads `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it finds credentials as an [S3 disk](filesystem.md#aws-credentials) does, such as the profile that `AWS_PROFILE` names, or a server's IAM role on an EC2 instance, an ECS task, or an EKS pod. SES sends only from addresses and domains that you've verified with it.
+The `ses` mailer reads `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`. Without them, it finds credentials as an [S3 disk](filesystem.md#aws-credentials) does, including the profile that `AWS_PROFILE` names, or a server's IAM role on an EC2 instance, an ECS task, or an EKS pod. SES sends only from addresses and domains that you've verified with it.
 
 <a name="failing-over"></a>
 ### Failing over
@@ -138,7 +138,7 @@ func configure(cfg *config.Config, env *config.Env) {
 <a name="defining-your-own-mailers"></a>
 ### Defining your own mailers
 
-When you need another mailer beyond the defaults, such as a second Resend account for marketing email, register it in your options' `Register` function in `bootstrap/app.go`, under the name you'll send through. Reading credentials from `app.Env()` respects `.env.testing` and `laraveltest.Env` in tests:
+When you need another mailer beyond the defaults, like a second Resend account for marketing email, register it in your options' `Register` function in `bootstrap/app.go`, under the name you'll send through. Reading credentials from `app.Env()` respects `.env.testing` and `laraveltest.Env` in tests:
 
 ```go
 // bootstrap/app.go
@@ -156,7 +156,7 @@ func Options() laravel.Options {
 }
 ```
 
-You may then send through the mailer by name, as in `mail.Use("marketing").To(user).Queue(r, mails.Changelog{})`. To add a mailer for a provider that Laravel doesn't include, [write a transport](#writing-a-transport) of your own.
+You may then send through the mailer by name: `mail.Use("marketing").To(user).Queue(r, mails.Changelog{})`. To add a mailer for a provider that Laravel doesn't include, [write a transport](#writing-a-transport) of your own.
 
 <a name="writing-mailables"></a>
 ## Writing mailables
@@ -188,13 +188,13 @@ func (m OrderShipped) Build() mail.Message {
 }
 ```
 
-`View` names the email's view, so `mails.order-shipped` renders `resources/views/mails/order-shipped.html`. `Data` is what the view displays. Passing the mailable itself lets the view read each field by its name, as in `{{.Order.ID}}`.
+`View` names the email's view, so `mails.order-shipped` renders `resources/views/mails/order-shipped.html`. `Data` is what the view displays. Passing the mailable itself lets the view read each field by its name, like `{{.Order.ID}}`.
 
 Laravel renders that view as the email's HTML body, and automatically generates a matching [plain text version](#plain-text-versions) from it, so mail clients and spam filters receive both formats without you maintaining two templates.
 
 The code that sends the email fills in the mailable's fields, and Laravel calls `Build` when that code calls `Send` or `Queue`. `Build` takes no `ctx`, so build URLs in the view instead, where `route` and `url` work as in your other views.
 
-A mailable may also name its own recipients and attachments in its message, such as an invoice email that always goes to the user it's about. `To`, `CC`, `BCC`, and `ReplyTo` take [addresses](#recipients), and `Attachments` takes [attachments](#attachments):
+A mailable may also name its own recipients and attachments in its message, for example an invoice email that always goes to the user it's about. `To`, `CC`, `BCC`, and `ReplyTo` take [addresses](#recipients), and `Attachments` takes [attachments](#attachments):
 
 ```go
 type InvoicePaid struct {
@@ -230,15 +230,15 @@ func (m InvoicePaid) Build() mail.Message {
 | `View` | The name of the view that renders the HTML body, and a text body generated from the same view. |
 | `Data` | What `View` and `TextView` display. |
 | `TextView` | The name of a [`.txt` view](#plain-text-versions) that renders the text body, instead of the generated one. |
-| `HTML` | An HTML body you built yourself, such as with a Markdown renderer, for an email without a `View`. |
+| `HTML` | An HTML body you built yourself (for example, with a Markdown renderer) for an email without a `View`. |
 | `Text` | The plain text body, instead of the generated one. With `Text` and no `View`, the email has only a text body. |
 | `Attachments` | [Files to attach](#attachments). |
 | `Inline` | [Inline images](#inline-images), by content ID. |
-| `Headers` | Custom headers, such as `List-Unsubscribe`. |
+| `Headers` | Custom headers, like `List-Unsubscribe`. |
 | `Tags` | Names and values that the provider stores with the email, for filtering and webhooks. |
-| `Options` | Options for one provider, such as a [Resend template](#transport-options). |
+| `Options` | Options for one provider, like a [Resend template](#transport-options). |
 
-Because `mail.Message` is a mailable too, you may send quick one-off emails without defining a type, such as a note to your operations team when a nightly import finishes:
+Because `mail.Message` is a mailable too, you may send quick one-off emails without defining a type, for example a note to your operations team when a nightly import finishes:
 
 ```go
 err := mail.To(mail.Addr("ops@example.com")).Send(ctx, mail.Message{
@@ -317,12 +317,12 @@ Laravel's built-in mail components give your emails a clean, modern design that 
 | Block | Holds | Default |
 | --- | --- | --- |
 | `content` | The email's body | Empty |
-| `subcopy` | Fine print, such as the button's URL | Empty |
+| `subcopy` | Fine print, like the button's URL | Empty |
 | `header` | The header row | `{{template "mail::header"}}` |
 | `footer` | The footer | `© {{config.App.Name}}. All rights reserved.` |
 | `head` | Extra tags in `<head>` | Empty |
 
-The layout reads your application's name, URL, and logo with `config`, as in `{{config.App.Name}}`, and your own mail views may do the same.
+The layout reads your application's name, URL, and logo with `config` (for example, `{{config.App.Name}}`), and your own mail views may do the same.
 
 <a name="plain-text-versions"></a>
 ### Plain text versions
@@ -347,9 +347,9 @@ Track your order: https://acme.test/orders/42
 © Acme. All rights reserved.
 ```
 
-During the second render, `isText` is true, so your own views may leave out markup that has no place in text, as in `{{if not isText}}<img src="https://acme.test/images/hero.png" alt="">{{end}}`.
+During the second render, `isText` is true, so your own views may leave out markup that has no place in text, like `{{if not isText}}<img src="https://acme.test/images/hero.png" alt="">{{end}}`.
 
-If you'd rather write the text body yourself, add a `.txt` view with the same name, such as `resources/views/mails/order-shipped.txt`, and set the message's `TextView` to `mails.order-shipped`. `text/template` renders the file and escapes nothing, so `&` and `<` show as they are:
+If you'd rather write the text body yourself, add a `.txt` view with the same name (for example, `resources/views/mails/order-shipped.txt`) and set the message's `TextView` to `mails.order-shipped`. `text/template` renders the file and escapes nothing, so `&` and `<` show as they are:
 
 ```text
 Your order #{{.Order.ID}} shipped, and arrives {{.Order.ETA}}.
@@ -398,7 +398,7 @@ To change a block for a single email, define it in that email's view instead. Th
 <a name="customizing-the-components"></a>
 ### Customizing the components
 
-To change the components or the layout itself, copy Laravel's view into `resources/views/vendor/mail/` and edit your copy. The `vendor:publish` command copies one component, such as the button:
+To change the components or the layout itself, copy Laravel's view into `resources/views/vendor/mail/` and edit your copy. The `vendor:publish` command copies one component, like the button:
 
 ```shell
 laravel vendor:publish mail button
@@ -411,7 +411,7 @@ Run the command without a component's name to copy every component and the layou
 | `mail::button` | `resources/views/vendor/mail/button.html` |
 | `mail::layout` | `resources/views/vendor/mail/layout.html` |
 
-Each component's view has an `{{if isText}}` branch, which writes the component's markup for the text render, such as the button's label and URL. Keep that branch when you change the component's HTML.
+Each component's view has an `{{if isText}}` branch, which writes the component's markup for the text render (for example, the button's label and URL). Keep that branch when you change the component's HTML.
 
 <a name="outlook"></a>
 > [!NOTE]
@@ -508,7 +508,7 @@ err := mail.Queue(r, mails.InvoicePaid{User: user, Number: 42, PDF: pdf})
 <a name="recipients"></a>
 ### Recipients
 
-`To`, `CC`, and `BCC` take any number of values that have a `MailAddress` method, such as a `mail.Address`. Give your `User` model this method in `models/user.go` so you may pass a user directly:
+`To`, `CC`, and `BCC` take any number of values that have a `MailAddress` method, including `mail.Address`. Give your `User` model this method in `models/user.go` so you may pass a user directly:
 
 ```go
 // models/user.go
@@ -517,7 +517,7 @@ func (u User) MailAddress() mail.Address {
 }
 ```
 
-Give any other model that receives email a `MailAddress` method of its own, such as a team that receives its invoices at a billing address. For literal email addresses, use `mail.Addr(email, name...)`, which builds a `mail.Address`. Each call adds recipients and returns a new mailer, so you may chain the calls, and keep a mailer to send several emails to the same people:
+Give any other model that receives email a `MailAddress` method of its own, for example a team that receives its invoices at a billing address. For literal email addresses, use `mail.Addr(email, name...)`, which builds a `mail.Address`. Each call adds recipients and returns a new mailer, so you may chain the calls, and keep a mailer to send several emails to the same people:
 
 ```go
 mail.To(user)
@@ -639,14 +639,14 @@ A file may come from memory, from your application's own files, from a storage d
 
 | Function | Attaches |
 | --- | --- |
-| `AttachData(data, name)` | Bytes you already have in memory, such as a PDF your application generated. |
+| `AttachData(data, name)` | Bytes you already have in memory, like a PDF your application generated. |
 | `AttachUpload(upload, name)` | A file that the visitor [uploaded](requests.md#files) with the current request. |
 | `AttachFile(path)` | A file shipped with your application. A relative path is relative to your application's base path. |
-| `AttachDisk(disk, name)` | A file on one of your application's [storage disks](filesystem.md), such as S3, by the disk's name. |
-| `AttachFS(fsys, name)` | A file in any `fs.FS`, such as files you embed. |
+| `AttachDisk(disk, name)` | A file on one of your application's [storage disks](filesystem.md) (like S3) by the disk's name. |
+| `AttachFS(fsys, name)` | A file in any `fs.FS`, including embedded files. |
 | `AttachURL(url)` | A file at an HTTPS URL. Resend fetches it itself, and other transports download it. |
 
-An email's attachments may total up to 25 MiB. You may chain `As` and `WithMime` on any attachment to set the file name and content type that the recipient sees. By default, the name is the last part of the path or URL, and the content type follows the name's extension, such as `application/pdf` for `Contract.pdf`:
+An email's attachments may total up to 25 MiB. You may chain `As` and `WithMime` on any attachment to set the file name and content type that the recipient sees. By default, the name is the last part of the path or URL, and the content type follows the name's extension, like `application/pdf` for `Contract.pdf`:
 
 ```go
 mail.AttachURL("https://acme.test/guides/onboarding").
@@ -683,7 +683,7 @@ func StoreContract(r *web.Request) *web.Response {
 }
 ```
 
-The visitor's browser names the file, so give the attachment a name of your own, such as `Contract.pdf`, or pass `contract.Name` to keep the visitor's. The job holds the whole file until a worker sends the email, so for a large file, [store the upload](requests.md#keeping-uploaded-files) on a disk your workers can reach and attach it with `AttachDisk` instead. Make sure the file stays on the disk until the email and any retries are sent, and clean up old attachments with a storage lifecycle rule or a [scheduled task](scheduling.md).
+The visitor's browser names the file, so give the attachment a name of your own (like `Contract.pdf`) or pass `contract.Name` to keep the visitor's. The job holds the whole file until a worker sends the email, so for a large file, [store the upload](requests.md#keeping-uploaded-files) on a disk your workers can reach and attach it with `AttachDisk` instead. Make sure the file stays on the disk until the email and any retries are sent, and clean up old attachments with a storage lifecycle rule or a [scheduled task](scheduling.md).
 
 <a name="inline-images"></a>
 ### Inline images
@@ -778,7 +778,7 @@ MAIL_MAILER=postmark
 POSTMARK_TOKEN=pm_123
 ```
 
-Registering a mailer with the name of one of Laravel's built-in mailers, such as `ses`, replaces Laravel's mailer. If you're shipping a reusable transport in a [package](packages.md), add the mailer from the package's `Register` method with `app.Mailer("postmark", transport)` instead. An application's own mailer with the same name wins.
+Registering a mailer with the name of one of Laravel's built-in mailers, like `ses`, replaces Laravel's mailer. If you're shipping a reusable transport in a [package](packages.md), add the mailer from the package's `Register` method with `app.Mailer("postmark", transport)` instead. An application's own mailer with the same name wins.
 
 A custom transport may also define provider-specific options, like Resend's templates and topics. An option is a type whose `TransportOption` method returns the option's name. A queued email holds its options as JSON, so the option's type must encode to JSON:
 

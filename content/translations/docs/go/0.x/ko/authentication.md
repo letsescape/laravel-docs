@@ -40,8 +40,8 @@ Laravel은 비밀번호 확인, [session](session.md)과 "자동 로그인" 쿠�
 <!-- ## Setting up -->
 ## Setting up
 
-<!-- New applications include a `User` model, a migration for the `users` table, and the session middleware in `bootstrap/app.go`, while leaving the login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them, such as logging users in by username instead of email. -->
-새 애플리케이션에는 `User` 모델, `users` 테이블 마이그레이션, `bootstrap/app.go`의 세션 미들웨어가 포함됩니다. 로그인, 가입, 로그아웃 라우트는 애플리케이션에서 구현합니다. 다음 절은 각 요소를 설명하므로, 이메일 대신 사용자 이름으로 로그인하게 하는 등의 변경에 참고하세요.
+<!-- New applications include a `User` model, a migration for the `users` table, and the session middleware in `bootstrap/app.go`, while leaving the login, registration, and logout routes up to your application. The sections below walk through each piece so you can customize them (for example, logging users in by username instead of email). -->
+새 애플리케이션에는 `User` 모델, `users` 테이블용 마이그레이션, `bootstrap/app.go`의 세션 미들웨어가 포함되며, 로그인, 회원 가입, 로그아웃 라우트는 애플리케이션에서 직접 구현하도록 남겨 둡니다. 아래 섹션에서는 각 구성 요소를 살펴보며 사용자 지정하는 방법을 설명합니다(예: 이메일 대신 사용자 이름으로 로그인하기).
 
 <a name="your-user-type"></a>
 <!-- ### Your user type -->
@@ -116,25 +116,25 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- The type parameter names your user type. Without other settings, `auth.Session` finds users in that model's table, and users log in with their email address. To log them in by another column, such as a username, set `Username`: -->
-타입 파라미터는 사용자 타입을 지정합니다. 추가 설정이 없으면 `auth.Session`은 해당 모델의 테이블에서 사용자를 찾고 이메일 주소로 로그인합니다. 사용자 이름 같은 다른 컬럼으로 로그인하려면 `Username`을 설정하세요.
+<!-- The type parameter names your user type. Without other settings, `auth.Session` finds users in that model's table, and users log in with their email address. To log them in by another column, like a username, set `Username`: -->
+타입 매개변수는 사용자 타입을 지정합니다. 별도의 설정이 없으면 `auth.Session`는 해당 모델의 테이블에서 사용자를 찾고, 사용자는 이메일 주소로 로그인합니다. 사용자 이름과 같은 다른 열로 로그인하게 하려면 `Username`을 설정하세요:
 
 ```go
 m.Web.Append(auth.Session[models.User]{Username: "username"})
 ```
 
-<!-- If you need to keep specific accounts out of your application, such as suspended users, you may [find users yourself](#finding-users-yourself) or check their account status during [login](#handling-a-failed-login-yourself). -->
-정지된 사용자 등 특정 계정의 접근을 막아야 한다면 [find users yourself](#finding-users-yourself)를 사용하거나 [login](#handling-a-failed-login-yourself) 중에 계정 상태를 확인할 수 있습니다.
+<!-- If you need to keep specific accounts (like suspended users) out of your application, you may [find users yourself](#finding-users-yourself) or check their account status during [login](#handling-a-failed-login-yourself). -->
+특정 계정(예: 정지된 사용자)이 애플리케이션에 접근하지 못하도록 해야 한다면, [find users yourself](#finding-users-yourself)하거나 [login](#handling-a-failed-login-yourself) 중에 계정 상태를 확인할 수 있습니다.
 
 <!-- An application has one `auth.Session` middleware, for one user type. For roles such as administrators, store the role on your `User` model and check it in an [ability](authorization.md). -->
-애플리케이션에는 하나의 사용자 타입을 위한 `auth.Session` 미들웨어 하나가 있습니다. 관리자 같은 역할은 `User` 모델에 저장하고 [ability](authorization.md)에서 확인하세요.
+애플리케이션에는 하나의 사용자 타입을 위한 `auth.Session` 미들웨어가 하나 있습니다. 관리자와 같은 역할은 `User` 모델에 저장하고 [ability](authorization.md)에서 확인하세요.
 
 <a name="finding-users-yourself"></a>
 <!-- ### Finding users yourself -->
 ### Finding users yourself
 
-<!-- Laravel finds the user who logs in, loads the logged-in user on each request, and stores new passwords with `auth.ModelUsers`, which reads and writes your user model's table. If you need to customize those queries, such as to keep suspended accounts from logging in, write a type that embeds `auth.ModelUsers` and replaces the methods you need. For example, if your `users` table has a nullable `suspended_at` column, this type in `models/users.go` excludes suspended accounts: -->
-Laravel은 사용자 모델의 테이블을 읽고 쓰는 `auth.ModelUsers`를 통해 로그인할 사용자를 찾고, 요청마다 로그인한 사용자를 불러오며, 새 비밀번호를 저장합니다. 정지된 계정의 로그인을 차단하는 등 쿼리를 변경해야 한다면 `auth.ModelUsers`를 임베드하고 필요한 메서드를 재정의하는 타입을 작성하세요. 예를 들어 `users` 테이블에 널을 허용하는 `suspended_at` 컬럼이 있다면 `models/users.go`의 다음 타입은 정지된 계정을 제외합니다.
+<!-- Laravel finds the user who logs in, loads the logged-in user on each request, and stores new passwords with `auth.ModelUsers`, which reads and writes your user model's table. If you need to customize those queries, write a type that embeds `auth.ModelUsers` and replaces the methods you need. For example, if your `users` table has a nullable `suspended_at` column, this type in `models/users.go` excludes suspended accounts: -->
+Laravel은 사용자 모델의 테이블을 읽고 쓰는 `auth.ModelUsers`를 사용하여 로그인하는 사용자를 찾고, 각 요청에서 로그인한 사용자를 불러오며, 새 비밀번호를 저장합니다. 이러한 쿼리를 사용자 지정해야 한다면, `auth.ModelUsers`를 임베딩하고 필요한 메서드를 대체하는 타입을 작성하세요. 예를 들어, `users` 테이블에 null을 허용하는 `suspended_at` 열이 있다면, `models/users.go`에 있는 다음 타입은 정지된 계정을 제외합니다:
 
 ```go
 package models
@@ -180,11 +180,20 @@ Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 <!-- Laravel needs to know which routes serve a few core authentication pages, so it can redirect guests to your login form and build password reset and email verification links. Laravel finds each of these pages by its [route name](routing.md#named-routes), so give the routes your application has these names: -->
 Laravel은 게스트를 로그인 폼으로 리다이렉트하고 비밀번호 재설정 및 이메일 인증 링크를 만들기 위해 핵심 인증 페이지를 제공하는 라우트를 알아야 합니다. 각 페이지를 [route name](routing.md#named-routes)으로 찾으므로, 애플리케이션에 있는 라우트에 다음 이름을 지정하세요.
 
-| 라우트 이름 | 페이지 | 사용자를 보내는 곳 |
+<!--
+| Route name | Page | Who sends users there |
 | --- | --- | --- |
-| `login` | 로그인 페이지 | 게스트에 대한 [`Authenticate`](#redirecting-guests) |
-| `dashboard`, 없으면 `home` | 로그인한 사용자의 홈 | 로그인한 사용자에 대한 [`RedirectIfAuthenticated`](#pages-for-guests-only) |
-| `password.reset` | 새 비밀번호를 설정하는 폼 | [password reset emails](passwords.md#sending-reset-links)의 링크 |
+| `login` | The login page | [`Authenticate`](#redirecting-guests), for guests |
+| `dashboard`, or else `home` | The logged-in user's home | [`RedirectIfAuthenticated`](#pages-for-guests-only), for logged-in users |
+| `password.reset` | The form that sets a new password | The link in [password reset emails](passwords.md#sending-reset-links) |
+| `verification.notice` | The page that asks the user to verify their email | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
+| `verification.verify` | The handler that verifies the email | The link in [verification emails](verification.md#sending-verification-links) |
+-->
+| 라우트 이름 | 페이지 | 사용자를 해당 페이지로 보내는 주체 |
+| --- | --- | --- |
+| `login` | 로그인 페이지 | [`Authenticate`](#redirecting-guests), 비로그인 사용자 대상 |
+| `dashboard`, 또는 없으면 `home` | 로그인한 사용자의 홈 | 로그인한 사용자의 경우 [`RedirectIfAuthenticated`](#pages-for-guests-only) |
+| `password.reset` | 새 비밀번호를 설정하는 양식 | [password reset emails](passwords.md#sending-reset-links)의 링크 |
 | `verification.notice` | 사용자에게 이메일 인증을 요청하는 페이지 | [`RequireVerifiedEmail`](verification.md#requiring-a-verified-email) |
 | `verification.verify` | 이메일을 인증하는 핸들러 | [verification emails](verification.md#sending-verification-links)의 링크 |
 
@@ -329,8 +338,8 @@ if err := auth.Attempt(r, form.Email, form.Password, form.Remember); err != nil 
 <!-- ### Logging in a user you already have -->
 ### Logging in a user you already have
 
-<!-- To log in a user without checking a password, such as immediately after registration, pass them to `auth.Login`. The last argument says whether to remember them: -->
-가입 직후처럼 비밀번호를 확인하지 않고 로그인하려면 사용자를 `auth.Login`에 전달하세요. 마지막 인수는 자동 로그인 여부를 지정합니다.
+<!-- To log in a user without checking a password (for example, right after registration), pass them to `auth.Login`. The last argument says whether to remember them: -->
+비밀번호를 확인하지 않고 사용자를 로그인시키려면(예: 가입 직후) 해당 사용자를 `auth.Login`에 전달하세요. 마지막 인수는 사용자의 로그인 상태를 유지할지 여부를 지정합니다:
 
 ```go
 package registrations
@@ -510,13 +519,13 @@ if id := auth.ID(r); id != "" {
 ```
 
 <!-- Both take the context too, so they work in [middleware](middleware.md) and in the code your handlers call. -->
-둘 다 컨텍스트를 받으므로 [middleware](middleware.md)와 핸들러가 호출하는 코드에서도 동작합니다.
+둘 다 컨텍스트도 받으므로 [middleware](middleware.md)와 핸들러가 호출하는 코드에서도 작동합니다.
 
-<!-- Your pages' layout usually shows the user too, such as in a navigation bar. You may share the logged-in user with every Inertia page from the `share` function in `bootstrap/app.go`, as the `auth.user` prop, so each handler doesn't pass it in. To learn more, check out the Inertia guide's section on [shared data](inertia.md#shared-data). In a [view](templates.md), the `user` function returns the logged-in user, as the templates guide's section on [users and abilities](templates.md#users-and-abilities) describes. -->
-페이지 레이아웃도 보통 탐색 바 등에 사용자를 표시합니다. 각 핸들러에서 전달하지 않도록 `bootstrap/app.go`의 `share` 함수에서 로그인한 사용자를 `auth.user` prop으로 모든 Inertia 페이지에 공유할 수 있습니다. 자세한 내용은 Inertia 가이드의 [shared data](inertia.md#shared-data)를 확인하세요. [view](templates.md)에서는 템플릿 가이드의 [users and abilities](templates.md#users-and-abilities)에 설명된 대로 `user` 함수가 로그인한 사용자를 반환합니다.
+<!-- Your pages' layout usually shows the user too, like in a navigation bar. You may share the logged-in user with every Inertia page from the `share` function in `bootstrap/app.go`, as the `auth.user` prop, so each handler doesn't pass it in. To learn more, check out the Inertia guide's section on [shared data](inertia.md#shared-data). In a [view](templates.md), the `user` function returns the logged-in user, as the templates guide's section on [users and abilities](templates.md#users-and-abilities) describes. -->
+페이지 레이아웃에서도 보통 탐색 모음 등에 사용자를 표시합니다. `bootstrap/app.go`의 `share` 함수에서 로그인한 사용자를 `auth.user` prop으로 모든 Inertia 페이지에 공유하면 각 핸들러에서 전달할 필요가 없습니다. 자세한 내용은 Inertia 가이드의 [shared data](inertia.md#shared-data) 섹션을 참고하세요. [view](templates.md)에서는 템플릿 가이드의 [users and abilities](templates.md#users-and-abilities) 섹션에 설명된 대로 `user` 함수가 로그인한 사용자를 반환합니다.
 
-<!-- A [queued job](queues.md), a command, and a scheduled task have no logged-in user, so `auth.User` panics there. Give a job the user it acts for in a [model field](queues.md#models-in-jobs) instead. If the job runs code that reads the logged-in user from its context, such as a listener that records who published a post, log the user in with `auth.WithUser`. It returns a copy of the context in which the user is logged in, so `auth.User`, `auth.Check`, and `auth.Authorize` work as they do in a request: -->
-[queued job](queues.md), 명령어, 예약 태스크에는 로그인한 사용자가 없으므로 `auth.User`가 패닉을 발생시킵니다. 대신 잡이 대신 동작할 사용자를 [model field](queues.md#models-in-jobs)로 전달하세요. 게시물을 게시한 사용자를 기록하는 리스너처럼 잡이 컨텍스트에서 로그인한 사용자를 읽는 코드를 실행한다면 `auth.WithUser`로 사용자를 로그인시키세요. 사용자가 로그인한 상태의 컨텍스트 사본을 반환하므로 `auth.User`, `auth.Check`, `auth.Authorize`가 요청에서와 같이 동작합니다.
+<!-- A [queued job](queues.md), a command, and a scheduled task have no logged-in user, so `auth.User` panics there. Give a job the user it acts for in a [model field](queues.md#models-in-jobs) instead. If the job runs code that reads the logged-in user from its context, like a listener that records who published a post, log the user in with `auth.WithUser`. It returns a copy of the context in which the user is logged in, so `auth.User`, `auth.Check`, and `auth.Authorize` work as they do in a request: -->
+[queued job](queues.md), 명령, 예약된 작업에는 로그인한 사용자가 없으므로 여기서 `auth.User`을 호출하면 패닉이 발생합니다. 대신 잡이 대신 작업을 수행할 사용자를 [model field](queues.md#models-in-jobs)로 전달하세요. 게시물을 게시한 사용자를 기록하는 리스너처럼 잡이 컨텍스트에서 로그인한 사용자를 읽는 코드를 실행한다면 `auth.WithUser`으로 사용자를 로그인시키세요. 이 함수는 사용자가 로그인한 상태의 컨텍스트 복사본을 반환하므로 `auth.User`, `auth.Check`, `auth.Authorize`이 요청에서와 동일하게 작동합니다:
 
 ```go
 package jobs
@@ -586,8 +595,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 <!-- ### Pages for guests only -->
 ### Pages for guests only
 
-<!-- The `auth.RedirectIfAuthenticated` middleware sends logged-in users to the route named `dashboard`, or else `home`, or else `/`. Use it for pages that only guests need, such as the login page: -->
-`auth.RedirectIfAuthenticated` 미들웨어는 로그인한 사용자를 `dashboard`, 없으면 `home`, 둘 다 없으면 `/`로 보냅니다. 로그인 페이지처럼 게스트에게만 필요한 페이지에 사용하세요.
+<!-- The `auth.RedirectIfAuthenticated` middleware sends logged-in users to the route named `dashboard`, or else `home`, or else `/`. Use it for guest-only pages like the login page: -->
+`auth.RedirectIfAuthenticated` 미들웨어는 로그인한 사용자를 이름이 `dashboard`인 라우트로 보내고, 없으면 `home`로, 그것도 없으면 `/`로 보냅니다. 로그인 페이지처럼 게스트 전용 페이지에 사용하세요:
 
 ```go
 route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
@@ -728,10 +737,10 @@ func Update(r *web.Request) *web.Response {
 ```
 
 <!-- The form's [`Authorize`](validation.md#authorizing-the-request) method sends a guest to the login page before the form is validated, and `hash.Password` keeps passwords within what bcrypt [reads](hashing.md#password-length). -->
-폼의 [`Authorize`](validation.md#authorizing-the-request) 메서드는 유효성 검증 전에 게스트를 로그인 페이지로 보냅니다. `hash.Password`는 비밀번호가 bcrypt가 [reads](hashing.md#password-length)하는 범위 안에 있도록 제한합니다.
+폼의 [`Authorize`](validation.md#authorizing-the-request) 메서드는 폼의 유효성을 검사하기 전에 게스트를 로그인 페이지로 보내고, `hash.Password`는 비밀번호가 bcrypt가 [reads](hashing.md#password-length) 범위 내에 있도록 유지합니다.
 
-<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, such as from a command. -->
-비밀번호를 변경하면 공격자가 사용하는 세션을 포함하여, 다른 모든 세션과 "자동 로그인" 쿠키에서 사용자가 로그아웃됩니다. 명령어 등 다른 방법으로 저장하더라도 저장된 해시가 바뀌면 항상 이 동작이 수행됩니다.
+<!-- Changing a password logs the user out of every other session and "remember me" cookie, including any an attacker is using. This happens whenever the stored hash changes, even when you store it another way, like from a command. -->
+비밀번호를 변경하면 공격자가 사용 중인 것을 포함해 다른 모든 세션과 "로그인 상태 유지" 쿠키에서 사용자가 로그아웃됩니다. 이는 명령에서 저장하는 등 다른 방식으로 저장하더라도 저장된 해시가 변경될 때마다 발생합니다.
 
 <a name="stateless-authentication"></a>
 <!-- ## Stateless authentication -->
@@ -837,8 +846,12 @@ func TestUsersCanLogIn(t *testing.T) {
 }
 ```
 
-<!-- `AssertAuthenticated` checks that the session has a logged-in user once the request has finished, `AssertAuthenticatedAs(&user)` checks which user, and `AssertGuest` checks that it has none, such as after a failed login. To check that a login remembered the user, use `AssertCookiePresent("remember_web")`. -->
-`AssertAuthenticated`는 요청 완료 후 세션에 로그인한 사용자가 있는지 확인하고, `AssertAuthenticatedAs(&user)`는 어떤 사용자인지 확인합니다. `AssertGuest`는 로그인 실패 후처럼 세션에 사용자가 없는지 확인합니다. 로그인 시 자동 로그인이 설정되었는지 확인하려면 `AssertCookiePresent("remember_web")`를 사용하세요.
+<!-- `AssertAuthenticated` checks that the session has a logged-in user once the request has finished, `AssertAuthenticatedAs(&user)` checks which user, and `AssertGuest` checks that it has none (after a failed login, for example). To check that a login remembered the user, use `AssertCookiePresent("remember_web")`. -->
+`AssertAuthenticated`은 요청이 완료된 후 세션에 로그인한 사용자가 있는지 확인하고, `AssertAuthenticatedAs(&user)`은 어떤 사용자인지 확인하며, `AssertGuest`는 로그인한 사용자가 없는지 확인합니다(예: 로그인 실패 후). 로그인 시 사용자의 로그인 상태를 유지하도록 했는지 확인하려면 `AssertCookiePresent("remember_web")`을 사용하세요.
 
+<!--
 > [!NOTE]
-> 인증 어서션은 세션을 읽지만, `ActingAs`는 세션 없이 사용자를 로그인시킵니다. 따라서 핸들러에서 사용자를 로그인시키지 않는 한, `ActingAs`로 보낸 요청은 이 어서션에서 게스트로 취급됩니다.
+> The authentication assertions read the session, and `ActingAs` logs its user in without it. A request sent with `ActingAs` counts as a guest in these assertions unless the handler logs a user in.
+-->
+> [!NOTE]
+> 인증 어설션은 세션을 읽으며, `ActingAs`은 세션 없이 사용자를 로그인시킵니다. `ActingAs`을 사용해 보낸 요청은 핸들러가 사용자를 로그인시키지 않는 한 이러한 어설션에서 게스트로 간주됩니다.

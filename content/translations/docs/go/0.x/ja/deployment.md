@@ -62,8 +62,12 @@ Inertiaの[server-side rendering](inertia.md#server-side-rendering)を使う場�
 <!-- Start the binary from your application's directory, the one that contains `public/` and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
 `public/` と `storage/` があるアプリケーションのディレクトリからバイナリを起動してください。プロセスマネージャーが別の場所から起動する場合は、[`APP_BASE_PATH`](configuration.md#the-base-path)をアプリケーションのディレクトリに設定します。
 
+<!--
 > [!NOTE]
-> ローカルの `storage/` ディレクトリは1台のサーバーに属し、多くのホスティング環境ではデプロイのたびに消去されます。本番では、代わりに [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) または [S3-compatible disk](filesystem.md#s3-compatible-disks) にアップロードを保存してください。
+> A local `storage/` directory belongs to one server, and many hosts erase it on every deploy. In production, keep uploads in [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) or on an [S3-compatible disk](filesystem.md#s3-compatible-disks) instead.
+-->
+> [!NOTE]
+> ローカルの `storage/` ディレクトリは 1 台のサーバーに属し、多くのホスティング環境ではデプロイのたびに消去されます。本番環境では、代わりにアップロードしたファイルを [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) または [S3-compatible disk](filesystem.md#s3-compatible-disks) に保存してください。
 
 <a name="environment-configuration"></a>
 <!-- ## Environment configuration -->
@@ -83,8 +87,12 @@ DATABASE_URL=postgres://app:secret@db.internal/example
 <!-- Use a different key in production than on your machine. On [Laravel Cloud](#deploying-to-laravel-cloud), Cloud generates a separate key for each environment. On your own servers, generate one with `./app key:generate --show`. As your application grows, the [configuration guide](configuration.md) shows you how to add settings of your own and read them anywhere in your code. -->
 本番では開発マシンと異なるキーを使ってください。[Laravel Cloud](#deploying-to-laravel-cloud)は環境ごとに別のキーを生成します。自分のサーバーでは `./app key:generate --show` で生成してください。アプリケーションの成長に応じて独自の設定を追加し、コードから参照する方法は[configuration guide](configuration.md)で説明しています。
 
+<!--
 > [!WARNING]
-> 本番では必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効だと、サーバーエラーのページを開いた誰にでもエラーメッセージやパニックのスタックが表示されます。
+> Always set `APP_DEBUG` to `false` in production. With debug mode on, a server error's page shows the error's message, and a panic's stack, to anyone who visits it.
+-->
+> [!WARNING]
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効だと、サーバーエラーのページを訪れた誰にでも、エラーメッセージやパニックのスタックが表示されます。
 
 <a name="running-the-server"></a>
 <!-- ## Running the server -->
@@ -139,8 +147,8 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide explains which addresses to list, and when it's safe to trust every proxy instead. -->
-どのアドレスを指定するか迷ったら、ミドルウェアガイドの[trusting proxies](middleware.md#trusting-proxies)を参照してください。列挙するアドレスと、すべてのプロキシを信頼しても安全な場合を説明しています。
+<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide explains which addresses to list, and when trusting the calling proxy with `"*"` is enough instead. -->
+そのリストに何を指定すればよいかわからない場合は、ミドルウェアガイドの [trusting proxies](middleware.md#trusting-proxies) セクションを参照してください。リストに含めるアドレスと、代わりに `"*"` で呼び出し元のプロキシを信頼するだけで十分な場合について説明しています。
 
 <a name="health-checks"></a>
 <!-- ### Health checks -->

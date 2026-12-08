@@ -60,8 +60,12 @@ Inertia の [server-side rendering](https://inertiajs.com/docs/v3/advanced/serve
 <!-- Start the binary from your application's directory, the one that contains `public/`, `resources/`, and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
 `public/`、`resources/`、`storage/` を含むアプリケーションのディレクトリからバイナリを起動します。プロセスマネージャーが別の場所から起動する場合は、[`APP_BASE_PATH`](configuration.md#the-base-path) にアプリケーションのディレクトリを設定してください。
 
+<!--
 > [!NOTE]
-> ローカルの `storage/` ディレクトリは1台のサーバーに属し、多くのホスティング環境ではデプロイのたびに消去されます。本番では、代わりに [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) または [S3-compatible disk](filesystem.md#s3-compatible-disks) にアップロードを保存してください。
+> A local `storage/` directory belongs to one server, and many hosts erase it on every deploy. In production, keep uploads in [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) or on an [S3-compatible disk](filesystem.md#s3-compatible-disks) instead.
+-->
+> [!NOTE]
+> ローカルの `storage/` ディレクトリは1台のサーバーに属し、多くのホストではデプロイのたびに削除されます。本番環境では、代わりにアップロードされたファイルを [Laravel Cloud Object Storage](filesystem.md#laravel-cloud-object-storage) または [S3-compatible disk](filesystem.md#s3-compatible-disks) に保存してください。
 
 <a name="environment-configuration"></a>
 <!-- ## Environment configuration -->
@@ -81,8 +85,12 @@ DATABASE_URL=postgres://app:secret@db.internal/example
 <!-- Use a different key in production than on your machine. On [Laravel Cloud](#deploying-to-laravel-cloud), each environment gets its own key automatically. On your own servers, generate one with `./example-app key:generate --show`. As your application grows, the [configuration guide](configuration.md) shows you how to add settings of your own and read them anywhere in your code. -->
 本番ではローカルマシンと異なるキーを使ってください。[Laravel Cloud](#deploying-to-laravel-cloud) では各環境に専用のキーが自動で割り当てられます。自分のサーバーでは `./example-app key:generate --show` で生成します。アプリケーションが成長したら、[configuration guide](configuration.md) で独自の設定を追加し、コードのどこからでも読む方法を確認できます。
 
+<!--
 > [!WARNING]
-> 本番では必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効だと、サーバーエラーの際にエラー、その原因、ルート、リクエストを含むページが誰にでも表示されます。
+> Always set `APP_DEBUG` to `false` in production. With debug mode on, server errors render a page with the error, its causes, the route, and the request, for anyone to see.
+-->
+> [!WARNING]
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効な場合、サーバーエラーが発生すると、エラー、その原因、ルート、リクエストを含むページが表示され、誰でも閲覧できる状態になります。
 
 <a name="running-the-server"></a>
 <!-- ## Running the server -->
@@ -130,8 +138,8 @@ systemd やコンテナプラットフォームなどのプロセスマネージ
 })
 ```
 
-<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when it's safe to trust every proxy instead. -->
-一覧に何を設定すべきか分からない場合は、ミドルウェアガイドの [trusting proxies](middleware.md#trusting-proxies) を参照してください。ロードバランサーのアドレスを調べる方法と、すべてのプロキシを信頼しても安全な場合を説明しています。
+<!-- Not sure what to put in that list? The [trusting proxies](middleware.md#trusting-proxies) section of the middleware guide helps you find your load balancer's addresses, and explains when trusting whichever proxy calls your application with `"*"` is enough instead. -->
+そのリストに何を指定すればよいかわからない場合は、ミドルウェアガイドの [trusting proxies](middleware.md#trusting-proxies) セクションを参照してください。ロードバランサーのアドレスを見つける方法と、代わりに `"*"` を使ってアプリケーションを呼び出す任意のプロキシを信頼するだけで十分な場合について説明しています。
 
 <a name="health-checks"></a>
 <!-- ### Health checks -->

@@ -102,10 +102,10 @@ func Options() laravel.Options {
 多くのアプリケーションでは、まず `routes/web.go` にルートを定義します。ブラウザがアクセスするこれらのページは `web` の [middleware group](middleware.md#middleware-groups) 内で実行され、暗号化された Cookie、[session](session.md)、[CSRF protection](csrf.md) を利用できます。
 
 <!-- If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. These routes are stateless, and they run within the `api` middleware group, which is empty by default. Laravel adds `/api` to the start of every path in `routes/api.go`, so a `/users` route defined in that file answers at `/api/users`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options. -->
-他のアプリケーションやスクリプト、サービスから呼び出す API のルートは `routes/api.go` に定義します。これらのルートはステートレスで、初期状態では空の `api` ミドルウェアグループ内で実行されます。Laravel は `routes/api.go` の全パスの先頭に `/api` を付けるため、このファイルに定義した `/users` ルートは `/api/users` で応答します。これらのルートの [errors](errors.md) レスポンスは常に JSON です。API がない場合は、オプションから `API` を省略してください。
+他のアプリケーション、スクリプト、サービスがアプリケーションの API を呼び出す場合は、それらのルートを `routes/api.go` に定義します。これらのルートはステートレスで、デフォルトでは空の `api` ミドルウェアグループ内で実行されます。Laravel は `routes/api.go` 内のすべてのパスの先頭に `/api` を追加するため、そのファイルで定義した `/users` ルートは `/api/users` で応答します。これらのルートの [errors](errors.md) は常に JSON です。アプリケーションに API がない場合は、オプションに `API` を含めないでください。
 
-<!-- You may put your API under another prefix, such as one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`: -->
-バージョン番号を含むプレフィックスなど、別のプレフィックスの下に API を配置することもできます。`bootstrap/app.go` でルート関数とともに `APIPrefix` を設定してください。
+<!-- You may put your API under another prefix, like one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`: -->
+バージョン番号を含むものなど、別のプレフィックスの下に API を配置することもできます。`bootstrap/app.go` 内で、ルート関数と並べて `APIPrefix` を設定します:
 
 ```go
 Routes: laravel.Routes{
@@ -115,11 +115,11 @@ Routes: laravel.Routes{
 },
 ```
 
-<!-- By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else, such as `/v1`, add its paths to the CORS middleware's `Paths` too. -->
-デフォルトの [CORS](#cors) 設定では、他のオリジンから呼び出せるパスは `/api` 配下だけです。プレフィックスが `/v1` など別のパスで始まる場合は、CORS ミドルウェアの `Paths` にもそのパスを追加してください。
+<!-- By default, [CORS](#cors) only lets other origins call paths under `/api`. If your prefix starts somewhere else (like `/v1`), add its paths to the CORS middleware's `Paths` too. -->
+デフォルトでは、[CORS](#cors) は他のオリジンから `/api` 配下のパスへの呼び出しのみを許可します。プレフィックスが別の場所から始まる場合（`/v1` など）は、そのパスを CORS ミドルウェアの `Paths` にも追加してください。
 
-<!-- Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose, such as `/webhooks/stripe`, rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself: -->
-決済サービスの Webhook など、どちらのファイルにも適さないルートもあります。Webhook はブラウザから届くものではないため、セッションや CSRF チェックは不要です。また、サービス側は `/api` 配下ではなく、`/webhooks/stripe` など指定したパスを呼び出します。こうしたルートは独立した関数に登録し、Laravel に `Bare` として渡してください。セッション、CSRF チェック、プレフィックスは付かないため、必要なミドルウェアを自分で選べます。
+<!-- Sometimes you need routes that belong in neither file, such as a payment provider's webhooks. Webhooks don't come from a browser, so they need no session or CSRF check, and the provider expects them at a path you choose (for example, `/webhooks/stripe`), rather than under `/api`. Register these routes in a function of their own, and pass it to Laravel as `Bare`. Its routes get no session, no CSRF check, and no prefix, so you choose their middleware yourself: -->
+決済プロバイダーの Webhook など、どちらのファイルにも属さないルートが必要になることがあります。Webhook はブラウザから送信されないため、セッションや CSRF チェックは不要です。また、プロバイダーは `/api` 配下ではなく、指定したパス（たとえば `/webhooks/stripe`）で Webhook を受け付けることを想定しています。これらのルートを専用の関数に登録し、`Bare` として Laravel に渡してください。そのルートにはセッションも CSRF チェックもプレフィックスも適用されないため、ミドルウェアは自分で選択します:
 
 ```go
 // bootstrap/app.go
@@ -189,8 +189,8 @@ route.Match([]string{http.MethodGet, http.MethodPost}, "/search", search.Show)
 route.Any("/webhooks/stripe", webhooks.Stripe)
 ```
 
-<!-- Some libraries give you a standard `http.Handler`, such as a metrics endpoint, rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
-ライブラリによっては、メトリクスのエンドポイントなどに Laravel ハンドラの代わりに標準の `http.Handler` を提供します。`route.Handle` で登録する方法は、ハンドラガイドの [standard handlers](handlers.md#standard-handlers) を参照してください。
+<!-- Some libraries give you a standard `http.Handler` (like a metrics endpoint), rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
+ライブラリによっては、Laravel のハンドラーではなく、標準の `http.Handler`（メトリクスエンドポイントなど）を提供するものがあります。`route.Handle` を使ってマウントする方法については、ハンドラーガイドの [standard handlers](handlers.md#standard-handlers) のセクションを参照してください。
 
 <a name="redirect-routes"></a>
 <!-- ### Redirect routes -->
@@ -251,16 +251,16 @@ laravel route:list
 <!-- ## Route parameters -->
 ## Route parameters
 
-<!-- To capture a segment of the path, such as a user's ID, define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path: -->
-ユーザー ID などパスの一部分を取り出すには、ルートパラメータを波括弧で囲みます。各パラメータはセグメント全体を占めるため、`/users/user-{id}` は有効なパスではありません。
+<!-- To capture a segment of the path (like a user's ID), define a route parameter in braces. Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path: -->
+パスのセグメント（ユーザーの ID など）を取得するには、波括弧で囲んだルートパラメーターを定義します。各パラメーターはセグメント全体を占めるため、`/users/user-{id}` は有効なパスではありません:
 
 ```go
 route.Get("/users/{user}", users.Show)
 route.Get("/posts/{post}/comments/{comment}", comments.Show)
 ```
 
-<!-- Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer, such as `/users/taylor`, `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`: -->
-ハンドラは `r.PathValue` にパラメータ名を指定して、そのセグメントを文字列として読み取ります。数値が必要なら `r.PathInt` を呼び出すと `int64` を取得できます。`/users/taylor` のように整数でない値では `PathInt` がエラーを返し、そのエラーを `web.Fail` に渡すと `404` が返ります。
+<!-- Handlers read each parameter by its name with `r.PathValue`, which returns the segment as a string. When you need the parameter as a number, call `r.PathInt` instead, which returns an `int64`. If the segment isn't an integer (for example, `/users/taylor`), `PathInt` returns an error, and passing that error to `web.Fail` responds with a `404`: -->
+ハンドラーは `r.PathValue` を使い、名前を指定して各パラメーターを読み取ります。これはセグメントを文字列として返します。パラメーターを数値として使う必要がある場合は、代わりに `r.PathInt` を呼び出すと、`int64` が返されます。セグメントが整数でない場合（たとえば `/users/taylor`）、`PathInt` はエラーを返し、そのエラーを `web.Fail` に渡すと `404` で応答します:
 
 ```go
 package comments
@@ -289,11 +289,15 @@ func Show(r *web.Request) *web.Response {
 route.Get("/files/{path...}", files.Show)
 ```
 
-<!-- When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment such as `create` is more specific than a parameter such as `{user}`, and a parameter is more specific than a wildcard such as `{path...}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific, such as `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`, your application refuses to start, and Laravel names the file and line that registered each route. -->
-複数のルートが一致すると、Laravel は登録順にかかわらず最も具体的なルートを選びます。`create` などの固定セグメントは `{user}` のようなパラメータより具体的で、パラメータは `{path...}` のようなワイルドカードより具体的です。そのため、`/users/{user}` を先に登録していても `/users/create` へのリクエストは `/users/create` ルートに届きます。`/teams/all/new` に一致する `/teams/{team}/new` と `/teams/all/{view}` のように優先度が決まらない場合、アプリケーションは起動せず、Laravel は各ルートを登録したファイルと行を示します。
+<!-- When several routes match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment (`create`) is more specific than a parameter (`{user}`), and a parameter is more specific than a wildcard (`{path...}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. If neither of two routes is more specific (for example, `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`), your application refuses to start, and Laravel names the file and line that registered each route. -->
+複数のルートがパスに一致する場合、Laravel は最初に登録されたルートではなく、最も具体的なルートを選択します。固定セグメント（`create`）はパラメーター（`{user}`）より具体的で、パラメーターはワイルドカード（`{path...}`）より具体的です。そのため、`/users/{user}` を先に登録していても、`/users/create` は `/users/create` ルートに到達します。2 つのルートのどちらも他方より具体的でない場合（たとえば、どちらも `/teams/all/new` に一致する `/teams/{team}/new` と `/teams/all/{view}`）、アプリケーションは起動を拒否し、Laravel は各ルートが登録されたファイルと行を示します。
 
+<!--
 > [!WARNING]
-> ワイルドカードには上のディレクトリへ移動する `..` が含まれる場合があります。ワイルドカードが指定したファイルを開くときは、指定ディレクトリの外のパスを拒否する `os.OpenInRoot` を使ってください。
+> A wildcard may hold `..`, which climbs out of a directory. If you open a file that a wildcard names, open it with `os.OpenInRoot`, which refuses a path outside its directory.
+-->
+> [!WARNING]
+> ワイルドカードには、ディレクトリの外に移動する `..` が含まれる場合があります。ワイルドカードが指定するファイルを開く場合は、そのディレクトリの外にあるパスを拒否する `os.OpenInRoot` を使って開いてください。
 
 <a name="optional-parameters"></a>
 <!-- ### Optional parameters -->
@@ -334,20 +338,31 @@ route.Get("/users/{user}", users.Show).Where("user", routing.Number)
 ```
 
 <!-- A request whose parameter doesn't fit gets a `404`, before the route's middleware and handler run. An optional parameter that the request leaves out isn't checked. These are the constraints the `routing` package provides: -->
-パラメータが制約に合わない場合はルートのミドルウェアやハンドラを実行する前に `404` を返します。省略された任意パラメータは検査しません。`routing` パッケージには次の制約があります。
+パラメータが制約に合わないリクエストには、ルートのミドルウェアとハンドラが実行される前に `404` が返されます。リクエストで省略された省略可能なパラメータはチェックされません。`routing` パッケージが提供する制約は次のとおりです:
 
-| 制約 | 受け付ける値 |
+<!--
+| Constraint | Accepts |
 | --- | --- |
-| `routing.Number` | `42` などの数字 |
-| `routing.Alpha` | `taylor` などの英字 |
-| `routing.AlphaNumeric` | `abc123` などの英数字 |
-| `routing.UUID` | `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` などの UUID |
-| `routing.ULID` | `01ARZ3NDEKTSV4RRFFQ69G5FAV` などの ULID |
-| `routing.In(values...)` | 列挙した値のみ |
-| `routing.Matches(pattern)` | 文字列全体が正規表現に一致する値 |
+| `routing.Number` | Digits (`42`) |
+| `routing.Alpha` | Letters (`taylor`) |
+| `routing.AlphaNumeric` | Letters and digits (`abc123`) |
+| `routing.UUID` | A UUID (`9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`) |
+| `routing.ULID` | A ULID (`01ARZ3NDEKTSV4RRFFQ69G5FAV`) |
+| `routing.In(values...)` | Only the values you list |
+| `routing.Matches(pattern)` | Text that the regular expression matches as a whole |
+-->
+| 制約 | 許容される値 |
+| --- | --- |
+| `routing.Number` | 数字（`42`） |
+| `routing.Alpha` | 英字（`taylor`） |
+| `routing.AlphaNumeric` | 英字と数字（`abc123`） |
+| `routing.UUID` | UUID（`9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d`）の値 |
+| `routing.ULID` | ULID（`01ARZ3NDEKTSV4RRFFQ69G5FAV`）形式の値 |
+| `routing.In(values...)` | 指定した値のみ |
+| `routing.Matches(pattern)` | 正規表現が全体に一致するテキスト |
 
 <!-- For example, a store may sell only movies, songs, and paintings, and its posts may have slugs of lowercase letters, digits, and dashes: -->
-たとえば、ストアの商品カテゴリを映画、音楽、絵画に限定し、記事のスラッグには小文字、数字、ハイフンだけを許すとします。
+たとえば、あるストアでは映画、楽曲、絵画のみを販売し、その投稿のスラッグには小文字の英字、数字、ダッシュを使用するとします。
 
 ```go
 route.Get("/categories/{category}", categories.Show).
@@ -357,10 +372,10 @@ route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+
 ```
 
 <!-- With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own. -->
-これらのルートでは `/categories/songs` でストアの音楽一覧が開き、`/categories/podcasts` は `404` になります。制約は `func(string) bool` なので、自作の関数も渡せます。
+これらのルートでは、`/categories/songs` はストアの楽曲にアクセスし、`/categories/podcasts` は `404` になります。制約は `func(string) bool` なので、独自の関数を渡すこともできます。
 
-<!-- If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
-すべての管理ルートの `id` など、複数のルートがパラメータを共有する場合は、ルータに対して `Where` を呼び出します。返されたルータに登録したルートでは、そのパラメータに制約が付きます。パラメータを持たないルートに影響はありません。同じパラメータにルート自身の `Where` があれば、ルータの制約を上書きします。
+<!-- If many routes share a parameter (for example, an `id` in every admin route), call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
+多くのルートでパラメータを共有する場合（たとえば、すべての管理ルートにある `id`）、代わりにルーターで `Where` を呼び出します。返されたルーターに登録するルートではそのパラメータが制限され、そのパラメータを持たないルートには影響しません。同じパラメータに対してルート独自の `Where` を指定すると、ルーターの制約が置き換えられます。
 
 ```go
 admin := route.Prefix("/admin").Where("id", routing.Number)
@@ -369,15 +384,15 @@ admin.Get("/users/{id}", adminusers.Show)
 admin.Get("/teams/{id}", adminteams.Show)
 ```
 
-<!-- `Where` restricts a [domain](#domain-routing) parameter too, such as the `{account}` in `{account}.example.com`. -->
-`Where` は `{account}.example.com` の `{account}` など、[domain](#domain-routing) のパラメータにも制約を適用します。
+<!-- `Where` restricts a [domain](#domain-routing) parameter too, like the `{account}` in `{account}.example.com`. -->
+`Where` は、`{account}.example.com` の `{account}` のような [domain](#domain-routing) パラメータも制限します。
 
 <a name="models-in-route-parameters"></a>
 <!-- ### Models in route parameters -->
 ### Models in route parameters
 
-<!-- When a parameter holds a [model](models.md)'s ID, such as the post's ID in `/posts/{post}`, call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`: -->
-`/posts/{post}` の投稿 ID のようにパラメータが [model](models.md) の ID を保持する場合は、ハンドラで `model.FromRoute` を呼び出してモデルを取得します。その ID の投稿が存在しない場合や、そもそも値が ID ではない場合、`FromRoute` は `404` レスポンスとなるエラーを返します。
+<!-- When a parameter holds a [model](models.md)'s ID (like the post's ID in `/posts/{post}`), call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`: -->
+パラメータに [model](models.md) の ID が含まれている場合（`/posts/{post}` の投稿 ID など）、ハンドラー内で `model.FromRoute` を呼び出してモデルを検索します。その ID を持つ投稿が存在しない場合や、値がそもそも ID ではない場合、`FromRoute` は `404` で応答するエラーを返します。
 
 ```go
 package posts
@@ -399,8 +414,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To find the post by another column, such as its slug, name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route such as `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
-スラッグなど別の列で投稿を検索するには、`/blog/{post:slug}` のようにコロンの後ろに列名を指定します。すると `model.FromRoute` がその列で検索します。`FromRoute` に必要なのはリクエストだけなので、[middleware](middleware.md) 内でも利用できます。`/users/{user}/posts/{post}` のような入れ子のルートでは、あるユーザーの投稿が別のユーザーの URL に現れないよう、そのユーザーを通じて投稿を取得してください。詳しくはモデルガイドの [finding a model from a route](models.md#finding-a-model-from-a-route) を参照してください。
+<!-- To find the post by another column (like its slug), name the column after a colon, as in `/blog/{post:slug}`, and `model.FromRoute` looks the post up by that column. `FromRoute` works in [middleware](middleware.md) too, because it only needs the request. In a nested route like `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
+別のカラム（スラッグなど）で投稿を検索するには、`/blog/{post:slug}` のようにコロンの後にカラム名を指定すると、`model.FromRoute` がそのカラムで投稿を検索します。`FromRoute` はリクエストだけを必要とするため、[middleware](middleware.md) でも動作します。`/users/{user}/posts/{post}` のようなネストされたルートでは、あるユーザーの投稿が別のユーザーの URL に表示されることがないように、その投稿のユーザーを通じて投稿を検索します。詳しくは、モデルガイドの [finding a model from a route](models.md#finding-a-model-from-a-route) に関するセクションを参照してください。
 
 <a name="named-routes"></a>
 <!-- ## Named routes -->
@@ -506,8 +521,8 @@ admin.Get("/users", adminusers.Index) // Answers /admin/users.
 <!-- ### Middleware -->
 ### Middleware
 
-<!-- To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, such as a prefix. Laravel runs the middleware in the order you list them: -->
-グループ内の全ルートで [middleware](middleware.md) を実行するには `Middleware` を呼び出します。プレフィックスなどの設定と組み合わせられます。Laravel は指定した順序でミドルウェアを実行します。
+<!-- To run [middleware](middleware.md) on every route in a group, call `Middleware`. You may combine it with other settings, like a prefix. Laravel runs the middleware in the order you list them: -->
+グループ内のすべてのルートで [middleware](middleware.md) を実行するには、`Middleware` を呼び出します。プレフィックスなどの他の設定と組み合わせることもできます。Laravel は、指定した順序でミドルウェアを実行します。
 
 ```go
 admin := route.Prefix("/admin").Middleware(auth.Authenticate{})
@@ -536,15 +551,15 @@ admin.Get("/", dashboard.Show)
 admin.Get("/status", status.Show).Without(auth.Authenticate{})
 ```
 
-<!-- `Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router, as in `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
-`Without` は CSRF 保護など `web` や `api` グループ由来のミドルウェアにも使えます。`route.Without(middleware.ValidateCSRFToken{})` のようにルータで呼び出すとグループ全体に適用されます。詳しくはミドルウェアガイドの [excluding middleware](middleware.md#excluding-middleware) を参照してください。
+<!-- `Without` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it on a router with `route.Without(middleware.ValidateCSRFToken{})`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
+`Without` は、CSRF 保護などの `web` グループと `api` グループのミドルウェアにも適用されます。また、`route.Without(middleware.ValidateCSRFToken{})` を使用してルーターで呼び出すと、グループ全体にも適用されます。詳しくは、ミドルウェアガイドの [excluding middleware](middleware.md#excluding-middleware) に関するセクションを参照してください。
 
 <a name="route-name-prefixes"></a>
 <!-- ### Route name prefixes -->
 ### Route name prefixes
 
-<!-- An admin area often has routes that mirror your public ones, such as a list of users in each, and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`: -->
-管理画面と公開画面の両方にユーザー一覧がある場合など、似た構成のルートでは名前が衝突します。`Name` メソッドはグループ内の全ルート名にプレフィックスを付けます。Laravel は指定した文字列をそのまま連結するので、プレフィックスの末尾に `.` を付けてください。
+<!-- An admin area often has routes that mirror your public ones (like a list of users in each), and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`: -->
+管理エリアには、公開エリアと同様のルート（それぞれのユーザー一覧など）があることが多く、その名前が衝突してしまいます。`Name` メソッドは、グループ内のすべてのルート名にプレフィックスを追加します。Laravel は記述されたとおりにプレフィックスを追加するため、プレフィックスの末尾を `.` にしてください。
 
 ```go
 admin := route.Prefix("/admin").Name("admin.")
@@ -556,8 +571,8 @@ admin.Get("/users", adminusers.Index).Name("users.index") // Named admin.users.i
 <!-- ### Domain routing -->
 ### Domain routing
 
-<!-- Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, such as each customer's account in a multi-tenant application: -->
-グループを特定のホストに限定するには `Domain` を使用します。たとえばマルチテナントアプリケーションで顧客のアカウントを識別する場合、ホストの一部をドメインのパラメータとして取得できます。
+<!-- Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, like each customer's account in a multi-tenant application: -->
+`Domain` を使用すると、グループを特定のホストに制限できます。ドメインでは、マルチテナントアプリケーションの各顧客のアカウントのように、ホストの一部をパラメータとして取得できます。
 
 ```go
 route.Domain("admin.example.com").Group(func(route *routing.Router) {
@@ -581,13 +596,17 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- A domain parameter matches one part of the host, so `{account}.example.com` matches `acme.example.com` but not `eu.acme.example.com`. Routes with a domain take precedence over routes without one, and a domain with fewer parameters takes precedence over one with more, so `admin.example.com` reaches its own routes whichever group you register first. -->
-ドメインパラメータはホストの一部分に一致するため、`{account}.example.com` は `acme.example.com` に一致し、`eu.acme.example.com` には一致しません。ドメイン指定のあるルートは指定のないルートより優先され、パラメータの少ないドメインは多いドメインより優先されます。そのためグループの登録順にかかわらず、`admin.example.com` へのリクエストは専用のルートに届きます。
+ドメインパラメータはホストの一部分に一致するため、`{account}.example.com` は `acme.example.com` に一致しますが、`eu.acme.example.com` には一致しません。ドメインを持つルートは持たないルートより優先され、パラメータの少ないドメインは多いドメインより優先されるため、どちらのグループを先に登録しても、`admin.example.com` は自身のルートに到達します。
 
+<!--
 > [!WARNING]
-> 本番環境では、Laravel は `APP_URL` に設定したホストとそのサブドメインへのリクエストにだけ応答します。`APP_URL` が `https://example.com` で、ドメインルートが `example.org` など別のホストを使用する場合は、そのホストを [trusted hosts](middleware.md#trusting-hosts) に追加してください。追加しなければ Laravel は `400` を返してリクエストを拒否します。
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another host (for example, `example.org` when your `APP_URL` is `https://example.com`), add that host to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+-->
+> [!WARNING]
+> 本番環境では、Laravel は `APP_URL` に指定されたホストとそのサブドメインへのリクエストにのみ応答します。ドメインルートが別のホストを使用する場合（たとえば、`APP_URL` が `https://example.com` のときに `example.org` を使用する場合）、そのホストを [trusted hosts](middleware.md#trusting-hosts) に追加してください。そうしないと、Laravel はそのホストへのリクエストを `400` で拒否します。
 
 <!-- When you link to a route on one of these domains, pass the domain's parameters along with the path's: -->
-これらのドメインのルートにリンクするときは、パスのパラメータと併せてドメインのパラメータも渡します。
+これらのドメイン上のルートにリンクする場合は、パスのパラメータとともにドメインのパラメータも渡してください。
 
 ```go
 // http://acme.example.com/users/42
@@ -612,8 +631,8 @@ admin := route.Prefix("/admin").WithHead(head.Head{Robots: "noindex, nofollow"})
 admin.Get("/dashboard", dashboard.Show).WithHead(head.Head{Title: "Dashboard"})
 ```
 
-<!-- When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page). -->
-タイトルなど同じタグをルートとグループの両方に設定した場合、Laravel はルートの値を使用します。ハンドラは [`head.Merge`](head.md#metadata-for-a-page) を呼び出して、自分のページの任意のタグを変更できます。
+<!-- When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head.Merge`](head.md#metadata-for-a-page). -->
+ルートとそのグループの両方で同じタグ（タイトルなど）を設定した場合、Laravel はルートの値を使用します。ハンドラは引き続き、[`head.Merge`](head.md#metadata-for-a-page) を呼び出すことで、自身のページの任意のタグを変更できます。
 
 <a name="resource-routes"></a>
 <!-- ## Resource routes -->
@@ -643,6 +662,17 @@ route.Resource("photos", routing.Resource{
 <!-- Each field you set gets its action's route and name: -->
 設定したフィールドごとに、そのアクションのルートと名前が登録されます。
 
+<!--
+| Field | Method | URI | Route name |
+| --- | --- | --- | --- |
+| `Index` | `GET` | `/photos` | `photos.index` |
+| `Create` | `GET` | `/photos/create` | `photos.create` |
+| `Store` | `POST` | `/photos` | `photos.store` |
+| `Show` | `GET` | `/photos/{photo}` | `photos.show` |
+| `Edit` | `GET` | `/photos/{photo}/edit` | `photos.edit` |
+| `Update` | `PUT` or `PATCH` | `/photos/{photo}` | `photos.update` |
+| `Destroy` | `DELETE` | `/photos/{photo}` | `photos.destroy` |
+-->
 | フィールド | メソッド | URI | ルート名 |
 | --- | --- | --- | --- |
 | `Index` | `GET` | `/photos` | `photos.index` |
@@ -766,8 +796,8 @@ signedIn.Middleware(auth.RequireVerifiedEmail{}).Resource("photos", routing.Reso
 })
 ```
 
-<!-- Every route keeps its conventional path and name, such as `photos.store`. To keep some actions from running one of the group's middleware, register those actions on a router from `Without`. -->
-各ルートは `photos.store` など規約どおりのパスと名前を保ちます。グループのミドルウェアを一部のアクションで除外するには、`Without` から得たルータに該当アクションを登録します。
+<!-- Every route keeps its conventional path and name (`photos.store`, for example). To keep some actions from running one of the group's middleware, register those actions on a router from `Without`. -->
+すべてのルートは、規約に従ったパスと名前（たとえば `photos.store`）を維持します。一部のアクションでグループのミドルウェアのいずれかが実行されないようにするには、`Without` から取得したルーターにそれらのアクションを登録します。
 
 <a name="fallback-routes"></a>
 <!-- ## Fallback routes -->
@@ -846,17 +876,25 @@ if r.RouteIs("admin.*") {
 ## Request limits
 
 <!-- A server that accepts request bodies of any size lets one client fill its memory or disk. So Laravel limits every request body, and responds with a `413 Content Too Large` when a request goes over a limit: -->
-サーバーがリクエストボディの大きさを制限しないと、1 つのクライアントがメモリやディスクを使い切る可能性があります。Laravel はすべてのリクエストボディに上限を適用し、超過すると `413 Content Too Large` を返します。
+任意のサイズのリクエストボディを受け入れるサーバーでは、1 つのクライアントがメモリやディスクを使い切ることができます。そのため、Laravel はすべてのリクエストボディに制限を設け、リクエストが制限を超えると `413 Content Too Large` を返します:
 
-| 制限 | 既定値 | 制限対象 |
+<!--
+| Limit | Default | What it limits |
 | --- | --- | --- |
-| `Body` | 2 MiB | JSON またはフォームのボディサイズ |
-| `Uploads` | 16 MiB | ファイルを含むマルチパートボディのサイズ |
-| `Fields` | 1000 | JSON ボディ、フォームボディ、クエリ文字列のフィールド数 |
-| `Files` | 20 | ボディに含まれるファイル数 |
+| `Body` | 2 MiB | The size of a JSON or form body, plus a cumulative JSON key budget of ten times `Body` (20 MiB by default). |
+| `Uploads` | 16 MiB | The size of a multipart body, including its files. |
+| `Fields` | 1000 | The number of fields in a JSON body, form body, or query string. |
+| `Files` | 20 | The number of files in a body. |
+-->
+| 制限 | デフォルト値 | 制限の対象 |
+| --- | --- | --- |
+| `Body` | 2 MiB | JSON またはフォームのボディのサイズに加え、JSON キーの累積サイズの上限は `Body` の 10 倍（デフォルトでは 20 MiB）。 |
+| `Uploads` | 16 MiB | ファイルを含むマルチパートボディのサイズ。 |
+| `Fields` | 1000 | JSON ボディ、フォームボディ、またはクエリ文字列内のフィールド数。 |
+| `Files` | 20 | ボディ内のファイル数。 |
 
-<!-- The defaults suit most routes, but some routes need more room, such as a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body: -->
-多くのルートには既定値で十分ですが、動画アップロードなどには大きな上限が必要です。そのルートで `Limits` を呼び出すと、他のルートの既定値を変えずに上限を引き上げられます。リクエストボディを自前でストリーム処理するルートの上限を外すには `web.NoLimit` を渡します。
+<!-- The defaults suit most routes, but some routes need more room, like a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults. Pass `web.NoLimit` to remove a limit on a route that streams its own request body: -->
+デフォルト値はほとんどのルートに適していますが、動画のアップロードなど、より大きな上限が必要なルートもあります。そのルートで `Limits` を呼び出すと上限を引き上げられ、アプリケーションの他の部分ではデフォルト値が維持されます。リクエストボディを自らストリーミング処理するルートの制限を解除するには、`web.NoLimit` を渡します:
 
 ```go
 import "go.laravel.com/web"
@@ -865,18 +903,18 @@ route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
 route.Post("/streams", streams.Ingest).Limits(web.Limits{Body: web.NoLimit})
 ```
 
-<!-- You may also call `Limits` on a router, such as `route.Prefix("/imports").Limits(...)`, to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file. -->
-`route.Prefix("/imports").Limits(...)` のようにルータで `Limits` を呼び出すと、グループ内の全ルートの上限を変更できます。値をゼロのままにしたフィールドでは既存の上限が維持されます。アプリケーション全体のフィールド数とファイル数の既定値は、`.env` ファイルの `SERVER_MAX_INPUT_VARS` と `SERVER_MAX_FILE_UPLOADS` で設定します。
+<!-- You may also call `Limits` on a router (`route.Prefix("/imports").Limits(...)`) to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file. -->
+ルーター（`route.Prefix("/imports").Limits(...)`）で `Limits` を呼び出して、グループ内のすべてのルートの制限を変更することもできます。ゼロのままにしたフィールドでは、そのルートにすでに設定されていた制限が維持されます。アプリケーション全体のフィールド数とファイル数のデフォルト値を変更するには、`.env` ファイルで `SERVER_MAX_INPUT_VARS` と `SERVER_MAX_FILE_UPLOADS` を設定します。
 
 <a name="timeouts"></a>
 <!-- ## Timeouts -->
 ## Timeouts
 
 <!-- A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route. -->
-遅いクエリをいつまでも待つハンドラは接続を占有します。そうした接続が増えると、他の訪問者が接続できなくなります。そのため各ルートの応答時間は 30 秒に制限されています。超過すると訪問者には `503 Service Unavailable` が返り、Laravel はルート名を含むエラーを報告します。
+遅いクエリをいつまでも待ち続けるハンドラーは接続を開いたままにし、そのようなハンドラーが増えると、他の訪問者を受け入れる余裕がなくなります。そのため、各ルートが応答するまでの時間は 30 秒に制限されています。ルートがそれより長くかかると、訪問者には `503 Service Unavailable` が返され、Laravel はそのルート名を含むエラーを報告します。
 
-<!-- Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
-大きなレポートを生成する場合など、より長い時間が必要なルートもあります。ルートまたはグループで `Timeout` を呼び出して制限時間を変更します。ゼロを指定すれば時間制限はなくなります。
+<!-- Some routes need more time, like one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
+大きなレポートを作成するルートなど、より長い時間が必要なルートもあります。ルートまたはグループで `Timeout` を呼び出すと、タイムアウトを変更できます。タイムアウトをゼロにすると、そのルートは必要なだけ時間をかけられます:
 
 ```go
 import "time"
@@ -889,8 +927,12 @@ exports := route.Prefix("/exports").Timeout(5 * time.Minute)
 <!-- The timeout covers the route's middleware and handler, but not sending the response, so a [streamed response](responses.md#streamed-responses) or a large download may keep going past it. -->
 タイムアウトの対象はルートミドルウェアとハンドラです。レスポンス送信は対象外なので、[streamed response](responses.md#streamed-responses) や大きなファイルのダウンロードは期限を過ぎても続けられます。
 
+<!--
 > [!WARNING]
-> 期限に達すると Laravel は訪問者に応答して [request's context](context.md#when-a-request-ends) をキャンセルしますが、ハンドラ自体を強制停止することはできません。各クエリや HTTP 呼び出しに `r` を渡し、それらの処理も停止するようにしてください。
+> At the deadline, Laravel answers the visitor and cancels the [request's context](context.md#when-a-request-ends), but it can't stop your handler. Pass `r` to every query and HTTP call, so their work stops too.
+-->
+> [!WARNING]
+> 制限時間に達すると、Laravel は訪問者に応答して [request's context](context.md#when-a-request-ends) をキャンセルしますが、ハンドラーを停止することはできません。すべてのクエリと HTTP 呼び出しに `r` を渡して、それらの処理も停止するようにしてください。
 
 <a name="cors"></a>
 <!-- ## CORS -->
@@ -922,21 +964,33 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ```
 
 <!-- These are the settings `HandleCORS` takes: -->
-`HandleCORS` には次の項目を設定できます。
+`HandleCORS` が受け付ける設定は次のとおりです:
 
+<!--
+| Field | What it allows | When empty |
+| --- | --- | --- |
+| `Paths` | The paths that answer other origins, where `*` stands for any text | `api/*` |
+| `AllowedOrigins` | The origins that may call your application (for example, `https://*.example.com`) | Every origin, unless you set `AllowedOriginPatterns` |
+| `AllowedOriginPatterns` | Regular expressions for other origins that may call your application | None |
+| `AllowedMethods` | The methods other origins may use | Every method |
+| `AllowedHeaders` | The request headers other origins may send | Every header |
+| `ExposedHeaders` | The response headers their JavaScript may read | None |
+| `MaxAge` | How long a browser may remember a preflight's answer | The browser's default |
+| `AllowCredentials` | Whether requests may carry the visitor's cookies | `false` |
+-->
 | フィールド | 許可する内容 | 空の場合 |
 | --- | --- | --- |
-| `Paths` | 他のオリジンに応答するパス。`*` は任意の文字列を表します。 | `api/*` |
-| `AllowedOrigins` | `https://*.example.com` など、アプリケーションを呼び出せるオリジン | `AllowedOriginPatterns` を設定しなければすべてのオリジン |
-| `AllowedOriginPatterns` | 呼び出しを許可する追加のオリジンを表す正規表現 | なし |
+| `Paths` | 他のオリジンに応答するパス。`*` は任意のテキストを表します | `api/*` |
+| `AllowedOrigins` | アプリケーションを呼び出せるオリジン（例：`https://*.example.com`） | `AllowedOriginPatterns` を設定しない限り、すべてのオリジン |
+| `AllowedOriginPatterns` | アプリケーションを呼び出せるその他のオリジンを指定する正規表現 | なし |
 | `AllowedMethods` | 他のオリジンが使用できるメソッド | すべてのメソッド |
 | `AllowedHeaders` | 他のオリジンが送信できるリクエストヘッダー | すべてのヘッダー |
-| `ExposedHeaders` | 他のオリジンの JavaScript が読み取れるレスポンスヘッダー | なし |
-| `MaxAge` | ブラウザがプリフライトの応答を記憶できる時間 | ブラウザの既定値 |
-| `AllowCredentials` | 訪問者の Cookie をリクエストに含められるかどうか | `false` |
+| `ExposedHeaders` | それらの JavaScript が読み取れるレスポンスヘッダー | なし |
+| `MaxAge` | ブラウザーがプリフライトの応答を記憶できる期間 | ブラウザーのデフォルト |
+| `AllowCredentials` | リクエストに訪問者の Cookie を含めることを許可するかどうか | `false` |
 
-<!-- When you need to allow origins that follow a pattern a `*` can't express, such as a preview deployment for each pull request at `https://pr-42.preview.example.com`, list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin: -->
-プルリクエストごとに `https://pr-42.preview.example.com` のようなプレビュー環境を用意する場合など、`*` で表現できないパターンのオリジンを許可するには、`AllowedOriginPatterns` に正規表現を列挙します。Laravel はオリジンの一部に一致すれば許可するため、全体を照合するには式の先頭に `^`、末尾に `$` を付けます。
+<!-- When you need to allow origins that follow a pattern a `*` can't express (like a preview deployment for each pull request at `https://pr-42.preview.example.com`), list a regular expression for them in `AllowedOriginPatterns`. Laravel allows an origin when the expression matches any part of it, so start the expression with `^` and end it with `$` to match the whole origin: -->
+`*` では表現できないパターンに従うオリジン（`https://pr-42.preview.example.com` にあるプルリクエストごとのプレビューデプロイなど）を許可する必要がある場合は、それらに対応する正規表現を `AllowedOriginPatterns` に列挙します。Laravel は、正規表現がオリジンのいずれかの部分に一致すると、そのオリジンを許可します。そのため、オリジン全体に一致させるには、正規表現を `^` で始め、`$` で終えてください:
 
 ```go
 m.Replace(middleware.HandleCORS{

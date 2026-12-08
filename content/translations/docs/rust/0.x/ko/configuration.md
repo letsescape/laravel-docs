@@ -17,10 +17,10 @@
 ## Introduction
 
 <!-- Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code. -->
-애플리케이션에는 데이터베이스 자격 증명, 메일 서버, 호출하는 서비스의 키처럼 개발 머신과 서버에서 서로 다른 설정이 필요합니다. Laravel은 대부분의 설정을 환경 변수에서 읽으므로 설정 코드를 직접 작성할 일은 드뭅니다.
+애플리케이션에는 데이터베이스 자격 증명, 메일 서버, 호출하는 서비스의 키처럼 로컬 컴퓨터와 서버에서 서로 다른 설정이 필요합니다. Laravel은 이러한 설정 대부분을 환경 변수에서 읽으므로 설정 코드를 작성할 일은 거의 없습니다.
 
-<!-- When a setting needs more than a variable, such as a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake. -->
-두 번째 데이터베이스 연결처럼 변수만으로 표현하기 어려운 설정은 `src/config/`의 설정 파일을 수정하거나 직접 추가합니다. 모든 설정은 타입이 있는 필드이므로 설정 이름의 오타는 조용히 지나가는 실수가 아닌 컴파일 오류로 드러납니다.
+<!-- When a setting needs more than a variable, like a second database connection, you update one of the configuration files in `src/config/`, or add one of your own. Every setting is a typed field, so a misspelled setting is a compile error instead of a silent mistake. -->
+두 번째 데이터베이스 연결처럼 변수만으로는 부족한 설정이 필요한 경우, `src/config/`의 설정 파일 중 하나를 수정하거나 직접 설정 파일을 추가합니다. 모든 설정은 타입이 지정된 필드이므로 설정 이름에 오타가 있으면 오류가 조용히 넘어가는 대신 컴파일 오류가 발생합니다.
 
 <a name="environment-configuration"></a>
 <!-- ## Environment configuration -->
@@ -33,13 +33,17 @@
 Laravel은 애플리케이션의 `.env` 파일에서 환경 변수를 읽습니다. 새 애플리케이션에는 자주 쓰는 변수를 담은 `.env.example` 파일이 포함되며, 설치 프로그램이 이를 `.env`로 복사합니다. 팀으로 작업한다면 `.env.example`을 플레이스홀더 값으로 최신 상태로 유지해 애플리케이션에 필요한 변수를 모두가 알 수 있게 합니다.
 
 <!-- Variables set by your server or process manager take precedence over `.env`, so in production you may set them there instead. -->
-서버나 프로세스 관리자가 설정한 변수는 `.env`보다 우선하므로 운영 환경에서는 해당 위치에서 변수를 설정할 수도 있습니다.
+서버나 프로세스 관리자에서 설정한 변수는 `.env`보다 우선하므로, 프로덕션에서는 그곳에 변수를 설정해도 됩니다.
 
+<!--
 > [!WARNING]
-> `.env` 파일에는 암호화 키나 데이터베이스 암호 같은 비밀 정보가 있으므로 소스 관리에 커밋하지 마세요.
+> Your `.env` file holds secrets like your encryption key and database password, so don't commit it to source control.
+-->
+> [!WARNING]
+> `.env` 파일에는 암호화 키와 데이터베이스 비밀번호 같은 비밀 정보가 들어 있으므로 소스 버전 관리에 커밋하지 마세요.
 
-<!-- Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$`, such as a password, place it in single quotes to keep it as written: -->
-공백이 포함된 값은 큰따옴표로 감쌉니다. 값에서 `${NAME}`으로 다른 변수를 참조할 수 있습니다. 암호처럼 `$`가 포함된 값은 작은따옴표로 감싸 작성한 그대로 유지합니다.
+<!-- Wrap a value that contains spaces in double quotes. A value may refer to another variable as `${NAME}`. If a value contains a `$` (a password, for example), place it in single quotes to keep it as written: -->
+공백이 포함된 값은 큰따옴표로 감싸세요. 값은 `${NAME}` 형식으로 다른 변수를 참조할 수 있습니다. 값에 `$`가 포함되어 있다면(예: 비밀번호), 작성한 그대로 유지되도록 작은따옴표로 감싸세요:
 
 ```ini
 APP_NAME="My Application"
@@ -55,20 +59,20 @@ DATABASE_URL='postgres://app:s3cr$t@127.0.0.1/app'
 `APP_ENV` 변수는 애플리케이션이 실행되는 환경의 이름입니다. 개발 머신에서는 `local`, 서버에서는 `production`으로 설정합니다. `APP_ENV`를 설정하지 않으면 `production`으로 실행됩니다.
 
 <!-- Laravel is more careful in production. For example: -->
-Laravel은 운영 환경에서 더 신중하게 동작합니다. 예를 들면 다음과 같습니다.
+Laravel은 프로덕션에서 더 신중하게 동작합니다. 예를 들면 다음과 같습니다:
 
 <!--
-- Commands that can destroy data, such as [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
+- Commands that can destroy data, like [`migrate`](migrations.md#running-migrations-in-production), ask you to confirm before they run.
 - Laravel [only answers requests](middleware.md#trusting-hosts) for the host in your `APP_URL` and its subdomains.
 -->
-- [`migrate`](migrations.md#running-migrations-in-production)처럼 데이터를 파괴할 수 있는 명령어는 실행 전에 확인을 요청합니다.
-- Laravel은 `APP_URL`에 지정한 호스트와 그 하위 도메인에 대한 요청에만 응답합니다([only answers requests](middleware.md#trusting-hosts)).
+- [`migrate`](migrations.md#running-migrations-in-production)처럼 데이터를 파괴할 수 있는 명령은 실행 전에 확인을 요청합니다.
+- Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대해서만 [only answers requests](middleware.md#trusting-hosts).
 
 <!-- You may also [run scheduled tasks](scheduling.md#additional-constraints) only in certain environments. Your tests always run in the `testing` environment. -->
-특정 환경에서만 예약 작업을 실행할 수도 있습니다([run scheduled tasks](scheduling.md#additional-constraints)). 테스트는 항상 `testing` 환경에서 실행됩니다.
+특정 환경에서만 [run scheduled tasks](scheduling.md#additional-constraints)할 수도 있습니다. 테스트는 항상 `testing` 환경에서 실행됩니다.
 
-<!-- You may check the environment anywhere in your application, such as in a handler: -->
-핸들러 등 애플리케이션 어디에서든 환경을 확인할 수 있습니다.
+<!-- You may check the environment anywhere in your application, including in a handler: -->
+핸들러를 포함해 애플리케이션 어디에서나 환경을 확인할 수 있습니다:
 
 ```rust
 use laravel::config::app::Environment;
@@ -88,11 +92,11 @@ if matches!(environment, Environment::Local | Environment::Staging) {
 <!-- ## Configuration files -->
 ## Configuration files
 
-<!-- Environment variables cover most settings, but some need code, such as an extra cache store or a second database connection. For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too. -->
-대부분의 설정은 환경 변수로 처리할 수 있지만 추가 캐시 저장소나 두 번째 데이터베이스 연결처럼 코드가 필요한 설정도 있습니다. 이런 경우 `src/config/`에 설정 파일을 작성합니다. 데이터베이스와 CORS 설정 파일은 이미 포함되어 있으므로 이를 수정해도 됩니다.
+<!-- Environment variables cover most settings, but some need code (for example, an extra cache store or a second database connection). For those, write a configuration file in `src/config/`. Your application already includes configuration files for the database and CORS, so you may edit those too. -->
+대부분의 설정은 환경 변수로 처리할 수 있지만, 일부 설정에는 코드가 필요합니다(예: 추가 캐시 저장소나 두 번째 데이터베이스 연결). 이러한 설정을 위해 `src/config/`에 구성 파일을 작성하세요. 애플리케이션에는 데이터베이스와 CORS용 구성 파일이 이미 포함되어 있으므로, 해당 파일을 수정할 수도 있습니다.
 
 <!-- A configuration file is a function marked `#[config::section]` that receives the environment and returns one of the framework's sections. For example, to add a second database connection for a reporting database in `src/config/database.rs`, start from `Database::from_env(env)` and register the extra connection: -->
-설정 파일은 환경을 받아 프레임워크의 설정 섹션 하나를 반환하는 `#[config::section]` 함수입니다. 예를 들어 `src/config/database.rs`에 보고용 데이터베이스의 두 번째 연결을 추가하려면 `Database::from_env(env)`로 시작해 연결을 추가로 등록합니다.
+구성 파일은 `#[config::section]` 표시가 있는 함수로, 환경을 받아 프레임워크의 구성 섹션 중 하나를 반환합니다. 예를 들어, `src/config/database.rs`에 보고용 데이터베이스를 위한 두 번째 데이터베이스 연결을 추가하려면 `Database::from_env(env)`에서 시작하여 추가 연결을 등록하세요:
 
 ```rust
 // src/config/database.rs
@@ -113,10 +117,10 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- `Database::from_env` reads your default connection from `DB_CONNECTION`, `DATABASE_URL`, and `DB_MAX_CONNECTIONS`. The [database guide](database.md#configuration) covers connections in detail. -->
-`Database::from_env`는 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`에서 기본 연결을 읽습니다. 연결의 자세한 내용은 [database guide](database.md#configuration)를 참조하세요.
+`Database::from_env`는 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`에서 기본 연결을 읽습니다. [database guide](database.md#configuration)에서 연결을 자세히 다룹니다.
 
-<!-- When you create a new configuration file, such as `src/config/cache.rs`, add a `mod` line for it to `src/config/mod.rs`: -->
-`src/config/cache.rs`처럼 새 설정 파일을 만들면 `src/config/mod.rs`에 해당 파일의 `mod` 줄을 추가합니다.
+<!-- When you create a new configuration file (like `src/config/cache.rs`), add a `mod` line for it to `src/config/mod.rs`: -->
+새 구성 파일(예: `src/config/cache.rs`)을 만들면 `src/config/mod.rs`에 해당 파일을 위한 `mod` 줄을 추가하세요:
 
 ```rust
 // src/config/mod.rs
@@ -136,15 +140,15 @@ let domain: Option<String> = env.get("SESSION_DOMAIN");
 ```
 
 <a name="required-variables"></a>
-<!-- Read a variable your application can't run without, such as an API key, with `require` instead: -->
-API 키처럼 애플리케이션 실행에 꼭 필요한 변수는 `require`로 읽습니다.
+<!-- Read a variable your application can't run without (like an API key) with `require` instead: -->
+애플리케이션 실행에 반드시 필요한 변수(예: API 키)는 대신 `require`로 읽으세요:
 
 ```rust
 let stripe_key: String = env.require("STRIPE_KEY");
 ```
 
-<!-- When a required variable is missing, or a variable has a value that doesn't make sense, such as `APP_DEBUG=maybe`, your application refuses to start and lists every problem: -->
-필수 변수가 없거나 `APP_DEBUG=maybe`처럼 변수 값이 유효하지 않으면 애플리케이션은 시작하지 않고 모든 문제를 나열합니다.
+<!-- When a required variable is missing, or a variable has a value that doesn't make sense (`APP_DEBUG=maybe`, for example), your application refuses to start and lists every problem: -->
+필수 변수가 누락되었거나 변수에 유효하지 않은 값이 있으면(예: `APP_DEBUG=maybe`), 애플리케이션은 시작을 거부하고 모든 문제를 나열합니다:
 
 ```text
 the environment is invalid:
@@ -156,8 +160,8 @@ the environment is invalid:
 <!-- ### Accessing configuration values -->
 ### Accessing configuration values
 
-<!-- You may read your configuration anywhere in your application, such as in a handler, middleware, or a console command, by calling `laravel::config()`. Each part of the framework has its own section, such as `app`, `session`, or `mail`, and each setting is a field on it: -->
-`laravel::config()`를 호출하면 핸들러, 미들웨어, 콘솔 명령어 등 애플리케이션 어디서나 설정을 읽을 수 있습니다. 프레임워크의 각 부분은 `app`, `session`, `mail` 같은 자체 섹션을 가지며, 각 설정은 그 섹션의 필드입니다.
+<!-- You may read your configuration anywhere in your application (in a handler, middleware, or a console command) by calling `laravel::config()`. Each part of the framework has its own section (`app`, `session`, `mail`, and so on), and each setting is a field on it: -->
+`laravel::config()`를 호출하면 애플리케이션 어디에서나(핸들러, 미들웨어 또는 콘솔 명령에서) 구성을 읽을 수 있습니다. 프레임워크의 각 부분에는 자체 섹션(`app`, `session`, `mail` 등)이 있으며, 각 설정은 해당 섹션의 필드입니다:
 
 ```rust
 use laravel::prelude::*;
@@ -169,11 +173,11 @@ pub async fn show() -> String {
 }
 ```
 
-<!-- Settings you add for your own application, such as your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section. -->
-Stripe 키처럼 애플리케이션에 직접 추가한 설정은 자체 섹션([sections of your own](#your-own-config-sections))에 둡니다. 핸들러에서는 `Section<Stripe>`, 다른 곳에서는 `laravel::config().section::<Stripe>()`처럼 타입으로 읽습니다. 프레임워크 섹션도 같은 방식으로 동작하므로 `Section<App>`은 핸들러에 `app` 섹션을 제공합니다.
+<!-- Settings you add for your own application, like your Stripe keys, live in [sections of your own](#your-own-config-sections). You read those by their type, as `Section<Stripe>` in a handler or `laravel::config().section::<Stripe>()` elsewhere. The framework's sections work this way too, so `Section<App>` gives a handler the `app` section. -->
+Stripe 키처럼 애플리케이션에 직접 추가하는 설정은 [sections of your own](#your-own-config-sections)에 있습니다. 핸들러에서는 `Section<Stripe>`로, 그 외의 곳에서는 `laravel::config().section::<Stripe>()`로 타입을 통해 해당 설정을 읽습니다. 프레임워크의 섹션도 같은 방식으로 작동하므로, `Section<App>`를 사용하면 핸들러에서 `app` 섹션을 받을 수 있습니다.
 
 <!-- [Service providers](packages.md#service-providers), which packages use to plug into your application, are the exception. They run while your application is starting up, before `laravel::config()` is available, so they read configuration from the `app` they receive instead. The configuration is complete by then, so a provider may use it to decide what to register, such as a route you only want on your machine: -->
-패키지가 애플리케이션에 기능을 연결할 때 쓰는 [Service providers](packages.md#service-providers)는 예외입니다. 애플리케이션 시작 중 `laravel::config()`를 사용할 수 있기 전에 실행되므로 전달받은 `app`에서 설정을 읽습니다. 이때 설정은 완성된 상태이므로 개발 머신에만 둘 라우트처럼 무엇을 등록할지 결정하는 데 사용할 수 있습니다.
+패키지가 애플리케이션에 통합될 때 사용하는 [Service providers](packages.md#service-providers)는 예외입니다. 이들은 애플리케이션이 시작되는 동안, `laravel::config()`를 사용할 수 있기 전에 실행되므로, 대신 전달받은 `app`에서 설정을 읽습니다. 이 시점에는 설정이 완성되어 있으므로, 프로바이더는 이를 사용해 자신의 컴퓨터에서만 사용하려는 라우트 등 무엇을 등록할지 결정할 수 있습니다:
 
 ```rust
 use laravel::container::Registrar;
@@ -196,11 +200,11 @@ impl ServiceProvider for MailPreviewServiceProvider {
 <!-- ## Your own configuration sections -->
 ## Your own configuration sections
 
-<!-- When your application calls a third-party service such as Stripe, it needs the service's key, and perhaps settings of its own, such as how long to wait for a response. Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads. -->
-Stripe 같은 외부 서비스를 호출하는 애플리케이션에는 서비스 키와 응답 대기 시간 같은 자체 설정이 필요합니다. `Section`을 파생하는 구조체에 각 필드가 읽을 환경 변수 이름을 지정해 해당 설정의 전용 섹션을 만듭니다.
+<!-- When your application calls a third-party service like Stripe, it needs the service's key, and perhaps settings of its own (for example, how long to wait for a response). Give those settings a section of your own: a struct that derives `Section`, with each field naming the environment variable it reads. -->
+애플리케이션이 Stripe 같은 타사 서비스를 호출할 때는 해당 서비스의 키가 필요하며, 자체 설정(예: 응답을 기다리는 시간)이 필요할 수도 있습니다. 이러한 설정을 위한 자체 섹션을 만드세요. `Section`를 파생하는 구조체를 만들고, 각 필드에 읽어 올 환경 변수의 이름을 지정하면 됩니다.
 
 <!-- Your application's `src/config/services.rs` starts with a section for Sentry, as an example of how to define one. It's a convenient home for the credentials of the services your application calls, but you don't have to use it. To add Stripe, add a section next to Sentry's: -->
-애플리케이션의 `src/config/services.rs`에는 섹션 정의 예제로 Sentry 섹션이 포함되어 있습니다. 호출하는 서비스의 자격 증명을 모아 두기 편리한 위치지만 반드시 사용할 필요는 없습니다. Stripe를 추가하려면 Sentry 섹션 옆에 섹션을 하나 더 추가합니다.
+애플리케이션의 `src/config/services.rs`에는 섹션을 정의하는 방법의 예시로 Sentry 섹션이 처음부터 포함되어 있습니다. 애플리케이션이 호출하는 서비스의 자격 증명을 보관하기에 편리한 곳이지만, 반드시 사용할 필요는 없습니다. Stripe를 추가하려면 Sentry 섹션 옆에 섹션을 추가하세요:
 
 ```rust
 // src/config/services.rs
@@ -232,12 +236,20 @@ pub struct Stripe {
 <!-- Each field's `#[env(..)]` takes the variable's name, followed by any of these options: -->
 각 필드의 `#[env(..)]`에는 변수 이름 뒤에 다음 옵션을 지정할 수 있습니다.
 
+<!--
+| Option | Means | Example |
+| --- | --- | --- |
+| `required` | The application won't start without the variable | `#[env("STRIPE_KEY", required)]` |
+| `default = ..` | The value to use when the variable isn't set | `#[env("STRIPE_REGION", default = "us")]` gives `"us"` |
+| `seconds`, `minutes` | The variable is a whole number of seconds or minutes | `#[env("STRIPE_TIMEOUT", seconds)]` reads `STRIPE_TIMEOUT=30` as 30 seconds |
+| `separator = ","` | The variable is a list, split on the separator, for a `Vec<String>` field | `#[env("ADMIN_ROLES", separator = ",")]` reads `ADMIN_ROLES=admin,editor` as `["admin", "editor"]` |
+-->
 | 옵션 | 의미 | 예시 |
 | --- | --- | --- |
-| `required` | 변수가 없으면 애플리케이션이 시작되지 않음 | `#[env("STRIPE_KEY", required)]` |
-| `default = ..` | 변수가 설정되지 않았을 때 사용할 값 | `#[env("STRIPE_REGION", default = "us")]`는 `"us"`를 제공 |
-| `seconds`, `minutes` | 변수를 초 또는 분 단위 정수로 해석 | `#[env("STRIPE_TIMEOUT", seconds)]`는 `STRIPE_TIMEOUT=30`을 30초로 읽음 |
-| `separator = ","` | `Vec<String>` 필드에 대해 구분자로 나누는 목록 | `#[env("ADMIN_ROLES", separator = ",")]`는 `ADMIN_ROLES=admin,editor`를 `["admin", "editor"]`로 읽음 |
+| `required` | 해당 변수가 없으면 애플리케이션이 시작되지 않음 | `#[env("STRIPE_KEY", required)]` |
+| `default = ..` | 변수가 설정되지 않았을 때 사용할 값 | `#[env("STRIPE_REGION", default = "us")]`의 결과는 `"us"` |
+| `seconds`, `minutes` | 변수는 초 또는 분 단위의 정수입니다 | `#[env("STRIPE_TIMEOUT", seconds)]`는 `STRIPE_TIMEOUT=30`를 30초로 읽습니다 |
+| `separator = ","` | 변수는 `Vec<String>` 필드에 사용할 목록이며, 구분자로 분리됩니다 | `#[env("ADMIN_ROLES", separator = ",")]`는 `ADMIN_ROLES=admin,editor`를 `["admin", "editor"]`로 읽습니다 |
 
 <!-- To use your section in a handler, accept it as a `Section` argument: -->
 핸들러에서 섹션을 사용하려면 `Section` 인수로 받습니다.
@@ -260,8 +272,8 @@ pub async fn store(stripe: Section<Stripe>) -> laravel::Result<Redirect> {
 }
 ```
 
-<!-- Elsewhere, such as in a job or a console command, read it from the configuration with `section`: -->
-잡이나 콘솔 명령어 같은 다른 위치에서는 `section`으로 설정에서 읽습니다.
+<!-- Elsewhere, like in a job or a console command, read it from the configuration with `section`: -->
+작업이나 콘솔 명령 같은 다른 곳에서는 `section`를 사용해 설정에서 읽어 오세요:
 
 ```rust
 let key = &laravel::config().section::<Stripe>().key;
@@ -274,8 +286,12 @@ let key = &laravel::config().section::<Stripe>().key;
 <!-- `APP_DEBUG` controls how much the user sees when something goes wrong. With debug mode on, server errors render a detailed page with the error, its causes, the route, and the request. Debug mode also picks up changes to your views without a restart. Your application's `.env.example` turns debug mode on for local development. -->
 `APP_DEBUG`는 오류 발생 시 사용자에게 표시되는 정보의 양을 제어합니다. 디버그 모드에서는 서버 오류 시 오류, 원인, 라우트, 요청을 담은 상세 페이지를 표시합니다. 뷰 변경도 재시작 없이 반영합니다. 애플리케이션의 `.env.example`은 로컬 개발용으로 디버그 모드를 활성화합니다.
 
+<!--
 > [!WARNING]
-> 운영 환경에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 페이지는 애플리케이션의 민감한 정보를 사용자에게 보여줄 수 있습니다.
+> Always set `APP_DEBUG` to `false` in production. Debug pages can show your users sensitive details about your application.
+-->
+> [!WARNING]
+> 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 페이지는 사용자에게 애플리케이션의 민감한 세부 정보를 노출할 수 있습니다.
 
 <a name="the-base-path"></a>
 <!-- ## The base path -->

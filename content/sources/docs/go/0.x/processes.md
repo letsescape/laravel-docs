@@ -24,7 +24,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-Laravel's `process` package runs external programs (such as `ffmpeg` to generate a video thumbnail or `git` during a deploy) and gives you their output and exit code. It stops a program that exceeds its timeout or whose request has ended, and lets you fake processes in tests so your suite never depends on binaries installed on the host machine.
+Laravel's `process` package runs external programs (like `ffmpeg` to generate a video thumbnail or `git` during a deploy) and gives you their output and exit code. It stops a program that exceeds its timeout or whose request has ended, and lets you fake processes in tests so your suite never depends on binaries installed on the host machine.
 
 Every process takes a context, which carries your application. A handler passes `r`, and a job, listener, or command passes the `ctx` it received. Because each process runs through your application, your tests' [fakes](#testing) can answer every one of them.
 
@@ -55,7 +55,7 @@ func Show(r *web.Request) *web.Response {
 
 | Field or method | What it holds |
 | --- | --- |
-| `Command` | The command line, such as `git log -1 '--format=%h %s'` |
+| `Command` | The command line, for example `git log -1 '--format=%h %s'` |
 | `ExitCode` | The exit code, or `-1` when the process was killed |
 | `Output` | Standard output |
 | `ErrorOutput` | Standard error |
@@ -80,12 +80,12 @@ You may also call `res.EnsureSuccessful()` on a result you already have. The err
 
 | Error | When |
 | --- | --- |
-| `*process.StartError` | The program couldn't start, such as when it isn't installed. `errors.Is(err, exec.ErrNotFound)` reports a missing program |
+| `*process.StartError` | The program couldn't start (for example, when it isn't installed). `errors.Is(err, exec.ErrNotFound)` reports a missing program |
 | `*process.ExitError` | The process failed, with `EnsureSuccessful`. Its `Result` field holds the `*process.Result` |
 | `*process.TimeoutError` | The process ran past its [timeout](#timeouts) and was killed |
-| An error that wraps the context's error | The context ended first, such as when the client disconnected, and the process was killed. `errors.Is(err, context.Canceled)` reports it |
+| An error that wraps the context's error | The context ended first (for example, when the client disconnected), and the process was killed. `errors.Is(err, context.Canceled)` reports it |
 
-To handle particular failures, such as a missing program or an image the program can't read, match the error with `errors.Is` and `errors.As`:
+To handle particular failures, like a missing program or an image the program can't read, match the error with `errors.Is` and `errors.As`:
 
 ```go
 res, err := process.EnsureSuccessful().Run(r, "convert", path, "thumbnail.png")
@@ -116,7 +116,7 @@ res, err := process.Shell(r, "cat storage/logs/*.log | grep -c ERROR")
 <a name="process-options"></a>
 ## Process options
 
-To change how a process runs, such as its working directory, its time limit, its environment variables, or its standard input, chain options before you call `Run`. Each option returns a new runner and leaves the runner you called it on unchanged, so you may keep a runner as a template and run it again. For example, this importer runs the same script for users and then for posts:
+To change how a process runs (its working directory, time limit, environment variables, or standard input), chain options before you call `Run`. Each option returns a new runner and leaves the runner you called it on unchanged, so you may keep a runner as a template and run it again. For example, this importer runs the same script for users and then for posts:
 
 ```go
 importer := process.Dir("scripts").
@@ -130,7 +130,7 @@ posts, err := importer.Run(ctx, "bash", "import.sh", "posts")
 <a name="working-directory"></a>
 ### Working directory
 
-Processes start in your application's [base path](configuration.md#the-base-path). To run a process somewhere else, such as a `frontend` directory that holds your build scripts, pass the directory to `Dir`. `Dir` resolves a relative path against the base path, and you may also give an absolute path:
+Processes start in your application's [base path](configuration.md#the-base-path). To run a process somewhere else, like a `frontend` directory that holds your build scripts, pass the directory to `Dir`. `Dir` resolves a relative path against the base path, and you may also give an absolute path:
 
 ```go
 res, err := process.Dir("frontend").Run(ctx, "npm", "run", "build")
@@ -154,7 +154,7 @@ The error's `Result` holds what the process wrote before Laravel killed it, and 
 <a name="environment-variables"></a>
 ### Environment variables
 
-Processes inherit your application's environment, including the values from your `.env` file. A script may need a variable of its own, such as the directory to import from. `Env` sets a variable, replacing an inherited variable with the same name, and `UnsetEnv` removes an inherited variable:
+Processes inherit your application's environment, including the values from your `.env` file. A script may need a variable of its own, like the directory to import from. `Env` sets a variable, replacing an inherited variable with the same name, and `UnsetEnv` removes an inherited variable:
 
 ```go
 res, err := process.Env("IMPORT_PATH", "storage/imports").
@@ -163,7 +163,7 @@ res, err := process.Env("IMPORT_PATH", "storage/imports").
 	Run(ctx, "bash", "import.sh")
 ```
 
-When you run a program you don't fully trust, keep secrets such as `APP_KEY` away from the program. `WithoutInheritingEnv` gives the process only the variables you set. Most programs need a `PATH` to find the programs they call, so set `PATH` too:
+When you run a program you don't fully trust, keep secrets like `APP_KEY` away from the program. `WithoutInheritingEnv` gives the process only the variables you set. Most programs need a `PATH` to find the programs they call, so set `PATH` too:
 
 ```go
 res, err := process.WithoutInheritingEnv().
@@ -175,7 +175,7 @@ res, err := process.WithoutInheritingEnv().
 <a name="input"></a>
 ### Input
 
-Some programs read their input from standard input, such as `wc` counting lines. `Input` writes your text to the process's standard input, then closes it. Without `Input`, standard input is empty, so a program that reads it gets no input rather than waiting for some:
+Some programs read their input from standard input, like `wc` counting lines. `Input` writes your text to the process's standard input, then closes it. Without `Input`, standard input is empty, so a program that reads it gets no input rather than waiting for some:
 
 ```go
 res, err := process.Input("Taylor\nAbigail\n").Run(r, "wc", "-l")
@@ -184,7 +184,7 @@ res, err := process.Input("Taylor\nAbigail\n").Run(r, "wc", "-l")
 <a name="process-output"></a>
 ## Reading output while a process runs
 
-A long build or import may take minutes, and you may want to show its progress as it goes, such as in a [console command](console.md). Give `Stdout` and `Stderr` a writer, and the runner copies the process's output to the writer as the process writes it. For example, this command shows a build's output in the terminal:
+A long build or import may take minutes, and you may want to show its progress as it goes, for example in a [console command](console.md). Give `Stdout` and `Stderr` a writer, and the runner copies the process's output to the writer as the process writes it. For example, this command shows a build's output in the terminal:
 
 ```go
 func (*Build) Run(ctx context.Context, c *console.Console) error {
@@ -198,7 +198,7 @@ func (*Build) Run(ctx context.Context, c *console.Console) error {
 }
 ```
 
-The writer may be any `io.Writer`, such as a file. A write that fails doesn't stop the process, and `Run` returns the write's error once the process finishes.
+The writer may be any `io.Writer`, like a file. A write that fails doesn't stop the process, and `Run` returns the write's error once the process finishes.
 
 When a process writes more output than you want to keep in memory, such as a database dump that you write to a file, `Quietly` leaves the output out of the `*process.Result`. The writers still receive all of the output:
 
@@ -237,7 +237,7 @@ The process stops when the context you give `Start` ends, so a process that a ha
 <a name="reading-output-as-it-arrives"></a>
 ### Reading output as it arrives
 
-Sometimes you want to act on each piece of a started process's output while your code keeps control, such as to record an import's progress in your database as each line arrives. `Chunks` returns an iterator over the output, which you range over. The loop ends when the process closes its output, or when the context you give `Chunks` ends:
+Sometimes you want to act on each piece of a started process's output while your code keeps control, for example to record an import's progress in your database as each line arrives. `Chunks` returns an iterator over the output, which you range over. The loop ends when the process closes its output, or when the context you give `Chunks` ends:
 
 ```go
 importing, err := process.Timeout(0).Start(ctx, "bash", "import.sh")
@@ -257,7 +257,7 @@ res, err := importing.Wait()
 <a name="waiting-for-output"></a>
 ### Waiting for output
 
-Some programs keep running once they're ready, such as a server, and you need to know when the server is ready before you use it. `WaitUntil` passes each chunk of output to your function until the function returns `true`, such as for the chunk where the server says it's listening. `WaitUntil` returns `true` when a chunk matches, and `false` when the context ends first or the program exits before it's ready:
+Some programs keep running once they're ready (like a server), and you need to know when the server is ready before you use it. `WaitUntil` passes each chunk of output to your function until the function returns `true`, for example when the server prints its listening address. `WaitUntil` returns `true` when a chunk matches, and `false` when the context ends first or the program exits before it's ready:
 
 ```go
 server, err := process.Timeout(0).Start(ctx, "node", "bootstrap/ssr/app.js")
@@ -284,7 +284,7 @@ if !server.WaitUntil(ready, listening) {
 <a name="signals-and-stopping"></a>
 ### Signals and stopping
 
-When you're done with a process that keeps running, such as the server above, stop it with `Stop` and a grace period. On Unix, `Stop` sends the process `SIGTERM` so it can clean up, and kills the process if it's still running when the grace period ends. On Windows, `Stop` kills the process at once. Like `Wait`, `Stop` returns the process's `*process.Result`:
+When you're done with a process that keeps running, like the server above, stop it with `Stop` and a grace period. On Unix, `Stop` sends the process `SIGTERM` so it can clean up, and kills the process if it's still running when the grace period ends. On Windows, `Stop` kills the process at once. Like `Wait`, `Stop` returns the process's `*process.Result`:
 
 ```go
 res, err := server.Stop(10 * time.Second)
@@ -296,12 +296,12 @@ Some programs react to other signals, such as a server that reloads its configur
 err := server.Signal(syscall.SIGUSR2)
 ```
 
-On Unix, signals, `Stop`, timeouts, and the end of the context also reach the programs that the process started, such as the programs that a shell command runs.
+On Unix, signals, `Stop`, timeouts, and the end of the context also reach the child programs that the process started, including those spawned by a shell command.
 
 <a name="concurrent-processes"></a>
 ## Concurrent processes
 
-Sometimes you have several processes that don't depend on each other, such as two import scripts. Running them one after another takes as long as both together. Instead, pass a function for each process to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function runs its process with the `ctx` it receives:
+Sometimes you have several processes that don't depend on each other, like two import scripts. Running them one after another takes as long as both together. Instead, pass a function for each process to [`task.Run`](tasks.md#running-work-concurrently), which runs the functions at once and returns when they've all returned. Each function runs its process with the `ctx` it receives:
 
 ```go
 var users, posts *process.Result
@@ -348,7 +348,7 @@ func TestImportingRunsTheScript(t *testing.T) {
 }
 ```
 
-Each test's application gets its own fake, so tests that run in parallel never share one. The fake also answers processes that your test runs with `client.Context()`, such as when it calls a job's `Handle` directly.
+Each test's application gets its own fake, so tests that run in parallel never share one. The fake also answers processes that your test runs with `client.Context()`, for example when it calls a job's `Handle` directly.
 
 > [!NOTE]
 > The [scheduler](scheduling.md) runs its `Exec` and `Shell` tasks without the `process` package, so a process fake doesn't cover them.
@@ -356,7 +356,7 @@ Each test's application gets its own fake, so tests that run in parallel never s
 <a name="faking-results"></a>
 ### Faking results
 
-To fake the commands that match a pattern, pass the pattern to `Respond`, where `*` matches anything. A pattern matches the whole command line, such as `git status` for `Run(ctx, "git", "status")`, and the first pattern that matches answers the command. Each pattern takes one of three answers:
+To fake the commands that match a pattern, pass the pattern to `Respond`, where `*` matches anything. A pattern matches the whole command line (for example, `git status` for `Run(ctx, "git", "status")`), and the first pattern that matches answers the command. Each pattern takes one of three answers:
 
 - A `processtest.Result` gives the command that output and exit code.
 - `processtest.NewSequence` gives a different result each time the command runs, in turn.
@@ -426,7 +426,7 @@ processes.AssertRanInOrder("git pull", "bash import.sh")
 processes.AssertNothingRan()
 ```
 
-To check more than the command line, such as the timeout a process ran with, use `AssertRanWhere`. Its function receives each `*process.Command`, and the assertion passes when the function returns `true` for at least one command. A `*process.Command` holds the process's `Program`, `Args`, `Script` for a shell command, `Dir`, `Timeout`, `IdleTimeout`, the `Env` variables you set, and `Input`. Its `String` method returns the command line:
+To check more than the command line (like the timeout a process ran with), use `AssertRanWhere`. Its function receives each `*process.Command`, and the assertion passes when the function returns `true` for at least one command. A `*process.Command` holds the process's `Program`, `Args`, `Script` for a shell command, `Dir`, `Timeout`, `IdleTimeout`, the `Env` variables you set, and `Input`. Its `String` method returns the command line:
 
 ```go
 processes.AssertRanWhere(func(cmd *process.Command) bool {
@@ -434,7 +434,7 @@ processes.AssertRanWhere(func(cmd *process.Command) bool {
 })
 ```
 
-A command line quotes an argument that contains spaces, as in `convert 'my photo.png' thumbnail.png`. To check arguments exactly as your code passed them, compare `Program` and `Args`:
+A command line quotes an argument that contains spaces, like `convert 'my photo.png' thumbnail.png`. To check arguments exactly as your code passed them, compare `Program` and `Args`:
 
 ```go
 processes.AssertRanWhere(func(cmd *process.Command) bool {

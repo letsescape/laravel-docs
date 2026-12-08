@@ -39,11 +39,11 @@ laravel list                  # list every command
 laravel help route:list       # show a command's help
 ```
 
-<!-- In production, you run the binary you built with the same arguments, such as `./app migrate --force`. -->
-운영 환경에서는 `./app migrate --force`처럼 빌드한 바이너리에 같은 인수를 전달합니다.
+<!-- In production, you run the binary you built with the same arguments, for example `./app migrate --force`. -->
+프로덕션에서는 빌드한 바이너리를 동일한 인수로 실행합니다. 예를 들면 `./app migrate --force`입니다.
 
 <!-- Every command receives a context that carries your application, so `config.From(ctx)`, your database queries, and your [log channels](logging.md) work as they do in handlers. Because there is no incoming HTTP request, a command has no session or cookies. -->
-모든 명령어는 애플리케이션을 담은 컨텍스트를 받으므로 `config.From(ctx)`, 데이터베이스 쿼리, [log channels](logging.md)는 핸들러에서와 동일하게 작동합니다. 들어오는 HTTP 요청이 없으므로 명령어에는 세션이나 쿠키가 없습니다.
+모든 명령은 애플리케이션을 담고 있는 컨텍스트를 받으므로, `config.From(ctx)`, 데이터베이스 쿼리, [log channels](logging.md)이 핸들러에서와 동일하게 작동합니다. 들어오는 HTTP 요청이 없으므로 명령에는 세션이나 쿠키가 없습니다.
 
 <a name="writing-commands"></a>
 <!-- ## Writing commands -->
@@ -108,18 +108,18 @@ laravel posts:prune --days=90
 laravel posts:prune --help
 ```
 
-<!-- The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), such as a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input). -->
-`Run`이 받는 `ctx`는 핸들러의 `r`처럼 애플리케이션을 담고 있으므로 `ctx`로 실행하는 쿼리는 애플리케이션의 데이터베이스를 사용합니다. `services.From(ctx)`는 결제 프로바이더의 클라이언트 같은 애플리케이션 자체 [services](services.md)를 반환합니다. `*console.Console`인 `c`는 명령어의 [output](#writing-output)을 작성하고 [questions](#prompting-for-input)를 묻습니다.
+<!-- The `ctx` that `Run` receives carries your application, as `r` does in a handler, so the queries you run with `ctx` use your application's database. `services.From(ctx)` returns your application's own [services](services.md), like a payment provider's client. The `*console.Console`, `c`, writes the command's [output](#writing-output) and asks its [questions](#prompting-for-input). -->
+`Run`이 받는 `ctx`는 핸들러의 `r`처럼 애플리케이션을 담고 있으므로, `ctx`로 실행하는 쿼리는 애플리케이션의 데이터베이스를 사용합니다. `services.From(ctx)`는 결제 제공업체의 클라이언트와 같은 애플리케이션 자체의 [services](services.md)을 반환합니다. `*console.Console`인 `c`는 명령의 [output](#writing-output)을 작성하고 [questions](#prompting-for-input)을 묻습니다.
 
 <a name="arguments-and-options"></a>
 <!-- ### Arguments and options -->
 ### Arguments and options
 
 <!-- The `Flags` method declares the command's options on a standard `flag.FlagSet`, usually bound to the command's fields, as `--days` is bound to `p.days` above. Laravel parses the options before it calls `Run` and lists them in `--help`. Each run starts from the defaults you declared, so an option set on one run doesn't carry over to the next. If a command has no options, leave out `Flags`. -->
-`Flags` 메서드는 표준 `flag.FlagSet`에 명령어 옵션을 선언합니다. 위의 `--days`가 `p.days`에 바인딩되듯이 보통 명령어의 필드에 바인딩합니다. Laravel은 `Run`을 호출하기 전에 옵션을 파싱하고 `--help`에 표시합니다. 각 실행은 선언한 기본값으로 시작하므로 한 실행에 설정한 옵션이 다음 실행으로 이어지지 않습니다. 옵션이 없는 명령어에서는 `Flags`를 생략하세요.
+`Flags` 메서드는 표준 `flag.FlagSet`에 명령의 옵션을 선언하며, 위에서 `--days`가 `p.days`에 바인딩된 것처럼 일반적으로 명령의 필드에 바인딩합니다. Laravel은 `Run`을 호출하기 전에 옵션을 파싱하고 `--help`에 나열합니다. 매 실행은 선언한 기본값에서 시작하므로, 한 번의 실행에서 설정한 옵션이 다음 실행으로 이어지지 않습니다. 명령에 옵션이 없다면 `Flags`를 생략하세요.
 
-<!-- Sometimes a command needs values that aren't options, such as the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again: -->
-발행할 게시물의 ID처럼 옵션이 아닌 값이 필요한 명령어도 있습니다. Laravel은 옵션 뒤의 인수를 `c.Args`에 넣습니다. `Arguments` 메서드에 인수를 설명하면 `--help`에 표시되며 필수 인수가 없을 때 Laravel이 상태 2로 종료합니다. 다음 명령어는 전달받은 ID의 게시물을 발행하고, 이미 발행된 게시물을 다시 발행하는 `--force` 스위치를 받습니다.
+<!-- Sometimes a command needs values that aren't options, like the IDs of the posts to publish. Laravel puts the arguments that follow the options in `c.Args`. Describe them in an `Arguments` method, so `--help` lists them and Laravel exits with status 2 when a required argument is missing. This command publishes the posts whose IDs it receives, and accepts a `--force` switch to publish posts that are already published again: -->
+때로는 명령에 게시할 게시물의 ID처럼 옵션이 아닌 값이 필요합니다. Laravel은 옵션 뒤에 오는 인수를 `c.Args`에 넣습니다. `Arguments` 메서드에 해당 인수를 기술하면 `--help`에 나열되며, 필수 인수가 누락된 경우 Laravel은 상태 코드 2로 종료합니다. 이 명령은 전달받은 ID에 해당하는 게시물을 게시하며, 이미 게시된 게시물을 다시 게시하기 위한 `--force` 스위치를 받습니다:
 
 ```go
 package commands
@@ -180,11 +180,11 @@ laravel posts:publish 3 7 12 --force
 <!-- ### Exit status -->
 ### Exit status
 
-<!-- A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line, such as an option the command doesn't have, exits with status 2 and shows the command's usage. -->
-`Run`이 `nil`을 반환하는 명령어는 상태 0으로 종료합니다. `Run`이 오류를 반환하거나 패닉이 발생하면 Laravel은 오류를 출력하고 보고 훅으로 [reports](errors.md#reporting-errors)한 뒤 상태 1로 종료합니다. 따라서 야간 가져오기가 데이터를 읽을 서버에 연결하지 못하면 오류가 cron 로그와 오류 추적기 모두에 전달됩니다. 반환 전에 직접 보고할 필요가 없습니다. 존재하지 않는 옵션처럼 명령줄 입력이 잘못되면 상태 2로 종료하고 명령어 사용법을 표시합니다.
+<!-- A command whose `Run` returns `nil` exits with status 0. If `Run` returns an error or panics, Laravel prints the error, [reports](errors.md#reporting-errors) it through your report hook, and exits with status 1. So if a nightly import can't reach the server it reads from, the error reaches your error tracker as well as the cron log, and you don't need to report it yourself before you return it. A mistake on the command line (for example, an option the command doesn't have) exits with status 2 and shows the command's usage. -->
+`Run`이 `nil`을 반환하는 명령은 상태 코드 0으로 종료합니다. `Run`이 오류를 반환하거나 패닉을 일으키면 Laravel은 오류를 출력하고, 보고 훅을 통해 해당 오류를 [reports](errors.md#reporting-errors)하고, 상태 코드 1로 종료합니다. 따라서 야간 가져오기 작업이 데이터를 읽어 오는 서버에 연결할 수 없다면, 오류가 cron 로그뿐 아니라 오류 추적기에도 전달되므로 반환하기 전에 직접 보고할 필요가 없습니다. 명령줄에 실수가 있으면(예: 명령에 없는 옵션 사용) 상태 코드 2로 종료하고 명령의 사용법을 표시합니다.
 
-<!-- Sometimes a script that runs your command needs a status of its own, such as a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more: -->
-문제를 발견하면 3으로 종료하는 검사처럼 명령어를 실행하는 스크립트에 별도의 상태가 필요할 수 있습니다. 상태를 전달하여 `console.Exit`을 반환하면 Laravel은 추가 출력이나 보고 없이 해당 상태로 종료합니다.
+<!-- Sometimes a script that runs your command needs a status of its own, like a check that exits with 3 when it finds problems. Return `console.Exit` with the status, and Laravel exits with that status without printing or reporting anything more: -->
+때로는 명령을 실행하는 스크립트에 자체 상태 코드가 필요합니다. 예를 들어 문제를 발견하면 3으로 종료하는 검사 작업이 있습니다. 상태 코드와 함께 `console.Exit`을 반환하면 Laravel은 추가로 출력하거나 보고하지 않고 해당 상태 코드로 종료합니다:
 
 ```go
 if len(problems) > 0 {
@@ -220,8 +220,8 @@ func Options() laravel.Options {
 }
 ```
 
-<!-- The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon, such as `posts`. If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them: -->
-`list` 명령어는 직접 만든 명령어를 Laravel 명령어와 함께 표시하며 `posts`처럼 콜론 앞의 접두사로 그룹화합니다. 자주 실행하는 명령어에는 더 짧게 입력할 이름을 추가할 수 있습니다. 다른 이름들을 나열하는 `Aliases` 메서드를 추가하면 명령어의 도움말에 표시됩니다.
+<!-- The `list` command shows your commands beside Laravel's, grouped by the prefix before the colon (like `posts`). If you run a command often, you may give it a shorter name to type as well. Add an `Aliases` method that lists the other names, and the command's help shows them: -->
+`list` 명령은 사용자가 만든 명령을 Laravel의 명령과 함께 표시하며, 콜론 앞의 접두사(예: `posts`)를 기준으로 그룹화합니다. 명령을 자주 실행한다면 입력하기 더 짧은 이름도 지정할 수 있습니다. 다른 이름을 나열하는 `Aliases` 메서드를 추가하면 명령의 도움말에 해당 이름이 표시됩니다:
 
 ```go
 func (*PublishPosts) Aliases() []string { return []string{"publish"} }
@@ -258,8 +258,8 @@ c.NewLine()
 c.Line("Next steps...")
 ```
 
-<!-- `Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, such as a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up: -->
-`Table`은 표준 출력에 헤더 아래의 행들을 쓰며, 터미널 너비에 맞게 셀을 줄바꿈합니다. 상태처럼 값에 따라 셀에 색상을 지정하려면 `Paint`에 셀과 색조를 전달하세요. 색조에는 `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, `console.Muted`가 있습니다. 열 정렬은 유지됩니다.
+<!-- `Table` writes rows under their headers to standard output, wrapping cells to fit the terminal's width. To color a cell by its value, like a status, pass it through `Paint` with a tone: `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent`, or `console.Muted`. The columns still line up: -->
+`Table`는 각 헤더 아래에 행을 표준 출력으로 쓰며, 터미널 너비에 맞게 셀 내용을 줄바꿈합니다. 상태와 같은 셀 값에 따라 색상을 지정하려면 `Paint`에 셀 값과 함께 `console.Success`, `console.Warning`, `console.Error`, `console.Info`, `console.Accent` 또는 `console.Muted` 톤을 전달하세요. 열 정렬은 그대로 유지됩니다:
 
 ```go
 c.Table([]string{"Invoice", "Status"}, [][]string{
@@ -276,15 +276,15 @@ c.Successf("Imported %d users.", imported)
 c.Linef("%d rows skipped", skipped)
 ```
 
-<!-- To display a titled message block, such as the next steps after an install, use `Note`: -->
-설치 후 다음 단계처럼 제목이 있는 메시지 블록을 표시하려면 `Note`를 사용하세요.
+<!-- To display a titled message block (for example, the next steps after an install), use `Note`: -->
+제목이 있는 메시지 블록(예: 설치 후 다음 단계)을 표시하려면 `Note`를 사용하세요:
 
 ```go
 c.Note("Next steps", "Review your configuration, then run the import.")
 ```
 
-<!-- If you use a library that writes to an `io.Writer`, such as an `encoding/csv` writer, pass it `c.Stdout()`. -->
-`encoding/csv` 작성기처럼 `io.Writer`에 쓰는 라이브러리를 사용한다면 `c.Stdout()`을 전달하세요.
+<!-- If you use a library that writes to an `io.Writer`, like an `encoding/csv` writer, pass it `c.Stdout()`. -->
+`encoding/csv` writer처럼 `io.Writer`에 쓰는 라이브러리를 사용한다면 해당 라이브러리에 `c.Stdout()`를 전달하세요.
 
 <a name="styled-text"></a>
 <!-- ### Styled text -->
@@ -304,8 +304,8 @@ if err != nil {
 c.Markup("<fg=sky-400>Hello, " + console.Escape(name) + ".</>")
 ```
 
-<!-- Colors accept ANSI names such as `red`, [Tailwind CSS colors](https://tailwindcss.com/docs/colors) such as `emerald-400`, or hex codes such as `#ff8800`. Always wrap text you didn't write, such as the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles. -->
-색상에는 `red` 같은 ANSI 이름, `emerald-400` 같은 [Tailwind CSS colors](https://tailwindcss.com/docs/colors), `#ff8800` 같은 16진 코드를 사용할 수 있습니다. 위의 사용자 답변처럼 직접 작성하지 않은 텍스트는 항상 `console.Escape`로 감싸세요. 그래야 텍스트의 `<`가 태그로 해석되지 않습니다. 출력 대상이 터미널이 아니면 `Markup`은 스타일 없이 텍스트를 씁니다.
+<!-- Colors accept ANSI names (`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors) (`emerald-400`), or hex codes (`#ff8800`). Always wrap text you didn't write, like the user's answer above, in `console.Escape`, so a `<` in the text isn't read as a tag. When the output isn't a terminal, `Markup` writes the text without its styles. -->
+색상에는 ANSI 이름(`red`), [Tailwind CSS colors](https://tailwindcss.com/docs/colors)(`emerald-400`) 또는 16진수 코드(`#ff8800`)를 사용할 수 있습니다. 위의 사용자 답변처럼 직접 작성하지 않은 텍스트는 항상 `console.Escape`로 감싸서 텍스트에 있는 `<`가 태그로 해석되지 않도록 하세요. 출력 대상이 터미널이 아니면 `Markup`는 스타일 없이 텍스트를 씁니다.
 
 <a name="quiet-and-verbose-output"></a>
 <!-- ### Quiet and verbose output -->
@@ -330,13 +330,22 @@ c.VeryVerbose("Checking each user record")
 c.Debug("Using the CSV importer")
 ```
 
+<!--
+| Option | Output shown |
+| --- | --- |
+| `-q`, `--quiet` | `c.Error` and command failures only. |
+| None | Standard messages, results, and progress. |
+| `-v` | Adds `Verbose` lines. |
+| `-vv` | Adds `VeryVerbose` lines. |
+| `-vvv` | Adds `Debug` lines. |
+-->
 | 옵션 | 표시되는 출력 |
 | --- | --- |
-| `-q`, `--quiet` | `c.Error`와 명령어 실패만 표시. |
-| 없음 | 표준 메시지, 결과, 진행률. |
-| `-v` | `Verbose` 줄 추가. |
-| `-vv` | `VeryVerbose` 줄 추가. |
-| `-vvv` | `Debug` 줄 추가. |
+| `-q`, `--quiet` | `c.Error` 및 명령 실패만 표시. |
+| 없음 | 표준 메시지, 결과 및 진행 상황. |
+| `-v` | `Verbose` 줄을 추가로 표시합니다. |
+| `-vv` | `VeryVerbose` 줄을 추가로 표시합니다. |
+| `-vvv` | `Debug` 줄을 추가로 표시합니다. |
 
 <!-- When working out a detail is expensive, such as a count that runs a query, compare `c.Verbosity` with the level first, so the query only runs when the line will show: -->
 쿼리로 개수를 세는 것처럼 상세 정보를 계산하는 비용이 크다면 먼저 `c.Verbosity`를 수준과 비교하세요. 그러면 해당 줄이 표시될 때만 쿼리가 실행됩니다.
@@ -356,8 +365,8 @@ if c.Verbosity >= console.Verbose {
 <!-- ## Prompting for input -->
 ## Prompting for input
 
-<!-- When a command needs answers from the person running it, such as the name and email address of a new user, you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed, such as a password, and `Confirm` for yes or no questions: -->
-새 사용자의 이름과 이메일 주소처럼 명령어 실행자의 답변이 필요하다면 질문할 수 있습니다. 텍스트에는 `Ask`, 비밀번호처럼 입력 중 숨겨야 하는 값에는 `Secret`, 예/아니요 질문에는 `Confirm`을 사용하세요.
+<!-- When a command needs answers from the person running it (for example, the name and email address of a new user), you may ask for them. Use `Ask` for text, `Secret` for input that stays hidden as it's typed (like a password), and `Confirm` for yes or no questions: -->
+명령을 실행하는 사람에게 답변을 받아야 하는 경우(예: 새 사용자의 이름과 이메일 주소), 질문을 할 수 있습니다. 텍스트에는 `Ask`을, 입력하는 동안 내용이 숨겨지는 입력(예: 비밀번호)에는 `Secret`을, 예 또는 아니요로 답하는 질문에는 `Confirm`를 사용하세요:
 
 ```go
 package commands
@@ -444,8 +453,8 @@ email, err := c.Ask(ctx, "What is their email address?",
 )
 ```
 
-<!-- `console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question, such as what the answer is for: -->
-`console.Placeholder`는 빈 답변란에 흐린 예시 텍스트를 표시하지만 예시를 답변으로 사용하지 않습니다. `console.Hint`는 답변의 용도 같은 설명을 질문 아래 한 줄로 표시합니다.
+<!-- `console.Placeholder` shows dimmed example text in an empty answer without making the example the answer. `console.Hint` shows a line under the question explaining what the answer is for: -->
+`console.Placeholder`은 빈 답변에 흐리게 표시된 예시 텍스트를 보여 주며, 이 예시를 답변으로 설정하지는 않습니다. `console.Hint`는 질문 아래에 답변의 용도를 설명하는 한 줄을 표시합니다:
 
 ```go
 email, err := c.Ask(ctx, "What is their email address?",
@@ -457,8 +466,8 @@ email, err := c.Ask(ctx, "What is their email address?",
 <!-- ### Menus -->
 ### Menus
 
-<!-- When the answer must be one of a few values, such as an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them: -->
-환경처럼 답변을 몇 가지 값 중에서 골라야 한다면 메뉴를 표시하세요. `Choice`는 화살표 키로 하나를 선택하도록 하고 선택한 값을 반환합니다. `MultiChoice`는 스페이스바로 여러 값을 선택하게 하며 나열된 순서대로 반환합니다.
+<!-- When the answer must be one of a few values, like an environment, show a menu. `Choice` asks for one choice, which the person picks with the arrow keys, and returns it. `MultiChoice` lets the person pick several with the space bar, and returns them in the order you listed them: -->
+환경처럼 몇 가지 값 중 하나를 답으로 선택해야 하는 경우 메뉴를 표시하세요. `Choice`는 방향키로 항목 하나를 선택하도록 요청하고 선택한 항목을 반환합니다. `MultiChoice`는 스페이스바로 여러 항목을 선택할 수 있게 하며, 항목을 나열한 순서대로 반환합니다:
 
 ```go
 env, err := c.Choice(ctx, "Which environment?", []string{"production", "staging"},
@@ -493,8 +502,8 @@ env, err := c.Select(ctx, "Which environment?", []console.Item[Environment]{
 }, console.Default(Staging))
 ```
 
-<!-- `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values, such as `Staging`, rather than their labels. -->
-`c.MultiSelect`는 여러 선택지에 대해 같은 동작을 하며 해당 값들을 반환합니다. 기본값과 유효성 검증 함수는 표시 이름 대신 `Staging` 같은 항목 값을 받습니다.
+<!-- `c.MultiSelect` does the same for several choices and returns their values. Defaults and validation functions take the items' values (like `Staging`) rather than their labels. -->
+`c.MultiSelect`는 여러 항목을 선택할 때 같은 방식으로 동작하며 선택한 항목의 값을 반환합니다. 기본값과 유효성 검사 함수에는 항목의 레이블 대신 값(예: `Staging`)을 사용합니다.
 
 <a name="suggestions-and-multiline-answers"></a>
 <!-- ### Suggestions and multiline answers -->
@@ -616,10 +625,10 @@ spinner.Finish("Users loaded.")
 ```
 
 <!-- Call `Message` to change the display's label and `Hint` to show dimmed text under it. End every progress bar or spinner with `Finish`, `Cancel`, or `Fail`. These methods only change what the terminal shows, so return an error from `Run` to fail the command as well. You may call `Advance` from several goroutines at once. -->
-표시 이름을 바꾸려면 `Message`를, 그 아래에 흐린 텍스트를 표시하려면 `Hint`를 호출하세요. 모든 진행률 표시줄과 스피너는 `Finish`, `Cancel`, `Fail` 중 하나로 끝내야 합니다. 이 메서드는 터미널 표시만 바꾸므로 명령어도 실패 처리하려면 `Run`에서 오류를 반환하세요. 여러 고루틴에서 `Advance`를 동시에 호출할 수 있습니다.
+표시되는 레이블을 변경하려면 `Message`를 호출하고, 그 아래에 흐리게 표시된 텍스트를 보여 주려면 `Hint`를 호출하세요. 모든 진행률 표시줄이나 스피너는 `Finish`, `Cancel` 또는 `Fail`로 종료하세요. 이러한 메서드는 터미널에 표시되는 내용만 변경하므로, 명령도 실패하게 하려면 `Run`에서 오류를 반환하세요. 여러 고루틴에서 동시에 `Advance`를 호출할 수 있습니다.
 
-<!-- While a progress bar or spinner is showing, the messages your command writes, such as `c.Warn`, appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, such as in a log file, a progress bar shows only the message it ends with. -->
-진행률 표시줄이나 스피너가 표시되는 동안 `c.Warn` 같은 명령어 메시지는 그 위에 나타납니다. 시작하기 전에 질문을 모두 마치고 한 번에 하나씩 표시하세요. 로그 파일처럼 출력 대상이 터미널이 아니면 진행률 표시줄은 종료 메시지만 표시합니다.
+<!-- While a progress bar or spinner is showing, the messages your command writes (like `c.Warn`) appear above it. Ask any questions before you start one, and show one at a time. When the output isn't a terminal, for example in a log file, a progress bar shows only the message it ends with. -->
+진행률 표시줄이나 스피너가 표시되는 동안 명령이 출력하는 메시지(예: `c.Warn`)는 그 위에 나타납니다. 질문은 진행률 표시줄이나 스피너를 시작하기 전에 하고, 한 번에 하나씩 표시하세요. 출력 대상이 터미널이 아닌 경우(예: 로그 파일), 진행률 표시줄은 종료 시의 메시지만 표시합니다.
 
 <a name="processing-collections"></a>
 <!-- ### Processing collections -->
@@ -662,10 +671,10 @@ users, err := c.Spin("Loading users...", func() ([]models.User, error) {
 ```
 
 <!-- If the function returns an error, the spinner shows the failure and `Spin` returns the error. -->
-함수가 오류를 반환하면 스피너는 실패를 표시하고 `Spin`은 오류를 반환합니다.
+함수가 오류를 반환하면 스피너가 실패를 표시하고 `Spin`이 오류를 반환합니다.
 
-<!-- To show several progress bars and spinners together under one heading, such as for work that runs in goroutines of its own, start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`. -->
-각각 별도의 고루틴에서 실행되는 작업처럼 하나의 제목 아래에 여러 진행률 표시줄과 스피너를 함께 표시하려면 `c.ProgressGroup`이 반환하는 `*console.ProgressGroup`에서 시작하세요. 그런 다음 `Finish`로 그룹을 종료하세요.
+<!-- To show several progress bars and spinners together under one heading (for example, for work running in its own goroutines), start them from the `*console.ProgressGroup` that `c.ProgressGroup` returns, then end that group with `Finish`. -->
+여러 진행률 표시줄과 스피너를 하나의 제목 아래에 함께 표시하려면(예: 각자의 고루틴에서 실행되는 작업의 경우), `c.ProgressGroup`이 반환하는 `*console.ProgressGroup`에서 시작한 다음 `Finish`로 해당 그룹을 종료하세요.
 
 <a name="handling-signals"></a>
 <!-- ## Handling signals -->
@@ -886,11 +895,11 @@ func TestPruningDeletesOnlyStaleDrafts(t *testing.T) {
 }
 ```
 
-<!-- The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages, such as those from `Info`, `Success`, `Warn`, and `Error`, and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status. -->
-명령어는 테스트 프로세스 안에서 테스트 클라이언트의 데이터베이스로 실행되므로 테스트에서 만든 행을 볼 수 있습니다. Laravel은 표준 출력과 표준 오류를 별도로 캡처합니다. `Line`과 `Table`의 결과는 표준 출력(`AssertOutputContains`)으로 갑니다. `Info`, `Success`, `Warn`, `Error` 등의 메시지와 `Run`이 반환하는 오류는 표준 오류(`AssertErrorOutputContains`)로 갑니다. 출력이 없는지 확인하려면 `AssertOutputMissing`, `AssertErrorOutputMissing`, `AssertNoOutput`을, 종료 상태를 확인하려면 `AssertExitCode` 또는 `AssertFailed`를 사용하세요.
+<!-- The command runs in the test's process with the test client's database, so it sees the rows the test created. Laravel captures standard output and standard error separately. Results from `Line` and `Table` go to standard output (`AssertOutputContains`), while messages (from `Info`, `Success`, `Warn`, and `Error`) and the error `Run` returns go to standard error (`AssertErrorOutputContains`). Use `AssertOutputMissing`, `AssertErrorOutputMissing`, and `AssertNoOutput` to check for absent output, and `AssertExitCode` or `AssertFailed` to check the exit status. -->
+명령은 테스트 클라이언트의 데이터베이스를 사용하여 테스트 프로세스에서 실행되므로 테스트가 생성한 행에 접근할 수 있습니다. Laravel은 표준 출력과 표준 오류를 별도로 캡처합니다. `Line` 및 `Table`의 결과는 표준 출력(`AssertOutputContains`)으로 전달되고, 메시지(`Info`, `Success`, `Warn`, `Error`에서 생성)와 `Run`이 반환하는 오류는 표준 오류(`AssertErrorOutputContains`)로 전달됩니다. 출력이 없는지 확인하려면 `AssertOutputMissing`, `AssertErrorOutputMissing`, `AssertNoOutput`을 사용하고, 종료 상태를 확인하려면 `AssertExitCode` 또는 `AssertFailed`을 사용하세요.
 
 <!-- `Command` splits the command line on spaces, and quotes group words into one argument. To pass exact argument strings, use `CommandArgs`: -->
-`Command`는 명령줄을 공백으로 나누며 따옴표로 묶은 단어들을 하나의 인수로 취급합니다. 정확한 인수 문자열을 전달하려면 `CommandArgs`를 사용하세요.
+`Command`은 명령줄을 공백으로 분리하며, 따옴표는 여러 단어를 하나의 인수로 묶습니다. 인수 문자열을 정확히 전달하려면 `CommandArgs`을 사용하세요:
 
 ```go
 client.CommandArgs([]string{"posts:publish", "42", "--force"}).AssertSuccessful()
@@ -908,11 +917,11 @@ client.Command("user:create",
 ).AssertSuccessful()
 ```
 
-<!-- Answer a `MultiChoice` with the choices separated by commas, such as `"admin, editor"`, a `Select` or `MultiSelect` with the items' labels, such as `"Staging"`, and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
-`MultiChoice`에는 `"admin, editor"`처럼 쉼표로 구분한 선택지로, `Select`나 `MultiSelect`에는 `"Staging"`처럼 항목의 표시 이름으로, 여러 줄 프롬프트에는 `\n`으로 연결한 줄들로 답하세요. 명령어의 질문이 다음 답변에 해당하지 않거나 답변한 질문을 명령어가 끝내 묻지 않으면 테스트가 실패합니다. 답변을 전달하지 않으면 `-n`처럼 각 프롬프트가 기본값을 사용합니다.
+<!-- Answer a `MultiChoice` with the choices separated by commas (like `"admin, editor"`), a `Select` or `MultiSelect` with the items' labels (like `"Staging"`), and a multiline prompt with the lines joined by `\n`. The test fails when the command asks a question that the next answer isn't for, or never asks a question that you answered. Without any answers, each prompt takes its default, as with `-n`. -->
+`MultiChoice`에는 선택 항목을 쉼표로 구분하여(예: `"admin, editor"`), `Select` 또는 `MultiSelect`에는 항목의 레이블로(예: `"Staging"`), 여러 줄 프롬프트에는 각 줄을 `\n`로 연결하여 답하세요. 명령이 다음 답변에 해당하지 않는 질문을 하거나, 답변을 제공한 질문을 끝내 하지 않으면 테스트가 실패합니다. 답변이 하나도 없으면 `-n`을 사용할 때처럼 각 프롬프트가 기본값을 사용합니다.
 
 <!-- To test signal traps, send a simulated signal with `laraveltest.Signal`: -->
-시그널 포착을 테스트하려면 `laraveltest.Signal`로 모의 시그널을 보내세요.
+시그널 트랩을 테스트하려면 `laraveltest.Signal`으로 모의 시그널을 보내세요:
 
 ```go
 client.Command("posts:prune", laraveltest.Signal(os.Interrupt)).
@@ -920,5 +929,9 @@ client.Command("posts:prune", laraveltest.Signal(os.Interrupt)).
 	AssertErrorOutputContains("Stopped.")
 ```
 
+<!--
 > [!WARNING]
-> 명령어는 테스트에서도 실제 작업을 수행합니다. 예를 들어 `--show` 없이 `key:generate`를 실행하면 `.env` 파일에 씁니다. `serve`는 컨텍스트가 종료될 때까지 반환하지 않으므로 라우트는 [HTTP tests](testing.md#making-requests)로 테스트하세요.
+> Commands do their real work in tests. For example, running `key:generate` without `--show` writes your `.env` file. `serve` doesn't return until its context ends, so test your routes with [HTTP tests](testing.md#making-requests) instead.
+-->
+> [!WARNING]
+> 명령은 테스트에서도 실제 작업을 수행합니다. 예를 들어 `--show` 없이 `key:generate`을 실행하면 `.env` 파일에 씁니다. `serve`은 해당 컨텍스트가 종료될 때까지 반환하지 않으므로, 대신 [HTTP tests](testing.md#making-requests)으로 라우트를 테스트하세요.

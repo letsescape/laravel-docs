@@ -60,8 +60,8 @@ impl Deployed {
 <!-- ## Setting up a Slack app -->
 ## Setting up a Slack app
 
-<!-- Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace, such as alerts for your team: -->
-Slack 메시지를 보내기 전에 Slack 앱을 만드세요. 앱은 메시지를 게시하는 봇이며 토큰은 `SLACK_BOT_TOKEN`에 넣습니다. 팀 알림 등 자체 워크스페이스에 게시하려면 다음과 같이 설정합니다.
+<!-- Before you send Slack messages, create a Slack app. The app is the bot that posts your messages, and its token goes in `SLACK_BOT_TOKEN`. To post to your own workspace (alerts for your team, for example): -->
+Slack 메시지를 보내기 전에 Slack 앱을 만드세요. 이 앱은 메시지를 게시하는 봇이며, 앱의 토큰은 `SLACK_BOT_TOKEN`에 넣습니다. 자신의 워크스페이스에 게시하려면(예: 팀을 위한 알림) 다음 단계를 따르세요:
 
 <!--
 1. Open [Your Apps](https://api.slack.com/apps), select **Create New App**, then **From scratch**. Name the app and pick your workspace.
@@ -70,11 +70,11 @@ Slack 메시지를 보내기 전에 Slack 앱을 만드세요. 앱은 메시지�
 4. Copy the **Bot User OAuth Token**, which starts with `xoxb-`, into `SLACK_BOT_TOKEN`.
 5. Invite the app to each channel it posts to, by typing `/invite @YourApp` in the channel.
 -->
-1. [Your Apps](https://api.slack.com/apps)를 열고 **Create New App**, **From scratch**를 선택합니다. 앱 이름을 지정하고 워크스페이스를 선택합니다.
-2. **OAuth & Permissions**를 엽니다. **Bot Token Scopes**에 `chat:write`를 추가합니다.
-3. **Install to Workspace**를 선택한 뒤 **Allow**를 선택합니다.
-4. `xoxb-`로 시작하는 **Bot User OAuth Token**을 복사해 `SLACK_BOT_TOKEN`에 넣습니다.
-5. 게시할 각 채널에서 `/invite @YourApp`을 입력해 앱을 초대합니다.
+1. [Your Apps](https://api.slack.com/apps)을 열고 **Create New App**을 선택한 다음 **From scratch**를 선택하세요. 앱 이름을 지정하고 워크스페이스를 선택하세요.
+2. **OAuth & Permissions**를 여세요. **Bot Token Scopes** 아래에 `chat:write`를 추가하세요.
+3. **Install to Workspace**를 선택한 다음 **Allow**를 선택하세요.
+4. `xoxb-`로 시작하는 **Bot User OAuth Token**을 복사하여 `SLACK_BOT_TOKEN`에 넣으세요.
+5. 앱이 메시지를 게시할 각 채널에서 `/invite @YourApp`를 입력하여 앱을 초대하세요.
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
 초대 없이 공개 채널에 게시하려면 `chat:write.public` 스코프도 추가하세요. 비공개 채널에는 항상 초대가 필요합니다.
@@ -108,13 +108,13 @@ impl ReceivesSlack for Team {
 ```
 
 <!-- When `slack_route` returns `None`, as it does here for a team that hasn't picked a channel, the notifiable doesn't receive Slack messages. -->
-이 예제에서 채널을 선택하지 않은 팀처럼 `slack_route`가 `None`을 반환하면 해당 대상은 Slack 메시지를 받지 않습니다.
+여기서 채널을 선택하지 않은 팀의 경우처럼 `slack_route`가 `None`을 반환하면 알림 수신 대상은 Slack 메시지를 받지 않습니다.
 
-<!-- `Route::channel` takes a channel ID, such as `C0123ABCDEF`, or a name, such as `#ops`. Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID, such as `U0123ABCDEF`, posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings. -->
-`Route::channel`은 `C0123ABCDEF` 같은 채널 ID나 `#ops` 같은 이름을 받습니다. 채널 이름이 바뀌어도 작동하므로 ID를 권장합니다. 채널 ID는 Slack 채널 상세 정보 맨 아래에 있습니다. Slack 앱 설정의 **App Home**에서 **Messages Tab**을 활성화한 뒤 `U0123ABCDEF` 같은 사용자 ID를 전달하면 해당 사용자와 앱 사이의 다이렉트 메시지에 게시합니다.
+<!-- `Route::channel` takes a channel ID (`C0123ABCDEF`) or a name (`#ops`). Prefer IDs, because they still work after someone renames the channel. You'll find a channel's ID at the bottom of its details in Slack. Passing a user ID (`U0123ABCDEF`) posts to that user's direct messages with your app once you enable the **Messages Tab** under **App Home** in your Slack app's settings. -->
+`Route::channel`는 채널 ID(`C0123ABCDEF`) 또는 이름(`#ops`)을 받습니다. 누군가 채널 이름을 변경해도 계속 작동하므로 ID를 사용하는 것이 좋습니다. 채널 ID는 Slack의 채널 세부 정보 하단에서 찾을 수 있습니다. Slack 앱 설정의 **App Home** 아래에서 **Messages Tab**을 활성화한 후 사용자 ID(`U0123ABCDEF`)를 전달하면 해당 사용자와 앱 간의 다이렉트 메시지에 게시됩니다.
 
 <!-- If you don't need to pick channels dynamically or manage a bot token, you can route notifications to a Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks) instead using `Route::webhook`. This is useful for letting customers paste a webhook URL into their notification settings, or for posting internal alerts without configuring `SLACK_BOT_TOKEN`: -->
-채널을 동적으로 선택하거나 봇 토큰을 관리할 필요가 없다면 `Route::webhook`을 사용해 Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)으로 알림을 보낼 수 있습니다. 고객이 알림 설정에 웹훅 URL을 붙여 넣도록 하거나 `SLACK_BOT_TOKEN` 설정 없이 내부 알림을 게시할 때 유용합니다.
+채널을 동적으로 선택하거나 봇 토큰을 관리할 필요가 없다면, 대신 `Route::webhook`을 사용하여 Slack [incoming webhook](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks)으로 알림을 라우팅할 수 있습니다. 고객이 알림 설정에 웹훅 URL을 붙여 넣도록 하거나, `SLACK_BOT_TOKEN`을 구성하지 않고 내부 알림을 게시할 때 유용합니다:
 
 ```rust
 use laravel::notification::ReceivesSlack;
@@ -134,23 +134,23 @@ impl ReceivesSlack for Team {
 <!-- ### Posting to your users' workspaces -->
 ### Posting to your users' workspaces
 
-<!-- A platform that notifies its customers, such as with deployment messages in each team's channel, needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace. -->
-각 팀 채널에 배포 메시지를 보내는 등 고객에게 알림을 보내는 플랫폼은 고객별 워크스페이스에 앱이 설치되어야 합니다. 각 고객은 Slack OAuth 절차로 앱을 추가하고, 애플리케이션은 해당 워크스페이스의 봇 토큰을 받습니다.
+<!-- A platform that notifies its customers (for example, with deployment messages in each team's channel) needs its app in each customer's workspace. Each customer adds your app through Slack's OAuth flow, which gives your application a bot token for their workspace. -->
+고객에게 알림을 보내는 플랫폼(예: 각 팀의 채널에 배포 메시지를 보내는 플랫폼)은 각 고객의 워크스페이스에 앱이 있어야 합니다. 각 고객은 Slack의 OAuth 흐름을 통해 앱을 추가하며, 이 과정에서 애플리케이션은 해당 고객의 워크스페이스용 봇 토큰을 받습니다.
 
 <a name="distributing-your-app"></a>
 <!-- #### Distributing your app -->
 #### Distributing your app
 
 <!--
-1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL, such as `https://example.com/slack/callback`. It must use HTTPS.
-2. Add the bot token scopes your app needs, such as `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
+1. In your app's settings, open **OAuth & Permissions**. Under **Redirect URLs**, add your callback URL (for example, `https://example.com/slack/callback`). It must use HTTPS.
+2. Add the bot token scopes your app needs, like `chat:write` and `incoming-webhook`. With `incoming-webhook`, the person who adds the app picks a channel on Slack's consent screen.
 3. Open **Manage Distribution** and activate public distribution. Other workspaces can then add your app without a listing in the Slack Marketplace.
 4. Copy the **Client ID** and **Client Secret** from **Basic Information**, and add them to your `.env` file:
 -->
-1. 앱 설정에서 **OAuth & Permissions**를 엽니다. **Redirect URLs**에 `https://example.com/slack/callback` 같은 콜백 URL을 추가합니다. HTTPS를 사용해야 합니다.
-2. `chat:write`, `incoming-webhook` 등 앱에 필요한 봇 토큰 스코프를 추가합니다. `incoming-webhook`을 사용하면 앱을 추가하는 사람이 Slack 동의 화면에서 채널을 선택합니다.
-3. **Manage Distribution**을 열고 공개 배포를 활성화합니다. 그러면 Slack Marketplace에 등록하지 않아도 다른 워크스페이스에서 앱을 추가할 수 있습니다.
-4. **Basic Information**에서 **Client ID**와 **Client Secret**을 복사해 `.env` 파일에 추가합니다.
+1. 앱 설정에서 **OAuth & Permissions**를 여세요. **Redirect URLs** 아래에 콜백 URL(예: `https://example.com/slack/callback`)을 추가하세요. 이 URL은 HTTPS를 사용해야 합니다.
+2. `chat:write` 및 `incoming-webhook` 등 앱에 필요한 봇 토큰 범위를 추가하세요. `incoming-webhook`를 사용하면 앱을 추가하는 사람이 Slack의 동의 화면에서 채널을 선택합니다.
+3. **Manage Distribution**을 열고 공개 배포를 활성화하세요. 그러면 Slack Marketplace에 등록하지 않아도 다른 워크스페이스에서 앱을 추가할 수 있습니다.
+4. **Basic Information**에서 **Client ID**와 **Client Secret**을 복사하여 `.env` 파일에 추가하세요:
 
 ```ini
 SLACK_CLIENT_ID=1234567890.1234567890
@@ -260,8 +260,8 @@ impl ReceivesSlack for Team {
 }
 ```
 
-<!-- Teams often want their messages in another channel later, such as one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope. -->
-나중에 팀이 설정 페이지에서 고른 채널 등 다른 채널로 메시지를 받으려 할 수 있습니다. 해당 채널 ID를 `slack_channel_id`에 저장하고 팀에 `/invite @YourApp`으로 채널에 앱을 초대하도록 요청하세요. 앱에 `chat:write.public` 스코프가 있으면 공개 채널에는 초대가 필요하지 않습니다.
+<!-- Teams often want their messages in another channel later, like one they pick on your settings page. Store that channel's ID in `slack_channel_id` instead, and ask the team to invite your app to the channel with `/invite @YourApp`. A public channel needs no invitation when the app has the `chat:write.public` scope. -->
+팀은 나중에 설정 페이지에서 선택한 채널 등 다른 채널에서 메시지를 받기를 원하는 경우가 많습니다. 대신 해당 채널의 ID를 `slack_channel_id`에 저장하고, 팀에 `/invite @YourApp`을 사용하여 앱을 채널에 초대하도록 요청하세요. 앱에 `chat:write.public` 범위가 있으면 공개 채널에는 초대가 필요하지 않습니다.
 
 <a name="writing-messages"></a>
 <!-- ## Writing messages -->
@@ -280,22 +280,31 @@ let message = Message::new("Invoice #42 was paid by Taylor");
 <!-- ### Text and escaping -->
 ### Text and escaping
 
-<!-- Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, such as `*bold*`, `_italic_`, and `` `code` ``. -->
-Slack은 `&`, `<`, `>`를 마크업으로 해석합니다. 예를 들어 `<!channel>`은 채널 전체에 알리고 `<https://example.com|click>`는 링크입니다. Laravel은 메시지에 전달한 모든 문자열에서 이 문자를 이스케이프하므로 이름을 `<!channel>`로 지정한 고객이 전체 채널에 알림을 보낼 수 없습니다. `*bold*`, `_italic_`, `` `code` `` 같은 Slack의 다른 서식은 문자열에서 계속 사용할 수 있습니다.
+<!-- Slack reads `&`, `<`, and `>` as markup. For example, `<!channel>` notifies a whole channel, and `<https://example.com|click>` is a link. Laravel escapes these characters in every string you give a message, so a customer who names themselves `<!channel>` can't notify your whole channel. Slack's other formatting still works in strings, including `*bold*`, `_italic_`, and `` `code` ``. -->
+Slack은 `&`, `<`, `>`를 마크업으로 해석합니다. 예를 들어, `<!channel>`는 채널 전체에 알림을 보내고, `<https://example.com|click>`는 링크입니다. Laravel은 메시지에 전달하는 모든 문자열에서 이러한 문자를 이스케이프하므로, 자신의 이름을 `<!channel>`로 지정한 고객이 채널 전체에 알림을 보낼 수 없습니다. `*bold*`, `_italic_`, `` `code` ``를 비롯한 Slack의 다른 서식은 문자열에서 그대로 작동합니다.
 
 <!-- To send mentions, links, and dates, build `slack::Markdown`, which Laravel sends as it is: -->
-멘션, 링크, 날짜를 보내려면 Laravel이 그대로 전송하는 `slack::Markdown`을 만드세요.
+멘션, 링크, 날짜를 보내려면 `slack::Markdown`를 생성하세요. Laravel은 이를 그대로 전송합니다:
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `slack::markdown!("*{}* paid", name)` | Markdown formatted like `format!` that escapes interpolated arguments unless they are `Markdown` |
+| `slack::mention(user_id)` | A mention that notifies the user (`<@U0123ABCDEF>`) |
+| `slack::link(url, label)` | A link with an escaped label |
+| `slack::date(timestamp)` | A date and time that each reader sees in their own time zone |
+| `Markdown::raw(markup)` | Markup you write yourself (for example, `<!here>`) |
+-->
 | 함수 | 반환값 |
 | --- | --- |
-| `slack::markdown!("*{}* paid", name)` | `format!`처럼 서식을 지정하고 보간한 인수가 `Markdown`이 아니면 이스케이프하는 Markdown |
-| `slack::mention(user_id)` | `<@U0123ABCDEF>`처럼 사용자에게 알리는 멘션 |
-| `slack::link(url, label)` | 레이블을 이스케이프한 링크 |
-| `slack::date(timestamp)` | 각 독자가 자신의 시간대로 보는 날짜와 시간 |
-| `Markdown::raw(markup)` | `<!here>`처럼 직접 작성한 마크업 |
+| `slack::markdown!("*{}* paid", name)` | `format!`처럼 서식이 지정된 Markdown으로, 보간된 인수가 `Markdown`인 경우를 제외하고 해당 인수를 이스케이프함 |
+| `slack::mention(user_id)` | 사용자에게 알림을 보내는 멘션(`<@U0123ABCDEF>`) |
+| `slack::link(url, label)` | 레이블이 이스케이프된 링크 |
+| `slack::date(timestamp)` | 각 독자에게 자신의 시간대로 표시되는 날짜와 시간 |
+| `Markdown::raw(markup)` | 직접 작성한 마크업(예: `<!here>`) |
 
 <!-- Combine them with `markdown!`: -->
-`markdown!`으로 조합하세요.
+`markdown!`를 사용해 조합하세요:
 
 ```rust
 use laravel::slack;
@@ -341,34 +350,49 @@ let message = Message::new("Invoice #42 was paid")
     .context(["Sent by Example"]);
 ```
 
-| 메서드 | 추가하는 내용 |
+<!--
+| Method | Adds |
+| --- | --- |
+| `header(text)` | Large, bold, plain text |
+| `section(section)` | A `Section`, or text for one |
+| `divider()` | A line between blocks |
+| `image(url, alt_text)` | An image |
+| `actions(elements)` | Buttons and menus side by side |
+| `context(elements)` | Small text and images |
+| `block(block)` | Any block, including a `serde_json::Value` for blocks without a builder (like `rich_text`) |
+-->
+| 메서드 | 추가하는 요소 |
 | --- | --- |
 | `header(text)` | 크고 굵은 일반 텍스트 |
-| `section(section)` | `Section` 또는 그에 사용할 텍스트 |
-| `divider()` | 블록 사이 구분선 |
+| `section(section)` | `Section` 또는 해당 요소에 사용할 텍스트 |
+| `divider()` | 블록 사이의 구분선 |
 | `image(url, alt_text)` | 이미지 |
-| `actions(elements)` | 나란히 배치한 버튼과 메뉴 |
+| `actions(elements)` | 버튼과 메뉴를 나란히 배치 |
 | `context(elements)` | 작은 텍스트와 이미지 |
-| `block(block)` | `rich_text`처럼 빌더가 없는 블록의 `serde_json::Value`를 포함한 모든 블록 |
+| `block(block)` | 빌더가 없는 블록(예: `rich_text`)을 위한 `serde_json::Value`를 포함한 모든 블록 |
 
-<!-- A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (such as `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`). -->
-`Section`에는 Markdown 텍스트, 두 컬럼으로 표시하는 최대 10개 필드, 액세서리 요소 하나(버튼, 메뉴, 이미지)를 넣을 수 있습니다. `actions`와 `context`는 같은 타입의 요소 배열을 받거나 요소 타입을 섞을 때는 튜플을 받습니다. 예를 들어 `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`처럼 사용합니다.
+<!-- A `Section` can contain markdown text, up to ten two-column fields, and a single accessory element (a button, menu, or image). `actions` and `context` accept an array of homogeneous elements, or a tuple when mixing element types (for example, `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`). -->
+`Section`에는 마크다운 텍스트, 최대 10개의 2열 필드, 하나의 액세서리 요소(버튼, 메뉴 또는 이미지)를 포함할 수 있습니다. `actions` 및 `context`는 같은 유형의 요소로 구성된 배열을 받으며, 요소 유형을 혼합할 때는 튜플을 받습니다(예: `.context((Image::new(avatar_url, "Taylor"), "Deployed by Taylor"))`).
 
 <!-- Use `Button::link(label, url)` to open a URL and `Button::action(label, action)` to trigger an [interactive action](#writing-actions). Chain `.primary()` for a green button, `.danger()` for a red button, and `.confirm("Refund $1,200?")` to require confirmation before firing the action. -->
-URL을 열려면 `Button::link(label, url)`, [interactive action](#writing-actions)을 실행하려면 `Button::action(label, action)`을 사용하세요. 초록색 버튼은 `.primary()`, 빨간색 버튼은 `.danger()`를 체이닝하고, 실행 전에 확인을 받으려면 `.confirm("Refund $1,200?")`를 체이닝합니다.
+URL을 열려면 `Button::link(label, url)`를 사용하고, [interactive action](#writing-actions)을 트리거하려면 `Button::action(label, action)`를 사용하세요. 초록색 버튼에는 `.primary()`를, 빨간색 버튼에는 `.danger()`를 체이닝하고, 액션 실행 전에 확인을 요구하려면 `.confirm("Refund $1,200?")`를 체이닝하세요.
 
+<!--
 > [!NOTE]
-> 설계 중 메시지 레이아웃을 확인하려면 `message.builder_url()`을 출력하세요. 해당 URL은 작성한 블록을 미리 불러온 Slack Block Kit Builder를 엽니다.
+> To inspect a message's layout while designing it, print `message.builder_url()`, which opens Slack's Block Kit Builder preloaded with your blocks.
+-->
+> [!NOTE]
+> 메시지를 디자인하면서 레이아웃을 확인하려면 `message.builder_url()`를 출력하세요. 블록이 미리 로드된 Slack의 Block Kit Builder가 열립니다.
 
 <a name="message-options"></a>
 <!-- ### Message options -->
 ### Message options
 
 <!-- Beyond blocks, `Message` supports options for threading and link previews: call `thread(ts)` to reply inside an existing thread, `reply_broadcast()` to also echo the reply to the channel, and `unfurl_links(false)` or `unfurl_media(false)` to disable automatic previews. -->
-`Message`는 블록 외에도 스레드 및 링크 미리보기 옵션을 지원합니다. 기존 스레드에 답하려면 `thread(ts)`, 답글을 채널에도 표시하려면 `reply_broadcast()`, 자동 미리보기를 비활성화하려면 `unfurl_links(false)` 또는 `unfurl_media(false)`를 호출하세요.
+블록 외에도 `Message`는 스레드와 링크 미리보기 옵션을 지원합니다. 기존 스레드 안에 답글을 달려면 `thread(ts)`를, 답글을 채널에도 표시하려면 `reply_broadcast()`를, 자동 미리보기를 비활성화하려면 `unfurl_links(false)` 또는 `unfurl_media(false)`를 호출하세요.
 
-<!-- To post under another name or icon, such as a "Deploy bot" with a rocket, call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them: -->
-로켓 아이콘의 배포 봇처럼 다른 이름이나 아이콘으로 게시하려면 `username(name)`, `icon_emoji(":rocket:")`, `icon_url(url)`을 호출하세요. `chat:write.customize` 스코프가 필요하며 웹훅에서는 무시됩니다.
+<!-- To post under another name or icon (a "Deploy bot" with a rocket, for example), call `username(name)`, `icon_emoji(":rocket:")`, or `icon_url(url)`. These need the `chat:write.customize` scope, and webhooks ignore them: -->
+다른 이름이나 아이콘으로 게시하려면(예: 로켓 아이콘을 사용하는 "Deploy bot") `username(name)`, `icon_emoji(":rocket:")` 또는 `icon_url(url)`를 호출하세요. 여기에는 `chat:write.customize` 권한 범위가 필요하며, 웹훅은 이 설정들을 무시합니다:
 
 ```rust
 use laravel::slack::Message;
@@ -385,10 +409,10 @@ Message::new("Deploy finished.")
 ### Slack's limits
 
 <!-- Slack refuses messages over its Block Kit limits, such as 50 blocks a message, 3,000 characters of section text, and 75 characters in a button's label. Laravel checks each message against these limits before it sends anything, so a message over a limit fails in your tests rather than only in production. -->
-Slack은 메시지당 50블록, 섹션 텍스트 3,000자, 버튼 레이블 75자 같은 Block Kit 한도를 넘는 메시지를 거부합니다. Laravel은 전송 전에 각 메시지를 한도와 대조하므로 한도를 넘은 메시지는 프로덕션에서만 실패하는 것이 아니라 테스트에서도 실패합니다.
+Slack은 메시지당 블록 50개, 섹션 텍스트 3,000자, 버튼 레이블 75자와 같은 Block Kit 제한을 초과하는 메시지를 거부합니다. Laravel은 전송하기 전에 각 메시지가 이러한 제한을 준수하는지 확인하므로, 제한을 초과한 메시지는 프로덕션에서만 실패하는 것이 아니라 테스트에서 실패합니다.
 
-<!-- When Slack refuses a message for another reason, the send fails with Slack's error, such as `channel_not_found` or `not_in_channel`. -->
-다른 이유로 Slack이 메시지를 거부하면 `channel_not_found`나 `not_in_channel` 같은 Slack 오류와 함께 전송이 실패합니다.
+<!-- When Slack refuses a message for another reason, the send fails with Slack's error, like `channel_not_found` or `not_in_channel`. -->
+Slack이 다른 이유로 메시지를 거부하면 `channel_not_found` 또는 `not_in_channel`와 같은 Slack 오류와 함께 전송이 실패합니다.
 
 <a name="buttons-and-menus"></a>
 <!-- ## Buttons and menus -->
@@ -402,10 +426,10 @@ Slack은 메시지당 50블록, 섹션 텍스트 3,000자, 버튼 레이블 75�
 ### Receiving interactions
 
 <!-- You only need to configure an interaction endpoint if your Slack messages include interactive action buttons (`Button::action`) or menus. If you only send one-way notifications or link buttons (`Button::link`), you can skip this setup. -->
-Slack 메시지에 대화형 액션 버튼(`Button::action`)이나 메뉴가 있을 때만 상호작용 엔드포인트를 설정하면 됩니다. 단방향 알림이나 링크 버튼(`Button::link`)만 보낸다면 이 설정을 생략할 수 있습니다.
+Slack 메시지에 대화형 액션 버튼(`Button::action`)이나 메뉴가 포함된 경우에만 상호작용 엔드포인트를 구성하면 됩니다. 단방향 알림이나 링크 버튼(`Button::link`)만 보내는 경우에는 이 설정을 건너뛸 수 있습니다.
 
-<!-- 1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection: -->
-1. CSRF 보호를 건너뛰는 `routes::api`에 `slack::interactions` 라우트를 추가합니다.
+<!--
+1. Add a route for `slack::interactions` to `routes::api`, whose routes skip CSRF protection:
 
     ```rust
     use laravel::slack;
@@ -415,15 +439,24 @@ Slack 메시지에 대화형 액션 버튼(`Button::action`)이나 메뉴가 있
     }
     ```
 
-<!--
-2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL, such as `https://example.com/api/slack/interactions`. If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
+2. In your app's settings, open **Interactivity & Shortcuts** and turn on **Interactivity**. Set the **Request URL** to the route's URL (like `https://example.com/api/slack/interactions`). If **Socket Mode** is enabled, turn it off under **Settings** first, because `slack::interactions` receives requests over HTTP.
 3. Copy the **Signing Secret** from **Basic Information** into `SLACK_SIGNING_SECRET`.
 -->
-2. 앱 설정에서 **Interactivity & Shortcuts**를 열고 **Interactivity**를 켭니다. **Request URL**을 `https://example.com/api/slack/interactions` 같은 라우트 URL로 설정합니다. `slack::interactions`는 HTTP로 요청을 받으므로 **Socket Mode**가 활성화되어 있다면 먼저 **Settings**에서 끄세요.
+1. CSRF 보호를 건너뛰는 라우트가 있는 `routes::api`에 `slack::interactions`용 라우트를 추가합니다:
+
+    ```rust
+    use laravel::slack;
+
+    pub fn routes(route: &mut Router) {
+        route.post("/slack/interactions", slack::interactions);
+    }
+    ```
+
+2. 앱 설정에서 **Interactivity & Shortcuts**를 열고 **Interactivity**를 켭니다. **Request URL**을 라우트의 URL(예: `https://example.com/api/slack/interactions`)로 설정합니다. **Socket Mode**가 활성화되어 있다면 먼저 **Settings**에서 끕니다. `slack::interactions`는 HTTP로 요청을 수신하기 때문입니다.
 3. **Basic Information**의 **Signing Secret**을 `SLACK_SIGNING_SECRET`에 복사합니다.
 
 <!-- Slack expects a response within three seconds, so `slack::interactions` queues each action and responds immediately. [Run a queue worker](queues.md#running-the-worker), or set `QUEUE_CONNECTION=sync` in development to execute actions synchronously during the request. -->
-Slack은 3초 이내의 응답을 기대하므로 `slack::interactions`는 각 액션을 큐에 넣고 즉시 응답합니다. [Run a queue worker](queues.md#running-the-worker)에 따라 큐 워커를 실행하거나 개발 환경에서 `QUEUE_CONNECTION=sync`를 설정해 요청 중 액션을 동기적으로 실행하세요.
+Slack은 3초 이내에 응답을 받아야 하므로, `slack::interactions`는 각 액션을 큐에 넣고 즉시 응답합니다. [Run a queue worker](queues.md#running-the-worker)하거나, 개발 환경에서 `QUEUE_CONNECTION=sync`를 설정하여 요청 처리 중에 액션을 동기적으로 실행하세요.
 
 <a name="writing-actions"></a>
 <!-- ### Writing actions -->
@@ -500,8 +533,12 @@ impl Refund {
 }
 ```
 
+<!--
 > [!NOTE]
-> 사용자의 `slack_id`를 채우려면 대부분의 앱은 Slack의 [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web API 메서드로 이메일을 검색해 ID를 사용자에 캐시하거나, 사용자가 OAuth로 Slack 계정을 연결할 때 저장합니다. 이메일 검색에는 `users:read.email` 봇 스코프가 필요합니다.
+> To populate a user's `slack_id`, most apps either look it up by email using Slack's [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web API method (which requires the `users:read.email` bot scope) and cache the ID on the user, or store it when a user connects their Slack account via OAuth.
+-->
+> [!NOTE]
+> 사용자의 `slack_id` 값을 채우기 위해 대부분의 앱은 Slack의 [`users.lookupByEmail`](https://docs.slack.dev/reference/methods/users.lookupByEmail) Web API 메서드(`users:read.email` 봇 범위 필요)를 사용하여 이메일로 조회하고 해당 ID를 사용자 정보에 캐시하거나, 사용자가 OAuth를 통해 Slack 계정을 연결할 때 저장합니다.
 
 <a name="menus"></a>
 <!-- ### Menus -->

@@ -38,9 +38,9 @@ Laravel reads these environment variables when configuring logging:
 
 | Variable | What it sets | Default |
 | --- | --- | --- |
-| `LOG_LEVEL` | The [level](#log-levels) of messages to write, with optional per-package overrides such as `info,sms=debug` | `info` |
+| `LOG_LEVEL` | The [level](#log-levels) of messages to write, with optional per-package overrides like `info,sms=debug` | `info` |
 | `LOG_FORMAT` | The [format](#formats): `text` or `json` | `text` |
-| `LOG_CHANNEL` | The [channels](#channels) to write to, such as `stderr,daily` | `stderr` |
+| `LOG_CHANNEL` | The [channels](#channels) to write to (for example, `stderr,daily`) | `stderr` |
 | `LOG_DAILY_LEVEL`, `LOG_STDERR_LEVEL`, `LOG_STDOUT_LEVEL` | A [channel's own level](#channel-levels-and-formats) | `LOG_LEVEL` |
 | `LOG_DAILY_FORMAT`, `LOG_STDERR_FORMAT`, `LOG_STDOUT_FORMAT` | A [channel's own format](#channel-levels-and-formats) | `LOG_FORMAT` |
 | `LOG_DAILY_DAYS` | How many days of files the `daily` channel keeps, or `0` to keep all of them | `14` |
@@ -94,7 +94,7 @@ Channels control where Laravel writes your logs:
 | --- | --- |
 | `stderr` | Standard error, where process managers and containers collect logs. The default. |
 | `stdout` | Standard output. |
-| `daily` | A file for each day in `storage/logs`, such as `laravel-2026-11-12.log`. |
+| `daily` | A file for each day in `storage/logs` (like `laravel-2026-11-12.log`). |
 
 To write to more than one channel at once, separate the channel names with commas in `LOG_CHANNEL`.
 
@@ -131,7 +131,7 @@ slog.WarnContext(ctx, "The mail provider is slow.")
 slog.ErrorContext(ctx, "The welcome email couldn't be sent.")
 ```
 
-Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context, such as with `slog.Info`, doesn't carry it, so always use the functions whose names end in `Context`.
+Pass the request `r` as the context in a handler, and the `ctx` your code receives everywhere else. Each message then automatically includes the [context](#request-context) of the active request, command, or job, so you don't need to log the request ID manually. A message logged without a context (with `slog.Info`, for example) doesn't carry it, so always use the functions whose names end in `Context`.
 
 <a name="structured-fields"></a>
 ### Structured fields
@@ -174,7 +174,7 @@ In `text` format, the fields appear after the message. In `json` format, each fi
 time=2026-11-10T03:53:15.478Z level=INFO msg="Order placed." order=1042 total=4999 request_id=ab42b08da41e7b2ddd21a1bf552b06d7
 ```
 
-To nest several fields that belong together under one key, such as a customer's ID and email address, use `slog.Group`. In `text` format, the group's name prefixes each of its keys, as in `customer.id=7`:
+To nest several fields that belong together under one key (like a customer's ID and email address), use `slog.Group`. In `text` format, the group's name prefixes each of its keys (`customer.id=7`):
 
 ```go
 slog.InfoContext(r, "Order placed.",
@@ -205,7 +205,7 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-In code that receives only a context, such as a service your handler calls, use `web.RequestID(ctx)` instead.
+In code that receives only a context, like a service your handler calls, use `web.RequestID(ctx)` instead.
 
 <a name="command-context"></a>
 ### Commands, jobs, and scheduled tasks
@@ -221,7 +221,7 @@ time=2026-11-10T04:00:00.112Z level=INFO msg="Generating the monthly report." co
 <a name="adding-context"></a>
 ### Adding context
 
-Sometimes every log line written during a request should include shared information, such as the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it:
+Sometimes every log line written during a request should include shared information, like the current tenant in a multi-tenant application. Any value you add to the request's context with `log.With`, from Laravel's `log` package, is automatically attached to every later line logged with that context. A [middleware](middleware.md) is a good place to add it:
 
 ```go
 package middleware
@@ -258,7 +258,7 @@ time=2026-11-10T03:53:15.478Z level=ERROR msg="charge declined" method=POST path
 time=2026-11-10T03:54:02.031Z level=ERROR msg="panic: runtime error: index out of range [3] with length 3" method=GET path=/reports location=/srv/app/handlers/reports/reports.go:27 type=*web.PanicError stack="goroutine 34 [running]:\n…" request_id=0b7e2d4c9a1f4e6b8d3c5a7f9e1b2d4c
 ```
 
-The error handler only logs `5xx` failures. Client errors such as a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors).
+The error handler only logs `5xx` failures. Client errors like a `404` or failed validation are expected outcomes and don't produce `error` lines. To exclude a specific server error from your logs as well, [ignore it](errors.md#ignoring-errors).
 
 When you handle an error and carry on, report it rather than logging it yourself. Call [`r.Report`](errors.md#reporting-and-carrying-on) in a handler, or `laravel.Report(ctx, err)` in other code, and Laravel logs the error and passes it to your error tracker.
 
@@ -273,11 +273,11 @@ LOG_LEVEL=debug
 
 | Message | Level | What it logs |
 | --- | --- | --- |
-| The method, path, and status, such as `GET /users/7 200` | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms`. Requests to the [health route](routing.md#the-health-route) always log at `debug`. |
+| The method, path, and status (for example, `GET /users/7 200`) | `info` locally, `debug` otherwise | Each completed request, including `status` and `duration_ms`. Requests to the [health route](routing.md#the-health-route) always log at `debug`. |
 | `command finished` | `debug` | Each completed [console command](console.md), including `exit_code` and `duration_ms` |
 | The job's or task's error | `error` | Each failed attempt of a [queued job](queues.md), including `attempt`, and each failed [scheduled task](scheduling.md) |
 | `a workflow step failed and will be tried again` | `warning` | Each failed [workflow](workflows.md) step attempt that will be retried, including `workflow`, `workflow_run`, `step`, `attempt`, and `error` |
-| The method, URL, and status, such as `GET https://api.example.com/rates 200` | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
+| The method, URL, and status (for example, `GET https://api.example.com/rates 200`) | `debug` | Each completed [outgoing request](http-client.md#logging), including `status` or `error` and `duration_ms` |
 | `cache hit`, `cache missed`, `cache written`, `cache forgotten` | `debug` | Each key the [cache](cache.md#logging) reads, writes, or removes |
 | `mail sent` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging), including `mailer`, `id`, and `mailable` |
 | `SMS sent` | `debug` | Each text message sent by an [SMS](sms.md) sender, including `sender` and `id` |
@@ -368,7 +368,7 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 }
 ```
 
-Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty, as in development and tests, Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting.
+Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting.
 
 Because the error handler logs every server failure at the `error` level, failures arrive in Sentry as log lines alongside errors you log yourself. Wrapping Sentry's handler with `web.LogHandler` gives each line the request ID, the job or task, and the [values you added to the request context](#adding-context).
 

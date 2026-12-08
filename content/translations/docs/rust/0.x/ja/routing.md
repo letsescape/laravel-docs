@@ -32,8 +32,8 @@
 <!-- ## Basic routing -->
 ## Basic routing
 
-<!-- When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI, such as `GET /greeting`, and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response: -->
-ユーザーがページを開いたりフォームを送信したりすると、Laravelは`GET /greeting`のようにリクエストのメソッドとURIを調べ、一致するルートを探します。どのコードがリクエストを処理するかはルートが決めます。最も単純なルートは、URIとレスポンスを返すクロージャーを組み合わせたものです。
+<!-- When someone visits a page in your application or submits a form, Laravel looks at the request's method and URI (`GET /greeting`, for example) and finds the route that matches it. The route tells Laravel which code should handle the request. The simplest route pairs a URI with a closure that returns the response: -->
+ユーザーがアプリケーションのページにアクセスしたりフォームを送信したりすると、LaravelはリクエストのメソッドとURI（たとえば`GET /greeting`）を確認し、それに一致するルートを見つけます。ルートは、どのコードでリクエストを処理するかをLaravelに伝えます。最もシンプルなルートは、URIとレスポンスを返すクロージャを組み合わせたものです:
 
 ```rust
 use laravel::prelude::*;
@@ -218,16 +218,16 @@ laravel route:list
 <!-- ## Route parameters -->
 ## Route parameters
 
-<!-- To capture a segment of the URI, such as a user's ID, define a route parameter in braces: -->
-ユーザーIDなど、URIの1つのセグメントを取り出すには、中括弧内にルートパラメーターを定義します。
+<!-- To capture a segment of the URI (like a user's ID), define a route parameter in braces: -->
+URIのセグメント（ユーザーIDなど）を取得するには、波括弧でルートパラメータを定義します:
 
 ```rust
 route.get("/users/{user}", users::show);
 route.get("/posts/{post}/comments/{comment}", comments::show);
 ```
 
-<!-- Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it, such as `u64` or `String`. Several parameters arrive as a tuple, in the order the URI names them: -->
-ハンドラーは`Params`エクストラクターでパラメーターを受け取ります。各値は`u64`や`String`などの指定した型に解析されます。複数のパラメーターはURIに現れる順にタプルとして渡されます。
+<!-- Handlers receive parameters with the `Params` extractor, which parses each one into the type you give it (`u64` or `String`, for example). Several parameters arrive as a tuple, in the order the URI names them: -->
+ハンドラは`Params`エクストラクタでパラメータを受け取ります。このエクストラクタは、各パラメータを指定された型（たとえば`u64`や`String`）にパースします。複数のパラメータは、URIに記述された順序でタプルとして渡されます:
 
 ```rust
 use laravel::prelude::*;
@@ -241,18 +241,18 @@ pub async fn show_comment(Params((post, comment)): Params<(u64, u64)>) -> String
 }
 ```
 
-<!-- If a parameter doesn't parse into its type, such as `/users/taylor` for a `u64`, the request gets a `404` and your handler never runs. -->
-`u64`型に`/users/taylor`が渡された場合など、値を指定の型として解析できないと、リクエストには`404`が返り、ハンドラーは実行されません。
+<!-- If a parameter doesn't parse into its type (like `/users/taylor` for a `u64`), the request gets a `404` and your handler never runs. -->
+パラメータをその型にパースできない場合（`u64`に対して`/users/taylor`が指定された場合など）、リクエストには`404`が返され、ハンドラは実行されません。
 
 <!-- A wildcard parameter, written as `{*path}`, captures the rest of the URI, including its slashes: -->
-`{*path}`と書くワイルドカードパラメーターは、スラッシュを含むURIの残りすべてを取得します。
+`{*path}`と記述するワイルドカードパラメータは、スラッシュを含むURIの残りの部分を取得します:
 
 ```rust
 route.get("/files/{*path}", files::show);
 ```
 
-<!-- When several routes match a URI, Laravel compares them one segment at a time. A fixed segment such as `create` beats a parameter such as `{user}`, and a parameter beats a wildcard such as `{*path}`. So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. -->
-1つのURIに複数のルートが一致すると、Laravelはセグメントを順に比較します。`create`のような固定セグメントは`{user}`などのパラメーターより優先され、パラメーターは`{*path}`などのワイルドカードより優先されます。`/users/{user}`を先に登録しても、`/users/create`は`/users/create`ルートに到達します。
+<!-- When several routes match a URI, Laravel compares them one segment at a time. A fixed segment (`create`) beats a parameter (`{user}`), and a parameter beats a wildcard (`{*path}`). So `/users/create` reaches a `/users/create` route even if you registered `/users/{user}` first. -->
+複数のルートがURIに一致する場合、Laravelはセグメントごとに比較します。固定セグメント（`create`）はパラメータ（`{user}`）より優先され、パラメータはワイルドカード（`{*path}`）より優先されます。そのため、`/users/{user}`を先に登録していても、`/users/create`は`/users/create`ルートに到達します。
 
 <a name="optional-parameters"></a>
 <!-- ### Optional parameters -->
@@ -292,8 +292,8 @@ pub async fn show(Params(params): Params<ArchiveParams>) -> String {
 <!-- ### Restricting parameter values -->
 ### Restricting parameter values
 
-<!-- A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values, such as the categories of a store, receive the parameter as an enum: -->
-指定した型に解析できないパラメーターには`404`が返るため、選んだ型がそのままパラメーターの制約になります。店舗のカテゴリーなど、決まった値だけを受け付ける場合は、列挙型で受け取ります。
+<!-- A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values (for example, the categories of a store), receive the parameter as an enum: -->
+パラメータをその型にパースできない場合は`404`になるため、選択した型はパラメータの制約にもなります。決まった値の集合（たとえばストアのカテゴリ）のみを受け付けるには、パラメータをenumとして受け取ります:
 
 ```rust
 use laravel::prelude::*;
@@ -322,8 +322,8 @@ pub async fn show(Params(category): Params<Category>) -> &'static str {
 <!-- ### Models in route parameters -->
 ### Models in route parameters
 
-<!-- When a parameter holds a model's key, such as the post's ID in `/posts/{post}`, take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs: -->
-`/posts/{post}`の投稿IDのようにパラメーターがモデルのキーを含む場合は、ハンドラーの引数に[model](models.md#route-model-binding)を指定します。Laravelはハンドラーを実行する前に、そのIDの投稿をデータベースから取得して渡します。投稿がなければ`404`を返し、ハンドラーは実行しません。
+<!-- When a parameter holds a model's key (like the post's ID in `/posts/{post}`), take the [model](models.md#route-model-binding) as a handler argument. Before your handler runs, Laravel automatically retrieves the post with that ID from your database and passes it in. If no post has that ID, Laravel responds with a `404`, and your handler never runs: -->
+パラメータがモデルのキー（`/posts/{post}`内の投稿IDなど）を保持している場合は、[model](models.md#route-model-binding)をハンドラの引数として受け取ります。ハンドラが実行される前に、LaravelはそのIDを持つ投稿をデータベースから自動的に取得し、引数として渡します。そのIDを持つ投稿が存在しない場合、Laravelは`404`を返し、ハンドラは実行されません:
 
 ```rust
 use crate::models::Post;
@@ -333,11 +333,11 @@ pub async fn show(post: Post) -> String {
 }
 ```
 
-<!-- To find the post by another field, such as its slug, name the field after a colon, as in `/blog/{post:slug}`. To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key). -->
-スラッグなど別のフィールドで投稿を取得するには、`/blog/{post:slug}`のようにコロンの後にフィールド名を書きます。ID以外でモデルを取得する方法は、モデルガイドの[customizing the key](models.md#customizing-the-key)を参照してください。
+<!-- To find the post by another field (like its slug), name the field after a colon (`/blog/{post:slug}`). To learn more about finding models by something other than their ID, check out the models guide's section on [customizing the key](models.md#customizing-the-key). -->
+別のフィールド（スラッグなど）で投稿を検索するには、コロンの後にフィールド名を指定します（`/blog/{post:slug}`）。ID以外でモデルを検索する方法について詳しくは、モデルガイドの[customizing the key](models.md#customizing-the-key)のセクションを参照してください。
 
-<!-- To find a model outside a handler's arguments, such as in middleware, call `request.model` with the parameter's name: -->
-ミドルウェア内など、ハンドラーの引数以外でモデルを取得するには、パラメーター名を渡して`request.model`を呼び出します。
+<!-- To find a model outside a handler's arguments (for example, in middleware), call `request.model` with the parameter's name: -->
+ハンドラーの引数以外の場所（ミドルウェア内など）でモデルを検索するには、パラメーター名を指定して`request.model`を呼び出します。
 
 ```rust
 let post: Post = request.model("post").await?;
@@ -462,8 +462,8 @@ route.prefix("/admin").middleware(Authenticate).group(|route| {
 });
 ```
 
-<!-- `without_middleware` also works on middleware from the `web` and `api` groups, such as CSRF protection, and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
-`without_middleware`は、CSRF保護など`web`や`api`グループが提供するミドルウェアにも使えます。`group`の前に呼び出せばグループ全体に適用されます。詳しくはミドルウェアガイドの[excluding middleware](middleware.md#excluding-middleware)を参照してください。
+<!-- `without_middleware` also works on middleware from the `web` and `api` groups (like CSRF protection), and on a whole group when you call it before `group`. To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
+`without_middleware`は、`web`グループと`api`グループのミドルウェア（CSRF保護など）にも適用され、`group`の前に呼び出すとグループ全体にも適用されます。詳しくは、ミドルウェアガイドの[excluding middleware](middleware.md#excluding-middleware)のセクションを参照してください。
 
 <a name="domain-routing"></a>
 <!-- ### Domain routing -->
@@ -493,14 +493,18 @@ pub async fn show(Params((account, user)): Params<(String, u64)>) -> String {
 }
 ```
 
-<!-- Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns such as `{account}.example.com`. -->
-ドメイン指定のあるルートは、指定のないルートより優先されます。ドメイン指定のあるルート同士では先に登録したものが優先されるため、`{account}.example.com`のようなパターンより先に個別のホストを登録してください。
+<!-- Routes with a domain take precedence over routes without one. Among routes with a domain, the first one registered wins, so register specific hosts before patterns like `{account}.example.com`. -->
+ドメインが指定されたルートは、指定されていないルートよりも優先されます。ドメインが指定されたルートの中では、最初に登録されたものが優先されるため、`{account}.example.com`のようなパターンよりも先に特定のホストを登録してください。
 
+<!--
 > [!WARNING]
-> 本番環境では、Laravelは`APP_URL`のホストとそのサブドメイン宛てのリクエストにだけ応答します。`APP_URL`が`https://example.com`のときに`example.org`を使うなど、ドメインルートが別のドメインを使う場合は、そのドメインを[trusted hosts](middleware.md#trusting-hosts)に追加してください。追加しないとLaravelはそのリクエストを`400`で拒否します。
+> In production, Laravel only answers requests for the host in your `APP_URL` and its subdomains. If a domain route uses another domain (for example, `example.org` when your `APP_URL` is `https://example.com`), add that domain to your [trusted hosts](middleware.md#trusting-hosts). Otherwise, Laravel rejects its requests with a `400`.
+-->
+> [!WARNING]
+> 本番環境では、Laravelは`APP_URL`で指定されたホストとそのサブドメインへのリクエストにのみ応答します。ドメインルートで別のドメインを使用する場合（たとえば、`APP_URL`が`https://example.com`の場合に`example.org`を使用する場合）、そのドメインを[trusted hosts](middleware.md#trusting-hosts)に追加してください。そうしないと、Laravelはそのドメインへのリクエストを`400`で拒否します。
 
 <!-- When you link to a route on one of these domains, pass the domain's parameters first, then the path's: -->
-これらのドメインのルートにリンクするには、ドメインパラメーターを先に、続いてパスパラメーターを渡してください。
+これらのドメインのいずれかにあるルートへのリンクを作成する場合は、最初にドメインのパラメーターを渡し、次にパスのパラメーターを渡します。
 
 ```rust
 let url = route!(users::show, "acme", 42)?; // http://acme.example.com/users/42
@@ -513,8 +517,8 @@ let url = route!(users::show, "acme", 42)?; // http://acme.example.com/users/42
 <!-- ### Head metadata -->
 ### Head metadata
 
-<!-- `with_head` gives a route or a group its [head metadata](head.md), such as its title: -->
-`with_head`で、タイトルなどルートやグループの[head metadata](head.md)を設定できます。
+<!-- `with_head` gives a route or a group its [head metadata](head.md), like its title: -->
+`with_head`は、ルートまたはグループにタイトルなどの[head metadata](head.md)を設定します。
 
 ```rust
 use laravel::head::{Head, Robots};
@@ -526,8 +530,8 @@ route.with_head(Head::new().robots(Robots::None)).prefix("/admin").group(|route|
 });
 ```
 
-<!-- When a route and its group both set the same tag, such as the title, Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md). -->
-タイトルなど同じタグがルートとグループの両方に設定されている場合、Laravelはルートの値を使います。ハンドラーは[`head::merge`](head.md)を呼び出し、自分のページのタグを個別に変更できます。
+<!-- When a route and its group both set the same tag (like the title), Laravel uses the route's value. A handler can still change any tag for its own page by calling [`head::merge`](head.md). -->
+ルートとそのグループの両方で同じタグ（タイトルなど）を設定した場合、Laravelはルートの値を使用します。ハンドラーは、[`head::merge`](head.md)を呼び出すことで、自身のページの任意のタグを引き続き変更できます。
 
 <a name="resource-routes"></a>
 <!-- ## Resource routes -->
@@ -549,6 +553,17 @@ pub fn routes(route: &mut Router) {
 <!-- Each public function in `photos` that has an action's name gets that action's route: -->
 `photos`内の公開関数には、アクション名と一致すれば対応するルートが割り当てられます。
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos` | `photos::index` |
+| `GET` | `/photos/create` | `photos::create` |
+| `POST` | `/photos` | `photos::store` |
+| `GET` | `/photos/{photo}` | `photos::show` |
+| `GET` | `/photos/{photo}/edit` | `photos::edit` |
+| `PUT`, `PATCH` | `/photos/{photo}` | `photos::update` |
+| `DELETE` | `/photos/{photo}` | `photos::destroy` |
+-->
 | メソッド | URI | ハンドラー |
 | --- | --- | --- |
 | `GET` | `/photos` | `photos::index` |
@@ -559,11 +574,11 @@ pub fn routes(route: &mut Router) {
 | `PUT`, `PATCH` | `/photos/{photo}` | `photos::update` |
 | `DELETE` | `/photos/{photo}` | `photos::destroy` |
 
-<!-- A module without `create` or `edit`, such as an API module, gets only the other routes. -->
-APIモジュールのように`create`や`edit`がないモジュールには、残りのルートだけが登録されます。
+<!-- A module without `create` or `edit` (for example, an API module) gets only the other routes. -->
+`create` または `edit` がないモジュール（たとえば API モジュール）には、それ以外のルートのみが設定されます。
 
 <!-- The routes are ordinary routes, so their handlers may take the photo as a [model](#records-in-route-parameters). Laravel finds the photo by the `{photo}` parameter, or responds with a `404`, and you may link to the route with the model itself: -->
-これらも通常のルートなので、ハンドラーは写真を[model](#records-in-route-parameters)として受け取れます。Laravelは`{photo}`パラメーターで写真を取得し、なければ`404`を返します。モデル自体を渡してルートへリンクすることもできます。
+これらのルートは通常のルートなので、ハンドラーは写真を [model](#records-in-route-parameters) として受け取ることができます。Laravel は `{photo}` パラメーターで写真を検索するか、`404` を返します。また、モデル自体を使ってルートへのリンクを作成できます。
 
 ```rust
 // src/http/handlers/photos.rs
@@ -614,6 +629,17 @@ pub mod comments;
 resource!(photos::comments);
 ```
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
+| `GET` | `/photos/{photo}/comments/create` | `photos::comments::create` |
+| `POST` | `/photos/{photo}/comments` | `photos::comments::store` |
+| `GET` | `/photos/{photo}/comments/{comment}` | `photos::comments::show` |
+| `GET` | `/photos/{photo}/comments/{comment}/edit` | `photos::comments::edit` |
+| `PUT`, `PATCH` | `/photos/{photo}/comments/{comment}` | `photos::comments::update` |
+| `DELETE` | `/photos/{photo}/comments/{comment}` | `photos::comments::destroy` |
+-->
 | メソッド | URI | ハンドラー |
 | --- | --- | --- |
 | `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
@@ -643,6 +669,17 @@ pub async fn show(photo: Photo, comment: Comment) -> String {
 resource!(photos::comments).shallow();
 ```
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
+| `GET` | `/photos/{photo}/comments/create` | `photos::comments::create` |
+| `POST` | `/photos/{photo}/comments` | `photos::comments::store` |
+| `GET` | `/comments/{comment}` | `photos::comments::show` |
+| `GET` | `/comments/{comment}/edit` | `photos::comments::edit` |
+| `PUT`, `PATCH` | `/comments/{comment}` | `photos::comments::update` |
+| `DELETE` | `/comments/{comment}` | `photos::comments::destroy` |
+-->
 | メソッド | URI | ハンドラー |
 | --- | --- | --- |
 | `GET` | `/photos/{photo}/comments` | `photos::comments::index` |
@@ -678,6 +715,13 @@ resource!(profile).single();
 <!-- With `show`, `edit`, and `update` handlers in the `profile` module, these routes will be registered: -->
 `profile`モジュールに`show`、`edit`、`update`のハンドラーがあれば、次のルートが登録されます。
 
+<!--
+| Method | URI | Handler |
+| --- | --- | --- |
+| `GET` | `/profile` | `profile::show` |
+| `GET` | `/profile/edit` | `profile::edit` |
+| `PUT`, `PATCH` | `/profile` | `profile::update` |
+-->
 | メソッド | URI | ハンドラー |
 | --- | --- | --- |
 | `GET` | `/profile` | `profile::show` |
@@ -747,8 +791,8 @@ HTMLフォームから送信できるのは`GET`と`POST`リクエストだけ�
 <!-- ## Accessing the current route -->
 ## Accessing the current route
 
-<!-- Sometimes code other than the handler needs to know which route matched, such as [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter: -->
-一部のページだけに適用する[middleware](middleware.md)など、ハンドラー以外のコードでも一致したルートを知りたい場合があります。リクエストからドメインまたはパスのパラメーターを読むには、`request.route`を呼び出します。値は文字列として返り、該当するパラメーターがルートになければ`None`が返ります。
+<!-- Sometimes code other than the handler needs to know which route matched, for example [middleware](middleware.md) that only applies to some pages. To read a domain or path parameter from the request, call `request.route`. It gives you the parameter as a string, or `None` when the route has no such parameter: -->
+ハンドラー以外のコードでも、どのルートに一致したかを知る必要がある場合があります。たとえば、一部のページにのみ適用される [middleware](middleware.md) などです。リクエストからドメインパラメーターやパスパラメーターを読み取るには、`request.route` を呼び出します。パラメーターが文字列として返されます。ルートにそのパラメーターがない場合は、`None` が返されます:
 
 ```rust
 if let Some(account) = request.route("account") {
@@ -756,8 +800,8 @@ if let Some(account) = request.route("account") {
 }
 ```
 
-<!-- If you need the parameter as another type, such as a number, use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type: -->
-数値など別の型でパラメーターを受け取るには、その型を指定して`route_as`を使います。ハンドラーの`Params`と同様、値が型に合わない場合は`404`が返ります。
+<!-- If you need the parameter as another type (like a number), use `route_as` with that type instead. Like a handler's `Params`, it responds with a `404` when the value doesn't fit the type: -->
+パラメーターを別の型（数値など）として取得する必要がある場合は、代わりにその型を指定して `route_as` を使用します。ハンドラーの `Params` と同様に、値がその型に適合しない場合は、`404` で応答します:
 
 ```rust
 let user_id: u64 = request.route_as("user")?;
@@ -811,16 +855,28 @@ fn cors() -> Cors {
 }
 ```
 
+<!--
+| Field | What it allows | Default |
+| --- | --- | --- |
+| `paths` | The paths that answer cross-origin requests, where `*` is a wildcard | `api/*` |
+| `origins` | The origins that may call your application, where `*` is a wildcard: `https://*.example.com` | any |
+| `origin_patterns` | Regular expressions for other origins: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | none |
+| `methods` | The methods they may use | any |
+| `headers` | The request headers they may send | any |
+| `exposed_headers` | The response headers their JavaScript may read | none |
+| `max_age` | How long browsers may cache a preflight's answer | none |
+| `credentials` | Whether requests may carry cookies | `false` |
+-->
 | フィールド | 許可する内容 | デフォルト |
 | --- | --- | --- |
-| `paths` | オリジン間リクエストに応答するパス。`*`はワイルドカード | `api/*` |
-| `origins` | アプリケーションを呼び出せるオリジン。`*`はワイルドカード。例：`https://*.example.com` | すべて |
-| `origin_patterns` | ほかのオリジンを指定する正規表現。例：`OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | なし |
+| `paths` | クロスオリジンリクエストに応答するパス。`*` はワイルドカード | `api/*` |
+| `origins` | アプリケーションを呼び出せるオリジン。`*` はワイルドカードです: `https://*.example.com` | 任意 |
+| `origin_patterns` | その他のオリジンを指定する正規表現: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | なし |
 | `methods` | 使用できるメソッド | すべて |
-| `headers` | 送信できるリクエストヘッダー | すべて |
-| `exposed_headers` | JavaScriptから読み取れるレスポンスヘッダー | なし |
+| `headers` | 送信を許可するリクエストヘッダー | すべて |
+| `exposed_headers` | その JavaScript が読み取れるレスポンスヘッダー | なし |
 | `max_age` | ブラウザがプリフライトの応答をキャッシュできる期間 | なし |
-| `credentials` | リクエストでCookieを送信できるかどうか | `false` |
+| `credentials` | リクエストに Cookie を含めることを許可するかどうか | `false` |
 
 <a name="the-health-route"></a>
 <!-- ## The health route -->
@@ -838,11 +894,11 @@ fn cors() -> Cors {
 })
 ```
 
-<!-- It responds with a `200` once your application has booted, and a `503` if it couldn't, such as when a package's boot check failed. It runs before any middleware, so probes by IP address work. -->
-アプリケーションが起動すると`200`を返し、パッケージの起動チェックの失敗などで起動できなければ`503`を返します。すべてのミドルウェアより前に実行されるため、IPアドレスによる疎通確認も機能します。
+<!-- It responds with a `200` once your application has booted, and a `503` if it couldn't (for example, when a package's boot check failed). It runs before any middleware, so probes by IP address work. -->
+アプリケーションの起動が完了すると `200` を返し、起動できなかった場合（たとえば、パッケージの起動チェックが失敗した場合）は `503` を返します。どのミドルウェアよりも前に実行されるため、IP アドレスによるプローブも機能します。
 
 <!-- The health route doesn't check your database. If your application shouldn't serve requests while its database is down, query the database in a `booted` callback in `src/app.rs`. If the query fails, the application doesn't start: -->
-ヘルスチェック用のルートはデータベースを確認しません。データベース停止中はアプリケーションがリクエストを処理すべきでない場合、`src/app.rs`の`booted`コールバックでデータベースに問い合わせてください。クエリが失敗するとアプリケーションは起動しません。
+ヘルスルートはデータベースをチェックしません。データベースがダウンしている間、アプリケーションがリクエストを処理すべきでない場合は、`src/app.rs` 内の `booted` コールバックでデータベースにクエリを実行してください。クエリが失敗すると、アプリケーションは起動しません:
 
 ```rust
 use laravel::db;

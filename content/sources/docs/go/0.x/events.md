@@ -70,7 +70,7 @@ func SendReceipt(ctx context.Context, e events.OrderPlaced) error {
 }
 ```
 
-The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, such as a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user.
+The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, like a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user.
 
 <a name="registering-listeners"></a>
 ### Registering listeners
@@ -120,7 +120,7 @@ A listener of `any` receives every event your application dispatches.
 <a name="listeners-from-packages"></a>
 ### Listeners from packages
 
-A [package](packages.md) may react to your application's events too, such as sending a quote to each new user. A package registers its listeners in its `Register` method with `app.Listeners`:
+A [package](packages.md) may react to your application's events too (sending a quote to each new user, for example). A package registers its listeners in its `Register` method with `app.Listeners`:
 
 ```go
 func (q *Quotes) Register(app *laravel.Registrar) error {
@@ -192,7 +192,7 @@ Inside a [database transaction](#database-transactions), listeners run after the
 <a name="dispatching-in-the-background"></a>
 ### Dispatching in the background
 
-When the caller doesn't need to wait for the listeners, such as a listener that pings an analytics service, dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once:
+When the caller doesn't need to wait for the listeners (like one that pings an analytics service), dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once:
 
 ```go
 placed := events.OrderPlaced{OrderID: order.ID, Email: customer.Email, Total: total}
@@ -274,7 +274,7 @@ To push the job to another connection, or to delay it, call `Connection` and `De
 laravel.ListenQueued(QueueReceipt).Connection("redis").Delay(10 * time.Minute)
 ```
 
-The queue stores the job under its type's name, such as `app/listeners.SendReceipt`. Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name.
+The queue stores the job under its type's name (`app/listeners.SendReceipt`, for example). Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name.
 
 <a name="job-methods"></a>
 ### Job methods
@@ -380,9 +380,9 @@ func (j SendProfileUpdatedEmail) Handle(ctx context.Context) error {
 }
 ```
 
-Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`, such as `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`.
+Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`: `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`.
 
-The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, such as `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs).
+The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, like `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs).
 
 <a name="database-transactions"></a>
 ## Database transactions
@@ -431,12 +431,12 @@ func PlaceOrder(ctx context.Context, customer models.User, total int64) (models.
 
 Inside the transaction, `Dispatch` returns `nil` immediately and holds the event until the commit. If a held listener fails after the commit, the order is already saved, so `db.Transaction` [reports](errors.md#reporting-and-carrying-on) the listener's error and returns `nil`. To learn more about work that waits for a commit, check out the database guide's section on [after-commit work](database.md#after-commit-work).
 
-Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function, such as a handler's `r`, isn't in the transaction, so its dispatch runs the listeners at once, before the commit.
+Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function (like a handler's `r`) isn't in the transaction, so its dispatch runs the listeners at once, before the commit.
 
 <a name="running-listeners-in-the-transaction"></a>
 ### Running listeners in the transaction
 
-Some listeners must take part in the transaction itself, such as one that reserves stock, which should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit:
+Some listeners must take part in the transaction itself, like one that reserves stock and should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit:
 
 ```go
 // listeners/reserve_stock.go
@@ -517,7 +517,7 @@ func TestPlacingAnOrderDispatchesAnEvent(t *testing.T) {
 
 You may also call `AssertNotDispatched`, which takes a type or a match function, and `AssertNothingDispatched()`. To inspect the recorded events directly, `dispatched.Dispatched[events.OrderPlaced]()` returns them in the order they were dispatched.
 
-The fake records model events too, such as the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events.
+The fake records model events too, including the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events.
 
 <a name="faking-selected-events"></a>
 ### Faking selected events
@@ -530,12 +530,12 @@ dispatched := eventtest.New(client,
 )
 ```
 
-To fake every event except specific ones, use `eventtest.Except`, such as `eventtest.New(client, eventtest.Except(events.OrderShipped{}))`.
+To fake every event except specific ones, use `eventtest.Except` (`eventtest.New(client, eventtest.Except(events.OrderShipped{}))`).
 
 <a name="testing-a-listener"></a>
 ### Testing a listener
 
-To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client, such as the [mail fake](mail.md#testing), apply to the listener too:
+To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client (like the [mail fake](mail.md#testing)) apply to the listener too:
 
 ```go
 func TestReservingStock(t *testing.T) {
@@ -574,7 +574,7 @@ func TestPlacingAnOrderQueuesTheReceipt(t *testing.T) {
 
 Because the event fake keeps listeners from running at all, nothing reaches the queue when both fakes are installed. Use the queue fake on its own when you test queued listeners.
 
-To test the job's work, such as a release or a failure, build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job):
+To test the job's work (a release or a failure, for example), build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job):
 
 ```go
 job := listeners.QueueReceipt(events.OrderPlaced{

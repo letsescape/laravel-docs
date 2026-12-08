@@ -76,8 +76,12 @@ export default function Show({ post }: { post: Post }) {
 <!-- Inertia support is built into Laravel via the `inertia` Cargo feature, which is enabled by default. New Laravel applications come pre-configured with React, TypeScript, Tailwind, and Vite Plus, and register the Inertia middleware for you, so you can start [rendering pages](#rendering-pages) right away. -->
 Laravelには、標準で有効な `inertia` Cargo機能としてInertiaが組み込まれています。新規アプリケーションではReact、TypeScript、Tailwind、Vite Plusの設定とミドルウェア登録が済んでおり、すぐにページをレンダリングできます（[rendering pages](#rendering-pages)）。
 
+<!--
 > [!NOTE]
-> このガイドはLaravelとの統合と一般的な機能を説明します。永続レイアウト、手動訪問、スクロール管理、VueやSvelteのアダプターなどの詳細は [Inertia documentation](https://inertiajs.com/docs/v3) を参照してください。
+> This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://inertiajs.com/docs/v3).
+-->
+> [!NOTE]
+> このガイドでは、InertiaとLaravelの統合方法と、よく使われる機能について説明します。永続的なレイアウト、手動でのページ遷移、スクロール管理、VueやSvelteのアダプターなど、クライアント側の機能の詳細については、[Inertia documentation](https://inertiajs.com/docs/v3)を参照してください。
 
 <a name="the-inertia-middleware"></a>
 <!-- ## The Inertia middleware -->
@@ -105,11 +109,11 @@ impl inertia::Middleware for HandleInertiaRequests {
 }
 ```
 
-<!-- The trait's other methods customize the [root view](#using-another-root-view) and [asset version](#asset-versioning), and `configure` adjusts settings such as [history encryption](#history-encryption). -->
-他のメソッドで [root view](#using-another-root-view) と [asset version](#asset-versioning) を変更し、`configure` で [history encryption](#history-encryption) などを調整します。
+<!-- The trait's other methods customize the [root view](#using-another-root-view) and [asset version](#asset-versioning), and `configure` adjusts settings like [history encryption](#history-encryption). -->
+このトレイトの他のメソッドは[root view](#using-another-root-view)と[asset version](#asset-versioning)をカスタマイズし、`configure`は[history encryption](#history-encryption)などの設定を調整します。
 
 <!-- New applications register `HandleInertiaRequests` on the `web` [middleware group](middleware.md#middleware-groups) in `src/app.rs`: -->
-新規アプリケーションは `src/app.rs` の `web` [middleware group](middleware.md#middleware-groups) に `HandleInertiaRequests` を登録します。
+新しいアプリケーションでは、`src/app.rs`内で`web` [middleware group](middleware.md#middleware-groups)に`HandleInertiaRequests`を登録します：
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -119,8 +123,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 })
 ```
 
-<!-- Inertia works only on routes that run `HandleInertiaRequests`. Calling `inertia::render` on a route outside the `web` group, such as an `api` route, returns a server error. -->
-Inertiaは `HandleInertiaRequests` を実行するルートでのみ動作します。`api` など `web` グループ外で `inertia::render` を呼ぶとサーバーエラーになります。
+<!-- Inertia works only on routes that run `HandleInertiaRequests`. Calling `inertia::render` on a route outside the `web` group (an `api` route, for example) returns a server error. -->
+Inertiaは、`HandleInertiaRequests`を実行するルートでのみ動作します。`web`グループ外のルート（たとえば`api`ルート）で`inertia::render`を呼び出すと、サーバーエラーが返されます。
 
 <a name="the-root-view"></a>
 <!-- ## The root view -->
@@ -144,13 +148,22 @@ Inertiaは `HandleInertiaRequests` を実行するルートでのみ動作しま
 </html>
 ```
 
-| ルートビュー内の要素 | 描画する内容 |
+<!--
+| In the root view | What it renders |
 | --- | --- |
-| `{{ inertia }}` | Inertiaがページをマウントするルート要素。 |
-| `{{ inertia_head }}` | ページの [head metadata](head.md#in-inertia-pages)。 |
-| `{{ page }}` | `component`、`props`、`url`、`version` を含むページオブジェクト。 |
-| `{{ vite(...) }}` | Viteエントリーポイントのアセットタグ。 |
-| `{{ vite_react_refresh() }}` | Vite開発サーバー実行時のReact Fast Refresh。 |
+| `{{ inertia }}` | The root element where Inertia mounts the page. |
+| `{{ inertia_head }}` | The page's [head metadata](head.md#in-inertia-pages). |
+| `{{ page }}` | The page object containing `component`, `props`, `url`, and `version`. |
+| `{{ vite(...) }}` | The asset tags for your Vite entry points. |
+| `{{ vite_react_refresh() }}` | React Fast Refresh while Vite's development server is running. |
+-->
+| ルートビュー内の記述 | レンダリングされる内容 |
+| --- | --- |
+| `{{ inertia }}` | Inertia がページをマウントするルート要素。 |
+| `{{ inertia_head }}` | ページの[head metadata](head.md#in-inertia-pages)。 |
+| `{{ page }}` | `component`、`props`、`url`、`version`を含むページオブジェクト。 |
+| `{{ vite(...) }}` | Vite エントリーポイントのアセットタグ。 |
+| `{{ vite_react_refresh() }}` | Vite の開発サーバーが実行されている間の React Fast Refresh。 |
 
 <!-- The root view is a standard [view](views.md). It has access to data [shared with every view](views.md#sharing-data-with-all-views) and may extend a layout. To pass data only to the root view for a single response without sending it as an Inertia prop, chain `with_view_data` onto `render`: -->
 ルートビューは通常の [view](views.md) で、全ビューの共有データ（[shared with every view](views.md#sharing-data-with-all-views)）を利用し、レイアウトを継承できます。単一応答でInertiaのpropにせずルートビューだけに渡すには、`render` に `with_view_data` をチェーンします。
@@ -207,8 +220,8 @@ pub async fn show(user: User) -> Page {
 <!-- ### Props -->
 ### Props
 
-<!-- Build props with the `props!` macro, which works like `data!` for views. It accepts local variables by name as well as `name => value` pairs. Quote keys that aren't valid Rust identifiers, such as dot-notation paths for nested props: -->
-ビューの `data!` のように動く `props!` でpropsを作ります。変数名と `name => value` のペアを受け付けます。ネストしたpropsのドットパスなど、Rust識別子でないキーは引用符で囲みます。
+<!-- Build props with the `props!` macro, which works like `data!` for views. It accepts local variables by name as well as `name => value` pairs. Quote keys that aren't valid Rust identifiers, like dot-notation paths for nested props: -->
+`props!` マクロを使って props を構築します。このマクロは、ビュー用の `data!` と同様に動作します。ローカル変数を名前で指定できるほか、`name => value` のペアも受け付けます。ネストされた props のドット記法のパスなど、有効な Rust 識別子ではないキーは引用符で囲んでください:
 
 ```rust
 inertia::render(
@@ -235,8 +248,8 @@ inertia::render("Users/Show", props! {
 })
 ```
 
-<!-- A prop inside a false `if` block is omitted completely rather than sent as `null` (unlike an `Option::None` value). If a conditional expression returns a prop helper such as `inertia::once` on one branch and `null` on the other, use `inertia::null()` so both branches have the same `Prop` type: -->
-偽の `if` 内のpropは、`Option::None` と違って `null` ではなく省略されます。片側が `inertia::once` などのヘルパー、他方が `null` の条件式には `inertia::null()` を使い、両方を `Prop` 型にします。
+<!-- A prop inside a false `if` block is omitted completely rather than sent as `null` (unlike an `Option::None` value). If a conditional expression returns a prop helper like `inertia::once` on one branch and `null` on the other, use `inertia::null()` so both branches have the same `Prop` type: -->
+条件が偽の `if` ブロック内の prop は、`null` として送信されるのではなく、完全に省略されます（`Option::None` の値とは異なります）。条件式の一方の分岐が `inertia::once` のような prop ヘルパーを返し、もう一方が `null` を返す場合は、両方の分岐が同じ `Prop` 型になるように `inertia::null()` を使ってください:
 
 ```rust
 inertia::render("Users/Show", props! {
@@ -288,11 +301,11 @@ pub async fn show(user: User) -> Page {
 }
 ```
 
-<!-- Because prop callbacks run after your handler returns, they can't borrow local variables from the handler. Capture owned values with `async move`, copying or cloning anything the handler also needs (such as `user_id` above). -->
-propのコールバックはハンドラー終了後に実行されるため、ローカル変数を借用できません。`async move` で値を所有し、上の `user_id` などハンドラーでも必要な値はコピーかクローンします。
+<!-- Because prop callbacks run after your handler returns, they can't borrow local variables from the handler. Capture owned values with `async move`, copying or cloning anything the handler also needs (like `user_id` above). -->
+prop のコールバックはハンドラーが戻った後に実行されるため、ハンドラーのローカル変数を借用できません。`async move` を使って所有権を持つ値をキャプチャし、ハンドラーでも必要な値（上の `user_id` など）はコピーまたはクローンしてください。
 
 <!-- On the frontend, wrap the deferred content in Inertia's `<Deferred>` component and pass a `fallback` element to display while the prop is loading: -->
-フロントエンドでは `<Deferred>` で遅延コンテンツを包み、読み込み中に表示する `fallback` を渡します。
+フロントエンドでは、遅延読み込みするコンテンツを Inertia の `<Deferred>` コンポーネントで囲み、prop の読み込み中に表示する `fallback` 要素を渡します:
 
 ```tsx
 import { Deferred } from "@inertiajs/react";
@@ -332,8 +345,8 @@ posts => inertia::defer(async move || {
 <!-- ### Load when visible -->
 ### Load when visible
 
-<!-- Sometimes a section further down the page, such as comments or related items, doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia::optional` on the server with Inertia's `<WhenVisible>` component on the frontend: -->
-コメントや関連項目など、スクロールするまで読み込みが不要な箇所には、サーバーの `inertia::optional` とフロントエンドの `<WhenVisible>` を組み合わせます。
+<!-- Sometimes a section further down the page (comments or related items, for example) doesn't need to be loaded unless the user actually scrolls to it. Pair `inertia::optional` on the server with Inertia's `<WhenVisible>` component on the frontend: -->
+ページの下の方にあるセクション（コメントや関連項目など）は、ユーザーが実際にそこまでスクロールしない限り、読み込む必要がない場合があります。サーバー側の `inertia::optional` とフロントエンドの Inertia の `<WhenVisible>` コンポーネントを組み合わせて使います:
 
 ```rust
 use laravel::inertia::{self, Page, props};
@@ -376,37 +389,47 @@ export default function Show({ post, comments }: { post: Post; comments?: Commen
 }
 ```
 
-<!-- You may pass a pixel `buffer` prop, such as `buffer={500}`, to start loading the data before the user scrolls all the way to the element. -->
-`buffer={500}` などピクセル単位の `buffer` を渡せば、要素に到達する前に取得を始められます。
+<!-- You may pass a pixel `buffer` prop (`buffer={500}`, for example) to start loading the data before the user scrolls all the way to the element. -->
+ピクセル単位の `buffer` prop（たとえば `buffer={500}`）を渡すと、ユーザーが要素までスクロールしきる前にデータの読み込みを開始できます。
 
 <a name="lazy-deferred-and-other-props"></a>
 <!-- ### Lazy and other props -->
 ### Lazy and other props
 
-<!-- Beyond deferred props, Inertia provides prop helpers that control when each prop is evaluated and how the client updates it during partial reloads (such as `router.reload({ only: ['posts'] })` when a user changes a filter): -->
-Inertiaは遅延props以外にも、評価時期と部分リロード時の更新を制御するヘルパーを提供します（フィルター変更時の `router.reload({ only: ['posts'] })` など）。
+<!-- Beyond deferred props, Inertia provides prop helpers that control when each prop is evaluated and how the client updates it during partial reloads (for example, `router.reload({ only: ['posts'] })` when a user changes a filter): -->
+Inertia には、遅延 props に加えて、各 prop が評価されるタイミングと、部分リロード中にクライアントがその prop を更新する方法を制御する prop ヘルパーが用意されています（たとえば、ユーザーがフィルターを変更したときの `router.reload({ only: ['posts'] })`）:
 
-| Prop | 動作 |
+<!--
+| Prop | Behavior |
 | --- | --- |
-| `inertia::lazy(async \|\| { .. })` | 応答に含まれる場合のみ評価。 |
-| `inertia::optional(..)` | 部分リロードで明示的に要求した場合のみ送信。 |
-| `inertia::always(value)` | 要求していない部分リロードを含め、すべての応答に含む。 |
-| `inertia::merge(value)` | 「もっと見る」一覧などで既存値に追加。 |
-| `inertia::once(..)` | 一度解決してクライアントへキャッシュ。`.until(7.days())` で期限、`.fresh_if(cond)` で条件付き強制更新。 |
-| `inertia::scroll_with(async \|\| { .. })` | `<InfiniteScroll>` 用の [paginator](pagination.md#infinite-scroll) を包む（`inertia::scroll(paginator)` は取得済みのものを包む）。 |
+| `inertia::lazy(async \|\| { .. })` | Evaluated only when the prop is included in the response. |
+| `inertia::optional(..)` | Sent only when a partial reload explicitly requests it. |
+| `inertia::always(value)` | Included in every response, even partial reloads that didn't ask for it. |
+| `inertia::merge(value)` | Appended to the existing prop value on the client, useful for "load more" lists. |
+| `inertia::once(..)` | Resolved once and cached on the client. Chain `.until(7.days())` to expire it after a span of time, or `.fresh_if(cond)` to force a refresh conditionally. |
+| `inertia::scroll_with(async \|\| { .. })` | Wraps a [paginator](pagination.md#infinite-scroll) for Inertia's `<InfiniteScroll>` component (`inertia::scroll(paginator)` wraps one you already fetched). |
+-->
+| プロパティ | 動作 |
+| --- | --- |
+| `inertia::lazy(async \|\| { .. })` | プロパティがレスポンスに含まれる場合にのみ評価されます。 |
+| `inertia::optional(..)` | 部分リロードで明示的に要求された場合にのみ送信されます。 |
+| `inertia::always(value)` | すべてのレスポンスに含まれます。その prop を要求していない部分リロードでも含まれます。 |
+| `inertia::merge(value)` | クライアント側の既存の prop 値に追加されます。「さらに読み込む」形式のリストに便利です。 |
+| `inertia::once(..)` | 一度だけ解決され、クライアントにキャッシュされます。`.until(7.days())` をチェーンすると一定時間後に期限切れになり、`.fresh_if(cond)` をチェーンすると条件に応じて強制的に更新されます。 |
+| `inertia::scroll_with(async \|\| { .. })` | Inertia の `<InfiniteScroll>` コンポーネント用に [paginator](pagination.md#infinite-scroll) をラップします（`inertia::scroll(paginator)` は取得済みのものをラップします）。 |
 
 <!-- You may chain `.when(condition, |prop| ..)` on any prop to apply modifiers conditionally. Any prop callback may return `laravel::Result` and use `?`. Laravel handles callback errors as it does handler errors, so `or_abort` works inside callbacks as well. -->
-任意のpropに `.when(condition, |prop| ..)` を付け、条件付き修飾子を適用できます。コールバックは `laravel::Result` を返して `?` を使えます。エラーはハンドラーと同様に処理され、`or_abort` も使えます。
+任意のプロパティに `.when(condition, |prop| ..)` をチェーンして、条件に応じて修飾子を適用できます。どのプロパティのコールバックでも `laravel::Result` を返し、`?` を使用できます。Laravel はコールバックのエラーをハンドラーのエラーと同じように処理するため、コールバック内でも `or_abort` が機能します。
 
 <a name="shared-data"></a>
 <!-- ## Shared data -->
 ## Shared data
 
-<!-- Some data belongs on every page, such as the logged-in user shown in your navigation bar. Rather than passing it from every handler, return it from `HandleInertiaRequests::share` so every page receives it alongside its own props. Because `share` is async and returns `laravel::Result`, it may query the database and use `?`. Keep shared data lean, since every Inertia response carries it. -->
-ナビゲーションのログインユーザーなど全ページに必要な値は、各ハンドラーではなく `HandleInertiaRequests::share` で返します。独自propsと一緒に各ページへ届きます。`share` は非同期で `laravel::Result` を返すため、DB参照や `?` を使えます。全応答に含まれるため、小さく保ってください。
+<!-- Some data belongs on every page, like the logged-in user shown in your navigation bar. Rather than passing it from every handler, return it from `HandleInertiaRequests::share` so every page receives it alongside its own props. Because `share` is async and returns `laravel::Result`, it may query the database and use `?`. Keep shared data lean, since every Inertia response carries it. -->
+ナビゲーションバーに表示するログイン中のユーザーなど、すべてのページで必要なデータもあります。各ハンドラーから渡す代わりに、`HandleInertiaRequests::share` から返すことで、すべてのページが固有のプロパティとともにそのデータを受け取れるようになります。`share` は非同期で `laravel::Result` を返すため、データベースへのクエリや `?` の使用が可能です。共有データはすべての Inertia レスポンスに含まれるため、最小限に抑えてください。
 
 <!-- To share the logged-in user, call [`request.user()`](authentication.md#retrieving-the-logged-in-user). Pages receive `null` for guests: -->
-ログインユーザーの共有には [`request.user()`](authentication.md#retrieving-the-logged-in-user) を使います。ゲストには `null` が渡ります。
+ログイン中のユーザーを共有するには、[`request.user()`](authentication.md#retrieving-the-logged-in-user) を呼び出します。ゲストの場合、ページは `null` を受け取ります。
 
 ```rust
 use laravel::inertia::{self, Props, props};
@@ -426,8 +449,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 }
 ```
 
-<!-- `share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler (such as a shopping cart count stored in the session), wrap it in [`inertia::lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders after your handler returns. Because a lazy callback can't borrow `request`, clone the `Session` handle (which shares the request's session data) and move it into the closure: -->
-`share` は各リクエストでハンドラーより先に実行されます。高コストな値や、セッションのカート数のようにハンドラーが変更し得る値は [`inertia::lazy`](#lazy-deferred-and-other-props) で包み、終了後の描画時に評価します。遅延コールバックは `request` を借用できないため、データを共有する `Session` ハンドルをクローンし、クロージャへ移動します。
+<!-- `share` runs on every request before your handler. If a shared prop is expensive to compute or may be modified by your handler (a shopping cart count stored in the session, for example), wrap it in [`inertia::lazy`](#lazy-deferred-and-other-props) so Inertia evaluates it when the page renders after your handler returns. Because a lazy callback can't borrow `request`, clone the `Session` handle (which shares the request's session data) and move it into the closure: -->
+`share` はリクエストごとにハンドラーより前に実行されます。共有プロパティの計算コストが高い場合や、ハンドラーによって変更される可能性がある場合（セッションに保存されたショッピングカートの件数など）は、[`inertia::lazy`](#lazy-deferred-and-other-props) でラップすると、ハンドラーが処理を返した後、ページのレンダリング時に Inertia がそのプロパティを評価します。遅延コールバックは `request` を借用できないため、`Session` ハンドル（リクエストのセッションデータを共有するもの）をクローンし、クロージャー内にムーブします。
 
 ```rust
 async fn share(&self, request: &Request) -> laravel::Result<Props> {
@@ -467,8 +490,8 @@ export default function Navigation() {
 }
 ```
 
-<!-- When a link uses a method other than `GET` (such as `POST` or `DELETE`), pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag. -->
-`POST` や `DELETE` など `GET` 以外なら、`as="button"` を指定してアンカーではなく `<button>` にします。
+<!-- When a link uses a method other than `GET` (`POST` or `DELETE`, for example), pass `as="button"` so Inertia renders a `<button>` element instead of an anchor tag. -->
+リンクで `GET` 以外のメソッド（たとえば `POST` や `DELETE`）を使用する場合は、`as="button"` を渡して、Inertia がアンカータグの代わりに `<button>` 要素をレンダリングするようにしてください。
 
 <a name="prefetching"></a>
 <!-- ### Prefetching -->
@@ -535,8 +558,8 @@ export default function CreatePost() {
 }
 ```
 
-<!-- When you need programmatic control over form state, such as modifying fields dynamically or resetting values after submission, use the `useForm` hook instead: -->
-動的なフィールド変更や送信後のリセットなど、プログラムで制御するには `useForm` を使います。
+<!-- When you need programmatic control over form state (modifying fields dynamically or resetting values after submission), use the `useForm` hook instead: -->
+フォームの状態をプログラムで制御する必要がある場合（フィールドの動的な変更や送信後の値のリセット）は、代わりに `useForm` フックを使用します。
 
 ```tsx
 import { useForm } from "@inertiajs/react";
@@ -610,18 +633,22 @@ pub async fn store(
 <!-- If validation fails, Laravel redirects back automatically and populates `errors` on the page so `<Form>` and `useForm` display each field's error right away while keeping the user's input intact. -->
 失敗すると自動で戻り、`errors` を設定します。`<Form>` と `useForm` は入力を保持したまま各フィールドのエラーを表示します。
 
+<!--
 > [!NOTE]
-> アップロード、リセット、変更状態などのオプションは [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms) を参照してください。
+> To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms).
+-->
+> [!NOTE]
+> ファイルのアップロード、フィールドのリセット、変更状態、その他のクライアント側のフォームオプションについて詳しくは、[Inertia forms documentation](https://inertiajs.com/docs/v3/the-basics/forms) を参照してください。
 
 <a name="validation-errors"></a>
 <!-- ### Validation errors -->
 ### Validation errors
 
 <!-- Validate form submissions using [typed validation](validation.md) with `Valid<T>` or `request.validate::<T>().await?`. When validation fails, Laravel redirects back automatically and populates the page's `errors` prop so Inertia's form helpers display each field's error. -->
-`Valid<T>` または `request.validate::<T>().await?` の [typed validation](validation.md) で検証します。失敗すると戻り、ページの `errors` によりフォームヘルパーが各エラーを表示します。
+[typed validation](validation.md) と `Valid<T>` または `request.validate::<T>().await?` を使用して、フォームの送信内容を検証します。検証に失敗すると、Laravel は自動的に前のページへリダイレクトし、ページの `errors` プロパティにエラーを設定するため、Inertia のフォームヘルパーが各フィールドのエラーを表示します。
 
-<!-- If your handler detects an error that validation rules didn't catch, such as a name that is already taken, return it with `invalid!`, which redirects back and populates the `errors` prop automatically: -->
-使用済みの名前など、ルールで検出できなかったエラーは `invalid!` で返すと、自動で戻り `errors` に設定されます。
+<!-- If your handler detects an error that validation rules didn't catch, like a name that is already taken, return it with `invalid!`, which redirects back and populates the `errors` prop automatically: -->
+すでに使用されている名前など、バリデーションルールでは検出されなかったエラーをハンドラーが検出した場合は、`invalid!` で返してください。これにより、自動的に元のページへリダイレクトされ、`errors` prop にエラーが設定されます。
 
 ```rust
 use laravel::validation::invalid;
@@ -693,10 +720,10 @@ export default function Layout({ children }: { children: ReactNode }) {
 ### Redirects
 
 <!-- Redirect from Inertia handlers using [`Redirect`](responses.md#redirects) as usual. After a `PUT`, `PATCH`, or `DELETE` request, Laravel automatically converts `302` redirects into `303` so the browser follows the redirect with a `GET` request. -->
-Inertiaでも通常どおり [`Redirect`](responses.md#redirects) を使います。`PUT`、`PATCH`、`DELETE` の後は `302` を `303` に自動変換し、ブラウザーが `GET` で追従します。
+Inertia ハンドラーからのリダイレクトには、通常どおり [`Redirect`](responses.md#redirects) を使用します。`PUT`、`PATCH`、または `DELETE` リクエストの後、Laravel は `302` リダイレクトを自動的に `303` に変換し、ブラウザーが `GET` リクエストでリダイレクト先にアクセスするようにします。
 
-<!-- Because an Inertia XHR visit can't follow a redirect to another domain, return `inertia::location` when redirecting to an external URL (such as a Stripe checkout page) or when you want to force a full page reload: -->
-InertiaのXHRは別ドメインへのリダイレクトに追従できません。Stripeの決済画面など外部URLへの移動や全ページ再読み込みには `inertia::location` を返してください。
+<!-- Because an Inertia XHR visit can't follow a redirect to another domain, return `inertia::location` when redirecting to an external URL (like a Stripe checkout page) or when you want to force a full page reload: -->
+Inertia の XHR によるアクセスでは別のドメインへのリダイレクトをたどれないため、外部 URL（Stripe のチェックアウトページなど）にリダイレクトする場合や、ページ全体の再読み込みを強制する場合は、`inertia::location` を返してください。
 
 ```rust
 use laravel::inertia::{self, HttpResponse};
@@ -874,8 +901,12 @@ impl Broadcast for OrderUpdated {
 <!-- Inertia's client sends the page's socket ID on every request, so dispatching the event with `broadcast::event(event).to_others()` skips refreshing the tab that triggered the change. To learn more about broadcast dispatch options, check out the broadcasting guide's section on [dispatch options](broadcasting.md#dispatch-options). -->
 クライアントは毎回ソケットIDを送るため、`broadcast::event(event).to_others()` で発行すると変更元のタブを除外できます。詳細は [dispatch options](broadcasting.md#dispatch-options) を参照してください。
 
+<!--
 > [!WARNING]
-> 同じチャネルの全購読者に同一のペイロードが届きます。全員が閲覧できる値だけを配信し、ユーザー固有データは通常の部分リロードで更新してください。
+> Every subscriber on a channel receives the exact same broadcast payload. Only broadcast prop values that every subscriber is allowed to see, and let per-user data refresh via a normal partial reload.
+-->
+> [!WARNING]
+> チャンネルのすべての購読者は、まったく同じブロードキャストペイロードを受信します。すべての購読者に閲覧が許可されている prop の値のみをブロードキャストし、ユーザーごとのデータは通常の部分再読み込みで更新してください。
 
 <a name="error-pages"></a>
 <!-- ## Error pages -->
@@ -904,8 +935,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 <!-- ### Rendering an error as a page -->
 ### Rendering an error as a page
 
-<!-- To render a specific error type with a dedicated Inertia page, such as a declined-card page with a link to update billing details, register an error [renderer](errors.md#rendering-errors) in `src/app.rs` and render the page through `request.inertia()`: -->
-支払い情報更新リンク付きのカード拒否画面など専用ページを使うには、`src/app.rs` にエラーの [renderer](errors.md#rendering-errors) を登録し、`request.inertia()` で描画します。
+<!-- To render a specific error type with a dedicated Inertia page (a declined-card page with a link to update billing details, for example), register an error [renderer](errors.md#rendering-errors) in `src/app.rs` and render the page through `request.inertia()`: -->
+特定のエラー型を専用の Inertia ページ（たとえば、請求情報を更新するリンクを含むカード決済拒否のページ）で表示するには、`src/app.rs` にエラーの [renderer](errors.md#rendering-errors) を登録し、`request.inertia()` を通じてページをレンダリングします。
 
 ```rust
 use laravel::inertia::props;
@@ -1063,8 +1094,12 @@ INERTIA_SSR=true
 <!-- If the SSR server is unreachable or a page fails to render, Laravel falls back to normal client-side rendering automatically. -->
 SSRサーバーに到達できないか描画に失敗すると、自動で通常のクライアントレンダリングに戻ります。
 
+<!--
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud) なら追加のサーバー管理なしでInertia SSRサーバーを自動構築、実行できます。
+> If you deploy to [Laravel Cloud](https://laravel.com/cloud), Cloud can build and run your Inertia SSR server for you automatically with no extra server management.
+-->
+> [!NOTE]
+> [Laravel Cloud](https://laravel.com/cloud) にデプロイする場合、Cloud は追加のサーバー管理なしで Inertia SSR サーバーを自動的にビルドして実行できます。
 
 <a name="testing-pages"></a>
 <!-- ## Testing pages -->
@@ -1088,21 +1123,35 @@ async fn the_user_page_shows_the_user(app: Application) {
 }
 ```
 
-<!-- Prop paths support "dot" notation, such as `user.name` or `users.0.name`. Calling `component(...)` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test. -->
-パスは `user.name` や `users.0.name` のようなドット表記に対応します。`component(...)` は `resources/js/pages` のファイル存在も確認するため、名前の誤りで失敗します。
+<!-- Prop paths support "dot" notation, like `user.name` or `users.0.name`. Calling `component(...)` also verifies that a matching page file exists in `resources/js/pages`, so a misspelled component name fails the test. -->
+prop のパスは、`user.name` や `users.0.name` のような「ドット」記法をサポートしています。`component(...)` を呼び出すと、対応するページファイルが `resources/js/pages` に存在することも検証されるため、コンポーネント名のスペルが間違っているとテストが失敗します。
 
+<!--
+| Assertion | Asserts |
+| --- | --- |
+| `component(name)`, `url(url)`, `version(version)` | The page's component, URL, or asset version. |
+| `has(path)`, `missing(path)` | That a prop exists, or doesn't. |
+| `has_any(&[..])` | That at least one of the listed props exists. |
+| `equals(path, value)` | A prop's value (objects match regardless of key order). |
+| `satisfies(path, \|value: T\| ..)` | That a prop deserializes as `T` and satisfies the closure (for example, `\|views: u64\| views > 10`). |
+| `contains(path, item)` | That a list item or object value equals `item` in full. For partial checks, use `satisfies`. |
+| `has_count(path, count)`, `has_count_in(path, 1..=3)` | How many items a list or object prop contains. |
+| `deferred(group, &[..])` | The props deferred in a group. |
+| `flash(path, value)`, `has_flash(path)`, `missing_flash(path)` | The page's flash data. |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | Props inside a nested object or list item, as [Scoping assertions](#scoping-assertions) shows below. |
+-->
 | アサーション | 検証内容 |
 | --- | --- |
-| `component(name)`、`url(url)`、`version(version)` | コンポーネント、URL、アセットバージョン。 |
-| `has(path)`、`missing(path)` | propの存在、不在。 |
-| `has_any(&[..])` | 列挙したpropの少なくとも1つが存在。 |
-| `equals(path, value)` | propの値（オブジェクトのキー順は不問）。 |
-| `satisfies(path, \|value: T\| ..)` | `T` に変換でき、`\|views: u64\| views > 10` などの条件を満たす。 |
-| `contains(path, item)` | リスト要素やオブジェクト値が `item` と完全一致。部分検査は `satisfies`。 |
-| `has_count(path, count)`、`has_count_in(path, 1..=3)` | リストやオブジェクトの要素数。 |
-| `deferred(group, &[..])` | グループ内の遅延props。 |
-| `flash(path, value)`、`has_flash(path)`、`missing_flash(path)` | ページのflashデータ。 |
-| `scope(path, ..)`、`first(path, ..)`、`each(path, ..)` | 下記 [Scoping assertions](#scoping-assertions) のようなネストしたprops。 |
+| `component(name)`, `url(url)`, `version(version)` | ページのコンポーネント、URL、またはアセットのバージョン。 |
+| `has(path)`, `missing(path)` | prop が存在すること、または存在しないこと。 |
+| `has_any(&[..])` | 列挙されたプロパティのうち少なくとも1つが存在すること。 |
+| `equals(path, value)` | prop の値（オブジェクトはキーの順序に関係なく一致します）。 |
+| `satisfies(path, \|value: T\| ..)` | prop が `T` としてデシリアライズされ、クロージャの条件を満たすこと（例：`\|views: u64\| views > 10`）。 |
+| `contains(path, item)` | リスト項目またはオブジェクトの値が `item` と完全に一致すること。部分的なチェックには、`satisfies` を使用します。 |
+| `has_count(path, count)`, `has_count_in(path, 1..=3)` | リストまたはオブジェクトの prop に含まれる項目数。 |
+| `deferred(group, &[..])` | グループ内で遅延されるプロパティ。 |
+| `flash(path, value)`, `has_flash(path)`, `missing_flash(path)` | ページのフラッシュデータ。 |
+| `scope(path, ..)`, `first(path, ..)`, `each(path, ..)` | 以下の [Scoping assertions](#scoping-assertions) に示すように、ネストされたオブジェクトまたはリスト項目内の props。 |
 
 <a name="scoping-assertions"></a>
 <!-- ### Scoping assertions -->

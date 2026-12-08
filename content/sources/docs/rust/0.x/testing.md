@@ -76,7 +76,7 @@ assert_eq!(invoice.total, 12_000);
 assert_ne!(user.email, "other@example.com");
 ```
 
-An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions such as `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions:
+An `Application` argument gives the test a fresh application of its own, which [Configuring your tests](#configuring-your-tests) describes. The whole test runs inside the application, so you may call functions like `crypt::encrypt_string` or `laravel::config()` directly. Name the argument `_app` when you only need those functions:
 
 ```rust
 use laravel::crypt;
@@ -142,9 +142,9 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty, such as `APP_KEY` in CI without a `.env` file, `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run.
+Any variable in `.env` that isn't overridden in `src/testing.rs`, such as `DATABASE_URL` or your application's own API keys, takes effect as usual. If a variable in `.env` is missing or empty (for example, `APP_KEY` in CI without a `.env` file), `for_testing` fills in a fresh `APP_KEY` and the same fast, in-memory fallbacks above so tests still run.
 
-To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above, such as testing against a Redis cache configured in `.env`, remove that line from `with_envs`.
+To change a variable for every test, add or edit an entry in `with_envs` inside `src/testing.rs`. To let a `.env` value take effect instead of an override above (like testing against a Redis cache configured in `.env`), remove that line from `with_envs`.
 
 In the `testing` environment, every job goes to the default queue connection, even one that names its own connection, so queued work runs during the test.
 
@@ -165,7 +165,7 @@ async fn prices_are_shown_in_euros(app: Application) {
 }
 ```
 
-A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions such as `laravel::config()`.
+A test that names a factory still runs inside its application when it takes no argument, so it may leave the argument out when it only calls functions like `laravel::config()`.
 
 <a name="making-requests"></a>
 ## Making requests
@@ -202,7 +202,7 @@ To authenticate an API request with a bearer token, call `token`, which sets the
 app.get("/api/me").token("my-api-token").await.assert_ok();
 ```
 
-To simulate a request arriving from a specific IP address, such as when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing), call `with_ip`:
+To simulate a request arriving from a specific IP address (for example, when testing [trusted proxies](middleware.md#trusting-proxies) or [rate limits](rate-limiting.md#testing)), call `with_ip`:
 
 ```rust
 app.post("/login").with_ip([203, 0, 113, 7]).await.assert_redirect();
@@ -235,7 +235,7 @@ async fn users_can_sign_up(app: Application) {
 }
 ```
 
-To send a raw request body verbatim, such as a signed webhook payload, use `body` together with `header` for the content type:
+To send a raw request body verbatim, like a signed webhook payload, use `body` together with `header` for the content type:
 
 ```rust
 app.post("/webhooks/stripe")
@@ -276,7 +276,7 @@ app.post("/documents")
     .assert_invalid(&["document"]);
 ```
 
-Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (such as `image` or `mimes`) will reject it.
+Because `Attachment::fake` fills the file with zero bytes, validation rules that inspect file contents (`image` or `mimes`, for example) will reject it.
 
 <a name="cookies-and-sessions"></a>
 ### Cookies and sessions
@@ -303,7 +303,7 @@ app.post("/checkout")
     .assert_session_missing("coupon");
 ```
 
-Session keys support dot notation such as `settings.theme`. Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure:
+Session keys support dot notation (`settings.theme`). Use `assert_session_present` to check only that a key exists, or `assert_session_where` to inspect a deserialized session value with a closure:
 
 ```rust
 app.post("/cart")
@@ -313,7 +313,7 @@ app.post("/cart")
     .assert_session_where("cart", |cart: Vec<u64>| cart.contains(&7));
 ```
 
-Session helpers apply only to routes running the session middleware (such as routes in the `web` group).
+Session helpers apply only to routes running the session middleware (like routes in the `web` group).
 
 To send a cookie with a request, pass its plain-text value to `cookie(name, value)`. Laravel handles cookie encryption automatically so your handler receives the value whether or not [`EncryptCookies`](cookies.md) runs on that route. On the response, assert decrypted cookie values with `assert_cookie`, removed cookies with `assert_cookie_expired`, or presence with `assert_cookie_present` and `assert_cookie_missing`:
 
@@ -550,7 +550,7 @@ Cargo suppresses output from passing tests unless you pass `-- --nocapture` to `
 <a name="testing-json-apis"></a>
 ## Testing JSON APIs
 
-`assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (such as `id`, `email`, or `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`.
+`assert_json` performs a partial match starting from the root of the response JSON. Mirror the structure down to the fields you care about, and Laravel ignores any extra keys on objects (`id`, `email`, `meta`) as well as extra trailing items in arrays. Array elements are compared in order starting from index `0`.
 
 For example, if `/api/users` returns:
 
@@ -583,7 +583,7 @@ async fn users_are_listed(app: Application) {
 }
 ```
 
-When the assertion fails, the failure message points directly to the first mismatched path, such as `data.1.name`.
+When the assertion fails, the failure message points directly to the first mismatched path (for example, `data.1.name`).
 
 To assert a single value using dot notation, call `assert_json_path`; to check an array's length, use `assert_json_count` or `assert_json_count_at`:
 
@@ -605,7 +605,7 @@ app.get("/api/users")
 
 When you want to match the entire JSON payload with no extra keys or elements, use `assert_exact_json`, or `assert_similar_json` to ignore array ordering.
 
-Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (such as one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere:
+Whereas `assert_json` matches from the root of the response, `assert_json_fragment` verifies that a JSON object appears anywhere in the payload (like one item inside an array), and `assert_json_missing` verifies that it does not appear anywhere:
 
 ```rust
 app.get("/api/users")
@@ -758,9 +758,9 @@ pub fn configure() -> ApplicationBuilder {
 }
 ```
 
-Each test borrows a numbered copy of that database, such as `laravel_test_1`, that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases.
+Each test borrows a numbered copy of that database (`laravel_test_1`, for example) that no other running test uses, so tests run in parallel. Laravel creates the copies on PostgreSQL and MySQL, so the database user needs permission to create databases.
 
-The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway, such as after editing a file that a migration reads, touch a source file before you run your tests:
+The copies stay between test runs, so your tests don't wait for the migrations every time. When you change your application's code, including a migration or a schema file, Laravel rebuilds the copies. Changing only your tests doesn't. To rebuild the copies anyway (for example, after editing a file that a migration reads), touch a source file before you run your tests:
 
 ```shell
 touch src/app.rs && cargo test
@@ -768,13 +768,13 @@ touch src/app.rs && cargo test
 
 Each test runs in a transaction that's never committed, so its changes disappear when the test ends. Keep these differences in mind:
 
-- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
-- Create tables in migrations, not in tests. On MySQL, a statement such as `CREATE TABLE` commits the transaction.
+- Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones like `1`.
+- Create tables in migrations, not in tests. On MySQL, a statement like `CREATE TABLE` commits the transaction.
 - Rows that a test writes aren't visible to other processes, such as a queue worker you started yourself.
 
 If your application has hundreds of migrations, rebuilding the copies can take a while. To build them faster, [squash your migrations](migrations.md#squashing-migrations) into a schema file. Laravel loads the file into each copy, then runs only the migrations you've added since.
 
-To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (as in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md).
+To give a test the rows it needs, create them with [`create!`](models.md#creating-models) (shown in [Acting as a user](#acting-as-a-user)) or with [model factories](factories.md).
 
 <a name="seeding-the-database"></a>
 ### Seeding the database
@@ -807,7 +807,7 @@ async fn the_archive_lists_every_post(app: Application) -> laravel::Result<()> {
 }
 ```
 
-When most of your tests need the same rows, such as your roles, seed each test database once instead. Call `seed_once` in `src/testing.rs`:
+When most of your tests need the same rows (like your roles), seed each test database once instead. Call `seed_once` in `src/testing.rs`:
 
 ```rust
 pub fn configure() -> ApplicationBuilder {
@@ -866,7 +866,7 @@ async fn cancelling_an_import_fails_it(app: Application) {
 
 `null` matches SQL NULL, and numbers and booleans match however the database stores them. Write dates and times in the database's own text format: PostgreSQL writes a `timestamptz` as `2026-10-23 12:00:00+00`, and MySQL writes a `DATETIME` as `2026-10-23 12:00:00`. When `assert_database_has` fails, it shows the rows that came closest, in that format.
 
-To read a connection other than the default, name it with `connection`, as in `app.assert_database_count("audits", 1).connection("reporting").await`.
+To read a connection other than the default, name it with `connection`: `app.assert_database_count("audits", 1).connection("reporting").await`.
 
 You can also query models directly inside a test and check their fields with standard assertions like `assert_eq!` and `assert!`, which is often cleaner when verifying enums, dates, or computed values:
 
@@ -880,7 +880,7 @@ assert!(import.failed_at.is_some());
 <a name="fakes"></a>
 ## Fakes
 
-Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (such as `let mail = mail::fake();`) rather than discarding it with `let _ = ...`.
+Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`.
 
 Check out each subsystem's testing guide for its fake and assertion API:
 
@@ -972,7 +972,7 @@ async fn checkout_charges_the_customer(app: Application) {
 
 Be sure to swap the service before sending any requests that resolve it.
 
-When your handlers take a [trait contract](container.md#trait-contracts), such as `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service:
+When your handlers take a [trait contract](container.md#trait-contracts) like `Inject<dyn Geocoder>`, your fake can be a small struct of its own that implements the trait. Keep your own `Arc` of it for your assertions, and swap it in with `swap_as`. This fake geocoder returns fixed coordinates and records each address it's asked about, so the test never calls the real geocoding service:
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -1027,9 +1027,9 @@ async fn invitations_expire_after_a_day(app: Application) {
 }
 ```
 
-`travel` takes a span in any unit, such as `25.hours()` or `1.month()`. After it travels, the application's time stands still until you call `travel_back`. You may also call these methods:
+`travel` takes a span in any unit (`25.hours()` or `1.month()`, for example). After it travels, the application's time stands still until you call `travel_back`. You may also call these methods:
 
-- `travel_to(time)` travels to a time, such as a `ZonedDateTime` or a `Timestamp`.
+- `travel_to(time)` travels to a specific time, like a `ZonedDateTime` or a `Timestamp`.
 - `freeze_time()` stops time where it is.
 - `freeze_second()` stops time at the start of the current second, so a time your test compares with one the database stored to the second matches exactly.
 - `travel_back()` returns to the present.
@@ -1069,6 +1069,6 @@ async fn newsletters_can_be_sent(app: Application) {
 }
 ```
 
-Status messages such as `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`.
+Status messages like `console.success` write to stderr, so verify them with `assert_error_output_contains`. Verify stdout output (from `line` and tables) with `assert_output_contains`. You may also assert absence with `assert_output_missing`, `assert_error_output_missing`, and `assert_no_output`.
 
 To simulate interactive user input, chain `expects_question`, `expects_confirmation`, or other `expects_` helpers before awaiting the command. To learn more, check out [Testing commands](console.md#testing-commands) in the console guide.

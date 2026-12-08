@@ -28,11 +28,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, such as `web.JSON`, `web.View`, and `web.Redirect`. -->
-アプリケーションのすべてのルートとハンドラーは、ユーザーのブラウザや API クライアントに送る HTTP レスポンスを返します。Laravel のすべての [handler](handlers.md) は `*web.Response` を返し、`web` パッケージには `web.JSON`、`web.View`、`web.Redirect` など、レスポンスの種類ごとの関数があります。
+<!-- Every route and handler in your application returns an HTTP response to send back to the user's browser or API client. In Laravel, every [handler](handlers.md) returns a `*web.Response`, and the `web` package has a function for each kind of response, including `web.JSON`, `web.View`, and `web.Redirect`. -->
+アプリケーション内のすべてのルートとハンドラは、ユーザーのブラウザやAPIクライアントに返すHTTPレスポンスを返します。Laravelでは、すべての[handler](handlers.md)が`*web.Response`を返し、`web`パッケージには、`web.JSON`、`web.View`、`web.Redirect`など、レスポンスの種類ごとに関数が用意されています。
 
-<!-- Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, such as by setting its status code or attaching a header. -->
-ハンドラーがプレーンテキスト、JSON、レンダリング済みビュー、リダイレクト、ファイルダウンロード、ライブストリームのどれを返しても、Laravel がステータスコード、ヘッダー、本文を処理します。各関数が返すレスポンスは、ハンドラーから返すまでステータスコードの設定やヘッダーの追加などを続けられます。
+<!-- Whether a handler returns plain text, JSON, a rendered view, a redirect, a file download, or a live stream, Laravel takes care of the status code, headers, and body for you. Each function returns a response that you may keep changing before you return it, for example by setting its status code or attaching a header. -->
+ハンドラがプレーンテキスト、JSON、レンダリングされたビュー、リダイレクト、ファイルダウンロード、ライブストリームのいずれを返す場合でも、Laravelがステータスコード、ヘッダー、本文を処理します。各関数が返すレスポンスは、ステータスコードの設定やヘッダーの追加など、ハンドラから返すまで変更を加え続けることができます。
 
 <a name="creating-responses"></a>
 <!-- ## Creating responses -->
@@ -129,8 +129,8 @@ func About(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Sometimes you already have HTML that you trust, such as a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application: -->
-ビルド時に Markdown から生成した利用規約ページなど、信頼できる HTML がすでにある場合もあります。`web.HTML` に渡すと HTML ページとして送信できます。`web.HTML` はエスケープせずに文字列をそのまま送るため、ユーザーからの値を決して含めないでください。この例では、生成済みの `terms.html` がハンドラーファイルと同じ場所にあり、`//go:embed` でアプリケーションに組み込みます。
+<!-- Sometimes you already have HTML that you trust, like a terms of service page that your build step generates from Markdown. Pass it to `web.HTML` to send it as an HTML page. `web.HTML` sends the string exactly as you give it, without escaping it, so never put a value from your users in it. In this example, the generated `terms.html` sits beside the handler's file, and `//go:embed` builds it into your application: -->
+ビルドステップでMarkdownから生成する利用規約ページのように、信頼できるHTMLがすでにある場合もあります。それを`web.HTML`に渡すと、HTMLページとして送信できます。`web.HTML`は、渡された文字列をエスケープせずにそのまま送信するため、ユーザーから受け取った値を決して含めないでください。この例では、生成された`terms.html`をハンドラのファイルと同じディレクトリに置き、`//go:embed`でアプリケーションに組み込みます。
 
 ```go
 package legal
@@ -258,8 +258,8 @@ return web.Created(post).WithHeader("Location", link)
 <!-- ### Status codes and headers -->
 ### Status codes and headers
 
-<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, such as `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response: -->
-バックグラウンドのエクスポートをキューに入れた後の `202 Accepted` など、ハンドラーが `200 OK` 以外のステータスを返す場合があります。設定するには、任意のレスポンスに `WithStatus` をつなげます。
+<!-- Sometimes a handler needs to respond with a status code other than `200 OK`, like `202 Accepted` after queuing a background export. To set the status code, chain `WithStatus` onto any response: -->
+バックグラウンドでのエクスポートをキューに追加した後に`202 Accepted`を返す場合など、ハンドラが`200 OK`以外のステータスコードで応答する必要があることもあります。ステータスコードを設定するには、任意のレスポンスに`WithStatus`をチェーンします。
 
 ```go
 package exports
@@ -277,8 +277,8 @@ func Store(r *web.Request) *web.Response {
 }
 ```
 
-<!-- To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults such as a view's `Content-Type`: -->
-レスポンスにヘッダーを付けるには、各ヘッダーについて `WithHeader` を 1 回ずつつなげます。付けたヘッダーは、ビューの `Content-Type` などのデフォルト値も含め、同名の既存ヘッダーを置き換えます。
+<!-- To attach a header to any response, chain `WithHeader`, once for each header. A header you attach replaces any existing header of the same name, including defaults like a view's `Content-Type`: -->
+任意のレスポンスにヘッダーを追加するには、ヘッダーごとに1回ずつ`WithHeader`をチェーンします。追加したヘッダーは、ビューの`Content-Type`などのデフォルト値も含め、同じ名前の既存のヘッダーを置き換えます。
 
 ```go
 func Feed(r *web.Request) *web.Response {
@@ -292,11 +292,11 @@ func Report(r *web.Request) *web.Response {
 }
 ```
 
-<!-- If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header`, as in `res.Header.Add("Link", next)`. To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers). -->
-ヘッダーを置き換えずに値を追加するには、`res.Header.Add("Link", next)` のように、標準の `http.Header` 型であるレスポンスの `Header` フィールドを使います。ルート全体にキャッシュヘッダーを設定するには、[`CacheHeaders` middleware](middleware.md#cache-headers) を使います。
+<!-- If you'd like to add a second value to a header instead of replacing it, use the response's `Header` field, which is a standard `http.Header` (for example, `res.Header.Add("Link", next)`). To set caching headers on a whole route, use the [`CacheHeaders` middleware](middleware.md#cache-headers). -->
+ヘッダーを置き換えるのではなく、2つ目の値を追加したい場合は、標準の`http.Header`であるレスポンスの`Header`フィールドを使います（例：`res.Header.Add("Link", next)`）。ルート全体にキャッシュ用のヘッダーを設定するには、[`CacheHeaders` middleware](middleware.md#cache-headers)を使います。
 
 <!-- Since every kind of response is a `*web.Response`, different branches of a handler may return different kinds of responses. For example, this handler answers an API client with JSON and a browser with a view: -->
-すべてのレスポンスは `*web.Response` なので、ハンドラーの分岐ごとに異なる種類を返せます。たとえば次のハンドラーは、API クライアントには JSON、ブラウザにはビューで応答します。
+どの種類のレスポンスも`*web.Response`なので、ハンドラの分岐ごとに異なる種類のレスポンスを返すことができます。たとえば、このハンドラはAPIクライアントにはJSONで、ブラウザにはビューで応答します。
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -321,8 +321,8 @@ return web.Abort(http.StatusServiceUnavailable).WithHeader("Retry-After", "60")
 <!-- ### Cookies -->
 ### Cookies
 
-<!-- Sometimes a handler needs to store a small value in the user's browser, such as their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow: -->
-好みのカラーテーマなど、小さな値をユーザーのブラウザに保存したい場合があります。`WithCookie` で送信するレスポンスにクッキーを付け、`WithoutCookie` でブラウザから削除できます。`cookie` パッケージはクッキーを生成し、`cookie.Forever` はブラウザが許容する最大期間保持するクッキーを作ります。
+<!-- Sometimes a handler needs to store a small value in the user's browser, like their preferred color theme. You may attach a cookie to any outgoing response with `WithCookie`, and remove a cookie from the browser with `WithoutCookie`. The `cookie` package builds the cookie, and `cookie.Forever` makes one that the browser keeps for as long as browsers allow: -->
+ユーザーが好むカラーテーマなど、小さな値をユーザーのブラウザに保存する必要があるハンドラもあります。`WithCookie`で送信する任意のレスポンスにCookieを追加でき、`WithoutCookie`でブラウザからCookieを削除できます。`cookie`パッケージはCookieを作成し、`cookie.Forever`はブラウザが許容する限り長く保持するCookieを作成します。
 
 ```go
 package settings
@@ -348,8 +348,8 @@ func ForgetTheme(r *web.Request) *web.Response {
 <!-- ## Redirects -->
 ## Redirects
 
-<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL, such as a payment provider's checkout page, return `web.Redirect`. To send the user back to the page they came from, return `web.Back`: -->
-フォームを保存したり操作を完了したりした後は、通常、直接ページを描画せずにユーザーを別のページへ移動させます。決済プロバイダーの決済ページなど、パスや完全な URL にリダイレクトするには `web.Redirect` を返します。元のページに戻すには `web.Back` を返します。
+<!-- After saving a form or completing an action, you'll usually send the user to another page rather than render one directly. To redirect to a path or a full URL (like a payment provider's checkout page), return `web.Redirect`. To send the user back to the page they came from, return `web.Back`: -->
+フォームの保存やアクションの完了後は、通常、ページを直接レンダリングするのではなく、ユーザーを別のページに移動させます。パスまたは完全なURL（決済プロバイダーの決済ページなど）にリダイレクトするには、`web.Redirect`を返します。ユーザーを元のページに戻すには、`web.Back`を返します。
 
 ```go
 func Dashboard(r *web.Request) *web.Response {
@@ -377,11 +377,11 @@ func Update(r *web.Request) *web.Response {
 return web.RedirectRoute("posts.show", "post", &post)
 ```
 
-<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug, as in `/posts/{post:slug}`. To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
-Laravel は `post` パラメーターに投稿 ID を設定し、`/posts/{post:slug}` のようにルートがスラッグを指定していればスラッグを設定します。詳細は URL 生成ガイドの [models and your own types](urls.md#models-and-your-own-types) を参照してください。
+<!-- Laravel fills the `post` parameter with the post's ID, or with its slug when the route names the slug (for example, `/posts/{post:slug}`). To learn more, check out the URL generation guide's section on [models and your own types](urls.md#models-and-your-own-types). -->
+Laravelは、`post`パラメーターに投稿のIDを設定します。ルートでスラッグが指定されている場合（例：`/posts/{post:slug}`）は、投稿のスラッグを設定します。詳しくは、URL生成ガイドの[models and your own types](urls.md#models-and-your-own-types)のセクションを参照してください。
 
-<!-- To attach query parameters to a redirect, such as the active tab or a filter, chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, such as the comments section of a post, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
-選択中のタブやフィルターなどのクエリパラメーターを追加するには、`url.Values` を渡した `WithQuery` をつなげます。投稿のコメント欄など、移動先ページの特定箇所へスクロールするには `WithFragment` をつなげます。たとえば次は `/posts/42?tab=comments#reply` へリダイレクトします。
+<!-- To attach query parameters to a redirect (like the active tab or a filter), chain `WithQuery` with a `url.Values`. To scroll the user to a specific section of the destination page, like a post's comments section, chain `WithFragment`. For example, this redirects to `/posts/42?tab=comments#reply`: -->
+リダイレクトにクエリパラメーター（アクティブなタブやフィルターなど）を付加するには、`url.Values`を渡して`WithQuery`をチェーンします。投稿のコメント欄など、移動先のページの特定のセクションまでスクロールさせるには、`WithFragment`をチェーンします。たとえば、次のコードは`/posts/42?tab=comments#reply`にリダイレクトします。
 
 ```go
 return web.RedirectRoute("posts.show", "post", &post).
@@ -393,8 +393,8 @@ return web.RedirectRoute("posts.show", "post", &post).
 <!-- ### Redirecting with flashed session data -->
 ### Redirecting with flashed session data
 
-<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, such as showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect: -->
-フォームの保存完了バナーを表示する場合など、新しいページへのリダイレクトと [flashing data to the session](session.md#flash-data) はよく組み合わせます。次のリクエストに使う値をフラッシュするには、リダイレクトに `With` をつなげます。
+<!-- Redirecting to a new page and [flashing data to the session](session.md#flash-data) often go together, for example showing a banner that confirms a form was saved. To flash a value for the next request, chain `With` onto the redirect: -->
+新しいページへのリダイレクトと[flashing data to the session](session.md#flash-data)は、フォームが保存されたことを確認するバナーを表示する場合などによく組み合わせて使われます。次のリクエスト用に値をフラッシュするには、リダイレクトに`With`をチェーンします。
 
 ```go
 func Update(r *web.Request) *web.Response {
@@ -405,10 +405,10 @@ func Update(r *web.Request) *web.Response {
 ```
 
 <!-- The flashed value is available only for the next request. A view may read it with [`session "status"`](templates.md#session-data). If your application uses Inertia, flash the value with [`inertia.Flash`](inertia.md#flash-data) instead, so the next page receives it in its flash data. -->
-フラッシュした値は次のリクエストでのみ利用できます。ビューでは [`session "status"`](templates.md#session-data) で読み取れます。Inertia を使う場合は、次のページのフラッシュデータとして受け取れるよう、代わりに [`inertia.Flash`](inertia.md#flash-data) を使います。
+フラッシュされた値は、次のリクエストでのみ使用できます。ビューでは[`session "status"`](templates.md#session-data)で読み取れます。アプリケーションでInertiaを使用している場合は、代わりに[`inertia.Flash`](inertia.md#flash-data)で値をフラッシュすると、次のページがその値をフラッシュデータとして受け取れます。
 
-<!-- If a check in your handler fails, such as an expired coupon, you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input): -->
-クーポンの期限切れなど、ハンドラー内のチェックに失敗した場合は、対象フィールドの横にエラーを表示するためユーザーを戻せます。フィールド名とメッセージを渡した `WithError` をリダイレクトにつなげ、フォームが [fill itself back in](requests.md#old-input) できるよう `WithInput` もつなげます。
+<!-- If a check in your handler fails (like an expired coupon), you may send the user back with an error next to that field. Chain `WithError` onto the redirect with the field name and message, and chain `WithInput` so the form can [fill itself back in](requests.md#old-input): -->
+ハンドラー内のチェックが失敗した場合（クーポンの有効期限が切れている場合など）は、該当フィールドの横にエラーを表示してユーザーを元のページに戻すことができます。フィールド名とメッセージを指定してリダイレクトに`WithError`をチェーンし、フォームで[fill itself back in](requests.md#old-input)ができるように`WithInput`をチェーンします。
 
 ```go
 return web.Back().WithError("coupon", "That coupon has expired.").WithInput()
@@ -443,8 +443,8 @@ func Store(r *web.Request) *web.Response {
 <!-- ### Redirect status codes -->
 ### Redirect status codes
 
-<!-- By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, such as `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good: -->
-リダイレクトはデフォルトで `302 Found` を返します。別のコードが必要なら `WithStatus` をつなげます。たとえば `303` には `http.StatusSeeOther`、恒久的に移動したページには `http.StatusMovedPermanently` を使います。
+<!-- By default, redirects respond with a `302 Found` status code. If you need a different status code, chain `WithStatus` onto the redirect, for example `http.StatusSeeOther` for a `303`, or `http.StatusMovedPermanently` for a page that has moved for good: -->
+デフォルトでは、リダイレクトは`302 Found`ステータスコードで応答します。別のステータスコードが必要な場合は、リダイレクトに`WithStatus`をチェーンします。たとえば、`303`には`http.StatusSeeOther`を、恒久的に移動したページには`http.StatusMovedPermanently`を使用します。
 
 ```go
 return web.Redirect("/login").WithStatus(http.StatusSeeOther)
@@ -482,8 +482,8 @@ func Report(r *web.Request) *web.Response {
 <!-- ### File responses -->
 ### File responses
 
-<!-- To display a file directly in the browser instead of downloading it, such as an image or a PDF, return `web.File`. For example, this handler shows the invoice whose ID the route names, as in `/invoices/{invoice}`: -->
-画像や PDF をダウンロードさせずにブラウザ内で表示するには、`web.File` を返します。たとえば次のハンドラーは、`/invoices/{invoice}` のようにルートで指定した ID の請求書を表示します。
+<!-- To display a file directly in the browser instead of downloading it (like an image or a PDF), return `web.File`. For example, this handler shows the invoice for a route like `/invoices/{invoice}`: -->
+ファイル（画像やPDFなど）をダウンロードせずにブラウザーで直接表示するには、`web.File`を返します。たとえば、次のハンドラーは`/invoices/{invoice}`のようなルートに対応する請求書を表示します。
 
 ```go
 package invoices
@@ -507,8 +507,12 @@ func Show(r *web.Request) *web.Response {
 <!-- For both `web.Download` and `web.File`, Laravel sets the `Content-Type` header from the file's extension and answers conditional and range requests, so browsers can cache the file and resume interrupted downloads. If the file doesn't exist, Laravel responds with a `404`. Relative paths resolve against your application's [base path](configuration.md#the-base-path) rather than the process's working directory. -->
 `web.Download` と `web.File` では、Laravel が拡張子から `Content-Type` を設定し、条件付きリクエストや範囲リクエストに応答するため、ブラウザでキャッシュや中断したダウンロードの再開ができます。ファイルがなければ `404` を返します。相対パスはプロセスの作業ディレクトリではなく、アプリケーションの [base path](configuration.md#the-base-path) を基準に解決します。
 
+<!--
 > [!WARNING]
-> `r.PathValue` からの生のファイル名など、信頼できないユーザー入力から直接パスを作ってはいけません。`..` を含むパスや `/` で始まるパスは、アプリケーションが読める任意のファイルをユーザーに読ませる可能性があります。`r.PathInt` が返す整数 ID を使う、データベースでパスを検索する、または [storage disk](filesystem.md) から配信してください。
+> Never build a file's path directly from untrusted user input, such as a raw filename from `r.PathValue`. A path containing `..` or a leading `/` could allow a user to read any file your application can read. Use an integer ID, as `r.PathInt` returns, look up the path in your database, or serve the file from a [storage disk](filesystem.md) instead.
+-->
+> [!WARNING]
+> `r.PathValue`から取得した未加工のファイル名など、信頼できないユーザー入力からファイルのパスを直接組み立ててはいけません。`..`を含むパスや`/`で始まるパスによって、アプリケーションが読み取れるあらゆるファイルをユーザーが読み取れるようになるおそれがあります。代わりに、`r.PathInt`が返すような整数のIDを使用するか、データベースでパスを検索するか、[storage disk](filesystem.md)からファイルを配信してください。
 
 <!-- If a file is stored without an extension, set its content type yourself with `WithHeader`: -->
 拡張子なしで保存したファイルは、`WithHeader` でコンテンツタイプを設定します。
@@ -517,8 +521,8 @@ func Show(r *web.Request) *web.Response {
 return web.File(fmt.Sprintf("storage/avatars/%d", id)).WithHeader("Content-Type", "image/png")
 ```
 
-<!-- If you generated a temporary file on disk only for this response, such as a one-off export, register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
-一度限りのエクスポートなど、このレスポンスのためだけに一時ファイルを作成した場合は、削除する関数を `r.OnFinish` に登録します。Laravel はレスポンスの送信後にその関数を呼び出します。
+<!-- If you generated a temporary file on disk only for this response (like a one-off export), register a function with `r.OnFinish` that removes the file. Laravel calls the function once the response has been sent: -->
+このレスポンスのためだけにディスク上に一時ファイルを生成した場合（1回限りのエクスポートなど）は、ファイルを削除する関数を`r.OnFinish`に登録してください。Laravelはレスポンスの送信が完了すると、その関数を呼び出します。
 
 ```go
 path := "storage/exports/tmp-users.csv"
@@ -530,22 +534,26 @@ r.OnFinish(func() { os.Remove(path) })
 return web.Download(path, "users.csv")
 ```
 
-<!-- For a file on one of your [storage disks](filesystem.md), such as an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk: -->
-S3 バケットなどの [storage disks](filesystem.md) にあるファイルには、`web.DiskFile` と `web.DiskDownload` を使います。どちらもディスクとディスク内のパスを受け取り、`storage.From` はアプリケーションのデフォルトディスクを返します。
+<!-- For a file on one of your [storage disks](filesystem.md), like an S3 bucket, use `web.DiskFile` and `web.DiskDownload`. Both take the disk and the file's path on the disk, and `storage.From` returns your application's default disk: -->
+S3バケットなどの[storage disks](filesystem.md)上にあるファイルには、`web.DiskFile`と`web.DiskDownload`を使用してください。どちらもディスクとそのディスク上のファイルのパスを受け取ります。`storage.From`はアプリケーションのデフォルトディスクを返します。
 
 ```go
 return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
 ```
 
+<!--
 > [!NOTE]
-> Laravel は `public` ディレクトリのファイルをルートなしで配信します。ハンドラーで配信の可否を判断する非公開ファイルには、`web.File` と `web.Download` を使います。
+> Laravel serves the files in your `public` directory without a route. Use `web.File` and `web.Download` for private files that your handlers decide whether to serve.
+-->
+> [!NOTE]
+> Laravelは`public`ディレクトリ内のファイルをルートなしで配信します。配信するかどうかをハンドラーで判断する非公開ファイルには、`web.File`と`web.Download`を使用してください。
 
 <a name="downloads-of-generated-content"></a>
 <!-- ### Downloads of generated content -->
 ### Downloads of generated content
 
-<!-- Sometimes you want to offer generated content as a download, such as a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name: -->
-CSV エクスポートなど、生成した内容を一時ファイルに書かずにダウンロードさせたい場合があります。ファイル名と任意の `io.Reader` を渡した `web.Attachment` を返すと、Laravel が名前からコンテンツタイプを設定します。
+<!-- Sometimes you want to offer generated content as a download, like a CSV export, without writing a temporary file to disk first. Return `web.Attachment` with the file's name and any `io.Reader`, and Laravel sets the content type from the name: -->
+CSVエクスポートなど、生成したコンテンツを、先に一時ファイルとしてディスクに書き込まずにダウンロードできるようにしたい場合があります。ファイル名と任意の`io.Reader`を指定して`web.Attachment`を返すと、Laravelが名前に基づいてコンテンツタイプを設定します。
 
 ```go
 package users
@@ -641,11 +649,11 @@ func Deploy(r *web.Request) *web.Response {
 }
 ```
 
-<!-- A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can, such as whether the user may see the deployment, in the handler before you return the stream. -->
-クライアントが切断すると書き込みは失敗するため、そのエラーを返すと関数が止まります。別のエラーを返した場合、Laravel はエラーを [reports](errors.md#reporting-errors) し、レスポンスを途中で終了して、クライアントが中断を認識できるようにします。関数の実行時にはステータスとヘッダーを送信済みなので、エラーページには変えられません。ユーザーにデプロイの閲覧権限があるかなど、確認可能な事項はストリームを返す前にハンドラー内で確認します。
+<!-- A write fails once the client disconnects, so returning the write's error stops your function. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) the error and ends the response abruptly, so the client can tell the stream was cut short. By the time your function runs, Laravel has already sent the status and headers, so an error can't become an error page. Check what you can (like whether the user may see the deployment) in the handler before you return the stream. -->
+クライアントが切断すると書き込みが失敗するため、書き込みのエラーを返すと関数が停止します。関数がそれ以外のエラーを返した場合、Laravelはそのエラーを[reports](errors.md#reporting-errors)し、レスポンスを突然終了するため、クライアントはストリームが途中で切れたことを認識できます。関数が実行される時点で、Laravelはすでにステータスとヘッダーを送信しているため、エラーが発生してもエラーページにはできません。ストリームを返す前に、確認できること（ユーザーがそのデプロイを閲覧できるかどうかなど）をハンドラーで確認してください。
 
 <!-- Streamed responses use `text/plain` by default. To send another content type, chain `WithHeader` onto the response: -->
-ストリーミングレスポンスはデフォルトで `text/plain` を使います。別のコンテンツタイプを送るには、レスポンスに `WithHeader` をつなげます。
+ストリーミングレスポンスはデフォルトで`text/plain`を使用します。別のコンテンツタイプを送信するには、レスポンスに`WithHeader`をチェーンしてください。
 
 ```go
 func Answer(r *web.Request) *web.Response {
@@ -698,8 +706,12 @@ func Export(r *web.Request) *web.Response {
 <!-- The route's [timeout](routing.md#timeouts) covers the handler but not the stream, so a stream may run for as long as it has something to send. -->
 ルートの [timeout](routing.md#timeouts) はハンドラーには適用されますが、ストリームには適用されません。そのため、送る内容がある限り実行を続けられます。
 
+<!--
 > [!NOTE]
-> Laravel はハンドラーが戻った後、本文の送信前にセッションを保存します。[session](session.md) の変更は、ストリームを書く関数内ではなく、ストリームを返す前のハンドラーで行ってください。
+> Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the stream, not inside the function that writes it.
+-->
+> [!NOTE]
+> Laravelはハンドラーが返った後、レスポンスボディを送信する前にセッションを保存します。[session](session.md)への変更は、ストリームを書き込む関数内ではなく、ストリームを返す前にハンドラー内で行ってください。
 
 <!-- On the frontend, you may consume a streamed response with the `useStream` hook from `@laravel/stream-react` or `@laravel/stream-vue`. Install the package for your frontend: -->
 フロントエンドでは、`@laravel/stream-react` または `@laravel/stream-vue` の `useStream` フックでストリーミングレスポンスを利用できます。使用するフロントエンド向けのパッケージをインストールします。
@@ -708,8 +720,8 @@ func Export(r *web.Request) *web.Response {
 npm install @laravel/stream-react
 ```
 
-<!-- `useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, such as `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
-`useStream` は `POST` リクエストを送るため、`routes/web.go` で `route.Post("/deploy", deploys.Deploy)` のように `route.Post` を使って登録します。フックは `web` グループが設定する `XSRF-TOKEN` クッキーから CSRF トークンを読み取ります。`send` を呼ぶと、受信する各チャンクを自動で `data` に追加します。
+<!-- `useStream` sends a `POST` request, so register the route with `route.Post` in `routes/web.go`, for example `route.Post("/deploy", deploys.Deploy)`. The hook reads the CSRF token from the `XSRF-TOKEN` cookie that the `web` group sets. Once you invoke `send`, the hook automatically appends each incoming chunk to `data`: -->
+`useStream` は `POST` リクエストを送信するため、`routes/web.go` で `route.Post` を使ってルートを登録してください。例：`route.Post("/deploy", deploys.Deploy)`。このフックは、`web` グループが設定する `XSRF-TOKEN` Cookie から CSRF トークンを読み取ります。`send` を呼び出すと、フックは受信する各チャンクを自動的に `data` に追加します。
 
 ```tsx
 import { useStream } from "@laravel/stream-react";
@@ -734,10 +746,10 @@ export default function Deploy() {
 ### Streamed JSON responses
 
 <!-- When you need to return a large list as JSON, such as every user in your database, loading the entire list into memory at once can be slow and expensive. Instead, return `web.StreamJSON`, which encodes and sends each item as it arrives. -->
-データベース内の全ユーザーなど、大きな一覧を JSON で返す場合、すべてを一度にメモリへ読み込むと遅くなり、コストもかかります。代わりに、各項目が届くたびにエンコードして送る `web.StreamJSON` を返します。
+データベース内のすべてのユーザーなど、大きなリストを JSON として返す必要がある場合、リスト全体を一度にメモリに読み込むと時間がかかり、コストも高くなることがあります。代わりに `web.StreamJSON` を返すと、各項目が届くたびにエンコードして送信します。
 
-<!-- Pass `web.StreamJSON` an iterator, such as a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array: -->
-モデルクエリの [`LazyByID`](models.md#chunking-and-streaming) のように、データベースの行をバッチで読み取るイテレーターを `web.StreamJSON` に渡します。Laravel は項目を JSON 配列として送信します。
+<!-- Pass `web.StreamJSON` an iterator like a model query's [`LazyByID`](models.md#chunking-and-streaming), which reads the rows from the database in batches. Laravel sends the items as a JSON array: -->
+`web.StreamJSON` には、モデルクエリの [`LazyByID`](models.md#chunking-and-streaming) のように、データベースから行をバッチ単位で読み取るイテレーターを渡してください。Laravel は項目を JSON 配列として送信します。
 
 ```go
 package users
@@ -839,10 +851,10 @@ func Count(r *web.Request) *web.Response {
 ```
 
 <!-- `send` fails once the client disconnects, so returning its error stops the function cleanly. If your function returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. Make the function stop when the request ends, as the example does with `r.Done()`, or it keeps running after the user leaves the page. If you already have an `iter.Seq[web.Event]` that can't fail, pass it to `web.Events` instead. -->
-クライアントが切断すると `send` が失敗するため、そのエラーを返せば関数を正常に停止できます。別のエラーを返すと、Laravel は [reports](errors.md#reporting-errors) し、最後の `</stream>` イベントを送らず終了します。例の `r.Done()` のように、リクエスト終了時に関数も止めてください。そうしなければユーザーがページを離れても動作し続けます。失敗しない `iter.Seq[web.Event]` がすでにある場合は、代わりに `web.Events` へ渡します。
+クライアントが切断すると `send` は失敗するため、そのエラーを返すことで関数を適切に停止できます。関数がそれ以外のエラーを返した場合、Laravel はそのエラーを [reports](errors.md#reporting-errors) し、最後の `</stream>` イベントを送信せずにストリームを終了します。この例で `r.Done()` を使っているように、リクエストが終了したら関数を停止するようにしてください。そうしないと、ユーザーがページを離れた後も実行され続けます。失敗することのない `iter.Seq[web.Event]` がすでにある場合は、代わりにそれを `web.Events` に渡してください。
 
-<!-- Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML, such as a table row for each post as it's published, pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event: -->
-Laravel はイベントの `Data` が文字列または `[]byte` ならそのまま、その他なら JSON で送ります。ブラウザで個別にリッスンするカスタム名を付けるには、`Name` を設定します。投稿の公開ごとにテーブル行を送るなど、HTML を送信するには、ビュー名とデータを含む `web.Partial` を渡します。Laravel がイベント用にビューをレンダリングします。
+<!-- Laravel sends an event's `Data` as it is when the data is a string or a `[]byte`, and as JSON otherwise. If you'd like to give an event a custom name that the browser can listen for separately, set its `Name`. To send HTML (for example, a table row for each post as it's published), pass a `web.Partial` with a view's name and its data, and Laravel renders the view for the event: -->
+Laravel は、イベントの `Data` のデータが文字列または `[]byte` の場合はそのまま送信し、それ以外の場合は JSON として送信します。ブラウザーが個別にリッスンできるカスタム名をイベントに付けたい場合は、その `Name` を設定してください。HTML（たとえば、各投稿が公開されるたびにその投稿のテーブル行）を送信するには、ビュー名とそのデータを含む `web.Partial` を渡してください。Laravel がそのイベント用にビューをレンダリングします。
 
 ```go
 if err := send(web.Event{

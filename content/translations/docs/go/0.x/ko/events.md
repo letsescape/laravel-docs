@@ -79,8 +79,8 @@ func SendReceipt(ctx context.Context, e events.OrderPlaced) error {
 }
 ```
 
-<!-- The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, such as a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user. -->
-핸들러가 `r`을 사용하는 것처럼 리스너는 `ctx`로 애플리케이션에 접근합니다. `ctx`를 받는 쿼리와 모델 쓰기는 데이터베이스에서 실행되고, `config.From(ctx)`는 설정을, [`services.From(ctx)`](services.md)는 결제 프로바이더 클라이언트 같은 서비스를 반환합니다. 리스너는 디스패치 시 사용한 컨텍스트를 받으므로 요청 중에는 [`auth.User`](authentication.md#retrieving-the-logged-in-user)가 로그인 사용자를 반환합니다.
+<!-- The listener reaches the rest of your application through its `ctx`, as a handler does through `r`. Queries and model writes with `ctx` run on your database, `config.From(ctx)` returns your configuration, and [`services.From(ctx)`](services.md) returns your own services, like a payment provider's client. The listener receives the context that the event was dispatched with, so during a request, [`auth.User`](authentication.md#retrieving-the-logged-in-user) returns the logged-in user. -->
+핸들러가 `r`을 통해 애플리케이션의 다른 부분에 접근하는 것처럼, 리스너는 자신의 `ctx`을 통해 접근합니다. `ctx`을 사용하는 쿼리와 모델 쓰기는 애플리케이션의 데이터베이스에서 실행되고, `config.From(ctx)`은 설정을 반환하며, [`services.From(ctx)`](services.md)은 결제 제공업체의 클라이언트와 같은 자체 서비스를 반환합니다. 리스너는 이벤트를 디스패치할 때 사용한 컨텍스트를 전달받으므로, 요청 중에는 [`auth.User`](authentication.md#retrieving-the-logged-in-user)이 로그인한 사용자를 반환합니다.
 
 <a name="registering-listeners"></a>
 <!-- ### Registering listeners -->
@@ -137,8 +137,8 @@ func RecordAuditEntry(ctx context.Context, e Auditable) error {
 <!-- ### Listeners from packages -->
 ### Listeners from packages
 
-<!-- A [package](packages.md) may react to your application's events too, such as sending a quote to each new user. A package registers its listeners in its `Register` method with `app.Listeners`: -->
-[package](packages.md)도 신규 사용자에게 문구를 보내는 등 애플리케이션 이벤트에 반응할 수 있습니다. 패키지는 `Register`에서 `app.Listeners`로 리스너를 등록합니다.
+<!-- A [package](packages.md) may react to your application's events too (sending a quote to each new user, for example). A package registers its listeners in its `Register` method with `app.Listeners`: -->
+[package](packages.md)도 애플리케이션의 이벤트에 반응할 수 있습니다(예를 들어 새 사용자마다 명언을 보내는 경우). 패키지는 자신의 `Register` 메서드에서 `app.Listeners`을 사용하여 리스너를 등록합니다:
 
 ```go
 func (q *Quotes) Register(app *laravel.Registrar) error {
@@ -218,8 +218,8 @@ return order, nil
 <!-- ### Dispatching in the background -->
 ### Dispatching in the background
 
-<!-- When the caller doesn't need to wait for the listeners, such as a listener that pings an analytics service, dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once: -->
-분석 서비스 호출처럼 호출자가 리스너를 기다릴 필요가 없다면 [background work](context.md#background-work)로 디스패치하세요. `laravel.Background`는 별도 고루틴에서 실행하고 즉시 반환합니다.
+<!-- When the caller doesn't need to wait for the listeners (like one that pings an analytics service), dispatch the event as [background work](context.md#background-work). `laravel.Background` runs the dispatch in a goroutine of its own and returns at once: -->
+호출자가 리스너를 기다릴 필요가 없다면(분석 서비스에 핑을 보내는 리스너 등), 이벤트를 [background work](context.md#background-work)으로 디스패치하세요. `laravel.Background`은 별도의 고루틴에서 디스패치를 실행하고 즉시 반환합니다:
 
 ```go
 placed := events.OrderPlaced{OrderID: order.ID, Email: customer.Email, Total: total}
@@ -232,8 +232,12 @@ laravel.Background(ctx, func(ctx context.Context) error {
 <!-- In a handler, call `r.Background` with the same function. Because nobody waits for the listeners, Laravel [reports](errors.md#reporting-errors) their errors. Inside a [database transaction](#database-transactions), the background work starts only after the transaction commits, and a rollback discards it. When the server [shuts down](lifecycle.md#shutting-down), it waits for background work up to `SERVER_SHUTDOWN_TIMEOUT`. -->
 핸들러에서는 같은 함수로 `r.Background`를 호출하세요. 기다리는 코드가 없으므로 Laravel이 오류를 [reports](errors.md#reporting-errors)로 보고합니다. [database transaction](#database-transactions)에서는 커밋 후에만 백그라운드 작업이 시작되고 롤백하면 버립니다. 서버가 [shuts down](lifecycle.md#shutting-down)으로 종료할 때는 `SERVER_SHUTDOWN_TIMEOUT`까지 기다립니다.
 
+<!--
 > [!WARNING]
-> 백그라운드 작업은 메모리에만 보관하고 재시도하지 않으므로 충돌이나 재시작 시 유실될 수 있습니다. 안정적으로 완료해야 하는 작업에는 [queued listener](#queued-listeners)를 사용하세요.
+> Background work is kept only in memory and isn't retried, so a crash or restart can lose it. For work that must complete reliably, use a [queued listener](#queued-listeners).
+-->
+> [!WARNING]
+> 백그라운드 작업은 메모리에만 보관되고 재시도되지 않으므로, 충돌이나 재시작으로 유실될 수 있습니다. 안정적으로 완료되어야 하는 작업에는 [queued listener](#queued-listeners)을 사용하세요.
 
 <a name="queued-listeners"></a>
 <!-- ## Queued listeners -->
@@ -310,8 +314,8 @@ func (SendReceipt) JobOptions() queue.Options {
 laravel.ListenQueued(QueueReceipt).Connection("redis").Delay(10 * time.Minute)
 ```
 
-<!-- The queue stores the job under its type's name, such as `app/listeners.SendReceipt`. Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name. -->
-큐는 `app/listeners.SendReceipt`처럼 타입 이름으로 잡을 저장합니다. 대기 중인 잡이 있을 수 있는 리스너의 이름이나 위치를 바꾸기 전에 이전 이름을 반환하는 [`JobName`](queues.md#job-names)을 추가하세요.
+<!-- The queue stores the job under its type's name (`app/listeners.SendReceipt`, for example). Before you rename or move a queued listener whose jobs may still be waiting, give the job a [`JobName`](queues.md#job-names) method that returns the old name. -->
+큐는 작업을 해당 타입의 이름으로 저장합니다(예: `app/listeners.SendReceipt`). 작업이 아직 대기 중일 수 있는 큐 리스너의 이름을 바꾸거나 위치를 옮기기 전에, 작업에 이전 이름을 반환하는 [`JobName`](queues.md#job-names) 메서드를 추가하세요.
 
 <a name="job-methods"></a>
 <!-- ### Job methods -->
@@ -320,14 +324,24 @@ laravel.ListenQueued(QueueReceipt).Connection("redis").Delay(10 * time.Minute)
 <!-- When a queued listener needs more than `Handle`, give its job any of the optional methods below `Handle` in this table: -->
 큐 리스너에 `Handle` 외 기능이 필요하면 다음 표에서 `Handle` 아래의 선택적 메서드를 잡에 추가하세요.
 
+<!--
+| Method | Purpose |
+| --- | --- |
+| `Handle(ctx) error` | Runs the listener's work on the worker. |
+| `Failed(ctx, err) error` | Cleans up when the job [fails for good](queues.md#handling-failures). |
+| `ShouldQueue() bool` | Returns `false` to skip pushing the job for this event. |
+| `JobOptions() queue.Options` | Chooses the job's queue, tries, backoff, timeout, and [debouncing](#debouncing-listeners). |
+| `Middleware() []queue.Middleware` | Returns [job middleware](queues.md#job-middleware) that wraps `Handle`. |
+| `DebounceID() string` | Groups [debounced](#debouncing-listeners) runs. |
+-->
 | 메서드 | 용도 |
 | --- | --- |
 | `Handle(ctx) error` | 워커에서 리스너의 작업을 실행합니다. |
-| `Failed(ctx, err) error` | 잡이 [fails for good](queues.md#handling-failures)로 최종 실패하면 정리합니다. |
-| `ShouldQueue() bool` | `false`를 반환해 이 이벤트의 잡 추가를 건너뜁니다. |
-| `JobOptions() queue.Options` | 큐, 시도 횟수, 백오프, 제한 시간, [debouncing](#debouncing-listeners)을 정합니다. |
-| `Middleware() []queue.Middleware` | `Handle`을 감싸는 [job middleware](queues.md#job-middleware)를 반환합니다. |
-| `DebounceID() string` | [debounced](#debouncing-listeners) 실행을 묶습니다. |
+| `Failed(ctx, err) error` | 작업이 [fails for good](queues.md#handling-failures)일 때 정리합니다. |
+| `ShouldQueue() bool` | `false`을 반환하면 이 이벤트의 작업을 큐에 넣지 않습니다. |
+| `JobOptions() queue.Options` | 작업의 큐, 시도 횟수, 백오프, 타임아웃 및 [debouncing](#debouncing-listeners)을 선택합니다. |
+| `Middleware() []queue.Middleware` | `Handle`를 감싸는 [job middleware](queues.md#job-middleware)를 반환합니다. |
+| `DebounceID() string` | [debounced](#debouncing-listeners) 실행을 그룹화합니다. |
 
 <!-- For example, this listener awards a gift card for orders of $50 or more (`Total` is in cents), and logs a warning if every try fails: -->
 다음 리스너는 50달러 이상 주문에 기프트 카드를 제공하고(`Total`은 센트 단위), 모든 시도가 실패하면 경고 로그를 남깁니다.
@@ -423,11 +437,11 @@ func (j SendProfileUpdatedEmail) Handle(ctx context.Context) error {
 }
 ```
 
-<!-- Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`, such as `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`. -->
-이제 사용자는 마지막 갱신 1분 후 이메일 한 통을 받습니다. `DebounceID`가 없으면 모든 사용자의 `SendProfileUpdatedEmail` 잡이 앞선 잡을 덮어씁니다. 계속 저장해도 발송되게 하려면 `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`처럼 `MaxWait`로 최대 대기를 정하세요.
+<!-- Each user now receives a single email one minute after their last update. Without `DebounceID`, every `SendProfileUpdatedEmail` job would replace the ones before it, across all users. To make sure the email still goes out when a user keeps saving, cap the wait with `MaxWait`: `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`. -->
+이제 각 사용자는 마지막 업데이트로부터 1분 후에 이메일을 한 통 받습니다. `DebounceID`가 없으면 모든 사용자를 통틀어 각 `SendProfileUpdatedEmail` 작업이 앞선 작업들을 대체합니다. 사용자가 계속 저장하더라도 이메일이 발송되도록 하려면 `MaxWait`로 최대 대기 시간을 제한하세요: `queue.Options{DebounceFor: time.Minute, MaxWait: 5 * time.Minute}`.
 
-<!-- The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, such as `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs). -->
-큐는 기본 [cache](cache.md)에 디바운스 잡을 기록하므로 모든 서버가 공유하는 `database`나 `redis`를 사용하세요. 자세한 옵션은 [debounced jobs](queues.md#debounced-jobs)를 참고하세요.
+<!-- The queue tracks debounced jobs in your default [cache](cache.md) store, so use a store that every server shares, like `database` or `redis`. To learn more about debouncing options, check out the queues guide's section on [debounced jobs](queues.md#debounced-jobs). -->
+큐는 기본 [cache](cache.md) 저장소에서 디바운싱된 작업을 추적하므로, `database`나 `redis`처럼 모든 서버가 공유하는 저장소를 사용하세요. 디바운싱 옵션에 대해 자세히 알아보려면 큐 가이드의 [debounced jobs](queues.md#debounced-jobs) 섹션을 참고하세요.
 
 <a name="database-transactions"></a>
 <!-- ## Database transactions -->
@@ -478,17 +492,17 @@ func PlaceOrder(ctx context.Context, customer models.User, total int64) (models.
 ```
 
 <!-- Inside the transaction, `Dispatch` returns `nil` immediately and holds the event until the commit. If a held listener fails after the commit, the order is already saved, so `db.Transaction` [reports](errors.md#reporting-and-carrying-on) the listener's error and returns `nil`. To learn more about work that waits for a commit, check out the database guide's section on [after-commit work](database.md#after-commit-work). -->
-트랜잭션 안에서 `Dispatch`는 즉시 `nil`을 반환하고 커밋까지 이벤트를 보관합니다. 커밋 후 대기 중이던 리스너가 실패해도 주문은 이미 저장되었으므로, `db.Transaction`은 오류를 [reports](errors.md#reporting-and-carrying-on)로 보고하고 `nil`을 반환합니다. 자세한 내용은 [after-commit work](database.md#after-commit-work)를 참고하세요.
+트랜잭션 내부에서 `Dispatch`는 즉시 `nil`을 반환하고 커밋할 때까지 이벤트를 보류합니다. 보류된 리스너가 커밋 후에 실패하면 주문은 이미 저장된 상태이므로, `db.Transaction`는 리스너의 오류를 [reports](errors.md#reporting-and-carrying-on)하고 `nil`을 반환합니다. 커밋을 기다리는 작업에 대해 자세히 알아보려면 데이터베이스 가이드의 [after-commit work](database.md#after-commit-work) 섹션을 참고하세요.
 
-<!-- Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function, such as a handler's `r`, isn't in the transaction, so its dispatch runs the listeners at once, before the commit. -->
-`db.Transaction`이 함수에 전달한 `ctx`로 디스패치하세요. 핸들러의 `r`처럼 함수 밖의 컨텍스트는 트랜잭션에 속하지 않아 커밋 전에 즉시 실행합니다.
+<!-- Dispatch with the `ctx` that `db.Transaction` passes to its function. A context from outside the function (like a handler's `r`) isn't in the transaction, so its dispatch runs the listeners at once, before the commit. -->
+`db.Transaction`이 해당 함수에 전달하는 `ctx`로 이벤트를 디스패치하세요. 함수 외부의 컨텍스트(예: 핸들러의 `r`)는 트랜잭션에 속하지 않으므로, 이 컨텍스트로 디스패치하면 커밋 전에 리스너가 즉시 실행됩니다.
 
 <a name="running-listeners-in-the-transaction"></a>
 <!-- ### Running listeners in the transaction -->
 ### Running listeners in the transaction
 
-<!-- Some listeners must take part in the transaction itself, such as one that reserves stock, which should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit: -->
-재고 예약처럼 주문과 함께 성공하거나 롤백되어야 하는 리스너는 트랜잭션 자체에 참여해야 합니다. `laravel.ListenAtDispatch`로 등록하면 커밋을 기다리지 않고 디스패치 즉시 실행합니다.
+<!-- Some listeners must take part in the transaction itself, like one that reserves stock and should succeed or roll back alongside the order. Register those listeners with `laravel.ListenAtDispatch`, so they run immediately when you dispatch the event instead of waiting for the commit: -->
+재고를 예약하며 주문과 함께 성공하거나 롤백되어야 하는 리스너처럼, 일부 리스너는 트랜잭션 자체에 참여해야 합니다. 이러한 리스너는 `laravel.ListenAtDispatch`로 등록하여 커밋을 기다리는 대신 이벤트를 디스패치할 때 즉시 실행되도록 하세요:
 
 ```go
 // listeners/reserve_stock.go
@@ -572,10 +586,10 @@ func TestPlacingAnOrderDispatchesAnEvent(t *testing.T) {
 ```
 
 <!-- You may also call `AssertNotDispatched`, which takes a type or a match function, and `AssertNothingDispatched()`. To inspect the recorded events directly, `dispatched.Dispatched[events.OrderPlaced]()` returns them in the order they were dispatched. -->
-타입이나 매칭 함수를 받는 `AssertNotDispatched`, `AssertNothingDispatched()`도 사용할 수 있습니다. 직접 확인하려면 `dispatched.Dispatched[events.OrderPlaced]()`가 디스패치 순서대로 반환합니다.
+타입이나 일치 여부를 판단하는 함수를 받는 `AssertNotDispatched`와 `AssertNothingDispatched()`도 호출할 수 있습니다. 기록된 이벤트를 직접 확인할 수 있도록 `dispatched.Dispatched[events.OrderPlaced]()`는 이벤트를 디스패치된 순서대로 반환합니다.
 
-<!-- The fake records model events too, such as the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events. -->
-가짜 구현은 팩토리가 만든 사용자의 `model.Created[models.User]` 같은 모델 이벤트도 기록합니다. 위 예제처럼 설치 전에 필요한 행을 만들어 요청이 보낸 것만 기록하게 하세요. 각 테스트는 `tests.New`로 자체 애플리케이션을 만들므로 병렬 테스트끼리 이벤트를 공유하지 않습니다.
+<!-- The fake records model events too, including the `model.Created[models.User]` event of a user that a factory creates. Create the rows your test needs before you install the fake, as the test above does, so the fake records only what the request dispatched. Each test builds its own application with `tests.New`, so tests that run in parallel never see each other's events. -->
+페이크는 팩토리가 생성한 사용자의 `model.Created[models.User]` 이벤트를 포함하여 모델 이벤트도 기록합니다. 위 테스트처럼 페이크를 설치하기 전에 테스트에 필요한 행을 생성하면 페이크는 요청이 디스패치한 이벤트만 기록합니다. 각 테스트는 `tests.New`로 자체 애플리케이션을 구성하므로 병렬로 실행되는 테스트는 서로의 이벤트를 볼 수 없습니다.
 
 <a name="faking-selected-events"></a>
 <!-- ### Faking selected events -->
@@ -590,15 +604,15 @@ dispatched := eventtest.New(client,
 )
 ```
 
-<!-- To fake every event except specific ones, use `eventtest.Except`, such as `eventtest.New(client, eventtest.Except(events.OrderShipped{}))`. -->
-특정 이벤트를 제외한 전부를 대체하려면 `eventtest.New(client, eventtest.Except(events.OrderShipped{}))`처럼 `eventtest.Except`를 사용하세요.
+<!-- To fake every event except specific ones, use `eventtest.Except` (`eventtest.New(client, eventtest.Except(events.OrderShipped{}))`). -->
+특정 이벤트를 제외한 모든 이벤트를 페이크로 처리하려면 `eventtest.Except`(`eventtest.New(client, eventtest.Except(events.OrderShipped{}))`)를 사용하세요.
 
 <a name="testing-a-listener"></a>
 <!-- ### Testing a listener -->
 ### Testing a listener
 
-<!-- To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client, such as the [mail fake](mail.md#testing), apply to the listener too: -->
-같은 이벤트의 다른 리스너를 실행하지 않고 하나만 테스트하려면 `client.Context()`와 이벤트로 직접 호출하세요. 컨텍스트가 테스트 애플리케이션을 전달하므로 쿼리가 테스트 데이터베이스에서 실행되고, 클라이언트에 설치한 [mail fake](mail.md#testing) 같은 가짜 구현도 적용됩니다.
+<!-- To test a single listener without running the other listeners of the same event, call the listener with `client.Context()` and an event. The context carries the application under test, so the listener's queries run on the test's database, and fakes you install on the client (like the [mail fake](mail.md#testing)) apply to the listener too: -->
+같은 이벤트의 다른 리스너를 실행하지 않고 단일 리스너를 테스트하려면 `client.Context()`와 이벤트를 전달하여 리스너를 호출하세요. 컨텍스트에는 테스트 대상 애플리케이션이 포함되므로 리스너의 쿼리는 테스트 데이터베이스에서 실행되며, 클라이언트에 설치한 페이크(예: [mail fake](mail.md#testing))도 리스너에 적용됩니다:
 
 ```go
 func TestReservingStock(t *testing.T) {
@@ -639,10 +653,10 @@ func TestPlacingAnOrderQueuesTheReceipt(t *testing.T) {
 ```
 
 <!-- Because the event fake keeps listeners from running at all, nothing reaches the queue when both fakes are installed. Use the queue fake on its own when you test queued listeners. -->
-이벤트 가짜 구현은 리스너를 전혀 실행하지 않으므로 둘 다 설치하면 큐에 아무것도 도달하지 않습니다. 큐 리스너 테스트에는 큐의 가짜 구현만 사용하세요.
+이벤트 페이크는 리스너가 아예 실행되지 않도록 하므로 두 페이크가 모두 설치되어 있으면 큐에 아무것도 전달되지 않습니다. 큐에 등록되는 리스너를 테스트할 때는 큐 페이크만 사용하세요.
 
-<!-- To test the job's work, such as a release or a failure, build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
-큐 복귀나 실패 등 잡의 처리를 테스트하려면 함수로 잡을 만들고 [`client.Attempt`](queues.md#testing-a-job)로 한 번 실행하세요.
+<!-- To test the job's work (a release or a failure, for example), build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
+작업의 동작(예: 해제 또는 실패)을 테스트하려면 함수를 사용해 작업을 생성하고 [`client.Attempt`](queues.md#testing-a-job)로 한 번의 시도를 실행하세요:
 
 ```go
 job := listeners.QueueReceipt(events.OrderPlaced{

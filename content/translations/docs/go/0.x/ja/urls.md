@@ -28,8 +28,8 @@
 <!-- ## Configuration -->
 ## Configuration
 
-<!-- Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request, such as in a [queued job](queues.md) or a [console command](console.md), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
-`urls` の全関数は生成場所を伝える `context.Context` を第 1 引数に取ります。HTTP では `r` を渡すとリクエストのスキームとホストを使います。[queued job](queues.md) や [console command](console.md) などリクエスト外では渡された `ctx` を使い、`APP_URL` を参照します。背景ジョブのリンクが `http://localhost` にならないよう、本番の `APP_URL` を公開 URL に設定してください。
+<!-- Every function in the `urls` package takes a `context.Context` as its first argument, which tells Laravel where the URL is being built. During an HTTP request, pass `r`, and generated URLs use the scheme and host that the request arrived with. Outside of a request (in a [queued job](queues.md) or a [console command](console.md), for example), pass the `ctx` that Laravel gave the job or command, and Laravel uses the `APP_URL` environment variable instead. Make sure to set `APP_URL` to your application's public URL in production so links sent from background jobs don't point to `http://localhost`: -->
+`urls` パッケージのすべての関数は、最初の引数として `context.Context` を受け取り、URL がどこで構築されているかを Laravel に伝えます。HTTP リクエスト中は `r` を渡すと、生成される URL には、そのリクエストを受信した際のスキームとホストが使用されます。リクエストの外部（たとえば [queued job](queues.md) や [console command](console.md) 内）では、Laravel がジョブやコマンドに渡した `ctx` を渡すと、Laravel は代わりに環境変数 `APP_URL` を使用します。本番環境では、バックグラウンドジョブから送信されるリンクが `http://localhost` を指さないように、必ず `APP_URL` をアプリケーションの公開 URL に設定してください:
 
 ```ini
 APP_URL=https://example.com
@@ -64,10 +64,10 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- `urls.Route` returns an error when no route has the name or a required parameter is missing. Pass the error to `web.Fail`, and Laravel responds with a `500` and [reports the error](errors.md). -->
-`urls.Route` は名前や必須パラメータがないとエラーを返します。`web.Fail` に渡すと `500` で応答し、[reports the error](errors.md) を行います。
+`urls.Route` は、その名前のルートが存在しない場合や、必須パラメータが欠けている場合にエラーを返します。そのエラーを `web.Fail` に渡すと、Laravel は `500` で応答し、[reports the error](errors.md)。
 
-<!-- In a template, pass the route's name and parameters to `route` instead, such as `{{route "users.show" "user" .ID}}`. To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
-テンプレートでは `{{route "users.show" "user" .ID}}` のように `route` へ名前とパラメータを渡します。詳細は [URLs](templates.md#urls) を参照してください。ハンドラーからのリダイレクトには、同じパラメータを取る [`web.RedirectRoute`](responses.md#redirecting-to-routes) を返します。
+<!-- In a template, pass the route's name and parameters to `route` instead (`{{route "users.show" "user" .ID}}`). To learn more about generating links in views, check out the templates guide's section on [URLs](templates.md#urls). If you'd like to redirect the user to a route from a handler, return [`web.RedirectRoute`](responses.md#redirecting-to-routes), which accepts the same parameters. -->
+テンプレートでは、代わりにルート名とパラメータを `route` に渡します（`{{route "users.show" "user" .ID}}`）。ビューでのリンク生成について詳しくは、テンプレートガイドの [URLs](templates.md#urls) のセクションを参照してください。ハンドラからユーザーをルートにリダイレクトするには、同じパラメータを受け取る [`web.RedirectRoute`](responses.md#redirecting-to-routes) を返します。
 
 <a name="route-parameters"></a>
 <!-- ### Route parameters -->
@@ -130,11 +130,11 @@ urls.Route(r, "users.show", "account", "acme", "user", 42)
 <!-- ### Models and your own types -->
 ### Models and your own types
 
-<!-- Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (such as `slug` for `{post:slug}`). -->
-[model](models.md) へのリンクにはモデル自体やポインタを渡せます。ID、[`RouteKeyName` method](models.md#finding-a-model-from-a-route) のカラム、またはプレースホルダ指定のカラム（`{post:slug}` の `slug` など）を使います。
+<!-- Since you'll often generate links for a [model](models.md), you may pass the model itself, or a pointer to it, as a route parameter. Laravel fills the parameter with the model's ID, the column its [`RouteKeyName` method](models.md#finding-a-model-from-a-route) returns, or the specific column named in the route's placeholder (like `slug` for `{post:slug}`). -->
+[model](models.md) のリンクを生成することは多いため、モデル自体、またはそのポインタをルートパラメータとして渡すことができます。Laravel は、モデルの ID、その [`RouteKeyName` method](models.md#finding-a-model-from-a-route) が返すカラム、またはルートのプレースホルダーで指定されたカラム（`{post:slug}` の `slug` など）を使ってパラメータを埋めます。
 
 <!-- For example, this API handler returns a post along with the URL to its comments: -->
-次の API ハンドラーは投稿とコメントの URL を返します。
+たとえば、この API ハンドラは投稿とともに、そのコメントへの URL を返します:
 
 ```go
 package posts
@@ -166,8 +166,8 @@ func Show(r *web.Request) *web.Response {
 }
 ```
 
-<!-- Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own, such as a category enum, give the type a `String` method that returns the text the URL should hold: -->
-Laravel は `fmt.Sprint` と同様に整形するため、文字列、整数、UUID をそのまま使えます。カテゴリ列挙型など独自型には URL 用の文字列を返す `String` メソッドを実装します。
+<!-- Strings, integers, and UUIDs all work as route parameters out of the box, because Laravel formats each value the way `fmt.Sprint` does. If you'd like to pass a type of your own (like a category enum), give the type a `String` method that returns the text the URL should hold: -->
+文字列、整数、UUID はすべて、そのままルートパラメータとして使用できます。Laravel が各値を `fmt.Sprint` と同じ方法でフォーマットするためです。独自の型（カテゴリの列挙型など）を渡したい場合は、その型に、URL に含めるテキストを返す `String` メソッドを定義してください:
 
 ```go
 type Category int
@@ -190,8 +190,8 @@ link, err := urls.Route(r, "articles.category", "category", Engineering)
 <!-- ## URLs for paths -->
 ## URLs for paths
 
-<!-- Sometimes you need an absolute URL for a path that has no named route, such as a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL such as `https://laravel.com`, `urls.To` returns it unchanged: -->
-`public` の静的ファイルなど名前付きルートがないパスには `urls.To` を使います。アプリのスキームとホストを付け、`https://laravel.com` などの完全 URL なら `urls.To` はそのまま返します。
+<!-- Sometimes you need an absolute URL for a path that has no named route, like a static file in your `public` directory. Pass the path to `urls.To`, and Laravel prepends your application's scheme and host. If you pass a full URL like `https://laravel.com`, `urls.To` returns it unchanged: -->
+`public` ディレクトリ内の静的ファイルなど、名前付きルートがないパスの絶対 URL が必要になることがあります。そのパスを `urls.To` に渡すと、Laravel はアプリケーションのスキームとホストを先頭に付加します。`https://laravel.com` のような完全な URL を渡した場合、`urls.To` はそのまま返します:
 
 ```go
 import "go.laravel.com/urls"
@@ -248,8 +248,8 @@ import "go.laravel.com/urls"
 link, err := urls.SignedRoute(r, "unsubscribe", "user", 1)
 ```
 
-<!-- If the link should expire after a period of time, such as a temporary invoice download, use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time, such as a payment link that expires when the invoice falls due, use `urls.TemporarySignedRouteUntil` with that time: -->
-一時的な請求書ダウンロードなど一定期間で失効させるには `urls.TemporarySignedRoute` へ期間を渡します。支払期限で失効するリンクなど特定時刻には `urls.TemporarySignedRouteUntil` へ時刻を渡します。
+<!-- If the link should expire after a period of time (like a temporary invoice download), use `urls.TemporarySignedRoute` with how long the link should work. If the link should instead stop working at a specific time (for example, a payment link that expires when the invoice falls due), use `urls.TemporarySignedRouteUntil` with that time: -->
+一定時間後にリンクの有効期限が切れるようにする場合（一時的な請求書のダウンロードなど）は、`urls.TemporarySignedRoute` にリンクを有効にする期間を指定します。特定の時刻にリンクが使えなくなるようにする場合（たとえば、請求書の支払期限に有効期限が切れる支払いリンク）は、`urls.TemporarySignedRouteUntil` にその時刻を指定します:
 
 ```go
 import "time"
@@ -292,11 +292,15 @@ func Unsubscribe(r *web.Request) *web.Response {
 }
 ```
 
+<!--
 > [!WARNING]
-> 署名対象は URL で、リクエスト本文ではありません。署名値は `r.PathValue` や `r.Query` から読み、`r.Validate` や `r.Bind` から読んではいけません。
+> The signature covers the URL, not the request body. Read signed values from route parameters with `r.PathValue` or from the query string with `r.Query`, never from `r.Validate` or `r.Bind`.
+-->
+> [!WARNING]
+> 署名の対象はURLであり、リクエストボディではありません。署名された値は、`r.PathValue`を使ってルートパラメータから、または`r.Query`を使ってクエリ文字列から読み取り、`r.Validate`や`r.Bind`からは決して読み取らないでください。
 
-<!-- Some email providers automatically append tracking parameters, such as `utm_source`, to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`: -->
-メールプロバイダが `utm_source` などを追加すると署名が無効になります。特定ルートで許可するには `ValidateSignature` の `Ignore` に指定します。
+<!-- Some email providers automatically append tracking parameters like `utm_source` to links in outgoing emails, which invalidates the signature. To allow specific query parameters on a single route, list them in the `Ignore` field of `ValidateSignature`: -->
+一部のメールプロバイダーは、送信メール内のリンクに`utm_source`などのトラッキングパラメータを自動的に追加するため、署名が無効になります。単一のルートで特定のクエリパラメータを許可するには、`ValidateSignature`の`Ignore`フィールドにそれらを列挙します。
 
 ```go
 route.Get("/unsubscribe/{user}", newsletter.Unsubscribe).
@@ -322,10 +326,10 @@ TLS を終端するロードバランサーの背後では [trust the load balan
 ### Responding to invalid signed routes
 
 <!-- When someone opens a signed link that has expired or been modified, Laravel responds with a `403` error page that says "This link has expired" or "Invalid signature". The error that the `ValidateSignature` middleware fails with wraps `urls.ErrExpired` for a temporary link that has run out, or `urls.ErrInvalidSignature` for a missing or invalid signature, so `errors.Is` tells the two apart. -->
-失効・改変リンクは「This link has expired」または「Invalid signature」の `403` を返します。`ValidateSignature` のエラーは期限切れなら `urls.ErrExpired`、欠落・不正なら `urls.ErrInvalidSignature` をラップし、`errors.Is` で判別できます。
+有効期限が切れた、または変更された署名付きリンクを誰かが開くと、Laravelは「このリンクの有効期限が切れています」または「無効な署名です」と表示する`403`エラーページを返します。`ValidateSignature`ミドルウェアが失敗時に返すエラーは、一時リンクの有効期限が切れている場合は`urls.ErrExpired`を、署名がないか無効な場合は`urls.ErrInvalidSignature`をラップするため、`errors.Is`で両者を区別できます。
 
-<!-- To render a custom response, such as offering to send a fresh link when one expires, write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
-期限切れで再送を提案するなど独自応答には、`bootstrap` に [`Render` function](errors.md#rendering-errors) を書き、`bootstrap/app.go` の `Errors` の `Render` に設定します。
+<!-- To render a custom response (offering to send a fresh link when one expires, for example), write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
+カスタムレスポンスをレンダリングするには（たとえば、リンクの有効期限が切れたときに新しいリンクの送信を提案する場合）、`bootstrap`パッケージに[`Render` function](errors.md#rendering-errors)を記述し、`bootstrap/app.go`の`Errors`オプション内の`Render`として設定します。
 
 ```go
 package bootstrap

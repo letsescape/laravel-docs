@@ -59,13 +59,22 @@ SESSION_ENCRYPT=false
 <!-- You may customize the session cookie itself using these environment variables, though the defaults work well for most applications: -->
 ほとんどのアプリケーションにはデフォルト値で十分ですが、次の環境変数でセッションクッキー自体をカスタマイズできます。
 
-| 変数 | 設定対象 | デフォルト |
+<!--
+| Variable | Sets | Default |
 | --- | --- | --- |
-| `SESSION_COOKIE` | クッキー名 | `my_app_session` 形式のアプリ名 |
-| `SESSION_DOMAIN` | クッキーの `Domain` | なし |
-| `SESSION_SECURE_COOKIE` | HTTPSでのみクッキーを送信するか | `APP_URL` が `https` の場合 |
-| `SESSION_SAME_SITE` | クッキーの `SameSite` | `lax` |
-| `SESSION_EXPIRE_ON_CLOSE` | ブラウザーを閉じるとセッションを終了するか | `false` |
+| `SESSION_COOKIE` | The cookie's name | the app's name, as `my_app_session` |
+| `SESSION_DOMAIN` | The cookie's `Domain` | none |
+| `SESSION_SECURE_COOKIE` | Whether the cookie is sent only over HTTPS | when `APP_URL` is `https` |
+| `SESSION_SAME_SITE` | The cookie's `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | Whether the session ends when the browser closes | `false` |
+-->
+| 変数 | 設定内容 | デフォルト |
+| --- | --- | --- |
+| `SESSION_COOKIE` | Cookie の名前 | アプリの名前（`my_app_session` 形式） |
+| `SESSION_DOMAIN` | Cookie の `Domain` | なし |
+| `SESSION_SECURE_COOKIE` | Cookie を HTTPS 経由でのみ送信するかどうか | `APP_URL` が `https` の場合 |
+| `SESSION_SAME_SITE` | Cookie の `SameSite` | `lax` |
+| `SESSION_EXPIRE_ON_CLOSE` | ブラウザーを閉じたときにセッションを終了するかどうか | `false` |
 
 <!-- The `cookie` driver works well as long as your sessions stay small. Browsers ignore cookies larger than 4 KB, and that limit includes any old input and validation errors flashed after a failed form submission, so a single long text field can overflow the cookie. In debug mode and in tests, a session that exceeds the cookie size limit fails the request. If you run into this limit, store less in the session or switch to the `database` or `redis` driver. -->
 `cookie` ドライバーは、セッションを小さく保てば問題なく機能します。ブラウザーは4KBを超えるクッキーを無視します。この上限にはフォーム送信失敗後にフラッシュする以前の入力値やバリデーションエラーも含まれるため、長いテキストフィールド一つで上限を超える場合があります。デバッグモードとテストでは、セッションがクッキーのサイズ制限を超えるとリクエストが失敗します。この制限に達したら、セッションに保存するデータを減らすか、`database` または `redis` ドライバーに切り替えてください。
@@ -82,8 +91,8 @@ SESSION_ENCRYPT=false
 laravel::session::table!();
 ```
 
-<!-- If you'd like to change the table, such as storing UUIDs in `user_id` because your users use UUIDs as primary keys, replace the macro with the migration it stands for and edit it. For UUIDs, define `user_id` with `table.uuid("user_id")`: -->
-ユーザーの主キーがUUIDで、`user_id` にUUIDを保存する場合など、テーブルを変更したいときは、マクロを対応するマイグレーションに置き換えて編集してください。UUIDの場合は `table.uuid("user_id")` で `user_id` を定義します。
+<!-- If you'd like to change the table (for example, storing UUIDs in `user_id` because your users use UUIDs as primary keys), replace the macro with the migration it stands for and edit it. For UUIDs, define `user_id` with `table.uuid("user_id")`: -->
+テーブルを変更したい場合（たとえば、ユーザーの主キーに UUID を使用しているため、`user_id` に UUID を保存する場合）は、マクロを、それが表すマイグレーションに置き換えて編集してください。UUID を使用する場合は、`table.uuid("user_id")` で `user_id` を定義します:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
@@ -166,11 +175,15 @@ pub async fn show(session: Session) -> String {
 }
 ```
 
-<!-- Route middleware may take a `Session` argument as well. Taking `Session` on a route that doesn't run `StartSession`, such as an `api` route, fails the request with a server error. If your handler already takes a `Request` argument, or runs on a route that might not have a session, call `request.session()` instead, which returns a `laravel::Result<&Session>`. -->
-ルートミドルウェアも `Session` 引数を受け取れます。`api` ルートのように `StartSession` が実行されないルートで `Session` を受け取ると、リクエストはサーバーエラーで失敗します。ハンドラーですでに `Request` 引数を受け取る場合や、セッションが存在しない可能性があるルートで動く場合は、`laravel::Result<&Session>` を返す `request.session()` を使ってください。
+<!-- Route middleware may take a `Session` argument as well. Taking `Session` on a route that doesn't run `StartSession`, like an `api` route, fails the request with a server error. If your handler already takes a `Request` argument, or runs on a route that might not have a session, call `request.session()` instead, which returns a `laravel::Result<&Session>`. -->
+ルートミドルウェアも `Session` 引数を受け取ることができます。`api` ルートのように `StartSession` を実行しないルートで `Session` を受け取ると、リクエストはサーバーエラーで失敗します。ハンドラーがすでに `Request` 引数を受け取っている場合や、セッションがない可能性のあるルートで実行される場合は、代わりに `request.session()` を呼び出してください。これは `laravel::Result<&Session>` を返します。
 
+<!--
 > [!NOTE]
-> Laravelはハンドラーの返却後、レスポンスボディの送信前にセッションを保存します。[streamed response](responses.md#streamed-responses)を返す場合は、ストリームを返す前にハンドラー内でセッションを変更してください。
+> Laravel saves the session after your handler returns and before it sends the response body. If you return a [streamed response](responses.md#streamed-responses), make any session changes in the handler before returning the stream.
+-->
+> [!NOTE]
+> Laravel は、ハンドラーが戻った後、レスポンスボディを送信する前にセッションを保存します。[streamed response](responses.md#streamed-responses) を返す場合は、ストリームを返す前にハンドラー内でセッションへの変更をすべて行ってください。
 
 <a name="retrieving-data"></a>
 <!-- ### Retrieving data -->
@@ -306,15 +319,15 @@ session.regenerate()?;
 session.invalidate()?;
 ```
 
-<!-- Both `regenerate` and `invalidate` also generate a new CSRF token. With a server-side driver such as `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
-`regenerate` と `invalidate` はどちらも新しいCSRFトークンを生成します。`database` や `redis` のようなサーバー側ドライバーでは、以前のセッションIDは即座に無効になります。`cookie` ドライバーはサーバーに状態を保存しないため、古いセッションクッキーのコピーは期限まで有効です。ログアウト時にすべての場所でセッションを失効させる必要がある場合は、サーバー側ドライバーを使用してください。
+<!-- Both `regenerate` and `invalidate` also generate a new CSRF token. With a server-side driver like `database` or `redis`, the old session ID stops working immediately. Because the `cookie` driver stores no state on the server, a copy of an old session cookie remains valid until it expires, so use a server-side driver when logging out must revoke the session everywhere. -->
+`regenerate` と `invalidate` は、どちらも新しい CSRF トークンを生成します。`database` や `redis` のようなサーバー側ドライバーでは、古いセッション ID は即座に使用できなくなります。`cookie` ドライバーはサーバーに状態を保存しないため、古いセッション Cookie のコピーは有効期限が切れるまで有効なままです。そのため、ログアウト時にあらゆる場所でセッションを無効にする必要がある場合は、サーバー側ドライバーを使用してください。
 
 <a name="session-stores-of-your-own"></a>
 <!-- ## Session stores of your own -->
 ## Session stores of your own
 
-<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, such as Memcached, implement the `SessionStore` trait: -->
-Memcachedなど、組み込みドライバーが対応していないバックエンドにセッションを保存するには、`SessionStore` トレイトを実装してください。
+<!-- If you need to store sessions in a backend that Laravel's built-in drivers don't cover, like Memcached, implement the `SessionStore` trait: -->
+Memcached のように、Laravel の組み込みドライバーが対応していないバックエンドにセッションを保存する必要がある場合は、`SessionStore` トレイトを実装してください:
 
 ```rust
 use std::time::Duration;
@@ -351,19 +364,19 @@ impl SessionStore for MemcachedStore {
 ```
 
 <!-- Laravel serializes and encrypts the session for you, so your store saves each payload and returns it unchanged: -->
-Laravelがセッションのシリアライズと暗号化を行うため、ストアは各ペイロードを保存して、そのまま返します。
+Laravel がセッションのシリアライズと暗号化を行うため、ストアは各ペイロードを保存し、変更せずに返します:
 
 <!--
 - `read` returns the payload stored under the ID, or `None` when no session exists or when the session has been idle longer than `lifetime`.
 - `write` stores the payload. When `write` is `Write::Existing`, update the record only if the session still exists so a session destroyed by a logout while the request ran stays destroyed. `identity` holds the user's ID, IP address, and user agent for stores that record them.
-- `destroy` deletes a session, such as after its ID is regenerated or invalidated.
+- `destroy` deletes a session (for example, after its ID is regenerated or invalidated).
 -->
-- `read` はIDに対応するペイロードを返します。セッションが存在しない場合や、`lifetime` より長く使われていない場合は `None` を返します。
-- `write` はペイロードを保存します。`write` が `Write::Existing` の場合、セッションがまだ存在するときだけレコードを更新し、リクエスト中にログアウトで破棄されたセッションが復活しないようにしてください。`identity` には、ユーザーID、IPアドレス、ユーザーエージェントを記録するストア向けにそれらの情報が含まれます。
-- `destroy` は、IDの再生成や無効化後などにセッションを削除します。
+- `read` は、その ID に保存されているペイロードを返します。セッションが存在しない場合や、セッションが `lifetime` より長い間アイドル状態だった場合は、`None` を返します。
+- `write` はペイロードを保存します。`write` が `Write::Existing` の場合は、セッションがまだ存在するときにのみレコードを更新してください。これにより、リクエストの実行中にログアウトによって破棄されたセッションが、破棄されたままになります。`identity` は、ユーザーの ID、IP アドレス、ユーザーエージェントを記録するストアのために、これらの情報を保持します。
+- `destroy` はセッションを削除します（たとえば、ID が再生成された後や無効化された後など）。
 
 <!-- Two additional methods are optional. Implement `collect_garbage` to delete expired sessions when your backend doesn't expire keys automatically, and implement `destroy_others` to delete a user's other sessions when they change their password if your store can look up sessions by user ID. -->
-任意で二つのメソッドも実装できます。バックエンドがキーを自動失効させない場合は、`collect_garbage` で期限切れセッションを削除します。ユーザーIDでセッションを検索できるストアでは、`destroy_others` を実装して、パスワード変更時にそのユーザーの他のセッションを削除できます。
+さらに、任意で実装できるメソッドが 2 つあります。バックエンドがキーを自動的に期限切れにしない場合は、期限切れのセッションを削除するために `collect_garbage` を実装してください。また、ストアがユーザー ID でセッションを検索できる場合は、ユーザーがパスワードを変更したときにそのユーザーの他のセッションを削除するために `destroy_others` を実装してください。
 
 <!-- Once you've implemented the store, register it as a driver in `src/app.rs` and select it with `SESSION_DRIVER=memcached`: -->
 ストアを実装したら、`src/app.rs` でドライバーとして登録し、`SESSION_DRIVER=memcached` で選択してください。
@@ -377,8 +390,8 @@ Application::configure()
     })
 ```
 
-<!-- The factory receives the [container](container.md), so it may resolve services such as a client registered as a singleton. A package may register a custom driver by calling `app.sessions().extend(...)` inside its [service provider's](packages.md#service-providers) `register` method. -->
-ファクトリは[container](container.md)を受け取るため、シングルトンとして登録したクライアントなどのサービスを解決できます。パッケージは[service provider's](packages.md#service-providers)の `register` メソッド内で `app.sessions().extend(...)` を呼び出し、独自のドライバーを登録できます。
+<!-- The factory receives the [container](container.md), so it may resolve services like a client registered as a singleton. A package may register a custom driver by calling `app.sessions().extend(...)` inside its [service provider's](packages.md#service-providers) `register` method. -->
+ファクトリは [container](container.md) を受け取るため、シングルトンとして登録されたクライアントなどのサービスを解決できます。パッケージは、その [service provider's](packages.md#service-providers) の `register` メソッド内で `app.sessions().extend(...)` を呼び出すことで、カスタムドライバを登録できます。
 
 <a name="testing"></a>
 <!-- ## Testing -->

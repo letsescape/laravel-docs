@@ -37,10 +37,10 @@
 대부분의 데이터베이스 상호작용은 최근 게시물 목록 조회, 주문 수 집계, 비활성 레코드 보관처럼 행을 읽고 쓰는 작업입니다. 쿼리 빌더를 사용하면 Go 메서드 호출로 이러한 쿼리를 구성하고 행을 직접 정의한 구조체로 읽어 들일 수 있습니다.
 
 <!-- Laravel writes the SQL for your database, binds every value as a parameter, and runs the query on PostgreSQL, MySQL, MariaDB, or SQLite, using the same connections, read replicas, and transactions as [raw queries](database.md#running-queries). Because [models](models.md) build on the query builder, the reads, updates, and deletes on this page work in model queries as well. -->
-Laravel은 데이터베이스에 맞는 SQL을 작성하고 모든 값을 파라미터로 바인딩하며 PostgreSQL, MySQL, MariaDB 또는 SQLite에서 쿼리를 실행합니다. [raw queries](database.md#running-queries)와 같은 연결, 읽기 복제본, 트랜잭션을 사용합니다. [models](models.md)도 쿼리 빌더를 기반으로 하므로 이 페이지의 읽기, 갱신, 삭제는 모델 쿼리에서도 작동합니다.
+Laravel은 데이터베이스에 맞는 SQL을 작성하고, 모든 값을 매개변수로 바인딩하며, [raw queries](database.md#running-queries)와 동일한 연결, 읽기 복제본, 트랜잭션을 사용하여 PostgreSQL, MySQL, MariaDB 또는 SQLite에서 쿼리를 실행합니다. [models](models.md)은 쿼리 빌더를 기반으로 하므로, 이 페이지의 조회, 업데이트, 삭제 작업은 모델 쿼리에서도 사용할 수 있습니다.
 
-<!-- You may use `db.Table` to begin a query for a table. It returns a `*db.Query`, so you may chain clauses onto the query before you run it with a method such as `Get`. For example, this handler lists the ten most popular published posts: -->
-`db.Table`로 테이블 쿼리를 시작할 수 있습니다. `*db.Query`를 반환하므로 `Get` 같은 메서드로 실행하기 전에 쿼리에 절을 체이닝할 수 있습니다. 예를 들어 다음 핸들러는 가장 인기 있는 발행 게시물 10개를 나열합니다.
+<!-- You may use `db.Table` to begin a query for a table. It returns a `*db.Query`, so you may chain clauses onto the query before you run it with a method like `Get`. For example, this handler lists the ten most popular published posts: -->
+`db.Table`를 사용하여 테이블에 대한 쿼리를 시작할 수 있습니다. 이 메서드는 `*db.Query`를 반환하므로, `Get` 같은 메서드로 실행하기 전에 쿼리에 절을 연결할 수 있습니다. 예를 들어, 이 핸들러는 게시된 게시물 중 가장 인기 있는 열 개를 나열합니다:
 
 ```go
 // handlers/posts/posts.go
@@ -77,10 +77,10 @@ func Index(r *web.Request) *web.Response {
 ```
 
 <!-- `Get` returns a slice of rows, matching columns to fields by name, as [mapping rows to structs](database.md#mapping-rows-to-structs) describes. -->
-`Get`은 [mapping rows to structs](database.md#mapping-rows-to-structs)의 설명에 따라 이름으로 컬럼과 필드를 매칭하여 행의 슬라이스를 반환합니다.
+`Get`는 [mapping rows to structs](database.md#mapping-rows-to-structs)에서 설명하는 대로 이름을 기준으로 열을 필드에 매핑하여 행 슬라이스를 반환합니다.
 
-<!-- A query is an ordinary Go value. Each clause method returns a new query and leaves the original unchanged, so you may store a query, pass it to a function, and run it more than once. Nothing reaches the database until you call a method that takes a context, such as `Get`, `Count`, or `Update`. In a handler, pass the request `r`. In a job, a command, or a function of your own, pass the `context.Context` it receives. The query runs on the database the context carries, and joins any [transaction](#connections-and-transactions) the context is in: -->
-쿼리는 일반적인 Go 값입니다. 각 절 메서드는 원본을 바꾸지 않고 새 쿼리를 반환하므로 쿼리를 저장하거나 함수에 전달하거나 여러 번 실행할 수 있습니다. `Get`, `Count`, `Update`처럼 컨텍스트를 받는 메서드를 호출하기 전에는 데이터베이스에 아무것도 전달되지 않습니다. 핸들러에서는 요청 `r`을 전달하세요. 잡, 명령어 또는 직접 작성한 함수에서는 전달받은 `context.Context`를 사용하세요. 쿼리는 컨텍스트에 포함된 데이터베이스에서 실행되며 컨텍스트가 속한 [transaction](#connections-and-transactions)에 참여합니다.
+<!-- A query is an ordinary Go value. Each clause method returns a new query and leaves the original unchanged, so you may store a query, pass it to a function, and run it more than once. Nothing reaches the database until you call a method that takes a context (`Get`, `Count`, or `Update`). In a handler, pass the request `r`. In a job, a command, or a function of your own, pass the `context.Context` it receives. The query runs on the database the context carries, and joins any [transaction](#connections-and-transactions) the context is in: -->
+쿼리는 일반적인 Go 값입니다. 각 절 메서드는 새 쿼리를 반환하고 원본은 변경하지 않으므로, 쿼리를 저장하거나 함수에 전달하거나 여러 번 실행할 수 있습니다. 컨텍스트를 받는 메서드(`Get`, `Count` 또는 `Update`)를 호출하기 전까지는 데이터베이스에 아무것도 전달되지 않습니다. 핸들러에서는 요청 `r`를 전달하세요. 작업, 명령 또는 직접 작성한 함수에서는 해당 코드가 받은 `context.Context`를 전달하세요. 쿼리는 컨텍스트에 담긴 데이터베이스에서 실행되며, 컨텍스트가 속한 [transaction](#connections-and-transactions)이 있으면 해당 트랜잭션에 참여합니다:
 
 ```go
 published := db.Table("posts").WhereNotNull("published_at")
@@ -104,15 +104,26 @@ posts, err := published.OrderByDesc("votes").Limit(20).Get[Post](ctx)
 <!-- Each of these methods runs the query and scans what it reads into the type you name in brackets: -->
 다음 메서드는 각각 쿼리를 실행하고 읽은 결과를 대괄호 안에 지정한 타입으로 읽어 들입니다.
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `Get[T](ctx)` | Every row, as `[]T` |
+| `First[T](ctx)` | The first row, as `T`. No row is a `*db.NotFoundError` |
+| `Find[T](ctx, id)` | The row whose `id` column equals `id`, as `T`. No row is a `*db.NotFoundError` |
+| `Sole[T](ctx)` | The only matching row, as `T`. No row is a `*db.NotFoundError`, and several are a `*db.MultipleRowsError` |
+| `Value[V](ctx, column)` | One column of the first row. No row is a `*db.NotFoundError` |
+| `Pluck[V](ctx, column)` | One column of every row, as `[]V` |
+| `Exists(ctx)` | Whether any row matches |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
-| `Get[T](ctx)` | 모든 행을 `[]T`로 반환 |
-| `First[T](ctx)` | 첫 행을 `T`로 반환. 행이 없으면 `*db.NotFoundError` |
-| `Find[T](ctx, id)` | `id` 컬럼이 `id`와 같은 행을 `T`로 반환. 행이 없으면 `*db.NotFoundError` |
-| `Sole[T](ctx)` | 일치하는 유일한 행을 `T`로 반환. 없으면 `*db.NotFoundError`, 여러 개면 `*db.MultipleRowsError` |
-| `Value[V](ctx, column)` | 첫 행의 컬럼 하나. 행이 없으면 `*db.NotFoundError` |
-| `Pluck[V](ctx, column)` | 모든 행의 컬럼 하나를 `[]V`로 반환 |
-| `Exists(ctx)` | 일치하는 행이 있는지 여부 |
+| `Get[T](ctx)` | 모든 행을 `[]T` 형식으로 반환 |
+| `First[T](ctx)` | 첫 번째 행을 `T` 형식으로 반환. 행이 없으면 `*db.NotFoundError` |
+| `Find[T](ctx, id)` | `id` 열의 값이 `id`와 같은 행을 `T` 형식으로 반환합니다. 행이 없으면 `*db.NotFoundError`입니다 |
+| `Sole[T](ctx)` | 일치하는 유일한 행을 `T`로 반환합니다. 행이 없으면 `*db.NotFoundError`이고, 여러 개이면 `*db.MultipleRowsError`입니다 |
+| `Value[V](ctx, column)` | 첫 번째 행의 열 하나. 행이 없으면 `*db.NotFoundError` |
+| `Pluck[V](ctx, column)` | 모든 행의 한 열을 `[]V` 형식으로 반환 |
+| `Exists(ctx)` | 조건에 일치하는 행이 있는지 여부 |
 
 <!-- For example, you might read a user's email address, or the titles of the featured posts: -->
 예를 들어 사용자의 이메일 주소나 추천 게시물의 제목들을 읽을 수 있습니다.
@@ -123,11 +134,11 @@ email, err := db.Table("users").WhereEq("name", "Taylor").Value[string](ctx, "em
 titles, err := db.Table("posts").WhereEq("featured", true).Pluck[string](ctx, "title")
 ```
 
-<!-- For a column that may be `NULL`, read a pointer, such as `Value[*string]`, which is `nil` for `NULL`. (When scanning into an existing pointer, `GetInto`, `FirstInto`, `FindInto`, and `SoleInto` accept a pointer destination.) -->
-`NULL`일 수 있는 컬럼은 `Value[*string]`처럼 포인터로 읽으세요. 값이 `NULL`이면 `nil`이 됩니다. (기존 포인터에 읽어 들일 때는 `GetInto`, `FirstInto`, `FindInto`, `SoleInto`가 포인터 대상을 받습니다.)
+<!-- For a column that may be `NULL`, read a pointer like `Value[*string]`, which is `nil` for `NULL`. (When scanning into an existing pointer, `GetInto`, `FirstInto`, `FindInto`, and `SoleInto` accept a pointer destination.) -->
+`NULL`일 수 있는 열은 `Value[*string]`처럼 포인터로 읽으세요. 이 포인터는 `NULL`일 때 `nil`이 됩니다. (기존 포인터로 스캔할 때 `GetInto`, `FirstInto`, `FindInto`, `SoleInto`은 포인터를 대상으로 받습니다.)
 
-<!-- A `*db.NotFoundError` responds with a `404`, so a handler that shows one record passes the error to `web.Fail` and needs no check of its own. Pass `Find` an integer from `r.PathInt` rather than the string from `r.PathValue`, because PostgreSQL rejects text such as `hello` for an integer column, and the request fails with a `500` instead of a `404`: -->
-`*db.NotFoundError`는 `404`로 응답하므로 레코드 하나를 표시하는 핸들러는 오류를 `web.Fail`에 전달하면 되고 별도로 확인할 필요가 없습니다. `Find`에는 `r.PathValue`의 문자열 대신 `r.PathInt`의 정수를 전달하세요. PostgreSQL은 정수 컬럼에 `hello` 같은 텍스트를 거부하므로 그렇지 않으면 요청이 `404` 대신 `500`으로 실패합니다.
+<!-- A `*db.NotFoundError` responds with a `404`, so a handler that shows one record passes the error to `web.Fail` and needs no check of its own. Pass `Find` an integer from `r.PathInt` rather than the string from `r.PathValue`, because PostgreSQL rejects non-numeric text like `hello` for an integer column, and the request fails with a `500` instead of a `404`: -->
+`*db.NotFoundError`는 `404`로 응답하므로, 레코드 하나를 보여 주는 핸들러는 오류를 `web.Fail`에 전달하면 되며 자체적으로 확인할 필요가 없습니다. `Find`에는 `r.PathValue`의 문자열 대신 `r.PathInt`의 정수를 전달하세요. PostgreSQL은 정수 열에 대해 `hello` 같은 숫자가 아닌 텍스트를 거부하므로, 요청이 `404` 대신 `500`로 실패하기 때문입니다:
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -162,11 +173,11 @@ rating, err := db.Table("reviews").Avg[*float64](ctx, "stars")
 buyers, err := db.Table("orders").WhereMonth("created_at", "=", 11).CountDistinct(ctx, "user_id")
 ```
 
-<!-- When no row matches, `Sum` returns `0`, but `Avg`, `Min`, and `Max` read `NULL`. If the query might match no rows, read a pointer from those methods, such as `Max[*int64]`, which is `nil` for `NULL`. -->
-일치하는 행이 없으면 `Sum`은 `0`을 반환하지만 `Avg`, `Min`, `Max`는 `NULL`을 읽습니다. 쿼리에 일치하는 행이 없을 수 있다면 이 메서드에서 `Max[*int64]`처럼 포인터를 읽으세요. 값이 `NULL`이면 `nil`이 됩니다.
+<!-- When no row matches, `Sum` returns `0`, but `Avg`, `Min`, and `Max` read `NULL`. If the query might match no rows, read a pointer from those methods (for example, `Max[*int64]`), which is `nil` for `NULL`. -->
+일치하는 행이 없으면 `Sum`은 `0`을 반환하지만, `Avg`, `Min`, `Max`는 `NULL`을 읽습니다. 쿼리에 일치하는 행이 없을 수도 있다면 이러한 메서드에서 포인터를 읽으세요(예: `Max[*int64]`). 이 포인터는 `NULL`일 때 `nil`이 됩니다.
 
 <!-- Sum a `decimal` column, such as an order's total, into a [`numeric.Decimal`](database.md#dates-times-and-decimals), which keeps every digit that a `float64` would round: -->
-주문 합계 같은 `decimal` 컬럼은 [`numeric.Decimal`](database.md#dates-times-and-decimals)로 합산하세요. `float64`가 반올림하는 자릿수까지 모두 보존합니다.
+주문 총액과 같은 `decimal` 열의 합계를 [`numeric.Decimal`](database.md#dates-times-and-decimals) 타입으로 구하세요. 이 타입은 `float64`가 반올림할 모든 자릿수를 보존합니다:
 
 ```go
 import "go.laravel.com/numeric"
@@ -256,8 +267,12 @@ totals, err := db.Table("orders").
 	Get[userTotal](ctx)
 ```
 
+<!--
 > [!WARNING]
-> Laravel은 SQL 인젝션 방지를 위해 테이블명과 컬럼명을 모두 인용하지만, 신뢰할 수 없는 요청 입력을 컬럼명으로 전달하면 사용자가 읽거나 정렬해서는 안 되는 컬럼이 노출될 수 있습니다. 사용자 제공 컬럼명은 쿼리에 전달하기 전에 항상 명시적인 허용 목록으로 검증하세요.
+> Although Laravel quotes every table and column name to prevent SQL injection, passing untrusted request input as a column name can still expose columns users shouldn't be able to read or sort by. Always validate user-supplied column names against an explicit allowlist before passing them to a query.
+-->
+> [!WARNING]
+> Laravel은 SQL 주입을 방지하기 위해 모든 테이블과 열 이름을 인용 부호로 감싸지만, 신뢰할 수 없는 요청 입력을 열 이름으로 전달하면 사용자가 읽거나 정렬 기준으로 사용할 수 없어야 하는 열이 여전히 노출될 수 있습니다. 사용자가 제공한 열 이름을 쿼리에 전달하기 전에 항상 명시적인 허용 목록과 대조하여 검증하세요.
 
 <a name="conditions"></a>
 <!-- ## Conditions -->
@@ -276,6 +291,17 @@ db.Table("users").WhereEq("active", true).WhereGe("votes", 100)
 db.Table("users").Where("votes", ">=", 100)
 ```
 
+<!--
+| Helper | `Or` helper | Operator | SQL |
+| --- | --- | --- | --- |
+| `WhereEq(column, value)` | `OrWhereEq` | `=` | `=` |
+| `WhereNe(column, value)` | `OrWhereNe` | `<>`, `!=` | `<>` |
+| `WhereLt(column, value)` | `OrWhereLt` | `<` | `<` |
+| `WhereLe(column, value)` | `OrWhereLe` | `<=` | `<=` |
+| `WhereGt(column, value)` | `OrWhereGt` | `>` | `>` |
+| `WhereGe(column, value)` | `OrWhereGe` | `>=` | `>=` |
+| `Where(column, "like", value)` | `OrWhere` | `like`, `not like` | `like`, `not like` |
+-->
 | 헬퍼 | `Or` 헬퍼 | 연산자 | SQL |
 | --- | --- | --- | --- |
 | `WhereEq(column, value)` | `OrWhereEq` | `=` | `=` |
@@ -287,10 +313,10 @@ db.Table("users").Where("votes", ">=", 100)
 | `Where(column, "like", value)` | `OrWhere` | `like`, `not like` | `like`, `not like` |
 
 <!-- A query with any other operator fails when it runs, so an operator from a variable can't inject SQL. -->
-다른 연산자가 있는 쿼리는 실행 시 실패하므로 변수의 연산자로 SQL을 삽입할 수 없습니다.
+다른 연산자를 사용하는 쿼리는 실행 시 실패하므로, 변수에서 가져온 연산자로는 SQL을 주입할 수 없습니다.
 
-<!-- The value of a `Where` is always a bound parameter, so a string there is never read as a column name. To compare two columns of the same row, such as posts edited after they were created, use `WhereColumn`: -->
-`Where`의 값은 항상 바인딩된 파라미터이므로 문자열이 컬럼 이름으로 해석되지 않습니다. 생성 후 편집된 게시물처럼 같은 행의 컬럼 두 개를 비교하려면 `WhereColumn`을 사용하세요.
+<!-- The value of a `Where` is always a bound parameter, so a string there is never read as a column name. To compare two columns of the same row (for example, posts edited after they were created), use `WhereColumn`: -->
+`Where`의 값은 항상 바인딩된 매개변수이므로, 여기에 있는 문자열은 절대 열 이름으로 해석되지 않습니다. 같은 행의 두 열을 비교하려면(예: 생성 후 수정된 게시물) `WhereColumn`을 사용하세요:
 
 ```go
 db.Table("posts").WhereColumn("updated_at", ">", "created_at")
@@ -305,10 +331,10 @@ db.Table("coupons").WhereLike("code", "SUMMER%", true)
 ```
 
 <!-- `WhereNotLike` takes the same arguments and keeps the rows that don't match. `OrWhereLike` and `OrWhereNotLike` join their conditions with `or`. -->
-`WhereNotLike`는 같은 인수를 받고 일치하지 않는 행을 유지합니다. `OrWhereLike`와 `OrWhereNotLike`는 조건을 `or`로 연결합니다.
+`WhereNotLike`은 같은 인수를 받고 일치하지 않는 행을 유지합니다. `OrWhereLike`과 `OrWhereNotLike`는 조건을 `or`로 연결합니다.
 
-<!-- `WhereNull` checks for `NULL`, and `WhereNotNull` checks for `IS NOT NULL`. Comparing with `nil`, such as `Where("deleted_at", "=", nil)`, also writes `is null`: -->
-`WhereNull`은 `NULL`을, `WhereNotNull`은 `IS NOT NULL`을 확인합니다. `Where("deleted_at", "=", nil)`처럼 `nil`과 비교해도 `is null`을 생성합니다.
+<!-- `WhereNull` checks for `NULL`, and `WhereNotNull` checks for `IS NOT NULL`. Comparing with `nil`, like `Where("deleted_at", "=", nil)`, also writes `is null`: -->
+`WhereNull`은 `NULL`을 확인하고, `WhereNotNull`는 `IS NOT NULL`을 확인합니다. `Where("deleted_at", "=", nil)`처럼 `nil`와 비교해도 `is null`을 작성합니다:
 
 ```go
 db.Table("users").WhereNotNull("email_verified_at")
@@ -482,11 +508,11 @@ db.Table("orders").WhereDate("created_at", "=", "2026-10-31")
 db.Table("orders").WhereYear("created_at", "=", 2026)
 ```
 
-<!-- These clauses wrap the column in a function, so the database can't use an index on it. On a large table, compare the column with a range instead, such as `WhereBetween("created_at", start, end)`. -->
-이 절들은 컬럼을 함수로 감싸므로 데이터베이스가 해당 컬럼의 인덱스를 사용할 수 없습니다. 큰 테이블에서는 대신 `WhereBetween("created_at", start, end)`처럼 범위로 컬럼을 비교하세요.
+<!-- These clauses wrap the column in a function, so the database can't use an index on it. On a large table, compare the column with a range instead, like `WhereBetween("created_at", start, end)`. -->
+이 절들은 열을 함수로 감싸므로 데이터베이스가 해당 열의 인덱스를 사용할 수 없습니다. 큰 테이블에서는 대신 `WhereBetween("created_at", start, end)`처럼 열을 범위와 비교하세요.
 
-<!-- Many date conditions compare with the current time, such as the invoices that are overdue or the orders placed today. `WherePast` and `WhereFuture` compare a column with now. `WhereToday`, `WhereBeforeToday`, and `WhereAfterToday` compare its date with today's date: -->
-기한이 지난 청구서나 오늘 접수된 주문처럼 현재 시간과 비교하는 날짜 조건이 많습니다. `WherePast`와 `WhereFuture`는 컬럼을 현재 시각과 비교합니다. `WhereToday`, `WhereBeforeToday`, `WhereAfterToday`는 컬럼의 날짜를 오늘 날짜와 비교합니다.
+<!-- Many date conditions compare with the current time: overdue invoices or orders placed today, for example. `WherePast` and `WhereFuture` compare a column with now. `WhereToday`, `WhereBeforeToday`, and `WhereAfterToday` compare its date with today's date: -->
+많은 날짜 조건은 현재 시간과 비교합니다. 예를 들어 기한이 지난 청구서나 오늘 접수된 주문을 확인할 때 사용합니다. `WherePast`과 `WhereFuture`은 열을 현재 시간과 비교합니다. `WhereToday`, `WhereBeforeToday`, `WhereAfterToday`는 해당 열의 날짜를 오늘 날짜와 비교합니다:
 
 ```go
 db.Table("invoices").WherePast("due_at").WhereNull("paid_at")
@@ -543,11 +569,11 @@ func Search(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The columns need a full-text index on exactly the searched columns. Create it in a migration with [`table.FullText`](schema.md#creating-indexes), such as `table.FullText("title", "body")`. -->
-검색 대상 컬럼들과 정확히 일치하는 전문 인덱스가 필요합니다. 마이그레이션에서 `table.FullText("title", "body")`처럼 [`table.FullText`](schema.md#creating-indexes)로 생성하세요.
+<!-- The columns need a full-text index on exactly the searched columns. Create it in a migration with [`table.FullText`](schema.md#creating-indexes), for example `table.FullText("title", "body")`. -->
+검색 대상 열에는 정확히 해당 열들로 구성된 전문 검색 인덱스가 필요합니다. 마이그레이션에서 [`table.FullText`](schema.md#creating-indexes)을 사용해 생성하세요. 예를 들면 `table.FullText("title", "body")`입니다.
 
 <!-- You can customize how the database parses search terms with the `Mode` field of the `db.FullText`, and set PostgreSQL's text search configuration with its `Language` field, which is `english` unless you set another: -->
-`db.FullText`의 `Mode` 필드로 데이터베이스가 검색어를 파싱하는 방식을 지정하고 `Language` 필드로 PostgreSQL의 텍스트 검색 설정을 지정할 수 있습니다. 다른 값을 설정하지 않으면 `english`입니다.
+`db.FullText`의 `Mode` 필드로 데이터베이스가 검색어를 파싱하는 방식을 사용자 지정하고, `Language` 필드로 PostgreSQL의 텍스트 검색 구성을 설정할 수 있습니다. 다른 값을 설정하지 않으면 `english`입니다:
 
 ```go
 search := db.FullText{
@@ -558,13 +584,22 @@ search := db.FullText{
 }
 ```
 
+<!--
+| Mode | Database | Description |
+| --- | --- | --- |
+| `db.NaturalLanguage` | PostgreSQL, MySQL, MariaDB | The default. PostgreSQL matches rows with every word, while MySQL and MariaDB match rows with any of them |
+| `db.WebSearch` | PostgreSQL | Search engine syntax: quotes for a phrase, `or`, and `-` to exclude a word |
+| `db.Phrase` | PostgreSQL | Match the words next to each other, in order |
+| `db.Boolean` | MySQL, MariaDB | Boolean mode: `+` before a required word, `-` before an excluded one, and `*` after a prefix |
+| `db.Expanded` | MySQL, MariaDB | Expand the search with words from the best matches |
+-->
 | 모드 | 데이터베이스 | 설명 |
 | --- | --- | --- |
-| `db.NaturalLanguage` | PostgreSQL, MySQL, MariaDB | 기본값. PostgreSQL은 모든 단어가 포함된 행을, MySQL과 MariaDB는 하나라도 포함된 행을 찾음 |
-| `db.WebSearch` | PostgreSQL | 검색 엔진 구문: 구문을 감싸는 따옴표, `or`, 단어를 제외하는 `-` |
-| `db.Phrase` | PostgreSQL | 단어들이 주어진 순서대로 인접하여 나타나는 경우 일치 |
-| `db.Boolean` | MySQL, MariaDB | 불리언 모드: 필수 단어 앞의 `+`, 제외 단어 앞의 `-`, 접두사 뒤의 `*` |
-| `db.Expanded` | MySQL, MariaDB | 가장 잘 일치하는 결과의 단어들로 검색 확장 |
+| `db.NaturalLanguage` | PostgreSQL, MySQL, MariaDB | 기본값입니다. PostgreSQL은 모든 단어가 포함된 행을 찾고, MySQL과 MariaDB는 단어 중 하나라도 포함된 행을 찾습니다 |
+| `db.WebSearch` | PostgreSQL | 검색 엔진 구문: 구문 검색에는 따옴표, `or`, 단어 제외에는 `-` 사용 |
+| `db.Phrase` | PostgreSQL | 단어가 순서대로 서로 인접한 경우 일치 |
+| `db.Boolean` | MySQL, MariaDB | 불리언 모드: 필수 단어 앞에 `+`, 제외할 단어 앞에 `-`, 접두사 뒤에 `*` 사용 |
+| `db.Expanded` | MySQL, MariaDB | 가장 잘 일치하는 결과의 단어로 검색 확장 |
 
 <!-- A query that uses another database's mode fails when it runs. PostgreSQL stems words, so "running" finds "run". MySQL doesn't, so search for `run*` in `db.Boolean` mode to match word beginnings. -->
 다른 데이터베이스의 모드를 사용하는 쿼리는 실행 시 실패합니다. PostgreSQL은 어간을 추출하므로 "running"으로 "run"을 찾습니다. MySQL은 어간을 추출하지 않으므로 단어의 시작 부분과 일치시키려면 `db.Boolean` 모드에서 `run*`를 검색하세요.
@@ -572,18 +607,22 @@ search := db.FullText{
 <!-- MySQL and MariaDB can't search rows that aren't committed yet, and a test's rows never commit, so a test that inserts the rows it searches finds nothing. Insert them in a seeder that the test runs with [`laraveltest.SeedOnce`](testing.md#seeding-the-database), whose rows are committed. -->
 MySQL과 MariaDB는 커밋되지 않은 행을 검색할 수 없으며 테스트의 행은 커밋되지 않습니다. 따라서 검색할 행을 테스트에서 삽입하면 아무것도 찾지 못합니다. 테스트에서 [`laraveltest.SeedOnce`](testing.md#seeding-the-database)로 실행하는 시더에 행을 삽입하세요. 이 행들은 커밋됩니다.
 
+<!--
 > [!WARNING]
-> `db.Boolean` 모드는 `taylor@example.com`이나 `C++` 같은 일반 입력에서 구문 오류가 발생합니다. 애플리케이션에서 작성한 검색어에만 사용하세요. 검색창의 텍스트에는 MySQL의 기본 모드나 PostgreSQL의 `db.WebSearch`를 사용하세요.
+> `db.Boolean` mode fails with a syntax error on ordinary input such as `taylor@example.com` or `C++`. Use it only for terms your application writes. For text from a search box, use the default mode on MySQL, or `db.WebSearch` on PostgreSQL.
+-->
+> [!WARNING]
+> `db.Boolean` 모드는 `taylor@example.com` 또는 `C++` 같은 일반적인 입력에서 구문 오류로 실패합니다. 애플리케이션이 작성하는 검색어에만 사용하세요. 검색창에서 입력한 텍스트에는 MySQL의 기본 모드 또는 PostgreSQL의 `db.WebSearch`을 사용하세요.
 
 <a name="vector-similarity"></a>
 <!-- ### Vector similarity -->
 ### Vector similarity
 
-<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row, such as an embedding returned by an AI model, and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
-벡터 검색은 정확한 단어 일치 대신 의미로 행을 찾습니다. AI 모델이 반환하는 임베딩처럼 각 행에 벡터 임베딩을 저장하고 대상 임베딩과 가장 가까운 행을 쿼리합니다. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장이 있는 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다. [`table.Vector`](schema.md#vector-columns)로 컬럼을 생성하세요.
+<!-- Vector search finds rows by meaning rather than exact word matches. Store a vector embedding for each row (for example, one returned by an AI model) and query for the rows closest to a target embedding. Vector queries run on PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension and on MariaDB 11.7 or later. Create the column with [`table.Vector`](schema.md#vector-columns). -->
+벡터 검색은 단어의 정확한 일치 여부가 아니라 의미를 기준으로 행을 찾습니다. 각 행에 벡터 임베딩(예: AI 모델이 반환한 임베딩)을 저장하고 대상 임베딩과 가장 가까운 행을 조회하세요. 벡터 쿼리는 [pgvector](https://github.com/pgvector/pgvector) 확장이 설치된 PostgreSQL과 MariaDB 11.7 이상에서 실행됩니다. [`table.Vector`](schema.md#vector-columns)로 컬럼을 생성하세요.
 
 <!-- To store an embedding, wrap it in `db.Vector`, which is a `[]float32`: -->
-임베딩을 저장하려면 `[]float32`인 `db.Vector`로 감싸세요.
+임베딩을 저장하려면 `[]float32` 타입인 `db.Vector`로 감싸세요:
 
 ```go
 // The embedding your AI provider returns for the document's text...
@@ -611,8 +650,8 @@ documents, err := db.Table("documents").
 	Get[Document](ctx)
 ```
 
-<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, such as the five documents nearest to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. -->
-검색할 임베딩의 차원 수는 컬럼과 같아야 합니다. 사용자가 읽는 문서와 가장 가까운 문서 다섯 개처럼 유사도와 관계없이 가장 가까운 행을 찾으려면 `OrderByVectorDistance("embedding", document.Embedding)`와 limit을 사용하세요. 저장된 벡터는 `db.Vector` 필드로 읽어 들이며 두 메서드 중 어느 쪽에도 그대로 전달할 수 있습니다.
+<!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, like the five documents nearest to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. -->
+검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 독자가 보고 있는 문서와 가장 가까운 문서 다섯 개를 찾는 경우처럼, 유사도와 관계없이 가장 가까운 행을 찾으려면 `OrderByVectorDistance("embedding", document.Embedding)`에 개수 제한을 함께 사용하세요. 저장된 벡터는 `db.Vector` 필드로 스캔되며, 이 필드를 두 메서드 중 어느 쪽에든 그대로 전달할 수 있습니다.
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->
@@ -632,18 +671,18 @@ db.Table("users").OrderByDesc("created_at").OrderBy("name")
 db.Table("logins").Latest("created_at").Limit(10)
 ```
 
-<!-- Sort by columns that can't be `NULL`, such as `created_at`, because databases don't agree on where `NULL` goes. -->
-데이터베이스마다 `NULL`의 정렬 위치가 다르므로 `created_at`처럼 `NULL`이 될 수 없는 컬럼으로 정렬하세요.
+<!-- Sort by columns that can't be `NULL`, like `created_at`, because databases don't agree on where `NULL` goes. -->
+데이터베이스마다 `NULL`의 정렬 위치가 다르므로, `created_at`처럼 `NULL`이 될 수 없는 컬럼을 기준으로 정렬하세요.
 
-<!-- To sort rows by a list of values in an order you choose, such as ticket statuses in the order your support team works through them, use `InOrderOf`. Rows whose value isn't in the list come last: -->
-지원팀이 처리하는 순서의 티켓 상태처럼 원하는 순서의 값 목록으로 행을 정렬하려면 `InOrderOf`를 사용하세요. 목록에 없는 값을 가진 행은 마지막에 옵니다.
+<!-- To sort rows by a list of values in an order you choose (for example, ticket statuses in the order your support team works through them), use `InOrderOf`. Rows whose value isn't in the list come last: -->
+값 목록을 기준으로 원하는 순서대로 행을 정렬하려면(예: 지원팀이 처리하는 순서대로 티켓 상태 정렬) `InOrderOf`를 사용하세요. 값이 목록에 없는 행은 마지막에 배치됩니다:
 
 ```go
 db.Table("tickets").InOrderOf("status", "escalated", "open", "pending").OrderBy("id")
 ```
 
-<!-- You may use `InRandomOrder` to sort rows in random order. To remove the orderings from a query you reuse, such as a shared feed query, call `Reorder`, and the `OrderBy` calls after it start a new ordering: -->
-`InRandomOrder`로 행을 무작위 순서로 정렬할 수 있습니다. 공유 피드 쿼리처럼 재사용하는 쿼리의 정렬을 제거하려면 `Reorder`를 호출하세요. 그 뒤의 `OrderBy` 호출은 새로운 정렬을 시작합니다.
+<!-- You may use `InRandomOrder` to sort rows in random order. To remove the orderings from a reused query, like a shared feed query, call `Reorder`, and the `OrderBy` calls after it start a new ordering: -->
+`InRandomOrder`를 사용하면 행을 무작위 순서로 정렬할 수 있습니다. 공유 피드 쿼리처럼 재사용하는 쿼리에서 정렬을 제거하려면 `Reorder`를 호출하세요. 그 이후의 `OrderBy` 호출부터 새 정렬이 시작됩니다:
 
 ```go
 quote, err := db.Table("quotes").InRandomOrder().Value[string](ctx, "body")
@@ -652,8 +691,8 @@ newest := db.Table("posts").Latest("created_at")
 byTitle := newest.Reorder().OrderBy("title")
 ```
 
-<!-- To sort in a direction from the request, such as `?direction=desc`, parse it with `db.ParseDirection` and pass it to `OrderByDirection`. It accepts `asc` and `desc` in any case, and anything else is an error that responds with a `400`: -->
-`?direction=desc`처럼 요청에서 받은 방향으로 정렬하려면 `db.ParseDirection`으로 파싱하여 `OrderByDirection`에 전달하세요. 대소문자와 관계없이 `asc`와 `desc`를 받으며 다른 값은 `400`으로 응답하는 오류가 됩니다.
+<!-- To sort in a direction from the request (like `?direction=desc`), parse it with `db.ParseDirection` and pass it to `OrderByDirection`. It accepts `asc` and `desc` in any case, and anything else is an error that responds with a `400`: -->
+요청에 포함된 방향(예: `?direction=desc`)으로 정렬하려면 `db.ParseDirection`로 파싱한 뒤 `OrderByDirection`에 전달하세요. 대소문자에 관계없이 `asc`와 `desc`를 허용하며, 그 외의 값은 모두 오류로 처리되어 `400`로 응답합니다:
 
 ```go
 var params struct {
@@ -712,8 +751,8 @@ newest := db.Table("comments").
 <!-- ## Conditional clauses -->
 ## Conditional clauses
 
-<!-- Sometimes you may want query clauses to apply only when a condition is met, such as filtering by an optional parameter from an incoming request. `When` applies a function's clauses only when its condition is true. For example, this handler searches posts by any of the filters in the query string, and lists every post when the request has none: -->
-요청의 선택적 파라미터로 필터링하는 경우처럼 조건이 충족될 때만 쿼리 절을 적용하고 싶을 수 있습니다. `When`은 조건이 참일 때만 함수의 절을 적용합니다. 예를 들어 다음 핸들러는 쿼리 문자열에 있는 필터로 게시물을 검색하며 요청에 필터가 없으면 모든 게시물을 나열합니다.
+<!-- Sometimes you may want query clauses to apply only when a condition is met, like filtering by an optional parameter from an incoming request. `When` applies a function's clauses only when its condition is true. For example, this handler searches posts by any of the filters in the query string, and lists every post when the request has none: -->
+들어오는 요청의 선택적 매개변수로 필터링하는 경우처럼, 조건이 충족될 때만 쿼리 절을 적용하고 싶을 때가 있습니다. `When`는 조건이 참일 때만 함수의 절을 적용합니다. 예를 들어, 이 핸들러는 쿼리 문자열에 있는 필터로 게시물을 검색하고, 요청에 필터가 없으면 모든 게시물을 나열합니다:
 
 ```go
 func Search(r *web.Request) *web.Response {
@@ -758,8 +797,8 @@ count, err := db.Table("posts").Scope(published).WhereEq("user_id", 42).Count(ct
 <!-- ## Joins -->
 ## Joins
 
-<!-- You may join other tables to your query using `Join`, `LeftJoin`, and `RightJoin`. Each method accepts a table name, which may have an alias, and two columns to compare with an operator. In a joined query, name each column with its table, as in `o.id`, and scan a left join's columns into pointer fields, because they're `NULL` when no row matches: -->
-`Join`, `LeftJoin`, `RightJoin`으로 다른 테이블을 쿼리에 조인할 수 있습니다. 각 메서드는 별칭을 지정할 수 있는 테이블 이름과 연산자로 비교할 컬럼 두 개를 받습니다. 조인 쿼리에서는 `o.id`처럼 각 컬럼에 테이블 이름을 붙이세요. 왼쪽 조인의 컬럼은 일치하는 행이 없으면 `NULL`이므로 포인터 필드로 읽어 들이세요.
+<!-- You may join other tables to your query using `Join`, `LeftJoin`, and `RightJoin`. Each method accepts a table name, which may have an alias, and two columns to compare with an operator. In a joined query, name each column with its table (for example, `o.id`) and scan a left join's columns into pointer fields, because they're `NULL` when no row matches: -->
+`Join`, `LeftJoin`, `RightJoin`를 사용하여 쿼리에 다른 테이블을 조인할 수 있습니다. 각 메서드는 별칭을 지정할 수 있는 테이블 이름과 연산자로 비교할 두 열을 받습니다. 조인된 쿼리에서는 각 열의 이름에 테이블을 함께 지정하고(예: `o.id`), 왼쪽 조인의 열은 일치하는 행이 없을 때 `NULL`이므로 포인터 필드로 스캔하세요:
 
 ```go
 type orderLine struct {
@@ -774,8 +813,8 @@ lines, err := db.Table("orders as o").
 	Get[orderLine](ctx)
 ```
 
-<!-- When a join needs more than one condition, such as only the approved refunds, use `JoinOn`, `LeftJoinOn`, or `RightJoinOn`. The function you pass adds the join's conditions, with `WhereColumn` for columns and the other `Where` methods for values: -->
-승인된 환불만 포함하는 경우처럼 조인에 여러 조건이 필요하다면 `JoinOn`, `LeftJoinOn`, `RightJoinOn`을 사용하세요. 전달한 함수에서 조인 조건을 추가합니다. 컬럼에는 `WhereColumn`을, 값에는 다른 `Where` 메서드를 사용하세요.
+<!-- When a join needs more than one condition, like matching only approved refunds, use `JoinOn`, `LeftJoinOn`, or `RightJoinOn`. The function you pass adds the join's conditions, with `WhereColumn` for columns and the other `Where` methods for values: -->
+승인된 환불만 일치시키는 경우처럼 조인에 둘 이상의 조건이 필요하면 `JoinOn`, `LeftJoinOn` 또는 `RightJoinOn`를 사용하세요. 전달한 함수는 열에는 `WhereColumn`를, 값에는 다른 `Where` 메서드를 사용하여 조인 조건을 추가합니다:
 
 ```go
 refunds := db.Table("orders as o").
@@ -806,8 +845,8 @@ authors := db.Table("users").
 	Select("users.name", "latest.last_posted_at")
 ```
 
-<!-- You may also pass a subquery and an alias to `db.TableSub` to query directly from a derived table, such as to find the customers who have spent more than 1,000 in total: -->
-총지출이 1,000을 넘는 고객을 찾는 경우처럼 파생 테이블에서 직접 쿼리하려면 `db.TableSub`에 서브쿼리와 별칭을 전달할 수도 있습니다.
+<!-- You may also pass a subquery and an alias to `db.TableSub` to query directly from a derived table, for example to find the customers who have spent more than 1,000 in total: -->
+`db.TableSub`에 하위 쿼리와 별칭을 전달하여 파생 테이블에서 직접 쿼리할 수도 있습니다. 예를 들어, 총 지출액이 1,000를 초과하는 고객을 찾을 수 있습니다:
 
 ```go
 totals := db.Table("orders").Select("user_id").SelectRaw("sum(total) as spent").GroupBy("user_id")
@@ -844,10 +883,18 @@ users, err := db.Table("users").
 <!-- Sometimes you may need to insert a SQL expression that the query builder doesn't directly model, such as a window function or custom arithmetic. The raw methods embed your SQL in the query, and bind a value for each `?`, as a [raw query](database.md#binding-values) does. To bind a list, pass it with [`db.In`](database.md#binding-values): -->
 윈도 함수나 사용자 정의 산술 연산처럼 쿼리 빌더가 직접 표현하지 않는 SQL 표현식을 넣어야 할 수 있습니다. raw 메서드는 SQL을 쿼리에 삽입하고 [raw query](database.md#binding-values)처럼 각 `?`에 값을 바인딩합니다. 목록을 바인딩하려면 [`db.In`](database.md#binding-values)으로 전달하세요.
 
-| 메서드 | 추가하는 내용 |
+<!--
+| Method | Adds |
 | --- | --- |
-| `SelectRaw(sql, args...)` | 선택할 컬럼 |
-| `WhereRaw(sql, args...)`, `OrWhereRaw(sql, args...)` | 괄호로 감싼 조건 |
+| `SelectRaw(sql, args...)` | A selected column |
+| `WhereRaw(sql, args...)`, `OrWhereRaw(sql, args...)` | A condition, in parentheses |
+| `HavingRaw(sql, args...)` | A condition on the groups |
+| `OrderByRaw(sql, args...)` | An ordering |
+-->
+| 메서드 | 추가 항목 |
+| --- | --- |
+| `SelectRaw(sql, args...)` | 선택한 열 |
+| `WhereRaw(sql, args...)`, `OrWhereRaw(sql, args...)` | 괄호로 묶인 조건 |
 | `HavingRaw(sql, args...)` | 그룹에 대한 조건 |
 | `OrderByRaw(sql, args...)` | 정렬 |
 
@@ -868,25 +915,29 @@ ranked, err := db.Table("players").
 	Get[rankedPlayer](ctx)
 ```
 
-<!-- To use an expression where a value goes, such as posts with more than twice as many votes as downvotes, wrap it in `db.Raw`. A `db.Raw` works as the value in `Where`, an insert, or an update: -->
-반대표보다 추천 수가 두 배 넘게 많은 게시물처럼 값 위치에 표현식을 사용하려면 `db.Raw`로 감싸세요. `db.Raw`는 `Where`, 삽입 또는 갱신의 값으로 사용할 수 있습니다.
+<!-- To use an expression where a value goes (for example, posts with more than twice as many votes as downvotes), wrap it in `db.Raw`. A `db.Raw` works as the value in `Where`, an insert, or an update: -->
+값이 들어갈 자리에 표현식을 사용하려면(예: 추천 수가 비추천 수의 두 배보다 많은 게시물), 표현식을 `db.Raw`로 감싸세요. `db.Raw`는 `Where`, 삽입 또는 업데이트에서 값으로 사용할 수 있습니다:
 
 ```go
 db.Table("posts").WhereGt("votes", db.Raw("downvotes * ?", 2))
 ```
 
+<!--
 > [!WARNING]
-> Laravel은 raw 표현식의 SQL을 쿼리에 그대로 삽입합니다. 입력값은 `?`의 인수로 전달하고 사용자 입력으로 SQL 문자열을 구성하지 마세요.
+> Laravel embeds a raw expression's SQL in the query verbatim. Pass input as an argument for a `?`, and never build the SQL string from user input.
+-->
+> [!WARNING]
+> Laravel은 원시 표현식의 SQL을 쿼리에 그대로 삽입합니다. 입력은 `?`의 인수로 전달하고, 사용자 입력으로 SQL 문자열을 만들지 마세요.
 
 <a name="inserts"></a>
 <!-- ## Inserts -->
 ## Inserts
 
-<!-- The write methods below operate directly on database tables via `db.Table`. If you're working with models, use [`model.Create`](models.md#creating-models) instead, so Laravel sets the model's timestamps for you. The query builder doesn't set timestamp columns such as `created_at`, so include them yourself. -->
-아래의 쓰기 메서드는 `db.Table`로 데이터베이스 테이블을 직접 조작합니다. 모델을 다룬다면 Laravel이 모델의 타임스탬프를 설정하도록 [`model.Create`](models.md#creating-models)를 사용하세요. 쿼리 빌더는 `created_at` 같은 타임스탬프 컬럼을 설정하지 않으므로 직접 포함해야 합니다.
+<!-- The write methods below operate directly on database tables via `db.Table`. If you're working with models, use [`model.Create`](models.md#creating-models) instead, so Laravel sets the model's timestamps for you. The query builder doesn't set timestamp columns like `created_at`, so include them yourself. -->
+아래 쓰기 메서드는 `db.Table`를 통해 데이터베이스 테이블에서 직접 동작합니다. 모델을 사용하는 경우에는 대신 [`model.Create`](models.md#creating-models)를 사용하면 Laravel이 모델의 타임스탬프를 설정해 줍니다. 쿼리 빌더는 `created_at`와 같은 타임스탬프 컬럼을 설정하지 않으므로 직접 포함하세요.
 
 <!-- Use `Insert` with a `db.Values` map from column names to values to insert a new row into a table: -->
-컬럼 이름을 값에 매핑한 `db.Values`와 함께 `Insert`를 사용하여 테이블에 새 행을 삽입하세요.
+테이블에 새 행을 삽입하려면 컬럼 이름을 값에 매핑하는 `db.Values` 맵과 함께 `Insert`를 사용하세요:
 
 ```go
 err := db.Table("users").Insert(ctx, db.Values{
@@ -910,11 +961,11 @@ for i, email := range emails {
 err := db.Table("subscribers").Insert(ctx, rows...)
 ```
 
-<!-- Because each value is sent as a bound parameter, very large batch inserts can hit your database's parameter limit. For large imports, split the rows into chunks, such as with `slices.Chunk(rows, 1000)`, and run a separate `Insert` for each chunk. -->
-각 값이 바인딩된 파라미터로 전달되므로 대규모 일괄 삽입은 데이터베이스의 파라미터 수 제한에 도달할 수 있습니다. 대량으로 가져올 때는 `slices.Chunk(rows, 1000)` 등으로 행을 청크로 나누고 각 청크마다 별도로 `Insert`를 실행하세요.
+<!-- Because each value is sent as a bound parameter, very large batch inserts can hit your database's parameter limit. For large imports, split the rows into chunks with `slices.Chunk(rows, 1000)` and run a separate `Insert` for each chunk. -->
+각 값이 바인딩된 매개변수로 전송되므로, 매우 큰 일괄 삽입은 데이터베이스의 매개변수 한도에 도달할 수 있습니다. 대량의 데이터를 가져올 때는 `slices.Chunk(rows, 1000)`로 행을 청크로 나누고 각 청크에 대해 별도의 `Insert`를 실행하세요.
 
-<!-- If the table has an auto-incrementing ID, use `InsertGetID` to insert a row and retrieve its generated `id`, such as to redirect to the new row's page. On MySQL and MariaDB, `id` must be the table's auto-increment column: -->
-테이블에 자동 증가 ID가 있다면 `InsertGetID`로 행을 삽입하고 생성된 `id`를 얻을 수 있습니다. 새 행의 페이지로 리디렉션할 때 등에 사용합니다. MySQL과 MariaDB에서 `id`는 테이블의 자동 증가 컬럼이어야 합니다.
+<!-- If the table has an auto-incrementing ID, use `InsertGetID` to insert a row and retrieve its generated `id`, for example to redirect to the new row's page. On MySQL and MariaDB, `id` must be the table's auto-increment column: -->
+테이블에 자동 증가 ID가 있다면 `InsertGetID`를 사용하여 행을 삽입하고 생성된 `id`를 가져오세요. 예를 들어 새 행의 페이지로 리디렉션할 때 사용할 수 있습니다. MySQL과 MariaDB에서는 `id`가 테이블의 자동 증가 컬럼이어야 합니다:
 
 ```go
 func Store(r *web.Request) *web.Response {
@@ -1034,10 +1085,10 @@ err := db.Table("users").UpdateOrInsert(ctx,
 ```
 
 <!-- Because `UpdateOrInsert` checks for a matching row before writing, two concurrent requests may both insert. Prefer [`Upsert`](#upserts) when you need atomic conflict handling. -->
-`UpdateOrInsert`는 쓰기 전에 일치하는 행을 확인하므로 동시 요청 두 개가 모두 삽입할 수 있습니다. 원자적 충돌 처리가 필요하다면 [`Upsert`](#upserts)를 우선 사용하세요.
+`UpdateOrInsert`는 쓰기 전에 일치하는 행이 있는지 확인하므로, 두 개의 동시 요청이 모두 삽입을 수행할 수 있습니다. 원자적 충돌 처리가 필요할 때는 [`Upsert`](#upserts)를 우선 사용하세요.
 
-<!-- Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery such as `WhereIn("id", db.Table(...))` instead. -->
-테이블 수준의 갱신과 삭제에는 조인, 그룹, 정렬, limit을 포함할 수 없으며 포함하면 오류를 반환합니다. 이러한 절로 쓰기를 제한해야 한다면 `WhereIn("id", db.Table(...))` 같은 서브쿼리로 필터링하세요.
+<!-- Table-level updates and deletes can't include joins, groups, ordering, or limits, and return an error if they do. If you need to constrain a write using those clauses, filter by a subquery like `WhereIn("id", db.Table(...))` instead. -->
+테이블 수준의 업데이트와 삭제에는 조인, 그룹화, 정렬 또는 제한을 포함할 수 없으며, 포함하면 오류를 반환합니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면 대신 `WhereIn("id", db.Table(...))`와 같은 서브쿼리로 필터링하세요.
 
 <a name="deletes"></a>
 <!-- ## Deletes -->
@@ -1097,19 +1148,19 @@ func Transfer(ctx context.Context, from, to, amount int64) error {
 }
 ```
 
-<!-- When a connection is configured with [read and write connections](database.md#read-and-write-connections), read queries use a replica automatically. To force a specific query to read from the writer instead, such as for a row another request has just written, run it on `db.Writer(r)`: -->
-연결에 [read and write connections](database.md#read-and-write-connections)가 설정되어 있으면 읽기 쿼리는 자동으로 복제본을 사용합니다. 다른 요청이 방금 작성한 행을 읽는 경우처럼 특정 쿼리를 쓰기 연결에서 강제로 읽으려면 `db.Writer(r)`에서 실행하세요.
+<!-- When a connection is configured with [read and write connections](database.md#read-and-write-connections), read queries use a replica automatically. To force a specific query to read from the writer instead, for example when reading a row another request recently wrote, pass `db.Writer(r)` as its context: -->
+연결에 [read and write connections](database.md#read-and-write-connections)이 구성되어 있으면 읽기 쿼리는 자동으로 복제본을 사용합니다. 예를 들어 다른 요청이 최근에 쓴 행을 읽을 때처럼 특정 쿼리가 대신 쓰기 서버에서 읽도록 강제하려면 컨텍스트로 `db.Writer(r)`을 전달하세요:
 
 ```go
-order, err := db.Table("orders").On(db.Writer(r)).Find[Order](r, id)
+order, err := db.Table("orders").Find[Order](db.Writer(r), id)
 ```
 
 <a name="pessimistic-locking"></a>
 <!-- ### Pessimistic locking -->
 ### Pessimistic locking
 
-<!-- When two concurrent requests read and update the same row, such as an account balance, one write can silently overwrite the other. Inside a transaction, you can prevent race conditions with `LockForUpdate`, which blocks other transactions from changing or locking the selected rows until your transaction ends, or `SharedLock`, which allows other reads while preventing changes: -->
-계좌 잔액처럼 두 동시 요청이 같은 행을 읽고 갱신하면 한 쓰기가 다른 쓰기를 조용히 덮어쓸 수 있습니다. 트랜잭션 안에서는 `LockForUpdate`로 경쟁 상태를 방지할 수 있습니다. 트랜잭션이 끝날 때까지 다른 트랜잭션이 선택한 행을 변경하거나 잠그지 못하게 합니다. `SharedLock`은 다른 읽기를 허용하면서 변경을 막습니다.
+<!-- When two concurrent requests read and update the same row, like an account balance, one write can silently overwrite the other. Inside a transaction, you can prevent race conditions with `LockForUpdate`, which blocks other transactions from changing or locking the selected rows until your transaction ends, or `SharedLock`, which allows other reads while preventing changes: -->
+동시에 실행되는 두 요청이 계좌 잔액처럼 동일한 행을 읽고 업데이트하면 한 쓰기가 다른 쓰기를 아무런 경고 없이 덮어쓸 수 있습니다. 트랜잭션 내에서는 트랜잭션이 끝날 때까지 다른 트랜잭션이 선택한 행을 변경하거나 잠그지 못하도록 하는 `LockForUpdate` 또는 다른 읽기는 허용하면서 변경은 막는 `SharedLock`을 사용하여 경쟁 상태를 방지할 수 있습니다:
 
 ```go
 var ErrInsufficientFunds = errors.New("the account's balance is too low")
@@ -1162,5 +1213,5 @@ sql, args, err := db.Table("users").WhereGt("votes", 100).ToSQL(ctx)
 // and args is []any{100}.
 ```
 
-<!-- To see every query your application runs, set `LOG_LEVEL` to `debug`. To act on each query, such as to report the slow ones, register a [query listener](database.md#listening-for-queries). -->
-애플리케이션이 실행하는 모든 쿼리를 보려면 `LOG_LEVEL`을 `debug`로 설정하세요. 느린 쿼리 보고처럼 쿼리마다 작업을 수행하려면 [query listener](database.md#listening-for-queries)를 등록하세요.
+<!-- To see every query your application runs, set `LOG_LEVEL` to `debug`. To act on each query, for example to report slow queries, register a [query listener](database.md#listening-for-queries). -->
+애플리케이션이 실행하는 모든 쿼리를 보려면 `LOG_LEVEL`을 `debug`로 설정하세요. 예를 들어 느린 쿼리를 보고하는 등 각 쿼리에 대해 작업을 수행하려면 [query listener](database.md#listening-for-queries)을 등록하세요.

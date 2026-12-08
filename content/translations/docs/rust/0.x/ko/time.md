@@ -22,23 +22,30 @@
 웹 애플리케이션은 게시물 게시 시각 표시부터 초대와 체험 기간 만료까지 날짜와 타임스탬프를 끊임없이 다룹니다. Laravel은 [Jiff](https://docs.rs/jiff) 날짜·시간 라이브러리를 `laravel::time`으로 다시 내보내므로 별도 의존성을 추가할 필요가 없습니다. Jiff는 시간대 변환, 일광 절약 시간 전환, 달력을 고려한 연산을 처리합니다. 예를 들어 1월 31일에 한 달을 더하면 2월의 마지막 날이 됩니다.
 
 <!-- Most application code works with three types: -->
-대부분의 애플리케이션 코드는 다음 세 타입을 사용합니다.
+대부분의 애플리케이션 코드는 다음 세 가지 타입을 사용합니다:
 
+<!--
+| Type | Use it for |
+| --- | --- |
+| `ZonedDateTime` | A moment paired with a timezone, used for formatting and calendar calculations (`laravel::now()` returns one). |
+| `Timestamp` | A timezone-independent instant, ideal for database storage and comparisons. |
+| `civil::Date` | A calendar date without a time of day, like a birthday. |
+-->
 | 타입 | 용도 |
 | --- | --- |
-| `ZonedDateTime` | 시간대와 결합된 시점으로, 형식 지정과 달력 계산에 사용합니다(`laravel::now()`의 반환 타입). |
-| `Timestamp` | 시간대에 독립적인 시점으로, 데이터베이스 저장과 비교에 적합합니다. |
-| `civil::Date` | 생일처럼 시간이 없는 달력 날짜입니다. |
+| `ZonedDateTime` | 시간대와 결합된 시점으로, 서식 지정 및 달력 계산에 사용됩니다(`laravel::now()`이 이 타입을 반환합니다). |
+| `Timestamp` | 시간대에 독립적인 시점으로, 데이터베이스 저장 및 비교에 적합합니다. |
+| `civil::Date` | 생일처럼 하루 중 시각이 없는 달력 날짜. |
 
-<!-- The `Dates` trait in `laravel::time` adds convenience helpers such as `is_past`, `plus`, `minus`, `diff_in_days`, and `format` to all three types, and is included in the [prelude](prelude.md). -->
-`laravel::time`의 `Dates` 트레이트는 세 타입 모두에 `is_past`, `plus`, `minus`, `diff_in_days`, `format` 같은 편의 헬퍼를 추가하며 [prelude](prelude.md)에 포함됩니다.
+<!-- The `Dates` trait in `laravel::time` adds convenience helpers (`is_past`, `plus`, `minus`, `diff_in_days`, `format`) to all three types, and is included in the [prelude](prelude.md). -->
+`laravel::time`의 `Dates` 트레이트는 세 타입 모두에 편의 헬퍼(`is_past`, `plus`, `minus`, `diff_in_days`, `format`)를 추가하며, [prelude](prelude.md)에 포함되어 있습니다.
 
 <a name="the-current-time"></a>
 <!-- ## The current time -->
 ## The current time
 
-<!-- `laravel::now()` returns the current time as a `ZonedDateTime` in UTC. You may call it anywhere in your application, such as in a handler or a job: -->
-`laravel::now()`는 현재 UTC 시각을 `ZonedDateTime`으로 반환합니다. 핸들러나 잡 등 애플리케이션 어디서나 호출할 수 있습니다.
+<!-- `laravel::now()` returns the current time as a `ZonedDateTime` in UTC. You may call it anywhere in your application, including in a handler or a job: -->
+`laravel::now()`는 현재 시간을 UTC의 `ZonedDateTime`로 반환합니다. 핸들러나 작업을 포함해 애플리케이션 어디에서나 호출할 수 있습니다:
 
 ```rust
 let now = laravel::now();
@@ -62,8 +69,8 @@ Laravel에는 애플리케이션 전체의 시간대 설정이 없습니다. 시
 let chicago = laravel::now().in_tz("America/Chicago")?;
 ```
 
-<!-- Jiff includes the IANA time zone database, so names such as `America/Chicago` work even on a server that doesn't have one installed. -->
-Jiff에는 IANA 시간대 데이터베이스가 포함되어 있으므로 서버에 해당 데이터베이스가 없어도 `America/Chicago` 같은 이름을 사용할 수 있습니다.
+<!-- Jiff includes the IANA time zone database, so names like `America/Chicago` work even on a server that doesn't have one installed. -->
+Jiff에는 IANA 시간대 데이터베이스가 포함되어 있으므로, 이 데이터베이스가 설치되지 않은 서버에서도 `America/Chicago` 같은 이름을 사용할 수 있습니다.
 
 <a name="formatting-dates"></a>
 <!-- ## Formatting dates -->
@@ -119,10 +126,10 @@ now.plus(1.month());   // A month after January 31 is February 28
 ```
 
 <!-- Days, weeks, and months follow the date's timezone, so adding a day across a daylight saving change preserves the same time of day. For spans from user input, use Jiff's `checked_add` and `checked_sub` instead, which return an error rather than panicking when the computed date falls outside the years -9999 to 9999. -->
-일, 주, 월 연산은 날짜의 시간대를 따르므로 일광 절약 시간 전환을 가로질러 하루를 더해도 같은 시각을 유지합니다. 사용자 입력에서 만든 기간에는 Jiff의 `checked_add`와 `checked_sub`를 사용하세요. 계산된 날짜가 -9999년에서 9999년 범위를 벗어나면 패닉 대신 오류를 반환합니다.
+일, 주, 월은 날짜의 시간대를 따르므로, 일광 절약 시간 전환을 거쳐 하루를 더해도 하루 중 시각은 동일하게 유지됩니다. 사용자 입력으로 받은 기간에는 대신 Jiff의 `checked_add`와 `checked_sub`를 사용하세요. 계산된 날짜가 -9999년부터 9999년까지의 범위를 벗어나면 패닉을 일으키는 대신 오류를 반환합니다.
 
-<!-- To move a date to the start or end of a period, such as to count the orders placed today, use these Jiff methods. Each returns a `Result`: -->
-오늘 접수된 주문 수를 세는 경우처럼 날짜를 기간의 시작이나 끝으로 옮기려면 다음 Jiff 메서드를 사용하세요. 각 메서드는 `Result`를 반환합니다.
+<!-- To move a date to the start or end of a period (for example, to count the orders placed today), use these Jiff methods. Each returns a `Result`: -->
+날짜를 특정 기간의 시작이나 끝으로 이동하려면(예를 들어 오늘 접수된 주문 수를 세려면) 다음 Jiff 메서드를 사용하세요. 각 메서드는 `Result`를 반환합니다:
 
 ```rust
 use laravel::time::Unit;
@@ -160,8 +167,8 @@ pub async fn show(user: Authenticated<User>) -> laravel::Result<Response> {
 user.created_at.in_tz("America/Chicago")?.is_today();
 ```
 
-<!-- To compare two dates, use operators such as `<` and `==`, or `is_same_day` and `is_between` (`is_between` is inclusive of both endpoints): -->
-두 날짜를 비교하려면 `<`, `==` 같은 연산자나 `is_same_day`, `is_between`을 사용하세요(`is_between`은 양 끝점을 포함합니다).
+<!-- To compare two dates, use standard operators like `<` and `==`, or `is_same_day` and `is_between` (`is_between` is inclusive of both endpoints): -->
+두 날짜를 비교하려면 `<`와 `==` 같은 표준 연산자나 `is_same_day`와 `is_between`를 사용하세요(`is_between`는 양쪽 끝점을 모두 포함합니다):
 
 ```rust
 let starts_at = laravel::now();
@@ -193,8 +200,8 @@ let trial_ends_at = user.created_at.plus(30.days());
 let days_left = laravel::now().timestamp().diff_in_days(&trial_ends_at);
 ```
 
-<!-- For a span broken across several units, such as 2 hours and 30 minutes, use Jiff's `until` and `since`. Pass a `(Unit, &date)` tuple when you want to specify the largest unit in the span: -->
-2시간 30분처럼 여러 단위로 나눈 기간에는 Jiff의 `until`과 `since`를 사용하세요. 기간에서 가장 큰 단위를 지정하려면 `(Unit, &date)` 튜플을 전달합니다.
+<!-- For a span broken across several units (2 hours and 30 minutes, for example), use Jiff's `until` and `since`. Pass a `(Unit, &date)` tuple when you want to specify the largest unit in the span: -->
+여러 단위로 나뉜 기간(예: 2시간 30분)에는 Jiff의 `until`와 `since`를 사용하세요. 기간에서 가장 큰 단위를 지정하려면 `(Unit, &date)` 튜플을 전달하세요:
 
 ```rust
 use laravel::time::Unit;
@@ -242,11 +249,11 @@ let count = User::query().count().await?;
 cache::put("users:count", count, 10.minutes()).await?;
 ```
 
-<!-- Job delays and temporary URL expirations also accept an explicit target date such as `laravel::now().end_of_day()?`. -->
-잡 지연과 임시 URL 만료에는 `laravel::now().end_of_day()?`처럼 명시적인 대상 날짜도 지정할 수 있습니다.
+<!-- Job delays and temporary URL expirations also accept an explicit target date, like `laravel::now().end_of_day()?`. -->
+작업 지연과 임시 URL 만료에도 `laravel::now().end_of_day()?`처럼 명시적인 목표 날짜를 지정할 수 있습니다.
 
-<!-- When Laravel stores or exposes a configured duration (such as your session lifetime), it uses `ExactDuration`. You may compare it directly against a span (such as `lifetime > 1.hour()`), and it dereferences to `std::time::Duration` for standard library or third-party APIs. To assign one in [configuration](configuration.md), call `.into()` on a span in `src/app.rs`: -->
-Laravel은 세션 유효 기간 같은 설정된 기간을 저장하거나 노출할 때 `ExactDuration`을 사용합니다. `lifetime > 1.hour()`처럼 기간과 직접 비교할 수 있으며, 표준 라이브러리나 외부 API에서 사용할 수 있도록 `std::time::Duration`으로 역참조됩니다. [configuration](configuration.md)에서 값을 지정하려면 `src/app.rs`의 기간에 `.into()`를 호출하세요.
+<!-- When Laravel stores or exposes a configured duration (your session lifetime, for example), it uses `ExactDuration`. You may compare it directly against a span (`lifetime > 1.hour()`), and it dereferences to `std::time::Duration` for standard library or third-party APIs. To assign one in [configuration](configuration.md), call `.into()` on a span in `src/app.rs`: -->
+Laravel은 설정된 기간(예: 세션 수명)을 저장하거나 노출할 때 `ExactDuration`을 사용합니다. 이를 기간 값(`lifetime > 1.hour()`)과 직접 비교할 수 있으며, 표준 라이브러리나 서드파티 API에서 사용할 수 있도록 `std::time::Duration`으로 역참조됩니다. [configuration](configuration.md)에서 값을 할당하려면 `src/app.rs`의 기간 값에 대해 `.into()`을 호출하세요:
 
 ```rust
 Application::configure()
@@ -284,8 +291,8 @@ let meeting = civil::date(2026, 10, 5).at(14, 30, 0, 0).in_tz("America/Chicago")
 <!-- ## Storing dates -->
 ## Storing dates
 
-<!-- Store instants such as a post's `created_at` as `Timestamp`, and convert them to `ZonedDateTime` when formatting for a user's local timezone. `Timestamp` maps to the columns created by [`timestamps()`](schema.md#column-types) and `soft_deletes()`, while `civil::Date` maps to `date` columns: -->
-게시물의 `created_at` 같은 시점은 `Timestamp`로 저장하고 사용자의 현지 시간대로 표시할 때 `ZonedDateTime`으로 변환하세요. `Timestamp`는 [`timestamps()`](schema.md#column-types)와 `soft_deletes()`가 만드는 컬럼에 대응하고, `civil::Date`는 `date` 컬럼에 대응합니다.
+<!-- Store instants like a post's `created_at` as `Timestamp`, and convert them to `ZonedDateTime` when formatting for a user's local timezone. `Timestamp` maps to the columns created by [`timestamps()`](schema.md#column-types) and `soft_deletes()`, while `civil::Date` maps to `date` columns: -->
+게시물의 `created_at`과 같은 시점은 `Timestamp`으로 저장하고, 사용자의 현지 시간대에 맞춰 형식을 지정할 때 `ZonedDateTime`으로 변환하세요. `Timestamp`은 [`timestamps()`](schema.md#column-types) 및 `soft_deletes()`로 생성한 열에 매핑되고, `civil::Date`은 `date` 열에 매핑됩니다:
 
 ```rust
 use laravel::db;
@@ -305,10 +312,10 @@ let recent: Vec<Post> = db::table("posts")
 ```
 
 <!-- By default, Laravel stores timestamps with microsecond precision (6 fractional digits) and truncates outgoing values to that precision before writing them to the database. You can customize this with `DB_TIME_PRECISION`; see [time precision](database.md#time-precision) in the database guide for details. -->
-기본적으로 Laravel은 타임스탬프를 마이크로초 정밀도(소수점 이하 6자리)로 저장하며, 데이터베이스에 쓰기 전에 출력값을 해당 정밀도로 잘라냅니다. `DB_TIME_PRECISION`으로 변경할 수 있습니다. 자세한 내용은 데이터베이스 가이드의 [time precision](database.md#time-precision)을 참고하세요.
+기본적으로 Laravel은 타임스탬프를 마이크로초 정밀도(소수점 이하 6자리)로 저장하며, 데이터베이스에 쓰기 전에 출력 값을 해당 정밀도로 잘라냅니다. `DB_TIME_PRECISION`로 이를 사용자 지정할 수 있습니다. 자세한 내용은 데이터베이스 가이드의 [time precision](database.md#time-precision)을 참조하세요.
 
-<!-- Jiff's types support Serde. A `Timestamp` serializes as RFC 3339 text, such as `"2026-10-05T19:30:00Z"`, so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database engine stores dates and timestamps, check out [dates and timestamps](database.md#dates-and-timestamps) in the database guide. -->
-Jiff의 타입은 Serde를 지원합니다. `Timestamp`는 `"2026-10-05T19:30:00Z"` 같은 RFC 3339 문자열로 직렬화되므로 JSON과 [Inertia](inertia.md) props를 통해 왕복 변환할 수 있습니다. 각 데이터베이스 엔진의 날짜와 타임스탬프 저장 방식은 데이터베이스 가이드의 [dates and timestamps](database.md#dates-and-timestamps)를 참고하세요.
+<!-- Jiff's types support Serde. A `Timestamp` serializes as RFC 3339 text (`"2026-10-05T19:30:00Z"`), so it round-trips through JSON and [Inertia](inertia.md) props. To learn how each database engine stores dates and timestamps, check out [dates and timestamps](database.md#dates-and-timestamps) in the database guide. -->
+Jiff의 타입은 Serde를 지원합니다. `Timestamp`은 RFC 3339 텍스트(`"2026-10-05T19:30:00Z"`)로 직렬화되므로 JSON 및 [Inertia](inertia.md) props를 통해 왕복 변환할 수 있습니다. 각 데이터베이스 엔진이 날짜와 타임스탬프를 저장하는 방법을 알아보려면 데이터베이스 가이드의 [dates and timestamps](database.md#dates-and-timestamps)을 확인하세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

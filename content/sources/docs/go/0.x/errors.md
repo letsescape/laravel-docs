@@ -27,7 +27,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error, such as when a requested post doesn't exist or a database query fails, Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong.
+When you create a new Laravel project, error handling is already configured for you. Whenever a handler fails with an error (for example, when a requested post doesn't exist or a database query fails), Laravel converts the error into an HTTP response: JSON for API clients and an error page for browsers. When an error is a server [failure](#failures-and-expected-outcomes), Laravel also logs it so you can investigate what went wrong.
 
 Whenever you need to customize how your application reports or renders errors, set the `Errors` option in `bootstrap/app.go`.
 
@@ -36,14 +36,14 @@ Whenever you need to customize how your application reports or renders errors, s
 
 The `APP_DEBUG` environment variable controls how much detail Laravel exposes when a server failure occurs. When `APP_DEBUG=true`, a failure's error page shows the error's message and its Go type, the source around the line that failed or panicked, the errors it wraps, and the request's headers and route, along with the stack for a panic. JSON responses include the type in an `error` key and a panic's stack in a `trace` key. The type is the one beneath any context you added with `fmt.Errorf`, so a `*db.QueryError` wrapped as `loading post 7: %w` is still shown as a `*db.QueryError`.
 
-When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf`, such as `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`, whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development:
+When `APP_DEBUG=false`, Laravel replaces failure messages with "Server Error", so internal messages written for your logs never leak to users. The only exception is a failure you raised intentionally for clients with `web.Abort` or `web.Abortf` (like `web.Abortf(http.StatusServiceUnavailable, "We're upgrading. Back in a minute.")`), whose message JSON responses include. Whatever the setting, Laravel [logs](logging.md) the full error. Debug mode is off unless you turn it on, and new applications enable it in `.env` for local development:
 
 ```ini
 APP_DEBUG=true
 ```
 
 > [!WARNING]
-> Always set `APP_DEBUG` to `false` in production. The debug page exposes stack traces and internal error messages, such as a query or a file path, to your users.
+> Always set `APP_DEBUG` to `false` in production. The debug page exposes stack traces and internal error messages, like a query or a file path, to your users.
 
 <a name="returning-errors"></a>
 ## Returning errors
@@ -72,7 +72,7 @@ func Show(r *web.Request) *web.Response {
 
 If the database query fails, `model.FromRoute` returns an error that responds with a `500`. If no user matches the route's ID, it returns a `*db.NotFoundError`, which responds with a `404` because it carries a [status of its own](#errors-with-their-own-status).
 
-Only the handler turns an error into a response. The code your handlers call, such as a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls, returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`:
+Only the handler turns an error into a response. The code your handlers call (for example, a function in one of [your own packages](structure.md#adding-your-own-packages) that a job also calls) returns an ordinary `error`. When you want to return a one-off error, create one with `errors.New` or `fmt.Errorf`:
 
 ```go
 func headerRow(contents string) (string, error) {
@@ -90,7 +90,7 @@ When a handler fails with this error, Laravel treats it as a `500` failure, logg
 <a name="defining-your-own-errors"></a>
 ### Defining your own errors
 
-When the code that calls yours needs to tell one failure from another, such as a declined card from a database outage, give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, such as the reason a card was declined, define a type with an `Error` method:
+When the code that calls yours needs to tell one failure from another (like a declined card from a database outage), give the failure an error of its own. For a failure that needs no details, declare a sentinel error with `errors.New`. For a failure that carries details, like the reason a card was declined, define a type with an `Error` method:
 
 ```go
 package billing
@@ -185,7 +185,7 @@ If your application uses Inertia, a `Respond` method may also render an error as
 <a name="adding-context"></a>
 ### Adding context
 
-Low-level errors such as `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`:
+Low-level errors like `connection refused` rarely explain what your application was doing when they happened. To attach context for your logs, wrap the error with `fmt.Errorf` and `%w`:
 
 ```go
 post, err := model.FromRoute[models.Post](r, "post")
@@ -201,7 +201,7 @@ Context is meant for developers, not end users. Laravel logs and reports the who
 <a name="http-errors"></a>
 ## HTTP errors
 
-Sometimes a handler needs to stop and respond with an HTTP status directly, such as `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it:
+Sometimes a handler needs to stop and respond with an HTTP status directly, like `404 Not Found` or `403 Forbidden`. `web.Abort` returns the error response for the status code you give it. For example, this handler allows only a post's author to delete it:
 
 ```go
 package posts
@@ -231,7 +231,7 @@ func Destroy(r *web.Request) *web.Response {
 }
 ```
 
-The user sees the status's standard text, such as "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does:
+The user sees the status's standard text, like "Forbidden". To show a message of your own instead, use `web.Abortf`, which formats the message as `fmt.Errorf` does:
 
 ```go
 return web.Abortf(http.StatusConflict, "The name %q is taken.", user.Name)
@@ -301,8 +301,8 @@ To learn more about defining validation rules and returning validation errors, c
 
 Laravel handles errors differently depending on their HTTP status code:
 
-- **Failures** have a `5xx` server status, such as `500` or `503`. Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
-- **Expected outcomes** have any other status, usually a `4xx` client status such as `404`, `403`, or `422`. Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
+- **Failures** have a `5xx` server status (`500`, `503`, and so on). Laravel reports them by logging the error and passing it to your [report hook](#reporting-errors), and hides their message from users outside debug mode.
+- **Expected outcomes** have any other status, usually a `4xx` client status (`404`, `403`, `422`, and so on). Laravel doesn't report them. JSON responses include the error's message, while HTML error pages display its status.
 
 A status you chose with `web.Abort`, `web.Abortf`, or a `web.Error` without an `Err` field isn't a fault, so Laravel doesn't report it, even a `503`. When something went wrong behind the status, give the error its cause with `%w` or the `Err` field, and Laravel reports the failure with its cause.
 
@@ -352,7 +352,7 @@ func Show(r *web.Request) *web.Response {
 
 `r.Report` logs the error with the request's [context](logging.md#adding-context) and passes it to your report hook. It skips expected outcomes, so reporting a `404` does nothing.
 
-Code below the handler, such as a job or a function that a handler and a command both call, has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task:
+Code below the handler (like a job, or a function that a handler and a command both call) has a `ctx` rather than a request. That code reports with `laravel.Report`, which works in a request, a job, a command, a listener, or a scheduled task:
 
 ```go
 if err := search.Index(ctx, post); err != nil {
@@ -371,7 +371,7 @@ If a handler or a middleware panics, Laravel recovers the panic, reports a `*web
 <a name="error-pages"></a>
 ## Error pages
 
-Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, such as `{"message": "Not Found"}`. All other requests receive an HTML error page.
+Requests that [expect JSON](requests.md#content-negotiation), along with every request to a route in `routes/api.go`, receive errors as JSON, for example `{"message": "Not Found"}`. All other requests receive an HTML error page.
 
 In JSON, the message comes from the error that set the status code, whether passed to `web.Abortf` or `web.Errorf`, or returned by the `Error` method of an error with a [`StatusCode` method](#errors-with-their-own-status):
 
@@ -379,11 +379,11 @@ In JSON, the message comes from the error that set the status code, whether pass
 return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
-For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase, such as "Not Found" or "Page Expired", and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`.
+For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`.
 
-HTML error pages display the status code and reason phrase, such as "404 Not Found" or "419 Page Expired", whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead.
+HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead.
 
-To customize your error pages, create a [view](views.md) named after the status code, such as `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title`, such as "Not Found", and the `Message` the page shows:
+To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows:
 
 ```html
 {{template "layout" .}}
@@ -520,7 +520,7 @@ Inside your error handler's functions and your tests, you may inspect an error w
 
 | Function | Returns |
 | --- | --- |
-| `web.StatusOf(err)` | The status the error responds with, such as `402`, or `500` for an error that chooses none. |
+| `web.StatusOf(err)` | The status the error responds with (like `402`), or `500` for an error that chooses none. |
 | `web.PublicMessage(r, err)` | The message the error's response shows the user. |
 | `errors.Is(err, billing.ErrBelowMinimum)` | Whether the error is or wraps `billing.ErrBelowMinimum`. |
 | `errors.AsType[*billing.DeclinedError](err)` | The underlying `*billing.DeclinedError`, if there is one. |
