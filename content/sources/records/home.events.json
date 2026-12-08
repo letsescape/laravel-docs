@@ -1,0 +1,47 @@
+[
+  {
+    "date": "2026-12-09",
+    "endDate": "2026-12-09",
+    "format": "Laravel Meetup",
+    "id": "232",
+    "location": "Liip AG",
+    "title": "Laravel Switzerland December Meetup",
+    "url": "https://luma.com/0dbqdaab"
+  },
+  {
+    "date": "2026-12-12",
+    "endDate": "2026-12-12",
+    "format": "Laravel Meetup",
+    "id": "241",
+    "location": "Canvas 1331(Canvas Workspace)",
+    "title": "Laravel Bengaluru: December Meetup",
+    "url": "https://luma.com/76yo7tkk"
+  },
+  {
+    "date": "2026-12-17",
+    "endDate": "2026-12-17",
+    "format": "Laravel Meetup",
+    "id": "240",
+    "location": "T16 - BOUTIQUE OFFICE",
+    "title": "Laravel Greece - Athens December Meetup",
+    "url": "https://luma.com/zzro331d"
+  },
+  {
+    "date": "2027-03-20",
+    "endDate": "2027-03-21",
+    "format": "Laracon",
+    "id": "207",
+    "location": "Goa, IN",
+    "title": "Laracon India",
+    "url": "https://laracon.in/"
+  },
+  {
+    "date": "2027-04-05",
+    "endDate": "2027-04-07",
+    "format": "Laracon",
+    "id": "214",
+    "location": "Amsterdam, NL",
+    "title": "Laracon EU",
+    "url": "https://laracon.eu/"
+  }
+]

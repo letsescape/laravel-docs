@@ -1,0 +1,48 @@
+{
+  "locales": {
+    "ja": {
+      "https://laravel.com/laravel-blog.post.873": {
+        "title": {
+          "output": "f0c9c57895b328fdeeec9e2cb57402b6a5bc62252b1395a14d79ec9765c931f7",
+          "source": "5cbdb42d9b8b672bde9a1f050a7b895a8bd08fbd804cfabb96c70ebedb84099b"
+        }
+      },
+      "https://laravel.com/laravel-blog.post.875": {
+        "title": {
+          "output": "7f9529e4711c35b00a97a2c916e8772f20da42d1c5f1678b066bb8350710ada7",
+          "source": "7341d76ef5447e6c0febcc238d8bc5883d4cd44353e99fa6c32e5adc87b21d1b"
+        }
+      },
+      "https://laravel.com/laravel-blog.post.883": {
+        "title": {
+          "output": "7e6e00661972b8a2d72b3ffbbe8d5cc1d16615a54d4d0cb29140f97336442d01",
+          "source": "aaeef44521217d9def7ddb086aeb65e9e03c9078de28974a41ed625eaa60545e"
+        }
+      }
+    },
+    "ko": {
+      "https://laravel.com/laravel-blog.post.873": {
+        "title": {
+          "output": "77170db8c2238938f04524e844c9803d6b02bff2b83ded1afbaef37f061bbc33",
+          "source": "5cbdb42d9b8b672bde9a1f050a7b895a8bd08fbd804cfabb96c70ebedb84099b"
+        }
+      },
+      "https://laravel.com/laravel-blog.post.875": {
+        "title": {
+          "output": "a0908b82200546076fd2e79b4d95cdcc0384d8eab57dd49f04037f885eaed4e9",
+          "source": "7341d76ef5447e6c0febcc238d8bc5883d4cd44353e99fa6c32e5adc87b21d1b"
+        }
+      },
+      "https://laravel.com/laravel-blog.post.883": {
+        "title": {
+          "output": "fd17b0f9a44d77819bbd062b9571bf9d44c4ea6072dc1c5ba0dbe04782826259",
+          "source": "aaeef44521217d9def7ddb086aeb65e9e03c9078de28974a41ed625eaa60545e"
+        }
+      }
+    }
+  },
+  "policy": 1,
+  "revision": "942879398fb956cc97f6ecb7a80810a37cb1c4a328965812412dc34974936ddb",
+  "snapshot_hash": "f34926ebd31bd3dd90d533424ad0937cf96f01c935ed73f6e606055ff1acfbc4",
+  "source_hash": "942879398fb956cc97f6ecb7a80810a37cb1c4a328965812412dc34974936ddb"
+}

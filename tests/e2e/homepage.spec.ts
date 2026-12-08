@@ -1,10 +1,16 @@
 import {test, expect} from '@playwright/test';
 import koreanHomepage from '../../src/i18n/ko/homepage.json';
 import japaneseHomepage from '../../src/i18n/ja/homepage.json';
+import koreanArticles from '../../src/generated/ko/articles.json';
+import japaneseArticles from '../../src/generated/ja/articles.json';
+import koreanEvents from '../../src/generated/ko/events.json';
+import japaneseEvents from '../../src/generated/ja/events.json';
+import koreanJobs from '../../src/generated/ko/jobs.json';
+import japaneseJobs from '../../src/generated/ja/jobs.json';
 
 for (const {locale, prefix, hero, content} of [
-  {locale: 'ko', prefix: '', hero: 'Laravel로 애플리케이션을 만들고 더 큰 규모로 확장하세요.', content: koreanHomepage},
-  {locale: 'ja', prefix: '/ja', hero: 'Laravelで、大きく育つアプリケーションをつくる。', content: japaneseHomepage},
+  {locale: 'ko', prefix: '', hero: 'Laravel로 애플리케이션을 만들고 더 큰 규모로 확장하세요.', content: {...koreanHomepage, articles: koreanArticles, events: koreanEvents, jobs: koreanJobs}},
+  {locale: 'ja', prefix: '/ja', hero: 'Laravelで、大きく育つアプリケーションをつくる。', content: {...japaneseHomepage, articles: japaneseArticles, events: japaneseEvents, jobs: japaneseJobs}},
 ]) {
   test(`${locale} home links to localized products and official service pages`, async ({page}) => {
     await page.goto(`${prefix}/`);
@@ -48,6 +54,16 @@ for (const {locale, prefix, hero, content} of [
       await expect(row.locator('time')).toHaveAttribute('datetime', event.date);
       await expect(row).toContainText(event.location);
       await expect(row).toContainText(event.format);
+    }
+    for (const width of [390, 640, 767, 960, 1280]) {
+      await page.setViewportSize({width, height: 844});
+      for (const [index, job] of content.jobs.entries()) {
+        if (!job.region) continue;
+        const region = home.locator('.lh-jobs li').nth(index).locator('.lh-job-region');
+        await expect(region).toBeVisible();
+        await expect(region).toHaveText(job.region);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   });
 

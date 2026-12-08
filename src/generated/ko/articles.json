@@ -1,0 +1,23 @@
+[
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.883",
+    "publishedAt": "2026-12-02T18:08:00+00:00",
+    "title": "Laravel Go 소개",
+    "url": "https://laravel.com/blog/introducing-laravel-for-go"
+  },
+  {
+    "author": "Aaron Francis",
+    "id": "https://laravel.com/laravel-blog.post.875",
+    "publishedAt": "2026-12-01T18:46:00+00:00",
+    "title": "Laravel Rust가 출시되었으며, 이제 Laravel Cloud에서 여러분의 프레임워크를 실행할 수 있습니다",
+    "url": "https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.873",
+    "publishedAt": "2026-12-01T18:35:00+00:00",
+    "title": "Laravel 커뮤니티에 보내는 편지",
+    "url": "https://laravel.com/blog/a-letter-to-the-laravel-community"
+  }
+]
