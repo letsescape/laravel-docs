@@ -1,0 +1,911 @@
+<!-- # Routing -->
+# Routing
+
+- [Basic routing](#basic-routing)
+    - [The default route files](#the-default-route-files)
+    - [Available router methods](#available-router-methods)
+    - [CSRF protection](#csrf-protection)
+    - [Redirect routes](#redirect-routes)
+    - [View and Inertia routes](#view-and-inertia-routes)
+    - [Listing your routes](#listing-your-routes)
+- [Route parameters](#route-parameters)
+    - [Optional parameters](#optional-parameters)
+    - [Wildcard parameters](#wildcard-parameters)
+    - [Restricting parameter values](#restricting-parameter-values)
+    - [Models in route parameters](#models-in-route-parameters)
+    - [How routes are matched](#how-routes-are-matched)
+- [Named routes](#named-routes)
+- [Route groups](#route-groups)
+    - [Prefixes](#prefixes)
+    - [Middleware](#middleware)
+    - [Route name prefixes](#route-name-prefixes)
+    - [Head metadata](#head-metadata)
+    - [Domain routing](#domain-routing)
+- [Resource routes](#resource-routes)
+    - [Nested resources](#nested-resources)
+    - [Singleton resources](#singleton-resources)
+    - [Middleware on some actions](#resource-middleware)
+- [Fallback routes](#fallback-routes)
+- [Form method spoofing](#form-method-spoofing)
+- [Accessing the current route](#accessing-the-current-route)
+- [Request limits](#request-limits)
+- [Timeouts](#timeouts)
+- [CORS](#cors)
+- [The health route](#the-health-route)
+
+<a name="basic-routing"></a>
+<!-- ## Basic routing -->
+## Basic routing
+
+<!-- When someone visits a page in your application or submits a form, Laravel looks at the request's method and path, such as `GET /greeting`, and finds the route that matches it. The route tells Laravel which function should answer the request. The most basic route pairs a path with a function literal that returns the response: -->
+사용자가 애플리케이션의 페이지를 열거나 폼을 제출하면 Laravel은 `GET /greeting`처럼 요청의 메서드와 경로를 보고 일치하는 라우트를 찾습니다. 라우트는 요청에 응답할 함수를 지정합니다. 가장 간단한 라우트는 경로와 응답을 반환하는 함수 리터럴을 연결합니다.
+
+```go
+package routes
+
+import (
+	"github.com/laravel/go-framework/config"
+	"github.com/laravel/go-framework/routing"
+	"github.com/laravel/go-framework/web"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/greeting", func(r *web.Request) *web.Response {
+		return web.Text("Hello World")
+	})
+}
+```
+
+<!-- Function literals are handy for a quick page, but as your application grows, a route file full of them gets hard to read, because every page's logic sits in one place. So most routes point at a [handler](handlers.md) instead: a named function in a package under `handlers/`. The route file stays a short list of paths, and each handler holds the code for one page: -->
+간단한 페이지에는 함수 리터럴이 편리합니다. 그러나 애플리케이션이 커지면 모든 페이지의 로직이 하나의 라우트 파일에 모여 읽기 어려워집니다. 그래서 대부분의 라우트는 [handler](handlers.md)를 가리킵니다. 이는 `handlers/` 아래 패키지에 정의한 이름 있는 함수입니다. 라우트 파일에는 짧은 경로 목록만 남고, 각 핸들러가 한 페이지의 코드를 담당합니다.
+
+```go
+import (
+	"github.com/laravel/go-framework/config"
+	"github.com/laravel/go-framework/routing"
+
+	"app/handlers/users"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/users", users.Index)
+	route.Post("/users", users.Store)
+}
+```
+
+<a name="the-default-route-files"></a>
+<!-- ### The default route files -->
+### The default route files
+
+<!-- Your routes live in two functions in the `routes` package, `Web` and `API`. Your application passes both functions to Laravel in `bootstrap/app.go`: -->
+라우트는 `routes` 패키지의 `Web` 함수와 `API` 함수에 정의합니다. 애플리케이션은 `bootstrap/app.go`에서 두 함수를 Laravel에 전달합니다.
+
+```go
+package bootstrap
+
+import (
+	laravel "github.com/laravel/go-framework"
+
+	"app/routes"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Routes: laravel.Routes{
+			Web:    routes.Web,
+			API:    routes.API,
+			Health: "/up",
+		},
+	}
+}
+```
+
+<!-- For most applications, you'll start by defining routes in `routes/web.go`. These are the pages that browsers visit, and they run within the `web` [middleware group](middleware.md#middleware-groups), which gives them encrypted cookies, a [session](session.md), and [CSRF protection](csrf.md). -->
+대부분의 애플리케이션은 `routes/web.go`에 라우트를 정의하는 것부터 시작합니다. 브라우저가 방문하는 이 페이지들은 `web` [middleware group](middleware.md#middleware-groups)에서 실행되며 암호화된 쿠키, [session](session.md), [CSRF protection](csrf.md)를 사용합니다.
+
+<!-- If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. These routes are stateless, and they run within the `api` middleware group, which is empty by default. Laravel adds `/api` to the start of every path in `routes/api.go`, so a `route.Get("/version", ...)` in that file answers at `/api/version`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options. -->
+다른 애플리케이션이나 스크립트, 서비스에서 호출할 API 라우트는 `routes/api.go`에 정의합니다. 이 라우트들은 상태를 유지하지 않으며 기본적으로 비어 있는 `api` 미들웨어 그룹에서 실행됩니다. Laravel은 `routes/api.go`에 정의된 모든 경로 앞에 `/api`를 붙입니다. 따라서 이 파일에 정의한 `route.Get("/version", ...)`은 `/api/version`에서 응답합니다. 이 라우트들의 [errors](errors.md) 응답은 항상 JSON 형식입니다. 애플리케이션에 API가 없다면 옵션에서 `API`를 생략하세요.
+
+<!-- You may put your API under another prefix, such as one with a version number. Set `APIPrefix` beside your route functions in `bootstrap/app.go`: -->
+버전 번호를 포함하는 등 다른 접두사 아래에 API를 둘 수도 있습니다. `bootstrap/app.go`에서 라우트 함수와 함께 `APIPrefix`를 설정하세요.
+
+```go
+Routes: laravel.Routes{
+	Web:       routes.Web,
+	API:       routes.API,
+	APIPrefix: "/api/v1",
+},
+```
+
+<!-- By default, the [CORS](#cors) middleware only answers other origins on paths under `/api`. If your prefix starts somewhere else, such as `/v1`, add its paths to the CORS middleware's `Paths` too. -->
+기본적으로 [CORS](#cors) 미들웨어가 다른 출처의 요청에 응답하는 경로는 `/api` 아래뿐입니다. 접두사가 `/v1`처럼 다른 경로에서 시작하면 그 경로를 CORS 미들웨어의 `Paths`에도 추가하세요.
+
+<!-- Each route function receives your application's [configuration](configuration.md), so you may register some routes only in some environments. For example, a page that previews your emails is useful while you work on them, but it shouldn't exist in production: -->
+각 라우트 함수는 애플리케이션의 [configuration](configuration.md)을 전달받으므로 특정 환경에서만 라우트를 등록할 수 있습니다. 예를 들어 이메일 미리보기 페이지는 이메일을 개발하는 동안에는 유용하지만 운영 환경에는 없어야 합니다.
+
+```go
+// routes/web.go
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/", welcome.Show)
+
+	if cfg.App.Env == config.Local {
+		route.Get("/previews/welcome-email", previews.WelcomeEmail)
+	}
+}
+```
+
+<a name="available-router-methods"></a>
+<!-- ### Available router methods -->
+### Available router methods
+
+<!-- The router has a method for each HTTP method: -->
+라우터는 HTTP 메서드별로 메서드를 제공합니다.
+
+```go
+route.Get(uri, handler)
+route.Post(uri, handler)
+route.Put(uri, handler)
+route.Patch(uri, handler)
+route.Delete(uri, handler)
+route.Options(uri, handler)
+```
+
+<!-- A `Get` route also answers `HEAD` requests. To answer several methods, use `Match`. To answer every method, use `Any`: -->
+`Get` 라우트는 `HEAD` 요청에도 응답합니다. 여러 메서드를 지정하려면 `Match`를, 모든 메서드에 응답하려면 `Any`를 사용하세요.
+
+```go
+import "net/http"
+
+route.Match([]string{http.MethodGet, http.MethodPost}, "/search", search.Show)
+
+route.Any("/webhook", webhooks.Receive)
+```
+
+<!-- When a path has routes but none of them answers the request's method, Laravel responds with a `405 Method Not Allowed`. -->
+경로에 라우트가 있지만 요청의 메서드에 응답하는 라우트가 없으면 Laravel은 `405 Method Not Allowed`를 반환합니다.
+
+<!-- Some libraries give you a standard `http.Handler`, such as a metrics endpoint, rather than a Laravel handler. To learn how to mount one with `route.Handle`, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
+일부 라이브러리는 메트릭 엔드포인트 등에 Laravel 핸들러 대신 표준 `http.Handler`를 제공합니다. `route.Handle`로 등록하는 방법은 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers) 항목을 참고하세요.
+
+<a name="csrf-protection"></a>
+<!-- ### CSRF protection -->
+### CSRF protection
+
+<!-- Every HTML form that posts to a route in `routes/web.go` needs a CSRF token field. Laravel uses the token to tell a request from your own pages apart from one that another site forged. In a [view](views.md), `csrfField` writes the hidden field for you: -->
+`routes/web.go`의 라우트로 POST 요청을 보내는 모든 HTML 폼에는 CSRF 토큰 필드가 필요합니다. Laravel은 이 토큰으로 자체 페이지에서 보낸 요청과 다른 사이트가 위조한 요청을 구분합니다. [view](views.md)에서는 `csrfField`가 숨겨진 필드를 작성해 줍니다.
+
+```html
+<form method="POST" action="/profile">
+    {{csrfField}}
+
+    ...
+</form>
+```
+
+<!-- To learn more about how Laravel checks the token, and how to send it from JavaScript or skip it for webhooks, check out the [CSRF protection guide](csrf.md). -->
+Laravel의 토큰 검사 방식, JavaScript에서 토큰을 보내는 방법, 웹훅에서 검사를 생략하는 방법은 [CSRF protection guide](csrf.md)를 참고하세요.
+
+<a name="redirect-routes"></a>
+<!-- ### Redirect routes -->
+### Redirect routes
+
+<!-- A route that only redirects to another URI doesn't need a handler. Use `Redirect` for a `302`, or `PermanentRedirect` for a `301`: -->
+다른 URI로 리디렉션만 하는 라우트에는 핸들러가 필요 없습니다. `302` 응답에는 `Redirect`를, `301` 응답에는 `PermanentRedirect`를 사용하세요.
+
+```go
+route.Redirect("/here", "/there")
+
+route.PermanentRedirect("/docs", "https://docs.example.com")
+```
+
+<!-- Redirects are especially handy when you rename part of your site. For example, say your blog's posts moved from `/posts` to `/articles`. Visitors and search engines still have the old links, so redirect them to the new ones. The destination may use the route's parameters, including a [wildcard](#wildcard-parameters): -->
+리디렉션은 사이트 일부의 이름을 바꿀 때 특히 유용합니다. 예를 들어 블로그 게시물 경로가 `/posts`에서 `/articles`로 바뀌었다고 가정해 보세요. 방문자와 검색 엔진은 여전히 이전 링크를 사용하므로 새 경로로 리디렉션합니다. 목적지에서는 [wildcard](#wildcard-parameters)를 포함해 라우트의 매개변수를 사용할 수 있습니다.
+
+```go
+route.PermanentRedirect("/posts/{post}", "/articles/{post}")
+
+route.PermanentRedirect("/blog/{slug...}", "https://blog.example.com/{slug...}")
+```
+
+<!-- The second redirect moves a whole section of your site to another domain. The wildcard `{slug...}` holds the rest of the path, slashes included, so `/blog/2026/hello-world` redirects to `https://blog.example.com/2026/hello-world`. -->
+두 번째 리디렉션은 사이트의 한 영역 전체를 다른 도메인으로 옮깁니다. 와일드카드 `{slug...}`은 슬래시를 포함한 나머지 경로를 담으므로 `/blog/2026/hello-world`은 `https://blog.example.com/2026/hello-world`로 리디렉션됩니다.
+
+<a name="view-and-inertia-routes"></a>
+<!-- ### View and Inertia routes -->
+### View and Inertia routes
+
+<!-- Some pages have no logic behind them, such as an about page or a pricing page whose content lives entirely in its template. A handler that only renders the page would be a function with nothing in it, so the route may render a [view](views.md) or an [Inertia page component](inertia.md) itself. Use `View` with the view's name and its data, or `Inertia` with the name of the page component: -->
+소개 페이지나 템플릿에 모든 내용이 들어 있는 요금 안내 페이지처럼 별도 로직이 없는 페이지도 있습니다. 페이지를 렌더링하기만 하는 핸들러는 실질적으로 할 일이 없으므로 라우트가 직접 [view](views.md)나 [Inertia page component](inertia.md)를 렌더링할 수 있습니다. `View`에는 뷰 이름과 데이터를, `Inertia`에는 페이지 컴포넌트 이름을 전달하세요.
+
+```go
+route.View("/about", "about", nil)
+
+route.Inertia("/pricing", "Pricing")
+```
+
+<!-- The view receives the data you pass, here `nil`, along with the data [shared with every view](views.md#sharing-data-with-all-views). The page component receives only your [shared props](inertia.md#shared-data). When a page needs data from the database or the request, write a handler. -->
+뷰는 [shared with every view](views.md#sharing-data-with-all-views) 데이터와 함께 호출 시 전달한 데이터(여기서는 `nil`)를 받습니다. 페이지 컴포넌트는 [shared props](inertia.md#shared-data)만 받습니다. 데이터베이스나 요청에서 데이터를 가져와야 하는 페이지는 핸들러를 작성하세요.
+
+<a name="listing-your-routes"></a>
+<!-- ### Listing your routes -->
+### Listing your routes
+
+<!-- The `route:list` command gives you an overview of every route your application defines. Each route in the list shows its method, URI, handler, and [name](#named-routes): -->
+`route:list` 명령은 애플리케이션의 모든 라우트를 보여 줍니다. 목록에서 각 라우트의 메서드, URI, 핸들러, [name](#named-routes)을 확인할 수 있습니다.
+
+```shell
+go run . route:list
+```
+
+<!-- You may also narrow the list. `--path` keeps the routes whose URI contains some text, `--name` and `--handler` keep the routes whose name or handler contains it, and `--method` keeps the routes that answer a method. `--middleware` lists the middleware each route runs under its handler, and `--json` prints the routes as JSON for scripts and other tools: -->
+목록을 좁힐 수도 있습니다. `--path`는 URI에 지정한 텍스트가 있는 라우트만 표시하고 `--name`과 `--handler`는 이름 또는 핸들러에 해당 텍스트가 있는 라우트만 표시합니다. `--method`는 지정한 메서드에 응답하는 라우트만 표시합니다. `--middleware`는 각 핸들러 아래에 해당 라우트의 미들웨어를 나열합니다. `--json`은 스크립트나 다른 도구에서 사용할 수 있도록 JSON으로 출력합니다.
+
+```shell
+go run . route:list --path=api
+
+go run . route:list --name=users --method=POST
+
+go run . route:list --handler=photos --middleware
+```
+
+<a name="checking-your-routes"></a>
+<!-- Laravel checks your routes when your application starts. If two routes answer the same requests, two routes share a name, or a path doesn't parse, your application refuses to start. Laravel lists every problem and names the file and line that registered each route: -->
+Laravel은 애플리케이션 시작 시 라우트를 검사합니다. 같은 요청에 두 라우트가 응답하거나 이름이 중복되거나 경로를 파싱할 수 없으면 애플리케이션은 시작하지 않습니다. Laravel은 발견한 모든 문제와 각 라우트를 등록한 파일 및 줄 번호를 표시합니다.
+
+```text
+routing: 2 of the routes can't be registered:
+routes/web.go:14: GET /users/{id}: pattern "GET /users/{id}" conflicts with pattern "GET /users/{user}": GET /users/{id} matches the same requests as GET /users/{user}
+routes/web.go:21: GET /people: the name "users.index" already belongs to GET /users
+```
+
+<!-- Your tests build the application too, so a mistake in your routes fails your tests before it reaches production. -->
+테스트도 애플리케이션을 구성하므로 잘못된 라우트는 운영 환경에 배포되기 전에 테스트에서 실패합니다.
+
+<a name="route-parameters"></a>
+<!-- ## Route parameters -->
+## Route parameters
+
+<!-- Sometimes you need to capture a segment of the path, such as a user's ID. Name the segment in braces, and read the parameter in the handler with `r.PathValue`: -->
+사용자 ID처럼 경로의 한 구간을 추출하려면 중괄호 안에 구간의 이름을 적고 핸들러에서 `r.PathValue`로 매개변수를 읽으세요.
+
+```go
+import "github.com/laravel/go-framework/web"
+
+route.Get("/users/{user}", func(r *web.Request) *web.Response {
+	return web.Text("User " + r.PathValue("user"))
+})
+```
+
+<!-- A route may have as many parameters as it needs: -->
+하나의 라우트에 필요한 만큼 매개변수를 정의할 수 있습니다.
+
+```go
+route.Get("/posts/{post}/comments/{comment}", comments.Show)
+```
+
+<!-- Each parameter fills a whole segment, so `/users/user-{id}` isn't a valid path. -->
+매개변수 하나는 구간 전체를 차지하므로 `/users/user-{id}`은 유효한 경로가 아닙니다.
+
+<!-- `PathValue` returns a string. When you need the parameter as a number, call `r.PathInt` instead. If the segment isn't an integer, such as `/users/taylor`, `PathInt` returns an error that responds with a `404` when you pass it to `web.Fail`: -->
+`PathValue`는 문자열을 반환합니다. 매개변수를 숫자로 사용하려면 `r.PathInt`를 호출하세요. `/users/taylor`처럼 구간의 값이 정수가 아니면 `PathInt`가 오류를 반환합니다. 그 오류를 `web.Fail`에 전달하면 `404`로 응답합니다.
+
+```go
+func Show(r *web.Request) *web.Response {
+	id, err := r.PathInt("user")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	// ...
+}
+```
+
+<a name="optional-parameters"></a>
+<!-- ### Optional parameters -->
+### Optional parameters
+
+<!-- Add `?` to a parameter's name to make its segment optional. Only the last parameters of a path may be optional: -->
+매개변수 이름에 `?`를 붙이면 해당 구간을 생략할 수 있습니다. 경로 끝에 있는 매개변수만 생략할 수 있습니다.
+
+```go
+route.Get("/posts/{year?}/{month?}", posts.Archive)
+```
+
+<!-- This route answers `/posts`, `/posts/2026`, and `/posts/2026/11`. When the request leaves a parameter out, `PathValue` returns `""`, so your handler decides what a missing parameter means: -->
+이 라우트는 `/posts`, `/posts/2026`, `/posts/2026/11`에 응답합니다. 요청에서 매개변수를 생략하면 `PathValue`가 `""`를 반환하므로 누락된 값의 의미는 핸들러에서 정합니다.
+
+```go
+func Archive(r *web.Request) *web.Response {
+	year := r.PathValue("year")
+	if year == "" {
+		// List the posts from every year...
+	}
+
+	// ...
+}
+```
+
+<a name="wildcard-parameters"></a>
+<!-- ### Wildcard parameters -->
+### Wildcard parameters
+
+<!-- A wildcard parameter, written with `...` after its name, captures the rest of the path, slashes included. The wildcard must be the path's last segment: -->
+이름 뒤에 `...`을 붙인 와일드카드 매개변수는 슬래시를 포함해 경로의 나머지 부분을 담습니다. 와일드카드는 경로의 마지막 구간에 두어야 합니다.
+
+```go
+route.Get("/files/{path...}", files.Show)
+```
+
+<!-- A request for `/files/reports/2026/summary.pdf` reaches this route, and `r.PathValue("path")` returns `reports/2026/summary.pdf`. -->
+`/files/reports/2026/summary.pdf` 요청은 이 라우트에 도달하고 `r.PathValue("path")`는 `reports/2026/summary.pdf`를 반환합니다.
+
+> [!WARNING]
+> 와일드카드 값에는 상위 디렉터리로 이동하는 `..`가 포함될 수 있습니다. 와일드카드가 지정하는 파일을 열 때는 기준 디렉터리 바깥의 경로를 거부하는 `os.OpenInRoot`를 사용하세요.
+
+<a name="restricting-parameter-values"></a>
+<!-- ### Restricting parameter values -->
+### Restricting parameter values
+
+<!-- A parameter matches any text in its segment, but many routes only make sense for some values. For example, a user's ID is a number, so `/users/taylor` should be a `404` rather than reach your handler. Chain `Where` onto the route with the parameter's name and a constraint from the `routing` package: -->
+매개변수는 구간 내 모든 텍스트와 일치하지만 특정 값만 받아야 하는 라우트도 많습니다. 예를 들어 사용자 ID가 숫자라면 `/users/taylor`은 핸들러까지 전달하지 말고 `404`를 반환해야 합니다. 라우트에 `Where`를 체이닝하고 매개변수 이름과 `routing` 패키지의 제약 조건을 전달하세요.
+
+```go
+import "github.com/laravel/go-framework/routing"
+
+route.Get("/users/{user}", users.Show).Where("user", routing.Number)
+```
+
+<!-- A request whose parameter doesn't fit gets a `404`, before the route's middleware and handler run. An optional parameter that the request leaves out isn't checked. These are the constraints the `routing` package provides: -->
+매개변수가 조건에 맞지 않으면 라우트 미들웨어와 핸들러를 실행하기 전에 `404`를 반환합니다. 요청에서 생략한 선택적 매개변수는 검사하지 않습니다. `routing` 패키지가 제공하는 제약 조건은 다음과 같습니다.
+
+<!-- | Constraint | Accepts | | --- | --- | | `routing.Number` | Digits, such as `42` | | `routing.Alpha` | Letters, such as `taylor` | | `routing.AlphaNumeric` | Letters and digits, such as `abc123` | | `routing.UUID` | A UUID, such as `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` | | `routing.ULID` | A ULID, such as `01ARZ3NDEKTSV4RRFFQ69G5FAV` | | `routing.In(values...)` | Only the values you list | | `routing.Matches(pattern)` | Text that the regular expression matches as a whole | -->
+| 제약 조건 | 허용하는 값 |
+| --- | --- |
+| `routing.Number` | `42` 같은 숫자 |
+| `routing.Alpha` | `taylor` 같은 영문자 |
+| `routing.AlphaNumeric` | `abc123` 같은 영문자와 숫자 |
+| `routing.UUID` | `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` 같은 UUID |
+| `routing.ULID` | `01ARZ3NDEKTSV4RRFFQ69G5FAV` 같은 ULID |
+| `routing.In(values...)` | 나열한 값만 허용 |
+| `routing.Matches(pattern)` | 문자열 전체가 정규 표현식과 일치하는 값 |
+
+<!-- For example, a store may sell only movies, songs, and paintings, and its posts may have slugs of lowercase letters, digits, and dashes: -->
+예를 들어 상점에서 영화, 노래, 그림만 판매하고 게시물의 슬러그에는 소문자, 숫자, 하이픈만 허용할 수 있습니다.
+
+```go
+route.Get("/categories/{category}", categories.Show).
+	Where("category", routing.In("movies", "songs", "paintings"))
+
+route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+`))
+```
+
+<!-- With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own. -->
+이 라우트에서 `/categories/songs`는 상점의 노래 목록을 열고 `/categories/podcasts`는 `404`를 반환합니다. 제약 조건의 타입은 `func(string) bool`이므로 직접 작성한 함수도 전달할 수 있습니다.
+
+<!-- If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
+관리자 라우트마다 쓰는 `id`처럼 여러 라우트가 같은 매개변수를 사용한다면 라우터에 `Where`를 호출하세요. 반환된 라우터에 등록한 라우트에는 그 매개변수의 제약 조건이 적용됩니다. 해당 매개변수가 없는 라우트에는 영향을 주지 않습니다. 같은 매개변수에 라우트 자체의 `Where`가 있으면 라우터의 제약 조건을 대체합니다.
+
+```go
+admin := route.Prefix("/admin").Where("id", routing.Number)
+
+admin.Get("/users/{id}", adminusers.Show)
+admin.Get("/teams/{id}", adminteams.Show)
+```
+
+<!-- `Where` restricts a [domain](#domain-routing) parameter too, such as the `{account}` in `{account}.example.com`. If a route restricts a parameter it doesn't have, such as after you rename `{user}` to `{member}`, your application refuses to start and names the route. -->
+`Where`는 `{account}.example.com`의 `{account}`처럼 [domain](#domain-routing)의 매개변수에도 제약 조건을 적용합니다. `{user}`를 `{member}`로 바꾼 뒤 예전 이름을 제약 조건에 남겨 두는 경우처럼 라우트에 없는 매개변수를 제한하면 애플리케이션은 시작하지 않고 해당 라우트 이름을 알려 줍니다.
+
+<a name="models-in-route-parameters"></a>
+<!-- ### Models in route parameters -->
+### Models in route parameters
+
+<!-- When a parameter holds a [model](models.md)'s ID, such as the post's ID in `/posts/{post}`, call `model.FromRoute` in your handler to find the model. If no post has that ID, or the value isn't an ID at all, `FromRoute` returns an error that responds with a `404`: -->
+`/posts/{post}`에서 게시물 ID처럼 매개변수가 [model](models.md)의 ID를 담고 있으면 핸들러에서 `model.FromRoute`를 호출해 모델을 찾으세요. 해당 ID를 가진 게시물이 없거나 값이 ID가 아니면 `FromRoute`는 `404` 응답으로 이어지는 오류를 반환합니다.
+
+```go
+package posts
+
+import (
+	"github.com/laravel/go-framework/model"
+	"github.com/laravel/go-framework/web"
+
+	"app/models"
+)
+
+func Show(r *web.Request) *web.Response {
+	post, err := model.FromRoute[models.Post](r, "post")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(post)
+}
+```
+
+<!-- To find a model by another column on one route, such as a post's slug, name the column after a colon in the route's path (`/blog/{post:slug}`), and `model.FromRoute` looks up by that column automatically. In a nested route such as `/users/{user}/posts/{post}`, find the post through its user, so one user's post never shows under another user's URL. To learn more, check out the models guide's section on [finding a model from a route](models.md#finding-a-model-from-a-route). -->
+특정 라우트에서 게시물 슬러그 등 다른 열로 모델을 찾으려면 경로에 `/blog/{post:slug}`처럼 콜론 뒤에 열 이름을 적으세요. 그러면 `model.FromRoute`가 그 열로 자동 조회합니다. `/users/{user}/posts/{post}`처럼 중첩된 라우트에서는 한 사용자의 게시물이 다른 사용자의 URL에 노출되지 않도록 해당 사용자를 통해 게시물을 조회하세요. 자세한 내용은 모델 가이드의 [finding a model from a route](models.md#finding-a-model-from-a-route) 항목을 참고하세요.
+
+<a name="how-routes-are-matched"></a>
+<!-- ### How routes are matched -->
+### How routes are matched
+
+<!-- When several routes could match a path, Laravel chooses the most specific route, not the first one you registered. A fixed segment such as `create` is more specific than a parameter such as `{user}`, so `/users/create` reaches the first of these routes in either order: -->
+여러 라우트가 경로와 일치하면 Laravel은 등록 순서와 관계없이 가장 구체적인 라우트를 선택합니다. `create` 같은 고정 구간이 `{user}` 같은 매개변수보다 구체적이므로 등록 순서에 관계없이 `/users/create` 요청은 다음 두 라우트 중 첫 번째 라우트에 도달합니다.
+
+```go
+route.Get("/users/create", users.Create)
+route.Get("/users/{user}", users.Show)
+```
+
+<!-- Sometimes neither route is more specific, such as `/teams/{team}/new` and `/teams/all/{view}`, which both match `/teams/all/new`. Then your application refuses to start, and Laravel names both routes. -->
+`/teams/all/new`와 모두 일치하는 `/teams/{team}/new`와 `/teams/all/{view}`처럼 어느 쪽도 더 구체적이지 않을 수 있습니다. 이 경우 애플리케이션은 시작하지 않고 Laravel이 두 라우트의 이름을 알려 줍니다.
+
+<a name="named-routes"></a>
+<!-- ## Named routes -->
+## Named routes
+
+<!-- A name lets the rest of your application link to a route without repeating its path. To name a route, chain `Name` onto its definition: -->
+라우트에 이름을 붙이면 애플리케이션의 다른 곳에서 경로를 반복하지 않고 링크할 수 있습니다. 정의할 때 `Name`을 체이닝해 이름을 지정하세요.
+
+```go
+route.Get("/users/{user}", users.Show).Name("users.show")
+```
+
+<!-- In a handler or middleware, pass the name and the route's parameters to `urls.Route` to generate the route's URL, or to `web.RedirectRoute` to redirect to it: -->
+핸들러나 미들웨어에서 라우트 이름과 매개변수를 `urls.Route`에 전달하면 URL을 생성합니다. `web.RedirectRoute`에 전달하면 해당 라우트로 리디렉션합니다.
+
+```go
+import (
+	"github.com/laravel/go-framework/urls"
+	"github.com/laravel/go-framework/web"
+)
+
+link, err := urls.Route(r, "users.show", "user", 7) // http://localhost/users/7
+
+return web.RedirectRoute("users.show", "user", 7)
+```
+
+<!-- Because your links name the route rather than its path, you may change the route's path later without touching any code that links to it. To learn more, including adding query strings and creating signed URLs, check out the [URL generation guide](urls.md). -->
+링크가 라우트 이름을 참조하므로 경로를 바꾸더라도 해당 라우트에 링크하는 코드는 수정할 필요가 없습니다. 쿼리 문자열 추가와 서명된 URL 생성 등 자세한 내용은 [URL generation guide](urls.md)를 참고하세요.
+
+<a name="route-groups"></a>
+<!-- ## Route groups -->
+## Route groups
+
+<!-- Routes often share a prefix, middleware, or a domain. For example, every route in an admin area may start with `/admin` and need a signed-in user. Rather than repeat those settings on each route, ask the router for another router that has them. `Prefix`, `Name`, `Middleware`, and `Domain` each return a new router that registers routes into the same application, so you may keep a group of routes in a variable. Here, [`auth.Authenticate`](authentication.md#protecting-routes) sends visitors who haven't signed in to the login page: -->
+여러 라우트가 접두사나 미들웨어, 도메인을 공유하는 경우가 많습니다. 예를 들어 모든 관리자 라우트는 `/admin`으로 시작하고 로그인이 필요할 수 있습니다. 각 라우트에서 이 설정을 반복하는 대신 같은 설정을 적용한 라우터를 얻으세요. `Prefix`, `Name`, `Middleware`, `Domain`은 각각 같은 애플리케이션에 라우트를 등록하는 새 라우터를 반환하므로 이를 변수에 담아 그룹을 관리할 수 있습니다. 여기서 [`auth.Authenticate`](authentication.md#protecting-routes)는 로그인하지 않은 방문자를 로그인 페이지로 보냅니다.
+
+```go
+import "github.com/laravel/go-framework/auth"
+
+admin := route.Prefix("/admin").Middleware(auth.Authenticate{})
+
+admin.Get("/", dashboard.Show)
+admin.Get("/users", adminusers.Index)
+```
+
+<!-- The original router doesn't change, so the routes you register on `route` afterward have neither the prefix nor the middleware. -->
+기존 라우터는 바뀌지 않으므로 이후 `route`에 등록하는 라우트에는 그룹의 접두사와 미들웨어가 적용되지 않습니다.
+
+<!-- If you'd like the group's routes indented under their settings, call `Group` with a function that receives the new router. This example registers the same routes as the previous example: -->
+그룹의 설정 아래에 라우트를 들여쓰기해 모아 두려면 새 라우터를 받는 함수를 `Group`에 전달하세요. 다음 예제는 앞의 예제와 같은 라우트를 등록합니다.
+
+```go
+route.Prefix("/admin").Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+	route.Get("/", dashboard.Show)
+	route.Get("/users", adminusers.Index)
+})
+```
+
+<!-- You may also place a group inside another group. The inner group's prefix is added after the outer group's, and the inner group's routes run the middleware from both groups. -->
+그룹 안에 다른 그룹을 중첩할 수도 있습니다. 안쪽 그룹의 접두사는 바깥쪽 그룹의 접두사 다음에 붙고, 안쪽 그룹의 라우트에서는 두 그룹의 미들웨어가 모두 실행됩니다.
+
+<a name="prefixes"></a>
+<!-- ### Prefixes -->
+### Prefixes
+
+<!-- The `Prefix` method adds a path to the start of every route in the group. For example, you may want every admin route to start with `/admin`: -->
+`Prefix` 메서드는 그룹 내 모든 라우트의 경로 앞에 지정한 경로를 붙입니다. 예를 들어 모든 관리자 라우트가 `/admin`으로 시작하도록 지정할 수 있습니다.
+
+```go
+admin := route.Prefix("/admin")
+
+admin.Get("/users", adminusers.Index) // Answers /admin/users.
+```
+
+<a name="middleware"></a>
+<!-- ### Middleware -->
+### Middleware
+
+<!-- To run [middleware](middleware.md) on every route in a group, call `Middleware`. Laravel runs the middleware in the order you list them. Here, `billing.Subscribed{}` is a [middleware of your own](middleware.md#defining-middleware) that checks the user's subscription, so it runs after `auth.Authenticate` has found the user: -->
+그룹 내 모든 라우트에서 [middleware](middleware.md)를 실행하려면 `Middleware`를 호출하세요. Laravel은 나열한 순서대로 미들웨어를 실행합니다. 다음 예제에서 `billing.Subscribed{}`는 사용자의 구독 상태를 확인하는 [middleware of your own](middleware.md#defining-middleware)이므로 `auth.Authenticate`가 사용자를 확인한 뒤에 실행됩니다.
+
+```go
+account := route.Middleware(auth.Authenticate{}, billing.Subscribed{})
+
+account.Get("/invoices", invoices.Index)
+```
+
+<!-- Sometimes a few routes shouldn't run one of their group's middleware. `Without` returns a router whose routes skip that middleware, including middleware from the `web` and `api` groups. You'll most often need `Without` to leave a webhook out of [CSRF protection](csrf.md#excluding-uris-from-protection): -->
+그룹의 일부 라우트에서 특정 미들웨어를 제외할 때는 `Without`을 사용하세요. 반환된 라우터에 등록한 라우트는 지정한 미들웨어를 건너뜁니다. 여기에는 `web` 및 `api` 그룹에서 제공하는 미들웨어도 포함됩니다. 보통 웹훅을 [CSRF protection](csrf.md#excluding-uris-from-protection)에서 제외할 때 `Without`을 사용합니다.
+
+```go
+import "github.com/laravel/go-framework/middleware"
+
+route.Without(middleware.ValidateCSRFToken{}).Post("/webhooks/stripe", webhooks.Stripe)
+```
+
+<!-- To learn more, check out the middleware guide's section on [excluding middleware](middleware.md#excluding-middleware). -->
+자세한 내용은 미들웨어 가이드의 [excluding middleware](middleware.md#excluding-middleware) 항목을 참고하세요.
+
+<a name="route-name-prefixes"></a>
+<!-- ### Route name prefixes -->
+### Route name prefixes
+
+<!-- An admin area often has routes that mirror your public ones, such as a list of users in each, and their names would collide. The `Name` method adds a prefix to the name of every route in the group. Laravel adds the prefix exactly as you write it, so end the prefix with a `.`: -->
+관리자 영역과 공개 영역이 각각 사용자 목록을 제공하는 경우처럼 두 영역의 라우트 구조가 같으면 이름이 충돌할 수 있습니다. `Name` 메서드는 그룹 내 모든 라우트 이름에 접두사를 붙입니다. Laravel은 입력한 접두사를 그대로 붙이므로 끝에 `.`을 넣으세요.
+
+```go
+admin := route.Prefix("/admin").Name("admin.")
+
+admin.Get("/users", adminusers.Index).Name("users.index") // Named admin.users.index.
+```
+
+<a name="head-metadata"></a>
+<!-- ### Head metadata -->
+### Head metadata
+
+<!-- `WithHead` gives a route or a group its [head metadata](head.md#metadata-for-routes), such as a page title or a robots rule. For example, search engines shouldn't index an admin area, and its dashboard needs a title: -->
+`WithHead`는 라우트나 그룹에 페이지 제목, 검색 로봇 규칙 등의 [head metadata](head.md#metadata-for-routes)를 지정합니다. 예를 들어 검색 엔진은 관리자 영역을 색인하지 않아야 하고, 관리자 대시보드에는 제목이 필요합니다.
+
+```go
+import "github.com/laravel/go-framework/head"
+
+admin := route.Prefix("/admin").WithHead(head.Head{Robots: "noindex, nofollow"})
+
+admin.Get("/dashboard", dashboard.Show).WithHead(head.Head{Title: "Dashboard"})
+```
+
+<!-- When a route and its group both set the same tag, such as the title, Laravel uses the route's value. -->
+라우트와 그룹이 제목 등 같은 태그를 설정하면 Laravel은 라우트의 값을 사용합니다.
+
+<a name="domain-routing"></a>
+<!-- ### Domain routing -->
+### Domain routing
+
+<!-- Use `Domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, such as each customer's account in a multi-tenant application. Read a domain parameter with `r.PathValue`, as you read a path's: -->
+그룹을 특정 호스트로 제한하려면 `Domain`을 사용하세요. 멀티테넌트 애플리케이션에서 고객별 계정을 구분하는 경우처럼 도메인은 호스트의 일부를 매개변수로 받을 수 있습니다. 경로 매개변수와 마찬가지로 `r.PathValue`로 도메인 매개변수를 읽으세요.
+
+```go
+import (
+	"github.com/laravel/go-framework/routing"
+	"github.com/laravel/go-framework/web"
+)
+
+route.Domain("{account}.example.com").Group(func(route *routing.Router) {
+	route.Get("/users/{user}", func(r *web.Request) *web.Response {
+		account, user := r.PathValue("account"), r.PathValue("user")
+
+		// ...
+	})
+})
+```
+
+<!-- A domain parameter matches one part of the host, so `{account}.example.com` matches `acme.example.com` but not `eu.acme.example.com`. Routes without a domain answer on every host. -->
+도메인 매개변수 하나는 호스트의 한 부분과 일치하므로 `{account}.example.com`은 `acme.example.com`과 일치하지만 `eu.acme.example.com`와는 일치하지 않습니다. 도메인을 지정하지 않은 라우트는 모든 호스트에서 응답합니다.
+
+> [!WARNING]
+> 운영 환경에서 Laravel은 `APP_URL`의 호스트와 그 하위 도메인에 대한 요청에만 응답합니다. `APP_URL`이 `https://example.com`인데 도메인 라우트가 `example.org` 같은 다른 호스트를 사용한다면 해당 호스트를 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요. 추가하지 않으면 Laravel은 `400`으로 요청을 거부합니다.
+
+<a name="resource-routes"></a>
+<!-- ## Resource routes -->
+## Resource routes
+
+<!-- Most applications have models that need the same set of create, read, update, and delete (CRUD) routes. A photo gallery, for example, needs a page that lists your photos, a form to upload a new one, a page that shows a single photo, and routes to edit and delete it. Registering those seven routes for every model gets repetitive, so Laravel can register them all at once. Pass `Resource` the resource's name and the [handlers](handlers.md) for its actions: -->
+대부분의 애플리케이션에는 같은 생성·조회·수정·삭제(CRUD) 라우트가 필요한 모델들이 있습니다. 예를 들어 사진 갤러리에는 사진 목록 페이지, 새 사진 업로드 폼, 사진 한 장을 보여 주는 페이지, 수정 및 삭제 라우트가 필요합니다. 각 모델마다 일곱 라우트를 반복해서 등록할 필요 없이 Laravel이 한 번에 등록할 수 있습니다. `Resource`에 리소스 이름과 각 동작의 [handlers](handlers.md)를 전달하세요.
+
+```go
+import (
+	"github.com/laravel/go-framework/routing"
+
+	"app/handlers/photos"
+)
+
+route.Resource("photos", routing.Resource{
+	Index:   photos.Index,
+	Create:  photos.Create,
+	Store:   photos.Store,
+	Show:    photos.Show,
+	Edit:    photos.Edit,
+	Update:  photos.Update,
+	Destroy: photos.Destroy,
+})
+```
+
+<!-- Each field you set gets its action's route and name: -->
+설정한 각 필드에 해당 동작의 라우트와 이름이 지정됩니다.
+
+<!-- | Field | Method | URI | Route name | | --- | --- | --- | --- | | `Index` | `GET` | `/photos` | `photos.index` | | `Create` | `GET` | `/photos/create` | `photos.create` | | `Store` | `POST` | `/photos` | `photos.store` | | `Show` | `GET` | `/photos/{photo}` | `photos.show` | | `Edit` | `GET` | `/photos/{photo}/edit` | `photos.edit` | | `Update` | `PUT` or `PATCH` | `/photos/{photo}` | `photos.update` | | `Destroy` | `DELETE` | `/photos/{photo}` | `photos.destroy` | -->
+| 필드 | 메서드 | URI | 라우트 이름 |
+| --- | --- | --- | --- |
+| `Index` | `GET` | `/photos` | `photos.index` |
+| `Create` | `GET` | `/photos/create` | `photos.create` |
+| `Store` | `POST` | `/photos` | `photos.store` |
+| `Show` | `GET` | `/photos/{photo}` | `photos.show` |
+| `Edit` | `GET` | `/photos/{photo}/edit` | `photos.edit` |
+| `Update` | `PUT` 또는 `PATCH` | `/photos/{photo}` | `photos.update` |
+| `Destroy` | `DELETE` | `/photos/{photo}` | `photos.destroy` |
+
+<!-- A field that you leave out gets no route. For example, an API that only lists and shows photos sets `Index` and `Show`. -->
+생략한 필드에는 라우트가 생성되지 않습니다. 예를 들어 사진 목록과 상세 정보만 제공하는 API는 `Index`와 `Show`만 설정합니다.
+
+<!-- The parameter is the singular of the resource's name, with dashes written as underscores. So `photos` has `{photo}`, and `blog-posts` has `{blog_post}`, which a handler reads with `r.PathValue("blog_post")`. If you'd like another name, set the `Parameter` field: -->
+매개변수 이름은 리소스 이름을 단수형으로 바꾸고 하이픈을 밑줄로 바꾼 값입니다. 따라서 `photos`에는 `{photo}`, `blog-posts`에는 `{blog_post}`가 사용됩니다. 핸들러는 `r.PathValue("blog_post")`로 값을 읽습니다. 다른 이름을 쓰려면 `Parameter` 필드를 설정하세요.
+
+```go
+route.Resource("categories", routing.Resource{
+	Show:      categories.Show,
+	Parameter: "slug",
+})
+```
+
+<!-- To give a resource a prefix or middleware, register the resource on a [group](#route-groups). -->
+리소스에 접두사나 미들웨어를 적용하려면 해당 리소스를 [group](#route-groups)에 등록하세요.
+
+<a name="nested-resources"></a>
+<!-- ### Nested resources -->
+### Nested resources
+
+<!-- Some resources only make sense inside another one. For example, every comment in a photo gallery is posted on a photo. You'd list the comments on photo 42 at `/photos/42/comments`, and show a single comment at `/photos/42/comments/7`. To nest a resource like this, register it on a group with the parent's path as its prefix and a [name prefix](#route-name-prefixes). The comment handlers then read both the `photo` and `comment` parameters: -->
+다른 리소스 안에서만 의미가 있는 리소스도 있습니다. 예를 들어 사진 갤러리에서 댓글은 항상 특정 사진에 달립니다. 사진 42의 댓글 목록은 `/photos/42/comments`, 댓글 하나는 `/photos/42/comments/7`에 표시할 수 있습니다. 이런 리소스를 중첩하려면 상위 경로를 접두사로 지정하고 [name prefix](#route-name-prefixes)를 설정한 그룹에 등록하세요. 댓글 핸들러는 `photo`와 `comment` 매개변수를 모두 읽을 수 있습니다.
+
+```go
+route.Prefix("/photos/{photo}").Name("photos.").Resource("comments", routing.Resource{
+	Index: comments.Index, // GET /photos/{photo}/comments, named photos.comments.index.
+	Store: comments.Store,
+	Show:  comments.Show, // GET /photos/{photo}/comments/{comment}, named photos.comments.show.
+})
+```
+
+<!-- Once a comment exists, its own ID is often enough to find it, without the photo's ID in front. If you'd like shorter URIs in that case, register the actions on a single comment as a resource of their own. The routes for listing and storing comments stay under the photo, because they need to know which photo the comments belong to: -->
+이미 존재하는 댓글은 앞에 사진 ID가 없어도 댓글 ID만으로 찾을 수 있는 경우가 많습니다. 이때 URI를 짧게 하려면 개별 댓글에 대한 동작을 별도 리소스로 등록하세요. 댓글 목록 조회 및 저장 라우트는 어느 사진에 달린 댓글인지 알아야 하므로 사진 아래에 둡니다.
+
+```go
+route.Prefix("/photos/{photo}").Name("photos.").Resource("comments", routing.Resource{
+	Index: comments.Index, // GET /photos/{photo}/comments
+	Store: comments.Store, // POST /photos/{photo}/comments
+})
+
+route.Resource("comments", routing.Resource{
+	Show:    comments.Show,    // GET /comments/{comment}
+	Update:  comments.Update,  // PUT /comments/{comment}
+	Destroy: comments.Destroy, // DELETE /comments/{comment}
+})
+```
+
+<a name="singleton-resources"></a>
+<!-- ### Singleton resources -->
+### Singleton resources
+
+<!-- Some resources aren't a list of things. Each user has exactly one profile, so there's no need for an ID in its URIs: `/profile` shows the signed-in user's profile, and `/profile/edit` shows the form to change it. To register a resource like this, call `Singleton`. A singleton may have any action except `Index`, because there's only one of it to list: -->
+모든 리소스가 여러 항목의 목록을 이루는 것은 아닙니다. 사용자는 프로필을 하나만 가지므로 URI에 ID를 넣을 필요가 없습니다. `/profile`은 로그인한 사용자의 프로필을, `/profile/edit`은 수정 폼을 보여 줍니다. 이런 리소스는 `Singleton`으로 등록하세요. 나열할 대상이 하나뿐이므로 싱글턴은 `Index`를 제외한 모든 동작을 사용할 수 있습니다.
+
+```go
+route.Singleton("profile", routing.Singleton{
+	Show:   profile.Show,   // GET /profile, named profile.show.
+	Edit:   profile.Edit,   // GET /profile/edit
+	Update: profile.Update, // PUT or PATCH /profile
+})
+```
+
+<!-- A singleton may also belong to another resource. For example, each user has one avatar at `/users/{user}/avatar`: -->
+싱글턴이 다른 리소스에 속할 수도 있습니다. 예를 들어 사용자마다 `/users/{user}/avatar`에 아바타 하나가 있을 수 있습니다.
+
+```go
+route.Prefix("/users/{user}").Name("users.").Singleton("avatar", routing.Singleton{
+	Show:   avatars.Show, // GET /users/{user}/avatar, named users.avatar.show.
+	Update: avatars.Update,
+})
+```
+
+<a name="resource-middleware"></a>
+<!-- ### Middleware on some actions -->
+### Middleware on some actions
+
+<!-- Sometimes only some of a resource's actions need a middleware. Each action is an ordinary route, so you may register some actions through one router and the rest through another. In this example, any signed-in user may list and show photos, but only a user who has [verified their email address](verification.md#requiring-a-verified-email) may store, change, or delete one: -->
+리소스 동작 중 일부에만 미들웨어가 필요한 경우도 있습니다. 각 동작은 일반 라우트이므로 일부 동작은 한 라우터로, 나머지는 다른 라우터로 등록할 수 있습니다. 다음 예제에서 로그인한 사용자는 누구나 사진 목록과 상세 정보를 볼 수 있지만 사진을 저장하거나 수정하거나 삭제하려면 [verified their email address](verification.md#requiring-a-verified-email) 절차를 마쳐야 합니다.
+
+```go
+signedIn := route.Middleware(auth.Authenticate{})
+
+signedIn.Resource("photos", routing.Resource{
+	Index: photos.Index,
+	Show:  photos.Show,
+})
+
+signedIn.Middleware(auth.EnsureEmailIsVerified{}).Resource("photos", routing.Resource{
+	Store:   photos.Store,
+	Update:  photos.Update,
+	Destroy: photos.Destroy,
+})
+```
+
+<!-- Every route keeps its conventional path and name, such as `photos.store`. To keep some actions from running one of the group's middleware, register those actions on a router from `Without`. -->
+각 라우트는 `photos.store`처럼 규칙에 따른 경로와 이름을 유지합니다. 그룹 미들웨어 일부를 특정 동작에서 제외하려면 `Without`이 반환하는 라우터에 해당 동작을 등록하세요.
+
+<a name="fallback-routes"></a>
+<!-- ## Fallback routes -->
+## Fallback routes
+
+<!-- Without a fallback, a request that matches no route gets a `404` page. The `Fallback` method defines a route that handles those requests instead: -->
+폴백이 없으면 일치하는 라우트가 없는 요청에 `404` 페이지를 반환합니다. `Fallback` 메서드로 이러한 요청을 처리할 라우트를 정의할 수 있습니다.
+
+```go
+route.Fallback(pages.NotFound)
+```
+
+<!-- New applications end `routes/web.go` with a fallback that returns `web.Abort(http.StatusNotFound)`. A fallback in `routes/web.go` runs the `web` middleware group like the file's other routes, so unknown pages render as your Inertia [error page](inertia.md#error-pages). A fallback handles only paths under its group's prefix. For example, a fallback registered on `route.Prefix("/v2")` handles unknown paths under `/v2`, and the fallback at the end of `routes/web.go` handles everything else. -->
+새 애플리케이션의 `routes/web.go` 끝에는 `web.Abort(http.StatusNotFound)`를 반환하는 폴백이 있습니다. `routes/web.go`의 폴백은 파일 내 다른 라우트와 같은 `web` 미들웨어 그룹에서 실행되므로 알 수 없는 페이지에는 Inertia [error page](inertia.md#error-pages)가 표시됩니다. 폴백은 자신의 그룹 접두사 아래 경로만 처리합니다. 예를 들어 `route.Prefix("/v2")`에 등록한 폴백은 `/v2` 아래의 알 수 없는 경로를 처리하고, `routes/web.go` 끝의 폴백은 나머지를 처리합니다.
+
+<!-- Before a request reaches your fallback, Laravel serves a matching file from your application's `public` directory, if there is one. For example, a request for `/robots.txt` gets `public/robots.txt`. -->
+요청이 폴백에 도달하기 전에 Laravel은 애플리케이션의 `public` 디렉터리에서 일치하는 파일을 찾아 제공할 수 있습니다. 예를 들어 `/robots.txt` 요청에는 `public/robots.txt` 파일을 반환합니다.
+
+<a name="form-method-spoofing"></a>
+<!-- ## Form method spoofing -->
+## Form method spoofing
+
+<!-- HTML forms can only send `GET` and `POST` requests. To call a `PUT`, `PATCH`, or `DELETE` route from a form, add a hidden `_method` field. Laravel uses the field's value as the request's method. In a view, `methodField` writes the field for you: -->
+HTML 폼은 `GET`과 `POST` 요청만 보낼 수 있습니다. 폼에서 `PUT`, `PATCH` 또는 `DELETE` 라우트를 호출하려면 숨겨진 `_method` 필드를 추가하세요. Laravel은 필드 값을 요청 메서드로 사용합니다. 뷰에서는 `methodField`가 이 필드를 작성해 줍니다.
+
+```html
+<form action="/photos/7" method="POST">
+    {{methodField "DELETE"}}
+    {{csrfField}}
+
+    <button>Delete photo</button>
+</form>
+```
+
+<!-- In a form that uploads files, put the `_method` field before your file inputs, because Laravel only looks for the field at the start of the body. [Inertia](inertia.md) and other JavaScript clients send real `PUT`, `PATCH`, and `DELETE` requests, so they don't need `_method`. -->
+파일을 업로드하는 폼에서는 Laravel이 본문 시작 부분에서만 `_method` 필드를 찾으므로 파일 입력보다 앞에 두세요. [Inertia](inertia.md)와 다른 JavaScript 클라이언트는 실제 `PUT`, `PATCH`, `DELETE` 요청을 보낼 수 있으므로 `_method` 필드가 필요 없습니다.
+
+<a name="accessing-the-current-route"></a>
+<!-- ## Accessing the current route -->
+## Accessing the current route
+
+<!-- Sometimes code other than the handler needs to know which route matched, such as a middleware that only applies to admin pages. `r.Route()` returns the route that matched the request. Its fields hold the route's name, URI, domain, methods, and handler: -->
+관리자 페이지에만 적용하는 미들웨어처럼 핸들러 외부에서도 어떤 라우트가 일치했는지 알아야 할 때가 있습니다. `r.Route()`는 요청과 일치한 라우트를 반환하며, 필드에는 라우트 이름, URI, 도메인, 메서드, 핸들러가 들어 있습니다.
+
+```go
+current := r.Route()
+
+current.Name    // "users.show"
+current.URI     // "/users/{user}"
+current.Handler // "app/handlers/users.Show"
+```
+
+<!-- To check the route's name against one or more patterns, call `r.RouteIs`. A `*` in a pattern stands for any text: -->
+하나 이상의 패턴과 라우트 이름을 비교하려면 `r.RouteIs`를 호출하세요. 패턴에서 `*`는 임의의 텍스트를 뜻합니다.
+
+```go
+if r.RouteIs("admin.*") {
+	// ...
+}
+```
+
+<!-- [Global middleware](middleware.md#global-middleware) runs before routing, so `r.Route()` returns an empty route there. Route middleware and handlers see the route that matched. -->
+[Global middleware](middleware.md#global-middleware)는 라우팅 전에 실행되므로 그 안에서 `r.Route()`를 호출하면 빈 라우트가 반환됩니다. 라우트 미들웨어와 핸들러에서는 일치한 라우트를 확인할 수 있습니다.
+
+<a name="request-limits"></a>
+<!-- ## Request limits -->
+## Request limits
+
+<!-- A server that accepts request bodies of any size lets one client fill its memory or disk. So Laravel limits every request body, and responds with a `413 Content Too Large` when a request goes over a limit: -->
+서버가 요청 본문을 크기 제한 없이 받으면 클라이언트 하나가 메모리나 디스크를 모두 차지할 수 있습니다. Laravel은 모든 요청 본문에 제한을 적용하고 한도를 초과하는 요청에 `413 Content Too Large`를 반환합니다.
+
+<!-- | Limit | Default | What it limits | | --- | --- | --- | | `Body` | 2 MiB | The size of a JSON or form body. | | `Uploads` | 16 MiB | The size of a multipart body, including its files. | | `Fields` | 1000 | The number of fields in a body. | | `Files` | 20 | The number of files in a body. | -->
+| 제한 | 기본값 | 제한 대상 |
+| --- | --- | --- |
+| `Body` | 2 MiB | JSON 또는 폼 본문의 크기 |
+| `Uploads` | 16 MiB | 파일을 포함한 멀티파트 본문의 크기 |
+| `Fields` | 1000 | 본문에 포함된 필드 수 |
+| `Files` | 20 | 본문에 포함된 파일 수 |
+
+<!-- The defaults suit most routes, but some routes need more room, such as a video upload. Call `Limits` on that route to raise its limit, and the rest of your application keeps the defaults: -->
+기본값은 대부분의 라우트에 적합하지만 동영상 업로드 등에는 더 큰 한도가 필요합니다. 해당 라우트에 `Limits`를 호출하면 다른 라우트의 기본값을 유지하면서 한도를 높일 수 있습니다.
+
+```go
+import "github.com/laravel/go-framework/web"
+
+route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
+```
+
+<!-- You may also call `Limits` on a router, such as `route.Prefix("/imports").Limits(...)`, to change the limits of every route in the group. A field that you leave at zero keeps the limit the route already had. To change the default number of fields and files for your whole application, set `SERVER_MAX_INPUT_VARS` and `SERVER_MAX_FILE_UPLOADS` in your `.env` file. -->
+`route.Prefix("/imports").Limits(...)`처럼 라우터에서 `Limits`를 호출해 그룹 내 모든 라우트의 제한을 바꿀 수도 있습니다. 값이 0인 필드는 해당 라우트에 적용된 기존 한도를 유지합니다. 애플리케이션 전체의 필드 수와 파일 수 기본값은 `.env` 파일의 `SERVER_MAX_INPUT_VARS`와 `SERVER_MAX_FILE_UPLOADS`으로 설정하세요.
+
+<a name="timeouts"></a>
+<!-- ## Timeouts -->
+## Timeouts
+
+<!-- A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route. -->
+느린 쿼리를 무기한 기다리는 핸들러는 연결을 계속 점유합니다. 이런 핸들러가 많아지면 다른 방문자가 연결할 자리가 없어집니다. 그래서 각 라우트의 기본 응답 제한 시간은 30초입니다. 더 오래 걸리면 방문자는 `503 Service Unavailable` 응답을 받고 Laravel은 라우트 이름을 포함한 오류를 보고합니다.
+
+<!-- Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
+대용량 보고서를 생성하는 라우트 등에는 시간이 더 필요할 수 있습니다. 라우트나 그룹에서 `Timeout`을 호출해 제한 시간을 바꾸세요. 0으로 설정하면 시간 제한을 없앱니다.
+
+```go
+import "time"
+
+route.Post("/reports", reports.Store).Timeout(2 * time.Minute)
+
+exports := route.Prefix("/exports").Timeout(5 * time.Minute)
+```
+
+<!-- The timeout covers the route's middleware and handler, but not sending the response, so a [streamed response](responses.md#streamed-responses) or a large download may keep going past it. -->
+제한 시간은 라우트 미들웨어와 핸들러에 적용됩니다. 응답 전송에는 적용되지 않으므로 [streamed response](responses.md#streamed-responses)나 대용량 다운로드는 제한 시간이 지난 뒤에도 계속될 수 있습니다.
+
+> [!WARNING]
+> 제한 시간이 되면 Laravel은 방문자에게 응답하고 [request's context](context.md#when-a-request-ends)를 취소합니다. 핸들러 자체를 강제로 중단할 수는 없습니다. 각 쿼리와 HTTP 호출에도 `r`을 전달해 해당 작업도 중단되도록 하세요.
+
+<a name="cors"></a>
+<!-- ## CORS -->
+## CORS
+
+<!-- When JavaScript on another origin calls your application, such as a single-page app on `app.example.com` calling your API, the browser first asks whether you allow it. Laravel's `HandleCORS` middleware answers these cross-origin resource sharing (CORS) requests for you. By default, any origin may call the paths under `/api`, and no other paths. -->
+`app.example.com`에서 실행되는 단일 페이지 앱이 API를 호출하는 경우처럼 다른 출처의 JavaScript가 애플리케이션을 호출할 때 브라우저는 먼저 허용 여부를 확인합니다. Laravel의 `HandleCORS` 미들웨어가 이러한 출처 간 리소스 공유(CORS) 요청에 응답합니다. 기본 설정에서는 모든 출처가 `/api` 아래의 경로만 호출할 수 있습니다.
+
+<!-- To change who may call your application, replace the middleware in the `Middleware` option of `bootstrap/app.go`. This example allows only `https://app.example.com`, lets its requests carry cookies, and lets browsers remember the answer for an hour: -->
+호출을 허용할 출처를 바꾸려면 `bootstrap/app.go`의 `Middleware` 옵션에서 미들웨어를 교체하세요. 다음 예제는 `https://app.example.com`만 허용하며 해당 출처의 요청에 쿠키를 포함하도록 합니다. 브라우저는 응답을 한 시간 동안 기억할 수 있습니다.
+
+```go
+import (
+	"time"
+
+	laravel "github.com/laravel/go-framework"
+	"github.com/laravel/go-framework/config"
+	"github.com/laravel/go-framework/middleware"
+)
+
+Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+	m.Replace(middleware.HandleCORS{
+		Paths:            []string{"api/*"},
+		AllowedOrigins:   []string{"https://app.example.com"},
+		AllowCredentials: true,
+		MaxAge:           time.Hour,
+	})
+},
+```
+
+<!-- These are the settings `HandleCORS` takes: -->
+`HandleCORS`가 받는 설정은 다음과 같습니다.
+
+<!-- | Field | What it allows | When empty | | --- | --- | --- | | `Paths` | The paths that answer other origins, where `*` stands for any text | `api/*` | | `AllowedOrigins` | The origins that may call your application, such as `https://*.example.com` | Every origin | | `AllowedMethods` | The methods other origins may use | Every method | | `AllowedHeaders` | The request headers other origins may send | Every header | | `ExposedHeaders` | The response headers their JavaScript may read | None | | `MaxAge` | How long a browser may remember a preflight's answer | The browser's default | | `AllowCredentials` | Whether requests may carry the visitor's cookies | `false` | -->
+| 필드 | 허용하는 내용 | 비어 있을 때 |
+| --- | --- | --- |
+| `Paths` | 다른 출처의 요청에 응답하는 경로. `*`는 임의의 텍스트를 나타냅니다. | `api/*` |
+| `AllowedOrigins` | `https://*.example.com`처럼 애플리케이션 호출을 허용할 출처 | 모든 출처 |
+| `AllowedMethods` | 다른 출처에서 사용할 수 있는 메서드 | 모든 메서드 |
+| `AllowedHeaders` | 다른 출처에서 보낼 수 있는 요청 헤더 | 모든 헤더 |
+| `ExposedHeaders` | 다른 출처의 JavaScript가 읽을 수 있는 응답 헤더 | 없음 |
+| `MaxAge` | 브라우저가 프리플라이트 응답을 기억하는 시간 | 브라우저 기본값 |
+| `AllowCredentials` | 요청에 방문자의 쿠키를 포함할 수 있는지 여부 | `false` |
+
+<!-- If you set `AllowCredentials`, also list the origins you trust in `AllowedOrigins`. Otherwise, any site may call your application as the signed-in visitor. -->
+`AllowCredentials`를 설정한다면 신뢰하는 출처를 `AllowedOrigins`에도 지정하세요. 지정하지 않으면 어느 사이트든 로그인한 방문자의 권한으로 애플리케이션을 호출할 수 있습니다.
+
+<a name="the-health-route"></a>
+<!-- ## The health route -->
+## The health route
+
+<!-- Load balancers, container platforms, and uptime monitors ask your application whether it's up before they send it traffic. New applications answer them at `/up`, which the `Health` option sets in `bootstrap/app.go`: -->
+로드 밸런서, 컨테이너 플랫폼, 가동 상태 모니터는 트래픽을 보내기 전에 애플리케이션이 실행 중인지 확인합니다. 새 애플리케이션은 `/up`에서 응답합니다. 이 경로는 `bootstrap/app.go`에서 `Health` 옵션으로 설정합니다.
+
+```go
+Routes: laravel.Routes{
+	Web:    routes.Web,
+	Health: "/up",
+},
+```
+
+<!-- The health route answers `GET` requests with a `200` before any middleware runs, so a check needs no session and works on any host. If you'd rather have no health route, leave `Health` empty. -->
+상태 확인 라우트는 미들웨어를 실행하기 전에 `GET` 요청에 `200`으로 응답합니다. 따라서 세션 없이 모든 호스트에서 확인할 수 있습니다. 상태 확인 라우트가 필요 없다면 `Health`를 비워 두세요.

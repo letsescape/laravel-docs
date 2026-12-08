@@ -222,7 +222,7 @@ for (const {lang, prefix, docs} of locales) {
       }
       await tab.click();
       await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/routing/`);
-      await expect(nav.getByRole('combobox').locator('option')).toHaveText(['0.x']);
+      await expect(nav.getByRole('combobox').locator('option')).toHaveText(docsVersionsForFramework(framework));
       await page.goto(prefix + '/php/docs/billing/');
       await nav.getByRole('link', {name, exact: true}).click();
       await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/installation/`);
