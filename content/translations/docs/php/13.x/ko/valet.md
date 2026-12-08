@@ -24,8 +24,12 @@
 <!-- ## Introduction -->
 ## Introduction
 
+<!--
 > [!NOTE]
-> macOS 또는 Windows에서 Laravel 애플리케이션을 더 쉽게 개발하고 싶으신가요? [Laravel Herd](https://herd.laravel.com)를 확인해보세요. Herd는 Valet, PHP, Composer 등을 포함하여 Laravel 개발에 필요한 모든 것을 제공합니다.
+> Looking for an even easier way to develop Laravel applications on macOS or Windows? Check out [Laravel Herd](https://herd.laravel.com). Herd includes everything you need to get started with Laravel development, including Valet, PHP, and Composer.
+-->
+> [!NOTE]
+> macOS나 Windows에서 Laravel 애플리케이션을 개발하는 더 쉬운 방법을 찾고 계신가요? [Laravel Herd](https://herd.laravel.com)를 확인해 보세요. Herd에는 Valet, PHP, Composer 등 Laravel 개발을 시작하는 데 필요한 모든 것이 포함되어 있습니다.
 
 <!-- [Laravel Valet](https://github.com/laravel/valet) is a development environment for macOS minimalists. Laravel Valet configures your Mac to always run [Nginx](https://www.nginx.com/) in the background when your machine starts. Then, using [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq), Valet proxies all requests on the `*.test` domain to point to sites installed on your local machine. -->
 [Laravel Valet](https://github.com/laravel/valet)는 macOS 사용자 중 최소한의 개발 환경을 선호하는 개발자들을 위한 개발 환경입니다. Laravel Valet는 mac을 설정하여 컴퓨터가 시작될 때 항상 [Nginx](https://www.nginx.com/)가 백그라운드에서 실행되도록 구성합니다. 그리고 [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq)를 사용해 `*.test` 도메인에 대한 모든 요청을 로컬 컴퓨터에 설치된 사이트로 프록시합니다.
@@ -72,8 +76,12 @@
 <!-- ## Installation -->
 ## Installation
 
+<!--
 > [!WARNING]
-> Valet는 macOS와 [Homebrew](https://brew.sh/)가 필요합니다. 설치 전 Apache나 Nginx 같은 다른 프로그램이 로컬 머신의 80번 포트를 사용 중이지 않은지 반드시 확인하세요.
+> Valet requires macOS and [Homebrew](https://brew.sh/). Before installation, you should make sure that no other programs such as Apache or Nginx are binding to your local machine's port 80.
+-->
+> [!WARNING]
+> Valet을 사용하려면 macOS와 [Homebrew](https://brew.sh/)가 필요합니다. 설치하기 전에 Apache나 Nginx 같은 다른 프로그램이 로컬 컴퓨터의 80 포트에 바인딩되어 있지 않은지 확인해야 합니다.
 
 <!-- To get started, you first need to ensure that Homebrew is up to date using the `update` command: -->
 먼저 `update` 명령어로 Homebrew를 최신 상태로 업데이트해야 합니다:
@@ -113,8 +121,12 @@ Valet는 머신이 부팅할 때마다 필요한 서비스를 자동으로 시�
 <!-- #### PHP Versions -->
 #### PHP Versions
 
+<!--
 > [!NOTE]
-> 글로벌 PHP 버전을 변경하는 대신, `isolate` [command](#per-site-php-versions)를 사용해 사이트별 PHP 버전을 지정할 수 있습니다.
+> Instead of modifying your global PHP version, you can instruct Valet to use per-site PHP versions via the `isolate` [command](#per-site-php-versions).
+-->
+> [!NOTE]
+> 전역 PHP 버전을 변경하는 대신, `isolate` [command](#per-site-php-versions)를 통해 Valet이 사이트별 PHP 버전을 사용하도록 지정할 수 있습니다.
 
 <!-- Valet allows you to switch PHP versions using the `valet use php@version` command. Valet will install the specified PHP version via Homebrew if it is not already installed: -->
 Valet는 `valet use php@version` 명령어로 PHP 버전을 전환할 수 있습니다. 지정한 PHP 버전이 설치되어 있지 않으면 Homebrew를 통해 자동으로 설치합니다:
@@ -135,8 +147,12 @@ php=php@8.2
 <!-- Once this file has been created, you may simply execute the `valet use` command and the command will determine the site's preferred PHP version by reading the file. -->
 이 파일이 생성되면, 단순히 `valet use` 명령어를 실행하면 Valet가 파일을 읽어 사이트에 맞는 PHP 버전을 적용합니다.
 
+<!--
 > [!WARNING]
-> 설치된 PHP 버전이 여러 개 있어도 Valet는 한 번에 하나의 PHP 버전만 사용합니다.
+> Valet only serves one PHP version at a time, even if you have multiple PHP versions installed.
+-->
+> [!WARNING]
+> 여러 PHP 버전이 설치되어 있더라도 Valet은 한 번에 하나의 PHP 버전만 제공합니다.
 
 <a name="database"></a>
 <!-- #### Database -->
@@ -346,8 +362,12 @@ valet share
 <!-- To stop sharing your site, you may press `Control + C`. -->
 공유를 중지하려면 `Control + C`를 누르세요.
 
+<!--
 > [!WARNING]
-> 네트워크에서 사용자 지정 DNS 서버(e.g. `1.1.1.1`)를 사용하는 경우 ngrok 공유 기능이 제대로 작동하지 않을 수 있습니다. 이럴 때는 Mac의 시스템 설정 > 네트워크 > 고급 > DNS 탭에서 `127.0.0.1`을 첫 번째 DNS 서버로 추가하세요.
+> If you're using a custom DNS server (like `1.1.1.1`), ngrok sharing may not work correctly. If this is the case on your machine, open your Mac's system settings, go to the Network settings, open the Advanced settings, then go the DNS tab and add `127.0.0.1` as your first DNS server.
+-->
+> [!WARNING]
+> 사용자 지정 DNS 서버(예: `1.1.1.1`)를 사용 중이라면 ngrok 공유가 제대로 작동하지 않을 수 있습니다. 컴퓨터에서 이런 문제가 발생하면 Mac의 시스템 설정을 열고 네트워크 설정으로 이동하여 고급 설정을 연 다음, DNS 탭으로 이동하여 `127.0.0.1`를 첫 번째 DNS 서버로 추가하세요.
 
 <a name="sharing-sites-via-ngrok"></a>
 <!-- #### Sharing Sites via Ngrok -->
@@ -360,18 +380,22 @@ ngrok를 사용해 사이트를 공유하려면 [create an ngrok account](https:
 valet set-ngrok-token YOUR_TOKEN_HERE
 ```
 
+<!--
 > [!NOTE]
-> 추가 ngrok 파라미터(예: `valet share --region=eu`)를 설정할 수 있습니다. 자세한 내용은 [ngrok documentation](https://ngrok.com/docs)를 참고하세요.
+> You may pass additional ngrok parameters to the share command, such as `valet share --region=eu`. For more information, consult the [ngrok documentation](https://ngrok.com/docs).
+-->
+> [!NOTE]
+> share 명령에 `valet share --region=eu` 같은 추가 ngrok 매개변수를 전달할 수 있습니다. 자세한 내용은 [ngrok documentation](https://ngrok.com/docs)를 참조하세요.
 
 <a name="sharing-sites-via-expose"></a>
 <!-- #### Sharing Sites via Expose -->
 #### Sharing Sites via Expose
 
-<!-- Sharing your site using Expose requires you to [create an Expose account](https://expose.dev/register) and [authenticate with Expose via your authentication token](https://expose.dev/docs/getting-started/getting-your-token). -->
-Expose를 이용하려면 [create an Expose account](https://expose.dev/register) 후 [authenticate with Expose via your authentication token](https://expose.dev/docs/getting-started/getting-your-token)이 필요합니다.
+<!-- Sharing your site using Expose requires you to [create an Expose account](https://expose.dev/register) and [authenticate with Expose via your authentication token](https://expose.dev/docs/getting-started/authentication). -->
+Expose를 사용하여 사이트를 공유하려면 [create an Expose account](https://expose.dev/register) 및 [authenticate with Expose via your authentication token](https://expose.dev/docs/getting-started/authentication) 작업을 수행해야 합니다.
 
 <!-- You may consult the [Expose documentation](https://expose.dev/docs) for information regarding the additional command-line parameters it supports. -->
-Expose가 지원하는 기타 명령행 파라미터 정보는 [Expose documentation](https://expose.dev/docs)를 참고하세요.
+지원되는 추가 명령줄 매개변수에 관한 정보는 [Expose documentation](https://expose.dev/docs)를 참조하세요.
 
 <a name="sharing-sites-on-your-local-network"></a>
 <!-- ### Sharing Sites on Your Local Network -->
@@ -503,8 +527,12 @@ public function isStaticFile(string $sitePath, string $siteName, string $uri)
 }
 ```
 
+<!--
 > [!WARNING]
-> `isStaticFile`은 `serves`가 해당 요청에 대해 `true`를 반환하고, 요청 URI가 `/`가 아닐 때만 호출됩니다.
+> The `isStaticFile` method will only be called if the `serves` method returns `true` for the incoming request and the request URI is not `/`.
+-->
+> [!WARNING]
+> `isStaticFile` 메서드는 들어오는 요청에 대해 `serves` 메서드가 `true`를 반환하고 요청 URI가 `/`가 아닌 경우에만 호출됩니다.
 
 <a name="the-frontcontrollerpath-method"></a>
 <!-- #### The `frontControllerPath` Method -->

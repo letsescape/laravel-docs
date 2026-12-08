@@ -331,8 +331,12 @@ Route::get('/', function (ServerRequestInterface $request) {
 });
 ```
 
+<!--
 > [!NOTE]
-> 라우트나 컨트롤러에서 PSR-7 응답 인스턴스를 반환하면 Laravel 응답 인스턴스로 자동 변환되어 프레임워크에서 표시됩니다.
+> If you return a PSR-7 response instance from a route or controller, it will automatically be converted back to a Laravel response instance and be displayed by the framework.
+-->
+> [!NOTE]
+> 라우트나 컨트롤러에서 PSR-7 응답 인스턴스를 반환하면 자동으로 Laravel 응답 인스턴스로 다시 변환되어 프레임워크에 의해 표시됩니다.
 
 <a name="input"></a>
 <!-- ## Input -->
@@ -667,8 +671,12 @@ $input = $request->except(['credit_card']);
 $input = $request->except('credit_card');
 ```
 
+<!--
 > [!WARNING]
-> `only` 메서드는 요청한 모든 키/값 쌍을 반환하지만, 요청에 포함되지 않은 키/값 쌍은 반환하지 않습니다.
+> The `only` method returns all of the key / value pairs that you request; however, it will not return key / value pairs that are not present on the request.
+-->
+> [!WARNING]
+> `only` 메서드는 요청한 모든 키 / 값 쌍을 반환하지만, 요청에 존재하지 않는 키 / 값 쌍은 반환하지 않습니다.
 
 <a name="input-presence"></a>
 <!-- ### Input Presence -->
@@ -1024,8 +1032,12 @@ $path = $request->photo->storeAs('images', 'filename.jpg');
 $path = $request->photo->storeAs('images', 'filename.jpg', 's3');
 ```
 
+<!--
 > [!NOTE]
-> Laravel의 파일 저장소에 관한 자세한 내용은 전체 [file storage documentation](/docs/13.x/filesystem)를 참조하세요.
+> For more information about file storage in Laravel, check out the complete [file storage documentation](/docs/13.x/filesystem).
+-->
+> [!NOTE]
+> Laravel의 파일 저장에 대한 자세한 내용은 전체 [file storage documentation](/docs/13.x/filesystem)를 참고하세요.
 
 <a name="configuring-trusted-proxies"></a>
 <!-- ## Configuring Trusted Proxies -->
@@ -1060,15 +1072,19 @@ TLS / SSL 인증서를 종료하는 로드 밸런서 뒤에서 애플리케이�
 })
 ```
 
+<!--
 > [!NOTE]
-> AWS Elastic Load Balancing을 사용하는 경우 `headers` 값은 `Request::HEADER_X_FORWARDED_AWS_ELB`여야 합니다. 로드 밸런서가 [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4)의 표준 `Forwarded` 헤더를 사용하는 경우 `headers` 값은 `Request::HEADER_FORWARDED`여야 합니다. `headers` 값에 사용할 수 있는 상수에 대한 자세한 내용은 Symfony 문서의 [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html)을 참고하세요.
+> If you are using AWS Elastic Load Balancing, the `headers` value should be `Request::HEADER_X_FORWARDED_AWS_ELB`. If your load balancer uses the standard `Forwarded` header from [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4), the `headers` value should be `Request::HEADER_FORWARDED`. For more information on the constants that may be used in the `headers` value, check out Symfony's documentation on [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html).
+-->
+> [!NOTE]
+> AWS Elastic Load Balancing을 사용하는 경우 `headers` 값은 `Request::HEADER_X_FORWARDED_AWS_ELB`여야 합니다. 로드 밸런서가 [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4)의 표준 `Forwarded` 헤더를 사용하는 경우 `headers` 값은 `Request::HEADER_FORWARDED`여야 합니다. `headers` 값에 사용할 수 있는 상수에 대한 자세한 내용은 Symfony의 [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html) 문서를 참고하세요.
 
 <a name="trusting-all-proxies"></a>
 <!-- #### Trusting All Proxies -->
 #### Trusting All Proxies
 
 <!-- If you are using Amazon AWS or another "cloud" load balancer provider, you may not know the IP addresses of your actual balancers. In this case, you may use `*` to trust all proxies: -->
-Amazon AWS 또는 다른 "클라우드" 로드 밸런서 제공자를 사용하고 있다면 실제 로드 밸런서의 IP 주소를 알 수 없을 수 있습니다. 이 경우 `*`를 사용하여 모든 프록시를 신뢰할 수 있습니다.
+Amazon AWS 또는 다른 "클라우드" 로드 밸런서 프로바이더를 사용하고 있다면 실제 로드 밸런서의 IP 주소를 알 수 없을 수 있습니다. 이 경우 `*`를 사용하여 모든 프록시를 신뢰할 수 있습니다.
 
 ```php
 ->withMiddleware(function (Middleware $middleware): void {
@@ -1110,5 +1126,23 @@ Amazon AWS 또는 다른 "클라우드" 로드 밸런서 제공자를 사용하�
 ```php
 ->withMiddleware(function (Middleware $middleware): void {
     $middleware->trustHosts(at: fn () => config('app.trusted_hosts'));
+})
+```
+
+<!-- If you only need to trust your application's own host, you may omit the `at` argument. Laravel will then trust the host defined by your application's `app.url` configuration value, along with all of its subdomains: -->
+애플리케이션 자체 호스트만 신뢰하면 되는 경우 `at` 인수를 생략할 수 있습니다. 그러면 Laravel은 애플리케이션의 `app.url` 설정 값에 정의된 호스트와 그 모든 하위 도메인을 신뢰합니다:
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustHosts(subdomains: true);
+})
+```
+
+<!-- If you would like to trust only the host defined by your application's `app.url` configuration value, without any of its subdomains, you may pass `false` to the `subdomains` argument: -->
+하위 도메인을 제외하고 애플리케이션의 `app.url` 설정 값에 정의된 호스트만 신뢰하려면 `subdomains` 인수에 `false`를 전달하면 됩니다:
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustHosts(subdomains: false);
 })
 ```

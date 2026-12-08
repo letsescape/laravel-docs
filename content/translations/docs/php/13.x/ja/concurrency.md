@@ -18,11 +18,11 @@
 <!-- #### How it Works -->
 #### How it Works
 
-<!-- Laravel achieves concurrency by serializing the given closures and dispatching them to a hidden Artisan CLI command, which unserializes the closures and invokes it within its own PHP process. After the closure has been invoked, the resulting value is serialized back to the parent process. -->
-Laravel は、指定されたクロージャをシリアル化し、隠された Artisan CLI コマンドにディスパッチすることで同時実行性を実現します。このコマンドは、クロージャをシリアル化解除して、独自の PHP プロセス内で呼び出します。クロージャが呼び出された後、結果の値は親プロセスにシリアル化されて戻されます。
+<!-- Laravel achieves concurrency by serializing the given closures and dispatching them to a hidden Artisan CLI command, which unserializes each closure and invokes it within its own PHP process. After the closure has been invoked, the resulting value is serialized back to the parent process. -->
+Laravelは、指定されたクロージャをシリアライズし、内部のArtisan CLIコマンドに送ることで並行処理を実現します。このコマンドは各クロージャをアンシリアライズし、それぞれ専用のPHPプロセス内で実行します。クロージャの実行後、結果の値はシリアライズされて親プロセスに返されます。
 
 <!-- The `Concurrency` facade supports three drivers: `process` (the default), `fork`, and `sync`. -->
-`Concurrency` ファサードは、`process` (デフォルト)、`fork`、および `sync` の 3 つのドライバをサポートします。
+`Concurrency`ファサードは、`process`（デフォルト）、`fork`、`sync`の3つのドライバをサポートしています。
 
 <!-- The `fork` driver offers improved performance compared to the default `process` driver, but it may only be used within PHP's CLI context, as PHP does not support forking during web requests. Before using the `fork` driver, you need to install the `spatie/fork` package: -->
 `fork` ドライバは、デフォルトの `process` ドライバと比較してパフォーマンスが向上していますが、PHP は Web リクエスト中のフォークをサポートしていないため、PHP の CLI コンテキスト内でのみ使用できます。 `fork` ドライバを使用する前に、`spatie/fork` パッケージをインストールする必要があります。

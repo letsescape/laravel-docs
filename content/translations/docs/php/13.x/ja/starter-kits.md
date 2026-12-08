@@ -39,15 +39,19 @@
 <!-- ## Creating an Application Using a Starter Kit -->
 ## Creating an Application Using a Starter Kit
 
-<!-- To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI tool](/docs/13.x/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel installer CLI tool via Composer: -->
-スターターキットのいずれかを使用して新しい Laravel アプリケーションを作成するには、まず [install PHP and the Laravel CLI tool](/docs/13.x/installation#installing-php) を実行する必要があります。すでに PHP と Composer がインストールされている場合は、Composer 経由で Laravel インストーラー CLI ツールをインストールできます。
+<!-- To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI](/docs/13.x/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel CLI directly: -->
+スターターキットのいずれかを使用して新しいLaravelアプリケーションを作成するには、まず[install PHP and the Laravel CLI](/docs/13.x/installation#installing-php)。PHPとComposerがすでにインストールされている場合は、Laravel CLIを直接インストールできます。
 
-```shell
-composer global require laravel/installer
+```shell tab=macOS / Linux
+curl -fsSL https://laravel.com/install.sh | sh
 ```
 
-<!-- Then, create a new Laravel application using the Laravel installer CLI. The Laravel installer will prompt you to select your preferred starter kit: -->
-次に、Laravel インストーラー CLI を使用して、新しい Laravel アプリケーションを作成します。 Laravel インストーラーは、好みのスターター キットを選択するよう求めます。
+```powershell tab=Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+<!-- Then, create a new Laravel application using the Laravel CLI. The CLI will prompt you to select your language and preferred starter kit: -->
+次に、Laravel CLIを使用して新しいLaravelアプリケーションを作成します。CLIで、言語と希望するスターターキットを選択するように求められます。
 
 ```shell
 laravel new my-app
@@ -697,8 +701,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 ```
 
+<!--
 > [!NOTE]
-> スターター キットの [WorkOS](#workos) バリアントを使用する場合、電子メール検証は必要ありません。
+> Email verification is not required when using the [WorkOS](#workos) variant of the starter kits.
+-->
+> [!NOTE]
+> スターターキットの[WorkOS](#workos)版を使用する場合、メールアドレスの確認は必要ありません。
 
 <a name="faq-modify-email-template"></a>
 <!-- #### How do I modify the default email template? -->

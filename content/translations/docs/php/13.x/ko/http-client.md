@@ -363,8 +363,12 @@ $response = Http::withToken($this->getToken())->retry(2, 0, function (Throwable 
 $response = Http::retry(3, 100, throw: false)->post(/* ... */);
 ```
 
+<!--
 > [!WARNING]
-> 모든 요청이 연결 문제 때문에 실패한 경우에는 `throw` 인수가 `false`로 설정되어 있어도 `Illuminate\Http\Client\ConnectionException`이 여전히 발생합니다.
+> If all of the requests fail because of a connection issue, a `Illuminate\Http\Client\ConnectionException` will still be thrown even when the `throw` argument is set to `false`.
+-->
+> [!WARNING]
+> 연결 문제로 인해 모든 요청이 실패하면, `throw` 인수가 `false`로 설정되어 있어도 `Illuminate\Http\Client\ConnectionException`이 발생합니다.
 
 <a name="error-handling"></a>
 <!-- ### Error Handling -->
@@ -845,6 +849,9 @@ Http::fake([
     'chatgpt.com/*' => 200,
 ]);
 ```
+
+<!-- Calling `fake` again does not replace the stubs you have already registered. New stubs are added after the existing ones, and the first stub that matches a request's URL provides its response. So if a test fakes a URL and later calls `fake` with the same URL pattern, the earlier stub keeps responding. Every matching stub is still invoked on each request, so a [response sequence](#faking-response-sequences) registered for the same URL is consumed even when an earlier stub provides the response. -->
+`fake`을 다시 호출해도 이미 등록한 스텁은 교체되지 않습니다. 새 스텁은 기존 스텁 뒤에 추가되며, 요청 URL과 일치하는 첫 번째 스텁이 응답을 제공합니다. 따라서 테스트에서 URL에 대한 가짜 응답을 설정한 후 동일한 URL 패턴으로 `fake`을 호출하면, 먼저 등록한 스텁이 계속 응답합니다. 일치하는 모든 스텁은 여전히 요청마다 호출되므로, 동일한 URL에 등록된 [response sequence](#faking-response-sequences)는 먼저 등록한 스텁이 응답을 제공하더라도 소비됩니다.
 
 <a name="faking-connection-exceptions"></a>
 <!-- #### Faking Exceptions -->

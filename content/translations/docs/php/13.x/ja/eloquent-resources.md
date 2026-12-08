@@ -61,8 +61,12 @@ php artisan make:resource UserCollection
 <!-- ## Concept Overview -->
 ## Concept Overview
 
+<!--
 > [!NOTE]
-> これは、リソースとリソース コレクションの概要です。リソースによって提供されるカスタマイズと機能をより深く理解するために、このドキュメントの他のセクションを読むことを強くお勧めします。
+> This is a high-level overview of resources and resource collections. You are highly encouraged to read the other sections of this documentation to gain a deeper understanding of the customization and power offered to you by resources.
+-->
+> [!NOTE]
+> ここでは、リソースとリソースコレクションの概要を説明します。リソースが提供するカスタマイズ機能や強力な機能をより深く理解するために、このドキュメントの他のセクションも読むことを強くお勧めします。
 
 <!-- Before diving into all of the options available to you when writing resources, let's first take a high-level look at how resources are used within Laravel. A resource class represents a single model that needs to be transformed into a JSON structure. For example, here is a simple `UserResource` resource class: -->
 リソースを作成するときに利用できるすべてのオプションを詳しく説明する前に、まず Laravel 内でリソースがどのように使用されるかを概要から見てみましょう。リソース クラスは、JSON 構造に変換する必要がある単一のモデルを表します。たとえば、単純な `UserResource` リソース クラスを次に示します。
@@ -324,8 +328,12 @@ class UserCollection extends ResourceCollection
 <!-- ## Writing Resources -->
 ## Writing Resources
 
+<!--
 > [!NOTE]
-> まだ [concept overview](#concept-overview) を読んでいない場合は、このドキュメントに進む前に読むことを強くお勧めします。
+> If you have not read the [concept overview](#concept-overview), you are highly encouraged to do so before proceeding with this documentation.
+-->
+> [!NOTE]
+> まだ[concept overview](#concept-overview)を読んでいない場合は、このドキュメントを読み進める前に読むことを強くお勧めします。
 
 <!-- Resources only need to transform a given model into an array. So, each resource contains a `toArray` method which translates your model's attributes into an API friendly array that can be returned from your application's routes or controllers: -->
 リソースは、指定されたモデルを配列に変換するだけで済みます。したがって、各リソースには、モデルの属性をアプリケーションのルートまたはコントローラから返せる API フレンドリーな配列に変換する `toArray` メソッドが含まれています。
@@ -398,8 +406,12 @@ public function toArray(Request $request): array
 }
 ```
 
+<!--
 > [!NOTE]
-> すでにロードされている場合にのみリレーションシップを含めたい場合は、[conditional relationships](#conditional-relationships) のドキュメントを確認してください。
+> If you would like to include relationships only when they have already been loaded, check out the documentation on [conditional relationships](#conditional-relationships).
+-->
+> [!NOTE]
+> リレーションシップがすでに読み込まれている場合にのみ含めたい場合は、[conditional relationships](#conditional-relationships)に関するドキュメントを参照してください。
 
 <a name="writing-resource-collections"></a>
 <!-- #### Resource Collections -->
@@ -523,8 +535,12 @@ class AppServiceProvider extends ServiceProvider
 }
 ```
 
+<!--
 > [!WARNING]
-> `withoutWrapping` メソッドは最も外側の応答にのみ影響し、独自のリソース コレクションに手動で追加した `data` キーは削除されません。
+> The `withoutWrapping` method only affects the outermost response and will not remove `data` keys that you manually add to your own resource collections.
+-->
+> [!WARNING]
+> `withoutWrapping`メソッドは最も外側のレスポンスにのみ影響し、独自のリソースコレクションに手動で追加した`data`キーは削除しません。
 
 <a name="wrapping-nested-resources"></a>
 <!-- #### Wrapping Nested Resources -->
@@ -762,8 +778,12 @@ public function toArray(Request $request): array
 <!-- Again, if the given condition is `false`, these attributes will be removed from the resource response before it is sent to the client. -->
 繰り返しますが、指定された条件が `false` の場合、これらの属性は、クライアントに送信される前にリソース応答から削除されます。
 
+<!--
 > [!WARNING]
-> `mergeWhen` メソッドは、文字列キーと数値キーが混在する配列内では使用しないでください。さらに、連続して順序付けされていない数値キーを含む配列内で使用しないでください。
+> The `mergeWhen` method should not be used within arrays that mix string and numeric keys. Furthermore, it should not be used within arrays with numeric keys that are not ordered sequentially.
+-->
+> [!WARNING]
+> `mergeWhen`メソッドは、文字列キーと数値キーが混在する配列内では使用しないでください。また、数値キーが連続した順序になっていない配列内でも使用しないでください。
 
 <a name="conditional-relationships"></a>
 <!-- ### Conditional Relationships -->
@@ -992,8 +1012,12 @@ return User::all()
 <!-- Laravel ships with `JsonApiResource`, a resource class that produces responses compliant with the [JSON:API specification](https://jsonapi.org/). It extends the standard `JsonResource` class and automatically handles resource object structure, relationships, sparse fieldsets, includes, lazy attribute evaluation, and sets the `Content-Type` header to `application/vnd.api+json`. -->
 Laravel には、[JSON:API specification](https://jsonapi.org/) に準拠した応答を生成するリソース クラス `JsonApiResource` が付属しています。これは、標準の `JsonResource` クラスを拡張し、リソース オブジェクトの構造、関係、スパース フィールドセット、インクルード、遅延属性評価を自動的に処理し、`Content-Type` ヘッダーを `application/vnd.api+json` に設定します。
 
+<!--
 > [!NOTE]
-> Laravel の JSON:API リソースは、応答のシリアル化を処理します。受信した JSON:API クエリ パラメーター (フィルターや並べ替えなど) も解析する必要がある場合、[Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder) は優れたコンパニオン パッケージです。
+> Laravel's JSON:API resources handle the serialization of your responses. If you also need to parse incoming JSON:API query parameters such as filters and sorts, [Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder) is a great companion package.
+-->
+> [!NOTE]
+> LaravelのJSON:APIリソースは、レスポンスのシリアライズを処理します。フィルターやソートなど、受信したJSON:APIクエリパラメーターの解析も必要な場合は、[Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder)が併用に適したパッケージです。
 
 <a name="generating-jsonapi-resources"></a>
 <!-- ### Generating JSON:API Resources -->
@@ -1246,8 +1270,8 @@ GET /api/posts/1?include=comments.author
 <!-- #### Relationship Depth -->
 #### Relationship Depth
 
-<!-- By default, nested relationship includes are limited to a maximum depth. You may customize this limit using the `maxRelationshipDepth` method, typically in one of you application's service provider: -->
-デフォルトでは、ネストされた関係のインクルードは最大の深さに制限されています。この制限は、通常はアプリケーションのサービスプロバイダの 1 つで、`maxRelationshipDepth` メソッドを使用してカスタマイズできます。
+<!-- By default, nested relationship includes are limited to a maximum depth. You may customize this limit using the `maxRelationshipDepth` method, typically in one of your application's service provider: -->
+デフォルトでは、ネストされたリレーションシップのインクルードには最大深度の制限があります。この制限は、通常、アプリケーションのいずれかのサービスプロバイダーで`maxRelationshipDepth`メソッドを使用してカスタマイズできます。
 
 ```php
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;

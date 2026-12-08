@@ -331,8 +331,12 @@ Route::get('/', function (ServerRequestInterface $request) {
 });
 ```
 
+<!--
 > [!NOTE]
-> ルートまたはコントローラから PSR-7 レスポンスインスタンスを返すと、Laravel のレスポンスインスタンスに自動的に変換され、フレームワークによって表示されます。
+> If you return a PSR-7 response instance from a route or controller, it will automatically be converted back to a Laravel response instance and be displayed by the framework.
+-->
+> [!NOTE]
+> ルートやコントローラーから PSR-7 レスポンスインスタンスを返すと、自動的に Laravel のレスポンスインスタンスに変換され、フレームワークによって表示されます。
 
 <a name="input"></a>
 <!-- ## Input -->
@@ -667,8 +671,12 @@ $input = $request->except(['credit_card']);
 $input = $request->except('credit_card');
 ```
 
+<!--
 > [!WARNING]
-> `only` メソッドは指定したすべてのキーと値のペアを返します。ただし、リクエストに含まれていないキーと値のペアは返しません。
+> The `only` method returns all of the key / value pairs that you request; however, it will not return key / value pairs that are not present on the request.
+-->
+> [!WARNING]
+> `only` メソッドは、要求したすべてのキーと値のペアを返します。ただし、リクエストに存在しないキーと値のペアは返しません。
 
 <a name="input-presence"></a>
 <!-- ### Input Presence -->
@@ -1024,8 +1032,12 @@ $path = $request->photo->storeAs('images', 'filename.jpg');
 $path = $request->photo->storeAs('images', 'filename.jpg', 's3');
 ```
 
+<!--
 > [!NOTE]
-> Laravelでのファイルストレージについて詳しくは、[file storage documentation](/docs/13.x/filesystem)をご覧ください。
+> For more information about file storage in Laravel, check out the complete [file storage documentation](/docs/13.x/filesystem).
+-->
+> [!NOTE]
+> Laravel のファイルストレージについて詳しくは、[file storage documentation](/docs/13.x/filesystem)の全体を参照してください。
 
 <a name="configuring-trusted-proxies"></a>
 <!-- ## Configuring Trusted Proxies -->
@@ -1060,8 +1072,12 @@ TLS / SSL 証明書を終了するロード バランサーの背後でアプリ
 })
 ```
 
+<!--
 > [!NOTE]
-> AWS Elastic Load Balancing を使用している場合、`headers` の値には `Request::HEADER_X_FORWARDED_AWS_ELB` を指定します。ロードバランサーが [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4) の標準 `Forwarded` ヘッダーを使用している場合、`headers` の値には `Request::HEADER_FORWARDED` を指定します。`headers` の値に指定できる定数について詳しくは、Symfony の[trusting proxies](https://symfony.com/doc/current/deployment/proxies.html)に関するドキュメントを参照してください。
+> If you are using AWS Elastic Load Balancing, the `headers` value should be `Request::HEADER_X_FORWARDED_AWS_ELB`. If your load balancer uses the standard `Forwarded` header from [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4), the `headers` value should be `Request::HEADER_FORWARDED`. For more information on the constants that may be used in the `headers` value, check out Symfony's documentation on [trusting proxies](https://symfony.com/doc/current/deployment/proxies.html).
+-->
+> [!NOTE]
+> AWS Elastic Load Balancing を使用している場合、`headers` の値は `Request::HEADER_X_FORWARDED_AWS_ELB` にする必要があります。ロードバランサーが [RFC 7239](https://www.rfc-editor.org/rfc/rfc7239#section-4) の標準の `Forwarded` ヘッダーを使用している場合、`headers` の値は `Request::HEADER_FORWARDED` にする必要があります。`headers` の値に使用できる定数について詳しくは、Symfony の[trusting proxies](https://symfony.com/doc/current/deployment/proxies.html)に関するドキュメントを参照してください。
 
 <a name="trusting-all-proxies"></a>
 <!-- #### Trusting All Proxies -->
@@ -1110,5 +1126,23 @@ Amazon AWS または別の「クラウド」ロード バランサー プロバ�
 ```php
 ->withMiddleware(function (Middleware $middleware): void {
     $middleware->trustHosts(at: fn () => config('app.trusted_hosts'));
+})
+```
+
+<!-- If you only need to trust your application's own host, you may omit the `at` argument. Laravel will then trust the host defined by your application's `app.url` configuration value, along with all of its subdomains: -->
+アプリケーション自体のホストのみを信頼する必要がある場合は、`at` 引数を省略できます。その場合、Laravel はアプリケーションの `app.url` 設定値で定義されたホストと、そのすべてのサブドメインを信頼します。
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustHosts(subdomains: true);
+})
+```
+
+<!-- If you would like to trust only the host defined by your application's `app.url` configuration value, without any of its subdomains, you may pass `false` to the `subdomains` argument: -->
+サブドメインを含めず、アプリケーションの `app.url` 設定値で定義されたホストのみを信頼したい場合は、`subdomains` 引数に `false` を渡すことができます。
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->trustHosts(subdomains: false);
 })
 ```

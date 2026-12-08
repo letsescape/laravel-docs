@@ -61,8 +61,12 @@ php artisan make:resource UserCollection
 <!-- ## Concept Overview -->
 ## Concept Overview
 
+<!--
 > [!NOTE]
-> 이 내용은 리소스와 리소스 컬렉션에 대한 상위 수준의 개요입니다. 리소스가 제공하는 커스터마이징 기능과 강력함을 더 깊이 이해하려면 이 문서의 다른 섹션도 함께 읽어보는 것을 강력히 권장합니다.
+> This is a high-level overview of resources and resource collections. You are highly encouraged to read the other sections of this documentation to gain a deeper understanding of the customization and power offered to you by resources.
+-->
+> [!NOTE]
+> 리소스와 리소스 컬렉션에 대한 개괄적인 설명입니다. 리소스가 제공하는 사용자 정의 기능과 강력한 기능을 더 깊이 이해하려면 이 문서의 다른 섹션도 읽어보는 것을 적극 권장합니다.
 
 <!-- Before diving into all of the options available to you when writing resources, let's first take a high-level look at how resources are used within Laravel. A resource class represents a single model that needs to be transformed into a JSON structure. For example, here is a simple `UserResource` resource class: -->
 리소스를 작성할 때 사용할 수 있는 모든 옵션을 자세히 살펴보기 전에, 먼저 Laravel 안에서 리소스가 어떻게 사용되는지 상위 수준에서 살펴보겠습니다. 리소스 클래스는 JSON 구조로 변환해야 하는 단일 모델을 나타냅니다. 예를 들어 다음은 간단한 `UserResource` 리소스 클래스입니다.
@@ -324,8 +328,12 @@ class UserCollection extends ResourceCollection
 <!-- ## Writing Resources -->
 ## Writing Resources
 
+<!--
 > [!NOTE]
-> [concept overview](#concept-overview)를 아직 읽지 않았다면, 이 문서를 계속 읽기 전에 먼저 읽어보는 것을 강력히 권장합니다.
+> If you have not read the [concept overview](#concept-overview), you are highly encouraged to do so before proceeding with this documentation.
+-->
+> [!NOTE]
+> 아직 [concept overview](#concept-overview)을 읽지 않았다면, 이 문서를 계속 읽기 전에 먼저 읽어보는 것을 적극 권장합니다.
 
 <!-- Resources only need to transform a given model into an array. So, each resource contains a `toArray` method which translates your model's attributes into an API friendly array that can be returned from your application's routes or controllers: -->
 리소스는 주어진 모델을 배열로 변환하기만 하면 됩니다. 따라서 각 리소스에는 모델의 속성을 애플리케이션의 라우트나 컨트롤러에서 반환할 수 있는 API 친화적인 배열로 변환하는 `toArray` 메서드가 포함됩니다.
@@ -398,8 +406,12 @@ public function toArray(Request $request): array
 }
 ```
 
+<!--
 > [!NOTE]
-> 연관관계가 이미 로드된 경우에만 포함하고 싶다면 [conditional relationships](#conditional-relationships)에 대한 문서를 확인하세요.
+> If you would like to include relationships only when they have already been loaded, check out the documentation on [conditional relationships](#conditional-relationships).
+-->
+> [!NOTE]
+> 이미 로드된 경우에만 관계를 포함하려면 [conditional relationships](#conditional-relationships)에 대한 문서를 확인하세요.
 
 <a name="writing-resource-collections"></a>
 <!-- #### Resource Collections -->
@@ -522,8 +534,12 @@ class AppServiceProvider extends ServiceProvider
 }
 ```
 
+<!--
 > [!WARNING]
-> `withoutWrapping` 메서드는 가장 바깥쪽 응답에만 영향을 주며, 직접 만든 리소스 컬렉션에 수동으로 추가한 `data` 키는 제거하지 않습니다.
+> The `withoutWrapping` method only affects the outermost response and will not remove `data` keys that you manually add to your own resource collections.
+-->
+> [!WARNING]
+> `withoutWrapping` 메서드는 가장 바깥쪽 응답에만 영향을 미치며, 리소스 컬렉션에 직접 추가한 `data` 키는 제거하지 않습니다.
 
 <a name="wrapping-nested-resources"></a>
 <!-- #### Wrapping Nested Resources -->
@@ -761,8 +777,12 @@ public function toArray(Request $request): array
 <!-- Again, if the given condition is `false`, these attributes will be removed from the resource response before it is sent to the client. -->
 마찬가지로, 주어진 조건이 `false`이면 이 속성들은 클라이언트로 전송되기 전에 리소스 응답에서 제거됩니다.
 
+<!--
 > [!WARNING]
-> `mergeWhen` 메서드는 문자열 키와 숫자 키가 섞인 배열 안에서 사용하면 안 됩니다. 또한 숫자 키가 순차적으로 정렬되어 있지 않은 배열 안에서도 사용하면 안 됩니다.
+> The `mergeWhen` method should not be used within arrays that mix string and numeric keys. Furthermore, it should not be used within arrays with numeric keys that are not ordered sequentially.
+-->
+> [!WARNING]
+> `mergeWhen` 메서드는 문자열 키와 숫자 키가 혼합된 배열 내에서 사용해서는 안 됩니다. 또한 숫자 키가 순차적으로 정렬되지 않은 배열 내에서도 사용해서는 안 됩니다.
 
 <a name="conditional-relationships"></a>
 <!-- ### Conditional Relationships -->
@@ -990,8 +1010,12 @@ return User::all()
 <!-- Laravel ships with `JsonApiResource`, a resource class that produces responses compliant with the [JSON:API specification](https://jsonapi.org/). It extends the standard `JsonResource` class and automatically handles resource object structure, relationships, sparse fieldsets, includes, lazy attribute evaluation, and sets the `Content-Type` header to `application/vnd.api+json`. -->
 Laravel은 [JSON:API specification](https://jsonapi.org/)를 준수하는 응답을 생성하는 리소스 클래스인 `JsonApiResource`를 제공합니다. 이 클래스는 표준 `JsonResource` 클래스를 확장하며, 리소스 객체 구조, 연관관계, 희소 필드셋(sparse fieldsets), 포함 항목(includes), 지연 속성 평가(lazy attribute evaluation)를 자동으로 처리하고 `Content-Type` 헤더를 `application/vnd.api+json`으로 설정합니다.
 
+<!--
 > [!NOTE]
-> Laravel의 JSON:API 리소스는 응답의 직렬화를 처리합니다. 필터나 정렬 같은 들어오는 JSON:API 쿼리 파라미터도 파싱해야 한다면, [Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder)가 함께 사용하기 좋은 패키지입니다.
+> Laravel's JSON:API resources handle the serialization of your responses. If you also need to parse incoming JSON:API query parameters such as filters and sorts, [Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder) is a great companion package.
+-->
+> [!NOTE]
+> Laravel의 JSON:API 리소스는 응답의 직렬화를 처리합니다. 필터 및 정렬과 같은 수신 JSON:API 쿼리 매개변수도 파싱해야 한다면, [Spatie's Laravel Query Builder](https://spatie.be/docs/laravel-query-builder)은 함께 사용하기에 좋은 패키지입니다.
 
 <a name="generating-jsonapi-resources"></a>
 <!-- ### Generating JSON:API Resources -->
@@ -1244,8 +1268,8 @@ GET /api/posts/1?include=comments.author
 <!-- #### Relationship Depth -->
 #### Relationship Depth
 
-<!-- By default, nested relationship includes are limited to a maximum depth. You may customize this limit using the `maxRelationshipDepth` method, typically in one of you application's service provider: -->
-기본적으로 중첩된 연관관계 포함은 최대 깊이로 제한됩니다. 일반적으로 애플리케이션의 service provider 중 하나에서 `maxRelationshipDepth` 메서드를 사용하여 이 제한을 사용자 지정할 수 있습니다.
+<!-- By default, nested relationship includes are limited to a maximum depth. You may customize this limit using the `maxRelationshipDepth` method, typically in one of your application's service provider: -->
+기본적으로 중첩된 관계 포함에는 최대 깊이 제한이 적용됩니다. 일반적으로 애플리케이션의 서비스 프로바이더 중 하나에서 `maxRelationshipDepth` 메서드를 사용하여 이 제한을 사용자 정의할 수 있습니다:
 
 ```php
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;

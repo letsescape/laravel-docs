@@ -68,8 +68,12 @@
 <!-- By default, Laravel includes four server-side broadcasting drivers for you to choose from: [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com), and [Mercure](https://mercure.rocks). -->
 기본적으로 Laravel은 다음 네 가지 서버 측 브로드캐스팅 드라이버를 제공합니다. [Laravel Reverb](https://reverb.laravel.com), [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com), [Mercure](https://mercure.rocks) 중에서 선택할 수 있습니다.
 
+<!--
 > [!NOTE]
-> 이벤트 브로드캐스팅을 살펴보기 전에 Laravel의 [events and listeners](/docs/13.x/events) 문서를 읽었는지 확인하세요.
+> Before diving into event broadcasting, make sure you have read Laravel's documentation on [events and listeners](/docs/13.x/events).
+-->
+> [!NOTE]
+> 이벤트 브로드캐스팅을 시작하기 전에 Laravel의 [events and listeners](/docs/13.x/events) 문서를 읽었는지 확인하세요.
 
 <a name="quickstart"></a>
 <!-- ## Quickstart -->
@@ -98,8 +102,12 @@ Laravel은 기본적으로 여러 브로드캐스트 드라이버를 지원합�
 <!-- Once you have enabled event broadcasting, you're ready to learn more about [defining broadcast events](#defining-broadcast-events) and [listening for events](#listening-for-events). If you're using Laravel's React, Vue, or Svelte [starter kits](/docs/13.x/starter-kits), you may listen for events using Echo's [useEcho hook](#using-react-or-vue). -->
 이벤트 브로드캐스팅을 활성화했다면, 이제 [defining broadcast events](#defining-broadcast-events)와 [listening for events](#listening-for-events)에 대해 더 배울 준비가 된 것입니다. Laravel의 React, Vue 또는 Svelte [starter kits](/docs/13.x/starter-kits)를 사용하고 있다면, Echo의 [useEcho hook](#using-react-or-vue)을 사용해 이벤트를 리스닝할 수 있습니다.
 
+<!--
 > [!NOTE]
-> 이벤트를 브로드캐스팅하기 전에 먼저 [queue worker](/docs/13.x/queues)를 설정하고 실행해야 합니다. 모든 이벤트 브로드캐스팅은 큐에 추가된 잡을 통해 수행되므로 브로드캐스팅되는 이벤트가 애플리케이션의 응답 시간에 심각한 영향을 주지 않습니다. Mercure 드라이버는 예외로, 기본적으로 [broadcasts events synchronously](#mercure-synchronous-broadcasting)에 설명된 대로 이벤트를 동기적으로 브로드캐스트합니다.
+> Before broadcasting any events, you should first configure and run a [queue worker](/docs/13.x/queues). All event broadcasting is done via queued jobs so that the response time of your application is not seriously affected by events being broadcast. The Mercure driver is an exception, as it [broadcasts events synchronously](#mercure-synchronous-broadcasting) by default.
+-->
+> [!NOTE]
+> 이벤트를 브로드캐스트하기 전에 먼저 [queue worker](/docs/13.x/queues)를 구성하고 실행해야 합니다. 모든 이벤트 브로드캐스팅은 큐에 등록된 작업을 통해 수행되므로 브로드캐스트되는 이벤트가 애플리케이션의 응답 시간에 큰 영향을 미치지 않습니다. Mercure 드라이버는 기본적으로 [broadcasts events synchronously](#mercure-synchronous-broadcasting)하므로 예외입니다.
 
 <a name="server-side-installation"></a>
 <!-- ## Server Side Installation -->
@@ -216,8 +224,12 @@ openssl rand -base64 32
 <!-- ### Ably -->
 ### Ably
 
+<!--
 > [!NOTE]
-> 아래 문서에서는 Ably를 "Pusher compatibility" 모드로 사용하는 방법을 설명합니다. 그러나 Ably 팀은 Ably가 제공하는 고유한 기능을 활용할 수 있는 broadcaster와 Echo client를 권장하고 유지 관리합니다. Ably에서 유지 관리하는 드라이버 사용에 관한 자세한 내용은 [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)을 참고하세요.
+> The documentation below discusses how to use Ably in "Pusher compatibility" mode. However, the Ably team recommends and maintains a broadcaster and Echo client that is able to take advantage of the unique capabilities offered by Ably. For more information on using the Ably maintained drivers, please [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
+-->
+> [!NOTE]
+> 아래 문서에서는 Ably를 "Pusher 호환" 모드로 사용하는 방법을 설명합니다. 그러나 Ably 팀은 Ably가 제공하는 고유한 기능을 활용할 수 있는 브로드캐스터와 Echo 클라이언트를 권장하고 유지 관리합니다. Ably가 유지 관리하는 드라이버 사용에 대한 자세한 내용은 [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
 
 <!-- To quickly enable support for Laravel's broadcasting features while using [Ably](https://ably.com) as your event broadcaster, invoke the `install:broadcasting` Artisan command with the `--ably` option. This Artisan command will prompt you for your Ably credentials, install the Ably PHP and JavaScript SDKs, and update your application's `.env` file with the appropriate variables: -->
 [Ably](https://ably.com)를 이벤트 브로드캐스터로 사용하면서 Laravel의 브로드캐스팅 기능 지원을 빠르게 활성화하려면, `--ably` 옵션과 함께 `install:broadcasting` Artisan 명령어를 실행하세요. 이 Artisan 명령어는 Ably 인증 정보를 묻고, Ably PHP 및 JavaScript SDK를 설치하며, 애플리케이션의 `.env` 파일에 적절한 변수를 추가합니다.
@@ -234,14 +246,21 @@ php artisan install:broadcasting --ably
 #### Manual Installation
 
 <!-- To install Ably support manually, you should install the Ably PHP SDK using the Composer package manager: -->
-Ably 지원을 수동으로 설치하려면 Composer 패키지 관리자를 사용해 Ably PHP SDK를 설치해야 합니다.
+Ably 지원을 수동으로 설치하려면 Composer 패키지 관리자를 사용하여 Ably PHP SDK를 설치해야 합니다:
 
 ```shell
-composer require ably/ably-php
+composer require ably/pubsub-server
 ```
 
+<!--
+> [!NOTE]
+> The `ably/pubsub-server` package supersedes the `ably/ably-php` package. If your application is currently using `ably/ably-php`, you should replace it with `ably/pubsub-server`. If your Ably configuration includes the `environment` or `restHost` options, you should replace them with the `endpoint` option, as these options are ignored by `ably/pubsub-server`. For more information, please consult Ably's [upgrade guide](https://github.com/ably/ably-pubsub-php/blob/main/UPDATING.md).
+-->
+> [!NOTE]
+> `ably/pubsub-server` 패키지는 `ably/ably-php` 패키지를 대체합니다. 애플리케이션에서 현재 `ably/ably-php`를 사용하고 있다면 `ably/pubsub-server`로 교체해야 합니다. Ably 구성에 `environment` 또는 `restHost` 옵션이 포함되어 있다면 `endpoint` 옵션으로 교체해야 합니다. `ably/pubsub-server`에서는 이러한 옵션이 무시되기 때문입니다. 자세한 내용은 Ably의 [upgrade guide](https://github.com/ably/ably-pubsub-php/blob/main/UPDATING.md)를 참조하세요.
+
 <!-- Next, you should configure your Ably credentials in the `config/broadcasting.php` configuration file. An example Ably configuration is already included in this file, allowing you to quickly specify your key. Typically, this value should be set via the `ABLY_KEY` [environment variable](/docs/13.x/configuration#environment-configuration): -->
-다음으로 `config/broadcasting.php` 설정 파일에서 Ably 인증 정보를 설정해야 합니다. 이 파일에는 Ably 설정 예제가 이미 포함되어 있어 key를 빠르게 지정할 수 있습니다. 일반적으로 이 값은 `ABLY_KEY` [environment variable](/docs/13.x/configuration#environment-configuration)를 통해 설정해야 합니다.
+다음으로, `config/broadcasting.php` 구성 파일에서 Ably 인증 정보를 설정해야 합니다. 이 파일에는 Ably 구성 예제가 이미 포함되어 있어 키를 빠르게 지정할 수 있습니다. 일반적으로 이 값은 `ABLY_KEY` [environment variable](/docs/13.x/configuration#environment-configuration)를 통해 설정해야 합니다:
 
 ```ini
 ABLY_KEY=your-ably-key
@@ -425,8 +444,12 @@ configureEcho({
 npm run build
 ```
 
+<!--
 > [!WARNING]
-> Laravel Echo의 `reverb` 브로드캐스터를 사용하려면 laravel-echo v1.16.0 이상이 필요합니다.
+> The Laravel Echo `reverb` broadcaster requires laravel-echo v1.16.0+.
+-->
+> [!WARNING]
+> Laravel Echo의 `reverb` 브로드캐스터에는 laravel-echo v1.16.0+가 필요합니다.
 
 <a name="client-pusher-channels"></a>
 <!-- ### Pusher Channels -->
@@ -538,8 +561,12 @@ VITE_PUSHER_APP_CLUSTER="${PUSHER_APP_CLUSTER}"
 npm run build
 ```
 
+<!--
 > [!NOTE]
-> 애플리케이션의 JavaScript 에셋을 컴파일하는 방법은 [Vite](/docs/13.x/vite) 문서를 참고하세요.
+> To learn more about compiling your application's JavaScript assets, please consult the documentation on [Vite](/docs/13.x/vite).
+-->
+> [!NOTE]
+> 애플리케이션의 JavaScript 에셋을 컴파일하는 방법에 대한 자세한 내용은 [Vite](/docs/13.x/vite) 문서를 참조하세요.
 
 <a name="using-an-existing-client-instance"></a>
 <!-- #### Using an Existing Client Instance -->
@@ -567,8 +594,12 @@ window.Echo = new Echo({
 <!-- ### Ably -->
 ### Ably
 
+<!--
 > [!NOTE]
-> 아래 문서에서는 Ably를 "Pusher compatibility" 모드로 사용하는 방법을 설명합니다. 하지만 Ably 팀은 Ably가 제공하는 고유한 기능을 활용할 수 있는 broadcaster와 Echo 클라이언트를 권장하고 유지 관리합니다. Ably에서 유지 관리하는 드라이버 사용에 대한 자세한 내용은 [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)을 참고하세요.
+> The documentation below discusses how to use Ably in "Pusher compatibility" mode. However, the Ably team recommends and maintains a broadcaster and Echo client that is able to take advantage of the unique capabilities offered by Ably. For more information on using the Ably maintained drivers, please [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
+-->
+> [!NOTE]
+> 아래 문서에서는 Ably를 "Pusher 호환성" 모드로 사용하는 방법을 설명합니다. 하지만 Ably 팀은 Ably에서 제공하는 고유한 기능을 활용할 수 있는 브로드캐스터와 Echo 클라이언트를 권장하고 유지 관리합니다. Ably에서 유지 관리하는 드라이버 사용에 대한 자세한 내용은 [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
 
 <!-- [Laravel Echo](https://github.com/laravel/echo) is a JavaScript library that makes it painless to subscribe to channels and listen for events broadcast by your server-side broadcasting driver. -->
 [Laravel Echo](https://github.com/laravel/echo)는 채널을 구독하고 서버 측 브로드캐스팅 드라이버가 브로드캐스트하는 이벤트를 손쉽게 수신할 수 있게 해 주는 JavaScript 라이브러리입니다.
@@ -658,8 +689,12 @@ configureEcho({
 npm run dev
 ```
 
+<!--
 > [!NOTE]
-> 애플리케이션의 JavaScript 에셋 컴파일에 대한 자세한 내용은 [Vite](/docs/13.x/vite) 문서를 참고하세요.
+> To learn more about compiling your application's JavaScript assets, please consult the documentation on [Vite](/docs/13.x/vite).
+-->
+> [!NOTE]
+> 애플리케이션의 JavaScript 에셋을 컴파일하는 방법에 대한 자세한 내용은 [Vite](/docs/13.x/vite) 문서를 참조하세요.
 
 <a name="client-mercure"></a>
 <!-- ### Mercure -->
@@ -1078,8 +1113,12 @@ class ServerCreated implements ShouldBroadcast, ShouldDispatchAfterCommit
 }
 ```
 
+<!--
 > [!NOTE]
-> 이러한 문제를 우회하는 방법을 자세히 알아보려면 [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions)에 관한 문서를 참고하세요.
+> To learn more about working around these issues, please review the documentation regarding [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions).
+-->
+> [!NOTE]
+> 이러한 문제를 해결하는 방법에 대한 자세한 내용은 [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions) 관련 문서를 확인하세요.
 
 <a name="authorizing-channels"></a>
 <!-- ## Authorizing Channels -->
@@ -1143,8 +1182,12 @@ Broadcast::channel('orders.{order}', function (User $user, Order $order) {
 });
 ```
 
+<!--
 > [!WARNING]
-> HTTP 라우트 모델 바인딩과 달리 채널 모델 바인딩은 자동 [implicit model binding scoping](/docs/13.x/routing#implicit-model-binding-scoping)을 지원하지 않습니다. 그러나 대부분의 채널은 단일 모델의 고유한 기본 키를 기준으로 스코프를 지정할 수 있으므로 이는 거의 문제가 되지 않습니다.
+> Unlike HTTP route model binding, channel model binding does not support automatic [implicit model binding scoping](/docs/13.x/routing#implicit-model-binding-scoping). However, this is rarely a problem because most channels can be scoped based on a single model's unique, primary key.
+-->
+> [!WARNING]
+> HTTP 라우트 모델 바인딩과 달리 채널 모델 바인딩은 자동 [implicit model binding scoping](/docs/13.x/routing#implicit-model-binding-scoping)을 지원하지 않습니다. 하지만 대부분의 채널은 단일 모델의 고유한 기본 키를 기준으로 범위를 지정할 수 있으므로 문제가 되는 경우는 드뭅니다.
 
 <a name="authorization-callback-authentication"></a>
 <!-- #### Authorization Callback Authentication -->
@@ -1207,8 +1250,12 @@ class OrderChannel
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel의 다른 많은 클래스와 마찬가지로 채널 클래스도 [service container](/docs/13.x/container)에 의해 자동으로 해결됩니다. 따라서 채널에 필요한 의존성을 생성자에서 타입 힌트로 지정할 수 있습니다.
+> Like many other classes in Laravel, channel classes will automatically be resolved by the [service container](/docs/13.x/container). So, you may type-hint any dependencies required by your channel in its constructor.
+-->
+> [!NOTE]
+> Laravel의 다른 많은 클래스와 마찬가지로 채널 클래스는 [service container](/docs/13.x/container)에 의해 자동으로 의존성이 해결됩니다. 따라서 채널에 필요한 모든 의존성을 생성자에서 타입 힌트로 지정할 수 있습니다.
 
 <a name="broadcasting-events"></a>
 <!-- ## Broadcasting Events -->
@@ -1249,6 +1296,10 @@ axios.post('/task', task)
 <!-- However, remember that we also broadcast the task's creation. If your JavaScript application is also listening for this event in order to add tasks to the task list, you will have duplicate tasks in your list: one from the end-point and one from the broadcast. You may solve this by using the `toOthers` method to instruct the broadcaster to not broadcast the event to the current user. -->
 하지만 작업 생성 사실도 함께 브로드캐스트한다는 점을 기억해야 합니다. JavaScript 애플리케이션이 작업 목록에 작업을 추가하기 위해 이 이벤트도 수신하고 있다면, 목록에 작업이 중복으로 들어갑니다. 하나는 엔드포인트에서 온 것이고, 다른 하나는 브로드캐스트에서 온 것입니다. 이 문제는 `toOthers` 메서드를 사용하여 브로드캐스터에게 현재 사용자에게는 이벤트를 브로드캐스트하지 말라고 지시함으로써 해결할 수 있습니다.
 
+<!--
+> [!WARNING]
+> Your event must use the `Illuminate\Broadcasting\InteractsWithSockets` trait in order to call the `toOthers` method.
+-->
 > [!WARNING]
 > `toOthers` 메서드를 호출하려면 이벤트에서 `Illuminate\Broadcasting\InteractsWithSockets` 트레이트를 사용해야 합니다.
 
@@ -1951,8 +2002,12 @@ window.Pusher = Pusher;
 <!-- ## Model Broadcasting -->
 ## Model Broadcasting
 
+<!--
 > [!NOTE]
-> 모델 브로드캐스팅에 대한 다음 문서를 읽기 전에 Laravel의 모델 브로드캐스팅 서비스에 관한 일반적인 개념과 브로드캐스트 이벤트를 수동으로 생성하고 수신하는 방법을 먼저 익히는 것이 좋습니다.
+> Before reading the following documentation about model broadcasting, we recommend you become familiar with the general concepts of Laravel's model broadcasting services as well as how to manually create and listen to broadcast events.
+-->
+> [!NOTE]
+> 다음 모델 브로드캐스팅 문서를 읽기 전에 Laravel 모델 브로드캐스팅 서비스의 일반적인 개념과 브로드캐스트 이벤트를 수동으로 생성하고 수신하는 방법을 익히는 것이 좋습니다.
 
 <!-- It is common to broadcast events when your application's [Eloquent models](/docs/13.x/eloquent) are created, updated, or deleted. Of course, this can easily be accomplished by manually [defining custom events for Eloquent model state changes](/docs/13.x/eloquent#events) and marking those events with the `ShouldBroadcast` interface. -->
 애플리케이션의 [Eloquent models](/docs/13.x/eloquent)이 생성, 수정, 삭제될 때 이벤트를 브로드캐스트하는 것은 흔한 일입니다. 물론 이는 [defining custom events for Eloquent model state changes](/docs/13.x/eloquent#events)하고 해당 이벤트에 `ShouldBroadcast` 인터페이스를 표시하여 쉽게 구현할 수 있습니다.
@@ -2214,8 +2269,12 @@ useEchoModel<User, "App.Models.User">("App.Models.User", userId, ["UserUpdated"]
 <!-- ## Client Events -->
 ## Client Events
 
+<!--
 > [!NOTE]
-> [Pusher Channels](https://pusher.com/channels)을 사용할 때 클라이언트 이벤트를 전송하려면 [application dashboard](https://dashboard.pusher.com/)의 "App Settings" 섹션에서 "Client Events" 옵션을 활성화해야 합니다.
+> When using [Pusher Channels](https://pusher.com/channels), you must enable the "Client Events" option in the "App Settings" section of your [application dashboard](https://dashboard.pusher.com/) in order to send client events.
+-->
+> [!NOTE]
+> [Pusher Channels](https://pusher.com/channels)을 사용하는 경우 클라이언트 이벤트를 전송하려면 [application dashboard](https://dashboard.pusher.com/)의 "App Settings" 섹션에서 "Client Events" 옵션을 활성화해야 합니다.
 
 <!-- Sometimes you may wish to broadcast an event to other connected clients without hitting your Laravel application at all. This can be particularly useful for things like "typing" notifications, where you want to alert users of your application that another user is typing a message on a given screen. -->
 때로는 Laravel 애플리케이션을 전혀 거치지 않고 연결된 다른 클라이언트에 이벤트를 브로드캐스트하고 싶을 수 있습니다. 예를 들어 특정 화면에서 다른 사용자가 메시지를 입력하고 있음을 애플리케이션 사용자에게 알리는 "입력 중" 알림 같은 기능에 특히 유용합니다.

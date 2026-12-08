@@ -39,15 +39,19 @@
 <!-- ## Creating an Application Using a Starter Kit -->
 ## Creating an Application Using a Starter Kit
 
-<!-- To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI tool](/docs/13.x/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel installer CLI tool via Composer: -->
-스타터 키트 중 하나를 사용하여 새 Laravel 애플리케이션을 만들려면 먼저 [install PHP and the Laravel CLI tool](/docs/13.x/installation#installing-php)해야 합니다. 이미 PHP와 Composer가 설치되어 있다면, Composer를 통해 Laravel installer CLI 도구를 설치할 수 있습니다.
+<!-- To create a new Laravel application using one of our starter kits, you should first [install PHP and the Laravel CLI](/docs/13.x/installation#installing-php). If you already have PHP and Composer installed, you may install the Laravel CLI directly: -->
+스타터 키트 중 하나를 사용하여 새 Laravel 애플리케이션을 만들려면 먼저 [install PHP and the Laravel CLI](/docs/13.x/installation#installing-php)해야 합니다. PHP와 Composer가 이미 설치되어 있다면 Laravel CLI를 바로 설치할 수 있습니다:
 
-```shell
-composer global require laravel/installer
+```shell tab=macOS / Linux
+curl -fsSL https://laravel.com/install.sh | sh
 ```
 
-<!-- Then, create a new Laravel application using the Laravel installer CLI. The Laravel installer will prompt you to select your preferred starter kit: -->
-그런 다음 Laravel installer CLI를 사용하여 새 Laravel 애플리케이션을 만듭니다. Laravel installer는 원하는 스타터 키트를 선택하라는 메시지를 표시합니다.
+```powershell tab=Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+<!-- Then, create a new Laravel application using the Laravel CLI. The CLI will prompt you to select your language and preferred starter kit: -->
+그런 다음 Laravel CLI를 사용하여 새 Laravel 애플리케이션을 만드세요. CLI에서 사용할 언어와 원하는 스타터 키트를 선택하라는 메시지가 표시됩니다:
 
 ```shell
 laravel new my-app
@@ -583,10 +587,10 @@ React, Svelte, Vue, Livewire 스타터 키트는 팀 지원 기능을 포함하�
 </div>
 
 <!-- Using WorkOS as your authentication provider [requires a WorkOS account](https://workos.com). WorkOS offers free authentication for applications up to 1 million monthly active users. -->
-WorkOS를 인증 제공자로 사용하려면 [requires a WorkOS account](https://workos.com)에 설명된 대로 WorkOS 계정이 필요합니다. WorkOS는 월간 활성 사용자 100만 명 이하의 애플리케이션에 무료 인증을 제공합니다.
+WorkOS를 인증 프로바이더로 사용하려면 [requires a WorkOS account](https://workos.com)에 설명된 대로 WorkOS 계정이 필요합니다. WorkOS는 월간 활성 사용자 100만 명 이하의 애플리케이션에 무료 인증을 제공합니다.
 
 <!-- To use WorkOS AuthKit as your application's authentication provider, select the WorkOS option when creating your new starter kit powered application via `laravel new`. -->
-WorkOS AuthKit을 애플리케이션의 인증 제공자로 사용하려면, `laravel new`를 통해 새 스타터 키트 기반 애플리케이션을 만들 때 WorkOS 옵션을 선택하십시오.
+WorkOS AuthKit을 애플리케이션의 인증 프로바이더로 사용하려면, `laravel new`를 통해 새 스타터 키트 기반 애플리케이션을 만들 때 WorkOS 옵션을 선택하십시오.
 
 <a name="configuring-your-workos-starter-kit"></a>
 <!-- ### Configuring Your WorkOS Starter Kit -->
@@ -609,7 +613,7 @@ WORKOS_REDIRECT_URL="${APP_URL}/authenticate"
 #### Configuring AuthKit Authentication Methods
 
 <!-- When using a WorkOS powered starter kit, we recommend that you disable "Email + Password" authentication within your application's WorkOS AuthKit configuration settings, allowing users to only authenticate via social authentication providers, passkeys, "Magic Auth", and SSO. This allows your application to totally avoid handling user passwords. -->
-WorkOS 기반 스타터 키트를 사용할 때는 애플리케이션의 WorkOS AuthKit 설정에서 "Email + Password" 인증을 비활성화하는 것을 권장합니다. 이렇게 하면 사용자는 소셜 인증 제공자, 패스키, "Magic Auth", SSO를 통해서만 인증할 수 있습니다. 이를 통해 애플리케이션은 사용자 비밀번호를 직접 처리하지 않아도 됩니다.
+WorkOS 기반 스타터 키트를 사용할 때는 애플리케이션의 WorkOS AuthKit 설정에서 "Email + Password" 인증을 비활성화하는 것을 권장합니다. 이렇게 하면 사용자는 소셜 인증 프로바이더, 패스키, "Magic Auth", SSO를 통해서만 인증할 수 있습니다. 이를 통해 애플리케이션은 사용자 비밀번호를 직접 처리하지 않아도 됩니다.
 
 <a name="configuring-authkit-session-timeouts"></a>
 <!-- #### Configuring AuthKit Session Timeouts -->
@@ -697,8 +701,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 ```
 
+<!--
 > [!NOTE]
-> 스타터 키트의 [WorkOS](#workos) 변형을 사용할 때는 이메일 인증이 필요하지 않습니다.
+> Email verification is not required when using the [WorkOS](#workos) variant of the starter kits.
+-->
+> [!NOTE]
+> 스타터 키트의 [WorkOS](#workos) 버전을 사용할 때는 이메일 인증이 필요하지 않습니다.
 
 <a name="faq-modify-email-template"></a>
 <!-- #### How do I modify the default email template? -->

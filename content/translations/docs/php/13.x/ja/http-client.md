@@ -363,8 +363,12 @@ $response = Http::withToken($this->getToken())->retry(2, 0, function (Throwable 
 $response = Http::retry(3, 100, throw: false)->post(/* ... */);
 ```
 
+<!--
 > [!WARNING]
-> 接続の問題によりすべてのリクエストが失敗した場合、`throw` 引数が `false` に設定されている場合でも、`Illuminate\Http\Client\ConnectionException` がスローされます。
+> If all of the requests fail because of a connection issue, a `Illuminate\Http\Client\ConnectionException` will still be thrown even when the `throw` argument is set to `false`.
+-->
+> [!WARNING]
+> 接続の問題によりすべてのリクエストが失敗した場合、`throw`引数が`false`に設定されていても、`Illuminate\Http\Client\ConnectionException`がスローされます。
 
 <a name="error-handling"></a>
 <!-- ### Error Handling -->
@@ -846,6 +850,9 @@ Http::fake([
     'chatgpt.com/*' => 200,
 ]);
 ```
+
+<!-- Calling `fake` again does not replace the stubs you have already registered. New stubs are added after the existing ones, and the first stub that matches a request's URL provides its response. So if a test fakes a URL and later calls `fake` with the same URL pattern, the earlier stub keeps responding. Every matching stub is still invoked on each request, so a [response sequence](#faking-response-sequences) registered for the same URL is consumed even when an earlier stub provides the response. -->
+`fake`を再度呼び出しても、すでに登録されているスタブは置き換えられません。新しいスタブは既存のスタブの後に追加され、リクエストのURLに最初に一致したスタブがレスポンスを返します。そのため、テストであるURLをフェイクし、後で同じURLパターンを指定して`fake`を呼び出した場合、先に登録されたスタブが引き続きレスポンスを返します。一致するすべてのスタブは各リクエストで引き続き呼び出されるため、先に登録されたスタブがレスポンスを返す場合でも、同じURLに登録された[response sequence](#faking-response-sequences)は消費されます。
 
 <a name="faking-connection-exceptions"></a>
 <!-- #### Faking Exceptions -->

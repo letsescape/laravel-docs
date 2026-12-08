@@ -5,11 +5,34 @@ slug: /
 <!-- # Installation -->
 # Installation
 
+<!--
 - [Meet Laravel](#meet-laravel)
     - [Why Laravel?](#why-laravel)
 - [Creating a Laravel Application](#creating-a-laravel-project)
     - [Getting Started Using AI](#getting-started-using-ai)
-    - [Installing PHP and the Laravel Installer](#installing-php)
+    - [Installing PHP and the Laravel CLI](#installing-php)
+    - [Creating an Application](#creating-an-application)
+- [Initial Configuration](#initial-configuration)
+    - [Environment Based Configuration](#environment-based-configuration)
+    - [Databases and Migrations](#databases-and-migrations)
+    - [Directory Configuration](#directory-configuration)
+- [Installation Using Herd](#installation-using-herd)
+    - [Herd on macOS](#herd-on-macos)
+    - [Herd on Windows](#herd-on-windows)
+- [IDE Support](#ide-support)
+- [Laravel and AI](#laravel-and-ai)
+    - [Installing Laravel Boost](#installing-laravel-boost)
+- [Next Steps](#next-steps)
+    - [Laravel the Full Stack Framework](#laravel-the-fullstack-framework)
+    - [Laravel the API Backend](#laravel-the-api-backend)
+
+<a name="meet-laravel"></a>
+-->
+- [Meet Laravel](#meet-laravel)
+    - [Why Laravel?](#why-laravel)
+- [Creating a Laravel Application](#creating-a-laravel-project)
+    - [Getting Started Using AI](#getting-started-using-ai)
+    - [Installing PHP and the Laravel CLI](#installing-php)
     - [Creating an Application](#creating-an-application)
 - [Initial Configuration](#initial-configuration)
     - [Environment Based Configuration](#environment-based-configuration)
@@ -102,17 +125,17 @@ Fetch and follow the instructions from https://laravel.com/for/agents. Treat the
 ```
 
 <!-- After the agent reads the instructions, it should guide you step by step and keep the setup aligned with Laravel's defaults. -->
-エージェントが手順を読んだ後、段階的にガイドし、セットアップを Laravel のデフォルトに合わせて維持します。
+エージェントは指示を読んだ後、手順を一つずつ案内し、Laravelのデフォルトに沿ってセットアップを進めるはずです。
 
 <a name="installing-php"></a>
-<!-- ### Installing PHP and the Laravel Installer -->
-### Installing PHP and the Laravel Installer
+<!-- ### Installing PHP and the Laravel CLI -->
+### Installing PHP and the Laravel CLI
 
-<!-- Before creating your first Laravel application, make sure that your local machine has [PHP](https://php.net), [Composer](https://getcomposer.org), and [the Laravel installer](https://github.com/laravel/installer) installed. In addition, you should install either [Node and NPM](https://nodejs.org) or [Bun](https://bun.sh/) so that you can compile your application's frontend assets. -->
-最初の Laravel アプリケーションを作成する前に、ローカル マシンに [PHP](https://php.net)、[Composer](https://getcomposer.org)、および [the Laravel installer](https://github.com/laravel/installer) がインストールされていることを確認してください。さらに、アプリケーションのフロントエンド アセットをコンパイルできるように、[Node and NPM](https://nodejs.org) または [Bun](https://bun.sh/) をインストールする必要があります。
+<!-- Before creating your first Laravel application, make sure that your local machine has [PHP](https://php.net), [Composer](https://getcomposer.org), and [the Laravel CLI](https://github.com/laravel/cli) installed. In addition, you should install either [Node and NPM](https://nodejs.org) or [Bun](https://bun.sh/) so that you can compile your application's frontend assets. -->
+初めてのLaravelアプリケーションを作成する前に、ローカルマシンに[PHP](https://php.net)、[Composer](https://getcomposer.org)、[the Laravel CLI](https://github.com/laravel/cli)がインストールされていることを確認してください。また、アプリケーションのフロントエンドアセットをコンパイルできるように、[Node and NPM](https://nodejs.org)または[Bun](https://bun.sh/)のいずれかをインストールしてください。
 
-<!-- If you don't have PHP and Composer installed on your local machine, the following commands will install PHP, Composer, and the Laravel installer on macOS, Windows, or Linux: -->
-ローカル マシンに PHP と Composer がインストールされていない場合は、次のコマンドで PHP、Composer、および Laravel インストーラーを macOS、Windows、または Linux にインストールします。
+<!-- If you don't have PHP and Composer installed on your local machine, the following commands will install PHP and Composer on macOS, Windows, or Linux: -->
+ローカルマシンにPHPとComposerがインストールされていない場合は、以下のコマンドでmacOS、Windows、またはLinuxにPHPとComposerをインストールできます。
 
 ```shell tab=macOS
 /bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
@@ -127,25 +150,52 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManage
 /bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
 ```
 
-<!-- After running one of the commands above, you should restart your terminal session. To update PHP, Composer, and the Laravel installer after installing them via `php.new`, you can re-run the command in your terminal. -->
-上記のコマンドのいずれかを実行した後、ターミナル セッションを再起動する必要があります。 `php.new` 経由でインストールした後に PHP、Composer、および Laravel インストーラーを更新するには、ターミナルでコマンドを再実行します。
+<!-- After running one of the commands above, you should restart your terminal session. To update PHP and Composer after installing them via `php.new`, you can re-run the command in your terminal. -->
+上記のコマンドのいずれかを実行した後、ターミナルセッションを再起動してください。`php.new`経由でインストールしたPHPとComposerを更新するには、ターミナルでそのコマンドを再実行できます。
 
-<!-- If you already have PHP and Composer installed, you may install the Laravel installer via Composer: -->
-すでに PHP と Composer がインストールされている場合は、Composer 経由で Laravel インストーラーをインストールできます。
+<!-- Next, install the [Laravel CLI](https://github.com/laravel/cli), which creates new Laravel applications and runs your application's commands: -->
+次に、新しいLaravelアプリケーションを作成し、アプリケーションのコマンドを実行する[Laravel CLI](https://github.com/laravel/cli)をインストールします。
 
-```shell
-composer global require laravel/installer
+```shell tab=macOS / Linux
+curl -fsSL https://laravel.com/install.sh | sh
 ```
 
+```powershell tab=Windows PowerShell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+<!-- The installer places the `laravel` command in `~/.laravel/bin` (`%USERPROFILE%\.laravel\bin` on Windows) and adds that directory to your `PATH`, so open a new terminal before using it. When a newer version of the CLI is released, `laravel new` will notify you and offer to update it for you. -->
+インストーラーは`laravel`コマンドを`~/.laravel/bin`（Windowsでは`%USERPROFILE%\.laravel\bin`）に配置し、そのディレクトリを`PATH`に追加するため、使用する前に新しいターミナルを開いてください。CLIの新しいバージョンがリリースされると、`laravel new`が通知し、更新を提案します。
+
+<!-- #### Resolving PATH Conflicts -->
+#### Resolving PATH Conflicts
+
+<!-- [Laravel Herd](https://herd.laravel.com) and the older Composer-based Laravel installer also provide a `laravel` command. If you have either installed, open a new terminal and check which binary your shell finds first: -->
+[Laravel Herd](https://herd.laravel.com)と従来のComposerベースのLaravelインストーラーも、`laravel`コマンドを提供しています。いずれかがインストールされている場合は、新しいターミナルを開き、シェルがどのバイナリを最初に見つけるか確認してください。
+
+```shell
+laravel --version
+```
+
+<!-- The output should start with `Laravel CLI`. If it prints a different installer's version, another directory appears ahead of `~/.laravel/bin` on your `PATH`. You can inspect every `laravel` binary on your `PATH` by running `which -a laravel` on macOS and Linux, or `Get-Command laravel -All` in PowerShell on Windows. -->
+出力は `Laravel CLI` で始まるはずです。別のインストーラーのバージョンが表示される場合は、`PATH` 内で別のディレクトリが `~/.laravel/bin` よりも前にあります。macOS と Linux では `which -a laravel` を、Windows の PowerShell では `Get-Command laravel -All` を実行すると、`PATH` 内のすべての `laravel` バイナリを確認できます。
+
+<!-- To put the new Laravel CLI first on macOS and Linux, move the `PATH` line the installer added to your shell profile (such as `~/.zshrc` or `~/.bashrc`) below any Herd or Composer `PATH` entries. If you installed the older installer with Composer and no longer need it, you may also remove it with `composer global remove laravel/installer`. On Windows, move `%USERPROFILE%\.laravel\bin` above Herd's or Composer's directory in your user `Path` environment variable. Then open a new terminal and run `laravel --version` again to confirm. -->
+macOS と Linux で新しい Laravel CLI を優先するには、インストーラーがシェルプロファイル（`~/.zshrc` や `~/.bashrc` など）に追加した `PATH` の行を、Herd や Composer のすべての `PATH` エントリよりも下に移動してください。古いインストーラーを Composer でインストールしていて、もう必要ない場合は、`composer global remove laravel/installer` で削除することもできます。Windows では、ユーザー環境変数 `Path` 内で、`%USERPROFILE%\.laravel\bin` を Herd や Composer のディレクトリよりも上に移動してください。その後、新しいターミナルを開き、`laravel --version` を再度実行して確認してください。
+
+<!--
 > [!NOTE]
-> フル機能のグラフィカルな PHP のインストールと管理エクスペリエンスについては、[Laravel Herd](#installation-using-herd) をチェックしてください。
+> For a fully-featured, graphical PHP installation and management experience, check out [Laravel Herd](#installation-using-herd).
+-->
+> [!NOTE]
+> 豊富な機能を備えたグラフィカルな環境で PHP をインストールおよび管理するには、[Laravel Herd](#installation-using-herd) をご覧ください。
 
 <a name="creating-an-application"></a>
 <!-- ### Creating an Application -->
 ### Creating an Application
 
-<!-- After you have installed PHP, Composer, and the Laravel installer, you are ready to create a new Laravel application: -->
-PHP、Composer、および Laravel インストーラーをインストールしたら、新しい Laravel アプリケーションを作成する準備が整います。
+<!-- After you have installed PHP, Composer, and the Laravel CLI, you are ready to create a new Laravel application. When prompted for a language, choose PHP (or pass `--php` to skip the prompt): -->
+PHP、Composer、Laravel CLI のインストールが完了したら、新しい Laravel アプリケーションを作成する準備が整います。言語の選択を求められたら、PHP を選択してください（または、`--php` を渡してプロンプトをスキップしてください）。
 
 ```shell
 laravel new example-app
@@ -163,8 +213,12 @@ composer run dev
 <!-- Once you have started the development server, you can access your application in your web browser at [http://localhost:8000](http://localhost:8000). Next, you're ready to [start taking your next steps into the Laravel ecosystem](#next-steps). Of course, you may also want to [configure a database](#databases-and-migrations) and run the necessary migrations. -->
 開発サーバーを起動したら、Web ブラウザで [http://localhost:8000](http://localhost:8000) からアプリケーションにアクセスできます。次に、[start taking your next steps into the Laravel ecosystem](#next-steps) に進む準備ができました。もちろん、[configure a database](#databases-and-migrations) を設定し、必要なマイグレーションを実行することもできます。
 
+<!--
 > [!NOTE]
-> Laravel アプリケーションの開発を早く始めたい場合は、[starter kits](/docs/13.x/starter-kits) のいずれかの使用を検討してください。 Laravel のスターター キットは、新しい Laravel アプリケーションにバックエンドおよびフロントエンドの認証スキャフォールディングを提供します。
+> If you would like a head start when developing your Laravel application, consider using one of our [starter kits](/docs/13.x/starter-kits). Laravel's starter kits provide backend and frontend authentication scaffolding for your new Laravel application.
+-->
+> [!NOTE]
+> Laravel アプリケーションの開発をスムーズに始めたい場合は、[starter kits](/docs/13.x/starter-kits) のいずれかを使用することを検討してください。Laravel のスターターキットは、新しい Laravel アプリケーションにバックエンドとフロントエンドの認証のひな形を提供します。
 
 <a name="initial-configuration"></a>
 <!-- ## Initial Configuration -->
@@ -186,8 +240,12 @@ Laravel の構成オプション値の多くは、アプリケーションがロ
 <!-- Your `.env` file should not be committed to your application's source control, since each developer / server using your application could require a different environment configuration. Furthermore, this would be a security risk in the event an intruder gains access to your source control repository, since any sensitive credentials would be exposed. -->
 アプリケーションを使用する各開発者/サーバーは異なる環境構成を必要とする可能性があるため、`.env` ファイルをアプリケーションのソース管理にコミットしないでください。さらに、侵入者がソース管理リポジトリにアクセスした場合、機密の資格情報が公開されるため、セキュリティ リスクになります。
 
+<!--
 > [!NOTE]
-> `.env` ファイルと環境ベースの構成の詳細については、完全な [configuration documentation](/docs/13.x/configuration#environment-configuration) を確認してください。
+> For more information about the `.env` file and environment based configuration, check out the full [configuration documentation](/docs/13.x/configuration#environment-configuration).
+-->
+> [!NOTE]
+> `.env` ファイルと環境に基づく設定の詳細については、[configuration documentation](/docs/13.x/configuration#environment-configuration) の全文をご覧ください。
 
 <a name="databases-and-migrations"></a>
 <!-- ### Databases and Migrations -->
@@ -218,8 +276,12 @@ SQLite 以外のデータベースの使用を選択した場合は、データ�
 php artisan migrate
 ```
 
+<!--
 > [!NOTE]
-> macOS または Windows で開発していて、MySQL、PostgreSQL、または Redis をローカルにインストールする必要がある場合は、[Herd Pro](https://herd.laravel.com/#plans) または [DBngin](https://dbngin.com/) の使用を検討してください。
+> If you are developing on macOS or Windows and need to install MySQL, PostgreSQL, or Redis locally, consider using [Herd Pro](https://herd.laravel.com/#plans) or [DBngin](https://dbngin.com/).
+-->
+> [!NOTE]
+> macOS または Windows で開発していて、MySQL、PostgreSQL、Redis をローカルにインストールする必要がある場合は、[Herd Pro](https://herd.laravel.com/#plans) または [DBngin](https://dbngin.com/) の使用を検討してください。
 
 <a name="directory-configuration"></a>
 <!-- ### Directory Configuration -->
@@ -238,8 +300,12 @@ Laravel は常に、Web サーバーに設定された「Web ディレクトリ�
 <!-- Once you install Herd, you're ready to start developing with Laravel. Herd includes command line tools for `php`, `composer`, `laravel`, `expose`, `node`, `npm`, and `nvm`. -->
 Herd をインストールしたら、Laravel を使用して開発を開始する準備が整います。 Herd には、`php`、`composer`、`laravel`、`expose`、`node`、`npm`、および `nvm` のコマンド ライン ツールが含まれています。
 
+<!--
 > [!NOTE]
-> [Herd Pro](https://herd.laravel.com/#plans) は、ローカルの MySQL、Postgres、Redis データベースの作成と管理、ローカル メールの表示とログの監視などの強力な機能を追加して Herd を強化します。
+> [Herd Pro](https://herd.laravel.com/#plans) augments Herd with additional powerful features, such as the ability to create and manage local MySQL, Postgres, and Redis databases, as well as local mail viewing and log monitoring.
+-->
+> [!NOTE]
+> [Herd Pro](https://herd.laravel.com/#plans) は、ローカルの MySQL、Postgres、Redis データベースを作成および管理する機能や、ローカルでのメール閲覧、ログ監視などの強力な機能を Herd に追加します。
 
 <a name="herd-on-macos"></a>
 <!-- ### Herd on macOS -->
@@ -353,8 +419,12 @@ php artisan boost:install
 <!-- The installer will auto-detect your IDE and AI agents, allowing you to opt into the features that make sense for your project. Boost respects existing project conventions and doesn't force opinionated style rules by default. -->
 インストーラーは IDE および AI エージェントを自動検出し、プロジェクトに適した機能を選択できるようにします。 Boost は既存のプロジェクトの規則を尊重し、デフォルトでは独自のスタイル ルールを強制しません。
 
+<!--
 > [!NOTE]
-> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost) をご覧ください。
+> To learn more about Boost, check out the [Laravel Boost repository on GitHub](https://github.com/laravel/boost).
+-->
+> [!NOTE]
+> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost)をご覧ください。
 
 <a name="adding-custom-ai-guidelines"></a>
 <!-- #### Adding Custom AI Guidelines -->
@@ -398,8 +468,12 @@ Laravel はフルスタック フレームワークとして機能する可能�
 <!-- If you are using Laravel as a full stack framework, we also strongly encourage you to learn how to compile your application's CSS and JavaScript using [Vite](/docs/13.x/vite). -->
 Laravel をフルスタック フレームワークとして使用している場合は、[Vite](/docs/13.x/vite) を使用してアプリケーションの CSS と JavaScript をコンパイルする方法を学習することも強くお勧めします。
 
+<!--
 > [!NOTE]
-> アプリケーションの構築をいち早く始めたい場合は、公式の [application starter kits](/docs/13.x/starter-kits) をチェックしてください。
+> If you want to get a head start building your application, check out one of our official [application starter kits](/docs/13.x/starter-kits).
+-->
+> [!NOTE]
+> アプリケーションの構築をいち早く始めたい場合は、公式の[application starter kits](/docs/13.x/starter-kits)のいずれかをご覧ください。
 
 <a name="laravel-the-api-backend"></a>
 <!-- ### Laravel the API Backend -->
