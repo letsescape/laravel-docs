@@ -23,12 +23,12 @@ services:
         source: .
         target: /workspace
       - type: volume
-        source: translation-sync-python-environment
+        source: content-sync-python-environment
         target: /home/app/.venv
       - type: volume
-        source: translation-sync-uv-cache
+        source: content-sync-uv-cache
         target: /home/app/.cache/uv
 
 volumes:
-  translation-sync-python-environment:
-  translation-sync-uv-cache:
+  content-sync-python-environment:
+  content-sync-uv-cache:

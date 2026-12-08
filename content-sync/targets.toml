@@ -1,0 +1,30 @@
+[targets."docs.php"]
+kind = "documents"
+repository = "https://github.com/laravel/docs.git"
+source_root = ""
+versions = ["master", "13.x", "12.x", "11.x", "10.x", "9.x", "8.x"]
+
+[targets."docs.rust"]
+kind = "documents"
+repository = "https://github.com/laravel/rust-framework.git"
+source_root = "docs"
+versions = ["main", "0.x"]
+
+[targets."docs.go"]
+kind = "documents"
+repository = "https://github.com/laravel/go-framework.git"
+source_root = "docs"
+versions = ["main", "0.x"]
+
+[targets."home.articles"]
+kind = "articles"
+url = "https://laravel.com/feed"
+
+[targets."home.events"]
+kind = "events"
+url = "https://laravel.com/community"
+
+[targets."home.jobs"]
+kind = "jobs"
+url = "https://laravel.com/team"
+
