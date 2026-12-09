@@ -18,8 +18,10 @@ from .provider import Translator, translated_fields
 PARSER = MarkdownIt("commonmark", {"html": True}).enable("table")
 POLICY = 3
 COMMENT = re.compile(r"<!--(.*?)-->", re.S)
-FRONTMATTER = re.compile(r"\A---\s*\n.*?\n---\s*\n", re.S)
-ANCHOR = re.compile(r'^\s*<a\s+(?=[^>]*\b(?:name|id)=)[^>]*>\s*</a>\s*$', re.M)
+# 첫 공백 구간을 재탐색하지 않고 빈 front matter의 기존 매칭도 유지한다.
+FRONTMATTER = re.compile(r"\A---(?:(?>\s*\n).*?\n|[^\S\n]*\n\s*?\n)---\s*\n", re.S)
+ANCHOR = re.compile(r'^[^\S\n]*<a\s+(?=[^>]*\b(?:name|id)=)[^>]*>\s*</a>\s*$', re.M)
+ANCHOR_START = re.compile(r'^[^\S\n]*<a\s+', re.M)
 LINK_LABEL = r"\[(?:\\.|[^\[\]\n]|\[[^\[\]\n]*\])*\]"
 PROTECTED = re.compile(
     r"(?<!`)(`+)(?!`)(?:(?!\1)[\s\S])*?\1(?!`)|<(?:code|pre|script|style)\b[^>]*>[\s\S]*?</(?:code|pre|script|style)>|\[!(?:NOTE|WARNING|TIP|IMPORTANT|CAUTION)\]|"
@@ -54,8 +56,31 @@ def code_ranges(source: str) -> list[tuple[int, int]]:
             if t.type in {"fence", "code_block"} and t.map]
 
 
+def without_anchors(source: str, *, mask: bool = False) -> str:
+    parts, end, position = [], 0, 0
+    while opening := ANCHOR_START.search(source, position):
+        closing = source.find(">", opening.end())
+        if closing < 0:
+            break
+        match = ANCHOR.match(source, opening.start())
+        position = match.end() if match else closing + 1
+        if not match:
+            continue
+        prefix = source[end:match.start()]
+        content_end = len(prefix.rstrip())
+        # 앵커 앞의 빈 줄을 포함하되 앞 문장의 줄바꿈은 남긴다.
+        keep = prefix.find("\n", content_end) + 1
+        if not content_end and (end == 0 or source[end - 1] == "\n"):
+            keep = 0
+        parts.append(prefix[:keep])
+        if mask:
+            parts.append(re.sub(r"[^\n]", " ", source[end + keep:match.end()]))
+        end = match.end()
+    return "".join(parts) + source[end:]
+
+
 def annotation_text(value: str) -> str:
-    value = re.sub(r"(?m)^(#{1,6} .+?)\s+\{\.[^}\n]+\}\s*$", r"\1", value.strip())
+    value = re.sub(r"(?m)^(#{1,6} (?:[^\n]*?\S|[^\S\n]))\s+\{\.[^{}\n]+\}\s*$", r"\1", value.strip())
     value = re.sub(r"(<img\b[^>]*?)/?>", r"\1>", value)
     return re.sub(r"\s+", " ", value.strip())
 
@@ -109,7 +134,7 @@ def annotated_units(translated: str, source: str) -> list[Unit]:
     if units:
         units[-1].end = len(translated)
         units[-1].text = translated[units[-1].start:]
-    markers = {annotation_text(ANCHOR.sub("", unit.text)) for unit in split(source)
+    markers = {annotation_text(without_anchors(unit.text)) for unit in split(source)
                if unit.kind in {"paragraph", "heading"}}
     separated = []
     for unit in units:
@@ -122,7 +147,7 @@ def annotated_units(translated: str, source: str) -> list[Unit]:
                 continue
             offset = unit.start + match.start()
             prefix = without_annotations(translated[cuts[-1]:offset], source)
-            if ANCHOR.sub("", FRONTMATTER.sub("", prefix)).strip():
+            if without_anchors(FRONTMATTER.sub("", prefix)).strip():
                 cuts.append(offset)
         for start, end in zip(cuts, cuts[1:] + [unit.end]):
             body = translated[start:end]
@@ -139,7 +164,7 @@ def annotate(source: str) -> str:
 def split(source: str, *, visible: str | None = None) -> list[Unit]:
     parse_text = source if visible is None else visible
     parse_text = FRONTMATTER.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), parse_text)
-    parse_text = ANCHOR.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), parse_text)
+    parse_text = without_anchors(parse_text, mask=True)
     parsed = tokens(parse_text)
     lines = source.splitlines(keepends=True)
     offsets = [0]
@@ -218,7 +243,7 @@ class HtmlShape(HTMLParser):
 def signature(source: str) -> list:
     signature, protected = [], []
     source = FRONTMATTER.sub("", source)
-    parsed = tokens(ANCHOR.sub("", source))
+    parsed = tokens(without_anchors(source))
     for index, token in enumerate(parsed):
         kind = "code" if token.type in {"fence", "code_block"} else token.type
         if kind == "html_block":
@@ -240,7 +265,7 @@ def signature(source: str) -> list:
 
 
 def migration_signature(source: str, version: str) -> list:
-    source = re.sub(r"(?m)^(#{1,6} .+?)\s+\{\.[^}\n]+\}\s*$", r"\1", source)
+    source = re.sub(r"(?m)^(#{1,6} (?:[^\n]*?\S|[^\S\n]))\s+\{\.[^{}\n]+\}\s*$", r"\1", source)
     result = signature(source)
     for part in result:
         if part[0] == "code":
@@ -269,7 +294,7 @@ def migration_matches(source: str, output: str, version: str) -> bool:
 
 
 def has_annotation(original: Unit, output: Unit) -> bool:
-    expected = annotation_text(ANCHOR.sub("", original.text))
+    expected = annotation_text(without_anchors(original.text))
     return any(expected == annotation_text(match[1]) or expected == annotation_text(unescape(match[1]))
                for match in COMMENT.finditer(output.text))
 
@@ -292,7 +317,7 @@ def align_existing(originals: list[Unit], localized: list[Unit], source: str, ve
                 extra = localized[position]
                 clean = without_annotations(extra.text, source)
                 foreign_comments = [m for m in COMMENT.finditer(extra.text)
-                                    if annotation_text(m[1]) != annotation_text(ANCHOR.sub("", original.text))]
+                                    if annotation_text(m[1]) != annotation_text(without_anchors(original.text))]
                 if (following and has_annotation(following, extra) or foreign_comments or
                         extra.kind not in {"paragraph", "bullet_list", "ordered_list"} or
                         following and not has_annotation(original, extra) and migration_matches(following.text, clean, version)):
@@ -419,7 +444,7 @@ def map_existing(source: str, translated: str, *, version: str, trusted: bool = 
                 raise SyncError("needs_mapping", f"기존 번역 구조를 확인할 수 없습니다: 단위 {index + 1}")
         if not trusted and not original.fixed and original.text.strip() != clean.strip():
             annotated = " ".join(annotation_text(m[1]) for m in COMMENT.finditer(output.text))
-            source_text = annotation_text(ANCHOR.sub("", original.text))
+            source_text = annotation_text(without_anchors(original.text))
             if source_text not in annotated:
                 # 목록·인용·표는 하위 문단별 원문 주석을 가진다.
                 prose = [t.content for t in tokens(original.text) if t.type == "inline"]

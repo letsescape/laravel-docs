@@ -1,6 +1,8 @@
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
@@ -10,7 +12,7 @@ from unittest.mock import patch
 
 from content_sync.collections import sidebar, source_warnings
 from content_sync.common import SyncError
-from content_sync.documents import POLICY, map_existing, protect, render, signature, split, translate_table, without_annotations
+from content_sync.documents import FRONTMATTER, POLICY, map_existing, protect, render, signature, split, translate_table, without_anchors, without_annotations
 from content_sync.provider import ProviderConfig, Reply, Translator
 from content_sync.publication import Reader, apply_candidates, candidate
 from content_sync.records import build_records
@@ -41,6 +43,60 @@ class PipelineTests(unittest.TestCase):
         file = self.root / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(value)
+
+    def test_document_normalization_handles_long_malformed_whitespace(self):
+        cases = {
+            'frontmatter': "split('---' + '\\n' * 100000 + 'Body\\n')",
+            'anchor': "split('\\n' * 100000 + 'Body\\n')",
+            'annotation_heading': "annotation_text('# Heading' + ' ' * 100000 + 'end')",
+            'migration_heading': "migration_signature('# Heading' + ' ' * 100000 + 'end', 'main')",
+            'unclosed_classes': "annotation_text('# Heading' + ' {.unclosed' * 20000)",
+            'unclosed_anchors': "without_anchors('<a \\n' * 20000)",
+        }
+        for name, expression in cases.items():
+            with self.subTest(case=name):
+                result = subprocess.run(
+                    [sys.executable, '-c',
+                     'from content_sync.documents import annotation_text, migration_signature, split, without_anchors; ' + expression],
+                    cwd=Path(__file__).resolve().parents[2] / 'content-sync',
+                    capture_output=True, text=True, timeout=5,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_anchor_removal_preserves_legacy_blank_lines_and_offsets(self):
+        cases = [
+            ('# Guide\n\nText.\n\n<a name="one"></a>\n\nMore.\n', '# Guide\n\nText.\n\nMore.\n'),
+            ('# Guide\n\n<a name="one"></a>\n<a id="alias"></a>\n## Heading\n', '# Guide\n\n\n## Heading\n'),
+            (' \n\t<a name="one"></a>\nBody\n', '\nBody\n'),
+            ('<a name="x<y"></a>\n\n<a\n name="multi"></a>', ''),
+        ]
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(without_anchors(source), expected)
+                masked = without_anchors(source, mask=True)
+                self.assertEqual(len(masked), len(source))
+                self.assertEqual([i for i, char in enumerate(masked) if char == '\n'],
+                                 [i for i, char in enumerate(source) if char == '\n'])
+
+    def test_frontmatter_keeps_legacy_delimiter_and_whitespace_selection(self):
+        cases = [
+            ('---\ntitle: Guide\n---\n\nBody', '---\ntitle: Guide\n---\n\n'),
+            ('---\n\n---\nBody\n---\nTail', '---\n\n---\nBody\n---\n'),
+            ('---\n\n---\nTail', '---\n\n---\n'),
+        ]
+        for source, expected in cases:
+            with self.subTest(source=source):
+                self.assertEqual(FRONTMATTER.match(source).group(), expected)
+        self.assertIsNone(FRONTMATTER.match('---\n---\nTail'))
+
+    def test_heading_class_normalization_keeps_padding_and_multiline_attributes(self):
+        from content_sync.documents import annotation_text, migration_signature
+        for source in ('## `get()`   {.method .extra}\n\n', '## `get()`\n\t{.method}\n',
+                       '## `get()` {.메서드}\r\n'):
+            with self.subTest(source=source):
+                self.assertEqual(annotation_text(source), '## `get()`')
+                self.assertEqual(migration_signature(source, 'main'), signature('## `get()`'))
+        self.assertEqual(annotation_text('## Heading {.bad{class}'), '## Heading {.bad{class}')
 
     def test_master_root_api_link_uses_latest_stable_version(self):
         source = ('- ## Basics\n    - [API Documentation](https://api.laravel.com/docs/12.x)\n'
