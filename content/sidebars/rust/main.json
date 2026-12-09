@@ -1,0 +1,470 @@
+{
+  "tutorialSidebar": [
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "installation",
+          "key": "doc:installation",
+          "label": "Installation",
+          "type": "doc"
+        },
+        {
+          "id": "prelude",
+          "key": "doc:prelude",
+          "label": "The Prelude",
+          "type": "doc"
+        },
+        {
+          "id": "configuration",
+          "key": "doc:configuration",
+          "label": "Configuration",
+          "type": "doc"
+        },
+        {
+          "id": "structure",
+          "key": "doc:structure",
+          "label": "Directory Structure",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Getting Started",
+      "label": "Getting Started",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "lifecycle",
+          "key": "doc:lifecycle",
+          "label": "Request Lifecycle",
+          "type": "doc"
+        },
+        {
+          "id": "container",
+          "key": "doc:container",
+          "label": "Service Container",
+          "type": "doc"
+        },
+        {
+          "id": "providers",
+          "key": "doc:providers",
+          "label": "Service Providers",
+          "type": "doc"
+        },
+        {
+          "id": "context",
+          "key": "doc:context",
+          "label": "The Context",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Architecture Concepts",
+      "label": "Architecture Concepts",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "routing",
+          "key": "doc:routing",
+          "label": "Routing",
+          "type": "doc"
+        },
+        {
+          "id": "middleware",
+          "key": "doc:middleware",
+          "label": "Middleware",
+          "type": "doc"
+        },
+        {
+          "id": "rate-limiting",
+          "key": "doc:rate-limiting",
+          "label": "Rate Limiting",
+          "type": "doc"
+        },
+        {
+          "id": "csrf",
+          "key": "doc:csrf",
+          "label": "CSRF Protection",
+          "type": "doc"
+        },
+        {
+          "id": "handlers",
+          "key": "doc:handlers",
+          "label": "Handlers",
+          "type": "doc"
+        },
+        {
+          "id": "requests",
+          "key": "doc:requests",
+          "label": "Requests",
+          "type": "doc"
+        },
+        {
+          "id": "validation",
+          "key": "doc:validation",
+          "label": "Validation",
+          "type": "doc"
+        },
+        {
+          "id": "responses",
+          "key": "doc:responses",
+          "label": "Responses",
+          "type": "doc"
+        },
+        {
+          "id": "urls",
+          "key": "doc:urls",
+          "label": "URL Generation",
+          "type": "doc"
+        },
+        {
+          "id": "session",
+          "key": "doc:session",
+          "label": "Session",
+          "type": "doc"
+        },
+        {
+          "id": "cookies",
+          "key": "doc:cookies",
+          "label": "Cookies",
+          "type": "doc"
+        },
+        {
+          "id": "errors",
+          "key": "doc:errors",
+          "label": "Error Handling",
+          "type": "doc"
+        },
+        {
+          "id": "logging",
+          "key": "doc:logging",
+          "label": "Logging",
+          "type": "doc"
+        },
+        {
+          "id": "tracing",
+          "key": "doc:tracing",
+          "label": "Tracing",
+          "type": "doc"
+        }
+      ],
+      "key": "category:The Basics",
+      "label": "The Basics",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "inertia",
+          "key": "doc:inertia",
+          "label": "Inertia",
+          "type": "doc"
+        },
+        {
+          "id": "views",
+          "key": "doc:views",
+          "label": "Views",
+          "type": "doc"
+        },
+        {
+          "id": "templates",
+          "key": "doc:templates",
+          "label": "Templates",
+          "type": "doc"
+        },
+        {
+          "id": "head",
+          "key": "doc:head",
+          "label": "Head Metadata",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Frontend",
+      "label": "Frontend",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "broadcasting",
+          "key": "doc:broadcasting",
+          "label": "Broadcasting",
+          "type": "doc"
+        },
+        {
+          "id": "cache",
+          "key": "doc:cache",
+          "label": "Cache",
+          "type": "doc"
+        },
+        {
+          "id": "tasks",
+          "key": "doc:tasks",
+          "label": "Concurrency and Tasks",
+          "type": "doc"
+        },
+        {
+          "id": "events",
+          "key": "doc:events",
+          "label": "Events",
+          "type": "doc"
+        },
+        {
+          "id": "feature-flags",
+          "key": "doc:feature-flags",
+          "label": "Feature Flags",
+          "type": "doc"
+        },
+        {
+          "id": "filesystem",
+          "key": "doc:filesystem",
+          "label": "File Storage",
+          "type": "doc"
+        },
+        {
+          "id": "http-client",
+          "key": "doc:http-client",
+          "label": "HTTP Client",
+          "type": "doc"
+        },
+        {
+          "id": "processes",
+          "key": "doc:processes",
+          "label": "Processes",
+          "type": "doc"
+        },
+        {
+          "id": "queues",
+          "key": "doc:queues",
+          "label": "Queues",
+          "type": "doc"
+        },
+        {
+          "id": "console",
+          "key": "doc:console",
+          "label": "Console",
+          "type": "doc"
+        },
+        {
+          "id": "scheduling",
+          "key": "doc:scheduling",
+          "label": "Task Scheduling",
+          "type": "doc"
+        },
+        {
+          "id": "packages",
+          "key": "doc:packages",
+          "label": "Package Development",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Digging Deeper",
+      "label": "Digging Deeper",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "database",
+          "key": "doc:database",
+          "label": "Getting Started",
+          "type": "doc"
+        },
+        {
+          "id": "queries",
+          "key": "doc:queries",
+          "label": "Query Builder",
+          "type": "doc"
+        },
+        {
+          "id": "pagination",
+          "key": "doc:pagination",
+          "label": "Pagination",
+          "type": "doc"
+        },
+        {
+          "id": "schema",
+          "key": "doc:schema",
+          "label": "Schema Builder",
+          "type": "doc"
+        },
+        {
+          "id": "migrations",
+          "key": "doc:migrations",
+          "label": "Migrations",
+          "type": "doc"
+        },
+        {
+          "id": "seeding",
+          "key": "doc:seeding",
+          "label": "Seeding",
+          "type": "doc"
+        },
+        {
+          "id": "redis",
+          "key": "doc:redis",
+          "label": "Redis",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Database",
+      "label": "Database",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "models",
+          "key": "doc:models",
+          "label": "Getting Started",
+          "type": "doc"
+        },
+        {
+          "id": "model-relationships",
+          "key": "doc:model-relationships",
+          "label": "Relationships",
+          "type": "doc"
+        },
+        {
+          "id": "factories",
+          "key": "doc:factories",
+          "label": "Factories",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Models",
+      "label": "Models",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "authentication",
+          "key": "doc:authentication",
+          "label": "Authentication",
+          "type": "doc"
+        },
+        {
+          "id": "authorization",
+          "key": "doc:authorization",
+          "label": "Authorization",
+          "type": "doc"
+        },
+        {
+          "id": "verification",
+          "key": "doc:verification",
+          "label": "Email Verification",
+          "type": "doc"
+        },
+        {
+          "id": "encryption",
+          "key": "doc:encryption",
+          "label": "Encryption",
+          "type": "doc"
+        },
+        {
+          "id": "hashing",
+          "key": "doc:hashing",
+          "label": "Hashing",
+          "type": "doc"
+        },
+        {
+          "id": "passwords",
+          "key": "doc:passwords",
+          "label": "Resetting Passwords",
+          "type": "doc"
+        },
+        {
+          "id": "social-login",
+          "key": "doc:social-login",
+          "label": "Social Login",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Security",
+      "label": "Security",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "mail",
+          "key": "doc:mail",
+          "label": "Mail",
+          "type": "doc"
+        },
+        {
+          "id": "notifications",
+          "key": "doc:notifications",
+          "label": "Notifications",
+          "type": "doc"
+        },
+        {
+          "id": "slack",
+          "key": "doc:slack",
+          "label": "Slack",
+          "type": "doc"
+        },
+        {
+          "id": "sms",
+          "key": "doc:sms",
+          "label": "SMS",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Communication",
+      "label": "Communication",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "time",
+          "key": "doc:time",
+          "label": "Dates and Time",
+          "type": "doc"
+        },
+        {
+          "id": "lottery",
+          "key": "doc:lottery",
+          "label": "Lottery",
+          "type": "doc"
+        },
+        {
+          "id": "strings",
+          "key": "doc:strings",
+          "label": "Strings",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Utilities",
+      "label": "Utilities",
+      "type": "category"
+    },
+    {
+      "collapsed": true,
+      "items": [
+        {
+          "id": "testing",
+          "key": "doc:testing",
+          "label": "Testing",
+          "type": "doc"
+        }
+      ],
+      "key": "category:Testing",
+      "label": "Testing",
+      "type": "category"
+    }
+  ]
+}

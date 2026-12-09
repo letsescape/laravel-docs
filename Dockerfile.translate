@@ -16,4 +16,5 @@ RUN groupadd --system app && \
 USER app
 WORKDIR /workspace
 
-ENTRYPOINT ["uv", "run", "--directory", "/workspace/translation-sync", "--locked", "--no-build", "--python", "3.14", "python", "/workspace/translation-sync/main.py"]
+ENTRYPOINT ["uv", "run", "--directory", "/workspace/content-sync", "--locked", "--no-build", "--python", "3.14", "python", "/workspace/content-sync/main.py"]
+CMD ["plan", "--group", "docs"]

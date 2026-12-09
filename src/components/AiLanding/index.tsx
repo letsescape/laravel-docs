@@ -7,10 +7,7 @@ import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import {productNames, start, type Copy, type Example, type ProductPage} from './content';
 import {Faq} from './Faq';
-import {ProjectStats} from './ProjectStats';
 import styles from './styles.module.css';
-
-const statsLabels: Copy[] = [['릴리스', 'リリース'], ['기여자', 'コントリビューター'], ['GitHub 스타', 'GitHub スター'], ['열린 PR', 'オープン PR']];
 
 function CopyCommand({command, ja}: {command: string; ja: boolean}) {
   const {status, copy} = useCopyCommand(command);
@@ -113,7 +110,6 @@ export default function AiLanding({page, renderDemo}: {
                   {section.examples && <Examples key={section.id} examples={section.examples} label={ja ? 'コード例' : '코드 예제'}/>}
                   {section.cards && <div className={styles.cards}>{section.cards.map(card => <div key={local(card.title)}><h3>{local(card.title)}</h3><p>{local(card.body)}</p></div>)}</div>}
                   {section.link && <Link className={styles.inlineLink} to={path(section.link.href)}>{local(section.link.label)} <span aria-hidden="true">→</span></Link>}
-                  {section.stats && <><ProjectStats labels={statsLabels.map(local)} values={section.stats}/><small>2026-12-03 · GitHub</small></>}
                   {section.questions && <Faq questions={section.questions} local={local}/>}
                   {section.related && <div className={styles.related}>{section.related.map(key => <Link key={key} to={path('/php/ai/' + key)}>{productNames[key]} <span aria-hidden="true">↗</span></Link>)}</div>}
                 </section>

@@ -1,0 +1,70 @@
+name: Sync Homepage
+
+on:
+  schedule:
+    - cron: '27 13 */2 * *'  # 매월 홀수일 22:27 KST
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 처리 방식 (예약 실행은 plan)
+        type: choice
+        default: plan
+        options: [plan, sync, translate, run]
+      target:
+        description: '단일 대상 (비우면 이 그룹 전체)'
+        type: string
+      provider:
+        description: 번역 API
+        type: choice
+        default: openai
+        options: [openai, claude, openrouter]
+      model:
+        description: 실제 검증할 모델 ID
+        type: string
+      allow_api:
+        description: 실제 번역 API 호출 허용
+        type: boolean
+        default: false
+      backup_provider:
+        description: 일시 장애에 사용할 보조 API (선택)
+        type: string
+      backup_model:
+        description: 보조 모델 ID
+        type: string
+      publish:
+        description: 사이트 검증 후 성공 후보 반영·배포
+        type: boolean
+        default: false
+      checkpoint_run_id:
+        description: 재개할 실행 ID (checkpoint_name과 함께 지정)
+        type: string
+      checkpoint_name:
+        description: 재개할 checkpoint artifact 이름
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  prepare:
+    uses: ./.github/workflows/sync-content.yml
+    with:
+      group: home
+      mode: ${{ inputs.mode || 'plan' }}
+      target: ${{ inputs.target }}
+      provider: ${{ inputs.provider || 'openai' }}
+      model: ${{ inputs.model }}
+      allow_api: ${{ inputs.allow_api || false }}
+      backup_provider: ${{ inputs.backup_provider }}
+      backup_model: ${{ inputs.backup_model }}
+      publish: ${{ inputs.publish || false }}
+      checkpoint_run_id: ${{ inputs.checkpoint_run_id }}
+      checkpoint_name: ${{ inputs.checkpoint_name }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+

@@ -1,0 +1,30 @@
+{
+  "announcement": {
+    "title": "Laravel Rust와 Go를 소개합니다.",
+    "description": "Laravel의 개발 방식을 바탕으로 차세대 애플리케이션을 위해 처음부터 설계했습니다.",
+    "features": [
+      {
+        "title": "익숙한 Laravel",
+        "description": "라우팅, 모델, 큐, 인증까지 익숙한 방식 그대로 첫 파일부터 개발에 집중할 수 있습니다."
+      },
+      {
+        "title": "배포 전에 검사",
+        "description": "직접 작성한 코드와 에이전트가 작성한 코드 모두 실행 전에 컴파일러가 검사합니다."
+      },
+      {
+        "title": "가볍고 빠르게",
+        "description": "두 프레임워크 모두 단일 바이너리로 빌드됩니다. 적은 메모리로 많은 요청을 처리하고 Laravel Cloud에서 실행할 수 있습니다."
+      }
+    ],
+    "links": [
+      {
+        "label": "Laravel Rust 살펴보기",
+        "path": "/rust"
+      },
+      {
+        "label": "Laravel Go 살펴보기",
+        "path": "/go"
+      }
+    ]
+  }
+}

@@ -4,8 +4,14 @@ import {translate} from '@docusaurus/Translate';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import SocialCard from '@site/src/components/SocialCard';
-import koreanHomepage from '@site/i18n/ko/homepage.json';
-import japaneseHomepage from '@site/i18n/ja/homepage.json';
+import koreanHomepage from '@site/src/i18n/ko/homepage.json';
+import japaneseHomepage from '@site/src/i18n/ja/homepage.json';
+import koreanArticles from '@site/src/generated/ko/articles.json';
+import japaneseArticles from '@site/src/generated/ja/articles.json';
+import koreanEvents from '@site/src/generated/ko/events.json';
+import japaneseEvents from '@site/src/generated/ja/events.json';
+import koreanJobs from '@site/src/generated/ko/jobs.json';
+import japaneseJobs from '@site/src/generated/ja/jobs.json';
 
 import HeroSection from '@site/src/components/Homepage/HeroSection';
 import FrameworkSection from '@site/src/components/Homepage/FrameworkSection';
@@ -27,7 +33,12 @@ export default function Home(): ReactNode {
   const {i18n} = useDocusaurusContext();
   const {currentLocale} = i18n;
   const ja = currentLocale === 'ja';
-  const content = ja ? japaneseHomepage : koreanHomepage;
+  const content = {
+    ...(ja ? japaneseHomepage : koreanHomepage),
+    articles: ja ? japaneseArticles : koreanArticles,
+    events: ja ? japaneseEvents : koreanEvents,
+    jobs: ja ? japaneseJobs : koreanJobs,
+  };
   const [activeSection, setActiveSection] = useState('cloud');
   const sectionLinks = useRef<HTMLUListElement>(null);
 

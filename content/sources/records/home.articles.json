@@ -1,0 +1,1724 @@
+[
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.883",
+    "publishedAt": "2026-12-02T18:08:00+00:00",
+    "title": "Introducing Laravel Go",
+    "url": "https://laravel.com/blog/introducing-laravel-for-go"
+  },
+  {
+    "author": "Aaron Francis",
+    "id": "https://laravel.com/laravel-blog.post.875",
+    "publishedAt": "2026-12-01T18:46:00+00:00",
+    "title": "Laravel Rust is here, and Laravel Cloud now runs your framework",
+    "url": "https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.873",
+    "publishedAt": "2026-12-01T18:35:00+00:00",
+    "title": "A letter to the Laravel community",
+    "url": "https://laravel.com/blog/a-letter-to-the-laravel-community"
+  },
+  {
+    "author": "Joe Tannenbaum",
+    "id": "https://laravel.com/laravel-blog.post.881",
+    "publishedAt": "2026-12-01T18:17:00+00:00",
+    "title": "Introducing Laravel Cloud Model Gateway",
+    "url": "https://laravel.com/blog/introducing-laravel-cloud-model-gateway"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.872",
+    "publishedAt": "2026-12-01T18:15:30+00:00",
+    "title": "Introducing Laravel Rust",
+    "url": "https://laravel.com/blog/introducing-laravel-for-rust"
+  },
+  {
+    "author": "Sam Rose",
+    "id": "https://laravel.com/laravel-blog.post.870",
+    "publishedAt": "2026-12-01T18:14:40+00:00",
+    "title": "Laravel Rust: 18× the throughput of Laravel PHP",
+    "url": "https://laravel.com/blog/laravel-rust-benchmark"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.874",
+    "publishedAt": "2026-12-01T18:07:00+00:00",
+    "title": "Introducing Laravel Converse and Agent Kit",
+    "url": "https://laravel.com/blog/introducing-laravel-converse-and-agent-kit"
+  },
+  {
+    "author": "Andrew Culver",
+    "id": "https://laravel.com/laravel-blog.post.876",
+    "publishedAt": "2026-12-01T18:02:30+00:00",
+    "title": "A tale of two communities: Ruby on Rails on Laravel Cloud",
+    "url": "https://laravel.com/blog/ruby-on-rails-on-laravel-cloud"
+  },
+  {
+    "author": "Jeremy Smith",
+    "id": "https://laravel.com/laravel-blog.post.877",
+    "publishedAt": "2026-12-01T18:02:00+00:00",
+    "title": "Wait, Laravel does Rails?",
+    "url": "https://laravel.com/blog/wait-laravel-does-rails"
+  },
+  {
+    "author": "Sam Rose",
+    "id": "https://laravel.com/laravel-blog.post.871",
+    "publishedAt": "2026-12-01T17:27:00+00:00",
+    "title": "How Laravel Cloud packs Kubernetes nodes efficiently",
+    "url": "https://laravel.com/blog/how-cloud-packs-kubernetes-nodes"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.809",
+    "publishedAt": "2026-11-04T23:42:00+00:00",
+    "title": "Laravel October product updates",
+    "url": "https://laravel.com/blog/laravel-october-product-updates"
+  },
+  {
+    "author": "Aaron Francis",
+    "id": "https://laravel.com/laravel-blog.post.808",
+    "publishedAt": "2026-11-04T19:15:00+00:00",
+    "title": "Post mortem: Patching the PHP and Node.js vulnerabilities",
+    "url": "https://laravel.com/blog/php-nodejs-vulnerabilities-post-mortem"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.799",
+    "publishedAt": "2026-10-21T12:15:00+00:00",
+    "title": "PHP critical vulnerability response updates",
+    "url": "https://laravel.com/blog/php-critical-vulnerability-response-updates"
+  },
+  {
+    "author": "Emilee Spencer",
+    "id": "https://laravel.com/laravel-blog.post.795",
+    "publishedAt": "2026-10-14T22:12:00+00:00",
+    "title": "Add email to any Laravel Cloud environment with Resend",
+    "url": "https://laravel.com/blog/add-email-to-any-laravel-cloud-environment-with-the-resend"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.754",
+    "publishedAt": "2026-10-02T11:57:00+00:00",
+    "title": "Laravel September product updates",
+    "url": "https://laravel.com/blog/laravel-september-product-updates"
+  },
+  {
+    "author": "Punyapal Shah",
+    "id": "https://laravel.com/laravel-blog.post.752",
+    "publishedAt": "2026-09-30T16:24:00+00:00",
+    "title": "Migrating Pinkary from Laravel Forge to Laravel Cloud: An engineering playbook",
+    "url": "https://laravel.com/blog/migrating-pinkary-from-laravel-forge-to-laravel-cloud"
+  },
+  {
+    "author": "Philip Hartin",
+    "id": "https://laravel.com/laravel-blog.post.748",
+    "publishedAt": "2026-09-28T12:23:00+00:00",
+    "title": "Preview environments and scale to zero: Better together",
+    "url": "https://laravel.com/blog/preview-environments-and-scale-to-zero-better-together"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.740",
+    "publishedAt": "2026-09-23T10:53:00+00:00",
+    "title": "Introducing Laravel AI SDK v1.0",
+    "url": "https://laravel.com/blog/introducing-laravel-ai-sdk-v1"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.728",
+    "publishedAt": "2026-09-11T12:01:00+00:00",
+    "title": "A better way to build MCP servers with Laravel",
+    "url": "https://laravel.com/blog/a-better-way-to-build-mcp-servers-with-laravel"
+  },
+  {
+    "author": "Ryan Chandler",
+    "id": "https://laravel.com/laravel-blog.post.726",
+    "publishedAt": "2026-09-10T12:15:00+00:00",
+    "title": "Why I think we should write our own PR descriptions",
+    "url": "https://laravel.com/blog/why-i-think-we-should-write-our-own-pr-descriptions"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.723",
+    "publishedAt": "2026-09-03T20:30:00+00:00",
+    "title": "Laravel August product updates",
+    "url": "https://laravel.com/blog/laravel-august-product-updates"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.721",
+    "publishedAt": "2026-09-03T13:03:00+00:00",
+    "title": "Semantic memory or just Markdown?",
+    "url": "https://laravel.com/blog/semantic-memory-or-just-markdown"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.718",
+    "publishedAt": "2026-08-31T17:15:00+00:00",
+    "title": "Extracting AI rules from an existing codebase",
+    "url": "https://laravel.com/blog/extracting-ai-rules-from-an-existing-codebase"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.548",
+    "publishedAt": "2026-08-25T22:21:00+00:00",
+    "title": "Laravel Private Cloud is now HIPAA compliant",
+    "url": "https://laravel.com/blog/hipaa-compliant-hosting-laravel"
+  },
+  {
+    "author": "Aaron Francis",
+    "id": "https://laravel.com/laravel-blog.post.542",
+    "publishedAt": "2026-08-18T15:26:00+00:00",
+    "title": "Object storage migrations with Laravel's read-through filesystem",
+    "url": "https://laravel.com/blog/object-storage-migrations-with-laravels-read-through-filesystem"
+  },
+  {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.540",
+    "publishedAt": "2026-08-17T13:50:00+00:00",
+    "title": "We built laracon.us/photos. We’re not developers.",
+    "url": "https://laravel.com/blog/we-built-laraconusphotos-were-not-developers"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.453",
+    "publishedAt": "2026-08-06T15:15:00+00:00",
+    "title": "Managed queues: Autoscaling queue workers on Laravel Cloud",
+    "url": "https://laravel.com/blog/managed-queues-autoscaling-queue-workers-on-laravel-cloud"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.517",
+    "publishedAt": "2026-07-29T13:40:00+00:00",
+    "title": "Everything we announced at Laracon US 2026",
+    "url": "https://laravel.com/blog/everything-we-announced-at-laracon-us-2026"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.515",
+    "publishedAt": "2026-07-28T21:10:00+00:00",
+    "title": "Deploy Next.js and Nuxt apps on Laravel Cloud",
+    "url": "https://laravel.com/blog/deploy-nextjs-and-nuxt-apps-on-laravel-cloud"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.518",
+    "publishedAt": "2026-07-24T15:28:00+00:00",
+    "title": "AI coding agents pass tests. Can they write idiomatic Laravel?",
+    "url": "https://laravel.com/blog/idiomatic-laravel-ai-coding-agents"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.466",
+    "publishedAt": "2026-07-08T10:56:00+00:00",
+    "title": "Laravel Cloud security defaults behind every deploy",
+    "url": "https://laravel.com/blog/laravel-cloud-security-defaults-behind-every-deploy"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.465",
+    "publishedAt": "2026-07-02T01:15:00+00:00",
+    "title": "Laravel June product updates",
+    "url": "https://laravel.com/blog/laravel-june-product-updates"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.464",
+    "publishedAt": "2026-06-29T13:00:00+00:00",
+    "title": "Your Symfony app now runs on Laravel Cloud",
+    "url": "https://laravel.com/blog/your-symfony-app-now-runs-on-laravel-cloud"
+  },
+  {
+    "author": "Ryuta Hamasaki",
+    "id": "https://laravel.com/laravel-blog.post.463",
+    "publishedAt": "2026-06-17T11:44:00+00:00",
+    "title": "Laravel Live Japan 2026 recap",
+    "url": "https://laravel.com/blog/laravel-live-japan-2026-recap"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.462",
+    "publishedAt": "2026-06-15T10:41:24+00:00",
+    "title": "How we built Laravel Cloud’s scale to zero",
+    "url": "https://laravel.com/blog/how-we-built-laravel-clouds-scale-to-zero"
+  },
+  {
+    "author": "Emilee Spencer",
+    "id": "https://laravel.com/laravel-blog.post.461",
+    "publishedAt": "2026-06-10T09:20:10+00:00",
+    "title": "Provision Laravel Cloud from the Stripe CLI",
+    "url": "https://laravel.com/blog/provision-laravel-cloud-from-the-stripe-cli"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.460",
+    "publishedAt": "2026-06-09T17:40:24+00:00",
+    "title": "Laravel AI agents now support MCP servers",
+    "url": "https://laravel.com/blog/laravel-ai-agents-now-support-mcp-servers"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.459",
+    "publishedAt": "2026-06-05T15:30:22+00:00",
+    "title": "5 tips to save money on Laravel Cloud",
+    "url": "https://laravel.com/blog/5-tips-to-save-money-on-laravel-cloud"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.458",
+    "publishedAt": "2026-06-04T18:33:00+00:00",
+    "title": "Laravel May product updates",
+    "url": "https://laravel.com/blog/laravel-may-product-updates"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.457",
+    "publishedAt": "2026-06-01T14:00:21+00:00",
+    "title": "Your Laravel Cloud stack now scales to zero and wakes 20x faster",
+    "url": "https://laravel.com/blog/your-laravel-cloud-stack-now-scales-to-zero"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.456",
+    "publishedAt": "2026-05-25T11:30:00+00:00",
+    "title": "Introducing Moat: A security review for your GitHub account",
+    "url": "https://laravel.com/blog/moat-a-security-review-for-your-github-account"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.455",
+    "publishedAt": "2026-05-21T14:13:10+00:00",
+    "title": "Migrating a hybrid architecture to Laravel Cloud: Top Q&A questions answered",
+    "url": "https://laravel.com/blog/migrating-a-hybrid-architecture-to-laravel-cloud-top-qa-questions-answered"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.452",
+    "publishedAt": "2026-05-15T13:38:08+00:00",
+    "title": "Building AI agents with Laravel: No Python required",
+    "url": "https://laravel.com/blog/building-ai-agents-with-laravel-no-python-required"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.451",
+    "publishedAt": "2026-05-14T18:50:01+00:00",
+    "title": "Introducing Laravel PAO: Cleaner output for AI agents",
+    "url": "https://laravel.com/blog/introducing-laravel-pao-cleaner-output-for-ai-agents"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.450",
+    "publishedAt": "2026-05-14T18:45:00+00:00",
+    "title": "Building AI agents with Laravel: No Python required",
+    "url": "https://laravel.com/blog/building-ai-agents-with-laravel-no-python"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.449",
+    "publishedAt": "2026-05-08T12:54:52+00:00",
+    "title": "Laravel AI integration: Build a document search agent",
+    "url": "https://laravel.com/blog/laravel-ai-integration-build-a-document-search-agent"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.447",
+    "publishedAt": "2026-05-01T22:06:00+00:00",
+    "title": "Laravel April product updates",
+    "url": "https://laravel.com/blog/laravel-april-product-updates"
+  },
+  {
+    "author": "Wendell Adriel",
+    "id": "https://laravel.com/laravel-blog.post.446",
+    "publishedAt": "2026-05-01T12:15:00+00:00",
+    "title": "From zero to product: A guide for building a SaaS with Laravel",
+    "url": "https://laravel.com/blog/from-zero-to-product-a-guide-for-building-a-saas-with-laravel"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.445",
+    "publishedAt": "2026-04-30T17:50:47+00:00",
+    "title": "The easiest and fastest way to build MCP and Claude apps",
+    "url": "https://laravel.com/blog/the-easiest-and-fastest-way-to-build-mcp-and-claude-apps"
+  },
+  {
+    "author": "Dave Hicking",
+    "id": "https://laravel.com/laravel-blog.post.444",
+    "publishedAt": "2026-04-24T10:00:16+00:00",
+    "title": "Laravel Cloud Pre-Check: Is your app ready to deploy?",
+    "url": "https://laravel.com/blog/laravel-cloud-pre-check-is-your-app-ready-to-deploy"
+  },
+  {
+    "author": "Dave Hicking",
+    "id": "https://laravel.com/laravel-blog.post.443",
+    "publishedAt": "2026-04-23T14:45:07+00:00",
+    "title": "Why you should consider a Laravel Partner for your next project",
+    "url": "https://laravel.com/blog/why-you-should-consider-a-laravel-partner-for-your-next-project"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.442",
+    "publishedAt": "2026-04-17T13:55:54+00:00",
+    "title": "Deploy a Laravel MCP app to production with Laravel Cloud",
+    "url": "https://laravel.com/blog/deploy-a-laravel-mcp-app-to-production-with-laravel-cloud"
+  },
+  {
+    "author": "Giacomo Secchi",
+    "id": "https://laravel.com/laravel-blog.post.441",
+    "publishedAt": "2026-04-14T13:01:23+00:00",
+    "title": "How I built an AI-powered CRM with Laravel in a week",
+    "url": "https://laravel.com/blog/ai-powered-crm-with-laravel-in-a-week"
+  },
+  {
+    "author": "Wendell Adriel",
+    "id": "https://laravel.com/laravel-blog.post.439",
+    "publishedAt": "2026-04-02T13:42:04+00:00",
+    "title": "Meet Maestro: How we manage 21 Laravel starter kit variants without losing our minds",
+    "url": "https://laravel.com/blog/meet-maestro-how-we-manage-21-laravel-starter-kit-variants-without-losing-our-minds"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.438",
+    "publishedAt": "2026-04-01T22:26:00+00:00",
+    "title": "Laravel March product updates",
+    "url": "https://laravel.com/blog/laravel-march-product-updates"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.436",
+    "publishedAt": "2026-03-27T17:43:26+00:00",
+    "title": "Laravel AI SDK: Building production-safe database tools for agents",
+    "url": "https://laravel.com/blog/laravel-ai-sdk-building-production-safe-database-tools-for-agents"
+  },
+  {
+    "author": "Mateus Guimarães",
+    "id": "https://laravel.com/laravel-blog.post.437",
+    "publishedAt": "2026-03-27T07:13:54+00:00",
+    "title": "Cutting Laravel Cloud load times by 60% with Nightwatch",
+    "url": "https://laravel.com/blog/cutting-laravel-cloud-load-times-by-60-with-nightwatch"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.435",
+    "publishedAt": "2026-03-25T17:36:27+00:00",
+    "title": "Scheduled autoscaling for Laravel Cloud",
+    "url": "https://laravel.com/blog/scheduled-autoscaling-for-laravel-cloud"
+  },
+  {
+    "author": "Pascal Baljet",
+    "id": "https://laravel.com/laravel-blog.post.434",
+    "publishedAt": "2026-03-25T17:07:23+00:00",
+    "title": "Inertia v3: What's changed since the first beta",
+    "url": "https://laravel.com/blog/inertia-v3-whats-changed-since-the-first-beta"
+  },
+  {
+    "author": "Devon Garbalosa",
+    "id": "https://laravel.com/laravel-blog.post.433",
+    "publishedAt": "2026-03-25T11:35:18+00:00",
+    "title": "K6 load testing on Laravel Cloud: 17,000 requests per second and autoscaling under pressure",
+    "url": "https://laravel.com/blog/k6-load-testing-on-laravel-cloud"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.432",
+    "publishedAt": "2026-03-20T13:11:21+00:00",
+    "title": "Laravel Cloud CLI: Deploy and manage Laravel apps from the terminal",
+    "url": "https://laravel.com/blog/laravel-cloud-cli-deploy-manage-apps-terminal"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.431",
+    "publishedAt": "2026-03-18T14:47:00+00:00",
+    "title": "Which AI model is best for Laravel?",
+    "url": "https://laravel.com/blog/which-ai-model-is-best-for-laravel"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.430",
+    "publishedAt": "2026-03-17T15:48:00+00:00",
+    "title": "Managed databases are now available in Laravel Forge",
+    "url": "https://laravel.com/blog/managed-databases-are-now-available-in-laravel-forge"
+  },
+  {
+    "author": "Pushpak Chhajed",
+    "id": "https://laravel.com/laravel-blog.post.428",
+    "publishedAt": "2026-03-13T17:31:00+00:00",
+    "title": "Building multi-agent workflows with the Laravel AI SDK",
+    "url": "https://laravel.com/blog/building-multi-agent-workflows-with-the-laravel-ai-sdk"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.429",
+    "publishedAt": "2026-03-13T17:28:13+00:00",
+    "title": "Laravel MCP server: Auth & security best practices",
+    "url": "https://laravel.com/blog/laravel-mcp-server-auth-security-best-practices"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.427",
+    "publishedAt": "2026-03-12T15:00:30+00:00",
+    "title": "Laravel MCP: A complete guide",
+    "url": "https://laravel.com/blog/laravel-mcp-a-complete-guide"
+  },
+  {
+    "author": "Pascal Baljet",
+    "id": "https://laravel.com/laravel-blog.post.426",
+    "publishedAt": "2026-03-05T16:54:27+00:00",
+    "title": "Inertia.js v3 is now in beta",
+    "url": "https://laravel.com/blog/inertiajs-v3-is-now-in-beta"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.425",
+    "publishedAt": "2026-03-04T17:18:51+00:00",
+    "title": "Laravel AI SDK, Boost, or MCP: Which tool do you need?",
+    "url": "https://laravel.com/blog/laravel-ai-sdk-boost-or-mcp-which-tool-do-you-need"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.422",
+    "publishedAt": "2026-03-03T08:00:05+00:00",
+    "title": "Laravel Cloud API and CLI: Ship faster, automate more",
+    "url": "https://laravel.com/blog/laravel-cloud-api-and-cli-ship-faster-automate-more"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.423",
+    "publishedAt": "2026-03-02T16:19:42+00:00",
+    "title": "Laravel February product updates",
+    "url": "https://laravel.com/blog/laravel-february-product-updates"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.419",
+    "publishedAt": "2026-02-23T16:18:57+00:00",
+    "title": "Your AI agent can now deploy to Laravel Cloud (and write this blog)",
+    "url": "https://laravel.com/blog/your-ai-agent-can-now-deploy-to-laravel-cloud"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.420",
+    "publishedAt": "2026-02-20T15:20:00+00:00",
+    "title": "Laravel Cloud incident report: February 20, 2026",
+    "url": "https://laravel.com/blog/laravel-cloud-incident-report-february-20-2026"
+  },
+  {
+    "author": "Abby Gilson",
+    "id": "https://laravel.com/laravel-blog.post.417",
+    "publishedAt": "2026-02-10T18:46:52+00:00",
+    "title": "Larabelles: Building space in the Laravel community",
+    "url": "https://laravel.com/blog/larabelles-building-space-in-the-laravel-community"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.414",
+    "publishedAt": "2026-02-05T09:50:50+00:00",
+    "title": "Introducing the Laravel AI SDK",
+    "url": "https://laravel.com/blog/introducing-the-laravel-ai-sdk"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.415",
+    "publishedAt": "2026-02-03T08:22:38+00:00",
+    "title": "Laravel January product releases",
+    "url": "https://laravel.com/blog/laravel-january-product-releases"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.413",
+    "publishedAt": "2026-01-23T17:50:13+00:00",
+    "title": "Creating backup strategies in serverless Postgres with Laravel Cloud",
+    "url": "https://laravel.com/blog/creating-backup-strategies-in-serverless-postgres-with-laravel-cloud"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.412",
+    "publishedAt": "2026-01-15T14:12:18+00:00",
+    "title": "Laravel Wayfinder: End-to-end type safety for PHP and TypeScript",
+    "url": "https://laravel.com/blog/laravel-wayfinder-end-to-end-type-safety-for-php-and-typescript"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.411",
+    "publishedAt": "2026-01-09T12:09:21+00:00",
+    "title": "Laravel December product releases",
+    "url": "https://laravel.com/blog/laravel-december-product-releases"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.410",
+    "publishedAt": "2026-01-02T14:12:31+00:00",
+    "title": "Building with Laravel for impact. The Artisan of the Day is Hugo Monteiro.",
+    "url": "https://laravel.com/blog/building-with-laravel-for-impact-the-artisan-of-the-day-is-hugo-monteiro"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.408",
+    "publishedAt": "2025-12-26T14:23:02+00:00",
+    "title": "Building scalable Laravel systems. The Artisan of the Day is Lucas Giovanny.",
+    "url": "https://laravel.com/blog/building-scalable-laravel-systems-the-artisan-of-the-day-is-lucas-giovanny"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.407",
+    "publishedAt": "2025-12-19T14:10:00+00:00",
+    "title": "Open source as a way of giving back: The Artisan of the Day is Daniel Petrica.",
+    "url": "https://laravel.com/blog/open-source-as-a-way-of-giving-back-the-artisan-of-the-day-is-daniel-petrica"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.409",
+    "publishedAt": "2025-12-17T16:40:59+00:00",
+    "title": "How we built Laravel Wrapped",
+    "url": "https://laravel.com/blog/how-we-built-laravel-wrapped"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.406",
+    "publishedAt": "2025-12-12T15:23:44+00:00",
+    "title": "Building with Laravel for ecommerce. The Artisan of the Day is Gulzar Ahmed.",
+    "url": "https://laravel.com/blog/building-with-laravel-for-ecommerce-the-artisan-of-the-day-is-gulzar-ahmed"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.405",
+    "publishedAt": "2025-12-05T17:56:30+00:00",
+    "title": "Writing clean code with Laravel: The Artisan of the Day is Jamie Peters.",
+    "url": "https://laravel.com/blog/writing-clean-code-with-laravel-the-artisan-of-the-day-is-jamie-peters"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.404",
+    "publishedAt": "2025-12-02T16:20:46+00:00",
+    "title": "Laravel November product releases",
+    "url": "https://laravel.com/blog/laravel-november-product-releases"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.403",
+    "publishedAt": "2025-11-28T15:18:00+00:00",
+    "title": "Building Laravel Mauritius. The Artisan of the Day is Percy Mamedy.",
+    "url": "https://laravel.com/blog/building-laravel-mauritius-the-artisan-of-the-day-is-percy-mamedy"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.402",
+    "publishedAt": "2025-11-27T15:47:33+00:00",
+    "title": "Best practices for scalable Cloud infrastructure with Laravel Cloud",
+    "url": "https://laravel.com/blog/best-practices-for-scalable-cloud-infrastructure-with-laravel-cloud"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.400",
+    "publishedAt": "2025-11-18T19:00:05+00:00",
+    "title": "Laravel developer-turned-educator. The Artisan of the Day is Pete Heslop.",
+    "url": "https://laravel.com/blog/laravel-developer-turned-educator-the-artisan-of-the-day-is-pete-heslop"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.399",
+    "publishedAt": "2025-11-14T15:37:39+00:00",
+    "title": "Fixing errors and empowering Laravel artisans. The Artisan of the Day is Punyapal Shah.",
+    "url": "https://laravel.com/blog/fixing-errors-and-empowering-laravel-artisans-the-artisan-of-the-day-is-punyapal-shah"
+  },
+  {
+    "author": "Alex Debecker",
+    "id": "https://laravel.com/laravel-blog.post.398",
+    "publishedAt": "2025-11-13T16:31:00+00:00",
+    "title": "Introducing WebSockets for Laravel Cloud, powered by Laravel Reverb",
+    "url": "https://laravel.com/blog/introducing-websockets-for-laravel-cloud-powered-by-laravel-reverb"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.397",
+    "publishedAt": "2025-11-07T15:06:02+00:00",
+    "title": "Building community and innovation with Laravel Senegal: The Artisan of the Day is Idrissa Ndiouck.",
+    "url": "https://laravel.com/blog/building-community-and-innovation-with-laravel-senegal-the-artisan-of-the-day-is-idrissa-ndiouck"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.396",
+    "publishedAt": "2025-10-31T15:21:05+00:00",
+    "title": "Taking Laravel across the Pond: The Artisan of the Day is Bill Mitchell.",
+    "url": "https://laravel.com/blog/taking-laravel-across-the-pond-the-artisan-of-the-day-is-bill-mitchell"
+  },
+  {
+    "author": "Laravel Team",
+    "id": "https://laravel.com/laravel-blog.post.395",
+    "publishedAt": "2025-10-29T19:04:23+00:00",
+    "title": "How to fix 502 error: PHP-FPM socket issues in PHP/Laravel Forge",
+    "url": "https://laravel.com/blog/how-to-fix-502-error-php-fpm-socket-issues-in-php-laravel-forge"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.393",
+    "publishedAt": "2025-10-24T17:47:45+00:00",
+    "title": "From .NET to Laravel: The Artisan of the Day is Bilal Haidar.",
+    "url": "https://laravel.com/blog/from-net-to-laravel-the-artisan-of-the-day-is-bilal-haidar"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.392",
+    "publishedAt": "2025-10-17T15:20:00+00:00",
+    "title": "Streaming global live events with Laravel. The Artisan of the Day is Gustavo Karkow.",
+    "url": "https://laravel.com/blog/streaming-global-live-events-with-laravel-the-artisan-of-the-day-is-gustavo-karkow"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.384",
+    "publishedAt": "2025-10-13T14:42:59+00:00",
+    "title": "How Romega cut 250 hours of DevOps work with Laravel Forge",
+    "url": "https://laravel.com/blog/how-romega-cut-250-hours-of-devops-work-with-laravel-forge"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.391",
+    "publishedAt": "2025-10-10T14:32:03+00:00",
+    "title": "Fullstack cybersecurity with Laravel. The Artisan of the Day is Akhila Sreekumar.",
+    "url": "https://laravel.com/blog/fullstack-cybersecurity-with-laravel-the-artisan-of-the-day-is-akhila-sreekumar"
+  },
+  {
+    "author": "André Valentin",
+    "id": "https://laravel.com/laravel-blog.post.390",
+    "publishedAt": "2025-10-09T16:55:44+00:00",
+    "title": "Laravel Nightwatch achieves SOC 2 Type 1 certification",
+    "url": "https://laravel.com/blog/laravel-nightwatch-achieves-soc-2-type-1-certification"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.389",
+    "publishedAt": "2025-10-06T16:19:00+00:00",
+    "title": "Server management doesn’t have to be a full-time job: Somnio tech’s story",
+    "url": "https://laravel.com/blog/server-management-doesnt-have-to-be-a-full-time-job-somnio-techs-story"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.388",
+    "publishedAt": "2025-10-01T19:24:14+00:00",
+    "title": "Evolving legacy at scale. The Artisan of the Day is Sara Bine.",
+    "url": "https://laravel.com/blog/evolving-legacy-at-scale-the-artisan-of-the-day-is-sara-bine"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.387",
+    "publishedAt": "2025-10-01T13:25:00+00:00",
+    "title": "Everything you need to know about the new Forge & Laravel VPS",
+    "url": "https://laravel.com/blog/everything-you-need-to-know-about-the-new-forge-laravel-vps"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.386",
+    "publishedAt": "2025-09-30T19:18:38+00:00",
+    "title": "From Minecraft servers to full-stack development. The Artisan of the Day is Matilde Enevoldsen.",
+    "url": "https://laravel.com/blog/from-minecraft-servers-to-full-stack-development-the-artisan-of-the-day-is-matilde-enevoldsen"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.385",
+    "publishedAt": "2025-09-29T14:05:51+00:00",
+    "title": "Breathing new life into legacy systems. The Artisan of the Day is Elena Cañete.",
+    "url": "https://laravel.com/blog/breathing-new-life-into-legacy-systems-the-artisan-of-the-day-is-elena-canete"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.383",
+    "publishedAt": "2025-09-28T14:48:00+00:00",
+    "title": "From freelancer to Laravel architect. The Artisan of the Day is Wendell Adriel.",
+    "url": "https://laravel.com/blog/from-freelancer-to-laravel-architect-the-artisan-of-the-day-is-wendell-adriel"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.382",
+    "publishedAt": "2025-09-27T15:45:43+00:00",
+    "title": "Laravel skepticism turned into advocacy. The Artisan of the Day is Nick Basile.",
+    "url": "https://laravel.com/blog/laravel-skepticism-turned-into-advocacy-the-artisan-of-the-day-is-nick-basile"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.381",
+    "publishedAt": "2025-09-26T17:32:13+00:00",
+    "title": "Using Laravel to power an AI storytelling startup. The Artisan of the Day is Kyle Arch.",
+    "url": "https://laravel.com/blog/using-laravel-to-power-an-ai-storytelling-startup-the-artisan-of-the-day-is-kyle-arch"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.380",
+    "publishedAt": "2025-09-25T15:07:23+00:00",
+    "title": "Invoicing with Laravel. The Artisan of the Day is George Drakakis.",
+    "url": "https://laravel.com/blog/invoicing-with-laravel-the-artisan-of-the-day-is-george-drakakis"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.379",
+    "publishedAt": "2025-09-24T03:04:42+00:00",
+    "title": "Building Laravel Senegal. The Artisan of the Day is Kheraba Diaby.",
+    "url": "https://laravel.com/blog/building-laravel-senegal-the-artisan-of-the-day-is-kheraba-diaby"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.378",
+    "publishedAt": "2025-09-23T15:28:05+00:00",
+    "title": "Laravel keeps teams lean. The Artisan of the Day is Steve Beyatte.",
+    "url": "https://laravel.com/blog/laravel-keeps-teams-lean-the-artisan-of-the-day-is-steve-beyatte"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.377",
+    "publishedAt": "2025-09-22T15:14:13+00:00",
+    "title": "From game development to bootstrapped success. The Artisan of the Day is Val Hinov.",
+    "url": "https://laravel.com/blog/from-game-development-to-bootstrapped-success-the-artisan-of-the-day-is-val-hinov"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.376",
+    "publishedAt": "2025-09-21T12:21:59+00:00",
+    "title": "Bringing security to the Laravel community. The Artisan of the Day is Stephen Rees-Carter.",
+    "url": "https://laravel.com/blog/bringing-security-to-the-laravel-community-the-artisan-of-the-day-is-stephen-rees-carter"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.375",
+    "publishedAt": "2025-09-20T15:12:39+00:00",
+    "title": "Building the tools you wish you had. The Artisan of the Day is Mohamed Charrafi.",
+    "url": "https://laravel.com/blog/building-the-tools-you-wish-you-had-the-artisan-of-the-day-is-mohamed-charrafi"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.374",
+    "publishedAt": "2025-09-19T15:19:17+00:00",
+    "title": "Laravel, Kilopixel, and building for human connection. The Artisan of the Day is Ben Holmen.",
+    "url": "https://laravel.com/blog/laravel-kilopixel-and-building-for-human-connection-the-artisan-of-the-day-is-ben-holmen"
+  },
+  {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.373",
+    "publishedAt": "2025-09-19T08:40:00+00:00",
+    "title": "Laravel Idea plugin is free for PhpStorm",
+    "url": "https://laravel.com/blog/laravel-idea-plugin-is-free-for-phpstorm"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.370",
+    "publishedAt": "2025-09-18T16:20:09+00:00",
+    "title": "Breaking barriers in education and technology. The Artisan of the Day is Fathima Fasna.",
+    "url": "https://laravel.com/blog/breaking-barriers-in-education-and-technology-the-artisan-of-the-day-is-fathima-fasna"
+  },
+  {
+    "author": "Ashley Hindle",
+    "id": "https://laravel.com/laravel-blog.post.372",
+    "publishedAt": "2025-09-18T14:45:00+00:00",
+    "title": "Introducing Laravel MCP: Build with the universal AI standard",
+    "url": "https://laravel.com/blog/introducing-laravel-mcp-build-with-the-universal-ai-standard"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.369",
+    "publishedAt": "2025-09-17T15:16:18+00:00",
+    "title": "Using tech to tackle homelessness. The Artisan of the Day is Kevin McKee.",
+    "url": "https://laravel.com/blog/using-tech-to-tackle-homelessness-the-artisan-of-the-day-is-kevin-mckee"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.366",
+    "publishedAt": "2025-09-16T16:06:00+00:00",
+    "title": "From self-taught PHP to SaaS creator. The Artisan of the Day is Vladimir Nikolic.",
+    "url": "https://laravel.com/blog/from-self-taught-php-to-saas-creator-the-artisan-of-the-day-is-vladimir-nikolic"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.368",
+    "publishedAt": "2025-09-15T15:48:32+00:00",
+    "title": "Your software should be fantastic. The Artisan of the Day is Marc Beinder.",
+    "url": "https://laravel.com/blog/your-software-should-be-fantastic-the-artisan-of-the-day-is-marc-beinder"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.371",
+    "publishedAt": "2025-09-15T15:05:00+00:00",
+    "title": "1M deploys on Laravel Cloud: Lessons on billing, admin & integrations",
+    "url": "https://laravel.com/blog/1m-deploys-on-laravel-cloud-lessons-on-billing-admin-integrations"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.367",
+    "publishedAt": "2025-09-14T15:13:06+00:00",
+    "title": "Building up the Laravel community in the Philippines: The Artisan of the Day is Prince John Santillan.",
+    "url": "https://laravel.com/blog/building-up-the-laravel-community-in-the-philippines-the-artisan-of-the-day-is-prince-john-santillan"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.361",
+    "publishedAt": "2025-09-13T15:07:11+00:00",
+    "title": "From PHP3 to Laravel Live. The Artisan of the Day is Kasper Hartwich.",
+    "url": "https://laravel.com/blog/from-php3-to-laravel-live-the-artisan-of-the-day-is-kasper-hartwich"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.365",
+    "publishedAt": "2025-09-12T15:35:47+00:00",
+    "title": "The Laravel fanboy who made NativePHP possible. The Artisan of the Day is Shane Rosenthal.",
+    "url": "https://laravel.com/blog/the-laravel-fanboy-who-made-nativephp-possible-the-artisan-of-the-day-is-shane-rosenthal"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.364",
+    "publishedAt": "2025-09-11T15:21:52+00:00",
+    "title": "From numbers to code. The Artisan of the Day is Kristian Just Kastrup.",
+    "url": "https://laravel.com/blog/from-numbers-to-code-the-artisan-of-the-day-is-kristian-just-kastrup"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.362",
+    "publishedAt": "2025-09-10T15:02:15+00:00",
+    "title": "Visual Basic, mentoring, and community building. The Artisan of the Day is Ibrahim Abotaleb.",
+    "url": "https://laravel.com/blog/visual-basic-mentoring-and-community-building-the-artisan-of-the-day-is-ibrahim-abotaleb"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.363",
+    "publishedAt": "2025-09-10T14:35:00+00:00",
+    "title": "What to expect in the next generation of Laravel Forge",
+    "url": "https://laravel.com/blog/what-to-expect-in-the-next-generation-of-laravel-forge"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.359",
+    "publishedAt": "2025-09-09T14:50:12+00:00",
+    "title": "Building smarter e-commerce with Laravel: The Artisan of the Day is Emma De Silva.",
+    "url": "https://laravel.com/blog/building-smarter-e-commerce-with-laravel-the-artisan-of-the-day-is-emma-de-silva"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.357",
+    "publishedAt": "2025-09-08T15:42:54+00:00",
+    "title": "Early start, continuous learning. The Artisan of the Day is Diana Scharf.",
+    "url": "https://laravel.com/blog/early-start-continuous-learning-the-artisan-of-the-day-is-diana-scharf"
+  },
+  {
+    "author": "Ferenc Bartha",
+    "id": "https://laravel.com/laravel-blog.post.340",
+    "publishedAt": "2025-09-08T14:36:54+00:00",
+    "title": "Our new approach to Laravel product support",
+    "url": "https://laravel.com/blog/our-new-approach-to-laravel-product-support"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.358",
+    "publishedAt": "2025-09-07T16:25:50+00:00",
+    "title": "Why standardization matters. The Artisan of the Day is Sigurd Hansen.",
+    "url": "https://laravel.com/blog/why-standardization-matters-the-artisan-of-the-day-is-sigurd-hansen"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.356",
+    "publishedAt": "2025-09-06T16:38:00+00:00",
+    "title": "Quantifying tech debt: The Artisan of the Day is Ed Grosvenor",
+    "url": "https://laravel.com/blog/quantifying-tech-debt-the-artisan-of-the-day-is-ed-grosvenor"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.355",
+    "publishedAt": "2025-09-05T16:19:21+00:00",
+    "title": "An industrial designer turned Laravel dev: The Artisan of the Day is Morten Harders.",
+    "url": "https://laravel.com/blog/an-industrial-designer-turned-laravel-dev-the-artisan-of-the-day-is-morten-harders"
+  },
+  {
+    "author": "André Valentin",
+    "id": "https://laravel.com/laravel-blog.post.360",
+    "publishedAt": "2025-09-05T09:54:00+00:00",
+    "title": "Laravel Cloud achieves SOC 2 Type 2 certification, Nightwatch and Forge next",
+    "url": "https://laravel.com/blog/laravel-cloud-achieves-soc-2-type-2-certification-nightwatch-and-forge-next"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.352",
+    "publishedAt": "2025-09-04T16:06:31+00:00",
+    "title": "13 years of Laravel, SaaS, and knowledge sharing: The Artisan of the Day is Peter Suhm.",
+    "url": "https://laravel.com/blog/13-years-of-laravel-saas-and-knowledge-sharing-the-artisan-of-the-day-is-peter-suhm"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.354",
+    "publishedAt": "2025-09-03T16:34:43+00:00",
+    "title": "Old-school craft: The Artisan of the Day is Simon Hamp.",
+    "url": "https://laravel.com/blog/old-school-craft-the-artisan-of-the-day-is-simon-hamp"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.353",
+    "publishedAt": "2025-09-02T15:31:00+00:00",
+    "title": "From freelancer to SaaS creator: The Artisan of the Day is Bjorn Lindholm Hansen",
+    "url": "https://laravel.com/blog/from-freelancer-to-saas-creator-the-artisan-of-the-day-is-bjorn-lindholm-hansen"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.351",
+    "publishedAt": "2025-09-01T14:21:00+00:00",
+    "title": "Migrating a platform in 3 days: The Artisan of the Day is Dan Ferguson.",
+    "url": "https://laravel.com/blog/migrating-a-platform-in-3-days-the-artisan-of-the-day-is-dan-ferguson"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.349",
+    "publishedAt": "2025-08-31T12:49:14+00:00",
+    "title": "Laravel as a trampoline: The Artisan of the Day is Austin White.",
+    "url": "https://laravel.com/blog/laravel-as-a-trampoline-the-artisan-of-the-day-is-austin-white"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.347",
+    "publishedAt": "2025-08-30T12:40:52+00:00",
+    "title": "Ten years of Laravel and counting: The Artisan of the Day is Andy Hinkle.",
+    "url": "https://laravel.com/blog/ten-years-of-laravel-and-counting-the-artisan-of-the-day-is-andy-hinkle"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.350",
+    "publishedAt": "2025-08-29T12:04:56+00:00",
+    "title": "From framework-hopping to Laravel focused: The Artisan of the Day is Bert De Swaef.",
+    "url": "https://laravel.com/blog/from-framework-hopping-to-laravel-focused-the-artisan-of-the-day-is-bert-de-swaef"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.348",
+    "publishedAt": "2025-08-28T14:02:23+00:00",
+    "title": "From grit to growth: The Artisan of the Day is Daniel Gouvignon.",
+    "url": "https://laravel.com/blog/from-grit-to-growth-the-artisan-of-the-day-is-daniel-gouvignon"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.346",
+    "publishedAt": "2025-08-27T15:43:49+00:00",
+    "title": "From hobby to hustle: The Artisan of the Day is Ryan Bilesky",
+    "url": "https://laravel.com/blog/from-hobby-to-hustle-the-artisan-of-the-day-is-ryan-bilesky"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.345",
+    "publishedAt": "2025-08-26T14:24:00+00:00",
+    "title": "Building with purpose: The Artisan of the Day is Alpesh Nakrani.",
+    "url": "https://laravel.com/blog/building-with-purpose-the-artisan-of-the-day-is-alpesh-nakrani"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.343",
+    "publishedAt": "2025-08-25T15:49:35+00:00",
+    "title": "From CakePHP to Laravel community architect: The Artisan of the Day is Abbas Ali.",
+    "url": "https://laravel.com/blog/from-cakephp-to-laravel-community-architect-the-artisan-of-the-day-is-abbas-ali"
+  },
+  {
+    "author": "Ashley Hindle",
+    "id": "https://laravel.com/laravel-blog.post.344",
+    "publishedAt": "2025-08-25T15:22:19+00:00",
+    "title": "AI coding tips for Laravel developers",
+    "url": "https://laravel.com/blog/ai-coding-tips-for-laravel-developers"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.342",
+    "publishedAt": "2025-08-24T12:09:22+00:00",
+    "title": "Laravel as a lifeline: The Artisan of the Day is Dana Mirafzal.",
+    "url": "https://laravel.com/blog/laravel-as-a-lifeline-the-artisan-of-the-day-is-dana-mirafzal"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.339",
+    "publishedAt": "2025-08-23T12:16:00+00:00",
+    "title": "From Liège to Laravel: The Artisan of the Day is Adrien Leloup.",
+    "url": "https://laravel.com/blog/from-liege-to-laravel-the-artisan-of-the-day-is-adrien-leloup"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.341",
+    "publishedAt": "2025-08-22T12:18:23+00:00",
+    "title": "Crafting code and the community: The Artisan of the Day is Harris Raftopoulos.",
+    "url": "https://laravel.com/blog/crafting-code-and-the-community-the-artisan-of-the-day-is-harris-raftopoulos"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.337",
+    "publishedAt": "2025-08-21T11:15:00+00:00",
+    "title": "Ambitious projects are the framework for success. The Artisan of the Day is Will King.",
+    "url": "https://laravel.com/blog/ambitious-projects-are-the-framework-for-success-the-artisan-of-the-day-is-will-king"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.336",
+    "publishedAt": "2025-08-20T12:23:02+00:00",
+    "title": "Git interactive rebase is a superpower. The Artisan of the Day is Rissa Jackson.",
+    "url": "https://laravel.com/blog/git-interactive-rebase-is-a-superpower-the-artisan-of-the-day-is-rissa-jackson"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.333",
+    "publishedAt": "2025-08-19T12:08:00+00:00",
+    "title": "Beyond vibe coding: The Artisan of the Day is Colin DeCarlo.",
+    "url": "https://laravel.com/blog/beyond-vibe-coding-the-artisan-of-the-day-is-colin-decarlo"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.334",
+    "publishedAt": "2025-08-18T10:55:06+00:00",
+    "title": "Livewire 4 is here! The Artisan of the Day is Caleb Porzio.",
+    "url": "https://laravel.com/blog/livewire-4-is-here-the-artisan-of-the-day-is-caleb-porzio"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.335",
+    "publishedAt": "2025-08-17T15:22:17+00:00",
+    "title": "Building Laravel's future. The Artisan of the Day is Tom Crary.",
+    "url": "https://laravel.com/blog/building-laravels-future-the-artisan-of-the-day-is-tom-crary"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.331",
+    "publishedAt": "2025-08-16T14:02:32+00:00",
+    "title": "Five steps to interfaces that connect. The Artisan of the Day is Leah Thompson.",
+    "url": "https://laravel.com/blog/five-steps-to-interfaces-that-connect-the-artisan-of-the-day-is-leah-thompson"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.330",
+    "publishedAt": "2025-08-15T09:42:25+00:00",
+    "title": "Migrating to Laravel with Lenny the Larva. The Artisan of the Day is Dave Kiss.",
+    "url": "https://laravel.com/blog/migrating-to-laravel-with-lenny-the-larva-the-artisan-of-the-day-is-dave-kiss"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.329",
+    "publishedAt": "2025-08-14T16:18:14+00:00",
+    "title": "Writing resilient code that bounces back. The Artisan of the Day is Zuzana Kunckova.",
+    "url": "https://laravel.com/blog/writing-resilient-code-that-bounces-back-the-artisan-of-the-day-is-zuzana-kunckova"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.328",
+    "publishedAt": "2025-08-13T16:40:56+00:00",
+    "title": "Why AI will not replace you. The Artisan of the Day is Dave Hicking.",
+    "url": "https://laravel.com/blog/why-ai-will-not-replace-you-the-artisan-of-the-day-is-dave-hicking"
+  },
+  {
+    "author": "Ashley Hindle",
+    "id": "https://laravel.com/laravel-blog.post.327",
+    "publishedAt": "2025-08-13T14:00:41+00:00",
+    "title": "Announcing Laravel Boost",
+    "url": "https://laravel.com/blog/announcing-laravel-boost"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.326",
+    "publishedAt": "2025-08-12T14:59:40+00:00",
+    "title": "Taming JavaScript complexity: The Artisan of the Day is Evan You",
+    "url": "https://laravel.com/blog/taming-javascript-complexity-the-artisan-of-the-day-is-evan-you"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.324",
+    "publishedAt": "2025-08-11T18:23:07+00:00",
+    "title": "Turbocharge your Laravel workflow with tmux. The Artisan of the Day is Alex Six.",
+    "url": "https://laravel.com/blog/turbocharge-your-laravel-workflow-with-tmux-the-artisan-of-the-day-is-alex-six"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.323",
+    "publishedAt": "2025-08-11T17:27:45+00:00",
+    "title": "Building Laravel Cloud: The web application",
+    "url": "https://laravel.com/blog/building-laravel-cloud-the-web-application"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.322",
+    "publishedAt": "2025-08-10T04:04:00+00:00",
+    "title": "Building high trust: The Artisan of the Day is John Drexler",
+    "url": "https://laravel.com/blog/building-high-trust-the-artisan-of-the-day-is-john-drexler"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.321",
+    "publishedAt": "2025-08-09T16:00:00+00:00",
+    "title": "Under Laravel Eloquent’s hood: The Artisan of the Day is Chris Morrell.",
+    "url": "https://laravel.com/blog/under-laravel-eloquents-hood-the-artisan-of-the-day-is-chris-morrell"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.320",
+    "publishedAt": "2025-08-08T16:40:00+00:00",
+    "title": "You should reinvent the wheel. The Artisan of the Day is Thiery Laverdure.",
+    "url": "https://laravel.com/blog/you-should-reinvent-the-wheel-the-artisan-of-the-day-is-thiery-laverdure"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.319",
+    "publishedAt": "2025-08-07T12:49:56+00:00",
+    "title": "Design patterns are everywhere in Laravel. The Artisan of the Day is Mary Perry.",
+    "url": "https://laravel.com/blog/design-patterns-are-everywhere-in-laravel-the-artisan-of-the-day-is-mary-perry"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.318",
+    "publishedAt": "2025-08-06T12:15:30+00:00",
+    "title": "Prism makes AI feel Laravel native. The Artisan of the Day is TJ Miller.",
+    "url": "https://laravel.com/blog/prism-makes-ai-feel-laravel-native-the-artisan-of-the-day-is-tj-miller"
+  },
+  {
+    "author": "Hank",
+    "id": "https://laravel.com/laravel-blog.post.317",
+    "publishedAt": "2025-08-05T13:46:00+00:00",
+    "title": "Testing can be joyful with Pest 4! The Artisan of the Day is Nuno Maduro.",
+    "url": "https://laravel.com/blog/testing-can-be-joyful-with-pest-4-the-artisan-of-the-day-is-nuno-maduro"
+  },
+  {
+    "author": "Hank",
+    "id": "https://laravel.com/laravel-blog.post.316",
+    "publishedAt": "2025-08-04T13:44:58+00:00",
+    "title": "You can just do things! The Artisan of the Day is Aaron Francis.",
+    "url": "https://laravel.com/blog/you-can-just-do-things-the-artisan-of-the-day-is-aaron-francis"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.312",
+    "publishedAt": "2025-07-29T17:00:00+00:00",
+    "title": "Everything we announced at Laracon US 2025",
+    "url": "https://laravel.com/blog/everything-we-announced-at-laracon-us-2025"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.190",
+    "publishedAt": "2025-07-24T14:34:00+00:00",
+    "title": "One minute or less: How we built Laravel Cloud’s architecture",
+    "url": "https://laravel.com/blog/one-minute-or-less-how-we-built-laravel-clouds-architecture"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.277",
+    "publishedAt": "2025-07-22T14:38:00+00:00",
+    "title": "Finding 402 errors within hours of installing Laravel Nightwatch",
+    "url": "https://laravel.com/blog/finding-402-errors-within-hours-of-installing-laravel-nightwatch"
+  },
+  {
+    "author": "Jess Archer",
+    "id": "https://laravel.com/laravel-blog.post.84",
+    "publishedAt": "2025-06-25T12:26:00+00:00",
+    "title": "Nightwatch found 78K exceptions in 2.7B events on Forge",
+    "url": "https://laravel.com/blog/nightwatch-found-78k-exceptions-in-27b-events-on-forge"
+  },
+  {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.189",
+    "publishedAt": "2025-06-24T11:40:00+00:00",
+    "title": "Building a multi-tenant architecture platform to scale the Emmys",
+    "url": "https://laravel.com/blog/building-a-multi-tenant-architecture-platform-to-scale-the-emmys"
+  },
+  {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.121",
+    "publishedAt": "2025-06-16T18:31:00+00:00",
+    "title": "160+ servers. 550M+ HTTP requests. Geocodio monitors with Laravel Nightwatch",
+    "url": "https://laravel.com/blog/160-servers-550m-http-requests-geocodio-monitors-with-laravel-nightwatch"
+  },
+  {
+    "author": "Jess Archer",
+    "id": "https://laravel.com/laravel-blog.post.69",
+    "publishedAt": "2025-06-16T18:30:00+00:00",
+    "title": "Announcing Laravel Nightwatch",
+    "url": "https://laravel.com/blog/announcing-laravel-nightwatch"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.94",
+    "publishedAt": "2025-05-29T14:10:00+00:00",
+    "title": "Laravel certification: Does it make you a better developer?",
+    "url": "https://laravel.com/blog/is-there-an-official-laravel-certification"
+  },
+  {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.87",
+    "publishedAt": "2025-05-08T22:02:00+00:00",
+    "title": "How Emmy® Award competitions handled 570% more users with Laravel",
+    "url": "https://laravel.com/blog/how-emmy-award-competitions-handled-570-more-users-with-laravel"
+  },
+  {
+    "author": "Chris Sev",
+    "id": "https://laravel.com/laravel-blog.post.72",
+    "publishedAt": "2025-05-01T14:59:00+00:00",
+    "title": "5 tools to estimate your Laravel Cloud bill",
+    "url": "https://laravel.com/blog/5-tools-to-estimate-your-laravel-cloud-bill"
+  },
+  {
+    "author": "André Valentin",
+    "id": "https://laravel.com/laravel-blog.post.293",
+    "publishedAt": "2025-03-26T03:04:00+00:00",
+    "title": "Laravel Cloud achieves SOC 2 Type 1 compliance",
+    "url": "https://laravel.com/blog/laravel-cloud-achieves-soc-2-type-1-compliance"
+  },
+  {
+    "author": "Chris Sev",
+    "id": "https://laravel.com/laravel-blog.post.156",
+    "publishedAt": "2025-03-19T21:40:00+00:00",
+    "title": "Laravel starter kits: A new beginning for your next project",
+    "url": "https://laravel.com/blog/laravel-starter-kits-a-new-beginning-for-your-next-project"
+  },
+  {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.1",
+    "publishedAt": "2025-02-21T21:26:00+00:00",
+    "title": "Laravel Cloud is live! Can you ship in 1 minute?",
+    "url": "https://laravel.com/blog/laravel-cloud-is-live-can-you-ship-in-1-minute"
+  },
+  {
+    "author": "Cynthia Bell McGills",
+    "id": "https://laravel.com/laravel-blog.post.15",
+    "publishedAt": "2024-12-17T16:40:00+00:00",
+    "title": "Laravel Nova 5.0 now available",
+    "url": "https://laravel.com/blog/laravel-nova-5-now-available"
+  },
+  {
+    "author": "Joe Tannenbaum",
+    "id": "https://laravel.com/laravel-blog.post.21",
+    "publishedAt": "2024-12-13T19:28:00+00:00",
+    "title": "Announcing Inertia 2.0: Redefining frontend development for Laravel",
+    "url": "https://laravel.com/blog/announcing-inertia-20-redefining-frontend-development-for-laravel"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.232",
+    "publishedAt": "2024-11-22T08:59:00+00:00",
+    "title": "Vapor: PHP 8.4 is now supported",
+    "url": "https://laravel.com/blog/laravel-vapor-php-84-support"
+  },
+  {
+    "author": "Hank",
+    "id": "https://laravel.com/laravel-blog.post.111",
+    "publishedAt": "2024-10-08T01:30:00+00:00",
+    "title": "Taylor’s morning routine & Laravel’s open source pledge",
+    "url": "https://laravel.com/blog/taylors-morning-routine-laravels-open-source-pledge"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.6",
+    "publishedAt": "2024-09-12T18:51:00+00:00",
+    "title": "Herd 1.11 now available",
+    "url": "https://laravel.com/blog/herd-1-dot-11"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.302",
+    "publishedAt": "2024-09-05T11:49:00+00:00",
+    "title": "Accel invests $57M into Laravel products & open-source framework",
+    "url": "https://laravel.com/blog/accel-invests-57m-into-laravel"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.198",
+    "publishedAt": "2024-07-08T14:30:00+00:00",
+    "title": "Improving Laravel application security with Aikido",
+    "url": "https://laravel.com/blog/improving-laravel-application-security-with-aikido"
+  },
+  {
+    "author": "Dries Vints",
+    "id": "https://laravel.com/laravel-blog.post.214",
+    "publishedAt": "2024-07-02T06:45:00+00:00",
+    "title": "Spark Stripe: PayPal support",
+    "url": "https://laravel.com/blog/spark-stripe-paypal-support"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.115",
+    "publishedAt": "2024-06-03T20:14:00+00:00",
+    "title": "Laravel application monitoring & debugging with Sentry",
+    "url": "https://laravel.com/blog/laravel-application-monitoring-debugging-with-sentry"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.49",
+    "publishedAt": "2024-04-04T12:32:00+00:00",
+    "title": "Encryption and the in-between",
+    "url": "https://laravel.com/blog/encryption-and-the-in-between"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.36",
+    "publishedAt": "2024-03-12T13:00:00+00:00",
+    "title": "Laravel 11 now available",
+    "url": "https://laravel.com/blog/laravel-11-now-available"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.23",
+    "publishedAt": "2023-12-19T13:00:00+00:00",
+    "title": "Octane + FrankenPHP",
+    "url": "https://laravel.com/blog/octane-frankenphp"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.99",
+    "publishedAt": "2023-08-17T13:29:00+00:00",
+    "title": "Forge: Zero-downtime deployments",
+    "url": "https://laravel.com/blog/forge-zero-downtime-deployments"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.215",
+    "publishedAt": "2023-07-26T16:00:00+00:00",
+    "title": "Introducing Volt: An elegantly crafted functional API for Livewire",
+    "url": "https://laravel.com/blog/introducing-volt-an-elegantly-crafted-functional-api-for-livewire"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.311",
+    "publishedAt": "2023-07-25T14:00:00+00:00",
+    "title": "Introducing Folio: Page based routing",
+    "url": "https://laravel.com/blog/introducing-folio-page-based-routing"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.68",
+    "publishedAt": "2023-02-13T19:29:00+00:00",
+    "title": "Laravel 10 released",
+    "url": "https://laravel.com/blog/laravel-v10-released"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.108",
+    "publishedAt": "2022-12-19T17:00:00+00:00",
+    "title": "Laravel loves PHP 8.2",
+    "url": "https://laravel.com/blog/laravel-loves-php-82"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.256",
+    "publishedAt": "2022-10-27T17:44:00+00:00",
+    "title": "Forge: Dark mode",
+    "url": "https://laravel.com/blog/forge-dark-mode"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.163",
+    "publishedAt": "2022-10-11T14:18:00+00:00",
+    "title": "Laravel: New environment encryption commands",
+    "url": "https://laravel.com/blog/laravel-new-environment-encryption-commands"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.16",
+    "publishedAt": "2022-08-30T09:06:00+00:00",
+    "title": "Ditching Google Analytics for Fathom",
+    "url": "https://laravel.com/blog/ditching-google-analytics-for-fathom"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.147",
+    "publishedAt": "2022-08-16T08:08:00+00:00",
+    "title": "Forge: New IP addresses",
+    "url": "https://laravel.com/blog/forge-new-ip-addresses"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.248",
+    "publishedAt": "2022-08-09T13:50:00+00:00",
+    "title": "Laravel: New DB commands",
+    "url": "https://laravel.com/blog/laravel-new-db-commands-and-more"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.161",
+    "publishedAt": "2022-07-19T13:02:00+00:00",
+    "title": "Laravel: New \"about\" command",
+    "url": "https://laravel.com/blog/laravel-new-about-command"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.213",
+    "publishedAt": "2022-07-15T13:13:00+00:00",
+    "title": "Laravel Pint v1.0 released",
+    "url": "https://laravel.com/blog/laravel-pint-v1-released"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.38",
+    "publishedAt": "2022-06-24T17:08:00+00:00",
+    "title": "Super-charging Laravel Forge deployments with environment variables",
+    "url": "https://laravel.com/blog/super-charging-laravel-forge-deployments-with-environment-variables"
+  },
+  {
+    "author": "Joe Dixon",
+    "id": "https://laravel.com/laravel-blog.post.202",
+    "publishedAt": "2022-06-23T14:08:00+00:00",
+    "title": "Vapor: Understanding concurrency",
+    "url": "https://laravel.com/blog/vapor-understanding-concurrency"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.239",
+    "publishedAt": "2022-04-21T13:06:00+00:00",
+    "title": "Manage Composer credentials with Laravel Forge",
+    "url": "https://laravel.com/blog/manage-composer-credentials-with-laravel-forge"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.91",
+    "publishedAt": "2022-01-06T10:50:00+00:00",
+    "title": "Managing disk space with \"ncdu\"",
+    "url": "https://laravel.com/blog/managing-disk-space-with-ncdu"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.216",
+    "publishedAt": "2022-01-05T14:30:00+00:00",
+    "title": "Deploying Soketi to Laravel Forge",
+    "url": "https://laravel.com/blog/deploying-soketi-to-laravel-forge"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.272",
+    "publishedAt": "2021-10-25T14:00:00+00:00",
+    "title": "Vapor: RDS proxies now support MySQL 8.0",
+    "url": "https://laravel.com/blog/vapor-rds-proxies-now-support-mysql-80"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.169",
+    "publishedAt": "2021-08-09T11:22:00+00:00",
+    "title": "Forge: Introducing the Forge CLI",
+    "url": "https://laravel.com/blog/forge-announcing-forge-cli"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.278",
+    "publishedAt": "2021-07-07T13:41:00+00:00",
+    "title": "Laravel 9 release date",
+    "url": "https://laravel.com/blog/laravel-9-release-date"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.224",
+    "publishedAt": "2021-06-24T14:00:00+00:00",
+    "title": "Deploying your Next.js app to Forge",
+    "url": "https://laravel.com/blog/deploying-your-nextjs-app-to-forge"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.247",
+    "publishedAt": "2021-06-18T10:09:00+00:00",
+    "title": "Deploying your Nuxt.js site to Laravel Forge",
+    "url": "https://laravel.com/blog/deploying-your-nuxtjs-site-to-laravel-forge"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.73",
+    "publishedAt": "2021-06-16T13:00:00+00:00",
+    "title": "Vapor: API Gateway vs load balancers",
+    "url": "https://laravel.com/blog/vapor-api-gateway-vs-load-balancers"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.297",
+    "publishedAt": "2021-06-11T15:00:00+00:00",
+    "title": "Vapor: Common infrastructure performance tips",
+    "url": "https://laravel.com/blog/vapor-common-infrastructure-performance-tips"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.85",
+    "publishedAt": "2021-04-21T12:54:00+00:00",
+    "title": "Forge: Octane support",
+    "url": "https://laravel.com/blog/forge-octane-support"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.177",
+    "publishedAt": "2021-03-30T13:32:00+00:00",
+    "title": "Forge: Deployment rollbacks",
+    "url": "https://laravel.com/blog/forge-deployment-rollbacks"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.143",
+    "publishedAt": "2021-03-15T13:55:00+00:00",
+    "title": "Forge: MeiliSearch server type",
+    "url": "https://laravel.com/blog/forge-meilisearch-server-type"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.309",
+    "publishedAt": "2021-03-05T15:44:00+00:00",
+    "title": "Forge: Using tags to organize your projects",
+    "url": "https://laravel.com/blog/forge-using-tags-to-organize-your-projects"
+  },
+  {
+    "author": "Dries Vints",
+    "id": "https://laravel.com/laravel-blog.post.78",
+    "publishedAt": "2021-02-08T16:25:00+00:00",
+    "title": "Cashier Stripe: Metered billing and Stripe Checkout support",
+    "url": "https://laravel.com/blog/cashier-stripe-metered-billing-and-stripe-checkout-support"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.40",
+    "publishedAt": "2021-01-25T16:31:00+00:00",
+    "title": "Laravel: Parallel testing is now available",
+    "url": "https://laravel.com/blog/laravel-parallel-testing-is-now-available"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.273",
+    "publishedAt": "2021-01-25T14:12:00+00:00",
+    "title": "Laravel: New release schedule",
+    "url": "https://laravel.com/blog/updates-to-laravels-versioning-policy"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.288",
+    "publishedAt": "2021-01-25T09:35:00+00:00",
+    "title": "Forge: Deploy keys now supported",
+    "url": "https://laravel.com/blog/forge-deploy-keys-now-supported"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.220",
+    "publishedAt": "2021-01-15T15:41:00+00:00",
+    "title": "Security: Laravel 6.20.12, 7.30.3 released",
+    "url": "https://laravel.com/blog/security-laravel-62012-7303-released"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.219",
+    "publishedAt": "2021-01-13T15:12:00+00:00",
+    "title": "Security: Laravel 6.20.11, 7.30.2, 8.22.1 released",
+    "url": "https://laravel.com/blog/security-laravel-62011-7302-8221-released"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.210",
+    "publishedAt": "2020-12-16T10:27:00+00:00",
+    "title": "Vapor: Docker based deployments",
+    "url": "https://laravel.com/blog/vapor-docker-based-deployments"
+  },
+  {
+    "author": "Dries Vints",
+    "id": "https://laravel.com/laravel-blog.post.135",
+    "publishedAt": "2020-11-26T15:21:00+00:00",
+    "title": "Laravel: PHP 8 support",
+    "url": "https://laravel.com/blog/laravel-php-8-support"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.292",
+    "publishedAt": "2020-11-17T12:10:00+00:00",
+    "title": "Vapor: Load balancer security policy updates",
+    "url": "https://laravel.com/blog/vapor-load-balancer-security-policy-updates"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.138",
+    "publishedAt": "2020-10-14T09:11:00+00:00",
+    "title": "Vapor: RDS proxies now available",
+    "url": "https://laravel.com/blog/vapor-rds-proxies-now-available"
+  },
+  {
+    "author": "Nuno Maduro",
+    "id": "https://laravel.com/laravel-blog.post.86",
+    "publishedAt": "2020-09-18T11:33:00+00:00",
+    "title": "Vapor: Customize default role",
+    "url": "https://laravel.com/blog/vapor-customize-default-role"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.34",
+    "publishedAt": "2020-09-17T10:02:00+00:00",
+    "title": "Envoyer: Extended deployment timeouts and new notification channels",
+    "url": "https://laravel.com/blog/envoyer-extended-deployment-timeouts-and-new-notification-channels"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.141",
+    "publishedAt": "2020-08-07T15:16:00+00:00",
+    "title": "Security release: Laravel 6.18.35, 7.24.0",
+    "url": "https://laravel.com/blog/security-release-laravel-61835-7240"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.70",
+    "publishedAt": "2020-08-06T15:07:00+00:00",
+    "title": "Security release: Laravel 6.18.34, 7.23.2",
+    "url": "https://laravel.com/blog/security-release-laravel-61834-7232"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.208",
+    "publishedAt": "2020-07-27T19:09:00+00:00",
+    "title": "Laravel cookie security releases",
+    "url": "https://laravel.com/blog/laravel-cookie-security-releases"
+  },
+  {
+    "author": "James Brooks",
+    "id": "https://laravel.com/laravel-blog.post.92",
+    "publishedAt": "2020-06-18T13:42:00+00:00",
+    "title": "Forge: Custom backup providers",
+    "url": "https://laravel.com/blog/forge-custom-backup-providers"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.227",
+    "publishedAt": "2020-04-16T14:43:00+00:00",
+    "title": "Forge: Metric monitoring",
+    "url": "https://laravel.com/blog/forge-metric-monitoring"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.281",
+    "publishedAt": "2020-03-13T13:55:00+00:00",
+    "title": "Security: Laravel 7.1.2 released",
+    "url": "https://laravel.com/blog/security-laravel-712-released"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.167",
+    "publishedAt": "2020-02-26T15:23:00+00:00",
+    "title": "Vapor: Custom Lambda events",
+    "url": "https://laravel.com/blog/vapor-trigger-the-cli-lambda-using-custom-events"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.284",
+    "publishedAt": "2020-02-11T13:02:00+00:00",
+    "title": "Vapor: Job timeouts",
+    "url": "https://laravel.com/blog/vapor-dealing-with-job-timeouts"
+  },
+  {
+    "author": "Dries Vints",
+    "id": "https://laravel.com/laravel-blog.post.206",
+    "publishedAt": "2019-10-08T15:07:00+00:00",
+    "title": "Password confirmation",
+    "url": "https://laravel.com/blog/password-confirmation"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.127",
+    "publishedAt": "2019-04-03T13:52:00+00:00",
+    "title": "Automatic event / listener discovery",
+    "url": "https://laravel.com/blog/automatic-event-listener-discovery"
+  },
+  {
+    "author": "Taylor Otwell",
+    "id": "https://laravel.com/laravel-blog.post.26",
+    "publishedAt": "2019-03-19T14:23:00+00:00",
+    "title": "Unique rule SQL injection warning",
+    "url": "https://laravel.com/blog/unique-rule-sql-injection-warning"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.131",
+    "publishedAt": "2019-02-07T18:27:00+00:00",
+    "title": "Connect to your Forge server using SSH or SFTP",
+    "url": "https://laravel.com/blog/forge-connect-to-your-server-using-ssh-or-sftp"
+  },
+  {
+    "author": "Mohamed Said",
+    "id": "https://laravel.com/laravel-blog.post.238",
+    "publishedAt": "2019-01-09T07:46:00+00:00",
+    "title": "Forge: Update the maximum execution time",
+    "url": "https://laravel.com/blog/forge-update-the-maximum-execution-time"
+  }
+]

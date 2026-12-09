@@ -21,7 +21,8 @@ import {upstreamDocLink} from './src/utils/upstream-doc-link.mjs';
 import {normalizeDocumentInput} from './src/utils/document-input.mjs';
 import {addDocumentSeo} from './src/utils/document-seo.mjs';
 import {parseDocumentFrontMatter} from './src/utils/document-front-matter.mjs';
-import versions from './versions.json';
+import versions from './content/versions/php.json';
+import {sourceVcs} from './src/site/source-path.mjs';
 import {announcement} from './src/theme/AnnouncementBar/config';
 import {DISMISSAL_ATTRIBUTE, DISMISSAL_STORAGE_KEY} from './src/theme/AnnouncementBar/constants';
 
@@ -59,6 +60,7 @@ const MARKDOWN_ASSET_ROOTS = [...MARKDOWN_SOURCE_ROOTS, ...STATIC_DIRS];
 const SITEMAP_LASTMOD = process.env.DOCUSAURUS_SITEMAP_LASTMOD === '0' ? null : 'date';
 
 const config: Config = {
+  future: {experimental_vcs: sourceVcs(SITE_DIR)},
   title: 'Laravel',
   tagline: '라라벨',
   favicon: 'img/favicon.png',
@@ -172,7 +174,8 @@ const config: Config = {
           v, {label: v, path: v === latest ? '' : v, ...(v === 'main' && {banner: 'unreleased'})},
         ])),
         // 기타 설정
-        editUrl: 'https://github.com/letsescape/laravel-docs/tree/main/',
+        editUrl: ({version, locale, docPath}: {version: string; locale: string; docPath: string}) =>
+          `https://github.com/letsescape/laravel-docs/tree/main/content/translations/docs/${framework}/${version}/${locale}/${docPath}`,
         beforeDefaultRemarkPlugins: [
           [
             validateLocalAssetsPlugin,

@@ -14,7 +14,6 @@ export interface Section {
   examples?: Example[];
   cards?: {title: Copy; body: Copy}[];
   link?: {label: Copy; href: string};
-  stats?: [string, string, string, string];
   questions?: {q: Copy; a: Copy}[];
   related?: Product[];
 }
@@ -41,7 +40,6 @@ export const guide: Copy = ['문서 읽기', 'ドキュメントを読む'];
 export const start: Copy = ['시작하기', '始める'];
 export const faq: Copy = ['자주 묻는 질문', 'よくある質問'];
 export const agentStack: Copy = ['에이전트 도구', 'エージェント開発ツール'];
-export const numbers: Copy = ['프로젝트 현황', 'プロジェクトの状況'];
 
 export const productNames: Record<Product, string> = {
   overview: 'Laravel AI',

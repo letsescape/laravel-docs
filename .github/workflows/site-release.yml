@@ -1,0 +1,170 @@
+name: Validate and Release Site
+
+on:
+  workflow_call:
+    inputs:
+      source_sha:
+        type: string
+        required: true
+      candidates_artifact:
+        type: string
+        default: ''
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: ${{ inputs.candidates_artifact != '' && 'content-sync-writer' || format('site-build-{0}', github.run_id) }}
+      queue: max
+      cancel-in-progress: false
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+      changed: ${{ steps.source.outputs.changed }}
+      artifact: ${{ steps.source.outputs.artifact }}
+    steps:
+      - name: Validate deployment branch
+        if: github.event_name != 'pull_request'
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" != branch ] || [ "$REF_NAME" != main ]; then
+            echo 'Production publication requires the main branch.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.candidates_artifact != '' && 'main' || inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.14'
+      - name: Download candidates
+        if: inputs.candidates_artifact != ''
+        uses: actions/download-artifact@v5
+        with:
+          name: ${{ inputs.candidates_artifact }}
+          path: ${{ runner.temp }}/content-candidates
+      - name: Apply candidates
+        if: inputs.candidates_artifact != ''
+        run: |
+          # apply의 --root는 격리 여부 비교용 경로이며 파일을 읽지 않는다.
+          uv run --project content-sync --locked python content-sync/main.py apply \
+            --root "$RUNNER_TEMP/content-source" --checkout "$GITHUB_WORKSPACE" \
+            --input-report "$RUNNER_TEMP/content-candidates/report.json" --revalidate-base
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'docs: synchronize content'
+          fi
+      - name: Record source
+        id: source
+        env:
+          CANDIDATES: ${{ inputs.candidates_artifact }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          changed=true
+          if [ -n "$CANDIDATES" ] && [ "$sha" = "$(git rev-parse origin/main)" ]; then changed=false; fi
+          {
+            echo "sha=$sha"
+            echo "changed=$changed"
+            echo "artifact=github-pages-$sha-$GITHUB_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        if: steps.source.outputs.changed == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request' && steps.source.outputs.changed == 'true'
+      - name: Validate site
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          npm ci --ignore-scripts
+          make preflight
+          npx playwright install --with-deps chromium
+          npm run serve -- --host 127.0.0.1 --port 3000 > "$RUNNER_TEMP/site.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then break; fi
+            sleep 1
+          done
+          if ! curl --fail --silent http://127.0.0.1:3000/ > /dev/null; then
+            echo 'Site preview did not start.' >&2
+            cat "$RUNNER_TEMP/site.log" >&2
+            exit 1
+          fi
+          PLAYWRIGHT_SKIP_WEBSERVER=1 npm run test:e2e -- \
+            tests/e2e/homepage.spec.ts tests/e2e/framework-landings.spec.ts tests/e2e/document-markdown.spec.ts --reporter=line
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Upload validated site
+        if: github.event_name != 'pull_request' && steps.source.outputs.changed == 'true'
+        id: artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          path: build
+          retention-days: 7
+      - name: Push validated content
+        if: inputs.candidates_artifact != '' && steps.source.outputs.changed == 'true'
+        env:
+          PUSH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          authorization=$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$authorization"
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          if ! git -c "http.extraHeader=Authorization: Basic $authorization" push "$remote" HEAD:refs/heads/main; then
+            git -c "http.extraHeader=Authorization: Basic $authorization" fetch "$remote" main
+            git merge-base --is-ancestor "$EXPECTED_SHA" FETCH_HEAD
+          fi
+      - name: Record validated artifact
+        if: github.event_name != 'pull_request' && steps.source.outputs.changed == 'true'
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact_id }}
+        run: |
+          echo "Validated commit: $SOURCE_SHA; Pages artifact: $ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages-production
+      queue: max
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Skip superseded deployment
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          if [ "$current_sha" = "$EXPECTED_SHA" ]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+            echo "superseded: $EXPECTED_SHA; current main: $current_sha" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Deploy validated artifact
+        if: steps.current.outputs.deploy == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+      - name: Record deployed source
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          SOURCE_SHA: ${{ needs.build.outputs.sha }}
+          ARTIFACT_NAME: ${{ needs.build.outputs.artifact }}
+        run: echo "Deployed commit $SOURCE_SHA from $ARTIFACT_NAME" >> "$GITHUB_STEP_SUMMARY"

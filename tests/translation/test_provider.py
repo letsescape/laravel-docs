@@ -1,0 +1,297 @@
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import httpx
+
+from content_sync.common import SyncError
+from content_sync.provider import ApiAdapter, CliAdapter, ProviderConfig, ProviderError, Reply, Translator, translated_fields
+
+
+class ProviderTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.cache = Path(self.directory.name)
+        self.primary = ProviderConfig("openai", "test")
+        self.backup = ProviderConfig("claude", "backup")
+
+    def translator(self, adapter, **kwargs):
+        return Translator(self.primary, cache=self.cache, adapter=adapter, sleep=lambda _: None, **kwargs)
+
+    def test_locale_guidance_is_in_prompt_and_invalidates_cache(self):
+        prompts = []
+        def adapter(config, prompt, timeout):
+            prompts.append(prompt)
+            return Reply('ok')
+        first = self.translator(adapter)
+        first.translate({'locale': 'ko'}, str)
+        self.assertIn('프로바이더', prompts[0])
+        guidance = self.cache / 'prompts'; guidance.mkdir()
+        (guidance / 'ko.md').write_text('새 번역 지침')
+        with patch('content_sync.provider.PROMPTS', guidance):
+            second = self.translator(adapter)
+            second.translate({'locale': 'ko'}, str)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn('새 번역 지침', prompts[1])
+
+    def test_japanese_guidance_keeps_lines_and_invalidates_cached_translation(self):
+        prompts = []
+        def adapter(config, prompt, timeout):
+            prompts.append(prompt)
+            return Reply('ok')
+        guidance = self.cache / 'prompts'; guidance.mkdir()
+        file = guidance / 'ja.md'
+        file.write_text('# 日本語\n\n| Term | Meaning |\n| application | アプリケーション |\n')
+        with patch('content_sync.provider.PROMPTS', guidance):
+            self.translator(adapter).translate({'locale': 'ja'}, str)
+            self.translator(adapter).translate({'locale': 'ja'}, str)
+            file.write_text(file.read_text() + '\n追加の翻訳指示\n')
+            self.translator(adapter).translate({'locale': 'ja'}, str)
+        self.assertEqual(len(prompts), 2)
+        self.assertIn('| Term | Meaning |\n| application | アプリケーション |', prompts[0])
+        self.assertIn('追加の翻訳指示', prompts[1])
+
+    def test_korean_provider_glossary_rejects_new_variants(self):
+        for value in ('서비스 제공자를 등록합니다.', '서비스 공급자를 등록합니다.'):
+            with self.assertRaises(SyncError) as error:
+                translated_fields(json.dumps({'text': value}), {'text': 'Register the service provider.'}, 'ko')
+            self.assertEqual(error.exception.code, 'glossary_mismatch')
+        self.assertEqual(translated_fields('{"text":"서비스 프로바이더를 등록합니다."}',
+                         {'text': 'Register the service provider.'}, 'ko')['text'], '서비스 프로바이더를 등록합니다.')
+
+    def test_preserved_names_and_identifiers_do_not_require_added_locale_text(self):
+        for locale in ('ko', 'ja'):
+            for source in ('Laracon EU', 'Laracon India', 'Laravel Live Japan', '**Passport**',
+                           '**whereBetween / orWhereBetween**'):
+                with self.subTest(locale=locale, source=source):
+                    self.assertEqual(translated_fields(json.dumps({'name': source}), {'name': source}, locale), {'name': source})
+            for source in ('Getting Started', 'Install Passport', 'The application uses Passport.'):
+                with self.subTest(locale=locale, source=source), self.assertRaisesRegex(SyncError, 'field name'):
+                    translated_fields(json.dumps({'name': source}), {'name': source}, locale)
+        with self.assertRaisesRegex(SyncError, 'field name'):
+            translated_fields('{"name":""}', {'name': 'Title'}, 'ko')
+
+    def test_failover_and_durable_resume(self):
+        calls = []
+        def adapter(config, prompt, timeout):
+            calls.append(config.name)
+            if config.name == "openai":
+                raise ProviderError("http_503", retry=True, failover=True)
+            return Reply('{"title":"제목"}')
+        validate = lambda text: translated_fields(text, {"title": "Title"}, "ko")
+        first = self.translator(adapter, backup=self.backup)
+        self.assertEqual(first.translate({"source": "Title"}, validate), {"title": "제목"})
+        self.assertEqual(calls, ["openai", "openai", "claude"])
+        second = self.translator(adapter, backup=self.backup)
+        self.assertEqual(second.translate({"source": "Title"}, validate), {"title": "제목"})
+        self.assertEqual(second.calls, 0)
+
+    def test_content_repair_shares_three_call_limit(self):
+        translator = self.translator(lambda *_: Reply('{}'), backup=self.backup)
+        with self.assertRaises(SyncError):
+            translator.translate({}, lambda text: translated_fields(text, {"title": "Title"}, "ko"))
+        self.assertEqual(translator.calls, 3)
+        self.assertEqual(list(self.cache.iterdir()), [])
+
+    def test_content_repair_identifies_the_field_and_missing_marker(self):
+        def adapter(config, prompt, timeout):
+            if 'field title' in prompt and 'missing' in prompt and '⟦P0⟧' in prompt:
+                return Reply('{"title":"제목 ⟦P0⟧"}')
+            return Reply('{"title":"제목"}')
+        translator = self.translator(adapter)
+        actual = translator.translate({}, lambda value: translated_fields(value, {'title': 'Title ⟦P0⟧'}, 'ko'))
+        self.assertEqual(actual, {'title': '제목 ⟦P0⟧'})
+        self.assertEqual(translator.calls, 2)
+
+    def test_content_repair_identifies_a_duplicated_marker(self):
+        def adapter(config, prompt, timeout):
+            if "field 33" in prompt and "unexpected ['⟦P2⟧']" in prompt:
+                return Reply('{"33":"요청을 ⟦P2⟧에 전달하면 응답합니다."}')
+            return Reply('{"33":"⟦P2⟧에 전달합니다. ⟦P2⟧가 응답합니다."}')
+        translator = self.translator(adapter)
+        actual = translator.translate({}, lambda value: translated_fields(value, {'33': 'Pass to ⟦P2⟧, which responds.'}, 'ko'))
+        self.assertEqual(actual['33'].count('⟦P2⟧'), 1)
+        self.assertEqual(translator.calls, 2)
+
+    def test_rate_limit_does_not_switch_provider(self):
+        calls = []
+        def adapter(config, *_):
+            calls.append(config.name)
+            raise ProviderError("http_429", retry=True)
+        with self.assertRaises(ProviderError):
+            self.translator(adapter, backup=self.backup).translate({}, str)
+        self.assertEqual(calls, ["openai"] * 3)
+
+    def test_fatal_error_is_not_retried(self):
+        def adapter(*_):
+            raise ProviderError("quota")
+        translator = self.translator(adapter, backup=self.backup)
+        with self.assertRaises(ProviderError):
+            translator.translate({}, str)
+        self.assertEqual(translator.calls, 1)
+
+    def test_budget_prevents_call_and_changed_input_invalidates_cache(self):
+        translator = self.translator(lambda *_: Reply('ok'), max_calls=1)
+        self.assertEqual(translator.translate({"source": "one"}, str), "ok")
+        with self.assertRaises(SyncError):
+            translator.translate({"source": "two"}, str)
+        self.assertEqual(translator.calls, 1)
+
+    def test_oversize_never_calls_adapter(self):
+        translator = self.translator(lambda *_: self.fail("called"))
+        with self.assertRaisesRegex(SyncError, "분할"):
+            translator.translate({"source": "x" * 40000}, str)
+
+    def test_timeout_failover_records_uncertainty_and_deadline_stops_wait(self):
+        def adapter(config, *_):
+            if config.name == 'openai':
+                raise ProviderError('timeout', retry=True, failover=True, uncertain=True, request_id='request-1')
+            return Reply('ok')
+        translator = self.translator(adapter, backup=self.backup)
+        self.assertEqual(translator.translate({}, str), 'ok')
+        self.assertEqual(translator.calls, 3)
+        self.assertTrue(translator.attempts[0]['uncertain'])
+        self.assertEqual(translator.attempts[0]['request_id'], 'request-1')
+        def delayed(*_):
+            raise ProviderError('http_429', retry=True, delay=120)
+        translator = Translator(self.primary, cache=self.cache, adapter=delayed, clock=lambda: 0,
+                                sleep=lambda _: self.fail('cannot wait beyond deadline'), seconds=60)
+        with self.assertRaises(SyncError) as raised:
+            translator.translate({'different': True}, str)
+        self.assertEqual(raised.exception.code, 'deadline')
+        self.assertEqual(translator.calls, 1)
+
+    def test_cached_reply_is_revalidated_before_reuse(self):
+        translator = self.translator(lambda *_: Reply('old'))
+        translator.translate({}, str)
+        def validate(value):
+            if value != 'new': raise SyncError('updated_validator', 'old output rejected')
+            return value
+        second = self.translator(lambda *_: Reply('new'))
+        self.assertEqual(second.translate({}, validate), 'new')
+        self.assertEqual(second.calls, 1)
+        self.assertEqual(second.reused, 0)
+
+    def test_cli_shares_login_but_isolates_configuration_and_api_keys(self):
+        auth = self.cache / 'auth';auth.mkdir()
+        (auth / 'auth.json').write_text('{"fixture":true}')
+        (auth / 'auth.json').chmod(0o600)
+        executable = self.cache / 'codex-fixture'
+        record = self.cache / 'invocation.json'
+        executable.write_text(f'#!{sys.executable}\n' + '''import json,os,sys
+from pathlib import Path
+args=sys.argv[1:]
+result=Path(args[args.index('--output-last-message')+1])
+record={'args':args,'cwd':str(Path.cwd()),'api_key':os.environ.get('OPENAI_API_KEY'),
+        'auth_target':str((Path(os.environ['CODEX_HOME'])/'auth.json').resolve()),
+        'auth_link':(Path(os.environ['CODEX_HOME'])/'auth.json').is_symlink(),
+        'auth_mode':(Path(os.environ['CODEX_HOME'])/'auth.json').stat().st_mode & 0o777,
+        'prompt':sys.stdin.read()}
+''' + f'Path({str(record)!r}).write_text(json.dumps(record))\nresult.write_text("translated")\n')
+        executable.chmod(0o755)
+        with patch.dict(os.environ, {'OPENAI_API_KEY': 'must-not-inherit'}):
+            reply = CliAdapter(auth, str(executable))(ProviderConfig('cli', 'test'), 'input only', 2)
+        captured = json.loads(record.read_text())
+        self.assertEqual(reply.text, 'translated')
+        self.assertEqual(captured['prompt'], 'input only')
+        self.assertIsNone(captured['api_key'])
+        self.assertEqual(captured['auth_mode'], 0o600)
+        self.assertEqual(Path(captured['auth_target']), (auth / 'auth.json').resolve())
+        self.assertTrue(captured['auth_link'])
+        self.assertIn('cli_auth_credentials_store="file"', captured['args'])
+        self.assertFalse(Path(captured['cwd']).exists())
+        self.assertEqual((auth / 'auth.json').read_text(), '{"fixture":true}')
+        for flag in ('--ignore-user-config', '--ignore-rules', '--ephemeral', '--strict-config'):
+            self.assertIn(flag, captured['args'])
+        self.assertIn('read-only', captured['args'])
+
+    def test_json_contract_protects_fields_language_and_markers(self):
+        for value in ['[]', '{"title":3}', '{"x":"제목"}', '{"title":"Title"}', '{"title":"제목"}']:
+            with self.subTest(value=value), self.assertRaises(SyncError):
+                translated_fields(value, {"title": "Title ⟦P0⟧"}, "ko")
+
+    def test_korean_task_glossary_preserves_existing_terminology(self):
+        with self.assertRaisesRegex(SyncError, 'task as 작업'):
+            translated_fields('{"row":"태스크를 실행합니다."}', {'row': 'Run tasks.'}, 'ko')
+        self.assertEqual(translated_fields('{"row":"작업을 실행합니다."}', {'row': 'Run tasks.'}, 'ko'),
+                         {'row': '작업을 실행합니다.'})
+
+    def test_cli_preserves_refresh_even_when_translation_fails(self):
+        auth = self.cache / 'auth';auth.mkdir()
+        auth_file = auth / 'auth.json'
+        executable = self.cache / 'codex-refresh-fixture'
+        for returncode in (0, 1):
+            with self.subTest(returncode=returncode):
+                auth_file.write_text('{"fixture":"old"}')
+                executable.write_text(f'#!{sys.executable}\n' + '''import os,sys
+from pathlib import Path
+args=sys.argv[1:]
+sys.stdin.read()
+(Path(os.environ['CODEX_HOME'])/'auth.json').write_text('{"fixture":"refreshed"}')
+Path(args[args.index('--output-last-message')+1]).write_text('translated')
+''' + f'sys.exit({returncode})\n')
+                executable.chmod(0o755)
+                adapter = CliAdapter(auth, str(executable))
+                if returncode:
+                    with self.assertRaises(ProviderError):
+                        adapter(ProviderConfig('cli', 'test'), 'input only', 2)
+                else:
+                    self.assertEqual(adapter(ProviderConfig('cli', 'test'), 'input only', 2).text, 'translated')
+                self.assertEqual(json.loads(auth_file.read_text()), {'fixture': 'refreshed'})
+
+    def test_api_disabled_before_network(self):
+        adapter = ApiAdapter(transport=httpx.MockTransport(lambda _: self.fail("network")))
+        self.addCleanup(adapter.close)
+        with self.assertRaisesRegex(ProviderError, "api_disabled"):
+            adapter(self.primary, "prompt", 1)
+
+    def api(self, response, provider="openai"):
+        requests = []
+        def handler(request):
+            requests.append(request)
+            return response
+        adapter = ApiAdapter(allow_api=True, transport=httpx.MockTransport(handler))
+        self.addCleanup(adapter.close)
+        config = ProviderConfig(provider, "test")
+        return adapter, config, requests
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test", "ANTHROPIC_API_KEY": "test", "OPENROUTER_API_KEY": "test"})
+    def test_api_adapters_read_complete_responses(self):
+        responses = {
+            "openai": {"status": "completed", "output": [{"content": [{"type": "output_text", "text": "ok"}]}]},
+            "claude": {"stop_reason": "end_turn", "content": [{"type": "text", "text": "ok"}]},
+            "openrouter": {"choices": [{"finish_reason": "stop", "message": {"content": "ok"}}]},
+        }
+        for name, body in responses.items():
+            with self.subTest(provider=name):
+                adapter, config, requests = self.api(httpx.Response(200, json=body), name)
+                self.assertEqual(adapter(config, "prompt", 1).text, "ok")
+                self.assertEqual(len(requests), 1)
+                if name == "openrouter":
+                    self.assertFalse(json.loads(requests[0].content)["provider"]["allow_fallbacks"])
+
+    @patch.dict(os.environ, {"OPENAI_API_KEY": "test", "OPENROUTER_API_KEY": "test"})
+    def test_error_classification_and_incomplete_success(self):
+        for status, body, name, retry, failover in [
+            (429, {"error": {"code": "insufficient_quota"}}, "openai", False, False),
+            (429, {"error": {"code": "rate_limit_exceeded"}}, "openai", True, False),
+            (503, {}, "openai", True, True),
+            (401, {}, "openai", False, False),
+            (200, {"error": {"code": 503}}, "openrouter", True, True),
+            (200, {"choices": [{"finish_reason": "length"}]}, "openrouter", False, False),
+            (200, {"status": "incomplete"}, "openai", False, False),
+        ]:
+            with self.subTest(body=body):
+                adapter, config, _ = self.api(httpx.Response(status, json=body), name)
+                with self.assertRaises(ProviderError) as raised:
+                    adapter(config, "prompt", 1)
+                self.assertEqual((raised.exception.retry, raised.exception.failover), (retry, failover))
+
+
+if __name__ == "__main__":
+    unittest.main()

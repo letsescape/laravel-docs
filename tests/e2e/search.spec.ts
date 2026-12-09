@@ -1,0 +1,295 @@
+import {test, expect, type Page, type Route} from '@playwright/test';
+import versions from '../../content/versions/php.json';
+import {docsPathForVersion, docsVersionsForFramework} from './utils/docs-version';
+
+const stable = versions.find((version) => version !== 'master')!;
+const frameworkVersions = Object.fromEntries(['rust', 'go'].map(framework =>
+  [framework, docsVersionsForFramework(framework)],
+));
+
+function routing(framework: string, version: string) {
+  if (framework === 'php') return docsPathForVersion(version, 'routing') + '/';
+  const latest = frameworkVersions[framework].find(item => item !== 'main');
+  return `/${framework}/docs/${version === latest ? '' : version + '/'}routing/`;
+}
+
+const versionSelect = 'select[name="version"]';
+const frameworkSelect = 'select[name="framework"]';
+
+async function mockSearch(page: Page, totalPages = 1) {
+  const filters: string[] = [];
+  await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async (route) => {
+    const {requests} = route.request().postDataJSON();
+    const results = requests.map((request: {params?: string; query?: string; facetFilters?: string[]; hitsPerPage?: number; page?: number}) => {
+      const params = typeof request.params === 'string'
+        ? Object.fromEntries(new URLSearchParams(request.params)) : request;
+      const facets = JSON.stringify(params.facetFilters);
+      if (Number(params.hitsPerPage) !== 0) filters.push(facets);
+      const scope = /docs-(default|rust|go)-([\w.]+)/.exec(facets);
+      const framework = scope?.[1] === 'default' ? 'php' : scope?.[1] ?? 'php';
+      const version = scope?.[2] ?? stable;
+      const prefix = facets.includes('language:ja') ? '/ja' : '';
+      const hierarchy = {lvl0: 'Documentation', lvl1: 'Routing', lvl2: null, lvl3: null, lvl4: null, lvl5: null, lvl6: null};
+      return {
+        hits: Array.from({length: totalPages > 1 ? 15 : 1}, (_, index) => ({
+          objectID: `${prefix}-${version}-routing-${params.page ?? 0}-${index}`,
+          url: `https://laravel.chanhyung.kim${prefix}${routing(framework, version)}`,
+          type: 'lvl1',
+          hierarchy,
+          content: null,
+          _highlightResult: {hierarchy: {lvl0: {value: 'Documentation'}, lvl1: {value: 'Routing'}}},
+        })),
+        nbHits: 100,
+        nbPages: totalPages,
+        page: Number(params.page ?? 0),
+        hitsPerPage: 20,
+        processingTimeMS: 1,
+        query: params.query ?? 'routing',
+        facets: {},
+      };
+    });
+    await route.fulfill({json: {results}});
+  });
+  return filters;
+}
+
+for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefix: '/ja'}]) {
+  test(`${locale} full search reports an error and retries the same query`, async ({page}) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await mockSearch(page);
+    const endpoint = /https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//;
+    const fail = (route: Route) =>
+      route.fulfill({status: 403, json: {message: 'Search unavailable'}});
+    await page.route(endpoint, fail);
+    await page.goto(prefix + '/q/');
+    const main = page.getByRole('main');
+    await expect(main).toHaveCount(1);
+    await main.getByRole('searchbox').fill('routing');
+    await expect(main.getByRole('alert')).toHaveText(locale === 'ko'
+      ? '검색 결과를 불러오지 못했습니다.' : '検索結果を読み込めませんでした。');
+    await expect(main.locator('[class*="loadingSpinner"]')).toHaveCount(0);
+    await page.unroute(endpoint, fail);
+    await main.getByRole('button', {name: locale === 'ko' ? '다시 시도' : '再試行'}).click();
+    await expect(main.locator(`article a[href="${prefix}${routing('php', stable)}"]`)).toBeVisible();
+    await expect(main.getByRole('alert')).toHaveCount(0);
+    await expect(main).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test(`${locale} full search defaults to stable and applies every selected version`, async ({page}) => {
+    const filters = await mockSearch(page);
+    await page.goto(`${prefix}/q/?q=routing`);
+    await expect(page.locator(versionSelect)).toHaveValue(stable);
+    await expect(page.locator(versionSelect)).toHaveAccessibleName(
+      locale === 'ko' ? `문서 버전: ${stable}` : `ドキュメントのバージョン: ${stable}`,
+    );
+    for (const version of versions) {
+      filters.length = 0;
+      await page.locator(versionSelect).selectOption(version);
+      await expect.poll(() => filters.some((value) => value.includes(`docs-default-${version}`))).toBe(true);
+      await expect(page.locator(`main article a[href="${prefix}${routing('php', version)}"]`).first()).toBeVisible();
+      expect(filters.every((value) => value.includes(`language:${locale}`) &&
+        (value.match(/docusaurus_tag:/g) ?? []).length === 1), JSON.stringify(filters)).toBe(true);
+    }
+  });
+
+  test(`${locale} opens the document menu and searches on mobile`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await mockSearch(page);
+    await page.goto(prefix + routing('php', '11.x'));
+    const menu = page.getByRole('button', {name: locale === 'ko' ? '목차' : '目次', exact: true});
+    const heading = page.locator('article h2[id]').nth(2);
+    await heading.evaluate((element) => element.scrollIntoView());
+    await expect(menu).toBeInViewport();
+    const menuBox = (await menu.boundingBox())!;
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(menuBox.y + menuBox.height);
+    await menu.click();
+    const nav = page.getByRole('navigation', {name: locale === 'ko' ? '문서 탐색' : 'ドキュメントナビゲーション'});
+    const panel = page.locator('#document-sidebar-panel');
+    const panelBox = (await panel.boundingBox())!;
+    expect(panelBox.x).toBe(0);
+    expect(panelBox.width).toBe(390);
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeFocused();
+    await expect(panel).toBeHidden();
+    await menu.click();
+    await expect(nav.getByRole('link', {name: 'PHP'})).toBeVisible();
+    const version = page.locator('.site-nav-actions select');
+    await expect(version).toHaveValue('11.x');
+    await version.selectOption(stable);
+    await expect(page).toHaveURL(new RegExp(routing('php', stable) + '$'));
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+    const button = page.locator('.site-nav-actions .DocSearch-Button');
+    await button.click();
+    await expect(page.locator('.DocSearch-Input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  });
+
+  for (const framework of ['rust', 'go']) {
+    const publishedVersions = frameworkVersions[framework];
+    const published = publishedVersions.length > 0;
+    test(`${locale} ${framework} navigation and search use published documentation`, async ({page}) => {
+      const filters = await mockSearch(page);
+      const nav = page.getByRole('navigation', {name: locale === 'ko' ? '문서 탐색' : 'ドキュメントナビゲーション'});
+      await page.goto(prefix + docsPathForVersion(stable, 'billing'));
+      const tab = nav.getByRole('link', {name: framework === 'rust' ? 'Rust' : 'Go', exact: true});
+      await expect(tab).toHaveAttribute('href', published
+        ? `${prefix}/${framework}/docs/installation/` : `https://laravel.com/${framework}/docs/installation`);
+      await page.goto(prefix + routing('php', stable));
+      if (!published) {
+        await page.goto(`${prefix}/q/`);
+        await expect(page.locator(`${frameworkSelect} option[value="${framework}"]`)).toHaveCount(0);
+        return;
+      }
+      await tab.click();
+      const latest = publishedVersions.find(version => version !== 'main')!;
+      await expect(page).toHaveURL(new RegExp(`${prefix}${routing(framework, latest)}$`));
+      await expect.poll(() => nav.getByRole('combobox').locator('option').evaluateAll(options =>
+        options.map(option => (option as HTMLOptionElement).value),
+      )).toEqual(publishedVersions);
+      for (const version of publishedVersions) {
+        await nav.getByRole('combobox').selectOption(version);
+        await expect(page).toHaveURL(new RegExp(`${routing(framework, version)}$`));
+        filters.length = 0;
+        await nav.locator('.DocSearch-Button').click();
+        await page.locator('.DocSearch-Input').fill('routing');
+        await page.locator('.DocSearch-Container a[href*="/q/?"]').click();
+        await expect(page.locator(frameworkSelect)).toHaveValue(framework);
+        await expect(page.locator(versionSelect)).toHaveValue(version);
+        await expect(page.locator(`main article a[href="${prefix}${routing(framework, version)}"]`).first()).toBeVisible();
+        expect(filters.every((f) => f.includes(`language:${locale}`) &&
+          f.includes(`docs-${framework}-${version}`) && (f.match(/docusaurus_tag:/g) ?? []).length === 1)).toBe(true);
+        await page.goto(`${prefix}/q/?q=routing`);
+        await expect(page.locator(frameworkSelect)).toHaveValue(framework);
+        await expect(page.locator(versionSelect)).toHaveValue(version);
+        await page.goto(prefix + routing(framework, version));
+      }
+    });
+  }
+
+  for (const version of ['11.x', 'master']) {
+    test(`${locale} ${version} modal keeps its version in full search`, async ({page}) => {
+      const filters = await mockSearch(page);
+      await page.goto(`${prefix}${routing('php', version)}`);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      await page.locator('.DocSearch-Button').click();
+      await page.locator('.DocSearch-Input').fill('routing');
+      const fullSearch = page.locator('.DocSearch-Container a[href*="/q/?"]');
+      await expect(fullSearch).toBeVisible();
+      await fullSearch.click();
+      await expect(page.locator(versionSelect)).toHaveValue(version);
+      await expect(page.locator('.DocSearch-Container')).toHaveCount(0);
+      await expect(page.locator(`main article a[href="${prefix}${routing('php', version)}"]`).first()).toBeVisible();
+      expect(filters.every((value) => value.includes(`docs-default-${version}`)), JSON.stringify(filters)).toBe(true);
+      await page.reload();
+      await expect(page.locator(versionSelect)).toHaveValue(version);
+    });
+  }
+}
+
+for (const delayedPage of [0, 1]) {
+  test(`full search discards an old version's delayed page ${delayedPage}`, async ({page}) => {
+    await mockSearch(page, delayedPage + 1);
+    let releaseResponse!: () => void;
+    const responseGate = new Promise<void>((resolve) => { releaseResponse = resolve; });
+    let delayedRequest = false;
+    await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async (route) => {
+      const {requests} = route.request().postDataJSON();
+      const request = requests[0];
+      const params = typeof request.params === 'string'
+        ? Object.fromEntries(new URLSearchParams(request.params)) : request;
+      if (JSON.stringify(params.facetFilters).includes('docs-default-11.x') && Number(params.page ?? 0) === delayedPage) {
+        delayedRequest = true;
+        await responseGate;
+      }
+      await route.fallback();
+    });
+
+    await page.goto('/q/?q=routing');
+    await expect(page.locator(`main article a[href="${routing('php', stable)}"]`).first()).toBeVisible();
+    await page.locator(versionSelect).selectOption('11.x');
+    if (delayedPage === 1) {
+      await expect(page.locator('main article a[href="/php/docs/11.x/routing/"]').first()).toBeVisible();
+      await page.waitForTimeout(100);
+      await page.locator('[class*="loader_"]').evaluate((element) => element.scrollIntoView({block: 'center'}));
+    }
+    await expect.poll(() => delayedRequest).toBe(true);
+    await page.locator(versionSelect).selectOption(stable);
+    await expect(page.locator(`main article a[href="${routing('php', stable)}"]`).first()).toBeVisible();
+    const delayedResponse = page.waitForResponse((response) =>
+      response.request().postData()?.includes('docs-default-11.x') === true,
+    );
+    releaseResponse();
+    await (await delayedResponse).finished();
+    await page.waitForTimeout(200);
+    await expect(page.locator(versionSelect)).toHaveValue(stable);
+    await expect(page.locator('main article a[href="/php/docs/11.x/routing/"]')).toHaveCount(0);
+    await expect(page.locator(`main article a[href="${routing('php', stable)}"]`).first()).toBeVisible();
+  });
+}
+
+test('full search keeps earlier results and retries the failed page', async ({page}) => {
+  await mockSearch(page, 2);
+  let rejectPage = true;
+  await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async route => {
+    const {requests: [request]} = route.request().postDataJSON();
+    const params = typeof request.params === 'string' ? Object.fromEntries(new URLSearchParams(request.params)) : request;
+    if (rejectPage && Number(params.page) === 1) {
+      await route.fulfill({status: 403, json: {message: 'Search unavailable'}});
+    } else {
+      await route.fallback();
+    }
+  });
+  await page.goto('/q/?q=routing');
+  const hits = page.locator('main article');
+  await expect(hits).toHaveCount(15);
+  await page.locator('[class*="loader_"]').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(hits).toHaveCount(15);
+  rejectPage = false;
+  await page.getByRole('button', {name: '다시 시도'}).click();
+  await expect(hits).toHaveCount(30);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('full search ignores a failed response for an earlier query', async ({page}) => {
+  await mockSearch(page);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async route => {
+    if (!route.request().postData()?.includes('obsolete')) return route.fallback();
+    await gate;
+    await route.fulfill({status: 403, json: {message: 'Search unavailable'}});
+  });
+  const pending = page.waitForRequest(request => request.postData()?.includes('obsolete') === true);
+  await page.goto('/q/?q=obsolete');
+  await pending;
+  await page.getByRole('searchbox').fill('routing');
+  await expect(page.locator('main article')).toHaveCount(1);
+  const failed = page.waitForResponse(response => response.status() === 403);
+  release();
+  await (await failed).finished();
+  await expect(page.locator('main article')).toHaveCount(1);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('full search debounces typing and searches once when restoring a saved version', async ({page}) => {
+  const filters = await mockSearch(page);
+  await page.goto('/q/');
+  await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+  await page.locator('input[name="q"]').pressSequentially('routing', {delay: 30});
+  await expect(page.locator(`main article a[href="${routing('php', stable)}"]`)).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(filters).toHaveLength(1);
+
+  await page.locator(versionSelect).selectOption('11.x');
+  await expect(page.locator('main article a[href="/php/docs/11.x/routing/"]')).toBeVisible();
+  filters.length = 0;
+  await page.reload();
+  await expect(page.locator(versionSelect)).toHaveValue('11.x');
+  await expect(page.locator('main article a[href="/php/docs/11.x/routing/"]')).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(filters).toHaveLength(1);
+});

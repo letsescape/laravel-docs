@@ -1,0 +1,265 @@
+name: Sync Content
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: 처리 방식 (sync는 원문 저장, translate는 저장 원문 번역)
+        type: string
+        default: plan
+      group:
+        description: 갱신 그룹
+        type: string
+        required: true
+      target:
+        description: 단일 대상 (지정하면 group 대신 사용)
+        type: string
+      version:
+        description: 문서 버전
+        type: string
+      provider:
+        description: 번역 API
+        type: string
+        default: openai
+      model:
+        description: 실제 검증할 모델 ID
+        type: string
+      allow_api:
+        description: 실제 번역 API 호출 허용
+        type: boolean
+        default: false
+      backup_provider:
+        description: 일시 장애에 사용할 보조 API
+        type: string
+      backup_model:
+        description: 보조 모델 ID
+        type: string
+      publish:
+        description: 사이트 검증 후 성공 후보 반영·배포
+        type: boolean
+        default: false
+      checkpoint_run_id:
+        description: 재개할 실행 ID (checkpoint_name과 함께 지정)
+        type: string
+      checkpoint_name:
+        description: 재개할 checkpoint artifact 이름
+        type: string
+    secrets:
+      OPENAI_API_KEY:
+        required: false
+      ANTHROPIC_API_KEY:
+        required: false
+      OPENROUTER_API_KEY:
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: content-sync-prepare-${{ inputs.group }}-${{ github.ref }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      outcome: ${{ steps.sync.outcome }}
+      candidates: ${{ steps.report.outputs.candidates }}
+      artifact: ${{ steps.report.outputs.artifact }}
+    steps:
+      - name: Validate group and checkpoint selection
+        env:
+          MODE: ${{ inputs.mode }}
+          GROUP: ${{ inputs.group }}
+          TARGET: ${{ inputs.target }}
+          VERSION: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish }}
+          CHECKPOINT_RUN: ${{ inputs.checkpoint_run_id }}
+          CHECKPOINT_NAME: ${{ inputs.checkpoint_name }}
+        run: |
+          case "$MODE" in plan|sync|translate|run|migrate) ;; *) exit 1 ;; esac
+          if [ "$PUBLISH" = true ] && { [ "$MODE" = plan ] || [ "$MODE" = sync ]; }; then
+            echo 'publish requires translate, run, or migrate; plan and sync do not create candidates.' >&2
+            exit 1
+          fi
+          case "$GROUP" in docs|home) ;; *) exit 1 ;; esac
+          case "$TARGET" in ''|"$GROUP".*) ;; *) echo 'Target must belong to the selected group.' >&2; exit 1 ;; esac
+          if [ "$GROUP" != docs ] && [ -n "$VERSION" ]; then
+            echo 'Only documentation workflows accept a version.' >&2
+            exit 1
+          fi
+          if { [ -n "$CHECKPOINT_RUN" ] && [ -z "$CHECKPOINT_NAME" ]; } ||
+             { [ -z "$CHECKPOINT_RUN" ] && [ -n "$CHECKPOINT_NAME" ]; }; then
+            echo 'Both checkpoint run ID and artifact name are required.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.14'
+      - name: Test content pipeline
+        run: make content-test
+      - name: Select checkpoint
+        id: checkpoint
+        if: contains(fromJSON('["sync","translate","run"]'), inputs.mode) || inputs.checkpoint_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GROUP: ${{ inputs.group }}
+          CHECKPOINT_RUN: ${{ inputs.checkpoint_run_id }}
+          CHECKPOINT_NAME: ${{ inputs.checkpoint_name }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          run_id, name = os.environ['CHECKPOINT_RUN'], os.environ['CHECKPOINT_NAME']
+          if not run_id:
+              response = subprocess.run(['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts?per_page=100',
+                                         '--paginate', '--slurp'], check=True, text=True, capture_output=True)
+              eligible = []
+              for page in json.loads(response.stdout):
+                  for artifact in page['artifacts']:
+                      run = artifact.get('workflow_run') or {}
+                      match = re.fullmatch(rf'content-sync-{os.environ["GROUP"]}-checkpoint-(\d+)-\d+', artifact['name'])
+                      if (match and int(match[1]) == run.get('id') and not artifact['expired']
+                              and run.get('head_branch') == os.environ['GITHUB_REF_NAME']
+                              and run.get('head_repository_id') == run.get('repository_id')):
+                          eligible.append(artifact)
+              if eligible:
+                  selected = max(eligible, key=lambda item: (item['created_at'], item['id']))
+                  run_id, name = str(selected['workflow_run']['id']), selected['name']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'run_id={run_id}\nname={name}\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write(f'Checkpoint: {name or "none"}; run: {run_id or "none"}\n')
+          PY
+      - name: Restore checkpoint
+        if: steps.checkpoint.outputs.name != ''
+        uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.checkpoint.outputs.run_id }}
+          name: ${{ steps.checkpoint.outputs.name }}
+          path: .cache/content-sync/${{ inputs.group }}
+      - name: Sync or translate content
+        id: sync
+        continue-on-error: true
+        env:
+          MODE: ${{ inputs.mode }}
+          GROUP: ${{ inputs.group }}
+          TARGET: ${{ inputs.target }}
+          VERSION: ${{ inputs.version }}
+          PROVIDER: ${{ inputs.provider }}
+          MODEL: ${{ inputs.model }}
+          ALLOW_API: ${{ inputs.allow_api }}
+          BACKUP_PROVIDER: ${{ inputs.backup_provider }}
+          BACKUP_MODEL: ${{ inputs.backup_model }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          rm -f ".cache/content-sync/$GROUP/report.json"
+          args=("$MODE" --provider "$PROVIDER" --seconds 3000 --max-calls 100 --cache ".cache/content-sync/$GROUP")
+          if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--group "$GROUP"); fi
+          if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
+          if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
+          if [ "$ALLOW_API" = 'true' ]; then args+=(--allow-api); fi
+          if [ -n "$BACKUP_PROVIDER" ]; then args+=(--backup-provider "$BACKUP_PROVIDER"); fi
+          if [ -n "$BACKUP_MODEL" ]; then args+=(--backup-model "$BACKUP_MODEL"); fi
+          uv run --project content-sync --locked python content-sync/main.py "${args[@]}"
+      - name: Read candidate report
+        id: report
+        env:
+          GROUP: ${{ inputs.group }}
+        run: |
+          PYTHONPATH=content-sync python - <<'PY'
+          import html, json, os
+          from pathlib import Path
+          from content_sync.publication import validate_report
+          path = Path(f'.cache/content-sync/{os.environ["GROUP"]}/report.json')
+          if not path.is_file():
+              message = '실행 보고서가 없습니다. Sync or translate content 단계의 오류를 확인하세요.'
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  summary.write(message + '\n')
+              raise SystemExit(message)
+          report = json.loads(path.read_text())
+          def cell(value):
+              return html.escape(str(value)).replace('|', '&#124;').replace('\r', '').replace('\n', '<br>')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('| 대상/버전 | 상태 | 추가 | 변경 | 삭제 | 누락 | 수동 교정 | 호출 | revision | 재개 | 오류 |\n')
+              summary.write('| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |\n')
+              for unit in report['units']:
+                  plan = unit.get('plan', {})
+                  counts = [len(plan.get(key, [])) for key in ('added', 'changed', 'deleted', 'missing', 'manual')]
+                  label = f'{unit["target"]}/{unit["version"] or "-"}'
+                  values = ' | '.join(map(str, counts)) if plan else '— | — | — | — | —'
+                  error = ': '.join(str(unit[key]) for key in ('code', 'message') if unit.get(key))
+                  if unit.get('expiration_error'):
+                      error += f'; 만료 처리: {unit["expiration_error"]}'
+                  summary.write(f'| {cell(label)} | {cell(unit["status"])} | {values} | {unit["calls"]} | '
+                                f'{cell(unit.get("revision", "—"))} | {bool(unit.get("resume"))} | {cell(error)} |\n')
+                  if any(counts):
+                      message = f'{label}: added={counts[0]}, changed={counts[1]}, deleted={counts[2]}, missing={counts[3]}, manual={counts[4]}'
+                      message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+                      print(f'::notice title=콘텐츠 변경::{message}')
+          if report['mode'] not in {'plan', 'sync'}:
+              validate_report(report)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'candidates={len(report["candidates"])}\n')
+              output.write(f'artifact=content-candidates-{os.environ["GROUP"]}-{os.environ["GITHUB_RUN_ID"]}-{os.environ["GITHUB_RUN_ATTEMPT"]}\n')
+          PY
+      - name: Preserve publishable candidates
+        if: steps.report.outputs.candidates != '0'
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.report.outputs.artifact }}
+          path: .cache/content-sync/${{ inputs.group }}/report.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve checkpoint and report
+        if: always() && contains(fromJSON('["sync","translate","run"]'), inputs.mode) && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure')
+        uses: actions/upload-artifact@v6
+        with:
+          name: content-sync-${{ inputs.group }}-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .cache/content-sync/${{ inputs.group }}/snapshots
+            .cache/content-sync/${{ inputs.group }}/translations
+            .cache/content-sync/${{ inputs.group }}/http
+            .cache/content-sync/${{ inputs.group }}/report.json
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+
+  release:
+    needs: prepare
+    if: inputs.publish && contains(fromJSON('["translate","run","migrate"]'), inputs.mode) && needs.prepare.outputs.candidates != '0'
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site-release.yml
+    with:
+      source_sha: ${{ github.sha }}
+      candidates_artifact: ${{ needs.prepare.outputs.artifact }}
+
+  result:
+    needs: [prepare, release]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Preserve incomplete status
+        env:
+          PREPARE_RESULT: ${{ needs.prepare.result }}
+          SYNC_OUTCOME: ${{ needs.prepare.outputs.outcome }}
+          RELEASE_RESULT: ${{ needs.release.result }}
+        run: |
+          test "$PREPARE_RESULT" = success
+          test "$SYNC_OUTCOME" = success
+          case "$RELEASE_RESULT" in success|skipped) ;; *) exit 1 ;; esac

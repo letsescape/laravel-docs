@@ -1,0 +1,30 @@
+{
+  "announcement": {
+    "title": "Laravel RustとGoが登場。",
+    "description": "Laravelの規約を受け継ぎ、次世代のアプリケーションに向けてゼロから設計しました。",
+    "features": [
+      {
+        "title": "いつものLaravel",
+        "description": "ルート、モデル、キュー、認証。使い慣れたやり方で最初のファイルから開発できます。"
+      },
+      {
+        "title": "デプロイ前に検査",
+        "description": "自分で書いたコードもエージェントが書いたコードも、実行前にコンパイラが検査します。"
+      },
+      {
+        "title": "軽く、速く",
+        "description": "どちらも単一のバイナリにコンパイルされます。少ないメモリで多くのリクエストを処理し、Laravel Cloud上で動作します。"
+      }
+    ],
+    "links": [
+      {
+        "label": "Laravel Rustを見る",
+        "path": "/rust"
+      },
+      {
+        "label": "Laravel Goを見る",
+        "path": "/go"
+      }
+    ]
+  }
+}

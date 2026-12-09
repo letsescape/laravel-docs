@@ -1,5 +1,5 @@
 import {canonicalPhpDocUrl} from './php-doc-url.mjs';
-import versions from '@site/versions.json';
+import versions from '@site/content/versions/php.json';
 
 export const latestDocsVersion =
   versions.find((version) => version !== 'master') ?? versions[0];

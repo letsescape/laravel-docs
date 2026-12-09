@@ -95,8 +95,7 @@
   .lh-jobs a { grid-template-columns: minmax(0,1fr) 8rem 10rem 4rem; }
 }
 @media (40rem <= width < 48rem) {
-  .lh-jobs a { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) 1rem; }
-  .lh-jobs .lh-job-region { display: none; }
+  .lh-jobs a { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 1rem; }
 }
 @media (width < 40rem) {
   .lh-cloud-features ul, .lh-home .lh-articles { gap: 1.5rem; }
@@ -111,7 +110,7 @@
   .lh-section .lh-directory a { grid-template-columns: minmax(0,1fr) auto; }
   .lh-events time { grid-column: 1/-1; }
   .lh-row-details { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
-  .lh-events .lh-directory-action > span,.lh-jobs .lh-job-region { display: none; }
+  .lh-events .lh-directory-action > span { display: none; }
   .lh-jobs .lh-directory-action { align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
