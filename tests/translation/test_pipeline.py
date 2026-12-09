@@ -52,6 +52,7 @@ class PipelineTests(unittest.TestCase):
             'migration_heading': "migration_signature('# Heading' + ' ' * 100000 + 'end', 'main')",
             'unclosed_classes': "annotation_text('# Heading' + ' {.unclosed' * 20000)",
             'unclosed_anchors': "without_anchors('<a \\n' * 20000)",
+            'anchor_without_id': "split('<a ' + ' ' * 100000 + '>text</a>\\n')",
         }
         for name, expression in cases.items():
             with self.subTest(case=name):
@@ -69,6 +70,8 @@ class PipelineTests(unittest.TestCase):
             ('# Guide\n\n<a name="one"></a>\n<a id="alias"></a>\n## Heading\n', '# Guide\n\n\n## Heading\n'),
             (' \n\t<a name="one"></a>\nBody\n', '\nBody\n'),
             ('<a name="x<y"></a>\n\n<a\n name="multi"></a>', ''),
+            ('<a   >text</a>\n', '<a   >text</a>\n'),
+            ('<a \n\t id="one"></a>\nBody\n', '\nBody\n'),
         ]
         for source, expected in cases:
             with self.subTest(source=source):

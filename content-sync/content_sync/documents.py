@@ -20,7 +20,7 @@ POLICY = 3
 COMMENT = re.compile(r"<!--(.*?)-->", re.S)
 # 첫 공백 구간을 재탐색하지 않고 빈 front matter의 기존 매칭도 유지한다.
 FRONTMATTER = re.compile(r"\A---(?:(?>\s*\n).*?\n|[^\S\n]*\n\s*?\n)---\s*\n", re.S)
-ANCHOR = re.compile(r'^[^\S\n]*<a\s+(?=[^>]*\b(?:name|id)=)[^>]*>\s*</a>\s*$', re.M)
+ANCHOR = re.compile(r'^[^\S\n]*<a\s++(?=[^>]*\b(?:name|id)=)[^>]*>\s*</a>\s*$', re.M)
 ANCHOR_START = re.compile(r'^[^\S\n]*<a\s+', re.M)
 LINK_LABEL = r"\[(?:\\.|[^\[\]\n]|\[[^\[\]\n]*\])*\]"
 PROTECTED = re.compile(
