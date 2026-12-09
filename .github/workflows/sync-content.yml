@@ -52,11 +52,7 @@ on:
       OPENROUTER_API_KEY:
         required: false
 
-permissions:
-  contents: write
-  actions: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: content-sync-prepare-${{ inputs.group }}-${{ github.ref }}
@@ -242,6 +238,11 @@ jobs:
   release:
     needs: prepare
     if: inputs.publish && contains(fromJSON('["translate","run","migrate"]'), inputs.mode) && needs.prepare.outputs.candidates != '0'
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/site-release.yml
     with:
       source_sha: ${{ github.sha }}
