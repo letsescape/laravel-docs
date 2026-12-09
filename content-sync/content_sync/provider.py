@@ -6,6 +6,7 @@ import random
 import re
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -48,10 +49,22 @@ class ProviderConfig:
 
 class ProviderError(SyncError):
     def __init__(self, code: str, *, retry: bool = False, failover: bool = False,
-                 delay: float = 0, uncertain: bool = False, request_id: str = ""):
+                 delay: float = 0, uncertain: bool = False, request_id: str = "",
+                 http_status: int | None = None, provider_code: str = "", message: str = ""):
         super().__init__(code, f"번역 요청 실패: {code}")
         self.retry, self.failover, self.delay = retry, failover, delay
         self.uncertain, self.request_id = uncertain, request_id
+        self.http_status, self.provider_code, self.message = http_status, provider_code, message
+
+
+def safe_detail(value) -> str:
+    text = str(value or "")
+    for name in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY"):
+        secret = os.environ.get(name, "")
+        if secret:
+            text = text.replace(secret, "[REDACTED]")
+    text = re.sub(r"sk-[A-Za-z0-9_.*-]+", "[REDACTED]", text)
+    return " ".join(text.split())[:500]
 
 
 @dataclass
@@ -96,6 +109,7 @@ class ApiAdapter:
             headers["Authorization"] = f"Bearer {key}"
             payload.update(messages=[{"role": "user", "content": prompt}],
                            max_tokens=config.output_tokens, stream=False,
+                           reasoning={"effort": config.reasoning},
                            provider={"allow_fallbacks": False})
         try:
             response = self.client.post(url, headers=headers, json=payload, timeout=timeout)
@@ -103,25 +117,40 @@ class ApiAdapter:
             raise ProviderError("timeout", retry=True, failover=True, uncertain=True) from None
         except httpx.TransportError:
             raise ProviderError("connection", retry=True, failover=True) from None
-        request_id = response.headers.get("x-request-id", response.headers.get("request-id", ""))[:200]
+        request_id = safe_detail(response.headers.get("x-request-id", response.headers.get("request-id", "")))[:200]
         try:
             data = response.json()
         except ValueError:
             data = {}
         if not isinstance(data, dict):
             data = {}
-        if not response.is_success or data.get("error"):
-            error = data.get("error") or {}
+        request_id = request_id or safe_detail(data.get("request_id") or data.get("id", ""))[:200]
+        error = data.get("error")
+        if not error and config.name == "openrouter":
+            choices = data.get("choices")
+            if isinstance(choices, list) and len(choices) == 1 and isinstance(choices[0], dict):
+                error = choices[0].get("error")
+        if not response.is_success or error:
             error = error if isinstance(error, dict) else {}
-            code = str(error.get("code", error.get("type", ""))).lower()
+            metadata = error.get("metadata")
+            metadata = metadata if isinstance(metadata, dict) else {}
+            code = str(metadata.get("error_type") or error.get("code") or error.get("type") or "").lower()
+            message = str(error.get("message", ""))
+            details = f"{code} {error.get('type', '')} {message}".lower()
             status = response.status_code
             if status == 200:
                 embedded = error.get("code")
-                status = int(embedded) if str(embedded).isdigit() else 400
-            quota = any(word in code for word in ("quota", "credit", "billing", "spend"))
-            retry = (status >= 500 or status == 429) and not quota
-            if response.headers.get("x-should-retry", "").lower() == "false":
-                retry = False
+                status = int(embedded) if str(embedded).isdigit() else {
+                    "server_error": 500, "rate_limit_exceeded": 429,
+                }.get(code, 400)
+            policy = any(word in details for word in ("content_policy", "content policy", "content_filter", "refusal",
+                                                      "safety", "moderation", "guardrail"))
+            quota = any(word in details for word in ("quota", "credit", "billing", "spend", "balance", "usage_limit"))
+            model_error = error.get("param") == "model" or "model" in details and any(
+                word in details for word in ("not_found", "not found", "not available", "does not exist",
+                                             "invalid", "not a valid model", "not supported", "unsupported"))
+            retry = not policy and (status in {401, 402, 404, 408, 429} or 500 <= status < 600
+                                    or quota or model_error or code in {"authentication_error", "invalid_api_key"})
             try:
                 delay = max(0, float(response.headers.get("retry-after", "0")))
             except ValueError:
@@ -129,8 +158,9 @@ class ApiAdapter:
                     delay = max(0, (parsedate_to_datetime(response.headers["retry-after"]) - datetime.now(timezone.utc)).total_seconds())
                 except (ValueError, TypeError):
                     delay = 0
-            raise ProviderError("quota" if quota else f"http_{status}", retry=retry,
-                                failover=retry and status >= 500, delay=delay, request_id=request_id)
+            raise ProviderError("refusal" if policy else "quota" if quota or status == 402 else f"http_{status}",
+                                retry=retry, failover=retry, delay=delay, request_id=request_id,
+                                http_status=response.status_code, provider_code=safe_detail(code), message=safe_detail(message))
         try:
             usage = data.get("usage") or {}
             if config.name == "openai":
@@ -141,6 +171,8 @@ class ApiAdapter:
                     raise ProviderError("refusal", request_id=request_id)
                 result = "".join(p.get("text", "") for p in blocks if p.get("type") == "output_text")
             elif config.name == "claude":
+                if data.get("stop_reason") == "refusal":
+                    raise ProviderError("refusal", request_id=request_id)
                 if data.get("stop_reason") != "end_turn":
                     raise ProviderError("incomplete", request_id=request_id)
                 result = "".join(p.get("text", "") for p in data["content"] if p.get("type") == "text")
@@ -159,8 +191,11 @@ class ApiAdapter:
             return Reply(result, request_id or str(data.get("id", ""))[:200],
                          int(input_tokens) if input_tokens is not None else None,
                          int(output_tokens) if output_tokens is not None else None)
+        except ProviderError as exc:
+            exc.http_status = response.status_code
+            raise
         except (KeyError, TypeError, ValueError, AttributeError):
-            raise ProviderError("invalid_response", request_id=request_id) from None
+            raise ProviderError("invalid_response", request_id=request_id, http_status=response.status_code) from None
 
 
 class CliAdapter:
@@ -226,17 +261,18 @@ class CliAdapter:
 
 class Translator:
     def __init__(self, primary: ProviderConfig, *, cache: Path, adapter: Callable,
-                 backup: ProviderConfig | None = None, max_calls: int = 100,
+                 backups: tuple[ProviderConfig, ...] = (), max_calls: int = 100,
                  max_tokens: int = 1000000, seconds: float = 3000,
                  clock=time.monotonic, sleep=time.sleep):
-        self.primary, self.backup, self.cache, self.adapter = primary, backup, cache, adapter
+        self.providers, self.cache, self.adapter = (primary, *backups), cache, adapter
         self.max_calls, self.max_tokens = max_calls, max_tokens
         self.clock, self.sleep, self.deadline = clock, sleep, clock() + seconds
         self.calls = self.tokens = self.reused = 0
         self.attempts = []
+        self.context = {}
 
     def translate(self, payload: dict, validate: Callable[[str], object]) -> object:
-        configurations = [asdict(c) for c in (self.primary, self.backup) if c]
+        configurations = [asdict(c) for c in self.providers]
         locale = payload.get("locale")
         guidance = (PROMPTS / f"{locale}.md").read_text() if locale in {"ko", "ja"} else ""
         prompt = (
@@ -257,50 +293,66 @@ class Translator:
                 return result
             except SyncError:
                 pass
-        config = self.primary
-        feedback = ""
-        for attempt in range(3):
-            remaining = self.deadline - self.clock()
-            if remaining <= 0 or self.calls >= self.max_calls:
-                raise SyncError("budget_exhausted", "실행 시간 또는 호출 한도에 도달했습니다.")
-            request = prompt + feedback
-            # UTF-8 바이트 수는 서로 다른 provider tokenizer에 대한 보수적인 상한이다.
-            reserved = len(request.encode()) + 128 + config.output_tokens
-            if reserved > config.context_tokens:
-                raise SyncError("request_too_large", "안전하게 분할할 수 없는 번역 단위입니다.")
-            if self.tokens + reserved > self.max_tokens:
-                raise SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
-            self.calls += 1
-            self.tokens += reserved
-            event = {"provider": config.name, "model": config.model, "attempt": attempt + 1}
-            self.attempts.append(event)
-            try:
-                reply = self.adapter(config, request, min(config.timeout, remaining))
-                event.update(request_id=reply.request_id, input_tokens=reply.input_tokens,
-                             output_tokens=reply.output_tokens)
+        for index, config in enumerate(self.providers):
+            feedback = ""
+            limit = 3 if config.name == "cli" else 2
+            for provider_attempt in range(1, limit + 1):
+                remaining = self.deadline - self.clock()
+                if remaining <= 0 or self.calls >= self.max_calls:
+                    raise SyncError("budget_exhausted", "실행 시간 또는 호출 한도에 도달했습니다.")
+                request = prompt + feedback
+                # UTF-8 바이트 수는 서로 다른 provider tokenizer에 대한 보수적인 상한이다.
+                reserved = len(request.encode()) + 128 + config.output_tokens
+                if reserved > config.context_tokens:
+                    raise SyncError("request_too_large", "안전하게 분할할 수 없는 번역 단위입니다.")
+                if self.tokens + reserved > self.max_tokens:
+                    raise SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
+                self.calls += 1
+                self.tokens += reserved
+                event = {**self.context, **{k: payload[k] for k in ("document", "locale", "id") if k in payload},
+                         "translation_id": key[:16], "provider": config.name, "model": config.model,
+                         "attempt": index * 2 + provider_attempt, "provider_attempt": provider_attempt,
+                         "call": self.calls, "action": "stop"}
+                self.attempts.append(event)
+                started = self.clock()
                 try:
-                    result = validate(reply.text)
-                except SyncError as exc:
-                    event["error"] = exc.code
-                    feedback = f"\nThe previous response failed validation: {exc.code}: {exc}. Correct it."
-                    if attempt == 2:
+                    reply = self.adapter(config, request, min(config.timeout, remaining))
+                    event.update(request_id=safe_detail(reply.request_id), input_tokens=reply.input_tokens,
+                                 output_tokens=reply.output_tokens, duration_ms=round((self.clock() - started) * 1000))
+                    try:
+                        result = validate(reply.text)
+                    except SyncError as exc:
+                        event.update(error=exc.code, message=safe_detail(str(exc)))
+                        feedback = f"\nThe previous response failed validation: {exc.code}: {exc}. Correct it."
+                        if provider_attempt == limit:
+                            raise
+                        event["action"] = "repair"
+                        continue
+                    event["action"] = "success"
+                    write_bytes(self.cache / f"{key}.json", json_bytes({
+                        "key": key, "hash": fingerprint(reply.text), "text": reply.text, "provenance": event,
+                    }))
+                    return result
+                except ProviderError as exc:
+                    event.update(error=exc.code, uncertain=exc.uncertain, request_id=safe_detail(exc.request_id),
+                                 http_status=exc.http_status, provider_code=safe_detail(exc.provider_code),
+                                 message=safe_detail(exc.message or str(exc)), duration_ms=round((self.clock() - started) * 1000))
+                    if not exc.retry:
                         raise
-                    continue
-                write_bytes(self.cache / f"{key}.json", json_bytes({
-                    "key": key, "hash": fingerprint(reply.text), "text": reply.text, "provenance": event,
-                }))
-                return result
-            except ProviderError as exc:
-                event.update(error=exc.code, uncertain=exc.uncertain, request_id=exc.request_id)
-                if not exc.retry or attempt == 2:
-                    raise
-                if attempt == 1 and exc.failover and self.backup:
-                    config = self.backup
-                    event["failover"] = config.name
-                wait = max(exc.delay, min(2 ** attempt + random.random(), 10))
-                if self.clock() + wait >= self.deadline:
-                    raise SyncError("deadline", "재시도 대기 전에 실행 기한에 도달했습니다.") from None
-                self.sleep(wait)
+                    if provider_attempt == limit:
+                        if exc.failover and index + 1 < len(self.providers):
+                            event.update(action="fallback", failover=self.providers[index + 1].name)
+                            break
+                        raise
+                    wait = max(exc.delay, min(2 ** (provider_attempt - 1) + random.random(), 10))
+                    if self.clock() + wait >= self.deadline:
+                        event["stop_reason"] = "deadline"
+                        raise SyncError("deadline", "재시도 대기 전에 실행 기한에 도달했습니다.") from None
+                    event.update(action="retry", retry_after_seconds=wait)
+                    self.sleep(wait)
+                finally:
+                    event.setdefault("duration_ms", round((self.clock() - started) * 1000))
+                    print("content-sync attempt " + json.dumps(event, ensure_ascii=False), file=sys.stderr, flush=True)
         raise SyncError("translation_failed", "번역을 완료하지 못했습니다.")
 
 

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -16,6 +17,9 @@ from content_sync.targets import Target
 
 class StageTests(unittest.TestCase):
     def setUp(self):
+        environment = patch.dict(os.environ, {'CONTENT_SYNC_ENV': 'local', 'OPENAI_MODEL': ''})
+        environment.start()
+        self.addCleanup(environment.stop)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name) / 'repo'
@@ -202,28 +206,159 @@ class StageTests(unittest.TestCase):
 
     def test_cli_sync_needs_no_model_or_api_permission_and_translate_requires_permission(self):
         arguments = ['--root', str(self.root), '--cache', str(self.cache),
-                     '--target', self.target.id, '--provider', 'openai']
-        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                     '--target', self.target.id]
+        with patch.dict(os.environ, {'CONTENT_SYNC_ENV': 'production'}), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
                 patch('content_sync.runner.collect', return_value=self.snapshot), \
                 patch('content_sync.runner.ApiAdapter.__call__', side_effect=AssertionError('no API')):
             self.assertEqual(main(['sync', *arguments]), 0)
             self.assertEqual(main(['translate', *arguments, '--model', 'test']), 2)
         self.assertTrue(self.pending.is_file())
 
-    def test_cli_translation_writes_a_publishable_report_without_collecting(self):
+    def test_local_environment_uses_openai_model_without_api_keys(self):
         save_snapshot(self.pending, self.snapshot)
-        with redirect_stdout(io.StringIO()), \
+        with redirect_stdout(io.StringIO()), patch.dict(os.environ, {'OPENAI_MODEL': 'shared-model',
+                'CONTENT_SYNC_ENV': '', 'OPENAI_API_KEY': '', 'ANTHROPIC_API_KEY': '', 'OPENROUTER_API_KEY': ''}), \
                 patch('content_sync.runner.collect', side_effect=AssertionError('no collection')), \
-                patch('content_sync.runner.CliAdapter.__call__', side_effect=self.translator().adapter):
+                patch('content_sync.runner.ApiAdapter.__call__', side_effect=AssertionError('no API')), \
+                patch('content_sync.runner.CliAdapter.__call__', side_effect=self.translator().adapter) as cli:
             code = main(['translate', '--root', str(self.root), '--cache', str(self.cache),
-                         '--target', self.target.id, '--provider', 'cli', '--model', 'test'])
+                         '--target', self.target.id])
         self.assertEqual(code, 0)
+        self.assertEqual([(call.args[0].name, call.args[0].model) for call in cli.call_args_list],
+                         [('cli', 'shared-model')] * 2)
         report = json.loads((self.cache / 'report.json').read_text())
         self.assertEqual(report['mode'], 'translate')
         self.assertEqual(report['cli_calls'], 2)
         validate_report(report)
         self.assertEqual(len(report['candidates']), 1)
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_api_chain_uses_provider_environment_models_and_reports_all_six_failures(self):
+        import httpx
+        from content_sync.provider import ApiAdapter
+        save_snapshot(self.pending, self.snapshot)
+        calls = []
+        def handler(request):
+            calls.append((request.url.host, json.loads(request.content)['model'],
+                          request.headers.get('authorization') or request.headers.get('x-api-key')))
+            return httpx.Response(503, json={'error': {'code': 'overloaded', 'message': 'Unavailable'}},
+                                  headers={'request-id': f'request-{len(calls)}'})
+        api = ApiAdapter(allow_api=True, transport=httpx.MockTransport(handler))
+        self.addCleanup(api.close)
+        env = {'CONTENT_SYNC_ENV': 'production',
+               'OPENAI_MODEL': 'primary-env', 'ANTHROPIC_MODEL': 'fallback-env', 'OPENROUTER_MODEL': 'vendor/last-env',
+               'OPENAI_API_KEY': 'fixture-openai-key', 'ANTHROPIC_API_KEY': 'fixture-anthropic-key',
+               'OPENROUTER_API_KEY': 'fixture-openrouter-key'}
+        output = io.StringIO()
+        with patch.dict(os.environ, env), redirect_stdout(io.StringIO()), redirect_stderr(output), \
+                patch('content_sync.runner.ApiAdapter', return_value=api) as factory, \
+                patch('content_sync.runner.CliAdapter.__call__', side_effect=AssertionError('must use API')), \
+                patch('content_sync.runner.Translator', side_effect=lambda *a, **kw: Translator(*a, sleep=lambda _: None, **kw)):
+            factory.ENDPOINTS = ApiAdapter.ENDPOINTS
+            code = main(['translate', '--root', str(self.root), '--cache', str(self.cache),
+                         '--target', self.target.id, '--allow-api'])
+        self.assertEqual(code, 1)
+        self.assertEqual(calls, [('api.openai.com', 'primary-env', 'Bearer fixture-openai-key')] * 2
+                         + [('api.anthropic.com', 'fallback-env', 'fixture-anthropic-key')] * 2
+                         + [('openrouter.ai', 'vendor/last-env', 'Bearer fixture-openrouter-key')] * 2)
+        report = json.loads((self.cache / 'report.json').read_text())
+        self.assertEqual(report['api_calls'], 6)
+        self.assertEqual(report['cli_calls'], 0)
+        self.assertEqual(report['candidates'], [])
+        self.assertEqual(report['units'][0]['status'], 'failed')
+        self.assertEqual(report['units'][0]['code'], 'http_503')
+        self.assertEqual(len(report['attempts']), 6)
+        for event in report['attempts']:
+            self.assertEqual(event['target'], 'home.jobs')
+            self.assertEqual(event['locale'], 'ko')
+            self.assertEqual(event['id'], '1')
+        self.assertEqual(output.getvalue().count('content-sync attempt '), 6)
+        for key in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'OPENROUTER_API_KEY'):
+            self.assertNotIn(env[key], output.getvalue())
+            self.assertNotIn(env[key], json.dumps(report))
+
+    def test_api_configuration_is_checked_before_collection_or_translation(self):
+        env = {'CONTENT_SYNC_ENV': 'production', 'OPENAI_MODEL': 'primary', 'ANTHROPIC_MODEL': 'backup',
+               'OPENROUTER_MODEL': 'vendor/last', 'OPENAI_API_KEY': 'fixture-openai-key',
+               'ANTHROPIC_API_KEY': 'fixture-anthropic-key', 'OPENROUTER_API_KEY': 'fixture-openrouter-key'}
+        for missing in ('OPENAI_MODEL', 'ANTHROPIC_MODEL', 'OPENROUTER_MODEL'):
+            with self.subTest(missing=missing), patch.dict(os.environ, {**env, missing: ''}), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as error, \
+                    patch('content_sync.runner.collect', side_effect=AssertionError('no collection')), \
+                    patch('content_sync.runner.ApiAdapter.__call__', side_effect=AssertionError('no API')):
+                self.assertEqual(main(['run', '--group', 'docs', '--allow-api']), 2)
+                self.assertIn(missing, error.getvalue())
+
+    def test_production_skips_unconfigured_apis_and_keeps_retry_order(self):
+        configurations = [('openai', 'OPENAI'), ('claude', 'ANTHROPIC'), ('openrouter', 'OPENROUTER')]
+        for enabled in (('openai',), ('claude',), ('openrouter',), ('openai', 'openrouter')):
+            with self.subTest(enabled=enabled):
+                cache = self.cache / '-'.join(enabled)
+                save_snapshot(cache / 'snapshots' / self.pending.name, self.snapshot)
+                env = {'CONTENT_SYNC_ENV': 'production'}
+                for name, prefix in configurations:
+                    env[f'{prefix}_API_KEY'] = 'fixture-key' if name in enabled else ' '
+                    env[f'{prefix}_MODEL'] = f'{name}-model' if name in enabled else ''
+                calls = []
+                delegate = self.translator().adapter
+                def adapter(config, prompt, timeout):
+                    calls.append((config.name, config.model, config.reasoning))
+                    if config.name != enabled[-1]:
+                        raise ProviderError('http_503', retry=True, failover=True)
+                    return delegate(config, prompt, timeout)
+                with patch.dict(os.environ, env), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                        patch('content_sync.runner.ApiAdapter.__call__', side_effect=adapter), \
+                        patch('content_sync.runner.collect', side_effect=AssertionError('no collection')), \
+                        patch('content_sync.runner.Translator', side_effect=lambda *a, **kw: Translator(*a, sleep=lambda _: None, **kw)):
+                    code = main(['translate', '--root', str(self.root), '--cache', str(cache),
+                                 '--target', self.target.id, '--allow-api'])
+                self.assertEqual(code, 0)
+                expected = [(name, f'{name}-model', 'low' if name == 'openrouter' else 'medium')
+                            for name in enabled for _ in range(1 if name == enabled[-1] else 2)]
+                self.assertEqual(calls, expected * 2)
+                report = json.loads((cache / 'report.json').read_text())
+                validate_report(report)
+                self.assertEqual(report['api_calls'], len(expected) * 2)
+                self.assertEqual(len(report['candidates']), 1)
+
+    def test_production_without_any_api_key_fails_before_collection(self):
+        env = {'CONTENT_SYNC_ENV': 'production', 'OPENAI_API_KEY': '',
+               'ANTHROPIC_API_KEY': '', 'OPENROUTER_API_KEY': ''}
+        with patch.dict(os.environ, env), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as error, \
+                patch('content_sync.runner.collect', side_effect=AssertionError('no collection')), \
+                patch('content_sync.runner.ApiAdapter.__call__', side_effect=AssertionError('no API')):
+            self.assertEqual(main(['run', '--group', 'docs', '--allow-api']), 2)
+        self.assertEqual(json.loads(error.getvalue())['code'], 'missing_credentials')
+
+    def test_model_override_changes_only_openai_in_production(self):
+        save_snapshot(self.pending, self.snapshot)
+        calls = []
+        delegate = self.translator().adapter
+        def adapter(config, prompt, timeout):
+            calls.append((config.name, config.model))
+            if config.name != 'openrouter':
+                raise ProviderError('http_503', retry=True, failover=True)
+            return delegate(config, prompt, timeout)
+        with patch.dict(os.environ, {'CONTENT_SYNC_ENV': 'production',
+                'OPENAI_MODEL': '', 'ANTHROPIC_MODEL': 'fallback-env', 'OPENROUTER_MODEL': 'vendor/env',
+                'OPENAI_API_KEY': 'fixture-key', 'ANTHROPIC_API_KEY': 'fixture-key',
+                'OPENROUTER_API_KEY': 'fixture-key'}), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                patch('content_sync.runner.ApiAdapter.__call__', side_effect=adapter), \
+                patch('content_sync.runner.Translator', side_effect=lambda *a, **kw: Translator(*a, sleep=lambda _: None, **kw)):
+            code = main(['translate', '--root', str(self.root), '--cache', str(self.cache),
+                         '--target', self.target.id, '--model', 'primary-override', '--allow-api'])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, ([('openai', 'primary-override')] * 2 + [('claude', 'fallback-env')] * 2
+                                + [('openrouter', 'vendor/env')]) * 2)
+
+    def test_invalid_environment_fails_before_collection_or_translation(self):
+        with patch.dict(os.environ, {'CONTENT_SYNC_ENV': 'invalid'}), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as error, \
+                patch('content_sync.runner.collect', side_effect=AssertionError('no collection')), \
+                patch('content_sync.runner.ApiAdapter.__call__', side_effect=AssertionError('no API')):
+            self.assertEqual(main(['run', '--group', 'docs', '--allow-api']), 2)
+        self.assertIn('CONTENT_SYNC_ENV', error.getvalue())
 
     def test_cli_token_budget_prevents_provider_call(self):
         save_snapshot(self.pending, self.snapshot)

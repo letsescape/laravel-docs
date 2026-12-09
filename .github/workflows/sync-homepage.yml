@@ -13,24 +13,13 @@ on:
       target:
         description: '단일 대상 (비우면 이 그룹 전체)'
         type: string
-      provider:
-        description: 번역 API
-        type: choice
-        default: openai
-        options: [openai, claude, openrouter]
       model:
-        description: 실제 검증할 모델 ID
+        description: OpenAI 모델 ID (비우면 OPENAI_MODEL 사용)
         type: string
       allow_api:
         description: 실제 번역 API 호출 허용
         type: boolean
         default: false
-      backup_provider:
-        description: 일시 장애에 사용할 보조 API (선택)
-        type: string
-      backup_model:
-        description: 보조 모델 ID
-        type: string
       publish:
         description: 사이트 검증 후 성공 후보 반영·배포
         type: boolean
@@ -55,11 +44,8 @@ jobs:
       group: home
       mode: ${{ inputs.mode || 'plan' }}
       target: ${{ inputs.target }}
-      provider: ${{ inputs.provider || 'openai' }}
       model: ${{ inputs.model }}
       allow_api: ${{ inputs.allow_api || false }}
-      backup_provider: ${{ inputs.backup_provider }}
-      backup_model: ${{ inputs.backup_model }}
       publish: ${{ inputs.publish || false }}
       checkpoint_run_id: ${{ inputs.checkpoint_run_id }}
       checkpoint_name: ${{ inputs.checkpoint_name }}
