@@ -92,9 +92,10 @@ for (const {locale, prefix, hero, content} of [
     const entrance = await content.evaluate(el => {
       const [animation] = el.getAnimations();
       return animation?.effect instanceof KeyframeEffect ?
-        {duration: animation.effect.getTiming().duration, frames: animation.effect.getKeyframes().map(f => f.opacity)} : null;
+        {duration: animation.effect.getTiming().duration, frames: animation.effect.getKeyframes()
+          .map(({offset, computedOffset, easing, composite, ...properties}) => Object.keys(properties))} : null;
     });
-    expect(entrance).toEqual({duration: 1000, frames: ['0', '1']});
+    expect(entrance).toEqual({duration: 1000, frames: [['transform'], ['transform']]});
   });
 
   test(`${locale} desktop section navigation and cloud feature previews`, async ({page}) => {

@@ -285,6 +285,8 @@ const config: Config = {
         alt: 'Laravel Logo',
         src: 'img/title_large.svg',
         srcDark: 'img/title_large.svg',
+        width: 83,
+        height: 20,
         className: 'navbar-logo',
       },
       items: [
