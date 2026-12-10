@@ -127,6 +127,24 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
     await expect(button).toBeFocused();
   });
 
+  test(`${locale} documents without a sidebar retain search on desktop and mobile`, async ({page}) => {
+    await mockSearch(page);
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({width, height: 900});
+      for (const path of ['/php/docs/license/', '/rust/docs/upgrade/', '/go/docs/upgrade/']) {
+        await page.goto(prefix + path);
+        await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+        await expect(page.locator('.theme-doc-sidebar-container')).toHaveCount(0);
+        const button = page.locator('.DocSearch-Button:visible');
+        await expect(button).toHaveCount(1);
+        await button.click();
+        await expect(page.locator('.DocSearch-Input')).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(button).toBeFocused();
+      }
+    }
+  });
+
   for (const framework of ['rust', 'go']) {
     const publishedVersions = frameworkVersions[framework];
     const published = publishedVersions.length > 0;

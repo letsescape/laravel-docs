@@ -58,6 +58,7 @@
 }
 :global(.docs-sidebar-search .DocSearch-Search-Icon), .headerTools :global(.DocSearch-Search-Icon) { width: 18px; height: 18px; color: var(--doc-control-muted); }
 .headerTools { display: flex; flex: none; align-items: center; }
+.navigation .headerTools { margin-left: auto; }
 .headerTools :global(.DocSearch-Button) { display: grid; place-items: center; width: 32px; padding: 0; border: 0; }
 .headerTools :global(.DocSearch-Button-Placeholder), .headerTools :global(.DocSearch-Button-Keys) { display: none; }
 .menuToggle, .panel { display: none; }

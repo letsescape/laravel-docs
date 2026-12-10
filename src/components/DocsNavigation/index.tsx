@@ -110,6 +110,7 @@ export default function DocsNavigation() {
         {currentLocale === 'ja' ? '目次' : '목차'}
       </button>}
       <DocsCollectionControls />
+      {!sidebar && windowSize === 'desktop' && <div className={styles.headerTools}><SearchBar /></div>}
       <div id="document-sidebar-panel" className={styles.panel} hidden={!open}>
         {open && sidebar && <>
           <nav className="menu" aria-label={currentLocale === 'ja' ? 'ドキュメント一覧' : '문서 목록'}>
