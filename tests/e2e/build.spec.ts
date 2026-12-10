@@ -139,6 +139,13 @@ for (const {locale, prefix, label} of locales) {
         await test.step(route, async () => {
           const $ = load(readFileSync(join(buildDir, route, 'index.html'), 'utf8'));
           checkJapaneseDocumentAnchors($, route);
+          const authoredToc = $('.theme-doc-markdown > nav a');
+          if (authoredToc.length) {
+            const items = (selector: string) => $(selector).toArray().map(node => ({
+              href: $(node).attr('href'), text: normalizedText($(node).text()),
+            }));
+            expect(items('.theme-doc-toc-desktop a')).toEqual(items('.theme-doc-markdown > nav a'));
+          }
           const value = (selector: string, attribute: string | null = 'content') => {
             const nodes = $(selector);
             expect(nodes, selector).toHaveLength(1);
