@@ -37,8 +37,15 @@ from pathlib import Path
 
 command = Path(sys.argv[0]).name
 args = sys.argv[1:]
+entry = {"command": command, "args": args}
+if command == "docker" and args[:2] == ["compose", "run"]:
+    entry["environment"] = {
+        args[index + 1]: os.environ.get(args[index + 1])
+        for index, argument in enumerate(args[:-1])
+        if argument == "-e" and "=" not in args[index + 1]
+    }
 with Path(os.environ["MAKEFILE_TEST_COMMAND_LOG"]).open("a", encoding="utf-8") as log:
-    log.write(json.dumps({"command": command, "args": args}) + "\\n")
+    log.write(json.dumps(entry) + "\\n")
 
 if command == "docker":
     allowed = (
@@ -179,6 +186,7 @@ elif command == "specify":
         self.assertIn("OPENAI_API_KEY", run)
         for name in configured:
             self.assertEqual(run[run.index(name) - 1], '-e')
+        self.assertEqual(calls[1]["environment"], {"OPENAI_API_KEY": "fixture-only", **configured})
 
     def test_local_alias_uses_the_same_content_entrypoint(self) -> None:
         for target in ('content-run', 'translation-run'):
