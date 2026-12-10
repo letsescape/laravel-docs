@@ -9,7 +9,7 @@ from unittest.mock import patch
 import httpx
 
 from content_sync.common import SyncError
-from content_sync.sources import HttpSource, collect_events, collect_git, job_records, rss_records
+from content_sync.sources import HttpSource, collect_events, collect_git, rss_records
 from content_sync.targets import Target
 
 
@@ -56,28 +56,6 @@ class SourcesTests(unittest.TestCase):
             rss_records(raw.replace(b'Thu, 03 Dec 2026 09:00:00 +0900', b'unknown'))
         with self.assertRaises(SyncError):
             rss_records(b'<!DOCTYPE rss [<!ENTITY test "attack">]><rss><channel>&test;</channel></rss>')
-
-    def test_jobs_preserve_unknown_region(self):
-        result = job_records(page({'jobs': [{'title': 'Engineer', 'url': 'https://laravel.workable.com/jobs/1', 'department': 'Engineering'}]}))
-        self.assertIsNone(result[0]['region'])
-        self.assertEqual(result[0]['id'], '1')
-        self.assertEqual(job_records(page({'jobs': []})), [])
-        with self.assertRaises(SyncError):
-            job_records(page({}))
-
-    def test_job_region_suffix_is_not_repeated_in_title(self):
-        for title, region in [('Engineer - US', 'US'), ('Engineer (APAC)', 'APAC')]:
-            result = job_records(page({'jobs': [{'title': title, 'department': 'Engineering',
-                                                'url': 'https://laravel.workable.com/jobs/1'}]}))[0]
-            self.assertEqual(result['title'], 'Engineer')
-            self.assertEqual(result['region'], region)
-
-    def test_nested_job_region_is_not_partially_removed_and_empty_title_is_rejected(self):
-        row = {'title': 'Engineer (Remote - US)', 'department': 'Engineering',
-               'url': 'https://laravel.workable.com/jobs/1'}
-        self.assertEqual(job_records(page({'jobs': [row]}))[0]['title'], row['title'])
-        with self.assertRaises(SyncError):
-            job_records(page({'jobs': [{**row, 'title': '(US)'}]}))
 
     def test_event_uses_source_venue_name(self):
         row = {'id': 1, 'display_title': 'Meetup', 'start_date': '2026-12-09', 'is_multi_day': False,

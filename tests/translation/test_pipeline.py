@@ -203,9 +203,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(without_annotations(result, source), '2027년 Laravel 13 팁 5가지.\n')
 
     def test_home_numeric_markers_include_their_values(self):
-        target = Target('home.jobs', 'jobs')
+        target = Target('home.articles', 'articles')
         snapshot = Snapshot(target.id, None, 'one', {}, [{'id': 'one', 'title': '5 tips for Laravel 13 in 2027',
-                            'team': 'API', 'url': 'https://laravel.workable.com/jobs/1'}], {'complete': True})
+                            'author': 'Author', 'publishedAt': '2026-12-01T00:00:00+00:00', 'url': 'https://laravel.com/blog/one'}], {'complete': True})
         translator = self.translator()
         def adapter(config, prompt, timeout):
             payload = json.loads(next(line for line in reversed(prompt.splitlines()) if line.startswith('{')))
@@ -215,8 +215,8 @@ class PipelineTests(unittest.TestCase):
             return Reply(json.dumps({'title': value}, ensure_ascii=False))
         translator.adapter = adapter
         files = build_records(snapshot, target, Reader(self.root), translator, datetime.now(timezone.utc))
-        self.assertEqual(json.loads(files['src/generated/ko/jobs.json'])[0]['title'], '2027년 Laravel 13 팁 5가지')
-        self.assertEqual(json.loads(files['src/generated/ja/jobs.json'])[0]['title'], '2027年のLaravel 13の5つのヒント')
+        self.assertEqual(json.loads(files['src/generated/ko/articles.json'])[0]['title'], '2027년 Laravel 13 팁 5가지')
+        self.assertEqual(json.loads(files['src/generated/ja/articles.json'])[0]['title'], '2027年のLaravel 13の5つのヒント')
 
     def test_asset_and_license_source_change_preserves_unadopted_manual_edits(self):
         from content_sync.collections import build_collection
@@ -238,16 +238,19 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual((self.root / path).read_bytes(), b'manual edit')
                 self.write(path, files[path])
 
-    def test_home_fields_are_translated_together_and_region_is_localized(self):
-        target = Target('home.jobs', 'jobs')
-        rows = [{'id': 'one', 'title': 'Support Engineer', 'team': 'Customer Success',
-                 'region': 'APAC', 'url': 'https://laravel.workable.com/jobs/1'}]
+    def test_home_fields_are_translated_together(self):
+        target = Target('home.events', 'events')
+        rows = [{'id': 'one', 'title': 'Community meetup', 'format': 'Laravel Meetup',
+                 'date': '2026-12-20', 'endDate': '2026-12-20', 'location': 'Tokyo',
+                 'url': 'https://laravel.com/community'}]
         snapshot = Snapshot(target.id, None, 'one', {}, rows, {'complete': True})
         translator = self.translator()
-        files = build_records(snapshot, target, Reader(self.root), translator, datetime.now(timezone.utc))
+        files = build_records(snapshot, target, Reader(self.root), translator, datetime(2026, 12, 4, tzinfo=timezone.utc))
         self.assertEqual(translator.calls, 2)
-        self.assertEqual(json.loads(files['src/generated/ko/jobs.json'])[0]['region'], '아시아·태평양')
-        self.assertEqual(json.loads(files['src/generated/ja/jobs.json'])[0]['region'], 'アジア・太平洋')
+        for locale, prefix in [('ko', '번역 '), ('ja', '翻訳 ')]:
+            row = json.loads(files[f'src/generated/{locale}/events.json'])[0]
+            for field in ('title', 'format'):
+                self.assertEqual(row[field], prefix + rows[0][field])
 
     def test_class_heading_can_be_rendered_and_added_to_existing_document(self):
         for previous in (None, '# Methods\n\nExisting prose.\n'):
@@ -805,21 +808,21 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual([u['id'] for u in state['units']], [u['id'] for u in new_state['units']])
 
     def test_candidate_checks_all_inputs_before_any_write(self):
-        target = Target('home.jobs', 'jobs')
+        target = Target('home.articles', 'articles')
         reader = Reader(self.root)
-        files = {'src/generated/ko/jobs.json': b'[]\n', 'src/generated/ja/jobs.json': b'[]\n'}
+        files = {'src/generated/ko/articles.json': b'[]\n', 'src/generated/ja/articles.json': b'[]\n'}
         prepared = candidate(reader, target, None, files)
-        self.write('src/generated/ja/jobs.json', b'changed')
+        self.write('src/generated/ja/articles.json', b'changed')
         with self.assertRaises(SyncError):
             apply_candidates(self.root, [prepared], {target.id: target})
-        self.assertFalse((self.root / 'src/generated/ko/jobs.json').exists())
+        self.assertFalse((self.root / 'src/generated/ko/articles.json').exists())
     def test_candidate_rejects_path_and_hash_tampering(self):
-        target = Target('home.jobs', 'jobs')
+        target = Target('home.articles', 'articles')
         for path in ['../outside', '.github/workflows/evil.yml']:
             with self.assertRaises(SyncError):
                 candidate(Reader(self.root), target, None, {path: b'bad'})
-        prepared = candidate(Reader(self.root), target, None, {'src/generated/ko/jobs.json': b'[]'})
-        prepared['files']['src/generated/ko/jobs.json']['hash'] = 'bad'
+        prepared = candidate(Reader(self.root), target, None, {'src/generated/ko/articles.json': b'[]'})
+        prepared['files']['src/generated/ko/articles.json']['hash'] = 'bad'
         with self.assertRaises(SyncError):
             apply_candidates(self.root, [prepared], {target.id: target})
 
@@ -858,8 +861,8 @@ class PipelineTests(unittest.TestCase):
 
     def test_failed_locale_resumes_fixed_snapshot_then_no_change_run(self):
         from content_sync.provider import ProviderError
-        target = Target('home.jobs', 'jobs')
-        snapshot = Snapshot(target.id, None, 'revision1', {}, [{'id': '1', 'title': 'Engineer', 'team': 'GTM', 'region': None, 'url': 'https://laravel.workable.com/jobs/1'}], {'complete': True})
+        target = Target('home.articles', 'articles')
+        snapshot = Snapshot(target.id, None, 'revision1', {}, [{'id': '1', 'title': 'Engineer', 'author': 'Author', 'publishedAt': '2026-12-01T00:00:00+00:00', 'url': 'https://laravel.com/blog/one'}], {'complete': True})
         first = self.translator()
         original = first.adapter
         def fail_japanese(config, prompt, timeout):
@@ -886,7 +889,7 @@ class PipelineTests(unittest.TestCase):
     def test_corrupt_snapshot_is_rejected(self):
         from content_sync.publication import save_snapshot, load_snapshot
         path = self.cache / 'snapshot.json'
-        snapshot = Snapshot('home.jobs', None, 'one', {}, [{'id': '1'}], {'complete': True})
+        snapshot = Snapshot('home.articles', None, 'one', {}, [{'id': '1'}], {'complete': True})
         save_snapshot(path, snapshot)
         saved = json.loads(path.read_text())
         saved['payload']['records'][0]['id'] = 'changed'
@@ -904,9 +907,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(translator.calls, 0)
 
     def test_partial_failure_keeps_other_units_and_snapshot(self):
-        targets = [Target('home.jobs', 'jobs'), Target('home.articles', 'articles')]
+        targets = [Target('home.events', 'events'), Target('home.articles', 'articles')]
         def source(target, version):
-            if target.kind == 'jobs':
+            if target.kind == 'events':
                 raise SyncError('source_http', 'failed')
             return Snapshot(target.id, version, 'r1', {}, [{'id': '1', 'title': 'New release', 'url': 'https://laravel.com/blog/one', 'author': 'Author', 'publishedAt': '2026-12-01T00:00:00+00:00'}], {'complete': True})
         report = run_units([(target, None) for target in targets], root=self.root, cache=self.cache,

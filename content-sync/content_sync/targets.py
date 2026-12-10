@@ -52,9 +52,9 @@ def load_targets(path: Path) -> dict[str, Target]:
     except (ValueError, KeyError, TypeError, OSError) as exc:
         raise SyncError("invalid_targets", "대상 설정을 읽을 수 없습니다.") from exc
     for name, target in targets.items():
-        if not re.fullmatch(r"(?:docs\.(?:php|rust|go)|home\.(?:articles|events|jobs))", name):
+        if not re.fullmatch(r"(?:docs\.(?:php|rust|go)|home\.(?:articles|events))", name):
             raise SyncError("invalid_target", f"지원하지 않는 대상: {name}")
-        if target.kind not in {"documents", "articles", "events", "jobs"}:
+        if target.kind not in {"documents", "articles", "events"}:
             raise SyncError("invalid_target", f"지원하지 않는 처리 종류: {target.kind}")
         if name.startswith("docs.") != (target.kind == "documents"):
             raise SyncError("invalid_target", "문서 대상의 종류가 일치하지 않습니다.")

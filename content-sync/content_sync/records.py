@@ -9,11 +9,7 @@ from .provider import translated_fields
 from .documents import number_context, protect, restore
 
 
-FIELDS = {"articles": ("title",), "events": ("title", "format"), "jobs": ("title", "team")}
-REGIONS = {
-    "ko": {"US": "미국", "EMEA": "유럽·중동·아프리카", "APAC": "아시아·태평양"},
-    "ja": {"US": "米国", "EMEA": "ヨーロッパ・中東・アフリカ", "APAC": "アジア・太平洋"},
-}
+FIELDS = {"articles": ("title",), "events": ("title", "format")}
 
 
 def protected_values(value: str) -> Counter:
@@ -27,10 +23,8 @@ def selected_records(kind: str, records: list[dict], now: datetime) -> list[dict
     if kind == "articles":
         return sorted((row for row in records if datetime.fromisoformat(row["publishedAt"]) <= now),
                       key=lambda row: (row["publishedAt"], row["id"]), reverse=True)[:3]
-    if kind == "events":
-        return sorted((row for row in records if row["endDate"] >= now.date().isoformat()),
-                      key=lambda row: (row["date"], row["id"]))[:3]
-    return sorted(records, key=lambda row: row["id"])
+    return sorted((row for row in records if row["endDate"] >= now.date().isoformat()),
+                  key=lambda row: (row["date"], row["id"]))[:3]
 
 
 def expire_published_events(target, reader, now: datetime) -> dict[str, bytes]:
@@ -96,8 +90,6 @@ def build_records(snapshot, target, reader, translator, now: datetime) -> dict[s
                     output[field] = restore(value, markers[field])
             for field in fields:
                 per_field[field] = {"source": fingerprint(row[field]), "output": fingerprint(output[field])}
-            if target.kind == "jobs":
-                output["region"] = REGIONS[locale].get(row.get("region"), row.get("region"))
             # URL로 일치한 기사에만 기존 편집 highlight를 유지한다.
             if target.kind == "articles" and prior.get("url") == row["url"] and prior.get("highlight"):
                 output["highlight"] = prior["highlight"]

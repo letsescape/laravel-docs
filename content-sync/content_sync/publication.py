@@ -72,7 +72,7 @@ def owns(target: Target, version: str | None, path: str) -> bool:
                      target.versions_path()]
         return path in filenames or any(path.startswith(prefix) for prefix in prefixes)
     return path in {f"content/sources/records/{target.id}.json", f"content/state/{target.id}.json"} or (
-        target.kind in {"articles", "events", "jobs"}
+        target.kind in {"articles", "events"}
         and path in {f"src/generated/{locale}/{target.kind}.json" for locale in ("ko", "ja")})
 
 

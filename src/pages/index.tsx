@@ -10,8 +10,6 @@ import koreanArticles from '@site/src/generated/ko/articles.json';
 import japaneseArticles from '@site/src/generated/ja/articles.json';
 import koreanEvents from '@site/src/generated/ko/events.json';
 import japaneseEvents from '@site/src/generated/ja/events.json';
-import koreanJobs from '@site/src/generated/ko/jobs.json';
-import japaneseJobs from '@site/src/generated/ja/jobs.json';
 
 import HeroSection from '@site/src/components/Homepage/HeroSection';
 import FrameworkSection from '@site/src/components/Homepage/FrameworkSection';
@@ -26,7 +24,6 @@ const sections = [
   {id: 'announcements', ko: '새 소식', ja: 'お知らせ'},
   {id: 'writing', ko: '블로그', ja: 'ブログ'},
   {id: 'events', ko: '행사', ja: 'イベント'},
-  {id: 'careers', ko: '팀', ja: 'チーム'},
 ];
 
 export default function Home(): ReactNode {
@@ -37,7 +34,6 @@ export default function Home(): ReactNode {
     ...(ja ? japaneseHomepage : koreanHomepage),
     articles: ja ? japaneseArticles : koreanArticles,
     events: ja ? japaneseEvents : koreanEvents,
-    jobs: ja ? japaneseJobs : koreanJobs,
   };
   const [activeSection, setActiveSection] = useState('cloud');
   const sectionLinks = useRef<HTMLUListElement>(null);

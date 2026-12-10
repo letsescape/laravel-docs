@@ -25,10 +25,10 @@ class StageTests(unittest.TestCase):
         self.root = Path(temporary.name) / 'repo'
         self.root.mkdir()
         self.cache = Path(temporary.name) / 'cache'
-        self.target = Target('home.jobs', 'jobs')
+        self.target = Target('home.articles', 'articles')
         self.snapshot = Snapshot(self.target.id, None, 'one', {}, [
-            {'id': '1', 'title': 'Engineer', 'team': 'GTM', 'region': None,
-             'url': 'https://laravel.workable.com/jobs/1'},
+            {'id': '1', 'title': 'Engineer', 'author': 'Author', 'publishedAt': '2026-12-01T00:00:00+00:00',
+             'url': 'https://laravel.com/blog/one'},
         ], {'complete': True, 'base_snapshot_hash': None})
         self.pending = self.cache / 'snapshots' / f'{fingerprint(self.target.key())}.json'
 
@@ -44,7 +44,7 @@ class StageTests(unittest.TestCase):
                          translator=translator or self.translator(), mode=mode)
 
     def test_sync_saves_new_source_without_changing_published_baseline(self):
-        baseline = self.root / 'content/state/home.jobs.json'
+        baseline = self.root / 'content/state/home.articles.json'
         baseline.parent.mkdir(parents=True)
         baseline.write_text('{"snapshot_hash":"published"}\n')
         translator = self.translator()
@@ -125,7 +125,7 @@ class StageTests(unittest.TestCase):
             with self.subTest(case=case):
                 snapshot = Snapshot(self.target.id, None, 'one', {}, [], {'complete': True, 'base_snapshot_hash': None})
                 if case == 'target':
-                    snapshot.target = 'home.articles'
+                    snapshot.target = 'home.events'
                 if case == 'version':
                     snapshot.version = 'main'
                 if case == 'incomplete':
@@ -270,7 +270,7 @@ class StageTests(unittest.TestCase):
         self.assertEqual(report['units'][0]['code'], 'http_503')
         self.assertEqual(len(report['attempts']), 6)
         for event in report['attempts']:
-            self.assertEqual(event['target'], 'home.jobs')
+            self.assertEqual(event['target'], 'home.articles')
             self.assertEqual(event['locale'], 'ko')
             self.assertEqual(event['id'], '1')
         self.assertEqual(output.getvalue().count('content-sync attempt '), 6)
