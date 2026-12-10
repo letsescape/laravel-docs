@@ -100,8 +100,8 @@ html[lang=ko] .lh-home { word-break: keep-all; overflow-wrap: anywhere; }
   .lh-intro-inner { animation: lh-intro-enter 1s cubic-bezier(.165,.84,.44,1) backwards; }
 }
 @keyframes lh-intro-enter {
-  from { opacity: 0; transform: translateY(5%); filter: blur(5px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { transform: translateY(5%); }
+  to { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .lh-section-nav ul::before, .lh-arrow::after, .lh-chevron { transition: none; }

@@ -1,6 +1,18 @@
 import {expect, test} from '@playwright/test';
 
 for (const [prefix, name] of [['', '문서 내 탐색'], ['/ja', 'ページ内ナビゲーション']]) {
+  test(`upgrade outline at ${prefix || '/'} uses the authored list`, async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 900});
+    await page.goto(prefix + '/php/docs/upgrade/');
+    const outline = page.locator('.theme-doc-toc-desktop');
+    const authored = page.locator('.theme-doc-markdown > nav a');
+    expect(await outline.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
+      .toEqual(await authored.evaluateAll(links => links.map(link => link.getAttribute('href'))));
+    await expect(outline.locator('a')).toHaveCount(2);
+    await outline.locator('a').last().click();
+    await expect(page).toHaveURL(/#upgrading-using-ai$/);
+  });
+
   test(`document outline at ${prefix || '/'} follows headings and the selected theme`, async ({page}) => {
     await page.setViewportSize({width: 1440, height: 900});
     await page.goto(prefix + '/php/docs/routing/');
@@ -41,7 +53,7 @@ for (const [prefix, name] of [['', '문서 내 탐색'], ['/ja', 'ページ内�
 }
 
 test('routing headings land below the document header and mobile navigation', async ({page}) => {
-  for (const [width, offset] of [[390, 232], [960, 264], [1440, 176]]) {
+  for (const [width, offset] of [[390, 116], [960, 132], [1440, 132]]) {
     await page.setViewportSize({width, height: 900});
     await page.goto('/php/docs/routing/');
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');

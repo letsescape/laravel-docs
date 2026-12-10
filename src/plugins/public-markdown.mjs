@@ -82,6 +82,9 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
   return {text: render(false), bundleText: pageUrl ? render(true) : undefined};
 }
 
+const versionRank = ({isLast, banner}) => (isLast ? 0 : banner === 'unreleased' ? 2 : 1);
+export const llmVersionOrder = (versions) => [...versions].sort((a, b) => versionRank(a) - versionRank(b));
+
 export function llmFiles({locale, bundleUrl, groups}) {
   const japanese = locale === 'ja';
   const title = japanese ? 'Laravel 日本語ドキュメント' : 'Laravel 한국어 문서';
@@ -123,7 +126,7 @@ export default function publicMarkdownPlugin({siteDir, baseUrl, siteConfig, i18n
               const groups = [];
               for (const [pluginId, {loadedVersions}] of Object.entries(collections)) {
                 const product = {default: 'Laravel PHP', go: 'Laravel Go', rust: 'Laravel Rust'}[pluginId];
-                for (const {versionName, isLast, docs, contentPath, contentPathLocalized} of loadedVersions) {
+                for (const {versionName, isLast, docs, contentPath, contentPathLocalized} of llmVersionOrder(loadedVersions)) {
                   const documents = [];
                   groups.push({name: `${product} ${versionName}`, isLast, documents});
                   const sourceFiles = new Map(docs.map((doc) => [

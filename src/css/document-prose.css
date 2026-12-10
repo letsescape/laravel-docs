@@ -1,11 +1,11 @@
 /* Keep the print stylesheet and its paper-specific type scale independent. */
 @media screen {
   html.docs-doc-page {
-    --doc-anchor-offset: calc(var(--site-navbar-height) + var(--doc-mobile-bar-height, 0rem) + 1.5rem);
+    --doc-anchor-offset: calc(var(--site-navbar-height) + var(--doc-navigation-height) + 1.5rem);
     scroll-padding-top: var(--doc-anchor-offset);
   }
 
-  .theme-doc-markdown .anchor { scroll-margin-top: var(--doc-anchor-offset); }
+  .theme-doc-markdown .anchor { scroll-margin-top: 0; }
 
   .theme-doc-markdown {
     --doc-ink: #63635e;

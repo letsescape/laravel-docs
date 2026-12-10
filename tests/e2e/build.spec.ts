@@ -139,6 +139,13 @@ for (const {locale, prefix, label} of locales) {
         await test.step(route, async () => {
           const $ = load(readFileSync(join(buildDir, route, 'index.html'), 'utf8'));
           checkJapaneseDocumentAnchors($, route);
+          const authoredToc = $('.theme-doc-markdown > nav a');
+          if (authoredToc.length) {
+            const items = (selector: string) => $(selector).toArray().map(node => ({
+              href: $(node).attr('href'), text: normalizedText($(node).text()),
+            }));
+            expect(items('.theme-doc-toc-desktop a')).toEqual(items('.theme-doc-markdown > nav a'));
+          }
           const value = (selector: string, attribute: string | null = 'content') => {
             const nodes = $(selector);
             expect(nodes, selector).toHaveLength(1);
@@ -249,18 +256,38 @@ for (const {locale, prefix, label} of locales) {
     });
   }
 
-  test(`${locale} sitemap contains exactly its homepage and source documents`, () => {
-    const $ = load(readFileSync(join(buildDir, prefix, 'sitemap.xml'), 'utf8'), {xmlMode: true});
-    expect($.root().children()).toHaveLength(1);
-    expect($('urlset').attr('xmlns')).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
-    const actual = $('urlset > url').toArray().map((node) => {
-      const loc = $(node).children('loc');
-      expect(loc).toHaveLength(1);
-      expect(loc.text().trim()).not.toBe('');
-      return loc.text().trim();
+  test(`${locale} sitemap index splits its homepage and released source documents into locale root sitemaps`, () => {
+    const $index = load(readFileSync(join(buildDir, prefix, 'sitemap.xml'), 'utf8'), {xmlMode: true});
+    expect($index.root().children()).toHaveLength(1);
+    expect($index('sitemapindex').attr('xmlns')).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
+    const expectedSitemaps = new Map([[`${prefix}/sitemap-pages.xml`, landings.map(route => origin + prefix + route)]]);
+    for (const {framework, versions, stable} of collections) {
+      for (const version of versions.filter(version => version !== 'master' && version !== 'main')) {
+        const filename = `${prefix}/sitemap-${framework}${version === stable ? '' : '-' + version}.xml`;
+        expectedSitemaps.set(filename, [...documents.get(`${locale}/${framework}/${version}`)!.keys()].map(route => origin + route));
+      }
+    }
+    expect($index('sitemapindex > sitemap > loc').toArray().map(node => new URL($index(node).text().trim()).pathname).sort())
+      .toEqual([...expectedSitemaps.keys()].sort());
+    const actual = $index('sitemapindex > sitemap > loc').toArray().flatMap((sitemap) => {
+      const sitemapUrl = $index(sitemap).text().trim();
+      const {origin: sitemapOrigin, pathname} = new URL(sitemapUrl);
+      expect(sitemapOrigin).toBe(origin);
+      expect(pathname).toMatch(new RegExp(`^${prefix}/sitemap-[a-z0-9.-]+\\.xml$`));
+      const $ = load(readFileSync(join(buildDir, pathname), 'utf8'), {xmlMode: true});
+      expect($('urlset').attr('xmlns'), sitemapUrl).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
+      const urls = $('urlset > url').toArray().map((node) => {
+        const loc = $(node).children('loc');
+        expect(loc).toHaveLength(1);
+        expect(loc.text().trim()).not.toBe('');
+        return loc.text().trim();
+      });
+      expect([...urls].sort(), sitemapUrl).toEqual(expectedSitemaps.get(pathname)!.sort());
+      return urls;
     });
+    const unreleased = new RegExp(`^${prefix}/[a-z]+/docs/(?:master|main)/`);
     const expected = [...pages].filter((route) =>
-      (prefix ? route.startsWith(prefix + '/') : !route.startsWith('/ja/')) && route !== `${prefix}/q/`);
+      (prefix ? route.startsWith(prefix + '/') : !route.startsWith('/ja/')) && route !== `${prefix}/q/` && !unreleased.test(route));
     expect(new Set(actual).size).toBe(actual.length);
     expect(actual.sort()).toEqual(expected.map((route) => `${origin}${route}`).sort());
   });

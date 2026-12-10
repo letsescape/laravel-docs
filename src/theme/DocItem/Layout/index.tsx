@@ -8,7 +8,6 @@ import DocItemTOCDesktop from '@theme/DocItem/TOC/Desktop';
 import DocItemContent from '@theme/DocItem/Content';
 import ContentVisibility from '@theme/ContentVisibility';
 import type {Props} from '@theme/DocItem/Layout';
-import DocsNavigation from '@site/src/components/DocsNavigation';
 import CopyMarkdown from './CopyMarkdown';
 import DocumentBreadcrumbs from './DocumentBreadcrumbs';
 import useDocumentResources from '../useDocumentResources';
@@ -25,7 +24,6 @@ export default function DocItemLayout({children}: Props): ReactNode {
   return (
     <>
       <DocumentBreadcrumbs />
-      <DocsNavigation />
       <ContentVisibility metadata={metadata} />
       <div className={styles.layout}>
         <div className={styles.main}>

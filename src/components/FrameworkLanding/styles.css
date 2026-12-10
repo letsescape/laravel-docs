@@ -28,8 +28,8 @@
 .fw-page .fw-hero { padding: 120px var(--fw-gutter) 48px; }
 .fw-hero-inner { display: flex; flex-direction: column; gap: 32px; animation: fw-hero-enter .5s ease-out backwards; }
 @keyframes fw-hero-enter {
-  from { opacity: 0; transform: translateY(5%); filter: blur(5px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { transform: translateY(5%); }
+  to { transform: none; }
 }
 .fw-page .fw-hero h1 { font-size: 28px; line-height: 1.2; }
 .fw-page .fw-hero p, .fw-page .fw-description {

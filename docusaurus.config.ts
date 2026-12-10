@@ -7,7 +7,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import autoLanguagePlugin from './src/remark/auto-language-plugin';
 import replacePlaceholdersPlugin from './src/remark/replace-placeholders';
 import anchorMappingPlugin from './src/remark/anchor-mapping';
-import documentTocPlugin from './src/remark/document-toc';
+import documentTocPlugin, {documentTocExportPlugin} from './src/remark/document-toc';
 import githubAdmonitionPlugin from './src/remark/github-admonition';
 import styleJsxCleanupPlugin from './src/remark/style-jsx-cleanup';
 import methodClassPlugin from './src/remark/method-class';
@@ -21,6 +21,7 @@ import {upstreamDocLink} from './src/utils/upstream-doc-link.mjs';
 import {normalizeDocumentInput} from './src/utils/document-input.mjs';
 import {addDocumentSeo} from './src/utils/document-seo.mjs';
 import {parseDocumentFrontMatter} from './src/utils/document-front-matter.mjs';
+import {groupSitemapItems, sitemapFilename, sitemapGroups} from './src/plugins/sitemap-index.mjs';
 import versions from './content/versions/php.json';
 import {sourceVcs} from './src/site/source-path.mjs';
 import {announcement} from './src/theme/AnnouncementBar/config';
@@ -159,6 +160,16 @@ const config: Config = {
   plugins: [
     ['./src/plugins/latest-doc-redirects.mjs', {frameworkVersions}],
     './src/plugins/public-markdown.mjs',
+    ['./src/plugins/sitemap-index.mjs', {frameworkVersions}],
+    ...sitemapGroups(frameworkVersions).map((group): PluginConfig => ['@docusaurus/plugin-sitemap', {
+      id: `sitemap-${group.replaceAll('.', '_')}`,
+      filename: sitemapFilename(group),
+      lastmod: SITEMAP_LASTMOD,
+      changefreq: null,
+      priority: null,
+      ignorePatterns: ['/q/', '/**/q/'],
+      createSitemapItems: groupSitemapItems(group, frameworkVersions),
+    }]),
     ...Object.entries(frameworkVersions).map(([framework, availableVersions]): PluginConfig => {
       const prefix = framework === 'php' ? '' : `${framework}_`;
       const latest = availableVersions.find((v) => v !== 'master' && v !== 'main') ?? availableVersions[0];
@@ -194,6 +205,7 @@ const config: Config = {
           methodClassPlugin,
           stripPandocAttrsPlugin,
           [replacePlaceholdersPlugin, {siteDir: SITE_DIR, latestPhpVersion}],
+          documentTocExportPlugin,
           [autoLanguagePlugin, {framework}],
         ],
         rehypePlugins: [safeHtmlPlugin],
@@ -220,13 +232,7 @@ const config: Config = {
       {
         docs: false, // 플러그인으로 대체
         blog: false,
-        sitemap: {
-          lastmod: SITEMAP_LASTMOD,
-          changefreq: null,
-          priority: null,
-          filename: 'sitemap.xml',
-          ignorePatterns: ['/q/', '/**/q/'],
-        },
+        sitemap: false, // 그룹별 플러그인과 sitemap-index로 대체
         gtag: {
           trackingID: 'G-P3YFWCWEBP',
           anonymizeIP: true,
@@ -280,6 +286,8 @@ const config: Config = {
         alt: 'Laravel Logo',
         src: 'img/title_large.svg',
         srcDark: 'img/title_large.svg',
+        width: 83,
+        height: 20,
         className: 'navbar-logo',
       },
       items: [

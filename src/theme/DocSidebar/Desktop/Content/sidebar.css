@@ -1,4 +1,11 @@
 .theme-doc-sidebar-container div:has(> nav.menu) { width: 100%; }
+html.docs-doc-page .theme-doc-sidebar-container { margin-top: 0; border-color: #e9e8e6; }
+[data-theme='dark'] .theme-doc-sidebar-container { border-color: #222221; }
+.theme-doc-sidebar-container > div {
+  top: calc(var(--site-navbar-height) + var(--doc-navigation-height));
+  height: calc(100dvh - var(--site-navbar-height) - var(--doc-navigation-height));
+}
+.theme-doc-sidebar-container div:has(> .docs-sidebar-search) { padding-top: 0; }
 .theme-doc-sidebar-container nav.menu {
   min-height: 0;
   overflow-y: auto;
@@ -82,3 +89,16 @@
   border-color: var(--sidebar-active);
   color: var(--docs-accent-text);
 }
+.theme-doc-sidebar-menu > .menu__list-item:has(> a[href^='https://api.laravel.com/']) {
+  border-top: 1px solid var(--sidebar-line);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+}
+.theme-doc-sidebar-menu > .menu__list-item > .menu__link:not(.menu__link--sublist) {
+  margin: 0;
+  padding: .375rem 0;
+  border: 0;
+  font-weight: 500;
+  color: var(--sidebar-heading);
+}
+.theme-doc-sidebar-menu > .menu__list-item > .menu__link > svg { display: none; }
