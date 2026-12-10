@@ -20,9 +20,11 @@
 .fw-preview-list li:last-child { border-bottom: 0; }
 .fw-preview-list small, .fw-preview-field small { font: inherit; color: var(--fw-muted); }
 .fw-preview-list .fw-preview-done { color: #44734b; }
+[data-theme='dark'] .fw-preview-list .fw-preview-done { color: #a8d79f; }
 .fw-preview-reveal, .fw-preview-invalid { opacity: 0; transition: opacity .25s; }
 .fw-preview-reveal[data-visible=true], .fw-preview-invalid[data-visible=true] { opacity: 1; }
 .fw-preview-invalid { color: #ae412b; }
+[data-theme='dark'] .fw-preview-invalid { color: var(--fw-accent); }
 .fw-preview-field, .fw-preview-save, .fw-live-demo strong { font-family: var(--ifm-font-family-base); }
 .fw-preview-field > span { margin-top: 4px; border: 1px solid var(--fw-line); padding: 5px 8px; border-radius: 4px; min-height: 32px; }
 .fw-preview-body progress { display: block; width: 100%; height: 4px; margin: 5px 0 10px; accent-color: #5a7f54; }

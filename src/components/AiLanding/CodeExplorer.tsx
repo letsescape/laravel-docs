@@ -1,10 +1,9 @@
 import React, {useId, useState, type KeyboardEvent} from 'react';
 import {Highlight} from 'prism-react-renderer';
+import {useColorMode} from '@docusaurus/theme-common';
 import {docsPrismTheme} from '../../utils/docs-prism-theme';
 import type {Copy, Example} from './content';
 import styles from './code-explorer.module.css';
-
-const codeTheme = docsPrismTheme(false);
 
 export interface CodeGroup {
   label: Copy;
@@ -12,6 +11,8 @@ export interface CodeGroup {
 }
 
 export function CodeExplorer({groups, ja}: {groups: CodeGroup[]; ja: boolean}) {
+  const {colorMode} = useColorMode();
+  const codeTheme = docsPrismTheme(colorMode === 'dark');
   const id = useId();
   const [category, setCategory] = useState(0);
   const [activeFile, setActiveFile] = useState(0);

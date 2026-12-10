@@ -9,7 +9,7 @@ for (const [locale, prefix, label] of [
     await page.locator('.fw-hero a[href="' + prefix + '/starter-kits/"]').click();
     await expect(page).toHaveURL(prefix + '/starter-kits/');
     await expect(page.locator('.sk-kits > li')).toHaveCount(4);
-    await expect(page.locator('.site-nav-shell')).toHaveAttribute('data-palette', 'light');
+    await expect(page.locator('.site-nav-shell')).toHaveAttribute('data-palette', 'auto');
     for (const option of ['simple', 'card', 'split', 'sidebar', 'header']) {
       const button = page.locator('.sk-layout-options').getByRole('button', {name: option, exact: true});
       await button.click();

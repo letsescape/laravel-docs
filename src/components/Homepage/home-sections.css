@@ -61,7 +61,7 @@
 .lh-directory b { font-size: .9375rem; }
 .lh-directory :is(time,span) { font-size: .875rem; }
 .lh-directory time,.lh-row-details > span,.lh-directory .lh-directory-action { color: var(--secondary); }
-.lh-directory .lh-badge { background: #eeedea; color: #5f5e58; padding: .125rem .375rem; justify-self: start; font-size: .8125rem; }
+.lh-directory .lh-badge { background: var(--badge); color: var(--secondary); padding: .125rem .375rem; justify-self: start; font-size: .8125rem; }
 .lh-directory-action { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: .25rem; white-space: nowrap; }
 .lh-directory-action > span { opacity: 0; transition: opacity .1s ease-out; }
 .lh-directory a:is(:hover,:focus-visible) .lh-directory-action > span { opacity: 1; }

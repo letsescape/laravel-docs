@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
-import {useLocation} from '@docusaurus/router';
 import IconGitHub from '@theme/Icon/Socials/GitHub';
 import IconLinkedIn from '@theme/Icon/Socials/LinkedIn';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
@@ -30,10 +29,7 @@ const social = [
 
 export default function FooterSection() {
   const {i18n: {currentLocale}} = useDocusaurusContext();
-  const {pathname} = useLocation();
-  const route = pathname.replace(/^\/ja(?=\/|$)/, '');
   const ja = currentLocale === 'ja';
-  const palette = /^\/(?:php|rust|go)\/docs\b|^\/q\b/.test(route) ? 'auto' : /^\/rust\/?$/.test(route) ? 'dark' : 'light';
   const groups = [
     {title: ja ? '製品' : '제품', items: products},
     {title: ja ? 'フレームワーク' : '프레임워크', items: frameworkLinks},
@@ -45,7 +41,7 @@ export default function FooterSection() {
       {label: ja ? 'チーム紹介' : '팀 소개', href: 'https://laravel.com/team'},
     ]},
   ];
-  return <footer className="site-footer" data-palette={palette}>
+  return <footer className="site-footer" data-palette="auto">
     <div className="site-footer-inner">
       <nav className="site-footer-grid" aria-label={ja ? 'フッター' : '푸터'}>
         <div className="site-footer-brand">
