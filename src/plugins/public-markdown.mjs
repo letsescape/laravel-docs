@@ -1,4 +1,6 @@
 import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
@@ -6,13 +8,14 @@ import {visit} from 'unist-util-visit';
 import {parseDocumentFrontMatter} from '../utils/document-front-matter.mjs';
 import {documentResources} from '../utils/document-resources.mjs';
 import {replaceDocumentVersion, resolveDocumentLink} from '../utils/document-link-policy.mjs';
+import {unavailableLinkNotice} from '../utils/stale-links.mjs';
 import {upstreamDocLink} from '../utils/upstream-doc-link.mjs';
 import {assertPathAllowed} from '../remark/validate-local-assets.mjs';
 
 const parser = unified().use(remarkParse);
 
 // Edit source ranges so fenced and indented code, list formatting and raw HTML anchors stay intact.
-export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, linkToDocument, imageUrl, siteDir, pageUrl}) {
+export function publicMarkdown(content, {framework, version, latestPhp, baseUrl, locale = 'ko', linkToDocument, imageUrl, siteDir, pageUrl}) {
   const changes = [];
   const tree = parser.parse(content);
   const listParagraphs = new Set();
@@ -46,7 +49,9 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
       if (resolution.retireMode === 'standalone-list-label' &&
           (parent?.type !== 'paragraph' || parent.children.length !== 1 || !listParagraphs.has(parent))) return;
       const label = raw.slice(1, raw.lastIndexOf(']('));
-      changes.push({start, end, value: resolution.retireMode === 'bare-inline-code' ? `\`${label}\`` : label});
+      const value = resolution.retireMode === 'bare-inline-code' ? `\`${label}\``
+        : label + (resolution.retireMode === 'unavailable-link' ? unavailableLinkNotice(locale) : '');
+      changes.push({start, end, value});
       return;
     }
     let url = resolution.target;
@@ -115,8 +120,12 @@ export default function publicMarkdownPlugin({siteDir, baseUrl, siteConfig, i18n
       collections = allContent['docusaurus-plugin-content-docs'] ?? {};
     },
     configureWebpack(_config, isServer) {
-      if (isServer) return {};
-      return {plugins: [{
+      const cache = _config.cache?.type === 'filesystem'
+        ? {cache: {version: `${_config.cache.version ?? ''}:${createHash('sha256')
+          .update(readFileSync(path.join(siteDir, 'content-sync/stale-links.json'))).digest('hex')}`}}
+        : {};
+      if (isServer) return cache;
+      return {...cache, plugins: [{
         apply(compiler) {
           compiler.hooks.thisCompilation.tap('public-markdown', (compilation) => {
             const {RawSource} = compiler.webpack.sources;
@@ -139,7 +148,7 @@ export default function publicMarkdownPlugin({siteDir, baseUrl, siteConfig, i18n
                     const {content} = await parseDocumentFrontMatter({filePath, fileContent: await readFile(filePath, 'utf8')});
                     const imageFiles = new Map();
                     const {text, bundleText} = publicMarkdown(content, {
-                      framework, version: versionName, latestPhp, baseUrl, siteDir,
+                      framework, version: versionName, latestPhp, baseUrl, siteDir, locale: i18n.currentLocale,
                       pageUrl: isLast ? new URL(doc.permalink.replace(/\/?$/, '/'), siteConfig.url).href : undefined,
                       linkToDocument(url) {
                         const [, filename, suffix] = /^([^?#]+)(.*)$/.exec(url);

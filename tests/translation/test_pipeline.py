@@ -105,10 +105,10 @@ class PipelineTests(unittest.TestCase):
         source = ('- ## Basics\n    - [API Documentation](https://api.laravel.com/docs/12.x)\n'
                   '- [API Documentation](https://api.laravel.com/docs/12.x)\n')
         result = sidebar(source, 'php', 'master', set(), latest_stable='13.x')['tutorialSidebar']
-        self.assertEqual(result[0]['items'][0]['href'], 'https://api.laravel.com/docs/12.x')
-        self.assertEqual(result[1]['href'], 'https://api.laravel.com/docs/13.x')
+        self.assertEqual(result[0]['items'][0]['href'], 'https://api.laravel.com/docs/12.x/')
+        self.assertEqual(result[1]['href'], 'https://api.laravel.com/docs/13.x/')
         stable = sidebar(source, 'php', '12.x', set(), latest_stable='13.x')['tutorialSidebar']
-        self.assertEqual(stable[1]['href'], 'https://api.laravel.com/docs/12.x')
+        self.assertEqual(stable[1]['href'], 'https://api.laravel.com/docs/12.x/')
 
     def test_collection_passes_published_stable_version_to_master_sidebar(self):
         from content_sync.collections import build_collection
@@ -120,7 +120,7 @@ class PipelineTests(unittest.TestCase):
         }, [], {'complete': True})
         files, _ = build_collection(snapshot, target, Reader(self.root), self.translator())
         self.assertEqual(json.loads(files[target.sidebar_path('master')])['tutorialSidebar'][0]['href'],
-                         'https://api.laravel.com/docs/13.x')
+                         'https://api.laravel.com/docs/13.x/')
 
     def test_name_only_document_units_survive_render_validation(self):
         translator = self.translator()
@@ -306,7 +306,7 @@ class PipelineTests(unittest.TestCase):
         apply_candidates(self.root, report['candidates'], {target.id: target})
         self.assertEqual(json.loads((self.root / target.versions_path()).read_text()), list(target.versions))
         items = json.loads((self.root / target.sidebar_path('master')).read_text())['tutorialSidebar']
-        self.assertEqual(items[0]['href'], 'https://api.laravel.com/docs/14.x')
+        self.assertEqual(items[0]['href'], 'https://api.laravel.com/docs/14.x/')
 
     def test_failed_new_version_is_not_added_to_successful_version_list(self):
         target = Target('docs.php', 'documents', versions=('master', '14.x', '13.x'))
@@ -323,7 +323,7 @@ class PipelineTests(unittest.TestCase):
         apply_candidates(self.root, report['candidates'], {target.id: target})
         self.assertEqual(json.loads((self.root / target.versions_path()).read_text()), ['master', '13.x'])
         items = json.loads((self.root / target.sidebar_path('master')).read_text())['tutorialSidebar']
-        self.assertEqual(items[0]['href'], 'https://api.laravel.com/docs/13.x')
+        self.assertEqual(items[0]['href'], 'https://api.laravel.com/docs/13.x/')
 
     def test_home_numeric_translation_is_reused_with_cjk_suffixes(self):
         target = Target('home.articles', 'articles')
@@ -668,7 +668,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(sidebar[0]['items'][0]['type'], 'doc')
         self.assertEqual(sidebar[0]['items'][1]['href'], '/docs/master/missing')
         self.assertEqual(sidebar[0]['items'][1]['type'], 'link')
-        self.assertEqual(sidebar[1]['href'], 'https://api.laravel.com/docs/master')
+        self.assertEqual(sidebar[1]['href'], 'https://api.laravel.com/docs/master/')
         translator = self.translator()
         with redirect_stderr(io.StringIO()):
             repeated = run_units([(target, 'master')], root=self.root, cache=self.cache, translator=translator,

@@ -27,8 +27,134 @@
     },
     {
       "version": "10.x",
+      "from": "https://bootcamp.laravel.com",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/tree/main/resources/docs",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://bootcamp.laravel.com/deploying",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/blob/main/resources/docs/deploying.md",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://carbon.nesbot.com/docs/",
+      "to": "https://carbon.nesbot.com/guide/getting-started/introduction.html",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://developer.paddle.com/paddlejs/retain",
+      "to": "https://developer.paddle.com/concepts/retain/",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://developer.paddle.com/webhook-reference/verifying-webhooks",
+      "to": "https://developer.paddle.com/webhooks/about/signature-verification/",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://documentation.mailgun.com/en/latest/api-intro.html#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://expose.dev/docs/getting-started/getting-your-token",
+      "to": "https://expose.dev/docs/getting-started/authentication",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
+      "retire_mode": null
+    },
+    {
+      "version": "10.x",
+      "from": "https://github.com/laravel/laravel.com-next",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "10.x",
+      "from": "https://stripe.com/docs/api/usage_records/subscription_item_summary_list",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "10.x",
       "from": "migrations#writing-migrations",
       "to": "migrations#generating-migrations",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://bootcamp.laravel.com",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/tree/main/resources/docs",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://bootcamp.laravel.com/deploying",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/blob/main/resources/docs/deploying.md",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://carbon.nesbot.com/docs/",
+      "to": "https://carbon.nesbot.com/guide/getting-started/introduction.html",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://developer.paddle.com/paddlejs/retain",
+      "to": "https://developer.paddle.com/concepts/retain/",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://developer.paddle.com/webhook-reference/verifying-webhooks",
+      "to": "https://developer.paddle.com/webhooks/about/signature-verification/",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://documentation.mailgun.com/en/latest/api-intro.html#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://expose.dev/docs/getting-started/getting-your-token",
+      "to": "https://expose.dev/docs/getting-started/authentication",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://github.com/laravel/laravel.com",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "11.x",
+      "from": "https://spark.laravel.com/docs/spark-stripe/upgrade.html",
+      "to": "https://spark.laravel.com/docs/spark-stripe/upgrade",
+      "retire_mode": null
+    },
+    {
+      "version": "11.x",
+      "from": "https://www.mongodb.com/docs/drivers/php/laravel-mongodb/current/gridfs/",
+      "to": "https://www.mongodb.com/docs/drivers/php/laravel-mongodb/current/interact-data/filesystems/",
       "retire_mode": null
     },
     {
@@ -38,9 +164,33 @@
       "retire_mode": null
     },
     {
+      "version": "12.x",
+      "from": "https://documentation.mailgun.com/docs/mailgun/api-reference/#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "12.x",
+      "from": "https://expose.dev/docs/getting-started/getting-your-token",
+      "to": "https://expose.dev/docs/getting-started/authentication",
+      "retire_mode": null
+    },
+    {
+      "version": "12.x",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
+      "retire_mode": null
+    },
+    {
       "version": "13.x",
       "from": "ai-sdk#tool-input-schemas",
       "to": "ai-sdk#tools",
+      "retire_mode": null
+    },
+    {
+      "version": "13.x",
+      "from": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
       "retire_mode": null
     },
     {
@@ -69,6 +219,138 @@
     },
     {
       "version": "8.x",
+      "from": "https://api.symfony.com/master/Symfony/Component/HttpFoundation/File/UploadedFile.html",
+      "to": "https://github.com/symfony/http-foundation/blob/5.4/File/UploadedFile.php",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://blackfire.io/docs/cookbooks/index",
+      "to": "https://docs.blackfire.io/profiling-cookbooks/index",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/api-reference/checkout-api/prices/getprices",
+      "to": "https://classic.paddle.com/api-reference/reference/checkout-api/#api-1/tag/prices/GET/2.0/prices",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/api-reference/intro",
+      "to": "https://classic.paddle.com/api-reference/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/api-reference/product-api/pay-links/createpaylink",
+      "to": "https://classic.paddle.com/api-reference/reference/product-api/#api-1/tag/pay-links/POST/2.0/product/generate_pay_link",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/api-reference/product-api/pay-links/createpaylink#price-overrides",
+      "to": "https://classic.paddle.com/guides/pricing/override-checkout-prices/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/api-reference/subscription-api/users/updateuser#usage-notes",
+      "to": "https://classic.paddle.com/api-reference/reference/subscription-api/#api-1/tag/users/POST/2.0/subscription/users/update",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/getting-started/sandbox",
+      "to": "https://classic.paddle.com/getting-started/learn/paddle-basics/working-with-your-sandbox/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/getting-started/sandbox#test-cards",
+      "to": "https://classic.paddle.com/getting-started/learn/paddle-basics/working-with-your-sandbox/#test-payment-cards",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/guides",
+      "to": "https://classic.paddle.com/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/guides/how-tos/checkout/inline-checkout",
+      "to": "https://classic.paddle.com/guides/checkout/inline-checkout/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/guides/how-tos/checkout/paddle-checkout",
+      "to": "https://classic.paddle.com/guides/checkout/paddle-checkout/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/guides/how-tos/subscriptions/metered-billing#using-subscription-price-modifiers",
+      "to": "https://classic.paddle.com/guides/subscriptions/metered-billing/#using-subscription-price-modifiers",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/reference/paddle-js/parameters",
+      "to": "https://classic.paddle.com/reference/paddle-js/parameters/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/webhook-reference/subscription-alerts/subscription-payment-failed",
+      "to": "https://classic.paddle.com/webhooks/subscription-alerts/subscription-payment-failed/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://developer.paddle.com/webhook-reference/verifying-webhooks",
+      "to": "https://classic.paddle.com/webhooks/verifying-webhooks/",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://documentation.mailgun.com/en/latest/api-intro.html#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://github.com/laravel/laravel.com-next",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "8.x",
+      "from": "https://phpunit.de/manual/current/en/appendixes.annotations.html#appendixes.annotations.group",
+      "to": "https://docs.phpunit.de/en/9.6/annotations.html#group",
+      "retire_mode": null
+    },
+    {
+      "version": "8.x",
+      "from": "https://stripe.com/docs/api/usage_records/subscription_item_summary_list",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "8.x",
+      "from": "https://vendors.paddle.com/subscription-settings",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "8.x",
       "from": "migrations#writing-migrations",
       "to": "migrations#generating-migrations",
       "retire_mode": null
@@ -87,14 +369,164 @@
     },
     {
       "version": "9.x",
+      "from": "https://bootcamp.laravel.com",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/tree/main/resources/docs",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://bootcamp.laravel.com/deploying",
+      "to": "https://github.com/laravel/bootcamp.laravel.com/blob/main/resources/docs/deploying.md",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/api-reference/checkout-api/prices/getprices",
+      "to": "https://classic.paddle.com/api-reference/reference/checkout-api/#api-1/tag/prices/GET/2.0/prices",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/api-reference/product-api/pay-links/createpaylink",
+      "to": "https://classic.paddle.com/api-reference/reference/product-api/#api-1/tag/pay-links/POST/2.0/product/generate_pay_link",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/api-reference/product-api/pay-links/createpaylink#price-overrides",
+      "to": "https://classic.paddle.com/guides/pricing/override-checkout-prices/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/api-reference/subscription-api/users/updateuser#usage-notes",
+      "to": "https://classic.paddle.com/api-reference/reference/subscription-api/#api-1/tag/users/POST/2.0/subscription/users/update",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/getting-started/sandbox",
+      "to": "https://classic.paddle.com/getting-started/learn/paddle-basics/working-with-your-sandbox/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/getting-started/sandbox#test-cards",
+      "to": "https://classic.paddle.com/getting-started/learn/paddle-basics/working-with-your-sandbox/#test-payment-cards",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/guides",
+      "to": "https://classic.paddle.com/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/guides/how-tos/checkout/inline-checkout",
+      "to": "https://classic.paddle.com/guides/checkout/inline-checkout/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/guides/how-tos/checkout/paddle-checkout",
+      "to": "https://classic.paddle.com/guides/checkout/paddle-checkout/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/guides/how-tos/subscriptions/metered-billing#using-subscription-price-modifiers",
+      "to": "https://classic.paddle.com/guides/subscriptions/metered-billing/#using-subscription-price-modifiers",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/reference/paddle-js/parameters",
+      "to": "https://classic.paddle.com/reference/paddle-js/parameters/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://developer.paddle.com/webhook-reference/verifying-webhooks",
+      "to": "https://classic.paddle.com/webhooks/verifying-webhooks/",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://documentation.mailgun.com/en/latest/api-intro.html#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://github.com/jrd-lewis",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "9.x",
+      "from": "https://github.com/laravel/laravel.com-next",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "9.x",
+      "from": "https://phpunit.readthedocs.io/en/9.5/annotations.html#group",
+      "to": "https://docs.phpunit.de/en/9.6/annotations.html#group",
+      "retire_mode": null
+    },
+    {
+      "version": "9.x",
+      "from": "https://stripe.com/docs/api/usage_records/subscription_item_summary_list",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "9.x",
+      "from": "https://vendors.paddle.com/subscription-settings",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
+      "version": "9.x",
       "from": "migrations#writing-migrations",
       "to": "migrations#generating-migrations",
       "retire_mode": null
     },
     {
+      "version": "main",
+      "from": "https://github.com/laravel/omega-workspace#setup",
+      "to": null,
+      "retire_mode": "unavailable-link"
+    },
+    {
       "version": "master",
       "from": "#agents-integration",
       "to": "#agent-integration",
+      "retire_mode": null
+    },
+    {
+      "version": "master",
+      "from": "https://documentation.mailgun.com/docs/mailgun/api-reference/#mailgun-regions",
+      "to": "https://documentation.mailgun.com/docs/mailgun/api-reference/api-overview#mailgun-regions-heading-text",
+      "retire_mode": null
+    },
+    {
+      "version": "master",
+      "from": "https://expose.dev/docs/getting-started/getting-your-token",
+      "to": "https://expose.dev/docs/getting-started/authentication",
+      "retire_mode": null
+    },
+    {
+      "version": "master",
+      "from": "https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel",
+      "to": "https://github.com/search?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel&type=issues",
       "retire_mode": null
     }
   ]

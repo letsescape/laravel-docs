@@ -6,7 +6,7 @@ const REGISTRY_URL = new URL(
 );
 const TOP_LEVEL_FIELDS = ['schema_version', 'links'];
 const RULE_FIELDS = ['version', 'from', 'to', 'retire_mode'];
-const RETIRE_MODES = new Set(['standalone-list-label', 'bare-inline-code']);
+const RETIRE_MODES = new Set(['standalone-list-label', 'bare-inline-code', 'unavailable-link']);
 const EXTERNAL_TARGET = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i;
 const LARAVEL_DOCS_TARGET = /^https?:\/\/laravel\.com\/docs\//i;
 
@@ -49,7 +49,7 @@ function loadRules() {
       Array.isArray(rule) ||
       JSON.stringify(Object.keys(rule)) !== JSON.stringify(RULE_FIELDS) ||
       typeof rule.version !== 'string' ||
-      !/^(?:master|\d+\.x)$/.test(rule.version) ||
+      !/^(?:master|main|\d+\.x)$/.test(rule.version) ||
       typeof rule.from !== 'string' ||
       !rule.from ||
       (rule.to !== null && (typeof rule.to !== 'string' || !rule.to)) ||
@@ -77,15 +77,20 @@ function loadRules() {
 
 const RULES = loadRules();
 
+export const unavailableLinkNotice = (locale) => locale === 'ja'
+  ? '（原文のリンクは現在利用できません）'
+  : ' (원문 링크를 현재 이용할 수 없습니다)';
+
 export function staleLinkResolution(target, version) {
+  const effectiveVersion = version || 'master';
   if (
     EXTERNAL_TARGET.test(target) &&
     !LARAVEL_DOCS_TARGET.test(target)
   ) {
-    return null;
+    const rule = RULES.find((entry) => entry.version === effectiveVersion && entry.from === target);
+    return rule ? {target: rule.to, retireMode: rule.retire_mode} : null;
   }
 
-  const effectiveVersion = version || 'master';
   let retired = null;
   const matches = [];
   for (const rule of RULES) {

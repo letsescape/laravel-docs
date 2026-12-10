@@ -2,6 +2,25 @@ import {expect, test} from '@playwright/test';
 import {latestDocsVersion} from './utils/docs-version';
 
 for (const [locale, label] of [['', 'Markdown 복사'], ['/ja', 'Markdown をコピー']]) {
+  for (const [framework, id, file] of [
+    ['rust', 'license', 'LICENSE.md'], ['rust', 'upgrade', 'docs/upgrade.md'],
+    ['go', 'license', 'LICENSE.md'], ['go', 'upgrade', 'docs/upgrade.md'],
+  ]) {
+    test(`${locale || 'ko'} ${framework} ${id} prints its published source and keeps mobile Markdown access`, async ({page}) => {
+      await page.setViewportSize({width: 390, height: 844});
+      await page.goto(`${locale}/${framework}/docs/${id}/`);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      const original = `https://github.com/laravel/${framework}-framework/blob/0.x/${file}`;
+      await expect(page.getByRole('link', {name: label})).toHaveAttribute('href', `${locale}/${framework}/docs/0.x/${id}.md`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+      await page.emulateMedia({media: 'print'});
+      await expect(page.locator('.docs-print-header')).toBeVisible();
+      await expect(page.getByRole('link', {name: original, exact: true})).toHaveAttribute('href', original);
+      await expect(page.locator('.docs-print-qr title')).toHaveText(original);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+    });
+  }
+
   test(`a delayed Markdown copy failure keeps the next document at ${locale || '/'}`, async ({page}) => {
     await page.goto(`${locale}/php/docs/validation/`);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');

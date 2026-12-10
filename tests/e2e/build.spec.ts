@@ -5,6 +5,7 @@ import {parseDocumentFrontMatter} from '../../src/utils/document-front-matter.mj
 import {koreanDocTitles} from '../../src/utils/korean-doc-titles';
 import {load} from 'cheerio';
 import phpVersions from '../../content/versions/php.json';
+import staleLinks from '../../content-sync/stale-links.json';
 import {announcement} from '../../src/theme/AnnouncementBar/config';
 import {DISMISSAL_STORAGE_KEY} from '../../src/theme/AnnouncementBar/constants';
 
@@ -131,6 +132,9 @@ for (const {locale, prefix, label} of locales) {
       versions.map(version => ({framework, product, version}))),
   ];
   for (const {framework, product, version} of groups) {
+    const repairedExternalLinks = new Set(staleLinks.links
+      .filter(rule => rule.version === version && /^https?:\/\//.test(rule.from))
+      .map(rule => rule.from));
     test(`${locale}/${framework}/${version || 'landings and query'} build metadata and alternate links`, async () => {
       const sourceRoutes = documents.get(`${locale}/${framework}/${version}`);
       const routes = version ? [...sourceRoutes!.keys()] : [...landings, '/q/'].map(path => prefix + path);
@@ -138,6 +142,9 @@ for (const {locale, prefix, label} of locales) {
       for (const route of routes) {
         await test.step(route, async () => {
           const $ = load(readFileSync(join(buildDir, route, 'index.html'), 'utf8'));
+          const unrepaired = $('a[href]').toArray().map(node => $(node).attr('href')!)
+            .filter(href => repairedExternalLinks.has(href));
+          expect(unrepaired, `${route}: retired external links remain in HTML`).toEqual([]);
           checkJapaneseDocumentAnchors($, route);
           const authoredToc = $('.theme-doc-markdown > nav a');
           if (authoredToc.length) {

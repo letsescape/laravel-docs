@@ -39,7 +39,8 @@ function localLaravelLink(url, siteDir, latestPhpVersion) {
 
 export function resolveDocumentLink(url, {framework, version, latestPhpVersion, siteDir}) {
   const normalized = replaceDocumentVersion(url, version);
-  const rule = framework === 'php' ? staleLinkResolution(normalized, version) : null;
+  const rule = framework === 'php' || /^https?:\/\//.test(normalized)
+    ? staleLinkResolution(normalized, version) : null;
   if (rule?.target === null) return rule;
   const target = canonicalPhpDocUrl(rule?.target ?? normalized, latestPhpVersion);
   return {target: localLaravelLink(target, siteDir, latestPhpVersion), retireMode: null};

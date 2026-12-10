@@ -5,6 +5,7 @@ import {visit} from 'unist-util-visit';
 
 import {documentSource} from '../utils/document-input.mjs';
 import {replaceDocumentVersion, resolveDocumentLink} from '../utils/document-link-policy.mjs';
+import {unavailableLinkNotice} from '../utils/stale-links.mjs';
 
 /**
  * 폐기할 링크의 표시 텍스트 추출
@@ -40,7 +41,7 @@ export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
     if (!file.path) return;
     const source = documentSource({siteDir, filePath: file.path});
     if (!source) return;
-    const {framework, version} = source;
+    const {framework, version, locale} = source;
 
     visit(tree, 'text', (node: Text) => {
       node.value = replaceDocumentVersion(node.value, version);
@@ -78,7 +79,8 @@ export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
       ) {
         return;
       }
-      if (!standaloneListLabel && resolution.retireMode !== 'bare-inline-code') {
+      const unavailable = resolution.retireMode === 'unavailable-link';
+      if (!standaloneListLabel && !unavailable && resolution.retireMode !== 'bare-inline-code') {
         throw new Error('unsupported stale link retirement');
       }
 
@@ -87,8 +89,8 @@ export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
         throw new Error('stale link cannot be retired safely');
       }
       const replacement: InlineCode | Text = {
-        type: standaloneListLabel ? 'text' : 'inlineCode',
-        value: label,
+        type: standaloneListLabel || unavailable ? 'text' : 'inlineCode',
+        value: label + (unavailable ? unavailableLinkNotice(locale) : ''),
       };
       parent.children[index] = replacement;
     });

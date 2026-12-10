@@ -30,6 +30,8 @@ def sidebar(source: str, framework: str, version: str, documents: set[str], *, l
                 and label == "API Documentation" and latest_stable
                 and re.fullmatch(r"https://api\.laravel\.com/docs/(?:master|\d+\.x)/?", href)):
             href = f"https://api.laravel.com/docs/{latest_stable}"
+        if re.fullmatch(r"https://api\.laravel\.com/docs/(?:master|\d+\.x)/?", href):
+            href = href.rstrip("/") + "/"
         parsed = urlsplit(href)
         if not parsed.scheme and not parsed.netloc and not parsed.fragment:
             doc = href.removeprefix(f"/docs/{version}/") if framework == "php" else href.removesuffix(".md")

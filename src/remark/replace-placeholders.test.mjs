@@ -53,6 +53,26 @@ assert.deepEqual(
 );
 
 const processor = unified().use(remarkParse).use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'});
+test('external repairs match exact URLs and preserve version-specific API semantics', () => {
+  const webhook = 'https://developer.paddle.com/webhook-reference/verifying-webhooks';
+  assert.equal(staleLinkResolution(webhook, '9.x').target, 'https://classic.paddle.com/webhooks/verifying-webhooks/');
+  assert.equal(staleLinkResolution(webhook, '11.x').target, 'https://developer.paddle.com/webhooks/about/signature-verification/');
+  assert.equal(staleLinkResolution(webhook + '?custom=1', '9.x'), null);
+  assert.equal(staleLinkResolution('https://example.com/' + webhook, '9.x'), null);
+  assert.equal(staleLinkResolution(webhook, '13.x'), null);
+});
+
+test('unavailable original links keep their label and a localized notice without a dead hyperlink', async () => {
+  const source = '[workspace setup](https://github.com/laravel/omega-workspace#setup)';
+  for (const [root, notice] of [
+    ['rust_versioned_docs', '원문 링크를 현재 이용할 수 없습니다'],
+    ['i18n/ja/docusaurus-plugin-content-docs-rust', '原文のリンクは現在利用できません'],
+  ]) {
+    const tree = await processor.run(processor.parse(source), {path: `/repo/${root}/version-main/installation.md`});
+    assert.equal(tree.children[0].children[0].type, 'text');
+    assert.match(tree.children[0].children[0].value, new RegExp(`workspace setup.*${notice}`));
+  }
+});
 test('official links use available translations and keep unavailable destinations external', async (t) => {
   const siteDir = mkdtempSync(path.join(tmpdir(), 'localized-links-'));
   t.after(() => rmSync(siteDir, {recursive: true, force: true}));

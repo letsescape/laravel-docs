@@ -9,6 +9,18 @@ import remarkParse from 'remark-parse';
 import {visit} from 'unist-util-visit';
 import replacePlaceholders from '../remark/replace-placeholders.ts';
 
+test('public Markdown repairs external references and explains unavailable sources in its locale', () => {
+  const source = '[API](https://phpunit.readthedocs.io/en/9.5/annotations.html#group)\n\n' +
+    '[Jared Lewis](https://github.com/jrd-lewis)\n\n' +
+    '`[Jared Lewis](https://github.com/jrd-lewis)`';
+  for (const locale of ['ko', 'ja']) {
+    const result = publicMarkdown(source, {framework: 'php', version: '9.x', latestPhp: '13.x', locale, baseUrl: '/'}).text;
+    assert.ok(result.includes('[API](https://docs.phpunit.de/en/9.6/annotations.html#group)'));
+    assert.ok(result.includes(locale === 'ja' ? 'Jared Lewis（原文のリンクは現在利用できません）' : 'Jared Lewis (원문 링크를 현재 이용할 수 없습니다)'));
+    assert.ok(result.endsWith('`[Jared Lewis](https://github.com/jrd-lewis)`'));
+  }
+});
+
 test('LLM files index every published version and bundle only the current version of each framework', () => {
   for (const [locale, prefix, siteTitle] of [['ko', '', 'Laravel 한국어 문서'], ['ja', '/ja', 'Laravel 日本語ドキュメント']]) {
     const base = `https://docs.example${prefix}/`;
