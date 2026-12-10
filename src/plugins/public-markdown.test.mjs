@@ -3,7 +3,7 @@ import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
-import {llmFiles, publicMarkdown} from './public-markdown.mjs';
+import {llmFiles, llmVersionOrder, publicMarkdown} from './public-markdown.mjs';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
 import {visit} from 'unist-util-visit';
@@ -35,6 +35,16 @@ test('LLM files index every published version and bundle only the current versio
       assert.equal(full.includes(doc.text), isLast);
     }
   }
+});
+
+test('LLM index lists the current version first and unreleased versions last', () => {
+  const versions = [
+    {versionName: 'master', isLast: false, banner: 'unreleased'},
+    {versionName: '13.x', isLast: true, banner: null},
+    {versionName: '12.x', isLast: false, banner: 'unmaintained'},
+    {versionName: '11.x', isLast: false, banner: 'unmaintained'},
+  ];
+  assert.deepEqual(llmVersionOrder(versions).map(version => version.versionName), ['13.x', '12.x', '11.x', 'master']);
 });
 
 test('bundle fragment destinations retain their source page while code examples and standalone Markdown are unchanged', () => {
