@@ -55,8 +55,8 @@ test('index lists the locale root sitemaps of groups with indexable routes', asy
   t.after(() => rm(outDir, {recursive: true, force: true}));
   await sitemapIndex({}, {frameworkVersions}).postBuild({
     outDir,
-    routesPaths: ['/ja/', '/ja/q/', '/ja/php/docs/routing/', '/ja/php/docs/master/routing/', '/ja/go/docs/routing/'],
-    routesBuildMetadata: {'/ja/q/': {noIndex: true}},
+    routesPaths: ['/ja/', '/ja/q/', '/ja/php/docs/routing/', '/ja/php/docs/master/routing/', '/ja/go/docs/routing/', '/ja/rust/docs/routing/'],
+    routesBuildMetadata: {'/ja/q/': {noIndex: true}, '/ja/rust/docs/routing/': {noIndex: true}},
     siteConfig: {url: 'https://docs.example', baseUrl: '/ja/'},
   });
   const xml = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');

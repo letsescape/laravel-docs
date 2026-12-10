@@ -260,6 +260,15 @@ for (const {locale, prefix, label} of locales) {
     const $index = load(readFileSync(join(buildDir, prefix, 'sitemap.xml'), 'utf8'), {xmlMode: true});
     expect($index.root().children()).toHaveLength(1);
     expect($index('sitemapindex').attr('xmlns')).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
+    const expectedSitemaps = new Map([[`${prefix}/sitemap-pages.xml`, landings.map(route => origin + prefix + route)]]);
+    for (const {framework, versions, stable} of collections) {
+      for (const version of versions.filter(version => version !== 'master' && version !== 'main')) {
+        const filename = `${prefix}/sitemap-${framework}${version === stable ? '' : '-' + version}.xml`;
+        expectedSitemaps.set(filename, [...documents.get(`${locale}/${framework}/${version}`)!.keys()].map(route => origin + route));
+      }
+    }
+    expect($index('sitemapindex > sitemap > loc').toArray().map(node => new URL($index(node).text().trim()).pathname).sort())
+      .toEqual([...expectedSitemaps.keys()].sort());
     const actual = $index('sitemapindex > sitemap > loc').toArray().flatMap((sitemap) => {
       const sitemapUrl = $index(sitemap).text().trim();
       const {origin: sitemapOrigin, pathname} = new URL(sitemapUrl);
@@ -267,12 +276,14 @@ for (const {locale, prefix, label} of locales) {
       expect(pathname).toMatch(new RegExp(`^${prefix}/sitemap-[a-z0-9.-]+\\.xml$`));
       const $ = load(readFileSync(join(buildDir, pathname), 'utf8'), {xmlMode: true});
       expect($('urlset').attr('xmlns'), sitemapUrl).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
-      return $('urlset > url').toArray().map((node) => {
+      const urls = $('urlset > url').toArray().map((node) => {
         const loc = $(node).children('loc');
         expect(loc).toHaveLength(1);
         expect(loc.text().trim()).not.toBe('');
         return loc.text().trim();
       });
+      expect([...urls].sort(), sitemapUrl).toEqual(expectedSitemaps.get(pathname)!.sort());
+      return urls;
     });
     const unreleased = new RegExp(`^${prefix}/[a-z]+/docs/(?:master|main)/`);
     const expected = [...pages].filter((route) =>
