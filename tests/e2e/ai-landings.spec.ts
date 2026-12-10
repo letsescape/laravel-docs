@@ -3,6 +3,29 @@ import {expect, test} from '@playwright/test';
 for (const prefix of ['', '/ja']) {
   const locale = prefix ? 'ja' : 'ko';
 
+  for (const route of ['boost', 'sdk', 'mcp']) {
+    test(`${locale} AI ${route} overflowing code is named and scrollable from the keyboard`, async ({page}) => {
+      await page.setViewportSize({width: 390, height: 844});
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await page.goto(`${prefix}/php/ai/${route}/`);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      let checked = 0;
+      for (const code of await page.locator('main pre, main [role="tabpanel"], main [class*="command"] > code, main [class*="modalities"]').all()) {
+        if (!await code.evaluate(el => el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'auto')) continue;
+        await code.scrollIntoViewIfNeeded();
+        await code.focus();
+        await expect(code).toBeFocused();
+        await expect(code).toHaveAccessibleName(/.+/);
+        await page.keyboard.press('ArrowRight', {delay: 150});
+        await expect.poll(() => code.evaluate(el => el.scrollLeft), {
+          message: await code.getAttribute('aria-label') || await code.getAttribute('aria-labelledby') || 'scrollable code',
+        }).toBeGreaterThan(0);
+        checked++;
+      }
+      expect(checked).toBeGreaterThan(0);
+    });
+  }
+
   for (const [route, count] of [['', 1], ['boost/', 1], ['converse/', 3], ['agent-kit/', 1]] as const) {
     test(`${locale} AI ${route || 'overview'} scenes complete and respect reduced motion`, async ({page}) => {
       await page.goto(`${prefix}/php/ai/${route}`);

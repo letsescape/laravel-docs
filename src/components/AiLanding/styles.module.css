@@ -62,7 +62,7 @@
 .section > p { margin-top: .65rem; }
 .kicker { margin-bottom: .8rem; font-size: .85rem; font-weight: 500; }
 .section .actions, .examples, .cards, .faq, .related { margin-top: 2rem; }
-.surface a:focus-visible, .surface button:focus-visible { outline: 2px solid var(--ai-accent); outline-offset: 2px; }
+.surface a:focus-visible, .surface button:focus-visible, .surface [tabindex="0"]:focus-visible { outline: 2px solid var(--ai-accent); outline-offset: 2px; }
 .examples { border: 1px solid var(--ai-line); background: var(--ai-panel); }
 .files { display: flex; overflow-x: auto; border-bottom: 1px solid var(--ai-line); }
 .files > * { padding: .68rem 1rem; font: 500 .77rem var(--ifm-font-family-monospace); color: var(--ai-muted); white-space: nowrap; }

@@ -66,14 +66,14 @@ const codeLines = [
   "        return Inertia::render('Users', [", "            'users' => $users,", '        ]);', '    }', '}',
 ];
 
-function Code({lines}: {lines: string[]}) {
-  return <pre className={styles.code}><code>{lines.map((line, index) =>
+function Code({lines, label}: {lines: string[]; label: string}) {
+  return <pre className={styles.code} tabIndex={0} aria-label={label}><code>{lines.map((line, index) =>
     <span key={index}><i aria-hidden="true">{index + 1}</i>{line}{index < lines.length - 1 && '\n'}</span>)}</code></pre>;
 }
 
 export function BoostDemo({ja}: DemoProps) {
   return <Scene><div className={styles.pair}>
-    <Window title="app/Http/Controllers/UserController.php"><Code lines={codeLines}/></Window>
+    <Window title="app/Http/Controllers/UserController.php"><Code lines={codeLines} label="app/Http/Controllers/UserController.php"/></Window>
     <Window title={ja ? 'ユーザー一覧をデバッグ' : '사용자 목록 디버깅'}>
       <Reveal at={200}><p className={styles.prompt}>{ja ? 'ユーザー一覧を開くと画面が真っ白になります。' : '사용자 목록을 열면 화면이 하얗게 나와요.'}</p></Reveal>
       <Stream at={700} duration={1800} text={ja
@@ -97,7 +97,7 @@ export function ChannelDemo({ja}: DemoProps) {
     ['acme.test/help', 'Web', ja ? 'カナダにも配送しますか？' : '캐나다에도 배송하나요?', ja ? 'はい。通常は 5〜7 営業日で届きます。' : '네. 보통 영업일 기준 5~7일 안에 도착합니다.'],
   ];
   return <Scene><div className={styles.channels}>
-    <Window title="routes/bot.php" badge="laravel/converse"><Code lines={routes}/></Window>
+    <Window title="routes/bot.php" badge="laravel/converse"><Code lines={routes} label="routes/bot.php"/></Window>
     <div className={styles.channelStack}>{messages.map(([title, badge, question, answer], index) => {
       const start = 320 + index * 1050;
       return <Window title={title} badge={badge} key={title}>
@@ -168,7 +168,7 @@ export function FrontendDemo({ja}: DemoProps) {
       <div role="group" aria-label={ja ? 'フレームワーク' : '프레임워크'} className={styles.tabs}>
         {(['React', 'Vue'] as const).map(name => <button key={name} type="button" aria-pressed={name === framework} onClick={() => setFramework(name)}>{name}</button>)}
       </div>
-      <Code lines={chatViews[framework]}/>
+      <Code lines={chatViews[framework]} label={framework}/>
     </Window>
   </div></Scene>;
 }

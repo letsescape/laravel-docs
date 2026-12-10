@@ -14,7 +14,7 @@ function CopyCommand({command, ja}: {command: string; ja: boolean}) {
 
   return (
     <div className={styles.command} style={{'--characters': command.length} as CSSProperties}>
-      <span aria-hidden="true">$</span><code><span>{command}</span></code>
+      <span aria-hidden="true">$</span><code tabIndex={0} aria-label={ja ? 'インストールコマンド' : '설치 명령'}><span>{command}</span></code>
       <button type="button" onClick={copy} aria-label={ja ? 'インストールコマンドをコピー' : '설치 명령 복사'}>
         <span className={styles.copyIcon} aria-hidden="true">
           {status === 'done' ? '✓' : status === 'failed' ? (ja ? 'コピー失敗' : '복사 실패') : '⧉'}
@@ -37,7 +37,7 @@ function Examples({examples, label}: {examples: Example[]; label: string}) {
           ? <span key={example.name}>{example.name}</span>
           : <button key={example.name} type="button" aria-pressed={active === index} onClick={() => setActive(index)}>{example.name}</button>)}
       </div>
-      <pre><code>{examples[active].code}</code></pre>
+      <pre tabIndex={0} aria-label={examples[active].name}><code>{examples[active].code}</code></pre>
     </div>
   );
 }
