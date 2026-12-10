@@ -95,8 +95,8 @@
 
 .rail {
   position: sticky;
-  top: var(--site-navbar-height);
-  max-height: calc(100dvh - var(--site-navbar-height));
+  top: calc(var(--site-navbar-height) + var(--doc-navigation-height));
+  max-height: calc(100dvh - var(--site-navbar-height) - var(--doc-navigation-height));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

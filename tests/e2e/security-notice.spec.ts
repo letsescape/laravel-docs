@@ -34,6 +34,23 @@ test.describe('disabled notice', () => {
 test.describe('enabled notice', () => {
   test.skip(!announcement.enabled, 'Run with enabled: true');
 
+  test('document menu restores the notice after resizing to desktop', async ({page}) => {
+    await page.setViewportSize({width: 820, height: 1180});
+    await page.goto('/php/docs/upgrade/');
+    const notice = page.locator(noticeSelector);
+    await expect(notice).toBeVisible();
+    const toggle = page.locator('button[aria-controls="document-sidebar-panel"]');
+    await toggle.click();
+    await expect(page.locator('#document-sidebar-panel')).toBeVisible();
+    await expect(notice).toBeHidden();
+    await page.setViewportSize({width: 1180, height: 820});
+    await expect(page.locator('#document-sidebar-panel')).toBeHidden();
+    await expect(notice).toBeVisible();
+    await page.setViewportSize({width: 820, height: 1180});
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(notice).toBeVisible();
+  });
+
   for (const [locale, text] of locales) {
     for (const path of ['/', docsPath()]) {
       test(`security notice is visible without JavaScript at ${locale}${path}`, async ({browser, baseURL}) => {

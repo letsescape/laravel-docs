@@ -114,8 +114,8 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
     await expect(menu).toBeFocused();
     await expect(panel).toBeHidden();
     await menu.click();
-    await expect(nav.getByRole('link', {name: 'PHP'})).toBeVisible();
-    const version = page.locator('.site-nav-actions select');
+    await expect(nav.getByRole('combobox', {name: locale === 'ko' ? '프레임워크' : 'フレームワーク'})).toHaveValue('php');
+    const version = page.getByRole('combobox', {name: locale === 'ko' ? '문서 버전' : 'ドキュメントのバージョン'});
     await expect(version).toHaveValue('11.x');
     await version.selectOption(stable);
     await expect(page).toHaveURL(new RegExp(routing('php', stable) + '$'));
@@ -134,26 +134,29 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
       const filters = await mockSearch(page);
       const nav = page.getByRole('navigation', {name: locale === 'ko' ? '문서 탐색' : 'ドキュメントナビゲーション'});
       await page.goto(prefix + docsPathForVersion(stable, 'billing'));
-      const tab = nav.getByRole('link', {name: framework === 'rust' ? 'Rust' : 'Go', exact: true});
-      await expect(tab).toHaveAttribute('href', published
-        ? `${prefix}/${framework}/docs/installation/` : `https://laravel.com/${framework}/docs/installation`);
+      const frameworkPicker = nav.getByRole('combobox', {name: locale === 'ko' ? '프레임워크' : 'フレームワーク'});
+      const versionPicker = nav.getByRole('combobox', {name: locale === 'ko' ? '문서 버전' : 'ドキュメントのバージョン'});
+      if (published) {
+        await frameworkPicker.selectOption(framework);
+        await expect(page).toHaveURL(`${prefix}/${framework}/docs/installation/`);
+      }
       await page.goto(prefix + routing('php', stable));
       if (!published) {
         await page.goto(`${prefix}/q/`);
         await expect(page.locator(`${frameworkSelect} option[value="${framework}"]`)).toHaveCount(0);
         return;
       }
-      await tab.click();
+      await frameworkPicker.selectOption(framework);
       const latest = publishedVersions.find(version => version !== 'main')!;
       await expect(page).toHaveURL(new RegExp(`${prefix}${routing(framework, latest)}$`));
-      await expect.poll(() => nav.getByRole('combobox').locator('option').evaluateAll(options =>
+      await expect.poll(() => versionPicker.locator('option').evaluateAll(options =>
         options.map(option => (option as HTMLOptionElement).value),
       )).toEqual(publishedVersions);
       for (const version of publishedVersions) {
-        await nav.getByRole('combobox').selectOption(version);
+        await versionPicker.selectOption(version);
         await expect(page).toHaveURL(new RegExp(`${routing(framework, version)}$`));
         filters.length = 0;
-        await nav.locator('.DocSearch-Button').click();
+        await page.locator('.DocSearch-Button:visible').click();
         await page.locator('.DocSearch-Input').fill('routing');
         await page.locator('.DocSearch-Container a[href*="/q/?"]').click();
         await expect(page.locator(frameworkSelect)).toHaveValue(framework);

@@ -1,8 +1,8 @@
 import React, {useEffect, useRef, useState} from 'react';
-import Link from '@docusaurus/Link';
 import {useHistory} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {useActiveDocContext, useActivePlugin, useAllDocsData, useDoc, useDocsSidebar} from '@docusaurus/plugin-content-docs/client';
+import {useActiveDocContext, useActivePlugin, useAllDocsData, useDocsSidebar} from '@docusaurus/plugin-content-docs/client';
+import type {PropSidebarItem} from '@docusaurus/plugin-content-docs';
 import {useWindowSize} from '@docusaurus/theme-common';
 import DocSidebarItems from '@theme/DocSidebarItems';
 import IconMenu from '@theme/Icon/Menu';
@@ -46,45 +46,44 @@ function DocumentVersionSelect() {
 export function DocsHeaderTools() {
   const size = useWindowSize({desktopBreakpoint: 1023});
   if (size !== 'mobile') return null;
-  return <div className={styles.headerTools}><SearchBar /><DocumentVersionSelect /></div>;
+  return <div className={styles.headerTools}><SearchBar /></div>;
 }
 
-export function DocsCollectionControls({onNavigate}: {onNavigate?: () => void}) {
+function DocsCollectionControls() {
   const docs = useAllDocsData();
   const plugin = useActivePlugin();
   const {activeDoc, activeVersion} = useActiveDocContext(plugin?.pluginId);
   const {i18n: {currentLocale}} = useDocusaurusContext();
   const ja = currentLocale === 'ja';
+  const history = useHistory();
 
   if (!plugin || !activeVersion || !activeDoc) return null;
   const framework = frameworkForPlugin(plugin.pluginId);
 
   return (
-    <nav className={styles.navigation} aria-label={ja ? 'ドキュメントナビゲーション' : '문서 탐색'}>
-      <div className={styles.tabs}>
-        {(Object.keys(frameworks) as Framework[]).map((name) => {
-          const target = name === framework
-            ? activeVersion
-            : docs[pluginForFramework(name)]?.versions.find((version) => version.isLast);
-          const href = target ? correspondingDoc(target, activeDoc.id) : `https://laravel.com/${name}/docs/installation`;
-          return (
-            <Link key={name} to={href} onClick={onNavigate} aria-current={name === framework ? 'page' : undefined}>
-              <span>{frameworks[name]}</span>
-            </Link>
-          );
-        })}
-      </div>
-      {!onNavigate && <><SearchBar /><DocumentVersionSelect /></>}
-    </nav>
+    <>
+      <span className={styles.framework}>
+        <select aria-label={ja ? 'フレームワーク' : '프레임워크'} value={framework} onChange={event => {
+          const name = event.target.value as Framework;
+          const target = name === framework ? activeVersion : docs[pluginForFramework(name)]?.versions.find(version => version.isLast);
+          if (target) history.push(correspondingDoc(target, activeDoc.id));
+          else window.location.assign(`https://laravel.com/${name}/docs/installation`);
+        }}>
+          {(Object.keys(frameworks) as Framework[]).map((name) => <option key={name} value={name}>{frameworks[name]}</option>)}
+        </select>
+      </span>
+      <span className={styles.separator} aria-hidden="true" />
+      <DocumentVersionSelect />
+    </>
   );
 }
 
 export default function DocsNavigation() {
-  const {metadata} = useDoc();
   const {i18n: {currentLocale}} = useDocusaurusContext();
   const {pathname} = useHistory().location;
   const windowSize = useWindowSize({desktopBreakpoint: 1023});
   const sidebar = useDocsSidebar();
+  const plugin = useActivePlugin();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
@@ -101,29 +100,32 @@ export default function DocsNavigation() {
     return () => document.removeEventListener('keydown', escape);
   }, [open]);
 
-  if (!sidebar) return windowSize === 'desktop' ? <DocsCollectionControls /> : null;
-  if (windowSize === 'desktop') return null;
   return (
-    <div className={styles.mobileBar} onBlur={event => {
+    <nav className={styles.navigation} aria-label={currentLocale === 'ja' ? 'ドキュメントナビゲーション' : '문서 탐색'} onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <button ref={toggle} type="button" onClick={() => setOpen(!open)} aria-expanded={open}
-        aria-controls="document-sidebar-panel" className="clean-btn">
+      {sidebar && <button ref={toggle} type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+        aria-controls="document-sidebar-panel" className={`clean-btn ${styles.menuToggle}`}>
         <IconMenu />
         {currentLocale === 'ja' ? '目次' : '목차'}
-      </button>
-      <span>{metadata.title}</span>
+      </button>}
+      <DocsCollectionControls />
       <div id="document-sidebar-panel" className={styles.panel} hidden={!open}>
-        {open && <>
-          <DocsCollectionControls onNavigate={() => setOpen(false)} />
+        {open && sidebar && <>
           <nav className="menu" aria-label={currentLocale === 'ja' ? 'ドキュメント一覧' : '문서 목록'}>
             <ul className="theme-doc-sidebar-menu menu__list">
-              <DocSidebarItems items={sidebar.items} activePath={pathname} level={1}
+              <DocSidebarItems items={withChangelog(sidebar.items, plugin?.pluginId)} activePath={pathname} level={1}
                 onItemClick={item => { if (item.type === 'link' || (item.type === 'category' && item.href)) setOpen(false); }} />
             </ul>
           </nav>
         </>}
       </div>
-    </div>
+    </nav>
   );
+}
+
+export function withChangelog(items: readonly PropSidebarItem[], pluginId?: string): readonly PropSidebarItem[] {
+  return pluginId === 'default' ? [...items, {
+    type: 'link', label: 'Changelog', href: 'https://laravel.com/php/docs/changelog', className: 'docs-changelog',
+  }] : items;
 }

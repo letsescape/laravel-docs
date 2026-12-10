@@ -90,9 +90,10 @@ for (const {lang, prefix, docs} of locales) {
         if (path.includes('/docs/')) {
           const tools = page.locator(width < 1024 ? '.site-nav-actions' : '.theme-doc-sidebar-container');
           const version = docsVersionsForFramework(path.split('/')[1]).filter(name => name !== 'master' && name !== 'main')[0];
-          await expect(tools.getByRole('combobox')).toHaveValue(version);
+          await expect(page.getByRole('combobox', {name: lang === 'ja' ? 'ドキュメントのバージョン' : '문서 버전'})).toHaveValue(version);
           await expect(tools.locator('.DocSearch-Button')).toBeVisible();
           await expect(page.locator('.DocSearch-Button:visible')).toHaveCount(1);
+          await expectControlsReachable(page.getByRole('navigation', {name: docs}));
         }
         await expectControlsReachable(page.locator('.navbar'));
         if (width <= 390) {
@@ -213,18 +214,19 @@ for (const {lang, prefix, docs} of locales) {
   test(`${lang} document navigation retains framework, version and topic`, async ({page}) => {
     await page.goto(prefix + '/php/docs/routing/');
     const nav = page.getByRole('navigation', {name: docs});
-    await expect(nav.getByRole('combobox')).toHaveValue(latestDocsVersion);
+    const version = nav.getByRole('combobox', {name: lang === 'ja' ? 'ドキュメントのバージョン' : '문서 버전'});
+    const frameworkSelect = nav.getByRole('combobox', {name: lang === 'ja' ? 'フレームワーク' : '프레임워크'});
+    await expect(version).toHaveValue(latestDocsVersion);
     for (const [framework, name] of [['rust', 'Rust'], ['go', 'Go']]) {
-      const tab = nav.getByRole('link', {name, exact: true});
       if (!hasLocalDocs(framework)) {
-        await expect(tab).toHaveAttribute('href', `https://laravel.com/${framework}/docs/installation`);
+        await expect(frameworkSelect.locator(`option[value="${framework}"]`)).toHaveText(name);
         continue;
       }
-      await tab.click();
+      await frameworkSelect.selectOption(framework);
       await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/routing/`);
-      await expect(nav.getByRole('combobox').locator('option')).toHaveText(docsVersionsForFramework(framework));
+      await expect(version.locator('option')).toHaveText(docsVersionsForFramework(framework));
       await page.goto(prefix + '/php/docs/billing/');
-      await nav.getByRole('link', {name, exact: true}).click();
+      await frameworkSelect.selectOption(framework);
       await expect(page).toHaveURL(url => url.pathname === `${prefix}/${framework}/docs/installation/`);
       await page.goto(prefix + '/php/docs/routing/');
     }
@@ -234,7 +236,7 @@ for (const {lang, prefix, docs} of locales) {
     const target = 'https://laravel.com/php/docs/7.x';
     await page.route(target, route => route.fulfill({contentType: 'text/html', body: '<title>7.x</title>'}));
     await page.goto(prefix + docsPath('routing'));
-    const version = page.getByRole('navigation', {name: docs}).getByRole('combobox');
+    const version = page.getByRole('combobox', {name: lang === 'ja' ? 'ドキュメントのバージョン' : '문서 버전'});
     await version.selectOption('7.x');
     await expect(page).toHaveURL(target);
   });
@@ -259,12 +261,12 @@ for (const {lang, prefix, docs} of locales) {
   test(`${lang} site and document menus open independently on mobile`, async ({page}) => {
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(prefix + docsPath('routing'));
-    const tocToggle = page.locator('main button[aria-controls="document-sidebar-panel"]');
+    const tocToggle = page.locator('button[aria-controls="document-sidebar-panel"]');
     await tocToggle.click();
     const sidebar = page.locator('#document-sidebar-panel');
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByRole('navigation', {name: docs}).getByRole('link', {name: 'PHP'})).toBeVisible();
-    await expect(page.locator('.site-nav-actions select')).toHaveValue(latestDocsVersion);
+    await expect(sidebar.getByRole('link', {name: 'Changelog', exact: true})).toHaveAttribute('href', 'https://laravel.com/php/docs/changelog');
+    await expect(page.getByRole('combobox', {name: lang === 'ja' ? 'ドキュメントのバージョン' : '문서 버전'})).toHaveValue(latestDocsVersion);
     await expect(page.locator('.site-mobile-menu')).toBeHidden();
     await sidebar.getByRole('link').last().focus();
     await page.keyboard.press('Tab');
@@ -272,10 +274,14 @@ for (const {lang, prefix, docs} of locales) {
     await expect(page.locator('main :focus')).toBeVisible();
     await tocToggle.press('Enter');
     await page.keyboard.press('Tab');
-    await expect(sidebar.getByRole('link', {name: 'PHP', exact: true})).toBeFocused();
+    await expect(page.getByRole('combobox', {name: lang === 'ja' ? 'フレームワーク' : '프레임워크'})).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(tocToggle).toBeFocused();
     await expect(sidebar).toBeHidden();
+    await tocToggle.click();
+    await page.setViewportSize({width: 1180, height: 820});
+    await expect(sidebar).toBeHidden();
+    await page.setViewportSize({width: 390, height: 844});
     await page.locator('.site-nav-mobile-toggle').click();
     await expect(page.locator('.site-mobile-menu')).toBeVisible();
     await expect(tocToggle).toHaveAttribute('aria-expanded', 'false');

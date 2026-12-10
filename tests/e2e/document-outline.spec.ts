@@ -53,7 +53,7 @@ for (const [prefix, name] of [['', '문서 내 탐색'], ['/ja', 'ページ内�
 }
 
 test('routing headings land below the document header and mobile navigation', async ({page}) => {
-  for (const [width, offset] of [[390, 232], [960, 264], [1440, 176]]) {
+  for (const [width, offset] of [[390, 116], [960, 132], [1440, 132]]) {
     await page.setViewportSize({width, height: 900});
     await page.goto('/php/docs/routing/');
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
