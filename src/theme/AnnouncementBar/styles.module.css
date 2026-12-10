@@ -1,5 +1,5 @@
 .notice {
-  --notice-color: #f53003;
+  --notice-color: var(--docs-accent-text);
   --notice-background: #fff1f1;
   --notice-border: #f5f5f5;
   --notice-hover: rgb(180 35 24 / 10%);

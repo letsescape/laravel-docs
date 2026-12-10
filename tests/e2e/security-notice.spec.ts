@@ -45,6 +45,7 @@ test.describe('enabled notice', () => {
     await expect(notice).toBeHidden();
     await page.setViewportSize({width: 1180, height: 820});
     await expect(page.locator('#document-sidebar-panel')).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(notice).toBeVisible();
     await page.setViewportSize({width: 820, height: 1180});
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
