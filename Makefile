@@ -3,7 +3,7 @@
 .DEFAULT_GOAL := help
 
 ARGS ?= plan --group docs
-TRANSLATION_API_ENV_KEYS := OPENAI_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY
+TRANSLATION_AI_ENV_KEYS := CONTENT_SYNC_ENV OPENAI_API_KEY OPENAI_MODEL ANTHROPIC_API_KEY ANTHROPIC_MODEL OPENROUTER_API_KEY OPENROUTER_MODEL
 TRANSLATION_NETWORK_ENV_KEYS := ALL_PROXY CURL_CA_BUNDLE FTP_PROXY GIT_SSL_CAINFO GIT_SSL_CAPATH HTTPS_PROXY HTTP_PROXY NO_PROXY REQUESTS_CA_BUNDLE SSL_CERT_DIR SSL_CERT_FILE all_proxy ftp_proxy http_proxy https_proxy no_proxy
 TRANSLATION_FORWARD_ENV = $(foreach key,$(1),$(if $(filter undefined,$(origin $(key))),,-e $(key)))
 TRANSLATION_ENV_FILE := .env
@@ -30,14 +30,14 @@ translation-test: ## 번역·provider·검증 단위 테스트
 	@cd content-sync && PYTHONPATH=. uv run --locked python -m unittest discover -s ../tests/translation
 
 translate: ARGS = translate --group docs
-translate: ## Docker에서 저장된 원문 번역 (ARGS로 대상·provider·모델 지정)
+translate: ## Docker에서 저장된 원문 번역 (ARGS로 대상·모델 지정)
 	@docker compose build translate
 	@docker compose run --rm --no-deps \
 			--user "$$(id -u):$$(id -g)" \
 			-e HOME=/tmp \
 			-e UV_CACHE_DIR=/tmp/content-sync-uv-cache \
 			-e UV_PROJECT_ENVIRONMENT=/tmp/content-sync-venv \
-			$(call TRANSLATION_FORWARD_ENV,$(TRANSLATION_API_ENV_KEYS)) \
+			$(call TRANSLATION_FORWARD_ENV,$(TRANSLATION_AI_ENV_KEYS)) \
 			$(call TRANSLATION_FORWARD_ENV,$(TRANSLATION_NETWORK_ENV_KEYS)) \
 			translate $(ARGS)
 

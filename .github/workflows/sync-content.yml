@@ -17,23 +17,13 @@ on:
       version:
         description: 문서 버전
         type: string
-      provider:
-        description: 번역 API
-        type: string
-        default: openai
       model:
-        description: 실제 검증할 모델 ID
+        description: OpenAI 모델 ID (비우면 OPENAI_MODEL 사용)
         type: string
       allow_api:
         description: 실제 번역 API 호출 허용
         type: boolean
         default: false
-      backup_provider:
-        description: 일시 장애에 사용할 보조 API
-        type: string
-      backup_model:
-        description: 보조 모델 ID
-        type: string
       publish:
         description: 사이트 검증 후 성공 후보 반영·배포
         type: boolean
@@ -153,23 +143,22 @@ jobs:
           GROUP: ${{ inputs.group }}
           TARGET: ${{ inputs.target }}
           VERSION: ${{ inputs.version }}
-          PROVIDER: ${{ inputs.provider }}
+          CONTENT_SYNC_ENV: production
           MODEL: ${{ inputs.model }}
           ALLOW_API: ${{ inputs.allow_api }}
-          BACKUP_PROVIDER: ${{ inputs.backup_provider }}
-          BACKUP_MODEL: ${{ inputs.backup_model }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           rm -f ".cache/content-sync/$GROUP/report.json"
-          args=("$MODE" --provider "$PROVIDER" --seconds 3000 --max-calls 100 --cache ".cache/content-sync/$GROUP")
+          args=("$MODE" --seconds 3000 --max-calls 100 --cache ".cache/content-sync/$GROUP")
           if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--group "$GROUP"); fi
           if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
           if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
           if [ "$ALLOW_API" = 'true' ]; then args+=(--allow-api); fi
-          if [ -n "$BACKUP_PROVIDER" ]; then args+=(--backup-provider "$BACKUP_PROVIDER"); fi
-          if [ -n "$BACKUP_MODEL" ]; then args+=(--backup-model "$BACKUP_MODEL"); fi
           uv run --project content-sync --locked python content-sync/main.py "${args[@]}"
       - name: Read candidate report
         id: report
@@ -206,6 +195,24 @@ jobs:
                       message = f'{label}: added={counts[0]}, changed={counts[1]}, deleted={counts[2]}, missing={counts[3]}, manual={counts[4]}'
                       message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
                       print(f'::notice title=콘텐츠 변경::{message}')
+              attempts = report.get('attempts', [])
+              if attempts:
+                  summary.write('\n### 번역 호출 내역\n\n')
+                  summary.write('| 대상/버전 · 문서/레코드 · 언어 | 조각 | 시도 · provider 시도 | API · 모델 | HTTP | 오류 코드 · 내용 | 요청 ID | 다음 동작 | 소요 ms |\n')
+                  summary.write('| --- | --- | --- | --- | --- | --- | --- | --- | ---: |\n')
+                  for event in attempts:
+                      location = f'{event.get("target", "-")}/{event.get("version") or "-"} · {event.get("document", event.get("id", "-"))} · {event.get("locale", "-")}'
+                      error = ' · '.join(str(event[key]) for key in ('error', 'provider_code', 'message', 'stop_reason') if event.get(key))
+                      action = event.get('action', '-')
+                      if event.get('failover'):
+                          action += f' → {event["failover"]}'
+                      if event.get('uncertain'):
+                          action += ' (이전 요청의 처리 여부 불명)'
+                      values = [location, event.get('translation_id', '-'),
+                                f'{event["attempt"]} · {event.get("provider_attempt", "-")}',
+                                f'{event["provider"]} · {event["model"]}', event.get('http_status') or '-',
+                                error, event.get('request_id') or '-', action, event.get('duration_ms', '-')]
+                      summary.write('| ' + ' | '.join(cell(value) for value in values) + ' |\n')
           if report['mode'] not in {'plan', 'sync'}:
               validate_report(report)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

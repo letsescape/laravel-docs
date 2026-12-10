@@ -64,6 +64,7 @@ def run_units(selections, *, root: Path, cache: Path, translator, mode: str = "r
             report["units"].append(unit)
             reader = Reader(root)
             start_calls = translator.calls
+            translator.context = {"target": target.id, "version": version}
             original_limit = translator.max_calls
             translator.max_calls = min(original_limit, start_calls + max_unit_calls)
             try:
@@ -173,10 +174,7 @@ def parser():
     cli.add_argument("--document")
     cli.add_argument("--cache", type=Path)
     cli.add_argument("--report", type=Path)
-    cli.add_argument("--provider", choices=["cli", "openai", "claude", "openrouter"], default="cli")
-    cli.add_argument("--model", default=os.environ.get("CONTENT_SYNC_MODEL", ""))
-    cli.add_argument("--backup-provider", choices=["openai", "claude", "openrouter"])
-    cli.add_argument("--backup-model")
+    cli.add_argument("--model", help="OpenAI/Codex 모델을 OPENAI_MODEL 대신 지정")
     cli.add_argument("--allow-api", action="store_true")
     cli.add_argument("--cli-auth-dir", type=Path, default=Path.home() / ".codex")
     cli.add_argument("--max-calls", type=int, default=100)
@@ -225,12 +223,29 @@ def main(argv=None) -> int:
         if args.max_calls < 0 or args.max_unit_calls <= 0 or args.max_tokens <= 0 or args.seconds <= 0:
             raise SyncError("invalid_budget", "호출·토큰·시간 한도를 확인하세요.")
         translating = args.command in {"run", "translate"}
-        if translating and args.provider != "cli" and not args.allow_api:
+        environment = os.environ.get("CONTENT_SYNC_ENV") or "local"
+        if environment not in {"local", "production"}:
+            raise SyncError("environment_config", "CONTENT_SYNC_ENV는 local 또는 production으로 지정하세요.")
+        if translating and environment == "production" and not args.allow_api:
             raise SyncError("api_disabled", "API 실행은 --allow-api를 명시해야 합니다.")
-        if args.backup_provider and (not args.allow_api or not args.backup_model):
-            raise SyncError("backup_config", "backup 모델과 API 허용을 명시하세요.")
-        primary = ProviderConfig(args.provider, args.model or ("" if translating else "unused"))
-        backup = ProviderConfig(args.backup_provider, args.backup_model) if args.backup_provider else None
+        model_keys = {"cli": "OPENAI_MODEL", "openai": "OPENAI_MODEL",
+                      "claude": "ANTHROPIC_MODEL", "openrouter": "OPENROUTER_MODEL"}
+        names = ["cli"] if environment == "local" else ["openai", "claude", "openrouter"]
+        if not translating:
+            names = names[:1]
+        providers = []
+        for index, name in enumerate(names):
+            if translating and name != "cli":
+                key_name = ApiAdapter.ENDPOINTS[name][1]
+                if not os.environ.get(key_name, "").strip():
+                    continue
+            model = ((args.model if index == 0 else None) or os.environ.get(model_keys[name], "")).strip()
+            if translating and not model:
+                raise SyncError("missing_model", f"{model_keys[name]}에 번역 모델을 지정하세요.")
+            providers.append(ProviderConfig(name, model if translating else "unused",
+                                            reasoning="low" if name == "openrouter" else "medium"))
+        if not providers:
+            raise SyncError("missing_credentials", "사용할 API 키를 하나 이상 지정하세요: OPENAI_API_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY")
         api = ApiAdapter(allow_api=args.allow_api)
         headless = CliAdapter(args.cli_auth_dir)
         def adapter(config, prompt, timeout):
@@ -238,7 +253,7 @@ def main(argv=None) -> int:
                 raise SyncError("provider_forbidden", "계획·원문 동기화·이관에서는 번역을 호출할 수 없습니다.")
             return (headless if config.name == "cli" else api)(config, prompt, timeout)
         cache = args.cache or args.root / ".cache/content-sync"
-        translator = Translator(primary, backup=backup, cache=cache / "translations", adapter=adapter,
+        translator = Translator(providers[0], backups=tuple(providers[1:]), cache=cache / "translations", adapter=adapter,
                                 max_calls=args.max_calls, max_tokens=args.max_tokens, seconds=args.seconds)
         base = subprocess.run(["git", "-C", str(args.root), "rev-parse", "HEAD"], text=True, capture_output=True)
         report = run_units(selections, root=args.root, cache=cache, translator=translator, mode=args.command,

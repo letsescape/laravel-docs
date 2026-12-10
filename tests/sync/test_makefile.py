@@ -37,8 +37,15 @@ from pathlib import Path
 
 command = Path(sys.argv[0]).name
 args = sys.argv[1:]
+entry = {"command": command, "args": args}
+if command == "docker" and args[:2] == ["compose", "run"]:
+    entry["environment"] = {
+        args[index + 1]: os.environ.get(args[index + 1])
+        for index, argument in enumerate(args[:-1])
+        if argument == "-e" and "=" not in args[index + 1]
+    }
 with Path(os.environ["MAKEFILE_TEST_COMMAND_LOG"]).open("a", encoding="utf-8") as log:
-    log.write(json.dumps({"command": command, "args": args}) + "\\n")
+    log.write(json.dumps(entry) + "\\n")
 
 if command == "docker":
     allowed = (
@@ -164,7 +171,10 @@ elif command == "specify":
 
     def test_translate_explicitly_builds_and_runs_the_selected_document(self) -> None:
         arguments = 'plan --target docs.php --version 13.x --document collections.md'
-        calls = self.run_make("translate", ARGS=arguments)
+        configured = {'CONTENT_SYNC_ENV': 'production',
+                      'OPENAI_MODEL': 'primary', 'ANTHROPIC_MODEL': 'fallback', 'OPENROUTER_MODEL': 'vendor/last',
+                      'ANTHROPIC_API_KEY': 'fixture-anthropic', 'OPENROUTER_API_KEY': 'fixture-openrouter'}
+        calls = self.run_make("translate", ARGS=arguments, **configured)
         self.assertEqual([call["command"] for call in calls], ["docker", "docker"])
         self.assertEqual(calls[0]["args"], ["compose", "build", "translate"])
         run = calls[1]["args"]
@@ -174,6 +184,9 @@ elif command == "specify":
             run[run.index('translate'):], ["translate", *arguments.split()]
         )
         self.assertIn("OPENAI_API_KEY", run)
+        for name in configured:
+            self.assertEqual(run[run.index(name) - 1], '-e')
+        self.assertEqual(calls[1]["environment"], {"OPENAI_API_KEY": "fixture-only", **configured})
 
     def test_local_alias_uses_the_same_content_entrypoint(self) -> None:
         for target in ('content-run', 'translation-run'):
@@ -193,7 +206,8 @@ elif command == "specify":
     def test_env_file_supports_export_and_preserves_quoted_values_and_explicit_environment(self) -> None:
         environment = {
             key: value for key, value in os.environ.items()
-            if not key.startswith(("GIT_", "TRANSLATION_", "OPENAI_", "UV_ENV_", "UV_NO_ENV_", "UV_PROJECT_"))
+            if not key.startswith(("GIT_", "CONTENT_SYNC_", "OPENAI_", "ANTHROPIC_", "OPENROUTER_",
+                                   "UV_ENV_", "UV_NO_ENV_", "UV_PROJECT_"))
         }
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -204,18 +218,21 @@ elif command == "specify":
                 shutil.copyfile(REPOSITORY_ROOT / 'content-sync' / name, project / name)
             (project / 'main.py').write_text(
                 'import json, os\nprint(json.dumps([os.environ.get(key) for key in '
-                '["TRANSLATION_PROVIDER", "TRANSLATION_CLI_COMMAND", "OPENAI_API_KEY"]]))\n'
+                '["CONTENT_SYNC_ENV", "OPENAI_API_KEY", "OPENAI_MODEL", '
+                '"ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "OPENROUTER_API_KEY", "OPENROUTER_MODEL"]]))\n'
             )
             literal = 'literal-$HOME-$(touch unwanted)-`touch backtick`'
             (root / '.env').write_text(
-                '# comment\n\nexport TRANSLATION_PROVIDER=openai\n'
-                'TRANSLATION_CLI_COMMAND="codex exec"\n'
+                '# comment\n\nexport CONTENT_SYNC_ENV=local\n'
                 + "OPENAI_API_KEY='" + literal + "'\n"
+                + 'OPENAI_MODEL="shared model"\nANTHROPIC_API_KEY=fixture-anthropic\nANTHROPIC_MODEL=fallback\n'
+                + 'OPENROUTER_API_KEY=fixture-openrouter\nOPENROUTER_MODEL=vendor/last\n'
             )
+            api_values = ['shared model', 'fixture-anthropic', 'fallback', 'fixture-openrouter', 'vendor/last']
             for explicit, expected in (
-                ({}, ['openai', 'codex exec', literal]),
-                ({'TRANSLATION_PROVIDER': 'cli'}, ['cli', 'codex exec', literal]),
-                ({'OPENAI_API_KEY': ''}, ['openai', 'codex exec', '']),
+                ({}, ['local', literal, *api_values]),
+                ({'CONTENT_SYNC_ENV': 'production'}, ['production', literal, *api_values]),
+                ({'OPENAI_API_KEY': ''}, ['local', '', *api_values]),
             ):
                 with self.subTest(explicit=explicit):
                     result = subprocess.run(['make', '--no-print-directory', 'content-run', 'ARGS='],
@@ -229,7 +246,7 @@ elif command == "specify":
             result = subprocess.run(['make', '--no-print-directory', 'content-run', 'ARGS='],
                 cwd=root, env={**environment, 'UV_OFFLINE': 'true'}, capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(json.loads(result.stdout), [None, None, None])
+            self.assertEqual(json.loads(result.stdout), [None] * 7)
 
 
 if __name__ == "__main__":

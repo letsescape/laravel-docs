@@ -163,15 +163,25 @@ class WorkflowTests(unittest.TestCase):
 
     def test_prepare_preserves_exit_status_and_literal_arguments(self):
         env = {'MODE': 'run', 'GROUP': 'docs', 'TARGET': 'docs.go', 'VERSION': 'main',
-               'PROVIDER': 'openai', 'MODEL': 'model with spaces', 'ALLOW_API': 'true',
-               'BACKUP_PROVIDER': 'claude', 'BACKUP_MODEL': 'backup'}
+               'CONTENT_SYNC_ENV': 'production', 'MODEL': 'model with spaces', 'ALLOW_API': 'true'}
         result = self.shell('sync-content.yml', 'Sync or translate content', env,
                             'uv() { printf "%s\\n" "$@"; return 1; }\n')
         self.assertEqual(result.returncode, 1)
         arguments = result.stdout.splitlines()
         self.assertIn('model with spaces', arguments)
         self.assertIn('--allow-api', arguments)
-        self.assertEqual(arguments[-4:], ['--backup-provider', 'claude', '--backup-model', 'backup'])
+        self.assertEqual(arguments[-3:], ['--model', 'model with spaces', '--allow-api'])
+
+    def test_prepare_preserves_environment_models_without_a_model_argument(self):
+        env = {'MODE': 'translate', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '',
+               'CONTENT_SYNC_ENV': 'production', 'MODEL': '', 'ALLOW_API': 'true',
+               'OPENAI_MODEL': 'primary env', 'ANTHROPIC_MODEL': 'fallback env', 'OPENROUTER_MODEL': 'vendor/last'}
+        result = self.shell('sync-content.yml', 'Sync or translate content', env,
+                            'uv() { printf "%s\\n" "$CONTENT_SYNC_ENV" "$OPENAI_MODEL" "$ANTHROPIC_MODEL" "$OPENROUTER_MODEL" "$@"; }\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = result.stdout.splitlines()
+        self.assertEqual(arguments[:4], ['production', 'primary env', 'fallback env', 'vendor/last'])
+        self.assertNotIn('--model', arguments)
 
     def test_publish_rejects_modes_without_candidates_before_work_starts(self):
         env = {'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
@@ -229,6 +239,43 @@ class WorkflowTests(unittest.TestCase):
             result = subprocess.run(['bash', '-e', '-c', script], cwd=root, capture_output=True, text=True, env=env)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('보고서가 없습니다', summary.read_text())
+
+    def test_six_failed_attempts_remain_in_actions_summary_and_failure_result(self):
+        from content_sync.provider import ProviderConfig, ProviderError, Translator
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'content-sync').symlink_to(ROOT / 'content-sync', target_is_directory=True)
+            report_path = root / '.cache/content-sync/docs/report.json'
+            report_path.parent.mkdir(parents=True)
+            def failed(config, *_):
+                raise ProviderError('http_503', retry=True, failover=True, http_status=503,
+                                    provider_code='overloaded', message='unavailable | <details>', request_id=f'req-{config.name}')
+            translator = Translator(ProviderConfig('openai', 'primary'), cache=root / 'cache', adapter=failed,
+                                   backups=(ProviderConfig('claude', 'backup'), ProviderConfig('openrouter', 'vendor/last')),
+                                   sleep=lambda _: None)
+            translator.context = {'target': 'docs.go', 'version': 'main'}
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(ProviderError):
+                translator.translate({'document': 'routing.md', 'locale': 'ja'}, str)
+            report = {'schema': 1, 'mode': 'translate', 'exit_code': 1, 'candidates': [], 'units': [
+                {'target': 'docs.go', 'version': 'main', 'status': 'failed', 'calls': 6,
+                 'code': 'http_503', 'message': 'All APIs failed'}], 'attempts': translator.attempts}
+            report_path.write_text(json.dumps(report))
+            summary = root / 'summary'
+            script = workflow_script('sync-content.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
+            result = subprocess.run(['bash', '-e', '-c', script], cwd=root, capture_output=True, text=True,
+                env={**os.environ, 'GROUP': 'docs', 'GITHUB_OUTPUT': str(root / 'output'),
+                     'GITHUB_STEP_SUMMARY': str(summary), 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1'})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = summary.read_text()
+            self.assertEqual(text.count('docs.go/main · routing.md · ja'), 6)
+            for provider in ('openai', 'claude', 'openrouter'):
+                self.assertEqual(text.count(f'req-{provider}'), 2)
+            self.assertIn('unavailable &#124; &lt;details&gt;', text)
+            self.assertIn('| 6 · 2 | openrouter · vendor/last | 503 |', text)
+            self.assertTrue(report_path.is_file())
+            result = self.shell('sync-content.yml', 'Preserve incomplete status',
+                                {'PREPARE_RESULT': 'success', 'SYNC_OUTCOME': 'failure', 'RELEASE_RESULT': 'skipped'})
+            self.assertNotEqual(result.returncode, 0)
 
     def test_site_server_failure_stops_before_browser_tests_and_prints_log(self):
         with tempfile.TemporaryDirectory() as temporary:

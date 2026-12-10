@@ -84,19 +84,27 @@ class ProviderTests(unittest.TestCase):
                 raise ProviderError("http_503", retry=True, failover=True)
             return Reply('{"title":"제목"}')
         validate = lambda text: translated_fields(text, {"title": "Title"}, "ko")
-        first = self.translator(adapter, backup=self.backup)
+        first = self.translator(adapter, backups=(self.backup,))
         self.assertEqual(first.translate({"source": "Title"}, validate), {"title": "제목"})
         self.assertEqual(calls, ["openai", "openai", "claude"])
-        second = self.translator(adapter, backup=self.backup)
+        second = self.translator(adapter, backups=(self.backup,))
         self.assertEqual(second.translate({"source": "Title"}, validate), {"title": "제목"})
         self.assertEqual(second.calls, 0)
 
-    def test_content_repair_shares_three_call_limit(self):
-        translator = self.translator(lambda *_: Reply('{}'), backup=self.backup)
+    def test_content_repair_stops_after_one_retry_without_failover(self):
+        translator = self.translator(lambda *_: Reply('{}'), backups=(self.backup,))
         with self.assertRaises(SyncError):
             translator.translate({}, lambda text: translated_fields(text, {"title": "Title"}, "ko"))
-        self.assertEqual(translator.calls, 3)
+        self.assertEqual(translator.calls, 2)
+        self.assertEqual([event['provider'] for event in translator.attempts], ['openai'] * 2)
         self.assertEqual(list(self.cache.iterdir()), [])
+
+    def test_cli_content_repair_keeps_three_attempts_without_api_fallback(self):
+        translator = Translator(ProviderConfig('cli', 'test'), cache=self.cache, adapter=lambda *_: Reply('{}'))
+        with self.assertRaises(SyncError):
+            translator.translate({}, lambda text: translated_fields(text, {'title': 'Title'}, 'ko'))
+        self.assertEqual(translator.calls, 3)
+        self.assertEqual([event['provider'] for event in translator.attempts], ['cli'] * 3)
 
     def test_content_repair_identifies_the_field_and_missing_marker(self):
         def adapter(config, prompt, timeout):
@@ -118,19 +126,19 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(actual['33'].count('⟦P2⟧'), 1)
         self.assertEqual(translator.calls, 2)
 
-    def test_rate_limit_does_not_switch_provider(self):
+    def test_rate_limit_retries_before_switching_provider(self):
         calls = []
         def adapter(config, *_):
             calls.append(config.name)
-            raise ProviderError("http_429", retry=True)
+            raise ProviderError("http_429", retry=True, failover=True)
         with self.assertRaises(ProviderError):
-            self.translator(adapter, backup=self.backup).translate({}, str)
-        self.assertEqual(calls, ["openai"] * 3)
+            self.translator(adapter, backups=(self.backup,)).translate({}, str)
+        self.assertEqual(calls, ["openai"] * 2 + ["claude"] * 2)
 
     def test_fatal_error_is_not_retried(self):
         def adapter(*_):
-            raise ProviderError("quota")
-        translator = self.translator(adapter, backup=self.backup)
+            raise ProviderError("refusal")
+        translator = self.translator(adapter, backups=(self.backup,))
         with self.assertRaises(ProviderError):
             translator.translate({}, str)
         self.assertEqual(translator.calls, 1)
@@ -152,7 +160,7 @@ class ProviderTests(unittest.TestCase):
             if config.name == 'openai':
                 raise ProviderError('timeout', retry=True, failover=True, uncertain=True, request_id='request-1')
             return Reply('ok')
-        translator = self.translator(adapter, backup=self.backup)
+        translator = self.translator(adapter, backups=(self.backup,))
         self.assertEqual(translator.translate({}, str), 'ok')
         self.assertEqual(translator.calls, 3)
         self.assertTrue(translator.attempts[0]['uncertain'])
@@ -165,6 +173,62 @@ class ProviderTests(unittest.TestCase):
             translator.translate({'different': True}, str)
         self.assertEqual(raised.exception.code, 'deadline')
         self.assertEqual(translator.calls, 1)
+
+    def test_three_providers_retry_once_each_and_preserve_failure_details(self):
+        calls = []
+        def adapter(config, *_):
+            calls.append(config.name)
+            raise ProviderError('http_503', retry=True, failover=True, http_status=503,
+                                provider_code='overloaded_error', message='Temporarily unavailable',
+                                request_id=f'request-{len(calls)}')
+        translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/backup')))
+        with self.assertRaises(ProviderError):
+            translator.translate({'document': 'routing.md', 'locale': 'ko'}, str)
+        self.assertEqual(calls, ['openai'] * 2 + ['claude'] * 2 + ['openrouter'] * 2)
+        self.assertEqual([event['provider_attempt'] for event in translator.attempts], [1, 2, 1, 2, 1, 2])
+        self.assertEqual([event['action'] for event in translator.attempts],
+                         ['retry', 'fallback', 'retry', 'fallback', 'retry', 'stop'])
+        for number, event in enumerate(translator.attempts, 1):
+            self.assertEqual(event['attempt'], number)
+            self.assertEqual(event['http_status'], 503)
+            self.assertEqual(event['provider_code'], 'overloaded_error')
+            self.assertEqual(event['request_id'], f'request-{number}')
+            self.assertEqual(event['document'], 'routing.md')
+            self.assertEqual(event['locale'], 'ko')
+            self.assertIn('duration_ms', event)
+        self.assertEqual(list(self.cache.iterdir()), [])
+
+    def test_retry_success_prevents_fallback_and_each_chunk_starts_with_openai(self):
+        calls = []
+        def adapter(config, *_):
+            calls.append(config.name)
+            if len(calls) % 2:
+                raise ProviderError('http_401', retry=True, failover=True)
+            return Reply('ok')
+        translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/backup')))
+        self.assertEqual(translator.translate({'source': 'one'}, str), 'ok')
+        self.assertEqual(translator.translate({'source': 'two'}, str), 'ok')
+        self.assertEqual(calls, ['openai'] * 4)
+
+    def test_second_fallback_model_invalidates_cache_and_budget_stops_chain(self):
+        calls = []
+        def adapter(config, *_):
+            calls.append(config.name)
+            if config.name != 'openrouter':
+                raise ProviderError('http_503', retry=True, failover=True)
+            return Reply('ok')
+        for model in ('vendor/first', 'vendor/second'):
+            translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', model)))
+            self.assertEqual(translator.translate({}, str), 'ok')
+            self.assertEqual(translator.calls, 5)
+        translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/second')))
+        translator.translate({}, str)
+        self.assertEqual(translator.calls, 0)
+        limited = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/third')), max_calls=3)
+        with self.assertRaises(SyncError) as error:
+            limited.translate({}, str)
+        self.assertEqual(error.exception.code, 'budget_exhausted')
+        self.assertEqual(limited.calls, 3)
 
     def test_cached_reply_is_revalidated_before_reuse(self):
         translator = self.translator(lambda *_: Reply('old'))
@@ -273,15 +337,26 @@ Path(args[args.index('--output-last-message')+1]).write_text('translated')
                 self.assertEqual(adapter(config, "prompt", 1).text, "ok")
                 self.assertEqual(len(requests), 1)
                 if name == "openrouter":
-                    self.assertFalse(json.loads(requests[0].content)["provider"]["allow_fallbacks"])
+                    payload = json.loads(requests[0].content)
+                    self.assertFalse(payload["provider"]["allow_fallbacks"])
+                    self.assertEqual(payload["reasoning"], {"effort": config.reasoning})
+                    self.assertEqual(payload["max_tokens"], config.output_tokens)
 
     @patch.dict(os.environ, {"OPENAI_API_KEY": "test", "OPENROUTER_API_KEY": "test"})
     def test_error_classification_and_incomplete_success(self):
         for status, body, name, retry, failover in [
-            (429, {"error": {"code": "insufficient_quota"}}, "openai", False, False),
-            (429, {"error": {"code": "rate_limit_exceeded"}}, "openai", True, False),
+            (429, {"error": {"code": "insufficient_quota"}}, "openai", True, True),
+            (429, {"error": {"code": "rate_limit_exceeded"}}, "openai", True, True),
             (503, {}, "openai", True, True),
-            (401, {}, "openai", False, False),
+            (401, {}, "openai", True, True),
+            (402, {}, "openrouter", True, True),
+            (404, {"error": {"code": "model_not_found"}}, "openai", True, True),
+            (400, {"error": {"message": "Invalid model ID"}}, "openrouter", True, True),
+            (400, {"error": {"message": "The selected model is not supported"}}, "openai", True, True),
+            (400, {"error": {"message": "Invalid messages parameter"}}, "openai", False, False),
+            (400, {"error": {"code": "content_policy_violation"}}, "openai", False, False),
+            (400, {"error": {"code": "content_filter"}}, "openai", False, False),
+            (403, {"error": {"message": "Moderation flag"}}, "openrouter", False, False),
             (200, {"error": {"code": 503}}, "openrouter", True, True),
             (200, {"choices": [{"finish_reason": "length"}]}, "openrouter", False, False),
             (200, {"status": "incomplete"}, "openai", False, False),
@@ -291,6 +366,75 @@ Path(args[args.index('--output-last-message')+1]).write_text('translated')
                 with self.assertRaises(ProviderError) as raised:
                     adapter(config, "prompt", 1)
                 self.assertEqual((raised.exception.retry, raised.exception.failover), (retry, failover))
+                self.assertEqual(raised.exception.http_status, status)
+
+    @patch.dict(os.environ, {'ANTHROPIC_API_KEY': 'fixture-anthropic-key'})
+    def test_anthropic_spend_limit_retries_but_refusal_does_not(self):
+        for body, retry in [
+            ({'error': {'type': 'invalid_request_error', 'message': 'Your credit balance is too low.'}}, True),
+            ({'stop_reason': 'refusal', 'content': []}, False),
+        ]:
+            adapter, config, _ = self.api(httpx.Response(400 if retry else 200, json=body), 'claude')
+            with self.assertRaises(ProviderError) as error:
+                adapter(config, 'prompt', 1)
+            self.assertEqual(error.exception.retry, retry)
+            self.assertEqual(error.exception.failover, retry)
+
+    @patch.dict(os.environ, {'OPENROUTER_API_KEY': 'fixture-openrouter-key'})
+    def test_openrouter_choice_errors_retry_and_keep_generation_id(self):
+        for kind, code, expected_calls in [('provider_unavailable', 502, 2), ('refusal', 403, 1)]:
+            with self.subTest(kind=kind):
+                adapter, config, requests = self.api(httpx.Response(200, json={
+                    'id': 'gen-failed',
+                    'choices': [{'finish_reason': 'error', 'message': {'content': 'partial'},
+                                 'error': {'code': code, 'message': 'Generation failed',
+                                           'metadata': {'error_type': kind}}}],
+                }), 'openrouter')
+                translator = Translator(config, cache=self.cache, adapter=adapter, sleep=lambda _: None)
+                with self.assertRaises(ProviderError):
+                    translator.translate({}, str)
+                self.assertEqual(len(requests), expected_calls)
+                for event in translator.attempts:
+                    self.assertEqual(event['request_id'], 'gen-failed')
+                    self.assertEqual(event['http_status'], 200)
+                    self.assertEqual(event['provider_code'], kind)
+                self.assertEqual(list(self.cache.iterdir()), [])
+
+    @patch.dict(os.environ, {'OPENAI_API_KEY': 'fixture-openai-key'})
+    def test_failed_openai_response_retries_transient_errors(self):
+        for code, expected_calls in [('server_error', 2), ('rate_limit_exceeded', 2), ('invalid_prompt', 1)]:
+            with self.subTest(code=code):
+                adapter, _, requests = self.api(httpx.Response(200, json={
+                    'id': 'resp-failed', 'status': 'failed',
+                    'error': {'code': code, 'message': 'Generation failed'},
+                }))
+                translator = self.translator(adapter)
+                with self.assertRaises(ProviderError):
+                    translator.translate({}, str)
+                self.assertEqual(len(requests), expected_calls)
+                self.assertEqual(translator.attempts[-1]['request_id'], 'resp-failed')
+                self.assertEqual(translator.attempts[-1]['provider_code'], code)
+
+    @patch.dict(os.environ, {'OPENAI_API_KEY': 'fixture-secret-key'})
+    def test_error_details_are_recorded_without_api_keys_or_response_body(self):
+        import io
+        from contextlib import redirect_stderr
+        adapter, config, _ = self.api(httpx.Response(401, headers={'x-request-id': 'request-42'}, json={
+            'error': {'code': 'invalid_api_key', 'message': 'Invalid key fixture-secret-key and sk-partial***123.\nRetry.'},
+            'private_body': 'must-not-log',
+        }))
+        translator = self.translator(adapter)
+        output = io.StringIO()
+        with redirect_stderr(output), self.assertRaises(ProviderError):
+            translator.translate({}, str)
+        self.assertEqual(translator.calls, 2)
+        for text in (output.getvalue(), json.dumps(translator.attempts)):
+            self.assertNotIn('fixture-secret-key', text)
+            self.assertNotIn('sk-partial', text)
+            self.assertNotIn('must-not-log', text)
+            self.assertIn('request-42', text)
+            self.assertIn('invalid_api_key', text)
+            self.assertIn('[REDACTED]', text)
 
 
 if __name__ == "__main__":
