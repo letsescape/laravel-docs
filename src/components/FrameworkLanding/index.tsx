@@ -158,7 +158,7 @@ export default function FrameworkLanding({product}: {product: ProductId}) {
   const action = text(isInertia ? '문서 읽기' : '시작하기', isInertia ? 'ドキュメントを読む' : 'はじめる');
   const title = text(`${page.name} — ${koreanTopics[product]}`, page.name);
   return <Layout title={title} description={description}>
-    <SocialCard title={title} description={description} product={product} alt={page.name} />
+    <SocialCard title={title} description={description} product={product} alt={page.name} localizeProducts />
     <main className={'fw-page fw-' + product}>
       <div className="fw-frame">
         <section className="fw-hero">

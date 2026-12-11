@@ -53,7 +53,7 @@ export default function StarterKitsPage() {
   const image = (file: string, alt: string) => <img src={'/images/starter-kits/' + file + '.png'} alt={alt} loading="lazy" />;
   const pageTitle = text('Laravel 스타터 키트 — React·Vue·Livewire·Svelte', 'Laravel スターターキット — React・Vue・Livewire・Svelte');
   return <Layout title={pageTitle} description={description}>
-    <SocialCard title={pageTitle} description={description} product="starter-kits" alt={text('Laravel 스타터 키트', 'Laravel スターターキット')} />
+    <SocialCard title={pageTitle} description={description} product="starter-kits" alt={text('Laravel 스타터 키트', 'Laravel スターターキット')} localizeProducts />
     <main className="fw-page sk-page">
       <div className="fw-frame">
         <section className="fw-hero">

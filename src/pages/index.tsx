@@ -94,7 +94,7 @@ export default function Home(): ReactNode {
       <Head>
         <title>{title}</title>
       </Head>
-      <SocialCard title={title} description={description} product="home" alt={imageAlt} />
+      <SocialCard title={title} description={description} product="home" alt={imageAlt} localizeProducts />
       <main className="homepage lh-home">
         <HeroSection ja={ja} />
         <div className="lh-content">

@@ -78,7 +78,7 @@ export default function AiLanding({page, renderDemo}: {
   const title = ja ? page.name : `${page.name} — ${page.topic}`;
   return (
     <Layout title={title} description={description}>
-      <SocialCard title={title} description={description} product={page.id} alt={page.name} />
+      <SocialCard title={title} description={description} product={page.id} alt={page.name} localizeProducts />
       <main className={styles.surface}>
         <div className={styles.frame}>
           <header className={styles.hero} data-product={page.id}>

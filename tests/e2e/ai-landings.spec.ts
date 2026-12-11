@@ -97,7 +97,7 @@ for (const prefix of ['', '/ja']) {
     await page.setViewportSize({width: 320, height: 844});
     await page.emulateMedia({reducedMotion: 'reduce'});
     await page.goto(`${prefix}/php/ai/boost/`);
-    await expect(page).toHaveTitle(locale === 'ko' ? /Laravel Boost.*코딩 에이전트/ : 'Laravel Boost | Laravel');
+    await expect(page).toHaveTitle(locale === 'ko' ? /라라벨 부스트.*코딩 에이전트/ : 'Laravel Boost | Laravel');
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     const questions = page.locator('#boost-faq').getByRole('button');

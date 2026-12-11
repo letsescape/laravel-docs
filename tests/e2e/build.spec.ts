@@ -163,14 +163,23 @@ for (const {locale, prefix, label} of locales) {
           expect(value('html', 'lang')).toBe(locale);
           const title = value('head title', null);
           const ogTitle = value('head meta[property="og:title"]');
-          if (!version) expect(title === ogTitle || title === `${ogTitle} | Laravel`).toBe(true);
+          const query = route === `${prefix}/q/`;
+          const landing = !version && !query;
+          const brand = landing && locale === 'ko' ? '라라벨' : 'Laravel';
+          if (landing && locale === 'ko') {
+            const metadataText = $('head title, head script[type="application/ld+json"]').text() +
+              $('head meta[name="description"], head meta[name="DC.title"], head meta[property^="og:"], head meta[name^="twitter:"]').toArray()
+                .filter(node => !/url|image$/.test($(node).attr('name') ?? $(node).attr('property') ?? ''))
+                .map(node => $(node).attr('content')).join(' ');
+            expect(metadataText).not.toMatch(/\b(?:Laravel|Rust|Go|Inertia|Cloud|Boost|Converse|Agent Kit)\b/);
+          }
+          if (!version) expect(title === ogTitle || title === `${ogTitle} | ${brand}`).toBe(true);
           expect(new URL(value('head link[rel="canonical"]', 'href')).href).toBe(`${origin}${route}`);
-          expect(value('head meta[property="og:site_name"]')).toBe(`Laravel ${label}`);
+          expect(value('head meta[property="og:site_name"]')).toBe(`${brand} ${label}`);
           expect(value('head meta[property="og:locale"]')).toBe(locale === 'ko' ? 'ko_KR' : 'ja_JP');
           expect(value('head meta[property="og:locale:alternate"]')).toBe(locale === 'ko' ? 'ja_JP' : 'ko_KR');
           expect(value('head meta[name="theme-color"]')).toMatch(/^#[a-f\d]{6}$/i);
           expect(value('head meta[name="twitter:url"]')).toBe(origin + route);
-          const query = route === `${prefix}/q/`;
           if (!query) {
             const description = value('head meta[name="description"]');
             expect(description).not.toMatch(/^(?:[-*+]\s|\d+[.)]\s)/);
@@ -201,6 +210,7 @@ for (const {locale, prefix, label} of locales) {
             const topic = locale === 'ko' ? koreanDocTitles.get(sourceTitle) ?? sourceTitle : sourceTitle;
             expect(title).toBe(`${topic} — ${product} ${version} ${label}`);
             expect(ogTitle).toBe(`${topic} — ${framework === 'php' ? 'Laravel PHP' : product} ${version} ${label}`);
+            expect(value('head meta[name="DC.title"]')).toBe(sourceTitle);
             expect(value('head link[rel="alternate"][type="text/markdown"]', 'href')).toBe(
               `${origin}${prefix}/${framework}/docs/${version}/${source.id}.md`);
           }
@@ -212,7 +222,7 @@ for (const {locale, prefix, label} of locales) {
             .map((node) => JSON.parse($(node).text()));
           if (route === '/') {
             expect(structured).toEqual([{
-              '@context': 'https://schema.org', '@type': 'WebSite', name: 'Laravel 한국어 문서',
+              '@context': 'https://schema.org', '@type': 'WebSite', name: '라라벨 한국어 문서',
               alternateName: '라라벨 한국어 문서', url: `${origin}/`,
             }]);
           } else if (version) {
@@ -222,7 +232,7 @@ for (const {locale, prefix, label} of locales) {
             expect(structured).toEqual([{
               '@context': 'https://schema.org', '@type': 'BreadcrumbList',
               itemListElement: [
-                {'@type': 'ListItem', position: 1, name: `Laravel ${label}`, item: `${origin}${prefix}/`},
+                {'@type': 'ListItem', position: 1, name: `${brand} ${label}`, item: `${origin}${prefix}/`},
                 {'@type': 'ListItem', position: 2, name: framework === 'php' ? 'Laravel PHP' : product, item: `${origin}${prefix}/${framework}/`},
                 {'@type': 'ListItem', position: 3, name: documentName, item: `${origin}${route}`},
               ],

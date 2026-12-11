@@ -4,6 +4,7 @@ import {useLocation} from '@docusaurus/router';
 import Translate, {translate} from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import JsonLd from '@site/src/components/JsonLd';
+import {localizeProductMetadata} from '@site/src/utils/product-metadata';
 
 const TRANSLATION_IN_PROGRESS_LOCALES = new Set(['en']);
 
@@ -27,7 +28,7 @@ function Root({children}: Readonly<{children: React.ReactNode}>): React.ReactEle
       {pathname === '/' && <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: siteName,
+        name: localizeProductMetadata(siteName, currentLocale),
         alternateName: '라라벨 한국어 문서',
         url: new URL('/', siteConfig.url).href,
       }} />}

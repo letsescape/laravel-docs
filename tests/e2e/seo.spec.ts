@@ -6,7 +6,7 @@ import {docsPath, docsPathForVersion, latestDocsVersion as stable} from './utils
 const host = 'https://laravel.chanhyung.kim';
 
 for (const {locale, prefix, siteName, language} of [
-  {locale: 'ko', prefix: '', siteName: 'Laravel 한국어 문서', language: '한국어 문서'},
+  {locale: 'ko', prefix: '', siteName: '라라벨 한국어 문서', language: '한국어 문서'},
   {locale: 'ja', prefix: '/ja', siteName: 'Laravel 日本語ドキュメント', language: '日本語ドキュメント'},
 ]) {
   test(`${locale} home uses localized site metadata`, async ({page}) => {
@@ -29,9 +29,11 @@ for (const {locale, prefix, siteName, language} of [
     const schemaTypes = () => page.locator('head script[type="application/ld+json"]').evaluateAll(nodes =>
       nodes.map(node => JSON.parse(node.textContent!)['@type']));
     await expect.poll(schemaTypes).toEqual(['BreadcrumbList']);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', `Laravel ${language}`);
     expect(await page.evaluate(() => Reflect.get(window, '__schemaNavigationMarker'))).toBe(true);
     await page.goBack();
     await expect.poll(schemaTypes).toEqual(locale === 'ko' ? ['WebSite'] : []);
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', siteName);
   });
 
   for (const version of [...new Set([stable, versions.at(-1)!, 'master'])]) {
@@ -49,8 +51,9 @@ for (const {locale, prefix, siteName, language} of [
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description).toMatch(locale === 'ko' ? /[가-힣]/ : /[ぁ-んァ-ン一-龠]/);
       expect(description).not.toMatch(/^[-*]|Introduction/);
+      expect(description).toContain('Laravel');
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', description!);
-      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', siteName);
+      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', `Laravel ${language}`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${host}${prefix}${docsPathForVersion(version, 'routing')}/`);
       await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
       await page.evaluate(() => Reflect.set(window, '__seoNavigationMarker', true));
@@ -71,7 +74,7 @@ for (const {locale, prefix, siteName, language} of [
       expect(destinationDescription).toContain('Eloquent');
       expect(destinationDescription).toMatch(locale === 'ko' ? /[가-힣]/ : /[ぁ-んァ-ン一-龠]/);
       await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', destinationDescription!);
-      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', siteName);
+      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', `Laravel ${language}`);
     });
   }
 
