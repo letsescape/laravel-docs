@@ -540,7 +540,7 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
                 raise SyncError("state_mismatch", "기존 번역 조각의 해시가 다릅니다.")
         elif unit.fixed:
             if unit.kind == "heading":
-                heading = re.search(r"(?m)^#{1,6} .+$", unit.text)
+                heading = re.search(r"(?m)^ {0,3}#{1,6} .+$", unit.text)
                 output = unit.text[:heading.start()] + annotate(heading[0]) + unit.text[heading.start():]
             else:
                 output = unit.text

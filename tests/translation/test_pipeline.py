@@ -101,6 +101,29 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(migration_signature(source, 'main'), signature('## `get()`'))
         self.assertEqual(annotation_text('## Heading {.bad{class}'), '## Heading {.bad{class}')
 
+    def test_indented_headings_preserve_source_annotations_and_reuse(self):
+        for indentation in ('', ' ', '  ', '   '):
+            with self.subTest(indentation=len(indentation)):
+                heading = f'{indentation}#### Monolog Processors'
+                source = f'# Logging\n\n{indentation}<a name="monolog-processors"></a>\n{heading}\n'
+                translator = self.translator()
+                output, state = render(source, version='10.x', locale='ko', framework='php',
+                                       document='logging.md', translator=translator)
+                self.assertIn(f'<!-- {heading} -->\n{heading}\n', output)
+                self.assertEqual(without_annotations(output, source), source)
+                changed = source.replace('Monolog Processors', 'Monolog Record Processors')
+                updated, updated_state = render(changed, version='10.x', locale='ko', framework='php',
+                    document='logging.md', translator=translator,
+                    previous_source=source, previous_output=output, state=state)
+                self.assertEqual(without_annotations(updated, changed), changed)
+                self.assertEqual(updated.count('<!--'), 2)
+                self.assertNotIn('<!-- ' + heading + ' -->', updated)
+                repeated = render(changed, version='10.x', locale='ko', framework='php',
+                    document='logging.md', translator=translator,
+                    previous_source=changed, previous_output=updated, state=updated_state)
+                self.assertEqual(repeated, (updated, updated_state))
+                self.assertEqual(translator.calls, 0)
+
     def test_master_root_api_link_uses_latest_stable_version(self):
         source = ('- ## Basics\n    - [API Documentation](https://api.laravel.com/docs/12.x)\n'
                   '- [API Documentation](https://api.laravel.com/docs/12.x)\n')
