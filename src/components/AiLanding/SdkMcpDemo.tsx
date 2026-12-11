@@ -76,7 +76,7 @@ export function SdkCapabilitiesDemo({ja}: {ja: boolean}) {
 function CodeWindow({title, code, marked}: {title: string; code: string; marked?: number}) {
   return <div className={styles.codeWindow}>
     <div className={styles.fileTitle}>{title}</div>
-    <pre tabIndex={0} aria-label={title}><code>{code.split('\n').map((line, i) => <span key={i} className={styles.codeLine} data-marked={i === marked}><i aria-hidden="true">{i + 1}</i>{line}{'\n'}</span>)}</code></pre>
+    <pre tabIndex={0} role="group" aria-label={title}><code>{code.split('\n').map((line, i) => <span key={i} className={styles.codeLine} data-marked={i === marked}><i aria-hidden="true">{i + 1}</i>{line}{'\n'}</span>)}</code></pre>
   </div>;
 }
 

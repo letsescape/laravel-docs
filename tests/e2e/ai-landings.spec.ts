@@ -9,6 +9,9 @@ for (const prefix of ['', '/ja']) {
       await page.emulateMedia({reducedMotion: 'reduce'});
       await page.goto(`${prefix}/php/ai/${route}/`);
       await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      for (const code of await page.locator('main pre[aria-label]').all()) {
+        await expect(code).toHaveRole('group');
+      }
       let checked = 0;
       for (const code of await page.locator('main pre, main [role="tabpanel"], main [class*="command"] > code, main [class*="modalities"]').all()) {
         if (!await code.evaluate(el => el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflowX === 'auto')) continue;
@@ -76,7 +79,8 @@ for (const prefix of ['', '/ja']) {
     const copy = page.getByRole('button', {name: locale === 'ko' ? '설치 명령 복사' : 'インストールコマンドをコピー'});
     const command = copy.locator('..');
     const bounds = await command.boundingBox();
-    await expect(command.getByRole('code')).toMatchAriaSnapshot('- code: composer require laravel/boost --dev');
+    const scrollArea = command.getByRole('group', {name: locale === 'ko' ? '설치 명령' : 'インストールコマンド'});
+    await expect(scrollArea.getByRole('code')).toMatchAriaSnapshot('- code: composer require laravel/boost --dev');
     const success = locale === 'ko' ? '복사했습니다' : 'コピーしました';
     const failure = locale === 'ko' ? '복사 실패' : 'コピー失敗';
     for (const [icon, message] of [['✓', success], [failure, failure], ['✓', success]]) {

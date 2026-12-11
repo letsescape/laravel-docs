@@ -67,7 +67,7 @@ const codeLines = [
 ];
 
 function Code({lines, label}: {lines: string[]; label: string}) {
-  return <pre className={styles.code} tabIndex={0} aria-label={label}><code>{lines.map((line, index) =>
+  return <pre className={styles.code} tabIndex={0} role="group" aria-label={label}><code>{lines.map((line, index) =>
     <span key={index}><i aria-hidden="true">{index + 1}</i>{line}{index < lines.length - 1 && '\n'}</span>)}</code></pre>;
 }
 
