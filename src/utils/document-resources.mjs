@@ -7,10 +7,13 @@ export function documentResources(pluginId, version, id, baseUrl) {
     throw new Error(`Invalid document identity: ${pluginId}/${version}/${id}`);
   }
   const pathname = `${framework}/docs/${version}/${id}`;
+  const original = framework !== 'php' && version === '0.x' && ['license', 'upgrade'].includes(id)
+    ? `https://github.com/laravel/${framework}-framework/blob/${version}/${id === 'license' ? 'LICENSE.md' : 'docs/upgrade.md'}`
+    : `https://laravel.com/${pathname}`;
   return {
     framework,
     titlePrefix: {php: 'Laravel', rust: 'Laravel Rust', go: 'Laravel Go'}[framework],
-    original: `https://laravel.com/${pathname}`,
+    original,
     markdown: `${baseUrl}${pathname}.md`,
   };
 }

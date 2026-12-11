@@ -6,7 +6,7 @@
 .fw-trace-key {
   display: flex; align-items: center; gap: clamp(6px, 1.2vw, 20px); height: 2.75rem;
   padding-inline: clamp(8px, 3vw, 32px); border-top: 1px solid #ddddab44;
-  color: #eeefd1; font-family: monospace; font-size: clamp(7px, 1vw, 11px); line-height: 1.4;
+  color: #11140a; font-family: monospace; font-size: clamp(7px, 1vw, 11px); line-height: 1.4;
 }
 .fw-trace-key span { display: inline-flex; gap: .5em; align-items: center; white-space: nowrap; }
 .fw-trace-key span::before { content: ''; display: block; width: 1.5em; height: .45em; background: #414424; }

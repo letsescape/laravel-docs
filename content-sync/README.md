@@ -1,6 +1,6 @@
 # 콘텐츠 동기화·번역
 
-이 사이트의 PHP·Rust·Go 문서와 홈의 기사·행사·채용 목록을 갱신합니다.
+이 사이트의 PHP·Rust·Go 문서와 홈의 기사·행사 목록을 갱신합니다.
 원문 수집과 번역을 분리하고, 검증한 후보만 공개 콘텐츠에 반영합니다.
 
 ## GitHub Actions 운영
@@ -8,7 +8,7 @@
 | 워크플로 | 대상 | 예약 시각 (KST) |
 | --- | --- | --- |
 | [Sync Documents](../.github/workflows/sync-documents.yml) | PHP·Rust·Go 문서 | 매월 홀수일 22:17 |
-| [Sync Homepage](../.github/workflows/sync-homepage.yml) | 홈 기사·행사·채용 | 매월 홀수일 22:27 |
+| [Sync Homepage](../.github/workflows/sync-homepage.yml) | 홈 기사·행사 | 매월 홀수일 22:27 |
 
 예약 실행은 변경을 확인하는 `plan` 모드입니다. 번역하거나 배포하지 않습니다.
 월말에는 실행 간격이 정확히 48시간이 아닐 수 있습니다.

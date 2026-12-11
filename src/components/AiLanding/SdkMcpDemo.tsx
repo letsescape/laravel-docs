@@ -58,7 +58,7 @@ export function SdkCapabilitiesDemo({ja}: {ja: boolean}) {
     return () => window.clearInterval(timer);
   }, [visible, reduceMotion, hovered]);
 
-  return <div ref={ref} className={styles.modalities} data-playing={visible && !reduceMotion} onPointerLeave={() => setHovered(false)}>
+  return <div ref={ref} className={styles.modalities} tabIndex={0} role="group" aria-label={ja ? 'SDK 機能の例' : 'SDK 기능 예제'} data-playing={visible && !reduceMotion} onPointerLeave={() => setHovered(false)}>
     {modalities.map(([name, snippet], index) => <div key={name} className={styles.modality} data-active={active === index}
       onPointerEnter={event => {
         if (event.pointerType === 'mouse') {
@@ -76,7 +76,7 @@ export function SdkCapabilitiesDemo({ja}: {ja: boolean}) {
 function CodeWindow({title, code, marked}: {title: string; code: string; marked?: number}) {
   return <div className={styles.codeWindow}>
     <div className={styles.fileTitle}>{title}</div>
-    <pre><code>{code.split('\n').map((line, i) => <span key={i} className={styles.codeLine} data-marked={i === marked}><i aria-hidden="true">{i + 1}</i>{line}{'\n'}</span>)}</code></pre>
+    <pre tabIndex={0} role="group" aria-label={title}><code>{code.split('\n').map((line, i) => <span key={i} className={styles.codeLine} data-marked={i === marked}><i aria-hidden="true">{i + 1}</i>{line}{'\n'}</span>)}</code></pre>
   </div>;
 }
 

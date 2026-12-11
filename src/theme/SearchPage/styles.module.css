@@ -45,7 +45,7 @@
 }
 
 .searchLogoColumn span {
-  color: var(--docsearch-muted-color);
+  color: var(--ifm-color-content-secondary);
   font-weight: normal;
 }
 

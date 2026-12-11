@@ -52,20 +52,18 @@
 .article-figure small { top: 3%; font: .625rem/1.2 ui-monospace,monospace; }
 .article-figure b { bottom: 3%; font-size: clamp(1.125rem,2.6vw,2.5rem); line-height: 1; letter-spacing: -.05em; }
 .article-steps { position: absolute; width: 78%; height: 90%; top: 6%; right: 0; }
-#events, #careers { container: directory / inline-size; }
+#events { container: directory / inline-size; }
 .lh-list-header { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; margin-bottom: 3rem; }
 .lh-list-header > a { flex-shrink: 0; }
 .lh-directory a { display: grid; align-items: center; gap: .25rem 1.5rem; padding-block: 1rem; line-height: 1.5; }
 .lh-row-details { display: contents; }
 .lh-events a { grid-template-columns: 7rem calc((100% - 4.5rem) / 2 - 7rem) calc((100% - 4.5rem) / 4) minmax(0,1fr) auto; }
-.lh-jobs a { grid-template-columns: calc((100% - 4.5rem) / 2 + 1.5rem) calc((100% - 4.5rem) / 4) minmax(0,1fr) 1rem; }
 .lh-directory b { font-size: .9375rem; }
 .lh-directory :is(time,span) { font-size: .875rem; }
 .lh-directory time,.lh-row-details > span,.lh-directory .lh-directory-action { color: var(--secondary); }
-.lh-directory .lh-badge { background: #eeedea; color: #5f5e58; padding: .125rem .375rem; justify-self: start; font-size: .8125rem; }
+.lh-directory .lh-badge { background: var(--badge); color: var(--secondary); padding: .125rem .375rem; justify-self: start; font-size: .8125rem; }
 .lh-directory-action { position: relative; display: flex; justify-content: flex-end; align-items: center; gap: .25rem; white-space: nowrap; }
 .lh-directory-action > span { opacity: 0; transition: opacity .1s ease-out; }
-.lh-jobs .lh-directory-action > span { position: absolute; right: 100%; margin-right: .25rem; }
 .lh-directory a:is(:hover,:focus-visible) .lh-directory-action > span { opacity: 1; }
 .lh-directory a:is(:hover,:focus-visible) :is(time,.lh-directory-action),
 .lh-directory a:is(:hover,:focus-visible) .lh-row-details > span { color: var(--ink); }
@@ -91,12 +89,6 @@
 @media (40rem <= width < 64rem) {
   .lh-events a { grid-template-columns: 7rem minmax(0,1fr) 8rem 10rem 4rem; }
 }
-@media (48rem <= width < 64rem) {
-  .lh-jobs a { grid-template-columns: minmax(0,1fr) 8rem 10rem 4rem; }
-}
-@media (40rem <= width < 48rem) {
-  .lh-jobs a { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 1rem; }
-}
 @media (width < 40rem) {
   .lh-cloud-features ul, .lh-home .lh-articles { gap: 1.5rem; }
   .lh-cloud-features li,.lh-articles li { flex-basis: 18rem; }
@@ -111,7 +103,6 @@
   .lh-events time { grid-column: 1/-1; }
   .lh-row-details { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; }
   .lh-events .lh-directory-action > span { display: none; }
-  .lh-jobs .lh-directory-action { align-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lh-cloud-features li :is(small,b,span,i), .lh-directory-action :is(i,span) { transition: none; }

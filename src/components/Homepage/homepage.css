@@ -1,9 +1,21 @@
-body:has(.lh-home) { background: #fdfdfc; }
-.lh-home {
+.main-wrapper:has(.lh-home) {
   --ink: #21201c;
   --secondary: #63635e;
   --line: #e9e8e6;
   --paper: #fdfdfc;
+  --badge: #eeedea;
+  background: var(--paper);
+  color-scheme: light;
+}
+[data-theme='dark'] .main-wrapper:has(.lh-home) {
+  --ink: #f1f0ed;
+  --secondary: #b5b3ad;
+  --line: #2a2a28;
+  --paper: #111110;
+  --badge: #282825;
+  color-scheme: dark;
+}
+.lh-home {
   --gutter: 1.5rem;
   --section-gutter: var(--gutter);
   box-sizing: border-box;
@@ -11,7 +23,6 @@ body:has(.lh-home) { background: #fdfdfc; }
   margin: 0 auto;
   background: var(--paper);
   color: var(--ink);
-  color-scheme: light;
   font-family: 'Helvetica Neue', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-align: start;
@@ -33,8 +44,8 @@ html[lang=ko] .lh-home { word-break: keep-all; overflow-wrap: anywhere; }
 .lh-intro-copy { display: flex; flex-direction: column; align-items: start; gap: 2rem; max-width: 40rem; font-size: 1.0625rem; line-height: 1.5; letter-spacing: -.025em; color: var(--secondary); text-wrap: pretty; }
 .lh-intro-copy p a { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: #aaa9a4; text-underline-offset: .18em; }
 .lh-intro-copy p a:hover { text-decoration-color: currentColor; }
-.lh-home .lh-button { display: inline-flex; gap: .5rem; align-items: center; background: var(--ink); color: white; min-height: 2.5rem; padding: .5rem 1.25rem; font-size: .875rem; line-height: 1; font-weight: 500; }
-.lh-home .lh-button:hover { background: #41403c; }
+.lh-home .lh-button { display: inline-flex; gap: .5rem; align-items: center; background: var(--ink); color: var(--paper); min-height: 2.5rem; padding: .5rem 1.25rem; font-size: .875rem; line-height: 1; font-weight: 500; }
+.lh-home .lh-button:hover { background: var(--secondary); }
 .lh-home .lh-button:active { background: var(--ink); }
 .lh-chevron { display: grid; place-items: center; width: 1rem; height: 1rem; transition: translate .1s ease-out; }
 .lh-chevron::after { content: ''; width: .35rem; height: .35rem; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }

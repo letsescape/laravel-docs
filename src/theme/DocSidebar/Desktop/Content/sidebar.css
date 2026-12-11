@@ -1,6 +1,6 @@
 .theme-doc-sidebar-container div:has(> nav.menu) { width: 100%; }
 html.docs-doc-page .theme-doc-sidebar-container { margin-top: 0; border-color: #e9e8e6; }
-[data-theme='dark'] .theme-doc-sidebar-container { border-color: #222221; }
+html.docs-doc-page[data-theme='dark'] .theme-doc-sidebar-container { border-color: #222221; }
 .theme-doc-sidebar-container > div {
   top: calc(var(--site-navbar-height) + var(--doc-navigation-height));
   height: calc(100dvh - var(--site-navbar-height) - var(--doc-navigation-height));

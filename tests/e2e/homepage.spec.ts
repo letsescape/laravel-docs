@@ -5,12 +5,10 @@ import koreanArticles from '../../src/generated/ko/articles.json';
 import japaneseArticles from '../../src/generated/ja/articles.json';
 import koreanEvents from '../../src/generated/ko/events.json';
 import japaneseEvents from '../../src/generated/ja/events.json';
-import koreanJobs from '../../src/generated/ko/jobs.json';
-import japaneseJobs from '../../src/generated/ja/jobs.json';
 
 for (const {locale, prefix, hero, content} of [
-  {locale: 'ko', prefix: '', hero: 'Laravel로 애플리케이션을 만들고 더 큰 규모로 확장하세요.', content: {...koreanHomepage, articles: koreanArticles, events: koreanEvents, jobs: koreanJobs}},
-  {locale: 'ja', prefix: '/ja', hero: 'Laravelで、大きく育つアプリケーションをつくる。', content: {...japaneseHomepage, articles: japaneseArticles, events: japaneseEvents, jobs: japaneseJobs}},
+  {locale: 'ko', prefix: '', hero: 'Laravel로 애플리케이션을 만들고 더 큰 규모로 확장하세요.', content: {...koreanHomepage, articles: koreanArticles, events: koreanEvents}},
+  {locale: 'ja', prefix: '/ja', hero: 'Laravelで、大きく育つアプリケーションをつくる。', content: {...japaneseHomepage, articles: japaneseArticles, events: japaneseEvents}},
 ]) {
   test(`${locale} home links to localized products and official service pages`, async ({page}) => {
     await page.goto(`${prefix}/`);
@@ -20,6 +18,7 @@ for (const {locale, prefix, hero, content} of [
     await expect(products).toHaveCount(4);
     await expect(home.getByRole('region', {name: /Laravel 고객사|導入企業|스폰서|スポンサー/})).toHaveCount(0);
     await expect(home.locator('a[href*="/sponsor"]')).toHaveCount(0);
+    await expect(home.locator('#careers, .lh-jobs, a[href="#careers"]')).toHaveCount(0);
     for (const [index, name] of ['cloud', 'php', 'rust', 'go'].entries()) {
       const product = products.nth(index);
       await expect(product.locator('.lh-product-body')).toHaveAttribute('href', name === 'cloud' ? 'https://laravel.com/cloud' : new RegExp(`^${prefix}/${name}/?$`));
@@ -34,7 +33,6 @@ for (const {locale, prefix, hero, content} of [
     for (const [selector, entries] of [
       ['.lh-articles', articles],
       ['.lh-events', events],
-      ['.lh-jobs', content.jobs],
     ] as const) {
       const links = home.locator(selector).getByRole('link');
       await expect(links).toHaveCount(entries.length);
@@ -57,12 +55,6 @@ for (const {locale, prefix, hero, content} of [
     }
     for (const width of [390, 640, 767, 960, 1280]) {
       await page.setViewportSize({width, height: 844});
-      for (const [index, job] of content.jobs.entries()) {
-        if (!job.region) continue;
-        const region = home.locator('.lh-jobs li').nth(index).locator('.lh-job-region');
-        await expect(region).toBeVisible();
-        await expect(region).toHaveText(job.region);
-      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   });
@@ -103,7 +95,7 @@ for (const {locale, prefix, hero, content} of [
     await page.goto(`${prefix}/`);
     await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
     const nav = page.locator('.lh-section-nav');
-    await expect(nav.locator('a')).toHaveCount(5);
+    await expect(nav.locator('a')).toHaveCount(4);
     await nav.locator('a[href="#writing"]').click();
     await expect(page).toHaveURL(/#writing$/);
     await expect(nav.locator('a[href="#writing"]')).toHaveAttribute('aria-current', 'location');

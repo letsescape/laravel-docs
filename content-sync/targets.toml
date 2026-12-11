@@ -23,8 +23,3 @@ url = "https://laravel.com/feed"
 [targets."home.events"]
 kind = "events"
 url = "https://laravel.com/community"
-
-[targets."home.jobs"]
-kind = "jobs"
-url = "https://laravel.com/team"
-

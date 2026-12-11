@@ -218,28 +218,6 @@ def collect_events(http: HttpSource, url: str) -> tuple[list[dict], dict]:
     return records, {"pages": len(seen), "total": total, "termination": "next=null; total matched"}
 
 
-def job_records(raw: bytes) -> list[dict]:
-    try:
-        jobs = page_props(raw)["jobs"]
-        if not isinstance(jobs, list):
-            raise ValueError()
-        records = []
-        for row in jobs:
-            url = public_url(row["url"])
-            identifier = re.fullmatch(r"https://laravel\.workable\.com/jobs/(\d+)/?", url)
-            if not identifier:
-                raise ValueError()
-            title = text(row["title"], "title")
-            region = re.search(r"(?: - (US|EMEA|APAC)|\((US|EMEA|APAC)\))$", title)
-            if region:
-                title = text(title[:region.start()], "title")
-            records.append({"id": identifier[1], "title": title, "team": text(row["department"], "department"),
-                            "region": (region[1] or region[2]) if region else None, "url": url})
-        return unique(records)
-    except (KeyError, TypeError, ValueError):
-        raise SyncError("source_jobs", "채용 목록 구조가 올바르지 않습니다.") from None
-
-
 def collect_git(target: Target, version: str, cache: Path, deadline=None) -> Snapshot:
     deadline = min(deadline or float("inf"), time.monotonic() + 300)
     directory = cache / target.framework / version
@@ -309,10 +287,7 @@ def collect(target: Target, version: str | None, http: HttpSource, cache: Path) 
     if target.kind == "articles":
         raw, _ = http.get(target.url, accept="application/rss+xml, application/xml")
         records = rss_records(raw)
-    elif target.kind == "events":
+    else:
         records, details = collect_events(http, target.url)
         evidence.update(details)
-    else:
-        raw, _ = http.get(target.url, accept="text/html")
-        records = job_records(raw)
     return Snapshot(target.id, None, fingerprint(records), {}, records, evidence)

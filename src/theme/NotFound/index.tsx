@@ -1,9 +1,9 @@
 import React, {type ReactNode, useEffect} from 'react';
-import {translate} from '@docusaurus/Translate';
+import Translate, {translate} from '@docusaurus/Translate';
 import {useHistory} from '@docusaurus/router';
 import {PageMetadata} from '@docusaurus/theme-common';
 import Layout from '@theme/Layout';
-import NotFoundContent from '@theme/NotFound/Content';
+import Heading from '@theme/Heading';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useAllDocsData} from '@docusaurus/plugin-content-docs/client';
 import {canonicalPhpDocUrl} from '@site/src/utils/php-doc-url.mjs';
@@ -62,13 +62,6 @@ export default function NotFound(): ReactNode {
       }
       return undefined;
     }
-    if (/^\/(?:php|rust|go)\/docs(?:\/|$)/.test(localPath)) return undefined;
-
-    const timeout = window.setTimeout(() => {
-      window.location.replace(target);
-    }, 3000);
-
-    return () => window.clearTimeout(timeout);
   }, [baseUrl, target, history, i18n, docs]);
 
   return (
@@ -77,15 +70,21 @@ export default function NotFound(): ReactNode {
         <meta name="robots" content="noindex, follow" />
       </PageMetadata>
       <Layout>
-        <NotFoundContent />
-        <div className="container margin-top--md margin-bottom--lg">
-          <a href={target}>
-            {translate({
-              id: 'theme.NotFound.goHome',
-              message: 'Go to main page →',
-            })}
-          </a>
-        </div>
+        <main className="container margin-vert--xl">
+          <div className="row">
+            <div className="col col--6 col--offset-3">
+              <Heading as="h1" className="hero__title">{title}</Heading>
+              <p><Translate id="theme.NotFound.p1">We could not find what you were looking for.</Translate></p>
+              <p><Translate id="theme.NotFound.p2">Please contact the owner of the site that linked you to the original URL and let them know their link is broken.</Translate></p>
+              <a className="button button--secondary" href={target}>
+                {translate({
+                  id: 'theme.NotFound.goHome',
+                  message: 'Go to main page →',
+                })}
+              </a>
+            </div>
+          </div>
+        </main>
       </Layout>
     </>
   );

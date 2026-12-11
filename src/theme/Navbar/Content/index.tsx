@@ -47,8 +47,6 @@ export default function NavbarContent() {
   const [open, setOpen] = useState('');
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const theme = isDoc || section === 'q' ? 'auto' : framework === 'rust' ? 'dark' : 'light';
-  const activeTheme = theme === 'auto' ? colorMode : theme;
 
   function closeMobile() {
     dialog.current?.close();
@@ -120,13 +118,13 @@ export default function NavbarContent() {
   const deployButton = <a className="site-nav-deploy" href={cloud.href}>{deploy}<span className="site-nav-arrow" aria-hidden="true" /></a>;
 
   return (
-    <div className="site-nav-shell" data-palette={theme} data-scrolled={scrolled || undefined} data-document={isDoc || undefined}>
-      <Head><meta name="theme-color" content={activeTheme === 'dark' ? '#111110' : '#fdfdfc'} /></Head>
+    <div className="site-nav-shell" data-palette="auto" data-scrolled={scrolled || undefined} data-document={isDoc || undefined}>
+      <Head><meta name="theme-color" content={colorMode === 'dark' ? '#111110' : '#fdfdfc'} /></Head>
       {brand}
       <div className="site-nav-desktop">{navigation(false)}</div>
       <div className="site-nav-actions">
         {isDoc && <DocsHeaderTools />}
-        {(isDoc || section === 'q') && <NavbarColorModeToggle className="navbar-color-mode-toggle" />}
+        <NavbarColorModeToggle className="navbar-color-mode-toggle" />
         <div className="site-nav-desktop">{localeMenu(false)}{deployButton}</div>
         <button type="button" className="site-nav-mobile-toggle" aria-label={ja ? 'メニューを開く' : '메뉴 열기'} aria-haspopup="dialog"
           aria-expanded={mobile} onClick={() => { setOpen(''); dialog.current?.showModal(); setMobile(true); }}>
@@ -140,7 +138,7 @@ export default function NavbarContent() {
         <div className="site-mobile-bar">{brand}<button type="button" aria-label={ja ? 'メニューを閉じる' : '메뉴 닫기'} onClick={closeMobile}><span aria-hidden="true" className="site-nav-bars" /></button></div>
         <div className="site-mobile-links">{navigation(true)}{localeMenu(true)}</div>
         <div className="site-mobile-bottom">
-          {mobile && isDoc && <NavbarColorModeToggle className="site-mobile-theme" />}
+          {mobile && <NavbarColorModeToggle className="site-mobile-theme" />}
           {deployButton}
         </div>
       </dialog>

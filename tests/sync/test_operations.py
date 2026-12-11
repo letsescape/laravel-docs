@@ -57,13 +57,13 @@ class ApplyTests(unittest.TestCase):
 
     def prepare(self):
         from content_sync.publication import pipeline_hash
-        target = Target('home.jobs', 'jobs')
+        target = Target('home.articles', 'articles')
         self.report.write_bytes(json_bytes({
             'schema': 1, 'mode': 'run', 'exit_code': 0, 'base_commit': self.git('rev-parse', 'HEAD'),
             'pipeline_hash': pipeline_hash(self.checkout),
             'units': [{'target': target.id, 'version': None, 'status': 'ready'}],
             'candidates': [candidate(Reader(self.checkout), target, None,
-                                    {'src/generated/ko/jobs.json': b'[]\n', 'src/generated/ja/jobs.json': b'[]\n'})],
+                                    {'src/generated/ko/articles.json': b'[]\n', 'src/generated/ja/articles.json': b'[]\n'})],
         }))
 
     def apply(self, *extra):
@@ -78,10 +78,10 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(self.apply(), 2)
         self.assertFalse((self.checkout / 'src').exists())
         self.assertEqual(self.apply('--revalidate-base'), 0)
-        self.assertEqual((self.checkout / 'src/generated/ja/jobs.json').read_bytes(), b'[]\n')
+        self.assertEqual((self.checkout / 'src/generated/ja/articles.json').read_bytes(), b'[]\n')
 
     def test_changed_input_or_pipeline_rejects_every_candidate(self):
-        for changed in ('src/generated/ja/jobs.json', 'content-sync/content_sync/runner.py', 'content-sync/prompts/ko.md', 'content-sync/prompts/ja.md'):
+        for changed in ('src/generated/ja/articles.json', 'content-sync/content_sync/runner.py', 'content-sync/prompts/ko.md', 'content-sync/prompts/ja.md'):
             with self.subTest(changed=changed):
                 self.prepare()
                 path = self.checkout / changed
@@ -89,10 +89,10 @@ class ApplyTests(unittest.TestCase):
                 path.write_text('changed')
                 self.commit()
                 self.assertEqual(self.apply('--revalidate-base'), 2)
-                self.assertFalse((self.checkout / 'src/generated/ko/jobs.json').exists())
+                self.assertFalse((self.checkout / 'src/generated/ko/articles.json').exists())
 
     def test_ignored_candidate_path_fails_before_writing_any_file(self):
-        (self.checkout / '.gitignore').write_text('src/generated/ja/jobs.json\n')
+        (self.checkout / '.gitignore').write_text('src/generated/ja/articles.json\n')
         self.commit()
         self.prepare()
         self.assertEqual(self.apply(), 2)
@@ -297,7 +297,7 @@ git() { :; }
 
     def test_group_and_checkpoint_rejections(self):
         base = {'MODE': 'sync', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
-        for values in ({'MODE': 'unknown'}, {'GROUP': 'metrics'}, {'TARGET': 'home.jobs'}, {'CHECKPOINT_RUN': '123'},
+        for values in ({'MODE': 'unknown'}, {'GROUP': 'metrics'}, {'TARGET': 'home.articles'}, {'CHECKPOINT_RUN': '123'},
                        {'GROUP': 'home', 'VERSION': 'main'}):
             result = self.shell('sync-content.yml', 'Validate group and checkpoint selection', {**base, **values})
             self.assertNotEqual(result.returncode, 0)

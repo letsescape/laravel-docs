@@ -42,14 +42,18 @@ test.describe('Docs rendering', () => {
     {locale: 'ko', prefix: '', title: '페이지를 찾을 수 없습니다.', homeLabel: '메인 페이지로 이동 →'},
     {locale: 'ja', prefix: '/ja', title: 'ページが見つかりません', homeLabel: 'メインページへ移動 →'},
   ]) {
-    test(`${locale} missing page keeps its locale and returns to its homepage`, async ({page}) => {
+    test(`${locale} missing page stays readable until the home link is activated`, async ({page}) => {
       const path = `${prefix}/verification-missing-page/?check=1#section`;
       const response = await page.goto(path);
       expect(response?.status()).toBe(404);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', {level: 1})).toHaveText(title);
-      await expect(page.getByRole('link', {name: homeLabel})).toHaveAttribute('href', `${prefix}/`);
+      const homeLink = page.getByRole('main').getByRole('link', {name: homeLabel});
+      await expect(homeLink).toHaveAttribute('href', `${prefix}/`);
+      await page.waitForTimeout(3500);
       await expect(page).toHaveURL((url) => `${url.pathname}${url.search}${url.hash}` === path);
+      await homeLink.focus();
+      await page.keyboard.press('Enter');
       await page.waitForURL((url) => url.pathname === `${prefix}/`);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
     });
@@ -88,6 +92,8 @@ test.describe('Docs rendering', () => {
     ]) {
       await page.goto(path);
       const origin = new URL(page.url()).origin;
+      await expect(page.getByRole('main')).toBeVisible();
+      await page.getByRole('main').getByRole('link').click();
       await page.waitForURL((url) => url.pathname === target);
       expect(new URL(page.url()).origin).toBe(origin);
     }
