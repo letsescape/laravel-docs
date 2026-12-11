@@ -21,7 +21,7 @@ function CodeWindow({example, children}: {example: Example; children?: React.Rea
     <div className="fw-example-head">
       <span className="fw-traffic" aria-hidden="true">● ● ●</span>{children ?? <span>{example.file}</span>}
     </div>
-    <pre aria-label={example.file} tabIndex={0}><code key={example.file}>{lines.map((line, i) => {
+    <pre role="group" aria-label={example.file} tabIndex={0}><code key={example.file}>{lines.map((line, i) => {
       const duration = Math.max(25, line.length * 8);
       const style = {'--type-delay': delay + 'ms', '--type-duration': duration + 'ms', '--type-steps': Math.max(1, line.length)} as CSSProperties;
       if (i >= start) delay += duration;
