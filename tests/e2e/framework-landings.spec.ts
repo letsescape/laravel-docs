@@ -120,7 +120,7 @@ for (const [locale, prefix, label] of [
   test(`${locale} framework section navigation follows scrolling and FAQ opens one answer`, async ({page}) => {
     await page.setViewportSize({width: 960, height: 900});
     await page.goto(prefix + '/inertia/');
-    await expect(page).toHaveTitle(locale === 'ko' ? /이너시아.*싱글 페이지 앱/ : 'Inertia | Laravel');
+    await expect(page).toHaveTitle(locale === 'ko' ? /이너시아.*싱글 페이지 앱/ : 'イナーシャ | ララベル');
     const nav = page.getByRole('navigation', {name: label, includeHidden: true});
     await expect(page.locator('.fw-nav-column')).toBeHidden();
 

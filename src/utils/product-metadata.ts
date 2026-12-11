@@ -9,8 +9,20 @@ const koreanNames: Record<string, string> = {
   'Agent Kit': '에이전트 키트',
 };
 
+const japaneseNames: Record<string, string> = {
+  Laravel: 'ララベル',
+  Rust: 'ラスト',
+  Go: 'ゴー',
+  Inertia: 'イナーシャ',
+  Cloud: 'クラウド',
+  Boost: 'ブースト',
+  Converse: 'コンバース',
+  'Agent Kit': 'エージェントキット',
+};
+
 export function localizeProductMetadata(text: string, locale: string): string {
-  return locale === 'ko'
-    ? text.replace(/\b(?:Laravel|Rust|Go|Inertia|Cloud|Boost|Converse|Agent Kit)\b/g, name => koreanNames[name])
+  const names = locale === 'ko' ? koreanNames : locale === 'ja' ? japaneseNames : undefined;
+  return names
+    ? text.replace(/\b(?:Laravel|Rust|Go|Inertia|Cloud|Boost|Converse|Agent Kit)\b/g, name => names[name])
     : text;
 }

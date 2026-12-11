@@ -165,8 +165,8 @@ for (const {locale, prefix, label} of locales) {
           const ogTitle = value('head meta[property="og:title"]');
           const query = route === `${prefix}/q/`;
           const landing = !version && !query;
-          const brand = landing && locale === 'ko' ? '라라벨' : 'Laravel';
-          if (landing && locale === 'ko') {
+          const brand = landing ? (locale === 'ko' ? '라라벨' : 'ララベル') : 'Laravel';
+          if (landing) {
             const metadataText = $('head title, head script[type="application/ld+json"]').text() +
               $('head meta[name="description"], head meta[name="DC.title"], head meta[property^="og:"], head meta[name^="twitter:"]').toArray()
                 .filter(node => !/url|image$/.test($(node).attr('name') ?? $(node).attr('property') ?? ''))

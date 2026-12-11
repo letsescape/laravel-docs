@@ -7,7 +7,7 @@ const host = 'https://laravel.chanhyung.kim';
 
 for (const {locale, prefix, siteName, language} of [
   {locale: 'ko', prefix: '', siteName: '라라벨 한국어 문서', language: '한국어 문서'},
-  {locale: 'ja', prefix: '/ja', siteName: 'Laravel 日本語ドキュメント', language: '日本語ドキュメント'},
+  {locale: 'ja', prefix: '/ja', siteName: 'ララベル 日本語ドキュメント', language: '日本語ドキュメント'},
 ]) {
   test(`${locale} home uses localized site metadata`, async ({page}) => {
     await page.goto(`${prefix}/`);
