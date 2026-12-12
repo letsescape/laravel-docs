@@ -5,21 +5,21 @@ import styles from './styles.module.css';
 export default function CopyMarkdown({href}: {href: string}) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
   const japanese = currentLocale === 'ja';
-  const [copied, setCopied] = useState(false);
-  const mounted = useRef(false);
-  useEffect(() => {
-    mounted.current = true;
-    return () => { mounted.current = false; };
+  const [copied, setCopied] = useState(0);
+  const request = useRef(0);
+  useEffect(() => () => {
+    request.current += 1;
   }, []);
   useEffect(() => {
     if (!copied) return;
-    const timeout = window.setTimeout(() => setCopied(false), 2000);
+    const timeout = window.setTimeout(() => setCopied(0), 2000);
     return () => window.clearTimeout(timeout);
   }, [copied]);
 
   async function copy(event: MouseEvent<HTMLAnchorElement>) {
     if (!navigator.clipboard || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    const current = ++request.current;
     try {
       const contents = fetch(href).then(async (response) => {
         if (!response.ok) throw new Error('Markdown unavailable');
@@ -30,11 +30,13 @@ export default function CopyMarkdown({href}: {href: string}) {
           'text/plain': contents.then((text) => new Blob([text], {type: 'text/plain'})),
         })]);
       } else {
-        await navigator.clipboard.writeText(await contents);
+        const text = await contents;
+        if (current !== request.current) return;
+        await navigator.clipboard.writeText(text);
       }
-      if (mounted.current) setCopied(true);
+      if (current === request.current) setCopied(current);
     } catch {
-      if (mounted.current) window.location.assign(href);
+      if (current === request.current) window.location.assign(href);
     }
   }
 
