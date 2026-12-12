@@ -10,7 +10,7 @@
   --doc-control-ink: #eeeeec;
   --doc-control-muted: #b5b3ad;
 }
-:global(html.docs-doc-page) { --doc-sidebar-width: 15rem; --doc-navigation-height: 2.75rem; }
+:global(html:has(.theme-doc-markdown)) { --doc-sidebar-width: 15rem; --doc-navigation-height: 2.75rem; }
 .navigation {
   position: sticky;
   top: var(--site-navbar-height);
@@ -63,14 +63,14 @@
 .headerTools :global(.DocSearch-Button-Placeholder), .headerTools :global(.DocSearch-Button-Keys) { display: none; }
 .menuToggle, .panel { display: none; }
 @media (min-width: 1280px) {
-  :global(html.docs-doc-page) { --doc-sidebar-width: 16.5rem; }
+  :global(html:has(.theme-doc-markdown)) { --doc-sidebar-width: 16.5rem; }
 }
 @media (min-width: 1536px) {
-  :global(html.docs-doc-page) { --doc-sidebar-width: 18rem; }
+  :global(html:has(.theme-doc-markdown)) { --doc-sidebar-width: 18rem; }
 }
 @media (max-width: 1023px) {
-  :global(html.docs-doc-page .theme-doc-sidebar-container) { display: none; }
-  :global(html.docs-doc-page main) { max-width: 100%; }
+  :global(html:has(.theme-doc-markdown) .theme-doc-sidebar-container) { display: none; }
+  :global(html:has(.theme-doc-markdown) main) { max-width: 100%; }
   .navigation { gap: 8px; padding-inline: 16px; }
   .separator { display: none; }
   .version { margin-left: auto; }

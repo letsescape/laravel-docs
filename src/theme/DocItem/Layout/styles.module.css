@@ -157,7 +157,7 @@
   :global(html.docs-doc-page[data-theme='dark']) { --ifm-background-color: #111110; }
   .layout :global(.pagination-nav) { --ifm-link-color: var(--docs-accent-text); }
   :global(.docs-doc-page .main-wrapper) { background-color: var(--ifm-background-color); }
-  :global(html.docs-doc-page main > .container) { max-width: none; padding-inline: 0; padding-top: 0 !important; }
+  :global(html:has(.theme-doc-markdown) main > .container) { max-width: none; padding-inline: 0; padding-top: 0 !important; }
   .main:has(:global(.theme-doc-markdown) > nav) :global(.theme-doc-toc-mobile) { display: none; }
 }
 @media (max-width: 1023px) {

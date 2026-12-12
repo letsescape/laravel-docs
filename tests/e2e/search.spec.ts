@@ -16,7 +16,7 @@ function routing(framework: string, version: string) {
 const versionSelect = 'select[name="version"]';
 const frameworkSelect = 'select[name="framework"]';
 
-async function mockSearch(page: Page, totalPages = 1) {
+async function mockSearch(page: Page, totalPages = 1, hash = '') {
   const filters: string[] = [];
   await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async (route) => {
     const {requests} = route.request().postDataJSON();
@@ -33,7 +33,7 @@ async function mockSearch(page: Page, totalPages = 1) {
       return {
         hits: Array.from({length: totalPages > 1 ? 15 : 1}, (_, index) => ({
           objectID: `${prefix}-${version}-routing-${params.page ?? 0}-${index}`,
-          url: `https://laravel.chanhyung.kim${prefix}${routing(framework, version)}`,
+          url: `https://laravel.chanhyung.kim${prefix}${routing(framework, version)}${hash}`,
           type: 'lvl1',
           hierarchy,
           content: null,
@@ -54,6 +54,19 @@ async function mockSearch(page: Page, totalPages = 1) {
 }
 
 for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefix: '/ja'}]) {
+  test(`${locale} search results land below the document navigation`, async ({page}) => {
+    await mockSearch(page, 1, '#redirect-routes');
+    for (const width of [390, 1280, 1440]) {
+      await page.setViewportSize({width, height: 900});
+      await page.goto(`${prefix}/q/?q=routing`);
+      await page.locator('main article a').click();
+      await expect(page).toHaveURL(`${prefix}/php/docs/routing/#redirect-routes`);
+      await expect(page.locator('html')).toHaveClass(/\bdocs-doc-page\b/);
+      await expect.poll(() => page.locator('#redirect-routes').evaluate(heading =>
+        Math.round(heading.getBoundingClientRect().top))).toBe(width === 390 ? 116 : 132);
+    }
+  });
+
   test(`${locale} full search reports an error and retries the same query`, async ({page}) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
