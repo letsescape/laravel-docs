@@ -156,6 +156,18 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(fixed, result)
                     self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
 
+    def test_inline_signature_allows_reordering_but_preserves_protected_values(self):
+        source = 'Use **only** `run` with [guide](guide.md), ![icon](icon.png) and <kbd>A</kbd>.'
+        reordered = '<kbd>A</kbd> ![아이콘](icon.png) [안내](guide.md) `run` **만** 사용합니다.'
+        self.assertEqual(signature(source), signature(reordered))
+        plain = reordered.replace('**', '')
+        self.assertNotEqual(signature(source), signature(plain))
+        expected = signature(source, check_emphasis=False)
+        self.assertEqual(expected, signature(plain, check_emphasis=False))
+        for value in ('run', 'guide.md', 'icon.png', 'kbd'):
+            with self.subTest(value=value):
+                self.assertNotEqual(expected, signature(plain.replace(value, 'other'), check_emphasis=False))
+
     def test_legacy_emphasis_differences_do_not_invalidate_existing_units(self):
         source = 'Use *only* here.\n'
         output = '<!-- Use *only* here. -->\n여기에서만 사용합니다.\n'

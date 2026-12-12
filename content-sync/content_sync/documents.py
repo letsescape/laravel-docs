@@ -243,6 +243,18 @@ class HtmlShape(HTMLParser):
             self.parts.append(["charref", name])
 
 
+def protected_inline_parts(children, *, check_emphasis: bool) -> list:
+    protected = []
+    for child in children:
+        if child.type in {"code_inline", "html_inline"}:
+            protected.append([child.type, child.content])
+        elif check_emphasis and child.type in {"strong_open", "em_open"}:
+            protected.append([child.type])
+        elif child.type in {"link_open", "image"}:
+            protected.append([child.type, child.attrs])
+    return protected
+
+
 def signature(source: str, *, check_emphasis: bool = True) -> list:
     signature, protected = [], []
     source = FRONTMATTER.sub("", source)
@@ -259,13 +271,8 @@ def signature(source: str, *, check_emphasis: bool = True) -> list:
             signature.append([kind, token.tag, token.nesting])
             if kind == "heading_open":
                 signature.append(["heading_text", parsed[index + 1].content])
-        for child in token.children or []:
-            if child.type in {"code_inline", "html_inline"}:
-                protected.append([child.type, child.content])
-            elif check_emphasis and child.type in {"strong_open", "em_open"}:
-                protected.append([child.type])
-            elif child.type in {"link_open", "image"}:
-                protected.append([child.type, child.attrs])
+        if token.children:
+            protected.extend(protected_inline_parts(token.children, check_emphasis=check_emphasis))
     return signature + sorted(protected, key=lambda value: json.dumps(value, sort_keys=True))
 
 
