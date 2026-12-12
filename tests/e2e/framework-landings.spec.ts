@@ -24,6 +24,23 @@ for (const [locale, prefix, label] of [
     }
   });
 
+  test(`${locale} command copy buttons are disabled before hydration`, async ({page}) => {
+    await page.route('**/assets/js/main.*.js', route => route.abort());
+    for (const route of ['/php/', '/starter-kits/', '/php/ai/boost/']) {
+      await page.goto(prefix + route);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'false');
+      await expect(page.locator('main button[aria-label*="명령 복사"], main button[aria-label*="コマンドをコピー"]')).toBeDisabled();
+    }
+  });
+
+  test(`${locale} starter kit layouts are disabled before hydration`, async ({page}) => {
+    await page.route('**/assets/js/main.*.js', route => route.abort());
+    await page.goto(prefix + '/starter-kits/');
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'false');
+    await expect(page.locator('.sk-layout-options button:disabled')).toHaveCount(5);
+    await expect(page.locator('.sk-layout-preview img')).toBeVisible();
+  });
+
   test(`${locale} narrow starter kit code can be scrolled from the keyboard`, async ({page}) => {
     await page.setViewportSize({width: 320, height: 844});
     await page.goto(prefix + '/starter-kits/');
