@@ -172,8 +172,17 @@ export const assertSafeHtmlElement = (node, filePath = '<Markdown>') => {
 export default function safeHtmlPlugin() {
   return (tree, file) => {
     const filePath = String(file.path || '<Markdown>');
+    const listIds = new Set();
     visit(tree, 'element', (node) => {
       assertSafeHtmlElement(node, filePath);
+      const id = node.properties?.id;
+      if (node.tagName !== 'div' || (id !== 'collection-method-list' && id !== 'software-list')) return;
+      // 같은 목록이 반복되면 첫 앵커만 남기고 나머지는 클래스로 표시한다.
+      if (listIds.has(id)) {
+        (node.properties.className ??= []).push(id);
+        delete node.properties.id;
+      }
+      listIds.add(id);
     });
   };
 }

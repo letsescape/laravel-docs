@@ -31,6 +31,17 @@ test('allows the repository raw HTML subset and ordinary Markdown output', async
   );
 });
 
+test('keeps the first list anchor and styles repeated lists without duplicate IDs', async () => {
+  for (const id of ['collection-method-list', 'software-list']) {
+    const tree = await parse(
+      `<div id="${id}" markdown="1">One</div>\n\n<div id="${id}" class="other" markdown="1">Two</div>`,
+    );
+    assert.equal(tree.children[0].properties.id, id);
+    assert.equal(tree.children.at(-1).properties.id, undefined);
+    assert.deepEqual(tree.children.at(-1).properties.className, ['other', id]);
+  }
+});
+
 test('rejects active and embedding elements after HTML parsing', async () => {
   for (const markdown of [
     '<script src="https://example.com/payload.js"></script>',

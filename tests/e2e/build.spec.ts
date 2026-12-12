@@ -198,6 +198,8 @@ for (const {locale, prefix, label} of locales) {
             expect(value('head meta[name="docsearch:docusaurus_tag"]')).toBe(
               `docs-${framework === 'php' ? 'default' : framework}-${version}`);
             const source = sourceRoutes!.get(route)!;
+            const ids = $('article [id]').toArray().map(node => $(node).attr('id'));
+            expect(new Set(ids).size, route).toBe(ids.length);
             const markdown = readFileSync(join(buildDir, prefix, framework, 'docs', version, source.id + '.md'), 'utf8');
             expect(markdown.trim(), route).not.toBe('');
             expect(markdown, route).not.toMatch(/^---\r?\n/);
