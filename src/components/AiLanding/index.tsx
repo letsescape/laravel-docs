@@ -1,6 +1,7 @@
 import React, {useEffect, useState, type CSSProperties, type ReactNode} from 'react';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
 import {landingDescriptions} from '@site/src/utils/product-metadata';
@@ -13,11 +14,12 @@ import styles from './styles.module.css';
 
 function CopyCommand({command, ja}: {command: string; ja: boolean}) {
   const {status, copy} = useCopyCommand(command);
+  const isBrowser = useIsBrowser();
 
   return (
     <div className={styles.command} style={{'--characters': command.length} as CSSProperties}>
       <span aria-hidden="true">$</span><code tabIndex={0} role="group" aria-label={ja ? 'インストールコマンド' : '설치 명령'}><span role="code">{command}</span></code>
-      <button type="button" onClick={copy} aria-label={ja ? 'インストールコマンドをコピー' : '설치 명령 복사'}>
+      <button type="button" disabled={!isBrowser} onClick={copy} aria-label={ja ? 'インストールコマンドをコピー' : '설치 명령 복사'}>
         <span className={styles.copyIcon} aria-hidden="true">
           {status === 'done' ? '✓' : status === 'failed' ? (ja ? 'コピー失敗' : '복사 실패') : '⧉'}
         </span>

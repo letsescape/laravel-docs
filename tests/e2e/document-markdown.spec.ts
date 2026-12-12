@@ -2,6 +2,26 @@ import {expect, test} from '@playwright/test';
 import {latestDocsVersion} from './utils/docs-version';
 
 for (const [locale, label] of [['', 'Markdown 복사'], ['/ja', 'Markdown をコピー']]) {
+  test(`Markdown copy is unavailable before hydration at ${locale || '/'}`, async ({page}) => {
+    await page.route('**/assets/js/main.*.js', route => route.abort());
+    await page.goto(`${locale}/php/docs/validation/`);
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'false');
+    await expect(page.getByRole('link', {name: /Markdown/})).toHaveCount(0);
+  });
+
+  test(`Markdown stays accessible without JavaScript at ${locale || '/'}`, async ({browser, baseURL}) => {
+    const page = await browser.newPage({baseURL, javaScriptEnabled: false});
+    try {
+      await page.goto(`${locale}/php/docs/validation/`);
+      const link = page.getByRole('link', {name: locale ? 'Markdown を開く' : 'Markdown 열기'});
+      await expect(link).toBeVisible();
+      await link.click();
+      await expect(page).toHaveURL(`${locale}/php/docs/${latestDocsVersion}/validation.md`);
+    } finally {
+      await page.close();
+    }
+  });
+
   for (const [framework, id, file] of [
     ['rust', 'license', 'LICENSE.md'], ['rust', 'upgrade', 'docs/upgrade.md'],
     ['go', 'license', 'LICENSE.md'], ['go', 'upgrade', 'docs/upgrade.md'],

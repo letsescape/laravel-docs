@@ -25,6 +25,7 @@
 .sk-layout-options { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 32px 16px; }
 .sk-layout-options button { padding: 9px 16px; border: 1px solid var(--fw-line); background: transparent; color: var(--fw-muted); font: inherit; cursor: pointer; }
 .sk-layout-options button[aria-pressed=true] { color: var(--fw-bg); background: var(--fw-text); }
+.sk-layout-options button:disabled { cursor: default; opacity: .6; }
 .sk-layout-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px; border: 1px solid var(--fw-line); border-radius: 16px; background: var(--fw-line); }
 .sk-layout-preview > div { overflow: hidden; border-radius: 10px; background: var(--fw-panel); }
 .sk-layout-preview > div > p { padding: 16px; border-bottom: 1px solid var(--fw-line); font-size: 14px; }

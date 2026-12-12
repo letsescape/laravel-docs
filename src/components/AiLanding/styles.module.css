@@ -47,6 +47,7 @@
 .command code span { display: block; white-space: pre; width: max-content; overflow: hidden; box-sizing: content-box; border-inline-end: .45rem solid #df4425; }
 .command button { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; background: transparent; border: 0; color: var(--ai-muted); cursor: pointer; }
 .command button:hover { background: var(--ai-hover); color: var(--ai-ink); }
+.command button:disabled { visibility: hidden; }
 .command > span:first-child, .kicker { color: var(--ai-accent); }
 .copyIcon { font-size: 1rem; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

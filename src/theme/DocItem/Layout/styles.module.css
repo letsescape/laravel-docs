@@ -90,6 +90,9 @@
 }
 .copy svg { color: var(--docs-muted-text); }
 .copy:hover, .copy:focus-visible, .copy:hover svg { color: var(--rail-ink); text-decoration: none; }
+@media (scripting: enabled) {
+  :global(html[data-has-hydrated='false']) .copy { visibility: hidden; }
+}
 
 .compactCopy { display: none; }
 
