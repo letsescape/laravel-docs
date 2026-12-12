@@ -11,14 +11,65 @@ import replacePlaceholders from '../remark/replace-placeholders.ts';
 
 test('public Markdown repairs external references and explains unavailable sources in its locale', () => {
   const source = '[API](https://phpunit.readthedocs.io/en/9.5/annotations.html#group)\n\n' +
+    '<https://phpunit.readthedocs.io/en/9.5/annotations.html#group>\n\n' +
     '[Jared Lewis](https://github.com/jrd-lewis)\n\n' +
     '`[Jared Lewis](https://github.com/jrd-lewis)`';
   for (const locale of ['ko', 'ja']) {
     const result = publicMarkdown(source, {framework: 'php', version: '9.x', latestPhp: '13.x', locale, baseUrl: '/'}).text;
     assert.ok(result.includes('[API](https://docs.phpunit.de/en/9.6/annotations.html#group)'));
+    assert.ok(result.includes('[https://phpunit.readthedocs.io/en/9.5/annotations.html#group](<https://docs.phpunit.de/en/9.6/annotations.html#group>)'));
     assert.ok(result.includes(locale === 'ja' ? 'Jared Lewis（原文のリンクは現在利用できません）' : 'Jared Lewis (원문 링크를 현재 이용할 수 없습니다)'));
     assert.ok(result.endsWith('`[Jared Lewis](https://github.com/jrd-lewis)`'));
   }
+});
+
+test('public Markdown retires reference links using their first definition and preserves literal samples', () => {
+  const source = [
+    '[`assertSimilarJson`][API] and [assertSimilarJson][api]', '`[sample][api]`',
+    '[api]: #assert-similar-json', '[api]: https://example.test/other',
+  ].join('\n\n');
+  const {text} = publicMarkdown(source, {framework: 'php', version: '8.x', latestPhp: '13.x', baseUrl: '/'});
+  assert.ok(text.startsWith('`assertSimilarJson` and `assertSimilarJson`\n\n`[sample][api]`'));
+  assert.doesNotMatch(text, /#assert-similar-json/);
+  const {text: removed} = publicMarkdown('[Person][]\n\n[person]: https://github.com/jrd-lewis',
+    {framework: 'php', version: '9.x', locale: 'ja', baseUrl: '/ja/'});
+  assert.equal(removed.trim(), 'Person（原文のリンクは現在利用できません）');
+});
+
+test('only the first image definition triggers asset publishing', () => {
+  const source = '![Logo][assets]\n\n[assets]: images/first.png\n[ASSETS]: images/missing.png';
+  const files = [];
+  const {text} = publicMarkdown(source, {
+    framework: 'go', version: '0.x', baseUrl: '/',
+    imageUrl: file => { files.push(file); return '/go/docs/0.x/' + file; },
+  });
+  assert.deepEqual(files, ['images/first.png']);
+  assert.equal(text, source.replace('images/first.png', '/go/docs/0.x/images/first.png'));
+});
+
+test('retiring a formatted API reference keeps the name without Markdown emphasis inside code', () => {
+  const {text} = publicMarkdown('[**assertSimilarJson**][api]\n\n[api]: #assert-similar-json',
+    {framework: 'php', version: '8.x', baseUrl: '/'});
+  assert.equal(text.trim(), '`assertSimilarJson`');
+});
+
+test('exports native framework routes and referenced images in the selected locale with URL suffixes intact', () => {
+  const source = [
+    '[Go](/go/docs/routing/#parameters)', '[Rust](/rust/docs/main/mail/?a=1&amp;b=2#sample)',
+    '![Inline](images/sample.png?v=1#foo)', '![Referenced][logo]', '[logo]: <./images/logo.webp> "Logo"',
+  ].join('\n\n');
+  const images = [];
+  const {text, bundleText} = publicMarkdown(source, {
+    framework: 'go', version: '0.x', latestPhp: '13.x', baseUrl: '/ja/',
+    pageUrl: 'https://docs.example/ja/go/docs/mail/',
+    imageUrl: file => { images.push(file); return '/ja/go/docs/0.x/' + file.replace(/^\.\//, ''); },
+  });
+  assert.deepEqual(images, ['images/sample.png', './images/logo.webp']);
+  assert.equal(text, [
+    '[Go](/ja/go/docs/routing/#parameters)', '[Rust](/ja/rust/docs/main/mail/?a=1&amp;b=2#sample)',
+    '![Inline](/ja/go/docs/0.x/images/sample.png?v=1#foo)', '![Referenced][logo]', '[logo]: </ja/go/docs/0.x/images/logo.webp> "Logo"',
+  ].join('\n\n'));
+  assert.equal(bundleText, text);
 });
 
 test('LLM files index every published version and bundle only the current version of each framework', () => {

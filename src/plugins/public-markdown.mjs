@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {readFile} from 'node:fs/promises';
 import {unified} from 'unified';
 import remarkParse from 'remark-parse';
+import {toString} from 'mdast-util-to-string';
 import {visit} from 'unist-util-visit';
 import {parseDocumentFrontMatter} from '../utils/document-front-matter.mjs';
 import {documentResources} from '../utils/document-resources.mjs';
@@ -19,8 +20,12 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
   const changes = [];
   const tree = parser.parse(content);
   const listParagraphs = new Set();
-  visit(tree, 'paragraph', (node, _index, parent) => {
-    if (parent?.type === 'listItem') listParagraphs.add(node);
+  const definitions = new Map();
+  const imageReferences = new Set();
+  visit(tree, ['paragraph', 'definition', 'imageReference'], (node, _index, parent) => {
+    if (node.type === 'paragraph' && parent?.type === 'listItem') listParagraphs.add(node);
+    if (node.type === 'definition' && !definitions.has(node.identifier)) definitions.set(node.identifier, node);
+    if (node.type === 'imageReference') imageReferences.add(node.identifier);
   });
   visit(tree, (node, _index, parent) => {
     const start = node.position?.start.offset;
@@ -41,25 +46,42 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
       changes.push({start, end, value: replaceDocumentVersion(raw, version)});
       return;
     }
-    if (!['link', 'image', 'definition'].includes(node.type)) return;
+    if (!['link', 'linkReference', 'image', 'definition'].includes(node.type)) return;
 
-    const resolution = resolveDocumentLink(node.url, {framework, version, latestPhpVersion: latestPhp, siteDir});
+    if (node.type === 'definition' && definitions.get(node.identifier) !== node) return;
+    const target = node.type === 'linkReference' ? definitions.get(node.identifier)?.url : node.url;
+    if (!target) return;
+    const isImage = node.type === 'image' || (node.type === 'definition' && imageReferences.has(node.identifier));
+    const resolution = resolveDocumentLink(target, {framework, version, latestPhpVersion: latestPhp, siteDir});
     if (resolution.target === null) {
-      if (node.type !== 'link') return;
+      if (isImage) return;
+      if (node.type === 'definition') {
+        if (resolution.retireMode !== 'standalone-list-label') changes.push({start, end, value: ''});
+        return;
+      }
       if (resolution.retireMode === 'standalone-list-label' &&
           (parent?.type !== 'paragraph' || parent.children.length !== 1 || !listParagraphs.has(parent))) return;
-      const label = raw.slice(1, raw.lastIndexOf(']('));
-      const value = resolution.retireMode === 'bare-inline-code' ? `\`${label}\``
+      const label = content.slice(start + 1, node.children.at(-1)?.position?.end.offset ?? start + 1);
+      const code = node.children.length === 1 && node.children[0].type === 'inlineCode';
+      const value = resolution.retireMode === 'bare-inline-code' && !code ? `\`${toString(node)}\``
         : label + (resolution.retireMode === 'unavailable-link' ? unavailableLinkNotice(locale) : '');
       changes.push({start, end, value});
       return;
     }
+    if (node.type === 'linkReference') return;
     let url = resolution.target;
-    if (url.startsWith('/php/docs/') || (url !== node.url && url.startsWith('/'))) url = baseUrl + url.slice(1);
+    if (/^\/(?:php|go|rust)\/docs(?:[/?#]|$)/.test(url) || (url !== node.url && url.startsWith('/'))) url = baseUrl + url.slice(1);
     else if (/^[^:/?#][^:?#]*\.md(?:[?#]|$)/i.test(url)) url = linkToDocument(url);
-    else if (node.type === 'image') url = imageUrl(url);
-    const pageFragment = pageUrl && node.type !== 'image' && url.startsWith('#');
+    else if (isImage) {
+      const filename = url.split(/[?#]/, 1)[0];
+      url = imageUrl(filename) + url.slice(filename.length);
+    }
+    const pageFragment = pageUrl && !isImage && url.startsWith('#');
     if (url === node.url && !pageFragment) return;
+    if (node.type === 'link' && raw.startsWith('<')) {
+      changes.push({start, end, value: `[${raw.slice(1, -1)}](<${url}>)`});
+      return;
+    }
 
     // Markdown destinations follow the label, and may be wrapped in angle brackets.
     const labelEnd = node.children?.at(-1)?.position?.end.offset ?? start;
@@ -70,6 +92,13 @@ export function publicMarkdown(content, {framework, version, latestPhp, baseUrl,
       changes.push({start: index, end: index, value: '', bundleValue: pageUrl});
     } else if (content.startsWith(node.url, index)) {
       changes.push({start: index, end: index + node.url.length, value: url, bundleValue: pageFragment ? pageUrl + url : url});
+    } else {
+      // Keep the raw query when Markdown decoded entities such as &amp; in the URL.
+      const pathname = node.url.split(/[?#]/, 1)[0];
+      const suffix = node.url.slice(pathname.length);
+      if (pathname && suffix && url.endsWith(suffix) && content.startsWith(pathname, index)) {
+        changes.push({start: index, end: index + pathname.length, value: url.slice(0, -suffix.length)});
+      }
     }
   });
   changes.sort((a, b) => a.start - b.start);
