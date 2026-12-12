@@ -1,10 +1,12 @@
 import React, {useEffect, useRef, useState, type MouseEvent} from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import styles from './styles.module.css';
 
 export default function CopyMarkdown({href}: {href: string}) {
   const {i18n: {currentLocale}} = useDocusaurusContext();
   const japanese = currentLocale === 'ja';
+  const isBrowser = useIsBrowser();
   const [copied, setCopied] = useState(0);
   const request = useRef(0);
   useEffect(() => () => {
@@ -16,8 +18,12 @@ export default function CopyMarkdown({href}: {href: string}) {
     return () => window.clearTimeout(timeout);
   }, [copied]);
 
+  if (!isBrowser || !navigator.clipboard) {
+    return <a href={href} className={styles.copy}>{japanese ? 'Markdown を開く' : 'Markdown 열기'}</a>;
+  }
+
   async function copy(event: MouseEvent<HTMLAnchorElement>) {
-    if (!navigator.clipboard || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const current = ++request.current;
     try {
