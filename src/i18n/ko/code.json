@@ -288,7 +288,7 @@
     "message": "{count}개의 결과 확인하기"
   },
   "theme.SearchPage.documentsFound.plurals": {
-    "message": "{count}개의 문서를 찾았습니다.",
+    "message": "검색 결과 {count}건",
     "description": "Pluralized label for \"{count} documents found\". Use as much plural forms (separated by \"|\") as your language support (see https://www.unicode.org/cldr/cldr-aux/charts/34/supplemental/language_plural_rules.html)"
   },
   "theme.SearchPage.existingResultsTitle": {

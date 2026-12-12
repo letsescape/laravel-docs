@@ -77,12 +77,33 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
     expect(errors).toEqual([]);
   });
 
+  test(`${locale} direct search links hydrate with the requested scope`, async ({page}) => {
+    const errors: Error[] = [];
+    page.on('pageerror', error => errors.push(error));
+    await mockSearch(page);
+    for (const [framework, version] of [['php', '11.x'], ['rust', '0.x'], ['go', 'main']]) {
+      if (framework !== 'php' && !frameworkVersions[framework].includes(version)) continue;
+      await page.goto(`${prefix}/q/?q=routing&framework=${framework}&version=${version}`);
+      await expect(page.locator(frameworkSelect)).toHaveValue(framework);
+      await expect(page.locator(versionSelect)).toHaveValue(version);
+      await expect(page.locator(versionSelect)).toHaveAccessibleName(
+        locale === 'ko' ? '문서 버전' : 'ドキュメントのバージョン',
+      );
+      await expect(page.getByText(locale === 'ko' ? '검색 결과 100건' : '検索結果 100 件')).toBeVisible();
+    }
+    await page.goto(`${prefix}/q/?q=routing&version=11.x`);
+    await expect(page.locator(frameworkSelect)).toHaveValue('php');
+    await expect(page.locator(versionSelect)).toHaveValue('11.x');
+    await expect(page.locator('main article a')).toHaveAttribute('href', `${prefix}/php/docs/11.x/routing/`);
+    expect(errors).toEqual([]);
+  });
+
   test(`${locale} full search defaults to stable and applies every selected version`, async ({page}) => {
     const filters = await mockSearch(page);
     await page.goto(`${prefix}/q/?q=routing`);
     await expect(page.locator(versionSelect)).toHaveValue(stable);
     await expect(page.locator(versionSelect)).toHaveAccessibleName(
-      locale === 'ko' ? `문서 버전: ${stable}` : `ドキュメントのバージョン: ${stable}`,
+      locale === 'ko' ? '문서 버전' : 'ドキュメントのバージョン',
     );
     for (const version of versions) {
       filters.length = 0;
@@ -251,6 +272,14 @@ for (const delayedPage of [0, 1]) {
   });
 }
 
+test('full search continues when the first page fits entirely in the viewport', async ({page}) => {
+  await page.setViewportSize({width: 1280, height: 2400});
+  const filters = await mockSearch(page, 2);
+  await page.goto('/q/?q=routing');
+  await expect(page.locator('main article')).toHaveCount(30);
+  expect(filters).toHaveLength(2);
+});
+
 test('full search keeps earlier results and retries the failed page', async ({page}) => {
   await mockSearch(page, 2);
   let rejectPage = true;
@@ -275,26 +304,29 @@ test('full search keeps earlier results and retries the failed page', async ({pa
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('full search ignores a failed response for an earlier query', async ({page}) => {
-  await mockSearch(page);
-  let release!: () => void;
-  const gate = new Promise<void>(resolve => { release = resolve; });
-  await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async route => {
-    if (!route.request().postData()?.includes('obsolete')) return route.fallback();
-    await gate;
-    await route.fulfill({status: 403, json: {message: 'Search unavailable'}});
+for (const first of ['obsolete', 'routing']) {
+  test(`full search ignores a delayed failure after replacing ${first} with routing`, async ({page}) => {
+    await mockSearch(page);
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    await page.route(/https:\/\/[^/]+\.algolia(?:\.net|net\.com)\//, async route => {
+      await gate;
+      await route.fulfill({status: 403, json: {message: 'Search unavailable'}});
+    }, {times: 1});
+    const pending = page.waitForRequest(request => request.postData()?.includes(first) === true);
+    await page.goto(`/q/?q=${first}`);
+    await pending;
+    const input = page.getByRole('searchbox');
+    if (first === 'routing') await input.clear();
+    await input.fill('routing');
+    await expect(page.locator('main article')).toHaveCount(1);
+    const failed = page.waitForResponse(response => response.status() === 403);
+    release();
+    await (await failed).finished();
+    await expect(page.locator('main article')).toHaveCount(1);
+    await expect(page.getByRole('alert')).toHaveCount(0);
   });
-  const pending = page.waitForRequest(request => request.postData()?.includes('obsolete') === true);
-  await page.goto('/q/?q=obsolete');
-  await pending;
-  await page.getByRole('searchbox').fill('routing');
-  await expect(page.locator('main article')).toHaveCount(1);
-  const failed = page.waitForResponse(response => response.status() === 403);
-  release();
-  await (await failed).finished();
-  await expect(page.locator('main article')).toHaveCount(1);
-  await expect(page.getByRole('alert')).toHaveCount(0);
-});
+}
 
 test('full search debounces typing and searches once when restoring a saved version', async ({page}) => {
   const filters = await mockSearch(page);

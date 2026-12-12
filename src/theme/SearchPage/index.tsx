@@ -12,7 +12,6 @@ import React, {
   useEffect,
   useReducer,
   useRef,
-  useState,
 } from 'react';
 import clsx from 'clsx';
 
@@ -124,20 +123,15 @@ type ResultDispatcherState = {
     summary: string;
     breadcrumbs: string[];
   }[];
-  query: string | null;
   totalResults: number | null;
-  totalPages: number | null;
   lastPage: number | null;
   hasMore: boolean | null;
   status: 'idle' | 'loading' | 'done' | 'error';
 };
 
 type ResultDispatcher =
-  | {type: 'reset'; value?: undefined}
-  | {type: 'loading'; value?: undefined}
-  | {type: 'error'; query: string; tag: string}
-  | {type: 'update'; value: ResultDispatcherState; tag: string}
-  | {type: 'advance'; value?: undefined};
+  | {type: 'reset' | 'loading' | 'error' | 'advance'}
+  | {type: 'update'; value: ResultDispatcherState};
 
 function getSearchPageTitle(searchQuery: string | undefined): string {
   return searchQuery
@@ -171,9 +165,7 @@ function SearchPageContent(): ReactNode {
 
   const initialSearchResultState: ResultDispatcherState = {
     items: [],
-    query: null,
     totalResults: null,
-    totalPages: null,
     lastPage: null,
     hasMore: null,
     status: 'idle',
@@ -188,15 +180,9 @@ function SearchPageContent(): ReactNode {
           return {...prevState, status: 'loading'};
         }
         case 'error': {
-          if (data.query !== searchQuery || data.tag !== scope.tag) return prevState;
           return {...prevState, status: 'error', hasMore: false};
         }
         case 'update': {
-          if (searchQuery !== data.value.query ||
-              data.tag !== scope.tag) {
-            return prevState;
-          }
-
           return {
             ...data.value,
             items:
@@ -206,12 +192,12 @@ function SearchPageContent(): ReactNode {
           };
         }
         case 'advance': {
-          const hasMore = prevState.totalPages! > prevState.lastPage! + 1;
-
+          if (!prevState.hasMore || prevState.lastPage === null) return prevState;
           return {
             ...prevState,
-            lastPage: hasMore ? prevState.lastPage! + 1 : prevState.lastPage,
-            hasMore,
+            lastPage: prevState.lastPage + 1,
+            hasMore: false,
+            status: 'loading',
           };
         }
         default:
@@ -229,10 +215,12 @@ function SearchPageContent(): ReactNode {
     advancedSyntax: true,
     facetFilters: contextualSearch ? scope.facetFilters : undefined,
   });
+  const activeSearch = useRef<typeof algoliaHelper | null>(null);
 
   algoliaHelper.on(
     'result',
     ({results: {query, hits, page, nbHits, nbPages}}) => {
+      if (activeSearch.current !== algoliaHelper) return;
       if (query === '' || !Array.isArray(hits)) {
         searchResultStateDispatcher({type: 'reset'});
         return;
@@ -270,12 +258,9 @@ function SearchPageContent(): ReactNode {
 
       searchResultStateDispatcher({
         type: 'update',
-        tag: scope.tag,
         value: {
           items,
-          query,
           totalResults: nbHits,
-          totalPages: nbPages,
           lastPage: page,
           hasMore: nbPages > page + 1,
           status: 'done',
@@ -284,49 +269,28 @@ function SearchPageContent(): ReactNode {
     },
   );
   algoliaHelper.on('error', () => {
-    searchResultStateDispatcher({type: 'error', query: searchQuery, tag: scope.tag});
+    if (activeSearch.current !== algoliaHelper) return;
+    searchResultStateDispatcher({type: 'error'});
   });
 
-  const [loaderRef, setLoaderRef] = useState<HTMLDivElement | null>(null);
-  const prevY = useRef(0);
-  const observer = useRef(
-    ExecutionEnvironment.canUseIntersectionObserver &&
-      new IntersectionObserver(
-        // TODO need to fix this React Compiler lint error
-        // eslint-disable-next-line react-compiler/react-compiler
-        (entries) => {
-          const {
-            isIntersecting,
-            boundingClientRect: {y: currentY},
-          } = entries[0]!;
-
-          if (isIntersecting && prevY.current > currentY) {
-            searchResultStateDispatcher({type: 'advance'});
-          }
-
-          prevY.current = currentY;
-        },
-        {threshold: 1},
-      ),
-  );
+  const loaderRef = useRef<HTMLDivElement>(null);
 
   const makeSearch = useEvent((page: number = 0) => {
+    activeSearch.current = algoliaHelper;
     algoliaHelper.setQuery(searchQuery).setPage(page).search();
   });
 
   useEffect(() => {
-    if (!loaderRef) {
-      return undefined;
-    }
-    const currentObserver = observer.current;
-    if (currentObserver) {
-      currentObserver.observe(loaderRef);
-      return () => currentObserver.unobserve(loaderRef);
-    }
-    return () => true;
-  }, [loaderRef]);
+    if (!loaderRef.current || !ExecutionEnvironment.canUseIntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) searchResultStateDispatcher({type: 'advance'});
+    });
+    observer.observe(loaderRef.current);
+    return () => observer.disconnect();
+  }, [searchResultState.hasMore]);
 
   useEffect(() => {
+    activeSearch.current = null;
     searchResultStateDispatcher({type: 'reset'});
 
     if (searchQuery) {
@@ -405,10 +369,7 @@ function SearchPageContent(): ReactNode {
               </select>
               <select
                 name="version"
-                aria-label={translate({
-                  id: 'navbar.version.label',
-                  message: 'Documentation version: {version}',
-                }, {version: scope.version.name})}
+                aria-label={scope.currentLocale === 'ja' ? 'ドキュメントのバージョン' : '문서 버전'}
                 value={scope.version.name}
                 className={styles.searchVersionInput}
                 onChange={(event) => scope.select(scope.framework, event.target.value)}>
@@ -514,7 +475,7 @@ function SearchPageContent(): ReactNode {
         )}
 
         {searchResultState.hasMore && (
-          <div className={styles.loader} ref={setLoaderRef}>
+          <div className={styles.loader} ref={loaderRef}>
             <Translate
               id="theme.SearchPage.fetchingNewResults"
               description="The paragraph for fetching new search results">

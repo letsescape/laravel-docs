@@ -25,8 +25,8 @@ export function useDocsSearchScope() {
   const location = useLocation();
   const history = useHistory();
   const storageKey = `laravel-docs.search.${currentLocale}`;
-  const params = new URLSearchParams(location.search);
-  const selected = params.has('framework') ? params : isBrowser ? lastScope(storageKey) : params;
+  const params = new URLSearchParams(isBrowser ? location.search : '');
+  const selected = isBrowser && !params.has('framework') && !params.has('version') ? lastScope(storageKey) : params;
   const name = selected.get('framework');
   const requested = name === 'go' || name === 'rust' ? name : 'php';
   const framework = active ? frameworkForPlugin(active.activePlugin.pluginId)
