@@ -19,7 +19,7 @@ class MakefileEntrypointTests(unittest.TestCase):
     """외부 명령을 대체하고 실제 Make target을 실행하는 회귀 검사."""
 
     def run_make(self, target: str, **variables: str) -> list[dict]:
-        with tempfile.TemporaryDirectory() as temporary:
+        with tempfile.TemporaryDirectory(prefix="project with spaces ") as temporary:
             root = Path(temporary)
             shutil.copyfile(REPOSITORY_ROOT / "Makefile", root / "Makefile")
             shutil.copyfile(
@@ -117,6 +117,7 @@ elif command == "specify":
         self.assertEqual(len(docker_calls), 4)
         self.assertEqual(docker_calls[2], ["compose", "up", "-d", "build"])
         self.assertEqual(docker_calls[3][:2], ["run", "--rm"])
+        self.assertTrue(docker_calls[3][docker_calls[3].index("-v") + 1].endswith(":/app"))
         self.assertIn("node:24-alpine", docker_calls[3])
         self.assertIn("npm install", docker_calls[3][-1])
 
