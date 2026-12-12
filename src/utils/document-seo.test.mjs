@@ -36,10 +36,16 @@ test('keeps explicit metadata, other front matter and the parsed content unchang
 test('uses localized topic summaries only when a description is missing', () => {
   const content = '# Installation\n\nBody';
   assert.equal(enrich(content, {description: 'Explicit'}).frontMatter.description, 'Explicit');
+  assert.equal(enrich(content, {title: 'Custom setup'}).frontMatter.description, 'Body');
   assert.match(enrich(content).frontMatter.description, /^라라벨 PHP 13\.x 설치\. 개발 환경/);
   const file = `${siteDir}/i18n/ja/docusaurus-plugin-content-docs-go/version-0.x/installation.md`;
   assert.match(enrich('Body', {title: 'Installation'}, file).frontMatter.description,
     /^ララベル ゴー 0\.x のインストール。開発環境/);
+});
+
+test('omits the description when no paragraph is suitable', () => {
+  const result = enrich('# Custom setup\n\n**영향도: 낮음**\n\n![image](image.png)');
+  assert.deepEqual(result.frontMatter, {title: 'Custom setup'});
 });
 
 test('does not add metadata to pages, partials, source caches or excluded documents', () => {
