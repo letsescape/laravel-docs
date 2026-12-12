@@ -899,6 +899,9 @@ use_memories = true
 
 [mcp_servers]
 
+[mcp_servers.algolia]
+url = "https://mcp.algolia.com/mcp"
+
 # --- Example: STDIO transport ---
 
 # [mcp_servers.docs]
