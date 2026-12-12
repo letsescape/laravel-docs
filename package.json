@@ -62,6 +62,9 @@
     "husky": "^9.1.7"
   },
   "overrides": {
+    "@docusaurus/core": {
+      "tinypool": "^2.1.2"
+    },
     "webpackbar": "^7.0.0"
   }
 }
