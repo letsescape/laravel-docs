@@ -41,7 +41,9 @@ class Reader:
     def bytes(self, path: str) -> bytes | None:
         file = safe_path(self.root, path)
         data = file.read_bytes() if file.is_file() else None
-        self.inputs[path] = digest(data) if data is not None else None
+        current = digest(data) if data is not None else None
+        if self.inputs.setdefault(path, current) != current:
+            raise SyncError("base_changed", f"후보 생성 중 입력이 변경됐습니다: {path}")
         return data
 
     def json(self, path: str, default=None):

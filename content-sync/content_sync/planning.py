@@ -30,7 +30,9 @@ def changes(snapshot, target, reader, now) -> dict:
         result["deleted"] = sorted(previous_names - set(snapshot.files))
         return result
     previous = reader.json(f"content/sources/records/{target.id}.json", [])
-    prior = {row["id"]: row for row in selected_records(target.kind, previous, now)}
+    published = {row["id"] for locale in ("ko", "ja")
+                 for row in reader.json(f"src/generated/{locale}/{target.kind}.json", [])}
+    prior = {row["id"]: row for row in previous if row["id"] in published}
     selected = selected_records(target.kind, snapshot.records, now)
     for row in selected:
         if row["id"] not in prior:
@@ -39,5 +41,5 @@ def changes(snapshot, target, reader, now) -> dict:
             result["changed"].append(row["id"])
         else:
             result["unchanged"] += 1
-    result["deleted"] = sorted(set(prior) - {row["id"] for row in selected})
+    result["deleted"] = sorted(published - {row["id"] for row in selected})
     return result

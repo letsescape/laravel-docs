@@ -274,7 +274,11 @@ def collect_git(target: Target, version: str, cache: Path, deadline=None) -> Sna
         if len(data) > 16 * 1024 * 1024 or size > 64 * 1024 * 1024 or len(files) >= 1500:
             raise SyncError("source_limit", "문서집 크기 상한을 초과했습니다.")
         files[relative] = data
-    if "documentation.md" not in files or len(files) < 2:
+    if "documentation.md" not in files or not any(
+        name.endswith(".md") and Path(name).name.lower() not in {"documentation.md", "readme.md", "license.md"}
+        and not any(part.startswith("_") or part == "origin" for part in Path(name).parts)
+        for name in files
+    ):
         raise SyncError("source_incomplete", "본문 또는 원문 목차가 없습니다.")
     return Snapshot(target.id, version, revision, files, [], {"repository": target.repository, "complete": True})
 

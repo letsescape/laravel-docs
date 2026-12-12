@@ -140,9 +140,24 @@ class SourcesTests(unittest.TestCase):
                                  check=True, capture_output=True, text=True).stdout
         self.assertIn('?' + git('rev-parse', 'HEAD:unrelated.md'), objects)
         with self.assertRaises(SyncError): collect_git(target, 'missing', root / 'cache')
+        (upstream / 'docs/guide.md').unlink()
+        git('add', '.');git('commit', '-m', 'index, license and image only')
+        with self.assertRaises(SyncError) as error:
+            collect_git(target, 'main', root / 'cache')
+        self.assertEqual(error.exception.code, 'source_incomplete')
+        (upstream / 'docs/README.md').write_text('# Repository\n')
+        (upstream / 'docs/_partial.md').write_text('Shared snippet\n')
+        (upstream / 'docs/origin').mkdir()
+        (upstream / 'docs/origin/guide.md').write_text('# Source copy\n')
+        git('add', '.');git('commit', '-m', 'no publishable chapters')
+        with self.assertRaises(SyncError) as error:
+            collect_git(target, 'main', root / 'cache')
+        self.assertEqual(error.exception.code, 'source_incomplete')
         (upstream / 'docs/link.md').symlink_to('guide.md')
         git('add', '.');git('commit', '-m', 'symlink fixture')
-        with self.assertRaises(SyncError): collect_git(target, 'main', root / 'cache')
+        with self.assertRaises(SyncError) as error:
+            collect_git(target, 'main', root / 'cache')
+        self.assertEqual(error.exception.code, 'source_symlink')
 
 
 

@@ -4,6 +4,7 @@ import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -42,6 +43,60 @@ class StageTests(unittest.TestCase):
     def run_stage(self, mode, translator=None):
         return run_units([(self.target, None)], root=self.root, cache=self.cache,
                          translator=translator or self.translator(), mode=mode)
+
+    def test_plan_detects_homepage_turnover_without_feed_changes(self):
+        for kind in ('events', 'articles'):
+            with self.subTest(kind=kind):
+                target = Target(f'home.{kind}', kind)
+                dates = [f'2026-12-0{day}' for day in range(1, 5)]
+                rows = [{'id': day, 'title': 'AI', 'date': day, 'endDate': day, 'format': 'LIVE'}
+                        if kind == 'events' else {'id': day, 'title': 'AI', 'url': f'https://example.org/{day}',
+                                                  'publishedAt': day + 'T00:00:00Z'}
+                        for day in dates]
+                snapshot = Snapshot(target.id, None, 'one', {}, rows, {'complete': True})
+                def stage(mode, day):
+                    return run_units([(target, None)], root=self.root, cache=self.cache, mode=mode,
+                                     translator=self.translator(), source_loader=lambda *_: snapshot,
+                                     now=datetime(2026, 12, day, tzinfo=timezone.utc))
+                start = 1 if kind == 'events' else 3
+                first = stage('run', start)
+                self.assertEqual(first['exit_code'], 0)
+                apply_candidates(self.root, first['candidates'], {target.id: target})
+                self.assertEqual(stage('plan', start)['units'][0]['plan']['unchanged'], 3)
+                plan = stage('plan', start + 1)['units'][0]['plan']
+                self.assertEqual(plan['added'], [dates[-1]])
+                self.assertEqual(plan['deleted'], [dates[0]])
+                self.assertEqual(plan['unchanged'], 2)
+
+    def test_manual_edit_during_translation_cannot_become_the_new_candidate_base(self):
+        path = self.root / 'src/generated/ko/articles.json'
+        path.parent.mkdir(parents=True)
+        path.write_text('[]')
+        translator = self.translator()
+        adapter = translator.adapter
+        def edit_while_translating(*args):
+            path.write_text('[{"id":"manual"}]')
+            return adapter(*args)
+        translator.adapter = edit_while_translating
+        report = run_units([(self.target, None)], root=self.root, cache=self.cache, translator=translator,
+                           source_loader=lambda *_: self.snapshot, now=datetime(2026, 12, 4, tzinfo=timezone.utc))
+        self.assertEqual(report['units'][0].get('code'), 'base_changed')
+        self.assertEqual(report['candidates'], [])
+        self.assertEqual(path.read_text(), '[{"id":"manual"}]')
+
+    def test_single_document_rejects_other_deletions_before_translation(self):
+        target = Target('docs.go', 'documents', versions=('0.x',))
+        removed = self.root / target.legacy_source('0.x') / 'removed.md'
+        removed.parent.mkdir(parents=True)
+        removed.write_text('# Removed\n')
+        snapshot = Snapshot(target.id, '0.x', 'one', {
+            'documentation.md': b'- ## Basics\n    - [Guide](guide.md)\n',
+            'guide.md': b'# Guide\n\nNew document.\n',
+        }, [], {'complete': True})
+        report = run_units([(target, '0.x')], root=self.root, cache=self.cache, translator=self.translator(),
+                           document='guide.md', source_loader=lambda *_: snapshot)
+        self.assertEqual(report['units'][0].get('code'), 'selection_incomplete')
+        self.assertEqual(report['cli_calls'], 0)
 
     def test_sync_saves_new_source_without_changing_published_baseline(self):
         baseline = self.root / 'content/state/home.articles.json'

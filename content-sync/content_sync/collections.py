@@ -146,7 +146,8 @@ def build_collection(snapshot, target, reader, translator, *, document: str | No
     output, counts = {}, {"reused": 0, "translated": 0, "needs_mapping": [], "missing": []}
     selected = snapshot.files
     previous_names = set(previous_state['files']) if 'files' in previous_state else reader.files(target.legacy_source(version))
-    for name in previous_names - set(selected):
+    deleted = previous_names - set(selected)
+    for name in deleted:
         for locale, metadata in previous_state.get('files', {}).get(name, {}).get('locales', {}).items():
             prior = reader.bytes(target.locale_path(version, name, locale))
             if prior is not None and metadata.get('output_hash') != digest(prior):
@@ -155,6 +156,8 @@ def build_collection(snapshot, target, reader, translator, *, document: str | No
     if document and document not in names:
         raise SyncError("unknown_document", f"원문 문서가 없습니다: {document}")
     if document:
+        if deleted:
+            raise SyncError("selection_incomplete", "단일 문서 범위 밖의 삭제가 있습니다.")
         for name in names - {document}:
             old = reader.bytes(target.source_path(version, name))
             if old is None:
@@ -228,13 +231,10 @@ def build_collection(snapshot, target, reader, translator, *, document: str | No
         name: item["source_hash"] for name, item in previous_state.get("files", {}).items()
     }:
         state["revision"] = snapshot.revision
-    for name in previous_names:
-        if name not in selected:
-            if document:
-                raise SyncError("selection_incomplete", "단일 문서 범위 밖의 삭제가 있습니다.")
-            output[target.source_path(version, name)] = None
-            for locale in ("ko", "ja"):
-                output[target.locale_path(version, name, locale)] = None
+    for name in deleted:
+        output[target.source_path(version, name)] = None
+        for locale in ("ko", "ja"):
+            output[target.locale_path(version, name, locale)] = None
     versions_path = target.versions_path()
     published_versions = reader.json(versions_path, [])
     versions = [v for v in target.versions if v in set(published_versions) | set(completed_versions) | {version}]
