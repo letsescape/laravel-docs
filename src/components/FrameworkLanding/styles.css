@@ -73,6 +73,7 @@
   background: transparent; cursor: pointer; animation: fw-copy-show 1.6s steps(1) backwards;
 }
 @keyframes fw-copy-show { from { opacity: 0; } }
+.fw-copy:disabled { visibility: hidden; }
 .fw-copy:hover { color: var(--fw-text); background: var(--fw-panel); }
 .fw-copy-wrap small { position: absolute; top: 100%; inset-inline-end: 0; }
 .fw-art { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 4/3; border-top: 1px solid var(--fw-line); }

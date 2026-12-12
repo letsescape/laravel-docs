@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
 import {landingDescriptions} from '@site/src/utils/product-metadata';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useFrameworkDocLink, type Framework} from '@site/src/utils/framework-docs';
 import {observeLandingSections} from '@site/src/utils/landing-section';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
@@ -27,10 +28,11 @@ type Language = 0 | 1;
 
 function CopyCommand({command, lang}: {command: string; lang: Language}) {
   const {status, copy} = useCopyCommand(command);
+  const isBrowser = useIsBrowser();
   return <div className="fw-copy-wrap" style={{'--fw-command-length': command.length} as React.CSSProperties}>
     <span className="fw-command-prompt" aria-hidden="true">$</span>
     <code className="fw-command-text">{command}</code>
-    <button type="button" className="fw-copy" onClick={copy}
+    <button type="button" className="fw-copy" disabled={!isBrowser} onClick={copy}
       aria-label={(lang ? 'コマンドをコピー ' : '명령 복사 ') + command}>
       <span aria-hidden="true">{status === 'done' ? '✓' : '⧉'}</span>
     </button>

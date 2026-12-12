@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
 import {landingDescriptions} from '@site/src/utils/product-metadata';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import '@site/src/components/FrameworkLanding/styles.css';
@@ -24,6 +25,7 @@ export default function StarterKitsPage() {
   const local = (route: string) => (ja ? '/ja' : '') + route;
   const docs = useFrameworkDocLink()('php', 'starter-kits');
   const {status, copy} = useCopyCommand(command);
+  const isBrowser = useIsBrowser();
   const [layout, setLayout] = useState('simple');
   const auth = ['simple', 'card', 'split'].includes(layout);
   const layoutFile = auth ? 'auth-layout.tsx' : 'app-layout.tsx';
@@ -66,7 +68,7 @@ export default function StarterKitsPage() {
               {actions}
               <div className="fw-copy-wrap" style={{'--fw-command-length': command.length} as React.CSSProperties}>
                 <span className="fw-command-prompt" aria-hidden="true">$</span><code className="fw-command-text">{command}</code>
-                <button type="button" className="fw-copy" onClick={copy} aria-label={text('명령 복사 ', 'コマンドをコピー ') + command}>{status === 'done' ? '✓' : '⧉'}</button>
+                <button type="button" className="fw-copy" disabled={!isBrowser} onClick={copy} aria-label={text('명령 복사 ', 'コマンドをコピー ') + command}>{status === 'done' ? '✓' : '⧉'}</button>
                 <small role="status">{status === 'done' && text('복사했습니다', 'コピーしました')}{status === 'failed' && text('명령을 선택해 복사하세요', 'コマンドを選択してコピーしてください')}</small>
               </div>
             </div>
@@ -112,7 +114,7 @@ export default function StarterKitsPage() {
               <h2>{text('반응형 레이아웃을 선택하세요.', 'レスポンシブなレイアウトを選択。')}</h2>
               <p className="fw-description">{text('인증 화면은 simple·card·split, 앱 화면은 sidebar·header 레이아웃으로 구성할 수 있습니다.', '認証画面は simple・card・split、アプリ画面は sidebar・header のレイアウトに変更できます。')}</p>
               <div className="sk-layout-options" role="group" aria-label={text('레이아웃 선택', 'レイアウトを選択')}>
-                {['simple', 'card', 'split', 'sidebar', 'header'].map(option => <button type="button" key={option} aria-pressed={layout === option} onClick={() => setLayout(option)}>{option}</button>)}
+                {['simple', 'card', 'split', 'sidebar', 'header'].map(option => <button type="button" key={option} disabled={!isBrowser} aria-pressed={layout === option} onClick={() => setLayout(option)}>{option}</button>)}
               </div>
               <div className="sk-layout-preview" aria-live="polite">
                 <div><p>{layoutFile}</p><pre tabIndex={0} role="group" aria-label={layoutFile}><code>{`import ${auth ? 'Auth' : 'App'}LayoutTemplate from\n  '@/layouts/${auth ? 'auth/auth' : 'app/app'}-${layout}-layout';\n\nexport default...`}</code></pre></div>
