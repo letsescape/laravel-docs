@@ -321,6 +321,9 @@ test('full search keeps earlier results and retries the failed page', async ({pa
 
 for (const first of ['obsolete', 'routing']) {
   test(`full search ignores a delayed failure after replacing ${first} with routing`, async ({page}) => {
+    // Algolia가 첫 요청을 취소하기 전에 두 검색의 입력 대기 시간만 진행한다.
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
     await mockSearch(page);
     let release!: () => void;
     const gate = new Promise<void>(resolve => { release = resolve; });
@@ -330,10 +333,12 @@ for (const first of ['obsolete', 'routing']) {
     }, {times: 1});
     const pending = page.waitForRequest(request => request.postData()?.includes(first) === true);
     await page.goto(`/q/?q=${first}`);
+    await page.clock.runFor(400);
     await pending;
     const input = page.getByRole('searchbox');
     if (first === 'routing') await input.clear();
     await input.fill('routing');
+    await page.clock.runFor(400);
     await expect(page.locator('main article')).toHaveCount(1);
     const failed = page.waitForResponse(response => response.status() === 403);
     release();
