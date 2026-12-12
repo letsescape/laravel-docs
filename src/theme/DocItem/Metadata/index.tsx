@@ -1,7 +1,8 @@
 import React, {type ReactNode} from 'react';
 import {PageMetadata} from '@docusaurus/theme-common';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
-import {koreanDocTitles} from '@site/src/utils/korean-doc-titles';
+import {docTopics} from '@site/src/utils/doc-topics';
+import {localizeProductMetadata} from '@site/src/utils/product-metadata';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useDocumentResources from '../useDocumentResources';
 import SocialCard from '@site/src/components/SocialCard';
@@ -11,10 +12,12 @@ export default function DocItemMetadata(): ReactNode {
   const {siteConfig: {url}, i18n: {currentLocale}} = useDocusaurusContext();
   const language = currentLocale === 'ja' ? '日本語ドキュメント' : '한국어 문서';
   const {framework, markdown, titlePrefix} = useDocumentResources();
-  const topic = currentLocale === 'ko' ? koreanDocTitles.get(metadata.title) ?? metadata.title : metadata.title;
-  const title = `${topic} — ${titlePrefix} ${metadata.version} ${language}`;
+  const ja = currentLocale === 'ja';
+  const topic = docTopics.get(metadata.title.toLowerCase())?.[ja ? 'ja' : 'ko'][0] ?? metadata.title;
+  const prefix = localizeProductMetadata(titlePrefix, currentLocale);
+  const product = framework === 'php' ? prefix + ' PHP' : prefix;
+  const title = `${topic} — ${prefix} ${metadata.version} ${language}`;
 
-  const product = framework === 'php' ? 'Laravel PHP' : titlePrefix;
   return (
     <>
       <PageMetadata

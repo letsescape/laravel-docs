@@ -2,7 +2,8 @@ import {test, expect} from '@playwright/test';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {join, relative, resolve, sep} from 'node:path';
 import {parseDocumentFrontMatter} from '../../src/utils/document-front-matter.mjs';
-import {koreanDocTitles} from '../../src/utils/korean-doc-titles';
+import {docTopics} from '../../src/utils/doc-topics';
+import {localizeProductMetadata} from '../../src/utils/product-metadata';
 import {load} from 'cheerio';
 import phpVersions from '../../content/versions/php.json';
 import staleLinks from '../../content-sync/stale-links.json';
@@ -165,7 +166,7 @@ for (const {locale, prefix, label} of locales) {
           const ogTitle = value('head meta[property="og:title"]');
           const query = route === `${prefix}/q/`;
           const landing = !version && !query;
-          const brand = landing ? (locale === 'ko' ? '라라벨' : 'ララベル') : 'Laravel';
+          const brand = locale === 'ko' ? '라라벨' : 'ララベル';
           if (landing) {
             const metadataText = $('head title, head script[type="application/ld+json"]').text() +
               $('head meta[name="description"], head meta[name="DC.title"], head meta[property^="og:"], head meta[name^="twitter:"]').toArray()
@@ -209,9 +210,11 @@ for (const {locale, prefix, label} of locales) {
             const name = normalizedText(heading.text());
             expect(name).not.toBe('');
             const sourceTitle = normalizedText(source.title ?? name);
-            const topic = locale === 'ko' ? koreanDocTitles.get(sourceTitle) ?? sourceTitle : sourceTitle;
-            expect(title).toBe(`${topic} — ${product} ${version} ${label}`);
-            expect(ogTitle).toBe(`${topic} — ${framework === 'php' ? 'Laravel PHP' : product} ${version} ${label}`);
+            const localized = docTopics.get(sourceTitle.toLowerCase());
+            const topic = localized?.[locale === 'ja' ? 'ja' : 'ko'][0] ?? sourceTitle;
+            const prefixTitle = localizeProductMetadata(product, locale);
+            expect(title).toBe(`${topic} — ${prefixTitle} ${version} ${label}`);
+            expect(ogTitle).toBe(`${topic} — ${framework === 'php' ? brand + ' PHP' : prefixTitle} ${version} ${label}`);
             expect(value('head meta[name="DC.title"]')).toBe(sourceTitle);
             expect(value('head link[rel="alternate"][type="text/markdown"]', 'href')).toBe(
               `${origin}${prefix}/${framework}/docs/${version}/${source.id}.md`);
@@ -234,7 +237,7 @@ for (const {locale, prefix, label} of locales) {
             expect(structured).toEqual([{
               '@context': 'https://schema.org', '@type': 'BreadcrumbList',
               itemListElement: [
-                {'@type': 'ListItem', position: 1, name: `${brand} ${label}`, item: `${origin}${prefix}/`},
+                {'@type': 'ListItem', position: 1, name: `Laravel ${label}`, item: `${origin}${prefix}/`},
                 {'@type': 'ListItem', position: 2, name: framework === 'php' ? 'Laravel PHP' : product, item: `${origin}${prefix}/${framework}/`},
                 {'@type': 'ListItem', position: 3, name: documentName, item: `${origin}${route}`},
               ],

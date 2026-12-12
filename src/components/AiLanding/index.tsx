@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
+import {landingDescriptions} from '@site/src/utils/product-metadata';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import {productNames, start, type Copy, type Example, type ProductPage} from './content';
@@ -51,7 +52,7 @@ export default function AiLanding({page, renderDemo}: {
   const ja = i18n.currentLocale === 'ja';
   const local = (value: Copy) => typeof value === 'string' ? value : value[ja ? 1 : 0];
   const heading = local(page.title);
-  const description = local(page.description);
+  const description = landingDescriptions[page.id][ja ? 1 : 0];
   const path = (href: string) => href.startsWith('/') && ja ? '/ja' + href : href;
   const primary = docLink('php', page.doc);
   const [activeSection, setActiveSection] = useState(page.sections[0].id);
@@ -85,7 +86,7 @@ export default function AiLanding({page, renderDemo}: {
             <div className={styles.heroInner}>
               <div>
                 <h1>{heading}</h1>
-                <p>{description}</p>
+                <p>{local(page.description)}</p>
                 {page.providers && <div className={styles.providers}>{page.providers}</div>}
               </div>
               <div className={styles.heroActions}>

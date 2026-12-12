@@ -1,3 +1,5 @@
+export const titlePrefixes = {php: 'Laravel', rust: 'Laravel Rust', go: 'Laravel Go'};
+
 /** Public file paths use the actual version even when HTML uses the latest-version alias. */
 export function documentResources(pluginId, version, id, baseUrl) {
   const framework = pluginId === 'default' ? 'php' : pluginId;
@@ -12,7 +14,7 @@ export function documentResources(pluginId, version, id, baseUrl) {
     : `https://laravel.com/${pathname}`;
   return {
     framework,
-    titlePrefix: {php: 'Laravel', rust: 'Laravel Rust', go: 'Laravel Go'}[framework],
+    titlePrefix: titlePrefixes[framework],
     original,
     markdown: `${baseUrl}${pathname}.md`,
   };

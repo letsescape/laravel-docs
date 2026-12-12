@@ -1,6 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
+import {landingDescriptions} from '@site/src/utils/product-metadata';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useFrameworkDocLink, type Framework} from '@site/src/utils/framework-docs';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
@@ -137,7 +138,7 @@ export default function FrameworkLanding({product}: {product: ProductId}) {
   const page = products[product];
   const [lead, ...body] = page.description[lang].split('\n');
   const cloudText = text('에 배포하세요.', ' にデプロイできます。');
-  const description = [lead, ...body].join(' ') + (product === 'inertia' ? '' : ' Laravel Cloud' + cloudText);
+  const description = landingDescriptions[product][lang];
   const native = product === 'go' || product === 'rust';
   const isInertia = product === 'inertia';
   const docUrl = isInertia ? 'https://laravel.com/inertia/docs' : docLink(product, 'installation');

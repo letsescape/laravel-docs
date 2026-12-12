@@ -23,7 +23,7 @@ function Root({children}: Readonly<{children: React.ReactNode}>): React.ReactEle
   return (
     <>
       <Head>
-        <meta property="og:site_name" content={siteName} />
+        <meta property="og:site_name" content={localizeProductMetadata(siteName, currentLocale)} />
       </Head>
       {pathname === '/' && <JsonLd data={{
         '@context': 'https://schema.org',
