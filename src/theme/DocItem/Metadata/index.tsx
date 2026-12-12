@@ -26,6 +26,7 @@ export default function DocItemMetadata(): ReactNode {
       >
         <title>{title}</title>
         <meta name="DC.title" content={metadata.title} />
+        <meta name="author" content={ja ? 'ララベルのドキュメントと翻訳の貢献者' : '라라벨 문서 및 번역 기여자'} />
         <link rel="alternate" type="text/markdown" href={new URL(markdown, url).href} />
       </PageMetadata>
       <SocialCard title={`${topic} — ${product} ${metadata.version} ${language}`} description={metadata.description}

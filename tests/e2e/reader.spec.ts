@@ -13,7 +13,7 @@ test('separates site navigation and version metadata from the document', async (
 });
 
 const readerRoutes = [
-  docsPath('authorization'), docsPath('collections'), docsPath('releases'),
+  docsPath('installation'), docsPath('authorization'), docsPath('collections'), docsPath('releases'),
   ...['go', 'rust'].filter(hasLocalDocs).map(framework => `/${framework}/docs/authorization`),
 ];
 for (const locale of ['ko', 'ja']) {
@@ -23,6 +23,8 @@ for (const locale of ['ko', 'ja']) {
       await page.goto(`${prefix}${route}`);
       await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
       const title = await page.locator('h1').innerText();
+      const headings = await page.locator('article :is(h2, h3, h4)[id]').evaluateAll(nodes =>
+        nodes.map(node => node.id));
       const tables = await page.locator('.theme-doc-markdown table').evaluateAll(elements =>
         elements.map(table => Array.from(table.querySelectorAll('tr'), row =>
           Array.from(row.querySelectorAll('th, td'), cell => cell.textContent))));
@@ -33,6 +35,7 @@ for (const locale of ['ko', 'ja']) {
         const doc = new DOMParser().parseFromString(result.content, 'text/html');
         return {
           title: result.title,
+          headings: Array.from(doc.querySelectorAll('h2[id], h3[id], h4[id]'), node => node.id),
           tables: Array.from(doc.querySelectorAll('table'), table => Array.from(table.querySelectorAll('tr'), row =>
             Array.from(row.querySelectorAll('th, td'), cell => cell.textContent))),
           navigation: doc.querySelectorAll('nav, [role="navigation"]').length,
@@ -41,6 +44,7 @@ for (const locale of ['ko', 'ja']) {
         };
       });
       expect.soft(extracted.title).toBe(title);
+      expect.soft(extracted.headings).toEqual(headings);
       expect.soft(extracted.tables).toEqual(tables);
       expect(extracted.navigation).toBe(0);
       expect(extracted.siteLogos).toBe(0);
@@ -53,7 +57,7 @@ for (const locale of ['ko', 'ja']) {
       await page.setViewportSize({width: 960, height: 900});
       await expect(toc).toBeVisible();
       await toc.locator('a').first().click();
-      await expect(page).toHaveURL(/#introduction|#versioning-scheme/);
+      await expect(page).toHaveURL(/#introduction|#versioning-scheme|#meet-laravel/);
     });
   }
 }
