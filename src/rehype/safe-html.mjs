@@ -179,7 +179,8 @@ export default function safeHtmlPlugin() {
       if (node.tagName !== 'div' || (id !== 'collection-method-list' && id !== 'software-list')) return;
       // 같은 목록이 반복되면 첫 앵커만 남기고 나머지는 클래스로 표시한다.
       if (listIds.has(id)) {
-        (node.properties.className ??= []).push(id);
+        node.properties.className ??= [];
+        node.properties.className.push(id);
         delete node.properties.id;
       }
       listIds.add(id);

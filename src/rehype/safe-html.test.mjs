@@ -34,11 +34,16 @@ test('allows the repository raw HTML subset and ordinary Markdown output', async
 test('keeps the first list anchor and styles repeated lists without duplicate IDs', async () => {
   for (const id of ['collection-method-list', 'software-list']) {
     const tree = await parse(
-      `<div id="${id}" markdown="1">One</div>\n\n<div id="${id}" class="other" markdown="1">Two</div>`,
+      `<div id="${id}" markdown="1">One</div>\n\n` +
+        `<div id="${id}" class="other" markdown="1">Two</div>\n\n` +
+        `<div id="${id}" markdown="1">Three</div>`,
     );
-    assert.equal(tree.children[0].properties.id, id);
-    assert.equal(tree.children.at(-1).properties.id, undefined);
-    assert.deepEqual(tree.children.at(-1).properties.className, ['other', id]);
+    const [first, styled, plain] = tree.children.filter((node) => node.type === 'element');
+    assert.equal(first.properties.id, id);
+    assert.equal(styled.properties.id, undefined);
+    assert.deepEqual(styled.properties.className, ['other', id]);
+    assert.equal(plain.properties.id, undefined);
+    assert.deepEqual(plain.properties.className, [id]);
   }
 });
 
