@@ -108,6 +108,7 @@
 }
 :global(.site-nav-group > .site-nav-panel) {
   position: absolute; z-index: 1; top: calc(100% + 12px); left: 0; width: max-content; min-width: 176px;
+  max-height: calc(100dvh - var(--site-navbar-height) - 12px); overflow-y: auto; overscroll-behavior: contain;
   animation: nav-panel-in 150ms ease-out;
 }
 @keyframes nav-panel-in {

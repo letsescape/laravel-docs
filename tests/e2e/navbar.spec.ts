@@ -130,6 +130,17 @@ for (const {lang, prefix, docs} of locales) {
     }
   });
 
+  test(`${lang} last AI link remains reachable on short screens`, async ({page}) => {
+    await page.setViewportSize({width: 844, height: 280});
+    await page.goto(prefix + '/');
+    await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+    const header = page.locator('.site-nav-shell');
+    await header.getByRole('button', {name: 'AI', exact: true}).press('ArrowUp');
+    const lastLink = header.getByRole('link', {name: 'Laravel MCP'});
+    await expect(lastLink).toBeFocused();
+    await expect(lastLink).toBeInViewport({ratio: 1});
+  });
+
   test(`${lang} sticky header and desktop menu respond to scroll, pointer and keyboard`, async ({page}) => {
     await page.setViewportSize({width: 960, height: 844});
     await page.goto(prefix + '/');
@@ -141,7 +152,9 @@ for (const {lang, prefix, docs} of locales) {
     const trigger = header.getByRole('button', {name: 'Frameworks', exact: true});
     await trigger.hover();
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).not.toHaveAttribute('aria-controls');
     await trigger.press('ArrowUp');
+    await expect(header.locator('.site-nav-panel')).toHaveAttribute('id', (await trigger.getAttribute('aria-controls'))!);
     await expect(header.getByRole('link', {name: 'Inertia', exact: true})).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(header.getByRole('link', {name: 'Laravel Rust'})).toBeFocused();
@@ -256,6 +269,25 @@ for (const {lang, prefix, docs} of locales) {
     await expect(page).toHaveURL(url => url.pathname + url.search + url.hash === target);
     await expect(page.locator('html')).toHaveAttribute('lang', nextLocale);
     await expect(page.locator('#basic-routing')).toBeInViewport();
+  });
+
+  test(`${lang} search shortcuts do not open a hidden modal behind the mobile menu`, async ({page}) => {
+    await page.setViewportSize({width: 390, height: 844});
+    await page.goto(prefix + docsPath('routing'));
+    await page.locator('.DocSearch-Button:visible').click();
+    await expect(page.locator('.DocSearch-Input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.DocSearch-Button:visible')).toBeFocused();
+    const toggle = page.locator('.site-nav-mobile-toggle');
+    for (const shortcut of ['Control+k', '/']) {
+      await toggle.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.locator('.site-nav-brand')).toBeFocused();
+      await page.keyboard.press(shortcut);
+      await dialog.getByRole('button', {name: lang === 'ja' ? 'メニューを閉じる' : '메뉴 닫기'}).click();
+      await expect(page.locator('.DocSearch-Container')).toHaveCount(0);
+      await expect(toggle).toBeFocused();
+    }
   });
 
   test(`${lang} site and document menus open independently on mobile`, async ({page}) => {

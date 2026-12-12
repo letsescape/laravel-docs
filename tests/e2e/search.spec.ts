@@ -144,8 +144,10 @@ for (const {locale, prefix} of [{locale: 'ko', prefix: ''}, {locale: 'ja', prefi
     const button = page.locator('.site-nav-actions .DocSearch-Button');
     await button.click();
     await expect(page.locator('.DocSearch-Input')).toBeFocused();
+    await expect(page.locator('#__docusaurus')).toHaveJSProperty('inert', true);
     await page.keyboard.press('Escape');
     await expect(button).toBeFocused();
+    await expect(page.locator('#__docusaurus')).toHaveJSProperty('inert', false);
   });
 
   test(`${locale} documents without a sidebar retain search on desktop and mobile`, async ({page}) => {

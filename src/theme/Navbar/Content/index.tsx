@@ -99,7 +99,10 @@ export default function NavbarContent() {
       <Link to={docLink('php')} autoAddBaseUrl={false} aria-current={isDoc && framework === 'php' ? 'location' : undefined}>Docs</Link>
     </>;
   }
-  function containTab(event: React.KeyboardEvent<HTMLDialogElement>) {
+  function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+      event.stopPropagation();
+    }
     if (event.key !== 'Tab') return;
     const controls = event.currentTarget.querySelectorAll<HTMLElement>('a[href], button');
     const first = controls[0];
@@ -132,7 +135,7 @@ export default function NavbarContent() {
         </button>
       </div>
       <dialog ref={dialog} className="site-mobile-menu" aria-label={ja ? 'サイトメニュー' : '사이트 메뉴'}
-        onKeyDown={containTab}
+        onKeyDown={handleDialogKeyDown}
         onClick={event => { if ((event.target as Element).closest('a[href]')) closeMobile(); }}
         onClose={() => { setMobile(false); setOpen(''); }}>
         <div className="site-mobile-bar">{brand}<button type="button" aria-label={ja ? 'メニューを閉じる' : '메뉴 닫기'} onClick={closeMobile}><span aria-hidden="true" className="site-nav-bars" /></button></div>

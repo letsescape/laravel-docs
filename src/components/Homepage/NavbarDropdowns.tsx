@@ -65,7 +65,7 @@ export default function NavbarDropdowns({label, links, open, onToggle, onClose, 
   return (
     <div className={mobile ? 'site-mobile-group' : 'site-nav-group'} onKeyDown={handleKey}
       onBlur={event => { if (!mobile && !event.currentTarget.contains(event.relatedTarget as Node)) onClose(); }}>
-      <button type="button" className={locale ? 'site-nav-locale site-nav-trigger' : 'site-nav-trigger'} aria-controls={id} aria-expanded={open}
+      <button type="button" className={locale ? 'site-nav-locale site-nav-trigger' : 'site-nav-trigger'} aria-controls={open ? id : undefined} aria-expanded={open}
         onClick={onToggle} ref={button}>
         {locale && !mobile && <svg className="site-nav-language-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
           <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
