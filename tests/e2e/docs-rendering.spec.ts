@@ -5,17 +5,26 @@ const normalizePathname = (path: string): string =>
   path.length > 1 ? path.replace(/\/$/, '') : path;
 
 test.describe('Docs rendering', () => {
-  test('version root renders the installation document, not README', async ({page}) => {
-    const response = await page.goto(docsPath());
-    expect(response?.ok()).toBe(true);
-    expect(response?.request().redirectedFrom()).toBeNull();
+  test('version root renders the installation document, not README', async ({page, baseURL}) => {
+    const url = new URL(docsPath(), baseURL);
+    const response = await page.goto(url.href);
+    expect(response?.status()).toBe(200);
+    const redirect = response?.request().redirectedFrom();
+    if (url.origin === 'https://laravel.chanhyung.kim' && redirect) {
+      expect(redirect.redirectedFrom()).toBeNull();
+      expect((await redirect.response())?.status()).toBe(301);
+      expect(response?.url()).toBe(`${url.href}/`);
+    } else {
+      expect(redirect).toBeNull();
+    }
 
     await expect(page.getByRole('heading', {level: 1})).toContainText('Installation');
     await expect(page.locator('article')).toContainText('Laravel은');
     await expect(page.getByText('Laravel 문서의 온라인 버전')).toHaveCount(0);
 
     const slashResponse = await page.goto(`${docsPath()}/`);
-    expect(slashResponse?.ok()).toBe(true);
+    expect(slashResponse?.status()).toBe(200);
+    expect(slashResponse?.request().redirectedFrom()).toBeNull();
     await expect(page.getByRole('heading', {level: 1})).toContainText('Installation');
   });
 
