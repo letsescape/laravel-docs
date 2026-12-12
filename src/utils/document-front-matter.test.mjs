@@ -129,6 +129,37 @@ test('installed loader rejects execution-selecting documents before compilation'
   assert.equal(compiled, false);
 });
 
+test('installed loader removes Pandoc classes from heading labels and TOC without changing IDs', async () => {
+  const code = await compileDocument([
+    '# Demo',
+    '## Foo {.collection-method .one}',
+    '<a name="method-bar"></a>',
+    '### `Bar` {.collection-method}',
+    '## Baz {.one} {#custom}',
+  ].join('\n\n'));
+
+  assert.doesNotMatch(code, /\{\.(?:collection-method|one)/);
+  assert.match(code, /"value": "Foo",\s*"id": "foo-collection-method-one"/);
+  assert.match(code, /"value": "<code>Bar<\/code>",\s*"id": "method-bar"/);
+  assert.match(code, /"value": "Baz",\s*"id": "custom"/);
+  assert.match(code, /className: "collection-method first-collection-method"/);
+});
+
+test('installed loader validates and resolves reference destinations before loading assets', async () => {
+  const code = await compileDocument([
+    '# Demo',
+    '[Download][logo] ![Preview][logo]',
+    '[logo]: @site/static/img/laravel-docs.png',
+  ].join('\n\n'));
+  assert.match(code, /href: require\(/);
+  assert.match(code, /src: require\(/);
+  assert.match(code, /alt: "Preview"/);
+  await assert.rejects(
+    () => compileDocument('![Preview][asset]\n\n[asset]: ../../package.json'),
+    /unsafe local Markdown asset/,
+  );
+});
+
 test('installed loader preserves Markdown data and plugin-generated JSX', async () => {
   const sourceMdx = [];
   const generatedMdx = [];

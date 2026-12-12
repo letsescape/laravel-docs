@@ -1,5 +1,6 @@
 import type {Transformer} from 'unified';
-import type {Heading, Root, Text} from 'mdast';
+import type {Heading, Root} from 'mdast';
+import {parseMarkdownHeadingId} from '@docusaurus/utils';
 import {visit} from 'unist-util-visit';
 
 function stripTrailingPandocAttrs(value: string): string {
@@ -27,11 +28,15 @@ function stripTrailingPandocAttrs(value: string): string {
 export default function stripPandocAttrsPlugin(): Transformer<Root> {
   return (tree) => {
     visit(tree, 'heading', (node: Heading) => {
-      const last = node.children[node.children.length - 1];
-      if (last?.type !== 'text') return;
-      const textNode = last as Text;
-      textNode.value = stripTrailingPandocAttrs(textNode.value);
-      if (!textNode.value) node.children.pop();
+      // 기존 앵커 ID를 보존하고 Docusaurus가 목차를 수집하기 전에 제목만 정리한다.
+      const last = node.children.at(-1);
+      const hasIdComment = last?.type === 'html' && /^<!--\s*#/.test(last.value);
+      const index = node.children.length - (hasIdComment ? 2 : 1);
+      const textNode = node.children[index];
+      if (textNode?.type !== 'text' || !textNode.value.includes('{.')) return;
+      const {text} = parseMarkdownHeadingId(textNode.value);
+      textNode.value = stripTrailingPandocAttrs(text) + textNode.value.slice(text.length);
+      if (!textNode.value) node.children.splice(index, 1);
     });
   };
 }

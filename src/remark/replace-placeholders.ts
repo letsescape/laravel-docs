@@ -1,4 +1,4 @@
-import type {InlineCode, Link, Paragraph, Root, Text} from 'mdast';
+import type {Definition, Emphasis, InlineCode, Link, Paragraph, Root, Strong, Text} from 'mdast';
 import type {Transformer} from 'unified';
 import type {VFile} from 'vfile';
 import {visit} from 'unist-util-visit';
@@ -7,15 +7,41 @@ import {documentSource} from '../utils/document-input.mjs';
 import {replaceDocumentVersion, resolveDocumentLink} from '../utils/document-link-policy.mjs';
 import {unavailableLinkNotice} from '../utils/stale-links.mjs';
 
+// 로컬 파일 검증과 Docusaurus의 링크·이미지 처리 전에 참조형 문법을 인라인 노드로 변환한다.
+export function resolveReferencesPlugin(): Transformer<Root> {
+  return (tree) => {
+    const definitions = new Map<string, Definition>();
+    visit(tree, 'definition', node => {
+      if (!definitions.has(node.identifier)) definitions.set(node.identifier, node);
+    });
+    if (!definitions.size) return;
+    visit(tree, (node, index, parent) => {
+      if (node.type !== 'linkReference' && node.type !== 'imageReference') return;
+      const definition = definitions.get(node.identifier);
+      if (!definition || index === undefined || !parent) return;
+      const target = {url: definition.url, title: definition.title, position: node.position};
+      parent.children[index] = node.type === 'linkReference'
+        ? {type: 'link', ...target, children: node.children}
+        : {type: 'image', ...target, alt: node.alt};
+    });
+  };
+}
+
 /**
  * 폐기할 링크의 표시 텍스트 추출
  *
- * - 일반 텍스트와 인라인 코드로만 구성된 링크 지원
+ * - 일반 텍스트, 인라인 코드, 강조와 굵은 글씨 지원
  * - 이미지 등 다른 자식 노드가 있으면 안전한 변환을 위해 `null` 반환
  */
-function linkLabel(node: Link): string | null {
+function linkLabel(node: Link | Emphasis | Strong): string | null {
   let label = '';
   for (const child of node.children) {
+    if (child.type === 'emphasis' || child.type === 'strong') {
+      const nested = linkLabel(child);
+      if (nested === null) return null;
+      label += nested;
+      continue;
+    }
     if (child.type !== 'text' && child.type !== 'inlineCode') return null;
     label += child.value;
   }
@@ -87,6 +113,10 @@ export default function replacePlaceholdersPlugin({siteDir, latestPhpVersion}: {
       const label = linkLabel(node);
       if (index === undefined || parent === undefined || label === null) {
         throw new Error('stale link cannot be retired safely');
+      }
+      if (unavailable && node.children.some(child => child.type === 'emphasis' || child.type === 'strong')) {
+        parent.children.splice(index, 1, ...node.children, {type: 'text', value: unavailableLinkNotice(locale)});
+        return;
       }
       const replacement: InlineCode | Text = {
         type: standaloneListLabel || unavailable ? 'text' : 'inlineCode',

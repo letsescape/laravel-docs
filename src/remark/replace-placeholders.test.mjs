@@ -11,7 +11,7 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import {visit} from 'unist-util-visit';
 
-import replacePlaceholdersPlugin from './replace-placeholders.ts';
+import replacePlaceholdersPlugin, {resolveReferencesPlugin} from './replace-placeholders.ts';
 import {staleLinkResolution} from '../utils/stale-links.mjs';
 
 assert.deepEqual(
@@ -152,6 +152,47 @@ test('renderer replaces version, installation, and stale links while preserving 
     ]);
     assert.deepEqual(code, ['{{version}}', '{{version}}\n[Example](#writing-migrations)']);
   }
+});
+
+test('reference links follow the same version, repair and retirement rules as inline links', async () => {
+  const renderer = unified().use(remarkParse).use(resolveReferencesPlugin)
+    .use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'}).use(remarkRehype);
+  const source = [
+    '[Migrations][schema] and [again][SCHEMA]',
+    '[schema]: /docs/{{version}}/migrations#writing-migrations "Guide"',
+    '[schema]: https://example.com/duplicate',
+  ].join('\n\n');
+  const rendered = await renderer.run(renderer.parse(source), {path: '/repo/versioned_docs/version-10.x/routing.md'});
+  const links = [];
+  visit(rendered, {type: 'element', tagName: 'a'}, node => { links.push(node.properties); });
+  assert.deepEqual(links, Array(2).fill({href: '/php/docs/10.x/migrations/#generating-migrations', title: 'Guide'}));
+
+  const retired = await renderer.run(renderer.parse('[`assertSimilarJson`][api]\n\n[api]: #assert-similar-json'), {
+    path: '/repo/versioned_docs/version-8.x/http-tests.md',
+  });
+  assert.equal(retired.children[0].children[0].tagName, 'code');
+  assert.equal(retired.children[0].children[0].children[0].value, 'assertSimilarJson');
+});
+
+test('retired references preserve emphasis in notices and use the plain API name in code', async () => {
+  const renderer = unified().use(remarkParse).use(resolveReferencesPlugin)
+    .use(replacePlaceholdersPlugin, {siteDir: '/repo', latestPhpVersion: '13.x'}).use(remarkRehype);
+  const source = '[**Jared *Lewis***][jared]\n\n[jared]: https://github.com/jrd-lewis';
+  const rendered = await renderer.run(renderer.parse(source), {path: '/repo/versioned_docs/version-9.x/test.md'});
+  const [label, notice] = rendered.children[0].children;
+  assert.equal(label.tagName, 'strong');
+  assert.equal(label.children[1].tagName, 'em');
+  assert.equal(label.children[1].children[0].value, 'Lewis');
+  assert.equal(notice.value, ' (원문 링크를 현재 이용할 수 없습니다)');
+
+  const removed = await renderer.run(renderer.parse('[**assertSimilarJson**][api]\n\n[api]: #assert-similar-json'), {
+    path: '/repo/versioned_docs/version-8.x/test.md',
+  });
+  assert.equal(removed.children[0].children[0].tagName, 'code');
+  assert.equal(removed.children[0].children[0].children[0].value, 'assertSimilarJson');
+  await assert.rejects(renderer.run(renderer.parse('[**![Logo](logo.png)**][api]\n\n[api]: #assert-similar-json'), {
+    path: '/repo/versioned_docs/version-8.x/test.md',
+  }), /stale link cannot be retired safely/);
 });
 
 test('renderer retires a removed API link without losing its label', async () => {

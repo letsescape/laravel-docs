@@ -5,7 +5,7 @@ import {docsPrismTheme} from './src/utils/docs-prism-theme';
 import type {Config, PluginConfig} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import autoLanguagePlugin from './src/remark/auto-language-plugin';
-import replacePlaceholdersPlugin from './src/remark/replace-placeholders';
+import replacePlaceholdersPlugin, {resolveReferencesPlugin} from './src/remark/replace-placeholders';
 import anchorMappingPlugin from './src/remark/anchor-mapping';
 import documentTocPlugin, {documentTocExportPlugin} from './src/remark/document-toc';
 import githubAdmonitionPlugin from './src/remark/github-admonition';
@@ -188,6 +188,7 @@ const config: Config = {
         editUrl: ({version, locale, docPath}: {version: string; locale: string; docPath: string}) =>
           `https://github.com/letsescape/laravel-docs/tree/main/content/translations/docs/${framework}/${version}/${locale}/${docPath}`,
         beforeDefaultRemarkPlugins: [
+          resolveReferencesPlugin,
           [
             validateLocalAssetsPlugin,
             {
@@ -197,13 +198,13 @@ const config: Config = {
             },
           ],
           anchorMappingPlugin,
+          stripPandocAttrsPlugin,
           documentTocPlugin,
         ],
         remarkPlugins: [
           styleJsxCleanupPlugin,
           githubAdmonitionPlugin,
           methodClassPlugin,
-          stripPandocAttrsPlugin,
           [replacePlaceholdersPlugin, {siteDir: SITE_DIR, latestPhpVersion}],
           documentTocExportPlugin,
           [autoLanguagePlugin, {framework}],
