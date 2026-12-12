@@ -19,6 +19,9 @@ from .common import SyncError, digest, fingerprint, json_bytes, read_json, relat
 from .targets import Target
 
 
+LICENSE_FILENAME = "license.md"
+
+
 @dataclass
 class Snapshot:
     target: str
@@ -248,10 +251,10 @@ def collect_git(target: Target, version: str, cache: Path, deadline=None) -> Sna
             continue
         description, raw_path = entry.split(b"\t", 1)
         path = raw_path.decode()
-        license_file = path.lower() in {"license.md", "license"}
+        license_file = path.lower() in {LICENSE_FILENAME, "license"}
         if not path.startswith(prefix) and not license_file:
             continue
-        relative = "license.md" if license_file else path[len(prefix):]
+        relative = LICENSE_FILENAME if license_file else path[len(prefix):]
         if not (relative.endswith(".md") or Path(relative).suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}):
             continue
         relative_path(relative)
@@ -275,7 +278,7 @@ def collect_git(target: Target, version: str, cache: Path, deadline=None) -> Sna
             raise SyncError("source_limit", "문서집 크기 상한을 초과했습니다.")
         files[relative] = data
     if "documentation.md" not in files or not any(
-        name.endswith(".md") and Path(name).name.lower() not in {"documentation.md", "readme.md", "license.md"}
+        name.endswith(".md") and Path(name).name.lower() not in {"documentation.md", "readme.md", LICENSE_FILENAME}
         and not any(part.startswith("_") or part == "origin" for part in Path(name).parts)
         for name in files
     ):

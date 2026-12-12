@@ -140,6 +140,9 @@ class SourcesTests(unittest.TestCase):
                                  check=True, capture_output=True, text=True).stdout
         self.assertIn('?' + git('rev-parse', 'HEAD:unrelated.md'), objects)
         with self.assertRaises(SyncError): collect_git(target, 'missing', root / 'cache')
+        git('mv', 'LICENSE', 'LICENSE.md')
+        git('commit', '-m', 'license with markdown extension')
+        self.assertEqual(collect_git(target, 'main', root / 'cache').files, snapshot.files)
         (upstream / 'docs/guide.md').unlink()
         git('add', '.');git('commit', '-m', 'index, license and image only')
         with self.assertRaises(SyncError) as error:
