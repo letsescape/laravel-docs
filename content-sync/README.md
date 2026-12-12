@@ -13,7 +13,9 @@
 예약 실행은 변경을 확인하는 `plan` 모드입니다. 번역하거나 배포하지 않습니다.
 월말에는 실행 간격이 정확히 48시간이 아닐 수 있습니다.
 
-수동 실행에서 대상과 처리 방식을 선택합니다. 문서는 버전도 선택할 수 있습니다.
+수동 실행에서 대상과 처리 방식을 선택합니다.
+문서 버전을 지정할 때는 해당 버전을 지원하는 대상도 선택합니다.
+예를 들어 PHP 13.x는 `target=docs.php`와 `version=13.x`를 함께 지정합니다.
 
 | 모드 | 동작 |
 | --- | --- |
@@ -24,7 +26,7 @@
 | `run` | 재개할 수 있는 스냅샷을 사용하거나 최신 원문을 수집한 뒤 번역합니다. |
 
 API 번역에는 `allow_api=true`가 필요합니다.
-후보를 반영하려면 `translate`, `migrate` 또는 `run`에서 `publish=true`를 지정합니다.
+후보를 반영하려면 `main` 브랜치에서 `translate`, `migrate` 또는 `run`을 선택하고 `publish=true`를 지정합니다.
 두 옵션의 기본값은 모두 `false`입니다.
 `publish=true`이면 사이트 검증을 통과한 후보를 반영하고 배포합니다.
 
@@ -65,6 +67,9 @@ API 요청과 보정은 provider당 2회 한도를 공유하며, 번역 조각�
 `production`은 API를 사용하며 `--allow-api`가 필요합니다.
 이 값은 실행 방식만 선택하며 개발·운영 키를 분리하지 않습니다.
 명시한 환경변수는 `.env`보다 우선합니다.
+
+Docker 번역 이미지에는 Codex CLI와 호스트의 로그인 정보가 없습니다.
+`make translate`로 API 번역을 실행하려면 `CONTENT_SYNC_ENV=production`을 설정하고 `ARGS`에 `--allow-api`를 포함합니다.
 
 ```bash
 make content-run ARGS='plan --group home'

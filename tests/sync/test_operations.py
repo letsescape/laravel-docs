@@ -184,7 +184,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn('--model', arguments)
 
     def test_publish_rejects_modes_without_candidates_before_work_starts(self):
-        env = {'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
+        env = {'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': '',
+               'GITHUB_REF': 'refs/heads/main'}
         for mode in ('plan', 'sync', 'translate', 'run', 'migrate'):
             for publish in ('true', 'false'):
                 with self.subTest(mode=mode, publish=publish):
@@ -194,6 +195,15 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(result.returncode != 0, rejected, result.stderr)
                     if rejected:
                         self.assertIn('publish', result.stderr)
+
+    def test_publish_rejects_non_main_refs_before_translation(self):
+        env = {'MODE': 'run', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
+        for ref in ('refs/heads/feature', 'refs/tags/main'):
+            for publish in ('true', 'false'):
+                with self.subTest(ref=ref, publish=publish):
+                    result = self.shell('sync-content.yml', 'Validate group and checkpoint selection',
+                                        {**env, 'GITHUB_REF': ref, 'PUBLISH': publish})
+                    self.assertEqual(result.returncode != 0, publish == 'true', result.stderr)
 
     def test_plan_summary_reports_change_counts_and_notice(self):
         with tempfile.TemporaryDirectory() as temporary:

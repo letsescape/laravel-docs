@@ -14,7 +14,7 @@ on:
         description: '단일 대상 (비우면 이 그룹 전체)'
         type: string
       version:
-        description: '문서 버전 (예: 13.x, 0.x)'
+        description: '문서 버전 (대상과 함께 지정, docs.php는 13.x, docs.go는 0.x 등)'
         type: string
       model:
         description: OpenAI 모델 ID (비우면 OPENAI_MODEL 사용)

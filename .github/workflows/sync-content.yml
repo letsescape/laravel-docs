@@ -76,6 +76,10 @@ jobs:
             echo 'publish requires translate, run, or migrate; plan and sync do not create candidates.' >&2
             exit 1
           fi
+          if [ "$PUBLISH" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo 'Production publication requires the main branch.' >&2
+            exit 1
+          fi
           case "$GROUP" in docs|home) ;; *) exit 1 ;; esac
           case "$TARGET" in ''|"$GROUP".*) ;; *) echo 'Target must belong to the selected group.' >&2; exit 1 ;; esac
           if [ "$GROUP" != docs ] && [ -n "$VERSION" ]; then
