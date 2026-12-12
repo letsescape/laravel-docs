@@ -67,12 +67,17 @@ class ProviderTests(unittest.TestCase):
     def test_preserved_names_and_identifiers_do_not_require_added_locale_text(self):
         for locale in ('ko', 'ja'):
             for source in ('Laracon EU', 'Laracon India', 'Laravel Live Japan', '**Passport**',
+                           'SQL Server', 'Google Cloud', 'GraphQL', 'OAuth', 'accessor', 'Castable',
+                           'Amazon', 'Cashier-Paddle', 'IDs', '**PHP**', '**JSON-LD**', '**PHP / JSON**',
                            '**whereBetween / orWhereBetween**'):
                 with self.subTest(locale=locale, source=source):
                     self.assertEqual(translated_fields(json.dumps({'name': source}), {'name': source}, locale), {'name': source})
-            for source in ('Getting Started', 'Install Passport', 'The application uses Passport.'):
+            for source in ('Getting Started', 'Install Passport', 'The application uses Passport.',
+                           '**DO NOT DELETE THIS FILE**', '**MUST**', '**NEVER**'):
                 with self.subTest(locale=locale, source=source), self.assertRaisesRegex(SyncError, 'field name'):
                     translated_fields(json.dumps({'name': source}), {'name': source}, locale)
+            with self.assertRaisesRegex(SyncError, 'field name'):
+                translated_fields('{"name":"**Python**"}', {'name': '**PHP**'}, locale)
         with self.assertRaisesRegex(SyncError, 'field name'):
             translated_fields('{"name":""}', {'name': 'Title'}, 'ko')
 

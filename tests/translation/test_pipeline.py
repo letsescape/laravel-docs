@@ -124,6 +124,44 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(repeated, (updated, updated_state))
                 self.assertEqual(translator.calls, 0)
 
+    def test_parser_heading_boundaries_preserve_metadata_anchors_and_non_atx_titles(self):
+        for heading in ('Title\n=====', 'First line\nSecond line\n---', '##\tTab', '###'):
+            with self.subTest(heading=heading):
+                source = '---\nslug: /\n---\n\n<a name="title"></a>\n' + heading + '\n'
+                translator = self.translator()
+                result, state = render(source, version='13.x', locale='ko', framework='php',
+                                       document='guide.md', translator=translator)
+                self.assertTrue(result.startswith('---\nslug: /\n---\n\n<a name="title"></a>\n<!--'))
+                self.assertTrue(result.endswith('-->\n' + heading + '\n'))
+                self.assertEqual(without_annotations(result, source), source)
+                self.assertEqual(len(state['units']), 1)
+                self.assertEqual(translator.calls, 0)
+
+    def test_broken_inline_emphasis_is_repaired_before_caching(self):
+        for prose, broken, fixed in [
+            ('**`run`** starts.', '**`run`**은 시작합니다.', '**`run`은** 시작합니다.'),
+            ('Use *only* here.', '여기에서만* 사용합니다.', '여기에서*만* 사용합니다.'),
+        ]:
+            for table in (False, True):
+                with self.subTest(prose=prose, table=table):
+                    translator = self.translator()
+                    source = f'| Action |\n| --- |\n| {prose} |\n' if table else prose + '\n'
+                    def adapter(config, prompt, timeout):
+                        value = broken if translator.calls == 1 else fixed
+                        masked = value.replace('`run`', '⟦P0⟧')
+                        return Reply(json.dumps({'0': '| 작업 |', '2': f'| {masked} |'} if table else {'0': masked}))
+                    translator.adapter = adapter
+                    result, _ = render(source, version='13.x', locale='ko', framework='php',
+                                       document='guide.md', translator=translator)
+                    self.assertIn(fixed, result)
+                    self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
+
+    def test_legacy_emphasis_differences_do_not_invalidate_existing_units(self):
+        source = 'Use *only* here.\n'
+        output = '<!-- Use *only* here. -->\n여기에서만 사용합니다.\n'
+        state = map_existing(source, output, version='13.x')
+        self.assertTrue(state['units'][0]['reusable'])
+
     def test_master_root_api_link_uses_latest_stable_version(self):
         source = ('- ## Basics\n    - [API Documentation](https://api.laravel.com/docs/12.x)\n'
                   '- [API Documentation](https://api.laravel.com/docs/12.x)\n')
@@ -157,16 +195,21 @@ class PipelineTests(unittest.TestCase):
                                document='packages.md', translator=translator)
             self.assertEqual(without_annotations(result, source), source)
 
-    def test_table_rows_are_batched_without_changing_structure(self):
-        source = '| Method | Description |\n| --- | --- |\n' + ''.join(
-            f'| `task{index}()` | Run task every day. |\n' for index in range(40))
+    def table_translator(self):
         translator = self.translator()
         def adapter(config, prompt, timeout):
             payload = json.loads(next(line for line in reversed(prompt.splitlines()) if line.startswith('{')))
             return Reply(json.dumps({key: value.replace('Method', '메서드').replace('Description', '설명')
                                     .replace('Run task every day.', '매일 작업을 실행합니다.')
+                                    .replace('Run task.', '작업을 실행합니다.')
                                     for key, value in payload['fields'].items()}, ensure_ascii=False))
         translator.adapter = adapter
+        return translator
+
+    def test_table_rows_are_batched_without_changing_structure(self):
+        source = '| Method | Description |\n| --- | --- |\n' + ''.join(
+            f'| `task{index}()` | Run task every day. |\n' for index in range(40))
+        translator = self.table_translator()
         result, state = render(source, version='12.x', locale='ko', framework='php',
                                document='scheduling.md', translator=translator)
         self.assertEqual(signature(without_annotations(result, source)), signature(source))
@@ -181,7 +224,7 @@ class PipelineTests(unittest.TestCase):
     def test_large_table_splits_batches_and_preserves_each_row(self):
         source = '| Method | Description |\n| --- | --- |\n' + ''.join(
             f'| `task{index}()` | Run task. {"More details. " * 40}|\n' for index in range(60))
-        translator = self.translator()
+        translator = self.table_translator()
         result = translate_table(source, translator, {'locale': 'ko'})
         self.assertGreater(translator.calls, 1)
         self.assertLess(translator.calls, 10)

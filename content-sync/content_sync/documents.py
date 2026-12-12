@@ -38,6 +38,7 @@ class Unit:
     end: int
     context: str
     fixed: bool
+    heading_span: tuple[int, int] | None = None
 
 
 def normalized(source: str, version: str) -> str:
@@ -192,7 +193,9 @@ def split(source: str, *, visible: str | None = None) -> list[Unit]:
         if kind in {"bullet_list", "ordered_list"}:
             content = re.sub(r"[\s*+\-\d.]", "", body)
             fixed = bool(content) and not re.sub(r"\[[^]]+\]\(#[^)]+\)", "", content)
-        units.append(Unit(kind, source[previous:offsets[end]], previous, offsets[end], "\n".join(body for _, body in headings), fixed))
+        heading_span = (offsets[begin] - previous, offsets[end] - previous) if kind == "heading" else None
+        units.append(Unit(kind, source[previous:offsets[end]], previous, offsets[end],
+                          "\n".join(body for _, body in headings), fixed, heading_span))
         previous = offsets[end]
     if not units:
         if source.strip():
@@ -240,7 +243,7 @@ class HtmlShape(HTMLParser):
             self.parts.append(["charref", name])
 
 
-def signature(source: str) -> list:
+def signature(source: str, *, check_emphasis: bool = True) -> list:
     signature, protected = [], []
     source = FRONTMATTER.sub("", source)
     parsed = tokens(without_anchors(source))
@@ -259,6 +262,8 @@ def signature(source: str) -> list:
         for child in token.children or []:
             if child.type in {"code_inline", "html_inline"}:
                 protected.append([child.type, child.content])
+            elif check_emphasis and child.type in {"strong_open", "em_open"}:
+                protected.append([child.type])
             elif child.type in {"link_open", "image"}:
                 protected.append([child.type, child.attrs])
     return signature + sorted(protected, key=lambda value: json.dumps(value, sort_keys=True))
@@ -266,7 +271,7 @@ def signature(source: str) -> list:
 
 def migration_signature(source: str, version: str) -> list:
     source = re.sub(r"(?m)^(#{1,6} (?:[^\n]*?\S|[^\S\n]))\s+\{\.[^{}\n]+\}\s*$", r"\1", source)
-    result = signature(source)
+    result = signature(source, check_emphasis=False)
     for part in result:
         if part[0] == "code":
             part[1] = "\n".join(line.rstrip() for line in part[1].splitlines()).strip("\n")
@@ -403,7 +408,13 @@ def translate_table(body: str, translator: Translator, payload: dict) -> str:
             for key, value in values.items():
                 if "\n" in value or value.count("|") != pending[key].count("|"):
                     raise SyncError("table_structure", "표 행의 열 수 또는 줄 수가 변경됐습니다.")
-            return {key: restore(value, markers[key]) for key, value in values.items()}
+            restored = {key: restore(value, markers[key]) for key, value in values.items()}
+            indices = [0, 1, *(int(key) for key in pending if key != "0")]
+            original = "\n".join(lines[i] for i in indices)
+            translated = "\n".join(restored.get(str(i), lines[i]) for i in indices)
+            if signature(translated) != signature(original):
+                raise SyncError("table_structure", "번역이 표의 Markdown 구조를 변경했습니다.")
+            return restored
         values = translator.translate({**payload, "header": lines[0], "fields": pending,
                                        "numbers": number_context(markers),
                                        "output": "JSON object with exactly the same row IDs; keep each row on one line"}, validate)
@@ -539,9 +550,9 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             if digest(output) != old_record["output_hash"]:
                 raise SyncError("state_mismatch", "기존 번역 조각의 해시가 다릅니다.")
         elif unit.fixed:
-            if unit.kind == "heading":
-                heading = re.search(r"(?m)^ {0,3}#{1,6} .+$", unit.text)
-                output = unit.text[:heading.start()] + annotate(heading[0]) + unit.text[heading.start():]
+            if unit.heading_span:
+                start, end = unit.heading_span
+                output = unit.text[:start] + annotate(unit.text[start:end].rstrip("\r\n")) + unit.text[start:]
             else:
                 output = unit.text
         else:

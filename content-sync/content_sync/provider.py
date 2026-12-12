@@ -27,8 +27,14 @@ PRESERVED_NAMES = frozenset((
     "Pennant Reverb Octane Horizon Telescope Folio Volt Inertia Livewire Jetstream Sanctum Passport Fortify "
     "Socialite Scout Pint Dusk Sail Valet Herd Homestead Envoy Mix Vite Boost FrankenPHP Swoole RoadRunner "
     "Node npm Yarn Bun PHPUnit Pest Mockery PsySH Symfony Carbon Faker Guzzle MySQL MariaDB PostgreSQL "
-    "SQLite MongoDB Redis DynamoDB Azure Cloudflare Docker Kubernetes Nginx Apache Linux Ubuntu Windows macOS Xdebug"
-).split())
+    "SQLite MongoDB Redis DynamoDB Azure Cloudflare Docker Kubernetes Nginx Apache Linux Ubuntu Windows macOS Xdebug "
+    "OAuth GraphQL accessor mutator cast casting Castable nullable JavaScript TypeScript React Vue Svelte Alpine "
+    "Tailwind Memcached Stripe Paddle Pusher Ably Algolia Meilisearch Typesense Mailgun Postmark Resend SendGrid "
+    "Slack Discord GitHub GitLab Bitbucket Datadog Sentry Bugsnag Monolog OpenID gRPC WebSocket IPv4 IPv6 SaaS PaaS IaaS "
+    "Amazon Cashier-Paddle IDs PHP REPL AWS S3 EC2 SQS SES GCP JWT SAML OIDC JSON JSON-LD YAML CSV XML HTML CSS SQL "
+    "REST RPC MIME UTF-8 UUID ULID RFC API URL URI HTTP HTTPS SSL TLS TCP UDP IP DNS FTP SSH CLI GUI IDE SPA SSR CSR "
+    "ORM DTO MVC CRUD ACID XSS CSRF CORS SSO MFA 2FA RBAC ACL ID JS TS MD GET POST PUT PATCH DELETE HEAD OPTIONS MCP AI LLM SDK"
+).split()) | {"SQL Server", "Google Cloud"}
 
 
 @dataclass(frozen=True)
@@ -379,13 +385,13 @@ def translated_fields(text: str, expected: dict[str, str], locale: str) -> dict[
             raise SyncError("glossary_mismatch", f"field {key}: translate provider as 프로바이더, not 제공자 or 공급자.")
         if locale == "ko" and re.search(r"\btasks?\b", prose, re.I) and "태스크" in value:
             raise SyncError("glossary_mismatch", f"field {key}: translate task as 작업, not 태스크.")
-        acronym = bool(re.fullmatch(r"[A-Z0-9 /+.-]+", prose.strip()))
         label = prose.strip().strip('*')
         names = label.split(' / ')
         preserved = value.strip() == source.strip() and (
-            all(name in PRESERVED_NAMES or re.fullmatch(r"[a-z]+(?:[A-Z][a-z0-9]+)+", name) for name in names)
+            re.fullmatch(r"[A-Z0-9 /+.-]+", prose.strip())
+            or all(name in PRESERVED_NAMES or re.fullmatch(r"[a-z]+(?:[A-Z][a-z0-9]+)+", name) for name in names)
             or re.fullmatch(r"(?:Laracon|Laravel Live)(?: [A-Z][A-Za-z0-9-]*){0,3}", label)
         )
-        if not acronym and not preserved and re.search(r"[A-Za-z]{3}", prose) and not re.search(pattern, value):
+        if not preserved and re.search(r"[A-Za-z]{3}", prose) and not re.search(pattern, value):
             raise SyncError("locale_mismatch", f"field {key}: 목표 언어의 번역이 없습니다.")
     return result
