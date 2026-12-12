@@ -52,10 +52,21 @@ test.describe('Docs rendering', () => {
       await expect(homeLink).toHaveAttribute('href', `${prefix}/`);
       await page.waitForTimeout(3500);
       await expect(page).toHaveURL((url) => `${url.pathname}${url.search}${url.hash}` === path);
+      await expect(page.locator('link[rel="canonical"], link[hreflang], meta[property="og:url"]')).toHaveCount(0);
       await homeLink.focus();
       await page.keyboard.press('Enter');
       await page.waitForURL((url) => url.pathname === `${prefix}/`);
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    });
+
+    test(`${locale} missing framework document keeps the recovery link after hydration`, async ({page}) => {
+      const response = await page.goto(`${prefix}/php/docs/verification-missing-page/`);
+      expect(response?.status()).toBe(404);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      await expect(page.locator('main a')).toHaveAttribute('href', `${prefix}/`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+      await expect(page.locator('link[rel="canonical"], link[hreflang]')).toHaveCount(0);
     });
 
     test(`${locale} missing versioned document preserves its address and 404 page`, async ({page}) => {
@@ -68,6 +79,7 @@ test.describe('Docs rendering', () => {
       const original = new URL(page.url());
       expect(`${original.pathname}${original.search}${original.hash}`).toBe(path);
       await expect(page.getByRole('heading', {level: 1})).toHaveText(title);
+      await expect(page.locator('link[rel="canonical"], link[hreflang], meta[property="og:url"]')).toHaveCount(0);
     });
   }
 

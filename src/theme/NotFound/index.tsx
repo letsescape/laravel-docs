@@ -1,19 +1,13 @@
 import React, {type ReactNode, useEffect} from 'react';
-import Translate, {translate} from '@docusaurus/Translate';
 import {useHistory} from '@docusaurus/router';
-import {PageMetadata} from '@docusaurus/theme-common';
 import Layout from '@theme/Layout';
-import Heading from '@theme/Heading';
+import NotFoundContent from '@theme/NotFound/Content';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useAllDocsData} from '@docusaurus/plugin-content-docs/client';
 import {canonicalPhpDocUrl} from '@site/src/utils/php-doc-url.mjs';
 import {latestDocsVersion} from '@site/src/utils/docs';
 
 export default function NotFound(): ReactNode {
-  const title = translate({
-    id: 'theme.NotFound.title',
-    message: 'Page Not Found',
-  });
   const {siteConfig, i18n} = useDocusaurusContext();
   const history = useHistory();
   const docs = useAllDocsData();
@@ -25,7 +19,6 @@ export default function NotFound(): ReactNode {
   const baseUrl = siteConfig.baseUrl.endsWith('/')
     ? siteConfig.baseUrl
     : `${siteConfig.baseUrl}/`;
-  const target = baseUrl;
   useEffect(() => {
     let {pathname, search, hash} = window.location;
 
@@ -62,30 +55,7 @@ export default function NotFound(): ReactNode {
       }
       return undefined;
     }
-  }, [baseUrl, target, history, i18n, docs]);
+  }, [baseUrl, history, i18n, docs]);
 
-  return (
-    <>
-      <PageMetadata title={title}>
-        <meta name="robots" content="noindex, follow" />
-      </PageMetadata>
-      <Layout>
-        <main className="container margin-vert--xl">
-          <div className="row">
-            <div className="col col--6 col--offset-3">
-              <Heading as="h1" className="hero__title">{title}</Heading>
-              <p><Translate id="theme.NotFound.p1">We could not find what you were looking for.</Translate></p>
-              <p><Translate id="theme.NotFound.p2">Please contact the owner of the site that linked you to the original URL and let them know their link is broken.</Translate></p>
-              <a className="button button--secondary" href={target}>
-                {translate({
-                  id: 'theme.NotFound.goHome',
-                  message: 'Go to main page →',
-                })}
-              </a>
-            </div>
-          </div>
-        </main>
-      </Layout>
-    </>
-  );
+  return <Layout><NotFoundContent /></Layout>;
 }

@@ -2,15 +2,16 @@ import React from 'react';
 import Head from '@docusaurus/Head';
 import {useLocation} from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import routes from '@generated/routes';
+import {matchRoutes} from 'react-router-config';
 import SiteMetadata from '@theme-original/SiteMetadata';
 
 export default function SiteMetadataWrapper() {
   const {pathname} = useLocation();
   const {siteConfig: {baseUrl, url}, i18n: {currentLocale}} = useDocusaurusContext();
-  // 오류 HTML에는 존재하지 않는 /404.html/ 대표 URL과 언어별 링크를 생성하지 않는다.
-  if (pathname.replace(/\/$/, '') === `${baseUrl}404.html`) return null;
-  const ja = currentLocale === 'ja';
+  if (!matchRoutes(routes, pathname).some(({route}) => route.exact)) return null;
   const pagePath = pathname.replace(/\/?$/, '/');
+  const ja = currentLocale === 'ja';
   return <>
     <SiteMetadata />
     <Head>
