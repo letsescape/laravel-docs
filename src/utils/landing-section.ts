@@ -11,7 +11,7 @@ export function observeLandingSections(
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
       // 화면 하단에서는 여러 앵커의 스크롤 위치가 같을 수 있다.
       const target = sections.find(section => section.id === window.location.hash.slice(1));
-      const aligned = target && target.getBoundingClientRect().top >= parseFloat(getComputedStyle(target).scrollMarginTop) - 1;
+      const aligned = target && target.getBoundingClientRect().top >= Number.parseFloat(getComputedStyle(target).scrollMarginTop) - 1;
       onUpdate(aligned ? target.id : sections.at(-1)!.id);
       return;
     }

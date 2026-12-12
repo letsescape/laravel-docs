@@ -59,7 +59,7 @@ export default function Home(): ReactNode {
     document.body.classList.add('homepage-layout');
     const stop = observeLandingSections(
       sections.map(({id}) => id),
-      first => parseFloat(getComputedStyle(first).scrollMarginTop) + 2,
+      first => Number.parseFloat(getComputedStyle(first).scrollMarginTop) + 2,
       setActiveSection,
     );
     return () => {
