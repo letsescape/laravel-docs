@@ -1,16 +1,40 @@
-import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmdirSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
+import {managedSource} from './source-path.mjs';
+
+function assertNoSymlinks(root, file) {
+  let current = root;
+  for (const part of path.relative(root, file).split(path.sep)) {
+    current = path.join(current, part);
+    const stat = lstatSync(current, {throwIfNoEntry: false});
+    if (stat?.isSymbolicLink()) throw new Error(`사이트 경로는 심볼릭 링크일 수 없습니다: ${current}`);
+    if (!stat?.isDirectory()) break;
+  }
+}
+
+// 파일과 경로가 겹치는 빈 디렉터리만 제거한다. 다른 파일이 남아 있으면 rmdirSync가 실패한다.
+function removeEmptyDirectories(directory) {
+  for (const entry of readdirSync(directory, {withFileTypes: true})) {
+    if (entry.isDirectory()) removeEmptyDirectories(path.join(directory, entry.name));
+  }
+  rmdirSync(directory);
+}
 
 export function prepareSite(root) {
   root = path.resolve(root);
   const siteDir = path.join(root, '.cache/docusaurus');
   const files = new Map();
   function collect(source, destination) {
+    assertNoSymlinks(root, path.dirname(path.join(root, source)));
+    walk(source, destination);
+  }
+  function walk(source, destination) {
     const stat = lstatSync(path.join(root, source));
     if (stat.isSymbolicLink()) throw new Error(`사이트 입력은 심볼릭 링크일 수 없습니다: ${source}`);
     if (stat.isDirectory()) {
       for (const name of readdirSync(path.join(root, source))) {
-        collect(path.join(source, name), path.join(destination, name));
+        walk(path.join(source, name), path.join(destination, name));
       }
     } else if (stat.isFile()) files.set(destination, source);
   }
@@ -38,29 +62,48 @@ export function prepareSite(root) {
       }
     }
   }
-  function assertOutputPath(destination) {
-    for (let file = path.join(siteDir, destination); file !== root; file = path.dirname(file)) {
-      if (lstatSync(file, {throwIfNoEntry: false})?.isSymbolicLink()) {
-        throw new Error(`사이트 생성 경로는 심볼릭 링크일 수 없습니다: ${file}`);
-      }
-    }
-  }
-  assertOutputPath('.prepared-files.json');
   const manifestPath = path.join(siteDir, '.prepared-files.json');
+  assertNoSymlinks(root, manifestPath);
   const previous = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : [];
   if (!Array.isArray(previous) || previous.some(name => typeof name !== 'string' || path.isAbsolute(name) ||
       name.split(/[\\/]/).includes('..'))) throw new Error('생성 파일 목록에 잘못된 경로가 있습니다.');
-  for (const destination of new Set([...files.keys(), ...previous])) assertOutputPath(destination);
+  for (const destination of new Set([...files.keys(), ...previous])) {
+    assertNoSymlinks(root, path.join(siteDir, destination));
+  }
+  for (const destination of previous) {
+    if (files.has(destination)) continue;
+    const output = path.join(siteDir, destination);
+    if (existsSync(output) && lstatSync(output).isFile()) rmSync(output);
+  }
   for (const [destination, source] of files) {
     const output = path.join(siteDir, destination);
     const data = readFileSync(path.join(root, source));
-    if (existsSync(output) && readFileSync(output).equals(data)) continue;
+    const existing = lstatSync(output, {throwIfNoEntry: false});
+    if (existing?.isDirectory()) removeEmptyDirectories(output);
+    else if (existing && readFileSync(output).equals(data)) continue;
     mkdirSync(path.dirname(output), {recursive: true});
     writeFileSync(output, data);
   }
-  for (const destination of previous) {
-    if (!files.has(destination)) rmSync(path.join(siteDir, destination), {force: true});
-  }
   writeFileSync(manifestPath, JSON.stringify([...files.keys()]) + '\n');
   return siteDir;
+}
+
+export function applySiteEdits(root, siteDir, before, files) {
+  const conflicts = [];
+  for (const file of files) {
+    const data = readFileSync(file);
+    const original = before.get(file);
+    if (original?.equals(data)) continue;
+    const destination = path.join(root, managedSource(siteDir, file));
+    assertNoSymlinks(root, destination);
+    const current = existsSync(destination) ? readFileSync(destination) : undefined;
+    if (current?.equals(data)) continue;
+    if (!isDeepStrictEqual(current, original)) {
+      conflicts.push(destination);
+      continue;
+    }
+    mkdirSync(path.dirname(destination), {recursive: true});
+    writeFileSync(destination, data);
+  }
+  if (conflicts.length) throw new Error(`명령 실행 중 파일이 변경되어 건너뛰었습니다: ${conflicts.join(', ')}`);
 }

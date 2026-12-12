@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
-import {prepareSite} from './prepare.mjs';
+import {applySiteEdits, prepareSite} from './prepare.mjs';
 import {managedSource, sourceVcs} from './source-path.mjs';
 import {upstreamDocLink} from '../utils/upstream-doc-link.mjs';
 
@@ -96,6 +96,7 @@ test('preparation updates edits and deletions, retaining unchanged files and Doc
   assert.equal(readFileSync(generated, 'utf8'), '# Edited');
   assert.equal(readFileSync(path.join(siteDir, 'i18n/ja/code.json'), 'utf8'), '{"title":{"message":"変更"}}');
   assert.equal(existsSync(path.join(siteDir, 'i18n/ja/docusaurus-plugin-content-docs-go/version-main/images/example.png')), false);
+  assert.equal(existsSync(path.join(siteDir, 'i18n/ja/docusaurus-plugin-content-docs-go/version-main/images')), true);
   assert.equal(existsSync(path.join(siteDir, '.docusaurus/state.json')), true);
 });
 
@@ -110,6 +111,62 @@ test('invalid versions and missing translations fail before changing the generat
   rmSync(path.join(root, 'content/translations/docs/go/main/ja'), {recursive: true});
   assert.throws(() => prepareSite(root), /ENOENT/);
   assert.equal(readFileSync(generated, 'utf8'), '# php main ko\n');
+});
+
+test('preparation rejects symlinks in parent directories of nested inputs', t => {
+  const {root} = fixture(t);
+  const source = path.join(root, 'content/sidebars');
+  renameSync(source, source + '-elsewhere');
+  symlinkSync(source + '-elsewhere', source);
+  assert.throws(() => prepareSite(root), /심볼릭 링크/);
+  assert.equal(existsSync(path.join(root, '.cache/docusaurus')), false);
+});
+
+test('CLI edits preserve manual changes and deletions without losing independent new files', t => {
+  const {root, write} = fixture(t);
+  const siteDir = prepareSite(root);
+  const existing = path.join(siteDir, 'i18n/ja/code.json');
+  const added = path.join(siteDir, 'i18n/ko/code.json');
+  const before = new Map([[existing, readFileSync(existing)]]);
+  const apply = () => applySiteEdits(root, siteDir, before, [existing, added]);
+  write('.cache/docusaurus/i18n/ko/code.json', '{"new":true}');
+  writeFileSync(existing, '{"edited":true}');
+  const source = path.join(root, 'src/i18n/ja/code.json');
+  writeFileSync(source, '{"manual":true}');
+  assert.throws(apply, /파일이 변경/);
+  assert.equal(readFileSync(source, 'utf8'), '{"manual":true}');
+  assert.equal(readFileSync(path.join(root, 'src/i18n/ko/code.json'), 'utf8'), '{"new":true}');
+  rmSync(source);
+  assert.throws(apply, /파일이 변경/);
+  assert.equal(existsSync(source), false);
+  writeFileSync(source, before.get(existing));
+  apply();
+  assert.equal(readFileSync(source, 'utf8'), '{"edited":true}');
+});
+
+test('prepared files can switch between files and directories without removing unmanaged files', t => {
+  const {root, write} = fixture(t);
+  const source = path.join(root, 'static/asset');
+  write('static/asset', 'old');
+  const siteDir = prepareSite(root);
+  rmSync(source);
+  write('static/asset/icons/icon.svg', 'icon');
+  prepareSite(root);
+  assert.equal(readFileSync(path.join(siteDir, 'static/asset/icons/icon.svg'), 'utf8'), 'icon');
+  rmSync(source, {recursive: true});
+  write('src/icon', 'old');
+  prepareSite(root);
+  rmSync(path.join(root, 'src/icon'));
+  write('src/icon/logo.svg', 'logo');
+  write('static/asset', 'new');
+  write('.cache/docusaurus/static/asset/preserve.txt', 'preserved');
+  assert.throws(() => prepareSite(root), /ENOTEMPTY/);
+  const unmanaged = path.join(siteDir, 'static/asset/preserve.txt');
+  assert.equal(readFileSync(unmanaged, 'utf8'), 'preserved');
+  rmSync(unmanaged);
+  prepareSite(root);
+  assert.equal(readFileSync(path.join(siteDir, 'src/icon/logo.svg'), 'utf8'), 'logo');
+  assert.equal(readFileSync(path.join(siteDir, 'static/asset'), 'utf8'), 'new');
 });
 
 test('preparation rejects generated-path symlinks and manifest traversal before writing', t => {

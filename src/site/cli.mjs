@@ -1,9 +1,8 @@
 import {spawn} from 'node:child_process';
-import {existsSync, mkdirSync, readFileSync, readdirSync, watch, writeFileSync} from 'node:fs';
+import {readFileSync, readdirSync, watch} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {prepareSite} from './prepare.mjs';
-import {managedSource} from './source-path.mjs';
+import {applySiteEdits, prepareSite} from './prepare.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const [command = 'build', ...args] = process.argv.slice(2);
@@ -41,14 +40,7 @@ if (command !== 'prepare') {
     clearTimeout(timer);
     watchers.forEach(watcher => watcher.close());
     if (code === 0 && ['write-translations', 'swizzle'].includes(command)) {
-      for (const file of editableFiles()) {
-        const destination = path.join(root, managedSource(siteDir, file));
-        const data = readFileSync(file);
-        if (before.get(file)?.equals(data)) continue;
-        if (existsSync(destination) && readFileSync(destination).equals(data)) continue;
-        mkdirSync(path.dirname(destination), {recursive: true});
-        writeFileSync(destination, data);
-      }
+      applySiteEdits(root, siteDir, before, editableFiles());
     }
     process.exitCode = code ?? (signal ? 1 : 0);
   });
