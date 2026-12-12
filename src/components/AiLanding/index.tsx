@@ -5,6 +5,7 @@ import Layout from '@theme/Layout';
 import SocialCard from '@site/src/components/SocialCard';
 import {landingDescriptions} from '@site/src/utils/product-metadata';
 import {useFrameworkDocLink} from '@site/src/utils/framework-docs';
+import {observeLandingSections} from '@site/src/utils/landing-section';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import {productNames, start, type Copy, type Example, type ProductPage} from './content';
 import {Faq} from './Faq';
@@ -57,17 +58,11 @@ export default function AiLanding({page, renderDemo}: {
   const primary = docLink('php', page.doc);
   const [activeSection, setActiveSection] = useState(page.sections[0].id);
 
-  useEffect(() => {
-    const nodes = [...page.sections.map(section => section.id), page.startId]
-      .map(id => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    function updateActive() {
-      const visible = nodes.filter(node => node.getBoundingClientRect().top <= window.innerHeight * 0.32);
-      setActiveSection((visible.at(-1) ?? nodes[0])?.id);
-    }
-    updateActive();
-    window.addEventListener('scroll', updateActive, {passive: true});
-    return () => window.removeEventListener('scroll', updateActive);
-  }, [page]);
+  useEffect(() => observeLandingSections(
+    [...page.sections.map(section => section.id), page.startId],
+    () => window.innerHeight * 0.32,
+    setActiveSection,
+  ), [page]);
 
   const actions = (
     <div className={styles.actions}>

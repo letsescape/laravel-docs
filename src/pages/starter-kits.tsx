@@ -26,6 +26,7 @@ export default function StarterKitsPage() {
   const {status, copy} = useCopyCommand(command);
   const [layout, setLayout] = useState('simple');
   const auth = ['simple', 'card', 'split'].includes(layout);
+  const layoutFile = auth ? 'auth-layout.tsx' : 'app-layout.tsx';
   const layoutImage = layout === 'sidebar' ? 'dashboard' : layout;
   const title = text('다음 애플리케이션을 가장 빠르게 시작하는 방법.', '次のアプリケーションを最速で始める。');
   const description = text('인증, 회원가입, 설정과 모범 사례를 갖춘 스타터 키트로 초기 설정을 줄이고, 필요한 기능 개발에 집중하세요.', '認証、ユーザー登録、設定、ベストプラクティスを備えたスターターキットで、初期設定を省き、必要な機能の開発に集中できます。');
@@ -114,7 +115,7 @@ export default function StarterKitsPage() {
                 {['simple', 'card', 'split', 'sidebar', 'header'].map(option => <button type="button" key={option} aria-pressed={layout === option} onClick={() => setLayout(option)}>{option}</button>)}
               </div>
               <div className="sk-layout-preview" aria-live="polite">
-                <div><p>{auth ? 'auth-layout.tsx' : 'app-layout.tsx'}</p><pre><code>{`import ${auth ? 'Auth' : 'App'}LayoutTemplate from\n  '@/layouts/${auth ? 'auth/auth' : 'app/app'}-${layout}-layout';\n\nexport default...`}</code></pre></div>
+                <div><p>{layoutFile}</p><pre tabIndex={0} role="group" aria-label={layoutFile}><code>{`import ${auth ? 'Auth' : 'App'}LayoutTemplate from\n  '@/layouts/${auth ? 'auth/auth' : 'app/app'}-${layout}-layout';\n\nexport default...`}</code></pre></div>
                 {image('configure/' + layoutImage, text(layout + ' 레이아웃 미리보기', layout + ' レイアウトのプレビュー'))}
               </div>
             </section>

@@ -4,6 +4,7 @@ import {translate} from '@docusaurus/Translate';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import SocialCard from '@site/src/components/SocialCard';
+import {observeLandingSections} from '@site/src/utils/landing-section';
 import koreanHomepage from '@site/src/i18n/ko/homepage.json';
 import japaneseHomepage from '@site/src/i18n/ja/homepage.json';
 import koreanArticles from '@site/src/generated/ko/articles.json';
@@ -56,21 +57,13 @@ export default function Home(): ReactNode {
 
   useEffect(() => {
     document.body.classList.add('homepage-layout');
-    const targets = sections.map(({id}) => document.getElementById(id)).filter(section => section !== null);
-    let frame = 0;
-    const updateSection = () => {
-      frame = 0;
-      if (!targets.length) return;
-      const top = parseFloat(window.getComputedStyle(targets[0]).scrollMarginTop) + 2;
-      const active = targets.filter(section => section.getBoundingClientRect().top <= top).pop();
-      setActiveSection(active?.id ?? 'cloud');
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateSection); };
-    updateSection();
-    window.addEventListener('scroll', onScroll, {passive: true});
+    const stop = observeLandingSections(
+      sections.map(({id}) => id),
+      first => parseFloat(getComputedStyle(first).scrollMarginTop) + 2,
+      setActiveSection,
+    );
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
+      stop?.();
       document.body.classList.remove('homepage-layout');
     };
   }, []);

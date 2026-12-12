@@ -4,6 +4,7 @@ import SocialCard from '@site/src/components/SocialCard';
 import {landingDescriptions} from '@site/src/utils/product-metadata';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {useFrameworkDocLink, type Framework} from '@site/src/utils/framework-docs';
+import {observeLandingSections} from '@site/src/utils/landing-section';
 import {useCopyCommand} from '@site/src/utils/use-copy-command';
 import Artwork from './Artwork';
 import AnimatedExamples from './AnimatedExamples';
@@ -75,35 +76,13 @@ function SectionNav({links, label}: {links: Array<[string, string]>; label: stri
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     const element = nav.current!;
-    const sections = Array.from(element.querySelectorAll('a')).flatMap(link => {
-      const section = document.getElementById(link.hash.slice(1));
-      return section ? [{link, section}] : [];
+    const anchors = Array.from(element.querySelectorAll('a'));
+    return observeLandingSections(anchors.map(link => link.hash.slice(1)), () => 100, id => {
+      const link = anchors.find(anchor => anchor.hash === '#' + id)!;
+      setActive(id);
+      element.style.setProperty('--fw-marker-top', link.offsetTop + 'px');
+      element.style.setProperty('--fw-marker-height', link.offsetHeight + 'px');
     });
-    let frame = 0;
-    function update() {
-      frame = 0;
-      let current = sections[0];
-      for (const item of sections) {
-        if (item.section.getBoundingClientRect().top > 100) break;
-        current = item;
-      }
-      if (current) {
-        setActive(current.section.id);
-        element.style.setProperty('--fw-marker-top', current.link.offsetTop + 'px');
-        element.style.setProperty('--fw-marker-height', current.link.offsetHeight + 'px');
-      }
-    }
-    function schedule() {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    }
-    update();
-    window.addEventListener('scroll', schedule, {passive: true});
-    window.addEventListener('resize', schedule);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
   }, []);
   return <aside className="fw-nav-column">
     <nav className="fw-sections-nav" ref={nav} aria-label={label}>

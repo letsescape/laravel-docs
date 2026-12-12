@@ -4,6 +4,37 @@ for (const [locale, prefix, label] of [
   ['ko', '', '페이지 섹션'],
   ['ja', '/ja', 'ページ内のセクション'],
 ]) {
+  test(`${locale} landing navigation distinguishes anchors at the same scroll position`, async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 1600});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    for (const [route, previous, last] of [
+      ['/', 'writing', 'events'],
+      ['/inertia/', 'inertia-faq', 'inertia-start'],
+      ['/php/ai/boost/', 'boost-tooling', 'boost-start'],
+    ]) {
+      await page.goto(prefix + route);
+      await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');
+      const nav = page.locator('main nav');
+      for (const id of [last, previous, last]) {
+        const link = nav.locator(`a[href="#${id}"]`);
+        await link.click();
+        await expect(page).toHaveURL(new RegExp('#' + id + '$'));
+        await expect(link).toHaveAttribute('aria-current', 'location');
+      }
+    }
+  });
+
+  test(`${locale} narrow starter kit code can be scrolled from the keyboard`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 844});
+    await page.goto(prefix + '/starter-kits/');
+    const code = page.locator('.sk-layout-preview pre');
+    await expect(code).toHaveAccessibleName('auth-layout.tsx');
+    await code.focus();
+    await expect(code).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => code.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  });
+
   test(`${locale} starter kits keep navigation local and update layout previews`, async ({page}) => {
     await page.goto(prefix + '/php/');
     await page.locator('.fw-hero a[href="' + prefix + '/starter-kits/"]').click();
