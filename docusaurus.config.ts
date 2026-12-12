@@ -63,6 +63,7 @@ const SITEMAP_LASTMOD = process.env.DOCUSAURUS_SITEMAP_LASTMOD === '0' ? null : 
 const config: Config = {
   future: {experimental_vcs: sourceVcs(SITE_DIR)},
   title: 'Laravel',
+  customFields: {buildDate: new Date().toISOString().slice(0, 10)},
   tagline: '라라벨',
   favicon: 'img/favicon.png',
 

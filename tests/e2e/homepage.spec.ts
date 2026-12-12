@@ -29,7 +29,8 @@ for (const {locale, prefix, hero, content} of [
     await expect(home.locator('.lh-intro a[href$="/inertia"], .lh-intro a[href$="/inertia/"]')).toHaveAttribute('href', new RegExp(`^${prefix}/inertia/?$`));
     await expect(home.locator('#announce-title strong')).toHaveText(content.announcement.title);
     const articles = [...content.articles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, 3);
-    const events = [...content.events].sort((a, b) => a.date.localeCompare(b.date));
+    const today = new Date().toISOString().slice(0, 10);
+    const events = content.events.filter(event => event.endDate >= today).sort((a, b) => a.date.localeCompare(b.date));
     for (const [selector, entries] of [
       ['.lh-articles', articles],
       ['.lh-events', events],
