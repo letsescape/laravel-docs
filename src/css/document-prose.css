@@ -1,6 +1,7 @@
 /* Keep the print stylesheet and its paper-specific type scale independent. */
 @media screen {
-  html.docs-doc-page {
+  /* 페이지 전환 시 docs-doc-page 클래스가 붙기 전에 본문 앵커로 스크롤한다. */
+  html:has(.theme-doc-markdown) {
     --doc-anchor-offset: calc(var(--site-navbar-height) + var(--doc-navigation-height) + 1.5rem);
     scroll-padding-top: var(--doc-anchor-offset);
   }
