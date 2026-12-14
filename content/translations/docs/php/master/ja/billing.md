@@ -183,7 +183,7 @@ STRIPE_WEBHOOK_SECRET=your-stripe-webhook-secret
 ```
 
 > [!WARNING]
-> `STRIPE_WEBHOOK_SECRET` 環境変数がアプリケーションの `.env` ファイルで定義されていることを確認する必要があります。この変数は、受信 Webhook が実際に Stripe からのものであることを確認するために使用されます。
+> アプリケーションの `.env` ファイルで `STRIPE_WEBHOOK_SECRET` 環境変数が定義されていることを確認してください。この変数は、受信した Webhook が実際に Stripe から送信されたものであることを確認するために使用されます。
 
 <a name="currency-configuration"></a>
 <!-- ### Currency Configuration -->
@@ -204,7 +204,7 @@ CASHIER_CURRENCY_LOCALE=nl_BE
 ```
 
 > [!WARNING]
-> `en` 以外のロケールを使用するには、`ext-intl` PHP 拡張機能がサーバーにインストールされ、構成されていることを確認してください。
+> `en` 以外のロケールを使用するには、サーバーに `ext-intl` PHP 拡張機能がインストールされ、設定されていることを確認してください。
 
 <a name="tax-configuration"></a>
 <!-- ### Tax Configuration -->
@@ -287,10 +287,10 @@ public function boot(): void
 ### Selling Products
 
 > [!NOTE]
-> Stripe Checkout を利用する前に、Stripe ダッシュボードで固定価格の製品を定義する必要があります。さらに、[configure Cashier's webhook handling](#handling-stripe-webhooks) を実行する必要があります。
+> Stripe Checkout を利用する前に、Stripe ダッシュボードで固定価格の商品を定義してください。また、[configure Cashier's webhook handling](#handling-stripe-webhooks) も設定してください。
 
 <!-- Offering product and subscription billing via your application can be intimidating. However, thanks to Cashier and [Stripe Checkout](https://stripe.com/payments/checkout), you can easily build modern, robust payment integrations. -->
-アプリケーション経由で製品やサブスクリプションの請求を行うのは、威圧的な場合があります。ただし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) のおかげで、最新の堅牢な支払い統合を簡単に構築できます。
+アプリケーションで商品やサブスクリプションの請求機能を提供するのは、難しそうに感じるかもしれません。しかし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) を使えば、最新の堅牢な決済連携を簡単に構築できます。
 
 <!-- To charge customers for non-recurring, single-charge products, we'll utilize Cashier to direct customers to Stripe Checkout, where they will provide their payment details and confirm their purchase. Once the payment has been made via Checkout, the customer will be redirected to a success URL of your choosing within your application: -->
 非定期的な 1 回限りの製品に対して顧客に請求するには、Cashier を利用して顧客を Stripe Checkout に誘導し、そこで支払いの詳細を入力して購入を確認します。 Checkout 経由で支払いが完了すると、顧客はアプリケーション内で選択した成功 URL にリダイレクトされます。
@@ -391,10 +391,10 @@ Route::get('/checkout/success', function (Request $request) {
 ### Selling Subscriptions
 
 > [!NOTE]
-> Stripe Checkout を利用する前に、Stripe ダッシュボードで固定価格の製品を定義する必要があります。さらに、[configure Cashier's webhook handling](#handling-stripe-webhooks) を実行する必要があります。
+> Stripe Checkoutを利用する前に、Stripeのダッシュボードで固定価格の商品を定義してください。また、[configure Cashier's webhook handling](#handling-stripe-webhooks) を設定してください。
 
 <!-- Offering product and subscription billing via your application can be intimidating. However, thanks to Cashier and [Stripe Checkout](https://stripe.com/payments/checkout), you can easily build modern, robust payment integrations. -->
-アプリケーション経由で製品やサブスクリプションの請求を行うのは、威圧的な場合があります。ただし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) のおかげで、最新の堅牢な支払い統合を簡単に構築できます。
+アプリケーションで商品やサブスクリプションの課金機能を提供するのは、難しそうに感じるかもしれません。しかし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) を使えば、最新の堅牢な決済機能を簡単に構築できます。
 
 <!-- To learn how to sell subscriptions using Cashier and Stripe Checkout, let's consider the simple scenario of a subscription service with a basic monthly (`price_basic_monthly`) and yearly (`price_basic_yearly`) plan. These two prices could be grouped under a "Basic" product (`pro_basic`) in our Stripe dashboard. In addition, our subscription service might offer an Expert plan as `pro_expert`. -->
 Cashier と Stripe Checkout を使用してサブスクリプションを販売する方法を学ぶために、基本的な月次 (`price_basic_monthly`) および年次 (`price_basic_yearly`) プランを持つサブスクリプション サービスの簡単なシナリオを考えてみましょう。これら 2 つの価格は、Stripe ダッシュボードの「Basic」製品 (`pro_basic`) にグループ化できます。さらに、当社のサブスクリプション サービスでは、`pro_expert` としてエキスパート プランを提供する場合があります。
@@ -514,7 +514,7 @@ Route::get('/billing', function (Request $request) {
 ```
 
 > [!NOTE]
-> Cashier の Webhook 処理を構成している限り、Cashier は Stripe から受信した Webhook を検査することで、アプリケーションの Cashier 関連のデータベース テーブルの同期を自動的に維持します。したがって、たとえば、ユーザーが Stripe の顧客請求ポータル経由でサブスクリプションをキャンセルすると、Cashier は対応する Webhook を受け取り、アプリケーションのデータベース内でサブスクリプションを「キャンセル済み」としてマークします。
+> Cashier の Webhook 処理を設定しておけば、Stripe から届く Webhook を確認し、Cashier 関連のデータベーステーブルをアプリケーションと自動的に同期します。たとえば、ユーザーが Stripe の Customer Billing Portal からサブスクリプションをキャンセルすると、Cashier は対応する Webhook を受信し、アプリケーションのデータベースでそのサブスクリプションを "canceled" としてマークします。
 
 <a name="customers"></a>
 <!-- ## Customers -->
@@ -629,7 +629,7 @@ $taxIds = $user->taxIds();
 ```
 
 <!-- You can also retrieve a specific tax ID for a customer by its identifier: -->
-顧客の特​​定の納税者 ID を識別子によって取得することもできます。
+顧客の特定の納税者 ID を識別子によって取得することもできます。
 
 ```php
 $taxId = $user->findTaxId('txi_belgium');
@@ -958,7 +958,7 @@ $user->updateDefaultPaymentMethodFromStripe();
 ```
 
 > [!WARNING]
-> 顧客のデフォルトの支払い方法は、請求書発行と新しいサブスクリプションの作成にのみ使用できます。 Stripe によって課された制限により、単一のチャージには使用できない場合があります。
+> 顧客のデフォルトの支払い方法は、請求書の発行と新しいサブスクリプションの作成にのみ使用できます。Stripe の制限により、単発の請求には使用できません。
 
 <a name="adding-payment-methods"></a>
 <!-- ### Adding Payment Methods -->
@@ -972,7 +972,7 @@ $user->addPaymentMethod($paymentMethod);
 ```
 
 > [!NOTE]
-> 支払い方法識別子の取得方法については、[payment method storage documentation](#storing-payment-methods) をご覧ください。
+> 支払い方法の識別子を取得する方法については、[payment method storage documentation](#storing-payment-methods)を参照してください。
 
 <a name="deleting-payment-methods"></a>
 <!-- ### Deleting Payment Methods -->
@@ -1042,7 +1042,7 @@ Route::post('/user/subscribe', function (Request $request) {
 [a Stripe payment method identifier](#storing-payment-methods) または Stripe `PaymentMethod` オブジェクトを受け入れる `create` メソッドは、サブスクリプションを開始するだけでなく、課金対象モデルの Stripe 顧客 ID およびその他の関連課金情報でデータベースを更新します。
 
 > [!WARNING]
-> 支払い方法識別子を `create` サブスクリプション メソッドに直接渡すと、その識別子がユーザーの保存された支払い方法に自動的に追加されます。
+> 支払い方法の識別子を `create` サブスクリプションメソッドに直接渡すと、その識別子はユーザーの保存済み支払い方法にも自動的に追加されます。
 
 <a name="collecting-recurring-payments-via-invoice-emails"></a>
 <!-- #### Collecting Recurring Payments via Invoice Emails -->
@@ -1373,7 +1373,7 @@ public function register(): void
 ```
 
 > [!WARNING]
-> サブスクリプションが `incomplete` 状態の場合、支払いが確認されるまで変更することはできません。したがって、サブスクリプションが `incomplete` 状態にある場合、`swap` メソッドと `updateQuantity` メソッドは例外をスローします。
+> サブスクリプションが `incomplete` 状態の場合、支払いが確定するまで変更できません。そのため、サブスクリプションが `incomplete` 状態の間に `swap` メソッドまたは `updateQuantity` メソッドを呼び出すと、例外がスローされます。
 
 <a name="subscription-scopes"></a>
 <!-- #### Subscription Scopes -->
@@ -1458,7 +1458,7 @@ $user->subscription('default')->noProrate()->swap('price_yearly');
 サブスクリプションの日割り計算の詳細については、[Stripe documentation](https://stripe.com/docs/billing/subscriptions/prorations) を参照してください。
 
 > [!WARNING]
-> `swapAndInvoice` メソッドの前に `noProrate` メソッドを実行しても、比例配分には影響しません。請求書は必ず発行されます。
+> `swapAndInvoice` メソッドの前に `noProrate` メソッドを実行しても、日割り計算には影響しません。請求書は必ず発行されます。
 
 <a name="subscription-quantity"></a>
 <!-- ### Subscription Quantity -->
@@ -1578,7 +1578,7 @@ $user->subscription('default')->removePrice('price_chat');
 ```
 
 > [!WARNING]
-> サブスクリプションの最後の価格を削除することはできません。代わりに、サブスクリプションをキャンセルするだけです。
+> サブスクリプションの最後の価格を削除してはいけません。代わりに、サブスクリプションをキャンセルしてください。
 
 <a name="swapping-prices"></a>
 <!-- #### Swapping Prices -->
@@ -1650,7 +1650,7 @@ $user->subscription('default')->updateQuantity(10, 'price_chat');
 ```
 
 > [!WARNING]
-> サブスクリプションに複数の価格がある場合、`Subscription` モデルの `stripe_price` 属性と `quantity` 属性は `null` になります。個々の価格属性にアクセスするには、`Subscription` モデルで使用可能な `items` 関係を使用する必要があります。
+> サブスクリプションに複数の価格が設定されている場合、`Subscription` モデルの `stripe_price` 属性と `quantity` 属性は `null` になります。個別の価格属性にアクセスするには、`Subscription` モデルで利用できる `items` リレーションを使用してください。
 
 <a name="subscription-items"></a>
 <!-- #### Subscription Items -->
@@ -1874,7 +1874,7 @@ $user->reverseChargeApplies();
 ```
 
 > [!WARNING]
-> これらのメソッドは、任意の `Laravel\Cashier\Invoice` オブジェクトでも使用できます。ただし、`Invoice` オブジェクトで呼び出された場合、メソッドは請求書の作成時の免除ステータスを決定します。
+> これらのメソッドは、任意の `Laravel\Cashier\Invoice` オブジェクトでも使用できます。ただし、`Invoice` オブジェクトで呼び出した場合、メソッドは請求書の作成時点での免除ステータスを判定します。
 
 <a name="subscription-anchor-date"></a>
 <!-- ### Subscription Anchor Date -->
@@ -1999,7 +1999,7 @@ Route::post('/user/subscribe', function (Request $request) {
 このメソッドは、データベース内のサブスクリプション レコードに試用期間の終了日を設定し、この日以降になるまで顧客への請求を開始しないように Stripe に指示します。 `trialDays` メソッドを使用すると、Cashier は Stripe の価格に設定されたデフォルトの試用期間を上書きします。
 
 > [!WARNING]
-> 試用期間の終了日までに顧客のサブスクリプションがキャンセルされなかった場合、試用期間が終了するとすぐに料金が請求されるため、ユーザーに試用期間の終了日を必ず通知する必要があります。
+> トライアル終了日までに顧客のサブスクリプションをキャンセルしないと、トライアル終了と同時に料金が請求されるため、ユーザーにトライアル終了日を知らせてください。
 
 <!-- The `trialUntil` method allows you to provide a `DateTime` instance that specifies when the trial period should end: -->
 `trialUntil` メソッドを使用すると、試用期間の終了時期を指定する `DateTime` インスタンスを提供できます。
@@ -2069,7 +2069,7 @@ $user = User::create([
 ```
 
 > [!WARNING]
-> 課金対象モデルのクラス定義内の `trial_ends_at` 属性に [date cast](/docs/master/eloquent-mutators#date-casting) を必ず追加してください。
+> 課金対象モデルのクラス定義で、`trial_ends_at` 属性に [date cast](/docs/master/eloquent-mutators#date-casting) を必ず追加してください。
 
 <!-- Cashier refers to this type of trial as a "generic trial", since it is not attached to any existing subscription. The `onTrial` method on the billable model instance will return `true` if the current date is not past the value of `trial_ends_at`: -->
 既存のサブスクリプションに関連付けられていないため、Cashier はこのタイプのトライアルを「一般トライアル」と呼びます。現在の日付が `trial_ends_at` の値を超えていない場合、請求可能モデル インスタンスの `onTrial` メソッドは `true` を返します。
@@ -2135,7 +2135,7 @@ $subscription->extendTrial(
 ## Handling Stripe Webhooks
 
 > [!NOTE]
-> [the Stripe CLI](https://stripe.com/docs/stripe-cli) を使用すると、ローカル開発中に Webhook をテストできます。
+> ローカル開発中の Webhook のテストには、[the Stripe CLI](https://stripe.com/docs/stripe-cli) を使用できます。
 
 <!-- Stripe can notify your application of a variety of events via webhooks. By default, a route that points to Cashier's webhook controller is automatically registered by the Cashier service provider. This controller will handle all incoming webhook requests. -->
 Stripe は、Webhook 経由でさまざまなイベントをアプリケーションに通知できます。デフォルトでは、Cashier の Webhook コントローラを指すルートは、Cashier サービスプロバイダによって自動的に登録されます。このコントローラは、受信したすべての Webhook リクエストを処理します。
@@ -2194,7 +2194,7 @@ php artisan cashier:webhook --disabled
 ```
 
 > [!WARNING]
-> Cashier に含まれる [webhook signature verification](#verifying-webhook-signatures) ミドルウェアを使用して、受信した Stripe Webhook リクエストを必ず保護してください。
+> Cashier に付属する [webhook signature verification](#verifying-webhook-signatures) ミドルウェアを使って、Stripe からの Webhook リクエストを必ず保護してください。
 
 <a name="webhooks-csrf-protection"></a>
 <!-- #### Webhooks and CSRF Protection -->
@@ -2312,7 +2312,7 @@ try {
 ```
 
 > [!WARNING]
-> `charge` メソッドは、アプリケーションで使用される通貨の最小分母で支払い金額を受け入れます。たとえば、顧客が米ドルで支払う場合は、金額をペニー単位で指定する必要があります。
+> `charge` メソッドには、アプリケーションで使用する通貨の最小単位で支払額を渡します。たとえば、顧客が米ドルで支払う場合、金額はセント単位で指定します。
 
 <a name="charge-with-invoice"></a>
 <!-- ### Charge With Invoice -->
@@ -2358,7 +2358,7 @@ $user->invoiceFor('One Time Fee', 500);
 `invoiceFor` メソッドを使用することもできますが、事前定義された価格で `invoicePrice` および `tabPrice` メソッドを使用することをお勧めします。そうすることで、Stripe ダッシュボード内で製品ごとの売上に関するより優れた分析とデータにアクセスできるようになります。
 
 > [!WARNING]
-> `invoice`、`invoicePrice`、および `invoiceFor` メソッドは、失敗した請求を再試行する Stripe 請求書を作成します。失敗した請求書を再試行したくない場合は、最初の請求失敗後に Stripe API を使用して請求書を閉じる必要があります。
+> `invoice`、`invoicePrice`、`invoiceFor` メソッドは、請求に失敗した場合に再試行する Stripe の請求書を作成します。請求に失敗した後に再試行させたくない場合は、最初の請求失敗後に Stripe API を使って請求書をクローズしてください。
 
 <a name="creating-payment-intents"></a>
 <!-- ### Creating Payment Intents -->
@@ -2398,7 +2398,7 @@ Route::post('/pay', function (Request $request) {
 ```
 
 > [!WARNING]
-> `pay` メソッドと `payWith` メソッドは、アプリケーションで使用される通貨の最小分母で支払い金額を受け入れます。たとえば、顧客が米ドルで支払う場合は、金額をペニー単位で指定する必要があります。
+> `pay` メソッドと `payWith` メソッドに渡す支払額は、アプリケーションで使用する通貨の最小単位で指定します。たとえば、米ドルで支払う場合、金額はセント単位で指定してください。
 
 <a name="refunding-charges"></a>
 <!-- ### Refunding Charges -->
@@ -2676,14 +2676,14 @@ Route::get('/charge-checkout', function (Request $request) {
 ```
 
 > [!WARNING]
-> `checkoutCharge` メソッドを使用すると、Stripe は常に Stripe ダッシュボードに新しい製品と価格を作成します。したがって、Stripe ダッシュボードで事前に製品を作成し、代わりに `checkout` メソッドを使用することをお勧めします。
+> `checkoutCharge` メソッドを使用すると、Stripe は Stripe ダッシュボードに新しい商品と価格を必ず作成します。そのため、あらかじめ Stripe ダッシュボードで商品を作成し、代わりに `checkout` メソッドを使用することをおすすめします。
 
 <a name="subscription-checkouts"></a>
 <!-- ### Subscription Checkouts -->
 ### Subscription Checkouts
 
 > [!WARNING]
-> サブスクリプションに Stripe Checkout を使用するには、Stripe ダッシュボードで `customer.subscription.created` Webhook を有効にする必要があります。この Webhook は、データベースにサブスクリプション レコードを作成し、関連するすべてのサブスクリプション アイテムを保存します。
+> Stripe Checkout でサブスクリプションを利用するには、Stripe ダッシュボードで `customer.subscription.created` Webhook を有効にする必要があります。この Webhook により、データベースにサブスクリプションレコードが作成され、関連するすべてのサブスクリプション項目が保存されます。
 
 <!-- You may also use Stripe Checkout to initiate subscriptions. After defining your subscription with Cashier's subscription builder methods, you may call the `checkout `method. When a customer visits this route they will be redirected to Stripe's Checkout page: -->
 Stripe Checkout を使用してサブスクリプションを開始することもできます。 Cashier のサブスクリプション ビルダ メソッドを使用してサブスクリプションを定義した後、`checkout ` メソッドを呼び出すことができます。顧客がこのルートにアクセスすると、Stripe のチェックアウト ページにリダイレクトされます。
@@ -2729,7 +2729,7 @@ Route::get('/subscription-checkout', function (Request $request) {
 ```
 
 > [!WARNING]
-> 残念ながら、Stripe Checkout は、サブスクリプションの開始時にすべてのサブスクリプション請求オプションをサポートしているわけではありません。サブスクリプションビルダでの `anchorBillingCycleOn` メソッドの使用、比例配分動作の設定、または支払い動作の設定は、Stripe Checkout セッション中には影響しません。使用可能なパラメータを確認するには、[the Stripe Checkout Session API documentation](https://stripe.com/docs/api/checkout/sessions/create) を参照してください。
+> 残念ながら、Stripe Checkout ではサブスクリプションの開始時に利用できる課金オプションが限られています。サブスクリプションビルダで `anchorBillingCycleOn` メソッドを使ったり、日割り計算の動作や支払いの動作を設定したりしても、Stripe Checkout のセッションでは反映されません。利用可能なパラメータについては、[the Stripe Checkout Session API documentation](https://stripe.com/docs/api/checkout/sessions/create) を確認してください。
 
 <a name="stripe-checkout-trial-periods"></a>
 <!-- #### Stripe Checkout and Trial Periods -->
@@ -3017,5 +3017,5 @@ Cashier を使用するアプリケーションをテストする場合、Stripe
 これで、テスト中に Cashier と対話するたびに、実際の API リクエストが Stripe テスト環境に送信されます。便宜上、Stripe テスト アカウントにテスト中に使用するサブスクリプション/価格を事前に入力しておく必要があります。
 
 > [!NOTE]
-> クレジット カードの拒否や失敗など、さまざまな請求シナリオをテストするために、Stripe が提供する幅広い [testing card numbers and tokens](https://stripe.com/docs/testing) を使用できます。
+> クレジットカードの拒否や失敗など、さまざまな課金シナリオをテストするには、Stripe が提供する豊富な[testing card numbers and tokens](https://stripe.com/docs/testing)を使用できます。
 

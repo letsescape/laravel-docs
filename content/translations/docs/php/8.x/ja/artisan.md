@@ -282,7 +282,7 @@ protected $signature = 'mail:send {user}';
 ```
 
 <!-- You may also make arguments optional or define default values for arguments: -->
-引数をオプションにしたり、引数のデフォルト値を定義したりすることもできます。
+引数を省略可能にしたり、引数のデフォルト値を定義したりすることもできます。
 
 ```
 // Optional argument...
@@ -535,7 +535,7 @@ $name = $this->anticipate('What is your address?', function ($input) {
 #### Multiple Choice Questions
 
 <!-- If you need to give the user a predefined set of choices when asking a question, you may use the `choice` method. You may set the array index of the default value to be returned if no option is chosen by passing the index as the third argument to the method: -->
-質問するときにユーザーに事前定義された一連の選択肢を提供する必要がある場合は、`choice` メソッドを使用できます。オプションが選択されていない場合に、メソッドの 3 番目の引数としてインデックスを渡すことにより、デフォルト値の配列インデックスが返されるように設定できます。
+質問するときにユーザーに事前定義された一連の選択肢を提供する必要がある場合は、`choice` メソッドを使用できます。何も選択されなかった場合に返すデフォルト値は、その値の配列インデックスをメソッドの 3 番目の引数に渡すことで指定できます。
 
 ```
 $name = $this->choice(
@@ -629,7 +629,7 @@ $this->table(
 #### Progress Bars
 
 <!-- For long running tasks, it can be helpful to show a progress bar that informs users how complete the task is. Using the `withProgressBar` method, Laravel will display a progress bar and advance its progress for each iteration over a given iterable value: -->
-長時間実行されるタスクの場合は、タスクの完了度をユーザーに知らせる進行状況バーを表示すると便利です。 `withProgressBar` メソッドを使用すると、Laravel は進行状況バーを表示し、指定された反復可能な値を超えて反復ごとに進行状況を進めます。
+長時間実行されるタスクの場合は、タスクの完了度をユーザーに知らせる進行状況バーを表示すると便利です。 `withProgressBar` メソッドを使用すると、Laravel は進行状況バーを表示し、指定された反復可能な値の各要素を処理するたびにバーを進めます。
 
 ```
 use App\Models\User;

@@ -572,7 +572,7 @@ public function debounceVia(): Repository
 ```
 
 <!-- If a debounced job is superseded by a newer dispatch, Laravel will dispatch the `Illuminate\Queue\Events\JobDebounced` event and remove the superseded job from the queue. -->
-デバウンスされたジョブが新しい​​ディスパッチによって置き換えられた場合、Laravel は `Illuminate\Queue\Events\JobDebounced` イベントをディスパッチし、置き換えられたジョブをキューから削除します。
+デバウンスされたジョブが新しいディスパッチによって置き換えられた場合、Laravel は `Illuminate\Queue\Events\JobDebounced` イベントをディスパッチし、置き換えられたジョブをキューから削除します。
 
 > [!WARNING]
 > デバウンスされたジョブとユニークジョブは両立しません。`DebounceFor` 属性を使用するジョブでは、`ShouldBeUnique` を実装しないでください。
@@ -2926,7 +2926,7 @@ php artisan queue:work --once
 ```
 
 <!-- The `--max-jobs` option may be used to instruct the worker to process the given number of jobs and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing a given number of jobs, releasing any memory they may have accumulated: -->
-`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```shell
 php artisan queue:work --max-jobs=1000
@@ -2948,7 +2948,7 @@ php artisan queue:work --stop-when-empty
 #### Processing Jobs for a Given Number of Seconds
 
 <!-- The `--max-time` option may be used to instruct the worker to process jobs for the given number of seconds and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing jobs for a given amount of time, releasing any memory they may have accumulated: -->
-`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```shell
 # Process jobs for one hour and then exit...
@@ -3338,7 +3338,7 @@ public function backoff(): int
 ```
 
 <!-- You may easily configure "exponential" backoffs by defining an array of backoff values. In this example, the retry delay will be 1 second for the first retry, 5 seconds for the second retry, 10 seconds for the third retry, and 10 seconds for every subsequent retry if there are more attempts remaining: -->
-バックオフ値の配列を定義することで、「指数関数的」バックオフを簡単に構成できます。この例では、再試行の遅​​延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
+バックオフ値の配列を定義することで、「指数関数的」バックオフを簡単に構成できます。この例では、再試行の遅延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
 
 ```php
 <?php

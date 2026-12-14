@@ -91,7 +91,7 @@ Scout を使用することが厳密に必須ではありませんが、ライ�
 ```
 
 <!-- Even when the `queue` option is set to `false`, it's important to remember that some Scout drivers like Algolia and Meilisearch always index records asynchronously. Meaning, even though the index operation has completed within your Laravel application, the search engine itself may not reflect the new and updated records immediately. -->
-`queue` オプションが `false` に設定されている場合でも、Algolia や Meil​​isearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。つまり、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
+`queue` オプションが `false` に設定されている場合でも、Algolia や Meilisearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。つまり、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
 
 <!-- To specify the connection and queue that your Scout jobs utilize, you may define the `queue` configuration option as an array: -->
 Scout ジョブが使用する接続とキューを指定するには、`queue` 構成オプションを配列として定義できます。
@@ -133,14 +133,14 @@ composer require algolia/algoliasearch-client-php
 [Meilisearch](https://www.meilisearch.com) は、非常に高速なオープンソースの検索エンジンです。 Meilisearch をローカル マシンにインストールする方法がわからない場合は、Laravel が公式にサポートする Docker 開発環境である [Laravel Sail](/docs/10.x/sail#meilisearch) を使用できます。
 
 <!-- When using the Meilisearch driver you will need to install the Meilisearch PHP SDK via the Composer package manager: -->
-Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meil​​isearch PHP SDK をインストールする必要があります。
+Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meilisearch PHP SDK をインストールする必要があります。
 
 ```shell
 composer require meilisearch/meilisearch-php http-interop/http-factory-guzzle
 ```
 
 <!-- Then, set the `SCOUT_DRIVER` environment variable as well as your Meilisearch `host` and `key` credentials within your application's `.env` file: -->
-次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meil​​isearch `host` および `key` 資格情報を設定します。
+次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meilisearch `host` および `key` 資格情報を設定します。
 
 ```ini
 SCOUT_DRIVER=meilisearch
@@ -155,7 +155,7 @@ Meilisearch の詳細については、[Meilisearch documentation](https://docs.
 さらに、[Meilisearch's documentation regarding binary compatibility](https://github.com/meilisearch/meilisearch-php#-compatibility-with-meilisearch) を確認して、Meilisearch バイナリ バージョンと互換性のある `meilisearch/meilisearch-php` のバージョンをインストールしていることを確認する必要があります。
 
 > [!WARNING]
-> Meilisearch を利用するアプリケーションで Scout をアップグレードする場合は、常に Meil​​isearch サービス自体に [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases) を実行する必要があります。
+> Meilisearch を利用するアプリケーションで Scout をアップグレードする場合は、常に Meilisearch サービス自体に [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases) を実行する必要があります。
 
 <a name="typesense"></a>
 <!-- ### Typesense -->
@@ -165,7 +165,7 @@ Meilisearch の詳細については、[Meilisearch documentation](https://docs.
 [Typesense](https://typesense.org) は超高速のオープンソース検索エンジンで、キーワード検索、セマンティック検索、地理検索、ベクトル検索をサポートしています。
 
 <!-- You can [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) Typesense or use [Typesense Cloud](https://cloud.typesense.org). -->
-[self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) Typesense または [Typesense Cloud](https://cloud.typesense.org) を使用できます。
+Typesense を [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) するか、[Typesense Cloud](https://cloud.typesense.org) を使用できます。
 
 <!-- To get started using Typesense with Scout, install the Typesense PHP SDK via the Composer package manager: -->
 Scout で Typesense の使用を開始するには、Composer パッケージ マネージャーを介して Typesense PHP SDK をインストールします。
@@ -294,7 +294,7 @@ class Post extends Model
 ### Configuring Searchable Data
 
 <!-- By default, the entire `toArray` form of a given model will be persisted to its search index. If you would like to customize the data that is synchronized to the search index, you may override the `toSearchableArray` method on the model: -->
-デフォルトでは、特定のモデルの `toArray` フォーム全体が検索インデックスに保存されます。検索インデックスに同期されるデータをカスタマイズしたい場合は、モデルの `toSearchableArray` メソッドをオーバーライドできます。
+デフォルトでは、特定のモデルの `toArray` で得られる配列全体が検索インデックスに保存されます。検索インデックスに同期されるデータをカスタマイズしたい場合は、モデルの `toSearchableArray` メソッドをオーバーライドできます。
 
 ```
 <?php
@@ -533,7 +533,7 @@ public function toSearchableArray(): array
 ローカル開発中は Algolia、Meilisearch、または Typesense 検索エンジンを自由に使用できますが、「コレクション」エンジンから始めるほうが便利な場合があります。収集エンジンは、「where」句と既存のデータベースからの結果に対するコレクション フィルタリングを使用して、クエリに該当する検索結果を決定します。このエンジンを使用する場合、検索可能なモデルはローカル データベースから取得されるだけなので、検索可能なモデルに「インデックス」を付ける必要はありません。
 
 <!-- To use the collection engine, you may simply set the value of the `SCOUT_DRIVER` environment variable to `collection`, or specify the `collection` driver directly in your application's `scout` configuration file: -->
-収集エンジンを使用するには、単に `SCOUT_DRIVER` 環境変数の値を `collection` に設定するか、アプリケーションの `scout` 構成ファイルで `collection` ドライバを直接指定します。
+コレクションエンジンを使用するには、単に `SCOUT_DRIVER` 環境変数の値を `collection` に設定するか、アプリケーションの `scout` 構成ファイルで `collection` ドライバを直接指定します。
 
 ```ini
 SCOUT_DRIVER=collection
@@ -600,7 +600,7 @@ protected function makeAllSearchableUsing(Builder $query): Builder
 ### Adding Records
 
 <!-- Once you have added the `Laravel\Scout\Searchable` trait to a model, all you need to do is `save` or `create` a model instance and it will automatically be added to your search index. If you have configured Scout to [use queues](#queueing) this operation will be performed in the background by your queue worker: -->
-`Laravel\Scout\Searchable` トレイトをモデルに追加したら、モデル インスタンスに `save` または `create` を追加するだけで、検索インデックスに自動的に追加されます。 Scout を [use queues](#queueing) に構成した場合、この操作はキューワーカーによってバックグラウンドで実行されます。
+`Laravel\Scout\Searchable` トレイトをモデルに追加したら、`save` または `create` でモデルインスタンスを保存するだけで、検索インデックスに自動的に追加されます。 Scout を [use queues](#queueing) に構成した場合、この操作はキューワーカーによってバックグラウンドで実行されます。
 
 ```
 use App\Models\Order;
@@ -853,14 +853,14 @@ $orders = Order::search('Star Trek')->whereNotIn(
 検索インデックスはリレーショナル データベースではないため、より高度な "where" 句は現在サポートされていません。
 
 > [!WARNING]
-> アプリケーションが Meil​​isearch を使用している場合は、Scout の「where」句を使用する前に、アプリケーションの [filterable attributes](#configuring-filterable-data-for-meilisearch) を構成する必要があります。
+> アプリケーションが Meilisearch を使用している場合は、Scout の「where」句を使用する前に、アプリケーションの [filterable attributes](#configuring-filterable-data-for-meilisearch) を構成する必要があります。
 
 <a name="pagination"></a>
 <!-- ### Pagination -->
 ### Pagination
 
 <!-- In addition to retrieving a collection of models, you may paginate your search results using the `paginate` method. This method will return an `Illuminate\Pagination\LengthAwarePaginator` instance just as if you had [paginated a traditional Eloquent query](/docs/10.x/pagination): -->
-モデルのコレクションを取得するだけでなく、`paginate` メソッドを使用して検索結果をページ分割することもできます。このメソッドは、[paginated a traditional Eloquent query](/docs/10.x/pagination) がある場合と同様に、`Illuminate\Pagination\LengthAwarePaginator` インスタンスを返します。
+モデルのコレクションを取得するだけでなく、`paginate` メソッドを使って検索結果をページネーションすることもできます。このメソッドは、[paginated a traditional Eloquent query](/docs/10.x/pagination)と同様に、`Illuminate\Pagination\LengthAwarePaginator` インスタンスを返します。
 
 ```
 use App\Models\Order;
@@ -876,7 +876,7 @@ $orders = Order::search('Star Trek')->paginate(15);
 ```
 
 <!-- Once you have retrieved the results, you may display the results and render the page links using [Blade](/docs/10.x/blade) just as if you had paginated a traditional Eloquent query: -->
-結果を取得したら、従来の Eloquent クエリをページ分割した場合と同じように、[Blade](/docs/10.x/blade) を使用して結果を表示し、ページ リンクをレンダリングできます。
+結果を取得したら、従来の Eloquent クエリをページネーションした場合と同じように、結果を表示し、[Blade](/docs/10.x/blade) を使ってページリンクをレンダリングできます。
 
 ```html
 <div class="container">
@@ -908,7 +908,7 @@ Route::get('/orders', function (Request $request) {
 ### Soft Deleting
 
 <!-- If your indexed models are [soft deleting](/docs/10.x/eloquent#soft-deleting) and you need to search your soft deleted models, set the `soft_delete` option of the `config/scout.php` configuration file to `true`: -->
-インデックス付きモデルが [soft deleting](/docs/10.x/eloquent#soft-deleting) で、論理的に削除されたモデルを検索する必要がある場合は、`config/scout.php` 構成ファイルの `soft_delete` オプションを `true` に設定します。
+インデックス対象のモデルで[soft deleting](/docs/10.x/eloquent#soft-deleting)を使用しており、ソフトデリート済みのモデルも検索する必要がある場合は、`config/scout.php` 設定ファイルの `soft_delete` オプションを `true` に設定します。
 
 ```
 'soft_delete' => true,

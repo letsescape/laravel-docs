@@ -73,7 +73,7 @@ Laravel キューは、[Amazon SQS](https://aws.amazon.com/sqs/)、[Redis](https
 Laravel のキュー構成オプションは、アプリケーションの `config/queue.php` 構成ファイルに保存されます。このファイルには、データベース、[Amazon SQS](https://aws.amazon.com/sqs/)、[Redis](https://redis.io)、[Beanstalkd](https://beanstalkd.github.io/) ドライバや、(開発またはテスト中に使用する) ジョブを即時に実行する同期ドライバなど、フレームワークに含まれる各キュー ドライバの接続構成が含まれています。キューに入れられたジョブを破棄する `null` キュー ドライバも含まれています。
 
 > [!NOTE]
-> Laravel Horizon は、Redis を利用したキュー用の美しいダッシュボードおよび構成システムです。詳細については、[Horizon documentation](/docs/master/horizon) の全文をご覧ください。
+> Laravel Horizon は、Redis で動作するキュー向けの美しいダッシュボードおよび設定システムです。詳しくは、[Horizon documentation](/docs/master/horizon) を参照してください。
 
 <a name="connections-vs-queues"></a>
 <!-- ### Connections vs. Queues -->
@@ -111,7 +111,7 @@ php artisan queue:work --queue=high,default
 #### Database
 
 <!-- In order to use the `database` queue driver, you will need a database table to hold the jobs. Typically, this is included in Laravel's default `0001_01_01_000002_create_jobs_table.php` [database migration](/docs/master/migrations); however, if your application does not contain this migration, you may use the `make:queue-table` Artisan command to create it: -->
-`database` キュー ドライバを使用するには、ジョブを保持するデータベース テーブルが必要です。通常、これはLaravelのデフォルトの`0001_01_01_000002_create_jobs_table.php` [database migration](/docs/master/migrations)に含まれています。ただし、アプリケーションにこの移行が含まれていない場合は、`make:queue-table` Artisan コマンドを使用して移行を作成できます。
+`database` キュードライバを使用するには、ジョブを保持するためのデータベーステーブルが必要です。通常、このテーブルは Laravel のデフォルトに含まれる `0001_01_01_000002_create_jobs_table.php` [database migration](/docs/master/migrations) によって作成されます。ただし、アプリケーションにこのマイグレーションが含まれていない場合は、`make:queue-table` Artisan コマンドを使用して作成できます。
 
 ```shell
 php artisan make:queue-table
@@ -127,7 +127,7 @@ php artisan migrate
 `redis` キュー ドライバを使用するには、`config/database.php` 構成ファイルで Redis データベース接続を構成する必要があります。
 
 > [!WARNING]
-> `serializer` および `compression` Redis オプションは、`redis` キュー ドライバではサポートされていません。
+> `redis` キュードライバでは、`serializer` および `compression` Redis オプションはサポートされていません。
 
 <a name="redis-cluster"></a>
 <!-- ##### Redis Cluster -->
@@ -169,7 +169,7 @@ Redis キューを使用する場合、`block_for` 構成オプションを使�
 ```
 
 > [!WARNING]
-> `block_for` を `0` に設定すると、ジョブが使用可能になるまでキューワーカーが無期限にブロックされます。これにより、次のジョブが処理されるまで、`SIGTERM` などのシグナルが処理されなくなります。
+> `block_for` を `0` に設定すると、ジョブが利用可能になるまでキューワーカーが無期限にブロックされます。これにより、次のジョブが処理されるまで `SIGTERM` などのシグナルも処理されなくなります。
 
 <a name="other-driver-prerequisites"></a>
 <!-- #### Other Driver Prerequisites -->
@@ -214,7 +214,7 @@ php artisan make:job ProcessPodcast
 生成されたクラスは `Illuminate\Contracts\Queue\ShouldQueue` インターフェイスを実装し、非同期で実行するにはジョブをキューにプッシュする必要があることを Laravel に示します。
 
 > [!NOTE]
-> ジョブ スタブは、[stub publishing](/docs/master/artisan#stub-customization) を使用してカスタマイズできます。
+> Job stubs は [stub publishing](/docs/master/artisan#stub-customization) を使用してカスタマイズできます。
 
 <a name="class-structure"></a>
 <!-- ### Class Structure -->
@@ -255,7 +255,7 @@ class ProcessPodcast implements ShouldQueue
 ```
 
 <!-- In this example, note that we were able to pass an [Eloquent model](/docs/master/eloquent) directly into the queued job's constructor. Because of the `Queueable` trait that the job is using, Eloquent models and their loaded relationships will be gracefully serialized and unserialized when the job is processing. -->
-この例では、[Eloquent model](/docs/master/eloquent) をキューに入れられたジョブのコンストラクターに直接渡すことができたことに注目してください。ジョブが使用している `Queueable` トレイトにより、Eloquent モデルとそのロードされた関係は、ジョブの処理中に正常にシリアル化およびシリアル化解除されます。
+この例では、キューに入れるジョブのコンストラクタに [Eloquent model](/docs/master/eloquent) を直接渡せることに注目してください。ジョブが使用している `Queueable` トレイトにより、ジョブの処理時に Eloquent モデルとロード済みのリレーションが適切にシリアライズおよびデシリアライズされます。
 
 <!-- If your queued job accepts an Eloquent model in its constructor, only the identifier for the model will be serialized onto the queue. When the job is actually handled, the queue system will automatically re-retrieve the full model instance and its loaded relationships from the database. This approach to model serialization allows for much smaller job payloads to be sent to your queue driver. -->
 キューに入れられたジョブがコンストラクターで Eloquent モデルを受け入れる場合、モデルの識別子のみがキューにシリアル化されます。ジョブが実際に処理されると、キュー システムは完全なモデル インスタンスとそのロードされた関係をデータベースから自動的に再取得します。モデルのシリアル化に対するこのアプローチにより、はるかに小さいジョブ ペイロードをキュー ドライバに送信できるようになります。
@@ -265,10 +265,10 @@ class ProcessPodcast implements ShouldQueue
 #### `handle` Method Dependency Injection
 
 <!-- The `handle` method is invoked when the job is processed by the queue. Note that we are able to type-hint dependencies on the `handle` method of the job. The Laravel [service container](/docs/master/container) automatically injects these dependencies. -->
-`handle` メソッドは、ジョブがキューによって処理されるときに呼び出されます。ジョブの `handle` メソッドに対する依存関係をタイプヒントできることに注意してください。 Laravel [service container](/docs/master/container) はこれらの依存関係を自動的に挿入します。
+ジョブがキューによって処理されると、`handle` メソッドが呼び出されます。ジョブの `handle` メソッドでは、依存関係をタイプヒントで指定できます。Laravel の [service container](/docs/master/container) が、これらの依存関係を自動的に注入します。
 
 <!-- If you would like to take total control over how the container injects dependencies into the `handle` method, you may use the container's `bindMethod` method. The `bindMethod` method accepts a callback which receives the job and the container. Within the callback, you are free to invoke the `handle` method however you wish. Typically, you should call this method from the `boot` method of your `App\Providers\AppServiceProvider` [service provider](/docs/master/providers): -->
-コンテナーが依存関係を `handle` メソッドに挿入する方法を完全に制御したい場合は、コンテナーの `bindMethod` メソッドを使用できます。 `bindMethod` メソッドは、ジョブとコンテナーを受け取るコールバックを受け入れます。コールバック内では、必要に応じて `handle` メソッドを自由に呼び出すことができます。通常、このメソッドは、`App\Providers\AppServiceProvider` [service provider](/docs/master/providers) の `boot` メソッドから呼び出す必要があります。
+コンテナが `handle` メソッドに依存関係を注入する方法を完全に制御したい場合は、コンテナの `bindMethod` メソッドを使用できます。`bindMethod` メソッドは、ジョブとコンテナを受け取るコールバックを指定します。コールバック内では、自由な方法で `handle` メソッドを呼び出せます。通常、このメソッドは `App\Providers\AppServiceProvider` の [service provider](/docs/master/providers) の `boot` メソッドから呼び出します。
 
 ```php
 use App\Jobs\ProcessPodcast;
@@ -281,7 +281,7 @@ $this->app->bindMethod([ProcessPodcast::class, 'handle'], function (ProcessPodca
 ```
 
 > [!WARNING]
-> 未処理の画像コンテンツなどのバイナリ データは、キューに入れられたジョブに渡す前に、`base64_encode` 関数を介して渡す必要があります。そうしないと、ジョブがキューに配置されるときに JSON に適切にシリアル化されない可能性があります。
+> 生の画像コンテンツなどのバイナリデータは、キューへ投入するジョブに渡す前に `base64_encode` 関数を通してください。そうしないと、キューに配置する際にジョブを JSON として正しくシリアライズできない場合があります。
 
 <a name="handling-relationships"></a>
 <!-- #### Queued Relationships -->
@@ -305,7 +305,7 @@ public function __construct(
 ```
 
 <!-- If you are using [PHP constructor property promotion](https://www.php.net/manual/en/language.oop5.decon.php#language.oop5.decon.constructor.promotion) and would like to indicate that an Eloquent model should not have its relations serialized, you may use the `WithoutRelations` attribute: -->
-[PHP constructor property promotion](https://www.php.net/manual/en/language.oop5.decon.php#language.oop5.decon.constructor.promotion) を使用していて、Eloquent モデルの関係をシリアル化する必要がないことを示したい場合は、`WithoutRelations` 属性を使用できます。
+[PHP constructor property promotion](https://www.php.net/manual/en/language.oop5.decon.php#language.oop5.decon.constructor.promotion) を使用していて、Eloquent モデルの関係をシリアル化しないことを示したい場合は、`WithoutRelations` 属性を使用できます。
 
 ```php
 use Illuminate\Queue\Attributes\WithoutRelations;
@@ -356,10 +356,10 @@ class ProcessPodcast implements ShouldQueue
 ### Unique Jobs
 
 > [!WARNING]
-> 固有のジョブには、[locks](/docs/master/cache#atomic-locks) をサポートするキャッシュ ドライバが必要です。現在、`memcached`、`redis`、`dynamodb`、`database`、`file`、および `array` キャッシュ ドライバはアトミック ロックをサポートしています。
+> ユニークジョブには、[locks](/docs/master/cache#atomic-locks)をサポートするキャッシュドライバが必要です。現在、`memcached`、`redis`、`dynamodb`、`database`、`file`、`array` のキャッシュドライバがアトミックロックをサポートしています。
 
 > [!WARNING]
-> 固有のジョブ制約は、バッチ内のジョブには適用されません。
+> バッチ内のジョブには、一意なジョブ制約は適用されません。
 
 <!-- Sometimes, you may want to ensure that only one instance of a specific job is on the queue at any point in time. You may do so by implementing the `ShouldBeUnique` interface on your job class. This interface does not require you to define any additional methods on your class: -->
 場合によっては、特定のジョブのインスタンスが常に 1 つだけキューに存在するようにしたい場合があります。これを行うには、ジョブ クラスに `ShouldBeUnique` インターフェイスを実装します。このインターフェイスでは、クラスに追加のメソッドを定義する必要はありません。
@@ -411,7 +411,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 }
 ```
 <!-- In the example above, the `UpdateSearchIndex` job is unique by a product ID. So, any new dispatches of the job with the same product ID will be ignored until the existing job has completed processing. In addition, if the existing job is not processed within one hour, the unique lock will be released and another job with the same unique key can be dispatched to the queue. -->
-上の例では、`UpdateSearchIndex` ジョブは製品 ID によって一意です。したがって、同じ製品 ID を持つジョブの新しいディスパッチは、既存のジョブの処理が完了するまで無視されます。さらに、既存のジョブが 1 時間以内に処理されない場合、一意のロックが解除され、同じ一意のキーを持つ別のジョブがキューにディスパッチされる可能性があります。
+上の例では、`UpdateSearchIndex` ジョブは製品 ID によって一意です。したがって、同じ製品 ID を持つジョブの新しいディスパッチは、既存のジョブの処理が完了するまで無視されます。さらに、既存のジョブが 1 時間以内に処理されない場合、一意のロックが解除され、同じ一意のキーを持つ別のジョブをキューにディスパッチできるようになります。
 
 > [!WARNING]
 > アプリケーションが複数の Web サーバーまたはコンテナーからジョブをディスパッチする場合は、Laravel がジョブが一意であるかどうかを正確に判断できるように、すべてのサーバーが同じ中央キャッシュ サーバーと通信していることを確認する必要があります。
@@ -440,7 +440,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUniqueUntilProcessing
 #### Unique Job Locks
 
 <!-- Behind the scenes, when a `ShouldBeUnique` job is dispatched, Laravel attempts to acquire a [lock](/docs/master/cache#atomic-locks) with the `uniqueId` key. If the lock is already held, the job is not dispatched. This lock is released when the job completes processing or fails all of its retry attempts. By default, Laravel will use the default cache driver to obtain this lock. However, if you wish to use another driver for acquiring the lock, you may define a `uniqueVia` method that returns the cache driver that should be used: -->
-バックグラウンドでは、`ShouldBeUnique` ジョブがディスパッチされると、Laravel は `uniqueId` キーを使用して [lock](/docs/master/cache#atomic-locks) を取得しようとします。ロックがすでに保持されている場合、ジョブはディスパッチされません。このロックは、ジョブの処理が完了するか、すべての再試行が失敗すると解放されます。デフォルトでは、Laravel はデフォルトのキャッシュドライバを使用してこのロックを取得します。ただし、ロックの取得に別のドライバを使用したい場合は、使用するキャッシュ ドライバを返す `uniqueVia` メソッドを定義できます。
+内部では、`ShouldBeUnique` ジョブがディスパッチされると、Laravel は `uniqueId` キーを使って [lock](/docs/master/cache#atomic-locks) の取得を試みます。すでにロックが取得されている場合、ジョブはディスパッチされません。このロックは、ジョブの処理が完了したとき、またはすべての再試行に失敗したときに解放されます。デフォルトでは、Laravel はこのロックの取得にデフォルトのキャッシュドライバを使用します。ただし、ロックの取得に別のドライバを使いたい場合は、使用するキャッシュドライバを返す `uniqueVia` メソッドを定義できます。
 
 ```php
 use Illuminate\Contracts\Cache\Repository;
@@ -468,7 +468,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 ### Encrypted Jobs
 
 <!-- Laravel allows you to ensure the privacy and integrity of a job's data via [encryption](/docs/master/encryption). To get started, simply add the `ShouldBeEncrypted` interface to the job class. Once this interface has been added to the class, Laravel will automatically encrypt your job before pushing it onto a queue: -->
-Laravel を使用すると、[encryption](/docs/master/encryption) 経由でジョブのデータのプライバシーと整合性を確保できます。開始するには、`ShouldBeEncrypted` インターフェイスをジョブ クラスに追加するだけです。このインターフェースがクラスに追加されると、Laravel はジョブをキューにプッシュする前に自動的に暗号化します。
+Laravelでは、[encryption](/docs/master/encryption)によってジョブデータのプライバシーと完全性を確保できます。まず、ジョブクラスに `ShouldBeEncrypted` インターフェイスを追加してください。クラスにこのインターフェイスを追加すると、Laravelはジョブをキューへ投入する前に自動的に暗号化します。
 
 ```php
 <?php
@@ -545,7 +545,7 @@ class RateLimited
 ```
 
 <!-- As you can see, like [route middleware](/docs/master/middleware), job middleware receive the job being processed and a callback that should be invoked to continue processing the job. -->
-ご覧のとおり、[route middleware](/docs/master/middleware) のように、ジョブ ミドルウェアは、処理中のジョブと、ジョブの処理を続行するために呼び出されるコールバックを受け取ります。
+見てのとおり、[route middleware](/docs/master/middleware)と同様に、ジョブミドルウェアは処理中のジョブと、ジョブの処理を続けるために呼び出すコールバックを受け取ります。
 
 <!-- You can generate a new job middleware class using the `make:job-middleware` Artisan command. After creating job middleware, they may be attached to a job by returning them from the job's `middleware` method. This method does not exist on jobs scaffolded by the `make:job` Artisan command, so you will need to manually add it to your job class: -->
 `make:job-middleware` Artisan コマンドを使用して、新しいジョブ ミドルウェア クラスを生成できます。ジョブ ミドルウェアを作成した後、ジョブの `middleware` メソッドから返すことによって、ジョブ ミドルウェアをジョブにアタッチできます。このメソッドは、`make:job` Artisan コマンドによってスキャフォールディングされたジョブには存在しないため、ジョブ クラスに手動で追加する必要があります。
@@ -572,7 +572,7 @@ public function middleware(): array
 ### Rate Limiting
 
 <!-- Although we just demonstrated how to write your own rate limiting job middleware, Laravel actually includes a rate limiting middleware that you may utilize to rate limit jobs. Like [route rate limiters](/docs/master/routing#defining-rate-limiters), job rate limiters are defined using the `RateLimiter` facade's `for` method. -->
-独自のレート制限ジョブ ミドルウェアを作成する方法を説明しましたが、実際には、Laravel にはジョブのレート制限に利用できるレート制限ミドルウェアが含まれています。 [route rate limiters](/docs/master/routing#defining-rate-limiters) と同様に、ジョブ レート リミッターは、`RateLimiter` ファサードの `for` メソッドを使用して定義されます。
+先ほど独自のジョブのレート制限ミドルウェアを作成する方法を説明しましたが、Laravel にはジョブのレートを制限するために利用できるレート制限ミドルウェアが組み込まれています。[route rate limiters](/docs/master/routing#defining-rate-limiters)と同様に、ジョブのレートリミッタは `RateLimiter` ファサードの `for` メソッドを使用して定義します。
 
 <!-- For example, you may wish to allow users to backup their data once per hour while imposing no such limit on premium customers. To accomplish this, you may define a `RateLimiter` in the `boot` method of your `AppServiceProvider`: -->
 たとえば、プレミアム顧客にはそのような制限を課さず、ユーザーが 1 時間に 1 回データをバックアップできるようにしたい場合があります。これを実現するには、`AppServiceProvider` の `boot` メソッドで `RateLimiter` を定義できます。
@@ -619,7 +619,7 @@ public function middleware(): array
 ```
 
 <!-- Releasing a rate limited job back onto the queue will still increment the job's total number of `attempts`. You may wish to tune your `Tries` and `MaxExceptions` attributes on your job class accordingly. Or, you may wish to use the [retryUntil method](#time-based-attempts) to define the amount of time until the job should no longer be attempted. -->
-レート制限されたジョブをキューに解放しても、ジョブの合計数 `attempts` は増加します。それに応じてジョブ クラスの `Tries` 属性と `MaxExceptions` 属性を調整することもできます。または、[retryUntil method](#time-based-attempts) を使用して、ジョブが試行されなくなるまでの時間を定義することもできます。
+レート制限されたジョブをキューに解放しても、ジョブの総試行回数 `attempts` は増加します。それに応じてジョブ クラスの `Tries` 属性と `MaxExceptions` 属性を調整することもできます。または、[retryUntil method](#time-based-attempts) を使用して、ジョブが試行されなくなるまでの時間を定義することもできます。
 
 <!-- Using the `releaseAfter` method, you may also specify the number of seconds that must elapse before the released job will be attempted again: -->
 `releaseAfter` メソッドを使用すると、キューに戻されたジョブが再試行されるまでに経過する必要がある秒数を指定することもできます。
@@ -668,7 +668,7 @@ public function middleware(): array
 ```
 
 <!-- The `connection` method may be used to specify which Redis connection the middleware should use: -->
-`connection` メソッドを使用して、ミドルウェアが使用する Redis 接続を指定できます。
+`connection` メソッドを使用すると、ミドルウェアが使用する Redis 接続を指定できます。
 
 ```php
 return [(new RateLimitedWithRedis('backups'))->connection('limiter')];
@@ -747,7 +747,7 @@ public function middleware(): array
 ```
 
 > [!WARNING]
-> `WithoutOverlapping` ミドルウェアには、[locks](/docs/master/cache#atomic-locks) をサポートするキャッシュ ドライバが必要です。現在、`memcached`、`redis`、`dynamodb`、`database`、`file`、および `array` キャッシュ ドライバはアトミック ロックをサポートしています。
+> `WithoutOverlapping` ミドルウェアには、[locks](/docs/master/cache#atomic-locks)をサポートするキャッシュドライバが必要です。現在、`memcached`、`redis`、`dynamodb`、`database`、`file`、`array` のキャッシュドライバがアトミックロックをサポートしています。
 
 <a name="sharing-lock-keys"></a>
 <!-- #### Sharing Lock Keys Across Job Classes -->
@@ -818,7 +818,7 @@ public function retryUntil(): DateTime
 ```
 
 <!-- The first constructor argument accepted by the middleware is the number of exceptions the job can throw before being throttled, while the second constructor argument is the number of seconds that should elapse before the job is attempted again once it has been throttled. In the code example above, if the job throws 10 consecutive exceptions, we will wait 5 minutes before attempting the job again, constrained by the 30-minute time limit. -->
-ミドルウェアによって受け入れられる最初のコンストラクター引数は、ジョブが調整される前にスローできる例外の数です。一方、2 番目のコンストラクター引数は、ジョブが調整された後にジョブが再試行されるまでに経過する必要がある秒数です。上記のコード例では、ジョブが 10 回連続して例外をスローした場合、30 分の時間制限による制約を受けて、5 分間待ってからジョブを再試行します。
+ミドルウェアによって受け入れられる最初のコンストラクター引数は、ジョブの実行が制限される前にスローできる例外の数です。一方、2 番目のコンストラクター引数は、ジョブの実行が制限された後にジョブが再試行されるまでに経過する必要がある秒数です。上記のコード例では、ジョブが 10 回連続して例外をスローした場合、30 分の時間制限による制約を受けて、5 分間待ってからジョブを再試行します。
 
 <!-- When a job throws an exception but the exception threshold has not yet been reached, the job will typically be retried immediately. However, you may specify the number of minutes such a job should be delayed by calling the `backoff` method when attaching the middleware to the job: -->
 ジョブが例外をスローしたが、まだ例外しきい値に達していない場合、ジョブは通常、すぐに再試行されます。ただし、ミドルウェアをジョブにアタッチするときに `backoff` メソッドを呼び出すことで、そのようなジョブを遅延させる分数を指定できます。
@@ -838,7 +838,7 @@ public function middleware(): array
 ```
 
 <!-- Internally, this middleware uses Laravel's cache system to implement rate limiting, and the job's class name is utilized as the cache "key". You may override this key by calling the `by` method when attaching the middleware to your job. This may be useful if you have multiple jobs interacting with the same third-party service and you would like them to share a common throttling "bucket" ensuring they respect a single shared limit: -->
-内部的には、このミドルウェアは Laravel のキャッシュ システムを使用してレート制限を実装し、ジョブのクラス名がキャッシュの「キー」として利用されます。ミドルウェアをジョブにアタッチするときに `by` メソッドを呼び出すことで、このキーをオーバーライドできます。これは、同じサードパーティ サービスと対話する複数のジョブがあり、それらのジョブが共通の調整「バケット」を共有して、単一の共有制限を確実に遵守したい場合に便利です。
+内部的には、このミドルウェアは Laravel のキャッシュ システムを使用してレート制限を実装し、ジョブのクラス名がキャッシュの「キー」として利用されます。ミドルウェアをジョブにアタッチするときに `by` メソッドを呼び出すことで、このキーをオーバーライドできます。これは、同じサードパーティ サービスと対話する複数のジョブがあり、それらのジョブが共通のスロットリング「バケット」を共有して、単一の共有制限を確実に遵守したい場合に便利です。
 
 ```php
 use Illuminate\Queue\Middleware\ThrottlesExceptions;
@@ -893,7 +893,7 @@ public function middleware(): array
 ```
 
 <!-- If you would like to have the throttled exceptions reported to your application's exception handler, you can do so by invoking the `report` method when attaching the middleware to your job. Optionally, you may provide a closure to the `report` method and the exception will only be reported if the given closure returns `true`: -->
-調整された例外をアプリケーションの例外ハンドラーに報告したい場合は、ミドルウェアをジョブにアタッチするときに `report` メソッドを呼び出すことで実行できます。オプションで、`report` メソッドにクロージャを提供すると、指定されたクロージャが `true` を返した場合にのみ例外が報告されます。
+スロットリングの対象となった例外をアプリケーションの例外ハンドラーに報告したい場合は、ミドルウェアをジョブにアタッチするときに `report` メソッドを呼び出すことで実行できます。オプションで、`report` メソッドにクロージャを提供すると、指定されたクロージャが `true` を返した場合にのみ例外が報告されます。
 
 ```php
 use Illuminate\Http\Client\HttpClientException;
@@ -917,7 +917,7 @@ public function middleware(): array
 #### Throttling Exceptions With Redis
 
 <!-- If you are using Redis, you may use the `Illuminate\Queue\Middleware\ThrottlesExceptionsWithRedis` middleware, which is fine-tuned for Redis and more efficient than the basic exception throttling middleware: -->
-Redis を使用している場合は、`Illuminate\Queue\Middleware\ThrottlesExceptionsWithRedis` ミドルウェアを使用できます。これは Redis 用に微調整されており、基本的な例外調整ミドルウェアよりも効率的です。
+Redis を使用している場合は、`Illuminate\Queue\Middleware\ThrottlesExceptionsWithRedis` ミドルウェアを使用できます。これは Redis 用に微調整されており、基本的な例外スロットリングミドルウェアよりも効率的です。
 
 ```php
 use Illuminate\Queue\Middleware\ThrottlesExceptionsWithRedis;
@@ -957,7 +957,7 @@ public function middleware(): array
 ```
 
 <!-- You can also pass a `Closure` to the `when` and `unless` methods for more complex conditional evaluation: -->
-より複雑な条件評価のために、`Closure` を `when` メソッドと `unless` メソッドに渡すこともできます。
+より複雑な条件評価を行う場合は、`when` メソッドと `unless` メソッドに `Closure` を渡すこともできます。
 
 ```php
 use Illuminate\Queue\Middleware\Skip;
@@ -1066,7 +1066,7 @@ ProcessPodcast::dispatch($podcast)->withoutDelay();
 ```
 
 > [!WARNING]
-> Amazon SQS キュー サービスの最大遅延時間は 15 分です。
+> Amazon SQS キューサービスの遅延時間は最大 15 分です。
 
 <a name="synchronous-dispatching"></a>
 <!-- ### Synchronous Dispatching -->
@@ -1149,7 +1149,7 @@ RecordDelivery::dispatch($order)->onConnection('background');
 トランザクション中に発生した例外によりトランザクションがロールバックされた場合、そのトランザクション中にディスパッチされたジョブは破棄されます。
 
 > [!NOTE]
-> `after_commit` 構成オプションを `true` に設定すると、開いているすべてのデータベース トランザクションがコミットされた後に、キューに入れられたイベント リスナ、メール可能ファイル、通知、およびブロードキャスト イベントもディスパッチされます。
+> `after_commit` 設定オプションを `true` にすると、キューに入れられたイベントリスナ、Mailable、通知、ブロードキャストイベントも、開いているすべてのデータベーストランザクションのコミット後にディスパッチされます。
 
 <a name="specifying-commit-dispatch-behavior-inline"></a>
 <!-- #### Specifying Commit Dispatch Behavior Inline -->
@@ -1205,7 +1205,7 @@ Bus::chain([
 ```
 
 > [!WARNING]
-> ジョブ内で `$this->delete()` メソッドを使用してジョブを削除しても、チェーンされたジョブの処理は妨げられません。チェーンは、チェーン内のジョブが失敗した場合にのみ実行を停止します。
+> ジョブ内で `$this->delete()` メソッドを使ってジョブを削除しても、チェーンされたジョブの処理は阻止されません。チェーンの実行が停止するのは、チェーン内のジョブが失敗した場合だけです。
 
 <a name="chain-connection-queue"></a>
 <!-- #### Chain Connection and Queue -->
@@ -1227,7 +1227,7 @@ Bus::chain([
 #### Adding Jobs to the Chain
 
 <!-- Occasionally, you may need to prepend or append a job to an existing job chain from within another job in that chain. You may accomplish this using the `prependToChain` and `appendToChain` methods: -->
-場合によっては、既存のジョブ チェーンに、そのチェーン内の別のジョブ内からジョブを追加または追加する必要が生じることがあります。これは、`prependToChain` メソッドと `appendToChain` メソッドを使用して実行できます。
+場合によっては、既存のジョブ チェーンに、そのチェーン内の別のジョブ内からジョブを先頭または末尾に追加する必要が生じることがあります。これは、`prependToChain` メソッドと `appendToChain` メソッドを使用して実行できます。
 
 ```php
 /**
@@ -1266,7 +1266,7 @@ Bus::chain([
 ```
 
 > [!WARNING]
-> チェーン コールバックはシリアル化され、後で Laravel キューによって実行されるため、チェーン コールバック内で `$this` 変数を使用しないでください。
+> チェーンのコールバックはシリアライズされ、Laravel キューによって後で実行されるため、チェーンのコールバック内では `$this` 変数を使用しないでください。
 
 <a name="customizing-the-queue-and-connection"></a>
 <!-- ### Customizing the Queue and Connection -->
@@ -1409,7 +1409,7 @@ class ProcessPodcast implements ShouldQueue
 `Queue` ファサードの `route` メソッドを使用して、特定のジョブ クラスのデフォルトの接続とキューを定義できます。これは、ジョブで接続やキューを指定する必要がなく、特定のジョブが常に特定のキューを使用するようにしたい場合に便利です。
 
 <!-- In addition to routing specific job classes, you may also pass an interface, trait, or parent class to the `route` method. When you do this, any job that implements the interface, uses the trait, or extends the parent class will automatically use the configured connection and queue. -->
-特定のジョブ クラスをルーティングすることに加えて、インターフェイス、特性、または親クラスを `route` メソッドに渡すこともできます。これを行うと、インターフェイスを実装するジョブ、トレイトを使用するジョブ、または親クラスを拡張するジョブは、設定された接続とキューを自動的に使用します。
+特定のジョブ クラスをルーティングすることに加えて、インターフェイス、トレイト、または親クラスを `route` メソッドに渡すこともできます。これを行うと、インターフェイスを実装するジョブ、トレイトを使用するジョブ、または親クラスを拡張するジョブは、設定された接続とキューを自動的に使用します。
 
 <!-- Typically, you should call the `route` method from the `boot` method of a service provider: -->
 通常、サービスプロバイダの `boot` メソッドから `route` メソッドを呼び出す必要があります。
@@ -1462,7 +1462,7 @@ Queue::route([
 ジョブ試行は、Laravel のキュー システムの中核概念であり、多くの高度な機能を強化します。最初は混乱するように思えるかもしれませんが、デフォルトの構成を変更する前に、それらがどのように機能するかを理解することが重要です。
 
 <!-- When a job is dispatched, it is pushed onto the queue. A worker then picks it up and attempts to execute it. This is a job attempt. -->
-ジョブがディスパッチされると、ジョブはキューにプッシュされます。次に、ワーカーがそれを拾い上げ、実行しようとします。これは仕事の試みです。
+ジョブがディスパッチされると、ジョブはキューにプッシュされます。次に、ワーカーがそれを拾い上げ、実行しようとします。これがジョブの1回の試行です。
 
 <!-- However, an attempt does not necessarily mean the job's `handle` method was executed. Attempts can also be "consumed" in several ways: -->
 ただし、試行は必ずしもジョブの `handle` メソッドが実行されたことを意味するわけではありません。試行はいくつかの方法で「消費」することもできます。
@@ -1487,10 +1487,10 @@ Queue::route([
 </div>
 
 <!-- You likely do not want to keep attempting a job indefinitely. Therefore, Laravel provides various ways to specify how many times or for how long a job may be attempted. -->
-おそらく、仕事を無期限に試し続けることは望まないでしょう。したがって、Laravel では、ジョブを試行する回数や期間を指定するさまざまな方法が提供されています。
+おそらく、ジョブの試行を無期限に続けることは望まないでしょう。したがって、Laravel では、ジョブを試行する回数や期間を指定するさまざまな方法が提供されています。
 
 > [!NOTE]
-> デフォルトでは、Laravel はジョブを 1 回だけ試行します。ジョブが `WithoutOverlapping` や `RateLimited` などのミドルウェアを使用している場合、またはジョブを手動で解放している場合は、`tries` オプションを使用して許可される試行回数を増やす必要がある可能性があります。
+> デフォルトでは、Laravel はジョブの実行を1回だけ試みます。ジョブで `WithoutOverlapping` や `RateLimited` などのミドルウェアを使用している場合、またはジョブを手動でキューに戻している場合は、`tries` オプションで許可する試行回数を増やす必要があるでしょう。
 
 <!-- One approach to specifying the maximum number of times a job may be attempted is via the `--tries` switch on the Artisan command line. This will apply to all jobs processed by the worker unless the job being processed specifies the number of times it may be attempted: -->
 ジョブの最大試行回数を指定する方法の 1 つは、Artisan コマンド ラインの `--tries` スイッチを使用することです。これは、処理中のジョブで試行回数が指定されていない限り、ワーカーによって処理されるすべてのジョブに適用されます。
@@ -1661,7 +1661,7 @@ class ProcessPodcast implements ShouldQueue
 ```
 
 > [!NOTE]
-> デフォルトでは、ジョブがタイムアウトすると、ジョブは 1 回の試行を消費し、キューに解放されて戻されます (再試行が許可されている場合)。ただし、タイムアウトでジョブが失敗するように構成した場合、試行回数に設定されている値に関係なく、ジョブは再試行されません。
+> デフォルトでは、ジョブがタイムアウトすると1回分の試行を消費し、再試行が許可されている場合はキューに戻されます。ただし、タイムアウト時にジョブを失敗させるよう設定した場合、tries に設定した値にかかわらず再試行されません。
 
 <a name="sqs-fifo-and-fair-queues"></a>
 <!-- ### SQS FIFO and Fair Queues -->
@@ -1674,7 +1674,7 @@ Laravel は [Amazon SQS FIFO (First-In-First-Out)](https://docs.aws.amazon.com/A
 FIFO キューには、どのジョブを並列処理できるかを決定するためのメッセージ グループ ID が必要です。同じグループ ID を持つジョブは順番に処理されますが、異なるグループ ID を持つメッセージは同時に処理できます。
 
 <!-- Laravel provides a fluent `onGroup` method to specify the message group ID when dispatching jobs: -->
-Laravel は、ジョブをディスパッチするときにメッセージ グループ ID を指定するための流暢な `onGroup` メソッドを提供します。
+Laravel は、ジョブをディスパッチするときにメッセージ グループ ID を指定するためのメソッドチェーンで呼び出せる `onGroup` メソッドを提供します。
 
 ```php
 ProcessOrder::dispatch($order)
@@ -1746,7 +1746,7 @@ class SendShipmentNotification
 ```
 
 <!-- When sending a [mail message](/docs/master/mail) that is going to be queued on a FIFO queue, you should invoke the `onGroup` method and optionally the `withDeduplicator` method when sending the notification: -->
-FIFO キューに入れられる [mail message](/docs/master/mail) を送信する場合は、通知の送信時に `onGroup` メソッドを呼び出し、オプションで `withDeduplicator` メソッドを呼び出す必要があります。
+FIFO キューにキューイングする [mail message](/docs/master/mail) を送信する場合は、通知の送信時に `onGroup` メソッドを呼び出し、必要に応じて `withDeduplicator` メソッドも呼び出してください。
 
 ```php
 use App\Mail\InvoicePaid;
@@ -1760,7 +1760,7 @@ Mail::to($request->user())->send($invoicePaid);
 ```
 
 <!-- When sending a [notification](/docs/master/notifications) that is going to be queued on a FIFO queue, you should invoke the `onGroup` method and optionally the `withDeduplicator` method when sending the notification: -->
-FIFO キューに入れられる [notification](/docs/master/notifications) を送信する場合は、通知の送信時に `onGroup` メソッドを呼び出し、オプションで `withDeduplicator` メソッドを呼び出す必要があります。
+FIFO キューに追加する [notification](/docs/master/notifications) を送信するときは、`onGroup` メソッドを呼び出してください。必要に応じて、`withDeduplicator` メソッドも呼び出せます。
 
 ```php
 use App\Notifications\InvoicePaid;
@@ -1809,20 +1809,20 @@ php artisan queue:work database
 ```
 
 > [!NOTE]
-> `sync`、`background`、または `deferred` キュー ドライバは現在の PHP プロセス内でジョブを処理するため、これらのキュー ドライバを使用した接続に対してワーカーを実行する必要はありません。
+> `sync`、`background`、`deferred` キュードライバを使用する接続では、これらのドライバが現在の PHP プロセス内でジョブを処理するため、ワーカーを実行する必要はありません。
 
 <!-- When a queue connection operation fails and failover is activated, Laravel will dispatch the `Illuminate\Queue\Events\QueueFailedOver` event, allowing you to report or log that a queue connection has failed. -->
 キュー接続操作が失敗し、フェイルオーバーがアクティブ化されると、Laravel は `Illuminate\Queue\Events\QueueFailedOver` イベントをディスパッチして、キュー接続が失敗したことをレポートまたはログに記録できるようにします。
 
 > [!NOTE]
-> Laravel Horizon を使用する場合、Horizon は Redis キューのみを管理することに注意してください。フェイルオーバー リストに `database` が含まれている場合は、Horizon と一緒に通常の `php artisan queue:work database` プロセスを実行する必要があります。
+> Laravel Horizon を使用する場合は、Horizon が管理するのは Redis キューだけであることに注意してください。フェイルオーバーリストに `database` が含まれている場合は、Horizon と並行して通常の `php artisan queue:work database` プロセスを実行してください。
 
 <a name="error-handling"></a>
 <!-- ### Error Handling -->
 ### Error Handling
 
 <!-- If an exception is thrown while the job is being processed, the job will automatically be released back onto the queue so it may be attempted again. The job will continue to be released until it has been attempted the maximum number of times allowed by your application. The maximum number of attempts is defined by the `--tries` switch used on the `queue:work` Artisan command. Alternatively, the maximum number of attempts may be defined on the job class itself. More information on running the queue worker [can be found below](#running-the-queue-worker). -->
-ジョブの処理中に例外がスローされた場合、ジョブは自動的にキューに解放され、再試行できるようになります。ジョブは、アプリケーションで許可されている最大回数試行されるまで解放され続けます。最大試行回数は、`queue:work` Artisan コマンドで使用される `--tries` スイッチによって定義されます。あるいは、最大試行回数をジョブ クラス自体に定義することもできます。キューワーカー [can be found below](#running-the-queue-worker) の実行に関する詳細情報。
+ジョブの処理中に例外がスローされた場合、ジョブは自動的にキューに解放され、再試行できるようになります。ジョブは、アプリケーションで許可されている最大回数試行されるまで解放され続けます。最大試行回数は、`queue:work` Artisan コマンドで使用される `--tries` スイッチによって定義されます。あるいは、最大試行回数をジョブ クラス自体に定義することもできます。キューワーカーの実行に関する詳細は、[can be found below](#running-the-queue-worker) を参照してください。
 
 <a name="manually-releasing-a-job"></a>
 <!-- #### Manually Releasing a Job -->
@@ -1844,7 +1844,7 @@ public function handle(): void
 ```
 
 <!-- By default, the `release` method will release the job back onto the queue for immediate processing. However, you may instruct the queue to not make the job available for processing until a given number of seconds has elapsed by passing an integer or date instance to the `release` method: -->
-デフォルトでは、`release` メソッドはジョブをキューに解放して即時処理します。ただし、整数または日付インスタンスを `release` メソッドに渡すことで、指定した秒数が経過するまでジョブを処理できないようにキューに指示できます。
+デフォルトでは、`release` メソッドはジョブを即時に処理できるようキューへ戻します。ただし、整数または日付インスタンスを `release` メソッドに渡すことで、指定した秒数が経過するまでジョブを処理できないようにキューに指示できます。
 
 ```php
 $this->release(10);
@@ -1881,14 +1881,14 @@ $this->fail('Something went wrong.');
 ```
 
 > [!NOTE]
-> 失敗したジョブの詳細については、[documentation on dealing with job failures](#dealing-with-failed-jobs) を確認してください。
+> 失敗したジョブの詳細については、[documentation on dealing with job failures](#dealing-with-failed-jobs) を参照してください。
 
 <a name="fail-jobs-on-exceptions"></a>
 <!-- #### Failing Jobs on Specific Exceptions -->
 #### Failing Jobs on Specific Exceptions
 
 <!-- The `FailOnException` [job middleware](#job-middleware) allows you to short-circuit retries when specific exceptions are thrown. This allows retrying on transient exceptions such as external API errors, but failing the job permanently on persistent exceptions, such as a user's permissions being revoked: -->
-`FailOnException` [job middleware](#job-middleware) を使用すると、特定の例外がスローされたときに再試行を短縮できます。これにより、外部 API エラーなどの一時的な例外では再試行できますが、ユーザーの権限が取り消されるなどの永続的な例外ではジョブを永続的に失敗することができます。
+`FailOnException` [job middleware](#job-middleware) を使用すると、特定の例外がスローされたときに再試行を即座に中止できます。これにより、外部 API エラーなどの一時的な例外では再試行できますが、ユーザーの権限が取り消されるなどの永続的な例外ではジョブを最終的な失敗として処理できます。
 
 ```php
 <?php
@@ -1959,7 +1959,7 @@ php artisan migrate
 ### Defining Batchable Jobs
 
 <!-- To define a batchable job, you should [create a queueable job](#creating-jobs) as normal; however, you should add the `Illuminate\Bus\Batchable` trait to the job class. This trait provides access to a `batch` method which may be used to retrieve the current batch that the job is executing within: -->
-バッチ可能ジョブを定義するには、通常どおり [create a queueable job](#creating-jobs) を実行する必要があります。ただし、ジョブ クラスに `Illuminate\Bus\Batchable` 特性を追加する必要があります。この特性は、ジョブが実行されている現在のバッチを取得するために使用できる `batch` メソッドへのアクセスを提供します。
+バッチ可能ジョブを定義するには、通常どおり [create a queueable job](#creating-jobs) を実行する必要があります。ただし、ジョブ クラスに `Illuminate\Bus\Batchable` トレイトを追加する必要があります。このトレイトは、ジョブが実行されている現在のバッチを取得するために使用できる `batch` メソッドへのアクセスを提供します。
 
 ```php
 <?php
@@ -2031,17 +2031,17 @@ return $batch->id;
 ```
 
 <!-- The batch's ID, which may be accessed via the `$batch->id` property, may be used to [query the Laravel command bus](#inspecting-batches) for information about the batch after it has been dispatched. -->
-`$batch->id` プロパティを介してアクセスできるバッチの ID は、発送後のバッチに関する情報を得るために [query the Laravel command bus](#inspecting-batches) に使用できます。
+`$batch->id` プロパティを介してアクセスできるバッチの ID は、ディスパッチ後のバッチに関する情報を得るために [query the Laravel command bus](#inspecting-batches) に使用できます。
 
 > [!WARNING]
-> バッチコールバックはシリアル化され、後でLaravelキューによって実行されるため、コールバック内で`$this`変数を使用しないでください。さらに、バッチ ジョブはデータベース トランザクション内でラップされるため、暗黙的なコミットをトリガーするデータベース ステートメントはジョブ内で実行しないでください。
+> バッチコールバックはシリアライズされ、Laravel のキューによって後で実行されるため、コールバック内で `$this` 変数を使用しないでください。また、バッチジョブはデータベーストランザクション内でラップされるため、暗黙的なコミットを発生させるデータベースステートメントをジョブ内で実行しないでください。
 
 <a name="naming-batches"></a>
 <!-- #### Naming Batches -->
 #### Naming Batches
 
 <!-- Some tools such as [Laravel Horizon](/docs/master/horizon) and [Laravel Telescope](/docs/master/telescope) may provide more user-friendly debug information for batches if batches are named. To assign an arbitrary name to a batch, you may call the `name` method while defining the batch: -->
-[Laravel Horizon](/docs/master/horizon) や [Laravel Telescope](/docs/master/telescope) などの一部のツールでは、バッチに名前が付けられている場合、バッチのより使いやすいデバッグ情報が提供される場合があります。バッチに任意の名前を割り当てるには、バッチの定義中に `name` メソッドを呼び出すことができます。
+[Laravel Horizon](/docs/master/horizon) や [Laravel Telescope](/docs/master/telescope) などのツールでは、バッチに名前を付けると、バッチに関するよりわかりやすいデバッグ情報を確認できる場合があります。バッチに任意の名前を付けるには、バッチを定義するときに `name` メソッドを呼び出します。
 
 ```php
 $batch = Bus::batch([
@@ -2155,7 +2155,7 @@ public function handle(): void
 ```
 
 > [!WARNING]
-> ジョブをバッチに追加できるのは、同じバッチに属するジョブ内からのみです。
+> 同じバッチに属するジョブ内からのみ、バッチにジョブを追加できます。
 
 <a name="inspecting-batches"></a>
 <!-- ### Inspecting Batches -->
@@ -2278,7 +2278,7 @@ $batch = Bus::batch([
 ```
 
 <!-- You may optionally provide a closure to the `allowFailures` method, which will be executed on each job failure: -->
-オプションで、ジョブが失敗するたびに実行される `allowFailures` メソッドにクロージャーを提供できます。
+必要に応じて `allowFailures` メソッドにクロージャーを渡すことができます。このクロージャーは、ジョブが失敗するたびに実行されます。
 
 ```php
 $batch = Bus::batch([
@@ -2304,7 +2304,7 @@ php artisan queue:retry-batch 32dbc76c-4f82-4749-b610-a639fe0099b5
 ### Pruning Batches
 
 <!-- Without pruning, the `job_batches` table can accumulate records very quickly. To mitigate this, you should [schedule](/docs/master/scheduling) the `queue:prune-batches` Artisan command to run daily: -->
-プルーニングを行わない場合、`job_batches` テーブルは非常に迅速にレコードを蓄積できます。これを軽減するには、[schedule](/docs/master/scheduling) `queue:prune-batches` Artisan コマンドを毎日実行する必要があります。
+削除処理を行わないと、`job_batches` テーブルには非常に速いペースでレコードが蓄積します。これを防ぐには、`queue:prune-batches` Artisan コマンドを毎日実行するよう [schedule](/docs/master/scheduling) してください。
 
 ```php
 use Illuminate\Support\Facades\Schedule;
@@ -2313,7 +2313,7 @@ Schedule::command('queue:prune-batches')->daily();
 ```
 
 <!-- By default, all finished batches that are more than 24 hours old will be pruned. You may use the `hours` option when calling the command to determine how long to retain batch data. For example, the following command will delete all batches that finished over 48 hours ago: -->
-デフォルトでは、24 時間以上経過した完了したバッチはすべて削除されます。コマンドを呼び出すときに `hours` オプションを使用して、バッチ データを保持する期間を決定できます。たとえば、次のコマンドは 48 時間以上前に終了したすべてのバッチを削除します。
+デフォルトでは、完了から 24 時間を超えたバッチはすべて削除されます。コマンドを呼び出すときに `hours` オプションを使用して、バッチ データを保持する期間を決定できます。たとえば、次のコマンドは、完了から 48 時間を超えたすべてのバッチを削除します。
 
 ```php
 use Illuminate\Support\Facades\Schedule;
@@ -2391,7 +2391,7 @@ composer require aws/aws-sdk-php
 [DynamoDB](https://aws.amazon.com/dynamodb) を使用してジョブ バッチ情報を保存する場合、リレーショナル データベースに保存されているバッチのプルーニングに使用される一般的なプルーニング コマンドは機能しません。代わりに、[DynamoDB's native TTL functionality](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html) を利用して、古いバッチのレコードを自動的に削除できます。
 
 <!-- If you defined your DynamoDB table with a `ttl` attribute, you may define configuration parameters to instruct Laravel how to prune batch records. The `queue.batching.ttl_attribute` configuration value defines the name of the attribute holding the TTL, while the `queue.batching.ttl` configuration value defines the number of seconds after which a batch record can be removed from the DynamoDB table, relative to the last time the record was updated: -->
-`ttl` 属性を使用して DynamoDB テーブルを定義した場合は、設定パラメータを定義して、Laravel にバッチレコードのプルーニング方法を指示できます。 `queue.batching.ttl_attribute` 設定値は、TTL を保持する属性の名前を定義します。一方、`queue.batching.ttl` 設定値は、バッチ レコードが DynamoDB テーブルから削除されるまでの秒数を、レコードが最後に更新された時刻と相対的に定義します。
+`ttl` 属性を使用して DynamoDB テーブルを定義した場合は、設定パラメータを定義して、Laravel にバッチレコードのプルーニング方法を指示できます。 `queue.batching.ttl_attribute` 設定値は、TTL を保持する属性の名前を定義します。一方、`queue.batching.ttl` 設定値は、レコードが最後に更新された時刻を基準に、バッチレコードが DynamoDB テーブルから削除可能になるまでの秒数を定義します。
 
 ```php
 'batching' => [
@@ -2445,7 +2445,7 @@ dispatch(function () use ($podcast) {
 ```
 
 > [!WARNING]
-> `catch` コールバックはシリアル化され、後で Laravel キューによって実行されるため、`catch` コールバック内で `$this` 変数を使用しないでください。
+> `catch` コールバックは Laravel キューによってシリアライズされ、後から実行されるため、`catch` コールバック内で `$this` 変数を使用しないでください。
 
 <a name="running-the-queue-worker"></a>
 <!-- ## Running the Queue Worker -->
@@ -2519,7 +2519,7 @@ php artisan queue:work --once
 ```
 
 <!-- The `--max-jobs` option may be used to instruct the worker to process the given number of jobs and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing a given number of jobs, releasing any memory they may have accumulated: -->
-`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```shell
 php artisan queue:work --max-jobs=1000
@@ -2541,7 +2541,7 @@ php artisan queue:work --stop-when-empty
 #### Processing Jobs for a Given Number of Seconds
 
 <!-- The `--max-time` option may be used to instruct the worker to process jobs for the given number of seconds and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing jobs for a given amount of time, releasing any memory they may have accumulated: -->
-`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```shell
 # Process jobs for one hour and then exit...
@@ -2564,7 +2564,7 @@ php artisan queue:work --sleep=3
 #### Maintenance Mode and Queues
 
 <!-- While your application is in [maintenance mode](/docs/master/configuration#maintenance-mode), no queued jobs will be handled. The jobs will continue to be handled as normal once the application is out of maintenance mode. -->
-アプリケーションが [maintenance mode](/docs/master/configuration#maintenance-mode) にある間は、キューに入れられたジョブは処理されません。アプリケーションがメンテナンス モードを終了しても、ジョブは通常どおり処理され続けます。
+アプリケーションが [maintenance mode](/docs/master/configuration#maintenance-mode) の間は、キューに入れられたジョブは処理されません。アプリケーションがメンテナンスモードを終了すると、ジョブは通常どおり処理されます。
 
 <!-- To force your queue workers to process jobs even if maintenance mode is enabled, you may use `--force` option: -->
 メンテナンス モードが有効になっている場合でもキューワーカーにジョブを強制的に処理させるには、`--force` オプションを使用できます。
@@ -2613,7 +2613,7 @@ php artisan queue:restart
 このコマンドは、既存のジョブが失われないように、すべてのキューワーカーに現在のジョブの処理が完了した後に正常に終了するように指示します。 `queue:restart` コマンドが実行されるとキューワーカーは終了するため、キューワーカーを自動的に再起動するには、[Supervisor](#supervisor-configuration) などのプロセス マネージャーを実行する必要があります。
 
 > [!NOTE]
-> キューは [cache](/docs/master/cache) を使用して再起動信号を保存するため、この機能を使用する前に、キャッシュ ドライバがアプリケーションに対して適切に構成されていることを確認する必要があります。
+> キューは再起動シグナルの保存に [cache](/docs/master/cache) を使用するため、この機能を使用する前に、アプリケーションでキャッシュドライバが適切に設定されていることを確認してください。
 
 <a name="job-expirations-and-timeouts"></a>
 <!-- ### Job Expirations and Timeouts -->
@@ -2627,7 +2627,7 @@ php artisan queue:restart
 `config/queue.php` 構成ファイルでは、各キュー接続が `retry_after` オプションを定義します。このオプションは、処理中のジョブを再試行する前にキュー接続が待機する秒数を指定します。たとえば、`retry_after` の値が `90` に設定されている場合、ジョブは解放または削除されずに 90 秒間処理されていた場合、キューに解放されます。通常、`retry_after` 値は、ジョブの処理が完了するまでに合理的にかかる最大秒数に設定する必要があります。
 
 > [!WARNING]
-> `retry_after` 値が含まれない唯一のキュー接続は、Amazon SQS です。 SQS は、AWS コンソール内で管理される [Default Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) に基づいてジョブを再試行します。
+> `retry_after` 値を含まないキュー接続は Amazon SQS だけです。SQS は、AWS コンソールで管理される [Default Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) に基づいてジョブを再試行します。
 
 <a name="worker-timeouts"></a>
 <!-- #### Worker Timeouts -->
@@ -2644,7 +2644,7 @@ php artisan queue:work --timeout=60
 `retry_after` 構成オプションと `--timeout` CLI オプションは異なりますが、連携してジョブが失われず、ジョブが 1 回だけ正常に処理されるようにします。
 
 > [!WARNING]
-> `--timeout` 値は、常に `retry_after` 構成値より少なくとも数秒短くする必要があります。これにより、凍結されたジョブを処理するワーカーは、ジョブが再試行される前に必ず終了されます。 `--timeout` オプションが `retry_after` 構成値より長い場合、ジョブが 2 回処理される可能性があります。
+> `--timeout` の値は、`retry_after` の設定値より常に数秒以上短くしてください。これにより、停止したジョブを処理しているワーカーが、ジョブの再試行前に必ず終了します。`--timeout` オプションが `retry_after` の設定値より長い場合、ジョブが2回処理される可能性があります。
 
 <a name="pausing-and-resuming-queue-workers"></a>
 <!-- ### Pausing and Resuming Queue Workers -->
@@ -2696,7 +2696,7 @@ public function boot(): void
 ```
 
 <!-- Alternatively, you may disable restart or pause polling individually by setting the static `$restartable` or `$pausable` properties on the `Illuminate\Queue\Worker` class: -->
-あるいは、`Illuminate\Queue\Worker` クラスの静的 `$restartable` プロパティまたは `$pausable` プロパティを設定することで、ポーリングの再起動または一時停止を個別に無効にすることもできます。
+あるいは、`Illuminate\Queue\Worker` クラスの静的 `$restartable` プロパティまたは `$pausable` プロパティを設定することで、再起動シグナルまたは一時停止シグナルのポーリングを個別に無効にすることもできます。
 
 ```php
 use Illuminate\Queue\Worker;
@@ -2736,7 +2736,7 @@ sudo apt-get install supervisor
 ```
 
 > [!NOTE]
-> Supervisorを自分で設定および管理するのが大変だと思われる場合は、Laravel キューワーカーを実行するためのフルマネージド プラットフォームを提供する [Laravel Cloud](https://cloud.laravel.com) の使用を検討してください。
+> Supervisor の設定や管理を自分で行うのが負担に感じられる場合は、Laravel のキューワーカーを実行するためのフルマネージドプラットフォームを提供する [Laravel Cloud](https://cloud.laravel.com) の利用を検討してください。
 
 <a name="configuring-supervisor"></a>
 <!-- #### Configuring Supervisor -->
@@ -2789,7 +2789,7 @@ sudo supervisorctl start "laravel-worker:*"
 ## Dealing With Failed Jobs
 
 <!-- Sometimes your queued jobs will fail. Don't worry, things don't always go as planned! Laravel includes a convenient way to [specify the maximum number of times a job should be attempted](#max-job-attempts-and-timeout). After an asynchronous job has exceeded this number of attempts, it will be inserted into the `failed_jobs` database table. [Synchronously dispatched jobs](/docs/master/queues#synchronous-dispatching) that fail are not stored in this table and their exceptions are immediately handled by the application. -->
-場合によっては、キューに入れられたジョブが失敗することがあります。心配しないでください、物事は常に計画どおりに進むわけではありません。 Laravel には、[specify the maximum number of times a job should be attempted](#max-job-attempts-and-timeout) への便利な方法が含まれています。非同期ジョブはこの試行回数を超えると、`failed_jobs` データベース テーブルに挿入されます。失敗した [Synchronously dispatched jobs](/docs/master/queues#synchronous-dispatching) はこのテーブルに格納されず、その例外はアプリケーションによって即座に処理されます。
+キューに投入したジョブが失敗することもあります。心配はいりません。いつも計画どおりに進むとは限らないものです。Laravel には、[specify the maximum number of times a job should be attempted](#max-job-attempts-and-timeout)ための便利な方法が用意されています。非同期ジョブの試行回数がこの値を超えると、そのジョブは `failed_jobs` データベーステーブルに登録されます。失敗した[Synchronously dispatched jobs](/docs/master/queues#synchronous-dispatching)はこのテーブルには保存されず、例外はアプリケーションによって直ちに処理されます。
 
 <!-- A migration to create the `failed_jobs` table is typically already present in new Laravel applications. However, if your application does not contain a migration for this table, you may use the `make:queue-failed-table` command to create the migration: -->
 `failed_jobs` テーブルを作成するための移行は、通常、新しい Laravel アプリケーションにすでに存在しています。ただし、アプリケーションにこのテーブルの移行が含まれていない場合は、`make:queue-failed-table` コマンドを使用して移行を作成できます。
@@ -2845,7 +2845,7 @@ public function backoff(): int
 ```
 
 <!-- You may easily configure "exponential" backoffs by defining an array of backoff values. In this example, the retry delay will be 1 second for the first retry, 5 seconds for the second retry, 10 seconds for the third retry, and 10 seconds for every subsequent retry if there are more attempts remaining: -->
-バックオフ値の配列を定義することで、「指数関数的」バックオフを簡単に構成できます。この例では、再試行の遅​​延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
+バックオフ値の配列を定義することで、「指数関数的」バックオフを簡単に構成できます。この例では、再試行の遅延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
 
 ```php
 <?php
@@ -2909,10 +2909,10 @@ class ProcessPodcast implements ShouldQueue
 ```
 
 > [!WARNING]
-> ジョブの新しいインスタンスは、`failed` メソッドを呼び出す前にインスタンス化されます。したがって、`handle` メソッド内で行われたクラス プロパティの変更は失われます。
+> `failed` メソッドを呼び出す前にジョブの新しいインスタンスが生成されます。そのため、`handle` メソッド内でクラスプロパティに加えた変更は失われます。
 
 <!-- A failed job is not necessarily one that encountered an unhandled exception. A job may also be considered failed when it has exhausted all of its allowed attempts. These attempts can be consumed in several ways: -->
-失敗したジョブは、必ずしも未処理の例外が発生したものであるとは限りません。ジョブは、許可された試行をすべて使い果たした場合にも失敗したとみなされる場合があります。これらの試行はいくつかの方法で使用できます。
+失敗したジョブは、必ずしも未処理の例外が発生したものであるとは限りません。ジョブは、許可された試行をすべて使い果たした場合にも失敗したとみなされる場合があります。これらの試行回数は、いくつかの状況で消費されます。
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -2979,7 +2979,7 @@ php artisan queue:forget 91401d2c-0784-4f43-824c-34f94a33c24d
 ```
 
 > [!NOTE]
-> [Horizon](/docs/master/horizon) を使用する場合、失敗したジョブを削除するには、`queue:forget` コマンドの代わりに `horizon:forget` コマンドを使用する必要があります。
+> [Horizon](/docs/master/horizon) を使用する場合、失敗したジョブを削除するには `queue:forget` コマンドではなく `horizon:forget` コマンドを使用してください。
 
 <!-- To delete all of your failed jobs from the `failed_jobs` table, you may use the `queue:flush` command: -->
 失敗したジョブをすべて `failed_jobs` テーブルから削除するには、`queue:flush` コマンドを使用します。
@@ -3031,7 +3031,7 @@ php artisan queue:prune-failed
 ```
 
 <!-- By default, all the failed job records that are more than 24 hours old will be pruned. If you provide the `--hours` option to the command, only the failed job records that were inserted within the last N number of hours will be retained. For example, the following command will delete all the failed job records that were inserted more than 48 hours ago: -->
-デフォルトでは、24 時間以上経過した失敗したジョブ レコードはすべて削除されます。コマンドに `--hours` オプションを指定すると、過去 N 時間以内に挿入された失敗したジョブ レコードのみが保持されます。たとえば、次のコマンドは、48 時間以上前に挿入された失敗したジョブ レコードをすべて削除します。
+デフォルトでは、24 時間を超えて経過した失敗したジョブ レコードはすべて削除されます。コマンドに `--hours` オプションを指定すると、過去 N 時間以内に挿入された失敗したジョブ レコードのみが保持されます。たとえば、次のコマンドは、挿入から 48 時間を超えたすべての失敗したジョブ レコードを削除します。
 
 ```shell
 php artisan queue:prune-failed --hours=48
@@ -3123,7 +3123,7 @@ class AppServiceProvider extends ServiceProvider
 ## Clearing Jobs From Queues
 
 > [!NOTE]
-> [Horizon](/docs/master/horizon) を使用する場合は、`queue:clear` コマンドの代わりに、`horizon:clear` コマンドを使用してキューからジョブをクリアする必要があります。
+> [Horizon](/docs/master/horizon)を使用している場合は、`queue:clear` コマンドではなく `horizon:clear` コマンドを使用してキューからジョブを削除してください。
 
 <!-- If you would like to delete all jobs from the default queue of the default connection, you may do so using the `queue:clear` Artisan command: -->
 デフォルト接続のデフォルトキューからすべてのジョブを削除したい場合は、`queue:clear` Artisan コマンドを使用して削除できます。
@@ -3140,7 +3140,7 @@ php artisan queue:clear redis --queue=emails
 ```
 
 > [!WARNING]
-> キューからのジョブのクリアは、SQS、Redis、およびデータベース キュー ドライバでのみ使用できます。さらに、SQS メッセージの削除プロセスには最大 60 秒かかるため、キューをクリアしてから最大 60 秒以内に SQS キューに送信されたジョブも削除される可能性があります。
+> キューからジョブを削除できるのは、SQS、Redis、データベースのキュードライバを使用している場合だけです。また、SQS のメッセージ削除処理には最大 60 秒かかるため、キューをクリアしてから 60 秒以内に SQS キューへ送信されたジョブも削除される可能性があります。
 
 <a name="monitoring-your-queues"></a>
 <!-- ## Monitoring Your Queues -->
@@ -3150,7 +3150,7 @@ php artisan queue:clear redis --queue=emails
 キューにジョブが突然殺到すると、キューが過剰になり、ジョブが完了するまでの待ち時間が長くなる可能性があります。必要に応じて、Laravel はキューのジョブ数が指定されたしきい値を超えたときに警告を発することができます。
 
 <!-- To get started, you should schedule the `queue:monitor` command to [run every minute](/docs/master/scheduling). The command accepts the names of the queues you wish to monitor as well as your desired job count threshold: -->
-まず、`queue:monitor` コマンドを [run every minute](/docs/master/scheduling) にスケジュールする必要があります。このコマンドは、監視するキューの名前と、必要なジョブ数のしきい値を受け入れます。
+まず、`queue:monitor` コマンドを[run every minute](/docs/master/scheduling)するようスケジュールしてください。このコマンドでは、監視したいキューの名前と、設定したいジョブ数のしきい値を指定できます。
 
 ```shell
 php artisan queue:monitor redis:default,redis:deployments --max=100
@@ -3275,7 +3275,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertPushed`, `assertNotPushed`, `assertClosurePushed`, or `assertClosureNotPushed` methods in order to assert that a job was pushed that passes a given "truth test". If at least one job was pushed that passes the given truth test then the assertion will be successful: -->
-特定の「真実テスト」に合格したジョブがプッシュされたことをアサートするために、`assertPushed`、`assertNotPushed`、`assertClosurePushed`、または `assertClosureNotPushed` メソッドにクロージャーを渡すことができます。指定された真実テストに合格する少なくとも 1 つのジョブがプッシュされた場合、アサーションは成功します。
+特定の条件を満たすジョブがプッシュされたことをアサートするために、`assertPushed`、`assertNotPushed`、`assertClosurePushed`、または `assertClosureNotPushed` メソッドにクロージャーを渡すことができます。指定された条件を満たすジョブが少なくとも 1 つプッシュされた場合、アサーションは成功します。
 
 ```php
 use Illuminate\Queue\CallQueuedClosure;
@@ -3379,7 +3379,7 @@ Bus::assertDispatchedWithoutChain(ShipOrder::class);
 #### Testing Chain Modifications
 
 <!-- If a chained job [prepends or appends jobs to an existing chain](#adding-jobs-to-the-chain), you may use the job's `assertHasChain` method to assert that the job has the expected chain of remaining jobs: -->
-チェーンされたジョブ [prepends or appends jobs to an existing chain](#adding-jobs-to-the-chain) の場合、ジョブの `assertHasChain` メソッドを使用して、ジョブに予想される残りのジョブのチェーンがあることをアサートできます。
+チェーンされたジョブが既存のチェーンの先頭または末尾にジョブを追加する場合（[prepends or appends jobs to an existing chain](#adding-jobs-to-the-chain)）、ジョブの `assertHasChain` メソッドを使用して、ジョブに予想される残りのジョブのチェーンがあることをアサートできます。
 
 ```php
 $job = new ProcessPodcast;
@@ -3405,7 +3405,7 @@ $job->assertDoesntHaveChain();
 #### Testing Chained Batches
 
 <!-- If your job chain [contains a batch of jobs](#chains-and-batches), you may assert that the chained batch matches your expectations by inserting a `Bus::chainedBatch` definition within your chain assertion: -->
-ジョブ チェーンが [contains a batch of jobs](#chains-and-batches) の場合、チェーン アサーション内に `Bus::chainedBatch` 定義を挿入することで、チェーンされたバッチが期待どおりであることをアサートできます。
+ジョブ チェーンにジョブのバッチが含まれている場合（[contains a batch of jobs](#chains-and-batches)）、チェーン アサーション内に `Bus::chainedBatch` 定義を挿入することで、チェーンされたバッチが期待どおりであることをアサートできます。
 
 ```php
 use App\Jobs\ShipOrder;
@@ -3427,7 +3427,7 @@ Bus::assertChained([
 ### Testing Job Batches
 
 <!-- The `Bus` facade's `assertBatched` method may be used to assert that a [batch of jobs](/docs/master/queues#job-batching) was dispatched. The closure given to the `assertBatched` method receives an instance of `Illuminate\Bus\PendingBatch`, which may be used to inspect the jobs within the batch: -->
-`Bus` ファサードの `assertBatched` メソッドを使用して、[batch of jobs](/docs/master/queues#job-batching) がディスパッチされたことをアサートできます。 `assertBatched` メソッドに指定されたクロージャは、バッチ内のジョブを検査するために使用される `Illuminate\Bus\PendingBatch` のインスタンスを受け取ります。
+`Bus` ファサードの `assertBatched` メソッドを使用すると、[batch of jobs](/docs/master/queues#job-batching) がディスパッチされたことをアサートできます。`assertBatched` メソッドに渡すクロージャは `Illuminate\Bus\PendingBatch` のインスタンスを受け取るため、バッチ内のジョブを調査できます。
 
 ```php
 use Illuminate\Bus\PendingBatch;
@@ -3504,7 +3504,7 @@ $this->assertEmpty($batch->added);
 ### Testing Job / Queue Interactions
 
 <!-- Sometimes, you may need to test that a queued job [releases itself back onto the queue](#manually-releasing-a-job). Or, you may need to test that the job deleted itself. You may test these queue interactions by instantiating the job and invoking the `withFakeQueueInteractions` method. -->
-場合によっては、キューに入れられたジョブ [releases itself back onto the queue](#manually-releasing-a-job) をテストする必要があるかもしれません。または、ジョブ自体が削除されたかどうかをテストする必要がある場合があります。ジョブをインスタンス化し、`withFakeQueueInteractions` メソッドを呼び出すことで、これらのキューの対話をテストできます。
+場合によっては、キューに入れられたジョブが自らキューに戻るかどうか（[releases itself back onto the queue](#manually-releasing-a-job)）をテストする必要があるかもしれません。または、ジョブ自体が削除されたかどうかをテストする必要がある場合があります。ジョブをインスタンス化し、`withFakeQueueInteractions` メソッドを呼び出すことで、これらのキューの対話をテストできます。
 
 <!-- Once the job's queue interactions have been faked, you may invoke the `handle` method on the job. After invoking the job, various assertion methods are available to verify the job's queue interactions: -->
 ジョブのキューの対話が偽装されると、ジョブに対して `handle` メソッドを呼び出すことができます。ジョブを呼び出した後、ジョブのキューの相互作用を検証するためにさまざまなアサーション メソッドを使用できます。
@@ -3530,7 +3530,7 @@ $job->assertNotFailed();
 ## Job Events
 
 <!-- Using the `before` and `after` methods on the `Queue` [facade](/docs/master/facades), you may specify callbacks to be executed before or after a queued job is processed. These callbacks are a great opportunity to perform additional logging or increment statistics for a dashboard. Typically, you should call these methods from the `boot` method of a [service provider](/docs/master/providers). For example, we may use the `AppServiceProvider` that is included with Laravel: -->
-`Queue` [facade](/docs/master/facades) で `before` メソッドと `after` メソッドを使用すると、キューに入れられたジョブの処理前または後に実行されるコールバックを指定できます。これらのコールバックは、追加のログを実行したり、ダッシュボードの統計を増分したりする絶好の機会です。通常、これらのメソッドは、[service provider](/docs/master/providers) の `boot` メソッドから呼び出す必要があります。たとえば、Laravel に含まれる `AppServiceProvider` を使用できます。
+`Queue` [facade](/docs/master/facades) の `before` メソッドと `after` メソッドを使用すると、キューに入れたジョブの処理前または処理後に実行するコールバックを指定できます。これらのコールバックは、追加のログを記録したり、ダッシュボード用の統計情報を増分したりするのに適しています。通常、これらのメソッドは [service provider](/docs/master/providers) の `boot` メソッドから呼び出します。たとえば、Laravel に含まれている `AppServiceProvider` を使用できます。
 
 ```php
 <?php
@@ -3573,7 +3573,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- Using the `looping` method on the `Queue` [facade](/docs/master/facades), you may specify callbacks that execute before the worker attempts to fetch a job from a queue. For example, you might register a closure to rollback any transactions that were left open by a previously failed job: -->
-`Queue` [facade](/docs/master/facades) で `looping` メソッドを使用すると、ワーカーがキューからジョブをフェッチしようとする前に実行するコールバックを指定できます。たとえば、以前に失敗したジョブによってオープンされたままになっているトランザクションをロールバックするクロージャを登録できます。
+`Queue` [facade](/docs/master/facades) の `looping` メソッドを使用すると、ワーカーがキューからジョブを取得しようとする前に実行するコールバックを指定できます。たとえば、以前失敗したジョブによって開いたままになっているトランザクションをロールバックするクロージャを登録できます。
 
 ```php
 use Illuminate\Support\Facades\DB;

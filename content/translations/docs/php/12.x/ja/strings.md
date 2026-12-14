@@ -486,7 +486,7 @@ echo __('messages.welcome');
 ```
 
 <!-- If the specified translation string or key does not exist, the `__` function will return the given value. So, using the example above, the `__` function would return `messages.welcome` if that translation key does not exist. -->
-指定された変換文字列またはキーが存在しない場合、`__` 関数は指定された値を返します。したがって、上記の例を使用すると、変換キーが存在しない場合、`__` 関数は `messages.welcome` を返します。
+指定された翻訳文字列またはキーが存在しない場合、`__` 関数は指定された値を返します。したがって、上記の例を使用すると、翻訳キーが存在しない場合、`__` 関数は `messages.welcome` を返します。
 
 <a name="method-class-basename"></a>
 <!-- #### `class_basename()` -->
@@ -530,7 +530,7 @@ $replaced = preg_replace_array('/:[a-z_]+/', ['8:30', '9:00'], $string);
 <!-- #### `Str::after()` -->
 #### `Str::after()`
 <!-- The `Str::after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`Str::after` メソッドは、文字列内の指定された値以降のすべてを返します。文字列内に値が存在しない場合は、文字列全体が返されます。
+`Str::after` メソッドは、文字列内の指定された値より後のすべてを返します。文字列内に値が存在しない場合は、文字列全体が返されます。
 
 ```php
 use Illuminate\Support\Str;
@@ -600,7 +600,7 @@ $slice = Str::before('This is my name', 'my name');
 <!-- #### `Str::beforeLast()` -->
 #### `Str::beforeLast()`
 <!-- The `Str::beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`Str::beforeLast` メソッドは、文字列内の指定された値が最後に出現するまでのすべてを返します。
+`Str::beforeLast` メソッドは、文字列内の指定された値が最後に出現する位置より前のすべてを返します。
 
 ```php
 use Illuminate\Support\Str;
@@ -731,7 +731,7 @@ $contains = Str::contains('This is my name', 'my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-値の配列を渡して、指定された文字列に配列内の値が含まれているかどうかを確認することもできます。
+配列を渡して、指定した文字列に配列内のいずれかの値が含まれているかを判定することもできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -828,7 +828,7 @@ $result = Str::deduplicate('The   Laravel   Framework');
 ```
 
 <!-- You may specify a different character to deduplicate by passing it in as the second argument to the method: -->
-重複排除する別の文字を指定するには、それをメソッドの 2 番目の引数として渡します。
+メソッドの第2引数として渡すことで、重複を除去する別の文字を指定できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -853,7 +853,7 @@ $result = Str::doesntEndWith('This is my name', 'dog');
 ```
 
 <!-- You may also pass an array of values to determine if the given string doesn't end with any of the values in the array: -->
-値の配列を渡して、指定された文字列が配列内のどの値でも終わっていないかどうかを判断することもできます。
+指定した文字列が配列内のいずれの値でも終わらないかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -905,7 +905,7 @@ $result = Str::endsWith('This is my name', 'name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-値の配列を渡して、指定された文字列が配列内のいずれかの値で終わるかどうかを判断することもできます。
+指定した文字列が配列内のいずれかの値で終わるかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -936,7 +936,7 @@ $excerpt = Str::excerpt('This is my name', 'my', [
 ```
 
 <!-- The `radius` option, which defaults to `100`, allows you to define the number of characters that should appear on each side of the truncated string. -->
-`radius` オプション (デフォルトは `100`) を使用すると、切り詰められた文字列の両側に表示される文字数を定義できます。
+デフォルト値が `100` の `radius` オプションを使うと、省略した文字列の両側に表示する文字数を指定できます。
 
 <!-- In addition, you may use the `omission` option to define the string that will be prepended and appended to the truncated string: -->
 さらに、`omission` オプションを使用して、切り詰められた文字列の前後に追加される文字列を定義できます。
@@ -1139,7 +1139,7 @@ $isUrl = Str::isUrl('laravel');
 ```
 
 <!-- The `isUrl` method considers a wide range of protocols as valid. However, you may specify the protocols that should be considered valid by providing them to the `isUrl` method: -->
-`isUrl` メソッドは、幅広いプロトコルを有効であるとみなします。ただし、`isUrl` メソッドにプロトコルを指定することで、有効であるとみなされるプロトコルを指定できます。
+`isUrl` メソッドは、幅広いプロトコルを有効なものとして扱います。ただし、`isUrl` メソッドにプロトコルを指定することで、有効とみなすプロトコルを限定できます。
 
 ```php
 $isUrl = Str::isUrl('http://example.com', ['http', 'https']);
@@ -1182,7 +1182,7 @@ $isUuid = Str::isUuid('laravel');
 ```
 
 <!-- You may also validate that the given UUID matches a UUID specification by version (1, 3, 4, 5, 6, 7, or 8): -->
-指定された UUID がバージョン (1、3、4、5、6、7、または 8) ごとの UUID 仕様と一致することを検証することもできます。
+指定された UUID が、バージョン（1、3、4、5、6、7、8）の UUID 仕様に準拠しているかどうかも検証できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -1262,7 +1262,7 @@ $truncated = Str::limit('The quick brown fox jumps over the lazy dog', 20, ' (..
 ```
 
 <!-- If you would like to preserve complete words when truncating the string, you may utilize the `preserveWords` argument. When this argument is `true`, the string will be truncated to the nearest complete word boundary: -->
-文字列を切り詰めるときに完全な単語を保持したい場合は、`preserveWords` 引数を利用できます。この引数が `true` の場合、文字列は最も近い完全な単語境界まで切り詰められます。
+文字列を切り詰める際に単語全体を維持したい場合は、`preserveWords` 引数を使用できます。この引数が `true` の場合、文字列は最も近い単語の境界で切り詰められます。
 
 ```php
 $truncated = Str::limit('The quick brown fox', 12, preserveWords: true);
@@ -1377,7 +1377,7 @@ $result = Str::matchAll('/bar/', 'bar foo bar');
 ```
 
 <!-- If you specify a matching group within the expression, Laravel will return a collection of the first matching group's matches: -->
-式内で一致するグループを指定すると、Laravel は最初に一致したグループの一致のコレクションを返します。
+式の中でキャプチャグループを指定すると、Laravel は最初のキャプチャグループに一致した結果のコレクションを返します。
 
 ```php
 use Illuminate\Support\Str;
@@ -1388,7 +1388,7 @@ $result = Str::matchAll('/f(\w*)/', 'bar fun bar fly');
 ```
 
 <!-- If no matches are found, an empty collection will be returned. -->
-一致するものが見つからない場合は、空のコレクションが返されます。
+一致するものが見つからない場合、空のコレクションが返されます。
 
 <a name="method-str-is-match"></a>
 <!-- #### `Str::isMatch()` -->
@@ -1412,7 +1412,7 @@ $result = Str::isMatch('/foo (.*)/', 'laravel');
 <!-- #### `Str::orderedUuid()` -->
 #### `Str::orderedUuid()`
 <!-- The `Str::orderedUuid` method generates a "timestamp first" UUID that may be efficiently stored in an indexed database column. Each UUID that is generated using this method will be sorted after UUIDs previously generated using the method: -->
-`Str::orderedUuid` メソッドは、インデックス付きデータベース列に効率的に格納できる「タイムスタンプ優先」の UUID を生成します。このメソッドを使用して生成された各 UUID は、以前に次のメソッドを使用して生成された UUID の後にソートされます。
+`Str::orderedUuid` メソッドは、インデックス付きデータベース列に効率的に格納できる「タイムスタンプ優先」の UUID を生成します。このメソッドを使用して生成された各 UUID は、以前にこのメソッドを使用して生成された UUID の後にソートされます。
 
 ```php
 use Illuminate\Support\Str;
@@ -1540,7 +1540,7 @@ $label = Str::plural('car', 1000, prependCount: true);
 <!-- #### `Str::pluralStudly()` -->
 #### `Str::pluralStudly()`
 <!-- The `Str::pluralStudly` method converts a singular word string formatted in studly caps case to its plural form. This function supports [any of the languages supported by Laravel's pluralizer](/docs/12.x/localization#pluralization-language): -->
-`Str::pluralStudly` メソッドは、大文字小文字でフォーマットされた単数形の単語文字列を複数形に変換します。この関数は [any of the languages supported by Laravel's pluralizer](/docs/12.x/localization#pluralization-language) をサポートします。
+`Str::pluralStudly` メソッドは、StudlyCase 形式の単数形の単語文字列を複数形に変換します。この関数は [any of the languages supported by Laravel's pluralizer](/docs/12.x/localization#pluralization-language) をサポートします。
 
 ```php
 use Illuminate\Support\Str;
@@ -1555,7 +1555,7 @@ $plural = Str::pluralStudly('UserFeedback');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-関数の 2 番目の引数として整数を指定して、文字列の単数形または複数形を取得できます。
+文字列の単数形または複数形を取得するには、関数の第2引数として整数を指定できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -1667,7 +1667,7 @@ $replaced = Str::replace('11.x', '12.x', $string);
 ```
 
 <!-- The `replace` method also accepts a `caseSensitive` argument. By default, the `replace` method is case sensitive: -->
-`replace` メソッドは、`caseSensitive` 引数も受け入れます。デフォルトでは、`replace` メソッドでは大文字と小文字が区別されます。
+`replace` メソッドは、`caseSensitive` 引数も受け取ります。デフォルトでは、`replace` メソッドは大文字と小文字を区別します。
 
 ```php
 $replaced = Str::replace(
@@ -1859,7 +1859,7 @@ $converted = Str::snake('fooBar', '-');
 <!-- #### `Str::squish()` -->
 #### `Str::squish()`
 <!-- The `Str::squish` method removes all extraneous white space from a string, including extraneous white space between words: -->
-`Str::squish` メソッドは、単語間の無関係な空白を含め、文字列から無関係な空白をすべて削除します。
+`Str::squish` メソッドは、単語間の余分な空白を含め、文字列から余分な空白をすべて削除します。
 
 ```php
 use Illuminate\Support\Str;
@@ -2264,7 +2264,7 @@ Str::wordCount('Hello, world!'); // 2
 <!-- #### `Str::wordWrap()` -->
 #### `Str::wordWrap()`
 <!-- The `Str::wordWrap` method wraps a string to a given number of characters: -->
-`Str::wordWrap` メソッドは、文字列を指定された文字数にラップします。
+`Str::wordWrap` メソッドは、指定された文字数に合わせて文字列を折り返します。
 
 ```php
 use Illuminate\Support\Str;
@@ -2284,7 +2284,7 @@ dog.
 <!-- #### `Str::words()` -->
 #### `Str::words()`
 <!-- The `Str::words` method limits the number of words in a string. An additional string may be passed to this method via its third argument to specify which string should be appended to the end of the truncated string: -->
-`Str::words` メソッドは、文字列内の単語数を制限します。追加の文字列を 3 番目の引数を介してこのメ​​ソッドに渡し、切り詰められた文字列の末尾に追加する文字列を指定できます。
+`Str::words` メソッドは、文字列内の単語数を制限します。追加の文字列を 3 番目の引数を介してこのメソッドに渡し、切り詰められた文字列の末尾に追加する文字列を指定できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2337,27 +2337,27 @@ $snake = str()->snake('FooBar');
 <!-- #### `trans()` -->
 #### `trans()`
 <!-- The `trans` function translates the given translation key using your [language files](/docs/12.x/localization): -->
-`trans` 関数は、[language files](/docs/12.x/localization) を使用して、指定された変換キーを変換します。
+`trans` 関数は、[language files](/docs/12.x/localization) を使用して、指定された翻訳キーを翻訳します。
 
 ```php
 echo trans('messages.welcome');
 ```
 
 <!-- If the specified translation key does not exist, the `trans` function will return the given key. So, using the example above, the `trans` function would return `messages.welcome` if the translation key does not exist. -->
-指定された変換キーが存在しない場合、`trans` 関数は指定されたキーを返します。したがって、上記の例を使用すると、変換キーが存在しない場合、`trans` 関数は `messages.welcome` を返します。
+指定された翻訳キーが存在しない場合、`trans` 関数は指定されたキーを返します。したがって、上記の例を使用すると、翻訳キーが存在しない場合、`trans` 関数は `messages.welcome` を返します。
 
 <a name="method-trans-choice"></a>
 <!-- #### `trans_choice()` -->
 #### `trans_choice()`
 <!-- The `trans_choice` function translates the given translation key with inflection: -->
-`trans_choice` 関数は、指定された変換キーを語形変化を使用して変換します。
+`trans_choice` 関数は、指定された翻訳キーを語形変化を使用して翻訳します。
 
 ```php
 echo trans_choice('messages.notifications', $unreadCount);
 ```
 
 <!-- If the specified translation key does not exist, the `trans_choice` function will return the given key. So, using the example above, the `trans_choice` function would return `messages.notifications` if the translation key does not exist. -->
-指定された変換キーが存在しない場合、`trans_choice` 関数は指定されたキーを返します。したがって、上記の例を使用すると、変換キーが存在しない場合、`trans_choice` 関数は `messages.notifications` を返します。
+指定された翻訳キーが存在しない場合、`trans_choice` 関数は指定されたキーを返します。したがって、上記の例を使用すると、翻訳キーが存在しない場合、`trans_choice` 関数は `messages.notifications` を返します。
 
 <a name="fluent-strings"></a>
 <!-- ## Fluent Strings -->
@@ -2370,7 +2370,7 @@ Fluent String は、文字列値を操作するためのより流暢なオブジ
 <!-- #### `after` -->
 #### `after`
 <!-- The `after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`after` メソッドは、文字列内の指定された値以降のすべてを返します。文字列内に値が存在しない場合は、文字列全体が返されます。
+`after` メソッドは、文字列内の指定された値より後のすべてを返します。文字列内に値が存在しない場合は、文字列全体が返されます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2451,7 +2451,7 @@ $string = Str::of('/foo/bar/baz')->basename();
 ```
 
 <!-- If needed, you may provide an "extension" that will be removed from the trailing component: -->
-必要に応じて、後続コンポーネントから削除される「拡張機能」を指定できます。
+必要に応じて、末尾の名前から削除する「拡張子」を指定できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2479,7 +2479,7 @@ $slice = Str::of('This is my name')->before('my name');
 <!-- #### `beforeLast` -->
 #### `beforeLast`
 <!-- The `beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`beforeLast` メソッドは、文字列内の指定された値が最後に出現するまでのすべてを返します。
+`beforeLast` メソッドは、文字列内の指定された値が最後に出現する位置より前のすべてを返します。
 
 ```php
 use Illuminate\Support\Str;
@@ -2624,7 +2624,7 @@ $contains = Str::of('This is my name')->contains('my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-値の配列を渡して、指定された文字列に配列内の値が含まれているかどうかを確認することもできます。
+指定した文字列に配列内のいずれかの値が含まれているかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2660,7 +2660,7 @@ $containsAll = Str::of('This is my name')->containsAll(['my', 'name']);
 ```
 
 <!-- You can disable case sensitivity by setting the `ignoreCase` argument to `true`: -->
-大文字と小文字の区別を無効にするには、`ignoreCase` 引数を `true` に設定します。
+`ignoreCase` 引数を `true` に設定すると、大文字と小文字の区別を無効にできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2674,7 +2674,7 @@ $containsAll = Str::of('This is my name')->containsAll(['MY', 'NAME'], ignoreCas
 <!-- #### `decrypt` -->
 #### `decrypt`
 <!-- The `decrypt` method [decrypts](/docs/12.x/encryption) the encrypted string: -->
-`decrypt` メソッドは、暗号化された文字列を[decrypts](/docs/12.x/encryption)します。
+`decrypt` メソッドは、[decrypts](/docs/12.x/encryption) 機能を使って暗号化された文字列を復号化します。
 
 ```php
 use Illuminate\Support\Str;
@@ -2788,7 +2788,7 @@ $result = Str::of('This is my name')->doesntEndWith('dog');
 ```
 
 <!-- You may also pass an array of values to determine if the given string doesn't end with any of the values in the array: -->
-値の配列を渡して、指定された文字列が配列内のどの値でも終わっていないかどうかを判断することもできます。
+指定した文字列が配列内のいずれの値でも終わっていないかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2831,7 +2831,7 @@ $result = Str::of('This is my name')->doesntStartWith(['What', 'That', 'There'])
 <!-- #### `encrypt` -->
 #### `encrypt`
 <!-- The `encrypt` method [encrypts](/docs/12.x/encryption) the string: -->
-`encrypt` メソッドは、文字列を[encrypts](/docs/12.x/encryption)します。
+`encrypt` メソッドは、[encrypts](/docs/12.x/encryption) 機能を使って文字列を暗号化します。
 
 ```php
 use Illuminate\Support\Str;
@@ -2857,7 +2857,7 @@ $result = Str::of('This is my name')->endsWith('name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-値の配列を渡して、指定された文字列が配列内のいずれかの値で終わるかどうかを判断することもできます。
+指定した文字列が配列内のいずれかの値で終わるかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -2902,7 +2902,7 @@ $excerpt = Str::of('This is my name')->excerpt('my', [
 ```
 
 <!-- The `radius` option, which defaults to `100`, allows you to define the number of characters that should appear on each side of the truncated string. -->
-`radius` オプション (デフォルトは `100`) を使用すると、切り詰められた文字列の両側に表示される文字数を定義できます。
+デフォルト値が `100` の `radius` オプションでは、切り詰めた文字列の両側に表示する文字数を指定できます。
 
 <!-- In addition, you may use the `omission` option to change the string that will be prepended and appended to the truncated string: -->
 さらに、`omission` オプションを使用して、切り詰められた文字列の前後に追加される文字列を変更することもできます。
@@ -3172,7 +3172,7 @@ $result = Str::of('Taylor')->isUrl();
 ```
 
 <!-- The `isUrl` method considers a wide range of protocols as valid. However, you may specify the protocols that should be considered valid by providing them to the `isUrl` method: -->
-`isUrl` メソッドは、幅広いプロトコルを有効であるとみなします。ただし、`isUrl` メソッドにプロトコルを指定することで、有効であるとみなされるプロトコルを指定できます。
+`isUrl` メソッドは、幅広いプロトコルを有効なものとして扱います。ただし、`isUrl` メソッドにプロトコルを指定することで、有効とみなすプロトコルを指定できます。
 
 ```php
 $result = Str::of('http://example.com')->isUrl(['http', 'https']);
@@ -3197,7 +3197,7 @@ $result = Str::of('Taylor')->isUuid();
 ```
 
 <!-- You may also validate that the given UUID matches a UUID specification by version (1, 3, 4, 5, 6, 7, or 8): -->
-指定された UUID がバージョン (1、3、4、5、6、7、または 8) ごとの UUID 仕様と一致することを検証することもできます。
+指定された UUID が、バージョン（1、3、4、5、6、7、または 8）ごとの UUID 仕様に準拠しているかも検証できます。
 
 ```php
 use Illuminate\Support\Str;
@@ -3277,7 +3277,7 @@ $truncated = Str::of('The quick brown fox jumps over the lazy dog')->limit(20, '
 ```
 
 <!-- If you would like to preserve complete words when truncating the string, you may utilize the `preserveWords` argument. When this argument is `true`, the string will be truncated to the nearest complete word boundary: -->
-文字列を切り詰めるときに完全な単語を保持したい場合は、`preserveWords` 引数を利用できます。この引数が `true` の場合、文字列は最も近い完全な単語境界まで切り詰められます。
+文字列を切り詰める際に単語が途中で分割されないようにするには、`preserveWords` 引数を使用できます。この引数が `true` の場合、文字列は最も近い単語の境界まで切り詰められます。
 
 ```php
 $truncated = Str::of('The quick brown fox')->limit(12, preserveWords: true);
@@ -3396,7 +3396,7 @@ $result = Str::of('bar foo bar')->matchAll('/bar/');
 ```
 
 <!-- If you specify a matching group within the expression, Laravel will return a collection of the first matching group's matches: -->
-式内で一致するグループを指定すると、Laravel は最初に一致したグループの一致のコレクションを返します。
+式の中でキャプチャグループを指定すると、Laravel は最初のキャプチャグループに一致した結果のコレクションを返します。
 
 ```php
 use Illuminate\Support\Str;
@@ -3639,7 +3639,7 @@ $replaced = Str::of('Laravel 6.x')->replace('6.x', '7.x');
 ```
 
 <!-- The `replace` method also accepts a `caseSensitive` argument. By default, the `replace` method is case sensitive: -->
-`replace` メソッドは、`caseSensitive` 引数も受け入れます。デフォルトでは、`replace` メソッドでは大文字と小文字が区別されます。
+`replace` メソッドは `caseSensitive` 引数も受け取ります。デフォルトでは、`replace` メソッドは大文字と小文字を区別します。
 
 ```php
 $replaced = Str::of('macOS 13.x')->replace(
@@ -3832,7 +3832,7 @@ $segments = Str::of('one, two, three')->split('/[\s,]+/');
 <!-- #### `squish` -->
 #### `squish`
 <!-- The `squish` method removes all extraneous white space from a string, including extraneous white space between words: -->
-`squish` メソッドは、単語間の無関係な空白を含め、文字列から無関係な空白をすべて削除します。
+`squish` メソッドは、単語間の余分な空白を含め、文字列から余分な空白をすべて削除します。
 
 ```php
 use Illuminate\Support\Str;
@@ -4217,7 +4217,7 @@ $adjusted = Str::of('laravel')->upper();
 <!-- #### `when` -->
 #### `when`
 <!-- The `when` method invokes the given closure if a given condition is `true`. The closure will receive the fluent string instance: -->
-`when` メソッドは、指定された条件が `true` の場合、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`when` メソッドは、指定された条件が `true` の場合、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4238,7 +4238,7 @@ $string = Str::of('Taylor')
 <!-- #### `whenContains` -->
 #### `whenContains`
 <!-- The `whenContains` method invokes the given closure if the string contains the given value. The closure will receive the fluent string instance: -->
-`whenContains` メソッドは、文字列に指定された値が含まれている場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenContains` メソッドは、文字列に指定された値が含まれている場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4256,7 +4256,7 @@ $string = Str::of('tony stark')
 必要に応じて、別のクロージャを 3 番目のパラメータとして渡すことができます。文字列に指定された値が含まれていない場合、クロージャが呼び出されます。
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-値の配列を渡して、指定された文字列に配列内の値が含まれているかどうかを確認することもできます。
+指定した文字列に配列内のいずれかの値が含まれているかを判定するために、値の配列を渡すこともできます。
 
 ```php
 use Illuminate\Support\Str;
@@ -4274,7 +4274,7 @@ $string = Str::of('tony stark')
 <!-- #### `whenContainsAll` -->
 #### `whenContainsAll`
 <!-- The `whenContainsAll` method invokes the given closure if the string contains all of the given sub-strings. The closure will receive the fluent string instance: -->
-`whenContainsAll` メソッドは、文字列に指定されたサブ文字列がすべて含まれている場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenContainsAll` メソッドは、文字列に指定されたサブ文字列がすべて含まれている場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4295,7 +4295,7 @@ $string = Str::of('tony stark')
 <!-- #### `whenDoesntEndWith` -->
 #### `whenDoesntEndWith`
 <!-- The `whenDoesntEndWith` method invokes the given closure if the string doesn't end with the given sub-string. The closure will receive the fluent string instance: -->
-`whenDoesntEndWith` メソッドは、文字列が指定された部分文字列で終わっていない場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenDoesntEndWith` メソッドは、文字列が指定された部分文字列で終わっていない場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4312,7 +4312,7 @@ $string = Str::of('disney world')->whenDoesntEndWith('land', function (Stringabl
 <!-- #### `whenDoesntStartWith` -->
 #### `whenDoesntStartWith`
 <!-- The `whenDoesntStartWith` method invokes the given closure if the string doesn't start with the given sub-string. The closure will receive the fluent string instance: -->
-`whenDoesntStartWith` メソッドは、文字列が指定された部分文字列で始まらない場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenDoesntStartWith` メソッドは、文字列が指定された部分文字列で始まらない場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4329,7 +4329,7 @@ $string = Str::of('disney world')->whenDoesntStartWith('sea', function (Stringab
 <!-- #### `whenEmpty` -->
 #### `whenEmpty`
 <!-- The `whenEmpty` method invokes the given closure if the string is empty. If the closure returns a value, that value will also be returned by the `whenEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-`whenEmpty` メソッドは、文字列が空の場合、指定されたクロージャを呼び出します。クロージャが値を返す場合、その値は `whenEmpty` メソッドによっても返されます。クロージャが値を返さない場合は、流暢な文字列インスタンスが返されます。
+`whenEmpty` メソッドは、文字列が空の場合、指定されたクロージャを呼び出します。クロージャが値を返す場合、その値は `whenEmpty` メソッドによっても返されます。クロージャが値を返さない場合は、Fluent String インスタンスが返されます。
 
 ```php
 use Illuminate\Support\Str;
@@ -4346,7 +4346,7 @@ $string = Str::of('  ')->trim()->whenEmpty(function (Stringable $string) {
 <!-- #### `whenNotEmpty` -->
 #### `whenNotEmpty`
 <!-- The `whenNotEmpty` method invokes the given closure if the string is not empty. If the closure returns a value, that value will also be returned by the `whenNotEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-文字列が空でない場合、`whenNotEmpty` メソッドは指定されたクロージャを呼び出します。クロージャが値を返す場合、その値は `whenNotEmpty` メソッドによっても返されます。クロージャが値を返さない場合は、流暢な文字列インスタンスが返されます。
+文字列が空でない場合、`whenNotEmpty` メソッドは指定されたクロージャを呼び出します。クロージャが値を返す場合、その値は `whenNotEmpty` メソッドによっても返されます。クロージャが値を返さない場合は、Fluent String インスタンスが返されます。
 
 ```php
 use Illuminate\Support\Str;
@@ -4363,7 +4363,7 @@ $string = Str::of('Framework')->whenNotEmpty(function (Stringable $string) {
 <!-- #### `whenStartsWith` -->
 #### `whenStartsWith`
 <!-- The `whenStartsWith` method invokes the given closure if the string starts with the given sub-string. The closure will receive the fluent string instance: -->
-`whenStartsWith` メソッドは、文字列が指定された部分文字列で始まる場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenStartsWith` メソッドは、文字列が指定された部分文字列で始まる場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4380,7 +4380,7 @@ $string = Str::of('disney world')->whenStartsWith('disney', function (Stringable
 <!-- #### `whenEndsWith` -->
 #### `whenEndsWith`
 <!-- The `whenEndsWith` method invokes the given closure if the string ends with the given sub-string. The closure will receive the fluent string instance: -->
-`whenEndsWith` メソッドは、文字列が指定された部分文字列で終わる場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenEndsWith` メソッドは、文字列が指定された部分文字列で終わる場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4397,7 +4397,7 @@ $string = Str::of('disney world')->whenEndsWith('world', function (Stringable $s
 <!-- #### `whenExactly` -->
 #### `whenExactly`
 <!-- The `whenExactly` method invokes the given closure if the string exactly matches the given string. The closure will receive the fluent string instance: -->
-`whenExactly` メソッドは、文字列が指定された文字列と正確に一致する場合、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenExactly` メソッドは、文字列が指定された文字列と正確に一致する場合、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4414,7 +4414,7 @@ $string = Str::of('laravel')->whenExactly('laravel', function (Stringable $strin
 <!-- #### `whenNotExactly` -->
 #### `whenNotExactly`
 <!-- The `whenNotExactly` method invokes the given closure if the string does not exactly match the given string. The closure will receive the fluent string instance: -->
-`whenNotExactly` メソッドは、文字列が指定された文字列と正確に一致しない場合、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenNotExactly` メソッドは、文字列が指定された文字列と正確に一致しない場合、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4431,7 +4431,7 @@ $string = Str::of('framework')->whenNotExactly('laravel', function (Stringable $
 <!-- #### `whenIs` -->
 #### `whenIs`
 <!-- The `whenIs` method invokes the given closure if the string matches a given pattern. Asterisks may be used as wildcard values. The closure will receive the fluent string instance: -->
-`whenIs` メソッドは、文字列が指定されたパターンに一致する場合に、指定されたクロージャを呼び出します。アスタリスクはワイルドカード値として使用できます。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenIs` メソッドは、文字列が指定されたパターンに一致する場合に、指定されたクロージャを呼び出します。アスタリスクはワイルドカード値として使用できます。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4465,7 +4465,7 @@ $string = Str::of('laravel')->whenIsAscii(function (Stringable $string) {
 <!-- #### `whenIsUlid` -->
 #### `whenIsUlid`
 <!-- The `whenIsUlid` method invokes the given closure if the string is a valid ULID. The closure will receive the fluent string instance: -->
-文字列が有効な ULID の場合、`whenIsUlid` メソッドは指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+文字列が有効な ULID の場合、`whenIsUlid` メソッドは指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4481,7 +4481,7 @@ $string = Str::of('01gd6r360bp37zj17nxb55yv40')->whenIsUlid(function (Stringable
 <!-- #### `whenIsUuid` -->
 #### `whenIsUuid`
 <!-- The `whenIsUuid` method invokes the given closure if the string is a valid UUID. The closure will receive the fluent string instance: -->
-文字列が有効な UUID の場合、`whenIsUuid` メソッドは指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+文字列が有効な UUID の場合、`whenIsUuid` メソッドは指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;
@@ -4498,7 +4498,7 @@ $string = Str::of('a0a2a2d2-0b87-4a18-83f2-2529882be2de')->whenIsUuid(function (
 <!-- #### `whenTest` -->
 #### `whenTest`
 <!-- The `whenTest` method invokes the given closure if the string matches the given regular expression. The closure will receive the fluent string instance: -->
-`whenTest` メソッドは、文字列が指定された正規表現と一致する場合に、指定されたクロージャを呼び出します。クロージャは流暢な文字列インスタンスを受け取ります。
+`whenTest` メソッドは、文字列が指定された正規表現と一致する場合に、指定されたクロージャを呼び出します。クロージャは Fluent String インスタンスを受け取ります。
 
 ```php
 use Illuminate\Support\Str;

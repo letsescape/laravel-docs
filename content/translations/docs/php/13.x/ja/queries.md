@@ -688,7 +688,7 @@ select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ### Where Not Clauses
 
 <!-- The `whereNot` and `orWhereNot` methods may be used to negate a given group of query constraints. For example, the following query excludes products that are on clearance or which have a price that is less than ten: -->
-`whereNot` メソッドと `orWhereNot` メソッドは、クエリ制約の特定のグループを無効にするために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
+`whereNot` メソッドと `orWhereNot` メソッドは、指定したクエリ条件のグループ全体を否定するために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
 
 ```php
 $products = DB::table('products')
@@ -704,7 +704,7 @@ $products = DB::table('products')
 ### Where Any / All / None Clauses
 
 <!-- Sometimes you may need to apply the same query constraints to multiple columns. For example, you may want to retrieve all records where any columns in a given list are `LIKE` a given value. You may accomplish this using the `whereAny` method: -->
-場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内の列が指定された値 `LIKE` であるすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
+場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内のいずれかの列が指定された値との `LIKE` 条件を満たすすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
 
 ```php
 $users = DB::table('users')
@@ -756,7 +756,7 @@ WHERE published = true AND (
 ```
 
 <!-- The `whereNone` method may be used to retrieve records where none of the given columns match a given constraint: -->
-`whereNone` メソッドは、指定された列が指定された制約に一致しないレコードを取得するために使用できます。
+`whereNone` メソッドは、指定された列のいずれも指定された制約に一致しないレコードを取得するために使用できます。
 
 ```php
 $albums = DB::table('albums')
@@ -1133,7 +1133,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- The `whereToday`, `whereBeforeToday`, and `whereAfterToday` methods may be used to determine if a column's value is today, before today, or after today, respectively: -->
-`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日以降であるかどうかを判断するために使用できます。
+`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日より後であるかどうかを判断するために使用できます。
 
 ```php
 $invoices = DB::table('invoices')
@@ -1150,7 +1150,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- Similarly, the `whereTodayOrBefore` and `whereTodayOrAfter` methods may be used to determine if a column's value is before today or after today, inclusive of today's date: -->
-同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値が今日より前であるか今日以降であるかを判断できます (今日の日付も含みます)。
+同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値がそれぞれ今日以前か、今日以降かを判断できます (どちらも今日を含みます)。
 
 ```php
 $invoices = DB::table('invoices')
@@ -1304,7 +1304,7 @@ $incomes = Income::where('amount', '<', function (Builder $query) {
 ### Full Text Where Clauses
 
 > [!WARNING]
-> 現在、全文の where 句は MariaDB、MySQL、PostgreSQL でのみサポートされています。
+> フルテキストの where 句は現在、MariaDB、MySQL、PostgreSQL でサポートされています。
 
 <!-- The `whereFullText` and `orWhereFullText` methods may be used to add full text "where" clauses to a query for columns that have [full text indexes](/docs/13.x/migrations#available-index-types). These methods will be transformed into the appropriate SQL for the underlying database system by Laravel. For example, a `MATCH AGAINST` clause will be generated for applications utilizing MariaDB or MySQL: -->
 `whereFullText` メソッドと `orWhereFullText` メソッドを使用すると、[full text indexes](/docs/13.x/migrations#available-index-types) が設定されたカラムを対象とするクエリに、フルテキスト検索用の「where」句を追加できます。Laravel は、これらのメソッドを使用して、基盤となるデータベースシステムに適した SQL に変換します。たとえば、MariaDB または MySQL を使用するアプリケーションでは、`MATCH AGAINST` 句が生成されます。
@@ -1667,7 +1667,7 @@ DB::table('flights')->upsert(
 上の例では、Laravel は 2 つのレコードを挿入しようとします。同じ `departure` 列値と `destination` 列値を持つレコードがすでに存在する場合、Laravel はそのレコードの `price` 列を更新します。
 
 > [!WARNING]
-> SQL Server 以外のすべてのデータベースでは、`upsert` メソッドの第2引数に指定するカラムに「primary」または「unique」インデックスが必要です。また、MariaDB と MySQL のデータベースドライバは `upsert` メソッドの第2引数を無視し、既存レコードの検出にはテーブルの「primary」および「unique」インデックスを常に使用します。
+> SQL Server を除くすべてのデータベースでは、`upsert` メソッドの 2 番目の引数の列に「プライマリ」または「一意」インデックスが必要です。さらに、MariaDB および MySQL データベース ドライバは、`upsert` メソッドの 2 番目の引数を無視し、常にテーブルの「プライマリ」インデックスと「一意」インデックスを使用して既存のレコードを検出します。
 
 <a name="update-statements"></a>
 <!-- ## Update Statements -->

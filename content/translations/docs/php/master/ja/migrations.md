@@ -33,14 +33,14 @@
 移行はデータベースのバージョン管理のようなもので、チームがアプリケーションのデータベース スキーマ定義を定義して共有できるようにします。ソース管理から変更を取り込んだ後、ローカル データベース スキーマに列を手動で追加するようにチームメイトに指示しなければならなかった場合は、データベースの移行によって解決される問題に直面したことがあるでしょう。
 
 <!-- The Laravel `Schema` [facade](/docs/master/facades) provides database agnostic support for creating and manipulating tables across all of Laravel's supported database systems. Typically, migrations will use this facade to create and modify database tables and columns. -->
-Laravel `Schema` [facade](/docs/master/facades) は、Laravel でサポートされているすべてのデータベース システムにわたってテーブルを作成および操作するためのデータベースに依存しないサポートを提供します。通常、移行ではこのファサードを使用してデータベースのテーブルと列を作成および変更します。
+Laravel の `Schema` [facade](/docs/master/facades) は、Laravel がサポートするすべてのデータベースシステムで、データベースに依存せずテーブルを作成・操作するための機能を提供します。通常、マイグレーションではこの facade を使ってデータベースのテーブルやカラムを作成・変更します。
 
 <a name="generating-migrations"></a>
 <!-- ## Generating Migrations -->
 ## Generating Migrations
 
 <!-- You may use the `make:migration` [Artisan command](/docs/master/artisan) to generate a database migration. The new migration will be placed in your `database/migrations` directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations: -->
-`make:migration` [Artisan command](/docs/master/artisan) を使用してデータベース移行を生成できます。新しい移行は、`database/migrations` ディレクトリに配置されます。各移行ファイル名には、Laravel が移行の順序を決定できるようにするタイムスタンプが含まれています。
+`make:migration` [Artisan command](/docs/master/artisan) を使用して、データベースマイグレーションを生成できます。新しいマイグレーションは `database/migrations` ディレクトリに配置されます。各マイグレーションのファイル名にはタイムスタンプが含まれており、Laravel はそれによってマイグレーションの実行順序を判断します。
 
 ```shell
 php artisan make:migration create_flights_table
@@ -53,7 +53,7 @@ Laravel は移行の名前を使用して、テーブルの名前と、移行に
 生成された移行のカスタム パスを指定したい場合は、`make:migration` コマンドを実行するときに `--path` オプションを使用できます。指定されたパスは、アプリケーションのベース パスに対する相対パスである必要があります。
 
 > [!NOTE]
-> 移行スタブは、[stub publishing](/docs/master/artisan#stub-customization) を使用してカスタマイズできます。
+> マイグレーションのスタブは、[stub publishing](/docs/master/artisan#stub-customization)を使ってカスタマイズできます。
 
 <a name="squashing-migrations"></a>
 <!-- ### Squashing Migrations -->
@@ -84,7 +84,7 @@ php artisan schema:dump --database=testing --prune
 チームの他の新しい開発者がアプリケーションの初期データベース構造を迅速に作成できるように、データベース スキーマ ファイルをソース管理にコミットする必要があります。
 
 > [!WARNING]
-> 移行スカッシングは、MariaDB、MySQL、PostgreSQL、および SQLite データベースでのみ利用可能であり、データベースのコマンドライン クライアントを利用します。
+> マイグレーションのスカッシュは、MariaDB、MySQL、PostgreSQL、SQLite のデータベースでのみ利用でき、各データベースのコマンドラインクライアントを使用します。
 
 <a name="migration-structure"></a>
 <!-- ## Migration Structure -->
@@ -94,7 +94,7 @@ php artisan schema:dump --database=testing --prune
 移行クラスには、`up` と `down` の 2 つのメソッドが含まれています。 `up` メソッドは、新しいテーブル、列、またはインデックスをデータベースに追加するために使用されますが、`down` メソッドは、`up` メソッドによって実行された操作を元に戻す必要があります。
 
 <!-- Within both of these methods, you may use the Laravel schema builder to expressively create and modify tables. To learn about all of the methods available on the `Schema` builder, [check out its documentation](#creating-tables). For example, the following migration creates a `flights` table: -->
-これらの両方のメソッド内で、Laravel スキーマ ビルダを使用して、テーブルを表現的に作成および変更できます。 `Schema` ビルダ、[check out its documentation](#creating-tables) で使用できるすべてのメソッドについて学習するには。たとえば、次の移行では `flights` テーブルが作成されます。
+これらの両方のメソッド内で、Laravel スキーマ ビルダを使用して、テーブルを表現的に作成および変更できます。 `Schema` ビルダで使用できるすべてのメソッドについては、[check out its documentation](#creating-tables) を参照してください。たとえば、次の移行では `flights` テーブルが作成されます。
 
 ```php
 <?php
@@ -157,7 +157,7 @@ public function up(): void
 #### Skipping Migrations
 
 <!-- Sometimes a migration might be meant to support a feature that is not yet active and you do not want it to run yet. In this case you may define a `shouldRun` method on the migration. If the `shouldRun` method returns `false`, the migration will be skipped: -->
-場合によっては、移行は、まだアクティブではなく、まだ実行したくない機能をサポートすることを目的としている場合があります。この場合、移行時に `shouldRun` メソッドを定義できます。 `shouldRun` メソッドが `false` を返した場合、移行はスキップされます。
+まだ有効になっていない機能をサポートするためのマイグレーションを、まだ実行したくない場合があります。この場合、マイグレーションに `shouldRun` メソッドを定義できます。 `shouldRun` メソッドが `false` を返した場合、移行はスキップされます。
 
 ```php
 use App\Models\Flight;
@@ -306,14 +306,14 @@ php artisan migrate:fresh --seed
 ```
 
 <!-- By default, the `migrate:fresh` command only drops tables from the default database connection. However, you may use the `--database` option to specify the database connection that should be migrated. The database connection name should correspond to a connection defined in your application's `database` [configuration file](/docs/master/configuration): -->
-デフォルトでは、`migrate:fresh` コマンドはデフォルトのデータベース接続からテーブルのみを削除します。ただし、`--database` オプションを使用して、移行するデータベース接続を指定できます。データベース接続名は、アプリケーションの `database` [configuration file](/docs/master/configuration) で定義された接続に対応する必要があります。
+デフォルトでは、`migrate:fresh` コマンドはデフォルトのデータベース接続にあるテーブルだけを削除します。ただし、`--database` オプションを使って、マイグレーションを実行するデータベース接続を指定できます。データベース接続名は、アプリケーションの `database` [configuration file](/docs/master/configuration) で定義されている接続に対応している必要があります。
 
 ```shell
 php artisan migrate:fresh --database=admin
 ```
 
 > [!WARNING]
-> `migrate:fresh` コマンドは、プレフィックスに関係なく、すべてのデータベース テーブルを削除します。他のアプリケーションと共有されるデータベース上で開発する場合、このコマンドは注意して使用する必要があります。
+> `migrate:fresh` コマンドは、プレフィックスにかかわらず、データベース内のすべてのテーブルを削除します。他のアプリケーションと共有しているデータベースで開発する場合は、このコマンドの使用に注意してください。
 
 <a name="tables"></a>
 <!-- ## Tables -->
@@ -927,7 +927,7 @@ $table->geography('coordinates', subtype: 'point', srid: 4326);
 ```
 
 > [!NOTE]
-> 空間タイプのサポートは、データベース ドライバによって異なります。データベースのドキュメントを参照してください。アプリケーションが PostgreSQL データベースを利用している場合は、`geography` メソッドを使用する前に、[PostGIS](https://postgis.net) 拡張機能をインストールする必要があります。
+> 空間型のサポートはデータベースドライバによって異なります。詳しくは、使用するデータベースのドキュメントを参照してください。PostgreSQL データベースを使用するアプリケーションでは、`geography` メソッドを使用する前に [PostGIS](https://postgis.net) 拡張機能をインストールする必要があります。
 
 <a name="column-method-geometry"></a>
 <!-- #### `geometry()` -->
@@ -940,7 +940,7 @@ $table->geometry('positions', subtype: 'point', srid: 0);
 ```
 
 > [!NOTE]
-> 空間タイプのサポートは、データベース ドライバによって異なります。データベースのドキュメントを参照してください。アプリケーションが PostgreSQL データベースを利用している場合は、`geometry` メソッドを使用する前に、[PostGIS](https://postgis.net) 拡張機能をインストールする必要があります。
+> 空間型のサポートはデータベースドライバによって異なります。詳しくは、使用するデータベースのドキュメントを参照してください。アプリケーションで PostgreSQL データベースを使用する場合は、`geometry` メソッドを使用する前に [PostGIS](https://postgis.net) 拡張機能をインストールする必要があります。
 
 <a name="column-method-id"></a>
 <!-- #### `id()` -->
@@ -983,7 +983,7 @@ $table->ipAddress('visitor');
 ```
 
 <!-- When using PostgreSQL, an `INET` column will be created. -->
-PostgreSQLを使用する場合、`INET`列が作成されます。
+PostgreSQLを使用する場合、`INET` 列が作成されます。
 
 <a name="column-method-json"></a>
 <!-- #### `json()` -->
@@ -996,7 +996,7 @@ $table->json('options');
 ```
 
 <!-- When using SQLite, a `TEXT` column will be created. -->
-SQLiteを使用する場合、`TEXT`列が作成されます。
+SQLite を使用する場合、`TEXT` カラムが作成されます。
 
 <a name="column-method-jsonb"></a>
 <!-- #### `jsonb()` -->
@@ -1009,7 +1009,7 @@ $table->jsonb('options');
 ```
 
 <!-- When using SQLite, a `TEXT` column will be created. -->
-SQLiteを使用する場合、`TEXT`列が作成されます。
+SQLite を使用する場合、`TEXT` カラムが作成されます。
 
 <a name="column-method-longText"></a>
 <!-- #### `longText()` -->
@@ -1122,7 +1122,7 @@ $table->nullableUuidMorphs('taggable');
 <!-- #### `rememberToken()` -->
 #### `rememberToken()`
 <!-- The `rememberToken` method creates a nullable, `VARCHAR(100)` equivalent column that is intended to store the current "remember me" [authentication token](/docs/master/authentication#remembering-users): -->
-`rememberToken` メソッドは、現在の「remember me」 [authentication token](/docs/master/authentication#remembering-users) を格納するための、null 許容の `VARCHAR(100)` と同等の列を作成します。
+`rememberToken` メソッドは、現在の「remember me」[authentication token](/docs/master/authentication#remembering-users)を保存するための、NULLを許容する `VARCHAR(100)` 相当のカラムを作成します。
 
 ```php
 $table->rememberToken();
@@ -1880,7 +1880,7 @@ Schema::withoutForeignKeyConstraints(function () {
 ```
 
 > [!WARNING]
-> SQLite はデフォルトで外部キー制約を無効にします。 SQLite を使用する場合は、移行で外部キー制約を作成する前に、データベース構成で [enable foreign key support](/docs/master/database#configuration) を実行してください。
+> SQLite では外部キー制約がデフォルトで無効になっています。マイグレーションで外部キー制約を作成する前に、データベース設定で [enable foreign key support](/docs/master/database#configuration) を有効にしてください。
 
 <a name="events"></a>
 <!-- ## Events -->

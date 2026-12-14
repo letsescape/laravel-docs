@@ -628,7 +628,7 @@ $users = DB::table('users')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例では、次の SQL が生成されます。
 
 ```sql
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
@@ -642,7 +642,7 @@ select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ### Where Not Clauses
 
 <!-- The `whereNot` and `orWhereNot` methods may be used to negate a given group of query constraints. For example, the following query excludes products that are on clearance or which have a price that is less than ten: -->
-`whereNot` メソッドと `orWhereNot` メソッドは、クエリ制約の特定のグループを無効にするために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
+`whereNot` メソッドと `orWhereNot` メソッドは、指定したクエリ条件のグループ全体を否定するために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
 
 ```
 $products = DB::table('products')
@@ -658,7 +658,7 @@ $products = DB::table('products')
 ### Where Any / All Clauses
 
 <!-- Sometimes you may need to apply the same query constraints to multiple columns. For example, you may want to retrieve all records where any columns in a given list are `LIKE` a given value. You may accomplish this using the `whereAny` method: -->
-場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内の列が指定された値 `LIKE` であるすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
+場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内のいずれかの列が指定された値との `LIKE` 条件を満たすすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
 
 ```
 $users = DB::table('users')
@@ -835,7 +835,7 @@ $users = DB::table('comments')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例を実行すると、次の SQL が生成されます。
 
 ```sql
 select * from comments where user_id in (

@@ -76,7 +76,7 @@ composer require laravel/tinker
 ```
 
 > [!NOTE]
-> Laravel アプリケーションを操作しながら、ホットリロードや複数行のコード編集、オートコンプリートを使いたい場合は、[Tinkerwell](https://tinkerwell.app) をチェックしてみてください。
+> Laravel アプリケーションを操作する際に、ホットリロード、複数行のコード編集、オートコンプリートをお探しですか? [Tinkerwell](https://tinkerwell.app) をチェックしてください。
 
 <a name="usage"></a>
 <!-- #### Usage -->
@@ -496,7 +496,7 @@ protected $signature = 'mail:send
 ### Prompting for Missing Input
 
 <!-- If your command contains required arguments, the user will receive an error message when they are not provided. Alternatively, you may configure your command to automatically prompt the user when required arguments are missing by implementing the `PromptsForMissingInput` interface: -->
-コマンドに必須の引数が含まれている場合、それらが指定されていないと、ユーザーはエラー メッセージを受け取ります。あるいは、`PromptsForMissingInput` インターフェイスを実装することで、必要な引数が欠落している場合にユーザーに自動的にプロンプ​​トを表示するようにコマンドを構成することもできます。
+コマンドに必須の引数が含まれている場合、それらが指定されていないと、ユーザーはエラー メッセージを受け取ります。あるいは、`PromptsForMissingInput` インターフェイスを実装することで、必要な引数が欠落している場合にユーザーに自動的にプロンプトを表示するようにコマンドを構成することもできます。
 
 ```php
 <?php
@@ -546,7 +546,7 @@ return [
 ```
 
 <!-- If you would like complete control over the prompt, you may provide a closure that should prompt the user and return their answer: -->
-プロンプトを完全に制御したい場合は、ユーザーにプロンプ​​トを表示し、その回答を返すクロージャーを提供できます。
+プロンプトを完全に制御したい場合は、ユーザーにプロンプトを表示し、その回答を返すクロージャーを提供できます。
 
 ```php
 use App\Models\User;
@@ -569,7 +569,7 @@ return [
 > 充実した [Laravel Prompts](/docs/13.x/prompts) のドキュメントでは、利用可能なプロンプトとその使い方について詳しく説明しています。
 
 <!-- If you wish to prompt the user to select or enter [options](#options), you may include prompts in your command's `handle` method. However, if you only wish to prompt the user when they have also been automatically prompted for missing arguments, then you may implement the `afterPromptingForMissingArguments` method: -->
-ユーザーに [options](#options) の選択または入力を求めるプロンプトを表示したい場合は、コマンドの `handle` メソッドにプロンプ​​トを含めることができます。ただし、不足している引数についても自動的にプロンプ​​トが表示された場合にのみユーザーにプロンプ​​トを表示したい場合は、`afterPromptingForMissingArguments` メソッドを実装できます。
+ユーザーに [options](#options) の選択または入力を求めるプロンプトを表示したい場合は、コマンドの `handle` メソッドにプロンプトを含めることができます。ただし、不足している引数についても自動的にプロンプトが表示された場合にのみユーザーにプロンプトを表示したい場合は、`afterPromptingForMissingArguments` メソッドを実装できます。
 
 ```php
 use Symfony\Component\Console\Input\InputInterface;

@@ -374,7 +374,7 @@ $url = Storage::url('file.jpg');
 `local` ドライバを使用する場合、パブリックにアクセスできるすべてのファイルを `storage/app/public` ディレクトリに配置する必要があります。さらに、`storage/app/public` ディレクトリを指す `public/storage` で [create a symbolic link](#the-public-disk) する必要があります。
 
 > [!WARNING]
-> `local` ドライバを使用する場合、`url` の戻り値は URL エンコードされません。そのため、有効な URL を生成できる名前でファイルを保存することをおすすめします。
+> `local` ドライバを使用する場合、`url` の戻り値は URL エンコードされません。このため、常に有効な URL を作成できる名前を使用してファイルを保存することをお勧めします。
 
 <a name="url-host-customization"></a>
 <!-- #### URL Host Customization -->

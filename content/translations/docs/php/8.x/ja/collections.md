@@ -437,7 +437,7 @@ $chunks->all();
 ```
 
 <!-- This method is especially useful in [views](/docs/8.x/views) when working with a grid system such as [Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/). For example, imagine you have a collection of [Eloquent](/docs/8.x/eloquent) models you want to display in a grid: -->
-この方法は、[views](/docs/8.x/views) などのグリッド システムを操作する場合、[Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/) で特に便利です。たとえば、グリッドに表示したい [Eloquent](/docs/8.x/eloquent) モデルのコレクションがあるとします。
+この方法は、[views](/docs/8.x/views) で、[Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/) などのグリッド システムを操作する場合に特に便利です。たとえば、グリッドに表示したい [Eloquent](/docs/8.x/eloquent) モデルのコレクションがあるとします。
 
 ```
 @foreach ($products->chunk(3) as $chunk)
@@ -805,7 +805,7 @@ $diff->all();
 <!-- #### `doesntContain()` -->
 #### `doesntContain()`
 <!-- The `doesntContain` method determines whether the collection does not contain a given item. You may pass a closure to the `doesntContain` method to determine if an element does not exist in the collection matching a given truth test: -->
-`doesntContain` メソッドは、コレクションに特定の項目が含まれていないかどうかを判断します。クロージャを `doesntContain` メソッドに渡して、指定された真理値テストに一致する要素がコレクション内に存在するかどうかを判断できます。
+`doesntContain` メソッドは、コレクションに特定の項目が含まれていないかどうかを判断します。クロージャを `doesntContain` メソッドに渡して、指定された条件を満たす要素がコレクション内に存在しないかどうかを判断できます。
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -1087,7 +1087,7 @@ $collection->firstWhere('age', '>=', 18);
 ```
 
 <!-- Like the [where](#method-where) method, you may pass one argument to the `firstWhere` method. In this scenario, the `firstWhere` method will return the first item where the given item key's value is "truthy": -->
-[where](#method-where) メソッドと同様に、`firstWhere` メソッドに 1 つの引数を渡すことができます。このシナリオでは、`firstWhere` メソッドは、指定された項目キーの値が「真実」である最初の項目を返します。
+[where](#method-where) メソッドと同様に、`firstWhere` メソッドに 1 つの引数を渡すことができます。このシナリオでは、`firstWhere` メソッドは、指定された項目キーの値が真と評価される最初の項目を返します。
 
 ```
 $collection->firstWhere('age');
@@ -1649,7 +1649,7 @@ $sequence->all();
 <!-- #### `mapToGroups()` -->
 #### `mapToGroups()`
 <!-- The `mapToGroups` method groups the collection's items by the given closure. The closure should return an associative array containing a single key / value pair, thus forming a new collection of grouped values: -->
-`mapToGroups` メソッドは、指定されたクロージャによってコレクションの項目をグループ化します。クロージャは、単一のキーと値のペアを含む連想配列を返し、グループ化された値の新しいコレクションを形成する必要があります。
+`mapToGroups` メソッドは、指定されたクロージャによってコレクションの項目をグループ化します。クロージャは、単一のキーと値のペアを含む連想配列を返す必要があります。これらの戻り値から、グループ化された値の新しいコレクションが作成されます。
 
 ```
 $collection = collect([
@@ -1928,7 +1928,7 @@ $filtered->all();
 <!-- #### `partition()` -->
 #### `partition()`
 <!-- The `partition` method may be combined with PHP array destructuring to separate elements that pass a given truth test from those that do not: -->
-`partition` メソッドを PHP 配列の構造化と組み合わせて、特定の真実テストに合格する要素とそうでない要素を分離することができます。
+`partition` メソッドを PHP 配列の分割代入と組み合わせて、指定された条件を満たす要素と満たさない要素を分離することができます。
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6]);
@@ -2624,7 +2624,7 @@ $slice->all();
 <!-- #### `sole()` -->
 #### `sole()`
 <!-- The `sole` method returns the first element in the collection that passes a given truth test, but only if the truth test matches exactly one element: -->
-`sole` メソッドは、指定された真実テストに合格したコレクション内の最初の要素を返します。ただし、真実テストが 1 つの要素と正確に一致する場合に限ります。
+`sole` メソッドは、指定された条件を満たすコレクション内の最初の要素を返します。ただし、条件を満たす要素がちょうど 1 つだけの場合に限ります。
 
 ```
 collect([1, 2, 3, 4])->sole(function ($value, $key) {
@@ -2635,7 +2635,7 @@ collect([1, 2, 3, 4])->sole(function ($value, $key) {
 ```
 
 <!-- You may also pass a key / value pair to the `sole` method, which will return the first element in the collection that matches the given pair, but only if it exactly one element matches: -->
-キーと値のペアを `sole` メソッドに渡すこともできます。これは、指定されたペアに一致するコレクション内の最初の要素を返しますが、それは 1 つの要素が正確に一致する場合に限られます。
+キーと値のペアを `sole` メソッドに渡すこともできます。これは、指定されたペアに一致するコレクション内の最初の要素を返しますが、一致する要素がちょうど 1 つだけの場合に限られます。
 
 ```
 $collection = collect([
@@ -2906,7 +2906,7 @@ $sorted->all();
 ```
 
 <!-- The callback must be a comparison function that returns an integer less than, equal to, or greater than zero. For more information, refer to the PHP documentation on [`uksort`](https://www.php.net/manual/en/function.uksort.php#refsect1-function.uksort-parameters), which is the PHP function that `sortKeysUsing` method utilizes internally. -->
-コールバックは、ゼロ以下、ゼロ以上の整数を返す比較関数である必要があります。詳細については、`sortKeysUsing` メソッドが内部で使用する PHP 関数である [`uksort`](https://www.php.net/manual/en/function.uksort.php#refsect1-function.uksort-parameters) に関する PHP ドキュメントを参照してください。
+コールバックは、ゼロより小さい整数、ゼロ、またはゼロより大きい整数を返す比較関数である必要があります。詳細については、`sortKeysUsing` メソッドが内部で使用する PHP 関数である [`uksort`](https://www.php.net/manual/en/function.uksort.php#refsect1-function.uksort-parameters) に関する PHP ドキュメントを参照してください。
 
 <a name="method-splice"></a>
 <!-- #### `splice()` -->
@@ -3506,7 +3506,7 @@ $collection->all();
 ```
 
 <!-- A second closure may be passed to the `whenEmpty` method that will be executed when the collection is not empty: -->
-2 番目のクロージャは、コレクションが空でない場合に実行される `whenEmpty` メソッドに渡すことができます。
+`whenEmpty` メソッドには、2 番目のクロージャを渡すことができます。このクロージャは、コレクションが空でない場合に実行されます。
 
 ```
 $collection = collect(['Michael', 'Tom']);
@@ -3555,7 +3555,7 @@ $collection->all();
 ```
 
 <!-- A second closure may be passed to the `whenNotEmpty` method that will be executed when the collection is empty: -->
-2 番目のクロージャは、コレクションが空のときに実行される `whenNotEmpty` メソッドに渡すことができます。
+`whenNotEmpty` メソッドには、2 番目のクロージャを渡すことができます。このクロージャは、コレクションが空のときに実行されます。
 
 ```
 $collection = collect();
@@ -3783,7 +3783,7 @@ $filtered->all();
 <!-- #### `whereNotNull()` -->
 #### `whereNotNull()`
 <!-- The `whereNotNull` method returns items from the collection where the given key is not `null`: -->
-`whereNotNull` メソッドは、指定されたキーが `null` ではないコレクションから項目を返します。
+`whereNotNull` メソッドは、コレクションから指定されたキーの値が `null` ではない項目を返します。
 
 ```
 $collection = collect([
@@ -3808,7 +3808,7 @@ $filtered->all();
 <!-- #### `whereNull()` -->
 #### `whereNull()`
 <!-- The `whereNull` method returns items from the collection where the given key is `null`: -->
-`whereNull` メソッドは、指定されたキーが `null` であるコレクションから項目を返します。
+`whereNull` メソッドは、コレクションから指定されたキーの値が `null` である項目を返します。
 
 ```
 $collection = collect([

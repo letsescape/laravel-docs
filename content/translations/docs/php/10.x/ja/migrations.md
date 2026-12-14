@@ -33,14 +33,14 @@
 移行はデータベースのバージョン管理のようなもので、チームがアプリケーションのデータベース スキーマ定義を定義して共有できるようにします。ソース管理から変更を取り込んだ後、ローカル データベース スキーマに列を手動で追加するようにチームメイトに指示しなければならなかった場合は、データベースの移行によって解決される問題に直面したことがあるでしょう。
 
 <!-- The Laravel `Schema` [facade](/docs/10.x/facades) provides database agnostic support for creating and manipulating tables across all of Laravel's supported database systems. Typically, migrations will use this facade to create and modify database tables and columns. -->
-Laravel `Schema` [facade](/docs/10.x/facades) は、Laravel でサポートされているすべてのデータベース システムにわたってテーブルを作成および操作するためのデータベースに依存しないサポートを提供します。通常、移行ではこのファサードを使用してデータベースのテーブルと列を作成および変更します。
+Laravel の `Schema` [facade](/docs/10.x/facades) は、Laravel がサポートするすべてのデータベースシステムで、データベースに依存せずテーブルを作成・操作するための機能を提供します。通常、マイグレーションではこの facade を使ってデータベースのテーブルやカラムを作成・変更します。
 
 <a name="generating-migrations"></a>
 <!-- ## Generating Migrations -->
 ## Generating Migrations
 
 <!-- You may use the `make:migration` [Artisan command](/docs/10.x/artisan) to generate a database migration. The new migration will be placed in your `database/migrations` directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations: -->
-`make:migration` [Artisan command](/docs/10.x/artisan) を使用してデータベース移行を生成できます。新しい移行は、`database/migrations` ディレクトリに配置されます。各移行ファイル名には、Laravel が移行の順序を決定できるようにするタイムスタンプが含まれています。
+`make:migration` [Artisan command](/docs/10.x/artisan) を使用して、データベースマイグレーションを生成できます。新しいマイグレーションは `database/migrations` ディレクトリに配置されます。各マイグレーションのファイル名にはタイムスタンプが含まれており、Laravel はそれによってマイグレーションの実行順序を判断します。
 
 ```shell
 php artisan make:migration create_flights_table
@@ -94,7 +94,7 @@ php artisan schema:dump --database=testing --prune
 移行クラスには、`up` と `down` の 2 つのメソッドが含まれています。 `up` メソッドは、新しいテーブル、列、またはインデックスをデータベースに追加するために使用されますが、`down` メソッドは、`up` メソッドによって実行された操作を元に戻す必要があります。
 
 <!-- Within both of these methods, you may use the Laravel schema builder to expressively create and modify tables. To learn about all of the methods available on the `Schema` builder, [check out its documentation](#creating-tables). For example, the following migration creates a `flights` table: -->
-これらの両方のメソッド内で、Laravel スキーマ ビルダを使用して、テーブルを表現的に作成および変更できます。 `Schema` ビルダ、[check out its documentation](#creating-tables) で使用できるすべてのメソッドについて学習するには。たとえば、次の移行では `flights` テーブルが作成されます。
+これらの両方のメソッド内で、Laravel スキーマ ビルダを使用して、テーブルを表現的に作成および変更できます。 `Schema` ビルダで使用できるすべてのメソッドについては、[check out its documentation](#creating-tables) を参照してください。たとえば、次の移行では `flights` テーブルが作成されます。
 
 ```
 <?php
@@ -278,7 +278,7 @@ php artisan migrate:fresh --seed
 ```
 
 <!-- By default, the `migrate:fresh` command only drops tables from the default database connection. However, you may use the `--database` option to specify the database connection that should be migrated. The database connection name should correspond to a connection defined in your application's `database` [configuration file](/docs/10.x/configuration): -->
-デフォルトでは、`migrate:fresh` コマンドはデフォルトのデータベース接続からテーブルのみを削除します。ただし、`--database` オプションを使用して、移行するデータベース接続を指定できます。データベース接続名は、アプリケーションの `database` [configuration file](/docs/10.x/configuration) で定義された接続に対応する必要があります。
+デフォルトでは、`migrate:fresh` コマンドはデフォルトのデータベース接続にあるテーブルだけを削除します。ただし、`--database` オプションを使って、マイグレーションを実行するデータベース接続を指定できます。データベース接続名は、アプリケーションの `database` [configuration file](/docs/10.x/configuration) で定義されている接続に対応している必要があります。
 
 ```shell
 php artisan migrate:fresh --database=admin
@@ -1015,7 +1015,7 @@ $table->polygon('position');
 <!-- #### `rememberToken()` -->
 #### `rememberToken()`
 <!-- The `rememberToken` method creates a nullable, `VARCHAR(100)` equivalent column that is intended to store the current "remember me" [authentication token](/docs/10.x/authentication#remembering-users): -->
-`rememberToken` メソッドは、現在の「remember me」 [authentication token](/docs/10.x/authentication#remembering-users) を格納するための、null 許容の `VARCHAR(100)` と同等の列を作成します。
+`rememberToken` メソッドは、現在の「remember me」[authentication token](/docs/10.x/authentication#remembering-users)を保存するための、NULLを許容する `VARCHAR(100)` 相当のカラムを作成します。
 
 ```
 $table->rememberToken();

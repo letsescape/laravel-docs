@@ -545,7 +545,7 @@ class NewApi
 ### In-Memory Cache
 
 <!-- When checking a feature, Pennant will create an in-memory cache of the result. If you are using the `database` driver, this means that re-checking the same feature flag within a single request will not trigger additional database queries. This also ensures that the feature has a consistent result for the duration of the request. -->
-機能をチェックすると、Pennant はその結果をメモリ内にキャッシュします。 `database` ドライバを使用している場合、同じリクエスト内で同じ機能フラグを再チェックしても、追加のデータベース クエリは発生しません。また、リクエストの処理中は機能の結果が一貫していることも保証されます。
+機能をチェックすると、Pennant は結果のメモリ内キャッシュを作成します。 `database` ドライバを使用している場合、これは、単一のリクエスト内で同じ機能フラグを再チェックしても、追加のデータベース クエリがトリガーされないことを意味します。これにより、リクエストの期間中、機能が一貫した結果を得ることが保証されます。
 
 <!-- If you need to manually flush the in-memory cache, you may use the `flushCache` method offered by the `Feature` facade: -->
 メモリ内キャッシュを手動でフラッシュする必要がある場合は、`Feature` ファサードが提供する `flushCache` メソッドを使用できます。

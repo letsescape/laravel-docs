@@ -93,7 +93,7 @@ $spy->shouldHaveReceived('process');
 ## Mocking Facades
 
 <!-- Unlike traditional static method calls, [facades](/docs/8.x/facades) (including [real-time facades](/docs/8.x/facades#real-time-facades)) may be mocked. This provides a great advantage over traditional static methods and grants you the same testability that you would have if you were using traditional dependency injection. When testing, you may often want to mock a call to a Laravel facade that occurs in one of your controllers. For example, consider the following controller action: -->
-従来の静的メソッド呼び出しとは異なり、[facades](/docs/8.x/facades) ([real-time facades](/docs/8.x/facades#real-time-facades) を含む) はモックされる可能性があります。これにより、従来の静的メソッドに比べて大きな利点が得られ、従来の依存注入を使用した場合と同じテスト容易性が得られます。テストする場合、コントローラの 1 つで発生する Laravel ファサードへの呼び出しをモックしたい場合があります。たとえば、次のコントローラ アクションを考えてみましょう。
+従来の静的メソッド呼び出しとは異なり、[facades](/docs/8.x/facades) ([real-time facades](/docs/8.x/facades#real-time-facades) を含む) はモックできます。これにより、従来の静的メソッドに比べて大きな利点が得られ、従来の依存注入を使用した場合と同じテスト容易性が得られます。テストする場合、コントローラの 1 つで発生する Laravel ファサードへの呼び出しをモックしたい場合があります。たとえば、次のコントローラ アクションを考えてみましょう。
 
 ```
 <?php

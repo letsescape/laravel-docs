@@ -432,7 +432,7 @@ public function boot(): void
 ```
 
 <!-- Once the pattern has been defined, it is automatically applied to all routes using that parameter name: -->
-パターンが定義されると、そのパラメータ名を使用してすべてのルートに自動的に適用されます。
+パターンが定義されると、そのパラメータ名を使用するすべてのルートに自動的に適用されます。
 
 ```
 Route::get('/user/{id}', function (string $id) {
@@ -736,7 +736,7 @@ public function getRouteKeyName(): string
 #### Custom Keys and Scoping
 
 <!-- When implicitly binding multiple Eloquent models in a single route definition, you may wish to scope the second Eloquent model such that it must be a child of the previous Eloquent model. For example, consider this route definition that retrieves a blog post by slug for a specific user: -->
-単一のルート定義で複数の Eloquent モデルを暗黙的にバインドする場合、前の Eloquent モデルの子である必要があるように 2 番目の Eloquent モデルのスコープを設定したい場合があります。たとえば、特定のユーザーのスラッグによってブログ投稿を取得する次のルート定義について考えてみましょう。
+単一のルート定義で複数の Eloquent モデルを暗黙的にバインドする場合、前の Eloquent モデルの子である必要があるように 2 番目の Eloquent モデルのスコープを設定したい場合があります。たとえば、特定のユーザーのブログ投稿を、その投稿のスラッグによって取得する次のルート定義について考えてみましょう。
 
 ```
 use App\Models\Post;
@@ -864,7 +864,7 @@ Route::get('/users/{user}', function (User $user) {
 ```
 
 <!-- Since we have bound all `{user}` parameters to the `App\Models\User` model, an instance of that class will be injected into the route. So, for example, a request to `users/1` will inject the `User` instance from the database which has an ID of `1`. -->
-すべての `{user}` パラメーターを `App\Models\User` モデルにバインドしているため、そのクラスのインスタンスがルートに挿入されます。したがって、たとえば、`users/1` へのリクエストは、`1` の ID を持つデータベースから `User` インスタンスを挿入します。
+すべての `{user}` パラメーターを `App\Models\User` モデルにバインドしているため、そのクラスのインスタンスがルートに挿入されます。したがって、たとえば、`users/1` へのリクエストは、データベースから ID が `1` の `User` インスタンスを取得し、ルートに注入します。
 
 <!-- If a matching model instance is not found in the database, a 404 HTTP response will be automatically generated. -->
 一致するモデル インスタンスがデータベース内に見つからない場合、404 HTTP 応答が自動的に生成されます。

@@ -205,7 +205,7 @@ Log::debug('An informational message.');
 ```
 
 <!-- Given our configuration, the `syslog` channel will write the message to the system log; however, since the error message is not `critical` or above, it will not be sent to Slack. However, if we log an `emergency` message, it will be sent to both the system log and Slack since the `emergency` level is above our minimum level threshold for both channels: -->
-この構成では、`syslog` チャネルはメッセージをシステム ログに書き込みます。ただし、エラーメッセージは`critical`以上ではないため、Slackには送信されません。ただし、`emergency` メッセージをログに記録すると、`emergency` レベルが両方のチャネルの最小レベルしきい値を超えているため、メッセージはシステム ログと Slack の両方に送信されます。
+この構成では、`syslog` チャネルはメッセージをシステム ログに書き込みます。ただし、エラーメッセージは `critical` 以上ではないため、Slackには送信されません。ただし、`emergency` メッセージをログに記録すると、`emergency` レベルが両方のチャネルの最小レベルしきい値を超えているため、メッセージはシステム ログと Slack の両方に送信されます。
 
 ```
 Log::emergency('The system is down!');
@@ -216,7 +216,7 @@ Log::emergency('The system is down!');
 ## Writing Log Messages
 
 <!-- You may write information to the logs using the `Log` [facade](/docs/8.x/facades). As previously mentioned, the logger provides the eight logging levels defined in the [RFC 5424 specification](https://tools.ietf.org/html/rfc5424): **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info** and **debug**: -->
-`Log` [facade](/docs/8.x/facades) を使用して、ログに情報を書き込むことができます。前述したように、ロガーは、[RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義された 8 つのログ レベル (**緊急**、**アラート**、**クリティカル**、**エラー**、**警告**、**通知**、**情報**、**デバッグ**) を提供します。
+`Log` [facade](/docs/8.x/facades) を使用して、ログに情報を書き込めます。前述のとおり、ロガーは [RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義されている次の8つのログレベルを提供します。**emergency**、**alert**、**critical**、**error**、**warning**、**notice**、**info**、**debug**：
 
 ```
 use Illuminate\Support\Facades\Log;

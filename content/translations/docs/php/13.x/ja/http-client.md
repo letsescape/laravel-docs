@@ -308,7 +308,7 @@ $response = Http::retry(3, 100)->post(/* ... */);
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep between attempts, you may pass a closure as the second argument to the `retry` method: -->
-試行間のスリープ時間を手動で計算したい場合は、`retry` メソッドの 2 番目の引数としてクロージャを渡すことができます。
+試行間の待機時間（ミリ秒）を自分で計算するには、`retry` メソッドの 2 番目の引数としてクロージャを渡すことができます。
 
 ```php
 use Exception;

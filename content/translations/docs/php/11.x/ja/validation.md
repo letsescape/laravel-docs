@@ -245,7 +245,7 @@ $request->validate([
 Laravel の組み込み検証ルールには、それぞれエラー メッセージがあり、アプリケーションの `lang/en/validation.php` ファイルにあります。アプリケーションに `lang` ディレクトリがない場合は、`lang:publish` Artisan コマンドを使用してディレクトリを作成するように Laravel に指示できます。
 
 <!-- Within the `lang/en/validation.php` file, you will find a translation entry for each validation rule. You are free to change or modify these messages based on the needs of your application. -->
-`lang/en/validation.php` ファイル内に、各検証ルールの変換エントリがあります。アプリケーションのニーズに基づいて、これらのメッセージを自由に変更または修正できます。
+`lang/en/validation.php` ファイル内に、各検証ルールの翻訳エントリがあります。アプリケーションのニーズに基づいて、これらのメッセージを自由に変更または修正できます。
 
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/11.x/localization). -->
 さらに、このファイルを別の言語ディレクトリにコピーして、メッセージをアプリケーションの言語に翻訳することもできます。 Laravel ローカリゼーションの詳細については、完全な [localization documentation](/docs/11.x/localization) を確認してください。
@@ -258,14 +258,14 @@ Laravel の組み込み検証ルールには、それぞれエラー メッセ�
 #### XHR Requests and Validation
 
 <!-- In this example, we used a traditional form to send data to the application. However, many applications receive XHR requests from a JavaScript powered frontend. When using the `validate` method during an XHR request, Laravel will not generate a redirect response. Instead, Laravel generates a [JSON response containing all of the validation errors](#validation-error-response-format). This JSON response will be sent with a 422 HTTP status code. -->
-この例では、従来のフォームを使用してデータをアプリケーションに送信しました。ただし、多くのアプリケーションは、JavaScript を利用したフロントエンドから XHR リクエストを受け取ります。 XHRリクエスト中に`validate`メソッドを使用すると、Laravelはリダイレクト応答を生成しません。代わりに、Laravel は [JSON response containing all of the validation errors](#validation-error-response-format) を生成します。この JSON 応答は 422 HTTP ステータス コードとともに送信されます。
+この例では、従来のフォームを使用してデータをアプリケーションに送信しました。ただし、多くのアプリケーションは、JavaScript を利用したフロントエンドから XHR リクエストを受け取ります。 XHRリクエスト中に `validate` メソッドを使用すると、Laravelはリダイレクト応答を生成しません。代わりに、Laravel は [JSON response containing all of the validation errors](#validation-error-response-format) を生成します。この JSON 応答は 422 HTTP ステータス コードとともに送信されます。
 
 <a name="the-at-error-directive"></a>
 <!-- #### The `@error` Directive -->
 #### The `@error` Directive
 
 <!-- You may use the `@error` [Blade](/docs/11.x/blade) directive to quickly determine if validation error messages exist for a given attribute. Within an `@error` directive, you may echo the `$message` variable to display the error message: -->
-`@error` [Blade](/docs/11.x/blade) ディレクティブを使用すると、特定の属性に検証エラー メッセージが存在するかどうかを迅速に判断できます。 `@error` ディレクティブ内で、`$message` 変数をエコーし​​てエラー メッセージを表示できます。
+`@error` [Blade](/docs/11.x/blade) ディレクティブを使用すると、特定の属性に検証エラー メッセージが存在するかどうかを迅速に判断できます。 `@error` ディレクティブ内で、`$message` 変数をエコーしてエラー メッセージを表示できます。
 
 ```blade
 <!-- /resources/views/post/create.blade.php -->
@@ -550,7 +550,7 @@ public function authorize(): bool
 ```
 
 <!-- Since all form requests extend the base Laravel request class, we may use the `user` method to access the currently authenticated user. Also, note the call to the `route` method in the example above. This method grants you access to the URI parameters defined on the route being called, such as the `{comment}` parameter in the example below: -->
-すべてのフォームリクエストは基本Laravelリクエストクラスを拡張するため、`user`メソッドを使用して現在認証されているユーザーにアクセスできます。また、上記の例の `route` メソッドの呼び出しにも注意してください。このメソッドを使用すると、以下の例の `{comment}` パラメーターなど、呼び出されるルートで定義された URI パラメーターへのアクセスが許可されます。
+すべてのフォームリクエストは基本Laravelリクエストクラスを拡張するため、`user` メソッドを使用して現在認証されているユーザーにアクセスできます。また、上記の例の `route` メソッドの呼び出しにも注意してください。このメソッドを使用すると、以下の例の `{comment}` パラメーターなど、呼び出されるルートで定義された URI パラメーターへのアクセスが許可されます。
 
 ```
 Route::post('/comment/{comment}');
@@ -587,7 +587,7 @@ public function authorize(): bool
 ### Customizing the Error Messages
 
 <!-- You may customize the error messages used by the form request by overriding the `messages` method. This method should return an array of attribute / rule pairs and their corresponding error messages: -->
-`messages` メソッドをオーバーライドすることで、フォーム リクエストで使用されるエラー メッセージをカスタマイズできます。このメソッドは、属性とルールのペアの配列と、それに対応するエラー メッセージを返す必要があります。
+`messages` メソッドをオーバーライドすることで、フォーム リクエストで使用されるエラー メッセージをカスタマイズできます。このメソッドは、属性とルールの組をキーとし、対応するエラー メッセージを値とする配列を返す必要があります。
 
 ```
 /**
@@ -711,7 +711,7 @@ class PostController extends Controller
 `make` メソッドに渡される最初の引数は、検証対象のデータです。 2 番目の引数は、データに適用する必要がある検証ルールの配列です。
 
 <!-- After determining whether the request validation failed, you may use the `withErrors` method to flash the error messages to the session. When using this method, the `$errors` variable will automatically be shared with your views after redirection, allowing you to easily display them back to the user. The `withErrors` method accepts a validator, a `MessageBag`, or a PHP `array`. -->
-リクエストの検証が失敗したかどうかを確認した後、`withErrors` メソッドを使用してエラー メッセージをセッションにフラッシュできます。この方法を使用すると、リダイレクト後に `$errors` 変数がビューと自動的に共有されるため、ビューを簡単にユーザーに表示できるようになります。 `withErrors` メソッドは、バリデータ、`MessageBag`、または PHP `array` を受け入れます。
+リクエストの検証が失敗したかどうかを確認した後、`withErrors` メソッドを使用してエラー メッセージをセッションにフラッシュできます。この方法を使用すると、リダイレクト後に `$errors` 変数がビューと自動的に共有されるため、エラー メッセージを簡単にユーザーに表示できるようになります。 `withErrors` メソッドは、バリデータ、`MessageBag`、または PHP `array` を受け入れます。
 
 <!-- #### Stopping on First Validation Failure -->
 #### Stopping on First Validation Failure
@@ -730,7 +730,7 @@ if ($validator->stopOnFirstFailure()->fails()) {
 ### Automatic Redirection
 
 <!-- If you would like to create a validator instance manually but still take advantage of the automatic redirection offered by the HTTP request's `validate` method, you may call the `validate` method on an existing validator instance. If validation fails, the user will automatically be redirected or, in the case of an XHR request, a [JSON response will be returned](#validation-error-response-format): -->
-バリデーター インスタンスを手動で作成したいが、HTTP リクエストの `validate` メソッドによって提供される自動リダイレクトを利用したい場合は、既存のバリデーター インスタンスで `validate` メソッドを呼び出すことができます。検証が失敗した場合、ユーザーは自動的にリダイレクトされるか、XHR リクエストの場合は [JSON response will be returned](#validation-error-response-format) にリダイレクトされます。
+バリデーター インスタンスを手動で作成したいが、HTTP リクエストの `validate` メソッドによって提供される自動リダイレクトを利用したい場合は、既存のバリデーター インスタンスで `validate` メソッドを呼び出すことができます。検証に失敗すると、通常はユーザーが自動的にリダイレクトされますが、XHR リクエストの場合は JSON レスポンスが返されます（[JSON response will be returned](#validation-error-response-format)）。
 
 ```
 Validator::make($request->all(), [
@@ -844,7 +844,7 @@ if ($validator->fails()) {
 ```
 
 <!-- As noted, the `after` method also accepts an array of callables, which is particularly convenient if your "after validation" logic is encapsulated in invokable classes, which will receive an `Illuminate\Validation\Validator` instance via their `__invoke` method: -->
-前述したように、`after` メソッドは呼び出し可能な配列も受け入れます。これは、「検証後」ロジックが呼び出し可能なクラスにカプセル化されている場合に特に便利です。呼び出し可能なクラスは、`__invoke` メソッドを介して `Illuminate\Validation\Validator` インスタンスを受け取ります。
+前述したように、`after` メソッドはコールバックの配列も受け入れます。これは、「検証後」ロジックが呼び出し可能なクラスにカプセル化されている場合に特に便利です。呼び出し可能なクラスは、`__invoke` メソッドを介して `Illuminate\Validation\Validator` インスタンスを受け取ります。
 
 ```php
 use App\Validation\ValidateShippingTime;
@@ -884,7 +884,7 @@ $validated = $request->safe()->all();
 ```
 
 <!-- In addition, the `Illuminate\Support\ValidatedInput` instance may be iterated over and accessed like an array: -->
-さらに、`Illuminate\Support\ValidatedInput` インスタンスは配列のように反復され、アクセスされる場合があります。
+さらに、`Illuminate\Support\ValidatedInput` インスタンスは配列のように反復処理し、アクセスできます。
 
 ```
 // Validated data may be iterated...
@@ -988,7 +988,7 @@ if ($errors->has('email')) {
 Laravel の組み込み検証ルールには、それぞれエラー メッセージがあり、アプリケーションの `lang/en/validation.php` ファイルにあります。アプリケーションに `lang` ディレクトリがない場合は、`lang:publish` Artisan コマンドを使用してディレクトリを作成するように Laravel に指示できます。
 
 <!-- Within the `lang/en/validation.php` file, you will find a translation entry for each validation rule. You are free to change or modify these messages based on the needs of your application. -->
-`lang/en/validation.php` ファイル内に、各検証ルールの変換エントリがあります。アプリケーションのニーズに基づいて、これらのメッセージを自由に変更または修正できます。
+`lang/en/validation.php` ファイル内に、各検証ルールの翻訳エントリがあります。アプリケーションのニーズに基づいて、これらのメッセージを自由に変更または修正できます。
 
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/11.x/localization). -->
 さらに、このファイルを別の言語ディレクトリにコピーして、メッセージをアプリケーションの言語に翻訳することもできます。 Laravel ローカリゼーションの詳細については、完全な [localization documentation](/docs/11.x/localization) を確認してください。
@@ -1432,7 +1432,7 @@ The credit card number field is required when payment type is credit card.
 #### after:_date_
 
 <!-- The field under validation must be a value after a given date. The dates will be passed into the `strtotime` PHP function in order to be converted to a valid `DateTime` instance: -->
-検証対象のフィールドは、指定された日付以降の値である必要があります。日付は、有効な `DateTime` インスタンスに変換されるために、`strtotime` PHP 関数に渡されます。
+検証対象のフィールドは、指定された日付より後の値である必要があります。日付は、有効な `DateTime` インスタンスに変換されるために、`strtotime` PHP 関数に渡されます。
 
 ```
 'start_date' => 'required|date|after:tomorrow'
@@ -1458,7 +1458,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `afterToday` and `todayOrAfter` methods may be used to fluently express the date must be after today or or today or after, respectively: -->
-`afterToday` メソッドと `todayOrAfter` メソッドを使用すると、日付が今日以降である必要がある、または今日以降である必要があることをそれぞれ滑らかに表現できます。
+`afterToday` メソッドと `todayOrAfter` メソッドを使用すると、日付がそれぞれ今日より後、または今日以降であるという条件を Fluent API で表現できます。
 
 ```
 'start_date' => [
@@ -1600,7 +1600,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `beforeToday` and `todayOrBefore` methods may be used to fluently express the date must be before today or or today or before, respectively: -->
-`beforeToday` メソッドと `todayOrBefore` メソッドを使用すると、日付が今日より前である必要がある、または今日またはそれより前である必要があることをそれぞれスムーズに表現できます。
+`beforeToday` メソッドと `todayOrBefore` メソッドを使用すると、日付がそれぞれ今日より前、または今日以前であるという条件を Fluent API で表現できます。
 
 ```
 'start_date' => [
@@ -1689,7 +1689,7 @@ use Illuminate\Validation\Rule;
 #### date_format:_format_,...
 
 <!-- The field under validation must match one of the given _formats_. You should use **either** `date` or `date_format` when validating a field, not both. This validation rule supports all formats supported by PHP's [DateTime](https://www.php.net/manual/en/class.datetime.php) class. -->
-検証中のフィールドは、指定された_formats_のいずれかに一致する必要があります。フィールドを検証するときは、`date` または `date_format` の両方ではなく、**どちらか** を使用する必要があります。この検証ルールは、PHP の [DateTime](https://www.php.net/manual/en/class.datetime.php) クラスでサポートされるすべての形式をサポートします。
+検証中のフィールドは、指定された _formats_ のいずれかに一致する必要があります。フィールドを検証するときは、`date` または `date_format` の両方ではなく、**どちらか** を使用する必要があります。この検証ルールは、PHP の [DateTime](https://www.php.net/manual/en/class.datetime.php) クラスでサポートされるすべての形式をサポートします。
 
 <!-- For convenience, date based rules may be constructed using the fluent `date` rule builder: -->
 便宜上、日付ベースのルールは、滑らかな `date` ルール ビルダを使用して構築できます。
@@ -1970,7 +1970,7 @@ Validator::make($request->all(), [
 #### exclude_unless:_anotherfield_,_value_
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods unless _anotherfield_'s field is equal to _value_. If _value_ is `null` (`exclude_unless:name,null`), the field under validation will be excluded unless the comparison field is `null` or the comparison field is missing from the request data. -->
-検証中のフィールドは、_anotherfield_ のフィールドが _value_ と等しい場合を除き、`validate` メソッドおよび `validated` メソッドによって返されるリクエスト データから除外されます。 _value_ が `null` (`exclude_unless:name,null`) の場合、比較フィールドが `null` でない限り、または比較フィールドがリクエスト データに欠落している場合を除き、検証対象のフィールドは除外されます。
+検証中のフィールドは、_anotherfield_ のフィールドが _value_ と等しい場合を除き、`validate` メソッドおよび `validated` メソッドによって返されるリクエスト データから除外されます。 _value_ が `null` (`exclude_unless:name,null`) の場合、比較フィールドが `null` であるか、リクエスト データに欠落している場合を除き、検証対象のフィールドは除外されます。
 
 <a name="rule-exclude-with"></a>
 <!-- #### exclude_with:_anotherfield_ -->
@@ -2066,7 +2066,7 @@ Validator::make($data, [
 ```
 
 > [!WARNING]
-> ユーザーが割り当てた拡張子のみによるファイルの検証に依存しないでください。通常、このルールは常に [`mimes`](#rule-mimes) ルールまたは [`mimetypes`](#rule-mimetypes) ルールと組み合わせて使用​​する必要があります。
+> ユーザーが割り当てた拡張子のみによるファイルの検証に依存しないでください。通常、このルールは常に [`mimes`](#rule-mimes) ルールまたは [`mimetypes`](#rule-mimetypes) ルールと組み合わせて使用する必要があります。
 
 <a name="rule-file"></a>
 <!-- #### file -->
@@ -2164,7 +2164,7 @@ Validator::make($input, [
 検証対象のフィールドは整数である必要があります。
 
 > [!WARNING]
-> この検証ルールは、入力が「整数」変数タイプであることを検証するのではなく、入力が PHP の `FILTER_VALIDATE_INT` ルールで受け入れられるタイプであることのみを検証します。入力が数値であることを検証する必要がある場合は、このルールを [the `numeric` validation rule](#rule-numeric) と組み合わせて使用​​してください。
+> この検証ルールは、入力が「整数」変数タイプであることを検証するのではなく、入力が PHP の `FILTER_VALIDATE_INT` ルールで受け入れられるタイプであることのみを検証します。入力が数値であることを検証する必要がある場合は、このルールを [the `numeric` validation rule](#rule-numeric) と組み合わせて使用してください。
 
 <a name="rule-ip"></a>
 <!-- #### ip -->
@@ -2328,7 +2328,7 @@ _anotherfield_ フィールドがいずれかの _value_ と等しい場合を�
 #### missing_with:_foo_,_bar_,...
 
 <!-- The field under validation must not be present _only if_ any of the other specified fields are present. -->
-検証中のフィールドは、他の指定されたフィールドが存在する場合にのみ存在してはなりません。
+検証中のフィールドは、他の指定されたフィールドのいずれかが存在する場合にのみ存在してはなりません。
 
 <a name="rule-missing-with-all"></a>
 <!-- #### missing_with_all:_foo_,_bar_,... -->
@@ -2373,7 +2373,7 @@ Validator::make($data, [
 #### nullable
 
 <!-- The field under validation may be `null`. -->
-検証中のフィールドは `null` である可能性があります。
+検証対象のフィールドでは `null` が許容されます。
 
 <a name="rule-numeric"></a>
 <!-- #### numeric -->
@@ -2510,7 +2510,7 @@ _anotherfield_ フィールドがいずれかの _value_ と等しい場合を�
 #### prohibits:_anotherfield_,...
 
 <!-- If the field under validation is not missing or empty, all fields in _anotherfield_ must be missing or empty. A field is "empty" if it meets one of the following criteria: -->
-検証中のフィールドが欠落または空でない場合、_anotherfield_ のすべてのフィールドが欠落または空である必要があります。次の基準のいずれかを満たしている場合、フィールドは「空」です。
+検証中のフィールドが存在し、空でない場合、_anotherfield_ のすべてのフィールドが欠落または空である必要があります。次の基準のいずれかを満たしている場合、フィールドは「空」です。
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -2608,14 +2608,14 @@ _anotherfield_ フィールドが `"no"`、`"off"`、`0`、`"0"`、`false`、ま
 #### required_unless:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present and not empty unless the _anotherfield_ field is equal to any _value_. This also means _anotherfield_ must be present in the request data unless _value_ is `null`. If _value_ is `null` (`required_unless:name,null`), the field under validation will be required unless the comparison field is `null` or the comparison field is missing from the request data. -->
-検証中のフィールドは存在する必要があり、_anotherfield_ フィールドがいずれかの _value_ と等しい場合を除き、空であってはなりません。これは、_value_ が `null` でない限り、_anotherfield_ がリクエスト データに存在する必要があることも意味します。 _value_ が `null` (`required_unless:name,null`) の場合、比較フィールドが `null` でない限り、または比較フィールドがリクエスト データに欠落している場合を除き、検証対象のフィールドが必要になります。
+_anotherfield_ フィールドがいずれかの _value_ と等しい場合を除き、検証対象のフィールドは存在し、空でない必要があります。これは、_value_ が `null` でない限り、_anotherfield_ がリクエスト データに存在する必要があることも意味します。 _value_ が `null` (`required_unless:name,null`) の場合、比較フィールドが `null` であるか、リクエスト データに欠落している場合を除き、検証対象のフィールドが必須になります。
 
 <a name="rule-required-with"></a>
 <!-- #### required_with:_foo_,_bar_,... -->
 #### required_with:_foo_,_bar_,...
 
 <!-- The field under validation must be present and not empty _only if_ any of the other specified fields are present and not empty. -->
-検証対象のフィールドは、他の指定されたフィールドが存在し、空でない場合にのみ、存在し、空であってはなりません。
+検証対象のフィールドは、他の指定されたフィールドのいずれかが存在し、空でない場合にのみ、存在し、空であってはなりません。
 
 <a name="rule-required-with-all"></a>
 <!-- #### required_with_all:_foo_,_bar_,... -->
@@ -2629,7 +2629,7 @@ _anotherfield_ フィールドが `"no"`、`"off"`、`0`、`"0"`、`false`、ま
 #### required_without:_foo_,_bar_,...
 
 <!-- The field under validation must be present and not empty _only when_ any of the other specified fields are empty or not present. -->
-検証対象のフィールドは、指定された他のフィールドが空であるか存在しない場合にのみ、空ではなく存在する必要があります。
+検証対象のフィールドは、指定された他のフィールドのいずれかが空であるか存在しない場合にのみ、空ではなく存在する必要があります。
 
 <a name="rule-required-without-all"></a>
 <!-- #### required_without_all:_foo_,_bar_,... -->
@@ -2885,7 +2885,7 @@ $validator = Validator::make($data, [
 #### Validating When Present
 
 <!-- In some situations, you may wish to run validation checks against a field **only** if that field is present in the data being validated. To quickly accomplish this, add the `sometimes` rule to your rule list: -->
-状況によっては、フィールドが検証対象のデータに存在する場合にのみ**、そのフィールドに対して検証チェックを実行したい場合があります。これをすばやく実行するには、`sometimes` ルールをルール リストに追加します。
+状況によっては、フィールドが検証対象のデータに存在する**場合にのみ**、そのフィールドに対して検証チェックを実行したい場合があります。これをすばやく実行するには、`sometimes` ルールをルール リストに追加します。
 
 ```
 $validator = Validator::make($data, [
@@ -2904,7 +2904,7 @@ $validator = Validator::make($data, [
 #### Complex Conditional Validation
 
 <!-- Sometimes you may wish to add validation rules based on more complex conditional logic. For example, you may wish to require a given field only if another field has a greater value than 100. Or, you may need two fields to have a given value only when another field is present. Adding these validation rules doesn't have to be a pain. First, create a `Validator` instance with your _static rules_ that never change: -->
-場合によっては、より複雑な条件ロジックに基づいた検証ルールを追加したい場合があります。たとえば、別のフィールドの値が 100 より大きい場合にのみ、特定のフィールドを必須にすることができます。または、別のフィールドが存在する場合にのみ、2 つのフィールドに特定の値を設定する必要がある場合があります。これらの検証ルールの追加は、それほど難しいことではありません。まず、決して変更されない_静的ルール_を使用して `Validator` インスタンスを作成します。
+場合によっては、より複雑な条件ロジックに基づいた検証ルールを追加したい場合があります。たとえば、別のフィールドの値が 100 より大きい場合にのみ、特定のフィールドを必須にすることができます。または、別のフィールドが存在する場合にのみ、2 つのフィールドに特定の値を設定する必要がある場合があります。これらの検証ルールの追加は、それほど難しいことではありません。まず、決して変更されない _静的ルール_ を使用して `Validator` インスタンスを作成します。
 
 ```
 use Illuminate\Support\Facades\Validator;
@@ -2916,7 +2916,7 @@ $validator = Validator::make($request->all(), [
 ```
 
 <!-- Let's assume our web application is for game collectors. If a game collector registers with our application and they own more than 100 games, we want them to explain why they own so many games. For example, perhaps they run a game resale shop, or maybe they just enjoy collecting games. To conditionally add this requirement, we can use the `sometimes` method on the `Validator` instance. -->
-Web アプリケーションがゲーム コレクター向けであると仮定しましょう。ゲームコレクターが当社のアプリケーションに登録し、100 以上のゲームを所有している場合、なぜそんなに多くのゲームを所有しているのか説明してもらいたいと考えています。たとえば、ゲームの再販ショップを経営しているかもしれませんし、単にゲームを収集するのが趣味かもしれません。この要件を条件付きで追加するには、`Validator` インスタンスで `sometimes` メソッドを使用します。
+Web アプリケーションがゲーム コレクター向けであると仮定しましょう。ゲームコレクターが当社のアプリケーションに登録し、100 を超える数のゲームを所有している場合、なぜそんなに多くのゲームを所有しているのか説明してもらいたいと考えています。たとえば、ゲームの再販ショップを経営しているかもしれませんし、単にゲームを収集するのが趣味かもしれません。この要件を条件付きで追加するには、`Validator` インスタンスで `sometimes` メソッドを使用します。
 
 ```
 use Illuminate\Support\Fluent;
@@ -3086,7 +3086,7 @@ Validator::validate($input, [
 ```
 
 <!-- Given the example above, validation will fail and the user will be presented with the following error of _"Please describe photo #2."_ -->
-上記の例では、検証は失敗し、ユーザーには _「写真 #2 について説明してください。」_ というエラーが表示されます。
+上記の例では、検証は失敗し、ユーザーには _"Please describe photo #2."_ というエラーが表示されます。
 
 <!-- If necessary, you may reference more deeply nested indexes and positions via `second-index`, `second-position`, `third-index`, `third-position`, etc. -->
 必要に応じて、`second-index`、`second-position`、`third-index`、`third-position` などを介して、より深くネストされたインデックスと位置を参照できます。
@@ -3100,7 +3100,7 @@ Validator::validate($input, [
 ## Validating Files
 
 <!-- Laravel provides a variety of validation rules that may be used to validate uploaded files, such as `mimes`, `image`, `min`, and `max`. While you are free to specify these rules individually when validating files, Laravel also offers a fluent file validation rule builder that you may find convenient: -->
-Laravel は、`mimes`、`image`、`min`、`max` など、アップロードされたファイルの検証に使用できるさまざまな検証ルールを提供します。ファイルを検証するときにこれらのルールを個別に自由に指定できますが、Laravel では、便利だと思われる滑らかなファイル検証ルール ビルダも提供しています。
+Laravel は、`mimes`、`image`、`min`、`max` など、アップロードされたファイルの検証に使用できるさまざまな検証ルールを提供します。ファイルを検証するときにこれらのルールを個別に自由に指定できますが、Laravel では、便利だと思われる Fluent ファイル検証ルール ビルダも提供しています。
 
 ```
 use Illuminate\Support\Facades\Validator;
@@ -3224,7 +3224,7 @@ Password::min(8)->uncompromised()
 ```
 
 <!-- Internally, the `Password` rule object uses the [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) model to determine if a password has been leaked via the [haveibeenpwned.com](https://haveibeenpwned.com) service without sacrificing the user's privacy or security. -->
-内部的には、`Password` ルール オブジェクトは [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) モデルを使用して、ユーザーのプライバシーやセキュリティを犠牲にすることなく、パスワードが [haveibeenpwned.com](https://haveibeenpwned.com) サービス経由で漏洩したかどうかを判断します。
+内部的には、`Password` ルール オブジェクトは [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) モデルを使用して、ユーザーのプライバシーやセキュリティを犠牲にすることなく、[haveibeenpwned.com](https://haveibeenpwned.com) サービスを通じて、パスワードが漏洩したかどうかを判断します。
 
 <!-- By default, if a password appears at least once in a data leak, it will be considered compromised. You can customize this threshold using the first argument of the `uncompromised` method: -->
 デフォルトでは、パスワードがデータ漏洩の際に少なくとも 1 回出現すると、そのパスワードは侵害されたとみなされます。このしきい値は、`uncompromised` メソッドの最初の引数を使用してカスタマイズできます。
@@ -3307,7 +3307,7 @@ php artisan make:rule Uppercase
 ```
 
 <!-- Once the rule has been created, we are ready to define its behavior. A rule object contains a single method: `validate`. This method receives the attribute name, its value, and a callback that should be invoked on failure with the validation error message: -->
-ルールを作成したら、その動作を定義する準備が整います。ルール オブジェクトには、`validate` という 1 つのメソッドが含まれています。このメソッドは、属性名、その値、および検証エラー メッセージが表示されて失敗した場合に呼び出されるコールバックを受け取ります。
+ルールを作成したら、その動作を定義する準備が整います。ルール オブジェクトには、`validate` という 1 つのメソッドが含まれています。このメソッドは、属性名、その値、および検証に失敗した場合に検証エラー メッセージを渡して呼び出す必要があるコールバックを受け取ります。
 
 ```
 <?php
@@ -3442,7 +3442,7 @@ class Uppercase implements ValidationRule, ValidatorAwareRule
 ### Using Closures
 
 <!-- If you only need the functionality of a custom rule once throughout your application, you may use a closure instead of a rule object. The closure receives the attribute's name, the attribute's value, and a `$fail` callback that should be called if validation fails: -->
-アプリケーション全体でカスタム ルールの機能が 1 回だけ必要な場合は、ルール オブジェクトの代わりにクロージャを使用できます。クロージャは、属性の名前、属性の値、および検証が失敗した場合に呼び出される `$fail` コールバックを受け取ります。
+アプリケーション全体でカスタム ルールの機能が 1 回だけ必要な場合は、ルール オブジェクトの代わりにクロージャを使用できます。クロージャは、属性の名前、属性の値、および検証が失敗した場合に呼び出す必要がある `$fail` コールバックを受け取ります。
 
 ```
 use Illuminate\Support\Facades\Validator;
@@ -3486,5 +3486,5 @@ php artisan make:rule Uppercase --implicit
 ```
 
 > [!WARNING]
-> 「暗黙の」ルールは、属性が必須であることを_暗黙的に示すだけです。欠落している属性または空の属性を実際に無効にするかどうかは、ユーザー次第です。
+> 「暗黙の」ルールは、属性が必須であることを _暗黙的に示す_ だけです。欠落している属性または空の属性を実際に無効にするかどうかは、ユーザー次第です。
 

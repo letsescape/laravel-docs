@@ -49,7 +49,7 @@ Laravel のデータベース クエリビルダは、データベース クエ�
 Laravel クエリビルダは、PDO パラメーター バインディングを使用して、アプリケーションを SQL インジェクション攻撃から保護します。クエリ バインディングとしてクエリビルダに渡される文字列をクリーンアップまたはサニタイズする必要はありません。
 
 > [!WARNING]
-> PDO は列名のバインドをサポートしていません。したがって、「order by」列を含め、クエリで参照される列名をユーザー入力によって決定することを決して許可しないでください。
+> PDOはカラム名のバインドをサポートしていません。そのため、「order by」句のカラムを含め、クエリで参照するカラム名をユーザー入力によって決定できるようにしてはいけません。
 
 <a name="running-database-queries"></a>
 <!-- ## Running Database Queries -->
@@ -98,7 +98,7 @@ foreach ($users as $user) {
 ```
 
 > [!NOTE]
-> Laravel コレクションは、データのマッピングと削減のための非常に強力なさまざまな方法を提供します。 Laravel コレクションの詳細については、[collection documentation](/docs/12.x/collections) をチェックしてください。
+> Laravel のコレクションには、データのマッピングや縮約に使える非常に強力なメソッドが数多く用意されています。Laravel のコレクションについて詳しくは、[collection documentation](/docs/12.x/collections)を参照してください。
 
 <a name="retrieving-a-single-row-column-from-a-table"></a>
 <!-- #### Retrieving a Single Row / Column From a Table -->
@@ -221,14 +221,14 @@ DB::table('users')->where(function ($query) {
 ```
 
 > [!WARNING]
-> チャンク コールバック内のレコードを更新または削除する場合、主キーまたは外部キーに変更を加えると、チャンク クエリに影響を与える可能性があります。これにより、チャンク化された結果にレコードが含まれない可能性があります。
+> チャンクコールバック内でレコードを更新または削除する場合、主キーや外部キーを変更するとチャンククエリに影響する可能性があります。その結果、チャンク処理の結果に含まれないレコードが発生するおそれがあります。
 
 <a name="streaming-results-lazily"></a>
 <!-- ### Streaming Results Lazily -->
 ### Streaming Results Lazily
 
 <!-- The `lazy` method works similarly to [the chunk method](#chunking-results) in the sense that it executes the query in chunks. However, instead of passing each chunk into a callback, the `lazy()` method returns a [LazyCollection](/docs/12.x/collections#lazy-collections), which lets you interact with the results as a single stream: -->
-`lazy` メソッドは、クエリをチャンクで実行するという点で [the chunk method](#chunking-results) と同様に機能します。ただし、各チャンクをコールバックに渡す代わりに、`lazy()` メソッドは [LazyCollection](/docs/12.x/collections#lazy-collections) を返します。これにより、結果を単一のストリームとして操作できます。
+`lazy` メソッドは、クエリをチャンク単位で実行するという点で、[the chunk method](#chunking-results) と同様に動作します。ただし、各チャンクをコールバックに渡す代わりに、`lazy()` メソッドは [LazyCollection](/docs/12.x/collections#lazy-collections) を返します。これにより、結果を単一のストリームとして操作できます。
 
 ```php
 use Illuminate\Support\Facades\DB;
@@ -251,7 +251,7 @@ DB::table('users')->where('active', false)
 ```
 
 > [!WARNING]
-> レコードを反復処理しながらレコードを更新または削除する場合、主キーまたは外部キーへの変更がチャンク クエリに影響を与える可能性があります。これにより、レコードが結果に含まれない可能性があります。
+> レコードを反復処理しながら更新または削除する場合、主キーや外部キーを変更するとチャンククエリに影響する可能性があります。その結果、レコードが結果に含まれなくなる可能性があります。
 
 <a name="aggregates"></a>
 <!-- ### Aggregates -->
@@ -345,7 +345,7 @@ $users = DB::table('users')
 ```
 
 > [!WARNING]
-> 生のステートメントは文字列としてクエリに挿入されるため、SQL インジェクションの脆弱性が発生しないように細心の注意を払う必要があります。
+> Raw ステートメントは文字列としてクエリに挿入されるため、SQL インジェクションの脆弱性を生じさせないよう十分に注意してください。
 
 <a name="raw-methods"></a>
 <!-- ### Raw Methods -->
@@ -524,7 +524,7 @@ $users = DB::table('users')
 #### Lateral Joins
 
 > [!WARNING]
-> 横方向結合は現在、PostgreSQL、MySQL 8.0.14 以上、および SQL Server でサポートされています。
+> Lateral join は現在、PostgreSQL、MySQL >= 8.0.14、SQL Server でサポートされています。
 
 <!-- You may use the `joinLateral` and `leftJoinLateral` methods to perform a "lateral join" with a subquery. Each of these methods receives two arguments: the subquery and its table alias. The join condition(s) should be specified within the `where` clause of the given subquery. Lateral joins are evaluated for each row and can reference columns outside the subquery. -->
 `joinLateral` メソッドと `leftJoinLateral` メソッドを使用して、サブクエリとの「横結合」を実行できます。これらの各メソッドは、サブクエリとそのテーブル エイリアスの 2 つの引数を受け取ります。結合条件は、指定されたサブクエリの `where` 句内で指定する必要があります。横方向結合は行ごとに評価され、サブクエリの外部の列を参照できます。
@@ -632,10 +632,10 @@ $users = DB::table('users')->where([
 ```
 
 > [!WARNING]
-> PDO は列名のバインドをサポートしていません。したがって、「order by」列を含め、クエリで参照される列名をユーザー入力によって決定することを決して許可しないでください。
+> PDO はカラム名のバインドをサポートしていません。そのため、クエリで参照するカラム名（「order by」句のカラムを含む）をユーザー入力で決められるようにしてはいけません。
 
 > [!WARNING]
-> MySQL と MariaDB は、文字列と数値の比較において、文字列を整数に自動的に型castします。このプロセスでは、数値以外の文字列が `0` に変換されるため、予期しない結果が生じる可能性があります。たとえば、テーブルに `aaa` の値を持つ `secret` 列があり、`User::where('secret', 0)` を実行すると、その行が返されます。これを回避するには、クエリで使用する前に、すべての値が適切な型に型castされていることを確認してください。
+> MySQL と MariaDB は、文字列と数値を比較するときに文字列を自動的に整数へ型変換します。この処理では、数値以外の文字列が `0` に変換されるため、予期しない結果につながる可能性があります。たとえば、テーブルの `secret` カラムに `aaa` という値があり、`User::where('secret', 0)` を実行すると、その行が返されます。これを避けるには、クエリで使用する前に、すべての値を適切な型へ型変換してください。
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->
@@ -667,21 +667,21 @@ $users = DB::table('users')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例では、次の SQL が生成されます。
 
 ```sql
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ```
 
 > [!WARNING]
-> グローバル スコープが適用されるときの予期しない動作を避けるために、`orWhere` 呼び出しを常にグループ化する必要があります。
+> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
 
 <a name="where-not-clauses"></a>
 <!-- ### Where Not Clauses -->
 ### Where Not Clauses
 
 <!-- The `whereNot` and `orWhereNot` methods may be used to negate a given group of query constraints. For example, the following query excludes products that are on clearance or which have a price that is less than ten: -->
-`whereNot` メソッドと `orWhereNot` メソッドは、クエリ制約の特定のグループを無効にするために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
+`whereNot` メソッドと `orWhereNot` メソッドは、指定したクエリ条件のグループ全体を否定するために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
 
 ```php
 $products = DB::table('products')
@@ -697,7 +697,7 @@ $products = DB::table('products')
 ### Where Any / All / None Clauses
 
 <!-- Sometimes you may need to apply the same query constraints to multiple columns. For example, you may want to retrieve all records where any columns in a given list are `LIKE` a given value. You may accomplish this using the `whereAny` method: -->
-場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内の列が指定された値 `LIKE` であるすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
+場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内のいずれかの列が指定された値との `LIKE` 条件を満たすすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
 
 ```php
 $users = DB::table('users')
@@ -749,7 +749,7 @@ WHERE published = true AND (
 ```
 
 <!-- The `whereNone` method may be used to retrieve records where none of the given columns match a given constraint: -->
-`whereNone` メソッドは、指定された列が指定された制約に一致しないレコードを取得するために使用できます。
+`whereNone` メソッドは、指定された列のいずれも指定された制約に一致しないレコードを取得するために使用できます。
 
 ```php
 $albums = DB::table('albums')
@@ -899,7 +899,7 @@ $users = DB::table('users')
 ```
 
 > [!WARNING]
-> `whereLike` 大文字と小文字を区別する検索オプションは、現在 SQL Server ではサポートされていません。
+> SQL Server では、`whereLike` の大文字と小文字を区別する検索オプションは現在サポートされていません。
 
 <!-- **whereIn / whereNotIn / orWhereIn / orWhereNotIn** -->
 **whereIn / whereNotIn / orWhereIn / orWhereNotIn**
@@ -934,7 +934,7 @@ $comments = DB::table('comments')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例を実行すると、次の SQL が生成されます。
 
 ```sql
 select * from comments where user_id in (
@@ -1112,7 +1112,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- The `whereToday`, `whereBeforeToday`, and `whereAfterToday` methods may be used to determine if a column's value is today, before today, or after today, respectively: -->
-`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日以降であるかどうかを判断するために使用できます。
+`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日より後であるかどうかを判断するために使用できます。
 
 ```php
 $invoices = DB::table('invoices')
@@ -1129,7 +1129,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- Similarly, the `whereTodayOrBefore` and `whereTodayOrAfter` methods may be used to determine if a column's value is before today or after today, inclusive of today's date: -->
-同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値が今日より前であるか今日以降であるかを判断できます (今日の日付も含みます)。
+同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値がそれぞれ今日以前か、今日以降かを判断できます (どちらも今日を含みます)。
 
 ```php
 $invoices = DB::table('invoices')
@@ -1198,7 +1198,7 @@ select * from users where name = 'John' and (votes > 100 or title = 'Admin')
 ```
 
 > [!WARNING]
-> グローバル スコープが適用されるときの予期しない動作を避けるために、`orWhere` 呼び出しを常にグループ化する必要があります。
+> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
 
 <a name="advanced-where-clauses"></a>
 <!-- ## Advanced Where Clauses -->
@@ -1286,7 +1286,7 @@ $incomes = Income::where('amount', '<', function (Builder $query) {
 > フルテキストの where 句は現在、MariaDB、MySQL、PostgreSQL でサポートされています。
 
 <!-- The `whereFullText` and `orWhereFullText` methods may be used to add full text "where" clauses to a query for columns that have [full text indexes](/docs/12.x/migrations#available-index-types). These methods will be transformed into the appropriate SQL for the underlying database system by Laravel. For example, a `MATCH AGAINST` clause will be generated for applications utilizing MariaDB or MySQL: -->
-`whereFullText` メソッドと `orWhereFullText` メソッドは、[full text indexes](/docs/12.x/migrations#available-index-types) を持つ列のクエリにフルテキストの "where" 句を追加するために使用できます。これらのメソッドは、Laravel によって基礎となるデータベース システムに適した SQL に変換されます。たとえば、MariaDB または MySQL を利用するアプリケーションに対して `MATCH AGAINST` 句が生成されます。
+`whereFullText` メソッドと `orWhereFullText` メソッドを使用すると、[full text indexes](/docs/12.x/migrations#available-index-types) が設定されたカラムを対象とするクエリに、フルテキスト検索用の「where」句を追加できます。Laravel は、これらのメソッドを使用して、基盤となるデータベースシステムに適した SQL に変換します。たとえば、MariaDB または MySQL を使用するアプリケーションでは、`MATCH AGAINST` 句が生成されます。
 
 ```php
 $users = DB::table('users')
@@ -1312,7 +1312,7 @@ $documents = DB::table('documents')
 ```
 
 <!-- When a plain string is given as the vector argument, Laravel will automatically generate embeddings for it using the [Laravel AI SDK](/docs/12.x/ai-sdk#embeddings): -->
-プレーンな文字列がベクトル引数として指定されると、Laravel は [Laravel AI SDK](/docs/12.x/ai-sdk#embeddings) を使用してその文字列の埋め込みを自動的に生成します。
+ベクトル引数にプレーンな文字列を渡すと、Laravel は [Laravel AI SDK](/docs/12.x/ai-sdk#embeddings) を使用して、その文字列の埋め込みを自動的に生成します。
 
 ```php
 $documents = DB::table('documents')
@@ -1609,7 +1609,7 @@ $id = DB::table('users')->insertGetId(
 ```
 
 > [!WARNING]
-> PostgreSQL を使用する場合、`insertGetId` メソッドは、自動インクリメント列の名前が `id` であることを想定します。別の「シーケンス」から ID を取得したい場合は、列名を 2 番目のパラメーターとして `insertGetId` メソッドに渡すことができます。
+> PostgreSQLを使用する場合、`insertGetId` メソッドは自動インクリメントするカラムの名前が `id` であることを前提とします。別の「sequence」からIDを取得する場合は、`insertGetId` メソッドの第2引数としてカラム名を渡してください。
 
 <a name="upserts"></a>
 <!-- ### Upserts -->
@@ -1768,7 +1768,7 @@ DB::table('users')
 ```
 
 <!-- While not obligatory, it is recommended to wrap pessimistic locks within a [transaction](/docs/12.x/database#database-transactions). This ensures that the data retrieved remains unaltered in the database until the entire operation completes. In case of a failure, the transaction will roll back any changes and release the locks automatically: -->
-必須ではありませんが、[transaction](/docs/12.x/database#database-transactions) 内で悲観的ロックをラップすることをお勧めします。これにより、操作全体が完了するまで、取得されたデータがデータベース内で変更されないことが保証されます。失敗した場合、トランザクションは変更をロールバックし、ロックを自動的に解放します。
+必須ではありませんが、悲観的ロックは [transaction](/docs/12.x/database#database-transactions) 内で使用することをおすすめします。これにより、処理全体が完了するまで、取得したデータがデータベース内で変更されないことが保証されます。処理に失敗した場合、トランザクションが変更をロールバックし、ロックも自動的に解放します。
 
 ```php
 DB::transaction(function () {
@@ -1894,7 +1894,7 @@ DB::table('flights')
 `tap` メソッドは常にクエリビルダを返します。クエリを実行して別の値を返すオブジェクトを抽出したい場合は、代わりに `pipe` メソッドを使用できます。
 
 <!-- Consider the following query object that contains shared [pagination](/docs/12.x/pagination) logic used throughout an application. Unlike the `DestinationFilter`, which applies query conditions to the query, the `Paginate` object executes the query and returns a paginator instance: -->
-アプリケーション全体で使用される共有 [pagination](/docs/12.x/pagination) ロジックを含む次のクエリ オブジェクトについて考えてみましょう。クエリ条件をクエリに適用する `DestinationFilter` とは異なり、`Paginate` オブジェクトはクエリを実行し、ページネータ インスタンスを返します。
+アプリケーション全体で共有する [pagination](/docs/12.x/pagination) ロジックを含む、次のクエリオブジェクトを考えてみましょう。クエリに条件を適用する `DestinationFilter` とは異なり、`Paginate` オブジェクトはクエリを実行し、ページネータインスタンスを返します。
 
 ```php
 <?php

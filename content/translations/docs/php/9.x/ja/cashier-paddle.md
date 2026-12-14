@@ -98,7 +98,7 @@ PADDLE_SANDBOX=true
 ### Database Migrations
 
 <!-- The Cashier service provider registers its own database migration directory, so remember to migrate your database after installing the package. The Cashier migrations will create a new `customers` table. In addition, a new `subscriptions` table will be created to store all of your customer's subscriptions. Finally, a new `receipts` table will be created to store all of your application's receipt information: -->
-Cashier サービスプロバイダは独自のデータベース移行ディレクトリを登録するため、パッケージのインストール後にデータベースを移行することを忘れないでください。 Cashier の移行により、新しい `customers` テーブルが作成されます。さらに、顧客のすべてのサブスクリプションを保存するために、新しい `subscriptions` テーブルが作成されます。最後に、アプリケーションのすべての受信情報を保存するための新しい `receipts` テーブルが作成されます。
+Cashier サービスプロバイダは独自のデータベース移行ディレクトリを登録するため、パッケージのインストール後にデータベースを移行することを忘れないでください。 Cashier の移行により、新しい `customers` テーブルが作成されます。さらに、顧客のすべてのサブスクリプションを保存するために、新しい `subscriptions` テーブルが作成されます。最後に、アプリケーションのすべての領収書情報を保存するための新しい `receipts` テーブルが作成されます。
 
 ```shell
 php artisan migrate
@@ -789,7 +789,7 @@ if ($user->subscription('default')->ended()) {
 #### Past Due Status
 
 <!-- If a payment fails for a subscription, it will be marked as `past_due`. When your subscription is in this state it will not be active until the customer has updated their payment information. You may determine if a subscription is past due using the `pastDue` method on the subscription instance: -->
-サブスクリプションの支払いが失敗した場合、`past_due` としてマークされます。サブスクリプションがこの状態にある場合、顧客が支払い情報を更新するまでアクティブになりません。サブスクリプション インスタンスの `pastDue` メソッドを使用して、サブスクリプションの期限が過ぎているかどうかを確認できます。
+サブスクリプションの支払いが失敗した場合、`past_due` としてマークされます。サブスクリプションがこの状態にある場合、顧客が支払い情報を更新するまでアクティブになりません。サブスクリプション インスタンスの `pastDue` メソッドを使用して、サブスクリプションの支払いが延滞しているかどうかを確認できます。
 
 ```
 if ($user->subscription('default')->pastDue()) {
@@ -885,7 +885,7 @@ $updateUrl = $user->subscription('default')->updateUrl();
 ```
 
 <!-- Then, you may use the generated URL in combination with Cashier's provided `paddle-button` Blade component to allow the user to initiate the Paddle widget and update their payment information: -->
-次に、生成された URL を Cashier が提供する `paddle-button` Blade コンポーネントと組み合わせて使用​​すると、ユーザーがPaddle ウィジェットを開始して支払い情報を更新できるようになります。
+次に、生成された URL を Cashier が提供する `paddle-button` Blade コンポーネントと組み合わせて使用すると、ユーザーがPaddle ウィジェットを開始して支払い情報を更新できるようになります。
 
 ```html
 <x-paddle-button :url="$updateUrl" class="px-8 py-4">
@@ -1600,7 +1600,7 @@ Next payment: {{ $nextPayment->amount() }} due on {{ $nextPayment->date()->forma
 カードの有効期限が切れたり、カードの残高が不足したりするなど、さまざまな理由でサブスクリプションの支払いが失敗します。このような場合は、Paddle に支払い失敗の処理を任せることをお勧めします。具体的には、Paddle ダッシュボードで [setup Paddle's automatic billing emails](https://vendors.paddle.com/subscription-settings) を行うことができます。
 
 <!-- Alternatively, you can perform more precise customization by [listening](/docs/9.x/events) for the `subscription_payment_failed` Paddle event via the `WebhookReceived` event dispatched by Cashier. You should also ensure the "Subscription Payment Failed" option is enabled in the Webhook settings of your Paddle dashboard: -->
-あるいは、Cashier によってディスパッチされる `WebhookReceived` イベントを介して、`subscription_payment_failed` Paddle イベントの [listening](/docs/9.x/events) により、より正確なカスタマイズを実行することもできます。また、Paddle ダッシュボードの Webhook 設定で「サブスクリプションの支払いに失敗しました」オプションが有効になっていることを確認する必要があります。
+あるいは、Cashier によってディスパッチされる `WebhookReceived` イベントを介して、`subscription_payment_failed` Paddle イベントの [listening](/docs/9.x/events) により、より正確なカスタマイズを実行することもできます。また、Paddle ダッシュボードの Webhook 設定で「Subscription Payment Failed」オプションが有効になっていることを確認する必要があります。
 
 ```
 <?php

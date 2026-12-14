@@ -28,7 +28,7 @@
 [Laravel Breeze](https://github.com/laravel/breeze) は、ログイン、登録、パスワードのリセット、メール検証、パスワードの確認を含む、Laravel の [authentication features](/docs/10.x/authentication) のすべてを最小限にシンプルに実装したものです。さらに、Breeze には、ユーザーが自分の名前、電子メール アドレス、パスワードを更新できる簡単な「プロフィール」ページが含まれています。
 
 <!-- Laravel Breeze's default view layer is made up of simple [Blade templates](/docs/10.x/blade) styled with [Tailwind CSS](https://tailwindcss.com). Additionally, Breeze provides scaffolding options based on [Livewire](https://livewire.laravel.com) or [Inertia](https://inertiajs.com), with the choice of using Vue or React for the Inertia-based scaffolding. -->
-Laravel Breeze のデフォルトのビューレイヤーは、シンプルな [Blade templates](/docs/10.x/blade) で構成されており、[Tailwind CSS](https://tailwindcss.com) でスタイル設定されています。さらに、Breeze は、[Livewire](https://livewire.laravel.com) または [Inertia](https://inertiajs.com) に基づくスキャフォールディング オプションを提供し、Inertia ベースのスキャフォールディングで Vue または React を使用することを選択できます。
+Laravel Breezeのデフォルトのビューレイヤーは、シンプルな [Blade templates](/docs/10.x/blade) で構成されており、[Tailwind CSS](https://tailwindcss.com) でスタイル設定されています。さらに、Breeze は、[Livewire](https://livewire.laravel.com) または [Inertia](https://inertiajs.com) に基づくスキャフォールディング オプションを提供し、Inertiaベースのスキャフォールディングに Vue または React を使用することを選択できます。
 
 <!-- <img src="https://laravel.com/img/docs/breeze-register.png"/> -->
 <img src="https://laravel.com/img/docs/breeze-register.png"/>

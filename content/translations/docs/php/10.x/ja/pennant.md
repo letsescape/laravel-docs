@@ -358,7 +358,7 @@ class User extends Authenticatable
 ```
 
 <!-- Once the trait has been added to your model, you may easily check features by invoking the `features` method: -->
-特性をモデルに追加したら、`features` メソッドを呼び出して特徴を簡単にチェックできます。
+トレイトをモデルに追加したら、`features` メソッドを呼び出して機能を簡単にチェックできます。
 
 ```php
 if ($user->features()->active('new-api')) {
@@ -458,7 +458,7 @@ public function boot(): void
 ### In-Memory Cache
 
 <!-- When checking a feature, Pennant will create an in-memory cache of the result. If you are using the `database` driver, this means that re-checking the same feature flag within a single request will not trigger additional database queries. This also ensures that the feature has a consistent result for the duration of the request. -->
-特徴をチェックすると、Pennant は結果のメモリ内キャッシュを作成します。 `database` ドライバを使用している場合、これは、単一のリクエスト内で同じ機能フラグを再チェックしても、追加のデータベース クエリがトリガーされないことを意味します。これにより、リクエストの期間中、機能が一貫した結果を得ることが保証されます。
+機能をチェックすると、Pennant は結果のメモリ内キャッシュを作成します。 `database` ドライバを使用している場合、これは、単一のリクエスト内で同じ機能フラグを再チェックしても、追加のデータベース クエリがトリガーされないことを意味します。これにより、リクエストの期間中、機能が一貫した結果を得ることが保証されます。
 
 <!-- If you need to manually flush the in-memory cache, you may use the `flushCache` method offered by the `Feature` facade: -->
 メモリ内キャッシュを手動でフラッシュする必要がある場合は、`Feature` ファサードが提供する `flushCache` メソッドを使用できます。
@@ -569,7 +569,7 @@ Feature::for($user->team)->active('billing-v2');
 したがって、機能に渡すスコープが `null` である可能性があり、その機能の値リゾルバーを呼び出す必要がある場合は、機能の定義でそれを考慮する必要があります。 Artisan コマンド、キューに入れられたジョブ、または認証されていないルート内の機能をチェックすると、`null` スコープが発生する可能性があります。通常、これらのコンテキストには認証されたユーザーが存在しないため、デフォルトのスコープは `null` になります。
 
 <!-- If you do not always [explicitly specify your feature scope](#specifying-the-scope) then you should ensure the scope's type is "nullable" and handle the `null` scope value within your feature definition logic: -->
-常に [explicitly specify your feature scope](#specifying-the-scope) ではない場合は、スコープのタイプが「nullable」であることを確認し、機能定義ロジック内で `null` スコープ値を処理する必要があります。
+機能のスコープを常に明示的に指定するとは限らない場合は（[explicitly specify your feature scope](#specifying-the-scope)）、スコープのタイプが「nullable」であることを確認し、機能定義ロジック内で `null` スコープ値を処理する必要があります。
 
 ```php
 use App\Models\User;
@@ -765,7 +765,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- The `discover` method will register all of the feature classes in your application's `app/Features` directory. The `all` method will now include these classes in its results, regardless of whether they have been checked during the current request: -->
-`discover` メソッドは、アプリケーションの `app/Features` ディレクトリにすべてのフィーチャクラスを登録します。 `all` メソッドは、現在のリクエスト中にチェックされたかどうかに関係なく、これらのクラスを結果に含めるようになりました。
+`discover` メソッドは、アプリケーションの `app/Features` ディレクトリ内のすべてのフィーチャクラスを登録します。 `all` メソッドは、現在のリクエスト中にチェックされたかどうかに関係なく、これらのクラスを結果に含めるようになりました。
 
 ```php
 Feature::all();
@@ -783,7 +783,7 @@ Feature::all();
 ## Eager Loading
 
 <!-- Although Pennant keeps an in-memory cache of all resolved features for a single request, it is still possible to encounter performance issues. To alleviate this, Pennant offers the ability to eager load feature values. -->
-Pennant は 1 つのリクエストに対して解決されたすべての機能のメモリ内キャッシュを保持しますが、それでもパフォーマンスの問題が発生する可能性があります。これを軽減するために、Pennant は特徴値を一括ロードする機能を提供します。
+Pennant は 1 つのリクエストに対して解決されたすべての機能のメモリ内キャッシュを保持しますが、それでもパフォーマンスの問題が発生する可能性があります。これを軽減するために、Pennant は機能の値を一括ロードする機能を提供します。
 
 <!-- To illustrate this, imagine that we are checking if a feature is active within a loop: -->
 これを説明するために、ループ内で機能がアクティブかどうかをチェックしていると想像してください。
@@ -799,7 +799,7 @@ foreach ($users as $user) {
 ```
 
 <!-- Assuming we are using the database driver, this code will execute a database query for every user in the loop - executing potentially hundreds of queries. However, using Pennant's `load` method, we can remove this potential performance bottleneck by eager loading the feature values for a collection of users or scopes: -->
-データベース ドライバを使用していると仮定すると、このコードはループ内のすべてのユーザーに対してデータベース クエリを実行します。これにより、数百のクエリが実行される可能性があります。ただし、Pennant の `load` メソッドを使用すると、ユーザーまたはスコープのコレクションの特徴値を積極的にロードすることで、この潜在的なパフォーマンスのボトルネックを取り除くことができます。
+データベース ドライバを使用していると仮定すると、このコードはループ内のすべてのユーザーに対してデータベース クエリを実行します。これにより、数百のクエリが実行される可能性があります。ただし、Pennant の `load` メソッドを使用すると、ユーザーまたはスコープのコレクションの機能の値を事前に一括ロードすることで、この潜在的なパフォーマンスのボトルネックを取り除くことができます。
 
 ```php
 Feature::for($users)->load(['notifications-beta']);
@@ -812,7 +812,7 @@ foreach ($users as $user) {
 ```
 
 <!-- To load feature values only when they have not already been loaded, you may use the `loadMissing` method: -->
-特徴値がまだロードされていない場合にのみロードするには、`loadMissing` メソッドを使用できます。
+機能の値がまだロードされていない場合にのみロードするには、`loadMissing` メソッドを使用できます。
 
 ```php
 Feature::for($users)->loadMissing([
@@ -861,7 +861,7 @@ Feature::forget('purchase-button');
 ### Bulk Updates
 
 <!-- To update stored feature values in bulk, you may use the `activateForEveryone` and `deactivateForEveryone` methods. -->
-保存された特徴値を一括更新するには、`activateForEveryone` メソッドと `deactivateForEveryone` メソッドを使用できます。
+保存された機能の値を一括更新するには、`activateForEveryone` メソッドと `deactivateForEveryone` メソッドを使用できます。
 
 <!-- For example, imagine you are now confident in the `new-api` feature's stability and have landed on the best `'purchase-button'` color for your checkout flow - you can update the stored value for all users accordingly: -->
 たとえば、`new-api` 機能の安定性に自信があり、チェックアウト フローに最適な `'purchase-button'` カラーを見つけたと想像してください。それに応じて、すべてのユーザーの保存値を更新できます。
@@ -881,7 +881,7 @@ Feature::activateForEveryone('purchase-button', 'seafoam-green');
 Feature::deactivateForEveryone('new-api');
 ```
 
-> [!NOTE] これにより、Pennant のストレージ ドライバによって保存されている解決された特徴値のみが更新されます。アプリケーションの機能定義も更新する必要があります。
+> [!NOTE] これにより、Pennant のストレージ ドライバによって保存されている解決された機能の値のみが更新されます。アプリケーションの機能定義も更新する必要があります。
 
 <a name="purging-features"></a>
 <!-- ### Purging Features -->
@@ -918,7 +918,7 @@ php artisan pennant:purge new-api purchase-button
 ```
 
 <!-- It is also possible to purge all features _except_ those in a given feature list. For example, imagine you wanted to purge all features but keep the values for the "new-api" and "purchase-button" features in storage. To accomplish this, you can pass those feature names to the `--except` option: -->
-特定の機能リスト内の機能を除くすべての機能を削除することもできます。たとえば、すべての機能を削除し、「new-api」機能と「purchase-button」機能の値をストレージに保持したいとします。これを実現するには、これらの機能名を `--except` オプションに渡すことができます。
+特定の機能リスト内の機能を除くすべての機能を削除することもできます。たとえば、「new-api」機能と「purchase-button」機能の値をストレージに保持し、それ以外のすべての機能を削除したいとします。これを実現するには、これらの機能名を `--except` オプションに渡すことができます。
 
 ```sh
 php artisan pennant:purge --except=new-api --except=purchase-button

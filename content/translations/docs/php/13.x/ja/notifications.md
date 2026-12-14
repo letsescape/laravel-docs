@@ -208,7 +208,7 @@ $user->notify((new InvoicePaid($invoice))->delay($delay));
 ```
 
 <!-- You may pass an array to the `delay` method to specify the delay amount for specific channels: -->
-配列を `delay` メソッドに渡して、特定のチャネルの遅​​延量を指定できます。
+配列を `delay` メソッドに渡して、特定のチャネルの遅延量を指定できます。
 
 ```php
 $user->notify((new InvoicePaid($invoice))->delay([
@@ -1216,7 +1216,7 @@ foreach ($user->readNotifications as $notification) {
 ```
 
 > [!NOTE]
-> JavaScript クライアントから通知にアクセスするには、現在のユーザーなどの通知可能なエンティティの通知を返すアプリケーションの通知コントローラを定義する必要があります。その後、JavaScript クライアントからそのコントローラの URL に対して HTTP リクエストを行うことができます。
+> JavaScript クライアントから通知にアクセスするには、現在のユーザーなどの通知可能なエンティティ宛ての通知を返すアプリケーションの通知コントローラを定義する必要があります。その後、JavaScript クライアントからそのコントローラの URL に対して HTTP リクエストを行うことができます。
 
 <a name="marking-notifications-as-read"></a>
 <!-- ### Marking Notifications as Read -->
@@ -2178,7 +2178,7 @@ public function handle(NotificationSent $event): void
 ## Custom Channels
 
 <!-- Laravel ships with a handful of notification channels, but you may want to write your own drivers to deliver notifications via other channels. Laravel makes it simple. To get started, define a class that contains a `send` method. The method should receive two arguments: a `$notifiable` and a `$notification`. -->
-Laravel にはいくつかの通知チャネルが付属していますが、他のチャネル経由で通知を配信する独自​​のドライバを作成することもできます。 Laravel を使えば簡単になります。まず、`send` メソッドを含むクラスを定義します。このメソッドは、`$notifiable` と `$notification` の 2 つの引数を受け取る必要があります。
+Laravel にはいくつかの通知チャネルが付属していますが、他のチャネル経由で通知を配信する独自のドライバを作成することもできます。 Laravel を使えば簡単になります。まず、`send` メソッドを含むクラスを定義します。このメソッドは、`$notifiable` と `$notification` の 2 つの引数を受け取る必要があります。
 
 <!-- Within the `send` method, you may call methods on the notification to retrieve a message object understood by your channel and then send the notification to the `$notifiable` instance however you wish: -->
 `send` メソッド内で、通知のメソッドを呼び出して、チャネルによって理解されるメッセージ オブジェクトを取得し、通知を `$notifiable` インスタンスに送信することができます。

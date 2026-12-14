@@ -267,10 +267,10 @@ class ProcessPodcast implements ShouldQueue
 #### `handle` Method Dependency Injection
 
 <!-- The `handle` method is invoked when the job is processed by the queue. Note that we are able to type-hint dependencies on the `handle` method of the job. The Laravel [service container](/docs/8.x/container) automatically injects these dependencies. -->
-`handle` メソッドは、ジョブがキューによって処理されるときに呼び出されます。ジョブの `handle` メソッドに対する依存関係をタイプヒントできることに注意してください。 Laravel [service container](/docs/8.x/container) はこれらの依存関係を自動的に挿入します。
+ジョブがキューによって処理されると、`handle` メソッドが呼び出されます。ジョブの `handle` メソッドでは、依存関係をタイプヒントで指定できます。Laravel の [service container](/docs/8.x/container) が、これらの依存関係を自動的に注入します。
 
 <!-- If you would like to take total control over how the container injects dependencies into the `handle` method, you may use the container's `bindMethod` method. The `bindMethod` method accepts a callback which receives the job and the container. Within the callback, you are free to invoke the `handle` method however you wish. Typically, you should call this method from the `boot` method of your `App\Providers\AppServiceProvider` [service provider](/docs/8.x/providers): -->
-コンテナーが依存関係を `handle` メソッドに挿入する方法を完全に制御したい場合は、コンテナーの `bindMethod` メソッドを使用できます。 `bindMethod` メソッドは、ジョブとコンテナーを受け取るコールバックを受け入れます。コールバック内では、必要に応じて `handle` メソッドを自由に呼び出すことができます。通常、このメソッドは、`App\Providers\AppServiceProvider` [service provider](/docs/8.x/providers) の `boot` メソッドから呼び出す必要があります。
+コンテナが `handle` メソッドに依存関係を注入する方法を完全に制御したい場合は、コンテナの `bindMethod` メソッドを使用できます。`bindMethod` メソッドは、ジョブとコンテナを受け取るコールバックを指定します。コールバック内では、自由な方法で `handle` メソッドを呼び出せます。通常、このメソッドは `App\Providers\AppServiceProvider` の [service provider](/docs/8.x/providers) の `boot` メソッドから呼び出します。
 
 ```
 use App\Jobs\ProcessPodcast;
@@ -518,7 +518,7 @@ public function middleware()
 ### Rate Limiting
 
 <!-- Although we just demonstrated how to write your own rate limiting job middleware, Laravel actually includes a rate limiting middleware that you may utilize to rate limit jobs. Like [route rate limiters](/docs/8.x/routing#defining-rate-limiters), job rate limiters are defined using the `RateLimiter` facade's `for` method. -->
-独自のレート制限ジョブ ミドルウェアを作成する方法を説明しましたが、実際には、Laravel にはジョブのレート制限に利用できるレート制限ミドルウェアが含まれています。 [route rate limiters](/docs/8.x/routing#defining-rate-limiters) と同様に、ジョブ レート リミッターは、`RateLimiter` ファサードの `for` メソッドを使用して定義されます。
+先ほど独自のジョブのレート制限ミドルウェアを作成する方法を説明しましたが、Laravel にはジョブのレートを制限するために利用できるレート制限ミドルウェアが組み込まれています。[route rate limiters](/docs/8.x/routing#defining-rate-limiters)と同様に、ジョブのレートリミッタは `RateLimiter` ファサードの `for` メソッドを使用して定義します。
 
 <!-- For example, you may wish to allow users to backup their data once per hour while imposing no such limit on premium customers. To accomplish this, you may define a `RateLimiter` in the `boot` method of your `AppServiceProvider`: -->
 たとえば、プレミアム顧客にはそのような制限を課さず、ユーザーが 1 時間に 1 回データをバックアップできるようにしたい場合があります。これを実現するには、`AppServiceProvider` の `boot` メソッドで `RateLimiter` を定義できます。
@@ -1317,7 +1317,7 @@ public $failOnTimeout = true;
 ### Error Handling
 
 <!-- If an exception is thrown while the job is being processed, the job will automatically be released back onto the queue so it may be attempted again. The job will continue to be released until it has been attempted the maximum number of times allowed by your application. The maximum number of attempts is defined by the `--tries` switch used on the `queue:work` Artisan command. Alternatively, the maximum number of attempts may be defined on the job class itself. More information on running the queue worker [can be found below](#running-the-queue-worker). -->
-ジョブの処理中に例外がスローされた場合、ジョブは自動的にキューに解放され、再試行できるようになります。ジョブは、アプリケーションで許可されている最大回数試行されるまで解放され続けます。最大試行回数は、`queue:work` Artisan コマンドで使用される `--tries` スイッチによって定義されます。あるいは、最大試行回数をジョブ クラス自体に定義することもできます。キューワーカー [can be found below](#running-the-queue-worker) の実行に関する詳細情報。
+ジョブの処理中に例外がスローされた場合、ジョブは自動的にキューに解放され、再試行できるようになります。ジョブは、アプリケーションで許可されている最大回数試行されるまで解放され続けます。最大試行回数は、`queue:work` Artisan コマンドで使用される `--tries` スイッチによって定義されます。あるいは、最大試行回数をジョブ クラス自体に定義することもできます。キューワーカーの実行に関する詳細は、[can be found below](#running-the-queue-worker) を参照してください。
 
 <a name="manually-releasing-a-job"></a>
 <!-- #### Manually Releasing A Job -->
@@ -1396,7 +1396,7 @@ php artisan migrate
 ### Defining Batchable Jobs
 
 <!-- To define a batchable job, you should [create a queueable job](#creating-jobs) as normal; however, you should add the `Illuminate\Bus\Batchable` trait to the job class. This trait provides access to a `batch` method which may be used to retrieve the current batch that the job is executing within: -->
-バッチ可能ジョブを定義するには、通常どおり [create a queueable job](#creating-jobs) を実行する必要があります。ただし、ジョブ クラスに `Illuminate\Bus\Batchable` 特性を追加する必要があります。この特性は、ジョブが実行されている現在のバッチを取得するために使用できる `batch` メソッドへのアクセスを提供します。
+バッチ可能ジョブを定義するには、通常どおり [create a queueable job](#creating-jobs) を実行する必要があります。ただし、ジョブ クラスに `Illuminate\Bus\Batchable` トレイトを追加する必要があります。このトレイトは、ジョブが実行されている現在のバッチを取得するために使用できる `batch` メソッドへのアクセスを提供します。
 
 ```
 <?php
@@ -1709,14 +1709,14 @@ php artisan queue:retry-batch 32dbc76c-4f82-4749-b610-a639fe0099b5
 ### Pruning Batches
 
 <!-- Without pruning, the `job_batches` table can accumulate records very quickly. To mitigate this, you should [schedule](/docs/8.x/scheduling) the `queue:prune-batches` Artisan command to run daily: -->
-プルーニングを行わない場合、`job_batches` テーブルは非常に迅速にレコードを蓄積できます。これを軽減するには、[schedule](/docs/8.x/scheduling) `queue:prune-batches` Artisan コマンドを毎日実行する必要があります。
+削除処理を行わないと、`job_batches` テーブルには非常に速いペースでレコードが蓄積します。これを防ぐには、`queue:prune-batches` Artisan コマンドを毎日実行するよう [schedule](/docs/8.x/scheduling) してください。
 
 ```
 $schedule->command('queue:prune-batches')->daily();
 ```
 
 <!-- By default, all finished batches that are more than 24 hours old will be pruned. You may use the `hours` option when calling the command to determine how long to retain batch data. For example, the following command will delete all batches that finished over 48 hours ago: -->
-デフォルトでは、24 時間以上経過した完了したバッチはすべて削除されます。コマンドを呼び出すときに `hours` オプションを使用して、バッチ データを保持する期間を決定できます。たとえば、次のコマンドは 48 時間以上前に終了したすべてのバッチを削除します。
+デフォルトでは、完了から 24 時間を超えたバッチはすべて削除されます。コマンドを呼び出すときに `hours` オプションを使用して、バッチ データを保持する期間を決定できます。たとえば、次のコマンドは、完了から 48 時間を超えたすべてのバッチを削除します。
 
 ```
 $schedule->command('queue:prune-batches --hours=48')->daily();
@@ -1822,7 +1822,7 @@ php artisan queue:work --once
 ```
 
 <!-- The `--max-jobs` option may be used to instruct the worker to process the given number of jobs and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing a given number of jobs, releasing any memory they may have accumulated: -->
-`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-jobs` オプションを使用すると、指定された数のジョブを処理して終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、指定された数のジョブの処理後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```
 php artisan queue:work --max-jobs=1000
@@ -1844,7 +1844,7 @@ php artisan queue:work --stop-when-empty
 #### Processing Jobs For A Given Number Of Seconds
 
 <!-- The `--max-time` option may be used to instruct the worker to process jobs for the given number of seconds and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing jobs for a given amount of time, releasing any memory they may have accumulated: -->
-`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワー​​カーが蓄積したメモリが解放されます。
+`--max-time` オプションを使用すると、指定された秒数の間ジョブを処理してから終了するようにワーカーに指示できます。このオプションは、[Supervisor](#supervisor-configuration) と組み合わせると便利です。これにより、一定時間ジョブを処理した後にワーカーが自動的に再起動され、ワーカーが蓄積したメモリが解放されます。
 
 ```
 // Process jobs for one hour and then exit...
@@ -2229,7 +2229,7 @@ php artisan queue:prune-failed
 ```
 
 <!-- If you provide the `--hours` option to the command, only the failed job records that were inserted within the last N number of hours will be retained. For example, the following command will delete all of the failed job records that were inserted more than 48 hours ago: -->
-コマンドに `--hours` オプションを指定すると、過去 N 時間以内に挿入された失敗したジョブ レコードのみが保持されます。たとえば、次のコマンドは、48 時間以上前に挿入された、失敗したジョブ レコードをすべて削除します。
+コマンドに `--hours` オプションを指定すると、過去 N 時間以内に挿入された失敗したジョブ レコードのみが保持されます。たとえば、次のコマンドは、挿入から 48 時間を超えたすべての失敗したジョブ レコードを削除します。
 
 ```
 php artisan queue:prune-failed --hours=48
@@ -2352,7 +2352,7 @@ php artisan queue:clear redis --queue=emails
 キューにジョブが突然殺到すると、キューが過剰になり、ジョブが完了するまでの待ち時間が長くなる可能性があります。必要に応じて、Laravel はキューのジョブ数が指定されたしきい値を超えたときに警告を発することができます。
 
 <!-- To get started, you should schedule the `queue:monitor` command to [run every minute](/docs/8.x/scheduling). The command accepts the names of the queues you wish to monitor as well as your desired job count threshold: -->
-まず、`queue:monitor` コマンドを [run every minute](/docs/8.x/scheduling) にスケジュールする必要があります。このコマンドは、監視するキューの名前と、必要なジョブ数のしきい値を受け入れます。
+まず、`queue:monitor` コマンドを[run every minute](/docs/8.x/scheduling)するようスケジュールしてください。このコマンドでは、監視したいキューの名前と、設定したいジョブ数のしきい値を指定できます。
 
 ```bash
 php artisan queue:monitor redis:default,redis:deployments --max=100
@@ -2390,7 +2390,7 @@ public function boot()
 ## Job Events
 
 <!-- Using the `before` and `after` methods on the `Queue` [facade](/docs/8.x/facades), you may specify callbacks to be executed before or after a queued job is processed. These callbacks are a great opportunity to perform additional logging or increment statistics for a dashboard. Typically, you should call these methods from the `boot` method of a [service provider](/docs/8.x/providers). For example, we may use the `AppServiceProvider` that is included with Laravel: -->
-`Queue` [facade](/docs/8.x/facades) で `before` メソッドと `after` メソッドを使用すると、キューに入れられたジョブの処理前または後に実行されるコールバックを指定できます。これらのコールバックは、追加のログを実行したり、ダッシュボードの統計を増分したりする絶好の機会です。通常、これらのメソッドは、[service provider](/docs/8.x/providers) の `boot` メソッドから呼び出す必要があります。たとえば、Laravel に含まれる `AppServiceProvider` を使用できます。
+`Queue` [facade](/docs/8.x/facades) の `before` メソッドと `after` メソッドを使用すると、キューに入れたジョブの処理前または処理後に実行するコールバックを指定できます。これらのコールバックは、追加のログを記録したり、ダッシュボード用の統計情報を増分したりするのに適しています。通常、これらのメソッドは [service provider](/docs/8.x/providers) の `boot` メソッドから呼び出します。たとえば、Laravel に含まれている `AppServiceProvider` を使用できます。
 
 ```
 <?php
@@ -2437,7 +2437,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- Using the `looping` method on the `Queue` [facade](/docs/8.x/facades), you may specify callbacks that execute before the worker attempts to fetch a job from a queue. For example, you might register a closure to rollback any transactions that were left open by a previously failed job: -->
-`Queue` [facade](/docs/8.x/facades) で `looping` メソッドを使用すると、ワーカーがキューからジョブをフェッチしようとする前に実行するコールバックを指定できます。たとえば、以前に失敗したジョブによってオープンされたままになっているトランザクションをロールバックするクロージャを登録できます。
+`Queue` [facade](/docs/8.x/facades) の `looping` メソッドを使用すると、ワーカーがキューからジョブを取得しようとする前に実行するコールバックを指定できます。たとえば、以前失敗したジョブによって開いたままになっているトランザクションをロールバックするクロージャを登録できます。
 
 ```
 use Illuminate\Support\Facades\DB;

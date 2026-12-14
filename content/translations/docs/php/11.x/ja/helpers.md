@@ -371,7 +371,7 @@ Laravel には、さまざまなグローバル「ヘルパ」PHP 関数が含�
 <!-- #### `Arr::accessible()` -->
 #### `Arr::accessible()`
 <!-- The `Arr::accessible` method determines if the given value is array accessible: -->
-`Arr::accessible` メソッドは、指定された値が配列にアクセスできるかどうかを判断します。
+`Arr::accessible` メソッドは、指定された値に配列のようにアクセスできるかどうかを判断します。
 
 ```
 use Illuminate\Support\Arr;
@@ -534,7 +534,7 @@ $exists = Arr::exists($array, 'salary');
 <!-- #### `Arr::first()` -->
 #### `Arr::first()`
 <!-- The `Arr::first` method returns the first element of an array passing a given truth test: -->
-`Arr::first` メソッドは、指定された真理値テストに合格した配列の最初の要素を返します。
+`Arr::first` メソッドは、配列内で指定された条件を満たす最初の要素を返します。
 
 ```
 use Illuminate\Support\Arr;
@@ -549,7 +549,7 @@ $first = Arr::first($array, function (int $value, int $key) {
 ```
 
 <!-- A default value may also be passed as the third parameter to the method. This value will be returned if no value passes the truth test: -->
-デフォルト値を 3 番目のパラメータとしてメソッドに渡すこともできます。真実テストに合格する値がない場合、この値が返されます。
+デフォルト値を 3 番目のパラメータとしてメソッドに渡すこともできます。条件を満たす値がない場合、この値が返されます。
 
 ```
 use Illuminate\Support\Arr;
@@ -744,7 +744,7 @@ $keyed = Arr::keyBy($array, 'product_id');
 <!-- #### `Arr::last()` -->
 #### `Arr::last()`
 <!-- The `Arr::last` method returns the last element of an array passing a given truth test: -->
-`Arr::last` メソッドは、指定された真理値テストに合格した配列の最後の要素を返します。
+`Arr::last` メソッドは、配列内で指定された条件を満たす最後の要素を返します。
 
 ```
 use Illuminate\Support\Arr;
@@ -759,7 +759,7 @@ $last = Arr::last($array, function (int $value, int $key) {
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if no value passes the truth test: -->
-デフォルト値は、メソッドの 3 番目の引数として渡すことができます。真実テストに合格する値がない場合、この値が返されます。
+デフォルト値は、メソッドの 3 番目の引数として渡すことができます。条件を満たす値がない場合、この値が返されます。
 
 ```
 use Illuminate\Support\Arr;
@@ -1085,7 +1085,7 @@ $sorted = Arr::sort($array);
 ```
 
 <!-- You may also sort the array by the results of a given closure: -->
-特定のクロージャの結果によって配列を並べ替えることもできます。
+指定したクロージャの結果で配列を並べ替えることもできます。
 
 ```
 use Illuminate\Support\Arr;
@@ -1126,7 +1126,7 @@ $sorted = Arr::sortDesc($array);
 ```
 
 <!-- You may also sort the array by the results of a given closure: -->
-特定のクロージャの結果によって配列を並べ替えることもできます。
+指定したクロージャの実行結果を基準に配列をソートすることもできます。
 
 ```
 use Illuminate\Support\Arr;
@@ -1252,7 +1252,7 @@ $classes = Arr::toCssStyles($array);
 ```
 
 <!-- This method powers Laravel's functionality allowing [merging classes with a Blade component's attribute bag](/docs/11.x/blade#conditionally-merge-classes) as well as the `@class` [Blade directive](/docs/11.x/blade#conditional-classes). -->
-このメソッドは、Laravel の機能を強化し、[merging classes with a Blade component's attribute bag](/docs/11.x/blade#conditionally-merge-classes) および `@class` [Blade directive](/docs/11.x/blade#conditional-classes) を許可します。
+このメソッドは、[merging classes with a Blade component's attribute bag](/docs/11.x/blade#conditionally-merge-classes) と `@class` [Blade directive](/docs/11.x/blade#conditional-classes) を実現する Laravel の機能を支えています。
 
 <a name="method-array-undot"></a>
 <!-- #### `Arr::undot()` -->
@@ -1353,7 +1353,7 @@ data_fill($data, 'products.desk.discount', 10);
 ```
 
 <!-- This function also accepts asterisks as wildcards and will fill the target accordingly: -->
-この関数はワイルドカードとしてアスタリスクも受け入れ、それに応じてターゲットを入力します。
+この関数はワイルドカードとしてアスタリスクも受け入れ、それに応じて対象の欠損値を埋めます。
 
 ```
 $data = [
@@ -1798,7 +1798,7 @@ $number = Number::spell(88, locale: 'fr');
 ```
 
 <!-- The `after` argument allows you to specify a value after which all numbers should be spelled out: -->
-`after` 引数を使用すると、それより後のすべての数値をスペルアウトする基準値を指定できます。
+`after` 引数を使用すると、その値より大きい数値をすべて単語で表記するための境界値を指定できます。
 
 ```
 $number = Number::spell(10, after: 10);
@@ -1811,7 +1811,7 @@ $number = Number::spell(11, after: 10);
 ```
 
 <!-- The `until` argument allows you to specify a value before which all numbers should be spelled out: -->
-`until` 引数を使用すると、すべての数値の前にスペルアウトする必要がある値を指定できます。
+`until` 引数を使用すると、その値より小さい数値をすべて単語で表記するための境界値を指定できます。
 
 ```
 $number = Number::spell(5, until: 10);
@@ -2064,7 +2064,7 @@ $url = asset('img/photo.jpg'); // http://example.com/assets/img/photo.jpg
 <!-- #### `route()` -->
 #### `route()`
 <!-- The `route` function generates a URL for a given [named route](/docs/11.x/routing#named-routes): -->
-`route` 関数は、指定された [named route](/docs/11.x/routing#named-routes) の URL を生成します。
+`route` 関数は、指定した [named route](/docs/11.x/routing#named-routes) の URL を生成します。
 
 ```
 $url = route('route.name');
@@ -2110,7 +2110,7 @@ $url = secure_url('user/profile', [1]);
 <!-- #### `to_route()` -->
 #### `to_route()`
 <!-- The `to_route` function generates a [redirect HTTP response](/docs/11.x/responses#redirects) for a given [named route](/docs/11.x/routing#named-routes): -->
-`to_route` 関数は、指定された [redirect HTTP response](/docs/11.x/responses#redirects) への [named route](/docs/11.x/routing#named-routes) を生成します。
+`to_route` 関数は、指定された [named route](/docs/11.x/routing#named-routes) に対する [redirect HTTP response](/docs/11.x/responses#redirects) を生成します。
 
 ```
 return to_route('users.show', ['user' => 1]);
@@ -2154,7 +2154,7 @@ $previous = url()->previous();
 <!-- #### `abort()` -->
 #### `abort()`
 <!-- The `abort` function throws [an HTTP exception](/docs/11.x/errors#http-exceptions) which will be rendered by the [exception handler](/docs/11.x/errors#handling-exceptions): -->
-`abort` 関数は、[an HTTP exception](/docs/11.x/errors#http-exceptions) をスローし、これは [exception handler](/docs/11.x/errors#handling-exceptions) によってレンダリングされます。
+`abort` 関数は [an HTTP exception](/docs/11.x/errors#http-exceptions) をスローします。この例外は [exception handler](/docs/11.x/errors#handling-exceptions) によってレンダリングされます。
 
 ```
 abort(403);
@@ -2178,7 +2178,7 @@ abort_if(! Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` メソッドと同様に、関数の 3 番目の引数として例外の応答テキストを指定し、4 番目の引数としてカスタム応答ヘッダーの配列を指定することもできます。
+`abort` メソッドと同様に、例外のレスポンステキストを関数の第3引数として、カスタムレスポンスヘッダの配列を第4引数として指定することもできます。
 
 <a name="method-abort-unless"></a>
 <!-- #### `abort_unless()` -->
@@ -2191,13 +2191,13 @@ abort_unless(Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` メソッドと同様に、関数の 3 番目の引数として例外の応答テキストを指定し、4 番目の引数としてカスタム応答ヘッダーの配列を指定することもできます。
+`abort` メソッドと同様に、この関数の第3引数として例外のレスポンステキストを、第4引数としてカスタムレスポンスヘッダーの配列を渡すこともできます。
 
 <a name="method-app"></a>
 <!-- #### `app()` -->
 #### `app()`
 <!-- The `app` function returns the [service container](/docs/11.x/container) instance: -->
-`app` 関数は、[service container](/docs/11.x/container) インスタンスを返します。
+`app` 関数は [service container](/docs/11.x/container) のインスタンスを返します。
 
 ```
 $container = app();
@@ -2214,7 +2214,7 @@ $api = app('HelpSpot\API');
 <!-- #### `auth()` -->
 #### `auth()`
 <!-- The `auth` function returns an [authenticator](/docs/11.x/authentication) instance. You may use it as an alternative to the `Auth` facade: -->
-`auth` 関数は、[authenticator](/docs/11.x/authentication) インスタンスを返します。 `Auth` ファサードの代替として使用できます。
+`auth` 関数は [authenticator](/docs/11.x/authentication) インスタンスを返します。`Auth` ファサードの代わりに使用できます。
 
 ```
 $user = auth()->user();
@@ -2231,7 +2231,7 @@ $user = auth('admin')->user();
 <!-- #### `back()` -->
 #### `back()`
 <!-- The `back` function generates a [redirect HTTP response](/docs/11.x/responses#redirects) to the user's previous location: -->
-`back` 関数は、ユーザーの以前の場所に [redirect HTTP response](/docs/11.x/responses#redirects) を生成します。
+`back` 関数は、ユーザーが直前にいた場所への [redirect HTTP response](/docs/11.x/responses#redirects) を生成します。
 
 ```
 return back($status = 302, $headers = [], $fallback = '/');
@@ -2243,7 +2243,7 @@ return back();
 <!-- #### `bcrypt()` -->
 #### `bcrypt()`
 <!-- The `bcrypt` function [hashes](/docs/11.x/hashing) the given value using Bcrypt. You may use this function as an alternative to the `Hash` facade: -->
-`bcrypt` 関数は、Bcrypt を使用して指定された値を[hashes](/docs/11.x/hashing)します。この関数は、`Hash` ファサードの代わりに使用できます。
+`bcrypt` 関数は、[hashes](/docs/11.x/hashing) 機能を使って指定した値を Bcrypt でハッシュ化します。`Hash` ファサードの代わりにこの関数を使用することもできます。
 
 ```
 $password = bcrypt('my-secret-password');
@@ -2277,7 +2277,7 @@ blank(false);
 <!-- #### `broadcast()` -->
 #### `broadcast()`
 <!-- The `broadcast` function [broadcasts](/docs/11.x/broadcasting) the given [event](/docs/11.x/events) to its listeners: -->
-`broadcast` 関数 [broadcasts](/docs/11.x/broadcasting) は、指定された [event](/docs/11.x/events) をリスナに渡します。
+`broadcast` 関数は、[broadcasts](/docs/11.x/broadcasting) 機能を使って指定した [event](/docs/11.x/events) をリスナへブロードキャストします。
 
 ```
 broadcast(new UserRegistered($user));
@@ -2289,7 +2289,7 @@ broadcast(new UserRegistered($user))->toOthers();
 <!-- #### `cache()` -->
 #### `cache()`
 <!-- The `cache` function may be used to get values from the [cache](/docs/11.x/cache). If the given key does not exist in the cache, an optional default value will be returned: -->
-`cache` 関数を使用して、[cache](/docs/11.x/cache) から値を取得できます。指定されたキーがキャッシュに存在しない場合は、オプションのデフォルト値が返されます。
+`cache` 関数を使用すると、[cache](/docs/11.x/cache) から値を取得できます。指定したキーがキャッシュに存在しない場合は、オプションのデフォルト値が返されます。
 
 ```
 $value = cache('key');
@@ -2310,7 +2310,7 @@ cache(['key' => 'value'], now()->addSeconds(10));
 <!-- #### `class_uses_recursive()` -->
 #### `class_uses_recursive()`
 <!-- The `class_uses_recursive` function returns all traits used by a class, including traits used by all of its parent classes: -->
-`class_uses_recursive` 関数は、そのすべての親クラスで使用される特性を含む、クラスで使用されるすべての特性を返します。
+`class_uses_recursive` 関数は、そのすべての親クラスで使用されるトレイトを含む、クラスで使用されるすべてのトレイトを返します。
 
 ```
 $traits = class_uses_recursive(App\Models\User::class);
@@ -2370,7 +2370,7 @@ context(['trace_id' => Str::uuid()->toString()]);
 <!-- #### `cookie()` -->
 #### `cookie()`
 <!-- The `cookie` function creates a new [cookie](/docs/11.x/requests#cookies) instance: -->
-`cookie` 関数は、新しい [cookie](/docs/11.x/requests#cookies) インスタンスを作成します。
+`cookie` 関数は新しい [cookie](/docs/11.x/requests#cookies) インスタンスを作成します。
 
 ```
 $cookie = cookie('name', 'value', $minutes);
@@ -2380,7 +2380,7 @@ $cookie = cookie('name', 'value', $minutes);
 <!-- #### `csrf_field()` -->
 #### `csrf_field()`
 <!-- The `csrf_field` function generates an HTML `hidden` input field containing the value of the CSRF token. For example, using [Blade syntax](/docs/11.x/blade): -->
-`csrf_field` 関数は、CSRF トークンの値を含む HTML `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/11.x/blade) を使用すると、次のようになります。
+`csrf_field` 関数は、CSRF トークンの値を含む HTML の `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/11.x/blade) を使用します。
 
 ```
 {{ csrf_field() }}
@@ -2400,7 +2400,7 @@ $token = csrf_token();
 <!-- #### `decrypt()` -->
 #### `decrypt()`
 <!-- The `decrypt` function [decrypts](/docs/11.x/encryption) the given value. You may use this function as an alternative to the `Crypt` facade: -->
-`decrypt` 関数は、指定された値を[decrypts](/docs/11.x/encryption)します。この関数は、`Crypt` ファサードの代わりに使用できます。
+`decrypt` 関数は、[decrypts](/docs/11.x/encryption) 機能を使って指定した値を復号化します。`Crypt` ファサードの代わりにこの関数を使用できます。
 
 ```
 $password = decrypt($value);
@@ -2425,7 +2425,7 @@ dd($value1, $value2, $value3, ...);
 <!-- #### `dispatch()` -->
 #### `dispatch()`
 <!-- The `dispatch` function pushes the given [job](/docs/11.x/queues#creating-jobs) onto the Laravel [job queue](/docs/11.x/queues): -->
-`dispatch` 関数は、指定された [job](/docs/11.x/queues#creating-jobs) を Laravel [job queue](/docs/11.x/queues) にプッシュします。
+`dispatch` 関数は、指定した [job](/docs/11.x/queues#creating-jobs) を Laravel の [job queue](/docs/11.x/queues) に追加します。
 
 ```
 dispatch(new App\Jobs\SendEmails);
@@ -2460,7 +2460,7 @@ dump($value1, $value2, $value3, ...);
 <!-- #### `encrypt()` -->
 #### `encrypt()`
 <!-- The `encrypt` function [encrypts](/docs/11.x/encryption) the given value. You may use this function as an alternative to the `Crypt` facade: -->
-`encrypt` 関数は、指定された値を[encrypts](/docs/11.x/encryption)します。この関数は、`Crypt` ファサードの代わりに使用できます。
+`encrypt` 関数は、[encrypts](/docs/11.x/encryption) 機能を使って指定した値を暗号化します。`Crypt` ファサードの代わりにこの関数を使用できます。
 
 ```
 $secret = encrypt('my-secret-value');
@@ -2485,7 +2485,7 @@ $env = env('APP_ENV', 'production');
 <!-- #### `event()` -->
 #### `event()`
 <!-- The `event` function dispatches the given [event](/docs/11.x/events) to its listeners: -->
-`event` 関数は、指定された [event](/docs/11.x/events) をリスナにディスパッチします。
+`event` 関数は、指定した [event](/docs/11.x/events) をリスナへディスパッチします。
 
 ```
 event(new UserRegistered($user));
@@ -2544,14 +2544,14 @@ filled(collect());
 <!-- #### `info()` -->
 #### `info()`
 <!-- The `info` function will write information to your application's [log](/docs/11.x/logging): -->
-`info` 関数は、アプリケーションの [log](/docs/11.x/logging) に情報を書き込みます。
+`info` 関数はアプリケーションの [log](/docs/11.x/logging) に情報を書き込みます。
 
 ```
 info('Some helpful information!');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-コンテキスト データの配列を関数に渡すこともできます。
+コンテキストデータの配列を関数に渡すこともできます。
 
 ```
 info('User login attempt failed.', ['id' => $user->id]);
@@ -2577,21 +2577,21 @@ $obj->languages; // ['PHP', 'Ruby']
 <!-- #### `logger()` -->
 #### `logger()`
 <!-- The `logger` function can be used to write a `debug` level message to the [log](/docs/11.x/logging): -->
-`logger` 関数を使用して、`debug` レベルのメッセージを [log](/docs/11.x/logging) に書き込むことができます。
+`logger` 関数を使用すると、[log](/docs/11.x/logging) に `debug` レベルのメッセージを書き込めます。
 
 ```
 logger('Debug message');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-コンテキスト データの配列を関数に渡すこともできます。
+関数には、コンテキストデータの配列も渡せます。
 
 ```
 logger('User has logged in.', ['id' => $user->id]);
 ```
 
 <!-- A [logger](/docs/11.x/logging) instance will be returned if no value is passed to the function: -->
-関数に値が渡されない場合、[logger](/docs/11.x/logging) インスタンスが返されます。
+関数に値を渡さない場合は、[logger](/docs/11.x/logging) インスタンスが返されます。
 
 ```
 logger()->error('You are not allowed here.');
@@ -2601,7 +2601,7 @@ logger()->error('You are not allowed here.');
 <!-- #### `method_field()` -->
 #### `method_field()`
 <!-- The `method_field` function generates an HTML `hidden` input field containing the spoofed value of the form's HTTP verb. For example, using [Blade syntax](/docs/11.x/blade): -->
-`method_field` 関数は、フォームの HTTP 動詞の偽値を含む HTML `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/11.x/blade) を使用すると、次のようになります。
+`method_field` 関数は、フォームの HTTP 動詞を偽装した値を含む HTML の `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/11.x/blade) を使用します。
 
 ```
 <form method="POST">
@@ -2623,7 +2623,7 @@ $now = now();
 <!-- #### `old()` -->
 #### `old()`
 <!-- The `old` function [retrieves](/docs/11.x/requests#retrieving-input) an [old input](/docs/11.x/requests#old-input) value flashed into the session: -->
-`old` 関数は、セッションにフラッシュされた[retrieves](/docs/11.x/requests#retrieving-input)値を[old input](/docs/11.x/requests#old-input)します。
+`old` 関数は、[retrieves](/docs/11.x/requests#retrieving-input) 機能を使ってセッションにフラッシュされた [old input](/docs/11.x/requests#old-input) の値を取得します。
 
 ```
 $value = old('value');
@@ -2710,7 +2710,7 @@ return optional(User::find($id), function (User $user) {
 <!-- #### `policy()` -->
 #### `policy()`
 <!-- The `policy` method retrieves a [policy](/docs/11.x/authorization#creating-policies) instance for a given class: -->
-`policy` メソッドは、指定されたクラスの [policy](/docs/11.x/authorization#creating-policies) インスタンスを取得します。
+`policy` メソッドは、指定したクラスの [policy](/docs/11.x/authorization#creating-policies) インスタンスを取得します。
 
 ```
 $policy = policy(App\Models\User::class);
@@ -2720,7 +2720,7 @@ $policy = policy(App\Models\User::class);
 <!-- #### `redirect()` -->
 #### `redirect()`
 <!-- The `redirect` function returns a [redirect HTTP response](/docs/11.x/responses#redirects), or returns the redirector instance if called with no arguments: -->
-`redirect` 関数は [redirect HTTP response](/docs/11.x/responses#redirects) を返すか、引数なしで呼び出された場合はリダイレクター インスタンスを返します。
+`redirect` 関数は、[redirect HTTP response](/docs/11.x/responses#redirects) を返します。引数なしで呼び出した場合は、redirector インスタンスを返します。
 
 ```
 return redirect($to = null, $status = 302, $headers = [], $https = null);
@@ -2775,7 +2775,7 @@ report_unless($reportingDisabled, 'Something went wrong.');
 <!-- #### `request()` -->
 #### `request()`
 <!-- The `request` function returns the current [request](/docs/11.x/requests) instance or obtains an input field's value from the current request: -->
-`request` 関数は、現在の [request](/docs/11.x/requests) インスタンスを返すか、現在のリクエストから入力フィールドの値を取得します。
+`request` 関数は現在の [request](/docs/11.x/requests) インスタンスを返すか、現在のリクエストから入力フィールドの値を取得します。
 
 ```
 $request = request();
@@ -2787,7 +2787,7 @@ $value = request('key', $default);
 <!-- #### `rescue()` -->
 #### `rescue()`
 <!-- The `rescue` function executes the given closure and catches any exceptions that occur during its execution. All exceptions that are caught will be sent to your [exception handler](/docs/11.x/errors#handling-exceptions); however, the request will continue processing: -->
-`rescue` 関数は、指定されたクロージャを実行し、その実行中に発生する例外をキャッチします。キャッチされた例外はすべて [exception handler](/docs/11.x/errors#handling-exceptions) に送信されます。ただし、リクエストは処理を続行します。
+`rescue` 関数は指定したクロージャを実行し、その実行中に発生した例外を捕捉します。捕捉したすべての例外は [exception handler](/docs/11.x/errors#handling-exceptions) に送られますが、リクエストの処理は継続されます。
 
 ```
 return rescue(function () {
@@ -2825,7 +2825,7 @@ return rescue(function () {
 <!-- #### `resolve()` -->
 #### `resolve()`
 <!-- The `resolve` function resolves a given class or interface name to an instance using the [service container](/docs/11.x/container): -->
-`resolve` 関数は、[service container](/docs/11.x/container) を使用して、指定されたクラスまたはインターフェイス名をインスタンスに解決します。
+`resolve` 関数は、指定されたクラス名またはインターフェイス名を [service container](/docs/11.x/container) を使ってインスタンスに解決します。
 
 ```
 $api = resolve('HelpSpot\API');
@@ -2835,7 +2835,7 @@ $api = resolve('HelpSpot\API');
 <!-- #### `response()` -->
 #### `response()`
 <!-- The `response` function creates a [response](/docs/11.x/responses) instance or obtains an instance of the response factory: -->
-`response` 関数は、[response](/docs/11.x/responses) インスタンスを作成するか、応答ファクトリーのインスタンスを取得します。
+`response` 関数は [response](/docs/11.x/responses) インスタンスを作成するか、レスポンスファクトリのインスタンスを取得します。
 
 ```
 return response('Hello World', 200, $headers);
@@ -2856,7 +2856,7 @@ return retry(5, function () {
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep between attempts, you may pass a closure as the third argument to the `retry` function: -->
-試行間のスリープ時間を手動で計算したい場合は、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
+試行間の待機時間（ミリ秒）を自分で計算するには、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
 
 ```
 use Exception;
@@ -2894,7 +2894,7 @@ return retry(5, function () {
 <!-- #### `session()` -->
 #### `session()`
 <!-- The `session` function may be used to get or set [session](/docs/11.x/session) values: -->
-`session` 関数は、[session](/docs/11.x/session) 値を取得または設定するために使用できます。
+`session` 関数を使用して、[session](/docs/11.x/session) の値を取得または設定できます。
 
 ```
 $value = session('key');
@@ -2941,7 +2941,7 @@ $user = tap($user)->update([
 ```
 
 <!-- To add a `tap` method to a class, you may add the `Illuminate\Support\Traits\Tappable` trait to the class. The `tap` method of this trait accepts a Closure as its only argument. The object instance itself will be passed to the Closure and then be returned by the `tap` method: -->
-`tap` メソッドをクラスに追加するには、`Illuminate\Support\Traits\Tappable` 特性をクラスに追加します。このトレイトの `tap` メソッドは、唯一の引数として Closure を受け入れます。オブジェクト インスタンス自体はクロージャに渡され、`tap` メソッドによって返されます。
+`tap` メソッドをクラスに追加するには、`Illuminate\Support\Traits\Tappable` トレイトをクラスに追加します。このトレイトの `tap` メソッドは、唯一の引数として Closure を受け入れます。オブジェクト インスタンス自体はクロージャに渡され、`tap` メソッドによって返されます。
 
 ```
 return $user->tap(function (User $user) {
@@ -2995,7 +2995,7 @@ $today = today();
 <!-- #### `trait_uses_recursive()` -->
 #### `trait_uses_recursive()`
 <!-- The `trait_uses_recursive` function returns all traits used by a trait: -->
-`trait_uses_recursive` 関数は、特性によって使用されるすべての特性を返します。
+`trait_uses_recursive` 関数は、トレイトによって使用されるすべてのトレイトを返します。
 
 ```
 $traits = trait_uses_recursive(\Illuminate\Notifications\Notifiable::class);
@@ -3030,7 +3030,7 @@ $result = transform(null, $callback, 'The value is blank');
 <!-- #### `validator()` -->
 #### `validator()`
 <!-- The `validator` function creates a new [validator](/docs/11.x/validation) instance with the given arguments. You may use it as an alternative to the `Validator` facade: -->
-`validator` 関数は、指定された引数を使用して新しい [validator](/docs/11.x/validation) インスタンスを作成します。 `Validator` ファサードの代替として使用できます。
+`validator` 関数は、指定した引数を使って新しい [validator](/docs/11.x/validation) インスタンスを作成します。`Validator` ファサードの代わりに使用できます。
 
 ```
 $validator = validator($data, $rules, $messages);
@@ -3069,7 +3069,7 @@ $result = value(function (string $name) {
 <!-- #### `view()` -->
 #### `view()`
 <!-- The `view` function retrieves a [view](/docs/11.x/views) instance: -->
-`view` 関数は、[view](/docs/11.x/views) インスタンスを取得します。
+`view` 関数は [view](/docs/11.x/views) インスタンスを取得します。
 
 ```
 return view('auth.login');
@@ -3193,10 +3193,10 @@ Carbon とその機能の詳細については、[official Carbon documentation]
 > 遅延機能は現在ベータ版であり、コミュニティからのフィードバックを収集しています。
 
 <!-- While Laravel's [queued jobs](/docs/11.x/queues) allow you to queue tasks for background processing, sometimes you may have simple tasks you would like to defer without configuring or maintaining a long-running queue worker. -->
-Laravel の [queued jobs](/docs/11.x/queues) を使用すると、バックグラウンド処理のためにタスクをキューに入れることができますが、長時間実行されるキューワーカーを構成または維持せずに、単純なタスクを延期したい場合があります。
+Laravel の [queued jobs](/docs/11.x/queues) を使えばタスクをバックグラウンドで処理するためにキューへ追加できますが、長時間稼働するキューワーカーの設定や管理をせずに、単純なタスクを遅延させたい場合もあります。
 
 <!-- Deferred functions allow you to defer the execution of a closure until after the HTTP response has been sent to the user, keeping your application feeling fast and responsive. To defer the execution of a closure, simply pass the closure to the `Illuminate\Support\defer` function: -->
-遅延関数を使用すると、HTTP 応答がユーザーに送信されるまでクロージャの実行を延期でき、アプリケーションの高速性と応答性を維持できます。クロージャの実行を延期するには、単にクロージャを `Illuminate\Support\defer` 関数に渡します。
+遅延関数を使用すると、クロージャの実行を HTTP 応答がユーザーに送信された後まで延期でき、アプリケーションの高速性と応答性を維持できます。クロージャの実行を延期するには、単にクロージャを `Illuminate\Support\defer` 関数に渡します。
 
 ```php
 use App\Services\Metrics;
@@ -3303,7 +3303,7 @@ abstract class TestCase extends BaseTestCase
 ### Lottery
 
 <!-- Laravel's lottery class may be used to execute callbacks based on a set of given odds. This can be particularly useful when you only want to execute code for a percentage of your incoming requests: -->
-Laravel の宝くじクラスは、指定されたオッズのセットに基づいてコールバックを実行するために使用できます。これは、受信リクエストの一部のコードのみを実行したい場合に特に便利です。
+Laravel の Lottery クラスは、指定された確率に基づいてコールバックを実行するために使用できます。受信リクエストのうち一定の割合に対してのみコードを実行したい場合に特に便利です。
 
 ```
 use Illuminate\Support\Lottery;
@@ -3315,7 +3315,7 @@ Lottery::odds(1, 20)
 ```
 
 <!-- You may combine Laravel's lottery class with other Laravel features. For example, you may wish to only report a small percentage of slow queries to your exception handler. And, since the lottery class is callable, we may pass an instance of the class into any method that accepts callables: -->
-Laravel のロッタリークラスを他の Laravel 機能と組み合わせることができます。たとえば、低速クエリのほんの一部だけを例外ハンドラーに報告したい場合があります。また、lottery クラスは呼び出し可能であるため、呼び出し可能オブジェクトを受け入れる任意のメソッドにクラスのインスタンスを渡すことができます。
+Laravel の Lottery クラスを他の Laravel 機能と組み合わせることができます。たとえば、低速クエリのほんの一部だけを例外ハンドラーに報告したい場合があります。また、Lottery クラスは呼び出し可能であるため、呼び出し可能オブジェクトを受け入れる任意のメソッドにクラスのインスタンスを渡すことができます。
 
 ```
 use Carbon\CarbonInterval;
@@ -3333,7 +3333,7 @@ DB::whenQueryingForLongerThan(
 #### Testing Lotteries
 
 <!-- Laravel provides some simple methods to allow you to easily test your application's lottery invocations: -->
-Laravel には、アプリケーションの宝くじ呼び出しを簡単にテストできるようにするための簡単なメソッドがいくつか用意されています。
+Laravel には、アプリケーションの Lottery の呼び出しを簡単にテストできるようにするための簡単なメソッドがいくつか用意されています。
 
 ```
 // Lottery will always win...
@@ -3378,7 +3378,7 @@ $user = Pipeline::send($user)
 ```
 
 <!-- As you can see, each invokable class or closure in the pipeline is provided the input and a `$next` closure. Invoking the `$next` closure will invoke the next callable in the pipeline. As you may have noticed, this is very similar to [middleware](/docs/11.x/middleware). -->
-ご覧のとおり、パイプライン内の各呼び出し可能なクラスまたはクロージャには、入力と `$next` クロージャが提供されます。 `$next` クロージャーを呼び出すと、パイプライン内の次の呼び出し可能オブジェクトが呼び出されます。お気づきかと思いますが、これは [middleware](/docs/11.x/middleware) に非常に似ています。
+ご覧のとおり、パイプライン内の各呼び出し可能なクラスまたはクロージャには、入力と `$next` クロージャが渡されます。`$next` クロージャを呼び出すと、パイプライン内の次の呼び出し可能な処理が実行されます。お気づきかもしれませんが、これは [middleware](/docs/11.x/middleware) とよく似ています。
 
 <!-- When the last callable in the pipeline invokes the `$next` closure, the callable provided to the `then` method will be invoked. Typically, this callable will simply return the given input. -->
 パイプライン内の最後の呼び出し可能オブジェクトが `$next` クロージャーを呼び出すと、`then` メソッドに提供された呼び出し可能オブジェクトが呼び出されます。通常、この呼び出し可能関数は単に指定された入力を返します。
@@ -3474,7 +3474,7 @@ while ($waiting) {
 ```
 
 <!-- Typically, testing this code would take _at least_ one second. Luckily, the `Sleep` class allows us to "fake" sleeping so that our test suite stays fast: -->
-通常、このコードのテストには少なくとも 1 秒かかります。幸いなことに、`Sleep` クラスを使用すると、テスト スイートの速度を維持するために、睡眠を「偽装」することができます。
+通常、このコードのテストには少なくとも 1 秒かかります。幸いなことに、`Sleep` クラスを使用すると、テスト スイートの速度を維持するために、スリープを「偽装」することができます。
 
 ```php tab=Pest
 it('waits until ready', function () {
@@ -3567,7 +3567,7 @@ Sleep::whenFakingSleep(function (Duration $duration) {
 ```
 
 <!-- As progressing time is a common requirement, the `fake` method accepts a `syncWithCarbon` argument to keep Carbon in sync when sleeping within a test: -->
-進行時間は一般的な要件であるため、`fake` メソッドは `syncWithCarbon` 引数を受け入れて、テスト内でスリープしているときに Carbon の同期を維持します。
+テスト中に時刻を進めることはよくある要件であるため、`fake` メソッドは `syncWithCarbon` 引数を受け入れて、テスト内でスリープしているときに Carbon の同期を維持します。
 
 ```php
 Sleep::fake(syncWithCarbon: true);

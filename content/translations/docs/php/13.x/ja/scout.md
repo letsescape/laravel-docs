@@ -98,7 +98,7 @@ class Post extends Model
 ```
 
 <!-- Even when the `queue` option is set to `false`, it's important to remember that some Scout drivers like Algolia and Meilisearch always index records asynchronously. In other words, even though the index operation has completed within your Laravel application, the search engine itself may not reflect the new and updated records immediately. -->
-`queue` オプションが `false` に設定されている場合でも、Algolia や Meil​​isearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。言い換えれば、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
+`queue` オプションが `false` に設定されている場合でも、Algolia や Meilisearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。言い換えれば、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
 
 <!-- To specify the connection and queue that your Scout jobs utilize, you may define the `queue` configuration option as an array: -->
 Scout ジョブが使用する接続とキューを指定するには、`queue` 構成オプションを配列として定義できます。
@@ -159,14 +159,14 @@ composer require algolia/algoliasearch-client-php
 [Meilisearch](https://www.meilisearch.com) は、全文検索、セマンティック検索、ハイブリッド検索に対応した高速なオープンソースの検索エンジンです。Meilisearch をローカルマシンにインストールする方法がわからない場合は、Laravel が公式にサポートする Docker 開発環境の [Laravel Sail](/docs/13.x/sail#meilisearch) を利用できます。本番環境では、Meilisearch を[self-host](https://www.meilisearch.com/docs/learn/self_hosted/getting_started_with_self_hosted_meilisearch)するか、[Meilisearch Cloud](https://www.meilisearch.com/cloud)を利用できます。
 
 <!-- When using the Meilisearch driver you will need to install the Meilisearch PHP SDK via the Composer package manager: -->
-Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meil​​isearch PHP SDK をインストールする必要があります。
+Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meilisearch PHP SDK をインストールする必要があります。
 
 ```shell
 composer require meilisearch/meilisearch-php http-interop/http-factory-guzzle
 ```
 
 <!-- Then, set the `SCOUT_DRIVER` environment variable as well as your Meilisearch `host` and `key` credentials within your application's `.env` file: -->
-次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meil​​isearch `host` および `key` 資格情報を設定します。
+次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meilisearch `host` および `key` 資格情報を設定します。
 
 ```ini
 SCOUT_DRIVER=meilisearch
@@ -1101,7 +1101,7 @@ $orders->searchable();
 ```
 
 > [!NOTE]
-> `searchable` メソッドは「upsert」操作と考えることができます。つまり、モデルのレコードがすでにインデックスに存在する場合は更新され、検索インデックスに存在しない場合は追加されます。
+> `searchable` メソッドは、「upsert」操作とみなすことができます。つまり、モデル レコードがすでにインデックスに存在する場合、それは更新されます。検索インデックスに存在しない場合は、インデックスに追加されます。
 
 <a name="updating-records"></a>
 <!-- ### Updating Records -->

@@ -290,7 +290,7 @@ public function boot(): void
 > Stripe Checkout を利用する前に、Stripe ダッシュボードで固定価格の製品を定義する必要があります。さらに、[configure Cashier's webhook handling](#handling-stripe-webhooks) を実行する必要があります。
 
 <!-- Offering product and subscription billing via your application can be intimidating. However, thanks to Cashier and [Stripe Checkout](https://stripe.com/payments/checkout), you can easily build modern, robust payment integrations. -->
-アプリケーション経由で製品やサブスクリプションの請求を行うのは、威圧的な場合があります。ただし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) のおかげで、最新の堅牢な支払い統合を簡単に構築できます。
+アプリケーションで商品やサブスクリプションの請求機能を提供するのは、難しそうに感じるかもしれません。しかし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) を使えば、最新の堅牢な決済連携を簡単に構築できます。
 
 <!-- To charge customers for non-recurring, single-charge products, we'll utilize Cashier to direct customers to Stripe Checkout, where they will provide their payment details and confirm their purchase. Once the payment has been made via Checkout, the customer will be redirected to a success URL of your choosing within your application: -->
 非定期的な 1 回限りの製品に対して顧客に請求するには、Cashier を利用して顧客を Stripe Checkout に誘導し、そこで支払いの詳細を入力して購入を確認します。 Checkout 経由で支払いが完了すると、顧客はアプリケーション内で選択した成功 URL にリダイレクトされます。
@@ -394,7 +394,7 @@ Route::get('/checkout/success', function (Request $request) {
 > Stripe Checkout を利用する前に、Stripe ダッシュボードで固定価格の製品を定義する必要があります。さらに、[configure Cashier's webhook handling](#handling-stripe-webhooks) を実行する必要があります。
 
 <!-- Offering product and subscription billing via your application can be intimidating. However, thanks to Cashier and [Stripe Checkout](https://stripe.com/payments/checkout), you can easily build modern, robust payment integrations. -->
-アプリケーション経由で製品やサブスクリプションの請求を行うのは、威圧的な場合があります。ただし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) のおかげで、最新の堅牢な支払い統合を簡単に構築できます。
+アプリケーションで商品やサブスクリプションの課金機能を提供するのは、難しそうに感じるかもしれません。しかし、Cashier と [Stripe Checkout](https://stripe.com/payments/checkout) を使えば、最新の堅牢な決済機能を簡単に構築できます。
 
 <!-- To learn how to sell subscriptions using Cashier and Stripe Checkout, let's consider the simple scenario of a subscription service with a basic monthly (`price_basic_monthly`) and yearly (`price_basic_yearly`) plan. These two prices could be grouped under a "Basic" product (`pro_basic`) in our Stripe dashboard. In addition, our subscription service might offer an Expert plan as `pro_expert`. -->
 Cashier と Stripe Checkout を使用してサブスクリプションを販売する方法を学ぶために、基本的な月次 (`price_basic_monthly`) および年次 (`price_basic_yearly`) プランを持つサブスクリプション サービスの簡単なシナリオを考えてみましょう。これら 2 つの価格は、Stripe ダッシュボードの「Basic」製品 (`pro_basic`) にグループ化できます。さらに、当社のサブスクリプション サービスでは、`pro_expert` としてエキスパート プランを提供する場合があります。
@@ -629,7 +629,7 @@ $taxIds = $user->taxIds();
 ```
 
 <!-- You can also retrieve a specific tax ID for a customer by its identifier: -->
-顧客の特​​定の納税者 ID を識別子によって取得することもできます。
+顧客の特定の納税者 ID を識別子によって取得することもできます。
 
 ```
 $taxId = $user->findTaxId('txi_belgium');

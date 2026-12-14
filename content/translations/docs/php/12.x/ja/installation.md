@@ -144,7 +144,7 @@ composer run dev
 開発サーバーを起動すると、Web ブラウザ ([http://localhost:8000](http://localhost:8000)) でアプリケーションにアクセスできるようになります。次に、[start taking your next steps into the Laravel ecosystem](#next-steps) の準備が整いました。もちろん、[configure a database](#databases-and-migrations) することもできます。
 
 > [!NOTE]
-> Laravel アプリケーションの開発を早く始めたい場合は、[starter kits](/docs/12.x/starter-kits) のいずれかの使用を検討してください。 Laravel のスターター キットは、新しい Laravel アプリケーションにバックエンドおよびフロントエンドの認証スキャフォールディングを提供します。
+> Laravel アプリケーションの開発をスムーズに始めたい場合は、[starter kits](/docs/12.x/starter-kits) のいずれかを使用することを検討してください。Laravel のスターターキットは、新しい Laravel アプリケーションにバックエンドとフロントエンドの認証のひな形を提供します。
 
 <a name="initial-configuration"></a>
 <!-- ## Initial Configuration -->
@@ -167,7 +167,7 @@ Laravel の構成オプション値の多くは、アプリケーションがロ
 アプリケーションを使用する各開発者/サーバーは異なる環境構成を必要とする可能性があるため、`.env` ファイルをアプリケーションのソース管理にコミットしないでください。さらに、侵入者がソース管理リポジトリにアクセスした場合、機密の資格情報が公開されるため、セキュリティ リスクになります。
 
 > [!NOTE]
-> `.env` ファイルと環境ベースの構成の詳細については、完全な [configuration documentation](/docs/12.x/configuration#environment-configuration) を確認してください。
+> `.env` ファイルと環境に基づく設定の詳細については、[configuration documentation](/docs/12.x/configuration#environment-configuration) の全文をご覧ください。
 
 <a name="databases-and-migrations"></a>
 <!-- ### Databases and Migrations -->
@@ -199,7 +199,7 @@ php artisan migrate
 ```
 
 > [!NOTE]
-> macOS または Windows で開発していて、MySQL、PostgreSQL、または Redis をローカルにインストールする必要がある場合は、[Herd Pro](https://herd.laravel.com/#plans) または [DBngin](https://dbngin.com/) の使用を検討してください。
+> macOS または Windows で開発していて、MySQL、PostgreSQL、Redis をローカルにインストールする必要がある場合は、[Herd Pro](https://herd.laravel.com/#plans) または [DBngin](https://dbngin.com/) の使用を検討してください。
 
 <a name="directory-configuration"></a>
 <!-- ### Directory Configuration -->
@@ -219,7 +219,7 @@ Laravel は常に、Web サーバーに設定された「Web ディレクトリ�
 Herd をインストールしたら、Laravel を使用して開発を開始する準備が整います。 Herd には、`php`、`composer`、`laravel`、`expose`、`node`、`npm`、および `nvm` のコマンド ライン ツールが含まれています。
 
 > [!NOTE]
-> [Herd Pro](https://herd.laravel.com/#plans) は、ローカルの MySQL、Postgres、Redis データベースの作成と管理、ローカル メールの表示とログの監視などの強力な機能を追加して Herd を強化します。
+> [Herd Pro](https://herd.laravel.com/#plans) は、ローカルの MySQL、Postgres、Redis データベースを作成および管理する機能や、ローカルでのメール閲覧、ログ監視などの強力な機能を Herd に追加します。
 
 <a name="herd-on-macos"></a>
 <!-- ### Herd on macOS -->
@@ -324,7 +324,7 @@ php artisan boost:install
 インストーラーは IDE および AI エージェントを自動検出し、プロジェクトに適した機能を選択できるようにします。 Boost は既存のプロジェクトの規則を尊重し、デフォルトでは独自のスタイル ルールを強制しません。
 
 > [!NOTE]
-> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost) をご覧ください。
+> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost)をご覧ください。
 
 <a name="adding-custom-ai-guidelines"></a>
 <!-- #### Adding Custom AI Guidelines -->
@@ -378,7 +378,7 @@ Laravel はフルスタック フレームワークとして機能する可能�
 Laravel をフルスタック フレームワークとして使用している場合は、[Vite](/docs/12.x/vite) を使用してアプリケーションの CSS と JavaScript をコンパイルする方法を学習することも強くお勧めします。
 
 > [!NOTE]
-> アプリケーションの構築をいち早く始めたい場合は、公式の [application starter kits](/docs/12.x/starter-kits) をチェックしてください。
+> アプリケーションの構築をいち早く始めたい場合は、公式の[application starter kits](/docs/12.x/starter-kits)のいずれかをご覧ください。
 
 <a name="laravel-the-api-backend"></a>
 <!-- ### Laravel the API Backend -->

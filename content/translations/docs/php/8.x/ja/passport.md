@@ -1356,7 +1356,7 @@ Route::get('/orders', function () {
 #### Check For Any Scopes
 
 <!-- The `scope` middleware may be assigned to a route to verify that the incoming request's access token has *at least one* of the listed scopes: -->
-`scope` ミドルウェアをルートに割り当てて、受信リクエストのアクセス トークンにリストされているスコープの * 少なくとも 1 つ* があることを確認できます。
+`scope` ミドルウェアをルートに割り当てて、受信リクエストのアクセス トークンにリストされているスコープの *少なくとも 1 つ* があることを確認できます。
 
 ```
 Route::get('/orders', function () {
@@ -1395,7 +1395,7 @@ Passport::scopeIds();
 ```
 
 <!-- The `scopes` method will return an array of all defined scopes as instances of `Laravel\Passport\Scope`: -->
-`scopes` メソッドは、定義されたすべてのスコープの配列を `Laravel\Passport\Scope` のインスタンスとして返します。
+`scopes` メソッドは、定義されたすべてのスコープを `Laravel\Passport\Scope` のインスタンスの配列として返します。
 
 ```
 Passport::scopes();

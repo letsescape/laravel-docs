@@ -623,7 +623,7 @@ $users = DB::table('users')->where([
 > PDO は列名のバインドをサポートしていません。したがって、「order by」列を含め、クエリで参照される列名をユーザー入力によって決定することを決して許可しないでください。
 
 > [!WARNING]
-> MySQL と MariaDB は、文字列と数値の比較において、文字列を整数に自動的に型castします。このプロセスでは、数値以外の文字列が `0` に変換されるため、予期しない結果が生じる可能性があります。たとえば、テーブルに `aaa` の値を持つ `secret` 列があり、`User::where('secret', 0)` を実行すると、その行が返されます。これを回避するには、クエリで使用する前に、すべての値が適切な型に型castされていることを確認してください。
+> MySQL と MariaDB は、文字列と数値を比較するときに文字列を自動的に整数へ型変換します。この処理では、数値以外の文字列が `0` に変換されるため、予期しない結果につながる可能性があります。たとえば、テーブルの `secret` カラムに `aaa` という値があり、`User::where('secret', 0)` を実行すると、その行が返されます。これを避けるには、クエリで使用する前に、すべての値を適切な型へ型変換してください。
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->
@@ -653,7 +653,7 @@ $users = DB::table('users')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例では、次の SQL が生成されます。
 
 ```sql
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
@@ -667,7 +667,7 @@ select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ### Where Not Clauses
 
 <!-- The `whereNot` and `orWhereNot` methods may be used to negate a given group of query constraints. For example, the following query excludes products that are on clearance or which have a price that is less than ten: -->
-`whereNot` メソッドと `orWhereNot` メソッドは、クエリ制約の特定のグループを無効にするために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
+`whereNot` メソッドと `orWhereNot` メソッドは、指定したクエリ条件のグループ全体を否定するために使用できます。たとえば、次のクエリでは、在庫処分中の製品や価格が 10 未満の製品が除外されます。
 
 ```
 $products = DB::table('products')
@@ -683,7 +683,7 @@ $products = DB::table('products')
 ### Where Any / All / None Clauses
 
 <!-- Sometimes you may need to apply the same query constraints to multiple columns. For example, you may want to retrieve all records where any columns in a given list are `LIKE` a given value. You may accomplish this using the `whereAny` method: -->
-場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内の列が指定された値 `LIKE` であるすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
+場合によっては、同じクエリ制約を複数の列に適用する必要がある場合があります。たとえば、指定されたリスト内のいずれかの列が指定された値との `LIKE` 条件を満たすすべてのレコードを取得したい場合があります。これは、`whereAny` メソッドを使用して実行できます。
 
 ```
 $users = DB::table('users')
@@ -735,7 +735,7 @@ WHERE published = true AND (
 ```
 
 <!-- The `whereNone` method may be used to retrieve records where none of the given columns match a given constraint: -->
-`whereNone` メソッドは、指定された列が指定された制約に一致しないレコードを取得するために使用できます。
+`whereNone` メソッドは、指定された列のいずれも指定された制約に一致しないレコードを取得するために使用できます。
 
 ```
 $posts = DB::table('albums')
@@ -860,7 +860,7 @@ $users = DB::table('users')
 ```
 
 > [!WARNING]
-> `whereLike` 大文字と小文字を区別する検索オプションは、現在 SQL Server ではサポートされていません。
+> SQL Server では、`whereLike` の大文字と小文字を区別する検索オプションは現在サポートされていません。
 
 <!-- **whereIn / whereNotIn / orWhereIn / orWhereNotIn** -->
 **whereIn / whereNotIn / orWhereIn / orWhereNotIn**
@@ -895,7 +895,7 @@ $users = DB::table('comments')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例を実行すると、次の SQL が生成されます。
 
 ```sql
 select * from comments where user_id in (
@@ -1052,7 +1052,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- The `whereToday`, `whereBeforeToday`, and `whereAfterToday` methods may be used to determine if a column's value is today, before today, or after today, respectively: -->
-`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日以降であるかどうかを判断するために使用できます。
+`whereToday`、`whereBeforeToday`、および `whereAfterToday` メソッドは、それぞれ列の値が今日、今日より前、または今日より後であるかどうかを判断するために使用できます。
 
 ```
 $invoices = DB::table('invoices')
@@ -1069,7 +1069,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- Similarly, the `whereTodayOrBefore` and `whereTodayOrAfter` methods may be used to determine if a column's value is before today or after today, inclusive of today's date: -->
-同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値が今日より前であるか今日以降であるかを判断できます (今日の日付も含みます)。
+同様に、`whereTodayOrBefore` メソッドと `whereTodayOrAfter` メソッドを使用して、列の値がそれぞれ今日以前か、今日以降かを判断できます (どちらも今日を含みます)。
 
 ```
 $invoices = DB::table('invoices')
@@ -1226,7 +1226,7 @@ $incomes = Income::where('amount', '<', function (Builder $query) {
 > フルテキストの where 句は現在、MariaDB、MySQL、PostgreSQL でサポートされています。
 
 <!-- The `whereFullText` and `orWhereFullText` methods may be used to add full text "where" clauses to a query for columns that have [full text indexes](/docs/11.x/migrations#available-index-types). These methods will be transformed into the appropriate SQL for the underlying database system by Laravel. For example, a `MATCH AGAINST` clause will be generated for applications utilizing MariaDB or MySQL: -->
-`whereFullText` メソッドと `orWhereFullText` メソッドは、[full text indexes](/docs/11.x/migrations#available-index-types) を持つ列のクエリにフルテキストの "where" 句を追加するために使用できます。これらのメソッドは、Laravel によって基礎となるデータベース システムに適した SQL に変換されます。たとえば、MariaDB または MySQL を利用するアプリケーションに対して `MATCH AGAINST` 句が生成されます。
+`whereFullText` メソッドと `orWhereFullText` メソッドを使用すると、[full text indexes](/docs/11.x/migrations#available-index-types) が設定されたカラムを対象とするクエリに、フルテキスト検索用の「where」句を追加できます。Laravel は、これらのメソッドを使用して、基盤となるデータベースシステムに適した SQL に変換します。たとえば、MariaDB または MySQL を使用するアプリケーションでは、`MATCH AGAINST` 句が生成されます。
 
 ```
 $users = DB::table('users')
@@ -1633,7 +1633,7 @@ DB::table('users')
 ```
 
 <!-- While not obligatory, it is recommended to wrap pessimistic locks within a [transaction](/docs/11.x/database#database-transactions). This ensures that the data retrieved remains unaltered in the database until the entire operation completes. In case of a failure, the transaction will roll back any changes and release the locks automatically: -->
-必須ではありませんが、[transaction](/docs/11.x/database#database-transactions) 内で悲観的ロックをラップすることをお勧めします。これにより、操作全体が完了するまで、取得されたデータがデータベース内で変更されないことが保証されます。失敗した場合、トランザクションは変更をロールバックし、ロックを自動的に解放します。
+必須ではありませんが、悲観的ロックは [transaction](/docs/11.x/database#database-transactions) 内で使用することをおすすめします。これにより、処理全体が完了するまで、取得したデータがデータベース内で変更されないことが保証されます。処理に失敗した場合、トランザクションが変更をロールバックし、ロックも自動的に解放します。
 
 ```
 DB::transaction(function () {

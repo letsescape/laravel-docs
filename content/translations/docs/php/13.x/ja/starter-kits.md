@@ -587,7 +587,7 @@ React、Svelte、Vue、および Livewire スターター キットは、チー�
 </div>
 
 <!-- Using WorkOS as your authentication provider [requires a WorkOS account](https://workos.com). WorkOS offers free authentication for applications up to 1 million monthly active users. -->
-WorkOS を認証プロバイダ [requires a WorkOS account](https://workos.com) として使用します。 WorkOS は、月間アクティブ ユーザー 100 万人までのアプリケーションに対して無料の認証を提供します。
+WorkOS を認証プロバイダとして使用するには、WorkOS アカウントが必要です（[requires a WorkOS account](https://workos.com)）。 WorkOS は、月間アクティブ ユーザー 100 万人までのアプリケーションに対して無料の認証を提供します。
 
 <!-- To use WorkOS AuthKit as your application's authentication provider, select the WorkOS option when creating your new starter kit powered application via `laravel new`. -->
 WorkOS AuthKit をアプリケーションの認証プロバイダとして使用するには、`laravel new` 経由で新しいスターター キットを利用したアプリケーションを作成するときに、WorkOS オプションを選択します。

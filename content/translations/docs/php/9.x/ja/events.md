@@ -464,7 +464,7 @@ class RewardGiftCard implements ShouldQueue
 ### Manually Interacting With The Queue
 
 <!-- If you need to manually access the listener's underlying queue job's `delete` and `release` methods, you may do so using the `Illuminate\Queue\InteractsWithQueue` trait. This trait is imported by default on generated listeners and provides access to these methods: -->
-リスナの基になるキュー ジョブの `delete` および `release` メソッドに手動でアクセスする必要がある場合は、`Illuminate\Queue\InteractsWithQueue` 特性を使用してアクセスできます。この特性は、生成されたリスナにデフォルトでインポートされ、次のメソッドへのアクセスを提供します。
+リスナの基になるキュー ジョブの `delete` および `release` メソッドに手動でアクセスする必要がある場合は、`Illuminate\Queue\InteractsWithQueue` トレイトを使用してアクセスできます。このトレイトは、生成されたリスナにデフォルトでインポートされ、次のメソッドへのアクセスを提供します。
 
 ```
 <?php

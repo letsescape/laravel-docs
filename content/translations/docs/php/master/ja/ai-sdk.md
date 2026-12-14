@@ -46,7 +46,7 @@
 ## Introduction
 
 <!-- The [Laravel AI SDK](https://github.com/laravel/ai) provides a unified, expressive API for interacting with AI providers such as OpenAI, Anthropic, Gemini, and more. With the AI SDK, you can build intelligent agents with tools and structured output, generate images, synthesize and transcribe audio, create vector embeddings, and much more — all using a consistent, Laravel-friendly interface. -->
-[Laravel AI SDK](https://github.com/laravel/ai) は、OpenAI、Anthropic、Gemini などの AI プロバイダと対話するための統合された表現力豊かな API を提供します。 AI SDK を使用すると、一貫した Laravel フレンドリーなインターフェイスを使用して、ツールと構造化された出力を備えたインテリジェント エージェントの構築、画像の生成、音声の合成と転写、ベクトル埋め込みの作成などを行うことができます。
+[Laravel AI SDK](https://github.com/laravel/ai) は、OpenAI、Anthropic、Gemini などの AI プロバイダと対話するための統合された表現力豊かな API を提供します。 AI SDK を使用すると、一貫した Laravel フレンドリーなインターフェイスを使用して、ツールと構造化された出力を備えたインテリジェント エージェントの構築、画像の生成、音声の合成と文字起こし、ベクトル埋め込みの作成などを行うことができます。
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -67,7 +67,7 @@ php artisan vendor:publish --provider="Laravel\Ai\AiServiceProvider"
 ```
 
 <!-- Finally, you should run your application's database migrations. This will create a `agent_conversations` and `agent_conversation_messages` table that the AI SDK uses to power its conversation storage: -->
-最後に、アプリケーションのデータベース移行を実行する必要があります。これにより、AI SDK が会話ストレージを強化するために使用する `agent_conversations` テーブルと `agent_conversation_messages` テーブルが作成されます。
+最後に、アプリケーションのデータベース移行を実行する必要があります。これにより、AI SDK が会話を保存するために使用する `agent_conversations` テーブルと `agent_conversation_messages` テーブルが作成されます。
 
 ```shell
 php artisan migrate
@@ -162,7 +162,7 @@ Lab::Gemini;
 ## Agents
 
 <!-- Agents are the fundamental building block for interacting with AI providers in the Laravel AI SDK. Each agent is a dedicated PHP class that encapsulates the instructions, conversation context, tools, and output schema needed to interact with a large language model. Think of an agent as a specialized assistant — a sales coach, a document analyzer, a support bot — that you configure once and prompt as needed throughout your application. -->
-エージェントは、Laravel AI SDK で AI プロバイダと対話するための基本的な構成要素です。各エージェントは、大規模な言語モデルと対話するために必要な命令、会話コンテキスト、ツール、出力スキーマをカプセル化する専用の PHP クラスです。エージェントは、一度構成すれば、アプリケーション全体で必要に応じてプロンプトを表示できる、セールス コーチ、ドキュメント アナライザー、サポート ボットなどの専門アシスタントと考えてください。
+エージェントは、Laravel AI SDK で AI プロバイダと対話するための基本的な構成要素です。各エージェントは、大規模な言語モデルと対話するために必要な命令、会話コンテキスト、ツール、出力スキーマをカプセル化する専用の PHP クラスです。エージェントは、一度構成すれば、アプリケーション全体で必要に応じてプロンプトを送信できる、セールス コーチ、ドキュメント アナライザー、サポート ボットなどの専門アシスタントと考えてください。
 
 <!-- You can create an agent via the `make:agent` Artisan command: -->
 `make:agent` Artisan コマンドを使用してエージェントを作成できます。
@@ -252,7 +252,7 @@ class SalesCoach implements Agent, Conversational, HasTools, HasStructuredOutput
 ### Prompting
 
 <!-- To prompt an agent, first create an instance using the `make` method or standard instantiation, then call `prompt`: -->
-エージェントにプロンプ​​トを表示するには、まず `make` メソッドまたは標準のインスタンス化を使用してインスタンスを作成し、次に `prompt` を呼び出します。
+エージェントにプロンプトを送信するには、まず `make` メソッドまたは標準のインスタンス化を使用してインスタンスを作成し、次に `prompt` を呼び出します。
 
 ```php
 $response = (new SalesCoach)
@@ -272,7 +272,7 @@ $agent = SalesCoach::make(user: $user);
 ```
 
 <!-- By passing additional arguments to the `prompt` method, you may override the default provider, model, or HTTP timeout when prompting: -->
-追加の引数を `prompt` メソッドに渡すことで、プロンプトが表示されたときにデフォルトのプロバイダ、モデル、または HTTP タイムアウトをオーバーライドできます。
+追加の引数を `prompt` メソッドに渡すことで、プロンプトを送信するときにデフォルトのプロバイダ、モデル、または HTTP タイムアウトをオーバーライドできます。
 
 ```php
 $response = (new SalesCoach)->prompt(
@@ -317,7 +317,7 @@ public function messages(): iterable
 > **注意:** `RemembersConversations` トレイトを使用する前に、`vendor:publish` Artisan コマンドを使用して AI SDK 移行を公開し、実行する必要があります。これらの移行により、会話を保存するために必要なデータベース テーブルが作成されます。
 
 <!-- If you would like Laravel to automatically store and retrieve conversation history for your agent, you may use the `RemembersConversations` trait. This trait provides a simple way to persist conversation messages to the database without manually implementing the `Conversational` interface: -->
-Laravel にエージェントの会話履歴を自動的に保存および取得させたい場合は、`RemembersConversations` トレイトを使用できます。この特性は、`Conversational` インターフェイスを手動で実装せずに、データベースに会話メッセージを永続化する簡単な方法を提供します。
+Laravel にエージェントの会話履歴を自動的に保存および取得させたい場合は、`RemembersConversations` トレイトを使用できます。このトレイトは、`Conversational` インターフェイスを手動で実装せずに、データベースに会話メッセージを永続化する簡単な方法を提供します。
 
 ```php
 <?php
@@ -403,7 +403,7 @@ class SalesCoach implements Agent, HasStructuredOutput
 ```
 
 <!-- When prompting an agent that returns structured output, you can access the returned `StructuredAgentResponse` like an array: -->
-構造化された出力を返すエージェントにプロンプ​​トを表示する場合、配列のように返された `StructuredAgentResponse` にアクセスできます。
+構造化された出力を返すエージェントにプロンプトを送信すると、返された `StructuredAgentResponse` に配列のようにアクセスできます。
 
 ```php
 $response = (new SalesCoach)->prompt('Analyze this sales transcript...');
@@ -416,7 +416,7 @@ return $response['score'];
 ### Attachments
 
 <!-- When prompting, you may also pass attachments with the prompt to allow the model to inspect images and documents: -->
-プロンプトを表示するときに、プロンプトとともに添付ファイルを渡して、モデルが画像やドキュメントを検査できるようにすることもできます。
+プロンプトを送信するときに、プロンプトとともに添付ファイルを渡して、モデルが画像やドキュメントを検査できるようにすることもできます。
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -454,7 +454,7 @@ $response = (new ImageAnalyzer)->prompt(
 ### Streaming
 
 <!-- You may stream an agent's response by invoking the `stream` method. The returned `StreamableAgentResponse` may be returned from a route to automatically send a streaming response (SSE) to the client: -->
-`stream` メソッドを呼び出すことで、エージェントの応答をストリーミングできます。返される `StreamableAgentResponse` は、ストリーミング応答 (SSE) をクライアントに自動的に送信するルートから返される場合があります。
+`stream` メソッドを呼び出すことで、エージェントの応答をストリーミングできます。返された `StreamableAgentResponse` をルートから返すと、ストリーミング応答 (SSE) がクライアントに自動的に送信されます。
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -541,7 +541,7 @@ foreach ($stream as $event) {
 ### Queueing
 
 <!-- Using an agent's `queue` method, you may prompt the agent, but allow it to process the response in the background, keeping your application feeling fast and responsive. The `then` and `catch` methods may be used to register closures that will be invoked when a response is available or if an exception occurs: -->
-エージェントの `queue` メソッドを使用すると、エージェントにプロンプ​​トを表示しながら、エージェントがバックグラウンドで応答を処理できるようにすることで、アプリケーションの高速性と応答性を維持できます。 `then` メソッドと `catch` メソッドは、応答が利用可能な場合、または例外が発生した場合に呼び出されるクロージャを登録するために使用できます。
+エージェントの `queue` メソッドを使用すると、エージェントにプロンプトを送信し、応答をバックグラウンドで処理させることで、アプリケーションの高速性と応答性を維持できます。 `then` メソッドと `catch` メソッドは、応答が利用可能な場合、または例外が発生した場合に呼び出されるクロージャを登録するために使用できます。
 
 ```php
 use Illuminate\Http\Request;
@@ -711,7 +711,7 @@ SimilaritySearch::usingModel(Document::class, 'embedding')
 プロバイダ ツールは、AI プロバイダによってネイティブに実装される特別なツールで、Web 検索、URL フェッチ、ファイル検索などの機能を提供します。通常のツールとは異なり、プロバイダ ツールはアプリケーションではなくプロバイダ自体によって実行されます。
 
 <!-- Provider tools can be returned by your agent's `tools` method. -->
-プロバイダ ツールは、エージェントの `tools` メソッドによって返されます。
+プロバイダ ツールは、エージェントの `tools` メソッドから返すことができます。
 
 <a name="web-search"></a>
 <!-- #### Web Search -->
@@ -785,7 +785,7 @@ Web 取得ツールを設定して、取得数を制限したり、特定のド�
 #### File Search
 
 <!-- The `FileSearch` provider tool allows agents to search through [files](#files) stored in [vector stores](#vector-stores). This enables retrieval-augmented generation (RAG) by allowing the agent to search your uploaded documents for relevant information. -->
-`FileSearch` プロバイダ ツールを使用すると、エージェントは [files](#files)（[vector stores](#vector-stores) に保存されているもの）を検索できます。これにより、エージェントがアップロードされたドキュメントで関連情報を検索できるようになり、検索拡張生成 (RAG) が可能になります。
+`FileSearch` プロバイダ ツールを使用すると、エージェントは [vector stores](#vector-stores) に保存されている [files](#files) を検索できます。これにより、エージェントがアップロードされたドキュメントで関連情報を検索できるようになり、検索拡張生成 (RAG) が可能になります。
 
 <!-- **Supported providers:** OpenAI, Gemini -->
 **サポートされているプロバイダ:** OpenAI、Gemini
@@ -1149,7 +1149,7 @@ $path = $audio->storePubliclyAs('audio.mp3');
 ```
 
 <!-- Audio generation may also be queued: -->
-オーディオ生成もキューに入れられる場合があります。
+オーディオ生成をキューに入れることもできます。
 
 ```php
 use Laravel\Ai\Audio;
@@ -1191,7 +1191,7 @@ $transcript = Transcription::fromStorage('audio.mp3')
 ```
 
 <!-- Transcription generation may also be queued: -->
-文字起こしの生成もキューに入れられる場合があります。
+文字起こしの生成をキューに入れることもできます。
 
 ```php
 use Laravel\Ai\Transcription;
@@ -1279,7 +1279,7 @@ protected function casts(): array
 ```
 
 <!-- To query for similar records, use the `whereVectorSimilarTo` method. This method filters results by a minimum cosine similarity (between `0.0` and `1.0`, where `1.0` is identical) and orders the results by similarity: -->
-同様のレコードをクエリするには、`whereVectorSimilarTo` メソッドを使用します。このメソッドは、最小のコサイン類似度 (`0.0` と `1.0` の間、`1.0` は同一) によって結果をフィルターし、類似度によって結果を並べ替えます。
+類似するレコードをクエリするには、`whereVectorSimilarTo` メソッドを使用します。このメソッドは、コサイン類似度の下限値 (`0.0` と `1.0` の間、`1.0` は同一) によって結果をフィルターし、類似度によって結果を並べ替えます。
 
 ```php
 use App\Models\Document;
@@ -1373,10 +1373,10 @@ $embeddings = Str::of('Napa Valley has great wine.')->toEmbeddings(cache: 3600);
 ## Reranking
 
 <!-- Reranking allows you to reorder a list of documents based on their relevance to a given query. This is useful for improving search results by using semantic understanding: -->
-再ランキングを使用すると、特定のクエリとの関連性に基づいてドキュメントのリストを並べ替えることができます。これは、意味的理解を使用して検索結果を改善するのに役立ちます。
+リランキングを使用すると、特定のクエリとの関連性に基づいてドキュメントのリストを並べ替えることができます。これは、意味的理解を使用して検索結果を改善するのに役立ちます。
 
 <!-- The `Laravel\Ai\Reranking` class may be used to rerank documents: -->
-`Laravel\Ai\Reranking` クラスは、ドキュメントを再ランク付けするために使用できます。
+`Laravel\Ai\Reranking` クラスは、ドキュメントをリランキングするために使用できます。
 
 ```php
 use Laravel\Ai\Reranking;
@@ -1407,7 +1407,7 @@ $response = Reranking::of($documents)
 ### Reranking Collections
 
 <!-- For convenience, Laravel collections may be reranked using the `rerank` macro. The first argument specifies which field(s) to use for reranking, and the second argument is the query: -->
-便宜上、Laravel コレクションは `rerank` マクロを使用して再ランク付けできます。最初の引数は再ランキングに使用するフィールドを指定し、2 番目の引数はクエリです。
+便宜上、Laravel コレクションは `rerank` マクロを使用してリランキングできます。最初の引数はリランキングに使用するフィールドを指定し、2 番目の引数はクエリです。
 
 ```php
 // Rerank by a single field...
@@ -1668,7 +1668,7 @@ $store->remove('file_abc123', deleteFile: true);
 ## Failover
 
 <!-- When prompting or generating other media, you may provide an array of providers / models to automatically failover to a backup provider / model if a service interruption or rate limit is encountered on the primary provider: -->
-他のメディアをプロンプトまたは生成するときに、プライマリ プロバイダでサービスの中断またはレート制限が発生した場合に、バックアップ プロバイダ/モデルに自動的にフェイルオーバーするプロバイダ/モデルの配列を指定できます。
+プロンプトを送信したり、その他のメディアを生成したりするときに、プライマリ プロバイダでサービスの中断またはレート制限が発生した場合に、バックアップ プロバイダ/モデルに自動的にフェイルオーバーするプロバイダ/モデルの配列を指定できます。
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -1716,7 +1716,7 @@ SalesCoach::fake(function (AgentPrompt $prompt) {
 > **注意:** 構造化された出力を返すエージェント上で `Agent::fake()` が呼び出されると、Laravel はエージェントの定義された出力スキーマに一致する偽のデータを自動的に生成します。
 
 <!-- After prompting the agent, you may make assertions about the prompts that were received: -->
-エージェントにプロンプ​​トを出した後、受け取ったプロンプトについてアサーションを行うことができます。
+エージェントにプロンプトを出した後、受け取ったプロンプトについてアサーションを行うことができます。
 
 ```php
 use Laravel\Ai\Prompts\AgentPrompt;
@@ -1761,7 +1761,7 @@ SalesCoach::fake()->preventStrayPrompts();
 ### Images
 
 <!-- Image generations may be faked by invoking the `fake` method on the `Image` class. Once image has been faked, various assertions may be performed against the recorded image generation prompts: -->
-`Image` クラスの `fake` メソッドを呼び出すことで、イメージの生成を偽装することができます。画像が偽造されると、記録された画像生成プロンプトに対してさまざまなアサーションが実行される可能性があります。
+`Image` クラスの `fake` メソッドを呼び出すことで、画像生成をフェイクできます。画像生成をフェイクすると、記録された画像生成プロンプトに対してさまざまなアサーションを行えます。
 
 ```php
 use Laravel\Ai\Image;
@@ -1881,7 +1881,7 @@ Audio::fake()->preventStrayAudio();
 ### Transcriptions
 
 <!-- Transcription generations may be faked by invoking the `fake` method on the `Transcription` class. Once transcription has been faked, various assertions may be performed against the recorded transcription generation prompts: -->
-転写世代は、`Transcription` クラスの `fake` メソッドを呼び出すことによって偽装される可能性があります。転写が偽造されると、記録された転写生成プロンプトに対してさまざまなアサーションが実行される可能性があります。
+`Transcription` クラスの `fake` メソッドを呼び出すことで、文字起こしの生成をフェイクできます。文字起こしの生成をフェイクすると、記録された文字起こし生成プロンプトに対してさまざまなアサーションを行えます。
 
 ```php
 use Laravel\Ai\Transcription;
@@ -1919,7 +1919,7 @@ Transcription::assertNothingGenerated();
 ```
 
 <!-- For queued transcription generations, use the queued assertion methods: -->
-キューに入れられたトランスクリプション生成の場合は、キューに入れられたアサーション メソッドを使用します。
+キューに入れられたトランスクリプション生成の場合は、キューへの登録を検証するアサーションメソッドを使用します。
 
 ```php
 Transcription::assertQueued(
@@ -1986,7 +1986,7 @@ Embeddings::assertNothingGenerated();
 ```
 
 <!-- For queued embeddings generations, use the queued assertion methods: -->
-キューに入れられた埋め込み生成の場合は、キューに入れられたアサーション メソッドを使用します。
+キューに入れられた埋め込み生成の場合は、キューへの登録を検証するアサーションメソッドを使用します。
 
 ```php
 Embeddings::assertQueued(
@@ -2032,7 +2032,7 @@ Reranking::fake([
 ```
 
 <!-- After reranking, you may make assertions about the operations that were performed: -->
-再ランク付け後、実行された操作についてアサーションを行うことができます。
+リランキング後、実行された操作についてアサーションを行うことができます。
 
 ```php
 Reranking::assertReranked(function (RerankingPrompt $prompt) {
@@ -2051,7 +2051,7 @@ Reranking::assertNothingReranked();
 ### Files
 
 <!-- File operations may be faked by invoking the `fake` method on the `Files` class: -->
-ファイル操作は、`Files` クラスの `fake` メソッドを呼び出すことで偽装される可能性があります。
+ファイル操作は、`Files` クラスの `fake` メソッドを呼び出すことでフェイクできます。
 
 ```php
 use Laravel\Ai\Files;
@@ -2098,7 +2098,7 @@ Files::assertNothingDeleted();
 ### Vector Stores
 
 <!-- Vector store operations may be faked by invoking the `fake` method on the `Stores` class. Faking stores will also fake [file operations](#files) automatically: -->
-ベクター ストア操作は、`Stores` クラスの `fake` メソッドを呼び出すことで偽装される可能性があります。偽装ストアは自動的に [file operations](#files) も偽装します。
+`Stores` クラスの `fake` メソッドを呼び出すことで、ベクターストアの操作をフェイクできます。ストアをフェイクすると、[file operations](#files) も自動的にフェイクされます。
 
 ```php
 use Laravel\Ai\Stores;

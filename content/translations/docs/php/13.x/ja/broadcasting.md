@@ -229,7 +229,7 @@ openssl rand -base64 32
 > The documentation below discusses how to use Ably in "Pusher compatibility" mode. However, the Ably team recommends and maintains a broadcaster and Echo client that is able to take advantage of the unique capabilities offered by Ably. For more information on using the Ably maintained drivers, please [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
 -->
 > [!NOTE]
-> 以下のドキュメントでは、Ablyを「Pusher互換」モードで使用する方法を説明します。ただし、Ablyチームは、Ablyが提供する独自の機能を活用できるブロードキャスターとEchoクライアントを推奨し、保守しています。Ablyが保守するドライバーの使用について詳しくは、[consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)。
+> 以下のドキュメントでは、Ablyを「Pusher互換」モードで使用する方法を説明します。ただし、Ablyチームは、Ablyが提供する独自の機能を活用できるブロードキャスターとEchoクライアントを推奨し、保守しています。Ablyが保守するドライバーの使用について詳しくは、[consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)を参照してください。
 
 <!-- To quickly enable support for Laravel's broadcasting features while using [Ably](https://ably.com) as your event broadcaster, invoke the `install:broadcasting` Artisan command with the `--ably` option. This Artisan command will prompt you for your Ably credentials, install the Ably PHP and JavaScript SDKs, and update your application's `.env` file with the appropriate variables: -->
 [Ably](https://ably.com) をイベント ブロードキャスタとして使用しているときに Laravel のブロードキャスト機能のサポートをすぐに有効にするには、`--ably` オプションを指定して `install:broadcasting` Artisan コマンドを呼び出します。この Artisan コマンドは、Ably 認証情報の入力を求め、Ably PHP および JavaScript SDK をインストールし、適切な変数を使用してアプリケーションの `.env` ファイルを更新します。
@@ -599,7 +599,7 @@ window.Echo = new Echo({
 > The documentation below discusses how to use Ably in "Pusher compatibility" mode. However, the Ably team recommends and maintains a broadcaster and Echo client that is able to take advantage of the unique capabilities offered by Ably. For more information on using the Ably maintained drivers, please [consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster).
 -->
 > [!NOTE]
-> 以下のドキュメントでは、Ablyを「Pusher互換」モードで使用する方法について説明します。ただし、Ablyチームは、Ablyが提供する独自の機能を活用できるブロードキャスターとEchoクライアントを推奨し、保守しています。Ablyが保守するドライバーの使用方法の詳細については、[consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)。
+> 以下のドキュメントでは、Ablyを「Pusher互換」モードで使用する方法について説明します。ただし、Ablyチームは、Ablyが提供する独自の機能を活用できるブロードキャスターとEchoクライアントを推奨し、保守しています。Ablyが保守するドライバーの使用方法の詳細については、[consult Ably's Laravel broadcaster documentation](https://github.com/ably/laravel-broadcaster)を参照してください。
 
 <!-- [Laravel Echo](https://github.com/laravel/echo) is a JavaScript library that makes it painless to subscribe to channels and listen for events broadcast by your server-side broadcasting driver. -->
 [Laravel Echo](https://github.com/laravel/echo) は、チャネルを購読し、サーバー側のブロードキャストドライバがブロードキャストするイベントを簡単にリッスンできる JavaScript ライブラリです。

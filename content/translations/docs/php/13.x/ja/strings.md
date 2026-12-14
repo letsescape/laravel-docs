@@ -1365,7 +1365,7 @@ $plural = Str::plural('child');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-関数の第2引数に整数を渡すと、文字列の単数形または複数形を取得できます：
+関数の 2 番目の引数として整数を指定して、文字列の単数形または複数形を取得できます。
 
 ```php
 use Illuminate\Support\Str;

@@ -496,7 +496,7 @@ php artisan boost:install
 インストーラーは IDE および AI エージェントを自動検出し、プロジェクトに適した機能を選択できるようにします。 Boost は既存のプロジェクトの規則を尊重し、デフォルトでは独自のスタイル ルールを強制しません。
 
 > [!NOTE]
-> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost) をご覧ください。
+> Boostの詳細については、[Laravel Boost repository on GitHub](https://github.com/laravel/boost)をご覧ください。
 
 <a name="next-steps"></a>
 <!-- ## Next Steps -->

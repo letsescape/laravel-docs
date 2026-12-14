@@ -413,7 +413,7 @@ class MongoSessionHandler implements \SessionHandlerInterface
 ```
 
 <!-- Since Laravel does not include a default directory to house your extensions. You are free to place them anywhere you like. In this example, we have created an `Extensions` directory to house the `MongoSessionHandler`. -->
-Laravel には拡張機能を格納するデフォルトのディレクトリが含まれていないため、好きな場所に自由に配置できます。この例では、`MongoSessionHandler` を格納する `Extensions` ディレクトリを作成しました。
+Laravel には拡張機能を格納するデフォルトのディレクトリが含まれていないためです。好きな場所に自由に配置できます。この例では、`MongoSessionHandler` を格納する `Extensions` ディレクトリを作成しました。
 
 <!-- Since the purpose of these methods is not readily understandable, here is an overview of the purpose of each method: -->
 これらのメソッドの目的はすぐには理解できないため、各メソッドの目的の概要を次に示します。

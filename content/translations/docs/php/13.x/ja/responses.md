@@ -402,7 +402,7 @@ return response()->json([
 ```
 
 <!-- If you would like to create a JSONP response, you may use the `json` method in combination with the `withCallback` method: -->
-JSONP 応答を作成したい場合は、`json` メソッドを `withCallback` メソッドと組み合わせて使用​​できます。
+JSONP 応答を作成したい場合は、`json` メソッドを `withCallback` メソッドと組み合わせて使用できます。
 
 ```php
 return response()

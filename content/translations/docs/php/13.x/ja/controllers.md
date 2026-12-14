@@ -794,7 +794,7 @@ Route::apiResource('users', UserController::class)
 ```
 
 <!-- The `middlewareFor` method may also be used in conjunction with singleton and API singleton resource controllers: -->
-`middlewareFor` メソッドは、シングルトンおよび API シングルトン リソース コントローラと組み合わせて使用​​することもできます。
+`middlewareFor` メソッドは、シングルトンおよび API シングルトン リソース コントローラと組み合わせて使用することもできます。
 
 ```php
 Route::singleton('profile', ProfileController::class)

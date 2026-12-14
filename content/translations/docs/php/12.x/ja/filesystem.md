@@ -44,7 +44,7 @@ Laravel のファイルシステム構成ファイルは、`config/filesystems.p
 `local` ドライバは、Laravel アプリケーションを実行しているサーバー上にローカルに保存されているファイルと対話し、`sftp` ストレージドライバは SSH キーベースの FTP に使用されます。 `s3` ドライバは、Amazon の S3 クラウド ストレージ サービスへの書き込みに使用されます。
 
 > [!NOTE]
-> ディスクは好きなだけ構成でき、同じドライバを使用する複数のディスクを使用することもできます。
+> 必要な数だけディスクを設定できます。また、同じドライバを使うディスクを複数設定することもできます。
 
 <a name="the-local-driver"></a>
 <!-- ### The Local Driver -->
@@ -334,7 +334,7 @@ if (Storage::disk('s3')->missing('file.jpg')) {
 ### Downloading Files
 
 <!-- The `download` method may be used to generate a response that forces the user's browser to download the file at the given path. The `download` method accepts a filename as the second argument to the method, which will determine the filename that is seen by the user downloading the file. Finally, you may pass an array of HTTP headers as the third argument to the method: -->
-`download` メソッドは、ユーザーのブラウザに指定されたパスにファイルをダウンロードさせる応答を生成するために使用できます。 `download` メソッドは、メソッドの 2 番目の引数としてファイル名を受け入れます。これにより、ファイルをダウンロードするユーザーに表示されるファイル名が決まります。最後に、HTTP ヘッダーの配列を 3 番目の引数としてメソッドに渡すことができます。
+`download` メソッドは、ユーザーのブラウザに指定されたパスにあるファイルをダウンロードさせる応答を生成するために使用できます。 `download` メソッドは、メソッドの 2 番目の引数としてファイル名を受け入れます。これにより、ファイルをダウンロードするユーザーに表示されるファイル名が決まります。最後に、HTTP ヘッダーの配列を 3 番目の引数としてメソッドに渡すことができます。
 
 ```php
 return Storage::download('file.jpg');
@@ -469,7 +469,7 @@ class AppServiceProvider extends ServiceProvider
 #### Temporary Upload URLs
 
 > [!WARNING]
-> 一時アップロード URL を生成する機能は、`s3` ドライバと `local` ドライバでのみサポートされています。
+> 一時アップロード URL を生成する機能は、`s3` および `local` ドライバでのみサポートされています。
 
 <!-- If you need to generate a temporary URL that can be used to upload a file directly from your client-side application, you may use the `temporaryUploadUrl` method. This method accepts a path and a `DateTime` instance specifying when the URL should expire. The `temporaryUploadUrl` method returns an associative array which may be destructured into the upload URL and the headers that should be included with the upload request: -->
 クライアント側アプリケーションからファイルを直接アップロードするために使用できる一時 URL を生成する必要がある場合は、`temporaryUploadUrl` メソッドを使用できます。このメソッドは、パスと、URL の有効期限がいつ切れるかを指定する `DateTime` インスタンスを受け入れます。 `temporaryUploadUrl` メソッドは、アップロード URL とアップロード リクエストに含めるヘッダーに分解できる連想配列を返します。
@@ -679,7 +679,7 @@ $path = Storage::putFileAs(
 ```
 
 > [!WARNING]
-> 印刷不可能な Unicode 文字や無効な Unicode 文字は、ファイル パスから自動的に削除されます。したがって、ファイルパスをLaravelのファイルストレージメソッドに渡す前に、ファイルパスをサニタイズすることをお勧めします。ファイル パスは、`League\Flysystem\WhitespacePathNormalizer::normalizePath` メソッドを使用して正規化されます。
+> ファイルパスに含まれる印字できない文字や無効な Unicode 文字は、自動的に削除されます。そのため、Laravel のファイルストレージメソッドに渡す前に、ファイルパスをサニタイズすることを検討してください。ファイルパスは `League\Flysystem\WhitespacePathNormalizer::normalizePath` メソッドを使って正規化されます。
 
 <a name="specifying-a-disk"></a>
 <!-- #### Specifying a Disk -->
@@ -948,7 +948,7 @@ class ExampleTest extends TestCase
 デフォルトでは、`fake` メソッドは一時ディレクトリ内のすべてのファイルを削除します。これらのファイルを保持したい場合は、代わりに「persistentFake」メソッドを使用できます。ファイルのアップロードのテストの詳細については、[HTTP testing documentation's information on file uploads](/docs/12.x/http-tests#testing-file-uploads) を参照してください。
 
 > [!WARNING]
-> `image` メソッドには、[GD extension](https://www.php.net/manual/en/book.image.php) が必要です。
+> `image` メソッドを使用するには、[GD extension](https://www.php.net/manual/en/book.image.php) が必要です。
 
 <a name="custom-filesystems"></a>
 <!-- ## Custom Filesystems -->

@@ -265,7 +265,7 @@ Route::resource('photos', PhotoController::class)->withTrashed(['show']);
 #### Specifying The Resource Model
 
 <!-- If you are using [route model binding](/docs/9.x/routing#route-model-binding) and would like the resource controller's methods to type-hint a model instance, you may use the `--model` option when generating the controller: -->
-[route model binding](/docs/9.x/routing#route-model-binding) を使用していて、リソース コントローラのメソッドでモデル インスタンスのタイプヒントを取得したい場合は、コントローラの生成時に `--model` オプションを使用できます。
+[route model binding](/docs/9.x/routing#route-model-binding) を使用していて、リソース コントローラのメソッドにモデル インスタンスの型宣言を追加したい場合は、コントローラの生成時に `--model` オプションを使用できます。
 
 ```shell
 php artisan make:controller PhotoController --model=Photo --resource
@@ -306,7 +306,7 @@ Route::resource('photos', PhotoController::class)->except([
 #### API Resource Routes
 
 <!-- When declaring resource routes that will be consumed by APIs, you will commonly want to exclude routes that present HTML templates such as `create` and `edit`. For convenience, you may use the `apiResource` method to automatically exclude these two routes: -->
-API によって使用されるリソース ルートを宣言する場合、一般的に、`create` や `edit` などの HTML テンプレートを提示するルートを除外する必要があります。便宜上、`apiResource` メソッドを使用して、これら 2 つのルートを自動的に除外できます。
+API によって使用されるリソース ルートを宣言する場合、一般的には、`create` や `edit` などの HTML テンプレートを表示するルートを除外したいことが多いでしょう。便宜上、`apiResource` メソッドを使用して、これら 2 つのルートを自動的に除外できます。
 
 ```
 use App\Http\Controllers\PhotoController;

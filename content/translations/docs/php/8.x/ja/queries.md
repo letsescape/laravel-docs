@@ -601,7 +601,7 @@ $users = DB::table('users')
 ```
 
 <!-- The example above will produce the following SQL: -->
-上記の例では、次の SQL が生成されます。
+上の例では、次の SQL が生成されます。
 
 ```sql
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)

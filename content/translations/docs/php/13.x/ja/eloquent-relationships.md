@@ -450,7 +450,7 @@ $posts = Post::whereBelongsTo($user, 'author')->get();
 ### Has One of Many
 
 <!-- Sometimes a model may have many related models, yet you want to easily retrieve the "latest" or "oldest" related model of the relationship. For example, a `User` model may be related to many `Order` models, but you want to define a convenient way to interact with the most recent order the user has placed. You may accomplish this using the `hasOne` relationship type combined with the `ofMany` methods: -->
-場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Order` モデルに関連している可能性がありますが、ユーザーが行った最新の注文を操作する便利な方法を定義したいとします。これは、`hasOne` 関係タイプと `ofMany` メソッドを組み合わせて使用​​することで実現できます。
+場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Order` モデルに関連している可能性がありますが、ユーザーが行った最新の注文を操作する便利な方法を定義したいとします。これは、`hasOne` 関係タイプと `ofMany` メソッドを組み合わせて使用することで実現できます。
 
 ```php
 /**
@@ -492,7 +492,7 @@ public function largestOrder(): HasOne
 ```
 
 > [!WARNING]
-> PostgreSQL は UUID カラムに対する `MAX` 関数の実行をサポートしていないため、現在、one-of-many リレーションと PostgreSQL の UUID カラムを組み合わせて使用することはできません。
+> PostgreSQL は UUID 列に対する `MAX` 関数の実行をサポートしていないため、現時点では、PostgreSQL UUID 列と組み合わせて one-of-many リレーションシップを使用することはできません。
 
 <a name="converting-many-relationships-to-has-one-relationships"></a>
 <!-- #### Converting "Many" Relationships to Has One Relationships -->
@@ -1442,7 +1442,7 @@ foreach ($posts as $post) {
 ```
 
 <!-- In the example above, an "N + 1" query problem has been introduced because, even though comments were eager loaded for every `Post` model, Eloquent does not automatically hydrate the parent `Post` on each child `Comment` model. -->
-上の例では、すべての `Post` モデルに対してコメントを eager load しているにもかかわらず、Eloquent が各子 `Comment` モデルに親の `Post` を自動的に hydrate しないため、「N + 1」クエリ問題が発生しています。
+上記の例では、「N + 1」クエリ問題が発生しています。すべての `Post` モデルでコメントを Eager Load しているにもかかわらず、Eloquent は各子 `Comment` モデルに親の `Post` を自動的にハイドレートしないためです。
 
 <!-- If you would like Eloquent to automatically hydrate parent models onto their children, you may invoke the `chaperone` method when defining a `morphMany` relationship: -->
 Eloquent が親モデルをその子に自動的にハイドレートするようにしたい場合は、`morphMany` 関係を定義するときに `chaperone` メソッドを呼び出すことができます。
@@ -1461,7 +1461,7 @@ class Post extends Model
 ```
 
 <!-- Or, if you would like to opt-in to automatic parent hydration at run time, you may invoke the `chaperone` model when eager loading the relationship: -->
-または、実行時に親モデルの自動ハイドレーションを有効にする場合は、リレーションを Eager ロードする際に `chaperone` モデルを呼び出せます。
+または、実行時に親モデルの自動ハイドレーションを有効にしたい場合は、リレーションをEagerロードする際に `chaperone` モデルを呼び出します。
 
 ```php
 use App\Models\Post;
@@ -1476,7 +1476,7 @@ $posts = Post::with([
 ### One of Many (Polymorphic)
 
 <!-- Sometimes a model may have many related models, yet you want to easily retrieve the "latest" or "oldest" related model of the relationship. For example, a `User` model may be related to many `Image` models, but you want to define a convenient way to interact with the most recent image the user has uploaded. You may accomplish this using the `morphOne` relationship type combined with the `ofMany` methods: -->
-場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Image` モデルに関連している可能性がありますが、ユーザーがアップロードした最新の画像を操作する便利な方法を定義したいとします。これは、`morphOne` 関係タイプと `ofMany` メソッドを組み合わせて使用​​することで実現できます。
+場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Image` モデルに関連している可能性がありますが、ユーザーがアップロードした最新の画像を操作する便利な方法を定義したいとします。これは、`morphOne` 関係タイプと `ofMany` メソッドを組み合わせて使用することで実現できます。
 
 ```php
 /**
@@ -2299,7 +2299,7 @@ $books = Book::with([
 #### Nested Eager Loading `morphTo` Relationships
 
 <!-- If you would like to eager load a `morphTo` relationship, as well as nested relationships on the various entities that may be returned by that relationship, you may use the `with` method in combination with the `morphTo` relationship's `morphWith` method. To help illustrate this method, let's consider the following model: -->
-`morphTo` 関係、およびその関係によって返されるさまざまなエンティティのネストされた関係を一括ロードしたい場合は、`with` メソッドを `morphTo` 関係の `morphWith` メソッドと組み合わせて使用​​できます。この方法を説明するために、次のモデルを考えてみましょう。
+`morphTo` 関係、およびその関係によって返されるさまざまなエンティティのネストされた関係を一括ロードしたい場合は、`with` メソッドを `morphTo` 関係の `morphWith` メソッドと組み合わせて使用できます。この方法を説明するために、次のモデルを考えてみましょう。
 
 ```php
 <?php

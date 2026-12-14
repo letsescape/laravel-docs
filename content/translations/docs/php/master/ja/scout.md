@@ -34,10 +34,10 @@
 ## Introduction
 
 <!-- [Laravel Scout](https://github.com/laravel/scout) provides a simple, driver-based solution for adding full-text search to your [Eloquent models](/docs/master/eloquent). Using model observers, Scout will automatically keep your search indexes in sync with your Eloquent records. -->
-[Laravel Scout](https://github.com/laravel/scout) は、[Eloquent models](/docs/master/eloquent) に全文検索を追加するためのシンプルなドライバベースのソリューションを提供します。 Scout はモデル オブザーバを使用して、検索インデックスを Eloquent レコードと自動的に同期させます。
+[Laravel Scout](https://github.com/laravel/scout) は、[Eloquent models](/docs/master/eloquent) に全文検索を追加するための、シンプルなドライバベースのソリューションを提供します。モデルオブザーバを使用すると、Scout が検索インデックスと Eloquent のレコードを自動的に同期します。
 
 <!-- Scout ships with a built-in `database` engine that uses MySQL / PostgreSQL full-text indexes and `LIKE` clauses to search your existing database — no external service required. For most applications, this is all you need. For an overview of all search options available in Laravel, consult the [search documentation](/docs/master/search). -->
-Scout には、MySQL / PostgreSQL フルテキスト インデックスと `LIKE` 句を使用して既存のデータベースを検索する組み込みの `database` エンジンが付属しており、外部サービスは必要ありません。ほとんどのアプリケーションで必要なのはこれだけです。 Laravel で利用可能なすべての検索オプションの概要については、[search documentation](/docs/master/search) を参照してください。
+Scout には、MySQL / PostgreSQL の全文検索インデックスと `LIKE` 句を使って既存のデータベースを検索する、組み込みの `database` エンジンが用意されています。外部サービスは必要ありません。ほとんどのアプリケーションでは、これだけで十分です。Laravel で利用できる検索オプションの概要については、[search documentation](/docs/master/search)を参照してください。
 
 <!-- Scout also includes drivers for [Algolia](https://www.algolia.com/), [Meilisearch](https://www.meilisearch.com), and [Typesense](https://typesense.org) when you need features like typo tolerance, faceted filtering, or geo-search at massive scale. A "collection" driver is also available for local development, and you are free to write [custom engines](#custom-engines) as well. -->
 Scout には、タイプミス耐性、ファセット フィルター、大規模な地域検索などの機能が必要な場合に備えて、[Algolia](https://www.algolia.com/)、[Meilisearch](https://www.meilisearch.com)、[Typesense](https://typesense.org) のドライバも含まれています。 「コレクション」ドライバもローカル開発に使用でき、[custom engines](#custom-engines) も自由に作成できます。
@@ -82,7 +82,7 @@ class Post extends Model
 ### Queueing
 
 <!-- When using an engine that is not the `database` or `collection` engine, you should strongly consider configuring a [queue driver](/docs/master/queues) before using the library. Running a queue worker will allow Scout to queue all operations that sync your model information to your search indexes, providing much better response times for your application's web interface. -->
-`database` エンジンまたは `collection` エンジンではないエンジンを使用する場合は、ライブラリを使用する前に [queue driver](/docs/master/queues) を構成することを強く検討する必要があります。キューワーカーを実行すると、Scout はモデル情報を検索インデックスに同期するすべての操作をキューに入れることができるため、アプリケーションの Web インターフェイスの応答時間が大幅に向上します。
+`database` エンジンまたは `collection` エンジン以外のエンジンを使用する場合は、ライブラリを使用する前に [queue driver](/docs/master/queues) を設定することを強くおすすめします。キューワーカーを実行すると、モデルの情報を検索インデックスに同期するすべての処理を Scout のキューに入れられるため、アプリケーションのWebインターフェイスのレスポンスタイムを大幅に改善できます。
 
 <!-- Once you have configured a queue driver, set the value of the `queue` option in your `config/scout.php` configuration file to `true`: -->
 キュードライバを構成したら、`config/scout.php` 構成ファイルの `queue` オプションの値を `true` に設定します。
@@ -92,7 +92,7 @@ class Post extends Model
 ```
 
 <!-- Even when the `queue` option is set to `false`, it's important to remember that some Scout drivers like Algolia and Meilisearch always index records asynchronously. In other words, even though the index operation has completed within your Laravel application, the search engine itself may not reflect the new and updated records immediately. -->
-`queue` オプションが `false` に設定されている場合でも、Algolia や Meil​​isearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。言い換えれば、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
+`queue` オプションが `false` に設定されている場合でも、Algolia や Meilisearch などの一部の Scout ドライバは常に非同期でレコードのインデックスを作成することに留意することが重要です。言い換えれば、Laravel アプリケーション内でインデックス操作が完了したとしても、検索エンジン自体には新しいレコードや更新されたレコードがすぐに反映されない可能性があります。
 
 <!-- To specify the connection and queue that your Scout jobs utilize, you may define the `queue` configuration option as an array: -->
 Scout ジョブが使用する接続とキューを指定するには、`queue` 構成オプションを配列として定義できます。
@@ -134,14 +134,14 @@ composer require algolia/algoliasearch-client-php
 [Meilisearch](https://www.meilisearch.com) は、高速なオープンソースの検索エンジンです。 Meilisearch をローカル マシンにインストールする方法がわからない場合は、Laravel が公式にサポートする Docker 開発環境である [Laravel Sail](/docs/master/sail#meilisearch) を使用できます。
 
 <!-- When using the Meilisearch driver you will need to install the Meilisearch PHP SDK via the Composer package manager: -->
-Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meil​​isearch PHP SDK をインストールする必要があります。
+Meilisearch ドライバを使用する場合は、Composer パッケージ マネージャーを介して Meilisearch PHP SDK をインストールする必要があります。
 
 ```shell
 composer require meilisearch/meilisearch-php http-interop/http-factory-guzzle
 ```
 
 <!-- Then, set the `SCOUT_DRIVER` environment variable as well as your Meilisearch `host` and `key` credentials within your application's `.env` file: -->
-次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meil​​isearch `host` および `key` 資格情報を設定します。
+次に、アプリケーションの `.env` ファイル内で、`SCOUT_DRIVER` 環境変数と Meilisearch `host` および `key` 資格情報を設定します。
 
 ```ini
 SCOUT_DRIVER=meilisearch
@@ -156,7 +156,7 @@ Meilisearch の詳細については、[Meilisearch documentation](https://docs.
 さらに、[Meilisearch's documentation regarding binary compatibility](https://github.com/meilisearch/meilisearch-php#-compatibility-with-meilisearch) を確認して、Meilisearch バイナリ バージョンと互換性のある `meilisearch/meilisearch-php` のバージョンをインストールしていることを確認する必要があります。
 
 > [!WARNING]
-> Meilisearch を利用するアプリケーションで Scout をアップグレードする場合は、常に Meil​​isearch サービス自体に [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases) を実行する必要があります。
+> Meilisearch を利用するアプリケーションで Scout をアップグレードする場合は、常に Meilisearch サービス自体に [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases) を実行する必要があります。
 
 <a name="typesense"></a>
 <!-- ### Typesense -->
@@ -166,7 +166,7 @@ Meilisearch の詳細については、[Meilisearch documentation](https://docs.
 [Typesense](https://typesense.org) は超高速のオープンソース検索エンジンで、キーワード検索、セマンティック検索、地理検索、ベクトル検索をサポートしています。
 
 <!-- You can [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) Typesense or use [Typesense Cloud](https://cloud.typesense.org). -->
-[self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) Typesense または [Typesense Cloud](https://cloud.typesense.org) を使用できます。
+Typesense を [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) するか、[Typesense Cloud](https://cloud.typesense.org) を使用できます。
 
 <!-- To get started using Typesense with Scout, install the Typesense PHP SDK via the Composer package manager: -->
 Scout で Typesense の使用を開始するには、Composer パッケージ マネージャーを介して Typesense PHP SDK をインストールします。
@@ -185,7 +185,7 @@ TYPESENSE_HOST=localhost
 ```
 
 <!-- If you are using [Laravel Sail](/docs/master/sail), you may need to adjust the `TYPESENSE_HOST` environment variable to match the Docker container name. You may also optionally specify your installation's port, path, and protocol: -->
-[Laravel Sail](/docs/master/sail) を使用している場合は、Docker コンテナー名と一致するように `TYPESENSE_HOST` 環境変数を調整する必要がある場合があります。オプションで、インストールのポート、パス、プロトコルを指定することもできます。
+[Laravel Sail](/docs/master/sail) を使用している場合は、Docker コンテナ名に合わせて `TYPESENSE_HOST` 環境変数を調整する必要がある場合があります。また、インストール時のポート、パス、プロトコルを指定することもできます。
 
 ```ini
 TYPESENSE_PORT=8108
@@ -205,7 +205,7 @@ Typesense コレクションの追加の設定とスキーマ定義は、アプ�
 ### Configuring Searchable Data
 
 <!-- By default, the entire `toArray` form of a given model will be persisted to its search index. If you would like to customize the data that is synchronized to the search index, you may override the `toSearchableArray` method on the model: -->
-デフォルトでは、特定のモデルの `toArray` フォーム全体が検索インデックスに保存されます。検索インデックスに同期されるデータをカスタマイズしたい場合は、モデルの `toSearchableArray` メソッドをオーバーライドできます。
+デフォルトでは、特定のモデルの `toArray` で得られる配列全体が検索インデックスに保存されます。検索インデックスに同期されるデータをカスタマイズしたい場合は、モデルの `toSearchableArray` メソッドをオーバーライドできます。
 
 ```php
 <?php
@@ -275,7 +275,7 @@ class User extends Model
 ### Database Engine
 
 > [!WARNING]
-> データベース エンジンは現在、MySQL と PostgreSQL をサポートしており、どちらも高速な全文列インデックス作成をサポートします。
+> 現在、このデータベースエンジンは MySQL と PostgreSQL をサポートしており、どちらも高速な全文カラムインデックス作成に対応しています。
 
 <!-- The `database` engine uses MySQL / PostgreSQL full-text indexes and `LIKE` clauses to search your existing database directly. For many applications, this is the simplest and most practical way to add search — no external service or additional infrastructure required. -->
 `database` エンジンは、MySQL / PostgreSQL フルテキスト インデックスと `LIKE` 句を使用して、既存のデータベースを直接検索します。多くのアプリケーションにとって、これは検索を追加する最も簡単で実用的な方法であり、外部サービスや追加のインフラストラクチャは必要ありません。
@@ -294,7 +294,7 @@ SCOUT_DRIVER=database
 #### Customizing Database Searching Strategies
 
 <!-- By default, the database engine will execute a `LIKE` query against every model attribute that you have [configured as searchable](#configuring-searchable-data). However, you can assign more efficient search strategies to specific columns. The `SearchUsingFullText` attribute will use your database's full-text index for that column, while `SearchUsingPrefix` will only match the beginning of strings (`example%`) instead of searching within the entire string (`%example%`). -->
-デフォルトでは、データベース エンジンは、[configured as searchable](#configuring-searchable-data) を持つすべてのモデル属性に対して `LIKE` クエリを実行します。ただし、より効率的な検索戦略を特定の列に割り当てることができます。 `SearchUsingFullText` 属性はその列に対してデータベースのフルテキスト インデックスを使用しますが、`SearchUsingPrefix` は文字列全体 (`%example%`) 内を検索するのではなく、文字列の先頭 (`example%`) のみに一致します。
+デフォルトでは、データベース エンジンは、検索可能に設定したすべてのモデル属性（[configured as searchable](#configuring-searchable-data)）に対して `LIKE` クエリを実行します。ただし、より効率的な検索戦略を特定の列に割り当てることができます。 `SearchUsingFullText` 属性はその列に対してデータベースのフルテキスト インデックスを使用しますが、`SearchUsingPrefix` は文字列全体 (`%example%`) 内を検索するのではなく、文字列の先頭 (`example%`) のみに一致します。
 
 <!-- To define this behavior, assign PHP attributes to your model's `toSearchableArray` method. Any columns without an attribute will continue to use the default `LIKE` strategy: -->
 この動作を定義するには、モデルの `toSearchableArray` メソッドに PHP 属性を割り当てます。属性のない列は、引き続きデフォルトの `LIKE` 戦略を使用します。
@@ -322,7 +322,7 @@ public function toSearchableArray(): array
 ```
 
 > [!WARNING]
-> 列でフルテキスト クエリ制約を使用するように指定する前に、列に [full text index](/docs/master/migrations#available-index-types) が割り当てられていることを確認してください。
+> カラムに全文検索クエリ制約を指定する前に、そのカラムに [full text index](/docs/master/migrations#available-index-types) が作成されていることを確認してください。
 
 <a name="collection-engine"></a>
 <!-- ### Collection Engine -->
@@ -332,7 +332,7 @@ public function toSearchableArray(): array
 「コレクション」エンジンは、迅速なプロトタイプ、非常に小さなデータセット (数百レコード)、またはテストの実行を目的としています。データベースからすべての可能なレコードを取得し、Laravel の `Str::is` ヘルパを使用してそれらを PHP でフィルタリングするため、インデックス作成やデータベース固有の機能は必要ありません。些細な使用例を超える場合は、代わりに [database engine](#database-engine) を使用する必要があります。
 
 <!-- To use the collection engine, you may simply set the value of the `SCOUT_DRIVER` environment variable to `collection`, or specify the `collection` driver directly in your application's `scout` configuration file: -->
-収集エンジンを使用するには、単に `SCOUT_DRIVER` 環境変数の値を `collection` に設定するか、アプリケーションの `scout` 構成ファイルで `collection` ドライバを直接指定します。
+コレクションエンジンを使用するには、単に `SCOUT_DRIVER` 環境変数の値を `collection` に設定するか、アプリケーションの `scout` 構成ファイルで `collection` ドライバを直接指定します。
 
 ```ini
 SCOUT_DRIVER=collection
@@ -549,7 +549,7 @@ php artisan scout:sync-index-settings
 #### Searchable Data Types
 
 <!-- Meilisearch will only perform filter operations (`>`, `<`, etc.) on data of the correct type. When customizing your searchable data, you should ensure that numeric values are cast to their correct type: -->
-Meilisearch は、正しいタイプのデータに対してフィルター操作 (`>`、`<` など) のみを実行します。検索可能なデータをカスタマイズするときは、数値が正しい型にcastされていることを確認する必要があります。
+Meilisearch は、正しい型のデータに対してのみフィルター操作 (`>`、`<` など) を実行します。検索可能なデータをカスタマイズするときは、数値が正しい型にcastされていることを確認する必要があります。
 
 ```php
 public function toSearchableArray()
@@ -646,7 +646,7 @@ php artisan scout:import "App\Models\Post"
 ```
 
 <!-- The `scout:queue-import` command may be used to import all of your existing records using [queued jobs](/docs/master/queues): -->
-`scout:queue-import` コマンドを使用すると、[queued jobs](/docs/master/queues) を使用して既存のレコードをすべてインポートできます。
+既存のすべてのレコードを [queued jobs](/docs/master/queues) を使用してインポートするには、`scout:queue-import` コマンドを使用できます。
 
 ```shell
 php artisan scout:queue-import "App\Models\Post" --chunk=500
@@ -664,7 +664,7 @@ php artisan scout:flush "App\Models\Post"
 #### Modifying the Import Query
 
 <!-- If you would like to modify the query that is used to retrieve all of your models for batch importing, you may define a `makeAllSearchableUsing` method on your model. This is a great place to add any eager relationship loading that may be necessary before importing your models: -->
-バッチインポート用にすべてのモデルを取得するために使用されるクエリを変更したい場合は、モデルに `makeAllSearchableUsing` メソッドを定義できます。ここは、モデルをインポートする前に必要となる可能性のある積極的な関係の読み込みを追加するのに最適な場所です。
+バッチインポート用にすべてのモデルを取得するために使用されるクエリを変更したい場合は、モデルに `makeAllSearchableUsing` メソッドを定義できます。ここは、モデルをインポートする前に必要となる可能性のあるリレーションの Eager Loading を追加するのに適した場所です。
 
 ```php
 use Illuminate\Database\Eloquent\Builder;
@@ -686,7 +686,7 @@ protected function makeAllSearchableUsing(Builder $query): Builder
 ### Adding Records
 
 <!-- Once you have added the `Laravel\Scout\Searchable` trait to a model, all you need to do is `save` or `create` a model instance and it will automatically be added to your search index. If you have configured Scout to [use queues](#queueing) this operation will be performed in the background by your queue worker: -->
-`Laravel\Scout\Searchable` トレイトをモデルに追加したら、モデル インスタンスに `save` または `create` を追加するだけで、検索インデックスに自動的に追加されます。 Scout を [use queues](#queueing) に構成した場合、この操作はキューワーカーによってバックグラウンドで実行されます。
+`Laravel\Scout\Searchable` トレイトをモデルに追加したら、`save` または `create` でモデルインスタンスを保存するだけで、検索インデックスに自動的に追加されます。 Scout を [use queues](#queueing) に構成した場合、この操作はキューワーカーによってバックグラウンドで実行されます。
 
 ```php
 use App\Models\Order;
@@ -703,7 +703,7 @@ $order->save();
 #### Adding Records via Query
 
 <!-- If you would like to add a collection of models to your search index via an Eloquent query, you may chain the `searchable` method onto the Eloquent query. The `searchable` method will [chunk the results](/docs/master/eloquent#chunking-results) of the query and add the records to your search index. Again, if you have configured Scout to use queues, all of the chunks will be imported in the background by your queue workers: -->
-Eloquent クエリを介してモデルのコレクションを検索インデックスに追加したい場合は、`searchable` メソッドを Eloquent クエリにチェーンできます。 `searchable` メソッドは、クエリの [chunk the results](/docs/master/eloquent#chunking-results) を実行し、レコードを検索インデックスに追加します。繰り返しますが、キューを使用するように Scout を構成している場合、すべてのチャンクがキューワーカーによってバックグラウンドでインポートされます。
+Eloquent クエリを使ってモデルのコレクションを検索インデックスに追加する場合は、Eloquent クエリに `searchable` メソッドをチェーンできます。`searchable` メソッドはクエリの [chunk the results](/docs/master/eloquent#chunking-results) を実行し、レコードを検索インデックスに追加します。また、Scout でキューを使用するよう設定している場合は、すべてのチャンクがキューワーカーによってバックグラウンドでインポートされます。
 
 ```php
 use App\Models\Order;
@@ -733,7 +733,7 @@ $orders->searchable();
 ### Updating Records
 
 <!-- To update a searchable model, you only need to update the model instance's properties and `save` the model to your database. Scout will automatically persist the changes to your search index: -->
-検索可能なモデルを更新するには、モデル インスタンスのプロパティとデータベースのモデルを `save` 更新するだけです。 Scout は、検索インデックスへの変更を自動的に永続化します。
+検索可能なモデルを更新するには、モデルインスタンスのプロパティを更新し、`save` でモデルをデータベースに保存するだけです。 Scout は、検索インデックスへの変更を自動的に永続化します。
 
 ```php
 use App\Models\Order;
@@ -807,7 +807,7 @@ public function searchIndexShouldBeUpdated(): bool
 ### Removing Records
 
 <!-- To remove a record from your index you may simply `delete` the model from the database. This may be done even if you are using [soft deleted](/docs/master/eloquent#soft-deleting) models: -->
-インデックスからレコードを削除するには、データベースからモデルを `delete` するだけです。これは、[soft deleted](/docs/master/eloquent#soft-deleting) モデルを使用している場合でも実行できます。
+インデックスからレコードを削除するには、データベースからモデルを `delete` するだけです。[soft deleted](/docs/master/eloquent#soft-deleting) モデルを使用している場合でも、この方法で削除できます。
 
 ```php
 use App\Models\Order;
@@ -881,7 +881,7 @@ public function shouldBeSearchable(): bool
 `shouldBeSearchable` メソッドは、`save` および `create` メソッド、クエリ、または関係を通じてモデルを操作する場合にのみ適用されます。 `searchable` メソッドを使用してモデルまたはコレクションを直接検索可能にすると、`shouldBeSearchable` メソッドの結果がオーバーライドされます。
 
 > [!WARNING]
-> 検索可能なすべてのデータは常にデータベースに保存されるため、Scout の「データベース」エンジンを使用する場合、`shouldBeSearchable` メソッドは適用できません。データベース エンジンを使用するときに同様の動作を実現するには、代わりに [where clauses](#where-clauses) を使用する必要があります。
+> Scout の "database" エンジンを使用する場合、`shouldBeSearchable` メソッドは適用されません。検索可能なデータは常にデータベースに保存されるためです。database エンジンで同様の動作を実現するには、代わりに [where clauses](#where-clauses) を使用してください。
 
 <a name="searching"></a>
 <!-- ## Searching -->
@@ -960,7 +960,7 @@ $orders = Order::search('Star Trek')->whereNotIn(
 ```
 
 > [!WARNING]
-> アプリケーションが Meil​​isearch を使用している場合は、Scout の「where」句を使用する前に、アプリケーションの [filterable attributes](#meilisearch-index-settings) を構成する必要があります。
+> アプリケーションで Meilisearch を使用している場合、Scout の「where」句を使う前に、アプリケーションの [filterable attributes](#meilisearch-index-settings) を設定する必要があります。
 
 <a name="customizing-the-eloquent-results-query"></a>
 <!-- #### Customizing the Eloquent Results Query -->
@@ -986,7 +986,7 @@ $orders = Order::search('Star Trek')
 ### Pagination
 
 <!-- In addition to retrieving a collection of models, you may paginate your search results using the `paginate` method. This method will return an `Illuminate\Pagination\LengthAwarePaginator` instance just as if you had [paginated a traditional Eloquent query](/docs/master/pagination): -->
-モデルのコレクションを取得するだけでなく、`paginate` メソッドを使用して検索結果をページ分割することもできます。このメソッドは、[paginated a traditional Eloquent query](/docs/master/pagination) がある場合と同様に、`Illuminate\Pagination\LengthAwarePaginator` インスタンスを返します。
+モデルのコレクションを取得するだけでなく、`paginate` メソッドを使って検索結果をページネーションすることもできます。このメソッドは、[paginated a traditional Eloquent query](/docs/master/pagination)と同様に、`Illuminate\Pagination\LengthAwarePaginator` インスタンスを返します。
 
 ```php
 use App\Models\Order;
@@ -1009,7 +1009,7 @@ $orders = Order::search('Star Trek')->simplePaginate(15);
 ```
 
 <!-- Once you have retrieved the results, you may display the results and render the page links using [Blade](/docs/master/blade) just as if you had paginated a traditional Eloquent query: -->
-結果を取得したら、従来の Eloquent クエリをページ分割した場合と同じように、[Blade](/docs/master/blade) を使用して結果を表示し、ページ リンクをレンダリングできます。
+結果を取得したら、従来の Eloquent クエリをページネーションした場合と同じように、結果を表示し、[Blade](/docs/master/blade) を使ってページリンクをレンダリングできます。
 
 ```html
 <div class="container">
@@ -1034,14 +1034,14 @@ Route::get('/orders', function (Request $request) {
 ```
 
 > [!WARNING]
-> 検索エンジンは Eloquent モデルのグローバル スコープ定義を認識しないため、Scout ページネーションを利用するアプリケーションではグローバル スコープを利用しないでください。または、Scout 経由で検索するときに、グローバル スコープの制約を再作成する必要があります。
+> 検索エンジンは Eloquent モデルのグローバルスコープの定義を認識しないため、Scout のページネーションを使うアプリケーションではグローバルスコープを使用しないでください。または、Scout で検索する際にグローバルスコープの制約を再現してください。
 
 <a name="soft-deleting"></a>
 <!-- ### Soft Deleting -->
 ### Soft Deleting
 
 <!-- If your indexed models are [soft deleting](/docs/master/eloquent#soft-deleting) and you need to search your soft deleted models, set the `soft_delete` option of the `config/scout.php` configuration file to `true`: -->
-インデックス付きモデルが [soft deleting](/docs/master/eloquent#soft-deleting) で、論理的に削除されたモデルを検索する必要がある場合は、`config/scout.php` 構成ファイルの `soft_delete` オプションを `true` に設定します。
+インデックス対象のモデルで[soft deleting](/docs/master/eloquent#soft-deleting)を使用しており、ソフトデリート済みのモデルも検索する必要がある場合は、`config/scout.php` 設定ファイルの `soft_delete` オプションを `true` に設定します。
 
 ```php
 'soft_delete' => true,

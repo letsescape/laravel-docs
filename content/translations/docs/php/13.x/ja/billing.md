@@ -629,7 +629,7 @@ $taxIds = $user->taxIds();
 ```
 
 <!-- You can also retrieve a specific tax ID for a customer by its identifier: -->
-顧客の特​​定の納税者 ID を識別子によって取得することもできます。
+顧客の特定の納税者 ID を識別子によって取得することもできます。
 
 ```php
 $taxId = $user->findTaxId('txi_belgium');
@@ -2970,7 +2970,7 @@ CASHIER_PAYMENT_NOTIFICATION=Laravel\Cashier\Notifications\ConfirmPayment
 セッション外の支払い確認通知が確実に配信されるようにするには、アプリケーションの [Stripe webhooks are configured](#handling-stripe-webhooks) と `invoice.payment_action_required` Webhook が Stripe ダッシュボードで有効になっていることを確認してください。さらに、`Billable` モデルは Laravel の `Illuminate\Notifications\Notifiable` トレイトも使用する必要があります。
 
 > [!WARNING]
-> 追加の確認が必要な支払いを顧客が手動で行っている場合でも、通知は送信されます。残念ながら、Stripe は支払いが手動、つまり「off-session」で行われたことを判別できません。ただし、支払いの確認後に顧客が支払いページを開くと、「支払いが完了しました」というメッセージが表示されます。同じ支払いを誤って二度確認して、二重に請求されることはありません。
+> 追加の確認が必要な支払いを顧客が手動で行っている場合でも、通知は送信されます。残念ながら、Stripe は支払いが手動で行われたのか、「off-session」で行われたのかを判別できません。ただし、支払いの確認後に顧客が支払いページを開くと、「支払いが完了しました」というメッセージが表示されます。同じ支払いを誤って二度確認して、二重に請求されることはありません。
 
 <a name="stripe-sdk"></a>
 <!-- ## Stripe SDK -->

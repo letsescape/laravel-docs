@@ -58,7 +58,7 @@ php artisan boost:install
 Laravel Boost がインストールされたら、Cursor、Claude Code、または選択した AI エージェントを使用してコーディングを開始する準備が整います。
 
 > [!NOTE]
-> 生成された MCP 構成ファイル (`.mcp.json`)、ガイドライン ファイル (`CLAUDE.md`、`AGENTS.md`、`junie/` など)、および `boost.json` 構成ファイルをアプリケーションの `.gitignore` に自由に追加してください。これらのファイルは、`boost:install` および `boost:update` の実行時に自動的に再生成されます。
+> `boost:install` および `boost:update` の実行時にこれらのファイルは自動的に再生成されるため、生成された MCP 設定ファイル（`.mcp.json`）、ガイドラインファイル（`CLAUDE.md`、`AGENTS.md`、`junie/` など）、`boost.json` 設定ファイルをアプリケーションの `.gitignore` に自由に追加できます。
 
 <a name="set-up-your-agents"></a>
 <!-- ### Set Up Your Agents -->

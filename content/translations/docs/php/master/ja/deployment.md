@@ -175,7 +175,7 @@ php artisan config:cache
 このコマンドは、Laravel のすべての設定ファイルを単一のキャッシュされたファイルに結合します。これにより、設定値をロードするときにフレームワークがファイルシステムにアクセスする必要がある回数が大幅に削減されます。
 
 > [!WARNING]
-> デプロイメントプロセス中に `config:cache` コマンドを実行する場合は、構成ファイル内からのみ `env` 関数を呼び出していることを確認する必要があります。構成がキャッシュされると、`.env` ファイルはロードされなくなり、`.env` 変数に対する `env` 関数の呼び出しはすべて `null` を返します。
+> デプロイ時に `config:cache` コマンドを実行する場合は、`env` 関数を設定ファイル内でのみ呼び出していることを確認してください。設定をキャッシュすると `.env` ファイルは読み込まれなくなり、`.env` の変数に対する `env` 関数の呼び出しはすべて `null` を返します。
 
 <a name="caching-events"></a>
 <!-- ### Caching Events -->
@@ -221,7 +221,7 @@ php artisan view:cache
 ## Reloading Services
 
 > [!NOTE]
-> [Laravel Cloud](https://cloud.laravel.com) にデプロイする場合、すべてのサービスの正常なリロードが自動的に処理されるため、`reload` コマンドを使用する必要はありません。
+> [Laravel Cloud](https://cloud.laravel.com) にデプロイする場合、`reload` コマンドを使う必要はありません。すべてのサービスのグレースフルリロードは自動的に処理されます。
 
 <!-- After deploying a new version of your application, any long-running services such as queue workers, Laravel Reverb, or Laravel Octane should be reloaded / restarted to use the new code. Laravel provides a single `reload` Artisan command that will terminate these services: -->
 アプリケーションの新しいバージョンをデプロイした後、キューワーカー、Laravel Reverb、Laravel Octane などの長時間実行されるサービスは、新しいコードを使用するために再ロード/再起動する必要があります。 Laravel は、これらのサービスを終了する単一の `reload` Artisan コマンドを提供します。
@@ -241,7 +241,7 @@ php artisan reload
 `config/app.php` 構成ファイルのデバッグ オプションにより、エラーに関する情報が実際にユーザーにどの程度表示されるかが決まります。デフォルトでは、このオプションは、アプリケーションの `.env` ファイルに保存されている `APP_DEBUG` 環境変数の値を尊重するように設定されています。
 
 > [!WARNING]
-> **運用環境では、この値は常に `false` である必要があります。本番環境で `APP_DEBUG` 変数が `true` に設定されている場合、機密の構成値がアプリケーションのエンド ユーザーに公開される危険があります。**
+> **本番環境では、この値は常に `false` にしてください。本番環境で `APP_DEBUG` 変数が `true` に設定されていると、機密性の高い設定値がアプリケーションのエンドユーザーに漏えいするおそれがあります。**
 
 <a name="the-health-route"></a>
 <!-- ## The Health Route -->

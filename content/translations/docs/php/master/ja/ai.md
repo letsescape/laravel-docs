@@ -16,7 +16,7 @@
 ## Introduction
 
 <!-- Laravel is uniquely positioned to be the best framework for AI assisted and agentic development. The rise of AI coding agents like [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [OpenCode](https://opencode.ai), [Cursor](https://cursor.com), and [GitHub Copilot](https://github.com/features/copilot) has transformed how developers write code. These tools can generate entire features, debug complex issues, and refactor code at unprecedented speed - but their effectiveness depends heavily on how well they understand your codebase. -->
-Laravel は、AI 支援およびエージェント開発に最適なフレームワークとして独自の立場にあります。 [Claude Code](https://docs.anthropic.com/en/docs/claude-code)、[OpenCode](https://opencode.ai)、[Cursor](https://cursor.com)、[GitHub Copilot](https://github.com/features/copilot) などの AI コーディング エージェントの台頭により、開発者のコ​​ードの書き方は変わりました。これらのツールは、前例のない速度で機能全体を生成し、複雑な問題をデバッグし、コードをリファクタリングできます。しかし、その有効性は、コードベースをどの程度理解しているかに大きく依存します。
+Laravel は、AI 支援およびエージェント開発に最適なフレームワークとして独自の立場にあります。 [Claude Code](https://docs.anthropic.com/en/docs/claude-code)、[OpenCode](https://opencode.ai)、[Cursor](https://cursor.com)、[GitHub Copilot](https://github.com/features/copilot) などの AI コーディング エージェントの台頭により、開発者のコードの書き方は変わりました。これらのツールは、前例のない速度で機能全体を生成し、複雑な問題をデバッグし、コードをリファクタリングできます。しかし、その有効性は、コードベースをどの程度理解しているかに大きく依存します。
 
 <a name="why-laravel-for-ai-development"></a>
 <!-- ### Why Laravel for AI Development? -->
@@ -57,7 +57,7 @@ php artisan boost:install
 ```
 
 <!-- The installer will auto-detect your IDE and AI agents, allowing you to select the integrations that make sense for your project. Boost will generate the necessary configuration files, such as `.mcp.json` for MCP-compatible editors and guideline files for AI context. -->
-インストーラーは IDE エージェントと AI エージェントを自動検出し、プロジェクトに適した統合を選択できるようにします。 Boost は、MCP 互換エディター用の `.mcp.json` や AI コンテキスト用のガイドライン ファイルなど、必要な構成ファイルを生成します。
+インストーラーは IDE と AI エージェントを自動検出し、プロジェクトに適した統合を選択できるようにします。 Boost は、MCP 互換エディター用の `.mcp.json` や AI コンテキスト用のガイドライン ファイルなど、必要な構成ファイルを生成します。
 
 > [!NOTE]
 > 各開発者が独自の環境を構成したい場合は、`.mcp.json`、`CLAUDE.md`、`boost.json` などの生成された構成ファイルを `.gitignore` に安全に追加できます。

@@ -941,7 +941,7 @@ public function backoff(OrderShipped $event): array
 #### Specifying Queued Listener Max Exceptions
 
 <!-- Sometimes you may wish to specify that a queued listener may be attempted many times, but should fail if the retries are triggered by a given number of unhandled exceptions (as opposed to being released by the `release` method directly). To accomplish this, you may use the `Tries` and `MaxExceptions` attributes on your listener class: -->
-場合によっては、キューに入れられたリスナを何度も試行できるが、(`release` メソッドによって直接解放されるのではなく) 指定された数の未処理の例外によって再試行がトリガーされた場合は失敗するように指定したい場合があります。これを実現するには、リスナ クラスで `Tries` 属性と `MaxExceptions` 属性を使用します。
+場合によっては、キューに入れたリスナの再試行を何度も許可しつつ、未処理の例外による再試行が指定回数に達したら失敗とすることができます。`release` メソッドで直接キューに戻した場合は、この回数に含めません。これを実現するには、リスナ クラスで `Tries` 属性と `MaxExceptions` 属性を使用します。
 
 ```php
 <?php

@@ -366,7 +366,7 @@ Blade は、テンプレートの継承とデータの表示に加えて、条�
 #### Session Directives
 
 <!-- The `@session` directive may be used to determine if a [session](/docs/13.x/session) value exists. If the session value exists, the template contents within the `@session` and `@endsession` directives will be evaluated. Within the `@session` directive's contents, you may echo the `$value` variable to display the session value: -->
-`@session` ディレクティブは、[session](/docs/13.x/session) 値が存在するかどうかを判断するために使用できます。セッション値が存在する場合、`@session` および `@endsession` ディレクティブ内のテンプレートの内容が評価されます。 `@session` ディレクティブの内容内で、`$value` 変数をエコーし​​てセッション値を表示できます。
+`@session` ディレクティブは、[session](/docs/13.x/session) 値が存在するかどうかを判断するために使用できます。セッション値が存在する場合、`@session` および `@endsession` ディレクティブ内のテンプレートの内容が評価されます。 `@session` ディレクティブの内容内で、`$value` 変数をエコーしてセッション値を表示できます。
 
 ```blade
 @session('status')
@@ -381,7 +381,7 @@ Blade は、テンプレートの継承とデータの表示に加えて、条�
 #### Context Directives
 
 <!-- The `@context` directive may be used to determine if a [context](/docs/13.x/context) value exists. If the context value exists, the template contents within the `@context` and `@endcontext` directives will be evaluated. Within the `@context` directive's contents, you may echo the `$value` variable to display the context value: -->
-`@context` ディレクティブは、[context](/docs/13.x/context) 値が存在するかどうかを判断するために使用できます。コンテキスト値が存在する場合、`@context` および `@endcontext` ディレクティブ内のテンプレートの内容が評価されます。 `@context` ディレクティブの内容内で、`$value` 変数をエコーし​​てコンテキスト値を表示できます。
+`@context` ディレクティブは、[context](/docs/13.x/context) 値が存在するかどうかを判断するために使用できます。コンテキスト値が存在する場合、`@context` および `@endcontext` ディレクティブ内のテンプレートの内容が評価されます。 `@context` ディレクティブの内容内で、`$value` 変数をエコーしてコンテキスト値を表示できます。
 
 ```blade
 @context('canonical')
@@ -570,7 +570,7 @@ switch ステートメントは、`@switch`、`@case`、`@break`、`@default`、
 ### Additional Attributes
 
 <!-- For convenience, you may use the `@checked` directive to easily indicate if a given HTML checkbox input is "checked". This directive will echo `checked` if the provided condition evaluates to `true`: -->
-便宜上、`@checked` ディレクティブを使用して、特定の HTML チェックボックス入力が「チェックされている」かどうかを簡単に示すことができます。このディレクティブは、指定された条件が `true` と評価される場合、`checked` をエコーし​​ます。
+便宜上、`@checked` ディレクティブを使用して、特定の HTML チェックボックス入力が「チェックされている」かどうかを簡単に示すことができます。このディレクティブは、指定された条件が `true` と評価される場合、`checked` をエコーします。
 
 ```blade
 <input
@@ -727,7 +727,7 @@ Blade の `@each` ディレクティブを使用して、ループとインク�
 ```
 
 <!-- Since the `@once` directive is often used in conjunction with the `@push` or `@prepend` directives, the `@pushOnce` and `@prependOnce` directives are available for your convenience: -->
-`@once` ディレクティブは、`@push` または `@prepend` ディレクティブと組み合わせて使用​​されることが多いため、便宜のために `@pushOnce` および `@prependOnce` ディレクティブを使用できます。
+`@once` ディレクティブは、`@push` または `@prepend` ディレクティブと組み合わせて使用されることが多いため、便宜のために `@pushOnce` および `@prependOnce` ディレクティブを使用できます。
 
 ```blade
 @pushOnce('scripts')
@@ -1757,7 +1757,7 @@ php artisan make:component forms.input --view
 ### Data Properties / Attributes
 
 <!-- Since anonymous components do not have any associated class, you may wonder how you may differentiate which data should be passed to the component as variables and which attributes should be placed in the component's [attribute bag](#component-attributes). -->
-匿名コンポーネントには関連付けられたクラスがないため、どのデータを変数としてコンポーネントに渡す必要があるのか​​、またどの属性をコンポーネントの [attribute bag](#component-attributes) に配置する必要があるのか​​をどのように区別すればよいのか疑問に思うかもしれません。
+匿名コンポーネントには関連付けられたクラスがないため、どのデータを変数としてコンポーネントに渡す必要があるのか、またどの属性をコンポーネントの [attribute bag](#component-attributes) に配置する必要があるのかをどのように区別すればよいのか疑問に思うかもしれません。
 
 <!-- You may specify which attributes should be considered data variables using the `@props` directive at the top of your component's Blade template. All other attributes on the component will be available via the component's attribute bag. If you wish to give a data variable a default value, you may specify the variable's name as the array key and the default value as the array value: -->
 コンポーネントの Blade テンプレートの先頭にある `@props` ディレクティブを使用して、どの属性をデータ変数と見なすかを指定できます。コンポーネントの他のすべての属性は、コンポーネントの属性バッグを介して利用可能になります。データ変数にデフォルト値を与えたい場合は、変数の名前を配列キーとして指定し、デフォルト値を配列値として指定できます。
@@ -2057,7 +2057,7 @@ HTML フォームは `PUT`、`PATCH`、または `DELETE` リクエストを作�
 ### Validation Errors
 
 <!-- The `@error` directive may be used to quickly check if [validation error messages](/docs/13.x/validation#quick-displaying-the-validation-errors) exist for a given attribute. Within an `@error` directive, you may echo the `$message` variable to display the error message: -->
-`@error` ディレクティブを使用すると、特定の属性に [validation error messages](/docs/13.x/validation#quick-displaying-the-validation-errors) が存在するかどうかをすばやく確認できます。 `@error` ディレクティブ内で、`$message` 変数をエコーし​​てエラー メッセージを表示できます。
+`@error` ディレクティブを使用すると、特定の属性に [validation error messages](/docs/13.x/validation#quick-displaying-the-validation-errors) が存在するかどうかをすばやく確認できます。 `@error` ディレクティブ内で、`$message` 変数をエコーしてエラー メッセージを表示できます。
 
 ```blade
 <!-- /resources/views/post/create.blade.php -->

@@ -267,7 +267,7 @@ Route::resource('photos', PhotoController::class)->withTrashed(['show']);
 #### Specifying the Resource Model
 
 <!-- If you are using [route model binding](/docs/10.x/routing#route-model-binding) and would like the resource controller's methods to type-hint a model instance, you may use the `--model` option when generating the controller: -->
-[route model binding](/docs/10.x/routing#route-model-binding) を使用していて、リソース コントローラのメソッドでモデル インスタンスのタイプヒントを取得したい場合は、コントローラの生成時に `--model` オプションを使用できます。
+[route model binding](/docs/10.x/routing#route-model-binding) を使用していて、リソース コントローラのメソッドにモデル インスタンスの型宣言を追加したい場合は、コントローラの生成時に `--model` オプションを使用できます。
 
 ```shell
 php artisan make:controller PhotoController --model=Photo --resource
@@ -308,7 +308,7 @@ Route::resource('photos', PhotoController::class)->except([
 #### API Resource Routes
 
 <!-- When declaring resource routes that will be consumed by APIs, you will commonly want to exclude routes that present HTML templates such as `create` and `edit`. For convenience, you may use the `apiResource` method to automatically exclude these two routes: -->
-API によって使用されるリソース ルートを宣言する場合、一般的に、`create` や `edit` などの HTML テンプレートを提示するルートを除外する必要があります。便宜上、`apiResource` メソッドを使用して、これら 2 つのルートを自動的に除外できます。
+API によって使用されるリソース ルートを宣言する場合、一般的には、`create` や `edit` などの HTML テンプレートを表示するルートを除外したいことが多いでしょう。便宜上、`apiResource` メソッドを使用して、これら 2 つのルートを自動的に除外できます。
 
 ```
 use App\Http\Controllers\PhotoController;
@@ -638,7 +638,7 @@ class UserController extends Controller
 #### Method Injection
 
 <!-- In addition to constructor injection, you may also type-hint dependencies on your controller's methods. A common use-case for method injection is injecting the `Illuminate\Http\Request` instance into your controller methods: -->
-コンストラクターのインジェクションに加えて、コントローラのメソッドに対するタイプヒントの依存関係を指定することもできます。メソッド インジェクションの一般的な使用例は、コントローラ メソッドに `Illuminate\Http\Request` インスタンスを挿入することです。
+コンストラクターへの依存性注入に加えて、コントローラのメソッドの引数に型を宣言して依存関係を指定することもできます。メソッド インジェクションの一般的な使用例は、コントローラ メソッドに `Illuminate\Http\Request` インスタンスを挿入することです。
 
 ```
 <?php

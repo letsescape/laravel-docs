@@ -408,7 +408,7 @@ $taxIds = $user->taxIds();
 ```
 
 <!-- You can also retrieve a specific tax ID for a customer by its identifier: -->
-顧客の特​​定の納税者 ID を識別子によって取得することもできます。
+顧客の特定の納税者 ID を識別子によって取得することもできます。
 
 ```
 $taxId = $user->findTaxId('txi_belgium');

@@ -221,14 +221,14 @@ $response = Http::withHeaders([
 ```
 
 <!-- You may use the `accept` method to specify the content type that your application is expecting in response to your request: -->
-`accept` メソッドを使用して、アプリケーションがリクエストに応じて期待するコンテンツ タイプを指定できます。
+`accept` メソッドを使用して、アプリケーションがリクエストへの応答として期待するコンテンツ タイプを指定できます。
 
 ```
 $response = Http::accept('application/json')->get('http://example.com/users');
 ```
 
 <!-- For convenience, you may use the `acceptJson` method to quickly specify that your application expects the `application/json` content type in response to your request: -->
-便宜上、`acceptJson` メソッドを使用して、アプリケーションがリクエストに応じて `application/json` コンテンツ タイプを予期していることをすばやく指定できます。
+便宜上、`acceptJson` メソッドを使用して、アプリケーションがリクエストへの応答として `application/json` コンテンツ タイプを期待していることをすばやく指定できます。
 
 ```
 $response = Http::acceptJson()->get('http://example.com/users');
@@ -306,7 +306,7 @@ $response = Http::retry(3, 100)->post(/* ... */);
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep between attempts, you may pass a closure as the second argument to the `retry` method: -->
-試行間のスリープ時間を手動で計算したい場合は、`retry` メソッドの 2 番目の引数としてクロージャを渡すことができます。
+試行間の待機時間（ミリ秒）を自分で計算するには、`retry` メソッドの 2 番目の引数としてクロージャを渡すことができます。
 
 ```
 use Exception;
@@ -802,7 +802,7 @@ Http::get('https://laravel.com');
 応答を偽装する場合、アプリケーションが正しいデータまたはヘッダーを送信していることを確認するために、クライアントが受信するリクエストを検査したい場合があります。これを行うには、`Http::fake` を呼び出した後に `Http::assertSent` メソッドを呼び出します。
 
 <!-- The `assertSent` method accepts a closure which will receive an `Illuminate\Http\Client\Request` instance and should return a boolean value indicating if the request matches your expectations. In order for the test to pass, at least one request must have been issued matching the given expectations: -->
-`assertSent` メソッドは、`Illuminate\Http\Client\Request` インスタンスを受け取るクロージャーを受け入れ、リクエストが期待と一致するかどうかを示すブール値を返す必要があります。テストに合格するには、指定された期待に一致するリクエストが少なくとも 1 つ発行されている必要があります。
+`assertSent` メソッドは、`Illuminate\Http\Client\Request` インスタンスを受け取るクロージャーを受け入れます。このクロージャーは、リクエストが期待と一致するかどうかを示すブール値を返す必要があります。テストに合格するには、指定された期待に一致するリクエストが少なくとも 1 つ発行されている必要があります。
 
 ```
 use Illuminate\Http\Client\Request;

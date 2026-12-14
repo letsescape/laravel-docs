@@ -485,7 +485,7 @@ Route::get('/users', function () {
 ```
 
 <!-- In these situations, we may use the fluent JSON object's `has` method to make assertions against the users included in the response. For example, let's assert that the JSON response contains three users. Next, we'll make some assertions about the first user in the collection using the `first` method. The `first` method accepts a closure which receives another assertable JSON string that we can use to make assertions about the first object in the JSON collection: -->
-このような状況では、Fluent JSON オブジェクトの `has` メソッドを使用して、応答に含まれるユーザーに対してアサーションを行うことができます。たとえば、JSON 応答に 3 人のユーザーが含まれていると仮定します。次に、`first` メソッドを使用して、コレクション内の最初のユーザーに関するいくつかのアサーションを作成します。 `first` メソッドは、JSON コレクションの最初のオブジェクトについてアサーションを行うために使用できる別のアサート可能な JSON 文字列を受け取るクロージャを受け入れます。
+このような状況では、Fluent JSON オブジェクトの `has` メソッドを使用して、応答に含まれるユーザーに対してアサーションを行うことができます。たとえば、JSON 応答に 3 人のユーザーが含まれていることをアサートします。次に、`first` メソッドを使用して、コレクション内の最初のユーザーに関するいくつかのアサーションを作成します。 `first` メソッドは、JSON コレクションの最初のオブジェクトについてアサーションを行うために使用できる別のアサート可能な JSON 文字列を受け取るクロージャを受け入れます。
 
 ```
 $response
@@ -913,7 +913,7 @@ $response->assertCreated();
 #### assertDontSee
 
 <!-- Assert that the given string is not contained within the response returned by the application. This assertion will automatically escape the given string unless you pass a second argument of `false`: -->
-指定された文字列がアプリケーションから返された応答に含まれていないことをアサートします。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。
+指定された文字列がアプリケーションから返された応答に含まれていないことをアサートします。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。
 
 ```
 $response->assertDontSee($value, $escaped = true);
@@ -924,7 +924,7 @@ $response->assertDontSee($value, $escaped = true);
 #### assertDontSeeText
 
 <!-- Assert that the given string is not contained within the response text. This assertion will automatically escape the given string unless you pass a second argument of `false`. This method will pass the response content to the `strip_tags` PHP function before making the assertion: -->
-指定された文字列が応答テキストに含まれていないことをアサートします。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。このメソッドは、アサーションを行う前に、応答コンテンツを `strip_tags` PHP 関数に渡します。
+指定された文字列が応答テキストに含まれていないことをアサートします。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。このメソッドは、アサーションを行う前に、応答コンテンツを `strip_tags` PHP 関数に渡します。
 
 ```
 $response->assertDontSeeText($value, $escaped = true);
@@ -1183,7 +1183,7 @@ $response->assertJsonValidationErrors(array $data, $responseKey = 'errors');
 ```
 
 > [!TIP]
-> より一般的な [assertInvalid](#assert-invalid) メソッドを使用すると、応答に検証エラーが JSON として返されたことを主張する ** または ** エラーがセッション ストレージにフラッシュされたことを主張できます。
+> より汎用的な [assertInvalid](#assert-invalid) メソッドを使用すると、応答に検証エラーが JSON として返されたこと、**または** エラーがセッション ストレージにフラッシュされたことをアサートできます。
 
 <a name="assert-json-validation-error-for"></a>
 <!-- #### assertJsonValidationErrorFor -->
@@ -1289,7 +1289,7 @@ $response->assertRedirectToSignedRoute($name = null, $parameters = []);
 #### assertSee
 
 <!-- Assert that the given string is contained within the response. This assertion will automatically escape the given string unless you pass a second argument of `false`: -->
-指定された文字列が応答内に含まれていることをアサートします。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。
+指定された文字列が応答内に含まれていることをアサートします。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。
 
 ```
 $response->assertSee($value, $escaped = true);
@@ -1300,7 +1300,7 @@ $response->assertSee($value, $escaped = true);
 #### assertSeeInOrder
 
 <!-- Assert that the given strings are contained in order within the response. This assertion will automatically escape the given strings unless you pass a second argument of `false`: -->
-指定された文字列が応答内に順番に含まれていることをアサートします。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。
+指定された文字列が応答内に順番に含まれていることをアサートします。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。
 
 ```
 $response->assertSeeInOrder(array $values, $escaped = true);
@@ -1311,7 +1311,7 @@ $response->assertSeeInOrder(array $values, $escaped = true);
 #### assertSeeText
 
 <!-- Assert that the given string is contained within the response text. This assertion will automatically escape the given string unless you pass a second argument of `false`. The response content will be passed to the `strip_tags` PHP function before the assertion is made: -->
-指定された文字列が応答テキストに含まれていることをアサートします。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。応答コンテンツは、アサーションが行われる前に `strip_tags` PHP 関数に渡されます。
+指定された文字列が応答テキストに含まれていることをアサートします。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。応答コンテンツは、アサーションが行われる前に `strip_tags` PHP 関数に渡されます。
 
 ```
 $response->assertSeeText($value, $escaped = true);
@@ -1322,7 +1322,7 @@ $response->assertSeeText($value, $escaped = true);
 #### assertSeeTextInOrder
 
 <!-- Assert that the given strings are contained in order within the response text. This assertion will automatically escape the given strings unless you pass a second argument of `false`. The response content will be passed to the `strip_tags` PHP function before the assertion is made: -->
-指定された文字列が応答テキスト内に順番に含まれていることを確認します。このアサーションは、`false` の 2 番目の引数を渡さない限り、指定された文字列を自動的にエスケープします。応答コンテンツは、アサーションが行われる前に `strip_tags` PHP 関数に渡されます。
+指定された文字列が応答テキスト内に順番に含まれていることを確認します。このアサーションは、2 番目の引数に `false` を渡さない限り、指定された文字列を自動的にエスケープします。応答コンテンツは、アサーションが行われる前に `strip_tags` PHP 関数に渡されます。
 
 ```
 $response->assertSeeTextInOrder(array $values, $escaped = true);

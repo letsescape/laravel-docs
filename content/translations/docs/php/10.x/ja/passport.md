@@ -697,7 +697,7 @@ php artisan passport:client --public
 #### Code Verifier and Code Challenge
 
 <!-- As this authorization grant does not provide a client secret, developers will need to generate a combination of a code verifier and a code challenge in order to request a token. -->
-この認可付与ではクライアント シークレットが提供されないため、開発者はトークンを要求するためにコード検証ツールとコード チャレンジの組み合わせを生成する必要があります。
+この認可付与ではクライアント シークレットが提供されないため、開発者はトークンを要求するためにコードベリファイアとコード チャレンジの組み合わせを生成する必要があります。
 
 <!-- The code verifier should be a random string of between 43 and 128 characters containing letters, numbers, and  `"-"`, `"."`, `"_"`, `"~"` characters, as defined in the [RFC 7636 specification](https://tools.ietf.org/html/rfc7636). -->
 コード検証子は、[RFC 7636 specification](https://tools.ietf.org/html/rfc7636) で定義されているように、文字、数字、および `"-"`、`"."`、`"_"`、`"~"` 文字を含む 43 ～ 128 文字のランダムな文字列である必要があります。
@@ -716,7 +716,7 @@ $codeChallenge = strtr(rtrim($encoded, '='), '+/', '-_');
 #### Redirecting for Authorization
 
 <!-- Once a client has been created, you may use the client ID and the generated code verifier and code challenge to request an authorization code and access token from your application. First, the consuming application should make a redirect request to your application's `/oauth/authorize` route: -->
-クライアントが作成されたら、クライアント ID と生成されたコード検証ツールおよびコード チャレンジを使用して、アプリケーションから認可コードとアクセス トークンをリクエストできます。まず、使用側アプリケーションは、アプリケーションの `/oauth/authorize` ルートへのリダイレクト リクエストを作成する必要があります。
+クライアントが作成されたら、クライアント ID と生成されたコードベリファイアおよびコード チャレンジを使用して、アプリケーションから認可コードとアクセス トークンをリクエストできます。まず、使用側アプリケーションは、アプリケーションの `/oauth/authorize` ルートへのリダイレクト リクエストを作成する必要があります。
 
 ```
 use Illuminate\Http\Request;
@@ -1330,7 +1330,7 @@ Route::get('/orders', function () {
 #### Check for Any Scopes
 
 <!-- The `scope` middleware may be assigned to a route to verify that the incoming request's access token has *at least one* of the listed scopes: -->
-`scope` ミドルウェアをルートに割り当てて、受信リクエストのアクセス トークンにリストされているスコープの * 少なくとも 1 つ* があることを確認できます。
+`scope` ミドルウェアをルートに割り当てて、受信リクエストのアクセス トークンにリストされているスコープの *少なくとも 1 つ* があることを確認できます。
 
 ```
 Route::get('/orders', function () {
@@ -1369,7 +1369,7 @@ Passport::scopeIds();
 ```
 
 <!-- The `scopes` method will return an array of all defined scopes as instances of `Laravel\Passport\Scope`: -->
-`scopes` メソッドは、定義されたすべてのスコープの配列を `Laravel\Passport\Scope` のインスタンスとして返します。
+`scopes` メソッドは、定義されたすべてのスコープを `Laravel\Passport\Scope` のインスタンスの配列として返します。
 
 ```
 Passport::scopes();

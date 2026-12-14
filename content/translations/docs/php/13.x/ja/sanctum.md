@@ -214,7 +214,7 @@ Route::get('/orders', function () {
 ```
 
 <!-- The `ability` middleware may be assigned to a route to verify that the incoming request's token has *at least one* of the listed abilities: -->
-`ability` ミドルウェアをルートに割り当てて、受信リクエストのトークンに、リストされている機能の * 少なくとも 1 つ* があることを確認できます。
+`ability` ミドルウェアをルートに割り当てて、受信リクエストのトークンに、リストされている機能の *少なくとも 1 つ* があることを確認できます。
 
 ```php
 Route::get('/orders', function () {

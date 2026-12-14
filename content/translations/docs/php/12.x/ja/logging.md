@@ -68,7 +68,7 @@ Laravel は内部で、さまざまな強力なログ ハンドラーのサポ�
 </div>
 
 > [!NOTE]
-> `monolog` および `custom` ドライバの詳細については、[advanced channel customization](#monolog-channel-customization) のドキュメントを参照してください。
+> 詳しくは、`monolog` ドライバと `custom` ドライバについて説明している [advanced channel customization](#monolog-channel-customization) のドキュメントを参照してください。
 
 <a name="configuring-the-channel-name"></a>
 <!-- #### Configuring the Channel Name -->
@@ -209,7 +209,7 @@ PHP、Laravel、およびその他のライブラリは、機能の一部が非�
 #### Log Levels
 
 <!-- Take note of the `level` configuration option present on the `syslog` and `slack` channel configurations in the example above. This option determines the minimum "level" a message must be in order to be logged by the channel. Monolog, which powers Laravel's logging services, offers all of the log levels defined in the [RFC 5424 specification](https://tools.ietf.org/html/rfc5424). In descending order of severity, these log levels are: **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, and **debug**. -->
-上記の例の `syslog` および `slack` チャネル構成に存在する `level` 構成オプションに注目してください。このオプションは、チャネルによってログに記録されるメッセージの最小「レベル」を決定します。 Laravel のロギング サービスを強化する Monolog は、[RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義されたすべてのログ レベルを提供します。これらのログ レベルは、重大度の降順で、**緊急**、**アラート**、**重大**、**エラー**、**警告**、**通知**、**情報**、**デバッグ**です。
+上記の例の `syslog` および `slack` チャネル構成に存在する `level` 構成オプションに注目してください。このオプションは、チャネルによってログに記録されるメッセージの最小「レベル」を決定します。 Laravel のロギング サービスを支える Monolog は、[RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義されたすべてのログ レベルを提供します。これらのログ レベルは、重大度の降順で、**emergency**、**alert**、**critical**、**error**、**warning**、**notice**、**info**、**debug**です。
 
 <!-- So, imagine we log a message using the `debug` method: -->
 そこで、`debug` メソッドを使用してメッセージをログに記録するとします。
@@ -219,7 +219,7 @@ Log::debug('An informational message.');
 ```
 
 <!-- Given our configuration, the `syslog` channel will write the message to the system log; however, since the error message is not `critical` or above, it will not be sent to Slack. However, if we log an `emergency` message, it will be sent to both the system log and Slack since the `emergency` level is above our minimum level threshold for both channels: -->
-この構成では、`syslog` チャネルはメッセージをシステム ログに書き込みます。ただし、エラーメッセージは`critical`以上ではないため、Slackには送信されません。ただし、`emergency` メッセージをログに記録すると、`emergency` レベルが両方のチャネルの最小レベルしきい値を超えているため、メッセージはシステム ログと Slack の両方に送信されます。
+この構成では、`syslog` チャネルはメッセージをシステム ログに書き込みます。ただし、エラーメッセージは `critical` 以上ではないため、Slackには送信されません。ただし、`emergency` メッセージをログに記録すると、`emergency` レベルが両方のチャネルの最小レベルしきい値を超えているため、メッセージはシステム ログと Slack の両方に送信されます。
 
 ```php
 Log::emergency('The system is down!');
@@ -230,7 +230,7 @@ Log::emergency('The system is down!');
 ## Writing Log Messages
 
 <!-- You may write information to the logs using the `Log` [facade](/docs/12.x/facades). As previously mentioned, the logger provides the eight logging levels defined in the [RFC 5424 specification](https://tools.ietf.org/html/rfc5424): **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info** and **debug**: -->
-`Log` [facade](/docs/12.x/facades) を使用して、ログに情報を書き込むことができます。前述したように、ロガーは、[RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義された 8 つのログ レベル (**緊急**、**アラート**、**クリティカル**、**エラー**、**警告**、**通知**、**情報**、**デバッグ**) を提供します。
+`Log` [facade](/docs/12.x/facades) を使用して、ログに情報を書き込めます。前述のとおり、ロガーは [RFC 5424 specification](https://tools.ietf.org/html/rfc5424) で定義されている次の8つのログレベルを提供します。**emergency**、**alert**、**critical**、**error**、**warning**、**notice**、**info**、**debug**：
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -359,7 +359,7 @@ class AssignRequestId
 ```
 
 > [!NOTE]
-> キューに入れられたジョブの処理中にログ コンテキストを共有する必要がある場合は、[job middleware](/docs/12.x/queues#job-middleware) を利用できます。
+> キューに登録されたジョブの処理中にログコンテキストを共有する必要がある場合は、[job middleware](/docs/12.x/queues#job-middleware) を利用できます。
 
 <a name="writing-to-specific-channels"></a>
 <!-- ### Writing to Specific Channels -->
@@ -463,14 +463,14 @@ class CustomizeFormatter
 ```
 
 > [!NOTE]
-> すべての「タップ」クラスは [service container](/docs/12.x/container) によって解決されるため、必要なコンストラクターの依存関係は自動的に挿入されます。
+> すべての「tap」クラスは[service container](/docs/12.x/container)によって解決されるため、コンストラクタで必要とする依存関係は自動的に注入されます。
 
 <a name="creating-monolog-handler-channels"></a>
 <!-- ### Creating Monolog Handler Channels -->
 ### Creating Monolog Handler Channels
 
 <!-- Monolog has a variety of [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler) and Laravel does not include a built-in channel for each one. In some cases, you may wish to create a custom channel that is merely an instance of a specific Monolog handler that does not have a corresponding Laravel log driver. These channels can be easily created using the `monolog` driver. -->
-Monolog にはさまざまな [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler) があり、Laravel にはそれぞれの組み込みチャネルが含まれていません。場合によっては、対応する Laravel ログ ドライバを持たない特定の Monolog ハンドラーのインスタンスにすぎないカスタム チャネルを作成したい場合があります。これらのチャネルは、`monolog` ドライバを使用して簡単に作成できます。
+Monolog にはさまざまな [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler) があり、Laravel にはすべてのハンドラーに対応する組み込みチャネルが用意されているわけではありません。場合によっては、対応する Laravel ログ ドライバを持たない特定の Monolog ハンドラーのインスタンスにすぎないカスタム チャネルを作成したい場合があります。これらのチャネルは、`monolog` ドライバを使用して簡単に作成できます。
 
 <!-- When using the `monolog` driver, the `handler` configuration option is used to specify which handler will be instantiated. Optionally, any constructor parameters the handler needs may be specified using the `handler_with` configuration option: -->
 `monolog` ドライバを使用する場合、`handler` 構成オプションを使用して、インスタンス化されるハンドラーを指定します。オプションで、ハンドラーに必要なコンストラクター パラメーターは、`handler_with` 構成オプションを使用して指定できます。
@@ -601,7 +601,7 @@ Laravel Pail は、コマンドラインから直接 Laravel アプリケーシ�
 ### Installation
 
 > [!WARNING]
-> Laravel Pail には、[PCNTL](https://www.php.net/manual/en/book.pcntl.php) PHP 拡張機能が必要です。
+> Laravel Pail を使用するには、PHP の [PCNTL](https://www.php.net/manual/en/book.pcntl.php) 拡張機能が必要です。
 
 <!-- To get started, install Pail into your project using the Composer package manager: -->
 まず、Composer パッケージ マネージャーを使用して Pail をプロジェクトにインストールします。

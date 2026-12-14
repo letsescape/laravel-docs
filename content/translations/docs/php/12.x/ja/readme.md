@@ -2,7 +2,7 @@
 # Laravel Documentation
 
 <!-- You can find the online version of the Laravel documentation at [https://laravel.com/docs](https://laravel.com/docs) -->
-Laravelドキュメントのオンライン版は、[https://laravel.com/docs](https://laravel.com/docs) で確認できます。
+Laravelドキュメントのオンライン版は [https://laravel.com/docs](https://laravel.com/docs) で確認できます。
 
 <!-- ## Contribution Guidelines -->
 ## Contribution Guidelines

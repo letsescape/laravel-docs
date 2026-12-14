@@ -374,7 +374,7 @@ DB::transaction(function () {
 #### Handling Deadlocks
 
 <!-- The `transaction` method accepts an optional second argument which defines the number of times a transaction should be retried when a deadlock occurs. Once these attempts have been exhausted, an exception will be thrown: -->
-`transaction` メソッドは、デッドロックが発生したときにトランザクションを再試行する回数を定義するオプションの 2 番目の引数を受け入れます。これらの試行がすべて完了すると、例外がスローされます。
+`transaction` メソッドは、デッドロックが発生したときにトランザクションを再試行する回数を定義するオプションの 2 番目の引数を受け入れます。指定された再試行回数を使い切っても成功しなかった場合は、例外がスローされます。
 
 ```
 use Illuminate\Support\Facades\DB;

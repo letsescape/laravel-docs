@@ -34,7 +34,7 @@ Laravel には、表現力豊かな統合 API を通じてアクセスされる�
 アプリケーションのセッション構成ファイルは、`config/session.php` に保存されます。このファイルで使用できるオプションを必ず確認してください。デフォルトでは、Laravel は `database` セッションドライバを使用するように構成されています。
 
 <!-- The session `driver` configuration option defines where session data will be stored for each request. Laravel includes a variety of drivers: -->
-session `driver` 構成オプションは、各リクエストのセッション データが保存される場所を定義します。 Laravel にはさまざまなドライバが含まれています。
+セッションの `driver` 構成オプションは、各リクエストのセッション データが保存される場所を定義します。 Laravel にはさまざまなドライバが含まれています。
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -58,7 +58,7 @@ session `driver` 構成オプションは、各リクエストのセッション
 </div>
 
 > [!NOTE]
-> アレイ ドライバは主に [testing](/docs/master/testing) 中に使用され、セッションに保存されたデータが永続化されるのを防ぎます。
+> array ドライバは主に [testing](/docs/master/testing) 中に使用され、セッションに保存されたデータが永続化されるのを防ぎます。
 
 <a name="driver-prerequisites"></a>
 <!-- ### Driver Prerequisites -->
@@ -69,7 +69,7 @@ session `driver` 構成オプションは、各リクエストのセッション
 #### Database
 
 <!-- When using the `database` session driver, you will need to ensure that you have a database table to contain the session data. Typically, this is included in Laravel's default `0001_01_01_000000_create_users_table.php` [database migration](/docs/master/migrations); however, if for any reason you do not have a `sessions` table, you may use the `make:session-table` Artisan command to generate this migration: -->
-`database` セッション ドライバを使用する場合は、セッション データを含むデータベース テーブルがあることを確認する必要があります。通常、これはLaravelのデフォルトの`0001_01_01_000000_create_users_table.php` [database migration](/docs/master/migrations)に含まれています。ただし、何らかの理由で `sessions` テーブルがない場合は、`make:session-table` Artisan コマンドを使用してこの移行を生成できます。
+`database` セッション ドライバを使用する場合は、セッション データを含むデータベース テーブルがあることを確認する必要があります。通常、これはLaravelのデフォルトの `0001_01_01_000000_create_users_table.php` [database migration](/docs/master/migrations)に含まれています。ただし、何らかの理由で `sessions` テーブルがない場合は、`make:session-table` Artisan コマンドを使用してこの移行を生成できます。
 
 ```shell
 php artisan make:session-table
@@ -96,7 +96,7 @@ Laravel で Redis セッションを使用する前に、PECL 経由で PhpRedis
 ### Retrieving Data
 
 <!-- There are two primary ways of working with session data in Laravel: the global `session` helper and via a `Request` instance. First, let's look at accessing the session via a `Request` instance, which can be type-hinted on a route closure or controller method. Remember, controller method dependencies are automatically injected via the Laravel [service container](/docs/master/container): -->
-Laravel でセッション データを操作するには、主に 2 つの方法があります。グローバル `session` ヘルパを使用する方法と、`Request` インスタンスを使用する方法です。まず、`Request` インスタンスを介してセッションにアクセスする方法を見てみましょう。これは、ルート クロージャまたはコントローラ メソッドでタイプヒントを指定できます。コントローラメソッドの依存関係は、Laravel [service container](/docs/master/container) 経由で自動的に挿入されることに注意してください。
+Laravel でセッション データを操作するには、主に 2 つの方法があります。グローバル `session` ヘルパを使用する方法と、`Request` インスタンスを使用する方法です。まず、`Request` インスタンスを介してセッションにアクセスする方法を見てみましょう。これは、ルート クロージャまたはコントローラ メソッドでタイプヒントを指定できます。コントローラメソッドの依存関係は、Laravel [service container](/docs/master/container) 経由で自動的に注入されることに注意してください。
 
 ```php
 <?php
@@ -156,7 +156,7 @@ Route::get('/home', function () {
 ```
 
 > [!NOTE]
-> HTTP リクエスト インスタンス経由でセッションを使用する場合と、グローバル `session` ヘルパを使用する場合には、実質的な違いはほとんどありません。どちらのメソッドも、すべてのテスト ケースで使用できる `assertSessionHas` メソッドを介した [testable](/docs/master/testing) です。
+> HTTP リクエスト インスタンス経由でセッションを使用する場合と、グローバル `session` ヘルパを使用する場合には、実質的な違いはほとんどありません。どちらの方法も、すべてのテスト ケースで使用できる `assertSessionHas` メソッドを使ってテストできます（[testable](/docs/master/testing)）。
 
 <a name="retrieving-all-session-data"></a>
 <!-- #### Retrieving All Session Data -->
@@ -272,7 +272,7 @@ $request->session()->decrement('count', $decrementBy = 2);
 ### Flash Data
 
 <!-- Sometimes you may wish to store items in the session for the next request. You may do so using the `flash` method. Data stored in the session using this method will be available immediately and during the subsequent HTTP request. After the subsequent HTTP request, the flashed data will be deleted. Flash data is primarily useful for short-lived status messages: -->
-場合によっては、次のリクエストに備えてセッションに項目を保存したい場合があります。これは、`flash` メソッドを使用して行うことができます。このメソッドを使用してセッションに保存されたデータは、後続の HTTP リクエスト中にすぐに使用できるようになります。後続の HTTP リクエストの後、フラッシュされたデータは削除されます。フラッシュ データは主に、短期間のステータス メッセージに役立ちます。
+場合によっては、次のリクエストに備えてセッションに項目を保存したい場合があります。これは、`flash` メソッドを使用して行うことができます。このメソッドを使用してセッションに保存されたデータは、保存直後から使用でき、次の HTTP リクエスト中も使用できます。後続の HTTP リクエストの後、フラッシュされたデータは削除されます。フラッシュ データは主に、短期間のステータス メッセージに役立ちます。
 
 ```php
 $request->session()->flash('status', 'Task was successful!');

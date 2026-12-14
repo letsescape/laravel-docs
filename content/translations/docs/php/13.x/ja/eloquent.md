@@ -254,7 +254,7 @@ $article->id; // "018f2b5c-6a7f-7b12-9d6f-2f8a4e0c9c11"
 ```
 
 <!-- By default, the `HasUuids` trait will generate [UUIDv7](/docs/13.x/strings#method-str-uuid7) identifiers for your models. These UUIDs are more efficient for indexed database storage because they can be sorted lexicographically. -->
-デフォルトでは、`HasUuids` 特性によりモデルの [UUIDv7](/docs/13.x/strings#method-str-uuid7) 識別子が生成されます。これらの UUID は辞書順に並べ替えることができるため、インデックス付きデータベース ストレージにとってより効率的です。
+デフォルトでは、`HasUuids` トレイトによりモデルの [UUIDv7](/docs/13.x/strings#method-str-uuid7) 識別子が生成されます。これらの UUID は辞書順に並べ替えることができるため、インデックス付きデータベース ストレージにとってより効率的です。
 
 <!-- You can override the UUID generation process for a given model by defining a `newUniqueId` method on the model. In addition, you may specify which columns should receive UUIDs by defining a `uniqueIds` method on the model: -->
 モデルで `newUniqueId` メソッドを定義することで、特定のモデルの UUID 生成プロセスをオーバーライドできます。さらに、モデルで `uniqueIds` メソッドを定義することで、どの列が UUID を受け取るかを指定できます。
@@ -1347,7 +1347,7 @@ $deleted = Flight::query()->delete();
 ### Soft Deleting
 
 <!-- In addition to actually removing records from your database, Eloquent can also "soft delete" models. When models are soft deleted, they are not actually removed from your database. Instead, a `deleted_at` attribute is set on the model indicating the date and time at which the model was "deleted". To enable soft deletes for a model, add the `Illuminate\Database\Eloquent\SoftDeletes` trait to the model: -->
-実際にデータベースからレコードを削除するだけでなく、Eloquent はモデルを「論理的に削除」することもできます。モデルが論理的に削除されても、実際にはデータベースから削除されません。代わりに、モデルが「削除」された日時を示す `deleted_at` 属性がモデルに設定されます。モデルの論理的な削除を有効にするには、`Illuminate\Database\Eloquent\SoftDeletes` 特性をモデルに追加します。
+実際にデータベースからレコードを削除するだけでなく、Eloquent はモデルを「論理的に削除」することもできます。モデルが論理的に削除されても、実際にはデータベースから削除されません。代わりに、モデルが「削除」された日時を示す `deleted_at` 属性がモデルに設定されます。モデルの論理的な削除を有効にするには、`Illuminate\Database\Eloquent\SoftDeletes` トレイトをモデルに追加します。
 
 ```php
 <?php
@@ -1483,7 +1483,7 @@ $flights = Flight::onlyTrashed()
 ## Pruning Models
 
 <!-- Sometimes you may want to periodically delete models that are no longer needed. To accomplish this, you may add the `Illuminate\Database\Eloquent\Prunable` or `Illuminate\Database\Eloquent\MassPrunable` trait to the models you would like to periodically prune. After adding one of the traits to the model, implement a `prunable` method which returns an Eloquent query builder that resolves the models that are no longer needed: -->
-不要になったモデルを定期的に削除したい場合があります。これを実現するには、定期的にプルーニングしたいモデルに `Illuminate\Database\Eloquent\Prunable` または `Illuminate\Database\Eloquent\MassPrunable` 特性を追加します。特性の 1 つをモデルに追加した後、不要になったモデルを解決する Eloquent クエリビルダを返す `prunable` メソッドを実装します。
+不要になったモデルを定期的に削除したい場合があります。これを実現するには、定期的にプルーニングしたいモデルに `Illuminate\Database\Eloquent\Prunable` または `Illuminate\Database\Eloquent\MassPrunable` トレイトを追加します。トレイトの 1 つをモデルに追加した後、不要になったモデルを解決する Eloquent クエリビルダを返す `prunable` メソッドを実装します。
 
 ```php
 <?php
@@ -1563,7 +1563,7 @@ php artisan model:prune --pretend
 #### Mass Pruning
 
 <!-- When models are marked with the `Illuminate\Database\Eloquent\MassPrunable` trait, models are deleted from the database using mass-deletion queries. Therefore, the `pruning` method will not be invoked, nor will the `deleting` and `deleted` model events be dispatched. This is because the models are never actually retrieved before deletion, thus making the pruning process much more efficient: -->
-モデルが `Illuminate\Database\Eloquent\MassPrunable` 特性でマークされている場合、モデルは一括削除クエリを使用してデータベースから削除されます。したがって、`pruning` メソッドは呼び出されず、`deleting` および `deleted` モデル イベントも送出されません。これは、削除前にモデルが実際に取得されることがないため、プルーニング プロセスがはるかに効率的になるためです。
+モデルが `Illuminate\Database\Eloquent\MassPrunable` トレイトでマークされている場合、モデルは一括削除クエリを使用してデータベースから削除されます。したがって、`pruning` メソッドは呼び出されず、`deleting` および `deleted` モデル イベントも送出されません。これは、削除前にモデルが実際に取得されることがないため、プルーニング プロセスがはるかに効率的になるためです。
 
 ```php
 <?php

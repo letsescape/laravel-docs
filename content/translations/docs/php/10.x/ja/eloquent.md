@@ -112,7 +112,7 @@ php artisan make:model Member -p
 #### Inspecting Models
 
 <!-- Sometimes it can be difficult to determine all of a model's available attributes and relationships just by skimming its code. Instead, try the `model:show` Artisan command, which provides a convenient overview of all the model's attributes and relations: -->
-コードをざっと読んだだけでは、モデルで使用可能な属性と関係をすべて判断するのが難しい場合があります。代わりに、`model:show` Artisan コマンドを試してください。このコマンドは、すべてのモデルの属性と関係の便利な概要を提供します。
+コードをざっと読んだだけでは、モデルで使用可能な属性と関係をすべて判断するのが難しい場合があります。代わりに、`model:show` Artisan コマンドを試してください。このコマンドは、そのモデルのすべての属性と関係の便利な概要を提供します。
 
 ```shell
 php artisan model:show Flight
@@ -143,7 +143,7 @@ class Flight extends Model
 ### Table Names
 
 <!-- After glancing at the example above, you may have noticed that we did not tell Eloquent which database table corresponds to our `Flight` model. By convention, the "snake case", plural name of the class will be used as the table name unless another name is explicitly specified. So, in this case, Eloquent will assume the `Flight` model stores records in the `flights` table, while an `AirTrafficController` model would store records in an `air_traffic_controllers` table. -->
-上記の例を見た後、どのデータベース テーブルが `Flight` モデルに対応するかを Eloquent に伝えていないことに気付いたかもしれません。慣例により、別の名前が明示的に指定されない限り、「スネークケース」クラスの複数名がテーブル名として使用されます。したがって、この場合、Eloquent は、`Flight` モデルが `flights` テーブルにレコードを保存するのに対し、`AirTrafficController` モデルは `air_traffic_controllers` テーブルにレコードを保存すると想定します。
+上記の例を見た後、どのデータベース テーブルが `Flight` モデルに対応するかを Eloquent に伝えていないことに気付いたかもしれません。慣例により、別の名前が明示的に指定されない限り、クラス名をスネークケースの複数形にした名前がテーブル名として使用されます。したがって、この場合、Eloquent は、`Flight` モデルが `flights` テーブルにレコードを保存するのに対し、`AirTrafficController` モデルは `air_traffic_controllers` テーブルにレコードを保存すると想定します。
 
 <!-- If your model's corresponding database table does not fit this convention, you may manually specify the model's table name by defining a `table` property on the model: -->
 モデルの対応するデータベース テーブルがこの規則に適合しない場合は、モデルで `table` プロパティを定義することで、モデルのテーブル名を手動で指定できます。
@@ -230,7 +230,7 @@ class Flight extends Model
 #### "Composite" Primary Keys
 
 <!-- Eloquent requires each model to have at least one uniquely identifying "ID" that can serve as its primary key. "Composite" primary keys are not supported by Eloquent models. However, you are free to add additional multi-column, unique indexes to your database tables in addition to the table's uniquely identifying primary key. -->
-Eloquent では、各モデルに主キーとして機能する一意に識別できる「ID」を少なくとも 1 つ持つ必要があります。 「複合」主キーは Eloquent モデルではサポートされていません。ただし、テーブルを一意に識別する主キーに加えて、複数列の一意のインデックスをデータベース テーブルに自由に追加できます。
+Eloquent では、各モデルに主キーとして機能する一意に識別できる「ID」を少なくとも 1 つ持つ必要があります。 「複合」主キーは Eloquent モデルではサポートされていません。ただし、テーブルのレコードを一意に識別する主キーに加えて、複数列の一意のインデックスをデータベース テーブルに自由に追加できます。
 
 <a name="uuid-and-ulid-keys"></a>
 <!-- ### UUID and ULID Keys -->
@@ -287,7 +287,7 @@ public function uniqueIds(): array
 ```
 
 <!-- If you wish, you may choose to utilize "ULIDs" instead of UUIDs. ULIDs are similar to UUIDs; however, they are only 26 characters in length. Like ordered UUIDs, ULIDs are lexicographically sortable for efficient database indexing. To utilize ULIDs, you should use the `Illuminate\Database\Eloquent\Concerns\HasUlids` trait on your model. You should also ensure that the model has a [ULID equivalent primary key column](/docs/10.x/migrations#column-method-ulid): -->
-必要に応じて、UUID の代わりに「ULID」を使用することを選択できます。 ULID は UUID に似ています。ただし、長さはわずか 26 文字です。順序付けされた UUID と同様に、ULID は辞書編集的にソート可能であり、効率的なデータベースのインデックス作成が可能です。 ULID を利用するには、モデルで `Illuminate\Database\Eloquent\Concerns\HasUlids` トレイトを使用する必要があります。モデルに [ULID equivalent primary key column](/docs/10.x/migrations#column-method-ulid) があることも確認する必要があります。
+必要に応じて、UUID の代わりに「ULID」を使用することを選択できます。 ULID は UUID に似ています。ただし、長さはわずか 26 文字です。順序付けされた UUID と同様に、ULID は辞書順にソート可能であり、効率的なデータベースのインデックス作成が可能です。 ULID を利用するには、モデルで `Illuminate\Database\Eloquent\Concerns\HasUlids` トレイトを使用する必要があります。モデルに [ULID equivalent primary key column](/docs/10.x/migrations#column-method-ulid) があることも確認する必要があります。
 
 ```
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -653,7 +653,7 @@ foreach ($users as $user) {
 #### Subquery Selects
 
 <!-- Eloquent also offers advanced subquery support, which allows you to pull information from related tables in a single query. For example, let's imagine that we have a table of flight `destinations` and a table of `flights` to destinations. The `flights` table contains an `arrived_at` column which indicates when the flight arrived at the destination. -->
-Eloquent は、高度なサブクエリ サポートも提供しており、これにより、単一のクエリで関連テーブルから情報を取得できます。たとえば、目的地へのフライト `destinations` のテーブルと `flights` のテーブルがあると想像してみましょう。 `flights` テーブルには、フライトが目的地にいつ到着したかを示す `arrived_at` 列が含まれています。
+Eloquent は、高度なサブクエリ サポートも提供しており、これにより、単一のクエリで関連テーブルから情報を取得できます。たとえば、フライトの目的地を表す `destinations` テーブルと、その目的地へ向かうフライトを表す `flights` テーブルがあると想像してみましょう。 `flights` テーブルには、フライトが目的地にいつ到着したかを示す `arrived_at` 列が含まれています。
 
 <!-- Using the subquery functionality available to the query builder's `select` and `addSelect` methods, we can select all of the `destinations` and the name of the flight that most recently arrived at that destination using a single query: -->
 クエリビルダの `select` メソッドと `addSelect` メソッドで利用できるサブクエリ機能を使用すると、単一のクエリを使用して、すべての `destinations` とその目的地に最後に到着したフライトの名前を選択できます。
@@ -783,7 +783,7 @@ $flight = Flight::firstOrNew(
 ### Retrieving Aggregates
 
 <!-- When interacting with Eloquent models, you may also use the `count`, `sum`, `max`, and other [aggregate methods](/docs/10.x/queries#aggregates) provided by the Laravel [query builder](/docs/10.x/queries). As you might expect, these methods return a scalar value instead of an Eloquent model instance: -->
-Eloquent モデルを操作するときは、Laravel [aggregate methods](/docs/10.x/queries#aggregates) によって提供される `count`、`sum`、`max`、およびその他の [query builder](/docs/10.x/queries) を使用することもできます。ご想像のとおり、これらのメソッドは Eloquent モデル インスタンスの代わりにスカラー値を返します。
+Eloquent モデルを操作するときは、`count`、`sum`、`max` などの集計メソッド（[aggregate methods](/docs/10.x/queries#aggregates)）も使用できます。これらは Laravel の [query builder](/docs/10.x/queries) が提供します。ご想像のとおり、これらのメソッドは Eloquent モデル インスタンスの代わりにスカラー値を返します。
 
 ```
 $count = Flight::where('active', 1)->count();
@@ -1076,7 +1076,7 @@ public function boot(): void
 ### Upserts
 
 <!-- Occasionally, you may need to update an existing model or create a new model if no matching model exists. Like the `firstOrCreate` method, the `updateOrCreate` method persists the model, so there's no need to manually call the `save` method. -->
-場合によっては、既存のモデルを更新するか、一致するモデルが存在しない場合は新しいモデルを作成することが必要になることがあります。 `firstOrCreate` メソッドと同様、`updateOrCreate` メソッドはモデルを保持するため、`save` メソッドを手動で呼び出す必要はありません。
+場合によっては、既存のモデルを更新するか、一致するモデルが存在しない場合は新しいモデルを作成することが必要になることがあります。 `firstOrCreate` メソッドと同様、`updateOrCreate` メソッドはモデルをデータベースに保存するため、`save` メソッドを手動で呼び出す必要はありません。
 
 <!-- In the example below, if a flight exists with a `departure` location of `Oakland` and a `destination` location of `San Diego`, its `price` and `discounted` columns will be updated. If no such flight exists, a new flight will be created which has the attributes resulting from merging the first argument array with the second argument array: -->
 以下の例では、`Oakland` の `departure` 位置と `San Diego` の `destination` 位置を持つフライトが存在する場合、その `price` 列と `discounted` 列が更新されます。そのようなフライトが存在しない場合は、最初の引数の配列と 2 番目の引数の配列をマージした結果の属性を持つ新しいフライトが作成されます。
@@ -1162,7 +1162,7 @@ $deleted = Flight::where('active', 0)->delete();
 ### Soft Deleting
 
 <!-- In addition to actually removing records from your database, Eloquent can also "soft delete" models. When models are soft deleted, they are not actually removed from your database. Instead, a `deleted_at` attribute is set on the model indicating the date and time at which the model was "deleted". To enable soft deletes for a model, add the `Illuminate\Database\Eloquent\SoftDeletes` trait to the model: -->
-実際にデータベースからレコードを削除するだけでなく、Eloquent はモデルを「論理的に削除」することもできます。モデルが論理的に削除されても、実際にはデータベースから削除されません。代わりに、モデルが「削除」された日時を示す `deleted_at` 属性がモデルに設定されます。モデルの論理的な削除を有効にするには、`Illuminate\Database\Eloquent\SoftDeletes` 特性をモデルに追加します。
+実際にデータベースからレコードを削除するだけでなく、Eloquent はモデルを「論理的に削除」することもできます。モデルが論理的に削除されても、実際にはデータベースから削除されません。代わりに、モデルが「削除」された日時を示す `deleted_at` 属性がモデルに設定されます。モデルの論理的な削除を有効にするには、`Illuminate\Database\Eloquent\SoftDeletes` トレイトをモデルに追加します。
 
 ```
 <?php
@@ -1285,7 +1285,7 @@ $flight->history()->withTrashed()->get();
 #### Retrieving Only Soft Deleted Models
 
 <!-- The `onlyTrashed` method will retrieve **only** soft deleted models: -->
-`onlyTrashed` メソッドは、**のみ** 論理的に削除されたモデルを取得します。
+`onlyTrashed` メソッドは、論理的に削除されたモデル**のみ**を取得します。
 
 ```
 $flights = Flight::onlyTrashed()
@@ -1298,7 +1298,7 @@ $flights = Flight::onlyTrashed()
 ## Pruning Models
 
 <!-- Sometimes you may want to periodically delete models that are no longer needed. To accomplish this, you may add the `Illuminate\Database\Eloquent\Prunable` or `Illuminate\Database\Eloquent\MassPrunable` trait to the models you would like to periodically prune. After adding one of the traits to the model, implement a `prunable` method which returns an Eloquent query builder that resolves the models that are no longer needed: -->
-不要になったモデルを定期的に削除したい場合があります。これを実現するには、定期的にプルーニングしたいモデルに `Illuminate\Database\Eloquent\Prunable` または `Illuminate\Database\Eloquent\MassPrunable` 特性を追加します。特性の 1 つをモデルに追加した後、不要になったモデルを解決する Eloquent クエリビルダを返す `prunable` メソッドを実装します。
+不要になったモデルを定期的に削除したい場合があります。これを実現するには、定期的にプルーニングしたいモデルに `Illuminate\Database\Eloquent\Prunable` または `Illuminate\Database\Eloquent\MassPrunable` トレイトを追加します。トレイトの 1 つをモデルに追加した後、不要になったモデルを解決する Eloquent クエリビルダを返す `prunable` メソッドを実装します。
 
 ```
 <?php
@@ -1382,7 +1382,7 @@ php artisan model:prune --pretend
 #### Mass Pruning
 
 <!-- When models are marked with the `Illuminate\Database\Eloquent\MassPrunable` trait, models are deleted from the database using mass-deletion queries. Therefore, the `pruning` method will not be invoked, nor will the `deleting` and `deleted` model events be dispatched. This is because the models are never actually retrieved before deletion, thus making the pruning process much more efficient: -->
-モデルが `Illuminate\Database\Eloquent\MassPrunable` 特性でマークされている場合、モデルは一括削除クエリを使用してデータベースから削除されます。したがって、`pruning` メソッドは呼び出されず、`deleting` および `deleted` モデル イベントも送出されません。これは、削除前にモデルが実際に取得されることがないため、プルーニング プロセスがはるかに効率的になるためです。
+モデルが `Illuminate\Database\Eloquent\MassPrunable` トレイトでマークされている場合、モデルは一括削除クエリを使用してデータベースから削除されます。したがって、`pruning` メソッドは呼び出されず、`deleting` および `deleted` モデル イベントも送出されません。これは、削除前にモデルが実際に取得されることがないため、プルーニング プロセスがはるかに効率的になるためです。
 
 ```
 <?php
@@ -1559,7 +1559,7 @@ select * from `users` where `created_at` < 0021-02-18 00:00:00
 #### Anonymous Global Scopes
 
 <!-- Eloquent also allows you to define global scopes using closures, which is particularly useful for simple scopes that do not warrant a separate class of their own. When defining a global scope using a closure, you should provide a scope name of your own choosing as the first argument to the `addGlobalScope` method: -->
-Eloquent では、クロージャを使用してグローバル スコープを定義することもできます。これは、独自の別のクラスを保証しない単純なスコープに特に役立ちます。クロージャを使用してグローバル スコープを定義する場合は、`addGlobalScope` メソッドの最初の引数として独自に選択したスコープ名を指定する必要があります。
+Eloquent では、クロージャを使用してグローバル スコープを定義することもできます。これは、専用のクラスを作成するほどではない単純なスコープに特に役立ちます。クロージャを使用してグローバル スコープを定義する場合は、`addGlobalScope` メソッドの最初の引数として独自に選択したスコープ名を指定する必要があります。
 
 ```
 <?php

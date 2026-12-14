@@ -3360,7 +3360,7 @@ return retry(5, function () {
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep between attempts, you may pass a closure as the third argument to the `retry` function: -->
-試行間のスリープ時間を手動で計算したい場合は、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
+試行間の待機時間（ミリ秒）を自分で計算するには、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
 
 ```php
 use Exception;

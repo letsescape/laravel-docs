@@ -25,7 +25,7 @@
 ## Introduction
 
 > [!NOTE]
-> macOS または Windows で Laravel アプリケーションを開発するさらに簡単な方法をお探しですか? [Laravel Herd](https://herd.laravel.com) をチェックしてください。 Herd には、Valet、PHP、Composer など、Laravel 開発を始めるために必要なものがすべて含まれています。
+> macOSやWindowsでLaravelアプリケーションを開発する、さらに簡単な方法をお探しですか？ [Laravel Herd](https://herd.laravel.com)をご覧ください。Herdには、Valet、PHP、Composerなど、Laravel開発を始めるために必要なものがすべて含まれています。
 
 <!-- [Laravel Valet](https://github.com/laravel/valet) is a development environment for macOS minimalists. Laravel Valet configures your Mac to always run [Nginx](https://www.nginx.com/) in the background when your machine starts. Then, using [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq), Valet proxies all requests on the `*.test` domain to point to sites installed on your local machine. -->
 [Laravel Valet](https://github.com/laravel/valet) は、macOS ミニマリストのための開発環境です。 Laravel Valet は、マシンの起動時に常に [Nginx](https://www.nginx.com/) をバックグラウンドで実行するように Mac を設定します。次に、Valet は [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq) を使用して、`*.test` ドメイン上のすべてのリクエストをプロキシし、ローカル マシンにインストールされているサイトをポイントします。
@@ -136,7 +136,7 @@ Valet は、マシンが起動するたびに必要なサービスを自動的�
 #### PHP Versions
 
 > [!NOTE]
-> グローバル PHP バージョンを変更する代わりに、`isolate` [command](#per-site-php-versions) を介してサイトごとの PHP バージョンを使用するように Valet に指示できます。
+> グローバルなPHPバージョンを変更する代わりに、`isolate` [command](#per-site-php-versions)を通じて、サイトごとのPHPバージョンを使用するようValetに指示できます。
 
 <!-- Valet allows you to switch PHP versions using the `valet use php@version` command. Valet will install the specified PHP version via Homebrew if it is not already installed: -->
 Valet では、`valet use php@version` コマンドを使用して PHP バージョンを切り替えることができます。 Valet は、指定された PHP バージョンがまだインストールされていない場合、Homebrew 経由でインストールします。
@@ -375,7 +375,7 @@ valet share
 サイトの共有を停止するには、`Control + C` を押してください。
 
 > [!WARNING]
-> カスタム DNS サーバー (`1.1.1.1` など) を使用している場合、ngrok 共有が正しく機能しない可能性があります。お使いのマシンでこれに該当する場合は、Mac のシステム設定を開き、ネットワーク設定に移動し、詳細設定を開いて、DNS タブに移動して、最初の DNS サーバーとして `127.0.0.1` を追加します。
+> カスタムDNSサーバー（`1.1.1.1`など）を使用している場合、ngrokによる共有が正しく機能しないことがあります。お使いのマシンでこの問題が発生する場合は、Macのシステム設定を開き、ネットワーク設定に移動して詳細設定を開き、DNSタブに移動して、`127.0.0.1`を最初のDNSサーバーとして追加してください。
 
 <a name="sharing-sites-via-ngrok"></a>
 <!-- #### Sharing Sites via Ngrok -->
@@ -532,7 +532,7 @@ public function isStaticFile(string $sitePath, string $siteName, string $uri)
 ```
 
 > [!WARNING]
-> `isStaticFile` メソッドは、`serves` メソッドが受信リクエストに対して `true` を返し、リクエスト URI が `/` ではない場合にのみ呼び出されます。
+> `isStaticFile`メソッドは、受信リクエストに対して`serves`メソッドが`true`を返し、かつリクエストURIが`/`でない場合にのみ呼び出されます。
 
 <a name="the-frontcontrollerpath-method"></a>
 <!-- #### The `frontControllerPath` Method -->

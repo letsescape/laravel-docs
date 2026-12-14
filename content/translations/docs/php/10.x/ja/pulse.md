@@ -639,7 +639,7 @@ Pulse カードの対応するビューを作成するときは、一貫した�
 ```
 
 <!-- The `$cols`, `$rows`, `$class`, and `$expand` variables should be passed to their respective Blade components so the card layout may be customized from the dashboard view. You may also wish to include the `wire:poll.5s=""` attribute in your view to have the card automatically update. -->
-カード レイアウトをダッシュ​​ボード ビューからカスタマイズできるように、`$cols`、`$rows`、`$class`、および `$expand` 変数をそれぞれのBlade コンポーネントに渡す必要があります。カードを自動的に更新するために、ビューに `wire:poll.5s=""` 属性を含めることもできます。
+カード レイアウトをダッシュボード ビューからカスタマイズできるように、`$cols`、`$rows`、`$class`、および `$expand` 変数をそれぞれのBlade コンポーネントに渡す必要があります。カードを自動的に更新するために、ビューに `wire:poll.5s=""` 属性を含めることもできます。
 
 <!-- Once you have defined your Livewire component and template, the card may be included in your [dashboard view](#dashboard-customization): -->
 Livewire コンポーネントとテンプレートを定義したら、カードを [dashboard view](#dashboard-customization) に含めることができます。

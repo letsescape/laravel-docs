@@ -1801,7 +1801,7 @@ use Illuminate\Validation\Rule;
 #### date_format:_format_,...
 
 <!-- The field under validation must match one of the given _formats_. You should use **either** `date` or `date_format` when validating a field, not both. This validation rule supports all formats supported by PHP's [DateTime](https://www.php.net/manual/en/class.datetime.php) class. -->
-検証中のフィールドは、指定された_formats_のいずれかに一致する必要があります。フィールドを検証するときは、`date` または `date_format` の両方ではなく、**どちらか** を使用する必要があります。この検証ルールは、PHP の [DateTime](https://www.php.net/manual/en/class.datetime.php) クラスでサポートされるすべての形式をサポートします。
+検証中のフィールドは、指定された _formats_ のいずれかに一致する必要があります。フィールドを検証するときは、`date` または `date_format` の両方ではなく、**どちらか** を使用する必要があります。この検証ルールは、PHP の [DateTime](https://www.php.net/manual/en/class.datetime.php) クラスでサポートされるすべての形式をサポートします。
 
 <!-- For convenience, date-based rules may be constructed using the fluent `date` rule builder: -->
 便宜上、日付ベースのルールは、Fluent `date` ルール ビルダを使用して構築できます。
@@ -3185,7 +3185,7 @@ $validator = Validator::make($data, [
 #### Complex Conditional Validation
 
 <!-- Sometimes you may wish to add validation rules based on more complex conditional logic. For example, you may wish to require a given field only if another field has a greater value than 100. Or, you may need two fields to have a given value only when another field is present. Adding these validation rules doesn't have to be a pain. First, create a `Validator` instance with your _static rules_ that never change: -->
-場合によっては、より複雑な条件ロジックに基づいた検証ルールを追加したい場合があります。たとえば、別のフィールドの値が 100 より大きい場合にのみ、特定のフィールドを必須にすることができます。または、別のフィールドが存在する場合にのみ、2 つのフィールドに特定の値を設定する必要がある場合があります。これらの検証ルールの追加は、それほど難しいことではありません。まず、決して変更されない_静的ルール_を使用して `Validator` インスタンスを作成します。
+場合によっては、より複雑な条件ロジックに基づいた検証ルールを追加したい場合があります。たとえば、別のフィールドの値が 100 より大きい場合にのみ、特定のフィールドを必須にすることができます。または、別のフィールドが存在する場合にのみ、2 つのフィールドに特定の値を設定する必要がある場合があります。これらの検証ルールの追加は、それほど難しいことではありません。まず、決して変更されない _静的ルール_ を使用して `Validator` インスタンスを作成します。
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3367,7 +3367,7 @@ Validator::validate($input, [
 ```
 
 <!-- Given the example above, validation will fail and the user will be presented with the following error of _"Please describe photo #2."_ -->
-上記の例では、検証は失敗し、ユーザーには _「写真 #2 について説明してください。」_ というエラーが表示されます。
+上記の例では、検証は失敗し、ユーザーには _"Please describe photo #2."_ というエラーが表示されます。
 
 <!-- If necessary, you may reference more deeply nested indexes and positions via `second-index`, `second-position`, `third-index`, `third-position`, etc. -->
 必要に応じて、`second-index`、`second-position`、`third-index`、`third-position` などを介して、より深くネストされたインデックスと位置を参照できます。

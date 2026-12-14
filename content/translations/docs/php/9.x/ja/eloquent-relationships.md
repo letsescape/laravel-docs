@@ -46,7 +46,7 @@
 ## Introduction
 
 <!-- Database tables are often related to one another. For example, a blog post may have many comments or an order could be related to the user who placed it. Eloquent makes managing and working with these relationships easy, and supports a variety of common relationships: -->
-多くの場合、データベース テーブルは相互に関連しています。たとえば、ブログ投稿に多くのコメントが含まれている場合や、注文がその投稿を行ったユーザーに関連している場合があります。 Eloquent を使用すると、これらの関係の管理と操作が簡単になり、さまざまな一般的な関係がサポートされます。
+多くの場合、データベース テーブルは相互に関連しています。たとえば、ブログ投稿に多くのコメントが含まれている場合や、注文がその注文を行ったユーザーに関連している場合があります。 Eloquent を使用すると、これらの関係の管理と操作が簡単になり、さまざまな一般的な関係がサポートされます。
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -68,7 +68,7 @@
 ## Defining Relationships
 
 <!-- Eloquent relationships are defined as methods on your Eloquent model classes. Since relationships also serve as powerful [query builders](/docs/9.x/queries), defining relationships as methods provides powerful method chaining and querying capabilities. For example, we may chain additional query constraints on this `posts` relationship: -->
-Eloquent リレーションシップは、Eloquent モデル クラスのメソッドとして定義されます。リレーションシップは強力な [query builders](/docs/9.x/queries) としても機能するため、リレーションシップをメソッドとして定義すると、強力なメソッド チェーン機能とクエリ機能が提供されます。たとえば、この `posts` 関係に追加のクエリ制約を連鎖させることができます。
+Eloquent リレーションは、Eloquent モデルクラスのメソッドとして定義します。リレーションは強力な [query builders](/docs/9.x/queries) としても機能するため、リレーションをメソッドとして定義すると、メソッドチェーンやクエリの組み立てに関する強力な機能を利用できます。たとえば、この `posts` リレーションに追加のクエリ条件をチェーンできます。
 
 ```
 $user->posts()->where('active', 1)->get();
@@ -371,7 +371,7 @@ $posts = Post::whereBelongsTo($user)->get();
 ```
 
 <!-- You may also provide a [collection](/docs/9.x/eloquent-collections) instance to the `whereBelongsTo` method. When doing so, Laravel will retrieve models that belong to any of the parent models within the collection: -->
-[collection](/docs/9.x/eloquent-collections) インスタンスを `whereBelongsTo` メソッドに提供することもできます。これを行うと、Laravel はコレクション内のいずれかの親モデルに属するモデルを取得します。
+`whereBelongsTo` メソッドには、[collection](/docs/9.x/eloquent-collections) のインスタンスも渡せます。この場合、Laravel はコレクション内のいずれかの親モデルに属するモデルを取得します。
 
 ```
 $users = User::where('vip', true)->get();
@@ -391,7 +391,7 @@ $posts = Post::whereBelongsTo($user, 'author')->get();
 ### Has One Of Many
 
 <!-- Sometimes a model may have many related models, yet you want to easily retrieve the "latest" or "oldest" related model of the relationship. For example, a `User` model may be related to many `Order` models, but you want to define a convenient way to interact with the most recent order the user has placed. You may accomplish this using the `hasOne` relationship type combined with the `ofMany` methods: -->
-場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Order` モデルに関連している可能性がありますが、ユーザーが行った最新の注文を操作する便利な方法を定義したいとします。これは、`hasOne` 関係タイプと `ofMany` メソッドを組み合わせて使用​​することで実現できます。
+場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Order` モデルに関連している可能性がありますが、ユーザーが行った最新の注文を操作する便利な方法を定義したいとします。これは、`hasOne` 関係タイプと `ofMany` メソッドを組み合わせて使用することで実現できます。
 
 ```php
 /**
@@ -433,7 +433,7 @@ public function largestOrder()
 ```
 
 > [!WARNING]
-> PostgreSQL は UUID 列に対する `MAX` 関数の実行をサポートしていないため、現時点では、PostgreSQL UUID 列と組み合わせて 1対多(one-of-many)リレーションシップを使用することはできません。
+> PostgreSQL は UUID 列に対する `MAX` 関数の実行をサポートしていないため、現時点では、PostgreSQL UUID 列と組み合わせて one-of-many リレーションシップを使用することはできません。
 
 <a name="advanced-has-one-of-many-relationships"></a>
 <!-- #### Advanced Has One Of Many Relationships -->
@@ -550,7 +550,7 @@ class Mechanic extends Model
 ```
 
 <!-- Or, as discussed earlier, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-one-through" relationship by invoking the `through` method and supplying the names of those relationships. This approach offers the advantage of reusing the key conventions already defined on the existing relationships: -->
-または、前に説明したように、関係に関係するすべてのモデルで関連する関係がすでに定義されている場合は、`through` メソッドを呼び出してそれらの関係の名前を指定することによって、「has-one-through」関係をスムーズに定義できます。このアプローチには、既存の関係ですでに定義されている主要な規則を再利用できるという利点があります。
+または、前に説明したように、関係に関係するすべてのモデルで関連する関係がすでに定義されている場合は、`through` メソッドを呼び出してそれらの関係の名前を指定することによって、「has-one-through」関係をスムーズに定義できます。このアプローチには、既存の関係ですでに定義されているキーの規則を再利用できるという利点があります。
 
 ```php
 // String based syntax...
@@ -647,7 +647,7 @@ class Project extends Model
 ```
 
 <!-- Or, as discussed earlier, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-many-through" relationship by invoking the `through` method and supplying the names of those relationships. This approach offers the advantage of reusing the key conventions already defined on the existing relationships: -->
-または、前に説明したように、関係に関係するすべてのモデルで関連する関係がすでに定義されている場合は、`through` メソッドを呼び出してそれらの関係の名前を指定することによって、「has-many-through」関係をスムーズに定義できます。このアプローチには、既存の関係ですでに定義されている主要な規則を再利用できるという利点があります。
+または、前に説明したように、関係に関係するすべてのモデルで関連する関係がすでに定義されている場合は、`through` メソッドを呼び出してそれらの関係の名前を指定することによって、「has-many-through」関係をスムーズに定義できます。このアプローチには、既存の関係ですでに定義されているキーの規則を再利用できるという利点があります。
 
 ```php
 // String based syntax...
@@ -934,7 +934,7 @@ class RoleUser extends Pivot
 ```
 
 > [!WARNING]
-> ピボット モデルは、`SoftDeletes` 特性を使用できない場合があります。ピボット レコードをソフト デリートする必要がある場合は、ピボット モデルを実際の Eloquent モデルに変換することを検討してください。
+> ピボットモデルでは `SoftDeletes` トレイトを使用できません。ピボットレコードをソフトデリートする必要がある場合は、ピボットモデルを実際の Eloquent モデルに変換することを検討してください。
 
 <a name="custom-pivot-models-and-incrementing-ids"></a>
 <!-- #### Custom Pivot Models And Incrementing IDs -->
@@ -994,7 +994,7 @@ images
 #### Model Structure
 
 <!-- Next, let's examine the model definitions needed to build this relationship: -->
-次に、この関係を構築するために必要なモデル定義を調べてみましょう。
+次に、このリレーションを構築するために必要なモデル定義を確認しましょう。
 
 ```
 <?php
@@ -1196,7 +1196,7 @@ $commentable = $comment->commentable;
 ### One Of Many (Polymorphic)
 
 <!-- Sometimes a model may have many related models, yet you want to easily retrieve the "latest" or "oldest" related model of the relationship. For example, a `User` model may be related to many `Image` models, but you want to define a convenient way to interact with the most recent image the user has uploaded. You may accomplish this using the `morphOne` relationship type combined with the `ofMany` methods: -->
-場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Image` モデルに関連している可能性がありますが、ユーザーがアップロードした最新の画像を操作する便利な方法を定義したいとします。これは、`morphOne` 関係タイプと `ofMany` メソッドを組み合わせて使用​​することで実現できます。
+場合によっては、モデルに多数の関連モデルがある場合でも、関係の「最新」または「最も古い」関連モデルを簡単に取得したいことがあります。たとえば、`User` モデルは多くの `Image` モデルに関連している可能性がありますが、ユーザーがアップロードした最新の画像を操作する便利な方法を定義したいとします。これは、`morphOne` 関係タイプと `ofMany` メソッドを組み合わせて使用することで実現できます。
 
 ```php
 /**
@@ -1225,7 +1225,7 @@ public function oldestImage()
 デフォルトでは、`latestOfMany` メソッドと `oldestOfMany` メソッドは、モデルの主キーに基づいて最新または最も古い関連モデルを取得します。これは並べ替え可能である必要があります。ただし、異なる並べ替え基準を使用して、より大きな関係から単一のモデルを取得したい場合があります。
 
 <!-- For example, using the `ofMany` method, you may retrieve the user's most "liked" image. The `ofMany` method accepts the sortable column as its first argument and which aggregate function (`min` or `max`) to apply when querying for the related model: -->
-たとえば、`ofMany` メソッドを使用すると、ユーザーが最も「気に入った」画像を取得できます。 `ofMany` メソッドは、最初の引数としてソート可能な列を受け入れ、関連モデルのクエリを実行するときに適用する集計関数 (`min` または `max`) を受け取ります。
+たとえば、`ofMany` メソッドを使用すると、ユーザーの画像のうち、最も多くの「いいね」を獲得した画像を取得できます。 `ofMany` メソッドは、最初の引数としてソート可能な列を受け入れ、関連モデルのクエリを実行するときに適用する集計関数 (`min` または `max`) を受け取ります。
 
 ```php
 /**
@@ -1281,7 +1281,7 @@ taggables
 次に、モデル上の関係を定義する準備が整います。 `Post` モデルと `Video` モデルには両方とも、基本 Eloquent モデル クラスによって提供される `morphToMany` メソッドを呼び出す `tags` メソッドが含まれます。
 
 <!-- The `morphToMany` method accepts the name of the related model as well as the "relationship name". Based on the name we assigned to our intermediate table name and the keys it contains, we will refer to the relationship as "taggable": -->
-`morphToMany` メソッドは、関連モデルの名前と「関係名」を受け入れます。中間テーブル名に割り当てた名前とそれに含まれるキーに基づいて、この関係を「タグ付け可能」と呼びます。
+`morphToMany` メソッドは、関連モデルの名前と「関係名」を受け入れます。中間テーブル名に割り当てた名前とそれに含まれるキーに基づいて、この関係を「taggable」と呼びます。
 
 ```
 <?php
@@ -1310,7 +1310,7 @@ class Post extends Model
 次に、`Tag` モデルで、考えられる親モデルごとにメソッドを定義する必要があります。したがって、この例では、`posts` メソッドと `videos` メソッドを定義します。これらのメソッドは両方とも、`morphedByMany` メソッドの結果を返す必要があります。
 
 <!-- The `morphedByMany` method accepts the name of the related model as well as the "relationship name". Based on the name we assigned to our intermediate table name and the keys it contains, we will refer to the relationship as "taggable": -->
-`morphedByMany` メソッドは、関連モデルの名前と「関係名」を受け入れます。中間テーブル名に割り当てた名前とそれに含まれるキーに基づいて、この関係を「タグ付け可能」と呼びます。
+`morphedByMany` メソッドは、関連モデルの名前と「関係名」を受け入れます。中間テーブル名に割り当てた名前とそれに含まれるキーに基づいて、この関係を「taggable」と呼びます。
 
 ```
 <?php
@@ -1436,7 +1436,7 @@ Order::resolveRelationUsing('customer', function ($orderModel) {
 ## Querying Relations
 
 <!-- Since all Eloquent relationships are defined via methods, you may call those methods to obtain an instance of the relationship without actually executing a query to load the related models. In addition, all types of Eloquent relationships also serve as [query builders](/docs/9.x/queries), allowing you to continue to chain constraints onto the relationship query before finally executing the SQL query against your database. -->
-すべての Eloquent 関係はメソッド経由で定義されるため、実際にクエリを実行して関連モデルをロードしなくても、これらのメソッドを呼び出して関係のインスタンスを取得できます。さらに、すべてのタイプの Eloquent リレーションシップは [query builders](/docs/9.x/queries) としても機能するため、最終的にデータベースに対して SQL クエリを実行する前に、リレーションシップ クエリに制約を連鎖し続けることができます。
+Eloquent のリレーションはすべてメソッドとして定義されているため、関連モデルを読み込むクエリを実際に実行せずに、それらのメソッドを呼び出してリレーションのインスタンスを取得できます。さらに、Eloquent のすべてのリレーションは [query builders](/docs/9.x/queries) としても機能するため、データベースに対して SQL クエリを最終的に実行する前に、リレーションのクエリへ条件を続けて追加できます。
 
 <!-- For example, imagine a blog application in which a `User` model has many associated `Post` models: -->
 たとえば、`User` モデルに多くの関連する `Post` モデルがあるブログ アプリケーションを想像してください。
@@ -1472,7 +1472,7 @@ $user->posts()->where('active', 1)->get();
 ```
 
 <!-- You are able to use any of the Laravel [query builder's](/docs/9.x/queries) methods on the relationship, so be sure to explore the query builder documentation to learn about all of the methods that are available to you. -->
-リレーションシップでは Laravel [query builder's](/docs/9.x/queries) メソッドのいずれかを使用できるため、クエリビルダのドキュメントを参照して、利用可能なすべてのメソッドについて学習してください。
+リレーションでは Laravel の [query builder's](/docs/9.x/queries) のメソッドをすべて使用できます。利用できるメソッドを把握するために、query builder のドキュメントも確認してみてください。
 
 <a name="chaining-orwhere-clauses-after-relationships"></a>
 <!-- #### Chaining `orWhere` Clauses After Relationships -->
@@ -1489,7 +1489,7 @@ $user->posts()
 ```
 
 <!-- The example above will generate the following SQL. As you can see, the `or` clause instructs the query to return _any_ user with greater than 100 votes. The query is no longer constrained to a specific user: -->
-上記の例では、次の SQL が生成されます。ご覧のとおり、`or` 句は、100 票を超える投票数を持つ _any_ ユーザーを返すようにクエリに指示します。クエリは特定のユーザーに制限されなくなりました。
+上記の例では、次の SQL が生成されます。ご覧のとおり、`or` 句は、得票数が 100 を超える _すべての_ ユーザーを返すようにクエリに指示します。クエリは特定のユーザーに制限されなくなりました。
 
 ```sql
 select *
@@ -1498,7 +1498,7 @@ where user_id = ? and active = 1 or votes >= 100
 ```
 
 <!-- In most situations, you should use [logical groups](/docs/9.x/queries#logical-grouping) to group the conditional checks between parentheses: -->
-ほとんどの状況では、[logical groups](/docs/9.x/queries#logical-grouping) を使用してかっこ内の条件チェックをグループ化する必要があります。
+ほとんどの場合、条件チェックを括弧でグループ化するには、[logical groups](/docs/9.x/queries#logical-grouping) を使用してください。
 
 ```
 use Illuminate\Database\Eloquent\Builder;
@@ -1538,7 +1538,7 @@ foreach ($user->posts as $post) {
 ```
 
 <!-- Dynamic relationship properties perform "lazy loading", meaning they will only load their relationship data when you actually access them. Because of this, developers often use [eager loading](#eager-loading) to pre-load relationships they know will be accessed after loading the model. Eager loading provides a significant reduction in SQL queries that must be executed to load a model's relations. -->
-動的関係プロパティは「遅延読み込み」を実行します。つまり、実際にアクセスしたときにのみ関係データが読み込まれます。このため、開発者は多くの場合、[eager loading](#eager-loading) を使用して、モデルのロード後にアクセスされることがわかっている関係を事前にロードします。積極的な読み込みにより、モデルの関係を読み込むために実行する必要がある SQL クエリが大幅に削減されます。
+動的関係プロパティは「遅延読み込み」を実行します。つまり、実際にアクセスしたときにのみ関係データが読み込まれます。このため、開発者は多くの場合、[eager loading](#eager-loading) を使用して、モデルのロード後にアクセスされることがわかっている関係を事前にロードします。Eager ローディングにより、モデルの関係を読み込むために実行する必要がある SQL クエリが大幅に削減されます。
 
 <a name="querying-relationship-existence"></a>
 <!-- ### Querying Relationship Existence -->
@@ -1890,7 +1890,7 @@ $activities->loadMorphCount('parentable', [
 ## Eager Loading
 
 <!-- When accessing Eloquent relationships as properties, the related models are "lazy loaded". This means the relationship data is not actually loaded until you first access the property. However, Eloquent can "eager load" relationships at the time you query the parent model. Eager loading alleviates the "N + 1" query problem. To illustrate the N + 1 query problem, consider a `Book` model that "belongs to" to an `Author` model: -->
-Eloquent 関係にプロパティとしてアクセスすると、関連モデルは「遅延読み込み」されます。これは、最初にプロパティにアクセスするまで、リレーションシップ データが実際には読み込まれないことを意味します。ただし、Eloquent は、親モデルをクエリするときに関係を「熱心にロード」できます。積極的な読み込みにより、「N + 1」クエリの問題が軽減されます。 N + 1 クエリの問題を説明するために、`Author` モデルに「属する」 `Book` モデルを考えてみましょう。
+Eloquent 関係にプロパティとしてアクセスすると、関連モデルは「遅延読み込み」されます。これは、最初にプロパティにアクセスするまで、リレーションシップ データが実際には読み込まれないことを意味します。ただし、Eloquent は、親モデルをクエリするときに関係を Eager ロードできます。Eager ローディングにより、「N + 1」クエリの問題が軽減されます。 N + 1 クエリの問題を説明するために、`Author` モデルに「属する」 `Book` モデルを考えてみましょう。
 
 ```
 <?php
@@ -1928,7 +1928,7 @@ foreach ($books as $book) {
 このループは、データベース テーブル内のすべての書籍を取得するために 1 つのクエリを実行し、次に書籍ごとに別のクエリを実行して書籍の著者を取得します。したがって、書籍が 25 冊ある場合、上記のコードは 26 のクエリを実行します。1 つは元の書籍に対して 1 クエリで、各書籍の著者を取得するために 25 の追加クエリが実行されます。
 
 <!-- Thankfully, we can use eager loading to reduce this operation to just two queries. When building a query, you may specify which relationships should be eager loaded using the `with` method: -->
-ありがたいことに、積極的な読み込みを使用すると、この操作を 2 つのクエリのみに減らすことができます。クエリを構築するとき、`with` メソッドを使用して、どのリレーションシップを積極的にロードする必要があるかを指定できます。
+ありがたいことに、Eager ローディングを使用すると、この操作を 2 つのクエリのみに減らすことができます。クエリを構築するとき、`with` メソッドを使用して、どのリレーションシップを Eager ロードするかを指定できます。
 
 ```
 $books = Book::with('author')->get();
@@ -1952,7 +1952,7 @@ select * from authors where id in (1, 2, 3, 4, 5, ...)
 #### Eager Loading Multiple Relationships
 
 <!-- Sometimes you may need to eager load several different relationships. To do so, just pass an array of relationships to the `with` method: -->
-場合によっては、複数の異なる関係を積極的にロードする必要があるかもしれません。これを行うには、関係の配列を `with` メソッドに渡すだけです。
+場合によっては、複数の異なる関係を Eager ロードする必要があるかもしれません。これを行うには、関係の配列を `with` メソッドに渡すだけです。
 
 ```
 $books = Book::with(['author', 'publisher'])->get();
@@ -1963,7 +1963,7 @@ $books = Book::with(['author', 'publisher'])->get();
 #### Nested Eager Loading
 
 <!-- To eager load a relationship's relationships, you may use "dot" syntax. For example, let's eager load all of the book's authors and all of the author's personal contacts: -->
-関係の関係を積極的にロードするには、「ドット」構文を使用できます。たとえば、本の著者すべてと著者の個人的な連絡先すべてを熱心にロードしてみましょう。
+関係の関係を Eager ロードするには、「ドット」構文を使用できます。たとえば、本の著者すべてと著者の個人的な連絡先すべてを Eager ロードしてみましょう。
 
 ```
 $books = Book::with('author.contacts')->get();
@@ -1986,7 +1986,7 @@ $books = Book::with([
 #### Nested Eager Loading `morphTo` Relationships
 
 <!-- If you would like to eager load a `morphTo` relationship, as well as nested relationships on the various entities that may be returned by that relationship, you may use the `with` method in combination with the `morphTo` relationship's `morphWith` method. To help illustrate this method, let's consider the following model: -->
-`morphTo` 関係、およびその関係によって返されるさまざまなエンティティのネストされた関係を一括ロードしたい場合は、`with` メソッドを `morphTo` 関係の `morphWith` メソッドと組み合わせて使用​​できます。この方法を説明するために、次のモデルを考えてみましょう。
+`morphTo` 関係、およびその関係によって返されるさまざまなエンティティのネストされた関係を一括ロードしたい場合は、`with` メソッドを `morphTo` 関係の `morphWith` メソッドと組み合わせて使用できます。この方法を説明するために、次のモデルを考えてみましょう。
 
 ```
 <?php
@@ -2006,10 +2006,10 @@ class ActivityFeed extends Model
 ```
 
 <!-- In this example, let's assume `Event`, `Photo`, and `Post` models may create `ActivityFeed` models. Additionally, let's assume that `Event` models belong to a `Calendar` model, `Photo` models are associated with `Tag` models, and `Post` models belong to an `Author` model. -->
-この例では、`Event`、`Photo`、および `Post` モデルが `ActivityFeed` モデルを作成すると仮定します。さらに、`Event` モデルは `Calendar` モデルに属し、`Photo` モデルは `Tag` モデルに関連付けられ、`Post` モデルは `Author` モデルに属すると仮定します。
+この例では、`Event`、`Photo`、`Post` モデルが `ActivityFeed` モデルを作成するとします。また、`Event` モデルは `Calendar` モデルに属し、`Photo` モデルは `Tag` モデルと関連付けられ、`Post` モデルは `Author` モデルに属するとします。
 
 <!-- Using these model definitions and relationships, we may retrieve `ActivityFeed` model instances and eager load all `parentable` models and their respective nested relationships: -->
-これらのモデル定義と関係を使用して、`ActivityFeed` モデル インスタンスを取得し、すべての `parentable` モデルとそれぞれのネストされた関係を一括ロードできます。
+これらのモデル定義とリレーションを使うと、`ActivityFeed` モデルのインスタンスを取得し、すべての `parentable` モデルと、それぞれのネストされたリレーションをEagerロードできます。
 
 ```
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -2098,7 +2098,7 @@ $books = Book::withOnly('genre')->get();
 ### Constraining Eager Loads
 
 <!-- Sometimes you may wish to eager load a relationship but also specify additional query conditions for the eager loading query. You can accomplish this by passing an array of relationships to the `with` method where the array key is a relationship name and the array value is a closure that adds additional constraints to the eager loading query: -->
-場合によっては、リレーションシップを一括読み込みしたいときに、一括読み込みクエリに追加のクエリ条件を指定することもできます。これを実現するには、関係の配列を `with` メソッドに渡します。ここで、配列のキーは関係名、配列の値は、熱心な読み込みクエリに追加の制約を追加するクロージャです。
+場合によっては、リレーションシップを一括読み込みしたいときに、一括読み込みクエリに追加のクエリ条件を指定することもできます。これを実現するには、関係の配列を `with` メソッドに渡します。ここで、配列のキーは関係名、配列の値は、Eager ローディングのクエリに追加の制約を追加するクロージャです。
 
 ```
 use App\Models\User;
@@ -2109,7 +2109,7 @@ $users = User::with(['posts' => function ($query) {
 ```
 
 <!-- In this example, Eloquent will only eager load posts where the post's `title` column contains the word `code`. You may call other [query builder](/docs/9.x/queries) methods to further customize the eager loading operation: -->
-この例では、Eloquent は、投稿の `title` 列に `code` という単語が含まれる投稿のみを一括読み込みします。他の [query builder](/docs/9.x/queries) メソッドを呼び出して、積極的な読み込み操作をさらにカスタマイズすることもできます。
+この例では、Eloquentは投稿の `title` カラムに `code` という単語が含まれる投稿だけを eager load します。eager loading の処理をさらにカスタマイズするには、他の [query builder](/docs/9.x/queries) メソッドも呼び出せます。
 
 ```
 $users = User::with(['posts' => function ($query) {
@@ -2118,7 +2118,7 @@ $users = User::with(['posts' => function ($query) {
 ```
 
 > [!WARNING]
-> `limit` および `take` クエリビルダ メソッドは、熱心な読み込みを制約する場合には使用できない場合があります。
+> `limit` および `take` クエリビルダ メソッドは、Eager ロードに制約を付ける際には使用できません。
 
 <a name="constraining-eager-loading-of-morph-to-relationships"></a>
 <!-- #### Constraining Eager Loading Of `morphTo` Relationships -->
@@ -2144,7 +2144,7 @@ $comments = Comment::with(['commentable' => function (MorphTo $morphTo) {
 ```
 
 <!-- In this example, Eloquent will only eager load posts that have not been hidden and videos that have a `type` value of "educational". -->
-この例では、Eloquent は、非表示になっていない投稿と、`type` 値が「教育」であるビデオのみを積極的に読み込みます。
+この例では、Eloquent は、非表示になっていない投稿と、`type` 値が「educational」であるビデオのみを Eager ロードします。
 
 <a name="constraining-eager-loads-with-relationship-existence"></a>
 <!-- #### Constraining Eager Loads With Relationship Existence -->
@@ -2168,7 +2168,7 @@ $users = User::withWhereHas('posts', function ($query) {
 ### Lazy Eager Loading
 
 <!-- Sometimes you may need to eager load a relationship after the parent model has already been retrieved. For example, this may be useful if you need to dynamically decide whether to load related models: -->
-場合によっては、親モデルがすでに取得された後でリレーションシップを積極的にロードする必要がある場合があります。たとえば、これは、関連モデルをロードするかどうかを動的に決定する必要がある場合に便利です。
+場合によっては、親モデルがすでに取得された後でリレーションシップを Eager ロードする必要がある場合があります。たとえば、これは、関連モデルをロードするかどうかを動的に決定する必要がある場合に便利です。
 
 ```
 use App\Models\Book;
@@ -2181,7 +2181,7 @@ if ($someCondition) {
 ```
 
 <!-- If you need to set additional query constraints on the eager loading query, you may pass an array keyed by the relationships you wish to load. The array values should be closure instances which receive the query instance: -->
-熱心な読み込みクエリに追加のクエリ制約を設定する必要がある場合は、読み込みたい関係をキーとする配列を渡すことができます。配列値は、クエリ インスタンスを受け取るクロージャ インスタンスである必要があります。
+Eager ローディングのクエリに追加のクエリ制約を設定する必要がある場合は、読み込みたい関係をキーとする配列を渡すことができます。配列値は、クエリ インスタンスを受け取るクロージャ インスタンスである必要があります。
 
 ```
 $author->load(['books' => function ($query) {
@@ -2244,7 +2244,7 @@ $activities = ActivityFeed::with('parentable')
 ### Preventing Lazy Loading
 
 <!-- As previously discussed, eager loading relationships can often provide significant performance benefits to your application. Therefore, if you would like, you may instruct Laravel to always prevent the lazy loading of relationships. To accomplish this, you may invoke the `preventLazyLoading` method offered by the base Eloquent model class. Typically, you should call this method within the `boot` method of your application's `AppServiceProvider` class. -->
-前述したように、積極的な読み込み関係により、多くの場合、アプリケーションに大幅なパフォーマンス上の利点がもたらされます。したがって、必要に応じて、リレーションシップの遅延読み込みを常に防止するように Laravel に指示することもできます。これを実現するには、基本 Eloquent モデル クラスによって提供される `preventLazyLoading` メソッドを呼び出すことができます。通常、このメソッドはアプリケーションの `AppServiceProvider` クラスの `boot` メソッド内で呼び出す必要があります。
+前述したように、関係を Eager ロードすることで、多くの場合、アプリケーションに大幅なパフォーマンス上の利点がもたらされます。したがって、必要に応じて、リレーションシップの遅延読み込みを常に防止するように Laravel に指示することもできます。これを実現するには、基本 Eloquent モデル クラスによって提供される `preventLazyLoading` メソッドを呼び出すことができます。通常、このメソッドはアプリケーションの `AppServiceProvider` クラスの `boot` メソッド内で呼び出す必要があります。
 
 <!-- The `preventLazyLoading` method accepts an optional boolean argument that indicates if lazy loading should be prevented. For example, you may wish to only disable lazy loading in non-production environments so that your production environment will continue to function normally even if a lazy loaded relationship is accidentally present in production code: -->
 `preventLazyLoading` メソッドは、遅延読み込みを防止する必要があるかどうかを示すオプションのブール引数を受け入れます。たとえば、非実稼働環境でのみ遅延ロードを無効にして、実稼働コードに遅延ロード関係が誤って存在した場合でも実稼働環境が正常に機能し続けるようにすることができます。
@@ -2402,7 +2402,7 @@ $user->save();
 ```
 
 <!-- To remove a parent model from a child model, you may use the `dissociate` method. This method will set the relationship's foreign key to `null`: -->
-子モデルから親モデルを削除するには、`dissociate` メソッドを使用できます。このメソッドは、リレーションシップの外部キーを `null` に設定します。
+子モデルと親モデルの関連付けを解除するには、`dissociate` メソッドを使用できます。このメソッドは、リレーションシップの外部キーを `null` に設定します。
 
 ```
 $user->account()->dissociate();

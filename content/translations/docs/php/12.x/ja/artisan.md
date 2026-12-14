@@ -94,7 +94,7 @@ php artisan vendor:publish --provider="Laravel\Tinker\TinkerServiceProvider"
 ```
 
 > [!WARNING]
-> `Dispatchable` クラスの `dispatch` ヘルパ関数と `dispatch` メソッドは、ガベージ コレクションに依存してジョブをキューに配置します。したがって、Tinker を使用する場合は、`Bus::dispatch` または `Queue::push` を使用してジョブをディスパッチする必要があります。
+> `dispatch` ヘルパ関数と `Dispatchable` クラスの `dispatch` メソッドは、ガベージコレクションによってジョブをキューに追加します。そのため、Tinker でジョブをディスパッチする場合は、`Bus::dispatch` または `Queue::push` を使用してください。
 
 <a name="command-allow-list"></a>
 <!-- #### Command Allow List -->
@@ -282,7 +282,7 @@ class SendEmails extends Command implements Isolatable
 ```
 
 <!-- When you mark a command as `Isolatable`, Laravel automatically makes the `--isolated` option available for the command without needing to explicitly define it in the command's options. When the command is invoked with that option, Laravel will ensure that no other instances of that command are already running. Laravel accomplishes this by attempting to acquire an atomic lock using your application's default cache driver. If other instances of the command are running, the command will not execute; however, the command will still exit with a successful exit status code: -->
-コマンドを`Isolatable`としてマークすると、Laravelはコマンドのオプションで明示的に定義しなくても、自動的に`--isolated`オプションをコマンドで使用できるようになります。そのオプションを指定してコマンドが呼び出されると、Laravel はそのコマンドの他のインスタンスがすでに実行されていないことを確認します。 Laravel は、アプリケーションのデフォルトのキャッシュドライバを使用してアトミックロックの取得を試みることによってこれを実現します。コマンドの他のインスタンスが実行中の場合、コマンドは実行されません。ただし、コマンドは引き続き正常終了ステータス コードで終了します。
+コマンドを `Isolatable` としてマークすると、Laravelはコマンドのオプションで明示的に定義しなくても、自動的に `--isolated` オプションをコマンドで使用できるようになります。そのオプションを指定してコマンドが呼び出されると、Laravel はそのコマンドの他のインスタンスがすでに実行されていないことを確認します。 Laravel は、アプリケーションのデフォルトのキャッシュドライバを使用してアトミックロックの取得を試みることによってこれを実現します。コマンドの他のインスタンスが実行中の場合、コマンドは実行されません。ただし、コマンドは引き続き正常終了ステータス コードで終了します。
 
 ```shell
 php artisan mail:send 1 --isolated
@@ -356,7 +356,7 @@ protected $signature = 'mail:send {user}';
 ```
 
 <!-- You may also make arguments optional or define default values for arguments: -->
-引数をオプションにしたり、引数のデフォルト値を定義したりすることもできます。
+引数を省略可能にしたり、引数のデフォルト値を定義したりすることもできます。
 
 ```php
 // Optional argument...
@@ -456,7 +456,7 @@ php artisan mail:send 1 2
 ```
 
 <!-- This `*` character can be combined with an optional argument definition to allow zero or more instances of an argument: -->
-この `*` 文字をオプションの引数定義と組み合わせて、引数の 0 個以上のインスタンスを許可できます。
+この `*` 文字を省略可能な引数の定義と組み合わせると、引数の値を 0 個以上受け取ることができます。
 
 ```php
 'mail:send {user?*}'
@@ -503,7 +503,7 @@ protected $signature = 'mail:send
 ### Prompting for Missing Input
 
 <!-- If your command contains required arguments, the user will receive an error message when they are not provided. Alternatively, you may configure your command to automatically prompt the user when required arguments are missing by implementing the `PromptsForMissingInput` interface: -->
-コマンドに必須の引数が含まれている場合、それらが指定されていないと、ユーザーはエラー メッセージを受け取ります。あるいは、`PromptsForMissingInput` インターフェイスを実装することで、必要な引数が欠落している場合にユーザーに自動的にプロンプ​​トを表示するようにコマンドを構成することもできます。
+コマンドに必須の引数が含まれている場合、それらが指定されていないと、ユーザーはエラー メッセージを受け取ります。あるいは、`PromptsForMissingInput` インターフェイスを実装することで、必要な引数が欠落している場合にユーザーに自動的にプロンプトを表示するようにコマンドを構成することもできます。
 
 ```php
 <?php
@@ -553,7 +553,7 @@ return [
 ```
 
 <!-- If you would like complete control over the prompt, you may provide a closure that should prompt the user and return their answer: -->
-プロンプトを完全に制御したい場合は、ユーザーにプロンプ​​トを表示し、その回答を返すクロージャーを提供できます。
+プロンプトを完全に制御したい場合は、ユーザーにプロンプトを表示し、その回答を返すクロージャーを提供できます。
 
 ```php
 use App\Models\User;
@@ -577,7 +577,7 @@ return [
 > 包括的な [Laravel Prompts](/docs/12.x/prompts) ドキュメントには、使用可能なプロンプトとその使用法に関する追加情報が含まれています。
 
 <!-- If you wish to prompt the user to select or enter [options](#options), you may include prompts in your command's `handle` method. However, if you only wish to prompt the user when they have also been automatically prompted for missing arguments, then you may implement the `afterPromptingForMissingArguments` method: -->
-ユーザーに [options](#options) の選択または入力を求めるプロンプトを表示したい場合は、コマンドの `handle` メソッドにプロンプ​​トを含めることができます。ただし、不足している引数についても自動的にプロンプ​​トが表示された場合にのみユーザーにプロンプ​​トを表示したい場合は、`afterPromptingForMissingArguments` メソッドを実装できます。
+ユーザーに [options](#options) の選択または入力を求めるプロンプトを表示したい場合は、コマンドの `handle` メソッドにプロンプトを含めることができます。ただし、不足している引数についても自動的にプロンプトが表示された場合にのみユーザーにプロンプトを表示したい場合は、`afterPromptingForMissingArguments` メソッドを実装できます。
 
 ```php
 use Symfony\Component\Console\Input\InputInterface;
@@ -642,7 +642,7 @@ $options = $this->options();
 ### Prompting for Input
 
 > [!NOTE]
-> [Laravel Prompts](/docs/12.x/prompts) は、プレースホルダー テキストや検証などのブラウザーのような機能を備えた、美しくユーザーフレンドリーなフォームをコマンドライン アプリケーションに追加するための PHP パッケージです。
+> [Laravel Prompts](/docs/12.x/prompts) は、プレースホルダーテキストやバリデーションなど、ブラウザのような機能を備えた、使いやすく見た目にも優れたフォームをコマンドラインアプリケーションに追加するための PHP パッケージです。
 
 <!-- In addition to displaying output, you may also ask the user to provide input during the execution of your command. The `ask` method will prompt the user with the given question, accept their input, and then return the user's input back to your command: -->
 出力を表示するだけでなく、コマンドの実行中にユーザーに入力を求めることもできます。 `ask` メソッドは、ユーザーに指定された質問を表示し、入力を受け入れて、ユーザーの入力をコマンドに返します。
@@ -725,7 +725,7 @@ $name = $this->anticipate('What is your address?', function (string $input) {
 #### Multiple Choice Questions
 
 <!-- If you need to give the user a predefined set of choices when asking a question, you may use the `choice` method. You may set the array index of the default value to be returned if no option is chosen by passing the index as the third argument to the method: -->
-質問するときにユーザーに事前定義された一連の選択肢を提供する必要がある場合は、`choice` メソッドを使用できます。オプションが選択されていない場合に、メソッドの 3 番目の引数としてインデックスを渡すことにより、デフォルト値の配列インデックスが返されるように設定できます。
+質問するときにユーザーに事前定義された一連の選択肢を提供する必要がある場合は、`choice` メソッドを使用できます。何も選択されなかった場合に返すデフォルト値は、その値の配列インデックスをメソッドの 3 番目の引数に渡すことで指定できます。
 
 ```php
 $name = $this->choice(
@@ -813,7 +813,7 @@ $this->table(
 #### Progress Bars
 
 <!-- For long running tasks, it can be helpful to show a progress bar that informs users how complete the task is. Using the `withProgressBar` method, Laravel will display a progress bar and advance its progress for each iteration over a given iterable value: -->
-長時間実行されるタスクの場合は、タスクの完了度をユーザーに知らせる進行状況バーを表示すると便利です。 `withProgressBar` メソッドを使用すると、Laravel は進行状況バーを表示し、指定された反復可能な値を超えて反復ごとに進行状況を進めます。
+長時間実行されるタスクの場合は、タスクの完了度をユーザーに知らせる進行状況バーを表示すると便利です。 `withProgressBar` メソッドを使用すると、Laravel は進行状況バーを表示し、指定された反復可能な値の各要素を処理するたびにバーを進めます。
 
 ```php
 use App\Models\User;
@@ -843,14 +843,14 @@ $bar->finish();
 ```
 
 > [!NOTE]
-> より高度なオプションについては、[Symfony Progress Bar component documentation](https://symfony.com/doc/current/components/console/helpers/progressbar.html) を確認してください。
+> より高度なオプションについては、[Symfony Progress Bar component documentation](https://symfony.com/doc/current/components/console/helpers/progressbar.html)を参照してください。
 
 <a name="registering-commands"></a>
 <!-- ## Registering Commands -->
 ## Registering Commands
 
 <!-- By default, Laravel automatically registers all commands within the `app/Console/Commands` directory. However, you can instruct Laravel to scan other directories for Artisan commands using the `withCommands` method in your application's `bootstrap/app.php` file: -->
-デフォルトでは、Laravel はすべてのコマンドを `app/Console/Commands` ディレクトリ内に自動的に登録します。ただし、アプリケーションの `bootstrap/app.php` ファイル内の `withCommands` メソッドを使用して、他のディレクトリで Artisan コマンドをスキャンするように Laravel に指示することができます。
+デフォルトでは、Laravel は `app/Console/Commands` ディレクトリ内にあるすべてのコマンドを自動的に登録します。ただし、アプリケーションの `bootstrap/app.php` ファイル内の `withCommands` メソッドを使用して、他のディレクトリで Artisan コマンドをスキャンするように Laravel に指示することができます。
 
 ```php
 ->withCommands([

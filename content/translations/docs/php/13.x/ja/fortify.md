@@ -225,7 +225,7 @@ public function boot(): void
 #### Authentication Guard
 
 <!-- You may customize the authentication guard used by Fortify within your application's `fortify` configuration file. However, you should ensure that the configured guard is an implementation of `Illuminate\Contracts\Auth\StatefulGuard`. If you are attempting to use Laravel Fortify to authenticate an SPA, you should use Laravel's default `web` guard in combination with [Laravel Sanctum](https://laravel.com/docs/sanctum). -->
-アプリケーションの `fortify` 構成ファイル内で Fortify によって使用される認証ガードをカスタマイズできます。ただし、構成されたガードが `Illuminate\Contracts\Auth\StatefulGuard` の実装であることを確認する必要があります。 Laravel Fortify を使用して SPA を認証しようとしている場合は、Laravel のデフォルトの `web` ガードを [Laravel Sanctum](https://laravel.com/docs/sanctum) と組み合わせて使用​​する必要があります。
+アプリケーションの `fortify` 構成ファイル内で Fortify によって使用される認証ガードをカスタマイズできます。ただし、構成されたガードが `Illuminate\Contracts\Auth\StatefulGuard` の実装であることを確認する必要があります。 Laravel Fortify を使用して SPA を認証しようとしている場合は、Laravel のデフォルトの `web` ガードを [Laravel Sanctum](https://laravel.com/docs/sanctum) と組み合わせて使用する必要があります。
 
 <a name="customizing-the-authentication-pipeline"></a>
 <!-- ### Customizing the Authentication Pipeline -->
@@ -314,7 +314,7 @@ public function register(): void
 Fortify の 2 要素認証機能が有効になっている場合、ユーザーは認証プロセス中に 6 桁の数字トークンを入力する必要があります。このトークンは、Google Authenticator などの TOTP 互換モバイル認証アプリケーションから取得できる時間ベースのワンタイム パスワード (TOTP) を使用して生成されます。
 
 <!-- Before getting started, you should first ensure that your application's `App\Models\User` model uses the `Laravel\Fortify\TwoFactorAuthenticatable` trait: -->
-開始する前に、アプリケーションの `App\Models\User` モデルが `Laravel\Fortify\TwoFactorAuthenticatable` 特性を使用していることを確認する必要があります。
+開始する前に、アプリケーションの `App\Models\User` モデルが `Laravel\Fortify\TwoFactorAuthenticatable` トレイトを使用していることを確認する必要があります。
 
 ```php
 <?php
@@ -473,7 +473,7 @@ use Laravel\Fortify\Features;
 `confirmPassword` オプションは、パスキーを登録または削除する前に Fortify が [password confirmation](#password-confirmation) を必要とするかどうかを決定します。
 
 <!-- Next, ensure your application's `App\Models\User` model implements `Laravel\Fortify\Contracts\PasskeyUser` and uses the `Laravel\Fortify\PasskeyAuthenticatable` trait: -->
-次に、アプリケーションの `App\Models\User` モデルが `Laravel\Fortify\Contracts\PasskeyUser` を実装し、`Laravel\Fortify\PasskeyAuthenticatable` 特性を使用していることを確認します。
+次に、アプリケーションの `App\Models\User` モデルが `Laravel\Fortify\Contracts\PasskeyUser` を実装し、`Laravel\Fortify\PasskeyAuthenticatable` トレイトを使用していることを確認します。
 
 ```php
 <?php

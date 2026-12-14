@@ -31,7 +31,7 @@
 #### Tailwind
 
 <!-- If you are using Laravel's default Tailwind pagination views with Tailwind 4.x, your application's `resources/css/app.css` file will already be properly configured to `@source` Laravel's pagination views: -->
-Tailwind 4.x で Laravel のデフォルトの Tailwind ページネーション ビューを使用している場合、アプリケーションの `resources/css/app.css` ファイルはすでに `@source` Laravel のページネーション ビューに適切に設定されています。
+Tailwind 4.x で Laravel のデフォルトの Tailwind ページネーション ビューを使用している場合、アプリケーションの `resources/css/app.css` ファイルは、`@source` で Laravel のページネーション ビューを読み込むように、すでに適切に設定されています。
 
 ```css
 @import 'tailwindcss';

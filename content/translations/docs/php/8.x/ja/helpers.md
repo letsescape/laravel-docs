@@ -556,7 +556,7 @@ Laravel には、さまざまなグローバル「ヘルパ」PHP 関数が含�
 <!-- #### `Arr::accessible()` -->
 #### `Arr::accessible()`
 <!-- The `Arr::accessible` method determines if the given value is array accessible: -->
-`Arr::accessible` メソッドは、指定された値が配列にアクセスできるかどうかを判断します。
+`Arr::accessible` メソッドは、指定された値に配列のようにアクセスできるかどうかを判断します。
 
 ```
 use Illuminate\Support\Arr;
@@ -720,7 +720,7 @@ $exists = Arr::exists($array, 'salary');
 <!-- #### `Arr::first()` -->
 #### `Arr::first()`
 <!-- The `Arr::first` method returns the first element of an array passing a given truth test: -->
-`Arr::first` メソッドは、指定された真理値テストに合格した配列の最初の要素を返します。
+`Arr::first` メソッドは、配列内で指定された条件を満たす最初の要素を返します。
 
 ```
 use Illuminate\Support\Arr;
@@ -735,7 +735,7 @@ $first = Arr::first($array, function ($value, $key) {
 ```
 
 <!-- A default value may also be passed as the third parameter to the method. This value will be returned if no value passes the truth test: -->
-デフォルト値を 3 番目のパラメータとしてメソッドに渡すこともできます。真実テストに合格する値がない場合、この値が返されます。
+デフォルト値を 3 番目のパラメータとしてメソッドに渡すこともできます。条件を満たす値がない場合、この値が返されます。
 
 ```
 use Illuminate\Support\Arr;
@@ -868,7 +868,7 @@ $isAssoc = Arr::isAssoc([1, 2, 3]);
 <!-- #### `Arr::last()` -->
 #### `Arr::last()`
 <!-- The `Arr::last` method returns the last element of an array passing a given truth test: -->
-`Arr::last` メソッドは、指定された真理値テストに合格した配列の最後の要素を返します。
+`Arr::last` メソッドは、配列内で指定された条件を満たす最後の要素を返します。
 
 ```
 use Illuminate\Support\Arr;
@@ -883,7 +883,7 @@ $last = Arr::last($array, function ($value, $key) {
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if no value passes the truth test: -->
-デフォルト値は、メソッドの 3 番目の引数として渡すことができます。真実テストに合格する値がない場合、この値が返されます。
+デフォルト値は、メソッドの 3 番目の引数として渡すことができます。条件を満たす値がない場合、この値が返されます。
 
 ```
 use Illuminate\Support\Arr;
@@ -1089,7 +1089,7 @@ $sorted = Arr::sort($array);
 ```
 
 <!-- You may also sort the array by the results of a given closure: -->
-特定のクロージャの結果によって配列を並べ替えることもできます。
+指定したクロージャの結果で配列を並べ替えることもできます。
 
 ```
 use Illuminate\Support\Arr;
@@ -1262,7 +1262,7 @@ data_fill($data, 'products.desk.discount', 10);
 ```
 
 <!-- This function also accepts asterisks as wildcards and will fill the target accordingly: -->
-この関数はワイルドカードとしてアスタリスクも受け入れ、それに応じてターゲットを入力します。
+この関数はワイルドカードとしてアスタリスクも受け入れ、それに応じて対象の欠損値を埋めます。
 
 ```
 $data = [
@@ -2388,7 +2388,7 @@ Str::wordCount('Hello, world!'); // 2
 <!-- #### `Str::words()` -->
 #### `Str::words()`
 <!-- The `Str::words` method limits the number of words in a string. An additional string may be passed to this method via its third argument to specify which string should be appended to the end of the truncated string: -->
-`Str::words` メソッドは、文字列内の単語数を制限します。追加の文字列を 3 番目の引数を介してこのメ​​ソッドに渡し、切り詰められた文字列の末尾に追加する文字列を指定できます。
+`Str::words` メソッドは、文字列内の単語数を制限します。追加の文字列を 3 番目の引数を介してこのメソッドに渡し、切り詰められた文字列の末尾に追加する文字列を指定できます。
 
 ```
 use Illuminate\Support\Str;
@@ -2502,7 +2502,7 @@ $string = Str::of('/foo/bar/baz')->basename();
 ```
 
 <!-- If needed, you may provide an "extension" that will be removed from the trailing component: -->
-必要に応じて、後続コンポーネントから削除される「拡張機能」を指定できます。
+必要に応じて、末尾の名前から削除する「拡張子」を指定できます。
 
 ```
 use Illuminate\Support\Str;
@@ -3752,7 +3752,7 @@ $url = asset('img/photo.jpg'); // http://example.com/assets/img/photo.jpg
 <!-- #### `route()` -->
 #### `route()`
 <!-- The `route` function generates a URL for a given [named route](/docs/8.x/routing#named-routes): -->
-`route` 関数は、指定された [named route](/docs/8.x/routing#named-routes) の URL を生成します。
+`route` 関数は、指定した [named route](/docs/8.x/routing#named-routes) の URL を生成します。
 
 ```
 $url = route('route.name');
@@ -3849,7 +3849,7 @@ abort_if(! Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` メソッドと同様に、関数の 3 番目の引数として例外の応答テキストを指定し、4 番目の引数としてカスタム応答ヘッダーの配列を指定することもできます。
+`abort` メソッドと同様に、例外のレスポンステキストを関数の第3引数として、カスタムレスポンスヘッダの配列を第4引数として指定することもできます。
 
 <a name="method-abort-unless"></a>
 <!-- #### `abort_unless()` -->
@@ -3862,13 +3862,13 @@ abort_unless(Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` メソッドと同様に、関数の 3 番目の引数として例外の応答テキストを指定し、4 番目の引数としてカスタム応答ヘッダーの配列を指定することもできます。
+`abort` メソッドと同様に、この関数の第3引数として例外のレスポンステキストを、第4引数としてカスタムレスポンスヘッダーの配列を渡すこともできます。
 
 <a name="method-app"></a>
 <!-- #### `app()` -->
 #### `app()`
 <!-- The `app` function returns the [service container](/docs/8.x/container) instance: -->
-`app` 関数は、[service container](/docs/8.x/container) インスタンスを返します。
+`app` 関数は [service container](/docs/8.x/container) のインスタンスを返します。
 
 ```
 $container = app();
@@ -3885,7 +3885,7 @@ $api = app('HelpSpot\API');
 <!-- #### `auth()` -->
 #### `auth()`
 <!-- The `auth` function returns an [authenticator](/docs/8.x/authentication) instance. You may use it as an alternative to the `Auth` facade: -->
-`auth` 関数は、[authenticator](/docs/8.x/authentication) インスタンスを返します。 `Auth` ファサードの代替として使用できます。
+`auth` 関数は [authenticator](/docs/8.x/authentication) インスタンスを返します。`Auth` ファサードの代わりに使用できます。
 
 ```
 $user = auth()->user();
@@ -3902,7 +3902,7 @@ $user = auth('admin')->user();
 <!-- #### `back()` -->
 #### `back()`
 <!-- The `back` function generates a [redirect HTTP response](/docs/8.x/responses#redirects) to the user's previous location: -->
-`back` 関数は、ユーザーの以前の場所に [redirect HTTP response](/docs/8.x/responses#redirects) を生成します。
+`back` 関数は、ユーザーが直前にいた場所への [redirect HTTP response](/docs/8.x/responses#redirects) を生成します。
 
 ```
 return back($status = 302, $headers = [], $fallback = '/');
@@ -3914,7 +3914,7 @@ return back();
 <!-- #### `bcrypt()` -->
 #### `bcrypt()`
 <!-- The `bcrypt` function [hashes](/docs/8.x/hashing) the given value using Bcrypt. You may use this function as an alternative to the `Hash` facade: -->
-`bcrypt` 関数は、Bcrypt を使用して指定された値を[hashes](/docs/8.x/hashing)します。この関数は、`Hash` ファサードの代わりに使用できます。
+`bcrypt` 関数は、[hashes](/docs/8.x/hashing) 機能を使って指定した値を Bcrypt でハッシュ化します。`Hash` ファサードの代わりにこの関数を使用することもできます。
 
 ```
 $password = bcrypt('my-secret-password');
@@ -3948,7 +3948,7 @@ blank(false);
 <!-- #### `broadcast()` -->
 #### `broadcast()`
 <!-- The `broadcast` function [broadcasts](/docs/8.x/broadcasting) the given [event](/docs/8.x/events) to its listeners: -->
-`broadcast` 関数 [broadcasts](/docs/8.x/broadcasting) は、指定された [event](/docs/8.x/events) をリスナに渡します。
+`broadcast` 関数は、[broadcasts](/docs/8.x/broadcasting) 機能を使って指定した [event](/docs/8.x/events) をリスナへブロードキャストします。
 
 ```
 broadcast(new UserRegistered($user));
@@ -3960,7 +3960,7 @@ broadcast(new UserRegistered($user))->toOthers();
 <!-- #### `cache()` -->
 #### `cache()`
 <!-- The `cache` function may be used to get values from the [cache](/docs/8.x/cache). If the given key does not exist in the cache, an optional default value will be returned: -->
-`cache` 関数を使用して、[cache](/docs/8.x/cache) から値を取得できます。指定されたキーがキャッシュに存在しない場合は、オプションのデフォルト値が返されます。
+`cache` 関数を使用すると、[cache](/docs/8.x/cache) から値を取得できます。指定したキーがキャッシュに存在しない場合は、オプションのデフォルト値が返されます。
 
 ```
 $value = cache('key');
@@ -3981,7 +3981,7 @@ cache(['key' => 'value'], now()->addSeconds(10));
 <!-- #### `class_uses_recursive()` -->
 #### `class_uses_recursive()`
 <!-- The `class_uses_recursive` function returns all traits used by a class, including traits used by all of its parent classes: -->
-`class_uses_recursive` 関数は、そのすべての親クラスで使用される特性を含む、クラスで使用されるすべての特性を返します。
+`class_uses_recursive` 関数は、そのすべての親クラスで使用されるトレイトを含む、クラスで使用されるすべてのトレイトを返します。
 
 ```
 $traits = class_uses_recursive(App\Models\User::class);
@@ -4020,7 +4020,7 @@ config(['app.debug' => true]);
 <!-- #### `cookie()` -->
 #### `cookie()`
 <!-- The `cookie` function creates a new [cookie](/docs/8.x/requests#cookies) instance: -->
-`cookie` 関数は、新しい [cookie](/docs/8.x/requests#cookies) インスタンスを作成します。
+`cookie` 関数は新しい [cookie](/docs/8.x/requests#cookies) インスタンスを作成します。
 
 ```
 $cookie = cookie('name', 'value', $minutes);
@@ -4030,7 +4030,7 @@ $cookie = cookie('name', 'value', $minutes);
 <!-- #### `csrf_field()` -->
 #### `csrf_field()`
 <!-- The `csrf_field` function generates an HTML `hidden` input field containing the value of the CSRF token. For example, using [Blade syntax](/docs/8.x/blade): -->
-`csrf_field` 関数は、CSRF トークンの値を含む HTML `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/8.x/blade) を使用すると、次のようになります。
+`csrf_field` 関数は、CSRF トークンの値を含む HTML の `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/8.x/blade) を使用します。
 
 ```
 {{ csrf_field() }}
@@ -4065,7 +4065,7 @@ dd($value1, $value2, $value3, ...);
 <!-- #### `dispatch()` -->
 #### `dispatch()`
 <!-- The `dispatch` function pushes the given [job](/docs/8.x/queues#creating-jobs) onto the Laravel [job queue](/docs/8.x/queues): -->
-`dispatch` 関数は、指定された [job](/docs/8.x/queues#creating-jobs) を Laravel [job queue](/docs/8.x/queues) にプッシュします。
+`dispatch` 関数は、指定した [job](/docs/8.x/queues#creating-jobs) を Laravel の [job queue](/docs/8.x/queues) に追加します。
 
 ```
 dispatch(new App\Jobs\SendEmails);
@@ -4105,7 +4105,7 @@ $env = env('APP_ENV', 'production');
 <!-- #### `event()` -->
 #### `event()`
 <!-- The `event` function dispatches the given [event](/docs/8.x/events) to its listeners: -->
-`event` 関数は、指定された [event](/docs/8.x/events) をリスナにディスパッチします。
+`event` 関数は、指定した [event](/docs/8.x/events) をリスナへディスパッチします。
 
 ```
 event(new UserRegistered($user));
@@ -4139,14 +4139,14 @@ filled(collect());
 <!-- #### `info()` -->
 #### `info()`
 <!-- The `info` function will write information to your application's [log](/docs/8.x/logging): -->
-`info` 関数は、アプリケーションの [log](/docs/8.x/logging) に情報を書き込みます。
+`info` 関数はアプリケーションの [log](/docs/8.x/logging) に情報を書き込みます。
 
 ```
 info('Some helpful information!');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-コンテキスト データの配列を関数に渡すこともできます。
+コンテキストデータの配列を関数に渡すこともできます。
 
 ```
 info('User login attempt failed.', ['id' => $user->id]);
@@ -4156,14 +4156,14 @@ info('User login attempt failed.', ['id' => $user->id]);
 <!-- #### `logger()` -->
 #### `logger()`
 <!-- The `logger` function can be used to write a `debug` level message to the [log](/docs/8.x/logging): -->
-`logger` 関数を使用して、`debug` レベルのメッセージを [log](/docs/8.x/logging) に書き込むことができます。
+`logger` 関数を使用すると、[log](/docs/8.x/logging) に `debug` レベルのメッセージを書き込めます。
 
 ```
 logger('Debug message');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-コンテキスト データの配列を関数に渡すこともできます。
+関数には、コンテキストデータの配列も渡せます。
 
 ```
 logger('User has logged in.', ['id' => $user->id]);
@@ -4180,7 +4180,7 @@ logger()->error('You are not allowed here.');
 <!-- #### `method_field()` -->
 #### `method_field()`
 <!-- The `method_field` function generates an HTML `hidden` input field containing the spoofed value of the form's HTTP verb. For example, using [Blade syntax](/docs/8.x/blade): -->
-`method_field` 関数は、フォームの HTTP 動詞の偽値を含む HTML `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/8.x/blade) を使用すると、次のようになります。
+`method_field` 関数は、フォームの HTTP 動詞を偽装した値を含む HTML の `hidden` 入力フィールドを生成します。たとえば、[Blade syntax](/docs/8.x/blade) を使用します。
 
 ```
 <form method="POST">
@@ -4202,7 +4202,7 @@ $now = now();
 <!-- #### `old()` -->
 #### `old()`
 <!-- The `old` function [retrieves](/docs/8.x/requests#retrieving-input) an [old input](/docs/8.x/requests#old-input) value flashed into the session: -->
-`old` 関数は、セッションにフラッシュされた[retrieves](/docs/8.x/requests#retrieving-input)値を[old input](/docs/8.x/requests#old-input)します。
+`old` 関数は、[retrieves](/docs/8.x/requests#retrieving-input) 機能を使ってセッションにフラッシュされた [old input](/docs/8.x/requests#old-input) の値を取得します。
 
 ```
 $value = old('value');
@@ -4235,7 +4235,7 @@ return optional(User::find($id), function ($user) {
 <!-- #### `policy()` -->
 #### `policy()`
 <!-- The `policy` method retrieves a [policy](/docs/8.x/authorization#creating-policies) instance for a given class: -->
-`policy` メソッドは、指定されたクラスの [policy](/docs/8.x/authorization#creating-policies) インスタンスを取得します。
+`policy` メソッドは、指定したクラスの [policy](/docs/8.x/authorization#creating-policies) インスタンスを取得します。
 
 ```
 $policy = policy(App\Models\User::class);
@@ -4245,7 +4245,7 @@ $policy = policy(App\Models\User::class);
 <!-- #### `redirect()` -->
 #### `redirect()`
 <!-- The `redirect` function returns a [redirect HTTP response](/docs/8.x/responses#redirects), or returns the redirector instance if called with no arguments: -->
-`redirect` 関数は [redirect HTTP response](/docs/8.x/responses#redirects) を返すか、引数なしで呼び出された場合はリダイレクター インスタンスを返します。
+`redirect` 関数は、[redirect HTTP response](/docs/8.x/responses#redirects) を返します。引数なしで呼び出した場合は、redirector インスタンスを返します。
 
 ```
 return redirect($to = null, $status = 302, $headers = [], $https = null);
@@ -4276,7 +4276,7 @@ report('Something went wrong.');
 <!-- #### `request()` -->
 #### `request()`
 <!-- The `request` function returns the current [request](/docs/8.x/requests) instance or obtains an input field's value from the current request: -->
-`request` 関数は、現在の [request](/docs/8.x/requests) インスタンスを返すか、現在のリクエストから入力フィールドの値を取得します。
+`request` 関数は現在の [request](/docs/8.x/requests) インスタンスを返すか、現在のリクエストから入力フィールドの値を取得します。
 
 ```
 $request = request();
@@ -4315,7 +4315,7 @@ return rescue(function () {
 <!-- #### `resolve()` -->
 #### `resolve()`
 <!-- The `resolve` function resolves a given class or interface name to an instance using the [service container](/docs/8.x/container): -->
-`resolve` 関数は、[service container](/docs/8.x/container) を使用して、指定されたクラスまたはインターフェイス名をインスタンスに解決します。
+`resolve` 関数は、指定されたクラス名またはインターフェイス名を [service container](/docs/8.x/container) を使ってインスタンスに解決します。
 
 ```
 $api = resolve('HelpSpot\API');
@@ -4325,7 +4325,7 @@ $api = resolve('HelpSpot\API');
 <!-- #### `response()` -->
 #### `response()`
 <!-- The `response` function creates a [response](/docs/8.x/responses) instance or obtains an instance of the response factory: -->
-`response` 関数は、[response](/docs/8.x/responses) インスタンスを作成するか、応答ファクトリーのインスタンスを取得します。
+`response` 関数は [response](/docs/8.x/responses) インスタンスを作成するか、レスポンスファクトリのインスタンスを取得します。
 
 ```
 return response('Hello World', 200, $headers);
@@ -4346,7 +4346,7 @@ return retry(5, function () {
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep in between attempts, you may pass a closure as the third argument to the `retry` function: -->
-試行間のスリープ時間を手動で計算したい場合は、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
+試行間の待機時間（ミリ秒）を自分で計算するには、`retry` 関数の 3 番目の引数としてクロージャを渡すことができます。
 
 ```
 return retry(5, function () {
@@ -4372,7 +4372,7 @@ return retry(5, function () {
 <!-- #### `session()` -->
 #### `session()`
 <!-- The `session` function may be used to get or set [session](/docs/8.x/session) values: -->
-`session` 関数は、[session](/docs/8.x/session) 値を取得または設定するために使用できます。
+`session` 関数を使用して、[session](/docs/8.x/session) の値を取得または設定できます。
 
 ```
 $value = session('key');
@@ -4419,7 +4419,7 @@ $user = tap($user)->update([
 ```
 
 <!-- To add a `tap` method to a class, you may add the `Illuminate\Support\Traits\Tappable` trait to the class. The `tap` method of this trait accepts a Closure as its only argument. The object instance itself will be passed to the Closure and then be returned by the `tap` method: -->
-`tap` メソッドをクラスに追加するには、`Illuminate\Support\Traits\Tappable` 特性をクラスに追加します。このトレイトの `tap` メソッドは、唯一の引数として Closure を受け入れます。オブジェクト インスタンス自体はクロージャに渡され、`tap` メソッドによって返されます。
+`tap` メソッドをクラスに追加するには、`Illuminate\Support\Traits\Tappable` トレイトをクラスに追加します。このトレイトの `tap` メソッドは、唯一の引数として Closure を受け入れます。オブジェクト インスタンス自体はクロージャに渡され、`tap` メソッドによって返されます。
 
 ```
 return $user->tap(function ($user) {
@@ -4473,7 +4473,7 @@ $today = today();
 <!-- #### `trait_uses_recursive()` -->
 #### `trait_uses_recursive()`
 <!-- The `trait_uses_recursive` function returns all traits used by a trait: -->
-`trait_uses_recursive` 関数は、特性によって使用されるすべての特性を返します。
+`trait_uses_recursive` 関数は、トレイトによって使用されるすべてのトレイトを返します。
 
 ```
 $traits = trait_uses_recursive(\Illuminate\Notifications\Notifiable::class);
@@ -4508,7 +4508,7 @@ $result = transform(null, $callback, 'The value is blank');
 <!-- #### `validator()` -->
 #### `validator()`
 <!-- The `validator` function creates a new [validator](/docs/8.x/validation) instance with the given arguments. You may use it as an alternative to the `Validator` facade: -->
-`validator` 関数は、指定された引数を使用して新しい [validator](/docs/8.x/validation) インスタンスを作成します。 `Validator` ファサードの代替として使用できます。
+`validator` 関数は、指定した引数を使って新しい [validator](/docs/8.x/validation) インスタンスを作成します。`Validator` ファサードの代わりに使用できます。
 
 ```
 $validator = validator($data, $rules, $messages);
@@ -4536,7 +4536,7 @@ $result = value(function () {
 <!-- #### `view()` -->
 #### `view()`
 <!-- The `view` function retrieves a [view](/docs/8.x/views) instance: -->
-`view` 関数は、[view](/docs/8.x/views) インスタンスを取得します。
+`view` 関数は [view](/docs/8.x/views) インスタンスを取得します。
 
 ```
 return view('auth.login');

@@ -121,7 +121,7 @@ class AppServiceProvider extends ServiceProvider
 #### Displaying Unescaped Data
 
 <!-- By default, Blade `{{ }}` statements are automatically sent through PHP's `htmlspecialchars` function to prevent XSS attacks. If you do not want your data to be escaped, you may use the following syntax: -->
-デフォルトでは、Bladeの `{{ }}` ステートメントは、XSS 攻撃を防ぐために、PHP の `htmlspecialchars` 関数を通じて自動的に送信されます。データをエスケープしたくない場合は、次の構文を使用できます。
+デフォルトでは、Blade の `{{ }}` ステートメントで出力するデータは、XSS 攻撃を防ぐために PHP の `htmlspecialchars` 関数で自動的に処理されます。データをエスケープしたくない場合は、次の構文を使用できます。
 
 ```
 Hello, {!! $name !!}.
@@ -655,7 +655,7 @@ php artisan make:component Forms/Input
 #### Manually Registering Package Components
 
 <!-- When writing components for your own application, components are automatically discovered within the `app/View/Components` directory and `resources/views/components` directory. -->
-独自のアプリケーションのコンポーネントを作成する場合、コンポーネントは `app/View/Components` ディレクトリおよび `resources/views/components` ディレクトリ内で自動的に検出されます。
+アプリケーション用のコンポーネントを作成すると、`app/View/Components` ディレクトリと `resources/views/components` ディレクトリ内のコンポーネントが自動的に検出されます。
 
 <!-- However, if you are building a package that utilizes Blade components, you will need to manually register your component class and its HTML tag alias. You should typically register your components in the `boot` method of your package's service provider: -->
 ただし、Blade コンポーネントを利用するパッケージを構築している場合は、コンポーネント クラスとその HTML タグ エイリアスを手動で登録する必要があります。通常、コンポーネントはパッケージのサービスプロバイダの `boot` メソッドに登録する必要があります。
@@ -673,7 +673,7 @@ public function boot()
 ```
 
 <!-- Once your component has been registered, it may be rendered using its tag alias: -->
-コンポーネントが登録されると、そのタグ エイリアスを使用してレンダリングできます。
+コンポーネントを登録すると、タグエイリアスを使ってレンダリングできます:
 
 ```
 <x-package-alert/>
@@ -697,7 +697,7 @@ public function boot()
 ```
 
 <!-- This will allow the usage of package components by their vendor namespace using the `package-name::` syntax: -->
-これにより、`package-name::` 構文を使用して、ベンダー名前空間によるパッケージ コンポーネントの使用が許可されます。
+これにより、`package-name::` 構文を使って、ベンダーの名前空間を指定してパッケージのコンポーネントを利用できるようになります。
 
 ```
 <x-nightshade::calendar />
@@ -705,7 +705,7 @@ public function boot()
 ```
 
 <!-- Blade will automatically detect the class that's linked to this component by pascal-casing the component name. Subdirectories are also supported using "dot" notation. -->
-Blade は、コンポーネント名をパスカル文字に変換することで、このコンポーネントにリンクされているクラスを自動的に検出します。サブディレクトリは、「ドット」表記を使用してサポートされています。
+Blade はコンポーネント名をパスカルケースに変換して、このコンポーネントに紐付けられたクラスを自動的に検出します。「ドット」記法を使えば、サブディレクトリも指定できます。
 
 <a name="rendering-components"></a>
 <!-- ### Rendering Components -->
@@ -1021,7 +1021,7 @@ class Alert extends Component
 #### Conditionally Merge Classes
 
 <!-- Sometimes you may wish to merge classes if a given condition is `true`. You can accomplish this via the `class` method, which accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list: -->
-特定の条件が `true` の場合、クラスをマージしたい場合があります。これは、`class` メソッドを使用して実行できます。このメソッドは、値がブール式の場合、配列キーに追加するクラスが含まれるクラスの配列を受け取ります。配列要素に数値キーがある場合、その要素は常に表示されるクラス リストに含まれます。
+特定の条件が `true` の場合、クラスをマージしたい場合があります。これは、`class` メソッドを使用して実行できます。このメソッドは、追加するクラスを配列キーに、ブール式を値に持つクラスの配列を受け取ります。配列要素に数値キーがある場合、その要素は常に表示されるクラス リストに含まれます。
 
 ```
 <div {{ $attributes->class(['p-4', 'bg-red' => $hasError]) }}>
@@ -1197,7 +1197,7 @@ class Alert extends Component
 ```
 
 <!-- You may define the content of the named slot using the `x-slot` tag. Any content not within an explicit `x-slot` tag will be passed to the component in the `$slot` variable: -->
-`x-slot` タグを使用して、名前付きスロットの内容を定義できます。明示的な `x-slot` タグ内にないコンテンツは、`$slot` 変数のコンポーネントに渡されます。
+`x-slot` タグを使用して、名前付きスロットの内容を定義できます。明示的な `x-slot` タグ内にないコンテンツは、`$slot` 変数に格納されてコンポーネントに渡されます。
 
 ```html
 <x-alert>
@@ -1214,7 +1214,7 @@ class Alert extends Component
 #### Scoped Slots
 
 <!-- If you have used a JavaScript framework such as Vue, you may be familiar with "scoped slots", which allow you to access data or methods from the component within your slot. You may achieve similar behavior in Laravel by defining public methods or properties on your component and accessing the component within your slot via the `$component` variable. In this example, we will assume that the `x-alert` component has a public `formatAlert` method defined on its component class: -->
-Vue などの JavaScript フレームワークを使用したことがある場合は、スロット内のコンポーネントからデータまたはメソッドにアクセスできる「スコープ スロット」に精通しているかもしれません。コンポーネント上でパブリックメソッドまたはプロパティを定義し、`$component` 変数を介してスロット内のコンポーネントにアクセスすることで、Laravel でも同様の動作を実現できます。この例では、`x-alert` コンポーネントのコンポーネント クラスにパブリック `formatAlert` メソッドが定義されていると仮定します。
+Vue などの JavaScript フレームワークを使用したことがある場合は、スロット内からコンポーネントのデータまたはメソッドにアクセスできる「スコープ スロット」に精通しているかもしれません。コンポーネント上でパブリックメソッドまたはプロパティを定義し、スロット内から `$component` 変数を介してそのコンポーネントにアクセスすることで、Laravel でも同様の動作を実現できます。この例では、`x-alert` コンポーネントのコンポーネント クラスにパブリック `formatAlert` メソッドが定義されていると仮定します。
 
 ```html
 <x-alert>
@@ -1231,7 +1231,7 @@ Vue などの JavaScript フレームワークを使用したことがある場�
 #### Slot Attributes
 
 <!-- Like Blade components, you may assign additional [attributes](#component-attributes) to slots such as CSS class names: -->
-Blade コンポーネントと同様に、CSS クラス名などのスロットに追加の [attributes](#component-attributes) を割り当てることができます。
+Blade コンポーネントと同様に、スロットにも CSS クラス名などの追加の [attributes](#component-attributes) を割り当てることができます。
 
 ```html
 <x-card class="shadow-sm">
@@ -1359,7 +1359,7 @@ php artisan make:component Alert --inline
 #### Data Properties / Attributes
 
 <!-- Since anonymous components do not have any associated class, you may wonder how you may differentiate which data should be passed to the component as variables and which attributes should be placed in the component's [attribute bag](#component-attributes). -->
-匿名コンポーネントには関連付けられたクラスがないため、どのデータを変数としてコンポーネントに渡す必要があるのか​​、またどの属性をコンポーネントの [attribute bag](#component-attributes) に配置する必要があるのか​​をどのように区別すればよいのか疑問に思うかもしれません。
+匿名コンポーネントには関連付けられたクラスがないため、どのデータを変数としてコンポーネントに渡す必要があるのか、またどの属性をコンポーネントの [attribute bag](#component-attributes) に配置する必要があるのかをどのように区別すればよいのか疑問に思うかもしれません。
 
 <!-- You may specify which attributes should be considered data variables using the `@props` directive at the top of your component's Blade template. All other attributes on the component will be available via the component's attribute bag. If you wish to give a data variable a default value, you may specify the variable's name as the array key and the default value as the array value: -->
 コンポーネントの Blade テンプレートの先頭にある `@props` ディレクティブを使用して、どの属性をデータ変数と見なすかを指定できます。コンポーネントの他のすべての属性は、コンポーネントの属性バッグを介して利用可能になります。データ変数にデフォルト値を与えたい場合は、変数の名前を配列キーとして指定し、デフォルト値を配列値として指定できます。
@@ -1440,7 +1440,7 @@ php artisan make:component Alert --inline
 > コンポーネントの手動登録に関する次のドキュメントは、主にビュー コンポーネントを含む Laravel パッケージを作成する人に適用されます。パッケージを作成していない場合、コンポーネントのドキュメントのこの部分は関係ない可能性があります。
 
 <!-- When writing components for your own application, components are automatically discovered within the `app/View/Components` directory and `resources/views/components` directory. -->
-独自のアプリケーションのコンポーネントを作成する場合、コンポーネントは `app/View/Components` ディレクトリおよび `resources/views/components` ディレクトリ内で自動的に検出されます。
+独自のアプリケーションでコンポーネントを作成する場合、`app/View/Components` ディレクトリと `resources/views/components` ディレクトリ内のコンポーネントが自動的に検出されます。
 
 <!-- However, if you are building a package that utilizes Blade components or placing components in non-conventional directories, you will need to manually register your component class and its HTML tag alias so that Laravel knows where to find the component. You should typically register your components in the `boot` method of your package's service provider: -->
 ただし、Blade コンポーネントを利用するパッケージを構築する場合、またはコンポーネントを従来とは異なるディレクトリに配置する場合は、Laravel がコンポーネントの場所を認識できるように、コンポーネント クラスとその HTML タグのエイリアスを手動で登録する必要があります。通常、コンポーネントはパッケージのサービスプロバイダの `boot` メソッドに登録する必要があります。
@@ -1461,7 +1461,7 @@ public function boot()
 ```
 
 <!-- Once your component has been registered, it may be rendered using its tag alias: -->
-コンポーネントが登録されると、そのタグ エイリアスを使用してレンダリングできます。
+コンポーネントを登録すると、タグエイリアスを使ってレンダリングできます:
 
 ```
 <x-package-alert/>
@@ -1488,7 +1488,7 @@ public function boot()
 ```
 
 <!-- This will allow the usage of package components by their vendor namespace using the `package-name::` syntax: -->
-これにより、`package-name::` 構文を使用して、ベンダー名前空間によるパッケージ コンポーネントの使用が許可されます。
+これにより、`package-name::` 構文を使い、ベンダーの名前空間を指定してパッケージのコンポーネントを利用できます。
 
 ```
 <x-nightshade::calendar />
@@ -1647,7 +1647,7 @@ Route::get('/tasks', function () {
 > 前の例とは異なり、この `sidebar` セクションは、`@show` ではなく `@endsection` で終わります。 `@endsection` ディレクティブはセクションを定義するだけですが、`@show` はセクションを定義して **即座に生成**します。
 
 <!-- The `@yield` directive also accepts a default value as its second parameter. This value will be rendered if the section being yielded is undefined: -->
-`@yield` ディレクティブは、2 番目のパラメーターとしてデフォルト値も受け入れます。この値は、生成されるセクションが未定義の場合に表示されます。
+`@yield` ディレクティブは、2 番目のパラメーターとしてデフォルト値も受け入れます。この値は、出力するセクションが未定義の場合に表示されます。
 
 ```
 @yield('content', 'Default content')
@@ -1692,7 +1692,7 @@ HTML フォームは `PUT`、`PATCH`、または `DELETE` リクエストを作�
 ### Validation Errors
 
 <!-- The `@error` directive may be used to quickly check if [validation error messages](/docs/8.x/validation#quick-displaying-the-validation-errors) exist for a given attribute. Within an `@error` directive, you may echo the `$message` variable to display the error message: -->
-`@error` ディレクティブを使用すると、特定の属性に [validation error messages](/docs/8.x/validation#quick-displaying-the-validation-errors) が存在するかどうかをすばやく確認できます。 `@error` ディレクティブ内で、`$message` 変数をエコーし​​てエラー メッセージを表示できます。
+`@error` ディレクティブを使用すると、特定の属性に [validation error messages](/docs/8.x/validation#quick-displaying-the-validation-errors) が存在するかどうかをすばやく確認できます。 `@error` ディレクティブ内で、`$message` 変数をエコーしてエラー メッセージを表示できます。
 
 ```html
 <!-- /resources/views/post/create.blade.php -->

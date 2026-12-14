@@ -284,7 +284,7 @@ Laravel は認証されたユーザーをゲート クロージャに自動的�
 ```
 
 <!-- You may also configure "exponential" backoffs by using an array for the `backoff` value. In this example, the retry delay will be 1 second for the first retry, 5 seconds for the second retry, 10 seconds for the third retry, and 10 seconds for every subsequent retry if there are more attempts remaining: -->
-`backoff` 値の配列を使用して、「指数関数的」バックオフを構成することもできます。この例では、再試行の遅​​延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
+`backoff` 値の配列を使用して、「指数関数的」バックオフを構成することもできます。この例では、再試行の遅延は、最初の再試行では 1 秒、2 回目の再試行では 5 秒、3 回目の再試行では 10 秒、さらに試行が残っている場合はその後の再試行ごとに 10 秒になります。
 
 ```php
 'environments' => [
@@ -394,7 +394,7 @@ class ProcessPodcast implements ShouldQueue, Silenced
 </div>
 
 <!-- For example, you may configure Horizon to maintain at least one process per queue and scale up to a total of 10 worker processes: -->
-たとえば、キュ​​ーごとに少なくとも 1 つのプロセスを維持し、合計 10 のワーカー プロセスまでスケールアップするように Horizon を構成できます。
+たとえば、キューごとに少なくとも 1 つのプロセスを維持し、合計 10 のワーカー プロセスまでスケールアップするように Horizon を構成できます。
 
 ```php
 'environments' => [

@@ -274,7 +274,7 @@ sail yarn
 ### MongoDB
 
 <!-- If you chose to install the [MongoDB](https://www.mongodb.com/) service when installing Sail, your application's `compose.yaml` file contains an entry for a [MongoDB Atlas Local](https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-local-cloud/) container which provides the MongoDB document database with Atlas features like [Search Indexes](https://www.mongodb.com/docs/atlas/atlas-search/). This container uses a [Docker volume](https://docs.docker.com/storage/volumes/) so that the data stored in your database is persisted even when stopping and restarting your containers. -->
-Sail のインストール時に [MongoDB](https://www.mongodb.com/) サービスのインストールを選択した場合、アプリケーションの `compose.yaml` ファイルには、[MongoDB Atlas Local](https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-local-cloud/) コンテナのエントリが含まれています。これは、[Search Indexes](https://www.mongodb.com/docs/atlas/atlas-search/) などの Atlas 機能を備えた MongoDB ドキュメント データベースを提供します。このコンテナーは [Docker volume](https://docs.docker.com/storage/volumes/) を使用するため、コンテナーを停止および再起動しても、データベースに保存されているデータは保持されます。
+Sail のインストール時に [MongoDB](https://www.mongodb.com/) サービスのインストールを選択した場合、アプリケーションの `compose.yaml` ファイルには、[MongoDB Atlas Local](https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-local-cloud/) コンテナのエントリが含まれています。このコンテナは、[Search Indexes](https://www.mongodb.com/docs/atlas/atlas-search/) などの Atlas 機能を備えた MongoDB ドキュメント データベースを提供します。このコンテナーは [Docker volume](https://docs.docker.com/storage/volumes/) を使用するため、コンテナーを停止および再起動しても、データベースに保存されているデータは保持されます。
 
 <!-- Once you have started your containers, you may connect to the MongoDB instance within your application by setting your `MONGODB_URI` environment variable within your application's `.env` file to `mongodb://mongodb:27017`. Authentication is disabled by default, but you can set the `MONGODB_USERNAME` and `MONGODB_PASSWORD` environment variables to enable authentication before starting the `mongodb` container. Then, add the credentials to the connection string: -->
 コンテナーを起動したら、アプリケーションの `.env` ファイル内の `MONGODB_URI` 環境変数を `mongodb://mongodb:27017` に設定することで、アプリケーション内の MongoDB インスタンスに接続できます。認証はデフォルトでは無効になっていますが、`mongodb` コンテナーを開始する前に、`MONGODB_USERNAME` および `MONGODB_PASSWORD` 環境変数を設定して認証を有効にすることができます。次に、資格情報を接続文字列に追加します。
@@ -316,7 +316,7 @@ Sail のインストール時に Valkey サービスのインストールを選�
 ### Meilisearch
 
 <!-- If you chose to install the [Meilisearch](https://www.meilisearch.com) service when installing Sail, your application's `compose.yaml` file will contain an entry for this powerful search engine that is integrated with [Laravel Scout](/docs/master/scout). Once you have started your containers, you may connect to the Meilisearch instance within your application by setting your `MEILISEARCH_HOST` environment variable to `http://meilisearch:7700`. -->
-Sail のインストール時に [Meilisearch](https://www.meilisearch.com) サービスのインストールを選択した場合、アプリケーションの `compose.yaml` ファイルには、[Laravel Scout](/docs/master/scout) と統合されたこの強力な検索エンジンのエントリが含まれます。コンテナーを起動したら、`MEILISEARCH_HOST` 環境変数を `http://meilisearch:7700` に設定することで、アプリケーション内の Meil​​isearch インスタンスに接続できます。
+Sail のインストール時に [Meilisearch](https://www.meilisearch.com) サービスのインストールを選択した場合、アプリケーションの `compose.yaml` ファイルには、[Laravel Scout](/docs/master/scout) と統合されたこの強力な検索エンジンのエントリが含まれます。コンテナーを起動したら、`MEILISEARCH_HOST` 環境変数を `http://meilisearch:7700` に設定することで、アプリケーション内の Meilisearch インスタンスに接続できます。
 
 <!-- From your local machine, you may access Meilisearch's web based administration panel by navigating to `http://localhost:7700` in your web browser. -->
 ローカル マシンから、Web ブラウザで `http://localhost:7700` に移動して、Meilisearch の Web ベースの管理パネルにアクセスできます。
@@ -363,7 +363,7 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 ## Running Tests
 
 <!-- Laravel provides amazing testing support out of the box, and you may use Sail's `test` command to run your applications [feature and unit tests](/docs/master/testing). Any CLI options that are accepted by Pest / PHPUnit may also be passed to the `test` command: -->
-Laravel はすぐに使える素晴らしいテストサポートを提供しており、Sail の `test` コマンドを使用してアプリケーション [feature and unit tests](/docs/master/testing) を実行できます。 Pest / PHPUnit によって受け入れられる CLI オプションはすべて、`test` コマンドに渡すこともできます。
+Laravel はすぐに使える素晴らしいテストサポートを提供しており、Sail の `test` コマンドを使用してアプリケーションの [feature and unit tests](/docs/master/testing) を実行できます。 Pest / PHPUnit によって受け入れられる CLI オプションはすべて、`test` コマンドに渡すこともできます。
 
 ```shell
 sail test
@@ -568,14 +568,14 @@ sail share --subdomain=my-sail-site
 ```
 
 > [!NOTE]
-> `share` コマンドは、[Expose](https://github.com/beyondcode/expose) によるオープン ソース トンネリング サービスである [BeyondCode](https://beyondco.de) を利用しています。
+> `share` コマンドは、[BeyondCode](https://beyondco.de) が提供するオープンソースのトンネリングサービス [Expose](https://github.com/beyondcode/expose) を利用しています。
 
 <a name="debugging-with-xdebug"></a>
 <!-- ## Debugging With Xdebug -->
 ## Debugging With Xdebug
 
 <!-- Laravel Sail's Docker configuration includes support for [Xdebug](https://xdebug.org/), a popular and powerful debugger for PHP. To enable Xdebug, ensure you have [published your Sail configuration](#sail-customization). Then, add the following variables to your application's `.env` file to configure Xdebug: -->
-Laravel Sail の Docker 構成には、PHP 用の人気のある強力なデバッガーである [Xdebug](https://xdebug.org/) のサポートが含まれています。 Xdebug を有効にするには、[published your Sail configuration](#sail-customization) があることを確認してください。次に、次の変数をアプリケーションの `.env` ファイルに追加して、Xdebug を構成します。
+Laravel Sail の Docker 構成には、PHP 用の人気のある強力なデバッガーである [Xdebug](https://xdebug.org/) のサポートが含まれています。 Xdebug を有効にするには、[published your Sail configuration](#sail-customization) の手順で Sail の設定を公開済みであることを確認してください。次に、次の変数をアプリケーションの `.env` ファイルに追加して、Xdebug を構成します。
 
 ```ini
 SAIL_XDEBUG_MODE=develop,debug,coverage

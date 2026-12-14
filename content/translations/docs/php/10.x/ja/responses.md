@@ -381,7 +381,7 @@ return response()->json([
 ```
 
 <!-- If you would like to create a JSONP response, you may use the `json` method in combination with the `withCallback` method: -->
-JSONP 応答を作成したい場合は、`json` メソッドを `withCallback` メソッドと組み合わせて使用​​できます。
+JSONP 応答を作成したい場合は、`json` メソッドを `withCallback` メソッドと組み合わせて使用できます。
 
 ```
 return response()
@@ -394,7 +394,7 @@ return response()
 ### File Downloads
 
 <!-- The `download` method may be used to generate a response that forces the user's browser to download the file at the given path. The `download` method accepts a filename as the second argument to the method, which will determine the filename that is seen by the user downloading the file. Finally, you may pass an array of HTTP headers as the third argument to the method: -->
-`download` メソッドは、ユーザーのブラウザに指定されたパスにファイルをダウンロードさせる応答を生成するために使用できます。 `download` メソッドは、メソッドの 2 番目の引数としてファイル名を受け入れます。これにより、ファイルをダウンロードするユーザーに表示されるファイル名が決まります。最後に、HTTP ヘッダーの配列を 3 番目の引数としてメソッドに渡すことができます。
+`download` メソッドは、ユーザーのブラウザに指定されたパスにあるファイルをダウンロードさせる応答を生成するために使用できます。 `download` メソッドは、メソッドの 2 番目の引数としてファイル名を受け入れます。これにより、ファイルをダウンロードするユーザーに表示されるファイル名が決まります。最後に、HTTP ヘッダーの配列を 3 番目の引数としてメソッドに渡すことができます。
 
 ```
 return response()->download($pathToFile);

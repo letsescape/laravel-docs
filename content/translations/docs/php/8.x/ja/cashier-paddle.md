@@ -785,7 +785,7 @@ if ($user->subscription('default')->ended()) {
 #### Past Due Status
 
 <!-- If a payment fails for a subscription, it will be marked as `past_due`. When your subscription is in this state it will not be active until the customer has updated their payment information. You may determine if a subscription is past due using the `pastDue` method on the subscription instance: -->
-サブスクリプションの支払いが失敗した場合、`past_due` としてマークされます。サブスクリプションがこの状態にある場合、顧客が支払い情報を更新するまでアクティブになりません。サブスクリプション インスタンスの `pastDue` メソッドを使用して、サブスクリプションの期限が過ぎているかどうかを確認できます。
+サブスクリプションの支払いが失敗した場合、`past_due` としてマークされます。サブスクリプションがこの状態にある場合、顧客が支払い情報を更新するまでアクティブになりません。サブスクリプション インスタンスの `pastDue` メソッドを使用して、サブスクリプションの支払いが延滞しているかどうかを確認できます。
 
 ```
 if ($user->subscription('default')->pastDue()) {
@@ -881,7 +881,7 @@ $updateUrl = $user->subscription('default')->updateUrl();
 ```
 
 <!-- Then, you may use the generated URL in combination with Cashier's provided `paddle-button` Blade component to allow the user to initiate the Paddle widget and update their payment information: -->
-次に、生成された URL を Cashier が提供する `paddle-button` Blade コンポーネントと組み合わせて使用​​すると、ユーザーがPaddle ウィジェットを開始して支払い情報を更新できるようになります。
+次に、生成された URL を Cashier が提供する `paddle-button` Blade コンポーネントと組み合わせて使用すると、ユーザーがPaddle ウィジェットを開始して支払い情報を更新できるようになります。
 
 ```html
 <x-paddle-button :url="$updateUrl" class="px-8 py-4">
@@ -1547,7 +1547,7 @@ Next payment: {{ $nextPayment->amount() }} due on {{ $nextPayment->date()->forma
 カードの有効期限が切れたり、カードの残高が不足したりするなど、さまざまな理由でサブスクリプションの支払いが失敗します。このような場合は、Paddle に支払い失敗の処理を任せることをお勧めします。具体的には、Paddle ダッシュボードで [setup Paddle's automatic billing emails](https://vendors.paddle.com/subscription-settings) を行うことができます。
 
 <!-- Alternatively, you can perform more precise customization by catching the [`subscription_payment_failed`](https://developer.paddle.com/webhook-reference/subscription-alerts/subscription-payment-failed) webhook and enabling the "Subscription Payment Failed" option in the Webhook settings of your Paddle dashboard: -->
-あるいは、[`subscription_payment_failed`](https://developer.paddle.com/webhook-reference/subscription-alerts/subscription-payment-failed) Webhook をキャッチし、Paddle ダッシュボードの Webhook 設定で「サブスクリプションの支払いに失敗しました」オプションを有効にすることで、より正確なカスタマイズを実行できます。
+あるいは、[`subscription_payment_failed`](https://developer.paddle.com/webhook-reference/subscription-alerts/subscription-payment-failed) Webhook をキャッチし、Paddle ダッシュボードの Webhook 設定で「Subscription Payment Failed」オプションを有効にすることで、より正確なカスタマイズを実行できます。
 
 ```
 <?php

@@ -129,7 +129,7 @@ php artisan db:seed --class=UserSeeder
 ```
 
 <!-- You may also seed your database using the `migrate:fresh` command in combination with the `--seed` option, which will drop all tables and re-run all of your migrations. This command is useful for completely re-building your database: -->
-`migrate:fresh` コマンドを `--seed` オプションと組み合わせて使用​​してデータベースをシードすることもできます。これにより、すべてのテーブルが削除され、すべての移行が再実行されます。このコマンドは、データベースを完全に再構築する場合に役立ちます。
+`migrate:fresh` コマンドを `--seed` オプションと組み合わせて使用してデータベースをシードすることもできます。これにより、すべてのテーブルが削除され、すべての移行が再実行されます。このコマンドは、データベースを完全に再構築する場合に役立ちます。
 
 ```
 php artisan migrate:fresh --seed

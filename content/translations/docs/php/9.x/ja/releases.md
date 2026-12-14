@@ -10,10 +10,10 @@
 ## Versioning Scheme
 
 <!-- Laravel and its other first-party packages follow [Semantic Versioning](https://semver.org). Major framework releases are released every year (~February), while minor and patch releases may be released as often as every week. Minor and patch releases should **never** contain breaking changes. -->
-Laravel とその他のファーストパーティ パッケージは [Semantic Versioning](https://semver.org) に従います。メジャー フレームワーク リリースは毎年 (~2 月) リリースされますが、マイナー リリースとパッチ リリースは毎週リリースされる場合があります。マイナー リリースとパッチ リリースには重大な変更が含まれてはなりません**。
+Laravel とその他のファーストパーティ パッケージは [Semantic Versioning](https://semver.org) に従います。メジャー フレームワーク リリースは毎年 (~2 月) リリースされますが、マイナー リリースとパッチ リリースは毎週リリースされる場合があります。マイナー リリースとパッチ リリースには破壊的変更が**決して**含まれてはなりません。
 
 <!-- When referencing the Laravel framework or its components from your application or package, you should always use a version constraint such as `^9.0`, since major releases of Laravel do include breaking changes. However, we strive to always ensure you may update to a new major release in one day or less. -->
-Laravel のメジャーリリースには重大な変更が含まれるため、アプリケーションまたはパッケージから Laravel フレームワークまたはそのコンポーネントを参照する場合は、必ず `^9.0` などのバージョン制約を使用する必要があります。ただし、私たちは常に 1 日以内に新しいメジャー リリースに更新できるように努めています。
+Laravel のメジャーリリースには破壊的変更が含まれるため、アプリケーションまたはパッケージから Laravel フレームワークまたはそのコンポーネントを参照する場合は、必ず `^9.0` などのバージョン制約を使用する必要があります。ただし、私たちは常に 1 日以内に新しいメジャー リリースに更新できるように努めています。
 
 <a name="named-arguments"></a>
 <!-- #### Named Arguments -->
@@ -52,11 +52,11 @@ Laravel のメジャーリリースには重大な変更が含まれるため、
 <div class="version-colors">
     <div class="end-of-life">
         <div class="color-box"></div>
-        <div>End of life</div>
+        <div>サポート終了</div>
     </div>
     <div class="security-fixes">
         <div class="color-box"></div>
-        <div>Security fixes only</div>
+        <div>セキュリティ修正のみ</div>
     </div>
 </div>
 
@@ -68,7 +68,7 @@ Laravel のメジャーリリースには重大な変更が含まれるため、
 ## Laravel 9
 
 <!-- As you may know, Laravel transitioned to yearly releases with the release of Laravel 8. Previously, major versions were released every 6 months. This transition is intended to ease the maintenance burden on the community and challenge our development team to ship amazing, powerful new features without introducing breaking changes. Therefore, we have shipped a variety of robust features to Laravel 8 without breaking backwards compatibility, such as parallel testing support, improved Breeze starter kits, HTTP client improvements, and even new Eloquent relationship types such as "has one of many". -->
-ご存知かもしれませんが、Laravel 8 のリリースにより、Laravel は年次リリースに移行しました。以前は、メジャー バージョンは 6 か月ごとにリリースされていました。この移行は、コミュニティのメンテナンスの負担を軽減し、開発チームが重大な変更を導入することなく、驚くべき強力な新機能をリリースできるようにすることを目的としています。したがって、私たちは下位互換性を損なうことなく、並列テストのサポート、改良された Breeze スターター キット、HTTP クライアントの改善、さらには「多くのうちの 1 つを持っている」などの新しい Eloquent 関係タイプなど、さまざまな堅牢な機能を Laravel 8 に出荷しました。
+ご存知かもしれませんが、Laravel 8 のリリースにより、Laravel は年次リリースに移行しました。以前は、メジャー バージョンは 6 か月ごとにリリースされていました。この移行は、コミュニティのメンテナンスの負担を軽減し、開発チームが破壊的変更を導入することなく、驚くべき強力な新機能をリリースできるようにすることを目的としています。したがって、私たちは下位互換性を損なうことなく、並列テストのサポート、改良された Breeze スターター キット、HTTP クライアントの改善、さらには「多くのうちの 1 つを持っている」などの新しい Eloquent 関係タイプなど、さまざまな堅牢な機能を Laravel 8 に出荷しました。
 
 <!-- Therefore, this commitment to ship great new features during the current release will likely lead to future "major" releases being primarily used for "maintenance" tasks such as upgrading upstream dependencies, which can be seen in these release notes. -->
 したがって、現在のリリース中に優れた新機能をリリースするというこの取り組みにより、将来の「メジャー」リリースは主に上流の依存関係のアップグレードなどの「メンテナンス」タスクに使用されることになる可能性が高く、これはこれらのリリース ノートで確認できます。
@@ -327,7 +327,7 @@ $users = DB::table('users')
 _Laravel Scout データベース エンジンは、[Taylor Otwell](https://github.com/taylorotwell) および [Dries Vints](https://github.com/driesvints)_ によって提供されました。
 
 <!-- If your application interacts with small to medium sized databases or has a light workload, you may now use Scout's "database" engine instead of a dedicated search service such as Algolia or MeiliSearch. The database engine will use "where like" clauses and full text indexes when filtering results from your existing database to determine the applicable search results for your query. -->
-アプリケーションが小規模から中規模のデータベースとやり取りする場合、またはワークロードが軽い場合は、Algolia や Meil​​iSearch などの専用の検索サービスの代わりに Scout の「データベース」エンジンを使用できるようになります。データベース エンジンは、既存のデータベースからの結果をフィルタリングするときに「where like」句と全文インデックスを使用して、クエリに該当する検索結果を決定します。
+アプリケーションが小規模から中規模のデータベースとやり取りする場合、またはワークロードが軽い場合は、Algolia や MeiliSearch などの専用の検索サービスの代わりに Scout の「データベース」エンジンを使用できるようになります。データベース エンジンは、既存のデータベースからの結果をフィルタリングするときに「where like」句と全文インデックスを使用して、クエリに該当する検索結果を決定します。
 
 <!-- To learn more about the Scout database engine, consult the [Scout documentation](/docs/9.x/scout). -->
 Scout データベース エンジンの詳細については、[Scout documentation](/docs/9.x/scout) を参照してください。
@@ -394,7 +394,7 @@ Laravel の以前のリリースでは、スロット名は `x-slot` タグの `
 _チェックおよび選択された Blade ディレクティブは、[Ash Allen](https://github.com/ash-jc-allen) および [Taylor Otwell](https://github.com/taylorotwell)_ によって寄稿されました。
 
 <!-- For convenience, you may now use the `@checked` directive to easily indicate if a given HTML checkbox input is "checked". This directive will echo `checked` if the provided condition evaluates to `true`: -->
-便宜上、`@checked` ディレクティブを使用して、特定の HTML チェックボックス入力が「チェックされている」かどうかを簡単に示すことができるようになりました。このディレクティブは、指定された条件が `true` と評価される場合、`checked` をエコーし​​ます。
+便宜上、`@checked` ディレクティブを使用して、特定の HTML チェックボックス入力が「チェックされている」かどうかを簡単に示すことができるようになりました。このディレクティブは、指定された条件が `true` と評価される場合、`checked` をエコーします。
 
 ```blade
 <input type="checkbox"

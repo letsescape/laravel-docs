@@ -387,7 +387,7 @@ protected function driver(): RemoteWebDriver
 ### Creating Browsers
 
 <!-- To get started, let's write a test that verifies we can log into our application. After generating a test, we can modify it to navigate to the login page, enter some credentials, and click the "Login" button. To create a browser instance, you may call the `browse` method from within your Dusk test: -->
-まず、アプリケーションにログインできることを確認するテストを作成しましょう。テストを生成した後、ログイン ページに移動し、資格情報を入力して、[ログイン] ボタンをクリックするようにテストを変更できます。ブラウザー インスタンスを作成するには、Dusk テスト内から `browse` メソッドを呼び出すことができます。
+まず、アプリケーションにログインできることを確認するテストを作成しましょう。テストを生成した後、ログイン ページに移動し、資格情報を入力して、[Login] ボタンをクリックするようにテストを変更できます。ブラウザー インスタンスを作成するには、Dusk テスト内から `browse` メソッドを呼び出すことができます。
 
 ```php tab=Pest
 <?php
@@ -1174,7 +1174,7 @@ $browser->assertDialogOpened('Dialog message');
 ```
 
 <!-- If the JavaScript dialog contains a prompt, you may use the `typeInDialog` method to type a value into the prompt: -->
-JavaScript ダイアログにプロンプ​​トが含​​まれている場合は、`typeInDialog` メソッドを使用してプロンプトに値を入力できます。
+JavaScript ダイアログにプロンプトが含まれている場合は、`typeInDialog` メソッドを使用してプロンプトに値を入力できます。
 
 ```
 $browser->typeInDialog('Hello World');
@@ -1248,7 +1248,7 @@ $browser->with('.table', function (Browser $table) {
 ### Waiting for Elements
 
 <!-- When testing applications that use JavaScript extensively, it often becomes necessary to "wait" for certain elements or data to be available before proceeding with a test. Dusk makes this a cinch. Using a variety of methods, you may wait for elements to become visible on the page or even wait until a given JavaScript expression evaluates to `true`. -->
-JavaScript を広範囲に使用するアプリケーションをテストする場合、多くの場合、テストを続行する前に、特定の要素またはデータが使用可能になるまで「待つ」必要があります。Dusk時はこれが楽になります。さまざまな方法を使用して、要素がページ上に表示されるまで待機したり、特定の JavaScript 式が `true` と評価されるまで待機したりできます。
+JavaScript を広範囲に使用するアプリケーションをテストする場合、多くの場合、テストを続行する前に、特定の要素またはデータが使用可能になるまで「待つ」必要があります。Dusk を使えば、この処理を簡単に行えます。さまざまな方法を使用して、要素がページ上に表示されるまで待機したり、特定の JavaScript 式が `true` と評価されるまで待機したりできます。
 
 <a name="waiting"></a>
 <!-- #### Waiting -->
