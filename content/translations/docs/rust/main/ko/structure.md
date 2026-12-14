@@ -160,7 +160,7 @@
 ### The `resources` directory
 
 <!-- The `resources` directory holds your frontend's source, which Vite builds into `public/build/`: -->
-`resources` 디렉터리에는 프런트엔드 소스가 들어 있으며, Vite는 이를 `public/build/`로 빌드합니다:
+`resources` 디렉터리에는 프런트엔드 소스가 있으며, Vite가 이를 `public/build/`에 빌드합니다.
 
 <!--
 | Path | What it holds |
@@ -201,7 +201,7 @@
 ## The `src` directory
 
 <!-- Most of your code lives in `src`, with a module for each kind of code, such as `routes` for your route files and `models` for your models. -->
-대부분의 코드는 `src`에 있으며, 라우트 파일을 위한 `routes`이나 모델을 위한 `models`처럼 코드 종류별로 모듈이 있습니다.
+대부분의 코드는 `src`에 있으며, 라우트 파일을 위한 `routes`, 모델을 위한 `models`처럼 코드 종류별로 모듈을 둡니다.
 
 <a name="configuring-your-application"></a>
 <!-- ### Configuring your application -->
@@ -217,7 +217,7 @@
 `src/testing.rs`는 동일한 `configure` 함수에서 시작하므로, 테스트는 실제로 배포하는 애플리케이션을 실행합니다. 여기에 테스트를 `.env`로부터 격리하는 `for_testing`와 각 테스트에 개별 데이터베이스를 제공하는 `refresh_database`를 추가합니다. `#[laravel::test]`는 이 파일의 `create` 함수를 호출하므로, [Configuring your tests](testing.md#configuring-your-tests)의 설명대로 테스트 전용 설정을 그곳에 추가하세요.
 
 <!-- `src/lib.rs` declares your application's modules, as [Adding your own modules](#adding-your-own-modules) describes. -->
-`src/lib.rs`는 [Adding your own modules](#adding-your-own-modules)의 설명대로 애플리케이션의 모듈을 선언합니다.
+`src/lib.rs`는 [Adding your own modules](#adding-your-own-modules)에서 설명하는 대로 애플리케이션의 모듈을 선언합니다.
 
 <a name="routes-handlers-and-middleware"></a>
 <!-- ### Routes, handlers, and middleware -->
@@ -284,7 +284,7 @@
 | `src/features.rs` | 사용자의 [feature flags](feature-flags.md#defining-features). |
 
 <!-- Declare each new module in `src/lib.rs`, and declare its files in the module's `mod.rs`. This `jobs` module holds a `SendWelcomeEmail` job in `src/jobs/send_welcome_email.rs`: -->
-각 새 모듈을 `src/lib.rs`에 선언하고, 해당 모듈의 파일들을 모듈의 `mod.rs`에 선언하세요. 이 `jobs` 모듈은 `src/jobs/send_welcome_email.rs`에 `SendWelcomeEmail` 작업을 포함합니다:
+새 모듈을 각각 `src/lib.rs`에 선언하고, 모듈의 `mod.rs`에 해당 파일을 선언하세요. 다음 `jobs` 모듈은 `src/jobs/send_welcome_email.rs`에 `SendWelcomeEmail` 잡을 둡니다.
 
 ```rust
 // src/lib.rs

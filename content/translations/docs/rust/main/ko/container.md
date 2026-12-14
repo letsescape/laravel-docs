@@ -96,7 +96,7 @@ impl Stripe {
 ```
 
 <!-- Register the service in `src/app.rs` with `with_services`. `singleton` registers an async factory that runs the first time something asks for the service: -->
-`src/app.rs`에서 `with_services`를 사용하여 서비스를 등록합니다. `singleton`는 해당 서비스가 처음 요청될 때 실행되는 비동기 팩토리를 등록합니다:
+`src/app.rs`에서 `with_services`로 서비스를 등록하세요. `singleton`은 서비스가 처음 요청될 때 실행되는 비동기 팩토리를 등록합니다.
 
 ```rust
 // src/app.rs
@@ -223,7 +223,7 @@ pub struct Checkout {
 코드에서 구현체를 명시하지 않고 서비스를 사용하려면 트레이트 계약으로 서비스를 등록하세요. 이를 사용하는 코드는 `Inject<dyn Billing>`를 요청하므로, Stripe에서 Paddle로 전환할 때 등록 하나만 변경하면 되고 핸들러는 변경할 필요가 없습니다.
 
 <!-- Rust can't call `async fn` trait methods through `dyn Trait`, so add the `async-trait` crate to your `Cargo.toml` and put `#[async_trait]` on the trait and on each implementation: -->
-Rust는 `dyn Trait`를 통해 `async fn` 트레이트 메서드를 호출할 수 없으므로, `Cargo.toml`에 `async-trait` 크레이트를 추가하고 트레이트와 각 구현에 `#[async_trait]`를 붙이세요:
+Rust는 `dyn Trait`를 통해 `async fn` 트레이트 메서드를 호출할 수 없으므로, `Cargo.toml`에 `async-trait` 크레이트를 추가하고 트레이트와 각 구현에 `#[async_trait]`를 붙이세요.
 
 ```toml
 [dependencies]
@@ -312,7 +312,7 @@ pub async fn store(stripe: Inject<Stripe>) -> laravel::Result<Redirect> {
 ```
 
 <!-- [Middleware functions](middleware.md#middleware-arguments), [jobs](queues.md), [listeners](events.md), and [console commands](console.md) take services as `Inject<T>` arguments the same way. -->
-[Middleware functions](middleware.md#middleware-arguments), [jobs](queues.md), [listeners](events.md), [console commands](console.md)도 같은 방식으로 서비스를 `Inject<T>` 인자로 받습니다.
+[Middleware functions](middleware.md#middleware-arguments), [jobs](queues.md), [listeners](events.md), [console commands](console.md)도 같은 방식으로 `Inject<T>` 인수를 받아 서비스를 사용합니다.
 
 <a name="anywhere-else"></a>
 <!-- ### Anywhere else -->
@@ -400,7 +400,7 @@ impl Visits {
 ### Locks and `.await`
 
 <!-- Release a `Mutex` lock before you `.await`. A handler that holds the standard library's lock across an `.await` doesn't compile, and the error points at the route that registers it: "this function can't handle requests". If you see that error, add [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests) to the handler, and the compiler names the lock and the `.await` it's held across. To fix it, move the lock into a block of its own: -->
-`.await`하기 전에 `Mutex` 잠금을 해제하세요. `.await` 동안 표준 라이브러리의 잠금을 유지하는 핸들러는 컴파일되지 않으며, 오류는 해당 핸들러를 등록하는 라우트를 가리킵니다: "이 함수는 요청을 처리할 수 없습니다". 이 오류가 표시되면 핸들러에 [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests)를 추가하세요. 그러면 컴파일러가 잠금과 해당 잠금이 유지되는 `.await`를 알려줍니다. 이 문제를 해결하려면 잠금을 별도의 블록으로 옮기세요:
+`.await`하기 전에 `Mutex` 잠금을 해제하세요. `.await` 동안 표준 라이브러리의 잠금을 유지하는 핸들러는 컴파일되지 않으며, 오류는 해당 핸들러를 등록하는 라우트를 가리킵니다: "this function can't handle requests". 이 오류가 표시되면 핸들러에 [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests)를 추가하세요. 그러면 컴파일러가 잠금과 해당 잠금이 유지되는 `.await`를 알려줍니다. 이 문제를 해결하려면 잠금을 별도의 블록으로 옮기세요:
 
 ```rust
 use laravel::http::client;
@@ -437,8 +437,8 @@ pub async fn show(visits: Inject<Visits>, request: Request) -> laravel::Result<R
 - **Services depend on each other in a cycle.** "`A` depends on itself: A → B → A".
 - **A factory fails or panics.** The error names the service, and keeps the factory's own error and [status](errors.md#errors-with-their-own-status).
 -->
-- **서비스가 없습니다.** "`Orders`에 필요한 `Database` 서비스가 없습니다: `#[singleton]` 함수, `app.singleton(..)` 또는 `app.instance(..)`로 등록하세요". 서비스가 있는 모듈이 `src/lib.rs`에 선언되어 있는지 확인하세요.
-- **서비스 간에 순환 의존성이 있습니다.** "`A`가 자기 자신에 의존합니다: A → B → A".
+- **서비스가 없습니다.** "there's no `Database` service, which `Orders` needs: register it with a `#[singleton]` function, `app.singleton(..)` or `app.instance(..)`". 서비스가 있는 모듈이 `src/lib.rs`에 선언되어 있는지 확인하세요.
+- **서비스 간에 순환 의존성이 있습니다.** "`A` depends on itself: A → B → A".
 - **팩토리가 실패하거나 패닉을 일으킵니다.** 오류에는 서비스 이름이 표시되며, 팩토리 자체의 오류와 [status](errors.md#errors-with-their-own-status)가 유지됩니다.
 
 <!-- For an `Inject<T>` argument, the request responds with a server error, and Laravel [reports](errors.md#reporting-errors) the error. `laravel::resolve` returns the error, and a boot hook that fails stops the application from booting. -->

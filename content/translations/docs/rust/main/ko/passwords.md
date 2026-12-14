@@ -45,7 +45,7 @@
 Laravel은 기본 [cache](cache.md) 저장소에 재설정 토큰을 보관합니다. 서버를 두 대 이상 실행할 때는 `memory`가 아닌 `database` 또는 `redis`처럼 모든 서버가 공유하는 저장소를 사용하세요.
 
 <!-- Reset links start with the request's host. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, so a forged `Host` header can't point a link at another site. If you serve other domains too, add them to your [trusted hosts](middleware.md#trusting-hosts). -->
-재설정 링크는 요청의 호스트로 시작합니다. 프로덕션 환경에서 Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대한 요청에만 응답하므로, 위조된 `Host` 헤더가 링크를 다른 사이트로 향하게 할 수 없습니다. 다른 도메인에서도 서비스를 제공한다면 해당 도메인을 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요.
+재설정 링크는 요청의 호스트로 시작합니다. 프로덕션 환경에서 Laravel은 `APP_URL`의 호스트와 그 하위 도메인에 대한 요청에만 응답하므로 위조된 `Host` 헤더로 다른 사이트를 가리키는 링크를 만들 수 없습니다. 다른 도메인도 제공한다면 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요.
 
 <a name="routing"></a>
 <!-- ## Routing -->
@@ -151,14 +151,14 @@ pub async fn reset_password(passwords: Passwords<User>, Valid(form): Valid<Reset
 비밀번호 관리자가 해당 계정의 새 비밀번호를 저장하도록 이메일 필드를 읽기 전용으로 만들고 `autocomplete="username"`를 설정하세요.
 
 <!-- `reset` checks the token, stores the new password, and returns the user. A token works once, for 60 minutes. When the token is wrong or has expired, `reset` returns a validation error, with "This password reset token is invalid." on the `email` field, so show that field's errors. Like [changing a password](authentication.md#changing-a-password), a reset logs the user out on every device. -->
-`reset`는 토큰을 확인하고 새 비밀번호를 저장한 다음 사용자를 반환합니다. 토큰은 60분 동안 한 번만 사용할 수 있습니다. 토큰이 잘못되었거나 만료되면 `reset`는 `email` 필드에 "이 비밀번호 재설정 토큰은 유효하지 않습니다."라는 유효성 검사 오류를 반환하므로, 해당 필드의 오류를 표시하세요. [changing a password](authentication.md#changing-a-password)와 마찬가지로 재설정 시 모든 기기에서 사용자가 로그아웃됩니다.
+`reset`는 토큰을 확인하고 새 비밀번호를 저장한 다음 사용자를 반환합니다. 토큰은 60분 동안 한 번만 사용할 수 있습니다. 토큰이 잘못되었거나 만료되면 `reset`는 `email` 필드에 "This password reset token is invalid."라는 유효성 검사 오류를 반환하므로, 해당 필드의 오류를 표시하세요. [changing a password](authentication.md#changing-a-password)와 마찬가지로 재설정 시 모든 기기에서 사용자가 로그아웃됩니다.
 
 <a name="logging-in-after-a-reset"></a>
 <!-- ### Logging the user in after a reset -->
 ### Logging the user in after a reset
 
 <!-- `reset` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `reset` returns to `login`: -->
-`reset`는 사용자를 로그인시키지 않습니다. 사용자를 로그인 페이지로 보내는 대신 로그인시키려면 `reset`가 반환하는 사용자를 `login`에 전달하세요:
+`reset`은 사용자를 로그인시키지 않습니다. 로그인 페이지로 보내는 대신 로그인시키려면 `reset`이 반환한 사용자를 `login`에 전달합니다.
 
 ```rust
 use laravel::auth::{Auth, Passwords};
@@ -211,7 +211,7 @@ pub async fn show_reset_password(
 ## Customizing the reset email
 
 <!-- The reset email is `laravel::auth::ResetPasswordEmail`, with the subject "Reset your password". It uses the [mail components](mail.md#mail-components). To change its wording or layout, copy the framework's `resources/views/auth/reset-password.html` to `resources/views/vendor/laravel/auth/reset-password.html` in your application, and edit your copy. The view receives `url`, the link, and `minutes`, how long the link works. -->
-재설정 이메일은 `laravel::auth::ResetPasswordEmail`이며, 제목은 "비밀번호를 재설정하세요"입니다. 이 이메일은 [mail components](mail.md#mail-components)을 사용합니다. 문구나 레이아웃을 변경하려면 프레임워크의 `resources/views/auth/reset-password.html`를 애플리케이션의 `resources/views/vendor/laravel/auth/reset-password.html`에 복사한 다음 복사본을 편집하세요. 뷰는 링크인 `url`와 링크의 유효 기간인 `minutes`를 전달받습니다.
+재설정 이메일은 `laravel::auth::ResetPasswordEmail`이며, 제목은 "Reset your password"입니다. 이 이메일은 [mail components](mail.md#mail-components)을 사용합니다. 문구나 레이아웃을 변경하려면 프레임워크의 `resources/views/auth/reset-password.html`를 애플리케이션의 `resources/views/vendor/laravel/auth/reset-password.html`에 복사한 다음 복사본을 편집하세요. 뷰는 링크인 `url`와 링크의 유효 기간인 `minutes`를 전달받습니다.
 
 <!-- To send a [mailable](mail.md#writing-mailables) of your own, such as a `ResetYourPassword` email that greets the user by name, call `send_reset_link_with` instead. It makes the token and passes the user and the token to your closure, which builds the link and queues the email. The token works only with the email you passed in, so put that same email in the link: -->
 사용자 이름으로 인사하는 `ResetYourPassword` 이메일처럼 직접 만든 [mailable](mail.md#writing-mailables)을 보내려면 대신 `send_reset_link_with`를 호출하세요. 이 메서드는 토큰을 생성하고 사용자와 토큰을 클로저에 전달하며, 클로저는 링크를 만들고 이메일을 큐에 넣습니다. 토큰은 전달한 이메일 주소에만 유효하므로 링크에도 동일한 이메일 주소를 넣으세요:

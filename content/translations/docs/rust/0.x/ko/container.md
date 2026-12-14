@@ -384,7 +384,7 @@ pub async fn store(stripe: Inject<Stripe>) -> laravel::Result<Redirect> {
 ### Anywhere else
 
 <!-- Code without handler arguments, such as a scheduled task or the closure given to [`once`](context.md#memoizing-with-once), can call `laravel::resolve`. Resolving may build the service, so `.await` it: -->
-예약 태스크이나 [`once`](context.md#memoizing-with-once)에 전달한 클로저처럼 핸들러 인수가 없는 코드는 `laravel::resolve`를 호출할 수 있습니다. 서비스를 조회하면서 생성할 수 있으므로 `.await`를 사용하세요.
+예약된 작업이나 [`once`](context.md#memoizing-with-once)에 전달된 클로저처럼 핸들러 인자가 없는 코드에서는 `laravel::resolve`을 호출할 수 있습니다. 서비스를 확인하는 과정에서 서비스가 생성될 수 있으므로 `.await`하세요:
 
 ```rust
 use crate::services::stripe::Stripe;

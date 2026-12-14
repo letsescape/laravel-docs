@@ -95,7 +95,7 @@ impl PostPolicy {
 ### Policy responses
 
 <!-- A method that returns `false` denies the action with a `403` and the message "This action is unauthorized." To tell the user why, return an `Access` instead: -->
-`false`를 반환하는 메서드는 `403` 및 "이 작업은 허가되지 않았습니다."라는 메시지와 함께 작업을 거부합니다. 사용자에게 이유를 알려주려면 대신 `Access`를 반환하세요:
+`false`를 반환하는 메서드는 `403` 및 "This action is unauthorized."라는 메시지와 함께 작업을 거부합니다. 사용자에게 이유를 알려주려면 대신 `Access`를 반환하세요:
 
 ```rust
 use laravel::auth::{Access, policy};
@@ -380,7 +380,7 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 ### Checking types other than users
 
 <!-- A policy may decide abilities for a type other than your user, such as a team whose plan limits how many projects it has. Implement `Authorizable` for the type with an empty `impl`, and write the policy with the type first: -->
-정책은 요금제에 따라 프로젝트 수가 제한되는 팀처럼 사용자 이외의 타입에 대한 권한을 결정할 수도 있습니다. 빈 `impl`로 해당 타입에 대해 `Authorizable`를 구현하고, 해당 타입을 첫 번째 인수로 받도록 정책을 작성하세요:
+프로젝트 수를 요금제로 제한하는 팀처럼 사용자 이외의 타입에도 폴리시로 권한을 결정할 수 있습니다. 빈 `impl`로 해당 타입에 `Authorizable`을 구현하고 폴리시의 첫 인수에 그 타입을 사용합니다.
 
 ```rust
 use laravel::auth::{Authorizable, policy};
@@ -411,7 +411,7 @@ pub async fn store(team: Team) -> laravel::Result<Redirect> {
 ```
 
 <!-- Every method of a policy takes the same type first. To check abilities for both users and teams, write a policy for each. -->
-정책의 모든 메서드는 동일한 타입을 첫 번째 인수로 받습니다. 사용자와 팀 모두의 권한을 확인하려면 각각의 정책을 작성하세요.
+한 폴리시의 모든 메서드는 첫 인수로 같은 타입을 받습니다. 사용자와 팀의 권한을 모두 검사하려면 각각 폴리시를 작성하세요.
 
 <a name="sharing-abilities-with-the-frontend"></a>
 <!-- ## Sharing abilities with the frontend -->
@@ -472,7 +472,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 ## Testing
 
 <!-- To test a handler's authorization, send requests as different users with [`acting_as`](authentication.md#testing), and check each response: -->
-핸들러의 인가를 테스트하려면 [`acting_as`](authentication.md#testing)을 사용해 서로 다른 사용자로 요청을 보내고 각 응답을 확인하세요:
+핸들러의 인가를 테스트하려면 [`acting_as`](authentication.md#testing)로 서로 다른 사용자로 요청을 보내고 각 응답을 검사합니다.
 
 ```rust
 use laravel::model::create;

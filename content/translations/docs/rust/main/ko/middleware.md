@@ -396,7 +396,7 @@ use laravel::http::middleware::{ConvertEmptyStringsToNull, PreventRequestForgery
 애플리케이션이 TLS를 종료하는 로드 밸런서 뒤에서 실행되는 경우, 로드 밸런서는 `X-Forwarded-*` 헤더에 클라이언트의 IP 주소와 HTTPS 사용 여부 등 원래 요청에 관한 정보를 담습니다. 어떤 클라이언트든 이러한 헤더를 보낼 수 있으므로, Laravel은 신뢰하는 프록시를 통해 들어온 요청이 아니면 이 헤더를 무시합니다. 신뢰하는 프록시가 없으면 `request.ip()`은 로드 밸런서의 주소가 되고, URL은 `http://`로 시작합니다.
 
 <!-- List your load balancer's IP addresses or networks in `src/app.rs`: -->
-`src/app.rs`에 로드 밸런서의 IP 주소나 네트워크를 나열하세요:
+`src/app.rs`에 로드 밸런서 IP 주소나 네트워크를 나열합니다.
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -425,7 +425,7 @@ use laravel::http::middleware::{ConvertEmptyStringsToNull, PreventRequestForgery
 Laravel은 요청의 호스트를 기반으로 비밀번호 재설정 링크 같은 절대 URL을 생성하므로, 위조된 `Host` 헤더로 인해 이러한 링크가 다른 사이트를 가리킬 수 있습니다. 프로덕션에서 Laravel은 `APP_URL`에 있는 호스트와 그 하위 도메인에 대한 요청에만 응답하며, 다른 호스트는 `400 Bad Request`을 받습니다. `local` 및 `testing` 환경에서는 호스트를 확인하지 않습니다.
 
 <!-- If your application also serves other hosts, list them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-애플리케이션이 다른 호스트에서도 서비스를 제공한다면 해당 호스트를 목록에 나열하세요. 이 목록은 기본값을 대체하므로 `APP_URL`의 호스트도 포함하세요. `*.example.com`은 `example.com`의 모든 하위 도메인을 의미하지만, `example.com` 자체는 포함하지 않습니다:
+애플리케이션이 다른 호스트에도 서비스를 제공한다면 해당 호스트를 나열하세요. 이 목록은 기본값을 대체하므로 `APP_URL`의 호스트도 포함하세요. `*.example.com`은 `example.com`의 모든 하위 도메인을 의미하지만, `example.com` 자체는 포함하지 않습니다:
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -448,7 +448,7 @@ Laravel은 요청의 호스트를 기반으로 비밀번호 재설정 링크 같
 JSON이나 폼처럼 메모리로 읽어 들이는 본문은 최대 2 MB까지 허용됩니다. 파일이 디스크로 스트리밍되는 멀티파트 폼은 최대 16 MB까지 허용됩니다. 이보다 큰 본문은 아무것도 해당 본문을 읽지 않더라도 라우트의 미들웨어와 핸들러가 실행되기 전에 `413 Content Too Large` 응답을 받습니다. 또한 폼에는 최대 1,000개의 필드를 포함할 수 있고 최대 20개의 파일을 업로드할 수 있으며, 이 제한은 `SERVER_MAX_INPUT_VARS`와 `SERVER_MAX_FILE_UPLOADS`으로 늘릴 수 있습니다.
 
 <!-- `LimitBody` sets the limit for bodies read into memory, and `LimitUploads` sets the limit for multipart forms: -->
-`LimitBody`은 메모리로 읽어 들이는 본문의 제한을 설정하고, `LimitUploads`은 멀티파트 폼의 제한을 설정합니다:
+`LimitBody`는 메모리로 읽어 들이는 본문의 한도를 설정하고, `LimitUploads`는 멀티파트 폼의 한도를 설정합니다:
 
 ```rust
 use laravel::http::middleware::{LimitBody, LimitUploads};

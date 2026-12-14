@@ -1005,7 +1005,7 @@ async fn the_archive_paginates(app: Application) {
 ### Database assertions
 
 <!-- To check what your application wrote, use `assert_database_has` and the other database assertions. Each one reads the table when you await it: -->
-애플리케이션이 쓴 데이터를 확인하려면 `assert_database_has` 등 데이터베이스 어설션을 사용하세요. 각 어설션은 기다릴 때 테이블을 읽습니다.
+애플리케이션이 기록한 내용을 확인하려면 `assert_database_has`와 기타 데이터베이스 어서션을 사용하세요. 각 어서션은 await할 때 테이블을 읽습니다:
 
 ```rust
 use laravel::testing::prelude::*;

@@ -96,7 +96,7 @@ route.middleware(Authenticate).group(|route| {
 ## Sending verification links
 
 <!-- Send the first link as soon as a user signs up. Take `EmailVerification<User>` as a handler argument, and pass the new user to `send_link`. This sign-up handler creates the user, logs them in, and sends the link: -->
-사용자가 가입하는 즉시 첫 번째 링크를 보내세요. `EmailVerification<User>`을 핸들러 인수로 받고, 새 사용자를 `send_link`에 전달하세요. 이 가입 핸들러는 사용자를 생성하고, 로그인시킨 다음, 링크를 보냅니다:
+사용자가 가입하는 즉시 첫 링크를 보내세요. 핸들러 인수로 `EmailVerification<User>`를 받고 새 사용자를 `send_link`에 전달하세요. 다음 가입 핸들러는 사용자를 생성하고 로그인시킨 후 링크를 보냅니다.
 
 ```rust
 use laravel::auth::{Auth, EmailVerification};
@@ -159,14 +159,14 @@ pub async fn resend(user: Authenticated<User>, verification: EmailVerification<U
 ```
 
 <!-- The notice returns a `Response`, so that one branch can redirect and the other can render the page. -->
-안내 핸들러는 `Response`를 반환하므로, 한 분기에서는 리디렉션하고 다른 분기에서는 페이지를 렌더링할 수 있습니다.
+한 분기에서는 리디렉션하고 다른 분기에서는 페이지를 렌더링할 수 있도록 안내 핸들러는 `Response`를 반환합니다.
 
 <a name="verifying-the-email"></a>
 <!-- ## Verifying the email -->
 ## Verifying the email
 
 <!-- When the user opens the link, it runs the handler marked `#[laravel::auth::page(verify_email)]`. Call `verify` there: -->
-사용자가 링크를 열면 `#[laravel::auth::page(verify_email)]`로 표시된 핸들러가 실행됩니다. 그 안에서 `verify`를 호출하세요:
+사용자가 링크를 열면 `#[laravel::auth::page(verify_email)]`이 표시된 핸들러가 실행됩니다. 여기에서 `verify`를 호출하세요.
 
 ```rust
 use laravel::auth::EmailVerification;
@@ -181,7 +181,7 @@ pub async fn verify(verification: EmailVerification<User>) -> laravel::Result<Re
 ```
 
 <!-- `verify` checks that the link hasn't been changed or expired, and that it was sent to the logged-in user at their current address. Then it sets the user's `email_verified_at` to now, and returns the user. A user who opens the same link twice gets the same result. -->
-`verify`는 링크가 변경되거나 만료되지 않았는지, 그리고 로그인한 사용자의 현재 주소로 전송되었는지 확인합니다. 그런 다음 사용자의 `email_verified_at`를 현재 시각으로 설정하고 사용자를 반환합니다. 사용자가 같은 링크를 두 번 열어도 같은 결과를 얻습니다.
+`verify`는 링크가 변경되거나 만료되지 않았는지, 로그인한 사용자의 현재 주소로 보낸 링크인지 확인합니다. 그런 다음 사용자의 `email_verified_at`을 현재 시각으로 설정하고 사용자를 반환합니다. 같은 링크를 두 번 연 사용자도 같은 결과를 얻습니다.
 
 <!-- `verify` fails in these cases: -->
 `verify`는 다음과 같은 경우에 실패합니다:
@@ -260,7 +260,7 @@ pub async fn update_email(
 ## Customizing the verification email
 
 <!-- The verification email is `laravel::auth::VerificationEmail`, with the subject "Verify your email address". It uses the [mail components](mail.md#mail-components). To change its wording or layout, copy the framework's `resources/views/auth/verify-email.html` to `resources/views/vendor/laravel/auth/verify-email.html` in your application, and edit your copy. The view receives `url`, the link, and `minutes`, how long the link works. -->
-인증 이메일은 `laravel::auth::VerificationEmail`이며, 제목은 "이메일 주소를 인증하세요"입니다. 이 이메일은 [mail components](mail.md#mail-components)를 사용합니다. 문구나 레이아웃을 변경하려면 프레임워크의 `resources/views/auth/verify-email.html`를 애플리케이션의 `resources/views/vendor/laravel/auth/verify-email.html`로 복사한 다음 복사본을 수정하세요. 뷰는 링크인 `url`와 링크의 유효 기간인 `minutes`를 전달받습니다.
+인증 이메일은 `laravel::auth::VerificationEmail`이며, 제목은 "Verify your email address"입니다. 이 이메일은 [mail components](mail.md#mail-components)를 사용합니다. 문구나 레이아웃을 변경하려면 프레임워크의 `resources/views/auth/verify-email.html`를 애플리케이션의 `resources/views/vendor/laravel/auth/verify-email.html`로 복사한 다음 복사본을 수정하세요. 뷰는 링크인 `url`와 링크의 유효 기간인 `minutes`를 전달받습니다.
 
 <!-- To send a [mailable](mail.md#writing-mailables) of your own, build the link with `url`, and queue your mailable wherever you would call `send_link`. This `VerifyYourEmail` mailable greets the user by name, and renders `resources/views/mail/verify-your-email.html`: -->
 직접 만든 [mailable](mail.md#writing-mailables)을 보내려면 `url`로 링크를 생성하고, `send_link`를 호출할 곳에서 직접 만든 mailable을 큐에 넣으세요. 이 `VerifyYourEmail` mailable은 사용자의 이름으로 인사하고 `resources/views/mail/verify-your-email.html`를 렌더링합니다:

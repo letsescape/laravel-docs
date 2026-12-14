@@ -151,7 +151,7 @@ let titles: Vec<String> = db::table("posts")
 ```
 
 <!-- To turn a missing row into a `404` response, use `or_abort` from the prelude: -->
-행이 없을 때 `404` 응답을 반환하려면 프렐루드의 `or_abort`를 사용하세요:
+행이 없을 때 `404` 응답으로 변환하려면 prelude의 `or_abort`를 사용하세요.
 
 ```rust
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<User>> {
@@ -304,7 +304,7 @@ db::table("users").filter(col("votes").ge(100));
 | `between` | `between ... and ...` |
 
 <!-- The argument of a comparison is a value, so a string there is a bound parameter. To compare two columns, wrap the other column in `col` too: -->
-비교의 인수는 값이므로, 여기에 문자열을 넣으면 바인딩된 매개변수가 됩니다. 두 열을 비교하려면 다른 열도 `col`로 감싸세요:
+비교의 인수는 값이므로 문자열도 바인딩된 파라미터로 처리됩니다. 두 컬럼을 비교하려면 다른 컬럼도 `col`로 감싸세요.
 
 ```rust
 db::table("posts").filter(col("updated_at").gt(col("created_at")));
@@ -461,7 +461,7 @@ let customers = db::table("users")
 ### JSON columns
 
 <!-- Use `->` in a column name to read inside a JSON column, and `[n]` for an array element: -->
-JSON 열 내부의 값을 읽으려면 열 이름에 `->`를 사용하고, 배열 요소에는 `[n]`를 사용하세요:
+컬럼명에 `->`를 사용하면 JSON 컬럼 내부를 읽고, `[n]`을 사용하면 배열 요소를 읽습니다.
 
 ```rust
 db::table("users").filter(col("options->language").eq("en"));
@@ -470,7 +470,7 @@ db::table("users").filter(col("options->notifications->mentions").eq(true));
 ```
 
 <!-- Compare with the type the document holds: a number for a JSON number, and a string for a JSON string. On SQLite, `col("options->size").eq("3")` doesn't match `{"size": 3}`. -->
-문서에 저장된 타입으로 비교하세요. JSON 숫자에는 숫자를, JSON 문자열에는 문자열을 사용하세요. SQLite에서는 `col("options->size").eq("3")`가 `{"size": 3}`와 일치하지 않습니다.
+문서가 보관하는 타입에 맞춰 JSON 숫자는 숫자로, JSON 문자열은 문자열로 비교하세요. SQLite에서 `col("options->size").eq("3")`는 `{"size": 3}`과 일치하지 않습니다.
 
 <!-- `json_contains` checks for a value in an array, `json_has_key` checks that a key exists, and `json_length` returns an array's length. Negate the first two with `!`: -->
 `json_contains`는 배열에 값이 있는지 확인하고, `json_has_key`는 키가 존재하는지 확인하며, `json_length`는 배열의 길이를 반환합니다. 처음 두 조건은 `!`로 부정할 수 있습니다:

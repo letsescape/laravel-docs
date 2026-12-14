@@ -43,7 +43,7 @@ Laravel은 애플리케이션의 모든 설정을 타입이 지정된 하나의 
 ## Environment configuration
 
 <!-- It's often helpful to have different settings depending on where your application runs. For example, you may use the memory cache on your machine and Redis in production. -->
-애플리케이션이 실행되는 위치에 따라 설정을 다르게 지정하면 유용한 경우가 많습니다. 예를 들어, 자신의 컴퓨터에서는 메모리 캐시를 사용하고 프로덕션에서는 Redis를 사용할 수 있습니다.
+애플리케이션이 실행되는 위치에 따라 설정을 다르게 두면 유용할 때가 많습니다. 예를 들어 개발 머신에서는 메모리 캐시를 사용하고 운영 환경에서는 Redis를 사용할 수 있습니다.
 
 <!-- Laravel reads your process's environment variables, along with the `.env` file in the directory your application starts from. Variables already set in the process, such as by your server, take precedence over `.env`. A fresh application includes a `.env.example` file with the most common variables, which you copy to `.env` when you set up the application. If you work with a team, keep `.env.example` up to date with placeholder values, so everyone can see which variables the application needs. -->
 Laravel은 프로세스의 환경 변수와 함께 애플리케이션이 시작되는 디렉터리의 `.env` 파일을 읽습니다. 서버에서 설정한 변수 등 프로세스에 이미 설정된 변수는 `.env`보다 우선합니다. 새 애플리케이션에는 가장 일반적으로 사용되는 변수가 담긴 `.env.example` 파일이 포함되어 있으며, 애플리케이션을 설정할 때 이 파일을 `.env`로 복사합니다. 팀으로 작업한다면 모든 팀원이 애플리케이션에 필요한 변수를 확인할 수 있도록 `.env.example`을 플레이스홀더 값으로 최신 상태로 유지하세요.
@@ -334,7 +334,7 @@ let key = &laravel::config().section::<Stripe>().key;
 > Always set `APP_DEBUG` to `false` in production. Debug pages can show your users sensitive details about your application.
 -->
 > [!WARNING]
-> 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 페이지는 애플리케이션에 대한 민감한 세부 정보를 사용자에게 보여줄 수 있습니다.
+> 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 페이지는 사용자에게 애플리케이션의 민감한 세부 정보를 노출할 수 있습니다.
 
 <a name="the-base-path"></a>
 <!-- ## The base path -->

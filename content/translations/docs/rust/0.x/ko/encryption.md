@@ -18,7 +18,7 @@
 ## Introduction
 
 <!-- Sometimes you need to store a secret that you'll read back later, such as a user's API token for another service. A [hash](hashing.md) won't do, because you can't get the value back from it. The `laravel::crypt` module encrypts values with AES-256 and signs each one with a message authentication code (MAC), so a value that someone has changed fails to decrypt. -->
-다른 서비스의 사용자 API 토큰처럼 나중에 다시 읽어야 하는 비밀값을 저장해야 할 때가 있습니다. [hash](hashing.md)는 원래 값을 복원할 수 없어 적합하지 않습니다. `laravel::crypt` 모듈은 AES-256으로 값을 암호화하고 각 값에 메시지 인증 코드(MAC)를 서명하여, 누군가 변경한 값은 복호화에 실패하도록 합니다.
+다른 서비스에 대한 사용자의 API 토큰처럼 나중에 다시 읽을 비밀 정보를 저장해야 할 때가 있습니다. [hash](hashing.md)에서는 원래 값을 복원할 수 없으므로 사용할 수 없습니다. `laravel::crypt` 모듈은 AES-256로 값을 암호화하고 각 값에 메시지 인증 코드(MAC)로 서명하므로, 누군가 변경한 값은 복호화에 실패합니다.
 
 <!-- Laravel also uses the encrypter for your [cookies](cookies.md), including the session cookie, so your application depends on it even if you never call the module yourself. -->
 Laravel은 세션 쿠키를 비롯한 [cookies](cookies.md)에도 암호화기를 사용합니다. 따라서 모듈을 직접 호출하지 않아도 애플리케이션은 암호화기에 의존합니다.

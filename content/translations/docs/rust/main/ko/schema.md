@@ -369,7 +369,7 @@ tx.schema()
 ```
 
 <!-- A model reads a column's database default when you mark its field [`#[default]`](models.md#table-and-column-names). -->
-모델의 필드에 [`#[default]`](models.md#table-and-column-names)를 지정하면 모델이 해당 열의 데이터베이스 기본값을 읽습니다.
+필드에 [`#[default]`](models.md#table-and-column-names)를 붙이면 모델이 컬럼의 데이터베이스 기본값을 읽습니다.
 
 <a name="generated-columns"></a>
 <!-- ### Generated columns -->

@@ -78,7 +78,7 @@ impl InvoicePaid {
 ```
 
 <!-- Each method's second argument is the notifiable that receives the message, here a `&User`. Every method in one `impl` takes the same notifiable type. To send the notification to teams too, write a second `#[notification]` impl whose methods take `&Team`, as the [Slack example](#slack-messages) does. -->
-각 메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `&User`입니다. 하나의 `impl` 안에 있는 모든 메서드는 동일한 알림 수신 대상 타입을 받습니다. 팀에도 알림을 보내려면 [Slack example](#slack-messages)처럼 메서드가 `&Team`을 받는 두 번째 `#[notification]` impl을 작성하세요.
+각 메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `&User`입니다. 하나의 `impl`에 있는 모든 메서드는 동일한 알림 수신 대상 타입을 받습니다. 팀에도 알림을 보내려면 [Slack example](#slack-messages)에서처럼 메서드가 `&Team`을 받는 두 번째 `#[notification]` impl을 작성하세요.
 
 <!-- Laravel calls these methods once for each notifiable, in the code that sends the notification, even when you queue it. URLs, configuration, and [context values](context.md) come from that code. The methods can't be `async`, so load what they need before you send. A method that can fail, such as one that builds a route URL, may return a `laravel::Result` of its message instead. An error fails the send before any message goes out. -->
 Laravel은 알림을 큐에 넣는 경우에도 알림을 보내는 코드에서 각 알림 수신 대상마다 이 메서드들을 한 번씩 호출합니다. URL, 설정, [context values](context.md)은 해당 코드에서 가져옵니다. 이 메서드들은 `async`일 수 없으므로 전송하기 전에 필요한 데이터를 불러오세요. 라우트 URL을 생성하는 메서드처럼 실패할 수 있는 메서드는 대신 메시지를 담은 `laravel::Result`를 반환할 수 있습니다. 오류가 발생하면 어떤 메시지도 발송되기 전에 전송이 실패합니다.
@@ -91,7 +91,7 @@ Laravel은 알림을 큐에 넣는 경우에도 알림을 보내는 코드에서
 ### Mail messages
 
 <!-- `mail` returns the email one notifiable receives. It may be a derived mailable, a mailable that [builds its message itself](mail.md#building-the-message-yourself), or a `Message`. `InvoicePaidEmail` is a derived mailable, which renders `resources/views/mail/invoice-paid-email.html` with its `name` and `invoice_id`: -->
-`mail`는 알림 수신 대상 하나가 받을 이메일을 반환합니다. 이는 derive로 생성한 mailable, [builds its message itself](mail.md#building-the-message-yourself)하는 mailable 또는 `Message`일 수 있습니다. `InvoicePaidEmail`는 derive로 생성한 mailable이며, 자신의 `name` 및 `invoice_id`를 사용하여 `resources/views/mail/invoice-paid-email.html`를 렌더링합니다:
+`mail`은 수신 대상 한 명이 받을 이메일을 반환합니다. 파생 Mailable, [builds its message itself](mail.md#building-the-message-yourself) 방식으로 직접 메시지를 구성하는 Mailable, 또는 `Message`를 반환할 수 있습니다. `InvoicePaidEmail`은 `name`과 `invoice_id`로 `resources/views/mail/invoice-paid-email.html`을 렌더링하는 파생 Mailable입니다.
 
 ```rust
 use laravel::mail::Mailable;
@@ -183,10 +183,10 @@ impl ReceivesSlack for Team {
 ```
 
 <!-- When one of these methods returns `None`, the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email. -->
-이 메서드 중 하나가 `None`를 반환하면, 전송 시 오류 없이 해당 알림 수신 대상의 해당 채널을 건너뜁니다. 전화번호 없이 가입한 사용자도 이메일은 받습니다.
+이 메서드 중 하나가 `None`을 반환하면 오류 없이 해당 수신 대상의 채널 전송을 건너뜁니다. 전화번호 없이 가입한 사용자도 이메일은 받습니다.
 
 <!-- A notifiable needs an implementation for every channel its notifications build. Sending `InvoicePaid` to a type without `ReceivesSms` doesn't compile. -->
-알림 수신 대상에는 알림이 생성하는 모든 채널에 대한 구현이 필요합니다. `ReceivesSms`이 없는 타입에 `InvoicePaid`을 보내면 컴파일되지 않습니다.
+알림 수신 대상은 알림이 구성하는 모든 채널을 구현해야 합니다. `ReceivesSms`가 없는 타입에 `InvoicePaid`를 보내면 컴파일되지 않습니다.
 
 <a name="sending-notifications"></a>
 <!-- ## Sending notifications -->
@@ -233,7 +233,7 @@ notification::to(teams.as_slice()).send(InvoicePaid { invoice }).await?;
 ### Queueing notifications
 
 <!-- `queue` sends the messages from a [queue worker](queues.md#running-the-worker), which retries each message when its provider fails, so start a worker before you queue notifications. Before you await `queue`, you may delay the messages and choose the queue their jobs go to: -->
-`queue`는 [queue worker](queues.md#running-the-worker)에서 메시지를 전송하며, 프로바이더에 오류가 발생하면 각 메시지를 재시도하므로 알림을 큐에 넣기 전에 워커를 시작하세요. `queue`를 await하기 전에 메시지 전송을 지연시키고 해당 작업을 넣을 큐를 선택할 수 있습니다:
+`queue`는 [queue worker](queues.md#running-the-worker)에서 메시지를 전송하며 프로바이더가 실패하면 각 메시지를 재시도합니다. 따라서 알림을 큐에 넣기 전에 워커를 시작하세요. `queue`를 await하기 전에 메시지를 지연시키고 잡을 보낼 큐를 선택할 수 있습니다.
 
 ```rust
 use laravel::time::ToSpan;
@@ -277,14 +277,14 @@ impl InvoicePaid {
 ```
 
 <!-- `channels` runs once for each notifiable, before Laravel builds any message. It can't wait or fail, so it can't query the database. Load what it needs onto the notifiable or the notification before you send. -->
-`channels`는 Laravel이 메시지를 만들기 전에 각 알림 수신 대상에 대해 한 번씩 실행됩니다. 대기하거나 실패할 수 없으므로 데이터베이스를 쿼리할 수 없습니다. 전송하기 전에 필요한 데이터를 알림 수신 대상이나 알림에 로드하세요.
+`channels`는 Laravel이 메시지를 구성하기 전에 수신 대상마다 한 번 실행됩니다. 대기하거나 실패할 수 없으므로 데이터베이스를 조회할 수 없습니다. 필요한 데이터는 전송 전에 수신 대상이나 알림에 불러오세요.
 
 <a name="package-channels"></a>
 <!-- ## Package channels -->
 ## Package channels
 
 <!-- Your users may want notifications where Laravel has no channel, such as Discord. A package can add that channel, and your notifications build its messages next to their email and text messages. -->
-사용자는 Discord처럼 Laravel이 채널을 제공하지 않는 곳에서 알림을 받고 싶어 할 수 있습니다. 패키지로 해당 채널을 추가할 수 있으며, 알림은 이메일 및 문자 메시지와 함께 해당 채널의 메시지를 만듭니다.
+사용자는 Discord처럼 Laravel에 기본 채널이 없는 곳에서 알림을 받고 싶을 수 있습니다. 패키지로 채널을 추가하면 이메일과 문자 메시지 옆에 해당 채널의 메시지도 구성할 수 있습니다.
 
 <a name="sending-through-a-package-channel"></a>
 <!-- ### Sending through a package channel -->
@@ -328,7 +328,7 @@ impl Receives<Discord> for User {
 ### Writing a channel
 
 <!-- A channel is a unit struct with `#[notification::channel]` on its `impl`. The `impl` holds an async `send` function that takes a route and a message, and returns once the provider accepts the message. This is the Discord channel the package would provide: -->
-채널은 `impl`에 `#[notification::channel]`가 지정된 유닛 구조체입니다. `impl`에는 라우트와 메시지를 받아 프로바이더가 메시지를 수락하면 반환하는 비동기 `send` 함수가 있습니다. 다음은 패키지가 제공할 Discord 채널입니다:
+채널은 `impl`에 `#[notification::channel]`을 지정한 유닛 구조체입니다. `impl`은 라우트와 메시지를 받아 프로바이더가 메시지를 수락하면 반환하는 비동기 `send` 함수를 포함합니다. 패키지가 제공할 Discord 채널은 다음과 같습니다.
 
 ```rust
 use laravel::http::client;
@@ -380,7 +380,7 @@ impl Discord {
 ## Testing
 
 <!-- Most tests should check that your code sent a notification, not that a provider delivered it. `notification::fake()` records notifications instead of sending them. The fake still builds and renders each message as a real send would, so a template error or an invalid phone number fails the test: -->
-대부분의 테스트는 프로바이더가 알림을 전달했는지가 아니라 코드가 알림을 보냈는지를 확인해야 합니다. `notification::fake()`는 알림을 보내는 대신 기록합니다. 이 페이크도 실제 전송과 마찬가지로 각 메시지를 생성하고 렌더링하므로, 템플릿 오류나 유효하지 않은 전화번호가 있으면 테스트가 실패합니다:
+대부분의 테스트에서는 프로바이더의 전달 여부보다 코드가 알림을 보냈는지 확인하는 것이 좋습니다. `notification::fake()`는 실제 전송 대신 알림을 기록합니다. 실제 전송과 동일하게 각 메시지를 구성하고 렌더링하므로 템플릿 오류나 잘못된 전화번호가 있으면 테스트가 실패합니다.
 
 ```rust
 use laravel::model::create;

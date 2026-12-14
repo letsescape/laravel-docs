@@ -69,7 +69,7 @@ GOOGLE_REDIRECT_URI=/login/google/callback
 ### GitHub
 
 <!-- In your GitHub settings, open **Developer settings**, then **OAuth Apps**, and create a new application. Its **Authorization callback URL** is your callback URL. -->
-GitHub 설정에서 **개발자 설정**, **OAuth 앱**을 차례로 열고 새 애플리케이션을 만드세요. **인증 콜백 URL**에는 콜백 URL을 지정합니다.
+GitHub 설정에서 **개발자 설정**, **OAuth 앱**을 차례로 열고 새 애플리케이션을 만드세요. **인가 콜백 URL**에는 콜백 URL을 지정합니다.
 
 <!-- If your company runs GitHub Enterprise Server, create the OAuth app on that server instead and set `GITHUB_URL` to your server's address. Laravel will send users there to log in and read their profile from its `/api/v3` API: -->
 회사에서 GitHub Enterprise Server를 운영한다면 해당 서버에 OAuth 앱을 만들고 `GITHUB_URL`을 서버 주소로 설정하세요. Laravel은 해당 서버로 사용자를 보내 로그인시키고 `/api/v3` API에서 프로필을 읽습니다.
@@ -287,7 +287,7 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
 ```
 
 <!-- The handler finds a returning user by their ID at the provider, which stays the same when they change their email address there. Always look users up by `profile.provider` and `profile.id` first, and never by email alone. -->
-핸들러는 프로바이더의 ID로 재방문 사용자를 찾습니다. 이 ID는 사용자가 해당 서비스에서 이메일을 바꿔도 유지됩니다. 항상 `profile.provider`와 `profile.id`로 먼저 조회하고 이메일만으로 찾지 마세요.
+핸들러는 프로바이더 측 사용자 ID로 재방문 사용자를 찾습니다. 이 ID는 사용자가 프로바이더 측에서 이메일 주소를 변경해도 동일하게 유지됩니다. 항상 `profile.provider`와 `profile.id`로 사용자를 먼저 조회하고, 이메일만으로 조회해서는 안 됩니다.
 
 <!-- The provider confirmed the new user's email address, so the handler marks it verified, and the user doesn't get a [verification email](verification.md). When the provider sends no verified address, the handler sends the user back to the login page with a message instead. -->
 프로바이더가 신규 사용자의 이메일을 확인했으므로 핸들러는 검증 완료로 표시하고 [verification email](verification.md)을 보내지 않습니다. 검증된 주소가 전달되지 않으면 메시지와 함께 로그인 페이지로 돌려보냅니다.

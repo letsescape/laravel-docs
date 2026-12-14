@@ -70,7 +70,7 @@ fn session(env: &Env) -> Session {
 ## Testing
 
 <!-- A random result makes a test flaky, so you may decide the result of every draw in a test. This test makes every draw win, so the dashboard always asks for feedback: -->
-무작위 결과는 테스트를 불안정하게 만들므로, 테스트에서 모든 추첨의 결과를 정할 수 있습니다. 다음 테스트는 모든 추첨이 당첨되도록 하여 대시보드가 항상 피드백을 요청하게 합니다:
+무작위 결과는 테스트를 불안정하게 만들므로 테스트에서 모든 추첨 결과를 지정할 수 있습니다. 다음 테스트는 모든 추첨을 당첨으로 처리해 대시보드가 항상 피드백을 요청하게 합니다.
 
 ```rust
 use laravel::lottery::Lottery;
@@ -94,7 +94,7 @@ async fn the_dashboard_asks_for_feedback(app: Application) -> laravel::Result<()
 ```
 
 <!-- These functions decide every draw in the test's application, including the session cleanup draw and the draws in your feature flags: -->
-다음 함수들은 세션 정리 추첨과 기능 플래그의 추첨을 포함하여 테스트 애플리케이션의 모든 추첨 결과를 결정합니다:
+다음 함수는 세션 정리 추첨과 기능 플래그의 추첨을 포함해 테스트 애플리케이션의 모든 추첨 결과를 결정합니다.
 
 ```rust
 // Every draw wins, whatever its odds...

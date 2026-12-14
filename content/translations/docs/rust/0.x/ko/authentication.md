@@ -159,7 +159,7 @@ pub async fn show_login() -> Page {
 ## Logging users in
 
 <!-- Users log in through a form on your login page. The handler that the form posts to checks the user's email and password, then stores the user in the session, so your handlers can retrieve them on later requests. -->
-사용자는 로그인 페이지의 폼으로 로그인합니다. 폼 제출을 받는 핸들러는 이메일과 비밀번호를 확인한 뒤 사용자를 세션에 저장하여 이후 요청의 핸들러에서 조회할 수 있게 합니다.
+사용자는 로그인 페이지의 폼을 통해 로그인합니다. 폼이 POST 요청을 보내는 핸들러는 사용자의 이메일과 비밀번호를 확인한 다음 사용자를 세션에 저장하므로, 이후 요청에서 핸들러가 사용자를 가져올 수 있습니다.
 
 <a name="attempting-a-login"></a>
 <!-- ### Attempting a login -->

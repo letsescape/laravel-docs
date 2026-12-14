@@ -95,7 +95,7 @@ Laravel은 수신 대상의 이메일 주소를 수신자로 자동 지정하므
 ### SMS messages
 
 <!-- `sms` returns the text as a `String` or a `&str`, which goes out from your `SMS_FROM` number. To send from another number, return an `sms::Message` instead: -->
-`sms`는 `SMS_FROM` 번호로 발송할 텍스트를 `String` 또는 `&str`로 반환합니다. 다른 번호로 보내려면 `sms::Message`를 반환하세요.
+`sms`는 텍스트를 `String` 또는 `&str`로 반환하며, 이 텍스트는 `SMS_FROM` 번호에서 발송됩니다. 다른 번호에서 보내려면 대신 `sms::Message`를 반환하세요:
 
 ```rust
 use laravel::sms;

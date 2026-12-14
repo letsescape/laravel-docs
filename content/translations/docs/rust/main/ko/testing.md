@@ -119,7 +119,7 @@ fn secrets_can_be_decrypted(_app: Application) -> laravel::Result<()> {
 ### Running tests
 
 <!-- Run your tests with Cargo. To run only some of them, pass part of their names: -->
-Cargo로 테스트를 실행하세요. 일부 테스트만 실행하려면 이름의 일부를 전달하세요:
+Cargo로 테스트를 실행하세요. 일부만 실행하려면 이름의 일부를 전달합니다.
 
 ```shell
 cargo test
@@ -384,7 +384,7 @@ async fn users_see_their_dashboard(app: Application) -> laravel::Result<()> {
 ### Following redirects
 
 <!-- To test the page that a form redirects to, call `follow_redirects`: -->
-폼이 리디렉션하는 페이지를 테스트하려면 `follow_redirects`을 호출하세요:
+폼이 리다이렉트하는 페이지를 테스트하려면 `follow_redirects`를 호출하세요.
 
 ```rust
 app.post("/posts")
@@ -396,7 +396,7 @@ app.post("/posts")
 ```
 
 <!-- The test client follows each redirect with a `GET` and carries the cookies along, so the session and its flashed data reach the final page. It stops at a redirect to another site, such as a payment provider, and returns that redirect for you to check with `assert_redirect_to`. -->
-테스트 클라이언트는 각 리디렉션을 `GET`으로 따라가며 쿠키도 함께 전달하므로 세션과 세션의 플래시 데이터가 최종 페이지에 도달합니다. 결제 서비스 제공업체와 같은 다른 사이트로 리디렉션되면 멈추고, `assert_redirect_to`으로 확인할 수 있도록 해당 리디렉션을 반환합니다.
+테스트 클라이언트는 각 리다이렉트를 `GET`으로 따라가고 쿠키를 전달하므로 세션과 플래시 데이터가 최종 페이지에 도달합니다. 결제 프로바이더 같은 다른 사이트로의 리다이렉트에서는 중단하고 해당 응답을 반환하므로 `assert_redirect_to`로 검사할 수 있습니다.
 
 <a name="available-assertions"></a>
 <!-- ## Available assertions -->
@@ -509,7 +509,7 @@ app.get("/api/users")
 ## Testing Inertia pages
 
 <!-- To test an [Inertia](inertia.md) page, call `assert_inertia`, then assert on the page's component and props: -->
-[Inertia](inertia.md) 페이지를 테스트하려면 `assert_inertia`를 호출한 다음 페이지의 컴포넌트와 props를 검증하세요:
+[Inertia](inertia.md) 페이지를 테스트하려면 `assert_inertia`를 호출한 뒤 컴포넌트와 props를 검증하세요.
 
 ```rust
 app.get("/users/1")
@@ -553,7 +553,7 @@ async fn the_user_list_shows_each_user(app: Application) -> laravel::Result<()> 
 ## Testing head metadata
 
 <!-- `assert_head` reads a response's [head metadata](head.md), whether it's an HTML page or an Inertia page: -->
-`assert_head`는 HTML 페이지든 Inertia 페이지든 응답의 [head metadata](head.md)를 읽습니다:
+`assert_head`는 HTML 페이지와 Inertia 페이지 모두에서 응답의 [head metadata](head.md)를 읽습니다.
 
 ```rust
 app.get("/posts/1")
@@ -621,7 +621,7 @@ touch src/app.rs && cargo test
 ```
 
 <!-- Each test runs in a transaction that's never committed, so its changes disappear when the test ends. Keep these differences in mind: -->
-각 테스트는 커밋되지 않는 트랜잭션에서 실행되므로 테스트가 끝나면 변경 사항이 사라집니다. 다음과 같은 차이점에 유의하세요:
+각 테스트는 커밋되지 않는 트랜잭션에서 실행되므로 테스트가 끝나면 변경 사항이 사라집니다. 다음 차이점을 염두에 두세요:
 
 <!--
 - Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
@@ -669,13 +669,13 @@ pub fn configure() -> ApplicationBuilder {
 ```
 
 <!-- The seeder runs once for each copy of the test database, right after the migrations. Each test rolls back only its own changes, so every test starts with the seeded rows, including tests that count or list rows. Like the migrations, the seeder runs again when you change your application's code. -->
-시더는 각 테스트 데이터베이스 복사본에서 마이그레이션 직후 한 번 실행됩니다. 각 테스트는 자신의 변경 사항만 롤백하므로 행의 개수를 세거나 목록을 조회하는 테스트를 포함한 모든 테스트가 시딩된 행이 있는 상태에서 시작합니다. 마이그레이션과 마찬가지로 애플리케이션 코드를 변경하면 시더가 다시 실행됩니다.
+시더는 각 테스트 데이터베이스 복사본에서 마이그레이션 직후 한 번 실행됩니다. 각 테스트는 자신의 변경만 롤백하므로 행 수를 세거나 목록을 조회하는 테스트를 포함해 모든 테스트가 시드된 행으로 시작합니다. 마이그레이션처럼 애플리케이션 코드를 변경하면 시더도 다시 실행됩니다.
 
 <!-- A test may still call `seed` for the rows it adds on top. Seeders that already ran for the copy don't run again, so a test that seeds `users`, which calls `roles`, doesn't create the roles twice. -->
-테스트는 추가로 삽입하는 행을 위해 여전히 `seed`를 호출할 수 있습니다. 해당 복사본에서 이미 실행된 시더는 다시 실행되지 않으므로, `roles`를 호출하는 `users`를 시딩하는 테스트는 역할을 두 번 생성하지 않습니다.
+추가 행을 위해 테스트에서 `seed`를 호출할 수도 있습니다. 복사본에서 이미 실행한 시더는 반복 실행하지 않으므로 `roles`를 호출하는 `users` 시더를 실행해도 역할이 중복 생성되지 않습니다.
 
 <!-- To run a seeder before every test of a test application, without keeping its rows between tests, call `seed` on the builder: -->
-테스트 사이에 시더의 행을 유지하지 않고 테스트 애플리케이션의 각 테스트 전에 시더를 실행하려면 빌더에서 `seed`를 호출하세요:
+행을 테스트 사이에 유지하지 않고 테스트 애플리케이션의 모든 테스트 전에 시더를 실행하려면 빌더에서 `seed`를 호출하세요.
 
 ```rust
 fn app_with_posts() -> Application {
@@ -731,7 +731,7 @@ async fn cancelling_an_import_fails_it(app: Application) {
 | `assert_model_missing(&model)` | 모델의 테이블에 모델의 키를 가진 행이 없는지 확인 |
 
 <!-- `null` matches SQL NULL, and numbers and booleans match however the database stores them. Write dates and times in the database's own text format: PostgreSQL writes a `timestamptz` as `2026-10-23 12:00:00+00`, and MySQL writes a `DATETIME` as `2026-10-23 12:00:00`. When `assert_database_has` fails, it shows the rows that came closest, in that format. -->
-`null`은 SQL NULL과 일치하며, 숫자와 불리언은 데이터베이스의 저장 방식에 관계없이 일치합니다. 날짜와 시간은 데이터베이스 자체의 텍스트 형식으로 작성하세요. PostgreSQL은 `timestamptz`을 `2026-10-23 12:00:00+00`로 기록하고, MySQL은 `DATETIME`을 `2026-10-23 12:00:00`로 기록합니다. `assert_database_has`가 실패하면 가장 근접하게 일치한 행을 해당 형식으로 표시합니다.
+`null`은 SQL NULL과 일치하며, 숫자와 불리언은 데이터베이스의 저장 방식에 관계없이 일치합니다. 날짜와 시간은 데이터베이스 고유의 텍스트 형식으로 작성하세요. PostgreSQL은 `timestamptz`을 `2026-10-23 12:00:00+00` 형식으로, MySQL은 `DATETIME`을 `2026-10-23 12:00:00` 형식으로 기록합니다. `assert_database_has`가 실패하면 가장 근접하게 일치한 행을 해당 형식으로 표시합니다.
 
 <!-- To read a connection other than the default, name it with `connection`, as in `app.assert_database_count("audits", 1).connection("reporting").await`. -->
 기본 연결이 아닌 다른 연결에서 읽으려면 `app.assert_database_count("audits", 1).connection("reporting").await`처럼 `connection`으로 연결 이름을 지정하세요.

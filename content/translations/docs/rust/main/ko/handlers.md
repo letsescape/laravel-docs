@@ -190,7 +190,7 @@ pub async fn update(
 ### When a function can't handle requests
 
 <!-- When a function can't handle requests, its route fails to compile with "this function can't handle requests". The usual cause is an argument that reads the body, such as `Request`, before another argument. To find the argument that's wrong, add `#[debug_handler]` to the handler: -->
-함수가 요청을 처리할 수 없으면 해당 라우트는 "이 함수는 요청을 처리할 수 없습니다"라는 메시지와 함께 컴파일에 실패합니다. 일반적인 원인은 `Request`처럼 본문을 읽는 인수가 다른 인수보다 앞에 있는 것입니다. 잘못된 인수를 찾으려면 핸들러에 `#[debug_handler]`를 추가하세요:
+함수가 요청을 처리할 수 없으면 해당 라우트는 "this function can't handle requests"라는 메시지와 함께 컴파일에 실패합니다. 일반적인 원인은 `Request`처럼 본문을 읽는 인수가 다른 인수보다 앞에 있는 것입니다. 잘못된 인수를 찾으려면 핸들러에 `#[debug_handler]`를 추가하세요:
 
 ```rust
 use laravel::prelude::*;

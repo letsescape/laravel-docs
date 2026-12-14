@@ -70,14 +70,14 @@ laravel-rust = { path = "../rust-framework", features = ["redis"] }
 캐시는 별도의 데이터베이스를 사용하므로 캐시를 비워도 애플리케이션의 데이터는 삭제되지 않습니다. `redis://redis.internal:6379/2`의 `2`처럼 URL에 지정된 데이터베이스는 두 연결 모두에 적용되므로, 두 연결이 하나의 데이터베이스를 공유하게 하려는 경우가 아니라면 URL에서 데이터베이스를 생략하세요.
 
 <!-- The URL also holds the scheme, the host, and any credentials. `redis://` connects over TCP, `rediss://` over TLS, and `redis+unix:///run/redis.sock` over a Unix socket: -->
-URL에는 스킴, 호스트, 인증 정보도 포함됩니다. `redis://`는 TCP로, `rediss://`는 TLS로, `redis+unix:///run/redis.sock`는 Unix 소켓으로 연결합니다:
+URL에는 스킴, 호스트, 인증 정보도 포함됩니다. `redis://`는 TCP, `rediss://`는 TLS, `redis+unix:///run/redis.sock`는 Unix 소켓으로 연결합니다.
 
 ```ini
 REDIS_URL=rediss://app:secret@redis.internal:6380
 ```
 
 <!-- Percent-encode the characters that mean something in a URL, such as `@`, `:`, `/`, and `#`, so the password `p@ss` becomes `p%40ss`. -->
-`@`, `:`, `/`, `#`처럼 URL에서 특별한 의미를 갖는 문자는 퍼센트 인코딩하세요. 따라서 비밀번호 `p@ss`는 `p%40ss`가 됩니다.
+`@`, `:`, `/`, `#`처럼 URL에서 의미가 있는 문자는 퍼센트 인코딩하세요. 예를 들어 비밀번호 `p@ss`는 `p%40ss`가 됩니다.
 
 <!--
 > [!WARNING]

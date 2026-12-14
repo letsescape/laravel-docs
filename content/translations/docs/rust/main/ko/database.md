@@ -113,7 +113,7 @@ laravel-rust = { path = "../rust-framework", features = ["database-postgres", "d
 | `database-sqlite` | 에스큐엘라이트 |
 
 <!-- Without a driver feature, the `laravel::db` module doesn't exist, and the database session, cache, and queue drivers can't run. -->
-드라이버 기능이 없으면 `laravel::db` 모듈이 존재하지 않으며, 데이터베이스 세션, 캐시, 큐 드라이버를 실행할 수 없습니다.
+드라이버 기능이 없으면 `laravel::db` 모듈이 존재하지 않으며 데이터베이스 세션, 캐시, 큐 드라이버를 실행할 수 없습니다.
 
 <a name="sqlite"></a>
 <!-- ### SQLite -->
@@ -178,7 +178,7 @@ Laravel은 쿼리에 연결이 처음 필요할 때 연결을 열기 때문에, 
 ### Driver options
 
 <!-- For TLS, Unix sockets, or other settings that don't fit in a URL, build the connection in `src/config/database.rs` from SQLx's options for your driver. `initialize` runs SQL each time the pool opens a new connection: -->
-TLS, Unix 소켓 또는 URL에 담기 어려운 기타 설정의 경우, 드라이버에 맞는 SQLx 옵션을 사용하여 `src/config/database.rs`에서 연결을 구성하세요. `initialize`는 풀이 새 연결을 열 때마다 SQL을 실행합니다:
+TLS, Unix 소켓 등 URL에 넣기 어려운 설정은 `src/config/database.rs`에서 드라이버의 SQLx 옵션으로 연결을 구성하세요. `initialize`는 풀이 새 연결을 열 때마다 SQL을 실행합니다.
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Database};
@@ -305,7 +305,7 @@ db::query!("DROP TABLE users").statement().await?;
 캡처는 `{email}`, `{user.id}` 또는 `{form.address.city}`처럼 변수나 필드를 지정할 수 있습니다. 매크로는 각각을 빌리므로 이후에도 변수를 계속 사용할 수 있습니다. 이름과 필드만 허용하므로 메서드 호출과 같은 다른 표현식은 먼저 계산하여 변수에 저장하세요.
 
 <!-- To match against a list, spread a `Vec`, array, or slice with `{...name}`. It binds one parameter per item: -->
-목록과 대조하려면 `{...name}`을 사용하여 `Vec`, 배열 또는 슬라이스를 펼치세요. 항목마다 매개변수 하나를 바인딩합니다:
+목록과 대조하려면 `{...name}`로 `Vec`, 배열 또는 슬라이스를 펼치세요. 항목마다 하나의 매개변수를 바인딩합니다:
 
 ```rust
 use laravel::db;
@@ -348,14 +348,14 @@ let count = inserted.rows_affected();
 ```
 
 <!-- Put the expansion directly after `VALUES`, without parentheses around it. Each field is a parameter, and PostgreSQL and MySQL allow 65,535 parameters in one query, while SQLite allows 32,766. Insert a larger collection in chunks. -->
-확장 구문을 괄호로 감싸지 않고 `VALUES` 바로 뒤에 배치하세요. 각 필드는 매개변수이며, 하나의 쿼리에서 PostgreSQL과 MySQL은 65,535개의 매개변수를 허용하고 SQLite는 32,766개를 허용합니다. 더 큰 컬렉션은 나누어 삽입하세요.
+확장 구문은 괄호로 감싸지 않고 `VALUES` 바로 뒤에 두세요. 필드마다 파라미터를 사용하며 PostgreSQL과 MySQL은 쿼리당 65,535개, SQLite는 32,766개까지 허용합니다. 더 큰 컬렉션은 청크로 나눠 삽입하세요.
 
 <a name="mapping-rows-to-structs"></a>
 <!-- ### Mapping rows to structs -->
 ### Mapping rows to structs
 
 <!-- To map rows into your own structs, derive `db::FromRow` and call `select_as` or `select_one_as`. Fields map to columns by name, and `#[db(rename = "...")]` maps a field to a column with another name: -->
-행을 직접 정의한 구조체에 매핑하려면 `db::FromRow`을 derive하고 `select_as` 또는 `select_one_as`을 호출하세요. 필드는 이름을 기준으로 열에 매핑되며, `#[db(rename = "...")]`은 필드를 다른 이름의 열에 매핑합니다:
+행을 직접 만든 구조체에 매핑하려면 `db::FromRow`를 파생하고 `select_as` 또는 `select_one_as`를 호출하세요. 필드는 이름으로 컬럼에 매핑되며 `#[db(rename = "...")]`으로 다른 이름의 컬럼을 지정합니다.
 
 ```rust
 use laravel::db;
@@ -388,7 +388,7 @@ let ids = db::query!("SELECT id FROM users WHERE active").select_as::<i64>().awa
 ```
 
 <!-- `#[db(json)]` decodes a JSON column into any field that implements `Deserialize`. On an `Option` field, both SQL NULL and JSON `null` read as `None`: -->
-`#[db(json)]`는 JSON 열을 `Deserialize`를 구현하는 필드로 디코딩합니다. `Option` 필드에서는 SQL NULL과 JSON `null`이 모두 `None`로 읽힙니다:
+`#[db(json)]`은 JSON 컬럼을 `Deserialize` 구현 필드로 디코딩합니다. `Option` 필드에서는 SQL NULL과 JSON `null` 모두 `None`으로 읽습니다.
 
 ```rust
 #[derive(db::FromRow)]
@@ -819,7 +819,7 @@ db::using_connection("tenant_42", async {
 ```
 
 <!-- The default goes back to the previous one when the future finishes. Tasks you start with `task::spawn` inherit the override, but raw Tokio tasks don't. -->
-퓨처가 완료되면 기본 연결은 이전 연결로 돌아갑니다. `task::spawn`로 시작한 태스크는 이 재정의를 상속하지만, 직접 생성한 Tokio 태스크는 상속하지 않습니다.
+future가 끝나면 이전 기본값으로 돌아갑니다. `task::spawn`으로 만든 태스크는 재정의를 상속하지만 원시 Tokio 태스크는 상속하지 않습니다.
 
 <a name="laziness-and-dynamic-connections"></a>
 <!-- ### Adding connections at runtime -->

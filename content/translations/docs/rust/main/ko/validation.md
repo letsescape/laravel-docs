@@ -229,7 +229,7 @@ title: String,
 ### Validation responses
 
 <!-- When validation fails, Laravel responds based on the kind of request: -->
-검증이 실패하면 Laravel은 요청의 종류에 따라 응답합니다:
+유효성 검증에 실패하면 Laravel은 요청 종류에 따라 응답합니다.
 
 <!--
 - A browser form on a route in the `web` group gets a redirect back to the previous page. The errors and the submitted input go in the session, so the form can [show them](#errors-and-old-input).
@@ -237,13 +237,13 @@ title: String,
 - A request that expects JSON, or a route in the `api` group, gets a `422 Unprocessable Content` with the errors as JSON.
 - A browser request to a route without a session can't carry errors through a redirect, so it gets the `422` error page.
 -->
-- `web` 그룹의 라우트에 있는 브라우저 폼은 이전 페이지로 리디렉션됩니다. 오류와 제출된 입력이 세션에 저장되므로 폼에서 [show them](#errors-and-old-input)할 수 있습니다.
-- [Inertia](inertia.md#validation-errors) 폼도 동일하게 리디렉션되며, 페이지는 `errors` prop으로 오류를 받습니다.
-- JSON을 기대하는 요청이나 `api` 그룹의 라우트는 오류가 JSON으로 포함된 `422 Unprocessable Content` 응답을 받습니다.
-- 세션이 없는 라우트로 보내는 브라우저 요청은 리디렉션을 통해 오류를 전달할 수 없으므로 `422` 오류 페이지를 받습니다.
+- `web` 그룹 라우트의 브라우저 폼은 이전 페이지로 리다이렉트됩니다. 폼에서 [show them](#errors-and-old-input)으로 표시할 수 있도록 오류와 제출 입력을 세션에 저장합니다.
+- [Inertia](inertia.md#validation-errors) 폼도 같은 리다이렉트를 받으며 페이지의 `errors` prop으로 오류가 전달됩니다.
+- JSON을 기대하는 요청이나 `api` 그룹 라우트는 오류 JSON과 `422 Unprocessable Content`를 받습니다.
+- 세션이 없는 라우트의 브라우저 요청은 리다이렉트로 오류를 전달할 수 없으므로 `422` 오류 페이지를 받습니다.
 
 <!-- The JSON response has a `message` with the first error and a count of the rest, and an `errors` object with each field's messages. Nested fields use dots in their keys: -->
-JSON 응답에는 첫 번째 오류와 나머지 오류의 개수가 담긴 `message`와 각 필드의 메시지가 담긴 `errors` 객체가 있습니다. 중첩된 필드는 키에 점을 사용합니다:
+JSON 응답의 `message`에는 첫 오류와 나머지 오류 수가, `errors` 객체에는 각 필드 메시지가 들어갑니다. 중첩 필드는 키에 점을 사용합니다.
 
 ```json
 {
@@ -382,7 +382,7 @@ pub async fn update(Valid(team): Valid<UpdateTeam>) -> laravel::Result<Redirect>
 ### Authorizing the request
 
 <!-- `authorize` runs before validation. If it returns `false`, the request fails with a `403` and the message "This action is unauthorized.", and Laravel doesn't validate the input. `authorize` may load the user, read the route, or resolve services, and `?` works inside it. -->
-`authorize`는 유효성 검사 전에 실행됩니다. `false`를 반환하면 요청은 `403` 및 "이 작업은 허가되지 않았습니다."라는 메시지와 함께 실패하며, Laravel은 입력의 유효성을 검사하지 않습니다. `authorize`는 사용자를 불러오거나, 라우트를 읽거나, 서비스를 리졸브할 수 있으며, 그 안에서 `?`도 사용할 수 있습니다.
+`authorize`는 유효성 검사 전에 실행됩니다. `false`를 반환하면 요청은 `403` 및 "This action is unauthorized."라는 메시지와 함께 실패하며, Laravel은 입력의 유효성을 검사하지 않습니다. `authorize`는 사용자를 불러오거나, 라우트를 읽거나, 서비스를 리졸브할 수 있으며, 그 안에서 `?`도 사용할 수 있습니다.
 
 <!-- To tell the user why you rejected the request, abort with your own message instead of returning `false`: -->
 요청을 거부한 이유를 사용자에게 알리려면 `false`를 반환하는 대신 직접 작성한 메시지와 함께 요청을 중단하세요:
@@ -911,7 +911,7 @@ pub struct StoreAppointment {
 > An HTML `<input type="datetime-local">` submits a time without an offset, so it can't pass `datetime`. Validate it with `date_format("%Y-%m-%dT%H:%M")`, and choose the time zone in your handler.
 -->
 > [!NOTE]
-> HTML `<input type="datetime-local">`은 오프셋이 없는 시간을 제출하므로 `datetime`를 통과할 수 없습니다. `date_format("%Y-%m-%dT%H:%M")`로 유효성을 검사하고 핸들러에서 시간대를 선택하세요.
+> HTML `<input type="datetime-local">`은 오프셋 없이 시간을 전송하므로 `datetime`을 통과할 수 없습니다. `date_format("%Y-%m-%dT%H:%M")`으로 유효성을 검사하고 핸들러에서 시간대를 선택하세요.
 
 <a name="date-formats"></a>
 <!-- #### Date formats -->
@@ -1021,7 +1021,7 @@ pub struct StoreProduct {
 ```
 
 <!-- Rust's regex syntax doesn't support look-around or backreferences. -->
-Rust의 정규식 문법은 전후방 탐색이나 역참조를 지원하지 않습니다.
+Rust 정규식 문법은 전후방 탐색이나 역참조를 지원하지 않습니다.
 
 <a name="presence-and-acceptance"></a>
 <!-- ### Presence and acceptance -->
@@ -1052,7 +1052,7 @@ Rust의 정규식 문법은 전후방 탐색이나 역참조를 지원하지 않
 빈 값은 `null`, 빈 텍스트 또는 빈 목록입니다. 다른 규칙과 달리 이 규칙들은 누락되었거나 비어 있는 필드도 검사합니다. 이 규칙 중 하나가 실패하면 Laravel은 해당 필드의 나머지 규칙을 건너뜁니다. `prohibited`은 예외이므로, 금지된 필드의 형식까지 잘못된 경우 두 오류가 모두 표시됩니다. `required_if`처럼 다른 필드에 값이 있을 때만 적용되는 규칙은 [Conditional rules](#conditional-rules)에 있습니다.
 
 <!-- Use `accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-서비스 이용 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `accepted`을 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하세요. 이를 지정하지 않으면 선택하지 않은 체크박스는 "newsletter 필드는 필수입니다."라는 오류와 함께 검증에 실패합니다:
+서비스 이용 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `accepted`을 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하세요. 이를 지정하지 않으면 선택하지 않은 체크박스는 "The newsletter field is required."라는 오류와 함께 검증에 실패합니다:
 
 ```rust
 use laravel::hash::Password;
@@ -1197,7 +1197,7 @@ pub async fn store(project: Project, Valid(input): Valid<StoreIssue>) -> laravel
 ```
 
 <!-- A label from another project fails with "The selected label_ids.0 is invalid." -->
-다른 프로젝트의 레이블은 "선택한 label_ids.0이 유효하지 않습니다."라는 메시지와 함께 유효성 검사에 실패합니다.
+다른 프로젝트의 레이블은 "The selected label_ids.0 is invalid."라는 메시지와 함께 유효성 검사에 실패합니다.
 
 <!-- When a condition needs a value from the handler, or a route parameter that isn't a model, add the rule with `validate_with`. Here, an invitation's email must be unique within the team in the route, not across all teams: -->
 조건에 핸들러의 값이나 모델이 아닌 라우트 매개변수가 필요한 경우에는 `validate_with`로 규칙을 추가하세요. 여기서 초대의 이메일은 모든 팀에 걸쳐 고유해야 하는 것이 아니라 라우트에 있는 팀 내에서 고유해야 합니다:
@@ -1249,7 +1249,7 @@ pub struct UpdatePassword {
 ```
 
 <!-- The rule fails with "The password is incorrect." for a wrong password and for a guest. Like `ignore = user`, it reads the user from the session or a [request guard](authentication.md). -->
-비밀번호가 틀리거나 게스트인 경우 이 규칙은 "비밀번호가 올바르지 않습니다."라는 메시지와 함께 실패합니다. `ignore = user`와 마찬가지로 세션이나 [request guard](authentication.md)에서 사용자를 읽어옵니다.
+비밀번호가 틀리거나 게스트인 경우 이 규칙은 "The password is incorrect."라는 메시지와 함께 실패합니다. `ignore = user`와 마찬가지로 세션이나 [request guard](authentication.md)에서 사용자를 읽어옵니다.
 
 <a name="files"></a>
 <!-- ### Files -->
@@ -1311,14 +1311,14 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 `image`, `mimes`, `mime_types`는 사용자가 지정한 파일 이름이 아니라 파일 내용을 검사하므로, 이름을 바꾼 텍스트 파일은 `image` 검사를 통과하지 못합니다. SVG는 스크립트를 포함할 수 있으므로 `image` 검사를 통과하지 못합니다. CSV처럼 시그니처가 없는 형식은 이러한 규칙을 통과하지 못하므로, 파일 이름을 신뢰하는 `extensions`로 검사하세요.
 
 <!-- The [`LimitUploads`](middleware.md#body-size) middleware rejects a form that's too large before validation reads it, so set its limit above your largest `max_kilobytes`. -->
-[`LimitUploads`](middleware.md#body-size) 미들웨어는 유효성 검사에서 폼을 읽기 전에 크기가 너무 큰 폼을 거부하므로, 제한값을 가장 큰 `max_kilobytes` 값보다 높게 설정하세요.
+[`LimitUploads`](middleware.md#body-size) 미들웨어는 유효성 검사에서 폼을 읽기 전에 너무 큰 폼을 거부하므로, 이 미들웨어의 제한을 가장 큰 `max_kilobytes` 값보다 높게 설정하세요.
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
 ## Conditional rules
 
 <!-- Some fields matter only when another field has a certain value. A shipping address is required when the customer wants delivery, and pickup instructions make no sense then. Declare such fields as `Option`, so they may be absent when their condition doesn't apply: -->
-일부 필드는 다른 필드가 특정 값을 가질 때만 의미가 있습니다. 고객이 배송을 원하면 배송 주소가 필수이며, 이때는 픽업 안내가 의미가 없습니다. 조건이 적용되지 않을 때 이러한 필드가 없어도 되도록 `Option`로 선언하세요:
+다른 필드가 특정 값일 때만 필요한 필드도 있습니다. 배송을 원하면 배송 주소가 필수이고 이때 픽업 지침은 의미가 없습니다. 조건에 해당하지 않을 때 생략할 수 있도록 이런 필드는 `Option`으로 선언합니다.
 
 ```rust
 #[laravel::form]
@@ -1464,7 +1464,7 @@ pub struct OrderItem {
 | `list` | `0`, `1`, `2` 등의 키가 순서대로 있음 |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
-`Option<Vec<T>>`는 목록이 없어도 허용하며, `Vec<Option<T>>`는 `null` 항목을 허용합니다.
+`Option<Vec<T>>`는 누락된 목록을, `Vec<Option<T>>`는 `null` 항목을 허용합니다.
 
 <a name="contains-and-distinct"></a>
 <!-- ### Contains and distinct -->
@@ -1506,7 +1506,7 @@ pub struct UpdatePreferences {
 ## Custom messages and labels
 
 <!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." Use `label` to give the field a friendlier name, and `messages(...)` to replace a rule's message: -->
-모든 내장 규칙에는 "email 필드는 필수입니다."와 같이 필드 이름이 삽입된 영어 메시지가 있습니다. `label`를 사용하여 필드에 더 친숙한 이름을 지정하고, `messages(...)`를 사용하여 규칙의 메시지를 바꾸세요:
+모든 내장 규칙에는 "The email field is required."와 같이 필드 이름이 삽입된 영어 메시지가 있습니다. `label`를 사용하여 필드에 더 친숙한 이름을 지정하고, `messages(...)`를 사용하여 규칙의 메시지를 바꾸세요:
 
 ```rust
 #[laravel::form]
@@ -1522,7 +1522,7 @@ pub struct StoreUser {
 ```
 
 <!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. Rules that name another field, such as `after("starts_on")`, use that field's label too. -->
-이제 이메일이 누락되면 "이메일 주소를 입력해 주세요."가 표시되고, 유효하지 않으면 "이메일 주소 필드는 유효한 이메일 주소여야 합니다."가 표시됩니다. 레이블은 메시지만 변경하며, `errors`에 있는 필드의 키는 변경하지 않습니다. `after("starts_on")`처럼 다른 필드를 지정하는 규칙도 해당 필드의 레이블을 사용합니다.
+이제 이메일이 누락되면 "Please enter your email address."가 표시되고, 유효하지 않으면 "The email address field must be a valid email address."가 표시됩니다. 레이블은 메시지만 변경하며, `errors`에 있는 필드의 키는 변경하지 않습니다. `after("starts_on")`처럼 다른 필드를 지정하는 규칙도 해당 필드의 레이블을 사용합니다.
 
 <!-- For a list, put the list's settings on the field and the items' settings inside `each(...)`: -->
 목록의 경우 목록 설정은 필드에 지정하고, 항목 설정은 `each(...)` 안에 지정하세요:
@@ -1709,7 +1709,7 @@ impl Validate for StorePost {
 ## Testing
 
 <!-- The application's [test client](testing.md) has assertions for validation errors. They read the errors from a JSON response or from the session after a redirect: -->
-애플리케이션의 [test client](testing.md)에는 유효성 검사 오류를 확인하는 어설션이 있습니다. 이 어설션은 JSON 응답이나 리디렉션 후의 세션에서 오류를 읽습니다:
+애플리케이션의 [test client](testing.md)는 유효성 검증 오류를 위한 어설션을 제공합니다. JSON 응답이나 리다이렉트 후 세션에서 오류를 읽습니다.
 
 ```rust
 use laravel::testing::prelude::*;

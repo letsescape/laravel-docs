@@ -601,15 +601,15 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 - **`queue`** pushes the rendered email onto your [queue](#queueing-mail), returning immediately while queue workers deliver it with automatic retries that survive crashes and deploys.
 - **`send`** delivers the email synchronously and waits for the provider's response, which is useful inside a console command or a background job that already handles retries:
 -->
-- **`queue`**는 렌더링한 메일을 [queue](#queueing-mail)에 넣고 즉시 반환합니다. 큐 워커가 배달을 맡고, 충돌이나 배포가 발생해도 자동으로 재시도합니다.
-- **`send`**는 동기식으로 배달하고 프로바이더의 응답을 기다립니다. 콘솔 명령어나 자체 재시도를 수행하는 백그라운드 잡에서 유용합니다.
+- **`queue`** 메서드는 렌더링한 메일을 [queue](#queueing-mail)에 넣고 즉시 반환합니다. 큐 워커가 배달을 맡고, 충돌이나 배포가 발생해도 자동으로 재시도합니다.
+- **`send`** 메서드는 동기식으로 배달하고 프로바이더의 응답을 기다립니다. 콘솔 명령어나 자체 재시도를 수행하는 백그라운드 잡에서 유용합니다.
 
 ```rust
 mail::to(&order.user).send(OrderShipped::new(order)?).await?;
 ```
 
 <!-- - **`send_background`** spawns an in-process task to deliver the email without waiting on the provider or requiring a queue worker, though it will not retry or survive a restart. -->
-- **`send_background`**는 같은 프로세스에 태스크를 만들어 배달합니다. 프로바이더의 응답을 기다리거나 큐 워커를 실행할 필요가 없지만 실패 시 재시도하지 않고 재시작하면 태스크가 사라집니다.
+- **`send_background`** 메서드는 같은 프로세스에 태스크를 만들어 배달합니다. 프로바이더의 응답을 기다리거나 큐 워커를 실행할 필요가 없지만 실패 시 재시도하지 않고 재시작하면 태스크가 사라집니다.
 
 <!-- If a mailable already defines its recipient using `#[mail(to)]`, you can skip `mail::to` altogether and pass the mailable straight to `mail::queue`, `mail::send`, or `mail::send_background`: -->
 mailable이 `#[mail(to)]`로 수신자를 지정했다면 `mail::to`를 생략하고 mailable을 `mail::queue`, `mail::send` 또는 `mail::send_background`에 직접 전달할 수 있습니다.
@@ -664,7 +664,7 @@ pub async fn resend_welcome(user: Authenticated<User>) -> laravel::Result<&'stat
 ### Queueing mail
 
 <!-- `queue` sends the email from a [queue worker](queues.md#running-the-worker), which retries it when the provider fails. Before you await it, you may delay the email and choose where its job goes. In the `ship` handler above: -->
-`queue`는 [queue worker](queues.md#running-the-worker)에서 메일을 보내고 프로바이더가 실패하면 다시 시도합니다. await하기 전에 발송을 지연시키거나 잡을 보낼 큐를 선택할 수 있습니다. 앞서 본 `ship` 핸들러에서는 다음과 같습니다.
+`queue`는 [queue worker](queues.md#running-the-worker)에서 이메일을 전송하며, 프로바이더 측에서 실패하면 재시도합니다. 이를 await하기 전에 이메일 전송을 지연하고 해당 작업이 어디로 전달될지 선택할 수 있습니다. 위의 `ship` 핸들러에서는 다음과 같이 작성합니다:
 
 ```rust
 use laravel::time::ToSpan;
@@ -681,7 +681,7 @@ mail::to(&order.user)
 Laravel은 큐에 넣을 때 메일을 렌더링하고 애플리케이션 키로 암호화하므로 비밀번호 재설정 링크와 기타 비밀 값이 큐에서도 보호됩니다. 모든 잡과 마찬가지로 현재 [database transaction](queues.md#database-transactions)의 커밋을 기다리며 롤백하면 메일을 폐기합니다.
 
 <!-- The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `send`: -->
-메일 내용은 큐에 넣을 때 확정되므로 지연 발송 메일은 그 시점의 주문 상태를 보여줍니다. 발송 시점의 데이터를 보여줘야 한다면 직접 만든 [job](queues.md)에서 데이터를 불러와 `send`를 호출하세요.
+이메일 내용은 큐에 넣을 때 확정되므로, 지연된 이메일에는 그 당시의 주문 상태가 표시됩니다. 이메일에 전송 시점의 데이터를 표시해야 한다면, 데이터를 불러와 `send`을 호출하는 자체 [job](queues.md)을 디스패치하세요:
 
 ```rust
 use laravel::mail;

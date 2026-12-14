@@ -1209,9 +1209,9 @@ pub struct StoreProduct {
 | `before(ends_on)` | 다른 필드의 날짜 또는 시간보다 이전인 경우 |
 | `before_or_equal(ends_on)` | 다른 필드의 날짜 또는 시간과 같거나 그 이전인 경우 |
 | `date_equals(starts_on)` | 다른 필드의 날짜 또는 시간과 같음 |
-| `after_today` | 오늘 이후의 날짜 |
-| `today_or_after` | 오늘 또는 이후 날짜 |
-| `before_today` | 오늘 이전의 날짜 |
+| `after_today` | 오늘보다 뒤인 날짜 |
+| `today_or_after` | 오늘 또는 그 이후 날짜 |
+| `before_today` | 오늘보다 앞선 날짜 |
 | `today_or_before` | 오늘 또는 그 이전 날짜 |
 
 <!-- An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`laravel::time::civil::Date`](time.md), and Laravel checks that the value is a real calendar date, as the `date` rule does. Your handler then receives a typed date: -->
@@ -1415,7 +1415,7 @@ Rust 정규식 문법은 전후방 탐색이나 역참조를 지원하지 않습
 빈 값은 `null`, 빈 텍스트 또는 빈 목록입니다. 다른 규칙과 달리 이 규칙들은 누락되거나 비어 있는 필드를 검사합니다. 이 중 하나가 실패하면 Laravel은 해당 필드의 후속 규칙을 건너뜁니다. 이렇게 동작하지 않는 유일한 규칙은 `prohibited`입니다. 사용자가 보내지 말았어야 하는 필드의 형식까지 잘못된 경우, 사용자에게 두 오류가 모두 표시됩니다. `required_if`처럼 다른 필드가 특정 값을 가질 때만 적용되는 규칙에 대해 자세히 알아보려면 [conditional rules](#conditional-rules)을 참고하세요.
 
 <!-- Use `accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-서비스 이용 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `accepted`를 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하세요. 이를 지정하지 않으면 선택하지 않은 체크박스는 "newsletter 필드는 필수입니다."라는 오류로 검증에 실패합니다:
+서비스 이용 약관 동의처럼 사용자가 반드시 선택해야 하는 체크박스에는 `accepted`를 사용하세요. 브라우저는 선택하지 않은 체크박스를 아예 제출하지 않으므로, 선택 사항인 체크박스의 `bool` 필드에 `#[serde(default)]`를 지정하세요. 이를 지정하지 않으면 선택하지 않은 체크박스는 "The newsletter field is required."라는 오류로 검증에 실패합니다:
 
 ```rust
 use laravel::hash::Password;
@@ -1679,7 +1679,7 @@ password: Password,
 ### Current password
 
 <!-- `current_password` checks that the field matches the logged-in user's password. Use it on forms that change a user's password or email address: -->
-`current_password`는 로그인한 사용자의 비밀번호와 일치하는지 확인합니다. 비밀번호나 이메일 주소를 바꾸는 폼에서 사용합니다.
+`current_password`는 필드가 로그인한 사용자의 비밀번호와 일치하는지 확인합니다. 사용자의 비밀번호나 이메일 주소를 변경하는 폼에 사용하세요:
 
 ```rust
 use laravel::hash::Password;
@@ -2011,7 +2011,7 @@ pub struct UpdateRoles {
 ## Custom messages and labels
 
 <!-- Every built-in rule has an English message with the field's name filled in, like "The email field is required." To show a different name in the messages ("email address" instead of "email", for example), set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
-모든 내장 규칙에는 "email 필드는 필수입니다."와 같이 필드 이름이 포함된 영어 메시지가 있습니다. 메시지에 다른 이름을 표시하려면(예를 들어 "email" 대신 "이메일 주소") 필드의 `label`을 설정하세요. 규칙의 메시지를 바꾸려면 규칙에 `.message(...)`을 직접 체이닝하세요:
+모든 내장 규칙에는 "The email field is required."와 같이 필드 이름이 포함된 영어 메시지가 있습니다. 메시지에 다른 이름을 표시하려면(예를 들어 "email" 대신 "email address") 필드의 `label`을 설정하세요. 규칙의 메시지를 바꾸려면 규칙에 `.message(...)`을 직접 체이닝하세요:
 
 ```rust
 #[laravel::input]
@@ -2029,7 +2029,7 @@ pub struct StoreUser {
 이제 이메일이 없으면 "Please enter your email address.", 잘못되면 "The email address field must be a valid email address."로 표시됩니다. 레이블은 메시지만 바꾸며 `errors`의 필드 키는 바꾸지 않습니다.
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
-규칙의 메시지에서 다른 필드를 언급할 때는 해당 필드의 레이블도 사용합니다. 예를 들어 `starts_on`의 레이블이 "도착일"이고 `ends_on`의 레이블이 "출발일"이면, `ends_on`의 `after(starts_on)` 규칙은 검증에 실패할 때 "출발일 필드는 도착일 이후의 날짜여야 합니다."라는 메시지를 표시합니다.
+규칙의 메시지에서 다른 필드를 언급할 때는 해당 필드의 레이블도 사용합니다. 예를 들어 `starts_on`의 레이블이 "arrival date"고 `ends_on`의 레이블이 "departure date"면, `ends_on`의 `after(starts_on)` 규칙은 검증에 실패할 때 "The departure date field must be a date after arrival date."라는 메시지를 표시합니다.
 
 <!-- For a list, put rules that check the whole list (like `distinct`) on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
 리스트의 경우, 리스트 전체를 검사하는 규칙(예: `distinct`)은 필드에 지정하세요. 개별 항목을 검사하는 규칙은 `each(...)` 안에 지정하세요. 두 종류의 규칙 모두 사용자 지정 메시지를 설정할 수 있으며, `each(...)`에 `.label(...)`을 체이닝하여 항목의 이름을 지정할 수 있습니다:
@@ -2097,7 +2097,7 @@ pub struct StoreTickets {
 ## Custom rules
 
 <!-- When the built-in rules don't cover a check, write your own. Implement `ValidationRule` and use the rule in `#[validate(...)]`. You don't register it anywhere: -->
-내장 규칙으로 검사할 수 없다면 `ValidationRule`을 구현해 `#[validate(...)]`에서 사용합니다. 별도로 등록할 필요는 없습니다.
+내장 규칙으로 검사할 수 없는 경우에는 직접 규칙을 작성하세요. `ValidationRule`을 구현하고 `#[validate(...)]`에서 해당 규칙을 사용하세요. 별도로 등록할 필요는 없습니다:
 
 ```rust
 use laravel::validation::{Field, RuleError, ValidationRule};
@@ -2196,7 +2196,7 @@ slug: String,
 ### Asynchronous checks
 
 <!-- Rules are async, so a rule may query the database or send an HTTP request, and return their errors with `?`. Say your application keeps a `BlockedDomain` model of email domains it doesn't accept for sign-ups. A `unique(BlockedDomain::domain)` rule would compare the whole address with the column, so this rule looks up only the part after the `@`: -->
-규칙은 비동기이므로 데이터베이스 조회나 HTTP 요청을 수행하고 `?`로 오류를 반환할 수 있습니다. 가입을 허용하지 않는 이메일 도메인을 `BlockedDomain` 모델로 보관한다면 `unique(BlockedDomain::domain)`은 주소 전체를 비교하므로 다음 규칙은 `@` 뒤만 조회합니다.
+규칙은 비동기이므로 데이터베이스를 쿼리하거나 HTTP 요청을 보내고, `?`를 사용해 해당 오류를 반환할 수 있습니다. 애플리케이션이 가입 시 허용하지 않는 이메일 도메인을 `BlockedDomain` 모델로 관리한다고 가정해 보겠습니다. `unique(BlockedDomain::domain)` 규칙은 전체 주소를 열과 비교하므로, 이 규칙은 `@` 뒤의 부분만 조회합니다:
 
 ```rust
 use laravel::validation::{Field, RuleError, ValidationRule};

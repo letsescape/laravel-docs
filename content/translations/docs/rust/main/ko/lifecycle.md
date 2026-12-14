@@ -42,7 +42,7 @@
 ### Creating the application
 
 <!-- You describe your application in `src/app.rs`, where the `configure` function calls `Application::configure()`. The builder collects your providers, routes, middleware, and other settings, but nothing runs yet. The `main` function in `src/main.rs` calls `run` on the builder: -->
-`src/app.rs`에서 애플리케이션을 정의하며, 여기서 `configure` 함수가 `Application::configure()`를 호출합니다. 빌더는 프로바이더, 라우트, 미들웨어 및 기타 설정을 수집하지만, 아직 아무것도 실행하지 않습니다. `src/main.rs`의 `main` 함수는 빌더에서 `run`를 호출합니다:
+애플리케이션은 `src/app.rs`에서 정의하며, 이 파일의 `configure` 함수가 `Application::configure()`를 호출합니다. 빌더는 프로바이더, 라우트, 미들웨어와 기타 설정을 모으지만 아직 실행하지는 않습니다. `src/main.rs`의 `main` 함수가 빌더의 `run`을 호출합니다.
 
 ```rust
 use std::process::ExitCode;
@@ -74,10 +74,10 @@ fn main() -> ExitCode {
 ### Booting
 
 <!-- Next, the application boots. Every provider's `boot` method runs, followed by the `booted` callbacks in `src/app.rs`. The application boots once, before it serves its first request or runs a command, and every request and command after that shares its [services](container.md#services-are-shared). If a boot hook returns an error, the application stops before it handles anything. -->
-다음으로 애플리케이션이 부팅됩니다. 모든 프로바이더의 `boot` 메서드가 실행된 후, `src/app.rs`의 `booted` 콜백이 실행됩니다. 애플리케이션은 첫 요청을 처리하거나 명령을 실행하기 전에 한 번 부팅되며, 이후의 모든 요청과 명령은 애플리케이션의 [services](container.md#services-are-shared)를 공유합니다. 부팅 훅이 오류를 반환하면 애플리케이션은 아무것도 처리하기 전에 중지됩니다.
+다음으로 애플리케이션이 부팅됩니다. 모든 프로바이더의 `boot` 메서드가 실행된 뒤 `src/app.rs`의 `booted` 콜백이 실행됩니다. 애플리케이션은 첫 요청을 처리하거나 명령어를 실행하기 전에 한 번 부팅되며, 이후의 모든 요청과 명령어는 [services](container.md#services-are-shared)를 공유합니다. 부트 훅이 오류를 반환하면 애플리케이션은 아무것도 처리하기 전에 중지됩니다.
 
 <!-- Booting doesn't build your services. Laravel builds each one the first time something asks for it, such as a handler's `Inject<T>` argument, and shares it from then on. -->
-부팅 시에는 서비스가 생성되지 않습니다. Laravel은 핸들러의 `Inject<T>` 인수처럼 무언가가 서비스를 처음 요청할 때 각 서비스를 생성하고, 그 이후로는 해당 서비스를 공유합니다.
+부팅 과정에서 서비스가 생성되지는 않습니다. Laravel은 핸들러의 `Inject<T>` 인수 등에서 서비스를 처음 요청할 때 각 서비스를 생성하고 이후부터 공유합니다.
 
 <!-- Once the application boots, `run` serves it, on `127.0.0.1:8000` by default. When you name a [console command](console.md), such as `cargo run -- route:list`, `run` runs that command instead, with the same configuration and services. -->
 애플리케이션이 부팅되면 `run`가 기본적으로 `127.0.0.1:8000`에서 애플리케이션을 제공합니다. `cargo run -- route:list` 같은 [console command](console.md)를 지정하면 `run`는 동일한 설정과 서비스를 사용해 해당 명령을 대신 실행합니다.
@@ -98,10 +98,10 @@ fn main() -> ExitCode {
 ### Global middleware and routing
 
 <!-- Next, the request passes through the global [middleware](middleware.md), which run on every request. They reject hosts your application doesn't serve, answer CORS requests, and trim the strings in form input. They run before routing, so [method spoofing](routing.md#form-method-spoofing) can turn an HTML form's `POST` into the `PUT` or `DELETE` your route expects. -->
-다음으로 요청은 모든 요청에서 실행되는 전역 [middleware](middleware.md)를 통과합니다. 이들은 애플리케이션이 서비스하지 않는 호스트를 거부하고, CORS 요청에 응답하며, 폼 입력 문자열의 앞뒤 공백을 제거합니다. 라우팅 전에 실행되므로 [method spoofing](routing.md#form-method-spoofing)을 통해 HTML 폼의 `POST`를 라우트가 기대하는 `PUT` 또는 `DELETE`로 바꿀 수 있습니다.
+다음으로 요청은 모든 요청에서 실행되는 전역 [middleware](middleware.md)를 통과합니다. 전역 미들웨어는 애플리케이션이 제공하지 않는 호스트를 거부하고, CORS 요청에 응답하며, 폼 입력 문자열의 앞뒤 공백을 제거합니다. 라우팅 전에 실행되므로 [method spoofing](routing.md#form-method-spoofing)을 통해 HTML 폼의 `POST`를 라우트에서 기대하는 `PUT`이나 `DELETE`로 바꿀 수 있습니다.
 
 <!-- Then the router finds the route that matches the request. If no route matches, Laravel serves the matching file from `public/`. If no file matches either, your fallback route handles the request, or the response is a `404`. -->
-그런 다음 라우터는 요청과 일치하는 라우트를 찾습니다. 일치하는 라우트가 없으면 Laravel은 `public/`에서 일치하는 파일을 제공합니다. 일치하는 파일도 없으면 폴백 라우트가 요청을 처리하거나, `404` 응답이 반환됩니다.
+그런 다음 라우터가 요청과 일치하는 라우트를 찾습니다. 일치하는 라우트가 없으면 Laravel이 `public/`에서 일치하는 파일을 제공합니다. 파일도 없으면 폴백 라우트가 요청을 처리하며, 폴백 라우트가 없으면 `404` 응답을 반환합니다.
 
 <a name="the-route"></a>
 <!-- ### The route -->

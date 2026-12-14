@@ -94,7 +94,7 @@ let preview = "Thanks for the detailed write-up on queues".limit(20);    // Than
 | `"Ünïcödé".ascii()` | `Unicode` |
 
 <!-- A slug keeps accented letters, so `"Café".slug()` is `café`. To drop the accents too, call `ascii` first. -->
-슬러그는 악센트가 있는 문자를 유지하므로 `"Café".slug()`는 `café`가 됩니다. 악센트도 제거하려면 먼저 `ascii`를 호출하세요.
+슬러그는 악센트가 있는 문자를 유지하므로 `"Café".slug()`의 결과는 `café`입니다. 악센트도 제거하려면 `ascii`를 먼저 호출합니다.
 
 <a name="plurals"></a>
 <!-- ### Plurals -->
@@ -127,7 +127,7 @@ let preview = "Thanks for the detailed write-up on queues".limit(20);    // Than
 ### Substrings
 
 <!-- These methods cut a string at a search string, a prefix, a suffix, or a number of characters: -->
-이 메서드들은 검색 문자열, 접두사, 접미사 또는 문자 수를 기준으로 문자열을 자릅니다:
+다음 메서드는 검색 문자열, 접두사, 접미사 또는 문자 수를 기준으로 문자열을 자릅니다.
 
 <!--
 | Method | Result |
@@ -181,10 +181,10 @@ let preview = "Thanks for the detailed write-up on queues".limit(20);    // Than
 | `"Tacos are great!".swap(&[("Tacos", "Burritos"), ("great", "fantastic")])` | `Burritos are fantastic!` |
 
 <!-- `start` and `finish` add the prefix or suffix only when the string doesn't already have it, so `"/this/string".start("/")` is still `/this/string`. `replace_start` and `replace_end` change the text only when the string starts or ends with the search. -->
-`start` 및 `finish`은 문자열에 해당 접두사나 접미사가 아직 없는 경우에만 이를 추가하므로, `"/this/string".start("/")`는 그대로 `/this/string`입니다. `replace_start` 및 `replace_end`는 문자열이 검색 문자열로 시작하거나 끝나는 경우에만 텍스트를 변경합니다.
+`start`와 `finish`는 문자열에 접두사나 접미사가 아직 없을 때만 추가하므로 `"/this/string".start("/")`는 그대로 `/this/string`입니다. `replace_start`와 `replace_end`는 문자열의 시작이나 끝이 검색 대상과 일치할 때만 텍스트를 바꿉니다.
 
 <!-- To replace every match, use the standard library's `replace`. To replace only the first, use `replacen(search, replace, 1)`. -->
-일치하는 모든 항목을 바꾸려면 표준 라이브러리의 `replace`을 사용하세요. 첫 번째 항목만 바꾸려면 `replacen(search, replace, 1)`을 사용하세요.
+일치하는 모든 부분을 바꾸려면 표준 라이브러리의 `replace`를 사용합니다. 첫 번째 일치 항목만 바꾸려면 `replacen(search, replace, 1)`을 사용합니다.
 
 <a name="shortening-and-wrapping"></a>
 <!-- ### Shortening and wrapping -->
@@ -245,7 +245,7 @@ let preview = "Thanks for the detailed write-up on queues".limit(20);    // Than
 | `"(555) 123-4567".digits()` | `5551234567` |
 
 <!-- `mask` takes a range of character positions, counted from the start. To show only the last four digits of a 16-digit card number, mask `..12`. When the string is already as wide as the width you pass, the padding methods return it unchanged. -->
-`mask`는 시작부터 세는 문자 위치의 범위를 받습니다. 16자리 카드 번호의 마지막 네 자리만 표시하려면 `..12`를 마스킹하세요. 문자열의 너비가 이미 전달한 너비와 같으면 패딩 메서드는 문자열을 변경하지 않고 반환합니다.
+`mask`는 시작점부터 센 문자 위치 범위를 받습니다. 16자리 카드 번호의 마지막 네 자리만 보이게 하려면 `..12`를 가립니다. 문자열 너비가 이미 전달한 너비에 도달했다면 패딩 메서드는 원래 문자열을 그대로 반환합니다.
 
 <a name="matching"></a>
 <!-- ### Matching -->
@@ -261,7 +261,7 @@ let preview = "Thanks for the detailed write-up on queues".limit(20);    // Than
 ```
 
 <!-- For a plain substring, prefix, or suffix, use the standard library's `contains`, `starts_with`, and `ends_with`. For more complex patterns, use the [`regex`](https://docs.rs/regex) crate. -->
-단순한 부분 문자열, 접두사 또는 접미사에는 표준 라이브러리의 `contains`, `starts_with`, `ends_with`를 사용하세요. 더 복잡한 패턴에는 [`regex`](https://docs.rs/regex) 크레이트를 사용하세요.
+단순한 부분 문자열, 접두사, 접미사를 확인하려면 표준 라이브러리의 `contains`, `starts_with`, `ends_with`를 사용합니다. 더 복잡한 패턴에는 [`regex`](https://docs.rs/regex) 크레이트를 사용합니다.
 
 <a name="random-strings-and-identifiers"></a>
 <!-- ## Random strings and identifiers -->

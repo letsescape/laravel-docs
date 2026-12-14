@@ -97,7 +97,7 @@ Slack 메시지를 보내기 전에 Slack 앱을 만드세요. 이 앱은 메시
 5. 앱이 메시지를 게시할 각 채널에서 `/invite @YourApp`를 입력하여 앱을 초대하세요.
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
-초대 없이 모든 공개 채널에 메시지를 게시하려면 `chat:write.public` 범위도 추가하세요. 비공개 채널에는 항상 초대가 필요합니다.
+초대 없이 공개 채널에 게시하려면 `chat:write.public` 스코프도 추가하세요. 비공개 채널에는 항상 초대가 필요합니다.
 
 <!-- When your messages have buttons or menus, you'll also set `SLACK_SIGNING_SECRET`, as [Receiving interactions](#receiving-interactions) describes. An application that posts only to its customers' workspaces stores a token for each workspace instead, and may leave `SLACK_BOT_TOKEN` unset. See [Posting to your users' workspaces](#posting-to-your-users-workspaces). -->
 메시지에 버튼이나 메뉴가 있으면 [Receiving interactions](#receiving-interactions)의 설명에 따라 `SLACK_SIGNING_SECRET`도 설정해야 합니다. 고객의 워크스페이스에만 메시지를 게시하는 애플리케이션은 대신 워크스페이스마다 토큰을 저장하며, `SLACK_BOT_TOKEN`을 설정하지 않아도 됩니다. [Posting to your users' workspaces](#posting-to-your-users-workspaces)을 참조하세요.
@@ -184,7 +184,7 @@ let text = slack::markdown!(
 ```
 
 <!-- Never pass text that users wrote to `Markdown::raw`. -->
-사용자가 작성한 텍스트를 `Markdown::raw`에 절대 전달하지 마세요.
+사용자가 작성한 텍스트는 절대로 `Markdown::raw`에 전달하지 마세요.
 
 <a name="blocks"></a>
 <!-- ### Blocks -->
@@ -272,7 +272,7 @@ Slack이 다른 이유로 메시지를 거부하면 `channel_not_found` 또는 `
 ## Buttons and menus
 
 <!-- Some messages ask for a response, such as a payment alert with a **Refund** button or an incident with a menu to set its priority. When someone clicks a button or picks from a menu, Slack sends a request to your application. Laravel checks that Slack signed the request, then runs the button's action, which may update the message or reply to the person who clicked. -->
-**환불** 버튼이 있는 결제 알림이나 우선순위를 설정하는 메뉴가 있는 인시던트처럼 응답을 요청하는 메시지도 있습니다. 누군가 버튼을 클릭하거나 메뉴에서 항목을 선택하면 Slack이 애플리케이션에 요청을 보냅니다. Laravel은 Slack이 요청에 서명했는지 확인한 다음 버튼의 액션을 실행합니다. 이 액션은 메시지를 업데이트하거나 클릭한 사람에게 답글을 보낼 수 있습니다.
+**Refund** 버튼이 있는 결제 알림이나 우선순위 설정 메뉴가 있는 사고 알림처럼 응답을 요청하는 메시지도 있습니다. 누군가 버튼을 누르거나 메뉴를 선택하면 Slack이 애플리케이션에 요청을 보냅니다. Laravel은 Slack의 서명을 확인한 뒤 버튼의 액션을 실행하며 액션은 메시지를 갱신하거나 누른 사람에게 답할 수 있습니다.
 
 <a name="receiving-interactions"></a>
 <!-- ### Receiving interactions -->
@@ -349,7 +349,7 @@ impl Refund {
 ```
 
 <!-- Put the action in a button, and Slack sends it back with each click: -->
-버튼에 액션을 넣으면 Slack이 클릭할 때마다 해당 액션을 다시 전송합니다:
+버튼에 액션을 넣으면 클릭할 때마다 Slack이 이를 돌려보냅니다.
 
 ```rust
 use laravel::slack::Button;
@@ -358,10 +358,10 @@ Button::action("Refund", Refund { invoice_id: 42 }).danger().confirm("Refund $1,
 ```
 
 <!-- `handle` takes `self`, and optionally an `&Interaction`, `Inject<T>` services, and `Section<T>` config sections. It returns `()` or `laravel::Result<()>`. -->
-`handle`는 `self`를 받으며, 선택적으로 `&Interaction`, `Inject<T>` 서비스, `Section<T>` 설정 섹션도 받습니다. 반환값은 `()` 또는 `laravel::Result<()>`입니다.
+`handle`은 `self`를 받고, 선택적으로 `&Interaction`, `Inject<T>` 서비스, `Section<T>` 설정 섹션도 받습니다. `()` 또는 `laravel::Result<()>`를 반환합니다.
 
 <!-- The message stores the action's fields, so keep them to IDs and load the rest in `handle`. Nobody can change the fields, because Slack signs each request, but anyone who can see the message can click the button. Always check in `handle` that the person who clicked may do what the action does, as `Refund` does above. -->
-메시지에는 액션의 필드가 저장되므로 필드에는 ID만 두고 나머지는 `handle`에서 불러오세요. Slack이 각 요청에 서명하므로 누구도 필드를 변경할 수 없지만, 메시지를 볼 수 있는 사람은 누구나 버튼을 클릭할 수 있습니다. 위의 `Refund`처럼, 클릭한 사람에게 액션이 수행하는 작업을 실행할 권한이 있는지 `handle`에서 항상 확인하세요.
+메시지는 액션의 필드를 저장하므로 ID만 넣고 나머지는 `handle`에서 불러오세요. Slack이 각 요청에 서명하므로 필드를 변경할 수는 없지만 메시지를 볼 수 있는 사람은 누구나 버튼을 누를 수 있습니다. 위의 `Refund`처럼 클릭한 사람이 액션을 수행할 권한이 있는지 `handle`에서 항상 검사하세요.
 
 <!-- The action runs as a [queued job](queues.md), so `#[slack::action(..)]` takes the same options as [`#[job]`](queues.md#job-options), such as `queue = "slack"` and `tries = 3`. Slack sends the action's name back with each click, and the name defaults to the type's path. Before you move or rename an action, give it its old path with `name = ".."`. Otherwise the buttons in messages you've already sent stop working. -->
 액션은 [queued job](queues.md)으로 실행되므로 `#[slack::action(..)]`는 `queue = "slack"` 및 `tries = 3` 등 [`#[job]`](queues.md#job-options)와 동일한 옵션을 받습니다. Slack은 클릭할 때마다 액션 이름을 다시 전송하며, 이름의 기본값은 타입의 경로입니다. 액션을 옮기거나 이름을 바꾸기 전에 `name = ".."`로 기존 경로를 지정하세요. 그렇지 않으면 이미 보낸 메시지의 버튼이 작동하지 않게 됩니다.

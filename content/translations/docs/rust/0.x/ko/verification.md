@@ -341,7 +341,7 @@ pub async fn resend(
 ```
 
 <!-- Unlike `send_link`, your own email goes out even to a user who has already verified their email, so check first, as this handler does. -->
-직접 만든 이메일은 `send_link`와 달리 이미 인증된 사용자에게도 전송되므로, 이 핸들러처럼 먼저 확인하세요.
+`send_link`와 달리 직접 만든 이메일은 이미 이메일을 인증한 사용자에게도 전송되므로, 이 핸들러처럼 먼저 확인하세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

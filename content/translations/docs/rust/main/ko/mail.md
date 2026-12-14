@@ -157,7 +157,7 @@ RESEND_KEY=re_123
 #### Templates and topics
 
 <!-- Resend can store an email's design as a hosted template, and lets recipients unsubscribe by topic. `with` adds an option that only the `resend` transport reads: -->
-Resend는 이메일 디자인을 호스팅된 템플릿으로 저장할 수 있으며, 수신자가 주제별로 구독을 취소할 수 있게 해 줍니다. `with`는 `resend` 전송 방식만 읽는 옵션을 추가합니다:
+Resend는 메일 디자인을 호스팅 템플릿으로 저장하고 수신자가 주제별로 구독을 해지하게 할 수 있습니다. `with`는 `resend` 전송기에서만 읽는 옵션을 추가합니다.
 
 ```rust
 use laravel::mail::{Message, resend};
@@ -174,14 +174,14 @@ Message::new()
 ```
 
 <!-- A Resend template supplies the body, so the first message has no `view`, `html`, or `text`. Other transports ignore Resend's options, so a template email fails on SES, which has no body to send. -->
-Resend 템플릿이 본문을 제공하므로 첫 번째 메시지에는 `view`, `html` 또는 `text`가 없습니다. 다른 전송 방식은 Resend의 옵션을 무시하므로, SES에서는 보낼 본문이 없어 템플릿 이메일 전송이 실패합니다.
+Resend 템플릿이 본문을 제공하므로 첫 메시지에는 `view`, `html`, `text`가 없습니다. 다른 전송기는 Resend 옵션을 무시합니다. 따라서 SES로 이 템플릿 메일을 보내면 전송할 본문이 없어 실패합니다.
 
 <a name="amazon-ses"></a>
 <!-- ### Amazon SES -->
 ### Amazon SES
 
 <!-- To send through Amazon SES, enable Laravel's `ses` feature in your `Cargo.toml`: -->
-Amazon SES를 통해 보내려면 `Cargo.toml`에서 Laravel의 `ses` 기능을 활성화하세요:
+Amazon SES로 보내려면 Laravel의 `ses` 기능을 `Cargo.toml`에서 활성화하세요.
 
 ```toml
 laravel-rust = { path = "../rust-framework", features = ["ses"] }
@@ -283,7 +283,7 @@ mailable은 등록할 필요도 없고 Serde derive도 필요하지 않습니다
 ### Building the message yourself
 
 <!-- For tags, headers, or a message that changes with its data, implement `Mailable` yourself. Its `build` method returns the `Message` to send: -->
-태그, 헤더 또는 데이터에 따라 달라지는 메시지가 필요하다면 `Mailable`를 직접 구현하세요. 이 트레이트의 `build` 메서드는 전송할 `Message`를 반환합니다:
+태그나 헤더가 필요하거나 데이터에 따라 메시지가 달라지면 `Mailable`을 직접 구현하세요. `build` 메서드는 전송할 `Message`를 반환합니다.
 
 ```rust
 use laravel::mail::{Mailable, Message};
@@ -378,7 +378,7 @@ mail::to("ops@example.com")
 메일 뷰는 현재 요청 없이 렌더링되므로 세션, 유효성 검사 오류 또는 `laravel::view::share`로 공유한 데이터를 받지 않습니다. `with_views`가 [shares with every view](views.md#sharing-data-with-all-views) 데이터는 여전히 적용됩니다.
 
 <!-- To show your logo in the header, set `MAIL_LOGO_URL` to a public URL. Use a PNG 64 pixels tall and at most 400 pixels wide, because Gmail and Outlook don't show SVG images. -->
-헤더에 로고를 표시하려면 `MAIL_LOGO_URL`를 공개 URL로 설정하세요. Gmail과 Outlook은 SVG 이미지를 표시하지 않으므로 높이가 64픽셀이고 너비가 최대 400픽셀인 PNG를 사용하세요.
+헤더에 로고를 표시하려면 `MAIL_LOGO_URL`에 공개 URL을 지정하세요. Gmail과 Outlook은 SVG 이미지를 표시하지 않으므로 높이 64픽셀, 너비 최대 400픽셀인 PNG를 사용하세요.
 
 <a name="mail-components"></a>
 <!-- ### Mail components -->
@@ -427,7 +427,7 @@ mail::to("ops@example.com")
 | `head` | `<head>`의 추가 태그 | 비어 있음 |
 
 <!-- Every mail view can read `app_name`, `app_url`, and `mail_logo`, from `APP_NAME`, `APP_URL`, and `MAIL_LOGO_URL`. -->
-모든 메일 뷰는 `APP_NAME`, `APP_URL`, `MAIL_LOGO_URL`에서 각각 `app_name`, `app_url`, `mail_logo`를 읽을 수 있습니다.
+모든 메일 뷰는 `APP_NAME`, `APP_URL`, `MAIL_LOGO_URL`에서 `app_name`, `app_url`, `mail_logo`를 읽을 수 있습니다.
 
 <a name="plain-text-versions"></a>
 <!-- ### Plain text versions -->
@@ -459,7 +459,7 @@ Track your order: https://acme.test/orders/42/track
 ### Customizing the layout
 
 <!-- To give every email the same footer, header, or extra CSS, write your own base view. Extend `laravel::mail.message` and override its blocks: -->
-모든 이메일에 동일한 푸터, 헤더 또는 추가 CSS를 적용하려면 기본 뷰를 직접 작성하세요. `laravel::mail.message`를 확장하고 해당 블록을 재정의하세요:
+모든 메일에 동일한 푸터, 헤더 또는 추가 CSS를 적용하려면 기본 뷰를 만드세요. `laravel::mail.message`를 확장하고 블록을 재정의합니다.
 
 ```html
 <!-- resources/views/mail/base.html -->
@@ -478,7 +478,7 @@ Track your order: https://acme.test/orders/42/track
 ```
 
 <!-- Then extend your base view instead of `laravel::mail.message`: -->
-그런 다음 `laravel::mail.message` 대신 직접 작성한 기본 뷰를 확장하세요:
+그런 다음 `laravel::mail.message` 대신 직접 만든 기본 뷰를 확장합니다.
 
 ```html
 <!-- resources/views/mail/order-shipped.html -->
@@ -493,14 +493,14 @@ Track your order: https://acme.test/orders/42/track
 ```
 
 <!-- The generated text body uses your blocks too. CSS in the `head` block may restyle headings, paragraphs, links, lists, and tables. It can't change the components' colors, because some mail clients ignore `<style>` blocks, so the components set their styles inline. To change those, [copy the components](#customizing-the-components). -->
-생성된 텍스트 본문에도 직접 작성한 블록이 사용됩니다. `head` 블록의 CSS로 제목, 단락, 링크, 목록, 표의 스타일을 변경할 수 있습니다. 컴포넌트의 색상은 변경할 수 없습니다. 일부 메일 클라이언트가 `<style>` 블록을 무시하기 때문에 컴포넌트는 스타일을 인라인으로 설정합니다. 이를 변경하려면 [copy the components](#customizing-the-components).
+자동 생성된 텍스트 본문도 이 블록을 사용합니다. `head` 블록의 CSS로 제목, 단락, 링크, 목록, 표의 스타일을 바꿀 수 있습니다. 일부 메일 클라이언트가 `<style>` 블록을 무시하므로 컴포넌트 색상은 인라인 스타일로 지정되며 여기서 변경할 수 없습니다. 색상을 바꾸려면 [copy the components](#customizing-the-components) 절차를 따르세요.
 
 <a name="customizing-the-components"></a>
 <!-- ### Customizing the components -->
 ### Customizing the components
 
 <!-- To change the components or the frame itself, copy the framework's view from its `resources/views/mail/` directory into `resources/views/vendor/laravel/mail/`, keep the file name, and edit your copy. Laravel uses your copy in place of its own: -->
-컴포넌트나 프레임 자체를 변경하려면 프레임워크의 `resources/views/mail/` 디렉터리에서 뷰를 `resources/views/vendor/laravel/mail/`로 복사하고, 파일 이름을 유지한 채 복사본을 수정하세요. Laravel은 자체 뷰 대신 이 복사본을 사용합니다:
+컴포넌트나 바깥 틀을 바꾸려면 프레임워크 뷰를 `resources/views/mail/`에서 `resources/views/vendor/laravel/mail/`로 같은 파일명으로 복사한 뒤 수정하세요. Laravel은 프레임워크의 원본 대신 이 복사본을 사용합니다.
 
 <!--
 | Framework view | Your copy |
@@ -516,7 +516,7 @@ Track your order: https://acme.test/orders/42/track
 | `laravel::mail.layout` | `resources/views/vendor/laravel/mail/layout.html` |
 
 <!-- A copy of `components.html` replaces every component, so keep the ones you don't change. In a component, `{% if mail_text %}` chooses the markup of the text render. -->
-`components.html`의 사본은 모든 컴포넌트를 대체하므로, 변경하지 않는 컴포넌트도 유지하세요. 컴포넌트에서 `{% if mail_text %}`은 텍스트 렌더링의 마크업을 선택합니다.
+`components.html`의 복사본은 모든 컴포넌트를 대체하므로 수정하지 않는 컴포넌트도 유지하세요. 컴포넌트 안에서 `{% if mail_text %}`는 텍스트 렌더링에 사용할 마크업을 선택합니다.
 
 <a name="previewing-mail"></a>
 <!-- ### Previewing mail -->
@@ -642,7 +642,7 @@ mail::to(&customer)
 ```
 
 <!-- Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. Like every job, the email waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it. -->
-Laravel은 이메일을 큐에 넣을 때 렌더링하고 애플리케이션 키로 암호화하므로, 비밀번호 재설정 링크와 기타 비밀 정보가 큐에서 안전하게 보호됩니다. 모든 작업과 마찬가지로 이메일은 현재 [database transaction](queues.md#database-transactions)이 커밋될 때까지 기다리며, 롤백되면 폐기됩니다.
+Laravel은 큐에 넣을 때 메일을 렌더링하고 애플리케이션 키로 암호화하므로 비밀번호 재설정 링크와 기타 비밀 값이 큐에서도 보호됩니다. 모든 잡과 마찬가지로 현재 [database transaction](queues.md#database-transactions)의 커밋을 기다리며 롤백하면 메일을 폐기합니다.
 
 <!-- The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `send`: -->
 이메일 내용은 큐에 넣을 때 확정되므로, 지연된 이메일에는 그 당시의 주문 상태가 표시됩니다. 이메일에 전송 시점의 데이터를 표시해야 한다면, 데이터를 불러와 `send`을 호출하는 자체 [job](queues.md)을 디스패치하세요:
@@ -759,7 +759,7 @@ pub async fn store(user: Authenticated<User>, request: Request) -> laravel::Resu
 ### Inline images
 
 <!-- To show an image inside the email, rather than as an attachment, `embed` it under a content ID. The HTML body, or a mail view, shows it with a `cid:` URL: -->
-이미지를 첨부 파일 대신 이메일 안에 표시하려면 콘텐츠 ID를 지정하여 `embed`하세요. HTML 본문이나 메일 뷰에서는 `cid:` URL로 이미지를 표시합니다:
+이미지를 첨부 목록 대신 메일 본문에 보이게 하려면 콘텐츠 ID를 지정해 `embed`하세요. HTML 본문이나 메일 뷰에서는 `cid:` URL로 표시합니다.
 
 ```rust
 use laravel::mail::{Attachment, Message};
@@ -775,7 +775,7 @@ Message::new()
 ## Tracing and logging
 
 <!-- Laravel [traces](tracing.md) each email in a `mail.render` span and a `mail.send` span. The spans carry the mailable's type, the mailer, and IDs, but not addresses, subjects, or bodies. A queued email's job continues the trace of the code that queued it. Each successful send also writes a `debug` line under the `laravel::mail` target, as [Framework log lines](logging.md#framework-log-lines) describes. -->
-Laravel은 각 이메일을 `mail.render` 스팬과 `mail.send` 스팬에서 [traces](tracing.md)합니다. 스팬에는 mailable의 타입, 메일러, ID가 포함되지만 주소, 제목, 본문은 포함되지 않습니다. 대기열에 추가된 이메일의 작업은 해당 이메일을 대기열에 추가한 코드의 트레이스를 이어갑니다. 전송이 성공할 때마다 [Framework log lines](logging.md#framework-log-lines)에 설명된 대로 `laravel::mail` 타깃 아래에 `debug` 로그 한 줄도 기록합니다.
+Laravel은 메일마다 [traces](tracing.md)를 기록하며 `mail.render` 스팬과 `mail.send` 스팬을 사용합니다. 스팬에는 mailable의 타입, 메일러, ID가 포함됩니다. 주소, 제목, 본문은 포함되지 않습니다. 큐에 있는 메일 잡은 큐에 넣은 코드의 트레이스를 이어갑니다. 발송에 성공할 때마다 `debug` 레벨의 로그가 `laravel::mail` 대상에 기록됩니다. 자세한 내용은 [Framework log lines](logging.md#framework-log-lines)를 참고하세요.
 
 <a name="writing-a-transport"></a>
 <!-- ## Writing a transport -->

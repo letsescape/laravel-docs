@@ -157,7 +157,7 @@ Laravel은 첫 번째 쿼리가 실행될 때 연결 풀을 지연 초기화하�
 각 연결은 기본적으로 PostgreSQL과 MySQL의 최대 정밀도에 맞춰 타임스탬프, 날짜·시간, 시간을 마이크로초 정밀도(초 소수점 이하 6자리)로 저장합니다. Laravel은 데이터베이스의 반올림에 맡기는 대신 전송 전에 연결의 정밀도로 잘라내며 [schema builder's](schema.md#column-types) 시간 컬럼도 기본적으로 같은 정밀도를 사용합니다. 따라서 `laravel::now()`에 기록한 행이 미래로 반올림되지 않아 `laravel::now()`까지의 레코드를 찾는 쿼리에 항상 포함됩니다.
 
 <!-- To store whole seconds instead, or any other precision from `0` to `6`, set `DB_TIME_PRECISION` in your `.env` file: -->
-초 단위または `0`부터 `6`까지의 다른 정밀도로 저장하려면 `.env`의 `DB_TIME_PRECISION`을 설정하세요.
+초 단위 또는 `0`부터 `6`까지의 다른 정밀도로 저장하려면 `.env`의 `DB_TIME_PRECISION`을 설정하세요.
 
 ```ini
 DB_TIME_PRECISION=0
@@ -222,7 +222,7 @@ fn database(env: &Env) -> Database {
 ## Running queries
 
 <!-- Once your connection is configured, you may run queries with the `db::query!` macro. Write your SQL as usual, and wrap any Rust variable in braces. The macro binds each one as a query parameter, so a variable can never inject SQL. This handler finds a user by the ID in the URL, and responds with a `404` when there's no such user: -->
-연결 설정 후에는 `db::query!` 매크로로 조회할 수 있습니다. 평소처럼 SQL을 쓰고 Rust 변수를 중괄호로 감싸세요. 각각 쿼리 파라미터로 바인딩하므로 변수로 SQL을 주입할 수 없습니다. 다음 핸들러는 URL의 ID로 사용자를 찾아 없으면 `404`로 응답합니다.
+연결을 구성한 후에는 `db::query!` 매크로로 쿼리를 실행할 수 있습니다. 평소처럼 SQL을 작성하고 Rust 변수를 중괄호로 감싸세요. 매크로가 각 변수를 쿼리 매개변수로 바인딩하므로 변수를 통해 SQL이 주입되는 일은 없습니다. 이 핸들러는 URL의 ID로 사용자를 찾고, 해당 사용자가 없으면 `404`로 응답합니다:
 
 ```rust
 use laravel::db;
@@ -353,7 +353,7 @@ let users = db::query!("SELECT * FROM users WHERE role IN ({...roles})")
 ```
 
 <!-- An empty list returns an error without running the query, so check for one first when the list comes from input. Place captures outside SQL quotes and comments, and write a literal brace as `{{` or `}}`. -->
-빈 목록은 실행 없이 오류를 반환하므로 입력에서 받은 목록은 먼저 검사하세요. 캡처는 SQL 따옴표와 주석 밖에 두고, 중괄호 자체는 `{{` 또는 `}}`로 쓰세요.
+빈 목록은 쿼리를 실행하지 않고 오류를 반환하므로, 목록이 입력에서 오는 경우 먼저 비어 있는지 확인하세요. 캡처는 SQL 따옴표와 주석 밖에 배치하고, 리터럴 중괄호는 `{{` 또는 `}}`로 작성하세요.
 
 <a name="bulk-row-expansion"></a>
 <!-- #### Inserting many rows -->
@@ -1175,7 +1175,7 @@ let order = db::query!("SELECT * FROM orders WHERE id = {id}")
 ```
 
 <!-- To send every read to the writer for the rest of the request, call `use_write_connection_when_reading(true)` on the connection. -->
-남은 요청의 모든 읽기를 쓰기 서버로 보내려면 연결에서 `use_write_connection_when_reading(true)`를 호출하세요.
+요청의 남은 처리 동안 모든 읽기를 쓰기 서버로 보내려면 연결에서 `use_write_connection_when_reading(true)`를 호출하세요.
 
 <a name="preventing-stale-database-reads"></a>
 <!-- ### Preventing stale reads across requests -->
@@ -1275,10 +1275,10 @@ let count: i64 = db::sqlx::query_scalar("SELECT count(*) FROM users")
 ```
 
 <!-- In a transaction that you begin on such a connection, run SQLx queries on `tx.native()` instead, so they join the transaction. -->
-이 연결에서 시작한 트랜잭션 안에서는 참여하도록 SQLx 쿼리를 `tx.native()`에서 실행하세요.
+이러한 연결에서 시작한 트랜잭션에서는 SQLx 쿼리가 트랜잭션에 참여하도록 `tx.native()`에서 실행하세요.
 
 <!-- Queries you run on a native connection skip Laravel's query listeners and sticky reads. After writing through one on a sticky connection, call `connection.set_record_modification_state(true)`. -->
-네이티브 연결 쿼리는 Laravel 리스너와 sticky 읽기를 건너뜁니다. sticky 연결에서 이를 통해 쓴 후에는 `connection.set_record_modification_state(true)`를 호출하세요.
+네이티브 연결에서 실행하는 쿼리는 Laravel의 쿼리 리스너와 스티키 읽기를 건너뜁니다. 스티키 연결에서 네이티브 연결을 통해 쓰기를 수행한 후에는 `connection.set_record_modification_state(true)`를 호출하세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

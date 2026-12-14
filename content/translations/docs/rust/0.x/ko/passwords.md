@@ -42,7 +42,7 @@ impl From<&User> for Address {
 응답이 메일 프로바이더를 기다리지 않도록 재설정 이메일은 [queued](mail.md#queueing-mail) 상태로 처리됩니다. 따라서 이메일을 전달하려면 [queue worker](queues.md#running-the-worker)가 실행 중이어야 합니다.
 
 <!-- Laravel keeps reset tokens in your default [cache](cache.md) store. When you run more than one server, use a store that every server shares, such as `database` or `redis`, not `memory`. -->
-Laravel은 기본 [cache](cache.md) 저장소에 재설정 토큰을 보관합니다. 서버를 여러 대 운영한다면 `memory` 대신 `database`나 `redis`처럼 모든 서버가 공유하는 저장소를 사용하세요.
+Laravel은 기본 [cache](cache.md) 저장소에 재설정 토큰을 보관합니다. 서버를 두 대 이상 실행할 때는 `memory`가 아닌 `database` 또는 `redis`처럼 모든 서버가 공유하는 저장소를 사용하세요.
 
 <!-- Reset links start with the request's host. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, so a forged `Host` header can't point a link at another site. If you serve other domains too, add them to your [trusted hosts](middleware.md#trusting-hosts). -->
 재설정 링크는 요청의 호스트로 시작합니다. 프로덕션 환경에서 Laravel은 `APP_URL`의 호스트와 그 하위 도메인에 대한 요청에만 응답하므로 위조된 `Host` 헤더로 다른 사이트를 가리키는 링크를 만들 수 없습니다. 다른 도메인도 제공한다면 [trusted hosts](middleware.md#trusting-hosts)에 추가하세요.

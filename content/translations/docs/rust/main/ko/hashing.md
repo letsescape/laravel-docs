@@ -25,7 +25,7 @@
 ## Introduction
 
 <!-- The `laravel::hash` module hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`laravel::hash` 모듈은 bcrypt로 사용자의 비밀번호를 해싱합니다. Bcrypt는 해싱에 걸리는 시간을 조정할 수 있고 하드웨어가 빨라질수록 그 시간을 늘릴 수 있으므로 비밀번호에 적합한 선택입니다. 비밀번호를 해싱할 때는 느린 것이 좋습니다. 각 추측에 걸리는 시간이 길수록 공격자가 탈취한 해시를 알아내는 데 필요한 시간도 길어집니다.
+`laravel::hash` 모듈은 bcrypt로 사용자 비밀번호를 해시합니다. Bcrypt는 해시 계산에 걸리는 시간을 조절하고 하드웨어 성능이 향상되면 그 시간을 늘릴 수 있어 비밀번호에 적합합니다. 비밀번호 해싱은 느릴수록 좋습니다. 한 번 추측하는 데 오래 걸릴수록 공격자가 탈취한 해시를 해독하는 데 필요한 시간도 늘어납니다.
 
 <!-- Most applications rarely call the module directly. [Authentication](authentication.md) checks passwords when users log in and hashes them when users change them, and [`create!` and `update!`](models.md#creating-models) hash a password that fills a `PasswordHash` column. You'll call `hash::make` when you need a hash outside a model write. -->
 대부분의 애플리케이션에서는 이 모듈을 직접 호출하는 경우가 드뭅니다. [Authentication](authentication.md)은 사용자가 로그인할 때 비밀번호를 확인하고 사용자가 비밀번호를 변경할 때 해싱하며, [`create!` and `update!`](models.md#creating-models)는 `PasswordHash` 열에 들어갈 비밀번호를 해싱합니다. 모델 쓰기 작업 외부에서 해시가 필요할 때는 `hash::make`를 호출합니다.
@@ -53,7 +53,7 @@ BCRYPT_ROUNDS=12
 ### Hashing passwords
 
 <!-- You may hash a password by calling `make`. It returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
-`make`를 호출하여 비밀번호를 해싱할 수 있습니다. 이 함수는 사용자 테이블에 저장할 [`PasswordHash`](#storing-hashes)를 반환합니다. 다음 회원 가입 핸들러는 폼의 비밀번호를 해싱하고 사용자를 생성합니다:
+`make`를 호출하여 비밀번호를 해시할 수 있습니다. 이 함수는 사용자 테이블에 저장할 [`PasswordHash`](#storing-hashes)를 반환합니다. 다음 가입 핸들러는 폼의 비밀번호를 해시하고 사용자를 생성합니다.
 
 ```rust
 use laravel::hash::{self, Password};
@@ -99,7 +99,7 @@ pub async fn sign_up(Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
 ### Storing hashes
 
 <!-- Store a hash in a `PasswordHash` field. [Database queries](database.md) bind and read it as text, and its debug output is `PasswordHash([redacted])`: -->
-해시를 `PasswordHash` 필드에 저장하세요. [Database queries](database.md)는 이를 텍스트로 바인딩하고 읽으며, 디버그 출력은 `PasswordHash([redacted])`입니다:
+해시는 `PasswordHash` 필드에 저장하세요. [Database queries](database.md)는 이를 텍스트로 바인딩하고 읽으며, 디버그 출력은 `PasswordHash([redacted])`입니다.
 
 ```rust
 use laravel::hash::PasswordHash;
@@ -116,7 +116,7 @@ pub struct User {
 ```
 
 <!-- `PasswordHash` doesn't implement `Serialize`, so a JSON response can't include the hash by accident. A struct that derives `Serialize` must mark the field `#[serde(skip)]`, or it doesn't compile. -->
-`PasswordHash`는 `Serialize`를 구현하지 않으므로 JSON 응답에 실수로 해시가 포함될 수 없습니다. `Serialize`를 파생하는 구조체는 해당 필드에 `#[serde(skip)]`를 지정해야 하며, 그렇지 않으면 컴파일되지 않습니다.
+`PasswordHash`는 `Serialize`를 구현하지 않으므로 JSON 응답에 해시가 실수로 포함될 수 없습니다. `Serialize`를 파생하는 구조체는 필드에 `#[serde(skip)]`을 지정해야 하며, 그렇지 않으면 컴파일되지 않습니다.
 
 <a name="verifying-that-a-password-matches-a-hash"></a>
 <!-- ### Verifying that a password matches a hash -->
@@ -134,7 +134,7 @@ if hash::check(&form.password, &user.password).await {
 ```
 
 <!-- To log a user in, use [`Auth::attempt`](authentication.md#attempting-a-login) instead. It checks the password for you, and takes as long to fail whether or not the account exists. -->
-사용자를 로그인시키려면 대신 [`Auth::attempt`](authentication.md#attempting-a-login)를 사용하세요. 비밀번호를 대신 확인해 주며, 계정이 존재하는지 여부와 관계없이 실패하는 데 걸리는 시간이 같습니다.
+사용자를 로그인시킬 때는 [`Auth::attempt`](authentication.md#attempting-a-login)를 사용하세요. 비밀번호를 대신 확인하며 계정 존재 여부와 관계없이 실패하는 데 같은 시간이 걸립니다.
 
 <a name="determining-if-a-password-needs-to-be-rehashed"></a>
 <!-- ### Determining if a password needs to be rehashed -->
@@ -157,4 +157,4 @@ if hash::check(&form.password, &user.password).await {
 ```
 
 <!-- `Auth::attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`Auth::attempt`가 이 작업을 대신 수행하므로, `BCRYPT_ROUNDS`를 높이면 각 사용자의 해시가 다음 로그인 시 업그레이드됩니다. 새 해시는 사용자를 해당 사용자의 [other devices](authentication.md#changing-a-password)에서도 로그아웃시키므로, 라운드 수를 높이면 각 사용자가 다른 기기에서 한 번씩 로그아웃됩니다.
+`Auth::attempt`가 이 작업을 대신하므로 `BCRYPT_ROUNDS`를 높이면 각 사용자가 다음에 로그인할 때 해시가 갱신됩니다. 새 해시는 사용자의 [other devices](authentication.md#changing-a-password)에서도 로그아웃시키므로, 라운드 수를 높이면 각 사용자는 다른 기기에서 한 번씩 로그아웃됩니다.

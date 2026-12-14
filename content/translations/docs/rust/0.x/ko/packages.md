@@ -95,9 +95,9 @@ impl ServiceProvider for InspireServiceProvider {
 2. **`register`** runs on every provider to bind services, routes, views, commands, and other hooks. Configuration is final at this stage, so you can inspect `app.config()` to decide what to register.
 3. **`boot`** runs once during application startup, before serving requests or running commands. Use it to resolve services and perform [startup checks](#checks-at-boot).
 -->
-1. **`config`**는 모든 프로바이더에서 기본 [configuration](#configuration)을 등록합니다. 이후 애플리케이션 설정을 실행하므로 앱 설정이 패키지 기본값을 재정의합니다.
-2. **`register`**는 모든 프로바이더에서 서비스, 라우트, 뷰, 명령어와 기타 훅을 바인딩합니다. 이 단계에서 설정은 확정되므로 `app.config()`를 확인하여 등록할 항목을 결정할 수 있습니다.
-3. **`boot`**는 요청 처리나 명령어 실행 전에 애플리케이션 시작 시 한 번 실행됩니다. 서비스 확인과 [startup checks](#checks-at-boot)에 사용합니다.
+1. **`config`** 메서드는 모든 프로바이더에서 기본 [configuration](#configuration)을 등록합니다. 이후 애플리케이션 설정을 실행하므로 앱 설정이 패키지 기본값을 재정의합니다.
+2. **`register`** 메서드는 모든 프로바이더에서 서비스, 라우트, 뷰, 명령어와 기타 훅을 바인딩합니다. 이 단계에서 설정은 확정되므로 `app.config()`를 확인하여 등록할 항목을 결정할 수 있습니다.
+3. **`boot`** 메서드는 요청 처리나 명령어 실행 전에 애플리케이션 시작 시 한 번 실행됩니다. 서비스 확인과 [startup checks](#checks-at-boot)에 사용합니다.
 
 <!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory. -->
 서비스는 처음 사용할 때 지연 생성되므로 `register`에서 직접 확인할 수 없습니다. 서비스가 다른 서비스에 의존하면 서비스 팩토리 안에서 의존성을 확인합니다.

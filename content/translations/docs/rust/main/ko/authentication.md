@@ -124,7 +124,7 @@ tx.schema()
 ### Registering the session guard
 
 <!-- The session guard keeps the logged-in user's ID in the session, and asks a provider for the user on each request. When your users are a model, the provider is `model::Users`, which finds them with the model's queries. Register the guard with it in `src/app.rs`: -->
-세션 가드는 로그인한 사용자의 ID를 세션에 저장하고, 요청마다 프로바이더에 사용자를 요청합니다. 사용자가 모델인 경우 프로바이더는 `model::Users`이며, 모델의 쿼리로 사용자를 찾습니다. `src/app.rs`에서 이 프로바이더로 가드를 등록하세요:
+세션 가드는 로그인한 사용자의 ID를 세션에 보관하고 요청마다 프로바이더에 사용자를 요청합니다. 사용자가 모델이면 모델의 쿼리로 사용자를 찾는 `model::Users`를 프로바이더로 사용합니다. `src/app.rs`에서 이 프로바이더로 가드를 등록하세요.
 
 ```rust
 use laravel::model;
@@ -194,7 +194,7 @@ pub async fn show_login() -> laravel::Result<inertia::Response> {
 ### Attempting a login
 
 <!-- In that handler, take `Auth<User>` as an argument and call `attempt` with the email and password from the form. It finds the user, checks the password, and logs them in: -->
-해당 핸들러에서 `Auth<User>`을 인수로 받고, 폼의 이메일과 비밀번호로 `attempt`을 호출하세요. 이 메서드는 사용자를 찾고 비밀번호를 확인한 다음 로그인시킵니다:
+해당 핸들러에서 `Auth<User>`를 인수로 받고 폼의 이메일과 비밀번호를 전달해 `attempt`를 호출하세요. 사용자를 찾고 비밀번호를 확인한 뒤 로그인시킵니다.
 
 ```rust
 use laravel::auth::Auth;
@@ -221,7 +221,7 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Resu
 ```
 
 <!-- When the email or password is wrong, `attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If `User` marks a field `#[auth(username)]`, the error goes on that field instead, so give the form field the same name. -->
-이메일이나 비밀번호가 틀리면 `attempt`은 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "이 자격 증명은 저희 기록과 일치하지 않습니다."라는 메시지를 표시하며 폼으로 돌아가고, JSON 클라이언트는 `422`을 받습니다. `User`가 필드에 `#[auth(username)]`를 표시하면 오류가 대신 해당 필드에 표시되므로, 폼 필드에도 같은 이름을 지정하세요.
+이메일이나 비밀번호가 틀리면 `attempt`은 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "These credentials do not match our records."라는 메시지를 표시하며 폼으로 돌아가고, JSON 클라이언트는 `422`을 받습니다. `User`가 필드에 `#[auth(username)]`를 표시하면 오류가 대신 해당 필드에 표시되므로, 폼 필드에도 같은 이름을 지정하세요.
 
 <!-- On success, `attempt` gives the session a new ID, stores the user in it, and returns the user. `Redirect::intended` sends the user to the page they tried to visit before [`Authenticate`](#redirecting-guests) sent them to log in, or else to the route you give it. -->
 성공하면 `attempt`은 세션에 새 ID를 부여하고, 세션에 사용자를 저장한 다음 사용자를 반환합니다. `Redirect::intended`은 [`Authenticate`](#redirecting-guests)가 사용자를 로그인하도록 보내기 전에 방문하려던 페이지로 사용자를 보내거나, 그런 페이지가 없으면 지정한 라우트로 보냅니다.
@@ -426,7 +426,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
 ```
 
 <!-- After a logout, the browser's back button can still show pages the user saw while logged in. With [Inertia](inertia.md#history-encryption), turn on history encryption in your Inertia middleware, and call `clear_history` when the user logs out, as above. The back button then can't restore those pages: -->
-로그아웃 후에도 브라우저의 뒤로 가기 버튼을 누르면 로그인 중에 보았던 페이지가 표시될 수 있습니다. [Inertia](inertia.md#history-encryption)를 사용하는 경우 Inertia 미들웨어에서 방문 기록 암호화를 켜고, 위와 같이 사용자가 로그아웃할 때 `clear_history`를 호출하세요. 그러면 뒤로 가기 버튼으로 해당 페이지를 복원할 수 없습니다:
+로그아웃 후에도 브라우저 뒤로 가기 버튼으로 로그인 중 보았던 페이지가 나타날 수 있습니다. [Inertia](inertia.md#history-encryption)에서는 Inertia 미들웨어에서 기록 암호화를 켜고 위 예시처럼 로그아웃 때 `clear_history`를 호출하세요. 그러면 뒤로 가기 버튼으로 해당 페이지를 복원할 수 없습니다.
 
 ```rust
 impl inertia::Middleware for HandleInertiaRequests {
@@ -477,7 +477,7 @@ pub async fn logout_other_devices(auth: Auth<User>, Valid(form): Valid<LogoutOth
 ## Changing a password
 
 <!-- To change the logged-in user's password, call `update_password`. It hashes the password, stores the hash, and keeps the current device logged in. Ask for the current password too, so someone who finds the user's laptop unlocked can't take over the account: -->
-로그인한 사용자의 비밀번호를 변경하려면 `update_password`를 호출하세요. 이 메서드는 비밀번호를 해싱하고 해시를 저장하며 현재 기기의 로그인 상태를 유지합니다. 잠금이 해제된 사용자의 노트북을 발견한 사람이 계정을 탈취할 수 없도록 현재 비밀번호도 요청하세요:
+로그인 중인 사용자의 비밀번호를 변경하려면 `update_password`를 호출하세요. 비밀번호를 해시해 저장하고 현재 기기의 로그인을 유지합니다. 잠금이 해제된 노트북을 발견한 사람이 계정을 탈취할 수 없도록 현재 비밀번호도 요청하세요.
 
 ```rust
 use laravel::auth::Auth;
@@ -643,7 +643,7 @@ pub async fn me(Authenticated(user): Authenticated<User>) -> Json<User> {
 ## Testing
 
 <!-- To send a test request as a logged-in user, use `acting_as`: -->
-로그인한 사용자로 테스트 요청을 보내려면 `acting_as`을 사용하세요:
+로그인한 사용자로 테스트 요청을 보내려면 `acting_as`를 사용하세요.
 
 ```rust
 use laravel::model::create;

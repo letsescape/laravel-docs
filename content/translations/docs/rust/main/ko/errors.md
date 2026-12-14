@@ -67,7 +67,7 @@
 ## Debug mode
 
 <!-- The `APP_DEBUG` environment variable decides how much detail a failure shows. With `APP_DEBUG=true`, a failure renders a detailed page with the error, where it happened, the errors that caused it, and the request, and JSON responses gain the error's type, file, and line. Without debug mode, a failure's message shows as "Server Error", so a message written for your logs never reaches your users. Only a failure you raise for your users with `abort_with`, such as `laravel::abort_with(503, "We're upgrading. Back in a minute.")`, shows its message, and only as JSON. -->
-`APP_DEBUG` 환경 변수는 실패 시 표시할 정보의 상세 수준을 결정합니다. `APP_DEBUG=true`이면 실패 시 오류, 발생 위치, 원인이 된 오류, 요청이 포함된 상세 페이지를 렌더링하며, JSON 응답에는 오류의 타입, 파일, 줄 정보가 추가됩니다. 디버그 모드를 사용하지 않으면 실패 메시지가 "서버 오류"로 표시되므로 로그용으로 작성한 메시지가 사용자에게 전달되지 않습니다. `laravel::abort_with(503, "We're upgrading. Back in a minute.")`처럼 `abort_with`를 사용하여 사용자를 위해 발생시킨 실패만 메시지를 표시하며, 이 경우에도 JSON으로만 표시합니다.
+`APP_DEBUG` 환경 변수는 실패 시 표시할 정보의 상세 수준을 결정합니다. `APP_DEBUG=true`이면 실패 시 오류, 발생 위치, 원인이 된 오류, 요청이 포함된 상세 페이지를 렌더링하며, JSON 응답에는 오류의 타입, 파일, 줄 정보가 추가됩니다. 디버그 모드를 사용하지 않으면 실패 메시지가 "Server Error"로 표시되므로 로그용으로 작성한 메시지가 사용자에게 전달되지 않습니다. `laravel::abort_with(503, "We're upgrading. Back in a minute.")`처럼 `abort_with`를 사용하여 사용자를 위해 발생시킨 실패만 메시지를 표시하며, 이 경우에도 JSON으로만 표시합니다.
 
 <!-- New applications set `APP_DEBUG` to `true` in their `.env` file for local development: -->
 새 애플리케이션은 로컬 개발을 위해 `.env` 파일에서 `APP_DEBUG`를 `true`로 설정합니다:
@@ -187,7 +187,7 @@ return Err(laravel::Error::new(409, BookingConflict));
 ### Adding context
 
 <!-- An error such as "No such file or directory" doesn't say what your application was doing. To record what it was doing, call `context` on the `laravel::Error`: -->
-"그런 파일이나 디렉터리가 없습니다"와 같은 오류는 애플리케이션이 무엇을 하고 있었는지 알려 주지 않습니다. 무엇을 하고 있었는지 기록하려면 `laravel::Error`에서 `context`를 호출하세요:
+"No such file or directory"와 같은 오류는 애플리케이션이 무엇을 하고 있었는지 알려 주지 않습니다. 무엇을 하고 있었는지 기록하려면 `laravel::Error`에서 `context`를 호출하세요:
 
 ```rust
 let post = Post::find_or_fail(id)
@@ -199,7 +199,7 @@ let post = Post::find_or_fail(id)
 컨텍스트는 오류 메시지가 되고, 이전 메시지는 그 원인이 되므로 로그에는 ``the post `42` can't be loaded: no such table: posts``가 표시됩니다. 오류의 타입과 상태는 유지되므로 컨텍스트가 있는 `404`도 여전히 `404`입니다. anyhow의 `Context` 트레이트로 추가한 컨텍스트도 같은 방식으로 작동합니다.
 
 <!-- Context is for you, not your users. Laravel logs and reports it, and the [debug page](#debug-mode) shows it, but responses leave it out, so it may name IDs and tenants. A `404` with context still tells the user "Not Found". To write a message for users, see [Error pages](#error-pages). -->
-컨텍스트는 사용자가 아닌 개발자를 위한 것입니다. Laravel은 컨텍스트를 로그에 기록하고 보고하며, [debug page](#debug-mode)에도 표시하지만 응답에서는 제외하므로 ID와 테넌트를 명시해도 됩니다. 컨텍스트가 있는 `404`도 사용자에게는 여전히 "찾을 수 없음"이라고 알려줍니다. 사용자에게 보여줄 메시지를 작성하려면 [Error pages](#error-pages)를 참조하세요.
+컨텍스트는 사용자가 아닌 개발자를 위한 것입니다. Laravel은 컨텍스트를 로그에 기록하고 보고하며, [debug page](#debug-mode)에도 표시하지만 응답에서는 제외하므로 ID와 테넌트를 명시해도 됩니다. 컨텍스트가 있는 `404`도 사용자에게는 여전히 "Not Found"라고 알려줍니다. 사용자에게 보여줄 메시지를 작성하려면 [Error pages](#error-pages)를 참조하세요.
 
 <a name="http-errors"></a>
 <!-- ## HTTP errors -->
@@ -374,10 +374,10 @@ laravel::abort!(404, "That post doesn't exist.");
 ```
 
 <!-- A `BookingConflict` [with a `409` status](#errors-with-their-own-status) gives the JSON message "This time slot is already booked", even with context added. A missing row gives the message of `ModelNotFound`, which names the model and the key. A failure gives "Server Error" unless debug mode is on or you raised it with `abort_with`. -->
-[with a `409` status](#errors-with-their-own-status) `BookingConflict`은 컨텍스트가 추가되어도 "이 시간대는 이미 예약되어 있습니다"라는 JSON 메시지를 반환합니다. 행이 없으면 모델과 키를 명시하는 `ModelNotFound`의 메시지를 반환합니다. 실패 시에는 디버그 모드가 켜져 있거나 `abort_with`으로 실패를 발생시킨 경우가 아니면 "서버 오류"를 반환합니다.
+[with a `409` status](#errors-with-their-own-status) `BookingConflict`은 컨텍스트가 추가되어도 "This time slot is already booked"라는 JSON 메시지를 반환합니다. 행이 없으면 모델과 키를 명시하는 `ModelNotFound`의 메시지를 반환합니다. 실패 시에는 디버그 모드가 켜져 있거나 `abort_with`으로 실패를 발생시킨 경우가 아니면 "Server Error"를 반환합니다.
 
 <!-- An error page shows the status and its reason, such as "404 Not Found" or "419 Page Expired", whether debug mode is on or off. A `403` page shows the error's message instead, so a [policy's denial](authorization.md#denying-with-a-message) can tell the user why. With debug mode on, a failure renders the debug page instead. -->
-오류 페이지는 디버그 모드가 켜져 있는지와 관계없이 "404 찾을 수 없음" 또는 "419 페이지 만료"와 같이 상태와 그 사유를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)를 통해 사용자에게 이유를 알려줄 수 있습니다. 디버그 모드가 켜져 있으면 실패 시 대신 디버그 페이지를 렌더링합니다.
+오류 페이지는 디버그 모드가 켜져 있는지와 관계없이 "404 Not Found" 또는 "419 Page Expired"와 같이 상태와 그 사유를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)를 통해 사용자에게 이유를 알려줄 수 있습니다. 디버그 모드가 켜져 있으면 실패 시 대신 디버그 페이지를 렌더링합니다.
 
 <!-- To give your error pages your application's look, add a [view](views.md) named for a status, such as `resources/views/errors/404.html`. You may also add a view for a whole class of statuses, `errors/4xx.html` or `errors/5xx.html`, which renders when no view matches the exact status. The view receives the `status` and the `message` that the built-in page shows: -->
 오류 페이지에 애플리케이션의 디자인을 적용하려면 `resources/views/errors/404.html`과 같이 상태에 따라 이름을 지정한 [view](views.md)를 추가하세요. 상태 범주 전체를 위한 뷰인 `errors/4xx.html` 또는 `errors/5xx.html`을 추가할 수도 있으며, 정확히 일치하는 상태의 뷰가 없을 때 이 뷰가 렌더링됩니다. 뷰는 기본 제공 페이지에 표시되는 `status`와 `message`를 전달받습니다:

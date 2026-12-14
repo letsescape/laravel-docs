@@ -180,7 +180,7 @@ let rating: Option<f64> = db::table("reviews").avg("stars").await?;
 ### Chunking and streaming
 
 <!-- When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows, ordered by an integer key. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads: -->
-수천 개의 행을 처리할 때 모든 행을 한 번에 메모리에 올리고 싶지는 않을 것입니다. `chunk_by_id`는 정수 키 순으로 정렬된 행 페이지의 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음에서 시작하므로 반복문에서 읽은 행을 갱신하거나 삭제할 수 있습니다.
+수천 개의 행을 처리해야 할 때는 모든 행을 한꺼번에 메모리에 올리고 싶지 않을 것입니다. `chunk_by_id`는 정수 키 순서로 정렬된 행 페이지의 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음부터 시작하므로, 루프에서 읽은 행을 수정하거나 삭제할 수 있습니다:
 
 ```rust
 use laravel::db::{self, col, values};
@@ -212,7 +212,7 @@ while let Some(user) = newest_first.try_next().await? {
 ```
 
 <!-- `chunk(size)` pages with a limit and an offset instead, so the query needs an `order_by`. Use it only when the loop doesn't change which rows match. `cursor` streams every row of one query and holds its connection until the stream ends. -->
-`chunk(size)`는 limit와 offset으로 페이지를 나누므로 쿼리에 `order_by`가 필요합니다. 반복문에서 조건에 일치하는 행을 변경하지 않을 때만 사용하세요. `cursor`는 단일 쿼리의 모든 행을 스트리밍하며 스트림이 끝날 때까지 연결을 점유합니다.
+`chunk(size)`는 대신 제한과 오프셋을 사용해 페이지를 나누므로, 쿼리에 `order_by`가 필요합니다. 루프에서 조건에 일치하는 행이 바뀌지 않을 때만 사용하세요. `cursor`는 쿼리 하나의 모든 행을 스트리밍하며, 스트림이 끝날 때까지 연결을 유지합니다.
 
 <a name="select-statements"></a>
 <!-- ## Select statements -->
@@ -667,7 +667,7 @@ db::table("users").order_by(col("created_at").desc()).order_by("name");
 ```
 
 <!-- `latest` and `oldest` sort by a date column, newest or oldest first, which covers most feeds and activity logs: -->
-`latest`와 `oldest`는 날짜 컬럼을 최신순 또는 오래된 순으로 정렬하며 대부분의 피드와 활동 로그에 사용할 수 있습니다.
+`latest`와 `oldest`는 날짜 열을 기준으로 최신순 또는 오래된순으로 정렬하며, 대부분의 피드와 활동 로그에 사용할 수 있습니다:
 
 ```rust
 db::table("logins").latest("created_at").limit(10);

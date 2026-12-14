@@ -233,7 +233,7 @@ route.get("/files/{*path}", files::show);
 ### Optional parameters
 
 <!-- Add `?` to a parameter's name to make its segment optional. Optional parameters must come at the end of the URI: -->
-매개변수 이름에 `?`를 붙이면 해당 세그먼트를 생략할 수 있습니다. 선택적 매개변수는 URI 끝에 와야 합니다.
+파라미터 이름에 `?`를 붙이면 해당 세그먼트를 생략할 수 있습니다. 선택적 파라미터는 URI 끝에 와야 합니다.
 
 ```rust
 route.get("/archive/{year?}/{month?}", archive::show);
@@ -386,7 +386,7 @@ route.get("/profile", profile::show).middleware(Authenticate);
 ### Domain routing
 
 <!-- Use `domain` to restrict a group to a host. A domain may capture a part of the host as a parameter, such as each customer's account in a multi-tenant application: -->
-`domain`을 사용하면 그룹을 특정 호스트로 제한할 수 있습니다. 멀티테넌트 애플리케이션의 고객별 계정처럼 호스트의 일부를 도메인 매개변수로 받을 수 있습니다.
+`domain`을 사용하면 그룹을 특정 호스트로 제한할 수 있습니다. 멀티테넌트 애플리케이션의 고객별 계정처럼 호스트의 일부를 도메인 파라미터로 받을 수 있습니다.
 
 ```rust
 route.domain("admin.example.com").group(|route| {
@@ -641,15 +641,15 @@ fn cors() -> Cors {
 ```
 
 <!-- | Field | What it allows | Default | | --- | --- | --- | | `paths` | The paths that answer cross-origin requests, where `*` is a wildcard | `api/*` | | `origins` | The origins that may call your application, where `*` is a wildcard: `https://*.example.com` | any | | `origin_patterns` | Regular expressions for other origins: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | none | | `methods` | The methods they may use | any | | `headers` | The request headers they may send | any | | `exposed_headers` | The response headers their JavaScript may read | none | | `max_age` | How long browsers may cache a preflight's answer | none | | `credentials` | Whether requests may carry cookies | `false` | -->
-| 필드 | 허용 범위 | 기본값 |
+| 필드 | 허용하는 항목 | 기본값 |
 | --- | --- | --- |
-| `paths` | 교차 출처 요청에 응답할 경로. `*`는 와일드카드 | `api/*` |
-| `origins` | 애플리케이션을 호출할 수 있는 출처. `*`는 와일드카드이며, 예를 들면 `https://*.example.com` | 모두 |
-| `origin_patterns` | 다른 출처를 지정하는 정규 표현식. 예를 들면 `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | 없음 |
+| `paths` | 교차 출처 요청에 응답하는 경로. 여기서 `*`는 와일드카드입니다 | `api/*` |
+| `origins` | 애플리케이션을 호출할 수 있는 출처. 여기서 `*`는 와일드카드입니다: `https://*.example.com` | 모두 |
+| `origin_patterns` | 다른 출처에 대한 정규 표현식: `OriginPattern::new(r"https://pr-\d+\.preview\.dev")` | 없음 |
 | `methods` | 사용할 수 있는 메서드 | 모두 |
-| `headers` | 보낼 수 있는 요청 헤더 | 모두 |
-| `exposed_headers` | JavaScript에서 읽을 수 있는 응답 헤더 | 없음 |
-| `max_age` | 브라우저가 사전 요청(preflight) 응답을 캐시할 수 있는 기간 | 없음 |
+| `headers` | 전송할 수 있는 요청 헤더 | 모두 허용 |
+| `exposed_headers` | 해당 JavaScript가 읽을 수 있는 응답 헤더 | 없음 |
+| `max_age` | 브라우저가 프리플라이트 응답을 캐시할 수 있는 기간 | 없음 |
 | `credentials` | 요청에 쿠키를 포함할 수 있는지 여부 | `false` |
 
 <a name="the-health-route"></a>

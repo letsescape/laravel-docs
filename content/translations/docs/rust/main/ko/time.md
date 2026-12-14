@@ -79,7 +79,7 @@ now.weekday();       // Monday
 ### Timezones
 
 <!-- Laravel has no application-wide timezone setting. Its clock, time travel in tests, and [scheduled tasks](scheduling.md#timezones) all use UTC. Keep your dates in UTC while you calculate and store them, and convert them with `in_tz` when you show a user their local time: -->
-Laravel에는 애플리케이션 전체에 적용되는 시간대 설정이 없습니다. 시계, 테스트의 시간 이동 기능, [scheduled tasks](scheduling.md#timezones)은 모두 UTC를 사용합니다. 날짜를 계산하고 저장할 때는 UTC로 유지하고, 사용자에게 현지 시간을 표시할 때 `in_tz`으로 변환하세요:
+Laravel에는 애플리케이션 전체의 시간대 설정이 없습니다. 시계, 테스트의 시간 이동, [scheduled tasks](scheduling.md#timezones)는 모두 UTC를 사용합니다. 계산하고 저장할 때는 날짜를 UTC로 유지하고, 사용자에게 현지 시각을 보여줄 때 `in_tz`로 변환하세요.
 
 ```rust
 let chicago = laravel::now().in_tz("America/Chicago")?;
@@ -93,7 +93,7 @@ Jiff에는 IANA 시간대 데이터베이스가 포함되어 있으므로, 해�
 ## Formatting dates
 
 <!-- To show a date, call `format` with `strftime`'s `%` directives: -->
-날짜를 표시하려면 `strftime`의 `%` 지시자를 사용하여 `format`을 호출하세요:
+날짜를 표시하려면 `strftime`의 `%` 지시자를 지정하여 `format`을 호출하세요.
 
 ```rust
 use laravel::time::Dates;
@@ -107,7 +107,7 @@ now.format("%Y-%m-%d");          // 2026-10-05
 ```
 
 <!-- Jiff's documentation lists [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/). `format` panics on an invalid format, so cover the formats you write with a test. A `Timestamp` formats in UTC, so convert it with `in_tz` first to show a user's local time. -->
-Jiff 문서에는 [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/)이 나열되어 있습니다. `format`은 형식이 유효하지 않으면 패닉을 일으키므로, 작성한 형식을 테스트로 검증하세요. `Timestamp`은 UTC로 형식을 지정하므로, 사용자의 현지 시간을 표시하려면 먼저 `in_tz`으로 변환하세요.
+Jiff 문서에 [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/)가 정리되어 있습니다. 잘못된 형식을 지정하면 `format`이 패닉을 일으키므로 사용하는 형식을 테스트하세요. `Timestamp`는 UTC로 형식화되므로 사용자 현지 시각을 표시하려면 먼저 `in_tz`로 변환하세요.
 
 <a name="dates-in-views"></a>
 <!-- ### Dates in views -->
@@ -191,7 +191,7 @@ user.created_at.in_tz("America/Chicago")?.is_today();
 ### The time between dates
 
 <!-- To show how many days a trial has left, count the whole days until it ends with `diff_in_days`. `diff_in_hours`, `diff_in_minutes`, and `diff_in_seconds` count the other units. The result is negative when the other date is earlier: -->
-체험 기간이 며칠 남았는지 표시하려면 `diff_in_days`으로 종료 시점까지 남은 온전한 일수를 계산하세요. `diff_in_hours`, `diff_in_minutes`, `diff_in_seconds`은 다른 단위로 계산합니다. 상대 날짜가 더 이르면 결과는 음수입니다:
+체험 기간의 남은 일수를 표시하려면 `diff_in_days`로 종료까지 남은 온전한 일수를 계산하세요. 다른 단위는 `diff_in_hours`, `diff_in_minutes`, `diff_in_seconds`로 계산합니다. 비교 대상 날짜가 이전이면 결과가 음수입니다.
 
 ```rust
 let trial_ends_at = user.created_at.plus(30.days());
@@ -297,7 +297,7 @@ Jiff의 타입은 Serde를 지원합니다. `Timestamp`는 `"2026-10-05T19:30:00
 ## Testing
 
 <!-- To test code that depends on the time, such as the trial in [Comparing dates](#comparing-dates), move the application's clock forward with `travel` instead of waiting: -->
-[Comparing dates](#comparing-dates)의 체험 기간처럼 시간에 의존하는 코드를 테스트하려면 기다리는 대신 `travel`로 애플리케이션의 시계를 앞으로 이동하세요:
+[Comparing dates](#comparing-dates)의 체험 기간처럼 시간에 의존하는 코드를 테스트하려면 기다리는 대신 `travel`로 애플리케이션 시계를 앞으로 이동하세요.
 
 ```rust
 use app::models::User;

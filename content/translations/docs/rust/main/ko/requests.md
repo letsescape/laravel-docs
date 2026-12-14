@@ -368,7 +368,7 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 `parse`는 폼 텍스트를 필드가 요구하는 타입으로 읽으므로 `age=42`는 `u32`가 되고, 선택된 체크박스의 `on`는 `true`가 됩니다. `address[city]` 또는 `items[0][sku]`와 같은 중첩 필드는 중첩 구조체와 목록으로 역직렬화됩니다.
 
 <!-- If the input doesn't fit, `parse` fails with [`InvalidInput`](errors.md#invalid-input), which names every wrong field with a message such as "The email field is required." As with a failed validation, Laravel redirects a browser form back, and gives other requests a `422`. -->
-입력이 맞지 않으면 `parse`는 [`InvalidInput`](errors.md#invalid-input)로 실패하며, "email 필드는 필수입니다."와 같은 메시지로 잘못된 모든 필드를 명시합니다. 유효성 검사에 실패했을 때와 마찬가지로, Laravel은 브라우저 폼을 이전 페이지로 리디렉션하고 다른 요청에는 `422`를 반환합니다.
+입력이 맞지 않으면 `parse`는 [`InvalidInput`](errors.md#invalid-input)로 실패하며, "The email field is required."와 같은 메시지로 잘못된 모든 필드를 명시합니다. 유효성 검사에 실패했을 때와 마찬가지로, Laravel은 브라우저 폼을 이전 페이지로 리디렉션하고 다른 요청에는 `422`를 반환합니다.
 
 <a name="the-raw-body-and-json"></a>
 <!-- ### The raw body and JSON -->
@@ -396,7 +396,7 @@ pub async fn import(request: Request) -> laravel::Result<String> {
 ```
 
 <!-- A body that isn't JSON is a `400` error. JSON that doesn't fit the type is a `422` error that names the field, such as "The 1.sku field is required." -->
-본문이 JSON이 아니면 `400` 오류가 발생합니다. JSON이 타입에 맞지 않으면 "1.sku 필드는 필수입니다."처럼 필드를 명시하는 `422` 오류가 발생합니다.
+본문이 JSON이 아니면 `400` 오류가 발생합니다. JSON이 타입에 맞지 않으면 "The 1.sku field is required."처럼 필드를 명시하는 `422` 오류가 발생합니다.
 
 <!-- When you need the exact bytes the client sent, such as to verify a webhook's signature, use `content`. It returns `None` for `multipart/form-data` bodies: -->
 웹훅의 서명을 검증할 때처럼 클라이언트가 보낸 정확한 바이트가 필요하면 `content`를 사용하세요. `multipart/form-data` 본문에 대해서는 `None`를 반환합니다:

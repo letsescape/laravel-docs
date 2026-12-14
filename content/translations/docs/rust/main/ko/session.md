@@ -322,7 +322,7 @@ impl SessionStore for MemcachedStore {
 ```
 
 <!-- Laravel serializes and encrypts the session for you, so your store saves each payload and returns it unchanged: -->
-Laravel이 세션을 직렬화하고 암호화해 주므로, 저장소는 각 페이로드를 저장하고 변경 없이 반환합니다:
+Laravel이 세션의 직렬화와 암호화를 처리하므로, 저장소는 각 페이로드를 저장하고 변경 없이 반환합니다:
 
 <!--
 - `read` returns the payload stored under the ID. It returns `None` when there's none, or when the session has been idle longer than `lifetime`.

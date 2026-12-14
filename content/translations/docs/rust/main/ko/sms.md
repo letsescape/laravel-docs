@@ -27,7 +27,7 @@
 ## Introduction
 
 <!-- Text messages reach users who aren't looking at their email, which makes them a good fit for sign-in codes and urgent alerts. The `laravel::sms` module sends text messages through [Telnyx](https://telnyx.com) in production, and writes them to your log in development. -->
-문자 메시지는 이메일을 확인하지 않는 사용자에게도 전달되므로 로그인 코드와 긴급 알림에 적합합니다. `laravel::sms` 모듈은 프로덕션 환경에서는 [Telnyx](https://telnyx.com)을 통해 문자 메시지를 보내고, 개발 환경에서는 로그에 기록합니다.
+문자 메시지는 이메일을 확인하고 있지 않은 사용자에게도 전달되므로 로그인 코드와 긴급 알림에 적합합니다. `laravel::sms` 모듈은 프로덕션에서 [Telnyx](https://telnyx.com)를 통해 문자 메시지를 보내고, 개발 환경에서는 로그에 기록합니다.
 
 <!-- When you want to reach users on more than one channel, such as an email and a text message about the same paid invoice, send a [notification](notifications.md#sms-messages) instead. Notifications send their text messages with the configuration on this page. -->
 동일한 결제 완료 청구서에 대해 이메일과 문자 메시지를 보내는 경우처럼 여러 채널로 사용자에게 연락하려면 대신 [notification](notifications.md#sms-messages)을 보내세요. 알림은 이 페이지의 설정을 사용하여 문자 메시지를 보냅니다.
@@ -37,7 +37,7 @@
 ## Configuration
 
 <!-- Laravel reads its SMS configuration from these environment variables: -->
-Laravel은 다음 환경 변수에서 SMS 설정을 읽습니다:
+Laravel은 다음 환경 변수에서 SMS 설정을 읽습니다.
 
 <!--
 | Variable | Sets | Default |
@@ -64,7 +64,7 @@ LOG_LEVEL=info,laravel::sms=debug
 ### Telnyx
 
 <!-- Create an API key in the Telnyx portal, then select the `telnyx` sender: -->
-Telnyx 포털에서 API 키를 만든 다음, `telnyx` 발신자를 선택하세요:
+Telnyx 포털에서 API 키를 만든 다음 `telnyx` 발신자를 선택하세요.
 
 ```ini
 SMS_SENDER=telnyx
@@ -73,10 +73,10 @@ TELNYX_KEY=KEY0123
 ```
 
 <!-- Telnyx needs to know which number a message comes from, so set `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID`, or both. With only a messaging profile, Telnyx picks a number from the profile's number pool. -->
-Telnyx는 메시지가 어느 번호에서 발신되는지 알아야 하므로 `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID` 또는 둘 다 설정하세요. 메시징 프로필만 설정하면 Telnyx가 해당 프로필의 번호 풀에서 번호를 선택합니다.
+Telnyx는 메시지의 발신 번호를 알아야 하므로 `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID` 또는 둘 다 설정하세요. 메시징 프로필만 설정하면 Telnyx가 프로필의 번호 풀에서 번호를 선택합니다.
 
 <!-- `send` returns once Telnyx accepts a message, but a carrier may still refuse to deliver it. US carriers, for example, block messages from numbers that aren't registered for 10DLC. You'll find those failures in the message's status in the Telnyx portal, not in an error from `send`. -->
-`send`는 Telnyx가 메시지를 수락하면 반환되지만, 통신사가 여전히 메시지 전달을 거부할 수 있습니다. 예를 들어 미국 통신사는 10DLC에 등록되지 않은 번호에서 보내는 메시지를 차단합니다. 이러한 실패는 `send`의 오류가 아니라 Telnyx 포털의 메시지 상태에서 확인할 수 있습니다.
+`send`는 Telnyx가 메시지를 수락하면 반환하지만, 통신사가 전달을 거부할 수도 있습니다. 예를 들어 미국 통신사는 10DLC에 등록하지 않은 번호의 메시지를 차단합니다. 이러한 실패는 `send` 오류가 아닌 Telnyx 포털의 메시지 상태에서 확인할 수 있습니다.
 
 <a name="adding-senders"></a>
 <a name="choosing-a-sender"></a>
@@ -139,7 +139,7 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 ```
 
 <!-- `send` waits for the provider to accept the message. To send from a number other than `SMS_FROM`, pass an `sms::Message`: -->
-`send`는 제공업체가 메시지를 수락할 때까지 기다립니다. `SMS_FROM` 이외의 번호로 발신하려면 `sms::Message`를 전달하세요:
+`send`는 프로바이더가 메시지를 수락할 때까지 기다립니다. `SMS_FROM` 이외의 번호로 발신하려면 `sms::Message`를 전달하세요.
 
 ```rust
 use laravel::sms::{self, Message};
@@ -181,7 +181,7 @@ sms::to("+15555550123")
 ```
 
 <!-- The job holds the message encrypted with your application key, so you may queue sign-in codes. Like every job, it waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it. A retry doesn't text the customer twice, because every attempt sends Telnyx the same idempotency key. -->
-작업은 애플리케이션 키로 암호화된 메시지를 보관하므로 로그인 코드를 큐에 넣어도 됩니다. 모든 작업과 마찬가지로 현재 [database transaction](queues.md#database-transactions)가 커밋될 때까지 기다리며, 롤백되면 폐기됩니다. 매번 시도할 때마다 Telnyx에 동일한 멱등성 키를 보내므로, 재시도해도 고객에게 문자가 두 번 전송되지 않습니다.
+잡은 애플리케이션 키로 암호화한 메시지를 보관하므로 로그인 코드를 큐에 넣어도 됩니다. 모든 잡과 마찬가지로 현재 [database transaction](queues.md#database-transactions)이 커밋될 때까지 기다리고, 롤백되면 폐기됩니다. 매 시도마다 Telnyx에 같은 멱등성 키를 전송하므로 재시도로 고객에게 문자가 두 번 발송되지 않습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -210,7 +210,7 @@ async fn customers_hear_when_their_order_ships(app: Application) -> laravel::Res
 ```
 
 <!-- The fake counts `send` as sent and `queue` as queued, and has assertions for each: -->
-페이크는 `send`를 전송된 것으로, `queue`를 큐에 추가된 것으로 집계하며, 각각에 대한 어설션을 제공합니다:
+fake는 `send`를 전송된 메시지로, `queue`를 큐에 넣은 메시지로 집계하며 각각의 어설션을 제공합니다.
 
 <!--
 | Method | Asserts or returns |
@@ -220,15 +220,15 @@ async fn customers_hear_when_their_order_ships(app: Application) -> laravel::Res
 | `assert_nothing_sent()` | No message was sent or queued |
 | `sent()`, `queued()` | Each sent, or queued, message, in order |
 -->
-| 메서드 | 검증 내용 또는 반환값 |
+| 메서드 | 검증하거나 반환하는 값 |
 | --- | --- |
-| `assert_sent_where(predicate)`, `assert_queued_where(predicate)` | 전송되었거나 큐에 추가된 메시지가 조건자와 일치함 |
-| `assert_sent_times(count)`, `assert_queued_times(count)` | 정확히 `count`개의 메시지가 전송되었거나 큐에 추가되었음 |
-| `assert_nothing_sent()` | 전송되거나 대기열에 추가된 메시지가 없음 |
-| `sent()`, `queued()` | 전송되었거나 큐에 추가된 각 메시지(순서대로) |
+| `assert_sent_where(predicate)`, `assert_queued_where(predicate)` | 전송되거나 큐에 넣은 메시지가 조건에 일치함 |
+| `assert_sent_times(count)`, `assert_queued_times(count)` | 정확히 `count`개의 메시지가 전송되거나 큐에 들어감 |
+| `assert_nothing_sent()` | 전송되거나 큐에 들어간 메시지가 없음 |
+| `sent()`, `queued()` | 전송되거나 큐에 넣은 각 메시지를 순서대로 반환 |
 
 <!-- The predicate receives the message, with `to()`, `from()`, and `text()`. A queued message also has `connection()`, `queue()`, and `delay()`, so you may check where its job would go: -->
-조건자는 `to()`, `from()`, `text()`가 있는 메시지를 받습니다. 큐에 추가된 메시지에는 `connection()`, `queue()`, `delay()`도 있으므로 해당 작업이 어디로 전달될지 확인할 수 있습니다:
+조건 함수는 `to()`, `from()`, `text()`를 제공하는 메시지를 받습니다. 큐에 넣은 메시지에는 `connection()`, `queue()`, `delay()`도 있어 잡이 전달될 위치를 확인할 수 있습니다.
 
 ```rust
 sms.assert_queued_where(|message| message.queue() == "sms" && message.delay() == 5.minutes());

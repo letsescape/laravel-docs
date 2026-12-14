@@ -496,7 +496,7 @@ route.post("/imports", imports::store).middleware(LimitBody::megabytes(10));
 ### Timeouts
 
 <!-- Handling a request may take up to 30 seconds. A slower request gets a `503 Service Unavailable` response. To give a route more time, set a `Timeout`: -->
-요청 처리는 최대 30초까지 허용되며 더 느린 요청에는 `503 Service Unavailable`을 반환합니다. 더 긴 시간을 허용하려면 `Timeout`을 설정합니다.
+요청 처리에는 최대 30초가 허용됩니다. 이보다 오래 걸리는 요청은 `503 Service Unavailable` 응답을 받습니다. 라우트에 더 많은 시간을 허용하려면 `Timeout`을 설정하세요:
 
 ```rust
 use laravel::http::middleware::Timeout;

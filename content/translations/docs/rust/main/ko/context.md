@@ -32,7 +32,7 @@
 애플리케이션 내부 깊숙한 곳의 함수는 애플리케이션을 전달받지 않았더라도 설정값, 라우트의 URL 또는 서비스가 필요한 경우가 많습니다. Laravel은 이러한 항목을 컨텍스트에 보관하므로 `laravel::config`, `laravel::url::route`, `laravel::resolve` 등의 헬퍼가 이를 찾을 수 있습니다. 컨텍스트에는 애플리케이션의 설정, 라우트, 서비스와 함께 현재 요청이나 명령에 속하는 값이 저장됩니다.
 
 <!-- For example, any function in your application may build a user's profile URL without taking the application as an argument: -->
-예를 들어, 애플리케이션의 어떤 함수든 애플리케이션을 인자로 받지 않고 사용자의 프로필 URL을 생성할 수 있습니다:
+예를 들어, 애플리케이션의 어떤 함수에서든 애플리케이션을 인자로 받지 않고 사용자의 프로필 URL을 생성할 수 있습니다:
 
 ```rust
 use crate::http::handlers::users;
@@ -110,7 +110,7 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 ### Once closures
 
 <!-- To memoize a value in the middle of a function, call `laravel::once` with a closure, or `laravel::once_for` with a key and a closure that receives it: -->
-함수 중간에서 값을 메모이제이션하려면 클로저와 함께 `laravel::once`를 호출하거나, 키 및 해당 키를 받는 클로저와 함께 `laravel::once_for`를 호출하세요:
+함수 중간에서 값을 메모이제이션하려면 클로저를 받는 `laravel::once`를 호출하거나, 키와 해당 키를 받는 클로저를 전달하여 `laravel::once_for`를 호출하세요.
 
 ```rust
 use crate::models::User;
@@ -188,7 +188,7 @@ let plan: Option<String> = context::get_hidden("plan");
 ```
 
 <!-- Use [`laravel::task::spawn`](tasks.md#spawned-tasks) instead. It carries the current context and tracing span into the new task: -->
-대신 [`laravel::task::spawn`](tasks.md#spawned-tasks)을 사용하세요. 현재 컨텍스트와 트레이싱 스팬을 새 태스크로 전달합니다:
+대신 [`laravel::task::spawn`](tasks.md#spawned-tasks)을 사용하세요. 현재 컨텍스트와 트레이싱 스팬을 새 태스크로 전달합니다.
 
 ```rust
 use laravel::task;

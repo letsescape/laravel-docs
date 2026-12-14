@@ -373,7 +373,7 @@ impl TryFrom<String> for Email {
 ```
 
 <!-- A fill struct field of type `Email` then rejects `"taylor"` with "The email field is invalid.", and `#[validate(unique(Customer::email))]` works on the field as it does on a `String`. Loading a model builds the value without the check, because the database holds values your code already accepted. -->
-그러면 타입이 `Email`인 fill 구조체 필드는 "이메일 필드가 유효하지 않습니다."라는 메시지와 함께 `"taylor"`을 거부하며, `#[validate(unique(Customer::email))]`는 `String`에서와 마찬가지로 해당 필드에서도 작동합니다. 데이터베이스에는 코드에서 이미 허용한 값이 저장되어 있으므로, 모델을 로드할 때는 검사 없이 값을 생성합니다.
+그러면 타입이 `Email`인 fill 구조체 필드는 "The email field is invalid."라는 메시지와 함께 `"taylor"`을 거부하며, `#[validate(unique(Customer::email))]`는 `String`에서와 마찬가지로 해당 필드에서도 작동합니다. 데이터베이스에는 코드에서 이미 허용한 값이 저장되어 있으므로, 모델을 로드할 때는 검사 없이 값을 생성합니다.
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->
@@ -393,7 +393,7 @@ let post: Option<Post> = Post::first_where(Post::title.eq("Hello")).await?;
 ```
 
 <!-- `find` and its relatives look up rows by the model's key, whatever the key column is named. When no row has the key, `find_or_fail` fails with a `ModelNotFound` error. A handler that returns the error with `?` responds with a 404, so you don't need to check for `None` yourself. A JSON response's message reads ``No query results for model `Post` with the key `1`.``, and an error page says "404 Not Found". -->
-`find` 및 관련 함수는 키 열의 이름과 관계없이 모델의 키로 행을 조회합니다. 해당 키를 가진 행이 없으면 `find_or_fail`은 `ModelNotFound` 오류와 함께 실패합니다. `?`로 오류를 반환하는 핸들러는 404로 응답하므로 직접 `None`인지 확인할 필요가 없습니다. JSON 응답의 메시지는 ``No query results for model `Post` with the key `1`.``이며, 오류 페이지에는 "404 찾을 수 없음"이 표시됩니다.
+`find` 및 관련 함수는 키 열의 이름과 관계없이 모델의 키로 행을 조회합니다. 해당 키를 가진 행이 없으면 `find_or_fail`은 `ModelNotFound` 오류와 함께 실패합니다. `?`로 오류를 반환하는 핸들러는 404로 응답하므로 직접 `None`인지 확인할 필요가 없습니다. JSON 응답의 메시지는 ``No query results for model `Post` with the key `1`.``이며, 오류 페이지에는 "404 Not Found"가 표시됩니다.
 
 <!-- For anything else, start with `Post::query()`. It's the [query builder](queries.md) on the model's table, so every clause from that guide works, and these methods return models: -->
 그 외의 경우에는 `Post::query()`로 시작하세요. 모델의 테이블에 대한 [query builder](queries.md)이므로 해당 가이드의 모든 절을 사용할 수 있으며, 다음 메서드는 모델을 반환합니다:

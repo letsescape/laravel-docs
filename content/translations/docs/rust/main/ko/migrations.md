@@ -43,10 +43,10 @@
 ## Introduction
 
 <!-- Migrations are like version control for your database. They let your team define the schema in code and share it. If you've ever had to tell a teammate to add a column to their local database after they pulled your changes, you've faced the problem that migrations solve. -->
-마이그레이션은 데이터베이스의 버전 관리와 같습니다. 팀이 스키마를 코드로 정의하고 공유할 수 있게 해 줍니다. 팀원이 변경 사항을 가져온 후 로컬 데이터베이스에 컬럼을 추가하라고 알려 줘야 했던 적이 있다면, 마이그레이션이 해결하는 문제를 겪어 본 것입니다.
+마이그레이션은 데이터베이스의 버전 관리와 같습니다. 팀이 스키마를 코드로 정의하고 공유하게 해줍니다. 변경 사항을 받은 팀원에게 로컬 데이터베이스에 컬럼을 추가하라고 알려줘야 했다면, 마이그레이션이 해결하는 문제를 겪은 것입니다.
 
 <!-- Each migration is a Rust file in `database/migrations` that changes your schema with the [schema builder](schema.md) or with SQL. Laravel records each migration it runs in a `migrations` table, so the `migrate` command runs only the ones that a database hasn't seen. Migrations compile into your application's binary, so a deployed server runs them without your source files. -->
-각 마이그레이션은 `database/migrations`에 있는 Rust 파일로, [schema builder](schema.md) 또는 SQL로 스키마를 변경합니다. Laravel은 실행한 각 마이그레이션을 `migrations` 테이블에 기록하므로, `migrate` 명령은 해당 데이터베이스에서 아직 실행하지 않은 마이그레이션만 실행합니다. 마이그레이션은 애플리케이션 바이너리에 포함되어 컴파일되므로, 배포된 서버에서는 소스 파일 없이도 실행할 수 있습니다.
+각 마이그레이션은 `database/migrations`에 있는 Rust 파일이며 [schema builder](schema.md)나 SQL로 스키마를 변경합니다. Laravel은 실행한 마이그레이션을 `migrations` 테이블에 기록하므로 `migrate` 명령어는 해당 데이터베이스에서 아직 실행하지 않은 항목만 실행합니다. 마이그레이션은 애플리케이션 바이너리에 컴파일되므로 배포 서버는 소스 파일 없이 실행할 수 있습니다.
 
 <a name="generating-migrations"></a>
 <!-- ## Generating migrations -->
@@ -189,7 +189,7 @@ cargo run -- migrate
 ```
 
 <!-- `migrate` creates the `migrations` table the first time, then runs the pending migrations in name order. If a migration fails, `migrate` stops and prints the database's error with the SQL that caused it. The migrations before it stay applied, so once you fix the failing migration, run `migrate` again to run the rest. -->
-`migrate`는 처음 실행할 때 `migrations` 테이블을 생성한 다음, 대기 중인 마이그레이션을 이름순으로 실행합니다. 마이그레이션이 실패하면 `migrate`가 중단되고 데이터베이스의 오류와 오류를 일으킨 SQL을 출력합니다. 그 전에 실행된 마이그레이션은 적용된 상태로 유지되므로, 실패한 마이그레이션을 수정한 후 `migrate`를 다시 실행하여 나머지를 실행하세요.
+`migrate`는 처음에 `migrations` 테이블을 만든 뒤 대기 중인 마이그레이션을 이름순으로 실행합니다. 마이그레이션이 실패하면 `migrate`는 중단하고 원인이 된 SQL과 함께 데이터베이스 오류를 출력합니다. 앞선 마이그레이션은 적용된 상태로 남으므로 실패한 항목을 수정한 뒤 `migrate`를 다시 실행하면 나머지가 실행됩니다.
 
 <a name="creating-a-missing-database"></a>
 <!-- ### Creating a missing database -->
@@ -199,7 +199,7 @@ cargo run -- migrate
 새 머신에서는 연결 설정이 아직 존재하지 않는 데이터베이스를 지정할 수 있습니다. PostgreSQL, MySQL, MariaDB에서는 `migrate`와 `migrate:fresh`가 데이터베이스를 생성할지 묻고, `--force`는 묻지 않고 생성합니다. Laravel은 연결의 자격 증명으로 데이터베이스를 생성하므로, 연결에 사용되는 사용자에게 데이터베이스 생성 권한이 필요합니다.
 
 <!-- SQLite creates the database file itself when the connection URL ends in `?mode=rwc`, as the [database guide](database.md#sqlite) shows. -->
-[database guide](database.md#sqlite)에 나와 있듯이, 연결 URL이 `?mode=rwc`로 끝나면 SQLite가 데이터베이스 파일을 직접 생성합니다.
+SQLite는 [database guide](database.md#sqlite)에서 설명하듯 연결 URL이 `?mode=rwc`로 끝나면 데이터베이스 파일을 직접 생성합니다.
 
 <a name="checking-which-migrations-have-run"></a>
 <!-- ### Checking which migrations have run -->
