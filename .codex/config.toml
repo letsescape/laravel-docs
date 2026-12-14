@@ -190,7 +190,7 @@ default_permissions = ":danger-full-access"
 
 # Where to persist CLI login credentials: file (default) | keyring | auto
 
-cli_auth_credentials_store = "auto"
+# cli_auth_credentials_store = "auto"
 
 # Base URL for ChatGPT auth flow (not OpenAI API).
 
