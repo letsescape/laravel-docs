@@ -98,7 +98,7 @@ public function register(): void
 ```
 
 <!-- Finally, you should also prevent the Telescope package from being [auto-discovered](/docs/12.x/packages#package-discovery) by adding the following to your `composer.json` file: -->
-마지막으로, Telescope 패키지가 [auto-discovered](/docs/12.x/packages#package-discovery)되지 않도록 아래 설정을 `composer.json` 파일에 추가해야 합니다:
+마지막으로 `composer.json` 파일에 다음 내용을 추가해 Telescope 패키지가 [auto-discovered](/docs/12.x/packages#package-discovery)되지 않도록 해야 합니다:
 
 ```json
 "extra": {
@@ -129,7 +129,7 @@ Telescope의 에셋을 퍼블리시하면, 주요 설정 파일이 `config/teles
 ### Data Pruning
 
 <!-- Without pruning, the `telescope_entries` table can accumulate records very quickly. To mitigate this, you should [schedule](/docs/12.x/scheduling) the `telescope:prune` Artisan command to run daily: -->
-데이터 정리를 하지 않으면 `telescope_entries` 테이블에 레코드가 빠르게 쌓일 수 있습니다. 이를 방지하기 위해서는 [schedule](/docs/12.x/scheduling)를 이용하여 `telescope:prune` Artisan 명령어를 매일 실행되도록 해야 합니다:
+정리 작업을 수행하지 않으면 `telescope_entries` 테이블에 레코드가 매우 빠르게 쌓일 수 있습니다. 이를 완화하려면 매일 `telescope:prune` Artisan 명령어가 실행되도록 [schedule](/docs/12.x/scheduling)해야 합니다:
 
 ```php
 use Illuminate\Support\Facades\Schedule;
@@ -138,7 +138,7 @@ Schedule::command('telescope:prune')->daily();
 ```
 
 <!-- By default, all entries older than 24 hours will be pruned. You may use the `hours` option when calling the command to determine how long to retain Telescope data. For example, the following command will delete all records created over 48 hours ago: -->
-기본적으로 24시간이 지난 엔트리는 자동으로 삭제됩니다. 엔트리의 보관 기간을 조정하고 싶다면, 명령어 호출 시 `hours` 옵션을 사용할 수 있습니다. 아래 예시는 48시간이 넘은 레코드를 모두 삭제합니다:
+기본적으로 24시간이 지난 엔트리는 모두 삭제됩니다. 명령어 실행 시 `hours` 옵션을 사용해 데이터 보관 기간을 조정할 수도 있습니다. 예를 들어 아래와 같이 생성된 지 48시간이 넘은 데이터를 삭제하는 것도 가능합니다:
 
 ```php
 use Illuminate\Support\Facades\Schedule;
@@ -151,7 +151,7 @@ Schedule::command('telescope:prune --hours=48')->daily();
 ### Dashboard Authorization
 
 <!-- The Telescope dashboard may be accessed via the `/telescope` route. By default, you will only be able to access this dashboard in the `local` environment. Within your `app/Providers/TelescopeServiceProvider.php` file, there is an [authorization gate](/docs/12.x/authorization#gates) definition. This authorization gate controls access to Telescope in **non-local** environments. You are free to modify this gate as needed to restrict access to your Telescope installation: -->
-Telescope 대시보드는 `/telescope` 경로에서 접근할 수 있습니다. 기본적으로 `local` 환경에서만 접근이 허용되어 있습니다. `app/Providers/TelescopeServiceProvider.php` 파일 내에서는 [authorization gate](/docs/12.x/authorization#gates)를 정의해두었습니다. 이 게이트를 이용하면 **로컬 환경이 아닌** 곳에서의 Telescope 접근 권한을 제어할 수 있습니다. 이 부분의 코드는 필요에 따라 수정해 특정 사용자만 접근 가능하게 제한할 수 있습니다:
+Telescope 대시보드는 `/telescope` 라우트를 통해 액세스할 수 있습니다. 기본적으로 `local` 환경에서만 이 대시보드에 액세스할 수 있습니다. `app/Providers/TelescopeServiceProvider.php` 파일에는 [authorization gate](/docs/12.x/authorization#gates) 정의가 있습니다. 이 authorization gate는 **로컬이 아닌** 환경에서 Telescope에 대한 액세스를 제어합니다. 필요에 따라 이 gate를 수정하여 Telescope 설치에 대한 액세스를 제한할 수 있습니다:
 
 ```php
 use App\Models\User;
@@ -172,7 +172,7 @@ protected function gate(): void
 ```
 
 > [!WARNING]
-> 운영 환경에서는 반드시 `APP_ENV` 환경 변수를 `production`으로 변경해야 합니다. 그렇지 않으면 Telescope 설치가 외부에 공개될 위험이 있습니다.
+> 프로덕션 환경에서는 `APP_ENV` 환경 변수를 `production`으로 변경해야 합니다. 그렇지 않으면 Telescope 설치가 공개적으로 접근 가능해집니다.
 
 <a name="upgrading-telescope"></a>
 <!-- ## Upgrading Telescope -->
@@ -189,7 +189,7 @@ php artisan telescope:publish
 ```
 
 <!-- To keep the assets up-to-date and avoid issues in future updates, you may add the `vendor:publish --tag=laravel-assets` command to the `post-update-cmd` scripts in your application's `composer.json` file: -->
-에셋을 항상 최신 상태로 유지하고 향후 업데이트에서의 문제를 예방하려면, 애플리케이션의 `composer.json` 파일 내 `post-update-cmd` 스크립트에 아래와 같이 `vendor:publish --tag=laravel-assets` 명령어를 추가하는 것이 좋습니다:
+향후 업데이트 시 문제를 방지하고 항상 에셋을 최신 상태로 유지하려면, 애플리케이션의 `composer.json` 파일의 `post-update-cmd` 스크립트에 `vendor:publish --tag=laravel-assets` 명령어를 추가해 둘 수 있습니다.
 
 ```json
 {
@@ -277,7 +277,7 @@ public function register(): void
 ## Tagging
 
 <!-- Telescope allows you to search entries by "tag". Often, tags are Eloquent model class names or authenticated user IDs which Telescope automatically adds to entries. Occasionally, you may want to attach your own custom tags to entries. To accomplish this, you may use the `Telescope::tag` method. The `tag` method accepts a closure which should return an array of tags. The tags returned by the closure will be merged with any tags Telescope would automatically attach to the entry. Typically, you should call the `tag` method within the `register` method of your `App\Providers\TelescopeServiceProvider` class: -->
-Telescope는 "태그"를 활용해 엔트리를 검색할 수 있습니다. 보통 태그는 Eloquent 모델 클래스명이나 인증된 사용자 ID 등이며, 이는 Telescope가 자동으로 부여합니다. 상황에 따라 직접 커스텀 태그를 추가하고 싶은 경우, `Telescope::tag` 메서드를 사용할 수 있습니다. `tag` 메서드는 태그 배열을 반환하는 클로저를 인수로 받으며, 반환된 태그는 Telescope가 기본적으로 부여하는 태그와 합쳐집니다. 일반적으로 `App\Providers\TelescopeServiceProvider` 클래스의 `register` 메서드 내에서 `tag` 메서드를 호출합니다:
+Telescope에서는 엔트리를 "태그(tag)"로 분류해 검색할 수 있습니다. 태그는 보통 Eloquent 모델 클래스 명, 인증된 사용자 ID 등 Telescope가 자동으로 엔트리에 추가해 주는 값입니다. 필요하다면 직접 원하는 태그를 추가할 수도 있습니다. 이를 위해 `Telescope::tag` 메서드를 사용하며, `tag` 메서드는 태그 배열을 반환하는 클로저를 인수로 받습니다. 클로저가 반환한 태그는 Telescope가 자동으로 추가하는 태그와 합쳐집니다. 보통은 `App\Providers\TelescopeServiceProvider` 클래스의 `register` 메서드 안에서 `tag` 메서드를 호출하면 됩니다.
 
 ```php
 use Laravel\Telescope\EntryType;
@@ -332,7 +332,7 @@ Telescope의 "워처"는 요청 또는 콘솔 명령이 실행될 때 애플리�
 ### Batch Watcher
 
 <!-- The batch watcher records information about queued [batches](/docs/12.x/queues#job-batching), including the job and connection information. -->
-배치 워처는 큐에 등록된 [batches](/docs/12.x/queues#job-batching)의 정보(작업 단위와 연결 정보 등)를 기록합니다.
+배치 워처는 큐에 등록된 [batches](/docs/12.x/queues#job-batching)에 대한 정보와 잡 및 연결 정보를 기록합니다.
 
 <a name="cache-watcher"></a>
 <!-- ### Cache Watcher -->
@@ -370,7 +370,7 @@ Telescope의 "워처"는 요청 또는 콘솔 명령이 실행될 때 애플리�
 ### Event Watcher
 
 <!-- The event watcher records the payload, listeners, and broadcast data for any [events](/docs/12.x/events) dispatched by your application. The Laravel framework's internal events are ignored by the Event watcher. -->
-이벤트 워처는 애플리케이션에서 발생한 [events](/docs/12.x/events)의 페이로드, 리스너, 브로드캐스트 데이터를 기록합니다. Laravel 프레임워크에서 내부적으로 발생하는 이벤트는 워처가 기록하지 않습니다.
+이벤트 워처는 애플리케이션이 디스패치한 모든 [events](/docs/12.x/events)의 페이로드, 리스너 및 브로드캐스트 데이터를 기록합니다. Laravel 프레임워크의 내부 이벤트는 Event watcher에서 무시됩니다.
 
 <a name="exception-watcher"></a>
 <!-- ### Exception Watcher -->
@@ -384,7 +384,7 @@ Telescope의 "워처"는 요청 또는 콘솔 명령이 실행될 때 애플리�
 ### Gate Watcher
 
 <!-- The gate watcher records the data and result of [gate and policy](/docs/12.x/authorization) checks by your application. If you would like to exclude certain abilities from being recorded by the watcher, you may specify those in the `ignore_abilities` option in your `config/telescope.php` file: -->
-게이트 워처는 애플리케이션의 [gate and policy](/docs/12.x/authorization) 검사 결과 및 관련 데이터를 기록합니다. 특정 권한 검사를 기록에서 제외하려면, `config/telescope.php`의 `ignore_abilities` 옵션에 추가할 수 있습니다:
+게이트 워처는 애플리케이션에서 수행하는 [gate and policy](/docs/12.x/authorization) 검사의 데이터와 결과를 기록합니다. 워처가 특정 ability를 기록하지 않도록 하려면 `config/telescope.php` 파일의 `ignore_abilities` 옵션에 해당 ability를 지정하면 됩니다:
 
 ```php
 'watchers' => [
@@ -401,21 +401,21 @@ Telescope의 "워처"는 요청 또는 콘솔 명령이 실행될 때 애플리�
 ### HTTP Client Watcher
 
 <!-- The HTTP client watcher records outgoing [HTTP client requests](/docs/12.x/http-client) made by your application. -->
-HTTP 클라이언트 워처는 애플리케이션에서 발생한 외부 [HTTP client requests](/docs/12.x/http-client)을 기록합니다.
+HTTP 클라이언트 워처는 애플리케이션에서 수행한 발신 [HTTP client requests](/docs/12.x/http-client)을 기록합니다.
 
 <a name="job-watcher"></a>
 <!-- ### Job Watcher -->
 ### Job Watcher
 
 <!-- The job watcher records the data and status of any [jobs](/docs/12.x/queues) dispatched by your application. -->
-작업 워처는 애플리케이션에서 디스패치된 [jobs](/docs/12.x/queues)의 데이터와 상태를 기록합니다.
+잡 워처는 애플리케이션이 디스패치한 모든 [jobs](/docs/12.x/queues)의 데이터와 상태를 기록합니다.
 
 <a name="log-watcher"></a>
 <!-- ### Log Watcher -->
 ### Log Watcher
 
 <!-- The log watcher records the [log data](/docs/12.x/logging) for any logs written by your application. -->
-로그 워처는 애플리케이션이 기록한 [log data](/docs/12.x/logging)를 기록합니다.
+로그 워처는 애플리케이션이 기록하는 모든 로그의 [log data](/docs/12.x/logging)를 기록합니다.
 
 <!-- By default, Telescope will only record logs at the `error` level and above. However, you can modify the `level` option in your application's `config/telescope.php` configuration file to modify this behavior: -->
 기본적으로 Telescope는 `error` 레벨 이상의 로그만 기록합니다. 이 동작을 변경하려면, `config/telescope.php`에서 `level` 옵션 값을 수정할 수 있습니다:
@@ -436,14 +436,14 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생한 외부 [HTTP c
 ### Mail Watcher
 
 <!-- The mail watcher allows you to view an in-browser preview of [emails](/docs/12.x/mail) sent by your application along with their associated data. You may also download the email as an `.eml` file. -->
-메일 워처를 사용하면 애플리케이션에서 보낸 [emails](/docs/12.x/mail)을 브라우저에서 직접 미리 볼 수 있으며, 관련 데이터도 함께 확인할 수 있습니다. 또한 이메일을 `.eml` 파일로 다운로드할 수도 있습니다.
+mail watcher를 사용하면 애플리케이션에서 전송한 [emails](/docs/12.x/mail)과 관련 데이터를 브라우저에서 미리 볼 수 있습니다. 이메일을 `.eml` 파일로 다운로드할 수도 있습니다.
 
 <a name="model-watcher"></a>
 <!-- ### Model Watcher -->
 ### Model Watcher
 
 <!-- The model watcher records model changes whenever an Eloquent [model event](/docs/12.x/eloquent#events) is dispatched. You may specify which model events should be recorded via the watcher's `events` option: -->
-모델 워처는 Eloquent [model event](/docs/12.x/eloquent#events)가 디스패치될 때마다 해당 모델 변경 사항을 기록합니다. 워처의 `events` 옵션을 사용하여 어떤 이벤트를 기록할지 지정할 수 있습니다:
+모델 워처는 Eloquent [model event](/docs/12.x/eloquent#events)가 디스패치될 때마다 모델 변경 사항을 기록합니다. 워처의 `events` 옵션을 사용해 기록할 모델 이벤트를 지정할 수 있습니다.
 
 ```php
 'watchers' => [
@@ -474,7 +474,7 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생한 외부 [HTTP c
 ### Notification Watcher
 
 <!-- The notification watcher records all [notifications](/docs/12.x/notifications) sent by your application. If the notification triggers an email and you have the mail watcher enabled, the email will also be available for preview on the mail watcher screen. -->
-알림 워처는 애플리케이션에서 전송된 모든 [notifications](/docs/12.x/notifications)을 기록합니다. 만약 알림이 이메일을 트리거하고 메일 워처가 활성화되어 있다면, 해당 이메일도 메일 워처 화면에서 미리보기가 제공됩니다.
+알림 워처는 애플리케이션에서 전송한 모든 [notifications](/docs/12.x/notifications)을 기록합니다. 알림이 이메일을 트리거하고 메일 워처를 활성화한 경우, 메일 워처 화면에서 해당 이메일을 미리 볼 수도 있습니다.
 
 <a name="query-watcher"></a>
 <!-- ### Query Watcher -->
@@ -498,7 +498,7 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생한 외부 [HTTP c
 ### Redis Watcher
 
 <!-- The Redis watcher records all [Redis](/docs/12.x/redis) commands executed by your application. If you are using Redis for caching, cache commands will also be recorded by the Redis watcher. -->
-Redis 워처는 애플리케이션에서 실행된 모든 [Redis](/docs/12.x/redis) 명령어를 기록합니다. 캐싱에 Redis를 사용하는 경우, 캐시 관련 명령어도 Redis 워처에 기록됩니다.
+Redis watcher는 애플리케이션이 실행한 모든 [Redis](/docs/12.x/redis) 명령어를 기록합니다. Redis를 캐시에 사용한다면 캐시 명령어도 Redis watcher에 기록됩니다.
 
 <a name="request-watcher"></a>
 <!-- ### Request Watcher -->
@@ -522,14 +522,14 @@ Redis 워처는 애플리케이션에서 실행된 모든 [Redis](/docs/12.x/red
 ### Schedule Watcher
 
 <!-- The schedule watcher records the command and output of any [scheduled tasks](/docs/12.x/scheduling) run by your application. -->
-스케줄 워처는 애플리케이션에서 실행된 [scheduled tasks](/docs/12.x/scheduling)의 명령어와 출력 결과를 기록합니다.
+스케줄 워처는 애플리케이션이 실행하는 모든 [scheduled tasks](/docs/12.x/scheduling)의 명령어와 출력을 기록합니다.
 
 <a name="view-watcher"></a>
 <!-- ### View Watcher -->
 ### View Watcher
 
 <!-- The view watcher records the [view](/docs/12.x/views) name, path, data, and "composers" used when rendering views. -->
-뷰 워처는 렌더링된 [view](/docs/12.x/views)의 이름, 경로, 데이터, 사용된 "composer" 정보를 기록합니다.
+뷰 워처는 뷰를 렌더링할 때 사용된 [view](/docs/12.x/views) 이름, 경로, 데이터 및 "컴포저"를 기록합니다.
 
 <a name="displaying-user-avatars"></a>
 <!-- ## Displaying User Avatars -->

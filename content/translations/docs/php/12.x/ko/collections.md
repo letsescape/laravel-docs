@@ -45,7 +45,7 @@ $collection = collect([1, 2, 3]);
 [make](#method-make) 및 [fromJson](#method-fromjson) 메서드를 사용하여 컬렉션을 만들 수도 있습니다.
 
 > [!NOTE]
-> [Eloquent](/docs/12.x/eloquent) 쿼리의 결과는 항상 `Collection` 인스턴스로 반환됩니다.
+> [Eloquent](/docs/12.x/eloquent) 쿼리 결과는 항상 `Collection` 인스턴스로 반환됩니다.
 
 <a name="extending-collections"></a>
 <!-- ### Extending Collections -->
@@ -457,7 +457,7 @@ collect([2, 4, 6, 8])->after('4', strict: true);
 ```
 
 <!-- Alternatively, you may provide your own closure to search for the first item that passes a given truth test: -->
-또는 주어진 진실성 테스트를 통과한 첫 번째 항목을 검색하기 위해 자체 클로저를 제공할 수도 있습니다.
+또는 특정 조건을 만족하는 첫 번째 항목을 검색하는 클로저를 직접 제공할 수도 있습니다:
 
 ```php
 collect([2, 4, 6, 8])->after(function (int $item, int $key) {
@@ -672,7 +672,7 @@ $collection->all();
 ```
 
 > [!NOTE]
-> `collect` 메서드는 `Enumerable` 인스턴스가 있고 지연되지 않은 컬렉션 인스턴스가 필요할 때 특히 유용합니다. `collect()`는 `Enumerable` 컨트랙트의 일부이므로 이를 사용하여 `Collection` 인스턴스를 안전하게 얻을 수 있습니다.
+> `collect` 메서드는 `Enumerable` 인스턴스가 있고 지연되지 않는 컬렉션 인스턴스가 필요할 때 특히 유용합니다. `collect()`는 `Enumerable` 컨트랙트의 일부이므로 이를 사용해 `Collection` 인스턴스를 안전하게 가져올 수 있습니다.
 
 <a name="method-combine"></a>
 <!-- #### `combine()` -->
@@ -716,7 +716,7 @@ $concatenated->all();
 #### `contains()`
 
 <!-- The `contains` method determines whether the collection contains a given item. You may pass a closure to the `contains` method to determine if an element exists in the collection matching a given truth test: -->
-`contains` 메서드는 컬렉션에 특정 항목이 포함되어 있는지 여부를 확인합니다. 주어진 진실 테스트와 일치하는 요소가 컬렉션에 존재하는지 확인하기 위해 `contains` 메서드에 클로저를 전달할 수 있습니다.
+`contains` 메서드는 컬렉션에 주어진 아이템이 포함되어 있는지 확인합니다. `contains` 메서드에 클로저를 전달하여, 특정 조건을 만족하는 요소가 컬렉션에 존재하는지를 판별할 수도 있습니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5]);
@@ -771,7 +771,7 @@ $collection->contains('product', 'Bookcase');
 이 메서드는 [contains](#method-contains) 메서드와 동일한 서명을 갖습니다. 그러나 모든 값은 "엄격한" 비교를 사용하여 비교됩니다.
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-contains)을 사용할 때 수정됩니다.
+> 이 메서드는 [Eloquent Collections](/docs/12.x/eloquent-collections#method-contains)을 사용할 때 동작이 달라집니다.
 
 <a name="method-count"></a>
 <!-- #### `count()` -->
@@ -904,7 +904,7 @@ $diff->all();
 ```
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-diff)을 사용할 때 수정됩니다.
+> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-diff)을 사용할 때 달라집니다.
 
 <a name="method-diffassoc"></a>
 <!-- #### `diffAssoc()` -->
@@ -993,7 +993,7 @@ $diff->all();
 #### `doesntContain()`
 
 <!-- The `doesntContain` method determines whether the collection does not contain a given item. You may pass a closure to the `doesntContain` method to determine if an element does not exist in the collection matching a given truth test: -->
-`doesntContain` 메서드는 컬렉션에 지정된 항목이 포함되어 있지 않은지 여부를 확인합니다. 주어진 진실 테스트와 일치하는 요소가 컬렉션에 존재하지 않는지 확인하기 위해 `doesntContain` 메서드에 클로저를 전달할 수 있습니다.
+`doesntContain` 메서드는 컬렉션에 지정한 항목이 포함되어 있지 않은지를 확인합니다. `doesntContain` 메서드에 클로저를 전달하여, 특정 조건을 만족하는 요소가 컬렉션에 없는지 확인할 수 있습니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5]);
@@ -1176,7 +1176,7 @@ $collection->eachSpread(function (string $name, int $age) {
 #### `ensure()`
 
 <!-- The `ensure` method may be used to verify that all elements of a collection are of a given type or list of types. Otherwise, an `UnexpectedValueException` will be thrown: -->
-`ensure` 메서드는 컬렉션의 모든 요소가 지정된 유형 또는 유형 목록 중 하나에 해당하는지 확인하는 데 사용할 수 있습니다. 그렇지 않으면 `UnexpectedValueException`가 발생합니다.
+`ensure` 메서드는 컬렉션의 모든 요소가 지정된 유형 또는 지정된 유형 목록에 포함된 유형에 해당하는지 확인하는 데 사용할 수 있습니다. 그렇지 않으면 `UnexpectedValueException`가 발생합니다.
 
 ```php
 return $collection->ensure(User::class);
@@ -1192,14 +1192,14 @@ return $collection->ensure('int');
 ```
 
 > [!WARNING]
-> `ensure` 메서드는 나중에 다른 유형의 요소가 컬렉션에 추가되지 않는다고 보장하지 않습니다.
+> `ensure` 메서드는 나중에 다른 타입의 요소가 컬렉션에 추가되지 않는다고 보장하지 않습니다.
 
 <a name="method-every"></a>
 <!-- #### `every()` -->
 #### `every()`
 
 <!-- The `every` method may be used to verify that all elements of a collection pass a given truth test: -->
-`every` 메서드는 컬렉션의 모든 요소가 주어진 진실 테스트를 통과하는지 확인하는 데 사용할 수 있습니다.
+`every` 메서드는 컬렉션의 모든 요소가 주어진 조건을 만족하는지 검사할 때 사용합니다.
 
 ```php
 collect([1, 2, 3, 4])->every(function (int $value, int $key) {
@@ -1243,14 +1243,14 @@ $filtered->all();
 `except`의 반대에 대해서는 [only](#method-only) 메서드를 참조하세요.
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-except)을 사용할 때 수정됩니다.
+> 이 메서드는 [Eloquent Collections](/docs/12.x/eloquent-collections#method-except)을 사용할 때 동작이 달라집니다.
 
 <a name="method-filter"></a>
 <!-- #### `filter()` -->
 #### `filter()`
 
 <!-- The `filter` method filters the collection using the given callback, keeping only those items that pass a given truth test: -->
-`filter` 메서드는 주어진 콜백을 사용하여 컬렉션을 필터링하여 주어진 진실성 테스트를 통과한 항목만 유지합니다.
+`filter` 메서드는 주어진 콜백을 사용해 해당 조건을 만족하는 항목만 남기고 컬렉션을 필터링합니다.
 
 ```php
 $collection = collect([1, 2, 3, 4]);
@@ -1283,7 +1283,7 @@ $collection->filter()->all();
 #### `first()`
 
 <!-- The `first` method returns the first element in the collection that passes a given truth test: -->
-`first` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 첫 번째 요소를 반환합니다.
+`first` 메서드는 주어진 조건을 만족하는 컬렉션의 첫 번째 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->first(function (int $value, int $key) {
@@ -1482,7 +1482,7 @@ $collection->forget(['name', 'framework']);
 ```
 
 > [!WARNING]
-> 대부분의 다른 컬렉션 메서드와 달리 `forget`는 수정된 새 컬렉션을 반환하지 않습니다. 호출된 컬렉션을 수정하고 반환합니다.
+> 대부분의 다른 컬렉션 메서드와 달리, `forget`은 수정된 새 컬렉션을 반환하지 않습니다. 대신 호출된 컬렉션을 수정하고 그 컬렉션을 반환합니다.
 
 <a name="method-forpage"></a>
 <!-- #### `forPage()` -->
@@ -1727,7 +1727,7 @@ collect([
 #### `hasSole()`
 
 <!-- The `hasSole` method determines if the collection contains a single item, optionally matching the given criteria: -->
-`hasSole` 메서드는 컬렉션에 항목이 하나만 있는지 확인합니다. 조건을 전달하면 해당 조건에 맞는 항목이 하나만 있는지 확인합니다.
+`hasSole` 메서드는 컬렉션에 항목이 정확히 하나 있는지 확인합니다. 선택적으로 기준을 지정하면 그 기준과 일치하는 항목이 정확히 하나 있는지 확인합니다.
 
 ```php
 collect([])->hasSole();
@@ -1799,7 +1799,7 @@ $intersect->all();
 ```
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-intersect)을 사용할 때 수정됩니다.
+> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-intersect)을 사용할 때 달라집니다.
 
 <a name="method-intersectusing"></a>
 <!-- #### `intersectUsing()` -->
@@ -2002,7 +2002,7 @@ $keys->all();
 #### `last()`
 
 <!-- The `last` method returns the last element in the collection that passes a given truth test: -->
-`last` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 마지막 요소를 반환합니다.
+`last` 메서드는 지정한 조건을 만족하는 컬렉션의 마지막 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->last(function (int $value, int $key) {
@@ -2052,7 +2052,7 @@ $count = $hugeCollection
 ```
 
 <!-- By converting the collection to a `LazyCollection`, we avoid having to allocate a ton of additional memory. Though the original collection still keeps _its_ values in memory, the subsequent filters will not. Therefore, virtually no additional memory will be allocated when filtering the collection's results. -->
-컬렉션을 `LazyCollection`로 변환하면 엄청난 양의 추가 메모리를 할당할 필요가 없습니다. 원래 컬렉션은 여전히 _자신의_ 값을 메모리에 유지하지만 후속 필터는 그렇지 않습니다. 따라서 컬렉션 결과를 필터링할 때 사실상 추가 메모리가 할당되지 않습니다.
+컬렉션을 `LazyCollection`로 변환하면 엄청난 양의 추가 메모리를 할당할 필요가 없습니다. 원래 컬렉션은 여전히 _자신의_ 값을 메모리에 유지하지만, 이후의 필터링 결과는 메모리에 모두 저장되지 않습니다. 따라서 컬렉션 결과를 필터링할 때 사실상 추가 메모리가 할당되지 않습니다.
 
 <a name="method-macro"></a>
 <!-- #### `macro()` -->
@@ -2149,7 +2149,7 @@ $sequence->all();
 #### `mapToGroups()`
 
 <!-- The `mapToGroups` method groups the collection's items by the given closure. The closure should return an associative array containing a single key / value pair, thus forming a new collection of grouped values: -->
-`mapToGroups` 메서드는 주어진 클로저에 따라 컬렉션의 항목을 그룹화합니다. 클로저는 단일 키/값 쌍을 포함하는 연관 배열을 반환해야 하며, 이를 바탕으로 그룹화된 값의 새로운 컬렉션이 만들어집니다.
+`mapToGroups` 메서드는 주어진 클로저에 따라 컬렉션의 항목을 그룹화합니다. 클로저는 단일 키/값 쌍을 포함하는 연관 배열을 반환해야 하며, 이 반환값들로 그룹화된 값의 새로운 컬렉션이 만들어집니다.
 
 ```php
 $collection = collect([
@@ -2413,7 +2413,7 @@ $collection->nth(4, 1);
 #### `only()`
 
 <!-- The `only` method returns the items in the collection with the specified keys: -->
-`only` 메서드는 지정된 키를 사용하여 컬렉션의 항목을 반환합니다.
+`only` 메서드는 컬렉션에서 지정된 키를 가진 항목들만 반환합니다.
 
 ```php
 $collection = collect([
@@ -2434,7 +2434,7 @@ $filtered->all();
 `only`의 반대에 대해서는 [except](#method-except) 메서드를 참조하세요.
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-only)을 사용할 때 수정됩니다.
+> 이 메서드는 [Eloquent Collections](/docs/12.x/eloquent-collections#method-only)을 사용할 때 동작이 달라집니다.
 
 <a name="method-pad"></a>
 <!-- #### `pad()` -->
@@ -2467,7 +2467,7 @@ $filtered->all();
 #### `partition()`
 
 <!-- The `partition` method may be combined with PHP array destructuring to separate elements that pass a given truth test from those that do not: -->
-`partition` 메서드는 PHP 배열 구조 분해와 결합되어 주어진 진실 테스트를 통과하는 요소를 그렇지 않은 요소와 분리할 수 있습니다.
+`partition` 메서드는 PHP 배열 구조 분해 할당과 결합하여, 특정 조건을 통과하는 요소와 통과하지 못하는 요소를 분리할 수 있습니다:
 
 ```php
 $collection = collect([1, 2, 3, 4, 5, 6]);
@@ -2486,14 +2486,14 @@ $equalOrAboveThree->all();
 ```
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent collections](/docs/12.x/eloquent-collections#method-partition)과 상호 작용할 때 수정됩니다.
+> 이 메서드는 [Eloquent collections](/docs/12.x/eloquent-collections#method-partition)과 상호작용할 때 동작이 달라집니다.
 
 <a name="method-percentage"></a>
 <!-- #### `percentage()` -->
 #### `percentage()`
 
 <!-- The `percentage` method may be used to quickly determine the percentage of items in the collection that pass a given truth test: -->
-`percentage` 메서드를 사용하면 컬렉션에서 특정 진실성 테스트를 통과한 항목의 비율을 빠르게 확인할 수 있습니다.
+`percentage` 메서드는 컬렉션 내에서 주어진 조건을 통과하는 항목의 백분율을 간단히 구할 수 있도록 해줍니다.
 
 ```php
 $collection = collect([1, 1, 2, 2, 2, 3]);
@@ -2801,7 +2801,7 @@ $collection->random();
 ```
 
 <!-- You may pass an integer to `random` to specify how many items you would like to randomly retrieve. A collection of items is always returned when explicitly passing the number of items you wish to receive: -->
-`random`에 정수를 전달하여 무작위로 검색하려는 항목 수를 지정할 수 있습니다. 수신하려는 항목 수를 명시적으로 전달할 때 항목 컬렉션이 항상 반환됩니다.
+무작위로 여러 개의 항목을 가져오고 싶다면 `random`에 정수 값을 인수로 전달할 수 있습니다. 가져올 항목의 개수를 명시적으로 지정하면, 항상 컬렉션이 반환됩니다.
 
 ```php
 $random = $collection->random(3);
@@ -2958,7 +2958,7 @@ $replaced->all();
 #### `replaceRecursive()`
 
 <!-- The `replaceRecursive` method behaves similarly to `replace`, but it will recur into arrays and apply the same replacement process to the inner values: -->
-`replaceRecursive` 메서드는 `replace`와 유사하게 동작하지만 배열 내부를 재귀적으로 탐색하여 내부 값에도 동일한 대체 프로세스를 적용합니다.
+`replaceRecursive` 메서드는 `replace`와 유사하게 동작하지만 배열 내부로 재귀적으로 들어가 내부 값에도 동일한 대체 과정을 적용합니다.
 
 ```php
 $collection = collect([
@@ -3031,7 +3031,7 @@ collect([2, 4, 6, 8])->search('4', strict: true);
 ```
 
 <!-- Alternatively, you may provide your own closure to search for the first item that passes a given truth test: -->
-또는 주어진 진실성 테스트를 통과한 첫 번째 항목을 검색하기 위해 자체 클로저를 제공할 수도 있습니다.
+또는 주어진 참 조건을 통과하는 첫 번째 항목을 검색하도록 직접 클로저를 제공할 수도 있습니다:
 
 ```php
 collect([2, 4, 6, 8])->search(function (int $item, int $key) {
@@ -3165,7 +3165,7 @@ $subset->all();
 ```
 
 > [!WARNING]
-> 지정된 값을 찾을 수 없거나 콜백이 `true`를 반환하지 않는 경우 `skipUntil` 메서드는 빈 컬렉션을 반환합니다.
+> 주어진 값을 찾지 못하거나 콜백이 `true`를 반환하지 않으면 `skipUntil` 메서드는 빈 컬렉션을 반환합니다.
 
 <a name="method-skipwhile"></a>
 <!-- #### `skipWhile()` -->
@@ -3264,7 +3264,7 @@ $chunks->toArray();
 #### `sole()`
 
 <!-- The `sole` method returns the first element in the collection that passes a given truth test, but only if the truth test matches exactly one element: -->
-`sole` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 첫 번째 요소를 반환합니다. 단, 진실성 테스트가 정확히 하나의 요소와 일치하는 경우에만 해당됩니다.
+`sole` 메서드는 주어진 조건을 만족하는 요소가 정확히 하나만 있을 때, 그 첫 번째 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->sole(function (int $value, int $key) {
@@ -3633,7 +3633,7 @@ $groups->all();
 #### `splitIn()`
 
 <!-- The `splitIn` method breaks a collection into the given number of groups, filling non-terminal groups completely before allocating the remainder to the final group: -->
-`splitIn` 메서드는 컬렉션을 지정된 수의 그룹으로 나누어 비종단 그룹을 완전히 채우고 나머지를 최종 그룹에 할당합니다.
+`splitIn` 메서드는 컬렉션을 지정한 개수의 그룹으로 나눕니다. 이때 마지막 그룹을 제외한 다른 그룹들은 가능한 한 완전히 채워진 후, 남은 항목들을 마지막 그룹에 할당합니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -3752,7 +3752,7 @@ $subset->all();
 ```
 
 > [!WARNING]
-> 지정된 값을 찾을 수 없거나 콜백이 `true`를 반환하지 않는 경우 `takeUntil` 메서드는 컬렉션의 모든 항목을 반환합니다.
+> 지정한 값을 찾지 못하거나 콜백이 `true`를 반환하지 않으면 `takeUntil` 메서드는 컬렉션의 모든 항목을 반환합니다.
 
 <a name="method-takewhile"></a>
 <!-- #### `takeWhile()` -->
@@ -3831,7 +3831,7 @@ $collection->toArray();
 ```
 
 > [!WARNING]
-> `toArray`는 또한 `Arrayable`의 인스턴스인 컬렉션의 모든 중첩 개체를 배열로 변환합니다. 컬렉션의 기본이 되는 원시 배열을 얻으려면 대신 [all](#method-all) 메서드를 사용하세요.
+> `toArray`는 `Arrayable`의 인스턴스인 컬렉션의 모든 중첩 객체도 배열로 변환합니다. 컬렉션의 원본 배열을 가져오려면 대신 [all](#method-all) 메서드를 사용하세요.
 
 <a name="method-tojson"></a>
 <!-- #### `toJson()` -->
@@ -3881,7 +3881,7 @@ $collection->all();
 ```
 
 > [!WARNING]
-> 대부분의 다른 컬렉션 메서드와 달리 `transform`는 컬렉션 자체를 수정합니다. 대신 새 컬렉션을 생성하려면 [map](#method-map) 메서드를 사용하세요.
+> 대부분의 다른 컬렉션 메서드와 달리 `transform`은 컬렉션 자체를 수정합니다. 대신 새 컬렉션을 만들려면 [map](#method-map) 메서드를 사용하세요.
 
 <a name="method-undot"></a>
 <!-- #### `undot()` -->
@@ -4004,7 +4004,7 @@ $unique->values()->all();
 `unique` 메서드는 항목 값을 확인할 때 "느슨한" 비교를 사용합니다. 즉, 정수 값이 있는 문자열은 동일한 값의 정수와 동일한 것으로 간주됩니다. "엄격한" 비교를 사용하여 필터링하려면 [uniqueStrict](#method-uniquestrict) 메서드를 사용하세요.
 
 > [!NOTE]
-> 이 메서드의 동작은 [Eloquent Collections](/docs/12.x/eloquent-collections#method-unique)을 사용할 때 수정됩니다.
+> 이 메서드는 [Eloquent Collections](/docs/12.x/eloquent-collections#method-unique)을 사용할 때 동작이 달라집니다.
 
 <a name="method-uniquestrict"></a>
 <!-- #### `uniqueStrict()` -->
@@ -4207,7 +4207,7 @@ $collection->all();
 ```
 
 <!-- A second closure may be passed to the `whenEmpty` method that will be executed when the collection is not empty: -->
-컬렉션이 비어 있지 않을 때 실행할 두 번째 클로저를 `whenEmpty` 메서드에 전달할 수 있습니다.
+`whenEmpty` 메서드에 두 번째 클로저를 전달할 수 있습니다. 이 클로저는 컬렉션이 비어 있지 않을 때 실행됩니다.
 
 ```php
 $collection = collect(['Michael', 'Tom']);
@@ -4256,7 +4256,7 @@ $collection->all();
 ```
 
 <!-- A second closure may be passed to the `whenNotEmpty` method that will be executed when the collection is empty: -->
-컬렉션이 비어 있을 때 실행할 두 번째 클로저를 `whenNotEmpty` 메서드에 전달할 수 있습니다.
+`whenNotEmpty` 메서드에 두 번째 클로저를 전달할 수 있습니다. 이 클로저는 컬렉션이 비어 있을 때 실행됩니다.
 
 ```php
 $collection = collect();
@@ -4368,7 +4368,7 @@ $filtered->all();
 #### `whereIn()`
 
 <!-- The `whereIn` method removes elements from the collection that do not have a specified item value that is contained within the given array: -->
-`whereIn` 메서드는 컬렉션에서 지정된 항목의 값이 주어진 배열에 포함되지 않는 요소를 제거합니다.
+`whereIn` 메서드는 컬렉션에서 지정된 키의 값이 주어진 배열에 포함되지 않는 요소를 제거합니다.
 
 ```php
 $collection = collect([
@@ -4457,7 +4457,7 @@ $filtered->all();
 #### `whereNotIn()`
 
 <!-- The `whereNotIn` method removes elements from the collection that have a specified item value that is contained within the given array: -->
-`whereNotIn` 메서드는 컬렉션에서 지정된 항목의 값이 주어진 배열에 포함되는 요소를 제거합니다.
+`whereNotIn` 메서드는 컬렉션에서 지정된 키의 값이 주어진 배열에 포함되는 요소를 제거합니다.
 
 ```php
 $collection = collect([
@@ -4494,7 +4494,7 @@ $filtered->all();
 #### `whereNotNull()`
 
 <!-- The `whereNotNull` method returns items from the collection where the given key is not `null`: -->
-`whereNotNull` 메서드는 컬렉션에서 주어진 키의 값이 `null`이 아닌 항목을 반환합니다.
+`whereNotNull` 메서드는 컬렉션에서 지정된 키의 값이 `null`이 아닌 항목을 반환합니다.
 
 ```php
 $collection = collect([
@@ -4611,7 +4611,7 @@ $users->each->markAsVip();
 ```
 
 <!-- Likewise, we can use the `sum` higher order message to gather the total number of "votes" for a collection of users: -->
-마찬가지로 `sum` 고차 메시지를 사용하여 사용자 모음에 대한 총 "투표" 수를 수집할 수 있습니다.
+마찬가지로, 컬렉션에 속한 사용자들의 "votes" 총합을 구하려면 `sum` 고차 메시지를 사용할 수 있습니다.
 
 ```php
 $users = User::where('group', 'Development')->get();
@@ -4941,7 +4941,7 @@ LazyCollection::make(function () {
 </div>
 
 > [!WARNING]
-> 컬렉션을 변경하는 메서드(예: `shift`, `pop`, `prepend` 등)는 `LazyCollection` 클래스에서 사용할 수 **없습니다**.
+> 컬렉션을 변경하는 메서드(`shift`, `pop`, `prepend` 등)는 `LazyCollection` 클래스에서 사용할 수 **없습니다**.
 
 <a name="lazy-collection-methods"></a>
 <!-- ### Lazy Collection Methods -->
@@ -4993,7 +4993,7 @@ Invoice::pending()->cursor()
 #### `tapEach()`
 
 <!-- While the `each` method calls the given callback for each item in the collection right away, the `tapEach` method only calls the given callback as the items are being pulled out of the list one by one: -->
-`each` 메서드는 컬렉션의 각 항목에 대해 지정된 콜백을 즉시 호출하는 반면, `tapEach` 메서드는 목록에서 항목을 하나씩 가져올 때만 지정된 콜백을 호출합니다.
+`each` 메서드는 컬렉션의 각 항목에 대해 지정된 콜백을 즉시 호출하는 반면, `tapEach` 메서드는 항목을 목록에서 하나씩 가져올 때만 지정된 콜백을 호출합니다.
 
 ```php
 // Nothing has been dumped so far...
@@ -5052,7 +5052,7 @@ $users->take(20)->all();
 #### `withHeartbeat()`
 
 <!-- The `withHeartbeat` method allows you to execute a callback at regular time intervals while a lazy collection is being enumerated. This is particularly useful for long-running operations that require periodic maintenance tasks, such as extending locks or sending progress updates: -->
-`withHeartbeat` 메서드를 사용하면 지연 컬렉션이 열거되는 동안 정기적인 시간 간격으로 콜백을 실행할 수 있습니다. 이는 잠금 유효기간 연장 또는 진행률 업데이트 전송과 같이 정기적인 유지 관리 작업이 필요한 장기 실행 작업에 특히 유용합니다.
+`withHeartbeat` 메서드를 사용하면 지연 컬렉션이 열거되는 동안 정기적인 시간 간격으로 콜백을 실행할 수 있습니다. 이는 잠금 유효 기간 연장 또는 진행률 업데이트 전송과 같이 정기적인 유지 관리 작업이 필요한 장기 실행 작업에 특히 유용합니다.
 
 ```php
 use Carbon\CarbonInterval;

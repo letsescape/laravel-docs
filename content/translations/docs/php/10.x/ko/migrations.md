@@ -30,10 +30,10 @@
 ## Introduction
 
 <!-- Migrations are like version control for your database, allowing your team to define and share the application's database schema definition. If you have ever had to tell a teammate to manually add a column to their local database schema after pulling in your changes from source control, you've faced the problem that database migrations solve. -->
-마이그레이션은 데이터베이스의 버전 관리를 가능하게 해주며, 팀원들이 애플리케이션의 데이터베이스 스키마 정의를 명확히 공유하도록 도와줍니다. 만약 여러분이 소스 컨트롤에서 변경 사항을 받은 동료에게 "데이터베이스에 컬럼을 직접 추가해 주세요"라고 안내했던 경험이 있다면, 바로 그 문제를 마이그레이션으로 해결할 수 있습니다.
+마이그레이션은 데이터베이스를 위한 버전 관리와 같습니다. 팀이 애플리케이션의 데이터베이스 스키마 정의를 함께 정의하고 공유할 수 있게 해 줍니다. 소스 컨트롤에서 변경 사항을 가져온 뒤, 팀원에게 로컬 데이터베이스 스키마에 컬럼을 수동으로 추가하라고 말해야 했던 적이 있다면, 이미 데이터베이스 마이그레이션이 해결하려는 문제를 겪어 본 것입니다.
 
 <!-- The Laravel `Schema` [facade](/docs/10.x/facades) provides database agnostic support for creating and manipulating tables across all of Laravel's supported database systems. Typically, migrations will use this facade to create and modify database tables and columns. -->
-Laravel의 `Schema` [facade](/docs/10.x/facades)는 Laravel에서 지원하는 모든 데이터베이스 시스템에서 데이터베이스 테이블을 생성하고 조작할 수 있도록 데이터베이스에 독립적인 기능을 제공합니다. 일반적으로 마이그레이션은 이 파사드를 활용하여 데이터베이스의 테이블과 컬럼을 생성 및 수정합니다.
+Laravel의 `Schema` [facade](/docs/10.x/facades)는 Laravel이 지원하는 모든 데이터베이스 시스템에서 테이블을 생성하고 조작할 수 있도록 데이터베이스에 구애받지 않는 기능을 제공합니다. 일반적으로 마이그레이션은 이 파사드를 사용해 데이터베이스 테이블과 컬럼을 생성하고 수정합니다.
 
 <a name="generating-migrations"></a>
 <a id="writing-migrations" data-translation-alias="true"></a>
@@ -41,27 +41,27 @@ Laravel의 `Schema` [facade](/docs/10.x/facades)는 Laravel에서 지원하는 �
 ## Generating Migrations
 
 <!-- You may use the `make:migration` [Artisan command](/docs/10.x/artisan) to generate a database migration. The new migration will be placed in your `database/migrations` directory. Each migration filename contains a timestamp that allows Laravel to determine the order of the migrations: -->
-`make:migration` [Artisan command](/docs/10.x/artisan)를 사용해 데이터베이스 마이그레이션 파일을 생성할 수 있습니다. 새로 생성된 마이그레이션 파일은 `database/migrations` 디렉터리에 저장됩니다. 각 마이그레이션 파일명에는 타임스탬프가 포함되어 있어 Laravel이 마이그레이션 실행 순서를 결정할 수 있습니다.
+`make:migration` [Artisan command](/docs/10.x/artisan)을 사용해 데이터베이스 마이그레이션을 생성할 수 있습니다. 새 마이그레이션은 `database/migrations` 디렉터리에 배치됩니다. 각 마이그레이션 파일 이름에는 Laravel이 마이그레이션 순서를 결정할 수 있도록 타임스탬프가 포함됩니다:
 
 ```shell
 php artisan make:migration create_flights_table
 ```
 
 <!-- Laravel will use the name of the migration to attempt to guess the name of the table and whether or not the migration will be creating a new table. If Laravel is able to determine the table name from the migration name, Laravel will pre-fill the generated migration file with the specified table. Otherwise, you may simply specify the table in the migration file manually. -->
-Laravel은 마이그레이션 파일의 이름을 참고하여 어떤 테이블을 대상으로 하는지, 그리고 새 테이블을 생성하는지 여부를 추론하려 시도합니다. Laravel이 마이그레이션 이름에서 테이블명을 알아낼 수 있다면, 생성된 마이그레이션 파일의 내용을 미리 채워줍니다. 만약 자동으로 추론되지 않는다면, 마이그레이션 파일에서 직접 테이블명을 지정하시면 됩니다.
+Laravel은 마이그레이션 이름을 사용하여 테이블 이름과, 해당 마이그레이션이 새 테이블을 생성하는지 여부를 추측하려고 시도합니다. Laravel이 마이그레이션 이름에서 테이블 이름을 확인할 수 있으면, 생성된 마이그레이션 파일에 지정된 테이블을 미리 채워 넣습니다. 그렇지 않은 경우에는 마이그레이션 파일에서 테이블을 직접 지정하면 됩니다.
 
 <!-- If you would like to specify a custom path for the generated migration, you may use the `--path` option when executing the `make:migration` command. The given path should be relative to your application's base path. -->
-생성된 마이그레이션의 저장 경로를 따로 지정하고 싶다면, `make:migration` 명령어 실행 시 `--path` 옵션을 사용할 수 있습니다. 입력하는 경로는 애플리케이션의 최상위 경로에서 상대경로로 작성해야 합니다.
+생성되는 마이그레이션의 사용자 지정 경로를 지정하려면 `make:migration` 명령어를 실행할 때 `--path` 옵션을 사용할 수 있습니다. 지정한 경로는 애플리케이션의 기본 경로를 기준으로 한 상대 경로여야 합니다.
 
 > [!NOTE]
-> 마이그레이션 스텁(stub)은 [stub publishing](/docs/10.x/artisan#stub-customization)을 통해 커스터마이징할 수 있습니다.
+> 마이그레이션의 스텁(stub)을 커스터마이즈하고 싶다면 [stub publishing](/docs/10.x/artisan#stub-customization) 기능을 활용할 수 있습니다.
 
 <a name="squashing-migrations"></a>
 <!-- ### Squashing Migrations -->
 ### Squashing Migrations
 
 <!-- As you build your application, you may accumulate more and more migrations over time. This can lead to your `database/migrations` directory becoming bloated with potentially hundreds of migrations. If you would like, you may "squash" your migrations into a single SQL file. To get started, execute the `schema:dump` command: -->
-애플리케이션을 개발하다 보면 시간이 지나면서 마이그레이션 파일이 점점 많아질 수 있습니다. 이로 인해 `database/migrations` 디렉터리에 수백 개의 마이그레이션이 쌓여 비대해질 수 있습니다. 이런 경우, 마이그레이션을 하나의 SQL 파일로 "스쿼시(squash)"하여 관리할 수 있습니다. 시작하려면 `schema:dump` 명령어를 실행하세요.
+애플리케이션을 개발하다 보면 시간이 지나면서 마이그레이션이 점점 더 많이 쌓일 수 있습니다. 이로 인해 `database/migrations` 디렉터리가 수백 개의 마이그레이션으로 비대해질 수 있습니다. 원한다면 마이그레이션을 하나의 SQL 파일로 "스쿼싱"할 수 있습니다. 시작하려면 `schema:dump` 명령어를 실행합니다.
 
 ```shell
 php artisan schema:dump
@@ -71,7 +71,7 @@ php artisan schema:dump --prune
 ```
 
 <!-- When you execute this command, Laravel will write a "schema" file to your application's `database/schema` directory. The schema file's name will correspond to the database connection. Now, when you attempt to migrate your database and no other migrations have been executed, Laravel will first execute the SQL statements in the schema file of the database connection you are using. After executing the schema file's SQL statements, Laravel will execute any remaining migrations that were not part of the schema dump. -->
-이 명령어를 실행하면, Laravel은 애플리케이션의 `database/schema` 디렉터리에 "스키마" 파일을 생성합니다. 파일명은 데이터베이스 연결 이름과 일치합니다. 이제 데이터베이스에 마이그레이션을 적용하려고 할 때, 아직 마이그레이션이 실행된 적이 없다면 Laravel은 우선 해당 데이터베이스 연결의 스키마 파일에 들어 있는 SQL을 실행합니다. 스키마 파일 실행 후, 스키마 덤프에 포함되지 않은 나머지 마이그레이션만 추가로 실행합니다.
+이 명령어를 실행하면 Laravel은 애플리케이션의 `database/schema` 디렉터리에 "schema" 파일을 작성합니다. 스키마 파일의 이름은 데이터베이스 연결에 대응됩니다. 이제 데이터베이스를 마이그레이션하려고 할 때 아직 실행된 다른 마이그레이션이 없다면, Laravel은 먼저 현재 사용하는 데이터베이스 연결의 스키마 파일에 있는 SQL 문을 실행합니다. 스키마 파일의 SQL 문을 실행한 뒤에는, 스키마 덤프에 포함되지 않은 나머지 마이그레이션을 실행합니다.
 
 <!-- If your application's tests use a different database connection than the one you typically use during local development, you should ensure you have dumped a schema file using that database connection so that your tests are able to build your database. You may wish to do this after dumping the database connection you typically use during local development: -->
 애플리케이션 테스트에서 로컬 개발 시 사용하는 데이터베이스와 다른 데이터베이스 연결을 사용한다면, 반드시 그 데이터베이스 연결을 사용해서도 스키마 파일을 덤프하세요. 이렇게 하면 테스트 실행 시 데이터베이스를 올바르게 구축할 수 있습니다. 일반적으로 로컬 개발용 연결의 스키마를 먼저 덤프한 후, 테스트용 연결에 대해 덤프를 진행합니다.
@@ -92,7 +92,7 @@ php artisan schema:dump --database=testing --prune
 ## Migration Structure
 
 <!-- A migration class contains two methods: `up` and `down`. The `up` method is used to add new tables, columns, or indexes to your database, while the `down` method should reverse the operations performed by the `up` method. -->
-마이그레이션 클래스는 `up`과 `down` 두 개의 메서드를 가집니다. `up` 메서드는 데이터베이스에 새로운 테이블, 컬럼, 인덱스를 추가하는 작업에 사용하며, `down` 메서드는 `up`에서 수행한 작업을 되돌릴 수 있도록 반대로 동작해야 합니다.
+마이그레이션 클래스에는 `up`과 `down` 두 개의 메서드가 포함됩니다. `up` 메서드는 데이터베이스에 새 테이블, 컬럼 또는 인덱스를 추가하는 데 사용되며, `down` 메서드는 `up` 메서드가 수행한 작업을 되돌려야 합니다.
 
 <!-- Within both of these methods, you may use the Laravel schema builder to expressively create and modify tables. To learn about all of the methods available on the `Schema` builder, [check out its documentation](#creating-tables). For example, the following migration creates a `flights` table: -->
 이 두 메서드 내부에서는 Laravel 스키마 빌더(schema builder)를 사용하여 직관적으로 테이블을 생성하거나 수정할 수 있습니다. `Schema` 빌더에서 사용할 수 있는 모든 메서드에 대해 더 자세한 정보가 필요하다면 [check out its documentation](#creating-tables)를 참고하시기 바랍니다. 예를 들어, 아래 마이그레이션에서는 `flights` 테이블을 생성합니다.
@@ -134,7 +134,7 @@ return new class extends Migration
 #### Setting the Migration Connection
 
 <!-- If your migration will be interacting with a database connection other than your application's default database connection, you should set the `$connection` property of your migration: -->
-마이그레이션이 애플리케이션의 기본 데이터베이스 연결이 아닌 다른 데이터베이스 연결을 사용해야 한다면, 마이그레이션 클래스의 `$connection` 속성을 설정해 주세요.
+마이그레이션이 애플리케이션의 기본 데이터베이스 연결이 아닌 다른 데이터베이스 연결과 상호작용해야 한다면, 마이그레이션의 `$connection` 속성을 설정해야 합니다.
 
 ```
 /**
@@ -158,7 +158,7 @@ public function up(): void
 ## Running Migrations
 
 <!-- To run all of your outstanding migrations, execute the `migrate` Artisan command: -->
-아직 실행하지 않은 모든 마이그레이션을 한 번에 적용하려면, `migrate` Artisan 명령어를 실행하세요.
+아직 실행되지 않은 모든 마이그레이션을 실행하려면 `migrate` Artisan 명령어를 실행합니다.
 
 ```shell
 php artisan migrate
@@ -172,7 +172,7 @@ php artisan migrate:status
 ```
 
 <!-- If you would like to see the SQL statements that will be executed by the migrations without actually running them, you may provide the `--pretend` flag to the `migrate` command: -->
-마이그레이션이 실제로 실행되지는 않고, 어떤 SQL 문이 실행될지 미리 보고 싶다면, `migrate` 명령에 `--pretend` 플래그를 추가할 수 있습니다.
+마이그레이션을 실제로 실행하지 않고 실행될 SQL 문만 확인하려면 `migrate` 명령어에 `--pretend` 플래그를 제공할 수 있습니다.
 
 ```shell
 php artisan migrate --pretend
@@ -182,10 +182,10 @@ php artisan migrate --pretend
 #### Isolating Migration Execution
 
 <!-- If you are deploying your application across multiple servers and running migrations as part of your deployment process, you likely do not want two servers attempting to migrate the database at the same time. To avoid this, you may use the `isolated` option when invoking the `migrate` command. -->
-여러 서버에 애플리케이션을 배포하고, 배포 과정 중에 마이그레이션을 실행하는 경우, 두 서버가 동시에 같은 데이터베이스에 마이그레이션을 적용하는 상황을 피하고 싶을 수 있습니다. 이러한 경우, `migrate` 명령 실행 시 `isolated` 옵션을 사용할 수 있습니다.
+여러 서버에 애플리케이션을 배포하고, 배포 과정의 일부로 마이그레이션을 실행한다면 두 서버가 동시에 데이터베이스 마이그레이션을 시도하는 상황은 피하고 싶을 것입니다. 이를 방지하려면 `migrate` 명령어를 호출할 때 `isolated` 옵션을 사용할 수 있습니다.
 
 <!-- When the `isolated` option is provided, Laravel will acquire an atomic lock using your application's cache driver before attempting to run your migrations. All other attempts to run the `migrate` command while that lock is held will not execute; however, the command will still exit with a successful exit status code: -->
-`isolated` 옵션을 지정하면, Laravel이 마이그레이션을 실행하기 전에 애플리케이션의 캐시 드라이버를 활용하여 원자적(atomic) 락을 획득합니다. 락이 유지되는 동안 `migrate` 명령을 실행하려는 다른 모든 시도는 실제로 수행되지 않으며, 단지 성공적인 종료 코드와 함께 종료됩니다.
+`isolated` 옵션이 제공되면 Laravel은 마이그레이션 실행을 시도하기 전에 애플리케이션의 캐시 드라이버를 사용하여 atomic lock(원자적 잠금)을 획득합니다. 해당 잠금이 유지되는 동안 `migrate` 명령어를 실행하려는 다른 모든 시도는 실행되지 않습니다. 다만 명령어는 여전히 성공 종료 상태 코드로 종료됩니다.
 
 ```shell
 php artisan migrate --isolated
@@ -199,7 +199,7 @@ php artisan migrate --isolated
 #### Forcing Migrations to Run in Production
 
 <!-- Some migration operations are destructive, which means they may cause you to lose data. In order to protect you from running these commands against your production database, you will be prompted for confirmation before the commands are executed. To force the commands to run without a prompt, use the `--force` flag: -->
-일부 마이그레이션 작업은 파괴적일 수 있어 데이터 손실이 발생할 수도 있습니다. 이를 방지하기 위해, 프로덕션 데이터베이스에서 해당 명령을 실행하려고 하면 추가로 실행 여부를 확인하는 프롬프트가 표시됩니다. 프롬프트 없이 즉시 실행하려면 `--force` 플래그를 사용하세요.
+일부 마이그레이션 작업은 파괴적입니다. 즉, 데이터가 손실될 수 있습니다. 프로덕션 데이터베이스에 대해 이러한 명령어를 실행하는 것을 방지하기 위해, 명령어가 실행되기 전에 확인을 요청받게 됩니다. 프롬프트 없이 명령어를 강제로 실행하려면 `--force` 플래그를 사용합니다.
 
 ```shell
 php artisan migrate --force
@@ -210,35 +210,35 @@ php artisan migrate --force
 ### Rolling Back Migrations
 
 <!-- To roll back the latest migration operation, you may use the `rollback` Artisan command. This command rolls back the last "batch" of migrations, which may include multiple migration files: -->
-가장 최근에 실행된 마이그레이션 작업을 되돌리려면 `rollback` Artisan 명령어를 사용할 수 있습니다. 이 명령은 하나의 "배치(batch)"에 해당하는(여러 마이그레이션 파일 포함 가능) 모든 작업을 롤백합니다.
+가장 최근의 마이그레이션 작업을 롤백하려면 `rollback` Artisan 명령어를 사용할 수 있습니다. 이 명령어는 마지막 마이그레이션 "배치"를 롤백하며, 여기에는 여러 마이그레이션 파일이 포함될 수 있습니다.
 
 ```shell
 php artisan migrate:rollback
 ```
 
 <!-- You may roll back a limited number of migrations by providing the `step` option to the `rollback` command. For example, the following command will roll back the last five migrations: -->
-`rollback` 명령어에 `step` 옵션을 추가하면 최근 N개의 마이그레이션만 롤백할 수도 있습니다. 예를 들어, 다음 명령은 마지막 5개의 마이그레이션만 롤백합니다.
+`rollback` 명령에 `step` 옵션을 제공하여 제한된 수의 마이그레이션을 롤백할 수 있습니다. 예를 들어 다음 명령은 마지막 5개의 마이그레이션을 롤백합니다.
 
 ```shell
 php artisan migrate:rollback --step=5
 ```
 
 <!-- You may roll back a specific "batch" of migrations by providing the `batch` option to the `rollback` command, where the `batch` option corresponds to a batch value within your application's `migrations` database table. For example, the following command will roll back all migrations in batch three: -->
-특정 "배치(batch)"의 마이그레이션만 롤백하려면, `rollback` 명령어에 `batch` 옵션을 추가하면 됩니다. 이때 `batch` 값은 애플리케이션의 `migrations` 데이터베이스 테이블 내 배치 값에 해당합니다. 예를 들어, 다음 명령은 3번 배치에 속한 모든 마이그레이션만 롤백합니다.
+`rollback` 명령어에 `batch` 옵션을 제공하여 특정 마이그레이션 "배치"를 롤백할 수 있습니다. 여기서 `batch` 옵션은 애플리케이션의 `migrations` 데이터베이스 테이블 안에 있는 배치 값에 대응됩니다. 예를 들어, 다음 명령어는 배치 3에 속한 모든 마이그레이션을 롤백합니다.
 
  ```shell
  php artisan migrate:rollback --batch=3
  ```
 
 <!-- If you would like to see the SQL statements that will be executed by the migrations without actually running them, you may provide the `--pretend` flag to the `migrate:rollback` command: -->
-실제로 롤백을 실행하지 않고, 어떤 SQL 문이 실행될지 미리 확인하고 싶다면 `migrate:rollback` 명령에 `--pretend` 플래그를 추가하세요.
+마이그레이션을 실제로 실행하지 않고 실행될 SQL 문만 확인하려면 `migrate:rollback` 명령어에 `--pretend` 플래그를 제공할 수 있습니다.
 
 ```shell
 php artisan migrate:rollback --pretend
 ```
 
 <!-- The `migrate:reset` command will roll back all of your application's migrations: -->
-`migrate:reset` 명령어를 사용하면, 애플리케이션의 모든 마이그레이션을 한 번에 롤백할 수 있습니다.
+`migrate:reset` 명령어를 사용하면, 애플리케이션에 적용된 모든 마이그레이션을 한 번에 롤백할 수 있습니다.
 
 ```shell
 php artisan migrate:reset
@@ -249,7 +249,7 @@ php artisan migrate:reset
 #### Roll Back and Migrate Using a Single Command
 
 <!-- The `migrate:refresh` command will roll back all of your migrations and then execute the `migrate` command. This command effectively re-creates your entire database: -->
-`migrate:refresh` 명령어는 모든 마이그레이션을 롤백한 후 `migrate` 명령을 다시 실행합니다. 즉, 전체 데이터베이스를 한 번에 새로 만드는 효과가 있습니다.
+`migrate:refresh` 명령어는 모든 마이그레이션을 롤백한 뒤 `migrate` 명령어를 실행합니다. 이 명령어는 사실상 전체 데이터베이스를 다시 생성합니다.
 
 ```shell
 php artisan migrate:refresh
@@ -259,7 +259,7 @@ php artisan migrate:refresh --seed
 ```
 
 <!-- You may roll back and re-migrate a limited number of migrations by providing the `step` option to the `refresh` command. For example, the following command will roll back and re-migrate the last five migrations: -->
-`refresh` 명령어에 `step` 옵션을 지정하면, 최근 N개의 마이그레이션만 롤백하고 다시 마이그레이션할 수 있습니다. 예를 들어, 아래 명령은 최근 5개의 마이그레이션만 롤백 후 재실행합니다.
+`refresh` 명령에 `step` 옵션을 제공하여 제한된 수의 마이그레이션을 롤백하고 다시 마이그레이션할 수 있습니다. 예를 들어 다음 명령은 마지막 5개의 마이그레이션을 롤백하고 다시 마이그레이션합니다.
 
 ```shell
 php artisan migrate:refresh --step=5
@@ -270,7 +270,7 @@ php artisan migrate:refresh --step=5
 #### Drop All Tables and Migrate
 
 <!-- The `migrate:fresh` command will drop all tables from the database and then execute the `migrate` command: -->
-`migrate:fresh` 명령어는 데이터베이스의 모든 테이블을 삭제한 뒤, `migrate` 명령을 실행합니다.
+`migrate:fresh` 명령어는 데이터베이스에서 모든 테이블을 삭제한 뒤 `migrate` 명령어를 실행합니다.
 
 ```shell
 php artisan migrate:fresh
@@ -279,14 +279,14 @@ php artisan migrate:fresh --seed
 ```
 
 <!-- By default, the `migrate:fresh` command only drops tables from the default database connection. However, you may use the `--database` option to specify the database connection that should be migrated. The database connection name should correspond to a connection defined in your application's `database` [configuration file](/docs/10.x/configuration): -->
-기본적으로 `migrate:fresh` 명령어는 기본 데이터베이스 연결의 테이블만 삭제합니다. 하지만 `--database` 옵션을 사용해 특정 데이터베이스 연결을 지정할 수도 있습니다. 연결명은 애플리케이션의 `database` [configuration file](/docs/10.x/configuration)에 정의된 값과 일치해야 합니다.
+기본적으로 `migrate:fresh` 명령어는 기본 데이터베이스 연결의 테이블만 삭제합니다. 하지만 `--database` 옵션을 사용해 마이그레이션할 데이터베이스 연결을 지정할 수 있습니다. 데이터베이스 연결 이름은 애플리케이션의 `database` [configuration file](/docs/10.x/configuration)에 정의된 연결과 일치해야 합니다:
 
 ```shell
 php artisan migrate:fresh --database=admin
 ```
 
 > [!WARNING]
-> `migrate:fresh` 명령어는 테이블의 접두사와 상관없이 데이터베이스의 모든 테이블을 삭제합니다. 다른 애플리케이션과 공유하는 데이터베이스에서 사용할 때는 각별히 주의하세요.
+> `migrate:fresh` 명령어는 테이블 이름의 프리픽스(접두사)에 관계없이 데이터베이스의 모든 테이블을 삭제합니다. 다른 애플리케이션과 데이터베이스를 공유할 때는 사용에 특히 주의하세요.
 
 <a name="tables"></a>
 <!-- ## Tables -->
@@ -297,7 +297,7 @@ php artisan migrate:fresh --database=admin
 ### Creating Tables
 
 <!-- To create a new database table, use the `create` method on the `Schema` facade. The `create` method accepts two arguments: the first is the name of the table, while the second is a closure which receives a `Blueprint` object that may be used to define the new table: -->
-새로운 데이터베이스 테이블을 생성하려면, `Schema` 파사드의 `create` 메서드를 사용하세요. `create` 메서드는 두 개의 인자를 받습니다. 첫 번째는 생성할 테이블명, 두 번째는 신규 테이블을 정의할 수 있도록 `Blueprint` 오브젝트를 전달받는 클로저(익명 함수)입니다.
+새 데이터베이스 테이블을 생성하려면 `Schema` facade의 `create` 메서드를 사용합니다. `create` 메서드는 두 개의 인수를 받습니다. 첫 번째는 테이블 이름이고, 두 번째는 새 테이블을 정의하는 데 사용할 수 있는 `Blueprint` 객체를 전달받는 클로저입니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -312,7 +312,7 @@ Schema::create('users', function (Blueprint $table) {
 ```
 
 <!-- When creating the table, you may use any of the schema builder's [column methods](#creating-columns) to define the table's columns. -->
-테이블 생성시, 스키마 빌더의 [column methods](#creating-columns)를 자유롭게 사용하여 테이블의 컬럼을 정의할 수 있습니다.
+테이블을 생성할 때는 스키마 빌더의 [column methods](#creating-columns)를 사용하여 테이블의 컬럼을 정의할 수 있습니다.
 
 <a name="determining-table-column-existence"></a>
 <!-- #### Determining Table / Column Existence -->
@@ -336,7 +336,7 @@ if (Schema::hasColumn('users', 'email')) {
 #### Database Connection and Table Options
 
 <!-- If you want to perform a schema operation on a database connection that is not your application's default connection, use the `connection` method: -->
-기본 데이터베이스 연결이 아닌 다른 연결에 대해 스키마 작업을 수행하고 싶다면, `connection` 메서드를 사용하세요.
+애플리케이션의 기본 연결이 아닌 데이터베이스 연결에서 스키마 작업을 수행하려면 `connection` 메서드를 사용합니다.
 
 ```
 Schema::connection('sqlite')->create('users', function (Blueprint $table) {
@@ -368,7 +368,7 @@ Schema::create('users', function (Blueprint $table) {
 ```
 
 <!-- The `temporary` method may be used to indicate that the table should be "temporary". Temporary tables are only visible to the current connection's database session and are dropped automatically when the connection is closed: -->
-테이블을 "임시(temporary)"로 만들고 싶다면, `temporary` 메서드를 사용하세요. 임시 테이블은 현재 연결의 데이터베이스 세션에서만 보이고, 연결을 종료하면 자동으로 삭제됩니다.
+`temporary` 메서드는 해당 테이블이 "임시" 테이블이어야 함을 나타내는 데 사용할 수 있습니다. 임시 테이블은 현재 연결의 데이터베이스 세션에서만 보이며, 연결이 닫히면 자동으로 삭제됩니다.
 
 ```
 Schema::create('calculations', function (Blueprint $table) {
@@ -394,7 +394,7 @@ Schema::create('calculations', function (Blueprint $table) {
 ### Updating Tables
 
 <!-- The `table` method on the `Schema` facade may be used to update existing tables. Like the `create` method, the `table` method accepts two arguments: the name of the table and a closure that receives a `Blueprint` instance you may use to add columns or indexes to the table: -->
-기존 테이블을 수정하려면 `Schema` 파사드의 `table` 메서드를 사용하세요. `create` 메서드와 마찬가지로, `table` 메서드는 첫 번째 인자로 테이블명, 두 번째 인자로 컬럼이나 인덱스를 추가할 수 있는 `Blueprint` 인스턴스를 전달받는 클로저를 받습니다.
+`Schema` facade의 `table` 메서드는 기존 테이블을 수정하는 데 사용할 수 있습니다. `create` 메서드와 마찬가지로 `table` 메서드는 두 개의 인수를 받습니다. 테이블 이름과, 테이블에 컬럼이나 인덱스를 추가하는 데 사용할 수 있는 `Blueprint` 인스턴스를 전달받는 클로저입니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -410,7 +410,7 @@ Schema::table('users', function (Blueprint $table) {
 ### Renaming / Dropping Tables
 
 <!-- To rename an existing database table, use the `rename` method: -->
-기존 데이터베이스 테이블의 이름을 바꾸려면 `rename` 메서드를 사용하세요.
+기존 데이터베이스 테이블의 이름을 변경하려면 `rename` 메서드를 사용합니다.
 
 ```
 use Illuminate\Support\Facades\Schema;
@@ -432,7 +432,7 @@ Schema::dropIfExists('users');
 #### Renaming Tables With Foreign Keys
 
 <!-- Before renaming a table, you should verify that any foreign key constraints on the table have an explicit name in your migration files instead of letting Laravel assign a convention based name. Otherwise, the foreign key constraint name will refer to the old table name. -->
-테이블 이름을 변경하기 전에는, 해당 테이블의 외래 키 제약(foreign key constraint)에 대해 마이그레이션 파일 내에서 반드시 명시적으로 이름을 지정했는지 확인해야 합니다. 그렇지 않으면, 외래 키 제약 이름이 이전 테이블명을 참조할 수 있습니다.
+테이블 이름을 변경하기 전에, Laravel이 규칙 기반 이름을 자동으로 지정하도록 두지 말고 해당 테이블의 모든 외래 키 제약 조건에 명시적인 이름이 마이그레이션 파일에 지정되어 있는지 확인해야 합니다. 그렇지 않으면 외래 키 제약 조건 이름이 이전 테이블 이름을 참조하게 됩니다.
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -443,7 +443,7 @@ Schema::dropIfExists('users');
 ### Creating Columns
 
 <!-- The `table` method on the `Schema` facade may be used to update existing tables. Like the `create` method, the `table` method accepts two arguments: the name of the table and a closure that receives an `Illuminate\Database\Schema\Blueprint` instance you may use to add columns to the table: -->
-기존 테이블을 수정하려면 `Schema` 파사드의 `table` 메서드를 사용하세요. `create` 메서드와 마찬가지로, `table` 메서드는 첫 번째 인자로 테이블명, 두 번째 인자로 컬럼을 추가할 수 있는 `Illuminate\Database\Schema\Blueprint` 인스턴스를 전달받는 클로저를 받습니다.
+`Schema` 파사드의 `table` 메서드는 기존 테이블을 업데이트할 때 사용할 수 있습니다. `create` 메서드와 마찬가지로 `table` 메서드는 두 개의 인수를 받습니다. 테이블 이름과, 테이블에 컬럼을 추가할 때 사용할 수 있는 `Illuminate\Database\Schema\Blueprint` 인스턴스를 받는 클로저입니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -459,7 +459,7 @@ Schema::table('users', function (Blueprint $table) {
 ### Available Column Types
 
 <!-- The schema builder blueprint offers a variety of methods that correspond to the different types of columns you can add to your database tables. Each of the available methods are listed in the table below: -->
-스키마 빌더(Blueprint)는 데이터베이스 테이블에 추가할 수 있는 다양한 컬럼 타입에 해당하는 여러 메서드를 제공합니다. 사용 가능한 각각의 메서드는 아래 표에 정리되어 있습니다.
+스키마 빌더 블루프린트는 데이터베이스 테이블에 추가할 수 있는 다양한 컬럼 타입에 대응하는 여러 메서드를 제공합니다. 사용 가능한 각 메서드는 아래 표에 나열되어 있습니다.
 
 <!-- <div class="collection-method-list" markdown="1"> -->
 <div class="collection-method-list" markdown="1">
@@ -611,7 +611,7 @@ Schema::table('users', function (Blueprint $table) {
 #### `bigIncrements()`
 
 <!-- The `bigIncrements` method creates an auto-incrementing `UNSIGNED BIGINT` (primary key) equivalent column: -->
-`bigIncrements` 메서드는 자동 증가하는 `UNSIGNED BIGINT` (기본 키) 컬럼을 생성합니다.
+`bigIncrements` 메서드는 자동 증가하는 `UNSIGNED BIGINT`(기본 키)에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->bigIncrements('id');
@@ -622,7 +622,7 @@ $table->bigIncrements('id');
 #### `bigInteger()`
 
 <!-- The `bigInteger` method creates a `BIGINT` equivalent column: -->
-`bigInteger` 메서드는 `BIGINT` 타입의 컬럼을 생성합니다.
+`bigInteger` 메서드는 `BIGINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->bigInteger('votes');
@@ -633,7 +633,7 @@ $table->bigInteger('votes');
 #### `binary()`
 
 <!-- The `binary` method creates a `BLOB` equivalent column: -->
-`binary` 메서드는 `BLOB` 타입의 컬럼을 생성합니다.
+`binary` 메서드는 `BLOB`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->binary('photo');
@@ -644,7 +644,7 @@ $table->binary('photo');
 #### `boolean()`
 
 <!-- The `boolean` method creates a `BOOLEAN` equivalent column: -->
-`boolean` 메서드는 `BOOLEAN` 타입의 컬럼을 생성합니다.
+`boolean` 메서드는 `BOOLEAN`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->boolean('confirmed');
@@ -655,7 +655,7 @@ $table->boolean('confirmed');
 #### `char()`
 
 <!-- The `char` method creates a `CHAR` equivalent column with of a given length: -->
-`char` 메서드는 지정한 길이만큼의 `CHAR` 타입 컬럼을 생성합니다.
+`char` 메서드는 지정한 길이의 `CHAR`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->char('name', 100);
@@ -688,7 +688,7 @@ $table->dateTime('created_at', $precision = 0);
 #### `date()`
 
 <!-- The `date` method creates a `DATE` equivalent column: -->
-`date` 메서드는 `DATE` 타입의 컬럼을 생성합니다.
+`date` 메서드는 `DATE`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->date('created_at');
@@ -722,7 +722,7 @@ $table->double('amount', 8, 2);
 #### `enum()`
 
 <!-- The `enum` method creates a `ENUM` equivalent column with the given valid values: -->
-`enum` 메서드는 주어진 값 목록으로 제한되는 `ENUM`과 동등한 컬럼을 생성합니다.
+`enum` 메서드는 지정한 유효 값들을 가진 `ENUM`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->enum('difficulty', ['easy', 'hard']);
@@ -744,7 +744,7 @@ $table->float('amount', 8, 2);
 #### `foreignId()`
 
 <!-- The `foreignId` method creates an `UNSIGNED BIGINT` equivalent column: -->
-`foreignId` 메서드는 `UNSIGNED BIGINT`와 동등한 컬럼을 생성합니다.
+`foreignId` 메서드는 `UNSIGNED BIGINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->foreignId('user_id');
@@ -755,7 +755,7 @@ $table->foreignId('user_id');
 #### `foreignIdFor()`
 
 <!-- The `foreignIdFor` method adds a `{column}_id` equivalent column for a given model class. The column type will be `UNSIGNED BIGINT`, `CHAR(36)`, or `CHAR(26)` depending on the model key type: -->
-`foreignIdFor` 메서드는 주어진 모델 클래스에 대해 `{column}_id`와 동등한 컬럼을 추가합니다. 컬럼 타입은 모델의 키 타입에 따라 `UNSIGNED BIGINT`, `CHAR(36)`, 또는 `CHAR(26)`이 됩니다.
+`foreignIdFor` 메서드는 지정한 모델 클래스에 대해 `{column}_id`에 해당하는 컬럼을 추가합니다. 컬럼 타입은 모델 키 타입에 따라 `UNSIGNED BIGINT`, `CHAR(36)` 또는 `CHAR(26)`이 됩니다.
 
 ```
 $table->foreignIdFor(User::class);
@@ -766,7 +766,7 @@ $table->foreignIdFor(User::class);
 #### `foreignUlid()`
 
 <!-- The `foreignUlid` method creates a `ULID` equivalent column: -->
-`foreignUlid` 메서드는 `ULID`와 동등한 컬럼을 생성합니다.
+`foreignUlid` 메서드는 `ULID`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->foreignUlid('user_id');
@@ -777,7 +777,7 @@ $table->foreignUlid('user_id');
 #### `foreignUuid()`
 
 <!-- The `foreignUuid` method creates a `UUID` equivalent column: -->
-`foreignUuid` 메서드는 `UUID`와 동등한 컬럼을 생성합니다.
+`foreignUuid` 메서드는 `UUID`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->foreignUuid('user_id');
@@ -810,7 +810,7 @@ $table->geometry('positions');
 #### `id()`
 
 <!-- The `id` method is an alias of the `bigIncrements` method. By default, the method will create an `id` column; however, you may pass a column name if you would like to assign a different name to the column: -->
-`id` 메서드는 `bigIncrements` 메서드의 별칭입니다. 기본적으로 `id` 컬럼을 생성하지만, 다른 컬럼명을 지정하고 싶다면 이름을 직접 전달할 수 있습니다.
+`id` 메서드는 `bigIncrements` 메서드의 별칭입니다. 기본적으로 이 메서드는 `id` 컬럼을 생성합니다. 하지만 컬럼에 다른 이름을 지정하고 싶다면 컬럼 이름을 전달할 수 있습니다.
 
 ```
 $table->id();
@@ -821,7 +821,7 @@ $table->id();
 #### `increments()`
 
 <!-- The `increments` method creates an auto-incrementing `UNSIGNED INTEGER` equivalent column as a primary key: -->
-`increments` 메서드는 자동 증가하는 `UNSIGNED INTEGER` 타입의 컬럼을 기본키로 생성합니다.
+`increments` 메서드는 기본 키로 사용할 자동 증가 `UNSIGNED INTEGER`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->increments('id');
@@ -832,7 +832,7 @@ $table->increments('id');
 #### `integer()`
 
 <!-- The `integer` method creates an `INTEGER` equivalent column: -->
-`integer` 메서드는 `INTEGER`와 동등한 컬럼을 생성합니다.
+`integer` 메서드는 `INTEGER`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->integer('votes');
@@ -843,7 +843,7 @@ $table->integer('votes');
 #### `ipAddress()`
 
 <!-- The `ipAddress` method creates a `VARCHAR` equivalent column: -->
-`ipAddress` 메서드는 `VARCHAR`와 동등한 컬럼을 생성합니다.
+`ipAddress` 메서드는 `VARCHAR`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->ipAddress('visitor');
@@ -857,7 +857,7 @@ Postgres를 사용할 때는 `INET` 컬럼이 생성됩니다.
 #### `json()`
 
 <!-- The `json` method creates a `JSON` equivalent column: -->
-`json` 메서드는 `JSON`과 동등한 컬럼을 생성합니다.
+`json` 메서드는 `JSON`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->json('options');
@@ -868,7 +868,7 @@ $table->json('options');
 #### `jsonb()`
 
 <!-- The `jsonb` method creates a `JSONB` equivalent column: -->
-`jsonb` 메서드는 `JSONB`와 동등한 컬럼을 생성합니다.
+`jsonb` 메서드는 `JSONB`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->jsonb('options');
@@ -890,7 +890,7 @@ $table->lineString('positions');
 #### `longText()`
 
 <!-- The `longText` method creates a `LONGTEXT` equivalent column: -->
-`longText` 메서드는 `LONGTEXT`와 동등한 컬럼을 생성합니다.
+`longText` 메서드는 `LONGTEXT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->longText('description');
@@ -901,7 +901,7 @@ $table->longText('description');
 #### `macAddress()`
 
 <!-- The `macAddress` method creates a column that is intended to hold a MAC address. Some database systems, such as PostgreSQL, have a dedicated column type for this type of data. Other database systems will use a string equivalent column: -->
-`macAddress` 메서드는 MAC 주소를 저장하기 위한 컬럼을 생성합니다. PostgreSQL 등 일부 데이터베이스는 이 용도를 위한 전용 컬럼 타입을 제공합니다. 그 외에는 문자열 타입 컬럼이 사용됩니다.
+`macAddress` 메서드는 MAC 주소를 저장하기 위한 컬럼을 생성합니다. PostgreSQL과 같은 일부 데이터베이스 시스템은 이런 데이터 전용 컬럼 타입을 제공합니다. 다른 데이터베이스 시스템에서는 문자열에 해당하는 컬럼을 사용합니다.
 
 ```
 $table->macAddress('device');
@@ -912,7 +912,7 @@ $table->macAddress('device');
 #### `mediumIncrements()`
 
 <!-- The `mediumIncrements` method creates an auto-incrementing `UNSIGNED MEDIUMINT` equivalent column as a primary key: -->
-`mediumIncrements` 메서드는 자동 증가하는 `UNSIGNED MEDIUMINT` 타입의 컬럼을 기본키로 생성합니다.
+`mediumIncrements` 메서드는 기본 키로 사용할 자동 증가 `UNSIGNED MEDIUMINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->mediumIncrements('id');
@@ -923,7 +923,7 @@ $table->mediumIncrements('id');
 #### `mediumInteger()`
 
 <!-- The `mediumInteger` method creates a `MEDIUMINT` equivalent column: -->
-`mediumInteger` 메서드는 `MEDIUMINT`와 동등한 컬럼을 생성합니다.
+`mediumInteger` 메서드는 `MEDIUMINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->mediumInteger('votes');
@@ -934,7 +934,7 @@ $table->mediumInteger('votes');
 #### `mediumText()`
 
 <!-- The `mediumText` method creates a `MEDIUMTEXT` equivalent column: -->
-`mediumText` 메서드는 `MEDIUMTEXT`와 동등한 컬럼을 생성합니다.
+`mediumText` 메서드는 `MEDIUMTEXT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->mediumText('description');
@@ -948,7 +948,7 @@ $table->mediumText('description');
 `morphs` 메서드는 `{column}_id`와 동등한 컬럼과 `{column}_type` `VARCHAR`와 동등한 컬럼을 함께 추가하는 편의 메서드입니다. `{column}_id` 타입은 모델의 키 타입에 따라 `UNSIGNED BIGINT`, `CHAR(36)`, 또는 `CHAR(26)`이 됩니다.
 
 <!-- This method is intended to be used when defining the columns necessary for a polymorphic [Eloquent relationship](/docs/10.x/eloquent-relationships). In the following example, `taggable_id` and `taggable_type` columns would be created: -->
-이 메서드는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)를 만들 때 필요한 컬럼을 정의하기 위해 사용됩니다. 아래 예시에서는 `taggable_id`와 `taggable_type` 컬럼이 생성됩니다.
+이 메서드는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)에 필요한 열을 정의할 때 사용하기 위한 것입니다. 다음 예에서는 `taggable_id` 및 `taggable_type` 열이 생성됩니다.
 
 ```
 $table->morphs('taggable');
@@ -1058,7 +1058,7 @@ $table->polygon('position');
 #### `rememberToken()`
 
 <!-- The `rememberToken` method creates a nullable, `VARCHAR(100)` equivalent column that is intended to store the current "remember me" [authentication token](/docs/10.x/authentication#remembering-users): -->
-`rememberToken` 메서드는 현 사용자의 "remember me" [authentication token](/docs/10.x/authentication#remembering-users)을 저장하기 위한 nullable, `VARCHAR(100)`과 동등한 컬럼을 생성합니다.
+`rememberToken` 메서드는 현재 "로그인 상태 기억" [authentication token](/docs/10.x/authentication#remembering-users)을 저장하기 위한 nullable `VARCHAR(100)`과 동일한 컬럼을 생성합니다:
 
 ```
 $table->rememberToken();
@@ -1069,7 +1069,7 @@ $table->rememberToken();
 #### `set()`
 
 <!-- The `set` method creates a `SET` equivalent column with the given list of valid values: -->
-`set` 메서드는 전달된 값 목록으로 제한되는 `SET`과 동등한 컬럼을 생성합니다.
+`set` 메서드는 주어진 유효한 값 목록을 가진 `SET`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->set('flavors', ['strawberry', 'vanilla']);
@@ -1080,7 +1080,7 @@ $table->set('flavors', ['strawberry', 'vanilla']);
 #### `smallIncrements()`
 
 <!-- The `smallIncrements` method creates an auto-incrementing `UNSIGNED SMALLINT` equivalent column as a primary key: -->
-`smallIncrements` 메서드는 자동 증가하는 `UNSIGNED SMALLINT` 타입의 컬럼을 기본키로 생성합니다.
+`smallIncrements` 메서드는 기본 키로 사용할 자동 증가 `UNSIGNED SMALLINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->smallIncrements('id');
@@ -1091,7 +1091,7 @@ $table->smallIncrements('id');
 #### `smallInteger()`
 
 <!-- The `smallInteger` method creates a `SMALLINT` equivalent column: -->
-`smallInteger` 메서드는 `SMALLINT`와 동등한 컬럼을 생성합니다.
+`smallInteger` 메서드는 `SMALLINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->smallInteger('votes');
@@ -1124,7 +1124,7 @@ $table->softDeletes($column = 'deleted_at', $precision = 0);
 #### `string()`
 
 <!-- The `string` method creates a `VARCHAR` equivalent column of the given length: -->
-`string` 메서드는 지정한 길이의 `VARCHAR`와 동등한 컬럼을 생성합니다.
+`string` 메서드는 주어진 길이의 `VARCHAR`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->string('name', 100);
@@ -1135,7 +1135,7 @@ $table->string('name', 100);
 #### `text()`
 
 <!-- The `text` method creates a `TEXT` equivalent column: -->
-`text` 메서드는 `TEXT`와 동등한 컬럼을 생성합니다.
+`text` 메서드는 `TEXT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->text('description');
@@ -1212,7 +1212,7 @@ $table->timestamps($precision = 0);
 #### `tinyIncrements()`
 
 <!-- The `tinyIncrements` method creates an auto-incrementing `UNSIGNED TINYINT` equivalent column as a primary key: -->
-`tinyIncrements` 메서드는 자동 증가하는 `UNSIGNED TINYINT` 타입의 컬럼을 기본키로 생성합니다.
+`tinyIncrements` 메서드는 기본 키로 사용할 자동 증가 `UNSIGNED TINYINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->tinyIncrements('id');
@@ -1223,7 +1223,7 @@ $table->tinyIncrements('id');
 #### `tinyInteger()`
 
 <!-- The `tinyInteger` method creates a `TINYINT` equivalent column: -->
-`tinyInteger` 메서드는 `TINYINT`와 동등한 컬럼을 생성합니다.
+`tinyInteger` 메서드는 `TINYINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->tinyInteger('votes');
@@ -1234,7 +1234,7 @@ $table->tinyInteger('votes');
 #### `tinyText()`
 
 <!-- The `tinyText` method creates a `TINYTEXT` equivalent column: -->
-`tinyText` 메서드는 `TINYTEXT`와 동등한 컬럼을 생성합니다.
+`tinyText` 메서드는 `TINYTEXT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->tinyText('notes');
@@ -1245,7 +1245,7 @@ $table->tinyText('notes');
 #### `unsignedBigInteger()`
 
 <!-- The `unsignedBigInteger` method creates an `UNSIGNED BIGINT` equivalent column: -->
-`unsignedBigInteger` 메서드는 `UNSIGNED BIGINT`와 동등한 컬럼을 생성합니다.
+`unsignedBigInteger` 메서드는 `UNSIGNED BIGINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->unsignedBigInteger('votes');
@@ -1267,7 +1267,7 @@ $table->unsignedDecimal('amount', $precision = 8, $scale = 2);
 #### `unsignedInteger()`
 
 <!-- The `unsignedInteger` method creates an `UNSIGNED INTEGER` equivalent column: -->
-`unsignedInteger` 메서드는 `UNSIGNED INTEGER`와 동등한 컬럼을 생성합니다.
+`unsignedInteger` 메서드는 `UNSIGNED INTEGER`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->unsignedInteger('votes');
@@ -1278,7 +1278,7 @@ $table->unsignedInteger('votes');
 #### `unsignedMediumInteger()`
 
 <!-- The `unsignedMediumInteger` method creates an `UNSIGNED MEDIUMINT` equivalent column: -->
-`unsignedMediumInteger` 메서드는 `UNSIGNED MEDIUMINT`와 동등한 컬럼을 생성합니다.
+`unsignedMediumInteger` 메서드는 `UNSIGNED MEDIUMINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->unsignedMediumInteger('votes');
@@ -1289,7 +1289,7 @@ $table->unsignedMediumInteger('votes');
 #### `unsignedSmallInteger()`
 
 <!-- The `unsignedSmallInteger` method creates an `UNSIGNED SMALLINT` equivalent column: -->
-`unsignedSmallInteger` 메서드는 `UNSIGNED SMALLINT`와 동등한 컬럼을 생성합니다.
+`unsignedSmallInteger` 메서드는 `UNSIGNED SMALLINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->unsignedSmallInteger('votes');
@@ -1300,7 +1300,7 @@ $table->unsignedSmallInteger('votes');
 #### `unsignedTinyInteger()`
 
 <!-- The `unsignedTinyInteger` method creates an `UNSIGNED TINYINT` equivalent column: -->
-`unsignedTinyInteger` 메서드는 `UNSIGNED TINYINT`와 동등한 컬럼을 생성합니다.
+`unsignedTinyInteger` 메서드는 `UNSIGNED TINYINT`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->unsignedTinyInteger('votes');
@@ -1311,10 +1311,10 @@ $table->unsignedTinyInteger('votes');
 #### `ulidMorphs()`
 
 <!-- The `ulidMorphs` method is a convenience method that adds a `{column}_id` `CHAR(26)` equivalent column and a `{column}_type` `VARCHAR` equivalent column. -->
-`ulidMorphs` 메서드는 `{column}_id` `CHAR(26)`과 동등한 컬럼과 `{column}_type` `VARCHAR`와 동등한 컬럼을 한 번에 추가하는 편의 메서드입니다.
+`ulidMorphs` 메서드는 `{column}_id` `CHAR(26)`에 해당하는 열과 `{column}_type` `VARCHAR`에 해당하는 열을 추가하는 편의 메서드입니다.
 
 <!-- This method is intended to be used when defining the columns necessary for a polymorphic [Eloquent relationship](/docs/10.x/eloquent-relationships) that use ULID identifiers. In the following example, `taggable_id` and `taggable_type` columns would be created: -->
-이 메서드는 ULID 식별자를 사용하는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)에 필요한 컬럼을 정의할 때 사용됩니다. 아래 예시에서는 `taggable_id`와 `taggable_type` 컬럼이 생성됩니다.
+이 메서드는 ULID 식별자를 사용하는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)에 필요한 열을 정의할 때 사용하기 위한 것입니다. 다음 예에서는 `taggable_id` 및 `taggable_type` 열이 생성됩니다.
 
 ```
 $table->ulidMorphs('taggable');
@@ -1325,10 +1325,10 @@ $table->ulidMorphs('taggable');
 #### `uuidMorphs()`
 
 <!-- The `uuidMorphs` method is a convenience method that adds a `{column}_id` `CHAR(36)` equivalent column and a `{column}_type` `VARCHAR` equivalent column. -->
-`uuidMorphs` 메서드는 `{column}_id` `CHAR(36)`과 동등한 컬럼과 `{column}_type` `VARCHAR`와 동등한 컬럼을 한 번에 추가하는 편의 메서드입니다.
+`uuidMorphs` 메서드는 `{column}_id` `CHAR(36)`에 해당하는 열과 `{column}_type` `VARCHAR`에 해당하는 열을 추가하는 편의 메서드입니다.
 
 <!-- This method is intended to be used when defining the columns necessary for a polymorphic [Eloquent relationship](/docs/10.x/eloquent-relationships) that use UUID identifiers. In the following example, `taggable_id` and `taggable_type` columns would be created: -->
-이 메서드는 UUID 식별자를 사용하는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)에 필요한 컬럼을 정의할 때 사용됩니다. 아래 예시에서는 `taggable_id`와 `taggable_type` 컬럼이 생성됩니다.
+이 메서드는 UUID 식별자를 사용하는 다형성 [Eloquent relationship](/docs/10.x/eloquent-relationships)에 필요한 컬럼을 정의할 때 사용됩니다. 아래 예시에서는 `taggable_id` 및 `taggable_type` 두 컬럼이 생성됩니다.
 
 ```
 $table->uuidMorphs('taggable');
@@ -1339,7 +1339,7 @@ $table->uuidMorphs('taggable');
 #### `ulid()`
 
 <!-- The `ulid` method creates a `ULID` equivalent column: -->
-`ulid` 메서드는 `ULID`와 동등한 컬럼을 생성합니다.
+`ulid` 메서드는 `ULID`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->ulid('id');
@@ -1350,7 +1350,7 @@ $table->ulid('id');
 #### `uuid()`
 
 <!-- The `uuid` method creates a `UUID` equivalent column: -->
-`uuid` 메서드는 `UUID`와 동등한 컬럼을 생성합니다.
+`uuid` 메서드는 `UUID`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->uuid('id');
@@ -1361,7 +1361,7 @@ $table->uuid('id');
 #### `year()`
 
 <!-- The `year` method creates a `YEAR` equivalent column: -->
-`year` 메서드는 `YEAR`와 동등한 컬럼을 생성합니다.
+`year` 메서드는 `YEAR`에 해당하는 컬럼을 생성합니다.
 
 ```
 $table->year('birth_year');
@@ -1372,7 +1372,7 @@ $table->year('birth_year');
 ### Column Modifiers
 
 <!-- In addition to the column types listed above, there are several column "modifiers" you may use when adding a column to a database table. For example, to make the column "nullable", you may use the `nullable` method: -->
-위에서 소개한 컬럼 타입 외에도, 데이터베이스 테이블에 컬럼을 추가할 때 사용할 수 있는 다양한 "컬럼 수정자(modifiers)"가 있습니다. 예를 들어 컬럼을 "nullable"로 지정하고 싶을 때는 `nullable` 메서드를 사용할 수 있습니다.
+위에 나열된 컬럼 타입 외에도, 데이터베이스 테이블에 컬럼을 추가할 때 사용할 수 있는 여러 컬럼 "수정자(modifier)"가 있습니다. 예를 들어, 컬럼을 "nullable"로 만들려면 `nullable` 메서드를 사용할 수 있습니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -1384,7 +1384,7 @@ Schema::table('users', function (Blueprint $table) {
 ```
 
 <!-- The following table contains all of the available column modifiers. This list does not include [index modifiers](#creating-indexes): -->
-아래 표는 사용 가능한 모든 컬럼 수정자를 정리한 것입니다. 이 목록에는 [index modifiers](#creating-indexes)는 포함되어 있지 않습니다.
+다음 표에는 사용할 수 있는 모든 컬럼 수정자가 정리되어 있습니다. 이 목록에는 [index modifiers](#creating-indexes)가 포함되어 있지 않습니다.
 
 <!--
 Modifier  |  Description
@@ -1435,7 +1435,7 @@ Modifier  |  설명
 #### Default Expressions
 
 <!-- The `default` modifier accepts a value or an `Illuminate\Database\Query\Expression` instance. Using an `Expression` instance will prevent Laravel from wrapping the value in quotes and allow you to use database specific functions. One situation where this is particularly useful is when you need to assign default values to JSON columns: -->
-`default` 수정자는 값 또는 `Illuminate\Database\Query\Expression` 인스턴스를 인수로 받을 수 있습니다. `Expression` 인스턴스를 사용하면 Laravel이 해당 값을 따옴표로 감싸지 않으므로 데이터베이스 고유의 함수를 사용할 수 있습니다. 이 기능이 특히 유용한 대표적인 사례는 JSON 컬럼에 기본값을 할당해야 할 때입니다.
+`default` 수정자는 값 또는 `Illuminate\Database\Query\Expression` 인스턴스를 받을 수 있습니다. `Expression` 인스턴스를 사용하면 Laravel이 값을 따옴표로 감싸지 않으므로, 데이터베이스별 함수를 사용할 수 있습니다. 이 기능이 특히 유용한 경우는 JSON 컬럼에 기본값을 지정해야 할 때입니다.
 
 ```
 <?php
@@ -1462,7 +1462,7 @@ return new class extends Migration
 ```
 
 > [!WARNING]
-> 기본 표현식의 지원 여부는 데이터베이스 드라이버, 데이터베이스 버전, 컬럼 타입에 따라 다릅니다. 반드시 본인의 데이터베이스 공식 문서를 확인하십시오.
+> 기본 표현식 지원 여부는 사용 중인 데이터베이스 드라이버, 데이터베이스 버전, 그리고 필드 타입에 따라 다릅니다. 반드시 해당 데이터베이스의 공식 문서를 참고하시기 바랍니다.
 
 <a name="column-order"></a>
 <!-- #### Column Order -->
@@ -1484,7 +1484,7 @@ $table->after('password', function (Blueprint $table) {
 ### Modifying Columns
 
 <!-- The `change` method allows you to modify the type and attributes of existing columns. For example, you may wish to increase the size of a `string` column. To see the `change` method in action, let's increase the size of the `name` column from 25 to 50. To accomplish this, we simply define the new state of the column and then call the `change` method: -->
-`change` 메서드를 사용하면 기존 컬럼의 타입과 속성을 자유롭게 수정할 수 있습니다. 예를 들어, `string` 타입 컬럼의 길이를 늘리고 싶을 때 사용할 수 있습니다. `change` 메서드의 실제 사용 예를 보겠습니다. 아래처럼 `name` 컬럼의 길이를 25에서 50으로 늘리려면, 해당 컬럼의 새로운 속성을 정의한 후 `change` 메서드를 호출하면 됩니다.
+`change` 메서드를 사용하면 기존 컬럼의 타입과 속성을 수정할 수 있습니다. 예를 들어 `string` 컬럼의 크기를 늘리고 싶을 수 있습니다. `change` 메서드가 어떻게 동작하는지 보기 위해 `name` 컬럼의 크기를 25에서 50으로 늘려 보겠습니다. 이를 위해서는 컬럼의 새로운 상태를 정의한 다음 `change` 메서드를 호출하면 됩니다.
 
 ```
 Schema::table('users', function (Blueprint $table) {
@@ -1533,7 +1533,7 @@ use Illuminate\Database\DBAL\TimestampType;
 ### Renaming Columns
 
 <!-- To rename a column, you may use the `renameColumn` method provided by the schema builder: -->
-컬럼의 이름을 변경하려면, 스키마 빌더가 제공하는 `renameColumn` 메서드를 사용하면 됩니다.
+컬럼 이름을 변경하려면 스키마 빌더가 제공하는 `renameColumn` 메서드를 사용할 수 있습니다.
 
 ```
 Schema::table('users', function (Blueprint $table) {
@@ -1568,7 +1568,7 @@ Schema::table('users', function (Blueprint $table) {
 ### Dropping Columns
 
 <!-- To drop a column, you may use the `dropColumn` method on the schema builder: -->
-컬럼을 삭제하려면, 스키마 빌더에서 `dropColumn` 메서드를 사용할 수 있습니다.
+컬럼을 삭제하려면 스키마 빌더에서 `dropColumn` 메서드를 사용할 수 있습니다.
 
 ```
 Schema::table('users', function (Blueprint $table) {
@@ -1577,7 +1577,7 @@ Schema::table('users', function (Blueprint $table) {
 ```
 
 <!-- You may drop multiple columns from a table by passing an array of column names to the `dropColumn` method: -->
-여러 개의 컬럼을 한 번에 삭제하려면, 컬럼명 배열을 `dropColumn` 메서드에 전달하면 됩니다.
+컬럼 이름 배열을 `dropColumn` 메서드에 전달하면 테이블에서 여러 컬럼을 삭제할 수 있습니다.
 
 ```
 Schema::table('users', function (Blueprint $table) {
@@ -1597,7 +1597,7 @@ SQLite가 `3.35.0` 미만 버전이라면, `dropColumn` 메서드를 사용하�
 #### Available Command Aliases
 
 <!-- Laravel provides several convenient methods related to dropping common types of columns. Each of these methods is described in the table below: -->
-Laravel은 자주 사용되는 컬럼을 삭제하기 위한 여러 편리한 메서드를 제공합니다. 아래 표에서 각 명령어의 기능을 확인할 수 있습니다.
+Laravel은 자주 사용되는 컬럼 타입을 삭제하기 위한 몇 가지 편리한 메서드를 제공합니다. 각 메서드는 아래 표에 설명되어 있습니다.
 
 <!--
 Command  |  Description
@@ -1627,7 +1627,7 @@ Command  |  Description
 ### Creating Indexes
 
 <!-- The Laravel schema builder supports several types of indexes. The following example creates a new `email` column and specifies that its values should be unique. To create the index, we can chain the `unique` method onto the column definition: -->
-Laravel의 스키마 빌더는 여러 종류의 인덱스를 지원합니다. 아래 예제에서는 `email` 컬럼을 새로 추가하고 해당 컬럼 값이 유일해야 함을 명시합니다. 이때 `unique` 메서드를 컬럼 정의 뒤에 체이닝하면 인덱스가 생성됩니다.
+Laravel 스키마 빌더는 여러 타입의 인덱스를 지원합니다. 다음 예제는 새로운 `email` 컬럼을 생성하고 그 값이 고유해야 한다고 지정합니다. 인덱스를 생성하려면 컬럼 정의에 `unique` 메서드를 연결하면 됩니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -1639,21 +1639,21 @@ Schema::table('users', function (Blueprint $table) {
 ```
 
 <!-- Alternatively, you may create the index after defining the column. To do so, you should call the `unique` method on the schema builder blueprint. This method accepts the name of the column that should receive a unique index: -->
-또는, 컬럼을 정의한 이후에 인덱스를 별도로 생성할 수도 있습니다. 이 경우, 스키마 블루프린트에서 `unique` 메서드를 호출하면 됩니다. 이 메서드는 유니크 인덱스를 적용할 컬럼명을 인수로 받습니다.
+또는 컬럼을 정의한 뒤에 인덱스를 생성할 수도 있습니다. 이렇게 하려면 스키마 빌더 blueprint에서 `unique` 메서드를 호출해야 합니다. 이 메서드는 고유 인덱스를 적용할 컬럼 이름을 인수로 받습니다.
 
 ```
 $table->unique('email');
 ```
 
 <!-- You may even pass an array of columns to an index method to create a compound (or composite) index: -->
-인덱스 메서드에 컬럼명 배열을 넘기면 복합(또는 조합) 인덱스도 생성할 수 있습니다.
+인덱스 메서드에 컬럼 배열을 전달하여 compound index(복합 인덱스)를 생성할 수도 있습니다.
 
 ```
 $table->index(['account_id', 'created_at']);
 ```
 
 <!-- When creating an index, Laravel will automatically generate an index name based on the table, column names, and the index type, but you may pass a second argument to the method to specify the index name yourself: -->
-인덱스를 생성할 때 Laravel이 기본적으로 테이블명, 컬럼명, 인덱스 타입을 조합해 인덱스명을 자동 생성하지만, 두 번째 인수로 직접 인덱스명을 지정할 수도 있습니다.
+인덱스를 생성할 때 Laravel은 테이블명, 컬럼명, 인덱스 타입을 기반으로 인덱스 이름을 자동으로 생성합니다. 하지만 메서드의 두 번째 인수로 인덱스 이름을 직접 지정할 수도 있습니다.
 
 ```
 $table->unique('email', 'unique_email');
@@ -1664,7 +1664,7 @@ $table->unique('email', 'unique_email');
 #### Available Index Types
 
 <!-- Laravel's schema builder blueprint class provides methods for creating each type of index supported by Laravel. Each index method accepts an optional second argument to specify the name of the index. If omitted, the name will be derived from the names of the table and column(s) used for the index, as well as the index type. Each of the available index methods is described in the table below: -->
-Laravel의 스키마 빌더 블루프린트 클래스는 Laravel에서 지원하는 모든 인덱스 타입을 메서드로 제공합니다. 각 인덱스 메서드는 옵션으로 인덱스명을 두 번째 인수로 받을 수 있습니다. 인덱스명을 생략하면, 테이블명과 컬럼명(들), 인덱스 타입을 조합해 인덱스명이 자동으로 생성됩니다. 아래 표에서 주요 인덱스 메서드를 확인할 수 있습니다.
+Laravel의 스키마 빌더 blueprint 클래스는 Laravel이 지원하는 각 인덱스 타입을 생성하기 위한 메서드를 제공합니다. 각 인덱스 메서드는 선택 사항인 두 번째 인수를 받아 인덱스 이름을 지정할 수 있습니다. 생략하면 인덱스에 사용된 테이블명과 컬럼명, 그리고 인덱스 타입을 기반으로 이름이 만들어집니다. 사용할 수 있는 각 인덱스 메서드는 아래 표에 설명되어 있습니다.
 
 <!--
 Command  |  Description
@@ -1714,7 +1714,7 @@ public function boot(): void
 ### Renaming Indexes
 
 <!-- To rename an index, you may use the `renameIndex` method provided by the schema builder blueprint. This method accepts the current index name as its first argument and the desired name as its second argument: -->
-인덱스의 이름을 변경하려면, 스키마 빌더 블루프린트가 제공하는 `renameIndex` 메서드를 사용합니다. 첫 번째 인수로 현재 인덱스명, 두 번째 인수로 원하는 새 인덱스명을 전달하세요.
+인덱스 이름을 변경하려면 스키마 빌더 blueprint가 제공하는 `renameIndex` 메서드를 사용할 수 있습니다. 이 메서드는 첫 번째 인수로 현재 인덱스 이름을, 두 번째 인수로 원하는 이름을 받습니다.
 
 ```
 $table->renameIndex('from', 'to')
@@ -1728,7 +1728,7 @@ $table->renameIndex('from', 'to')
 ### Dropping Indexes
 
 <!-- To drop an index, you must specify the index's name. By default, Laravel automatically assigns an index name based on the table name, the name of the indexed column, and the index type. Here are some examples: -->
-인덱스를 삭제하려면, 반드시 인덱스명을 인수로 지정해야 합니다. Laravel은 테이블명, 인덱싱되는 컬럼명, 인덱스 타입을 조합해 인덱스명을 자동으로 부여합니다. 아래는 사용 예시입니다.
+인덱스를 삭제하려면 인덱스 이름을 지정해야 합니다. 기본적으로 Laravel은 테이블명, 인덱스가 적용된 컬럼명, 인덱스 타입을 기반으로 인덱스 이름을 자동으로 지정합니다. 다음은 몇 가지 예입니다.
 
 <!--
 Command  |  Description
@@ -1761,7 +1761,7 @@ Schema::table('geo', function (Blueprint $table) {
 ### Foreign Key Constraints
 
 <!-- Laravel also provides support for creating foreign key constraints, which are used to force referential integrity at the database level. For example, let's define a `user_id` column on the `posts` table that references the `id` column on a `users` table: -->
-Laravel은 데이터베이스 수준의 참조 무결성을 강제하는 외래 키(foreign key) 제약조건 기능도 제공합니다. 예를 들어, `posts` 테이블의 `user_id` 컬럼이 `users` 테이블의 `id` 컬럼을 참조하도록 정의할 수 있습니다.
+Laravel은 데이터베이스 수준에서 참조 무결성을 강제하는 데 사용되는 외래 키 제약 조건 생성도 지원합니다. 예를 들어 `posts` 테이블에 `users` 테이블의 `id` 컬럼을 참조하는 `user_id` 컬럼을 정의해 보겠습니다.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -1775,7 +1775,7 @@ Schema::table('posts', function (Blueprint $table) {
 ```
 
 <!-- Since this syntax is rather verbose, Laravel provides additional, terser methods that use conventions to provide a better developer experience. When using the `foreignId` method to create your column, the example above can be rewritten like so: -->
-이 문법은 다소 장황하므로, Laravel은 규약(convention)을 활용해 더 간결하게 작성할 수 있는 별도의 메서드도 제공합니다. `foreignId` 메서드를 사용하면 위 코드를 아래처럼 줄일 수 있습니다.
+이 문법은 다소 장황하므로, Laravel은 더 나은 개발 경험을 제공하기 위해 관례를 활용하는 더 짧은 추가 메서드를 제공합니다. `foreignId` 메서드를 사용해 컬럼을 생성하면 위 예제는 다음과 같이 다시 작성할 수 있습니다.
 
 ```
 Schema::table('posts', function (Blueprint $table) {
@@ -1784,7 +1784,7 @@ Schema::table('posts', function (Blueprint $table) {
 ```
 
 <!-- The `foreignId` method creates an `UNSIGNED BIGINT` equivalent column, while the `constrained` method will use conventions to determine the table and column being referenced. If your table name does not match Laravel's conventions, you may manually provide it to the `constrained` method. In addition, the name that should be assigned to the generated index may be specified as well: -->
-`foreignId` 메서드는 `UNSIGNED BIGINT`에 해당하는 컬럼을 생성하며, `constrained` 메서드는 규약에 따라 참조할 테이블과 컬럼을 자동으로 결정합니다. 만약 테이블명이 Laravel의 규약과 다르다면, `constrained` 메서드에 직접 테이블명을 지정할 수도 있습니다. 또한, 생성되는 인덱스명도 인수로 명시적으로 지정할 수 있습니다.
+`foreignId` 메서드는 `UNSIGNED BIGINT`에 해당하는 컬럼을 생성하고, `constrained` 메서드는 관례를 사용하여 참조할 테이블과 컬럼을 결정합니다. 테이블명이 Laravel의 관례와 맞지 않는 경우 `constrained` 메서드에 직접 전달할 수 있습니다. 또한 생성되는 인덱스에 지정할 이름도 함께 지정할 수 있습니다.
 
 ```
 Schema::table('posts', function (Blueprint $table) {
@@ -1795,7 +1795,7 @@ Schema::table('posts', function (Blueprint $table) {
 ```
 
 <!-- You may also specify the desired action for the "on delete" and "on update" properties of the constraint: -->
-제약조건의 "on delete", "on update" 행동도 아래처럼 지정할 수 있습니다.
+제약 조건의 "on delete" 및 "on update" 속성에 원하는 동작을 지정할 수도 있습니다.
 
 ```
 $table->foreignId('user_id')
@@ -1830,14 +1830,14 @@ $table->foreignId('user_id')
 #### Dropping Foreign Keys
 
 <!-- To drop a foreign key, you may use the `dropForeign` method, passing the name of the foreign key constraint to be deleted as an argument. Foreign key constraints use the same naming convention as indexes. In other words, the foreign key constraint name is based on the name of the table and the columns in the constraint, followed by a "\_foreign" suffix: -->
-외래 키를 삭제하려면, 삭제할 외래 키 제약조건명을 `dropForeign` 메서드에 인수로 전달하면 됩니다. 외래 키 제약조건명은 인덱스와 같은 규칙을 따르며, 테이블명-컬럼명_조합 뒤에 "\_foreign"이 붙는 형태입니다.
+외래 키를 삭제하려면 삭제할 외래 키 제약 조건 이름을 인수로 전달하여 `dropForeign` 메서드를 사용할 수 있습니다. 외래 키 제약 조건은 인덱스와 동일한 이름 지정 관례를 사용합니다. 즉, 외래 키 제약 조건 이름은 테이블명과 제약 조건에 포함된 컬럼명을 기반으로 하며, 뒤에 "\_foreign" 접미사가 붙습니다.
 
 ```
 $table->dropForeign('posts_user_id_foreign');
 ```
 
 <!-- Alternatively, you may pass an array containing the column name that holds the foreign key to the `dropForeign` method. The array will be converted to a foreign key constraint name using Laravel's constraint naming conventions: -->
-또 다른 방법으로, 외래 키를 보유한 컬럼명을 배열로 `dropForeign` 메서드에 전달해도 됩니다. 이 배열은 Laravel의 제약조건 명명 규칙에 따라 외래 키 제약조건명으로 변환됩니다.
+또는 외래 키를 담고 있는 컬럼명을 포함한 배열을 `dropForeign` 메서드에 전달할 수 있습니다. 이 배열은 Laravel의 제약 조건 이름 지정 관례를 사용하여 외래 키 제약 조건 이름으로 변환됩니다.
 
 ```
 $table->dropForeign(['user_id']);
@@ -1848,7 +1848,7 @@ $table->dropForeign(['user_id']);
 #### Toggling Foreign Key Constraints
 
 <!-- You may enable or disable foreign key constraints within your migrations by using the following methods: -->
-마이그레이션 내에서 아래 메서드로 외래 키 제약조건을 전역적으로 활성화하거나 비활성화할 수 있습니다.
+마이그레이션 안에서 다음 메서드를 사용하여 외래 키 제약 조건을 활성화하거나 비활성화할 수 있습니다.
 
 ```
 Schema::enableForeignKeyConstraints();

@@ -327,7 +327,7 @@ use Illuminate\Database\Eloquent\Concerns\HasVersion4Uuids as HasUuids; // [tl! 
 **영향 가능성: 낮음**
 
 <!-- The `$request->mergeIfMissing()` method now allows merging nested array data using "dot" notation. If you were previously relying on this method to create a top-level array key containing the "dot" notation version of the key, you may need to adjust your application to account for this new behavior: -->
-`$request->mergeIfMissing()` 메서드는 이제 "dot" 표기법을 사용하여 중첩 배열 데이터를 병합할 수 있습니다. 이전에는 이 메서드를 통해 "dot" 표기 키를 최상위 배열의 키로 추가했다면, 새로운 동작에 맞게 코드를 조정해야 합니다:
+`$request->mergeIfMissing()` 메서드는 이제 "dot" 표기법을 사용하여 중첩 배열 데이터를 병합할 수 있습니다. 이전에 이 메서드가 "dot" 표기법 버전의 키를 포함하는 최상위 배열 키를 생성하는 동작에 의존하고 있었다면, 이 새로운 동작을 고려하도록 애플리케이션을 조정해야 할 수 있습니다.
 
 ```php
 $request->mergeIfMissing([

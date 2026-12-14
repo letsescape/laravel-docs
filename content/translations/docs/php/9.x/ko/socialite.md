@@ -27,7 +27,7 @@
 ## Installation
 
 <!-- To get started with Socialite, use the Composer package manager to add the package to your project's dependencies: -->
-Socialite를 사용하려면, Composer 패키지 매니저로 해당 패키지를 프로젝트의 의존성에 추가하세요.
+Socialite를 시작하려면 Composer 패키지 관리자를 사용하여 해당 패키지를 프로젝트의 의존성에 추가합니다.
 
 ```shell
 composer require laravel/socialite
@@ -38,14 +38,14 @@ composer require laravel/socialite
 ## Upgrading Socialite
 
 <!-- When upgrading to a new major version of Socialite, it's important that you carefully review [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md). -->
-Socialite의 새로운 메이저 버전으로 업그레이드할 때는 반드시 [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md)를 꼼꼼히 확인해야 합니다.
+Socialite의 새로운 주요 버전으로 업그레이드할 때에는 [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md)를 반드시 꼼꼼히 검토해야 합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
 <!-- Before using Socialite, you will need to add credentials for the OAuth providers your application utilizes. Typically, these credentials may be retrieved by creating a "developer application" within the dashboard of the service you will be authenticating with. -->
-Socialite를 사용하기 전에, 애플리케이션에서 사용할 OAuth 공급자별 인증 정보를 추가해야 합니다. 일반적으로 이러한 정보는 해당 서비스의 대시보드에서 "개발자 애플리케이션"을 생성하여 받을 수 있습니다.
+Socialite를 사용하기 전에 애플리케이션에서 사용할 OAuth provider의 인증 정보를 추가해야 합니다. 일반적으로 이 정보는 해당 서비스의 대시보드에서 "개발자 애플리케이션"을 생성해 얻을 수 있습니다.
 
 <!-- These credentials should be placed in your application's `config/services.php` configuration file, and should use the key `facebook`, `twitter` (OAuth 1.0), `twitter-oauth-2` (OAuth 2.0), `linkedin`, `google`, `github`, `gitlab`, or `bitbucket`, depending on the providers your application requires: -->
 해당 인증 정보는 애플리케이션의 `config/services.php` 설정 파일에 추가하며, 사용하는 공급자에 따라 `facebook`, `twitter`(OAuth 1.0), `twitter-oauth-2`(OAuth 2.0), `linkedin`, `google`, `github`, `gitlab`, `bitbucket` 중 하나의 키를 사용해야 합니다:
@@ -70,7 +70,7 @@ Socialite를 사용하기 전에, 애플리케이션에서 사용할 OAuth 공�
 ### Routing
 
 <!-- To authenticate users using an OAuth provider, you will need two routes: one for redirecting the user to the OAuth provider, and another for receiving the callback from the provider after authentication. The example routes below demonstrate the implementation of both routes: -->
-OAuth 공급자를 이용해 사용자를 인증하려면, 두 개의 라우트가 필요합니다. 하나는 사용자를 OAuth 공급자로 리디렉트하기 위한 라우트이고, 다른 하나는 인증 후 공급자에서 콜백을 받는 라우트입니다. 아래 예제는 두 라우트 모두 구현하는 방법을 보여줍니다.
+OAuth provider로 사용자를 인증하려면, 하나는 사용자를 OAuth provider로 리다이렉트하는 라우트와 하나는 인증이 끝난 뒤 provider에서 콜백을 받는 라우트가 필요합니다. 아래 예시는 두 라우트의 구현 예시입니다.
 
 ```
 use Laravel\Socialite\Facades\Socialite;
@@ -127,7 +127,7 @@ Route::get('/auth/callback', function () {
 ### Access Scopes
 
 <!-- Before redirecting the user, you may use the `scopes` method to specify the "scopes" that should be included in the authentication request. This method will merge all previously specified scopes with the scopes that you specify: -->
-사용자를 리디렉트하기 전에, `scopes` 메서드를 사용하여 인증 요청에 포함할 "스코프" 목록을 지정할 수 있습니다. 이 메서드는 기존에 지정한 스코프와 함께, 추가로 지정하는 스코프를 합쳐줍니다.
+사용자를 리다이렉트하기 전에, `scopes` 메서드를 사용하여 인증 요청에 포함시킬 "범위(scope)"를 지정할 수 있습니다. 이 메서드는 이미 지정된 범위에 새 범위를 추가하여 병합합니다.
 
 ```
 use Laravel\Socialite\Facades\Socialite;
@@ -138,7 +138,7 @@ return Socialite::driver('github')
 ```
 
 <!-- You can overwrite all existing scopes on the authentication request using the `setScopes` method: -->
-인증 요청에서 이미 지정된 스코프를 모두 덮어쓰려면, `setScopes` 메서드를 사용할 수 있습니다.
+인증 요청에서 기존의 모든 범위를 새 범위로 덮어쓰려면 `setScopes` 메서드를 사용할 수 있습니다.
 
 ```
 return Socialite::driver('github')
@@ -151,7 +151,7 @@ return Socialite::driver('github')
 ### Optional Parameters
 
 <!-- A number of OAuth providers support other optional parameters on the redirect request. To include any optional parameters in the request, call the `with` method with an associative array: -->
-여러 OAuth 공급자들은 인증 요청 시 추가적인 선택적 파라미터를 지원합니다. 이러한 파라미터를 포함하려면, `with` 메서드에 연관 배열을 전달하면 됩니다.
+여러 OAuth provider는 리다이렉트 요청에서 추가 선택 파라미터를 지원합니다. 이러한 파라미터를 요청에 포함하려면 연관 배열 형태로 `with` 메서드를 호출하면 됩니다.
 
 ```
 use Laravel\Socialite\Facades\Socialite;
@@ -169,7 +169,7 @@ return Socialite::driver('google')
 ## Retrieving User Details
 
 <!-- After the user is redirected back to your application's authentication callback route, you may retrieve the user's details using Socialite's `user` method. The user object returned by the `user` method provides a variety of properties and methods you may use to store information about the user in your own database. -->
-사용자가 애플리케이션의 인증 콜백 라우트로 리디렉트된 뒤, Socialite의 `user` 메서드를 통해 사용자의 상세 정보를 받아올 수 있습니다. `user` 메서드가 반환하는 이용자 객체에는 사용자의 정보를 데이터베이스에 저장할 때 활용할 수 있는 여러 속성과 메서드가 제공됩니다.
+사용자가 애플리케이션의 인증 콜백 라우트로 리다이렉트된 이후에 Socialite의 `user` 메서드를 사용하여 사용자 정보를 조회할 수 있습니다. `user` 메서드로 반환되는 사용자 객체는 다양한 속성과 메서드를 제공하므로, 이를 사용해 사용자의 정보를 데이터베이스에 저장할 수 있습니다.
 
 <!-- Differing properties and methods may be available on this object depending on whether the OAuth provider you are authenticating with supports OAuth 1.0 or OAuth 2.0: -->
 해당 객체에 제공되는 속성과 메서드는, 해당 OAuth 공급자가 OAuth 1.0 또는 OAuth 2.0을 지원하는지에 따라 다소 차이가 있습니다.
@@ -203,7 +203,7 @@ Route::get('/auth/callback', function () {
 #### Retrieving User Details From A Token (OAuth2)
 
 <!-- If you already have a valid access token for a user, you can retrieve their user details using Socialite's `userFromToken` method: -->
-이미 해당 사용자의 유효한 액세스 토큰이 있다면, Socialite의 `userFromToken` 메서드를 사용하여 사용자 정보를 가져올 수 있습니다.
+이미 유효한 액세스 토큰을 가지고 있다면, Socialite의 `userFromToken` 메서드를 사용해 해당 사용자의 정보를 바로 조회할 수 있습니다:
 
 ```
 use Laravel\Socialite\Facades\Socialite;
@@ -216,7 +216,7 @@ $user = Socialite::driver('github')->userFromToken($token);
 #### Retrieving User Details From A Token And Secret (OAuth1)
 
 <!-- If you already have a valid token and secret for a user, you can retrieve their user details using Socialite's `userFromTokenAndSecret` method: -->
-이미 사용자의 유효한 토큰과 시크릿이 있다면, Socialite의 `userFromTokenAndSecret` 메서드를 통해 사용자 정보를 조회할 수 있습니다.
+이미 유효한 토큰과 시크릿을 가지고 있다면, Socialite의 `userFromTokenAndSecret` 메서드를 사용해 해당 사용자의 정보를 조회할 수 있습니다:
 
 ```
 use Laravel\Socialite\Facades\Socialite;
@@ -229,7 +229,7 @@ $user = Socialite::driver('twitter')->userFromTokenAndSecret($token, $secret);
 #### Stateless Authentication
 
 <!-- The `stateless` method may be used to disable session state verification. This is useful when adding social authentication to a stateless API that does not utilize cookie based sessions: -->
-`stateless` 메서드를 사용하면 세션 상태 검증을 비활성화할 수 있습니다. 이 방법은 쿠키 기반 세션을 사용하지 않는 stateless API에 소셜 인증을 추가할 때 유용합니다.
+`stateless` 메서드는 세션 상태 검증을 비활성화할 때 사용합니다. 이 기능은 쿠키 기반 세션을 사용하지 않는 무상태 API에 소셜 인증 기능을 추가할 때 유용합니다.
 
 ```
 use Laravel\Socialite\Facades\Socialite;

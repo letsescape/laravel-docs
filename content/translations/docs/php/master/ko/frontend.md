@@ -104,10 +104,10 @@ new class extends Component
 보시는 것처럼, Livewire는 `wire:click`과 같은 HTML 속성을 사용할 수 있게 해서, Laravel 애플리케이션의 프론트엔드와 백엔드를 쉽게 연결해줍니다. 또한, 컴포넌트의 현재 상태를 간단한 Blade 표현식으로 렌더링할 수도 있습니다.
 
 <!-- For many, Livewire has revolutionized frontend development with Laravel, allowing them to stay within the comfort of Laravel while constructing modern, dynamic web applications. Typically, developers using Livewire will also utilize [Alpine.js](https://alpinejs.dev/) to "sprinkle" JavaScript onto their frontend only where it is needed, such as in order to render a dialog window. -->
-많은 개발자에게 Livewire는 Laravel에서의 프론트엔드 개발의 패러다임을 바꿔 주었으며, Laravel 환경에 익숙한 채로도 모던하고 동적인 웹 애플리케이션을 만들 수 있도록 해주었습니다. 보통 Livewire로 개발하는 분들은 [Alpine.js](https://alpinejs.dev/)를 함께 사용해서, 예를 들어 다이얼로그 창 렌더링처럼 필요한 곳에만 최소한의 자바스크립트를 추가하곤 합니다.
+많은 개발자에게 Livewire는 Laravel 프론트엔드 개발 방식에 혁신을 가져다주었으며, Laravel 환경 내에서만 머무르면서도 현대적이고 동적인 웹 앱 개발이 가능합니다. 일반적으로 Livewire를 사용하는 개발자들은, 다이얼로그 창처럼 특별한 곳에만 JavaScript가 필요할 때 [Alpine.js](https://alpinejs.dev/)를 함께 사용해서 최소한의 JavaScript만 프론트엔드에 추가합니다.
 
 <!-- If you're new to Laravel, we recommend getting familiar with the basic usage of [views](/docs/master/views) and [Blade](/docs/master/blade). Then, consult the official [Laravel Livewire documentation](https://livewire.laravel.com/docs) to learn how to take your application to the next level with interactive Livewire components. -->
-Laravel에 처음 입문하셨다면, 먼저 [views](/docs/master/views)와 [Blade](/docs/master/blade)의 기본 사용법을 익히신 후, 공식 [Laravel Livewire documentation](https://livewire.laravel.com/docs)를 참고해 Livewire 컴포넌트로 상호작용이 가능한 애플리케이션을 만들어 보시길 추천합니다.
+Laravel이 처음이라면, 우선 [views](/docs/master/views)와 [Blade](/docs/master/blade)의 기본 사용법을 익혀보시기 바랍니다. 그 다음, 공식 [Laravel Livewire documentation](https://livewire.laravel.com/docs)에서 상호작용이 가능한 Livewire 컴포넌트로 애플리케이션을 한 단계 더 발전시키는 방법을 확인해보세요.
 
 <a name="php-starter-kits"></a>
 <!-- ### Starter Kits -->

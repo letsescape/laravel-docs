@@ -714,7 +714,7 @@ class AcquireProductKey implements ShouldQueue, ShouldBeUnique
 ```
 
 > [!NOTE]
-> 리스너의 동시 처리를 제한하기만 하면 된다면, 대신 [WithoutOverlapping](/docs/13.x/queues#preventing-job-overlaps) 작업 미들웨어를 사용하십시오.
+> 리스너의 동시 처리만 제한해야 하는 경우 [WithoutOverlapping](/docs/13.x/queues#preventing-job-overlaps) 작업 미들웨어를 대신 사용하세요.
 
 <a name="debounced-event-listeners"></a>
 <!-- ### Debounced Event Listeners -->
@@ -940,7 +940,7 @@ public function backoff(OrderShipped $event): array
 #### Specifying Queued Listener Max Exceptions
 
 <!-- Sometimes you may wish to specify that a queued listener may be attempted many times, but should fail if the retries are triggered by a given number of unhandled exceptions (as opposed to being released by the `release` method directly). To accomplish this, you may use the `Tries` and `MaxExceptions` attributes on your listener class: -->
-때로는 큐 리스너를 여러 번 시도할 수는 있지만, `release` 메서드로 직접 해제된 경우가 아니라 처리되지 않은 예외가 지정된 횟수만큼 발생해 재시도가 일어난 경우에는 실패하도록 지정하고 싶을 수 있습니다. 이를 위해 리스너 클래스에 `Tries` 및 `MaxExceptions` 속성을 사용할 수 있습니다.
+큐 리스너를 여러 번 재시도할 수 있도록 하되, 처리되지 않은 예외로 인한 재시도가 지정한 횟수에 도달하면 실패하도록 설정할 수 있습니다. `release` 메서드로 직접 큐에 돌려보낸 경우는 이 횟수에 포함되지 않습니다. 이를 위해 리스너 클래스에 `Tries` 및 `MaxExceptions` 속성을 사용할 수 있습니다.
 
 ```php
 <?php

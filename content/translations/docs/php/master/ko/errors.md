@@ -45,7 +45,7 @@
 ### Reporting Exceptions
 
 <!-- In Laravel, exception reporting is used to log exceptions or send them to an external service like [Sentry](https://github.com/getsentry/sentry-laravel) or [Flare](https://flareapp.io). By default, exceptions will be logged based on your [logging](/docs/master/logging) configuration. However, you are free to log exceptions however you wish. -->
-Laravel에서 예외 보고는 예외를 로그에 기록하거나 [Sentry](https://github.com/getsentry/sentry-laravel), [Flare](https://flareapp.io) 같은 외부 서비스로 보내는 데 사용됩니다. 기본적으로 예외는 [logging](/docs/master/logging) 설정에 따라 로그에 기록됩니다. 하지만 원하는 방식으로 자유롭게 예외를 기록할 수 있습니다.
+Laravel에서 예외 보고는 예외를 로그에 기록하거나 [Sentry](https://github.com/getsentry/sentry-laravel), [Flare](https://flareapp.io) 같은 외부 서비스로 보내는 데 사용됩니다. 기본적으로 예외는 [logging](/docs/master/logging) 설정에 따라 기록됩니다. 하지만 원하는 방식으로 자유롭게 예외를 로그에 기록할 수 있습니다.
 
 <!-- If you need to report different types of exceptions in different ways, you may use the `report` exception method in your application's `bootstrap/app.php` to register a closure that should be executed when an exception of a given type needs to be reported. Laravel will determine what type of exception the closure reports by examining the type-hint of the closure: -->
 서로 다른 타입의 예외를 서로 다른 방식으로 보고해야 한다면, 애플리케이션의 `bootstrap/app.php`에서 `report` 예외 메서드를 사용하여 특정 타입의 예외를 보고해야 할 때 실행될 클로저를 등록할 수 있습니다. Laravel은 클로저의 타입 힌트를 검사하여 해당 클로저가 어떤 타입의 예외를 보고하는지 결정합니다.
@@ -551,4 +551,4 @@ php artisan vendor:publish --tag=laravel-errors
 특정 HTTP 상태 코드 계열에 대한 "대체" 오류 페이지를 정의할 수도 있습니다. 발생한 특정 HTTP 상태 코드에 해당하는 페이지가 없으면 이 페이지가 렌더링됩니다. 이를 위해 애플리케이션의 `resources/views/errors` 디렉터리에 `4xx.blade.php` 템플릿과 `5xx.blade.php` 템플릿을 정의합니다.
 
 <!-- When defining fallback error pages, the fallback pages will not affect `404`, `500`, and `503` error responses since Laravel has internal, dedicated pages for these status codes. To customize the pages rendered for these status codes, you should define a custom error page for each of them individually. -->
-대체 오류 페이지를 정의할 때, Laravel은 `404`, `500`, `503` 상태 코드에 대해 내부 전용 페이지를 가지고 있으므로 대체 페이지는 이러한 오류 응답에 영향을 주지 않습니다. 이러한 상태 코드에 대해 렌더링되는 페이지를 사용자 정의하려면 각각에 대해 별도의 사용자 정의 오류 페이지를 정의해야 합니다.
+대체 오류 페이지를 정의하더라도 Laravel은 `404`, `500`, `503` 상태 코드에 대해 내부적으로 전용 페이지를 가지고 있으므로, 대체 페이지는 이 오류 응답들에는 영향을 주지 않습니다. 이 상태 코드들에 대해 렌더링되는 페이지를 사용자 정의하려면 각각에 대한 사용자 정의 오류 페이지를 별도로 정의해야 합니다.

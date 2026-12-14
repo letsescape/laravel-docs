@@ -1861,7 +1861,7 @@ $users = User::popular()->orWhere(function (Builder $query) {
 ```
 
 <!-- However, since this can be cumbersome, Laravel provides a "higher order" `orWhere` method that allows you to fluently chain scopes together without the use of closures: -->
-하지만 이 방식은 번거로울 수 있으므로, Laravel은 클로저를 사용하지 않고도 스코프를 유창하게 체이닝할 수 있는 "고차" `orWhere` 메서드를 제공합니다.
+그러나 이 방식이 번거로울 때를 대비해, Laravel은 클로저 없이 스코프 체이닝을 더 간결하게 할 수 있는 "상위(higher order)" `orWhere` 메서드를 제공합니다.
 
 ```php
 $users = User::popular()->orWhere->active()->get();

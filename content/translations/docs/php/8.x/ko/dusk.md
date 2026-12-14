@@ -54,7 +54,7 @@
 ## Introduction
 
 <!-- [Laravel Dusk](https://github.com/laravel/dusk) provides an expressive, easy-to-use browser automation and testing API. By default, Dusk does not require you to install JDK or Selenium on your local computer. Instead, Dusk uses a standalone [ChromeDriver](https://sites.google.com/chromium.org/driver) installation. However, you are free to utilize any other Selenium compatible driver you wish. -->
-[Laravel Dusk](https://github.com/laravel/dusk)는 표현력 있고 사용하기 쉬운 브라우저 자동화 및 테스트 API를 제공합니다. 기본적으로 Dusk는 로컬 컴퓨터에 JDK나 Selenium을 설치하지 않아도 됩니다. 대신 Dusk는 독립 실행형 [ChromeDriver](https://sites.google.com/chromium.org/driver) 설치를 사용합니다. 다만 원하는 다른 Selenium 호환 드라이버를 자유롭게 사용할 수 있습니다.
+[Laravel Dusk](https://github.com/laravel/dusk)는 표현력이 뛰어나고 사용하기 쉬운 브라우저 자동화 및 테스트 API를 제공합니다. 기본적으로 Dusk는 로컬 컴퓨터에 JDK나 Selenium을 설치하지 않아도 됩니다. 대신 Dusk는 독립 실행형 [ChromeDriver](https://sites.google.com/chromium.org/driver) 설치를 사용합니다. 하지만 원하는 다른 Selenium 호환 driver를 자유롭게 사용할 수도 있습니다.
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -79,7 +79,7 @@ php artisan dusk:install
 ```
 
 <!-- Next, set the `APP_URL` environment variable in your application's `.env` file. This value should match the URL you use to access your application in a browser. -->
-다음으로 애플리케이션의 `.env` 파일에서 `APP_URL` 환경 변수를 설정합니다. 이 값은 브라우저에서 애플리케이션에 접속할 때 사용하는 URL과 일치해야 합니다.
+다음으로 애플리케이션의 `.env` 파일에서 `APP_URL` 환경 변수를 설정합니다. 이 값은 브라우저에서 애플리케이션에 접근할 때 사용하는 URL과 일치해야 합니다.
 
 > <!-- {tip} If you are using [Laravel Sail](/docs/8.x/sail) to manage your local development environment, please also consult the Sail documentation on [configuring and running Dusk tests](/docs/8.x/sail#laravel-dusk). -->
 > [!TIP]
@@ -115,7 +115,7 @@ php artisan dusk:chrome-driver --detect
 ### Using Other Browsers
 
 <!-- By default, Dusk uses Google Chrome and a standalone [ChromeDriver](https://sites.google.com/chromium.org/driver) installation to run your browser tests. However, you may start your own Selenium server and run your tests against any browser you wish. -->
-기본적으로 Dusk는 Google Chrome과 독립 실행형 [ChromeDriver](https://sites.google.com/chromium.org/driver) 설치를 사용해 브라우저 테스트를 실행합니다. 하지만 직접 Selenium 서버를 시작하고 원하는 브라우저를 대상으로 테스트를 실행할 수도 있습니다.
+기본적으로 Dusk는 브라우저 테스트를 실행하기 위해 Google Chrome과 독립 실행형 [ChromeDriver](https://sites.google.com/chromium.org/driver) 설치를 사용합니다. 하지만 직접 Selenium 서버를 시작하고 원하는 브라우저를 대상으로 테스트를 실행할 수 있습니다.
 
 <!-- To get started, open your `tests/DuskTestCase.php` file, which is the base Dusk test case for your application. Within this file, you can remove the call to the `startChromeDriver` method. This will stop Dusk from automatically starting the ChromeDriver: -->
 시작하려면 애플리케이션의 기본 Dusk 테스트 케이스인 `tests/DuskTestCase.php` 파일을 엽니다. 이 파일에서 `startChromeDriver` 메서드 호출을 제거할 수 있습니다. 이렇게 하면 Dusk가 ChromeDriver를 자동으로 시작하지 않습니다.
@@ -204,7 +204,7 @@ php artisan dusk
 ```
 
 <!-- If you had test failures the last time you ran the `dusk` command, you may save time by re-running the failing tests first using the `dusk:fails` command: -->
-마지막으로 `dusk` 명령어를 실행했을 때 실패한 테스트가 있었다면, `dusk:fails` 명령어를 사용해 실패한 테스트를 먼저 다시 실행하여 시간을 아낄 수 있습니다.
+마지막으로 `dusk` 명령어를 실행했을 때 실패한 테스트가 있었다면, `dusk:fails` 명령어를 사용해 실패한 테스트를 먼저 다시 실행하여 시간을 절약할 수 있습니다.
 
 ```
 php artisan dusk:fails
@@ -226,7 +226,7 @@ php artisan dusk --group=foo
 #### Manually Starting ChromeDriver
 
 <!-- By default, Dusk will automatically attempt to start ChromeDriver. If this does not work for your particular system, you may manually start ChromeDriver before running the `dusk` command. If you choose to start ChromeDriver manually, you should comment out the following line of your `tests/DuskTestCase.php` file: -->
-기본적으로 Dusk는 ChromeDriver를 자동으로 시작하려고 시도합니다. 특정 시스템에서 이 동작이 작동하지 않는다면 `dusk` 명령어를 실행하기 전에 ChromeDriver를 수동으로 시작할 수 있습니다. ChromeDriver를 수동으로 시작하기로 했다면 `tests/DuskTestCase.php` 파일의 다음 줄을 주석 처리해야 합니다.
+기본적으로 Dusk는 ChromeDriver를 자동으로 시작하려고 시도합니다. 특정 시스템에서 이 방식이 동작하지 않는다면, `dusk` 명령어를 실행하기 전에 ChromeDriver를 수동으로 시작할 수 있습니다. ChromeDriver를 수동으로 시작하기로 했다면, `tests/DuskTestCase.php` 파일의 다음 줄을 주석 처리해야 합니다.
 
 ```
 /**
@@ -263,10 +263,10 @@ protected function driver()
 ### Environment Handling
 
 <!-- To force Dusk to use its own environment file when running tests, create a `.env.dusk.{environment}` file in the root of your project. For example, if you will be initiating the `dusk` command from your `local` environment, you should create a `.env.dusk.local` file. -->
-테스트를 실행할 때 Dusk가 자체 환경 파일을 사용하도록 강제하려면 프로젝트 루트에 `.env.dusk.{environment}` 파일을 생성합니다. 예를 들어 `local` 환경에서 `dusk` 명령어를 시작한다면 `.env.dusk.local` 파일을 생성해야 합니다.
+테스트 실행 시 Dusk가 자체 환경 파일을 사용하도록 강제하려면, 프로젝트 루트에 `.env.dusk.{environment}` 파일을 만듭니다. 예를 들어 `local` 환경에서 `dusk` 명령어를 시작한다면 `.env.dusk.local` 파일을 만들어야 합니다.
 
 <!-- When running tests, Dusk will back-up your `.env` file and rename your Dusk environment to `.env`. Once the tests have completed, your `.env` file will be restored. -->
-테스트를 실행할 때 Dusk는 `.env` 파일을 백업하고 Dusk 환경 파일의 이름을 `.env`로 변경합니다. 테스트가 완료되면 `.env` 파일이 복원됩니다.
+테스트를 실행할 때 Dusk는 `.env` 파일을 백업하고 Dusk 환경 파일의 이름을 `.env`로 변경합니다. 테스트가 완료되면 기존 `.env` 파일이 복원됩니다.
 
 <a name="browser-basics"></a>
 <!-- ## Browser Basics -->
@@ -277,7 +277,7 @@ protected function driver()
 ### Creating Browsers
 
 <!-- To get started, let's write a test that verifies we can log into our application. After generating a test, we can modify it to navigate to the login page, enter some credentials, and click the "Login" button. To create a browser instance, you may call the `browse` method from within your Dusk test: -->
-시작하기 위해 애플리케이션에 로그인할 수 있는지 확인하는 테스트를 작성해 보겠습니다. 테스트를 생성한 뒤 로그인 페이지로 이동하고, 자격 증명을 입력한 다음, "Login" 버튼을 클릭하도록 수정할 수 있습니다. 브라우저 인스턴스를 생성하려면 Dusk 테스트 안에서 `browse` 메서드를 호출하면 됩니다.
+시작하려면 애플리케이션에 로그인할 수 있는지 확인하는 테스트를 작성해 보겠습니다. 테스트를 생성한 후 로그인 페이지로 이동하여 자격 증명을 입력하고 "Login" 버튼을 클릭하도록 수정할 수 있습니다. 브라우저 인스턴스를 생성하려면 Dusk 테스트 내에서 `browse` 메서드를 호출하면 됩니다.
 
 ```
 <?php
@@ -316,14 +316,14 @@ class ExampleTest extends DuskTestCase
 ```
 
 <!-- As you can see in the example above, the `browse` method accepts a closure. A browser instance will automatically be passed to this closure by Dusk and is the main object used to interact with and make assertions against your application. -->
-위 예시에서 볼 수 있듯이 `browse` 메서드는 클로저를 받습니다. Dusk는 이 클로저에 브라우저 인스턴스를 자동으로 전달하며, 이 인스턴스는 애플리케이션과 상호작용하고 assertion을 수행하는 데 사용하는 핵심 객체입니다.
+위 예제에서 볼 수 있듯이, `browse` 메서드는 클로저를 받습니다. Dusk는 이 클로저에 브라우저 인스턴스를 자동으로 전달하며, 이 인스턴스가 애플리케이션과 상호작용하고 애플리케이션에 대한 assertion을 수행하는 데 사용하는 주요 객체입니다.
 
 <a name="creating-multiple-browsers"></a>
 <!-- #### Creating Multiple Browsers -->
 #### Creating Multiple Browsers
 
 <!-- Sometimes you may need multiple browsers in order to properly carry out a test. For example, multiple browsers may be needed to test a chat screen that interacts with websockets. To create multiple browsers, simply add more browser arguments to the signature of the closure given to the `browse` method: -->
-테스트를 제대로 수행하기 위해 여러 브라우저가 필요할 때도 있습니다. 예를 들어 websockets와 상호작용하는 채팅 화면을 테스트하려면 여러 브라우저가 필요할 수 있습니다. 여러 브라우저를 생성하려면 `browse` 메서드에 전달하는 클로저의 시그니처에 브라우저 인수를 더 추가하면 됩니다.
+테스트를 제대로 수행하기 위해 여러 브라우저가 필요할 때가 있습니다. 예를 들어, WebSocket과 상호작용하는 채팅 화면을 테스트하려면 여러 브라우저가 필요할 수 있습니다. 여러 브라우저를 만들려면 `browse` 메서드에 전달하는 클로저의 시그니처에 브라우저 인수를 더 추가하면 됩니다.
 
 ```
 $this->browse(function ($first, $second) {
@@ -347,21 +347,21 @@ $this->browse(function ($first, $second) {
 ### Navigation
 
 <!-- The `visit` method may be used to navigate to a given URI within your application: -->
-`visit` 메서드는 애플리케이션 안의 지정한 URI로 이동하는 데 사용할 수 있습니다.
+`visit` 메서드를 사용하여 애플리케이션 내의 지정된 URI로 이동할 수 있습니다.
 
 ```
 $browser->visit('/login');
 ```
 
 <!-- You may use the `visitRoute` method to navigate to a [named route](/docs/8.x/routing#named-routes): -->
-`visitRoute` 메서드를 사용해 [named route](/docs/8.x/routing#named-routes)로 이동할 수 있습니다.
+`visitRoute` 메서드를 사용하여 [named route](/docs/8.x/routing#named-routes)로 이동할 수 있습니다.
 
 ```
 $browser->visitRoute('login');
 ```
 
 <!-- You may navigate "back" and "forward" using the `back` and `forward` methods: -->
-`back`과 `forward` 메서드를 사용해 "뒤로" 및 "앞으로" 이동할 수 있습니다.
+"뒤로 가기"와 "앞으로 가기"는 `back` 및 `forward` 메서드를 사용합니다:
 
 ```
 $browser->back();
@@ -370,7 +370,7 @@ $browser->forward();
 ```
 
 <!-- You may use the `refresh` method to refresh the page: -->
-`refresh` 메서드를 사용해 페이지를 새로고침할 수 있습니다.
+`refresh` 메서드를 사용하여 페이지를 새로고침할 수 있습니다.
 
 ```
 $browser->refresh();
@@ -381,35 +381,35 @@ $browser->refresh();
 ### Resizing Browser Windows
 
 <!-- You may use the `resize` method to adjust the size of the browser window: -->
-`resize` 메서드를 사용해 브라우저 창 크기를 조정할 수 있습니다.
+`resize` 메서드를 사용하여 브라우저 창의 크기를 조정할 수 있습니다.
 
 ```
 $browser->resize(1920, 1080);
 ```
 
 <!-- The `maximize` method may be used to maximize the browser window: -->
-`maximize` 메서드는 브라우저 창을 최대화하는 데 사용할 수 있습니다.
+`maximize` 메서드를 사용하여 브라우저 창을 최대화할 수 있습니다.
 
 ```
 $browser->maximize();
 ```
 
 <!-- The `fitContent` method will resize the browser window to match the size of its content: -->
-`fitContent` 메서드는 브라우저 창 크기를 콘텐츠 크기에 맞게 조정합니다.
+`fitContent` 메서드는 브라우저 창의 크기를 콘텐츠 크기에 맞게 조정합니다.
 
 ```
 $browser->fitContent();
 ```
 
 <!-- When a test fails, Dusk will automatically resize the browser to fit the content prior to taking a screenshot. You may disable this feature by calling the `disableFitOnFailure` method within your test: -->
-테스트가 실패하면 Dusk는 스크린샷을 찍기 전에 브라우저 크기를 콘텐츠에 맞게 자동으로 조정합니다. 테스트 안에서 `disableFitOnFailure` 메서드를 호출해 이 기능을 비활성화할 수 있습니다.
+테스트가 실패하면 Dusk는 스크린샷을 찍기 전에 브라우저 크기를 콘텐츠에 맞게 자동으로 조정합니다. 테스트 내에서 `disableFitOnFailure` 메서드를 호출하여 이 기능을 비활성화할 수 있습니다.
 
 ```
 $browser->disableFitOnFailure();
 ```
 
 <!-- You may use the `move` method to move the browser window to a different position on your screen: -->
-`move` 메서드를 사용해 브라우저 창을 화면의 다른 위치로 옮길 수 있습니다.
+`move` 메서드를 사용하여 브라우저 창을 화면의 다른 위치로 이동할 수 있습니다.
 
 ```
 $browser->move($x = 100, $y = 100);
@@ -420,7 +420,7 @@ $browser->move($x = 100, $y = 100);
 ### Browser Macros
 
 <!-- If you would like to define a custom browser method that you can re-use in a variety of your tests, you may use the `macro` method on the `Browser` class. Typically, you should call this method from a [service provider's](/docs/8.x/providers) `boot` method: -->
-여러 테스트에서 재사용할 수 있는 커스텀 브라우저 메서드를 정의하려면 `Browser` 클래스의 `macro` 메서드를 사용할 수 있습니다. 일반적으로 이 메서드는 [service provider's](/docs/8.x/providers)의 `boot` 메서드에서 호출해야 합니다.
+여러 테스트에서 재사용할 수 있는 사용자 정의 브라우저 메서드를 정의하려면 `Browser` 클래스의 `macro` 메서드를 사용할 수 있습니다. 일반적으로 이 메서드는 [service provider's](/docs/8.x/providers)의 `boot` 메서드에서 호출해야 합니다.
 
 ```
 <?php
@@ -463,7 +463,7 @@ $this->browse(function ($browser) use ($user) {
 ### Authentication
 
 <!-- Often, you will be testing pages that require authentication. You can use Dusk's `loginAs` method in order to avoid interacting with your application's login screen during every test. The `loginAs` method accepts a primary key associated with your authenticatable model or an authenticatable model instance: -->
-인증이 필요한 페이지를 테스트하는 경우가 많습니다. 매 테스트마다 애플리케이션의 로그인 화면과 상호작용하지 않으려면 Dusk의 `loginAs` 메서드를 사용할 수 있습니다. `loginAs` 메서드는 인증 가능한 모델과 연결된 기본 키 또는 인증 가능한 모델 인스턴스를 인수로 받습니다.
+인증이 필요한 페이지를 테스트하는 경우가 많습니다. 매번 테스트에서 애플리케이션의 로그인 화면과 상호작용하지 않으려면 Dusk의 `loginAs` 메서드를 사용할 수 있습니다. `loginAs` 메서드는 인증 가능한 모델과 연결된 기본 키 또는 인증 가능한 모델 인스턴스를 받습니다.
 
 ```
 use App\Models\User;
@@ -482,7 +482,7 @@ $this->browse(function ($browser) {
 ### Cookies
 
 <!-- You may use the `cookie` method to get or set an encrypted cookie's value. By default, all of the cookies created by Laravel are encrypted: -->
-`cookie` 메서드를 사용해 암호화된 쿠키의 값을 가져오거나 설정할 수 있습니다. 기본적으로 Laravel이 생성하는 모든 쿠키는 암호화됩니다.
+`cookie` 메서드를 사용하여 암호화된 쿠키 값을 가져오거나 설정할 수 있습니다. 기본적으로 Laravel이 생성하는 모든 쿠키는 암호화됩니다.
 
 ```
 $browser->cookie('name');
@@ -491,7 +491,7 @@ $browser->cookie('name', 'Taylor');
 ```
 
 <!-- You may use the `plainCookie` method to get or set an unencrypted cookie's value: -->
-`plainCookie` 메서드를 사용해 암호화되지 않은 쿠키의 값을 가져오거나 설정할 수 있습니다.
+`plainCookie` 메서드를 사용하여 암호화되지 않은 쿠키 값을 가져오거나 설정할 수 있습니다.
 
 ```
 $browser->plainCookie('name');
@@ -500,7 +500,7 @@ $browser->plainCookie('name', 'Taylor');
 ```
 
 <!-- You may use the `deleteCookie` method to delete the given cookie: -->
-`deleteCookie` 메서드를 사용해 지정한 쿠키를 삭제할 수 있습니다.
+`deleteCookie` 메서드를 사용하여 지정된 쿠키를 삭제할 수 있습니다.
 
 ```
 $browser->deleteCookie('name');
@@ -511,7 +511,7 @@ $browser->deleteCookie('name');
 ### Executing JavaScript
 
 <!-- You may use the `script` method to execute arbitrary JavaScript statements within the browser: -->
-`script` 메서드를 사용해 브라우저 안에서 임의의 JavaScript 문을 실행할 수 있습니다.
+`script` 메서드를 사용하여 브라우저 안에서 임의의 JavaScript 문을 실행할 수 있습니다.
 
 ```
 $browser->script('document.documentElement.scrollTop = 0');
@@ -529,7 +529,7 @@ $output = $browser->script('return window.location.pathname');
 ### Taking A Screenshot
 
 <!-- You may use the `screenshot` method to take a screenshot and store it with the given filename. All screenshots will be stored within the `tests/Browser/screenshots` directory: -->
-`screenshot` 메서드를 사용해 스크린샷을 찍고 지정한 파일명으로 저장할 수 있습니다. 모든 스크린샷은 `tests/Browser/screenshots` 디렉터리에 저장됩니다.
+`screenshot` 메서드를 사용하여 스크린샷을 찍고 지정된 파일명으로 저장할 수 있습니다. 모든 스크린샷은 `tests/Browser/screenshots` 디렉터리에 저장됩니다.
 
 ```
 $browser->screenshot('filename');
@@ -540,7 +540,7 @@ $browser->screenshot('filename');
 ### Storing Console Output To Disk
 
 <!-- You may use the `storeConsoleLog` method to write the current browser's console output to disk with the given filename. Console output will be stored within the `tests/Browser/console` directory: -->
-`storeConsoleLog` 메서드를 사용해 현재 브라우저의 콘솔 출력을 지정한 파일명으로 디스크에 쓸 수 있습니다. 콘솔 출력은 `tests/Browser/console` 디렉터리에 저장됩니다.
+`storeConsoleLog` 메서드를 사용하여 현재 브라우저의 콘솔 출력을 지정된 파일명으로 디스크에 기록할 수 있습니다. 콘솔 출력은 `tests/Browser/console` 디렉터리에 저장됩니다.
 
 ```
 $browser->storeConsoleLog('filename');
@@ -551,7 +551,7 @@ $browser->storeConsoleLog('filename');
 ### Storing Page Source To Disk
 
 <!-- You may use the `storeSource` method to write the current page's source to disk with the given filename. The page source will be stored within the `tests/Browser/source` directory: -->
-`storeSource` 메서드를 사용해 현재 페이지의 소스를 지정한 파일명으로 디스크에 쓸 수 있습니다. 페이지 소스는 `tests/Browser/source` 디렉터리에 저장됩니다.
+`storeSource` 메서드를 사용하여 현재 페이지의 소스를 지정된 파일명으로 디스크에 기록할 수 있습니다. 페이지 소스는 `tests/Browser/source` 디렉터리에 저장됩니다.
 
 ```
 $browser->storeSource('filename');
@@ -566,7 +566,7 @@ $browser->storeSource('filename');
 ### Dusk Selectors
 
 <!-- Choosing good CSS selectors for interacting with elements is one of the hardest parts of writing Dusk tests. Over time, frontend changes can cause CSS selectors like the following to break your tests: -->
-요소와 상호작용할 좋은 CSS 셀렉터를 고르는 일은 Dusk 테스트 작성에서 가장 어려운 부분 중 하나입니다. 시간이 지나며 프런트엔드가 변경되면 다음과 같은 CSS 셀렉터 때문에 테스트가 깨질 수 있습니다.
+요소와 상호작용하기 위한 좋은 CSS 선택자를 고르는 일은 Dusk 테스트를 작성할 때 가장 어려운 부분 중 하나입니다. 시간이 지나면서 프론트엔드가 변경되면 다음과 같은 CSS 선택자가 테스트를 깨뜨릴 수 있습니다.
 
 ```
 // HTML...
@@ -600,7 +600,7 @@ $browser->click('@login-button');
 #### Retrieving & Setting Values
 
 <!-- Dusk provides several methods for interacting with the current value, display text, and attributes of elements on the page. For example, to get the "value" of an element that matches a given CSS or Dusk selector, use the `value` method: -->
-Dusk는 페이지 요소의 현재 값, 표시 텍스트, 속성과 상호작용하는 여러 메서드를 제공합니다. 예를 들어 주어진 CSS 또는 Dusk 셀렉터와 일치하는 요소의 "value"를 가져오려면 `value` 메서드를 사용합니다.
+Dusk는 페이지 내 요소의 현재 값, 표시 텍스트, 속성(attribute)과 상호작용할 수 있는 다양한 메서드를 제공합니다. 예를 들어, 주어진 CSS 또는 Dusk 셀렉터에 일치하는 요소의 "value"를 얻으려면 `value` 메서드를 사용하세요.
 
 ```
 // Retrieve the value...
@@ -611,7 +611,7 @@ $browser->value('selector', 'value');
 ```
 
 <!-- You may use the `inputValue` method to get the "value" of an input element that has a given field name: -->
-`inputValue` 메서드를 사용해 지정한 필드 이름을 가진 input 요소의 "value"를 가져올 수 있습니다.
+특정 필드 이름을 가진 input 요소의 "value" 값을 얻으려면 `inputValue` 메서드를 사용할 수 있습니다.
 
 ```
 $value = $browser->inputValue('field');
@@ -622,7 +622,7 @@ $value = $browser->inputValue('field');
 #### Retrieving Text
 
 <!-- The `text` method may be used to retrieve the display text of an element that matches the given selector: -->
-`text` 메서드는 지정한 셀렉터와 일치하는 요소의 표시 텍스트를 가져올 때 사용할 수 있습니다.
+`text` 메서드를 사용하면, 지정된 셀렉터에 일치하는 요소의 표시 텍스트를 가져올 수 있습니다.
 
 ```
 $text = $browser->text('selector');
@@ -633,7 +633,7 @@ $text = $browser->text('selector');
 #### Retrieving Attributes
 
 <!-- Finally, the `attribute` method may be used to retrieve the value of an attribute of an element matching the given selector: -->
-마지막으로 `attribute` 메서드를 사용해 지정한 셀렉터와 일치하는 요소의 속성 값을 가져올 수 있습니다.
+마지막으로, `attribute` 메서드를 사용하면 지정한 셀렉터에 일치하는 요소의 속성 값을 가져올 수 있습니다.
 
 ```
 $attribute = $browser->attribute('selector', 'value');
@@ -648,17 +648,17 @@ $attribute = $browser->attribute('selector', 'value');
 #### Typing Values
 
 <!-- Dusk provides a variety of methods for interacting with forms and input elements. First, let's take a look at an example of typing text into an input field: -->
-Dusk는 폼과 input 요소와 상호작용하는 다양한 메서드를 제공합니다. 먼저 input 필드에 텍스트를 입력하는 예시를 살펴보겠습니다.
+Dusk는 폼 및 입력 요소와 상호작용하기 위한 다양한 메서드를 제공합니다. 먼저 입력 필드에 텍스트를 입력하는 예제를 살펴보겠습니다.
 
 ```
 $browser->type('email', 'taylor@laravel.com');
 ```
 
 <!-- Note that, although the method accepts one if necessary, we are not required to pass a CSS selector into the `type` method. If a CSS selector is not provided, Dusk will search for an `input` or `textarea` field with the given `name` attribute. -->
-이 메서드는 필요한 경우 CSS 셀렉터를 받을 수 있지만, `type` 메서드에 CSS 셀렉터를 반드시 전달해야 하는 것은 아닙니다. CSS 셀렉터를 제공하지 않으면 Dusk는 지정한 `name` 속성을 가진 `input` 또는 `textarea` 필드를 찾습니다.
+필요하다면 이 메서드에 CSS 선택자를 전달할 수 있지만, `type` 메서드에 반드시 CSS 선택자를 전달해야 하는 것은 아닙니다. CSS 선택자가 제공되지 않으면 Dusk는 지정된 `name` 속성을 가진 `input` 또는 `textarea` 필드를 검색합니다.
 
 <!-- To append text to a field without clearing its content, you may use the `append` method: -->
-필드의 내용을 지우지 않고 텍스트를 덧붙이려면 `append` 메서드를 사용할 수 있습니다.
+필드의 기존 내용을 지우지 않고 텍스트를 덧붙이려면 `append` 메서드를 사용할 수 있습니다.
 
 ```
 $browser->type('tags', 'foo')
@@ -666,14 +666,14 @@ $browser->type('tags', 'foo')
 ```
 
 <!-- You may clear the value of an input using the `clear` method: -->
-`clear` 메서드를 사용해 input의 값을 지울 수 있습니다.
+`clear` 메서드를 사용하여 입력 값을 비울 수 있습니다.
 
 ```
 $browser->clear('email');
 ```
 
 <!-- You can instruct Dusk to type slowly using the `typeSlowly` method. By default, Dusk will pause for 100 milliseconds between key presses. To customize the amount of time between key presses, you may pass the appropriate number of milliseconds as the third argument to the method: -->
-`typeSlowly` 메서드를 사용하면 Dusk가 천천히 입력하도록 지시할 수 있습니다. 기본적으로 Dusk는 키를 누를 때마다 100밀리초 동안 일시 중지합니다. 키 입력 사이의 시간을 조정하려면 적절한 밀리초 값을 메서드의 세 번째 인수로 전달하면 됩니다.
+`typeSlowly` 메서드를 사용하면 Dusk가 천천히 입력하도록 지시할 수 있습니다. 기본적으로 Dusk는 키 입력 사이에 100밀리초 동안 멈춥니다. 키 입력 사이의 시간을 사용자 정의하려면 적절한 밀리초 값을 메서드의 세 번째 인수로 전달하면 됩니다.
 
 ```
 $browser->typeSlowly('mobile', '+1 (202) 555-5555');
@@ -682,7 +682,7 @@ $browser->typeSlowly('mobile', '+1 (202) 555-5555', 300);
 ```
 
 <!-- You may use the `appendSlowly` method to append text slowly: -->
-`appendSlowly` 메서드를 사용해 텍스트를 천천히 덧붙일 수 있습니다.
+`appendSlowly` 메서드를 사용하여 텍스트를 천천히 덧붙일 수 있습니다.
 
 ```
 $browser->type('tags', 'foo')
@@ -694,21 +694,21 @@ $browser->type('tags', 'foo')
 #### Dropdowns
 
 <!-- To select a value available on a `select` element, you may use the `select` method. Like the `type` method, the `select` method does not require a full CSS selector. When passing a value to the `select` method, you should pass the underlying option value instead of the display text: -->
-`select` 요소에서 사용할 수 있는 값을 선택하려면 `select` 메서드를 사용할 수 있습니다. `type` 메서드와 마찬가지로 `select` 메서드에도 전체 CSS 셀렉터가 필요하지 않습니다. `select` 메서드에 값을 전달할 때는 표시 텍스트가 아니라 실제 option 값을 전달해야 합니다.
+`select` 요소에서 사용할 수 있는 값을 선택하려면 `select` 메서드를 사용할 수 있습니다. `type` 메서드와 마찬가지로 `select` 메서드에도 전체 CSS 선택자가 필요하지 않습니다. `select` 메서드에 값을 전달할 때는 표시 텍스트가 아니라 실제 option 값을 전달해야 합니다.
 
 ```
 $browser->select('size', 'Large');
 ```
 
 <!-- You may select a random option by omitting the second argument: -->
-두 번째 인수를 생략하면 임의의 옵션을 선택할 수 있습니다.
+두 번째 인수를 생략하면 무작위 option을 선택할 수 있습니다.
 
 ```
 $browser->select('size');
 ```
 
 <!-- By providing an array as the second argument to the `select` method, you can instruct the method to select multiple options: -->
-`select` 메서드의 두 번째 인수로 배열을 제공하면 여러 옵션을 선택하도록 지시할 수 있습니다.
+`select` 메서드의 두 번째 인수로 배열을 제공하면 여러 option을 선택하도록 메서드에 지시할 수 있습니다.
 
 ```
 $browser->select('categories', ['Art', 'Music']);
@@ -719,14 +719,14 @@ $browser->select('categories', ['Art', 'Music']);
 #### Checkboxes
 
 <!-- To "check" a checkbox input, you may use the `check` method. Like many other input related methods, a full CSS selector is not required. If a CSS selector match can't be found, Dusk will search for a checkbox with a matching `name` attribute: -->
-checkbox input을 "체크"하려면 `check` 메서드를 사용할 수 있습니다. 다른 여러 input 관련 메서드와 마찬가지로 전체 CSS 셀렉터는 필요하지 않습니다. 일치하는 CSS 셀렉터를 찾을 수 없으면 Dusk는 일치하는 `name` 속성을 가진 checkbox를 찾습니다.
+checkbox 입력을 "체크"하려면 `check` 메서드를 사용할 수 있습니다. 다른 많은 입력 관련 메서드와 마찬가지로 전체 CSS 선택자는 필요하지 않습니다. CSS 선택자와 일치하는 항목을 찾을 수 없으면 Dusk는 일치하는 `name` 속성을 가진 checkbox를 검색합니다.
 
 ```
 $browser->check('terms');
 ```
 
 <!-- The `uncheck` method may be used to "uncheck" a checkbox input: -->
-`uncheck` 메서드는 checkbox input을 "체크 해제"할 때 사용할 수 있습니다.
+`uncheck` 메서드를 사용하여 checkbox 입력을 "체크 해제"할 수 있습니다.
 
 ```
 $browser->uncheck('terms');
@@ -737,7 +737,7 @@ $browser->uncheck('terms');
 #### Radio Buttons
 
 <!-- To "select" a `radio` input option, you may use the `radio` method. Like many other input related methods, a full CSS selector is not required. If a CSS selector match can't be found, Dusk will search for a `radio` input with matching `name` and `value` attributes: -->
-`radio` input 옵션을 "선택"하려면 `radio` 메서드를 사용할 수 있습니다. 다른 여러 input 관련 메서드와 마찬가지로 전체 CSS 셀렉터는 필요하지 않습니다. 일치하는 CSS 셀렉터를 찾을 수 없으면 Dusk는 일치하는 `name` 및 `value` 속성을 가진 `radio` input을 찾습니다.
+`radio` 입력 option을 "선택"하려면 `radio` 메서드를 사용할 수 있습니다. 다른 많은 입력 관련 메서드와 마찬가지로 전체 CSS 선택자는 필요하지 않습니다. CSS 선택자와 일치하는 항목을 찾을 수 없으면 Dusk는 일치하는 `name` 및 `value` 속성을 가진 `radio` 입력을 검색합니다.
 
 ```
 $browser->radio('size', 'large');
@@ -748,7 +748,7 @@ $browser->radio('size', 'large');
 ### Attaching Files
 
 <!-- The `attach` method may be used to attach a file to a `file` input element. Like many other input related methods, a full CSS selector is not required. If a CSS selector match can't be found, Dusk will search for a `file` input with a matching `name` attribute: -->
-`attach` 메서드는 `file` input 요소에 파일을 첨부할 때 사용할 수 있습니다. 다른 여러 input 관련 메서드와 마찬가지로 전체 CSS 셀렉터는 필요하지 않습니다. 일치하는 CSS 셀렉터를 찾을 수 없으면 Dusk는 일치하는 `name` 속성을 가진 `file` input을 찾습니다.
+`attach` 메서드를 사용하여 `file` 입력 요소에 파일을 첨부할 수 있습니다. 다른 많은 입력 관련 메서드와 마찬가지로 전체 CSS 선택자는 필요하지 않습니다. CSS 선택자와 일치하는 항목을 찾을 수 없으면 Dusk는 일치하는 `name` 속성을 가진 `file` 입력을 검색합니다.
 
 ```
 $browser->attach('photo', __DIR__.'/photos/mountains.png');
@@ -784,14 +784,14 @@ $browser->pressAndWaitFor('Save', 1);
 ### Clicking Links
 
 <!-- To click a link, you may use the `clickLink` method on the browser instance. The `clickLink` method will click the link that has the given display text: -->
-링크를 클릭하려면 브라우저 인스턴스에서 `clickLink` 메서드를 사용할 수 있습니다. `clickLink` 메서드는 지정한 표시 텍스트가 있는 링크를 클릭합니다.
+링크를 클릭하려면 브라우저 인스턴스에서 `clickLink` 메서드를 사용할 수 있습니다. `clickLink` 메서드는 지정된 표시 텍스트를 가진 링크를 클릭합니다.
 
 ```
 $browser->clickLink($linkText);
 ```
 
 <!-- You may use the `seeLink` method to determine if a link with the given display text is visible on the page: -->
-`seeLink` 메서드를 사용해 지정한 표시 텍스트가 있는 링크가 페이지에 보이는지 확인할 수 있습니다.
+지정된 표시 텍스트를 가진 링크가 페이지에 보이는지 확인하려면 `seeLink` 메서드를 사용할 수 있습니다.
 
 ```
 if ($browser->seeLink($linkText)) {
@@ -807,7 +807,7 @@ if ($browser->seeLink($linkText)) {
 ### Using The Keyboard
 
 <!-- The `keys` method allows you to provide more complex input sequences to a given element than normally allowed by the `type` method. For example, you may instruct Dusk to hold modifier keys while entering values. In this example, the `shift` key will be held while `taylor` is entered into the element matching the given selector. After `taylor` is typed, `swift` will be typed without any modifier keys: -->
-`keys` 메서드를 사용하면 `type` 메서드에서 일반적으로 허용하는 것보다 더 복잡한 입력 시퀀스를 지정한 요소에 제공할 수 있습니다. 예를 들어 값을 입력하는 동안 modifier 키를 누르고 있도록 Dusk에 지시할 수 있습니다. 이 예시에서는 지정한 셀렉터와 일치하는 요소에 `taylor`를 입력하는 동안 `shift` 키를 누른 상태로 유지합니다. `taylor` 입력이 끝나면 modifier 키 없이 `swift`가 입력됩니다.
+`keys` 메서드를 사용하면 일반적으로 `type` 메서드가 허용하는 것보다 더 복잡한 입력 시퀀스를 특정 요소에 제공할 수 있습니다. 예를 들어 값을 입력하는 동안 Dusk가 수정 키를 누르고 있도록 지시할 수 있습니다. 다음 예제에서는 주어진 셀렉터와 일치하는 요소에 `taylor`를 입력하는 동안 `shift` 키가 눌린 상태로 유지됩니다. `taylor`가 입력된 후에는 수정 키 없이 `swift`가 입력됩니다.
 
 ```
 $browser->keys('selector', ['{shift}', 'taylor'], 'swift');
@@ -832,21 +832,21 @@ $browser->keys('.app', ['{command}', 'j']);
 #### Clicking On Elements
 
 <!-- The `click` method may be used to click on an element matching the given CSS or Dusk selector: -->
-`click` 메서드는 지정한 CSS 또는 Dusk 셀렉터와 일치하는 요소를 클릭할 때 사용할 수 있습니다.
+`click` 메서드는 주어진 CSS 또는 Dusk 셀렉터와 일치하는 요소를 클릭할 때 사용할 수 있습니다.
 
 ```
 $browser->click('.selector');
 ```
 
 <!-- The `clickAtXPath` method may be used to click on an element matching the given XPath expression: -->
-`clickAtXPath` 메서드는 지정한 XPath 표현식과 일치하는 요소를 클릭할 때 사용할 수 있습니다.
+`clickAtXPath` 메서드는 주어진 XPath 표현식과 일치하는 요소를 클릭할 때 사용할 수 있습니다.
 
 ```
 $browser->clickAtXPath('//div[@class = "selector"]');
 ```
 
 <!-- The `clickAtPoint` method may be used to click on the topmost element at a given pair of coordinates relative to the viewable area of the browser: -->
-`clickAtPoint` 메서드는 브라우저의 표시 영역을 기준으로 지정한 좌표 쌍에 있는 가장 위쪽 요소를 클릭할 때 사용할 수 있습니다.
+`clickAtPoint` 메서드는 브라우저의 표시 가능한 영역을 기준으로 주어진 좌표 쌍에 있는 최상위 요소를 클릭할 때 사용할 수 있습니다.
 
 ```
 $browser->clickAtPoint($x = 0, $y = 0);
@@ -869,7 +869,7 @@ $browser->rightClick('.selector');
 ```
 
 <!-- The `clickAndHold` method may be used to simulate a mouse button being clicked and held down. A subsequent call to the `releaseMouse` method will undo this behavior and release the mouse button: -->
-`clickAndHold` 메서드는 마우스 버튼을 클릭한 채 누르고 있는 동작을 시뮬레이션할 때 사용할 수 있습니다. 이어서 `releaseMouse` 메서드를 호출하면 이 동작을 되돌리고 마우스 버튼을 놓습니다.
+`clickAndHold` 메서드는 마우스 버튼을 클릭한 채로 누르고 있는 동작을 시뮬레이션할 때 사용할 수 있습니다. 이후 `releaseMouse` 메서드를 호출하면 이 동작이 해제되고 마우스 버튼이 놓입니다.
 
 ```
 $browser->clickAndHold()
@@ -882,7 +882,7 @@ $browser->clickAndHold()
 #### Mouseover
 
 <!-- The `mouseover` method may be used when you need to move the mouse over an element matching the given CSS or Dusk selector: -->
-지정한 CSS 또는 Dusk 셀렉터와 일치하는 요소 위로 마우스를 이동해야 할 때 `mouseover` 메서드를 사용할 수 있습니다.
+`mouseover` 메서드는 주어진 CSS 또는 Dusk 셀렉터와 일치하는 요소 위로 마우스를 이동해야 할 때 사용할 수 있습니다.
 
 ```
 $browser->mouseover('.selector');
@@ -893,14 +893,14 @@ $browser->mouseover('.selector');
 #### Drag & Drop
 
 <!-- The `drag` method may be used to drag an element matching the given selector to another element: -->
-`drag` 메서드는 지정한 셀렉터와 일치하는 요소를 다른 요소로 드래그할 때 사용할 수 있습니다.
+`drag` 메서드는 셀렉터에 일치하는 요소를 다른 요소로 드래그할 때 사용할 수 있습니다.
 
 ```
 $browser->drag('.from-selector', '.to-selector');
 ```
 
 <!-- Or, you may drag an element in a single direction: -->
-또는 요소를 한 방향으로 드래그할 수 있습니다.
+또는, 한 방향으로만 요소를 끌 수도 있습니다.
 
 ```
 $browser->dragLeft('.selector', $pixels = 10);
@@ -910,7 +910,7 @@ $browser->dragDown('.selector', $pixels = 10);
 ```
 
 <!-- Finally, you may drag an element by a given offset: -->
-마지막으로 지정한 오프셋만큼 요소를 드래그할 수 있습니다.
+마지막으로, 지정한 오프셋(거리)만큼 요소를 이동시키는 것도 가능합니다.
 
 ```
 $browser->dragOffset('.selector', $x = 10, $y = 10);
@@ -921,34 +921,34 @@ $browser->dragOffset('.selector', $x = 10, $y = 10);
 ### JavaScript Dialogs
 
 <!-- Dusk provides various methods to interact with JavaScript Dialogs. For example, you may use the `waitForDialog` method to wait for a JavaScript dialog to appear. This method accepts an optional argument indicating how many seconds to wait for the dialog to appear: -->
-Dusk는 JavaScript 다이얼로그와 상호작용하는 다양한 메서드를 제공합니다. 예를 들어 `waitForDialog` 메서드를 사용해 JavaScript 다이얼로그가 나타날 때까지 기다릴 수 있습니다. 이 메서드는 다이얼로그가 나타날 때까지 몇 초 동안 기다릴지 나타내는 선택적 인수를 받습니다.
+Dusk는 JavaScript 대화 상자와 상호작용하기 위한 다양한 메서드를 제공합니다. 예를 들어 `waitForDialog` 메서드를 사용하여 JavaScript 대화 상자가 나타날 때까지 기다릴 수 있습니다. 이 메서드는 대화 상자가 나타날 때까지 몇 초 동안 기다릴지를 나타내는 선택적 인수를 받습니다.
 
 ```
 $browser->waitForDialog($seconds = null);
 ```
 
 <!-- The `assertDialogOpened` method may be used to assert that a dialog has been displayed and contains the given message: -->
-`assertDialogOpened` 메서드는 다이얼로그가 표시되었고 지정한 메시지를 포함하는지 단언할 때 사용할 수 있습니다.
+`assertDialogOpened` 메서드는 대화 상자가 표시되었고 지정된 메시지를 포함하는지 검증할 때 사용할 수 있습니다.
 
 ```
 $browser->assertDialogOpened('Dialog message');
 ```
 <!-- If the JavaScript dialog contains a prompt, you may use the `typeInDialog` method to type a value into the prompt: -->
-JavaScript 대화 상자에 프롬프트가 포함되어 있다면, `typeInDialog` 메서드로 프롬프트에 값을 입력할 수 있습니다.
+JavaScript 대화 상자에 프롬프트가 포함되어 있다면 `typeInDialog` 메서드를 사용하여 프롬프트에 값을 입력할 수 있습니다.
 
 ```
 $browser->typeInDialog('Hello World');
 ```
 
 <!-- To close an open JavaScript dialog by clicking the "OK" button, you may invoke the `acceptDialog` method: -->
-열려 있는 JavaScript 대화 상자를 "OK" 버튼을 클릭해 닫으려면 `acceptDialog` 메서드를 호출하면 됩니다.
+열려 있는 JavaScript 대화 상자를 "OK" 버튼을 클릭해 닫으려면 `acceptDialog` 메서드를 호출할 수 있습니다.
 
 ```
 $browser->acceptDialog();
 ```
 
 <!-- To close an open JavaScript dialog by clicking the "Cancel" button, you may invoke the `dismissDialog` method: -->
-열려 있는 JavaScript 대화 상자를 "Cancel" 버튼을 클릭해 닫으려면 `dismissDialog` 메서드를 호출하면 됩니다.
+열려 있는 JavaScript 대화 상자를 "Cancel" 버튼을 클릭해 닫으려면 `dismissDialog` 메서드를 호출할 수 있습니다.
 
 ```
 $browser->dismissDialog();
@@ -959,7 +959,7 @@ $browser->dismissDialog();
 ### Scoping Selectors
 
 <!-- Sometimes you may wish to perform several operations while scoping all of the operations within a given selector. For example, you may wish to assert that some text exists only within a table and then click a button within that table. You may use the `with` method to accomplish this. All operations performed within the closure given to the `with` method will be scoped to the original selector: -->
-때로는 여러 작업을 모두 주어진 셀렉터 안으로 스코프를 제한한 상태에서 수행하고 싶을 수 있습니다. 예를 들어 어떤 텍스트가 테이블 안에만 존재한다고 어서션한 다음, 그 테이블 안의 버튼을 클릭하고 싶을 수 있습니다. 이때 `with` 메서드를 사용할 수 있습니다. `with` 메서드에 전달된 클로저 안에서 수행되는 모든 작업은 원래 셀렉터로 스코프가 제한됩니다.
+때로는 주어진 셀렉터 안으로 모든 작업의 범위를 제한한 상태에서 여러 작업을 수행하고 싶을 수 있습니다. 예를 들어 특정 텍스트가 테이블 안에만 존재하는지 검증한 다음, 해당 테이블 안의 버튼을 클릭하고 싶을 수 있습니다. 이를 위해 `with` 메서드를 사용할 수 있습니다. `with` 메서드에 전달된 클로저 안에서 수행되는 모든 작업은 원래 셀렉터로 범위가 제한됩니다.
 
 ```
 $browser->with('.table', function ($table) {
@@ -969,7 +969,7 @@ $browser->with('.table', function ($table) {
 ```
 
 <!-- You may occasionally need to execute assertions outside of the current scope. You may use the `elsewhere` and `elsewhereWhenAvailable` methods to accomplish this: -->
-때로는 현재 스코프 밖에서 어서션을 실행해야 할 수도 있습니다. 이때 `elsewhere`와 `elsewhereWhenAvailable` 메서드를 사용할 수 있습니다.
+가끔은 현재 범위 밖에서 assert(확인) 작업을 수행해야 할 때가 있습니다. 이럴 때는 `elsewhere` 및 `elsewhereWhenAvailable` 메서드를 사용할 수 있습니다.
 
 ```
  $browser->with('.table', function ($table) {
@@ -992,14 +992,14 @@ $browser->with('.table', function ($table) {
 ### Waiting For Elements
 
 <!-- When testing applications that use JavaScript extensively, it often becomes necessary to "wait" for certain elements or data to be available before proceeding with a test. Dusk makes this a cinch. Using a variety of methods, you may wait for elements to become visible on the page or even wait until a given JavaScript expression evaluates to `true`. -->
-JavaScript를 많이 사용하는 애플리케이션을 테스트할 때는 테스트를 계속 진행하기 전에 특정 요소나 데이터를 사용할 수 있을 때까지 "기다려야" 하는 경우가 많습니다. Dusk는 이를 매우 쉽게 처리합니다. 다양한 메서드를 사용해 요소가 페이지에 표시될 때까지 기다리거나, 주어진 JavaScript 표현식이 `true`로 평가될 때까지 기다릴 수도 있습니다.
+JavaScript를 많이 사용하는 애플리케이션을 테스트할 때는 테스트를 계속 진행하기 전에 특정 요소나 데이터를 사용할 수 있을 때까지 "기다려야" 하는 경우가 자주 있습니다. Dusk를 사용하면 이 작업이 매우 간단해집니다. 다양한 메서드를 사용하여 요소가 페이지에 보일 때까지 기다리거나, 주어진 JavaScript 표현식이 `true`로 평가될 때까지 기다릴 수도 있습니다.
 
 <a name="waiting"></a>
 <!-- #### Waiting -->
 #### Waiting
 
 <!-- If you just need to pause the test for a given number of milliseconds, use the `pause` method: -->
-테스트를 지정한 밀리초 동안 잠시 멈추기만 하면 된다면 `pause` 메서드를 사용합니다.
+지정된 밀리초 동안 테스트를 일시 중지해야 하는 경우 `pause` 메서드를 사용하세요.
 
 ```
 $browser->pause(1000);
@@ -1010,7 +1010,7 @@ $browser->pause(1000);
 #### Waiting For Selectors
 
 <!-- The `waitFor` method may be used to pause the execution of the test until the element matching the given CSS or Dusk selector is displayed on the page. By default, this will pause the test for a maximum of five seconds before throwing an exception. If necessary, you may pass a custom timeout threshold as the second argument to the method: -->
-`waitFor` 메서드는 주어진 CSS 또는 Dusk 셀렉터와 일치하는 요소가 페이지에 표시될 때까지 테스트 실행을 멈추는 데 사용할 수 있습니다. 기본적으로 예외를 던지기 전까지 최대 5초 동안 테스트를 멈춥니다. 필요하다면 메서드의 두 번째 인수로 사용자 지정 타임아웃 기준값을 전달할 수 있습니다.
+`waitFor` 메서드는 주어진 CSS 또는 Dusk 셀렉터와 일치하는 요소가 페이지에 표시될 때까지 테스트 실행을 일시 중지할 때 사용할 수 있습니다. 기본적으로 이 메서드는 예외를 발생시키기 전에 최대 5초 동안 테스트를 일시 중지합니다. 필요한 경우 메서드의 두 번째 인수로 사용자 정의 제한 시간을 전달할 수 있습니다.
 
 ```
 // Wait a maximum of five seconds for the selector...
@@ -1021,7 +1021,7 @@ $browser->waitFor('.selector', 1);
 ```
 
 <!-- You may also wait until the element matching the given selector contains the given text: -->
-주어진 셀렉터와 일치하는 요소에 지정한 텍스트가 포함될 때까지 기다릴 수도 있습니다.
+주어진 셀렉터와 일치하는 요소가 지정된 텍스트를 포함할 때까지 기다릴 수도 있습니다.
 
 ```
 // Wait a maximum of five seconds for the selector to contain the given text...
@@ -1064,7 +1064,7 @@ $browser->waitUntilDisabled('.selector', 1);
 #### Scoping Selectors When Available
 
 <!-- Occasionally, you may wish to wait for an element to appear that matches a given selector and then interact with the element. For example, you may wish to wait until a modal window is available and then press the "OK" button within the modal. The `whenAvailable` method may be used to accomplish this. All element operations performed within the given closure will be scoped to the original selector: -->
-때로는 주어진 셀렉터와 일치하는 요소가 나타날 때까지 기다린 다음 해당 요소와 상호작용하고 싶을 수 있습니다. 예를 들어 모달 창을 사용할 수 있을 때까지 기다린 뒤 모달 안의 "OK" 버튼을 누르고 싶을 수 있습니다. 이때 `whenAvailable` 메서드를 사용할 수 있습니다. 주어진 클로저 안에서 수행되는 모든 요소 작업은 원래 셀렉터로 스코프가 제한됩니다.
+때로는 주어진 셀렉터와 일치하는 요소가 나타날 때까지 기다린 다음, 그 요소와 상호작용하고 싶을 수 있습니다. 예를 들어 모달 창을 사용할 수 있을 때까지 기다린 뒤 모달 안의 "OK" 버튼을 누르고 싶을 수 있습니다. 이를 위해 `whenAvailable` 메서드를 사용할 수 있습니다. 주어진 클로저 안에서 수행되는 모든 요소 작업은 원래 셀렉터로 범위가 제한됩니다.
 
 ```
 $browser->whenAvailable('.modal', function ($modal) {
@@ -1078,7 +1078,7 @@ $browser->whenAvailable('.modal', function ($modal) {
 #### Waiting For Text
 
 <!-- The `waitForText` method may be used to wait until the given text is displayed on the page: -->
-`waitForText` 메서드는 주어진 텍스트가 페이지에 표시될 때까지 기다리는 데 사용할 수 있습니다.
+`waitForText` 메서드는 주어진 텍스트가 페이지에 표시될 때까지 기다릴 때 사용할 수 있습니다.
 
 ```
 // Wait a maximum of five seconds for the text...
@@ -1089,7 +1089,7 @@ $browser->waitForText('Hello World', 1);
 ```
 
 <!-- You may use the `waitUntilMissingText` method to wait until the displayed text has been removed from the page: -->
-`waitUntilMissingText` 메서드를 사용하면 표시된 텍스트가 페이지에서 제거될 때까지 기다릴 수 있습니다.
+표시된 텍스트가 페이지에서 제거될 때까지 기다리려면 `waitUntilMissingText` 메서드를 사용할 수 있습니다.
 
 ```
 // Wait a maximum of five seconds for the text to be removed...
@@ -1104,7 +1104,7 @@ $browser->waitUntilMissingText('Hello World', 1);
 #### Waiting For Links
 
 <!-- The `waitForLink` method may be used to wait until the given link text is displayed on the page: -->
-`waitForLink` 메서드는 주어진 링크 텍스트가 페이지에 표시될 때까지 기다리는 데 사용할 수 있습니다.
+`waitForLink` 메서드는 지정한 링크 텍스트가 페이지에 표시될 때까지 기다리는 데 사용할 수 있습니다.
 
 ```
 // Wait a maximum of five seconds for the link...
@@ -1119,14 +1119,14 @@ $browser->waitForLink('Create', 1);
 #### Waiting On The Page Location
 
 <!-- When making a path assertion such as `$browser->assertPathIs('/home')`, the assertion can fail if `window.location.pathname` is being updated asynchronously. You may use the `waitForLocation` method to wait for the location to be a given value: -->
-`$browser->assertPathIs('/home')`처럼 경로 어서션을 수행할 때 `window.location.pathname`이 비동기적으로 업데이트되고 있다면 어서션이 실패할 수 있습니다. `waitForLocation` 메서드를 사용하면 위치가 주어진 값이 될 때까지 기다릴 수 있습니다.
+`$browser->assertPathIs('/home')`처럼 경로 어설션을 수행할 때, `window.location.pathname`이 비동기적으로 업데이트되고 있으면 어설션이 실패할 수 있습니다. `waitForLocation` 메서드를 사용하면 위치가 지정한 값이 될 때까지 기다릴 수 있습니다.
 
 ```
 $browser->waitForLocation('/secret');
 ```
 
 <!-- The `waitForLocation` method can also be used to wait for the current window location to be a fully qualified URL: -->
-`waitForLocation` 메서드는 현재 창 위치가 전체 URL과 일치할 때까지 기다리는 데도 사용할 수 있습니다.
+`waitForLocation` 메서드는 현재 창의 위치가 전체 URL과 일치할 때까지 기다리는 데에도 사용할 수 있습니다.
 
 ```
 $browser->waitForLocation('https://example.com/path');
@@ -1144,7 +1144,7 @@ $browser->waitForRoute($routeName, $parameters);
 #### Waiting for Page Reloads
 
 <!-- If you need to wait for a page to reload after performing an action, use the `waitForReload` method: -->
-작업을 수행한 뒤 페이지가 새로고침될 때까지 기다려야 한다면 `waitForReload` 메서드를 사용합니다.
+어떤 동작을 수행한 뒤 페이지가 새로고침될 때까지 기다려야 한다면 `waitForReload` 메서드를 사용합니다.
 
 ```
 use Laravel\Dusk\Browser;
@@ -1156,7 +1156,7 @@ $browser->waitForReload(function (Browser $browser) {
 ```
 
 <!-- Since the need to wait for the page to reload typically occurs after clicking a button, you may use the `clickAndWaitForReload` method for convenience: -->
-페이지 새로고침을 기다려야 하는 상황은 보통 버튼을 클릭한 뒤에 발생하므로, 편의를 위해 `clickAndWaitForReload` 메서드를 사용할 수 있습니다.
+페이지 새로고침을 기다려야 하는 경우는 보통 버튼을 클릭한 뒤에 발생하므로, 편의를 위해 `clickAndWaitForReload` 메서드를 사용할 수 있습니다.
 
 ```
 $browser->clickAndWaitForReload('.selector')
@@ -1168,7 +1168,7 @@ $browser->clickAndWaitForReload('.selector')
 #### Waiting On JavaScript Expressions
 
 <!-- Sometimes you may wish to pause the execution of a test until a given JavaScript expression evaluates to `true`. You may easily accomplish this using the `waitUntil` method. When passing an expression to this method, you do not need to include the `return` keyword or an ending semi-colon: -->
-때로는 주어진 JavaScript 표현식이 `true`로 평가될 때까지 테스트 실행을 멈추고 싶을 수 있습니다. `waitUntil` 메서드를 사용하면 이를 쉽게 처리할 수 있습니다. 이 메서드에 표현식을 전달할 때는 `return` 키워드나 끝 세미콜론을 포함하지 않아도 됩니다.
+때로는 주어진 JavaScript 표현식이 `true`로 평가될 때까지 테스트 실행을 일시 중지하고 싶을 수도 있습니다. `waitUntil` 방법을 사용하면 이 작업을 쉽게 수행할 수 있습니다. 이 메서드에 표현식을 전달할 때 `return` 키워드나 끝 세미콜론을 포함할 필요가 없습니다.
 
 ```
 // Wait a maximum of five seconds for the expression to be true...
@@ -1183,7 +1183,7 @@ $browser->waitUntil('App.data.servers.length > 0', 1);
 #### Waiting On Vue Expressions
 
 <!-- The `waitUntilVue` and `waitUntilVueIsNot` methods may be used to wait until a [Vue component](https://vuejs.org) attribute has a given value: -->
-`waitUntilVue`와 `waitUntilVueIsNot` 메서드는 [Vue component](https://vuejs.org)의 속성이 주어진 값을 가질 때까지 기다리는 데 사용할 수 있습니다.
+`waitUntilVue` 및 `waitUntilVueIsNot` 메서드는 [Vue component](https://vuejs.org) 속성이 지정한 값을 가질 때까지 기다리는 데 사용할 수 있습니다.
 
 ```
 // Wait until the component attribute contains the given value...
@@ -1198,7 +1198,7 @@ $browser->waitUntilVueIsNot('user.name', null, '@user');
 #### Waiting With A Callback
 
 <!-- Many of the "wait" methods in Dusk rely on the underlying `waitUsing` method. You may use this method directly to wait for a given closure to return `true`. The `waitUsing` method accepts the maximum number of seconds to wait, the interval at which the closure should be evaluated, the closure, and an optional failure message: -->
-Dusk의 여러 "wait" 메서드는 내부적으로 `waitUsing` 메서드에 의존합니다. 이 메서드를 직접 사용해 주어진 클로저가 `true`를 반환할 때까지 기다릴 수 있습니다. `waitUsing` 메서드는 기다릴 최대 초 수, 클로저를 평가할 간격, 클로저, 그리고 선택 사항인 실패 메시지를 받습니다.
+Dusk의 여러 "wait" 메서드는 내부적으로 `waitUsing` 메서드에 의존합니다. 이 메서드를 직접 사용하면 지정한 클로저가 `true`를 반환할 때까지 기다릴 수 있습니다. `waitUsing` 메서드는 기다릴 최대 초 수, 클로저를 평가할 간격, 클로저, 그리고 선택 사항인 실패 메시지를 인수로 받습니다.
 
 ```
 $browser->waitUsing(10, 1, function () use ($something) {
@@ -1211,7 +1211,7 @@ $browser->waitUsing(10, 1, function () use ($something) {
 ### Scrolling An Element Into View
 
 <!-- Sometimes you may not be able to click on an element because it is outside of the viewable area of the browser. The `scrollIntoView` method will scroll the browser window until the element at the given selector is within the view: -->
-때로는 요소가 브라우저의 보이는 영역 밖에 있어 클릭할 수 없을 수 있습니다. `scrollIntoView` 메서드는 주어진 셀렉터의 요소가 보이는 영역 안에 들어올 때까지 브라우저 창을 스크롤합니다.
+요소가 브라우저의 보이는 영역 밖에 있어서 클릭할 수 없는 경우가 있습니다. `scrollIntoView` 메서드는 지정한 셀렉터의 요소가 화면 안에 들어올 때까지 브라우저 창을 스크롤합니다.
 
 ```
 $browser->scrollIntoView('.selector')
@@ -1223,7 +1223,7 @@ $browser->scrollIntoView('.selector')
 ## Available Assertions
 
 <!-- Dusk provides a variety of assertions that you may make against your application. All of the available assertions are documented in the list below: -->
-Dusk는 애플리케이션에 대해 수행할 수 있는 다양한 어서션을 제공합니다. 사용할 수 있는 모든 어서션은 아래 목록에 문서화되어 있습니다.
+Dusk는 애플리케이션에 대해 수행할 수 있는 다양한 어설션을 제공합니다. 사용 가능한 모든 어설션은 아래 목록에 문서화되어 있습니다.
 
 <!-- <div class="collection-method-list" markdown="1"> -->
 <div class="collection-method-list" markdown="1">
@@ -1385,7 +1385,7 @@ Dusk는 애플리케이션에 대해 수행할 수 있는 다양한 어서션을
 #### assertTitle
 
 <!-- Assert that the page title matches the given text: -->
-페이지 제목이 주어진 텍스트와 일치하는지 어서션합니다.
+페이지 제목이 지정한 텍스트와 일치하는지 어설션합니다.
 
 ```
 $browser->assertTitle($title);
@@ -1396,7 +1396,7 @@ $browser->assertTitle($title);
 #### assertTitleContains
 
 <!-- Assert that the page title contains the given text: -->
-페이지 제목에 주어진 텍스트가 포함되어 있는지 어서션합니다.
+페이지 제목에 지정한 텍스트가 포함되어 있는지 어설션합니다.
 
 ```
 $browser->assertTitleContains($title);
@@ -1407,7 +1407,7 @@ $browser->assertTitleContains($title);
 #### assertUrlIs
 
 <!-- Assert that the current URL (without the query string) matches the given string: -->
-현재 URL(쿼리 문자열 제외)이 주어진 문자열과 일치하는지 어서션합니다.
+현재 URL이 쿼리 문자열을 제외하고 지정한 문자열과 일치하는지 어설션합니다.
 
 ```
 $browser->assertUrlIs($url);
@@ -1418,7 +1418,7 @@ $browser->assertUrlIs($url);
 #### assertSchemeIs
 
 <!-- Assert that the current URL scheme matches the given scheme: -->
-현재 URL 스킴이 주어진 스킴과 일치하는지 어서션합니다.
+현재 URL 스킴이 지정한 스킴과 일치하는지 어설션합니다.
 
 ```
 $browser->assertSchemeIs($scheme);
@@ -1429,7 +1429,7 @@ $browser->assertSchemeIs($scheme);
 #### assertSchemeIsNot
 
 <!-- Assert that the current URL scheme does not match the given scheme: -->
-현재 URL 스킴이 주어진 스킴과 일치하지 않는지 어서션합니다.
+현재 URL 스킴이 지정한 스킴과 일치하지 않는지 어설션합니다.
 
 ```
 $browser->assertSchemeIsNot($scheme);
@@ -1440,7 +1440,7 @@ $browser->assertSchemeIsNot($scheme);
 #### assertHostIs
 
 <!-- Assert that the current URL host matches the given host: -->
-현재 URL 호스트가 주어진 호스트와 일치하는지 어서션합니다.
+현재 URL 호스트가 지정한 호스트와 일치하는지 어설션합니다.
 
 ```
 $browser->assertHostIs($host);
@@ -1451,7 +1451,7 @@ $browser->assertHostIs($host);
 #### assertHostIsNot
 
 <!-- Assert that the current URL host does not match the given host: -->
-현재 URL 호스트가 주어진 호스트와 일치하지 않는지 어서션합니다.
+현재 URL 호스트가 지정한 호스트와 일치하지 않는지 어설션합니다.
 
 ```
 $browser->assertHostIsNot($host);
@@ -1462,7 +1462,7 @@ $browser->assertHostIsNot($host);
 #### assertPortIs
 
 <!-- Assert that the current URL port matches the given port: -->
-현재 URL 포트가 주어진 포트와 일치하는지 어서션합니다.
+현재 URL 포트가 지정한 포트와 일치하는지 어설션합니다.
 
 ```
 $browser->assertPortIs($port);
@@ -1472,7 +1472,7 @@ $browser->assertPortIs($port);
 #### assertPortIsNot
 
 <!-- Assert that the current URL port does not match the given port: -->
-현재 URL 포트가 주어진 포트와 일치하지 않는다고 단언합니다:
+현재 URL 포트가 지정한 포트와 일치하지 않는지 어설션합니다.
 
 ```
 $browser->assertPortIsNot($port);
@@ -1483,7 +1483,7 @@ $browser->assertPortIsNot($port);
 #### assertPathBeginsWith
 
 <!-- Assert that the current URL path begins with the given path: -->
-현재 URL 경로가 주어진 경로로 시작한다고 단언합니다:
+현재 URL 경로가 지정한 경로로 시작하는지 어설션합니다.
 
 ```
 $browser->assertPathBeginsWith('/home');
@@ -1494,7 +1494,7 @@ $browser->assertPathBeginsWith('/home');
 #### assertPathIs
 
 <!-- Assert that the current path matches the given path: -->
-현재 경로가 주어진 경로와 일치한다고 단언합니다:
+현재 경로가 지정한 경로와 일치하는지 어설션합니다.
 
 ```
 $browser->assertPathIs('/home');
@@ -1505,7 +1505,7 @@ $browser->assertPathIs('/home');
 #### assertPathIsNot
 
 <!-- Assert that the current path does not match the given path: -->
-현재 경로가 주어진 경로와 일치하지 않는다고 단언합니다:
+현재 경로가 지정한 경로와 일치하지 않는지 어설션합니다.
 
 ```
 $browser->assertPathIsNot('/home');
@@ -1516,7 +1516,7 @@ $browser->assertPathIsNot('/home');
 #### assertRouteIs
 
 <!-- Assert that the current URL matches the given [named route's](/docs/8.x/routing#named-routes) URL: -->
-현재 URL이 주어진 [named route's](/docs/8.x/routing#named-routes)의 URL과 일치한다고 단언합니다:
+현재 URL이 지정한 [named route's](/docs/8.x/routing#named-routes)의 URL과 일치하는지 어설션합니다.
 
 ```
 $browser->assertRouteIs($name, $parameters);
@@ -1527,14 +1527,14 @@ $browser->assertRouteIs($name, $parameters);
 #### assertQueryStringHas
 
 <!-- Assert that the given query string parameter is present: -->
-주어진 쿼리 문자열 파라미터가 있다고 단언합니다:
+지정한 쿼리 문자열 파라미터가 존재하는지 어설션합니다.
 
 ```
 $browser->assertQueryStringHas($name);
 ```
 
 <!-- Assert that the given query string parameter is present and has a given value: -->
-주어진 쿼리 문자열 파라미터가 있으며 주어진 값을 가진다고 단언합니다:
+지정한 쿼리 문자열 파라미터가 존재하고 지정한 값을 가지는지 어설션합니다.
 
 ```
 $browser->assertQueryStringHas($name, $value);
@@ -1545,7 +1545,7 @@ $browser->assertQueryStringHas($name, $value);
 #### assertQueryStringMissing
 
 <!-- Assert that the given query string parameter is missing: -->
-주어진 쿼리 문자열 파라미터가 없다고 단언합니다:
+주어진 쿼리 문자열 파라미터가 없는지 확인합니다:
 
 ```
 $browser->assertQueryStringMissing($name);
@@ -1556,7 +1556,7 @@ $browser->assertQueryStringMissing($name);
 #### assertFragmentIs
 
 <!-- Assert that the URL's current hash fragment matches the given fragment: -->
-URL의 현재 해시 프래그먼트가 주어진 프래그먼트와 일치한다고 단언합니다:
+URL의 현재 해시 프래그먼트가 주어진 프래그먼트와 일치하는지 확인합니다:
 
 ```
 $browser->assertFragmentIs('anchor');
@@ -1567,7 +1567,7 @@ $browser->assertFragmentIs('anchor');
 #### assertFragmentBeginsWith
 
 <!-- Assert that the URL's current hash fragment begins with the given fragment: -->
-URL의 현재 해시 프래그먼트가 주어진 프래그먼트로 시작한다고 단언합니다:
+URL의 현재 해시 프래그먼트가 주어진 프래그먼트로 시작하는지 확인합니다:
 
 ```
 $browser->assertFragmentBeginsWith('anchor');
@@ -1578,7 +1578,7 @@ $browser->assertFragmentBeginsWith('anchor');
 #### assertFragmentIsNot
 
 <!-- Assert that the URL's current hash fragment does not match the given fragment: -->
-URL의 현재 해시 프래그먼트가 주어진 프래그먼트와 일치하지 않는다고 단언합니다:
+URL의 현재 해시 프래그먼트가 주어진 프래그먼트와 일치하지 않는지 확인합니다:
 
 ```
 $browser->assertFragmentIsNot('anchor');
@@ -1589,7 +1589,7 @@ $browser->assertFragmentIsNot('anchor');
 #### assertHasCookie
 
 <!-- Assert that the given encrypted cookie is present: -->
-주어진 암호화된 쿠키가 있다고 단언합니다:
+주어진 암호화된 쿠키가 존재하는지 확인합니다:
 
 ```
 $browser->assertHasCookie($name);
@@ -1600,7 +1600,7 @@ $browser->assertHasCookie($name);
 #### assertHasPlainCookie
 
 <!-- Assert that the given unencrypted cookie is present: -->
-주어진 암호화되지 않은 쿠키가 있다고 단언합니다:
+주어진 암호화되지 않은 쿠키가 존재하는지 확인합니다:
 
 ```
 $browser->assertHasPlainCookie($name);
@@ -1611,7 +1611,7 @@ $browser->assertHasPlainCookie($name);
 #### assertCookieMissing
 
 <!-- Assert that the given encrypted cookie is not present: -->
-주어진 암호화된 쿠키가 없다고 단언합니다:
+주어진 암호화된 쿠키가 존재하지 않는지 확인합니다:
 
 ```
 $browser->assertCookieMissing($name);
@@ -1622,7 +1622,7 @@ $browser->assertCookieMissing($name);
 #### assertPlainCookieMissing
 
 <!-- Assert that the given unencrypted cookie is not present: -->
-주어진 암호화되지 않은 쿠키가 없다고 단언합니다:
+주어진 암호화되지 않은 쿠키가 존재하지 않는지 확인합니다:
 
 ```
 $browser->assertPlainCookieMissing($name);
@@ -1633,7 +1633,7 @@ $browser->assertPlainCookieMissing($name);
 #### assertCookieValue
 
 <!-- Assert that an encrypted cookie has a given value: -->
-암호화된 쿠키가 주어진 값을 가진다고 단언합니다:
+암호화된 쿠키가 주어진 값을 가지는지 확인합니다:
 
 ```
 $browser->assertCookieValue($name, $value);
@@ -1644,7 +1644,7 @@ $browser->assertCookieValue($name, $value);
 #### assertPlainCookieValue
 
 <!-- Assert that an unencrypted cookie has a given value: -->
-암호화되지 않은 쿠키가 주어진 값을 가진다고 단언합니다:
+암호화되지 않은 쿠키가 주어진 값을 가지는지 확인합니다:
 
 ```
 $browser->assertPlainCookieValue($name, $value);
@@ -1655,7 +1655,7 @@ $browser->assertPlainCookieValue($name, $value);
 #### assertSee
 
 <!-- Assert that the given text is present on the page: -->
-주어진 텍스트가 페이지에 있다고 단언합니다:
+주어진 텍스트가 페이지에 있는지 확인합니다:
 
 ```
 $browser->assertSee($text);
@@ -1666,7 +1666,7 @@ $browser->assertSee($text);
 #### assertDontSee
 
 <!-- Assert that the given text is not present on the page: -->
-주어진 텍스트가 페이지에 없다고 단언합니다:
+주어진 텍스트가 페이지에 없는지 확인합니다:
 
 ```
 $browser->assertDontSee($text);
@@ -1677,7 +1677,7 @@ $browser->assertDontSee($text);
 #### assertSeeIn
 
 <!-- Assert that the given text is present within the selector: -->
-주어진 텍스트가 셀렉터 안에 있다고 단언합니다:
+주어진 텍스트가 셀렉터 안에 있는지 확인합니다:
 
 ```
 $browser->assertSeeIn($selector, $text);
@@ -1688,7 +1688,7 @@ $browser->assertSeeIn($selector, $text);
 #### assertDontSeeIn
 
 <!-- Assert that the given text is not present within the selector: -->
-주어진 텍스트가 셀렉터 안에 없다고 단언합니다:
+주어진 텍스트가 셀렉터 안에 없는지 확인합니다:
 
 ```
 $browser->assertDontSeeIn($selector, $text);
@@ -1699,7 +1699,7 @@ $browser->assertDontSeeIn($selector, $text);
 #### assertSeeAnythingIn
 
 <!-- Assert that any text is present within the selector: -->
-셀렉터 안에 어떤 텍스트든 있다고 단언합니다:
+셀렉터 안에 어떤 텍스트든 존재하는지 확인합니다:
 
 ```
 $browser->assertSeeAnythingIn($selector);
@@ -1710,7 +1710,7 @@ $browser->assertSeeAnythingIn($selector);
 #### assertSeeNothingIn
 
 <!-- Assert that no text is present within the selector: -->
-셀렉터 안에 텍스트가 없다고 단언합니다:
+셀렉터 안에 텍스트가 전혀 없는지 확인합니다:
 
 ```
 $browser->assertSeeNothingIn($selector);
@@ -1721,7 +1721,7 @@ $browser->assertSeeNothingIn($selector);
 #### assertScript
 
 <!-- Assert that the given JavaScript expression evaluates to the given value: -->
-주어진 JavaScript 표현식이 주어진 값으로 평가된다고 단언합니다:
+주어진 JavaScript 표현식이 주어진 값으로 평가되는지 확인합니다:
 
 ```
 $browser->assertScript('window.isLoaded')
@@ -1733,7 +1733,7 @@ $browser->assertScript('window.isLoaded')
 #### assertSourceHas
 
 <!-- Assert that the given source code is present on the page: -->
-주어진 소스 코드가 페이지에 있다고 단언합니다:
+주어진 소스 코드가 페이지에 있는지 확인합니다:
 
 ```
 $browser->assertSourceHas($code);
@@ -1744,7 +1744,7 @@ $browser->assertSourceHas($code);
 #### assertSourceMissing
 
 <!-- Assert that the given source code is not present on the page: -->
-주어진 소스 코드가 페이지에 없다고 단언합니다:
+주어진 소스 코드가 페이지에 없는지 확인합니다:
 
 ```
 $browser->assertSourceMissing($code);
@@ -1755,7 +1755,7 @@ $browser->assertSourceMissing($code);
 #### assertSeeLink
 
 <!-- Assert that the given link is present on the page: -->
-주어진 링크가 페이지에 있다고 단언합니다:
+주어진 링크가 페이지에 있는지 확인합니다:
 
 ```
 $browser->assertSeeLink($linkText);
@@ -1766,7 +1766,7 @@ $browser->assertSeeLink($linkText);
 #### assertDontSeeLink
 
 <!-- Assert that the given link is not present on the page: -->
-주어진 링크가 페이지에 없다고 단언합니다:
+주어진 링크가 페이지에 없는지 확인합니다:
 
 ```
 $browser->assertDontSeeLink($linkText);
@@ -1777,7 +1777,7 @@ $browser->assertDontSeeLink($linkText);
 #### assertInputValue
 
 <!-- Assert that the given input field has the given value: -->
-주어진 input 필드가 주어진 값을 가진다고 단언합니다:
+주어진 입력 필드가 주어진 값을 가지는지 확인합니다:
 
 ```
 $browser->assertInputValue($field, $value);
@@ -1788,7 +1788,7 @@ $browser->assertInputValue($field, $value);
 #### assertInputValueIsNot
 
 <!-- Assert that the given input field does not have the given value: -->
-주어진 input 필드가 주어진 값을 가지지 않는다고 단언합니다:
+주어진 입력 필드가 주어진 값을 가지지 않는지 확인합니다:
 
 ```
 $browser->assertInputValueIsNot($field, $value);
@@ -1799,7 +1799,7 @@ $browser->assertInputValueIsNot($field, $value);
 #### assertChecked
 
 <!-- Assert that the given checkbox is checked: -->
-주어진 체크박스가 체크되어 있다고 단언합니다:
+주어진 체크박스가 선택되어 있는지 확인합니다:
 
 ```
 $browser->assertChecked($field);
@@ -1810,7 +1810,7 @@ $browser->assertChecked($field);
 #### assertNotChecked
 
 <!-- Assert that the given checkbox is not checked: -->
-주어진 체크박스가 체크되어 있지 않다고 단언합니다:
+주어진 체크박스가 선택되어 있지 않은지 확인합니다:
 
 ```
 $browser->assertNotChecked($field);
@@ -1821,7 +1821,7 @@ $browser->assertNotChecked($field);
 #### assertRadioSelected
 
 <!-- Assert that the given radio field is selected: -->
-주어진 라디오 필드가 선택되어 있다고 단언합니다:
+주어진 라디오 필드가 선택되어 있는지 확인합니다:
 
 ```
 $browser->assertRadioSelected($field, $value);
@@ -1832,7 +1832,7 @@ $browser->assertRadioSelected($field, $value);
 #### assertRadioNotSelected
 
 <!-- Assert that the given radio field is not selected: -->
-주어진 라디오 필드가 선택되어 있지 않다고 단언합니다:
+주어진 라디오 필드가 선택되어 있지 않은지 확인합니다:
 
 ```
 $browser->assertRadioNotSelected($field, $value);
@@ -1843,7 +1843,7 @@ $browser->assertRadioNotSelected($field, $value);
 #### assertSelected
 
 <!-- Assert that the given dropdown has the given value selected: -->
-주어진 드롭다운에서 주어진 값이 선택되어 있다고 단언합니다:
+주어진 드롭다운에서 주어진 값이 선택되어 있는지 확인합니다:
 
 ```
 $browser->assertSelected($field, $value);
@@ -1854,7 +1854,7 @@ $browser->assertSelected($field, $value);
 #### assertNotSelected
 
 <!-- Assert that the given dropdown does not have the given value selected: -->
-주어진 드롭다운에서 주어진 값이 선택되어 있지 않다고 단언합니다:
+주어진 드롭다운에서 주어진 값이 선택되어 있지 않은지 확인합니다:
 
 ```
 $browser->assertNotSelected($field, $value);
@@ -1865,7 +1865,7 @@ $browser->assertNotSelected($field, $value);
 #### assertSelectHasOptions
 
 <!-- Assert that the given array of values are available to be selected: -->
-주어진 배열의 값들을 선택할 수 있다고 단언합니다:
+주어진 배열의 값들을 선택할 수 있는지 확인합니다:
 
 ```
 $browser->assertSelectHasOptions($field, $values);
@@ -1876,7 +1876,7 @@ $browser->assertSelectHasOptions($field, $values);
 #### assertSelectMissingOptions
 
 <!-- Assert that the given array of values are not available to be selected: -->
-주어진 배열의 값들을 선택할 수 없다고 단언합니다:
+주어진 배열의 값들을 선택할 수 없는지 확인합니다:
 
 ```
 $browser->assertSelectMissingOptions($field, $values);
@@ -1887,7 +1887,7 @@ $browser->assertSelectMissingOptions($field, $values);
 #### assertSelectHasOption
 
 <!-- Assert that the given value is available to be selected on the given field: -->
-주어진 필드에서 주어진 값을 선택할 수 있다고 단언합니다:
+주어진 필드에서 주어진 값을 선택할 수 있는지 확인합니다:
 
 ```
 $browser->assertSelectHasOption($field, $value);
@@ -1898,7 +1898,7 @@ $browser->assertSelectHasOption($field, $value);
 #### assertSelectMissingOption
 
 <!-- Assert that the given value is not available to be selected: -->
-주어진 값을 선택할 수 없다고 단언합니다:
+주어진 값을 선택할 수 없는지 확인합니다:
 
 ```
 $browser->assertSelectMissingOption($field, $value);
@@ -1909,7 +1909,7 @@ $browser->assertSelectMissingOption($field, $value);
 #### assertValue
 
 <!-- Assert that the element matching the given selector has the given value: -->
-주어진 셀렉터와 일치하는 요소가 주어진 값을 가진다고 단언합니다:
+주어진 셀렉터와 일치하는 요소가 주어진 값을 가지는지 확인합니다:
 
 ```
 $browser->assertValue($selector, $value);
@@ -1920,7 +1920,7 @@ $browser->assertValue($selector, $value);
 #### assertValueIsNot
 
 <!-- Assert that the element matching the given selector does not have the given value: -->
-주어진 셀렉터와 일치하는 요소가 주어진 값을 가지지 않는다고 단언합니다:
+주어진 셀렉터와 일치하는 요소가 주어진 값을 가지지 않는지 확인합니다:
 
 ```
 $browser->assertValueIsNot($selector, $value);
@@ -1931,7 +1931,7 @@ $browser->assertValueIsNot($selector, $value);
 #### assertAttribute
 
 <!-- Assert that the element matching the given selector has the given value in the provided attribute: -->
-주어진 셀렉터와 일치하는 요소의 지정된 속성에 주어진 값이 있다고 단언합니다:
+주어진 셀렉터와 일치하는 요소가 지정한 속성에 주어진 값을 가지고 있는지 확인합니다:
 
 ```
 $browser->assertAttribute($selector, $attribute, $value);
@@ -1942,7 +1942,7 @@ $browser->assertAttribute($selector, $attribute, $value);
 #### assertAttributeContains
 
 <!-- Assert that the element matching the given selector contains the given value in the provided attribute: -->
-주어진 셀렉터와 일치하는 요소의 지정된 속성에 주어진 값이 포함되어 있다고 단언합니다:
+주어진 셀렉터와 일치하는 요소의 지정한 속성에 주어진 값이 포함되어 있는지 확인합니다:
 
 ```
 $browser->assertAttributeContains($selector, $attribute, $value);
@@ -1953,13 +1953,13 @@ $browser->assertAttributeContains($selector, $attribute, $value);
 #### assertAriaAttribute
 
 <!-- Assert that the element matching the given selector has the given value in the provided aria attribute: -->
-주어진 셀렉터와 일치하는 요소의 지정된 aria 속성에 주어진 값이 있다고 단언합니다:
+주어진 셀렉터와 일치하는 요소가 지정한 aria 속성에 주어진 값을 가지고 있는지 확인합니다:
 
 ```
 $browser->assertAriaAttribute($selector, $attribute, $value);
 ```
 <!-- For example, given the markup `<button aria-label="Add"></button>`, you may assert against the `aria-label` attribute like so: -->
-예를 들어 `<button aria-label="Add"></button>` 마크업이 있다면, 다음처럼 `aria-label` 속성에 대해 어설션할 수 있습니다.
+예를 들어 `<button aria-label="Add"></button>` 마크업이 주어졌다면, 다음과 같이 `aria-label` 속성에 대해 확인할 수 있습니다:
 
 ```
 $browser->assertAriaAttribute('button', 'label', 'Add')
@@ -1970,14 +1970,14 @@ $browser->assertAriaAttribute('button', 'label', 'Add')
 #### assertDataAttribute
 
 <!-- Assert that the element matching the given selector has the given value in the provided data attribute: -->
-주어진 셀렉터와 일치하는 요소의 지정된 데이터 속성에 주어진 값이 있는지 어설션합니다.
+주어진 셀렉터와 일치하는 요소가 지정한 data 속성에 주어진 값을 가지고 있는지 확인합니다:
 
 ```
 $browser->assertDataAttribute($selector, $attribute, $value);
 ```
 
 <!-- For example, given the markup `<tr id="row-1" data-content="attendees"></tr>`, you may assert against the `data-label` attribute like so: -->
-예를 들어 `<tr id="row-1" data-content="attendees"></tr>` 마크업이 있다면, 다음처럼 `data-label` 속성에 대해 어설션할 수 있습니다.
+예를 들어 `<tr id="row-1" data-content="attendees"></tr>` 마크업이 있는 경우 다음과 같이 `data-label` 속성에 대해 어설션할 수 있습니다.
 
 ```
 $browser->assertDataAttribute('#row-1', 'content', 'attendees')
@@ -1988,7 +1988,7 @@ $browser->assertDataAttribute('#row-1', 'content', 'attendees')
 #### assertVisible
 
 <!-- Assert that the element matching the given selector is visible: -->
-주어진 셀렉터와 일치하는 요소가 보이는지 어설션합니다.
+주어진 셀렉터와 일치하는 요소가 표시되는지 검증합니다:
 
 ```
 $browser->assertVisible($selector);
@@ -1999,7 +1999,7 @@ $browser->assertVisible($selector);
 #### assertPresent
 
 <!-- Assert that the element matching the given selector is present in the source: -->
-주어진 셀렉터와 일치하는 요소가 소스에 있는지 어설션합니다.
+주어진 셀렉터와 일치하는 요소가 소스에 존재하는지 검증합니다:
 
 ```
 $browser->assertPresent($selector);
@@ -2010,7 +2010,7 @@ $browser->assertPresent($selector);
 #### assertNotPresent
 
 <!-- Assert that the element matching the given selector is not present in the source: -->
-주어진 셀렉터와 일치하는 요소가 소스에 없는지 어설션합니다.
+주어진 셀렉터와 일치하는 요소가 소스에 존재하지 않는지 검증합니다:
 
 ```
 $browser->assertNotPresent($selector);
@@ -2021,7 +2021,7 @@ $browser->assertNotPresent($selector);
 #### assertMissing
 
 <!-- Assert that the element matching the given selector is not visible: -->
-주어진 셀렉터와 일치하는 요소가 보이지 않는지 어설션합니다.
+주어진 셀렉터와 일치하는 요소가 표시되지 않는지 검증합니다:
 
 ```
 $browser->assertMissing($selector);
@@ -2032,7 +2032,7 @@ $browser->assertMissing($selector);
 #### assertInputPresent
 
 <!-- Assert that an input with the given name is present: -->
-주어진 이름의 input이 있는지 어설션합니다.
+주어진 이름을 가진 input이 존재하는지 검증합니다:
 
 ```
 $browser->assertInputPresent($name);
@@ -2043,7 +2043,7 @@ $browser->assertInputPresent($name);
 #### assertInputMissing
 
 <!-- Assert that an input with the given name is not present in the source: -->
-주어진 이름의 input이 소스에 없는지 어설션합니다.
+주어진 이름을 가진 input이 소스에 존재하지 않는지 검증합니다:
 
 ```
 $browser->assertInputMissing($name);
@@ -2054,7 +2054,7 @@ $browser->assertInputMissing($name);
 #### assertDialogOpened
 
 <!-- Assert that a JavaScript dialog with the given message has been opened: -->
-주어진 메시지를 가진 JavaScript 다이얼로그가 열렸는지 어설션합니다.
+주어진 메시지를 가진 JavaScript 대화 상자가 열렸는지 검증합니다:
 
 ```
 $browser->assertDialogOpened($message);
@@ -2065,7 +2065,7 @@ $browser->assertDialogOpened($message);
 #### assertEnabled
 
 <!-- Assert that the given field is enabled: -->
-주어진 필드가 활성화되어 있는지 어설션합니다.
+주어진 필드가 활성화되어 있는지 검증합니다:
 
 ```
 $browser->assertEnabled($field);
@@ -2076,7 +2076,7 @@ $browser->assertEnabled($field);
 #### assertDisabled
 
 <!-- Assert that the given field is disabled: -->
-주어진 필드가 비활성화되어 있는지 어설션합니다.
+주어진 필드가 비활성화되어 있는지 검증합니다:
 
 ```
 $browser->assertDisabled($field);
@@ -2087,7 +2087,7 @@ $browser->assertDisabled($field);
 #### assertButtonEnabled
 
 <!-- Assert that the given button is enabled: -->
-주어진 버튼이 활성화되어 있는지 어설션합니다.
+주어진 버튼이 활성화되어 있는지 검증합니다:
 
 ```
 $browser->assertButtonEnabled($button);
@@ -2098,7 +2098,7 @@ $browser->assertButtonEnabled($button);
 #### assertButtonDisabled
 
 <!-- Assert that the given button is disabled: -->
-주어진 버튼이 비활성화되어 있는지 어설션합니다.
+주어진 버튼이 비활성화되어 있는지 검증합니다:
 
 ```
 $browser->assertButtonDisabled($button);
@@ -2109,7 +2109,7 @@ $browser->assertButtonDisabled($button);
 #### assertFocused
 
 <!-- Assert that the given field is focused: -->
-주어진 필드에 포커스가 있는지 어설션합니다.
+주어진 필드에 포커스가 있는지 검증합니다:
 
 ```
 $browser->assertFocused($field);
@@ -2120,7 +2120,7 @@ $browser->assertFocused($field);
 #### assertNotFocused
 
 <!-- Assert that the given field is not focused: -->
-주어진 필드에 포커스가 없는지 어설션합니다.
+주어진 필드에 포커스가 없는지 검증합니다:
 
 ```
 $browser->assertNotFocused($field);
@@ -2131,7 +2131,7 @@ $browser->assertNotFocused($field);
 #### assertAuthenticated
 
 <!-- Assert that the user is authenticated: -->
-사용자가 인증되었는지 어설션합니다.
+사용자가 인증되었는지 검증합니다:
 
 ```
 $browser->assertAuthenticated();
@@ -2142,7 +2142,7 @@ $browser->assertAuthenticated();
 #### assertGuest
 
 <!-- Assert that the user is not authenticated: -->
-사용자가 인증되지 않았는지 어설션합니다.
+사용자가 인증되지 않았는지 검증합니다:
 
 ```
 $browser->assertGuest();
@@ -2153,7 +2153,7 @@ $browser->assertGuest();
 #### assertAuthenticatedAs
 
 <!-- Assert that the user is authenticated as the given user: -->
-사용자가 주어진 사용자로 인증되었는지 어설션합니다.
+사용자가 주어진 사용자로 인증되었는지 검증합니다:
 
 ```
 $browser->assertAuthenticatedAs($user);
@@ -2164,7 +2164,7 @@ $browser->assertAuthenticatedAs($user);
 #### assertVue
 
 <!-- Dusk even allows you to make assertions on the state of [Vue component](https://vuejs.org) data. For example, imagine your application contains the following Vue component: -->
-Dusk에서는 [Vue component](https://vuejs.org) 데이터의 상태에 대해서도 어설션할 수 있습니다. 예를 들어 애플리케이션에 다음 Vue 컴포넌트가 있다고 가정해 보겠습니다.
+Dusk를 사용하면 [Vue component](https://vuejs.org) 데이터의 상태에 대해서도 검증을 수행할 수 있습니다. 예를 들어, 애플리케이션에 다음 Vue 컴포넌트가 포함되어 있다고 가정해 보겠습니다:
 
 ```
 // HTML...
@@ -2187,7 +2187,7 @@ Vue.component('profile', {
 ```
 
 <!-- You may assert on the state of the Vue component like so: -->
-다음처럼 Vue 컴포넌트의 상태에 대해 어설션할 수 있습니다.
+다음과 같이 Vue 컴포넌트의 상태를 검증할 수 있습니다:
 
 ```
 /**
@@ -2209,7 +2209,7 @@ public function testVue()
 #### assertVueIsNot
 
 <!-- Assert that a given Vue component data property does not match the given value: -->
-주어진 Vue 컴포넌트 데이터 프로퍼티가 주어진 값과 일치하지 않는지 어설션합니다.
+주어진 Vue 컴포넌트 데이터 속성이 주어진 값과 일치하지 않는지 검증합니다:
 
 ```
 $browser->assertVueIsNot($property, $value, $componentSelector = null);
@@ -2220,7 +2220,7 @@ $browser->assertVueIsNot($property, $value, $componentSelector = null);
 #### assertVueContains
 
 <!-- Assert that a given Vue component data property is an array and contains the given value: -->
-주어진 Vue 컴포넌트 데이터 프로퍼티가 배열이며 주어진 값을 포함하는지 어설션합니다.
+주어진 Vue 컴포넌트 데이터 속성이 배열이며 주어진 값을 포함하는지 검증합니다:
 
 ```
 $browser->assertVueContains($property, $value, $componentSelector = null);
@@ -2231,7 +2231,7 @@ $browser->assertVueContains($property, $value, $componentSelector = null);
 #### assertVueDoesNotContain
 
 <!-- Assert that a given Vue component data property is an array and does not contain the given value: -->
-주어진 Vue 컴포넌트 데이터 프로퍼티가 배열이며 주어진 값을 포함하지 않는지 어설션합니다.
+주어진 Vue 컴포넌트의 데이터 속성(property)이 배열이며, 그 배열이 지정한 값을 포함하지 않는지 확인합니다.
 
 ```
 $browser->assertVueDoesNotContain($property, $value, $componentSelector = null);
@@ -2242,14 +2242,14 @@ $browser->assertVueDoesNotContain($property, $value, $componentSelector = null);
 ## Pages
 
 <!-- Sometimes, tests require several complicated actions to be performed in sequence. This can make your tests harder to read and understand. Dusk Pages allow you to define expressive actions that may then be performed on a given page via a single method. Pages also allow you to define short-cuts to common selectors for your application or for a single page. -->
-때로는 테스트에서 복잡한 여러 동작을 순서대로 수행해야 합니다. 그러면 테스트를 읽고 이해하기가 더 어려워질 수 있습니다. Dusk 페이지를 사용하면 주어진 페이지에서 단일 메서드로 실행할 수 있는 표현력 있는 동작을 정의할 수 있습니다. 페이지에서는 애플리케이션 전체 또는 단일 페이지에서 자주 쓰는 셀렉터의 단축 표현도 정의할 수 있습니다.
+때로는 테스트에서 여러 복잡한 작업을 순서대로 수행해야 합니다. 이로 인해 테스트를 읽고 이해하기가 더 어려워질 수 있습니다. Dusk 페이지를 사용하면 표현력 있는 작업을 정의한 뒤, 단일 메서드로 특정 페이지에서 그 작업을 수행할 수 있습니다. 또한 페이지를 사용하면 애플리케이션 전체 또는 단일 페이지에서 자주 사용하는 셀렉터에 대한 단축 이름을 정의할 수 있습니다.
 
 <a name="generating-pages"></a>
 <!-- ### Generating Pages -->
 ### Generating Pages
 
 <!-- To generate a page object, execute the `dusk:page` Artisan command. All page objects will be placed in your application's `tests/Browser/Pages` directory: -->
-페이지 객체를 생성하려면 `dusk:page` Artisan 명령어를 실행합니다. 모든 페이지 객체는 애플리케이션의 `tests/Browser/Pages` 디렉터리에 배치됩니다.
+페이지 객체를 생성하려면 `dusk:page` Artisan 명령어를 실행합니다. 모든 페이지 객체는 애플리케이션의 `tests/Browser/Pages` 디렉터리에 배치됩니다:
 
 ```
 php artisan dusk:page Login
@@ -2260,14 +2260,14 @@ php artisan dusk:page Login
 ### Configuring Pages
 
 <!-- By default, pages have three methods: `url`, `assert`, and `elements`. We will discuss the `url` and `assert` methods now. The `elements` method will be [discussed in more detail below](#shorthand-selectors). -->
-기본적으로 페이지에는 `url`, `assert`, `elements` 세 가지 메서드가 있습니다. 여기서는 `url`과 `assert` 메서드를 살펴보겠습니다. `elements` 메서드는 [discussed in more detail below](#shorthand-selectors)에서 자세히 설명합니다.
+기본적으로 페이지에는 `url`, `assert`, `elements` 세 가지 메서드가 있습니다. 먼저 `url` 및 `assert` 메서드를 살펴보겠습니다. `elements` 메서드는 [discussed in more detail below](#shorthand-selectors)에서 자세히 설명합니다.
 
 <a name="the-url-method"></a>
 <!-- #### The `url` Method -->
 #### The `url` Method
 
 <!-- The `url` method should return the path of the URL that represents the page. Dusk will use this URL when navigating to the page in the browser: -->
-`url` 메서드는 페이지를 나타내는 URL의 경로를 반환해야 합니다. Dusk는 브라우저에서 해당 페이지로 이동할 때 이 URL을 사용합니다.
+`url` 메서드는 해당 페이지를 나타내는 URL의 경로를 반환해야 합니다. Dusk는 브라우저에서 해당 페이지로 이동할 때 이 URL을 사용합니다:
 
 ```
 /**
@@ -2305,7 +2305,7 @@ public function assert(Browser $browser)
 ### Navigating To Pages
 
 <!-- Once a page has been defined, you may navigate to it using the `visit` method: -->
-페이지를 정의한 뒤에는 `visit` 메서드로 해당 페이지로 이동할 수 있습니다.
+페이지가 정의되면 `visit` 메서드를 사용하여 해당 페이지로 이동할 수 있습니다:
 
 ```
 use Tests\Browser\Pages\Login;
@@ -2314,7 +2314,7 @@ $browser->visit(new Login);
 ```
 
 <!-- Sometimes you may already be on a given page and need to "load" the page's selectors and methods into the current test context. This is common when pressing a button and being redirected to a given page without explicitly navigating to it. In this situation, you may use the `on` method to load the page: -->
-때로는 이미 주어진 페이지에 있는 상태에서, 그 페이지의 셀렉터와 메서드를 현재 테스트 컨텍스트로 "로드"해야 할 수 있습니다. 버튼을 눌러 명시적으로 이동하지 않고 특정 페이지로 리디렉션되는 경우에 흔히 발생합니다. 이런 상황에서는 `on` 메서드로 페이지를 로드할 수 있습니다.
+때로는 이미 특정 페이지에 있는 상태에서, 그 페이지의 셀렉터와 메서드를 현재 테스트 컨텍스트에 "로드"해야 할 수 있습니다. 예를 들어 버튼을 누른 뒤 명시적으로 이동하지 않았지만 특정 페이지로 리다이렉트되는 경우에 흔히 발생합니다. 이런 상황에서는 `on` 메서드를 사용하여 페이지를 로드할 수 있습니다:
 
 ```
 use Tests\Browser\Pages\CreatePlaylist;
@@ -2330,7 +2330,7 @@ $browser->visit('/dashboard')
 ### Shorthand Selectors
 
 <!-- The `elements` method within page classes allows you to define quick, easy-to-remember shortcuts for any CSS selector on your page. For example, let's define a shortcut for the "email" input field of the application's login page: -->
-페이지 클래스의 `elements` 메서드에서는 페이지의 CSS 셀렉터에 대해 빠르고 기억하기 쉬운 단축 표현을 정의할 수 있습니다. 예를 들어 애플리케이션 로그인 페이지의 "email" input 필드에 대한 단축 표현을 정의해 보겠습니다.
+페이지 클래스 안의 `elements` 메서드를 사용하면 페이지의 어떤 CSS 셀렉터든 빠르고 기억하기 쉬운 단축 이름으로 정의할 수 있습니다. 예를 들어, 애플리케이션 로그인 페이지의 "email" input 필드에 대한 단축 이름을 정의해 보겠습니다:
 
 ```
 /**
@@ -2347,7 +2347,7 @@ public function elements()
 ```
 
 <!-- Once the shortcut has been defined, you may use the shorthand selector anywhere you would typically use a full CSS selector: -->
-단축 표현을 정의한 뒤에는 일반적으로 전체 CSS 셀렉터를 사용할 곳 어디에서나 단축 셀렉터를 사용할 수 있습니다.
+단축 이름이 정의되면, 일반적으로 전체 CSS 셀렉터를 사용하는 모든 위치에서 이 단축 셀렉터를 사용할 수 있습니다:
 
 ```
 $browser->type('@email', 'taylor@laravel.com');
@@ -2358,7 +2358,7 @@ $browser->type('@email', 'taylor@laravel.com');
 #### Global Shorthand Selectors
 
 <!-- After installing Dusk, a base `Page` class will be placed in your `tests/Browser/Pages` directory. This class contains a `siteElements` method which may be used to define global shorthand selectors that should be available on every page throughout your application: -->
-Dusk를 설치하면 기본 `Page` 클래스가 `tests/Browser/Pages` 디렉터리에 배치됩니다. 이 클래스에는 애플리케이션의 모든 페이지에서 사용할 수 있어야 하는 전역 단축 셀렉터를 정의하는 데 쓸 수 있는 `siteElements` 메서드가 있습니다.
+Dusk를 설치하면 기본 `Page` 클래스가 `tests/Browser/Pages` 디렉터리에 배치됩니다. 이 클래스에는 `siteElements` 메서드가 포함되어 있으며, 애플리케이션 전체의 모든 페이지에서 사용할 수 있는 전역 단축 셀렉터를 정의하는 데 사용할 수 있습니다:
 
 ```
 /**
@@ -2379,7 +2379,7 @@ public static function siteElements()
 ### Page Methods
 
 <!-- In addition to the default methods defined on pages, you may define additional methods which may be used throughout your tests. For example, let's imagine we are building a music management application. A common action for one page of the application might be to create a playlist. Instead of re-writing the logic to create a playlist in each test, you may define a `createPlaylist` method on a page class: -->
-페이지에 정의된 기본 메서드 외에도 테스트 전반에서 사용할 추가 메서드를 정의할 수 있습니다. 예를 들어 음악 관리 애플리케이션을 만든다고 가정해 보겠습니다. 애플리케이션의 한 페이지에서 자주 수행하는 동작은 플레이리스트를 만드는 일일 수 있습니다. 각 테스트마다 플레이리스트 생성 로직을 다시 작성하는 대신, 페이지 클래스에 `createPlaylist` 메서드를 정의할 수 있습니다.
+페이지에 기본으로 정의된 메서드 외에도, 테스트 전반에서 사용할 추가 메서드를 정의할 수 있습니다. 예를 들어 음악 관리 애플리케이션을 만들고 있다고 가정해 보겠습니다. 애플리케이션의 한 페이지에서 흔히 수행하는 작업은 플레이리스트를 생성하는 것일 수 있습니다. 각 테스트마다 플레이리스트를 생성하는 로직을 다시 작성하는 대신, 페이지 클래스에 `createPlaylist` 메서드를 정의할 수 있습니다:
 
 ```
 <?php
@@ -2409,7 +2409,7 @@ class Dashboard extends Page
 ```
 
 <!-- Once the method has been defined, you may use it within any test that utilizes the page. The browser instance will automatically be passed as the first argument to custom page methods: -->
-메서드를 정의한 뒤에는 해당 페이지를 사용하는 모든 테스트에서 이 메서드를 사용할 수 있습니다. 브라우저 인스턴스는 커스텀 페이지 메서드의 첫 번째 인수로 자동 전달됩니다.
+메서드가 정의되면 해당 페이지를 사용하는 어떤 테스트에서도 이 메서드를 사용할 수 있습니다. 브라우저 인스턴스는 사용자 정의 페이지 메서드의 첫 번째 인수로 자동 전달됩니다:
 
 ```
 use Tests\Browser\Pages\Dashboard;
@@ -2424,7 +2424,7 @@ $browser->visit(new Dashboard)
 ## Components
 
 <!-- Components are similar to Dusk’s “page objects”, but are intended for pieces of UI and functionality that are re-used throughout your application, such as a navigation bar or notification window. As such, components are not bound to specific URLs. -->
-컴포넌트는 Dusk의 “페이지 객체”와 비슷하지만, 내비게이션 바나 알림 창처럼 애플리케이션 전반에서 재사용되는 UI와 기능 조각을 대상으로 합니다. 따라서 컴포넌트는 특정 URL에 묶이지 않습니다.
+컴포넌트는 Dusk의 '페이지 오브젝트(page object)'와 비슷하지만, 네비게이션 바나 알림 창처럼 애플리케이션 여러 곳에서 공통으로 사용되는 UI 및 기능 조각에 적합합니다. 이러한 이유로 컴포넌트는 특정 URL에 묶여 있지 않습니다.
 
 <a name="generating-components"></a>
 <!-- ### Generating Components -->
@@ -2438,7 +2438,7 @@ php artisan dusk:component DatePicker
 ```
 
 <!-- As shown above, a "date picker" is an example of a component that might exist throughout your application on a variety of pages. It can become cumbersome to manually write the browser automation logic to select a date in dozens of tests throughout your test suite. Instead, we can define a Dusk component to represent the date picker, allowing us to encapsulate that logic within the component: -->
-위에서 보듯이 "date picker"는 애플리케이션의 여러 페이지 전반에 존재할 수 있는 컴포넌트의 예입니다. 테스트 스위트 곳곳에 있는 수십 개의 테스트에서 날짜를 선택하는 브라우저 자동화 로직을 직접 작성하면 번거로워질 수 있습니다. 대신 date picker를 나타내는 Dusk 컴포넌트를 정의해 해당 로직을 컴포넌트 안에 캡슐화할 수 있습니다:
+위에서 보았듯이 "date picker"는 애플리케이션의 여러 페이지에서 존재할 수 있는 컴포넌트의 예입니다. 테스트 스위트의 수십 개 테스트에서 날짜를 선택하기 위한 브라우저 자동화 로직을 직접 작성하는 일은 번거로워질 수 있습니다. 대신 날짜 선택기를 나타내는 Dusk 컴포넌트를 정의하여, 해당 로직을 컴포넌트 안에 캡슐화할 수 있습니다:
 
 ```
 <?php
@@ -2516,7 +2516,7 @@ class DatePicker extends BaseComponent
 ### Using Components
 
 <!-- Once the component has been defined, we can easily select a date within the date picker from any test. And, if the logic necessary to select a date changes, we only need to update the component: -->
-컴포넌트를 정의하고 나면 어떤 테스트에서든 date picker 안의 날짜를 쉽게 선택할 수 있습니다. 날짜 선택에 필요한 로직이 바뀌더라도 컴포넌트만 업데이트하면 됩니다:
+컴포넌트를 정의한 후에는 어떤 테스트에서든 날짜 선택기 안에서 쉽게 날짜를 선택할 수 있습니다. 그리고 날짜를 선택하는 데 필요한 로직이 변경되더라도 컴포넌트만 업데이트하면 됩니다:
 
 ```
 <?php
@@ -2560,7 +2560,7 @@ class ExampleTest extends DuskTestCase
 ### Heroku CI
 
 <!-- To run Dusk tests on [Heroku CI](https://www.heroku.com/continuous-integration), add the following Google Chrome buildpack and scripts to your Heroku `app.json` file: -->
-[Heroku CI](https://www.heroku.com/continuous-integration)에서 Dusk 테스트를 실행하려면 다음 Google Chrome buildpack과 스크립트를 Heroku `app.json` 파일에 추가합니다:
+[Heroku CI](https://www.heroku.com/continuous-integration)에서 Dusk 테스트를 실행하려면 다음 Google Chrome buildpack과 스크립트를 Heroku `app.json` 파일에 추가하십시오:
 
 ```
 {
@@ -2584,7 +2584,7 @@ class ExampleTest extends DuskTestCase
 ### Travis CI
 
 <!-- To run your Dusk tests on [Travis CI](https://travis-ci.org), use the following `.travis.yml` configuration. Since Travis CI is not a graphical environment, we will need to take some extra steps in order to launch a Chrome browser. In addition, we will use `php artisan serve` to launch PHP's built-in web server: -->
-[Travis CI](https://travis-ci.org)에서 Dusk 테스트를 실행하려면 다음 `.travis.yml` 설정을 사용합니다. Travis CI는 그래픽 환경이 아니므로 Chrome 브라우저를 실행하려면 몇 가지 추가 단계가 필요합니다. 또 PHP 내장 웹 서버를 실행하기 위해 `php artisan serve`를 사용합니다:
+[Travis CI](https://travis-ci.org)에서 Dusk 테스트를 실행하려면 다음 `.travis.yml` 구성을 사용하십시오. Travis CI는 그래픽 환경이 아니므로 Chrome 브라우저를 실행하기 위해 몇 가지 추가 단계가 필요합니다. 또한 PHP의 내장 웹 서버를 실행하기 위해 `php artisan serve`를 사용합니다:
 
 ```
 language: php

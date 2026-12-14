@@ -40,7 +40,7 @@
 사용하여 애플리케이션의 CSS와 자바스크립트 파일을 프로덕션에 배포할 수 있는 에셋으로 번들링합니다.
 
 <!-- Laravel integrates seamlessly with Vite by providing an official plugin and Blade directive to load your assets for development and production. -->
-Laravel은 공식 플러그인과 Blade 디렉티브를 제공하여 개발 및 프로덕션 환경 모두에서 Vite와의 통합을 매우 쉽게 지원합니다.
+Laravel은 공식 Vite 플러그인과 Blade 디렉티브를 제공하여, 개발 및 운영 환경 모두에서 에셋 로딩이 원활히 통합되도록 지원합니다.
 
 > [!NOTE]
 > Laravel Mix를 사용하고 계신가요? 이제 Vite가 새로운 Laravel 설치의 기본 빌드 도구가 되었습니다. Mix 관련 문서는 [Laravel Mix](https://laravel-mix.com/) 공식 사이트에서
@@ -87,7 +87,7 @@ Vite 구조로 새 Laravel 애플리케이션을 시작했지만, 다시 Laravel
 ### Installing Node
 
 <!-- You must ensure that Node.js (16+) and NPM are installed before running Vite and the Laravel plugin: -->
-Vite와 Laravel 플러그인을 실행하려면 반드시 Node.js(16 이상)와 NPM이 설치되어 있어야 합니다.
+Vite와 Laravel 플러그인을 실행하기 전에 Node.js (16+)와 NPM이 설치되어 있는지 확인해야 합니다.
 
 ```sh
 node -v
@@ -144,7 +144,7 @@ export default defineConfig({
 ```
 
 <!-- If you are building an SPA, including applications built using Inertia, Vite works best without CSS entry points: -->
-SPA(싱글 페이지 애플리케이션), 특히 Inertia 등으로 개발하는 경우에는 CSS 엔트리 포인트를 제외하는 것이 Vite와 가장 잘 맞습니다.
+Inertia를 사용해 만든 애플리케이션을 포함하여 SPA를 빌드하는 경우, Vite는 CSS 엔트리 포인트 없이 사용할 때 가장 잘 동작합니다.
 
 ```js
 import { defineConfig } from 'vite';
@@ -161,7 +161,7 @@ export default defineConfig({
 ```
 
 <!-- Instead, you should import your CSS via JavaScript. Typically, this would be done in your application's `resources/js/app.js` file: -->
-이 경우 CSS는 자바스크립트 내부에서 임포트해야 합니다. 보통 `resources/js/app.js` 파일에서 아래와 같이 작성합니다.
+대신 JavaScript를 통해 CSS를 import해야 합니다. 일반적으로 애플리케이션의 `resources/js/app.js` 파일에서 이 작업을 수행합니다.
 
 ```js
 import './bootstrap';
@@ -169,7 +169,7 @@ import '../css/app.css'; // [tl! add]
 ```
 
 <!-- The Laravel plugin also supports multiple entry points and advanced configuration options such as [SSR entry points](#ssr). -->
-Laravel 플러그인은 여러 엔트리 포인트 및 [SSR entry points](#ssr)와 같은 고급 설정도 지원합니다.
+Laravel 플러그인은 여러 엔트리 포인트와 [SSR entry points](#ssr) 같은 고급 설정 옵션도 지원합니다.
 
 <a name="working-with-a-secure-development-server"></a>
 
@@ -198,7 +198,7 @@ export default defineConfig({
 ```
 
 <!-- When using another web server, you should generate a trusted certificate and manually configure Vite to use the generated certificates: -->
-다른 웹 서버를 사용하는 경우에는 직접 신뢰할 수 있는 인증서를 생성하고, Vite에 해당 인증서 경로를 지정해야 합니다.
+다른 웹 서버를 사용하는 경우에는 신뢰할 수 있는 인증서를 생성하고, 생성된 인증서를 사용하도록 Vite를 직접 설정해야 합니다.
 
 ```js
 // ...
@@ -241,7 +241,7 @@ Vite의 엔트리 포인트를 지정했다면, 이제 `@vite()` Blade 디렉티
 ```
 
 <!-- If you're importing your CSS via JavaScript, you only need to include the JavaScript entry point: -->
-자바스크립트에서 CSS를 직접 임포트하는 경우, 자바스크립트 엔트리 포인트만 지정하면 됩니다.
+CSS를 JavaScript 파일을 통해 import하는 경우에는 JavaScript 엔트리 포인트만 지정해도 충분합니다:
 
 ```blade
 <!doctype html>
@@ -257,7 +257,7 @@ Vite의 엔트리 포인트를 지정했다면, 이제 `@vite()` Blade 디렉티
 포함)을 자동으로 불러옵니다.
 
 <!-- If needed, you may also specify the build path of your compiled assets when invoking the `@vite` directive: -->
-필요하다면, `@vite` 디렉티브에서 빌드된 에셋의 경로를 직접 지정할 수도 있습니다.
+필요한 경우 `@vite` 디렉티브를 호출할 때 컴파일된 애셋의 빌드 경로도 지정할 수 있습니다.
 
 ```blade
 <!doctype html>
@@ -274,10 +274,10 @@ Vite의 엔트리 포인트를 지정했다면, 이제 `@vite()` Blade 디렉티
 ## Running Vite
 
 <!-- There are two ways you can run Vite. You may run the development server via the `dev` command, which is useful while developing locally. The development server will automatically detect changes to your files and instantly reflect them in any open browser windows. -->
-Vite를 실행하는 방법은 두 가지가 있습니다. 개발 과정에서는 `dev` 명령어로 개발 서버를 실행할 수 있습니다. 개발 서버는 파일 변경을 자동으로 감지하고, 열린 브라우저 창에서 바로 반영됩니다.
+Vite를 실행하는 방법은 두 가지입니다. 로컬에서 개발하는 동안 유용한 `dev` 명령어로 개발 서버를 실행할 수 있습니다. 개발 서버는 파일 변경 사항을 자동으로 감지하고, 열려 있는 브라우저 창에 즉시 반영합니다.
 
 <!-- Or, running the `build` command will version and bundle your application's assets and get them ready for you to deploy to production: -->
-또는, `build` 명령어를 사용하면 애플리케이션의 에셋이 번들링되고 버전이 적용되어 프로덕션 배포를 위해 준비됩니다.
+또는 `build` 명령어를 실행하면 애플리케이션의 애셋에 버전을 부여하고 번들링하여 프로덕션에 배포할 준비를 합니다.
 
 ```shell
 # Run the Vite development server...
@@ -298,7 +298,7 @@ npm run build
 ### Aliases
 
 <!-- By default, The Laravel plugin provides a common alias to help you hit the ground running and conveniently import your application's assets: -->
-기본적으로 Laravel 플러그인은 애플리케이션 에셋을 더 쉽게 임포트할 수 있도록 아래와 같은 공통 별칭을 제공합니다.
+기본적으로 Laravel 플러그인은 빠르게 시작하고 애플리케이션의 애셋을 편리하게 import할 수 있도록 일반적인 별칭을 제공합니다.
 
 ```js
 {
@@ -307,7 +307,7 @@ npm run build
 ```
 
 <!-- You may overwrite the `'@'` alias by adding your own to the `vite.config.js` configuration file: -->
-직접 `vite.config.js` 설정 파일에서 `'@'` 별칭을 덮어쓸 수도 있습니다.
+`vite.config.js` 설정 파일에 직접 별칭을 추가하여 `'@'` 별칭을 덮어쓸 수 있습니다.
 
 ```js
 import { defineConfig } from 'vite';
@@ -338,7 +338,7 @@ npm install --save-dev @vitejs/plugin-vue
 ```
 
 <!-- You may then include the plugin in your `vite.config.js` configuration file. There are a few additional options you will need when using the Vue plugin with Laravel: -->
-이후 `vite.config.js` 설정 파일에 해당 플러그인을 포함하면 됩니다. 또한, Laravel과 함께 Vue 플러그인을 사용할 때 몇 가지 추가 옵션을 지정해야 합니다.
+그런 다음 `vite.config.js` 설정 파일에 플러그인을 포함할 수 있습니다. Laravel에서 Vue 플러그인을 사용할 때 필요한 추가 옵션이 몇 가지 있습니다.
 
 ```js
 import { defineConfig } from 'vite';
@@ -387,7 +387,7 @@ npm install --save-dev @vitejs/plugin-react
 ```
 
 <!-- You may then include the plugin in your `vite.config.js` configuration file: -->
-이 플러그인 역시 `vite.config.js` 설정 파일에 추가해줍니다.
+그런 다음 `vite.config.js` 설정 파일에 플러그인을 포함할 수 있습니다.
 
 ```js
 import { defineConfig } from 'vite';
@@ -403,10 +403,10 @@ export default defineConfig({
 ```
 
 <!-- You will need to ensure that any files containing JSX have a `.jsx` or `.tsx` extension, remembering to update your entry point, if required, as [shown above](#configuring-vite). -->
-JSX를 포함하는 파일은 `.jsx` 또는 `.tsx` 확장자를 사용해야 하며, 필요하다면 엔트리 포인트 역시 [shown above](#configuring-vite) 변경해야 합니다.
+JSX를 포함하는 모든 파일의 확장자가 `.jsx` 또는 `.tsx`인지 확인해야 하며, 필요한 경우 [shown above](#configuring-vite) 엔트리 포인트도 업데이트해야 합니다.
 
 <!-- You will also need to include the additional `@viteReactRefresh` Blade directive alongside your existing `@vite` directive. -->
-그리고 기존의 `@vite` 디렉티브와 함께 추가로 `@viteReactRefresh` Blade 디렉티브를 포함해야 합니다.
+기존 `@vite` 디렉티브와 함께 추가 `@viteReactRefresh` Blade 디렉티브도 포함해야 합니다.
 
 ```blade
 @viteReactRefresh
@@ -414,7 +414,7 @@ JSX를 포함하는 파일은 `.jsx` 또는 `.tsx` 확장자를 사용해야 하
 ```
 
 <!-- The `@viteReactRefresh` directive must be called before the `@vite` directive. -->
-`@viteReactRefresh`는 반드시 `@vite`보다 먼저 호출되어야 합니다.
+`@viteReactRefresh` 디렉티브는 `@vite` 디렉티브보다 먼저 호출해야 합니다.
 
 > [!NOTE]
 > Laravel의 [starter kits](/docs/9.x/starter-kits)는 이미 Laravel, React, Vite의 적절한 설정을
@@ -458,10 +458,10 @@ Vite와 함께 애플리케이션의 HTML, CSS, JS 등에서 에셋을 참조할
 포함하지 않습니다. 그러므로 이 경우 해당 에셋이 public 디렉터리에 있어야 합니다.
 
 <!-- When referencing relative asset paths, you should remember that the paths are relative to the file where they are referenced. Any assets referenced via a relative path will be re-written, versioned, and bundled by Vite. -->
-상대 경로로 에셋을 참조하는 경우, 그 경로는 해당 파일(자바스크립트, CSS 등) 위치를 기준으로 합니다. 상대 경로를 사용한 에셋은 Vite가 자동으로 재작성, 버전 적용, 번들링을 해줍니다.
+상대 애셋 경로를 참조할 때는 해당 경로가 참조된 파일을 기준으로 한다는 점을 기억해야 합니다. 상대 경로로 참조된 모든 애셋은 Vite에 의해 다시 작성되고, 버전이 부여되며, 번들에 포함됩니다.
 
 <!-- Consider the following project structure: -->
-다음은 프로젝트 구조 예시입니다.
+다음 프로젝트 구조를 살펴보겠습니다.
 
 ```nothing
 public/
@@ -475,7 +475,7 @@ resources/
 ```
 
 <!-- The following example demonstrates how Vite will treat relative and absolute URLs: -->
-아래 예시는 Vite가 상대/절대 경로를 어떻게 처리하는지 보여줍니다.
+다음 예시는 Vite가 상대 URL과 절대 URL을 어떻게 처리하는지 보여줍니다.
 
 ```html
 <!-- This asset is not handled by Vite and will not be included in the build -->
@@ -650,21 +650,21 @@ public function boot()
 ## Custom Base URLs
 
 <!-- If your Vite compiled assets are deployed to a domain separate from your application, such as via a CDN, you must specify the `ASSET_URL` environment variable within your application's `.env` file: -->
-Vite로 빌드된 에셋을 애플리케이션과 다른 도메인(예: CDN)에 배포하는 경우, `.env` 파일에서 `ASSET_URL` 환경 변수를 반드시 설정해 주세요.
+Vite로 컴파일된 애셋을 CDN처럼 애플리케이션과 다른 도메인에 배포하는 경우, 애플리케이션의 `.env` 파일에 `ASSET_URL` 환경 변수를 지정해야 합니다.
 
 ```env
 ASSET_URL=https://cdn.example.com
 ```
 
 <!-- After configuring the asset URL, all re-written URLs to your assets will be prefixed with the configured value: -->
-이렇게 설정한 후에는 재작성된 모든 에셋 URL이 해당 값으로 프리픽스되어 사용됩니다.
+애셋 URL을 설정한 후에는 다시 작성된 모든 애셋 URL 앞에 설정한 값이 붙습니다.
 
 ```nothing
 https://cdn.example.com/build/assets/app.9dce8d17.js
 ```
 
 <!-- Remember that [absolute URLs are not re-written by Vite](#url-processing), so they will not be prefixed. -->
-[absolute URLs are not re-written by Vite](#url-processing)에 설명된 대로 절대 URL은 재작성되지 않으므로 프리픽스가 적용되지 않는다는 점을 기억해야 합니다.
+[absolute URLs are not re-written by Vite](#url-processing)는 점을 기억하세요. 따라서 절대 URL에는 이 값이 접두사로 붙지 않습니다.
 
 <a name="environment-variables"></a>
 
@@ -672,7 +672,7 @@ https://cdn.example.com/build/assets/app.9dce8d17.js
 ## Environment Variables
 
 <!-- You may inject environment variables into your JavaScript by prefixing them with `VITE_` in your application's `.env` file: -->
-애플리케이션의 `.env` 파일에서 환경 변수명을 `VITE_`로 시작하도록 지정하면, 해당 변수를 자바스크립트 코드에서 사용할 수 있습니다.
+애플리케이션의 `.env` 파일에서 환경 변수 이름 앞에 `VITE_`를 붙이면 해당 환경 변수를 JavaScript에 주입할 수 있습니다.
 
 ```env
 VITE_SENTRY_DSN_PUBLIC=http://example.com
@@ -757,7 +757,7 @@ export default defineConfig({
 ```
 
 <!-- To ensure you don't forget to rebuild the SSR entry point, we recommend augmenting the "build" script in your application's `package.json` to create your SSR build: -->
-SSR 엔트리 포인트 빌드를 잊지 않도록, 애플리케이션의 `package.json` 내 "build" 스크립트를 아래와 같이 보강할 것을 권장합니다.
+SSR 엔트리포인트를 다시 빌드하는 것을 잊지 않도록, 애플리케이션의 `package.json`에 있는 "build" 스크립트를 확장하여 SSR 빌드를 생성하는 것을 권장합니다.
 
 ```json
 "scripts": {
@@ -768,7 +768,7 @@ SSR 엔트리 포인트 빌드를 잊지 않도록, 애플리케이션의 `packa
 ```
 
 <!-- Then, to build and start the SSR server, you may run the following commands: -->
-이제 SSR 서버를 빌드하고 시작하려면 아래 명령어를 실행합니다.
+그런 다음 SSR 서버를 빌드하고 시작하려면 다음 명령어를 실행하면 됩니다.
 
 ```sh
 npm run build
@@ -953,7 +953,7 @@ Vite::useStyleTagAttributes(fn (string $src, string $url, array|null $chunk, arr
 ```
 
 <!-- Within the `vite.config.js` file, you should then specify the same configuration: -->
-동일한 설정을 `vite.config.js` 파일에도 맞춰 작성해야 합니다.
+그런 다음 `vite.config.js` 파일에서도 동일한 설정을 지정해야 합니다.
 
 ```js
 import { defineConfig } from 'vite';
@@ -979,7 +979,7 @@ export default defineConfig({
 ### Correcting Dev Server URLs
 
 <!-- Some plugins within the Vite ecosystem assume that URLs which begin with a forward-slash will always point to the Vite dev server. However, due to the nature of the Laravel integration, this is not the case. -->
-Vite 생태계의 일부 플러그인은 /로 시작하는 URL이 항상 Vite 개발 서버를 가리킨다고 가정합니다. 하지만 Laravel과 통합된 경우에는 항상 그렇지 않을 수 있습니다.
+Vite 생태계의 일부 플러그인은 슬래시로 시작하는 URL이 항상 Vite 개발 서버를 가리킨다고 가정합니다. 그러나 Laravel 통합 방식의 특성상 실제로는 그렇지 않습니다.
 
 <!-- For example, the `vite-imagetools` plugin outputs URLs like the following while Vite is serving your assets: -->
 예를 들어, `vite-imagetools` 플러그인은 아래와 같이 개발 서버에서 에셋을 제공할 때 다음과 같은 URL을 출력합니다.
@@ -1012,7 +1012,7 @@ export default defineConfig({
 ```
 
 <!-- Now, while Vite is serving Assets, it will output URLs that point to the Vite dev server: -->
-이제 Vite가 에셋을 서빙할 때, 생성된 URL이 아래와 같이 개발 서버 주소를 포함하게 됩니다.
+이제 Vite가 Assets를 제공하는 동안 Vite 개발 서버를 가리키는 URL을 출력합니다.
 
 ```html
 - <img src="/@imagetools/f0b2f404b13f052c604e632f2fb60381bf61a520"><!-- [tl! remove] -->

@@ -110,7 +110,7 @@ $user->notify(new InvoicePaid($invoice));
 ```
 
 > [!NOTE]
-> `Notifiable` 트레이트는 모든 모델에서 사용할 수 있다는 점을 기억하십시오. `User` 모델에만 포함해야 하는 것은 아닙니다.
+> `Notifiable` 트레이트는 어떤 모델에든 사용할 수 있다는 점을 기억하세요. `User` 모델에만 포함하는 것에 국한되지 않습니다.
 
 <a name="using-the-notification-facade"></a>
 <!-- ### Using the Notification Facade -->
@@ -2032,7 +2032,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertSentTo` or `assertNotSentTo` methods in order to assert that a notification was sent that passes a given "truth test". If at least one notification was sent that passes the given truth test then the assertion will be successful: -->
-`assertSentTo` 또는 `assertNotSentTo` 메서드에 클로저를 전달하면, 주어진 "참 검사"를 통과하는 알림이 전송되었는지 단언할 수 있습니다. 주어진 참 검사를 통과하는 알림이 하나라도 전송되었다면 단언은 성공합니다.
+주어진 "진실 테스트"를 통과하는 알림이 전송되었는지 assert하기 위해 `assertSentTo` 또는 `assertNotSentTo` 메서드에 클로저를 전달할 수 있습니다. 주어진 진실 테스트를 통과하는 알림이 최소 하나 전송되었다면 assertion이 성공합니다.
 
 ```php
 Notification::assertSentTo(

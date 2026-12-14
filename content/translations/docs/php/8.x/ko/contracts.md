@@ -12,7 +12,7 @@
 ## Introduction
 
 <!-- Laravel's "contracts" are a set of interfaces that define the core services provided by the framework. For example, an `Illuminate\Contracts\Queue\Queue` contract defines the methods needed for queueing jobs, while the `Illuminate\Contracts\Mail\Mailer` contract defines the methods needed for sending e-mail. -->
-Laravel의 "컨트랙트(contract)"는 프레임워크가 제공하는 핵심 서비스들의 동작을 정의한 일련의 인터페이스입니다. 예를 들어, `Illuminate\Contracts\Queue\Queue` 컨트랙트는 작업(Job) 큐잉에 필요한 메서드를 정의하고, `Illuminate\Contracts\Mail\Mailer` 컨트랙트는 이메일을 발송하는 데 필요한 메서드를 정의합니다.
+Laravel의 "컨트랙트"는 프레임워크가 제공하는 핵심 서비스를 정의하는 인터페이스 집합입니다. 예를 들어, `Illuminate\Contracts\Queue\Queue` 컨트랙트는 작업을 큐잉하는 데 필요한 메서드를 정의하고, `Illuminate\Contracts\Mail\Mailer` 컨트랙트는 이메일을 전송하는 데 필요한 메서드를 정의합니다.
 
 <!-- Each contract has a corresponding implementation provided by the framework. For example, Laravel provides a queue implementation with a variety of drivers, and a mailer implementation that is powered by [SwiftMailer](https://swiftmailer.symfony.com/). -->
 각 컨트랙트마다 Laravel에서 직접 제공하는 구현체가 존재합니다. 예를 들어, Laravel은 다양한 드라이버를 지원하는 큐 시스템과 [SwiftMailer](https://swiftmailer.symfony.com/)를 기반으로 하는 메일 구현체를 제공합니다.
@@ -28,27 +28,27 @@ Laravel의 모든 컨트랙트는 [their own GitHub repository](https://github.c
 Laravel의 [facades](/docs/8.x/facades)와 헬퍼 함수들은 Laravel의 서비스를 쉽게 사용할 수 있도록 해 줍니다. 즉, 서비스 컨테이너에서 컨트랙트를 직접 타입 힌트하거나 resolve(해결)하지 않아도 된다는 장점이 있습니다. 대부분의 경우, 각 파사드는 해당하는 컨트랙트가 존재합니다.
 
 <!-- Unlike facades, which do not require you to require them in your class' constructor, contracts allow you to define explicit dependencies for your classes. Some developers prefer to explicitly define their dependencies in this way and therefore prefer to use contracts, while other developers enjoy the convenience of facades. **In general, most applications can use facades without issue during development.** -->
-파사드는 클래스를 정의할 때 생성자에 별도의 의존성을 주입하지 않고도 사용할 수 있는 반면, 컨트랙트를 사용하면 클래스에 명확하게 의존성을 선언할 수 있습니다. 일부 개발자들은 이런 방식으로 의존성을 명확하게 드러내는 것을 선호해 컨트랙트를 사용하고, 다른 개발자들은 파사드의 간편함을 선호하기도 합니다. **일반적으로 대부분의 애플리케이션은 개발 과정에서 파사드를 문제 없이 사용할 수 있습니다.**
+파사드는 클래스 생성자에서 별도로 주입받을 필요가 없지만, 컨트랙트는 클래스의 명시적인 의존성을 정의할 수 있도록 해줍니다. 일부 개발자는 의존성을 명확히 정의하는 방식을 선호하여 컨트랙트를 더 선호하는 반면, 다른 개발자는 파사드의 간편함을 더 선호합니다. **일반적으로 대부분의 애플리케이션은 개발 과정에서 파사드를 문제 없이 사용할 수 있습니다.**
 
 <a name="when-to-use-contracts"></a>
 <!-- ## When To Use Contracts -->
 ## When To Use Contracts
 
 <!-- The decision to use contracts or facades will come down to personal taste and the tastes of your development team. Both contracts and facades can be used to create robust, well-tested Laravel applications. Contracts and facades are not mutually exclusive. Some parts of your applications may use facades while others depend on contracts. As long as you are keeping your class' responsibilities focused, you will notice very few practical differences between using contracts and facades. -->
-컨트랙트와 파사드 중 어떤 것을 사용할지는 개발자 개개인 또는 개발팀의 취향에 따라 달라질 수 있습니다. 두 방법 모두로 강력하고 테스트 가능한 Laravel 애플리케이션을 만들 수 있습니다. 그리고 컨트랙트와 파사드는 상호 배타적인 관계가 아니므로, 애플리케이션의 일부는 파사드를, 또 다른 일부는 컨트랙트에 의존하게 할 수 있습니다. 클래스의 역할과 책임만 명확하게 유지한다면, 컨트랙트와 파사드 중 무엇을 사용하든 실제로 큰 차이를 느끼기 어렵습니다.
+컨트랙트를 사용할지, 파사드를 사용할지 결정하는 것은 개인의 취향과 개발 팀의 상황에 달려 있습니다. 컨트랙트와 파사드는 모두 견고하고 테스트하기 좋은 Laravel 애플리케이션을 만드는 데 사용할 수 있습니다. 두 방식은 상호 배타적이지 않습니다. 애플리케이션의 일부는 파사드를 사용하고, 다른 일부는 컨트랙트를 의존할 수 있습니다. 클래스의 책임이 명확히 분리되어 있다면, 컨트랙트와 파사드를 사용하는 것 간에 실제적으로 큰 차이를 느끼기 어렵습니다.
 
 <!-- In general, most applications can use facades without issue during development. If you are building a package that integrates with multiple PHP frameworks you may wish to use the `illuminate/contracts` package to define your integration with Laravel's services without the need to require Laravel's concrete implementations in your package's `composer.json` file. -->
-일반적으로 대부분의 애플리케이션은 개발 중에 파사드를 사용하는 것이 무리 없이 가능합니다. 다만, 여러 PHP 프레임워크와 연동되는 패키지를 개발할 경우에는 `illuminate/contracts` 패키지 하나만 의존성에 추가해 Laravel 서비스와의 연동 부분만 컨트랙트로 명세하는 것이 좋습니다. 이렇게 하면, 패키지의 `composer.json` 파일에 Laravel의 구체적인 구현체까지 꼭 추가하지 않아도 됩니다.
+일반적으로 대다수 애플리케이션은 개발하는 동안 파사드를 문제 없이 사용할 수 있습니다. 만약 여러 PHP 프레임워크와 통합하는 패키지를 개발한다면, `illuminate/contracts` 패키지를 사용하여 Laravel 서비스와의 통합을 정의하는 것이 좋습니다. 이렇게 하면 패키지의 `composer.json`에 Laravel의 구체적인 구현체를 꼭 명시하지 않아도 됩니다.
 
 <a name="how-to-use-contracts"></a>
 <!-- ## How To Use Contracts -->
 ## How To Use Contracts
 
 <!-- So, how do you get an implementation of a contract? It's actually quite simple. -->
-그렇다면, 컨트랙트의 구현체는 어떻게 가져올 수 있을까요? 실제로는 매우 간단합니다.
+그렇다면 컨트랙트의 구현체를 어떻게 획득할 수 있을까요? 사실 매우 간단합니다.
 
 <!-- Many types of classes in Laravel are resolved through the [service container](/docs/8.x/container), including controllers, event listeners, middleware, queued jobs, and even route closures. So, to get an implementation of a contract, you can just "type-hint" the interface in the constructor of the class being resolved. -->
-Laravel의 다양한 클래스(컨트롤러, 이벤트 리스너, 미들웨어, 큐 작업, 라우트 클로저 등)는 모두 [service container](/docs/8.x/container)를 통해 resolve(해결)됩니다. 따라서 컨트랙트의 구현체를 사용하려면, 해당 클래스의 생성자에서 해당 인터페이스를 타입 힌트(명시적으로 작성)하면 됩니다.
+Laravel에서는 컨트롤러, 이벤트 리스너, 미들웨어, 큐 작업, 라우트 클로저 등 다양한 유형의 클래스가 [service container](/docs/8.x/container)를 통해 해석(resolved)됩니다. 따라서 컨트랙트 구현체를 얻으려면, 해당 클래스 생성자의 인수 타입 힌트로 인터페이스를 지정하면 됩니다.
 
 <!-- For example, take a look at this event listener: -->
 예를 들어, 아래 이벤트 리스너 예시를 살펴보세요.

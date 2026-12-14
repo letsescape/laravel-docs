@@ -30,14 +30,14 @@
 ## Introduction
 
 <!-- Artisan is the command line interface included with Laravel. Artisan exists at the root of your application as the `artisan` script and provides a number of helpful commands that can assist you while you build your application. To view a list of all available Artisan commands, you may use the `list` command: -->
-아티즌(Artisan)은 Laravel에 기본 포함된 명령줄 인터페이스입니다. 아티즌은 애플리케이션 최상위 디렉터리에 `artisan` 스크립트로 위치하며, 개발 중에 유용한 다양한 명령어를 제공합니다. 사용 가능한 모든 아티즌 명령어를 보려면 `list` 명령어를 실행하면 됩니다.
+Artisan은 Laravel에 기본 포함된 command line interface(CLI)입니다. Artisan은 애플리케이션 루트에 있는 `artisan` 스크립트로 제공되며, 애플리케이션을 구축하는 동안 도움이 되는 다양한 명령어를 제공합니다. 사용 가능한 모든 Artisan 명령어 목록을 확인하려면 `list` 명령어를 사용하면 됩니다:
 
 ```shell
 php artisan list
 ```
 
 <!-- Every command also includes a "help" screen which displays and describes the command's available arguments and options. To view a help screen, precede the name of the command with `help`: -->
-각 명령어에는 해당 명령어의 인수와 옵션을 보여주고 설명하는 "도움말" 화면이 포함되어 있습니다. 도움말을 보려면 명령어 이름 앞에 `help`를 붙여 실행하세요.
+모든 명령어에는 해당 명령어에서 사용할 수 있는 인수와 옵션을 표시하고 설명하는 "help" 화면도 포함되어 있습니다. help 화면을 보려면 명령어 이름 앞에 `help`를 붙입니다.
 
 ```shell
 php artisan help migrate
@@ -48,7 +48,7 @@ php artisan help migrate
 #### Laravel Sail
 
 <!-- If you are using [Laravel Sail](/docs/10.x/sail) as your local development environment, remember to use the `sail` command line to invoke Artisan commands. Sail will execute your Artisan commands within your application's Docker containers: -->
-로컬 개발 환경으로 [Laravel Sail](/docs/10.x/sail)을 사용한다면, 아티즌 명령어를 실행할 때 `sail` 커맨드 라인을 활용해야 합니다. Sail은 애플리케이션의 Docker 컨테이너 내부에서 아티즌 명령어를 실행해줍니다.
+로컬 개발 환경으로 [Laravel Sail](/docs/10.x/sail)을 사용하고 있다면, Artisan 명령어를 호출할 때 `sail` 명령줄을 사용해야 한다는 점을 기억하세요. Sail은 애플리케이션의 Docker 컨테이너 안에서 Artisan 명령어를 실행합니다.
 
 ```shell
 ./vendor/bin/sail artisan list
@@ -59,28 +59,28 @@ php artisan help migrate
 ### Tinker (REPL)
 
 <!-- Laravel Tinker is a powerful REPL for the Laravel framework, powered by the [PsySH](https://github.com/bobthecow/psysh) package. -->
-Laravel Tinker는 Laravel 프레임워크를 위한 강력한 REPL을 제공합니다. 이 기능은 [PsySH](https://github.com/bobthecow/psysh) 패키지로 구동됩니다.
+Laravel Tinker는 Laravel 프레임워크에서 사용할 수 있는 강력한 REPL 환경으로, [PsySH](https://github.com/bobthecow/psysh) 패키지를 기반으로 동작합니다.
 
 <a name="installation"></a>
 <!-- #### Installation -->
 #### Installation
 
 <!-- All Laravel applications include Tinker by default. However, you may install Tinker using Composer if you have previously removed it from your application: -->
-모든 Laravel 애플리케이션에는 Tinker가 기본적으로 포함되어 있습니다. 만약 애플리케이션에서 Tinker를 제거했다면, Composer로 다시 설치할 수 있습니다.
+모든 Laravel 애플리케이션에는 기본적으로 Tinker가 포함되어 있습니다. 하지만 애플리케이션에서 Tinker를 이전에 제거했다면 Composer를 사용하여 다시 설치할 수 있습니다.
 
 ```shell
 composer require laravel/tinker
 ```
 
 > [!NOTE]
-> Laravel 애플리케이션을 사용하면서 핫 리로딩, 여러 줄 코드 편집, 자동 완성 기능이 필요하다면 [Tinkerwell](https://tinkerwell.app)을 참고하세요!
+> Laravel 애플리케이션을 조작할 때 핫 리로딩, 여러 줄 코드 편집, 자동 완성 기능이 필요하다면 [Tinkerwell](https://tinkerwell.app)도 참고해 보세요!
 
 <a name="usage"></a>
 <!-- #### Usage -->
 #### Usage
 
 <!-- Tinker allows you to interact with your entire Laravel application on the command line, including your Eloquent models, jobs, events, and more. To enter the Tinker environment, run the `tinker` Artisan command: -->
-Tinker를 이용하면 Eloquent 모델, 작업(jobs), 이벤트 등 전체 Laravel 애플리케이션을 커맨드라인에서 직접 다룰 수 있습니다. Tinker 환경에 진입하려면 `tinker` 아티즌 명령어를 실행하세요.
+Tinker를 사용하면 명령줄에서 Eloquent 모델, 작업, 이벤트 등을 포함한 Laravel 애플리케이션 전체와 상호작용할 수 있습니다. Tinker 환경에 진입하려면 `tinker` Artisan 명령어를 실행합니다.
 
 ```shell
 php artisan tinker
@@ -94,14 +94,14 @@ php artisan vendor:publish --provider="Laravel\Tinker\TinkerServiceProvider"
 ```
 
 > [!WARNING]
-> `dispatch` 헬퍼 함수 및 `Dispatchable` 클래스의 `dispatch` 메서드는 가비지 컬렉션에 의존해 작업을 큐에 올립니다. 따라서 tinker 사용 시에는 `Bus::dispatch`나 `Queue::push`를 활용해 작업을 큐로 전달해야 합니다.
+> `dispatch` 헬퍼 함수와 `Dispatchable` 클래스의 `dispatch` 메서드는 잡을 큐에 넣기 위해 가비지 컬렉션에 의존합니다. 따라서 Tinker를 사용할 때는 잡을 큐에 추가할 때 `Bus::dispatch` 또는 `Queue::push`를 사용해야 합니다.
 
 <a name="command-allow-list"></a>
 <!-- #### Command Allow List -->
 #### Command Allow List
 
 <!-- Tinker utilizes an "allow" list to determine which Artisan commands are allowed to be run within its shell. By default, you may run the `clear-compiled`, `down`, `env`, `inspire`, `migrate`, `optimize`, and `up` commands. If you would like to allow more commands you may add them to the `commands` array in your `tinker.php` configuration file: -->
-Tinker는 "허용(allow)" 목록을 사용해, 쉘에서 실행할 수 있는 아티즌 명령어를 결정합니다. 기본적으로는 `clear-compiled`, `down`, `env`, `inspire`, `migrate`, `optimize`, `up` 명령어만 실행할 수 있습니다. 더 많은 명령어를 허용하고 싶다면, `tinker.php` 설정 파일의 `commands` 배열에 추가하면 됩니다.
+Tinker는 쉘 안에서 어떤 Artisan 명령어를 실행할 수 있는지 "허용(allow)" 리스트를 사용해 결정합니다. 기본적으로 `clear-compiled`, `down`, `env`, `inspire`, `migrate`, `optimize`, `up` 명령어는 실행할 수 있습니다. 허용할 명령어를 추가하고 싶다면 `tinker.php` 설정 파일의 `commands` 배열에 추가하세요.
 
 ```
 'commands' => [
@@ -114,7 +114,7 @@ Tinker는 "허용(allow)" 목록을 사용해, 쉘에서 실행할 수 있는 �
 #### Classes That Should Not Be Aliased
 
 <!-- Typically, Tinker automatically aliases classes as you interact with them in Tinker. However, you may wish to never alias some classes. You may accomplish this by listing the classes in the `dont_alias` array of your `tinker.php` configuration file: -->
-보통 Tinker는 상호작용 시점에 클래스를 자동으로 별칭(alias) 처리합니다. 하지만 절대로 별칭을 만들고 싶지 않은 클래스가 있다면, `tinker.php` 설정 파일의 `dont_alias` 배열에 해당 클래스를 지정하면 됩니다.
+일반적으로 Tinker는 Tinker에서 클래스와 상호작용할 때 해당 클래스에 자동으로 별칭을 지정합니다. 하지만 일부 클래스는 절대 별칭으로 지정하지 않기를 원할 수 있습니다. 이 경우 `tinker.php` 설정 파일의 `dont_alias` 배열에 해당 클래스를 나열하면 됩니다.
 
 ```
 'dont_alias' => [
@@ -127,14 +127,14 @@ Tinker는 "허용(allow)" 목록을 사용해, 쉘에서 실행할 수 있는 �
 ## Writing Commands
 
 <!-- In addition to the commands provided with Artisan, you may build your own custom commands. Commands are typically stored in the `app/Console/Commands` directory; however, you are free to choose your own storage location as long as your commands can be loaded by Composer. -->
-아티즌이 기본 제공하는 명령어 외에도, 직접 커스텀 명령어를 만들 수 있습니다. 명령어 클래스는 보통 `app/Console/Commands` 디렉터리에 저장되지만, Composer가 로드 가능한 위치라면 자유롭게 저장 경로를 지정해도 됩니다.
+Artisan이 기본 제공하는 명령어 외에도 직접 커스텀 명령어를 개발할 수 있습니다. 명령어 클래스는 보통 `app/Console/Commands` 디렉터리에 저장합니다. 하지만 Composer로 로드될 수 있다면 다른 위치에 자유롭게 저장해도 무방합니다.
 
 <a name="generating-commands"></a>
 <!-- ### Generating Commands -->
 ### Generating Commands
 
 <!-- To create a new command, you may use the `make:command` Artisan command. This command will create a new command class in the `app/Console/Commands` directory. Don't worry if this directory does not exist in your application - it will be created the first time you run the `make:command` Artisan command: -->
-새 명령어를 생성하려면, `make:command` 아티즌 명령어를 사용하세요. 이 명령어는 `app/Console/Commands` 디렉터리에 새 명령어 클래스를 만들어줍니다. 만약 이 디렉터리가 없더라도, `make:command` 아티즌 명령어를 최초로 실행할 때 자동으로 생성됩니다.
+새 명령어를 생성하려면 `make:command` Artisan 명령어를 사용할 수 있습니다. 이 명령어는 `app/Console/Commands` 디렉터리에 새 명령어 클래스를 생성합니다. 애플리케이션에 이 디렉터리가 없어도 걱정하지 마세요. `make:command` Artisan 명령어를 처음 실행할 때 생성됩니다.
 
 ```shell
 php artisan make:command SendEmails
@@ -145,7 +145,7 @@ php artisan make:command SendEmails
 ### Command Structure
 
 <!-- After generating your command, you should define appropriate values for the `signature` and `description` properties of the class. These properties will be used when displaying your command on the `list` screen. The `signature` property also allows you to define [your command's input expectations](#defining-input-expectations). The `handle` method will be called when your command is executed. You may place your command logic in this method. -->
-명령어를 생성했다면, 클래스의 `signature`와 `description` 속성(property)에 알맞은 값을 지정해야 합니다. 이 속성 값들은 `list` 화면에 명령어를 표시할 때 사용됩니다. 또한, `signature` 속성에서는 [your command's input expectations](#defining-input-expectations)도 정의할 수 있습니다. 명령어가 실행되면 `handle` 메서드가 호출되므로, 이 안에 명령어의 주요 로직을 작성하면 됩니다.
+명령어를 생성했다면, 해당 클래스의 `signature`와 `description` 속성(property)에 적절한 값을 정의해야 합니다. 이 값들은 명령어를 `list` 화면에서 표시할 때 사용됩니다. 또한 `signature` 속성을 활용해 [your command's input expectations](#defining-input-expectations)도 함께 정의할 수 있습니다. `handle` 메서드는 명령어가 실제 실행될 때 호출됩니다. 이 메서드 안에서 명령어의 실행 로직을 작성하면 됩니다.
 
 <!-- Let's take a look at an example command. Note that we are able to request any dependencies we need via the command's `handle` method. The Laravel [service container](/docs/10.x/container) will automatically inject all dependencies that are type-hinted in this method's signature: -->
 예시 명령어를 살펴보겠습니다. 여기서는 의존성이 필요한 경우 `handle` 메서드의 파라미터로 자유롭게 의존성 주입(Dependency Injection)이 가능함을 보여주고 있습니다. Laravel [service container](/docs/10.x/container)는 타입 힌트가 지정된 모든 의존성을 자동으로 주입해줍니다.
@@ -186,7 +186,7 @@ class SendEmails extends Command
 ```
 
 > [!NOTE]
-> 코드의 재사용성을 높이려면, 콘솔 명령어 클래스 자체는 가볍게 유지하고 실제 작업은 애플리케이션 서비스로 위임하는 것이 좋습니다. 위의 예시처럼 "이메일 발송"과 같은 주요 로직을 서비스 클래스로 분리하는 방식을 권장합니다.
+> 코드의 재사용성을 높이려면, 콘솔 명령어 자체는 되도록 단순하게 유지하고, 실제 작업은 애플리케이션 서비스에 위임하는 것이 좋은 습관입니다. 위 예제에서도 이메일 전송의 실제 처리는 서비스 클래스에 맡기고 있습니다.
 
 <a name="closure-commands"></a>
 <!-- ### Closure Commands -->
@@ -215,14 +215,14 @@ Artisan::command('mail:send {user}', function (string $user) {
 ```
 
 <!-- The closure is bound to the underlying command instance, so you have full access to all of the helper methods you would typically be able to access on a full command class. -->
-이 클로저는 내부적으로 실제 명령어 인스턴스에 바인딩 되므로, 일반 명령어 클래스에서 사용할 수 있는 모든 헬퍼 메서드에도 접근할 수 있습니다.
+클로저는 내부 명령어 인스턴스에 바인딩되므로, 일반적인 전체 명령어 클래스에서 접근할 수 있는 모든 헬퍼 메서드에 그대로 접근할 수 있습니다.
 
 <a name="type-hinting-dependencies"></a>
 <!-- #### Type-Hinting Dependencies -->
 #### Type-Hinting Dependencies
 
 <!-- In addition to receiving your command's arguments and options, command closures may also type-hint additional dependencies that you would like resolved out of the [service container](/docs/10.x/container): -->
-명령어의 인수와 옵션 외에도, 클로저 명령어에서는 [service container](/docs/10.x/container)에서 해결 가능한 추가 의존성도 타입 힌트로 주입받을 수 있습니다.
+명령어의 인수와 옵션을 받는 것 외에도, 명령어 클로저에서는 [service container](/docs/10.x/container)를 통해 주입받을 추가 의존성을 타입 힌트로 선언할 수 있습니다.
 
 ```
 use App\Models\User;
@@ -238,7 +238,7 @@ Artisan::command('mail:send {user}', function (DripEmailer $drip, string $user) 
 #### Closure Command Descriptions
 
 <!-- When defining a closure based command, you may use the `purpose` method to add a description to the command. This description will be displayed when you run the `php artisan list` or `php artisan help` commands: -->
-클로저 기반 명령어를 정의할 때, `purpose` 메서드를 이용해 명령어에 설명을 추가할 수 있습니다. 이 설명은 `php artisan list` 또는 `php artisan help` 실행 시 표시됩니다.
+클로저 기반 명령어를 정의할 때, `purpose` 메서드를 사용하면 해당 명령어에 대한 설명을 추가할 수 있습니다. 이 설명은 `php artisan list`나 `php artisan help` 명령어를 실행할 때 표시됩니다.
 
 ```
 Artisan::command('mail:send {user}', function (string $user) {
@@ -251,10 +251,10 @@ Artisan::command('mail:send {user}', function (string $user) {
 ### Isolatable Commands
 
 > [!WARNING]
-> 이 기능을 사용하려면 애플리케이션의 기본 캐시 드라이버가 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 중 하나여야 합니다. 또한 모든 서버가 같은 중앙 캐시 서버에 연결되어 있어야 합니다.
+> 이 기능을 사용하려면, 애플리케이션의 기본 캐시 드라이버로 `memcached`, `redis`, `dynamodb`, `database`, `file`, 또는 `array` 드라이버 중 하나를 선택해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
 
 <!-- Sometimes you may wish to ensure that only one instance of a command can run at a time. To accomplish this, you may implement the `Illuminate\Contracts\Console\Isolatable` interface on your command class: -->
-어떤 경우에는 특정 명령어의 인스턴스가 한 번에 하나만 실행되도록 제한하고 싶을 수 있습니다. 이를 위해, 명령어 클래스에서 `Illuminate\Contracts\Console\Isolatable` 인터페이스를 구현하면 됩니다.
+때로는 명령어 인스턴스가 한 번에 하나만 실행되도록 보장하고 싶을 수 있습니다. 이를 위해 명령어 클래스에 `Illuminate\Contracts\Console\Isolatable` 인터페이스를 구현할 수 있습니다.
 
 ```
 <?php
@@ -278,7 +278,7 @@ php artisan mail:send 1 --isolated
 ```
 
 <!-- If you would like to specify the exit status code that the command should return if it is not able to execute, you may provide the desired status code via the `isolated` option: -->
-명령어 실행이 불가능할 경우 반환할 종료 코드를 지정하고 싶다면, `isolated` 옵션에 원하는 상태 코드를 전달하면 됩니다.
+명령어를 실행할 수 없을 때 반환할 종료 상태 코드를 지정하려면 `isolated` 옵션을 통해 원하는 상태 코드를 제공할 수 있습니다.
 
 ```shell
 php artisan mail:send 1 --isolated=12
@@ -289,7 +289,7 @@ php artisan mail:send 1 --isolated=12
 #### Lock ID
 
 <!-- By default, Laravel will use the command's name to generate the string key that is used to acquire the atomic lock in your application's cache. However, you may customize this key by defining an `isolatableId` method on your Artisan command class, allowing you to integrate the command's arguments or options into the key: -->
-기본적으로 Laravel은 명령어의 이름을 이용해 캐시에 원자적 잠금에 사용할 문자열 키를 생성합니다. 하지만 명령어 클래스에 `isolatableId` 메서드를 정의해, 인수나 옵션 등을 통합한 커스텀 키를 지정할 수도 있습니다.
+기본적으로 Laravel은 애플리케이션 캐시에서 원자적 잠금을 획득하는 데 사용할 문자열 키를 생성하기 위해 명령어 이름을 사용합니다. 하지만 Artisan 명령어 클래스에 `isolatableId` 메서드를 정의하여 이 키를 커스터마이징할 수 있으며, 이를 통해 명령어의 인수나 옵션을 키에 포함할 수 있습니다.
 
 ```php
 /**
@@ -326,14 +326,14 @@ public function isolationLockExpiresAt(): DateTimeInterface|DateInterval
 ## Defining Input Expectations
 
 <!-- When writing console commands, it is common to gather input from the user through arguments or options. Laravel makes it very convenient to define the input you expect from the user using the `signature` property on your commands. The `signature` property allows you to define the name, arguments, and options for the command in a single, expressive, route-like syntax. -->
-콘솔 명령어를 만들 때, 사용자로부터 인수(argument)나 옵션(option) 등 입력값을 받아야 하는 경우가 흔합니다. Laravel에서는 명령어 클래스의 `signature` 속성을 사용해, 사용자에게 기대하는 입력값을 매우 편리하게 정의할 수 있습니다. `signature` 속성을 사용하면 명령어의 이름, 인수, 옵션을 하나의 직관적인 "라우트 문법"으로 표현할 수 있습니다.
+콘솔 명령어를 작성할 때는 인수나 옵션을 통해 사용자로부터 입력을 수집하는 일이 흔합니다. Laravel은 명령어의 `signature` 속성을 사용하여 사용자에게 기대하는 입력을 매우 편리하게 정의할 수 있게 해 줍니다. `signature` 속성을 사용하면 명령어의 이름, 인수, 옵션을 하나의 표현력 있는 라우트와 비슷한 문법으로 정의할 수 있습니다.
 
 <a name="arguments"></a>
 <!-- ### Arguments -->
 ### Arguments
 
 <!-- All user supplied arguments and options are wrapped in curly braces. In the following example, the command defines one required argument: `user`: -->
-사용자가 입력하는 모든 인수와 옵션은 중괄호로 감쌉니다. 아래 예시에서는 `user`라는 필수 인수 하나를 정의합니다.
+사용자가 제공하는 모든 인수와 옵션은 중괄호로 감쌉니다. 다음 예제에서 명령어는 하나의 필수 인수인 `user`를 정의합니다.
 
 ```
 /**
@@ -345,7 +345,7 @@ protected $signature = 'mail:send {user}';
 ```
 
 <!-- You may also make arguments optional or define default values for arguments: -->
-또한 인수를 선택적으로 만들거나, 기본값도 지정할 수 있습니다.
+인수를 선택 사항으로 만들거나 인수의 기본값을 정의할 수도 있습니다.
 
 ```
 // Optional argument...
@@ -360,7 +360,7 @@ protected $signature = 'mail:send {user}';
 ### Options
 
 <!-- Options, like arguments, are another form of user input. Options are prefixed by two hyphens (`--`) when they are provided via the command line. There are two types of options: those that receive a value and those that don't. Options that don't receive a value serve as a boolean "switch". Let's take a look at an example of this type of option: -->
-옵션은 인수와 같이 사용자 입력의 또 다른 형태입니다. 명령줄에서는 두 개의 하이픈(`--`)으로 옵션을 구분합니다. 옵션에는 값을 받지 않는(불리언 스위치 역할), 받는 두 가지 타입이 있습니다. 먼저 값이 없는 옵션(불리언 스위치) 예시를 보겠습니다.
+옵션은 인수와 마찬가지로 사용자 입력의 또 다른 형태입니다. 명령줄을 통해 옵션을 제공할 때는 두 개의 하이픈(`--`)을 접두사로 붙입니다. 옵션에는 값을 받는 옵션과 값을 받지 않는 옵션, 두 가지 유형이 있습니다. 값을 받지 않는 옵션은 불리언 "스위치" 역할을 합니다. 이 유형의 옵션 예제를 살펴보겠습니다.
 
 ```
 /**
@@ -372,7 +372,7 @@ protected $signature = 'mail:send {user} {--queue}';
 ```
 
 <!-- In this example, the `--queue` switch may be specified when calling the Artisan command. If the `--queue` switch is passed, the value of the option will be `true`. Otherwise, the value will be `false`: -->
-이 예시에서 `--queue` 스위치는 아티즌 명령어를 호출할 때 지정할 수 있습니다. `--queue` 스위치를 전달하면 옵션 값이 `true`가 되고, 전달하지 않으면 `false`가 됩니다.
+이 예제에서 Artisan 명령어를 호출할 때 `--queue` 스위치를 지정할 수 있습니다. `--queue` 스위치가 전달되면 옵션 값은 `true`가 됩니다. 그렇지 않으면 값은 `false`가 됩니다.
 
 ```shell
 php artisan mail:send 1 --queue
@@ -395,7 +395,7 @@ protected $signature = 'mail:send {user} {--queue=}';
 ```
 
 <!-- In this example, the user may pass a value for the option like so. If the option is not specified when invoking the command, its value will be `null`: -->
-이 경우, 아래와 같이 옵션에 값을 전달할 수 있습니다. 옵션이 전달되지 않으면 기본값은 `null`입니다.
+이 예제에서 사용자는 다음과 같이 옵션 값을 전달할 수 있습니다. 명령어를 호출할 때 옵션을 지정하지 않으면 해당 값은 `null`이 됩니다.
 
 ```shell
 php artisan mail:send 1 --queue=default
@@ -413,14 +413,14 @@ php artisan mail:send 1 --queue=default
 #### Option Shortcuts
 
 <!-- To assign a shortcut when defining an option, you may specify it before the option name and use the `|` character as a delimiter to separate the shortcut from the full option name: -->
-옵션 정의 시, `|` 기호를 이용해 단축키(shortcut)를 명시할 수 있습니다.
+옵션을 정의할 때 옵션 이름 앞에 단축키(shortcut)를 쓰고 `|` 기호로 단축키와 전체 옵션 이름을 구분할 수 있습니다.
 
 ```
 'mail:send {user} {--Q|queue}'
 ```
 
 <!-- When invoking the command on your terminal, option shortcuts should be prefixed with a single hyphen and no `=` character should be included when specifying a value for the option: -->
-터미널에서 명령어를 실행할 때, 단축키는 한 개의 하이픈과 함께 값에는 `=` 기호를 사용하지 않고 바로 붙입니다.
+터미널에서 명령어를 호출할 때 옵션 단축키에는 하나의 하이픈을 접두사로 붙여야 하며, 옵션 값을 지정할 때 `=` 문자는 포함하지 않아야 합니다.
 
 ```shell
 php artisan mail:send 1 -Qdefault
@@ -431,21 +431,21 @@ php artisan mail:send 1 -Qdefault
 ### Input Arrays
 
 <!-- If you would like to define arguments or options to expect multiple input values, you may use the `*` character. First, let's take a look at an example that specifies such an argument: -->
-인수나 옵션에서 복수의 입력값을 받을 필요가 있다면, `*` 문자를 사용합니다. 먼저 인수에 대해 예시를 봅니다.
+여러 입력 값을 기대하는 인수나 옵션을 정의하려면 `*` 문자를 사용할 수 있습니다. 먼저 이러한 인수를 지정하는 예제를 살펴보겠습니다.
 
 ```
 'mail:send {user*}'
 ```
 
 <!-- When calling this method, the `user` arguments may be passed in order to the command line. For example, the following command will set the value of `user` to an array with `1` and `2` as its values: -->
-이와 같이 설정하면, 명령어 호출 시 `user` 인수를 명령줄에 순서대로 넘길 수 있습니다. 예를 들어 아래 커맨드는 `user` 값을 `1`과 `2`를 원소로 가지는 배열로 설정합니다.
+이 방식으로 명령어를 실행할 때, `user` 인수는 명령줄에 순서대로 전달할 수 있습니다. 예를 들어 아래 명령어를 실행하면, `user`의 값은 `1`과 `2`를 원소로 가지는 배열이 됩니다.
 
 ```shell
 php artisan mail:send 1 2
 ```
 
 <!-- This `*` character can be combined with an optional argument definition to allow zero or more instances of an argument: -->
-`*` 문자와 선택적 인수(물음표)를 함께 쓰면 0개 이상의 입력값도 허용할 수 있습니다.
+이 `*` 문자는 선택적 인수 정의와 결합하여 인수가 0개 이상 올 수 있도록 허용할 수 있습니다.
 
 ```
 'mail:send {user?*}'
@@ -456,14 +456,14 @@ php artisan mail:send 1 2
 #### Option Arrays
 
 <!-- When defining an option that expects multiple input values, each option value passed to the command should be prefixed with the option name: -->
-여러 입력값이 필요한 옵션을 정의할 땐, 각각의 옵션값에 옵션명을 붙여 전달해야 합니다.
+여러 입력 값을 기대하는 옵션을 정의할 때는 명령어에 전달되는 각 옵션 값 앞에 옵션 이름을 붙여야 합니다.
 
 ```
 'mail:send {--id=*}'
 ```
 
 <!-- Such a command may be invoked by passing multiple `--id` arguments: -->
-다음과 같이 여러 개의 `--id` 옵션을 전달할 수 있습니다.
+이러한 명령어는 여러 개의 `--id` 인수를 전달하여 호출할 수 있습니다.
 
 ```shell
 php artisan mail:send --id=1 --id=2
@@ -474,7 +474,7 @@ php artisan mail:send --id=1 --id=2
 ### Input Descriptions
 
 <!-- You may assign descriptions to input arguments and options by separating the argument name from the description using a colon. If you need a little extra room to define your command, feel free to spread the definition across multiple lines: -->
-인수나 옵션에 이름과 설명을 콜론으로 구분하여 설명을 붙일 수 있습니다. 명령어 정의가 길어질 경우, 여러 줄로 나누어 작성해도 무방합니다.
+입력 인수와 옵션에는 인수 이름과 설명을 콜론으로 구분하여 설명을 지정할 수 있습니다. 명령어를 정의할 공간이 조금 더 필요하다면, 정의를 여러 줄로 나누어 작성해도 됩니다.
 
 ```
 /**
@@ -492,7 +492,7 @@ protected $signature = 'mail:send
 ### Prompting for Missing Input
 
 <!-- If your command contains required arguments, the user will receive an error message when they are not provided. Alternatively, you may configure your command to automatically prompt the user when required arguments are missing by implementing the `PromptsForMissingInput` interface: -->
-필수 인수가 누락된 경우, 사용자는 에러 메시지를 보게 됩니다. 대신, 명령어에서 `PromptsForMissingInput` 인터페이스를 구현하면, 누락된 필수 인수에 대해 Laravel이 자동으로 프롬프트를 띄워 입력을 요청할 수 있습니다.
+명령어에 필수 인수가 포함되어 있는데 사용자가 이를 제공하지 않으면 오류 메시지가 표시됩니다. 또는 `PromptsForMissingInput` 인터페이스를 구현하여 필수 인수가 누락되었을 때 명령어가 사용자에게 자동으로 입력을 요청하도록 설정할 수 있습니다.
 
 ```
 <?php
@@ -516,7 +516,7 @@ class SendEmails extends Command implements PromptsForMissingInput
 ```
 
 <!-- If Laravel needs to gather a required argument from the user, it will automatically ask the user for the argument by intelligently phrasing the question using either the argument name or description. If you wish to customize the question used to gather the required argument, you may implement the `promptForMissingArgumentsUsing` method, returning an array of questions keyed by the argument names: -->
-Laravel은 필수 인수 입력이 필요할 때, 인수명 또는 설명을 토대로 적절히 질문(프롬프트)을 만들어 사용자의 입력을 받습니다. 만약 질문 문구를 직접 지정하고 싶다면, `promptForMissingArgumentsUsing` 메서드를 구현해서 인수명을 key로, 질문을 value로 하여 배열을 반환하면 됩니다.
+Laravel이 사용자로부터 필수 인수를 받아야 하는 경우, 인수 이름이나 설명을 활용해 질문 문장을 적절히 만들어 사용자에게 자동으로 해당 인수를 묻습니다. 필수 인수를 받기 위해 사용할 질문을 직접 지정하고 싶다면 `promptForMissingArgumentsUsing` 메서드를 구현하면 됩니다. 이 메서드는 인수 이름을 키로 하는 질문 배열을 반환해야 합니다.
 
 ```
 /**
@@ -533,7 +533,7 @@ protected function promptForMissingArgumentsUsing()
 ```
 
 <!-- You may also provide placeholder text by using a tuple containing the question and placeholder: -->
-질문과 함께 플레이스홀더도 지정하려면, 튜플(배열)로 반환하면 됩니다.
+질문과 플레이스홀더를 포함하는 튜플을 사용하여 플레이스홀더 텍스트도 제공할 수 있습니다.
 
 ```
 return [
@@ -542,7 +542,7 @@ return [
 ```
 
 <!-- If you would like complete control over the prompt, you may provide a closure that should prompt the user and return their answer: -->
-프롬프트 전체 로직을 직접 제어하고 싶다면, 사용자의 입력을 받고 반환하는 클로저를 사용할 수도 있습니다.
+프롬프트를 완전히 직접 제어하고 싶다면, 사용자에게 입력을 요청하고 그 답변을 반환하는 클로저를 제공할 수 있습니다.
 
 ```
 use App\Models\User;
@@ -566,7 +566,7 @@ return [
 > [Laravel Prompts](/docs/10.x/prompts) 공식 문서에서는 지원하는 다양한 프롬프트와 상세 사용 방법을 확인할 수 있습니다.
 
 <!-- If you wish to prompt the user to select or enter [options](#options), you may include prompts in your command's `handle` method. However, if you only wish to prompt the user when they have also been automatically prompted for missing arguments, then you may implement the `afterPromptingForMissingArguments` method: -->
-사용자에게 [options](#options)값 입력을 받도록 프롬프트를 실행하고 싶다면, 명령어의 `handle` 메서드에서 프롬프트를 직접 호출할 수 있습니다. 하지만 누락된 인수에 대한 프롬프트가 자동으로 동작할 때만 옵션 프롬프트도 동작시키고 싶다면, `afterPromptingForMissingArguments` 메서드를 구현하면 됩니다.
+사용자가 [options](#options)를 선택하거나 입력하도록 요청하고 싶다면, 명령어의 `handle` 메서드 안에 프롬프트를 포함할 수 있습니다. 하지만 누락된 인수에 대해 자동으로 프롬프트가 표시된 경우에만 사용자에게 추가로 묻고 싶다면 `afterPromptingForMissingArguments` 메서드를 구현할 수 있습니다.
 
 ```
 use Symfony\Component\Console\Input\InputInterface;
@@ -600,7 +600,7 @@ protected function afterPromptingForMissingArguments(InputInterface $input, Outp
 ### Retrieving Input
 
 <!-- While your command is executing, you will likely need to access the values for the arguments and options accepted by your command. To do so, you may use the `argument` and `option` methods. If an argument or option does not exist, `null` will be returned: -->
-명령어 실행 중, 명령어에서 받은 인수와 옵션값을 조회해야 할 때가 많습니다. 이 경우, `argument` 및 `option` 메서드를 사용하면 됩니다. 만약 해당 인수나 옵션이 없으면 `null`이 반환됩니다.
+명령어가 실행되는 동안에는 명령어가 받는 인수와 옵션의 값에 접근해야 할 때가 많습니다. 이를 위해 `argument`와 `option` 메서드를 사용할 수 있습니다. 인수나 옵션이 존재하지 않으면 `null`이 반환됩니다.
 
 ```
 /**
@@ -613,14 +613,14 @@ public function handle(): void
 ```
 
 <!-- If you need to retrieve all of the arguments as an `array`, call the `arguments` method: -->
-모든 인수를 배열(`array`)로 받으려면 `arguments` 메서드를 이용하세요.
+모든 인수를 `array`로 가져와야 한다면 `arguments` 메서드를 호출하세요.
 
 ```
 $arguments = $this->arguments();
 ```
 
 <!-- Options may be retrieved just as easily as arguments using the `option` method. To retrieve all of the options as an array, call the `options` method: -->
-옵션도 동일하게 `option` 메서드로 조회할 수 있으며, 전체 옵션 값을 배열로 받으려면 `options` 메서드를 사용하면 됩니다.
+옵션도 인수와 마찬가지로 `option` 메서드를 사용해 쉽게 가져올 수 있습니다. 모든 옵션을 배열로 가져오려면 `options` 메서드를 호출하세요.
 
 ```
 // Retrieve a specific option...
@@ -635,10 +635,10 @@ $options = $this->options();
 ### Prompting for Input
 
 > [!NOTE]
-> [Laravel Prompts](/docs/10.x/prompts)는 브라우저처럼 플레이스홀더 텍스트, 유효성 검사 등을 지원하는, 아름답고 사용자 친화적인 폼 입력을 콘솔 애플리케이션에 제공하는 PHP 패키지입니다.
+> [Laravel Prompts](/docs/10.x/prompts)는 커맨드 라인 애플리케이션에 아름답고 사용자 친화적인 폼을 추가할 수 있는 PHP 패키지입니다. 이 패키지는 플레이스홀더 텍스트와 유효성 검증 등 브라우저와 비슷한 기능도 제공합니다.
 
 <!-- In addition to displaying output, you may also ask the user to provide input during the execution of your command. The `ask` method will prompt the user with the given question, accept their input, and then return the user's input back to your command: -->
-출력만 제공하는 것이 아니라, 명령어 실행 중에 사용자로부터 입력값을 입력받을 수도 있습니다. `ask` 메서드는 지정한 질문을 통해 사용자의 입력을 받아 반환합니다.
+출력을 표시하는 것뿐만 아니라, 명령어 실행 중에 사용자에게 입력을 요청할 수도 있습니다. `ask` 메서드는 주어진 질문을 사용자에게 표시하고, 사용자의 입력을 받은 뒤, 그 입력을 명령어로 반환합니다.
 
 ```
 /**
@@ -653,14 +653,14 @@ public function handle(): void
 ```
 
 <!-- The `ask` method also accepts an optional second argument which specifies the default value that should be returned if no user input is provided: -->
-`ask` 메서드는 두 번째 인수로, 사용자가 입력하지 않았을 때 반환할 기본값을 지정할 수 있습니다.
+`ask` 메서드는 선택적으로 두 번째 인수를 받을 수도 있습니다. 이 인수는 사용자가 아무 입력도 하지 않았을 때 반환할 기본값을 지정합니다.
 
 ```
 $name = $this->ask('What is your name?', 'Taylor');
 ```
 
 <!-- The `secret` method is similar to `ask`, but the user's input will not be visible to them as they type in the console. This method is useful when asking for sensitive information such as passwords: -->
-`secret` 메서드는 `ask`와 비슷하지만, 입력하는 값이 콘솔 화면에 보이지 않습니다. 비밀번호 등 민감한 값을 묻고 싶을 때 유용합니다.
+`secret` 메서드는 `ask`와 비슷하지만, 사용자가 콘솔에 입력하는 동안 입력값이 화면에 보이지 않습니다. 이 메서드는 비밀번호처럼 민감한 정보를 요청할 때 유용합니다.
 
 ```
 $password = $this->secret('What is the password?');
@@ -671,7 +671,7 @@ $password = $this->secret('What is the password?');
 #### Asking for Confirmation
 
 <!-- If you need to ask the user for a simple "yes or no" confirmation, you may use the `confirm` method. By default, this method will return `false`. However, if the user enters `y` or `yes` in response to the prompt, the method will return `true`. -->
-사용자에게 예/아니오(yes/no)와 같이 단순히 확인하도록 요청하고 싶다면, `confirm` 메서드를 사용할 수 있습니다. 이 메서드는 기본적으로 `false`를 반환합니다. 하지만 사용자가 프롬프트에 `y` 또는 `yes`라고 입력하면 `true`를 반환합니다.
+사용자에게 간단한 "예 또는 아니오" 확인을 요청해야 한다면 `confirm` 메서드를 사용할 수 있습니다. 기본적으로 이 메서드는 `false`를 반환합니다. 하지만 사용자가 프롬프트에 대한 응답으로 `y` 또는 `yes`를 입력하면 `true`를 반환합니다.
 
 ```
 if ($this->confirm('Do you wish to continue?')) {
@@ -680,7 +680,7 @@ if ($this->confirm('Do you wish to continue?')) {
 ```
 
 <!-- If necessary, you may specify that the confirmation prompt should return `true` by default by passing `true` as the second argument to the `confirm` method: -->
-필요하다면 `confirm` 메서드의 두 번째 인수로 `true`를 전달해, 확인 프롬프트가 기본적으로 `true`를 반환하도록 지정할 수도 있습니다.
+필요하다면 `confirm` 메서드의 두 번째 인수로 `true`를 전달하여 확인 프롬프트의 기본 반환값이 `true`가 되도록 지정할 수 있습니다.
 
 ```
 if ($this->confirm('Do you wish to continue?', true)) {
@@ -693,7 +693,7 @@ if ($this->confirm('Do you wish to continue?', true)) {
 #### Auto-Completion
 
 <!-- The `anticipate` method can be used to provide auto-completion for possible choices. The user can still provide any answer, regardless of the auto-completion hints: -->
-`anticipate` 메서드를 사용하면 사용자 입력에 따라 선택지 자동 완성을 지원할 수 있습니다. 자동 완성 목록이 표시되지만, 사용자는 그 외 값도 자유롭게 입력할 수 있습니다.
+`anticipate` 메서드는 가능한 선택지에 대한 자동 완성을 제공하는 데 사용할 수 있습니다. 사용자는 자동 완성 힌트와 관계없이 어떤 답변이든 입력할 수 있습니다.
 
 ```
 $name = $this->anticipate('What is your name?', ['Taylor', 'Dayle']);
@@ -713,7 +713,7 @@ $name = $this->anticipate('What is your address?', function (string $input) {
 #### Multiple Choice Questions
 
 <!-- If you need to give the user a predefined set of choices when asking a question, you may use the `choice` method. You may set the array index of the default value to be returned if no option is chosen by passing the index as the third argument to the method: -->
-사용자에게 미리 정의된 선택지를 제시하여 질문하고 싶다면, `choice` 메서드를 사용하면 됩니다. 세 번째 인수로 배열에서 기본 선택값의 index를 전달할 수 있습니다(입력하지 않을 경우 반환될 값).
+질문을 할 때 사용자에게 미리 정의된 선택지 목록을 제공해야 한다면 `choice` 메서드를 사용할 수 있습니다. 사용자가 아무 옵션도 선택하지 않았을 때 반환할 기본값은 해당 배열 인덱스를 메서드의 세 번째 인수로 전달하여 설정할 수 있습니다.
 
 ```
 $name = $this->choice(
@@ -724,7 +724,7 @@ $name = $this->choice(
 ```
 
 <!-- In addition, the `choice` method accepts optional fourth and fifth arguments for determining the maximum number of attempts to select a valid response and whether multiple selections are permitted: -->
-또한 `choice` 메서드는 유효한 응답을 선택할 수 있는 최대 시도 횟수와 복수 선택 허용 여부를 결정하는 선택적 네 번째, 다섯 번째 인수를 받습니다.
+또한 `choice` 메서드는 올바른 응답을 선택할 수 있는 최대 시도 횟수와 여러 선택을 허용할지 여부를 결정하기 위해 선택적인 네 번째와 다섯 번째 인수를 받습니다.
 
 ```
 $name = $this->choice(
@@ -741,7 +741,7 @@ $name = $this->choice(
 ### Writing Output
 
 <!-- To send output to the console, you may use the `line`, `info`, `comment`, `question`, `warn`, and `error` methods. Each of these methods will use appropriate ANSI colors for their purpose. For example, let's display some general information to the user. Typically, the `info` method will display in the console as green colored text: -->
-콘솔에 메시지를 출력하려면, `line`, `info`, `comment`, `question`, `warn`, `error` 등의 메서드를 사용할 수 있습니다. 각각의 메서드는 목적에 맞는 ANSI 색상으로 메시지를 표시해줍니다. 예를 들어, 일반 정보를 출력하고 싶다면 `info` 메서드를 사용하세요. (보통 초록색으로 표시됨)
+콘솔로 메시지를 출력하려면 `line`, `info`, `comment`, `question`, `warn`, `error` 등의 메서드를 사용할 수 있습니다. 이 메서드들은 각각에 맞는 ANSI 색상을 사용해 텍스트를 표시합니다. 예를 들어, 일반적인 정보를 사용자에게 보여 주고 싶으면 `info` 메서드를 사용합니다. 이때는 보통 콘솔에 초록색 글자로 출력됩니다.
 
 ```
 /**
@@ -756,21 +756,21 @@ public function handle(): void
 ```
 
 <!-- To display an error message, use the `error` method. Error message text is typically displayed in red: -->
-에러 메시지를 표시하려면 `error` 메서드를 이용하세요. 빨간색 텍스트로 출력됩니다.
+오류 메시지를 표시하려면 `error` 메서드를 사용하세요. 오류 메시지 텍스트는 일반적으로 빨간색으로 표시됩니다.
 
 ```
 $this->error('Something went wrong!');
 ```
 
 <!-- You may use the `line` method to display plain, uncolored text: -->
-색상 없는 일반(Plain) 텍스트를 보여주고 싶다면 `line` 메서드를 씁니다.
+`line` 메서드를 사용하면 색상이 없는 일반 텍스트를 표시할 수 있습니다.
 
 ```
 $this->line('Display this on the screen');
 ```
 
 <!-- You may use the `newLine` method to display a blank line: -->
-빈 줄을 추가하려면 `newLine` 메서드를 사용하세요.
+`newLine` 메서드를 사용하면 빈 줄을 표시할 수 있습니다.
 
 ```
 // Write a single blank line...
@@ -788,7 +788,7 @@ $this->newLine(3);
 The `table` method makes it easy to correctly format multiple rows / columns of data. All you need to do is provide the column names and the data for the table and Laravel will
 automatically calculate the appropriate width and height of the table for you:
 -->
-`table` 메서드를 사용하면 여러 행/열로 구성된 데이터를 보기 좋게 콘솔에 표시할 수 있습니다. 컬럼 이름과 데이터 배열만 넘기면, Laravel이 적절한 크기와 정렬로 출력해줍니다.
+`table` 메서드는 여러 행과 컬럼으로 이루어진 데이터를 보기 좋게 테이블 형식으로 출력할 수 있도록 도와줍니다. 컬럼명과 데이터만 넘겨주면, Laravel이 테이블의 너비와 높이를 자동으로 계산해서 출력해 줍니다.
 
 ```
 use App\Models\User;
@@ -804,7 +804,7 @@ $this->table(
 #### Progress Bars
 
 <!-- For long running tasks, it can be helpful to show a progress bar that informs users how complete the task is. Using the `withProgressBar` method, Laravel will display a progress bar and advance its progress for each iteration over a given iterable value: -->
-실행 시간이 오래 걸리는 작업이라면, 진행 상태를 보여주는 프로그레스 바를 표시하는 것이 좋습니다. `withProgressBar` 메서드는 전달받은 반복 가능한 데이터(Iterable)에 대해 반복할 때마다 진행 상태를 콘솔에 표시해줍니다.
+오래 실행되는 작업에서는 작업이 얼마나 완료되었는지 사용자에게 알려 주는 진행률 표시줄을 보여 주면 도움이 됩니다. `withProgressBar` 메서드를 사용하면 Laravel이 진행률 표시줄을 표시하고, 주어진 반복 가능한 값의 각 반복마다 진행률을 앞으로 이동시킵니다.
 
 ```
 use App\Models\User;
@@ -815,7 +815,7 @@ $users = $this->withProgressBar(User::all(), function (User $user) {
 ```
 
 <!-- Sometimes, you may need more manual control over how a progress bar is advanced. First, define the total number of steps the process will iterate through. Then, advance the progress bar after processing each item: -->
-더 세밀한 제어가 필요하다면, 먼저 전체 단계 수를 지정하고, 각 단계마다 프로그레스 바를 수동으로 갱신할 수도 있습니다.
+때로는 진행률 표시줄이 어떻게 진행될지 더 직접적으로 제어해야 할 수 있습니다. 먼저 프로세스가 반복할 전체 단계 수를 정의합니다. 그런 다음 각 항목을 처리한 뒤 진행률 표시줄을 앞으로 이동시킵니다.
 
 ```
 $users = App\Models\User::all();
@@ -841,7 +841,7 @@ $bar->finish();
 ## Registering Commands
 
 <!-- All of your console commands are registered within your application's `App\Console\Kernel` class, which is your application's "console kernel". Within the `commands` method of this class, you will see a call to the kernel's `load` method. The `load` method will scan the `app/Console/Commands` directory and automatically register each command it contains with Artisan. You are even free to make additional calls to the `load` method to scan other directories for Artisan commands: -->
-모든 콘솔 명령어는 애플리케이션의 `App\Console\Kernel` 클래스(즉, 콘솔 커널)에서 등록됩니다. 이 클래스의 `commands` 메서드에서 커널의 `load` 메서드를 호출합니다. `load` 메서드는 `app/Console/Commands` 디렉터리를 스캔하여, 해당 폴더의 모든 명령어를 자동으로 아티즌에 등록합니다. 필요하다면 여러 디렉터리를 추가로 스캔하도록 `load` 메서드를 여러 번 호출할 수도 있습니다.
+모든 콘솔 명령어는 애플리케이션의 "콘솔 커널"인 `App\Console\Kernel` 클래스 안에서 등록됩니다. 이 클래스의 `commands` 메서드에서는 `load` 메서드를 호출하고 있습니다. `load` 메서드는 `app/Console/Commands` 디렉터리를 스캔하여 그 안의 모든 명령어를 Artisan에 자동 등록합니다. 필요하다면 `load` 메서드를 추가로 호출해 다른 디렉터리의 명령어도 Artisan에 등록할 수 있습니다.
 
 ```
 /**
@@ -857,7 +857,7 @@ protected function commands(): void
 ```
 
 <!-- If necessary, you may manually register commands by adding the command's class name to a `$commands` property within your `App\Console\Kernel` class. If this property is not already defined on your kernel, you should define it manually. When Artisan boots, all the commands listed in this property will be resolved by the [service container](/docs/10.x/container) and registered with Artisan: -->
-필요하다면, `App\Console\Kernel` 클래스 내의 `$commands` 속성(property)에 명령어 클래스를 직접 명시적으로 추가하여 수동으로 등록할 수도 있습니다. 이 속성이 이미 없다면, 직접 선언해야 합니다. 아티즌이 부팅될 때 이 속성의 모든 명령어가 [service container](/docs/10.x/container)를 통해 resolve되고 아티즌에 자동 등록됩니다.
+필요에 따라 직접 명령어를 수동 등록하려면, `App\Console\Kernel` 클래스의 `$commands` 프로퍼티에 명령어 클래스 이름을 추가하면 됩니다. 해당 프로퍼티가 정의되어 있지 않다면 직접 추가해주십시오. Artisan이 부팅되면 이 배열에 명시된 명령어들이 [service container](/docs/10.x/container)를 통해 자동으로 해석(resolved)되어 Artisan에 등록됩니다.
 
 ```
 protected $commands = [
@@ -870,7 +870,7 @@ protected $commands = [
 ## Programmatically Executing Commands
 
 <!-- Sometimes you may wish to execute an Artisan command outside of the CLI. For example, you may wish to execute an Artisan command from a route or controller. You may use the `call` method on the `Artisan` facade to accomplish this. The `call` method accepts either the command's signature name or class name as its first argument, and an array of command parameters as the second argument. The exit code will be returned: -->
-CLI 이외의 곳에서 아티즌 명령어를 실행해야 할 때가 있습니다. 예를 들어, 라우트나 컨트롤러에서 아티즌 명령어를 실행하고 싶을 수 있습니다. 이 때는 `Artisan` 파사드의 `call` 메서드를 사용하면 됩니다. `call` 메서드는 첫 번째 인수로 명령어의 시그니처(이름) 또는 클래스 이름, 두 번째 인수로 명령어의 파라미터 배열을 받습니다. 리턴값은 종료 코드(exit code)입니다.
+때로는 CLI 외부에서 Artisan 명령어를 실행하고 싶을 수 있습니다. 예를 들어 라우트나 컨트롤러에서 Artisan 명령어를 실행하고 싶을 수 있습니다. 이를 위해 `Artisan` 파사드의 `call` 메서드를 사용할 수 있습니다. `call` 메서드는 첫 번째 인수로 명령어의 시그니처 이름이나 클래스 이름을 받고, 두 번째 인수로 명령어 파라미터 배열을 받습니다. 종료 코드가 반환됩니다.
 
 ```
 use Illuminate\Support\Facades\Artisan;
@@ -885,7 +885,7 @@ Route::post('/user/{user}/mail', function (string $user) {
 ```
 
 <!-- Alternatively, you may pass the entire Artisan command to the `call` method as a string: -->
-또는, 전체 아티즌 명령어를 문자열로 `call` 메서드에 전달할 수도 있습니다.
+또는 전체 Artisan 명령어를 문자열로 `call` 메서드에 전달할 수도 있습니다.
 
 ```
 Artisan::call('mail:send 1 --queue=default');
@@ -896,7 +896,7 @@ Artisan::call('mail:send 1 --queue=default');
 #### Passing Array Values
 
 <!-- If your command defines an option that accepts an array, you may pass an array of values to that option: -->
-만약 어떤 옵션이 배열을 받을 수 있으면, 해당 옵션에 배열로 값을 전달하면 됩니다.
+명령어가 배열을 받는 옵션을 정의한다면, 해당 옵션에 값 배열을 전달할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Artisan;
@@ -926,7 +926,7 @@ $exitCode = Artisan::call('migrate:refresh', [
 #### Queueing Artisan Commands
 
 <!-- Using the `queue` method on the `Artisan` facade, you may even queue Artisan commands so they are processed in the background by your [queue workers](/docs/10.x/queues). Before using this method, make sure you have configured your queue and are running a queue listener: -->
-`Artisan` 파사드의 `queue` 메서드를 사용하면, 아티즌 명령어를 큐에 등록해서 백그라운드의 [queue workers](/docs/10.x/queues)에서 실행할 수도 있습니다. 사용하려면 먼저 큐 설정 후 queue 리스너를 실행하고 있어야 합니다.
+`Artisan` facade의 `queue` 메서드를 사용하면 Artisan 명령어를 큐에 넣어 [queue workers](/docs/10.x/queues)가 백그라운드에서 처리하도록 할 수도 있습니다. 이 메서드를 사용하기 전에 큐를 설정하고 큐 리스너를 실행 중인지 확인하세요.
 
 ```
 use Illuminate\Support\Facades\Artisan;
@@ -954,7 +954,7 @@ Artisan::queue('mail:send', [
 ### Calling Commands From Other Commands
 
 <!-- Sometimes you may wish to call other commands from an existing Artisan command. You may do so using the `call` method. This `call` method accepts the command name and an array of command arguments / options: -->
-기존 아티즌 명령어에서 다른 명령어를 불러 실행하고 싶을 때가 있습니다. 이럴 때는 `call` 메서드를 활용하면 됩니다. 이 `call` 메서드는 명령어 이름과 인수/옵션 배열을 인수로 받습니다.
+기존 Artisan 명령어 안에서 다른 명령어를 호출하고 싶을 때가 있습니다. 이 작업은 `call` 메서드를 사용하여 수행할 수 있습니다. 이 `call` 메서드는 명령어 이름과 명령어 인수 / 옵션 배열을 받습니다.
 
 ```
 /**
@@ -984,7 +984,7 @@ $this->callSilently('mail:send', [
 ## Signal Handling
 
 <!-- As you may know, operating systems allow signals to be sent to running processes. For example, the `SIGTERM` signal is how operating systems ask a program to terminate. If you wish to listen for signals in your Artisan console commands and execute code when they occur, you may use the `trap` method: -->
-운영체제에서는 실행 중인 프로세스에 시그널을 보낼 수 있습니다. 예를 들어, `SIGTERM` 시그널은 운영체제가 프로그램에 "종료하라"는 신호를 보내는 방식입니다. 아티즌 콘솔 명령어에서 이런 시그널을 감지해 특정 코드가 실행되도록 하려면, `trap` 메서드를 사용하면 됩니다.
+아시다시피 운영 체제는 실행 중인 프로세스에 시그널을 보낼 수 있습니다. 예를 들어 `SIGTERM` 시그널은 운영 체제가 프로그램에 종료를 요청하는 방식입니다. Artisan 콘솔 명령어에서 시그널을 감지하고 시그널이 발생했을 때 코드를 실행하고 싶다면 `trap` 메서드를 사용할 수 있습니다.
 
 ```
 /**
@@ -1001,7 +1001,7 @@ public function handle(): void
 ```
 
 <!-- To listen for multiple signals at once, you may provide an array of signals to the `trap` method: -->
-한 번에 여러 시그널을 감지하고 싶다면, `trap` 메서드에 시그널 배열을 넘기세요.
+여러 시그널을 한 번에 감지하려면 `trap` 메서드에 시그널 배열을 전달하면 됩니다.
 
 ```
 $this->trap([SIGTERM, SIGQUIT], function (int $signal) {
@@ -1016,18 +1016,18 @@ $this->trap([SIGTERM, SIGQUIT], function (int $signal) {
 ## Stub Customization
 
 <!-- The Artisan console's `make` commands are used to create a variety of classes, such as controllers, jobs, migrations, and tests. These classes are generated using "stub" files that are populated with values based on your input. However, you may want to make small changes to files generated by Artisan. To accomplish this, you may use the `stub:publish` command to publish the most common stubs to your application so that you can customize them: -->
-아티즌 콘솔의 `make` 계열 명령어들은 컨트롤러, 작업, 마이그레이션, 테스트 등 다양한 클래스를 만들어줍니다. 이 때 생성되는 클래스 파일은 "스텁(stub)" 파일을 기반으로 하며, 입력값에 따라 알맞은 값으로 채워져서 생성됩니다. 그러나 때로는 stub 파일을 수정하고 싶을 때가 있습니다. 그럴 땐 `stub:publish` 명령어로 대표적인 스텁 파일들을 애플리케이션에 공개(publish)할 수 있습니다.
+Artisan 콘솔의 `make` 명령어는 컨트롤러, job, migration, 테스트 등 다양한 클래스를 생성하는 데 사용됩니다. 이러한 클래스는 입력값을 기반으로 채워지는 "stub" 파일을 사용해 생성됩니다. 하지만 Artisan이 생성하는 파일을 조금 수정하고 싶을 수 있습니다. 이를 위해 `stub:publish` 명령어를 사용하여 가장 자주 사용되는 stub을 애플리케이션에 게시하고 직접 커스터마이징할 수 있습니다.
 
 ```shell
 php artisan stub:publish
 ```
 
 <!-- The published stubs will be located within a `stubs` directory in the root of your application. Any changes you make to these stubs will be reflected when you generate their corresponding classes using Artisan's `make` commands. -->
-공개된 스텁 파일들은 애플리케이션 루트의 `stubs` 디렉터리에 저장됩니다. 그리고 이 파일을 수정하면, 이후 아티즌의 `make` 명령어로 생성하는 클래스에 해당 내용이 반영됩니다.
+게시된 stub은 애플리케이션 루트의 `stubs` 디렉터리에 위치합니다. 이 stub에 변경한 내용은 Artisan의 `make` 명령어를 사용하여 해당 클래스를 생성할 때 반영됩니다.
 
 <a name="events"></a>
 <!-- ## Events -->
 ## Events
 
 <!-- Artisan dispatches three events when running commands: `Illuminate\Console\Events\ArtisanStarting`, `Illuminate\Console\Events\CommandStarting`, and `Illuminate\Console\Events\CommandFinished`. The `ArtisanStarting` event is dispatched immediately when Artisan starts running. Next, the `CommandStarting` event is dispatched immediately before a command runs. Finally, the `CommandFinished` event is dispatched once a command finishes executing. -->
-아티즌 명령어가 실행될 때는 세 가지 이벤트가 발생합니다: `Illuminate\Console\Events\ArtisanStarting`, `Illuminate\Console\Events\CommandStarting`, `Illuminate\Console\Events\CommandFinished`입니다. `ArtisanStarting` 이벤트는 아티즌이 실제로 실행을 시작할 때 즉시 발생하고, `CommandStarting` 이벤트는 각 명령어가 실행되기 직전에, 마지막으로 `CommandFinished` 이벤트는 명령어 실행이 종료된 직후 발생합니다.
+Artisan은 명령어를 실행할 때 세 가지 이벤트를 디스패치합니다. `Illuminate\Console\Events\ArtisanStarting`, `Illuminate\Console\Events\CommandStarting`, `Illuminate\Console\Events\CommandFinished`입니다. `ArtisanStarting` 이벤트는 Artisan이 실행되기 시작하는 즉시 디스패치됩니다. 다음으로 `CommandStarting` 이벤트는 명령어가 실행되기 직전에 디스패치됩니다. 마지막으로 `CommandFinished` 이벤트는 명령어 실행이 완료되면 디스패치됩니다.

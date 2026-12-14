@@ -1457,7 +1457,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `afterToday` and `todayOrAfter` methods may be used to fluently express the date and must be after today, or today or after, respectively: -->
-`afterToday`와 `todayOrAfter` 메서드를 사용하면 날짜가 각각 오늘보다 뒤여야 하거나, 오늘 또는 그 이후여야 한다는 조건을 fluent하게 표현할 수 있습니다.
+`afterToday`와 `todayOrAfter` 메서드를 사용하면 날짜가 각각 오늘보다 뒤여야 하거나 오늘 또는 그 이후여야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
 
 ```php
 'start_date' => [
@@ -1636,7 +1636,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `beforeToday` and `todayOrBefore` methods may be used to fluently express the date and must be before today, or today or before, respectively: -->
-`beforeToday`와 `todayOrBefore` 메서드를 사용하면 날짜가 각각 오늘 이전이어야 하거나, 오늘 또는 그 이전이어야 한다는 조건을 fluent하게 표현할 수 있습니다.
+`beforeToday`와 `todayOrBefore` 메서드를 사용하면 날짜가 각각 오늘보다 앞서야 하거나 오늘 또는 그 이전이어야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
 
 ```php
 'start_date' => [
@@ -1669,7 +1669,7 @@ use Illuminate\Validation\Rule;
 #### between:_min_,_max_
 
 <!-- The field under validation must have a size between the given _min_ and _max_ (inclusive). Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 주어진 _min_과 _max_ 사이의 크기여야 합니다. 이때 _min_과 _max_ 값도 포함됩니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 같은 방식으로 평가됩니다.
+검증 대상 필드의 크기는 *min*과 _max_ 사이여야 하며 양쪽 경계값을 포함합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-boolean"></a>
 <!-- #### boolean -->
@@ -1846,21 +1846,21 @@ use Illuminate\Validation\Rule;
 #### different:_field_
 
 <!-- The field under validation must have a different value than _field_. -->
-유효성 검증 중인 필드는 _field_와 다른 값을 가져야 합니다.
+검증 대상 필드의 값은 _field_ 필드의 값과 달라야 합니다.
 
 <a name="rule-digits"></a>
 <!-- #### digits:_value_ -->
 #### digits:_value_
 
 <!-- The integer under validation must have an exact length of _value_. -->
-유효성 검증 중인 정수는 정확히 _value_ 길이를 가져야 합니다.
+검증 대상 정수는 정확히 _value_ 자리여야 합니다.
 
 <a name="rule-digits-between"></a>
 <!-- #### digits_between:_min_,_max_ -->
 #### digits_between:_min_,_max_
 
 <!-- The integer under validation must have a length between the given _min_ and _max_. -->
-유효성 검증 중인 정수는 주어진 _min_과 _max_ 사이의 길이를 가져야 합니다.
+검증 대상 정수의 자릿수는 _min_ 이상 _max_ 이하여야 합니다.
 
 <a name="rule-dimensions"></a>
 <!-- #### dimensions -->
@@ -1874,7 +1874,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- Available constraints are: _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, _ratio_, _min\_ratio_, _max\_ratio_. -->
-사용 가능한 제약 조건은 _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, _ratio_, _min\_ratio_, _max\_ratio_입니다.
+사용 가능한 제약 조건은 _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, _ratio_, _min\_ratio_, *max\_ratio*입니다.
 
 <!-- A _ratio_ constraint should be represented as width divided by height. This can be specified either by a fraction like `3/2` or a float like `1.5`: -->
 _ratio_ 제약 조건은 너비를 높이로 나눈 값으로 표현해야 합니다. 이는 `3/2`와 같은 분수나 `1.5`와 같은 float로 지정할 수 있습니다.
@@ -1884,7 +1884,7 @@ _ratio_ 제약 조건은 너비를 높이로 나눈 값으로 표현해야 합�
 ```
 
 <!-- The _min\_ratio_ and _max\_ratio_ constraints may be used to define a range of acceptable aspect ratios: -->
-_min\_ratio_와 _max\_ratio_ 제약 조건을 사용하여 허용 가능한 종횡비 범위를 정의할 수 있습니다.
+*min\_ratio*와 _max\_ratio_ 제약 조건을 사용하여 허용 가능한 종횡비 범위를 정의할 수 있습니다.
 
 ```php
 'avatar' => ['dimensions:min_ratio=1/2,max_ratio=3/2']
@@ -2106,7 +2106,7 @@ Rule::enum(ServerStatus::class)
 #### exclude_if:_anotherfield_,_value_
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods if the _anotherfield_ field is equal to _value_. -->
-유효성 검증 중인 필드는 _anotherfield_ 필드가 _value_와 같을 경우 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다.
+_anotherfield_ 필드의 값이 *value*와 같으면 검증 대상 필드는 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다.
 
 <!-- If complex conditional exclusion logic is required, you may utilize the `Rule::excludeIf` method. This method accepts a boolean or a closure. When given a closure, the closure should return `true` or `false` to indicate if the field under validation should be excluded: -->
 복잡한 조건부 제외 로직이 필요한 경우 `Rule::excludeIf` 메서드를 사용할 수 있습니다. 이 메서드는 boolean 또는 closure를 받습니다. closure가 주어지면, 해당 closure는 유효성 검증 중인 필드를 제외해야 하는지 나타내기 위해 `true` 또는 `false`를 반환해야 합니다.
@@ -2129,7 +2129,7 @@ Validator::make($request->all(), [
 #### exclude_unless:_anotherfield_,_value_
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods unless _anotherfield_'s field is equal to _value_. If _value_ is `null` (`exclude_unless:name,null`), the field under validation will be excluded unless the comparison field is `null` or the comparison field is missing from the request data. -->
-유효성 검증 중인 필드는 _anotherfield_ 필드가 _value_와 같지 않으면 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다. _value_가 `null`(`exclude_unless:name,null`)이면, 비교 대상 필드가 `null`이거나 요청 데이터에 비교 대상 필드가 없는 경우를 제외하고 유효성 검증 중인 필드는 제외됩니다.
+_anotherfield_ 필드의 값이 *value*와 같지 않으면 검증 대상 필드는 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다. *value*가 `null`인 경우(`exclude_unless:name,null`), 비교 대상 필드가 `null`이거나 요청 데이터에 없으면 검증 대상 필드는 제외되지 않습니다.
 
 <!-- If complex conditional exclusion logic is required, you may utilize the `Rule::excludeUnless` method. This method accepts a boolean or a closure. When given a closure, the closure should return `true` or `false` to indicate if the field under validation should not be excluded: -->
 복잡한 조건부 제외 로직이 필요한 경우 `Rule::excludeUnless` 메서드를 사용할 수 있습니다. 이 메서드는 boolean 또는 closure를 받습니다. closure가 주어지면, 해당 closure는 유효성 검증 중인 필드를 제외하지 않아야 하는지 나타내기 위해 `true` 또는 `false`를 반환해야 합니다.
@@ -2272,14 +2272,14 @@ Validator::make($data, [
 #### gt:_field_
 
 <!-- The field under validation must be greater than the given _field_ or _value_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 주어진 _field_ 또는 _value_보다 커야 합니다. 두 필드는 같은 타입이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값 또는 *value*보다 커야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-gte"></a>
 <!-- #### gte:_field_ -->
 #### gte:_field_
 
 <!-- The field under validation must be greater than or equal to the given _field_ or _value_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 주어진 _field_ 또는 _value_보다 크거나 같아야 합니다. 두 필드는 같은 타입이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값 또는 *value*보다 크거나 같아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-hex-color"></a>
 <!-- #### hex_color -->
@@ -2342,7 +2342,7 @@ Validator::make($input, [
 #### in_array:_anotherfield_.*
 
 <!-- The field under validation must exist in _anotherfield_'s values. -->
-유효성 검증 중인 필드는 _anotherfield_의 값 안에 존재해야 합니다.
+검증 대상 필드는 _anotherfield_ 필드의 값 목록 중 하나여야 합니다.
 
 <a name="rule-in-array-keys"></a>
 <!-- #### in_array_keys:_value_.* -->
@@ -2414,14 +2414,14 @@ Validator::make($input, [
 #### lt:_field_
 
 <!-- The field under validation must be less than the given _field_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 주어진 _field_보다 작아야 합니다. 두 필드는 같은 타입이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값보다 작아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-lte"></a>
 <!-- #### lte:_field_ -->
 #### lte:_field_
 
 <!-- The field under validation must be less than or equal to the given _field_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 주어진 _field_보다 작거나 같아야 합니다. 두 필드는 같은 타입이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값보다 작거나 같아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-lowercase"></a>
 <!-- #### lowercase -->
@@ -2449,14 +2449,14 @@ Validator::make($input, [
 #### max:_value_
 
 <!-- The field under validation must be less than or equal to a maximum _value_. Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-유효성 검증 중인 필드는 최대 _value_보다 작거나 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 같은 방식으로 평가됩니다.
+검증 대상 필드는 _value_ 이하여야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-max-digits"></a>
 <!-- #### max_digits:_value_ -->
 #### max_digits:_value_
 
 <!-- The integer under validation must have a maximum length of _value_. -->
-유효성 검증 중인 정수는 최대 길이가 _value_여야 합니다.
+검증 대상 정수의 자릿수는 _value_ 이하여야 합니다.
 
 <a name="rule-mimetypes"></a>
 <!-- #### mimetypes:_text/plain_,... -->
@@ -2505,21 +2505,21 @@ Validator::make($input, [
 #### min:_value_
 
 <!-- The field under validation must have a minimum _value_. Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-유효성 검증 대상 필드는 최소 _value_ 값을 가져야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 같은 방식으로 평가됩니다.
+검증 대상 필드는 _value_ 이상이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-min-digits"></a>
 <!-- #### min_digits:_value_ -->
 #### min_digits:_value_
 
 <!-- The integer under validation must have a minimum length of _value_. -->
-유효성 검증 대상 정수는 최소 길이가 _value_여야 합니다.
+검증 대상 정수의 자릿수는 _value_ 이상이어야 합니다.
 
 <a name="rule-multiple-of"></a>
 <!-- #### multiple_of:_value_ -->
 #### multiple_of:_value_
 
 <!-- The field under validation must be a multiple of _value_. -->
-유효성 검증 대상 필드는 _value_의 배수여야 합니다.
+검증 대상 필드는 *value*의 배수여야 합니다.
 
 <a name="rule-missing"></a>
 <!-- #### missing -->
@@ -2533,7 +2533,7 @@ Validator::make($input, [
 #### missing_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must not be present if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같으면 유효성 검증 대상 필드는 존재하지 않아야 합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재해서는 안 됩니다.
 
 <a name="rule-missing-unless"></a>
 <!-- #### missing_unless:_anotherfield_,_value_ -->
@@ -2617,7 +2617,7 @@ Validator::make($data, [
 #### present_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같으면 유효성 검증 대상 필드는 존재해야 합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재해야 합니다.
 
 <a name="rule-present-unless"></a>
 <!-- #### present_unless:_anotherfield_,_value_ -->
@@ -2662,7 +2662,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 같지 않으면
 #### prohibited_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be missing or empty if the _anotherfield_ field is equal to any _value_. A field is "empty" if it meets one of the following criteria: -->
-_anotherfield_ 필드가 임의의 _value_와 같으면 유효성 검증 대상 필드는 없거나 비어 있어야 합니다. 필드는 다음 조건 중 하나를 만족하면 "비어 있음"으로 간주됩니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <div class="content-list" markdown="1">
 
@@ -2708,7 +2708,7 @@ _anotherfield_ 필드가 `"no"`, `"off"`, `0`, `"0"`, `false`, 또는 `"false"`�
 #### prohibited_unless:_anotherfield_,_value_,...
 
 <!-- The field under validation must be missing or empty unless the _anotherfield_ field is equal to any _value_. A field is "empty" if it meets one of the following criteria: -->
-_anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 같지 않으면 유효성 검증 대상 필드는 없거나 비어 있어야 합니다. 필드는 다음 조건 중 하나를 만족하면 "비어 있음"으로 간주됩니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 어느 것과도 같지 않으면 검증 대상 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <div class="content-list" markdown="1">
 
@@ -2741,7 +2741,7 @@ Validator::make($request->all(), [
 #### prohibits:_anotherfield_,...
 
 <!-- If the field under validation is not missing or empty, all fields in _anotherfield_ must be missing or empty. A field is "empty" if it meets one of the following criteria: -->
-유효성 검증 대상 필드가 존재하고 비어 있지 않다면, _anotherfield_의 모든 필드는 없거나 비어 있어야 합니다. 필드는 다음 조건 중 하나를 만족하면 "비어 있음"으로 간주됩니다.
+검증 대상 필드가 존재하고 비어 있지 않으면 *anotherfield*에 지정된 모든 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <div class="content-list" markdown="1">
 
@@ -2785,7 +2785,7 @@ Validator::make($request->all(), [
 #### required_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present and not empty if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같으면 유효성 검증 대상 필드는 존재하고 비어 있지 않아야 합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재하고 비어 있지 않아야 합니다.
 
 <!-- If you would like to construct a more complex condition for the `required_if` rule, you may use the `Rule::requiredIf` method. This method accepts a boolean or a closure. When passed a closure, the closure should return `true` or `false` to indicate if the field under validation is required: -->
 `required_if` 규칙에 더 복잡한 조건을 구성하려면 `Rule::requiredIf` 메서드를 사용할 수 있습니다. 이 메서드는 불리언 또는 클로저를 받습니다. 클로저가 전달되면, 해당 클로저는 유효성 검증 대상 필드가 필수인지 나타내기 위해 `true` 또는 `false`를 반환해야 합니다.
@@ -2822,7 +2822,7 @@ _anotherfield_ 필드가 `"no"`, `"off"`, `0`, `"0"`, `false`, 또는 `"false"`�
 #### required_unless:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present and not empty unless the _anotherfield_ field is equal to any _value_. This also means _anotherfield_ must be present in the request data unless _value_ is `null`. If _value_ is `null` (`required_unless:name,null`), the field under validation will be required unless the comparison field is `null` or the comparison field is missing from the request data. -->
-_anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 같지 않으면 유효성 검증 대상 필드는 존재하고 비어 있지 않아야 합니다. 이는 _value_가 `null`이 아닌 한 _anotherfield_도 요청 데이터에 존재해야 한다는 뜻입니다. _value_가 `null`인 경우(`required_unless:name,null`), 비교 필드가 `null`이거나 요청 데이터에 없는 경우를 제외하면 유효성 검증 대상 필드는 필수입니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 어느 것과도 같지 않으면 검증 대상 필드는 존재하고 비어 있지 않아야 합니다. 또한 *value*가 `null`이 아닌 한 요청 데이터에 _anotherfield_ 필드가 있어야 합니다. *value*가 `null`인 경우(`required_unless:name,null`), 비교 대상 필드가 `null`이거나 요청 데이터에 없을 때만 검증 대상 필드가 필수가 아닙니다.
 
 <!-- If you would like to construct a more complex condition for the `required_unless` rule, you may use the `Rule::requiredUnless` method. This method accepts a boolean or a closure. When passed a closure, the closure should return `true` or `false` to indicate if the field under validation is not required: -->
 `required_unless` 규칙에 더 복잡한 조건을 구성하려면 `Rule::requiredUnless` 메서드를 사용할 수 있습니다. 이 메서드는 불리언 또는 클로저를 받습니다. 클로저가 전달되면, 해당 클로저는 유효성 검증 대상 필드가 필수가 아닌지 나타내기 위해 `true` 또는 `false`를 반환해야 합니다.
@@ -2880,14 +2880,14 @@ Validator::make($request->all(), [
 #### same:_field_
 
 <!-- The given _field_ must match the field under validation. -->
-주어진 _field_는 유효성 검증 대상 필드와 일치해야 합니다.
+_field_ 필드의 값은 검증 대상 필드의 값과 일치해야 합니다.
 
 <a name="rule-size"></a>
 <!-- #### size:_value_ -->
 #### size:_value_
 
 <!-- The field under validation must have a size matching the given _value_. For string data, _value_ corresponds to the number of characters. For numeric data, _value_ corresponds to a given integer value (the attribute must also have the `numeric` or `integer` rule). For an array, _size_ corresponds to the `count` of the array. For files, _size_ corresponds to the file size in kilobytes. Let's look at some examples: -->
-유효성 검증 대상 필드는 주어진 _value_와 일치하는 크기를 가져야 합니다. 문자열 데이터의 경우 _value_는 문자 수에 해당합니다. 숫자 데이터의 경우 _value_는 주어진 정수 값에 해당합니다. 이때 속성에는 `numeric` 또는 `integer` 규칙도 있어야 합니다. 배열의 경우 _size_는 배열의 `count`에 해당합니다. 파일의 경우 _size_는 파일 크기(킬로바이트)에 해당합니다. 몇 가지 예를 살펴보겠습니다.
+유효성 검증 대상 필드는 주어진 *value*와 일치하는 크기를 가져야 합니다. 문자열 데이터의 경우 *value*는 문자 수에 해당합니다. 숫자 데이터의 경우 *value*는 주어진 정수 값에 해당합니다. 이때 속성에는 `numeric` 또는 `integer` 규칙도 있어야 합니다. 배열의 경우 *size*는 배열의 `count`에 해당합니다. 파일의 경우 *size*는 파일 크기(킬로바이트)에 해당합니다. 몇 가지 예를 살펴보겠습니다.
 
 ```php
 // Validate that a string is exactly 12 characters long...
@@ -3277,7 +3277,7 @@ Validator::make($input, [
 ### Validating Nested Array Input
 
 <!-- Validating nested array-based form input fields doesn't have to be a pain. You may use "dot notation" to validate attributes within an array. For example, if the incoming HTTP request contains a `photos[profile]` field, you may validate it like so: -->
-중첩 배열 기반 폼 입력 필드를 검증하는 작업은 어렵지 않습니다. 배열 안의 속성을 검증하려면 "점 표기법"을 사용할 수 있습니다. 예를 들어 들어오는 HTTP 요청에 `photos[profile]` 필드가 포함되어 있다면 다음과 같이 검증할 수 있습니다.
+중첩된 배열 기반 양식 입력 필드의 유효성을 검사하는 것이 어려울 필요는 없습니다. 배열 내의 속성을 확인하기 위해 "점 표기법"을 사용할 수 있습니다. 예를 들어 들어오는 HTTP 요청에 `photos[profile]` 필드가 포함되어 있으면 다음과 같이 유효성을 검사할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3361,7 +3361,7 @@ Validator::validate($input, [
 ```
 
 <!-- Given the example above, validation will fail and the user will be presented with the following error of _"Please describe photo #2."_ -->
-위 예제가 주어지면 유효성 검증은 실패하며, 사용자에게 _"Please describe photo #2."_ 오류가 표시됩니다.
+위의 예에서 유효성 검사는 실패하고 사용자에게 _"Please describe photo #2."_ 라는 오류가 표시됩니다.
 
 <!-- If necessary, you may reference more deeply nested indexes and positions via `second-index`, `second-position`, `third-index`, `third-position`, etc. -->
 필요하다면 `second-index`, `second-position`, `third-index`, `third-position` 등을 통해 더 깊게 중첩된 인덱스와 위치를 참조할 수 있습니다.
@@ -3849,4 +3849,4 @@ php artisan make:rule Uppercase --implicit
 ```
 
 > [!WARNING]
-> "암묵적" 규칙은 속성이 필수임을 _암시_할 뿐입니다. 누락되었거나 비어 있는 속성을 실제로 유효하지 않은 것으로 처리할지는 직접 결정해야 합니다.
+> "암묵적" 규칙은 속성이 필수임을 *암시*할 뿐입니다. 누락되었거나 비어 있는 속성을 실제로 유효하지 않은 것으로 처리할지는 직접 결정해야 합니다.

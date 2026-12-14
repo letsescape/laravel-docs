@@ -14,10 +14,10 @@
 ## Introduction
 
 <!-- The Laravel `Hash` [facade](/docs/11.x/facades) provides secure Bcrypt and Argon2 hashing for storing user passwords. If you are using one of the [Laravel application starter kits](/docs/11.x/starter-kits), Bcrypt will be used for registration and authentication by default. -->
-Laravel의 `Hash` [facade](/docs/11.x/facades)는 사용자 비밀번호를 저장하기 위해 안전한 Bcrypt 및 Argon2 해싱 기능을 제공합니다. [Laravel application starter kits](/docs/11.x/starter-kits) 중 하나를 사용한다면, 회원가입 및 인증에서는 기본적으로 Bcrypt가 사용됩니다.
+Laravel `Hash` [facade](/docs/11.x/facades)는 사용자 비밀번호 저장을 위한 안전한 Bcrypt와 Argon2 해싱을 제공합니다. [Laravel application starter kits](/docs/11.x/starter-kits)를 사용하는 경우, 기본적으로 가입 및 인증 시 Bcrypt가 사용됩니다.
 
 <!-- Bcrypt is a great choice for hashing passwords because its "work factor" is adjustable, which means that the time it takes to generate a hash can be increased as hardware power increases. When hashing passwords, slow is good. The longer an algorithm takes to hash a password, the longer it takes malicious users to generate "rainbow tables" of all possible string hash values that may be used in brute force attacks against applications. -->
-Bcrypt는 "work factor"(작업 강도)를 조정할 수 있기 때문에 비밀번호 해싱에 적합한 선택입니다. 이는 하드웨어 성능이 높아질수록 해시 생성에 소요되는 시간을 늘릴 수 있음을 의미합니다. 비밀번호를 해싱할 때는 느릴수록 좋습니다. 해시를 생성하는 데 시간이 오래 걸릴수록, 공격자가 모든 가능한 문자열 해시 값을 미리 계산해 두는 이른바 '레인보우 테이블'을 만드는 데 드는 시간도 함께 늘어나기 때문에, 애플리케이션에 대한 무차별 대입 공격을 방지하는 데 더 효과적입니다.
+Bcrypt는 "작업 계수(work factor)"를 조정할 수 있기 때문에 비밀번호 해싱에 매우 적합합니다. 작업 계수를 조정하면 하드웨어 성능이 향상됨에 따라 해시 생성에 걸리는 시간을 늘릴 수 있습니다. 비밀번호 해싱에서는 느린 것이 오히려 좋습니다. 알고리즘이 비밀번호 해싱에 오래 걸릴수록 악의적인 사용자가 모든 가능한 문자열 해시 값을 포함하는 "레인보우 테이블(rainbow table)"을 생성하는 데 걸리는 시간도 길어지기 때문이며, 이는 무차별 대입 공격 방어에 유리합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -27,7 +27,7 @@ Bcrypt는 "work factor"(작업 강도)를 조정할 수 있기 때문에 비밀�
 기본적으로 Laravel은 데이터를 해싱할 때 `bcrypt` 해싱 드라이버를 사용합니다. 그러나 [`argon`](https://en.wikipedia.org/wiki/Argon2) 및 [`argon2id`](https://en.wikipedia.org/wiki/Argon2) 등 다른 해싱 드라이버도 지원합니다.
 
 <!-- You may specify your application's hashing driver using the `HASH_DRIVER` environment variable. But, if you want to customize all of Laravel's hashing driver options, you should publish the complete `hashing` configuration file using the `config:publish` Artisan command: -->
-애플리케이션의 해싱 드라이버는 `HASH_DRIVER` 환경 변수로 지정할 수 있습니다. 그러나 Laravel의 해싱 드라이버 옵션 전체를 직접 커스터마이즈하려면, 아래의 `config:publish` Artisan 명령어를 사용해서 전체 `hashing` 설정 파일을 게시해야 합니다.
+애플리케이션의 해싱 드라이버는 `HASH_DRIVER` 환경 변수로 지정할 수 있습니다. 하지만 Laravel의 해싱 드라이버 설정을 모두 사용자 지정하려면, `config:publish` Artisan 명령어를 사용해 전체 `hashing` 설정 파일을 퍼블리시하는 것이 좋습니다:
 
 ```bash
 php artisan config:publish hashing
@@ -42,7 +42,7 @@ php artisan config:publish hashing
 ### Hashing Passwords
 
 <!-- You may hash a password by calling the `make` method on the `Hash` facade: -->
-`Hash` 파사드의 `make` 메서드를 호출하여 비밀번호를 해싱할 수 있습니다.
+`Hash` 파사드의 `make` 메서드를 호출하여 비밀번호를 해싱할 수 있습니다:
 
 ```
 <?php
@@ -76,7 +76,7 @@ class PasswordController extends Controller
 #### Adjusting The Bcrypt Work Factor
 
 <!-- If you are using the Bcrypt algorithm, the `make` method allows you to manage the work factor of the algorithm using the `rounds` option; however, the default work factor managed by Laravel is acceptable for most applications: -->
-Bcrypt 알고리즘을 사용할 때는, `make` 메서드에 `rounds` 옵션을 지정하여 알고리즘의 작업 강도를 조절할 수 있습니다. 하지만 Laravel이 관리하는 기본 작업 강도 설정(디폴트 값)도 대부분의 애플리케이션에 충분합니다.
+Bcrypt 알고리즘을 사용하는 경우, `make` 메서드에서 `rounds` 옵션을 통해 작업 계수를 조정할 수 있습니다. 하지만 Laravel에서 기본으로 관리하는 작업 계수는 대부분의 애플리케이션에 적합합니다:
 
 ```
 $hashed = Hash::make('password', [
@@ -89,7 +89,7 @@ $hashed = Hash::make('password', [
 #### Adjusting The Argon2 Work Factor
 
 <!-- If you are using the Argon2 algorithm, the `make` method allows you to manage the work factor of the algorithm using the `memory`, `time`, and `threads` options; however, the default values managed by Laravel are acceptable for most applications: -->
-Argon2 알고리즘을 사용할 때는, `make` 메서드에 `memory`, `time`, `threads` 옵션을 지정하여 작업 강도를 조정할 수 있습니다. 하지만 Laravel이 제공하는 기본 값도 대다수의 애플리케이션에 적합합니다.
+Argon2 알고리즘을 사용하는 경우, `make` 메서드에서 `memory`, `time`, `threads` 옵션으로 작업 계수를 조정할 수 있습니다. 그러나 Laravel에서 기본으로 관리하는 값도 대부분의 상황에 적합합니다:
 
 ```
 $hashed = Hash::make('password', [
@@ -107,7 +107,7 @@ $hashed = Hash::make('password', [
 ### Verifying That a Password Matches a Hash
 
 <!-- The `check` method provided by the `Hash` facade allows you to verify that a given plain-text string corresponds to a given hash: -->
-`Hash` 파사드가 제공하는 `check` 메서드를 사용해, 주어진 평문 문자열이 해시와 일치하는지 확인할 수 있습니다.
+`Hash` 파사드의 `check` 메서드를 사용하면, 특정 평문 문자열이 주어진 해시와 일치하는지 검증할 수 있습니다:
 
 ```
 if (Hash::check('plain-text', $hashedPassword)) {
@@ -133,7 +133,7 @@ if (Hash::needsRehash($hashed)) {
 ## Hash Algorithm Verification
 
 <!-- To prevent hash algorithm manipulation, Laravel's `Hash::check` method will first verify the given hash was generated using the application's selected hashing algorithm. If the algorithms are different, a `RuntimeException` exception will be thrown. -->
-해시 알고리즘이 조작되는 것을 방지하기 위해, Laravel의 `Hash::check` 메서드는 전달된 해시가 애플리케이션에서 선택한 해싱 알고리즘으로 생성되었는지 먼저 확인합니다. 만약 알고리즘이 다를 경우, `RuntimeException` 예외가 발생합니다.
+해시 알고리즘 변조를 방지하기 위해, Laravel의 `Hash::check` 메서드는 입력된 해시가 애플리케이션에서 선택한 해싱 알고리즘으로 생성되었는지 우선 확인합니다. 알고리즘이 다르면 `RuntimeException` 예외가 발생합니다.
 
 <!-- This is the expected behavior for most applications, where the hashing algorithm is not expected to change and different algorithms can be an indication of a malicious attack. However, if you need to support multiple hashing algorithms within your application, such as when migrating from one algorithm to another, you can disable hash algorithm verification by setting the `HASH_VERIFY` environment variable to `false`: -->
 이런 방식은 해싱 알고리즘이 변경되지 않는 대부분의 애플리케이션에서는 당연한 동작이며, 서로 다른 알고리즘의 혼용은 악의적인 공격의 신호가 될 수 있습니다. 그러나 한 알고리즘에서 다른 알고리즘으로 마이그레이션하는 등, 여러 해싱 알고리즘을 동시에 지원해야 하는 경우도 있을 수 있습니다. 이럴 때는 `HASH_VERIFY` 환경 변수를 `false`로 설정하여 해시 알고리즘 검증을 비활성화할 수 있습니다.

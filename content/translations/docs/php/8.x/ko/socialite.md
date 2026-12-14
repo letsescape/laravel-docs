@@ -27,7 +27,7 @@
 ## Installation
 
 <!-- To get started with Socialite, use the Composer package manager to add the package to your project's dependencies: -->
-Socialite를 사용하려면 Composer 패키지 매니저로 프로젝트에 패키지를 추가하세요.
+Socialite를 시작하려면 Composer 패키지 관리자를 사용하여 해당 패키지를 프로젝트의 의존성에 추가합니다.
 
 ```
 composer require laravel/socialite
@@ -38,7 +38,7 @@ composer require laravel/socialite
 ## Upgrading Socialite
 
 <!-- When upgrading to a new major version of Socialite, it's important that you carefully review [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md). -->
-Socialite의 새로운 메이저 버전으로 업그레이드할 때는 반드시 [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md)를 꼼꼼히 확인해야 합니다.
+Socialite의 새로운 주요 버전으로 업그레이드할 때에는 [the upgrade guide](https://github.com/laravel/socialite/blob/master/UPGRADE.md)를 반드시 꼼꼼히 검토해야 합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -143,7 +143,7 @@ return Socialite::driver('github')
 ```
 
 <!-- You can overwrite all existing scopes on the authentication request using the `setScopes` method: -->
-`setScopes` 메서드를 사용하면 인증 요청의 모든 기존 스코프를 덮어쓸 수 있습니다.
+인증 요청에서 기존의 모든 범위를 새 범위로 덮어쓰려면 `setScopes` 메서드를 사용할 수 있습니다.
 
 ```
 return Socialite::driver('github')

@@ -33,10 +33,10 @@
 ## Introduction
 
 <!-- The default Laravel application structure is intended to provide a great starting point for both large and small applications. But you are free to organize your application however you like. Laravel imposes almost no restrictions on where any given class is located - as long as Composer can autoload the class. -->
-Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝트에서 모두 훌륭한 출발점을 제공하기 위해 설계되었습니다. 하지만 여러분은 원한다면 애플리케이션을 자유롭게 원하는 방식으로 구성할 수 있습니다. Laravel은 Composer가 클래스를 자동 로드할 수 있기만 하면, 어떤 클래스를 어디에 위치시켜야 하는지에 거의 제한을 두지 않습니다.
+기본 Laravel 애플리케이션 구조는 대규모 및 소규모 애플리케이션 모두에 훌륭한 출발점을 제공합니다. 그러나 애플리케이션을 원하는 대로 자유롭게 구성할 수 있습니다. Laravel은 Composer로 클래스가 자동 로드되는 한, 특정 클래스가 어디에 위치해야 하는지에 대해 거의 제약을 두지 않습니다.
 
 > [!NOTE]
-> Laravel이 처음이신가요? [Laravel Bootcamp](https://bootcamp.laravel.com)를 참고해 보세요. 실습을 통해 Laravel 애플리케이션을 처음부터 만드는 과정을 안내해 드립니다.
+> Laravel이 처음이신가요? [Laravel Bootcamp](https://bootcamp.laravel.com)를 참고하여 실제로 애플리케이션을 만들어 보며 프레임워크의 핵심을 배워보시기 바랍니다.
 
 <a name="the-root-directory"></a>
 <!-- ## The Root Directory -->
@@ -54,7 +54,7 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 #### The Bootstrap Directory
 
 <!-- The `bootstrap` directory contains the `app.php` file which bootstraps the framework. This directory also houses a `cache` directory which contains framework generated files for performance optimization such as the route and services cache files. You should not typically need to modify any files within this directory. -->
-`bootstrap` 디렉터리에는 프레임워크를 부트스트랩하는 `app.php` 파일이 위치합니다. 이 디렉터리에는 또한 성능 최적화를 위한 프레임워크 생성 파일(예: 라우트 캐시, 서비스 캐시 파일 등)을 담는 `cache` 디렉터리도 포함되어 있습니다. 일반적으로 이 디렉터리 안의 파일을 수정할 일은 거의 없습니다.
+`bootstrap` 디렉터리에는 프레임워크를 부트스트랩(초기화)하는 `app.php` 파일이 들어 있습니다. 또한, 이 디렉터리에는 프레임워크가 생성하는 다양한 캐시 파일(예: 라우트 및 서비스 관련 캐시 파일 등)을 저장하는 `cache` 디렉터리도 포함되어 있습니다. 성능 최적화를 위한 용도이기 때문에, 일반적으로 이 디렉터리 내 파일을 직접 수정할 필요는 없습니다.
 
 <a name="the-config-directory"></a>
 <!-- #### The Config Directory -->
@@ -92,7 +92,7 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 `routes` 디렉터리에는 애플리케이션의 모든 라우트 정의 파일이 위치합니다. Laravel에는 기본적으로 여러 개의 라우트 파일(`web.php`, `api.php`, `console.php`, `channels.php`)이 제공됩니다.
 
 <!-- The `web.php` file contains routes that the `RouteServiceProvider` places in the `web` middleware group, which provides session state, CSRF protection, and cookie encryption. If your application does not offer a stateless, RESTful API then all your routes will most likely be defined in the `web.php` file. -->
-`web.php` 파일에는 세션 상태, CSRF 보호, 쿠키 암호화 등 `RouteServiceProvider`가 `web` 미들웨어 그룹에 포함시키는 라우트가 정의되어 있습니다. 만약 애플리케이션이 상태 비저장(Stateless) RESTful API를 제공하지 않는다면, 모든 라우트는 대부분 `web.php`에 정의하게 됩니다.
+`web.php` 파일에는 `RouteServiceProvider`가 `web` 미들웨어 그룹에 포함시키는 라우트들이 정의되어 있습니다. 이 그룹은 세션 상태, CSRF 보호, 쿠키 암호화 기능을 제공합니다. 애플리케이션이 상태 비저장(stateless) RESTful API를 제공하지 않는다면, 모든 라우트가 `web.php` 파일에 정의될 가능성이 높습니다.
 
 <!-- The `api.php` file contains routes that the `RouteServiceProvider` places in the `api` middleware group. These routes are intended to be stateless, so requests entering the application through these routes are intended to be authenticated [via tokens](/docs/10.x/sanctum) and will not have access to session state. -->
 `api.php` 파일에는 `RouteServiceProvider`가 `api` 미들웨어 그룹에 포함하는 라우트가 정의되어 있습니다. 이 라우트들은 상태 비저장 API용으로 설계되었으므로, 이 경로로 들어오는 요청은 [via tokens](/docs/10.x/sanctum) 방식으로 인증되며 세션 상태에는 접근할 수 없습니다.
@@ -135,13 +135,13 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 ## The App Directory
 
 <!-- The majority of your application is housed in the `app` directory. By default, this directory is namespaced under `App` and is autoloaded by Composer using the [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/). -->
-애플리케이션의 대부분은 `app` 디렉터리에 위치합니다. 기본적으로 이 디렉터리는 `App` 네임스페이스로 설정되어 있으며, [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/)을 따르는 Composer의 자동 로딩 기능으로 관리됩니다.
+애플리케이션 대부분은 `app` 디렉토리에 위치합니다. 기본적으로 이 디렉토리는 `App` 네임스페이스가 적용되며, Composer에 의해 [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/)을 사용해 자동 로드됩니다.
 
 <!-- The `app` directory contains a variety of additional directories such as `Console`, `Http`, and `Providers`. Think of the `Console` and `Http` directories as providing an API into the core of your application. The HTTP protocol and CLI are both mechanisms to interact with your application, but do not actually contain application logic. In other words, they are two ways of issuing commands to your application. The `Console` directory contains all of your Artisan commands, while the `Http` directory contains your controllers, middleware, and requests. -->
-`app` 디렉터리에는 `Console`, `Http`, `Providers` 등 다양한 하위 디렉터리가 존재합니다. `Console`과 `Http` 디렉터리는 애플리케이션의 핵심과 상호작용하는 API를 제공하는 개념이라고 볼 수 있습니다. HTTP 프로토콜과 CLI 모두 애플리케이션과 상호작용하는 수단일 뿐이며, 실제 비즈니스 로직은 여기에는 없습니다. 즉, 이 두 곳은 애플리케이션에 명령을 전달하는 두 가지 방법이라고 생각하면 됩니다. `Console` 디렉터리에는 모든 아티즌 명령어가, `Http` 디렉터리에는 컨트롤러, 미들웨어, 폼 요청이 각각 위치합니다.
+`app` 디렉터리에는 `Console`, `Http`, `Providers` 등 다양한 하위 디렉터리가 포함되어 있습니다. 이 중 `Console`과 `Http` 디렉터리는 각각 애플리케이션의 핵심과 상호작용할 수 있도록 API를 제공하는 역할을 합니다. HTTP 프로토콜과 CLI는 모두 애플리케이션과 상호작용할 수 있는 방식일 뿐, 실제 비즈니스 로직을 포함하고 있지는 않습니다. 정리하자면, 이 두 개는 애플리케이션에 명령을 전달하는 서로 다른 방법일 뿐입니다. `Console` 디렉터리에는 모든 Artisan 명령어가, `Http` 디렉터리에는 컨트롤러, 미들웨어, 요청(Request) 관련 클래스가 들어 있습니다.
 
 <!-- A variety of other directories will be generated inside the `app` directory as you use the `make` Artisan commands to generate classes. So, for example, the `app/Jobs` directory will not exist until you execute the `make:job` Artisan command to generate a job class. -->
-`make` 아티즌 명령어를 통해 클래스를 생성하면, `app` 디렉터리에 다양한 하위 디렉터리가 자동으로 추가됩니다. 예를 들어, `make:job` 아티즌 명령어로 작업(잡) 클래스를 생성하면 `app/Jobs` 디렉터리가 새로 생성됩니다.
+또한, `make` Artisan 명령어로 클래스를 생성할 때마다 `app` 안에 다양한 하위 디렉터리가 추가로 만들어집니다. 예를 들면, `app/Jobs` 디렉터리는 실제로 `make:job` Artisan 명령어로 Job 클래스를 생성하기 전까지는 존재하지 않습니다.
 
 > [!NOTE]
 > `app` 디렉터리에 있는 많은 클래스들은 아티즌 명령어로 생성할 수 있습니다. 사용 가능한 명령어 목록은 터미널에서 `php artisan list make` 명령어로 확인할 수 있습니다.
@@ -158,14 +158,14 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 #### The Console Directory
 
 <!-- The `Console` directory contains all of the custom Artisan commands for your application. These commands may be generated using the `make:command` command. This directory also houses your console kernel, which is where your custom Artisan commands are registered and your [scheduled tasks](/docs/10.x/scheduling) are defined. -->
-`Console` 디렉터리에는 애플리케이션에서 사용하는 커스텀 아티즌 명령어가 모두 담겨 있습니다. 이러한 명령어는 `make:command` 명령어로 생성할 수 있습니다. 또한 여기에는 자신만의 아티즌 명령어 등록과 [scheduled tasks](/docs/10.x/scheduling) 정의를 담당하는 콘솔 커널도 포함되어 있습니다.
+`Console` 디렉터리에는 애플리케이션의 커스텀 Artisan 명령어가 모두 들어 있습니다. 이러한 명령어는 `make:command` 명령어로 생성할 수 있습니다. 또한 이 디렉터리에는 콘솔 커널이 포함되어 있는데, 콘솔 커널에서는 커스텀 Artisan 명령어를 등록하거나 [scheduled tasks](/docs/10.x/scheduling)을 정의하게 됩니다.
 
 <a name="the-events-directory"></a>
 <!-- #### The Events Directory -->
 #### The Events Directory
 
 <!-- This directory does not exist by default, but will be created for you by the `event:generate` and `make:event` Artisan commands. The `Events` directory houses [event classes](/docs/10.x/events). Events may be used to alert other parts of your application that a given action has occurred, providing a great deal of flexibility and decoupling. -->
-이 디렉터리는 기본적으로 존재하지 않지만, `event:generate` 또는 `make:event` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Events` 디렉터리에는 [event classes](/docs/10.x/events)가 들어있습니다. 이벤트는 애플리케이션 내의 다른 부분에 특정 동작이 발생했음을 알리는 용도로 사용되며, 높은 유연성과 결합도 감소에 도움을 줍니다.
+이 디렉터리는 기본적으로 존재하지 않으며, `event:generate` 또는 `make:event` Artisan 명령어를 실행하면 생성됩니다. `Events` 디렉터리에는 [event classes](/docs/10.x/events)가 들어 있습니다. 이벤트는 특정 동작이 발생했음을 애플리케이션의 다른 부분에 알리는 역할을 하며, 유연하고 결합도가 낮은 구조를 만들 수 있도록 도와줍니다.
 
 <a name="the-exceptions-directory"></a>
 <!-- #### The Exceptions Directory -->
@@ -193,35 +193,35 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 #### The Listeners Directory
 
 <!-- This directory does not exist by default, but will be created for you if you execute the `event:generate` or `make:listener` Artisan commands. The `Listeners` directory contains the classes that handle your [events](/docs/10.x/events). Event listeners receive an event instance and perform logic in response to the event being fired. For example, a `UserRegistered` event might be handled by a `SendWelcomeEmail` listener. -->
-이 디렉터리는 기본적으로 존재하지 않지만, `event:generate` 또는 `make:listener` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Listeners` 디렉터리에는 [events](/docs/10.x/events)를 처리하는 클래스들이 포함됩니다. 이벤트 리스너는 이벤트 인스턴스를 전달받아 해당 이벤트가 발생했을 때 실행할 로직을 처리합니다. 예를 들어, `UserRegistered` 이벤트가 발생하면 `SendWelcomeEmail` 리스너가 이를 처리할 수 있습니다.
+이 디렉터리는 기본적으로 존재하지 않으며, `event:generate` 또는 `make:listener` Artisan 명령어를 실행하면 생성됩니다. `Listeners` 디렉터리에는 [events](/docs/10.x/events)를 처리하는 클래스들이 들어 있습니다. 이벤트 리스너는 이벤트 인스턴스를 받아서, 해당 이벤트가 발생했을 때 수행할 로직을 실행합니다. 예를 들어, `UserRegistered` 이벤트가 발생하면 `SendWelcomeEmail` 리스너에서 환영 이메일을 보내는 식으로 동작할 수 있습니다.
 
 <a name="the-mail-directory"></a>
 <!-- #### The Mail Directory -->
 #### The Mail Directory
 
 <!-- This directory does not exist by default, but will be created for you if you execute the `make:mail` Artisan command. The `Mail` directory contains all of your [classes that represent emails](/docs/10.x/mail) sent by your application. Mail objects allow you to encapsulate all of the logic of building an email in a single, simple class that may be sent using the `Mail::send` method. -->
-이 디렉터리는 기본적으로 존재하지 않지만, `make:mail` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Mail` 디렉터리에는 애플리케이션에서 발송하는 [classes that represent emails](/docs/10.x/mail)가 담겨 있습니다. 메일 객체는 이메일 생성에 필요한 모든 로직을 한 클래스에 캡슐화하여 `Mail::send` 메서드를 통해 쉽게 보낼 수 있도록 도와줍니다.
+이 디렉터리는 기본적으로 존재하지 않으며, `make:mail` Artisan 명령어를 실행하면 생성됩니다. `Mail` 디렉터리에는 애플리케이션에서 전송하는 [classes that represent emails](/docs/10.x/mail)가 들어 있습니다. 메일 객체를 사용하면 복잡한 이메일 전송 로직을 하나의 단순한 클래스로 캡슐화할 수 있으며, `Mail::send` 메서드를 통해 보낼 수 있습니다.
 
 <a name="the-models-directory"></a>
 <!-- #### The Models Directory -->
 #### The Models Directory
 
 <!-- The `Models` directory contains all of your [Eloquent model classes](/docs/10.x/eloquent). The Eloquent ORM included with Laravel provides a beautiful, simple ActiveRecord implementation for working with your database. Each database table has a corresponding "Model" which is used to interact with that table. Models allow you to query for data in your tables, as well as insert new records into the table. -->
-`Models` 디렉터리에는 [Eloquent model classes](/docs/10.x/eloquent)가 모두 저장됩니다. Laravel의 Eloquent ORM은 데이터베이스 작업을 쉽고 아름답게 해주는 액티브 레코드 패턴 구현체입니다. 데이터베이스의 각 테이블에는 하나의 "모델"이 대응되며, 이 모델을 사용해 해당 테이블에 저장된 데이터를 조회하거나 새 레코드를 추가할 수 있습니다.
+`Models` 디렉터리에는 [Eloquent model classes](/docs/10.x/eloquent)가 들어 있습니다. Laravel에 포함된 Eloquent ORM은 데이터베이스 작업을 위한 간단하면서도 강력한 ActiveRecord 구현체를 제공합니다. 각 데이터베이스 테이블마다 연관된 "모델" 클래스가 있으며, 이 모델을 통해 해당 테이블의 데이터를 조회하거나 새로운 레코드를 추가할 수 있습니다.
 
 <a name="the-notifications-directory"></a>
 <!-- #### The Notifications Directory -->
 #### The Notifications Directory
 
 <!-- This directory does not exist by default, but will be created for you if you execute the `make:notification` Artisan command. The `Notifications` directory contains all of the "transactional" [notifications](/docs/10.x/notifications) that are sent by your application, such as simple notifications about events that happen within your application. Laravel's notification feature abstracts sending notifications over a variety of drivers such as email, Slack, SMS, or stored in a database. -->
-이 디렉터리는 기본적으로 존재하지 않지만, `make:notification` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Notifications` 디렉터리에는 애플리케이션이 보내는 "트랜잭션(거래성) [notifications](/docs/10.x/notifications)", 즉 애플리케이션 내에서 발생하는 각종 이벤트에 대한 간단한 알림 등이 들어 있습니다. Laravel의 알림 기능은 이메일, 슬랙, SMS, 데이터베이스 저장 등 다양한 드라이버를 이용해 알림을 보낼 수 있도록 추상화해줍니다.
+이 디렉터리는 기본적으로 존재하지 않으며, `make:notification` Artisan 명령어를 실행하면 생성됩니다. `Notifications` 디렉터리에는 애플리케이션에서 발생한 여러 이벤트에 대한 간단한 알림 등 "트랜잭션성" [notifications](/docs/10.x/notifications) 클래스들이 들어 있습니다. Laravel의 알림 기능은 이메일, Slack, SMS, 데이터베이스 저장 등 다양한 드라이버를 추상화하여, 여러 방식으로 알림을 보낼 수 있도록 도와줍니다.
 
 <a name="the-policies-directory"></a>
 <!-- #### The Policies Directory -->
 #### The Policies Directory
 
 <!-- This directory does not exist by default, but will be created for you if you execute the `make:policy` Artisan command. The `Policies` directory contains the [authorization policy classes](/docs/10.x/authorization) for your application. Policies are used to determine if a user can perform a given action against a resource. -->
-이 디렉터리는 기본적으로 존재하지 않지만, `make:policy` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Policies` 디렉터리에는 애플리케이션의 [authorization policy classes](/docs/10.x/authorization)가 들어 있습니다. 정책(Policy)은 사용자가 특정 리소스에 대해 주어진 동작을 수행할 수 있는지 여부를 결정하는 규칙을 정의합니다.
+이 디렉터리는 기본적으로 존재하지 않으며, `make:policy` Artisan 명령어를 실행하면 생성됩니다. `Policies` 디렉터리에는 애플리케이션의 [authorization policy classes](/docs/10.x/authorization)가 들어 있습니다. 정책(Policy)은 사용자가 특정 리소스에 대해 어떤 액션을 할 수 있는지 판단하는 데 사용합니다.
 
 <a name="the-providers-directory"></a>
 <!-- #### The Providers Directory -->
@@ -238,4 +238,4 @@ Laravel의 기본 애플리케이션 구조는 크고 작은 다양한 프로젝
 #### The Rules Directory
 
 <!-- This directory does not exist by default, but will be created for you if you execute the `make:rule` Artisan command. The `Rules` directory contains the custom validation rule objects for your application. Rules are used to encapsulate complicated validation logic in a simple object. For more information, check out the [validation documentation](/docs/10.x/validation). -->
-이 디렉터리는 기본적으로 존재하지 않지만, `make:rule` 아티즌 명령어를 실행하면 자동으로 생성됩니다. `Rules` 디렉터리에는 애플리케이션에서 사용하는 커스텀 유효성 검증 규칙 객체가 저장됩니다. 규칙 객체는 복잡한 유효성 검증 로직도 하나의 객체로 깔끔하게 캡슐화할 수 있게 도와줍니다. 관련 내용은 [validation documentation](/docs/10.x/validation)를 참고하세요.
+이 디렉터리는 기본적으로 존재하지 않으며, `make:rule` Artisan 명령어를 실행하면 생성됩니다. `Rules` 디렉터리에는 애플리케이션에서 사용하는 커스텀 유효성 검증 규칙 객체가 들어 있습니다. 규칙 클래스는 복잡한 유효성 검증 로직을 하나의 간단한 객체로 분리하여 구현할 수 있습니다. 자세한 내용은 [validation documentation](/docs/10.x/validation)를 참고하세요.

@@ -13,7 +13,7 @@
 ## Introduction
 
 <!-- Laravel includes the ability to seed your database with data using seed classes. All seed classes are stored in the `database/seeders` directory. By default, a `DatabaseSeeder` class is defined for you. From this class, you may use the `call` method to run other seed classes, allowing you to control the seeding order. -->
-Laravel은 시더 클래스를 사용하여 데이터베이스에 데이터를 채우는 기능을 포함하고 있습니다. 모든 시더 클래스는 `database/seeders` 디렉터리에 저장됩니다. 기본적으로 `DatabaseSeeder` 클래스가 정의되어 있으며, 이 클래스에서 `call` 메서드를 사용해 다른 시더 클래스를 실행할 수 있어 시딩 실행 순서를 제어할 수 있습니다.
+Laravel은 시더 클래스(Seeder Class)를 이용해 데이터베이스에 데이터를 쉽게 삽입(시딩)할 수 있는 기능을 제공합니다. 모든 시더 클래스는 `database/seeders` 디렉터리에 저장됩니다. 기본적으로 `DatabaseSeeder` 클래스가 미리 정의되어 있습니다. 이 클래스에서는 `call` 메서드를 이용해 다른 시더 클래스를 실행할 수 있으며, 이를 통해 시더의 실행 순서를 제어할 수 있습니다.
 
 > [!NOTE]
 > 데이터베이스 시딩 중에는 [Mass assignment protection](/docs/12.x/eloquent#mass-assignment)가 자동으로 비활성화됩니다.
@@ -168,7 +168,7 @@ php artisan migrate:fresh --seed --seeder=UserSeeder
 #### Forcing Seeders to Run in Production
 
 <!-- Some seeding operations may cause you to alter or lose data. In order to protect you from running seeding commands against your production database, you will be prompted for confirmation before the seeders are executed in the `production` environment. To force the seeders to run without a prompt, use the `--force` flag: -->
-시딩 작업 중 일부는 데이터를 변경하거나 손실시킬 수 있기 때문에, `production` 환경에서는 시더 실행 전에 확인 메시지가 표시되어 실수를 방지합니다. 프로덕션 환경에서도 확인 없이 시더를 강제로 실행하려면 `--force` 플래그를 사용하세요:
+일부 시딩 작업은 기존 데이터를 변경하거나 손실시킬 수도 있습니다. 여러분이 실수로 운영(프로덕션) 데이터베이스에 시딩 명령을 실행하지 않도록, `production` 환경에서 명령어를 실행할 때는 먼저 확인 메시지가 뜨게 됩니다. 확인 프롬프트 없이 강제로 시더를 실행하고 싶다면 `--force` 플래그를 사용하면 됩니다.
 
 ```shell
 php artisan db:seed --force

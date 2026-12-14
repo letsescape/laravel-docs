@@ -534,7 +534,7 @@ Cashier에는 `paddle-button` [Blade component](/docs/master/blade#components)�
 ```
 
 <!-- By default, this will display the widget using Paddle's default styling. You can customize the widget by adding [Paddle supported attributes](https://developer.paddle.com/paddlejs/html-data-attributes) like the  `data-theme='light'` attribute to the component: -->
-기본적으로 이 위젯은 Paddle의 기본 스타일을 사용하여 표시됩니다. 컴포넌트에 `data-theme='light'` 속성과 같은 [Paddle supported attributes](https://developer.paddle.com/paddlejs/html-data-attributes)을 추가하여 위젯을 사용자 정의할 수 있습니다.
+기본적으로 Paddle의 기본 스타일을 사용하여 위젯이 표시됩니다. `data-theme='light'` 속성과 같은 [Paddle supported attributes](https://developer.paddle.com/paddlejs/html-data-attributes)을 컴포넌트에 추가하여 위젯을 사용자 지정할 수 있습니다.
 
 ```html
 <x-paddle-button :checkout="$checkout" class="px-8 py-4" data-theme="light">
@@ -747,7 +747,7 @@ $prices = User::find(1)->previewPrices(['pri_123', 'pri_456']);
 ```
 
 <!-- Internally, Cashier will use the user's customer ID to retrieve the prices in their currency. So, for example, a user living in the United States will see prices in US dollars while a user in Belgium will see prices in Euros. If no matching currency can be found, the default currency of the product will be used. You can customize all prices of a product or subscription plan in the Paddle control panel. -->
-내부적으로 Cashier는 사용자의 고객 ID를 사용하여 해당 사용자의 통화로 가격을 가져옵니다. 예를 들어 미국에 거주하는 사용자는 미국 달러 가격을 보게 되고, 벨기에에 거주하는 사용자는 유로 가격을 보게 됩니다. 일치하는 통화를 찾을 수 없다면 상품의 기본 통화가 사용됩니다. Paddle 제어판에서 상품 또는 구독 요금제의 모든 가격을 사용자 정의할 수 있습니다.
+내부적으로 Cashier는 사용자의 고객 ID를 이용해 해당 고객의 통화로 가격을 조회합니다. 예를 들어, 미국에 사는 사용자는 달러(USD)로, 벨기에에 사는 사용자는 유로(EUR)로 가격이 표시됩니다. 만약 해당 사용자와 일치하는 통화가 없으면 상품의 기본 통화가 사용됩니다. 상품이나 구독 요금제의 모든 가격은 Paddle 관리자 페이지에서 커스터마이즈할 수 있습니다.
 
 <a name="price-discounts"></a>
 <!-- ### Discounts -->
@@ -882,7 +882,7 @@ $checkout = $request->user()->subscribe($premium = 'pri_123', 'default')
 ```
 
 <!-- After the user has finished their checkout, a `subscription_created` webhook will be dispatched from Paddle. Cashier will receive this webhook and setup the subscription for your customer. In order to make sure all webhooks are properly received and handled by your application, ensure you have properly [setup webhook handling](#handling-paddle-webhooks). -->
-사용자가 체크아웃을 완료하면 Paddle에서 `subscription_created` Webhook이 발송됩니다. Cashier는 이 Webhook을 수신하고 고객의 구독을 설정합니다. 모든 Webhook이 애플리케이션에서 올바르게 수신되고 처리되도록 하려면 [setup webhook handling](#handling-paddle-webhooks)을 제대로 완료했는지 확인하세요.
+사용자가 결제를 완료하면 Paddle에서 `subscription_created` 웹훅이 전송됩니다. Cashier는 이 웹훅을 수신하고 고객을 위한 구독을 설정합니다. 모든 웹훅이 애플리케이션에서 올바르게 수신되고 처리되도록 하려면 [setup webhook handling](#handling-paddle-webhooks)이 제대로 이루어졌는지 확인하세요.
 
 <a name="checking-subscription-status"></a>
 <!-- ### Checking Subscription Status -->

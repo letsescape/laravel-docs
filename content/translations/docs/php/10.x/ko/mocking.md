@@ -15,14 +15,14 @@
 Laravel 애플리케이션을 테스트할 때, 특정 부분이 실제로 실행되지 않도록 "목(mock)"을 사용할 수 있습니다. 예를 들어, 이벤트를 디스패치하는 컨트롤러를 테스트할 때, 이벤트 리스너가 실제로 실행되지 않도록 모킹하여 테스트가 가능하도록 할 수 있습니다. 이렇게 하면 이벤트 리스너의 실제 동작은 신경 쓰지 않고도 컨트롤러의 HTTP 응답만 테스트할 수 있습니다. 이벤트 리스너 자체는 별도의 테스트에서 충분히 검증하면 됩니다.
 
 <!-- Laravel provides helpful methods for mocking events, jobs, and other facades out of the box. These helpers primarily provide a convenience layer over Mockery so you do not have to manually make complicated Mockery method calls. -->
-Laravel은 이벤트, 잡(job), 그리고 기타 파사드 등을 손쉽게 모킹할 수 있는 여러 메서드를 기본으로 제공합니다. 이 헬퍼들은 Mockery의 복잡한 메서드 호출을 직접 작성하지 않아도 되어 편리하게 모킹을 도와줍니다.
+Laravel에는 이벤트, 잡, 그리고 기타 파사드(facade) 등을 손쉽게 목 처리할 수 있는 다양한 메서드가 내장되어 있습니다. 이러한 헬퍼들은 Mockery 위에서 동작하며, 복잡한 Mockery 메서드를 직접 호출할 필요가 없도록 해줍니다.
 
 <a name="mocking-objects"></a>
 <!-- ## Mocking Objects -->
 ## Mocking Objects
 
 <!-- When mocking an object that is going to be injected into your application via Laravel's [service container](/docs/10.x/container), you will need to bind your mocked instance into the container as an `instance` binding. This will instruct the container to use your mocked instance of the object instead of constructing the object itself: -->
-Laravel의 [service container](/docs/10.x/container)를 통해 주입되는 객체를 모킹하고자 할 때에는, 모킹한 인스턴스를 `instance` 바인딩으로 컨테이너에 등록해야 합니다. 이렇게 하면, 컨테이너가 해당 객체를 직접 생성하는 대신 여러분이 준비한 목(Mock) 객체를 사용하도록 할 수 있습니다.
+Laravel의 [service container](/docs/10.x/container)를 통해 애플리케이션에 의존성 주입되는 객체를 목 처리할 때는, 해당 목 인스턴스를 `instance` 바인딩으로 컨테이너에 직접 바인딩해야 합니다. 이렇게 하면 Laravel 컨테이너가 객체를 직접 생성하는 대신, 바인딩된 목 인스턴스를 사용합니다:
 
 ```
 use App\Service;
@@ -41,7 +41,7 @@ public function test_something_can_be_mocked(): void
 ```
 
 <!-- In order to make this more convenient, you may use the `mock` method that is provided by Laravel's base test case class. For example, the following example is equivalent to the example above: -->
-더 간편하게 모킹할 수 있도록, Laravel 테스트 케이스의 기본 클래스에서는 `mock` 메서드를 제공합니다. 아래 예시는 위의 방법과 동일하게 작동합니다.
+더 쉽게 오브젝트를 모킹하려면 Laravel의 기본 테스트 케이스 클래스에서 제공하는 `mock` 메서드를 사용할 수 있습니다. 아래 예제는 위의 코드와 동일한 동작을 합니다.
 
 ```
 use App\Service;
@@ -53,7 +53,7 @@ $mock = $this->mock(Service::class, function (MockInterface $mock) {
 ```
 
 <!-- You may use the `partialMock` method when you only need to mock a few methods of an object. The methods that are not mocked will be executed normally when called: -->
-특정 메서드만 모킹하고 나머지 메서드는 실제 로직대로 동작시키고 싶다면 `partialMock` 메서드를 사용할 수 있습니다. 모킹하지 않은 메서드는 호출 시 원래의 동작 그대로 실행됩니다.
+오브젝트의 몇몇 메서드만 모킹하고 나머지는 원래 동작대로 실행하고 싶다면 `partialMock` 메서드를 사용할 수 있습니다. 이 메서드를 사용할 때, 모킹하지 않은 메서드는 호출 시 정상적으로 실행됩니다.
 
 ```
 use App\Service;
@@ -82,7 +82,7 @@ $spy->shouldHaveReceived('process');
 ## Mocking Facades
 
 <!-- Unlike traditional static method calls, [facades](/docs/10.x/facades) (including [real-time facades](/docs/10.x/facades#real-time-facades)) may be mocked. This provides a great advantage over traditional static methods and grants you the same testability that you would have if you were using traditional dependency injection. When testing, you may often want to mock a call to a Laravel facade that occurs in one of your controllers. For example, consider the following controller action: -->
-전통적인 static 메서드 호출과 달리, [facades](/docs/10.x/facades)([real-time facades](/docs/10.x/facades#real-time-facades) 포함)는 모킹이 가능합니다. 이로 인해 전통적인 static 메서드보다 훨씬 더 테스트하기 쉬우며, 의존성 주입을 이용한 경우와 동일 수준의 테스트 용이성을 누릴 수 있습니다. 예를 들어, 컨트롤러 내부에서 Laravel 파사드를 호출하는 코드를 테스트할 때 파사드의 메서드 호출을 간편하게 모킹할 수 있습니다. 예를 들어, 다음과 같은 컨트롤러 액션을 보겠습니다.
+전통적인 정적(static) 메서드 호출과 달리, [facades](/docs/10.x/facades) (그리고 [real-time facades](/docs/10.x/facades#real-time-facades))는 목 처리할 수 있습니다. 이로 인해 기존의 정적 메서드보다 훨씬 뛰어난 테스트 편의성을 제공하며, 전통적인 의존성 주입을 사용할 때와 마찬가지로 테스트가 용이해집니다. 실제로 컨트롤러 내에서 Laravel 파사드 호출이 이루어지는 경우, 테스트 시 파사드의 동작을 목 처리하고 싶을 때가 많습니다. 다음과 같은 컨트롤러 액션을 예로 들어보겠습니다:
 
 ```
 <?php
@@ -135,14 +135,14 @@ class UserControllerTest extends TestCase
 ```
 
 > [!WARNING]
-> `Request` 파사드는 모킹하지 말아야 합니다. 대신 원하는 입력값을 [HTTP testing methods](/docs/10.x/http-tests)인 `get`이나 `post`에 전달해 테스트를 진행하세요. 이와 마찬가지로 `Config` 파사드도 모킹하지 않고, 테스트 내에서 `Config::set` 메서드를 호출하여 값을 설정하는 것이 바람직합니다.
+> `Request` 파사드는 모킹하지 않는 것이 좋습니다. 대신, 테스트를 실행할 때 [HTTP testing methods](/docs/10.x/http-tests)인 `get`, `post` 등에 원하는 입력값을 전달해주십시오. 또한, `Config` 파사드를 모킹하는 대신 테스트 내에서 `Config::set` 메서드를 호출해 설정을 변경하십시오.
 
 <a name="facade-spies"></a>
 <!-- ### Facade Spies -->
 ### Facade Spies
 
 <!-- If you would like to [spy](http://docs.mockery.io/en/latest/reference/spies.html) on a facade, you may call the `spy` method on the corresponding facade. Spies are similar to mocks; however, spies record any interaction between the spy and the code being tested, allowing you to make assertions after the code is executed: -->
-파사드에 대해 [spy](http://docs.mockery.io/en/latest/reference/spies.html)를 사용하고 싶다면, 해당 파사드의 `spy` 메서드를 호출하면 됩니다. 스파이는 목(Mocking)과 유사하지만, 실제로 해당 메서드가 호출되는지 여부와 인자, 호출 횟수 등을 기록해 뒀다가, 코드 실행 후 assert로 검증할 수 있습니다.
+파사드에 대해 [spy](http://docs.mockery.io/en/latest/reference/spies.html)하고 싶을 경우, 해당 파사드에서 `spy` 메서드를 호출할 수 있습니다. 스파이는 목과 유사하지만, 스파이와 테스트 대상 코드 사이의 모든 상호작용을 기록하므로 코드 실행 후에 어서션을 수행할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Cache;
@@ -164,7 +164,7 @@ public function test_values_are_be_stored_in_cache(): void
 ## Interacting With Time
 
 <!-- When testing, you may occasionally need to modify the time returned by helpers such as `now` or `Illuminate\Support\Carbon::now()`. Thankfully, Laravel's base feature test class includes helpers that allow you to manipulate the current time: -->
-테스트를 작성할 때, `now` 또는 `Illuminate\Support\Carbon::now()` 같은 헬퍼가 반환하는 시간을 임의로 변경해야 할 상황이 있을 수 있습니다. 다행히도, Laravel의 기본 기능 테스트 클래스에서는 현재 시간을 손쉽게 조작할 수 있는 헬퍼들을 지원합니다.
+테스트를 진행하다 보면 `now` 또는 `Illuminate\Support\Carbon::now()` 등에서 반환되는 시간을 조작해야 할 때가 있습니다. 다행히, Laravel의 기본 기능 테스트 클래스에는 현재 시간을 자유롭게 조작할 수 있는 헬퍼들이 포함되어 있습니다:
 
 ```
 use Illuminate\Support\Carbon;
@@ -205,7 +205,7 @@ $this->travelTo(now()->subDays(10), function () {
 ```
 
 <!-- The `freezeTime` method may be used to freeze the current time. Similarly, the `freezeSecond` method will freeze the current time but at the start of the current second: -->
-`freezeTime` 메서드를 사용하면 현재 시간을 고정(freeze)할 수 있습니다. 유사하게 `freezeSecond` 메서드는 현재 초의 시작 시점으로 시간을 고정할 수 있습니다.
+현재 시간을 완전히 고정하려면 `freezeTime` 메서드를 사용할 수 있습니다. 비슷하게, `freezeSecond`는 현재 초의 시작 시각으로 시간을 고정합니다:
 
 ```
 use Illuminate\Support\Carbon;

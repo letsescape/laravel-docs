@@ -17,7 +17,7 @@
 ## Introduction
 
 <!-- Many web applications require users to verify their email addresses before using the application. Rather than forcing you to re-implement this feature by hand for each application you create, Laravel provides convenient built-in services for sending and verifying email verification requests. -->
-많은 웹 애플리케이션에서는 사용자가 서비스를 이용하기 전에 이메일 주소를 인증하도록 요구합니다. Laravel을 사용하면, 매번 직접 이 기능을 구현하지 않아도 되도록 이메일 인증 요청 전송과 검증을 쉽게 처리할 수 있는 내장 서비스를 제공합니다.
+많은 웹 애플리케이션은 사용자가 애플리케이션을 사용하기 전에 이메일 주소를 인증하도록 요구합니다. 각 애플리케이션마다 이 기능을 직접 구현하도록 강요하지 않고, Laravel은 이메일 인증 요청을 보내고 검증할 수 있는 편리한 내장 서비스를 제공합니다.
 
 > [!TIP]
 > 빠르게 시작하고 싶으신가요? 새로운 Laravel 애플리케이션에 [Laravel application starter kits](/docs/8.x/starter-kits)를 설치해보세요. 이 스타터 키트는 이메일 인증을 포함한 전체 인증 시스템을 손쉽게 구축해줍니다.
@@ -47,10 +47,10 @@ class User extends Authenticatable implements MustVerifyEmail
 ```
 
 <!-- Once this interface has been added to your model, newly registered users will automatically be sent an email containing an email verification link. As you can see by examining your application's `App\Providers\EventServiceProvider`, Laravel already contains a `SendEmailVerificationNotification` [listener](/docs/8.x/events) that is attached to the `Illuminate\Auth\Events\Registered` event. This event listener will send the email verification link to the user. -->
-이 인터페이스를 모델에 추가하면, 새로 가입한 사용자에게는 이메일 인증 링크가 담긴 이메일이 자동으로 전송됩니다. `App\Providers\EventServiceProvider` 파일을 살펴보면, Laravel에는 이미 `Illuminate\Auth\Events\Registered` 이벤트에 연결된 `SendEmailVerificationNotification` [listener](/docs/8.x/events)가 포함되어 있음을 알 수 있습니다. 이 이벤트 리스너가 사용자에게 이메일 인증 링크를 발송하는 역할을 합니다.
+모델에 이 인터페이스를 추가하면, 새로 가입한 사용자에게 이메일 인증 링크가 자동으로 포함된 이메일이 발송됩니다. 애플리케이션의 `App\Providers\EventServiceProvider`를 살펴보면, Laravel에는 이미 `SendEmailVerificationNotification` [listener](/docs/8.x/events)가 `Illuminate\Auth\Events\Registered` 이벤트에 연결되어 있는 것을 확인할 수 있습니다. 이 이벤트 리스너가 사용자에게 이메일 인증 링크를 보내는 역할을 합니다.
 
 <!-- If you are manually implementing registration within your application instead of using [a starter kit](/docs/8.x/starter-kits), you should ensure that you are dispatching the `Illuminate\Auth\Events\Registered` event after a user's registration is successful: -->
-만약 [a starter kit](/docs/8.x/starter-kits) 없이 직접 회원 가입 기능을 구현하고 있다면, 사용자가 회원가입을 마친 뒤 반드시 `Illuminate\Auth\Events\Registered` 이벤트를 발생시키는 코드를 추가해야 합니다:
+만약 [a starter kit](/docs/8.x/starter-kits)를 사용하지 않고 애플리케이션 내에서 직접 회원가입을 구현하고 있다면, 회원가입이 성공한 후 반드시 `Illuminate\Auth\Events\Registered` 이벤트를 직접 발생시켜야 합니다:
 
 ```
 use Illuminate\Auth\Events\Registered;
@@ -63,7 +63,7 @@ event(new Registered($user));
 ### Database Preparation
 
 <!-- Next, your `users` table must contain an `email_verified_at` column to store the date and time that the user's email address was verified. By default, the `users` table migration included with the Laravel framework already includes this column. So, all you need to do is run your database migrations: -->
-다음으로, 사용자의 이메일 인증 시각을 저장할 수 있도록 `users` 테이블에 `email_verified_at` 컬럼이 있어야 합니다. 기본적으로 Laravel이 제공하는 `users` 테이블 마이그레이션에는 이 컬럼이 이미 포함되어 있습니다. 그러므로 데이터베이스 마이그레이션만 실행하면 됩니다:
+다음으로, `users` 테이블에는 사용자의 이메일이 인증된 일시를 저장할 `email_verified_at` 컬럼이 포함되어 있어야 합니다. 기본적으로 Laravel 프레임워크에 포함된 `users` 테이블 마이그레이션에는 이미 해당 컬럼이 추가되어 있습니다. 따라서 데이터베이스 마이그레이션을 실행하기만 하면 됩니다.
 
 ```
 php artisan migrate
@@ -88,7 +88,7 @@ php artisan migrate
 ### The Email Verification Notice
 
 <!-- As mentioned previously, a route should be defined that will return a view instructing the user to click the email verification link that was emailed to them by Laravel after registration. This view will be displayed to users when they try to access other parts of the application without verifying their email address first. Remember, the link is automatically emailed to the user as long as your `App\Models\User` model implements the `MustVerifyEmail` interface: -->
-앞서 언급한 것처럼, 회원가입 후 Laravel이 이메일로 전송한 인증 링크를 클릭하라는 안내 메시지를 보여주는 라우트를 정의해야 합니다. 사용자가 이메일 인증을 하지 않고 애플리케이션 내 다른 페이지에 접근하려 할 때 이 뷰가 표시됩니다. 이메일 인증 링크는 `App\Models\User` 모델이 `MustVerifyEmail` 인터페이스를 구현하고 있다면 자동으로 발송됩니다:
+앞서 언급했듯, 회원가입 후 Laravel이 사용자에게 보낸 이메일 인증 링크를 클릭하라는 안내 페이지를 반환하는 라우트를 정의해야 합니다. 사용자가 이메일 인증을 하지 않고 애플리케이션의 다른 부분에 접근하려 할 때 이 뷰가 표시됩니다. 중요한 점은 이메일 인증 링크는 `App\Models\User` 모델이 `MustVerifyEmail` 인터페이스를 구현하고 있으면 사용자에게 자동 발송된다는 것입니다:
 
 ```
 Route::get('/email/verify', function () {
@@ -97,7 +97,7 @@ Route::get('/email/verify', function () {
 ```
 
 <!-- The route that returns the email verification notice should be named `verification.notice`. It is important that the route is assigned this exact name since the `verified` middleware [included with Laravel](#protecting-routes) will automatically redirect to this route name if a user has not verified their email address. -->
-이메일 인증 알림을 반환하는 라우트의 이름은 반드시 `verification.notice`로 지정해야 합니다. 이는 [included with Laravel](#protecting-routes)에서 다루는 Laravel의 `verified` 미들웨어가, 사용자가 이메일 인증을 하지 않았다면 자동으로 이 이름의 라우트로 리다이렉트하기 때문입니다.
+이 이메일 인증 알림을 반환하는 라우트는 `verification.notice`라는 이름을 가져야 합니다. 이 정확한 이름은 Laravel에 내장된 `verified` 미들웨어([included with Laravel](#protecting-routes) 참고)가 이메일 인증되지 않은 사용자를 자동으로 이 라우트로 리디렉션하기 때문에 매우 중요합니다.
 
 > [!TIP]
 > 이메일 인증을 직접 구현할 경우, 인증 알림 뷰의 내용을 개발자가 직접 정의해야 합니다. 인증 및 이메일 인증 관련 모든 페이지가 포함된 자동화된 구조가 필요하다면 [Laravel application starter kits](/docs/8.x/starter-kits)를 참고하세요.
@@ -107,7 +107,7 @@ Route::get('/email/verify', function () {
 ### The Email Verification Handler
 
 <!-- Next, we need to define a route that will handle requests generated when the user clicks the email verification link that was emailed to them. This route should be named `verification.verify` and be assigned the `auth` and `signed` middlewares: -->
-다음으로, 사용자가 이메일로 받은 인증 링크를 클릭할 때 발생하는 요청을 처리할 라우트를 정의해야 합니다. 이 라우트의 이름은 `verification.verify`로 지정하고, `auth`와 `signed` 미들웨어를 적용해야 합니다:
+다음은 사용자가 이메일 내 인증 링크를 클릭할 때 발생하는 요청을 처리할 라우트를 정의해야 합니다. 이 라우트는 `verification.verify`라는 이름을 가져야 하며 `auth`와 `signed` 미들웨어가 할당되어야 합니다:
 
 ```
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
@@ -123,14 +123,14 @@ Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $requ
 이 라우트를 좀 더 자세히 살펴보면, 평소와는 달리 `Illuminate\Http\Request` 대신 `EmailVerificationRequest` 타입을 사용하고 있는 것을 알 수 있습니다. `EmailVerificationRequest`는 Laravel에 내장된 [form request](/docs/8.x/validation#form-request-validation)입니다. 이 폼 리퀘스트가 요청에 포함된 `id`와 `hash` 파라미터의 유효성을 자동으로 검사해줍니다.
 
 <!-- Next, we can proceed directly to calling the `fulfill` method on the request. This method will call the `markEmailAsVerified` method on the authenticated user and dispatch the `Illuminate\Auth\Events\Verified` event. The `markEmailAsVerified` method is available to the default `App\Models\User` model via the `Illuminate\Foundation\Auth\User` base class. Once the user's email address has been verified, you may redirect them wherever you wish. -->
-그다음, 요청 인스턴스의 `fulfill` 메서드를 바로 호출할 수 있습니다. 이 메서드는 인증된 유저의 `markEmailAsVerified` 메서드를 호출하고, 동시에 `Illuminate\Auth\Events\Verified` 이벤트를 발행합니다. `markEmailAsVerified` 메서드는 기본 `App\Models\User` 모델이 상속하는 `Illuminate\Foundation\Auth\User` 클래스에 포함되어 있습니다. 사용자의 이메일이 인증되고 나면, 원하는 페이지로 자유롭게 리다이렉트할 수 있습니다.
+그다음, `fulfill` 메서드를 호출하여 인증을 완료합니다. 이 메서드는 인증된 사용자 객체의 `markEmailAsVerified` 메서드를 호출하고 `Illuminate\Auth\Events\Verified` 이벤트를 발생시킵니다. `markEmailAsVerified` 메서드는 기본 `App\Models\User` 모델이 상속받는 `Illuminate\Foundation\Auth\User` 기본 클래스에서 제공합니다. 이메일 인증이 완료되면 원하는 경로로 리디렉션할 수 있습니다.
 
 <a name="resending-the-verification-email"></a>
 <!-- ### Resending The Verification Email -->
 ### Resending The Verification Email
 
 <!-- Sometimes a user may misplace or accidentally delete the email address verification email. To accommodate this, you may wish to define a route to allow the user to request that the verification email be resent. You may then make a request to this route by placing a simple form submission button within your [verification notice view](#the-email-verification-notice): -->
-사용자가 이메일 인증 메일을 실수로 잃어버렸거나 삭제한 경우도 있을 수 있습니다. 이런 상황을 대비해 인증 이메일을 다시 요청할 수 있는 라우트를 추가할 수 있습니다. 이 라우트는 [verification notice view](#the-email-verification-notice)에서 간단한 폼 버튼을 이용해 동작하도록 구성할 수 있습니다:
+때때로 사용자가 이메일 인증 메일을 분실하거나 실수로 삭제할 수 있습니다. 이를 대비해 인증 이메일을 재전송 요청할 수 있는 라우트를 정의할 수 있습니다. 사용자는 이 라우트로 폼 제출 버튼을 눌러 인증 이메일을 재요청할 수 있습니다([verification notice view](#the-email-verification-notice) 뷰에 폼 배치 가능):
 
 ```
 use Illuminate\Http\Request;
@@ -156,7 +156,7 @@ Route::get('/profile', function () {
 ```
 
 <!-- If an unverified user attempts to access a route that has been assigned this middleware, they will automatically be redirected to the `verification.notice` [named route](/docs/8.x/routing#named-routes). -->
-아직 인증이 완료되지 않은 사용자가 이 미들웨어가 적용된 라우트에 접근하면, 자동으로 `verification.notice` [named route](/docs/8.x/routing#named-routes)로 리다이렉트됩니다.
+인증되지 않은 사용자가 이 미들웨어가 할당된 라우트에 접근하려 하면 자동으로 `verification.notice` [named route](/docs/8.x/routing#named-routes)로 리디렉션됩니다.
 
 <a name="customization"></a>
 <!-- ## Customization -->
@@ -167,7 +167,7 @@ Route::get('/profile', function () {
 #### Verification Email Customization
 
 <!-- Although the default email verification notification should satisfy the requirements of most applications, Laravel allows you to customize how the email verification mail message is constructed. -->
-기본 제공되는 이메일 인증 알림은 대부분의 애플리케이션에 충분하지만, 이메일 메시지의 내용을 커스터마이즈할 수도 있습니다.
+기본 이메일 인증 알림은 대부분 애플리케이션에 충분하지만, Laravel은 이메일 인증 메일 메시지 생성 방식을 사용자 정의할 수 있도록 지원합니다.
 
 <!-- To get started, pass a closure to the `toMailUsing` method provided by the `Illuminate\Auth\Notifications\VerifyEmail` notification. The closure will receive the notifiable model instance that is receiving the notification as well as the signed email verification URL that the user must visit to verify their email address. The closure should return an instance of `Illuminate\Notifications\Messages\MailMessage`. Typically, you should call the `toMailUsing` method from the `boot` method of your application's `App\Providers\AuthServiceProvider` class: -->
 먼저, `Illuminate\Auth\Notifications\VerifyEmail` 알림 클래스에서 제공하는 `toMailUsing` 메서드에 클로저(익명 함수)를 전달하면 됩니다. 이 클로저는 알림을 받을 대상 모델 인스턴스와, 사용자가 이메일 주소를 인증하기 위해 방문해야 할 서명된 이메일 인증 URL을 인자로 받습니다. 그리고 이 함수는 `Illuminate\Notifications\Messages\MailMessage` 인스턴스를 반환해야 합니다. 일반적으로, 이 코드는 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 `toMailUsing` 메서드를 호출하는 방식으로 작성하는 것이 좋습니다:
@@ -202,7 +202,7 @@ public function boot()
 ## Events
 
 <!-- When using the [Laravel application starter kits](/docs/8.x/starter-kits), Laravel dispatches [events](/docs/8.x/events) during the email verification process. If you are manually handling email verification for your application, you may wish to manually dispatch these events after verification is completed. You may attach listeners to these events in your application's `EventServiceProvider`: -->
-[Laravel application starter kits](/docs/8.x/starter-kits)를 사용할 때, Laravel은 이메일 인증 과정 중에 [events](/docs/8.x/events)를 발생시킵니다. 직접 인증 처리를 구현하는 경우에도, 인증 완료 후에 이러한 이벤트를 수동으로 발생시킬 수 있습니다. 애플리케이션의 `EventServiceProvider`에 리스너를 등록해서 원하는 동작을 연결할 수 있습니다:
+[Laravel application starter kits](/docs/8.x/starter-kits)을 사용하는 경우, Laravel은 이메일 인증 과정에서 [events](/docs/8.x/events)를 발생시킵니다. 애플리케이션에서 이메일 인증을 직접 처리한다면, 인증 완료 후 이 이벤트를 직접 발생시키기를 원할 수도 있습니다. 이러한 이벤트에 리스너를 연결하려면 애플리케이션의 `EventServiceProvider`에 등록하면 됩니다.
 
 ```
 /**

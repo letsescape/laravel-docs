@@ -52,10 +52,10 @@
 ## Introduction
 
 <!-- Blade is the simple, yet powerful templating engine that is included with Laravel. Unlike some PHP templating engines, Blade does not restrict you from using plain PHP code in your templates. In fact, all Blade templates are compiled into plain PHP code and cached until they are modified, meaning Blade adds essentially zero overhead to your application. Blade template files use the `.blade.php` file extension and are typically stored in the `resources/views` directory. -->
-Blade는 Laravel에 기본 포함된 간결하면서도 강력한 템플릿 엔진입니다. 일부 PHP 템플릿 엔진과는 달리, Blade는 템플릿에서 평범한 PHP 코드를 자유롭게 사용할 수 있습니다. 실제로 모든 Blade 템플릿은 일반 PHP 코드로 컴파일되고, 파일이 수정될 때까지 캐싱되므로 Blade가 애플리케이션에 추가하는 오버헤드는 거의 없습니다. Blade 템플릿 파일의 확장자는 `.blade.php`이며, 일반적으로 `resources/views` 디렉터리에 저장됩니다.
+Blade는 Laravel에 포함된 간단하면서도 강력한 템플릿 엔진입니다. 일부 PHP 템플릿 엔진과 달리 Blade는 템플릿에서 일반 PHP 코드를 사용하는 것을 제한하지 않습니다. 실제로 모든 Blade 템플릿은 일반 PHP 코드로 컴파일되고 수정될 때까지 캐시됩니다. 즉, Blade는 기본적으로 애플리케이션에 오버헤드가 전혀 추가되지 않습니다. Blade 템플릿 파일은 `.blade.php` 파일 확장자를 사용하며 일반적으로 `resources/views` 디렉터리에 저장됩니다.
 
 <!-- Blade views may be returned from routes or controllers using the global `view` helper. Of course, as mentioned in the documentation on [views](/docs/10.x/views), data may be passed to the Blade view using the `view` helper's second argument: -->
-Blade 뷰는 전역 `view` 헬퍼를 사용해 라우트나 컨트롤러에서 반환할 수 있습니다. 물론, [views](/docs/10.x/views) 문서에서 설명한 대로, `view` 헬퍼의 두 번째 인수로 데이터를 Blade 뷰에 전달할 수 있습니다.
+Blade 뷰는 전역 `view` 도우미를 사용하여 라우트 또는 컨트롤러에서 반환될 수 있습니다. 물론 [views](/docs/10.x/views) 문서에 언급된 대로 데이터는 `view` 도우미의 두 번째 인수를 사용하여 Blade 뷰에 전달될 수 있습니다.
 
 ```
 Route::get('/', function () {
@@ -69,7 +69,7 @@ Route::get('/', function () {
 ### Supercharging Blade With Livewire
 
 <!-- Want to take your Blade templates to the next level and build dynamic interfaces with ease? Check out [Laravel Livewire](https://livewire.laravel.com). Livewire allows you to write Blade components that are augmented with dynamic functionality that would typically only be possible via frontend frameworks like React or Vue, providing a great approach to building modern, reactive frontends without the complexities, client-side rendering, or build steps of many JavaScript frameworks. -->
-Blade 템플릿을 한 단계 더 끌어올려서 동적인 인터페이스를 손쉽게 구축하고 싶으신가요? [Laravel Livewire](https://livewire.laravel.com)를 살펴보세요. Livewire를 활용하면 평소에 React나 Vue 같은 프론트엔드 프레임워크가 필요했던 동적인 기능을 Blade 컴포넌트에 손쉽게 추가할 수 있습니다. 복잡한 클라이언트 사이드 렌더링이나 빌드 과정 없이도, 현대적인 리액티브 프론트엔드를 쉽고 직관적으로 구축할 수 있다는 점이 큰 장점입니다.
+블레이드 템플릿을 한 단계 더 발전시키고 동적인 인터페이스를 손쉽게 만들어보고 싶으신가요? [Laravel Livewire](https://livewire.laravel.com)를 참고해보세요. Livewire를 사용하면 일반적으로 프론트엔드 프레임워크(React, Vue 등)에서만 가능했던 동적 기능이 추가된 Blade 컴포넌트를 작성할 수 있습니다. 이를 통해 별도의 복잡한 자바스크립트 프레임워크의 클라이언트 렌더링이나 빌드 과정 없이도 현대적인 반응형 프론트엔드를 훨씬 수월하게 구현할 수 있습니다.
 
 <a name="displaying-data"></a>
 
@@ -77,7 +77,7 @@ Blade 템플릿을 한 단계 더 끌어올려서 동적인 인터페이스를 �
 ## Displaying Data
 
 <!-- You may display data that is passed to your Blade views by wrapping the variable in curly braces. For example, given the following route: -->
-Blade 뷰로 전달된 데이터를 중괄호로 감싸서 출력할 수 있습니다. 예를 들어, 아래와 같은 라우트가 있다고 가정해보겠습니다.
+변수를 중괄호로 묶어 Blade 뷰에 전달된 데이터를 표시할 수 있습니다. 예를 들어, 다음 라우트가 주어지면:
 
 ```
 Route::get('/', function () {
@@ -96,7 +96,7 @@ Hello, {{ $name }}.
 > Blade의 `{{ }}` 출력 구문은 자동으로 PHP의 `htmlspecialchars` 함수를 통해 처리되어 XSS 공격을 방지합니다.
 
 <!-- You are not limited to displaying the contents of the variables passed to the view. You may also echo the results of any PHP function. In fact, you can put any PHP code you wish inside of a Blade echo statement: -->
-뷰에 전달된 변수뿐 아니라, PHP의 어떤 함수 결과도 출력할 수 있습니다. 실제로, Blade의 출력 구문 안에는 원하는 어떤 PHP 코드를 넣어도 동작합니다.
+뷰에 전달된 변수의 내용을 표시하는 것으로 제한되지는 않습니다. PHP 함수의 결과를 에코할 수도 있습니다. 실제로 Blade echo 문 안에 원하는 PHP 코드를 넣을 수 있습니다.
 
 ```blade
 The current UNIX timestamp is {{ time() }}.
@@ -108,7 +108,7 @@ The current UNIX timestamp is {{ time() }}.
 ### HTML Entity Encoding
 
 <!-- By default, Blade (and the Laravel `e` function) will double encode HTML entities. If you would like to disable double encoding, call the `Blade::withoutDoubleEncoding` method from the `boot` method of your `AppServiceProvider`: -->
-기본적으로 Blade(그리고 Laravel의 `e` 함수)는 HTML 엔터티를 "이중 인코딩" 처리합니다. 이중 인코딩을 비활성화하려면 `AppServiceProvider`의 `boot` 메서드에서 `Blade::withoutDoubleEncoding` 메서드를 호출하면 됩니다.
+기본적으로 Blade(및 Laravel `e` 함수)는 HTML 엔터티를 이중으로 인코딩합니다. 이중 인코딩을 비활성화하려면 `AppServiceProvider`의 `boot` 메서드에서 `Blade::withoutDoubleEncoding` 메서드를 호출하세요.
 
 ```
 <?php
@@ -136,14 +136,14 @@ class AppServiceProvider extends ServiceProvider
 #### Displaying Unescaped Data
 
 <!-- By default, Blade `{{ }}` statements are automatically sent through PHP's `htmlspecialchars` function to prevent XSS attacks. If you do not want your data to be escaped, you may use the following syntax: -->
-기본적으로 Blade의 `{{ }}` 구문은 XSS 방지를 위해 자동으로 PHP의 `htmlspecialchars` 함수로 감싸집니다. 만약 HTML 이스케이프 없이 원본 데이터를 그대로 출력하고 싶다면, 다음과 같은 문법을 사용할 수 있습니다.
+기본적으로 Blade `{{ }}` 문은 XSS 공격을 방지하기 위해 출력할 데이터를 PHP의 `htmlspecialchars` 함수로 자동 처리합니다. 데이터가 이스케이프되는 것을 원하지 않으면 다음 구문을 사용할 수 있습니다.
 
 ```blade
 Hello, {!! $name !!}.
 ```
 
 > [!WARNING]
-> 사용자가 입력한 데이터를 그대로 출력할 때는 매우 주의하세요. 보통 사용자로부터 입력받은 데이터를 출력할 때는 반드시 이스케이프된 이중 중괄호 구문을 사용해 XSS 공격을 예방해야 합니다.
+> 사용자로부터 입력받은 데이터를 에코할 때는 특히 주의해야 합니다. 사용자 제공 데이터를 표시할 때는 일반적으로 XSS 공격을 막기 위해 이스케이프된 이중 중괄호 구문을 사용하는 것이 안전합니다.
 
 <a name="blade-and-javascript-frameworks"></a>
 
@@ -151,7 +151,7 @@ Hello, {!! $name !!}.
 ### Blade and JavaScript Frameworks
 
 <!-- Since many JavaScript frameworks also use "curly" braces to indicate a given expression should be displayed in the browser, you may use the `@` symbol to inform the Blade rendering engine an expression should remain untouched. For example: -->
-많은 자바스크립트 프레임워크도 중괄호를 변수 출력에 사용하므로, Blade에서 해당 부분은 해석하지 않고 그대로 남기고 싶을 때 `@` 기호를 접두어로 붙이면 됩니다. 예를 들어:
+많은 JavaScript 프레임워크는 주어진 표현식이 브라우저에 표시되어야 함을 나타내기 위해 "중괄호"를 사용하므로 `@` 기호를 사용하여 표현식이 그대로 유지되어야 함을 Blade 렌더링 엔진에 알릴 수 있습니다. 예를 들어:
 
 ```blade
 <h1>Laravel</h1>
@@ -163,7 +163,7 @@ Hello, @{{ name }}.
 이 예시에서, Blade는 `@`만 제거하고 `{{ name }}`은 그대로 두기 때문에 자바스크립트 프레임워크가 직접 처리할 수 있게 됩니다.
 
 <!-- The `@` symbol may also be used to escape Blade directives: -->
-또한, `@` 기호로 Blade의 디렉티브 자체를 이스케이프할 수도 있습니다.
+`@` 기호는 Blade 지시문을 이스케이프하는 데 사용될 수도 있습니다.
 
 ```blade
 {{-- Blade template --}}
@@ -179,7 +179,7 @@ Hello, @{{ name }}.
 #### Rendering JSON
 
 <!-- Sometimes you may pass an array to your view with the intention of rendering it as JSON in order to initialize a JavaScript variable. For example: -->
-어떤 배열을 JSON으로 변환하여 자바스크립트 변수에 할당하고 싶을 때가 있습니다. 예를 들어:
+때로는 JavaScript 변수를 초기화하기 위해 배열을 JSON로 렌더링하려는 의도로 뷰에 배열을 전달할 수도 있습니다. 예를 들어:
 
 ```blade
 <script>
@@ -197,7 +197,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- The latest versions of the Laravel application skeleton include a `Js` facade, which provides convenient access to this functionality within your Blade templates: -->
-최신 버전의 Laravel 애플리케이션 스켈레톤에는 `Js` 파사드가 포함되어 있어, Blade 템플릿에서 보다 간편하게 이 기능을 사용할 수 있습니다.
+Laravel 애플리케이션 스켈레톤의 최신 버전에는 `Js` 파사드가 포함되어 있어 Blade 템플릿 내에서 이 기능에 편리하게 액세스할 수 있습니다.
 
 ```blade
 <script>
@@ -214,7 +214,7 @@ Hello, @{{ name }}.
 #### The `@verbatim` Directive
 
 <!-- If you are displaying JavaScript variables in a large portion of your template, you may wrap the HTML in the `@verbatim` directive so that you do not have to prefix each Blade echo statement with an `@` symbol: -->
-템플릿의 넓은 영역에서 자바스크립트 변수를 출력하고자 할 때, 모든 Blade 출력 앞에 `@`를 붙이는 대신 `@verbatim` 디렉티브로 해당 HTML 부분 전체를 감쌀 수 있습니다.
+템플릿의 많은 부분에 JavaScript 변수를 표시하는 경우 각 Blade 에코 문 앞에 `@` 기호를 붙일 필요가 없도록 HTML을 `@verbatim` 지시어로 래핑할 수 있습니다.
 
 ```blade
 @verbatim
@@ -230,7 +230,7 @@ Hello, @{{ name }}.
 ## Blade Directives
 
 <!-- In addition to template inheritance and displaying data, Blade also provides convenient shortcuts for common PHP control structures, such as conditional statements and loops. These shortcuts provide a very clean, terse way of working with PHP control structures while also remaining familiar to their PHP counterparts. -->
-템플릿 상속이나 데이터 출력 이외에도, Blade는 조건문이나 반복문과 같은 PHP 제어 구조를 위한 짧고 간편한 문법(디렉티브)을 제공합니다. 이 디렉티브를 활용하면 더욱 깔끔하고 가독성 좋은 코드를 작성할 수 있으며, PHP의 기본 제어문처럼 익숙하게 사용할 수 있습니다.
+템플릿 상속 및 데이터 표시 외에도 Blade는 조건문과 반복문 등 일반적인 PHP 제어 구조를 위한 편리한 단축 구문을 제공합니다. 이러한 단축 구문을 사용하면 익숙한 PHP 문법을 유지하면서 제어 구조를 깔끔하고 간결하게 작성할 수 있습니다.
 
 <a name="if-statements"></a>
 
@@ -238,7 +238,7 @@ Hello, @{{ name }}.
 ### If Statements
 
 <!-- You may construct `if` statements using the `@if`, `@elseif`, `@else`, and `@endif` directives. These directives function identically to their PHP counterparts: -->
-`@if`, `@elseif`, `@else`, `@endif` 디렉티브를 사용해 `if`문을 작성할 수 있습니다. 이들 디렉티브는 PHP의 if문과 동작 방식이 동일합니다.
+`@if`, `@elseif`, `@else` 및 `@endif` 지시어를 사용하여 `if` 문을 생성할 수 있습니다. 이러한 지시어는 해당 PHP 지시어와 동일하게 작동합니다.
 
 ```blade
 @if (count($records) === 1)
@@ -251,7 +251,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- For convenience, Blade also provides an `@unless` directive: -->
-편의상 `@unless` 디렉티브도 제공합니다.
+편의를 위해 Blade는 `@unless` 지시문도 제공합니다.
 
 ```blade
 @unless (Auth::check())
@@ -260,7 +260,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- In addition to the conditional directives already discussed, the `@isset` and `@empty` directives may be used as convenient shortcuts for their respective PHP functions: -->
-앞서 설명한 조건문 디렉티브 외에도, `@isset`과 `@empty` 디렉티브는 각각의 PHP 함수에 대한 편리한 단축 표현으로 사용할 수 있습니다.
+이미 설명한 조건부 지시문 외에도 `@isset` 및 `@empty` 지시문을 해당 PHP 기능에 대한 편리한 바로 가기로 사용할 수 있습니다.
 
 ```blade
 @isset($records)
@@ -291,7 +291,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- If needed, you may specify the authentication guard that should be checked when using the `@auth` and `@guest` directives: -->
-필요하다면 `@auth`와 `@guest` 디렉티브를 사용할 때 확인할 인증 가드를 지정할 수 있습니다.
+필요한 경우 `@auth` 및 `@guest` 지시문을 사용할 때 확인해야 하는 인증 가드를 지정할 수 있습니다.
 
 ```blade
 @auth('admin')
@@ -309,7 +309,7 @@ Hello, @{{ name }}.
 #### Environment Directives
 
 <!-- You may check if the application is running in the production environment using the `@production` directive: -->
-애플리케이션이 운영 환경에서 실행 중인지 확인하고 싶다면 `@production` 디렉티브를 사용할 수 있습니다.
+`@production` 지시문을 사용하여 애플리케이션이 프로덕션 환경에서 실행되고 있는지 확인할 수 있습니다.
 
 ```blade
 @production
@@ -318,7 +318,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- Or, you may determine if the application is running in a specific environment using the `@env` directive: -->
-또 특정 환경인지 확인할 때는 `@env` 디렉티브를 사용할 수 있습니다.
+또는 `@env` 지시어를 사용하여 애플리케이션이 특정 환경에서 실행되고 있는지 확인할 수 있습니다.
 
 ```blade
 @env('staging')
@@ -336,7 +336,7 @@ Hello, @{{ name }}.
 #### Section Directives
 
 <!-- You may determine if a template inheritance section has content using the `@hasSection` directive: -->
-템플릿 상속용 섹션에 내용이 있는지 판단하려면 `@hasSection` 디렉티브를 사용할 수 있습니다.
+`@hasSection` 지시문을 사용하여 템플릿 상속 섹션에 콘텐츠가 있는지 확인할 수 있습니다.
 
 ```blade
 @hasSection('navigation')
@@ -349,7 +349,7 @@ Hello, @{{ name }}.
 ```
 
 <!-- You may use the `sectionMissing` directive to determine if a section does not have content: -->
-특정 섹션에 내용이 없는지 확인하려면 `sectionMissing` 디렉티브를 사용할 수 있습니다.
+섹션에 내용이 없는지 확인하려면 `sectionMissing` 지시문을 사용할 수 있습니다.
 
 ```blade
 @sectionMissing('navigation')
@@ -365,7 +365,7 @@ Hello, @{{ name }}.
 #### Session Directives
 
 <!-- The `@session` directive may be used to determine if a [session](/docs/10.x/session) value exists. If the session value exists, the template contents within the `@session` and `@endsession` directives will be evaluated. Within the `@session` directive's contents, you may echo the `$value` variable to display the session value: -->
-[session](/docs/10.x/session) 값이 존재하는지 확인하고 싶다면 `@session` 디렉티브를 사용할 수 있습니다. 세션 값이 존재할 경우, `@session`와 `@endsession` 디렉티브 사이의 템플릿 내용이 평가됩니다. `@session` 디렉티브의 내용 안에서는 `$value` 변수를 출력해 세션 값을 표시할 수 있습니다.
+`@session` 지시어는 [session](/docs/10.x/session) 값이 존재하는지 확인하는 데 사용될 수 있습니다. 세션 값이 존재하는 경우 `@session` 및 `@endsession` 지시문 내의 템플릿 내용이 평가됩니다. `@session` 지시문의 내용 내에서 `$value` 변수를 에코하여 세션 값을 표시할 수 있습니다.
 
 ```blade
 @session('status')
@@ -381,7 +381,7 @@ Hello, @{{ name }}.
 ### Switch Statements
 
 <!-- Switch statements can be constructed using the `@switch`, `@case`, `@break`, `@default` and `@endswitch` directives: -->
-Switch문은 `@switch`, `@case`, `@break`, `@default`, `@endswitch` 디렉티브를 조합해 사용할 수 있습니다.
+Switch 문은 `@switch`, `@case`, `@break`, `@default` 및 `@endswitch` 지시문을 사용하여 구성할 수 있습니다.
 
 ```blade
 @switch($i)
@@ -404,7 +404,7 @@ Switch문은 `@switch`, `@case`, `@break`, `@default`, `@endswitch` 디렉티브
 ### Loops
 
 <!-- In addition to conditional statements, Blade provides simple directives for working with PHP's loop structures. Again, each of these directives functions identically to their PHP counterparts: -->
-Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니다. 해당 디렉티브들은 PHP의 반복문과 완전히 동일하게 동작합니다.
+조건문 외에도 Blade는 PHP의 루프 구조 작업을 위한 간단한 지시문을 제공합니다. 다시 말하지만, 이러한 각 지시문은 PHP 대응 항목과 동일하게 작동합니다.
 
 ```blade
 @for ($i = 0; $i < 10; $i++)
@@ -427,10 +427,10 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 > [!NOTE]
-> `foreach` 루프를 순회할 때, [loop variable](#the-loop-variable)를 활용하면 현재 순회가 첫 번째인지, 마지막 순회인지 등 유용한 정보를 얻을 수 있습니다.
+> `foreach` 반복문 내부에서는 [loop variable](#the-loop-variable)를 사용해 현재 루프의 첫 번째 또는 마지막 순회인지 등 다양한 정보를 얻을 수 있습니다.
 
 <!-- When using loops you may also skip the current iteration or end the loop using the `@continue` and `@break` directives: -->
-반복문 내부에서 현재 반복을 건너뛰거나 루프를 종료하려면 `@continue`, `@break` 디렉티브를 사용합니다.
+루프를 사용할 때 `@continue` 지시문으로 현재 반복을 건너뛰거나 `@break` 지시문으로 루프를 종료할 수도 있습니다.
 
 ```blade
 @foreach ($users as $user)
@@ -465,7 +465,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ### The Loop Variable
 
 <!-- While iterating through a `foreach` loop, a `$loop` variable will be available inside of your loop. This variable provides access to some useful bits of information such as the current loop index and whether this is the first or last iteration through the loop: -->
-`foreach` 반복문을 사용할 때, 반복문 안에서는 `$loop` 변수가 자동으로 제공됩니다. 이 변수는 현재 인덱스, 첫 번째/마지막 순회 여부 등 다양한 정보를 제공합니다.
+`foreach` 루프를 반복하는 동안 루프 내에서 `$loop` 변수를 사용할 수 있습니다. 이 변수는 현재 루프 인덱스 및 이것이 루프를 통한 첫 번째 또는 마지막 반복인지 여부와 같은 몇 가지 유용한 정보에 대한 액세스를 제공합니다.
 
 ```blade
 @foreach ($users as $user)
@@ -482,7 +482,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 <!-- If you are in a nested loop, you may access the parent loop's `$loop` variable via the `parent` property: -->
-중첩 반복문에서라면, `parent` 속성을 통해 부모 반복문의 `$loop` 변수에도 접근할 수 있습니다.
+중첩 루프에 있는 경우 `parent` 속성을 통해 상위 루프의 `$loop` 변수에 액세스할 수 있습니다.
 
 ```blade
 @foreach ($users as $user)
@@ -516,7 +516,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ### Conditional Classes & Styles
 
 <!-- The `@class` directive conditionally compiles a CSS class string. The directive accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list: -->
-`@class` 디렉티브는 조건에 따라 CSS 클래스 문자열을 자동으로 조립해 줍니다. 배열 키에 클래스명을, 값에는 불린 식을 지정하면 해당 식이 true일 때만 클래스가 출력됩니다. 배열의 키가 숫자일 때는 항상 클래스 목록에 포함됩니다.
+`@class` 지시문은 CSS 클래스 문자열을 조건부로 컴파일합니다. 지시어는 배열 키에 추가하려는 클래스가 포함되어 있고 값은 부울 표현식인 클래스 배열을 허용합니다. 배열 요소에 숫자 키가 있으면 렌더링된 클래스 목록에 항상 포함됩니다.
 
 ```blade
 @php
@@ -535,7 +535,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 <!-- Likewise, the `@style` directive may be used to conditionally add inline CSS styles to an HTML element: -->
-마찬가지로, `@style` 디렉티브를 활용하면 조건에 따라 인라인 스타일도 쉽게 추가할 수 있습니다.
+마찬가지로 `@style` 지시문을 사용하여 HTML 요소에 인라인 CSS 스타일을 조건부로 추가할 수 있습니다.
 
 ```blade
 @php
@@ -556,7 +556,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ### Additional Attributes
 
 <!-- For convenience, you may use the `@checked` directive to easily indicate if a given HTML checkbox input is "checked". This directive will echo `checked` if the provided condition evaluates to `true`: -->
-편의를 위해, 주어진 HTML 체크박스 입력 요소가 "checked" 상태인지 쉽게 표시하려면 `@checked` 디렉티브를 사용할 수 있습니다. 이 디렉티브는 주어진 조건이 `true`로 평가될 때 `checked`를 출력합니다.
+편의를 위해 `@checked` 지시문을 사용하여 주어진 HTML 확인란 입력이 "선택"되었는지 쉽게 나타낼 수 있습니다. 제공된 조건이 `true`로 평가되면 이 지시어는 `checked`를 표시합니다.
 
 ```blade
 <input type="checkbox"
@@ -566,7 +566,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 <!-- Likewise, the `@selected` directive may be used to indicate if a given select option should be "selected": -->
-비슷하게, `@selected` 디렉티브는 select 옵션 목록에서 해당 옵션이 선택된 상태임을 쉽게 표시할 수 있습니다.
+마찬가지로 `@selected` 지시문을 사용하여 주어진 선택 옵션을 "선택"해야 하는지 여부를 나타낼 수 있습니다.
 
 ```blade
 <select name="version">
@@ -579,14 +579,14 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 <!-- Additionally, the `@disabled` directive may be used to indicate if a given element should be "disabled": -->
-또한, `@disabled` 디렉티브를 사용하면 특정 요소를 손쉽게 비활성화(disabled)할 수 있습니다.
+또한 `@disabled` 지시문을 사용하여 특정 요소를 "비활성화"해야 하는지 여부를 나타낼 수 있습니다.
 
 ```blade
 <button type="submit" @disabled($errors->isNotEmpty())>Submit</button>
 ```
 
 <!-- Moreover, the `@readonly` directive may be used to indicate if a given element should be "readonly": -->
-뿐만 아니라, `@readonly` 디렉티브로 요소를 읽기 전용(readonly)으로 만들 수 있습니다.
+또한 `@readonly` 지시문을 사용하여 특정 요소가 "읽기 전용"인지 여부를 나타낼 수 있습니다.
 
 ```blade
 <input type="email"
@@ -596,7 +596,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 ```
 
 <!-- In addition, the `@required` directive may be used to indicate if a given element should be "required": -->
-추가로, `@required` 디렉티브로 요소를 필수(required) 입력 값으로 지정할 수 있습니다.
+또한 `@required` 지시문을 사용하여 특정 요소가 "필수"인지 여부를 나타낼 수 있습니다.
 
 ```blade
 <input type="text"
@@ -614,7 +614,7 @@ Blade는 조건문 이외에 반복문용 간단한 디렉티브도 제공합니
 > `@include` 디렉티브를 자유롭게 사용할 수 있지만, Blade의 [components](#components)는 데이터 및 속성 바인딩처럼 `@include` 디렉티브에는 없는 여러 이점을 제공하는 비슷한 기능을 제공합니다.
 
 <!-- Blade's `@include` directive allows you to include a Blade view from within another view. All variables that are available to the parent view will be made available to the included view: -->
-Blade의 `@include` 디렉티브를 사용하면 한 Blade 뷰 안에서 다른 뷰를 손쉽게 가져올 수 있습니다. 부모 뷰에서 사용할 수 있는 모든 변수가 포함된 뷰에서도 동일하게 사용 가능합니다.
+Blade의 `@include` 지시어를 사용하면 다른 뷰 내에 Blade 뷰를 포함할 수 있습니다. 상위 뷰에서 사용할 수 있는 모든 변수는 포함된 뷰에서도 사용할 수 있습니다.
 
 ```blade
 <div>
@@ -627,21 +627,21 @@ Blade의 `@include` 디렉티브를 사용하면 한 Blade 뷰 안에서 다른 
 ```
 
 <!-- Even though the included view will inherit all data available in the parent view, you may also pass an array of additional data that should be made available to the included view: -->
-포함된 뷰가 부모 뷰의 데이터를 자동으로 상속받지만, 별도로 추가 데이터 배열을 전달해 포함 뷰에서 사용할 수도 있습니다.
+포함된 뷰가 상위 뷰에서 사용 가능한 모든 데이터를 상속하더라도 포함된 뷰에서 사용 가능해야 하는 추가 데이터 배열을 전달할 수도 있습니다.
 
 ```blade
 @include('view.name', ['status' => 'complete'])
 ```
 
 <!-- If you attempt to `@include` a view which does not exist, Laravel will throw an error. If you would like to include a view that may or may not be present, you should use the `@includeIf` directive: -->
-존재하지 않는 뷰를 `@include`하려고 하면 Laravel은 에러를 발생시킵니다. 만약 뷰가 존재할 수도 있고 없을 수도 있는 경우 포함하고 싶다면 `@includeIf` 디렉티브를 사용하세요.
+존재하지 않는 뷰를 `@include`하려고 시도하면 Laravel에서 오류가 발생합니다. 존재하거나 존재하지 않을 수 있는 뷰를 포함하려면 `@includeIf` 지시문을 사용해야 합니다.
 
 ```blade
 @includeIf('view.name', ['status' => 'complete'])
 ```
 
 <!-- If you would like to `@include` a view if a given boolean expression evaluates to `true` or `false`, you may use the `@includeWhen` and `@includeUnless` directives: -->
-주어진 불리언 표현식이 `true` 또는 `false`로 평가되는 경우에 뷰를 `@include`하려면 `@includeWhen`, `@includeUnless` 디렉티브를 사용할 수 있습니다.
+주어진 부울 표현식이 `true` 또는 `false`로 평가될 때 뷰를 `@include`하려면 `@includeWhen` 및 `@includeUnless` 지시문을 사용할 수 있습니다.
 
 ```blade
 @includeWhen($boolean, 'view.name', ['status' => 'complete'])
@@ -650,7 +650,7 @@ Blade의 `@include` 디렉티브를 사용하면 한 Blade 뷰 안에서 다른 
 ```
 
 <!-- To include the first view that exists from a given array of views, you may use the `includeFirst` directive: -->
-여러 뷰 중 존재하는 첫 번째 뷰만 포함하고 싶을 때는 `includeFirst` 디렉티브를 사용할 수 있습니다.
+주어진 뷰 배열에 존재하는 첫 번째 뷰를 포함하려면 `includeFirst` 지시문을 사용할 수 있습니다.
 
 ```blade
 @includeFirst(['custom.admin', 'admin'], ['status' => 'complete'])
@@ -665,24 +665,24 @@ Blade의 `@include` 디렉티브를 사용하면 한 Blade 뷰 안에서 다른 
 #### Rendering Views for Collections
 
 <!-- You may combine loops and includes into one line with Blade's `@each` directive: -->
-Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 한 줄로 결합할 수 있습니다.
+Blade의 `@each` 지시문을 사용하여 루프와 포함을 한 줄로 결합할 수 있습니다.
 
 ```blade
 @each('view.name', $jobs, 'job')
 ```
 
 <!-- The `@each` directive's first argument is the view to render for each element in the array or collection. The second argument is the array or collection you wish to iterate over, while the third argument is the variable name that will be assigned to the current iteration within the view. So, for example, if you are iterating over an array of `jobs`, typically you will want to access each job as a `job` variable within the view. The array key for the current iteration will be available as the `key` variable within the view. -->
-`@each` 디렉티브의 첫 번째 인수는 배열이나 컬렉션의 각 요소에 대해 렌더링할 뷰입니다. 두 번째 인수에는 반복할 배열이나 컬렉션을, 세 번째 인수에는 현재 반복 중인 요소가 뷰 내에서 할당될 변수명을 지정합니다. 예를 들어, `jobs` 배열을 반복할 때, 보통은 각 작업을 뷰에서 `job` 변수로 접근하고 싶을 것입니다. 반복 중인 현재 요소의 배열 키는 뷰 내에서 `key` 변수로도 사용할 수 있습니다.
+`@each` 지시문의 첫 번째 인수는 배열 또는 컬렉션의 각 요소에 대해 렌더링하는 뷰입니다. 두 번째 인수는 반복하려는 배열 또는 컬렉션이고, 세 번째 인수는 뷰 내에서 현재 반복에 할당될 변수 이름입니다. 따라서 예를 들어 `jobs` 배열을 반복하는 경우 일반적으로 각 작업을 뷰 내의 `job` 변수로 액세스하려고 합니다. 현재 반복의 배열 키는 뷰 내에서 `key` 변수로 사용할 수 있습니다.
 
 <!-- You may also pass a fourth argument to the `@each` directive. This argument determines the view that will be rendered if the given array is empty. -->
-또한, `@each` 디렉티브에 네 번째 인수를 전달할 수도 있습니다. 이 인수는 지정한 배열이 비어 있을 때 렌더링할 뷰를 지정합니다.
+`@each` 지시문에 네 번째 인수를 전달할 수도 있습니다. 이 인수는 주어진 배열이 비어 있는 경우 렌더링될 뷰를 결정합니다.
 
 ```blade
 @each('view.name', $jobs, 'job', 'view.empty')
 ```
 
 > [!WARNING]
-> `@each`로 렌더링된 뷰는 부모 뷰의 변수를 상속받지 않습니다. 자식 뷰에서 부모의 변수가 꼭 필요하다면 `@foreach`와 `@include` 디렉티브를 대신 사용해야 합니다.
+> `@each`로 렌더링된 뷰는 부모 뷰의 변수들을 상속받지 않습니다. 자식 뷰에서 부모 뷰의 변수를 필요로 한다면 `@foreach`와 `@include` 디렉티브를 대신 사용해야 합니다.
 
 <a name="the-once-directive"></a>
 
@@ -690,7 +690,7 @@ Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 �
 ### The `@once` Directive
 
 <!-- The `@once` directive allows you to define a portion of the template that will only be evaluated once per rendering cycle. This may be useful for pushing a given piece of JavaScript into the page's header using [stacks](#stacks). For example, if you are rendering a given [component](#components) within a loop, you may wish to only push the JavaScript to the header the first time the component is rendered: -->
-`@once` 디렉티브를 사용하면 템플릿 내의 특정 부분을 렌더링 주기당 한 번만 실행하도록 지정할 수 있습니다. 이 기능은 [stacks](#stacks)을 이용해 한 번만 JavaScript를 페이지의 헤더에 추가하고 싶을 때 유용합니다. 예를 들어, [component](#components)를 반복 렌더링하면서 JavaScript를 처음 한 번만 헤더에 push하고 싶다면 아래와 같이 작성할 수 있습니다.
+`@once` 지시문을 사용하면 렌더링 주기당 한 번만 평가되는 템플릿 부분을 정의할 수 있습니다. 이는 [stacks](#stacks)을 사용하여 JavaScript의 특정 부분을 페이지 헤더에 푸시하는 데 유용할 수 있습니다. 예를 들어, 루프 내에서 특정 [component](#components)를 렌더링하는 경우 컴포넌트가 처음 렌더링될 때만 JavaScript를 헤더에 푸시할 수 있습니다.
 
 ```blade
 @once
@@ -703,7 +703,7 @@ Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 �
 ```
 
 <!-- Since the `@once` directive is often used in conjunction with the `@push` or `@prepend` directives, the `@pushOnce` and `@prependOnce` directives are available for your convenience: -->
-`@once` 디렉티브는 `@push`, `@prepend`와 자주 함께 쓰이므로, 편의를 위해 `@pushOnce`, `@prependOnce` 디렉티브도 제공합니다:
+`@once` 지시어는 `@push` 또는 `@prepend` 지시어와 함께 사용되는 경우가 많으므로 편의를 위해 `@pushOnce` 및 `@prependOnce` 지시어를 사용할 수 있습니다.
 
 ```blade
 @pushOnce('scripts')
@@ -719,7 +719,7 @@ Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 �
 ### Raw PHP
 
 <!-- In some situations, it's useful to embed PHP code into your views. You can use the Blade `@php` directive to execute a block of plain PHP within your template: -->
-특정 상황에서는 뷰 내부에 PHP 코드를 직접 작성해야 할 때도 있습니다. Blade의 `@php` 디렉티브를 사용하면 템플릿 안에서 순수 PHP 블록을 실행할 수 있습니다.
+어떤 상황에서는 PHP 코드를 뷰에 삽입하는 것이 유용합니다. Blade `@php` 지시문을 사용하여 템플릿 내에서 일반 PHP 블록을 실행할 수 있습니다.
 
 ```blade
 @php
@@ -735,7 +735,7 @@ Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 �
 ```
 
 <!-- A second argument may be provided to the `@use` directive to alias the imported class: -->
-`@use` 디렉티브에 두 번째 인수를 주면 임포트한 클래스에 별칭을 지정할 수 있습니다:
+가져온 클래스의 별칭을 지정하기 위해 `@use` 지시문에 두 번째 인수를 제공할 수 있습니다.
 
 ```php
 @use('App\Models\Flight', 'FlightModel')
@@ -747,7 +747,7 @@ Blade의 `@each` 디렉티브를 사용하면 반복문과 포함 지시문을 �
 ### Comments
 
 <!-- Blade also allows you to define comments in your views. However, unlike HTML comments, Blade comments are not included in the HTML returned by your application: -->
-Blade에서는 뷰에 주석을 작성할 수 있습니다. 하지만, HTML 주석과 달리 Blade 주석은 실제 애플리케이션에서 반환되는 HTML에는 포함되지 않습니다.
+Blade를 사용하면 뷰에 주석을 정의할 수도 있습니다. 그러나 HTML 주석과 달리 Blade 주석은 애플리케이션에서 반환된 HTML에 포함되지 않습니다.
 
 ```blade
 {{-- This comment will not be present in the rendered HTML --}}
@@ -759,37 +759,37 @@ Blade에서는 뷰에 주석을 작성할 수 있습니다. 하지만, HTML 주�
 ## Components
 
 <!-- Components and slots provide similar benefits to sections, layouts, and includes; however, some may find the mental model of components and slots easier to understand. There are two approaches to writing components: class based components and anonymous components. -->
-컴포넌트와 슬롯은 section, layout, include 등과 비슷한 이점을 제공하지만, 어떤 개발자에게는 컴포넌트와 슬롯의 개념이 더 이해하기 쉬울 수 있습니다. 컴포넌트 작성 방식에는 클래스 기반 컴포넌트와 익명 컴포넌트, 두 가지 방식이 있습니다.
+컴포넌트와 슬롯(slots)은 section, layout, include가 제공하는 이점과 유사하지만, 컴포넌트와 슬롯의 개념이 더 이해하기 쉬울 수 있습니다. 컴포넌트를 작성하는 방법은 크게 클래스 기반 컴포넌트와 익명 컴포넌트 두 가지가 있습니다.
 
 <!-- To create a class based component, you may use the `make:component` Artisan command. To illustrate how to use components, we will create a simple `Alert` component. The `make:component` command will place the component in the `app/View/Components` directory: -->
-클래스 기반 컴포넌트를 생성하려면 `make:component` 아티즌 명령어를 사용할 수 있습니다. 컴포넌트 사용 방법을 예시로 보여드리기 위해 간단한 `Alert` 컴포넌트를 만들어보겠습니다. `make:component` 명령어는 컴포넌트를 `app/View/Components` 디렉터리에 생성합니다.
+클래스 기반 컴포넌트를 만들려면 `make:component` Artisan 명령어를 사용할 수 있습니다. 사용 예시로, 간단한 `Alert` 컴포넌트를 만들어 보겠습니다. `make:component` 명령어는 컴포넌트를 `app/View/Components` 디렉터리에 생성합니다.
 
 ```shell
 php artisan make:component Alert
 ```
 
 <!-- The `make:component` command will also create a view template for the component. The view will be placed in the `resources/views/components` directory. When writing components for your own application, components are automatically discovered within the `app/View/Components` directory and `resources/views/components` directory, so no further component registration is typically required. -->
-`make:component` 명령어는 컴포넌트용 뷰 템플릿도 자동으로 만들어줍니다. 이 뷰 파일은 `resources/views/components` 디렉터리에 생성됩니다. 직접 개발하는 애플리케이션용 컴포넌트는 `app/View/Components`와 `resources/views/components` 디렉터리에서 자동으로 감지되므로, 별도의 등록 작업이 필요하지 않습니다.
+`make:component` 명령은 컴포넌트에 대한 뷰 템플릿도 생성합니다. 뷰는 `resources/views/components` 디렉토리에 배치됩니다. 자신의 애플리케이션에 대한 컴포넌트를 작성할 때 컴포넌트는 `app/View/Components` 디렉터리 및 `resources/views/components` 디렉터리 내에서 자동으로 검색되므로 일반적으로 추가 컴포넌트 등록이 필요하지 않습니다.
 
 <!-- You may also create components within subdirectories: -->
-서브 디렉터리에도 컴포넌트를 생성할 수 있습니다:
+하위 디렉터리 내에 컴포넌트를 생성할 수도 있습니다.
 
 ```shell
 php artisan make:component Forms/Input
 ```
 
 <!-- The command above will create an `Input` component in the `app/View/Components/Forms` directory and the view will be placed in the `resources/views/components/forms` directory. -->
-위 명령은 `app/View/Components/Forms` 디렉터리에 `Input` 컴포넌트 클래스를, `resources/views/components/forms` 디렉터리에 뷰 파일을 생성합니다.
+위 명령은 `app/View/Components/Forms` 디렉터리에 `Input` 컴포넌트를 생성하고 뷰는 `resources/views/components/forms` 디렉터리에 배치됩니다.
 
 <!-- If you would like to create an anonymous component (a component with only a Blade template and no class), you may use the `--view` flag when invoking the `make:component` command: -->
-익명 컴포넌트(클래스 없이 Blade 템플릿만 존재하는 컴포넌트)를 만들고 싶으면, `make:component` 명령에 `--view` 플래그를 추가합니다.
+만약 클래스 없이 Blade 템플릿 파일만 가지는 익명 컴포넌트를 생성하고 싶다면, `make:component` 명령 실행 시 `--view` 플래그를 사용하면 됩니다.
 
 ```shell
 php artisan make:component forms.input --view
 ```
 
 <!-- The command above will create a Blade file at `resources/views/components/forms/input.blade.php` which can be rendered as a component via `<x-forms.input />`. -->
-이 명령은 `resources/views/components/forms/input.blade.php` 파일을 만들며, `<x-forms.input />` 형태로 컴포넌트를 렌더링할 수 있습니다.
+위 명령어는 `resources/views/components/forms/input.blade.php`에 Blade 파일을 생성하며, `<x-forms.input />` 형태로 컴포넌트를 렌더링할 수 있습니다.
 
 <a name="manually-registering-package-components"></a>
 
@@ -797,10 +797,10 @@ php artisan make:component forms.input --view
 #### Manually Registering Package Components
 
 <!-- When writing components for your own application, components are automatically discovered within the `app/View/Components` directory and `resources/views/components` directory. -->
-자신의 애플리케이션에서는 컴포넌트가 `app/View/Components`와 `resources/views/components` 디렉터리에서 자동으로 감지됩니다.
+자체 애플리케이션용 컴포넌트를 작성하면 `app/View/Components` 디렉터리와 `resources/views/components` 디렉터리에서 컴포넌트를 자동으로 검색합니다.
 
 <!-- However, if you are building a package that utilizes Blade components, you will need to manually register your component class and its HTML tag alias. You should typically register your components in the `boot` method of your package's service provider: -->
-하지만 Blade 컴포넌트를 사용하는 패키지를 개발하는 경우에는 컴포넌트 클래스와 HTML 태그 별칭을 직접 등록해야 합니다. 일반적으로 패키지의 서비스 프로바이더 `boot` 메서드에서 등록합니다:
+그러나 Blade 컴포넌트를 활용하는 패키지를 구축하는 경우 컴포넌트 클래스와 해당 HTML 태그 별칭을 수동으로 등록해야 합니다. 일반적으로 패키지 서비스 프로바이더의 `boot` 메서드에 컴포넌트를 등록해야 합니다.
 
 ```
 use Illuminate\Support\Facades\Blade;
@@ -815,14 +815,14 @@ public function boot(): void
 ```
 
 <!-- Once your component has been registered, it may be rendered using its tag alias: -->
-컴포넌트를 등록하면, 등록된 태그 별칭으로 컴포넌트를 렌더링할 수 있습니다:
+컴포넌트를 등록한 후에는 태그 별칭을 사용해 렌더링할 수 있습니다:
 
 ```blade
 <x-package-alert/>
 ```
 
 <!-- Alternatively, you may use the `componentNamespace` method to autoload component classes by convention. For example, a `Nightshade` package might have `Calendar` and `ColorPicker` components that reside within the `Package\Views\Components` namespace: -->
-또는, `componentNamespace` 메서드를 사용해서 네임스페이스별로 컴포넌트 클래스를 자동으로 로드할 수도 있습니다. 예를 들어, `Nightshade` 패키지에 `Calendar`, `ColorPicker` 컴포넌트가 `Package\Views\Components` 네임스페이스 아래에 있다면 다음과 같이 등록할 수 있습니다.
+또는 `componentNamespace` 메서드를 사용하여 규칙에 따라 컴포넌트 클래스를 자동 로드할 수도 있습니다. 예를 들어, `Nightshade` 패키지에는 `Package\Views\Components` 네임스페이스 내에 상주하는 `Calendar` 및 `ColorPicker` 컴포넌트가 있을 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Blade;
@@ -837,7 +837,7 @@ public function boot(): void
 ```
 
 <!-- This will allow the usage of package components by their vendor namespace using the `package-name::` syntax: -->
-이렇게 등록하면, `package-name::` 문법을 사용하여 다음과 같이 벤더 네임스페이스로 패키지 컴포넌트를 사용할 수 있습니다.
+이렇게 하면 `package-name::` 구문을 사용해 벤더 네임스페이스를 통해 패키지 컴포넌트를 사용할 수 있습니다:
 
 ```blade
 <x-nightshade::calendar />
@@ -845,7 +845,7 @@ public function boot(): void
 ```
 
 <!-- Blade will automatically detect the class that's linked to this component by pascal-casing the component name. Subdirectories are also supported using "dot" notation. -->
-Blade는 컴포넌트명과 연결된 클래스를 자동으로 파스칼 케이스로 탐색합니다. 서브디렉터리가 있다면 "dot" 표기법도 지원합니다.
+Blade는 컴포넌트 이름을 파스칼 표기법으로 변환해 해당 컴포넌트에 연결된 클래스를 자동으로 감지합니다. 하위 디렉터리도 점 표기법으로 지원합니다.
 
 <a name="rendering-components"></a>
 
@@ -853,7 +853,7 @@ Blade는 컴포넌트명과 연결된 클래스를 자동으로 파스칼 케이
 ### Rendering Components
 
 <!-- To display a component, you may use a Blade component tag within one of your Blade templates. Blade component tags start with the string `x-` followed by the kebab case name of the component class: -->
-컴포넌트를 화면에 표시하려면 Blade 템플릿에서 Blade 컴포넌트 태그를 사용할 수 있습니다. 컴포넌트 태그는 `x-`로 시작하고, 컴포넌트 클래스명을 케밥 케이스(kebab-case)로 변환해 이어붙입니다.
+컴포넌트를 표시하려면 Blade 템플릿 중 하나에서 Blade 컴포넌트 태그를 사용할 수 있습니다. Blade 컴포넌트 태그는 `x-` 문자열로 시작하고 그 뒤에 컴포넌트 클래스의 케밥 케이스 이름이 옵니다.
 
 ```blade
 <x-alert/>
@@ -862,7 +862,7 @@ Blade는 컴포넌트명과 연결된 클래스를 자동으로 파스칼 케이
 ```
 
 <!-- If the component class is nested deeper within the `app/View/Components` directory, you may use the `.` character to indicate directory nesting. For example, if we assume a component is located at `app/View/Components/Inputs/Button.php`, we may render it like so: -->
-컴포넌트 클래스가 `app/View/Components` 디렉터리 내 더 하위에 존재한다면, 디렉터리 구조를 점(`.`)으로 표현할 수 있습니다. 예를 들어, `app/View/Components/Inputs/Button.php`에 컴포넌트가 있다면 다음과 같이 렌더링합니다.
+컴포넌트 클래스가 `app/View/Components` 디렉터리 내에서 더 깊게 중첩된 경우 `.` 문자를 사용하여 디렉터리 중첩을 나타낼 수 있습니다. 예를 들어 컴포넌트가 `app/View/Components/Inputs/Button.php`에 있다고 가정하면 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-inputs.button/>
@@ -889,14 +889,14 @@ public function shouldRender(): bool
 ### Passing Data to Components
 
 <!-- You may pass data to Blade components using HTML attributes. Hard-coded, primitive values may be passed to the component using simple HTML attribute strings. PHP expressions and variables should be passed to the component via attributes that use the `:` character as a prefix: -->
-Blade 컴포넌트에 데이터를 전달하려면 HTML 속성(attribute)를 사용할 수 있습니다. PHP 변수나 식이 아닌 일반 상수(primitive) 값은 일반 HTML 속성처럼 전달하면 되고, PHP 표현식이나 변수를 전달할 때는 속성 이름 앞에 콜론(`:`)을 붙여서 사용합니다.
+HTML 속성을 사용하여 Blade 컴포넌트에 데이터를 전달할 수 있습니다. 하드 코딩된 기본형 값은 간단한 HTML 속성 문자열을 사용하여 컴포넌트에 전달될 수 있습니다. PHP 표현식과 변수는 `:` 문자를 접두사로 사용하는 속성을 통해 컴포넌트에 전달되어야 합니다.
 
 ```blade
 <x-alert type="error" :message="$message"/>
 ```
 
 <!-- You should define all of the component's data attributes in its class constructor. All public properties on a component will automatically be made available to the component's view. It is not necessary to pass the data to the view from the component's `render` method: -->
-컴포넌트 클래스의 생성자에서 컴포넌트의 모든 데이터 속성을 정의해야 합니다. 컴포넌트의 public 속성은 자동으로 컴포넌트 뷰에서 사용할 수 있게 됩니다. 컴포넌트의 `render` 메서드에서 데이터를 뷰에 따로 넘겨줄 필요는 없습니다.
+클래스 생성자에서 컴포넌트의 모든 데이터 속성을 정의해야 합니다. 컴포넌트의 모든 공용 속성은 컴포넌트의 뷰에서 자동으로 사용할 수 있게 됩니다. 컴포넌트의 `render` 메서드에서 뷰로 데이터를 전달할 필요는 없습니다.
 
 ```
 <?php
@@ -927,7 +927,7 @@ class Alert extends Component
 ```
 
 <!-- When your component is rendered, you may display the contents of your component's public variables by echoing the variables by name: -->
-컴포넌트가 렌더링될 때, 컴포넌트의 public 변수값은 변수명 그대로 출력할 수 있습니다.
+컴포넌트가 렌더링되면 변수를 이름으로 에코하여 컴포넌트의 공용 변수 내용을 표시할 수 있습니다.
 
 ```blade
 <div class="alert alert-{{ $type }}">
@@ -941,7 +941,7 @@ class Alert extends Component
 #### Casing
 
 <!-- Component constructor arguments should be specified using `camelCase`, while `kebab-case` should be used when referencing the argument names in your HTML attributes. For example, given the following component constructor: -->
-컴포넌트 생성자 인수는 `camelCase`로 작성해야 하며, HTML 속성으로 참조할 때는 `kebab-case`로 변환해야 합니다. 예를 들어, 다음과 같이 컴포넌트를 정의한 경우:
+컴포넌트 생성자 인수는 `camelCase`를 사용하여 지정해야 하며, `kebab-case`는 HTML 속성에서 인수 이름을 참조할 때 사용해야 합니다. 예를 들어 다음과 같은 컴포넌트 생성자가 있다고 가정합니다.
 
 ```
 /**
@@ -953,7 +953,7 @@ public function __construct(
 ```
 
 <!-- The `$alertType` argument may be provided to the component like so: -->
-`$alertType` 인수는 아래처럼 컴포넌트에 전달할 수 있습니다.
+`$alertType` 인수는 다음과 같이 컴포넌트에 제공될 수 있습니다.
 
 ```blade
 <x-alert alert-type="danger" />
@@ -965,7 +965,7 @@ public function __construct(
 #### Short Attribute Syntax
 
 <!-- When passing attributes to components, you may also use a "short attribute" syntax. This is often convenient since attribute names frequently match the variable names they correspond to: -->
-컴포넌트에 속성을 전달할 때 "짧은 속성 표기법"도 사용할 수 있습니다. 변수명과 속성명이 일치할 때 특히 유용합니다.
+속성을 컴포넌트에 전달할 때 "짧은 속성" 구문을 사용할 수도 있습니다. 속성 이름은 해당 변수 이름과 자주 일치하므로 이는 편리한 경우가 많습니다.
 
 ```blade
 {{-- Short attribute syntax... --}}
@@ -990,7 +990,7 @@ Alpine.js 등 일부 JavaScript 프레임워크는 콜론으로 시작하는 속
 ```
 
 <!-- The following HTML will be rendered by Blade: -->
-이 경우 Blade는 다음과 같은 HTML을 렌더링합니다.
+다음 HTML은 Blade에 의해 렌더링됩니다.
 
 ```blade
 <button :class="{ danger: isDeleting }">
@@ -1004,7 +1004,7 @@ Alpine.js 등 일부 JavaScript 프레임워크는 콜론으로 시작하는 속
 #### Component Methods
 
 <!-- In addition to public variables being available to your component template, any public methods on the component may be invoked. For example, imagine a component that has an `isSelected` method: -->
-컴포넌트 템플릿에서는 public 변수뿐 아니라 public 메서드도 사용할 수 있습니다. 예를 들어, `isSelected` 메서드를 갖는 컴포넌트가 있다고 할 때:
+컴포넌트 템플릿에 사용할 수 있는 공용 변수 외에도 컴포넌트의 모든 공용 메서드를 호출할 수 있습니다. 예를 들어 `isSelected` 메서드가 있는 컴포넌트를 상상해 보세요.
 
 ```
 /**
@@ -1031,7 +1031,7 @@ public function isSelected(string $option): bool
 #### Accessing Attributes and Slots Within Component Classes
 
 <!-- Blade components also allow you to access the component name, attributes, and slot inside the class's render method. However, in order to access this data, you should return a closure from your component's `render` method. The closure will receive a `$data` array as its only argument. This array will contain several elements that provide information about the component: -->
-Blade 컴포넌트에서는 렌더 메서드 내부에서 컴포넌트명, 속성, 슬롯에 접근할 수도 있습니다. 이 데이터를 사용하려면 `render` 메서드에서 클로저를 반환해야 하며, 해당 클로저의 인수로는 `$data` 배열이 전달됩니다. 이 배열 안에 컴포넌트와 관련된 다양한 정보가 담겨 있습니다:
+Blade 컴포넌트에서는 렌더 메서드 내부에서 컴포넌트명, 속성, 슬롯에 접근할 수도 있습니다. 이 데이터를 사용하려면 `render` 메서드에서 클로저를 반환해야 하며, 해당 클로저의 유일한 인수로 `$data` 배열이 전달됩니다. 이 배열 안에 컴포넌트와 관련된 다양한 정보가 담겨 있습니다:
 
 ```
 use Closure;
@@ -1052,10 +1052,10 @@ public function render(): Closure
 ```
 
 <!-- The `componentName` is equal to the name used in the HTML tag after the `x-` prefix. So `<x-alert />`'s `componentName` will be `alert`. The `attributes` element will contain all of the attributes that were present on the HTML tag. The `slot` element is an `Illuminate\Support\HtmlString` instance with the contents of the component's slot. -->
-`componentName`은 HTML 태그의 `x-` 접두사를 뺀 이름과 동일합니다. 예를 들어 `<x-alert />`라면 `componentName`은 `alert`가 됩니다. `attributes`는 해당 태그에 지정된 모든 속성을 담고 있습니다. `slot`은 컴포넌트 슬롯의 내용을 담는 `Illuminate\Support\HtmlString` 인스턴스입니다.
+`componentName`는 HTML 태그에서 `x-` 접두사 뒤에 사용되는 이름과 같습니다. 따라서 `<x-alert />`의 `componentName`는 `alert`가 됩니다. `attributes` 요소에는 HTML 태그에 있던 모든 속성이 포함됩니다. `slot` 요소는 컴포넌트 슬롯의 콘텐츠가 포함된 `Illuminate\Support\HtmlString` 인스턴스입니다.
 
 <!-- The closure should return a string. If the returned string corresponds to an existing view, that view will be rendered; otherwise, the returned string will be evaluated as an inline Blade view. -->
-이 클로저는 문자열을 반환해야 하며, 반환값이 실제 존재하는 뷰 경로라면 해당 뷰가 렌더링되고, 그렇지 않으면 인라인 Blade 뷰로 평가됩니다.
+클로저는 문자열을 반환해야 합니다. 반환된 문자열이 기존 뷰에 해당하는 경우 해당 뷰가 렌더링됩니다. 그렇지 않으면 반환된 문자열은 인라인 Blade 뷰로 평가됩니다.
 
 <a name="additional-dependencies"></a>
 
@@ -1063,7 +1063,7 @@ public function render(): Closure
 #### Additional Dependencies
 
 <!-- If your component requires dependencies from Laravel's [service container](/docs/10.x/container), you may list them before any of the component's data attributes and they will automatically be injected by the container: -->
-컴포넌트에서 Laravel의 [service container](/docs/10.x/container)로부터 의존성을 주입받아야 할 때는, 컴포넌트의 데이터 속성들 앞에 필요한 의존성을 선언하면 자동으로 주입됩니다.
+컴포넌트에 Laravel의 [service container](/docs/10.x/container)의 종속성이 필요한 경우 컴포넌트의 데이터 속성 앞에 이를 나열할 수 있으며 컨테이너에 의해 자동으로 주입됩니다.
 
 ```php
 use App\Services\AlertCreator;
@@ -1084,7 +1084,7 @@ public function __construct(
 #### Hiding Attributes / Methods
 
 <!-- If you would like to prevent some public methods or properties from being exposed as variables to your component template, you may add them to an `$except` array property on your component: -->
-컴포넌트 템플릿에서 특정 public 메서드나 속성을 노출하고 싶지 않다면, 컴포넌트 클래스의 `$except` 배열 속성에 해당 이름을 추가하면 됩니다.
+일부 공용 메서드나 속성이 컴포넌트 템플릿에 변수로 노출되는 것을 방지하려면 해당 항목을 컴포넌트의 `$except` 배열 속성에 추가할 수 있습니다.
 
 ```
 <?php
@@ -1117,14 +1117,14 @@ class Alert extends Component
 ### Component Attributes
 
 <!-- We've already examined how to pass data attributes to a component; however, sometimes you may need to specify additional HTML attributes, such as `class`, that are not part of the data required for a component to function. Typically, you want to pass these additional attributes down to the root element of the component template. For example, imagine we want to render an `alert` component like so: -->
-앞서 데이터 속성을 컴포넌트에 전달하는 방법을 알아보았습니다. 하지만 종종 컴포넌트 동작과 무관한 추가 HTML 속성(예: `class`)을 지정해야 할 때가 있습니다. 이런 추가 속성들은 보통 컴포넌트 템플릿의 루트 요소에 전달하고 싶을 것입니다. 예를 들어, `alert` 컴포넌트를 다음과 같이 렌더링한다고 가정해봅니다.
+우리는 이미 데이터 속성을 컴포넌트에 전달하는 방법을 살펴보았습니다. 그러나 때로는 컴포넌트가 작동하는 데 필요한 데이터의 일부가 아닌 `class`와 같은 추가 HTML 속성을 지정해야 할 수도 있습니다. 일반적으로 이러한 추가 특성을 컴포넌트 템플릿의 루트 요소에 전달하려고 합니다. 예를 들어 다음과 같이 `alert` 컴포넌트를 렌더링한다고 가정해 보겠습니다.
 
 ```blade
 <x-alert type="error" :message="$message" class="mt-4"/>
 ```
 
 <!-- All of the attributes that are not part of the component's constructor will automatically be added to the component's "attribute bag". This attribute bag is automatically made available to the component via the `$attributes` variable. All of the attributes may be rendered within the component by echoing this variable: -->
-컴포넌트 생성자에 정의하지 않은 모든 속성은 자동으로 컴포넌트의 “속성 백(attribute bag)”에 포함됩니다. 이 속성 백은 `$attributes` 변수로 컴포넌트에서 사용할 수 있습니다. 컴포넌트에서 이 변수를 출력하면 모든 속성이 렌더링됩니다.
+컴포넌트 생성자의 일부가 아닌 모든 속성은 컴포넌트의 "속성 모음"에 자동으로 추가됩니다. 이 속성 백은 `$attributes` 변수를 통해 컴포넌트에 자동으로 사용 가능해집니다. 모든 속성은 다음 변수를 에코하여 컴포넌트 내에서 렌더링될 수 있습니다.
 
 ```blade
 <div {{ $attributes }}>
@@ -1133,7 +1133,7 @@ class Alert extends Component
 ```
 
 > [!WARNING]
-> 현재로서는 컴포넌트 태그 내에서 `@env`와 같은 디렉티브를 사용하는 것이 지원되지 않습니다. 예를 들어, `<x-alert :live="@env('production')"/>`는 컴파일되지 않습니다.
+> 컴포넌트 태그에서 `@env` 같은 디렉티브 사용은 현재 지원되지 않습니다. 예를 들어 `<x-alert :live="@env('production')"/>`와 같은 코드는 컴파일되지 않습니다.
 
 <a name="default-merged-attributes"></a>
 
@@ -1150,14 +1150,14 @@ class Alert extends Component
 ```
 
 <!-- If we assume this component is utilized like so: -->
-이 컴포넌트를 아래와 같이 사용하면:
+이 컴포넌트가 다음과 같이 활용된다고 가정하면:
 
 ```blade
 <x-alert type="error" :message="$message" class="mb-4"/>
 ```
 
 <!-- The final, rendered HTML of the component will appear like the following: -->
-최종 렌더된 결과는 아래와 같이 나오게 됩니다:
+컴포넌트의 최종 렌더링된 HTML은 다음과 같이 표시됩니다.
 
 ```blade
 <div class="alert alert-error mb-4">
@@ -1171,7 +1171,7 @@ class Alert extends Component
 #### Conditionally Merge Classes
 
 <!-- Sometimes you may wish to merge classes if a given condition is `true`. You can accomplish this via the `class` method, which accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list: -->
-특정 조건이 `true`일 때 클래스를 병합하고 싶을 때는 `class` 메서드를 사용할 수 있습니다. 이 메서드는 클래스명을 키, 조건식을 값으로 갖는 배열을 받으며, 배열의 키가 숫자라면 무조건 클래스 목록에 추가됩니다.
+때로는 주어진 조건이 `true`인 경우 클래스를 병합하고 싶을 수도 있습니다. 이 작업은 배열 키에 추가하려는 클래스가 포함되어 있고 값은 부울 표현식인 클래스 배열을 허용하는 `class` 메서드를 통해 수행할 수 있습니다. 배열 요소에 숫자 키가 있으면 렌더링된 클래스 목록에 항상 포함됩니다.
 
 ```blade
 <div {{ $attributes->class(['p-4', 'bg-red' => $hasError]) }}>
@@ -1180,7 +1180,7 @@ class Alert extends Component
 ```
 
 <!-- If you need to merge other attributes onto your component, you can chain the `merge` method onto the `class` method: -->
-다른 속성을 함께 병합하려면, `class` 뒤에 `merge`를 체이닝해서 사용할 수 있습니다.
+다른 속성을 컴포넌트에 병합해야 하는 경우 `merge` 메서드를 `class` 메서드에 연결할 수 있습니다.
 
 ```blade
 <button {{ $attributes->class(['p-4'])->merge(['type' => 'button']) }}>
@@ -1189,7 +1189,7 @@ class Alert extends Component
 ```
 
 > [!NOTE]
-> 병합 속성이 적용되지 않는 다른 HTML 요소에 대해서 조건부 클래스를 컴파일하려면 [`@class` directive](#conditional-classes)를 사용할 수 있습니다.
+> 병합 속성이 필요 없는 다른 HTML 요소에서 조건부 클래스를 처리하고 싶다면 [`@class` directive](#conditional-classes)를 사용할 수 있습니다.
 
 <a name="non-class-attribute-merging"></a>
 
@@ -1206,7 +1206,7 @@ class Alert extends Component
 ```
 
 <!-- To render the button component with a custom `type`, it may be specified when consuming the component. If no type is specified, the `button` type will be used: -->
-버튼 컴포넌트를 커스텀 `type`으로 렌더링하려면 사용 시 속성을 지정하면 되고, 지정하지 않으면 기본적으로 `button` 타입이 사용됩니다.
+사용자 지정 `type`를 사용하여 버튼 컴포넌트를 렌더링하려면 컴포넌트를 사용할 때 지정할 수 있습니다. 유형이 지정되지 않으면 `button` 유형이 사용됩니다.
 
 ```blade
 <x-button type="submit">
@@ -1215,7 +1215,7 @@ class Alert extends Component
 ```
 
 <!-- The rendered HTML of the `button` component in this example would be: -->
-이 예시에서 `button` 컴포넌트가 렌더링하는 HTML은 다음과 같습니다.
+이 예에서 `button` 컴포넌트의 렌더링된 HTML은 다음과 같습니다.
 
 ```blade
 <button type="submit">
@@ -1266,7 +1266,7 @@ class Alert extends Component
 ```
 
 <!-- If you would like to check if an attribute is present on the component, you may use the `has` method. This method accepts the attribute name as its only argument and returns a boolean indicating whether or not the attribute is present: -->
-컴포넌트에 특정 속성이 존재하는지 확인하려면 `has` 메서드를 쓸 수 있습니다. 속성명을 인수로 주면, 해당 속성의 존재 여부를 불린값으로 반환합니다.
+컴포넌트에 특정 속성이 존재하는지 확인하려면 `has` 메서드를 쓸 수 있습니다. 속성명을 유일한 인수로 주면, 해당 속성의 존재 여부를 불린값으로 반환합니다.
 
 ```blade
 @if ($attributes->has('class'))
@@ -1305,7 +1305,7 @@ class Alert extends Component
 ### Reserved Keywords
 
 <!-- By default, some keywords are reserved for Blade's internal use in order to render components. The following keywords cannot be defined as public properties or method names within your components: -->
-기본적으로, 일부 키워드는 Blade 내부적으로 컴포넌트 렌더링에 사용되므로, 자신의 컴포넌트에서 public 속성이나 메서드 이름으로 정의할 수 없습니다.
+기본적으로 일부 키워드는 컴포넌트를 렌더링하기 위해 Blade의 내부 사용을 위해 예약되어 있습니다. 다음 키워드는 컴포넌트 내에서 공용 속성이나 메서드 이름으로 정의할 수 없습니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -1336,7 +1336,7 @@ class Alert extends Component
 ### Slots
 
 <!-- You will often need to pass additional content to your component via "slots". Component slots are rendered by echoing the `$slot` variable. To explore this concept, let's imagine that an `alert` component has the following markup: -->
-컴포넌트에 "슬롯(slot)"을 통해 추가적인 내용을 전달해야 하는 경우가 자주 있습니다. 컴포넌트 슬롯은 `$slot` 변수를 출력하여 렌더링됩니다. 이 개념을 쉽게 이해하기 위해, `alert` 컴포넌트가 아래와 같은 마크업을 가지고 있다고 가정해보겠습니다.
+"슬롯"을 통해 컴포넌트에 추가 콘텐츠를 전달해야 하는 경우가 종종 있습니다. 컴포넌트 슬롯은 `$slot` 변수를 출력하여 렌더링됩니다. 이 개념을 살펴보기 위해 `alert` 컴포넌트에 다음 마크업이 있다고 가정해 보겠습니다.
 
 ```blade
 <!-- /resources/views/components/alert.blade.php -->
@@ -1347,7 +1347,7 @@ class Alert extends Component
 ```
 
 <!-- We may pass content to the `slot` by injecting content into the component: -->
-컴포넌트에 내용을 삽입하면 해당 내용을 `slot`으로 전달할 수 있습니다.
+컴포넌트에 콘텐츠를 주입하여 `slot`에 콘텐츠를 전달할 수 있습니다.
 
 ```blade
 <x-alert>
@@ -1369,7 +1369,7 @@ class Alert extends Component
 ```
 
 <!-- You may define the content of the named slot using the `x-slot` tag. Any content not within an explicit `x-slot` tag will be passed to the component in the `$slot` variable: -->
-명명된 슬롯의 내용을 정의하려면 `x-slot` 태그를 활용할 수 있습니다. `x-slot` 태그에 명시적으로 포함되지 않은 내용은 모두 `$slot` 변수로 컴포넌트에 전달됩니다.
+`x-slot` 태그를 사용하여 명명된 슬롯의 내용을 정의할 수 있습니다. 명시적인 `x-slot` 태그 내에 없는 모든 콘텐츠는 `$slot` 변수에 담겨 컴포넌트에 전달됩니다.
 
 ```xml
 <x-alert>
@@ -1411,7 +1411,7 @@ class Alert extends Component
 #### Scoped Slots
 
 <!-- If you have used a JavaScript framework such as Vue, you may be familiar with "scoped slots", which allow you to access data or methods from the component within your slot. You may achieve similar behavior in Laravel by defining public methods or properties on your component and accessing the component within your slot via the `$component` variable. In this example, we will assume that the `x-alert` component has a public `formatAlert` method defined on its component class: -->
-Vue 등 자바스크립트 프레임워크에서 "스코프 슬롯(scoped slot)"을 사용해본 적이 있다면, 슬롯 내부에서 컴포넌트의 데이터나 메서드에 접근할 수 있다는 점을 아실 것입니다. Laravel에서도 이와 유사한 방식으로 컴포넌트 클래스에 public 메서드나 프로퍼티를 정의하고, 슬롯 내에서 `$component` 변수를 통해 접근할 수 있습니다. 아래 예시는 `x-alert` 컴포넌트 클래스에 public `formatAlert` 메서드가 정의되어 있다고 가정한 예시입니다.
+Vue와 같은 JavaScript 프레임워크를 사용한 적이 있다면 슬롯 안에서 컴포넌트의 데이터나 메서드에 액세스할 수 있는 "범위 지정 슬롯"에 익숙할 수 있습니다. 컴포넌트에 공용 메서드나 속성을 정의하고 슬롯 안에서 `$component` 변수를 통해 해당 컴포넌트에 액세스하면 Laravel에서 유사한 동작을 얻을 수 있습니다. 이 예에서는 `x-alert` 컴포넌트의 컴포넌트 클래스에 공개 `formatAlert` 메서드가 정의되어 있다고 가정합니다.
 
 ```blade
 <x-alert>
@@ -1429,7 +1429,7 @@ Vue 등 자바스크립트 프레임워크에서 "스코프 슬롯(scoped slot)"
 #### Slot Attributes
 
 <!-- Like Blade components, you may assign additional [attributes](#component-attributes) to slots such as CSS class names: -->
-Blade 컴포넌트와 마찬가지로, 슬롯에도 CSS 클래스와 같은 [attributes](#component-attributes)을 추가할 수 있습니다.
+Blade 컴포넌트와 마찬가지로 슬롯에도 CSS 클래스 이름과 같은 추가 [attributes](#component-attributes)를 할당할 수 있습니다.
 
 ```xml
 <x-card class="shadow-sm">
@@ -1446,7 +1446,7 @@ Blade 컴포넌트와 마찬가지로, 슬롯에도 CSS 클래스와 같은 [att
 ```
 
 <!-- To interact with slot attributes, you may access the `attributes` property of the slot's variable. For more information on how to interact with attributes, please consult the documentation on [component attributes](#component-attributes): -->
-슬롯 속성과 상호작용하려면 슬롯 변수의 `attributes` 프로퍼티에 접근할 수 있습니다. 속성과 관련된 보다 자세한 내용은 [component attributes](#component-attributes) 문서를 참고하시기 바랍니다.
+슬롯 속성과 상호 작용하려면 슬롯 변수의 `attributes` 속성에 액세스하면 됩니다. 속성과 상호 작용하는 방법에 대한 자세한 내용은 [component attributes](#component-attributes) 문서를 참조하세요.
 
 ```blade
 @props([
@@ -1495,7 +1495,7 @@ public function render(): string
 #### Generating Inline View Components
 
 <!-- To create a component that renders an inline view, you may use the `inline` option when executing the `make:component` command: -->
-인라인 뷰를 렌더링하는 컴포넌트를 생성하려면, `make:component` 명령어 실행 시 `inline` 옵션을 사용할 수 있습니다.
+인라인 뷰를 렌더링하는 컴포넌트를 생성하려면 `make:component` 명령을 실행할 때 `inline` 옵션을 사용할 수 있습니다.
 
 ```shell
 php artisan make:component Alert --inline
@@ -1507,7 +1507,7 @@ php artisan make:component Alert --inline
 ### Dynamic Components
 
 <!-- Sometimes you may need to render a component but not know which component should be rendered until runtime. In this situation, you may use Laravel's built-in `dynamic-component` component to render the component based on a runtime value or variable: -->
-어떤 컴포넌트를 렌더링할지 런타임에서 결정해야 하는 경우가 있습니다. 이때는 Laravel에 내장된 `dynamic-component` 컴포넌트를 사용하여, 런타임 값이나 변수 기반으로 컴포넌트를 렌더링할 수 있습니다.
+때로는 컴포넌트를 렌더링해야 하지만 런타임까지 어떤 컴포넌트를 렌더링해야 하는지 알 수 없는 경우가 있습니다. 이 상황에서는 Laravel에 내장된 `dynamic-component` 컴포넌트를 사용하여 런타임 값이나 변수를 기반으로 컴포넌트를 렌더링할 수 있습니다.
 
 ```blade
 // $componentName = "secondary-button";
@@ -1543,7 +1543,7 @@ public function boot(): void
 ```
 
 <!-- Once your component has been registered, it may be rendered using its tag alias: -->
-이렇게 등록한 컴포넌트는 아래처럼 태그 별칭으로 렌더링할 수 있습니다.
+컴포넌트를 등록한 후에는 태그 별칭을 사용해 렌더링할 수 있습니다:
 
 ```blade
 <x-package-alert/>
@@ -1553,7 +1553,7 @@ public function boot(): void
 #### Autoloading Package Components
 
 <!-- Alternatively, you may use the `componentNamespace` method to autoload component classes by convention. For example, a `Nightshade` package might have `Calendar` and `ColorPicker` components that reside within the `Package\Views\Components` namespace: -->
-또는 `componentNamespace` 메서드를 사용하여 관례에 따라 컴포넌트 클래스를 자동 로딩할 수도 있습니다. 예를 들어, `Nightshade`라는 패키지에 `Package\Views\Components` 네임스페이스 내에 `Calendar`와 `ColorPicker` 컴포넌트가 있다고 가정해보겠습니다.
+또는 `componentNamespace` 메서드를 사용하여 규칙에 따라 컴포넌트 클래스를 자동 로드할 수도 있습니다. 예를 들어, `Nightshade` 패키지에는 `Package\Views\Components` 네임스페이스 내에 상주하는 `Calendar` 및 `ColorPicker` 컴포넌트가 있을 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Blade;
@@ -1568,7 +1568,7 @@ public function boot(): void
 ```
 
 <!-- This will allow the usage of package components by their vendor namespace using the `package-name::` syntax: -->
-이렇게 하면 패키지 컴포넌트를 `package-name::` 네임스페이스로 아래와 같이 사용할 수 있습니다.
+이렇게 하면 `package-name::` 구문을 사용해 벤더 네임스페이스의 패키지 컴포넌트를 사용할 수 있습니다:
 
 ```blade
 <x-nightshade::calendar />
@@ -1576,7 +1576,7 @@ public function boot(): void
 ```
 
 <!-- Blade will automatically detect the class that's linked to this component by pascal-casing the component name. Subdirectories are also supported using "dot" notation. -->
-Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해당 클래스를 자동으로 찾아냅니다. 또한, 하위 디렉터리도 "점(dot)" 표기법을 사용하여 지원됩니다.
+Blade는 컴포넌트 이름을 파스칼 표기법으로 변환해 이 컴포넌트와 연결된 클래스를 자동으로 감지합니다. 하위 디렉터리도 점 표기법으로 지정할 수 있습니다.
 
 <a name="anonymous-components"></a>
 
@@ -1584,14 +1584,14 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ## Anonymous Components
 
 <!-- Similar to inline components, anonymous components provide a mechanism for managing a component via a single file. However, anonymous components utilize a single view file and have no associated class. To define an anonymous component, you only need to place a Blade template within your `resources/views/components` directory. For example, assuming you have defined a component at `resources/views/components/alert.blade.php`, you may simply render it like so: -->
-인라인 컴포넌트와 비슷하게, 익명 컴포넌트도 단일 파일로 컴포넌트를 관리할 수 있는 방법을 제공합니다. 하지만 익명 컴포넌트는 뷰 파일만 존재하고 별도의 클래스는 없습니다. 익명 컴포넌트를 정의하려면, 컴포넌트용 Blade 템플릿을 단순히 `resources/views/components` 디렉터리에 두면 됩니다. 예를 들어, `resources/views/components/alert.blade.php`에 컴포넌트를 정의했다면 다음과 같이 바로 렌더링할 수 있습니다.
+인라인 컴포넌트와 마찬가지로, 익명 컴포넌트는 하나의 파일만으로 컴포넌트를 관리할 수 있는 방법을 제공합니다. 하지만 익명 컴포넌트는 하나의 뷰 파일만 사용하고 별도의 클래스가 필요하지 않습니다. 익명 컴포넌트는 `resources/views/components` 디렉터리에 Blade 템플릿을 두기만 하면 됩니다. 예를 들어, `resources/views/components/alert.blade.php`에 컴포넌트를 정의하면, 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-alert/>
 ```
 
 <!-- You may use the `.` character to indicate if a component is nested deeper inside the `components` directory. For example, assuming the component is defined at `resources/views/components/inputs/button.blade.php`, you may render it like so: -->
-`components` 디렉터리 내에 컴포넌트가 더 깊이 중첩되어 있는 경우에는 `.` 문자를 사용하여 위치를 표시할 수 있습니다. 예를 들어, 컴포넌트가 `resources/views/components/inputs/button.blade.php`에 정의되어 있다면 다음과 같이 렌더링합니다.
+`.` 문자를 사용하여 컴포넌트가 `components` 디렉터리 내부에 더 깊이 중첩되어 있는지 여부를 나타낼 수 있습니다. 예를 들어 컴포넌트가 `resources/views/components/inputs/button.blade.php`에 정의되어 있다고 가정하면 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-inputs.button/>
@@ -1603,7 +1603,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ### Anonymous Index Components
 
 <!-- Sometimes, when a component is made up of many Blade templates, you may wish to group the given component's templates within a single directory. For example, imagine an "accordion" component with the following directory structure: -->
-블레이드 템플릿이 여러 개로 구성된 복잡한 컴포넌트라면, 관련된 템플릿을 한 디렉터리로 묶어 구조화하고 싶을 수 있습니다. 예를 들어, "아코디언(accordion)" 컴포넌트의 경우 아래와 같은 디렉터리 구조를 사용할 수 있습니다.
+때로는 컴포넌트가 많은 Blade 템플릿으로 구성된 경우 단일 디렉터리 내에서 지정된 컴포넌트의 템플릿을 그룹화할 수 있습니다. 예를 들어, 다음 디렉터리 구조를 가진 "아코디언" 컴포넌트를 상상해 보세요.
 
 ```none
 /resources/views/components/accordion.blade.php
@@ -1611,7 +1611,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ```
 
 <!-- This directory structure allows you to render the accordion component and its item like so: -->
-이 구조라면 다음과 같이 아코디언과 아이템 컴포넌트를 함께 렌더링할 수 있습니다.
+이 디렉터리 구조를 사용하면 아코디언 컴포넌트와 해당 항목을 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-accordion>
@@ -1622,7 +1622,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ```
 
 <!-- However, in order to render the accordion component via `x-accordion`, we were forced to place the "index" accordion component template in the `resources/views/components` directory instead of nesting it within the `accordion` directory with the other accordion related templates. -->
-하지만 위처럼 `x-accordion`을 통해 아코디언 컴포넌트를 렌더링하려면, "index" 아코디언 컴포넌트 템플릿을 다른 아코디언 관련 템플릿들과 함께 `accordion` 디렉터리 안에 중첩하지 못하고 `resources/views/components` 디렉터리에 두어야 했습니다.
+그러나 `x-accordion`를 통해 아코디언 컴포넌트를 렌더링하기 위해 "인덱스" 아코디언 컴포넌트 템플릿을 다른 아코디언 관련 템플릿과 함께 `accordion` 디렉터리 내에 중첩하는 대신 `resources/views/components` 디렉터리에 배치해야 했습니다.
 
 <!-- Thankfully, Blade allows you to place an `index.blade.php` file within a component's template directory. When an `index.blade.php` template exists for the component, it will be rendered as the "root" node of the component. So, we can continue to use the same Blade syntax given in the example above; however, we will adjust our directory structure like so: -->
 다행히도 Blade에서는 컴포넌트 템플릿 디렉터리 내에 `index.blade.php` 파일을 둘 수 있습니다. 컴포넌트에 `index.blade.php` 템플릿이 존재하면 해당 컴포넌트의 "루트" 노드로 렌더링됩니다. 따라서 위 예시에서 사용한 것과 동일한 Blade 문법을 그대로 사용하면서, 아래와 같이 디렉터리 구조만 조정하면 됩니다.
@@ -1638,10 +1638,10 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ### Data Properties / Attributes
 
 <!-- Since anonymous components do not have any associated class, you may wonder how you may differentiate which data should be passed to the component as variables and which attributes should be placed in the component's [attribute bag](#component-attributes). -->
-익명 컴포넌트는 별도의 클래스가 없기 때문에, 어떤 데이터가 변수로 전달되고, 어떤 속성이 [attribute bag](#component-attributes)에 넣어져야 하는지 구분할 필요가 있습니다.
+익명 컴포넌트에는 연결된 클래스가 없으므로 컴포넌트에 변수로 전달되어야 하는 데이터와 컴포넌트의 [attribute bag](#component-attributes)에 배치되어야 하는 속성을 어떻게 구별할 수 있는지 궁금할 수 있습니다.
 
 <!-- You may specify which attributes should be considered data variables using the `@props` directive at the top of your component's Blade template. All other attributes on the component will be available via the component's attribute bag. If you wish to give a data variable a default value, you may specify the variable's name as the array key and the default value as the array value: -->
-컴포넌트 Blade 템플릿 상단에서 `@props` 디렉티브를 사용하여 데이터 변수로 처리할 속성을 지정할 수 있습니다. 지정되지 않은 다른 속성은 모두 속성 집합으로 전달됩니다. 변수에 기본값을 지정하려면 배열의 키에 변수 이름, 값에는 기본값을 작성합니다.
+컴포넌트의 Blade 템플릿 상단에 있는 `@props` 지시어를 사용하여 데이터 변수로 간주되어야 하는 속성을 지정할 수 있습니다. 컴포넌트의 다른 모든 속성은 컴포넌트의 속성 모음을 통해 사용할 수 있습니다. 데이터 변수에 기본값을 지정하려면 변수 이름을 배열 키로 지정하고 기본값을 배열 값으로 지정할 수 있습니다.
 
 ```blade
 <!-- /resources/views/components/alert.blade.php -->
@@ -1654,7 +1654,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ```
 
 <!-- Given the component definition above, we may render the component like so: -->
-위와 같이 컴포넌트를 정의했다면, 다음과 같이 렌더링할 수 있습니다.
+위의 컴포넌트 정의가 주어지면 컴포넌트를 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-alert type="error" :message="$message" class="mb-4"/>
@@ -1666,7 +1666,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ### Accessing Parent Data
 
 <!-- Sometimes you may want to access data from a parent component inside a child component. In these cases, you may use the `@aware` directive. For example, imagine we are building a complex menu component consisting of a parent `<x-menu>` and child `<x-menu.item>`: -->
-자식 컴포넌트에서 부모 컴포넌트의 데이터에 접근하고 싶을 때가 있습니다. 이럴 때는 `@aware` 디렉티브를 사용합니다. 예를 들어, 부모 `<x-menu>`, 자식 `<x-menu.item>`으로 구성된 복잡한 메뉴 컴포넌트를 만든다고 가정해봅니다.
+때로는 하위 컴포넌트 안에서 상위 컴포넌트의 데이터에 액세스하고 싶을 수도 있습니다. 이러한 경우 `@aware` 지시문을 사용할 수 있습니다. 예를 들어, 상위 `<x-menu>`와 하위 `<x-menu.item>`로 구성된 복잡한 메뉴 컴포넌트를 구축한다고 가정해 보겠습니다.
 
 ```blade
 <x-menu color="purple">
@@ -1676,7 +1676,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ```
 
 <!-- The `<x-menu>` component may have an implementation like the following: -->
-부모 `<x-menu>` 컴포넌트는 다음과 같이 구현할 수 있습니다.
+`<x-menu>` 컴포넌트는 다음과 같은 구현을 가질 수 있습니다.
 
 ```blade
 <!-- /resources/views/components/menu/index.blade.php -->
@@ -1689,7 +1689,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ```
 
 <!-- Because the `color` prop was only passed into the parent (`<x-menu>`), it won't be available inside `<x-menu.item>`. However, if we use the `@aware` directive, we can make it available inside `<x-menu.item>` as well: -->
-`color` 속성이 부모(`<x-menu>`)에만 전달되었으므로, 원래라면 `<x-menu.item>`에는 전달되지 않습니다. 하지만 `@aware` 디렉티브를 사용하면 `<x-menu.item>` 템플릿 안에서도 접근할 수 있습니다.
+`color` 속성은 상위(`<x-menu>`)에만 전달되었으므로 `<x-menu.item>` 내에서는 사용할 수 없습니다. 그러나 `@aware` 지시어를 사용하면 `<x-menu.item>` 내부에서도 사용할 수 있습니다.
 
 ```blade
 <!-- /resources/views/components/menu/item.blade.php -->
@@ -1710,7 +1710,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스(PascalCase)로 변환해 해
 ### Anonymous Component Paths
 
 <!-- As previously discussed, anonymous components are typically defined by placing a Blade template within your `resources/views/components` directory. However, you may occasionally want to register other anonymous component paths with Laravel in addition to the default path. -->
-앞서 설명했던 것처럼, 익명 컴포넌트는 주로 `resources/views/components` 디렉터리에 Blade 템플릿을 두어 정의합니다. 하지만 필요에 따라 Laravel에 추가적인 익명 컴포넌트 경로를 등록할 수도 있습니다.
+이전에 설명한 대로 익명 컴포넌트는 일반적으로 `resources/views/components` 디렉터리 내에 Blade 템플릿을 배치하여 정의됩니다. 그러나 기본 경로 외에 Laravel을 사용하여 다른 익명 컴포넌트 경로를 등록하려는 경우도 있습니다.
 
 <!-- The `anonymousComponentPath` method accepts the "path" to the anonymous component location as its first argument and an optional "namespace" that components should be placed under as its second argument. Typically, this method should be called from the `boot` method of one of your application's [service providers](/docs/10.x/providers): -->
 `anonymousComponentPath` 메서드는 익명 컴포넌트들이 위치한 "경로"를 첫 번째 인자로 받고, 두 번째 인자로는 컴포넌트에 부여할 "네임스페이스"를 선택적으로 지정할 수 있습니다. 이 메서드는 일반적으로 앱의 [service providers](/docs/10.x/providers) `boot` 메서드에서 호출해야 합니다.
@@ -1726,7 +1726,7 @@ public function boot(): void
 ```
 
 <!-- When component paths are registered without a specified prefix as in the example above, they may be rendered in your Blade components without a corresponding prefix as well. For example, if a `panel.blade.php` component exists in the path registered above, it may be rendered like so: -->
-이렇게 프리픽스 없이 경로를 등록했다면, 해당 경로의 컴포넌트도 뷰에서 프리픽스 없이 렌더링할 수 있습니다. 예를 들어, 위 경로에 `panel.blade.php` 컴포넌트가 있다면 다음과 같이 사용할 수 있습니다.
+위의 예와 같이 지정된 접두사 없이 컴포넌트 경로가 등록되면 해당 접두사 없이 Blade 컴포넌트에서도 렌더링될 수 있습니다. 예를 들어 위에서 등록한 경로에 `panel.blade.php` 컴포넌트가 존재하는 경우 다음과 같이 렌더링될 수 있습니다.
 
 ```blade
 <x-panel />
@@ -1740,7 +1740,7 @@ Blade::anonymousComponentPath(__DIR__.'/../components', 'dashboard');
 ```
 
 <!-- When a prefix is provided, components within that "namespace" may be rendered by prefixing to the component's namespace to the component name when the component is rendered: -->
-접두사를 지정하면, 해당 네임스페이스의 모든 컴포넌트는 컴포넌트 이름 앞에 이 네임스페이스를 붙여 렌더링해야 합니다.
+프리픽스를 지정했다면, 해당 네임스페이스를 컴포넌트 이름 앞에 붙여서 렌더링하면 됩니다.
 
 ```blade
 <x-dashboard::panel />
@@ -1757,7 +1757,7 @@ Blade::anonymousComponentPath(__DIR__.'/../components', 'dashboard');
 ### Layouts Using Components
 
 <!-- Most web applications maintain the same general layout across various pages. It would be incredibly cumbersome and hard to maintain our application if we had to repeat the entire layout HTML in every view we create. Thankfully, it's convenient to define this layout as a single [Blade component](#components) and then use it throughout our application. -->
-대부분의 웹 애플리케이션은 여러 페이지에 걸쳐 동일한 전반적인 레이아웃을 유지합니다. 만약 여러분이 각 뷰마다 전체 레이아웃 HTML을 반복해서 작성한다면 관리가 매우 번거로워질 것입니다. 다행히도, Laravel에서는 레이아웃을 하나의 [Blade component](#components)로 정의한 뒤, 애플리케이션 전체에서 재사용할 수 있습니다.
+대부분의 웹 애플리케이션은 다양한 페이지에서 동일한 일반 레이아웃을 유지합니다. 우리가 생성하는 모든 뷰에서 전체 레이아웃 HTML을 반복해야 한다면 애플리케이션을 유지 관리하는 것이 엄청나게 번거롭고 어려울 것입니다. 다행히도 이 레이아웃을 단일 [Blade component](#components)로 정의한 다음 애플리케이션 전체에서 사용하는 것이 편리합니다.
 
 <a name="defining-the-layout-component"></a>
 
@@ -1765,7 +1765,7 @@ Blade::anonymousComponentPath(__DIR__.'/../components', 'dashboard');
 #### Defining the Layout Component
 
 <!-- For example, imagine we are building a "todo" list application. We might define a `layout` component that looks like the following: -->
-예를 들어, "todo" 목록 애플리케이션을 만든다고 가정해보겠습니다. 이 경우 아래와 같이 `layout` 컴포넌트를 정의할 수 있습니다.
+예를 들어, "todo" 목록 애플리케이션을 구축한다고 가정해 보겠습니다. 다음과 같은 `layout` 컴포넌트를 정의할 수 있습니다.
 
 ```blade
 <!-- resources/views/components/layout.blade.php -->
@@ -1818,7 +1818,7 @@ Blade::anonymousComponentPath(__DIR__.'/../components', 'dashboard');
 ```
 
 <!-- Now that we have defined our layout and task list views, we just need to return the `task` view from a route: -->
-이제 레이아웃과 태스크 목록 뷰를 정의했다면, 라우트에서 `task` 뷰를 반환하면 됩니다.
+이제 레이아웃과 작업 목록 뷰를 정의했으므로 라우트에서 `task` 뷰를 반환하면 됩니다.
 
 ```
 use App\Models\Task;
@@ -1839,10 +1839,10 @@ Route::get('/tasks', function () {
 #### Defining a Layout
 
 <!-- Layouts may also be created via "template inheritance". This was the primary way of building applications prior to the introduction of [components](#components). -->
-레이아웃은 "템플릿 상속" 방식으로도 생성할 수 있습니다. 이는 [components](#components)가 도입되기 전까지 Laravel에서 주로 사용하던 방법입니다.
+레이아웃은 "템플릿 상속"을 통해 생성될 수도 있습니다. 이는 [components](#components)가 도입되기 전에 애플리케이션을 구축하는 기본 방법이었습니다.
 
 <!-- To get started, let's take a look at a simple example. First, we will examine a page layout. Since most web applications maintain the same general layout across various pages, it's convenient to define this layout as a single Blade view: -->
-간단한 예시로 살펴보겠습니다. 먼저, 여러 페이지에 걸쳐 쓰이는 페이지 레이아웃을 정의합니다. 웹 애플리케이션은 여러 페이지에서 비슷한 구조를 공유하므로, 하나의 Blade 뷰로 레이아웃을 정의하는 것이 편리합니다.
+시작하려면 간단한 예를 살펴보겠습니다. 먼저 페이지 레이아웃을 살펴보겠습니다. 대부분의 웹 애플리케이션은 다양한 페이지에서 동일한 일반 레이아웃을 유지하므로 이 레이아웃을 단일 Blade 뷰로 정의하는 것이 편리합니다.
 
 ```blade
 <!-- resources/views/layouts/app.blade.php -->
@@ -1864,10 +1864,10 @@ Route::get('/tasks', function () {
 ```
 
 <!-- As you can see, this file contains typical HTML mark-up. However, take note of the `@section` and `@yield` directives. The `@section` directive, as the name implies, defines a section of content, while the `@yield` directive is used to display the contents of a given section. -->
-여기서 `@section`과 `@yield` 디렉티브의 쓰임을 눈여겨 보아야 합니다. `@section`은 하나의 콘텐츠 영역을 정의하며, `@yield`는 해당 영역의 내용을 표시하는 역할을 합니다.
+이 파일에는 일반적인 HTML 마크업이 포함되어 있습니다. 여기서 `@section`과 `@yield` 디렉티브의 쓰임을 눈여겨 보아야 합니다. `@section`은 하나의 콘텐츠 영역을 정의하며, `@yield`는 해당 영역의 내용을 표시하는 역할을 합니다.
 
 <!-- Now that we have defined a layout for our application, let's define a child page that inherits the layout. -->
-레이아웃을 정의했다면, 이제 이 레이아웃을 상속받는 하위 페이지를 정의해봅니다.
+이제 애플리케이션의 레이아웃을 정의했으므로 레이아웃을 상속하는 하위 페이지를 정의해 보겠습니다.
 
 <a name="extending-a-layout"></a>
 
@@ -1875,7 +1875,7 @@ Route::get('/tasks', function () {
 #### Extending a Layout
 
 <!-- When defining a child view, use the `@extends` Blade directive to specify which layout the child view should "inherit". Views which extend a Blade layout may inject content into the layout's sections using `@section` directives. Remember, as seen in the example above, the contents of these sections will be displayed in the layout using `@yield`: -->
-하위 뷰를 정의할 때는 `@extends` Blade 디렉티브로 어떤 레이아웃을 상속받을지 지정합니다. Blade 레이아웃을 확장한 뷰는 `@section` 디렉티브로 콘텐츠를 레이아웃의 각 영역에 삽입할 수 있습니다. 앞선 예시처럼, 이 영역들의 내용을 실제로 표시할 때는 `@yield`가 사용됩니다.
+하위 뷰를 정의할 때 `@extends` Blade 지시문을 사용하여 하위 뷰가 "상속"해야 하는 레이아웃을 지정합니다. Blade 레이아웃을 확장하는 뷰는 `@section` 지시문을 사용하여 레이아웃 섹션에 콘텐츠를 삽입할 수 있습니다. 위의 예에서 볼 수 있듯이 이러한 섹션의 내용은 `@yield`를 사용하여 레이아웃에 표시됩니다.
 
 ```blade
 <!-- resources/views/child.blade.php -->
@@ -1896,13 +1896,13 @@ Route::get('/tasks', function () {
 ```
 
 <!-- In this example, the `sidebar` section is utilizing the `@@parent` directive to append (rather than overwriting) content to the layout's sidebar. The `@@parent` directive will be replaced by the content of the layout when the view is rendered. -->
-위 예시에서, `sidebar` 부분은 `@@parent` 디렉티브를 사용해 부모 레이아웃의 기존 콘텐츠에 내용을 추가(덮어쓰기 대신)합니다. 렌더링 시, `@@parent`가 레이아웃의 해당 내용으로 교체되어 출력됩니다.
+이 예에서 `sidebar` 섹션은 `@@parent` 지시문을 활용하여 레이아웃의 사이드바에 콘텐츠를 덮어쓰는 대신 추가합니다. `@@parent` 지시어는 뷰가 렌더링될 때 레이아웃의 내용으로 대체됩니다.
 
 > [!NOTE]
-> 이전 예시와 달리, 이 `sidebar` 영역은 `@show`가 아니라 `@endsection`으로 끝나는 점에 주의하세요. `@endsection`은 해당 영역만 정의하는 반면, `@show`는 정의와 동시에 **즉시 출력**까지 처리합니다.
+> 앞선 예제와는 달리, 이 `sidebar` 섹션은 마지막에 `@endsection`으로 끝납니다(`@show`가 아님). `@endsection`은 해당 영역만 정의하며, `@show`는 영역 정의와 동시에 **즉시 출력**합니다.
 
 <!-- The `@yield` directive also accepts a default value as its second parameter. This value will be rendered if the section being yielded is undefined: -->
-`@yield` 디렉티브는 두 번째 인자에 기본값도 받을 수 있습니다. 지정한 영역이 정의되지 않은 경우, 해당 기본값이 렌더링됩니다.
+`@yield` 지시문은 두 번째 매개변수로 기본값을 허용합니다. 출력할 섹션이 정의되지 않은 경우 이 값이 렌더링됩니다.
 
 ```blade
 @yield('content', 'Default content')
@@ -1919,7 +1919,7 @@ Route::get('/tasks', function () {
 ### CSRF Field
 
 <!-- Anytime you define an HTML form in your application, you should include a hidden CSRF token field in the form so that [the CSRF protection](/docs/10.x/csrf) middleware can validate the request. You may use the `@csrf` Blade directive to generate the token field: -->
-HTML 폼을 작성할 때는 반드시 [the CSRF protection](/docs/10.x/csrf) 미들웨어가 요청을 검증할 수 있도록 숨겨진 CSRF 토큰 필드를 포함해야 합니다. `@csrf` Blade 디렉티브를 사용하면 이 토큰 필드를 자동으로 생성할 수 있습니다.
+애플리케이션에서 HTML 양식을 정의할 때마다 [the CSRF protection](/docs/10.x/csrf) 미들웨어가 요청을 확인할 수 있도록 양식에 숨겨진 CSRF 토큰 필드를 포함해야 합니다. `@csrf` Blade 지시문을 사용하여 토큰 필드를 생성할 수 있습니다.
 
 ```blade
 <form method="POST" action="/profile">
@@ -1935,7 +1935,7 @@ HTML 폼을 작성할 때는 반드시 [the CSRF protection](/docs/10.x/csrf) �
 ### Method Field
 
 <!-- Since HTML forms can't make `PUT`, `PATCH`, or `DELETE` requests, you will need to add a hidden `_method` field to spoof these HTTP verbs. The `@method` Blade directive can create this field for you: -->
-HTML 폼은 본래 `PUT`, `PATCH`, `DELETE` 요청을 직접 보낼 수 없습니다. 이런 HTTP 메서드를 사용하려면 숨겨진 `_method` 필드를 추가해야 하며, `@method` Blade 디렉티브로 쉽게 생성할 수 있습니다.
+HTML 양식은 `PUT`, `PATCH` 또는 `DELETE` 요청을 만들 수 없으므로 이러한 HTTP 동사를 스푸핑하려면 숨겨진 `_method` 필드를 추가해야 합니다. `@method` Blade 지시어는 다음 필드를 생성할 수 있습니다.
 
 ```blade
 <form action="/foo/bar" method="POST">
@@ -1951,7 +1951,7 @@ HTML 폼은 본래 `PUT`, `PATCH`, `DELETE` 요청을 직접 보낼 수 없습�
 ### Validation Errors
 
 <!-- The `@error` directive may be used to quickly check if [validation error messages](/docs/10.x/validation#quick-displaying-the-validation-errors) exist for a given attribute. Within an `@error` directive, you may echo the `$message` variable to display the error message: -->
-`@error` 디렉티브를 사용하면 [validation error messages](/docs/10.x/validation#quick-displaying-the-validation-errors)가 특정 속성에 존재하는지 빠르게 확인할 수 있습니다. `@error` 블록 내에서 `$message` 변수를 출력하면 에러 메시지가 표시됩니다.
+`@error` 지시문을 사용하면 특정 속성에 [validation error messages](/docs/10.x/validation#quick-displaying-the-validation-errors)가 있는지 빠르게 확인할 수 있습니다. `@error` 지시문 내에서 `$message` 변수를 에코하여 오류 메시지를 표시할 수 있습니다.
 
 ```blade
 <!-- /resources/views/post/create.blade.php -->
@@ -2003,7 +2003,7 @@ HTML 폼은 본래 `PUT`, `PATCH`, `DELETE` 요청을 직접 보낼 수 없습�
 ## Stacks
 
 <!-- Blade allows you to push to named stacks which can be rendered somewhere else in another view or layout. This can be particularly useful for specifying any JavaScript libraries required by your child views: -->
-Blade에서는 이름이 지정된 스택에 내용을 추가(push)하고, 이후 다른 뷰나 레이아웃에서 해당 스택을 출력할 수 있습니다. 이 기능은 특히 자식 뷰에서 필요한 JavaScript 라이브러리를 지정할 때 유용하게 사용할 수 있습니다.
+Blade를 사용하면 다른 뷰 또는 레이아웃의 다른 위치에 렌더링될 수 있는 명명된 스택으로 푸시할 수 있습니다. 이는 하위 뷰에 필요한 JavaScript 라이브러리를 지정하는 데 특히 유용할 수 있습니다.
 
 ```blade
 @push('scripts')
@@ -2012,7 +2012,7 @@ Blade에서는 이름이 지정된 스택에 내용을 추가(push)하고, 이�
 ```
 
 <!-- If you would like to `@push` content if a given boolean expression evaluates to `true`, you may use the `@pushIf` directive: -->
-특정 불리언 조건이 `true`일 때만 `@push`를 실행하고 싶다면, `@pushIf` 디렉티브를 사용할 수 있습니다.
+주어진 부울 표현식이 `true`로 평가될 때 콘텐츠를 `@push`하려면 `@pushIf` 지시문을 사용할 수 있습니다.
 
 ```blade
 @pushIf($shouldPush, 'scripts')
@@ -2021,7 +2021,7 @@ Blade에서는 이름이 지정된 스택에 내용을 추가(push)하고, 이�
 ```
 
 <!-- You may push to a stack as many times as needed. To render the complete stack contents, pass the name of the stack to the `@stack` directive: -->
-여러 번에 걸쳐 동일한 스택에 여러 내용을 반복해서 추가할 수 있습니다. 스택에 쌓인 모든 내용을 출력하려면 `@stack` 디렉티브에 해당 스택의 이름을 전달하여 사용합니다.
+하나의 스택에는 몇 번이든 자유롭게 내용을 추가(push)할 수 있습니다. 이렇게 추가한 스택의 전체 내용을 렌더링하려면, `@stack` 디렉티브에 스택의 이름을 넣어 사용하면 됩니다.
 
 ```blade
 <head>
@@ -2032,7 +2032,7 @@ Blade에서는 이름이 지정된 스택에 내용을 추가(push)하고, 이�
 ```
 
 <!-- If you would like to prepend content onto the beginning of a stack, you should use the `@prepend` directive: -->
-스택의 맨 앞에 내용을 추가하고 싶다면 `@prepend` 디렉티브를 사용해야 합니다.
+스택 시작 부분에 콘텐츠를 추가하려면 `@prepend` 지시문을 사용해야 합니다.
 
 ```blade
 @push('scripts')
@@ -2052,7 +2052,7 @@ Blade에서는 이름이 지정된 스택에 내용을 추가(push)하고, 이�
 ## Service Injection
 
 <!-- The `@inject` directive may be used to retrieve a service from the Laravel [service container](/docs/10.x/container). The first argument passed to `@inject` is the name of the variable the service will be placed into, while the second argument is the class or interface name of the service you wish to resolve: -->
-`@inject` 디렉티브는 Laravel [service container](/docs/10.x/container)에서 서비스를 가져올 때 사용합니다. `@inject`에 전달하는 첫 번째 인수는 서비스가 할당될 변수명이고, 두 번째 인수는 가져올 서비스의 클래스 또는 인터페이스 이름입니다.
+`@inject` 지시어는 Laravel [service container](/docs/10.x/container)에서 서비스를 검색하는 데 사용될 수 있습니다. `@inject`에 전달된 첫 번째 인수는 서비스가 배치될 변수의 이름이고, 두 번째 인수는 컨테이너에서 가져올 서비스의 클래스 또는 인터페이스 이름입니다.
 
 ```blade
 @inject('metrics', 'App\Services\MetricsService')
@@ -2093,7 +2093,7 @@ return Blade::render(
 ## Rendering Blade Fragments
 
 <!-- When using frontend frameworks such as [Turbo](https://turbo.hotwired.dev/) and [htmx](https://htmx.org/), you may occasionally need to only return a portion of a Blade template within your HTTP response. Blade "fragments" allow you to do just that. To get started, place a portion of your Blade template within `@fragment` and `@endfragment` directives: -->
-[Turbo](https://turbo.hotwired.dev/)나 [htmx](https://htmx.org/) 같은 프론트엔드 프레임워크와 함께 사용할 때, 때로는 HTTP 응답에서 Blade 템플릿의 일부분만 반환하고 싶을 수 있습니다. Blade의 "프래그먼트(fragment)" 기능을 이용하면 이런 상황에 딱 맞는 처리가 가능합니다. 사용하려면, Blade 템플릿의 일부 코드를 `@fragment`와 `@endfragment` 디렉티브로 감싸세요.
+[Turbo](https://turbo.hotwired.dev/) 및 [htmx](https://htmx.org/)와 같은 프론트엔드 프레임워크를 사용할 때 때때로 HTTP 응답 내에서 Blade 템플릿의 일부만 반환해야 할 수도 있습니다. Blade "조각"을 사용하면 바로 이러한 작업을 수행할 수 있습니다. 시작하려면 `@fragment` 및 `@endfragment` 지시문 내에 Blade 템플릿의 일부를 배치하세요.
 
 ```blade
 @fragment('user-list')
@@ -2106,14 +2106,14 @@ return Blade::render(
 ```
 
 <!-- Then, when rendering the view that utilizes this template, you may invoke the `fragment` method to specify that only the specified fragment should be included in the outgoing HTTP response: -->
-이제 이 템플릿을 사용하는 뷰를 렌더링할 때, `fragment` 메서드로 반환할 프래그먼트의 이름만 지정하면, 해당 부분만 HTTP 응답에 포함됩니다.
+그런 다음 이 템플릿을 활용하는 뷰를 렌더링할 때 `fragment` 메서드를 호출하여 지정된 조각만 나가는 HTTP 응답에 포함되도록 지정할 수 있습니다.
 
 ```php
 return view('dashboard', ['users' => $users])->fragment('user-list');
 ```
 
 <!-- The `fragmentIf` method allows you to conditionally return a fragment of a view based on a given condition. Otherwise, the entire view will be returned: -->
-`fragmentIf` 메서드는 특정 조건에 따라 뷰의 프래그먼트만 반환할지를 제어합니다. 조건이 만족하지 않으면 전체 뷰가 반환됩니다.
+`fragmentIf` 메서드를 사용하면 주어진 조건에 따라 뷰의 조각을 조건부로 반환할 수 있습니다. 그렇지 않으면 전체 뷰가 반환됩니다.
 
 ```php
 return view('dashboard', ['users' => $users])
@@ -2140,10 +2140,10 @@ view('dashboard', ['users' => $users])
 ## Extending Blade
 
 <!-- Blade allows you to define your own custom directives using the `directive` method. When the Blade compiler encounters the custom directive, it will call the provided callback with the expression that the directive contains. -->
-Blade에서는 `directive` 메서드를 사용해 나만의 커스텀 디렉티브를 정의할 수 있습니다. Blade 컴파일러가 해당 디렉티브를 만나면, 제공된 콜백에서 그 디렉티브의 인수(표현식, expression)를 받아 처리하게 됩니다.
+Blade를 사용하면 `directive` 메서드를 사용하여 사용자 지정 지시문을 정의할 수 있습니다. Blade 컴파일러는 사용자 지정 지시문을 발견하면 지시문에 포함된 표현식을 사용하여 제공된 콜백을 호출합니다.
 
 <!-- The following example creates a `@datetime($var)` directive which formats a given `$var`, which should be an instance of `DateTime`: -->
-아래 예시는 `@datetime($var)`라는 디렉티브를 만들어서, 전달받은 `$var`가 `DateTime` 인스턴스라고 가정하고 포맷팅하는 방법입니다.
+다음 예에서는 `DateTime`의 인스턴스여야 하는 지정된 `$var`의 형식을 지정하는 `@datetime($var)` 지시어를 생성합니다.
 
 ```
 <?php
@@ -2183,7 +2183,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 > [!WARNING]
-> Blade 디렉티브의 로직을 수정한 후에는 모든 Blade 뷰 캐시 파일을 삭제해야 합니다. 캐시된 Blade 뷰 파일은 `view:clear` Artisan 명령어를 사용해 삭제할 수 있습니다.
+> Blade 디렉티브의 동작 로직을 수정했다면, 반드시 캐시된 Blade 뷰 파일을 모두 삭제해야 합니다. 캐시된 Blade 뷰는 `view:clear` Artisan 명령어로 삭제할 수 있습니다.
 
 <a name="custom-echo-handlers"></a>
 
@@ -2191,7 +2191,7 @@ class AppServiceProvider extends ServiceProvider
 ### Custom Echo Handlers
 
 <!-- If you attempt to "echo" an object using Blade, the object's `__toString` method will be invoked. The [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) method is one of PHP's built-in "magic methods". However, sometimes you may not have control over the `__toString` method of a given class, such as when the class that you are interacting with belongs to a third-party library. -->
-Blade에서 어떤 객체를 "echo"하면, 해당 객체의 `__toString` 메서드가 호출됩니다. [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) 메서드는 PHP에서 기본적으로 제공하는 "매직 메서드" 중 하나입니다. 하지만 사용 중인 클래스가 서드파티 라이브러리 소속이어서 직접 `__toString`을 수정할 수 없는 경우가 있을 수 있습니다.
+Blade에서 객체를 "echo"로 출력할 경우, 해당 객체의 `__toString` 메서드가 자동으로 호출됩니다. [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) 메서드는 PHP의 내장 "매직 메서드" 중 하나입니다. 하지만, 사용하려는 클래스가 외부 라이브러리 소속이어서 그 클래스의 `__toString` 메서드를 직접 제어할 수 없는 경우도 있습니다.
 
 <!-- In these cases, Blade allows you to register a custom echo handler for that particular type of object. To accomplish this, you should invoke Blade's `stringable` method. The `stringable` method accepts a closure. This closure should type-hint the type of object that it is responsible for rendering. Typically, the `stringable` method should be invoked within the `boot` method of your application's `AppServiceProvider` class: -->
 이런 경우 Blade는 특정 타입의 객체에 대해 커스텀 echo 핸들러를 등록할 수 있도록 `stringable` 메서드를 제공합니다. `stringable` 메서드는 클로저를 인수로 받으며, 이 클로저에서 렌더링할 객체 타입을 타입힌트로 지정해야 합니다. 일반적으로 `stringable` 메서드는 애플리케이션의 `AppServiceProvider` 클래스의 `boot` 메서드 안에서 호출합니다.
@@ -2212,7 +2212,7 @@ public function boot(): void
 ```
 
 <!-- Once your custom echo handler has been defined, you may simply echo the object in your Blade template: -->
-이제 커스텀 echo 핸들러를 등록했다면, Blade 템플릿에서 해당 객체를 그냥 출력만 해도 됩니다.
+사용자 지정 에코 핸들러가 정의되면 Blade 템플릿에 객체를 간단히 에코할 수 있습니다.
 
 ```blade
 Cost: {{ $money }}
@@ -2224,7 +2224,7 @@ Cost: {{ $money }}
 ### Custom If Statements
 
 <!-- Programming a custom directive is sometimes more complex than necessary when defining simple, custom conditional statements. For that reason, Blade provides a `Blade::if` method which allows you to quickly define custom conditional directives using closures. For example, let's define a custom conditional that checks the configured default "disk" for the application. We may do this in the `boot` method of our `AppServiceProvider`: -->
-경우에 따라, 간단한 커스텀 조건문을 만들고 싶을 때 디렉티브를 직접 만드는 것보다 더 간단한 방법이 필요할 수 있습니다. 이를 위해 Blade에서는 클로저를 이용해 빠르게 커스텀 조건문 디렉티브를 만들 수 있는 `Blade::if` 메서드를 제공합니다. 예를 들어, 애플리케이션에서 기본 "디스크" 설정값을 확인하는 커스텀 조건문을 만들어보겠습니다. 아래 코드는 `AppServiceProvider`의 `boot` 메서드에서 실행하면 됩니다.
+사용자 지정 지시어 프로그래밍은 간단한 사용자 지정 조건문을 정의할 때 필요한 것보다 더 복잡한 경우가 있습니다. 이러한 이유로 Blade는 클로저를 사용하여 사용자 지정 조건부 지시문을 빠르게 정의할 수 있는 `Blade::if` 메서드를 제공합니다. 예를 들어, 애플리케이션에 대해 구성된 기본 "디스크"를 확인하는 사용자 지정 조건을 정의해 보겠습니다. `AppServiceProvider`의 `boot` 메서드에서 이 작업을 수행할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Blade;

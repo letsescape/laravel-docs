@@ -36,14 +36,14 @@
 ## Installation
 
 <!-- Octane may be installed via the Composer package manager: -->
-Octane은 Composer 패키지 매니저를 통해 설치할 수 있습니다.
+Octane은 Composer 패키지 관리자를 통해 설치할 수 있습니다:
 
 ```shell
 composer require laravel/octane
 ```
 
 <!-- After installing Octane, you may execute the `octane:install` Artisan command, which will install Octane's configuration file into your application: -->
-Octane을 설치한 후에는 `octane:install` Artisan 명령을 실행하여 Octane의 설정 파일을 애플리케이션에 추가할 수 있습니다.
+Octane 설치 후 `octane:install` Artisan 명령어를 실행하여 Octane의 설정 파일을 애플리케이션에 추가할 수 있습니다:
 
 ```shell
 php artisan octane:install
@@ -61,14 +61,14 @@ php artisan octane:install
 ### RoadRunner
 
 <!-- [RoadRunner](https://roadrunner.dev) is powered by the RoadRunner binary, which is built using Go. The first time you start a RoadRunner based Octane server, Octane will offer to download and install the RoadRunner binary for you. -->
-[RoadRunner](https://roadrunner.dev)는 Go로 작성된 RoadRunner 바이너리가 동작의 핵심입니다. RoadRunner 기반 Octane 서버를 처음 실행하면, Octane이 필요한 RoadRunner 바이너리를 자동으로 다운로드 및 설치하도록 안내합니다.
+[RoadRunner](https://roadrunner.dev)는 Go로 작성된 RoadRunner 바이너리 기반으로 동작합니다. RoadRunner 기반 Octane 서버를 처음 시작할 때 Octane이 자동으로 RoadRunner 바이너리를 다운로드하고 설치할 수 있도록 안내합니다.
 
 <a name="roadrunner-via-laravel-sail"></a>
 <!-- #### RoadRunner Via Laravel Sail -->
 #### RoadRunner Via Laravel Sail
 
 <!-- If you plan to develop your application using [Laravel Sail](/docs/9.x/sail), you should run the following commands to install Octane and RoadRunner: -->
-[Laravel Sail](/docs/9.x/sail) 환경에서 애플리케이션을 개발하려면, 아래 명령어로 Octane과 RoadRunner를 설치할 수 있습니다.
+[Laravel Sail](/docs/9.x/sail)로 애플리케이션을 개발하려면, 아래 명령어를 실행하여 Octane과 RoadRunner를 설치해야 합니다.
 
 ```shell
 ./vendor/bin/sail up
@@ -77,7 +77,7 @@ php artisan octane:install
 ```
 
 <!-- Next, you should start a Sail shell and use the `rr` executable to retrieve the latest Linux based build of the RoadRunner binary: -->
-다음으로, Sail 쉘을 시작한 후 `rr` 실행 파일을 이용해 최신 리눅스용 RoadRunner 바이너리를 받아야 합니다.
+이어 Sail 셸을 시작하고, 최신 리눅스 기반 RoadRunner 바이너리를 얻으려면 `rr` 실행 파일을 사용합니다:
 
 ```shell
 ./vendor/bin/sail shell
@@ -101,7 +101,7 @@ command=/usr/bin/php -d variables_order=EGPCS /var/www/html/artisan octane:start
 ```
 
 <!-- Finally, ensure the `rr` binary is executable and build your Sail images: -->
-마지막으로, `rr` 바이너리의 실행 권한을 부여하고, Sail 이미지를 빌드합니다.
+마지막으로 `rr` 바이너리의 실행 권한을 부여하고 Sail 이미지를 빌드하세요:
 
 ```shell
 chmod +x ./rr
@@ -114,7 +114,7 @@ chmod +x ./rr
 ### Swoole
 
 <!-- If you plan to use the Swoole application server to serve your Laravel Octane application, you must install the Swoole PHP extension. Typically, this can be done via PECL: -->
-Laravel Octane 애플리케이션을 Swoole 애플리케이션 서버로 실행하려면 Swoole PHP 확장(extension)을 먼저 설치해야 합니다. 보통 PECL을 통해 설치할 수 있습니다.
+Swoole 애플리케이션 서버로 Laravel Octane 애플리케이션을 서비스하려면 Swoole PHP 확장 기능을 설치해야 합니다. 보통 PECL을 통해 설치할 수 있습니다:
 
 ```shell
 pecl install swoole
@@ -153,7 +153,7 @@ command=/usr/bin/php -d variables_order=EGPCS /var/www/html/artisan octane:start
 #### Swoole Configuration
 
 <!-- Swoole supports a few additional configuration options that you may add to your `octane` configuration file if necessary. Because they rarely need to be modified, these options are not included in the default configuration file: -->
-Swoole은 필요에 따라 `octane` 설정 파일에 추가할 수 있는 몇 가지 추가 옵션을 지원합니다. 이 옵션들은 자주 변경하지 않아도 되므로 기본 설정 파일에는 포함되어 있지 않습니다.
+Swoole은 필요하다면 `octane` 설정 파일에 추가할 수 있는 몇 가지 옵션을 지원합니다. 이 옵션들은 자주 변경할 필요가 없으므로 기본 설정 파일에는 포함되어 있지 않습니다:
 
 ```php
 'swoole' => [
@@ -169,21 +169,21 @@ Swoole은 필요에 따라 `octane` 설정 파일에 추가할 수 있는 몇 �
 ## Serving Your Application
 
 <!-- The Octane server can be started via the `octane:start` Artisan command. By default, this command will utilize the server specified by the `server` configuration option of your application's `octane` configuration file: -->
-Octane 서버는 `octane:start` Artisan 명령을 통해 시작할 수 있습니다. 이 명령은 기본적으로 애플리케이션의 `octane` 설정 파일의 `server` 설정 옵션에서 지정한 서버를 사용합니다.
+Octane 서버는 `octane:start` Artisan 명령어로 시작할 수 있습니다. 기본적으로 이 명령어는 애플리케이션의 `octane` 설정 파일의 `server` 옵션에 지정된 서버를 사용합니다:
 
 ```shell
 php artisan octane:start
 ```
 
 <!-- By default, Octane will start the server on port 8000, so you may access your application in a web browser via `http://localhost:8000`. -->
-기본적으로 Octane은 8000번 포트로 서버를 시작하므로, 웹 브라우저에서 `http://localhost:8000` 주소로 애플리케이션에 접속할 수 있습니다.
+기본적으로 Octane은 8000번 포트에서 서버를 시작하므로, 웹 브라우저에서 `http://localhost:8000`을 통해 애플리케이션에 접근할 수 있습니다.
 
 <a name="serving-your-application-via-https"></a>
 <!-- ### Serving Your Application Via HTTPS -->
 ### Serving Your Application Via HTTPS
 
 <!-- By default, applications running via Octane generate links prefixed with `http://`. The `OCTANE_HTTPS` environment variable, used within your application's `config/octane.php` configuration file, can be set to `true` when serving your application via HTTPS. When this configuration value is set to `true`, Octane will instruct Laravel to prefix all generated links with `https://`: -->
-기본적으로 Octane으로 실행되는 애플리케이션은 `http://`로 시작하는 링크를 생성합니다. 만약 HTTPS로 서비스를 제공한다면, 애플리케이션의 `config/octane.php` 설정 파일에서 `OCTANE_HTTPS` 환경 변수를 `true`로 설정할 수 있습니다. 이 값을 `true`로 설정하면, Octane이 Laravel에게 모든 링크를 `https://`로 시작하도록 안내합니다.
+기본적으로 Octane으로 실행되는 애플리케이션은 `http://`가 붙은 링크를 생성합니다. 애플리케이션의 `config/octane.php` 설정 파일에서 사용되는 `OCTANE_HTTPS` 환경 변수를 HTTPS로 서비스할 때 `true`로 설정할 수 있습니다. 이 설정값이 `true`로 지정되면, Octane은 Laravel이 생성하는 모든 링크에 `https://` 접두사를 붙이도록 지시합니다:
 
 ```php
 'https' => env('OCTANE_HTTPS', false),
@@ -197,10 +197,10 @@ php artisan octane:start
 > 직접 서버 설정을 관리하거나 Laravel Octane 애플리케이션을 제대로 운영하기에 아직 익숙하지 않다면, [Laravel Forge](https://forge.laravel.com) 서비스를 검토해 보시기 바랍니다.
 
 <!-- In production environments, you should serve your Octane application behind a traditional web server such as a Nginx or Apache. Doing so will allow the web server to serve your static assets such as images and stylesheets, as well as manage your SSL certificate termination. -->
-운영 환경에서는 Octane 애플리케이션을 Nginx 또는 Apache와 같은 일반적인 웹 서버 뒤에서 서비스하는 것이 좋습니다. 이렇게 하면 웹 서버가 이미지, 스타일시트 등 정적 자산을 제공하고 SSL 인증서 종료도 처리할 수 있습니다.
+운영 환경에서는 Octane 애플리케이션을 Nginx 또는 Apache와 같은 일반적인 웹 서버 뒤에서 서비스하는 것이 좋습니다. 이렇게 하면 웹 서버가 이미지, 스타일시트 등 정적 자산을 제공하고 SSL 종단도 처리할 수 있습니다.
 
 <!-- In the Nginx configuration example below, Nginx will serve the site's static assets and proxy requests to the Octane server that is running on port 8000: -->
-아래의 Nginx 설정 예시에서는 정적 자산 요청을 Nginx가 처리하고, 나머지 요청은 8000번 포트에서 실행 중인 Octane 서버로 프록시합니다.
+아래 Nginx 설정 예시에서 Nginx는 사이트의 정적 자산을 서비스하고, 8000번 포트에서 실행 중인 Octane 서버로 요청을 프록시합니다:
 
 ```nginx
 map $http_upgrade $connection_upgrade {
@@ -261,21 +261,21 @@ server {
 ### Watching For File Changes
 
 <!-- Since your application is loaded in memory once when the Octane server starts, any changes to your application's files will not be reflected when you refresh your browser. For example, route definitions added to your `routes/web.php` file will not be reflected until the server is restarted. For convenience, you may use the `--watch` flag to instruct Octane to automatically restart the server on any file changes within your application: -->
-Octane 서버가 시작될 때 애플리케이션이 메모리에 적재되므로, 애플리케이션 파일을 변경해도 브라우저를 새로고침하는 것만으로는 반영되지 않습니다. (예를 들어, `routes/web.php` 파일에 라우트를 추가하면 서버를 재시작해야 적용됩니다.) 이러한 번거로움을 줄이기 위해, `--watch` 플래그를 사용하여 애플리케이션 파일이 변경될 때마다 Octane 서버를 자동으로 재시작하도록 할 수 있습니다.
+Octane 서버가 시작될 때 애플리케이션이 한 번 메모리에 로드되므로, 소스 코드를 수정해도 브라우저 새로고침만으로 변경 내용이 반영되지 않습니다. 예를 들어, `routes/web.php`에 새로운 라우트를 추가하면 서버를 재시작해야 반영됩니다. 편의상, `--watch` 플래그를 사용하면 애플리케이션 내 파일 변경 시 Octane이 자동으로 서버를 재시작하도록 할 수 있습니다:
 
 ```shell
 php artisan octane:start --watch
 ```
 
 <!-- Before using this feature, you should ensure that [Node](https://nodejs.org) is installed within your local development environment. In addition, you should install the [Chokidar](https://github.com/paulmillr/chokidar) file-watching library within your project: -->
-이 기능을 사용하려면, 로컬 개발 환경에 [Node](https://nodejs.org)가 설치되어 있어야 하며, 프로젝트에 [Chokidar](https://github.com/paulmillr/chokidar) 파일 감지 라이브러리도 설치해야 합니다.
+이 기능을 사용하려면, 먼저 로컬 개발 환경에 [Node](https://nodejs.org)가 설치되어 있어야 합니다. 또한, 프로젝트 내에 [Chokidar](https://github.com/paulmillr/chokidar) 파일 감시 라이브러리를 설치해야 합니다:
 
 ```shell
 npm install --save-dev chokidar
 ```
 
 <!-- You may configure the directories and files that should be watched using the `watch` configuration option within your application's `config/octane.php` configuration file. -->
-어떤 디렉터리와 파일을 감지할지 여부는 `config/octane.php`의 `watch` 설정 옵션에서 지정할 수 있습니다.
+감시할 디렉터리와 파일은 애플리케이션의 `config/octane.php` 설정 파일의 `watch` 옵션으로 지정할 수 있습니다.
 
 <a name="specifying-the-worker-count"></a>
 <!-- ### Specifying The Worker Count -->
@@ -289,7 +289,7 @@ php artisan octane:start --workers=4
 ```
 
 <!-- If you are using the Swoole application server, you may also specify how many ["task workers"](#concurrent-tasks) you wish to start: -->
-Swoole 애플리케이션 서버를 사용할 경우, 시작할 ["task workers"](#concurrent-tasks) 개수도 지정할 수 있습니다.
+Swoole 애플리케이션 서버를 사용하는 경우, ["task workers"](#concurrent-tasks)도 개수 지정이 가능합니다:
 
 ```shell
 php artisan octane:start --workers=4 --task-workers=6
@@ -300,7 +300,7 @@ php artisan octane:start --workers=4 --task-workers=6
 ### Specifying The Max Request Count
 
 <!-- To help prevent stray memory leaks, Octane gracefully restarts any worker once it has handled 500 requests. To adjust this number, you may use the `--max-requests` option: -->
-메모리 누수 방지를 돕기 위해, Octane은 각 워커가 500개의 요청을 처리하면 정상적으로 재시작합니다. 이 수치는 `--max-requests` 옵션으로 조정할 수 있습니다.
+메모리 누수 방지를 위해, Octane은 각 워커가 500개의 요청을 처리하면 자동으로 워커를 재시작합니다. 이 수치는 `--max-requests` 옵션으로 조정할 수 있습니다:
 
 ```shell
 php artisan octane:start --max-requests=250
@@ -311,7 +311,7 @@ php artisan octane:start --max-requests=250
 ### Reloading The Workers
 
 <!-- You may gracefully restart the Octane server's application workers using the `octane:reload` command. Typically, this should be done after deployment so that your newly deployed code is loaded into memory and is used to serve to subsequent requests: -->
-Octane 서버의 애플리케이션 워커는 `octane:reload` 명령을 사용하여 부드럽게 재시작할 수 있습니다. 일반적으로 신규 코드 배포 후, 새로 배포된 애플리케이션 코드가 메모리에 반영되도록 이 명령을 실행하는 것이 좋습니다.
+`octane:reload` 명령어를 사용하면 Octane 서버의 애플리케이션 워커를 안전하게 재시작할 수 있습니다. 일반적으로 코드 배포 후, 새로 배포된 코드가 메모리에 로드되고 이후의 요청에 사용될 수 있도록 이 명령어를 실행해야 합니다:
 
 ```shell
 php artisan octane:reload
@@ -322,7 +322,7 @@ php artisan octane:reload
 ### Stopping The Server
 
 <!-- You may stop the Octane server using the `octane:stop` Artisan command: -->
-Octane 서버는 `octane:stop` Artisan 명령으로 중지할 수 있습니다.
+`octane:stop` Artisan 명령어로 Octane 서버를 중지시킬 수 있습니다:
 
 ```shell
 php artisan octane:stop
@@ -333,7 +333,7 @@ php artisan octane:stop
 #### Checking The Server Status
 
 <!-- You may check the current status of the Octane server using the `octane:status` Artisan command: -->
-현재 Octane 서버의 상태는 `octane:status` Artisan 명령으로 확인할 수 있습니다.
+`octane:status` Artisan 명령어로 Octane 서버의 현재 상태를 확인할 수 있습니다:
 
 ```shell
 php artisan octane:status
@@ -530,7 +530,7 @@ public function index(Request $request)
 > 이 기능은 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may execute operations concurrently via light-weight background tasks. You may accomplish this using Octane's `concurrently` method. You may combine this method with PHP array destructuring to retrieve the results of each operation: -->
-Swoole을 사용할 때는 경량의 백그라운드 태스크로 작업을 동시에 실행할 수 있습니다. Octane의 `concurrently` 메서드를 활용하면 됩니다. PHP 배열 디스트럭처링 문법과 함께 사용하면 각 작업 결과를 손쉽게 받을 수 있습니다.
+Swoole을 사용할 때, 가벼운 백그라운드 작업을 통해 여러 작업을 동시 실행할 수 있습니다. Octane의 `concurrently` 메서드를 활용하면 여러 작업을 손쉽게 병렬로 실행할 수 있습니다. PHP 배열 구조분해(destructuring)와 결합해, 각 작업 결과를 바로 받아올 수 있습니다:
 
 ```php
 use App\Models\User;
@@ -544,7 +544,7 @@ use Laravel\Octane\Facades\Octane;
 ```
 
 <!-- Concurrent tasks processed by Octane utilize Swoole's "task workers", and execute within an entirely different process than the incoming request. The amount of workers available to process concurrent tasks is determined by the `--task-workers` directive on the `octane:start` command: -->
-Octane에서 동시 처리하는 태스크는 Swoole의 "태스크 워커"에서 실행되며, 들어오는 요청과는 완전히 분리된 별도의 프로세스에서 처리됩니다. 사용할 수 있는 태스크 워커의 개수는 `octane:start` 명령의 `--task-workers` 옵션으로 지정할 수 있습니다.
+Octane의 동시 작업은 Swoole의 "task workers"에서 처리되며, 요청 자체와는 독립된 별도의 프로세스에서 실행됩니다. 동시 작업을 처리할 수 있는 워커의 개수는 `octane:start` 명령어의 `--task-workers` 옵션으로 지정할 수 있습니다.
 
 ```shell
 php artisan octane:start --workers=4 --task-workers=6
@@ -572,7 +572,7 @@ Octane::tick('simple-ticker', fn () => ray('Ticking...'))
 ```
 
 <!-- Using the `immediate` method, you may instruct Octane to immediately invoke the tick callback when the Octane server initially boots, and every N seconds thereafter: -->
-`immediate` 메서드를 사용하면 Octane 서버가 처음 부팅할 때도 tick 콜백을 즉시 실행하고, 이후에도 지정 간격마다 계속 실행합니다.
+`immediate` 메서드를 이용하면 Octane 서버가 부팅될 때 즉시 한 번 tick 콜백을 실행하고, 이후 N초마다 계속 호출하도록 만들 수 있습니다.
 
 ```php
 Octane::tick('simple-ticker', fn () => ray('Ticking...'))
@@ -591,7 +591,7 @@ Octane::tick('simple-ticker', fn () => ray('Ticking...'))
 Swoole을 사용할 경우, Octane 캐시 드라이버를 사용할 수 있습니다. 이 캐시는 초당 200만 건까지 읽기∙쓰기가 가능할 정도로 매우 빠릅니다. 캐싱 계층에서 극도의 속도가 필요한 애플리케이션에 적합합니다.
 
 <!-- This cache driver is powered by [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table). All data stored in the cache is available to all workers on the server. However, the cached data will be flushed when the server is restarted: -->
-이 캐시는 [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table)에 의해 제공되며, 서버 내 모든 워커에서 데이터에 접근 가능합니다. 하지만, 서버를 재시작하면 캐시된 모든 데이터가 초기화됩니다.
+이 캐시 드라이버는 [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table)을 기반으로 동작합니다. 캐시에 저장된 모든 데이터는 서버의 모든 워커에서 접근할 수 있습니다. 단, 서버가 재시작되면 캐시 데이터는 모두 초기화됩니다.
 
 ```php
 Cache::store('octane')->put('framework', 'Laravel', 30);
@@ -605,7 +605,7 @@ Cache::store('octane')->put('framework', 'Laravel', 30);
 ### Cache Intervals
 
 <!-- In addition to the typical methods provided by Laravel's cache system, the Octane cache driver features interval based caches. These caches are automatically refreshed at the specified interval and should be registered within the `boot` method of one of your application's service providers. For example, the following cache will be refreshed every five seconds: -->
-Laravel의 일반적인 캐시 메서드 외에도, Octane 캐시는 인터벌 기반 캐시 기능을 제공합니다. 이 캐시는 설정한 주기마다 자동으로 새로고침되며, 서비스 프로바이더의 `boot` 메서드 안에서 등록하면 됩니다. 아래 예시는 5초마다 갱신되는 캐시입니다.
+Laravel의 기본 캐시 시스템 메서드 외에도, Octane 캐시 드라이버는 간격 기반(interval based) 캐시 기능을 지원합니다. 이 캐시는 지정한 시간 간격마다 자동으로 최신 값으로 갱신되며, 보통 서비스 프로바이더의 `boot` 메서드 내에서 정의해야 합니다. 아래 예시는 5초마다 새 값으로 갱신되는 캐시를 만듭니다:
 
 ```php
 use Illuminate\Support\Str;
@@ -623,10 +623,10 @@ Cache::store('octane')->interval('random', function () {
 > 이 기능은 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may define and interact with your own arbitrary [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table). Swoole tables provide extreme performance throughput and the data in these tables can be accessed by all workers on the server. However, the data within them will be lost when the server is restarted. -->
-Swoole을 사용할 때, 임의의 [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table)을 직접 정의하고 사용할 수 있습니다. Swoole 테이블은 초고속 처리 성능을 제공하며, 서버 내 모든 워커에서 데이터를 읽고 쓸 수 있습니다. 단, 서버가 재시작되면 테이블 데이터는 모두 사라집니다.
+Swoole을 사용할 경우, [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table)을 직접 정의하고 사용할 수 있습니다. Swoole 테이블은 매우 높은 성능을 제공하며, 서버의 모든 워커가 테이블의 데이터에 접근할 수 있습니다. 단, 서버 재시작 시 테이블의 모든 데이터는 손실됩니다.
 
 <!-- Tables should be defined within the `tables` configuration array of your application's `octane` configuration file. An example table that allows a maximum of 1000 rows is already configured for you. The maximum size of string columns may be configured by specifying the column size after the column type as seen below: -->
-테이블은 애플리케이션의 `octane` 설정 파일 내 `tables` 설정 배열에서 정의할 수 있습니다. 최대 1000개의 행을 허용하는 샘플 테이블이 기본으로 설정되어 있습니다. 문자열 컬럼의 크기는 아래와 같이 타입 뒤에 크기 값을 지정해 관리할 수 있습니다.
+테이블은 애플리케이션의 `octane` 설정 파일 내 `tables` 설정 배열에 정의해야 합니다. 기본적으로 최대 1000개의 row를 허용하는 예시 테이블이 이미 준비되어 있습니다. 문자열 컬럼의 최대 크기는 타입 뒤에 바로 명시할 수 있습니다:
 
 ```php
 'tables' => [
@@ -638,7 +638,7 @@ Swoole을 사용할 때, 임의의 [Swoole tables](https://www.swoole.co.uk/docs
 ```
 
 <!-- To access a table, you may use the `Octane::table` method: -->
-테이블에 접근하려면 `Octane::table` 메서드를 사용할 수 있습니다.
+테이블에 접근하려면 `Octane::table` 메서드를 사용할 수 있습니다:
 
 ```php
 use Laravel\Octane\Facades\Octane;

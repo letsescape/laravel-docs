@@ -374,7 +374,7 @@ class ExampleTest extends TestCase
 ### Exception Handling
 
 <!-- Sometimes you may need to test that your application is throwing a specific exception. To accomplish this, you may "fake" the exception handler via the `Exceptions` facade. Once the exception handler has been faked, you may utilize the `assertReported` and `assertNotReported` methods to make assertions against exceptions that were thrown during the request: -->
-때로는 애플리케이션이 특정 예외를 발생시키고 있는지 테스트해야 할 수도 있습니다. 이를 달성하려면 `Exceptions` 파사드를 통해 예외 처리기를 "가짜"로 만들 수 있습니다. 예외 처리기가 위조되면 `assertReported` 및 `assertNotReported` 메서드를 활용하여 요청 중에 발생한 예외에 대해 어설션을 만들 수 있습니다.
+특정 예외가 발생하는지 테스트해야 할 때가 있습니다. 이 경우 `Exceptions` 파사드(facade)를 통해 예외 핸들러를 "페이크(fake)"로 설정할 수 있습니다. 예외 핸들러를 페이크로 만든 뒤에는, 요청 중 발생한 예외에 대해 `assertReported` 및 `assertNotReported` 메서드를 활용해 assertion을 수행할 수 있습니다.
 
 ```php tab=Pest
 <?php
@@ -429,7 +429,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- The `assertNotReported` and `assertNothingReported` methods may be used to assert that a given exception was not thrown during the request or that no exceptions were thrown: -->
-`assertNotReported` 및 `assertNothingReported` 메소드는 요청 중에 주어진 예외가 발생하지 않았거나 예외가 발생하지 않았음을 주장하는 데 사용될 수 있습니다.
+`assertNotReported` 및 `assertNothingReported` 메서드는 지정한 예외가 요청 도중 발생하지 않았는지, 또는 어떤 예외도 발생하지 않았는지 검증할 때 사용할 수 있습니다.
 
 ```php
 Exceptions::assertNotReported(InvalidOrderException::class);
@@ -452,7 +452,7 @@ $response = $this->withoutDeprecationHandling()->get('/');
 ```
 
 <!-- The `assertThrows` method may be used to assert that code within a given closure throws an exception of the specified type: -->
-`assertThrows` 메소드는 주어진 클로저 내의 코드가 지정된 유형의 예외를 발생시키는 것을 주장하는 데 사용될 수 있습니다:
+`assertThrows` 메서드는 주어진 클로저 내부의 코드가 특정 타입의 예외를 발생시키는지 검증할 때 사용할 수 있습니다.
 
 ```php
 $this->assertThrows(
@@ -472,7 +472,7 @@ $this->assertThrows(
 ```
 
 <!-- The `assertDoesntThrow` method may be used to assert that the code within a given closure does not throw any exceptions: -->
-`assertDoesntThrow` 메소드는 주어진 클로저 내의 코드가 예외를 발생시키지 않는다는 것을 주장하는 데 사용될 수 있습니다:
+`assertDoesntThrow` 메서드는 주어진 클로저 내부의 코드가 예외를 발생시키지 않는지 검증할 때 사용할 수 있습니다.
 
 ```php
 $this->assertDoesntThrow(fn () => (new ProcessOrder)->execute());
@@ -543,7 +543,7 @@ $this->assertTrue($response['created']);
 #### Asserting Exact JSON Matches
 
 <!-- As previously mentioned, the `assertJson` method may be used to assert that a fragment of JSON exists within the JSON response. If you would like to verify that a given array **exactly matches** the JSON returned by your application, you should use the `assertExactJson` method: -->
-앞서 언급한 바와 같이, `assertJson` 메소드는 JSON의 단편이 JSON 응답 내에 존재함을 주장하는 데 사용될 수 있습니다. 주어진 배열이 애플리케이션에서 반환된 JSON과 **정확히 일치**하는지 확인하려면 `assertExactJson` 메서드를 사용해야 합니다.
+앞서 설명한 것처럼, `assertJson` 메서드는 JSON의 일부(fragment)가 응답에 포함돼 있는지 확인합니다. 반면, 애플리케이션이 반환하는 JSON이 **지정한 배열과 정확히 일치**하는지 검증하려면 `assertExactJson` 메서드를 사용해야 합니다:
 
 ```php tab=Pest
 <?php
@@ -638,7 +638,7 @@ $response->assertJsonPath('team.owner.name', fn (string $name) => strlen($name) 
 ### Fluent JSON Testing
 
 <!-- Laravel also offers a beautiful way to fluently test your application's JSON responses. To get started, pass a closure to the `assertJson` method. This closure will be invoked with an instance of `Illuminate\Testing\Fluent\AssertableJson` which can be used to make assertions against the JSON that was returned by your application. The `where` method may be used to make assertions against a particular attribute of the JSON, while the `missing` method may be used to assert that a particular attribute is missing from the JSON: -->
-Laravel은 또한 애플리케이션의 JSON 응답을 플루언트 방식으로 테스트할 수 있는 깔끔한 방법을 제공합니다. 시작하려면 `assertJson` 메서드에 클로저를 전달하세요. 이 클로저는 애플리케이션에서 반환된 JSON에 대해 어설션을 만드는 데 사용할 수 있는 `Illuminate\Testing\Fluent\AssertableJson` 인스턴스로 호출됩니다. `where` 메소드는 JSON의 특정 속성에 대해 주장을 하는 데 사용될 수 있는 반면, `missing` 메소드는 JSON에서 특정 속성이 누락되었음을 주장하는 데 사용될 수 있습니다.
+Laravel은 애플리케이션의 JSON 응답을 플루언트 방식으로 테스트할 수 있는 깔끔한 방법도 제공합니다. 사용을 시작하려면, `assertJson` 메서드에 클로저를 전달하면 됩니다. 이 클로저는 `Illuminate\Testing\Fluent\AssertableJson` 인스턴스를 인자로 받아, 애플리케이션이 반환한 JSON에 대해 다양한 assertion(확인)을 할 수 있게 해줍니다. JSON의 특정 속성(attribute)에 대해 assertion을 하려면 `where` 메서드를, 특정 속성이 없는지 확인하려면 `missing` 메서드를 사용할 수 있습니다.
 
 ```php tab=Pest
 use Illuminate\Testing\Fluent\AssertableJson;
@@ -690,7 +690,7 @@ public function test_fluent_json(): void
 이 동작의 의도는 사용자가 속성에 대해 명시적으로 어설션을 수행하거나 `etc` 메서드를 통해 추가 속성을 명시적으로 허용하도록 하여 JSON 응답에 민감한 정보가 의도치 않게 노출되지 않도록 보호하는 것입니다.
 
 <!-- However, you should be aware that not including the `etc` method in your assertion chain does not ensure that additional attributes are not being added to arrays that are nested within your JSON object. The `etc` method only ensures that no additional attributes exist at the nesting level in which the `etc` method is invoked. -->
-그러나 어설션 체인에 `etc` 메서드를 포함하지 않는다고 해서 JSON 개체 내에 중첩된 배열에 추가 특성이 추가되지 않는 것은 아닙니다. `etc` 방법은 `etc` 방법이 호출되는 중첩 수준에 추가 속성이 존재하지 않도록 보장합니다.
+어설션 체인에 `etc` 메서드를 포함하지 않아도 JSON 객체 안에 중첩된 배열에 추가 속성이 없다는 보장은 없습니다. `etc` 메서드는 `etc` 메서드를 호출한 중첩 수준에서만 추가 속성이 없음을 보장합니다.
 
 <a name="asserting-json-attribute-presence-and-absence"></a>
 <!-- #### Asserting Attribute Presence / Absence -->
@@ -740,7 +740,7 @@ Route::get('/users', function () {
 ```
 
 <!-- In these situations, we may use the fluent JSON object's `has` method to make assertions against the users included in the response. For example, let's assert that the JSON response contains three users. Next, we'll make some assertions about the first user in the collection using the `first` method. The `first` method accepts a closure which receives another assertable JSON string that we can use to make assertions about the first object in the JSON collection: -->
-이러한 상황에서는 유연한 JSON 개체의 `has` 메서드를 사용하여 응답에 포함된 사용자에 대해 어설션을 만들 수 있습니다. 예를 들어 JSON 응답에 세 명의 사용자가 포함되어 있는지 어설션해 보겠습니다. 다음으로 `first` 메서드를 사용하여 컬렉션의 첫 번째 사용자에 대한 몇 가지 어설션을 만듭니다. `first` 메소드는 JSON 컬렉션의 첫 번째 개체에 대한 주장을 만드는 데 사용할 수 있는 또 다른 주장 가능한 JSON 문자열을 수신하는 클로저를 허용합니다.
+이런 경우 플루언트 JSON 객체의 `has` 메서드를 사용해 응답에 포함된 사용자에 대해 어설션을 작성할 수 있습니다. 예를 들어 JSON 응답에 사용자 세 명이 포함되어 있는지 확인해 보겠습니다. 다음으로 `first` 메서드를 사용해 컬렉션의 첫 번째 사용자에 대해 어설션을 작성합니다. `first` 메서드는 클로저를 인수로 받습니다. 이 클로저에는 어설션을 적용할 수 있는 또 다른 JSON 문자열이 전달되며, 이를 사용해 JSON 컬렉션의 첫 번째 객체를 검증할 수 있습니다.
 
 ```php
 $response
@@ -790,7 +790,7 @@ Route::get('/users', function () {
 ```
 
 <!-- When testing these routes, you may use the `has` method to assert against the number of items in the collection. In addition, you may use the `has` method to scope a chain of assertions: -->
-이러한 라우트를 테스트할 때 `has` 메서드를 사용하여 컬렉션의 항목 수에 대해 어설션할 수 있습니다. 또한 `has` 메서드를 사용하여 주장 체인의 범위를 지정할 수 있습니다.
+이런 라우트를 테스트할 때는 `has` 메서드를 통해 컬렉션의 항목 수를 확인할 수 있습니다. 또한, `has` 메서드를 사용해 어설션 체인의 범위를 지정할 수도 있습니다.
 
 ```php
 $response
@@ -829,7 +829,7 @@ $response
 #### Asserting JSON Types
 
 <!-- You may only want to assert that the properties in the JSON response are of a certain type. The `Illuminate\Testing\Fluent\AssertableJson` class provides the `whereType` and `whereAllType` methods for doing just that: -->
-JSON 응답의 속성이 특정 유형인지 확인하고 싶을 수도 있습니다. `Illuminate\Testing\Fluent\AssertableJson` 클래스는 이를 수행하기 위해 `whereType` 및 `whereAllType` 메서드를 제공합니다.
+응답 JSON의 속성 값이 특정 타입인지 assertion만 하고 싶은 경우도 있을 수 있습니다. 이를 위해 `Illuminate\Testing\Fluent\AssertableJson` 클래스에서 `whereType`과 `whereAllType` 메서드를 제공합니다:
 
 ```php
 $response->assertJson(fn (AssertableJson $json) =>
@@ -852,14 +852,14 @@ $response->assertJson(fn (AssertableJson $json) =>
 ```
 
 <!-- The `whereType` and `whereAllType` methods recognize the following types: `string`, `integer`, `double`, `boolean`, `array`, and `null`. -->
-`whereType` 및 `whereAllType` 방법은 `string`, `integer`, `double`, `boolean`, `array` 및 `null` 유형을 인식합니다.
+`whereType`과 `whereAllType` 메서드는 다음 타입을 인식할 수 있습니다: `string`, `integer`, `double`, `boolean`, `array`, `null`.
 
 <a name="testing-file-uploads"></a>
 <!-- ## Testing File Uploads -->
 ## Testing File Uploads
 
 <!-- The `Illuminate\Http\UploadedFile` class provides a `fake` method which may be used to generate dummy files or images for testing. This, combined with the `Storage` facade's `fake` method, greatly simplifies the testing of file uploads. For example, you may combine these two features to easily test an avatar upload form: -->
-`Illuminate\Http\UploadedFile` 클래스는 테스트용 더미 파일이나 이미지를 생성하는 데 사용할 수 있는 `fake` 메서드를 제공합니다. 이는 `Storage` 파사드의 `fake` 방법과 결합되어 파일 업로드 테스트를 크게 단순화합니다. 예를 들어 다음 두 기능을 결합하여 아바타 업로드 양식을 쉽게 테스트할 수 있습니다.
+`Illuminate\Http\UploadedFile` 클래스의 `fake` 메서드는 테스트용 가짜 파일이나 이미지를 생성할 수 있게 해줍니다. 여기에 `Storage` 파사드의 `fake` 메서드를 함께 사용하면 파일 업로드 테스트가 더욱 간편해집니다. 예를 들어, 이 두 기능을 조합해 아바타 업로드 폼을 손쉽게 테스트할 수 있습니다.
 
 ```php tab=Pest
 <?php
@@ -907,7 +907,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- If you would like to assert that a given file does not exist, you may use the `assertMissing` method provided by the `Storage` facade: -->
-주어진 파일이 존재하지 않는다고 주장하고 싶다면, `Storage` 파사드에서 제공하는 `assertMissing` 메소드를 사용할 수 있습니다:
+주어진 파일이 존재하지 않는지 확인하려면 `Storage` 파사드에서 제공하는 `assertMissing` 메서드를 사용할 수 있습니다.
 
 ```php
 Storage::fake('avatars');
@@ -949,7 +949,7 @@ UploadedFile::fake()->create(
 ## Testing Views
 
 <!-- Laravel also allows you to render a view without making a simulated HTTP request to the application. To accomplish this, you may call the `view` method within your test. The `view` method accepts the view name and an optional array of data. The method returns an instance of `Illuminate\Testing\TestView`, which offers several methods to conveniently make assertions about the view's contents: -->
-또한 Laravel을 사용하면 애플리케이션에 시뮬레이션된 HTTP 요청을 하지 않고도 뷰를 렌더링할 수 있습니다. 이를 수행하려면 테스트 내에서 `view` 메서드를 호출하면 됩니다. `view` 메서드는 뷰 이름과 선택적 데이터 배열을 허용합니다. 이 메서드는 뷰의 내용에 대해 편리하게 주장할 수 있는 여러 메서드를 제공하는 `Illuminate\Testing\TestView`의 인스턴스를 반환합니다.
+Laravel은 애플리케이션에 대한 HTTP 요청을 시뮬레이션하지 않고도 뷰를 렌더링하여 테스트할 수 있습니다. 이를 위해 테스트 내에서 `view` 메서드를 사용할 수 있습니다. `view` 메서드는 뷰 이름과 선택적으로 데이터를 담은 배열을 인자로 받으며, 반환값은 `Illuminate\Testing\TestView` 인스턴스가 됩니다. 이 객체는 뷰의 내용을 편리하게 검사할 수 있는 여러 assertion 메서드를 제공합니다.
 
 ```php tab=Pest
 <?php
@@ -1389,7 +1389,7 @@ $response->assertDownload();
 ```
 
 <!-- If you wish, you may assert that the downloadable file was assigned a given file name: -->
-원하는 경우 다운로드 가능한 파일에 특정 파일 이름이 할당되었다고 주장할 수 있습니다.
+필요하다면 다운로드할 파일에 지정한 파일명이 할당되었는지 확인할 수 있습니다.
 
 ```php
 $response->assertDownload('image.jpg');
@@ -1610,7 +1610,7 @@ $response->assertJsonMissingValidationErrors($keys);
 ```
 
 > [!NOTE]
-> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 주장할 수 있습니다.
+> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 확인할 수 있습니다.
 
 <a name="assert-json-path"></a>
 <!-- #### assertJsonPath -->
@@ -1635,7 +1635,7 @@ $response->assertJsonPath($path, $expectedValue);
 ```
 
 <!-- You may assert that the `name` property of the `user` object matches a given value like so: -->
-다음과 같이 `user` 개체의 `name` 속성이 지정된 값과 일치한다고 주장할 수 있습니다.
+`user` 객체의 `name` 속성이 기대하는 값과 일치하는지 다음과 같이 테스트할 수 있습니다.
 
 ```php
 $response->assertJsonPath('user.name', 'Steve Schoger');
@@ -1664,7 +1664,7 @@ $response->assertJsonMissingPath($path);
 ```
 
 <!-- You may assert that it does not contain the `email` property of the `user` object: -->
-`user` 객체의 `email` 속성이 포함되어 있지 않다고 주장할 수 있습니다.
+`user` 객체에 `email` 속성이 없는지 다음과 같이 테스트할 수 있습니다.
 
 ```php
 $response->assertJsonMissingPath('user.email');
@@ -1693,7 +1693,7 @@ $response->assertJsonStructure(array $structure);
 ```
 
 <!-- You may assert that the JSON structure matches your expectations like so: -->
-다음과 같이 JSON 구조가 기대와 일치한다고 주장할 수 있습니다.
+다음과 같이 JSON 구조가 기대한 대로인지 확인할 수 있습니다.
 
 ```php
 $response->assertJsonStructure([
@@ -1724,7 +1724,7 @@ $response->assertJsonStructure([
 ```
 
 <!-- In this situation, you may use the `*` character to assert against the structure of all of the objects in the array: -->
-이 상황에서는 `*` 문자를 사용하여 배열에 있는 모든 객체의 구조에 대해 주장할 수 있습니다.
+이처럼 배열 내 모든 객체의 구조를 검증하고 싶을 때는 `*` 문자를 사용할 수 있습니다.
 
 ```php
 $response->assertJsonStructure([
@@ -1750,7 +1750,7 @@ $response->assertJsonValidationErrors(array $data, $responseKey = 'errors');
 ```
 
 > [!NOTE]
-> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 주장할 수 있습니다.
+> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 확인할 수 있습니다.
 
 <a name="assert-json-validation-error-for"></a>
 <!-- #### assertJsonValidationErrorFor -->
@@ -1911,7 +1911,7 @@ $response->assertRedirectBack();
 #### assertRedirectBackWithErrors
 
 <!-- Assert whether the response is redirecting back to the previous page and the [session has the given errors](#assert-session-has-errors): -->
-응답이 이전 페이지로 다시 리디렉션되고 [session has the given errors](#assert-session-has-errors)인지 확인합니다.
+응답이 이전 페이지로 다시 리디렉션되고 세션에 지정한 오류가 있는지 확인합니다([session has the given errors](#assert-session-has-errors)).
 
 ```php
 $response->assertRedirectBackWithErrors(
@@ -2094,7 +2094,7 @@ $response->assertSessionHasAll(array $data);
 ```
 
 <!-- For example, if your application's session contains `name` and `status` keys, you may assert that both exist and have the specified values like so: -->
-예를 들어, 애플리케이션의 세션에 `name` 및 `status` 키가 포함된 경우 두 키가 모두 존재하고 다음과 같이 지정된 값을 갖는다고 주장할 수 있습니다.
+예를 들어, 애플리케이션의 세션에 `name` 및 `status` 키가 포함된 경우 두 키가 모두 존재하고 다음과 같이 지정된 값을 갖는지 확인할 수 있습니다.
 
 ```php
 $response->assertSessionHasAll([
@@ -2124,7 +2124,7 @@ $response->assertSessionHasErrors(['name', 'email']);
 ```
 
 <!-- Or, you may assert that a given field has a particular validation error message: -->
-또는 특정 필드에 특정 유효성 검사 오류 메시지가 있다고 주장할 수도 있습니다.
+또는, 특정 필드에 대해 특정 유효성 검증 오류 메시지가 존재하는지도 확인할 수 있습니다.
 
 ```php
 $response->assertSessionHasErrors([
@@ -2133,7 +2133,7 @@ $response->assertSessionHasErrors([
 ```
 
 > [!NOTE]
-> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 주장할 수 있습니다.
+> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 확인할 수 있습니다.
 
 <a name="assert-session-has-errors-in"></a>
 <!-- #### assertSessionHasErrorsIn -->
@@ -2169,7 +2169,7 @@ $response->assertSessionDoesntHaveErrors($keys = [], $format = null, $errorBag =
 ```
 
 > [!NOTE]
-> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 주장할 수 있습니다.
+> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 확인할 수 있습니다.
 
 <a name="assert-session-missing"></a>
 <!-- #### assertSessionMissing -->
@@ -2220,7 +2220,7 @@ $response->assertTooManyRequests();
 #### assertUnauthorized
 
 <!-- Assert that the response has an unauthorized (401) HTTP status code: -->
-응답에 승인되지 않은(401) HTTP 상태 코드가 있는지 확인:
+응답의 HTTP 상태 코드가 인증되지 않음(401)인지 확인합니다.
 
 ```php
 $response->assertUnauthorized();
@@ -2275,7 +2275,7 @@ $response->assertInvalid(['name', 'email']);
 ```
 
 <!-- You may also assert that a given key has a particular validation error message. When doing so, you may provide the entire message or only a small portion of the message: -->
-또한 특정 키에 특정 유효성 검사 오류 메시지가 있다고 주장할 수도 있습니다. 그렇게 할 때 전체 메시지를 제공하거나 메시지의 일부만 제공할 수 있습니다.
+또한, 특정 키가 어떤 유효성 검증 에러 메시지를 가지는지도 함께 확인할 수 있습니다. 이때 전체 메시지를 제공하거나, 메시지의 일부분만 제공해도 됩니다.
 
 ```php
 $response->assertInvalid([
@@ -2285,7 +2285,7 @@ $response->assertInvalid([
 ```
 
 <!-- If you would like to assert that the given fields are the only fields with validation errors, you may use the `assertOnlyInvalid` method: -->
-주어진 필드가 유효성 검사 오류가 있는 유일한 필드라고 주장하려면 `assertOnlyInvalid` 메서드를 사용할 수 있습니다.
+주어진 필드에만 유효성 검사 오류가 있는지 확인하려면 `assertOnlyInvalid` 메서드를 사용할 수 있습니다.
 
 ```php
 $response->assertOnlyInvalid(['name', 'email']);
@@ -2334,7 +2334,7 @@ $response->assertViewHasAll(array $data);
 ```
 
 <!-- This method may be used to assert that the view simply contains data matching the given keys: -->
-이 메소드는 뷰가 단순히 주어진 키와 일치하는 데이터를 포함하고 있음을 주장하는 데 사용될 수 있습니다.
+이 메서드를 사용하면, 뷰에 지정한 키들이 포함되어 있는지만 간단히 확인할 수 있습니다.
 
 ```php
 $response->assertViewHasAll([
@@ -2344,7 +2344,7 @@ $response->assertViewHasAll([
 ```
 
 <!-- Or, you may assert that the view data is present and has specific values: -->
-또는 뷰 데이터가 존재하고 특정 값을 가지고 있다고 주장할 수 있습니다.
+또는, 뷰 데이터가 포함될 뿐 아니라 특정 값까지 일치하는지도 확인할 수 있습니다.
 
 ```php
 $response->assertViewHasAll([
@@ -2449,7 +2449,7 @@ $response->assertInvalid(['name', 'email']);
 ```
 
 <!-- You may also assert that a given key has a particular validation error message. When doing so, you may provide the entire message or only a small portion of the message: -->
-또한 특정 키에 특정 유효성 검사 오류 메시지가 있다고 주장할 수도 있습니다. 그렇게 할 때 전체 메시지를 제공하거나 메시지의 일부만 제공할 수 있습니다.
+또한, 특정 키가 어떤 유효성 검증 에러 메시지를 가지는지도 함께 확인할 수 있습니다. 이때 전체 메시지를 제공하거나, 메시지의 일부분만 제공해도 됩니다.
 
 ```php
 $response->assertInvalid([

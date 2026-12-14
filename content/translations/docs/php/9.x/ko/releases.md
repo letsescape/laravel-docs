@@ -20,14 +20,14 @@ Laravel과 그 외 공식 패키지들은 [Semantic Versioning](https://semver.o
 #### Named Arguments
 
 <!-- [Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments) are not covered by Laravel's backwards compatibility guidelines. We may choose to rename function arguments when necessary in order to improve the Laravel codebase. Therefore, using named arguments when calling Laravel methods should be done cautiously and with the understanding that the parameter names may change in the future. -->
-[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성 보장 정책에 포함되지 않습니다. Laravel 코드베이스의 품질 향상을 위해 필요시 함수 인수명을 변경할 수 있습니다. 따라서, Laravel의 메서드를 호출할 때 네임드 인수를 사용할 경우, 향후 인수명이 변경될 수 있음을 염두에 두고 주의해서 사용해야 합니다.
+[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성 지침에 포함되지 않습니다. Laravel 코드베이스를 개선하기 위해 필요할 경우 함수 인수 이름을 변경할 수 있습니다. 따라서 Laravel 메서드를 호출할 때 명명된 인수를 사용할 때는 매개변수 이름이 향후 변경될 수 있음을 이해하고 신중하게 사용해야 합니다.
 
 <a name="support-policy"></a>
 <!-- ## Support Policy -->
 ## Support Policy
 
 <!-- For all Laravel releases, bug fixes are provided for 18 months and security fixes are provided for 2 years. For all additional libraries, including Lumen, only the latest major release receives bug fixes. In addition, please review the database versions [supported by Laravel](/docs/9.x/database#introduction). -->
-모든 Laravel 릴리스는 18개월간 버그 수정, 2년간 보안 패치가 제공됩니다. Lumen을 포함한 모든 추가 라이브러리에서는 최신 주요 버전만이 버그 수정을 받습니다. 또한, Laravel이 지원하는 데이터베이스 버전도 반드시 [supported by Laravel](/docs/9.x/database#introduction)에서 확인해 주세요.
+모든 Laravel 릴리스에 대해 버그 수정은 18개월, 보안 패치는 2년 동안 제공됩니다. Lumen을 포함한 추가 라이브러리들은 최신 주요 릴리스만 버그 수정을 받습니다. 또한, Laravel이 지원하는 데이터베이스 버전에 대해서는 [supported by Laravel](/docs/9.x/database#introduction)에서 반드시 확인하세요.
 
 | 버전 | PHP (*) | 릴리스 | 버그 수정 지원 종료 | 보안 패치 지원 종료 |
 | --- | --- | --- | --- | --- |
@@ -52,11 +52,11 @@ Laravel과 그 외 공식 패키지들은 [Semantic Versioning](https://semver.o
 <div class="version-colors">
     <div class="end-of-life">
         <div class="color-box"></div>
-        <div>End of life</div>
+        <div>지원 종료</div>
     </div>
     <div class="security-fixes">
         <div class="color-box"></div>
-        <div>Security fixes only</div>
+        <div>보안 수정만 제공</div>
     </div>
 </div>
 

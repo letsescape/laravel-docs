@@ -10,10 +10,10 @@
 ## Introduction
 
 <!-- All Eloquent methods that return more than one model result will return instances of the `Illuminate\Database\Eloquent\Collection` class, including results retrieved via the `get` method or accessed via a relationship. The Eloquent collection object extends Laravel's [base collection](/docs/10.x/collections), so it naturally inherits dozens of methods used to fluently work with the underlying array of Eloquent models. Be sure to review the Laravel collection documentation to learn all about these helpful methods! -->
-여러 개의 모델을 반환하는 모든 Eloquent 메서드는 `Illuminate\Database\Eloquent\Collection` 클래스의 인스턴스를 반환합니다. 예를 들어, `get` 메서드로 결과를 조회하거나, 연관관계를 통해 접근하는 경우가 여기에 해당합니다. Eloquent 컬렉션 객체는 Laravel의 [base collection](/docs/10.x/collections)을 확장하므로, Eloquent 모델의 배열을 다루기 위해 편리하게 사용할 수 있는 다양한 메서드를 자연스럽게 상속받습니다. 유용한 메서드에 대해 더 알아보고 싶다면 Laravel 컬렉션 문서도 꼭 확인해보시기 바랍니다!
+둘 이상의 모델 결과를 반환하는 모든 Eloquent 메서드는 `get` 메서드를 통해 검색되거나 관계를 통해 액세스되는 결과를 포함하여 `Illuminate\Database\Eloquent\Collection` 클래스의 인스턴스를 반환합니다. Eloquent 컬렉션 개체는 Laravel의 [base collection](/docs/10.x/collections)을 확장하므로 Eloquent 모델의 기본 배열을 원활하게 작업하는 데 사용되는 수십 가지 메서드를 자연스럽게 상속합니다. 이러한 유용한 방법에 대한 모든 내용을 알아보려면 Laravel 컬렉션 문서를 검토하세요!
 
 <!-- All collections also serve as iterators, allowing you to loop over them as if they were simple PHP arrays: -->
-모든 컬렉션은 반복자(iterator)의 역할도 하므로, 일반 PHP 배열처럼 루프를 돌며 각각의 요소에 순회할 수 있습니다.
+컬렉션은 또한 반복자(iterator) 역할을 하므로, 일반 PHP 배열처럼 손쉽게 반복문을 사용할 수 있습니다.
 
 ```
 use App\Models\User;
@@ -41,14 +41,14 @@ $names = User::all()->reject(function (User $user) {
 #### Eloquent Collection Conversion
 
 <!-- While most Eloquent collection methods return a new instance of an Eloquent collection, the `collapse`, `flatten`, `flip`, `keys`, `pluck`, and `zip` methods return a [base collection](/docs/10.x/collections) instance. Likewise, if a `map` operation returns a collection that does not contain any Eloquent models, it will be converted to a base collection instance. -->
-대부분의 Eloquent 컬렉션 메서드는 새로운 Eloquent 컬렉션 인스턴스를 반환하지만, `collapse`, `flatten`, `flip`, `keys`, `pluck`, `zip` 메서드는 [base collection](/docs/10.x/collections) 인스턴스를 반환합니다. 마찬가지로, `map` 연산을 사용했을 때 반환된 컬렉션에 Eloquent 모델이 하나도 없다면, 자동으로 기본 컬렉션 인스턴스로 변환됩니다.
+대부분의 Eloquent 컬렉션 메서드는 Eloquent 컬렉션의 새 인스턴스를 반환하지만, `collapse`, `flatten`, `flip`, `keys`, `pluck` 및 `zip` 메서드는 [base collection](/docs/10.x/collections) 인스턴스를 반환합니다. 마찬가지로, `map` 작업이 Eloquent 모델을 포함하지 않는 컬렉션을 반환하는 경우 기본 컬렉션 인스턴스로 변환됩니다.
 
 <a name="available-methods"></a>
 <!-- ## Available Methods -->
 ## Available Methods
 
 <!-- All Eloquent collections extend the base [Laravel collection](/docs/10.x/collections#available-methods) object; therefore, they inherit all of the powerful methods provided by the base collection class. -->
-모든 Eloquent 컬렉션은 기본 [Laravel collection](/docs/10.x/collections#available-methods) 객체를 확장하므로, 기본 컬렉션 클래스에서 제공하는 강력한 메서드를 모두 그대로 사용할 수 있습니다.
+모든 Eloquent 컬렉션은 기본 [Laravel collection](/docs/10.x/collections#available-methods) 개체를 확장합니다. 따라서 기본 컬렉션 클래스에서 제공하는 강력한 메서드를 모두 상속합니다.
 
 <!-- In addition, the `Illuminate\Database\Eloquent\Collection` class provides a superset of methods to aid with managing your model collections. Most methods return `Illuminate\Database\Eloquent\Collection` instances; however, some methods, like `modelKeys`, return an `Illuminate\Support\Collection` instance. -->
 뿐만 아니라, `Illuminate\Database\Eloquent\Collection` 클래스는 모델 컬렉션을 관리하는 데 도움이 되는 추가적인 다양한 메서드도 제공합니다. 대부분의 메서드는 `Illuminate\Database\Eloquent\Collection` 인스턴스를 반환하지만, `modelKeys`처럼 몇몇 메서드는 `Illuminate\Support\Collection` 인스턴스를 반환하기도 합니다.
@@ -142,7 +142,7 @@ $users = $users->diff(User::whereIn('id', [1, 2, 3])->get());
 #### `except($keys)`
 
 <!-- The `except` method returns all of the models that do not have the given primary keys: -->
-`except` 메서드는 전달된 기본키 값들을 가진 모델을 제외한 모든 모델을 반환합니다.
+`except` 메서드는 인자로 전달한 기본키(primary key)를 갖지 않은 모든 모델만을 반환합니다.
 
 ```
 $users = $users->except([1, 2, 3]);
@@ -166,7 +166,7 @@ $user = $users->find(1);
 #### `fresh($with = [])`
 
 <!-- The `fresh` method retrieves a fresh instance of each model in the collection from the database. In addition, any specified relationships will be eager loaded: -->
-`fresh` 메서드는 컬렉션의 각 모델을 데이터베이스로부터 새롭게 조회합니다. 추가로, 지정한 연관관계도 함께 eager load 할 수 있습니다.
+`fresh` 메서드는 데이터베이스에서 컬렉션에 있는 각 모델의 새 인스턴스를 검색합니다. 또한 지정된 관계가 모두 즉시 로드됩니다.
 
 ```
 $users = $users->fresh();
@@ -192,7 +192,7 @@ $users = $users->intersect(User::whereIn('id', [1, 2, 3])->get());
 #### `load($relations)`
 
 <!-- The `load` method eager loads the given relationships for all models in the collection: -->
-`load` 메서드는 컬렉션 내의 모든 모델에 대해 지정한 연관관계를 eager load(즉시 로드)합니다.
+`load` 메서드는 컬렉션 내 모든 모델에 대해 지정한 연관관계를 즉시 로드(eager load)합니다.
 
 ```
 $users->load(['comments', 'posts']);
@@ -222,7 +222,7 @@ $users->loadMissing(['comments', 'posts' => fn ($query) => $query->where('active
 #### `modelKeys()`
 
 <!-- The `modelKeys` method returns the primary keys for all models in the collection: -->
-`modelKeys` 메서드는 컬렉션 내 모든 모델의 기본키만을 배열로 반환합니다.
+`modelKeys` 메서드는 컬렉션의 모든 모델에 대한 기본 키를 반환합니다.
 
 ```
 $users->modelKeys();
@@ -235,7 +235,7 @@ $users->modelKeys();
 #### `makeVisible($attributes)`
 
 <!-- The `makeVisible` method [makes attributes visible](/docs/10.x/eloquent-serialization#hiding-attributes-from-json) that are typically "hidden" on each model in the collection: -->
-`makeVisible` 메서드는 일반적으로 "숨김" 처리되어 있던 속성을 표시해줍니다([makes attributes visible](/docs/10.x/eloquent-serialization#hiding-attributes-from-json)).
+`makeVisible` 메서드는 컬렉션의 각 모델에서 일반적으로 숨겨진 속성을 표시합니다([makes attributes visible](/docs/10.x/eloquent-serialization#hiding-attributes-from-json)).
 
 ```
 $users = $users->makeVisible(['address', 'phone_number']);
@@ -246,7 +246,7 @@ $users = $users->makeVisible(['address', 'phone_number']);
 #### `makeHidden($attributes)`
 
 <!-- The `makeHidden` method [hides attributes](/docs/10.x/eloquent-serialization#hiding-attributes-from-json) that are typically "visible" on each model in the collection: -->
-`makeHidden` 메서드는 일반적으로 "보임" 처리되어 있던 속성을 숨깁니다([hides attributes](/docs/10.x/eloquent-serialization#hiding-attributes-from-json)).
+`makeHidden` 메서드는 컬렉션의 각 모델에서 일반적으로 표시되는 속성을 숨깁니다([hides attributes](/docs/10.x/eloquent-serialization#hiding-attributes-from-json)).
 
 ```
 $users = $users->makeHidden(['address', 'phone_number']);
@@ -268,7 +268,7 @@ $users = $users->only([1, 2, 3]);
 #### `setVisible($attributes)`
 
 <!-- The `setVisible` method [temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility) all of the visible attributes on each model in the collection: -->
-`setVisible` 메서드는 각 모델의 보이는 속성 목록을 일시적으로 재정의합니다([temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility)).
+`setVisible` 메서드는 컬렉션의 각 모델에 표시되는 모든 속성을 일시적으로 재정의합니다([temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility)).
 
 ```
 $users = $users->setVisible(['id', 'name']);
@@ -279,7 +279,7 @@ $users = $users->setVisible(['id', 'name']);
 #### `setHidden($attributes)`
 
 <!-- The `setHidden` method [temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility) all of the hidden attributes on each model in the collection: -->
-`setHidden` 메서드는 각 모델의 숨겨져 있는 속성 목록을 일시적으로 재정의합니다([temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility)).
+`setHidden` 메서드는 컬렉션의 각 모델에 대한 모든 숨겨진 속성을 일시적으로 재정의합니다([temporarily overrides](/docs/10.x/eloquent-serialization#temporarily-modifying-attribute-visibility)).
 
 ```
 $users = $users->setHidden(['email', 'password', 'remember_token']);
@@ -307,7 +307,7 @@ $users->toQuery()->update([
 #### `unique($key = null, $strict = false)`
 
 <!-- The `unique` method returns all of the unique models in the collection. Any models of the same type with the same primary key as another model in the collection are removed: -->
-`unique` 메서드는 컬렉션 내에서 중복된 모델(같은 타입의 모델이면서 기본키가 동일한 경우)을 제거하고, 유일한 모델만을 반환합니다.
+`unique` 메서드는 컬렉션에서 고유한 모델만 반환합니다. 같은 타입에 같은 기본 키를 가진 모델이 여러 개 있다면, 중복되는 항목은 제거됩니다.
 
 ```
 $users = $users->unique();

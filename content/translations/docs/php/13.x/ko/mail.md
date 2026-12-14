@@ -350,7 +350,7 @@ Round Robin mailer를 정의한 후에는 애플리케이션의 `mail` 설정 �
 ```
 
 <!-- The round robin transport selects a random mailer from the list of configured mailers and then switches to the next available mailer for each subsequent email. In contrast to `failover` transport, which helps to achieve *[high availability](https://en.wikipedia.org/wiki/High_availability)*, the `roundrobin` transport provides *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))*. -->
-Round Robin transport는 설정된 mailer 목록에서 무작위 mailer를 선택한 다음, 이후 각 이메일마다 다음으로 사용 가능한 mailer로 전환합니다. *[high availability](https://en.wikipedia.org/wiki/High_availability)*을 달성하는 데 도움을 주는 `failover` transport와 달리, `roundrobin` transport는 *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))*을 제공합니다.
+라운드 로빈 전송 방식은 설정된 메일러 목록에서 무작위로 메일러 하나를 선택한 다음, 이메일을 보낼 때마다 사용 가능한 다음 메일러로 전환합니다. *[high availability](https://en.wikipedia.org/wiki/High_availability)* 구현에 도움이 되는 `failover` 전송 방식과 달리, `roundrobin` 전송 방식은 *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))* 기능을 제공합니다.
 
 <a name="generating-mailables"></a>
 <!-- ## Generating Mailables -->
@@ -1084,7 +1084,7 @@ class OrderShipmentController extends Controller
 ```
 
 <!-- You are not limited to just specifying the "to" recipients when sending a message. You are free to set "to", "cc", and "bcc" recipients by chaining their respective methods together: -->
-메시지를 보낼 때 "to" 수신자만 지정해야 하는 것은 아닙니다. 각 메서드를 체이닝하여 "to", "cc", "bcc" 수신자를 자유롭게 설정할 수 있습니다.
+메일 전송 시, "to"(받는 사람)만 지정할 필요는 없습니다. "cc", "bcc"를 포함한 여러 수신자를 메서드 체이닝 방식으로 추가 지정할 수도 있습니다.
 
 ```php
 Mail::to($request->user())

@@ -48,7 +48,7 @@
 #### The App Directory
 
 <!-- The `app` directory contains the core code of your application. We'll explore this directory in more detail soon; however, almost all of the classes in your application will be in this directory. -->
-`app` 디렉터리에는 애플리케이션의 핵심 코드가 들어 있습니다. 이 디렉터리에 대해 곧 더 자세히 살펴보겠지만, 애플리케이션 내 거의 모든 클래스는 이곳에 위치하게 됩니다.
+`app` 디렉터리에는 애플리케이션의 핵심 코드가 들어 있습니다. 이 디렉터리에 대해 자세히는 아래에서 살펴보겠지만, 애플리케이션의 거의 모든 클래스는 이 디렉터리에 위치하게 됩니다.
 
 <a name="the-bootstrap-directory"></a>
 <!-- #### The Bootstrap Directory -->
@@ -62,14 +62,14 @@
 #### The Config Directory
 
 <!-- The `config` directory, as the name implies, contains all of your application's configuration files. It's a great idea to read through all of these files and familiarize yourself with all of the options available to you. -->
-`config` 디렉터리에는 이름에서 알 수 있듯이 애플리케이션의 모든 설정 파일이 모여 있습니다. 이 설정 파일들을 한 번쯤 쭉 읽어보고 어떤 옵션들이 있는지 파악해두는 게 좋습니다.
+이름에서 알 수 있듯이, `config` 디렉터리에는 애플리케이션의 모든 설정 파일이 위치합니다. 이 디렉터리 내의 파일을 모두 읽어보며, 제공되는 다양한 옵션에 익숙해지는 것이 좋습니다.
 
 <a name="the-database-directory"></a>
 <!-- #### The Database Directory -->
 #### The Database Directory
 
 <!-- The `database` directory contains your database migrations, model factories, and seeds. If you wish, you may also use this directory to hold an SQLite database. -->
-`database` 디렉터리에는 데이터베이스 마이그레이션, 모델 팩토리, 시드 파일이 들어 있습니다. 또한, 필요하다면 이 디렉터리에 SQLite 데이터베이스 파일을 저장해서 사용할 수도 있습니다.
+`database` 디렉터리에는 데이터베이스 마이그레이션, 모델 팩토리, 시드(seed)가 들어 있습니다. 필요하다면 이 디렉터리에 SQLite 데이터베이스 파일을 추가하여 사용할 수도 있습니다.
 
 <a name="the-lang-directory"></a>
 <!-- #### The Lang Directory -->
@@ -83,33 +83,33 @@
 #### The Public Directory
 
 <!-- The `public` directory contains the `index.php` file, which is the entry point for all requests entering your application and configures autoloading. This directory also houses your assets such as images, JavaScript, and CSS. -->
-`public` 디렉터리에는 모든 요청이 들어오는 진입점인 `index.php` 파일이 존재하며, 자동 로딩을 설정해줍니다. 또한 이 디렉터리에는 이미지, JavaScript, CSS 등 정적 리소스 파일들이 함께 위치합니다.
+`public` 디렉터리에는 모든 요청이 처음 진입하는 진입점인 `index.php` 파일이 위치해 있으며, 오토로딩 설정도 수행합니다. 또한 이 디렉터리에는 이미지, JavaScript, CSS 등 애플리케이션의 각종 에셋 파일도 포함됩니다.
 
 <a name="the-resources-directory"></a>
 <!-- #### The Resources Directory -->
 #### The Resources Directory
 
 <!-- The `resources` directory contains your [views](/docs/9.x/views) as well as your raw, un-compiled assets such as CSS or JavaScript. -->
-`resources` 디렉터리에는 [views](/docs/9.x/views)과 CSS, JavaScript 등 컴파일되지 않은 원본 에셋이 들어 있습니다.
+`resources` 디렉터리에는 [views](/docs/9.x/views)과, 컴파일되지 않은 CSS나 JavaScript처럼 원본 형태의 에셋이 담겨 있습니다.
 
 <a name="the-routes-directory"></a>
 <!-- #### The Routes Directory -->
 #### The Routes Directory
 
 <!-- The `routes` directory contains all of the route definitions for your application. By default, several route files are included with Laravel: `web.php`, `api.php`, `console.php`, and `channels.php`. -->
-`routes` 디렉터리에는 애플리케이션의 모든 라우트 정의 파일들이 들어 있습니다. Laravel에서는 기본적으로 `web.php`, `api.php`, `console.php`, `channels.php` 등 여러 라우트 파일이 제공됩니다.
+`routes` 디렉터리에는 애플리케이션의 모든 라우트 정의 파일이 위치합니다. Laravel에는 기본적으로 여러 개의 라우트 파일(`web.php`, `api.php`, `console.php`, `channels.php`)이 제공됩니다.
 
 <!-- The `web.php` file contains routes that the `RouteServiceProvider` places in the `web` middleware group, which provides session state, CSRF protection, and cookie encryption. If your application does not offer a stateless, RESTful API then all your routes will most likely be defined in the `web.php` file. -->
-`web.php` 파일에는 `RouteServiceProvider`가 `web` 미들웨어 그룹에 포함시키는 라우트들이 정의되어 있습니다. 이 그룹은 세션 상태, CSRF 보호, 쿠키 암호화 기능을 제공합니다. 애플리케이션에서 stateless RESTful API를 제공하지 않는다면, 대부분의 라우트는 이 `web.php` 파일에 정의하게 됩니다.
+`web.php` 파일에는 `RouteServiceProvider`가 `web` 미들웨어 그룹에 포함시키는 라우트들이 정의되어 있습니다. 이 그룹은 세션 상태, CSRF 보호, 쿠키 암호화 기능을 제공합니다. 애플리케이션이 상태 비저장(stateless) RESTful API를 제공하지 않는다면, 모든 라우트가 `web.php` 파일에 정의될 가능성이 높습니다.
 
 <!-- The `api.php` file contains routes that the `RouteServiceProvider` places in the `api` middleware group. These routes are intended to be stateless, so requests entering the application through these routes are intended to be authenticated [via tokens](/docs/9.x/sanctum) and will not have access to session state. -->
-`api.php` 파일에는 `RouteServiceProvider`가 `api` 미들웨어 그룹에 배치하는 라우트가 들어 있습니다. 이 라우트들은 상태를 저장하지 않는 용도로 설계되어 있기 때문에, 토큰을 통한 인증([via tokens](/docs/9.x/sanctum))이 필요하며 세션 상태에는 접근할 수 없습니다.
+`api.php` 파일에는 `RouteServiceProvider`가 `api` 미들웨어 그룹에 포함하는 라우트가 정의되어 있습니다. 이 라우트들은 상태 비저장 API용으로 설계되었으므로, 이 경로로 들어오는 요청은 [via tokens](/docs/9.x/sanctum) 방식으로 인증되며 세션 상태에는 접근할 수 없습니다.
 
 <!-- The `console.php` file is where you may define all of your closure based console commands. Each closure is bound to a command instance allowing a simple approach to interacting with each command's IO methods. Even though this file does not define HTTP routes, it defines console based entry points (routes) into your application. -->
-`console.php` 파일에서는 클로저(익명 함수) 형태의 콘솔 명령어들을 정의할 수 있습니다. 각 클로저는 명령어 인스턴스에 바인딩되므로, 명령어의 IO 관련 메서드와 쉽게 상호작용할 수 있습니다. 이 파일은 HTTP 라우트가 아니라 애플리케이션에 대한 콘솔 기반의 진입점(라우트) 역할을 합니다.
+`console.php` 파일에서는 클로저 기반의 콘솔 명령어를 모두 정의할 수 있습니다. 각 클로저는 명령어 인스턴스에 바인딩되어, 각 명령어의 IO 메서드와 쉽게 상호작용할 수 있습니다. 이 파일은 HTTP 라우트를 정의하지 않지만, 콘솔을 통한 진입점(라우트)을 정의한다는 점에서 마찬가지로 중요한 역할을 합니다.
 
 <!-- The `channels.php` file is where you may register all of the [event broadcasting](/docs/9.x/broadcasting) channels that your application supports. -->
-`channels.php` 파일에서는 애플리케이션이 지원하는 [event broadcasting](/docs/9.x/broadcasting) 채널들을 등록할 수 있습니다.
+`channels.php` 파일에서는 애플리케이션이 지원하는 [event broadcasting](/docs/9.x/broadcasting) 채널을 등록할 수 있습니다.
 
 <a name="the-storage-directory"></a>
 <!-- #### The Storage Directory -->
@@ -133,14 +133,14 @@
 #### The Vendor Directory
 
 <!-- The `vendor` directory contains your [Composer](https://getcomposer.org) dependencies. -->
-`vendor` 디렉터리에는 [Composer](https://getcomposer.org)로 설치한 모든 의존성 패키지들이 저장됩니다.
+`vendor` 디렉터리에는 [Composer](https://getcomposer.org)로 관리되는 외부 패키지 의존성이 포함되어 있습니다.
 
 <a name="the-app-directory"></a>
 <!-- ## The App Directory -->
 ## The App Directory
 
 <!-- The majority of your application is housed in the `app` directory. By default, this directory is namespaced under `App` and is autoloaded by Composer using the [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/). -->
-애플리케이션의 대부분은 `app` 디렉터리 안에 구현되어 있습니다. 기본적으로 이 디렉터리는 `App` 네임스페이스로 묶여 있으며, [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/)을 통해 Composer에서 자동으로 로드됩니다.
+애플리케이션 대부분은 `app` 디렉토리에 위치합니다. 기본적으로 이 디렉토리는 `App` 네임스페이스가 적용되며, Composer에 의해 [PSR-4 autoloading standard](https://www.php-fig.org/psr/psr-4/)을 사용해 자동 로드됩니다.
 
 <!-- The `app` directory contains a variety of additional directories such as `Console`, `Http`, and `Providers`. Think of the `Console` and `Http` directories as providing an API into the core of your application. The HTTP protocol and CLI are both mechanisms to interact with your application, but do not actually contain application logic. In other words, they are two ways of issuing commands to your application. The `Console` directory contains all of your Artisan commands, while the `Http` directory contains your controllers, middleware, and requests. -->
 `app` 디렉터리에는 `Console`, `Http`, `Providers` 등 다양한 하위 디렉터리가 포함되어 있습니다. 이 중 `Console`과 `Http` 디렉터리는 각각 애플리케이션의 핵심과 상호작용할 수 있도록 API를 제공하는 역할을 합니다. HTTP 프로토콜과 CLI는 모두 애플리케이션과 상호작용할 수 있는 방식일 뿐, 실제 비즈니스 로직을 포함하고 있지는 않습니다. 정리하자면, 이 두 개는 애플리케이션에 명령을 전달하는 서로 다른 방법일 뿐입니다. `Console` 디렉터리에는 모든 Artisan 명령어가, `Http` 디렉터리에는 컨트롤러, 미들웨어, 요청(Request) 관련 클래스가 들어 있습니다.
@@ -156,7 +156,7 @@
 #### The Broadcasting Directory
 
 <!-- The `Broadcasting` directory contains all of the broadcast channel classes for your application. These classes are generated using the `make:channel` command. This directory does not exist by default, but will be created for you when you create your first channel. To learn more about channels, check out the documentation on [event broadcasting](/docs/9.x/broadcasting). -->
-`Broadcasting` 디렉터리에는 애플리케이션의 모든 브로드캐스트 채널 클래스가 들어 있습니다. 이 클래스들은 `make:channel` 명령어로 생성됩니다. 이 디렉터리는 기본적으로 존재하지 않으며, 첫 채널을 만들 때 자동으로 생성됩니다. 채널에 관한 더 많은 내용은 [event broadcasting](/docs/9.x/broadcasting) 문서를 참고하세요.
+`Broadcasting` 디렉터리에는 애플리케이션의 모든 브로드캐스트 채널 클래스가 포함됩니다. 이 클래스들은 `make:channel` 명령어로 생성됩니다. 이 디렉터리는 기본적으로 존재하지 않으며, 첫 번째 채널을 생성할 때 자동으로 만들어집니다. 채널에 대한 자세한 내용은 [event broadcasting](/docs/9.x/broadcasting) 문서를 참고하세요.
 
 <a name="the-console-directory"></a>
 <!-- #### The Console Directory -->
@@ -177,14 +177,14 @@
 #### The Exceptions Directory
 
 <!-- The `Exceptions` directory contains your application's exception handler and is also a good place to place any exceptions thrown by your application. If you would like to customize how your exceptions are logged or rendered, you should modify the `Handler` class in this directory. -->
-`Exceptions` 디렉터리에는 애플리케이션의 예외(Exception) 핸들러가 저장되어 있으며, 애플리케이션에서 발생하는 예외 클래스도 이곳에 두는 것이 좋습니다. 예외가 로깅되거나 렌더링되는 방식을 커스터마이징하고 싶을 때는 이 디렉터리의 `Handler` 클래스를 수정하면 됩니다.
+`Exceptions` 디렉터리에는 애플리케이션의 예외(Exception) 핸들러가 포함되어 있으며, 애플리케이션에서 발생시키는 커스텀 예외 클래스를 추가할 장소로도 적합합니다. 예외를 어떻게 기록(Log)하거나 렌더링할지 동작을 변경하고 싶다면 이 디렉터리의 `Handler` 클래스를 수정하면 됩니다.
 
 <a name="the-http-directory"></a>
 <!-- #### The Http Directory -->
 #### The Http Directory
 
 <!-- The `Http` directory contains your controllers, middleware, and form requests. Almost all of the logic to handle requests entering your application will be placed in this directory. -->
-`Http` 디렉터리에는 컨트롤러, 미들웨어, 폼 요청(Request) 클래스가 들어 있습니다. 들어오는 요청을 처리하는 주요 로직은 대부분 이 디렉터리에 작성하게 됩니다.
+`Http` 디렉터리에는 컨트롤러, 미들웨어, 폼 요청 등이 담겨 있습니다. 애플리케이션으로 들어오는 요청을 처리하는 로직의 대부분은 이 디렉터리에 위치하게 됩니다.
 
 <a name="the-jobs-directory"></a>
 <!-- #### The Jobs Directory -->
@@ -233,10 +233,10 @@
 #### The Providers Directory
 
 <!-- The `Providers` directory contains all of the [service providers](/docs/9.x/providers) for your application. Service providers bootstrap your application by binding services in the service container, registering events, or performing any other tasks to prepare your application for incoming requests. -->
-`Providers` 디렉터리에는 애플리케이션의 모든 [service providers](/docs/9.x/providers)가 모여 있습니다. 서비스 프로바이더는 서비스 컨테이너에 서비스 바인딩, 이벤트 등록, 그 외 다양한 방식으로 애플리케이션을 부트스트랩(초기화)합니다.
+`Providers` 디렉터리에는 애플리케이션의 모든 [service providers](/docs/9.x/providers)가 들어 있습니다. 서비스 프로바이더는 애플리케이션을 부트스트랩하며, 서비스 컨테이너에 서비스 바인딩, 이벤트 등록, 기타 요청을 처리하기 위한 준비 작업 등을 담당합니다.
 
 <!-- In a fresh Laravel application, this directory will already contain several providers. You are free to add your own providers to this directory as needed. -->
-새로운 Laravel 애플리케이션을 만들면 이 디렉터리에 이미 몇 가지 서비스 프로바이더가 포함되어 있습니다. 여러분도 필요에 따라 이 디렉터리에 직접 프로바이더를 추가할 수 있습니다.
+새로운 Laravel 애플리케이션을 생성하면 이 디렉터리에 몇 가지 기본 제공 프로바이더가 이미 포함되어 있습니다. 필요에 따라 자신만의 프로바이더를 추가할 수도 있습니다.
 
 <a name="the-rules-directory"></a>
 <!-- #### The Rules Directory -->

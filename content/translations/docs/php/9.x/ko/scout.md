@@ -34,7 +34,7 @@
 ## Introduction
 
 <!-- [Laravel Scout](https://github.com/laravel/scout) provides a simple, driver based solution for adding full-text search to your [Eloquent models](/docs/9.x/eloquent). Using model observers, Scout will automatically keep your search indexes in sync with your Eloquent records. -->
-[Laravel Scout](https://github.com/laravel/scout)는 [Eloquent models](/docs/9.x/eloquent)에 전체 텍스트 검색 기능을 손쉽게 추가할 수 있도록 드라이버 기반의 간단한 솔루션을 제공합니다. 모델 옵저버를 활용하여, Scout는 Eloquent 레코드와 검색 인덱스를 항상 자동으로 동기화해줍니다.
+[Laravel Scout](https://github.com/laravel/scout)는 [Eloquent models](/docs/9.x/eloquent)에 전체 텍스트 검색 기능을 간단하게 추가할 수 있는, 드라이버 기반의 솔루션을 제공합니다. Scout는 모델 옵저버를 활용하여 Eloquent 레코드와 검색 인덱스를 자동으로 동기화해줍니다.
 
 <!-- Currently, Scout ships with [Algolia](https://www.algolia.com/), [MeiliSearch](https://www.meilisearch.com), and MySQL / PostgreSQL (`database`) drivers. In addition, Scout includes a "collection" driver that is designed for local development usage and does not require any external dependencies or third-party services. Furthermore, writing custom drivers is simple and you are free to extend Scout with your own search implementations. -->
 현재 Scout는 [Algolia](https://www.algolia.com/), [MeiliSearch](https://www.meilisearch.com), 그리고 MySQL / PostgreSQL(`database`) 드라이버를 기본으로 제공합니다. 또한, 외부 의존성 없이 로컬 개발 환경에서 사용할 수 있는 "collection" 드라이버도 포함되어 있습니다. 만약 필요하다면, 커스텀 드라이버도 간편하게 구현하여 Scout 기능을 확장할 수 있습니다.
@@ -44,21 +44,21 @@
 ## Installation
 
 <!-- First, install Scout via the Composer package manager: -->
-먼저 Composer 패키지 매니저를 사용하여 Scout를 설치합니다.
+먼저 Composer 패키지 관리자를 통해 Scout를 설치합니다.
 
 ```shell
 composer require laravel/scout
 ```
 
 <!-- After installing Scout, you should publish the Scout configuration file using the `vendor:publish` Artisan command. This command will publish the `scout.php` configuration file to your application's `config` directory: -->
-Scout 설치 후, `vendor:publish` 아티즌 명령어를 실행하여 Scout 설정 파일을 배포합니다. 이 명령어를 실행하면 `scout.php` 설정 파일이 애플리케이션의 `config` 디렉터리에 생성됩니다.
+Scout를 설치한 후에는 `vendor:publish` Artisan 명령어를 사용하여 Scout 설정 파일을 게시해야 합니다. 이 명령어는 `scout.php` 설정 파일을 애플리케이션의 `config` 디렉터리에 게시합니다.
 
 ```shell
 php artisan vendor:publish --provider="Laravel\Scout\ScoutServiceProvider"
 ```
 
 <!-- Finally, add the `Laravel\Scout\Searchable` trait to the model you would like to make searchable. This trait will register a model observer that will automatically keep the model in sync with your search driver: -->
-마지막으로, 검색 가능한 모델에 `Laravel\Scout\Searchable` 트레이트를 추가합니다. 이 트레이트는 모델 옵저버를 등록하여, 해당 모델의 데이터가 자동으로 검색 드라이버와 동기화되도록 해줍니다.
+마지막으로 검색 가능하게 만들 모델에 `Laravel\Scout\Searchable` 트레이트를 추가합니다. 이 트레이트는 모델 옵저버를 등록하여 모델이 검색 드라이버와 자동으로 동기화되도록 유지합니다.
 
 ```
 <?php
@@ -94,7 +94,7 @@ composer require algolia/algoliasearch-client-php
 #### MeiliSearch
 
 <!-- [MeiliSearch](https://www.meilisearch.com) is a blazingly fast and open source search engine. If you aren't sure how to install MeiliSearch on your local machine, you may use [Laravel Sail](/docs/9.x/sail#meilisearch), Laravel's officially supported Docker development environment. -->
-[MeiliSearch](https://www.meilisearch.com)는 매우 빠른 오픈소스 검색 엔진입니다. 만약 로컬 환경에 MeiliSearch를 설치하는 방법을 잘 모른다면, [Laravel Sail](/docs/9.x/sail#meilisearch)(Laravel 공식 도커 개발 환경)을 사용할 수 있습니다.
+[MeiliSearch](https://www.meilisearch.com)는 매우 빠른 오픈 소스 검색 엔진입니다. 아직 로컬 환경에 MeiliSearch를 설치하는 방법을 잘 모른다면, Laravel에서 공식적으로 지원하는 Docker 개발 환경인 [Laravel Sail](/docs/9.x/sail#meilisearch)을 활용할 수 있습니다.
 
 <!-- When using the MeiliSearch driver you will need to install the MeiliSearch PHP SDK via the Composer package manager: -->
 MeiliSearch 드라이버를 사용할 때는 Composer로 MeiliSearch PHP SDK를 설치해야 합니다.
@@ -129,17 +129,17 @@ MeiliSearch에 대한 더 자세한 정보는 [MeiliSearch documentation](https:
 Scout를 사용하는 데 꼭 필요한 것은 아니지만, [queue driver](/docs/9.x/queues) 설정을 강력히 권장합니다. 큐 워커를 실행하면 모델을 검색 인덱스에 동기화하는 작업을 큐에 담아, 애플리케이션의 웹 인터페이스에서 훨씬 빠른 응답 속도를 얻을 수 있습니다.
 
 <!-- Once you have configured a queue driver, set the value of the `queue` option in your `config/scout.php` configuration file to `true`: -->
-큐 드라이버 설정 후에는, `config/scout.php` 파일에서 `queue` 옵션 값을 `true`로 지정합니다.
+큐 드라이버를 설정한 후에는 `config/scout.php` 설정 파일의 `queue` 옵션 값을 `true`로 설정합니다.
 
 ```
 'queue' => true,
 ```
 
 <!-- Even when the `queue` option is set to `false`, it's important to remember that some Scout drivers like Algolia and Meilisearch always index records asynchronously. Meaning, even though the index operation has completed within your Laravel application, the search engine itself may not reflect the new and updated records immediately. -->
-`queue` 옵션을 `false`로 설정해도, Algolia나 Meilisearch와 같은 일부 Scout 드라이버는 항상 비동기식으로 인덱싱을 수행함을 기억해야 합니다. 즉, Laravel 애플리케이션에서는 인덱싱 작업이 완료된 후에도 실제 검색 엔진에서는 변경 내용이 바로 반영되지 않을 수 있습니다.
+`queue` 옵션을 `false`로 설정하더라도, Algolia나 Meilisearch와 같은 일부 Scout 드라이버는 항상 비동기적으로 레코드를 인덱싱한다는 점을 기억해야 합니다. 즉, Laravel 애플리케이션의 인덱스 작업이 완료되어도, 해당 검색 엔진에서는 새로운 레코드나 업데이트된 레코드가 즉시 반영되지 않을 수 있습니다.
 
 <!-- To specify the connection and queue that your Scout jobs utilize, you may define the `queue` configuration option as an array: -->
-Scout 작업이 사용하는 연결 및 큐를 지정하려면, `queue` 옵션을 배열 형태로 설정할 수도 있습니다.
+Scout 작업이 사용할 연결과 큐를 지정하려면 `queue` 설정 옵션을 배열로 정의할 수 있습니다.
 
 ```
 'queue' => [
@@ -157,7 +157,7 @@ Scout 작업이 사용하는 연결 및 큐를 지정하려면, `queue` 옵션�
 ### Configuring Model Indexes
 
 <!-- Each Eloquent model is synced with a given search "index", which contains all of the searchable records for that model. In other words, you can think of each index like a MySQL table. By default, each model will be persisted to an index matching the model's typical "table" name. Typically, this is the plural form of the model name; however, you are free to customize the model's index by overriding the `searchableAs` method on the model: -->
-각 Eloquent 모델은 특정 검색 "인덱스"와 연동되어, 해당 모델의 모든 검색 가능한 레코드가 이 인덱스에 저장됩니다. 즉, 각 인덱스는 MySQL의 테이블처럼 생각할 수 있습니다. 기본적으로 각 모델은 모델의 "테이블" 이름과 같은 이름의 인덱스에 저장됩니다. 보통 모델 이름의 복수형 형태입니다. 하지만 필요에 따라 모델의 `searchableAs` 메서드를 오버라이드해서 인덱스 이름을 원하는 대로 지정할 수 있습니다.
+각 Eloquent 모델은 해당 모델의 모든 검색 가능한 레코드를 담는 특정 "인덱스"와 동기화됩니다. 쉽게 말하면, 인덱스는 MySQL의 테이블과 비슷하다고 생각할 수 있습니다. 기본적으로 각 모델은 모델의 "테이블" 이름과 일치하는 인덱스에 저장됩니다. 일반적으로 이는 모델 이름의 복수형이 됩니다. 물론, 원하는 경우 모델에서 `searchableAs` 메서드를 오버라이드해서 인덱스 이름을 직접 지정할 수 있습니다:
 
 ```
 <?php
@@ -188,7 +188,7 @@ class Post extends Model
 ### Configuring Searchable Data
 
 <!-- By default, the entire `toArray` form of a given model will be persisted to its search index. If you would like to customize the data that is synchronized to the search index, you may override the `toSearchableArray` method on the model: -->
-기본적으로, 모델의 `toArray` 형태 전체가 검색 인덱스에 저장됩니다. 만약 동기화할 데이터를 원하는 대로 제어하고 싶다면, 모델에서 `toSearchableArray` 메서드를 오버라이드할 수 있습니다.
+기본적으로 특정 모델의 전체 `toArray` 형태가 검색 인덱스에 저장됩니다. 검색 인덱스와 동기화되는 데이터를 사용자 정의하려면 모델의 `toSearchableArray` 메서드를 재정의할 수 있습니다.
 
 ```
 <?php
@@ -357,7 +357,7 @@ class User extends Model
 ### Identifying Users
 
 <!-- Scout also allows you to auto identify users when using [Algolia](https://algolia.com). Associating the authenticated user with search operations may be helpful when viewing your search analytics within Algolia's dashboard. You can enable user identification by defining a `SCOUT_IDENTIFY` environment variable as `true` in your application's `.env` file: -->
-Scout에서는 [Algolia](https://algolia.com) 사용 시, 검색 작업과 인증된 사용자를 자동으로 연결하여 분석할 수 있습니다. 이 기능을 활성화하면 Algolia의 대시보드에서 검색 분석 시 인증 유저 정보를 참고할 수 있습니다. `.env` 파일에 `SCOUT_IDENTIFY` 환경 변수를 `true`로 지정하면 사용 가능합니다.
+Scout는 [Algolia](https://algolia.com)를 사용할 때 검색 요청에 연관된 사용자를 자동으로 식별하는 기능을 제공합니다. 이 기능은 Algolia의 대시보드에서 검색 분석 통계를 볼 때, 인증된 사용자의 검색 활동과 연관짓는 데 유용할 수 있습니다. 이 기능을 활성화하려면 애플리케이션의 `.env` 파일에 `SCOUT_IDENTIFY` 환경 변수를 `true`로 지정하세요:
 
 ```ini
 SCOUT_IDENTIFY=true
@@ -378,10 +378,10 @@ SCOUT_IDENTIFY=true
 > 데이터베이스 엔진은 현재 MySQL 및 PostgreSQL만 지원합니다.
 
 <!-- If your application interacts with small to medium sized databases or has a light workload, you may find it more convenient to get started with Scout's "database" engine. The database engine will use "where like" clauses and full text indexes when filtering results from your existing database to determine the applicable search results for your query. -->
-애플리케이션에서 소규모~중간 규모 데이터베이스를 사용하거나, 부하가 적은 경우에는 Scout의 "database" 엔진을 쉽게 시작점으로 사용할 수 있습니다. 데이터베이스 엔진은 "where like" 조건과 전체 텍스트 인덱스를 활용하여 기존 데이터베이스에서 쿼리 결과를 필터링한 후, 해당 검색 결과를 반환합니다.
+애플리케이션이 소규모 또는 중간 규모의 데이터베이스를 사용하거나 작업 부하가 많지 않은 경우, Scout의 "database" 엔진으로 쉽게 시작할 수 있습니다. 데이터베이스 엔진은 기존 데이터베이스에서 "where like" 절과 풀 텍스트 인덱스를 이용해 쿼리 결과를 필터링하여, 해당 검색어에 맞는 데이터를 찾아 반환합니다.
 
 <!-- To use the database engine, you may simply set the value of the `SCOUT_DRIVER` environment variable to `database`, or specify the `database` driver directly in your application's `scout` configuration file: -->
-데이터베이스 엔진을 사용하려면, .env 파일에서 `SCOUT_DRIVER` 환경 변수를 `database`로 지정하거나, 애플리케이션의 `scout` 설정 파일에서 `database` 드라이버를 직접 지정하면 됩니다.
+데이터베이스 엔진을 사용하려면, .env 파일의 `SCOUT_DRIVER` 환경 변수를 `database`로 지정하거나, 애플리케이션의 `scout` 설정 파일에서 `database` 드라이버를 직접 명시해 주면 됩니다:
 
 ```ini
 SCOUT_DRIVER=database
@@ -394,10 +394,10 @@ SCOUT_DRIVER=database
 #### Customizing Database Searching Strategies
 
 <!-- By default, the database engine will execute a "where like" query against every model attribute that you have [configured as searchable](#configuring-searchable-data). However, in some situations, this may result in poor performance. Therefore, the database engine's search strategy can be configured so that some specified columns utilize full text search queries or only use "where like" constraints to search the prefixes of strings (`example%`) instead of searching within the entire string (`%example%`). -->
-기본적으로 데이터베이스 엔진은 [configured as searchable](#configuring-searchable-data)로 설정한 모든 속성에 대해 "where like" 쿼리를 실행합니다. 하지만 이 방식은 상황에 따라 성능 저하를 유발할 수 있습니다. 따라서 특정 컬럼은 전체 텍스트 검색을, 또 어떤 컬럼은 문자열 접두어로만 "where like" 제한을 적용하도록 전략을 지정할 수 있습니다(예: `example%`로 접두어 검색, `%example%`처럼 전체 문자열 내부 검색 대상 아님).
+기본적으로, 데이터베이스 엔진은 [configured as searchable](#configuring-searchable-data)로 설정한 모든 모델 속성에 대해 "where like" 쿼리를 실행합니다. 하지만, 경우에 따라 이렇게 하면 성능이 저하될 수 있습니다. 이를 위해 공통 전략 대신, 일부 컬럼에는 전체 텍스트 검색 쿼리를 사용하거나, 전체 문자열(`%example%`)이 아니라 문자열의 접두어만(예: `example%`) 검색하는 "where like" 제약 조건만 사용하도록 지정할 수 있습니다.
 
 <!-- To define this behavior, you may assign PHP attributes to your model's `toSearchableArray` method. Any columns that are not assigned additional search strategy behavior will continue to use the default "where like" strategy: -->
-이 동작은 모델의 `toSearchableArray` 메서드에 PHP attributes를 추가해서 정의할 수 있습니다. 별도 전략이 할당되지 않은 컬럼은 기본 "where like" 전략을 사용합니다.
+이 동작은 모델의 `toSearchableArray` 메서드에 PHP Attributes를 정의하여 지정할 수 있습니다. 추가 검색 전략을 부여하지 않은 컬럼은 기본 "where like" 전략을 그대로 사용합니다:
 
 ```php
 use Laravel\Scout\Attributes\SearchUsingFullText;
@@ -432,7 +432,7 @@ public function toSearchableArray()
 로컬 개발 환경에서 Algolia나 MeiliSearch를 사용해도 되지만, "collection" 엔진을 사용하는 편이 더 간편할 수 있습니다. 컬렉션 엔진은 기존 데이터베이스에서 결과를 조회한 다음, "where" 절 및 컬렉션 필터링을 이용해 검색 결과를 결정합니다. 이 엔진을 사용할 때는 별도로 검색 인덱싱을 수행할 필요 없이, 검색 가능한 모델이 로컬 데이터베이스에서 바로 조회됩니다.
 
 <!-- To use the collection engine, you may simply set the value of the `SCOUT_DRIVER` environment variable to `collection`, or specify the `collection` driver directly in your application's `scout` configuration file: -->
-컬렉션 엔진을 사용하려면, .env 파일의 `SCOUT_DRIVER` 값을 `collection`으로 지정하거나, `scout` 설정 파일에서 `collection` 드라이버를 직접 지정합니다.
+컬렉션 엔진을 사용하려면 `SCOUT_DRIVER` 환경 변수 값을 `collection`으로 설정하거나, 애플리케이션의 `scout` 설정 파일에서 `collection` 드라이버를 직접 지정하면 됩니다.
 
 ```ini
 SCOUT_DRIVER=collection
@@ -445,10 +445,10 @@ SCOUT_DRIVER=collection
 #### Differences From Database Engine
 
 <!-- On first glance, the "database" and "collections" engines are fairly similar. They both interact directly with your database to retrieve search results. However, the collection engine does not utilize full text indexes or `LIKE` clauses to find matching records. Instead, it pulls all possible records and uses Laravel's `Str::is` helper to determine if the search string exists within the model attribute values. -->
-겉보기에 "database"와 "collection" 두 엔진은 비슷해 보이지만, 중요한 차이점이 있습니다. 둘 다 DB에서 직접 데이터를 조회하긴 하지만, 컬렉션 엔진은 전체 텍스트 인덱스나 `LIKE` 조건을 활용하지 않고, 가능한 모든 레코드를 조회한 후 Laravel의 `Str::is` 헬퍼를 이용해 검색 문자열이 모델 속성 값에 포함되는지 판별합니다.
+겉보기에는 "database" 엔진과 "collection" 엔진이 거의 비슷해 보입니다. 둘 다 데이터베이스에서 직접 검색 결과를 가져옵니다. 하지만 컬렉션 엔진은 전체 텍스트 인덱스나 `LIKE` 절을 활용하지 않고, 모든 가능한 레코드를 읽어들인 후 Laravel의 `Str::is` 헬퍼를 이용해 검색어가 속성값 안에 있는지 판단합니다.
 
 <!-- The collection engine is the most portable search engine as it works across all relational databases supported by Laravel (including SQLite and SQL Server); however, it is less efficient than Scout's database engine. -->
-컬렉션 엔진은 SQLite, SQL Server 등 Laravel이 지원하는 모든 관계형 DB에서 동작하기 때문에 가장 이식성이 높지만, 성능 면에서는 database 엔진보다 비효율적입니다.
+컬렉션 엔진은 SQLite, SQL Server 등 Laravel에서 지원하는 모든 관계형 데이터베이스에서 사용할 수 있으므로 가장 이식성(portability)이 좋은 검색 엔진입니다. 대신, Scout의 데이터베이스 엔진보다는 효율성이 떨어질 수 있습니다.
 
 <a name="indexing"></a>
 <!-- ## Indexing -->
@@ -459,14 +459,14 @@ SCOUT_DRIVER=collection
 ### Batch Import
 
 <!-- If you are installing Scout into an existing project, you may already have database records you need to import into your indexes. Scout provides a `scout:import` Artisan command that you may use to import all of your existing records into your search indexes: -->
-기존 프로젝트에 Scout를 도입했다면, 이미 생성된 DB 레코드를 인덱스에 가져올 필요가 있을 수 있습니다. 이때는 `scout:import` 아티즌 명령어를 사용해 모든 기존 레코드를 검색 인덱스에 임포트할 수 있습니다.
+기존 프로젝트에 Scout를 도입하는 경우, 이미 존재하는 데이터베이스 레코드를 검색 인덱스에 일괄 등록해야 할 수도 있습니다. 이럴 때 사용할 수 있는 Artisan 명령어는 `scout:import`입니다. 아래 예시는 모든 기존 레코드를 검색 인덱스로 가져온다는 의미입니다:
 
 ```shell
 php artisan scout:import "App\Models\Post"
 ```
 
 <!-- The `flush` command may be used to remove all of a model's records from your search indexes: -->
-모델의 모든 레코드를 검색 인덱스에서 제거하려면, `flush` 명령어를 사용합니다.
+모델의 모든 레코드를 검색 인덱스에서 제거하려면, `flush` 명령어를 사용할 수 있습니다:
 
 ```shell
 php artisan scout:flush "App\Models\Post"
@@ -497,7 +497,7 @@ protected function makeAllSearchableUsing($query)
 ### Adding Records
 
 <!-- Once you have added the `Laravel\Scout\Searchable` trait to a model, all you need to do is `save` or `create` a model instance and it will automatically be added to your search index. If you have configured Scout to [use queues](#queueing) this operation will be performed in the background by your queue worker: -->
-모델에 `Laravel\Scout\Searchable` 트레이트를 추가한 뒤에는, 단순히 모델 인스턴스를 `save` 또는 `create` 하면 자동으로 검색 인덱스에 추가됩니다. 만약 [use queues](#queueing)했다면, 이 작업은 큐 워커가 백그라운드에서 처리하게 됩니다.
+모델에 `Laravel\Scout\Searchable` 트레이트를 추가했다면, 이제 모델 인스턴스를 `save` 또는 `create` 메서드로 저장하기만 하면 자동으로 검색 인덱스에 등록됩니다. Scout에서 [use queues](#queueing)을 설정한 경우, 이 작업은 큐 워커에 의해 백그라운드에서 처리됩니다.
 
 ```
 use App\Models\Order;
@@ -514,7 +514,7 @@ $order->save();
 #### Adding Records Via Query
 
 <!-- If you would like to add a collection of models to your search index via an Eloquent query, you may chain the `searchable` method onto the Eloquent query. The `searchable` method will [chunk the results](/docs/9.x/eloquent#chunking-results) of the query and add the records to your search index. Again, if you have configured Scout to use queues, all of the chunks will be imported in the background by your queue workers: -->
-Eloquent 쿼리로 모델 컬렉션을 검색 인덱스에 추가하고 싶으면, `searchable` 메서드를 쿼리에 체이닝해서 사용할 수 있습니다. `searchable` 메서드는 해당 쿼리 결과를 [chunk the results](/docs/9.x/eloquent#chunking-results)로 나누어 인덱스에 추가합니다. 역시 큐를 사용하도록 설정했다면, 모든 청크가 큐 워커에 의해 백그라운드에서 처리됩니다.
+Eloquent 쿼리를 통해 여러 모델을 검색 인덱스에 추가하고 싶다면, Eloquent 쿼리에 `searchable` 메서드를 체이닝하여 사용할 수 있습니다. `searchable` 메서드는 쿼리 결과를 [chunk the results](/docs/9.x/eloquent#chunking-results) 단위로 분할하여 검색 인덱스에 추가합니다. Scout에서 큐를 사용하도록 설정했다면, 모든 청크가 큐 워커에 의해 백그라운드에서 가져와집니다.
 
 ```
 use App\Models\Order;
@@ -523,14 +523,14 @@ Order::where('price', '>', 100)->searchable();
 ```
 
 <!-- You may also call the `searchable` method on an Eloquent relationship instance: -->
-또한 Eloquent 연관관계 인스턴스에서 바로 `searchable`을 호출할 수도 있습니다.
+또한, Eloquent 관계 인스턴스에서 `searchable` 메서드를 호출할 수도 있습니다.
 
 ```
 $user->orders()->searchable();
 ```
 
 <!-- Or, if you already have a collection of Eloquent models in memory, you may call the `searchable` method on the collection instance to add the model instances to their corresponding index: -->
-이미 메모리에 컬렉션(Eloquent 모델 컬렉션)이 있다면, 컬렉션 인스턴스에서 `searchable`을 호출하여 각 모델을 인덱스에 추가할 수 있습니다.
+또, 이미 메모리에 여러 Eloquent 모델이 담긴 컬렉션을 가지고 있다면, 해당 컬렉션 인스턴스에서 `searchable` 메서드를 호출하여 각각 해당하는 인덱스에 모델 인스턴스를 추가할 수 있습니다.
 
 ```
 $orders->searchable();
@@ -544,7 +544,7 @@ $orders->searchable();
 ### Updating Records
 
 <!-- To update a searchable model, you only need to update the model instance's properties and `save` the model to your database. Scout will automatically persist the changes to your search index: -->
-검색 가능한 모델을 업데이트하려면, 모델 인스턴스의 속성 값을 변경한 뒤 `save` 하면 됩니다. Scout가 자동으로 변경 내용을 검색 인덱스에도 반영해줍니다.
+검색 가능한 모델을 업데이트하려면, 모델 인스턴스의 속성만 변경한 뒤 모델을 데이터베이스에 `save` 하십시오. Scout가 변경 사항을 검색 인덱스에도 자동으로 반영합니다.
 
 ```
 use App\Models\Order;
@@ -557,21 +557,21 @@ $order->save();
 ```
 
 <!-- You may also invoke the `searchable` method on an Eloquent query instance to update a collection of models. If the models do not exist in your search index, they will be created: -->
-또는, Eloquent 쿼리 인스턴스에서 `searchable`을 호출하여 여러 모델을 일괄 업데이트할 수 있습니다. 인덱스에 해당 모델이 없으면 새로 추가됩니다.
+Eloquent 쿼리 인스턴스에서 `searchable` 메서드를 호출하면, 여러 모델을 한번에 업데이트할 수도 있습니다. 만약 인덱스에 해당 모델이 없다면 자동으로 생성됩니다.
 
 ```
 Order::where('price', '>', 100)->searchable();
 ```
 
 <!-- If you would like to update the search index records for all of the models in a relationship, you may invoke the `searchable` on the relationship instance: -->
-연관관계 전체에 대해 검색 인덱스를 업데이트하려면, 연관관계 인스턴스에서 `searchable`을 호출하면 됩니다.
+관계에 속하는 모든 모델의 검색 인덱스 레코드를 업데이트하고 싶다면, 관계 인스턴스에서 `searchable`을 호출하면 됩니다.
 
 ```
 $user->orders()->searchable();
 ```
 
 <!-- Or, if you already have a collection of Eloquent models in memory, you may call the `searchable` method on the collection instance to update the model instances in their corresponding index: -->
-또는 컬렉션(Eloquent 모델 컬렉션)이 메모리에 있다면, 컬렉션에서 `searchable`을 호출해 인덱스를 업데이트할 수 있습니다.
+또, 이미 Eloquent 모델의 컬렉션이 메모리에 있을 경우, 컬렉션 인스턴스에서 `searchable`을 호출하여 해당 인덱스에 있는 모델들을 업데이트할 수 있습니다.
 
 ```
 $orders->searchable();
@@ -582,7 +582,7 @@ $orders->searchable();
 ### Removing Records
 
 <!-- To remove a record from your index you may simply `delete` the model from the database. This may be done even if you are using [soft deleted](/docs/9.x/eloquent#soft-deleting) models: -->
-인덱스에서 레코드를 제거하려면, 데이터베이스에서 해당 모델을 `delete` 하면 됩니다. [soft deleted](/docs/9.x/eloquent#soft-deleting) 모델도 동일하게 동작합니다.
+인덱스에서 레코드를 제거하려면, 데이터베이스에서 모델을 `delete` 하면 됩니다. [soft deleted](/docs/9.x/eloquent#soft-deleting) 모델을 사용하는 경우에도 이 방법으로 동작합니다.
 
 ```
 use App\Models\Order;
@@ -593,21 +593,21 @@ $order->delete();
 ```
 
 <!-- If you do not want to retrieve the model before deleting the record, you may use the `unsearchable` method on an Eloquent query instance: -->
-레코드를 먼저 조회하지 않고 바로 삭제하고 싶다면, Eloquent 쿼리에서 `unsearchable` 메서드를 사용할 수 있습니다.
+레코드를 삭제하기 전에 일일이 모델을 조회하지 않고 삭제하고 싶다면, Eloquent 쿼리 인스턴스에서 `unsearchable` 메서드를 사용할 수 있습니다.
 
 ```
 Order::where('price', '>', 100)->unsearchable();
 ```
 
 <!-- If you would like to remove the search index records for all of the models in a relationship, you may invoke the `unsearchable` on the relationship instance: -->
-연관관계 전체에 대해 검색 인덱스에서 레코드를 제거하려면, 연관관계 인스턴스에서 `unsearchable`을 호출합니다.
+관계에 속한 모든 모델의 검색 인덱스 레코드를 삭제하려는 경우, 관계 인스턴스에서 `unsearchable` 메서드를 호출하면 됩니다.
 
 ```
 $user->orders()->unsearchable();
 ```
 
 <!-- Or, if you already have a collection of Eloquent models in memory, you may call the `unsearchable` method on the collection instance to remove the model instances from their corresponding index: -->
-또는 컬렉션이 메모리에 있다면, 컬렉션에서 `unsearchable`을 호출하여 해당 모델 인스턴스들을 인덱스에서 제거할 수 있습니다.
+이미 컬렉션에 보유 중인 Eloquent 모델들을 검색 인덱스에서 제거하고 싶다면, 컬렉션 인스턴스에서 `unsearchable` 메서드를 호출하면 됩니다.
 
 ```
 $orders->unsearchable();
@@ -618,7 +618,7 @@ $orders->unsearchable();
 ### Pausing Indexing
 
 <!-- Sometimes you may need to perform a batch of Eloquent operations on a model without syncing the model data to your search index. You may do this using the `withoutSyncingToSearch` method. This method accepts a single closure which will be immediately executed. Any model operations that occur within the closure will not be synced to the model's index: -->
-때로는 한 번에 여러 Eloquent 작업을 수행하되, 이 작업들이 일시적으로 검색 인덱스와 동기화되지 않도록 하고 싶을 수 있습니다. 이럴 때는 `withoutSyncingToSearch` 메서드를 사용하면 됩니다. 이 메서드는 하나의 클로저를 인자로 받아 즉시 실행하며, 해당 클로저 안에서 일어난 모든 모델 작업은 인덱스로 동기화되지 않습니다.
+한 모델에 여러 Eloquent 작업을 일괄 수행하는 동안 검색 인덱스와의 동기화를 일시적으로 중단하고 싶은 경우가 있습니다. 이런 경우에는 `withoutSyncingToSearch` 메서드를 사용하면 됩니다. 이 메서드는 하나의 클로저를 인자로 받아 즉시 실행하며, 클로저 내부에서 실행되는 모든 모델 동작은 인덱스에 반영되지 않습니다.
 
 ```
 use App\Models\Order;
@@ -633,7 +633,7 @@ Order::withoutSyncingToSearch(function () {
 ### Conditionally Searchable Model Instances
 
 <!-- Sometimes you may need to only make a model searchable under certain conditions. For example, imagine you have `App\Models\Post` model that may be in one of two states: "draft" and "published". You may only want to allow "published" posts to be searchable. To accomplish this, you may define a `shouldBeSearchable` method on your model: -->
-모델이 특정 조건을 만족할 때만 검색 인덱스에 포함되도록 제어하고 싶을 때가 있습니다. 예를 들어, `App\Models\Post` 모델이 "draft" 또는 "published" 상태일 수 있다고 가정해 보겠습니다. "published" 상태인 포스트만 검색 가능하게 하려면, 모델에 `shouldBeSearchable` 메서드를 정의하면 됩니다.
+특정 조건에서만 모델이 검색 가능하도록 만들고 싶을 때가 있습니다. 예를 들어, `App\Models\Post` 모델이 "draft"와 "published" 두 가지 상태를 가질 수 있다고 합시다. 이 중 "published" 상태만 검색 가능하도록 하려면, 모델에 `shouldBeSearchable` 메서드를 정의하면 됩니다.
 
 ```
 /**
@@ -658,7 +658,7 @@ public function shouldBeSearchable()
 ## Searching
 
 <!-- You may begin searching a model using the `search` method. The search method accepts a single string that will be used to search your models. You should then chain the `get` method onto the search query to retrieve the Eloquent models that match the given search query: -->
-모델을 검색하려면 `search` 메서드를 사용합니다. 이 메서드는 검색어를 인자로 받아 모델을 검색합니다. 이후 `get` 메서드를 체이닝하여, 해당 쿼리에 매칭되는 Eloquent 모델들을 조회합니다.
+`search` 메서드를 사용하여 모델 검색을 시작할 수 있습니다. 검색 메서드는 모델 검색에 사용할 단일 문자열을 받습니다. 그런 다음 검색 쿼리에 `get` 메서드를 체이닝하여 주어진 검색 쿼리와 일치하는 Eloquent 모델을 조회해야 합니다.
 
 ```
 use App\Models\Order;
@@ -667,7 +667,7 @@ $orders = Order::search('Star Trek')->get();
 ```
 
 <!-- Since Scout searches return a collection of Eloquent models, you may even return the results directly from a route or controller and they will automatically be converted to JSON: -->
-Scout의 검색 결과는 Eloquent 모델 컬렉션으로 반환되므로, 라우트나 컨트롤러에서 결과를 그대로 리턴하면 자동으로 JSON 형태로 변환됩니다.
+Scout 검색은 Eloquent 모델 컬렉션을 반환하므로, 라우트나 컨트롤러에서 결과를 직접 반환할 수도 있으며 이 경우 자동으로 JSON으로 변환됩니다.
 
 ```
 use App\Models\Order;
@@ -679,7 +679,7 @@ Route::get('/search', function (Request $request) {
 ```
 
 <!-- If you would like to get the raw search results before they are converted to Eloquent models, you may use the `raw` method: -->
-Eloquent 모델로 변환되기 전의 원시 검색 결과를 직접 받고 싶다면 `raw` 메서드를 사용할 수 있습니다.
+Eloquent 모델로 변환되기 전의 원시 검색 결과를 얻고 싶다면 `raw` 메서드를 사용할 수 있습니다.
 
 ```
 $orders = Order::search('Star Trek')->raw();
@@ -690,7 +690,7 @@ $orders = Order::search('Star Trek')->raw();
 #### Custom Indexes
 
 <!-- Search queries will typically be performed on the index specified by the model's [`searchableAs`](#configuring-model-indexes) method. However, you may use the `within` method to specify a custom index that should be searched instead: -->
-검색 쿼리는 보통 모델의 [`searchableAs`](#configuring-model-indexes) 메서드에서 지정한 인덱스에서 수행됩니다. 하지만 `within` 메서드를 사용하면 특정 커스텀 인덱스에서 검색할 수 있습니다.
+검색 쿼리는 일반적으로 모델의 [`searchableAs`](#configuring-model-indexes) 메서드에서 지정된 인덱스에 대해 실행됩니다. 그러나, `within` 메서드를 사용해서 별도의 커스텀 인덱스를 지정해 검색할 수 있습니다.
 
 ```
 $orders = Order::search('Star Trek')
@@ -740,14 +740,14 @@ $orders = Order::search('Star Trek')->paginate();
 ```
 
 <!-- You may specify how many models to retrieve per page by passing the amount as the first argument to the `paginate` method: -->
-한 페이지에 가져올 모델 수를 지정하려면 `paginate` 메서드의 첫 번째 인자로 개수를 넘겨줍니다.
+`paginate` 메서드의 첫 번째 인수로 개수를 전달하면 페이지마다 조회할 모델 수를 지정할 수 있습니다.
 
 ```
 $orders = Order::search('Star Trek')->paginate(15);
 ```
 
 <!-- Once you have retrieved the results, you may display the results and render the page links using [Blade](/docs/9.x/blade) just as if you had paginated a traditional Eloquent query: -->
-검색 결과를 받아 [Blade](/docs/9.x/blade) 템플릿에서 페이지네이션 링크까지 기존 Eloquent 쿼리와 동일하게 사용할 수 있습니다.
+결과를 가져온 후에는 기존 Eloquent 쿼리를 페이지네이션한 것처럼 [Blade](/docs/9.x/blade)를 사용해 결과를 표시하고 페이지 링크를 렌더링할 수 있습니다:
 
 ```html
 <div class="container">
@@ -760,7 +760,7 @@ $orders = Order::search('Star Trek')->paginate(15);
 ```
 
 <!-- Of course, if you would like to retrieve the pagination results as JSON, you may return the paginator instance directly from a route or controller: -->
-물론, 페이지네이션 결과를 JSON으로 반환하고 싶다면 라우트나 컨트롤러에서 paginator 인스턴스를 그대로 반환하면 됩니다.
+물론 페이지네이션 결과를 JSON으로 조회하고 싶다면, 라우트나 컨트롤러에서 paginator 인스턴스를 직접 반환하면 됩니다.
 
 ```
 use App\Models\Order;
@@ -779,14 +779,14 @@ Route::get('/orders', function (Request $request) {
 ### Soft Deleting
 
 <!-- If your indexed models are [soft deleting](/docs/9.x/eloquent#soft-deleting) and you need to search your soft deleted models, set the `soft_delete` option of the `config/scout.php` configuration file to `true`: -->
-색인화된 모델에 [soft deleting](/docs/9.x/eloquent#soft-deleting)를 적용했고, 이 소프트 삭제 모델까지 검색하고 싶다면 `config/scout.php` 파일의 `soft_delete` 옵션을 `true`로 설정하면 됩니다.
+인덱싱한 모델이 [soft deleting](/docs/9.x/eloquent#soft-deleting)를 사용하며 소프트 삭제된 모델을 검색해야 한다면 `config/scout.php` 설정 파일의 `soft_delete` 옵션을 `true`로 설정합니다.
 
 ```
 'soft_delete' => true,
 ```
 
 <!-- When this configuration option is `true`, Scout will not remove soft deleted models from the search index. Instead, it will set a hidden `__soft_deleted` attribute on the indexed record. Then, you may use the `withTrashed` or `onlyTrashed` methods to retrieve the soft deleted records when searching: -->
-이 옵션이 `true`일 경우, Scout는 소프트 삭제 모델을 인덱스에서 제거하지 않고, 색인 레코드에 숨겨진 `__soft_deleted` 속성을 설정합니다. 그 다음, 검색 시 `withTrashed` 또는 `onlyTrashed` 메서드를 사용하여 소프트 삭제된 레코드도 함께 가져오거나, 소프트 삭제 레코드만 조회할 수 있습니다.
+이 설정 옵션이 `true`이면 Scout는 소프트 삭제된 모델을 검색 인덱스에서 제거하지 않습니다. 대신 인덱싱된 레코드에 숨겨진 `__soft_deleted` 속성을 설정합니다. 그런 다음 검색할 때 `withTrashed` 또는 `onlyTrashed` 메서드를 사용하여 소프트 삭제된 레코드를 조회할 수 있습니다.
 
 ```
 use App\Models\Order;
@@ -852,7 +852,7 @@ $orders = Order::search('Star Trek')
 #### Writing The Engine
 
 <!-- If one of the built-in Scout search engines doesn't fit your needs, you may write your own custom engine and register it with Scout. Your engine should extend the `Laravel\Scout\Engines\Engine` abstract class. This abstract class contains eight methods your custom engine must implement: -->
-기본 제공되는 Scout의 검색 엔진 외에, 직접 커스텀 엔진을 구현하여 등록할 수도 있습니다. 커스텀 엔진은 `Laravel\Scout\Engines\Engine` 추상 클래스를 상속해야 하며, 다음 8가지 메서드를 반드시 구현해야 합니다.
+내장된 Scout 검색 엔진이 요구 사항에 맞지 않을 경우, 직접 커스텀 엔진을 구현하고 Scout에 등록할 수 있습니다. 커스텀 엔진은 반드시 `Laravel\Scout\Engines\Engine` 추상 클래스를 상속받아야 하며, 아래의 8개 메서드를 반드시 구현해야 합니다:
 
 ```
 use Laravel\Scout\Builder;
@@ -895,7 +895,7 @@ public function boot()
 ```
 
 <!-- Once your engine has been registered, you may specify it as your default Scout `driver` in your application's `config/scout.php` configuration file: -->
-등록이 끝나면, 애플리케이션의 `config/scout.php` 설정 파일에서 기본 Scout `driver`를 해당 이름으로 지정하면 됩니다.
+엔진을 등록한 후에는 애플리케이션의 `config/scout.php` 설정 파일에서 기본 Scout `driver`로 지정할 수 있습니다.
 
 ```
 'driver' => 'mysql',

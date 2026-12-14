@@ -386,7 +386,7 @@ $password = password(
 ### Confirm
 
 <!-- If you need to ask the user for a "yes or no" confirmation, you may use the `confirm` function. Users may use the arrow keys or press `y` or `n` to select their response. This function will return either `true` or `false`. -->
-사용자에게 "yes or no" 확인을 요청해야 한다면 `confirm` 함수를 사용할 수 있습니다. 사용자는 화살표 키를 사용하거나 `y` 또는 `n`을 눌러 응답을 선택할 수 있습니다. 이 함수는 `true` 또는 `false`를 반환합니다.
+사용자에게 "예 또는 아니요" 확인을 요청해야 한다면 `confirm` 함수를 사용할 수 있습니다. 사용자는 화살표 키를 사용하거나 `y` 또는 `n`을 눌러 응답을 선택할 수 있습니다. 이 함수는 `true` 또는 `false`를 반환합니다.
 
 ```php
 use function Laravel\Prompts\confirm;
@@ -395,7 +395,7 @@ $confirmed = confirm('Do you accept the terms?');
 ```
 
 <!-- You may also include a default value, customized wording for the "Yes" and "No" labels, and an informational hint: -->
-기본값, "Yes"와 "No" 라벨의 사용자 지정 문구, 안내용 힌트도 함께 지정할 수 있습니다.
+기본 선택값이나 "예", "아니오"에 들어가는 라벨 텍스트, 설명(힌트)도 직접 지정할 수 있습니다.
 
 ```php
 $confirmed = confirm(
@@ -750,7 +750,7 @@ $name = suggest(
 ```
 
 <!-- If you would like to customize the validation message, you may also pass a string: -->
-유효성 검증 메시지를 사용자 지정하려면 문자열을 전달할 수도 있습니다.
+유효성 검증 메시지를 직접 지정하고 싶다면 문자열을 전달할 수도 있습니다.
 
 ```php
 $name = suggest(
@@ -844,7 +844,7 @@ $id = search(
 ```
 
 <!-- Up to five options will be displayed before the list begins to scroll. You may customize this by passing the `scroll` argument: -->
-목록이 스크롤되기 전까지 최대 다섯 개의 옵션이 표시됩니다. `scroll` 인수를 전달하여 이 값을 사용자 지정할 수 있습니다.
+기본적으로 최대 다섯 개의 선택지가 표시되고 그 이상은 스크롤해서 볼 수 있습니다. `scroll` 인수로 표시할 개수를 변경할 수도 있습니다.
 
 ```php
 $id = search(
@@ -1342,7 +1342,7 @@ callout('Server Health Check', [
 ## Tables
 
 <!-- The `table` function makes it easy to display multiple rows and columns of data. All you need to do is provide the column names and the data for the table: -->
-`table` 함수를 사용하면 여러 행과 컬럼으로 이루어진 데이터를 쉽게 표시할 수 있습니다. 컬럼 이름과 테이블 데이터를 제공하기만 하면 됩니다.
+`table` 함수는 여러 행과 컬럼으로 구성된 데이터를 쉽게 표시할 수 있게 해줍니다. 필요한 것은 컬럼 이름과 테이블에 표시할 데이터를 제공하는 것뿐입니다.
 
 ```php
 use function Laravel\Prompts\table;

@@ -87,7 +87,7 @@
 Cashier의 새 버전으로 업그레이드할 때는 [the upgrade guide](https://github.com/laravel/cashier-stripe/blob/16.x/UPGRADE.md)를 꼼꼼히 검토하는 것이 중요합니다.
 
 > [!WARNING]
-> 호환성이 깨지는 변경을 방지하기 위해 Cashier는 고정된 Stripe API 버전을 사용합니다. Cashier 16은 Stripe API 버전 `2025-06-30.basil`을 사용합니다. 새로운 Stripe 기능과 개선 사항을 활용할 수 있도록 Stripe API 버전은 마이너 릴리스에서 업데이트됩니다.
+> 호환성이 깨지는 변경을 방지하기 위해 Cashier는 고정된 Stripe API 버전을 사용합니다. Cashier 16은 Stripe API 버전 `2025-06-30.basil`를 활용합니다. Stripe API 버전은 새로운 Stripe 기능과 개선 사항을 활용하기 위해 부 릴리스에서 업데이트될 예정입니다.
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -739,7 +739,7 @@ $url = $request->user()->billingPortalUrl(route('billing'));
 ### Storing Payment Methods
 
 <!-- In order to create subscriptions or perform "one-off" charges with Stripe, you will need to store a payment method and retrieve its identifier from Stripe. The approach used to accomplish this differs based on whether you plan to use the payment method for subscriptions or single charges, so we will examine both below. -->
-Stripe로 구독을 생성하거나 "one-off(일회성)" 결제를 수행하려면 결제 수단을 저장하고 Stripe에서 해당 식별자를 조회해야 합니다. 이를 수행하는 방식은 결제 수단을 구독에 사용할지, 단일 결제에 사용할지에 따라 달라집니다. 아래에서 두 경우를 모두 살펴보겠습니다.
+Stripe를 사용하여 구독을 생성하거나 "일회성" 청구를 수행하려면 결제 수단을 저장하고 Stripe에서 해당 식별자를 검색해야 합니다. 이를 달성하는 데 사용되는 접근 방식은 구독 또는 단일 청구에 대한 결제 수단을 사용할지 여부에 따라 다르므로 아래에서 두 가지를 모두 검토하겠습니다.
 
 <a name="payment-methods-for-subscriptions"></a>
 <!-- #### Payment Methods for Subscriptions -->
@@ -769,7 +769,7 @@ Setup Intent를 생성하고 뷰에 전달한 뒤에는 결제 수단을 수집�
 ```
 
 <!-- Next, the Stripe.js library may be used to attach a [Stripe Element](https://stripe.com/docs/stripe-js) to the form and securely gather the customer's payment details: -->
-다음으로 Stripe.js 라이브러리를 사용해 [Stripe Element](https://stripe.com/docs/stripe-js)를 폼에 연결하고 고객의 결제 세부 정보를 안전하게 수집할 수 있습니다.
+다음으로, Stripe.js 라이브러리를 사용하여 [Stripe Element](https://stripe.com/docs/stripe-js)를 양식에 첨부하고 고객의 결제 세부정보를 안전하게 수집할 수 있습니다.
 
 ```html
 <script src="https://js.stripe.com/v3/"></script>
@@ -785,7 +785,7 @@ Setup Intent를 생성하고 뷰에 전달한 뒤에는 결제 수단을 수집�
 ```
 
 <!-- Next, the card can be verified and a secure "payment method identifier" can be retrieved from Stripe using [Stripe's `confirmCardSetup` method](https://stripe.com/docs/js/setup_intents/confirm_card_setup): -->
-다음으로 카드를 검증하고 [Stripe's `confirmCardSetup` method](https://stripe.com/docs/js/setup_intents/confirm_card_setup)를 사용해 Stripe에서 안전한 "결제 수단 식별자"를 조회할 수 있습니다.
+다음으로, 카드를 확인하고 [Stripe's `confirmCardSetup` method](https://stripe.com/docs/js/setup_intents/confirm_card_setup)을 사용하여 Stripe에서 안전한 "결제 수단 식별자"를 검색할 수 있습니다.
 
 ```js
 const cardHolderName = document.getElementById('card-holder-name');
@@ -814,14 +814,14 @@ cardButton.addEventListener('click', async (e) => {
 Stripe에서 카드가 검증되면 결과로 받은 `setupIntent.payment_method` 식별자를 Laravel 애플리케이션으로 전달할 수 있으며, 여기에서 고객에게 연결할 수 있습니다. 결제 수단은 [added as a new payment method](#adding-payment-methods)하거나 [used to update the default payment method](#updating-the-default-payment-method)하는 데 사용할 수 있습니다. 또한 결제 수단 식별자를 즉시 사용해 [create a new subscription](#creating-subscriptions)할 수도 있습니다.
 
 > [!NOTE]
-> Setup Intents와 고객 결제 세부 정보 수집에 대해 더 알고 싶다면 [review this overview provided by Stripe](https://stripe.com/docs/payments/save-and-reuse#php)를 검토하십시오.
+> Setup Intents 및 고객 결제 정보 수집에 대한 자세한 내용은 [review this overview provided by Stripe](https://stripe.com/docs/payments/save-and-reuse#php)를 참고하세요.
 
 <a name="payment-methods-for-single-charges"></a>
 <!-- #### Payment Methods for Single Charges -->
 #### Payment Methods for Single Charges
 
 <!-- Of course, when making a single charge against a customer's payment method, we will only need to use a payment method identifier once. Due to Stripe limitations, you may not use the stored default payment method of a customer for single charges. You must allow the customer to enter their payment method details using the Stripe.js library. For example, consider the following form: -->
-물론 고객의 결제 수단에 단일 결제를 청구할 때는 결제 수단 식별자를 한 번만 사용하면 됩니다. Stripe의 제한으로 인해, 단일 결제에는 고객의 저장된 기본 결제 수단을 사용할 수 없습니다. 고객이 Stripe.js 라이브러리를 사용해 결제 수단 세부 정보를 입력할 수 있도록 해야 합니다. 예를 들어 다음 폼을 살펴보십시오.
+물론 고객의 결제 수단에 대해 단일 요금을 청구하는 경우 결제 수단 식별자는 한 번만 사용하면 됩니다. Stripe 제한으로 인해 단일 청구에 대해 고객의 저장된 기본 결제 수단을 사용할 수 없습니다. 고객이 Stripe.js 라이브러리를 사용하여 결제 수단 세부정보를 입력할 수 있도록 허용해야 합니다. 예를 들어 다음 양식을 고려해보세요.
 
 ```html
 <input id="card-holder-name" type="text">
@@ -835,7 +835,7 @@ Stripe에서 카드가 검증되면 결과로 받은 `setupIntent.payment_method
 ```
 
 <!-- After defining such a form, the Stripe.js library may be used to attach a [Stripe Element](https://stripe.com/docs/stripe-js) to the form and securely gather the customer's payment details: -->
-이러한 폼을 정의한 뒤에는 Stripe.js 라이브러리를 사용해 [Stripe Element](https://stripe.com/docs/stripe-js)를 폼에 연결하고 고객의 결제 세부 정보를 안전하게 수집할 수 있습니다.
+이러한 양식을 정의한 후 Stripe.js 라이브러리를 사용하여 [Stripe Element](https://stripe.com/docs/stripe-js)를 양식에 첨부하고 고객의 결제 세부정보를 안전하게 수집할 수 있습니다.
 
 ```html
 <script src="https://js.stripe.com/v3/"></script>
@@ -851,7 +851,7 @@ Stripe에서 카드가 검증되면 결과로 받은 `setupIntent.payment_method
 ```
 
 <!-- Next, the card can be verified and a secure "payment method identifier" can be retrieved from Stripe using [Stripe's `createPaymentMethod` method](https://stripe.com/docs/stripe-js/reference#stripe-create-payment-method): -->
-다음으로 카드를 검증하고 [Stripe's `createPaymentMethod` method](https://stripe.com/docs/stripe-js/reference#stripe-create-payment-method)를 사용해 Stripe에서 안전한 "결제 수단 식별자"를 조회할 수 있습니다.
+다음으로, 카드를 확인하고 [Stripe's `createPaymentMethod` method](https://stripe.com/docs/stripe-js/reference#stripe-create-payment-method)을 사용하여 Stripe에서 안전한 "결제 수단 식별자"를 검색할 수 있습니다.
 
 ```js
 const cardHolderName = document.getElementById('card-holder-name');
@@ -873,7 +873,7 @@ cardButton.addEventListener('click', async (e) => {
 ```
 
 <!-- If the card is verified successfully, you may pass the `paymentMethod.id` to your Laravel application and process a [single charge](#simple-charge). -->
-카드가 성공적으로 검증되면 `paymentMethod.id`를 Laravel 애플리케이션으로 전달하고 [single charge](#simple-charge)를 처리할 수 있습니다.
+카드가 성공적으로 인증되면 `paymentMethod.id`를 Laravel 애플리케이션에 전달하고 [single charge](#simple-charge)를 처리할 수 있습니다.
 
 <a name="retrieving-payment-methods"></a>
 <!-- ### Retrieving Payment Methods -->
@@ -1067,7 +1067,7 @@ $user->newSubscription('default', 'price_monthly')->createAndSendInvoice([], [
 #### Quantities
 
 <!-- If you would like to set a specific [quantity](https://stripe.com/docs/billing/subscriptions/quantities) for the price when creating the subscription, you should invoke the `quantity` method on the subscription builder before creating the subscription: -->
-구독을 생성할 때 가격에 특정 [quantity](https://stripe.com/docs/billing/subscriptions/quantities)을 설정하려면, 구독을 생성하기 전에 구독 빌더에서 `quantity` 메서드를 호출해야 합니다.
+구독 생성 시 가격에 특정 [quantity](https://stripe.com/docs/billing/subscriptions/quantities)을 지정하려면, 구독을 생성하기 전에 구독 빌더에서 `quantity` 메서드를 호출해야 합니다.
 
 ```php
 $user->newSubscription('default', 'price_monthly')
@@ -1911,7 +1911,7 @@ $user->subscription('default')->cancel();
 구독이 취소되면 Cashier는 `subscriptions` 데이터베이스 테이블의 `ends_at` 컬럼을 자동으로 설정합니다. 이 컬럼은 `subscribed` 메서드가 언제부터 `false`를 반환해야 하는지 판단하는 데 사용됩니다.
 
 <!-- For example, if a customer cancels a subscription on March 1st, but the subscription was not scheduled to end until March 5th, the `subscribed` method will continue to return `true` until March 5th. This is done because a user is typically allowed to continue using an application until the end of their billing cycle. -->
-예를 들어 고객이 3월 1일에 구독을 취소했지만 구독 종료 예정일이 3월 5일이라면, `subscribed` 메서드는 3월 5일까지 계속 `true`를 반환합니다. 일반적으로 사용자는 결제 주기가 끝날 때까지 애플리케이션을 계속 사용할 수 있어야 하기 때문입니다.
+예를 들어, 고객이 3월 1일에 구독을 취소했지만 구독이 3월 5일까지 종료될 예정이 아닌 경우 `subscribed` 메서드는 3월 5일까지 `true`를 계속 반환합니다. 이는 일반적으로 사용자가 청구 주기가 끝날 때까지 애플리케이션을 계속 사용할 수 있도록 허용되기 때문에 수행됩니다.
 
 <!-- You may determine if a user has canceled their subscription but are still on their "grace period" using the `onGracePeriod` method: -->
 사용자가 구독을 취소했지만 아직 "유예 기간" 안에 있는지 확인하려면 `onGracePeriod` 메서드를 사용할 수 있습니다.
@@ -2176,7 +2176,7 @@ php artisan cashier:webhook --url "https://example.com/stripe/webhook"
 ```
 
 <!-- The webhook that is created will use the Stripe API version that your version of Cashier is compatible with. If you would like to use a different Stripe version, you may provide the `--api-version` option: -->
-생성되는 webhook은 사용 중인 Cashier 버전과 호환되는 Stripe API 버전을 사용합니다. 다른 Stripe 버전을 사용하려면 `--api-version` 옵션을 제공할 수 있습니다.
+생성된 웹훅은 귀하의 Cashier 버전과 호환되는 Stripe API 버전을 사용합니다. 다른 Stripe 버전을 사용하려면 `--api-version` 옵션을 제공할 수 있습니다.
 
 ```shell
 php artisan cashier:webhook --api-version="2019-12-03"
@@ -2264,7 +2264,7 @@ webhook 검증을 활성화하려면 애플리케이션의 `.env` 파일에 `STR
 ### Simple Charge
 
 <!-- If you would like to make a one-time charge against a customer, you may use the `charge` method on a billable model instance. You will need to [provide a payment method identifier](#payment-methods-for-single-charges) as the second argument to the `charge` method: -->
-고객에게 일회성 청구를 하려면 청구 가능 모델 인스턴스에서 `charge` 메서드를 사용할 수 있습니다. `charge` 메서드의 두 번째 인수로 [provide a payment method identifier](#payment-methods-for-single-charges)를 제공해야 합니다.
+고객에게 일회성 비용을 청구하려면 청구 가능한 모델 인스턴스에서 `charge` 메서드를 사용할 수 있습니다. `charge` 메서드에 대한 두 번째 인수로 [provide a payment method identifier](#payment-methods-for-single-charges)를 제공해야 합니다.
 
 ```php
 use Illuminate\Http\Request;
@@ -2279,7 +2279,7 @@ Route::post('/purchase', function (Request $request) {
 ```
 
 <!-- The `charge` method accepts an array as its third argument, allowing you to pass any options you wish to the underlying Stripe charge creation. More information regarding the options available to you when creating charges may be found in the [Stripe documentation](https://stripe.com/docs/api/charges/create): -->
-`charge` 메서드는 세 번째 인수로 배열을 받습니다. 이를 통해 내부 Stripe 청구 생성 과정에 원하는 옵션을 전달할 수 있습니다. 청구를 생성할 때 사용할 수 있는 옵션에 대한 자세한 내용은 [Stripe documentation](https://stripe.com/docs/api/charges/create)에서 확인할 수 있습니다.
+`charge` 메서드는 배열을 세 번째 인수로 허용하므로 기본 Stripe 요금 생성에 원하는 옵션을 전달할 수 있습니다. 요금을 생성할 때 사용할 수 있는 옵션에 대한 자세한 내용은 [Stripe documentation](https://stripe.com/docs/api/charges/create)에서 확인할 수 있습니다.
 
 ```php
 $user->charge(100, $paymentMethod, [
@@ -2360,7 +2360,7 @@ $user->invoiceFor('One Time Fee', 500);
 ### Creating Payment Intents
 
 <!-- You can create a new Stripe payment intent by invoking the `pay` method on a billable model instance. Calling this method will create a payment intent that is wrapped in a `Laravel\Cashier\Payment` instance: -->
-청구 가능한 모델 인스턴스에서 `pay` 메서드를 호출하여 새 Stripe 결제 의도를 생성할 수 있습니다. 이 메서드를 호출하면 `Laravel\Cashier\Payment` 인스턴스로 감싼 결제 의도가 생성됩니다.
+청구 가능한 모델 인스턴스에서 `pay` 메서드를 호출하여 새 Stripe Payment Intent를 생성할 수 있습니다. 이 메서드를 호출하면 `Laravel\Cashier\Payment` 인스턴스로 감싼 Payment Intent가 생성됩니다.
 
 ```php
 use Illuminate\Http\Request;
@@ -2400,7 +2400,7 @@ Route::post('/pay', function (Request $request) {
 ### Refunding Charges
 
 <!-- If you need to refund a Stripe charge, you may use the `refund` method. This method accepts the Stripe [payment intent ID](#payment-methods-for-single-charges) as its first argument: -->
-Stripe 청구를 환불해야 하는 경우 `refund` 메서드를 사용할 수 있습니다. 이 메서드는 Stripe [payment intent ID](#payment-methods-for-single-charges)를 첫 번째 인수로 받습니다.
+Stripe 요금을 환불해야 하는 경우 `refund` 메서드를 사용할 수 있습니다. 이 메서드는 Stripe [payment intent ID](#payment-methods-for-single-charges)를 첫 번째 인수로 허용합니다.
 
 ```php
 $payment = $user->charge(100, $paymentMethodId);
@@ -2747,7 +2747,7 @@ $checkout = Auth::user()->newSubscription('default', 'price_monthly')
 #### Subscriptions and Webhooks
 
 <!-- Remember, Stripe and Cashier update subscription statuses via webhooks, so there's a possibility a subscription might not yet be active when the customer returns to the application after entering their payment information. To handle this scenario, you may wish to display a message informing the user that their payment or subscription is pending. -->
-Stripe와 Cashier는 webhook을 통해 구독 상태를 업데이트한다는 점을 기억하십시오. 따라서 고객이 결제 정보를 입력한 뒤 애플리케이션으로 돌아왔을 때 구독이 아직 활성 상태가 아닐 수 있습니다. 이 상황을 처리하려면 사용자에게 결제 또는 구독이 대기 중임을 알리는 메시지를 표시하는 것이 좋습니다.
+Stripe 및 Cashier는 웹후크를 통해 구독 상태를 업데이트하므로 고객이 결제 정보를 입력한 후 애플리케이션으로 돌아올 때 구독이 아직 활성화되지 않았을 가능성이 있다는 점을 기억하세요. 이 시나리오를 처리하기 위해 사용자에게 결제 또는 구독이 보류 중임을 알리는 메시지를 표시할 수 있습니다.
 
 <a name="collecting-tax-ids"></a>
 <!-- ### Collecting Tax IDs -->
@@ -2764,7 +2764,7 @@ $checkout = $user->collectTaxIds()->checkout('price_tshirt');
 이 메서드가 호출되면 고객에게 회사로 구매하는지 표시할 수 있는 새 체크박스가 제공됩니다. 회사로 구매하는 경우 Tax ID 번호를 입력할 수 있습니다.
 
 > [!WARNING]
-> 애플리케이션의 서비스 프로바이더에서 이미 [automatic tax collection](#tax-configuration)를 설정했다면 이 기능은 자동으로 활성화되며 `collectTaxIds` 메서드를 호출할 필요가 없습니다.
+> 애플리케이션의 서비스 프로바이더에서 [automatic tax collection](#tax-configuration)를 이미 구성한 경우 이 기능이 자동으로 활성화되며 `collectTaxIds` 메서드를 호출할 필요가 없습니다.
 
 <a name="guest-checkouts"></a>
 <!-- ### Guest Checkouts -->
@@ -2857,7 +2857,7 @@ try {
 </div>
 
 <!-- Alternatively, you could allow Stripe to handle the payment confirmation for you. In this case, instead of redirecting to the payment confirmation page, you may [setup Stripe's automatic billing emails](https://dashboard.stripe.com/account/billing/automatic) in your Stripe dashboard. However, if an `IncompletePayment` exception is caught, you should still inform the user they will receive an email with further payment confirmation instructions. -->
-또는 Stripe가 결제 확인을 대신 처리하도록 할 수도 있습니다. 이 경우 결제 확인 페이지로 리다이렉트하는 대신 Stripe 대시보드에서 [setup Stripe's automatic billing emails](https://dashboard.stripe.com/account/billing/automatic)을 참고하여 자동 청구 이메일을 설정할 수 있습니다. 하지만 `IncompletePayment` 예외가 잡힌 경우에는 추가 결제 확인 안내가 포함된 이메일을 받게 된다는 사실을 사용자에게 알려야 합니다.
+또는 Stripe가 결제 확인을 처리하도록 허용할 수도 있습니다. 이 경우 결제 확인 페이지로 리디렉션하는 대신 Stripe 대시보드에서 [setup Stripe's automatic billing emails](https://dashboard.stripe.com/account/billing/automatic)을 참고하여 자동 청구 이메일을 설정할 수 있습니다. 그러나 `IncompletePayment` 예외가 발생하는 경우 사용자에게 추가 결제 확인 지침이 포함된 이메일을 받게 될 것임을 알려야 합니다.
 
 <!-- Payment exceptions may be thrown for the following methods: `charge`, `invoiceFor`, and `invoice` on models using the `Billable` trait. When interacting with subscriptions, the `create` method on the `SubscriptionBuilder`, and the `incrementAndInvoice` and `swapAndInvoice` methods on the `Subscription` and `SubscriptionItem` models may throw incomplete payment exceptions. -->
 결제 예외는 `Billable` trait을 사용하는 모델의 `charge`, `invoiceFor`, `invoice` 메서드에서 발생할 수 있습니다. 구독과 상호작용할 때는 `SubscriptionBuilder`의 `create` 메서드와 `Subscription` 및 `SubscriptionItem` 모델의 `incrementAndInvoice`, `swapAndInvoice` 메서드가 불완전한 결제 예외를 발생시킬 수 있습니다.
@@ -2920,7 +2920,7 @@ $subscription->withPaymentConfirmationOptions([
 비즈니스 또는 고객 중 한 명이 유럽에 기반을 두고 있다면 EU의 Strong Customer Authentication(SCA) 규정을 준수해야 합니다. 이 규정은 결제 사기를 방지하기 위해 유럽연합이 2019년 9월에 도입했습니다. 다행히 Stripe와 Cashier는 SCA를 준수하는 애플리케이션을 구축할 준비가 되어 있습니다.
 
 > [!WARNING]
-> 시작하기 전에 [Stripe's guide on PSD2 and SCA](https://stripe.com/guides/strong-customer-authentication)와 [documentation on the new SCA APIs](https://stripe.com/docs/strong-customer-authentication)를 검토하십시오.
+> 시작하기 전에 [Stripe's guide on PSD2 and SCA](https://stripe.com/guides/strong-customer-authentication)와 [documentation on the new SCA APIs](https://stripe.com/docs/strong-customer-authentication)를 검토하세요.
 
 <a name="payments-requiring-additional-confirmation"></a>
 <!-- ### Payments Requiring Additional Confirmation -->
@@ -2998,7 +2998,7 @@ $prices = Cashier::stripe()->prices->all();
 Cashier를 사용하는 애플리케이션을 테스트할 때 Stripe API로 보내는 실제 HTTP 요청을 모킹할 수 있습니다. 하지만 이렇게 하려면 Cashier 자체 동작의 일부를 다시 구현해야 합니다. 따라서 테스트가 실제 Stripe API에 요청을 보내도록 허용하는 것을 권장합니다. 이 방식은 더 느리지만, 애플리케이션이 예상대로 동작한다는 확신을 더 많이 제공하며 느린 테스트는 별도의 Pest / PHPUnit 테스트 그룹에 배치할 수 있습니다.
 
 <!-- When testing, remember that Cashier itself already has a great test suite, so you should only focus on testing the subscription and payment flow of your own application and not every underlying Cashier behavior. -->
-테스트할 때는 Cashier 자체에 이미 훌륭한 테스트 스위트가 있다는 점을 기억하십시오. 따라서 내부 Cashier 동작을 모두 테스트하기보다는, 여러분의 애플리케이션에서 사용하는 구독 및 결제 흐름 테스트에만 집중해야 합니다.
+테스트할 때 Cashier 자체에는 이미 훌륭한 테스트 모음이 있다는 점을 기억하십시오. 따라서 모든 기본 Cashier 동작이 아니라 자신의 애플리케이션의 구독 및 결제 흐름을 테스트하는 데에만 집중해야 합니다.
 
 <!-- To get started, add the **testing** version of your Stripe secret to your `phpunit.xml` file: -->
 시작하려면 Stripe secret의 **테스트용** 버전을 `phpunit.xml` 파일에 추가하십시오.

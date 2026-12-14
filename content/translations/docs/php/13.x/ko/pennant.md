@@ -233,7 +233,7 @@ class PodcastController
 ```
 
 <!-- Although features are checked against the currently authenticated user by default, you may easily check the feature against another user or [scope](#scope). To accomplish this, use the `for` method offered by the `Feature` facade: -->
-기본 동작은 현재 인증된 사용자로 기능을 확인하지만, `Feature` 파사드가 제공하는 `for` 메서드를 사용해 특정 사용자나 [scope](#scope)를 지정해 확인할 수도 있습니다.
+기본적으로는 현재 인증된 사용자 기준으로 기능을 체크하지만, 다른 사용자나 [scope](#scope)에 대해 기능을 확인할 수도 있습니다. 이를 위해서는 `Feature` 파사드의 `for` 메서드를 사용하면 됩니다.
 
 ```php
 return Feature::for($user)->active('new-api')
@@ -469,7 +469,7 @@ public function boot(): void
 ### Intercepting Feature Checks
 
 <!-- Sometimes it can be useful to perform some in-memory checks before retrieving the stored value of a given feature. Imagine you are developing a new API behind a feature flag and want the ability to disable the new API without losing any of the resolved feature values in storage. If you notice a bug in the new API, you could easily disable it for everyone except internal team members, fix the bug, and then re-enable the new API for the users that previously had access to the feature. -->
-경우에 따라 저장된 기능 값을 가져오기 전에 인메모리에서 추가적인 검사를 하는 것이 필요할 수 있습니다. 예를 들어, 새로운 API를 기능 플래그 뒤에서 개발하고 있는데, 저장소의 기존 기능 값은 유지하면서도 API를 신속하게 전체 비활성화하고 싶을 수 있습니다. 버그가 발견되면 내부 팀을 제외한 모든 사용자에게 기능을 끄고, 버그를 수정한 후 이전에 이 기능을 사용할 수 있었던 사용자에게 다시 활성화할 수 있습니다.
+경우에 따라 저장된 기능 값을 가져오기 전에 인메모리에서 추가적인 검사를 하는 것이 필요할 수 있습니다. 예를 들어, 새로운 API를 기능 플래그 뒤에서 개발하고 있는데, 저장소의 기존 기능 값은 유지하면서도 새 API를 비활성화하고 싶을 수 있습니다. 버그가 발견되면 내부 팀을 제외한 모든 사용자에게 기능을 끄고, 버그를 수정한 후 이전에 이 기능을 사용할 수 있었던 사용자에게 다시 활성화할 수 있습니다.
 
 <!-- You can achieve this with a [class-based feature's](#class-based-features) `before` method. When present, the `before` method is always run in-memory before retrieving the value from storage. If a non-`null` value is returned from the method, it will be used in place of the feature's stored value for the duration of the request: -->
 이런 상황에서는 [class-based feature's](#class-based-features)의 `before` 메서드를 활용할 수 있습니다. `before` 메서드는 저장소에서 값을 가져오기 전에 항상 인메모리에서 실행되며, 이 메서드에서 `null`이 아닌 값을 반환하면 저장된 값 대신 해당 값을 이번 요청 동안 사용합니다.
@@ -548,7 +548,7 @@ class NewApi
 기능을 확인하면 Pennant는 결과를 인메모리 캐시에 저장합니다. `database` 드라이버를 사용할 경우, 한 요청 내에서 동일한 기능에 대해 반복적으로 확인해도 추가 데이터베이스 쿼리가 발생하지 않습니다. 따라서 요청이 끝날 때까지 일관된 결과를 얻을 수 있습니다.
 
 <!-- If you need to manually flush the in-memory cache, you may use the `flushCache` method offered by the `Feature` facade: -->
-인메모리 캐시를 수동으로 비우려면 `Feature` 파사드의 `flushCache` 메서드를 사용하세요.
+메모리 내 캐시를 직접 초기화(플러시)해야 할 경우, `Feature` 파사드에서 제공하는 `flushCache` 메서드를 사용할 수 있습니다.
 
 ```php
 Feature::flushCache();
@@ -563,7 +563,7 @@ Feature::flushCache();
 ### Specifying the Scope
 
 <!-- As discussed, features are typically checked against the currently authenticated user. However, this may not always suit your needs. Therefore, it is possible to specify the scope you would like to check a given feature against via the `Feature` facade's `for` method: -->
-기능은 주로 현재 인증된 사용자를 기준으로 확인하지만, 언제나 이런 방식이 적합한 것은 아닙니다. 따라서, `Feature` 파사드의 `for` 메서드를 사용해 기능을 확인하려는 스코프를 명시할 수 있습니다.
+앞서 설명했듯이, 기능 플래그는 보통 현재 인증된 사용자를 기준으로 체크합니다. 하지만, 항상 이 방식이 최적은 아닐 수 있습니다. 이런 경우엔 `Feature` 파사드의 `for` 메서드로 직접 확인하고 싶은 "스코프"를 지정할 수 있습니다.
 
 ```php
 return Feature::for($user)->active('new-api')
@@ -594,7 +594,7 @@ Feature::define('billing-v2', function (Team $team) {
 ```
 
 <!-- You will notice that the closure we have defined is not expecting a `User`, but is instead expecting a `Team` model. To determine if this feature is active for a user's team, you should pass the team to the `for` method offered by the `Feature` facade: -->
-예시처럼 기능 확인 클로저에서 `User` 대신 `Team` 모델을 파라미터로 받을 수도 있습니다. 이 경우 사용자 팀의 기능 활성 여부를 확인하려면 `Feature` 파사드가 제공하는 `for` 메서드에 팀을 전달하세요.
+이 예시처럼, 클로저가 `User`가 아닌 `Team` 모델을 기대하고 있습니다. 특정 사용자의 소속 팀에 대해 해당 기능이 활성화되어 있는지 확인하려면, `Feature` 파사드의 `for` 메서드에 팀 객체를 전달하면 됩니다.
 
 ```php
 if (Feature::for($user->team)->active('billing-v2')) {
@@ -666,10 +666,10 @@ Feature::for($user->team)->active('billing-v2');
 기능 확인 시 지정하는 스코프가 `null`이고, 해당 기능 정의에서 nullable 타입이나 union 타입에 `null`을 포함하는 방식으로 `null`을 지원하지 않는다면, Pennant는 자동으로 해당 기능의 결과를 `false`로 반환합니다.
 
 <!-- So, if the scope you are passing to a feature is potentially `null` and you want the feature's value resolver to be invoked, you should account for that in your feature's definition. A `null` scope may occur if you check a feature within an Artisan command, queued job, or unauthenticated route. Since there is usually not an authenticated user in these contexts, the default scope will be `null`. -->
-따라서, 전달하는 스코프가 `null`일 수 있고, 스코프가 `null`이어도 기능 값 해석기를 실행하고 싶다면, 기능 정의에서 이를 처리해야 합니다. Artisan 명령, 큐 작업, 인증되지 않은 라우트 등에서는 보통 인증된 사용자가 없어 기본 스코프가 `null`이 될 수 있습니다.
+따라서, 기능의 스코프가 상황에 따라 `null`이 될 수 있고, 기능 값 해결(resolver)을 꼭 실행하고 싶다면, 기능 정의에서 이를 고려해주어야 합니다. Artisan 명령어, 큐에 등록된 작업, 인증되지 않은 라우트에서 기능을 체크하는 경우 `null` 스코프가 발생할 수 있습니다. 이러한 경우에는 일반적으로 인증된 사용자가 없어, 기본 스코프가 `null`이 됩니다.
 
 <!-- If you do not always [explicitly specify your feature scope](#specifying-the-scope) then you should ensure the scope's type is "nullable" and handle the `null` scope value within your feature definition logic: -->
-명시적으로 [explicitly specify your feature scope](#specifying-the-scope)하지 않는 경우, 파라미터 타입에 `null`을 허용하고 기능 정의 내에서 적절히 처리해야 합니다.
+매번 [explicitly specify your feature scope](#specifying-the-scope)하지는 않는 경우, 파라미터 타입에 `null`을 허용하고 기능 정의 내에서 적절히 처리해야 합니다.
 
 ```php
 use App\Models\User;
@@ -696,7 +696,7 @@ Pennant 기본 제공 `array` 및 `database` 저장소 드라이버는 모든 PH
 이러한 상황에서는 애플리케이션 내 Pennant 스코프로 사용하는 객체에 `FeatureScopeable` 계약(Contract)을 구현하여, 저장 시 사용할 값을 직접 지정할 수 있습니다.
 
 <!-- For example, imagine you are using two different feature drivers in a single application: the built-in `database` driver and a third-party "Flag Rocket" driver. The "Flag Rocket" driver does not know how to properly store an Eloquent model. Instead, it requires a `FlagRocketUser` instance. By implementing the `toFeatureIdentifier` defined by the `FeatureScopeable` contract, we can customize the storable scope value provided to each driver used by our application: -->
-예를 들어, 하나의 애플리케이션 내에서 기본 `database` 드라이버와 서드파티 "Flag Rocket" 드라이버를 사용하는 상황이라고 가정해봅시다. "Flag Rocket" 드라이버는 Eloquent 모델이 아닌 `FlagRocketUser` 인스턴스를 필요로 합니다. 이럴 때 `FeatureScopeable` 계약의 `toFeatureIdentifier` 메서드를 구현하여, 각 드라이버별로 알맞은 값을 반환할 수 있습니다.
+예를 들어, 하나의 애플리케이션에서 내장 `database` 드라이버와 서드파티 "Flag Rocket" 드라이버를 함께 사용한다고 가정해 보겠습니다. "Flag Rocket" 드라이버는 Eloquent 모델을 제대로 저장하지 못하고 대신 `FlagRocketUser` 인스턴스를 요구합니다. `FeatureScopeable` 계약에 정의된 `toFeatureIdentifier` 메서드를 구현하면 애플리케이션에서 사용하는 각 드라이버에 전달할 스코프 값을 해당 드라이버가 저장할 수 있는 형태로 지정할 수 있습니다.
 
 ```php
 <?php
@@ -730,7 +730,7 @@ class User extends Model implements FeatureScopeable
 Pennant는 기본적으로, Eloquent 모델에 연관된 기능을 저장할 때 완전한 클래스 이름(fully qualified class name)을 사용합니다. 이미 [Eloquent morph map](/docs/13.x/eloquent-relationships#custom-polymorphic-types)을 사용하고 있다면, Pennant도 morph map을 이용해 저장된 기능과 애플리케이션 구조 간의 결합도를 낮출 수 있습니다.
 
 <!-- To achieve this, after defining your Eloquent morph map in a service provider, you may invoke the `Feature` facade's `useMorphMap` method: -->
-서비스 프로바이더에서 morph map을 정의한 후, `Feature` 파사드의 `useMorphMap` 메서드를 호출하세요.
+이를 위해 서비스 프로바이더에서 Eloquent morph map을 설정한 뒤, `Feature` 파사드의 `useMorphMap` 메서드를 호출하면 됩니다.
 
 ```php
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -752,7 +752,7 @@ Feature::useMorphMap();
 지금까지 주로 기능의 상태를 "활성/비활성"의 이진(binary) 값으로 다뤘지만, Pennant는 다양한 값도 저장할 수 있습니다.
 
 <!-- For example, imagine you are testing three new colors for the "Buy now" button of your application. Instead of returning `true` or `false` from the feature definition, you may instead return a string: -->
-예를 들어, "구매하기" 버튼의 색상을 세 가지로 테스트한다고 할 때, 기능 정의에서 `true` 또는 `false` 대신 임의의 문자열 값을 반환하게 할 수 있습니다.
+예를 들어, 애플리케이션의 "지금 구매" 버튼에 대해 세 가지 새로운 색상을 실험한다고 가정해 봅시다. 기능 정의에서 `true`나 `false` 대신 문자열을 반환할 수 있습니다.
 
 ```php
 use Illuminate\Support\Arr;
@@ -935,7 +935,7 @@ Feature::for($users)->loadAll();
 ## Updating Values
 
 <!-- When a feature's value is resolved for the first time, the underlying driver will store the result in storage. This is often necessary to ensure a consistent experience for your users across requests. However, at times, you may want to manually update the feature's stored value. -->
-처음 기능 값이 결정될 때, 해당 값은 저장소에 저장됩니다. 이는 여러 요청에서 사용자 경험을 일관되게 제공하기 위해 필요합니다. 하지만, 때로는 저장된 값을 수동으로 업데이트해야 할 수도 있습니다.
+기능 값이 처음 해석되었을 때, Pennant의 저장 드라이버는 해당 결과를 저장소에 기록합니다. 이렇게 해야 여러 번의 요청 간에도 사용자에게 일관된 경험을 제공할 수 있기 때문입니다. 하지만 때로는 저장된 기능 값을 수동으로 업데이트할 필요가 있습니다.
 
 <!-- To accomplish this, you may use the `activate` and `deactivate` methods to toggle a feature "on" or "off": -->
 이럴 때는 `activate`와 `deactivate` 메서드를 사용해 기능을 "켜기" 또는 "끄기" 할 수 있습니다.
@@ -951,7 +951,7 @@ Feature::for($user->team)->deactivate('billing-v2');
 ```
 
 <!-- It is also possible to manually set a rich value for a feature by providing a second argument to the `activate` method: -->
-풍부한 값을 설정하려면 `activate` 메서드에 값을 두 번째 인자로 전달하면 됩니다.
+`activate` 메서드에 두 번째 인자를 전달하면, 기능에 대한 리치 값을 수동으로 지정할 수도 있습니다.
 
 ```php
 Feature::activate('purchase-button', 'seafoam-green');
@@ -1018,7 +1018,7 @@ Feature::purge();
 ```
 
 <!-- As it can be useful to purge features as part of your application's deployment pipeline, Pennant includes a `pennant:purge` Artisan command which will purge the provided features from storage: -->
-배포 파이프라인의 일부로 purge하는 것이 필요할 때가 있으므로, Pennant에는 편리하게 `pennant:purge` Artisan 명령어가 준비되어 있습니다.
+기능 삭제 작업을 배포 파이프라인의 일부로 사용할 수 있게, Pennant는 Artisan 명령어 `pennant:purge`를 제공합니다. 해당 명령어로 원하는 기능들을 저장소에서 삭제할 수 있습니다.
 
 ```shell
 php artisan pennant:purge new-api
@@ -1027,7 +1027,7 @@ php artisan pennant:purge new-api purchase-button
 ```
 
 <!-- It is also possible to purge all features _except_ those in a given feature list. For example, imagine you wanted to purge all features but keep the values for the "new-api" and "purchase-button" features in storage. To accomplish this, you can pass those feature names to the `--except` option: -->
-특정 기능은 그대로 두고 나머지만 삭제하고 싶다면 `--except` 옵션에 보존할 기능 이름을 전달하세요.
+지정한 목록의 기능을 _제외한_ 모든 기능을 삭제할 수도 있습니다. 예를 들어 "new-api"와 "purchase-button" 기능의 값만 저장소에 남기고 다른 모든 기능을 삭제하려면 `--except` 옵션에 이 두 기능의 이름을 전달하면 됩니다.
 
 ```shell
 php artisan pennant:purge --except=new-api --except=purchase-button

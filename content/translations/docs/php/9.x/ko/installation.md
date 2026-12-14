@@ -25,7 +25,7 @@ slug: /
 ## Meet Laravel
 
 <!-- Laravel is a web application framework with expressive, elegant syntax. A web framework provides a structure and starting point for creating your application, allowing you to focus on creating something amazing while we sweat the details. -->
-Laravel은 표현력 있고 우아한 문법을 제공하는 웹 애플리케이션 프레임워크입니다. 웹 프레임워크는 애플리케이션을 만들기 위한 기본 구조와 시작점을 제공하므로, 여러분은 복잡한 부분은 우리가 처리하는 사이 멋진 것을 만드는 데 집중할 수 있습니다.
+Laravel은 표현력 있고 우아한 문법을 갖춘 웹 애플리케이션 프레임워크입니다. 웹 프레임워크는 애플리케이션을 만들기 위한 구조와 출발점을 제공하므로, 세부적인 부분은 프레임워크에 맡기고 여러분은 멋진 것을 만드는 데 집중할 수 있습니다.
 
 <!-- Laravel strives to provide an amazing developer experience while providing powerful features such as thorough dependency injection, an expressive database abstraction layer, queues and scheduled jobs, unit and integration testing, and more. -->
 Laravel은 개발자가 뛰어난 경험을 얻을 수 있도록 노력하는 동시에, 강력한 기능도 제공합니다. 대표적으로 강력한 의존성 주입, 표현력 있는 데이터베이스 추상화 계층, 큐와 예약 작업, 단위 테스트 및 통합 테스트 등의 기능이 있습니다.
@@ -41,31 +41,31 @@ PHP 웹 프레임워크가 처음인 분부터 다년간 경험이 있는 분까
 ### Why Laravel?
 
 <!-- There are a variety of tools and frameworks available to you when building a web application. However, we believe Laravel is the best choice for building modern, full-stack web applications. -->
-웹 애플리케이션을 만들 때 다양한 도구와 프레임워크를 선택할 수 있습니다. 하지만 저희는 Laravel이 최신의 풀스택 웹 애플리케이션 개발에 가장 적합한 선택이라고 생각합니다.
+웹 애플리케이션을 만들 때 사용할 수 있는 도구와 프레임워크는 다양합니다. 하지만 우리는 Laravel이 현대적인 풀 스택 웹 애플리케이션을 만드는 데 가장 좋은 선택이라고 믿습니다.
 
 <!-- #### A Progressive Framework -->
 #### A Progressive Framework
 
 <!-- We like to call Laravel a "progressive" framework. By that, we mean that Laravel grows with you. If you're just taking your first steps into web development, Laravel's vast library of documentation, guides, and [video tutorials](https://laracasts.com) will help you learn the ropes without becoming overwhelmed. -->
-Laravel은 "진보적(progressive)" 프레임워크라고 부르기도 합니다. 즉, Laravel은 개발자와 함께 성장합니다. 웹 개발을 처음 시작하는 분이라면 Laravel의 방대한 문서, 가이드, [video tutorials](https://laracasts.com)을 활용해 부담 없이 기초부터 학습할 수 있습니다.
+우리는 Laravel을 "점진적인" 프레임워크라고 부르기를 좋아합니다. 이는 Laravel이 여러분과 함께 성장한다는 뜻입니다. 이제 막 웹 개발을 시작하는 단계라면, Laravel의 방대한 문서, 가이드, [video tutorials](https://laracasts.com)이 부담 없이 기본기를 익히는 데 도움을 줄 것입니다.
 
 <!-- If you're a senior developer, Laravel gives you robust tools for [dependency injection](/docs/9.x/container), [unit testing](/docs/9.x/testing), [queues](/docs/9.x/queues), [real-time events](/docs/9.x/broadcasting), and more. Laravel is fine-tuned for building professional web applications and ready to handle enterprise work loads. -->
-경험 많은 시니어 개발자라면, Laravel은 [dependency injection](/docs/9.x/container), [unit testing](/docs/9.x/testing), [queues](/docs/9.x/queues), [real-time events](/docs/9.x/broadcasting) 등 강력한 도구들을 제공합니다. Laravel은 전문적인 웹 애플리케이션 개발을 위해 최적화되어 있으며, 엔터프라이즈급 대규모 트래픽도 문제없이 대응할 수 있습니다.
+시니어 개발자라면 Laravel은 [dependency injection](/docs/9.x/container), [unit testing](/docs/9.x/testing), [queues](/docs/9.x/queues), [real-time events](/docs/9.x/broadcasting) 등을 위한 견고한 도구를 제공합니다. Laravel은 전문적인 웹 애플리케이션 구축에 맞게 세밀하게 조정되어 있으며, 엔터프라이즈 규모의 작업 부하를 처리할 준비가 되어 있습니다.
 
 <!-- #### A Scalable Framework -->
 #### A Scalable Framework
 
 <!-- Laravel is incredibly scalable. Thanks to the scaling-friendly nature of PHP and Laravel's built-in support for fast, distributed cache systems like Redis, horizontal scaling with Laravel is a breeze. In fact, Laravel applications have been easily scaled to handle hundreds of millions of requests per month. -->
-Laravel은 매우 높은 확장성을 자랑합니다. PHP의 확장성 좋은 특성과, Laravel이 내장 지원하는 Redis와 같은 빠르고 분산된 캐시 시스템 덕분에, 수평 확장이 매우 쉽습니다. 실제로 Laravel로 개발한 애플리케이션이 매달 수억 건의 요청을 처리한 사례도 있습니다.
+Laravel은 매우 뛰어난 확장성을 제공합니다. PHP의 확장에 유리한 특성과 Redis처럼 빠른 분산 캐시 시스템을 기본으로 지원하는 Laravel 덕분에, Laravel에서 수평 확장은 매우 간단합니다. 실제로 Laravel 애플리케이션은 한 달에 수억 건의 요청을 처리하도록 쉽게 확장된 사례가 있습니다.
 
 <!-- Need extreme scaling? Platforms like [Laravel Vapor](https://vapor.laravel.com) allow you to run your Laravel application at nearly limitless scale on AWS's latest serverless technology. -->
-더 극한의 확장이 필요하다면? [Laravel Vapor](https://vapor.laravel.com)와 같은 플랫폼을 이용하면 AWS의 최신 서버리스(Serverless) 기술로 Laravel 애플리케이션을 사실상 무한대에 가깝게 확장할 수 있습니다.
+극단적인 확장이 필요한가요? [Laravel Vapor](https://vapor.laravel.com) 같은 플랫폼을 사용하면 AWS의 최신 서버리스 기술 위에서 Laravel 애플리케이션을 거의 무제한에 가까운 규모로 실행할 수 있습니다.
 
 <!-- #### A Community Framework -->
 #### A Community Framework
 
 <!-- Laravel combines the best packages in the PHP ecosystem to offer the most robust and developer friendly framework available. In addition, thousands of talented developers from around the world have [contributed to the framework](https://github.com/laravel/framework). Who knows, maybe you'll even become a Laravel contributor. -->
-Laravel은 PHP 생태계에서 최고의 패키지를 결합하여 가장 강력하고 개발자 친화적인 프레임워크를 제공합니다. 또한 전 세계 수많은 능력 있는 개발자가 [contributed to the framework](https://github.com/laravel/framework)하고 있습니다. 여러분도 언젠가 Laravel의 기여자가 될 수도 있겠죠.
+Laravel은 PHP 생태계의 뛰어난 패키지를 결합하여 가장 견고하고 개발자 친화적인 프레임워크를 제공합니다. 또한 전 세계 수천 명의 재능 있는 개발자가 [contributed to the framework](https://github.com/laravel/framework)해 왔습니다. 어쩌면 여러분도 Laravel 기여자가 될 수 있습니다.
 
 <a name="your-first-laravel-project"></a>
 <!-- ## Your First Laravel Project -->
@@ -258,20 +258,20 @@ curl -s "https://laravel.build/example-app?with=mysql,redis&devcontainer" | bash
 ## Initial Configuration
 
 <!-- All of the configuration files for the Laravel framework are stored in the `config` directory. Each option is documented, so feel free to look through the files and get familiar with the options available to you. -->
-Laravel 프레임워크의 모든 설정 파일은 `config` 디렉터리에 모여 있습니다. 각 설정 옵션마다 자세한 설명이 작성되어 있으니, 시간을 내어 옵션들을 살펴보고 익숙해지세요.
+Laravel 프레임워크의 모든 설정 파일은 `config` 디렉터리에 저장됩니다. 각 옵션에는 설명이 잘 달려 있으니 언제든 파일을 살펴보며 설정 가능한 옵션을 익혀보세요.
 
 <!-- Laravel needs almost no additional configuration out of the box. You are free to get started developing! However, you may wish to review the `config/app.php` file and its documentation. It contains several options such as `timezone` and `locale` that you may wish to change according to your application. -->
-Laravel은 기본적으로 추가적인 설정 없이 바로 개발을 시작할 수 있게 설계되었습니다. 지금 바로 코딩을 시작해도 문제 없습니다! 하지만 필요하다면 `config/app.php` 파일과 관련 문서를 확인해보세요. 이 파일에는 `timezone`, `locale` 등 상황에 맞게 변경할 수 있는 다양한 옵션이 있습니다.
+Laravel은 기본 상태에서 추가 설정이 거의 필요하지 않습니다. 바로 개발을 시작해도 됩니다. 하지만 `config/app.php` 파일과 그 문서를 검토해 보는 것이 좋습니다. 이 파일에는 애플리케이션에 맞게 변경하고 싶을 수 있는 `timezone`, `locale` 같은 여러 옵션이 포함되어 있습니다.
 
 <a name="environment-based-configuration"></a>
 <!-- ### Environment Based Configuration -->
 ### Environment Based Configuration
 
 <!-- Since many of Laravel's configuration option values may vary depending on whether your application is running on your local machine or on a production web server, many important configuration values are defined using the `.env` file that exists at the root of your application. -->
-Laravel의 설정 옵션 값들은, 애플리케이션이 로컬 머신에서 실행되는지 프로덕션 서버에서 동작하는지에 따라 달라질 수 있습니다. 이를 위해 많은 주요 설정 값이 애플리케이션 루트에 위치한 `.env` 파일에 정의되어 있습니다.
+Laravel의 많은 설정 옵션 값은 애플리케이션이 로컬 머신에서 실행되는지, 프로덕션 웹 서버에서 실행되는지에 따라 달라질 수 있습니다. 그래서 중요한 설정 값 상당수는 애플리케이션 루트에 있는 `.env` 파일을 사용해 정의됩니다.
 
 <!-- Your `.env` file should not be committed to your application's source control, since each developer / server using your application could require a different environment configuration. Furthermore, this would be a security risk in the event an intruder gains access to your source control repository, since any sensitive credentials would get exposed. -->
-`.env` 파일은 각 개발자나 서버에서 서로 다른 환경 구성이 필요하기 때문에, 소스코드 저장소에는 포함하지 않아야 합니다. 게다가, 만약 소스코드 저장소에 접근 권한이 없는 사람이 접근하게 될 경우 중요한 자격 증명이 유출될 수 있으니 보안상 매우 위험합니다.
+`.env` 파일은 애플리케이션의 소스 관리에 커밋해서는 안 됩니다. 애플리케이션을 사용하는 각 개발자/서버마다 서로 다른 환경 설정이 필요할 수 있기 때문입니다. 더 나아가 침입자가 소스 관리 저장소에 접근하게 되면 민감한 인증 정보가 노출될 수 있으므로 보안 위험이 됩니다.
 
 > [!NOTE]
 > `.env` 파일과 환경 기반 설정에 대한 자세한 내용은 [configuration documentation](/docs/9.x/configuration#environment-configuration)를 참고하세요.
@@ -311,7 +311,7 @@ php artisan migrate
 ## Next Steps
 
 <!-- Now that you have created your Laravel project, you may be wondering what to learn next. First, we strongly recommend becoming familiar with how Laravel works by reading the following documentation: -->
-Laravel 프로젝트를 만들었다면, 이제 무엇을 배워야 할지 궁금하실 수 있습니다. 먼저 Laravel의 동작 방식을 잘 이해하기 위해 아래 문서를 읽어보는 것을 강력히 추천합니다:
+이제 Laravel 프로젝트를 만들었으므로 다음에 무엇을 배워야 할지 궁금할 수 있습니다. 먼저 다음 문서를 읽으며 Laravel이 어떻게 작동하는지 익히는 것을 강력히 권장합니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -335,7 +335,7 @@ Laravel 프로젝트를 만들었다면, 이제 무엇을 배워야 할지 궁�
 </div>
 
 <!-- How you want to use Laravel will also dictate the next steps on your journey. There are a variety of ways to use Laravel, and we'll explore two primary use cases for the framework below. -->
-Laravel을 사용하는 방식에 따라 앞으로의 학습 단계도 달라집니다. Laravel은 여러가지 방식으로 사용할 수 있는데, 아래에서는 대표적인 두 가지 주요 사용 사례를 살펴보겠습니다.
+Laravel을 어떻게 사용하려는지에 따라 앞으로의 학습 방향도 달라집니다. Laravel을 사용하는 방법은 다양하며, 아래에서는 이 프레임워크의 두 가지 주요 사용 사례를 살펴보겠습니다.
 
 > [!NOTE]
 > Laravel이 처음이라면, [Laravel Bootcamp](https://bootcamp.laravel.com)에서 직접 애플리케이션을 만들며 프레임워크를 체험해보세요.
@@ -361,10 +361,10 @@ Laravel을 풀스택 프레임워크로 쓸 경우, [Vite](/docs/9.x/vite)를 �
 ### Laravel The API Backend
 
 <!-- Laravel may also serve as an API backend to a JavaScript single-page application or mobile application. For example, you might use Laravel as an API backend for your [Next.js](https://nextjs.org) application. In this context, you may use Laravel to provide [authentication](/docs/9.x/sanctum) and data storage / retrieval for your application, while also taking advantage of Laravel's powerful services such as queues, emails, notifications, and more. -->
-Laravel은 자바스크립트 싱글 페이지 애플리케이션(SPA)이나 모바일 애플리케이션을 위한 백엔드 API로도 사용할 수 있습니다. 예를 들어, [Next.js](https://nextjs.org) 애플리케이션의 API 백엔드로 Laravel을 사용할 수 있습니다. 이 경우, Laravel은 인증 기능([authentication](/docs/9.x/sanctum)), 데이터 저장 및 조회 등은 물론, 큐, 이메일, 알림 등 Laravel의 강력한 서비스를 모두 제공할 수 있습니다.
+Laravel은 JavaScript 단일 페이지 애플리케이션이나 모바일 애플리케이션을 위한 API 백엔드로도 동작할 수 있습니다. 예를 들어 [Next.js](https://nextjs.org) 애플리케이션의 API 백엔드로 Laravel을 사용할 수 있습니다. 이 문맥에서 Laravel은 애플리케이션에 [authentication](/docs/9.x/sanctum)과 데이터 저장 및 조회 기능을 제공하는 동시에, 큐, 이메일, 알림 등 Laravel의 강력한 서비스를 활용할 수 있게 합니다.
 
 <!-- If this is how you plan to use Laravel, you may want to check out our documentation on [routing](/docs/9.x/routing), [Laravel Sanctum](/docs/9.x/sanctum), and the [Eloquent ORM](/docs/9.x/eloquent). -->
-이런 방식의 사용이 목표라면 [routing](/docs/9.x/routing), [Laravel Sanctum](/docs/9.x/sanctum), [Eloquent ORM](/docs/9.x/eloquent) 관련 문서를 참고해보세요.
+Laravel을 이런 방식으로 사용할 계획이라면 [routing](/docs/9.x/routing), [Laravel Sanctum](/docs/9.x/sanctum), [Eloquent ORM](/docs/9.x/eloquent)에 관한 문서를 확인해 보세요.
 
 > [!NOTE]
 > Laravel 백엔드와 Next.js 프론트엔드의 시작 뼈대를 빠르게 만들고 싶다면, Laravel Breeze에서 [API stack](/docs/9.x/starter-kits#breeze-and-next)과 [Next.js frontend implementation](https://github.com/laravel/breeze-next)를 지원하니, 바로 사용해보실 수 있습니다.

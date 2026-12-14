@@ -302,7 +302,7 @@ class ProcessPodcast implements ShouldQueue
 `handle` 메서드는 잡이 큐에서 처리될 때 호출됩니다. 잡의 `handle` 메서드에서 의존성에 타입 힌트를 지정할 수 있다는 점에 유의하세요. Laravel [service container](/docs/13.x/container)가 이러한 의존성을 자동으로 주입합니다.
 
 <!-- If you would like to take total control over how the container injects dependencies into the `handle` method, you may use the container's `bindMethod` method. The `bindMethod` method accepts a callback which receives the job and the container. Within the callback, you are free to invoke the `handle` method however you wish. Typically, you should call this method from the `boot` method of your `App\Providers\AppServiceProvider` [service provider](/docs/13.x/providers): -->
-컨테이너가 `handle` 메서드에 의존성을 주입하는 방식을 완전히 제어하려면 컨테이너의 `bindMethod` 메서드를 사용할 수 있습니다. `bindMethod` 메서드는 잡과 컨테이너를 전달받는 콜백을 인수로 받습니다. 콜백 내에서는 원하는 방식으로 `handle` 메서드를 자유롭게 호출할 수 있습니다. 일반적으로 이 메서드는 `App\Providers\AppServiceProvider` [service provider](/docs/13.x/providers)의 `boot` 메서드에서 호출해야 합니다:
+만약 컨테이너가 `handle` 메서드의 의존성을 주입하는 방식을 직접 제어하고 싶다면, 컨테이너의 `bindMethod` 메서드를 활용하면 됩니다. `bindMethod`는 잡과 컨테이너를 전달받는 콜백을 받습니다. 콜백 내에서 원하는 방식으로 `handle` 메서드를 호출할 수 있습니다. 이 코드는 보통 `App\Providers\AppServiceProvider`의 `boot` 메서드(예: [service provider](/docs/13.x/providers))에서 실행합니다.
 
 ```php
 use App\Jobs\ProcessPodcast;
@@ -819,7 +819,7 @@ public function middleware(): array
 중복 실행을 피하기 위해 작업을 다시 큐에 반환하더라도 작업의 총 시도 횟수는 증가합니다. 따라서 작업 클래스의 `Tries` 및 `MaxExceptions` 속성을 그에 맞게 조정하는 것이 좋습니다. 예를 들어 기본값처럼 `Tries`를 1로 두면, 중복 실행 때문에 큐에 반환된 작업은 나중에 다시 시도되지 않습니다.
 
 <!-- Any overlapping jobs of the same type will be released back to the queue. You may also specify the number of seconds that must elapse before the released job will be attempted again: -->
-같은 타입의 모든 중복 작업은 다시 큐로 반환됩니다. 또한 반환된 작업을 다시 시도하기 전에 지나야 하는 초 단위 시간을 지정할 수도 있습니다.
+동일한 유형에서 동일 키의 중첩 잡이 있으면 큐로 다시 반환됩니다. 반환된 잡이 다시 시도되기 전까지 대기할 시간을 초 단위로 명시할 수도 있습니다.
 
 ```php
 /**
@@ -1382,7 +1382,7 @@ class SyncPodcasts implements PreparesForDispatch, ShouldQueue
 ```
 
 <!-- When the `after_commit` option is `true`, you may dispatch jobs within database transactions; however, Laravel will wait until the open parent database transactions have been committed before actually dispatching the job. Of course, if no database transactions are currently open, the job will be dispatched immediately. -->
-`after_commit` 옵션이 `true`이면 데이터베이스 트랜잭션 안에서 작업을 디스패치할 수 있습니다. 다만 Laravel은 열려 있는 부모 데이터베이스 트랜잭션이 커밋될 때까지 기다린 뒤 실제로 작업을 디스패치합니다. 물론 현재 열려 있는 데이터베이스 트랜잭션이 없다면 작업은 즉시 디스패치됩니다.
+`after_commit` 옵션을 `true`로 설정하면 데이터베이스 트랜잭션 내에서 작업을 디스패치할 수 있습니다. 이 경우 Laravel은 열려 있는 부모 데이터베이스 트랜잭션이 모두 커밋될 때까지 대기한 뒤 실제로 작업을 디스패치하게 됩니다. 물론 현재 열려있는 트랜잭션이 없다면, 작업은 즉시 디스패치됩니다.
 
 <!-- If a transaction is rolled back due to an exception that occurs during the transaction, the jobs that were dispatched during that transaction will be discarded. -->
 트랜잭션 중에 발생한 예외로 인해 트랜잭션이 롤백되면, 해당 트랜잭션 중에 디스패치된 작업은 폐기됩니다.
@@ -1946,7 +1946,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 대개 큐 작업이 대략 얼마나 오래 걸릴지 알고 있습니다. 이런 이유로 Laravel은 "타임아웃" 값을 지정할 수 있도록 합니다. 기본 타임아웃 값은 60초입니다. 작업이 타임아웃 값으로 지정된 초 수보다 오래 처리되고 있으면, 해당 작업을 처리하던 워커가 오류와 함께 종료됩니다. 일반적으로 워커는 [process manager configured on your server](#supervisor-configuration)에 의해 자동으로 다시 시작됩니다.
 
 <!-- The maximum number of seconds that jobs can run may be specified using the `--timeout` switch on the Artisan command line: -->
-작업이 실행될 수 있는 최대 초 수는 Artisan 명령줄에서 `--timeout` 스위치를 사용하여 지정할 수 있습니다.
+작업이 실행될 수 있는 최대 시간을 Artisan 명령어에서 `--timeout` 옵션을 사용해 초 단위로 지정할 수 있습니다.
 
 ```shell
 php artisan queue:work --timeout=30
@@ -2720,7 +2720,7 @@ Schedule::command('queue:prune-batches')->daily();
 ```
 
 <!-- By default, all finished batches that are more than 24 hours old will be pruned. You may use the `hours` option when calling the command to determine how long to retain batch data. For example, the following command will delete all batches that finished over 48 hours ago: -->
-기본적으로 완료된 지 24시간이 지난 모든 배치는 정리됩니다. 명령어를 호출할 때 `hours` 옵션을 사용하여 배치 데이터를 얼마나 오래 보관할지 결정할 수 있습니다. 예를 들어 다음 명령어는 48시간보다 더 전에 완료된 모든 배치를 삭제합니다.
+기본적으로 완료된 지 24시간이 지난 모든 배치는 정리됩니다. 명령어를 호출할 때 `hours` 옵션을 사용하여 배치 데이터를 얼마나 오래 보관할지 지정할 수 있습니다. 예를 들어, 다음 명령어는 48시간보다 오래전에 완료된 모든 배치를 삭제합니다.
 
 ```php
 use Illuminate\Support\Facades\Schedule;
@@ -2960,7 +2960,7 @@ php artisan queue:work --max-time=3600
 #### Worker Sleep Duration
 
 <!-- When jobs are available on the queue, the worker will keep processing jobs with no delay in between jobs. However, the `sleep` option determines how many seconds the worker will "sleep" if there are no jobs available. Of course, while sleeping, the worker will not process any new jobs: -->
-큐에 처리할 작업이 있으면 워커는 작업 사이에 지연 없이 계속 작업을 처리합니다. 하지만 처리할 작업이 없을 때 워커가 몇 초 동안 "sleep"할지는 `sleep` 옵션이 결정합니다. 물론 대기 중인 동안 워커는 새 작업을 처리하지 않습니다.
+큐에 작업이 남아 있을 때, 워커는 지연 없이 계속 작업을 처리합니다. 하지만, `sleep` 옵션은 처리할 작업이 없을 때 워커가 "잠자기" 상태가 되는 시간을 초 단위로 지정합니다. 슬립하는 동안에는 새로운 작업이 있어도 워커가 즉시 처리하지 않습니다.
 
 ```shell
 php artisan queue:work --sleep=3
@@ -3308,7 +3308,7 @@ php artisan queue:work redis --tries=3 --backoff=3
 ```
 
 <!-- If you would like to configure how many seconds Laravel should wait before retrying a job that has encountered an exception on a per-job basis, you may use the `Backoff` attribute on your job class: -->
-예외가 발생한 작업을 다시 시도하기 전에 Laravel이 몇 초 동안 기다려야 하는지를 작업별로 설정하고 싶다면, 작업 클래스에서 `Backoff` 속성을 사용할 수 있습니다.
+예외가 발생한 작업을 다시 시도하기 전에 Laravel이 기다릴 시간(초)을 작업별로 설정하려면 작업 클래스에 `Backoff` 속성을 사용할 수 있습니다.
 
 ```php
 <?php
@@ -3518,7 +3518,7 @@ php artisan queue:prune-failed
 ```
 
 <!-- By default, all the failed job records that are more than 24 hours old will be pruned. If you provide the `--hours` option to the command, only the failed job records that were inserted within the last N number of hours will be retained. For example, the following command will delete all the failed job records that were inserted more than 48 hours ago: -->
-기본적으로 24시간보다 오래된 모든 실패한 작업 레코드가 정리됩니다. 명령어에 `--hours` 옵션을 제공하면, 최근 N시간 이내에 삽입된 실패한 작업 레코드만 유지됩니다. 예를 들어 다음 명령어는 48시간보다 더 전에 삽입된 모든 실패한 작업 레코드를 삭제합니다.
+기본적으로는 24시간보다 오래된 모든 실패 작업 레코드가 삭제됩니다. `--hours` 옵션을 제공하면 최근 N시간 내에 삽입된 기록은 남기고, 그 이전의 실패 기록만 삭제할 수 있습니다. 예를 들어, 아래 명령어는 기록된 지 48시간이 넘은 모든 실패 작업 레코드를 삭제합니다.
 
 ```shell
 php artisan queue:prune-failed --hours=48
@@ -3535,7 +3535,7 @@ Laravel은 실패한 작업 레코드를 관계형 데이터베이스 테이블 
 `failed_jobs` 테이블에는 `application`이라는 문자열 기본 파티션 키와 `uuid`라는 문자열 기본 정렬 키가 있어야 합니다. 키의 `application` 부분에는 애플리케이션의 `app` 설정 파일 안에 있는 `name` 설정 값으로 정의된 애플리케이션 이름이 들어갑니다. 애플리케이션 이름이 DynamoDB 테이블 키의 일부이므로, 같은 테이블을 사용하여 여러 Laravel 애플리케이션의 실패한 작업을 저장할 수 있습니다.
 
 <!-- In addition, ensure that you install the AWS SDK so that your Laravel application can communicate with Amazon DynamoDB: -->
-또한 Laravel 애플리케이션이 Amazon DynamoDB와 통신할 수 있도록 AWS SDK를 설치해야 합니다.
+또한, Laravel 애플리케이션이 Amazon DynamoDB와 통신할 수 있도록 아래 명령어로 AWS SDK를 설치해야 합니다.
 
 ```shell
 composer require aws/aws-sdk-php
@@ -3634,7 +3634,7 @@ php artisan queue:clear redis --queue=emails
 ## Monitoring Your Queues
 
 <!-- If your queue receives a sudden influx of jobs, it could become overwhelmed, leading to a long wait time for jobs to complete. If you wish, Laravel can alert you when your queue job count exceeds a specified threshold. -->
-큐에 작업이 갑자기 많이 들어오면 큐가 감당하기 어려워지고, 작업이 완료되기까지 대기 시간이 길어질 수 있습니다. 원한다면 Laravel이 큐 작업 수가 지정한 임계값을 초과했을 때 알림을 보내도록 설정할 수 있습니다.
+큐에 갑작스럽게 많은 작업이 쌓이면 처리가 느려질 수 있고, 작업 대기 시간이 길어질 수 있습니다. 필요하다면, Laravel에서 큐에 쌓인 작업 수가 지정한 임계치를 초과했을 때 알림을 받을 수 있습니다.
 
 <!-- To get started, you should schedule the `queue:monitor` command to [run every minute](/docs/13.x/scheduling). The command accepts the names of the queues you wish to monitor as well as your desired job count threshold: -->
 시작하려면 `queue:monitor` 명령어가 [run every minute](/docs/13.x/scheduling) 실행되도록 예약해야 합니다. 이 명령어는 모니터링할 큐 이름과 원하는 잡 수 임계값을 인수로 받습니다:

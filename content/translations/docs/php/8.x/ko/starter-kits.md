@@ -13,10 +13,10 @@
 ## Introduction
 
 <!-- To give you a head start building your new Laravel application, we are happy to offer authentication and application starter kits. These kits automatically scaffold your application with the routes, controllers, and views you need to register and authenticate your application's users. -->
-새로운 Laravel 애플리케이션을 개발할 때 더 빠르게 시작할 수 있도록, 인증 및 애플리케이션 스타터 키트를 제공합니다. 이 키트는 회원 등록과 인증에 필요한 라우트, 컨트롤러, 뷰를 자동으로 생성해주어, 빠르게 기본 골격을 갖춘 애플리케이션을 만들 수 있습니다.
+새로운 Laravel 애플리케이션을 빠르게 시작할 수 있도록, Laravel에서는 인증과 애플리케이션 스타터 키트를 제공합니다. 이 스타터 키트는 애플리케이션에서 사용자 등록 및 인증에 필요한 라우트, 컨트롤러, 뷰 등을 자동으로 만들어줍니다.
 
 <!-- While you are welcome to use these starter kits, they are not required. You are free to build your own application from the ground up by simply installing a fresh copy of Laravel. Either way, we know you will build something great! -->
-이러한 스타터 키트를 반드시 사용해야 하는 것은 아닙니다. 원한다면 Laravel을 새롭게 설치하여 처음부터 직접 애플리케이션을 구성할 수도 있습니다. 어떤 방식을 택하든 멋진 결과를 만들어낼 수 있을 것입니다!
+물론 이 스타터 키트들은 사용이 필수는 아닙니다. 깔끔하게 Laravel을 설치해서 처음부터 직접 애플리케이션을 만들어도 좋습니다. 어떤 방법을 선택하든, 멋진 결과를 만들어내실 거라 믿습니다!
 
 <a name="laravel-breeze"></a>
 <!-- ## Laravel Breeze -->
@@ -91,7 +91,7 @@ php artisan migrate
 ### Breeze & Next.js / API
 
 <!-- Laravel Breeze can also scaffold an authentication API that is ready to authenticate modern JavaScript applications such as those powered by [Next](https://nextjs.org), [Nuxt](https://nuxt.com), and others. To get started, specify the `api` stack as your desired stack when executing the `breeze:install` Artisan command: -->
-Laravel Breeze는 최신 자바스크립트 애플리케이션(예: [Next](https://nextjs.org), [Nuxt](https://nuxt.com) 등)에서 사용하기에 적합한 인증 API도 자동으로 구성할 수 있습니다. 시작하려면 `breeze:install` 아티즌 명령어 실행 시 `api` 스택을 지정해주면 됩니다.
+Laravel Breeze는 [Next](https://nextjs.org), [Nuxt](https://nuxt.com) 등 최신 자바스크립트 프레임워크를 위한 인증 API도 쉽게 만들 수 있도록 지원합니다. 시작하려면, 원하는 스택으로 `api`를 지정해서 `breeze:install` 아티즌 명령어를 실행하세요.
 
 ```nothing
 php artisan breeze:install api
@@ -107,17 +107,17 @@ php artisan migrate
 #### Next.js Reference Implementation
 
 <!-- Finally, you are ready to pair this backend with the frontend of your choice. A Next reference implementation of the Breeze frontend is [available on GitHub](https://github.com/laravel/breeze-next). This frontend is maintained by Laravel and contains the same user interface as the traditional Blade and Inertia stacks provided by Breeze. -->
-이제 백엔드를 다양한 프론트엔드와 연동할 준비가 끝났습니다. Breeze 프론트엔드의 Next.js 참고 구현체는 [available on GitHub](https://github.com/laravel/breeze-next)에서 확인할 수 있습니다. 이 프론트엔드는 Laravel에서 공식적으로 관리하며, Breeze의 기존 Blade 및 이너시아 스택과 동일한 사용자 인터페이스를 제공합니다.
+모든 설정이 끝나면, 원하는 프론트엔드와 이 백엔드를 연결할 수 있습니다. Breeze 프론트엔드의 Next 참고 구현체는 [available on GitHub](https://github.com/laravel/breeze-next)에서 확인할 수 있습니다. 이 프론트엔드는 Laravel에서 공식적으로 관리하며, Breeze의 Blade, Inertia 스택과 동일한 사용자 인터페이스를 제공합니다.
 
 <a name="laravel-jetstream"></a>
 <!-- ## Laravel Jetstream -->
 ## Laravel Jetstream
 
 <!-- While Laravel Breeze provides a simple and minimal starting point for building a Laravel application, Jetstream augments that functionality with more robust features and additional frontend technology stacks. **For those brand new to Laravel, we recommend learning the ropes with Laravel Breeze before graduating to Laravel Jetstream.** -->
-Laravel Breeze가 단순하고 미니멀한 시작점을 제공하는 반면, Jetstream은 보다 강력한 기능과 추가 프론트엔드 기술 스택을 함께 제공합니다. **Laravel을 처음 접하는 분이라면, 먼저 Laravel Breeze로 기본 구조와 개념을 익히고, 그 다음에 Laravel Jetstream을 활용하는 것을 추천합니다.**
+Laravel Breeze가 간단하고 미니멀한 시작점이라면, Jetstream은 보다 강력하고 다양한 기능, 그리고 추가적인 프론트엔드 기술 스택을 통해 Breeze의 역할을 확장합니다. **Laravel이 처음이신 분들은 Laravel Breeze를 먼저 경험한 뒤, Jetstream을 도입해 보시길 권장합니다.**
 
 <!-- Jetstream provides a beautifully designed application scaffolding for Laravel and includes login, registration, email verification, two-factor authentication, session management, API support via Laravel Sanctum, and optional team management. Jetstream is designed using [Tailwind CSS](https://tailwindcss.com) and offers your choice of [Livewire](https://laravel-livewire.com) or [Inertia.js](https://inertiajs.com) driven frontend scaffolding. -->
 Jetstream은 미려하게 디자인된 애플리케이션 스캐폴딩을 제공하며, 로그인, 회원가입, 이메일 인증, 2단계 인증, 세션 관리, Laravel Sanctum을 통한 API 지원, 팀 관리(선택 사항) 등의 기능을 지원합니다. [Tailwind CSS](https://tailwindcss.com)로 디자인되어 있으며, [Livewire](https://laravel-livewire.com) 또는 [Inertia.js](https://inertiajs.com) 중 원하는 프론트엔드 스캐폴딩 방식을 선택할 수 있습니다.
 
 <!-- Complete documentation for installing Laravel Jetstream can be found within the [official Jetstream documentation](https://jetstream.laravel.com/introduction.html). -->
-Laravel Jetstream의 설치 방법에 대한 전체 공식 문서는 [official Jetstream documentation](https://jetstream.laravel.com/introduction.html)에서 확인하실 수 있습니다.
+Laravel Jetstream 설치에 관한 모든 공식 문서는 [official Jetstream documentation](https://jetstream.laravel.com/introduction.html)에서 확인하실 수 있습니다.

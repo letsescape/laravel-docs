@@ -68,7 +68,7 @@ Laravel의 로깅은 "채널(channels)" 기반으로 동작합니다. 각 채널
 </div>
 
 > [!NOTE]
-> `monolog` 및 `custom` 드라이버에 대해 더 알고 싶으면 [advanced channel customization](#monolog-channel-customization) 문서를 확인하세요.
+> `monolog` 및 `custom` 드라이버에 대해 자세히 알아보려면 [advanced channel customization](#monolog-channel-customization) 문서를 참조하세요.
 
 <a name="configuring-the-channel-name"></a>
 <!-- #### Configuring the Channel Name -->
@@ -212,7 +212,7 @@ PHP, Laravel 및 다른 라이브러리는 일부 기능이 더 이상 권장되
 위 예시에서 `syslog`와 `slack` 채널 설정에 동봉된 `level` 옵션을 눈여겨보세요. 이 옵션은 해당 채널이 로그를 기록하기 위한 최소 "레벨"을 정의합니다. Laravel의 로깅은 Monolog을 기반으로 하며, Monolog은 [RFC 5424 specification](https://tools.ietf.org/html/rfc5424)에 정의된 다음 8가지 로그 레벨을 지원합니다. 높은 심각도 순서대로: **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, **debug** 입니다.
 
 <!-- So, imagine we log a message using the `debug` method: -->
-예를 들어, 다음과 같이 `debug` 레벨로 메시지를 로그했다고 가정합시다:
+예를 들어, `debug` 메서드를 이용해 로그를 남기는 경우를 생각해봅시다.
 
 ```php
 Log::debug('An informational message.');
@@ -230,7 +230,7 @@ Log::emergency('The system is down!');
 ## Writing Log Messages
 
 <!-- You may write information to the logs using the `Log` [facade](/docs/12.x/facades). As previously mentioned, the logger provides the eight logging levels defined in the [RFC 5424 specification](https://tools.ietf.org/html/rfc5424): **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info** and **debug**: -->
-`Log` [facade](/docs/12.x/facades)를 통해 로그에 내용을 기록할 수 있습니다. 앞에서 설명했듯, [RFC 5424 specification](https://tools.ietf.org/html/rfc5424) 기준 8가지 로그 레벨에 맞는 메서드가 제공됩니다: **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, **debug**
+`Log` [facade](/docs/12.x/facades)를 사용해 로그에 정보를 기록할 수 있습니다. 앞서 설명했듯이 logger는 [RFC 5424 specification](https://tools.ietf.org/html/rfc5424)에 정의된 다음 8가지 로깅 레벨을 제공합니다: **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, **debug**:
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -278,7 +278,7 @@ class UserController extends Controller
 ### Contextual Information
 
 <!-- An array of contextual data may be passed to the log methods. This contextual data will be formatted and displayed with the log message: -->
-로그 메서드에는 로그 메시지와 함께 표시할 추가적인 컨텍스트 데이터를 배열로 전달할 수 있습니다.
+로그 메서드에 컨텍스트 데이터 배열을 전달할 수 있습니다. 이 데이터는 형식이 지정되어 로그 메시지와 함께 표시됩니다.
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -325,7 +325,7 @@ class AssignRequestId
 ```
 
 <!-- If you would like to share contextual information across _all_ logging channels, you may invoke the `Log::shareContext()` method. This method will provide the contextual information to all created channels and any channels that are created subsequently: -->
-만약 모든 로그 채널에 걸쳐 공통 컨텍스트를 공유하고자 한다면, `Log::shareContext()` 메서드를 사용할 수 있습니다. 이 메서드는 현재 생성된 모든 채널과 이후 생성될 모든 채널에 컨텍스트 정보를 제공합니다.
+_모든_ 로깅 채널에서 동일한 컨텍스트 정보를 공유하고 싶다면, `Log::shareContext()` 메서드를 사용할 수 있습니다. 이 메서드는 이미 생성된 채널은 물론, 이후 새로 생성되는 모든 채널에도 컨텍스트 정보를 전달합니다.
 
 ```php
 <?php
@@ -366,7 +366,7 @@ class AssignRequestId
 ### Writing to Specific Channels
 
 <!-- Sometimes you may wish to log a message to a channel other than your application's default channel. You may use the `channel` method on the `Log` facade to retrieve and log to any channel defined in your configuration file: -->
-애플리케이션의 기본 로그 채널이 아닌 특정 채널에 메시지를 기록하고 싶을 때도 있습니다. 이 경우 `Log` 파사드의 `channel` 메서드를 사용해 구성 파일에 정의된 원하는 채널을 선택할 수 있습니다:
+애플리케이션의 기본 로그 채널이 아닌 특정 채널에 메시지를 기록하고 싶을 때도 있습니다. 이 경우 `Log` 파사드의 `channel` 메서드를 사용해 구성 파일에 정의된 원하는 채널을 선택하여 로그를 기록할 수 있습니다:
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -398,7 +398,7 @@ Log::build([
 ```
 
 <!-- You may also wish to include an on-demand channel in an on-demand logging stack. This can be achieved by including your on-demand channel instance in the array passed to the `stack` method: -->
-즉석 채널을 포함하는 스택을 만들고 싶다면, `stack` 메서드에 전달하는 배열에 즉석 채널 인스턴스를 포함시키면 됩니다:
+또한, 온디맨드 채널을 온디맨드 로그 스택에 포함시킬 수도 있습니다. 즉석에서 만든 채널 인스턴스를 `stack` 메서드에 배열로 전달하세요.
 
 ```php
 use Illuminate\Support\Facades\Log;
@@ -423,7 +423,7 @@ Log::stack(['slack', $channel])->info('Something happened!');
 기존 채널에서 Monolog 구성을 완전히 제어해야 하는 경우도 있습니다. 예를 들어, Laravel 기본 `single` 채널에서 사용하는 Monolog `FormatterInterface` 구현을 직접 설정하고 싶을 때가 그렇습니다.
 
 <!-- To get started, define a `tap` array on the channel's configuration. The `tap` array should contain a list of classes that should have an opportunity to customize (or "tap" into) the Monolog instance after it is created. There is no conventional location where these classes should be placed, so you are free to create a directory within your application to contain these classes: -->
-먼저 채널 설정에 `tap` 배열을 정의하세요. `tap` 배열에는 생성된 Monolog 인스턴스를 사용자 지정할 클래스 목록을 넣습니다. 이러한 클래스들은 원하는 위치에 만들어도 무방합니다:
+이를 위해서는, 해당 채널 설정에 `tap` 배열을 추가하면 됩니다. `tap` 배열에는 Monolog 인스턴스가 생성된 뒤 커스터마이징(또는 "탭")할 수 있는 클래스들의 목록을 지정합니다. 이 클래스들을 구성할 디렉터리 위치에 대한 특별한 규칙은 없으니, 원하는 위치에 자유롭게 작성해도 됩니다.
 
 ```php
 'single' => [
@@ -436,7 +436,7 @@ Log::stack(['slack', $channel])->info('Something happened!');
 ```
 
 <!-- Once you have configured the `tap` option on your channel, you're ready to define the class that will customize your Monolog instance. This class only needs a single method: `__invoke`, which receives an `Illuminate\Log\Logger` instance. The `Illuminate\Log\Logger` instance proxies all method calls to the underlying Monolog instance: -->
-이제 `tap` 옵션에서 지정한 클래스를 작성할 차례입니다. 클래스는 단 하나의 메서드 `__invoke`만 필요하며, 이 메서드는 `Illuminate\Log\Logger` 인스턴스를 받습니다. `Illuminate\Log\Logger` 인스턴스는 실제 내부 Monolog 인스턴스에 모든 메서드 호출을 프록시합니다:
+`tap` 옵션 설정이 끝났으면 이제 Monolog 인스턴스를 커스터마이징할 클래스를 작성합니다. 클래스는 단 하나의 메서드 `__invoke`만 필요하며, 이 메서드는 `Illuminate\Log\Logger` 인스턴스를 받습니다. `Illuminate\Log\Logger` 인스턴스는 실제 내부 Monolog 인스턴스에 모든 메서드 호출을 프록시합니다:
 
 ```php
 <?php
@@ -463,7 +463,7 @@ class CustomizeFormatter
 ```
 
 > [!NOTE]
-> "tap"에 지정한 모든 클래스는 [service container](/docs/12.x/container)가 자동으로 인스턴스 생성 및 의존성 주입을 처리합니다.
+> 모든 "tap" 클래스는 [service container](/docs/12.x/container)에서 해결되므로, 클래스에 필요한 생성자 의존성이 자동으로 주입됩니다.
 
 <a name="creating-monolog-handler-channels"></a>
 <!-- ### Creating Monolog Handler Channels -->
@@ -505,7 +505,7 @@ Monolog에는 다양한 [available handlers](https://github.com/Seldaek/monolog/
 ```
 
 <!-- If you are using a Monolog handler that is capable of providing its own formatter, you may set the value of the `formatter` configuration option to `default`: -->
-만약 자체 포매터를 제공하는 핸들러라면, `formatter` 옵션에 `default` 값을 줄 수 있습니다:
+Monolog 핸들러가 자체적으로 포매터를 제공할 수 있고, 이를 활용하고 싶다면 `formatter` 옵션 값을 `default`로 지정하면 됩니다.
 
 ```php
 'newrelic' => [
@@ -550,7 +550,7 @@ Monolog은 로그 메시지가 기록되기 전 처리하는 프로세서도 지
 ### Creating Custom Channels via Factories
 
 <!-- If you would like to define an entirely custom channel in which you have full control over Monolog's instantiation and configuration, you may specify a `custom` driver type in your `config/logging.php` configuration file. Your configuration should include a `via` option that contains the name of the factory class which will be invoked to create the Monolog instance: -->
-Monolog 인스턴스 생성과 구성을 완전 직접 제어하는 맞춤 채널을 만들고 싶다면, `config/logging.php`에 `custom` 드라이버 유형을 지정할 수 있습니다. 그리고 `via` 옵션에 Monolog 인스턴스를 생성할 팩토리 클래스명을 적어야 합니다:
+Monolog 인스턴스 생성과 구성을 완전히 제어하는 맞춤 채널을 만들고 싶다면, `config/logging.php`에 `custom` 드라이버 유형을 지정할 수 있습니다. 그리고 `via` 옵션에 Monolog 인스턴스를 생성할 팩토리 클래스명을 적어야 합니다:
 
 ```php
 'channels' => [
@@ -588,7 +588,7 @@ class CreateCustomLogger
 ## Tailing Log Messages Using Pail
 
 <!-- Often you may need to tail your application's logs in real time. For example, when debugging an issue or when monitoring your application's logs for specific types of errors. -->
-문제가 있을 때 디버깅하거나 특정 종류의 오류를 실시간 모니터링할 때 애플리케이션 로그를 실시간으로 확인(테일)해야 할 때가 많습니다.
+실시간으로 애플리케이션 로그를 확인해야 할 때가 종종 있습니다. 예를 들어, 오류를 디버깅할 때나 특정 에러 유형을 실시간으로 모니터링할 때가 해당됩니다.
 
 <!-- Laravel Pail is a package that allows you to easily dive into your Laravel application's log files directly from the command line. Unlike the standard `tail` command, Pail is designed to work with any log driver, including Sentry or Flare. In addition, Pail provides a set of useful filters to help you quickly find what you're looking for. -->
 Laravel Pail은 Laravel 애플리케이션의 로그 파일을 명령줄에서 간편하게 조회할 수 있는 패키지입니다. 일반적인 `tail` 명령과 달리 Pail은 Sentry나 Flare 같은 다양한 로그 드라이버와도 작동하며, 유용한 필터링 기능을 제공합니다.

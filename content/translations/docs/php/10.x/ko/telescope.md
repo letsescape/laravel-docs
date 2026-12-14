@@ -48,7 +48,7 @@
 ## Installation
 
 <!-- You may use the Composer package manager to install Telescope into your Laravel project: -->
-Telescope를 Laravel 프로젝트에 설치하려면 Composer 패키지 매니저를 사용합니다.
+Composer 패키지 관리자를 사용하여 Laravel 프로젝트에 Telescope를 설치할 수 있습니다:
 
 ```shell
 composer require laravel/telescope
@@ -64,7 +64,7 @@ php artisan migrate
 ```
 
 <!-- Finally, you may access the Telescope dashboard via the `/telescope` route. -->
-마지막으로, `/telescope` 경로를 통해 Telescope 대시보드에 접근할 수 있습니다.
+설치가 완료되면 `/telescope` 경로를 통해 Telescope 대시보드에 접근할 수 있습니다.
 
 <a name="migration-customization"></a>
 <!-- #### Migration Customization -->
@@ -79,7 +79,7 @@ Telescope의 기본 마이그레이션을 사용하지 않으려면, 애플리�
 ### Local Only Installation
 
 <!-- If you plan to only use Telescope to assist your local development, you may install Telescope using the `--dev` flag: -->
-Telescope를 오직 로컬 개발 지원 용도로만 사용할 예정이라면, `--dev` 플래그를 이용해 설치할 수 있습니다.
+Telescope를 로컬 개발 환경에서만 사용하려는 경우, `--dev` 플래그를 사용하여 설치할 수 있습니다:
 
 ```shell
 composer require laravel/telescope --dev
@@ -106,7 +106,7 @@ public function register(): void
 ```
 
 <!-- Finally, you should also prevent the Telescope package from being [auto-discovered](/docs/10.x/packages#package-discovery) by adding the following to your `composer.json` file: -->
-또한, 아래와 같이 `composer.json` 파일에 설정을 추가해 Telescope 패키지가 [auto-discovered](/docs/10.x/packages#package-discovery)되는 것을 방지해야 합니다.
+마지막으로 `composer.json` 파일에 다음 내용을 추가해 Telescope 패키지가 [auto-discovered](/docs/10.x/packages#package-discovery)되지 않도록 해야 합니다:
 
 ```json
 "extra": {
@@ -123,10 +123,10 @@ public function register(): void
 ### Configuration
 
 <!-- After publishing Telescope's assets, its primary configuration file will be located at `config/telescope.php`. This configuration file allows you to configure your [watcher options](#available-watchers). Each configuration option includes a description of its purpose, so be sure to thoroughly explore this file. -->
-Telescope의 에셋을 퍼블리시하면, 주요 설정 파일이 `config/telescope.php`에 생성됩니다. 이 설정 파일에서는 [watcher options](#available-watchers) 등 여러 가지 옵션을 설정할 수 있습니다. 각 설정 항목마다 목적에 대한 설명이 있으니, 파일을 꼼꼼히 살펴보는 것이 좋습니다.
+Telescope의 에셋을 퍼블리시하면, 주요 설정 파일이 `config/telescope.php` 경로에 생성됩니다. 이 파일에서 [watcher options](#available-watchers) 등을 세부적으로 설정할 수 있습니다. 각 옵션에는 상세 설명이 주석으로 달려 있으니, 꼼꼼히 확인하는 것이 좋습니다.
 
 <!-- If desired, you may disable Telescope's data collection entirely using the `enabled` configuration option: -->
-원한다면 다음과 같이 `enabled` 옵션을 통해 Telescope의 데이터 수집 전체를 비활성화할 수도 있습니다.
+필요하다면, 가장 상단의 `enabled` 옵션을 사용하여 Telescope의 데이터 수집 기능을 완전히 비활성화할 수 있습니다:
 
 ```
 'enabled' => env('TELESCOPE_ENABLED', true),
@@ -137,7 +137,7 @@ Telescope의 에셋을 퍼블리시하면, 주요 설정 파일이 `config/teles
 ### Data Pruning
 
 <!-- Without pruning, the `telescope_entries` table can accumulate records very quickly. To mitigate this, you should [schedule](/docs/10.x/scheduling) the `telescope:prune` Artisan command to run daily: -->
-데이터를 정리(pruning)하지 않으면, `telescope_entries` 테이블에 레코드가 금방 쌓일 수 있습니다. 이를 방지하려면 [schedule](/docs/10.x/scheduling) 기능을 사용해 `telescope:prune` 아티즌 명령어를 매일 실행하도록 해야 합니다.
+정리 작업을 수행하지 않으면 `telescope_entries` 테이블에 레코드가 매우 빠르게 쌓일 수 있습니다. 이를 완화하려면 매일 `telescope:prune` Artisan 명령어가 실행되도록 [schedule](/docs/10.x/scheduling)해야 합니다:
 
 ```
 $schedule->command('telescope:prune')->daily();
@@ -155,7 +155,7 @@ $schedule->command('telescope:prune --hours=48')->daily();
 ### Dashboard Authorization
 
 <!-- The Telescope dashboard may be accessed via the `/telescope` route. By default, you will only be able to access this dashboard in the `local` environment. Within your `app/Providers/TelescopeServiceProvider.php` file, there is an [authorization gate](/docs/10.x/authorization#gates) definition. This authorization gate controls access to Telescope in **non-local** environments. You are free to modify this gate as needed to restrict access to your Telescope installation: -->
-Telescope 대시보드는 `/telescope` 경로를 통해 접근할 수 있습니다. 기본적으로는 `local` 환경에서만 접근이 허용됩니다. 그리고 `app/Providers/TelescopeServiceProvider.php` 파일에는 [authorization gate](/docs/10.x/authorization#gates) 정의가 있습니다. 이 게이트는 **로컬 환경이 아닌 경우** Telescope 접근을 통제합니다. Telescope 인스톨에 대한 접근 권한을 제한하고 싶다면, 아래와 같이 게이트를 자유롭게 수정할 수 있습니다.
+Telescope 대시보드는 `/telescope` 라우트를 통해 액세스할 수 있습니다. 기본적으로 `local` 환경에서만 이 대시보드에 액세스할 수 있습니다. `app/Providers/TelescopeServiceProvider.php` 파일에는 [authorization gate](/docs/10.x/authorization#gates) 정의가 있습니다. 이 authorization gate는 **로컬이 아닌** 환경에서 Telescope에 대한 액세스를 제어합니다. 필요에 따라 이 gate를 수정하여 Telescope 설치에 대한 액세스를 제한할 수 있습니다:
 
 ```
 use App\Models\User;
@@ -176,17 +176,17 @@ protected function gate(): void
 ```
 
 > [!WARNING]
-> 프로덕션 환경에서는 반드시 `APP_ENV` 환경 변수를 `production`으로 설정해야 합니다. 그렇지 않으면 Telescope가 외부에 공개될 수 있습니다.
+> 실제 운영 환경에서는 반드시 `APP_ENV` 환경 변수 값을 `production`으로 변경해야 합니다. 그렇지 않으면, Telescope 대시보드가 외부에 공개될 수 있습니다.
 
 <a name="upgrading-telescope"></a>
 <!-- ## Upgrading Telescope -->
 ## Upgrading Telescope
 
 <!-- When upgrading to a new major version of Telescope, it's important that you carefully review [the upgrade guide](https://github.com/laravel/telescope/blob/master/UPGRADE.md). -->
-Telescope의 새로운 메이저 버전으로 업그레이드할 때는, 반드시 [the upgrade guide](https://github.com/laravel/telescope/blob/master/UPGRADE.md)를 꼼꼼히 확인해야 합니다.
+Telescope의 새로운 주요 버전으로 업그레이드할 때는 반드시 [the upgrade guide](https://github.com/laravel/telescope/blob/master/UPGRADE.md)를 꼼꼼히 확인해야 합니다.
 
 <!-- In addition, when upgrading to any new Telescope version, you should re-publish Telescope's assets: -->
-또한, Telescope를 어떤 새 버전으로 업그레이드하는 경우든, Telescope의 에셋을 다시 퍼블리시하는 것이 좋습니다.
+또한, 새로운 Telescope 버전으로 업그레이드할 때마다 다음과 같이 Telescope의 에셋을 다시 퍼블리시해야 합니다:
 
 ```shell
 php artisan telescope:publish
@@ -246,7 +246,7 @@ public function register(): void
 ### Batches
 
 <!-- While the `filter` closure filters data for individual entries, you may use the `filterBatch` method to register a closure that filters all data for a given request or console command. If the closure returns `true`, all of the entries are recorded by Telescope: -->
-`filter` 클로저가 데이터의 각 엔트리를 필터링하는 역할을 한다면, `filterBatch` 메서드는 하나의 요청 또는 콘솔 명령에 대한 전체 데이터를 필터링할 때 사용합니다. 이 클로저가 `true`를 반환하면, 해당 요청과 관련된 모든 엔트리가 Telescope에 기록됩니다.
+`filter` 클로저가 개별 엔트리에 대한 데이터 필터링이라면, `filterBatch` 메서드는 하나의 요청 혹은 콘솔 명령 전체의 데이터를 필터링하기 위한 클로저를 등록할 수 있습니다. 이 클로저가 `true`를 반환하면 해당 엔트리 전체가 Telescope에 기록됩니다:
 
 ```
 use Illuminate\Support\Collection;
@@ -307,7 +307,7 @@ public function register(): void
 ## Available Watchers
 
 <!-- Telescope "watchers" gather application data when a request or console command is executed. You may customize the list of watchers that you would like to enable within your `config/telescope.php` configuration file: -->
-Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 애플리케이션의 다양한 데이터를 수집합니다. `config/telescope.php` 설정 파일에서 어떤 워처를 활성화할지 커스터마이징할 수 있습니다.
+Telescope의 "워처"는 요청 또는 콘솔 명령이 실행될 때 애플리케이션의 다양한 정보를 수집합니다. 활성화할 워처 목록은 `config/telescope.php` 설정 파일에서 자유롭게 지정할 수 있습니다:
 
 ```
 'watchers' => [
@@ -318,7 +318,7 @@ Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 �
 ```
 
 <!-- Some watchers also allow you to provide additional customization options: -->
-일부 워처는 추가적인 설정 옵션도 제공됩니다.
+일부 워처는 추가적인 옵션 설정도 가능합니다:
 
 ```
 'watchers' => [
@@ -335,7 +335,7 @@ Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 �
 ### Batch Watcher
 
 <!-- The batch watcher records information about queued [batches](/docs/10.x/queues#job-batching), including the job and connection information. -->
-배치 워처는 큐 [batches](/docs/10.x/queues#job-batching)에 대한 정보(잡, 연결 정보 등)를 기록합니다.
+배치 워처는 큐에 등록된 [batches](/docs/10.x/queues#job-batching)에 대한 정보와 잡 및 연결 정보를 기록합니다.
 
 <a name="cache-watcher"></a>
 <!-- ### Cache Watcher -->
@@ -349,7 +349,7 @@ Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 �
 ### Command Watcher
 
 <!-- The command watcher records the arguments, options, exit code, and output whenever an Artisan command is executed. If you would like to exclude certain commands from being recorded by the watcher, you may specify the command in the `ignore` option within your `config/telescope.php` file: -->
-명령어 워처는 Artisan 명령어가 실행될 때 인수, 옵션, 종료 코드, 출력값 등을 기록합니다. 특정 명령어의 기록을 제외하려면, `config/telescope.php` 파일의 `ignore` 옵션에 명령어명을 입력하면 됩니다.
+명령어 워처는 Artisan 명령어가 실행될 때마다 인수, 옵션, 종료 코드, 출력 결과를 기록합니다. 특정 명령어를 기록에서 제외하려면 `config/telescope.php` 파일의 `ignore` 옵션에 명령어를 추가할 수 있습니다:
 
 ```
 'watchers' => [
@@ -366,28 +366,28 @@ Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 �
 ### Dump Watcher
 
 <!-- The dump watcher records and displays your variable dumps in Telescope. When using Laravel, variables may be dumped using the global `dump` function. The dump watcher tab must be open in a browser for the dump to be recorded, otherwise, the dumps will be ignored by the watcher. -->
-덤프 워처는 Telescope에서 변수 덤프 결과를 기록하여 보여줍니다. Laravel에서는 전역 `dump` 함수로 변수를 덤프할 수 있습니다. 단, 덤프 워처 탭이 브라우저에서 열려 있어야만 덤프가 기록되며, 그렇지 않으면 기록에서 제외됩니다.
+덤프 워처는 변수 덤프(dump)를 기록하고 Telescope 내에서 표시합니다. Laravel의 글로벌 `dump` 함수를 사용할 때 덤프 내용이 추적됩니다. 이 워처는 브라우저에서 덤프 탭이 열려 있어야 덤프가 기록되며, 탭이 닫혀 있을 경우 해당 덤프는 워처에 의해 무시됩니다.
 
 <a name="event-watcher"></a>
 <!-- ### Event Watcher -->
 ### Event Watcher
 
 <!-- The event watcher records the payload, listeners, and broadcast data for any [events](/docs/10.x/events) dispatched by your application. The Laravel framework's internal events are ignored by the Event watcher. -->
-이벤트 워처는 애플리케이션에서 디스패치된 모든 [events](/docs/10.x/events)의 페이로드, 리스너, 브로드캐스트 데이터를 기록합니다. Laravel 프레임워크의 내부 이벤트는 Event 워처가 기록하지 않습니다.
+이벤트 워처는 애플리케이션이 디스패치한 모든 [events](/docs/10.x/events)의 페이로드, 리스너 및 브로드캐스트 데이터를 기록합니다. Laravel 프레임워크의 내부 이벤트는 Event watcher에서 무시됩니다.
 
 <a name="exception-watcher"></a>
 <!-- ### Exception Watcher -->
 ### Exception Watcher
 
 <!-- The exception watcher records the data and stack trace for any reportable exceptions that are thrown by your application. -->
-예외 워처는 애플리케이션에서 발생하여 보고 가능한(reportable) 예외의 데이터와 스택 트레이스를 기록합니다.
+예외 워처는 애플리케이션에서 throw된 보고 가능한(reportable) 예외의 데이터와 스택 트레이스를 기록합니다.
 
 <a name="gate-watcher"></a>
 <!-- ### Gate Watcher -->
 ### Gate Watcher
 
 <!-- The gate watcher records the data and result of [gate and policy](/docs/10.x/authorization) checks by your application. If you would like to exclude certain abilities from being recorded by the watcher, you may specify those in the `ignore_abilities` option in your `config/telescope.php` file: -->
-게이트 워처는 애플리케이션에서 실행된 [gate and policy](/docs/10.x/authorization) 체크의 데이터와 결과를 저장합니다. 특정 인가 능력(ability)의 기록을 제외하려면, `config/telescope.php` 파일의 `ignore_abilities` 옵션에 해당 인가 능력명을 적어주면 됩니다.
+게이트 워처는 애플리케이션에서 수행하는 [gate and policy](/docs/10.x/authorization) 검사의 데이터와 결과를 기록합니다. 워처가 특정 ability를 기록하지 않도록 하려면 `config/telescope.php` 파일의 `ignore_abilities` 옵션에 해당 ability를 지정하면 됩니다:
 
 ```
 'watchers' => [
@@ -404,24 +404,24 @@ Telescope의 "워처(watcher)"는 요청이나 콘솔 명령이 실행될 때 �
 ### HTTP Client Watcher
 
 <!-- The HTTP client watcher records outgoing [HTTP client requests](/docs/10.x/http-client) made by your application. -->
-HTTP 클라이언트 워처는 애플리케이션에서 발생하는 [HTTP client requests](/docs/10.x/http-client)을 기록합니다.
+HTTP 클라이언트 워처는 애플리케이션에서 수행한 발신 [HTTP client requests](/docs/10.x/http-client)을 기록합니다.
 
 <a name="job-watcher"></a>
 <!-- ### Job Watcher -->
 ### Job Watcher
 
 <!-- The job watcher records the data and status of any [jobs](/docs/10.x/queues) dispatched by your application. -->
-잡 워처는 애플리케이션에서 디스패치되는 모든 [jobs](/docs/10.x/queues)의 데이터와 상태를 기록합니다.
+잡 워처는 애플리케이션이 디스패치한 모든 [jobs](/docs/10.x/queues)의 데이터와 상태를 기록합니다.
 
 <a name="log-watcher"></a>
 <!-- ### Log Watcher -->
 ### Log Watcher
 
 <!-- The log watcher records the [log data](/docs/10.x/logging) for any logs written by your application. -->
-로그 워처는 애플리케이션에서 기록한 [log data](/docs/10.x/logging)를 저장합니다.
+로그 워처는 애플리케이션이 기록하는 모든 로그의 [log data](/docs/10.x/logging)를 기록합니다.
 
 <!-- By default, Telescope will only record logs at the `error` level and above. However, you can modify the `level` option in your application's `config/telescope.php` configuration file to modify this behavior: -->
-기본적으로 Telescope는 `error` 레벨 이상의 로그만 기록합니다. 기록할 로그 레벨을 변경하려면, `config/telescope.php`의 `level` 옵션을 수정하면 됩니다.
+기본적으로 Telescope는 `error` 레벨 이상의 로그만 기록합니다. 이 동작을 변경하려면, `config/telescope.php`에서 `level` 옵션 값을 수정할 수 있습니다:
 
 ```
 'watchers' => [
@@ -439,14 +439,14 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생하는 [HTTP clien
 ### Mail Watcher
 
 <!-- The mail watcher allows you to view an in-browser preview of [emails](/docs/10.x/mail) sent by your application along with their associated data. You may also download the email as an `.eml` file. -->
-메일 워처는 애플리케이션에서 전송한 [emails](/docs/10.x/mail)에 대한 브라우저 미리보기와 관련 데이터를 표시해줍니다. 이메일을 `.eml` 파일로 다운로드할 수도 있습니다.
+mail watcher를 사용하면 애플리케이션에서 전송한 [emails](/docs/10.x/mail)과 관련 데이터를 브라우저에서 미리 볼 수 있습니다. 이메일을 `.eml` 파일로 다운로드할 수도 있습니다.
 
 <a name="model-watcher"></a>
 <!-- ### Model Watcher -->
 ### Model Watcher
 
 <!-- The model watcher records model changes whenever an Eloquent [model event](/docs/10.x/eloquent#events) is dispatched. You may specify which model events should be recorded via the watcher's `events` option: -->
-모델 워처는 Eloquent [model event](/docs/10.x/eloquent#events)가 발생할 때마다 모델 변경 사항을 기록합니다. 기록할 모델 이벤트는 워처의 `events` 옵션에서 지정할 수 있습니다.
+모델 워처는 Eloquent [model event](/docs/10.x/eloquent#events)가 디스패치될 때마다 모델 변경 사항을 기록합니다. 워처의 `events` 옵션을 사용해 기록할 모델 이벤트를 지정할 수 있습니다.
 
 ```
 'watchers' => [
@@ -459,7 +459,7 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생하는 [HTTP clien
 ```
 
 <!-- If you would like to record the number of models hydrated during a given request, enable the `hydrations` option: -->
-특정 요청 중에 하이드레이트(조회)된 모델의 개수를 기록하고 싶다면, `hydrations` 옵션을 활성화할 수 있습니다.
+특정 요청 중에 하이드레이트(hydrate)된 모델 수까지 기록하려면 `hydrations` 옵션을 활성화하세요:
 
 ```
 'watchers' => [
@@ -477,7 +477,7 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생하는 [HTTP clien
 ### Notification Watcher
 
 <!-- The notification watcher records all [notifications](/docs/10.x/notifications) sent by your application. If the notification triggers an email and you have the mail watcher enabled, the email will also be available for preview on the mail watcher screen. -->
-알림 워처는 애플리케이션에서 전송되는 모든 [notifications](/docs/10.x/notifications)을 기록합니다. 만약 알림이 이메일을 트리거하고 메일 워처를 활성화했다면, 해당 이메일도 메일 워처 화면에서 미리보기로 확인할 수 있습니다.
+알림 워처는 애플리케이션에서 전송한 모든 [notifications](/docs/10.x/notifications)을 기록합니다. 알림이 이메일을 트리거하고 메일 워처를 활성화한 경우, 메일 워처 화면에서 해당 이메일을 미리 볼 수도 있습니다.
 
 <a name="query-watcher"></a>
 <!-- ### Query Watcher -->
@@ -501,14 +501,14 @@ HTTP 클라이언트 워처는 애플리케이션에서 발생하는 [HTTP clien
 ### Redis Watcher
 
 <!-- The Redis watcher records all [Redis](/docs/10.x/redis) commands executed by your application. If you are using Redis for caching, cache commands will also be recorded by the Redis watcher. -->
-Redis 워처는 애플리케이션에서 실행된 모든 [Redis](/docs/10.x/redis) 명령을 기록합니다. Redis를 캐시로 사용하는 경우, 캐시 명령도 함께 기록됩니다.
+Redis watcher는 애플리케이션이 실행한 모든 [Redis](/docs/10.x/redis) 명령어를 기록합니다. Redis를 캐시에 사용한다면 캐시 명령어도 Redis watcher에 기록됩니다.
 
 <a name="request-watcher"></a>
 <!-- ### Request Watcher -->
 ### Request Watcher
 
 <!-- The request watcher records the request, headers, session, and response data associated with any requests handled by the application. You may limit your recorded response data via the `size_limit` (in kilobytes) option: -->
-리퀘스트 워처는 애플리케이션이 처리한 각 요청의 요청 정보, 헤더, 세션, 응답 데이터를 기록합니다. 기록할 응답 데이터의 크기는 `size_limit`(킬로바이트 단위) 옵션으로 제한할 수 있습니다.
+요청 워처는 애플리케이션에서 처리한 각 요청의 요청 본문, 헤더, 세션, 그리고 응답 데이터를 기록합니다. 기록하는 응답 데이터의 크기를 제어하려면, `size_limit`(킬로바이트 단위) 옵션을 사용할 수 있습니다:
 
 ```
 'watchers' => [
@@ -525,7 +525,7 @@ Redis 워처는 애플리케이션에서 실행된 모든 [Redis](/docs/10.x/red
 ### Schedule Watcher
 
 <!-- The schedule watcher records the command and output of any [scheduled tasks](/docs/10.x/scheduling) run by your application. -->
-스케쥴 워처는 애플리케이션에서 실행된 [scheduled tasks](/docs/10.x/scheduling)의 명령어와 출력 값을 기록합니다.
+스케줄 워처는 애플리케이션이 실행하는 모든 [scheduled tasks](/docs/10.x/scheduling)의 명령어와 출력을 기록합니다.
 
 <a name="view-watcher"></a>
 <!-- ### View Watcher -->
@@ -539,7 +539,7 @@ Redis 워처는 애플리케이션에서 실행된 모든 [Redis](/docs/10.x/red
 ## Displaying User Avatars
 
 <!-- The Telescope dashboard displays the user avatar for the user that was authenticated when a given entry was saved. By default, Telescope will retrieve avatars using the Gravatar web service. However, you may customize the avatar URL by registering a callback in your `App\Providers\TelescopeServiceProvider` class. The callback will receive the user's ID and email address and should return the user's avatar image URL: -->
-Telescope 대시보드에서는 각 엔트리가 저장될 당시 인증된 사용자의 아바타 이미지를 표시합니다. 기본적으로 Telescope는 Gravatar 웹 서비스를 통해 아바타를 가져옵니다. 하지만, 아바타 URL을 커스터마이징하려면 `App\Providers\TelescopeServiceProvider` 클래스에 콜백을 등록하면 됩니다. 콜백은 사용자 ID와 이메일을 받아서, 해당 사용자의 아바타 이미지 URL을 반환해야 합니다.
+Telescope 대시보드는 저장된 각 엔트리별로, 해당 시점에 인증된 사용자의 아바타 이미지를 보여줍니다. 기본적으로 Telescope는 Gravatar 웹 서비스를 통해 아바타를 가져옵니다. 그러나 아바타 URL을 사용자 지정하려면, `App\Providers\TelescopeServiceProvider` 클래스에서 콜백을 등록할 수 있습니다. 이 콜백은 사용자 ID와 이메일을 받아, 해당 사용자의 아바타 이미지 URL을 반환해야 합니다:
 
 ```
 use App\Models\User;

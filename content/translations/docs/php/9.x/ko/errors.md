@@ -18,17 +18,17 @@
 ## Introduction
 
 <!-- When you start a new Laravel project, error and exception handling is already configured for you. The `App\Exceptions\Handler` class is where all exceptions thrown by your application are logged and then rendered to the user. We'll dive deeper into this class throughout this documentation. -->
-새로운 Laravel 프로젝트를 시작하면, 오류 및 예외 처리가 이미 기본으로 설정되어 있습니다. 모든 예외는 `App\Exceptions\Handler` 클래스에서 처리되며, 이 클래스에서 예외가 로그로 남겨지고 사용자에게 응답 형태로 렌더링됩니다. 이 문서에서는 이 클래스의 구체적인 내용을 살펴보겠습니다.
+새로운 Laravel 프로젝트를 시작하면 에러 및 예외 처리가 이미 기본적으로 설정되어 있습니다. 애플리케이션에서 발생하는 모든 예외는 `App\Exceptions\Handler` 클래스에서 기록(로그)되며, 이후 사용자에게 렌더링됩니다. 이 문서에서는 해당 클래스의 주요 동작에 대해 자세히 다룹니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
 <!-- The `debug` option in your `config/app.php` configuration file determines how much information about an error is actually displayed to the user. By default, this option is set to respect the value of the `APP_DEBUG` environment variable, which is stored in your `.env` file. -->
-`config/app.php` 설정 파일의 `debug` 옵션은 사용자에게 오류 관련 정보가 어느 정도까지 표시되는지를 제어합니다. 이 옵션은 기본적으로 `.env` 파일에 저장된 `APP_DEBUG` 환경 변수의 값을 따릅니다.
+`config/app.php` 설정 파일의 `debug` 옵션은 오류에 대한 정보가 실제로 사용자에게 얼마나 표시될지를 결정합니다. 기본적으로 이 옵션은 `.env` 파일에 저장된 `APP_DEBUG` 환경 변수의 값을 따르도록 설정되어 있습니다.
 
 <!-- During local development, you should set the `APP_DEBUG` environment variable to `true`. **In your production environment, this value should always be `false`. If the value is set to `true` in production, you risk exposing sensitive configuration values to your application's end users.** -->
-로컬 개발 환경에서는 `APP_DEBUG`를 `true`로 설정해야 합니다. **하지만, 운영 환경(프로덕션)에서는 반드시 이 값을 `false`로 설정해야 합니다. 운영 환경에서 `true`로 설정하면, 애플리케이션의 민감한 설정 값이 사용자에게 노출될 위험이 있습니다.**
+로컬 개발 환경에서는 `APP_DEBUG` 환경 변수를 `true`로 설정해야 합니다. **반면, 운영(프로덕션) 환경에서는 반드시 이 값을 `false`로 설정해야 합니다. 만약 운영 환경에서 `true`로 설정하면, 애플리케이션의 중요 설정 정보가 사용자에게 노출될 위험이 있습니다.**
 
 <a name="the-exception-handler"></a>
 <!-- ## The Exception Handler -->
@@ -42,7 +42,7 @@
 모든 예외는 `App\Exceptions\Handler` 클래스에서 처리됩니다. 이 클래스에는 `register` 메서드가 있는데, 이곳에서 커스텀 예외 보고 및 렌더링 콜백을 등록할 수 있습니다. 이 두 가지 개념에 대해 아래에서 자세히 다룹니다. 예외 보고는 예외를 로그로 남기거나 [Flare](https://flareapp.io), [Bugsnag](https://bugsnag.com), [Sentry](https://github.com/getsentry/sentry-laravel) 같은 외부 서비스로 전송하는 데 사용됩니다. 기본적으로 예외는 [logging](/docs/9.x/logging) 설정에 따라 기록됩니다. 물론, 원하는 방식으로 예외를 기록할 수도 있습니다.
 
 <!-- For example, if you need to report different types of exceptions in different ways, you may use the `reportable` method to register a closure that should be executed when an exception of a given type needs to be reported. Laravel will deduce what type of exception the closure reports by examining the type-hint of the closure: -->
-예를 들어, 특정 예외 타입을 다르게 보고하고 싶다면, `reportable` 메서드를 사용해 해당 예외 타입에 대해 실행할 클로저를 등록할 수 있습니다. Laravel은 클로저의 타입 힌트를 분석해 어떤 예외 타입을 처리할지 자동으로 결정합니다.
+예를 들어, 다양한 유형의 예외마다 각기 다른 방법으로 처리해야 한다면, `reportable` 메서드를 사용하여 특정 예외 타입에 대해 실행할 클로저를 등록할 수 있습니다. Laravel은 해당 클로저의 타입힌트를 분석하여 어떤 예외 타입을 보고하는지 자동으로 판단합니다.
 
 ```
 use App\Exceptions\InvalidOrderException;
@@ -132,7 +132,7 @@ class InvalidOrderException extends Exception
 #### The `report` Helper
 
 <!-- Sometimes you may need to report an exception but continue handling the current request. The `report` helper function allows you to quickly report an exception via the exception handler without rendering an error page to the user: -->
-때로는 예외를 보고만 하고, 현재 요청 처리를 계속 진행하고 싶을 때가 있습니다. `report` 헬퍼 함수는 에러 페이지를 사용자에게 보여주지 않고 예외를 예외 핸들러를 통해 빠르게 보고할 수 있도록 해줍니다.
+때로는 예외를 보고는 하되, 현재 요청 처리를 계속 이어가고 싶을 때가 있습니다. 이럴 때 `report` 헬퍼 함수를 사용하면 에러 페이지를 사용자에게 보여주지 않고도 에러 핸들러를 통해 빠르게 예외를 기록할 수 있습니다:
 
 ```
 public function isValid($value)
@@ -152,7 +152,7 @@ public function isValid($value)
 ### Exception Log Levels
 
 <!-- When messages are written to your application's [logs](/docs/9.x/logging), the messages are written at a specified [log level](/docs/9.x/logging#log-levels), which indicates the severity or importance of the message being logged. -->
-애플리케이션의 [logs](/docs/9.x/logging)에 메시지를 기록할 때, 각 메시지는 [log level](/docs/9.x/logging#log-levels)에 따라 작성됩니다. 로그 레벨은 해당 메시지의 심각도나 중요도를 나타냅니다.
+애플리케이션의 [logs](/docs/9.x/logging)에 메시지를 기록할 때, 해당 메시지는 특정 [log level](/docs/9.x/logging#log-levels)로 분류되어 저장됩니다. 로그 레벨은 해당 메시지의 중요도나 심각도를 나타냅니다.
 
 <!-- As noted above, even when you register a custom exception reporting callback using the `reportable` method, Laravel will still log the exception using the default logging configuration for the application; however, since the log level can sometimes influence the channels on which a message is logged, you may wish to configure the log level that certain exceptions are logged at. -->
 앞서 설명한 것처럼, `reportable`을 사용해 맞춤 예외 보고 콜백을 등록하더라도, Laravel은 예외를 기본 로그 설정에 따라 기록합니다. 다만, 로그 레벨에 따라 메시지가 기록되는 채널이 달라질 수 있으므로, 특정 예외에 대해 로그 레벨을 별도로 정하고 싶을 수 있습니다.
@@ -346,7 +346,7 @@ Laravel을 사용하면 다양한 HTTP 상태 코드별로 사용자 지정 오�
 ```
 
 <!-- You may publish Laravel's default error page templates using the `vendor:publish` Artisan command. Once the templates have been published, you may customize them to your liking: -->
-Laravel의 기본 오류 페이지 템플릿은 `vendor:publish` 아티즌 명령어로 퍼블리시할 수 있습니다. 템플릿을 퍼블리시한 이후에는 자유롭게 커스터마이즈할 수 있습니다.
+`vendor:publish` Artisan 명령어를 사용하여 Laravel의 기본 오류 페이지 템플릿을 게시할 수 있습니다. 템플릿을 게시한 뒤에는 원하는 대로 사용자 정의할 수 있습니다.
 
 ```shell
 php artisan vendor:publish --tag=laravel-errors

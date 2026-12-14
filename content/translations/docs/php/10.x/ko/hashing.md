@@ -16,7 +16,7 @@
 Laravel의 `Hash` [facade](/docs/10.x/facades)는 사용자의 비밀번호를 안전하게 저장할 수 있도록 Bcrypt와 Argon2 해싱 기능을 제공합니다. [Laravel application starter kits](/docs/10.x/starter-kits) 중 하나를 사용하고 있다면, 기본적으로 Bcrypt가 회원가입과 인증 과정에 사용됩니다.
 
 <!-- Bcrypt is a great choice for hashing passwords because its "work factor" is adjustable, which means that the time it takes to generate a hash can be increased as hardware power increases. When hashing passwords, slow is good. The longer an algorithm takes to hash a password, the longer it takes malicious users to generate "rainbow tables" of all possible string hash values that may be used in brute force attacks against applications. -->
-Bcrypt는 비밀번호를 해싱하는 데 있어서 매우 적합한 선택입니다. 그 이유는 "워크 팩터(work factor)"를 조절할 수 있기 때문입니다. 워크 팩터를 조절하면 하드웨어 성능이 향상됨에 따라 해시 생성에 걸리는 시간을 늘릴 수 있습니다. 비밀번호를 해싱할 때는 속도가 느릴수록 오히려 좋습니다. 해시 생성에 시간이 많이 걸릴수록, 악의적인 사용자가 가능한 모든 문자열 해시 값을 미리 생성해 두는 "레인보우 테이블"을 만드는 데 시간이 더 많이 걸리기 때문에, 무차별 대입 공격에 강해집니다.
+Bcrypt는 "작업 계수(work factor)"를 조정할 수 있기 때문에 비밀번호 해싱에 매우 적합합니다. 작업 계수를 조정하면 하드웨어 성능이 향상됨에 따라 해시 생성에 걸리는 시간을 늘릴 수 있습니다. 비밀번호 해싱에서는 느린 것이 오히려 좋습니다. 알고리즘이 비밀번호 해싱에 오래 걸릴수록 악의적인 사용자가 모든 가능한 문자열 해시 값을 포함하는 "레인보우 테이블(rainbow table)"을 생성하는 데 걸리는 시간도 길어지기 때문이며, 이는 무차별 대입 공격 방어에 유리합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -34,7 +34,7 @@ Bcrypt는 비밀번호를 해싱하는 데 있어서 매우 적합한 선택입�
 ### Hashing Passwords
 
 <!-- You may hash a password by calling the `make` method on the `Hash` facade: -->
-`Hash` 파사드의 `make` 메서드를 사용해 비밀번호를 해싱할 수 있습니다.
+`Hash` 파사드의 `make` 메서드를 호출하여 비밀번호를 해싱할 수 있습니다:
 
 ```
 <?php
@@ -68,7 +68,7 @@ class PasswordController extends Controller
 #### Adjusting The Bcrypt Work Factor
 
 <!-- If you are using the Bcrypt algorithm, the `make` method allows you to manage the work factor of the algorithm using the `rounds` option; however, the default work factor managed by Laravel is acceptable for most applications: -->
-Bcrypt 알고리즘을 사용할 경우, `make` 메서드의 `rounds` 옵션을 통해 워크 팩터를 직접 조정할 수 있습니다. 다만, Laravel에서 기본으로 제공하는 워크 팩터 값도 대부분의 애플리케이션에서 충분합니다.
+Bcrypt 알고리즘을 사용하는 경우, `make` 메서드에서 `rounds` 옵션을 통해 작업 계수를 조정할 수 있습니다. 하지만 Laravel에서 기본으로 관리하는 작업 계수는 대부분의 애플리케이션에 적합합니다:
 
 ```
 $hashed = Hash::make('password', [
@@ -81,7 +81,7 @@ $hashed = Hash::make('password', [
 #### Adjusting The Argon2 Work Factor
 
 <!-- If you are using the Argon2 algorithm, the `make` method allows you to manage the work factor of the algorithm using the `memory`, `time`, and `threads` options; however, the default values managed by Laravel are acceptable for most applications: -->
-Argon2 알고리즘을 사용할 경우, `make` 메서드에서 `memory`, `time`, `threads` 등의 옵션으로 워크 팩터를 조정할 수 있습니다. 이 역시 Laravel에서 관리하는 기본값이 대부분의 상황에서 적절합니다.
+Argon2 알고리즘을 사용하는 경우, `make` 메서드에서 `memory`, `time`, `threads` 옵션으로 작업 계수를 조정할 수 있습니다. 그러나 Laravel에서 기본으로 관리하는 값도 대부분의 상황에 적합합니다:
 
 ```
 $hashed = Hash::make('password', [
@@ -99,7 +99,7 @@ $hashed = Hash::make('password', [
 ### Verifying That a Password Matches a Hash
 
 <!-- The `check` method provided by the `Hash` facade allows you to verify that a given plain-text string corresponds to a given hash: -->
-`Hash` 파사드의 `check` 메서드를 사용하면, 주어진 평문 문자열이 특정 해시 값과 일치하는지 확인할 수 있습니다.
+`Hash` 파사드의 `check` 메서드를 사용하면, 특정 평문 문자열이 주어진 해시와 일치하는지 검증할 수 있습니다:
 
 ```
 if (Hash::check('plain-text', $hashedPassword)) {
@@ -112,7 +112,7 @@ if (Hash::check('plain-text', $hashedPassword)) {
 ### Determining if a Password Needs to be Rehashed
 
 <!-- The `needsRehash` method provided by the `Hash` facade allows you to determine if the work factor used by the hasher has changed since the password was hashed. Some applications choose to perform this check during the application's authentication process: -->
-`Hash` 파사드의 `needsRehash` 메서드를 사용하면, 기존 해시가 현재의 워크 팩터와 다른지(즉, 재해싱이 필요한지) 확인할 수 있습니다. 일부 애플리케이션에서는 인증 과정에서 이 검사를 수행하기도 합니다.
+`Hash` 파사드의 `needsRehash` 메서드를 통해, 비밀번호가 해싱되었을 때 사용된 작업 계수가 변경되었는지 확인할 수 있습니다. 일부 애플리케이션에서는 인증 과정 중에 이 검사를 수행하기도 합니다:
 
 ```
 if (Hash::needsRehash($hashed)) {

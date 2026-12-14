@@ -156,7 +156,7 @@ Route::get('/home', function () {
 ```
 
 > [!NOTE]
-> HTTP 요청 인스턴스를 통해 세션을 사용하는 것과 전역 session 헬퍼를 사용하는 것 사이에는 거의 실질적인 차이가 없습니다. 두 방법 모두 테스트 시 `assertSessionHas` 메서드를 사용하여 테스트할 수 있습니다([testable](/docs/master/testing)).
+> HTTP 요청 인스턴스를 통해 세션을 사용하는 것과 전역 `session` 헬퍼를 사용하는 것 사이에는 거의 실질적인 차이가 없습니다. 모든 테스트 케이스에서 사용할 수 있는 `assertSessionHas` 메서드로 두 방법 모두 테스트할 수 있습니다([testable](/docs/master/testing)).
 
 <a name="retrieving-all-session-data"></a>
 <!-- #### Retrieving All Session Data -->
@@ -272,7 +272,7 @@ $request->session()->decrement('count', $decrementBy = 2);
 ### Flash Data
 
 <!-- Sometimes you may wish to store items in the session for the next request. You may do so using the `flash` method. Data stored in the session using this method will be available immediately and during the subsequent HTTP request. After the subsequent HTTP request, the flashed data will be deleted. Flash data is primarily useful for short-lived status messages: -->
-가끔 특정 데이터를 다음 요청까지 세션에 임시로 저장하고 싶을 때가 있습니다. 이럴 때 `flash` 메서드를 사용합니다. 이 메서드로 세션에 저장된 데이터는 즉시 사용할 수 있으며, 다음 HTTP 요청에도 접근할 수 있습니다. 이후의 요청이 끝나면 플래시 데이터는 삭제됩니다. 플래시 데이터는 주로 단기간의 상태 메시지 등에 유용합니다:
+가끔 특정 데이터를 다음 요청까지 세션에 임시로 저장하고 싶을 때가 있습니다. 이럴 때 `flash` 메서드를 사용합니다. 이 메서드로 세션에 저장된 데이터는 즉시 사용할 수 있으며, 다음 HTTP 요청에서도 사용할 수 있습니다. 다음 HTTP 요청이 끝나면 플래시 데이터는 삭제됩니다. 플래시 데이터는 주로 짧은 시간 동안 표시할 상태 메시지에 유용합니다:
 
 ```php
 $request->session()->flash('status', 'Task was successful!');
@@ -316,7 +316,7 @@ $request->session()->flush();
 ### Regenerating the Session ID
 
 <!-- Regenerating the session ID is often done in order to prevent malicious users from exploiting a [session fixation](https://owasp.org/www-community/attacks/Session_fixation) attack on your application. -->
-세션 ID 재생성은 주로 악의적인 사용자의 [session fixation](https://owasp.org/www-community/attacks/Session_fixation) 공격으로부터 애플리케이션을 보호하는 데 사용됩니다.
+세션 ID를 재생성하는 이유는 주로 악의적인 사용자가 [session fixation](https://owasp.org/www-community/attacks/Session_fixation)을 악용하는 것을 방지하기 위함입니다.
 
 <!-- Laravel automatically regenerates the session ID during authentication if you are using one of the Laravel [application starter kits](/docs/master/starter-kits) or [Laravel Fortify](/docs/master/fortify); however, if you need to manually regenerate the session ID, you may use the `regenerate` method: -->
 Laravel은 [application starter kits](/docs/master/starter-kits)나 [Laravel Fortify](/docs/master/fortify)를 사용할 경우 인증 시 자동으로 세션 ID를 재생성합니다. 다만, 수동으로 세션 ID를 재생성해야 한다면 `regenerate` 메서드를 사용할 수 있습니다:
@@ -361,10 +361,10 @@ Laravel 캐시 메서드에 대한 자세한 정보는 [cache documentation](/do
 ## Session Blocking
 
 > [!WARNING]
-> 세션 블로킹을 사용하려면, 애플리케이션이 [atomic locks](/docs/master/cache#atomic-locks)을 지원하는 캐시 드라이버를 사용해야 합니다. 현재 지원되는 드라이버는 `memcached`, `dynamodb`, `redis`, `mongodb`(공식 `mongodb/laravel-mongodb` 패키지 포함), `database`, `file`, array 드라이버입니다. 또한 `cookie` 세션 드라이버는 사용할 수 없습니다.
+> 세션 블로킹을 사용하려면, 애플리케이션이 [atomic locks](/docs/master/cache#atomic-locks)을 지원하는 캐시 드라이버를 사용해야 합니다. 현재 지원되는 드라이버는 `memcached`, `dynamodb`, `redis`, `mongodb`(공식 `mongodb/laravel-mongodb` 패키지 포함), `database`, `file`, `array` 드라이버입니다. 또한 `cookie` 세션 드라이버는 사용할 수 없습니다.
 
 <!-- By default, Laravel allows requests using the same session to execute concurrently. So, for example, if you use a JavaScript HTTP library to make two HTTP requests to your application, they will both execute at the same time. For many applications, this is not a problem; however, session data loss can occur in a small subset of applications that make concurrent requests to two different application endpoints which both write data to the session. -->
-Laravel은 기본적으로 동일한 세션을 사용하는 여러 요청이 동시에 실행될 수 있도록 허용합니다. 예를 들어 JavaScript HTTP 라이브러리를 사용하여 동시에 두 번의 HTTP 요청을 보내면, 두 요청이 동시에 처리됩니다. 대부분의 애플리케이션에서는 큰 문제가 없으나, 서로 다른 엔드포인트에 동시에 요청하고 양쪽 모두 세션에 데이터를 쓰는 일부 케이스에서는 세션 데이터가 유실될 수 있습니다.
+Laravel은 기본적으로 동일한 세션을 사용하는 여러 요청이 동시에 실행될 수 있도록 허용합니다. 예를 들어 JavaScript HTTP 라이브러리를 사용하여 동시에 두 번의 HTTP 요청을 보내면, 두 요청이 동시에 처리됩니다. 대부분의 애플리케이션에서는 큰 문제가 없으나, 서로 다른 두 엔드포인트가 모두 세션에 데이터를 쓰고 여기에 동시 요청을 보내는 일부 애플리케이션에서는 세션 데이터가 유실될 수 있습니다.
 
 <!-- To mitigate this, Laravel provides functionality that allows you to limit concurrent requests for a given session. To get started, you may simply chain the `block` method onto your route definition. In this example, an incoming request to the `/profile` endpoint would acquire a session lock. While this lock is being held, any incoming requests to the `/profile` or `/order` endpoints which share the same session ID will wait for the first request to finish executing before continuing their execution: -->
 이 문제를 예방하기 위해, Laravel은 특정 세션에 대한 동시 요청을 제한하는 기능을 제공합니다. 사용하려면 라우트 정의에 `block` 메서드를 체이닝하면 됩니다. 아래 예시에서 `/profile` 엔드포인트로 들어오는 요청은 세션 락을 획득합니다. 락이 유지되는 동안 동일 세션 ID를 공유하는 또 다른 `/profile` 또는 `/order` 요청은 첫 번째 요청이 끝날 때까지 대기합니다:
@@ -403,7 +403,7 @@ Route::post('/profile', function () {
 ### Implementing the Driver
 
 <!-- If none of the existing session drivers fit your application's needs, Laravel makes it possible to write your own session handler. Your custom session driver should implement PHP's built-in `SessionHandlerInterface`. This interface contains just a few simple methods. A stubbed MongoDB implementation looks like the following: -->
-기존 세션 드라이버가 애플리케이션의 요구 사항에 맞지 않는 경우, 직접 세션 핸들러를 구현할 수 있습니다. 사용자 정의 세션 드라이버는 PHP의 내장 `SessionHandlerInterface`를 구현해야 합니다. 이 인터페이스는 몇 가지 간단한 메서드만을 포함합니다. 다음은 MongoDB를 예시로 삼은 기본적인 구조입니다:
+기존의 세션 드라이버가 애플리케이션에 맞지 않을 경우, Laravel에서 직접 세션 핸들러를 구현할 수 있습니다. 커스텀 세션 드라이버는 PHP의 내장 `SessionHandlerInterface` 를 구현해야 합니다. 이 인터페이스에는 몇 가지 기본 메서드만 필요합니다. 아래는 MongoDB를 예시로 한 구현의 골격입니다.
 
 ```php
 <?php
@@ -453,7 +453,7 @@ Laravel은 확장 코드를 저장할 기본 디렉터리를 제공하지 않으
 ### Registering the Driver
 
 <!-- Once your driver has been implemented, you are ready to register it with Laravel. To add additional drivers to Laravel's session backend, you may use the `extend` method provided by the `Session` [facade](/docs/master/facades). You should call the `extend` method from the `boot` method of a [service provider](/docs/master/providers). You may do this from the existing `App\Providers\AppServiceProvider` or create an entirely new provider: -->
-드라이버 구현이 완료되었다면 Laravel에 이를 등록해야 합니다. 추가적인 세션 드라이버는 `Session` [facade](/docs/master/facades)가 제공하는 `extend` 메서드로 등록할 수 있습니다. [service provider](/docs/master/providers)의 `boot` 메서드에서 `extend`를 호출해야 하며, 기존 `App\Providers\AppServiceProvider`에서 하거나 별도의 프로바이더를 새로 만들어도 됩니다:
+드라이버를 구현했다면 이제 Laravel에 등록할 차례입니다. Laravel 세션 백엔드에 추가적인 드라이버를 등록하려면, `Session` [facade](/docs/master/facades)의 `extend` 메서드를 사용할 수 있습니다. [service provider](/docs/master/providers)의 `boot` 메서드 안에서 `extend` 메서드를 호출해야 합니다. 기존의 `App\Providers\AppServiceProvider`에서 설정할 수도 있고, 별도의 프로바이더를 만들어도 됩니다.
 
 ```php
 <?php

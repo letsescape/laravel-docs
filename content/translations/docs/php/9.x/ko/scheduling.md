@@ -23,7 +23,7 @@
 ## Introduction
 
 <!-- In the past, you may have written a cron configuration entry for each task you needed to schedule on your server. However, this can quickly become a pain because your task schedule is no longer in source control and you must SSH into your server to view your existing cron entries or add additional entries. -->
-과거에는 서버에서 예약할 각 작업마다 별개로 cron 설정 항목을 작성하셨을 수 있습니다. 하지만 이 방식은 작업 스케줄이 소스 코드로 관리되지 않으며, 기존 cron 항목을 확인하거나 새로 추가하려면 서버에 SSH로 접속해야 하는 번거로움이 있습니다.
+이전에는 서버에서 스케줄링해야 하는 각 작업마다 cron 설정 항목을 작성했을 수 있습니다. 하지만 이렇게 하면 작업 스케줄이 더 이상 소스 관리에 포함되지 않고, 기존 cron 항목을 확인하거나 새 항목을 추가하려면 서버에 SSH로 접속해야 하므로 금방 번거로워질 수 있습니다.
 
 <!-- Laravel's command scheduler offers a fresh approach to managing scheduled tasks on your server. The scheduler allows you to fluently and expressively define your command schedule within your Laravel application itself. When using the scheduler, only a single cron entry is needed on your server. Your task schedule is defined in the `app/Console/Kernel.php` file's `schedule` method. To help you get started, a simple example is defined within the method. -->
 Laravel의 명령 스케줄러는 서버에서 예약된 작업을 효율적으로 관리할 수 있는 새로운 방식을 제공합니다. 스케줄러를 이용하면 Laravel 애플리케이션 내부에서 명확하고 유연하게 명령 스케줄을 정의할 수 있습니다. 이 방식을 쓸 때 서버에는 단 한 개의 cron 항목만 있으면 됩니다. 예약 작업의 스케줄은 `app/Console/Kernel.php` 파일의 `schedule` 메서드에서 정의합니다. 시작을 돕기 위해 이 메서드에는 간단한 예시가 미리 작성되어 있습니다.
@@ -62,14 +62,14 @@ class Kernel extends ConsoleKernel
 ```
 
 <!-- In addition to scheduling using closures, you may also schedule [invokable objects](https://secure.php.net/manual/en/language.oop5.magic.php#object.invoke). Invokable objects are simple PHP classes that contain an `__invoke` method: -->
-클로저를 사용한 예약 외에도, [invokable objects](https://secure.php.net/manual/en/language.oop5.magic.php#object.invoke)를 이용해 스케줄을 등록할 수도 있습니다. 호출 가능한 객체는 `__invoke` 메서드를 가진 간단한 PHP 클래스입니다.
+클로저를 사용한 방식 외에도, [invokable objects](https://secure.php.net/manual/en/language.oop5.magic.php#object.invoke)를 예약할 수도 있습니다. 호출 가능한 객체란 `__invoke` 메서드를 가진 간단한 PHP 클래스를 말합니다.
 
 ```
 $schedule->call(new DeleteRecentUsers)->daily();
 ```
 
 <!-- If you would like to view an overview of your scheduled tasks and the next time they are scheduled to run, you may use the `schedule:list` Artisan command: -->
-정의된 예약 작업과 그다음 실행 예정 시점을 한눈에 확인하고 싶다면, `schedule:list` Artisan 명령어를 사용할 수 있습니다.
+스케줄된 작업의 개요와 다음 실행 예정 시간을 확인하려면 `schedule:list` Artisan 명령어를 사용할 수 있습니다.
 
 ```bash
 php artisan schedule:list
@@ -80,7 +80,7 @@ php artisan schedule:list
 ### Scheduling Artisan Commands
 
 <!-- In addition to scheduling closures, you may also schedule [Artisan commands](/docs/9.x/artisan) and system commands. For example, you may use the `command` method to schedule an Artisan command using either the command's name or class. -->
-클로저 외에도 [Artisan commands](/docs/9.x/artisan) 및 시스템 명령어 역시 예약할 수 있습니다. 예를 들어, `command` 메서드를 사용하여 Artisan 명령어를 이름이나 클래스명으로 등록할 수 있습니다.
+클로저를 스케줄링하는 것 외에도 [Artisan commands](/docs/9.x/artisan)와 시스템 명령어를 스케줄링할 수 있습니다. 예를 들어 `command` 메서드를 사용하면 명령어 이름 또는 클래스 중 하나로 Artisan 명령어를 스케줄링할 수 있습니다.
 
 <!-- When scheduling Artisan commands using the command's class name, you may pass an array of additional command-line arguments that should be provided to the command when it is invoked: -->
 명령어의 클래스명을 사용해서 Artisan 명령어를 예약할 때는 배열로 명령 줄 인자를 전달할 수 있습니다. 이 인자는 명령어가 실행될 때 함께 전달됩니다.
@@ -98,7 +98,7 @@ $schedule->command(SendEmailsCommand::class, ['Taylor', '--force'])->daily();
 ### Scheduling Queued Jobs
 
 <!-- The `job` method may be used to schedule a [queued job](/docs/9.x/queues). This method provides a convenient way to schedule queued jobs without using the `call` method to define closures to queue the job: -->
-`job` 메서드를 이용하면 [queued job](/docs/9.x/queues)을 예약할 수 있습니다. 이 방식을 사용하면 `call` 메서드로 클로저를 정의해 큐 작업을 적재하지 않고도, 간편하게 큐 작업을 예약할 수 있습니다.
+`job` 메서드는 [queued job](/docs/9.x/queues)을 스케줄링하는 데 사용할 수 있습니다. 이 메서드는 작업을 큐에 넣기 위해 `call` 메서드로 클로저를 정의하지 않고도 큐 작업을 스케줄링할 수 있는 편리한 방법을 제공합니다.
 
 ```
 use App\Jobs\Heartbeat;
@@ -121,7 +121,7 @@ $schedule->job(new Heartbeat, 'heartbeats', 'sqs')->everyFiveMinutes();
 ### Scheduling Shell Commands
 
 <!-- The `exec` method may be used to issue a command to the operating system: -->
-`exec` 메서드를 사용하면 운영체제에 직접 명령어를 실행하도록 지시할 수 있습니다.
+`exec` 메서드는 운영체제에 명령어를 실행하도록 지시하는 데 사용할 수 있습니다.
 
 ```
 $schedule->exec('node /home/forge/script.js')->daily();
@@ -132,7 +132,7 @@ $schedule->exec('node /home/forge/script.js')->daily();
 ### Schedule Frequency Options
 
 <!-- We've already seen a few examples of how you may configure a task to run at specified intervals. However, there are many more task schedule frequencies that you may assign to a task: -->
-지정된 주기로 작업을 실행하는 방법을 이미 몇 가지 살펴봤지만, 더 다양한 예약 주기를 지정할 수도 있습니다.
+지정된 간격으로 작업을 실행하도록 설정하는 몇 가지 예제를 이미 살펴보았습니다. 하지만 작업에 지정할 수 있는 스케줄 주기는 훨씬 더 다양합니다.
 
 <!--
 Method  | Description
@@ -263,7 +263,7 @@ Method  | Description
 #### Day Constraints
 
 <!-- The `days` method may be used to limit the execution of a task to specific days of the week. For example, you may schedule a command to run hourly on Sundays and Wednesdays: -->
-`days` 메서드를 사용하면 특정 요일에만 작업이 실행되도록 제약할 수 있습니다. 예를 들어, 매시간 일요일과 수요일에만 명령어를 실행하도록 예약할 수 있습니다.
+`days` 메서드는 작업 실행을 특정 요일로 제한하는 데 사용할 수 있습니다. 예를 들어 일요일과 수요일마다 매시간 명령어가 실행되도록 스케줄링할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -272,7 +272,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- Alternatively, you may use the constants available on the `Illuminate\Console\Scheduling\Schedule` class when defining the days on which a task should run: -->
-또는 `Illuminate\Console\Scheduling\Schedule` 클래스에 정의된 상수를 사용할 수도 있습니다.
+또는 작업이 실행될 요일을 정의할 때 `Illuminate\Console\Scheduling\Schedule` 클래스에서 제공하는 상수를 사용할 수 있습니다.
 
 ```
 use Illuminate\Console\Scheduling\Schedule;
@@ -287,7 +287,7 @@ $schedule->command('emails:send')
 #### Between Time Constraints
 
 <!-- The `between` method may be used to limit the execution of a task based on the time of day: -->
-`between` 메서드를 사용하면, 지정한 시간대에만 작업이 실행되도록 제한할 수 있습니다.
+`between` 메서드는 하루 중 특정 시간대를 기준으로 작업 실행을 제한하는 데 사용할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -296,7 +296,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- Similarly, the `unlessBetween` method can be used to exclude the execution of a task for a period of time: -->
-반대로 `unlessBetween` 메서드를 사용하면 특정 시간대에는 작업이 실행되지 않도록 할 수 있습니다.
+반대로, `unlessBetween` 메서드를 활용하면 지정한 시간대에는 작업 실행을 제외할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -318,7 +318,7 @@ $schedule->command('emails:send')->daily()->when(function () {
 ```
 
 <!-- The `skip` method may be seen as the inverse of `when`. If the `skip` method returns `true`, the scheduled task will not be executed: -->
-`skip` 메서드는 `when`의 반대 역할을 합니다. `skip` 클로저가 `true`를 반환하면, 해당 작업은 실행되지 않습니다.
+`skip` 메서드는 `when` 메서드와 반대로 동작합니다. `skip`의 클로저에서 `true`가 반환되면 예약 작업은 실행되지 않습니다.
 
 ```
 $schedule->command('emails:send')->daily()->skip(function () {
@@ -327,14 +327,14 @@ $schedule->command('emails:send')->daily()->skip(function () {
 ```
 
 <!-- When using chained `when` methods, the scheduled command will only execute if all `when` conditions return `true`. -->
-여러 번의 `when` 메서드를 체이닝하면, 모든 `when` 조건이 `true`를 반환할 때만 예약 명령어가 실행됩니다.
+`when` 메서드를 체이닝하여 사용할 때는 모든 `when` 조건이 `true`를 반환해야만 스케줄된 명령어가 실행됩니다.
 
 <a name="environment-constraints"></a>
 <!-- #### Environment Constraints -->
 #### Environment Constraints
 
 <!-- The `environments` method may be used to execute tasks only on the given environments (as defined by the `APP_ENV` [environment variable](/docs/9.x/configuration#environment-configuration)): -->
-`environments` 메서드를 사용하면 지정한 환경(`APP_ENV` [environment variable](/docs/9.x/configuration#environment-configuration))에서만 작업이 실행되도록 할 수 있습니다.
+`environments` 메서드는 지정된 환경(`APP_ENV` [environment variable](/docs/9.x/configuration#environment-configuration)에 정의된 환경)에서만 작업을 실행하는 데 사용할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -347,7 +347,7 @@ $schedule->command('emails:send')
 ### Timezones
 
 <!-- Using the `timezone` method, you may specify that a scheduled task's time should be interpreted within a given timezone: -->
-`timezone` 메서드를 사용하면, 예약 작업의 시간이 특정 타임존 기준으로 해석되도록 지정할 수 있습니다.
+`timezone` 메서드를 사용하면 스케줄된 작업의 시간이 지정된 타임존을 기준으로 해석되도록 지정할 수 있습니다.
 
 ```
 $schedule->command('report:generate')
@@ -356,7 +356,7 @@ $schedule->command('report:generate')
 ```
 
 <!-- If you are repeatedly assigning the same timezone to all of your scheduled tasks, you may wish to define a `scheduleTimezone` method in your `App\Console\Kernel` class. This method should return the default timezone that should be assigned to all scheduled tasks: -->
-만약 모든 예약 작업에 동일한 타임존을 반복해서 지정한다면, `App\Console\Kernel` 클래스에 `scheduleTimezone` 메서드를 정의해 전체 예약 작업의 기본 타임존을 설정할 수 있습니다.
+만약 모든 예약 작업에 동일한 타임존을 반복해서 지정한다면, `App\Console\Kernel` 클래스에 `scheduleTimezone` 메서드를 정의해 전체 예약 작업의 기본 타임존을 반환하도록 할 수 있습니다.
 
 ```
 /**
@@ -388,7 +388,7 @@ $schedule->command('emails:send')->withoutOverlapping();
 이 예시에서는 `emails:send` [Artisan command](/docs/9.x/artisan)가 아직 실행 중이지 않을 때만 1분마다 실행됩니다. `withoutOverlapping`은 작업별로 실행 시간이 크게 다를 때, 실행 소요 시간을 예측할 수 없을 때 매우 유용합니다.
 
 <!-- If needed, you may specify how many minutes must pass before the "without overlapping" lock expires. By default, the lock will expire after 24 hours: -->
-필요하다면 "중복 방지" 잠금이 해제되기까지 대기할 최대 시간을 분 단위로 지정할 수 있습니다. 기본적으로는 24시간 후 잠금이 해제됩니다.
+필요하다면 "중복 실행 방지" 잠금이 만료되기까지 몇 분이 지나야 하는지 지정할 수 있습니다. 기본적으로 잠금은 24시간 후에 만료됩니다.
 
 ```
 $schedule->command('emails:send')->withoutOverlapping(10);
@@ -405,10 +405,10 @@ $schedule->command('emails:send')->withoutOverlapping(10);
 > 이 기능을 사용하려면, 애플리케이션의 기본 캐시 드라이버로 `database`, `memcached`, `dynamodb`, `redis` 중 하나를 사용해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
 
 <!-- If your application's scheduler is running on multiple servers, you may limit a scheduled job to only execute on a single server. For instance, assume you have a scheduled task that generates a new report every Friday night. If the task scheduler is running on three worker servers, the scheduled task will run on all three servers and generate the report three times. Not good! -->
-여러 서버에서 스케줄러가 실행될 경우, 예약된 작업을 단 하나의 서버에서만 실행하도록 제한할 수 있습니다. 예를 들어, 매주 금요일 밤에 새로운 리포트를 생성하는 작업이 있다고 가정해 봅시다. 이 작업이 세 대의 워커 서버 각각에서 실행된다면 리포트가 세 번 생성될 것입니다. 이는 바람직하지 않습니다.
+애플리케이션의 스케줄러가 여러 서버에서 실행 중이라면, 스케줄된 작업이 하나의 서버에서만 실행되도록 제한할 수 있습니다. 예를 들어 매주 금요일 밤에 새 보고서를 생성하는 스케줄된 작업이 있다고 가정해 보겠습니다. 작업 스케줄러가 세 대의 워커 서버에서 실행 중이라면, 스케줄된 작업은 세 서버 모두에서 실행되어 보고서가 세 번 생성됩니다. 좋지 않습니다!
 
 <!-- To indicate that the task should run on only one server, use the `onOneServer` method when defining the scheduled task. The first server to obtain the task will secure an atomic lock on the job to prevent other servers from running the same task at the same time: -->
-이런 문제를 막으려면, 예약 작업을 정의할 때 `onOneServer` 메서드를 사용합니다. 해당 작업에 대해 최초 잠금을 획득한 서버가 그 작업을 실행하며, 동시에 다른 서버가 동일 작업을 실행하지 못하도록 원자적 잠금이 적용됩니다.
+작업이 하나의 서버에서만 실행되어야 함을 나타내려면, 스케줄된 작업을 정의할 때 `onOneServer` 메서드를 사용하세요. 작업을 처음 획득한 서버가 해당 작업에 대한 원자적 잠금을 확보하여 다른 서버가 같은 작업을 동시에 실행하지 못하도록 합니다.
 
 ```
 $schedule->command('report:generate')
@@ -422,7 +422,7 @@ $schedule->command('report:generate')
 #### Naming Single Server Jobs
 
 <!-- Sometimes you may need to schedule the same job to be dispatched with different parameters, while still instructing Laravel to run each permutation of the job on a single server. To accomplish this, you may assign each schedule definition a unique name via the `name` method: -->
-같은 작업을 매개변수만 다르게 여러 번 예약하면서도, 각각 하나의 서버에서만 실행되도록 하고 싶을 때가 있습니다. 이때는 `name` 메서드로 각 스케줄 정의에 고유한 이름을 부여할 수 있습니다.
+때로는 같은 작업을 서로 다른 매개변수로 디스패치하도록 스케줄링하면서도, 각 작업의 변형이 하나의 서버에서만 실행되도록 Laravel에 지시해야 할 수 있습니다. 이를 위해 `name` 메서드를 통해 각 스케줄 정의에 고유한 이름을 지정할 수 있습니다.
 
 ```php
 $schedule->job(new CheckUptime('https://laravel.com'))
@@ -437,7 +437,7 @@ $schedule->job(new CheckUptime('https://vapor.laravel.com'))
 ```
 
 <!-- Similarly, scheduled closures must be assigned a name if they are intended to be run on one server: -->
-마찬가지로, 단일 서버에서 실행되도록 예약된 클로저도 반드시 이름을 지정해야 합니다.
+마찬가지로, 클로저로 작성된 예약 작업 역시 단일 서버에서만 실행하려면 반드시 이름을 지정해야 합니다.
 
 ```php
 $schedule->call(fn () => User::resetApiRequestCount())
@@ -451,7 +451,7 @@ $schedule->call(fn () => User::resetApiRequestCount())
 ### Background Tasks
 
 <!-- By default, multiple tasks scheduled at the same time will execute sequentially based on the order they are defined in your `schedule` method. If you have long-running tasks, this may cause subsequent tasks to start much later than anticipated. If you would like to run tasks in the background so that they may all run simultaneously, you may use the `runInBackground` method: -->
-여러 작업이 같은 시각에 예약되어 있으면, 기본적으로 `schedule` 메서드에 정의된 순서대로 순차적으로 실행됩니다. 만약 장시간 실행되는 작업이 있다면, 다음 작업이 예정보다 한참 뒤에 시작될 수 있습니다. 여러 작업을 동시에(병렬로) 실행하고 싶다면, `runInBackground` 메서드를 사용할 수 있습니다.
+기본적으로 같은 시간에 예약된 여러 작업은 `schedule` 메서드에 정의된 순서에 따라 순차적으로 실행됩니다. 오래 실행되는 작업이 있다면, 그 뒤의 작업들이 예상보다 훨씬 늦게 시작될 수 있습니다. 작업을 백그라운드에서 실행하여 모두 동시에 실행되도록 하려면 `runInBackground` 메서드를 사용할 수 있습니다.
 
 ```
 $schedule->command('analytics:report')
@@ -467,7 +467,7 @@ $schedule->command('analytics:report')
 ### Maintenance Mode
 
 <!-- Your application's scheduled tasks will not run when the application is in [maintenance mode](/docs/9.x/configuration#maintenance-mode), since we don't want your tasks to interfere with any unfinished maintenance you may be performing on your server. However, if you would like to force a task to run even in maintenance mode, you may call the `evenInMaintenanceMode` method when defining the task: -->
-애플리케이션이 [maintenance mode](/docs/9.x/configuration#maintenance-mode)에 있을 때는 예약된 작업이 실행되지 않습니다. 이는 서버에서 진행 중인 유지보수 작업이 예약 작업의 영향을 받지 않도록 하기 위함입니다. 그러나 유지보수 모드 상태에서도 특정 작업을 강제로 실행하고 싶다면, 예약 작업 정의 시 `evenInMaintenanceMode` 메서드를 추가로 호출하면 됩니다.
+애플리케이션이 [maintenance mode](/docs/9.x/configuration#maintenance-mode)에 있으면 애플리케이션의 예약 작업은 실행되지 않습니다. 서버에서 아직 완료되지 않은 유지 관리 작업을 수행하는 동안 예약 작업이 방해되지 않도록 하기 위해서입니다. 하지만 유지 관리 모드에서도 작업을 강제로 실행하고 싶다면, 작업을 정의할 때 `evenInMaintenanceMode` 메서드를 호출할 수 있습니다.
 
 ```
 $schedule->command('emails:send')->evenInMaintenanceMode();
@@ -503,7 +503,7 @@ php artisan schedule:work
 ## Task Output
 
 <!-- The Laravel scheduler provides several convenient methods for working with the output generated by scheduled tasks. First, using the `sendOutputTo` method, you may send the output to a file for later inspection: -->
-Laravel 스케줄러는 예약 작업의 출력 결과를 편리하게 다루는 여러 메서드를 제공합니다. 먼저, `sendOutputTo` 메서드를 사용해 실행 결과를 파일 등에 저장할 수 있습니다.
+Laravel 스케줄러는 예약 작업에서 생성된 출력을 다루기 위한 편리한 메서드를 여러 가지 제공합니다. 먼저 `sendOutputTo` 메서드를 사용하면 나중에 확인할 수 있도록 출력을 파일로 보낼 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -512,7 +512,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- If you would like to append the output to a given file, you may use the `appendOutputTo` method: -->
-출력을 기존 파일에 이어서 기록하고 싶다면, `appendOutputTo` 메서드를 사용할 수 있습니다.
+출력 파일에 새로운 내용을 추가(append)하려면 `appendOutputTo` 메서드를 사용합니다.
 
 ```
 $schedule->command('emails:send')
@@ -521,7 +521,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- Using the `emailOutputTo` method, you may email the output to an email address of your choice. Before emailing the output of a task, you should configure Laravel's [email services](/docs/9.x/mail): -->
-`emailOutputTo` 메서드를 사용하면, 작업 출력 결과를 지정한 이메일 주소로 보낼 수 있습니다. 이 기능을 사용하려면 먼저 Laravel의 [email services](/docs/9.x/mail)를 설정해야 합니다.
+`emailOutputTo` 메서드는 작업 출력을 원하는 이메일 주소로 전송해줍니다. 이 기능을 사용하려면 먼저 Laravel의 [email services](/docs/9.x/mail)를 올바르게 설정해야 합니다.
 
 ```
 $schedule->command('report:generate')
@@ -547,7 +547,7 @@ $schedule->command('report:generate')
 ## Task Hooks
 
 <!-- Using the `before` and `after` methods, you may specify code to be executed before and after the scheduled task is executed: -->
-`before`와 `after` 메서드를 사용하면 예약 작업 실행 전후에 코드를 실행할 수 있습니다.
+`before` 및 `after` 메서드를 사용하면 예약 작업이 실행되기 전과 실행된 후에 실행할 코드를 지정할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -575,7 +575,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- If output is available from your command, you may access it in your `after`, `onSuccess` or `onFailure` hooks by type-hinting an `Illuminate\Support\Stringable` instance as the `$output` argument of your hook's closure definition: -->
-명령어의 출력 결과를 사용할 수 있다면, `after`, `onSuccess`, `onFailure` 훅의 클로저에서 `$output` 인자로 `Illuminate\Support\Stringable` 타입을 명시해 바로 활용할 수 있습니다.
+명령어에서 출력 결과를 사용할 수 있다면, 후킹 클로저의 `$output` 인자로 `Illuminate\Support\Stringable` 인스턴스를 타입힌트로 지정해 `after`, `onSuccess`, `onFailure` 후킹 내에서 출력에 접근할 수 있습니다.
 
 ```
 use Illuminate\Support\Stringable;
@@ -595,7 +595,7 @@ $schedule->command('emails:send')
 #### Pinging URLs
 
 <!-- Using the `pingBefore` and `thenPing` methods, the scheduler can automatically ping a given URL before or after a task is executed. This method is useful for notifying an external service, such as [Envoyer](https://envoyer.io), that your scheduled task is beginning or has finished execution: -->
-`pingBefore`와 `thenPing` 메서드를 활용하면 작업 실행 전이나 후에 지정한 URL로 자동으로 ping을 보낼 수 있습니다. 이 기능은 [Envoyer](https://envoyer.io)와 같은 외부 서비스에 작업 시작/종료 알림을 전달하는 데 유용합니다.
+`pingBefore` 및 `thenPing` 메서드를 사용하면 스케줄러가 작업 실행 전이나 실행 후에 지정한 URL로 자동으로 ping 요청을 보낼 수 있습니다. 이 메서드는 [Envoyer](https://envoyer.io) 같은 외부 서비스에 예약 작업이 시작되었거나 실행이 완료되었음을 알릴 때 유용합니다.
 
 ```
 $schedule->command('emails:send')
@@ -605,7 +605,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- The `pingBeforeIf` and `thenPingIf` methods may be used to ping a given URL only if a given condition is `true`: -->
-`pingBeforeIf`, `thenPingIf` 메서드를 사용하면, 주어진 조건이 `true`일 때만 URL로 ping을 보낼 수 있습니다.
+`pingBeforeIf` 및 `thenPingIf` 메서드는 특정 조건이 `true`일 때에만 URL을 ping하도록 할 수 있습니다.
 
 ```
 $schedule->command('emails:send')
@@ -625,7 +625,7 @@ $schedule->command('emails:send')
 ```
 
 <!-- All of the ping methods require the Guzzle HTTP library. Guzzle is typically installed in all new Laravel projects by default, but, you may manually install Guzzle into your project using the Composer package manager if it has been accidentally removed: -->
-이러한 ping 관련 메서드는 모두 Guzzle HTTP 라이브러리가 필요합니다. Guzzle은 일반적으로 새로운 Laravel 프로젝트에 기본 포함되어 있지만, 만약 삭제된 경우 Composer 패키지 매니저로 수동 설치할 수 있습니다.
+이러한 ping 메서드들은 모두 Guzzle HTTP 라이브러리를 필요로 합니다. Guzzle은 일반적으로 새로운 Laravel 프로젝트에 기본 탑재되어 있지만, 만약 삭제된 경우 Composer로 재설치할 수 있습니다.
 
 ```shell
 composer require guzzlehttp/guzzle
@@ -636,7 +636,7 @@ composer require guzzlehttp/guzzle
 ## Events
 
 <!-- If needed, you may listen to [events](/docs/9.x/events) dispatched by the scheduler. Typically, event listener mappings will be defined within your application's `App\Providers\EventServiceProvider` class: -->
-필요하다면, 스케줄러가 디스패치하는 [events](/docs/9.x/events)를 감지해 처리할 수 있습니다. 일반적으로 이벤트 리스너 매핑은 애플리케이션의 `App\Providers\EventServiceProvider` 클래스에 정의합니다.
+필요하다면, 스케줄러가 발생시키는 [events](/docs/9.x/events)를 리스닝할 수 있습니다. 보통 이벤트 리스너 매핑은 애플리케이션의 `App\Providers\EventServiceProvider` 클래스 안에 정의합니다.
 
 ```
 /**

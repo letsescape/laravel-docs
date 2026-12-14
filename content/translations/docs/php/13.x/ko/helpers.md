@@ -1263,7 +1263,7 @@ $value = Arr::sole($array, fn (string $value) => $value === 'Desk');
 #### `Arr::some()`
 
 <!-- The `Arr::some` method ensures that at least one of the values in the array passes a given truth test: -->
-`Arr::some` 메서드는 배열의 값 중 적어도 하나가 지정된 참 여부 검사를 통과하는지 확인합니다.
+`Arr::some` 메서드는 배열의 값 중 최소 하나가 주어진 조건 테스트를 통과하는지 확인합니다.
 
 ```php
 use Illuminate\Support\Arr;
@@ -2115,7 +2115,7 @@ $number = Number::spell(88, locale: 'fr');
 ```
 
 <!-- The `after` argument allows you to specify a value after which all numbers should be spelled out: -->
-`after` 인수를 사용하면 어떤 값 이후의 모든 숫자를 단어로 풀어 쓸지 지정할 수 있습니다:
+`after` 인수를 사용하면, 해당 값보다 큰 숫자만 단어로 변환하도록 지정할 수 있습니다.
 
 ```php
 $number = Number::spell(10, after: 10);
@@ -2128,7 +2128,7 @@ $number = Number::spell(11, after: 10);
 ```
 
 <!-- The `until` argument allows you to specify a value before which all numbers should be spelled out: -->
-`until` 인수를 사용하면 어떤 값 이전의 모든 숫자를 단어로 풀어 쓸지 지정할 수 있습니다:
+`until` 인수를 사용하면, 해당 값보다 작은 숫자만 단어로 변환하도록 지정할 수 있습니다.
 
 ```php
 $number = Number::spell(5, until: 10);
@@ -2951,7 +2951,7 @@ $env = env('APP_ENV', 'production');
 ```
 
 > [!WARNING]
-> 배포 과정에서 `config:cache` 명령어를 실행한다면 설정 파일 외부에서는 `env` 함수를 호출하지 않는지 반드시 확인해야 합니다. 설정이 캐시되면 `.env` 파일이 로드되지 않으며, `env` 함수 호출은 모두 서버 수준이나 시스템 수준의 환경 변수와 같은 외부 환경 변수 또는 `null`을 반환합니다.
+> 배포 과정에서 `config:cache` 명령어를 실행하는 경우, 설정 파일 내에서만 `env` 함수를 호출하는지 확인해야 합니다. 설정이 캐시되면 `.env` 파일이 로드되지 않으며, `env` 함수의 모든 호출은 서버 수준 또는 시스템 수준 환경 변수와 같은 외부 환경 변수 또는 `null`을 반환합니다.
 
 <a name="method-event"></a>
 <!-- #### `event()` -->
@@ -3914,7 +3914,7 @@ $user = Pipeline::send($user)
 파이프라인의 마지막 callable이 `$next` 클로저를 호출하면 `then` 메서드에 제공된 callable이 호출됩니다. 일반적으로 이 callable은 주어진 입력을 그대로 반환합니다. 편의를 위해, 처리된 입력을 그대로 반환하고 싶다면 `thenReturn` 메서드를 사용할 수 있습니다.
 
 <!-- Of course, as discussed previously, you are not limited to providing closures to your pipeline. You may also provide invokable classes. If a class name is provided, the class will be instantiated via Laravel's [service container](/docs/13.x/container), allowing dependencies to be injected into the invokable class: -->
-앞서 설명했듯이 파이프라인에 클로저만 제공해야 하는 것은 아닙니다. 호출 가능한 클래스도 제공할 수 있습니다. 클래스 이름을 제공하면 Laravel의 [service container](/docs/13.x/container)를 통해 클래스가 인스턴스화되므로, 호출 가능한 클래스에 의존성을 주입할 수 있습니다.
+물론 앞서 설명한 것처럼 파이프라인에 클로저만 제공할 필요는 없습니다. 인보커블 클래스도 제공할 수 있습니다. 클래스 이름이 제공되면, Laravel의 [service container](/docs/13.x/container)를 통해 클래스가 인스턴스화되어 인보커블 클래스에 의존성을 주입할 수 있습니다.
 
 ```php
 $user = Pipeline::send($user)

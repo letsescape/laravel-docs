@@ -15,7 +15,7 @@
 ## Introduction
 
 <!-- Laravel provides several helpers to assist you in generating URLs for your application. These helpers are primarily helpful when building links in your templates and API responses, or when generating redirect responses to another part of your application. -->
-Laravel은 애플리케이션에서 URL을 생성할 때 편리하게 사용할 수 있는 여러 헬퍼 함수를 제공합니다. 이 헬퍼들은 주로 템플릿과 API 응답에서의 링크 생성이나, 애플리케이션 내 다른 위치로 리디렉션을 할 때 유용하게 사용됩니다.
+Laravel은 애플리케이션의 URL을 생성할 때 사용할 수 있는 여러 헬퍼를 제공합니다. 이러한 헬퍼는 주로 템플릿이나 API 응답에서 링크를 생성하거나, 애플리케이션 내 다른 위치로 리다이렉트 응답을 보낼 때 유용합니다.
 
 <a name="the-basics"></a>
 <!-- ## The Basics -->
@@ -26,7 +26,7 @@ Laravel은 애플리케이션에서 URL을 생성할 때 편리하게 사용할 
 ### Generating URLs
 
 <!-- The `url` helper may be used to generate arbitrary URLs for your application. The generated URL will automatically use the scheme (HTTP or HTTPS) and host from the current request being handled by the application: -->
-`url` 헬퍼 함수를 사용하여 애플리케이션의 임의의 URL을 생성할 수 있습니다. 이 때 생성되는 URL은 처리 중인 현재 요청의 스킴(HTTP 또는 HTTPS)과 호스트 정보를 자동으로 반영합니다.
+`url` 헬퍼를 사용하면 애플리케이션에서 원하는 임의의 URL을 생성할 수 있습니다. 생성되는 URL은 현재 애플리케이션이 처리 중인 요청의 스킴(HTTP 또는 HTTPS)과 호스트를 자동으로 사용합니다:
 
 ```
 $post = App\Models\Post::find(1);
@@ -55,7 +55,7 @@ echo url()->previous();
 ```
 
 <!-- Each of these methods may also be accessed via the `URL` [facade](/docs/9.x/facades): -->
-이러한 메서드들은 [facade](/docs/9.x/facades)인 `URL`을 통해서도 사용할 수 있습니다.
+이 메서드들은 `URL` [facade](/docs/9.x/facades)를 통해서도 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\URL;
@@ -86,7 +86,7 @@ echo route('post.show', ['post' => 1]);
 ```
 
 <!-- Of course, the `route` helper may also be used to generate URLs for routes with multiple parameters: -->
-물론, `route` 헬퍼는 여러 개의 파라미터를 가지는 라우트에 대해서도 URL을 생성할 수 있습니다.
+물론, `route` 헬퍼로 여러 개의 파라미터를 가진 라우트의 URL도 생성할 수 있습니다:
 
 ```
 Route::get('/post/{post}/comment/{comment}', function (Post $post, Comment $comment) {
@@ -99,7 +99,7 @@ echo route('comment.show', ['post' => 1, 'comment' => 3]);
 ```
 
 <!-- Any additional array elements that do not correspond to the route's definition parameters will be added to the URL's query string: -->
-라우트 정의에 없는 추가 배열 요소들은 URL의 쿼리 문자열로 자동으로 추가됩니다.
+라우트 정의에 없는 추가 배열 요소들은 URL의 쿼리 문자열로 포함됩니다.
 
 ```
 echo route('post.show', ['post' => 1, 'search' => 'rocket']);
@@ -112,7 +112,7 @@ echo route('post.show', ['post' => 1, 'search' => 'rocket']);
 #### Eloquent Models
 
 <!-- You will often be generating URLs using the route key (typically the primary key) of [Eloquent models](/docs/9.x/eloquent). For this reason, you may pass Eloquent models as parameter values. The `route` helper will automatically extract the model's route key: -->
-[Eloquent models](/docs/9.x/eloquent)의 라우트 키(보통 기본 키 값)를 이용해 URL을 생성하는 경우가 많습니다. 이런 경우, 파라미터 값으로 Eloquent 모델을 직접 전달할 수 있으며, `route` 헬퍼가 모델의 라우트 키를 자동으로 추출하여 사용합니다.
+주로 [Eloquent models](/docs/9.x/eloquent)의 라우트 키(일반적으로 기본 키)를 사용해 URL을 생성하는 경우가 많습니다. 이러한 경우, Eloquent 모델 인스턴스를 파라미터로 그대로 전달할 수 있습니다. 그러면 `route` 헬퍼가 모델의 라우트 키 값을 자동으로 추출해 사용합니다.
 
 ```
 echo route('post.show', ['post' => $post]);
@@ -123,10 +123,10 @@ echo route('post.show', ['post' => $post]);
 ### Signed URLs
 
 <!-- Laravel allows you to easily create "signed" URLs to named routes. These URLs have a "signature" hash appended to the query string which allows Laravel to verify that the URL has not been modified since it was created. Signed URLs are especially useful for routes that are publicly accessible yet need a layer of protection against URL manipulation. -->
-Laravel은 이름이 지정된 라우트에 대해 "서명된" URL을 손쉽게 만들 수 있도록 지원합니다. 서명된 URL은 쿼리 문자열에 "서명(signature)" 해시값이 추가되어, 생성 이후 URL이 변경되지 않았음을 Laravel이 검증할 수 있도록 해줍니다. 서명된 URL은 외부에 공개되지만 URL 변조로부터 보호해야 하는 라우트에서 특히 유용합니다.
+Laravel에서는 네임드 라우트에 대해 "서명된" URL을 쉽게 생성할 수 있습니다. 이러한 URL에는 쿼리 문자열에 "signature" 해시가 추가되어, URL 생성 이후에 변경되지 않았는지 Laravel이 검증할 수 있도록 해줍니다. 서명된 URL은 공개 접근이 가능한 라우트이지만 URL 자체의 변조를 방지해야 하는 경우에 특히 유용합니다.
 
 <!-- For example, you might use signed URLs to implement a public "unsubscribe" link that is emailed to your customers. To create a signed URL to a named route, use the `signedRoute` method of the `URL` facade: -->
-예를 들어, 이메일로 전송하는 공개 "구독 해지" 링크를 구현할 때 서명된 URL을 사용할 수 있습니다. 이름이 지정된 라우트의 서명된 URL을 생성하려면 `URL` 파사드의 `signedRoute` 메서드를 사용하세요.
+예를 들어, 고객에게 이메일로 발송하는 공개 "구독 해지" 링크를 구현할 때 서명된 URL을 사용할 수 있습니다. 네임드 라우트에 대한 서명된 URL을 생성하려면 `URL` 파사드의 `signedRoute` 메서드를 사용합니다:
 
 ```
 use Illuminate\Support\Facades\URL;
@@ -150,7 +150,7 @@ return URL::temporarySignedRoute(
 #### Validating Signed Route Requests
 
 <!-- To verify that an incoming request has a valid signature, you should call the `hasValidSignature` method on the incoming `Illuminate\Http\Request` instance: -->
-들어오는 요청이 유효한 서명을 가지고 있는지 확인하려면, 요청 객체(`Illuminate\Http\Request`)에서 `hasValidSignature` 메서드를 호출해야 합니다.
+들어오는 요청이 유효한 서명을 가지고 있는지 확인하려면 요청 객체(`Illuminate\Http\Request`)에서 `hasValidSignature` 메서드를 호출하면 됩니다:
 
 ```
 use Illuminate\Http\Request;
@@ -165,7 +165,7 @@ Route::get('/unsubscribe/{user}', function (Request $request) {
 ```
 
 <!-- Sometimes, you may need to allow your application's frontend to append data to a signed URL, such as when performing client-side pagination. Therefore, you can specify request query parameters that should be ignored when validating a signed URL using the `hasValidSignatureWhileIgnoring` method. Remember, ignoring parameters allows anyone to modify those parameters on the request: -->
-때로는, 프론트엔드에서 페이지네이션 등으로 URL에 데이터를 추가해야 할 수도 있습니다. 이럴 경우, 서명 검증에서 무시해야 할 쿼리 파라미터를 `hasValidSignatureWhileIgnoring` 메서드에 지정할 수 있습니다. 단, 무시된 파라미터는 누구나 자유롭게 수정할 수 있다는 점을 주의하세요.
+때때로, 프론트엔드에서 클라이언트 측 페이지네이션 등으로 인해 서명된 URL에 추가 데이터를 덧붙여야 할 수 있습니다. 이 경우, `hasValidSignatureWhileIgnoring` 메서드를 사용하여 검증에서 무시할 쿼리 파라미터를 지정할 수 있습니다. 참고로, 무시 처리된 파라미터는 누구나 자유롭게 수정할 수 있습니다:
 
 ```
 if (! $request->hasValidSignatureWhileIgnoring(['page', 'order'])) {
@@ -190,7 +190,7 @@ protected $routeMiddleware = [
 ```
 
 <!-- Once you have registered the middleware in your kernel, you may attach it to a route. If the incoming request does not have a valid signature, the middleware will automatically return a `403` HTTP response: -->
-미들웨어 등록을 마쳤다면, 라우트에 해당 미들웨어를 적용할 수 있습니다. 요청이 유효한 서명을 포함하지 않은 경우 미들웨어는 자동으로 `403` HTTP 응답을 반환합니다.
+커널에 미들웨어가 등록되었다면, 해당 미들웨어를 라우트에 붙일 수 있습니다. 요청의 시그니처가 유효하지 않을 경우, 미들웨어가 자동으로 `403` HTTP 응답을 반환합니다.
 
 ```
 Route::post('/unsubscribe/{user}', function (Request $request) {
@@ -226,7 +226,7 @@ public function register()
 ## URLs For Controller Actions
 
 <!-- The `action` function generates a URL for the given controller action: -->
-`action` 함수는 지정한 컨트롤러 액션에 해당하는 URL을 생성합니다.
+`action` 함수를 사용하면 지정한 컨트롤러 액션에 대한 URL을 생성할 수 있습니다:
 
 ```
 use App\Http\Controllers\HomeController;
@@ -235,7 +235,7 @@ $url = action([HomeController::class, 'index']);
 ```
 
 <!-- If the controller method accepts route parameters, you may pass an associative array of route parameters as the second argument to the function: -->
-만약 컨트롤러 메서드가 라우트 파라미터를 받는 경우, 두 번째 인수로 연관 배열 형태의 파라미터를 전달할 수 있습니다.
+컨트롤러 메서드가 라우트 파라미터를 받는 경우, 두 번째 인수로 키-값 형태의 연관 배열을 전달할 수 있습니다:
 
 ```
 $url = action([UserController::class, 'profile'], ['id' => 1]);
@@ -246,7 +246,7 @@ $url = action([UserController::class, 'profile'], ['id' => 1]);
 ## Default Values
 
 <!-- For some applications, you may wish to specify request-wide default values for certain URL parameters. For example, imagine many of your routes define a `{locale}` parameter: -->
-일부 애플리케이션에서는 특정 URL 파라미터에 대해 요청마다 기본값을 지정하고 싶을 수도 있습니다. 예를 들어, 여러 라우트에서 `{locale}` 파라미터를 사용하는 경우를 가정해보세요.
+일부 애플리케이션에서는 특정 URL 파라미터에 대해 전체 요청 범위에서 사용할 기본값을 설정하고자 할 수 있습니다. 예를 들어, 많은 라우트에 `{locale}` 파라미터가 포함되어 있다면:
 
 ```
 Route::get('/{locale}/posts', function () {

@@ -497,7 +497,7 @@ Route::get('/profile', function () {
 <!-- ## Middleware Parameters -->
 ## Middleware Parameters
 <!-- Middleware can also receive additional parameters. For example, if your application needs to verify that the authenticated user has a given "role" before performing a given action, you could create an `EnsureUserHasRole` middleware that receives a role name as an additional argument. -->
-Middleware는 추가 매개변수도 받을 수 있습니다. 예를 들어 애플리케이션에서 특정 작업을 수행하기 전에 인증된 사용자가 지정된 role(역할)을 가지고 있는지 확인해야 한다면, 역할 이름을 추가 인수로 받는 `EnsureUserHasRole` Middleware를 만들 수 있습니다.
+미들웨어는 추가적인 파라미터도 받을 수 있습니다. 예를 들어, 애플리케이션에서 특정 작업을 수행하기 전에 인증된 사용자가 특정 "role(역할)"을 가지고 있는지 확인해야 한다면, 역할 이름을 추가 인수로 받는 `EnsureUserHasRole` 미들웨어를 생성할 수 있습니다.
 
 <!-- Additional middleware parameters will be passed to the middleware after the `$next` argument: -->
 추가 Middleware 매개변수는 `$next` 인수 뒤에 Middleware로 전달됩니다.

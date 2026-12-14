@@ -11,7 +11,7 @@
 ## Introduction
 
 <!-- In addition to simplifying HTTP testing, Laravel provides a simple API for testing your application's [custom console commands](/docs/10.x/artisan). -->
-Laravel은 HTTP 테스트를 간단하게 만들어줄 뿐만 아니라, 애플리케이션의 [custom console commands](/docs/10.x/artisan)를 테스트할 수 있는 간단한 API도 제공합니다.
+HTTP 테스트를 단순화하는 것 외에도, Laravel은 애플리케이션에서 작성한 [custom console commands](/docs/10.x/artisan)를 테스트할 수 있도록 간단한 API를 제공합니다.
 
 <a name="success-failure-expectations"></a>
 <!-- ## Success / Failure Expectations -->
@@ -31,14 +31,14 @@ public function test_console_command(): void
 ```
 
 <!-- You may use the `assertNotExitCode` method to assert that the command did not exit with a given exit code: -->
-`assertNotExitCode` 메서드를 사용하면 명령어가 특정 종료 코드로 종료되지 않았는지도 검증할 수 있습니다.
+`assertNotExitCode` 메서드를 사용하면 명령어가 특정 종료 코드로 종료되지 않았음을 검증할 수도 있습니다:
 
 ```
 $this->artisan('inspire')->assertNotExitCode(1);
 ```
 
 <!-- Of course, all terminal commands typically exit with a status code of `0` when they are successful and a non-zero exit code when they are not successful. Therefore, for convenience, you may utilize the `assertSuccessful` and `assertFailed` assertions to assert that a given command exited with a successful exit code or not: -->
-일반적으로 터미널 명령어는 성공하면 상태 코드 `0`으로, 실패했다면 0이 아닌 값으로 종료됩니다. 그래서 더 편리하게 사용하려면 `assertSuccessful`과 `assertFailed` 검증 메서드를 활용해 명령어가 성공했는지, 실패했는지를 간단히 확인할 수도 있습니다.
+일반적으로 모든 터미널 명령어는 성공적으로 실행되면 `0` 상태 코드로 종료되고, 실패하면 0이 아닌 종료 코드로 종료됩니다. 이에 따라, 더 간편하게 사용할 수 있도록 `assertSuccessful`과 `assertFailed` 메서드를 사용하여 명령어가 성공적으로 또는 실패로 종료되었음을 검증할 수 있습니다:
 
 ```
 $this->artisan('inspire')->assertSuccessful();
@@ -51,7 +51,7 @@ $this->artisan('inspire')->assertFailed();
 ## Input / Output Expectations
 
 <!-- Laravel allows you to easily "mock" user input for your console commands using the `expectsQuestion` method. In addition, you may specify the exit code and text that you expect to be output by the console command using the `assertExitCode` and `expectsOutput` methods. For example, consider the following console command: -->
-Laravel은 콘솔 명령어 테스트 시 `expectsQuestion` 메서드를 활용해 사용자 입력을 손쉽게 "모킹(mock)"할 수 있습니다. 또한, `assertExitCode`와 `expectsOutput` 메서드를 이용해 명령어 실행 결과의 종료 코드와 출력되는 텍스트도 기대할 수 있습니다. 예를 들어, 아래와 같은 콘솔 명령어가 있다고 가정해봅시다.
+Laravel에서는 콘솔 명령어에서 사용자 입력을 쉽게 "모킹(mock)"할 수 있도록 `expectsQuestion` 메서드를 제공합니다. 또한, 명령어가 출력할 것으로 기대되는 종료 코드와 텍스트를 각각 `assertExitCode`와 `expectsOutput` 메서드로 지정할 수 있습니다. 예를 들어, 다음과 같은 콘솔 명령어를 생각해보세요:
 
 ```
 Artisan::command('question', function () {
@@ -123,7 +123,7 @@ $this->artisan('users:all')
 ## Console Events
 
 <!-- By default, the `Illuminate\Console\Events\CommandStarting` and `Illuminate\Console\Events\CommandFinished` events are not dispatched while running your application's tests. However, you can enable these events for a given test class by adding the `Illuminate\Foundation\Testing\WithConsoleEvents` trait to the class: -->
-기본적으로는, 테스트를 실행하는 동안 `Illuminate\Console\Events\CommandStarting`과 `Illuminate\Console\Events\CommandFinished` 이벤트가 발생하지 않습니다. 하지만, 테스트 클래스에서 `Illuminate\Foundation\Testing\WithConsoleEvents` 트레이트를 추가하면 해당 이벤트가 활성화됩니다.
+기본적으로, `Illuminate\Console\Events\CommandStarting` 및 `Illuminate\Console\Events\CommandFinished` 이벤트는 애플리케이션의 테스트를 실행할 때 발생하지 않습니다. 그러나 테스트 클래스에 `Illuminate\Foundation\Testing\WithConsoleEvents` 트레이트(trait)를 추가하면 이 이벤트들을 활성화할 수 있습니다:
 
 ```
 <?php

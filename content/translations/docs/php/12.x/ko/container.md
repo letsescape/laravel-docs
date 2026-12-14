@@ -71,7 +71,7 @@ class PodcastController extends Controller
 ### Zero Configuration Resolution
 
 <!-- If a class has no dependencies or only depends on other concrete classes (not interfaces), the container does not need to be instructed on how to resolve that class. For example, you may place the following code in your `routes/web.php` file: -->
-어떤 클래스가 의존성이 없거나, 의존성이 모두 구체 클래스(인터페이스가 아님)라면, 컨테이너가 해당 클래스를 어떻게 해석해야 할지 미리 알려줄 필요가 없습니다. 예를 들어, 아래와 같이 `routes/web.php` 파일에 코드를 작성할 수 있습니다:
+클래스에 별도의 의존성이 없거나, 오로지 구체 클래스만(인터페이스가 아닌) 의존하는 경우, 해당 클래스를 어떻게 해결할지 서비스 컨테이너에 별도의 설정을 할 필요가 없습니다. 예를 들어, `routes/web.php` 파일에 아래와 같은 코드를 작성할 수 있습니다.
 
 ```php
 <?php
@@ -196,7 +196,7 @@ $this->app->singleton(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `singletonIf` method to register a singleton container binding only if a binding has not already been registered for the given type: -->
-또한, 이미 바인딩이 존재하지 않을 때만 싱글톤으로 등록하려면 `singletonIf` 메서드를 사용할 수 있습니다.
+`singletonIf` 메서드를 사용하면, 해당 타입에 바인딩이 등록되어 있지 않을 때만 새로 싱글턴 바인딩을 적용할 수 있습니다.
 
 ```php
 $this->app->singletonIf(Transistor::class, function (Application $app) {
@@ -243,7 +243,7 @@ $this->app->scoped(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `scopedIf` method to register a scoped container binding only if a binding has not already been registered for the given type: -->
-바인딩이 이미 존재하지 않을 때만 scoped 바인딩을 등록하려면 `scopedIf` 메서드를 사용합니다.
+`scopedIf` 메서드는 해당 타입에 바인딩이 미등록된 경우에만 범위 바인딩을 적용합니다.
 
 ```php
 $this->app->scopedIf(Transistor::class, function (Application $app) {
@@ -364,7 +364,7 @@ interface EventPusher
 ### Contextual Binding
 
 <!-- Sometimes you may have two classes that utilize the same interface, but you wish to inject different implementations into each class. For example, two controllers may depend on different implementations of the `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/12.x/contracts). Laravel provides a simple, fluent interface for defining this behavior: -->
-때때로 두 개의 클래스가 같은 인터페이스를 사용하지만 각각 다른 구현체가 주입되어야 할 때가 있습니다. 예를 들어, 두 컨트롤러가 각기 다른 `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/12.x/contracts) 구현체에 의존한다면, 아래와 같은 방식으로 컨텍스트 바인딩을 정의할 수 있습니다.
+때로는 서로 다른 구현체가 필요한 두 클래스가 동일한 인터페이스를 사용해야 하는 경우가 있습니다. 예를 들어, 두 컨트롤러가 각각 다른 `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/12.x/contracts) 구현체에 의존해야 하는 상황에서, Laravel은 이를 위한 플루언트(체이닝) 방식의 API를 제공합니다.
 
 ```php
 use App\Http\Controllers\PhotoController;
@@ -515,7 +515,7 @@ class Config implements ContextualAttribute
 ### Binding Primitives
 
 <!-- Sometimes you may have a class that receives some injected classes, but also needs an injected primitive value such as an integer. You may easily use contextual binding to inject any value your class may need: -->
-클래스에 의존성 객체뿐 아니라 정수 등 기본 자료형 값을 주입하고 싶을 때, 컨텍스트 바인딩을 활용할 수 있습니다.
+클래스에 객체 의존성뿐 아니라, 정수와 같은 원시값(primitive)도 함께 주입해야 할 때가 있습니다. 컨텍스트 바인딩을 이용하면 원시값도 손쉽게 주입할 수 있습니다.
 
 ```php
 use App\Http\Controllers\UserController;
@@ -548,7 +548,7 @@ $this->app->when(ReportAggregator::class)
 ### Binding Typed Variadics
 
 <!-- Occasionally, you may have a class that receives an array of typed objects using a variadic constructor argument: -->
-가끔씩, 특정 클래스가 가변 인자(variadic)로 타입이 지정된 객체 배열을 받는 경우가 있습니다.
+가끔 클래스 생성자에서 동일한 타입의 객체를 여러 개, 가변 인수(variadic)로 받을 때가 있습니다.
 
 ```php
 <?php
@@ -651,7 +651,7 @@ $this->app->bind(ReportAnalyzer::class, function (Application $app) {
 ### Extending Bindings
 
 <!-- The `extend` method allows the modification of resolved services. For example, when a service is resolved, you may run additional code to decorate or configure the service. The `extend` method accepts two arguments, the service class you're extending and a closure that should return the modified service. The closure receives the service being resolved and the container instance: -->
-`extend` 메서드를 사용하면 이미 해석된 서비스를 수정하거나 데코레이션(decorate)할 수 있습니다. `extend` 메서드는 확장할 서비스 클래스와, 수정된 서비스를 반환하는 클로저(서비스 인스턴스와 컨테이너를 인수로 받음)를 전달받습니다.
+`extend` 메서드를 사용하면 이미 해석된 서비스를 수정할 수 있습니다. 예를 들어 서비스가 해석될 때 추가 코드를 실행하여 서비스를 데코레이션(decorate)하거나 설정할 수 있습니다. `extend` 메서드는 확장할 서비스 클래스와, 수정된 서비스를 반환하는 클로저(해석 중인 서비스 인스턴스와 컨테이너를 인수로 받음)를 전달받습니다.
 
 ```php
 $this->app->extend(Service::class, function (Service $service, Application $app) {
@@ -677,7 +677,7 @@ $transistor = $this->app->make(Transistor::class);
 ```
 
 <!-- If some of your class's dependencies are not resolvable via the container, you may inject them by passing them as an associative array into the `makeWith` method. For example, we may manually pass the `$id` constructor argument required by the `Transistor` service: -->
-클래스의 일부 의존성이 컨테이너에서 해석되지 않는다면, `makeWith` 메서드로 연관 배열로 직접 값을 전달할 수 있습니다. 예를 들어, `Transistor` 서비스의 `$id` 생성자 인자를 수동으로 전달할 수 있습니다.
+만약 생성자에 컨테이너로 해결할 수 없는 의존값이 필요하다면, `makeWith` 메서드를 써서 연관 배열 형태로 직접 값을 전달할 수 있습니다. 예를 들어 `Transistor` 서비스에 `$id`라는 인자를 직접 전달하는 방법은 다음과 같습니다.
 
 ```php
 use App\Services\Transistor;
@@ -725,7 +725,7 @@ public function __construct(
 ### Automatic Injection
 
 <!-- Alternatively, and importantly, you may type-hint the dependency in the constructor of a class that is resolved by the container, including [controllers](/docs/12.x/controllers), [event listeners](/docs/12.x/events), [middleware](/docs/12.x/middleware), and more. Additionally, you may type-hint dependencies in the `handle` method of [queued jobs](/docs/12.x/queues). In practice, this is how most of your objects should be resolved by the container. -->
-컨테이너에서 해석되는 클래스([controllers](/docs/12.x/controllers), [event listeners](/docs/12.x/events), [middleware](/docs/12.x/middleware) 등)의 생성자에 의존성을 타입힌트로 지정하면 자동으로 주입됩니다. [queued jobs](/docs/12.x/queues)의 `handle` 메서드도 마찬가지로 지원합니다. 실무에서 객체 대부분은 이처럼 컨테이너에 의해 해석됩니다.
+[controllers](/docs/12.x/controllers), [event listeners](/docs/12.x/events), [middleware](/docs/12.x/middleware) 등 컨테이너에서 해석되는 클래스의 생성자에 의존성을 타입힌트로 지정하면 자동으로 주입됩니다. [queued jobs](/docs/12.x/queues)의 `handle` 메서드도 마찬가지로 지원합니다. 실무에서 객체 대부분은 이처럼 컨테이너에 의해 해석됩니다.
 
 <!-- For example, you may type-hint a service defined by your application in a controller's constructor. The service will automatically be resolved and injected into the class: -->
 예를 들어, 아래처럼 컨트롤러 생성자에 직접 서비스를 타입힌트로 지정할 수 있습니다. 서비스는 자동으로 해석되어 클래스에 주입됩니다.
@@ -874,4 +874,4 @@ Route::get('/', function (ContainerInterface $container) {
 ```
 
 <!-- An exception is thrown if the given identifier can't be resolved. The exception will be an instance of `Psr\Container\NotFoundExceptionInterface` if the identifier was never bound. If the identifier was bound but was unable to be resolved, an instance of `Psr\Container\ContainerExceptionInterface` will be thrown. -->
-만약 전달된 식별자를 해석할 수 없으면 예외가 발생합니다. 해당 식별자가 한 번도 바인딩된 적이 없다면, `Psr\Container\NotFoundExceptionInterface`의 인스턴스가, 바인딩은 되어 있지만 해석에 실패하면 `Psr\Container\ContainerExceptionInterface`의 인스턴스가 throw 됩니다.
+주어진 식별자(identifier)를 해결할 수 없는 경우 예외가 발생합니다. 식별자가 한 번도 바인딩된 적이 없다면 `Psr\Container\NotFoundExceptionInterface` 예외가 발생합니다. 식별자가 바인딩은 되어 있지만 해결이 불가능하면, `Psr\Container\ContainerExceptionInterface` 예외가 발생합니다.

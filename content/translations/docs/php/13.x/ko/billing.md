@@ -1099,7 +1099,7 @@ $user->newSubscription('default', 'price_monthly')->createAndSendInvoice([], [
 #### Quantities
 
 <!-- If you would like to set a specific [quantity](https://stripe.com/docs/billing/subscriptions/quantities) for the price when creating the subscription, you should invoke the `quantity` method on the subscription builder before creating the subscription: -->
-구독을 생성할 때 가격에 특정 [quantity](https://stripe.com/docs/billing/subscriptions/quantities)을 설정하려면, 구독을 생성하기 전에 구독 빌더에서 `quantity` 메서드를 호출해야 합니다.
+구독 생성 시 가격에 특정 [quantity](https://stripe.com/docs/billing/subscriptions/quantities)을 지정하려면, 구독을 생성하기 전에 구독 빌더에서 `quantity` 메서드를 호출해야 합니다.
 
 ```php
 $user->newSubscription('default', 'price_monthly')
@@ -1943,7 +1943,7 @@ $user->subscription('default')->cancel();
 구독이 취소되면 Cashier는 `subscriptions` 데이터베이스 테이블의 `ends_at` 컬럼을 자동으로 설정합니다. 이 컬럼은 `subscribed` 메서드가 언제부터 `false`를 반환해야 하는지 판단하는 데 사용됩니다.
 
 <!-- For example, if a customer cancels a subscription on March 1st, but the subscription was not scheduled to end until March 5th, the `subscribed` method will continue to return `true` until March 5th. This is done because a user is typically allowed to continue using an application until the end of their billing cycle. -->
-예를 들어 고객이 3월 1일에 구독을 취소했지만 구독 종료 예정일이 3월 5일이라면, `subscribed` 메서드는 3월 5일까지 계속 `true`를 반환합니다. 일반적으로 사용자는 결제 주기가 끝날 때까지 애플리케이션을 계속 사용할 수 있어야 하기 때문입니다.
+예를 들어, 고객이 3월 1일에 구독을 취소했지만 구독이 3월 5일까지 종료될 예정이 아닌 경우 `subscribed` 메서드는 3월 5일까지 `true`를 계속 반환합니다. 이는 일반적으로 사용자가 청구 주기가 끝날 때까지 애플리케이션을 계속 사용할 수 있도록 허용되기 때문에 수행됩니다.
 
 <!-- You may determine if a user has canceled their subscription but are still on their "grace period" using the `onGracePeriod` method: -->
 사용자가 구독을 취소했지만 아직 "유예 기간" 안에 있는지 확인하려면 `onGracePeriod` 메서드를 사용할 수 있습니다.
@@ -2378,7 +2378,7 @@ $user->invoiceFor('One Time Fee', 500);
 ### Creating Payment Intents
 
 <!-- You can create a new Stripe payment intent by invoking the `pay` method on a billable model instance. Calling this method will create a payment intent that is wrapped in a `Laravel\Cashier\Payment` instance: -->
-청구 가능한 모델 인스턴스에서 `pay` 메서드를 호출하여 새 Stripe 결제 의도를 생성할 수 있습니다. 이 메서드를 호출하면 `Laravel\Cashier\Payment` 인스턴스로 감싼 결제 의도가 생성됩니다.
+청구 가능한 모델 인스턴스에서 `pay` 메서드를 호출하여 새 Stripe Payment Intent를 생성할 수 있습니다. 이 메서드를 호출하면 `Laravel\Cashier\Payment` 인스턴스로 감싼 Payment Intent가 생성됩니다.
 
 ```php
 use Illuminate\Http\Request;
@@ -2765,7 +2765,7 @@ $checkout = Auth::user()->newSubscription('default', 'price_monthly')
 #### Subscriptions and Webhooks
 
 <!-- Remember, Stripe and Cashier update subscription statuses via webhooks, so there's a possibility a subscription might not yet be active when the customer returns to the application after entering their payment information. To handle this scenario, you may wish to display a message informing the user that their payment or subscription is pending. -->
-Stripe와 Cashier는 webhook을 통해 구독 상태를 업데이트한다는 점을 기억하십시오. 따라서 고객이 결제 정보를 입력한 뒤 애플리케이션으로 돌아왔을 때 구독이 아직 활성 상태가 아닐 수 있습니다. 이 상황을 처리하려면 사용자에게 결제 또는 구독이 대기 중임을 알리는 메시지를 표시하는 것이 좋습니다.
+Stripe 및 Cashier는 웹후크를 통해 구독 상태를 업데이트하므로 고객이 결제 정보를 입력한 후 애플리케이션으로 돌아올 때 구독이 아직 활성화되지 않았을 가능성이 있다는 점을 기억하세요. 이 시나리오를 처리하기 위해 사용자에게 결제 또는 구독이 보류 중임을 알리는 메시지를 표시할 수 있습니다.
 
 <a name="collecting-tax-ids"></a>
 <!-- ### Collecting Tax IDs -->
@@ -3005,7 +3005,7 @@ $prices = Cashier::stripe()->prices->all();
 Cashier를 사용하는 애플리케이션을 테스트할 때 Stripe API로 보내는 실제 HTTP 요청을 모킹할 수 있습니다. 하지만 이렇게 하려면 Cashier 자체 동작의 일부를 다시 구현해야 합니다. 따라서 테스트가 실제 Stripe API에 요청을 보내도록 허용하는 것을 권장합니다. 이 방식은 더 느리지만, 애플리케이션이 예상대로 동작한다는 확신을 더 많이 제공하며 느린 테스트는 별도의 Pest / PHPUnit 테스트 그룹에 배치할 수 있습니다.
 
 <!-- When testing, remember that Cashier itself already has a great test suite, so you should only focus on testing the subscription and payment flow of your own application and not every underlying Cashier behavior. -->
-테스트할 때는 Cashier 자체에 이미 훌륭한 테스트 스위트가 있다는 점을 기억하십시오. 따라서 내부 Cashier 동작을 모두 테스트하기보다는, 여러분의 애플리케이션에서 사용하는 구독 및 결제 흐름 테스트에만 집중해야 합니다.
+테스트할 때 Cashier 자체에는 이미 훌륭한 테스트 모음이 있다는 점을 기억하십시오. 따라서 모든 기본 Cashier 동작이 아니라 자신의 애플리케이션의 구독 및 결제 흐름을 테스트하는 데에만 집중해야 합니다.
 
 <!-- To get started, add the **testing** version of your Stripe secret to your `phpunit.xml` file: -->
 시작하려면 Stripe secret의 **테스트용** 버전을 `phpunit.xml` 파일에 추가하십시오.

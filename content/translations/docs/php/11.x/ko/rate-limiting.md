@@ -22,7 +22,7 @@ Laravel에는 애플리케이션의 [cache](/docs/11.x/cache)와 함께 사용�
 ### Cache Configuration
 
 <!-- Typically, the rate limiter utilizes your default application cache as defined by the `default` key within your application's `cache` configuration file. However, you may specify which cache driver the rate limiter should use by defining a `limiter` key within your application's `cache` configuration file: -->
-일반적으로 속도 제한기는 애플리케이션의 `cache` 설정 파일 내 `default` 키에 정의된 기본 애플리케이션 캐시를 사용합니다. 그러나, 속도 제한기가 사용할 캐시 드라이버를 직접 지정하고 싶다면, 애플리케이션의 `cache` 설정 파일에 `limiter` 키를 추가해 사용할 수 있습니다.
+일반적으로 요청 제한기는 애플리케이션 `cache` 설정 파일 내의 `default` 키에 정의된 기본 애플리케이션 캐시를 사용합니다. 그러나 요청 제한기에서 사용할 캐시 드라이버를 지정하려면, 애플리케이션의 `cache` 설정 파일에 `limiter` 키를 추가하여 지정할 수 있습니다:
 
 ```
 'default' => env('CACHE_STORE', 'database'),
@@ -38,7 +38,7 @@ Laravel에는 애플리케이션의 [cache](/docs/11.x/cache)와 함께 사용�
 `Illuminate\Support\Facades\RateLimiter` 파사드를 사용해 속도 제한 기능과 상호작용할 수 있습니다. 속도 제한 기능이 제공하는 가장 간단한 메서드는 `attempt` 메서드이며, 주어진 콜백을 주어진 시간(초) 동안에 제한된 횟수만큼 실행하도록 제어합니다.
 
 <!-- The `attempt` method returns `false` when the callback has no remaining attempts available; otherwise, the `attempt` method will return the callback's result or `true`. The first argument accepted by the `attempt` method is a rate limiter "key", which may be any string of your choosing that represents the action being rate limited: -->
-`attempt` 메서드는 더 이상 남은 시도 가능 횟수가 없을 때 `false`를 반환합니다. 그렇지 않다면 `attempt` 메서드는 콜백의 실행 결과 또는 `true`를 반환합니다. `attempt` 메서드의 첫 번째 인수는 속도 제한에서 사용할 "키"로, 무엇을 제한할지 나타내는 임의의 문자열이면 됩니다.
+`attempt` 메서드는 더 이상 남은 시도 가능 횟수가 없으면 `false`를 반환하며, 그렇지 않으면 `attempt` 메서드는 콜백의 실행 결과나 `true`를 반환합니다. `attempt` 메서드의 첫 번째 인수는 요청 제한에 사용할 "키(key)"로, 제한을 적용할 특정 동작을 대표하는 임의의 문자열을 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\RateLimiter;
@@ -90,7 +90,7 @@ RateLimiter::increment('send-message:'.$user->id);
 ```
 
 <!-- Alternatively, you may use the `remaining` method to retrieve the number of attempts remaining for a given key. If a given key has retries remaining, you may invoke the `increment` method to increment the number of total attempts: -->
-또한, `remaining` 메서드를 통해 해당 키의 남은 시도 가능 횟수를 조회할 수 있습니다. 만약 남은 시도 횟수가 있다면, `increment` 메서드를 호출해 총 시도 횟수를 1 증가시킬 수 있습니다.
+또는, `remaining` 메서드를 사용하여 특정 키의 남은 시도 가능 횟수를 조회할 수 있습니다. 남은 재시도 가능 횟수가 있다면, `increment` 메서드를 호출하여 시도 횟수를 1 증가시킬 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\RateLimiter;
@@ -103,7 +103,7 @@ if (RateLimiter::remaining('send-message:'.$user->id, $perMinute = 5)) {
 ```
 
 <!-- If you would like to increment the value for a given rate limiter key by more than one, you may provide the desired amount to the `increment` method: -->
-특정 속도 제한 키의 값을 한 번에 1보다 큰 값만큼 늘리고 싶다면, `increment` 메서드의 인수로 원하는 수치를 지정하면 됩니다.
+특정 요청 제한 키의 값을 한 번에 1보다 큰 값만큼 증가시키고 싶다면, `increment` 메서드에 원하는 증가 값을 전달하면 됩니다:
 
 ```
 RateLimiter::increment('send-message:'.$user->id, amount: 5);
@@ -135,7 +135,7 @@ RateLimiter::increment('send-message:'.$user->id);
 ### Clearing Attempts
 
 <!-- You may reset the number of attempts for a given rate limiter key using the `clear` method. For example, you may reset the number of attempts when a given message is read by the receiver: -->
-`clear` 메서드를 사용해 특정 속도 제한 키의 시도 횟수를 초기화할 수 있습니다. 예를 들어, 특정 메시지가 수신자에 의해 읽힐 때 시도 횟수를 재설정하고 싶다면 다음과 같이 작성할 수 있습니다.
+특정 요청 제한 키에 대한 시도 횟수를 `clear` 메서드를 사용하여 초기화할 수 있습니다. 예를 들어, 특정 메시지를 수신자가 읽었을 때 시도 횟수를 초기화할 수도 있습니다:
 
 ```
 use App\Models\Message;

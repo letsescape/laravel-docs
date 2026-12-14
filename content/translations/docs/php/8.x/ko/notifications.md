@@ -63,14 +63,14 @@ Laravel은 [sending email](/docs/8.x/mail) 기능을 기본적으로 제공할 �
 ## Generating Notifications
 
 <!-- In Laravel, each notification is represented by a single class that is typically stored in the `app/Notifications` directory. Don't worry if you don't see this directory in your application - it will be created for you when you run the `make:notification` Artisan command: -->
-Laravel에서 각 알림은 일반적으로 `app/Notifications` 디렉터리에 저장되는 하나의 클래스로 표현됩니다. 만약 이 디렉터리가 애플리케이션에 없다면 걱정하지 마십시오. `make:notification` 아티즌 명령어를 실행하면 자동으로 생성됩니다.
+Laravel에서 각 알림은 보통 `app/Notifications` 디렉터리에 저장되는 하나의 클래스로 표현됩니다. 애플리케이션에 이 디렉터리가 보이지 않더라도 걱정하지 마십시오. `make:notification` Artisan 명령어를 실행하면 자동으로 생성됩니다.
 
 ```
 php artisan make:notification InvoicePaid
 ```
 
 <!-- This command will place a fresh notification class in your `app/Notifications` directory. Each notification class contains a `via` method and a variable number of message building methods, such as `toMail` or `toDatabase`, that convert the notification to a message tailored for that particular channel. -->
-이 명령은 `app/Notifications` 디렉터리에 새로운 알림 클래스를 생성합니다. 각 알림 클래스는 `via` 메서드, 그리고 `toMail`, `toDatabase`와 같이 특정 채널에 맞춘 메시지를 만들어 내는 다양한 메서드들을 포함합니다. 이 메서드들은 각각의 채널에 알맞게 알림을 메시지로 변환합니다.
+이 명령어는 `app/Notifications` 디렉터리에 새 알림 클래스를 배치합니다. 각 알림 클래스에는 `via` 메서드와 `toMail`, `toDatabase` 같은 여러 메시지 생성 메서드가 포함되어 있으며, 이 메서드들은 알림을 해당 특정 채널에 맞는 메시지로 변환합니다.
 
 <a name="sending-notifications"></a>
 <!-- ## Sending Notifications -->
@@ -81,7 +81,7 @@ php artisan make:notification InvoicePaid
 ### Using The Notifiable Trait
 
 <!-- Notifications may be sent in two ways: using the `notify` method of the `Notifiable` trait or using the `Notification` [facade](/docs/8.x/facades). The `Notifiable` trait is included on your application's `App\Models\User` model by default: -->
-알림을 보내는 방법에는 두 가지가 있습니다. 첫 번째는 `Notifiable` 트레잇의 `notify` 메서드를 사용하는 것이고, 두 번째는 `Notification` [facade](/docs/8.x/facades)를 사용하는 방법입니다. 애플리케이션의 `App\Models\User` 모델에는 기본적으로 `Notifiable` 트레잇이 포함되어 있습니다.
+알림은 두 가지 방법으로 전송할 수 있습니다. `Notifiable` 트레이트의 `notify` 메서드를 사용하거나, `Notification` [facade](/docs/8.x/facades)를 사용할 수 있습니다. `Notifiable` 트레이트는 기본적으로 애플리케이션의 `App\Models\User` 모델에 포함되어 있습니다.
 
 ```
 <?php
@@ -98,7 +98,7 @@ class User extends Authenticatable
 ```
 
 <!-- The `notify` method that is provided by this trait expects to receive a notification instance: -->
-이 트레잇에서 제공하는 `notify` 메서드는 알림 인스턴스를 인수로 받습니다.
+이 트레이트가 제공하는 `notify` 메서드는 알림 인스턴스를 전달받습니다.
 
 ```
 use App\Notifications\InvoicePaid;
@@ -114,7 +114,7 @@ $user->notify(new InvoicePaid($invoice));
 ### Using The Notification Facade
 
 <!-- Alternatively, you may send notifications via the `Notification` [facade](/docs/8.x/facades). This approach is useful when you need to send a notification to multiple notifiable entities such as a collection of users. To send notifications using the facade, pass all of the notifiable entities and the notification instance to the `send` method: -->
-또 다른 방법으로, `Notification` [facade](/docs/8.x/facades)를 이용해 알림을 보낼 수도 있습니다. 이 방법은 여러 개의 알림 대상(예: 유저 컬렉션)에게 동시에 알림을 보낼 때 유용합니다. 파사드를 사용할 때는, 모든 알림 대상 엔티티들과 알림 인스턴스를 `send` 메서드에 전달하면 됩니다.
+또는 `Notification` [facade](/docs/8.x/facades)를 통해 알림을 전송할 수도 있습니다. 이 방식은 사용자 컬렉션처럼 알림을 받을 수 있는 여러 엔티티에 알림을 보내야 할 때 유용합니다. 파사드를 사용해 알림을 전송하려면, 알림을 받을 모든 엔티티와 알림 인스턴스를 `send` 메서드에 전달하십시오.
 
 ```
 use Illuminate\Support\Facades\Notification;
@@ -163,7 +163,7 @@ public function via($notifiable)
 > 알림을 큐에 등록하기 전에, 반드시 큐 설정을 마치고 [start a worker](/docs/8.x/queues)에 따라 워커를 시작해야 합니다.
 
 <!-- Sending notifications can take time, especially if the channel needs to make an external API call to deliver the notification. To speed up your application's response time, let your notification be queued by adding the `ShouldQueue` interface and `Queueable` trait to your class. The interface and trait are already imported for all notifications generated using the `make:notification` command, so you may immediately add them to your notification class: -->
-알림을 보내는 작업은, 외부 API 호출 등이 수반될 경우 시간이 오래 걸릴 수 있습니다. 애플리케이션의 응답 속도를 높이고 싶다면, 알림을 큐에 등록해서 백그라운드로 처리할 수 있습니다. 이를 위해서는 알림 클래스에 `ShouldQueue` 인터페이스와 `Queueable` 트레잇을 추가해야 합니다. `make:notification` 명령으로 생성한 알림 클래스에는 해당 인터페이스와 트레잇이 이미 임포트되어 있으니, 바로 아래와 같이 사용하시면 됩니다.
+알림 전송에는 시간이 걸릴 수 있습니다. 특히 채널이 알림을 전달하기 위해 외부 API 호출을 해야 한다면 더 그렇습니다. 애플리케이션의 응답 시간을 빠르게 하려면 알림 클래스에 `ShouldQueue` 인터페이스와 `Queueable` 트레이트를 추가하여 알림이 큐에 들어가도록 하십시오. `make:notification` 명령어로 생성된 모든 알림에는 이 인터페이스와 트레이트가 이미 import되어 있으므로, 바로 알림 클래스에 추가할 수 있습니다.
 
 ```
 <?php
@@ -183,7 +183,7 @@ class InvoicePaid extends Notification implements ShouldQueue
 ```
 
 <!-- Once the `ShouldQueue` interface has been added to your notification, you may send the notification like normal. Laravel will detect the `ShouldQueue` interface on the class and automatically queue the delivery of the notification: -->
-`ShouldQueue` 인터페이스를 추가한 후에는 평소와 같이 알림을 보내면 됩니다. Laravel은 클래스에 `ShouldQueue` 인터페이스가 있는지 감지해서, 자동으로 알림 전송을 큐에 등록합니다.
+알림에 `ShouldQueue` 인터페이스가 추가되면, 평소와 같은 방식으로 알림을 전송할 수 있습니다. Laravel은 클래스의 `ShouldQueue` 인터페이스를 감지하고 알림 전달을 자동으로 큐에 넣습니다.
 
 ```
 $user->notify(new InvoicePaid($invoice));
@@ -216,7 +216,7 @@ $user->notify((new InvoicePaid($invoice))->delay([
 #### Customizing The Notification Queue Connection
 
 <!-- By default, queued notifications will be queued using your application's default queue connection. If you would like to specify a different connection that should be used for a particular notification, you may define a `$connection` property on the notification class: -->
-기본적으로 큐잉된 알림은 애플리케이션의 기본 큐 연결을 사용하게 됩니다. 하지만 특정 알림만 별도의 큐 연결을 사용하고 싶다면, 알림 클래스에 `$connection` 속성을 지정할 수 있습니다.
+기본적으로 큐 처리되는 알림은 애플리케이션의 기본 큐 연결(커넥션)을 사용합니다. 하지만 특정 알림에 대해 다른 연결을 사용하고 싶다면, 알림 클래스에 `$connection` 속성을 지정할 수 있습니다:
 
 ```
 /**
@@ -254,10 +254,10 @@ public function viaQueues()
 #### Queued Notifications & Database Transactions
 
 <!-- When queued notifications are dispatched within database transactions, they may be processed by the queue before the database transaction has committed. When this happens, any updates you have made to models or database records during the database transaction may not yet be reflected in the database. In addition, any models or database records created within the transaction may not exist in the database. If your notification depends on these models, unexpected errors can occur when the job that sends the queued notification is processed. -->
-데이터베이스 트랜잭션 내부에서 큐잉된 알림을 디스패치하면, 트랜잭션 커밋 이전에 큐에서 즉시 처리될 수 있습니다. 이렇게 되면 트랜잭션 내에서 변경된 모델이나 테이블 내용이 실제 DB에 반영되기 전에 알림 작업이 실행될 수 있습니다. 트랜잭션 중 생성된 모델/레코드가 아직 DB에 없다면, 알림에서 해당 모델에 의존하는 경우 예기치 않은 오류가 발생할 수 있습니다.
+데이터베이스 트랜잭션 내에서 큐 알림을 디스패치할 경우, 데이터베이스 트랜잭션이 커밋되기 전에 큐 워커가 작업을 처리할 수 있습니다. 이런 상황에서는 트랜잭션에서 변경한 모델 또는 데이터베이스 레코드가 아직 저장되지 않았을 수 있습니다. 또한 트랜잭션 내에서 새로 생성된 레코드가 데이터베이스에 존재하지 않을 수도 있습니다. 만약 알림에서 이런 모델에 의존한다면, 큐 워커에서 작업할 때 예기치 않은 오류가 발생할 수 있습니다.
 
 <!-- If your queue connection's `after_commit` configuration option is set to `false`, you may still indicate that a particular queued notification should be dispatched after all open database transactions have been committed by calling the `afterCommit` method when sending the notification: -->
-만약 큐 연결의 `after_commit` 설정값이 `false`라면, 알림을 보낼 때 `afterCommit` 메서드를 호출하여 반드시 모든 오픈된 DB 트랜잭션 커밋 이후에 큐 작업이 디스패치되도록 지정할 수 있습니다.
+큐 연결의 `after_commit` 설정 옵션이 `false`로 되어 있다면, 알림 전송 시 `afterCommit` 메서드를 호출하여, 모든 데이터베이스 트랜잭션이 커밋된 이후에만 큐 알림이 처리되도록 지정할 수 있습니다:
 
 ```
 use App\Notifications\InvoicePaid;
@@ -266,7 +266,7 @@ $user->notify((new InvoicePaid($invoice))->afterCommit());
 ```
 
 <!-- Alternatively, you may call the `afterCommit` method from your notification's constructor: -->
-또는, 알림 클래스의 생성자에서 `afterCommit` 메서드를 호출할 수도 있습니다.
+또는, 알림 클래스 생성자에서 `afterCommit` 메서드를 호출해도 됩니다:
 
 ```
 <?php
@@ -301,10 +301,10 @@ class InvoicePaid extends Notification implements ShouldQueue
 #### Determining If A Queued Notification Should Be Sent
 
 <!-- After a queued notification has been dispatched for the queue for background processing, it will typically be accepted by a queue worker and sent to its intended recipient. -->
-큐에 등록된 알림은 일반적으로 백그라운드 워커가 받아서 수신자에게 전송합니다.
+큐에 추가된 알림이 백그라운드 처리를 위해 큐에 디스패치되면, 일반적으로 큐 워커가 이를 받아 의도한 수신자에게 전송합니다.
 
 <!-- However, if you would like to make the final determination on whether the queued notification should be sent after it is being processed by a queue worker, you may define a `shouldSend` method on the notification class. If this method returns `false`, the notification will not be sent: -->
-그러나 큐 워커에서 알림을 처리할 때 실제로 보낼지 최종적으로 결정하고 싶다면, 알림 클래스에 `shouldSend` 메서드를 정의할 수 있습니다. 이 메서드가 `false`를 반환하면, 알림은 전송되지 않습니다.
+하지만 큐 워커가 알림을 처리하는 시점에, 큐에 추가된 알림을 실제로 전송할지 최종적으로 결정하고 싶다면 알림 클래스에 `shouldSend` 메서드를 정의할 수 있습니다. 이 메서드가 `false`를 반환하면 알림은 전송되지 않습니다.
 
 ```
 /**
@@ -325,7 +325,7 @@ public function shouldSend($notifiable, $channel)
 ### On-Demand Notifications
 
 <!-- Sometimes you may need to send a notification to someone who is not stored as a "user" of your application. Using the `Notification` facade's `route` method, you may specify ad-hoc notification routing information before sending the notification: -->
-때로는 애플리케이션의 "유저"로 저장되어 있지 않은 사람에게도 알림을 보내야 할 때가 있습니다. 이럴 때는 `Notification` 파사드의 `route` 메서드를 이용해 임의로 전달 경로를 지정한 뒤 알림을 보낼 수 있습니다.
+때로는 애플리케이션의 "사용자"로 저장되어 있지 않은 사람에게 알림을 보내야 할 수 있습니다. `Notification` 파사드의 `route` 메서드를 사용하면 알림을 보내기 전에 임시 알림 라우팅 정보를 지정할 수 있습니다.
 
 ```
 Notification::route('mail', 'taylor@example.com')
@@ -335,7 +335,7 @@ Notification::route('mail', 'taylor@example.com')
 ```
 
 <!-- If you would like to provide the recipient's name when sending an on-demand notification to the `mail` route, you may provide an array that contains the email address as the key and the name as the value of the first element in the array: -->
-온디맨드 알림을 `mail` 경로(route)로 보낼 때 수신자 이름까지 함께 전달하고 싶다면, 배열의 첫 번째 요소에 이메일 주소를 키로, 이름을 값으로 갖는 배열을 전달하면 됩니다.
+`mail` 라우트로 온디맨드 알림을 보낼 때 수신자의 이름을 함께 제공하고 싶다면, 배열의 첫 번째 요소에서 이메일 주소를 키로, 이름을 값으로 포함하는 배열을 전달할 수 있습니다.
 
 ```
 Notification::route('mail', [
@@ -352,7 +352,7 @@ Notification::route('mail', [
 ### Formatting Mail Messages
 
 <!-- If a notification supports being sent as an email, you should define a `toMail` method on the notification class. This method will receive a `$notifiable` entity and should return an `Illuminate\Notifications\Messages\MailMessage` instance. -->
-알림이 이메일로 발송되는 것을 지원하려면, 알림 클래스에 `toMail` 메서드를 정의해야 합니다. 이 메서드는 `$notifiable` 엔티티를 받아서, `Illuminate\Notifications\Messages\MailMessage` 인스턴스를 반환해야 합니다.
+알림이 이메일로 전송될 수 있다면 알림 클래스에 `toMail` 메서드를 정의해야 합니다. 이 메서드는 `$notifiable` 엔티티를 전달받고 `Illuminate\Notifications\Messages\MailMessage` 인스턴스를 반환해야 합니다.
 
 <!-- The `MailMessage` class contains a few simple methods to help you build transactional email messages. Mail messages may contain lines of text as well as a "call to action". Let's take a look at an example `toMail` method: -->
 `MailMessage` 클래스에는 트랜잭션성 이메일 메시지 작성을 도와주는 다양한 간단한 메서드가 포함되어 있습니다. 메일 메시지에는 일반 텍스트뿐만 아니라 "콜 투 액션(call to action)" 버튼도 포함시킬 수 있습니다. 다음은 `toMail` 메서드의 예시입니다.
@@ -380,7 +380,7 @@ public function toMail($notifiable)
 > 위 예시처럼 `toMail` 메서드에서 `$this->invoice->id`를 사용하고 있습니다. 알림 메시지를 만들 때 필요한 모든 데이터를 생성자에 넣어 넘겨줄 수 있습니다.
 
 <!-- In this example, we register a greeting, a line of text, a call to action, and then another line of text. These methods provided by the `MailMessage` object make it simple and fast to format small transactional emails. The mail channel will then translate the message components into a beautiful, responsive HTML email template with a plain-text counterpart. Here is an example of an email generated by the `mail` channel: -->
-이 예시에서는 인사말, 한 줄 메시지, 액션 버튼, 그리고 또 한 줄 메시지를 등록합니다. `MailMessage` 객체가 제공하는 이 메서드들을 활용하면 간단하고 빠르게 트랜잭션성 메일을 포맷할 수 있습니다. 메일 채널은 메시지의 각 요소들을 보기 좋은 반응형 HTML 이메일 템플릿(그리고 평문 텍스트 버전)으로 자동 변환합니다. 아래는 `mail` 채널로 발송된 이메일 예시입니다.
+이 예시에서는 인사말, 텍스트 줄, 행동 유도, 그리고 또 다른 텍스트 줄을 등록합니다. `MailMessage` 객체가 제공하는 이러한 메서드를 사용하면 작은 트랜잭션 이메일을 쉽고 빠르게 구성할 수 있습니다. 그런 다음 메일 채널은 메시지 구성 요소를 보기 좋은 반응형 HTML 이메일 템플릿과 그에 대응하는 일반 텍스트 버전으로 변환합니다. 다음은 `mail` 채널이 생성한 이메일 예시입니다.
 
 <!-- <img src="https://laravel.com/img/docs/notification-example-2.png"/> -->
 <img src="https://laravel.com/img/docs/notification-example-2.png" />
@@ -393,7 +393,7 @@ public function toMail($notifiable)
 #### Other Mail Notification Formatting Options
 
 <!-- Instead of defining the "lines" of text in the notification class, you may use the `view` method to specify a custom template that should be used to render the notification email: -->
-알림 클래스에서 "라인" 단위 메시지를 직접 정의하는 대신, `view` 메서드를 사용해 커스텀 템플릿을 지정하여 알림 이메일을 렌더링할 수도 있습니다.
+알림 클래스에서 텍스트 "줄"을 정의하는 대신, `view` 메서드를 사용하여 알림 이메일을 렌더링할 때 사용할 커스텀 템플릿을 지정할 수 있습니다.
 
 ```
 /**
@@ -411,7 +411,7 @@ public function toMail($notifiable)
 ```
 
 <!-- You may specify a plain-text view for the mail message by passing the view name as the second element of an array that is given to the `view` method: -->
-메일 메시지에 대해 별도의 평문 템플릿을 사용하고 싶다면, `view` 메서드에 이름이 들어있는 배열을 전달하면 됩니다(두 번째 요소에 평문 템플릿).
+또한, 메일 메시지에 대해 plain-text 전용 뷰를 지정하고 싶다면, `view` 메서드에 전달하는 배열의 두 번째 원소로 plain-text 뷰명을 전달하면 됩니다:
 
 ```
 /**
@@ -434,7 +434,7 @@ public function toMail($notifiable)
 #### Error Messages
 
 <!-- Some notifications inform users of errors, such as a failed invoice payment. You may indicate that a mail message is regarding an error by calling the `error` method when building your message. When using the `error` method on a mail message, the call to action button will be red instead of black: -->
-일부 알림은 청구 실패 등 오류 발생 사실을 사용자에게 알려주는 역할도 합니다. 이런 경우 메시지를 만들 때 `error` 메서드를 호출해 해당 메시지가 에러와 관련됨을 표시할 수 있습니다. `error` 메서드를 호출하면, 콜 투 액션 버튼이 검정이 아니라 빨간색으로 바뀝니다.
+일부 알림은 송장 결제 실패와 같은 오류를 사용자에게 알려줍니다. 메시지를 작성할 때 `error` 메서드를 호출하면 해당 메일 메시지가 오류와 관련된 것임을 나타낼 수 있습니다. 메일 메시지에서 `error` 메서드를 사용하면 행동 유도 버튼이 검은색 대신 빨간색으로 표시됩니다.
 
 ```
 /**
@@ -457,7 +457,7 @@ public function toMail($notifiable)
 ### Customizing The Sender
 
 <!-- By default, the email's sender / from address is defined in the `config/mail.php` configuration file. However, you may specify the from address for a specific notification using the `from` method: -->
-기본적으로 이메일의 발신자/From 주소 정보는 `config/mail.php` 설정 파일에서 정의됩니다. 하지만, 특정 알림에 대해 발신자 주소를 별도로 지정하고 싶을 때는 `from` 메서드를 사용할 수 있습니다.
+기본적으로 이메일의 발신자(From) 주소는 `config/mail.php` 설정 파일에서 정의됩니다. 그러나 특정 알림에 대해 발신자 주소를 다르게 지정하고 싶다면, `from` 메서드를 사용하면 됩니다:
 
 ```
 /**
@@ -479,7 +479,7 @@ public function toMail($notifiable)
 ### Customizing The Recipient
 
 <!-- When sending notifications via the `mail` channel, the notification system will automatically look for an `email` property on your notifiable entity. You may customize which email address is used to deliver the notification by defining a `routeNotificationForMail` method on the notifiable entity: -->
-`mail` 채널로 알림을 보낼 때, 시스템은 기본적으로 알림 대상 엔티티의 `email` 속성을 사용합니다. 만약 알림이 다른 이메일 주소로 전달되길 원한다면, 노티피어블(알림을 받을 수 있는) 엔티티에 `routeNotificationForMail` 메서드를 정의하면 됩니다.
+`mail` 채널을 통해 알림을 보낼 때, 알림 시스템은 수신자 엔티티에서 자동으로 `email` 속성을 찾아 메일을 보냅니다. 만약 사용할 이메일 주소를 직접 지정하고 싶다면, 수신자 모델에 `routeNotificationForMail` 메서드를 정의하면 됩니다:
 
 ```
 <?php
@@ -515,7 +515,7 @@ class User extends Authenticatable
 ### Customizing The Subject
 
 <!-- By default, the email's subject is the class name of the notification formatted to "Title Case". So, if your notification class is named `InvoicePaid`, the email's subject will be `Invoice Paid`. If you would like to specify a different subject for the message, you may call the `subject` method when building your message: -->
-기본적으로 이메일 제목(subject)은 알림 클래스명을 "Title Case" 형태로 변환한 값입니다. 예를 들어, 알림 클래스가 `InvoicePaid`라면 이메일 제목은 `Invoice Paid`가 됩니다. 다른 제목을 사용하고 싶다면 메시지 작성 시 `subject` 메서드를 호출하면 됩니다.
+기본적으로 이메일의 제목은 알림 클래스의 이름을 “타이틀 케이스” 형식으로 변환해서 사용합니다. 예를 들어 알림 클래스가 `InvoicePaid`라면, 이메일 제목은 `Invoice Paid`가 됩니다. 직접 제목을 정하고 싶다면 메시지를 만들 때 `subject` 메서드를 사용할 수 있습니다:
 
 ```
 /**
@@ -537,7 +537,7 @@ public function toMail($notifiable)
 ### Customizing The Mailer
 
 <!-- By default, the email notification will be sent using the default mailer defined in the `config/mail.php` configuration file. However, you may specify a different mailer at runtime by calling the `mailer` method when building your message: -->
-기본적으로 이메일 알림은 `config/mail.php`에서 지정된 기본 메일러를 사용해 발송됩니다. 하지만 메시지를 만들 때 `mailer` 메서드를 호출하면 다른 메일러로 전송할 수 있습니다.
+알림이 이메일로 전송될 때는 기본적으로 `config/mail.php` 파일에 정의된 기본 메일러를 사용합니다. 하지만 런타임에 다른 메일러를 사용하고 싶다면, 메시지를 빌드할 때 `mailer` 메서드를 호출하면 됩니다:
 
 ```
 /**
@@ -570,7 +570,7 @@ php artisan vendor:publish --tag=laravel-notifications
 ### Attachments
 
 <!-- To add attachments to an email notification, use the `attach` method while building your message. The `attach` method accepts the absolute path to the file as its first argument: -->
-이메일 알림에 파일을 첨부하려면, 메시지 작성 시 `attach` 메서드를 사용하면 됩니다. `attach` 메서드의 첫 번째 인수로는 파일의 절대 경로를 지정합니다.
+이메일 알림에 첨부 파일을 추가하려면 메시지를 작성할 때 `attach` 메서드를 사용하십시오. `attach` 메서드는 첫 번째 인수로 파일의 절대 경로를 받습니다.
 
 ```
 /**
@@ -588,7 +588,7 @@ public function toMail($notifiable)
 ```
 
 <!-- When attaching files to a message, you may also specify the display name and / or MIME type by passing an `array` as the second argument to the `attach` method: -->
-메시지에 파일을 첨부할 때, `attach` 메서드의 두 번째 인수로 `array`를 전달하여 표시될 파일명이나 MIME 타입을 지정할 수도 있습니다.
+메시지에 파일을 첨부할 때, `attach` 메서드의 두 번째 인수로 `array`를 전달하여 표시 이름 또는 MIME 타입을 지정할 수도 있습니다:
 
 ```
 /**
@@ -609,7 +609,7 @@ public function toMail($notifiable)
 ```
 
 <!-- Unlike attaching files in mailable objects, you may not attach a file directly from a storage disk using `attachFromStorage`. You should rather use the `attach` method with an absolute path to the file on the storage disk. Alternatively, you could return a [mailable](/docs/8.x/mail#generating-mailables) from the `toMail` method: -->
-메일러블 객체에서 파일을 첨부할 때와 달리, 알림에서는 `attachFromStorage`를 직접 사용할 수 없습니다. 대신, 파일의 절대 경로를 `attach` 메서드에 전달해야 합니다. 또는, `toMail` 메서드에서 [mailable](/docs/8.x/mail#generating-mailables)을 반환하는 방식도 사용할 수 있습니다.
+mailable 객체에서 파일을 첨부할 때와 달리, 알림에서는 `attachFromStorage` 메서드를 직접 사용할 수 없습니다. 대신, storage 디스크 내 파일의 절대 경로를 `attach` 메서드에 전달해야 합니다. 또는, `toMail` 메서드에서 [mailable](/docs/8.x/mail#generating-mailables)을 반환하는 것도 가능합니다:
 
 ```
 use App\Mail\InvoicePaid as InvoicePaidMailable;
@@ -634,7 +634,7 @@ public function toMail($notifiable)
 #### Raw Data Attachments
 
 <!-- The `attachData` method may be used to attach a raw string of bytes as an attachment. When calling the `attachData` method, you should provide the filename that should be assigned to the attachment: -->
-`attachData` 메서드는 바이트로 이루어진 원시 문자열 데이터를 첨부파일로 첨부할 때 사용할 수 있습니다. `attachData` 메서드를 호출할 때는 첨부파일에 지정할 파일명을 함께 전달해야 합니다.
+`attachData` 메서드는 원시 바이트 문자열을 첨부 파일로 첨부하는 데 사용할 수 있습니다. `attachData` 메서드를 호출할 때는 첨부 파일에 지정할 파일 이름을 제공해야 합니다.
 
 ```
 /**
@@ -658,7 +658,7 @@ public function toMail($notifiable)
 ### Using Mailables
 
 <!-- If needed, you may return a full [mailable object](/docs/8.x/mail) from your notification's `toMail` method. When returning a `Mailable` instead of a `MailMessage`, you will need to specify the message recipient using the mailable object's `to` method: -->
-필요하다면, 알림의 `toMail` 메서드에서 [mailable object](/docs/8.x/mail) 전체를 반환할 수 있습니다. `MailMessage` 대신 `Mailable` 객체를 반환하는 경우, 수신자는 mailable 객체의 `to` 메서드로 명시해주어야 합니다.
+필요하다면 알림의 `toMail` 메서드에서 전체 [mailable object](/docs/8.x/mail)를 반환할 수 있습니다. `MailMessage` 대신 `Mailable`을 반환할 때는 mailable 객체의 `to` 메서드를 사용하여 메시지 수신자를 지정해야 합니다.
 
 ```
 use App\Mail\InvoicePaid as InvoicePaidMailable;
@@ -681,7 +681,7 @@ public function toMail($notifiable)
 #### Mailables & On-Demand Notifications
 
 <!-- If you are sending an [on-demand notification](#on-demand-notifications), the `$notifiable` instance given to the `toMail` method will be an instance of `Illuminate\Notifications\AnonymousNotifiable`, which offers a `routeNotificationFor` method that may be used to retrieve the email address the on-demand notification should be sent to: -->
-[on-demand notification](#on-demand-notifications)을 보낼 때 알림의 `toMail` 메서드로 전달되는 `$notifiable` 인스턴스는 `Illuminate\Notifications\AnonymousNotifiable`의 인스턴스로, `routeNotificationFor` 메서드를 제공해 온디맨드 알림이 발송되어야 할 이메일 주소를 가져올 수 있습니다.
+[on-demand notification](#on-demand-notifications)을 발송할 경우, `toMail` 메서드에 전달되는 `$notifiable` 인스턴스는 `Illuminate\Notifications\AnonymousNotifiable`의 인스턴스입니다. 이 객체에서는 `routeNotificationFor` 메서드를 활용해 해당 on-demand 알림을 보내야 할 이메일 주소를 쉽게 가져올 수 있습니다.
 
 ```
 use App\Mail\InvoicePaid as InvoicePaidMailable;
@@ -709,7 +709,7 @@ public function toMail($notifiable)
 ### Previewing Mail Notifications
 
 <!-- When designing a mail notification template, it is convenient to quickly preview the rendered mail message in your browser like a typical Blade template. For this reason, Laravel allows you to return any mail message generated by a mail notification directly from a route closure or controller. When a `MailMessage` is returned, it will be rendered and displayed in the browser, allowing you to quickly preview its design without needing to send it to an actual email address: -->
-메일 알림 템플릿을 디자인할 때, 일반 Blade 템플릿을 렌더링하는 것처럼 브라우저에서 미리보기 기능을 활용하면 편리합니다. 이를 위해, Laravel에서는 메일 알림에서 생성된 mail 메시지를 바로 라우트 클로저나 컨트롤러에서 반환할 수 있습니다. `MailMessage`가 반환되면, 실제 이메일로 발송하지 않고도 브라우저에서 바로 렌더링된 형태로 디자인 결과를 미리 볼 수 있습니다.
+메일 알림 템플릿을 디자인할 때는 일반적인 Blade 템플릿처럼 렌더링된 메일 메시지를 브라우저에서 빠르게 미리 볼 수 있으면 편리합니다. 이를 위해 Laravel은 메일 알림이 생성한 어떤 메일 메시지든 라우트 클로저나 컨트롤러에서 직접 반환할 수 있도록 지원합니다. `MailMessage`가 반환되면 브라우저에서 렌더링되어 표시되므로, 실제 이메일 주소로 전송하지 않고도 디자인을 빠르게 미리 볼 수 있습니다.
 
 ```
 use App\Models\Invoice;
@@ -728,21 +728,21 @@ Route::get('/notification', function () {
 ## Markdown Mail Notifications
 
 <!-- Markdown mail notifications allow you to take advantage of the pre-built templates of mail notifications, while giving you more freedom to write longer, customized messages. Since the messages are written in Markdown, Laravel is able to render beautiful, responsive HTML templates for the messages while also automatically generating a plain-text counterpart. -->
-마크다운(Markdown) 메일 알림은 사전에 준비된 템플릿을 활용하면서도 자유롭게 길고 맞춤화된 메시지를 작성할 수 있는 기능입니다. 메시지가 마크다운으로 작성되므로, Laravel은 메시지를 미려하고 반응형인 HTML 템플릿으로 렌더링할 수 있으며, 동시에 자동으로 일반 텍스트 버전도 생성합니다.
+Markdown 메일 알림을 사용하면 미리 만들어진 메일 알림 템플릿을 활용하면서도, 더 길고 사용자 정의된 메시지를 자유롭게 작성할 수 있습니다. 메시지는 Markdown으로 작성되므로 Laravel은 보기 좋고 반응형인 HTML 템플릿을 렌더링할 수 있으며, 동시에 일반 텍스트 버전도 자동으로 생성합니다.
 
 <a name="generating-the-message"></a>
 <!-- ### Generating The Message -->
 ### Generating The Message
 
 <!-- To generate a notification with a corresponding Markdown template, you may use the `--markdown` option of the `make:notification` Artisan command: -->
-마크다운 템플릿을 사용하는 알림을 생성하려면, Artisan의 `make:notification` 명령어에 `--markdown` 옵션을 사용할 수 있습니다.
+해당 Markdown 템플릿을 사용하는 알림을 생성하려면 `make:notification` Artisan 명령어의 `--markdown` 옵션을 사용할 수 있습니다.
 
 ```
 php artisan make:notification InvoicePaid --markdown=mail.invoice.paid
 ```
 
 <!-- Like all other mail notifications, notifications that use Markdown templates should define a `toMail` method on their notification class. However, instead of using the `line` and `action` methods to construct the notification, use the `markdown` method to specify the name of the Markdown template that should be used. An array of data you wish to make available to the template may be passed as the method's second argument: -->
-다른 메일 알림과 마찬가지로, 마크다운 템플릿을 사용하는 알림 클래스에도 `toMail` 메서드를 정의해야 합니다. 하지만, 알림 메시지를 구성할 때 `line`과 `action` 메서드 대신, 사용할 마크다운 템플릿의 이름을 `markdown` 메서드로 지정합니다. 템플릿에서 사용할 데이터를 배열 형태로 두 번째 인자로 전달할 수 있습니다.
+다른 모든 메일 알림과 마찬가지로, Markdown 템플릿을 사용하는 알림도 알림 클래스에 `toMail` 메서드를 정의해야 합니다. 다만 알림을 구성할 때 `line`과 `action` 메서드를 사용하는 대신, 사용할 Markdown 템플릿의 이름을 지정하기 위해 `markdown` 메서드를 사용합니다. 템플릿에서 사용할 수 있게 만들 데이터 배열은 이 메서드의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 /**
@@ -788,7 +788,7 @@ Thanks,<br>
 #### Button Component
 
 <!-- The button component renders a centered button link. The component accepts two arguments, a `url` and an optional `color`. Supported colors are `primary`, `green`, and `red`. You may add as many button components to a notification as you wish: -->
-버튼 컴포넌트는 가운데 정렬된 버튼 링크를 렌더링합니다. 이 컴포넌트는 `url`과 선택적으로 `color` 두 가지 인자를 받을 수 있습니다. 지원되는 색상은 `primary`, `green`, `red`입니다. 한 알림에 필요한 만큼 버튼 컴포넌트를 추가할 수 있습니다.
+버튼 컴포넌트는 가운데 정렬된 버튼 링크를 렌더링합니다. 이 컴포넌트는 `url`과 선택 사항인 `color` 두 가지 인수를 받습니다. 지원되는 색상은 `primary`, `green`, `red`입니다. 알림에는 원하는 만큼 버튼 컴포넌트를 추가할 수 있습니다.
 
 ```
 @component('mail::button', ['url' => $url, 'color' => 'green'])
@@ -801,7 +801,7 @@ View Invoice
 #### Panel Component
 
 <!-- The panel component renders the given block of text in a panel that has a slightly different background color than the rest of the notification. This allows you to draw attention to a given block of text: -->
-패널 컴포넌트는 지정한 텍스트 블록을 알림 본문과는 구분된 약간 다른 배경색의 패널로 표시합니다. 강조하고 싶은 특정 텍스트 블록이 있을 때 유용하게 사용할 수 있습니다.
+패널 컴포넌트는 주어진 텍스트 블록을 알림의 나머지 부분과 약간 다른 배경색을 가진 패널 안에 렌더링합니다. 이를 통해 특정 텍스트 블록에 독자의 주의를 끌 수 있습니다.
 
 ```
 @component('mail::panel')
@@ -814,7 +814,7 @@ This is the panel content.
 #### Table Component
 
 <!-- The table component allows you to transform a Markdown table into an HTML table. The component accepts the Markdown table as its content. Table column alignment is supported using the default Markdown table alignment syntax: -->
-테이블 컴포넌트를 사용하면 마크다운 테이블을 HTML 테이블로 변환할 수 있습니다. 이 컴포넌트의 내용으로 마크다운 테이블을 넘겨주면 됩니다. 마크다운 기본 테이블 정렬 문법을 활용해 컬럼 정렬도 지원합니다.
+테이블 컴포넌트를 사용하면 Markdown 테이블을 HTML 테이블로 변환할 수 있습니다. 이 컴포넌트는 Markdown 테이블을 콘텐츠로 받습니다. 테이블 컬럼 정렬은 기본 Markdown 테이블 정렬 문법을 사용하여 지원됩니다.
 
 ```
 @component('mail::table')
@@ -830,24 +830,24 @@ This is the panel content.
 ### Customizing The Components
 
 <!-- You may export all of the Markdown notification components to your own application for customization. To export the components, use the `vendor:publish` Artisan command to publish the `laravel-mail` asset tag: -->
-알림에서 사용하는 마크다운 컴포넌트들은 모두 직접 앱 내에서 복사해 자유롭게 커스터마이즈할 수 있습니다. 컴포넌트를 내 앱에 내보내려면 `laravel-mail` 에셋 태그를 활용해 `vendor:publish` Artisan 명령어를 실행하세요.
+모든 Markdown 알림 컴포넌트를 애플리케이션으로 내보내 사용자 정의할 수 있습니다. 컴포넌트를 내보내려면 `vendor:publish` Artisan 명령어를 사용하여 `laravel-mail` 에셋 태그를 게시합니다.
 
 ```
 php artisan vendor:publish --tag=laravel-mail
 ```
 
 <!-- This command will publish the Markdown mail components to the `resources/views/vendor/mail` directory. The `mail` directory will contain an `html` and a `text` directory, each containing their respective representations of every available component. You are free to customize these components however you like. -->
-이 명령은 마크다운 메일 컴포넌트들을 `resources/views/vendor/mail` 디렉토리에 복사합니다. `mail` 디렉토리 안에는 각 컴포넌트의 HTML, 텍스트 버전이 각각 `html`, `text` 디렉토리에 들어있습니다. 이 컴포넌트들은 원하는 대로 자유롭게 커스터마이즈 가능합니다.
+이 명령어는 Markdown 메일 컴포넌트를 `resources/views/vendor/mail` 디렉터리에 게시합니다. `mail` 디렉터리에는 `html` 디렉터리와 `text` 디렉터리가 포함되며, 각 디렉터리에는 사용 가능한 모든 컴포넌트의 해당 표현이 들어 있습니다. 이 컴포넌트들은 원하는 방식으로 자유롭게 사용자 정의할 수 있습니다.
 
 <a name="customizing-the-css"></a>
 <!-- #### Customizing The CSS -->
 #### Customizing The CSS
 
 <!-- After exporting the components, the `resources/views/vendor/mail/html/themes` directory will contain a `default.css` file. You may customize the CSS in this file and your styles will automatically be in-lined within the HTML representations of your Markdown notifications. -->
-컴포넌트를 내보낸 뒤에는 `resources/views/vendor/mail/html/themes` 디렉토리에 `default.css` 파일이 생성됩니다. 이 파일의 CSS를 수정하면, 스타일이 자동으로 각 마크다운 알림의 HTML 본문에 인라인 방식으로 반영됩니다.
+컴포넌트를 내보낸 후에는 `resources/views/vendor/mail/html/themes` 디렉터리에 `default.css` 파일이 포함됩니다. 이 파일의 CSS를 사용자 정의할 수 있으며, 작성한 스타일은 Markdown 알림의 HTML 표현 안에 자동으로 인라인 처리됩니다.
 
 <!-- If you would like to build an entirely new theme for Laravel's Markdown components, you may place a CSS file within the `html/themes` directory. After naming and saving your CSS file, update the `theme` option of the `mail` configuration file to match the name of your new theme. -->
-만약 Laravel 마크다운 컴포넌트에 대해 완전히 새로운 테마를 생성하고 싶다면, `html/themes` 디렉토리에 CSS 파일을 추가하면 됩니다. 파일명을 지정해 저장한 뒤, `mail` 설정 파일의 `theme` 옵션에서 해당 테마명을 지정하세요.
+Laravel의 Markdown 컴포넌트를 위한 완전히 새로운 테마를 만들고 싶다면 `html/themes` 디렉터리 안에 CSS 파일을 배치하면 됩니다. CSS 파일의 이름을 정하고 저장한 뒤, `mail` 설정 파일의 `theme` 옵션을 새 테마 이름과 일치하도록 업데이트합니다.
 
 <!-- To customize the theme for an individual notification, you may call the `theme` method while building the notification's mail message. The `theme` method accepts the name of the theme that should be used when sending the notification: -->
 특정 알림 한 건에 대해서만 별도의 테마를 적용하고 싶다면, 알림의 메일 메시지를 빌드하는 과정에서 `theme` 메서드를 활용하면 됩니다. `theme` 메서드는 알림 발송 시 사용할 테마의 이름을 인자로 받습니다.
@@ -877,10 +877,10 @@ public function toMail($notifiable)
 ### Prerequisites
 
 <!-- The `database` notification channel stores the notification information in a database table. This table will contain information such as the notification type as well as a JSON data structure that describes the notification. -->
-`database` 알림 채널은 알림 정보를 데이터베이스 테이블에 저장합니다. 이 테이블에는 알림 타입과 알림에 대한 정보를 설명하는 JSON 데이터 구조 등이 기록됩니다.
+`database` 알림 채널은 알림 정보를 데이터베이스 테이블에 저장합니다. 이 테이블에는 알림 유형과 알림을 설명하는 JSON 데이터 구조 같은 정보가 포함됩니다.
 
 <!-- You can query the table to display the notifications in your application's user interface. But, before you can do that, you will need to create a database table to hold your notifications. You may use the `notifications:table` command to generate a [migration](/docs/8.x/migrations) with the proper table schema: -->
-저장된 알림을 애플리케이션 UI에서 조회해 표시할 수 있습니다. 그러나 이를 위해 먼저 알림 정보를 저장할 전용 데이터베이스 테이블이 필요합니다. `notifications:table` 명령어를 사용해 적절한 테이블 스키마를 가진 [migration](/docs/8.x/migrations)을 생성할 수 있습니다.
+이 테이블을 조회하여 애플리케이션 사용자 인터페이스에 알림을 표시할 수 있습니다. 그 전에 알림 정보를 저장할 데이터베이스 테이블을 먼저 만들어야 합니다. `notifications:table` 명령을 이용해 적절한 테이블 스키마를 가진 [migration](/docs/8.x/migrations) 파일을 생성할 수 있습니다.
 
 ```
 php artisan notifications:table
@@ -893,7 +893,7 @@ php artisan migrate
 ### Formatting Database Notifications
 
 <!-- If a notification supports being stored in a database table, you should define a `toDatabase` or `toArray` method on the notification class. This method will receive a `$notifiable` entity and should return a plain PHP array. The returned array will be encoded as JSON and stored in the `data` column of your `notifications` table. Let's take a look at an example `toArray` method: -->
-알림을 데이터베이스 테이블에 저장하려면 알림 클래스에 `toDatabase` 또는 `toArray` 메서드를 정의해야 합니다. 이 메서드는 `$notifiable` 엔터티를 전달받고, 일반 PHP 배열을 반환해야 합니다. 반환된 배열은 JSON으로 인코딩되어 `notifications` 테이블의 `data` 컬럼에 저장됩니다. 아래는 예시 `toArray` 메서드입니다.
+알림이 데이터베이스 테이블에 저장되는 기능을 지원한다면, 알림 클래스에 `toDatabase` 또는 `toArray` 메서드를 정의해야 합니다. 이 메서드는 `$notifiable` 엔티티를 전달받고 일반 PHP 배열을 반환해야 합니다. 반환된 배열은 JSON으로 인코딩되어 `notifications` 테이블의 `data` 컬럼에 저장됩니다. 다음은 `toArray` 메서드 예시입니다.
 
 ```
 /**
@@ -916,14 +916,14 @@ public function toArray($notifiable)
 #### `toDatabase` Vs. `toArray`
 
 <!-- The `toArray` method is also used by the `broadcast` channel to determine which data to broadcast to your JavaScript powered frontend. If you would like to have two different array representations for the `database` and `broadcast` channels, you should define a `toDatabase` method instead of a `toArray` method. -->
-`toArray` 메서드는 `broadcast` 채널이 프론트엔드로 브로드캐스트할 데이터를 결정할 때도 사용됩니다. 만약 `database` 채널과 `broadcast` 채널에서 각각 다르게 배열 구조를 만들고 싶다면, `toArray` 대신 `toDatabase` 메서드를 정의하면 됩니다.
+`toArray` 메서드는 `broadcast` 채널에서도 JavaScript 기반 프론트엔드로 브로드캐스트할 데이터를 결정하는 데 사용됩니다. 만약 `database` 채널과 `broadcast` 채널에서 서로 다른 데이터 구조를 반환하고 싶다면, `toArray` 대신 `toDatabase` 메서드를 별도로 정의해야 합니다.
 
 <a name="accessing-the-notifications"></a>
 <!-- ### Accessing The Notifications -->
 ### Accessing The Notifications
 
 <!-- Once notifications are stored in the database, you need a convenient way to access them from your notifiable entities. The `Illuminate\Notifications\Notifiable` trait, which is included on Laravel's default `App\Models\User` model, includes a `notifications` [Eloquent relationship](/docs/8.x/eloquent-relationships) that returns the notifications for the entity. To fetch notifications, you may access this method like any other Eloquent relationship. By default, notifications will be sorted by the `created_at` timestamp with the most recent notifications at the beginning of the collection: -->
-알림이 데이터베이스에 저장되면, 수신 가능한 엔터티(예: User)로부터 알림을 쉽게 불러와 사용하는 것이 중요합니다. Laravel 기본 `App\Models\User` 모델에 포함된 `Illuminate\Notifications\Notifiable` 트레이트에는 해당 엔터티의 알림들을 반환하는 `notifications` [Eloquent relationship](/docs/8.x/eloquent-relationships)가 있습니다. 이 메서드는 일반 Eloquent 연관관계와 마찬가지로 접근할 수 있으며, 기본적으로 `created_at` 타임스탬프 내림차순(최신순)으로 알림이 정렬됩니다.
+알림이 데이터베이스에 저장되면, 알림을 받을 수 있는 엔티티에서 해당 알림에 편리하게 접근할 방법이 필요합니다. Laravel의 기본 `App\Models\User` 모델에 포함되어 있는 `Illuminate\Notifications\Notifiable` 트레이트는 해당 엔티티의 알림을 반환하는 `notifications` [Eloquent relationship](/docs/8.x/eloquent-relationships)를 포함합니다. 알림을 가져오려면 다른 Eloquent 연관관계와 마찬가지로 이 메서드에 접근하면 됩니다. 기본적으로 알림은 `created_at` 타임스탬프를 기준으로 정렬되며, 가장 최근 알림이 컬렉션의 앞쪽에 배치됩니다.
 
 ```
 $user = App\Models\User::find(1);
@@ -934,7 +934,7 @@ foreach ($user->notifications as $notification) {
 ```
 
 <!-- If you want to retrieve only the "unread" notifications, you may use the `unreadNotifications` relationship. Again, these notifications will be sorted by the `created_at` timestamp with the most recent notifications at the beginning of the collection: -->
-"읽지 않은" 알림만 가져오고 싶다면, `unreadNotifications` 연관관계를 사용하면 됩니다. 역시 이 알림들도 `created_at` 타임스탬프 기준 최신순으로 정렬됩니다.
+"읽지 않은" 알림만 가져오고 싶다면 `unreadNotifications` 연관관계를 사용할 수 있습니다. 이 경우에도 알림은 `created_at` 타임스탬프를 기준으로 정렬되며, 가장 최근 알림이 컬렉션의 앞쪽에 배치됩니다.
 
 ```
 $user = App\Models\User::find(1);
@@ -952,7 +952,7 @@ foreach ($user->unreadNotifications as $notification) {
 ### Marking Notifications As Read
 
 <!-- Typically, you will want to mark a notification as "read" when a user views it. The `Illuminate\Notifications\Notifiable` trait provides a `markAsRead` method, which updates the `read_at` column on the notification's database record: -->
-일반적으로 사용자가 알림을 조회하면 '읽음' 상태로 표시하고 싶을 것입니다. `Illuminate\Notifications\Notifiable` 트레이트는 `markAsRead` 메서드를 제공하여 데이터베이스의 알림 레코드의 `read_at` 컬럼을 업데이트합니다.
+일반적으로 사용자가 알림을 확인하면 해당 알림을 "읽음"으로 표시하고 싶을 것입니다. `Illuminate\Notifications\Notifiable` 트레이트는 알림의 데이터베이스 레코드에서 `read_at` 컬럼을 업데이트하는 `markAsRead` 메서드를 제공합니다.
 
 ```
 $user = App\Models\User::find(1);
@@ -963,7 +963,7 @@ foreach ($user->unreadNotifications as $notification) {
 ```
 
 <!-- However, instead of looping through each notification, you may use the `markAsRead` method directly on a collection of notifications: -->
-각 알림을 반복 처리하는 대신, 전체 알림 컬렉션에 대해 바로 `markAsRead`를 호출할 수도 있습니다.
+하지만 각 알림을 반복 처리하는 대신, 알림 컬렉션에 직접 `markAsRead` 메서드를 사용할 수도 있습니다.
 
 ```
 $user->unreadNotifications->markAsRead();
@@ -979,7 +979,7 @@ $user->unreadNotifications()->update(['read_at' => now()]);
 ```
 
 <!-- You may `delete` the notifications to remove them from the table entirely: -->
-알림을 테이블에서 완전히 삭제하고 싶다면 `delete` 메서드를 호출하면 됩니다.
+알림을 테이블에서 완전히 제거하려면 `delete`를 사용할 수 있습니다.
 
 ```
 $user->notifications()->delete();
@@ -994,14 +994,14 @@ $user->notifications()->delete();
 ### Prerequisites
 
 <!-- Before broadcasting notifications, you should configure and be familiar with Laravel's [event broadcasting](/docs/8.x/broadcasting) services. Event broadcasting provides a way to react to server-side Laravel events from your JavaScript powered frontend. -->
-알림을 브로드캐스트하기 전에, Laravel의 [event broadcasting](/docs/8.x/broadcasting) 서비스에 대해 설정 및 기본 개념 숙지가 필요합니다. 이벤트 브로드캐스팅은 Laravel의 서버사이드 이벤트에 자바스크립트 프론트엔드가 반응하도록 만드는 기능입니다.
+알림을 브로드캐스트하기 전에 Laravel의 [event broadcasting](/docs/8.x/broadcasting) 서비스를 설정하고 익숙해져야 합니다. 이벤트 브로드캐스팅은 JavaScript 기반 프런트엔드에서 서버 측 Laravel 이벤트에 반응할 수 있는 방법을 제공합니다.
 
 <a name="formatting-broadcast-notifications"></a>
 <!-- ### Formatting Broadcast Notifications -->
 ### Formatting Broadcast Notifications
 
 <!-- The `broadcast` channel broadcasts notifications using Laravel's [event broadcasting](/docs/8.x/broadcasting) services, allowing your JavaScript powered frontend to catch notifications in realtime. If a notification supports broadcasting, you can define a `toBroadcast` method on the notification class. This method will receive a `$notifiable` entity and should return a `BroadcastMessage` instance. If the `toBroadcast` method does not exist, the `toArray` method will be used to gather the data that should be broadcast. The returned data will be encoded as JSON and broadcast to your JavaScript powered frontend. Let's take a look at an example `toBroadcast` method: -->
-`broadcast` 채널은 Laravel의 [event broadcasting](/docs/8.x/broadcasting) 서비스를 활용하여 알림을 브로드캐스팅하며, 이를 통해 자바스크립트 프론트엔드에서 실시간으로 알림을 받을 수 있습니다. 브로드캐스트 가능한 알림이라면 알림 클래스에 `toBroadcast` 메서드를 정의할 수 있습니다. 이 메서드는 `$notifiable` 엔터티를 받아, `BroadcastMessage` 인스턴스를 반환해야 합니다. `toBroadcast` 메서드가 없다면 `toArray` 메서드 데이터를 사용해서 브로드캐스트됩니다. 반환된 데이터는 JSON으로 인코딩되어 자바스크립트 프론트엔드에 전달됩니다. 아래는 예제 `toBroadcast` 메서드입니다.
+`broadcast` 채널은 Laravel의 [event broadcasting](/docs/8.x/broadcasting) 서비스를 사용하여 알림을 브로드캐스트합니다. 이를 통해 JavaScript 기반 프런트엔드가 알림을 실시간으로 받을 수 있습니다. 알림이 브로드캐스트를 지원한다면, 알림 클래스에 `toBroadcast` 메서드를 정의할 수 있습니다. 이 메서드는 `$notifiable` 엔티티를 전달받고 `BroadcastMessage` 인스턴스를 반환해야 합니다. `toBroadcast` 메서드가 없으면, 브로드캐스트할 데이터를 수집하기 위해 `toArray` 메서드가 사용됩니다. 반환된 데이터는 JSON으로 인코딩되어 JavaScript 기반 프런트엔드로 브로드캐스트됩니다. 다음은 `toBroadcast` 메서드 예시입니다.
 
 ```
 use Illuminate\Notifications\Messages\BroadcastMessage;
@@ -1026,7 +1026,7 @@ public function toBroadcast($notifiable)
 #### Broadcast Queue Configuration
 
 <!-- All broadcast notifications are queued for broadcasting. If you would like to configure the queue connection or queue name that is used to queue the broadcast operation, you may use the `onConnection` and `onQueue` methods of the `BroadcastMessage`: -->
-모든 브로드캐스트 알림은 큐잉되어 처리됩니다. 브로드캐스트 작업이 사용할 큐 커넥션이나 큐 이름을 설정하려면, `BroadcastMessage`의 `onConnection`, `onQueue` 메서드를 사용할 수 있습니다.
+모든 브로드캐스트 알림은 브로드캐스트를 위해 큐에 등록됩니다. 브로드캐스트 작업을 큐에 등록할 때 사용할 큐 연결이나 큐 이름을 설정하고 싶다면 `BroadcastMessage`의 `onConnection` 및 `onQueue` 메서드를 사용할 수 있습니다.
 
 ```
 return (new BroadcastMessage($data))
@@ -1039,7 +1039,7 @@ return (new BroadcastMessage($data))
 #### Customizing The Notification Type
 
 <!-- In addition to the data you specify, all broadcast notifications also have a `type` field containing the full class name of the notification. If you would like to customize the notification `type`, you may define a `broadcastType` method on the notification class: -->
-직접 지정한 데이터 외에도, 모든 브로드캐스트 알림에는 알림의 전체 클래스명을 담은 `type` 필드가 포함됩니다. 이 `type` 값을 직접 정의하고 싶을 경우, 알림 클래스에 `broadcastType` 메서드를 작성하면 됩니다.
+직접 지정한 데이터 이외에도, 모든 브로드캐스트 알림에는 알림 전체 클래스 이름을 담고 있는 `type` 필드가 포함됩니다. 이 `type` 값을 커스터마이즈하고 싶다면, 알림 클래스에 `broadcastType` 메서드를 정의하십시오.
 
 ```
 use Illuminate\Notifications\Messages\BroadcastMessage;
@@ -1060,7 +1060,7 @@ public function broadcastType()
 ### Listening For Notifications
 
 <!-- Notifications will broadcast on a private channel formatted using a `{notifiable}.{id}` convention. So, if you are sending a notification to an `App\Models\User` instance with an ID of `1`, the notification will be broadcast on the `App.Models.User.1` private channel. When using [Laravel Echo](/docs/8.x/broadcasting#client-side-installation), you may easily listen for notifications on a channel using the `notification` method: -->
-알림은 `{notifiable}.{id}` 형태로 구성된 프라이빗 채널을 통해 브로드캐스트됩니다. 예를 들어, ID가 `1`인 `App\Models\User` 인스턴스에게 알림을 전송하면, `App.Models.User.1` 프라이빗 채널로 브로드캐스트됩니다. [Laravel Echo](/docs/8.x/broadcasting#client-side-installation)를 사용할 경우, `notification` 메서드를 사용하여 해당 채널에서 쉽게 알림 이벤트를 청취할 수 있습니다.
+알림은 `{notifiable}.{id}` 규칙을 사용해 구성된 private 채널에서 브로드캐스트됩니다. 따라서 ID가 `1`인 `App\Models\User` 인스턴스에 알림을 보내는 경우, 알림은 `App.Models.User.1` private 채널에서 브로드캐스트됩니다. [Laravel Echo](/docs/8.x/broadcasting#client-side-installation)를 사용할 때는 `notification` 메서드를 사용하여 채널의 알림을 쉽게 수신할 수 있습니다.
 
 ```
 Echo.private('App.Models.User.' + userId)
@@ -1074,7 +1074,7 @@ Echo.private('App.Models.User.' + userId)
 #### Customizing The Notification Channel
 
 <!-- If you would like to customize which channel that an entity's broadcast notifications are broadcast on, you may define a `receivesBroadcastNotificationsOn` method on the notifiable entity: -->
-특정 엔터티의 브로드캐스트 알림이 브로드캐스트되는 채널을 커스터마이즈하고 싶으면, notifiable 엔터티에 `receivesBroadcastNotificationsOn` 메서드를 정의하면 됩니다.
+엔터티가 어떤 채널로 브로드캐스트 알림을 받을지 직접 지정하려면, notifiable 엔터티 내에 `receivesBroadcastNotificationsOn` 메서드를 정의하면 됩니다.
 
 ```
 <?php
@@ -1229,7 +1229,7 @@ public function toNexmo($notifiable)
 ### Adding a Client Reference
 
 <!-- If you would like to keep track of costs per user, team, or client, you may add a "client reference" to the notification. Vonage will allow you to generate reports using this client reference so that you can better understand a particular customer's SMS usage. The client reference can be any string up to 40 characters: -->
-사용자, 팀, 특정 고객 단위로 SMS 비용을 추적하고 싶다면, 알림에 "클라이언트 참조(client reference)"를 추가할 수 있습니다. Vonage에서는 이 값을 기준으로 각 고객의 SMS 활용 내역 리포트를 생성할 수 있습니다. 클라이언트 참조는 최대 40자 길이의 임의 문자열이면 됩니다.
+사용자, 팀, 클라이언트별 비용을 추적하고 싶다면 알림에 "클라이언트 참조"를 추가할 수 있습니다. Vonage는 이 클라이언트 참조를 사용해 보고서를 생성할 수 있도록 해 주므로, 특정 고객의 SMS 사용량을 더 잘 파악할 수 있습니다. 클라이언트 참조는 최대 40자까지의 임의의 문자열일 수 있습니다.
 
 ```
 /**
@@ -1288,14 +1288,14 @@ class User extends Authenticatable
 ### Prerequisites
 
 <!-- Before you can send notifications via Slack, you must install the Slack notification channel via Composer: -->
-슬랙을 통해 알림을 전송하려면, 먼저 Composer를 사용하여 Slack 알림 채널 패키지를 설치해야 합니다.
+Slack을 통해 알림을 전송하려면, 먼저 Composer를 이용해 Slack 알림 채널을 설치해야 합니다:
 
 ```
 composer require laravel/slack-notification-channel
 ```
 
 <!-- You will also need to create a [Slack App](https://api.slack.com/apps?new_app=1) for your team. After creating the App, you should configure an "Incoming Webhook" for the workspace. Slack will then provide you with a webhook URL that you may use when [routing Slack notifications](#routing-slack-notifications). -->
-또한, 팀을 위해 [Slack App](https://api.slack.com/apps?new_app=1)을 하나 생성해야 합니다. 앱을 만든 후, 워크스페이스에 대해 "Incoming Webhook"을 설정해야 합니다. 그러면 Slack에서 제공하는 웹훅 URL을 받을 수 있으며, 이 URL을 사용하여 [routing Slack notifications](#routing-slack-notifications)을 진행할 수 있습니다.
+또한 팀을 위한 [Slack App](https://api.slack.com/apps?new_app=1)을 생성해야 합니다. 앱을 만들고 나서 워크스페이스에 대해 "Incoming Webhook"을 설정해야 하며, 설정이 완료되면 Slack에서 웹훅 URL을 제공합니다. 이 URL은 [routing Slack notifications](#routing-slack-notifications) 시 사용하게 됩니다.
 
 <a name="formatting-slack-notifications"></a>
 <!-- ### Formatting Slack Notifications -->
@@ -1323,7 +1323,7 @@ public function toSlack($notifiable)
 ### Slack Attachments
 
 <!-- You may also add "attachments" to Slack messages. Attachments provide richer formatting options than simple text messages. In this example, we will send an error notification about an exception that occurred in an application, including a link to view more details about the exception: -->
-슬랙 메시지에는 "attachment(첨부)"도 추가할 수 있습니다. 첨부는 단순 텍스트 메시지보다 더 다양한 포맷팅 옵션을 제공합니다. 아래 예제에서는 애플리케이션에서 예외가 발생했을 때 해당 예외에 대한 상세 정보를 볼 수 있는 링크와 함께 에러 알림을 전송합니다.
+Slack 메시지에는 "첨부(attachment)"도 추가할 수 있습니다. 첨부 기능을 사용하면 단순한 텍스트 메시지보다 더 풍부한 포맷을 제공할 수 있습니다. 아래는 애플리케이션에서 발생한 예외에 대해 오류 메시지와 추가 상세 페이지 링크를 첨부하여 알림을 보내는 예시입니다:
 
 ```
 /**
@@ -1380,7 +1380,7 @@ public function toSlack($notifiable)
 #### Markdown Attachment Content
 
 <!-- If some of your attachment fields contain Markdown, you may use the `markdown` method to instruct Slack to parse and display the given attachment fields as Markdown formatted text. The values accepted by this method are: `pretext`, `text`, and / or `fields`. For more information about Slack attachment formatting, check out the [Slack API documentation](https://api.slack.com/docs/message-formatting#message_formatting): -->
-첨부의 일부 필드가 마크다운(Markdown) 포맷을 포함하고 있다면, `markdown` 메서드를 사용하여 Slack이 해당 필드를 마크다운으로 파싱하고 표시하도록 할 수 있습니다. 이 메서드에는 `pretext`, `text`, `fields` 값 중 하나 또는 여러 개를 배열로 전달할 수 있습니다. Slack 첨부 포맷에 대한 자세한 내용은 [Slack API documentation](https://api.slack.com/docs/message-formatting#message_formatting)를 참고하시기 바랍니다.
+첨부 필드 중에 마크다운(Markdown)이 포함된 경우, `markdown` 메서드를 사용하여 Slack에게 해당 첨부 필드를 마크다운 형식으로 파싱하여 보여줄 것을 지정할 수 있습니다. 이 메서드에는 `pretext`, `text`, 그리고/또는 `fields` 값을 전달할 수 있습니다. Slack 첨부 포맷에 대한 자세한 정보는 [Slack API documentation](https://api.slack.com/docs/message-formatting#message_formatting)를 참고하시기 바랍니다:
 
 ```
 /**
@@ -1409,7 +1409,7 @@ public function toSlack($notifiable)
 ### Routing Slack Notifications
 
 <!-- To route Slack notifications to the proper Slack team and channel, define a `routeNotificationForSlack` method on your notifiable entity. This should return the webhook URL to which the notification should be delivered. Webhook URLs may be generated by adding an "Incoming Webhook" service to your Slack team: -->
-슬랙 알림을 특정 팀과 채널로 전달하려면, 알림을 받을 엔티티에 `routeNotificationForSlack` 메서드를 정의해야 합니다. 이 메서드는 알림이 전송될 웹훅 URL을 반환해야 합니다. 웹훅 URL은 Slack 팀에 "Incoming Webhook" 서비스를 추가해서 생성할 수 있습니다.
+Slack 알림을 올바른 팀 및 채널로 전송하려면, 알림을 받을 엔티티에 `routeNotificationForSlack` 메서드를 정의해야 합니다. 이 메서드는 알림을 보내야 할 웹훅 URL을 반환해야 합니다. 웹훅 URL은 Slack 팀에 "Incoming Webhook" 서비스를 추가하여 생성할 수 있습니다:
 
 ```
 <?php
@@ -1441,10 +1441,10 @@ class User extends Authenticatable
 ## Localizing Notifications
 
 <!-- Laravel allows you to send notifications in a locale other than the HTTP request's current locale, and will even remember this locale if the notification is queued. -->
-Laravel에서는 알림을 전송할 때 HTTP 요청의 현재 로케일(locale)이 아닌 다른 언어로 알림을 보낼 수 있으며, 알림이 큐에 저장됐다가 나중에 전송된다 해도 지정한 로케일을 기억합니다.
+Laravel은 HTTP 요청의 현재 로케일이 아닌 다른 로케일로 알림을 보낼 수 있도록 지원합니다. 알림이 큐에 들어간 경우에도 이 로케일을 기억합니다.
 
 <!-- To accomplish this, the `Illuminate\Notifications\Notification` class offers a `locale` method to set the desired language. The application will change into this locale when the notification is being evaluated and then revert back to the previous locale when evaluation is complete: -->
-이를 위해 `Illuminate\Notifications\Notification` 클래스는 원하는 언어를 지정하는 `locale` 메서드를 제공합니다. 알림을 평가할 때 애플리케이션의 사용 언어가 지정된 로케일로 변경되었다가, 평가가 끝나면 이전 언어로 다시 복원됩니다.
+이를 위해 `Illuminate\Notifications\Notification` 클래스는 원하는 언어를 설정할 수 있는 `locale` 메서드를 제공합니다. 알림을 평가하는 동안 애플리케이션은 해당 로케일로 전환되고, 평가가 완료되면 이전 로케일로 되돌아갑니다.
 
 ```
 $user->notify((new InvoicePaid($invoice))->locale('es'));
@@ -1464,7 +1464,7 @@ Notification::locale('es')->send(
 ### User Preferred Locales
 
 <!-- Sometimes, applications store each user's preferred locale. By implementing the `HasLocalePreference` contract on your notifiable model, you may instruct Laravel to use this stored locale when sending a notification: -->
-경우에 따라, 각 사용자의 선호 언어(로케일)를 데이터베이스에 저장하는 경우도 있습니다. 이럴 때에는 알림을 받을 모델에 `HasLocalePreference` 계약(Contract)을 구현하면, Laravel이 알림 전송 시 해당 사용자의 언어 설정을 자동으로 사용합니다.
+애플리케이션에서 각 사용자의 선호 언어(로케일)를 설정해 두는 경우가 많습니다. notifiable 모델에서 `HasLocalePreference` 계약(interface)을 구현하면, 등록된 로케일을 알림 전송 시 자동으로 사용하도록 Laravel에 지시할 수 있습니다.
 
 ```
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -1484,7 +1484,7 @@ class User extends Model implements HasLocalePreference
 ```
 
 <!-- Once you have implemented the interface, Laravel will automatically use the preferred locale when sending notifications and mailables to the model. Therefore, there is no need to call the `locale` method when using this interface: -->
-이 인터페이스를 구현하고 나면, Laravel이 자동으로 알림 및 메일 전송 시 각 모델의 선호 언어를 사용합니다. 즉, 별도로 `locale` 메서드를 호출하지 않아도 됩니다.
+이 인터페이스를 구현하면, Laravel은 알림 및 메일 전송 시 자동으로 선호 로케일을 사용합니다. 즉, 이 인터페이스 사용 시에는 별도로 `locale` 메서드를 호출할 필요가 없습니다.
 
 ```
 $user->notify(new InvoicePaid($invoice));
@@ -1499,7 +1499,7 @@ $user->notify(new InvoicePaid($invoice));
 #### Notification Sending Event
 
 <!-- When a notification is sending, the `Illuminate\Notifications\Events\NotificationSending` [event](/docs/8.x/events) is dispatched by the notification system. This contains the "notifiable" entity and the notification instance itself. You may register listeners for this event in your application's `EventServiceProvider`: -->
-알림이 전송될 때, Laravel 알림 시스템은 `Illuminate\Notifications\Events\NotificationSending` [event](/docs/8.x/events)를 발생시킵니다. 이 이벤트에는 "알림 받을 엔티티"와 "알림 인스턴스" 자체가 포함되어 있습니다. 이 이벤트에 대한 리스너를 애플리케이션의 `EventServiceProvider`에 등록할 수 있습니다.
+알림이 전송될 때, Laravel은 `Illuminate\Notifications\Events\NotificationSending` [event](/docs/8.x/events)를 디스패치(dispatch)합니다. 이 이벤트에는 "notifiable" 엔티티와 알림 인스턴스가 포함되어 있습니다. 애플리케이션의 `EventServiceProvider`에서 이 이벤트의 리스너를 등록할 수 있습니다.
 
 ```
 /**
@@ -1555,7 +1555,7 @@ public function handle(NotificationSending $event)
 #### Notification Sent Event
 
 <!-- When a notification is sent, the `Illuminate\Notifications\Events\NotificationSent` [event](/docs/8.x/events) is dispatched by the notification system. This contains the "notifiable" entity and the notification instance itself. You may register listeners for this event in your `EventServiceProvider`: -->
-알림이 실제로 전송이 완료되면, 알림 시스템은 `Illuminate\Notifications\Events\NotificationSent` [event](/docs/8.x/events)를 발생시킵니다. 이 이벤트 역시 "알림 받을 엔티티"와 "알림 인스턴스" 자체를 포함합니다. 해당 이벤트에 대한 리스너를 `EventServiceProvider`에 등록할 수 있습니다.
+알림이 실제로 전송되면, Laravel은 `Illuminate\Notifications\Events\NotificationSent` [event](/docs/8.x/events)를 디스패치합니다. 이 이벤트에는 "notifiable" 엔티티와 알림 인스턴스가 포함되어 있습니다. 마찬가지로 `EventServiceProvider`에서 리스너를 등록할 수 있습니다.
 
 ```
 /**
@@ -1574,7 +1574,7 @@ protected $listen = [
 > `EventServiceProvider`에 리스너를 등록한 후에는, `event:generate` 아티즌 명령어를 사용해서 리스너 클래스를 빠르게 생성할 수 있습니다.
 
 <!-- Within an event listener, you may access the `notifiable`, `notification`, `channel`, and `response` properties on the event to learn more about the notification recipient or the notification itself: -->
-리스너 내부에서는 `notifiable`, `notification`, `channel`, `response` 속성에 접근하여 알림 수신자, 알림 자체, 실제 응답 등에 대한 정보를 얻을 수 있습니다.
+이벤트 리스너 내에서는 이벤트 객체의 `notifiable`, `notification`, `channel`, `response` 속성을 통해 알림 수신자나 알림 자체에 대한 다양한 정보를 얻을 수 있습니다:
 
 ```
 /**
@@ -1597,10 +1597,10 @@ public function handle(NotificationSent $event)
 ## Custom Channels
 
 <!-- Laravel ships with a handful of notification channels, but you may want to write your own drivers to deliver notifications via other channels. Laravel makes it simple. To get started, define a class that contains a `send` method. The method should receive two arguments: a `$notifiable` and a `$notification`. -->
-Laravel은 여러 가지 기본 알림 채널을 제공하지만, 필요에 따라 직접 드라이버를 만들어 다른 방식으로 알림을 전달할 수도 있습니다. Laravel은 이를 아주 쉽게 지원합니다. 먼저 `send` 메서드를 가진 클래스를 정의하세요. 이 메서드는 `$notifiable`과 `$notification` 두 개의 인자를 받습니다.
+Laravel은 몇 가지 알림 채널을 기본으로 제공하지만, 다른 채널을 통해 알림을 전달하기 위해 직접 드라이버를 작성하고 싶을 수 있습니다. Laravel에서는 이를 간단하게 처리할 수 있습니다. 시작하려면 `send` 메서드를 포함하는 클래스를 정의하세요. 이 메서드는 두 개의 인수, 즉 `$notifiable`과 `$notification`을 받아야 합니다.
 
 <!-- Within the `send` method, you may call methods on the notification to retrieve a message object understood by your channel and then send the notification to the `$notifiable` instance however you wish: -->
-`send` 메서드 내에서 알림의 메서드를 호출하여 채널에서 이해할 수 있는 메시지 객체를 만들고, 원하는 방식으로 `$notifiable` 인스턴스에 알림을 보내면 됩니다.
+`send` 메서드 안에서는 알림의 메서드를 호출하여 해당 채널이 이해할 수 있는 메시지 객체를 가져온 다음, 원하는 방식으로 `$notifiable` 인스턴스에 알림을 보낼 수 있습니다.
 
 ```
 <?php
@@ -1628,7 +1628,7 @@ class VoiceChannel
 ```
 
 <!-- Once your notification channel class has been defined, you may return the class name from the `via` method of any of your notifications. In this example, the `toVoice` method of your notification can return whatever object you choose to represent voice messages. For example, you might define your own `VoiceMessage` class to represent these messages: -->
-알림 채널 클래스를 정의한 후에는, 각 알림의 `via` 메서드에서 해당 클래스명을 반환할 수 있습니다. 아래 예시에서 보듯, 알림의 `toVoice` 메서드는 여러분이 정의한 음성 메시지를 나타내는 어떤 객체든 반환할 수 있습니다. 예를 들어, 여러분만의 `VoiceMessage` 클래스를 만들어 이 메시지를 구현할 수 있습니다.
+알림 채널 클래스를 정의했다면, 이제 알림 클래스의 `via` 메서드에서 해당 클래스명을 반환하면 됩니다. 아래 예제에서는 알림의 `toVoice` 메서드가 음성 메시지를 표현하는 임의의 객체를 반환합니다. 필요하다면 알림 메시지에 맞는 `VoiceMessage` 클래스를 직접 정의해서 활용할 수 있습니다:
 
 ```
 <?php

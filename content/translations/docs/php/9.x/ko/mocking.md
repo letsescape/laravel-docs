@@ -23,17 +23,17 @@
 ## Introduction
 
 <!-- When testing Laravel applications, you may wish to "mock" certain aspects of your application so they are not actually executed during a given test. For example, when testing a controller that dispatches an event, you may wish to mock the event listeners so they are not actually executed during the test. This allows you to only test the controller's HTTP response without worrying about the execution of the event listeners since the event listeners can be tested in their own test case. -->
-Laravel 애플리케이션을 테스트할 때, 실제로 실행되면 안 되는 애플리케이션의 특정 부분을 "모킹"하고 싶을 수 있습니다. 예를 들어 이벤트를 디스패치(dispatch)하는 컨트롤러를 테스트할 때, 테스트 중 이벤트 리스너가 실제로 실행되지 않길 원할 수 있습니다. 이렇게 하면 이벤트 리스너의 동작은 별도 테스트 케이스에서 검증하고, 이 테스트에서는 오직 컨트롤러의 HTTP 응답만 집중해서 테스트할 수 있습니다.
+Laravel 애플리케이션을 테스트할 때, 테스트 중에 실제로 실행되지 않도록 특정 동작을 "목(mock)" 처리하고 싶을 때가 있습니다. 예를 들어, 이벤트를 디스패치하는 컨트롤러를 테스트할 경우 테스트 중에는 실제로 이벤트 리스너가 실행되지 않도록 목 처리할 수 있습니다. 이렇게 하면 이벤트 리스너의 실행을 신경 쓰지 않고 컨트롤러의 HTTP 응답만 테스트할 수 있으며, 이벤트 리스너 자체는 별도의 테스트 케이스에서 따로 테스트할 수 있습니다.
 
 <!-- Laravel provides helpful methods for mocking events, jobs, and other facades out of the box. These helpers primarily provide a convenience layer over Mockery so you do not have to manually make complicated Mockery method calls. -->
-Laravel은 기본적으로 이벤트, 잡, 다양한 파사드의 모킹을 위한 많은 편의 메서드를 제공합니다. 이러한 헬퍼들은 복잡한 Mockery 호출을 직접 작성할 필요 없이, Mockery 위에서 동작하는 간결한 인터페이스를 제공합니다.
+Laravel에는 이벤트, 잡, 그리고 기타 파사드(facade) 등을 손쉽게 목 처리할 수 있는 다양한 메서드가 내장되어 있습니다. 이러한 헬퍼들은 Mockery 위에서 동작하며, 복잡한 Mockery 메서드를 직접 호출할 필요가 없도록 해줍니다.
 
 <a name="mocking-objects"></a>
 <!-- ## Mocking Objects -->
 ## Mocking Objects
 
 <!-- When mocking an object that is going to be injected into your application via Laravel's [service container](/docs/9.x/container), you will need to bind your mocked instance into the container as an `instance` binding. This will instruct the container to use your mocked instance of the object instead of constructing the object itself: -->
-Laravel의 [service container](/docs/9.x/container)를 통해 애플리케이션에 주입될 객체를 모킹하려면, 모킹된 인스턴스를 `instance` 바인딩 형태로 컨테이너에 바인딩해야 합니다. 이렇게 하면 컨테이너는 직접 객체를 생성하지 않고, 대신 여러분이 준비한 모킹 인스턴스를 사용하게 됩니다.
+Laravel의 [service container](/docs/9.x/container)를 통해 애플리케이션에 의존성 주입되는 객체를 목 처리할 때는, 해당 목 인스턴스를 `instance` 바인딩으로 컨테이너에 직접 바인딩해야 합니다. 이렇게 하면 Laravel 컨테이너가 객체를 직접 생성하는 대신, 바인딩된 목 인스턴스를 사용합니다:
 
 ```
 use App\Service;
@@ -52,7 +52,7 @@ public function test_something_can_be_mocked()
 ```
 
 <!-- In order to make this more convenient, you may use the `mock` method that is provided by Laravel's base test case class. For example, the following example is equivalent to the example above: -->
-보다 간편하게 사용하려면, Laravel의 기본 테스트 케이스 클래스가 제공하는 `mock` 메서드를 사용할 수 있습니다. 아래 예시는 위 코드와 동일한 효과를 냅니다.
+더 쉽게 오브젝트를 모킹하려면 Laravel의 기본 테스트 케이스 클래스에서 제공하는 `mock` 메서드를 사용할 수 있습니다. 아래 예제는 위의 코드와 동일한 동작을 합니다.
 
 ```
 use App\Service;
@@ -64,7 +64,7 @@ $mock = $this->mock(Service::class, function (MockInterface $mock) {
 ```
 
 <!-- You may use the `partialMock` method when you only need to mock a few methods of an object. The methods that are not mocked will be executed normally when called: -->
-특정 메서드만 모킹(=일부 메서드만 대체)하고, 나머지는 실제로 동작하게 하고 싶다면 `partialMock` 메서드를 사용하세요. 모킹하지 않은 메서드는 평소처럼 동작합니다.
+오브젝트의 몇몇 메서드만 모킹하고 나머지는 원래 동작대로 실행하고 싶다면 `partialMock` 메서드를 사용할 수 있습니다. 이 메서드를 사용할 때, 모킹하지 않은 메서드는 호출 시 정상적으로 실행됩니다.
 
 ```
 use App\Service;
@@ -76,7 +76,7 @@ $mock = $this->partialMock(Service::class, function (MockInterface $mock) {
 ```
 
 <!-- Similarly, if you want to [spy](http://docs.mockery.io/en/latest/reference/spies.html) on an object, Laravel's base test case class offers a `spy` method as a convenient wrapper around the `Mockery::spy` method. Spies are similar to mocks; however, spies record any interaction between the spy and the code being tested, allowing you to make assertions after the code is executed: -->
-또한 [spy](http://docs.mockery.io/en/latest/reference/spies.html) 기능이 필요한 경우, Laravel의 기본 테스트 케이스 클래스가 `Mockery::spy` 메서드를 편리하게 감싸는 `spy` 메서드도 제공합니다. 스파이는 모킹과 비슷하지만, 코드 실행 도중 해당 객체가 어떻게 활용되었는지(호출 여부·인자 등)를 기록하여, 이후에 assert(검증)를 할 수 있습니다.
+또한, 객체를 [spy](http://docs.mockery.io/en/latest/reference/spies.html)하고 싶을 때, Laravel의 기본 테스트 케이스 클래스에서 `Mockery::spy` 메서드를 감싸는 `spy` 메서드를 제공합니다. 스파이는 목과 비슷하지만, 코드와의 모든 상호작용을 기록해두었다가 코드 실행 이후에 원하는 어서션(assertion)을 할 수 있습니다:
 
 ```
 use App\Service;
@@ -93,7 +93,7 @@ $spy->shouldHaveReceived('process');
 ## Mocking Facades
 
 <!-- Unlike traditional static method calls, [facades](/docs/9.x/facades) (including [real-time facades](/docs/9.x/facades#real-time-facades)) may be mocked. This provides a great advantage over traditional static methods and grants you the same testability that you would have if you were using traditional dependency injection. When testing, you may often want to mock a call to a Laravel facade that occurs in one of your controllers. For example, consider the following controller action: -->
-기존의 정적(static) 메서드 호출과 달리, [facades](/docs/9.x/facades) (그리고 [real-time facades](/docs/9.x/facades#real-time-facades))는 모킹이 가능합니다. 이는 기존의 정적 메서드 기반 접근 방식보다 테스트 측면에서 큰 장점이 있으며, 마치 의존성 주입(DI)으로 객체를 사용하는 것과 동일한 수준의 테스트 용이성을 제공합니다. 컨트롤러에서 발생하는 파사드 호출을 테스트할 때도 매우 유용합니다. 다음 컨트롤러 예제를 보겠습니다.
+전통적인 정적(static) 메서드 호출과 달리, [facades](/docs/9.x/facades) (그리고 [real-time facades](/docs/9.x/facades#real-time-facades))는 목 처리할 수 있습니다. 이로 인해 기존의 정적 메서드보다 훨씬 뛰어난 테스트 편의성을 제공하며, 전통적인 의존성 주입을 사용할 때와 마찬가지로 테스트가 용이해집니다. 실제로 컨트롤러 내에서 Laravel 파사드 호출이 이루어지는 경우, 테스트 시 파사드의 동작을 목 처리하고 싶을 때가 많습니다. 다음과 같은 컨트롤러 액션을 예로 들어보겠습니다:
 
 ```
 <?php
@@ -155,7 +155,7 @@ class UserControllerTest extends TestCase
 ### Facade Spies
 
 <!-- If you would like to [spy](http://docs.mockery.io/en/latest/reference/spies.html) on a facade, you may call the `spy` method on the corresponding facade. Spies are similar to mocks; however, spies record any interaction between the spy and the code being tested, allowing you to make assertions after the code is executed: -->
-[spy](http://docs.mockery.io/en/latest/reference/spies.html) 기능을 파사드에 적용하고 싶다면, 해당 파사드의 `spy` 메서드를 호출하면 됩니다. 스파이는 모킹과 비슷하지만, 코드 실행 중 해당 파사드가 어떤 식으로 호출되었는지 기록하며, 실행 이후 다양한 검증이 가능합니다.
+파사드에 대해 [spy](http://docs.mockery.io/en/latest/reference/spies.html)하고 싶을 경우, 해당 파사드에서 `spy` 메서드를 호출할 수 있습니다. 스파이는 목과 유사하지만, 스파이와 테스트 대상 코드 사이의 모든 상호작용을 기록하므로 코드 실행 후에 어서션을 수행할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Cache;
@@ -374,7 +374,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertDispatched` or `assertNotDispatched` methods in order to assert that an event was dispatched that passes a given "truth test". If at least one event was dispatched that passes the given truth test then the assertion will be successful: -->
-`assertDispatched`, `assertNotDispatched`에 클로저를 넘겨 "진리 검사"를 통과하는 이벤트가 디스패치되었는지 검증할 수 있습니다. 아래는 예시입니다.
+`assertDispatched`, `assertNotDispatched` 메서드에 클로저를 전달해 검증 조건을 지정할 수 있습니다. 이벤트가 디스패치되었는지 검증할 때는 주어진 조건을 만족하는 이벤트가 하나라도 있으면 검증이 통과합니다.
 
 ```
 Event::assertDispatched(function (OrderShipped $event) use ($order) {
@@ -533,7 +533,7 @@ Mail::assertNothingQueued();
 ```
 
 <!-- You may pass a closure to the `assertSent`, `assertNotSent`, `assertQueued`, or `assertNotQueued` methods in order to assert that a mailable was sent that passes a given "truth test". If at least one mailable was sent that passes the given truth test then the assertion will be successful: -->
-`assertSent`, `assertNotSent`, `assertQueued`, `assertNotQueued` 메서드에 클로저를 전달하면, 원하는 조건을 만족하는 메일러블이 있는지 검증할 수 있습니다.
+`assertSent`, `assertNotSent`, `assertQueued`, `assertNotQueued` 메서드에 클로저를 전달해 검증 조건을 지정할 수 있습니다. 메일러블이 발송되었는지 검증할 때는 주어진 조건을 만족하는 메일러블이 하나라도 발송되면 검증이 통과합니다.
 
 ```
 Mail::assertSent(function (OrderShipped $mail) use ($order) {
@@ -605,7 +605,7 @@ Mail::assertNotOutgoing(function (OrderShipped $mail) use ($order) {
 ## Notification Fake
 
 <!-- You may use the `Notification` facade's `fake` method to prevent notifications from being sent. Typically, sending notifications is unrelated to the code you are actually testing. Most likely, it is sufficient to simply assert that Laravel was instructed to send a given notification. -->
-`Notification` 파사드의 `fake` 메서드를 사용하면 실제 알림 전송을 막을 수 있습니다. 대부분의 경우, 특정 알림이 전송 명령을 받았는지만 검증하면 충분합니다.
+`Notification` 파사드의 `fake` 메서드를 사용하면 실제 알림 전송을 막을 수 있습니다. 일반적으로 알림 전송은 실제 테스트 대상 코드와 직접 관련이 없습니다. 대부분의 경우, 특정 알림이 전송 명령을 받았는지만 검증하면 충분합니다.
 
 <!-- After calling the `Notification` facade's `fake` method, you may then assert that [notifications](/docs/9.x/notifications) were instructed to be sent to users and even inspect the data the notifications received: -->
 `Notification` 파사드의 `fake` 메서드 호출 후, [notifications](/docs/9.x/notifications)이 실제로 어떤 사용자에게, 어떤 데이터와 함께 전송 시도되었는지 다양한 검증도 가능합니다.
@@ -649,7 +649,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertSentTo` or `assertNotSentTo` methods in order to assert that a notification was sent that passes a given "truth test". If at least one notification was sent that passes the given truth test then the assertion will be successful: -->
-`assertSentTo`, `assertNotSentTo` 메서드에 클로저를 전달하여, 원하는 조건을 만족하는 알림이 있었는지 검증할 수 있습니다.
+`assertSentTo`, `assertNotSentTo` 메서드에 클로저를 전달해 검증 조건을 지정할 수 있습니다. 알림이 전송되었는지 검증할 때는 주어진 조건을 만족하는 알림이 하나라도 전송되면 검증이 통과합니다.
 
 ```
 Notification::assertSentTo(
@@ -688,7 +688,7 @@ Notification::assertSentOnDemand(
 ## Queue Fake
 
 <!-- You may use the `Queue` facade's `fake` method to prevent queued jobs from being pushed to the queue. Most likely, it is sufficient to simply assert that Laravel was instructed to push a given job to the queue since the queued jobs themselves may be tested in another test class. -->
-`Queue` 파사드의 `fake` 메서드를 사용하면, 큐잉된 잡이 실제로 큐에 쌓이지 않게 할 수 있습니다. 대부분의 경우, "잡 자체"의 동작은 별도 테스트 클래스에서 검증하고, 여기서는 잡을 큐에 넣도록 지시했는지 여부만 assert(검증)하면 충분합니다.
+`Queue` 파사드의 `fake` 메서드를 사용하면, 큐에 들어가는 잡이 실제로 큐에 push 되지 않도록 막을 수 있습니다. 대부분의 경우, "Laravel이 특정 잡을 큐에 푸시(push)하도록 지시했는가"만 따져 보고, 잡의 구현 및 실행은 별도 테스트에서 검증하면 충분합니다.
 
 <!-- After calling the `Queue` facade's `fake` method, you may then assert that the application attempted to push jobs to the queue: -->
 `Queue` 파사드의 `fake` 메서드 호출 후, 애플리케이션이 실제로 잡을 큐에 푸시(push)하려고 했는지 다양한 방식으로 검증 가능합니다.
@@ -730,7 +730,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertPushed` or `assertNotPushed` methods in order to assert that a job was pushed that passes a given "truth test". If at least one job was pushed that passes the given truth test then the assertion will be successful: -->
-`assertPushed`, `assertNotPushed` 메서드에 클로저를 넘기면, 원하는 조건의 잡이 푸시되었는지 검증할 수 있습니다.
+`assertPushed`, `assertNotPushed` 메서드에 클로저를 전달해 검증 조건을 지정할 수 있습니다. 잡이 푸시되었는지 검증할 때는 주어진 조건을 만족하는 잡이 하나라도 푸시되면 검증이 통과합니다.
 
 ```
 Queue::assertPushed(function (ShipOrder $job) use ($order) {
@@ -760,7 +760,7 @@ public function test_orders_can_be_shipped()
 ### Job Chains
 
 <!-- The `Queue` facade's `assertPushedWithChain` and `assertPushedWithoutChain` methods may be used to inspect the job chain of a pushed job. The `assertPushedWithChain` method accepts the primary job as its first argument and an array of chained jobs as its second argument: -->
-`Queue` 파사드의 `assertPushedWithChain`, `assertPushedWithoutChain` 메서드로, 잡 체이닝 여부를 세밀하게 검증할 수 있습니다. `assertPushedWithChain`은 첫 인자에 기본 잡, 두 번째 인자에 체이닝된 잡 배열을 전달합니다.
+`Queue` 파사드의 `assertPushedWithChain` 및 `assertPushedWithoutChain` 메서드는, 큐에 푸시된 잡의 체인(chain)을 검증하는 용도로 활용할 수 있습니다. `assertPushedWithChain`은 첫 번째 인자로 기본 잡, 두 번째 인자로 체인에 연결될 잡들의 배열을 받습니다.
 
 ```
 use App\Jobs\RecordShipment;
@@ -775,7 +775,7 @@ Queue::assertPushedWithChain(ShipOrder::class, [
 ```
 
 <!-- As you can see in the example above, the array of chained jobs may be an array of the job's class names. However, you may also provide an array of actual job instances. When doing so, Laravel will ensure that the job instances are of the same class and have the same property values of the chained jobs dispatched by your application: -->
-체이닝된 잡 배열에는 클래스명 또는 잡 인스턴스를 사용할 수 있으며, 인스턴스 배열로 전달하면 클래스와 속성 값까지 모두 일치하는지 비교합니다.
+위 예시처럼 잡 클래스명을 배열로 넘길 수도 있고, 실제 잡 인스턴스의 배열도 막힘없이 사용할 수 있습니다. 잡 인스턴스를 넘기면, Laravel이 해당 인스턴스의 클래스와 속성 값이 실제 체인과 같은지까지 확인합니다.
 
 ```
 Queue::assertPushedWithChain(ShipOrder::class, [
@@ -785,7 +785,7 @@ Queue::assertPushedWithChain(ShipOrder::class, [
 ```
 
 <!-- You may use the `assertPushedWithoutChain` method to assert that a job was pushed without a chain of jobs: -->
-잡에 체이닝 없이 단독으로 푸시되었는지 검증하려면 `assertPushedWithoutChain`을 사용하세요.
+잡 체인 없이 잡이 푸시됐는지 확인하려면 `assertPushedWithoutChain` 메서드를 사용할 수 있습니다.
 
 ```
 Queue::assertPushedWithoutChain(ShipOrder::class);
@@ -845,7 +845,7 @@ class ExampleTest extends TestCase
 ## Interacting With Time
 
 <!-- When testing, you may occasionally need to modify the time returned by helpers such as `now` or `Illuminate\Support\Carbon::now()`. Thankfully, Laravel's base feature test class includes helpers that allow you to manipulate the current time: -->
-테스트를 수행하다 보면, `now` 같은 헬퍼나 `Illuminate\Support\Carbon::now()`에서 반환하는 시간을 임의로 조작할 필요가 있을 수 있습니다. Laravel의 기본 기능 테스트 클래스는 현재 시간을 자유롭게 변형할 수 있게 도와주는 다양한 헬퍼를 제공합니다.
+테스트를 진행하다 보면 `now` 또는 `Illuminate\Support\Carbon::now()` 등에서 반환되는 시간을 조작해야 할 때가 있습니다. 다행히, Laravel의 기본 기능 테스트 클래스에는 현재 시간을 자유롭게 조작할 수 있는 헬퍼들이 포함되어 있습니다:
 
 ```
 use Illuminate\Support\Carbon;

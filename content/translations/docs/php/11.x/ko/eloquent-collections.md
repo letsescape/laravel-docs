@@ -41,14 +41,14 @@ $names = User::all()->reject(function (User $user) {
 #### Eloquent Collection Conversion
 
 <!-- While most Eloquent collection methods return a new instance of an Eloquent collection, the `collapse`, `flatten`, `flip`, `keys`, `pluck`, and `zip` methods return a [base collection](/docs/11.x/collections) instance. Likewise, if a `map` operation returns a collection that does not contain any Eloquent models, it will be converted to a base collection instance. -->
-대부분의 Eloquent 컬렉션 메서드는 항상 새로운 Eloquent 컬렉션 인스턴스를 반환합니다. 하지만 `collapse`, `flatten`, `flip`, `keys`, `pluck`, `zip` 같은 메서드는 [base collection](/docs/11.x/collections) 인스턴스를 반환합니다. 그리고 `map` 연산 결과 컬렉션에 Eloquent 모델이 하나도 없다면, 해당 결과 컬렉션도 기본 컬렉션 인스턴스로 변환됩니다.
+대부분의 Eloquent 컬렉션 메서드는 Eloquent 컬렉션의 새 인스턴스를 반환하지만, `collapse`, `flatten`, `flip`, `keys`, `pluck` 및 `zip` 메서드는 [base collection](/docs/11.x/collections) 인스턴스를 반환합니다. 마찬가지로, `map` 작업이 Eloquent 모델을 포함하지 않는 컬렉션을 반환하는 경우 기본 컬렉션 인스턴스로 변환됩니다.
 
 <a name="available-methods"></a>
 <!-- ## Available Methods -->
 ## Available Methods
 
 <!-- All Eloquent collections extend the base [Laravel collection](/docs/11.x/collections#available-methods) object; therefore, they inherit all of the powerful methods provided by the base collection class. -->
-모든 Eloquent 컬렉션은 기본 [Laravel collection](/docs/11.x/collections#available-methods) 객체를 상속받기 때문에, 기본 컬렉션 클래스에서 제공하는 모든 강력한 메서드를 그대로 사용할 수 있습니다.
+모든 Eloquent 컬렉션은 기본 [Laravel collection](/docs/11.x/collections#available-methods) 개체를 확장합니다. 따라서 기본 컬렉션 클래스에서 제공하는 강력한 메서드를 모두 상속합니다.
 
 <!-- In addition, the `Illuminate\Database\Eloquent\Collection` class provides a superset of methods to aid with managing your model collections. Most methods return `Illuminate\Database\Eloquent\Collection` instances; however, some methods, like `modelKeys`, return an `Illuminate\Support\Collection` instance. -->
 추가로, `Illuminate\Database\Eloquent\Collection` 클래스에는 모델 컬렉션을 더 효율적으로 다룰 수 있도록 돕는 여러 추가 메서드를 포함하고 있습니다. 대부분의 메서드는 `Illuminate\Database\Eloquent\Collection` 인스턴스를 반환하지만, `modelKeys`와 같은 일부 메서드는 `Illuminate\Support\Collection` 인스턴스를 반환하기도 합니다.
@@ -250,7 +250,7 @@ $users->modelKeys();
 #### `makeVisible($attributes)`
 
 <!-- The `makeVisible` method [makes attributes visible](/docs/11.x/eloquent-serialization#hiding-attributes-from-json) that are typically "hidden" on each model in the collection: -->
-`makeVisible` 메서드는 기본적으로 "숨김(hidden)" 처리된 속성들을 표시합니다([makes attributes visible](/docs/11.x/eloquent-serialization#hiding-attributes-from-json)).
+`makeVisible` 메서드는 컬렉션의 각 모델에서 일반적으로 숨겨진 속성을 표시합니다([makes attributes visible](/docs/11.x/eloquent-serialization#hiding-attributes-from-json)).
 
 ```
 $users = $users->makeVisible(['address', 'phone_number']);
@@ -261,7 +261,7 @@ $users = $users->makeVisible(['address', 'phone_number']);
 #### `makeHidden($attributes)`
 
 <!-- The `makeHidden` method [hides attributes](/docs/11.x/eloquent-serialization#hiding-attributes-from-json) that are typically "visible" on each model in the collection: -->
-`makeHidden` 메서드는 기본적으로 "보임(visible)" 처리된 속성들을 숨깁니다([hides attributes](/docs/11.x/eloquent-serialization#hiding-attributes-from-json)).
+`makeHidden` 메서드는 컬렉션의 각 모델에서 일반적으로 표시되는 속성을 숨깁니다([hides attributes](/docs/11.x/eloquent-serialization#hiding-attributes-from-json)).
 
 ```
 $users = $users->makeHidden(['address', 'phone_number']);
@@ -382,4 +382,4 @@ class User extends Model
 `newCollection` 메서드를 정의하거나, `CollectedBy` 특성을 모델에 추가하면, Eloquent가 원래 `Illuminate\Database\Eloquent\Collection` 인스턴스를 반환하던 모든 상황에서 여러분이 정의한 커스텀 컬렉션 인스턴스를 대신 반환하게 됩니다.
 
 <!-- If you would like to use a custom collection for every model in your application, you should define the `newCollection` method on a base model class that is extended by all of your application's models. -->
-또 하나 팁을 더하자면, 애플리케이션 내 모든 모델에 대해 동일한 커스텀 컬렉션을 사용하고 싶다면, 공통으로 상속받는 베이스 모델 클래스에 `newCollection` 메서드를 정의하면 됩니다.
+애플리케이션의 모든 모델에 대해 사용자 지정 컬렉션을 사용하려면 애플리케이션의 모든 모델에 의해 확장되는 기본 모델 클래스에 `newCollection` 메서드를 정의해야 합니다.

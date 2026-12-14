@@ -9,7 +9,7 @@
 ## Introduction
 
 <!-- Laravel includes a variety of functions for manipulating string values. Many of these functions are used by the framework itself; however, you are free to use them in your own applications if you find them convenient. -->
-Laravel은 문자열 값을 조작할 수 있는 다양한 함수를 제공합니다. 이 함수들 중 상당수는 프레임워크 내부적으로도 사용되고 있지만, 여러분이 필요하다고 생각한다면 언제든지 자신의 애플리케이션에서도 자유롭게 활용할 수 있습니다.
+Laravel에는 문자열 값을 조작하기 위한 다양한 함수가 포함되어 있습니다. 이러한 함수 중 많은 부분은 프레임워크 자체에서도 사용됩니다. 하지만 편리하다고 느낀다면 여러분의 애플리케이션에서도 자유롭게 사용할 수 있습니다.
 
 <a name="available-methods"></a>
 <!-- ## Available Methods -->
@@ -410,7 +410,7 @@ Laravel은 문자열 값을 조작할 수 있는 다양한 함수를 제공합�
 #### `__()`
 
 <!-- The `__` function translates the given translation string or translation key using your [language files](/docs/10.x/localization): -->
-`__` 함수는 주어진 번역 문자열 또는 번역 키를 [language files](/docs/10.x/localization)을 사용해 번역합니다.
+`__` 함수는 주어진 번역 문자열 또는 번역 키를 사용자의 [language files](/docs/10.x/localization)을 통해 번역합니다.
 
 ```
 echo __('Welcome to our application');
@@ -426,7 +426,7 @@ echo __('messages.welcome');
 #### `class_basename()`
 
 <!-- The `class_basename` function returns the class name of the given class with the class's namespace removed: -->
-`class_basename` 함수는 넘겨준 클래스에서 네임스페이스를 제외한 클래스명만 반환합니다.
+`class_basename` 함수는 주어진 클래스에서 해당 클래스의 네임스페이스를 제거한 클래스명을 반환합니다.
 
 ```
 $class = class_basename('Foo\Bar\Baz');
@@ -439,7 +439,7 @@ $class = class_basename('Foo\Bar\Baz');
 #### `e()`
 
 <!-- The `e` function runs PHP's `htmlspecialchars` function with the `double_encode` option set to `true` by default: -->
-`e` 함수는 PHP의 `htmlspecialchars` 함수에 `double_encode` 옵션을 기본값 `true`로 하여 실행합니다.
+`e` 함수는 PHP의 `htmlspecialchars` 함수를 실행하며, 기본적으로 `double_encode` 옵션을 `true`로 설정합니다.
 
 ```
 echo e('<html>foo</html>');
@@ -467,7 +467,7 @@ $replaced = preg_replace_array('/:[a-z_]+/', ['8:30', '9:00'], $string);
 #### `Str::after()`
 
 <!-- The `Str::after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`Str::after` 메서드는 문자열에서 지정한 값 이후의 모든 값을 반환합니다. 만약 해당 값이 문자열에 존재하지 않으면 전체 문자열이 반환됩니다.
+`Str::after` 메서드는 문자열에서 주어진 값 뒤의 모든 내용을 반환합니다. 해당 값이 문자열 안에 존재하지 않으면 전체 문자열을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -482,7 +482,7 @@ $slice = Str::after('This is my name', 'This is');
 #### `Str::afterLast()`
 
 <!-- The `Str::afterLast` method returns everything after the last occurrence of the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`Str::afterLast` 메서드는 문자열에서 지정한 값이 마지막으로 나온 이후의 모든 값을 반환합니다. 만약 지정한 값이 문자열에 없다면 전체 문자열이 반환됩니다.
+`Str::afterLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타난 위치 뒤의 모든 내용을 반환합니다. 해당 값이 문자열 안에 존재하지 않으면 전체 문자열을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -497,7 +497,7 @@ $slice = Str::afterLast('App\Http\Controllers\Controller', '\\');
 #### `Str::apa()`
 
 <!-- The `Str::apa` method converts the given string to title case following the [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case): -->
-`Str::apa` 메서드는 [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case)에 따라 문자열을 타이틀 케이스로 변환합니다.
+`Str::apa` 메서드는 주어진 문자열을 [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case)에 따른 제목 표기법으로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -527,7 +527,7 @@ $slice = Str::ascii('û');
 #### `Str::before()`
 
 <!-- The `Str::before` method returns everything before the given value in a string: -->
-`Str::before` 메서드는 문자열에서 지정한 값 이전의 모든 내용을 반환합니다.
+`Str::before` 메서드는 문자열에서 주어진 값 앞의 모든 내용을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -542,7 +542,7 @@ $slice = Str::before('This is my name', 'my name');
 #### `Str::beforeLast()`
 
 <!-- The `Str::beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`Str::beforeLast` 메서드는 문자열에서 지정한 값이 마지막으로 등장하기 전까지의 모든 내용을 반환합니다.
+`Str::beforeLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타난 위치 앞의 모든 내용을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -557,7 +557,7 @@ $slice = Str::beforeLast('This is my name', 'is');
 #### `Str::between()`
 
 <!-- The `Str::between` method returns the portion of a string between two values: -->
-`Str::between` 메서드는 두 값 사이에 있는 문자열 일부를 반환합니다.
+`Str::between` 메서드는 두 값 사이에 있는 문자열 부분을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -572,7 +572,7 @@ $slice = Str::between('This is my name', 'This', 'name');
 #### `Str::betweenFirst()`
 
 <!-- The `Str::betweenFirst` method returns the smallest possible portion of a string between two values: -->
-`Str::betweenFirst` 메서드는 두 값 사이에서 가장 짧게 포함하는 부분(최소의 범위)을 반환합니다.
+`Str::betweenFirst` 메서드는 두 값 사이에서 가능한 가장 짧은 문자열 부분을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -587,7 +587,7 @@ $slice = Str::betweenFirst('[a] bc [d]', '[', ']');
 #### `Str::camel()`
 
 <!-- The `Str::camel` method converts the given string to `camelCase`: -->
-`Str::camel` 메서드는 주어진 문자열을 `camelCase` 형태로 변환합니다.
+`Str::camel` 메서드는 주어진 문자열을 `camelCase`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -628,7 +628,7 @@ $contains = Str::contains('This is my name', 'my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-배열 형태로 여러 값을 전달하면, 주어진 문자열이 그 중 하나라도 포함하는지 확인할 수 있습니다.
+주어진 문자열에 배열의 값 중 하나라도 포함되어 있는지 확인하기 위해 값의 배열을 전달할 수도 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -643,7 +643,7 @@ $contains = Str::contains('This is my name', ['my', 'foo']);
 #### `Str::containsAll()`
 
 <!-- The `Str::containsAll` method determines if the given string contains all of the values in a given array: -->
-`Str::containsAll` 메서드는 주어진 문자열에 배열로 전달된 모든 값이 포함되어 있는지 판별합니다.
+`Str::containsAll` 메서드는 주어진 문자열에 주어진 배열의 모든 값이 포함되어 있는지 판단합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -658,7 +658,7 @@ $containsAll = Str::containsAll('This is my name', ['my', 'name']);
 #### `Str::endsWith()`
 
 <!-- The `Str::endsWith` method determines if the given string ends with the given value: -->
-`Str::endsWith` 메서드는 주어진 문자열이 특정 값으로 끝나는지 여부를 판별합니다.
+`Str::endsWith` 메서드는 주어진 문자열이 주어진 값으로 끝나는지 판단합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -669,7 +669,7 @@ $result = Str::endsWith('This is my name', 'name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-여러 값을 배열로 전달하면, 그 값들 중 하나로 끝나는지 확인할 수도 있습니다.
+주어진 문자열이 배열의 값 중 하나로 끝나는지 확인하기 위해 값 배열을 전달할 수도 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -688,7 +688,7 @@ $result = Str::endsWith('This is my name', ['this', 'foo']);
 #### `Str::excerpt()`
 
 <!-- The `Str::excerpt` method extracts an excerpt from a given string that matches the first instance of a phrase within that string: -->
-`Str::excerpt` 메서드는 주어진 문자열에서 특정 문구가 처음 나타나는 부분을 중심으로 발췌(부분 추출)한 내용을 반환합니다.
+`Str::excerpt` 메서드는 주어진 문자열 안에서 특정 구문이 처음 나타나는 위치와 일치하는 발췌문을 추출합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -704,7 +704,7 @@ $excerpt = Str::excerpt('This is my name', 'my', [
 `radius` 옵션(기본값: `100`)을 사용해, 발췌한 문구를 중심으로 좌우에 몇 글자를 표시할지 정할 수 있습니다.
 
 <!-- In addition, you may use the `omission` option to define the string that will be prepended and appended to the truncated string: -->
-또한, `omission` 옵션으로 앞뒤에 붙일 생략 문자열을 직접 지정할 수도 있습니다.
+또한 `omission` 옵션을 사용하여 잘린 문자열 앞뒤에 추가할 문자열을 정의할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -722,7 +722,7 @@ $excerpt = Str::excerpt('This is my name', 'name', [
 #### `Str::finish()`
 
 <!-- The `Str::finish` method adds a single instance of the given value to a string if it does not already end with that value: -->
-`Str::finish` 메서드는 주어진 값으로 끝나지 않는 경우에 한해, 문자열의 끝에 해당 값을 한 번만 덧붙입니다.
+`Str::finish` 메서드는 문자열이 주어진 값으로 끝나지 않는 경우, 해당 값을 문자열 끝에 한 번만 추가합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -741,7 +741,7 @@ $adjusted = Str::finish('this/string/', '/');
 #### `Str::headline()`
 
 <!-- The `Str::headline` method will convert strings delimited by casing, hyphens, or underscores into a space delimited string with each word's first letter capitalized: -->
-`Str::headline` 메서드는 대/소문자, 하이픈(-) 또는 언더스코어(_)로 구분된 문자열을 띄어쓰기로 나누고, 각 단어의 첫 글자를 대문자로 변환합니다.
+`Str::headline` 메서드는 대소문자 형식, 하이픈, 밑줄로 구분된 문자열을 공백으로 구분된 문자열로 변환하고, 각 단어의 첫 글자를 대문자로 만듭니다:
 
 ```
 use Illuminate\Support\Str;
@@ -760,7 +760,7 @@ $headline = Str::headline('EmailNotificationSent');
 #### `Str::inlineMarkdown()`
 
 <!-- The `Str::inlineMarkdown` method converts GitHub flavored Markdown into inline HTML using [CommonMark](https://commonmark.thephpleague.com/). However, unlike the `markdown` method, it does not wrap all generated HTML in a block-level element: -->
-`Str::inlineMarkdown` 메서드는 GitHub 스타일의 마크다운을 [CommonMark](https://commonmark.thephpleague.com/)를 이용해 인라인 HTML로 변환합니다. 단, `markdown` 메서드와 달리 생성된 HTML 전체를 블록 레벨 요소로 감싸지 않습니다.
+`Str::inlineMarkdown` 메서드는 [CommonMark](https://commonmark.thephpleague.com/)를 사용하여 GitHub flavored Markdown을 인라인 HTML로 변환합니다. 하지만 `markdown` 메서드와 달리 생성된 모든 HTML을 블록 수준 요소로 감싸지 않습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -792,7 +792,7 @@ Str::inlineMarkdown('Inject: <script>alert("Hello XSS!");</script>', [
 #### `Str::is()`
 
 <!-- The `Str::is` method determines if a given string matches a given pattern. Asterisks may be used as wildcard values: -->
-`Str::is` 메서드는 주어진 문자열이 지정한 패턴과 일치하는지 확인합니다. 와일드카드 값으로 별표(*)를 사용할 수 있습니다.
+`Str::is` 메서드는 주어진 문자열이 주어진 패턴과 일치하는지 판단합니다. 별표는 와일드카드 값으로 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -812,7 +812,7 @@ $matches = Str::is('baz*', 'foobar');
 #### `Str::isAscii()`
 
 <!-- The `Str::isAscii` method determines if a given string is 7 bit ASCII: -->
-`Str::isAscii` 메서드는 주어진 문자열이 7비트 ASCII인지 여부를 판단합니다.
+`Str::isAscii` 메서드는 주어진 문자열이 7비트 ASCII인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -831,7 +831,7 @@ $isAscii = Str::isAscii('ü');
 #### `Str::isJson()`
 
 <!-- The `Str::isJson` method determines if the given string is valid JSON: -->
-`Str::isJson` 메서드는 주어진 문자열이 올바른 JSON 형식인지 확인합니다.
+`Str::isJson` 메서드는 주어진 문자열이 유효한 JSON인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -854,7 +854,7 @@ $result = Str::isJson('{first: "John", last: "Doe"}');
 #### `Str::isUrl()`
 
 <!-- The `Str::isUrl` method determines if the given string is a valid URL: -->
-`Str::isUrl` 메서드는 주어진 문자열이 유효한 URL인지 검사합니다.
+`Str::isUrl` 메서드는 주어진 문자열이 유효한 URL인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -880,7 +880,7 @@ $isUrl = Str::isUrl('http://example.com', ['http', 'https']);
 #### `Str::isUlid()`
 
 <!-- The `Str::isUlid` method determines if the given string is a valid ULID: -->
-`Str::isUlid` 메서드는 주어진 문자열이 올바른 ULID인지 여부를 확인합니다.
+`Str::isUlid` 메서드는 주어진 문자열이 유효한 ULID인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -899,7 +899,7 @@ $isUlid = Str::isUlid('laravel');
 #### `Str::isUuid()`
 
 <!-- The `Str::isUuid` method determines if the given string is a valid UUID: -->
-`Str::isUuid` 메서드는 주어진 문자열이 올바른 UUID인지 확인합니다.
+`Str::isUuid` 메서드는 주어진 문자열이 유효한 UUID인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -918,7 +918,7 @@ $isUuid = Str::isUuid('laravel');
 #### `Str::kebab()`
 
 <!-- The `Str::kebab` method converts the given string to `kebab-case`: -->
-`Str::kebab` 메서드는 주어진 문자열을 `kebab-case`로 변환합니다.
+`Str::kebab` 메서드는 주어진 문자열을 `kebab-case`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -933,7 +933,7 @@ $converted = Str::kebab('fooBar');
 #### `Str::lcfirst()`
 
 <!-- The `Str::lcfirst` method returns the given string with the first character lowercased: -->
-`Str::lcfirst` 메서드는 문자열의 첫 번째 문자를 소문자로 변환하여 반환합니다.
+`Str::lcfirst` 메서드는 주어진 문자열의 첫 번째 문자를 소문자로 바꿔 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -948,7 +948,7 @@ $string = Str::lcfirst('Foo Bar');
 #### `Str::length()`
 
 <!-- The `Str::length` method returns the length of the given string: -->
-`Str::length` 메서드는 주어진 문자열의 길이를 반환합니다.
+`Str::length` 메서드는 주어진 문자열의 길이를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -963,7 +963,7 @@ $length = Str::length('Laravel');
 #### `Str::limit()`
 
 <!-- The `Str::limit` method truncates the given string to the specified length: -->
-`Str::limit` 메서드는 주어진 문자열을 지정한 길이로 잘라줍니다.
+`Str::limit` 메서드는 주어진 문자열을 지정한 길이로 잘라냅니다:
 
 ```
 use Illuminate\Support\Str;
@@ -974,7 +974,7 @@ $truncated = Str::limit('The quick brown fox jumps over the lazy dog', 20);
 ```
 
 <!-- You may pass a third argument to the method to change the string that will be appended to the end of the truncated string: -->
-문자열이 잘렸을 때 끝에 추가할 문자열을 세 번째 인수로 지정할 수 있습니다.
+메서드에 세 번째 인수를 전달하여 잘린 문자열 끝에 덧붙일 문자열을 변경할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -989,7 +989,7 @@ $truncated = Str::limit('The quick brown fox jumps over the lazy dog', 20, ' (..
 #### `Str::lower()`
 
 <!-- The `Str::lower` method converts the given string to lowercase: -->
-`Str::lower` 메서드는 주어진 문자열을 모두 소문자로 변환합니다.
+`Str::lower` 메서드는 주어진 문자열을 소문자로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1004,7 +1004,7 @@ $converted = Str::lower('LARAVEL');
 #### `Str::markdown()`
 
 <!-- The `Str::markdown` method converts GitHub flavored Markdown into HTML using [CommonMark](https://commonmark.thephpleague.com/): -->
-`Str::markdown` 메서드는 GitHub 스타일의 Markdown을 [CommonMark](https://commonmark.thephpleague.com/)를 사용하여 HTML로 변환합니다.
+`Str::markdown` 메서드는 [CommonMark](https://commonmark.thephpleague.com/)를 사용하여 GitHub Flavored Markdown을 HTML로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1053,7 +1053,7 @@ $string = Str::mask('taylor@example.com', '*', 3);
 ```
 
 <!-- If needed, you provide a negative number as the third argument to the `mask` method, which will instruct the method to begin masking at the given distance from the end of the string: -->
-`mask` 메서드의 세 번째 인수로 음수를 전달하면, 문자열 끝에서부터 지정한 거리만큼 떨어진 위치에서 마스킹이 시작됩니다.
+필요하다면 `mask` 메서드의 세 번째 인수로 음수를 전달할 수 있습니다. 그러면 문자열 끝에서부터 지정한 거리만큼 떨어진 위치에서 마스킹을 시작합니다:
 
 ```
 $string = Str::mask('taylor@example.com', '*', -15, 3);
@@ -1066,7 +1066,7 @@ $string = Str::mask('taylor@example.com', '*', -15, 3);
 #### `Str::orderedUuid()`
 
 <!-- The `Str::orderedUuid` method generates a "timestamp first" UUID that may be efficiently stored in an indexed database column. Each UUID that is generated using this method will be sorted after UUIDs previously generated using the method: -->
-`Str::orderedUuid` 메서드는 "타임스탬프 우선" UUID를 생성합니다. 이 UUID는 인덱스된 데이터베이스 컬럼에 저장할 때 효율적으로 정렬될 수 있습니다. 이 메서드로 생성되는 UUID는 이전에 생성된 UUID보다 뒤에 정렬됩니다.
+`Str::orderedUuid` 메서드는 인덱스가 있는 데이터베이스 컬럼에 효율적으로 저장할 수 있는 "timestamp first" UUID를 생성합니다. 이 메서드로 생성되는 각 UUID는 이전에 이 메서드로 생성된 UUID 뒤에 정렬됩니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1079,7 +1079,7 @@ return (string) Str::orderedUuid();
 #### `Str::padBoth()`
 
 <!-- The `Str::padBoth` method wraps PHP's `str_pad` function, padding both sides of a string with another string until the final string reaches a desired length: -->
-`Str::padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸서, 문자열의 양쪽을 지정한 문자로 채워 최종적으로 원하는 길이가 되도록 만들어줍니다.
+`Str::padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸는 메서드입니다. 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 양쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1098,7 +1098,7 @@ $padded = Str::padBoth('James', 10);
 #### `Str::padLeft()`
 
 <!-- The `Str::padLeft` method wraps PHP's `str_pad` function, padding the left side of a string with another string until the final string reaches a desired length: -->
-`Str::padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸서, 문자열의 왼쪽을 지정한 문자로 채워 최종적으로 원하는 길이가 되도록 만들어줍니다.
+`Str::padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸는 메서드입니다. 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 왼쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1117,7 +1117,7 @@ $padded = Str::padLeft('James', 10);
 #### `Str::padRight()`
 
 <!-- The `Str::padRight` method wraps PHP's `str_pad` function, padding the right side of a string with another string until the final string reaches a desired length: -->
-`Str::padRight` 메서드는 PHP의 `str_pad` 함수를 감싸서, 문자열의 오른쪽을 지정한 문자로 채워 최종적으로 원하는 길이가 되도록 만들어줍니다.
+`Str::padRight` 메서드는 PHP의 `str_pad` 함수를 감싸는 메서드입니다. 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 오른쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1136,7 +1136,7 @@ $padded = Str::padRight('James', 10);
 #### `Str::password()`
 
 <!-- The `Str::password` method may be used to generate a secure, random password of a given length. The password will consist of a combination of letters, numbers, symbols, and spaces. By default, passwords are 32 characters long: -->
-`Str::password` 메서드는 지정된 길이만큼의 보안성이 높은 랜덤 비밀번호를 생성할 수 있습니다. 비밀번호는 영문, 숫자, 특수문자, 공백이 조합된 형태로 만들어집니다. 기본값은 32자입니다.
+`Str::password` 메서드는 주어진 길이의 안전한 랜덤 비밀번호를 생성할 때 사용할 수 있습니다. 비밀번호는 문자, 숫자, 기호, 공백의 조합으로 구성됩니다. 기본적으로 비밀번호 길이는 32자입니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1155,7 +1155,7 @@ $password = Str::password(12);
 #### `Str::plural()`
 
 <!-- The `Str::plural` method converts a singular word string to its plural form. This function supports [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language): -->
-`Str::plural` 메서드는 단수형 단어를 복수형으로 변환합니다. 이 함수는 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language) 모두에서 동작합니다.
+`Str::plural` 메서드는 단어의 단수 형태의 문자열을 복수형으로 변환합니다. 이 기능은 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language)를 지원합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1170,7 +1170,7 @@ $plural = Str::plural('child');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-두 번째 인수로 정수를 전달하면, 단수 또는 복수형 중 올바른 형태를 반환합니다.
+문자열의 단수형 또는 복수형을 가져오려면 함수의 두 번째 인수로 정수를 전달할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1189,7 +1189,7 @@ $singular = Str::plural('child', 1);
 #### `Str::pluralStudly()`
 
 <!-- The `Str::pluralStudly` method converts a singular word string formatted in studly caps case to its plural form. This function supports [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language): -->
-`Str::pluralStudly` 메서드는 StudlyCaps(첫 글자가 대문자인 형태)의 단어를 복수형으로 변환합니다. 이 함수 역시 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language) 모두에서 사용할 수 있습니다.
+`Str::pluralStudly` 메서드는 Studly Case(각 단어의 첫 글자만 대문자인 형태)로 작성된 단어를 복수형으로 변환합니다. 이 기능 역시 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language)를 지원합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1204,7 +1204,7 @@ $plural = Str::pluralStudly('UserFeedback');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-두 번째 인수로 정수를 전달하면, 단수 또는 복수형 중 올바른 형태를 반환합니다.
+문자열의 단수형 또는 복수형을 가져오기 위해 함수에 두 번째 인수로 정수를 전달할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1223,7 +1223,7 @@ $singular = Str::pluralStudly('VerifiedHuman', 1);
 #### `Str::position()`
 
 <!-- The `Str::position` method returns the position of the first occurrence of a substring in a string. If the substring does not exist in the given string, `false` is returned: -->
-`Str::position` 메서드는 문자열에서 특정 부분 문자열이 처음으로 등장하는 위치(인덱스)를 반환합니다. 해당 부분 문자열이 존재하지 않으면 `false`를 반환합니다.
+`Str::position` 메서드는 문자열에서 부분 문자열이 처음 나타나는 위치를 반환합니다. 주어진 문자열에 해당 부분 문자열이 없으면 `false`를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1242,7 +1242,7 @@ $position = Str::position('Hello, World!', 'W');
 #### `Str::random()`
 
 <!-- The `Str::random` method generates a random string of the specified length. This function uses PHP's `random_bytes` function: -->
-`Str::random` 메서드는 지정한 길이만큼의 랜덤 문자열을 생성합니다. 이 함수는 PHP의 `random_bytes` 함수를 사용합니다.
+`Str::random` 메서드는 지정된 길이의 무작위 문자열을 생성합니다. 이 함수는 PHP의 `random_bytes` 함수를 사용합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1251,7 +1251,7 @@ $random = Str::random(40);
 ```
 
 <!-- During testing, it may be useful to "fake" the value that is returned by the `Str::random` method. To accomplish this, you may use the `createRandomStringsUsing` method: -->
-테스트 시에는 `Str::random` 메서드가 반환하는 값을 "임의로 지정된 값"으로 대체할 수도 있습니다. 이를 위해 `createRandomStringsUsing` 메서드를 사용합니다.
+테스트 중에는 `Str::random` 메서드가 반환하는 값을 "가짜" 값으로 대체하는 것이 유용할 수 있습니다. 이렇게 하려면 `createRandomStringsUsing` 메서드를 사용할 수 있습니다:
 
 ```
 Str::createRandomStringsUsing(function () {
@@ -1260,7 +1260,7 @@ Str::createRandomStringsUsing(function () {
 ```
 
 <!-- To instruct the `random` method to return to generating random strings normally, you may invoke the `createRandomStringsNormally` method: -->
-`random` 메서드가 다시 원래처럼 무작위 문자열을 생성하도록 하려면, `createRandomStringsNormally` 메서드를 사용할 수 있습니다.
+`random` 메서드가 다시 정상적으로 무작위 문자열을 생성하도록 하려면 `createRandomStringsNormally` 메서드를 호출하면 됩니다:
 
 ```
 Str::createRandomStringsNormally();
@@ -1284,7 +1284,7 @@ $removed = Str::remove('e', $string);
 ```
 
 <!-- You may also pass `false` as a third argument to the `remove` method to ignore case when removing strings. -->
-`remove` 메서드의 세 번째 인수로 `false`를 전달하면, 대소문자를 구분하지 않고 문자열을 제거할 수 있습니다.
+문자열을 제거할 때 대소문자를 무시하려면 `remove` 메서드의 세 번째 인수로 `false`를 전달할 수도 있습니다.
 
 <a name="method-str-repeat"></a>
 <!-- #### `Str::repeat()` -->
@@ -1321,7 +1321,7 @@ $replaced = Str::replace('8.x', '9.x', $string);
 ```
 
 <!-- The `replace` method also accepts a `caseSensitive` argument. By default, the `replace` method is case sensitive: -->
-`replace` 메서드는 `caseSensitive` 인수도 지원합니다. 기본적으로 `replace` 메서드는 대소문자를 구분합니다.
+`replace` 메서드는 `caseSensitive` 인수도 받을 수 있습니다. 기본적으로 `replace` 메서드는 대소문자를 구분하여 동작합니다.
 
 ```
 Str::replace('Framework', 'Laravel', caseSensitive: false);
@@ -1332,7 +1332,7 @@ Str::replace('Framework', 'Laravel', caseSensitive: false);
 #### `Str::replaceArray()`
 
 <!-- The `Str::replaceArray` method replaces a given value in the string sequentially using an array: -->
-`Str::replaceArray` 메서드는 배열을 이용해 문자열 내의 지정한 값을 순서대로 교체합니다.
+`Str::replaceArray` 메서드는 배열을 사용하여 문자열 안의 주어진 값을 순서대로 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1349,7 +1349,7 @@ $replaced = Str::replaceArray('?', ['8:30', '9:00'], $string);
 #### `Str::replaceFirst()`
 
 <!-- The `Str::replaceFirst` method replaces the first occurrence of a given value in a string: -->
-`Str::replaceFirst` 메서드는 문자열에서 지정한 값이 처음 등장하는 부분만 교체합니다.
+`Str::replaceFirst` 메서드는 문자열에서 주어진 값이 처음 나타나는 부분을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1364,7 +1364,7 @@ $replaced = Str::replaceFirst('the', 'a', 'the quick brown fox jumps over the la
 #### `Str::replaceLast()`
 
 <!-- The `Str::replaceLast` method replaces the last occurrence of a given value in a string: -->
-`Str::replaceLast` 메서드는 문자열에서 지정한 값이 마지막으로 등장하는 부분만 교체합니다.
+`Str::replaceLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타나는 부분을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1379,7 +1379,7 @@ $replaced = Str::replaceLast('the', 'a', 'the quick brown fox jumps over the laz
 #### `Str::replaceMatches()`
 
 <!-- The `Str::replaceMatches` method replaces all portions of a string matching a pattern with the given replacement string: -->
-`Str::replaceMatches` 메서드는 패턴에 일치하는 문자열의 모든 부분을 주어진 문자열로 대체합니다.
+`Str::replaceMatches` 메서드는 패턴과 일치하는 문자열의 모든 부분을 주어진 대체 문자열로 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1394,7 +1394,7 @@ $replaced = Str::replaceMatches(
 ```
 
 <!-- The `replaceMatches` method also accepts a closure that will be invoked with each portion of the string matching the given pattern, allowing you to perform the replacement logic within the closure and return the replaced value: -->
-`replaceMatches` 메서드는 클로저(익명 함수)를 인수로 받을 수 있으며, 패턴에 일치하는 각 부분을 처리한 결과로 대체할 수 있습니다.
+`replaceMatches` 메서드는 지정한 패턴과 일치하는 문자열의 각 부분에 대해 호출되는 클로저도 인수로 받을 수 있습니다. 이를 통해 클로저 내부에서 대체 로직을 수행하고 대체된 값을 반환할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1411,7 +1411,7 @@ $replaced = Str::replaceMatches('/\d/', function (array $matches) {
 #### `Str::replaceStart()`
 
 <!-- The `Str::replaceStart` method replaces the first occurrence of the given value only if the value appears at the start of the string: -->
-`Str::replaceStart` 메서드는 지정한 값이 문자열의 시작 부분에 있을 때에만 그 부분을 교체합니다.
+`Str::replaceStart` 메서드는 주어진 값이 문자열의 시작 부분에 나타나는 경우에만, 그 첫 번째 항목을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1430,7 +1430,7 @@ $replaced = Str::replaceStart('World', 'Laravel', 'Hello World');
 #### `Str::replaceEnd()`
 
 <!-- The `Str::replaceEnd` method replaces the last occurrence of the given value only if the value appears at the end of the string: -->
-`Str::replaceEnd` 메서드는 지정한 값이 문자열의 끝 부분에 있을 때에만 그 부분을 교체합니다.
+`Str::replaceEnd` 메서드는 주어진 값이 문자열의 끝부분에 나타나는 경우에만, 그 마지막 항목을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1450,7 +1450,7 @@ $replaced = Str::replaceEnd('Hello', 'Laravel', 'Hello World');
 #### `Str::reverse()`
 
 <!-- The `Str::reverse` method reverses the given string: -->
-`Str::reverse` 메서드는 주어진 문자열을 거꾸로 뒤집어 반환합니다.
+`Str::reverse` 메서드는 주어진 문자열의 글자 순서를 뒤집어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1499,7 +1499,7 @@ $slug = Str::slug('Laravel 5 Framework', '-');
 #### `Str::snake()`
 
 <!-- The `Str::snake` method converts the given string to `snake_case`: -->
-`Str::snake` 메서드는 주어진 문자열을 `snake_case` 형식으로 변환합니다.
+`Str::snake` 메서드는 주어진 문자열을 `snake_case`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1518,7 +1518,7 @@ $converted = Str::snake('fooBar', '-');
 #### `Str::squish()`
 
 <!-- The `Str::squish` method removes all extraneous white space from a string, including extraneous white space between words: -->
-`Str::squish` 메서드는 문자열에서 단어 사이를 포함한 모든 불필요한 공백을 제거합니다.
+`Str::squish` 메서드는 단어 사이의 불필요한 공백을 포함하여 문자열의 모든 불필요한 공백을 제거합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1533,7 +1533,7 @@ $string = Str::squish('    laravel    framework    ');
 #### `Str::start()`
 
 <!-- The `Str::start` method adds a single instance of the given value to a string if it does not already start with that value: -->
-`Str::start` 메서드는 주어진 값으로 시작하지 않는다면 해당 값을 문자열 앞에 한 번만 추가합니다.
+`Str::start` 메서드는 문자열이 주어진 값으로 시작하지 않는 경우, 해당 값을 문자열 앞에 한 번만 추가합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1552,7 +1552,7 @@ $adjusted = Str::start('/this/string', '/');
 #### `Str::startsWith()`
 
 <!-- The `Str::startsWith` method determines if the given string begins with the given value: -->
-`Str::startsWith` 메서드는 주어진 문자열이 특정 값으로 시작하는지 확인합니다.
+`Str::startsWith` 메서드는 주어진 문자열이 주어진 값으로 시작하는지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1563,7 +1563,7 @@ $result = Str::startsWith('This is my name', 'This');
 ```
 
 <!-- If an array of possible values is passed, the `startsWith` method will return `true` if the string begins with any of the given values: -->
-만약 여러 값이 담긴 배열을 전달하면, 해당 배열 중 어느 값으로 시작하더라도 `startsWith` 메서드는 `true`를 반환합니다.
+가능한 값의 배열을 전달하면, 문자열이 주어진 값 중 하나로 시작할 때 `startsWith` 메서드는 `true`를 반환합니다:
 
 ```
 $result = Str::startsWith('This is my name', ['This', 'That', 'There']);
@@ -1576,7 +1576,7 @@ $result = Str::startsWith('This is my name', ['This', 'That', 'There']);
 #### `Str::studly()`
 
 <!-- The `Str::studly` method converts the given string to `StudlyCase`: -->
-`Str::studly` 메서드는 주어진 문자열을 `StudlyCase`로 변환합니다.
+`Str::studly` 메서드는 주어진 문자열을 `StudlyCase`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1591,7 +1591,7 @@ $converted = Str::studly('foo_bar');
 #### `Str::substr()`
 
 <!-- The `Str::substr` method returns the portion of string specified by the start and length parameters: -->
-`Str::substr` 메서드는 지정한 시작 위치와 길이에 따라 해당 부분 문자열을 반환합니다.
+`Str::substr` 메서드는 시작 위치와 길이 매개변수로 지정한 문자열의 일부를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -1606,7 +1606,7 @@ $converted = Str::substr('The Laravel Framework', 4, 7);
 #### `Str::substrCount()`
 
 <!-- The `Str::substrCount` method returns the number of occurrences of a given value in the given string: -->
-`Str::substrCount` 메서드는 주어진 문자열 내에서 특정 값이 등장하는 횟수를 반환합니다.
+`Str::substrCount` 메서드는 주어진 문자열 안에서 지정한 값이 나타나는 횟수를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1621,7 +1621,7 @@ $count = Str::substrCount('If you like ice cream, you will like snow cones.', 'l
 #### `Str::substrReplace()`
 
 <!-- The `Str::substrReplace` method replaces text within a portion of a string, starting at the position specified by the third argument and replacing the number of characters specified by the fourth argument. Passing `0` to the method's fourth argument will insert the string at the specified position without replacing any of the existing characters in the string: -->
-`Str::substrReplace` 메서드는 지정한 위치(세 번째 인자)에서부터 주어진 길이(네 번째 인자)만큼 문자열을 대체합니다. 네 번째 인자에 `0`을 넘기면, 기존 문자를 대체하지 않고 해당 위치에 새 문자열을 삽입하게 됩니다.
+`Str::substrReplace` 메서드는 문자열의 일부 구간에 있는 텍스트를 교체합니다. 세 번째 인수로 지정한 위치에서 시작하여, 네 번째 인수로 지정한 문자 수만큼 교체합니다. 메서드의 네 번째 인수에 `0`을 전달하면 문자열에 있는 기존 문자를 교체하지 않고, 지정한 위치에 문자열을 삽입합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1638,7 +1638,7 @@ $result = Str::substrReplace('1300', ':', 2, 0);
 #### `Str::swap()`
 
 <!-- The `Str::swap` method replaces multiple values in the given string using PHP's `strtr` function: -->
-`Str::swap` 메서드는 PHP의 `strtr` 함수를 사용해 주어진 문자열에서 여러 값을 한 번에 치환합니다.
+`Str::swap` 메서드는 PHP의 `strtr` 함수를 사용하여 주어진 문자열 안의 여러 값을 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1656,7 +1656,7 @@ $string = Str::swap([
 #### `Str::take()`
 
 <!-- The `Str::take` method returns a specified number of characters from the beginning of a string: -->
-`Str::take` 메서드는 문자열의 앞에서부터 지정한 개수만큼의 문자를 반환합니다.
+`Str::take` 메서드는 문자열의 시작 부분에서 지정한 수만큼의 문자를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1686,7 +1686,7 @@ $converted = Str::title('a nice title uses the correct case');
 #### `Str::toBase64()`
 
 <!-- The `Str::toBase64` method converts the given string to Base64: -->
-`Str::toBase64` 메서드는 주어진 문자열을 Base64로 인코딩합니다.
+`Str::toBase64` 메서드는 주어진 문자열을 Base64로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1714,7 +1714,7 @@ $htmlString = Str::of('Nuno Maduro')->toHtmlString();
 #### `Str::ucfirst()`
 
 <!-- The `Str::ucfirst` method returns the given string with the first character capitalized: -->
-`Str::ucfirst` 메서드는 주어진 문자열의 첫 글자를 대문자로 변환합니다.
+`Str::ucfirst` 메서드는 주어진 문자열의 첫 문자를 대문자로 바꾸어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1729,7 +1729,7 @@ $string = Str::ucfirst('foo bar');
 #### `Str::ucsplit()`
 
 <!-- The `Str::ucsplit` method splits the given string into an array by uppercase characters: -->
-`Str::ucsplit` 메서드는 문자열을 대문자를 기준으로 잘라 배열로 반환합니다.
+`Str::ucsplit` 메서드는 주어진 문자열을 대문자를 기준으로 나누어 배열로 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1744,7 +1744,7 @@ $segments = Str::ucsplit('FooBar');
 #### `Str::upper()`
 
 <!-- The `Str::upper` method converts the given string to uppercase: -->
-`Str::upper` 메서드는 주어진 문자열을 모두 대문자로 변환합니다.
+`Str::upper` 메서드는 주어진 문자열을 대문자로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1759,7 +1759,7 @@ $string = Str::upper('laravel');
 #### `Str::ulid()`
 
 <!-- The `Str::ulid` method generates a ULID, which is a compact, time-ordered unique identifier: -->
-`Str::ulid` 메서드는 ULID(Compact, 시간 순서가 보장되는 고유 식별자)를 생성합니다.
+`Str::ulid` 메서드는 작고 시간순으로 정렬 가능한 고유 식별자인 ULID를 생성합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1770,7 +1770,7 @@ return (string) Str::ulid();
 ```
 
 <!-- If you would like to retrieve a `Illuminate\Support\Carbon` date instance representing the date and time that a given ULID was created, you may use the `createFromId` method provided by Laravel's Carbon integration: -->
-생성된 ULID의 생성 일시를 나타내는 `Illuminate\Support\Carbon` 날짜 인스턴스를 얻으려면, Laravel의 Carbon 통합에서 제공하는 `createFromId` 메서드를 사용할 수 있습니다.
+주어진 ULID가 생성된 날짜와 시간을 나타내는 `Illuminate\Support\Carbon` 날짜 인스턴스를 가져오려면, Laravel의 Carbon 통합 기능에서 제공하는 `createFromId` 메서드를 사용할 수 있습니다.
 
 ```php
 use Illuminate\Support\Carbon;
@@ -1780,7 +1780,7 @@ $date = Carbon::createFromId((string) Str::ulid());
 ```
 
 <!-- During testing, it may be useful to "fake" the value that is returned by the `Str::ulid` method. To accomplish this, you may use the `createUlidsUsing` method: -->
-테스트 시, `Str::ulid` 메서드가 반환하는 값을 임의로 지정해야 할 경우, `createUlidsUsing` 메서드를 활용할 수 있습니다.
+테스트 중에는 `Str::ulid` 메서드가 반환하는 값을 “가짜로” 지정하는 것이 유용할 수 있습니다. 이를 위해 `createUlidsUsing` 메서드를 사용할 수 있습니다.
 
 ```
 use Symfony\Component\Uid\Ulid;
@@ -1791,7 +1791,7 @@ Str::createUlidsUsing(function () {
 ```
 
 <!-- To instruct the `ulid` method to return to generating ULIDs normally, you may invoke the `createUlidsNormally` method: -->
-`ulid` 메서드가 ULID 값 생성 방식을 원래대로 되돌리게 하려면, `createUlidsNormally` 메서드를 호출하면 됩니다.
+`ulid` 메서드가 다시 일반적인 방식으로 ULID를 생성하도록 하려면 `createUlidsNormally` 메서드를 호출하면 됩니다.
 
 ```
 Str::createUlidsNormally();
@@ -1821,7 +1821,7 @@ Str::unwrap('{framework: "Laravel"}', '{', '}');
 #### `Str::uuid()`
 
 <!-- The `Str::uuid` method generates a UUID (version 4): -->
-`Str::uuid` 메서드는 UUID(버전 4)를 생성합니다.
+`Str::uuid` 메서드는 UUID(version 4)를 생성합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1830,7 +1830,7 @@ return (string) Str::uuid();
 ```
 
 <!-- During testing, it may be useful to "fake" the value that is returned by the `Str::uuid` method. To accomplish this, you may use the `createUuidsUsing` method: -->
-테스트 시, `Str::uuid` 메서드가 반환하는 값을 임의로 지정하려면 `createUuidsUsing` 메서드를 활용할 수 있습니다.
+테스트 중에는 `Str::uuid` 메서드가 반환하는 값을 “가짜로” 지정하는 것이 유용할 수 있습니다. 이를 위해 `createUuidsUsing` 메서드를 사용할 수 있습니다.
 
 ```
 use Ramsey\Uuid\Uuid;
@@ -1841,7 +1841,7 @@ Str::createUuidsUsing(function () {
 ```
 
 <!-- To instruct the `uuid` method to return to generating UUIDs normally, you may invoke the `createUuidsNormally` method: -->
-`uuid` 메서드가 UUID 값 생성 방식을 일반적인 방식으로 되돌리게 하려면 `createUuidsNormally` 메서드를 호출하세요.
+`uuid` 메서드가 다시 일반적인 방식으로 UUID를 생성하도록 하려면 `createUuidsNormally` 메서드를 호출하면 됩니다.
 
 ```
 Str::createUuidsNormally();
@@ -1852,7 +1852,7 @@ Str::createUuidsNormally();
 #### `Str::wordCount()`
 
 <!-- The `Str::wordCount` method returns the number of words that a string contains: -->
-`Str::wordCount` 메서드는 문자열 안에 단어가 몇 개인지 반환합니다.
+`Str::wordCount` 메서드는 문자열에 포함된 단어 수를 반환합니다.
 
 ```php
 use Illuminate\Support\Str;
@@ -1886,7 +1886,7 @@ dog.
 #### `Str::words()`
 
 <!-- The `Str::words` method limits the number of words in a string. An additional string may be passed to this method via its third argument to specify which string should be appended to the end of the truncated string: -->
-`Str::words` 메서드는 문자열의 단어 개수를 제한합니다. 세 번째 인자에 추가 문자열을 지정하여, 잘려진 끝에 덧붙일 문자열을 설정할 수 있습니다.
+`Str::words` 메서드는 문자열의 단어 수를 제한합니다. 잘린 문자열의 끝에 덧붙일 문자열을 지정하려면 이 메서드의 세 번째 인수로 추가 문자열을 전달할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1920,7 +1920,7 @@ Str::wrap('is', before: 'This ', after: ' Laravel!');
 #### `str()`
 
 <!-- The `str` function returns a new `Illuminate\Support\Stringable` instance of the given string. This function is equivalent to the `Str::of` method: -->
-`str` 함수는 주어진 문자열에 대해 새로운 `Illuminate\Support\Stringable` 인스턴스를 반환합니다. 이 함수는 `Str::of` 메서드와 동일합니다.
+`str` 함수는 주어진 문자열의 새 `Illuminate\Support\Stringable` 인스턴스를 반환합니다. 이 함수는 `Str::of` 메서드와 동일합니다.
 
 ```
 $string = str('Taylor')->append(' Otwell');
@@ -1929,7 +1929,7 @@ $string = str('Taylor')->append(' Otwell');
 ```
 
 <!-- If no argument is provided to the `str` function, the function returns an instance of `Illuminate\Support\Str`: -->
-`str` 함수에 인자를 전달하지 않으면, 이 함수는 `Illuminate\Support\Str` 인스턴스를 반환합니다.
+`str` 함수에 인수를 제공하지 않으면, 이 함수는 `Illuminate\Support\Str` 인스턴스를 반환합니다.
 
 ```
 $snake = str()->snake('FooBar');
@@ -1949,35 +1949,35 @@ echo trans('messages.welcome');
 ```
 
 <!-- If the specified translation key does not exist, the `trans` function will return the given key. So, using the example above, the `trans` function would return `messages.welcome` if the translation key does not exist. -->
-지정한 번역 키가 존재하지 않으면, `trans` 함수는 전달한 키 자체를 반환합니다. 즉, 위 예시에서 해당 키가 없다면 `trans` 함수는 `messages.welcome`을 그대로 반환합니다.
+지정한 번역 키가 존재하지 않으면 `trans` 함수는 주어진 키를 반환합니다. 따라서 위 예제에서 번역 키가 존재하지 않는다면 `trans` 함수는 `messages.welcome`을 반환합니다.
 
 <a name="method-trans-choice"></a>
 <!-- #### `trans_choice()` -->
 #### `trans_choice()`
 
 <!-- The `trans_choice` function translates the given translation key with inflection: -->
-`trans_choice` 함수는 번역 키에 맞게 복수/단수 등 어형을 적용하여 번역합니다.
+`trans_choice` 함수는 굴절(inflection)을 적용하여 주어진 번역 키를 번역합니다.
 
 ```
 echo trans_choice('messages.notifications', $unreadCount);
 ```
 
 <!-- If the specified translation key does not exist, the `trans_choice` function will return the given key. So, using the example above, the `trans_choice` function would return `messages.notifications` if the translation key does not exist. -->
-지정한 키가 없다면, `trans_choice` 함수도 전달된 키 자체를 반환합니다. 따라서 예시의 경우 키가 존재하지 않으면 `trans_choice` 함수는 `messages.notifications`를 반환합니다.
+지정한 번역 키가 존재하지 않으면 `trans_choice` 함수는 주어진 키를 반환합니다. 따라서 위 예제에서 번역 키가 존재하지 않는다면 `trans_choice` 함수는 `messages.notifications`를 반환합니다.
 
 <a name="fluent-strings"></a>
 <!-- ## Fluent Strings -->
 ## Fluent Strings
 
 <!-- Fluent strings provide a more fluent, object-oriented interface for working with string values, allowing you to chain multiple string operations together using a more readable syntax compared to traditional string operations. -->
-플루언트 문자열은 좀 더 객체지향적이고 유연한 방식으로 문자열 값을 다룰 수 있는 인터페이스를 제공합니다. 이를 통해 기존의 문자열 함수보다 가독성 높고 체이닝이 가능한 구문으로 여러 문자열 처리를 연속 실행할 수 있습니다.
+플루언트 문자열은 문자열 값을 다루기 위한 더 유연한 객체 지향 인터페이스를 제공합니다. 이를 사용하면 기존 문자열 연산보다 읽기 쉬운 문법으로 여러 문자열 작업을 이어서 호출할 수 있습니다.
 
 <a name="method-fluent-str-after"></a>
 <!-- #### `after` -->
 #### `after`
 
 <!-- The `after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`after` 메서드는 문자열에서 주어진 값 이후의 모든 내용을 반환합니다. 해당 값이 문자열 내에 존재하지 않으면 전체 문자열이 반환됩니다.
+`after` 메서드는 문자열에서 주어진 값 뒤에 있는 모든 내용을 반환합니다. 해당 값이 문자열 안에 없으면 전체 문자열이 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1992,7 +1992,7 @@ $slice = Str::of('This is my name')->after('This is');
 #### `afterLast`
 
 <!-- The `afterLast` method returns everything after the last occurrence of the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`afterLast` 메서드는 문자열 안에서 주어진 값이 마지막으로 나타난 이후의 모든 내용을 반환합니다. 해당 값이 존재하지 않을 경우 전체 문자열을 반환합니다.
+`afterLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타난 지점 이후의 모든 내용을 반환합니다. 문자열 안에 해당 값이 없으면 전체 문자열이 반환됩니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2007,7 +2007,7 @@ $slice = Str::of('App\Http\Controllers\Controller')->afterLast('\\');
 #### `apa`
 
 <!-- The `apa` method converts the given string to title case following the [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case): -->
-`apa` 메서드는 [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case)에 따라 주어진 문자열을 타이틀 케이스로 변환합니다.
+`apa` 메서드는 주어진 문자열을 [APA guidelines](https://apastyle.apa.org/style-grammar-guidelines/capitalization/title-case)에 따른 제목 대소문자 형식으로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2022,7 +2022,7 @@ $converted = Str::of('a nice title uses the correct case')->apa();
 #### `append`
 
 <!-- The `append` method appends the given values to the string: -->
-`append` 메서드는 지정한 값을 문자열 끝에 추가합니다.
+`append` 메서드는 주어진 값을 문자열 뒤에 추가합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2037,7 +2037,7 @@ $string = Str::of('Taylor')->append(' Otwell');
 #### `ascii`
 
 <!-- The `ascii` method will attempt to transliterate the string into an ASCII value: -->
-`ascii` 메서드는 주어진 문자열을 가능한 한 ASCII 문자열로 변환합니다.
+`ascii` 메서드는 문자열을 ASCII 값으로 음역하려고 시도합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2078,7 +2078,7 @@ $string = Str::of('/foo/bar/baz.jpg')->basename('.jpg');
 #### `before`
 
 <!-- The `before` method returns everything before the given value in a string: -->
-`before` 메서드는 주어진 값이 등장하기 전까지의 부분 문자열을 반환합니다.
+`before` 메서드는 문자열에서 주어진 값 앞의 모든 내용을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2093,7 +2093,7 @@ $slice = Str::of('This is my name')->before('my name');
 #### `beforeLast`
 
 <!-- The `beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`beforeLast` 메서드는 문자열 안에서 지정한 값이 마지막으로 등장하기 전까지의 모든 내용을 반환합니다.
+`beforeLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타난 지점 앞의 모든 내용을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2109,7 +2109,7 @@ $slice = Str::of('This is my name')->beforeLast('is');
 #### `between`
 
 <!-- The `between` method returns the portion of a string between two values: -->
-`between` 메서드는 두 값 사이에 위치한 문자열의 일부를 반환합니다.
+`between` 메서드는 두 값 사이에 있는 문자열 부분을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2139,7 +2139,7 @@ $converted = Str::of('[a] bc [d]')->betweenFirst('[', ']');
 #### `camel`
 
 <!-- The `camel` method converts the given string to `camelCase`: -->
-`camel` 메서드는 주어진 문자열을 `camelCase` 형태로 변환합니다.
+`camel` 메서드는 주어진 문자열을 `camelCase`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2169,7 +2169,7 @@ $character = Str::of('This is my name.')->charAt(6);
 #### `classBasename`
 
 <!-- The `classBasename` method returns the class name of the given class with the class's namespace removed: -->
-`classBasename` 메서드는 주어진 클래스에서 네임스페이스를 제거한 뒤, 클래스명만을 반환합니다.
+`classBasename` 메서드는 주어진 클래스에서 클래스의 네임스페이스를 제거한 클래스명을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2195,7 +2195,7 @@ $contains = Str::of('This is my name')->contains('my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-값의 배열을 전달하면, 해당 배열 중 하나라도 문자열에 포함되어 있는지 확인할 수 있습니다.
+주어진 문자열에 배열의 값 중 하나라도 포함되어 있는지 확인하기 위해 값의 배열을 전달할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2210,7 +2210,7 @@ $contains = Str::of('This is my name')->contains(['my', 'foo']);
 #### `containsAll`
 
 <!-- The `containsAll` method determines if the given string contains all of the values in the given array: -->
-`containsAll` 메서드는 주어진 문자열이, 전달된 배열 내 모든 값을 포함하는지 판별합니다.
+`containsAll` 메서드는 주어진 문자열이 주어진 배열의 모든 값을 포함하는지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2225,7 +2225,7 @@ $containsAll = Str::of('This is my name')->containsAll(['my', 'name']);
 #### `dirname`
 
 <!-- The `dirname` method returns the parent directory portion of the given string: -->
-`dirname` 메서드는 주어진 문자열에서 상위 디렉터리 부분을 반환합니다.
+`dirname` 메서드는 주어진 문자열의 상위 디렉터리 부분을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2264,10 +2264,10 @@ $excerpt = Str::of('This is my name')->excerpt('my', [
 ```
 
 <!-- The `radius` option, which defaults to `100`, allows you to define the number of characters that should appear on each side of the truncated string. -->
-`radius` 옵션은 발췌된 문자열에서 각 측면(앞뒤)에 몇 글자까지 포함할지를 지정하며, 기본값은 `100`입니다.
+`100`이 기본값인 `radius` 옵션을 사용하면 잘린 문자열의 양쪽에 표시할 문자 수를 지정할 수 있습니다.
 
 <!-- In addition, you may use the `omission` option to change the string that will be prepended and appended to the truncated string: -->
-또한, 발췌된(잘린) 문자열 앞뒤에 붙는 문자열을 `omission` 옵션으로 지정할 수 있습니다.
+또한 `omission` 옵션을 사용해 잘린 문자열 앞뒤에 붙일 문자열을 변경할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2285,7 +2285,7 @@ $excerpt = Str::of('This is my name')->excerpt('name', [
 #### `endsWith`
 
 <!-- The `endsWith` method determines if the given string ends with the given value: -->
-`endsWith` 메서드는 지정한 문자열로 끝나는지 여부를 판별합니다.
+`endsWith` 메서드는 주어진 문자열이 주어진 값으로 끝나는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2296,7 +2296,7 @@ $result = Str::of('This is my name')->endsWith('name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-배열로 여러 값을 전달하여, 해당 문자열이 전달된 값 중 하나로 끝나는지 확인할 수도 있습니다.
+주어진 문자열이 배열의 값 중 하나로 끝나는지 확인하기 위해 값의 배열을 전달할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2315,7 +2315,7 @@ $result = Str::of('This is my name')->endsWith(['this', 'foo']);
 #### `exactly`
 
 <!-- The `exactly` method determines if the given string is an exact match with another string: -->
-`exactly` 메서드는 두 문자열이 완전히 일치하는지 판별합니다.
+`exactly` 메서드는 주어진 문자열이 다른 문자열과 정확히 일치하는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2330,7 +2330,7 @@ $result = Str::of('Laravel')->exactly('Laravel');
 #### `explode`
 
 <!-- The `explode` method splits the string by the given delimiter and returns a collection containing each section of the split string: -->
-`explode` 메서드는 주어진 구분자로 문자열을 나누어, 분리된 각 부분들을 컬렉션으로 반환합니다.
+`explode` 메서드는 주어진 구분자로 문자열을 나누고, 나누어진 문자열의 각 부분을 담은 컬렉션을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2345,7 +2345,7 @@ $collection = Str::of('foo bar baz')->explode(' ');
 #### `finish`
 
 <!-- The `finish` method adds a single instance of the given value to a string if it does not already end with that value: -->
-`finish` 메서드는 주어진 값으로 끝나지 않는 경우, 해당 값을 문자열 끝에 한 번만 추가합니다.
+`finish` 메서드는 문자열이 이미 주어진 값으로 끝나지 않는 경우, 해당 값을 문자열 끝에 한 번만 추가합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2383,7 +2383,7 @@ $headline = Str::of('EmailNotificationSent')->headline();
 #### `inlineMarkdown`
 
 <!-- The `inlineMarkdown` method converts GitHub flavored Markdown into inline HTML using [CommonMark](https://commonmark.thephpleague.com/). However, unlike the `markdown` method, it does not wrap all generated HTML in a block-level element: -->
-`inlineMarkdown` 메서드는 GitHub 스타일의 마크다운(Markdown)을 [CommonMark](https://commonmark.thephpleague.com/)를 이용해 인라인 HTML로 변환합니다. 하지만 `markdown` 메서드와 달리, 변환된 HTML을 블록 레벨 요소로 래핑하지는 않습니다.
+`inlineMarkdown` 메서드는 [CommonMark](https://commonmark.thephpleague.com/)를 사용해 GitHub flavored Markdown을 인라인 HTML로 변환합니다. 하지만 `markdown` 메서드와 달리, 생성된 모든 HTML을 블록 수준 요소로 감싸지 않습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2415,7 +2415,7 @@ Str::of('Inject: <script>alert("Hello XSS!");</script>')->inlineMarkdown([
 #### `is`
 
 <!-- The `is` method determines if a given string matches a given pattern. Asterisks may be used as wildcard values -->
-`is` 메서드는 주어진 문자열이 특정 패턴과 일치하는지 판별합니다. 패턴에는 와일드카드로 별표(*)를 사용할 수 있습니다.
+`is` 메서드는 주어진 문자열이 주어진 패턴과 일치하는지 확인합니다. 별표는 와일드카드 값으로 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2434,7 +2434,7 @@ $matches = Str::of('foobar')->is('baz*');
 #### `isAscii`
 
 <!-- The `isAscii` method determines if a given string is an ASCII string: -->
-`isAscii` 메서드는 주어진 문자열이 ASCII 문자열인지 판별합니다.
+`isAscii` 메서드는 주어진 문자열이 ASCII 문자열인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2453,7 +2453,7 @@ $result = Str::of('ü')->isAscii();
 #### `isEmpty`
 
 <!-- The `isEmpty` method determines if the given string is empty: -->
-`isEmpty` 메서드는 주어진 문자열이 비어있는지 판별합니다.
+`isEmpty` 메서드는 주어진 문자열이 비어 있는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2472,7 +2472,7 @@ $result = Str::of('Laravel')->trim()->isEmpty();
 #### `isNotEmpty`
 
 <!-- The `isNotEmpty` method determines if the given string is not empty: -->
-`isNotEmpty` 메서드는 주어진 문자열이 비어있지 않은지 판별합니다.
+`isNotEmpty` 메서드는 주어진 문자열이 비어 있지 않은지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2491,7 +2491,7 @@ $result = Str::of('Laravel')->trim()->isNotEmpty();
 #### `isJson`
 
 <!-- The `isJson` method determines if a given string is valid JSON: -->
-`isJson` 메서드는 주어진 문자열이 올바른 JSON 형식인지 판별합니다.
+`isJson` 메서드는 주어진 문자열이 유효한 JSON인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2514,7 +2514,7 @@ $result = Str::of('{first: "John", last: "Doe"}')->isJson();
 #### `isUlid`
 
 <!-- The `isUlid` method determines if a given string is a ULID: -->
-`isUlid` 메서드는 주어진 문자열이 ULID인지 여부를 판별합니다.
+`isUlid` 메서드는 주어진 문자열이 ULID인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2533,7 +2533,7 @@ $result = Str::of('Taylor')->isUlid();
 #### `isUrl`
 
 <!-- The `isUrl` method determines if a given string is a URL: -->
-`isUrl` 메서드는 주어진 문자열이 URL인지 판별합니다.
+`isUrl` 메서드는 주어진 문자열이 URL인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2548,7 +2548,7 @@ $result = Str::of('Taylor')->isUrl();
 ```
 
 <!-- The `isUrl` method considers a wide range of protocols as valid. However, you may specify the protocols that should be considered valid by providing them to the `isUrl` method: -->
-`isUrl` 메서드는 다양한 종류의 프로토콜을 허용합니다. 하지만, `isUrl` 메서드에 허용할 프로토콜 목록을 전달하여 제한할 수도 있습니다.
+`isUrl` 메서드는 다양한 프로토콜을 유효한 것으로 간주합니다. 그러나 `isUrl` 메서드에 프로토콜을 전달하여 유효한 것으로 간주할 프로토콜을 지정할 수도 있습니다.
 
 ```
 $result = Str::of('http://example.com')->isUrl(['http', 'https']);
@@ -2559,7 +2559,7 @@ $result = Str::of('http://example.com')->isUrl(['http', 'https']);
 #### `isUuid`
 
 <!-- The `isUuid` method determines if a given string is a UUID: -->
-`isUuid` 메서드는 주어진 문자열이 UUID인지 판별합니다.
+`isUuid` 메서드는 주어진 문자열이 UUID인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2578,7 +2578,7 @@ $result = Str::of('Taylor')->isUuid();
 #### `kebab`
 
 <!-- The `kebab` method converts the given string to `kebab-case`: -->
-`kebab` 메서드는 주어진 문자열을 `kebab-case` 형태로 변환합니다.
+`kebab` 메서드는 주어진 문자열을 `kebab-case`로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2593,7 +2593,7 @@ $converted = Str::of('fooBar')->kebab();
 #### `lcfirst`
 
 <!-- The `lcfirst` method returns the given string with the first character lowercased: -->
-`lcfirst` 메서드는 주어진 문자열의 첫 글자를 소문자로 변환하여 반환합니다.
+`lcfirst` 메서드는 주어진 문자열의 첫 번째 문자를 소문자로 바꾸어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2623,7 +2623,7 @@ $length = Str::of('Laravel')->length();
 #### `limit`
 
 <!-- The `limit` method truncates the given string to the specified length: -->
-`limit` 메서드는 문자열을 지정한 길이만큼만 잘라서 반환합니다.
+`limit` 메서드는 주어진 문자열을 지정한 길이로 잘라냅니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2634,7 +2634,7 @@ $truncated = Str::of('The quick brown fox jumps over the lazy dog')->limit(20);
 ```
 
 <!-- You may also pass a second argument to change the string that will be appended to the end of the truncated string: -->
-잘린 문자열 끝에 추가될 문자열을 두 번째 인자로 지정할 수도 있습니다.
+잘린 문자열의 끝에 붙일 문자열을 변경하려면 두 번째 인수를 전달할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2649,7 +2649,7 @@ $truncated = Str::of('The quick brown fox jumps over the lazy dog')->limit(20, '
 #### `lower`
 
 <!-- The `lower` method converts the given string to lowercase: -->
-`lower` 메서드는 주어진 문자열을 모두 소문자로 변환합니다.
+`lower` 메서드는 주어진 문자열을 소문자로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2683,7 +2683,7 @@ $string = Str::of('/Laravel/')->ltrim('/');
 #### `markdown`
 
 <!-- The `markdown` method converts GitHub flavored Markdown into HTML: -->
-`markdown` 메서드는 GitHub 스타일의 마크다운을 HTML로 변환합니다.
+`markdown` 메서드는 GitHub flavored Markdown을 HTML로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2721,7 +2721,7 @@ Str::of('Inject: <script>alert("Hello XSS!");</script>')->markdown([
 #### `mask`
 
 <!-- The `mask` method masks a portion of a string with a repeated character, and may be used to obfuscate segments of strings such as email addresses and phone numbers: -->
-`mask` 메서드는 문자열 일부를 반복 문자로 마스킹(가림)하여, 이메일 주소나 전화번호 등 민감한 정보의 일부를 가릴 때 사용할 수 있습니다.
+`mask` 메서드는 문자열의 일부를 반복되는 문자로 가립니다. 이메일 주소나 전화번호와 같은 문자열의 일부 구간을 숨기는 데 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2732,7 +2732,7 @@ $string = Str::of('taylor@example.com')->mask('*', 3);
 ```
 
 <!-- If needed, you may provide negative numbers as the third or fourth argument to the `mask` method, which will instruct the method to begin masking at the given distance from the end of the string: -->
-필요하다면, `mask` 메서드의 세 번째 또는 네 번째 인자에 음수 값을 지정하여, 문자열 끝에서부터 거리를 기준으로 마스킹을 시작하도록 할 수 있습니다.
+필요하다면 `mask` 메서드의 세 번째 또는 네 번째 인수로 음수를 전달할 수 있습니다. 이렇게 하면 문자열 끝에서부터 주어진 거리만큼 떨어진 위치에서 마스킹을 시작하도록 메서드에 지시합니다.
 
 ```
 $string = Str::of('taylor@example.com')->mask('*', -15, 3);
@@ -2750,7 +2750,7 @@ $string = Str::of('taylor@example.com')->mask('*', 4, -4);
 #### `match`
 
 <!-- The `match` method will return the portion of a string that matches a given regular expression pattern: -->
-`match` 메서드는 주어진 정규 표현식 패턴과 일치하는 문자열의 일부를 반환합니다.
+`match` 메서드는 주어진 정규 표현식 패턴과 일치하는 문자열의 일부를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2769,7 +2769,7 @@ $result = Str::of('foo bar')->match('/foo (.*)/');
 #### `matchAll`
 
 <!-- The `matchAll` method will return a collection containing the portions of a string that match a given regular expression pattern: -->
-`matchAll` 메서드는 정규 표현식 패턴과 일치하는 문자열의 부분들을 포함하는 컬렉션을 반환합니다.
+`matchAll` 메서드는 주어진 정규 표현식 패턴과 일치하는 문자열의 부분들을 담은 컬렉션을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2791,14 +2791,14 @@ $result = Str::of('bar fun bar fly')->matchAll('/f(\w*)/');
 ```
 
 <!-- If no matches are found, an empty collection will be returned. -->
-일치하는 항목이 없으면 빈 컬렉션이 반환됩니다.
+일치하는 항목을 찾지 못하면 빈 컬렉션이 반환됩니다.
 
 <a name="method-fluent-str-is-match"></a>
 <!-- #### `isMatch` -->
 #### `isMatch`
 
 <!-- The `isMatch` method will return `true` if the string matches a given regular expression: -->
-`isMatch` 메서드는 문자열이 주어진 정규 표현식과 일치하면 `true`를 반환합니다.
+`isMatch` 메서드는 문자열이 주어진 정규 표현식과 일치하면 `true`를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2817,7 +2817,7 @@ $result = Str::of('laravel')->isMatch('/foo (.*)/');
 #### `newLine`
 
 <!-- The `newLine` method appends an "end of line" character to a string: -->
-`newLine` 메서드는 문자열 끝에 "줄 바꿈" 문자를 추가합니다.
+`newLine` 메서드는 문자열에 "end of line" 문자를 추가합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2833,7 +2833,7 @@ $padded = Str::of('Laravel')->newLine()->append('Framework');
 #### `padBoth`
 
 <!-- The `padBoth` method wraps PHP's `str_pad` function, padding both sides of a string with another string until the final string reaches the desired length: -->
-`padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸 최종 문자열이 지정한 길이가 될 때까지 문자열의 양쪽을 다른 문자열로 채웁니다.
+`padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸며, 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 양쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2852,7 +2852,7 @@ $padded = Str::of('James')->padBoth(10);
 #### `padLeft`
 
 <!-- The `padLeft` method wraps PHP's `str_pad` function, padding the left side of a string with another string until the final string reaches the desired length: -->
-`padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸 최종 문자열이 지정한 길이가 될 때까지 문자열의 왼쪽을 다른 문자열로 채웁니다.
+`padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸며, 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 왼쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2871,7 +2871,7 @@ $padded = Str::of('James')->padLeft(10);
 #### `padRight`
 
 <!-- The `padRight` method wraps PHP's `str_pad` function, padding the right side of a string with another string until the final string reaches the desired length: -->
-`padRight` 메서드는 PHP의 `str_pad` 함수를 감싸 최종 문자열이 지정한 길이가 될 때까지 문자열의 오른쪽을 다른 문자열로 채웁니다.
+`padRight` 메서드는 PHP의 `str_pad` 함수를 감싸며, 최종 문자열이 원하는 길이에 도달할 때까지 문자열의 오른쪽을 다른 문자열로 채웁니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2890,7 +2890,7 @@ $padded = Str::of('James')->padRight(10);
 #### `pipe`
 
 <!-- The `pipe` method allows you to transform the string by passing its current value to the given callable: -->
-`pipe` 메서드는 현재 문자열 값을 주어진 콜러블에 전달하여 문자열을 원하는 대로 변환할 수 있습니다.
+`pipe` 메서드는 현재 문자열 값을 주어진 호출 가능 객체(callable)에 전달하여 문자열을 변환할 수 있게 해줍니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2912,7 +2912,7 @@ $closure = Str::of('foo')->pipe(function (Stringable $str) {
 #### `plural`
 
 <!-- The `plural` method converts a singular word string to its plural form. This function supports [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language): -->
-`plural` 메서드는 단수 형태의 단어를 복수 형태로 변환합니다. 이 함수는 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language)에서도 사용할 수 있습니다.
+`plural` 메서드는 단수형 단어 문자열을 복수형으로 변환합니다. 이 함수는 [any of the languages support by Laravel's pluralizer](/docs/10.x/localization#pluralization-language)를 지원합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2927,7 +2927,7 @@ $plural = Str::of('child')->plural();
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-함수의 두 번째 인수로 정수를 전달하면, 해당 정수에 따라 문자열의 단수 또는 복수 형태를 얻을 수 있습니다.
+두 번째 인수로 정수를 함께 전달하면, 해당 숫자에 맞는 단수 또는 복수형 문자열을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2946,7 +2946,7 @@ $plural = Str::of('child')->plural(1);
 #### `position`
 
 <!-- The `position` method returns the position of the first occurrence of a substring in a string. If the substring does not exist within the string, `false` is returned: -->
-`position` 메서드는 문자열에서 지정한 부분 문자열이 처음 나타나는 위치를 반환합니다. 만약 부분 문자열이 존재하지 않으면 `false`를 반환합니다.
+`position` 메서드는 문자열에서 부분 문자열이 처음 나타나는 위치를 반환합니다. 문자열 안에 해당 부분 문자열이 없으면 `false`가 반환됩니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2965,7 +2965,7 @@ $position = Str::of('Hello, World!')->position('W');
 #### `prepend`
 
 <!-- The `prepend` method prepends the given values onto the string: -->
-`prepend` 메서드는 지정한 값을 문자열 앞에 붙입니다.
+`prepend` 메서드는 주어진 값을 문자열 앞에 붙입니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2980,7 +2980,7 @@ $string = Str::of('Framework')->prepend('Laravel ');
 #### `remove`
 
 <!-- The `remove` method removes the given value or array of values from the string: -->
-`remove` 메서드는 지정한 값 또는 값들의 배열을 문자열에서 제거합니다.
+`remove` 메서드는 문자열에서 주어진 값 또는 값 배열을 제거합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2998,7 +2998,7 @@ $string = Str::of('Arkansas is quite beautiful!')->remove('quite');
 #### `repeat`
 
 <!-- The `repeat` method repeats the given string: -->
-`repeat` 메서드는 지정된 문자열을 여러 번 반복합니다.
+`repeat` 메서드는 주어진 문자열을 반복합니다:
 
 ```php
 use Illuminate\Support\Str;
@@ -3013,7 +3013,7 @@ $repeated = Str::of('a')->repeat(5);
 #### `replace`
 
 <!-- The `replace` method replaces a given string within the string: -->
-`replace` 메서드는 문자열 내에서 지정한 값을 대체합니다.
+`replace` 메서드는 문자열 안의 주어진 문자열을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3024,7 +3024,7 @@ $replaced = Str::of('Laravel 6.x')->replace('6.x', '7.x');
 ```
 
 <!-- The `replace` method also accepts a `caseSensitive` argument. By default, the `replace` method is case sensitive: -->
-`replace` 메서드는 `caseSensitive` 옵션도 지원합니다. 기본적으로 `replace` 메서드는 대소문자를 구분하여 치환합니다.
+`replace` 메서드는 `caseSensitive` 인수도 받습니다. 기본적으로 `replace` 메서드는 대소문자를 구분합니다:
 
 ```
 $replaced = Str::of('macOS 13.x')->replace(
@@ -3037,7 +3037,7 @@ $replaced = Str::of('macOS 13.x')->replace(
 #### `replaceArray`
 
 <!-- The `replaceArray` method replaces a given value in the string sequentially using an array: -->
-`replaceArray` 메서드는 문자열에 지정한 값을 배열에 있는 값들로 순차적으로 치환합니다.
+`replaceArray` 메서드는 배열을 사용하여 문자열 안의 주어진 값을 순서대로 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3054,7 +3054,7 @@ $replaced = Str::of($string)->replaceArray('?', ['8:30', '9:00']);
 #### `replaceFirst`
 
 <!-- The `replaceFirst` method replaces the first occurrence of a given value in a string: -->
-`replaceFirst` 메서드는 지정된 값이 처음 나타나는 위치를 다른 값으로 교체합니다.
+`replaceFirst` 메서드는 문자열에서 주어진 값이 처음 나타나는 항목을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3069,7 +3069,7 @@ $replaced = Str::of('the quick brown fox jumps over the lazy dog')->replaceFirst
 #### `replaceLast`
 
 <!-- The `replaceLast` method replaces the last occurrence of a given value in a string: -->
-`replaceLast` 메서드는 지정된 값이 마지막으로 나타나는 위치를 다른 값으로 교체합니다.
+`replaceLast` 메서드는 문자열에서 주어진 값이 마지막으로 나타나는 항목을 교체합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3084,7 +3084,7 @@ $replaced = Str::of('the quick brown fox jumps over the lazy dog')->replaceLast(
 #### `replaceMatches`
 
 <!-- The `replaceMatches` method replaces all portions of a string matching a pattern with the given replacement string: -->
-`replaceMatches` 메서드는 패턴과 일치하는 문자열 부분을 지정한 값으로 모두 변경합니다.
+`replaceMatches` 메서드는 패턴과 일치하는 문자열의 모든 부분을 주어진 대체 문자열로 바꿉니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3095,7 +3095,7 @@ $replaced = Str::of('(+1) 501-555-1000')->replaceMatches('/[^A-Za-z0-9]++/', '')
 ```
 
 <!-- The `replaceMatches` method also accepts a closure that will be invoked with each portion of the string matching the given pattern, allowing you to perform the replacement logic within the closure and return the replaced value: -->
-또한 `replaceMatches` 메서드는 각 일치 항목마다 호출되는 클로저를 전달할 수 있습니다. 이를 통해 치환 로직을 직접 구현하고 반환할 값을 지정할 수 있습니다.
+`replaceMatches` 메서드는 주어진 패턴과 일치하는 문자열의 각 부분에 대해 호출되는 클로저도 인수로 받을 수 있습니다. 이를 통해 클로저 내에서 대체 로직을 수행하고 대체된 값을 반환할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3112,7 +3112,7 @@ $replaced = Str::of('123')->replaceMatches('/\d/', function (array $matches) {
 #### `replaceStart`
 
 <!-- The `replaceStart` method replaces the first occurrence of the given value only if the value appears at the start of the string: -->
-`replaceStart` 메서드는 지정한 값이 문자열의 시작 부분에 있을 때만 그 첫 번째 값을 변경합니다.
+`replaceStart` 메서드는 주어진 값이 문자열의 시작 부분에 나타나는 경우에만, 해당 값의 첫 번째 항목을 바꿉니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3131,7 +3131,7 @@ $replaced = Str::of('Hello World')->replaceStart('World', 'Laravel');
 #### `replaceEnd`
 
 <!-- The `replaceEnd` method replaces the last occurrence of the given value only if the value appears at the end of the string: -->
-`replaceEnd` 메서드는 지정한 값이 문자열의 끝 부분에 있을 때만 그 마지막 값을 바꿉니다.
+`replaceEnd` 메서드는 주어진 값이 문자열의 끝 부분에 나타나는 경우에만, 해당 값의 마지막 항목을 바꿉니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3169,7 +3169,7 @@ $string = Str::of('/Laravel/')->rtrim('/');
 #### `scan`
 
 <!-- The `scan` method parses input from a string into a collection according to a format supported by the [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php): -->
-`scan` 메서드는 [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php)에서 지원하는 형식에 따라 입력 문자열을 파싱해서 컬렉션으로 반환합니다.
+`scan` 메서드는 [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php)가 지원하는 형식에 따라 문자열의 입력을 컬렉션으로 파싱합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3203,7 +3203,7 @@ $singular = Str::of('children')->singular();
 #### `slug`
 
 <!-- The `slug` method generates a URL friendly "slug" from the given string: -->
-`slug` 메서드는 주어진 문자열을 URL에 친화적인 "슬러그(slug)"로 생성합니다.
+`slug` 메서드는 주어진 문자열에서 URL에 적합한 slug(슬러그)를 생성합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3218,7 +3218,7 @@ $slug = Str::of('Laravel Framework')->slug('-');
 #### `snake`
 
 <!-- The `snake` method converts the given string to `snake_case`: -->
-`snake` 메서드는 주어진 문자열을 `snake_case` 형식으로 변환합니다.
+`snake` 메서드는 주어진 문자열을 `snake_case`로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3233,7 +3233,7 @@ $converted = Str::of('fooBar')->snake();
 #### `split`
 
 <!-- The `split` method splits a string into a collection using a regular expression: -->
-`split` 메서드는 정규 표현식을 이용해 문자열을 컬렉션으로 분할합니다.
+`split` 메서드는 정규 표현식을 사용하여 문자열을 컬렉션으로 분리합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3248,7 +3248,7 @@ $segments = Str::of('one, two, three')->split('/[\s,]+/');
 #### `squish`
 
 <!-- The `squish` method removes all extraneous white space from a string, including extraneous white space between words: -->
-`squish` 메서드는 문자열 내에 불필요하게 많은 공백(단어 사이 공백 포함)을 모두 제거합니다.
+`squish` 메서드는 단어 사이의 불필요한 공백을 포함하여 문자열에서 모든 불필요한 공백을 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3263,7 +3263,7 @@ $string = Str::of('    laravel    framework    ')->squish();
 #### `start`
 
 <!-- The `start` method adds a single instance of the given value to a string if it does not already start with that value: -->
-`start` 메서드는 만약 문자열이 지정한 값으로 시작하지 않는 경우, 해당 값을 맨 앞에 한 번만 붙여줍니다.
+`start` 메서드는 문자열이 주어진 값으로 시작하지 않는 경우, 해당 값을 문자열 앞에 한 번만 추가합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3282,7 +3282,7 @@ $adjusted = Str::of('/this/string')->start('/');
 #### `startsWith`
 
 <!-- The `startsWith` method determines if the given string begins with the given value: -->
-`startsWith` 메서드는 문자열이 지정한 값으로 시작하는지 여부를 판단합니다.
+`startsWith` 메서드는 주어진 문자열이 주어진 값으로 시작하는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3297,7 +3297,7 @@ $result = Str::of('This is my name')->startsWith('This');
 #### `stripTags`
 
 <!-- The `stripTags` method removes all HTML and PHP tags from a string: -->
-`stripTags` 메서드는 문자열에서 모든 HTML, PHP 태그를 제거합니다.
+`stripTags` 메서드는 문자열에서 모든 HTML 및 PHP 태그를 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3316,7 +3316,7 @@ $result = Str::of('<a href="https://laravel.com">Taylor <b>Otwell</b></a>')->str
 #### `studly`
 
 <!-- The `studly` method converts the given string to `StudlyCase`: -->
-`studly` 메서드는 주어진 문자열을 `StudlyCase` 형식으로 변환합니다.
+`studly` 메서드는 주어진 문자열을 `StudlyCase`로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3350,7 +3350,7 @@ $string = Str::of('Laravel Framework')->substr(8, 5);
 #### `substrReplace`
 
 <!-- The `substrReplace` method replaces text within a portion of a string, starting at the position specified by the second argument and replacing the number of characters specified by the third argument. Passing `0` to the method's third argument will insert the string at the specified position without replacing any of the existing characters in the string: -->
-`substrReplace` 메서드는 두 번째 인수로 지정한 위치부터 시작해서, 세 번째 인수만큼의 문자를 치환합니다. 세 번째 인수에 `0`을 전달하면 해당 위치에 문자열을 삽입만 하고 기존 문자는 삭제하지 않습니다.
+`substrReplace` 메서드는 두 번째 인수로 지정한 위치부터 시작하여, 세 번째 인수로 지정한 문자 수만큼 문자열의 일부 텍스트를 바꿉니다. 메서드의 세 번째 인수에 `0`을 전달하면 문자열의 기존 문자를 바꾸지 않고 지정한 위치에 문자열을 삽입합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3369,7 +3369,7 @@ $string = Str::of('The Framework')->substrReplace(' Laravel', 3, 0);
 #### `swap`
 
 <!-- The `swap` method replaces multiple values in the string using PHP's `strtr` function: -->
-`swap` 메서드는 PHP의 `strtr` 함수를 이용하여 문자열 내 여러 값을 한 번에 교체합니다.
+`swap` 메서드는 PHP의 `strtr` 함수를 사용하여 문자열 안의 여러 값을 바꿉니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3389,7 +3389,7 @@ $string = Str::of('Tacos are great!')
 #### `take`
 
 <!-- The `take` method returns a specified number of characters from the beginning of the string: -->
-`take` 메서드는 문자열의 시작 부분에서 지정한 개수만큼의 문자를 반환합니다:
+`take` 메서드는 문자열의 시작 부분에서 지정한 수만큼의 문자를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3425,7 +3425,7 @@ $string = Str::of('Laravel')
 #### `test`
 
 <!-- The `test` method determines if a string matches the given regular expression pattern: -->
-`test` 메서드는 문자열이 주어진 정규 표현식 패턴과 일치하는지 확인합니다:
+`test` 메서드는 문자열이 주어진 정규 표현식 패턴과 일치하는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3440,7 +3440,7 @@ $result = Str::of('Laravel Framework')->test('/Laravel/');
 #### `title`
 
 <!-- The `title` method converts the given string to `Title Case`: -->
-`title` 메서드는 주어진 문자열을 `Title Case`(각 단어의 첫 글자를 대문자로 변환)로 변환합니다:
+`title` 메서드는 주어진 문자열을 `Title Case`(각 단어의 첫 글자만 대문자)로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3489,7 +3489,7 @@ $string = Str::of('/Laravel/')->trim('/');
 #### `ucfirst`
 
 <!-- The `ucfirst` method returns the given string with the first character capitalized: -->
-`ucfirst` 메서드는 문자열의 첫 번째 문자를 대문자로 변환하여 반환합니다:
+`ucfirst` 메서드는 주어진 문자열에서 첫 번째 문자를 대문자로 바꾸어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3504,7 +3504,7 @@ $string = Str::of('foo bar')->ucfirst();
 #### `ucsplit`
 
 <!-- The `ucsplit` method splits the given string into a collection by uppercase characters: -->
-`ucsplit` 메서드는 문자열에서 대문자 문자를 기준으로 분리하여 컬렉션으로 반환합니다:
+`ucsplit` 메서드는 주어진 문자열을 대문자 기준으로 나누어 컬렉션으로 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3519,7 +3519,7 @@ $string = Str::of('Foo Bar')->ucsplit();
 #### `unwrap`
 
 <!-- The `unwrap` method removes the specified strings from the beginning and end of a given string: -->
-`unwrap` 메서드는 문자열의 시작과 끝에서 지정한 문자를 제거합니다:
+`unwrap` 메서드는 주어진 문자열의 시작과 끝에서 지정된 문자열을 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3538,7 +3538,7 @@ Str::of('{framework: "Laravel"}')->unwrap('{', '}');
 #### `upper`
 
 <!-- The `upper` method converts the given string to uppercase: -->
-`upper` 메서드는 주어진 문자열을 모두 대문자로 변환합니다:
+`upper` 메서드는 주어진 문자열을 대문자로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3553,7 +3553,7 @@ $adjusted = Str::of('laravel')->upper();
 #### `when`
 
 <!-- The `when` method invokes the given closure if a given condition is `true`. The closure will receive the fluent string instance: -->
-`when` 메서드는 지정한 조건이 `true`일 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`when` 메서드는 주어진 조건이 `true`이면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3568,14 +3568,14 @@ $string = Str::of('Taylor')
 ```
 
 <!-- If necessary, you may pass another closure as the third parameter to the `when` method. This closure will execute if the condition parameter evaluates to `false`. -->
-필요하다면, `when` 메서드의 세 번째 인자로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 조건이 `false`로 평가될 때 실행됩니다.
+필요하다면 `when` 메서드의 세 번째 매개변수로 다른 클로저를 전달할 수 있습니다. 이 클로저는 조건 매개변수가 `false`로 평가될 때 실행됩니다.
 
 <a name="method-fluent-str-when-contains"></a>
 <!-- #### `whenContains` -->
 #### `whenContains`
 
 <!-- The `whenContains` method invokes the given closure if the string contains the given value. The closure will receive the fluent string instance: -->
-`whenContains` 메서드는 문자열이 지정한 값을 포함하는 경우, 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenContains` 메서드는 문자열에 주어진 값이 포함되어 있으면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3590,10 +3590,10 @@ $string = Str::of('tony stark')
 ```
 
 <!-- If necessary, you may pass another closure as the third parameter to the `when` method. This closure will execute if the string does not contain the given value. -->
-필요하다면, `when` 메서드의 세 번째 인자로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 문자열에 지정한 값이 포함되지 않을 때 실행됩니다.
+필요한 경우 `when` 메서드의 세 번째 인자로 다른 클로저를 전달할 수 있습니다. 이 클로저는 문자열이 주어진 값을 포함하지 않을 때 실행됩니다.
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-또한 문자열이 배열 내의 값 중 하나라도 포함하는지 확인할 때, 값의 배열을 전달할 수도 있습니다:
+주어진 문자열에 배열의 값 중 하나라도 포함되어 있는지 확인하기 위해 값 배열을 전달할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -3612,7 +3612,7 @@ $string = Str::of('tony stark')
 #### `whenContainsAll`
 
 <!-- The `whenContainsAll` method invokes the given closure if the string contains all of the given sub-strings. The closure will receive the fluent string instance: -->
-`whenContainsAll` 메서드는 문자열이 지정한 모든 하위 문자열을 포함하고 있을 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenContainsAll` 메서드는 문자열에 주어진 모든 부분 문자열이 포함되어 있으면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3627,14 +3627,14 @@ $string = Str::of('tony stark')
 ```
 
 <!-- If necessary, you may pass another closure as the third parameter to the `when` method. This closure will execute if the condition parameter evaluates to `false`. -->
-필요하다면, `when` 메서드의 세 번째 인자로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 조건이 `false`로 평가될 때 실행됩니다.
+필요하다면, `when` 메서드의 세 번째 인자로 다른 클로저를 전달할 수 있습니다. 이 클로저는 조건이 `false`로 판별될 때 실행됩니다.
 
 <a name="method-fluent-str-when-empty"></a>
 <!-- #### `whenEmpty` -->
 #### `whenEmpty`
 
 <!-- The `whenEmpty` method invokes the given closure if the string is empty. If the closure returns a value, that value will also be returned by the `whenEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-`whenEmpty` 메서드는 문자열이 비어 있을 때 주어진 클로저를 실행합니다. 클로저가 값을 반환하면, 그 값이 `whenEmpty`의 반환값이 됩니다. 클로저가 값을 반환하지 않을 경우, fluent string 인스턴스가 반환됩니다:
+`whenEmpty` 메서드는 문자열이 비어 있으면 지정된 클로저를 호출합니다. 클로저가 값을 반환하면, 그 값이 `whenEmpty` 메서드에서도 반환됩니다. 클로저가 값을 반환하지 않으면 fluent string 인스턴스가 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3652,7 +3652,7 @@ $string = Str::of('  ')->whenEmpty(function (Stringable $string) {
 #### `whenNotEmpty`
 
 <!-- The `whenNotEmpty` method invokes the given closure if the string is not empty. If the closure returns a value, that value will also be returned by the `whenNotEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-`whenNotEmpty` 메서드는 문자열이 비어 있지 않을 때 주어진 클로저를 실행합니다. 클로저가 값을 반환하면, 그 값이 `whenNotEmpty`의 반환값이 됩니다. 클로저가 값을 반환하지 않을 경우, fluent string 인스턴스가 반환됩니다:
+`whenNotEmpty` 메서드는 문자열이 비어 있지 않으면 지정된 클로저를 호출합니다. 클로저가 값을 반환하면, 그 값이 `whenNotEmpty` 메서드에서도 반환됩니다. 클로저가 값을 반환하지 않으면 fluent string 인스턴스가 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3670,7 +3670,7 @@ $string = Str::of('Framework')->whenNotEmpty(function (Stringable $string) {
 #### `whenStartsWith`
 
 <!-- The `whenStartsWith` method invokes the given closure if the string starts with the given sub-string. The closure will receive the fluent string instance: -->
-`whenStartsWith` 메서드는 문자열이 지정한 하위 문자열로 시작할 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenStartsWith` 메서드는 문자열이 주어진 부분 문자열로 시작하면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3688,7 +3688,7 @@ $string = Str::of('disney world')->whenStartsWith('disney', function (Stringable
 #### `whenEndsWith`
 
 <!-- The `whenEndsWith` method invokes the given closure if the string ends with the given sub-string. The closure will receive the fluent string instance: -->
-`whenEndsWith` 메서드는 문자열이 지정한 하위 문자열로 끝날 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenEndsWith` 메서드는 문자열이 주어진 부분 문자열로 끝나면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3706,7 +3706,7 @@ $string = Str::of('disney world')->whenEndsWith('world', function (Stringable $s
 #### `whenExactly`
 
 <!-- The `whenExactly` method invokes the given closure if the string exactly matches the given string. The closure will receive the fluent string instance: -->
-`whenExactly` 메서드는 문자열이 지정한 문자열과 정확하게 일치할 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenExactly` 메서드는 문자열이 주어진 문자열과 정확히 일치하면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3724,7 +3724,7 @@ $string = Str::of('laravel')->whenExactly('laravel', function (Stringable $strin
 #### `whenNotExactly`
 
 <!-- The `whenNotExactly` method invokes the given closure if the string does not exactly match the given string. The closure will receive the fluent string instance: -->
-`whenNotExactly` 메서드는 문자열이 지정한 문자열과 정확히 일치하지 않을 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenNotExactly` 메서드는 문자열이 주어진 문자열과 정확히 일치하지 않으면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3742,7 +3742,7 @@ $string = Str::of('framework')->whenNotExactly('laravel', function (Stringable $
 #### `whenIs`
 
 <!-- The `whenIs` method invokes the given closure if the string matches a given pattern. Asterisks may be used as wildcard values. The closure will receive the fluent string instance: -->
-`whenIs` 메서드는 문자열이 지정한 패턴과 일치할 때 주어진 클로저를 실행합니다. 별표(*)는 와일드카드 값으로 사용할 수 있습니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenIs` 메서드는 문자열이 주어진 패턴과 일치하면 지정된 클로저를 호출합니다. 별표는 와일드카드 값으로 사용할 수 있습니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3778,7 +3778,7 @@ $string = Str::of('laravel')->whenIsAscii(function (Stringable $string) {
 #### `whenIsUlid`
 
 <!-- The `whenIsUlid` method invokes the given closure if the string is a valid ULID. The closure will receive the fluent string instance: -->
-`whenIsUlid` 메서드는 문자열이 올바른 ULID 형식일 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenIsUlid` 메서드는 문자열이 유효한 ULID이면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3795,7 +3795,7 @@ $string = Str::of('01gd6r360bp37zj17nxb55yv40')->whenIsUlid(function (Stringable
 #### `whenIsUuid`
 
 <!-- The `whenIsUuid` method invokes the given closure if the string is a valid UUID. The closure will receive the fluent string instance: -->
-`whenIsUuid` 메서드는 문자열이 올바른 UUID 형식일 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenIsUuid` 메서드는 문자열이 유효한 UUID이면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3813,7 +3813,7 @@ $string = Str::of('a0a2a2d2-0b87-4a18-83f2-2529882be2de')->whenIsUuid(function (
 #### `whenTest`
 
 <!-- The `whenTest` method invokes the given closure if the string matches the given regular expression. The closure will receive the fluent string instance: -->
-`whenTest` 메서드는 문자열이 주어진 정규 표현식과 일치할 때 주어진 클로저를 실행합니다. 이 클로저는 fluent string 인스턴스를 인수로 받습니다:
+`whenTest` 메서드는 문자열이 주어진 정규 표현식과 일치하면 지정된 클로저를 호출합니다. 클로저는 fluent string 인스턴스를 전달받습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3831,7 +3831,7 @@ $string = Str::of('laravel framework')->whenTest('/laravel/', function (Stringab
 #### `wordCount`
 
 <!-- The `wordCount` method returns the number of words that a string contains: -->
-`wordCount` 메서드는 문자열에 포함된 단어의 개수를 반환합니다:
+`wordCount` 메서드는 문자열에 포함된 단어 수를 반환합니다.
 
 ```php
 use Illuminate\Support\Str;
@@ -3844,7 +3844,7 @@ Str::of('Hello, world!')->wordCount(); // 2
 #### `words`
 
 <!-- The `words` method limits the number of words in a string. If necessary, you may specify an additional string that will be appended to the truncated string: -->
-`words` 메서드는 문자열의 단어 수를 제한합니다. 필요하다면, 잘린 문자열 끝에 추가할 문자열을 두 번째 인자로 지정할 수 있습니다:
+`words` 메서드는 문자열의 단어 수를 제한합니다. 필요하다면 잘린 문자열 뒤에 추가할 문자열을 지정할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;

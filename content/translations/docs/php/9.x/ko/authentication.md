@@ -38,13 +38,13 @@
 많은 웹 애플리케이션은 사용자가 애플리케이션에 인증하고 "로그인"할 수 있는 방식을 제공합니다. 이러한 기능을 구현하는 것은 복잡하고 잠재적으로 위험할 수 있기 때문에, Laravel은 인증을 빠르고, 안전하며, 쉽게 구현할 수 있도록 필요한 도구를 제공합니다.
 
 <!-- At its core, Laravel's authentication facilities are made up of "guards" and "providers". Guards define how users are authenticated for each request. For example, Laravel ships with a `session` guard which maintains state using session storage and cookies. -->
-Laravel의 인증의 핵심은 "가드(guard)"와 "프로바이더(provider)"로 구성됩니다. 가드는 각 요청마다 사용자를 어떻게 인증할지 정의합니다. 예를 들어, Laravel에는 session 저장소와 쿠키를 사용하여 상태를 유지하는 `session` 가드가 내장되어 있습니다.
+Laravel의 인증 기능은 크게 "guard"와 "provider"로 구성됩니다. guard는 각 요청에서 사용자를 어떻게 인증할지 정의합니다. 예를 들어 Laravel에는 세션 저장소와 쿠키로 상태를 유지하는 `session` guard가 기본 제공됩니다.
 
 <!-- Providers define how users are retrieved from your persistent storage. Laravel ships with support for retrieving users using [Eloquent](/docs/9.x/eloquent) and the database query builder. However, you are free to define additional providers as needed for your application. -->
-프로바이더는 영구 저장소에서 사용자를 어떻게 조회할지 정의합니다. Laravel에서는 기본적으로 [Eloquent](/docs/9.x/eloquent)와 데이터베이스 쿼리 빌더를 통해 사용자를 조회하는 프로바이더가 제공됩니다. 필요하다면 자신만의 프로바이더를 추가할 수도 있습니다.
+프로바이더는 사용자 정보를 영구 저장소(데이터베이스 등)에서 어떻게 가져올지 정의합니다. Laravel은 [Eloquent](/docs/9.x/eloquent)와 데이터베이스 쿼리 빌더를 이용해 사용자를 조회하는 기본 기능을 제공합니다. 물론 필요하다면 애플리케이션에 맞게 추가 프로바이더를 정의할 수도 있습니다.
 
 <!-- Your application's authentication configuration file is located at `config/auth.php`. This file contains several well-documented options for tweaking the behavior of Laravel's authentication services. -->
-애플리케이션의 인증 설정 파일은 `config/auth.php`에 위치합니다. 이 파일에는 Laravel의 인증 서비스 동작을 조정할 수 있는 여러 옵션이 잘 설명되어 있습니다.
+애플리케이션의 인증 구성 파일은 `config/auth.php`에 있습니다. 이 파일에는 Laravel 인증 서비스의 동작을 조정하기 위한 잘 문서화된 몇 가지 옵션이 포함되어 있습니다.
 
 > [!NOTE]
 > 가드와 프로바이더는 "역할(roles)"과 "퍼미션(permissions)" 개념과는 다릅니다. 권한을 기반으로 사용자 액션을 인가하는 방법에 대해서는 [authorization](/docs/9.x/authorization) 문서를 참고하세요.
@@ -54,36 +54,36 @@ Laravel의 인증의 핵심은 "가드(guard)"와 "프로바이더(provider)"로
 ### Starter Kits
 
 <!-- Want to get started fast? Install a [Laravel application starter kit](/docs/9.x/starter-kits) in a fresh Laravel application. After migrating your database, navigate your browser to `/register` or any other URL that is assigned to your application. The starter kits will take care of scaffolding your entire authentication system! -->
-빠르게 시작하고 싶으신가요? 새 Laravel 애플리케이션에서 [Laravel application starter kit](/docs/9.x/starter-kits)를 설치해 보세요. 데이터베이스 마이그레이션 후, 웹 브라우저에서 `/register`나 애플리케이션 전용 라우트에 접속하면 됩니다. 스타터 키트는 인증 시스템 전체의 기본 구조를 자동으로 만들어 줍니다!
+빠르게 시작하고 싶으신가요? 새로운 Laravel 애플리케이션에 [Laravel application starter kit](/docs/9.x/starter-kits)를 설치해보세요. 데이터베이스 마이그레이션을 마친 후, `/register` 또는 애플리케이션에 할당된 URL로 브라우저에서 접속해 보시면 됩니다. 스타터 키트는 인증 시스템 전체의 구조를 자동으로 구성해 줍니다.
 
 <!-- **Even if you choose not to use a starter kit in your final Laravel application, installing the [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze) starter kit can be a wonderful opportunity to learn how to implement all of Laravel's authentication functionality in an actual Laravel project.** Since Laravel Breeze creates authentication controllers, routes, and views for you, you can examine the code within these files to learn how Laravel's authentication features may be implemented. -->
-**최종적으로 스타터 키트를 사용하지 않을 계획이더라도, [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze) 스타터 키트를 설치해보면 실제 Laravel 프로젝트에 인증 기능을 직접 구현하는 방법을 배울 수 있습니다.** Breeze는 인증 컨트롤러, 라우트, 뷰 파일을 자동으로 생성해주기 때문에 그 코드들을 살펴보며 Laravel에서 인증 기능이 어떻게 동작하는지 쉽게 이해할 수 있습니다.
+**최종적으로 스타터 키트를 사용하지 않을 계획이더라도, [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze) 스타터 키트를 설치해보면 실제 Laravel 프로젝트에서 인증 기능을 어떻게 구현하는지 배울 수 있는 훌륭한 기회가 됩니다.** Laravel Breeze는 인증 컨트롤러, 라우트, 뷰까지 모두 생성해 주므로, 파일 내 코드를 직접 확인하면서 Laravel의 인증 기능이 실제로 어떻게 동작하는지 학습할 수 있습니다.
 
 <a name="introduction-database-considerations"></a>
 <!-- ### Database Considerations -->
 ### Database Considerations
 
 <!-- By default, Laravel includes an `App\Models\User` [Eloquent model](/docs/9.x/eloquent) in your `app/Models` directory. This model may be used with the default Eloquent authentication driver. If your application is not using Eloquent, you may use the `database` authentication provider which uses the Laravel query builder. -->
-Laravel은 기본적으로 `app/Models` 디렉터리에 `App\Models\User` [Eloquent model](/docs/9.x/eloquent)을 포함하고 있습니다. 이 모델은 기본 Eloquent 인증 드라이버와 함께 사용할 수 있습니다. 만약 Eloquent를 사용하지 않는 경우, Laravel 쿼리 빌더를 사용하는 `database` 인증 프로바이더를 이용하세요.
+Laravel은 기본적으로 `app/Models` 디렉토리에 `App\Models\User` [Eloquent model](/docs/9.x/eloquent)을 포함하고 있습니다. 이 모델은 기본 Eloquent 인증 드라이버와 함께 사용할 수 있습니다. 애플리케이션에서 Eloquent를 사용하지 않는 경우, Laravel 쿼리 빌더를 활용하는 `database` 인증 프로바이더도 사용할 수 있습니다.
 
 <!-- When building the database schema for the `App\Models\User` model, make sure the password column is at least 60 characters in length. Of course, the `users` table migration that is included in new Laravel applications already creates a column that exceeds this length. -->
-`App\Models\User` 모델에 맞는 데이터베이스 스키마를 설계할 때는 반드시 비밀번호 컬럼의 길이가 최소 60자 이상이어야 합니다. 다행히도, 새롭게 생성되는 Laravel 앱에 포함된 기본 `users` 테이블 마이그레이션은 이보다 더 넉넉한 길이의 컬럼을 생성합니다.
+`App\Models\User` 모델의 데이터베이스 스키마를 작성할 때, 비밀번호 컬럼(password)은 최소 60자 이상으로 설정해야 합니다. 사실, 새로운 Laravel 애플리케이션에 포함된 `users` 테이블 마이그레이션은 이미 충분히 긴 컬럼을 생성합니다.
 
 <!-- Also, you should verify that your `users` (or equivalent) table contains a nullable, string `remember_token` column of 100 characters. This column will be used to store a token for users that select the "remember me" option when logging into your application. Again, the default `users` table migration that is included in new Laravel applications already contains this column. -->
-또한, `users` (또는 해당 역할의) 테이블에는 100자 크기의 nullable string 타입인 `remember_token` 컬럼이 있어야 합니다. 이 컬럼은 "로그인 상태 유지(remember me)"를 선택한 사용자를 위한 토큰을 저장하는 데 사용됩니다. 역시, Laravel의 기본 `users` 테이블 마이그레이션에 이미 포함되어 있습니다.
+또한 `users`(또는 이에 상응하는) 테이블에 100자의 null 허용 문자열 `remember_token` 열이 포함되어 있는지 확인해야 합니다. 이 열은 애플리케이션에 로그인할 때 "기억하기" 옵션을 선택한 사용자를 위한 토큰을 저장하는 데 사용됩니다. 다시 말하지만, 새 Laravel 애플리케이션에 포함된 기본 `users` 테이블 마이그레이션에는 이미 이 열이 포함되어 있습니다.
 
 <a name="ecosystem-overview"></a>
 <!-- ### Ecosystem Overview -->
 ### Ecosystem Overview
 
 <!-- Laravel offers several packages related to authentication. Before continuing, we'll review the general authentication ecosystem in Laravel and discuss each package's intended purpose. -->
-Laravel은 인증과 관련된 몇 가지 패키지를 제공합니다. 본격적으로 시작하기 전에, Laravel의 인증 에코시스템을 간단히 살펴보고 각 패키지의 목적을 안내하겠습니다.
+Laravel은 인증과 관련된 여러 패키지를 제공합니다. 계속하기 전에 Laravel의 전반적인 인증 생태계를 살펴보고 각 패키지가 어떤 목적에 맞는지 정리해 보겠습니다.
 
 <!-- First, consider how authentication works. When using a web browser, a user will provide their username and password via a login form. If these credentials are correct, the application will store information about the authenticated user in the user's [session](/docs/9.x/session). A cookie issued to the browser contains the session ID so that subsequent requests to the application can associate the user with the correct session. After the session cookie is received, the application will retrieve the session data based on the session ID, note that the authentication information has been stored in the session, and will consider the user as "authenticated". -->
-먼저, 인증이 어떻게 동작하는지 생각해봅시다. 사용자가 웹 브라우저를 통해 아이디와 비밀번호를 로그인 폼에 입력하면, 인증에 성공하면 해당 사용자의 정보가 [session](/docs/9.x/session)에 저장됩니다. 이때 세션 ID가 담긴 쿠키가 브라우저에 발급되어 이후의 요청마다 애플리케이션이 해당 사용자를 정확히 식별할 수 있게 됩니다. 세션 쿠키를 받은 뒤, 애플리케이션은 ID로 세션 데이터를 조회해서 인증 정보를 확인하고 사용자를 "인증됨" 상태로 처리합니다.
+먼저 인증 작동 방식을 고려하세요. 웹 브라우저를 사용할 때 사용자는 로그인 양식을 통해 사용자 이름과 비밀번호를 제공합니다. 이러한 자격 증명이 올바른 경우 애플리케이션은 인증된 사용자에 대한 정보를 사용자의 [session](/docs/9.x/session)에 저장합니다. 브라우저에 발행된 쿠키에는 세션 ID가 포함되어 있어 애플리케이션에 대한 후속 요청이 사용자를 올바른 세션과 연결할 수 있습니다. 세션 쿠키가 수신된 후 애플리케이션은 세션 ID를 기반으로 세션 데이터를 검색하고 인증 정보가 세션에 저장되었음을 확인하며 사용자를 "인증된" 것으로 간주합니다.
 
 <!-- When a remote service needs to authenticate to access an API, cookies are not typically used for authentication because there is no web browser. Instead, the remote service sends an API token to the API on each request. The application may validate the incoming token against a table of valid API tokens and "authenticate" the request as being performed by the user associated with that API token. -->
-원격 서비스에서 애플리케이션의 API에 접근하기 위해 인증이 필요한 경우, 웹 브라우저가 없으므로 일반적으로 인증에 쿠키를 사용하지 않습니다. 대신 원격 서비스는 각 요청마다 API 토큰을 전송하며, 애플리케이션은 들어온 토큰을 저장된 토큰과 비교, 해당 토큰에 연결된 사용자를 인증하게 됩니다.
+원격 서비스가 API에 액세스하기 위해 인증해야 하는 경우 웹 브라우저가 없기 때문에 일반적으로 쿠키가 인증에 사용되지 않습니다. 대신 원격 서비스는 각 요청마다 API 토큰을 API로 보냅니다. 애플리케이션은 유효한 API 토큰 테이블에 대해 들어오는 토큰의 유효성을 검사하고 해당 API 토큰과 연결된 사용자가 수행하는 요청을 "인증"할 수 있습니다.
 
 <a name="laravels-built-in-browser-authentication-services"></a>
 <!-- #### Laravel's Built-in Browser Authentication Services -->
@@ -96,29 +96,29 @@ Laravel은 기본적으로 인증과 세션 서비스를 제공하며, 보통 `A
 **애플리케이션 스타터 키트**
 
 <!-- As discussed in this documentation, you can interact with these authentication services manually to build your application's own authentication layer. However, to help you get started more quickly, we have released [free packages](/docs/9.x/starter-kits) that provide robust, modern scaffolding of the entire authentication layer. These packages are [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze), [Laravel Jetstream](/docs/9.x/starter-kits#laravel-jetstream), and [Laravel Fortify](/docs/9.x/fortify). -->
-이 문서에서 설명하는 것처럼, 인증 서비스를 직접 사용하여 나만의 인증 레이어를 구현할 수도 있습니다. 하지만 빠르게 시작하려면 전체 인증 레이어의 견고하고 현대적인 스캐폴딩을 제공하는 [free packages](/docs/9.x/starter-kits)을 사용하는 것이 좋습니다. 대표적으로 [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze), [Laravel Jetstream](/docs/9.x/starter-kits#laravel-jetstream), 그리고 [Laravel Fortify](/docs/9.x/fortify) 패키지가 준비되어 있습니다.
+문서에서 살펴보듯, 직접 인증 서비스를 활용해 나만의 인증 계층을 만들 수 있습니다. 하지만 더 빠르게 시작하고 싶다면, 인증 계층 전체를 견고하고 현대적으로 자동 구성해 주는 [free packages](/docs/9.x/starter-kits)를 활용할 수 있습니다. 현재 공식적으로 제공되는 패키지는 [Laravel Breeze](/docs/9.x/starter-kits#laravel-breeze), [Laravel Jetstream](/docs/9.x/starter-kits#laravel-jetstream), [Laravel Fortify](/docs/9.x/fortify)입니다.
 
 <!-- _Laravel Breeze_ is a simple, minimal implementation of all of Laravel's authentication features, including login, registration, password reset, email verification, and password confirmation. Laravel Breeze's view layer is comprised of simple [Blade templates](/docs/9.x/blade) styled with [Tailwind CSS](https://tailwindcss.com). To get started, check out the documentation on Laravel's [application starter kits](/docs/9.x/starter-kits). -->
-_Laravel Breeze_는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 재확인 등, Laravel 인증의 주요 기능을 간결하게 구현한 패키지입니다. Breeze의 뷰 레이어는 [Blade templates](/docs/9.x/blade)과 [Tailwind CSS](https://tailwindcss.com)로 구성되어 있습니다. 자세한 내용은 [application starter kits](/docs/9.x/starter-kits)를 참고하세요.
+*Laravel Breeze*는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등 모든 Laravel 인증 기능을 매우 심플하고 최소한의 구현으로 제공합니다. 뷰는 [Tailwind CSS](https://tailwindcss.com)로 스타일을 적용한 간단한 [Blade templates](/docs/9.x/blade)로 구성됩니다. 자세한 시작 방법은 [application starter kits](/docs/9.x/starter-kits) 문서를 참고하세요.
 
 <!-- _Laravel Fortify_ is a headless authentication backend for Laravel that implements many of the features found in this documentation, including cookie-based authentication as well as other features such as two-factor authentication and email verification. Fortify provides the authentication backend for Laravel Jetstream or may be used independently in combination with [Laravel Sanctum](/docs/9.x/sanctum) to provide authentication for an SPA that needs to authenticate with Laravel. -->
-_Laravel Fortify_는 인증 백엔드만 제공하는 헤드리스(headless) 패키지로, 이 문서에 설명된 기능(쿠키 기반 인증, 2단계 인증, 이메일 인증 등)을 구현합니다. Fortify는 Laravel Jetstream의 인증 백엔드이기도 하며, [Laravel Sanctum](/docs/9.x/sanctum)과 조합하면 SPA(싱글 페이지 애플리케이션) 인증 백엔드로도 사용할 수 있습니다.
+*Laravel Fortify*는 Laravel용 헤드리스(화면 없는) 인증 백엔드로, 여기에 설명된 기능(쿠키 인증, 2단계 인증, 이메일 인증 등)을 다수 구현합니다. Fortify는 Laravel Jetstream의 백엔드로 포함되거나, [Laravel Sanctum](/docs/9.x/sanctum)과 결합하여 단일 페이지 애플리케이션(SPA) 인증 백엔드로도 활용할 수 있습니다.
 
 <!-- _[Laravel Jetstream](https://jetstream.laravel.com)_ is a robust application starter kit that consumes and exposes Laravel Fortify's authentication services with a beautiful, modern UI powered by [Tailwind CSS](https://tailwindcss.com), [Livewire](https://laravel-livewire.com), and / or [Inertia](https://inertiajs.com). Laravel Jetstream includes optional support for two-factor authentication, team support, browser session management, profile management, and built-in integration with [Laravel Sanctum](/docs/9.x/sanctum) to offer API token authentication. Laravel's API authentication offerings are discussed below. -->
-_[Laravel Jetstream](https://jetstream.laravel.com)_은 [Tailwind CSS](https://tailwindcss.com), [Livewire](https://laravel-livewire.com), 그리고 [Inertia](https://inertiajs.com)로 만들어진 아름답고 현대적인 UI와 Fortify 인증을 통합 제공합니다. Jetstream은 2단계 인증, 팀, 브라우저 세션 관리, 프로필 관리, [Laravel Sanctum](/docs/9.x/sanctum)으로 API 토큰 인증 등 다양한 기능을 선택적으로 제공합니다. Laravel의 API 인증은 아래에서 별도로 다룹니다.
+_[Laravel Jetstream](https://jetstream.laravel.com)_ 스타터 키트는 Laravel Fortify의 인증 서비스를 활용합니다. [Tailwind CSS](https://tailwindcss.com)와 [Livewire](https://laravel-livewire.com) 또는 [Inertia](https://inertiajs.com)를 기반으로 한 아름답고 현대적인 UI를 통해 이 서비스를 제공합니다. Jetstream에서는 2단계 인증, 팀 지원, 브라우저 세션 및 프로필 관리, API 토큰 인증을 위한 [Laravel Sanctum](/docs/9.x/sanctum) 연동 기능을 선택적으로 사용할 수 있습니다. Laravel의 API 인증 기능은 아래에서 설명합니다.
 
 <a name="laravels-api-authentication-services"></a>
 <!-- #### Laravel's API Authentication Services -->
 #### Laravel's API Authentication Services
 
 <!-- Laravel provides two optional packages to assist you in managing API tokens and authenticating requests made with API tokens: [Passport](/docs/9.x/passport) and [Sanctum](/docs/9.x/sanctum). Please note that these libraries and Laravel's built-in cookie based authentication libraries are not mutually exclusive. These libraries primarily focus on API token authentication while the built-in authentication services focus on cookie based browser authentication. Many applications will use both Laravel's built-in cookie based authentication services and one of Laravel's API authentication packages. -->
-Laravel은 API 토큰 관리를 돕는 두 가지 패키지, [Passport](/docs/9.x/passport)와 [Sanctum](/docs/9.x/sanctum)을 제공합니다. 참고로 이 라이브러리들은 Laravel에 내장된 쿠키 기반 인증 시스템과 함께 사용할 수 있습니다. 이 패키지들은 주로 API 토큰 인증을, 내장 인증 서비스는 쿠키 기반 브라우저 인증을 담당합니다. 실무에는 종종 Laravel의 내장 인증 서비스와 API 인증 패키지 중 하나를 함께 사용하는 경우가 많습니다.
+Laravel은 API 토큰을 관리하고 API 토큰으로 들어오는 요청을 인증하는 데 도움이 되는 두 가지 선택적 패키지, [Passport](/docs/9.x/passport)와 [Sanctum](/docs/9.x/sanctum)을 제공합니다. 이 라이브러리들과 Laravel의 내장 쿠키 기반 인증 라이브러리는 서로 배타적이지 않습니다. 이 라이브러리들은 주로 API 토큰 인증에 초점을 맞추고, 내장 인증 서비스는 쿠키 기반 브라우저 인증에 초점을 맞춥니다. 많은 애플리케이션이 Laravel의 내장 쿠키 기반 인증 서비스와 Laravel의 API 인증 패키지 중 하나를 함께 사용합니다.
 
 <!-- **Passport** -->
 **Passport**
 
 <!-- Passport is an OAuth2 authentication provider, offering a variety of OAuth2 "grant types" which allow you to issue various types of tokens. In general, this is a robust and complex package for API authentication. However, most applications do not require the complex features offered by the OAuth2 spec, which can be confusing for both users and developers. In addition, developers have been historically confused about how to authenticate SPA applications or mobile applications using OAuth2 authentication providers like Passport. -->
-Passport는 OAuth2 인증 공급자 역할을 하며, 여러 OAuth2 "그랜트 타입"을 제공합니다. 이는 API 인증에 강력하고 복잡한 솔루션이지만, 실제로 대부분의 애플리케이션에서는 OAuth2 사양의 복잡한 기능이 필요하지 않습니다. 또한, SPA나 모바일 앱에서 OAuth2와 Passport를 이용한 인증이 다소 어렵거나 혼란스러울 수 있습니다.
+Passport는 여러 종류의 토큰을 발급할 수 있는 다양한 OAuth2 "grant type"을 제공하는 OAuth2 인증 패키지입니다. 전반적으로 API 인증에 적합한 강력하고 복잡한 패키지지만, 대부분의 애플리케이션은 OAuth2 사양이 제공하는 복잡한 기능 전체를 필요로 하지 않습니다. 그래서 사용자와 개발자 모두에게 다소 혼란을 줄 수 있습니다. 또한 역사적으로 개발자들은 Passport 같은 OAuth2 솔루션으로 SPA나 모바일 애플리케이션을 어떻게 인증해야 하는지 자주 헷갈려 했습니다.
 
 <!-- **Sanctum** -->
 **Sanctum**
@@ -127,10 +127,10 @@ Passport는 OAuth2 인증 공급자 역할을 하며, 여러 OAuth2 "그랜트 �
 OAuth2의 복잡함과 개발자들이 경험한 혼란을 해결하고자, 웹 브라우저 기반의 1st-party 요청과 API 토큰 기반 요청을 모두 간단하게 처리할 수 있는 인증 패키지인 [Laravel Sanctum](/docs/9.x/sanctum)을 만들게 되었습니다. API와 웹 UI를 모두 제공하거나, SPA(싱글 페이지 애플리케이션)가 백엔드 Laravel과 분리되어 있거나 모바일 클라이언트를 지원하는 경우에 가장 적합한 인증 패키지입니다.
 
 <!-- Laravel Sanctum is a hybrid web / API authentication package that can manage your application's entire authentication process. This is possible because when Sanctum based applications receive a request, Sanctum will first determine if the request includes a session cookie that references an authenticated session. Sanctum accomplishes this by calling Laravel's built-in authentication services which we discussed earlier. If the request is not being authenticated via a session cookie, Sanctum will inspect the request for an API token. If an API token is present, Sanctum will authenticate the request using that token. To learn more about this process, please consult Sanctum's ["how it works"](/docs/9.x/sanctum#how-it-works) documentation. -->
-Sanctum은 웹/API 인증을 모두 아우르는 하이브리드 패키지입니다. Sanctum을 사용하는 애플리케이션은 요청이 들어오면 우선 세션 쿠키가 존재하는지 확인하여 인증된 세션인가를 확인합니다(이 과정에서 앞서 설명한 Laravel 내장 인증 서비스가 사용됨). 세션 쿠키로 인증되지 않으면 API 토큰이 첨부되어 있는지도 확인해, 있다면 그 토큰을 인증에 사용합니다. 자세한 내용은 Sanctum의 ["how it works"](/docs/9.x/sanctum#how-it-works) 문서를 참고하세요.
+Laravel Sanctum은 애플리케이션의 전체 인증 과정을 관리할 수 있는 하이브리드 웹/API 인증 패키지입니다. Sanctum 기반 애플리케이션이 요청을 받으면 Sanctum은 먼저 Laravel의 내장 인증 서비스를 호출하여 요청에 인증된 세션을 가리키는 세션 쿠키가 있는지 확인합니다. 세션 쿠키로 요청이 인증되지 않으면, Sanctum은 해당 요청에 API 토큰이 있는지 검사하고, 있으면 해당 토큰으로 인증합니다. 자세한 내용은 Sanctum의 ["how it works"](/docs/9.x/sanctum#how-it-works)를 참고하세요.
 
 <!-- Laravel Sanctum is the API package we have chosen to include with the [Laravel Jetstream](https://jetstream.laravel.com) application starter kit because we believe it is the best fit for the majority of web application's authentication needs. -->
-Sanctum은 [Laravel Jetstream](https://jetstream.laravel.com)에서도 기본적으로 포함되어 있으며, 많은 웹 애플리케이션의 다양한 인증 요구에 가장 잘 어울리는 솔루션입니다.
+Sanctum이 [Laravel Jetstream](https://jetstream.laravel.com) 스타터 키트에 기본 포함된 이유도, 대다수 웹 애플리케이션의 인증 요구사항에 가장 잘 부합한다고 판단했기 때문입니다.
 
 <a name="summary-choosing-your-stack"></a>
 <!-- #### Summary & Choosing Your Stack -->
@@ -140,7 +140,7 @@ Sanctum은 [Laravel Jetstream](https://jetstream.laravel.com)에서도 기본적
 정리하자면, 브라우저를 사용해 접근하는 모놀리식 Laravel 애플리케이션을 만든다면 내장 인증 서비스를 사용하면 됩니다.
 
 <!-- Next, if your application offers an API that will be consumed by third parties, you will choose between [Passport](/docs/9.x/passport) or [Sanctum](/docs/9.x/sanctum) to provide API token authentication for your application. In general, Sanctum should be preferred when possible since it is a simple, complete solution for API authentication, SPA authentication, and mobile authentication, including support for "scopes" or "abilities". -->
-외부에서 API로 접근하는 경우라면, [Passport](/docs/9.x/passport) 혹은 [Sanctum](/docs/9.x/sanctum) 중 하나를 선택해 API 토큰 인증 기능을 도입하세요. 특별한 OAuth2 스펙의 모든 기능이 꼭 필요한 경우가 아니면, 대부분은 추가 설정이 간편하고 완결성 있는 Sanctum이 더 적합합니다("scopes" 및 "abilities"도 지원함).
+애플리케이션이 외부에서 사용할 API를 제공한다면 [Passport](/docs/9.x/passport)와 [Sanctum](/docs/9.x/sanctum) 중 하나를 선택해 API 토큰 인증을 구현할 수 있습니다. Sanctum은 "scopes" 또는 "abilities"를 지원하고 API, SPA, 모바일 인증에 필요한 기능을 간편하게 제공하므로 가능하면 Sanctum을 우선 사용하는 것이 좋습니다.
 
 <!-- If you are building a single-page application (SPA) that will be powered by a Laravel backend, you should use [Laravel Sanctum](/docs/9.x/sanctum). When using Sanctum, you will either need to [manually implement your own backend authentication routes](#authenticating-users) or utilize [Laravel Fortify](/docs/9.x/fortify) as a headless authentication backend service that provides routes and controllers for features such as registration, password reset, email verification, and more. -->
 Laravel 백엔드를 사용하는 SPA를 개발한다면, [Laravel Sanctum](/docs/9.x/sanctum)을 선택해야 합니다. Sanctum 사용 시에는 [manually implement your own backend authentication routes](#authenticating-users)하거나, [Laravel Fortify](/docs/9.x/fortify)를 도입해 헤드리스 인증 백엔드(회원가입, 비밀번호 재설정, 이메일 인증 등)를 사용할 수 있습니다.
@@ -166,7 +166,7 @@ OAuth2의 모든 정교한 기능이 꼭 필요하다면 Passport를 선택하�
 먼저, [install a Laravel application starter kit](/docs/9.x/starter-kits)를 설치해야 합니다. 최신 스타터 키트인 Laravel Breeze와 Laravel Jetstream은 인증 기능을 손쉽게 포함할 수 있도록 아름답게 디자인된 출발점을 제공합니다.
 
 <!-- Laravel Breeze is a minimal, simple implementation of all of Laravel's authentication features, including login, registration, password reset, email verification, and password confirmation. Laravel Breeze's view layer is made up of simple [Blade templates](/docs/9.x/blade) styled with [Tailwind CSS](https://tailwindcss.com). Breeze also offers an [Inertia](https://inertiajs.com) based scaffolding option using Vue or React. -->
-Laravel Breeze는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 재확인 등 Laravel 인증의 모든 항목을 미니멀하고 간단하게 구현한 패키지입니다. Breeze의 뷰 레이어는 [Blade templates](/docs/9.x/blade)과 [Tailwind CSS](https://tailwindcss.com)로 꾸며져 있으며, [Inertia](https://inertiajs.com) 기반(Vue 또는 React 활용)의 스캐폴딩도 지원합니다.
+Laravel Breeze는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등 모든 인증 기능을 아주 간결하고 단순하게 제공합니다. 뷰 레이어는 [Blade templates](/docs/9.x/blade)과 [Tailwind CSS](https://tailwindcss.com)로 구성되어 있습니다. Breeze는 [Inertia](https://inertiajs.com)를 사용해 Vue나 React 기반의 스캐폴딩 옵션도 제공합니다.
 
 <!-- [Laravel Jetstream](https://jetstream.laravel.com) is a more robust application starter kit that includes support for scaffolding your application with [Livewire](https://laravel-livewire.com) or [Inertia and Vue](https://inertiajs.com). In addition, Jetstream features optional support for two-factor authentication, teams, profile management, browser session management, API support via [Laravel Sanctum](/docs/9.x/sanctum), account deletion, and more. -->
 [Laravel Jetstream](https://jetstream.laravel.com)은 Breeze보다 더욱 강력한 스타터 키트로, [Livewire](https://laravel-livewire.com) 또는 [Inertia and Vue](https://inertiajs.com) 기반으로 스캐폴딩이 가능합니다. Jetstream은 2단계 인증, 팀 기능, 프로필 관리, 브라우저 세션 관리, [Laravel Sanctum](/docs/9.x/sanctum) 기반 API 지원, 계정 삭제 등 다양한 부가 기능을 선택적으로 제공합니다.
@@ -176,7 +176,7 @@ Laravel Breeze는 로그인, 회원가입, 비밀번호 재설정, 이메일 인
 ### Retrieving The Authenticated User
 
 <!-- After installing an authentication starter kit and allowing users to register and authenticate with your application, you will often need to interact with the currently authenticated user. While handling an incoming request, you may access the authenticated user via the `Auth` facade's `user` method: -->
-인증 스타터 키트 설치 후, 사용자가 회원가입과 인증을 할 수 있게 된 다음에는, 현재 인증된 사용자와 상호작용할 일이 많습니다. 요청을 처리하면서 현재 인증된 사용자는 `Auth` 파사드의 `user` 메서드로 쉽게 조회할 수 있습니다.
+인증용 스타터 키트 설치 후, 사용자가 애플리케이션에 가입하고 인증을 완료했다면 종종 현재 인증된 사용자와 상호작용해야 할 때가 있습니다. 요청을 처리하는 도중 `Auth` 파사드의 `user` 메서드로 인증 사용자 정보를 쉽게 가져올 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -189,7 +189,7 @@ $id = Auth::id();
 ```
 
 <!-- Alternatively, once a user is authenticated, you may access the authenticated user via an `Illuminate\Http\Request` instance. Remember, type-hinted classes will automatically be injected into your controller methods. By type-hinting the `Illuminate\Http\Request` object, you may gain convenient access to the authenticated user from any controller method in your application via the request's `user` method: -->
-인증이 완료된 후라면, `Illuminate\Http\Request` 인스턴스를 통해서도 인증된 사용자에 접근할 수 있습니다. 컨트롤러의 메서드에서 의존성으로 `Illuminate\Http\Request` 오브젝트를 주입받으면 언제든 `user` 메서드를 통해 인증된 사용자를 조회할 수 있습니다.
+인증이 완료된 후라면, `Illuminate\Http\Request` 인스턴스를 통해서도 인증된 사용자에 접근할 수 있습니다. 타입힌트가 지정된 클래스는 컨트롤러 메서드에 자동으로 주입됩니다. 컨트롤러 메서드에서 `Illuminate\Http\Request` 타입힌트를 지정하면 언제든 `user` 메서드를 통해 인증된 사용자를 조회할 수 있습니다.
 
 ```
 <?php
@@ -218,7 +218,7 @@ class FlightController extends Controller
 #### Determining If The Current User Is Authenticated
 
 <!-- To determine if the user making the incoming HTTP request is authenticated, you may use the `check` method on the `Auth` facade. This method will return `true` if the user is authenticated: -->
-들어오는 HTTP 요청을 보낸 사용자가 인증된 상태인지 확인하려면, `Auth` 파사드의 `check` 메서드를 사용합니다. 인증된 경우 `true`를 반환합니다.
+들어오는 HTTP 요청을 하는 사용자가 인증되었는지 확인하려면 `Auth` 파사드의 `check` 메서드를 사용할 수 있습니다. 이 메서드는 사용자가 인증되면 `true`를 반환합니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -236,7 +236,7 @@ if (Auth::check()) {
 ### Protecting Routes
 
 <!-- [Route middleware](/docs/9.x/middleware) can be used to only allow authenticated users to access a given route. Laravel ships with an `auth` middleware, which references the `Illuminate\Auth\Middleware\Authenticate` class. Since this middleware is already registered in your application's HTTP kernel, all you need to do is attach the middleware to a route definition: -->
-[Route middleware](/docs/9.x/middleware)를 사용하면 특정 라우트에 대해 인증된 사용자만 접근하도록 제한할 수 있습니다. Laravel에는 `Illuminate\Auth\Middleware\Authenticate` 클래스를 참조하는 `auth` 미들웨어가 기본 등록되어 있으므로, 미들웨어를 라우트에 할당만 하면 됩니다.
+[Route middleware](/docs/9.x/middleware)를 사용하면, 인증된 사용자만 특정 라우트에 접근할 수 있도록 제한할 수 있습니다. Laravel에는 `Illuminate\Auth\Middleware\Authenticate` 클래스를 참조하는 `auth` 미들웨어가 내장되어 있습니다. 해당 미들웨어는 이미 애플리케이션의 HTTP 커널에 등록되어 있으므로, 라우트에 바로 붙여 사용할 수 있습니다.
 
 ```
 Route::get('/flights', function () {
@@ -249,7 +249,7 @@ Route::get('/flights', function () {
 #### Redirecting Unauthenticated Users
 
 <!-- When the `auth` middleware detects an unauthenticated user, it will redirect the user to the `login` [named route](/docs/9.x/routing#named-routes). You may modify this behavior by updating the `redirectTo` function in your application's `app/Http/Middleware/Authenticate.php` file: -->
-`auth` 미들웨어가 인증되지 않은 사용자를 감지하면, 기본적으로 `login` [named route](/docs/9.x/routing#named-routes)로 리다이렉트합니다. 이 동작을 바꾸고 싶을 때는 `app/Http/Middleware/Authenticate.php` 파일의 `redirectTo` 함수를 수정하면 됩니다.
+`auth` 미들웨어는 인증되지 않은 사용자를 감지하면 `login` [named route](/docs/9.x/routing#named-routes)로 자동 리다이렉트합니다. 이 동작을 변경하고 싶을 경우, 애플리케이션의 `app/Http/Middleware/Authenticate.php` 파일 내 `redirectTo` 함수를 수정하세요.
 
 ```
 /**
@@ -269,7 +269,7 @@ protected function redirectTo($request)
 #### Specifying A Guard
 
 <!-- When attaching the `auth` middleware to a route, you may also specify which "guard" should be used to authenticate the user. The guard specified should correspond to one of the keys in the `guards` array of your `auth.php` configuration file: -->
-`auth` 미들웨어를 라우트에 연결할 때, 사용자를 인증할 때 사용할 "가드"를 지정할 수도 있습니다. 지정하는 값은 `auth.php` 설정 파일의 `guards` 배열에 있는 키 중 하나와 일치해야 합니다.
+`auth` 미들웨어를 라우트에 연결할 때 사용자를 인증하는 데 사용해야 하는 "가드"를 지정할 수도 있습니다. 지정된 가드는 `auth.php` 구성 파일의 `guards` 배열에 있는 키 중 하나와 일치해야 합니다.
 
 ```
 Route::get('/flights', function () {
@@ -282,7 +282,7 @@ Route::get('/flights', function () {
 ### Login Throttling
 
 <!-- If you are using the Laravel Breeze or Laravel Jetstream [starter kits](/docs/9.x/starter-kits), rate limiting will automatically be applied to login attempts. By default, the user will not be able to login for one minute if they fail to provide the correct credentials after several attempts. The throttling is unique to the user's username / email address and their IP address. -->
-Laravel Breeze나 Laravel Jetstream [starter kits](/docs/9.x/starter-kits)를 사용한다면 로그인 시도에 대해 자동으로 rate limiting(시도 제한)이 적용됩니다. 기본적으로 여러 번 비밀번호/이메일을 틀리면 1분간 로그인을 시도할 수 없게 됩니다. 시도 제한은 사용자의 사용자명/이메일과 IP 주소별로 개별 적용됩니다.
+Laravel Breeze나 Laravel Jetstream [starter kits](/docs/9.x/starter-kits)를 사용하는 경우, 로그인 시도에 자동으로 속도 제한(rate limit)이 적용됩니다. 기본적으로 사용자가 여러 번 틀린 정보를 입력하면 1분 동안 로그인을 시도할 수 없습니다. 이 제한은 사용자의 아이디/이메일, 그리고 IP를 기준으로 개별 적용됩니다.
 
 > [!NOTE]
 > 애플리케이션의 다른 라우트에도 시도 제한을 두고 싶다면 [rate limiting documentation](/docs/9.x/routing#rate-limiting)를 참고하세요.
@@ -292,7 +292,7 @@ Laravel Breeze나 Laravel Jetstream [starter kits](/docs/9.x/starter-kits)를 �
 ## Manually Authenticating Users
 
 <!-- You are not required to use the authentication scaffolding included with Laravel's [application starter kits](/docs/9.x/starter-kits). If you choose not to use this scaffolding, you will need to manage user authentication using the Laravel authentication classes directly. Don't worry, it's a cinch! -->
-Laravel의 [application starter kits](/docs/9.x/starter-kits)를 반드시 사용해야 하는 것은 아닙니다. 스타터 키트를 쓰지 않는 경우, Laravel의 인증 클래스를 직접 활용해 사용자 인증을 관리할 수 있습니다. 걱정하지 마세요, 어렵지 않습니다!
+Laravel의 [application starter kits](/docs/9.x/starter-kits)에 포함된 인증 scaffolding을 반드시 사용할 필요는 없습니다. 이를 사용하지 않기로 했다면 Laravel의 인증 클래스를 직접 사용해 사용자 인증을 관리하면 됩니다. 생각보다 어렵지 않습니다.
 
 <!-- We will access Laravel's authentication services via the `Auth` [facade](/docs/9.x/facades), so we'll need to make sure to import the `Auth` facade at the top of the class. Next, let's check out the `attempt` method. The `attempt` method is normally used to handle authentication attempts from your application's "login" form. If authentication is successful, you should regenerate the user's [session](/docs/9.x/session) to prevent [session fixation](https://en.wikipedia.org/wiki/Session_fixation): -->
 Laravel의 인증 서비스는 `Auth` [facade](/docs/9.x/facades)를 통해 접근합니다. 먼저 클래스 상단에 `Auth` 파사드를 import하세요. 그리고 `attempt` 메서드를 살펴보겠습니다. `attempt` 메서드는 보통 애플리케이션의 "로그인" 폼에서 인증 요청이 들어올 때 사용합니다. 인증에 성공하면 [session](/docs/9.x/session)을 재생성하여 [session fixation](https://en.wikipedia.org/wiki/Session_fixation)을 방지해야 합니다.
@@ -334,16 +334,16 @@ class LoginController extends Controller
 ```
 
 <!-- The `attempt` method accepts an array of key / value pairs as its first argument. The values in the array will be used to find the user in your database table. So, in the example above, the user will be retrieved by the value of the `email` column. If the user is found, the hashed password stored in the database will be compared with the `password` value passed to the method via the array. You should not hash the incoming request's `password` value, since the framework will automatically hash the value before comparing it to the hashed password in the database. An authenticated session will be started for the user if the two hashed passwords match. -->
-`attempt` 메서드는 배열 형태의 키/값 쌍을 첫 번째 인수로 받습니다. 이 배열의 값이 데이터베이스에서 사용자를 조회하는 데 사용됩니다. 위 예시에서는 `email` 컬럼으로 사용자를 찾고, 사용자가 존재하면 데이터베이스에 저장된 해시된 비밀번호와 배열로 전달된 `password` 값을 비교합니다. 들어온 요청의 `password` 값은 직접 해시 처리하면 안 됩니다. 프레임워크가 비교 전에 자동으로 해싱하기 때문입니다. 두 해시된 비밀번호가 일치하면 인증된 세션이 시작됩니다.
+`attempt` 메서드는 키/값 쌍의 배열을 첫 번째 인수로 허용합니다. 배열의 값은 데이터베이스 테이블에서 사용자를 찾는 데 사용됩니다. 따라서 위의 예에서는 `email` 열의 값으로 사용자를 검색합니다. 사용자가 발견되면 데이터베이스에 저장된 해시된 비밀번호는 배열을 통해 메서드에 전달된 `password` 값과 비교됩니다. 들어오는 요청의 `password` 값을 해시하면 안 됩니다. 프레임워크가 값을 데이터베이스의 해시된 비밀번호와 비교하기 전에 자동으로 해시하기 때문입니다. 두 개의 해시된 비밀번호가 일치하면 사용자에 대해 인증된 세션이 시작됩니다.
 
 <!-- Remember, Laravel's authentication services will retrieve users from your database based on your authentication guard's "provider" configuration. In the default `config/auth.php` configuration file, the Eloquent user provider is specified and it is instructed to use the `App\Models\User` model when retrieving users. You may change these values within your configuration file based on the needs of your application. -->
-Laravel의 인증 서비스는 지정된 인증 가드의 "프로바이더" 설정에 따라 사용자를 조회합니다. 기본적으로는 `config/auth.php`에 Eloquent 사용자 프로바이더가 설정되어 있으며, 이 경우 `App\Models\User` 모델을 사용합니다. 애플리케이션 상황에 따라 이 값을 자유롭게 변경할 수 있습니다.
+Laravel의 인증 서비스는 인증 guard의 "provider" 설정을 기준으로 데이터베이스에서 사용자를 조회한다는 점을 기억하세요. 기본 `config/auth.php` 설정 파일에는 Eloquent user provider가 지정되어 있으며, 사용자를 조회할 때 `App\Models\User` 모델을 사용합니다. 애플리케이션 요구 사항에 따라 이 값은 변경할 수 있습니다.
 
 <!-- The `attempt` method will return `true` if authentication was successful. Otherwise, `false` will be returned. -->
-`attempt` 메서드의 반환값은 인증 성공 시 `true`, 실패 시 `false`입니다.
+인증이 성공하면 `attempt` 메서드는 `true`를 반환합니다. 그렇지 않으면 `false`가 반환됩니다.
 
 <!-- The `intended` method provided by Laravel's redirector will redirect the user to the URL they were attempting to access before being intercepted by the authentication middleware. A fallback URI may be given to this method in case the intended destination is not available. -->
-`intended` 메서드는 인증 미들웨어에 의해 가로채기 전 사용자가 진입하려 했던 URL로 리다이렉트해 줍니다. 만약 해당 URL이 없다면 대체 URI를 인자로 지정할 수 있습니다.
+Laravel의 리디렉터가 제공하는 `intended` 메서드는 인증 미들웨어에 의해 차단되기 전에 액세스를 시도했던 URL로 사용자를 리디렉션합니다. 의도한 대상을 사용할 수 없는 경우 대체 URI가 이 메서드에 제공될 수 있습니다.
 
 <a name="specifying-additional-conditions"></a>
 <!-- #### Specifying Additional Conditions -->
@@ -359,7 +359,7 @@ if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => 1])) 
 ```
 
 <!-- For complex query conditions, you may provide a closure in your array of credentials. This closure will be invoked with the query instance, allowing you to customize the query based on your application's needs: -->
-더 복잡한 쿼리 조건이 필요하다면, 크레덴셜 배열 내에 클로저를 추가할 수 있습니다. 이 클로저는 쿼리 인스턴스를 인자로 받아, 애플리케이션 상황에 맞게 쿼리를 수정할 수 있습니다.
+복잡한 쿼리 조건의 경우 자격 증명 배열에 클로저를 제공할 수 있습니다. 이 클로저는 쿼리 인스턴스와 함께 호출되므로 애플리케이션의 요구 사항에 따라 쿼리를 사용자 지정할 수 있습니다.
 
 ```
 if (Auth::attempt([
@@ -393,10 +393,10 @@ if (Auth::attemptWhen([
 #### Accessing Specific Guard Instances
 
 <!-- Via the `Auth` facade's `guard` method, you may specify which guard instance you would like to utilize when authenticating the user. This allows you to manage authentication for separate parts of your application using entirely separate authenticatable models or user tables. -->
-`Auth` 파사드의 `guard` 메서드를 사용하면, 인증 시 사용할 가드 인스턴스를 지정할 수 있습니다. 이를 통해 애플리케이션의 별도 영역마다 서로 다른 인증 모델/테이블을 사용할 수도 있습니다.
+`Auth` 파사드의 `guard` 메서드를 통해, 사용자를 인증할 때 어떤 가드 인스턴스를 활용하고 싶은지 지정할 수 있습니다. 이를 통해 완전히 별도의 인증 가능한 모델 또는 사용자 테이블을 사용하여 애플리케이션의 개별 부분에 대한 인증을 관리할 수 있습니다.
 
 <!-- The guard name passed to the `guard` method should correspond to one of the guards configured in your `auth.php` configuration file: -->
-`guard` 메서드에 전달하는 가드 이름은 `auth.php` 설정 파일에 구성된 가드 중 하나와 일치해야 합니다.
+`guard` 메서드에 전달된 가드 이름은 `auth.php` 구성 파일에 구성된 가드 중 하나와 일치해야 합니다.
 
 ```
 if (Auth::guard('admin')->attempt($credentials)) {
@@ -409,10 +409,10 @@ if (Auth::guard('admin')->attempt($credentials)) {
 ### Remembering Users
 
 <!-- Many web applications provide a "remember me" checkbox on their login form. If you would like to provide "remember me" functionality in your application, you may pass a boolean value as the second argument to the `attempt` method. -->
-로그인 폼에 "로그인 상태 유지(remember me)" 체크박스가 구현된 경우, 두 번째 인수로 불린 값을 `attempt` 메서드에 전달하면 됩니다.
+많은 웹 애플리케이션은 로그인 양식에 "기억하기" 확인란을 제공합니다. 애플리케이션에 "기억하기" 기능을 제공하려면 부울 값을 `attempt` 메서드의 두 번째 인수로 전달할 수 있습니다.
 
 <!-- When this value is `true`, Laravel will keep the user authenticated indefinitely or until they manually logout. Your `users` table must include the string `remember_token` column, which will be used to store the "remember me" token. The `users` table migration included with new Laravel applications already includes this column: -->
-이 값이 `true`이면 사용자가 명시적으로 로그아웃할 때까지 Laravel이 사용자를 무기한 인증 상태로 유지합니다. "remember me" 토큰을 저장하는 데 사용되는 문자열 `remember_token` 컬럼이 `users` 테이블에 반드시 포함되어 있어야 합니다. 신규 Laravel 앱에 포함된 `users` 테이블 마이그레이션에는 이미 이 컬럼이 들어 있습니다.
+이 값이 `true`이면 Laravel은 사용자의 인증 상태를 무기한 유지하거나 수동으로 로그아웃할 때까지 유지합니다. `users` 테이블에는 "기억하기" 토큰을 저장하는 데 사용되는 문자열 `remember_token` 열이 포함되어야 합니다. 새로운 Laravel 애플리케이션에 포함된 `users` 테이블 마이그레이션에는 이미 다음 열이 포함되어 있습니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -423,7 +423,7 @@ if (Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
 ```
 
 <!-- If your application offers "remember me" functionality, you may use the `viaRemember`  method to determine if the currently authenticated user was authenticated using the "remember me" cookie: -->
-"로그인 상태 유지"로 인증된 사용자 여부를 확인하려면 `viaRemember` 메서드를 사용하세요.
+애플리케이션에서 "로그인 상태 유지" 기능을 제공한다면, `viaRemember` 메서드로 현재 사용자가 "로그인 상태 유지" 쿠키를 통해 인증되었는지 확인할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -442,7 +442,7 @@ if (Auth::viaRemember()) {
 #### Authenticate A User Instance
 
 <!-- If you need to set an existing user instance as the currently authenticated user, you may pass the user instance to the `Auth` facade's `login` method. The given user instance must be an implementation of the `Illuminate\Contracts\Auth\Authenticatable` [contract](/docs/9.x/contracts). The `App\Models\User` model included with Laravel already implements this interface. This method of authentication is useful when you already have a valid user instance, such as directly after a user registers with your application: -->
-이미 존재하는 사용자 인스턴스를 현재 인증된 사용자로 설정해야 한다면, `Auth` 파사드의 `login` 메서드에 그 인스턴스를 전달하세요. 이때 전달되는 인스턴스는 `Illuminate\Contracts\Auth\Authenticatable` [contract](/docs/9.x/contracts)을 구현해야 합니다. Laravel의 기본 `App\Models\User` 모델은 이미 이 계약을 구현하고 있습니다. 즉, 회원가입 직후 등 이미 신뢰할 수 있는 사용자 인스턴스가 있을 때 유용합니다.
+기존 사용자 인스턴스를 현재 인증된 사용자로 설정해야 하는 경우 사용자 인스턴스를 `Auth` 파사드의 `login` 메서드에 전달할 수 있습니다. 지정된 사용자 인스턴스는 `Illuminate\Contracts\Auth\Authenticatable` [contract](/docs/9.x/contracts)의 구현이어야 합니다. Laravel에 포함된 `App\Models\User` 모델은 이미 이 인터페이스를 구현합니다. 이 인증 방법은 사용자가 애플리케이션에 등록한 직후와 같이 유효한 사용자 인스턴스가 이미 있는 경우에 유용합니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -458,7 +458,7 @@ Auth::login($user, $remember = true);
 ```
 
 <!-- If needed, you may specify an authentication guard before calling the `login` method: -->
-필요하다면, 먼저 인증 가드를 지정한 뒤 `login`을 호출할 수도 있습니다.
+필요한 경우 `login` 메서드를 호출하기 전에 인증 가드를 지정할 수 있습니다.
 
 ```
 Auth::guard('admin')->login($user);
@@ -469,7 +469,7 @@ Auth::guard('admin')->login($user);
 #### Authenticate A User By ID
 
 <!-- To authenticate a user using their database record's primary key, you may use the `loginUsingId` method. This method accepts the primary key of the user you wish to authenticate: -->
-데이터베이스의 주 키(primary key)로 사용자를 인증하고 싶다면 `loginUsingId` 메서드를 사용할 수 있습니다. 인수로 인증하려는 사용자의 주 키를 전달하세요.
+데이터베이스 레코드의 기본 키를 사용하여 사용자를 인증하려면 `loginUsingId` 메서드를 사용할 수 있습니다. 이 메서드는 인증하려는 사용자의 기본 키를 허용합니다.
 
 ```
 Auth::loginUsingId(1);
@@ -487,7 +487,7 @@ Auth::loginUsingId(1, $remember = true);
 #### Authenticate A User Once
 
 <!-- You may use the `once` method to authenticate a user with the application for a single request. No sessions or cookies will be utilized when calling this method: -->
-`once` 메서드를 사용하면, 세션이나 쿠키를 남기지 않고 단일 요청만 인증 상태로 처리할 수 있습니다.
+`once` 메서드를 이용하면, 한 번의 요청에 한해 사용자 인증을 할 수 있습니다. 이때는 세션이나 쿠키가 사용되지 않습니다.
 
 ```
 if (Auth::once($credentials)) {
@@ -500,7 +500,7 @@ if (Auth::once($credentials)) {
 ## HTTP Basic Authentication
 
 <!-- [HTTP Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication) provides a quick way to authenticate users of your application without setting up a dedicated "login" page. To get started, attach the `auth.basic` [middleware](/docs/9.x/middleware) to a route. The `auth.basic` middleware is included with the Laravel framework, so you do not need to define it: -->
-[HTTP Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication)은 별도의 "로그인" 페이지 구성 없이 빠르게 사용자 인증을 구현할 수 있는 간단한 방법입니다. 사용법은 `auth.basic` [middleware](/docs/9.x/middleware)를 라우트에 연결하면 끝입니다. `auth.basic` 미들웨어는 Laravel에 내장되어 있으므로, 별도의 정의가 필요 없습니다.
+[HTTP Basic Authentication](https://en.wikipedia.org/wiki/Basic_access_authentication)은 전용 "로그인" 페이지를 설정하지 않고도 애플리케이션 사용자를 인증하는 빠른 방법을 제공합니다. 시작하려면 `auth.basic` [middleware](/docs/9.x/middleware)를 라우트에 연결하세요. `auth.basic` 미들웨어는 Laravel 프레임워크에 포함되어 있으므로 정의할 필요가 없습니다.
 
 ```
 Route::get('/profile', function () {
@@ -509,14 +509,14 @@ Route::get('/profile', function () {
 ```
 
 <!-- Once the middleware has been attached to the route, you will automatically be prompted for credentials when accessing the route in your browser. By default, the `auth.basic` middleware will assume the `email` column on your `users` database table is the user's "username". -->
-이 미들웨어를 라우트에 사용할 경우 브라우저에서 해당 라우트에 접근하면 인증 정보를 입력하라는 창이 자동으로 나타납니다. 기본값으로 `auth.basic` 미들웨어는 `users` 데이터베이스 테이블의 `email` 컬럼을 사용자의 "username"으로 간주합니다.
+미들웨어를 라우트에 연결하면, 브라우저로 해당 라우트에 접근할 때 자격 증명 입력 창이 자동으로 표시됩니다. 기본적으로 `auth.basic` 미들웨어는 `users` 데이터베이스 테이블의 `email` 컬럼을 사용자의 "사용자 이름"으로 간주합니다.
 
 <a name="a-note-on-fastcgi"></a>
 <!-- #### A Note On FastCGI -->
 #### A Note On FastCGI
 
 <!-- If you are using PHP FastCGI and Apache to serve your Laravel application, HTTP Basic authentication may not work correctly. To correct these problems, the following lines may be added to your application's `.htaccess` file: -->
-PHP FastCGI 및 Apache로 Laravel 앱을 서비스하는 경우, HTTP Basic 인증이 정상 동작하지 않을 수 있습니다. 이럴 때는 `.htaccess` 파일에 다음 설정을 추가하세요.
+Laravel을 PHP FastCGI와 Apache 환경에서 운영하는 경우, HTTP Basic 인증이 정상 동작하지 않을 수 있습니다. 이 문제를 해결하려면 다음과 같이 애플리케이션의 `.htaccess` 파일에 라인을 추가하세요.
 
 ```apache
 RewriteCond %{HTTP:Authorization} ^(.+)$
@@ -528,7 +528,7 @@ RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 ### Stateless HTTP Basic Authentication
 
 <!-- You may also use HTTP Basic Authentication without setting a user identifier cookie in the session. This is primarily helpful if you choose to use HTTP Authentication to authenticate requests to your application's API. To accomplish this, [define a middleware](/docs/9.x/middleware) that calls the `onceBasic` method. If no response is returned by the `onceBasic` method, the request may be passed further into the application: -->
-세션에 사용자 식별자를 쿠키로 기록하지 않고도 HTTP Basic 인증을 사용할 수 있습니다. 보통 API 요청을 HTTP 인증으로 처리할 때 유용합니다. 이를 위해 [define a middleware](/docs/9.x/middleware)를 만들고, 내부에서 `onceBasic` 메서드를 활용하세요. `onceBasic`이 null을 반환할 경우, 요청을 계속 체인에 넘깁니다.
+세션에 사용자 식별 쿠키를 저장하지 않고 HTTP 기본 인증을 사용할 수도 있습니다. 이 방식은 애플리케이션 API 요청을 HTTP 인증으로 처리하려는 경우에 특히 유용합니다. 이를 위해 `onceBasic` 메서드를 호출하는 [define a middleware](/docs/9.x/middleware)하세요. `onceBasic` 메서드가 응답을 반환하지 않으면 요청은 애플리케이션의 다음 처리 단계로 계속 전달됩니다.
 
 ```
 <?php
@@ -568,10 +568,10 @@ Route::get('/api/user', function () {
 ## Logging Out
 
 <!-- To manually log users out of your application, you may use the `logout` method provided by the `Auth` facade. This will remove the authentication information from the user's session so that subsequent requests are not authenticated. -->
-직접 사용자에게 로그아웃 기능을 제공하려면, `Auth` 파사드의 `logout` 메서드를 사용합니다. 이 메서드는 세션의 인증 정보를 제거하므로 이후 요청부터는 더 이상 인증되지 않습니다.
+애플리케이션에서 사용자를 수동으로 로그아웃하려면 `Auth` 파사드가 제공하는 `logout` 메서드를 사용하면 됩니다. 그러면 이후 요청에서는 더 이상 인증된 사용자로 처리되지 않도록 세션에서 인증 정보가 제거됩니다.
 
 <!-- In addition to calling the `logout` method, it is recommended that you invalidate the user's session and regenerate their [CSRF token](/docs/9.x/csrf). After logging the user out, you would typically redirect the user to the root of your application: -->
-`logout` 메서드를 호출하는 것과 더불어, 사용자의 세션을 무효화하고 [CSRF token](/docs/9.x/csrf)을 재생성하는 것이 좋습니다. 로그아웃 이후에는 주로 애플리케이션 루트로 리다이렉트합니다.
+`logout` 메서드를 호출하는 것 외에도 사용자 세션을 무효화하고 [CSRF token](/docs/9.x/csrf)을 다시 생성하는 것이 좋습니다. 사용자를 로그아웃한 후 일반적으로 사용자를 애플리케이션의 루트로 리디렉션합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -614,7 +614,7 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 ```
 
 <!-- Then, you may use the `logoutOtherDevices` method provided by the `Auth` facade. This method requires the user to confirm their current password, which your application should accept through an input form: -->
-이제 `Auth` 파사드의 `logoutOtherDevices` 메서드를 사용할 수 있습니다. 이 메서드는 사용자의 현재 비밀번호를 입력받아야 하며, 입력 데이터는 별도 폼 등으로 전달받아야 합니다.
+그다음 `Auth` 파사드가 제공하는 `logoutOtherDevices` 메서드를 사용할 수 있습니다. 이 메서드를 사용하려면 사용자가 현재 비밀번호를 다시 입력해 확인해야 하므로, 애플리케이션에서도 이를 받을 수 있는 입력 폼을 제공해야 합니다.
 
 ```
 use Illuminate\Support\Facades\Auth;
@@ -623,14 +623,14 @@ Auth::logoutOtherDevices($currentPassword);
 ```
 
 <!-- When the `logoutOtherDevices` method is invoked, the user's other sessions will be invalidated entirely, meaning they will be "logged out" of all guards they were previously authenticated by. -->
-`logoutOtherDevices` 메서드를 호출하면, 그 사용자로 인증된 모든 다른 세션이 강제로 만료되어, 기존에 인증된 모든 가드에서 로그아웃 처리됩니다.
+`logoutOtherDevices` 메서드가 호출되면 사용자의 다른 세션은 완전히 무효화됩니다. 즉, 이전에 인증된 모든 가드에서 "로그아웃"됩니다.
 
 <a name="password-confirmation"></a>
 <!-- ## Password Confirmation -->
 ## Password Confirmation
 
 <!-- While building your application, you may occasionally have actions that should require the user to confirm their password before the action is performed or before the user is redirected to a sensitive area of the application. Laravel includes built-in middleware to make this process a breeze. Implementing this feature will require you to define two routes: one route to display a view asking the user to confirm their password and another route to confirm that the password is valid and redirect the user to their intended destination. -->
-애플리케이션을 구축하다 보면 일부 액션이나 민감한 영역 접근 전 사용자의 비밀번호를 다시 한번 확인(재입력)해야 할 때가 있습니다. Laravel에는 이를 쉽게 구현할 수 있도록 미들웨어가 준비되어 있습니다. 이 기능을 적용하려면, 비밀번호 재확인 화면을 보여주는 라우트와 비밀번호를 실제로 체크해주는 라우트 두 개를 만들어야 합니다.
+애플리케이션을 만들다 보면, 특정 작업을 수행하기 전에 또는 민감한 영역으로 이동시키기 전에 사용자에게 비밀번호를 다시 확인하도록 요구해야 할 때가 있습니다. Laravel은 이 과정을 쉽게 구현할 수 있도록 관련 미들웨어를 기본으로 제공합니다. 이 기능을 구현하려면 두 개의 라우트를 정의해야 합니다. 하나는 비밀번호 확인을 요청하는 뷰를 보여주는 라우트이고, 다른 하나는 입력한 비밀번호를 검증한 뒤 사용자를 원래 의도한 위치로 리디렉션하는 라우트입니다.
 
 > [!NOTE]
 > 아래 내용은 직접 비밀번호 재확인 기능을 연동하는 방법을 안내합니다. 빠르게 적용하고 싶으시다면 [Laravel application starter kits](/docs/9.x/starter-kits)들이 이 기능을 기본 지원합니다!
@@ -651,7 +651,7 @@ Auth::logoutOtherDevices($currentPassword);
 #### The Password Confirmation Form
 
 <!-- First, we will define a route to display a view that requests the user to confirm their password: -->
-먼저, 사용자에게 비밀번호 재입력을 요청하는 뷰를 보여줄 라우트를 만듭니다.
+먼저, 사용자에게 비밀번호 확인을 요청하는 뷰를 표시하도록 라우트를 정의합니다.
 
 ```
 Route::get('/confirm-password', function () {
@@ -660,7 +660,7 @@ Route::get('/confirm-password', function () {
 ```
 
 <!-- As you might expect, the view that is returned by this route should have a form containing a `password` field. In addition, feel free to include text within the view that explains that the user is entering a protected area of the application and must confirm their password. -->
-당연히, 위 라우트가 반환하는 뷰는 `password` 필드가 포함된 폼이어야 하며, 유저가 민감 영역에 진입하기 전에 비밀번호를 재입력해야 한다는 안내문도 함께 포함하면 좋습니다.
+예상할 수 있듯이, 이 라우트가 반환하는 뷰에는 `password` 필드를 포함한 폼이 있어야 합니다. 또한 사용자가 보호된 영역으로 들어가려는 중이므로 비밀번호 확인이 필요하다는 안내 문구를 뷰에 함께 표시하면 됩니다.
 
 <a name="confirming-the-password"></a>
 <!-- #### Confirming The Password -->
@@ -695,7 +695,7 @@ Route::post('/confirm-password', function (Request $request) {
 ### Protecting Routes
 
 <!-- You should ensure that any route that performs an action which requires recent password confirmation is assigned the `password.confirm` middleware. This middleware is included with the default installation of Laravel and will automatically store the user's intended destination in the session so that the user may be redirected to that location after confirming their password. After storing the user's intended destination in the session, the middleware will redirect the user to the `password.confirm` [named route](/docs/9.x/routing#named-routes): -->
-최근 비밀번호 재확인이 필요한 라우트는 반드시 `password.confirm` 미들웨어를 할당해야 합니다. 이 미들웨어는 Laravel에 기본 내장되어 있으며, 사용자의 원래 목적지를 세션에 저장했다가 인증 완료 후 리다이렉트될 수 있도록 처리합니다. 지정된 미들웨어에 의해, 최근에 비밀번호를 확인하지 않은 사용자는 `password.confirm` [named route](/docs/9.x/routing#named-routes)로 리다이렉트됩니다.
+최근에 비밀번호 확인이 수행된 사용자만 접근할 수 있도록 하고 싶은 라우트에는 반드시 `password.confirm` 미들웨어를 적용해야 합니다. 이 미들웨어는 Laravel 기본 설치에 포함되어 있으며, 비밀번호 확인 후 사용자를 원래 목적지로 돌려보낼 수 있도록 목적지를 세션에 자동으로 저장합니다. 그런 다음 사용자를 `password.confirm` [named route](/docs/9.x/routing#named-routes)로 리다이렉트합니다.
 
 ```
 Route::get('/settings', function () {
@@ -712,7 +712,7 @@ Route::post('/settings', function () {
 ## Adding Custom Guards
 
 <!-- You may define your own authentication guards using the `extend` method on the `Auth` facade. You should place your call to the `extend` method within a [service provider](/docs/9.x/providers). Since Laravel already ships with an `AuthServiceProvider`, we can place the code in that provider: -->
-`Auth` 파사드의 `extend` 메서드를 사용하면 자신만의 인증 가드를 정의할 수 있습니다. `extend` 메서드는 [service provider](/docs/9.x/providers) 내부에서 호출해야 합니다. Laravel에는 이미 `AuthServiceProvider`가 포함되어 있으므로, 여기에 코드를 추가하는 것이 일반적입니다.
+`Auth` 파사드의 `extend` 메서드를 사용해 자신만의 인증 가드(guard)를 만들 수도 있습니다. `extend` 메서드 호출은 [service provider](/docs/9.x/providers)에서 작성해야 합니다. Laravel에는 이미 `AuthServiceProvider`가 있으니 그곳에 코드를 추가하면 됩니다.
 
 ```
 <?php
@@ -744,7 +744,7 @@ class AuthServiceProvider extends ServiceProvider
 ```
 
 <!-- As you can see in the example above, the callback passed to the `extend` method should return an implementation of `Illuminate\Contracts\Auth\Guard`. This interface contains a few methods you will need to implement to define a custom guard. Once your custom guard has been defined, you may reference the guard in the `guards` configuration of your `auth.php` configuration file: -->
-위 예시에서 보듯, `extend`에 전달하는 콜백은 반드시 `Illuminate\Contracts\Auth\Guard` 구현체를 반환해야 합니다. 이 인터페이스의 메서드를 적절히 구현하면 사용자 정의 가드가 완성됩니다. 커스텀 가드를 완성했다면, `auth.php` 설정 파일의 `guards` 항목에서 사용할 수 있습니다.
+위 예제에서 보듯, `extend` 메서드에 전달하는 콜백은 `Illuminate\Contracts\Auth\Guard` 구현을 반환해야 합니다. 이 인터페이스에는 사용자 지정 guard를 만들 때 구현해야 할 메서드가 정의되어 있습니다. guard를 정의한 뒤에는 `auth.php` 설정 파일의 `guards` 설정에서 이를 참조할 수 있습니다.
 
 ```
 'guards' => [
@@ -760,7 +760,7 @@ class AuthServiceProvider extends ServiceProvider
 ### Closure Request Guards
 
 <!-- The simplest way to implement a custom, HTTP request based authentication system is by using the `Auth::viaRequest` method. This method allows you to quickly define your authentication process using a single closure. -->
-간단하게 HTTP 요청 기반의 커스텀 인증을 구현하려면 `Auth::viaRequest` 메서드를 사용할 수 있습니다. 이 메서드는 단일 클로저로 인증 프로세스를 신속하게 정의할 수 있도록 해줍니다.
+사용자 지정 HTTP 요청 기반 인증 시스템을 구현하는 가장 간단한 방법은 `Auth::viaRequest` 메서드를 사용하는 것입니다. 이 메서드를 사용하면 하나의 클로저로 인증 과정을 빠르게 정의할 수 있습니다.
 
 <!-- To get started, call the `Auth::viaRequest` method within the `boot` method of your `AuthServiceProvider`. The `viaRequest` method accepts an authentication driver name as its first argument. This name can be any string that describes your custom guard. The second argument passed to the method should be a closure that receives the incoming HTTP request and returns a user instance or, if authentication fails, `null`: -->
 시작하려면, `AuthServiceProvider`의 `boot` 메서드에서 `Auth::viaRequest` 메서드를 호출하세요. `viaRequest` 메서드의 첫 번째 인수는 인증 드라이버 이름이며, 커스텀 가드를 설명하는 임의의 문자열이면 됩니다. 두 번째 인수로는 들어오는 HTTP 요청을 받아서 사용자 인스턴스를 반환하거나, 인증에 실패하면 `null`을 반환하는 클로저를 전달합니다.
@@ -786,7 +786,7 @@ public function boot()
 ```
 
 <!-- Once your custom authentication driver has been defined, you may configure it as a driver within the `guards` configuration of your `auth.php` configuration file: -->
-이제 이 커스텀 인증 드라이버를 `auth.php` 설정 파일의 `guards` 항목에서 사용할 수 있습니다.
+사용자 지정 인증 드라이버를 정의한 뒤에는 `auth.php` 설정 파일의 `guards` 항목에서 해당 드라이버를 사용할 수 있습니다.
 
 ```
 'guards' => [
@@ -797,7 +797,7 @@ public function boot()
 ```
 
 <!-- Finally, you may reference the guard when assigning the authentication middleware to a route: -->
-마지막으로, 인증 미들웨어에 해당 가드를 적용해 라우트를 보호하면 됩니다.
+마지막으로, 라우트에 인증 미들웨어를 할당할 때 해당 가드를 참조하면 됩니다.
 
 ```
 Route::middleware('auth:api')->group(function () {
@@ -810,7 +810,7 @@ Route::middleware('auth:api')->group(function () {
 ## Adding Custom User Providers
 
 <!-- If you are not using a traditional relational database to store your users, you will need to extend Laravel with your own authentication user provider. We will use the `provider` method on the `Auth` facade to define a custom user provider. The user provider resolver should return an implementation of `Illuminate\Contracts\Auth\UserProvider`: -->
-기존의 관계형 데이터베이스가 아니라서 기본 UserProvider를 쓸 수 없다면, `Auth` 파사드의 `provider` 메서드로 커스텀 사용자 프로바이더를 정의할 수 있습니다. 사용자 프로바이더는 반드시 `Illuminate\Contracts\Auth\UserProvider` 계약을 구현해야 합니다.
+사용자 정보를 전통적인 관계형 데이터베이스에 저장하지 않는다면, 커스텀 사용자 프로바이더를 만들어 Laravel을 확장해야 합니다. `Auth` 파사드의 `provider` 메서드로 커스텀 사용자 프로바이더를 정의합니다. 사용자 프로바이더 리졸버는 `Illuminate\Contracts\Auth\UserProvider` 구현체를 반환해야 합니다.
 
 ```
 <?php
@@ -842,7 +842,7 @@ class AuthServiceProvider extends ServiceProvider
 ```
 
 <!-- After you have registered the provider using the `provider` method, you may switch to the new user provider in your `auth.php` configuration file. First, define a `provider` that uses your new driver: -->
-`provider` 메서드로 프로바이더를 등록한 뒤에는 `auth.php` 설정 파일에서 새 user provider를 사용하도록 전환할 수 있습니다. 먼저 새 드라이버를 사용하는 `provider`를 정의합니다.
+`provider` 메서드로 provider를 등록한 뒤에는 `auth.php` 설정 파일에서 새 user provider를 사용하도록 전환할 수 있습니다. 먼저 새 드라이버를 사용하는 `provider`를 정의합니다.
 
 ```
 'providers' => [
@@ -853,7 +853,7 @@ class AuthServiceProvider extends ServiceProvider
 ```
 
 <!-- Finally, you may reference this provider in your `guards` configuration: -->
-마지막으로, `guards` 항목에서 이 프로바이더를 참조하도록 설정하세요.
+마지막으로 `guards` 설정에서 이 provider를 참조하면 됩니다.
 
 ```
 'guards' => [
@@ -869,10 +869,10 @@ class AuthServiceProvider extends ServiceProvider
 ### The User Provider Contract
 
 <!-- `Illuminate\Contracts\Auth\UserProvider` implementations are responsible for fetching an `Illuminate\Contracts\Auth\Authenticatable` implementation out of a persistent storage system, such as MySQL, MongoDB, etc. These two interfaces allow the Laravel authentication mechanisms to continue functioning regardless of how the user data is stored or what type of class is used to represent the authenticated user: -->
-`Illuminate\Contracts\Auth\UserProvider` 구현체는 `Illuminate\Contracts\Auth\Authenticatable` 구현체를 MySQL, MongoDB 등 영구 저장소 시스템에서 꺼내오는 역할을 합니다. 이 두 인터페이스를 통해 Laravel의 인증 메커니즘은 데이터 저장 방식이나 유저 클래스를 변경하더라도 동일하게 동작할 수 있습니다.
+`Illuminate\Contracts\Auth\UserProvider` 구현은 MySQL, MongoDB 같은 영구 저장소에서 `Illuminate\Contracts\Auth\Authenticatable` 구현을 가져오는 역할을 합니다. 이 두 인터페이스 덕분에 Laravel의 인증 메커니즘은 사용자 데이터가 어떻게 저장되는지, 인증된 사용자를 어떤 클래스가 표현하는지와 관계없이 일관되게 동작할 수 있습니다.
 
 <!-- Let's take a look at the `Illuminate\Contracts\Auth\UserProvider` contract: -->
-아래는 `Illuminate\Contracts\Auth\UserProvider` 계약의 핵심 메서드 예시입니다.
+아래는 `Illuminate\Contracts\Auth\UserProvider`에 정의된 메서드들입니다.
 
 ```
 <?php
@@ -890,19 +890,19 @@ interface UserProvider
 ```
 
 <!-- The `retrieveById` function typically receives a key representing the user, such as an auto-incrementing ID from a MySQL database. The `Authenticatable` implementation matching the ID should be retrieved and returned by the method. -->
-`retrieveById` 함수는 일반적으로 MySQL 데이터베이스의 자동 증가 ID처럼 사용자를 나타내는 키를 받습니다. 해당 ID와 일치하는 `Authenticatable` 구현체를 조회해 반환해야 합니다.
+`retrieveById` 메서드는 일반적으로 MySQL 데이터베이스의 자동 증가 ID처럼 사용자를 나타내는 키를 받습니다. 이 메서드는 해당 ID와 일치하는 `Authenticatable` 구현을 조회해 반환해야 합니다.
 
 <!-- The `retrieveByToken` function retrieves a user by their unique `$identifier` and "remember me" `$token`, typically stored in a database column like `remember_token`. As with the previous method, the `Authenticatable` implementation with a matching token value should be returned by this method. -->
 `retrieveByToken` 함수는 사용자의 고유 `$identifier`와 "remember me" `$token`으로 사용자를 조회합니다. 이 토큰은 보통 `remember_token`과 같은 데이터베이스 컬럼에 저장됩니다. 앞선 메서드와 마찬가지로, 토큰 값이 일치하는 `Authenticatable` 구현체를 이 메서드에서 반환해야 합니다.
 
 <!-- The `updateRememberToken` method updates the `$user` instance's `remember_token` with the new `$token`. A fresh token is assigned to users on a successful "remember me" authentication attempt or when the user is logging out. -->
-`updateRememberToken` 메서드는 `$user` 인스턴스의 `remember_token`을 새 `$token`으로 갱신합니다. "remember me" 인증에 성공했을 때나 사용자가 로그아웃할 때 새 토큰이 사용자에게 할당됩니다.
+`updateRememberToken` 메서드는 `$user` 인스턴스의 `remember_token` 값을 새로운 `$token`으로 갱신합니다. "기억하기" 인증이 성공했거나 사용자가 로그아웃할 때는 새로운 토큰이 사용자에게 할당됩니다.
 
 <!-- The `retrieveByCredentials` method receives the array of credentials passed to the `Auth::attempt` method when attempting to authenticate with an application. The method should then "query" the underlying persistent storage for the user matching those credentials. Typically, this method will run a query with a "where" condition that searches for a user record with a "username" matching the value of `$credentials['username']`. The method should return an implementation of `Authenticatable`. **This method should not attempt to do any password validation or authentication.** -->
-`retrieveByCredentials` 메서드는 애플리케이션 인증을 시도할 때 `Auth::attempt` 메서드에 전달된 자격 증명 배열을 받습니다. 그런 다음 이 메서드는 해당 자격 증명과 일치하는 사용자를 기본 영구 저장소에서 "조회"해야 합니다. 일반적으로 이 메서드는 `$credentials['username']` 값과 일치하는 "username"을 가진 사용자 레코드를 찾기 위해 "where" 조건이 포함된 쿼리를 실행합니다. 이 메서드는 `Authenticatable` 구현체를 반환해야 합니다. **이 메서드에서 비밀번호 검증이나 인증을 시도해서는 안 됩니다.**
+`retrieveByCredentials` 메서드는 애플리케이션 인증 시 `Auth::attempt` 메서드에 전달된 자격 증명 배열을 받습니다. 이 메서드는 해당 자격 증명과 일치하는 사용자를 기본 영구 저장소에서 조회해야 합니다. 일반적으로는 `$credentials['username']` 값과 일치하는 "사용자 이름"을 기준으로 "where" 조건을 추가해 사용자 레코드를 찾습니다. 이 메서드는 `Authenticatable` 구현을 반환해야 합니다. **이 메서드에서 비밀번호 검증이나 인증 자체를 시도해서는 안 됩니다.**
 
 <!-- The `validateCredentials` method should compare the given `$user` with the `$credentials` to authenticate the user. For example, this method will typically use the `Hash::check` method to compare the value of `$user->getAuthPassword()` to the value of `$credentials['password']`. This method should return `true` or `false` indicating whether the password is valid. -->
-`validateCredentials` 메서드는 주어진 `$user`와 `$credentials`를 비교해 사용자를 인증해야 합니다. 예를 들어 이 메서드는 보통 `Hash::check` 메서드를 사용해 `$user->getAuthPassword()` 값과 `$credentials['password']` 값을 비교합니다. 이 메서드는 비밀번호가 유효한지 여부를 나타내는 `true` 또는 `false`를 반환해야 합니다.
+`validateCredentials` 메서드는 사용자를 인증하기 위해 주어진 `$user`와 `$credentials`를 비교해야 합니다. 예를 들어 이 메서드는 일반적으로 `Hash::check` 메서드를 사용해 `$user->getAuthPassword()` 값과 `$credentials['password']` 값을 비교합니다. 반환값은 비밀번호가 유효한지를 나타내는 `true` 또는 `false`여야 합니다.
 
 <a name="the-authenticatable-contract"></a>
 <!-- ### The Authenticatable Contract -->
@@ -938,7 +938,7 @@ interface Authenticatable
 ## Events
 
 <!-- Laravel dispatches a variety of [events](/docs/9.x/events) during the authentication process. You may attach listeners to these events in your `EventServiceProvider`: -->
-Laravel은 인증 과정에서 다양한 [events](/docs/9.x/events)를 발생시킵니다. `EventServiceProvider`에서 이 이벤트에 리스너를 등록해 활용할 수 있습니다.
+Laravel은 인증 프로세스 도중 여러 [events](/docs/9.x/events)를 발생시킵니다. `EventServiceProvider`에서 이러한 이벤트에 리스너를 연결할 수 있습니다.
 
 ```
 /**

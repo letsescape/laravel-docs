@@ -18,7 +18,7 @@
 ## Introduction
 
 <!-- Almost every modern web application interacts with a database. Laravel makes interacting with databases extremely simple across a variety of supported databases using raw SQL, a [fluent query builder](/docs/9.x/queries), and the [Eloquent ORM](/docs/9.x/eloquent). Currently, Laravel provides first-party support for five databases: -->
-거의 모든 최신 웹 애플리케이션은 데이터베이스와 상호작용합니다. Laravel은 다양한 지원 데이터베이스에서 순수 SQL, [fluent query builder](/docs/9.x/queries), 그리고 [Eloquent ORM](/docs/9.x/eloquent)을 활용하여 데이터베이스와의 상호작용을 매우 간단하게 만들어줍니다. 현재 Laravel은 다섯 가지 데이터베이스에 대해 공식적으로 지원합니다.
+현대의 거의 모든 웹 애플리케이션은 데이터베이스와 상호작용합니다. Laravel은 다양한 지원 데이터베이스에 대해 Raw SQL, [fluent query builder](/docs/9.x/queries), [Eloquent ORM](/docs/9.x/eloquent)을 사용하여 데이터베이스 작업을 매우 쉽게 할 수 있도록 도와줍니다. 현재 Laravel은 다음 다섯 가지 데이터베이스를 공식적으로 지원합니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -44,17 +44,17 @@
 ### Configuration
 
 <!-- The configuration for Laravel's database services is located in your application's `config/database.php` configuration file. In this file, you may define all of your database connections, as well as specify which connection should be used by default. Most of the configuration options within this file are driven by the values of your application's environment variables. Examples for most of Laravel's supported database systems are provided in this file. -->
-Laravel의 데이터베이스 서비스에 대한 설정은 애플리케이션의 `config/database.php` 파일에 위치합니다. 이 파일에서 모든 데이터베이스 연결을 정의할 수 있으며, 기본적으로 사용할 연결도 지정할 수 있습니다. 대부분의 설정 옵션은 애플리케이션의 환경 변수 값을 기반으로 동작합니다. Laravel에서 지원하는 주요 데이터베이스 시스템의 예제 설정이 이 파일에 포함되어 있습니다.
+Laravel의 데이터베이스 서비스 설정은 애플리케이션의 `config/database.php` 설정 파일에 위치합니다. 이 파일에서 모든 데이터베이스 연결을 정의할 수 있으며, 기본으로 사용할 연결도 지정할 수 있습니다. 이 파일의 대부분의 설정 옵션들은 애플리케이션의 환경 변수 값에 의해 제어됩니다. 대부분의 Laravel이 지원하는 데이터베이스 시스템 예제들이 이 파일에 포함되어 있습니다.
 
 <!-- By default, Laravel's sample [environment configuration](/docs/9.x/configuration#environment-configuration) is ready to use with [Laravel Sail](/docs/9.x/sail), which is a Docker configuration for developing Laravel applications on your local machine. However, you are free to modify your database configuration as needed for your local database. -->
-기본적으로 Laravel의 샘플 [environment configuration](/docs/9.x/configuration#environment-configuration)은 [Laravel Sail](/docs/9.x/sail)과 바로 사용할 수 있도록 준비되어 있습니다. Laravel Sail은 로컬 환경에서 Laravel 애플리케이션 개발을 위한 Docker 설정입니다. 하지만, 필요하다면 여러분의 로컬 데이터베이스 환경에 맞게 해당 설정을 자유롭게 수정해도 됩니다.
+기본적으로, Laravel의 샘플 [environment configuration](/docs/9.x/configuration#environment-configuration)은 [Laravel Sail](/docs/9.x/sail)과 바로 사용할 수 있도록 준비되어 있습니다. 이는 로컬 머신에서 Laravel 애플리케이션을 개발하기 위한 Docker 설정입니다. 그러나, 필요시 로컬 데이터베이스에 맞게 설정을 자유롭게 수정할 수 있습니다.
 
 <a name="sqlite-configuration"></a>
 <!-- #### SQLite Configuration -->
 #### SQLite Configuration
 
 <!-- SQLite databases are contained within a single file on your filesystem. You can create a new SQLite database using the `touch` command in your terminal: `touch database/database.sqlite`. After the database has been created, you may easily configure your environment variables to point to this database by placing the absolute path to the database in the `DB_DATABASE` environment variable: -->
-SQLite 데이터베이스는 파일 시스템에 하나의 파일로 저장됩니다. 터미널에서 `touch` 명령어를 사용하여 새 SQLite 데이터베이스를 생성할 수 있습니다: `touch database/database.sqlite`. 데이터베이스를 생성한 후에는, 환경 변수 중 `DB_DATABASE`에 데이터베이스의 절대 경로를 지정하여 이 데이터베이스를 사용하도록 쉽게 설정할 수 있습니다.
+SQLite 데이터베이스는 파일 시스템의 단일 파일에 저장됩니다. 터미널에서 `touch` 명령어로 새로운 SQLite 데이터베이스를 생성할 수 있습니다: `touch database/database.sqlite`. 데이터베이스가 생성된 후, `DB_DATABASE` 환경 변수에 데이터베이스의 절대 경로를 지정하면 환경 변수 설정이 완료됩니다:
 
 ```ini
 DB_CONNECTION=sqlite
@@ -73,31 +73,31 @@ DB_FOREIGN_KEYS=true
 #### Microsoft SQL Server Configuration
 
 <!-- To use a Microsoft SQL Server database, you should ensure that you have the `sqlsrv` and `pdo_sqlsrv` PHP extensions installed as well as any dependencies they may require such as the Microsoft SQL ODBC driver. -->
-Microsoft SQL Server 데이터베이스를 사용하려면, `sqlsrv` 및 `pdo_sqlsrv` PHP 확장 모듈과 함께 필요한 모든 의존성(예: Microsoft SQL ODBC 드라이버)이 설치되어 있는지 확인해야 합니다.
+Microsoft SQL Server 데이터베이스를 사용하려면, `sqlsrv` 및 `pdo_sqlsrv` PHP 확장과, 이들이 필요로 하는 Microsoft SQL ODBC 드라이버와 같은 의존성이 설치되어 있어야 합니다.
 
 <a name="configuration-using-urls"></a>
 <!-- #### Configuration Using URLs -->
 #### Configuration Using URLs
 
 <!-- Typically, database connections are configured using multiple configuration values such as `host`, `database`, `username`, `password`, etc. Each of these configuration values has its own corresponding environment variable. This means that when configuring your database connection information on a production server, you need to manage several environment variables. -->
-일반적으로 데이터베이스 연결은 `host`, `database`, `username`, `password` 등 여러 가지 설정값을 개별적으로 지정합니다. 각각의 설정값에는 환경 변수가 매핑되어 있어, 운영 서버에서 데이터베이스 연결 정보를 설정할 때 여러 환경 변수를 관리해야 합니다.
+일반적으로 데이터베이스 연결은 `host`, `database`, `username`, `password` 등 여러 설정값을 통해 구성합니다. 각각의 값은 해당하는 환경 변수로 관리합니다. 즉, 프로덕션 서버에서 데이터베이스 연결 정보를 설정할 때 여러 환경 변수를 관리해야 합니다.
 
 <!-- Some managed database providers such as AWS and Heroku provide a single database "URL" that contains all of the connection information for the database in a single string. An example database URL may look something like the following: -->
-AWS나 Heroku와 같은 일부 관리형 데이터베이스 서비스에서는 모든 연결 정보를 하나의 문자열에 담은 “데이터베이스 URL”을 제공합니다. 이 URL의 예시는 아래와 같습니다.
+AWS, Heroku와 같은 일부 매니지드 데이터베이스 제공 업체는 모든 연결 정보를 하나의 문자열로 담은 데이터베이스 "URL"을 제공합니다. 예시 데이터베이스 URL은 다음과 같습니다:
 
 ```html
 mysql://root:password@127.0.0.1/forge?charset=UTF-8
 ```
 
 <!-- These URLs typically follow a standard schema convention: -->
-이러한 URL은 일반적으로 표준 스키마 형태를 따릅니다.
+이들 URL은 일반적으로 아래와 같은 표준 스키마를 따릅니다:
 
 ```html
 driver://username:password@host:port/database?options
 ```
 
 <!-- For convenience, Laravel supports these URLs as an alternative to configuring your database with multiple configuration options. If the `url` (or corresponding `DATABASE_URL` environment variable) configuration option is present, it will be used to extract the database connection and credential information. -->
-Laravel은 편의를 위해 여러 설정값 대신 이와 같은 URL로 데이터베이스를 설정할 수 있도록 지원합니다. 만약 `url`(혹은 해당하는 `DATABASE_URL` 환경 변수) 옵션이 존재하면, 이 값을 통해 데이터베이스 연결 정보 및 인증 정보가 추출됩니다.
+Laravel은 편의를 위해, 여러 설정 값을 별도로 지정하는 대신 위와 같은 단일 URL 형태의 연결 정보도 지원합니다. `url` (또는 `DATABASE_URL` 환경 변수) 설정 옵션이 제공된 경우, 이 값을 사용해 데이터베이스 연결 정보와 자격 증명을 추출하게 됩니다.
 
 <a name="read-and-write-connections"></a>
 <!-- ### Read & Write Connections -->
@@ -151,7 +151,7 @@ Laravel은 편의를 위해 여러 설정값 대신 이와 같은 URL로 데이�
 ## Running SQL Queries
 
 <!-- Once you have configured your database connection, you may run queries using the `DB` facade. The `DB` facade provides methods for each type of query: `select`, `update`, `insert`, `delete`, and `statement`. -->
-데이터베이스 연결을 설정한 후에는, `DB` 파사드를 이용해 쿼리를 실행할 수 있습니다. `DB` 파사드는 `select`, `update`, `insert`, `delete`, `statement` 등 각각의 쿼리 유형에 맞는 메서드를 제공합니다.
+데이터베이스 연결을 설정한 후에는 `DB` 파사드(facade)를 이용해 쿼리를 실행할 수 있습니다. `DB` 파사드는 각 쿼리 유형별로 `select`, `update`, `insert`, `delete`, `statement` 메서드를 제공합니다.
 
 <a name="running-a-select-query"></a>
 <!-- #### Running A Select Query -->
@@ -185,10 +185,10 @@ class UserController extends Controller
 ```
 
 <!-- The first argument passed to the `select` method is the SQL query, while the second argument is any parameter bindings that need to be bound to the query. Typically, these are the values of the `where` clause constraints. Parameter binding provides protection against SQL injection. -->
-`select` 메서드의 첫 번째 인수는 SQL 쿼리 문자열이며, 두 번째 인수는 쿼리에 바인딩할 파라미터 배열입니다. 일반적으로 `where` 절의 변수 값들을 여기서 지정합니다. 파라미터 바인딩을 사용하면 SQL 인젝션 공격을 방지할 수 있습니다.
+`select` 메서드의 첫 번째 인수는 SQL 쿼리이며, 두 번째 인수는 쿼리에 바인딩해야 할 파라미터 배열입니다. 주로 `where` 절에 들어가는 값들을 바인딩하기 위해 사용됩니다. 파라미터 바인딩 기능은 SQL 인젝션 공격을 방지하는 역할을 합니다.
 
 <!-- The `select` method will always return an `array` of results. Each result within the array will be a PHP `stdClass` object representing a record from the database: -->
-`select` 메서드는 언제나 결과를 `array`로 반환합니다. 반환되는 배열의 각 결과는 데이터베이스의 레코드를 나타내는 PHP `stdClass` 객체입니다.
+`select` 메서드는 항상 결과값을 `array`로 반환합니다. 배열의 각 요소는 데이터베이스의 레코드를 나타내는 PHP의 `stdClass` 객체입니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -205,7 +205,7 @@ foreach ($users as $user) {
 #### Selecting Scalar Values
 
 <!-- Sometimes your database query may result in a single, scalar value. Instead of being required to retrieve the query's scalar result from a record object, Laravel allows you to retrieve this value directly using the `scalar` method: -->
-쿼리 결과가 하나의 스칼라(단일) 값인 경우도 있습니다. 이럴 때는 결과 객체에서 직접 값을 꺼내지 않고, `scalar` 메서드를 이용해 즉시 그 값을 가져올 수 있습니다.
+가끔 쿼리 결과가 하나의 스칼라 값(단일 값)일 때가 있습니다. 이 경우, 일반적으로 레코드 객체에서 값을 꺼내야 하지만, Laravel에서는 `scalar` 메서드로 바로 값을 가져올 수 있습니다.
 
 ```
 $burgers = DB::scalar(
@@ -218,7 +218,7 @@ $burgers = DB::scalar(
 #### Using Named Bindings
 
 <!-- Instead of using `?` to represent your parameter bindings, you may execute a query using named bindings: -->
-파라미터 바인딩에 `?` 대신 명명된 바인딩을 사용할 수도 있습니다.
+파라미터 바인딩 시 `?` 대신 이름 바인딩을 사용할 수 있습니다:
 
 ```
 $results = DB::select('select * from users where id = :id', ['id' => 1]);
@@ -229,7 +229,7 @@ $results = DB::select('select * from users where id = :id', ['id' => 1]);
 #### Running An Insert Statement
 
 <!-- To execute an `insert` statement, you may use the `insert` method on the `DB` facade. Like `select`, this method accepts the SQL query as its first argument and bindings as its second argument: -->
-`insert` 문을 실행하려면 `DB` 파사드의 `insert` 메서드를 사용합니다. `select`와 마찬가지로 첫 번째 인수는 SQL 쿼리, 두 번째 인수는 바인딩할 값 배열입니다.
+`insert` 문을 실행하려면 `DB` 파사드의 `insert` 메서드를 사용할 수 있습니다. `select`와 마찬가지로, 이 메서드는 첫 번째 인수로 SQL 쿼리를, 두 번째 인수로 바인딩을 받습니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -258,7 +258,7 @@ $affected = DB::update(
 #### Running A Delete Statement
 
 <!-- The `delete` method should be used to delete records from the database. Like `update`, the number of rows affected will be returned by the method: -->
-데이터베이스에서 레코드를 삭제할 때는 `delete` 메서드를 사용합니다. `update`와 마찬가지로, 영향받은 행의 수가 반환됩니다.
+데이터베이스에서 레코드를 삭제할 때는 `delete` 메서드를 사용합니다. `update`와 마찬가지로, 삭제된 행의 개수를 반환합니다.
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -271,7 +271,7 @@ $deleted = DB::delete('delete from users');
 #### Running A General Statement
 
 <!-- Some database statements do not return any value. For these types of operations, you may use the `statement` method on the `DB` facade: -->
-일부 데이터베이스 구문은 별도의 반환값이 없습니다. 이런 작업에는 `DB` 파사드의 `statement` 메서드를 사용합니다.
+일부 데이터베이스 쿼리는 반환값이 없습니다. 이런 경우에는 `DB` 파사드의 `statement` 메서드를 사용합니다:
 
 ```
 DB::statement('drop table users');
@@ -282,7 +282,7 @@ DB::statement('drop table users');
 #### Running An Unprepared Statement
 
 <!-- Sometimes you may want to execute an SQL statement without binding any values. You may use the `DB` facade's `unprepared` method to accomplish this: -->
-때로는 파라미터 바인딩 없이 SQL 문을 바로 실행하고 싶을 때가 있습니다. 이럴 때는 `DB` 파사드의 `unprepared` 메서드를 사용하면 됩니다.
+어떤 경우에는 파라미터 바인딩 없이 SQL 문을 실행하고 싶을 수도 있습니다. 이럴 땐 `DB` 파사드의 `unprepared` 메서드를 사용할 수 있습니다.
 
 ```
 DB::unprepared('update users set votes = 100 where name = "Dries"');
@@ -296,21 +296,21 @@ DB::unprepared('update users set votes = 100 where name = "Dries"');
 #### Implicit Commits
 
 <!-- When using the `DB` facade's `statement` and `unprepared` methods within transactions you must be careful to avoid statements that cause [implicit commits](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html). These statements will cause the database engine to indirectly commit the entire transaction, leaving Laravel unaware of the database's transaction level. An example of such a statement is creating a database table: -->
-트랜잭션 내에서 `DB` 파사드의 `statement` 및 `unprepared` 메서드를 사용할 때는, [implicit commits](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)을 발생시킬 수 있는 구문을 주의해야 합니다. 이런 구문이 실행되면 데이터베이스 엔진이 트랜잭션 전체를 암묵적으로 커밋하게 되며, Laravel은 데이터베이스의 트랜잭션 상태를 알 수 없게 됩니다. 예를 들어, 테이블 생성 문이 해당합니다.
+트랜잭션 내에서 `DB` 파사드의 `statement`나 `unprepared` 메서드를 사용할 때는 [implicit commits](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)을 유발하는 SQL 문을 작성하지 않도록 주의해야 합니다. 이런 SQL 문은 데이터베이스 엔진에 의해 간접적으로 전체 트랜잭션이 커밋되어, Laravel은 실제 트랜잭션 상태를 인지할 수 없게 됩니다. 예를 들어, 데이터베이스 테이블을 생성하는 명령이 대표적입니다.
 
 ```
 DB::unprepared('create table a (col varchar(1) null)');
 ```
 
 <!-- Please refer to the MySQL manual for [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html) that trigger implicit commits. -->
-암묵적 커밋을 유발하는 모든 구문에 대한 목록은 MySQL 매뉴얼의 [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)를 참고하세요.
+암시적 커밋을 발생시키는 명령어의 전체 목록은 MySQL 매뉴얼의 [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)를 참고하세요.
 
 <a name="using-multiple-database-connections"></a>
 <!-- ### Using Multiple Database Connections -->
 ### Using Multiple Database Connections
 
 <!-- If your application defines multiple connections in your `config/database.php` configuration file, you may access each connection via the `connection` method provided by the `DB` facade. The connection name passed to the `connection` method should correspond to one of the connections listed in your `config/database.php` configuration file or configured at runtime using the `config` helper: -->
-애플리케이션의 `config/database.php` 파일에서 여러 데이터베이스 연결을 정의했다면, `DB` 파사드의 `connection` 메서드를 사용하여 각 연결을 사용할 수 있습니다. `connection` 메서드에 전달하는 연결 이름은 `config/database.php` 파일에 정의된 이름 중 하나이거나, 실행 중에 `config` 헬퍼로 설정한 값이어야 합니다.
+애플리케이션의 `config/database.php` 파일에 여러 연결이 정의되어 있다면, `DB` 파사드의 `connection` 메서드를 통해 각 연결을 사용할 수 있습니다. `connection` 메서드에 지정하는 연결명은 `config/database.php` 설정 파일에 정의된 연결 중 하나이거나, 런타임에 `config` 헬퍼로 설정한 값이어야 합니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -319,7 +319,7 @@ $users = DB::connection('sqlite')->select(/* ... */);
 ```
 
 <!-- You may access the raw, underlying PDO instance of a connection using the `getPdo` method on a connection instance: -->
-또한, 연결 인스턴스에서 `getPdo` 메서드를 사용하면 원래 PHP의 PDO 인스턴스를 직접 얻을 수 있습니다.
+각 연결 인스턴스의 `getPdo` 메서드를 사용하면, 원시 PDO 인스턴스에 직접 접근할 수 있습니다:
 
 ```
 $pdo = DB::connection()->getPdo();
@@ -373,7 +373,7 @@ class AppServiceProvider extends ServiceProvider
 ### Monitoring Cumulative Query Time
 
 <!-- A common performance bottleneck of modern web applications is the amount of time they spend querying databases. Thankfully, Laravel can invoke a closure or callback of your choice when it spends too much time querying the database during a single request. To get started, provide a query time threshold (in milliseconds) and closure to the `whenQueryingForLongerThan` method. You may invoke this method in the `boot` method of a [service provider](/docs/9.x/providers): -->
-현대 웹 애플리케이션의 성능 병목 중 하나는 데이터베이스 쿼리에 소요되는 시간입니다. Laravel은 한 요청에서 누적 데이터베이스 쿼리 시간이 너무 길어질 경우, 지정한 클로저나 콜백을 호출할 수 있습니다. 시작하려면 `whenQueryingForLongerThan` 메서드에 쿼리 시간 임계값(밀리초 단위)과 클로저를 전달합니다. 이 메서드는 [service provider](/docs/9.x/providers)의 `boot` 메서드에서 호출할 수 있습니다.
+웹 애플리케이션의 주요 성능 병목지점 중 하나는 데이터베이스 쿼리에 소요되는 시간입니다. Laravel에서는 한 요청 내에서 데이터베이스 쿼리에 소요된 누적 시간이 너무 길어질 때, 지정한 클로저나 콜백을 호출할 수 있습니다. 설정 방법은 `whenQueryingForLongerThan` 메서드에 임계 시간(밀리초 단위)과 클로저를 전달하는 것입니다. 이 메서드는 [service provider](/docs/9.x/providers)의 `boot` 메서드에서 사용할 수 있습니다:
 
 ```
 <?php
@@ -416,7 +416,7 @@ class AppServiceProvider extends ServiceProvider
 ## Database Transactions
 
 <!-- You may use the `transaction` method provided by the `DB` facade to run a set of operations within a database transaction. If an exception is thrown within the transaction closure, the transaction will automatically be rolled back and the exception is re-thrown. If the closure executes successfully, the transaction will automatically be committed. You don't need to worry about manually rolling back or committing while using the `transaction` method: -->
-`DB` 파사드가 제공하는 `transaction` 메서드를 사용하면 데이터베이스 트랜잭션 내에서 여러 작업을 실행할 수 있습니다. 만약 트랜잭션 클로저 내에서 예외가 발생하면 트랜잭션이 자동으로 롤백되고, 예외 또한 다시 발생합니다. 클로저가 정상적으로 실행되면 트랜잭션은 자동으로 커밋됩니다. `transaction` 메서드를 사용하는 경우, 트랜잭션의 롤백이나 커밋을 직접 처리할 필요가 없습니다.
+`DB` 파사드의 `transaction` 메서드를 이용하여 여러 데이터베이스 작업을 트랜잭션으로 묶어 실행할 수 있습니다. 트랜잭션 클로저 내에서 예외가 발생하면 트랜잭션이 자동 롤백되고 예외가 다시 발생합니다. 클로저가 성공적으로 실행될 경우 자동으로 커밋됩니다. `transaction` 메서드를 사용하면 별도로 롤백이나 커밋을 신경 쓸 필요가 없습니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -450,7 +450,7 @@ DB::transaction(function () {
 #### Manually Using Transactions
 
 <!-- If you would like to begin a transaction manually and have complete control over rollbacks and commits, you may use the `beginTransaction` method provided by the `DB` facade: -->
-트랜잭션을 수동으로 시작하여 직접 롤백과 커밋을 제어하고 싶다면, `DB` 파사드의 `beginTransaction` 메서드를 사용하면 됩니다.
+트랜잭션을 직접 시작하고 커밋/롤백을 세밀하게 제어하고 싶다면 `DB` 파사드의 `beginTransaction` 메서드를 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -459,14 +459,14 @@ DB::beginTransaction();
 ```
 
 <!-- You can rollback the transaction via the `rollBack` method: -->
-트랜잭션을 롤백하려면 `rollBack` 메서드를 호출합니다.
+트랜잭션을 롤백하려면 `rollBack` 메서드를 사용하십시오:
 
 ```
 DB::rollBack();
 ```
 
 <!-- Lastly, you can commit a transaction via the `commit` method: -->
-마지막으로 트랜잭션을 커밋하려면 `commit` 메서드를 사용합니다.
+마지막으로 트랜잭션을 커밋하려면 `commit` 메서드를 사용합니다:
 
 ```
 DB::commit();
@@ -480,14 +480,14 @@ DB::commit();
 ## Connecting To The Database CLI
 
 <!-- If you would like to connect to your database's CLI, you may use the `db` Artisan command: -->
-데이터베이스의 CLI로 직접 연결하고 싶다면, `db` 아티즌 명령어를 사용할 수 있습니다.
+데이터베이스의 CLI에 접속하고 싶다면, `db` Artisan 명령어를 사용하세요.
 
 ```shell
 php artisan db
 ```
 
 <!-- If needed, you may specify a database connection name to connect to a database connection that is not the default connection: -->
-필요하다면, 기본 연결이 아닌 다른 데이터베이스 연결 이름을 지정하여 접속할 수도 있습니다.
+필요하다면, 기본 연결이 아닌 다른 데이터베이스 연결명을 명령 인자로 지정할 수 있습니다:
 
 ```shell
 php artisan db mysql
@@ -498,21 +498,21 @@ php artisan db mysql
 ## Inspecting Your Databases
 
 <!-- Using the `db:show` and `db:table` Artisan commands, you can get valuable insight into your database and its associated tables. To see an overview of your database, including its size, type, number of open connections, and a summary of its tables, you may use the `db:show` command: -->
-`db:show` 및 `db:table` 아티즌 명령어를 통해 데이터베이스 및 해당 테이블에 대한 상세 정보를 자세히 확인할 수 있습니다. 데이터베이스의 전체 개요(크기, 타입, 열린 연결 수, 테이블 요약 등)를 보려면 `db:show` 명령어를 사용합니다.
+`db:show` 및 `db:table` Artisan 명령어를 활용하면, 데이터베이스와 관련 테이블에 대한 유용한 정보를 얻을 수 있습니다. 데이터베이스의 전체 개요(크기, 타입, 열린 연결 개수, 테이블 요약 등)를 보려면 `db:show` 명령어를 사용하세요.
 
 ```shell
 php artisan db:show
 ```
 
 <!-- You may specify which database connection should be inspected by providing the database connection name to the command via the `--database` option: -->
-명령어에서 `--database` 옵션을 사용해 검사할 데이터베이스 연결 이름을 지정할 수 있습니다.
+특정 데이터베이스 연결을 점검하려면 `--database` 옵션으로 연결 이름을 지정할 수 있습니다.
 
 ```shell
 php artisan db:show --database=pgsql
 ```
 
 <!-- If you would like to include table row counts and database view details within the output of the command, you may provide the `--counts` and `--views` options, respectively. On large databases, retrieving row counts and view details can be slow: -->
-테이블의 행(row) 개수나 데이터베이스 뷰(view)에 대한 세부 사항도 함께 출력하려면, 각각 `--counts` 및 `--views` 옵션을 사용할 수 있습니다. 다만, 데이터베이스가 크면 이러한 정보 조회는 시간이 다소 걸릴 수 있습니다.
+명령 출력에 테이블 행(row) 개수나 데이터베이스 뷰 정보를 포함하려면 `--counts` 또는 `--views` 옵션을 사용할 수 있습니다. 대형 데이터베이스의 경우 행 개수나 뷰 정보 확인이 느릴 수 있습니다:
 
 ```shell
 php artisan db:show --counts --views
@@ -523,7 +523,7 @@ php artisan db:show --counts --views
 #### Table Overview
 
 <!-- If you would like to get an overview of an individual table within your database, you may execute the `db:table` Artisan command. This command provides a general overview of a database table, including its columns, types, attributes, keys, and indexes: -->
-데이터베이스에 있는 특정 테이블의 개요를 보고 싶다면, `db:table` 아티즌 명령어를 실행하면 됩니다. 이 명령은 테이블의 컬럼, 타입, 속성, 키, 인덱스 등에 대한 전반적인 정보를 제공합니다.
+특정 테이블의 개요 정보를 확인하려면, `db:table` Artisan 명령어를 실행하세요. 이 명령어는 테이블의 컬럼, 타입, 속성, 키, 인덱스 등 기본 정보를 요약하여 보여줍니다.
 
 ```shell
 php artisan db:table users
@@ -534,17 +534,17 @@ php artisan db:table users
 ## Monitoring Your Databases
 
 <!-- Using the `db:monitor` Artisan command, you can instruct Laravel to dispatch an `Illuminate\Database\Events\DatabaseBusy` event if your database is managing more than a specified number of open connections. -->
-`db:monitor` 아티즌 명령어를 사용하면 Laravel이 데이터베이스의 열린 연결 수가 특정 임계값을 초과하는 경우 `Illuminate\Database\Events\DatabaseBusy` 이벤트를 발생시킬 수 있습니다.
+`db:monitor` Artisan 명령어를 사용하면, 데이터베이스에서 관리하는 열린 연결 개수가 지정한 임계값을 초과하는 경우 `Illuminate\Database\Events\DatabaseBusy` 이벤트가 발생하도록 Laravel에 지시할 수 있습니다.
 
 <!-- To get started, you should schedule the `db:monitor` command to [run every minute](/docs/9.x/scheduling). The command accepts the names of the database connection configurations that you wish to monitor as well as the maximum number of open connections that should be tolerated before dispatching an event: -->
-먼저 `db:monitor` 명령어가 매분 실행되도록 스케줄링해야 합니다([run every minute](/docs/9.x/scheduling)). 이 명령어는 모니터링할 데이터베이스 연결 이름들과, 이벤트가 발생하기 전까지 허용할 최대 열린 연결 수를 인자로 받습니다.
+시작하려면, `db:monitor` 명령어를 [run every minute](/docs/9.x/scheduling)하도록 스케줄링하세요. 이 명령은 모니터링할 데이터베이스 연결명과, 이벤트 발생 전 견딜 수 있는 최대 열린 연결 수를 인자로 받습니다:
 
 ```shell
 php artisan db:monitor --databases=mysql,pgsql --max=100
 ```
 
 <!-- Scheduling this command alone is not enough to trigger a notification alerting you of the number of open connections. When the command encounters a database that has an open connection count that exceeds your threshold, a `DatabaseBusy` event will be dispatched. You should listen for this event within your application's `EventServiceProvider` in order to send a notification to you or your development team: -->
-명령어를 스케줄링하는 것만으로는 알림이 자동으로 전송되지 않습니다. 명령어가 임계치를 초과한 연결 수를 가진 데이터베이스를 발견하면, `DatabaseBusy` 이벤트를 발생시킵니다. 해당 이벤트를 애플리케이션의 `EventServiceProvider`에서 수신하여 개발자나 개발팀이 알림을 받을 수 있도록 구현해야 합니다.
+이 명령어를 단순히 스케줄링하는 것만으로는 알림이 전송되거나 경고를 받을 수 없습니다. 명령어 실행 중 지정 임계값을 초과한 데이터베이스가 있으면, `DatabaseBusy` 이벤트가 발생합니다. 알림을 받고 싶다면, 애플리케이션의 `EventServiceProvider`에서 이 이벤트를 리스닝하여 여러분 또는 개발팀에 알림(예: 이메일 등)이 가도록 설정해야 합니다.
 
 ```php
 use App\Notifications\DatabaseApproachingMaxConnections;

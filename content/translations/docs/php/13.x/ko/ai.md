@@ -99,7 +99,7 @@ Boost는 Model Context Protocol을 통해 AI 에이전트에 포괄적인 도구
 ### AI Guidelines
 
 <!-- Boost includes a comprehensive set of AI guidelines specifically crafted for the Laravel ecosystem. These guidelines teach AI agents how to write idiomatic Laravel code, follow framework conventions, and avoid common pitfalls. Guidelines are composable and version-aware, meaning agents receive instructions appropriate for your exact package versions. -->
-Boost에는 Laravel 생태계를 위해 특별히 작성된 포괄적인 AI 가이드라인이 포함되어 있습니다. 이 가이드라인은 AI 에이전트가 Laravel다운 코드를 작성하고, 프레임워크 관례를 따르며, 흔한 실수를 피하는 방법을 알려 줍니다. 가이드라인은 조합 가능하고 버전을 인식하므로, 에이전트는 사용자의 정확한 패키지 버전에 맞는 지침을 받습니다.
+Boost는 Laravel 에코시스템에 최적화된 방대한 AI 가이드라인을 기본 제공합니다. 이 가이드라인은 AI 에이전트에게 Laravel다운 코드 작성법, 프레임워크 규칙 준수, 자주 발생하는 실수 방지법 등을 안내합니다. 또한 조합형(composable), 버전 인식(version-aware) 방식으로, 사용 중인 패키지 버전에 맞춘 지침이 제공됩니다.
 
 <!-- Guidelines are available for Laravel itself and over 16 packages in the Laravel ecosystem, including: -->
 가이드라인은 Laravel 자체와 Laravel 생태계의 16개 이상의 패키지에 대해 제공되며, 여기에는 다음이 포함됩니다.

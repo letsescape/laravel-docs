@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- When building APIs using Laravel, you will often need to convert your models and relationships to arrays or JSON. Eloquent includes convenient methods for making these conversions, as well as controlling which attributes are included in the serialized representation of your models. -->
-Laravel을 사용해 API를 개발할 때, 모델과 연관관계를 배열 또는 JSON 형태로 변환해야 하는 경우가 많습니다. Eloquent는 이러한 변환을 쉽게 할 수 있는 편리한 메서드들을 제공하며, 모델의 직렬화 결과에 포함될 속성을 세밀하게 제어할 수 있는 기능도 지원합니다.
+Laravel을 사용해 API를 만들 때 모델과 연관관계를 배열이나 JSON으로 변환해야 하는 경우가 자주 있습니다. Eloquent는 이러한 변환을 편리하게 수행하는 메서드를 제공하며, 모델의 직렬화된 표현에 어떤 속성을 포함할지도 제어할 수 있습니다.
 
 > [!NOTE]
 > Eloquent 모델과 컬렉션의 JSON 직렬화를 더 강력하게 다루고 싶다면 [Eloquent API resources](/docs/9.x/eloquent-resources) 문서를 참고하시기 바랍니다.
@@ -101,7 +101,7 @@ Eloquent 모델이 JSON으로 변환될 때, 로드된 연관관계는 JSON 객�
 ## Hiding Attributes From JSON
 
 <!-- Sometimes you may wish to limit the attributes, such as passwords, that are included in your model's array or JSON representation. To do so, add a `$hidden` property to your model. Attributes that are listed in the `$hidden` property's array will not be included in the serialized representation of your model: -->
-비밀번호처럼 모델의 배열 또는 JSON 표현에 포함하고 싶지 않은 속성이 있을 수 있습니다. 이럴 때는 모델에 `$hidden` 속성을 추가하면 됩니다. `$hidden` 속성에 명시된 배열의 내용은 모델이 직렬화될 때 포함되지 않습니다.
+경우에 따라 비밀번호처럼 모델의 배열 또는 JSON 표현에 포함하지 않고 싶은 속성이 있을 수 있습니다. 이럴 때는 모델에 `$hidden` 속성을 추가하면 됩니다. `$hidden` 배열에 나열된 속성들은 직렬화된 표현에서 제외됩니다:
 
 ```
 <?php
@@ -150,21 +150,21 @@ class User extends Model
 #### Temporarily Modifying Attribute Visibility
 
 <!-- If you would like to make some typically hidden attributes visible on a given model instance, you may use the `makeVisible` method. The `makeVisible` method returns the model instance: -->
-일반적으로 숨겨진 속성을 일시적으로 보이게 하고 싶다면 `makeVisible` 메서드를 사용할 수 있습니다. `makeVisible` 메서드는 모델 인스턴스를 반환합니다.
+특정 모델 인스턴스에서 기본적으로 숨겨진 속성을 일시적으로 보이게 하고 싶다면 `makeVisible` 메서드를 사용할 수 있습니다. `makeVisible` 메서드는 모델 인스턴스를 반환합니다.
 
 ```
 return $user->makeVisible('attribute')->toArray();
 ```
 
 <!-- Likewise, if you would like to hide some attributes that are typically visible, you may use the `makeHidden` method. -->
-반대로, 평소에 보이는 속성을 일시적으로 숨기고 싶다면 `makeHidden` 메서드를 사용할 수 있습니다.
+반대로, 평소에 노출되는 속성을 임시로 숨기고 싶다면 `makeHidden` 메서드를 사용합니다.
 
 ```
 return $user->makeHidden('attribute')->toArray();
 ```
 
 <!-- If you wish to temporarily override all of the visible or hidden attributes, you may use the `setVisible` and `setHidden` methods respectively: -->
-모델의 visible 또는 hidden 속성 전체를 일시적으로 덮어쓰려면 각각 `setVisible`과 `setHidden` 메서드를 사용하세요.
+표시되거나 숨겨지는 모든 속성을 일시적으로 재정의하려면 각각 `setVisible` 및 `setHidden` 메서드를 사용할 수 있습니다.
 
 ```
 return $user->setVisible(['id', 'name'])->toArray();
@@ -232,7 +232,7 @@ class User extends Model
 #### Appending At Run Time
 
 <!-- At runtime, you may instruct a model instance to append additional attributes using the `append` method. Or, you may use the `setAppends` method to override the entire array of appended properties for a given model instance: -->
-실행 중에 모델 인스턴스에서 추가로 속성을 붙이고 싶을 때는 `append` 메서드를 사용할 수 있습니다. 또는, `setAppends` 메서드를 통해 해당 모델 인스턴스의 추가 속성 목록 전체를 덮어쓸 수도 있습니다.
+실행 중에 모델 인스턴스에 추가 속성을 포함시키고 싶다면 `append` 메서드를 사용할 수 있습니다. 그리고 `setAppends` 메서드를 이용하면 해당 인스턴스의 전체 추가 속성 목록을 한 번에 지정할 수 있습니다.
 
 ```
 return $user->append('is_admin')->toArray();

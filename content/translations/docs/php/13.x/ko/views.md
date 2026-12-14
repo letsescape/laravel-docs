@@ -18,7 +18,7 @@
 ## Introduction
 
 <!-- Of course, it's not practical to return entire HTML documents strings directly from your routes and controllers. Thankfully, views provide a convenient way to place all of our HTML in separate files. -->
-라우트(route)나 컨트롤러(controller)에서 HTML 문서 전체를 문자열로 직접 반환하는 것은 비효율적입니다. 다행히도, 뷰(View)를 사용하면 모든 HTML을 별도의 파일에 편리하게 분리할 수 있습니다.
+라우트나 컨트롤러에서 완전한 HTML 문서 문자열을 직접 반환하는 것은 현실적으로 효율적이지 않습니다. 다행히도 뷰(View)를 사용하면 모든 HTML을 별도의 파일에 손쉽게 분리하여 관리할 수 있습니다.
 
 <!-- Views separate your controller / application logic from your presentation logic and are stored in the `resources/views` directory. When using Laravel, view templates are usually written using the [Blade templating language](/docs/13.x/blade). A simple view might look something like this: -->
 뷰는 컨트롤러/애플리케이션 로직과 프레젠테이션(출력) 로직을 분리해 주며, `resources/views` 디렉토리에 저장됩니다. Laravel을 사용할 때 뷰 템플릿은 주로 [Blade templating language](/docs/13.x/blade)를 이용해 작성합니다. 간단한 뷰 예시는 다음과 같습니다:
@@ -122,7 +122,7 @@ return View::first(['custom.admin', 'admin'], $data);
 ### Determining if a View Exists
 
 <!-- If you need to determine if a view exists, you may use the `View` facade. The `exists` method will return `true` if the view exists: -->
-특정 뷰 파일이 실제로 존재하는지 확인하려면 `View` 파사드를 사용할 수 있습니다. `exists` 메서드는 뷰가 있으면 `true`를 반환합니다:
+특정 뷰 파일이 존재하는지 확인할 필요가 있을 때는, `View` 파사드의 `exists` 메서드를 사용할 수 있습니다. 이 메서드는 뷰가 존재하면 `true`를 반환합니다.
 
 ```php
 use Illuminate\Support\Facades\View;
@@ -327,7 +327,7 @@ View::creator('profile', ProfileCreator::class);
 기본적으로 Blade 템플릿 뷰는 필요할 때마다 컴파일됩니다. 요청 과정에서 뷰를 렌더링하게 되면, Laravel은 컴파일된 뷰 파일이 존재하는지 확인합니다. 파일이 존재하면, 원본(View) 파일이 더 최근에 수정됐는지 확인해, 필요하면 다시 컴파일합니다. 만약 컴파일된 파일이 없거나, 원본이 수정됐다면, Laravel은 뷰를 다시 컴파일합니다.
 
 <!-- Compiling views during the request may have a small negative impact on performance, so Laravel provides the `view:cache` Artisan command to precompile all of the views utilized by your application. For increased performance, you may wish to run this command as part of your deployment process: -->
-이러한 컴파일 과정이 요청 처리 중에 수행되면, 성능에 미세한 영향을 미칠 수 있습니다. 이를 최적화하려면, `view:cache` Artisan 명령어로 애플리케이션에서 사용하는 모든 뷰를 미리 한 번에 컴파일할 수 있습니다. 성능 향상을 위해 배포 프로세스(deployment 과정)의 일부로 이 명령어를 실행하는 것이 좋습니다:
+뷰가 요청 시마다 컴파일되면 성능에 약간 영향을 줄 수 있으므로, Laravel은 `view:cache` Artisan 명령어를 통해 애플리케이션에서 사용되는 모든 뷰를 미리 컴파일할 수 있도록 지원합니다. 더 빠른 퍼포먼스를 위해, 이 명령어를 배포(deploy) 과정의 일부로 실행하는 것을 권장합니다.
 
 ```shell
 php artisan view:cache

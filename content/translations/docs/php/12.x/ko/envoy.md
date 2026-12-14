@@ -218,7 +218,7 @@ php vendor/bin/envoy run deploy
 작업과 스토리가 실행될 때 여러 후크가 실행됩니다. Envoy가 지원하는 후크 종류는 `@before`, `@after`, `@error`, `@success`, `@finished`가 있습니다. 모든 후크 내 코드는 PHP로 해석되며 로컬에서 실행되고, 원격 서버에서는 실행되지 않습니다.
 
 <!-- You may define as many of each of these hooks as you like. They will be executed in the order that they appear in your Envoy script. -->
-필요한 만큼 여러 후크를 정의할 수 있으며, 작성된 순서대로 실행됩니다.
+이러한 각 후크는 원하는 만큼 여러 번 사용할 수 있으며, Envoy 스크립트에서 나타나는 순서대로 실행됩니다.
 
 <a name="hook-before"></a>
 <!-- #### `@before` -->

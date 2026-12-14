@@ -50,7 +50,7 @@
 ## Introduction
 
 <!-- [Laravel Passport](https://github.com/laravel/passport) provides a full OAuth2 server implementation for your Laravel application in a matter of minutes. Passport is built on top of the [League OAuth2 server](https://github.com/thephpleague/oauth2-server) that is maintained by Andy Millington and Simon Hamp. -->
-[Laravel Passport](https://github.com/laravel/passport)는 Laravel 애플리케이션을 위한 완전한 OAuth2 서버 구현을 몇 분 만에 제공하는 패키지입니다. Passport는 Andy Millington과 Simon Hamp가 유지 관리하는 [League OAuth2 server](https://github.com/thephpleague/oauth2-server) 위에 구축되어 있습니다.
+[Laravel Passport](https://github.com/laravel/passport)는 Laravel 애플리케이션에 완전한 OAuth2 서버 구현을 몇 분 안에 제공합니다. Passport는 Andy Millington과 Simon Hamp가 관리하는 [League OAuth2 server](https://github.com/thephpleague/oauth2-server)를 기반으로 만들어졌습니다.
 
 > [!WARNING]
 > 이 문서는 여러분이 이미 OAuth2에 대해 어느 정도 알고 있다는 것을 전제로 하고 있습니다. 만약 OAuth2에 대해 전혀 모른다면, 계속 읽기 전에 [terminology](https://oauth2.thephpleague.com/terminology/)와 OAuth2의 기본 개념을 먼저 익히시기 바랍니다.
@@ -63,28 +63,28 @@
 시작하기 전에, 여러분이 개발 중인 애플리케이션에 Laravel Passport와 [Laravel Sanctum](/docs/9.x/sanctum) 중 어떤 것이 더 적합한지 먼저 결정하는 것이 좋습니다. 여러분의 애플리케이션이 반드시 OAuth2를 지원해야 한다면 Laravel Passport를 선택해야 합니다.
 
 <!-- However, if you are attempting to authenticate a single-page application, mobile application, or issue API tokens, you should use [Laravel Sanctum](/docs/9.x/sanctum). Laravel Sanctum does not support OAuth2; however, it provides a much simpler API authentication development experience. -->
-반면, 싱글 페이지 애플리케이션(SPA), 모바일 애플리케이션, 또는 간단한 API 토큰 발급만이 필요하다면 [Laravel Sanctum](/docs/9.x/sanctum)을 사용하는 것이 좋습니다. Laravel Sanctum은 OAuth2를 지원하지 않지만, 훨씬 더 간단한 API 인증 개발 경험을 제공합니다.
+하지만 단일 페이지 애플리케이션, 모바일 애플리케이션을 인증하거나 API 토큰을 발급하려는 경우에는 [Laravel Sanctum](/docs/9.x/sanctum)을 사용해야 합니다. Laravel Sanctum은 OAuth2를 지원하지 않습니다. 대신 훨씬 더 단순한 API 인증 개발 경험을 제공합니다.
 
 <a name="installation"></a>
 <!-- ## Installation -->
 ## Installation
 
 <!-- To get started, install Passport via the Composer package manager: -->
-시작하려면 Composer 패키지 관리자를 통해 Passport를 설치하세요:
+먼저, Composer 패키지 매니저를 통해 Passport를 설치합니다:
 
 ```shell
 composer require laravel/passport
 ```
 
 <!-- Passport's [service provider](/docs/9.x/providers) registers its own database migration directory, so you should migrate your database after installing the package. The Passport migrations will create the tables your application needs to store OAuth2 clients and access tokens: -->
-Passport의 [service provider](/docs/9.x/providers)는 자체 데이터베이스 마이그레이션 디렉토리를 등록하므로, 패키지 설치 후 데이터베이스 마이그레이션을 수행해야 합니다. Passport 마이그레이션은 OAuth2 클라이언트와 액세스 토큰을 저장하기 위한 테이블을 생성합니다:
+Passport의 [service provider](/docs/9.x/providers)가 자체적으로 데이터베이스 마이그레이션 디렉터리를 등록하기 때문에, 패키지를 설치한 후에는 데이터베이스 마이그레이션을 실행해야 합니다. Passport 마이그레이션은 OAuth2 클라이언트와 액세스 토큰 관련 테이블을 생성합니다:
 
 ```shell
 php artisan migrate
 ```
 
 <!-- Next, you should execute the `passport:install` Artisan command. This command will create the encryption keys needed to generate secure access tokens. In addition, the command will create "personal access" and "password grant" clients which will be used to generate access tokens: -->
-다음으로, `passport:install` 아티즌 명령어를 실행해야 합니다. 이 명령어는 안전한 액세스 토큰을 생성하는 데 필요한 암호화 키를 만들어 줍니다. 추가로, "personal access"와 "password grant" 클라이언트도 생성되어 액세스 토큰 발급에 사용됩니다:
+다음으로, `passport:install` 아티즌 명령어를 실행해야 합니다. 이 명령어는 보안 액세스 토큰을 생성할 때 필요한 암호화 키를 만들어줍니다. 또한, 이 명령어는 "personal access"와 "password grant" 클라이언트를 생성해서, 액세스 토큰 발급에 활용할 수 있도록 해줍니다:
 
 ```shell
 php artisan passport:install
@@ -94,7 +94,7 @@ php artisan passport:install
 > Passport의 `Client` 모델이 기본값인 자동 증가 정수 대신 UUID를 기본키로 사용하고 싶다면, [the `uuids` option](#client-uuids)을 참고하여 Passport를 설치하세요.
 
 <!-- After running the `passport:install` command, add the `Laravel\Passport\HasApiTokens` trait to your `App\Models\User` model. This trait will provide a few helper methods to your model which allow you to inspect the authenticated user's token and scopes. If your model is already using the `Laravel\Sanctum\HasApiTokens` trait, you may remove that trait: -->
-`passport:install` 명령어를 실행한 후에는, 여러분의 `App\Models\User` 모델에 `Laravel\Passport\HasApiTokens` 트레이트를 추가해야 합니다. 이 트레이트는 인증된 사용자의 토큰과 스코프를 확인할 수 있는 여러 유틸리티 메서드를 제공합니다. 만약 이미 `Laravel\Sanctum\HasApiTokens` 트레이트를 사용하고 있다면 해당 트레이트를 제거해도 됩니다:
+`passport:install` 명령을 모두 실행한 후, `App\Models\User` 사용자 모델에 `Laravel\Passport\HasApiTokens` 트레잇을 추가하세요. 이 트레잇은 인증된 유저의 토큰 및 스코프를 확인할 수 있는 유용한 메서드들을 제공합니다. 만약 기존에 `Laravel\Sanctum\HasApiTokens` 트레잇을 사용하고 있다면, 해당 트레잇은 제거해도 됩니다.
 
 ```
 <?php
@@ -113,7 +113,7 @@ class User extends Authenticatable
 ```
 
 <!-- Finally, in your application's `config/auth.php` configuration file, you should define an `api` authentication guard and set the `driver` option to `passport`. This will instruct your application to use Passport's `TokenGuard` when authenticating incoming API requests: -->
-마지막으로, 애플리케이션의 `config/auth.php` 설정 파일에서 `api` 인증 가드를 정의하고, `driver` 옵션 값을 `passport`로 설정하세요. 이렇게 하면, 입력되는 API 요청을 인증할 때 Passport의 `TokenGuard`를 사용하게 됩니다:
+마지막으로 애플리케이션의 `config/auth.php` 설정 파일에서 `api` 인증 guard를 정의하고 `driver` 옵션을 `passport`로 설정해야 합니다. 이렇게 하면 애플리케이션은 들어오는 API 요청을 인증할 때 Passport의 `TokenGuard`를 사용합니다.
 
 ```
 'guards' => [
@@ -134,7 +134,7 @@ class User extends Authenticatable
 #### Client UUIDs
 
 <!-- You may also run the `passport:install` command with the `--uuids` option present. This option will instruct Passport that you would like to use UUIDs instead of auto-incrementing integers as the Passport `Client` model's primary key values. After running the `passport:install` command with the `--uuids` option, you will be given additional instructions regarding disabling Passport's default migrations: -->
-`passport:install` 명령어를 `--uuids` 옵션과 함께 실행하면, Passport의 `Client` 모델 기본키를 자동 증가 정수 대신 UUID로 사용할 수 있습니다. `--uuids` 옵션으로 `passport:install` 명령어를 실행하면 Passport의 기본 마이그레이션 비활성화에 대한 추가 안내가 표시됩니다:
+`--uuids` 옵션과 함께 `passport:install` 명령어를 실행할 수도 있습니다. 이 옵션을 사용하면 Passport `Client` 모델의 기본키 값으로 자동 증가 정수 대신 UUID를 사용하도록 Passport에 지시합니다. `--uuids` 옵션과 함께 `passport:install` 명령어를 실행한 후에는, Passport의 기본 마이그레이션을 비활성화하는 추가 안내를 받게 됩니다:
 
 ```shell
 php artisan passport:install --uuids
@@ -145,7 +145,7 @@ php artisan passport:install --uuids
 ### Deploying Passport
 
 <!-- When deploying Passport to your application's servers for the first time, you will likely need to run the `passport:keys` command. This command generates the encryption keys Passport needs in order to generate access tokens. The generated keys are not typically kept in source control: -->
-Passport를 애플리케이션 서버에 처음 배포할 때, `passport:keys` 명령어를 실행해야 할 수 있습니다. 이 명령어는 Passport가 액세스 토큰을 생성하는 데 필요한 암호화 키를 생성합니다. 생성된 키는 일반적으로 소스 컨트롤에 저장하지 않습니다:
+Passport를 애플리케이션 서버에 처음 배포할 때는 보통 `passport:keys` 명령어를 실행해야 합니다. 이 명령어는 Passport가 액세스 토큰을 생성하는 데 필요한 암호화 키를 생성합니다. 생성된 키는 일반적으로 소스 관리에 포함하지 않습니다.
 
 ```shell
 php artisan passport:keys
@@ -173,7 +173,7 @@ public function boot()
 #### Loading Keys From The Environment
 
 <!-- Alternatively, you may publish Passport's configuration file using the `vendor:publish` Artisan command: -->
-또한, `vendor:publish` 아티즌 명령어를 사용하여 Passport의 설정 파일을 퍼블리시할 수 있습니다:
+또는 `vendor:publish` Artisan 명령어를 사용하여 Passport의 설정 파일을 게시할 수 있습니다.
 
 ```shell
 php artisan vendor:publish --tag=passport-config
@@ -197,7 +197,7 @@ PASSPORT_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----
 ### Migration Customization
 
 <!-- If you are not going to use Passport's default migrations, you should call the `Passport::ignoreMigrations` method in the `register` method of your `App\Providers\AppServiceProvider` class. You may export the default migrations using the `vendor:publish` Artisan command: -->
-Passport의 기본 마이그레이션을 사용하지 않을 예정이라면, `App\Providers\AppServiceProvider` 클래스의 `register` 메서드에서 `Passport::ignoreMigrations`를 호출해야 합니다. 기본 마이그레이션은 `vendor:publish` 아티즌 명령어로 내보낼 수 있습니다:
+Passport의 기본 마이그레이션을 사용하지 않고 자체 마이그레이션을 정의하고 싶다면, `App\Providers\AppServiceProvider` 클래스의 `register` 메서드에서 `Passport::ignoreMigrations`를 호출하면 됩니다. 기본 마이그레이션은 아래와 같이 `vendor:publish` 명령으로 내보낼 수 있습니다:
 
 ```shell
 php artisan vendor:publish --tag=passport-migrations
@@ -208,7 +208,7 @@ php artisan vendor:publish --tag=passport-migrations
 ### Upgrading Passport
 
 <!-- When upgrading to a new major version of Passport, it's important that you carefully review [the upgrade guide](https://github.com/laravel/passport/blob/master/UPGRADE.md). -->
-Passport의 메이저 버전을 업그레이드할 때에는 [the upgrade guide](https://github.com/laravel/passport/blob/master/UPGRADE.md)를 꼼꼼하게 검토하는 것이 매우 중요합니다.
+Passport의 새로운 메이저 버전으로 업그레이드할 때는 [the upgrade guide](https://github.com/laravel/passport/blob/master/UPGRADE.md)를 꼼꼼히 검토하는 것이 중요합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -219,7 +219,7 @@ Passport의 메이저 버전을 업그레이드할 때에는 [the upgrade guide]
 ### Client Secret Hashing
 
 <!-- If you would like your client's secrets to be hashed when stored in your database, you should call the `Passport::hashClientSecrets` method in the `boot` method of your `App\Providers\AuthServiceProvider` class: -->
-클라이언트 시크릿을 데이터베이스에 저장할 때 해싱 처리하고 싶다면, `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 `Passport::hashClientSecrets` 메서드를 호출하세요:
+클라이언트 시크릿 값을 데이터베이스에 저장할 때 해싱 처리하고 싶다면, `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 `Passport::hashClientSecrets`를 호출하면 됩니다:
 
 ```
 use Laravel\Passport\Passport;
@@ -228,14 +228,14 @@ Passport::hashClientSecrets();
 ```
 
 <!-- Once enabled, all of your client secrets will only be displayable to the user immediately after they are created. Since the plain-text client secret value is never stored in the database, it is not possible to recover the secret's value if it is lost. -->
-이 기능을 활성화하면, 모든 클라이언트 시크릿은 생성 직후에만 사용자에게 표시됩니다. 평문 시크릿 값은 데이터베이스에 저장되지 않기 때문에, 유실 시 복구가 불가능합니다.
+이 기능을 활성화하면, 모든 클라이언트 시크릿은 생성 직후에만 사용자에게 표시되며, 일반 텍스트 값은 데이터베이스에 저장되지 않습니다. 따라서 시크릿 값을 분실했다면 복구할 수 없습니다.
 
 <a name="token-lifetimes"></a>
 <!-- ### Token Lifetimes -->
 ### Token Lifetimes
 
 <!-- By default, Passport issues long-lived access tokens that expire after one year. If you would like to configure a longer / shorter token lifetime, you may use the `tokensExpireIn`, `refreshTokensExpireIn`, and `personalAccessTokensExpireIn` methods. These methods should be called from the `boot` method of your application's `App\Providers\AuthServiceProvider` class: -->
-기본적으로 Passport는 1년 동안 유효한 장기 액세스 토큰을 발급합니다. 토큰의 수명을 더 길거나 짧게 변경하고 싶다면, `tokensExpireIn`, `refreshTokensExpireIn`, `personalAccessTokensExpireIn` 메서드를 사용할 수 있습니다. 이 메서드들은 일반적으로 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 호출해야 합니다:
+기본적으로, Passport는 만료 기간이 1년인 장수명 액세스 토큰을 발급합니다. 토큰의 만료 기간을 더 길거나 짧게 조정하려면, `tokensExpireIn`, `refreshTokensExpireIn`, `personalAccessTokensExpireIn` 메서드를 사용할 수 있습니다. 이 메서드들은 보통 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 호출합니다:
 
 ```
 /**
@@ -273,7 +273,7 @@ class Client extends PassportClient
 ```
 
 <!-- After defining your model, you may instruct Passport to use your custom model via the `Laravel\Passport\Passport` class. Typically, you should inform Passport about your custom models in the `boot` method of your application's `App\Providers\AuthServiceProvider` class: -->
-모델을 정의한 후에는, `Laravel\Passport\Passport` 클래스를 통해 Passport에 커스텀 모델을 사용하라고 알려야 합니다. 일반적으로 이 작업은 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 이뤄집니다:
+모델을 정의한 후, `Laravel\Passport\Passport` 클래스를 통해 커스텀 모델을 Passport에 등록하면 됩니다. 보통은 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 Passport에 모델을 등록합니다.
 
 ```
 use App\Models\Passport\AuthCode;
@@ -304,7 +304,7 @@ public function boot()
 ### Overriding Routes
 
 <!-- Sometimes you may wish to customize the routes defined by Passport. To achieve this, you first need to ignore the routes registered by Passport by adding `Passport::ignoreRoutes` to the `register` method of your application's `AppServiceProvider`: -->
-때때로 Passport에서 미리 정의한 라우트를 커스텀하고 싶을 수 있습니다. 이 경우 먼저 애플리케이션의 `AppServiceProvider`의 `register` 메서드에서 `Passport::ignoreRoutes`를 호출하여 Passport가 기본 라우트를 등록하지 않도록 해야 합니다:
+때로는 Passport가 정의한 라우트를 커스터마이징하고 싶을 수 있습니다. 이를 위해 먼저 애플리케이션의 `AppServiceProvider`의 `register` 메서드에 `Passport::ignoreRoutes`를 추가하여 Passport가 등록하는 라우트를 무시해야 합니다.
 
 ```
 use Laravel\Passport\Passport;
@@ -352,7 +352,7 @@ Route::group([
 #### The `passport:client` Command
 
 <!-- The simplest way to create a client is using the `passport:client` Artisan command. This command may be used to create your own clients for testing your OAuth2 functionality. When you run the `client` command, Passport will prompt you for more information about your client and will provide you with a client ID and secret: -->
-클라이언트를 가장 손쉽게 생성하는 방법은 `passport:client` 아티즌 명령어를 이용하는 것입니다. 이 명령어를 사용하면 여러분이 직접 OAuth2 테스트용 클라이언트를 만들 수 있습니다. `client` 명령어를 실행하면 Passport가 클라이언트에 대한 추가 정보를 입력받고, 클라이언트 ID와 시크릿을 발급해줍니다:
+클라이언트를 가장 간단하게 생성하는 방법은 `passport:client` 아티즌 명령어를 사용하는 것입니다. 이 명령은 OAuth2 기능 테스트용으로 여러분이 직접 클라이언트를 생성할 때에도 사용할 수 있습니다. `client` 명령어를 실행하면, Passport가 클라이언트에 대한 추가 정보를 입력받으며, 클라이언트 ID와 시크릿을 제공합니다:
 
 ```shell
 php artisan passport:client
@@ -362,7 +362,7 @@ php artisan passport:client
 **리다이렉트 URL**
 
 <!-- If you would like to allow multiple redirect URLs for your client, you may specify them using a comma-delimited list when prompted for the URL by the `passport:client` command. Any URLs which contain commas should be URL encoded: -->
-클라이언트에 여러 리다이렉트 URL을 허용하고 싶다면, `passport:client` 명령어에서 URL을 입력할 때 쉼표(,)로 구분하여 여러 개를 지정할 수 있습니다. 만약 URL 자체에 쉼표가 포함되어 있다면 URL 인코딩을 사용해야 합니다:
+한 클라이언트에 여러 개의 리디렉트 URL을 허용하고 싶다면, `passport:client` 명령어에서 URL 입력 시 쉼표로 구분된 리스트 형태로 지정할 수 있습니다. 만약 URL에 쉼표가 포함되어 있다면 URL 인코딩을 사용해야 합니다:
 
 ```shell
 http://example.com/callback,http://examplefoo.com/callback
@@ -373,10 +373,10 @@ http://example.com/callback,http://examplefoo.com/callback
 #### JSON API
 
 <!-- Since your application's users will not be able to utilize the `client` command, Passport provides a JSON API that you may use to create clients. This saves you the trouble of having to manually code controllers for creating, updating, and deleting clients. -->
-여러분의 애플리케이션 사용자들은 직접 `client` 명령어를 사용할 수 없으므로, Passport에서는 클라이언트 생성을 위한 JSON API를 제공합니다. 이를 활용하면 클라이언트 생성, 수정, 삭제 처리용 컨트롤러를 따로 작성하지 않아도 됩니다.
+여러분의 애플리케이션 사용자들은 직접 `client` 명령을 사용할 수 없으므로, Passport는 클라이언트 생성을 위한 JSON API도 제공합니다. 이 API를 이용하면 클라이언트 생성·수정·삭제 기능을 컨트롤러로 수동 구현할 필요가 없습니다.
 
 <!-- However, you will need to pair Passport's JSON API with your own frontend to provide a dashboard for your users to manage their clients. Below, we'll review all of the API endpoints for managing clients. For convenience, we'll use [Axios](https://github.com/axios/axios) to demonstrate making HTTP requests to the endpoints. -->
-단, 사용자에게 클라이언트 관리 대시보드를 제공하려면 Passport의 JSON API와 여러분만의 프론트엔드를 연동해야 합니다. 아래는 클라이언트 관리용 API 엔드포인트를 정리한 것으로, 예시로는 [Axios](https://github.com/axios/axios)를 활용해 HTTP 요청을 보내는 방식을 사용합니다.
+다만, Passport의 JSON API와 프론트엔드를 연동해서, 사용자가 클라이언트를 직접 관리할 수 있는 대시보드를 만들어줘야 합니다. 아래에서는 각 엔드포인트 별로 클라이언트 관리에 사용되는 API를 정리합니다. 예제에서는 [Axios](https://github.com/axios/axios)를 사용해 HTTP 요청 예시를 보여줍니다.
 
 <!-- The JSON API is guarded by the `web` and `auth` middleware; therefore, it may only be called from your own application. It is not able to be called from an external source. -->
 JSON API는 `web`과 `auth` 미들웨어로 보호되고 있으므로, 여러분의 애플리케이션 내에서만 호출이 가능하며 외부에서 직접 호출할 수 없습니다.
@@ -386,7 +386,7 @@ JSON API는 `web`과 `auth` 미들웨어로 보호되고 있으므로, 여러분
 #### `GET /oauth/clients`
 
 <!-- This route returns all of the clients for the authenticated user. This is primarily useful for listing all of the user's clients so that they may edit or delete them: -->
-이 라우트는 인증된 사용자의 모든 클라이언트 정보를 반환합니다. 주로 사용자의 클라이언트 목록을 표시하거나, 수정/삭제 기능을 제공할 때 활용할 수 있습니다:
+이 라우트는 인증된 사용자가 소유한 모든 클라이언트 목록을 반환합니다. 주로 사용자가 자신의 클라이언트를 편집하거나 삭제할 수 있도록 리스트를 보여줄 때 사용합니다:
 
 ```js
 axios.get('/oauth/clients')
@@ -425,7 +425,7 @@ axios.post('/oauth/clients', data)
 #### `PUT /oauth/clients/{client-id}`
 
 <!-- This route is used to update clients. It requires two pieces of data: the client's `name` and a `redirect` URL. The `redirect` URL is where the user will be redirected after approving or denying a request for authorization. The route will return the updated client instance: -->
-이 라우트는 클라이언트 정보를 업데이트하는 데 사용됩니다. 클라이언트의 `name`과 `redirect` URL 정보가 필요하며, 여기서도 사용자가 인가 요청을 승인하거나 거부한 뒤 리다이렉트될 URL이 `redirect`입니다. 라우트는 변경된 클라이언트 인스턴스를 반환합니다:
+이 라우트는 클라이언트를 수정할 때 사용합니다. 클라이언트의 `name`과 `redirect` URL, 두 가지 데이터가 필요합니다. `redirect` URL은 사용자가 인가 요청을 승인 또는 거부한 뒤에 리다이렉트될 주소입니다. 이 라우트는 수정된 클라이언트 인스턴스를 반환합니다:
 
 ```js
 const data = {
@@ -465,7 +465,7 @@ axios.delete('/oauth/clients/' + clientId)
 #### Redirecting For Authorization
 
 <!-- Once a client has been created, developers may use their client ID and secret to request an authorization code and access token from your application. First, the consuming application should make a redirect request to your application's `/oauth/authorize` route like so: -->
-클라이언트가 생성되면, 개발자는 클라이언트 ID와 시크릿을 사용해 인가 코드와 액세스 토큰을 요청할 수 있습니다. 먼저, 사용하는 애플리케이션에서 여러분의 애플리케이션의 `/oauth/authorize` 라우트로 리다이렉트 요청을 보내야 합니다:
+클라이언트가 생성된 후, 개발자는 클라이언트 ID와 시크릿을 이용해 인가 코드 및 액세스 토큰을 요청할 수 있습니다. 우선, 클라이언트 애플리케이션은 여러분의 애플리케이션 `/oauth/authorize` 라우트로 리디렉트 요청을 보내야 합니다:
 
 ```
 use Illuminate\Http\Request;
@@ -488,10 +488,10 @@ Route::get('/redirect', function (Request $request) {
 ```
 
 <!-- The `prompt` parameter may be used to specify the authentication behavior of the Passport application. -->
-`prompt` 매개변수는 Passport 애플리케이션의 인증 행동을 지정할 때 사용할 수 있습니다.
+`prompt` 파라미터를 사용하면 Passport 애플리케이션의 인증 동작 방식을 지정할 수 있습니다.
 
 <!-- If the `prompt` value is `none`, Passport will always throw an authentication error if the user is not already authenticated with the Passport application. If the value is `consent`, Passport will always display the authorization approval screen, even if all scopes were previously granted to the consuming application. When the value is `login`, the Passport application will always prompt the user to re-login to the application, even if they already have an existing session. -->
-`prompt` 값이 `none`이면, 사용자가 Passport 애플리케이션에 이미 인증되어 있지 않으면 Passport는 항상 인증 에러를 발생시킵니다. 값이 `consent`라면, 모든 스코프가 이전에 허용된 상태여도 반드시 인가 승인 화면을 보여줍니다. `login` 값이면, 사용자가 이미 세션이 있더라도 항상 다시 로그인하라는 프롬프트를 노출합니다.
+`prompt` 값이 `none`이면, 사용자가 아직 Passport 애플리케이션에 인증되어 있지 않을 경우 Passport는 항상 인증 에러를 발생시킵니다. 값이 `consent`라면, 이미 모든 스코프가 소비 애플리케이션에 허가된 경우라도 Passport는 항상 인가 승인 화면을 표시합니다. 값이 `login`이면, 기존에 세션이 있더라도 Passport 애플리케이션은 항상 사용자에게 애플리케이션 재로그인을 요청합니다.
 
 <!-- If no `prompt` value is provided, the user will be prompted for authorization only if they have not previously authorized access to the consuming application for the requested scopes. -->
 `prompt` 값이 지정되지 않은 경우, 해당 스코프에 대해 이전에 인가가 이루어진 적이 없다면 사용자에게 인가 승인 요청 프롬프트가 표시됩니다.
@@ -507,7 +507,7 @@ Route::get('/redirect', function (Request $request) {
 인가 요청을 받으면 Passport는 `prompt` 매개변수 값에 따라 자동으로 응답 동작을 결정하고, 사용자가 인가 요청을 승인/거부할 수 있는 템플릿 화면을 표시할 수 있습니다. 사용자가 요청을 승인하면, consume(연동)하는 애플리케이션에서 지정한 `redirect_uri`로 해당 사용자가 리다이렉트됩니다. 이 `redirect_uri`는 클라이언트 생성 시 지정했던 `redirect` URL과 반드시 일치해야 합니다.
 
 <!-- If you would like to customize the authorization approval screen, you may publish Passport's views using the `vendor:publish` Artisan command. The published views will be placed in the `resources/views/vendor/passport` directory: -->
-인가 승인 화면을 커스텀하고 싶다면, `vendor:publish` 아티즌 명령어를 사용해 Passport의 뷰 파일을 퍼블리시할 수 있습니다. 퍼블리시된 뷰는 `resources/views/vendor/passport` 디렉토리에 위치합니다:
+인가 승인 화면을 커스터마이징하고 싶은 경우, `vendor:publish` 아티즌 명령어로 Passport의 뷰 파일을 게시할 수 있습니다. 해당 뷰들은 `resources/views/vendor/passport` 폴더에 저장됩니다:
 
 ```shell
 php artisan vendor:publish --tag=passport-views
@@ -586,7 +586,7 @@ Passport는 인가된 액세스 토큰을 관리할 수 있는 JSON API도 제�
 #### `GET /oauth/tokens`
 
 <!-- This route returns all of the authorized access tokens that the authenticated user has created. This is primarily useful for listing all of the user's tokens so that they can revoke them: -->
-이 라우트는 인증된 사용자가 만든 모든 인가된 액세스 토큰을 반환합니다. 주로 사용자의 토큰 목록을 표시하고, 토큰 폐기 기능을 제공할 때 사용합니다:
+이 라우트는 인증된 사용자가 생성한 모든 인가된 액세스 토큰의 목록을 반환합니다. 주로 사용자에게 자신의 토큰을 나열하고, 원하면 토큰을 폐기하도록 할 때 사용합니다:
 
 ```js
 axios.get('/oauth/tokens')
@@ -600,7 +600,7 @@ axios.get('/oauth/tokens')
 #### `DELETE /oauth/tokens/{token-id}`
 
 <!-- This route may be used to revoke authorized access tokens and their related refresh tokens: -->
-이 라우트는 인가된 액세스 토큰과 관련된 refresh 토큰도 함께 폐기할 때 사용합니다:
+이 라우트는 인가된 액세스 토큰과 해당 토큰의 리프레시 토큰을 폐기하는 데 사용합니다:
 
 ```js
 axios.delete('/oauth/tokens/' + tokenId);
@@ -611,7 +611,7 @@ axios.delete('/oauth/tokens/' + tokenId);
 ### Refreshing Tokens
 
 <!-- If your application issues short-lived access tokens, users will need to refresh their access tokens via the refresh token that was provided to them when the access token was issued: -->
-애플리케이션에서 단기 액세스 토큰을 발급할 경우, 사용자는 액세스 토큰이 발급될 때 함께 받은 refresh 토큰을 사용하여 아래와 같이 토큰을 갱신해야 합니다:
+만약 애플리케이션에서 단기 유효 액세스 토큰(짧은 만료 기간)을 발급한다면, 사용자는 액세스 토큰이 만료될 때마다 발급 시 함께 제공된 리프레시 토큰을 활용해 토큰을 갱신해야 합니다.
 
 ```
 use Illuminate\Support\Facades\Http;
@@ -635,7 +635,7 @@ return $response->json();
 ### Revoking Tokens
 
 <!-- You may revoke a token by using the `revokeAccessToken` method on the `Laravel\Passport\TokenRepository`. You may revoke a token's refresh tokens using the `revokeRefreshTokensByAccessTokenId` method on the `Laravel\Passport\RefreshTokenRepository`. These classes may be resolved using Laravel's [service container](/docs/9.x/container): -->
-`Laravel\Passport\TokenRepository`에서 제공하는 `revokeAccessToken` 메서드를 이용해 토큰을 폐기할 수 있습니다. 또한 `Laravel\Passport\RefreshTokenRepository`의 `revokeRefreshTokensByAccessTokenId` 메서드를 사용해 해당 액세스 토큰과 연결된 모든 refresh 토큰도 폐기할 수 있습니다. 이 클래스들은 Laravel의 [service container](/docs/9.x/container)를 통해 resolve할 수 있습니다:
+토큰을 폐기하려면, `Laravel\Passport\TokenRepository`의 `revokeAccessToken` 메서드를 사용하면 됩니다. 특정 액세스 토큰에 연결된 리프레시 토큰을 폐기하려면 `Laravel\Passport\RefreshTokenRepository`의 `revokeRefreshTokensByAccessTokenId` 메서드를 사용할 수 있습니다. 이 클래스들은 Laravel의 [service container](/docs/9.x/container)를 통해 resolve할 수 있습니다:
 
 ```
 use Laravel\Passport\TokenRepository;
@@ -694,14 +694,14 @@ protected function schedule(Schedule $schedule)
 ## Authorization Code Grant with PKCE
 
 <!-- The Authorization Code grant with "Proof Key for Code Exchange" (PKCE) is a secure way to authenticate single page applications or native applications to access your API. This grant should be used when you can't guarantee that the client secret will be stored confidentially or in order to mitigate the threat of having the authorization code intercepted by an attacker. A combination of a "code verifier" and a "code challenge" replaces the client secret when exchanging the authorization code for an access token. -->
-"코드 교환 증명(Proof Key for Code Exchange, PKCE)" 기반의 인가 코드 그랜트는 싱글 페이지 애플리케이션이나 네이티브 앱이 API에 안전하게 인증할 수 있는 방식을 제공합니다. 클라이언트 시크릿을 안전하게 보관할 수 없거나, 인증 코드가 공격자에 의해 가로채질 위험이 있는 상황에서는 반드시 이 그랜트를 사용해야 합니다. 인가 코드를 엑세스 토큰으로 교환할 때 "코드 검증자(code verifier)"와 "코드 챌린지(code challenge)"의 조합이 클라이언트 시크릿의 역할을 대신합니다.
+"코드 교환 증명(Proof Key for Code Exchange, PKCE)" 기반의 인가 코드 그랜트는 싱글 페이지 애플리케이션이나 네이티브 앱이 API에 안전하게 인증할 수 있는 방식을 제공합니다. 클라이언트 시크릿을 안전하게 보관할 수 없거나, 인가 코드가 공격자에 의해 가로채질 위험이 있는 상황에서는 반드시 이 그랜트를 사용해야 합니다. 인가 코드를 엑세스 토큰으로 교환할 때 "코드 검증자(code verifier)"와 "코드 챌린지(code challenge)"의 조합이 클라이언트 시크릿의 역할을 대신합니다.
 
 <a name="creating-a-auth-pkce-grant-client"></a>
 <!-- ### Creating The Client -->
 ### Creating The Client
 
 <!-- Before your application can issue tokens via the authorization code grant with PKCE, you will need to create a PKCE-enabled client. You may do this using the `passport:client` Artisan command with the `--public` option: -->
-PKCE를 지원하는 인가 코드 그랜트로 토큰을 발급하기 전에, 먼저 PKCE를 지원하는 클라이언트를 생성해야 합니다. `passport:client` 아티즌 명령어에 `--public` 옵션을 추가하여 클라이언트를 만들 수 있습니다.
+애플리케이션에서 PKCE가 적용된 인가 코드 그랜트를 통해 토큰을 발급하려면, 먼저 PKCE를 지원하는 클라이언트를 생성해야 합니다. `passport:client` 아티즌 명령어에 `--public` 옵션을 사용하여 생성할 수 있습니다.
 
 ```shell
 php artisan passport:client --public
@@ -716,7 +716,7 @@ php artisan passport:client --public
 #### Code Verifier & Code Challenge
 
 <!-- As this authorization grant does not provide a client secret, developers will need to generate a combination of a code verifier and a code challenge in order to request a token. -->
-이 방식에서는 클라이언트 시크릿을 제공하지 않으므로, 토큰을 요청하기 위해서 개발자는 코드 검증자(code verifier)와 코드 챌린지(code challenge)의 조합을 생성해야 합니다.
+이 인가 방식에서는 클라이언트 시크릿이 제공되지 않으므로, 토큰을 요청하려면 개발자가 코드 검증자(code verifier)와 코드 챌린지(code challenge)를 직접 생성해야 합니다.
 
 <!-- The code verifier should be a random string of between 43 and 128 characters containing letters, numbers, and  `"-"`, `"."`, `"_"`, `"~"` characters, as defined in the [RFC 7636 specification](https://tools.ietf.org/html/rfc7636). -->
 코드 검증자는 [RFC 7636 specification](https://tools.ietf.org/html/rfc7636)에 따라, 영문자, 숫자, 그리고 `"-"`, `"."`, `"_"`, `"~"` 문자를 포함하는 43자에서 128자 사이의 랜덤 문자열이어야 합니다.
@@ -735,7 +735,7 @@ $codeChallenge = strtr(rtrim($encoded, '='), '+/', '-_');
 #### Redirecting For Authorization
 
 <!-- Once a client has been created, you may use the client ID and the generated code verifier and code challenge to request an authorization code and access token from your application. First, the consuming application should make a redirect request to your application's `/oauth/authorize` route: -->
-클라이언트가 생성되면, 클라이언트 ID와 생성한 코드 검증자, 코드 챌린지를 사용하여 애플리케이션에서 인가 코드와 엑세스 토큰을 요청할 수 있습니다. 먼저, 클라이언트를 사용하는 애플리케이션에서 `/oauth/authorize` 경로로 리다이렉트 요청을 보냅니다.
+클라이언트를 생성한 후에는 클라이언트 ID, 생성한 코드 검증자와 코드 챌린지를 사용하여 인가 코드와 액세스 토큰을 요청할 수 있습니다. 우선, 이용 애플리케이션에서 `/oauth/authorize` 라우트로 리디렉션 요청을 전송해야 합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -772,10 +772,10 @@ Route::get('/redirect', function (Request $request) {
 #### Converting Authorization Codes To Access Tokens
 
 <!-- If the user approves the authorization request, they will be redirected back to the consuming application. The consumer should verify the `state` parameter against the value that was stored prior to the redirect, as in the standard Authorization Code Grant. -->
-사용자가 인가 요청을 승인하면, 사용자는 다시 클라이언트(컨슈밍 애플리케이션)로 리다이렉트됩니다. 이때 클라이언트에서는 표준 인가 코드 그랜트와 마찬가지로, `state` 파라미터를 리다이렉트 이전에 저장했던 값과 비교해야 합니다.
+사용자가 인가 요청을 승인하면, 사용자는 다시 사용 애플리케이션으로 리다이렉트됩니다. 이때, 표준 인가 코드 그랜트와 마찬가지로, 사용 애플리케이션은 `state` 파라미터를 리다이렉트 전에 저장한 값과 비교하여 검증해야 합니다.
 
 <!-- If the state parameter matches, the consumer should issue a `POST` request to your application to request an access token. The request should include the authorization code that was issued by your application when the user approved the authorization request along with the originally generated code verifier: -->
-state 파라미터가 일치한다면, 클라이언트는 애플리케이션으로 `POST` 요청을 보내 엑세스 토큰을 요청할 수 있습니다. 이 요청에는 애플리케이션이 인가 요청 승인 후 제공한 인가 코드와, 원래 생성한 코드 검증자가 포함되어야 합니다.
+state 파라미터가 일치하면, 소비자 애플리케이션은 액세스 토큰을 요청하기 위해 애플리케이션에 `POST` 요청을 보내야 합니다. 요청에는 사용자가 인가 요청을 승인했을 때 애플리케이션이 발급한 인가 코드와, 처음 생성했던 code verifier가 함께 포함되어야 합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -818,7 +818,7 @@ OAuth2 비밀번호 그랜트는 모바일 애플리케이션 같은 기타 1st-
 ### Creating A Password Grant Client
 
 <!-- Before your application can issue tokens via the password grant, you will need to create a password grant client. You may do this using the `passport:client` Artisan command with the `--password` option. **If you have already run the `passport:install` command, you do not need to run this command:** -->
-비밀번호 그랜트를 통해 토큰을 발급하기 전에, 해당 용도의 클라이언트를 만들어야 합니다. `passport:client` 아티즌 명령어에 `--password` 옵션을 사용하세요. **이미 `passport:install` 명령어를 실행했다면, 이 명령을 다시 실행할 필요는 없습니다.**
+패스워드 그랜트를 통해 토큰을 발급하려면, 먼저 패스워드 그랜트 클라이언트를 생성해야 합니다. Artisan에서 `passport:client` 명령어와 `--password` 옵션을 사용하여 생성할 수 있습니다. **이미 `passport:install` 명령어를 실행했다면, 이 명령어를 다시 실행할 필요는 없습니다.**
 
 ```shell
 php artisan passport:client --password
@@ -829,7 +829,7 @@ php artisan passport:client --password
 ### Requesting Tokens
 
 <!-- Once you have created a password grant client, you may request an access token by issuing a `POST` request to the `/oauth/token` route with the user's email address and password. Remember, this route is already registered by Passport so there is no need to define it manually. If the request is successful, you will receive an `access_token` and `refresh_token` in the JSON response from the server: -->
-비밀번호 그랜트 클라이언트가 생성되면, 사용자의 이메일 주소와 비밀번호를 포함해 `/oauth/token` 경로로 `POST` 요청을 보내 토큰을 요청할 수 있습니다. 이 라우트는 Passport가 이미 등록하여 별도로 정의할 필요가 없습니다. 요청이 성공하면 서버의 JSON 응답에서 `access_token`과 `refresh_token`을 받게 됩니다.
+패스워드 그랜트 클라이언트를 생성한 후에는, 사용자의 이메일 주소와 비밀번호를 포함하여 `/oauth/token` 경로로 `POST` 요청을 보내 엑세스 토큰을 요청할 수 있습니다. 이 경로는 Passport가 이미 등록해두었으므로 별도의 라우트 정의는 필요하지 않습니다. 요청이 성공하면, 서버의 JSON 응답에서 `access_token`과 `refresh_token`을 받게 됩니다.
 
 ```
 use Illuminate\Support\Facades\Http;
@@ -854,7 +854,7 @@ return $response->json();
 ### Requesting All Scopes
 
 <!-- When using the password grant or client credentials grant, you may wish to authorize the token for all of the scopes supported by your application. You can do this by requesting the `*` scope. If you request the `*` scope, the `can` method on the token instance will always return `true`. This scope may only be assigned to a token that is issued using the `password` or `client_credentials` grant: -->
-비밀번호 그랜트나 클라이언트 자격 증명 그랜트(client credentials grant)를 사용할 때, 애플리케이션에서 지원하는 모든 스코프에 대해 토큰을 승인받을 수 있습니다. 이를 위해 `*` 스코프를 요청하면 됩니다. `*` 스코프가 지정된 토큰은 인스턴스의 `can` 메서드가 항상 `true`를 반환하게 됩니다. 이 스코프는 `password` 또는 `client_credentials` 그랜트 방식으로 발급된 토큰에서만 사용할 수 있습니다.
+패스워드 그랜트나 클라이언트 크리덴셜 그랜트를 사용할 때, 애플리케이션이 지원하는 모든 스코프에 대해 토큰을 발급받고 싶을 수 있습니다. 이때는 `*` 스코프를 요청하면 됩니다. `*` 스코프를 가진 토큰에서는 token 인스턴스의 `can` 메서드가 항상 `true`를 반환합니다. 이 스코프는 `password` 또는 `client_credentials` 그랜트를 사용하여 발급된 토큰에만 할당할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Http;
@@ -968,7 +968,7 @@ public function boot()
 ```
 
 <!-- Once the grant has been enabled, developers may use their client ID to request an access token from your application. The consuming application should make a redirect request to your application's `/oauth/authorize` route like so: -->
-임플리싯 그랜트가 활성화된 뒤에는, 클라이언트 ID로 토큰을 요청할 수 있습니다. 사용 클라이언트(컨슈머 애플리케이션)는 아래와 같이 `/oauth/authorize` 경로로 리다이렉트 요청을 보냅니다.
+그랜트가 활성화되면 개발자는 클라이언트 ID를 사용하여 애플리케이션에서 액세스 토큰을 요청할 수 있습니다. 외부 애플리케이션은 `/oauth/authorize` 경로로 다음과 같이 리다이렉트 요청을 보내야 합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -1000,7 +1000,7 @@ Route::get('/redirect', function (Request $request) {
 클라이언트 자격 증명 그랜트는 머신 간 인증(m2m, machine-to-machine)에 적합합니다. 예를 들어, API를 통해 유지보수 작업을 수행하는 예약 작업에서 이 그랜트를 사용할 수 있습니다.
 
 <!-- Before your application can issue tokens via the client credentials grant, you will need to create a client credentials grant client. You may do this using the `--client` option of the `passport:client` Artisan command: -->
-클라이언트 자격 증명 그랜트를 통해 토큰을 발급하려면, 클라이언트 자격 증명 그랜트 클라이언트부터 생성해야 합니다. `passport:client` 아티즌 명령어에 `--client` 옵션을 사용하세요.
+클라이언트 크리덴셜 그랜트를 통해 토큰을 발급하려면, 먼저 클라이언트 크리덴셜 그랜트 클라이언트를 생성해야 합니다. `passport:client` Artisan 명령어의 `--client` 옵션을 사용하세요.
 
 ```shell
 php artisan passport:client --client
@@ -1027,7 +1027,7 @@ Route::get('/orders', function (Request $request) {
 ```
 
 <!-- To restrict access to the route to specific scopes, you may provide a comma-delimited list of the required scopes when attaching the `client` middleware to the route: -->
-특정 스코프가 필요한 경우, 라우트에 `client` 미들웨어를 지정할 때 콤마(,)로 구분한 스코프 목록을 함께 지정할 수 있습니다.
+특정 스코프에 대해서만 접근을 허용하고 싶다면, 라우트에 `client` 미들웨어를 적용할 때 쉼표로 구분된 필요한 스코프 목록을 지정할 수 있습니다.
 
 ```
 Route::get('/orders', function (Request $request) {
@@ -1040,7 +1040,7 @@ Route::get('/orders', function (Request $request) {
 ### Retrieving Tokens
 
 <!-- To retrieve a token using this grant type, make a request to the `oauth/token` endpoint: -->
-이 그랜트 타입으로 토큰을 가져오려면, `oauth/token` 엔드포인트에 요청을 보내면 됩니다.
+이 그랜트 타입을 이용해 토큰을 조회하려면 `oauth/token` 엔드포인트로 요청을 보내면 됩니다.
 
 ```
 use Illuminate\Support\Facades\Http;
@@ -1060,7 +1060,7 @@ return $response->json()['access_token'];
 ## Personal Access Tokens
 
 <!-- Sometimes, your users may want to issue access tokens to themselves without going through the typical authorization code redirect flow. Allowing users to issue tokens to themselves via your application's UI can be useful for allowing users to experiment with your API or may serve as a simpler approach to issuing access tokens in general. -->
-사용자가 전형적인 인가 코드 리다이렉트 흐름을 거치지 않고, 직접 자신에게 엑세스 토큰을 발급하고 싶은 경우가 있습니다. UI 상에서 사용자가 직접 토큰을 발급할 수 있도록 하면, API 실험 또는 일반적인 엑세스 토큰 발급 시 보다 간단한 접근 방식을 제공할 수 있습니다.
+사용자가 일반적인 인가 코드 리디렉션 과정을 거치지 않고, 직접 자신의 액세스 토큰을 발급받고 싶어 할 때가 있습니다. 예를 들어, 사용자가 API를 실험하거나, 액세스 토큰을 보다 단순하게 발급받는 등 다양한 목적으로 이 기능을 제공할 수 있습니다.
 
 > [!NOTE]
 > 만약 애플리케이션이 주로 개인 액세스 토큰을 발급하는 용도로 Passport를 사용한다면, API 액세스 토큰 발급을 위한 Laravel의 경량 1st-party 라이브러리인 [Laravel Sanctum](/docs/9.x/sanctum)을 사용하는 것을 고려해보세요.
@@ -1070,14 +1070,14 @@ return $response->json()['access_token'];
 ### Creating A Personal Access Client
 
 <!-- Before your application can issue personal access tokens, you will need to create a personal access client. You may do this by executing the `passport:client` Artisan command with the `--personal` option. If you have already run the `passport:install` command, you do not need to run this command: -->
-개인 액세스 토큰을 발급하려면, 먼저 전용 클라이언트를 생성해야 합니다. `passport:client` 아티즌 명령어에 `--personal` 옵션을 사용하세요. 이미 `passport:install`을 실행했다면, 다시 실행할 필요가 없습니다.
+애플리케이션이 개인 액세스 토큰을 발급하려면 먼저 개인 액세스 클라이언트를 생성해야 합니다. `--personal` 옵션과 함께 `passport:client` Artisan 명령어를 실행하면 됩니다. 이미 `passport:install` 명령어를 실행했다면 이 명령어를 실행할 필요가 없습니다.
 
 ```shell
 php artisan passport:client --personal
 ```
 
 <!-- After creating your personal access client, place the client's ID and plain-text secret value in your application's `.env` file: -->
-개인 액세스 클라이언트를 생성한 후, 클라이언트의 ID와 평문 시크릿을 애플리케이션의 `.env` 파일에 다음처럼 저장합니다.
+개인 액세스 클라이언트를 생성한 후, 클라이언트 ID 와 평문 시크릿 값을 애플리케이션의 `.env` 파일에 추가하세요.
 
 ```ini
 PASSPORT_PERSONAL_ACCESS_CLIENT_ID="client-id-value"
@@ -1089,7 +1089,7 @@ PASSPORT_PERSONAL_ACCESS_CLIENT_SECRET="unhashed-client-secret-value"
 ### Managing Personal Access Tokens
 
 <!-- Once you have created a personal access client, you may issue tokens for a given user using the `createToken` method on the `App\Models\User` model instance. The `createToken` method accepts the name of the token as its first argument and an optional array of [scopes](#token-scopes) as its second argument: -->
-개인 액세스 클라이언트가 준비되면, `App\Models\User` 모델 인스턴스의 `createToken` 메서드를 사용해 해당 사용자용 토큰을 발급할 수 있습니다. `createToken` 메서드는 첫 번째 인수로 토큰의 이름, 두 번째(선택) 인수로 [scopes](#token-scopes) 배열을 받습니다.
+개인 액세스 클라이언트를 생성한 후에는 `App\Models\User` 모델 인스턴스의 `createToken` 메서드를 사용해 지정한 사용자에 대한 토큰을 발급할 수 있습니다. `createToken` 메서드는 첫 번째 인수로 토큰 이름을 받고, 두 번째 인수로 선택 사항인 [scopes](#token-scopes) 배열을 받습니다.
 
 ```
 use App\Models\User;
@@ -1108,17 +1108,17 @@ $token = $user->createToken('My Token', ['place-orders'])->accessToken;
 #### JSON API
 
 <!-- Passport also includes a JSON API for managing personal access tokens. You may pair this with your own frontend to offer your users a dashboard for managing personal access tokens. Below, we'll review all of the API endpoints for managing personal access tokens. For convenience, we'll use [Axios](https://github.com/mzabriskie/axios) to demonstrate making HTTP requests to the endpoints. -->
-Passport는 개인 액세스 토큰 관리를 위한 JSON API도 제공합니다. 이를 프론트엔드에 연동하면, 사용자가 대시보드에서 직접 토큰을 발급하고 관리할 수 있습니다. 아래에서는 개인 액세스 토큰 관리를 위한 모든 API 엔드포인트를 살펴봅니다. 예시에서는 HTTP 요청을 위해 [Axios](https://github.com/mzabriskie/axios)를 사용합니다.
+Passport는 개인 액세스 토큰 관리를 위한 JSON API도 내장하고 있습니다. 프론트엔드와 연동하여 사용자에게 토큰 대시보드를 직접 제공할 수 있습니다. 아래에서 개인 액세스 토큰을 관리하는 모든 API 엔드포인트를 살펴보겠습니다. 예제에서는 HTTP 요청에 [Axios](https://github.com/mzabriskie/axios)를 사용합니다.
 
 <!-- The JSON API is guarded by the `web` and `auth` middleware; therefore, it may only be called from your own application. It is not able to be called from an external source. -->
-이 JSON API는 `web`과 `auth` 미들웨어로 보호되어 있으므로, 반드시 자체 애플리케이션에서만 호출 가능하며 외부에서는 접근할 수 없습니다.
+이 JSON API는 `web` 및 `auth` 미들웨어로 보호되므로, 반드시 자체 애플리케이션 내부에서만 호출할 수 있습니다. 외부에서는 호출할 수 없습니다.
 
 <a name="get-oauthscopes"></a>
 <!-- #### `GET /oauth/scopes` -->
 #### `GET /oauth/scopes`
 
 <!-- This route returns all of the [scopes](#token-scopes) defined for your application. You may use this route to list the scopes a user may assign to a personal access token: -->
-이 라우트는 애플리케이션에 정의된 모든 [scopes](#token-scopes)를 반환합니다. 사용자가 개인 액세스 토큰을 생성할 때 할당 가능한 스코프 목록을 표시하는 데 사용할 수 있습니다.
+이 라우트는 애플리케이션에 정의된 모든 [scopes](#token-scopes)를 반환합니다. 사용자가 개인 액세스 토큰에 할당할 수 있는 스코프를 보여주고자 할 때 활용할 수 있습니다.
 
 ```js
 axios.get('/oauth/scopes')
@@ -1132,7 +1132,7 @@ axios.get('/oauth/scopes')
 #### `GET /oauth/personal-access-tokens`
 
 <!-- This route returns all of the personal access tokens that the authenticated user has created. This is primarily useful for listing all of the user's tokens so that they may edit or revoke them: -->
-현재 인증된 사용자가 생성한 모든 개인 액세스 토큰을 반환합니다. 이 API는 사용자가 자신이 발급한 토큰을 목록화하고 편집하거나 폐기할 수 있도록 할 때 유용합니다.
+이 라우트는 인증된 사용자가 생성한 모든 개인 액세스 토큰을 반환합니다. 사용자의 토큰 목록을 보여주고, 편집하거나 폐기하도록 할 때 유용합니다.
 
 ```js
 axios.get('/oauth/personal-access-tokens')
@@ -1168,7 +1168,7 @@ axios.post('/oauth/personal-access-tokens', data)
 #### `DELETE /oauth/personal-access-tokens/{token-id}`
 
 <!-- This route may be used to revoke personal access tokens: -->
-이 라우트는 개인 액세스 토큰을 폐기하는 데 사용할 수 있습니다.
+이 라우트는 개인 액세스 토큰을 폐기(revoke)할 때 사용할 수 있습니다.
 
 ```js
 axios.delete('/oauth/personal-access-tokens/' + tokenId);
@@ -1183,7 +1183,7 @@ axios.delete('/oauth/personal-access-tokens/' + tokenId);
 ### Via Middleware
 
 <!-- Passport includes an [authentication guard](/docs/9.x/authentication#adding-custom-guards) that will validate access tokens on incoming requests. Once you have configured the `api` guard to use the `passport` driver, you only need to specify the `auth:api` middleware on any routes that should require a valid access token: -->
-Passport에는 들어오는 요청의 엑세스 토큰을 검증하는 [authentication guard](/docs/9.x/authentication#adding-custom-guards)가 포함되어 있습니다. `api` 가드를 `passport` 드라이버로 설정한 후, 엑세스 토큰이 필요한 라우트에는 `auth:api` 미들웨어만 지정하면 됩니다.
+Passport에는 들어오는 요청의 액세스 토큰을 검증하는 [authentication guard](/docs/9.x/authentication#adding-custom-guards)가 포함되어 있습니다. `api` guard가 `passport` 드라이버를 사용하도록 설정한 후에는, 유효한 액세스 토큰이 필요한 모든 라우트에 `auth:api` Middleware만 지정하면 됩니다.
 
 ```
 Route::get('/user', function () {
@@ -1199,7 +1199,7 @@ Route::get('/user', function () {
 #### Multiple Authentication Guards
 
 <!-- If your application authenticates different types of users that perhaps use entirely different Eloquent models, you will likely need to define a guard configuration for each user provider type in your application. This allows you to protect requests intended for specific user providers. For example, given the following guard configuration the `config/auth.php` configuration file: -->
-애플리케이션에서 서로 완전히 다른 Eloquent 모델을 사용하는 여러 유형의 사용자를 인증하고자 한다면, 각 사용자 프로바이더 타입별로 가드 구성을 정의해야 할 수 있습니다. 이를 통해 특정 사용자 프로바이더를 대상으로 요청을 보호할 수 있습니다. 예를 들어, 아래와 같이 `config/auth.php`에서 가드를 구성할 수 있습니다.
+애플리케이션에서 서로 완전히 다른 Eloquent 모델을 사용할 수 있는 여러 유형의 사용자를 인증한다면, 각 사용자 프로바이더 타입마다 guard 설정을 정의해야 할 가능성이 큽니다. 이렇게 하면 특정 사용자 프로바이더를 대상으로 하는 요청을 보호할 수 있습니다. 예를 들어 `config/auth.php` 설정 파일에 다음과 같은 guard 설정이 있다고 가정해 보겠습니다.
 
 ```
 'api' => [
@@ -1230,7 +1230,7 @@ Route::get('/customer', function () {
 ### Passing The Access Token
 
 <!-- When calling routes that are protected by Passport, your application's API consumers should specify their access token as a `Bearer` token in the `Authorization` header of their request. For example, when using the Guzzle HTTP library: -->
-Passport로 보호된 라우트를 호출할 때, API 클라이언트는 요청 헤더 중 `Authorization`에 `Bearer` 토큰으로 엑세스 토큰을 지정해야 합니다. 예를 들어, Guzzle HTTP 라이브러리를 사용할 때는 다음과 같이 요청할 수 있습니다.
+Passport로 보호된 라우트 호출 시, API 소비자(클라이언트)는 `Authorization` 헤더에 `Bearer` 토큰 형태로 자신의 액세스 토큰을 지정해야 합니다. 예를 들어, Guzzle HTTP 라이브러리 사용 예시는 다음과 같습니다.
 
 ```
 use Illuminate\Support\Facades\Http;
@@ -1248,14 +1248,14 @@ return $response->json();
 ## Token Scopes
 
 <!-- Scopes allow your API clients to request a specific set of permissions when requesting authorization to access an account. For example, if you are building an e-commerce application, not all API consumers will need the ability to place orders. Instead, you may allow the consumers to only request authorization to access order shipment statuses. In other words, scopes allow your application's users to limit the actions a third-party application can perform on their behalf. -->
-스코프는 API 클라이언트가 계정 접근 권한을 요청할 때, 필요한 권한(permit)의 범위를 지정할 수 있게 해줍니다. 예를 들어, 이커머스 애플리케이션에서는 모든 API 소비자에게 주문 권한이 반드시 필요하지 않을 수 있습니다. 대신 API 소비자가 주문의 배송 상태에 접근할 권한만 요청하도록 허용할 수 있습니다. 즉, 스코프를 통해 외부 애플리케이션이 사용자 대신 수행할 수 있는 작업을 제한할 수 있습니다.
+스코프를 사용하면 API 클라이언트가 계정에 접근할 권한을 요청할 때 특정 권한 집합만 요청할 수 있습니다. 예를 들어 이커머스 애플리케이션을 만들고 있다면 모든 API 소비자에게 주문 생성 권한이 필요하지는 않습니다. 대신 소비자가 주문 배송 상태에 접근할 권한만 요청하도록 허용할 수 있습니다. 다시 말해, 스코프는 사용자를 대신해 서드 파티 애플리케이션이 수행할 수 있는 작업을 애플리케이션 사용자가 제한할 수 있게 해 줍니다.
 
 <a name="defining-scopes"></a>
 <!-- ### Defining Scopes -->
 ### Defining Scopes
 
 <!-- You may define your API's scopes using the `Passport::tokensCan` method in the `boot` method of your application's `App\Providers\AuthServiceProvider` class. The `tokensCan` method accepts an array of scope names and scope descriptions. The scope description may be anything you wish and will be displayed to users on the authorization approval screen: -->
-애플리케이션의 `App\Providers\AuthServiceProvider` 클래스에 있는 `boot` 메서드 내부에서 `Passport::tokensCan` 메서드를 사용해 API의 스코프를 정의할 수 있습니다. `tokensCan` 메서드는 스코프 이름과 스코프 설명이 포함된 배열을 받습니다. 설명은 원하는 어떤 텍스트도 쓸 수 있으며, 인가 승인 화면에서 최종 사용자에게 보여집니다.
+API의 스코프는 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 `Passport::tokensCan` 메서드를 사용해 정의할 수 있습니다. `tokensCan` 메서드에는 스코프 이름과 설명(사용자에게 표시될 내용)을 배열로 지정합니다. 스코프 설명은 원하는 내용으로 작성할 수 있으며, 인가 승인 화면에 표시됩니다.
 
 ```
 /**
@@ -1279,7 +1279,7 @@ public function boot()
 ### Default Scope
 
 <!-- If a client does not request any specific scopes, you may configure your Passport server to attach default scope(s) to the token using the `setDefaultScope` method. Typically, you should call this method from the `boot` method of your application's `App\Providers\AuthServiceProvider` class: -->
-클라이언트가 별도의 스코프를 요청하지 않은 경우, Passport 서버에서 기본적으로 토큰에 지정할 스코프를 `setDefaultScope` 메서드로 설정할 수 있습니다. 일반적으로 이 메서드는 애플리케이션의 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 호출합니다.
+클라이언트에서 특정 스코프를 요청하지 않은 경우, Passport 서버가 토큰에 기본 스코프를 부여하도록 `setDefaultScope` 메서드로 설정할 수 있습니다. 보통 이 메서드는 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드에서 호출합니다.
 
 ```
 use Laravel\Passport\Passport;
@@ -1308,7 +1308,7 @@ Passport::setDefaultScope([
 #### When Requesting Authorization Codes
 
 <!-- When requesting an access token using the authorization code grant, consumers should specify their desired scopes as the `scope` query string parameter. The `scope` parameter should be a space-delimited list of scopes: -->
-Authorization code grant 방식을 사용하여 액세스 토큰을 요청할 때, API 클라이언트는 원하는 스코프(scope)를 `scope` 쿼리 스트링 파라미터로 지정해야 합니다. `scope` 파라미터 값은 스코프 이름을 공백으로 구분하여 나열합니다.
+authorization code grant를 사용하여 access token을 요청할 때, 소비자는 원하는 scope를 `scope` query string parameter로 지정해야 합니다. `scope` parameter는 공백으로 구분된 scope 목록이어야 합니다.
 
 ```
 Route::get('/redirect', function () {
@@ -1328,7 +1328,7 @@ Route::get('/redirect', function () {
 #### When Issuing Personal Access Tokens
 
 <!-- If you are issuing personal access tokens using the `App\Models\User` model's `createToken` method, you may pass the array of desired scopes as the second argument to the method: -->
-`App\Models\User` 모델의 `createToken` 메서드를 사용하여 personal access token을 발급할 때, 두 번째 인수로 원하는 스코프의 배열을 전달할 수 있습니다.
+`App\Models\User` 모델의 `createToken` 메서드를 사용해 개인 액세스 토큰을 발급하는 경우, 원하는 스코프 배열을 메서드의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $token = $user->createToken('My Token', ['place-orders'])->accessToken;
@@ -1339,7 +1339,7 @@ $token = $user->createToken('My Token', ['place-orders'])->accessToken;
 ### Checking Scopes
 
 <!-- Passport includes two middleware that may be used to verify that an incoming request is authenticated with a token that has been granted a given scope. To get started, add the following middleware to the `$routeMiddleware` property of your `app/Http/Kernel.php` file: -->
-Passport에는 요청에 사용된 토큰이 주어진 스코프를 가지고 있는지 검사할 수 있는 두 가지 미들웨어가 포함되어 있습니다. 먼저, `app/Http/Kernel.php` 파일의 `$routeMiddleware` 속성에 다음 미들웨어를 추가해 주십시오.
+Passport에는 들어오는 요청이 특정 스코프가 부여된 토큰으로 인증되었는지 확인할 수 있는 두 가지 미들웨어가 있습니다. 먼저, 아래 미들웨어들을 `app/Http/Kernel.php` 파일의 `$routeMiddleware` 속성에 추가하세요:
 
 ```
 'scopes' => \Laravel\Passport\Http\Middleware\CheckScopes::class,
@@ -1364,7 +1364,7 @@ Route::get('/orders', function () {
 #### Check For Any Scopes
 
 <!-- The `scope` middleware may be assigned to a route to verify that the incoming request's access token has *at least one* of the listed scopes: -->
-`scope` 미들웨어를 라우트에 할당하면, 액세스 토큰이 나열된 스코프 중 *하나 이상*을 가지고 있는지 확인할 수 있습니다.
+`scope` 미들웨어를 라우트에 지정하면, 들어오는 요청의 액세스 토큰이 나열된 스코프 중 *하나 이상*을 가지고 있는지 확인할 수 있습니다.
 
 ```
 Route::get('/orders', function () {
@@ -1394,7 +1394,7 @@ Route::get('/orders', function (Request $request) {
 #### Additional Scope Methods
 
 <!-- The `scopeIds` method will return an array of all defined IDs / names: -->
-`scopeIds` 메서드는 정의된 모든 스코프의 ID/이름 배열을 반환합니다.
+`scopeIds` 메서드는 정의된 모든 ID / 이름의 배열을 반환합니다.
 
 ```
 use Laravel\Passport\Passport;
@@ -1410,7 +1410,7 @@ Passport::scopes();
 ```
 
 <!-- The `scopesFor` method will return an array of `Laravel\Passport\Scope` instances matching the given IDs / names: -->
-`scopesFor` 메서드는 지정한 ID/이름에 해당하는 `Laravel\Passport\Scope` 인스턴스 배열을 반환합니다.
+`scopesFor` 메서드는 주어진 ID / 이름과 일치하는 `Laravel\Passport\Scope` 인스턴스 배열을 반환합니다.
 
 ```
 Passport::scopesFor(['place-orders', 'check-status']);
@@ -1428,10 +1428,10 @@ Passport::hasScope('place-orders');
 ## Consuming Your API With JavaScript
 
 <!-- When building an API, it can be extremely useful to be able to consume your own API from your JavaScript application. This approach to API development allows your own application to consume the same API that you are sharing with the world. The same API may be consumed by your web application, mobile applications, third-party applications, and any SDKs that you may publish on various package managers. -->
-API를 개발할 때, 자바스크립트 애플리케이션에서 직접 자신의 API를 소비할 수 있다면 매우 편리합니다. 이 방식의 API 개발은, 여러분의 웹 애플리케이션, 모바일 앱, 서드파티 앱, 각종 패키지 매니저에 공개한 SDK 등 모두가 동일한 API를 활용할 수 있게 해줍니다.
+API를 개발할 때, JavaScript 애플리케이션에서 직접 자신이 만든 API를 호출할 수 있으면 매우 유용합니다. 이 방법은 내 애플리케이션이 외부에 공개하는 API를 그대로 내부에서도 사용할 수 있도록 해줍니다. 동일한 API를 웹 애플리케이션, 모바일 애플리케이션, 서드파티 애플리케이션, 그리고 패키지 매니저에 배포하는 각종 SDK 등에서 모두 사용할 수 있습니다.
 
 <!-- Typically, if you want to consume your API from your JavaScript application, you would need to manually send an access token to the application and pass it with each request to your application. However, Passport includes a middleware that can handle this for you. All you need to do is add the `CreateFreshApiToken` middleware to your `web` middleware group in your `app/Http/Kernel.php` file: -->
-일반적으로 자바스크립트 애플리케이션에서 API를 사용하려면 액세스 토큰을 수동으로 전달하고, 매 요청마다 토큰을 포함시켜야 합니다. 하지만 Passport에서는 이러한 과정을 대신 처리해 주는 미들웨어를 제공합니다. `app/Http/Kernel.php` 파일의 `web` 미들웨어 그룹에 `CreateFreshApiToken` 미들웨어를 추가해 주세요.
+일반적으로 JavaScript 애플리케이션에서 자신의 API를 호출할 때에는 직접 액세스 토큰을 전달하고, 이 토큰을 모든 요청마다 포함해야 합니다. 하지만 Passport는 이를 자동으로 처리할 수 있는 미들웨어를 제공합니다. 즉, `app/Http/Kernel.php` 파일의 `web` 미들웨어 그룹에 `CreateFreshApiToken` 미들웨어를 추가하면 됩니다.
 
 ```
 'web' => [
@@ -1444,7 +1444,7 @@ API를 개발할 때, 자바스크립트 애플리케이션에서 직접 자신�
 > 반드시 `CreateFreshApiToken` 미들웨어를 미들웨어 스택의 마지막에 위치시켜야 합니다.
 
 <!-- This middleware will attach a `laravel_token` cookie to your outgoing responses. This cookie contains an encrypted JWT that Passport will use to authenticate API requests from your JavaScript application. The JWT has a lifetime equal to your `session.lifetime` configuration value. Now, since the browser will automatically send the cookie with all subsequent requests, you may make requests to your application's API without explicitly passing an access token: -->
-이 미들웨어는 응답에 `laravel_token`이라는 쿠키를 자동으로 추가합니다. 이 쿠키에는 암호화된 JWT가 포함되어 있으며, Passport가 자바스크립트 애플리케이션의 API 요청을 인증하는 데 사용합니다. 이 JWT의 수명은 `session.lifetime` 설정 값과 동일합니다. 이제 브라우저가 자동으로 쿠키를 모든 API 요청에 포함시키므로, 더 이상 액세스 토큰을 명시적으로 전달하지 않고도 자유롭게 API를 사용할 수 있습니다.
+이 미들웨어는 응답에 `laravel_token` 쿠키를 추가합니다. 이 쿠키는 Passport가 JavaScript 애플리케이션으로부터 들어오는 API 요청을 인증할 때 사용하는 암호화된 JWT를 담고 있습니다. 이 JWT의 유효기간은 `session.lifetime` 설정값과 동일하게 적용됩니다. 이제 브라우저가 모든 후속 요청에 쿠키를 자동으로 보내므로, 여러분은 액세스 토큰을 직접 전달하지 않고도 API 요청을 보낼 수 있습니다:
 
 ```
 axios.get('/api/user')
@@ -1479,7 +1479,7 @@ public function boot()
 #### CSRF Protection
 
 <!-- When using this method of authentication, you will need to ensure a valid CSRF token header is included in your requests. The default Laravel JavaScript scaffolding includes an Axios instance, which will automatically use the encrypted `XSRF-TOKEN` cookie value to send an `X-XSRF-TOKEN` header on same-origin requests. -->
-이 인증 방식을 사용할 경우, 요청마다 유효한 CSRF 토큰 헤더가 반드시 포함되어야 합니다. Laravel의 기본 자바스크립트 스캐폴딩에는 Axios 인스턴스가 포함되어 있는데, 이 인스턴스는 암호화된 `XSRF-TOKEN` 쿠키 값을 이용해 동일 출처 요청에 자동으로 `X-XSRF-TOKEN` 헤더를 전송합니다.
+이 인증 방식을 이용할 때는, 요청에 유효한 CSRF 토큰 헤더가 반드시 포함되어야 합니다. 기본 Laravel JavaScript 스캐폴딩은 Axios 인스턴스를 포함하며, 이 인스턴스는 암호화된 `XSRF-TOKEN` 쿠키 값을 자동으로 읽어 동일 출처 요청의 `X-XSRF-TOKEN` 헤더로 전송합니다.
 
 > [!NOTE]
 > 만약 `X-XSRF-TOKEN` 대신 `X-CSRF-TOKEN` 헤더를 보내고자 한다면, 반드시 `csrf_token()`이 반환하는 암호화되지 않은 토큰을 사용해야 합니다.
@@ -1513,7 +1513,7 @@ protected $listen = [
 ## Testing
 
 <!-- Passport's `actingAs` method may be used to specify the currently authenticated user as well as its scopes. The first argument given to the `actingAs` method is the user instance and the second is an array of scopes that should be granted to the user's token: -->
-Passport의 `actingAs` 메서드는 현재 인증된 사용자와 해당 사용자의 토큰에 부여할 스코프를 지정할 수 있습니다. `actingAs` 메서드의 첫 번째 인수는 사용자 인스턴스이고, 두 번째 인수는 토큰에 부여할 스코프 배열입니다.
+Passport의 `actingAs` 메서드는 현재 인증된 사용자와 해당 스코프를 지정하는 데 사용할 수 있습니다. `actingAs` 메서드에 전달하는 첫 번째 인수는 사용자 인스턴스이고, 두 번째 인수는 사용자의 토큰에 부여할 스코프 배열입니다.
 
 ```
 use App\Models\User;

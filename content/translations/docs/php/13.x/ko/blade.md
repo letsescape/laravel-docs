@@ -236,7 +236,7 @@ Laravel 애플리케이션 스켈레톤의 최신 버전에는 `Js` 파사드가
 ## Blade Directives
 
 <!-- In addition to template inheritance and displaying data, Blade also provides convenient shortcuts for common PHP control structures, such as conditional statements and loops. These shortcuts provide a very clean, terse way of working with PHP control structures while also remaining familiar to their PHP counterparts. -->
-템플릿 상속 및 데이터 표시 외에도 Blade는 조건문 및 루프와 같은 일반적인 PHP 제어 구조에 대한 편리한 바로 가기를 제공합니다. 이러한 단축키는 PHP 제어 구조에 대한 친숙함을 유지하면서 PHP 제어 구조로 작업하는 매우 깔끔하고 간결한 방법을 제공합니다.
+템플릿 상속 및 데이터 표시 외에도 Blade는 조건문과 반복문 등 일반적인 PHP 제어 구조를 위한 편리한 단축 구문을 제공합니다. 이러한 단축 구문을 사용하면 익숙한 PHP 문법을 유지하면서 제어 구조를 깔끔하고 간결하게 작성할 수 있습니다.
 
 <a name="if-statements"></a>
 <!-- ### If Statements -->
@@ -990,7 +990,7 @@ App\View\Components\Card\Body
 ```
 
 <!-- Since the root `Card` component is nested within a `Card` directory, you might expect that you would need to render the component via `<x-card.card>`. However, when a component's file name matches the name of the component's directory, Laravel automatically assumes that component is the "root" component and allows you to render the component without repeating the directory name: -->
-루트 `Card` 컴포넌트가 `Card` 디렉터리 내에 중첩되어 있으므로 `<x-card.card>`를 통해 컴포넌트를 렌더링해야 한다고 생각할 수 있습니다. 그러나 컴포넌트의 파일 이름이 컴포넌트의 디렉터리 이름과 일치하는 경우 Laravel는 자동으로 컴포넌트가 "루트" 컴포넌트라고 가정하고 디렉터리 이름을 반복하지 않고 컴포넌트를 렌더링할 수 있도록 합니다.
+루트 `Card` 컴포넌트가 `Card` 디렉터리 내에 중첩되어 있으므로 `<x-card.card>`를 통해 컴포넌트를 렌더링해야 한다고 생각할 수 있습니다. 그러나 컴포넌트의 파일 이름이 컴포넌트의 디렉터리 이름과 일치하는 경우 Laravel은 자동으로 컴포넌트가 "루트" 컴포넌트라고 가정하고 디렉터리 이름을 반복하지 않고 컴포넌트를 렌더링할 수 있도록 합니다.
 
 ```blade
 <x-card>
@@ -1338,7 +1338,7 @@ class Alert extends Component
 ```
 
 <!-- If you would like to check if an attribute is present on the component, you may use the `has` method. This method accepts the attribute name as its only argument and returns a boolean indicating whether or not the attribute is present: -->
-컴포넌트에 속성이 있는지 확인하려면 `has` 방법을 사용할 수 있습니다. 이 메소드는 속성 이름을 유일한 인수로 받아들이고 속성이 존재하는지 여부를 나타내는 부울 값을 반환합니다.
+컴포넌트에 특정 속성이 존재하는지 확인하려면 `has` 메서드를 쓸 수 있습니다. 속성명을 유일한 인수로 주면, 해당 속성의 존재 여부를 불린값으로 반환합니다.
 
 ```blade
 @if ($attributes->has('class'))
@@ -1430,7 +1430,7 @@ class Alert extends Component
 ```
 
 <!-- Sometimes a component may need to render multiple different slots in different locations within the component. Let's modify our alert component to allow for the injection of a "title" slot: -->
-때로는 컴포넌트가 컴포넌트 내 서로 다른 위치에 여러 개의 서로 다른 슬롯을 렌더링해야 할 수도 있습니다. "제목" 슬롯 삽입을 허용하도록 경고 컴포넌트를 수정해 보겠습니다.
+때로는 컴포넌트가 컴포넌트 내 서로 다른 위치에 여러 개의 서로 다른 슬롯을 렌더링해야 할 수도 있습니다. "title" 슬롯 삽입을 허용하도록 경고 컴포넌트를 수정해 보겠습니다.
 
 ```blade
 <!-- /resources/views/components/alert.blade.php -->
@@ -1639,7 +1639,7 @@ public function render(): Closure
 자체 애플리케이션용 컴포넌트를 작성하면 `app/View/Components` 디렉터리와 `resources/views/components` 디렉터리에서 컴포넌트를 자동으로 찾습니다.
 
 <!-- However, if you are building a package that utilizes Blade components or placing components in non-conventional directories, you will need to manually register your component class and its HTML tag alias so that Laravel knows where to find the component. You should typically register your components in the `boot` method of your package's service provider: -->
-그러나 Blade 컴포넌트를 활용하는 패키지를 구축하거나 기본 규칙을 따르지 않는 디렉터리에 컴포넌트를 배치하는 경우 Laravel가 컴포넌트를 찾을 수 있는 위치를 알 수 있도록 컴포넌트 클래스와 해당 HTML 태그 별칭을 수동으로 등록해야 합니다. 일반적으로 패키지 서비스 프로바이더의 `boot` 메서드에 컴포넌트를 등록해야 합니다.
+그러나 Blade 컴포넌트를 활용하는 패키지를 구축하거나 기본 규칙을 따르지 않는 디렉터리에 컴포넌트를 배치하는 경우 Laravel이 컴포넌트를 찾을 수 있는 위치를 알 수 있도록 컴포넌트 클래스와 해당 HTML 태그 별칭을 수동으로 등록해야 합니다. 일반적으로 패키지 서비스 프로바이더의 `boot` 메서드에 컴포넌트를 등록해야 합니다.
 
 ```php
 use Illuminate\Support\Facades\Blade;
@@ -1695,7 +1695,7 @@ Blade는 컴포넌트 이름을 파스칼 표기법으로 변환해 이 컴포�
 ## Anonymous Components
 
 <!-- Similar to inline components, anonymous components provide a mechanism for managing a component via a single file. However, anonymous components utilize a single view file and have no associated class. To define an anonymous component, you only need to place a Blade template within your `resources/views/components` directory. For example, assuming you have defined a component at `resources/views/components/alert.blade.php`, you may simply render it like so: -->
-인라인 컴포넌트와 유사하게 익명 컴포넌트는 단일 파일을 통해 컴포넌트를 관리하는 메커니즘을 제공합니다. 그러나 익명 컴포넌트는 단일 뷰 파일을 활용하며 연결된 클래스가 없습니다. 익명 컴포넌트를 정의하려면 `resources/views/components` 디렉터리 내에 Blade 템플릿을 배치하기만 하면 됩니다. 예를 들어, `resources/views/components/alert.blade.php`에 컴포넌트를 정의했다고 가정하면 다음과 같이 간단하게 렌더링할 수 있습니다.
+인라인 컴포넌트와 마찬가지로, 익명 컴포넌트는 하나의 파일만으로 컴포넌트를 관리할 수 있는 방법을 제공합니다. 하지만 익명 컴포넌트는 하나의 뷰 파일만 사용하고 별도의 클래스가 필요하지 않습니다. 익명 컴포넌트는 `resources/views/components` 디렉터리에 Blade 템플릿을 두기만 하면 됩니다. 예를 들어, `resources/views/components/alert.blade.php`에 컴포넌트를 정의하면, 다음과 같이 렌더링할 수 있습니다.
 
 ```blade
 <x-alert/>
@@ -1975,7 +1975,7 @@ Route::get('/tasks', function () {
 ```
 
 <!-- As you can see, this file contains typical HTML mark-up. However, take note of the `@section` and `@yield` directives. The `@section` directive, as the name implies, defines a section of content, while the `@yield` directive is used to display the contents of a given section. -->
-보시다시피 이 파일에는 일반적인 HTML 마크업이 포함되어 있습니다. 그러나 `@section` 및 `@yield` 지시어에 유의하세요. `@section` 지시문은 이름에서 알 수 있듯이 콘텐츠 섹션을 정의하는 반면 `@yield` 지시문은 지정된 섹션의 콘텐츠를 표시하는 데 사용됩니다.
+이 파일에는 일반적인 HTML 마크업이 포함되어 있습니다. 여기서 `@section`과 `@yield` 디렉티브의 쓰임을 눈여겨 보아야 합니다. `@section`은 하나의 콘텐츠 영역을 정의하며, `@yield`는 해당 영역의 내용을 표시하는 역할을 합니다.
 
 <!-- Now that we have defined a layout for our application, let's define a child page that inherits the layout. -->
 이제 애플리케이션의 레이아웃을 정의했으므로 레이아웃을 상속하는 하위 페이지를 정의해 보겠습니다.
@@ -2200,7 +2200,7 @@ return Blade::render('Hello, {{ $name }}', ['name' => 'Julian Bashir']);
 ```
 
 <!-- Laravel renders inline Blade templates by writing them to the `storage/framework/views` directory. If you would like Laravel to remove these temporary files after rendering the Blade template, you may provide the `deleteCachedView` argument to the method: -->
-Laravel는 인라인 Blade 템플릿을 `storage/framework/views` 디렉터리에 작성하여 렌더링합니다. Blade 템플릿을 렌더링한 후 Laravel가 이러한 임시 파일을 제거하도록 하려면 메서드에 `deleteCachedView` 인수를 제공할 수 있습니다.
+Laravel은 인라인 Blade 템플릿을 `storage/framework/views` 디렉터리에 작성하여 렌더링합니다. Blade 템플릿을 렌더링한 후 Laravel이 이러한 임시 파일을 제거하도록 하려면 메서드에 `deleteCachedView` 인수를 제공할 수 있습니다.
 
 ```php
 return Blade::render(

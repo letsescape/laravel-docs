@@ -584,7 +584,7 @@ $concatenated->all();
 #### `contains()`
 
 <!-- The `contains` method determines whether the collection contains a given item. You may pass a closure to the `contains` method to determine if an element exists in the collection matching a given truth test: -->
-`contains` 메서드는 컬렉션에 특정 항목이 포함되어 있는지 여부를 확인합니다. 주어진 진실 테스트와 일치하는 요소가 컬렉션에 존재하는지 확인하기 위해 `contains` 메서드에 클로저를 전달할 수 있습니다.
+`contains` 메서드는 컬렉션에 주어진 아이템이 포함되어 있는지 확인합니다. `contains` 메서드에 클로저를 전달하여, 특정 조건을 만족하는 요소가 컬렉션에 존재하는지를 판별할 수도 있습니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5]);
@@ -861,7 +861,7 @@ $diff->all();
 #### `doesntContain()`
 
 <!-- The `doesntContain` method determines whether the collection does not contain a given item. You may pass a closure to the `doesntContain` method to determine if an element does not exist in the collection matching a given truth test: -->
-`doesntContain` 메서드는 컬렉션에 지정된 항목이 포함되어 있지 않은지 여부를 확인합니다. 주어진 진실 테스트와 일치하는 요소가 컬렉션에 존재하지 않는지 확인하기 위해 `doesntContain` 메서드에 클로저를 전달할 수 있습니다.
+`doesntContain` 메서드는 컬렉션에 지정한 항목이 포함되어 있지 않은지를 확인합니다. `doesntContain` 메서드에 클로저를 전달하여, 특정 조건을 만족하는 요소가 컬렉션에 없는지 확인할 수 있습니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5]);
@@ -1067,7 +1067,7 @@ return $collection->ensure('int');
 #### `every()`
 
 <!-- The `every` method may be used to verify that all elements of a collection pass a given truth test: -->
-`every` 메서드는 컬렉션의 모든 요소가 주어진 진실 테스트를 통과하는지 확인하는 데 사용할 수 있습니다.
+`every` 메서드는 컬렉션의 모든 요소가 주어진 조건을 만족하는지 검사할 때 사용합니다.
 
 ```php
 collect([1, 2, 3, 4])->every(function (int $value, int $key) {
@@ -1118,7 +1118,7 @@ $filtered->all();
 #### `filter()`
 
 <!-- The `filter` method filters the collection using the given callback, keeping only those items that pass a given truth test: -->
-`filter` 메서드는 주어진 콜백을 사용하여 컬렉션을 필터링하여 주어진 진실성 테스트를 통과한 항목만 유지합니다.
+`filter` 메서드는 주어진 콜백을 사용해 해당 조건을 만족하는 항목만 남기고 컬렉션을 필터링합니다.
 
 ```php
 $collection = collect([1, 2, 3, 4]);
@@ -1151,7 +1151,7 @@ $collection->filter()->all();
 #### `first()`
 
 <!-- The `first` method returns the first element in the collection that passes a given truth test: -->
-`first` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 첫 번째 요소를 반환합니다.
+`first` 메서드는 주어진 조건을 만족하는 컬렉션의 첫 번째 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->first(function (int $value, int $key) {
@@ -1870,7 +1870,7 @@ $keys->all();
 #### `last()`
 
 <!-- The `last` method returns the last element in the collection that passes a given truth test: -->
-`last` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 마지막 요소를 반환합니다.
+`last` 메서드는 지정한 조건을 만족하는 컬렉션의 마지막 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->last(function (int $value, int $key) {
@@ -2281,7 +2281,7 @@ $collection->nth(4, 1);
 #### `only()`
 
 <!-- The `only` method returns the items in the collection with the specified keys: -->
-`only` 메서드는 지정된 키를 사용하여 컬렉션의 항목을 반환합니다.
+`only` 메서드는 컬렉션에서 지정된 키를 가진 항목들만 반환합니다.
 
 ```php
 $collection = collect([
@@ -2335,7 +2335,7 @@ $filtered->all();
 #### `partition()`
 
 <!-- The `partition` method may be combined with PHP array destructuring to separate elements that pass a given truth test from those that do not: -->
-`partition` 메서드는 PHP 배열 구조 분해와 결합되어 주어진 진실 테스트를 통과하는 요소를 그렇지 않은 요소와 분리할 수 있습니다.
+`partition` 메서드는 PHP 배열 구조 분해 할당과 결합하여, 특정 조건을 통과하는 요소와 통과하지 못하는 요소를 분리할 수 있습니다:
 
 ```php
 $collection = collect([1, 2, 3, 4, 5, 6]);
@@ -2361,7 +2361,7 @@ $equalOrAboveThree->all();
 #### `percentage()`
 
 <!-- The `percentage` method may be used to quickly determine the percentage of items in the collection that pass a given truth test: -->
-`percentage` 메서드를 사용하면 컬렉션에서 특정 진실성 테스트를 통과한 항목의 비율을 빠르게 확인할 수 있습니다.
+`percentage` 메서드는 컬렉션 내에서 주어진 조건을 통과하는 항목의 백분율을 간단히 구할 수 있도록 해줍니다.
 
 ```php
 $collection = collect([1, 1, 2, 2, 2, 3]);
@@ -2669,7 +2669,7 @@ $collection->random();
 ```
 
 <!-- You may pass an integer to `random` to specify how many items you would like to randomly retrieve. A collection of items is always returned when explicitly passing the number of items you wish to receive: -->
-`random`에 정수를 전달하여 무작위로 검색하려는 항목 수를 지정할 수 있습니다. 수신하려는 항목 수를 명시적으로 전달할 때 항목 컬렉션이 항상 반환됩니다.
+무작위로 여러 개의 항목을 가져오고 싶다면 `random`에 정수 값을 인수로 전달할 수 있습니다. 가져올 항목의 개수를 명시적으로 지정하면, 항상 컬렉션이 반환됩니다.
 
 ```php
 $random = $collection->random(3);
@@ -3178,7 +3178,7 @@ $chunks->toArray();
 #### `sole()`
 
 <!-- The `sole` method returns the first element in the collection that passes a given truth test, but only if the truth test matches exactly one element: -->
-`sole` 메서드는 주어진 진실성 테스트를 통과한 컬렉션의 첫 번째 요소를 반환합니다. 단, 진실성 테스트가 정확히 하나의 요소와 일치하는 경우에만 해당됩니다.
+`sole` 메서드는 주어진 조건을 만족하는 요소가 정확히 하나만 있을 때, 그 첫 번째 요소를 반환합니다.
 
 ```php
 collect([1, 2, 3, 4])->sole(function (int $value, int $key) {
@@ -3547,7 +3547,7 @@ $groups->all();
 #### `splitIn()`
 
 <!-- The `splitIn` method breaks a collection into the given number of groups, filling non-terminal groups completely before allocating the remainder to the final group: -->
-`splitIn` 메서드는 컬렉션을 지정된 수의 그룹으로 나누어 비종단 그룹을 완전히 채우고 나머지를 최종 그룹에 할당합니다.
+`splitIn` 메서드는 컬렉션을 지정한 개수의 그룹으로 나눕니다. 이때 마지막 그룹을 제외한 다른 그룹들은 가능한 한 완전히 채워진 후, 남은 항목들을 마지막 그룹에 할당합니다.
 
 ```php
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -4521,7 +4521,7 @@ $users->each->markAsVip();
 ```
 
 <!-- Likewise, we can use the `sum` higher order message to gather the total number of "votes" for a collection of users: -->
-마찬가지로 `sum` 고차 메시지를 사용하여 사용자 모음에 대한 총 "투표" 수를 수집할 수 있습니다.
+마찬가지로, 컬렉션에 속한 사용자들의 "votes" 총합을 구하려면 `sum` 고차 메시지를 사용할 수 있습니다.
 
 ```php
 $users = User::where('group', 'Development')->get();

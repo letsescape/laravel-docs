@@ -34,7 +34,7 @@
 ## Basic Routing
 
 <!-- The most basic Laravel routes accept a URI and a closure, providing a very simple and expressive method of defining routes and behavior without complicated routing configuration files: -->
-Laravel의 가장 기본적인 라우트는 URI와 클로저를 전달받아, 복잡한 라우팅 설정 파일 없이도 매우 간단하고 직관적으로 라우트와 동작을 정의할 수 있습니다.
+가장 기본적인 Laravel 라우트는 URI와 클로저를 받습니다. 이를 통해 복잡한 라우팅 설정 파일 없이도 라우트와 동작을 매우 간단하고 표현력 있게 정의할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Route;
@@ -52,7 +52,7 @@ Route::get('/greeting', function () {
 모든 Laravel 라우트는 `routes` 디렉터리에 위치한 라우트 파일에 정의합니다. 이 파일들은 애플리케이션의 `App\Providers\RouteServiceProvider`에 의해 자동으로 로드됩니다. `routes/web.php` 파일은 웹 인터페이스를 위한 라우트를 정의하며, 이 라우트들은 세션 상태 관리와 CSRF 보호와 같은 기능을 제공하는 `web` 미들웨어 그룹이 자동으로 적용됩니다. 반면 `routes/api.php`의 라우트들은 상태 비저장(stateless)이므로 `api` 미들웨어 그룹이 지정됩니다.
 
 <!-- For most applications, you will begin by defining routes in your `routes/web.php` file. The routes defined in `routes/web.php` may be accessed by entering the defined route's URL in your browser. For example, you may access the following route by navigating to `http://example.com/user` in your browser: -->
-일반적으로 대부분의 애플리케이션은 `routes/web.php` 파일에서 라우트 정의를 시작하게 됩니다. `routes/web.php`에 정의된 라우트는 해당 URL을 브라우저에 입력하여 접근할 수 있습니다. 예를 들어, 다음과 같이 라우트를 등록하면 브라우저에서 `http://example.com/user`로 접속할 수 있습니다.
+대부분의 애플리케이션에서는 `routes/web.php` 파일에 라우트를 정의하는 것부터 시작합니다. `routes/web.php`에 정의된 라우트는 브라우저에서 해당 URL을 입력해 접근할 수 있습니다. 예를 들어, 다음과 같은 라우트는 브라우저에서 `http://example.com/user`로 접속해 확인할 수 있습니다.
 
 ```
 use App\Http\Controllers\UserController;
@@ -61,14 +61,14 @@ Route::get('/user', [UserController::class, 'index']);
 ```
 
 <!-- Routes defined in the `routes/api.php` file are nested within a route group by the `RouteServiceProvider`. Within this group, the `/api` URI prefix is automatically applied so you do not need to manually apply it to every route in the file. You may modify the prefix and other route group options by modifying your `RouteServiceProvider` class. -->
-`routes/api.php` 파일에 정의된 라우트는 `RouteServiceProvider`에 의해 라우트 그룹 내에 중첩되어 적용됩니다. 이 그룹 내에서는 `/api` URI 프리픽스가 자동으로 붙으므로, 파일 내의 각 라우트에 일일이 프리픽스를 추가할 필요가 없습니다. 프리픽스나 기타 라우트 그룹 옵션은 `RouteServiceProvider` 클래스를 수정하여 변경할 수 있습니다.
+`routes/api.php` 파일에 정의된 라우트는 `RouteServiceProvider`에서 라우트 그룹으로 감싸져 `/api` URI 접두사가 자동으로 적용됩니다. 따라서 파일 내의 각 라우트마다 접두사를 수동으로 추가할 필요가 없습니다. 필요하다면 `RouteServiceProvider` 클래스를 수정해 접두사나 기타 그룹 옵션을 변경할 수 있습니다.
 
 <a name="available-router-methods"></a>
 <!-- #### Available Router Methods -->
 #### Available Router Methods
 
 <!-- The router allows you to register routes that respond to any HTTP verb: -->
-라우터는 다양한 HTTP 메서드(GET, POST 등)에 응답하는 라우트를 등록할 수 있도록 지원합니다.
+라우터는 모든 HTTP 메서드에 응답하는 라우트를 등록할 수 있도록 다양한 메서드를 제공합니다.
 
 ```
 Route::get($uri, $callback);
@@ -80,7 +80,7 @@ Route::options($uri, $callback);
 ```
 
 <!-- Sometimes you may need to register a route that responds to multiple HTTP verbs. You may do so using the `match` method. Or, you may even register a route that responds to all HTTP verbs using the `any` method: -->
-한 라우트가 여러 HTTP 메서드에 응답해야 할 때는 `match` 메서드를 사용할 수 있습니다. 또한, 모든 HTTP 메서드를 처리해야 한다면 `any` 메서드를 사용할 수도 있습니다.
+여러 HTTP 메서드에 동시에 대응하는 라우트가 필요한 경우 `match` 메서드를 사용할 수 있습니다. 또는, 모든 HTTP 메서드에 응답하는 라우트를 `any` 메서드로 등록할 수도 있습니다.
 
 ```
 Route::match(['get', 'post'], '/', function () {
@@ -100,7 +100,7 @@ Route::any('/', function () {
 #### Dependency Injection
 
 <!-- You may type-hint any dependencies required by your route in your route's callback signature. The declared dependencies will automatically be resolved and injected into the callback by the Laravel [service container](/docs/9.x/container). For example, you may type-hint the `Illuminate\Http\Request` class to have the current HTTP request automatically injected into your route callback: -->
-라우트의 콜백 시그니처에 필요한 의존성을 타입힌트로 명시할 수 있습니다. 선언한 의존성은 Laravel [service container](/docs/9.x/container)에 의해 자동으로 해결되어 콜백에 주입됩니다. 예를 들어, 현재 HTTP 요청 인스턴스를 자동으로 받아오려면 `Illuminate\Http\Request` 클래스를 타입힌트로 지정할 수 있습니다.
+라우트의 콜백 시그니처에 필요한 의존성을 타입힌트로 지정할 수 있습니다. Laravel의 [service container](/docs/9.x/container)가 이를 자동으로 해결해 콜백에 주입해 줍니다. 예를 들어, `Illuminate\Http\Request` 클래스를 타입힌트로 지정하면 현재 HTTP 요청 객체가 라우트 콜백에 자동으로 전달됩니다.
 
 ```
 use Illuminate\Http\Request;
@@ -115,7 +115,7 @@ Route::get('/users', function (Request $request) {
 #### CSRF Protection
 
 <!-- Remember, any HTML forms pointing to `POST`, `PUT`, `PATCH`, or `DELETE` routes that are defined in the `web` routes file should include a CSRF token field. Otherwise, the request will be rejected. You can read more about CSRF protection in the [CSRF documentation](/docs/9.x/csrf): -->
-`web` 라우트 파일에서 정의된 모든 `POST`, `PUT`, `PATCH`, `DELETE` 라우트로 향하는 HTML 폼에는 반드시 CSRF 토큰 필드를 포함해야 합니다. 그렇지 않으면 요청이 거부됩니다. CSRF 보호에 대한 더 자세한 내용은 [CSRF documentation](/docs/9.x/csrf)를 참고하세요.
+`web` 라우트 파일에 정의된 `POST`, `PUT`, `PATCH`, `DELETE` 요청을 처리하는 모든 HTML 폼에는 반드시 CSRF 토큰 필드가 포함되어야 합니다. 그렇지 않으면 요청이 거부됩니다. CSRF 보호에 관한 자세한 내용은 [CSRF documentation](/docs/9.x/csrf)에서 확인할 수 있습니다.
 
 ```
 <form method="POST" action="/profile">
@@ -129,21 +129,21 @@ Route::get('/users', function (Request $request) {
 ### Redirect Routes
 
 <!-- If you are defining a route that redirects to another URI, you may use the `Route::redirect` method. This method provides a convenient shortcut so that you do not have to define a full route or controller for performing a simple redirect: -->
-다른 URI로 리다이렉트하는 라우트를 정의해야 할 경우, `Route::redirect` 메서드를 사용할 수 있습니다. 이 방법을 사용하면 간단한 리디렉션을 위해 별도의 라우트나 컨트롤러를 직접 작성할 필요 없이 손쉽게 구현할 수 있습니다.
+다른 URI로 리디렉션되는 라우트를 정의하는 경우 `Route::redirect` 메서드를 사용할 수 있습니다. 이 방법은 간단한 리디렉션을 수행하기 위해 전체 라우트 또는 컨트롤러를 정의할 필요가 없도록 편리한 바로 가기를 제공합니다.
 
 ```
 Route::redirect('/here', '/there');
 ```
 
 <!-- By default, `Route::redirect` returns a `302` status code. You may customize the status code using the optional third parameter: -->
-기본적으로 `Route::redirect`는 `302` 상태 코드를 반환합니다. 필요하다면 선택적으로 세 번째 인자로 상태 코드를 지정할 수 있습니다.
+기본적으로 `Route::redirect`는 `302` 상태 코드를 반환합니다. 선택적인 세 번째 파라미터를 사용해 상태 코드를 사용자 정의할 수 있습니다.
 
 ```
 Route::redirect('/here', '/there', 301);
 ```
 
 <!-- Or, you may use the `Route::permanentRedirect` method to return a `301` status code: -->
-또는, `Route::permanentRedirect` 메서드를 사용하여 항상 `301` 상태 코드를 반환할 수 있습니다.
+또는 `Route::permanentRedirect` 메서드를 사용해 `301` 상태 코드를 반환할 수 있습니다.
 
 ```
 Route::permanentRedirect('/here', '/there');
@@ -194,14 +194,14 @@ php artisan route:list --path=api
 ```
 
 <!-- In addition, you may instruct Laravel to hide any routes that are defined by third-party packages by providing the `--except-vendor` option when executing the `route:list` command: -->
-또한, `route:list` 명령을 실행할 때 `--except-vendor` 옵션을 사용하면 외부(서드파티) 패키지에서 정의한 라우트를 숨길 수 있습니다.
+또한, 서드파티 패키지에서 정의된 라우트를 숨기고 싶다면 `route:list` 명령 실행 시 `--except-vendor` 옵션을 사용할 수 있습니다.
 
 ```shell
 php artisan route:list --except-vendor
 ```
 
 <!-- Likewise, you may also instruct Laravel to only show routes that are defined by third-party packages by providing the `--only-vendor` option when executing the `route:list` command: -->
-반대로, `route:list` 명령을 실행할 때 `--only-vendor` 옵션을 사용하면 외부 패키지에서 정의한 라우트만 볼 수 있습니다.
+반대로, 서드파티 패키지에서 정의된 라우트만 표시하려면 `route:list` 명령 실행 시 `--only-vendor` 옵션을 사용합니다.
 
 ```shell
 php artisan route:list --only-vendor
@@ -216,7 +216,7 @@ php artisan route:list --only-vendor
 ### Required Parameters
 
 <!-- Sometimes you will need to capture segments of the URI within your route. For example, you may need to capture a user's ID from the URL. You may do so by defining route parameters: -->
-때때로 URI의 일부를 변수로 캡처해야 할 필요가 있습니다. 예를 들어, 사용자 ID와 같은 값을 URL 경로로부터 받아와야 할 때 라우트 파라미터를 정의할 수 있습니다.
+때로는 라우트 안에서 URI의 일부 구간을 캡처해야 합니다. 예를 들어 URL에서 사용자의 ID를 캡처해야 할 수 있습니다. 라우트 파라미터를 정의하면 이를 수행할 수 있습니다.
 
 ```
 Route::get('/user/{id}', function ($id) {
@@ -234,14 +234,14 @@ Route::get('/posts/{post}/comments/{comment}', function ($postId, $commentId) {
 ```
 
 <!-- Route parameters are always encased within `{}` braces and should consist of alphabetic characters. Underscores (`_`) are also acceptable within route parameter names. Route parameters are injected into route callbacks / controllers based on their order - the names of the route callback / controller arguments do not matter. -->
-라우트 파라미터는 항상 `{}` 중괄호로 감싸주어야 하며, 파라미터 이름에는 영문자와 밑줄(`_`)만 사용할 수 있습니다. 파라미터는 라우트 콜백/컨트롤러로 순서대로 주입되며, 인자 이름은 상관하지 않습니다.
+라우트 파라미터는 항상 `{}` 중괄호로 감싸며, 알파벳 문자로 구성하는 것이 좋습니다. 파라미터 이름에 밑줄(`_`)도 사용할 수 있습니다. 라우트 콜백/컨트롤러에 파라미터가 주입되는 순서는 정의된 라우트 파라미터의 순서에 따릅니다. 파라미터 변수명은 일치하지 않아도 순서대로 주입됩니다.
 
 <a name="parameters-and-dependency-injection"></a>
 <!-- #### Parameters & Dependency Injection -->
 #### Parameters & Dependency Injection
 
 <!-- If your route has dependencies that you would like the Laravel service container to automatically inject into your route's callback, you should list your route parameters after your dependencies: -->
-라우트에 서비스 컨테이너의 의존성을 자동 주입받으려면, 라우트 파라미터를 의존성 인자 다음에 선언해야 합니다.
+라우트의 콜백에 Laravel 서비스 컨테이너가 자동으로 주입해야 할 의존성이 있다면, 라우트 파라미터는 의존성 뒤에 나열해야 합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -256,7 +256,7 @@ Route::get('/user/{id}', function (Request $request, $id) {
 ### Optional Parameters
 
 <!-- Occasionally you may need to specify a route parameter that may not always be present in the URI. You may do so by placing a `?` mark after the parameter name. Make sure to give the route's corresponding variable a default value: -->
-URI에 항상 존재하지는 않을 수도 있는 라우트 파라미터가 필요할 때는 파라미터명 뒤에 `?`를 붙여서 정의할 수 있습니다. 또한 해당 변수에 기본값을 지정해주어야 합니다.
+때로는 URI에 항상 존재하지 않을 수도 있는 라우트 파라미터를 지정해야 합니다. 파라미터 이름 뒤에 `?` 표시를 붙이면 됩니다. 이때 라우트에 대응하는 변수에는 반드시 기본값을 지정해야 합니다.
 
 ```
 Route::get('/user/{name?}', function ($name = null) {
@@ -273,7 +273,7 @@ Route::get('/user/{name?}', function ($name = 'John') {
 ### Regular Expression Constraints
 
 <!-- You may constrain the format of your route parameters using the `where` method on a route instance. The `where` method accepts the name of the parameter and a regular expression defining how the parameter should be constrained: -->
-라우트 파라미터의 값을 정규 표현식을 이용해서 제한하려면 라우트 인스턴스에서 `where` 메서드를 사용할 수 있습니다. `where` 메서드는 파라미터명과 파라미터를 제한할 정규식 패턴을 인자로 받습니다.
+라우트 인스턴스의 `where` 메서드를 사용하여 라우트 파라미터의 형식을 제한할 수 있습니다. `where` 메서드는 파라미터 이름과 해당 파라미터를 어떻게 제한할지 정의하는 정규 표현식을 받습니다.
 
 ```
 Route::get('/user/{name}', function ($name) {
@@ -315,7 +315,7 @@ Route::get('/category/{category}', function ($category) {
 ```
 
 <!-- If the incoming request does not match the route pattern constraints, a 404 HTTP response will be returned. -->
-요청이 라우트의 패턴 제약 조건과 일치하지 않을 경우, 자동으로 404 HTTP 응답이 반환됩니다.
+들어오는 요청이 라우트 패턴 제약과 일치하지 않으면 404 HTTP 응답이 반환됩니다.
 
 <a name="parameters-global-constraints"></a>
 <!-- #### Global Constraints -->
@@ -350,7 +350,7 @@ Route::get('/user/{id}', function ($id) {
 #### Encoded Forward Slashes
 
 <!-- The Laravel routing component allows all characters except `/` to be present within route parameter values. You must explicitly allow `/` to be part of your placeholder using a `where` condition regular expression: -->
-Laravel 라우팅에서는 라우트 파라미터 값 안에 `/`(슬래시)를 제외한 모든 문자를 허용합니다. 만약 슬래시(`/`)도 파라미터로 허용해야 한다면, `where` 조건의 정규식을 통해 직접 허용해주어야 합니다.
+Laravel 라우팅 컴포넌트에서는 `/`를 제외한 모든 문자를 라우트 파라미터 값에 사용할 수 있습니다. `/`를 플레이스홀더에 포함하려면 `where` 조건 정규 표현식에서 이를 명시적으로 허용해야 합니다:
 
 ```
 Route::get('/search/{search}', function ($search) {
@@ -366,7 +366,7 @@ Route::get('/search/{search}', function ($search) {
 ## Named Routes
 
 <!-- Named routes allow the convenient generation of URLs or redirects for specific routes. You may specify a name for a route by chaining the `name` method onto the route definition: -->
-이름이 있는(named) 라우트를 사용하면 특정 라우트에 대해 편리하게 URL이나 리다이렉트를 생성할 수 있습니다. 라우트 정의에서 `name` 메서드를 이어서 호출하여 라우트 이름을 지정합니다.
+이름이 지정된 라우트를 사용하면 특정 라우트에 대한 URL이나 리다이렉트를 편리하게 생성할 수 있습니다. 라우트 정의에 `name` 메서드를 체이닝하여 라우트 이름을 지정할 수 있습니다.
 
 ```
 Route::get('/user/profile', function () {
@@ -392,7 +392,7 @@ Route::get(
 #### Generating URLs To Named Routes
 
 <!-- Once you have assigned a name to a given route, you may use the route's name when generating URLs or redirects via Laravel's `route` and `redirect` helper functions: -->
-지정된 라우트 이름은 Laravel의 `route` 및 `redirect` 헬퍼 함수를 통해 URL 생성이나 리다이렉트 시 사용할 수 있습니다.
+특정 라우트에 이름을 지정한 후에는 Laravel의 `route` 및 `redirect` 헬퍼 함수를 통해 URL이나 리다이렉트를 생성할 때 해당 라우트 이름을 사용할 수 있습니다.
 
 ```
 // Generating URLs...
@@ -405,7 +405,7 @@ return to_route('profile');
 ```
 
 <!-- If the named route defines parameters, you may pass the parameters as the second argument to the `route` function. The given parameters will automatically be inserted into the generated URL in their correct positions: -->
-만약 이름이 있는 라우트가 파라미터를 요구한다면, `route` 함수의 두 번째 인자로 파라미터를 배열로 전달할 수 있습니다. 전달된 파라미터는 URL의 해당 위치에 자동으로 삽입됩니다.
+이름이 지정된 라우트에 파라미터가 정의되어 있다면, `route` 함수의 두 번째 인수로 파라미터를 전달할 수 있습니다. 전달된 파라미터는 생성된 URL의 올바른 위치에 자동으로 삽입됩니다.
 
 ```
 Route::get('/user/{id}/profile', function ($id) {
@@ -461,17 +461,17 @@ public function handle($request, Closure $next)
 ## Route Groups
 
 <!-- Route groups allow you to share route attributes, such as middleware, across a large number of routes without needing to define those attributes on each individual route. -->
-라우트 그룹을 사용하면 미들웨어와 같은 라우트 속성을 여러 라우트에 반복적으로 설정할 필요 없이 한 번에 공유할 수 있습니다.
+라우트 그룹을 사용하면 Middleware 같은 라우트 속성을 여러 라우트에 공유할 수 있으며, 각 라우트마다 해당 속성을 개별적으로 정의할 필요가 없습니다.
 
 <!-- Nested groups attempt to intelligently "merge" attributes with their parent group. Middleware and `where` conditions are merged while names and prefixes are appended. Namespace delimiters and slashes in URI prefixes are automatically added where appropriate. -->
-중첩된 그룹은 부모 그룹의 속성과 지능적으로 "병합"됩니다. 미들웨어, `where` 제약 등은 병합되며, 이름과 프리픽스는 이어 붙여집니다. 네임스페이스 구분자나 URI 프리픽스 슬래시는 자동으로 적절히 추가됩니다.
+중첩된 그룹은 부모 그룹의 속성과 지능적으로 "병합"하려고 시도합니다. Middleware와 `where` 조건은 병합되고, 이름과 접두사는 뒤에 덧붙여집니다. 네임스페이스 구분자와 URI 접두사의 슬래시는 필요한 위치에 자동으로 추가됩니다.
 
 <a name="route-group-middleware"></a>
 <!-- ### Middleware -->
 ### Middleware
 
 <!-- To assign [middleware](/docs/9.x/middleware) to all routes within a group, you may use the `middleware` method before defining the group. Middleware are executed in the order they are listed in the array: -->
-라우트 그룹 내 모든 라우트에 [middleware](/docs/9.x/middleware)를 지정하려면 `middleware` 메서드를 사용하면 됩니다. 미들웨어는 배열에 명시한 순서대로 실행됩니다.
+그룹 안의 모든 라우트에 [middleware](/docs/9.x/middleware)를 할당하려면, 그룹을 정의하기 전에 `middleware` 메서드를 사용할 수 있습니다. Middleware는 배열에 나열된 순서대로 실행됩니다.
 
 ```
 Route::middleware(['first', 'second'])->group(function () {
@@ -490,7 +490,7 @@ Route::middleware(['first', 'second'])->group(function () {
 ### Controllers
 
 <!-- If a group of routes all utilize the same [controller](/docs/9.x/controllers), you may use the `controller` method to define the common controller for all of the routes within the group. Then, when defining the routes, you only need to provide the controller method that they invoke: -->
-라우트 그룹 내 라우트들이 동일한 [controller](/docs/9.x/controllers)를 사용할 경우, `controller` 메서드로 공통 컨트롤러를 지정할 수 있습니다. 이후 각 라우트에서는 호출할 컨트롤러 메서드명만 넘기면 됩니다.
+여러 라우트가 모두 같은 [controller](/docs/9.x/controllers)를 사용한다면, `controller` 메서드를 사용하여 그룹 안의 모든 라우트에 공통 컨트롤러를 정의할 수 있습니다. 그런 다음 라우트를 정의할 때는 호출할 컨트롤러 메서드만 제공하면 됩니다.
 
 ```
 use App\Http\Controllers\OrderController;
@@ -506,7 +506,7 @@ Route::controller(OrderController::class)->group(function () {
 ### Subdomain Routing
 
 <!-- Route groups may also be used to handle subdomain routing. Subdomains may be assigned route parameters just like route URIs, allowing you to capture a portion of the subdomain for usage in your route or controller. The subdomain may be specified by calling the `domain` method before defining the group: -->
-라우트 그룹은 서브도메인 라우팅에도 사용할 수 있습니다. 서브도메인에도 라우트 파라미터를 정의할 수 있어, 서브도메인의 일부 영역을 라우트에서 변수로 사용할 수 있습니다. 서브도메인은 `domain` 메서드를 통해 지정합니다.
+라우트 그룹은 서브도메인 라우팅에도 사용할 수 있습니다. 서브도메인에도 라우트 파라미터를 정의할 수 있어, 서브도메인의 일부를 라우트나 컨트롤러에서 변수로 사용할 수 있습니다. 서브도메인은 그룹을 정의하기 전에 `domain` 메서드를 호출해 지정합니다.
 
 ```
 Route::domain('{account}.example.com')->group(function () {
@@ -524,7 +524,7 @@ Route::domain('{account}.example.com')->group(function () {
 ### Route Prefixes
 
 <!-- The `prefix` method may be used to prefix each route in the group with a given URI. For example, you may want to prefix all route URIs within the group with `admin`: -->
-`prefix` 메서드를 사용하면 그룹 내 모든 라우트의 URI 앞에 지정한 프리픽스를 붙일 수 있습니다. 예를 들어, `admin`으로 시작하는 관리용 URI들을 한 번에 그룹화할 수 있습니다.
+`prefix` 메서드는 그룹 안의 각 라우트 앞에 지정한 URI를 접두사로 붙이는 데 사용할 수 있습니다. 예를 들어, 그룹 안의 모든 라우트 URI 앞에 `admin`을 붙이고 싶을 수 있습니다.
 
 ```
 Route::prefix('admin')->group(function () {
@@ -554,14 +554,14 @@ Route::name('admin.')->group(function () {
 ## Route Model Binding
 
 <!-- When injecting a model ID to a route or controller action, you will often query the database to retrieve the model that corresponds to that ID. Laravel route model binding provides a convenient way to automatically inject the model instances directly into your routes. For example, instead of injecting a user's ID, you can inject the entire `User` model instance that matches the given ID. -->
-라우트나 컨트롤러 액션에 모델 ID를 주입했을 때, 해당 ID에 해당하는 모델을 데이터베이스에서 조회하는 코드가 반복적으로 필요하곤 합니다. Laravel의 라우트 모델 바인딩은 이런 과정을 자동화하여 해당 `User` 모델 인스턴스를 즉시 주입해주는 편리한 방식을 제공합니다. 즉, ID 대신 해당 모델 인스턴스를 바로 받아올 수 있습니다.
+라우트나 컨트롤러 액션에 모델 ID를 주입할 때, 보통 해당 ID에 대응하는 모델을 가져오기 위해 데이터베이스를 조회하게 됩니다. Laravel 라우트 모델 바인딩은 모델 인스턴스를 라우트에 직접 자동 주입할 수 있는 편리한 방법을 제공합니다. 예를 들어, 사용자 ID를 주입하는 대신, 주어진 ID와 일치하는 전체 `User` 모델 인스턴스를 주입할 수 있습니다.
 
 <a name="implicit-binding"></a>
 <!-- ### Implicit Binding -->
 ### Implicit Binding
 
 <!-- Laravel automatically resolves Eloquent models defined in routes or controller actions whose type-hinted variable names match a route segment name. For example: -->
-Eloquent 모델을 타입힌트로 지정하고, 변수명이 라우트 세그먼트와 일치할 경우 Laravel은 자동으로 적절한 모델 인스턴스를 주입합니다. 예를 들어:
+Laravel은 라우트나 컨트롤러 액션에 정의된 Eloquent 모델 중 타입 힌트가 지정된 변수 이름이 라우트 세그먼트 이름과 일치하는 경우, 해당 모델을 자동으로 해석합니다. 예를 들면 다음과 같습니다.
 
 ```
 use App\Models\User;
@@ -572,10 +572,10 @@ Route::get('/users/{user}', function (User $user) {
 ```
 
 <!-- Since the `$user` variable is type-hinted as the `App\Models\User` Eloquent model and the variable name matches the `{user}` URI segment, Laravel will automatically inject the model instance that has an ID matching the corresponding value from the request URI. If a matching model instance is not found in the database, a 404 HTTP response will automatically be generated. -->
-여기서 `$user` 변수는 `App\Models\User` Eloquent 모델로 타입힌트 되어 있고, 변수명이 `{user}` URI 세그먼트와 일치하기 때문에 Laravel이 자동으로 주입해줍니다. 만약 데이터베이스에 일치하는 모델 인스턴스가 없다면 404 응답이 반환됩니다.
+`$user` 변수가 `App\Models\User` Eloquent 모델로 타입 힌트되어 있고 변수 이름이 `{user}` URI 세그먼트와 일치하므로, Laravel은 요청 URI의 해당 값과 일치하는 ID를 가진 모델 인스턴스를 자동으로 주입합니다. 데이터베이스에서 일치하는 모델 인스턴스를 찾지 못하면 404 HTTP 응답이 자동으로 생성됩니다.
 
 <!-- Of course, implicit binding is also possible when using controller methods. Again, note the `{user}` URI segment matches the `$user` variable in the controller which contains an `App\Models\User` type-hint: -->
-암묵적 바인딩은 컨트롤러 메서드에서도 동일하게 쓸 수 있습니다. 마찬가지로 `{user}` URI 세그먼트와 `App\Models\User` 타입힌트가 지정된 `$user` 변수가 일치해야 합니다.
+물론 컨트롤러 메서드를 사용할 때도 암묵적 바인딩이 가능합니다. 다시 한 번, `{user}` URI 세그먼트가 컨트롤러의 `$user` 변수와 일치하며, 이 변수에는 `App\Models\User` 타입 힌트가 포함되어 있다는 점에 주목하세요.
 
 ```
 use App\Http\Controllers\UserController;
@@ -596,7 +596,7 @@ public function show(User $user)
 #### Soft Deleted Models
 
 <!-- Typically, implicit model binding will not retrieve models that have been [soft deleted](/docs/9.x/eloquent#soft-deleting). However, you may instruct the implicit binding to retrieve these models by chaining the `withTrashed` method onto your route's definition: -->
-기본적으로 암묵적 모델 바인딩은 [soft deleted](/docs/9.x/eloquent#soft-deleting)된 모델을 조회하지 않습니다. 그러나 `withTrashed` 메서드를 체이닝하면 소프트 삭제된 모델도 조회할 수 있습니다.
+일반적으로 암묵적 모델 바인딩은 [soft deleted](/docs/9.x/eloquent#soft-deleting)된 모델을 가져오지 않습니다. 하지만 라우트 정의에 `withTrashed` 메서드를 체이닝하면 암묵적 바인딩이 이러한 모델도 가져오도록 지정할 수 있습니다.
 
 ```
 use App\Models\User;
@@ -611,7 +611,7 @@ Route::get('/users/{user}', function (User $user) {
 #### Customizing The Key
 
 <!-- Sometimes you may wish to resolve Eloquent models using a column other than `id`. To do so, you may specify the column in the route parameter definition: -->
-경우에 따라 모델의 기본 키(`id`)가 아닌 다른 컬럼으로 바인딩하고 싶을 수 있습니다. 이때는 라우트 파라미터 정의 시 해당 컬럼명을 지정할 수 있습니다.
+때로는 `id`가 아닌 다른 컬럼을 사용하여 Eloquent 모델을 해석하고 싶을 수 있습니다. 이를 위해 라우트 파라미터 정의에 컬럼을 지정할 수 있습니다.
 
 ```
 use App\Models\Post;
@@ -622,7 +622,7 @@ Route::get('/posts/{post:slug}', function (Post $post) {
 ```
 
 <!-- If you would like model binding to always use a database column other than `id` when retrieving a given model class, you may override the `getRouteKeyName` method on the Eloquent model: -->
-특정 모델 클래스에 대해서 항상 `id`가 아닌 다른 컬럼으로 바인딩하도록 하려면, Eloquent 모델의 `getRouteKeyName` 메서드를 오버라이드할 수 있습니다.
+특정 모델 클래스에 대해 항상 `id`가 아닌 다른 컬럼을 바인딩 키로 사용하려면, Eloquent 모델에서 `getRouteKeyName` 메서드를 오버라이드하면 됩니다.
 
 ```
 /**
@@ -641,7 +641,7 @@ public function getRouteKeyName()
 #### Custom Keys & Scoping
 
 <!-- When implicitly binding multiple Eloquent models in a single route definition, you may wish to scope the second Eloquent model such that it must be a child of the previous Eloquent model. For example, consider this route definition that retrieves a blog post by slug for a specific user: -->
-한 번에 여러 Eloquent 모델을 암묵적으로 바인딩할 때, 두 번째 모델이 첫 번째 모델의 자식이어야만 조회되게 스코핑하고 싶을 수 있습니다. 예를 들면, 특정 사용자의 블로그 포스트를 슬러그로 조회하는 경우입니다.
+하나의 라우트에서 여러 Eloquent 모델을 암묵적으로 바인딩할 때, 두 번째 모델이 반드시 첫 번째 모델의 자식이어야 하는 상황이 있을 수 있습니다. 예를 들어, 특정 사용자의 게시글을 슬러그로 조회하는 아래의 라우트 정의를 보겠습니다.
 
 ```
 use App\Models\Post;
@@ -656,7 +656,7 @@ Route::get('/users/{user}/posts/{post:slug}', function (User $user, Post $post) 
 이처럼 중첩된 라우트 파라미터에서 커스텀 키가 사용될 때, Laravel은 부모 모델과 연관관계가 있는지 자동으로 스코프를 제한합니다. 위의 예시에서는 `User` 모델이 복수형의 `posts` 연관관계를 갖는 것으로 가정하고, 이를 통해 `Post` 모델을 찾습니다.
 
 <!-- If you wish, you may instruct Laravel to scope "child" bindings even when a custom key is not provided. To do so, you may invoke the `scopeBindings` method when defining your route: -->
-만약 커스텀 키 없이도 "자식" 바인딩이 항상 스코프되길 원한다면, 라우트 정의 시 `scopeBindings` 메서드를 사용할 수 있습니다.
+커스텀 키를 지정하지 않아도 자식 모델 바인딩의 스코프 적용을 원한다면, 라우트 정의 시 `scopeBindings` 메서드를 체이닝하세요.
 
 ```
 use App\Models\Post;
@@ -692,7 +692,7 @@ Route::get('/users/{user}/posts/{post:slug}', function (User $user, Post $post) 
 #### Customizing Missing Model Behavior
 
 <!-- Typically, a 404 HTTP response will be generated if an implicitly bound model is not found. However, you may customize this behavior by calling the `missing` method when defining your route. The `missing` method accepts a closure that will be invoked if an implicitly bound model can not be found: -->
-기본적으로 암묵적 모델 바인딩에 실패했을 때는 404 응답이 반환됩니다. 그러나 `missing` 메서드를 통해 이 동작을 원하는 대로 커스터마이징할 수 있습니다. `missing` 메서드는 암묵적 바인딩에 실패했을 때 실행할 클로저를 인자로 받습니다.
+기본적으로, 암묵적 바인딩 결과로 모델이 존재하지 않을 경우 404 HTTP 응답이 반환됩니다. 그러나 라우트 정의 시 `missing` 메서드를 호출하면 이 동작을 커스터마이즈할 수 있습니다. `missing` 메서드는 암묵적으로 바인딩된 모델을 찾지 못했을 때 실행될 클로저를 인수로 받습니다.
 
 ```
 use App\Http\Controllers\LocationsController;
@@ -726,7 +726,7 @@ enum Category: string
 ```
 
 <!-- You may define a route that will only be invoked if the `{category}` route segment is `fruits` or `people`. Otherwise, Laravel will return a 404 HTTP response: -->
-다음과 같이 라우트를 정의할 수 있습니다. 이 경우 `{category}` 세그먼트가 `fruits` 또는 `people`일 때만 라우트가 실행되고, 아닌 경우 404가 반환됩니다.
+`{category}` 라우트 세그먼트가 `fruits` 또는 `people`일 때만 호출되는 라우트를 정의할 수 있습니다. 그렇지 않으면 Laravel은 404 HTTP 응답을 반환합니다.
 
 ```php
 use App\Enums\Category;
@@ -742,7 +742,7 @@ Route::get('/categories/{category}', function (Category $category) {
 ### Explicit Binding
 
 <!-- You are not required to use Laravel's implicit, convention based model resolution in order to use model binding. You can also explicitly define how route parameters correspond to models. To register an explicit binding, use the router's `model` method to specify the class for a given parameter. You should define your explicit model bindings at the beginning of the `boot` method of your `RouteServiceProvider` class: -->
-암묵적(컨벤션 기반) 모델 바인딩을 굳이 쓸 필요 없이, 직접 모델 바인딩을 원하는 방식으로 정의할 수도 있습니다. 명시적 모델 바인딩은 라우터의 `model` 메서드를 사용하여 파라미터명을 해당 모델 클래스로 지정합니다. 보통은 `RouteServiceProvider` 클래스의 `boot` 메서드 시작 부분에서 등록하는 것이 좋습니다.
+암묵적(관례 기반) 모델 바인딩 대신, 어떻게 라우트 파라미터가 모델과 매핑될지 직접 명시할 수도 있습니다. 명시적 바인딩은 라우터의 `model` 메서드를 사용하며, 특정 파라미터에 대한 클래스를 지정합니다. 보통 `RouteServiceProvider`의 `boot` 메서드 시작 부분에 바인딩을 등록합니다.
 
 ```
 use App\Models\User;
@@ -762,7 +762,7 @@ public function boot()
 ```
 
 <!-- Next, define a route that contains a `{user}` parameter: -->
-이제 `{user}` 파라미터가 포함된 라우트를 정의하면,
+다음으로 `{user}` 파라미터를 포함하는 라우트를 정의합니다.
 
 ```
 use App\Models\User;
@@ -773,10 +773,10 @@ Route::get('/users/{user}', function (User $user) {
 ```
 
 <!-- Since we have bound all `{user}` parameters to the `App\Models\User` model, an instance of that class will be injected into the route. So, for example, a request to `users/1` will inject the `User` instance from the database which has an ID of `1`. -->
-앞에서 모든 `{user}` 파라미터를 `App\Models\User` 모델과 바인딩했으므로, 예를 들면 `users/1`로 요청이 오면 데이터베이스에서 ID가 `1`인 `User` 인스턴스가 주입됩니다.
+모든 `{user}` 파라미터를 `App\Models\User` 모델에 바인딩했으므로, 해당 클래스의 인스턴스가 라우트에 주입됩니다. 예를 들어 `users/1` 요청은 ID가 `1`인 `User` 인스턴스를 데이터베이스에서 가져와 주입합니다.
 
 <!-- If a matching model instance is not found in the database, a 404 HTTP response will be automatically generated. -->
-일치하는 모델을 찾을 수 없을 경우 404 응답이 자동으로 반환됩니다.
+데이터베이스에서 일치하는 모델 인스턴스를 찾지 못하면 404 HTTP 응답이 자동으로 생성됩니다.
 
 <a name="customizing-the-resolution-logic"></a>
 <!-- #### Customizing The Resolution Logic -->
@@ -805,7 +805,7 @@ public function boot()
 ```
 
 <!-- Alternatively, you may override the `resolveRouteBinding` method on your Eloquent model. This method will receive the value of the URI segment and should return the instance of the class that should be injected into the route: -->
-이 대신 Eloquent 모델의 `resolveRouteBinding` 메서드를 오버라이드해서 커스텀 로직을 정의할 수도 있습니다. 이 메서드에서는 URI 세그먼트의 값을 받아, 주입할 인스턴스를 반환하면 됩니다.
+또는, Eloquent 모델에 `resolveRouteBinding` 메서드를 오버라이드하여 모델 내에서 바인딩 인스턴스 조회 로직을 정의할 수도 있습니다. 이 메서드는 URI 세그먼트의 값을 받아 라우트에 주입할 클래스의 인스턴스를 반환해야 합니다.
 
 ```
 /**
@@ -822,7 +822,7 @@ public function resolveRouteBinding($value, $field = null)
 ```
 
 <!-- If a route is utilizing [implicit binding scoping](#implicit-model-binding-scoping), the `resolveChildRouteBinding` method will be used to resolve the child binding of the parent model: -->
-라우트가 [implicit binding scoping](#implicit-model-binding-scoping)를 사용하는 경우에는, `resolveChildRouteBinding` 메서드가 부모 모델의 자식 바인딩을 해결할 때 사용됩니다.
+라우트가 [implicit binding scoping](#implicit-model-binding-scoping)을 사용하고 있다면, 부모 모델의 자식 바인딩을 해석하기 위해 `resolveChildRouteBinding` 메서드가 사용됩니다.
 
 ```
 /**
@@ -844,7 +844,7 @@ public function resolveChildRouteBinding($childType, $value, $field)
 ## Fallback Routes
 
 <!-- Using the `Route::fallback` method, you may define a route that will be executed when no other route matches the incoming request. Typically, unhandled requests will automatically render a "404" page via your application's exception handler. However, since you would typically define the `fallback` route within your `routes/web.php` file, all middleware in the `web` middleware group will apply to the route. You are free to add additional middleware to this route as needed: -->
-`Route::fallback` 메서드를 사용하여, 어떤 라우트와도 매칭되지 않는 요청에 대해 실행할 라우트를 정의할 수 있습니다. 처리되지 않은 요청은 기본적으로 예외 핸들러에 의해 “404" 페이지를 렌더링하지만, `routes/web.php`에 `fallback` 라우트를 정의하면 `web` 미들웨어 그룹이 자동으로 적용됩니다. 필요하다면 추가 미들웨어도 적용할 수 있습니다.
+`Route::fallback` 메서드를 사용하면 들어온 요청과 일치하는 다른 라우트가 없을 때 실행될 라우트를 정의할 수 있습니다. 일반적으로 처리되지 않은 요청은 애플리케이션의 예외 핸들러를 통해 자동으로 "404" 페이지를 렌더링합니다. 하지만 보통 `fallback` 라우트는 `routes/web.php` 파일 안에 정의하므로, `web` Middleware 그룹의 모든 Middleware가 이 라우트에 적용됩니다. 필요하다면 이 라우트에 추가 Middleware를 자유롭게 더할 수 있습니다.
 
 ```
 Route::fallback(function () {
@@ -904,7 +904,7 @@ protected function configureRateLimiting()
 ```
 
 <!-- If the incoming request exceeds the specified rate limit, a response with a 429 HTTP status code will automatically be returned by Laravel. If you would like to define your own response that should be returned by a rate limit, you may use the `response` method: -->
-요청 횟수가 지정된 속도 제한을 초과하면, Laravel이 429 HTTP 상태코드를 가진 응답을 자동으로 반환합니다. 만약 제한에 걸렸을 때 별도의 응답을 반환하고 싶다면, `response` 메서드를 사용할 수 있습니다.
+들어온 요청이 지정된 속도 제한을 초과하면 Laravel은 자동으로 429 HTTP 상태 코드를 가진 응답을 반환합니다. 속도 제한에 걸렸을 때 반환할 응답을 직접 정의하고 싶다면 `response` 메서드를 사용할 수 있습니다.
 
 ```
 RateLimiter::for('global', function (Request $request) {
@@ -915,7 +915,7 @@ RateLimiter::for('global', function (Request $request) {
 ```
 
 <!-- Since rate limiter callbacks receive the incoming HTTP request instance, you may build the appropriate rate limit dynamically based on the incoming request or authenticated user: -->
-콜백에는 현재 HTTP 요청 인스턴스가 전달되므로, 인증된 사용자나 요청 상황에 따라 동적으로 제한 조건을 구성할 수도 있습니다.
+속도 제한기 콜백은 들어온 HTTP 요청 인스턴스를 받으므로, 들어온 요청이나 인증된 사용자에 따라 적절한 속도 제한을 동적으로 구성할 수 있습니다.
 
 ```
 RateLimiter::for('uploads', function (Request $request) {
@@ -930,7 +930,7 @@ RateLimiter::for('uploads', function (Request $request) {
 #### Segmenting Rate Limits
 
 <!-- Sometimes you may wish to segment rate limits by some arbitrary value. For example, you may wish to allow users to access a given route 100 times per minute per IP address. To accomplish this, you may use the `by` method when building your rate limit: -->
-경우에 따라 IP 주소 등 임의의 값별로 요청 제한을 세분화하고 싶을 수 있습니다. 예를 들어, 특정 라우트에 IP 주소별로 분당 100회 접근하도록 허용할 수 있습니다. 이럴 때는 제한 빌더에 `by` 메서드를 체이닝하여 구현할 수 있습니다.
+때로는 임의의 값을 기준으로 속도 제한을 나누고 싶을 수 있습니다. 예를 들어, 사용자가 특정 라우트에 IP 주소별로 분당 100번 접근할 수 있도록 허용하고 싶을 수 있습니다. 이를 구현하려면 속도 제한을 구성할 때 `by` 메서드를 사용할 수 있습니다.
 
 ```
 RateLimiter::for('uploads', function (Request $request) {
@@ -956,7 +956,7 @@ RateLimiter::for('uploads', function (Request $request) {
 #### Multiple Rate Limits
 
 <!-- If needed, you may return an array of rate limits for a given rate limiter configuration. Each rate limit will be evaluated for the route based on the order they are placed within the array: -->
-필요하다면 하나의 제한자에 여러 개의 제한 조건을 배열로 반환할 수도 있습니다. 각 제한 조건은 배열에 지정된 순서대로 평가됩니다.
+필요하다면 하나의 속도 제한기 설정에서 속도 제한 배열을 반환할 수 있습니다. 각 속도 제한은 배열에 배치된 순서대로 해당 라우트에 대해 평가됩니다.
 
 ```
 RateLimiter::for('login', function (Request $request) {
@@ -991,7 +991,7 @@ Route::middleware(['throttle:uploads'])->group(function () {
 #### Throttling With Redis
 
 <!-- Typically, the `throttle` middleware is mapped to the `Illuminate\Routing\Middleware\ThrottleRequests` class. This mapping is defined in your application's HTTP kernel (`App\Http\Kernel`). However, if you are using Redis as your application's cache driver, you may wish to change this mapping to use the `Illuminate\Routing\Middleware\ThrottleRequestsWithRedis` class. This class is more efficient at managing rate limiting using Redis: -->
-기본적으로 `throttle` 미들웨어는 `Illuminate\Routing\Middleware\ThrottleRequests` 클래스에 매핑되어 있습니다. 이 매핑은 애플리케이션의 HTTP 커널(`App\Http\Kernel`)에 정의되어 있습니다. 만약 Redis를 캐시 드라이버로 사용할 경우, 이 매핑을 `Illuminate\Routing\Middleware\ThrottleRequestsWithRedis` 클래스로 변경하는 것이 성능상 더 효율적입니다.
+일반적으로, `throttle` 미들웨어는 `Illuminate\Routing\Middleware\ThrottleRequests` 클래스에 매핑됩니다. 이 매핑은 애플리케이션의 HTTP 커널(`App\Http\Kernel`)에 정의되어 있습니다. 그러나 캐시 드라이버로 Redis를 사용할 때는, 해당 매핑을 `Illuminate\Routing\Middleware\ThrottleRequestsWithRedis` 클래스로 변경하면, Redis를 활용한 속도 제한이 더 효율적으로 처리됩니다.
 
 ```
 'throttle' => \Illuminate\Routing\Middleware\ThrottleRequestsWithRedis::class,
@@ -1002,7 +1002,7 @@ Route::middleware(['throttle:uploads'])->group(function () {
 ## Form Method Spoofing
 
 <!-- HTML forms do not support `PUT`, `PATCH`, or `DELETE` actions. So, when defining `PUT`, `PATCH`, or `DELETE` routes that are called from an HTML form, you will need to add a hidden `_method` field to the form. The value sent with the `_method` field will be used as the HTTP request method: -->
-HTML 폼은 `PUT`, `PATCH`, `DELETE` 메서드를 직접 지원하지 않습니다. 따라서 `PUT`, `PATCH`, `DELETE` 라우트를 호출하는 HTML 폼에는 숨겨진 `_method` 필드를 추가해주어야 합니다. 해당 `_method` 필드의 값이 실제 HTTP 요청 메서드로 간주됩니다.
+HTML 폼은 `PUT`, `PATCH`, `DELETE` 동작을 지원하지 않습니다. 따라서 HTML 폼에서 호출되는 `PUT`, `PATCH`, `DELETE` 라우트를 정의할 때는 폼에 숨겨진 `_method` 필드를 추가해야 합니다. `_method` 필드와 함께 전송된 값이 HTTP 요청 메서드로 사용됩니다.
 
 ```
 <form action="/example" method="POST">
@@ -1012,7 +1012,7 @@ HTML 폼은 `PUT`, `PATCH`, `DELETE` 메서드를 직접 지원하지 않습니�
 ```
 
 <!-- For convenience, you may use the `@method` [Blade directive](/docs/9.x/blade) to generate the `_method` input field: -->
-더 편리하게는 [Blade directive](/docs/9.x/blade)인 `@method`를 사용해서 `_method` 입력 필드를 생성할 수 있습니다.
+편의를 위해 `@method` [Blade directive](/docs/9.x/blade)를 사용하여 `_method` input 필드를 생성할 수 있습니다.
 
 ```
 <form action="/example" method="POST">
@@ -1026,7 +1026,7 @@ HTML 폼은 `PUT`, `PATCH`, `DELETE` 메서드를 직접 지원하지 않습니�
 ## Accessing The Current Route
 
 <!-- You may use the `current`, `currentRouteName`, and `currentRouteAction` methods on the `Route` facade to access information about the route handling the incoming request: -->
-`Route` 파사드의 `current`, `currentRouteName`, `currentRouteAction` 메서드를 사용하여 현재 요청을 처리하는 라우트 정보를 조회할 수 있습니다.
+들어온 요청을 처리하는 라우트에 대한 정보를 확인하려면 `Route` facade의 `current`, `currentRouteName`, `currentRouteAction` 메서드를 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Route;
@@ -1044,7 +1044,7 @@ $action = Route::currentRouteAction(); // string
 ## Cross-Origin Resource Sharing (CORS)
 
 <!-- Laravel can automatically respond to CORS `OPTIONS` HTTP requests with values that you configure. All CORS settings may be configured in your application's `config/cors.php` configuration file. The `OPTIONS` requests will automatically be handled by the `HandleCors` [middleware](/docs/9.x/middleware) that is included by default in your global middleware stack. Your global middleware stack is located in your application's HTTP kernel (`App\Http\Kernel`). -->
-Laravel은 설정에 따라 CORS 옵션(`OPTIONS`) HTTP 요청에도 자동으로 응답할 수 있습니다. 모든 CORS 관련 설정은 애플리케이션의 `config/cors.php` 설정 파일에서 지정할 수 있습니다. `OPTIONS` 요청은 글로벌 미들웨어 스택에 기본 포함된 `HandleCors` [middleware](/docs/9.x/middleware)에 의해 자동으로 처리됩니다. 글로벌 미들웨어 스택은 `App\Http\Kernel`에 정의되어 있습니다.
+Laravel은 CORS `OPTIONS` HTTP 요청에 대해, 설정한 값으로 자동으로 응답할 수 있습니다. 모든 CORS 설정은 애플리케이션의 `config/cors.php` 설정 파일에서 지정할 수 있습니다. `OPTIONS` 요청은 글로벌 미들웨어 스택에 기본 포함된 `HandleCors` [middleware](/docs/9.x/middleware)에 의해 자동 처리됩니다. 글로벌 미들웨어 스택은 애플리케이션의 HTTP 커널(`App\Http\Kernel`)에 정의되어 있습니다.
 
 > [!NOTE]
 > CORS와 CORS 헤더에 대해 더 자세한 정보가 필요하다면, [MDN web documentation on CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#The_HTTP_response_headers)를 참고하시기 바랍니다.
@@ -1054,17 +1054,17 @@ Laravel은 설정에 따라 CORS 옵션(`OPTIONS`) HTTP 요청에도 자동으�
 ## Route Caching
 
 <!-- When deploying your application to production, you should take advantage of Laravel's route cache. Using the route cache will drastically decrease the amount of time it takes to register all of your application's routes. To generate a route cache, execute the `route:cache` Artisan command: -->
-애플리케이션을 운영 환경에 배포할 때는 Laravel의 라우트 캐시 기능을 적극 활용하는 것이 좋습니다. 라우트 캐시를 사용하면 모든 라우트를 등록하는 시간이 획기적으로 단축됩니다. 라우트 캐시는 `route:cache` Artisan 명령어로 생성할 수 있습니다.
+애플리케이션을 프로덕션에 배포할 때는 Laravel의 라우트 캐시를 활용해야 합니다. 라우트 캐시를 사용하면 애플리케이션의 모든 라우트를 등록하는 데 걸리는 시간이 크게 줄어듭니다. 라우트 캐시를 생성하려면 `route:cache` Artisan 명령어를 실행하십시오.
 
 ```shell
 php artisan route:cache
 ```
 
 <!-- After running this command, your cached routes file will be loaded on every request. Remember, if you add any new routes you will need to generate a fresh route cache. Because of this, you should only run the `route:cache` command during your project's deployment. -->
-이 명령어를 실행하면 생성된 캐시 파일이 모든 요청에서 로드됩니다. 새로운 라우트를 추가했다면 반드시 라우트 캐시를 새로 생성해주어야 하므로, 보통은 프로젝트를 배포할 때만 `route:cache`를 실행하는 것이 좋습니다.
+이 명령어를 실행한 후에는 캐시된 라우트 파일이 모든 요청에서 로드됩니다. 새 라우트를 추가했다면 새로운 라우트 캐시를 다시 생성해야 한다는 점을 기억하십시오. 이러한 이유로 `route:cache` 명령어는 프로젝트를 배포할 때만 실행해야 합니다.
 
 <!-- You may use the `route:clear` command to clear the route cache: -->
-라우트 캐시를 비우려면 `route:clear` 명령어를 사용하세요.
+라우트 캐시를 지우려면 `route:clear` 명령어를 사용할 수 있습니다.
 
 ```shell
 php artisan route:clear

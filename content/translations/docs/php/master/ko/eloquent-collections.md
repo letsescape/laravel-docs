@@ -258,7 +258,7 @@ $users->modelKeys();
 #### `makeVisible($attributes)`
 
 <!-- The `makeVisible` method [makes attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json) that are typically "hidden" on each model in the collection: -->
-`makeVisible` 메서드는 일반적으로 컬렉션의 각 모델에 "숨겨진" 속성을 표시합니다([makes attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json)).
+`makeVisible` 메서드는 컬렉션의 각 모델에서 일반적으로 숨겨진 속성을 표시합니다([makes attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json)).
 
 ```php
 $users = $users->makeVisible(['address', 'phone_number']);
@@ -269,7 +269,7 @@ $users = $users->makeVisible(['address', 'phone_number']);
 #### `makeHidden($attributes)`
 
 <!-- The `makeHidden` method [hides attributes](/docs/master/eloquent-serialization#hiding-attributes-from-json) that are typically "visible" on each model in the collection: -->
-`makeHidden` 메서드는 컬렉션의 각 모델에서 일반적으로 "표시"되는 속성을 숨깁니다([hides attributes](/docs/master/eloquent-serialization#hiding-attributes-from-json)):
+`makeHidden` 메서드는 컬렉션의 각 모델에서 일반적으로 표시되는 속성을 숨깁니다([hides attributes](/docs/master/eloquent-serialization#hiding-attributes-from-json)).
 
 ```php
 $users = $users->makeHidden(['address', 'phone_number']);
@@ -280,7 +280,7 @@ $users = $users->makeHidden(['address', 'phone_number']);
 #### `mergeVisible($attributes)`
 
 <!-- The `mergeVisible` method [makes additional attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json) while retaining existing visible attributes: -->
-`mergeVisible` 메소드는 기존 가시 속성을 유지하면서 추가 속성을 표시합니다([makes additional attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json)).
+`mergeVisible` 메소드는 기존에 표시되는 속성을 유지하면서 추가 속성을 표시합니다([makes additional attributes visible](/docs/master/eloquent-serialization#hiding-attributes-from-json)).
 
 ```php
 $users = $users->mergeVisible(['middle_name']);

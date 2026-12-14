@@ -205,7 +205,7 @@ php artisan folio:page "users/[User]"
 ```
 
 <!-- Captured models can be accessed as variables within your Blade template. The model's variable name will be converted to "camel case": -->
-캡처된 모델은 Blade 템플릿 내에서 변수로 접근할 수 있으며, 변수명은 카멜 케이스(camel case)로 변환됩니다:
+바인딩된 모델은 Blade 템플릿 내에서 변수로 사용할 수 있습니다. 이때 모델의 변수명은 "카멜 케이스(camel case)"로 변환됩니다.
 
 ```html
 <div>

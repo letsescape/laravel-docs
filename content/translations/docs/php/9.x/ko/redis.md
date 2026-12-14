@@ -33,7 +33,7 @@ composer require predis/predis
 ## Configuration
 
 <!-- You may configure your application's Redis settings via the `config/database.php` configuration file. Within this file, you will see a `redis` array containing the Redis servers utilized by your application: -->
-애플리케이션의 Redis 설정은 `config/database.php` 설정 파일에서 관리할 수 있습니다. 이 파일에는 애플리케이션에서 사용할 Redis 서버 정보를 담고 있는 `redis` 배열이 있습니다:
+애플리케이션의 Redis 설정은 `config/database.php` 설정 파일을 통해 구성할 수 있습니다. 이 파일 안에는 애플리케이션에서 사용하는 Redis 서버들을 정의하는 `redis` 배열이 있습니다.
 
 ```
 'redis' => [
@@ -104,7 +104,7 @@ composer require predis/predis
 ### Clusters
 
 <!-- If your application is utilizing a cluster of Redis servers, you should define these clusters within a `clusters` key of your Redis configuration. This configuration key does not exist by default so you will need to create it within your application's `config/database.php` configuration file: -->
-애플리케이션에서 여러 대의 Redis 서버로 클러스터를 구성하여 사용한다면, Redis 설정에서 `clusters` 키를 작성하여 클러스터를 정의해야 합니다. 이 설정 키는 기본적으로 존재하지 않으므로, 애플리케이션의 `config/database.php` 파일 내에 직접 추가해야 합니다:
+애플리케이션이 여러 대의 Redis 서버로 구성된 클러스터를 사용하는 경우, Redis 설정에서 `clusters` 키에 이 클러스터들을 정의해야 합니다. 이 설정 키는 기본적으로 존재하지 않으므로, 애플리케이션의 `config/database.php` 설정 파일에 직접 추가해야 합니다.
 
 ```
 'redis' => [
@@ -126,10 +126,10 @@ composer require predis/predis
 ```
 
 <!-- By default, clusters will perform client-side sharding across your nodes, allowing you to pool nodes and create a large amount of available RAM. However, client-side sharding does not handle failover; therefore, it is primarily suited for transient cached data that is available from another primary data store. -->
-기본적으로 클러스터는 클라이언트-사이드 샤딩(Client-side Sharding)을 이용해서 여러 노드에 데이터를 분산 저장하여, 많은 RAM을 사용할 수 있도록 해줍니다. 그러나 클라이언트-사이드 샤딩은 장애 발생 시 자동 복구(Failover)를 지원하지 않기 때문에, 다른 주 데이터 저장소와 연동되는 임시 캐시 데이터 저장용으로 주로 사용됩니다.
+기본적으로 클러스터는 노드들 간에 클라이언트 측 샤딩을 수행하여 여러 노드에 데이터를 분산 저장하고, 더 많은 RAM을 사용할 수 있게 해줍니다. 다만, 클라이언트 측 샤딩은 장애 조치(failover)를 지원하지 않으므로, 주로 다른 주요 데이터 저장소에서 가져올 수 있는 임시(캐시용) 데이터에 적합합니다.
 
 <!-- If you would like to use native Redis clustering instead of client-side sharding, you may specify this by setting the `options.cluster` configuration value to `redis` within your application's `config/database.php` configuration file: -->
-클라이언트-사이드 샤딩이 아닌, Redis의 네이티브 클러스터링 기능을 사용하려면, `options.cluster` 설정 값을 `redis`로 변경해야 합니다. 이 설정도 애플리케이션의 `config/database.php` 파일에 추가해야 합니다:
+클라이언트 측 샤딩 대신 Redis의 네이티브 클러스터링을 사용하고 싶다면, `options.cluster` 설정 값을 `redis`로 지정하면 됩니다. 이 설정은 애플리케이션의 `config/database.php` 파일에서 할 수 있습니다.
 
 ```
 'redis' => [
@@ -164,7 +164,7 @@ composer require predis/predis
 ```
 
 <!-- In addition to the default `host`, `port`, `database`, and `password` server configuration options, Predis supports additional [connection parameters](https://github.com/nrk/predis/wiki/Connection-Parameters) that may be defined for each of your Redis servers. To utilize these additional configuration options, add them to your Redis server configuration in your application's `config/database.php` configuration file: -->
-Predis는 기본 `host`, `port`, `database`, `password` 외에도, 각 Redis 서버별로 추가적인 [connection parameters](https://github.com/nrk/predis/wiki/Connection-Parameters)를 지원합니다. 이 추가 설정 옵션들은 애플리케이션의 `config/database.php` 파일에서 각 Redis 서버 설정에 추가할 수 있습니다:
+기본적인 `host`, `port`, `database`, `password` 외에, Predis는 각 Redis 서버별로 추가적인 [connection parameters](https://github.com/nrk/predis/wiki/Connection-Parameters)도 지원합니다. 이러한 설정이 필요하다면, `config/database.php`의 Redis 서버 설정에 옵션을 추가하면 됩니다.
 
 ```
 'default' => [
@@ -282,7 +282,7 @@ class UserController extends Controller
 ```
 
 <!-- As mentioned above, you may call any of Redis' commands on the `Redis` facade. Laravel uses magic methods to pass the commands to the Redis server. If a Redis command expects arguments, you should pass those to the facade's corresponding method: -->
-위에서 설명한 것처럼, `Redis` 퍼사드를 통해 어떤 Redis 명령어도 호출할 수 있습니다. Laravel은 매직 메서드(magic method)를 사용해서 명령어를 Redis 서버로 전달합니다. 만약 Redis 명령어에 인수가 필요한 경우, 해당 인수들을 퍼사드의 해당 메서드에 그대로 전달하면 됩니다:
+앞서 언급한 것처럼, Redis의 모든 명령어는 `Redis` 파사드를 통해 호출할 수 있습니다. Laravel은 매직 메서드를 이용해 명령어를 Redis 서버에 전달합니다. 만약 Redis 명령어가 인수를 필요로 한다면, 파사드의 해당 메서드에 그 인수를 그대로 전달하면 됩니다.
 
 ```
 use Illuminate\Support\Facades\Redis;
@@ -304,14 +304,14 @@ $values = Redis::command('lrange', ['name', 5, 10]);
 #### Using Multiple Redis Connections
 
 <!-- Your application's `config/database.php` configuration file allows you to define multiple Redis connections / servers. You may obtain a connection to a specific Redis connection using the `Redis` facade's `connection` method: -->
-애플리케이션의 `config/database.php` 설정 파일에서는 여러 개의 Redis 연결(서버)을 정의할 수 있습니다. 특정 Redis 연결을 사용하려면, `Redis` 퍼사드의 `connection` 메서드를 이용하면 됩니다:
+애플리케이션의 `config/database.php` 파일에서 여러 개의 Redis 연결(서버)을 정의할 수 있습니다. 특정 Redis 연결 인스턴스를 얻으려면 `Redis` 파사드의 `connection` 메서드를 사용하면 됩니다.
 
 ```
 $redis = Redis::connection('connection-name');
 ```
 
 <!-- To obtain an instance of the default Redis connection, you may call the `connection` method without any additional arguments: -->
-기본 Redis 연결 인스턴스를 얻고 싶다면 인자 없이 `connection` 메서드를 호출하면 됩니다:
+기본 Redis 연결 인스턴스를 얻으려면, 추가 인수 없이 `connection` 메서드를 호출하세요.
 
 ```
 $redis = Redis::connection();
@@ -322,7 +322,7 @@ $redis = Redis::connection();
 ### Transactions
 
 <!-- The `Redis` facade's `transaction` method provides a convenient wrapper around Redis' native `MULTI` and `EXEC` commands. The `transaction` method accepts a closure as its only argument. This closure will receive a Redis connection instance and may issue any commands it would like to this instance. All of the Redis commands issued within the closure will be executed in a single, atomic transaction: -->
-`Redis` 퍼사드의 `transaction` 메서드는 Redis의 기본 `MULTI`와 `EXEC` 명령어를 래핑해서 편리하게 트랜잭션을 사용할 수 있도록 지원합니다. `transaction` 메서드는 클로저(closure)를 인자로 받는데, 이 클로저는 Redis 연결 인스턴스를 전달받으며, 이 인스턴스에 원하는 Redis 명령어를 자유롭게 사용할 수 있습니다. 클로저 내에서 실행된 모든 Redis 명령어는 하나의 원자적(atomic) 트랜잭션으로 실행됩니다.
+`Redis` 퍼사드의 `transaction` 메서드는 Redis의 기본 `MULTI`와 `EXEC` 명령어를 래핑해서 편리하게 트랜잭션을 사용할 수 있도록 지원합니다. `transaction` 메서드는 클로저(closure)를 유일한 인자로 받는데, 이 클로저는 Redis 연결 인스턴스를 전달받으며, 이 인스턴스에 원하는 Redis 명령어를 자유롭게 사용할 수 있습니다. 클로저 내에서 실행된 모든 Redis 명령어는 하나의 원자적(atomic) 트랜잭션으로 실행됩니다.
 
 ```
 use Illuminate\Support\Facades\Redis;
@@ -340,13 +340,13 @@ Redis::transaction(function ($redis) {
 #### Lua Scripts
 
 <!-- The `eval` method provides another method of executing multiple Redis commands in a single, atomic operation. However, the `eval` method has the benefit of being able to interact with and inspect Redis key values during that operation. Redis scripts are written in the [Lua programming language](https://www.lua.org). -->
-`eval` 메서드를 사용하면 여러 Redis 명령어를 하나의 원자적 작업으로 처리할 수 있는 또 다른 방법을 제공합니다. 특히, `eval` 메서드는 해당 작업 중에 Redis의 키 값을 조회하거나 조작할 수 있는 장점이 있습니다. Redis 스크립트는 [Lua programming language](https://www.lua.org)로 작성합니다.
+`eval` 메서드는 여러 Redis 명령어를 하나의 원자적 작업으로 실행하는 또 다른 방법입니다. 특히 `eval` 메서드는 해당 작업에서 Redis 키의 값을 읽고, 조건을 판단하여 동적으로 명령을 실행할 수 있습니다. Redis 스크립트는 [Lua programming language](https://www.lua.org)로 작성해야 합니다.
 
 <!-- The `eval` method can be a bit scary at first, but we'll explore a basic example to break the ice. The `eval` method expects several arguments. First, you should pass the Lua script (as a string) to the method. Secondly, you should pass the number of keys (as an integer) that the script interacts with. Thirdly, you should pass the names of those keys. Finally, you may pass any other additional arguments that you need to access within your script. -->
 `eval` 메서드는 처음에는 다소 어렵게 느껴질 수 있지만, 기본 예시를 통해 차근차근 살펴보겠습니다. `eval` 메서드는 여러 인수를 받습니다. 먼저, 실행할 Lua 스크립트 문자열을 전달해야 합니다. 두 번째는 스크립트가 참조하는 키의 개수(정수)를 지정합니다. 세 번째로는 그 키 이름(들)을 나열합니다. 추가적으로 스크립트 내부에서 사용할 수 있는 기타 인수들도 뒤에 전달할 수 있습니다.
 
 <!-- In this example, we will increment a counter, inspect its new value, and increment a second counter if the first counter's value is greater than five. Finally, we will return the value of the first counter: -->
-아래 예시는 카운터 값을 증가시키고, 그 값이 5보다 크면 두 번째 카운터를 추가로 증가시키며, 마지막으로 첫 번째 카운터 값을 반환합니다:
+아래 예시는 카운터를 증가시키고 새 값을 검사하여, 5보다 크면 두 번째 카운터를 추가로 증가시킵니다. 마지막엔 첫 번째 카운터의 값을 반환합니다.
 
 ```
 $value = Redis::eval(<<<'LUA'
@@ -368,7 +368,7 @@ LUA, 2, 'first-counter', 'second-counter');
 ### Pipelining Commands
 
 <!-- Sometimes you may need to execute dozens of Redis commands. Instead of making a network trip to your Redis server for each command, you may use the `pipeline` method. The `pipeline` method accepts one argument: a closure that receives a Redis instance. You may issue all of your commands to this Redis instance and they will all be sent to the Redis server at the same time to reduce network trips to the server. The commands will still be executed in the order they were issued: -->
-한 번에 수십 개의 Redis 명령어를 실행해야 할 때, 각 명령어마다 서버에 네트워크 요청을 반복적으로 보내는 대신 `pipeline` 메서드를 사용하면 효율적으로 처리할 수 있습니다. `pipeline`은 하나의 인자(클로저)를 받으며, 이 클로저는 Redis 인스턴스를 전달받습니다. 모든 명령어는 이 인스턴스에 대해 실행되고, 명령어들은 한꺼번에 Redis 서버로 전송되어 반복적인 네트워크 왕복을 줄일 수 있습니다. 명령어는 발행된 순서대로 실행됩니다:
+수십 개의 Redis 명령어를 실행해야 할 때, 각각을 서버에 따로따로 전송하면 네트워크 비용이 큽니다. 이럴 때는 `pipeline` 메서드를 사용하세요. `pipeline` 메서드는 Redis 인스턴스를 받는 클로저를 유일한 인수로 받습니다. 이 인스턴스에 모든 명령어를 전달하면 명령어가 Redis 서버로 한 번에 전송되어 네트워크 왕복 횟수를 줄일 수 있습니다. 명령어는 전달된 순서대로 실행됩니다.
 
 ```
 use Illuminate\Support\Facades\Redis;
@@ -385,10 +385,10 @@ Redis::pipeline(function ($pipe) {
 ## Pub / Sub
 
 <!-- Laravel provides a convenient interface to the Redis `publish` and `subscribe` commands. These Redis commands allow you to listen for messages on a given "channel". You may publish messages to the channel from another application, or even using another programming language, allowing easy communication between applications and processes. -->
-Laravel은 Redis의 `publish`와 `subscribe` 명령어를 손쉽게 사용할 수 있는 인터페이스를 제공합니다. 이 명령어들을 사용하면 특정 "채널"에서 메시지를 실시간으로 주고받을 수 있습니다. 다른 애플리케이션이나 심지어 다른 프로그래밍 언어로도 자유롭게 채널에 메시지를 발행(publish)할 수 있기 때문에, 여러 애플리케이션과 프로세스 간의 통신이 매우 쉽습니다.
+Laravel은 Redis의 `publish` 및 `subscribe` 명령어에 대한 편리한 인터페이스를 제공합니다. 이 명령어들은 특정 "채널"에 대해 메시지를 듣고(publish: 송신, subscribe: 수신) 보낼 수 있도록 해줍니다. 다른 애플리케이션이나, 심지어 다른 언어로도 메시지를 동일 채널로 발행할 수 있으므로, 애플리케이션 또는 프로세스 간의 손쉬운 통신이 가능합니다.
 
 <!-- First, let's setup a channel listener using the `subscribe` method. We'll place this method call within an [Artisan command](/docs/9.x/artisan) since calling the `subscribe` method begins a long-running process: -->
-먼저, `subscribe` 메서드를 활용해 채널 리스너(listener)를 설정해봅니다. `subscribe` 메서드를 호출하면 장기 실행 프로세스가 시작되기 때문에 [Artisan command](/docs/9.x/artisan) 안에 구현하는 것이 보통입니다:
+먼저, `subscribe` 메서드를 사용해 채널 구독자를 설정해보겠습니다. `subscribe` 메서드는 [Artisan command](/docs/9.x/artisan) 안에서 실행하는 것이 좋은데, 구독을 시작하면 프로세스가 장시간 동작하기 때문입니다:
 
 ```
 <?php
@@ -429,7 +429,7 @@ class RedisSubscribe extends Command
 ```
 
 <!-- Now we may publish messages to the channel using the `publish` method: -->
-이제 `publish` 메서드를 사용해서 해당 채널에 메시지를 발행할 수 있습니다:
+이제 `publish` 메서드를 사용하여 해당 채널에 메시지를 발행할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Redis;
@@ -448,7 +448,7 @@ Route::get('/publish', function () {
 #### Wildcard Subscriptions
 
 <!-- Using the `psubscribe` method, you may subscribe to a wildcard channel, which may be useful for catching all messages on all channels. The channel name will be passed as the second argument to the provided closure: -->
-`psubscribe` 메서드를 이용하면 와일드카드 패턴을 사용해 여러 채널의 모든 메시지를 구독할 수 있습니다. 이렇게 하면 모든 채널, 혹은 특정 패턴의 채널 메시지를 한 번에 수신할 수 있습니다. 클로저에는 두 번째 인자로 채널 이름이 전달됩니다.
+`psubscribe` 메서드를 사용하면 와일드카드 채널에 구독할 수 있습니다. 이를 통해 모든 채널에 전송되는 메시지를 받아볼 수 있어, 활용도가 높습니다. 이때 채널 이름은 전달된 클로저의 두 번째 인수로 제공됩니다.
 
 ```
 Redis::psubscribe(['*'], function ($message, $channel) {

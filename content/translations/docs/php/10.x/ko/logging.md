@@ -24,10 +24,10 @@
 ## Introduction
 
 <!-- To help you learn more about what's happening within your application, Laravel provides robust logging services that allow you to log messages to files, the system error log, and even to Slack to notify your entire team. -->
-애플리케이션 내에서 어떤 일이 일어나고 있는지 더 잘 파악할 수 있도록, Laravel은 강력한 로깅 기능을 제공합니다. 이를 통해 메시지를 파일, 시스템 에러 로그, 또는 Slack 등으로 남길 수 있으며, 팀 전체에 알림을 보낼 수도 있습니다.
+애플리케이션 내에서 어떤 일이 일어나고 있는지 더 잘 이해할 수 있도록, Laravel은 파일, 시스템 에러 로그, 그리고 팀 전체에 알림을 보낼 수 있는 Slack 등 다양한 장소에 로그 메시지를 기록할 수 있는 강력한 로깅 서비스를 제공합니다.
 
 <!-- Laravel logging is based on "channels". Each channel represents a specific way of writing log information. For example, the `single` channel writes log files to a single log file, while the `slack` channel sends log messages to Slack. Log messages may be written to multiple channels based on their severity. -->
-Laravel의 로깅 시스템은 "채널(channel)"을 기반으로 동작합니다. 각 채널은 로그 정보를 기록하는 특정 방식을 나타냅니다. 예를 들어, `single` 채널은 하나의 로그 파일에 모든 로그를 기록하며, `slack` 채널은 Slack으로 로그를 전송합니다. 로그 메시지는 심각도에 따라 여러 채널에 동시에 기록될 수도 있습니다.
+Laravel의 로깅은 "채널(channels)" 기반으로 동작합니다. 각 채널은 로그 정보를 기록하는 특정 방식을 나타냅니다. 예를 들어, `single` 채널은 하나의 단일 로그 파일에 기록하는 반면, `slack` 채널은 로그 메시지를 Slack으로 전송합니다. 메시지는 심각도에 따라 여러 채널에 동시에 기록될 수 있습니다.
 
 <!-- Under the hood, Laravel utilizes the [Monolog](https://github.com/Seldaek/monolog) library, which provides support for a variety of powerful log handlers. Laravel makes it a cinch to configure these handlers, allowing you to mix and match them to customize your application's log handling. -->
 Laravel은 내부적으로 [Monolog](https://github.com/Seldaek/monolog) 라이브러리를 사용합니다. Monolog은 다양한 강력한 로그 핸들러를 지원하며, Laravel은 이러한 핸들러의 설정을 간단하게 할 수 있도록 도와줍니다. 여러 핸들러를 조합해 여러분의 애플리케이션에 맞는 로그 처리 방식을 쉽게 구축할 수 있습니다.
@@ -62,7 +62,7 @@ Laravel은 내부적으로 [Monolog](https://github.com/Seldaek/monolog) 라이�
 ### Available Channel Drivers
 
 <!-- Each log channel is powered by a "driver". The driver determines how and where the log message is actually recorded. The following log channel drivers are available in every Laravel application. An entry for most of these drivers is already present in your application's `config/logging.php` configuration file, so be sure to review this file to become familiar with its contents: -->
-각 로그 채널은 "드라이버(driver)"에 의해 동작합니다. 드라이버는 실제로 로그 메시지가 기록되는 방법과 위치를 결정합니다. 아래는 모든 Laravel 애플리케이션에서 사용 가능한 로그 채널 드라이버의 목록입니다. 대부분의 드라이버는 이미 `config/logging.php` 파일에 기본적으로 포함되어 있으니 꼭 내용을 확인해보시기 바랍니다.
+각 로그 채널은 "드라이버"로 동작합니다. 드라이버는 로그 메시지가 실제로 어떻게, 어디에 기록될지를 결정합니다. 모든 Laravel 애플리케이션에서 사용할 수 있는 로그 채널 드라이버는 다음과 같습니다. 대부분의 드라이버에 대한 설정 항목이 이미 `config/logging.php`에 포함되어 있으므로 파일 내용을 꼭 확인해보세요:
 
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
@@ -96,7 +96,7 @@ Name | Description
 </div>
 
 > [!NOTE]
-> `monolog` 및 `custom` 드라이버에 대한 더 자세한 내용은 [advanced channel customization](#monolog-channel-customization)를 참고하세요.
+> `monolog` 및 `custom` 드라이버에 대한 더 자세한 정보를 원하시면 [advanced channel customization](#monolog-channel-customization) 문서를 참고하세요.
 
 <a name="channel-prerequisites"></a>
 <!-- ### Channel Prerequisites -->
@@ -107,7 +107,7 @@ Name | Description
 #### Configuring the Single and Daily Channels
 
 <!-- The `single` and `daily` channels have three optional configuration options: `bubble`, `permission`, and `locking`. -->
-`single`과 `daily` 채널은 `bubble`, `permission`, `locking`의 세 가지 선택적 설정 옵션을 제공합니다.
+`single` 및 `daily` 채널은 `bubble`, `permission`, `locking` 세 가지 선택적 설정 항목을 지원합니다.
 
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
@@ -179,7 +179,7 @@ PHP, Laravel 그리고 기타 라이브러리들은 경우에 따라 일부 기�
 ```
 
 <!-- Or, you may define a log channel named `deprecations`. If a log channel with this name exists, it will always be used to log deprecations: -->
-또는, `deprecations`라는 이름의 로그 채널을 별도로 정의할 수도 있습니다. 이러한 채널이 설정되어 있다면, 사용 중단 메시지는 항상 이 채널에 기록됩니다.
+또는 `deprecations`라는 이름의 로그 채널을 직접 정의할 수도 있습니다. 만약 해당 이름의 채널이 존재하면, 항상 사용 중단 경고를 이 채널에 기록합니다:
 
 ```
 'channels' => [
@@ -195,7 +195,7 @@ PHP, Laravel 그리고 기타 라이브러리들은 경우에 따라 일부 기�
 ## Building Log Stacks
 
 <!-- As mentioned previously, the `stack` driver allows you to combine multiple channels into a single log channel for convenience. To illustrate how to use log stacks, let's take a look at an example configuration that you might see in a production application: -->
-앞서 언급한 것처럼, `stack` 드라이버를 이용하면 여러 채널을 하나의 로그 채널로 묶어 사용할 수 있습니다. 아래는 실제 운영 환경에서 볼 수 있는 예시 설정입니다.
+앞서 설명했듯, `stack` 드라이버는 여러 채널을 하나의 로그 채널로 묶어서 편리하게 쓸 수 있게 해줍니다. 실제 운영 환경에서 볼 수 있을 법한 예시 설정을 살펴보겠습니다:
 
 ```
 'channels' => [
@@ -220,7 +220,7 @@ PHP, Laravel 그리고 기타 라이브러리들은 경우에 따라 일부 기�
 ```
 
 <!-- Let's dissect this configuration. First, notice our `stack` channel aggregates two other channels via its `channels` option: `syslog` and `slack`. So, when logging messages, both of these channels will have the opportunity to log the message. However, as we will see below, whether these channels actually log the message may be determined by the message's severity / "level". -->
-이 구성을 하나씩 살펴보면, 먼저 `stack` 채널의 `channels` 옵션에 `syslog`와 `slack`이 포함되어 있습니다. 즉, 로그 메시지는 두 채널 모두에 기록될 수 있습니다. 하지만 실제로 로그가 어떤 채널에 기록될지는 메시지의 심각도(레벨)에 따라 달라질 수 있습니다.
+위 설정을 하나씩 살펴봅니다. 먼저 `stack` 채널은 `channels` 옵션을 통해 `syslog`와 `slack` 두 채널을 묶고 있습니다. 따라서 로그가 작성될 때 두 채널 모두 메시지를 로그할 기회를 갖게 됩니다. 하지만 아래 설명할 메시지 심각도 / "레벨"에 따라서 각 채널의 기록 여부가 결정됩니다.
 
 <a name="log-levels"></a>
 <!-- #### Log Levels -->
@@ -237,7 +237,7 @@ Log::debug('An informational message.');
 ```
 
 <!-- Given our configuration, the `syslog` channel will write the message to the system log; however, since the error message is not `critical` or above, it will not be sent to Slack. However, if we log an `emergency` message, it will be sent to both the system log and Slack since the `emergency` level is above our minimum level threshold for both channels: -->
-이 경우, `syslog` 채널은 메시지를 시스템 로그에 기록합니다. 하지만, 이 메시지가 `critical` 레벨 이상이 아니기 때문에 Slack에는 전송되지 않습니다. 반대로 `emergency` 레벨의 로그라면, 두 채널 모두에 메시지가 기록됩니다. 왜냐하면 `emergency`는 양쪽 채널의 최소 레벨 조건을 모두 충족하기 때문입니다.
+위 설정에서는 `syslog` 채널이 시스템 로그로 메시지를 기록합니다. 하지만 이 로그 메시지는 `critical` 이상이 아니므로 Slack으로는 전송되지 않습니다. 반면 `emergency` 레벨의 메시지를 남긴다면, 두 채널 모두 메시지를 기록하게 됩니다. 왜냐하면 `emergency`는 양쪽 채널 모두의 레벨 임계값보다 높은 심각도이기 때문입니다.
 
 ```
 Log::emergency('The system is down!');
@@ -248,7 +248,7 @@ Log::emergency('The system is down!');
 ## Writing Log Messages
 
 <!-- You may write information to the logs using the `Log` [facade](/docs/10.x/facades). As previously mentioned, the logger provides the eight logging levels defined in the [RFC 5424 specification](https://tools.ietf.org/html/rfc5424): **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info** and **debug**: -->
-로그를 작성하려면 `Log` [facade](/docs/10.x/facades)를 사용할 수 있습니다. 위에서 언급한 [RFC 5424 specification](https://tools.ietf.org/html/rfc5424)에 명시된 여덟 가지 로깅 레벨, 즉 **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, **debug** 메서드를 제공합니다.
+로그 메시지는 `Log` [facade](/docs/10.x/facades)를 사용해 남길 수 있습니다. 앞서 설명했듯이, Laravel의 logger는 [RFC 5424 specification](https://tools.ietf.org/html/rfc5424)에서 정의한 여덟 가지 로그 레벨 메서드를 제공합니다: **emergency**, **alert**, **critical**, **error**, **warning**, **notice**, **info**, **debug**입니다.
 
 ```
 use Illuminate\Support\Facades\Log;
@@ -264,7 +264,7 @@ Log::debug($message);
 ```
 
 <!-- You may call any of these methods to log a message for the corresponding level. By default, the message will be written to the default log channel as configured by your `logging` configuration file: -->
-각 메서드를 호출해 해당 레벨의 메시지를 로그로 남길 수 있습니다. 기본적으로 이 메시지는 `logging` 설정 파일에서 지정한 기본 로그 채널에 기록됩니다.
+이들 메서드를 사용해 각 레벨에 맞는 메시지를 기록할 수 있습니다. 기본적으로는 `logging` 설정 파일에 명시된 기본 로그 채널에 기록됩니다:
 
 ```
 <?php
@@ -297,7 +297,7 @@ class UserController extends Controller
 ### Contextual Information
 
 <!-- An array of contextual data may be passed to the log methods. This contextual data will be formatted and displayed with the log message: -->
-로그 메서드에 추가 정보를 담은 배열을 함께 전달할 수 있습니다. 이 컨텍스트 정보는 로그 메시지와 함께 포맷되어 표시됩니다.
+로그 메서드에 컨텍스트 데이터 배열을 전달할 수 있습니다. 이 데이터는 형식이 지정되어 로그 메시지와 함께 표시됩니다.
 
 ```
 use Illuminate\Support\Facades\Log;
@@ -306,7 +306,7 @@ Log::info('User {id} failed to login.', ['id' => $user->id]);
 ```
 
 <!-- Occasionally, you may wish to specify some contextual information that should be included with all subsequent log entries in a particular channel. For example, you may wish to log a request ID that is associated with each incoming request to your application. To accomplish this, you may call the `Log` facade's `withContext` method: -->
-경우에 따라, 특정 채널에 포함될 모든 로그 메시지에 컨텍스트 정보를 추가하고 싶을 수 있습니다. 예를 들어, 모든 요청에 대한 ID를 로그에 남기고 싶다면, `Log` 파사드의 `withContext` 메서드를 사용하세요.
+특정 채널에 기록되는 모든 이후 로그에 포함될 공통 컨텍스트 정보를 지정할 수도 있습니다. 예를 들어, 애플리케이션에 들어오는 각 요청과 연관된 고유 요청 ID를 기록하고싶을 때, `Log` 파사드의 `withContext` 메서드를 사용할 수 있습니다.
 
 ```
 <?php
@@ -378,14 +378,14 @@ class AssignRequestId
 ```
 
 > [!NOTE]
-> 큐 작업 처리를 하는 도중에 로그 컨텍스트를 공유해야 한다면, [job middleware](/docs/10.x/queues#job-middleware)를 활용할 수 있습니다.
+> 대기열에 추가된 잡을 처리하는 동안 로그 컨텍스트를 공유해야 한다면 [job middleware](/docs/10.x/queues#job-middleware)를 사용할 수 있습니다.
 
 <a name="writing-to-specific-channels"></a>
 <!-- ### Writing to Specific Channels -->
 ### Writing to Specific Channels
 
 <!-- Sometimes you may wish to log a message to a channel other than your application's default channel. You may use the `channel` method on the `Log` facade to retrieve and log to any channel defined in your configuration file: -->
-기본 채널이 아닌 다른 채널에 로그 메시지를 남기고 싶을 때는, `Log` 파사드의 `channel` 메서드를 사용하여 구성 파일에 정의된 채널을 지정할 수 있습니다.
+애플리케이션의 기본 로그 채널이 아닌 특정 채널에 메시지를 기록하고 싶을 때도 있습니다. 이 경우 `Log` 파사드의 `channel` 메서드를 사용해 구성 파일에 정의된 원하는 채널을 선택하여 로그를 기록할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Log;
@@ -394,7 +394,7 @@ Log::channel('slack')->info('Something happened!');
 ```
 
 <!-- If you would like to create an on-demand logging stack consisting of multiple channels, you may use the `stack` method: -->
-여러 채널을 묶어 임시로 로그 스택을 만들고 싶다면, `stack` 메서드를 사용하세요.
+또한, 여러 채널로 구성된 즉석 로그 스택을 만들어 쓸 수도 있습니다. 이때 `stack` 메서드를 사용하세요:
 
 ```
 Log::stack(['single', 'slack'])->info('Something happened!');
@@ -405,7 +405,7 @@ Log::stack(['single', 'slack'])->info('Something happened!');
 #### On-Demand Channels
 
 <!-- It is also possible to create an on-demand channel by providing the configuration at runtime without that configuration being present in your application's `logging` configuration file. To accomplish this, you may pass a configuration array to the `Log` facade's `build` method: -->
-`logging` 설정 파일에 따로 정의하지 않고, 런타임에 즉석으로 구성해서 채널을 만들 수도 있습니다. 이럴 땐 `Log` 파사드의 `build` 메서드에 설정 배열을 넘기면 됩니다.
+애플리케이션의 `logging` 설정 파일에 채널 설정이 없어도, 런타임 실행 시 설정 배열을 전달해 즉석 채널을 생성할 수도 있습니다. 이는 `Log` 파사드의 `build` 메서드를 통해 가능합니다:
 
 ```
 use Illuminate\Support\Facades\Log;
@@ -439,10 +439,10 @@ Log::stack(['slack', $channel])->info('Something happened!');
 ### Customizing Monolog for Channels
 
 <!-- Sometimes you may need complete control over how Monolog is configured for an existing channel. For example, you may want to configure a custom Monolog `FormatterInterface` implementation for Laravel's built-in `single` channel. -->
-가끔은 특정 Monolog 채널이 생성된 이후 Monolog 인스턴스를 완전히 제어하고 싶을 수 있습니다. 예를 들어, Laravel 내장 `single` 채널에 커스텀 Monolog `FormatterInterface` 구현을 적용하고 싶을 때가 대표적입니다.
+기존 채널에서 Monolog 구성을 완전히 제어해야 하는 경우도 있습니다. 예를 들어, Laravel 기본 `single` 채널에서 사용하는 Monolog `FormatterInterface` 구현을 직접 설정하고 싶을 때가 그렇습니다.
 
 <!-- To get started, define a `tap` array on the channel's configuration. The `tap` array should contain a list of classes that should have an opportunity to customize (or "tap" into) the Monolog instance after it is created. There is no conventional location where these classes should be placed, so you are free to create a directory within your application to contain these classes: -->
-이를 위해 채널 설정에 `tap` 배열을 추가할 수 있습니다. `tap` 배열에는 Monolog 인스턴스가 생성된 후, 그 인스턴스를 커스터마이징(또는 "tap")할 수 있는 클래스들의 목록을 나열합니다. 이 클래스들을 저장할 디렉터리는 자유롭게 만들면 되며 별도의 규칙은 없습니다.
+이를 위해서는, 해당 채널 설정에 `tap` 배열을 추가하면 됩니다. `tap` 배열에는 Monolog 인스턴스가 생성된 뒤 커스터마이징(또는 "탭")할 수 있는 클래스들의 목록을 지정합니다. 이 클래스들을 구성할 디렉터리 위치에 대한 특별한 규칙은 없으니, 원하는 위치에 자유롭게 작성해도 됩니다.
 
 ```
 'single' => [
@@ -481,17 +481,17 @@ class CustomizeFormatter
 ```
 
 > [!NOTE]
-> 모든 "tap" 클래스는 [service container](/docs/10.x/container)에서 자동으로 의존성이 주입되어 인스턴스화됩니다.
+> 모든 "tap" 클래스는 [service container](/docs/10.x/container)에서 자동으로 해석되므로, 생성자에서 의존성이 필요하면 자동 주입됩니다.
 
 <a name="creating-monolog-handler-channels"></a>
 <!-- ### Creating Monolog Handler Channels -->
 ### Creating Monolog Handler Channels
 
 <!-- Monolog has a variety of [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler) and Laravel does not include a built-in channel for each one. In some cases, you may wish to create a custom channel that is merely an instance of a specific Monolog handler that does not have a corresponding Laravel log driver.  These channels can be easily created using the `monolog` driver. -->
-Monolog은 [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler)를 제공하지만, Laravel은 모든 핸들러에 대해 기본 채널을 제공하지는 않습니다. 특정 Monolog 핸들러를 활용하고 싶지만 Laravel 기본 드라이버가 없다면, `monolog` 드라이버로 쉽게 커스텀 채널을 만들 수 있습니다.
+Monolog에는 [available handlers](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Handler)가 있지만, Laravel은 모든 핸들러에 대해 별도의 채널을 제공하지 않습니다. 따라서, Laravel 내장 로그 드라이버가 없는 특정 Monolog 핸들러 인스턴스로만 구성된 커스텀 채널을 만들고 싶을 때가 있을 수 있습니다. 이런 채널은 `monolog` 드라이버를 이용해 쉽게 생성할 수 있습니다.
 
 <!-- When using the `monolog` driver, the `handler` configuration option is used to specify which handler will be instantiated. Optionally, any constructor parameters the handler needs may be specified using the `with` configuration option: -->
-`monolog` 드라이버를 사용할 때는, `handler` 옵션에 사용할 핸들러를 지정합니다. 핸들러 생성자에 전달할 추가 인자가 있다면, `with` 옵션을 사용하세요.
+`monolog` 드라이버 사용 시, `handler` 옵션에 사용할 핸들러를 지정합니다. 핸들러에 생성자 인자가 필요하다면, `with` 옵션으로 제공할 수 있습니다.
 
 ```
 'logentries' => [
@@ -509,7 +509,7 @@ Monolog은 [available handlers](https://github.com/Seldaek/monolog/tree/main/src
 #### Monolog Formatters
 
 <!-- When using the `monolog` driver, the Monolog `LineFormatter` will be used as the default formatter. However, you may customize the type of formatter passed to the handler using the `formatter` and `formatter_with` configuration options: -->
-`monolog` 드라이버를 사용하면, 기본으로 Monolog의 `LineFormatter`가 핸들러에 적용됩니다. 하지만, `formatter` 와 `formatter_with` 옵션을 통해 포매터 타입과 옵션을 커스터마이즈할 수 있습니다.
+`monolog` 드라이버를 사용할 경우 기본 포매터는 Monolog `LineFormatter`입니다. 그러나 `formatter` 및 `formatter_with` 설정을 활용해 핸들러에 전달할 포매터 타입을 사용자 지정할 수 있습니다:
 
 ```
 'browser' => [
@@ -523,7 +523,7 @@ Monolog은 [available handlers](https://github.com/Seldaek/monolog/tree/main/src
 ```
 
 <!-- If you are using a Monolog handler that is capable of providing its own formatter, you may set the value of the `formatter` configuration option to `default`: -->
-Monolog 핸들러 자체적으로 포매터를 제공하는 경우라면, `formatter` 옵션을 `default`로 지정할 수 있습니다.
+Monolog 핸들러가 자체적으로 포매터를 제공할 수 있고, 이를 활용하고 싶다면 `formatter` 옵션 값을 `default`로 지정하면 됩니다.
 
 ```
 'newrelic' => [
@@ -538,10 +538,10 @@ Monolog 핸들러 자체적으로 포매터를 제공하는 경우라면, `forma
 #### Monolog Processors
 
 <!--  Monolog can also process messages before logging them. You can create your own processors or use the [existing processors offered by Monolog](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Processor). -->
-Monolog은 로그 메시지를 기록하기 전에 가공 처리할 수 있도록 프로세서 기능을 제공합니다. 직접 커스텀 프로세서를 만들 수도 있고, [existing processors offered by Monolog](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Processor)도 사용할 수 있습니다.
+Monolog은 로그 메시지가 기록되기 전 처리하는 프로세서도 지원합니다. 사용자가 직접 프로세서를 작성하거나, Monolog이 제공하는 [existing processors offered by Monolog](https://github.com/Seldaek/monolog/tree/main/src/Monolog/Processor)를 활용할 수 있습니다.
 
 <!--  If you would like to customize the processors for a `monolog` driver, add a `processors` configuration value to your channel's configuration: -->
-`monolog` 드라이버에서 프로세서를 지정하려면, 채널 설정에 `processors` 값을 추가하세요.
+`monolog` 드라이버에서 프로세서를 사용자 지정하려면 채널 설정에 `processors` 배열을 추가합니다:
 
 ```
  'memory' => [
@@ -568,7 +568,7 @@ Monolog은 로그 메시지를 기록하기 전에 가공 처리할 수 있도�
 ### Creating Custom Channels via Factories
 
 <!-- If you would like to define an entirely custom channel in which you have full control over Monolog's instantiation and configuration, you may specify a `custom` driver type in your `config/logging.php` configuration file. Your configuration should include a `via` option that contains the name of the factory class which will be invoked to create the Monolog instance: -->
-Monolog 인스턴스의 생성 및 설정을 전적으로 직접 제어하고 싶은 경우, `config/logging.php`에 `custom` 드라이버를 지정해 채널을 만들 수 있습니다. 이때, Monolog 인스턴스를 생성할 팩토리 클래스명을 `via` 옵션에 입력합니다.
+Monolog 인스턴스 생성과 구성을 완전히 제어하는 맞춤 채널을 만들고 싶다면, `config/logging.php`에 `custom` 드라이버 유형을 지정할 수 있습니다. 그리고 `via` 옵션에 Monolog 인스턴스를 생성할 팩토리 클래스명을 적어야 합니다:
 
 ```
 'channels' => [
@@ -580,7 +580,7 @@ Monolog 인스턴스의 생성 및 설정을 전적으로 직접 제어하고 �
 ```
 
 <!-- Once you have configured the `custom` driver channel, you're ready to define the class that will create your Monolog instance. This class only needs a single `__invoke` method which should return the Monolog logger instance. The method will receive the channels configuration array as its only argument: -->
-이제, `custom` 드라이버용 클래스를 생성하면 됩니다. 이 클래스는 단 하나의 `__invoke` 메서드만 있으면 되며, 이 메서드는 채널 설정 배열을 인자로 받아 Monolog 로거 인스턴스를 반환해야 합니다.
+`custom` 드라이버 채널을 설정한 후에는 Monolog 인스턴스를 생성하는 클래스를 작성합니다. 이 클래스는 `__invoke` 메서드 하나만 필요하며, 이 메서드는 채널 설정 배열을 받아 Monolog 로거 인스턴스를 반환하면 됩니다:
 
 ```
 <?php
@@ -606,7 +606,7 @@ class CreateCustomLogger
 ## Tailing Log Messages Using Pail
 
 <!-- Often you may need to tail your application's logs in real time. For example, when debugging an issue or when monitoring your application's logs for specific types of errors. -->
-애플리케이션 로그를 실시간으로 모니터링해야 할 때가 많습니다. 예를 들어, 문제를 디버깅하거나 특정 에러 유형을 실시간으로 감시하고 싶을 때가 있습니다.
+실시간으로 애플리케이션 로그를 확인해야 할 때가 종종 있습니다. 예를 들어, 오류를 디버깅할 때나 특정 에러 유형을 실시간으로 모니터링할 때가 해당됩니다.
 
 <!-- Laravel Pail is a package that allows you to easily dive into your Laravel application's log files directly from the command line. Unlike the standard `tail` command, Pail is designed to work with any log driver, including Sentry or Flare. In addition, Pail provides a set of useful filters to help you quickly find what you're looking for. -->
 Laravel Pail은 CLI에서 Laravel 애플리케이션 로그 파일을 손쉽게 탐색할 수 있도록 도와주는 패키지입니다. 표준 `tail` 커맨드와 달리, Pail은 Sentry나 Flare 등 어떤 로그 드라이버와도 연동됩니다. 또한, 원하는 정보를 빠르게 찾을 수 있도록 다양한 필터 기능도 제공합니다.
@@ -619,10 +619,10 @@ Laravel Pail은 CLI에서 Laravel 애플리케이션 로그 파일을 손쉽게 
 ### Installation
 
 > [!WARNING]
-> Laravel Pail은 [PHP 8.2+](https://php.net/releases/) 및 [PCNTL](https://www.php.net/manual/en/book.pcntl.php) 확장이 필요합니다.
+> Laravel Pail을 사용하려면 [PHP 8.2+](https://php.net/releases/)와 [PCNTL](https://www.php.net/manual/en/book.pcntl.php) 확장 설치가 필요합니다.
 
 <!-- To get started, install Pail into your project using the Composer package manager: -->
-먼저, Composer 패키지 매니저를 이용해 Pail을 프로젝트에 설치하세요.
+우선, Composer 패키지 관리자를 이용해 Pail을 프로젝트에 설치하세요.
 
 ```bash
 composer require laravel/pail
@@ -640,7 +640,7 @@ php artisan pail
 ```
 
 <!-- To increase the verbosity of the output and avoid truncation (…), use the `-v` option: -->
-출력의 상세 정도를 높이고 줄임표(…) 없이 전체 로그를 보려면 `-v` 옵션을 사용합니다.
+출력 내용을 좀 더 자세히 보고 누락 없이 표시하려면 `-v` 옵션을 사용합니다:
 
 ```bash
 php artisan pail -v
@@ -654,7 +654,7 @@ php artisan pail -vv
 ```
 
 <!-- To stop tailing logs, press `Ctrl+C` at any time. -->
-로그 실시간 출력을 중지하려면 언제든 `Ctrl+C`를 누르면 됩니다.
+로그 테일링을 종료하려면 언제든지 `Ctrl+C`로 중단할 수 있습니다.
 
 <a name="pail-filtering-logs"></a>
 <!-- ### Filtering Logs -->
@@ -665,7 +665,7 @@ php artisan pail -vv
 #### `--filter`
 
 <!-- You may use the `--filter` option to filter logs by their type, file, message, and stack trace content: -->
-`--filter` 옵션을 사용하면 로그의 타입, 파일, 메시지, 스택 트레이스 내용을 기준으로 필터링할 수 있습니다.
+`--filter` 옵션을 사용하면 로그를 유형, 파일, 메시지, 스택 트레이스 내용 등으로 필터링할 수 있습니다:
 
 ```bash
 php artisan pail --filter="QueryException"
@@ -676,7 +676,7 @@ php artisan pail --filter="QueryException"
 #### `--message`
 
 <!-- To filter logs by only their message, you may use the `--message` option: -->
-로그 메시지만을 기준으로 필터링하고 싶을 때는 `--message` 옵션을 사용하세요.
+메시지 내용만으로 로그를 필터링하려면 `--message` 옵션을 사용합니다:
 
 ```bash
 php artisan pail --message="User created"
@@ -687,7 +687,7 @@ php artisan pail --message="User created"
 #### `--level`
 
 <!-- The `--level` option may be used to filter logs by their [log level](#log-levels): -->
-`--level` 옵션을 사용하면 [log level](#log-levels)별로 로그를 필터링할 수 있습니다.
+`--level` 옵션은 로그 [log level](#log-levels)로 필터링할 때 사용합니다:
 
 ```bash
 php artisan pail --level=error
@@ -698,7 +698,7 @@ php artisan pail --level=error
 #### `--user`
 
 <!-- To only display logs that were written while a given user was authenticated, you may provide the user's ID to the `--user` option: -->
-특정 사용자가 인증된 상태에서 기록된 로그만 보고 싶을 땐, 해당 사용자의 ID를 `--user` 옵션에 전달하세요.
+특정 사용자가 인증된 상태에서 기록된 로그만 표시할 때는 사용자 ID를 `--user` 옵션에 넘깁니다:
 
 ```bash
 php artisan pail --user=1

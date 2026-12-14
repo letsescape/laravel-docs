@@ -98,7 +98,7 @@ Laravel 소스 코드는 GitHub에서 관리되며, 각 Laravel 프로젝트마�
 ## Support Questions
 
 <!-- Laravel's GitHub issue trackers are not intended to provide Laravel help or support. Instead, use one of the following channels: -->
-Laravel의 GitHub 이슈 트래커는 Laravel 도움말이나 지원을 제공하기 위한 곳이 아닙니다. 대신 다음 채널 중 하나를 사용하세요.
+Laravel의 GitHub 이슈 트래커는 Laravel 도움말이나 지원을 제공하기 위한 곳이 아닙니다. 대신 다음 채널 중 하나를 이용하세요.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -128,7 +128,7 @@ Laravel의 GitHub 이슈 트래커는 Laravel 도움말이나 지원을 제공�
 ## Core Development Discussion
 
 <!-- You may propose new features or improvements of existing Laravel behavior in the Laravel framework repository's [GitHub discussion board](https://github.com/laravel/framework/discussions). If you propose a new feature, please be willing to implement at least some of the code that would be needed to complete the feature. -->
-새 기능이나 기존 Laravel 동작의 개선 사항은 Laravel 프레임워크 저장소의 [GitHub discussion board](https://github.com/laravel/framework/discussions)에서 제안할 수 있습니다. 새 기능을 제안한다면, 해당 기능을 완성하는 데 필요한 코드 중 적어도 일부는 직접 구현할 의향이 있어야 합니다.
+새로운 기능 제안이나 기존 Laravel 동작의 개선 아이디어가 있다면, Laravel 프레임워크 저장소의 [GitHub discussion board](https://github.com/laravel/framework/discussions)에 제안해 주시기 바랍니다. 새로운 기능을 제안할 때에는 최소한 일부 구현 코드를 직접 작성할 의사가 있어야 합니다.
 
 <!-- Informal discussion regarding bugs, new features, and implementation of existing features takes place in the `#internals` channel of the [Laravel Discord server](https://discord.gg/laravel). Taylor Otwell, the maintainer of Laravel, is typically present in the channel on weekdays from 8am-5pm (UTC-06:00 or America/Chicago), and sporadically present in the channel at other times. -->
 버그, 새 기능, 기존 기능의 구현과 관련된 비공식 논의는 [Laravel Discord server](https://discord.gg/laravel)의 `#internals` 채널에서 이루어집니다. Laravel의 메인테이너인 Taylor Otwell은 보통 평일 오전 8시부터 오후 5시까지(UTC-06:00 또는 America/Chicago) 이 채널에 있으며, 그 외 시간에도 간헐적으로 채널에 참여합니다.
@@ -144,14 +144,14 @@ Laravel의 GitHub 이슈 트래커는 Laravel 도움말이나 지원을 제공�
 현재 릴리스와 **완전히 하위 호환되는** **마이너** 기능은 최신 안정 브랜치(현재 `12.x`)로 보낼 수 있습니다.
 
 <!-- **Major** new features or features with breaking changes should always be sent to the `master` branch, which contains the upcoming release. -->
-**메이저** 새 기능이나 호환성이 깨지는 변경 사항이 포함된 기능은 항상 다가오는 릴리스를 포함하는 `master` 브랜치로 보내야 합니다.
+**메이저** 새 기능이나 호환성을 깨는 변경이 포함된 기능은 항상 다가오는 릴리스를 포함하는 `master` 브랜치로 보내야 합니다.
 
 <a name="compiled-assets"></a>
 <!-- ## Compiled Assets -->
 ## Compiled Assets
 
 <!-- If you are submitting a change that will affect a compiled file, such as most of the files in `resources/css` or `resources/js` of the `laravel/laravel` repository, do not commit the compiled files. Due to their large size, they cannot realistically be reviewed by a maintainer. This could be exploited as a way to inject malicious code into Laravel. In order to defensively prevent this, all compiled files will be generated and committed by Laravel maintainers. -->
-`laravel/laravel` 저장소의 `resources/css` 또는 `resources/js`에 있는 대부분의 파일처럼, 컴파일된 파일에 영향을 주는 변경 사항을 제출하는 경우 컴파일된 파일을 커밋하지 마세요. 이러한 파일은 크기가 크기 때문에 메인테이너가 현실적으로 검토하기 어렵습니다. 이는 Laravel에 악성 코드를 주입하는 방법으로 악용될 수 있습니다. 이를 방어적으로 방지하기 위해, 모든 컴파일된 파일은 Laravel 메인테이너가 생성하고 커밋합니다.
+`laravel/laravel` 저장소의 `resources/css` 또는 `resources/js`에 있는 대부분의 파일처럼 컴파일된 파일에 영향을 주는 변경 사항을 제출하는 경우, 컴파일된 파일은 커밋하지 마세요. 이러한 파일은 크기가 크기 때문에 관리자가 현실적으로 검토할 수 없습니다. 이 점은 Laravel에 악성 코드를 주입하는 방법으로 악용될 수 있습니다. 이를 방어적으로 방지하기 위해 모든 컴파일된 파일은 Laravel 관리자가 생성하고 커밋합니다.
 
 <a name="ai-generated-contributions"></a>
 <!-- ## AI-Generated Contributions -->
@@ -164,10 +164,10 @@ Laravel에 제출되는 모든 pull request에 감사드립니다. 하지만 충
 기여 작업에 AI 도구를 사용하기로 했다면, 제출하기 전에 결과 코드를 반드시 직접 철저히 검토하고, 테스트하고, 이해해야 합니다.
 
 <!-- **Mass opening issues or pull requests that are entirely AI-generated will not be tolerated.** Such pull requests will be closed without review, and the contributing user may be blocked from the repository. -->
-**전적으로 AI가 생성한 이슈나 pull request를 대량으로 여는 행위는 용납되지 않습니다.** 이러한 pull request는 검토 없이 닫히며, 기여한 사용자는 저장소에서 차단될 수 있습니다.
+**전적으로 AI로 생성된 이슈나 pull request를 대량으로 여는 행위는 용납되지 않습니다.** 이러한 pull request는 검토 없이 닫히며, 기여한 사용자는 저장소에서 차단될 수 있습니다.
 
 <!-- We encourage contributors to familiarize themselves with the existing codebase, engage with the community, and submit pull requests that reflect their own understanding and careful consideration of the problem they are solving. -->
-기여자는 기존 코드베이스를 익히고, 커뮤니티와 소통하며, 자신이 해결하려는 문제에 대한 직접적인 이해와 신중한 검토가 반영된 pull request를 제출하기를 권장합니다.
+기여자들이 기존 코드베이스에 익숙해지고, 커뮤니티와 소통하며, 자신이 해결하려는 문제에 대한 이해와 신중한 고민이 반영된 pull request를 제출하기를 권장합니다.
 
 <a name="security-vulnerabilities"></a>
 <!-- ## Security Vulnerabilities -->
@@ -208,7 +208,7 @@ public function bind($abstract, $concrete = null, $shared = false)
 ```
 
 <!-- When the `@param` or `@return` attributes are redundant due to the use of native types, they can be removed: -->
-네이티브 타입을 사용하기 때문에 `@param` 또는 `@return` 속성이 중복된다면 제거할 수 있습니다.
+네이티브 타입 사용으로 인해 `@param` 또는 `@return` 속성이 중복된다면 제거할 수 있습니다.
 
 ```php
 /**
@@ -242,7 +242,7 @@ public function attachments(): array
 ### StyleCI
 
 <!-- Don't worry if your code styling isn't perfect! [StyleCI](https://styleci.io/) will automatically merge any style fixes into the Laravel repository after pull requests are merged. This allows us to focus on the content of the contribution and not the code style. -->
-코드 스타일이 완벽하지 않아도 걱정하지 마세요! [StyleCI](https://styleci.io/)는 pull request가 병합된 후 모든 스타일 수정 사항을 Laravel 저장소에 자동으로 병합합니다. 덕분에 우리는 코드 스타일이 아니라 기여 내용 자체에 집중할 수 있습니다.
+코드 스타일이 완벽하지 않아도 걱정하지 마세요! [StyleCI](https://styleci.io/)는 pull request가 병합된 후 스타일 수정 사항을 Laravel 저장소에 자동으로 병합합니다. 이를 통해 우리는 코드 스타일이 아니라 기여 내용에 집중할 수 있습니다.
 
 <a name="code-of-conduct"></a>
 <!-- ## Code of Conduct -->
@@ -260,10 +260,10 @@ Laravel 행동 강령은 Ruby 행동 강령에서 파생되었습니다. 행동 
 - When interpreting the words and actions of others, participants should always assume good intentions.
 - Behavior that can be reasonably considered harassment will not be tolerated.
 -->
-- 참가자는 반대 의견을 관용적으로 받아들여야 합니다.
-- 참가자는 자신의 언어와 행동에 개인적인 공격이나 비하성 발언이 없도록 해야 합니다.
-- 다른 사람의 말과 행동을 해석할 때, 참가자는 항상 선의를 전제로 해야 합니다.
-- 합리적으로 괴롭힘으로 간주될 수 있는 행동은 용납되지 않습니다.
+- 참가자는 서로 다른 견해를 존중해야 합니다.
+- 참가자는 자신의 언어와 행동에 인신공격이나 상대를 폄하하는 개인적 발언이 포함되지 않도록 해야 합니다.
+- 다른 사람의 말과 행동을 해석할 때 참가자는 항상 선의의 의도를 전제로 해야 합니다.
+- 합리적으로 괴롭힘으로 간주할 수 있는 행동은 용납되지 않습니다.
 
 <!-- </div> -->
 </div>

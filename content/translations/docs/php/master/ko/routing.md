@@ -113,7 +113,7 @@ Route::options($uri, $callback);
 ```
 
 <!-- Sometimes you may need to register a route that responds to multiple HTTP verbs. You may do so using the `match` method. Or, you may even register a route that responds to all HTTP verbs using the `any` method: -->
-때로는 여러 HTTP verb에 응답하는 라우트를 등록해야 할 수 있습니다. 이때는 `match` 메서드를 사용할 수 있습니다. 또는 `any` 메서드를 사용하여 모든 HTTP verb에 응답하는 라우트를 등록할 수도 있습니다.
+때로는 여러 HTTP 동사에 응답하는 라우트를 등록해야 할 수도 있습니다. `match` 방법을 사용하여 그렇게 할 수 있습니다. 또는 `any` 메서드를 사용하여 모든 HTTP 동사에 응답하는 라우트를 등록할 수도 있습니다.
 
 ```php
 Route::match(['get', 'post'], '/', function () {
@@ -126,7 +126,7 @@ Route::any('/', function () {
 ```
 
 > [!NOTE]
-> 동일한 URI를 공유하는 여러 라우트를 정의할 때는 `any`, `match`, `redirect` 메서드를 사용하는 라우트보다 `get`, `post`, `put`, `patch`, `delete`, `options` 메서드를 사용하는 라우트를 먼저 정의해야 합니다. 이렇게 해야 들어오는 요청이 올바른 라우트와 매칭됩니다.
+> 동일한 URI를 공유하는 여러 개의 라우트를 정의하는 경우 `get`, `post`, `put`, `patch`, `delete` 및 `options` 메서드를 사용하는 라우트는 `any`, `match` 및 `redirect` 메서드를 사용하는 라우트보다 먼저 정의되어야 합니다. 이렇게 하면 들어오는 요청이 올바른 라우트와 일치하게 됩니다.
 
 <a name="dependency-injection"></a>
 <!-- #### Dependency Injection -->
@@ -162,7 +162,7 @@ Route::get('/users', function (Request $request) {
 ### Redirect Routes
 
 <!-- If you are defining a route that redirects to another URI, you may use the `Route::redirect` method. This method provides a convenient shortcut so that you do not have to define a full route or controller for performing a simple redirect: -->
-다른 URI로 리다이렉트하는 라우트를 정의한다면 `Route::redirect` 메서드를 사용할 수 있습니다. 이 메서드는 단순한 리다이렉트를 수행하기 위해 전체 라우트나 컨트롤러를 정의하지 않아도 되도록 편리한 단축 방식을 제공합니다.
+다른 URI로 리디렉션되는 라우트를 정의하는 경우 `Route::redirect` 메서드를 사용할 수 있습니다. 이 방법은 간단한 리디렉션을 수행하기 위해 전체 라우트 또는 컨트롤러를 정의할 필요가 없도록 편리한 바로 가기를 제공합니다.
 
 ```php
 Route::redirect('/here', '/there');
@@ -183,7 +183,7 @@ Route::permanentRedirect('/here', '/there');
 ```
 
 > [!WARNING]
-> 리다이렉트 라우트에서 라우트 파라미터를 사용할 때, 다음 파라미터는 Laravel에서 예약되어 있으므로 사용할 수 없습니다: `destination`, `status`.
+> 리디렉션 라우트에서 라우트 파라미터를 사용할 때 `destination`과 `status`는 Laravel에서 예약한 파라미터이므로 사용할 수 없습니다.
 
 <a name="view-routes"></a>
 <!-- ### View Routes -->
@@ -199,7 +199,7 @@ Route::view('/welcome', 'welcome', ['name' => 'Taylor']);
 ```
 
 > [!WARNING]
-> 뷰 라우트에서 라우트 파라미터를 사용할 때, 다음 파라미터는 Laravel에서 예약되어 있으므로 사용할 수 없습니다: `view`, `data`, `status`, `headers`.
+> 뷰 라우트에서 라우트 파라미터를 사용할 때는 다음 파라미터를 Laravel에서 예약하므로 사용할 수 없습니다: `view`, `data`, `status`, `headers`.
 
 <a name="listing-your-routes"></a>
 <!-- ### Listing Your Routes -->
@@ -223,7 +223,7 @@ php artisan route:list -vv
 ```
 
 <!-- You may also instruct Laravel to only show routes that begin with a given URI: -->
-특정 URI로 시작하는 라우트만 표시하도록 Laravel에 지시할 수도 있습니다.
+또한 주어진 URI로 시작하는 라우트만 표시하도록 Laravel에 지시할 수도 있습니다.
 
 ```shell
 php artisan route:list --path=api
@@ -384,7 +384,7 @@ Route::get('/user/{id}/{name}', function (string $id, string $name) {
 ```
 
 <!-- For convenience, some commonly used regular expression patterns have helper methods that allow you to quickly add pattern constraints to your routes: -->
-편의를 위해 자주 사용되는 일부 정규 표현식 패턴에는 라우트에 패턴 제약을 빠르게 추가할 수 있는 헬퍼 메서드가 제공됩니다.
+편의를 위해 일반적으로 사용되는 일부 정규식 패턴에는 라우트에 패턴 제약 조건을 빠르게 추가할 수 있는 도우미 메서드가 있습니다.
 
 ```php
 Route::get('/user/{id}/{name}', function (string $id, string $name) {
@@ -448,7 +448,7 @@ Route::get('/user/{id}', function (string $id) {
 #### Encoded Forward Slashes
 
 <!-- The Laravel routing component allows all characters except `/` to be present within route parameter values. You must explicitly allow `/` to be part of your placeholder using a `where` condition regular expression: -->
-Laravel 라우팅 컴포넌트는 라우트 파라미터 값 안에 `/`를 제외한 모든 문자가 포함되는 것을 허용합니다. `/`가 플레이스홀더의 일부가 될 수 있도록 하려면 `where` 조건 정규 표현식을 사용하여 명시적으로 허용해야 합니다.
+Laravel 라우팅 컴포넌트에서는 `/`를 제외한 모든 문자를 라우트 파라미터 값에 사용할 수 있습니다. `/`를 플레이스홀더에 포함하려면 `where` 조건 정규 표현식에서 이를 명시적으로 허용해야 합니다:
 ```php
 Route::get('/search/{search}', function (string $search) {
     return $search;
@@ -456,7 +456,7 @@ Route::get('/search/{search}', function (string $search) {
 ```
 
 > [!WARNING]
-> 인코딩된 슬래시는 마지막 라우트 세그먼트 안에서만 지원됩니다.
+> 인코딩된 슬래시는 라우트의 마지막 세그먼트에서만 지원됩니다.
 
 <a name="named-routes"></a>
 <!-- ## Named Routes -->
@@ -513,7 +513,7 @@ $url = route('profile', ['id' => 1]);
 ```
 
 <!-- If you pass additional parameters in the array, those key / value pairs will automatically be added to the generated URL's query string: -->
-배열에 추가 파라미터를 전달하면, 해당 키 / 값 쌍은 생성된 URL의 쿼리 문자열에 자동으로 추가됩니다.
+파라미터 배열에 추가로 값을 더 전달하면, 해당 키와 값의 쌍이 생성된 URL의 쿼리스트링에 자동으로 추가됩니다.
 
 ```php
 Route::get('/user/{id}/profile', function (string $id) {
@@ -526,7 +526,7 @@ $url = route('profile', ['id' => 1, 'photos' => 'yes']);
 ```
 
 > [!NOTE]
-> 경우에 따라 현재 로케일처럼 URL 파라미터에 대해 요청 전체에서 사용할 기본값을 지정하고 싶을 수 있습니다. 이를 위해 [URL::defaults method](/docs/master/urls#default-values)를 사용할 수 있습니다.
+> 경우에 따라 현재 로케일처럼 URL 파라미터에 요청 전체에 적용되는 기본값을 지정하고 싶을 수 있습니다. 이를 위해 [URL::defaults method](/docs/master/urls#default-values)를 사용할 수 있습니다.
 
 <a name="inspecting-the-current-route"></a>
 <!-- #### Inspecting the Current Route -->
@@ -891,7 +891,7 @@ public function boot(): void
 ```
 
 <!-- Alternatively, you may override the `resolveRouteBinding` method on your Eloquent model. This method will receive the value of the URI segment and should return the instance of the class that should be injected into the route: -->
-또는 Eloquent 모델에서 `resolveRouteBinding` 메서드를 오버라이드할 수 있습니다. 이 메서드는 URI 세그먼트의 값을 전달받고, 라우트에 주입되어야 하는 클래스의 인스턴스를 반환해야 합니다.
+또는, Eloquent 모델에 `resolveRouteBinding` 메서드를 오버라이드하여 모델 내에서 바인딩 인스턴스 조회 로직을 정의할 수도 있습니다. 이 메서드는 URI 세그먼트의 값을 받아 라우트에 주입할 클래스의 인스턴스를 반환해야 합니다.
 
 ```php
 /**
@@ -1181,7 +1181,7 @@ php artisan config:publish cors
 이 명령어는 애플리케이션의 `config` 디렉터리 안에 `cors.php` 설정 파일을 배치합니다.
 
 > [!NOTE]
-> CORS와 CORS 헤더에 대한 자세한 내용은 [MDN web documentation on CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#The_HTTP_response_headers)를 참고하십시오.
+> CORS 및 CORS 헤더에 관한 자세한 내용은 [MDN web documentation on CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS#The_HTTP_response_headers)를 참고하세요.
 
 <a name="route-caching"></a>
 <!-- ## Route Caching -->

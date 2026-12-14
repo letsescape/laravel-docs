@@ -42,7 +42,7 @@
 Laravel의 인증 기능은 크게 "guard"와 "provider"로 구성됩니다. guard는 각 요청에서 사용자를 어떻게 인증할지 정의합니다. 예를 들어 Laravel에는 세션 저장소와 쿠키로 상태를 유지하는 `session` guard가 기본 제공됩니다.
 
 <!-- Providers define how users are retrieved from your persistent storage. Laravel ships with support for retrieving users using [Eloquent](/docs/master/eloquent) and the database query builder. However, you are free to define additional providers as needed for your application. -->
-provider는 영구 저장소에서 사용자를 어떻게 조회할지 정의합니다. Laravel은 [Eloquent](/docs/master/eloquent)와 데이터베이스 쿼리 빌더를 사용한 사용자 조회를 지원하며, 필요하다면 애플리케이션에 맞는 provider를 추가로 정의할 수도 있습니다.
+프로바이더는 사용자 정보를 영구 저장소(데이터베이스 등)에서 어떻게 가져올지 정의합니다. Laravel은 [Eloquent](/docs/master/eloquent)와 데이터베이스 쿼리 빌더를 이용해 사용자를 조회하는 기본 기능을 제공합니다. 물론 필요하다면 애플리케이션에 맞게 추가 프로바이더를 정의할 수도 있습니다.
 
 <!-- Your application's authentication configuration file is located at `config/auth.php`. This file contains several well-documented options for tweaking the behavior of Laravel's authentication services. -->
 애플리케이션의 인증 구성 파일은 `config/auth.php`에 있습니다. 이 파일에는 Laravel 인증 서비스의 동작을 조정하기 위한 잘 문서화된 몇 가지 옵션이 포함되어 있습니다.
@@ -55,7 +55,7 @@ provider는 영구 저장소에서 사용자를 어떻게 조회할지 정의합
 ### Starter Kits
 
 <!-- Want to get started fast? Install a [Laravel application starter kit](/docs/master/starter-kits) in a fresh Laravel application. After migrating your database, navigate your browser to `/register` or any other URL that is assigned to your application. The starter kits will take care of scaffolding your entire authentication system! -->
-빠르게 시작하고 싶다면 새 Laravel 애플리케이션에 [Laravel application starter kit](/docs/master/starter-kits)를 설치하세요. 데이터베이스 마이그레이션을 실행한 뒤 브라우저에서 `/register` 또는 애플리케이션에 연결된 다른 URL로 이동하면 됩니다. 스타터 키트가 전체 인증 시스템의 기본 구조를 자동으로 준비해 줍니다.
+빠르게 시작하고 싶으신가요? 새로운 Laravel 애플리케이션에 [Laravel application starter kit](/docs/master/starter-kits)를 설치해보세요. 데이터베이스 마이그레이션을 마친 후, `/register` 또는 애플리케이션에 할당된 URL로 브라우저에서 접속해 보시면 됩니다. 스타터 키트는 인증 시스템 전체의 구조를 자동으로 구성해 줍니다.
 
 <!-- **Even if you choose not to use a starter kit in your final Laravel application, installing a [starter kit](/docs/master/starter-kits) can be a wonderful opportunity to learn how to implement all of Laravel's authentication functionality in an actual Laravel project.** Since the Laravel starter kits contain authentication controllers, routes, and views for you, you can examine the code within these files to learn how Laravel's authentication features may be implemented. -->
 **최종 Laravel 애플리케이션에서 스타터 키트를 사용하지 않더라도 [starter kit](/docs/master/starter-kits)를 한 번 설치해 보면 실제 Laravel 프로젝트에서 인증 기능이 어떻게 구성되는지 배우는 데 큰 도움이 됩니다.** Laravel 스타터 키트에는 인증용 컨트롤러, 라우트, 뷰가 포함되어 있으므로 관련 파일의 코드를 살펴보면 Laravel의 인증 기능이 어떻게 구현되는지 이해할 수 있습니다.
@@ -175,7 +175,7 @@ $id = Auth::id();
 ```
 
 <!-- Alternatively, once a user is authenticated, you may access the authenticated user via an `Illuminate\Http\Request` instance. Remember, type-hinted classes will automatically be injected into your controller methods. By type-hinting the `Illuminate\Http\Request` object, you may gain convenient access to the authenticated user from any controller method in your application via the request's `user` method: -->
-또는 사용자가 인증되면 `Illuminate\Http\Request` 인스턴스를 통해 인증된 사용자에 액세스할 수 있습니다. 타입힌트 클래스가 컨트롤러 메서드에 자동으로 삽입된다는 점을 기억하세요. `Illuminate\Http\Request` 객체를 타입힌트하면 요청의 `user` 메서드를 통해 애플리케이션의 모든 컨트롤러 메서드에서 인증된 사용자에 편리하게 액세스할 수 있습니다.
+인증이 완료된 후라면, `Illuminate\Http\Request` 인스턴스를 통해서도 인증된 사용자에 접근할 수 있습니다. 타입힌트가 지정된 클래스는 컨트롤러 메서드에 자동으로 주입됩니다. 컨트롤러 메서드에서 `Illuminate\Http\Request` 타입힌트를 지정하면 언제든 `user` 메서드를 통해 인증된 사용자를 조회할 수 있습니다.
 
 ```php
 <?php
@@ -352,7 +352,7 @@ Laravel의 리디렉터가 제공하는 `intended` 메서드는 인증 미들웨
 #### Specifying Additional Conditions
 
 <!-- If you wish, you may also add extra query conditions to the authentication query in addition to the user's email and password. To accomplish this, we may simply add the query conditions to the array passed to the `attempt` method. For example, we may verify that the user is marked as "active": -->
-원하는 경우 사용자의 이메일 및 비밀번호 외에 추가 쿼리 조건을 인증 쿼리에 추가할 수도 있습니다. 이를 달성하려면 `attempt` 메서드에 전달된 배열에 쿼리 조건을 추가하기만 하면 됩니다. 예를 들어, 사용자가 "활성"으로 표시되어 있는지 확인할 수 있습니다.
+원하는 경우 사용자의 이메일 및 비밀번호 외에 추가 쿼리 조건을 인증 쿼리에 추가할 수도 있습니다. 이를 달성하려면 `attempt` 메서드에 전달된 배열에 쿼리 조건을 추가하기만 하면 됩니다. 예를 들어, 사용자가 "active"으로 표시되어 있는지 확인할 수 있습니다.
 
 ```php
 if (Auth::attempt(['email' => $email, 'password' => $password, 'active' => 1])) {
@@ -427,7 +427,7 @@ if (Auth::attempt(['email' => $email, 'password' => $password], $remember)) {
 ```
 
 <!-- If your application offers "remember me" functionality, you may use the `viaRemember`  method to determine if the currently authenticated user was authenticated using the "remember me" cookie: -->
-애플리케이션이 "기억하기" 기능을 제공하는 경우 `viaRemember` 메서드를 사용하여 현재 인증된 사용자가 "기억하기" 쿠키를 사용하여 인증되었는지 확인할 수 있습니다.
+애플리케이션에서 "로그인 상태 유지" 기능을 제공한다면, `viaRemember` 메서드로 현재 사용자가 "로그인 상태 유지" 쿠키를 통해 인증되었는지 확인할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Auth;
@@ -643,7 +643,7 @@ Auth::logoutOtherDevices($currentPassword);
 ### Configuration
 
 <!-- After confirming their password, a user will not be asked to confirm their password again for three hours. However, you may configure the length of time before the user is re-prompted for their password by changing the value of the `password_timeout` configuration value within your application's `config/auth.php` configuration file. -->
-비밀번호를 한 번 확인하면 이후 3시간 동안은 다시 비밀번호를 묻지 않습니다. 이 시간은 애플리케이션의 `config/auth.php` 설정 파일에서 `password_timeout` 값을 변경해 조정할 수 있습니다.
+비밀번호를 재확인한 후 동일 사용자는 3시간 동안 다시 비밀번호를 확인하지 않아도 됩니다. 이 시간 간격은 애플리케이션의 `config/auth.php` 파일에서 `password_timeout` 값을 변경하면 설정할 수 있습니다.
 
 <a name="password-confirmation-routing"></a>
 <!-- ### Routing -->
@@ -794,7 +794,7 @@ public function boot(): void
 ```
 
 <!-- Finally, you may reference the guard when assigning the authentication middleware to a route: -->
-마지막으로 인증 미들웨어를 라우트에 적용할 때 이 guard를 참조하면 됩니다.
+마지막으로, 라우트에 인증 미들웨어를 할당할 때 해당 가드를 참조하면 됩니다.
 
 ```php
 Route::middleware('auth:api')->group(function () {

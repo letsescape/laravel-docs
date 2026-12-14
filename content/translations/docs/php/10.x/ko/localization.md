@@ -24,7 +24,7 @@
 Laravel의 로컬라이제이션(localization, 다국어 지원) 기능을 사용하면, 다양한 언어의 문자열을 쉽게 가져올 수 있습니다. 이를 통해 하나의 애플리케이션에서 여러 언어를 편리하게 지원할 수 있습니다.
 
 <!-- Laravel provides two ways to manage translation strings. First, language strings may be stored in files within the application's `lang` directory. Within this directory, there may be subdirectories for each language supported by the application. This is the approach Laravel uses to manage translation strings for built-in Laravel features such as validation error messages: -->
-Laravel은 번역 문자열을 관리하는 두 가지 방법을 제공합니다. 첫 번째 방법은 애플리케이션의 `lang` 디렉터리 내에 언어 파일을 저장하는 것입니다. 이 디렉터리 안에는 애플리케이션에서 지원하는 언어별로 각각의 하위 디렉터리가 존재할 수 있습니다. 이 방식은 유효성 검증 에러 메시지 등 Laravel의 기본 기능에서 사용하는 번역 문자열을 저장할 때 사용됩니다.
+Laravel은 번역 문자열을 관리하는 두 가지 방식을 제공합니다. 첫 번째는 애플리케이션의 `lang` 디렉터리에 파일로 저장하는 방법입니다. 이 디렉터리 내에는 애플리케이션에서 지원하는 각 언어별 하위 디렉터리가 존재할 수 있습니다. 이 방식은 Laravel에서 내장 기능(예: 유효성 검증 오류 메시지)의 번역 문자열을 관리할 때 주로 사용합니다:
 
 
 ```
@@ -46,14 +46,14 @@ Laravel은 번역 문자열을 관리하는 두 가지 방법을 제공합니다
 ```
 
 <!-- We'll discuss each approach to managing translation strings within this documentation. -->
-이 문서에서는 각각의 번역 문자열 관리 방식에 대해 자세히 설명합니다.
+이 문서에서는 두 가지 번역 문자열 관리 방식을 차례로 설명합니다.
 
 <a name="publishing-the-language-files"></a>
 <!-- ### Publishing the Language Files -->
 ### Publishing the Language Files
 
 <!-- By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files or create your own, you should scaffold the `lang` directory via the `lang:publish` Artisan command. The `lang:publish` command will create the `lang` directory in your application and publish the default set of language files used by Laravel: -->
-기본적으로 Laravel 애플리케이션 스캐폴딩에는 `lang` 디렉터리가 포함되어 있지 않습니다. 만약 Laravel의 언어 파일을 커스터마이즈하거나 직접 만들고 싶다면, `lang:publish` Artisan 명령어로 `lang` 디렉터리를 스캐폴딩해야 합니다. `lang:publish` 명령어는 애플리케이션에 `lang` 디렉터리를 생성하고 Laravel에서 사용하는 기본 언어 파일들을 배포합니다.
+기본적으로 Laravel 애플리케이션 골격에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel 언어 파일을 사용자화하거나 직접 생성하려면 `lang:publish` Artisan 명령어로 `lang` 디렉터리를 스캐폴딩하는 것이 좋습니다. `lang:publish` 명령어는 애플리케이션에 `lang` 디렉터리를 생성하고 Laravel에서 사용하는 기본 언어 파일 세트를 배포합니다:
 
 ```shell
 php artisan lang:publish
@@ -67,7 +67,7 @@ php artisan lang:publish
 애플리케이션의 기본 언어(로케일)는 `config/app.php` 설정 파일의 `locale` 옵션에 저장되어 있습니다. 여러분의 애플리케이션에 맞게 이 값을 자유롭게 수정하실 수 있습니다.
 
 <!-- You may modify the default language for a single HTTP request at runtime using the `setLocale` method provided by the `App` facade: -->
-실행 중에 한 번의 HTTP 요청에 대해 기본 언어를 변경하고 싶다면, `App` 파사드에서 제공하는 `setLocale` 메서드를 사용할 수 있습니다.
+실행 중 단일 HTTP 요청에 대해 기본 언어를 변경하려면 `App` 파사드에서 제공하는 `setLocale` 메서드를 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\App;
@@ -84,7 +84,7 @@ Route::get('/greeting/{locale}', function (string $locale) {
 ```
 
 <!-- You may configure a "fallback language", which will be used when the active language does not contain a given translation string. Like the default language, the fallback language is also configured in the `config/app.php` configuration file: -->
-"폴백 언어(fallback language)"도 설정할 수 있습니다. 폴백 언어란 현재 사용 중인 언어 파일에 특정 번역 문자열이 없을 때 대신 사용할 언어를 의미합니다. 폴백 언어 역시 `config/app.php` 파일에서 설정합니다.
+"대체 언어(fallback language)"도 설정할 수 있습니다. 대체 언어는 현재 활성화된 언어에 특정 번역 문자열이 없을 때 사용됩니다. 기본 언어와 마찬가지로 `config/app.php` 설정 파일에서 지정합니다.
 
 ```
 'fallback_locale' => 'en',
@@ -95,7 +95,7 @@ Route::get('/greeting/{locale}', function (string $locale) {
 #### Determining the Current Locale
 
 <!-- You may use the `currentLocale` and `isLocale` methods on the `App` facade to determine the current locale or check if the locale is a given value: -->
-현재 애플리케이션의 로케일이 무엇인지 확인하거나, 특정 로케일과 일치하는지 확인할 때는 `App` 파사드의 `currentLocale` 및 `isLocale` 메서드를 사용할 수 있습니다.
+현재 애플리케이션에서 어떤 로케일이 사용되고 있는지 확인하거나, 특정 로케일과 일치하는지 확인하려면 `App` 파사드의 `currentLocale` 및 `isLocale` 메서드를 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\App;
@@ -112,7 +112,7 @@ if (App::isLocale('en')) {
 ### Pluralization Language
 
 <!-- You may instruct Laravel's "pluralizer", which is used by Eloquent and other portions of the framework to convert singular strings to plural strings, to use a language other than English. This may be accomplished by invoking the `useLanguage` method within the `boot` method of one of your application's service providers. The pluralizer's currently supported languages are: `french`, `norwegian-bokmal`, `portuguese`, `spanish`, and `turkish`: -->
-Eloquent 등 Laravel의 여러 내부 기능에서 단수 문자열을 복수로 변환할 때 사용하는 "pluralizer(복수형 변환기)"의 언어를 영문이 아닌 다른 언어로 지정할 수 있습니다. 이 작업은 애플리케이션의 서비스 프로바이더 클래스에서 `boot` 메서드 안에서 `useLanguage` 메서드를 호출해 설정합니다. 현재 복수형 변환기에서 지원하는 언어는 `french`, `norwegian-bokmal`, `portuguese`, `spanish`, `turkish`입니다.
+Laravel의 "플루럴라이저(pluralizer)"는 Eloquent나 프레임워크 내 여러 부분에서 단어의 단수형을 복수형으로 변환할 때 사용됩니다. 이 플루럴라이저가 영어가 아닌 다른 언어를 사용하도록 지정할 수 있습니다. 이를 위해서는 애플리케이션 서비스 프로바이더 중 하나의 `boot` 메서드에서 `useLanguage` 메서드를 호출하면 됩니다. 플루럴라이저에서 현재 지원하는 언어는 다음과 같습니다: `french`, `norwegian-bokmal`, `portuguese`, `spanish`, `turkish`.
 
 ```
 use Illuminate\Support\Pluralizer;
@@ -129,7 +129,7 @@ public function boot(): void
 ```
 
 > [!WARNING]
-> 복수형 변환기 언어를 커스터마이즈할 경우, Eloquent 모델의 [table names](/docs/10.x/eloquent#table-names)을 명시적으로 지정하는 것이 좋습니다.
+> 플루럴라이저 언어를 커스터마이즈했다면, Eloquent 모델의 [table names](/docs/10.x/eloquent#table-names)을 명시적으로 정의하는 것이 좋습니다.
 
 <a name="defining-translation-strings"></a>
 <!-- ## Defining Translation Strings -->
@@ -140,7 +140,7 @@ public function boot(): void
 ### Using Short Keys
 
 <!-- Typically, translation strings are stored in files within the `lang` directory. Within this directory, there should be a subdirectory for each language supported by your application. This is the approach Laravel uses to manage translation strings for built-in Laravel features such as validation error messages: -->
-일반적으로 번역 문자열은 `lang` 디렉터리 내의 언어 파일들에 저장합니다. 이 디렉터리 안에는 애플리케이션에서 지원하는 언어별 하위 디렉터리가 있어야 합니다. 이 방법은 Laravel의 내장 기능(예: 유효성 검증 오류 메시지 등)에서 사용하는 번역 문자열을 관리하는 방식입니다.
+일반적으로 번역 문자열은 `lang` 디렉터리 내 파일에 저장합니다. 이 디렉터리 내부에는 애플리케이션에서 지원하는 각 언어별 하위 디렉터리가 있어야 합니다. 이 방식은 Laravel의 내장 기능(예: 유효성 검증 메시지) 번역 문자열 관리에 사용됩니다:
 
 
 ```
@@ -153,7 +153,7 @@ public function boot(): void
 
 
 <!-- All language files return an array of keyed strings. For example: -->
-모든 언어 파일은 키가 할당된 문자열 배열을 반환해야 합니다. 예를 들면 다음과 같습니다.
+모든 언어 파일은 키(key)와 번역 문자열로 이루어진 배열을 반환해야 합니다. 예를 들어 아래와 같습니다.
 
 ```
 <?php
@@ -166,17 +166,17 @@ return [
 ```
 
 > [!WARNING]
-> 지역에 따라 구분되는 언어(예: ‘en_GB’)의 디렉터리 이름은 ISO 15897 규격에 따라 작성해야 합니다. 예를 들어, 영국 영어의 경우 "en-gb" 대신 "en_GB"로 디렉터리명을 지정하세요.
+> 국가/지역에 따라 차이가 있는 언어에는 ISO 15897 규격에 맞춰 폴더 이름을 정해야 합니다. 예를 들어 영국식 영어는 "en-gb" 대신 "en_GB"로 폴더명을 만들어야 합니다.
 
 <a name="using-translation-strings-as-keys"></a>
 <!-- ### Using Translation Strings as Keys -->
 ### Using Translation Strings as Keys
 
 <!-- For applications with a large number of translatable strings, defining every string with a "short key" can become confusing when referencing the keys in your views and it is cumbersome to continually invent keys for every translation string supported by your application. -->
-번역할 문자열의 수가 많은 애플리케이션의 경우, 각각의 문자열에 짧은 키(short key)를 지정하면 뷰에서 키를 참조할 때 혼란을 일으키거나, 모든 번역 문자열마다 새로운 키를 만들어야 해서 번거로울 수 있습니다.
+번역 가능한 문자열이 많은 애플리케이션에서는 모든 문자열을 "짧은 키"로 정의하면 뷰에서 키를 참조할 때 혼란스러워질 수 있고, 지원하는 모든 번역 문자열마다 키를 계속 새로 만들어 내는 것도 번거롭습니다.
 
 <!-- For this reason, Laravel also provides support for defining translation strings using the "default" translation of the string as the key. Language files that use translation strings as keys are stored as JSON files in the `lang` directory. For example, if your application has a Spanish translation, you should create a `lang/es.json` file: -->
-이런 이유로, Laravel에서는 번역 문자열의 "원래 내용" 자체를 키로 사용해서 번역을 정의하는 방식도 지원합니다. 이렇게 번역 문자열을 키로 사용하는 언어 파일은 `lang` 디렉터리 내에 JSON 파일로 저장됩니다. 예를 들어, 스페인어 번역이 필요한 경우 `lang/es.json` 파일을 생성할 수 있습니다.
+이러한 이유로 Laravel은 문자열의 "기본" 번역 자체를 키로 사용해 번역 문자열을 정의하는 방식도 지원합니다. 번역 문자열을 키로 사용하는 언어 파일은 `lang` 디렉터리에 JSON 파일로 저장합니다. 예를 들어 애플리케이션이 스페인어 번역을 지원한다면 `lang/es.json` 파일을 만들어야 합니다:
 
 ```json
 {
@@ -202,7 +202,7 @@ echo __('messages.welcome');
 ```
 
 <!-- If the specified translation string does not exist, the `__` function will return the translation string key. So, using the example above, the `__` function would return `messages.welcome` if the translation string does not exist. -->
-만약 요청한 번역 문자열이 존재하지 않을 경우, `__` 함수는 번역 문자열의 키를 그대로 반환합니다. 위 예시에서 번역 문자열이 없으면 `__` 함수는 `messages.welcome`을 반환합니다.
+만약 지정한 번역 문자열이 없으면 `__` 함수는 번역 문자열 키를 반환합니다. 따라서 위 예시에서 해당 번역 문자열이 없으면 `__` 함수는 `messages.welcome`을 반환합니다.
 
 <!--  If you are using your [default translation strings as your translation keys](#using-translation-strings-as-keys), you should pass the default translation of your string to the `__` function; -->
 [default translation strings as your translation keys](#using-translation-strings-as-keys)을 활용하는 경우, 문자열의 기본값(원본 내용)을 `__` 함수에 그대로 전달하면 됩니다.
@@ -233,14 +233,14 @@ echo __('I love programming.');
 ```
 
 <!-- To replace the placeholders when retrieving a translation string, you may pass an array of replacements as the second argument to the `__` function: -->
-번역 문자열을 가져올 때 치환할 값은 `__` 함수의 두 번째 인자로 배열 형식으로 전달하면, 해당 플레이스홀더가 해당 값으로 치환됩니다.
+번역 문자열을 가져올 때 플레이스홀더에 해당하는 값을 넣고 싶다면, `__` 함수의 두 번째 인수로 치환할 데이터를 배열 형태로 전달하면 됩니다.
 
 ```
 echo __('messages.welcome', ['name' => 'dayle']);
 ```
 
 <!-- If your placeholder contains all capital letters, or only has its first letter capitalized, the translated value will be capitalized accordingly: -->
-플레이스홀더가 모두 대문자이거나 첫 글자만 대문자인 경우, 치환되는 값 역시 해당 형식에 맞춰 집어넣어집니다.
+플레이스홀더가 전부 대문자거나 첫 글자만 대문자일 경우, 치환된 값도 대응되는 형식으로 자동 변환됩니다:
 
 ```
 'welcome' => 'Welcome, :NAME', // Welcome, DAYLE
@@ -252,10 +252,10 @@ echo __('messages.welcome', ['name' => 'dayle']);
 #### Object Replacement Formatting
 
 <!-- If you attempt to provide an object as a translation placeholder, the object's `__toString` method will be invoked. The [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) method is one of PHP's built-in "magic methods". However, sometimes you may not have control over the `__toString` method of a given class, such as when the class that you are interacting with belongs to a third-party library. -->
-플레이스홀더 값으로 객체를 전달하면, 해당 객체의 `__toString` 메서드가 호출됩니다. [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) 메서드는 PHP의 매직 메서드 중 하나입니다. 하지만 때로는, 사용하는 클래스가 외부 라이브러리 소속 등으로 인해 여러분이 `__toString` 메서드를 직접 제어할 수 없는 경우가 있을 수 있습니다.
+치환값으로 객체를 전달하면, 해당 객체의 `__toString` 메서드가 호출됩니다. [`__toString`](https://www.php.net/manual/en/language.oop5.magic.php#object.tostring) 메서드는 PHP에 내장된 "매직 메서드" 중 하나입니다. 단, 서드파티 라이브러리 등 자신의 통제가 불가능한 클래스에서는 `__toString` 동작을 변경할 수 없는 경우도 있습니다.
 
 <!-- In these cases, Laravel allows you to register a custom formatting handler for that particular type of object. To accomplish this, you should invoke the translator's `stringable` method. The `stringable` method accepts a closure, which should type-hint the type of object that it is responsible for formatting. Typically, the `stringable` method should be invoked within the `boot` method of your application's `AppServiceProvider` class: -->
-이럴 때는 Laravel의 커스텀 포맷팅 핸들러를 등록할 수 있습니다. 이를 위해서는 번역기의 `stringable` 메서드를 사용하면 됩니다. `stringable` 메서드는 클로저(익명 함수)를 인자로 받으며, 이 클로저는 포맷팅할 객체 타입을 타입힌트로 지정해야 합니다. 보통 `stringable` 메서드는 애플리케이션의 `AppServiceProvider` 클래스의 `boot` 메서드에서 호출합니다.
+이때 Laravel에서는 특정 객체 유형에 대해 커스텀 포맷팅 핸들러를 등록할 수 있습니다. 이를 위해 번역자(translator)의 `stringable` 메서드를 호출하면 됩니다. `stringable` 메서드는 클로저를 받으며, 이 클로저는 포맷팅을 책임질 객체 타입을 타입힌트로 명시해야 합니다. 보통 `stringable` 메서드는 애플리케이션 `AppServiceProvider` 클래스의 `boot` 메서드 내에서 호출합니다:
 
 ```
 use Illuminate\Support\Facades\Lang;
@@ -277,14 +277,14 @@ public function boot(): void
 ### Pluralization
 
 <!-- Pluralization is a complex problem, as different languages have a variety of complex rules for pluralization; however, Laravel can help you translate strings differently based on pluralization rules that you define. Using a `|` character, you may distinguish singular and plural forms of a string: -->
-복수형 표현은 언어마다 규칙이 달라 복잡하지만, Laravel에서는 복수형 규칙에 따라 다른 방식으로 문자열을 번역할 수 있도록 도와줍니다. `|` 기호를 사용해 단수형과 복수형을 구분할 수 있습니다.
+복수형 처리는 언어마다 다양한 복잡한 규칙이 있으므로 까다로운 문제이지만, Laravel은 사용자가 정의한 복수형 규칙에 따라 다르게 번역할 수 있게 도와줍니다. `|` 문자로 단수형과 복수형 구분이 가능합니다:
 
 ```
 'apples' => 'There is one apple|There are many apples',
 ```
 
 <!-- Of course, pluralization is also supported when using [translation strings as keys](#using-translation-strings-as-keys): -->
-[translation strings as keys](#using-translation-strings-as-keys)을 사용할 때도 복수형 처리를 지원합니다.
+물론 [translation strings as keys](#using-translation-strings-as-keys)에서도 복수형을 지원합니다:
 
 ```json
 {
@@ -293,14 +293,14 @@ public function boot(): void
 ```
 
 <!-- You may even create more complex pluralization rules which specify translation strings for multiple ranges of values: -->
-또한 복수형 규칙을 더 세밀하게 만들어, 값의 범위별로 여러 개의 번역 문자열을 지정할 수도 있습니다.
+더욱 복잡한 복수형 규칙도 만들 수 있습니다. 예를 들어, 여러 개수 구간별 메시지를 지정할 수 있습니다:
 
 ```
 'apples' => '{0} There are none|[1,19] There are some|[20,*] There are many',
 ```
 
 <!-- After defining a translation string that has pluralization options, you may use the `trans_choice` function to retrieve the line for a given "count". In this example, since the count is greater than one, the plural form of the translation string is returned: -->
-복수형 옵션이 포함된 번역 문자열을 정의한 후에는, `trans_choice` 함수를 사용해 원하는 "개수"에 맞는 번역 문자열을 가져올 수 있습니다. 예시에서, 개수가 1보다 크다면 복수형이 반환됩니다.
+복수형 옵션이 포함된 번역 문자열을 정의한 뒤에는 `trans_choice` 함수를 사용해 주어진 "개수"에 맞는 문장 형태를 가져옵니다. 아래 예에서는 1보다 크므로 복수형 번역 문자열이 반환됩니다:
 
 ```
 echo trans_choice('messages.apples', 10);
@@ -316,7 +316,7 @@ echo trans_choice('time.minutes_ago', 5, ['value' => 5]);
 ```
 
 <!-- If you would like to display the integer value that was passed to the `trans_choice` function, you may use the built-in `:count` placeholder: -->
-`trans_choice` 함수에 전달한 정수 값을 번역 결과에 표시하고 싶을 때는 내장 플레이스홀더인 `:count`를 사용할 수 있습니다.
+`trans_choice` 함수에 전달한 정수 값을 표시하고 싶을 때는 내장 플레이스홀더인 `:count`를 사용할 수 있습니다:
 
 ```
 'apples' => '{0} There are none|{1} There is one|[2,*] There are :count',
@@ -330,4 +330,4 @@ echo trans_choice('time.minutes_ago', 5, ['value' => 5]);
 일부 패키지는 자체 언어 파일을 함께 제공합니다. 패키지의 기본 파일을 직접 변경하지 않고도 번역 내용을 수정하려면, 여러분의 프로젝트의 `lang/vendor/{package}/{locale}` 경로에 오버라이드할 파일을 추가하면 됩니다.
 
 <!-- So, for example, if you need to override the English translation strings in `messages.php` for a package named `skyrim/hearthfire`, you should place a language file at: `lang/vendor/hearthfire/en/messages.php`. Within this file, you should only define the translation strings you wish to override. Any translation strings you don't override will still be loaded from the package's original language files. -->
-예를 들어, `skyrim/hearthfire`라는 패키지의 영어 `messages.php` 번역 문자열을 오버라이드하려면, `lang/vendor/hearthfire/en/messages.php` 파일을 생성하세요. 이 파일에는 오버라이드하고 싶은 문자열만 정의하면 됩니다. 오버라이드하지 않은 번역 문자열은 패키지의 원본 언어 파일에서 계속해서 불러와집니다.
+예를 들어, `skyrim/hearthfire`라는 패키지에서 `messages.php`의 영문 번역 문자열만 오버라이딩하고 싶다면, `lang/vendor/hearthfire/en/messages.php`에 해당 언어 파일을 두면 됩니다. 이 파일에는 오버라이딩할 번역 문자열만 정의하면 됩니다. 오버라이딩하지 않은 번역 항목은 여전히 패키지의 원래 언어 파일에서 불러옵니다.

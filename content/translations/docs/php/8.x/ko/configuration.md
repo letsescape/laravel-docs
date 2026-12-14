@@ -16,26 +16,26 @@
 ## Introduction
 
 <!-- All of the configuration files for the Laravel framework are stored in the `config` directory. Each option is documented, so feel free to look through the files and get familiar with the options available to you. -->
-Laravel 프레임워크의 모든 설정 파일은 `config` 디렉토리에 저장되어 있습니다. 각 옵션에는 문서가 작성되어 있으니, 파일을 살펴보면서 어떤 옵션들이 있는지 익숙해지면 좋습니다.
+Laravel 프레임워크의 모든 구성 파일은 `config` 디렉토리에 저장되어 있습니다. 각 옵션에는 문서가 제공되어 있으니 파일을 자세히 살펴보고 사용할 수 있는 옵션에 익숙해지시기 바랍니다.
 
 <!-- These configuration files allow you to configure things like your database connection information, your mail server information, as well as various other core configuration values such as your application timezone and encryption key. -->
-이 설정 파일들을 통해 데이터베이스 연결 정보, 메일 서버 정보뿐만 아니라 애플리케이션의 타임존, 암호화 키 등 핵심 설정 값도 구성할 수 있습니다.
+이 설정 파일들은 데이터베이스 연결 정보, 메일 서버 정보와 같은 주요 환경 구성 값뿐만 아니라, 애플리케이션의 기본 타임존이나 암호화 키 등 다양한 핵심 설정 값들을 구성할 수 있도록 해줍니다.
 
 <a name="environment-configuration"></a>
 <!-- ## Environment Configuration -->
 ## Environment Configuration
 
 <!-- It is often helpful to have different configuration values based on the environment where the application is running. For example, you may wish to use a different cache driver locally than you do on your production server. -->
-애플리케이션이 실행되는 환경에 따라 서로 다른 설정 값이 필요할 때가 많습니다. 예를 들어, 로컬에서는 실제 운영 서버와는 다른 캐시 드라이버를 사용하고 싶을 수 있습니다.
+애플리케이션이 실행되는 환경에 따라 서로 다른 구성 값을 사용하는 것이 흔히 도움이 됩니다. 예를 들어, 로컬 환경과 운영 서버에서는 서로 다른 캐시 드라이버를 사용할 수 있습니다.
 
 <!-- To make this a cinch, Laravel utilizes the [DotEnv](https://github.com/vlucas/phpdotenv) PHP library. In a fresh Laravel installation, the root directory of your application will contain a `.env.example` file that defines many common environment variables. During the Laravel installation process, this file will automatically be copied to `.env`. -->
-이런 작업을 간편하게 하기 위해 Laravel은 [DotEnv](https://github.com/vlucas/phpdotenv) PHP 라이브러리를 사용합니다. 새롭게 Laravel을 설치하면, 애플리케이션의 루트 디렉토리에 `.env.example` 파일이 생성되어 다양한 환경 변수가 정의되어 있습니다. Laravel 설치 과정에서는 이 파일이 자동으로 `.env` 파일로 복사됩니다.
+이를 간편하게 관리할 수 있도록, Laravel은 [DotEnv](https://github.com/vlucas/phpdotenv) PHP 라이브러리를 활용합니다. 새로 설치된 Laravel에는 애플리케이션 루트 디렉토리에 `.env.example` 파일이 포함되어 있으며, 여기에는 여러 일반적인 환경 변수가 정의되어 있습니다. Laravel 설치 과정에서 이 파일이 자동으로 `.env` 파일로 복사됩니다.
 
 <!-- Laravel's default `.env` file contains some common configuration values that may differ based on whether your application is running locally or on a production web server. These values are then retrieved from various Laravel configuration files within the `config` directory using Laravel's `env` function. -->
-Laravel의 기본 `.env` 파일에는 로컬 환경과 운영 웹 서버 환경에 따라 달라질 수 있는 몇 가지 일반적인 설정 값들이 들어 있습니다. 이 값들은 Laravel의 `env` 함수를 통해 `config` 디렉토리 내의 다양한 설정 파일에서 사용됩니다.
+Laravel의 기본 `.env` 파일에는 로컬 개발 환경과 운영 서버 환경에서 서로 달라질 수 있는 일반적인 설정 값들이 담겨 있습니다. 이 값들은 `config` 디렉터리 안의 여러 Laravel 설정 파일에서 Laravel의 `env` 함수를 통해 불러오게 됩니다.
 
 <!-- If you are developing with a team, you may wish to continue including a `.env.example` file with your application. By putting placeholder values in the example configuration file, other developers on your team can clearly see which environment variables are needed to run your application. -->
-여러 명이 함께 개발을 한다면, 애플리케이션에 `.env.example` 파일을 계속 포함하고 관리하는 것을 추천합니다. 예시 파일에 플레이스홀더 값을 적어두면, 팀의 다른 개발자들도 애플리케이션을 실행하는 데 필요한 환경 변수를 쉽게 확인할 수 있습니다.
+여러분이 팀 개발을 하고 있다면, `.env.example` 파일을 계속 소스 코드에 포함해두는 것이 좋습니다. 예시 파일에 플레이스홀더 값들을 미리 넣어두면, 동료 개발자들도 어떤 환경 변수가 필요한지 쉽게 파악할 수 있습니다.
 
 > [!TIP]
 > `.env` 파일의 어떤 변수든 서버 환경 변수나 시스템 환경 변수 등 외부 환경 변수로 덮어쓸 수 있습니다.
@@ -59,7 +59,7 @@ Laravel의 기본 `.env` 파일에는 로컬 환경과 운영 웹 서버 환경�
 ### Environment Variable Types
 
 <!-- All variables in your `.env` files are typically parsed as strings, so some reserved values have been created to allow you to return a wider range of types from the `env()` function: -->
-`.env` 파일에 있는 모든 변수는 일반적으로 문자열로 해석됩니다. 하지만 `env()` 함수가 더 다양한 타입을 반환할 수 있도록 아래와 같은 예약어가 만들어져 있습니다:
+`.env` 파일의 모든 변수는 일반적으로 문자열로 파싱되지만, `env()` 함수에서 좀 더 다양한 타입을 반환할 수 있도록 예약된 값들이 마련되어 있습니다.
 
 <!--
 `.env` Value  | `env()` Value
@@ -85,7 +85,7 @@ null | (null) null
 (null) | (null) null
 
 <!-- If you need to define an environment variable with a value that contains spaces, you may do so by enclosing the value in double quotes: -->
-값에 공백이 포함된 환경 변수를 정의하려면, 값을 큰따옴표로 감싸면 됩니다:
+만약 값에 공백이 포함되어야 한다면, 큰따옴표로 값을 감싸서 정의할 수 있습니다.
 
 ```
 APP_NAME="My Application"
@@ -110,7 +110,7 @@ APP_NAME="My Application"
 ### Determining The Current Environment
 
 <!-- The current application environment is determined via the `APP_ENV` variable from your `.env` file. You may access this value via the `environment` method on the `App` [facade](/docs/8.x/facades): -->
-현재 애플리케이션의 환경은 `.env` 파일의 `APP_ENV` 변수를 통해 결정됩니다. 이 값은 `App` [facade](/docs/8.x/facades)의 `environment` 메서드를 통해 가져올 수 있습니다:
+현재 애플리케이션 환경은 `.env` 파일의 `APP_ENV` 변수로 결정됩니다. 이 값은 `App` [facade](/docs/8.x/facades)의 `environment` 메서드를 통해 얻을 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\App;
@@ -119,7 +119,7 @@ $environment = App::environment();
 ```
 
 <!-- You may also pass arguments to the `environment` method to determine if the environment matches a given value. The method will return `true` if the environment matches any of the given values: -->
-또한, `environment` 메서드에 인자를 전달해 현재 환경이 주어진 값과 일치하는지 확인할 수 있습니다. 이 메서드는 환경이 인자로 전달한 값 중 하나와 일치하면 `true`를 반환합니다:
+또한, `environment` 메서드에 인수를 전달하여 환경이 특정 값과 일치하는지 확인할 수도 있습니다. 환경이 전달한 값 중 하나와 일치하면 `true`를 반환합니다.
 
 ```
 if (App::environment('local')) {
@@ -160,10 +160,10 @@ config(['app.timezone' => 'America/Chicago']);
 ## Configuration Caching
 
 <!-- To give your application a speed boost, you should cache all of your configuration files into a single file using the `config:cache` Artisan command. This will combine all of the configuration options for your application into a single file which can be quickly loaded by the framework. -->
-애플리케이션의 성능을 높이기 위해, `config:cache` 아티즌 명령어를 사용해 모든 설정 파일을 하나의 파일로 캐싱할 수 있습니다. 이 명령은 애플리케이션의 모든 설정 값을 하나의 파일로 합쳐 프레임워크가 빠르게 로드할 수 있게 해줍니다.
+애플리케이션의 속도를 높이기 위해, 모든 구성 파일을 하나의 파일로 캐싱할 수 있습니다. 이를 위해 `config:cache` Artisan 명령어를 사용합니다. 이 명령어는 애플리케이션의 모든 구성 옵션을 하나의 파일로 병합하여, 프레임워크가 더욱 빠르게 로드할 수 있도록 해줍니다.
 
 <!-- You should typically run the `php artisan config:cache` command as part of your production deployment process. The command should not be run during local development as configuration options will frequently need to be changed during the course of your application's development. -->
-보통 운영 서버에 배포할 때 `php artisan config:cache` 명령어를 실행해야 합니다. 개발 중에는 설정 값이 자주 변경될 수 있으므로, 이 명령어를 사용하지 않는 것이 좋습니다.
+일반적으로 프로덕션 배포 과정의 일부로 `php artisan config:cache` 명령을 실행해야 합니다. 하지만 로컬 개발 중에는 자주 설정이 바뀌므로, 이 명령을 실행하지 않는 것이 좋습니다.
 
 > [!NOTE]
 > 배포 과정에서 `config:cache` 명령어를 실행했다면, 반드시 환경 변수 접근은 설정 파일 내부에서만 `env` 함수를 호출해야 합니다. 설정이 캐싱되면 `.env` 파일 자체는 더 이상 로드되지 않기 때문에, `env` 함수는 오직 외부 시스템 환경 변수만 반환합니다.
@@ -173,34 +173,34 @@ config(['app.timezone' => 'America/Chicago']);
 ## Debug Mode
 
 <!-- The `debug` option in your `config/app.php` configuration file determines how much information about an error is actually displayed to the user. By default, this option is set to respect the value of the `APP_DEBUG` environment variable, which is stored in your `.env` file. -->
-`config/app.php` 설정 파일의 `debug` 옵션은 사용자에게 오류 정보를 얼마나 보여줄지 결정합니다. 기본적으로, 이 옵션은 `.env` 파일에 저장된 `APP_DEBUG` 환경 변수 값을 따릅니다.
+`config/app.php` 구성 파일의 `debug` 옵션은 실제로 사용자에게 에러 정보가 얼마나 표시되는지를 결정합니다. 기본적으로 이 옵션은 `.env` 파일에 저장된 `APP_DEBUG` 환경 변수 값을 따릅니다.
 
 <!-- For local development, you should set the `APP_DEBUG` environment variable to `true`. **In your production environment, this value should always be `false`. If the variable is set to `true` in production, you risk exposing sensitive configuration values to your application's end users.** -->
-로컬 개발 환경에서는 `APP_DEBUG` 환경 변수를 반드시 `true`로 설정해야 합니다. **운영 환경에서는 이 값을 반드시 `false`로 두어야 하며, 만약 운영 환경에서 `true`로 되어 있다면 중요한 설정 값이 사용자에게 노출될 수 있으니 매우 주의해야 합니다.**
+로컬 개발 환경에서는 `APP_DEBUG` 환경 변수를 `true`로 설정해야 합니다. **운영 환경에서는 이 값을 항상 `false`로 두어야 합니다. 운영 환경에서 이 변수가 `true`로 설정되면, 중요한 설정 정보가 애플리케이션 최종 사용자에게 노출될 위험이 있습니다.**
 
 <a name="maintenance-mode"></a>
 <!-- ## Maintenance Mode -->
 ## Maintenance Mode
 
 <!-- When your application is in maintenance mode, a custom view will be displayed for all requests into your application. This makes it easy to "disable" your application while it is updating or when you are performing maintenance. A maintenance mode check is included in the default middleware stack for your application. If the application is in maintenance mode, a `Symfony\Component\HttpKernel\Exception\HttpException` instance will be thrown with a status code of 503. -->
-애플리케이션이 유지보수 모드에 들어가면, 모든 요청에 대해 커스텀 뷰가 표시됩니다. 이를 통해 애플리케이션을 업데이트하거나 점검할 때 일시적으로 "비활성화"시킬 수 있습니다. 유지보수 모드 체크는 기본 미들웨어 스택에 포함되어 있으며, 유지보수 모드에서는 `Symfony\Component\HttpKernel\Exception\HttpException`이 503 상태 코드로 발생합니다.
+애플리케이션이 점검 모드에 들어가면, 모든 요청에 대해 커스텀 뷰가 표시됩니다. 이를 통해 애플리케이션의 업데이트나 유지보수 중에 접근을 일시적으로 "막는" 것이 가능합니다. 점검 모드 체크는 애플리케이션의 기본 미들웨어 스택에 포함되어 있습니다. 점검 모드일 경우, `Symfony\Component\HttpKernel\Exception\HttpException` 인스턴스가 503 상태 코드로 던져집니다.
 
 <!-- To enable maintenance mode, execute the `down` Artisan command: -->
-유지보수 모드를 활성화하려면 다음처럼 `down` 아티즌 명령어를 실행하세요:
+유지보수 모드를 활성화하려면 `down` Artisan 명령어를 실행합니다.
 
 ```
 php artisan down
 ```
 
 <!-- If you would like the `Refresh` HTTP header to be sent with all maintenance mode responses, you may provide the `refresh` option when invoking the `down` command. The `Refresh` header will instruct the browser to automatically refresh the page after the specified number of seconds: -->
-모든 유지보수 모드 응답에 `Refresh` HTTP 헤더를 추가하려면, `down` 명령 실행 시 `refresh` 옵션을 사용할 수 있습니다. `Refresh` 헤더는 브라우저가 지정된 초 이후 자동으로 페이지를 새로고침하도록 안내합니다:
+모든 유지보수 표시 응답에 `Refresh` HTTP 헤더를 전송하려면, `down` 명령어를 실행할 때 `refresh` 옵션을 사용할 수 있습니다. `Refresh` 헤더는 브라우저가 지정한 초 후에 페이지를 자동으로 새로고침하도록 안내합니다.
 
 ```
 php artisan down --refresh=15
 ```
 
 <!-- You may also provide a `retry` option to the `down` command, which will be set as the `Retry-After` HTTP header's value, although browsers generally ignore this header: -->
-또한 `down` 명령어에 `retry` 옵션을 지정하면, 해당 값이 `Retry-After` HTTP 헤더로 설정됩니다. 다만 대부분의 브라우저는 이 헤더를 무시합니다:
+또한, `down` 명령어에 `retry` 옵션을 추가하면 HTTP 응답의 `Retry-After` 헤더로 해당 값을 전송할 수 있습니다(대부분의 브라우저에서는 이 헤더를 무시합니다).
 
 ```
 php artisan down --retry=60
@@ -218,13 +218,13 @@ php artisan down --secret="1630542a-246b-4b66-afa1-dd72a4c43515"
 ```
 
 <!-- After placing the application in maintenance mode, you may navigate to the application URL matching this token and Laravel will issue a maintenance mode bypass cookie to your browser: -->
-애플리케이션이 유지보수 모드인 상태에서 이 토큰에 해당하는 URL로 접속하면, Laravel이 브라우저에 유지보수 모드 우회 쿠키를 발급해줍니다:
+유지보수 모드 상태에서 위 토큰에 해당하는 애플리케이션 URL로 접근하면, Laravel이 유지보수 모드 우회 쿠키를 브라우저에 발급합니다.
 
 <!--     https://example.com/1630542a-246b-4b66-afa1-dd72a4c43515 -->
     https://example.com/1630542a-246b-4b66-afa1-dd72a4c43515
 
 <!-- When accessing this hidden route, you will then be redirected to the `/` route of the application. Once the cookie has been issued to your browser, you will be able to browse the application normally as if it was not in maintenance mode. -->
-이 숨겨진 경로에 접근하면 애플리케이션의 `/` 경로로 리디렉션됩니다. 일단 쿠키가 발급되면 애플리케이션이 유지보수 모드여도 평소처럼 접근할 수 있습니다.
+이 숨겨진 주소에 접근하면 `/` 경로로 자동 리다이렉트되며 쿠키가 발급됩니다. 이후에는 점검 모드 상태임에도 불구하고 정상적으로 애플리케이션을 이용할 수 있습니다.
 
 > [!TIP]
 > 유지보수 모드 시크릿(우회 토큰)은 알파벳, 숫자, 대시(-)로 구성하는 것이 좋습니다. `?`, `&` 등 URL에서 특별한 의미가 있는 문자는 피해야 합니다.
@@ -234,10 +234,10 @@ php artisan down --secret="1630542a-246b-4b66-afa1-dd72a4c43515"
 #### Pre-Rendering The Maintenance Mode View
 
 <!-- If you utilize the `php artisan down` command during deployment, your users may still occasionally encounter errors if they access the application while your Composer dependencies or other infrastructure components are updating. This occurs because a significant part of the Laravel framework must boot in order to determine your application is in maintenance mode and render the maintenance mode view using the templating engine. -->
-배포 중에 `php artisan down` 명령을 사용하는 경우, 사용자가 Composer 의존성이나 기타 인프라가 업데이트될 때 애플리케이션에 접속하면 때로는 오류가 발생할 수 있습니다. 이는 Laravel 프레임워크의 주요 부분이 유지보수 모드 여부를 판단하고 뷰 엔진을 통해 화면을 렌더링해야 하기 때문입니다.
+배포 과정에서 `php artisan down` 명령을 활용하는 경우, Composer 의존성이나 기타 인프라 요소가 업데이트되는 동안에도 사용자가 접속한다면 종종 에러가 발생할 수 있습니다. 이는 Laravel 프레임워크의 많은 부분이 부팅되어야만 유지보수 모드 여부를 판별하고, 템플릿 엔진을 통해 유지보수 화면을 렌더링할 수 있기 때문입니다.
 
 <!-- For this reason, Laravel allows you to pre-render a maintenance mode view that will be returned at the very beginning of the request cycle. This view is rendered before any of your application's dependencies have loaded. You may pre-render a template of your choice using the `down` command's `render` option: -->
-이런 상황을 방지하기 위해, Laravel에서는 애플리케이션의 의존성이 로드되기 전에 가장 먼저 반환될 유지보수 모드 뷰를 미리 렌더링할 수 있습니다. 원하는 템플릿으로 미리 렌더하려면, `down` 명령의 `render` 옵션을 사용하세요:
+이 문제를 해결하기 위해, Laravel은 요청 사이클의 맨 초기에 반환될 미리 렌더링된 유지보수 뷰를 제작할 수 있습니다. 이 뷰는 애플리케이션의 어떤 의존성도 로드되기 전에 표시됩니다. 원하는 템플릿을 미리 렌더링하려면 `down` 명령어의 `render` 옵션을 사용하면 됩니다.
 
 ```
 php artisan down --render="errors::503"
@@ -248,7 +248,7 @@ php artisan down --render="errors::503"
 #### Redirecting Maintenance Mode Requests
 
 <!-- While in maintenance mode, Laravel will display the maintenance mode view for all application URLs the user attempts to access. If you wish, you may instruct Laravel to redirect all requests to a specific URL. This may be accomplished using the `redirect` option. For example, you may wish to redirect all requests to the `/` URI: -->
-유지보수 모드에서는 사용자가 어떤 URL로 접근하든 유지보수 화면이 표시됩니다. 만약 모든 요청을 특정 URL로 리디렉션하고 싶다면, `redirect` 옵션을 이용하면 됩니다. 예를 들어, 모든 요청을 `/` 경로로 리디렉션하려면 다음과 같이 실행하세요:
+유지보수 모드에서 Laravel은 사용자가 접근하는 모든 URL에 대해 유지보수 뷰를 표시합니다. 원한다면 모든 요청을 특정 URL로 리디렉션하도록 설정할 수도 있습니다. 이는 `redirect` 옵션으로 처리할 수 있습니다. 예를 들어, 모든 요청을 `/` URI로 리디렉션하고 싶을 수 있습니다.
 
 ```
 php artisan down --redirect=/
@@ -259,7 +259,7 @@ php artisan down --redirect=/
 #### Disabling Maintenance Mode
 
 <!-- To disable maintenance mode, use the `up` command: -->
-유지보수 모드를 해제하려면, `up` 명령을 사용하세요:
+유지보수 모드를 비활성화하려면 `up` 명령어를 사용합니다.
 
 ```
 php artisan up
@@ -273,11 +273,11 @@ php artisan up
 #### Maintenance Mode & Queues
 
 <!-- While your application is in maintenance mode, no [queued jobs](/docs/8.x/queues) will be handled. The jobs will continue to be handled as normal once the application is out of maintenance mode. -->
-애플리케이션이 유지보수 모드일 때는 [queued jobs](/docs/8.x/queues)이 처리되지 않습니다. 유지보수 모드가 해제되면 대기 중이던 작업이 정상적으로 처리됩니다.
+서비스 점검 모드가 활성화되어 있으면 [queued jobs](/docs/8.x/queues)는 처리되지 않습니다. 점검 모드가 해제되면 큐 작업이 다시 정상적으로 처리됩니다.
 
 <a name="alternatives-to-maintenance-mode"></a>
 <!-- #### Alternatives To Maintenance Mode -->
 #### Alternatives To Maintenance Mode
 
 <!-- Since maintenance mode requires your application to have several seconds of downtime, consider alternatives like [Laravel Vapor](https://vapor.laravel.com) and [Envoyer](https://envoyer.io) to accomplish zero-downtime deployment with Laravel. -->
-유지보수 모드는 몇 초 간 애플리케이션이 다운타임을 가지게 합니다. 완전한 무중단 배포가 필요하다면 [Laravel Vapor](https://vapor.laravel.com)나 [Envoyer](https://envoyer.io)와 같은 도구도 고려해볼 수 있습니다.
+점검 모드 사용 시 수 초간의 다운타임이 불가피합니다. 완전 무중단 배포를 원한다면, [Laravel Vapor](https://vapor.laravel.com)나 [Envoyer](https://envoyer.io)와 같은 솔루션을 고려해보시기 바랍니다.

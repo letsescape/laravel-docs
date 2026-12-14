@@ -28,10 +28,10 @@
 ## Introduction
 
 <!-- [Laravel Pulse](https://github.com/laravel/pulse) delivers at-a-glance insights into your application's performance and usage. With Pulse, you can track down bottlenecks like slow jobs and endpoints, find your most active users, and more. -->
-[Laravel Pulse](https://github.com/laravel/pulse)는 애플리케이션의 성능과 사용 현황을 한눈에 파악할 수 있는 인사이트를 제공합니다. Pulse를 이용하면 느린 작업이나 엔드포인트와 같은 병목 지점을 추적하거나, 가장 활발하게 활동하는 사용자를 확인하는 등 다양한 모니터링이 가능합니다.
+[Laravel Pulse](https://github.com/laravel/pulse)는 애플리케이션의 성능과 사용 현황을 한눈에 파악할 수 있는 인사이트를 제공합니다. Pulse를 사용하면 느린 작업 및 엔드포인트와 같은 병목 현상을 추적하고, 가장 활발한 사용자를 찾아내는 등 다양한 정보를 확인할 수 있습니다.
 
 <!-- For in-depth debugging of individual events, check out [Laravel Telescope](/docs/10.x/telescope). -->
-개별 이벤트에 대한 심도 깊은 디버깅이 필요하다면 [Laravel Telescope](/docs/10.x/telescope)를 참고하시기 바랍니다.
+개별 이벤트에 대한 심층적인 디버깅이 필요한 경우에는 [Laravel Telescope](/docs/10.x/telescope)를 참고하시기 바랍니다.
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -56,31 +56,31 @@ composer require laravel/pulse
 ```
 
 <!-- Next, you should publish the Pulse configuration and migration files using the `vendor:publish` Artisan command: -->
-다음으로, `vendor:publish` Artisan 명령어를 통해 Pulse 환경설정 파일과 마이그레이션 파일을 퍼블리시해야 합니다.
+다음으로 `vendor:publish` Artisan 명령어를 실행하여 Pulse 설정 및 마이그레이션 파일을 배포해야 합니다:
 
 ```shell
 php artisan vendor:publish --provider="Laravel\Pulse\PulseServiceProvider"
 ```
 
 <!-- Finally, you should run the `migrate` command in order to create the tables needed to store Pulse's data: -->
-마지막으로, Pulse 데이터를 저장하는 데 사용되는 테이블을 생성하기 위해 `migrate` 명령어를 실행해야 합니다.
+마지막으로, Pulse 데이터를 저장하기 위해 필요한 테이블을 생성하려면 `migrate` 명령어를 실행해야 합니다:
 
 ```shell
 php artisan migrate
 ```
 
 <!-- Once Pulse's database migrations have been run, you may access the Pulse dashboard via the `/pulse` route. -->
-Pulse용 데이터베이스 마이그레이션을 실행했다면 `/pulse` 경로를 통해 Pulse 대시보드에 접근할 수 있습니다.
+Pulse 데이터베이스 마이그레이션이 완료되면, `/pulse` 경로를 통해 Pulse 대시보드에 접근할 수 있습니다.
 
 > [!NOTE]
-> Pulse 데이터를 애플리케이션의 기본 데이터베이스가 아닌 별도의 저장소에 저장하고 싶다면, [specify a dedicated database connection](#using-a-different-database)할 수 있습니다.
+> Pulse 데이터를 애플리케이션의 기본 데이터베이스가 아닌 별도의 데이터베이스에 저장하고 싶다면, [specify a dedicated database connection](#using-a-different-database)할 수 있습니다.
 
 <a name="configuration"></a>
 <!-- ### Configuration -->
 ### Configuration
 
 <!-- Many of Pulse's configuration options can be controlled using environment variables. To see the available options, register new recorders, or configure advanced options, you may publish the `config/pulse.php` configuration file: -->
-Pulse에서 제공하는 많은 설정 옵션은 환경 변수로 제어할 수 있습니다. 사용 가능한 옵션을 확인하거나 새로운 레코더를 등록하거나 고급 옵션을 설정하려면, `config/pulse.php` 환경설정 파일을 퍼블리시하면 됩니다.
+Pulse의 많은 설정 옵션들은 환경 변수로 제어할 수 있습니다. 사용 가능한 옵션을 확인하거나, 새로운 레코더를 등록하거나, 고급 설정을 구성하려면 `config/pulse.php` 설정 파일을 게시할 수 있습니다:
 
 ```sh
 php artisan vendor:publish --tag=pulse-config
@@ -119,17 +119,17 @@ public function boot(): void
 ### Customization
 
 <!-- The Pulse dashboard cards and layout may be configured by publishing the dashboard view. The dashboard view will be published to `resources/views/vendor/pulse/dashboard.blade.php`: -->
-Pulse 대시보드의 카드와 레이아웃은 대시보드 뷰를 퍼블리시하여 직접 변경할 수 있습니다. 이 뷰 파일은 `resources/views/vendor/pulse/dashboard.blade.php` 경로에 생성됩니다.
+Pulse 대시보드의 카드 및 레이아웃은 대시보드 뷰를 게시하여 구성할 수 있습니다. 대시보드 뷰는 `resources/views/vendor/pulse/dashboard.blade.php` 경로에 게시됩니다:
 
 ```sh
 php artisan vendor:publish --tag=pulse-dashboard
 ```
 
 <!-- The dashboard is powered by [Livewire](https://livewire.laravel.com/), and allows you to customize the cards and layout without needing to rebuild any JavaScript assets. -->
-대시보드는 [Livewire](https://livewire.laravel.com/)로 동작하며, JavaScript 자산을 다시 빌드하지 않고도 카드와 레이아웃을 자유롭게 커스터마이즈할 수 있습니다.
+Pulse 대시보드는 [Livewire](https://livewire.laravel.com/)를 기반으로 하며, JavaScript 자산을 다시 빌드하지 않고도 카드와 레이아웃을 쉽게 커스터마이징할 수 있습니다.
 
 <!-- Within this file, the `<x-pulse>` component is responsible for rendering the dashboard and provides a grid layout for the cards. If you would like the dashboard to span the full width of the screen, you may provide the `full-width` prop to the component: -->
-해당 파일에서 `<x-pulse>` 컴포넌트가 대시보드 렌더링을 담당하며, 카드에 대한 그리드 레이아웃을 제공합니다. 대시보드 영역을 화면 전체 너비로 확장하고 싶다면 `full-width` prop을 추가하면 됩니다.
+이 파일 내에서 `<x-pulse>` 컴포넌트가 대시보드 렌더링을 담당하며, 카드들을 위한 그리드 레이아웃을 제공합니다. 대시보드를 화면 전체 너비로 확장하려면 `full-width` prop을 추가하면 됩니다:
 
 ```blade
 <x-pulse full-width>
@@ -138,7 +138,7 @@ php artisan vendor:publish --tag=pulse-dashboard
 ```
 
 <!-- By default, the `<x-pulse>` component will create a 12 column grid, but you may customize this using the `cols` prop: -->
-기본적으로 `<x-pulse>` 컴포넌트는 12 컬럼의 그리드를 생성하지만, `cols` prop을 사용해 컬럼 수를 조정할 수 있습니다.
+기본적으로 `<x-pulse>` 컴포넌트는 12 컬럼 그리드를 생성하지만, `cols` prop을 사용해 컬럼 수를 변경할 수 있습니다:
 
 ```blade
 <x-pulse cols="16">
@@ -147,14 +147,14 @@ php artisan vendor:publish --tag=pulse-dashboard
 ```
 
 <!-- Each card accepts a `cols` and `rows` prop to control the space and positioning: -->
-각 카드에서는 `cols`와 `rows` prop을 받아 카드의 크기와 위치를 제어할 수 있습니다.
+각 카드는 공간 및 위치를 제어하기 위해 `cols`와 `rows` prop을 지원합니다:
 
 ```blade
 <livewire:pulse.usage cols="4" rows="2" />
 ```
 
 <!-- Most cards also accept an `expand` prop to show the full card instead of scrolling: -->
-대부분의 카드는 `expand` prop을 지원하여, 스크롤 없이 전체 카드를 표시할 수 있도록 할 수 있습니다.
+대부분의 카드에서는 스크롤 대신 전체 카드를 표시할 수 있도록 `expand` prop을 지원합니다:
 
 ```blade
 <livewire:pulse.slow-queries expand />
@@ -165,10 +165,10 @@ php artisan vendor:publish --tag=pulse-dashboard
 ### Resolving Users
 
 <!-- For cards that display information about your users, such as the Application Usage card, Pulse will only record the user's ID. When rendering the dashboard, Pulse will resolve the `name` and `email` fields from your default `Authenticatable` model and display avatars using the Gravatar web service. -->
-사용자 정보를 보여주는 카드(예: "애플리케이션 사용 현황" 카드)에서는 Pulse가 기본적으로 사용자 ID만 기록합니다. 대시보드를 렌더링할 때는 기본 `Authenticatable` 모델에서 `name`과 `email` 필드를 조회하여 Gravatar 웹서비스를 활용해 아바타를 표시합니다.
+사용자 관련 정보를 표시하는 카드(예: Application Usage 카드)에서는 Pulse가 사용자의 ID만을 기록합니다. 대시보드를 렌더링할 때, Pulse는 기본 `Authenticatable` 모델에서 `name`과 `email` 필드를 조회하고, 아바타는 Gravatar 웹 서비스를 사용해 표시합니다.
 
 <!-- You may customize the fields and avatar by invoking the `Pulse::user` method within your application's `App\Providers\AppServiceProvider` class. -->
-필드나 아바타 경로를 직접 커스터마이즈하려면, 애플리케이션의 `App\Providers\AppServiceProvider` 클래스에서 `Pulse::user` 메서드를 사용하여 설정할 수 있습니다.
+필드와 아바타를 변경하고 싶다면, 애플리케이션의 `App\Providers\AppServiceProvider` 클래스에서 `Pulse::user` 메서드를 호출하여 사용자 지정할 수 있습니다.
 
 <!-- The `user` method accepts a closure which will receive the `Authenticatable` model to be displayed and should return an array containing `name`, `extra`, and `avatar` information for the user: -->
 `user` 메서드는 클로저를 인자로 받습니다. 이 클로저는 표시할 `Authenticatable` 모델을 받아 `name`, `extra`, `avatar` 정보를 가진 배열을 반환해야 합니다.
@@ -192,7 +192,7 @@ public function boot(): void
 ```
 
 > [!NOTE]
-> 인증된 사용자가 캡처/조회되는 방식을 완전히 커스터마이즈하려면, `Laravel\Pulse\Contracts\ResolvesUsers` 인터페이스를 구현하고 Laravel의 [service container](/docs/10.x/container#binding-a-singleton)에 바인딩하면 됩니다.
+> 인증된 사용자 정보를 어떻게 수집하고 가져올지 완전히 커스터마이즈하고 싶다면, `Laravel\Pulse\Contracts\ResolvesUsers` 인터페이스를 구현해서 Laravel의 [service container](/docs/10.x/container#binding-a-singleton)에 바인딩할 수 있습니다.
 
 <a name="dashboard-cards"></a>
 <!-- ### Cards -->
@@ -203,14 +203,14 @@ public function boot(): void
 #### Servers
 
 <!-- The `<livewire:pulse.servers />` card displays system resource usage for all servers running the `pulse:check` command. Please refer to the documentation regarding the [servers recorder](#servers-recorder) for more information on system resource reporting. -->
-`<livewire:pulse.servers />` 카드는 `pulse:check` 명령어를 실행하는 모든 서버의 시스템 리소스 사용량을 표시합니다. 시스템 리소스 리포팅에 대한 자세한 내용은 [servers recorder](#servers-recorder) 문서를 참고하세요.
+`<livewire:pulse.servers />` 카드는 `pulse:check` 명령어를 실행 중인 모든 서버의 시스템 리소스 사용량을 표시합니다. 시스템 리소스 리포팅에 대한 자세한 내용은 [servers recorder](#servers-recorder) 문서를 참고하세요.
 
 <a name="application-usage-card"></a>
 <!-- #### Application Usage -->
 #### Application Usage
 
 <!-- The `<livewire:pulse.usage />` card displays the top 10 users making requests to your application, dispatching jobs, and experiencing slow requests. -->
-`<livewire:pulse.usage />` 카드는 애플리케이션에 요청을 보내거나, 작업을 디스패치하거나, 느린 요청을 경험하고 있는 상위 10명의 사용자를 보여줍니다.
+`<livewire:pulse.usage />` 카드는 애플리케이션에 요청을 보내거나, 작업을 디스패치하거나, 느린 요청을 경험한 상위 10명의 사용자를 표시합니다.
 
 <!-- If you wish to view all usage metrics on screen at the same time, you may include the card multiple times and specify the `type` attribute: -->
 화면에서 여러 사용량 메트릭을 동시에 보고 싶다면 카드를 여러 번 지정하면서 `type` 속성을 다르게 설정하여 사용할 수 있습니다.
@@ -222,7 +222,7 @@ public function boot(): void
 ```
 
 <!-- To learn how to customize how Pulse retrieves and displays user information, consult our documentation on [resolving users](#dashboard-resolving-users). -->
-Pulse가 사용자 정보를 어떻게 조회 및 표시하는지 커스터마이즈하는 방법은 [resolving users](#dashboard-resolving-users) 문서를 참고하세요.
+Pulse가 사용자 정보를 어떻게 조회하고 표시하는지 사용자 지정하는 방법은 [resolving users](#dashboard-resolving-users) 문서를 참고하세요.
 
 > [!NOTE]
 > 애플리케이션에 많은 요청이 들어오거나 작업이 다수 발생하는 경우, [sampling](#sampling) 기능을 활성화하는 것이 좋습니다. 자세한 내용은 [user requests recorder](#user-requests-recorder), [user jobs recorder](#user-jobs-recorder), [slow jobs recorder](#slow-jobs-recorder) 문서를 참고하세요.
@@ -232,14 +232,14 @@ Pulse가 사용자 정보를 어떻게 조회 및 표시하는지 커스터마�
 #### Exceptions
 
 <!-- The `<livewire:pulse.exceptions />` card shows the frequency and recency of exceptions occurring in your application. By default, exceptions are grouped based on the exception class and location where it occurred. See the [exceptions recorder](#exceptions-recorder) documentation for more information. -->
-`<livewire:pulse.exceptions />` 카드는 애플리케이션에서 발생한 예외의 빈도와 최근 발생 시점을 시각화합니다. 기본적으로 예외는 예외 클래스와 발생 위치 기준으로 그룹화됩니다. 자세한 내용은 [exceptions recorder](#exceptions-recorder) 문서를 참고하세요.
+`<livewire:pulse.exceptions />` 카드는 애플리케이션에서 발생한 예외의 빈도와 최신 발생 시점을 보여줍니다. 기본적으로 예외는 예외 클래스와 발생 위치를 기준으로 그룹화됩니다. 자세한 내용은 [exceptions recorder](#exceptions-recorder) 문서를 참고하세요.
 
 <a name="queues-card"></a>
 <!-- #### Queues -->
 #### Queues
 
 <!-- The `<livewire:pulse.queues />` card shows the throughput of the queues in your application, including the number of jobs queued, processing, processed, released, and failed. See the [queues recorder](#queues-recorder) documentation for more information. -->
-`<livewire:pulse.queues />` 카드는 애플리케이션의 큐 처리량(대기 중, 처리 중, 완료, 반환, 실패 작업 수 등)을 시각화합니다. 자세한 내용은 [queues recorder](#queues-recorder) 문서를 참고하세요.
+`<livewire:pulse.queues />` 카드는 애플리케이션의 큐 처리량을 표시합니다. 대기, 처리 중, 처리 완료, 다시 대기, 실패한 작업 수 등을 포함합니다. 자세한 내용은 [queues recorder](#queues-recorder) 문서를 참고하세요.
 
 <a name="slow-requests-card"></a>
 <!-- #### Slow Requests -->
@@ -253,17 +253,17 @@ Pulse가 사용자 정보를 어떻게 조회 및 표시하는지 커스터마�
 #### Slow Jobs
 
 <!-- The `<livewire:pulse.slow-jobs />` card shows the queued jobs in your application that exceed the configured threshold, which is 1,000ms by default. See the [slow jobs recorder](#slow-jobs-recorder) documentation for more information. -->
-`<livewire:pulse.slow-jobs />` 카드는 설정된 임계치를 초과하는(기본값 1,000ms) 큐 작업을 보여줍니다. 자세한 내용은 [slow jobs recorder](#slow-jobs-recorder) 문서를 참고하세요.
+`<livewire:pulse.slow-jobs />` 카드는 설정된 임계값(기본값 1,000ms)을 초과한 큐 작업을 표시합니다. 자세한 내용은 [slow jobs recorder](#slow-jobs-recorder) 문서를 참고하세요.
 
 <a name="slow-queries-card"></a>
 <!-- #### Slow Queries -->
 #### Slow Queries
 
 <!-- The `<livewire:pulse.slow-queries />` card shows the database queries in your application that exceed the configured threshold, which is 1,000ms by default. -->
-`<livewire:pulse.slow-queries />` 카드는 설정된 임계치(기본 1,000ms)를 초과하는 데이터베이스 쿼리를 보여줍니다.
+`<livewire:pulse.slow-queries />` 카드는 기본적으로 1,000ms 임계값을 초과한 데이터베이스 쿼리를 보여줍니다.
 
 <!-- By default, slow queries are grouped based on the SQL query (without bindings) and the location where it occurred, but you may choose to not capture the location if you wish to group solely on the SQL query. -->
-기본적으로 느린 쿼리는 SQL 구문(바인딩 제외)과 쿼리가 발생한 위치를 기준으로 그룹화되지만, 쿼리 위치를 캡처하지 않도록 설정하여 SQL 쿼리만으로 그룹화할 수도 있습니다.
+기본적으로 느린 쿼리는 SQL 쿼리(바인딩 제외)와 발생 위치 기준으로 그룹화됩니다. 쿼리 위치를 캡처하지 않고 SQL 쿼리 기준으로만 그룹화할 수도 있습니다.
 
 <!-- See the [slow queries recorder](#slow-queries-recorder) documentation for more information. -->
 자세한 내용은 [slow queries recorder](#slow-queries-recorder) 문서를 참고하세요.
@@ -273,37 +273,37 @@ Pulse가 사용자 정보를 어떻게 조회 및 표시하는지 커스터마�
 #### Slow Outgoing Requests
 
 <!-- The `<livewire:pulse.slow-outgoing-requests />` card shows outgoing requests made using Laravel's [HTTP client](/docs/10.x/http-client) that exceed the configured threshold, which is 1,000ms by default. -->
-`<livewire:pulse.slow-outgoing-requests />` 카드는 Laravel의 [HTTP client](/docs/10.x/http-client)로 전송된 외부 요청 중, 설정된 임계치(기본 1,000ms)를 초과하는 요청을 보여줍니다.
+`<livewire:pulse.slow-outgoing-requests />` 카드는 Laravel의 [HTTP client](/docs/10.x/http-client)로 발생시킨 외부 요청 중 설정된 임계값(기본값 1,000ms)을 초과한 요청을 보여줍니다.
 
 <!-- By default, entries will be grouped by the full URL. However, you may wish to normalize or group similar outgoing requests using regular expressions. See the [slow outgoing requests recorder](#slow-outgoing-requests-recorder) documentation for more information. -->
-기본적으로 전체 URL 기준으로 그룹화됩니다. 그러나 필요하다면 정규식을 사용해 유사한 외부 요청을 그룹화하거나 정규화할 수 있습니다. 자세한 내용은 [slow outgoing requests recorder](#slow-outgoing-requests-recorder) 문서를 참고하세요.
+기본적으로 모든 엔트리를 전체 URL 기준으로 그룹화합니다. 그러나 정규 표현식을 사용해 유사한 요청을 그룹화하거나 정규화할 수도 있습니다. 자세한 내용은 [slow outgoing requests recorder](#slow-outgoing-requests-recorder) 문서를 참고하세요.
 
 <a name="cache-card"></a>
 <!-- #### Cache -->
 #### Cache
 
 <!-- The `<livewire:pulse.cache />` card shows the cache hit and miss statistics for your application, both globally and for individual keys. -->
-`<livewire:pulse.cache />` 카드는 애플리케이션의 캐시 히트/미스 통계를 전역 및 각 키별로 보여줍니다.
+`<livewire:pulse.cache />` 카드는 애플리케이션의 캐시 적중 및 실패 통계를 전역 및 키별로 보여줍니다.
 
 <!-- By default, entries will be grouped by key. However, you may wish to normalize or group similar keys using regular expressions. See the [cache interactions recorder](#cache-interactions-recorder) documentation for more information. -->
-기본적으로 키별로 그룹화되지만, 정규식을 이용해 유사한 키끼리 그룹화하거나 정규화할 수 있습니다. 자세한 내용은 [cache interactions recorder](#cache-interactions-recorder) 문서를 참고하세요.
+기본적으로 엔트리는 키별로 그룹화되나, 정규 표현식을 사용해 유사한 키를 그룹화할 수도 있습니다. 자세한 내용은 [cache interactions recorder](#cache-interactions-recorder) 문서를 참고하세요.
 
 <a name="capturing-entries"></a>
 <!-- ## Capturing Entries -->
 ## Capturing Entries
 
 <!-- Most Pulse recorders will automatically capture entries based on framework events dispatched by Laravel. However, the [servers recorder](#servers-recorder) and some third-party cards must poll for information regularly. To use these cards, you must run the `pulse:check` daemon on all of your individual application servers: -->
-대부분의 Pulse 레코더는 Laravel에서 발생하는 프레임워크 이벤트를 기반으로 자동으로 엔트리를 수집합니다. 그러나 [servers recorder](#servers-recorder) 및 일부 서드파티 카드는 주기적으로 상태를 폴링해야 합니다. 이러한 카드를 사용하려면 각 애플리케이션 서버에서 `pulse:check` 데몬 프로세스를 실행해야 합니다.
+대부분의 Pulse 레코더는 Laravel에서 발생하는 프레임워크 이벤트를 기반으로 자동으로 엔트리를 캡처합니다. 하지만 [servers recorder](#servers-recorder) 및 일부 서드파티 카드는 주기적으로 정보를 폴링해야 합니다. 이러한 카드들을 사용하려면 각 애플리케이션 서버에서 `pulse:check` 데몬을 실행해야 합니다:
 
 ```php
 php artisan pulse:check
 ```
 
 > [!NOTE]
-> `pulse:check` 프로세스를 항상 백그라운드에서 실행하려면 Supervisor와 같은 프로세스 모니터를 사용하여 명령어가 멈추지 않도록 해야 합니다.
+> `pulse:check` 프로세스를 백그라운드에서 항상 실행 상태로 유지하려면, Supervisor 같은 프로세스 모니터를 활용해 명령어가 중단되지 않도록 설정해야 합니다.
 
 <!-- As the `pulse:check` command is a long-lived process, it will not see changes to your codebase without being restarted. You should gracefully restart the command by calling the `pulse:restart` command during your application's deployment process: -->
-`pulse:check` 명령은 장시간 실행되는 프로세스이므로, 코드가 변경되면 명령어를 재시작해야만 변경 내용을 반영합니다. 따라서 배포 과정 중에 `pulse:restart` 명령어로 안전하게 재시작해야 합니다.
+`pulse:check` 명령어는 장기 실행 프로세스이므로 코드베이스 변경을 감지하지 못합니다. 배포 과정에서 `pulse:restart` 명령어를 호출하여 프로세스를 정상적으로 재시작해야 합니다:
 
 ```sh
 php artisan pulse:restart
@@ -317,20 +317,20 @@ php artisan pulse:restart
 ### Recorders
 
 <!-- Recorders are responsible for capturing entries from your application to be recorded in the Pulse database. Recorders are registered and configured in the `recorders` section of the [Pulse configuration file](#configuration). -->
-레코더는 애플리케이션에서 발생하는 엔트리를 캡처하여 Pulse 데이터베이스에 기록하는 역할을 합니다. 레코더는 [Pulse configuration file](#configuration)의 `recorders` 항목에 등록하고 설정합니다.
+레코더는 애플리케이션에서 수집된 엔트리를 Pulse 데이터베이스에 저장하는 역할을 합니다. 레코더는 [Pulse configuration file](#configuration)의 `recorders` 섹션에 등록 및 구성됩니다.
 
 <a name="cache-interactions-recorder"></a>
 <!-- #### Cache Interactions -->
 #### Cache Interactions
 
 <!-- The `CacheInteractions` recorder captures information about the [cache](/docs/10.x/cache) hits and misses occurring in your application for display on the [Cache](#cache-card) card. -->
-`CacheInteractions` 레코더는 애플리케이션에서 발생하는 [cache](/docs/10.x/cache) 히트 및 미스 정보를 수집하여 [Cache](#cache-card)에 표시합니다.
+`CacheInteractions` 레코더는 애플리케이션에서 발생한 [cache](/docs/10.x/cache) 적중 및 미적중 정보를 [Cache](#cache-card)에 표시하기 위해 수집합니다.
 
 <!-- You may optionally adjust the [sample rate](#sampling) and ignored key patterns. -->
-[sample rate](#sampling) 및 무시할 키 패턴을 옵션으로 설정할 수 있습니다.
+[sample rate](#sampling)과 무시할 키 패턴을 선택적으로 조정할 수 있습니다.
 
 <!-- You may also configure key grouping so that similar keys are grouped as a single entry. For example, you may wish to remove unique IDs from keys caching the same type of information. Groups are configured using a regular expression to "find and replace" parts of the key. An example is included in the configuration file: -->
-또한, 비슷한 키를 한 엔트리로 그룹화할 수 있습니다. 예를 들어, 동일한 정보 유형을 캐싱하는 키에서 고유 ID 부분만 제거하고 싶을 수 있습니다. 그룹화는 정규식을 사용하여 키의 일부를 "찾아-바꾸기" 방식으로 구성합니다. 설정 파일에는 예시가 포함되어 있습니다.
+비슷한 키를 하나의 엔트리로 그룹화하는 키 그룹화도 설정할 수 있습니다. 예를 들어, 동일한 유형의 정보를 캐싱하는 키에서 고유 ID를 제거할 수 있습니다. 그룹은 정규 표현식으로 키 일부를 "찾아 바꾸기" 방식으로 구성합니다. 설정 파일에 예시가 포함되어 있습니다:
 
 ```php
 Recorders\CacheInteractions::class => [
@@ -342,34 +342,34 @@ Recorders\CacheInteractions::class => [
 ```
 
 <!-- The first pattern that matches will be used. If no patterns match, then the key will be captured as-is. -->
-가장 먼저 매칭되는 패턴이 사용됩니다. 어떤 패턴도 매칭되지 않으면 해당 키는 그대로 캡처됩니다.
+일치하는 첫 번째 패턴이 사용됩니다. 일치하는 패턴이 없으면 키가 그대로 캡처됩니다.
 
 <a name="exceptions-recorder"></a>
 <!-- #### Exceptions -->
 #### Exceptions
 
 <!-- The `Exceptions` recorder captures information about reportable exceptions occurring in your application for display on the [Exceptions](#exceptions-card) card. -->
-`Exceptions` 레코더는 애플리케이션에서 발생하는 보고 가능한 예외 정보를 수집하여 [Exceptions](#exceptions-card)에 표시합니다.
+`Exceptions` 레코더는 애플리케이션에서 발생한 리포트 가능한 예외의 정보를 [Exceptions](#exceptions-card) 카드에 표시하기 위해 수집합니다.
 
 <!-- You may optionally adjust the [sample rate](#sampling) and ignored exceptions patterns. You may also configure whether to capture the location that the exception originated from. The captured location will be displayed on the Pulse dashboard which can help to track down the exception origin; however, if the same exception occurs in multiple locations then it will appear multiple times for each unique location. -->
-[sample rate](#sampling), 무시할 예외 패턴, 예외 발생 위치 캡처 여부 등을 옵션으로 설정할 수 있습니다. 위치를 캡처할 경우 Pulse 대시보드에서 예외의 발생 원인을 추적하는 데 도움이 됩니다. 단, 동일 예외가 여러 위치에서 발생한다면 각각의 고유 위치마다 별도로 표시됩니다.
+샘플링 비율([sample rate](#sampling))과 무시할 예외 패턴을 선택적으로 조정할 수 있습니다. 또한 예외가 발생한 위치를 캡처할지 여부도 설정할 수 있습니다. 캡처된 위치 정보는 Pulse 대시보드에서 예외의 근원지 추적에 도움이 되지만, 동일한 예외가 여러 위치에서 발생할 경우 각각 개별적으로 표시될 수 있습니다.
 
 <a name="queues-recorder"></a>
 <!-- #### Queues -->
 #### Queues
 
 <!-- The `Queues` recorder captures information about your applications queues for display on the [Queues](#queues-card). -->
-`Queues` 레코더는 애플리케이션의 큐 정보를 수집하여 [Queues](#queues-card)에 표시합니다.
+`Queues` 레코더는 애플리케이션의 큐 정보를 [Queues](#queues-card)에 표시하기 위해 수집합니다.
 
 <!-- You may optionally adjust the [sample rate](#sampling) and ignored jobs patterns. -->
-[sample rate](#sampling) 및 무시할 작업(job) 패턴을 옵션으로 설정할 수 있습니다.
+[sample rate](#sampling)과 무시할 작업 패턴을 선택적으로 조정할 수 있습니다.
 
 <a name="slow-jobs-recorder"></a>
 <!-- #### Slow Jobs -->
 #### Slow Jobs
 
 <!-- The `SlowJobs` recorder captures information about slow jobs occurring in your application for display on the [Slow Jobs](#slow-jobs-recorder) card. -->
-`SlowJobs` 레코더는 애플리케이션에서 발생한 느린 작업 정보를 수집하여 [Slow Jobs](#slow-jobs-recorder)에 표시합니다.
+`SlowJobs` 레코더는 애플리케이션에서 발생한 느린 작업 정보를 [Slow Jobs](#slow-jobs-recorder) 카드에 표시하기 위해 수집합니다.
 
 <!-- You may optionally adjust the slow job threshold, [sample rate](#sampling), and ignored job patterns. -->
 느린 작업 임계치, [sample rate](#sampling), 무시할 작업 패턴을 옵션으로 설정할 수 있습니다.
@@ -379,10 +379,10 @@ Recorders\CacheInteractions::class => [
 #### Slow Outgoing Requests
 
 <!-- The `SlowOutgoingRequests` recorder captures information about outgoing HTTP requests made using Laravel's [HTTP client](/docs/10.x/http-client) that exceed the configured threshold for display on the [Slow Outgoing Requests](#slow-outgoing-requests-card) card. -->
-`SlowOutgoingRequests` 레코더는 Laravel의 [HTTP client](/docs/10.x/http-client)를 이용해 전송된 외부 HTTP 요청 중, 임계치를 초과하는 요청 정보를 수집하여 [Slow Outgoing Requests](#slow-outgoing-requests-card)에 표시합니다.
+`SlowOutgoingRequests` 레코더는 Laravel의 [HTTP client](/docs/10.x/http-client)를 사용해 발생한 외부 요청 중 임계값을 초과한 요청 정보를 [Slow Outgoing Requests](#slow-outgoing-requests-card) 카드에 표시합니다.
 
 <!-- You may optionally adjust the slow outgoing request threshold, [sample rate](#sampling), and ignored URL patterns. -->
-느린 외부 요청 임계치, [sample rate](#sampling), 무시할 URL 패턴을 옵션으로 설정할 수 있습니다.
+느린 외부 요청 임계값, [sample rate](#sampling), 무시할 URL 패턴을 선택적으로 조정할 수 있습니다.
 
 <!-- You may also configure URL grouping so that similar URLs are grouped as a single entry. For example, you may wish to remove unique IDs from URL paths or group by domain only. Groups are configured using a regular expression to "find and replace" parts of the URL. Some examples are included in the configuration file: -->
 또한 유사한 URL을 하나의 엔트리로 그룹화하는 것도 가능합니다. 예를 들어, URL 내의 고유 ID 부분만 제거하거나 도메인별로만 그룹화할 수 있습니다. 그룹화는 정규식을 사용하여 처리하며, 설정 파일에 여러 예시가 포함되어 있습니다.
@@ -406,17 +406,17 @@ Recorders\OutgoingRequests::class => [
 #### Slow Queries
 
 <!-- The `SlowQueries` recorder captures any database queries in your application that exceed the configured threshold for display on the [Slow Queries](#slow-queries-card) card. -->
-`SlowQueries` 레코더는 임계치를 초과한 데이터베이스 쿼리 정보를 수집하여 [Slow Queries](#slow-queries-card)에 표시합니다.
+`SlowQueries` 레코더는 지정된 임계값을 초과하는 모든 데이터베이스 쿼리를 [Slow Queries](#slow-queries-card) 카드에 표시하기 위해 캡처합니다.
 
 <!-- You may optionally adjust the slow query threshold, [sample rate](#sampling), and ignored query patterns. You may also configure whether to capture the query location. The captured location will be displayed on the Pulse dashboard which can help to track down the query origin; however, if the same query is made in multiple locations then it will appear multiple times for each unique location. -->
-느린 쿼리 임계치, [sample rate](#sampling), 무시할 쿼리 패턴, 쿼리 위치 캡처 여부 등을 설정할 수 있습니다. 위치 정보는 쿼리의 발생 원인을 추적하는 데 도움이 됩니다. 단, 동일 쿼리가 여러 위치에서 실행된다면, 각 위치별로 여러 번 표시됩니다.
+느린 쿼리 임계값, [sample rate](#sampling), 무시할 쿼리 패턴을 선택적으로 조정할 수 있습니다. 쿼리 위치를 캡처할지 여부도 설정이 가능합니다. 캡처한 위치 정보는 Pulse 대시보드에 나타나 쿼리의 근원을 추적하는 데 도움이 됩니다. 동일 쿼리가 여러 위치에서 발생하면 각 위치마다 별도 항목으로 표시됩니다.
 
 <a name="slow-requests-recorder"></a>
 <!-- #### Slow Requests -->
 #### Slow Requests
 
 <!-- The `Requests` recorder captures information about requests made to your application for display on the [Slow Requests](#slow-requests-card) and [Application Usage](#application-usage-card) cards. -->
-`Requests` 레코더는 애플리케이션에 들어온 요청 정보를 수집하여 [Slow Requests](#slow-requests-card), [Application Usage](#application-usage-card)에 표시합니다.
+`Requests` 레코더는 애플리케이션에 들어온 요청 정보를 [Slow Requests](#slow-requests-card) 및 [Application Usage](#application-usage-card) 카드에 표시하기 위해 캡처합니다.
 
 <!-- You may optionally adjust the slow route threshold, [sample rate](#sampling), and ignored paths. -->
 느린 라우트 임계치, [sample rate](#sampling), 무시할 경로 등을 옵션으로 설정할 수 있습니다.
@@ -426,34 +426,34 @@ Recorders\OutgoingRequests::class => [
 #### Servers
 
 <!-- The `Servers` recorder captures CPU, memory, and storage usage of the servers that power your application for display on the [Servers](#servers-card) card. This recorder requires the [`pulse:check` command](#capturing-entries) to be running on each of the servers you wish to monitor. -->
-`Servers` 레코더는 애플리케이션이 동작하는 서버의 CPU, 메모리, 저장소 사용량을 수집하여 [Servers](#servers-card)에 표시합니다. 이 레코더를 사용하려면 모니터링할 각 서버에서 [`pulse:check` command](#capturing-entries)를 실행해야 합니다.
+`Servers` 레코더는 애플리케이션 서버의 CPU, 메모리, 저장 공간 사용량을 [Servers](#servers-card)에 표시하기 위해 수집합니다. 이 레코더는 각 모니터링 대상 서버에서 [`pulse:check` command](#capturing-entries)가 실행 중이어야 합니다.
 
 <!-- Each reporting server must have a unique name. By default, Pulse will use the value returned by PHP's `gethostname` function. If you wish to customize this, you may set the `PULSE_SERVER_NAME` environment variable: -->
-각 서버마다 고유한 이름이 지정되어야 하며, 기본적으로는 PHP의 `gethostname` 함수 값을 사용합니다. 이름을 직접 지정하려면 `PULSE_SERVER_NAME` 환경변수를 설정하면 됩니다.
+각 서버는 고유한 이름을 가져야 합니다. 기본적으로 Pulse는 PHP의 `gethostname` 함수로 반환되는 값을 사용합니다. 이를 사용자 지정하려면 `PULSE_SERVER_NAME` 환경 변수를 설정할 수 있습니다:
 
 ```env
 PULSE_SERVER_NAME=load-balancer
 ```
 
 <!-- The Pulse configuration file also allows you to customize the directories that are monitored. -->
-Pulse 설정 파일에서 모니터링할 디렉터리도 커스터마이즈할 수 있습니다.
+Pulse 설정 파일에서 모니터링할 디렉터리도 사용자 지정할 수 있습니다.
 
 <a name="user-jobs-recorder"></a>
 <!-- #### User Jobs -->
 #### User Jobs
 
 <!-- The `UserJobs` recorder captures information about the users dispatching jobs in your application for display on the [Application Usage](#application-usage-card) card. -->
-`UserJobs` 레코더는 애플리케이션에서 작업을 디스패치한 사용자 정보를 수집하여 [Application Usage](#application-usage-card)에 표시합니다.
+`UserJobs` 레코더는 작업을 디스패치한 사용자 정보를 [Application Usage](#application-usage-card) 카드에 표시하기 위해 캡처합니다.
 
 <!-- You may optionally adjust the [sample rate](#sampling) and ignored job patterns. -->
-[sample rate](#sampling), 무시할 작업 패턴을 옵션으로 설정할 수 있습니다.
+[sample rate](#sampling), 무시할 작업 패턴을 선택적으로 조정할 수 있습니다.
 
 <a name="user-requests-recorder"></a>
 <!-- #### User Requests -->
 #### User Requests
 
 <!-- The `UserRequests` recorder captures information about the users making requests to your application for display on the [Application Usage](#application-usage-card) card. -->
-`UserRequests` 레코더는 애플리케이션에 요청을 보낸 사용자 정보를 수집하여 [Application Usage](#application-usage-card)에 표시합니다.
+`UserRequests` 레코더는 애플리케이션에 요청을 보낸 사용자 정보를 [Application Usage](#application-usage-card) 카드에 표시하기 위해 캡처합니다.
 
 <!-- You may optionally adjust the [sample rate](#sampling) and ignored job patterns. -->
 [sample rate](#sampling), 무시할 작업 패턴을 옵션으로 설정할 수 있습니다.
@@ -463,7 +463,7 @@ Pulse 설정 파일에서 모니터링할 디렉터리도 커스터마이즈할 
 ### Filtering
 
 <!-- As we have seen, many [recorders](#recorders) offer the ability to, via configuration, "ignore" incoming entries based on their value, such as a request's URL. But, sometimes it may be useful to filter out records based on other factors, such as the currently authenticated user. To filter out these records, you may pass a closure to Pulse's `filter` method. Typically, the `filter` method should be invoked within the `boot` method of your application's `AppServiceProvider`: -->
-앞서 본 것처럼, 많은 [recorders](#recorders)는 설정을 통해 특정 값(예: 요청 URL 등)에 따라 캡처를 "무시"할 수 있게 해줍니다. 하지만, 때때로 인증된 사용자 등 추가적인 조건으로 기록을 필터링하고 싶을 수 있습니다. 이럴 때는 Pulse의 `filter` 메서드에 클로저를 전달하여 구현할 수 있습니다. 일반적으로 `filter` 메서드는 애플리케이션 `AppServiceProvider`의 `boot` 메서드 내에서 호출해야 합니다.
+앞서 설명한 것처럼 많은 [recorders](#recorders)는 설정을 통해 요청의 URL 등 값에 기반해 엔트리를 "무시"하도록 할 수 있습니다. 그러나 때로는 현재 인증된 사용자 등 다른 조건을 기준으로 레코드를 필터링해야 할 수도 있습니다. 이 경우, Pulse의 `filter` 메서드에 클로저를 전달해 엔트리를 필터링할 수 있습니다. 일반적으로 `AppServiceProvider`의 `boot` 메서드 내에서 `filter` 메서드를 호출합니다:
 
 ```php
 use Illuminate\Support\Facades\Auth;
@@ -489,17 +489,17 @@ public function boot(): void
 ## Performance
 
 <!-- Pulse has been designed to drop into an existing application without requiring any additional infrastructure. However, for high-traffic applications, there are several ways of removing any impact Pulse may have on your application's performance. -->
-Pulse는 별도의 인프라 환경 없이 기존 애플리케이션에 쉽게 도입할 수 있도록 설계되었습니다. 하지만, 트래픽이 많은 서비스에서는 Pulse가 애플리케이션 성능에 미치는 영향을 줄이는 다양한 방법이 제공됩니다.
+Pulse는 별도의 추가 인프라 없이 기존 애플리케이션에 바로 적용할 수 있도록 설계되었습니다. 하지만 트래픽이 많은 애플리케이션의 경우, Pulse가 애플리케이션 성능에 영향을 주지 않도록 여러 방법을 적용할 수 있습니다.
 
 <a name="using-a-different-database"></a>
 <!-- ### Using a Different Database -->
 ### Using a Different Database
 
 <!-- For high-traffic applications, you may prefer to use a dedicated database connection for Pulse to avoid impacting your application database. -->
-트래픽이 많은 애플리케이션에서는 Pulse 전용 데이터베이스 연결을 사용하여 애플리케이션 데이터베이스에 미치는 영향을 최소화할 수 있습니다.
+트래픽이 많은 애플리케이션에서는 Pulse 전용 데이터베이스 연결을 사용하여 애플리케이션 DB에 영향을 주지 않도록 할 수 있습니다.
 
 <!-- You may customize the [database connection](/docs/10.x/database#configuration) used by Pulse by setting the `PULSE_DB_CONNECTION` environment variable. -->
-Pulse가 사용하는 [database connection](/docs/10.x/database#configuration)은 `PULSE_DB_CONNECTION` 환경 변수를 통해 지정할 수 있습니다.
+Pulse에서 사용하는 [database connection](/docs/10.x/database#configuration)은 `PULSE_DB_CONNECTION` 환경 변수를 통해 지정할 수 있습니다.
 
 ```env
 PULSE_DB_CONNECTION=pulse
@@ -510,34 +510,34 @@ PULSE_DB_CONNECTION=pulse
 ### Redis Ingest
 
 > [!WARNING]
-> Redis Ingest 기능을 사용하려면 Redis 6.2 이상과 `phpredis` 또는 `predis`가 Redis 클라이언트 드라이버로 설정되어 있어야 합니다.
+> Redis 입력 기능을 사용하려면 Redis 6.2 이상과 `phpredis` 또는 `predis`가 Laravel에서 설정된 Redis 클라이언트 드라이버로 필요합니다.
 
 <!-- By default, Pulse will store entries directly to the [configured database connection](#using-a-different-database) after the HTTP response has been sent to the client or a job has been processed; however, you may use Pulse's Redis ingest driver to send entries to a Redis stream instead. This can be enabled by configuring the `PULSE_INGEST_DRIVER` environment variable: -->
-기본적으로 Pulse는 [configured database connection](#using-a-different-database)에 엔트리를 바로 저장합니다. HTTP 응답이 클라이언트에 전송된 후나 작업이 처리된 후에 저장이 이루어집니다. 하지만 Pulse의 Redis ingest 드라이버를 사용하면, 엔트리를 Redis 스트림으로 전송할 수도 있습니다. 이를 사용하려면 `PULSE_INGEST_DRIVER` 환경 변수를 다음과 같이 설정합니다.
+기본적으로 Pulse는 클라이언트에 HTTP 응답을 보낸 후 또는 작업 처리 후 [configured database connection](#using-a-different-database)에 엔트리를 바로 저장합니다. 하지만 Pulse의 Redis 인제스트 드라이버를 이용하여 엔트리를 Redis 스트림으로 전송할 수도 있습니다. 이를 사용하려면 `PULSE_INGEST_DRIVER` 환경 변수를 설정합니다:
 
 ```
 PULSE_INGEST_DRIVER=redis
 ```
 
 <!-- Pulse will use your default [Redis connection](/docs/10.x/redis#configuration) by default, but you may customize this via the `PULSE_REDIS_CONNECTION` environment variable: -->
-기본적으로 Pulse는 [Redis connection](/docs/10.x/redis#configuration)을 사용하지만, `PULSE_REDIS_CONNECTION` 환경변수를 통해 커스터마이즈할 수 있습니다.
+Pulse는 기본적으로 기본 [Redis connection](/docs/10.x/redis#configuration)을 사용하지만, `PULSE_REDIS_CONNECTION` 환경 변수로 따로 지정할 수 있습니다:
 
 ```
 PULSE_REDIS_CONNECTION=pulse
 ```
 
 <!-- When using the Redis ingest, you will need to run the `pulse:work` command to monitor the stream and move entries from Redis into Pulse's database tables. -->
-Redis ingest를 사용할 때는, 스트림을 모니터링하고 Redis에서 Pulse 데이터베이스로 엔트리를 이동시키는 `pulse:work` 명령어를 실행해야 합니다.
+Redis 인제스트를 사용할 때는 `pulse:work` 명령어를 실행해 스트림을 모니터링하고, Redis에서 Pulse의 데이터베이스 테이블로 엔트리를 옮겨야 합니다.
 
 ```php
 php artisan pulse:work
 ```
 
 > [!NOTE]
-> `pulse:work` 프로세스를 항상 백그라운드에서 실행하려면 Supervisor와 같은 프로세스 모니터를 사용하여 Pulse 워커가 멈추지 않도록 관리해야 합니다.
+> `pulse:work` 프로세스를 백그라운드에서 항상 실행 상태로 유지하려면, Supervisor 등 프로세스 모니터링 툴을 통해 Pulse worker가 중단되지 않도록 관리해야 합니다.
 
 <!-- As the `pulse:work` command is a long-lived process, it will not see changes to your codebase without being restarted. You should gracefully restart the command by calling the `pulse:restart` command during your application's deployment process: -->
-`pulse:work` 역시 장시간 실행되는 프로세스이므로, 코드가 변경되면 명령어를 재시작해야만 변경 사항이 반영됩니다. 배포 과정에서 `pulse:restart` 명령어로 안전하게 재시작해 주세요.
+`pulse:work` 명령어는 장기 실행 프로세스이므로 재시작하지 않으면 코드베이스 변경을 감지하지 못합니다. 애플리케이션 배포 과정에서 `pulse:restart` 명령어를 호출해 프로세스를 정상적으로 재시작해야 합니다:
 
 ```sh
 php artisan pulse:restart
@@ -551,30 +551,30 @@ php artisan pulse:restart
 ### Sampling
 
 <!-- By default, Pulse will capture every relevant event that occurs in your application. For high-traffic applications, this can result in needing to aggregate millions of database rows in the dashboard, especially for longer time periods. -->
-Pulse는 기본적으로 애플리케이션에서 발생하는 모든 관련 이벤트를 빠짐없이 수집합니다. 트래픽이 많은 환경에서는 이로 인해 대시보드에서 수백만 개의 데이터베이스 행을 집계해야 할 수도 있습니다.
+기본적으로 Pulse는 애플리케이션에서 발생하는 모든 관련 이벤트를 수집합니다. 트래픽이 많은 애플리케이션에서는 긴 기간 동안 수백만 개의 데이터베이스 행이 대시보드에서 집계될 수 있습니다.
 
 <!-- You may instead choose to enable "sampling" on certain Pulse data recorders. For example, setting the sample rate to `0.1` on the [`User Requests`](#user-requests-recorder) recorder will mean that you only record approximately 10% of the requests to your application. In the dashboard, the values will be scaled up and prefixed with a `~` to indicate that they are an approximation. -->
-이럴 경우 특정 Pulse 레코더에 대해 "샘플링" 기능을 사용할 수 있습니다. 예를 들어, [`User Requests`](#user-requests-recorder) 레코더의 샘플률을 `0.1`로 설정하면 전체 요청 중 약 10%만 저장합니다. 대시보드에는 값이 비슷하게 보정(확대)되어 표시되고, `~` 기호가 붙어 근사값임을 보여줍니다.
+이럴 때, Pulse의 일부 데이터 레코더에 "샘플링"을 활성화해 필요한 데이터만 일정 비율로 수집할 수 있습니다. 예를 들어, [`User Requests`](#user-requests-recorder) 레코더의 샘플 비율을 `0.1`로 설정하면, 실제 요청의 약 10%만 기록하게 됩니다. 대시보드에서 해당 값들은 대략치임을 의미하는 `~` 표시와 함께 업스케일되어 보여집니다.
 
 <!-- In general, the more entries you have for a particular metric, the lower you can safely set the sample rate without sacrificing too much accuracy. -->
-일반적으로 특정 메트릭에 대해 기록된 엔트리가 많을수록, 샘플률을 낮춰도 큰 정확도 손실 없이 활용할 수 있습니다.
+일반적으로, 특정 지표에 대해 수집된 데이터가 많을수록 샘플 비율을 더욱 낮추더라도 정확성에 큰 영향이 없습니다.
 
 <a name="trimming"></a>
 <!-- ### Trimming -->
 ### Trimming
 
 <!-- Pulse will automatically trim its stored entries once they are outside of the dashboard window. Trimming occurs when ingesting data using a lottery system which may be customized in the Pulse [configuration file](#configuration). -->
-Pulse는 대시보드의 표시 기간을 벗어난 저장 엔트리를 자동으로 삭제(트리밍)합니다. 트리밍은 데이터를 수집할 때마다 추첨 방식(lottery system)으로 이루어지며, Pulse [configuration file](#configuration)에서 조정할 수 있습니다.
+Pulse는 대시보드에서 설정한 기간을 벗어난 저장 엔트리를 자동으로 정리합니다. 트리밍은 데이터 인제스트 시 로터리 시스템을 통해 동작하며, Pulse [configuration file](#configuration)에서 사용자 지정할 수 있습니다.
 
 <a name="pulse-exceptions"></a>
 <!-- ### Handling Pulse Exceptions -->
 ### Handling Pulse Exceptions
 
 <!-- If an exception occurs while capturing Pulse data, such as being unable to connect to the storage database, Pulse will silently fail to avoid impacting your application. -->
-Pulse 데이터 캡처 과정에서(예: 저장소 데이터베이스 연결 실패 등) 예외가 발생하면, Pulse는 애플리케이션에 영향을 주지 않도록 조용히(에러 없이) 실행을 중단합니다.
+Pulse 데이터 수집 중, 예를 들어 저장소 데이터베이스 연결 실패 등 예외가 발생하면, 애플리케이션에 영향을 주지 않도록 Pulse는 조용히 실패합니다.
 
 <!-- If you wish to customize how these exceptions are handled, you may provide a closure to the `handleExceptionsUsing` method: -->
-예외 처리 방식을 직접 정의하고 싶다면, `handleExceptionsUsing` 메서드에 클로저를 전달해 맞춤 처리가 가능합니다.
+이러한 예외 처리를 사용자 지정하고 싶을 때는 `handleExceptionsUsing` 메서드에 클로저를 전달할 수 있습니다.
 
 ```php
 use Laravel\Pulse\Facades\Pulse;
@@ -593,14 +593,14 @@ Pulse::handleExceptionsUsing(function ($e) {
 ## Custom Cards
 
 <!-- Pulse allows you to build custom cards to display data relevant to your application's specific needs. Pulse uses [Livewire](https://livewire.laravel.com), so you may want to [review its documentation](https://livewire.laravel.com/docs) before building your first custom card. -->
-Pulse는 애플리케이션 특성에 맞는 데이터를 표시하기 위해 커스텀 카드를 만들 수 있습니다. Pulse는 [Livewire](https://livewire.laravel.com)를 활용하므로, 커스텀 카드를 처음 만들기 전 Livewire의 [review its documentation](https://livewire.laravel.com/docs)를 반드시 참고하는 것이 좋습니다.
+Pulse는 애플리케이션 특성에 맞는 데이터를 표시할 수 있도록 커스텀 카드를 제작할 수 있게 지원합니다. Pulse는 [Livewire](https://livewire.laravel.com)를 사용하므로, 커스텀 카드를 처음 작성하기 전 [review its documentation](https://livewire.laravel.com/docs)를 참고하는 것이 좋습니다.
 
 <a name="custom-card-components"></a>
 <!-- ### Card Components -->
 ### Card Components
 
 <!-- Creating a custom card in Laravel Pulse starts with extending the base `Card` Livewire component and defining a corresponding view: -->
-Laravel Pulse에서 커스텀 카드를 만들려면, 우선 기본 `Card` Livewire 컴포넌트를 확장한 뒤 뷰 파일을 정의해야 합니다.
+Laravel Pulse에서 커스텀 카드를 만들려면, 기본 `Card` Livewire 컴포넌트를 상속하고 대응되는 뷰를 작성하면 됩니다:
 
 ```php
 namespace App\Livewire\Pulse;
@@ -619,10 +619,10 @@ class TopSellers extends Card
 ```
 
 <!-- When using Livewire's [lazy loading](https://livewire.laravel.com/docs/lazy) feature, The `Card` component will automatically provide a placeholder that respects the `cols` and `rows` attributes passed to your component. -->
-Livewire의 [lazy loading](https://livewire.laravel.com/docs/lazy)을 사용하면, `Card` 컴포넌트가 `cols`, `rows` 속성에 맞춰서 플레이스홀더를 자동으로 제공합니다.
+Livewire의 [lazy loading](https://livewire.laravel.com/docs/lazy) 기능을 사용할 때, `Card` 컴포넌트는 자동으로 `cols`, `rows` 속성이 전달된 플레이스홀더를 제공합니다.
 
 <!-- When writing your Pulse card's corresponding view, you may leverage Pulse's Blade components for a consistent look and feel: -->
-Pulse 카드용 뷰에서 Pulse의 Blade 컴포넌트를 적극적으로 활용하면 일관된 시각적 스타일을 유지할 수 있습니다.
+Pulse 카드의 대응 뷰를 작성할 때는, 일관된 디자인을 위해 Pulse에서 제공하는 Blade 컴포넌트를 활용할 수 있습니다:
 
 ```blade
 <x-pulse::card :cols="$cols" :rows="$rows" :class="$class" wire:poll.5s="">
@@ -639,7 +639,7 @@ Pulse 카드용 뷰에서 Pulse의 Blade 컴포넌트를 적극적으로 활용�
 ```
 
 <!-- The `$cols`, `$rows`, `$class`, and `$expand` variables should be passed to their respective Blade components so the card layout may be customized from the dashboard view. You may also wish to include the `wire:poll.5s=""` attribute in your view to have the card automatically update. -->
-카드 레이아웃을 대시보드에서 유연하게 조정할 수 있도록, `$cols`, `$rows`, `$class`, `$expand` 변수를 Blade 컴포넌트에 넘겨야 합니다. 카드가 자동으로 갱신되길 원한다면 `wire:poll.5s=""` 속성도 추천합니다.
+`$cols`, `$rows`, `$class`, `$expand` 변수는 각각 Blade 컴포넌트로 전달해야 대시보드 뷰에서 카드 레이아웃을 사용자 지정할 수 있습니다. 또한 `wire:poll.5s=""` 속성을 추가하면 카드가 주기적으로 자동 업데이트됩니다.
 
 <!-- Once you have defined your Livewire component and template, the card may be included in your [dashboard view](#dashboard-customization): -->
 Livewire 컴포넌트와 템플릿을 정의하고 나면, [dashboard view](#dashboard-customization)에서 원하는 위치에 카드를 추가할 수 있습니다.
@@ -653,21 +653,21 @@ Livewire 컴포넌트와 템플릿을 정의하고 나면, [dashboard view](#das
 ```
 
 > [!NOTE]
-> 카드가 패키지 형태로 제공된다면, Livewire의 `Livewire::component` 메서드로 컴포넌트를 등록할 필요가 있습니다.
+> 만약 카드가 패키지에서 제공된다면, `Livewire::component` 메서드로 컴포넌트를 Livewire에 등록해야 합니다.
 
 <a name="custom-card-styling"></a>
 <!-- ### Styling -->
 ### Styling
 
 <!-- If your card requires additional styling beyond the classes and components included with Pulse, there are a few options for including custom CSS for your cards. -->
-카드에 Pulse에서 제공하는 기본 스타일 외에 추가 CSS가 필요하다면, 여러 방법으로 커스텀 CSS를 적용할 수 있습니다.
+카드가 Pulse에 포함된 클래스와 컴포넌트 외에 추가 스타일을 필요로 한다면, 카드별 커스텀 CSS를 적용할 몇 가지 방법이 있습니다.
 
 <a name="custom-card-styling-vite"></a>
 <!-- #### Laravel Vite Integration -->
 #### Laravel Vite Integration
 
 <!-- If your custom card lives within your application's code base and you are using Laravel's [Vite integration](/docs/10.x/vite), you may update your `vite.config.js` file to include a dedicated CSS entry point for your card: -->
-커스텀 카드가 애플리케이션 코드에 있는 경우, Laravel의 [Vite integration](/docs/10.x/vite)을 이용해 카드 전용 CSS 엔트리포인트를 `vite.config.js`에 추가할 수 있습니다.
+커스텀 카드가 애플리케이션 코드베이스 내에 있고, Laravel [Vite integration](/docs/10.x/vite)을 사용한다면, `vite.config.js` 파일에서 카드용 CSS 엔트리포인트를 추가할 수 있습니다:
 
 ```js
 laravel({
@@ -679,7 +679,7 @@ laravel({
 ```
 
 <!-- You may then use the `@vite` Blade directive in your [dashboard view](#dashboard-customization), specifying the CSS entrypoint for your card: -->
-이후 [dashboard view](#dashboard-customization)에서 `@vite` Blade 디렉티브로 카드용 CSS를 로딩합니다.
+그런 다음, [dashboard view](#dashboard-customization)에서 `@vite` Blade 디렉티브를 사용해 카드용 CSS 엔트리포인트를 로드하면 됩니다:
 
 ```blade
 <x-pulse>
@@ -694,7 +694,7 @@ laravel({
 #### CSS Files
 
 <!-- For other use cases, including Pulse cards contained within a package, you may instruct Pulse to load additional stylesheets by defining a `css` method on your Livewire component that returns the file path to your CSS file: -->
-패키지 형태의 카드 등 다른 경우에는 Livewire 컴포넌트에 `css` 메서드를 추가하여 직접 CSS 파일 경로를 지정할 수 있습니다.
+Pulse 카드가 패키지에 포함된 등 다양한 경우, Livewire 컴포넌트에 CSS 파일 경로를 반환하는 `css` 메서드를 정의해 추가 스타일시트를 Pulse에 포함할 수 있습니다:
 
 ```php
 class TopSellers extends Card
@@ -709,14 +709,14 @@ class TopSellers extends Card
 ```
 
 <!-- When this card is included on the dashboard, Pulse will automatically include the contents of this file within a `<style>` tag so it does not need to be published to the `public` directory. -->
-이 카드가 대시보드에 포함될 때, Pulse는 해당 CSS 파일의 내용을 `<style>` 태그로 삽입해 별도로 `public` 디렉터리에 파일을 퍼블리시할 필요가 없습니다.
+이 카드가 대시보드에 포함되면, Pulse는 해당 파일 내용을 자동으로 `<style>` 태그로 인클루드하므로, 파일을 `public` 디렉터리에 별도로 게시할 필요가 없습니다.
 
 <a name="custom-card-styling-tailwind"></a>
 <!-- #### Tailwind CSS -->
 #### Tailwind CSS
 
 <!-- When using Tailwind CSS, you should create a dedicated Tailwind configuration file to avoid loading unnecessary CSS or conflicting with Pulse's Tailwind classes: -->
-Tailwind CSS를 사용할 때는, 불필요한 CSS 로딩이나 Pulse의 Tailwind 클래스와의 충돌을 방지하기 위해 별도의 Tailwind 설정 파일을 만들어야 합니다.
+Tailwind CSS를 사용할 때는 불필요한 CSS가 로딩되거나 Pulse의 Tailwind 클래스와 충돌이 발생하지 않도록, 전용 Tailwind 구성 파일을 생성하는 것이 좋습니다.
 
 ```js
 export default {
@@ -732,7 +732,7 @@ export default {
 ```
 
 <!-- You may then specify the configuration file in your CSS entrypoint: -->
-그리고 CSS 엔트리포인트에서 해당 Tailwind 설정 파일을 지정합니다.
+이제 CSS 엔트리포인트 파일에서 해당 구성 파일을 지정할 수 있습니다.
 
 ```css
 @config "../../tailwind.top-sellers.config.js";
@@ -742,7 +742,7 @@ export default {
 ```
 
 <!-- You will also need to include an `id` or `class` attribute in your card's view that matches the selector passed to Tailwind's [`important` selector strategy](https://tailwindcss.com/docs/configuration#selector-strategy): -->
-또한 카드 뷰에서는 Tailwind의 [`important` selector strategy](https://tailwindcss.com/docs/configuration#selector-strategy)에서 지정한 선택자와 동일한 `id` 또는 `class` 속성을 포함해야 합니다.
+그리고 카드 뷰 파일에서 Tailwind의 [`important` selector strategy](https://tailwindcss.com/docs/configuration#selector-strategy)에 전달한 셀렉터와 일치하는 `id` 혹은 `class` 속성을 추가해야 합니다.
 
 ```blade
 <x-pulse::card id="top-sellers" :cols="$cols" :rows="$rows" class="$class">
@@ -755,14 +755,14 @@ export default {
 ### Data Capture and Aggregation
 
 <!-- Custom cards may fetch and display data from anywhere; however, you may wish to leverage Pulse's powerful and efficient data recording and aggregation system. -->
-커스텀 카드는 어디서든 데이터를 조회하고 표시할 수 있지만, Pulse의 강력하고 효율적인 데이터 기록 및 집계 시스템도 활용할 수 있습니다.
+커스텀 카드는 어디서든 데이터를 조회 및 표시할 수 있습니다. 그러나 Pulse의 강력하고 효율적인 데이터 기록 및 집계 시스템을 그대로 활용하는 것이 좋습니다.
 
 <a name="custom-card-data-capture"></a>
 <!-- #### Capturing Entries -->
 #### Capturing Entries
 
 <!-- Pulse allows you to record "entries" using the `Pulse::record` method: -->
-Pulse에서는 `Pulse::record` 메서드를 통해 "엔트리"를 직접 기록할 수 있습니다.
+Pulse는 `Pulse::record` 메서드를 통해 임의의 "엔트리"를 기록할 수 있습니다:
 
 ```php
 use Laravel\Pulse\Facades\Pulse;
@@ -776,7 +776,7 @@ Pulse::record('user_sale', $user->id, $sale->amount)
 `record` 메서드의 첫 번째 인자는 엔트리의 `type`, 두 번째는 집계 기준이 되는 `key`(예: 사용자 ID)입니다. 대부분의 집계 메서드는 집계에 사용할 `value`도 필요합니다. 위 예시에서는 `$sale->amount`가 집계 대상입니다. 이후 하나 이상의 집계 메서드(예: `sum`)를 호출해 Pulse가 효율적으로 재사용할 수 있도록 "버킷" 단위로 사전 집계된 값을 저장합니다.
 
 <!-- The available aggregation methods are: -->
-사용 가능한 집계 메서드는 다음과 같습니다.
+사용 가능한 집계 메서드는 다음과 같습니다:
 
 <!--
 * `avg`
@@ -792,14 +792,14 @@ Pulse::record('user_sale', $user->id, $sale->amount)
 * `sum`
 
 > [!NOTE]
-> 인증된 사용자 ID를 기록하는 카드 패키지를 만들 때는, 애플리케이션의 [user resolver customizations](#dashboard-resolving-users) 설정도 반영하는 `Pulse::resolveAuthenticatedUserId()` 메서드를 사용하는 것이 좋습니다.
+> 현재 인증된 사용자 ID를 기록하는 카드 패키지를 만들 때는 `Pulse::resolveAuthenticatedUserId()` 메서드를 사용하는 것이 좋습니다. 이 메서드는 애플리케이션에서 [user resolver customizations](#dashboard-resolving-users)한 경우에도 정상적으로 동작합니다.
 
 <a name="custom-card-data-retrieval"></a>
 <!-- #### Retrieving Aggregate Data -->
 #### Retrieving Aggregate Data
 
 <!-- When extending Pulse's `Card` Livewire component, you may use the `aggregate` method to retrieve aggregated data for the period being viewed in the dashboard: -->
-Pulse의 `Card` Livewire 컴포넌트를 확장하면, 대시보드에서 조회 중인 기간에 대한 집계 데이터를 `aggregate` 메서드로 손쉽게 조회할 수 있습니다.
+Pulse의 `Card` Livewire 컴포넌트를 상속받으면, 대시보드에 표시할 기간에 대한 집계 데이터를 `aggregate` 메서드로 조회할 수 있습니다:
 
 ```php
 class TopSellers extends Card
@@ -825,10 +825,10 @@ class TopSellers extends Card
 ```
 
 <!-- Pulse will primarily retrieve data from the pre-aggregated buckets; therefore, the specified aggregates must have been captured up-front using the `Pulse::record` method. The oldest bucket will typically fall partially outside the period, so Pulse will aggregate the oldest entries to fill the gap and give an accurate value for the entire period, without needing to aggregate the entire period on each poll request. -->
-Pulse는 대부분의 데이터를 미리 집계해둔 버킷에서 불러오므로, 집계 대상이 되는 값이 사전에 `Pulse::record`로 수집되어 있어야 합니다. 가장 오래된 버킷은 조회 범위를 일부 벗어날 수 있으므로, Pulse가 자동으로 오래된 엔트리를 합산해 전체 기간에 대한 정확한 값을 제공합니다.
+Pulse는 주로 미리 집계된 버킷에서 데이터를 가져옵니다. 따라서 지정한 집계 값이 `Pulse::record` 메서드를 통해 미리 수집되어 있어야 합니다. 가장 오래된 버킷은 일반적으로 기간 경계에 일부 걸치므로, Pulse는 가장 오래된 엔트리를 집계해 이 구간을 채우고, 매 폴링 요청마다 전체 기간을 집계할 필요 없이 전체 기간에 대한 정확한 값을 제공합니다.
 
 <!-- You may also retrieve a total value for a given type by using the `aggregateTotal` method. For example, the following method would retrieve the total of all user sales instead of grouping them by user. -->
-특정 타입에 대한 전체 합계를 빠르게 조회하려면 `aggregateTotal` 메서드를 사용할 수 있습니다. 예를 들어, 아래는 모든 사용자 판매액의 합계를 집계합니다.
+특정 유형에 대한 전체 합계를 조회하고 싶다면 `aggregateTotal` 메서드를 사용합니다. 예를 들어, 모든 사용자 판매 총합을 집계할 수 있습니다:
 
 ```php
 $total = $this->aggregateTotal('user_sale', 'sum');
@@ -839,7 +839,7 @@ $total = $this->aggregateTotal('user_sale', 'sum');
 #### Displaying Users
 
 <!-- When working with aggregates that record a user ID as the key, you may resolve the keys to user records using the `Pulse::resolveUsers` method: -->
-집계 데이터에서 키로 사용자 ID를 기록했다면, `Pulse::resolveUsers` 메서드로 해당 키 값을 실제 사용자 레코드로 변환할 수 있습니다.
+키로 사용자 ID가 집계된 데이터와 함께 작업할 때는, `Pulse::resolveUsers` 메서드로 키를 사용자 레코드로 해석할 수 있습니다:
 
 ```php
 $aggregates = $this->aggregate('user_sale', ['sum', 'count']);
@@ -867,10 +867,10 @@ return view('livewire.pulse.top-sellers', [
 #### Custom Recorders
 
 <!-- Package authors may wish to provide recorder classes to allow users to configure the capturing of data. -->
-패키지 작성자는 데이터 캡처를 위한 별도의 레코더 클래스를 직접 제공할 수 있습니다.
+패키지 제작자는 데이터 수집을 설정할 수 있는 레코더 클래스를 별도로 제공할 수도 있습니다.
 
 <!-- Recorders are registered in the `recorders` section of the application's `config/pulse.php` configuration file: -->
-레코더는 애플리케이션의 `config/pulse.php` 환경설정 파일의 `recorders` 항목에 등록합니다.
+레코더는 애플리케이션의 `config/pulse.php` 설정 파일의 `recorders` 섹션에서 등록됩니다:
 
 ```php
 [
@@ -886,7 +886,7 @@ return view('livewire.pulse.top-sellers', [
 ```
 
 <!-- Recorders may listen to events by specifying a `$listen` property. Pulse will automatically register the listeners and call the recorders `record` method: -->
-레코더에서 `$listen` 속성을 지정하면, Pulse가 자동으로 해당 이벤트 리스너를 등록하고, 이벤트가 발생할 때 `record` 메서드를 호출합니다.
+레코더는 `$listen` 프로퍼티에 이벤트를 지정하여 이벤트 리스닝이 가능합니다. Pulse는 리스너를 자동 등록하고, 레코더의 `record` 메서드를 호출합니다:
 
 ```php
 <?php

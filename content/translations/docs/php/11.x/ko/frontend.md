@@ -16,7 +16,7 @@
 ## Introduction
 
 <!-- Laravel is a backend framework that provides all of the features you need to build modern web applications, such as [routing](/docs/11.x/routing), [validation](/docs/11.x/validation), [caching](/docs/11.x/cache), [queues](/docs/11.x/queues), [file storage](/docs/11.x/filesystem), and more. However, we believe it's important to offer developers a beautiful full-stack experience, including powerful approaches for building your application's frontend. -->
-Laravel은 [routing](/docs/11.x/routing), [validation](/docs/11.x/validation), [caching](/docs/11.x/cache), [queues](/docs/11.x/queues), [file storage](/docs/11.x/filesystem) 등과 같이 현대적인 웹 애플리케이션 구축에 필요한 모든 기능을 제공하는 백엔드 프레임워크입니다. 하지만 저희는 개발자에게 아름다운 풀스택 개발 경험을 제공하는 것이 중요하다고 생각하며, 이를 위해 프론트엔드 구축을 위한 강력한 접근법도 함께 제시하고 있습니다.
+Laravel은 [routing](/docs/11.x/routing), [validation](/docs/11.x/validation), [caching](/docs/11.x/cache), [queues](/docs/11.x/queues), [file storage](/docs/11.x/filesystem) 등, 현대적인 웹 애플리케이션을 구축하는 데 필요한 모든 기능을 갖춘 백엔드 프레임워크입니다. 그러나 Laravel은 개발자에게 강력한 프론트엔드 개발 방식과 아름다운 풀스택 경험까지 제공하는 것이 중요하다고 생각합니다.
 
 <!-- There are two primary ways to tackle frontend development when building an application with Laravel, and which approach you choose is determined by whether you would like to build your frontend by leveraging PHP or by using JavaScript frameworks such as Vue and React. We'll discuss both of these options below so that you can make an informed decision regarding the best approach to frontend development for your application. -->
 Laravel로 애플리케이션을 개발할 때 프론트엔드 개발을 진행하는 주요 방식은 두 가지입니다. 여러분이 프론트엔드를 PHP로 구현할지, 아니면 Vue나 React 같은 JavaScript 프레임워크를 활용할지에 따라 나뉩니다. 아래에서는 이 두 가지 방식을 모두 다루며, 여러분의 애플리케이션에 가장 적합한 프론트엔드 개발 방식을 결정할 수 있도록 도와드립니다.
@@ -30,7 +30,7 @@ Laravel로 애플리케이션을 개발할 때 프론트엔드 개발을 진행�
 ### PHP and Blade
 
 <!-- In the past, most PHP applications rendered HTML to the browser using simple HTML templates interspersed with PHP `echo` statements which render data that was retrieved from a database during the request: -->
-과거에는 대부분의 PHP 애플리케이션이 단순 HTML 템플릿 안에 PHP `echo` 문을 삽입하여, 요청 시 데이터베이스에서 가져온 데이터를 브라우저로 렌더링하는 방식이 일반적이었습니다.
+과거에는 대부분의 PHP 애플리케이션이 데이터베이스에서 데이터를 받아와서, PHP `echo`문이 삽입된 간단한 HTML 템플릿을 렌더링하여 브라우저에 HTML을 출력했습니다:
 
 ```blade
 <div>
@@ -41,7 +41,7 @@ Laravel로 애플리케이션을 개발할 때 프론트엔드 개발을 진행�
 ```
 
 <!-- In Laravel, this approach to rendering HTML can still be achieved using [views](/docs/11.x/views) and [Blade](/docs/11.x/blade). Blade is an extremely light-weight templating language that provides convenient, short syntax for displaying data, iterating over data, and more: -->
-Laravel에서도 이러한 방식으로 HTML을 렌더링할 수 있으며, 이는 [views](/docs/11.x/views) 및 [Blade](/docs/11.x/blade)를 활용하여 구현할 수 있습니다. Blade는 매우 가볍고 직관적인 템플릿 언어로, 데이터를 출력하거나 반복 처리하는 작업을 간결한 문법으로 지원합니다.
+Laravel에서는 [views](/docs/11.x/views)와 [Blade](/docs/11.x/blade)를 사용해 이와 같은 HTML 렌더링 방식을 여전히 구현할 수 있습니다. Blade는 데이터 표시와 반복 등 다양한 작업을 간단하고 짧은 문법으로 처리할 수 있게 해주는 매우 경량의 템플릿 언어입니다:
 
 ```blade
 <div>
@@ -52,7 +52,7 @@ Laravel에서도 이러한 방식으로 HTML을 렌더링할 수 있으며, 이�
 ```
 
 <!-- When building applications in this fashion, form submissions and other page interactions typically receive an entirely new HTML document from the server and the entire page is re-rendered by the browser. Even today, many applications may be perfectly suited to having their frontends constructed in this way using simple Blade templates. -->
-이와 같은 방식으로 애플리케이션을 구축하면, 보통 폼 제출이나 페이지 내 상호작용이 있을 때마다 서버에서 HTML 문서 전체를 새로 받아와 브라우저가 전체 페이지를 다시 렌더링합니다. 여전히 많은 애플리케이션에서 간단한 Blade 템플릿만으로도 충분히 프론트엔드를 구축할 수 있습니다.
+이 방식으로 애플리케이션을 개발할 때, 폼 전송이나 페이지 내 상호작용이 발생하면 일반적으로 서버에서 완전히 새로운 HTML 문서를 받아오며, 브라우저는 전체 페이지를 새로 렌더링합니다. 지금도 많은 애플리케이션에서는 이처럼 단순한 Blade 템플릿만으로도 충분히 프론트엔드를 구성할 수 있습니다.
 
 <a name="growing-expectations"></a>
 <!-- #### Growing Expectations -->
@@ -62,10 +62,10 @@ Laravel에서도 이러한 방식으로 HTML을 렌더링할 수 있으며, 이�
 하지만 웹 애플리케이션에 대한 사용자 기대치가 점점 높아지면서, 더 다이내믹하고 세련된 상호작용이 요구되는 프론트엔드를 구축해야 하는 경우가 많아졌습니다. 이런 흐름에 따라 일부 개발자들은 Vue나 React 같은 JavaScript 프레임워크를 이용해 프론트엔드를 제작하기 시작했습니다.
 
 <!-- Others, preferring to stick with the backend language they are comfortable with, have developed solutions that allow the construction of modern web application UIs while still primarily utilizing their backend language of choice. For example, in the [Rails](https://rubyonrails.org/) ecosystem, this has spurred the creation of libraries such as [Turbo](https://turbo.hotwired.dev/) [Hotwire](https://hotwired.dev/), and [Stimulus](https://stimulus.hotwired.dev/). -->
-한편, 익숙한 백엔드 언어에 계속 머물고 싶은 개발자들은 현대적인 웹 UI를 백엔드 언어 위주로 구현할 수 있는 다양한 솔루션을 만들기도 했습니다. 예를 들어, [Rails](https://rubyonrails.org/) 생태계에서는 [Turbo](https://turbo.hotwired.dev/), [Hotwire](https://hotwired.dev/), [Stimulus](https://stimulus.hotwired.dev/)와 같은 라이브러리가 등장했습니다.
+반면 익숙한 백엔드 언어에 머무르길 원하는 개발자들은, 주로 자신이 선택한 백엔드 언어를 사용하여 현대적인 웹 애플리케이션 UI를 제작할 수 있는 솔루션을 만들어 왔습니다. 예를 들어 [Rails](https://rubyonrails.org/) 생태계에서는 [Turbo](https://turbo.hotwired.dev/), [Hotwire](https://hotwired.dev/), [Stimulus](https://stimulus.hotwired.dev/) 같은 라이브러리가 그렇습니다.
 
 <!-- Within the Laravel ecosystem, the need to create modern, dynamic frontends by primarily using PHP has led to the creation of [Laravel Livewire](https://livewire.laravel.com) and [Alpine.js](https://alpinejs.dev/). -->
-Laravel 생태계에서도 PHP를 위주로 하면서도 현대적이고 동적인 프론트엔드 구성을 위한 [Laravel Livewire](https://livewire.laravel.com)와 [Alpine.js](https://alpinejs.dev/)가 만들어졌습니다.
+Laravel 생태계에서는 주로 PHP로 동적이고 현대적인 프론트엔드를 만들 필요성 때문에 [Laravel Livewire](https://livewire.laravel.com)와 [Alpine.js](https://alpinejs.dev/)가 만들어졌습니다.
 
 <a name="livewire"></a>
 <!-- ### Livewire -->
@@ -202,7 +202,7 @@ const props = defineProps(['user']);
 ```
 
 <!-- As you can see, Inertia allows you to leverage the full power of Vue or React when building your frontend, while providing a light-weight bridge between your Laravel powered backend and your JavaScript powered frontend. -->
-보시는 것처럼, Inertia를 사용하면 프론트엔드 개발 과정에서 Vue나 React의 모든 기능을 누릴 수 있고, 동시에 Laravel 기반 백엔드와 가볍게 연결할 수 있습니다.
+이처럼 Inertia를 사용하면 Vue나 React의 모든 기능을 프론트엔드 개발에 적극적으로 활용할 수 있으면서, Laravel 기반 백엔드와 JavaScript 프론트엔드 사이를 가볍게 연결해 효율적으로 개발할 수 있습니다.
 
 <!-- #### Server-Side Rendering -->
 #### Server-Side Rendering

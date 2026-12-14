@@ -40,14 +40,14 @@
 </div>
 
 <!-- Additionally, MongoDB is supported via the `mongodb/laravel-mongodb` package, which is officially maintained by MongoDB. Check out the [Laravel MongoDB](https://www.mongodb.com/docs/drivers/php/laravel-mongodb/) documentation for more information. -->
-또한 MongoDB는 MongoDB에서 공식적으로 관리하는 `mongodb/laravel-mongodb` 패키지를 통해 사용할 수 있습니다. 더 자세한 내용은 [Laravel MongoDB](https://www.mongodb.com/docs/drivers/php/laravel-mongodb/) 문서를 참고하십시오.
+추가적으로, MongoDB는 공식적으로 MongoDB에서 유지보수하는 `mongodb/laravel-mongodb` 패키지를 통해 지원합니다. 자세한 정보는 [Laravel MongoDB](https://www.mongodb.com/docs/drivers/php/laravel-mongodb/) 문서를 참고하세요.
 
 <a name="configuration"></a>
 <!-- ### Configuration -->
 ### Configuration
 
 <!-- The configuration for Laravel's database services is located in your application's `config/database.php` configuration file. In this file, you may define all of your database connections, as well as specify which connection should be used by default. Most of the configuration options within this file are driven by the values of your application's environment variables. Examples for most of Laravel's supported database systems are provided in this file. -->
-Laravel의 데이터베이스 서비스에 대한 설정 파일은 애플리케이션의 `config/database.php` 파일에 위치합니다. 이 파일에서 모든 데이터베이스 연결을 정의할 수 있으며, 어떤 연결을 기본값으로 사용할지 지정할 수 있습니다. 이 설정 파일 내 대부분의 옵션은 애플리케이션의 환경 변수 값에 의해 설정됩니다. Laravel에서 지원하는 대부분의 데이터베이스 시스템에 대한 예제가 이 파일에 포함되어 있습니다.
+Laravel의 데이터베이스 서비스 설정은 애플리케이션의 `config/database.php` 설정 파일에 위치합니다. 이 파일에서 모든 데이터베이스 연결을 정의할 수 있으며, 기본으로 사용할 연결도 지정할 수 있습니다. 이 파일의 대부분의 설정 옵션들은 애플리케이션의 환경 변수 값에 의해 제어됩니다. 대부분의 Laravel이 지원하는 데이터베이스 시스템 예제들이 이 파일에 포함되어 있습니다.
 
 <!-- By default, Laravel's sample [environment configuration](/docs/11.x/configuration#environment-configuration) is ready to use with [Laravel Sail](/docs/11.x/sail), which is a Docker configuration for developing Laravel applications on your local machine. However, you are free to modify your database configuration as needed for your local database. -->
 기본적으로, Laravel의 샘플 [environment configuration](/docs/11.x/configuration#environment-configuration)은 [Laravel Sail](/docs/11.x/sail)과 함께 바로 사용할 수 있도록 준비되어 있습니다. Laravel Sail은 로컬 개발 환경에서 Laravel 애플리케이션을 Docker로 실행할 수 있도록 돕는 구성입니다. 하지만 필요에 따라 로컬 데이터베이스 환경에 맞게 데이터베이스 설정을 자유롭게 수정할 수 있습니다.
@@ -57,7 +57,7 @@ Laravel의 데이터베이스 서비스에 대한 설정 파일은 애플리케�
 #### SQLite Configuration
 
 <!-- SQLite databases are contained within a single file on your filesystem. You can create a new SQLite database using the `touch` command in your terminal: `touch database/database.sqlite`. After the database has been created, you may easily configure your environment variables to point to this database by placing the absolute path to the database in the `DB_DATABASE` environment variable: -->
-SQLite 데이터베이스는 파일 시스템상의 단일 파일에 저장됩니다. 터미널에서 `touch` 명령어를 사용하여 새로운 SQLite 데이터베이스 파일을 만들 수 있습니다: `touch database/database.sqlite`. 데이터베이스를 만든 후에는 환경 변수 `DB_DATABASE`에 데이터베이스의 절대 경로를 지정하여 해당 데이터베이스를 설정할 수 있습니다.
+SQLite 데이터베이스는 파일 시스템의 단일 파일에 저장됩니다. 터미널에서 `touch` 명령어로 새로운 SQLite 데이터베이스를 생성할 수 있습니다: `touch database/database.sqlite`. 데이터베이스가 생성된 후, `DB_DATABASE` 환경 변수에 데이터베이스의 절대 경로를 지정하면 환경 변수 설정이 완료됩니다:
 
 ```ini
 DB_CONNECTION=sqlite
@@ -65,7 +65,7 @@ DB_DATABASE=/absolute/path/to/database.sqlite
 ```
 
 <!-- By default, foreign key constraints are enabled for SQLite connections. If you would like to disable them, you should set the `DB_FOREIGN_KEYS` environment variable to `false`: -->
-기본적으로 SQLite 연결에 대해 외래 키 제약 조건이 활성화되어 있습니다. 만약 이를 비활성화하고 싶다면, 환경 변수 `DB_FOREIGN_KEYS`를 `false`로 설정해야 합니다.
+기본적으로 SQLite 연결에서는 외래 키 제약 조건이 활성화되어 있습니다. 이를 비활성화하려면 `DB_FOREIGN_KEYS` 환경 변수를 `false`로 설정하면 됩니다:
 
 ```ini
 DB_FOREIGN_KEYS=false
@@ -79,41 +79,41 @@ DB_FOREIGN_KEYS=false
 #### Microsoft SQL Server Configuration
 
 <!-- To use a Microsoft SQL Server database, you should ensure that you have the `sqlsrv` and `pdo_sqlsrv` PHP extensions installed as well as any dependencies they may require such as the Microsoft SQL ODBC driver. -->
-Microsoft SQL Server 데이터베이스를 사용하려면, `sqlsrv` 및 `pdo_sqlsrv` PHP 확장 모듈과 해당 확장 모듈이 필요로 하는 Microsoft SQL ODBC 드라이버 등의 모든 종속성을 설치해야 합니다.
+Microsoft SQL Server 데이터베이스를 사용하려면, `sqlsrv` 및 `pdo_sqlsrv` PHP 확장과, 이들이 필요로 하는 Microsoft SQL ODBC 드라이버와 같은 의존성이 설치되어 있어야 합니다.
 
 <a name="configuration-using-urls"></a>
 <!-- #### Configuration Using URLs -->
 #### Configuration Using URLs
 
 <!-- Typically, database connections are configured using multiple configuration values such as `host`, `database`, `username`, `password`, etc. Each of these configuration values has its own corresponding environment variable. This means that when configuring your database connection information on a production server, you need to manage several environment variables. -->
-일반적으로 데이터베이스 연결은 `host`, `database`, `username`, `password` 등 여러 설정 값으로 이루어집니다. 각각의 설정 값은 별도의 환경 변수에 지정합니다. 따라서 운영 서버에서 데이터베이스 연결 정보를 관리할 때에는 여러 개의 환경 변수를 다루게 됩니다.
+일반적으로 데이터베이스 연결은 `host`, `database`, `username`, `password` 등 여러 설정값을 통해 구성합니다. 각각의 값은 해당하는 환경 변수로 관리합니다. 즉, 프로덕션 서버에서 데이터베이스 연결 정보를 설정할 때 여러 환경 변수를 관리해야 합니다.
 
 <!-- Some managed database providers such as AWS and Heroku provide a single database "URL" that contains all of the connection information for the database in a single string. An example database URL may look something like the following: -->
-AWS나 Heroku 같은 일부 관리형 데이터베이스 서비스는 데이터베이스 정보가 모두 하나의 문자열로 포함된 "URL"을 제공합니다. 예를 들어, 다음과 같은 데이터베이스 URL이 나올 수 있습니다.
+AWS, Heroku와 같은 일부 매니지드 데이터베이스 제공 업체는 모든 연결 정보를 하나의 문자열로 담은 데이터베이스 "URL"을 제공합니다. 예시 데이터베이스 URL은 다음과 같습니다:
 
 ```html
 mysql://root:password@127.0.0.1/forge?charset=UTF-8
 ```
 
 <!-- These URLs typically follow a standard schema convention: -->
-이러한 URL은 일반적으로 다음과 같은 표준 스키마를 따릅니다.
+이들 URL은 일반적으로 아래와 같은 표준 스키마를 따릅니다:
 
 ```html
 driver://username:password@host:port/database?options
 ```
 
 <!-- For convenience, Laravel supports these URLs as an alternative to configuring your database with multiple configuration options. If the `url` (or corresponding `DB_URL` environment variable) configuration option is present, it will be used to extract the database connection and credential information. -->
-Laravel에서는 이러한 URL 기반 설정도 지원합니다. `url`(또는 `DB_URL` 환경 변수) 설정 옵션이 있으면, 이 값에서 데이터베이스 접속 정보와 인증 정보를 추출합니다.
+편의상, Laravel에서는 여러 설정값 대신 이러한 URL로 데이터베이스를 연결할 수 있습니다. `url`(또는 환경 변수 `DB_URL`) 옵션이 존재한다면, 해당 값을 통해 연결 및 인증 정보를 추출해 사용합니다.
 
 <a name="read-and-write-connections"></a>
 <!-- ### Read and Write Connections -->
 ### Read and Write Connections
 
 <!-- Sometimes you may wish to use one database connection for SELECT statements, and another for INSERT, UPDATE, and DELETE statements. Laravel makes this a breeze, and the proper connections will always be used whether you are using raw queries, the query builder, or the Eloquent ORM. -->
-경우에 따라 SELECT 쿼리는 한 데이터베이스 연결을 사용하고, INSERT, UPDATE, DELETE 쿼리는 다른 연결을 사용하고 싶을 수 있습니다. Laravel에서는 쿼리 유형에 맞는 적절한 연결을 자동으로 사용하므로, Raw 쿼리, 쿼리 빌더, Eloquent ORM을 사용해도 항상 올바른 연결이 사용됩니다.
+가끔 SELECT 쿼리에는 한 데이터베이스 연결을, INSERT/UPDATE/DELETE 쿼리에는 다른 연결을 사용하고 싶을 수 있습니다. Laravel은 이 구성을 손쉽게 지원하며, 원시 쿼리나 쿼리 빌더, Eloquent ORM을 사용할 때도 항상 올바른 연결을 사용합니다.
 
 <!-- To see how read / write connections should be configured, let's look at this example: -->
-읽기/쓰기 연결 구성을 살펴보기 위해 예시를 보겠습니다.
+읽기/쓰기 연결을 어떻게 구성하는지 아래 예제를 봅시다:
 
 ```
 'mysql' => [
@@ -150,21 +150,21 @@ Laravel에서는 이러한 URL 기반 설정도 지원합니다. `url`(또는 `D
 위 예시에서는 `read`, `write`, `sticky` 세 가지 키가 추가된 것을 볼 수 있습니다. `read` 및 `write` 키는 모두 `host`라는 단일 키를 가진 배열입니다. `read` 및 `write` 연결의 나머지 데이터베이스 옵션들은 메인 `mysql` 설정 배열에서 병합해서 사용합니다.
 
 <!-- You only need to place items in the `read` and `write` arrays if you wish to override the values from the main `mysql` array. So, in this case, `192.168.1.1` will be used as the host for the "read" connection, while `192.168.1.3` will be used for the "write" connection. The database credentials, prefix, character set, and all other options in the main `mysql` array will be shared across both connections. When multiple values exist in the `host` configuration array, a database host will be randomly chosen for each request. -->
-메인 `mysql` 배열의 값을 오버라이드하고 싶을 때만 `read`와 `write` 배열에 항목을 추가하면 됩니다. 예시에서는 "읽기" 연결에 `192.168.1.1`이, "쓰기" 연결에는 `192.168.1.3`이 각각 사용됩니다. 데이터베이스 인증 정보, 접두사, 문자셋 등 메인 `mysql` 배열의 기타 모든 옵션은 두 연결이 공유합니다. `host` 값에 여러 개의 IP가 있을 경우, 각 요청마다 랜덤하게 데이터베이스 호스트가 선택되어 사용됩니다.
+만약 메인 `mysql` 배열의 값을 덮어쓰고자 할 때만 `read`, `write` 배열에 값을 지정하면 됩니다. 이 예제에서는 "read" 연결에는 `192.168.1.1`이, "write" 연결에는 `192.168.1.3`이 사용됩니다. 데이터베이스 자격증명, prefix, 문자셋 등 메인 `mysql` 배열의 나머지 모든 옵션은 두 연결이 공유합니다. `host`가 여러 값으로 배열에 정의되어 있다면, 각 요청마다 무작위로 선택된 호스트가 사용됩니다.
 
 <a name="the-sticky-option"></a>
 <!-- #### The `sticky` Option -->
 #### The `sticky` Option
 
 <!-- The `sticky` option is an *optional* value that can be used to allow the immediate reading of records that have been written to the database during the current request cycle. If the `sticky` option is enabled and a "write" operation has been performed against the database during the current request cycle, any further "read" operations will use the "write" connection. This ensures that any data written during the request cycle can be immediately read back from the database during that same request. It is up to you to decide if this is the desired behavior for your application. -->
-`sticky` 옵션은 *선택 사항*으로, 현재 요청 사이클 동안 데이터베이스에 기록된 레코드를 즉시 다시 읽을 수 있도록 해주는 값입니다. `sticky` 옵션이 활성화되어 있고, 현재 요청 중에 데이터베이스에 "쓰기" 작업이 발생했다면, 이후의 "읽기" 작업도 "쓰기" 연결을 사용하게 됩니다. 이를 통해 요청 내에서 바로 쓴 데이터를 읽을 수 있습니다. 이 동작이 애플리케이션의 의도에 맞는지 고려해 사용하십시오.
+`sticky` 옵션은 *선택적인* 값으로, 현재 요청 사이클 동안 데이터베이스에 기록한 레코드를 즉시 다시 읽을 수 있도록 해줍니다. `sticky` 옵션이 활성화되어 있고 현재 요청 사이클에서 "write" 작업이 수행되었다면, 이후의 모든 "read" 작업도 "write" 연결을 사용하게 됩니다. 이렇게 하면 한 요청 내에서 데이터가 저장되면 즉시 해당 데이터를 같은 요청 안에서 다시 읽을 수 있습니다. 이 동작이 애플리케이션에 필요한지 여부는 직접 판단해서 설정하면 됩니다.
 
 <a name="running-queries"></a>
 <!-- ## Running SQL Queries -->
 ## Running SQL Queries
 
 <!-- Once you have configured your database connection, you may run queries using the `DB` facade. The `DB` facade provides methods for each type of query: `select`, `update`, `insert`, `delete`, and `statement`. -->
-데이터베이스 연결을 설정한 뒤에는, `DB` 파사드를 사용하여 쿼리를 실행할 수 있습니다. `DB` 파사드에는 쿼리 유형별로 `select`, `update`, `insert`, `delete`, `statement` 등의 메서드가 제공됩니다.
+데이터베이스 연결을 설정한 후에는 `DB` 파사드(facade)를 이용해 쿼리를 실행할 수 있습니다. `DB` 파사드는 각 쿼리 유형별로 `select`, `update`, `insert`, `delete`, `statement` 메서드를 제공합니다.
 
 <a name="running-a-select-query"></a>
 <!-- #### Running a Select Query -->
@@ -197,10 +197,10 @@ class UserController extends Controller
 ```
 
 <!-- The first argument passed to the `select` method is the SQL query, while the second argument is any parameter bindings that need to be bound to the query. Typically, these are the values of the `where` clause constraints. Parameter binding provides protection against SQL injection. -->
-`select` 메서드의 첫 번째 인자는 SQL 쿼리문이고, 두 번째 인자는 쿼리에 바인딩할 파라미터 배열입니다. 주로 `where` 절에서 사용할 값을 바인딩합니다. 파라미터 바인딩을 사용하면 SQL 인젝션 공격을 예방할 수 있습니다.
+`select` 메서드의 첫 번째 인수는 SQL 쿼리이며, 두 번째 인수는 쿼리에 바인딩해야 할 파라미터 배열입니다. 주로 `where` 절에 들어가는 값들을 바인딩하기 위해 사용됩니다. 파라미터 바인딩 기능은 SQL 인젝션 공격을 방지하는 역할을 합니다.
 
 <!-- The `select` method will always return an `array` of results. Each result within the array will be a PHP `stdClass` object representing a record from the database: -->
-`select` 메서드는 항상 결과를 `array` 형태로 반환합니다. 배열의 각 원소는 데이터베이스 레코드를 나타내는 PHP의 `stdClass` 객체입니다.
+`select` 메서드는 항상 결과값을 `array`로 반환합니다. 배열의 각 요소는 데이터베이스의 레코드를 나타내는 PHP의 `stdClass` 객체입니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -230,7 +230,7 @@ $burgers = DB::scalar(
 #### Selecting Multiple Result Sets
 
 <!-- If your application calls stored procedures that return multiple result sets, you may use the `selectResultSets` method to retrieve all of the result sets returned by the stored procedure: -->
-저장 프로시저가 여러 결과 세트를 반환하는 경우, `selectResultSets` 메서드를 사용하여 모든 결과 세트를 받아올 수 있습니다.
+저장 프로시저 호출로 여러 결과셋이 반환되는 경우, `selectResultSets` 메서드를 사용해 모든 결과셋을 가져올 수 있습니다:
 
 ```
 [$options, $notifications] = DB::selectResultSets(
@@ -243,7 +243,7 @@ $burgers = DB::scalar(
 #### Using Named Bindings
 
 <!-- Instead of using `?` to represent your parameter bindings, you may execute a query using named bindings: -->
-파라미터 바인딩 시 `?` 대신 변수명을 사용할 수도 있습니다.
+파라미터 바인딩 시 `?` 대신 이름 바인딩을 사용할 수 있습니다:
 
 ```
 $results = DB::select('select * from users where id = :id', ['id' => 1]);
@@ -254,7 +254,7 @@ $results = DB::select('select * from users where id = :id', ['id' => 1]);
 #### Running an Insert Statement
 
 <!-- To execute an `insert` statement, you may use the `insert` method on the `DB` facade. Like `select`, this method accepts the SQL query as its first argument and bindings as its second argument: -->
-`insert` 구문은 `DB` 파사드의 `insert` 메서드를 사용합니다. 사용 방법은 `select`와 동일하게 첫 번째 인자로 SQL 쿼리, 두 번째 인자로 바인딩 값을 받습니다.
+`insert` 문을 실행하려면 `DB` 파사드의 `insert` 메서드를 사용할 수 있습니다. `select`와 마찬가지로, 이 메서드는 첫 번째 인수로 SQL 쿼리를, 두 번째 인수로 바인딩을 받습니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -307,7 +307,7 @@ DB::statement('drop table users');
 #### Running an Unprepared Statement
 
 <!-- Sometimes you may want to execute an SQL statement without binding any values. You may use the `DB` facade's `unprepared` method to accomplish this: -->
-값을 바인딩할 필요 없이 SQL 문장을 그대로 실행하려면 `DB` 파사드의 `unprepared` 메서드를 사용할 수 있습니다.
+어떤 경우에는 파라미터 바인딩 없이 SQL 문을 실행하고 싶을 수도 있습니다. 이럴 땐 `DB` 파사드의 `unprepared` 메서드를 사용할 수 있습니다.
 
 ```
 DB::unprepared('update users set votes = 100 where name = "Dries"');
@@ -328,7 +328,7 @@ DB::unprepared('create table a (col varchar(1) null)');
 ```
 
 <!-- Please refer to the MySQL manual for [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html) that trigger implicit commits. -->
-어떤 명령이 암묵적 커밋을 발생시키는지는 MySQL 공식 문서를 참고하십시오: [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)
+암시적 커밋을 발생시키는 명령어의 전체 목록은 MySQL 매뉴얼의 [a list of all statements](https://dev.mysql.com/doc/refman/8.0/en/implicit-commit.html)를 참고하세요.
 
 <a name="using-multiple-database-connections"></a>
 <!-- ### Using Multiple Database Connections -->
@@ -344,7 +344,7 @@ $users = DB::connection('sqlite')->select(/* ... */);
 ```
 
 <!-- You may access the raw, underlying PDO instance of a connection using the `getPdo` method on a connection instance: -->
-각 연결의 저수준 PDO 인스턴스가 필요하다면, 연결 인스턴스의 `getPdo` 메서드를 사용할 수 있습니다.
+각 연결 인스턴스의 `getPdo` 메서드를 사용하면, 원시 PDO 인스턴스에 직접 접근할 수 있습니다:
 
 ```
 $pdo = DB::connection()->getPdo();
@@ -355,7 +355,7 @@ $pdo = DB::connection()->getPdo();
 ### Listening for Query Events
 
 <!-- If you would like to specify a closure that is invoked for each SQL query executed by your application, you may use the `DB` facade's `listen` method. This method can be useful for logging queries or debugging. You may register your query listener closure in the `boot` method of a [service provider](/docs/11.x/providers): -->
-애플리케이션에서 실행되는 SQL 쿼리마다 호출되는 클로저(익명 함수)를 등록하려면, `DB` 파사드의 `listen` 메서드를 사용할 수 있습니다. 쿼리 로깅 또는 디버깅 시에 유용하게 사용됩니다. 이 쿼리 리스너 클로저는 [service provider](/docs/11.x/providers)의 `boot` 메서드에서 등록하는 것이 좋습니다.
+애플리케이션의 모든 SQL 쿼리 실행 시마다 클로저를 호출하고 싶다면, `DB` 파사드의 `listen` 메서드를 사용할 수 있습니다. 이 기능은 쿼리 로깅이나 디버깅에 유용합니다. 쿼리 리스너 클로저는 [service provider](/docs/11.x/providers)의 `boot` 메서드에서 등록 가능합니다:
 
 ```
 <?php
@@ -469,7 +469,7 @@ DB::transaction(function () {
 #### Manually Using Transactions
 
 <!-- If you would like to begin a transaction manually and have complete control over rollbacks and commits, you may use the `beginTransaction` method provided by the `DB` facade: -->
-트랜잭션을 수동으로 시작하고 롤백/커밋을 직접 제어하고 싶다면, `DB` 파사드의 `beginTransaction` 메서드를 사용할 수 있습니다.
+트랜잭션을 직접 시작하고 커밋/롤백을 세밀하게 제어하고 싶다면 `DB` 파사드의 `beginTransaction` 메서드를 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -478,14 +478,14 @@ DB::beginTransaction();
 ```
 
 <!-- You can rollback the transaction via the `rollBack` method: -->
-트랜잭션을 롤백하려면 `rollBack` 메서드를 사용합니다.
+트랜잭션을 롤백하려면 `rollBack` 메서드를 사용하십시오:
 
 ```
 DB::rollBack();
 ```
 
 <!-- Lastly, you can commit a transaction via the `commit` method: -->
-마지막으로, 트랜잭션을 커밋하려면 `commit` 메서드를 사용합니다.
+마지막으로 트랜잭션을 커밋하려면 `commit` 메서드를 사용합니다:
 
 ```
 DB::commit();
@@ -499,14 +499,14 @@ DB::commit();
 ## Connecting to the Database CLI
 
 <!-- If you would like to connect to your database's CLI, you may use the `db` Artisan command: -->
-데이터베이스의 CLI에 접속하고 싶을 때는 `db` 아티즌 명령어를 사용할 수 있습니다.
+데이터베이스의 CLI에 접속하고 싶다면, `db` Artisan 명령어를 사용하세요.
 
 ```shell
 php artisan db
 ```
 
 <!-- If needed, you may specify a database connection name to connect to a database connection that is not the default connection: -->
-기본 연결이 아닌 다른 데이터베이스에 접속하려면, 원하는 연결 이름을 함께 지정할 수 있습니다.
+필요하다면, 기본 연결이 아닌 다른 데이터베이스 연결명을 명령 인자로 지정할 수 있습니다:
 
 ```shell
 php artisan db mysql
@@ -517,7 +517,7 @@ php artisan db mysql
 ## Inspecting Your Databases
 
 <!-- Using the `db:show` and `db:table` Artisan commands, you can get valuable insight into your database and its associated tables. To see an overview of your database, including its size, type, number of open connections, and a summary of its tables, you may use the `db:show` command: -->
-`db:show`와 `db:table` 아티즌 명령어를 사용하면 데이터베이스와 테이블에 대한 유용한 정보를 얻을 수 있습니다. 데이터베이스의 개요(크기, 종류, 열린 연결 수, 테이블 요약 등)를 확인하려면 `db:show` 명령어를 사용하십시오.
+`db:show` 및 `db:table` Artisan 명령어를 활용하면, 데이터베이스와 관련 테이블에 대한 유용한 정보를 얻을 수 있습니다. 데이터베이스의 전체 개요(크기, 타입, 열린 연결 개수, 테이블 요약 등)를 보려면 `db:show` 명령어를 사용하세요.
 
 ```shell
 php artisan db:show
@@ -531,14 +531,14 @@ php artisan db:show --database=pgsql
 ```
 
 <!-- If you would like to include table row counts and database view details within the output of the command, you may provide the `--counts` and `--views` options, respectively. On large databases, retrieving row counts and view details can be slow: -->
-테이블 행 개수나 데이터베이스 뷰 정보를 출력에 포함하려면 `--counts`, `--views` 옵션을 사용할 수 있습니다. 단, 대용량 데이터베이스의 경우 행 개수나 뷰 정보를 조회하는 데 시간이 오래 걸릴 수 있습니다.
+명령 출력에 테이블 행(row) 개수나 데이터베이스 뷰 정보를 포함하려면 `--counts` 또는 `--views` 옵션을 사용할 수 있습니다. 대형 데이터베이스의 경우 행 개수나 뷰 정보 확인이 느릴 수 있습니다:
 
 ```shell
 php artisan db:show --counts --views
 ```
 
 <!-- In addition, you may use the following `Schema` methods to inspect your database: -->
-또한 아래와 같은 `Schema` 메서드를 사용해 데이터베이스를 점검할 수도 있습니다.
+추가로, `Schema`의 다음 메서드들을 통해 데이터베이스 구조를 코드로도 확인할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Schema;
@@ -551,7 +551,7 @@ $foreignKeys = Schema::getForeignKeys('users');
 ```
 
 <!-- If you would like to inspect a database connection that is not your application's default connection, you may use the `connection` method: -->
-기본 연결이 아닌 다른 데이터베이스 연결을 점검하려면, `connection` 메서드를 사용할 수 있습니다.
+애플리케이션의 기본 연결이 아닌 데이터베이스를 검사하려면 `connection` 메서드를 사용할 수 있습니다:
 
 ```
 $columns = Schema::connection('sqlite')->getColumns('users');
@@ -562,7 +562,7 @@ $columns = Schema::connection('sqlite')->getColumns('users');
 #### Table Overview
 
 <!-- If you would like to get an overview of an individual table within your database, you may execute the `db:table` Artisan command. This command provides a general overview of a database table, including its columns, types, attributes, keys, and indexes: -->
-특정 테이블의 개요를 보고 싶을 때는 `db:table` 아티즌 명령어를 실행하십시오. 이 명령어는 데이터베이스 테이블의 컬럼, 타입, 속성, 키, 인덱스 등을 전반적으로 보여줍니다.
+특정 테이블의 개요 정보를 확인하려면, `db:table` Artisan 명령어를 실행하세요. 이 명령어는 테이블의 컬럼, 타입, 속성, 키, 인덱스 등 기본 정보를 요약하여 보여줍니다.
 
 ```shell
 php artisan db:table users
@@ -573,7 +573,7 @@ php artisan db:table users
 ## Monitoring Your Databases
 
 <!-- Using the `db:monitor` Artisan command, you can instruct Laravel to dispatch an `Illuminate\Database\Events\DatabaseBusy` event if your database is managing more than a specified number of open connections. -->
-`db:monitor` 아티즌 명령어를 사용하면, 데이터베이스의 열린 연결 수가 지정한 최대값을 초과했을 때 `Illuminate\Database\Events\DatabaseBusy` 이벤트가 발생하도록 Laravel에 지시할 수 있습니다.
+`db:monitor` Artisan 명령어를 사용하면, 데이터베이스에서 관리하는 열린 연결 개수가 지정한 임계값을 초과하는 경우 `Illuminate\Database\Events\DatabaseBusy` 이벤트가 발생하도록 Laravel에 지시할 수 있습니다.
 
 <!-- To get started, you should schedule the `db:monitor` command to [run every minute](/docs/11.x/scheduling). The command accepts the names of the database connection configurations that you wish to monitor as well as the maximum number of open connections that should be tolerated before dispatching an event: -->
 먼저 `db:monitor` 명령어가 매분 실행되도록 스케줄링해야 합니다([run every minute](/docs/11.x/scheduling)). 이 명령어에는 모니터링하려는 데이터베이스 연결 구성의 이름과, 이벤트를 발생시키기 전까지 허용할 최대 열린 연결 수를 전달할 수 있습니다.

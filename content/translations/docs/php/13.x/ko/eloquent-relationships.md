@@ -534,7 +534,7 @@ public function latestDeployment(): HasOneThrough
 #### Advanced Has One of Many Relationships
 
 <!-- It is possible to construct more advanced "has one of many" relationships. For example, a `Product` model may have many associated `Price` models that are retained in the system even after new pricing is published. In addition, new pricing data for the product may be able to be published in advance to take effect at a future date via a `published_at` column. -->
-더 고급 형태의 "다수 중 하나의 has one" 관계를 구성할 수도 있습니다. 예를 들어 `Product` 모델은 여러 관련 `Price` 모델을 가질 수 있으며, 새로운 가격이 게시된 뒤에도 기존 가격 데이터가 시스템에 보관될 수 있습니다. 또한 제품의 새로운 가격 데이터는 `published_at` 컬럼을 통해 미래 시점부터 적용되도록 미리 게시될 수도 있습니다.
+더 복잡한 "has one of many" 관계도 정의할 수 있습니다. 예를 들어 `Product` 모델은 여러 관련 `Price` 모델을 가질 수 있으며, 새로운 가격이 게시된 뒤에도 기존 가격 데이터가 시스템에 보관될 수 있습니다. 또한 제품의 새로운 가격 데이터는 `published_at` 컬럼을 통해 미래 시점부터 적용되도록 미리 게시될 수도 있습니다.
 
 <!-- So, in summary, we need to retrieve the latest published pricing where the published date is not in the future. In addition, if two prices have the same published date, we will prefer the price with the greatest ID. To accomplish this, we must pass an array to the `ofMany` method that contains the sortable columns which determine the latest price. In addition, a closure will be provided as the second argument to the `ofMany` method. This closure will be responsible for adding additional publish date constraints to the relationship query: -->
 정리하면, 게시일이 미래가 아닌 가격 중에서 가장 최근에 게시된 가격을 가져와야 합니다. 또한 두 가격의 게시일이 같다면 ID가 더 큰 가격을 우선해야 합니다. 이를 구현하려면 최신 가격을 결정하는 정렬 가능한 컬럼이 포함된 배열을 `ofMany` 메서드에 전달해야 합니다. 또한 `ofMany` 메서드의 두 번째 인수로 클로저를 제공합니다. 이 클로저는 관계 쿼리에 추가적인 게시일 제약 조건을 더하는 역할을 합니다.
@@ -607,7 +607,7 @@ class Mechanic extends Model
 `hasOneThrough` 메서드에 전달되는 첫 번째 인수는 접근하려는 최종 모델의 이름이며, 두 번째 인수는 중간 모델의 이름입니다.
 
 <!-- Or, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-one-through" relationship by invoking the `through` method and supplying the names of those relationships. For example, if the `Mechanic` model has a `cars` relationship and the `Car` model has an `owner` relationship, you may define a "has-one-through" relationship connecting the mechanic and the owner like so: -->
-또는 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면, `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-one-through" 관계를 유창하게 정의할 수 있습니다. 예를 들어 `Mechanic` 모델에 `cars` 관계가 있고 `Car` 모델에 `owner` 관계가 있다면, 다음과 같이 정비사와 소유자를 연결하는 "has-one-through" 관계를 정의할 수 있습니다.
+또는 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면, `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-one-through" 관계를 메서드 체이닝으로 정의할 수 있습니다. 예를 들어 `Mechanic` 모델에 `cars` 관계가 있고 `Car` 모델에 `owner` 관계가 있다면, 다음과 같이 정비사와 소유자를 연결하는 "has-one-through" 관계를 정의할 수 있습니다.
 
 ```php
 // String based syntax...
@@ -645,7 +645,7 @@ class Mechanic extends Model
 ```
 
 <!-- Or, as discussed earlier, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-one-through" relationship by invoking the `through` method and supplying the names of those relationships. This approach offers the advantage of reusing the key conventions already defined on the existing relationships: -->
-또는 앞서 설명한 것처럼, 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면 `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-one-through" 관계를 유창하게 정의할 수 있습니다. 이 접근 방식은 기존 관계에 이미 정의된 키 규칙을 재사용할 수 있다는 장점이 있습니다.
+앞서 설명한 것처럼, 이미 각 모델에 관계가 정의되어 있다면, `through` 메서드에 관계 이름을 전달해 더욱 간결하게 Has One Through 관계를 구현할 수도 있습니다. 이 방식은 기존에 정의된 키 규칙을 재사용할 수 있다는 점이 장점입니다.
 
 ```php
 // String based syntax...
@@ -705,7 +705,7 @@ class Application extends Model
 `hasManyThrough` 메서드에 전달되는 첫 번째 인수는 접근하려는 최종 모델의 이름이며, 두 번째 인수는 중간 모델의 이름입니다.
 
 <!-- Or, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-many-through" relationship by invoking the `through` method and supplying the names of those relationships. For example, if the `Application` model has a `environments` relationship and the `Environment` model has a `deployments` relationship, you may define a "has-many-through" relationship connecting the application and the deployments like so: -->
-또는 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면, `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-many-through" 관계를 유창하게 정의할 수 있습니다. 예를 들어 `Application` 모델에 `environments` 관계가 있고 `Environment` 모델에 `deployments` 관계가 있다면, 다음과 같이 애플리케이션과 배포를 연결하는 "has-many-through" 관계를 정의할 수 있습니다.
+또는 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면, `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-many-through" 관계를 메서드 체이닝으로 정의할 수 있습니다. 예를 들어 `Application` 모델에 `environments` 관계가 있고 `Environment` 모델에 `deployments` 관계가 있다면, 다음과 같이 애플리케이션과 배포를 연결하는 "has-many-through" 관계를 정의할 수 있습니다.
 
 ```php
 // String based syntax...
@@ -716,7 +716,7 @@ return $this->throughEnvironments()->hasDeployments();
 ```
 
 <!-- Though the `Deployment` model's table does not contain a `application_id` column, the `hasManyThrough` relation provides access to an application's deployments via `$application->deployments`. To retrieve these models, Eloquent inspects the `application_id` column on the intermediate `Environment` model's table. After finding the relevant environment IDs, they are used to query the `Deployment` model's table. -->
-`Deployment` 모델의 테이블에는 `application_id` 컬럼이 없지만, `hasManyThrough` 관계를 사용하면 `$application->deployments`를 통해 애플리케이션의 배포에 접근할 수 있습니다. 이러한 모델을 가져오기 위해 Eloquent는 중간 `Environment` 모델의 테이블에서 `application_id` 컬럼을 확인합니다. 관련 환경 ID를 찾은 뒤, 그 ID를 사용해 `Deployment` 모델의 테이블을 조회합니다.
+`Deployment` 모델의 테이블에는 `application_id` 컬럼이 없지만, `hasManyThrough` 관계는 `$application->deployments`를 통해 애플리케이션의 배포 내역에 접근할 수 있게 해줍니다. 이를 위해 Eloquent는 중간 모델인 `Environment`의 테이블에서 `application_id` 컬럼을 검사합니다. 관련 환경 ID를 찾으면 이 ID로 `Deployment` 모델의 테이블을 조회합니다.
 
 <a name="has-many-through-key-conventions"></a>
 <!-- #### Key Conventions -->
@@ -743,7 +743,7 @@ class Application extends Model
 ```
 
 <!-- Or, as discussed earlier, if the relevant relationships have already been defined on all of the models involved in the relationship, you may fluently define a "has-many-through" relationship by invoking the `through` method and supplying the names of those relationships. This approach offers the advantage of reusing the key conventions already defined on the existing relationships: -->
-또는 앞서 설명한 것처럼, 관계에 포함된 모든 모델에 관련 관계가 이미 정의되어 있다면 `through` 메서드를 호출하고 해당 관계 이름을 제공하여 "has-many-through" 관계를 유창하게 정의할 수 있습니다. 이 접근 방식은 기존 관계에 이미 정의된 키 규칙을 재사용할 수 있다는 장점이 있습니다.
+또 앞서 설명한 것처럼, 모든 모델에 필요한 관계가 이미 정의되어 있다면, `through` 메서드에 관계명을 전달해 더욱 간단하게 "has-many-through" 관계를 설정할 수 있습니다. 이 방법을 사용하면 기존에 정의된 관계의 키 명명 규칙도 재활용할 수 있다는 장점이 있습니다.
 
 ```php
 // String based syntax...
@@ -1660,7 +1660,7 @@ foreach ($tag->videos as $video) {
 ### Custom Polymorphic Types
 
 <!-- By default, Laravel will use the fully qualified class name to store the "type" of the related model. For instance, given the one-to-many relationship example above where a `Comment` model may belong to a `Post` or a `Video` model, the default `commentable_type` would be either `App\Models\Post` or `App\Models\Video`, respectively. However, you may wish to decouple these values from your application's internal structure. -->
-기본적으로 Laravel은 관련 모델의 "타입"을 저장하기 위해 정규화된 클래스 이름을 사용합니다. 예를 들어 위의 일대다 연관관계 예제에서 `Comment` 모델이 `Post` 또는 `Video` 모델에 속할 수 있다면, 기본 `commentable_type`은 각각 `App\Models\Post` 또는 `App\Models\Video`가 됩니다. 하지만 이러한 값을 애플리케이션의 내부 구조와 분리하고 싶을 수 있습니다.
+기본적으로 Laravel은 관련 모델의 "타입"을 저장할 때 완전한 클래스명을 사용합니다. 예를 들어, 위의 일대다 다형성 예시에서 `Comment`가 `Post` 또는 `Video`에 속할 수 있다면, `commentable_type`에는 기본적으로 `App\Models\Post` 또는 `App\Models\Video`가 저장됩니다. 하지만 이 값을 애플리케이션의 내부 구조에서 분리시키고 싶을 수 있습니다.
 
 <!-- For example, instead of using the model names as the "type", we may use simple strings such as `post` and `video`. By doing so, the polymorphic "type" column values in our database will remain valid even if the models are renamed: -->
 예를 들어 모델 이름을 "타입"으로 사용하는 대신 `post`와 `video` 같은 간단한 문자열을 사용할 수 있습니다. 이렇게 하면 모델 이름이 변경되더라도 데이터베이스의 다형성 "타입" 컬럼 값은 계속 유효하게 유지됩니다.
@@ -1678,7 +1678,7 @@ Relation::enforceMorphMap([
 `enforceMorphMap` 메서드는 `App\Providers\AppServiceProvider` 클래스의 `boot` 메서드에서 호출하거나, 원한다면 별도의 서비스 프로바이더를 만들어 호출할 수 있습니다.
 
 <!-- You may determine the morph alias of a given model at runtime using the model's `getMorphClass` method. Conversely, you may determine the fully-qualified class name associated with a morph alias using the `Relation::getMorphedModel` method: -->
-런타임에는 모델의 `getMorphClass` 메서드를 사용하여 특정 모델의 morph alias를 확인할 수 있습니다. 반대로 morph alias와 연결된 정규화된 클래스 이름은 `Relation::getMorphedModel` 메서드를 사용하여 확인할 수 있습니다.
+런타임에 주어진 모델의 morph 별칭을 확인하려면 `getMorphClass` 메서드를 사용하고, morph 별칭에서 완전한 클래스명을 확인하려면 `Relation::getMorphedModel` 메서드를 사용합니다:
 
 ```php
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -1689,7 +1689,7 @@ $class = Relation::getMorphedModel($alias);
 ```
 
 > [!WARNING]
-> 기존 애플리케이션에 "morph map"을 추가할 때는 데이터베이스에서 정규화된 클래스명을 여전히 포함하고 있는 모든 morphable `*_type` 컬럼 값을 해당 "map" 이름으로 변환해야 합니다.
+> 기존 애플리케이션에 "morph map"을 추가할 경우, 데이터베이스에 아직 완전한 클래스명으로 저장되어 있는 모든 morphable `*_type` 컬럼 값을 "map" 이름으로 변환해야 합니다.
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->
@@ -1772,7 +1772,7 @@ $user->posts()
 ```
 
 <!-- The example above will generate the following SQL. As you can see, the `or` clause instructs the query to return _any_ post with greater than 100 votes. The query is no longer constrained to a specific user: -->
-위 예제는 다음 SQL을 생성합니다. 보시다시피 `or` 절은 100표 이상을 받은 _모든_ 게시글을 반환하도록 쿼리에 지시합니다. 이 쿼리는 더 이상 특정 사용자로 제한되지 않습니다.
+위 예시는 다음 SQL을 생성합니다. 볼 수 있듯이 `or` 절은 투표 수가 100보다 큰 _모든_ 게시물을 반환하도록 쿼리에 지시합니다. 이제 이 쿼리는 특정 사용자로 제한되지 않습니다.
 
 ```sql
 select *
@@ -2343,7 +2343,7 @@ $activities = ActivityFeed::query()
 #### Eager Loading Specific Columns
 
 <!-- You may not always need every column from the relationships you are retrieving. For this reason, Eloquent allows you to specify which columns of the relationship you would like to retrieve: -->
-조회하는 연관관계의 모든 컬럼이 항상 필요한 것은 아닙니다. 이런 경우를 위해 Eloquent는 연관관계에서 조회할 컬럼을 지정할 수 있도록 합니다.
+관계에서 모든 컬럼이 필요하지 않을 수도 있습니다. 이런 경우, Eloquent의 기능을 사용해 원하는 컬럼만 선택적으로 가져올 수 있습니다.
 
 ```php
 $books = Book::with('author:id,name,book_id')->get();

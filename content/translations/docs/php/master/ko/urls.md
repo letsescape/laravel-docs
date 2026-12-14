@@ -136,7 +136,7 @@ $previousRoute = $request->session()->previousRoute();
 ## URLs for Named Routes
 
 <!-- The `route` helper may be used to generate URLs to [named routes](/docs/master/routing#named-routes). Named routes allow you to generate URLs without being coupled to the actual URL defined on the route. Therefore, if the route's URL changes, no changes need to be made to your calls to the `route` function. For example, imagine your application contains a route defined like the following: -->
-`route` 헬퍼를 사용하면 [named routes](/docs/master/routing#named-routes)에 대한 URL을 생성할 수 있습니다. 네임드 라우트를 사용하면 라우트에 지정된 실제 URL에 의존하지 않고도 원하는 URL을 생성할 수 있으므로, 라우트의 URL이 변경되어도 `route` 함수 호출을 수정할 필요가 없습니다. 예를 들어, 애플리케이션에 아래와 같은 라우트가 있다고 가정해봅니다:
+`route` 헬퍼를 사용하면 [named routes](/docs/master/routing#named-routes)의 URL을 생성할 수 있습니다. 이름이 지정된 라우트(named route)를 사용하면 실제 라우트의 URL에 직접 의존하지 않고도 URL을 생성할 수 있습니다. 따라서 라우트의 URL이 변경되어도 `route` 함수 호출 자체는 수정할 필요가 없습니다. 예를 들어, 다음과 같이 라우트가 정의되어 있다고 가정해보겠습니다.
 
 ```php
 Route::get('/post/{post}', function (Post $post) {
@@ -167,7 +167,7 @@ echo route('comment.show', ['post' => 1, 'comment' => 3]);
 ```
 
 <!-- Any additional array elements that do not correspond to the route's definition parameters will be added to the URL's query string: -->
-라우트 정의에 없는 배열 요소들은 URL의 쿼리 문자열로 추가됩니다:
+라우트 정의에 없는 추가 배열 요소들은 URL의 쿼리 문자열로 포함됩니다.
 
 ```php
 echo route('post.show', ['post' => 1, 'search' => 'rocket']);
@@ -180,7 +180,7 @@ echo route('post.show', ['post' => 1, 'search' => 'rocket']);
 #### Eloquent Models
 
 <!-- You will often be generating URLs using the route key (typically the primary key) of [Eloquent models](/docs/master/eloquent). For this reason, you may pass Eloquent models as parameter values. The `route` helper will automatically extract the model's route key: -->
-[Eloquent models](/docs/master/eloquent)의 라우트 키(주로 기본키)를 사용해 URL을 생성하는 일이 자주 있습니다. 이 경우 파라미터 값으로 Eloquent 모델을 전달하면, `route` 헬퍼가 자동으로 모델의 라우트 키를 추출하여 사용합니다:
+주로 [Eloquent models](/docs/master/eloquent)의 라우트 키(일반적으로 기본 키)를 사용해 URL을 생성하는 경우가 많습니다. 이러한 경우, Eloquent 모델 인스턴스를 파라미터로 그대로 전달할 수 있습니다. 그러면 `route` 헬퍼가 모델의 라우트 키 값을 자동으로 추출해 사용합니다.
 
 ```php
 echo route('post.show', ['post' => $post]);

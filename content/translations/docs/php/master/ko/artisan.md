@@ -30,7 +30,7 @@
 ## Introduction
 
 <!-- Artisan is the command line interface included with Laravel. Artisan exists at the root of your application as the `artisan` script and provides a number of helpful commands that can assist you while you build your application. To view a list of all available Artisan commands, you may use the `list` command: -->
-Artisan은 Laravel에 포함된 명령줄 인터페이스입니다. Artisan은 애플리케이션 루트에 `artisan` 스크립트로 존재하며, 애플리케이션을 개발하는 동안 도움이 되는 여러 명령어를 제공합니다. 사용 가능한 모든 Artisan 명령어 목록을 보려면 `list` 명령어를 사용할 수 있습니다.
+Artisan은 Laravel에 기본 포함된 command line interface(CLI)입니다. Artisan은 애플리케이션 루트에 있는 `artisan` 스크립트로 제공되며, 애플리케이션을 구축하는 동안 도움이 되는 다양한 명령어를 제공합니다. 사용 가능한 모든 Artisan 명령어 목록을 확인하려면 `list` 명령어를 사용하면 됩니다:
 
 ```shell
 php artisan list
@@ -73,7 +73,7 @@ composer require laravel/tinker
 ```
 
 > [!NOTE]
-> Laravel 애플리케이션과 상호작용할 때 핫 리로딩, 여러 줄 코드 편집, 자동 완성을 찾고 있나요? [Tinkerwell](https://tinkerwell.app)을 확인해 보세요!
+> Laravel 애플리케이션과 상호작용할 때 핫 리로딩, 여러 줄 코드 편집, 자동 완성 기능을 찾고 계신가요? [Tinkerwell](https://tinkerwell.app)을 확인해 보세요!
 
 <a name="usage"></a>
 <!-- #### Usage -->
@@ -94,7 +94,7 @@ php artisan vendor:publish --provider="Laravel\Tinker\TinkerServiceProvider"
 ```
 
 > [!WARNING]
-> `dispatch` 헬퍼 함수와 `Dispatchable` 클래스의 `dispatch` 메서드는 작업을 큐에 넣기 위해 가비지 컬렉션에 의존합니다. 따라서 Tinker를 사용할 때는 작업을 디스패치하려면 `Bus::dispatch` 또는 `Queue::push`를 사용해야 합니다.
+> `dispatch` 헬퍼 함수와 `Dispatchable` 클래스의 `dispatch` 메서드는 가비지 컬렉션을 통해 잡을 큐에 넣습니다. 따라서 Tinker를 사용할 때는 `Bus::dispatch` 또는 `Queue::push`를 사용해 잡을 디스패치해야 합니다.
 
 <a name="command-allow-list"></a>
 <!-- #### Command Allow List -->
@@ -176,7 +176,7 @@ class SendEmails extends Command
 ```
 
 > [!NOTE]
-> 코드를 더 잘 재사용하려면 콘솔 명령어는 가볍게 유지하고, 실제 작업은 애플리케이션 서비스에 위임하는 것이 좋습니다. 위 예제에서는 이메일 전송이라는 "무거운 작업"을 수행하기 위해 서비스 클래스를 주입한다는 점에 주목하세요.
+> 코드 재사용성을 높이기 위해, 콘솔 명령어는 최대한 간결하게 작성하고 애플리케이션 서비스에 실제 작업을 위임하는 것이 좋습니다. 위 예제에서 이메일 전송의 “실제 작업”을 서비스 클래스에 맡긴 모습을 볼 수 있습니다.
 
 <a name="exit-codes"></a>
 <!-- #### Exit Codes -->
@@ -222,7 +222,7 @@ Artisan::command('mail:send {user}', function (string $user) {
 #### Type-Hinting Dependencies
 
 <!-- In addition to receiving your command's arguments and options, command closures may also type-hint additional dependencies that you would like resolved out of the [service container](/docs/master/container): -->
-명령어의 인수와 옵션을 받는 것 외에도, 명령어 클로저는 [service container](/docs/master/container)에서 해결하고 싶은 추가 의존성을 타입 힌트할 수 있습니다.
+명령어의 인수와 옵션을 받는 것 외에도, 명령어 클로저에서는 [service container](/docs/master/container)를 통해 주입받을 추가 의존성을 타입 힌트로 선언할 수 있습니다.
 
 ```php
 use App\Models\User;
@@ -252,7 +252,7 @@ Artisan::command('mail:send {user}', function (string $user) {
 ### Isolatable Commands
 
 > [!WARNING]
-> 이 기능을 사용하려면 애플리케이션의 기본 캐시 드라이버로 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버 중 하나를 사용해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
+> 이 기능을 사용하려면 애플리케이션의 기본 캐시 드라이버로 `memcached`, `redis`, `dynamodb`, `database`, `file` 또는 `array`를 사용해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
 
 <!-- Sometimes you may wish to ensure that only one instance of a command can run at a time. To accomplish this, you may implement the `Illuminate\Contracts\Console\Isolatable` interface on your command class: -->
 때로는 명령어 인스턴스가 한 번에 하나만 실행되도록 보장하고 싶을 수 있습니다. 이를 위해 명령어 클래스에 `Illuminate\Contracts\Console\Isolatable` 인터페이스를 구현할 수 있습니다.
@@ -631,7 +631,7 @@ $options = $this->options();
 ### Prompting for Input
 
 > [!NOTE]
-> [Laravel Prompts](/docs/master/prompts)는 명령줄 애플리케이션에 아름답고 사용하기 쉬운 폼을 추가하기 위한 PHP 패키지입니다. 플레이스홀더 텍스트와 유효성 검증을 포함한 브라우저와 비슷한 기능을 제공합니다.
+> [Laravel Prompts](/docs/master/prompts)는 명령줄 애플리케이션에 아름답고 사용자 친화적인 양식을 추가하는 PHP 패키지로, 자리 표시자 텍스트와 유효성 검증 등 브라우저와 유사한 기능을 제공합니다.
 
 <!-- In addition to displaying output, you may also ask the user to provide input during the execution of your command. The `ask` method will prompt the user with the given question, accept their input, and then return the user's input back to your command: -->
 출력을 표시하는 것뿐만 아니라, 명령어 실행 중에 사용자에게 입력을 요청할 수도 있습니다. `ask` 메서드는 주어진 질문을 사용자에게 표시하고, 사용자의 입력을 받은 뒤, 그 입력을 명령어로 반환합니다.

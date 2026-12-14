@@ -156,7 +156,7 @@ Fortify의 뷰를 비활성화하면서도 비밀번호 재설정 기능을 사�
 ## Authentication
 
 <!-- To get started, we need to instruct Fortify how to return our "login" view. Remember, Fortify is a headless authentication library. If you would like a frontend implementation of Laravel's authentication features that are already completed for you, you should use an [application starter kit](/docs/13.x/starter-kits). -->
-먼저 Fortify에 "로그인" 뷰를 어떻게 반환할지 알려줘야 합니다. Fortify는 백엔드 인증 라이브러리(헤드리스)라는 것을 기억하세요. 이미 완성된 프론트엔드 인증 기능이 필요하다면 [application starter kit](/docs/13.x/starter-kits)를 사용하는 것이 좋습니다.
+먼저 Fortify에서 "로그인" 뷰를 반환하는 방법을 구현해야 합니다. Fortify는 헤드리스(화면이 없는) 인증 라이브러리입니다. Laravel의 인증 기능을 이미 구현해 둔 프론트엔드를 사용하고 싶다면 [application starter kit](/docs/13.x/starter-kits)를 사용하는 것이 좋습니다.
 
 <!-- All of the authentication view's rendering logic may be customized using the appropriate methods available via the `Laravel\Fortify\Fortify` class. Typically, you should call this method from the `boot` method of your application's `App\Providers\FortifyServiceProvider` class. Fortify will take care of defining the `/login` route that returns this view: -->
 모든 인증 뷰 렌더링 로직은 `Laravel\Fortify\Fortify` 클래스에서 제공하는 메서드를 이용해 사용자 지정할 수 있습니다. 일반적으로 이 메서드는 애플리케이션의 `App\Providers\FortifyServiceProvider` 클래스의 `boot` 메서드에서 호출해야 합니다. Fortify가 `/login` 라우트를 정의해서 이 뷰를 반환하게 됩니다.
@@ -700,7 +700,7 @@ Fortify가 `/register` 라우트를 정의해 이 뷰를 반환합니다. `regis
 비밀번호 재설정 기능을 구현하려면, 먼저 Fortify에 "비밀번호 재설정 링크 요청" 뷰를 반환하는 방법을 알려주어야 합니다. Fortify는 백엔드 인증 라이브러리라는 점을 기억하세요. 프론트엔드까지 포함된 기능이 필요하다면 [application starter kit](/docs/13.x/starter-kits)를 사용하세요.
 
 <!-- All of Fortify's view rendering logic may be customized using the appropriate methods available via the `Laravel\Fortify\Fortify` class. Typically, you should call this method from the `boot` method of your application's `App\Providers\FortifyServiceProvider` class: -->
-모든 뷰 렌더링은 `Laravel\Fortify\Fortify` 클래스의 관련 메서드로 사용자 지정할 수 있으며, 주로 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 호출합니다.
+모든 뷰 렌더링 방식은 `Laravel\Fortify\Fortify` 클래스의 메서드를 통해 원하는 대로 커스터마이징할 수 있습니다. 일반적으로 `App\Providers\FortifyServiceProvider` 클래스의 `boot` 메서드에서 호출합니다.
 
 ```php
 use Laravel\Fortify\Fortify;
@@ -735,7 +735,7 @@ Fortify가 `/forgot-password` 엔드포인트를 정의해 뷰를 반환합니�
 요청 성공 후 `/forgot-password` 엔드포인트로 다시 리디렉션되면, `status` 세션 변수를 이용해 비밀번호 재설정 링크 요청 시도의 상태를 표시할 수 있습니다.
 
 <!-- The value of the `$status` session variable will match one of the translation strings defined within your application's `passwords` [language file](/docs/13.x/localization). If you would like to customize this value and have not published Laravel's language files, you may do so via the `lang:publish` Artisan command: -->
-`$status` 값은 애플리케이션의 `passwords` [language file](/docs/13.x/localization) 내 번역 문자열 중 하나와 일치합니다. 값을 직접 사용자 지정하고 싶다면 언어 파일을 퍼블리시(`lang:publish`)하여 수정하면 됩니다.
+`$status` 세션 변수에는 애플리케이션의 `passwords` [language file](/docs/13.x/localization)에 정의된 번역 문자열 중 하나가 담기게 됩니다. 이 값을 직접 변경하려는 경우, 아직 Laravel의 언어 파일을 퍼블리시하지 않았다면 `lang:publish` Artisan 명령어로 퍼블리시할 수 있습니다.
 
 ```html
 @if (session('status'))
@@ -746,7 +746,7 @@ Fortify가 `/forgot-password` 엔드포인트를 정의해 뷰를 반환합니�
 ```
 
 <!-- If the request was not successful, the user will be redirected back to the request password reset link screen and the validation errors will be available to you via the shared `$errors` [Blade template variable](/docs/13.x/validation#quick-displaying-the-validation-errors). Or, in the case of an XHR request, the validation errors will be returned with a 422 HTTP response. -->
-요청 실패 시, 비밀번호 재설정 요청 화면으로 되돌아가며 오류 정보는 `$errors` [Blade template variable](/docs/13.x/validation#quick-displaying-the-validation-errors)로 확인 가능합니다. XHR 요청인 경우 422 HTTP 오류가 반환됩니다.
+요청이 실패하면 사용자는 비밀번호 재설정 링크 요청 화면으로 돌아갑니다. 검증 오류는 공유 [Blade template variable](/docs/13.x/validation#quick-displaying-the-validation-errors)인 `$errors`로 확인할 수 있습니다. XHR 요청의 경우 검증 오류가 HTTP 422 응답과 함께 반환됩니다.
 
 <a name="resetting-the-password"></a>
 <!-- ### Resetting the Password -->
@@ -756,7 +756,7 @@ Fortify가 `/forgot-password` 엔드포인트를 정의해 뷰를 반환합니�
 기능 완성을 위해 Fortify에 실제 "비밀번호 재설정" 뷰를 반환하는 방법을 알려주어야 합니다.
 
 <!-- All of Fortify's view rendering logic may be customized using the appropriate methods available via the `Laravel\Fortify\Fortify` class. Typically, you should call this method from the `boot` method of your application's `App\Providers\FortifyServiceProvider` class: -->
-역시 `Laravel\Fortify\Fortify` 클래스의 관련 메서드를 통해 뷰를 지정할 수 있으며, 보통 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 호출합니다.
+모든 뷰 반환 로직은 `Laravel\Fortify\Fortify` 클래스를 통해 원하는 대로 커스터마이징할 수 있습니다. 보통 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 설정합니다.
 
 ```php
 use Laravel\Fortify\Fortify;
@@ -820,7 +820,7 @@ XHR 요청인 경우 200 HTTP 응답을 반환합니다.
 이 두 가지 설정을 마치면, 새로 가입한 사용자에게 이메일 인증을 요청하는 메일이 발송됩니다. 다음으로, Fortify에 이메일 인증 안내 메시지를 보여주는 화면을 반환하는 방법을 알려주어야 합니다.
 
 <!-- All of Fortify's view's rendering logic may be customized using the appropriate methods available via the `Laravel\Fortify\Fortify` class. Typically, you should call this method from the `boot` method of your application's `App\Providers\FortifyServiceProvider` class: -->
-모든 뷰 렌더링은 `Laravel\Fortify\Fortify` 클래스에서 관련 메서드로 지정할 수 있으며, 주로 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 호출합니다.
+모든 Fortify 뷰 반환 로직은 `Laravel\Fortify\Fortify` 클래스를 통해 커스터마이즈할 수 있습니다. 대개 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 구현합니다.
 
 ```php
 use Laravel\Fortify\Fortify;
@@ -886,7 +886,7 @@ Route::get('/dashboard', function () {
 비밀번호 확인 화면을 구현하려면, Fortify에 "비밀번호 확인" 뷰를 반환하는 방법을 알려주어야 합니다. Fortify는 백엔드 인증 라이브러리(헤드리스)임을 기억하세요. 이미 준비된 프론트엔드가 필요한 경우에는 [application starter kit](/docs/13.x/starter-kits)를 사용하세요.
 
 <!-- All of Fortify's view rendering logic may be customized using the appropriate methods available via the `Laravel\Fortify\Fortify` class. Typically, you should call this method from the `boot` method of your application's `App\Providers\FortifyServiceProvider` class: -->
-모든 뷰 렌더링 로직은 `Laravel\Fortify\Fortify` 클래스에서 적절한 메서드를 통해 사용자 지정할 수 있으며, 보통 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 호출합니다.
+모든 뷰 렌더링 로직은 `Laravel\Fortify\Fortify` 클래스를 통해 직접 커스터마이즈할 수 있습니다. 일반적으로 `App\Providers\FortifyServiceProvider`의 `boot` 메서드에서 호출합니다.
 
 ```php
 use Laravel\Fortify\Fortify;
@@ -908,7 +908,7 @@ public function boot(): void
 Fortify는 이 뷰를 반환하는 `/user/confirm-password` 엔드포인트를 정의합니다. `confirm-password` 템플릿에는 `/user/confirm-password` 엔드포인트로 POST 요청을 보내는 폼이 있어야 합니다. `/user/confirm-password` 엔드포인트는 사용자의 현재 비밀번호를 담은 `password` 필드를 기대합니다.
 
 <!-- If the password matches the user's current password, Fortify will redirect the user to the route they were attempting to access. If the request was an XHR request, a 201 HTTP response will be returned. -->
-비밀번호가 올바르면 사용자는 접근하려던 라우트로 리디렉션됩니다. XHR 요청인 경우 201 HTTP 응답이 반환됩니다.
+입력한 비밀번호가 현재 비밀번호와 일치하면, Fortify는 사용자가 원래 접근하려 했던 라우트로 리디렉션합니다. XHR 요청일 경우 201 HTTP 응답을 반환합니다.
 
 <!-- If the request was not successful, the user will be redirected back to the confirm password screen and the validation errors will be available to you via the shared `$errors` Blade template variable. Or, in the case of an XHR request, the validation errors will be returned with a 422 HTTP response. -->
 실패하면 다시 비밀번호 확인 화면으로 돌아가며, 유효성 오류 정보는 Blade의 `$errors` 변수로 제공됩니다. XHR 요청이라면 422 HTTP 오류가 반환됩니다.

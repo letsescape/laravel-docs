@@ -324,7 +324,7 @@ $articles = Article::search('Laravel')->get();
 ```
 
 <!-- The database engine is a great choice when your search needs are moderate and you want the convenience of Scout's automatic index syncing without deploying an external service. It handles the most common search use cases well, including filtering, pagination, and soft-deleted record handling. For complete details, consult the [Scout documentation](/docs/13.x/scout#database-engine). -->
-데이터베이스 엔진은 일반적인 범위의 검색 요구에 적합하며, Scout의 인덱스 자동 동기화 편리함을 누리고자 할 때 적합합니다. 필터링, 페이지네이션, 소프트 삭제 레코드 처리 등 주요 검색 기능도 잘 지원합니다. 자세한 내용은 [Scout documentation](/docs/13.x/scout#database-engine)를 참고하세요.
+데이터베이스 엔진은 검색 요구 사항이 비교적 단순하고 별도의 외부 서비스 배포 없이 Scout의 자동 인덱스 동기화를 사용하고 싶을 때 적합합니다. 필터링, 페이지네이션, 소프트 삭제 레코드 처리 등 주요 검색 기능도 잘 지원합니다. 자세한 내용은 [Scout documentation](/docs/13.x/scout#database-engine)를 참고하세요.
 
 <!-- On PostgreSQL, Scout also supports [weighted full-text search and typo tolerance](/docs/13.x/scout#postgresql-full-text-search) using stored `tsvector` columns and the `pg_trgm` extension. -->
 PostgreSQL에서 Scout는 저장된 `tsvector` 컬럼과 `pg_trgm` 확장 기능을 사용해 [weighted full-text search and typo tolerance](/docs/13.x/scout#postgresql-full-text-search)도 지원합니다.

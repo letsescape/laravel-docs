@@ -23,7 +23,7 @@
 ## Introduction
 
 <!-- Accessors, mutators, and attribute casting allow you to transform Eloquent attribute values when you retrieve or set them on model instances. For example, you may want to use the [Laravel encrypter](/docs/9.x/encryption) to encrypt a value while it is stored in the database, and then automatically decrypt the attribute when you access it on an Eloquent model. Or, you may want to convert a JSON string that is stored in your database to an array when it is accessed via your Eloquent model. -->
-accessor(accessors), mutator(mutators), 그리고 attribute casting을 사용하면 Eloquent 모델 인스턴스에서 속성 값을 조회하거나 설정할 때 값을 변환할 수 있습니다. 예를 들어, [Laravel encrypter](/docs/9.x/encryption)을 활용해 데이터를 데이터베이스에 저장할 때는 암호화하고, Eloquent 모델에서 값을 조회할 때는 자동으로 복호화하도록 만들 수 있습니다. 또는, 데이터베이스에 JSON 문자열로 저장된 값을 Eloquent 모델을 통해 접근할 때 배열로 변환하고 싶을 수도 있습니다.
+accessor, mutator, attribute casting을 사용하면 모델 인스턴스에서 Eloquent 속성 값을 가져오거나 설정할 때 그 값을 변환할 수 있습니다. 예를 들어, 어떤 값을 데이터베이스에 저장할 때 [Laravel encrypter](/docs/9.x/encryption)를 사용해 암호화하고, Eloquent 모델에서 해당 속성에 접근할 때 자동으로 복호화하고 싶을 수 있습니다. 또는 데이터베이스에 저장된 JSON 문자열을 Eloquent 모델을 통해 접근할 때 배열로 변환하고 싶을 수도 있습니다.
 
 <a name="accessors-and-mutators"></a>
 <!-- ## Accessors & Mutators -->
@@ -239,10 +239,10 @@ protected function address(): Attribute
 ## Attribute Casting
 
 <!-- Attribute casting provides functionality similar to accessors and mutators without requiring you to define any additional methods on your model. Instead, your model's `$casts` property provides a convenient method of converting attributes to common data types. -->
-attribute casting은 accessor나 mutator를 별도로 정의하지 않고도 유사한 기능을 제공합니다. 모델의 `$casts` 속성을 사용하면 속성을 일반적으로 많이 사용하는 데이터 타입으로 자동 변환할 수 있습니다.
+attribute casting은 accessor/mutator와 비슷한 기능을 제공하지만, 별도의 메서드를 작성하지 않고도 속성 변환을 쉽게 처리할 수 있습니다. 모델의 `$casts` 프로퍼티를 사용해 데이터 타입 변환을 지정할 수 있습니다.
 
 <!-- The `$casts` property should be an array where the key is the name of the attribute being cast and the value is the type you wish to cast the column to. The supported cast types are: -->
-`$casts` 속성은, 속성명을 키로 하고 casting할 타입을 값으로 갖는 배열이어야 합니다. 지원되는 cast 타입은 다음과 같습니다.
+`$casts` 프로퍼티는 배열이어야 하며, 키는 변환할 속성명, 값은 해당 컬럼에 적용할 casting 타입입니다. 지원되는 casting 타입은 아래와 같습니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -294,7 +294,7 @@ attribute casting은 accessor나 mutator를 별도로 정의하지 않고도 유
 </div>
 
 <!-- To demonstrate attribute casting, let's cast the `is_admin` attribute, which is stored in our database as an integer (`0` or `1`) to a boolean value: -->
-예를 들어, 데이터베이스에 정수(`0` 또는 `1`)로 저장된 `is_admin` 속성을 불리언 값으로 casting해보겠습니다.
+attribute casting을 보여주기 위해, 데이터베이스에는 정수(`0` 또는 `1`)로 저장되는 `is_admin` 속성을 불리언 값으로 casting해 보겠습니다.
 
 ```
 <?php
@@ -328,7 +328,7 @@ if ($user->is_admin) {
 ```
 
 <!-- If you need to add a new, temporary cast at runtime, you may use the `mergeCasts` method. These cast definitions will be added to any of the casts already defined on the model: -->
-런타임에 임시로 새로운 cast를 추가하고 싶을 때는 `mergeCasts` 메서드를 사용할 수 있습니다. 이렇게 추가된 cast는 기존 cast에 덧붙여집니다.
+런타임에 새로운 임시 cast를 추가해야 한다면 `mergeCasts` 메서드를 사용할 수 있습니다. 이 cast 정의는 모델에 이미 정의된 cast에 추가됩니다.
 
 ```
 $user->mergeCasts([
@@ -474,7 +474,7 @@ protected $casts = [
 기본적으로 Eloquent는 `created_at`과 `updated_at` 컬럼을 [Carbon](https://github.com/briannesbitt/Carbon) 인스턴스로 casting합니다. Carbon은 PHP `DateTime` 클래스를 확장하며, 다양한 유용한 메서드들을 제공합니다. 추가적인 날짜 속성이 있다면, 모델의 `$casts` 배열에 추가로 날짜 cast를 정의할 수 있습니다. 보통 `datetime` 또는 `immutable_datetime` cast 타입을 사용합니다.
 
 <!-- When defining a `date` or `datetime` cast, you may also specify the date's format. This format will be used when the [model is serialized to an array or JSON](/docs/9.x/eloquent-serialization): -->
-`date` 또는 `datetime` cast를 정의할 때, 날짜 포맷도 같이 지정할 수 있습니다. 지정한 포맷은 모델이 배열 또는 JSON으로 직렬화될 때 사용됩니다([model is serialized to an array or JSON](/docs/9.x/eloquent-serialization)).
+`date` 또는 `datetime` casting 타입을 지정할 때, 날짜 포맷을 옵션으로 함께 설정할 수도 있습니다. 이 포맷은 모델이 배열 또는 JSON으로 직렬화될 때 적용됩니다([model is serialized to an array or JSON](/docs/9.x/eloquent-serialization)).
 
 ```
 /**
@@ -488,10 +488,10 @@ protected $casts = [
 ```
 
 <!-- When a column is cast as a date, you may set the corresponding model attribute value to a UNIX timestamp, date string (`Y-m-d`), date-time string, or a `DateTime` / `Carbon` instance. The date's value will be correctly converted and stored in your database. -->
-날짜로 cast된 컬럼에는 유닉스 타임스탬프, 날짜 문자열(`Y-m-d`), 날짜-시간 문자열, 또는 `DateTime`/`Carbon` 인스턴스를 모두 저장할 수 있습니다. 값은 적절하게 변환되어 데이터베이스에 저장됩니다.
+컬럼이 날짜로 casting되면, 해당 모델 속성값을 UNIX 타임스탬프, 날짜 문자열(`Y-m-d`), 날짜-시간 문자열, 또는 `DateTime` / `Carbon` 인스턴스로 설정할 수 있습니다. 날짜 값은 올바르게 변환되어 데이터베이스에 저장됩니다.
 
 <!-- You may customize the default serialization format for all of your model's dates by defining a `serializeDate` method on your model. This method does not affect how your dates are formatted for storage in the database: -->
-모델의 모든 날짜 속성에 대해 기본 직렬화 포맷을 커스터마이징하고 싶다면, 모델에 `serializeDate` 메서드를 정의하면 됩니다. 이 메서드는 데이터베이스 저장 포맷에는 영향을 주지 않습니다.
+모델에 `serializeDate` 메서드를 정의하여 모델의 모든 날짜에 대한 기본 직렬화 형식을 커스터마이징할 수 있습니다. 이 메서드는 데이터베이스 저장 시 날짜가 포맷되는 방식에는 영향을 주지 않습니다.
 
 ```
 /**
@@ -507,7 +507,7 @@ protected function serializeDate(DateTimeInterface $date)
 ```
 
 <!-- To specify the format that should be used when actually storing a model's dates within your database, you should define a `$dateFormat` property on your model: -->
-모델의 날짜 속성을 실제로 데이터베이스에 저장할 때 사용할 포맷을 지정하려면, 모델에 `$dateFormat` 속성을 정의해야 합니다.
+모델의 날짜 컬럼이 실제 DB에 저장될 때 사용할 포맷을 지정하려면, 모델에 `$dateFormat` 속성을 설정합니다:
 
 ```
 /**
@@ -523,7 +523,7 @@ protected $dateFormat = 'U';
 #### Date Casting, Serialization, & Timezones
 
 <!-- By default, the `date` and `datetime` casts will serialize dates to a UTC ISO-8601 date string (`1986-05-28T21:05:54.000000Z`), regardless of the timezone specified in your application's `timezone` configuration option. You are strongly encouraged to always use this serialization format, as well as to store your application's dates in the UTC timezone by not changing your application's `timezone` configuration option from its default `UTC` value. Consistently using the UTC timezone throughout your application will provide the maximum level of interoperability with other date manipulation libraries written in PHP and JavaScript. -->
-기본적으로 `date`와 `datetime` cast는 애플리케이션의 `timezone` 설정과 무관하게, 날짜를 UTC ISO-8601 문자열(`1986-05-28T21:05:54.000000Z`)로 직렬화합니다. 다른 PHP/JavaScript 라이브러리와의 호환성을 극대화하려면 이 형식과 UTC 타임존을 항상 사용하는 것이 권장됩니다. 즉, 애플리케이션의 `timezone` 설정을 기본값인 `UTC`로 유지하는 것이 바람직합니다.
+기본적으로 `date`와 `datetime` cast는 애플리케이션의 `timezone` 설정값과 관계없이 UTC ISO-8601 날짜 문자열(`1986-05-28T21:05:54.000000Z`)로 직렬화됩니다. 이 직렬화 포맷을 항상 사용하고, 애플리케이션의 `timezone` 설정을 기본값인 `UTC`에서 변경하지 않은 채로 애플리케이션의 날짜를 UTC 타임존으로 저장할 것을 강력히 권장합니다. 이렇게 하면 PHP, JavaScript 등 다양한 날짜 라이브러리와 최대한 호환성을 확보할 수 있기 때문입니다.
 
 <!-- If a custom format is applied to the `date` or `datetime` cast, such as `datetime:Y-m-d H:i:s`, the inner timezone of the Carbon instance will be used during date serialization. Typically, this will be the timezone specified in your application's `timezone` configuration option. -->
 만약 `date` 또는 `datetime` cast에 `datetime:Y-m-d H:i:s`와 같이 커스텀 포맷을 적용하면, 직렬화 시 Carbon 인스턴스의 내부 타임존이 적용됩니다. 이는 일반적으로 애플리케이션의 `timezone` 설정을 따릅니다.
@@ -536,7 +536,7 @@ protected $dateFormat = 'U';
 > Enum casting은 PHP 8.1 이상에서만 사용할 수 있습니다.
 
 <!-- Eloquent also allows you to cast your attribute values to PHP [Enums](https://www.php.net/manual/en/language.enumerations.backed.php). To accomplish this, you may specify the attribute and enum you wish to cast in your model's `$casts` property array: -->
-Eloquent는 속성 값을 PHP [Enums](https://www.php.net/manual/en/language.enumerations.backed.php) 타입으로도 casting할 수 있습니다. 속성 키와 Enum 클래스를 모델의 `$casts` 배열에 지정하면 됩니다.
+Eloquent는 속성 값을 PHP [Enums](https://www.php.net/manual/en/language.enumerations.backed.php)으로도 변환할 수 있습니다. 사용하려면, casting할 속성과 Enum 클래스를 모델의 `$casts` 배열에 지정합니다.
 
 ```
 use App\Enums\ServerStatus;
@@ -552,7 +552,7 @@ protected $casts = [
 ```
 
 <!-- Once you have defined the cast on your model, the specified attribute will be automatically cast to and from an enum when you interact with the attribute: -->
-이렇게 cast를 정의하면, 해당 속성을 조회하거나 설정할 때 Enum 타입과 원래 값 사이에서 자동으로 변환됩니다.
+모델에 cast를 정의하고 나면, 해당 속성과 상호작용할 때 지정된 속성은 자동으로 enum으로 casting되거나 enum에서 다시 casting됩니다.
 
 ```
 if ($server->status == ServerStatus::Provisioned) {
@@ -588,17 +588,17 @@ protected $casts = [
 ### Encrypted Casting
 
 <!-- The `encrypted` cast will encrypt a model's attribute value using Laravel's built-in [encryption](/docs/9.x/encryption) features. In addition, the `encrypted:array`, `encrypted:collection`, `encrypted:object`, `AsEncryptedArrayObject`, and `AsEncryptedCollection` casts work like their unencrypted counterparts; however, as you might expect, the underlying value is encrypted when stored in your database. -->
-`encrypted` cast를 사용하면 모델의 속성 값을 Laravel의 내장 [encryption](/docs/9.x/encryption)으로 암호화할 수 있습니다. 마찬가지로, `encrypted:array`, `encrypted:collection`, `encrypted:object`, `AsEncryptedArrayObject`, `AsEncryptedCollection` 등은 암호화되지 않은 cast와 거의 동일하게 동작하지만, 값이 데이터베이스에 저장될 때 암호화된다는 점이 다릅니다.
+`encrypted` cast는 Laravel의 내장 [encryption](/docs/9.x/encryption) 기능을 사용하여 모델의 속성값을 암호화합니다. 또한 `encrypted:array`, `encrypted:collection`, `encrypted:object`, `AsEncryptedArrayObject`, `AsEncryptedCollection` cast는 암호화되지 않은 대응 항목과 동일하게 동작합니다. 다만 예상할 수 있듯이, 데이터베이스에 저장될 때 내부 값이 암호화됩니다.
 
 <!-- As the final length of the encrypted text is not predictable and is longer than its plain text counterpart, make sure the associated database column is of `TEXT` type or larger. In addition, since the values are encrypted in the database, you will not be able to query or search encrypted attribute values. -->
-암호화된 텍스트는 원본보다 길고, 예측할 수 없는 길이를 갖습니다. 따라서 해당 컬럼은 반드시 `TEXT` 타입 이상으로 만들어야 합니다. 또한, 암호화된 컬럼은 데이터베이스에서 직접 조회하거나 검색할 수 없습니다.
+암호화된 텍스트의 최종 길이는 예측할 수 없고 일반 텍스트보다 길기 때문에, 관련 데이터베이스 컬럼이 `TEXT` 타입 이상인지 확인해야 합니다. 또한 값이 데이터베이스에서 암호화되므로, 암호화된 속성값을 쿼리하거나 검색할 수 없습니다.
 
 <a name="key-rotation"></a>
 <!-- #### Key Rotation -->
 #### Key Rotation
 
 <!-- As you may know, Laravel encrypts strings using the `key` configuration value specified in your application's `app` configuration file. Typically, this value corresponds to the value of the `APP_KEY` environment variable. If you need to rotate your application's encryption key, you will need to manually re-encrypt your encrypted attributes using the new key. -->
-Laravel은 애플리케이션의 `app` 설정 파일의 `key` 설정값, 즉 보통 `APP_KEY` 환경 변수로 지정된 값을 이용해서 문자열을 암호화합니다. 만약 암호화 키를 변경해야 한다면, 기존에 암호화된 속성 값을 새 키로 직접 다시 암호화해 주어야 합니다.
+Laravel은 애플리케이션의 `app` 설정 파일에 지정된 `key` 설정 값으로 문자열을 암호화합니다. 일반적으로 이 값은 `APP_KEY` 환경변수의 값에 해당합니다. 앱의 암호화 키를 변경(교체)해야 한다면, 기존 암호화된 속성 데이터를 새 키로 수동으로 다시 암호화해야 합니다.
 
 <a name="query-time-casting"></a>
 <!-- ### Query Time Casting -->
@@ -619,7 +619,7 @@ $users = User::select([
 ```
 
 <!-- The `last_posted_at` attribute on the results of this query will be a simple string. It would be wonderful if we could apply a `datetime` cast to this attribute when executing the query. Thankfully, we may accomplish this using the `withCasts` method: -->
-이 쿼리의 결과로 얻은 `last_posted_at` 속성의 값은 단순한 문자열입니다. 이 속성에 쿼리 실행 시점에 `datetime` cast를 적용하고 싶다면, `withCasts` 메서드를 사용하면 됩니다.
+이 쿼리 결과의 `last_posted_at` 속성은 단순한 문자열입니다. 쿼리를 실행할 때 이 속성에 `datetime` cast를 적용할 수 있다면 좋을 것입니다. 다행히 `withCasts` 메서드를 사용하여 이를 수행할 수 있습니다.
 
 ```
 $users = User::select([
@@ -636,14 +636,14 @@ $users = User::select([
 ## Custom Casts
 
 <!-- Laravel has a variety of built-in, helpful cast types; however, you may occasionally need to define your own cast types. To create a cast, execute the `make:cast` Artisan command. The new cast class will be placed in your `app/Casts` directory: -->
-Laravel은 다양한 내장 cast 타입을 제공하지만, 필요에 따라 직접 cast 타입을 정의할 수 있습니다. cast 클래스를 만들려면 `make:cast` 아티즌 명령어를 실행하세요. 새 cast 클래스는 `app/Casts` 디렉터리에 생성됩니다.
+Laravel에는 다양하고 유용한 내장 cast 타입이 있습니다. 하지만 때로는 직접 cast 타입을 정의해야 할 수도 있습니다. cast를 만들려면 `make:cast` Artisan 명령어를 실행합니다. 새 cast 클래스는 `app/Casts` 디렉터리에 배치됩니다.
 
 ```shell
 php artisan make:cast Json
 ```
 
 <!-- All custom cast classes implement the `CastsAttributes` interface. Classes that implement this interface must define a `get` and `set` method. The `get` method is responsible for transforming a raw value from the database into a cast value, while the `set` method should transform a cast value into a raw value that can be stored in the database. As an example, we will re-implement the built-in `json` cast type as a custom cast type: -->
-모든 커스텀 cast 클래스는 `CastsAttributes` 인터페이스를 구현해야 합니다. 이 인터페이스를 구현하는 클래스는 반드시 `get`과 `set` 메서드를 정의해야 합니다. `get` 메서드는 데이터베이스에서 조회한 값을 변환하고, `set` 메서드는 변환된 값을 데이터베이스에 저장 가능한 원시 값으로 가공하는 역할을 합니다. 다음은 내장 `json` cast 타입을 직접 다시 구현하는 예시입니다.
+모든 커스텀 cast 클래스는 `CastsAttributes` 인터페이스를 구현해야 합니다. 이 인터페이스를 구현하는 클래스에서는 반드시 `get`과 `set` 메서드를 정의해야 합니다. `get` 메서드는 데이터베이스에서 가져온 원시 값을 cast 값으로 변환하는 역할을 하며, `set` 메서드는 cast 값을 데이터베이스에 저장할 수 있는 원시 값으로 변환합니다. 예를 들어, 내장된 `json` cast 타입을 커스텀 cast 타입으로 재구현해보겠습니다.
 
 ```
 <?php
@@ -713,10 +713,10 @@ class User extends Model
 ### Value Object Casting
 
 <!-- You are not limited to casting values to primitive types. You may also cast values to objects. Defining custom casts that cast values to objects is very similar to casting to primitive types; however, the `set` method should return an array of key / value pairs that will be used to set raw, storable values on the model. -->
-값을 단순한 원시 타입으로만 casting할 수 있는 것은 아닙니다. 객체로도 casting할 수 있습니다. 값을 객체로 casting하는 커스텀 cast를 정의하는 방법은 원시 타입과 매우 비슷하지만, `set` 메서드는 원시 값의 배열을 반환해야 하며, 이들 값이 모델에 원시 값으로 저장됩니다.
+casting은 프리미티브 타입에만 제한되지 않습니다. 객체로도 값을 casting할 수 있습니다. 값 객체로 casting하는 사용자 정의 cast 클래스도 프리미티브 타입과 유사하게 작성하며, 다만 `set` 메서드에서 원시로 저장할 키-값 쌍의 배열을 반환해야 합니다.
 
 <!-- As an example, we will define a custom cast class that casts multiple model values into a single `Address` value object. We will assume the `Address` value has two public properties: `lineOne` and `lineTwo`: -->
-예를 들어, 여러 모델 값을 하나의 `Address` 값 객체로 변환하는 커스텀 cast 클래스를 작성하겠습니다. 여기에서 `Address` 값은 `lineOne`과 `lineTwo`라는 두 개의 공개 속성을 가진다고 가정합니다.
+예를 들어, 여러 모델 값을 하나의 `Address` 값 객체로 casting하는 커스텀 cast 클래스를 정의해보겠습니다. 여기서는 `Address` 값 객체가 두 개의 public 속성 `lineOne`과 `lineTwo`를 갖고 있다고 가정합니다.
 
 ```
 <?php
@@ -770,7 +770,7 @@ class Address implements CastsAttributes
 ```
 
 <!-- When casting to value objects, any changes made to the value object will automatically be synced back to the model before the model is saved: -->
-값 객체로 casting하면, 해당 객체의 값 변화가 생길 경우 모델을 저장할 때 자동으로 모델에 적용됩니다.
+값 객체로 casting할 때, 값 객체에 가한 변경 사항은 모델이 저장되기 전에 자동으로 모델에 다시 동기화됩니다:
 
 ```
 use App\Models\User;
@@ -790,7 +790,7 @@ $user->save();
 ### Array / JSON Serialization
 
 <!-- When an Eloquent model is converted to an array or JSON using the `toArray` and `toJson` methods, your custom cast value objects will typically be serialized as well as long as they implement the `Illuminate\Contracts\Support\Arrayable` and `JsonSerializable` interfaces. However, when using value objects provided by third-party libraries, you may not have the ability to add these interfaces to the object. -->
-Eloquent 모델을 `toArray` 또는 `toJson` 메서드로 배열이나 JSON으로 변환할 때, 커스텀 cast 값 객체도 보통 직렬화됩니다. 단, 값 객체가 `Illuminate\Contracts\Support\Arrayable` 및 `JsonSerializable` 인터페이스를 구현해야 합니다. 그렇지만, 서드파티 라이브러리에서 제공하는 값을 사용할 경우 이 인터페이스를 직접 구현할 수 없는 경우도 있습니다.
+Eloquent 모델이 `toArray` 및 `toJson` 메서드를 사용해 배열 또는 JSON으로 변환될 때, 커스텀 cast 값 객체가 `Illuminate\Contracts\Support\Arrayable` 및 `JsonSerializable` 인터페이스를 구현하고 있다면 일반적으로 함께 직렬화됩니다. 하지만 서드파티 라이브러리가 제공하는 값 객체를 사용할 때는 해당 인터페이스를 객체에 추가할 수 없을 수도 있습니다.
 
 <!-- Therefore, you may specify that your custom cast class will be responsible for serializing the value object. To do so, your custom cast class should implement the `Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes` interface. This interface states that your class should contain a `serialize` method which should return the serialized form of your value object: -->
 이런 경우, 커스텀 cast 클래스에서 값 객체의 직렬화를 직접 처리하도록 할 수 있습니다. 이를 위해서, 커스텀 cast 클래스에 `Illuminate\Contracts\Database\Eloquent\SerializesCastableAttributes` 인터페이스를 구현하면 됩니다. 이 인터페이스에서는 `serialize` 메서드를 구현해야 하며, 이 메서드가 직렬화된 형태를 반환하게 됩니다.
@@ -819,14 +819,14 @@ public function serialize($model, string $key, $value, array $attributes)
 때로는 모델에 값을 설정할 때만 값을 변환하는 커스텀 cast가 필요할 수 있습니다. 조회할 때는 아무런 변환을 하지 않는 경우입니다.
 
 <!-- Inbound only custom casts should implement the `CastsInboundAttributes` interface, which only requires a `set` method to be defined. The `make:cast` Artisan command may be invoked with the `--inbound` option to generate an inbound only cast class: -->
-이런 인바운드 전용 커스텀 cast는 `CastsInboundAttributes` 인터페이스만 구현하면 되고, 이 경우 `set` 메서드만 정의하면 됩니다. `make:cast` 아티즌 명령어에 `--inbound` 옵션을 주면 인바운드 전용 cast 클래스를 생성할 수 있습니다.
+인바운드 전용 커스텀 cast는 `CastsInboundAttributes` 인터페이스를 구현해야 하며, 이 인터페이스는 `set` 메서드만 정의하면 됩니다. `make:cast` Artisan 명령어에 `--inbound` 옵션을 함께 사용하면 인바운드 전용 cast 클래스를 생성할 수 있습니다:
 
 ```shell
 php artisan make:cast Hash --inbound
 ```
 
 <!-- A classic example of an inbound only cast is a "hashing" cast. For example, we may define a cast that hashes inbound values via a given algorithm: -->
-대표적인 예가 "해싱(hashing)" cast입니다. 아래는 지정된 알고리즘으로 들어오는 값을 해싱하는 cast 예시입니다.
+인바운드 전용 cast의 대표적인 예시는 "해시" cast입니다. 예를 들어, 전달받은 값을 지정한 알고리즘으로 해싱하는 cast를 만들 수 있습니다.
 
 ```
 <?php
@@ -896,7 +896,7 @@ protected $casts = [
 ### Castables
 
 <!-- You may want to allow your application's value objects to define their own custom cast classes. Instead of attaching the custom cast class to your model, you may alternatively attach a value object class that implements the `Illuminate\Contracts\Database\Eloquent\Castable` interface: -->
-애플리케이션의 값 객체가 자체적으로 커스텀 cast 클래스를 정의하게 하고 싶을 수도 있습니다. 이 경우, 모델에서 커스텀 cast 클래스 대신, `Illuminate\Contracts\Database\Eloquent\Castable` 인터페이스를 구현한 값 객체 클래스를 지정할 수 있습니다.
+애플리케이션의 값 객체가 자체 커스텀 cast 클래스를 정의하도록 하고 싶을 수 있습니다. 커스텀 cast 클래스를 모델에 연결하는 대신, `Illuminate\Contracts\Database\Eloquent\Castable` 인터페이스를 구현하는 값 객체 클래스를 연결할 수도 있습니다:
 
 ```
 use App\Models\Address;
@@ -948,7 +948,7 @@ protected $casts = [
 #### Castables & Anonymous Cast Classes
 
 <!-- By combining "castables" with PHP's [anonymous classes](https://www.php.net/manual/en/language.oop5.anonymous.php), you may define a value object and its casting logic as a single castable object. To accomplish this, return an anonymous class from your value object's `castUsing` method. The anonymous class should implement the `CastsAttributes` interface: -->
-"Castable(Castables)"을 PHP의 [anonymous classes](https://www.php.net/manual/en/language.oop5.anonymous.php)와 결합하면, 값 객체와 그 값의 casting 로직을 한 번에 정의할 수 있습니다. 이렇게 하려면 값 객체의 `castUsing` 메서드에서 익명 클래스를 반환하세요. 이 익명 클래스는 `CastsAttributes` 인터페이스를 구현해야 합니다.
+"castable"과 PHP의 [anonymous classes](https://www.php.net/manual/en/language.oop5.anonymous.php)를 함께 사용하면, 값 객체와 그 casting 로직을 하나의 castable 객체로 정의할 수 있습니다. 이를 구현하려면 값 객체의 `castUsing` 메서드에서 익명 클래스를 반환합니다. 이 익명 클래스는 `CastsAttributes` 인터페이스를 구현해야 합니다:
 
 ```
 <?php

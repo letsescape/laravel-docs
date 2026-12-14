@@ -105,7 +105,7 @@ public function handle(Request $request, Closure $next): Response
 #### Environments
 
 <!-- After installation, the primary Horizon configuration option that you should familiarize yourself with is the `environments` configuration option. This configuration option is an array of environments that your application runs on and defines the worker process options for each environment. By default, this entry contains a `production` and `local` environment. However, you are free to add more environments as needed: -->
-Horizon 설치 후 가장 먼저 익숙해져야 하는 주요 옵션은 `environments` 설정입니다. 이 옵션은 애플리케이션이 동작하는 여러 환경(environment)에 따라 각 워커 프로세스 옵션을 정의합니다. 기본적으로는 `production`과 `local` 환경이 정의되어 있지만, 필요한 만큼 환경을 추가할 수 있습니다.
+Horizon 설치 후 가장 먼저 익숙해져야 하는 주요 옵션은 `environments` 설정입니다. 이 옵션은 애플리케이션이 실행되는 환경의 배열로, 각 환경의 워커 프로세스 옵션을 정의합니다. 기본적으로는 `production`과 `local` 환경이 정의되어 있지만, 필요한 만큼 환경을 추가할 수 있습니다.
 
 ```php
 'environments' => [
@@ -154,7 +154,7 @@ Horizon을 시작하면 애플리케이션이 실행 중인 환경에 대한 워
 Horizon의 기본 설정 파일을 살펴보면, 각 환경에는 하나 이상의 "supervisor(감독자)"를 포함할 수 있습니다. 기본적으로 `supervisor-1`이라는 이름이 설정되어 있지만, 원하는 대로 이름을 지정할 수 있습니다. 각 supervisor는 하나의 워커 프로세스 그룹을 "감독하고", 큐 간 워커 프로세스의 적절한 분배를 관리합니다.
 
 <!-- You may add additional supervisors to a given environment if you would like to define a new group of worker processes that should run in that environment. You may choose to do this if you would like to define a different balancing strategy or worker process count for a given queue used by your application. -->
-특정 환경 내에서 추가 supervisor를 정의하면, 새로운 워커 프로세스 그룹을 생성하여 각기 다른 큐에 서로 다른 분산 전략이나 워커 수를 적용할 수 있습니다.
+특정 환경에서 별도의 워커 그룹이 필요하다면, 슈퍼바이저를 추가로 정의할 수 있습니다. 예를 들어, 큐별로 다른 부하 분산 전략이나 워커 프로세스 수를 지정하고자 할 때 슈퍼바이저를 여러 개 생성할 수 있습니다.
 
 <a name="maintenance-mode"></a>
 <!-- #### Maintenance Mode -->
@@ -337,7 +337,7 @@ supervisor 단위에서 `backoff` 값을 설정하면, 처리되지 않은 예�
 ### Silenced Jobs
 
 <!-- Sometimes, you may not be interested in viewing certain jobs dispatched by your application or third-party packages. Instead of these jobs taking up space in your "Completed Jobs" list, you can silence them. To get started, add the job's class name to the `silenced` configuration option in your application's `horizon` configuration file: -->
-특정 작업이 대시보드의 "완료된 작업" 목록에 표시되는 것을 원하지 않는 경우, 해당 작업을 음소거(silence)할 수 있습니다. 이를 위해, 작업 클래스명을 `horizon` 설정 파일의 `silenced` 옵션에 추가하세요.
+애플리케이션이나 서드파티 패키지가 실행하는 일부 작업은 대시보드에서 굳이 눈여겨볼 필요가 없을 때가 있습니다. 이런 작업을 "무시"하면, "완료된 작업" 목록에 표시되지 않습니다. 무시하려는 작업의 클래스명을 `horizon` 설정 파일의 `silenced` 옵션에 추가하세요.
 
 ```php
 'silenced' => [
@@ -433,7 +433,7 @@ class ProcessPodcast implements ShouldQueue, Silenced
 #### Queue Priorities and Auto Balancing
 
 <!-- When using the `auto` balancing strategy, Horizon does not enforce strict priority between queues. The order of queues in a supervisor's configuration does not affect how worker processes are assigned. Instead, Horizon relies on the selected `autoScalingStrategy` to dynamically allocate worker processes based on queue load. -->
-`auto` 전략 사용 시, supervisor 설정 내 큐의 나열 순서는 우선순위에 영향을 주지 않습니다. 각 큐의 부하에 따라 동적으로 워커가 할당되고, `autoScalingStrategy`에 의해 분배됩니다.
+`auto` 분산 전략을 사용할 때 Horizon은 큐 사이에 엄격한 우선순위를 적용하지 않습니다. supervisor 설정에 큐를 나열한 순서는 워커 프로세스 할당에 영향을 주지 않습니다. Horizon은 선택한 `autoScalingStrategy`에 따라 큐 부하를 기준으로 워커 프로세스를 동적으로 할당합니다.
 
 <!-- For example, in the following configuration, the high queue is not prioritized over the default queue, despite appearing first in the list: -->
 예를 들어 아래와 같이 구성해도, high 큐가 default 큐보다 우선 처리되지 않습니다.
@@ -680,7 +680,7 @@ php artisan horizon:terminate
 #### Installing Supervisor
 
 <!-- Supervisor is a process monitor for the Linux operating system and will automatically restart your `horizon` process if it stops executing. To install Supervisor on Ubuntu, you may use the following command. If you are not using Ubuntu, you can likely install Supervisor using your operating system's package manager: -->
-Supervisor는 Linux 운영체제용 프로세스 모니터로, `horizon` 프로세스가 중단될 경우 자동 재시작합니다. Ubuntu에 Supervisor를 설치하려면 아래 명령어를 사용할 수 있습니다. 다른 OS에서는 운영체제의 패키지 매니저로 Supervisor를 설치하세요.
+Supervisor는 리눅스 운영체제에서 동작하는 프로세스 모니터 도구로, `horizon` 프로세스가 중단되면 자동으로 재시작해줍니다. 우분투 기준으로 Supervisor는 아래와 같이 설치할 수 있습니다. 우분투가 아닌 경우에도 운영체제의 패키지 관리자를 이용해 쉽게 설치할 수 있습니다.
 
 ```shell
 sudo apt-get install supervisor
@@ -709,7 +709,7 @@ stopwaitsecs=3600
 ```
 
 <!-- When defining your Supervisor configuration, you should ensure that the value of `stopwaitsecs` is greater than the number of seconds consumed by your longest running job. Otherwise, Supervisor may kill the job before it is finished processing. -->
-`stopwaitsecs` 값은 최장 실행 작업의 소요 시간보다 항상 크게 지정해야 합니다. 그렇지 않으면 Supervisor가 작업이 끝나기 전에 프로세스를 강제로 종료할 수 있습니다.
+Supervisor 설정에서 `stopwaitsecs` 값이 가장 오래 걸리는 작업의 실행 시간(초)보다 커야 합니다. 그렇지 않으면 Supervisor가 작업이 끝나기도 전에 강제로 종료할 수 있습니다.
 
 > [!NOTE]
 > 위 예시는 Ubuntu 기반 서버에서 유효하지만, 다른 서버 운영 체제에서는 Supervisor 설정 파일의 위치와 확장자가 다를 수 있습니다. 자세한 내용은 사용 중인 서버의 문서를 참조하세요.
@@ -786,7 +786,7 @@ RenderVideo::dispatch($video);
 #### Manually Tagging Jobs
 
 <!-- If you would like to manually define the tags for one of your queueable objects, you may define a `tags` method on the class: -->
-큐 작업에 직접 지정할 태그를 정의하려면, 클래스에 `tags` 메서드를 정의하세요.
+큐에 등록되는 객체에 대해 직접 태그를 지정하고 싶다면, 클래스에 `tags` 메서드를 정의하면 됩니다.
 
 ```php
 class RenderVideo implements ShouldQueue

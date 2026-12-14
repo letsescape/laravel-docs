@@ -1048,7 +1048,7 @@ php artisan make:cast AsHash --inbound
 ```
 
 <!-- A classic example of an inbound only cast is a "hashing" cast. For example, we may define a cast that hashes inbound values via a given algorithm: -->
-인바운드 전용 cast의 대표적인 예는 "해싱" cast입니다. 예를 들어, 주어진 알고리즘을 통해 인바운드 값을 해싱하는 cast를 정의할 수 있습니다:
+가장 대표적인 예는 비밀번호 등 "해싱" cast입니다. 예를 들어, 아래와 같이 값이 저장될 때만 특정 함수(해시 알고리즘 등)를 적용할 수 있습니다:
 
 ```php
 <?php

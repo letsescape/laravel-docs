@@ -142,7 +142,7 @@ php artisan reverb:start
 기본적으로 Reverb 서버는 `0.0.0.0:8080`에서 시작되므로, 모든 네트워크 인터페이스에서 접근 가능합니다.
 
 <!-- If you need to specify a custom host or port, you may do so via the `--host` and `--port` options when starting the server: -->
-사용자 지정 호스트나 포트를 지정하려면, 서버 시작 시 `--host` 및 `--port` 옵션을 사용하면 됩니다:
+별도의 호스트나 포트를 지정해야 한다면, 서버 실행 시 `--host`와 `--port` 옵션을 사용할 수 있습니다.
 
 ```shell
 php artisan reverb:start --host=127.0.0.1 --port=9000

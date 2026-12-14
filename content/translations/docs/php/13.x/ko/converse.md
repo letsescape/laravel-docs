@@ -1637,7 +1637,7 @@ $thread->addReaction($messageId, Emoji::ThumbsUp);
 ### Typing Indicators
 
 <!-- Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram ignores the text, and on platforms without typing indicators such as GitHub, both methods do nothing: -->
-`updateStatus`을 호출하면 플랫폼의 입력 중 표시가 나타나고, `clearStatus`을 호출하면 숨겨집니다. Slack과 `converse:chat`는 전달한 상태 텍스트도 표시하며, 생략하면 기본값으로 "생각 중..."을 표시합니다. Slack은 스레드 안에서만 상태 텍스트를 표시하고, Telegram은 텍스트를 무시하며, GitHub처럼 입력 중 표시가 없는 플랫폼에서는 두 메서드 모두 아무 동작도 하지 않습니다:
+`updateStatus`을 호출하면 플랫폼의 입력 중 표시가 나타나고, `clearStatus`을 호출하면 숨겨집니다. Slack과 `converse:chat`는 전달한 상태 텍스트도 표시하며, 생략하면 기본값으로 "is thinking..."을 표시합니다. Slack은 스레드 안에서만 상태 텍스트를 표시하고, Telegram은 텍스트를 무시하며, GitHub처럼 입력 중 표시가 없는 플랫폼에서는 두 메서드 모두 아무 동작도 하지 않습니다:
 
 ```php
 $thread->updateStatus('Searching the docs...');
@@ -2113,7 +2113,7 @@ npm install @laravel/converse-vue
 ```
 
 <!-- Finally, render the `Chat` component with the `chat` prop from your page. Its render prop or slot exposes the thread's `messages`, a `composer` for the user's draft, and `isAwaitingContent`. Calling `composer.submit` sends and clears the draft, while `composer.clear` empties it without sending. `isAwaitingContent` returns `true` while a reply has started with no content yet, so you can show a "Thinking..." indicator: -->
-마지막으로, 페이지의 `chat` prop을 사용해 `Chat` 컴포넌트를 렌더링합니다. 이 컴포넌트의 렌더 prop 또는 슬롯은 스레드의 `messages`, 사용자 초안을 위한 `composer`, 그리고 `isAwaitingContent`을 제공합니다. `composer.submit`를 호출하면 초안을 전송하고 비우며, `composer.clear`는 전송하지 않고 비웁니다. `isAwaitingContent`는 응답이 시작되었지만 아직 내용이 없는 동안 `true`를 반환하므로, "생각 중..." 표시를 보여줄 수 있습니다:
+마지막으로, 페이지의 `chat` prop을 사용해 `Chat` 컴포넌트를 렌더링합니다. 이 컴포넌트의 렌더 prop 또는 슬롯은 스레드의 `messages`, 사용자 초안을 위한 `composer`, 그리고 `isAwaitingContent`을 제공합니다. `composer.submit`를 호출하면 초안을 전송하고 비우며, `composer.clear`는 전송하지 않고 비웁니다. `isAwaitingContent`는 응답이 시작되었지만 아직 내용이 없는 동안 `true`를 반환하므로, "Thinking..." 표시를 보여줄 수 있습니다:
 
 ```tsx tab=React
 import { Chat } from "@laravel/converse-react";
@@ -2176,7 +2176,7 @@ defineProps<{ chat: ChatPayload }>();
 ```
 
 <!-- Each message's `content` property holds its full text. When a turn includes tool calls or reasoning, render `message.parts` instead to display each piece in the order it arrived. Unlike `isAwaitingContent`, `isAwaitingNextPart` also returns `true` after a tool call finishes while the model prepares its next part, so you can keep a "Thinking..." indicator visible below the parts until the reply resumes. -->
-각 메시지의 `content` 속성에는 전체 텍스트가 담겨 있습니다. 턴에 도구 호출이나 추론이 포함되어 있으면, 대신 `message.parts`를 렌더링해 각 부분을 도착한 순서대로 표시합니다. `isAwaitingContent`와 달리 `isAwaitingNextPart`는 도구 호출이 끝난 후 모델이 다음 부분을 준비하는 동안에도 `true`를 반환하므로, 응답이 재개될 때까지 각 부분 아래에 "생각 중..." 표시를 계속 보여줄 수 있습니다.
+각 메시지의 `content` 속성에는 전체 텍스트가 담겨 있습니다. 턴에 도구 호출이나 추론이 포함되어 있으면, 대신 `message.parts`를 렌더링해 각 부분을 도착한 순서대로 표시합니다. `isAwaitingContent`와 달리 `isAwaitingNextPart`는 도구 호출이 끝난 후 모델이 다음 부분을 준비하는 동안에도 `true`를 반환하므로, 응답이 재개될 때까지 각 부분 아래에 "Thinking..." 표시를 계속 보여줄 수 있습니다.
 
 <!-- Tools run by the AI provider itself, such as `WebSearch` or `WebFetch`, appear as a single `provider-tool` part per call. `toolName` holds the tool's name, `state` transitions from `running` to `complete` or `error`, and `data` carries the provider's latest details such as the search query. -->
 `WebSearch` 또는 `WebFetch`처럼 AI 프로바이더 자체에서 실행하는 도구는 호출당 하나의 `provider-tool` 파트로 표시됩니다. `toolName`에는 도구 이름이 담기고, `state`는 `running`에서 `complete` 또는 `error`로 전환되며, `data`에는 검색 쿼리와 같은 프로바이더의 최신 세부 정보가 담깁니다.

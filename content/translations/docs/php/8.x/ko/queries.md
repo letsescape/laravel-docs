@@ -38,7 +38,7 @@
 ## Introduction
 
 <!-- Laravel's database query builder provides a convenient, fluent interface to creating and running database queries. It can be used to perform most database operations in your application and works perfectly with all of Laravel's supported database systems. -->
-Laravel의 데이터베이스 쿼리 빌더는 데이터베이스 쿼리를 쉽고 유연하게 작성하고 실행할 수 있는 편리한 인터페이스를 제공합니다. 이 빌더는 애플리케이션에서 대부분의 데이터베이스 작업을 수행할 수 있게 해주며, Laravel이 지원하는 모든 데이터베이스 시스템과 완벽하게 호환됩니다.
+Laravel의 데이터베이스 쿼리 빌더는 데이터베이스 쿼리를 생성하고 실행하는 데 편리한 메서드 체이닝 인터페이스를 제공합니다. 이는 애플리케이션에서 대부분의 데이터베이스 작업을 수행하는 데 사용할 수 있으며 Laravel이 지원하는 모든 데이터베이스 시스템과 완벽하게 작동합니다.
 
 <!-- The Laravel query builder uses PDO parameter binding to protect your application against SQL injection attacks. There is no need to clean or sanitize strings passed to the query builder as query bindings. -->
 Laravel 쿼리 빌더는 PDO의 파라미터 바인딩을 활용하여, SQL 인젝션 공격으로부터 애플리케이션을 안전하게 보호합니다. 쿼리 빌더에 쿼리 바인딩으로 전달되는 문자열을 따로 정제(clean)하거나 필터링(sanitize)할 필요가 없습니다.
@@ -55,7 +55,7 @@ Laravel 쿼리 빌더는 PDO의 파라미터 바인딩을 활용하여, SQL 인�
 #### Retrieving All Rows From A Table
 
 <!-- You may use the `table` method provided by the `DB` facade to begin a query. The `table` method returns a fluent query builder instance for the given table, allowing you to chain more constraints onto the query and then finally retrieve the results of the query using the `get` method: -->
-`DB` 파사드에서 제공하는 `table` 메서드를 사용해 쿼리를 시작할 수 있습니다. `table` 메서드는 지정된 테이블에 대한 쿼리 빌더 인스턴스를 반환하며, 이 인스턴스에 연이어 다양한 조건을 체이닝하여 쿼리를 세밀하게 구성한 다음, 최종적으로 `get` 메서드를 통해 결과를 조회합니다.
+쿼리를 시작하기 위해 `DB` 파사드가 제공하는 `table` 메서드를 사용할 수 있습니다. `table` 메서드는 지정한 테이블에 대한 쿼리 빌더 인스턴스를 반환하므로, 다양한 제약 조건을 체이닝하여 쿼리를 작성하고 마지막에 `get` 메서드를 통해 결과를 조회할 수 있습니다.
 
 ```
 <?php
@@ -157,7 +157,7 @@ foreach ($titles as $name => $title) {
 ### Chunking Results
 
 <!-- If you need to work with thousands of database records, consider using the `chunk` method provided by the `DB` facade. This method retrieves a small chunk of results at a time and feeds each chunk into a closure for processing. For example, let's retrieve the entire `users` table in chunks of 100 records at a time: -->
-수천 건에 이르는 데이터베이스 레코드를 다루어야 한다면, `DB` 파사드에서 제공하는 `chunk` 메서드의 사용을 고려해 보세요. 이 메서드는 한 번에 소량의 결과만 읽어들여 콜백에 전달하여 데이터를 처리하므로, 메모리 자원을 효율적으로 사용할 수 있습니다. 예를 들어, `users` 테이블 전체를 100개씩 청크로 나누어 처리할 수 있습니다.
+수천 개의 데이터베이스 레코드로 작업해야 하는 경우 `DB` 파사드에서 제공하는 `chunk` 메서드 사용을 고려해보세요. 이 메서드는 한 번에 작은 결과 덩어리를 검색하고 처리를 위해 각 덩어리를 클로저에 공급합니다. 예를 들어, 한 번에 100개의 레코드 청크로 전체 `users` 테이블을 검색해 보겠습니다.
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -170,7 +170,7 @@ DB::table('users')->orderBy('id')->chunk(100, function ($users) {
 ```
 
 <!-- You may stop further chunks from being processed by returning `false` from the closure: -->
-콜백에서 `false`를 반환하면 이후 청크 처리가 중단됩니다.
+클로저에서 `false`를 반환하면, 이후 청크 처리는 중단됩니다.
 
 ```
 DB::table('users')->orderBy('id')->chunk(100, function ($users) {
@@ -181,7 +181,7 @@ DB::table('users')->orderBy('id')->chunk(100, function ($users) {
 ```
 
 <!-- If you are updating database records while chunking results, your chunk results could change in unexpected ways. If you plan to update the retrieved records while chunking, it is always best to use the `chunkById` method instead. This method will automatically paginate the results based on the record's primary key: -->
-청킹 처리 중 레코드의 값을 동시에 업데이트해야 한다면, 청크 결과가 예상치 못하게 변경될 수 있습니다. 이럴 때는 `chunkById` 메서드 사용을 권장합니다. 이 메서드는 레코드의 기본 키(primary key)를 기준으로 자동으로 페이지네이션하여 청크를 가져옵니다.
+청크 처리를 하면서 동시에 데이터베이스 레코드를 업데이트할 경우, 의도치 않게 청크 결과가 변경될 수 있습니다. 이처럼 청크 처리 중에 레코드를 수정할 계획이라면 `chunkById` 메서드를 사용하는 것이 가장 안전합니다. 이 메서드는 자동으로 기본 키를 기준으로 페이지네이션 처리하여 레코드를 나눕니다.
 
 ```
 DB::table('users')->where('active', false)
@@ -202,7 +202,7 @@ DB::table('users')->where('active', false)
 ### Streaming Results Lazily
 
 <!-- The `lazy` method works similarly to [the `chunk` method](#chunking-results) in the sense that it executes the query in chunks. However, instead of passing each chunk into a callback, the `lazy()` method returns a [`LazyCollection`](/docs/8.x/collections#lazy-collections), which lets you interact with the results as a single stream: -->
-`lazy` 메서드는 [the `chunk` method](#chunking-results)와 유사하게, 쿼리를 청크 단위로 실행합니다. 차이점은 각 청크를 콜백에 직접 넘기는 대신, `lazy()`는 [`LazyCollection`](/docs/8.x/collections#lazy-collections)을 반환하여 결과를 하나의 스트림처럼 순회할 수 있다는 점입니다.
+`lazy` 메서드는 [the `chunk` method](#chunking-results)처럼 쿼리를 청크 단위로 실행한다는 점에서 유사합니다. 하지만 각각의 청크를 콜백 함수로 넘기는 대신, `lazy()` 메서드는 [`LazyCollection`](/docs/8.x/collections#lazy-collections)을 반환하여 결과를 하나의 스트림처럼 다룰 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\DB;
@@ -213,7 +213,7 @@ DB::table('users')->orderBy('id')->lazy()->each(function ($user) {
 ```
 
 <!-- Once again, if you plan to update the retrieved records while iterating over them, it is best to use the `lazyById` or `lazyByIdDesc` methods instead. These methods will automatically paginate the results based on the record's primary key: -->
-마찬가지로, 레코드를 순회하며 동시에 수정하려는 경우에는 `lazyById` 또는 `lazyByIdDesc` 등의 메서드를 쓰는 것이 좋습니다. 이들은 기본 키 값을 기반으로 자동으로 페이지네이션합니다.
+마찬가지로, 반복 도중에 조회한 레코드를 업데이트할 계획이라면 `lazyById` 또는 `lazyByIdDesc` 메서드를 사용하는 것이 가장 좋습니다. 이 메서드들은 레코드의 기본 키를 기준으로 자동으로 페이지네이션을 처리합니다.
 
 ```php
 DB::table('users')->where('active', false)
@@ -288,7 +288,7 @@ $users = DB::table('users')
 ```
 
 <!-- The `distinct` method allows you to force the query to return distinct results: -->
-`distinct` 메서드를 이용하면, 쿼리 결과를 중복 없이 반환하도록 강제할 수 있습니다.
+`distinct` 메서드를 사용하면 쿼리가 고유한 결과를 반환하도록 강제할 수 있습니다.
 
 ```
 $users = DB::table('users')->distinct()->get();
@@ -326,7 +326,7 @@ $users = DB::table('users')
 ### Raw Methods
 
 <!-- Instead of using the `DB::raw` method, you may also use the following methods to insert a raw expression into various parts of your query. **Remember, Laravel can not guarantee that any query using raw expressions is protected against SQL injection vulnerabilities.** -->
-`DB::raw`를 사용하는 대신, 아래와 같은 메서드들 역시 쿼리의 다양한 위치에 raw 표현식을 삽입할 수 있습니다. **주의: raw 표현식을 사용하는 쿼리는 Laravel이 SQL 인젝션으로부터 보호해준다고 보장할 수 없습니다.**
+`DB::raw` 메서드를 사용하는 대신, 쿼리의 다양한 부분에 raw 표현식을 삽입할 수 있는 다음과 같은 메서드들을 활용할 수도 있습니다. **참고: Laravel은 raw 표현식을 사용하는 쿼리에 대해서는 SQL 인젝션 방어를 보장하지 않습니다.**
 
 <a name="selectraw"></a>
 <!-- #### `selectRaw` -->
@@ -422,7 +422,7 @@ $users = DB::table('users')
 #### Left Join / Right Join Clause
 
 <!-- If you would like to perform a "left join" or "right join" instead of an "inner join", use the `leftJoin` or `rightJoin` methods. These methods have the same signature as the `join` method: -->
-"inner join" 대신 "left join"이나 "right join"을 원한다면, 각각 `leftJoin`과 `rightJoin` 메서드를 사용하면 됩니다. 이 메서드들은 `join` 메서드와 시그니처가 같습니다.
+"내부 조인" 대신 "왼쪽 조인" 또는 "오른쪽 조인"을 수행하려면 `leftJoin` 또는 `rightJoin` 메서드를 사용하세요. 이러한 메서드는 `join` 메서드와 동일한 서명을 갖습니다.
 
 ```
 $users = DB::table('users')
@@ -439,7 +439,7 @@ $users = DB::table('users')
 #### Cross Join Clause
 
 <!-- You may use the `crossJoin` method to perform a "cross join". Cross joins generate a cartesian product between the first table and the joined table: -->
-"cross join"을 수행하려면 `crossJoin` 메서드를 사용하세요. 크로스 조인은 첫 번째 테이블과 두 번째 테이블의 카테시안 곱을 생성합니다.
+`crossJoin` 메서드를 사용하여 "교차 조인"을 수행할 수 있습니다. 교차 조인은 첫 번째 테이블과 조인된 테이블 사이에 데카르트 곱을 생성합니다.
 
 ```
 $sizes = DB::table('sizes')
@@ -452,7 +452,7 @@ $sizes = DB::table('sizes')
 #### Advanced Join Clauses
 
 <!-- You may also specify more advanced join clauses. To get started, pass a closure as the second argument to the `join` method. The closure will receive a `Illuminate\Database\Query\JoinClause` instance which allows you to specify constraints on the "join" clause: -->
-더 복잡한 조인 조건이 필요하다면, `join` 메서드의 두 번째 인자로 클로저를 전달할 수 있습니다. 이 클로저는 `Illuminate\Database\Query\JoinClause` 인스턴스를 인자로 받아, 조인 절에 다양한 조건을 추가할 수 있습니다.
+또한 고급 조인 절을 지정할 수도 있습니다. 시작하려면 클로저를 `join` 메서드의 두 번째 인수로 전달하세요. 클로저는 "join" 절에 제약 조건을 지정할 수 있는 `Illuminate\Database\Query\JoinClause` 인스턴스를 수신합니다.
 
 ```
 DB::table('users')
@@ -463,7 +463,7 @@ DB::table('users')
 ```
 
 <!-- If you would like to use a "where" clause on your joins, you may use the `where` and `orWhere` methods provided by the `JoinClause` instance. Instead of comparing two columns, these methods will compare the column against a value: -->
-조인에서 단지 두 컬럼 비교가 아닌, 특정 컬럼 값과 어떤 값을 비교하고 싶은 경우, `JoinClause` 인스턴스의 `where`와 `orWhere` 메서드를 사용할 수 있습니다.
+조인에서 "where" 조건으로 값을 비교하고 싶다면, `JoinClause` 인스턴스가 제공하는 `where` 및 `orWhere` 메서드를 사용할 수 있습니다. 이 메서드들은 두 컬럼 간 비교가 아니라, 컬럼과 값의 비교를 수행합니다.
 
 ```
 DB::table('users')
@@ -498,7 +498,7 @@ $users = DB::table('users')
 ## Unions
 
 <!-- The query builder also provides a convenient method to "union" two or more queries together. For example, you may create an initial query and use the `union` method to union it with more queries: -->
-쿼리 빌더는 여러 쿼리 결과를 "union"으로 합치는 편리한 메서드도 제공합니다. 예를 들어, 우선 하나의 쿼리를 만들고, `union` 메서드로 다른 쿼리와 합칠 수 있습니다.
+쿼리 빌더는 둘 이상의 쿼리를 함께 "결합"하는 편리한 방법도 제공합니다. 예를 들어 초기 쿼리를 생성하고 `union` 메서드를 사용하여 이를 더 많은 쿼리와 결합할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -537,7 +537,7 @@ $users = DB::table('users')
 ```
 
 <!-- For convenience, if you want to verify that a column is `=` to a given value, you may pass the value as the second argument to the `where` method. Laravel will assume you would like to use the `=` operator: -->
-간편하게, 컬럼 값이 주어진 값과 같은지 `=`로 비교하고 싶다면, `where`의 두 번째 인자에 값을 바로 넘기면 됩니다. Laravel은 자동으로 `=` 연산자를 사용합니다.
+편의상 해당 열의 값이 주어진 값과 같은지 `=`로 비교하려는 경우 해당 값을 `where` 메서드의 두 번째 인수로 전달할 수 있습니다. Laravel은 `=` 연산자를 사용한다고 가정합니다.
 
 ```
 $users = DB::table('users')->where('votes', 100)->get();
@@ -633,7 +633,7 @@ $users = DB::table('users')
 ```
 
 <!-- If your application uses the MySQL or PostgreSQL databases, you may pass an array of values to the `whereJsonContains` method: -->
-만약 MySQL 또는 PostgreSQL을 사용한다면, `whereJsonContains` 메서드에 여러 값을 배열로 전달할 수도 있습니다.
+애플리케이션에서 MySQL 또는 PostgreSQL을 사용한다면, `whereJsonContains` 메서드에 값의 배열을 전달할 수도 있습니다.
 
 ```
 $users = DB::table('users')
@@ -642,7 +642,7 @@ $users = DB::table('users')
 ```
 
 <!-- You may use `whereJsonLength` method to query JSON arrays by their length: -->
-JSON 배열의 길이가 특정 값인지 조건을 걸 때는 `whereJsonLength` 메서드를 사용합니다.
+`whereJsonLength` 메서드를 사용하면 JSON 배열의 길이에 따라 쿼리를 작성할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -675,7 +675,7 @@ $users = DB::table('users')
 **whereNotBetween / orWhereNotBetween**
 
 <!-- The `whereNotBetween` method verifies that a column's value lies outside of two values: -->
-`whereNotBetween` 메서드는 특정 컬럼의 값이 두 값의 범위를 벗어나는지 확인합니다.
+`whereNotBetween` 메서드는 열 값이 두 값으로 지정한 범위 밖에 있는지 확인합니다.
 
 ```
 $users = DB::table('users')
@@ -780,7 +780,7 @@ $users = DB::table('users')
 **whereColumn / orWhereColumn**
 
 <!-- The `whereColumn` method may be used to verify that two columns are equal: -->
-`whereColumn` 메서드는 두 컬럼의 값이 같은지 확인할 때 사용할 수 있습니다.
+`whereColumn` 메서드를 사용하여 두 열이 동일한지 확인할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -873,7 +873,7 @@ where exists (
 ### Subquery Where Clauses
 
 <!-- Sometimes you may need to construct a "where" clause that compares the results of a subquery to a given value. You may accomplish this by passing a closure and a value to the `where` method. For example, the following query will retrieve all users who have a recent "membership" of a given type; -->
-특정 값과 서브쿼리의 결과를 비교하는 "where" 절을 만들어야 할 때가 있습니다. 이럴 때는 `where` 메서드에 클로저와 비교 값을 함께 전달하면 됩니다. 예를 들어, 다음 쿼리는 지정한 타입의 최근 "membership"을 가진 모든 사용자를 조회합니다.
+때로는 "where" 절에서 서브쿼리의 결과를 주어진 값과 비교해야 할 수 있습니다. 이럴 때는 클로저와 값을 `where` 메서드에 전달하면 됩니다. 예를 들어, 아래 쿼리는 최근 "membership"이 특정 타입인 사용자를 모두 조회합니다.
 
 ```
 use App\Models\User;
@@ -911,7 +911,7 @@ $incomes = Income::where('amount', '<', function ($query) {
 #### The `orderBy` Method
 
 <!-- The `orderBy` method allows you to sort the results of the query by a given column. The first argument accepted by the `orderBy` method should be the column you wish to sort by, while the second argument determines the direction of the sort and may be either `asc` or `desc`: -->
-`orderBy` 메서드는 쿼리 결과를 지정한 컬럼으로 정렬할 수 있게 해줍니다. `orderBy` 메서드가 받는 첫 번째 인자는 정렬할 컬럼명이고, 두 번째 인자로 정렬 방향(`asc` 또는 `desc`)을 지정합니다.
+`orderBy` 메서드는 쿼리 결과를 지정한 컬럼 기준으로 정렬할 수 있게 해줍니다. `orderBy` 메서드의 첫 번째 인수는 정렬할 컬럼명, 두 번째 인수는 정렬 방향(`asc` 또는 `desc`)을 지정합니다.
 
 ```
 $users = DB::table('users')
@@ -934,7 +934,7 @@ $users = DB::table('users')
 #### The `latest` & `oldest` Methods
 
 <!-- The `latest` and `oldest` methods allow you to easily order results by date. By default, the result will be ordered by the table's `created_at` column. Or, you may pass the column name that you wish to sort by: -->
-`latest`와 `oldest` 메서드를 사용하면 날짜 기준으로 손쉽게 결과를 정렬할 수 있습니다. 기본적으로는 테이블의 `created_at` 컬럼을 기준으로 정렬하지만, 원하는 컬럼명을 인자로 지정할 수도 있습니다.
+`latest` 및 `oldest` 메서드를 사용하면 날짜 기준으로 쉽게 결과를 정렬할 수 있습니다. 기본적으로 테이블의 `created_at` 컬럼을 기준으로 정렬됩니다. 원하는 컬럼명을 직접 지정할 수도 있습니다.
 
 ```
 $user = DB::table('users')
@@ -947,7 +947,7 @@ $user = DB::table('users')
 #### Random Ordering
 
 <!-- The `inRandomOrder` method may be used to sort the query results randomly. For example, you may use this method to fetch a random user: -->
-`inRandomOrder` 메서드를 사용하면 쿼리 결과를 무작위로 정렬할 수 있습니다. 예를 들어, 임의의 유저 한 명을 뽑고 싶을 때 사용할 수 있습니다.
+`inRandomOrder` 메서드를 사용하면 쿼리 결과를 무작위로 정렬할 수 있습니다. 예를 들어, 임의의 사용자를 반환할때 활용할 수 있습니다.
 
 ```
 $randomUser = DB::table('users')
@@ -969,7 +969,7 @@ $unorderedUsers = $query->reorder()->get();
 ```
 
 <!-- You may pass a column and direction when calling the `reorder` method in order to remove all existing "order by" clauses and apply an entirely new order to the query: -->
-`reorder` 메서드 호출 시 정렬 컬럼과 방향을 인자로 전달하면, 기존 "order by" 절을 모두 제거하고 새로운 정렬 조건을 적용할 수 있습니다.
+`reorder` 메서드 호출 시 컬럼명과 정렬 방향을 전달하면 기존의 모든 "order by" 를 제거하고 새로운 기준으로 정렬할 수 있습니다.
 
 ```
 $query = DB::table('users')->orderBy('name');
@@ -986,7 +986,7 @@ $usersOrderedByEmail = $query->reorder('email', 'desc')->get();
 #### The `groupBy` & `having` Methods
 
 <!-- As you might expect, the `groupBy` and `having` methods may be used to group the query results. The `having` method's signature is similar to that of the `where` method: -->
-기대할 수 있듯, `groupBy`와 `having` 메서드를 이용해 쿼리 결과를 그룹핑할 수 있습니다. `having` 메서드는 `where`와 유사한 시그니처를 가집니다.
+예상하셨겠지만, `groupBy`와 `having` 메서드를 이용하여 쿼리 결과를 그룹화할 수 있습니다. `having` 메서드의 시그니처는 `where`와 유사합니다.
 
 ```
 $users = DB::table('users')
@@ -996,7 +996,7 @@ $users = DB::table('users')
 ```
 
 <!-- You can use the `havingBetween` method to filter the results within a given range: -->
-`havingBetween` 메서드를 사용해 지정한 범위 내의 결과만 필터링할 수도 있습니다.
+결과를 특정 범위로 필터링하고 싶을 때에는 `havingBetween` 메서드를 사용할 수 있습니다.
 
 ```
 $report = DB::table('orders')
@@ -1007,7 +1007,7 @@ $report = DB::table('orders')
 ```
 
 <!-- You may pass multiple arguments to the `groupBy` method to group by multiple columns: -->
-여러 인자를 `groupBy`에 전달해 여러 컬럼으로 그룹핑할 수도 있습니다.
+`groupBy` 메서드에 여러 인수를 전달하여 여러 컬럼 기준으로 그룹화할 수도 있습니다.
 
 ```
 $users = DB::table('users')
@@ -1017,7 +1017,7 @@ $users = DB::table('users')
 ```
 
 <!-- To build more advanced `having` statements, see the [`havingRaw`](#raw-methods) method. -->
-더 복잡한 `having` 쿼리를 작성하려면 [`havingRaw`](#raw-methods) 문서를 참고하세요.
+보다 고급의 `having` 구문을 작성하려면 [`havingRaw`](#raw-methods) 메서드를 참고하세요.
 
 <a name="limit-and-offset"></a>
 <!-- ### Limit & Offset -->
@@ -1035,7 +1035,7 @@ $users = DB::table('users')->skip(10)->take(5)->get();
 ```
 
 <!-- Alternatively, you may use the `limit` and `offset` methods. These methods are functionally equivalent to the `take` and `skip` methods, respectively: -->
-대신 `limit`과 `offset` 메서드를 사용할 수도 있습니다. 이 두 메서드는 각각 `take`와 `skip`과 동일한 기능을 합니다.
+다른 방법으로, `limit`과 `offset` 메서드도 사용할 수 있습니다. 이 두 메서드는 각각 `take` 및 `skip`과 동일한 기능을 합니다.
 
 ```
 $users = DB::table('users')
@@ -1049,7 +1049,7 @@ $users = DB::table('users')
 ## Conditional Clauses
 
 <!-- Sometimes you may want certain query clauses to apply to a query based on another condition. For instance, you may only want to apply a `where` statement if a given input value is present on the incoming HTTP request. You may accomplish this using the `when` method: -->
-특정 조건에 따라 쿼리 절을 동적으로 추가해야 할 때가 있습니다. 예를 들어, 입력값이 요청에 있다면 `where` 절을 적용하고 없으면 무시하고 싶을 때, `when` 메서드를 사용할 수 있습니다.
+때로는 특정 쿼리 절을 다른 조건에 따라 쿼리에 적용하기를 원할 수도 있습니다. 예를 들어, 들어오는 HTTP 요청에 지정된 입력 값이 있는 경우에만 `where` 문을 적용할 수 있습니다. `when` 메서드를 사용하여 이 작업을 수행할 수 있습니다.
 
 ```
 $role = $request->input('role');
@@ -1094,7 +1094,7 @@ DB::table('users')->insert([
 ```
 
 <!-- You may insert several records at once by passing an array of arrays. Each array represents a record that should be inserted into the table: -->
-배열의 배열을 전달하여 여러 레코드를 한 번에 삽입할 수도 있습니다. 각 배열이 하나의 레코드를 의미합니다.
+배열의 배열을 전달하여 여러 레코드를 한 번에 삽입할 수 있습니다. 각 배열은 테이블에 삽입되어야 하는 레코드를 나타냅니다.
 
 ```
 DB::table('users')->insert([
@@ -1173,7 +1173,7 @@ $affected = DB::table('users')
 DB에서 기존 레코드를 업데이트하거나, 일치하는 레코드가 없으면 새로 생성하고 싶을 때는 `updateOrInsert` 메서드를 사용할 수 있습니다. `updateOrInsert` 메서드는 첫 번째 인자로 조건이 담긴 배열, 두 번째 인자로 수정할 컬럼과 값의 배열을 받습니다.
 
 <!-- The `updateOrInsert` method will attempt to locate a matching database record using the first argument's column and value pairs. If the record exists, it will be updated with the values in the second argument. If the record can not be found, a new record will be inserted with the merged attributes of both arguments: -->
-`updateOrInsert`는 첫 번째 인자로 전달한 컬럼-값 쌍을 이용해 레코드를 찾습니다. 만약 레코드가 존재하면 두 번째 인자의 값을 이용해 업데이트되고, 찾을 수 없다면 두 인자를 합쳐서 새 레코드를 삽입합니다.
+`updateOrInsert`는 첫 번째 인수의 컬럼과 값 쌍에 맞는 레코드를 찾으려고 시도합니다. 있으면 두 번째 인수의 값으로 업데이트하고, 없으면 두 인수를 합친 속성으로 새 레코드를 추가합니다.
 
 ```
 DB::table('users')
@@ -1188,7 +1188,7 @@ DB::table('users')
 ### Updating JSON Columns
 
 <!-- When updating a JSON column, you should use `->` syntax to update the appropriate key in the JSON object. This operation is supported on MySQL 5.7+ and PostgreSQL 9.5+: -->
-JSON 컬럼을 업데이트할 때에는, JSON 객체 내부의 특정 키를 수정하기 위해 `->` 문법을 사용할 수 있습니다. 이 기능은 MySQL 5.7+ 및 PostgreSQL 9.5+에서 지원합니다.
+JSON 컬럼을 업데이트할 때는 `->` 문법을 사용하여 JSON 객체 내의 키를 업데이트할 수 있습니다. 이 기능은 MySQL 5.7+와 PostgreSQL 9.5+에서 지원됩니다.
 
 ```
 $affected = DB::table('users')
@@ -1234,7 +1234,7 @@ $deleted = DB::table('users')->where('votes', '>', 100)->delete();
 ```
 
 <!-- If you wish to truncate an entire table, which will remove all records from the table and reset the auto-incrementing ID to zero, you may use the `truncate` method: -->
-테이블의 모든 레코드를 삭제하고 자동 증가 ID도 0으로 초기화하려면 `truncate` 메서드를 사용할 수 있습니다.
+테이블의 모든 레코드를 삭제하고, 자동 증가 ID도 0으로 초기화하려면 `truncate` 메서드를 사용할 수 있습니다.
 
 ```
 DB::table('users')->truncate();
@@ -1245,7 +1245,7 @@ DB::table('users')->truncate();
 #### Table Truncation & PostgreSQL
 
 <!-- When truncating a PostgreSQL database, the `CASCADE` behavior will be applied. This means that all foreign key related records in other tables will be deleted as well. -->
-PostgreSQL 데이터베이스를 트렁케이트할 때는 `CASCADE` 동작이 자동으로 적용됩니다. 즉, 외래 키가 연결된 하위 테이블의 레코드도 함께 삭제됩니다.
+PostgreSQL 데이터베이스에서 트렁케이트(truncate) 작업을 수행하면, `CASCADE` 동작이 적용됩니다. 즉, 다른 테이블과 외래 키로 연관된 모든 레코드도 함께 삭제됩니다.
 
 <a name="pessimistic-locking"></a>
 <!-- ## Pessimistic Locking -->

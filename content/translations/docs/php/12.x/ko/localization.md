@@ -65,7 +65,7 @@ php artisan lang:publish
 애플리케이션의 기본 언어는 보통 `config/app.php` 설정 파일 내 `locale` 옵션에 저장되며, 이는 일반적으로 `APP_LOCALE` 환경 변수를 통해 설정됩니다. 필요에 따라 이 값을 자유롭게 변경할 수 있습니다.
 
 <!-- You may also configure a "fallback language", which will be used when the default language does not contain a given translation string. Like the default language, the fallback language is also configured in the `config/app.php` configuration file, and its value is typically set using the `APP_FALLBACK_LOCALE` environment variable. -->
-또한, 기본 언어에 해당 번역이 없을 때 사용할 "대체 언어"도 설정할 수 있습니다. 대체 언어 역시 `config/app.php` 파일에서 설정되고, 보통 `APP_FALLBACK_LOCALE` 환경 변수로 값이 지정됩니다.
+또한, 기본 언어에 해당하는 번역 문자열이 없는 경우 사용될 "폴백(fallback) 언어"도 설정할 수 있습니다. 폴백 언어도 마찬가지로 `config/app.php` 설정 파일에서 `APP_FALLBACK_LOCALE` 환경 변수로 지정합니다.
 
 <!-- You may modify the default language for a single HTTP request at runtime using the `setLocale` method provided by the `App` facade: -->
 실행 중 단일 HTTP 요청에 대해 기본 언어를 변경하려면 `App` 파사드에서 제공하는 `setLocale` 메서드를 사용할 수 있습니다:
@@ -186,7 +186,7 @@ return [
 #### Key / File Conflicts
 
 <!-- You should not define translation string keys that conflict with other translation filenames. For example, translating `__('Action')` for the "NL" locale while a `nl/action.php` file exists but a `nl.json` file does not exist will result in the translator returning the entire contents of `nl/action.php`. -->
-다른 번역 파일명과 충돌하는 키를 정의해서는 안 됩니다. 예를 들어 `__('Action')`을 "NL" 로케일에서 번역하려 할 때 `nl/action.php` 파일이 존재하고 `nl.json` 파일은 없으면, 해당 번역자는 `nl/action.php` 파일 전체를 반환하게 됩니다.
+다른 번역 파일명과 충돌하는 키를 정의해서는 안 됩니다. 예를 들어 `__('Action')`을 "NL" 로케일에서 번역하려 할 때 `nl/action.php` 파일이 존재하고 `nl.json` 파일은 없으면, 번역기는 `nl/action.php` 파일 전체를 반환하게 됩니다.
 
 <a name="retrieving-translation-strings"></a>
 <!-- ## Retrieving Translation Strings -->
@@ -305,7 +305,7 @@ echo trans_choice('messages.apples', 10);
 ```
 
 <!-- You may also define placeholder attributes in pluralization strings. These placeholders may be replaced by passing an array as the third argument to the `trans_choice` function: -->
-복수형 문자열 안에 플레이스홀더도 정의할 수 있으며, 이는 `trans_choice` 함수의 세 번째 인자로 배열로 전달해 치환할 수 있습니다:
+복수화 문자열에서도 치환 변수를 사용할 수 있습니다. 이 경우, `trans_choice` 함수의 세 번째 인수로 치환할 데이터를 배열로 전달합니다.
 
 ```php
 'minutes_ago' => '{1} :value minute ago|[2,*] :value minutes ago',
@@ -328,4 +328,4 @@ echo trans_choice('time.minutes_ago', 5, ['value' => 5]);
 일부 패키지는 자체 언어 파일을 포함하여 배포합니다. 패키지 코어 파일을 직접 수정하는 대신, `lang/vendor/{package}/{locale}` 디렉터리에 파일을 두어 번역 문자열을 덮어쓸 수 있습니다.
 
 <!-- So, for example, if you need to override the English translation strings in `messages.php` for a package named `skyrim/hearthfire`, you should place a language file at: `lang/vendor/hearthfire/en/messages.php`. Within this file, you should only define the translation strings you wish to override. Any translation strings you don't override will still be loaded from the package's original language files. -->
-예를 들어 `skyrim/hearthfire`라는 패키지의 영어 `messages.php` 번역 문자열을 덮어쓰려면, `lang/vendor/hearthfire/en/messages.php` 경로에 파일을 두면 됩니다. 이 파일에는 덮어쓸 번역 문자열만 정의하면 되며, 수정하지 않은 문자열은 원래 패키지 언어 파일에서 계속 로드됩니다.
+예를 들어, `skyrim/hearthfire`라는 패키지에서 `messages.php`의 영문 번역 문자열만 오버라이딩하고 싶다면, `lang/vendor/hearthfire/en/messages.php`에 해당 언어 파일을 두면 됩니다. 이 파일에는 오버라이딩할 번역 문자열만 정의하면 됩니다. 오버라이딩하지 않은 번역 항목은 여전히 패키지의 원래 언어 파일에서 불러옵니다.

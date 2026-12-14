@@ -17,7 +17,7 @@ Laravel의 암호화 서비스는 OpenSSL을 기반으로 AES-256과 AES-128 암
 ## Configuration
 
 <!-- Before using Laravel's encrypter, you must set the `key` configuration option in your `config/app.php` configuration file. This configuration value is driven by the `APP_KEY` environment variable. You should use the `php artisan key:generate` command to generate this variable's value since the `key:generate` command will use PHP's secure random bytes generator to build a cryptographically secure key for your application. Typically, the value of the `APP_KEY` environment variable will be generated for you during [Laravel's installation](/docs/10.x/installation). -->
-Laravel의 Encrypter를 사용하기 전에, `config/app.php` 설정 파일에서 `key` 설정 옵션을 반드시 지정해야 합니다. 이 설정 값은 `APP_KEY` 환경 변수에 의해 결정됩니다. 이 변수의 값을 생성할 때는 `php artisan key:generate` 명령어를 사용하는 것이 좋습니다. `key:generate` 명령어는 PHP의 보안 랜덤 바이트 생성기를 활용하여, 애플리케이션에 적합한 암호화 키를 안전하게 생성해줍니다. 일반적으로, `APP_KEY` 환경 변수의 값은 [Laravel's installation](/docs/10.x/installation)에서 자동으로 생성됩니다.
+Laravel의 encrypter를 사용하기 전에 `config/app.php` 설정 파일에서 `key` 설정 옵션을 반드시 지정해야 합니다. 이 설정 값은 `APP_KEY` 환경 변수를 통해 관리됩니다. `php artisan key:generate` 명령어로 이 값을 생성하는 것이 좋습니다. `key:generate` 명령어는 PHP의 보안 난수 바이트 생성기를 사용해 애플리케이션에 안전한 암호화 키를 생성하기 때문입니다. 보통 `APP_KEY` 환경 변수는 [Laravel's installation](/docs/10.x/installation)에서 자동으로 생성됩니다.
 
 <a name="using-the-encrypter"></a>
 <!-- ## Using the Encrypter -->

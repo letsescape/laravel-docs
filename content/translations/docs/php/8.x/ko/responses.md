@@ -35,7 +35,7 @@ Route::get('/', function () {
 ```
 
 <!-- In addition to returning strings from your routes and controllers, you may also return arrays. The framework will automatically convert the array into a JSON response: -->
-라우트나 컨트롤러에서 문자열뿐 아니라 배열도 반환할 수 있습니다. 배열을 반환하면 Laravel이 해당 배열을 자동으로 JSON 응답으로 변환합니다.
+라우트나 컨트롤러에서 문자열뿐만 아니라 배열도 반환할 수 있습니다. 배열을 반환하면 프레임워크가 이를 자동으로 JSON 응답으로 변환합니다.
 
 ```
 Route::get('/', function () {
@@ -51,10 +51,10 @@ Route::get('/', function () {
 #### Response Objects
 
 <!-- Typically, you won't just be returning simple strings or arrays from your route actions. Instead, you will be returning full `Illuminate\Http\Response` instances or [views](/docs/8.x/views). -->
-실제 개발에서는 단순히 문자열이나 배열만 반환하는 경우는 드물며, 주로 `Illuminate\Http\Response` 인스턴스나 [views](/docs/8.x/views)를 반환하게 됩니다.
+일반적으로 라우트 액션에서 단순한 문자열이나 배열만 반환하지는 않습니다. 대신 전체 `Illuminate\Http\Response` 인스턴스나 [views](/docs/8.x/views)를 반환하게 됩니다.
 
 <!-- Returning a full `Response` instance allows you to customize the response's HTTP status code and headers. A `Response` instance inherits from the `Symfony\Component\HttpFoundation\Response` class, which provides a variety of methods for building HTTP responses: -->
-`Response` 인스턴스를 반환하면, HTTP 상태 코드와 헤더를 자유롭게 지정할 수 있습니다. `Response` 클래스는 `Symfony\Component\HttpFoundation\Response` 클래스를 상속하고 있기 때문에, HTTP 응답을 구성하기 위한 다양한 메서드를 사용할 수 있습니다.
+전체 `Response` 인스턴스를 반환하면 응답의 HTTP 상태 코드와 헤더를 사용자 지정할 수 있습니다. `Response` 인스턴스는 `Symfony\Component\HttpFoundation\Response` 클래스를 상속하며, 이 클래스는 HTTP 응답을 만드는 다양한 메서드를 제공합니다.
 
 ```
 Route::get('/home', function () {
@@ -68,7 +68,7 @@ Route::get('/home', function () {
 #### Eloquent Models & Collections
 
 <!-- You may also return [Eloquent ORM](/docs/8.x/eloquent) models and collections directly from your routes and controllers. When you do, Laravel will automatically convert the models and collections to JSON responses while respecting the model's [hidden attributes](/docs/8.x/eloquent-serialization#hiding-attributes-from-json): -->
-[Eloquent ORM](/docs/8.x/eloquent) 모델이나 컬렉션을 라우트 또는 컨트롤러에서 바로 반환하는 것도 가능합니다. 이렇게 반환하면, Laravel이 모델과 컬렉션을 자동으로 JSON 응답으로 변환해줍니다. 이때 모델의 [hidden attributes](/docs/8.x/eloquent-serialization#hiding-attributes-from-json)도 자동으로 반영됩니다.
+[Eloquent ORM](/docs/8.x/eloquent)의 모델이나 컬렉션도 라우트나 컨트롤러에서 직접 반환할 수 있습니다. 이 경우 Laravel이 해당 모델이나 컬렉션을 자동으로 JSON 응답으로 변환하며, 모델의 [hidden attributes](/docs/8.x/eloquent-serialization#hiding-attributes-from-json) 역시 존중하여 처리합니다.
 
 ```
 use App\Models\User;
@@ -83,7 +83,7 @@ Route::get('/user/{user}', function (User $user) {
 ### Attaching Headers To Responses
 
 <!-- Keep in mind that most response methods are chainable, allowing for the fluent construction of response instances. For example, you may use the `header` method to add a series of headers to the response before sending it back to the user: -->
-대부분의 응답 관련 메서드는 체이닝이 가능하므로, 다양한 헤더를 메서드 체이닝 방식으로 손쉽게 추가할 수 있습니다. 예를 들어, `header` 메서드를 사용해서 응답에 여러 헤더를 추가할 수 있습니다.
+대부분의 응답 메서드는 체이닝할 수 있으므로, 응답 인스턴스를 유연하게 구성할 수 있다는 점을 기억하세요. 예를 들어 `header` 메서드를 사용하여 응답을 사용자에게 다시 보내기 전에 여러 헤더를 추가할 수 있습니다.
 
 ```
 return response($content)
@@ -93,7 +93,7 @@ return response($content)
 ```
 
 <!-- Or, you may use the `withHeaders` method to specify an array of headers to be added to the response: -->
-또는 `withHeaders` 메서드를 사용해 한 번에 여러 헤더를 배열 형태로 지정할 수도 있습니다.
+또는 `withHeaders` 메서드를 사용하여 응답에 추가할 헤더 배열을 지정할 수 있습니다.
 
 ```
 return response($content)
@@ -109,7 +109,7 @@ return response($content)
 #### Cache Control Middleware
 
 <!-- Laravel includes a `cache.headers` middleware, which may be used to quickly set the `Cache-Control` header for a group of routes. Directives should be provided using the "snake case" equivalent of the corresponding cache-control directive and should be separated by a semicolon. If `etag` is specified in the list of directives, an MD5 hash of the response content will automatically be set as the ETag identifier: -->
-Laravel에는 `cache.headers` 미들웨어가 내장되어 있어, 여러 라우트에서 `Cache-Control` 헤더를 간편하게 지정할 수 있습니다. 각 디렉티브는 해당 캐시 컨트롤 디렉티브의 스네이크 케이스 형식으로 작성하며, 세미콜론으로 구분합니다. 만약 `etag` 디렉티브를 명시하면, 응답 내용의 MD5 해시값이 ETag 식별자로 자동 설정됩니다.
+Laravel에는 라우트 그룹에 대해 `Cache-Control` 헤더를 빠르게 설정하는 데 사용할 수 있는 `cache.headers` Middleware가 포함되어 있습니다. 디렉티브는 해당 cache-control 디렉티브에 대응하는 "snake case" 형식으로 제공해야 하며, 세미콜론으로 구분해야 합니다. 디렉티브 목록에 `etag`가 지정되어 있으면 응답 콘텐츠의 MD5 해시가 자동으로 ETag 식별자로 설정됩니다.
 
 ```
 Route::middleware('cache.headers:public;max_age=2628000;etag')->group(function () {
@@ -128,7 +128,7 @@ Route::middleware('cache.headers:public;max_age=2628000;etag')->group(function (
 ### Attaching Cookies To Responses
 
 <!-- You may attach a cookie to an outgoing `Illuminate\Http\Response` instance using the `cookie` method. You should pass the name, value, and the number of minutes the cookie should be considered valid to this method: -->
-`Illuminate\Http\Response` 인스턴스의 `cookie` 메서드를 사용해서, 응답에 쿠키를 붙일 수 있습니다. 쿠키명, 값, 그리고 쿠키가 유효한 시간(분)을 인수로 전달합니다.
+`cookie` 메서드를 사용하여 나가는 `Illuminate\Http\Response` 인스턴스에 쿠키를 첨부할 수 있습니다. 이 메서드에는 쿠키의 이름, 값, 그리고 쿠키가 유효하다고 간주될 분 단위 시간을 전달해야 합니다.
 
 ```
 return response('Hello World')->cookie(
@@ -137,7 +137,7 @@ return response('Hello World')->cookie(
 ```
 
 <!-- The `cookie` method also accepts a few more arguments which are used less frequently. Generally, these arguments have the same purpose and meaning as the arguments that would be given to PHP's native [setcookie](https://secure.php.net/manual/en/function.setcookie.php) method: -->
-`cookie` 메서드는 추가로 몇 가지 인수를 더 받을 수 있습니다. 이 인수들은 PHP의 [setcookie](https://secure.php.net/manual/en/function.setcookie.php) 함수와 거의 동일한 역할을 합니다.
+`cookie` 메서드는 덜 자주 사용되는 몇 가지 추가 인수도 받습니다. 일반적으로 이러한 인수는 PHP의 기본 [setcookie](https://secure.php.net/manual/en/function.setcookie.php) 메서드에 전달되는 인수와 같은 목적과 의미를 가집니다.
 
 ```
 return response('Hello World')->cookie(
@@ -146,7 +146,7 @@ return response('Hello World')->cookie(
 ```
 
 <!-- If you would like to ensure that a cookie is sent with the outgoing response but you do not yet have an instance of that response, you can use the `Cookie` facade to "queue" cookies for attachment to the response when it is sent. The `queue` method accepts the arguments needed to create a cookie instance. These cookies will be attached to the outgoing response before it is sent to the browser: -->
-아직 응답 인스턴스가 없는 상황에서, 특정 쿠키가 응답에 꼭 포함되길 원한다면 `Cookie` 파사드를 이용해서 쿠키를 "큐"에 등록할 수 있습니다. `queue` 메서드는 쿠키를 생성하는 데 필요한 인수들을 받아, 응답이 전송되기 전에 쿠키를 자동으로 붙여줍니다.
+나가는 응답과 함께 쿠키가 전송되도록 보장하고 싶지만 아직 해당 응답 인스턴스를 가지고 있지 않다면, `Cookie` facade를 사용하여 응답이 전송될 때 쿠키가 첨부되도록 "대기열에 추가"할 수 있습니다. `queue` 메서드는 쿠키 인스턴스를 만드는 데 필요한 인수를 받습니다. 이러한 쿠키는 브라우저로 전송되기 전에 나가는 응답에 첨부됩니다.
 
 ```
 use Illuminate\Support\Facades\Cookie;
@@ -159,7 +159,7 @@ Cookie::queue('name', 'value', $minutes);
 #### Generating Cookie Instances
 
 <!-- If you would like to generate a `Symfony\Component\HttpFoundation\Cookie` instance that can be attached to a response instance at a later time, you may use the global `cookie` helper. This cookie will not be sent back to the client unless it is attached to a response instance: -->
-나중에 응답 인스턴스에 붙이기 위해 `Symfony\Component\HttpFoundation\Cookie` 인스턴스를 생성하고 싶다면, 전역 `cookie` 헬퍼를 사용하면 됩니다. 이렇게 생성한 쿠키는 반드시 응답에 추가해야만 실제로 클라이언트에 전달됩니다.
+나중에 응답 인스턴스에 첨부할 수 있는 `Symfony\Component\HttpFoundation\Cookie` 인스턴스를 생성하고 싶다면 전역 `cookie` 헬퍼를 사용할 수 있습니다. 이 쿠키는 응답 인스턴스에 첨부되지 않는 한 클라이언트로 다시 전송되지 않습니다.
 
 ```
 $cookie = cookie('name', 'value', $minutes);
@@ -172,14 +172,14 @@ return response('Hello World')->cookie($cookie);
 #### Expiring Cookies Early
 
 <!-- You may remove a cookie by expiring it via the `withoutCookie` method of an outgoing response: -->
-응답의 `withoutCookie` 메서드를 이용해, 특정 쿠키를 만료시켜 삭제할 수 있습니다.
+나가는 응답의 `withoutCookie` 메서드를 통해 쿠키를 만료시켜 제거할 수 있습니다.
 
 ```
 return response('Hello World')->withoutCookie('name');
 ```
 
 <!-- If you do not yet have an instance of the outgoing response, you may use the `Cookie` facade's `expire` method to expire a cookie: -->
-아직 응답 인스턴스가 없다면, `Cookie` 파사드의 `expire` 메서드를 사용해 쿠키를 만료시킬 수 있습니다.
+아직 나가는 응답 인스턴스를 가지고 있지 않다면 `Cookie` facade의 `expire` 메서드를 사용하여 쿠키를 만료시킬 수 있습니다.
 
 ```
 Cookie::expire('name');
@@ -190,7 +190,7 @@ Cookie::expire('name');
 ### Cookies & Encryption
 
 <!-- By default, all cookies generated by Laravel are encrypted and signed so that they can't be modified or read by the client. If you would like to disable encryption for a subset of cookies generated by your application, you may use the `$except` property of the `App\Http\Middleware\EncryptCookies` middleware, which is located in the `app/Http/Middleware` directory: -->
-Laravel이 기본적으로 만들어내는 모든 쿠키는 클라이언트에서 수정하거나 읽을 수 없도록 암호화 및 서명 처리가 되어 있습니다. 만약 애플리케이션에서 생성되는 일부 쿠키만 암호화를 비활성화하고 싶다면, `app/Http/Middleware` 디렉터리의 `App\Http\Middleware\EncryptCookies` 미들웨어 클래스 내 `$except` 속성에 쿠키명을 지정하면 됩니다.
+기본적으로 Laravel에서 발급되는 모든 쿠키는 암호화되고 서명되어, 클라이언트가 내용을 읽거나 변조할 수 없습니다. 만약 특정 쿠키에 한해 암호화를 사용하지 않으려면, `app/Http/Middleware` 디렉터리에 있는 `App\Http\Middleware\EncryptCookies` 미들웨어의 `$except` 속성에 해당 쿠키의 이름을 추가하면 됩니다.
 
 ```
 /**
@@ -208,7 +208,7 @@ protected $except = [
 ## Redirects
 
 <!-- Redirect responses are instances of the `Illuminate\Http\RedirectResponse` class, and contain the proper headers needed to redirect the user to another URL. There are several ways to generate a `RedirectResponse` instance. The simplest method is to use the global `redirect` helper: -->
-리다이렉트 응답은 `Illuminate\Http\RedirectResponse` 클래스의 인스턴스이며, 사용자를 다른 URL로 안내하기 위한 적절한 헤더를 포함합니다. 여러 가지 방식으로 `RedirectResponse` 인스턴스를 만들 수 있는데, 가장 단순한 방법은 전역 `redirect` 헬퍼를 이용하는 것입니다.
+리다이렉트 응답은 `Illuminate\Http\RedirectResponse` 클래스의 인스턴스이며, 사용자를 다른 URL로 리다이렉트하는 데 필요한 적절한 헤더를 포함합니다. `RedirectResponse` 인스턴스를 생성하는 방법은 여러 가지입니다. 가장 간단한 방법은 전역 `redirect` 헬퍼를 사용하는 것입니다.
 
 ```
 Route::get('/dashboard', function () {
@@ -217,7 +217,7 @@ Route::get('/dashboard', function () {
 ```
 
 <!-- Sometimes you may wish to redirect the user to their previous location, such as when a submitted form is invalid. You may do so by using the global `back` helper function. Since this feature utilizes the [session](/docs/8.x/session), make sure the route calling the `back` function is using the `web` middleware group: -->
-때로는 사용자를 이전 위치로 리다이렉트해야 할 때가 있습니다. 예를 들어, 폼 제출이 유효하지 않은 경우, `back` 헬퍼 함수를 사용하면 이전 위치로 쉽게 리다이렉트할 수 있습니다. 이 기능은 [session](/docs/8.x/session)을 이용하므로, `back` 함수를 호출하는 라우트가 반드시 `web` 미들웨어 그룹에 속해야 합니다.
+제출된 폼이 유효하지 않은 경우처럼, 사용자를 이전 위치로 리다이렉트하고 싶을 때가 있습니다. 이 경우 전역 `back` 헬퍼 함수를 사용하면 됩니다. 이 기능은 [session](/docs/8.x/session)을 사용하므로, `back` 함수를 호출하는 라우트가 `web` Middleware 그룹을 사용하고 있는지 확인하세요.
 
 ```
 Route::post('/user/profile', function () {
@@ -232,7 +232,7 @@ Route::post('/user/profile', function () {
 ### Redirecting To Named Routes
 
 <!-- When you call the `redirect` helper with no parameters, an instance of `Illuminate\Routing\Redirector` is returned, allowing you to call any method on the `Redirector` instance. For example, to generate a `RedirectResponse` to a named route, you may use the `route` method: -->
-`redirect` 헬퍼를 인수 없이 호출하면, `Illuminate\Routing\Redirector` 인스턴스가 반환되어 `Redirector` 인스턴스의 다양한 메서드를 호출할 수 있습니다. 예를 들어, 네임드 라우트로 `RedirectResponse`를 생성하려면 `route` 메서드를 사용합니다.
+인수 없이 `redirect` 헬퍼를 호출하면 `Illuminate\Routing\Redirector` 인스턴스가 반환되며, 이를 통해 `Redirector` 인스턴스의 모든 메서드를 호출할 수 있습니다. 예를 들어 이름이 지정된 라우트로 `RedirectResponse`를 생성하려면 `route` 메서드를 사용할 수 있습니다.
 
 ```
 return redirect()->route('login');
@@ -280,7 +280,7 @@ public function getRouteKey()
 ### Redirecting To Controller Actions
 
 <!-- You may also generate redirects to [controller actions](/docs/8.x/controllers). To do so, pass the controller and action name to the `action` method: -->
-[controller actions](/docs/8.x/controllers)으로 리다이렉트해야 할 때는, `action` 메서드에 컨트롤러와 액션명을 지정해주면 됩니다.
+[controller actions](/docs/8.x/controllers)으로 리다이렉트를 생성할 수도 있습니다. 이를 위해 컨트롤러와 액션 이름을 `action` 메서드에 전달하세요.
 
 ```
 use App\Http\Controllers\UserController;
@@ -302,7 +302,7 @@ return redirect()->action(
 ### Redirecting To External Domains
 
 <!-- Sometimes you may need to redirect to a domain outside of your application. You may do so by calling the `away` method, which creates a `RedirectResponse` without any additional URL encoding, validation, or verification: -->
-가끔 애플리케이션 외부의 도메인으로 리다이렉트해야 할 때가 있습니다. 이럴 때는 `away` 메서드를 사용하면 URL 추가 인코딩, 검증, 확인 없이 바로 `RedirectResponse`를 생성할 수 있습니다.
+때로는 애플리케이션 외부의 도메인으로 리다이렉트해야 할 수 있습니다. 이 경우 `away` 메서드를 호출하면 됩니다. 이 메서드는 추가 URL 인코딩, 유효성 검증, 검증 절차 없이 `RedirectResponse`를 생성합니다.
 
 ```
 return redirect()->away('https://www.google.com');
@@ -313,7 +313,7 @@ return redirect()->away('https://www.google.com');
 ### Redirecting With Flashed Session Data
 
 <!-- Redirecting to a new URL and [flashing data to the session](/docs/8.x/session#flash-data) are usually done at the same time. Typically, this is done after successfully performing an action when you flash a success message to the session. For convenience, you may create a `RedirectResponse` instance and flash data to the session in a single, fluent method chain: -->
-새로운 URL로 리다이렉트하면서, 동시에 [flashing data to the session](/docs/8.x/session#flash-data)하는 경우가 많습니다. 보통 어떤 작업이 성공했을 때, 성공 메시지를 세션에 저장하고 리다이렉트하는 식입니다. 편의를 위해, `RedirectResponse` 인스턴스를 생성한 뒤 메서드 체이닝으로 한 번에 세션에 데이터를 플래시할 수 있습니다.
+새 URL로 리다이렉트하면서 [flashing data to the session](/docs/8.x/session#flash-data)하는 작업은 보통 동시에 이루어집니다. 일반적으로 액션을 성공적으로 수행한 뒤 성공 메시지를 세션에 플래시할 때 사용합니다. 편의를 위해 하나의 유연한 메서드 체인에서 `RedirectResponse` 인스턴스를 만들고 데이터를 세션에 플래시할 수 있습니다.
 
 ```
 Route::post('/user/profile', function () {
@@ -324,7 +324,7 @@ Route::post('/user/profile', function () {
 ```
 
 <!-- After the user is redirected, you may display the flashed message from the [session](/docs/8.x/session). For example, using [Blade syntax](/docs/8.x/blade): -->
-사용자가 리다이렉트된 후에는, [session](/docs/8.x/session)에서 플래시된 메시지를 꺼내서 표시할 수 있습니다. 예를 들어, [Blade syntax](/docs/8.x/blade)을 사용할 수 있습니다.
+사용자가 리다이렉트된 뒤에는 [session](/docs/8.x/session)에서 플래시된 메시지를 표시할 수 있습니다. 예를 들어 [Blade syntax](/docs/8.x/blade)을 사용하면 다음과 같습니다.
 
 ```
 @if (session('status'))
@@ -339,7 +339,7 @@ Route::post('/user/profile', function () {
 #### Redirecting With Input
 
 <!-- You may use the `withInput` method provided by the `RedirectResponse` instance to flash the current request's input data to the session before redirecting the user to a new location. This is typically done if the user has encountered a validation error. Once the input has been flashed to the session, you may easily [retrieve it](/docs/8.x/requests#retrieving-old-input) during the next request to repopulate the form: -->
-`RedirectResponse` 인스턴스의 `withInput` 메서드를 사용하면, 현재 요청의 입력 데이터를 세션에 저장하여, 사용자가 새로운 위치로 리다이렉트된 후에도 해당 입력 데이터를 쉽게 불러올 수 있습니다. 주로 유효성 검사에 실패했을 때 많이 활용합니다. 입력값이 세션에 플래시된 후에는, 다음 요청에서 이를 쉽게 가져와([retrieve it](/docs/8.x/requests#retrieving-old-input)) 폼을 다시 채워 넣을 수 있습니다.
+`RedirectResponse` 인스턴스가 제공하는 `withInput` 메서드를 사용하면 사용자를 새 위치로 리다이렉트하기 전에 현재 요청의 입력 데이터를 세션에 플래시할 수 있습니다. 이는 일반적으로 사용자가 유효성 검증 오류를 만났을 때 수행됩니다. 입력값이 세션에 플래시되면 다음 요청에서 이 입력값을 쉽게 조회하여([retrieve it](/docs/8.x/requests#retrieving-old-input)) 폼을 다시 채울 수 있습니다.
 
 ```
 return back()->withInput();
@@ -350,14 +350,14 @@ return back()->withInput();
 ## Other Response Types
 
 <!-- The `response` helper may be used to generate other types of response instances. When the `response` helper is called without arguments, an implementation of the `Illuminate\Contracts\Routing\ResponseFactory` [contract](/docs/8.x/contracts) is returned. This contract provides several helpful methods for generating responses. -->
-`response` 헬퍼는 다른 타입의 응답 인스턴스를 생성하는 데에도 사용할 수 있습니다. `response` 헬퍼를 인수 없이 호출하면, `Illuminate\Contracts\Routing\ResponseFactory` [contract](/docs/8.x/contracts)을 구현한 인스턴스가 반환됩니다. 이 계약에서는 여러 가지 유용한 응답 생성 메서드를 제공합니다.
+`response` 헬퍼는 다른 종류의 응답 인스턴스를 생성하는 데 사용할 수 있습니다. `response` 헬퍼를 인수 없이 호출하면 `Illuminate\Contracts\Routing\ResponseFactory` [contract](/docs/8.x/contracts)의 구현체가 반환됩니다. 이 계약은 응답을 생성하는 데 유용한 여러 메서드를 제공합니다.
 
 <a name="view-responses"></a>
 <!-- ### View Responses -->
 ### View Responses
 
 <!-- If you need control over the response's status and headers but also need to return a [view](/docs/8.x/views) as the response's content, you should use the `view` method: -->
-응답의 상태 코드와 헤더를 직접 지정하면서도, [view](/docs/8.x/views)를 응답 본문으로 사용해야 한다면 `view` 메서드를 사용하면 됩니다.
+응답의 상태 코드와 헤더를 제어해야 하면서도 응답의 콘텐츠로 [view](/docs/8.x/views)를 반환해야 한다면 `view` 메서드를 사용해야 합니다.
 
 ```
 return response()
@@ -366,14 +366,14 @@ return response()
 ```
 
 <!-- Of course, if you do not need to pass a custom HTTP status code or custom headers, you may use the global `view` helper function. -->
-단, HTTP 상태 코드나 헤더 값을 지정할 필요가 없다면, 전역 `view` 헬퍼 함수를 그대로 사용해도 됩니다.
+물론 사용자 지정 HTTP 상태 코드나 사용자 지정 헤더를 전달할 필요가 없다면 전역 `view` 헬퍼 함수를 사용할 수 있습니다.
 
 <a name="json-responses"></a>
 <!-- ### JSON Responses -->
 ### JSON Responses
 
 <!-- The `json` method will automatically set the `Content-Type` header to `application/json`, as well as convert the given array to JSON using the `json_encode` PHP function: -->
-`json` 메서드는 `Content-Type` 헤더를 자동으로 `application/json`으로 지정하고, 전달받은 배열을 PHP의 `json_encode` 함수를 사용해 JSON으로 변환해줍니다.
+`json` 메서드는 `Content-Type` 헤더를 자동으로 `application/json`으로 설정하고, 주어진 배열을 PHP의 `json_encode` 함수를 사용하여 JSON으로 변환합니다.
 
 ```
 return response()->json([
@@ -383,7 +383,7 @@ return response()->json([
 ```
 
 <!-- If you would like to create a JSONP response, you may use the `json` method in combination with the `withCallback` method: -->
-만약 JSONP 응답을 만들고 싶다면, `json` 메서드와 `withCallback` 메서드를 조합해서 사용할 수 있습니다.
+JSONP 응답을 만들고 싶다면 `json` 메서드와 `withCallback` 메서드를 함께 사용할 수 있습니다.
 
 ```
 return response()
@@ -396,7 +396,7 @@ return response()
 ### File Downloads
 
 <!-- The `download` method may be used to generate a response that forces the user's browser to download the file at the given path. The `download` method accepts a filename as the second argument to the method, which will determine the filename that is seen by the user downloading the file. Finally, you may pass an array of HTTP headers as the third argument to the method: -->
-`download` 메서드는 지정한 경로의 파일을 사용자 브라우저가 강제로 다운로드 하게 하는 응답을 생성합니다. `download` 메서드는 다운로드되는 파일명을 두 번째 인수로 받으며, 세 번째 인수로 HTTP 헤더 배열을 넘길 수 있습니다.
+`download` 메서드는 지정된 경로의 파일을 사용자의 브라우저가 다운로드하도록 강제하는 응답을 생성하는 데 사용할 수 있습니다. `download` 메서드는 두 번째 인수로 파일명을 받으며, 이 파일명은 파일을 다운로드하는 사용자에게 표시될 파일명을 결정합니다. 마지막으로 세 번째 인수로 HTTP 헤더 배열을 전달할 수 있습니다.
 
 ```
 return response()->download($pathToFile);
@@ -429,7 +429,7 @@ return response()->streamDownload(function () {
 ### File Responses
 
 <!-- The `file` method may be used to display a file, such as an image or PDF, directly in the user's browser instead of initiating a download. This method accepts the path to the file as its first argument and an array of headers as its second argument: -->
-`file` 메서드를 사용하면, 이미지나 PDF와 같이 파일을 다운로드하지 않고 브라우저 화면에 바로 표시할 수 있습니다. 첫 번째 인수로 파일 경로를, 두 번째 인수로 헤더 배열을 넘깁니다.
+`file` 메서드는 이미지나 PDF 같은 파일을 다운로드가 아닌, 브라우저 내에서 바로 보여주는 용도로 사용할 수 있습니다. 첫 번째 인수로 파일 경로를, 두 번째 인수로 헤더 배열을 전달합니다.
 
 ```
 return response()->file($pathToFile);
@@ -442,7 +442,7 @@ return response()->file($pathToFile, $headers);
 ## Response Macros
 
 <!-- If you would like to define a custom response that you can re-use in a variety of your routes and controllers, you may use the `macro` method on the `Response` facade. Typically, you should call this method from the `boot` method of one of your application's [service providers](/docs/8.x/providers), such as the `App\Providers\AppServiceProvider` service provider: -->
-여러 라우트나 컨트롤러에서 재사용할 수 있는 커스텀 응답을 만들고 싶다면, `Response` 파사드의 `macro` 메서드를 사용할 수 있습니다. 보통 이 메서드는 애플리케이션의 [service providers](/docs/8.x/providers), 예를 들어 `App\Providers\AppServiceProvider`의 `boot` 메서드에서 호출합니다.
+여러 라우트와 컨트롤러에서 재사용할 수 있는 사용자 지정 응답을 정의하고 싶다면 `Response` 파사드의 `macro` 메서드를 사용할 수 있습니다. 일반적으로 이 메서드는 애플리케이션의 [service providers](/docs/8.x/providers) 중 하나의 `boot` 메서드에서 호출해야 합니다. 예를 들어 `App\Providers\AppServiceProvider` 서비스 프로바이더에서 호출할 수 있습니다.
 
 ```
 <?php
@@ -469,7 +469,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- The `macro` function accepts a name as its first argument and a closure as its second argument. The macro's closure will be executed when calling the macro name from a `ResponseFactory` implementation or the `response` helper: -->
-`macro` 함수는 첫 번째 인수에 매크로 이름을, 두 번째 인수에 클로저를 받습니다. 매크로로 등록된 클로저는 `ResponseFactory` 구현이나 `response` 헬퍼에서 매크로 이름으로 호출할 때 실행됩니다.
+`macro` 함수는 첫 번째 인수로 이름을, 두 번째 인수로 클로저를 받습니다. 매크로의 클로저는 `ResponseFactory` 구현체나 `response` 헬퍼에서 매크로 이름을 호출할 때 실행됩니다.
 
 ```
 return response()->caps('foo');

@@ -31,14 +31,14 @@
 ## Introduction
 
 <!-- Laravel provides a powerful filesystem abstraction thanks to the wonderful [Flysystem](https://github.com/thephpleague/flysystem) PHP package by Frank de Jonge. The Laravel Flysystem integration provides simple drivers for working with local filesystems, SFTP, and Amazon S3. Even better, it's amazingly simple to switch between these storage options between your local development machine and production server as the API remains the same for each system. -->
-Laravel은 Frank de Jonge가 만든 훌륭한 [Flysystem](https://github.com/thephpleague/flysystem) PHP 패키지 덕분에 매우 강력한 파일시스템 추상화를 제공합니다. Laravel의 Flysystem 통합 기능을 활용하면 로컬 파일시스템, SFTP, Amazon S3 등 다양한 스토리지를 간편하게 사용할 수 있습니다. 무엇보다도, 이 API는 모든 시스템에서 동일하게 동작하므로, 로컬 개발 환경과 운영 서버 간에도 저장소 옵션을 아주 쉽게 전환할 수 있습니다.
+Laravel은 Frank de Jonge가 개발한 훌륭한 [Flysystem](https://github.com/thephpleague/flysystem) PHP 패키지 덕분에 강력한 파일 시스템 추상화를 제공합니다. Laravel의 Flysystem 통합 기능은 로컬 파일 시스템, SFTP, Amazon S3와 쉽게 연동할 수 있는 간단한 드라이버를 제공합니다. 더 좋은 점은, 각 스토리지 시스템의 API가 동일하게 유지되기 때문에, 로컬 개발 환경과 프로덕션 서버 간의 스토리지 옵션을 손쉽게 전환할 수 있다는 것입니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
 <!-- Laravel's filesystem configuration file is located at `config/filesystems.php`. Within this file, you may configure all of your filesystem "disks". Each disk represents a particular storage driver and storage location. Example configurations for each supported driver are included in the configuration file so you can modify the configuration to reflect your storage preferences and credentials. -->
-Laravel의 파일시스템 설정 파일은 `config/filesystems.php`에 위치합니다. 이 파일에서 모든 파일시스템 "디스크(disk)"를 설정할 수 있습니다. 각 디스크는 특정 스토리지 드라이버와 스토리지 위치를 나타냅니다. 모든 지원 드라이버에 대한 예시 설정이 이 파일에 기본 포함되어 있으므로, 여러분의 저장소 환경에 맞게 수정해서 사용할 수 있습니다.
+Laravel의 파일 시스템 설정 파일은 `config/filesystems.php`에 위치해 있습니다. 이 파일 안에서 모든 파일 시스템 "디스크"를 설정할 수 있습니다. 각 디스크는 특정 스토리지 드라이버와 저장 위치를 의미합니다. 구성 파일에는 지원되는 각 드라이버의 예시 설정이 포함되어 있어, 원하는 저장소 환경과 자격 증명에 맞게 쉽게 수정할 수 있습니다.
 
 <!-- The `local` driver interacts with files stored locally on the server running the Laravel application while the `s3` driver is used to write to Amazon's S3 cloud storage service. -->
 `local` 드라이버는 Laravel 애플리케이션이 실행되는 서버에 실제로 저장된 파일과 상호작용하며, `s3` 드라이버는 Amazon의 S3 클라우드 스토리지 서비스에 파일을 저장하는 데 사용합니다.
@@ -51,7 +51,7 @@ Laravel의 파일시스템 설정 파일은 `config/filesystems.php`에 위치�
 ### The Local Driver
 
 <!-- When using the `local` driver, all file operations are relative to the `root` directory defined in your `filesystems` configuration file. By default, this value is set to the `storage/app/private` directory. Therefore, the following method would write to `storage/app/private/example.txt`: -->
-`local` 드라이버를 사용할 때는, 모든 파일 작업이 `filesystems` 설정 파일에 정의된 `root` 디렉터리를 기준으로 상대 경로로 처리됩니다. 기본적으로 이 값은 `storage/app/private` 디렉터리로 설정되어 있습니다. 따라서, 아래의 메서드는 `storage/app/private/example.txt` 경로에 파일을 작성합니다.
+`local` 드라이버를 사용할 경우, 모든 파일 작업 경로는 `filesystems` 설정 파일에 정의된 `root` 디렉터리를 기준으로 합니다. 기본적으로 이 값은 `storage/app/private` 디렉터리로 설정되어 있습니다. 따라서 다음 메서드는 `storage/app/private/example.txt`에 내용을 저장합니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -64,20 +64,20 @@ Storage::disk('local')->put('example.txt', 'Contents');
 ### The Public Disk
 
 <!-- The `public` disk included in your application's `filesystems` configuration file is intended for files that are going to be publicly accessible. By default, the `public` disk uses the `local` driver and stores its files in `storage/app/public`. -->
-애플리케이션의 `filesystems` 설정 파일에 포함된 `public` 디스크는 외부에 공개적으로 접근 가능한 파일을 저장할 목적으로 사용합니다. 기본적으로 `public` 디스크는 `local` 드라이버를 사용하며, 파일을 `storage/app/public` 경로에 저장합니다.
+애플리케이션의 `filesystems` 설정 파일에 포함된 `public` 디스크는 웹에서 공개적으로 접근 가능한 파일을 위해 제공됩니다. 기본적으로, `public` 디스크는 `local` 드라이버를 사용하며, 파일은 `storage/app/public`에 저장됩니다.
 
 <!-- If your `public` disk uses the `local` driver and you want to make these files accessible from the web, you should create a symbolic link from source directory `storage/app/public` to target directory `public/storage`: -->
-만약 여러분의 `public` 디스크가 `local` 드라이버를 사용하고 있고, 이 파일들을 웹에서 접근 가능하게 하려면, 소스 디렉터리 `storage/app/public`에서 대상 디렉터리 `public/storage`로 심볼릭 링크를 생성해야 합니다.
+만약 `public` 디스크가 `local` 드라이버를 사용하고 있고, 이 파일들을 웹에서 접근 가능하게 하려면 소스 디렉터리 `storage/app/public`에서 대상 디렉터리 `public/storage`로 심볼릭 링크를 생성해야 합니다.
 
 <!-- To create the symbolic link, you may use the `storage:link` Artisan command: -->
-심볼릭 링크를 만들려면, `storage:link` Artisan 명령어를 사용하면 됩니다.
+심볼릭 링크를 생성하려면 다음과 같이 `storage:link` Artisan 명령어를 사용하면 됩니다:
 
 ```shell
 php artisan storage:link
 ```
 
 <!-- Once a file has been stored and the symbolic link has been created, you can create a URL to the files using the `asset` helper: -->
-파일을 저장하고 심볼릭 링크를 생성하면, `asset` 헬퍼 함수를 사용해 해당 파일의 URL을 생성할 수 있습니다.
+파일이 저장되고 심볼릭 링크가 생성되면, `asset` 헬퍼를 이용해 해당 파일의 URL을 만들 수 있습니다:
 
 ```
 echo asset('storage/file.txt');
@@ -109,14 +109,14 @@ php artisan storage:unlink
 #### S3 Driver Configuration
 
 <!-- Before using the S3 driver, you will need to install the Flysystem S3 package via the Composer package manager: -->
-S3 드라이버를 사용하려면, Composer 패키지 매니저를 통해 Flysystem S3 패키지를 먼저 설치해야 합니다.
+S3 드라이버를 사용하기 전에 Composer 패키지 매니저로 Flysystem S3 패키지를 설치해야 합니다:
 
 ```shell
 composer require league/flysystem-aws-s3-v3 "^3.0" --with-all-dependencies
 ```
 
 <!-- An S3 disk configuration array is located in your `config/filesystems.php` configuration file. Typically, you should configure your S3 information and credentials using the following environment variables which are referenced by the `config/filesystems.php` configuration file: -->
-S3 디스크 설정 배열은 `config/filesystems.php` 설정 파일에 포함되어 있습니다. 보통, 아래와 같은 환경변수를 통해 S3 관련 정보와 자격증명을 설정하고, 이 환경변수 값은 `config/filesystems.php`에서 참조됩니다.
+S3 디스크 설정 배열은 `config/filesystems.php`에 있습니다. 일반적으로, 다음과 같은 환경 변수를 이용해 S3 관련 정보와 자격 증명을 입력합니다. 이 변수들은 `config/filesystems.php`에서 참조합니다:
 
 ```
 AWS_ACCESS_KEY_ID=<your-key-id>
@@ -127,21 +127,21 @@ AWS_USE_PATH_STYLE_ENDPOINT=false
 ```
 
 <!-- For convenience, these environment variables match the naming convention used by the AWS CLI. -->
-이 환경변수들은 AWS CLI에서 사용하는 규칙과 이름이 동일해, 관리하기 편리합니다.
+편의를 위해, 이 환경 변수들은 AWS CLI에서 사용하는 네이밍 규칙과 일치합니다.
 
 <a name="ftp-driver-configuration"></a>
 <!-- #### FTP Driver Configuration -->
 #### FTP Driver Configuration
 
 <!-- Before using the FTP driver, you will need to install the Flysystem FTP package via the Composer package manager: -->
-FTP 드라이버를 사용하려면 먼저 Composer 패키지 매니저를 사용해서 Flysystem FTP 패키지를 설치해야 합니다.
+FTP 드라이버를 사용하기 전에, Composer 패키지 매니저로 Flysystem FTP 패키지를 설치해야 합니다:
 
 ```shell
 composer require league/flysystem-ftp "^3.0"
 ```
 
 <!-- Laravel's Flysystem integrations work great with FTP; however, a sample configuration is not included with the framework's default `config/filesystems.php` configuration file. If you need to configure an FTP filesystem, you may use the configuration example below: -->
-Laravel의 Flysystem 통합은 FTP와도 잘 작동합니다. 다만, 프레임워크 기본 `config/filesystems.php` 파일에는 예시 설정이 포함되어 있지 않으므로, FTP 파일시스템을 사용하려면 아래 예시를 참고해 직접 구성할 수 있습니다.
+Laravel의 Flysystem 통합 기능은 FTP와도 훌륭하게 동작합니다. 하지만, 프레임워크의 기본 `config/filesystems.php`에는 샘플 설정이 포함되어 있지 않습니다. FTP 파일 시스템을 설정해야 할 경우 아래 예시를 참고하세요:
 
 ```
 'ftp' => [
@@ -164,14 +164,14 @@ Laravel의 Flysystem 통합은 FTP와도 잘 작동합니다. 다만, 프레임�
 #### SFTP Driver Configuration
 
 <!-- Before using the SFTP driver, you will need to install the Flysystem SFTP package via the Composer package manager: -->
-SFTP 드라이버를 사용하려면 Composer 패키지 매니저를 통해 Flysystem SFTP 패키지를 설치해야 합니다.
+SFTP 드라이버를 사용하기 전에, Composer 패키지 매니저로 Flysystem SFTP 패키지를 설치해야 합니다:
 
 ```shell
 composer require league/flysystem-sftp-v3 "^3.0"
 ```
 
 <!-- Laravel's Flysystem integrations work great with SFTP; however, a sample configuration is not included with the framework's default `config/filesystems.php` configuration file. If you need to configure an SFTP filesystem, you may use the configuration example below: -->
-Laravel의 Flysystem 통합은 SFTP와도 훌륭하게 연동됩니다. 기본 `config/filesystems.php` 설정 파일에는 SFTP 설정 예시가 없으므로, SFTP 파일시스템이 필요하다면 아래와 같이 구성할 수 있습니다.
+Laravel의 Flysystem 통합 기능은 SFTP에서도 잘 동작하지만, 프레임워크의 기본 `config/filesystems.php`에는 샘플 설정이 포함되어 있지 않습니다. SFTP 파일 시스템을 설정해야 할 경우 아래 예시를 참고하세요:
 
 ```
 'sftp' => [
@@ -206,14 +206,14 @@ Laravel의 Flysystem 통합은 SFTP와도 훌륭하게 연동됩니다. 기본 `
 ### Scoped and Read-Only Filesystems
 
 <!-- Scoped disks allow you to define a filesystem where all paths are automatically prefixed with a given path prefix. Before creating a scoped filesystem disk, you will need to install an additional Flysystem package via the Composer package manager: -->
-스코프 디스크(scoped disk)는 파일 경로 앞에 지정한 경로(prefix)를 자동으로 붙이는 파일시스템을 만들 수 있게 해줍니다. 스코프 파일시스템을 만들려면 먼저 Composer 패키지 매니저를 사용해서 추가적인 Flysystem 패키지를 설치해야 합니다.
+스코프 디스크는 파일 시스템 내의 모든 경로가 자동으로 지정된 경로 접두사로 시작하도록 설정할 수 있습니다. 스코프 파일 시스템 디스크를 만들기 전에 Composer 패키지 매니저로 추가적인 Flysystem 패키지를 설치해야 합니다:
 
 ```shell
 composer require league/flysystem-path-prefixing "^3.0"
 ```
 
 <!-- You may create a path scoped instance of any existing filesystem disk by defining a disk that utilizes the `scoped` driver. For example, you may create a disk which scopes your existing `s3` disk to a specific path prefix, and then every file operation using your scoped disk will utilize the specified prefix: -->
-이미 존재하는 파일시스템 디스크를 기반으로, `scoped` 드라이버를 이용해서 경로 스코프 인스턴스를 만들 수 있습니다. 예를 들어, 기존의 `s3` 디스크를 특정 경로(prefix)로 제한하는 스코프 디스크를 만들면, 이 디스크로 하는 모든 파일 작업이 지정된 prefix를 자동으로 사용합니다.
+기존 파일 시스템 디스크에 대해 `scoped` 드라이버를 사용하여 경로 스코프 인스턴스를 만들 수 있습니다. 예를 들어, 기존 `s3` 디스크를 특정 경로 접두사로 스코프화하면, 해당 스코프 디스크를 통해 이루어지는 모든 파일 작업에 지정된 접두사가 자동으로 적용됩니다:
 
 ```php
 's3-videos' => [
@@ -231,7 +231,7 @@ composer require league/flysystem-read-only "^3.0"
 ```
 
 <!-- Next, you may include the `read-only` configuration option in one or more of your disk's configuration arrays: -->
-이제 디스크의 설정 배열에 `read-only` 옵션을 추가하면 됩니다.
+그 다음, 디스크 설정 배열에 `read-only` 옵션을 추가할 수 있습니다:
 
 ```php
 's3-videos' => [
@@ -274,7 +274,7 @@ AWS_URL=http://localhost:9000/local
 ## Obtaining Disk Instances
 
 <!-- The `Storage` facade may be used to interact with any of your configured disks. For example, you may use the `put` method on the facade to store an avatar on the default disk. If you call methods on the `Storage` facade without first calling the `disk` method, the method will automatically be passed to the default disk: -->
-`Storage` 파사드를 사용하여 설정된 모든 디스크와 상호작용할 수 있습니다. 예를 들어, `put` 메서드를 사용하여 기본 디스크에 아바타 이미지를 저장할 수 있습니다. `Storage` 파사드에서 `disk` 메서드를 사용하지 않고 바로 메서드를 호출하면, 자동으로 기본 디스크에 동작이 위임됩니다.
+`Storage` 파사드를 사용해 설정된 모든 디스크와 상호작용할 수 있습니다. 예를 들어, 파사드의 `put` 메서드를 사용해 기본 디스크에 아바타 이미지를 저장할 수 있습니다. `Storage` 파사드에서 `disk` 메서드를 먼저 호출하지 않으면, 호출된 메서드는 자동으로 기본 디스크에서 실행됩니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -283,7 +283,7 @@ Storage::put('avatars/1', $content);
 ```
 
 <!-- If your application interacts with multiple disks, you may use the `disk` method on the `Storage` facade to work with files on a particular disk: -->
-애플리케이션이 여러 디스크를 다룰 경우, `Storage` 파사드의 `disk` 메서드를 사용해 특정 디스크에서 파일 작업을 할 수 있습니다.
+만약 여러 개의 디스크를 사용하는 경우, `Storage` 파사드에서 `disk` 메서드를 사용해 특정 디스크에 파일을 저장하거나 불러올 수 있습니다:
 
 ```
 Storage::disk('s3')->put('avatars/1', $content);
@@ -294,7 +294,7 @@ Storage::disk('s3')->put('avatars/1', $content);
 ### On-Demand Disks
 
 <!-- Sometimes you may wish to create a disk at runtime using a given configuration without that configuration actually being present in your application's `filesystems` configuration file. To accomplish this, you may pass a configuration array to the `Storage` facade's `build` method: -->
-종종, 애플리케이션의 `filesystems` 설정 파일에 미리 정의하지 않은 구성을 기반으로 런타임에 디스크를 만들어야 할 때가 있습니다. 이럴 때는 설정 배열을 `Storage` 파사드의 `build` 메서드에 전달하면 됩니다.
+때로는 애플리케이션의 `filesystems` 설정 파일에 미리 정의하지 않은 구성을 사용해 런타임에 디스크를 생성하고 싶을 수 있습니다. 이때는 `Storage` 파사드의 `build` 메서드에 설정 배열을 전달해 온디맨드로 디스크를 만들 수 있습니다:
 
 ```php
 use Illuminate\Support\Facades\Storage;
@@ -326,7 +326,7 @@ $orders = Storage::json('orders.json');
 ```
 
 <!-- The `exists` method may be used to determine if a file exists on the disk: -->
-`exists` 메서드는 디스크에 특정 파일이 존재하는지 확인할 때 사용합니다.
+`exists` 메서드는 디스크에 지정된 파일이 존재하는지 확인합니다:
 
 ```
 if (Storage::disk('s3')->exists('file.jpg')) {
@@ -348,7 +348,7 @@ if (Storage::disk('s3')->missing('file.jpg')) {
 ### Downloading Files
 
 <!-- The `download` method may be used to generate a response that forces the user's browser to download the file at the given path. The `download` method accepts a filename as the second argument to the method, which will determine the filename that is seen by the user downloading the file. Finally, you may pass an array of HTTP headers as the third argument to the method: -->
-`download` 메서드를 사용하면 주어진 경로의 파일을 사용자의 브라우저가 강제로 다운로드하도록 하는 응답을 생성할 수 있습니다. `download` 메서드는 두 번째 인수로 파일 이름을 받으며, 이 이름이 사용자가 파일을 다운로드할 때 보이는 파일 이름이 됩니다. 마지막으로, 세 번째 인수로 HTTP 헤더 배열을 전달할 수 있습니다.
+`download` 메서드는 사용자의 브라우저가 지정한 경로의 파일을 강제로 다운로드하도록 응답을 생성합니다. `download` 메서드는 두 번째 인수로 파일 이름을 받으며, 이 이름이 사용자에게 보이는 다운로드 파일명으로 적용됩니다. 마지막으로, 세 번째 인수로 HTTP 헤더 배열도 전달할 수 있습니다:
 
 ```
 return Storage::download('file.jpg');
@@ -361,7 +361,7 @@ return Storage::download('file.jpg', $name, $headers);
 ### File URLs
 
 <!-- You may use the `url` method to get the URL for a given file. If you are using the `local` driver, this will typically just prepend `/storage` to the given path and return a relative URL to the file. If you are using the `s3` driver, the fully qualified remote URL will be returned: -->
-`url` 메서드를 사용하여 특정 파일의 URL을 가져올 수 있습니다. `local` 드라이버를 사용할 경우, 보통 `/storage`가 경로 앞에 붙어서 파일의 상대 URL을 반환합니다. 만약 `s3` 드라이버를 사용한다면 완전한 원격 URL이 반환됩니다.
+`url` 메서드를 이용해 특정 파일의 URL을 얻을 수 있습니다. `local` 드라이버를 사용할 경우, 이 메서드는 일반적으로 지정된 경로에 `/storage`를 앞에 붙여 상대 URL을 반환합니다. `s3` 드라이버를 쓰는 경우에는 완전한 형식의 원격 URL이 반환됩니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -370,7 +370,7 @@ $url = Storage::url('file.jpg');
 ```
 
 <!-- When using the `local` driver, all files that should be publicly accessible should be placed in the `storage/app/public` directory. Furthermore, you should [create a symbolic link](#the-public-disk) at `public/storage` which points to the `storage/app/public` directory. -->
-`local` 드라이버를 사용할 때, 공개적으로 접근 가능한 모든 파일은 반드시 `storage/app/public` 디렉터리에 저장해야 합니다. 또한, `public/storage` 경로에 [create a symbolic link](#the-public-disk)하여 `storage/app/public`을 가리키게 해야 합니다.
+`local` 드라이버를 쓸 때는 공개적으로 접근 가능한 모든 파일이 `storage/app/public` 디렉터리에 있어야 합니다. 또한, `storage/app/public` 디렉터리를 가리키는 [create a symbolic link](#the-public-disk)를 `public/storage`에 생성해야 합니다.
 
 > [!WARNING]
 > `local` 드라이버를 사용할 때, `url`에서 반환되는 값은 URL 인코딩이 적용되지 않습니다. 따라서, 항상 올바른 URL이 생성될 수 있도록 파일명을 지정해서 저장하시는 것을 권장합니다.
@@ -380,7 +380,7 @@ $url = Storage::url('file.jpg');
 #### URL Host Customization
 
 <!-- If you would like to modify the host for URLs generated using the `Storage` facade, you may add or change the `url` option in the disk's configuration array: -->
-`Storage` 파사드를 사용해 생성되는 URL의 호스트를 변경하고 싶을 때는, 디스크 설정 배열에서 `url` 옵션을 추가하거나 변경하면 됩니다.
+`Storage` 파사드를 통해 생성되는 URL의 호스트를 수정하고 싶다면, 디스크의 설정 배열에 `url` 옵션을 추가하거나 변경할 수 있습니다:
 
 ```
 'public' => [
@@ -397,7 +397,7 @@ $url = Storage::url('file.jpg');
 ### Temporary URLs
 
 <!-- Using the `temporaryUrl` method, you may create temporary URLs to files stored using the `local` and `s3` drivers. This method accepts a path and a `DateTime` instance specifying when the URL should expire: -->
-`temporaryUrl` 메서드를 이용하면 `local`, `s3` 드라이버로 저장된 파일에 대해 임시로 접근 가능한 URL을 만들 수 있습니다. 메서드에는 경로와, URL 만료 시점을 지정하는 `DateTime` 인스턴스를 넘겨줍니다.
+`temporaryUrl` 메서드를 사용해 `local` 또는 `s3` 드라이버로 저장된 파일의 임시 접근 URL을 생성할 수 있습니다. 이 메서드는 경로와 URL의 만료 시간을 지정하는 `DateTime` 인스턴스를 받습니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -486,7 +486,7 @@ class AppServiceProvider extends ServiceProvider
 > 임시 업로드 URL 생성 기능은 `s3` 드라이버에서만 지원됩니다.
 
 <!-- If you need to generate a temporary URL that can be used to upload a file directly from your client-side application, you may use the `temporaryUploadUrl` method. This method accepts a path and a `DateTime` instance specifying when the URL should expire. The `temporaryUploadUrl` method returns an associative array which may be destructured into the upload URL and the headers that should be included with the upload request: -->
-클라이언트 사이드 애플리케이션에서 파일을 직접 업로드할 수 있도록 임시 업로드 URL을 만들려면, `temporaryUploadUrl` 메서드를 사용하면 됩니다. 이 메서드에는 파일 경로와 URL이 만료되는 시점을 나타내는 `DateTime` 인스턴스를 전달합니다. `temporaryUploadUrl` 메서드는 업로드에 사용할 URL과 HTTP 헤더가 포함된 연관 배열을 반환하며, 이를 각각 변수로 분해할 수 있습니다.
+클라이언트 측 애플리케이션에서 직접 파일을 업로드할 수 있도록 임시 URL이 필요하다면, `temporaryUploadUrl` 메서드를 사용할 수 있습니다. 이 메서드는 경로와 URL이 만료될 시점을 지정하는 `DateTime` 인스턴스를 받습니다. `temporaryUploadUrl` 메서드는 업로드 URL과 업로드 요청에 포함해야 하는 헤더로 구조 분해할 수 있는 연관 배열을 반환합니다.
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -497,14 +497,14 @@ use Illuminate\Support\Facades\Storage;
 ```
 
 <!-- This method is primarily useful in serverless environments that require the client-side application to directly upload files to a cloud storage system such as Amazon S3. -->
-이 기능은 주로 서버리스 환경에서, 클라이언트 쪽에서 Amazon S3와 같은 클라우드 스토리지로 직접 파일 업로드가 필요한 경우 유용하게 쓰입니다.
+이 메서드는 주로 클라우드 스토리지 시스템(예: Amazon S3)으로 클라이언트에서 직접 파일을 업로드해야 하는 서버리스 환경에서 유용하게 사용됩니다.
 
 <a name="file-metadata"></a>
 <!-- ### File Metadata -->
 ### File Metadata
 
 <!-- In addition to reading and writing files, Laravel can also provide information about the files themselves. For example, the `size` method may be used to get the size of a file in bytes: -->
-파일의 읽기와 쓰기 이외에도, Laravel은 파일 자체에 대한 정보를 제공할 수 있습니다. 예를 들어, `size` 메서드는 파일의 크기를 바이트 단위로 반환합니다.
+파일의 읽기/쓰기 외에도, Laravel은 파일 자체의 정보를 제공할 수 있습니다. 예를 들어, `size` 메서드를 사용해 파일의 바이트 크기를 얻을 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -513,14 +513,14 @@ $size = Storage::size('file.jpg');
 ```
 
 <!-- The `lastModified` method returns the UNIX timestamp of the last time the file was modified: -->
-`lastModified` 메서드는 해당 파일이 마지막으로 수정된 시점의 UNIX 타임스탬프를 반환합니다.
+`lastModified` 메서드는 파일이 마지막으로 수정된 시간을 UNIX 타임스탬프로 반환합니다:
 
 ```
 $time = Storage::lastModified('file.jpg');
 ```
 
 <!-- The MIME type of a given file may be obtained via the `mimeType` method: -->
-지정한 파일의 MIME 타입은 `mimeType` 메서드로 알아낼 수 있습니다.
+지정한 파일의 MIME 타입은 `mimeType` 메서드로 얻을 수 있습니다:
 
 ```
 $mime = Storage::mimeType('file.jpg');
@@ -531,7 +531,7 @@ $mime = Storage::mimeType('file.jpg');
 #### File Paths
 
 <!-- You may use the `path` method to get the path for a given file. If you are using the `local` driver, this will return the absolute path to the file. If you are using the `s3` driver, this method will return the relative path to the file in the S3 bucket: -->
-`path` 메서드를 사용하면 파일의 전체 경로를 얻을 수 있습니다. `local` 드라이버를 쓰는 경우에는 파일의 절대 경로를, `s3` 드라이버를 쓰는 경우에는 S3 버킷 내의 상대 경로를 반환합니다.
+특정 파일의 실제 경로를 얻고 싶다면 `path` 메서드를 쓰세요. `local` 드라이버의 경우, 이 메서드는 파일의 절대 경로를 반환합니다. `s3` 드라이버의 경우 S3 버킷 내의 상대 경로가 반환됩니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -544,7 +544,7 @@ $path = Storage::path('file.jpg');
 ## Storing Files
 
 <!-- The `put` method may be used to store file contents on a disk. You may also pass a PHP `resource` to the `put` method, which will use Flysystem's underlying stream support. Remember, all file paths should be specified relative to the "root" location configured for the disk: -->
-`put` 메서드를 사용하면 특정 디스크에 파일 내용을 저장할 수 있습니다. 또한 PHP의 `resource`를 `put` 메서드에 전달하여 Flysystem이 스트림 기능을 그대로 활용할 수 있습니다. 모든 파일 경로는 디스크의 "root" 위치를 기준으로 상대경로로 지정하는 것을 잊지 마세요.
+`put` 메서드를 사용해 파일 내용을 디스크에 저장할 수 있습니다. `put` 메서드는 PHP의 `resource`도 인수로 받아, Flysystem의 스트림 기능을 사용할 수 있습니다. 모든 파일 경로는 디스크의 "root" 위치를 기준으로 지정해야 합니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -559,7 +559,7 @@ Storage::put('file.jpg', $resource);
 #### Failed Writes
 
 <!-- If the `put` method (or other "write" operations) is unable to write the file to disk, `false` will be returned: -->
-만약 `put` 메서드(또는 다른 "쓰기" 작업)가 파일을 디스크에 쓸 수 없다면, `false`를 반환합니다.
+만약 `put` 메서드(혹은 다른 "쓰기" 작업)가 파일을 디스크에 저장하지 못하면, `false`를 반환합니다:
 
 ```
 if (! Storage::put('file.jpg', $contents)) {
@@ -568,7 +568,7 @@ if (! Storage::put('file.jpg', $contents)) {
 ```
 
 <!-- If you wish, you may define the `throw` option within your filesystem disk's configuration array. When this option is defined as `true`, "write" methods such as `put` will throw an instance of `League\Flysystem\UnableToWriteFile` when write operations fail: -->
-원한다면, 파일시스템 디스크의 설정 배열에서 `throw` 옵션을 정의할 수 있습니다. 이 옵션이 `true`로 되어 있으면, `put`과 같은 "쓰기" 메서드가 실패할 때 `League\Flysystem\UnableToWriteFile` 예외를 발생시키게 됩니다.
+원한다면, 파일 시스템 디스크 설정 배열에 `throw` 옵션을 추가할 수 있습니다. 이 옵션이 `true`로 설정된 경우, `put`와 같은 "쓰기" 메서드가 실패하면 `League\Flysystem\UnableToWriteFile` 예외가 발생합니다:
 
 ```
 'public' => [
@@ -583,7 +583,7 @@ if (! Storage::put('file.jpg', $contents)) {
 ### Prepending and Appending To Files
 
 <!-- The `prepend` and `append` methods allow you to write to the beginning or end of a file: -->
-`prepend`와 `append` 메서드를 이용하면 파일의 맨 앞이나 맨 뒤에 내용을 추가할 수 있습니다.
+`prepend` 및 `append` 메서드를 사용해 파일 앞이나 뒤에 내용을 추가할 수 있습니다:
 
 ```
 Storage::prepend('file.log', 'Prepended Text');
@@ -596,7 +596,7 @@ Storage::append('file.log', 'Appended Text');
 ### Copying and Moving Files
 
 <!-- The `copy` method may be used to copy an existing file to a new location on the disk, while the `move` method may be used to rename or move an existing file to a new location: -->
-`copy` 메서드는 기존 파일을 디스크 내의 새 위치로 복사할 때 사용하며, `move` 메서드는 기존 파일의 이름을 바꾸거나 위치를 변경할 때 사용합니다.
+`copy` 메서드는 기존 파일을 디스크 내의 새로운 위치로 복사합니다. `move` 메서드는 파일을 새 위치로 이동하거나 이름을 변경할 때 사용합니다:
 
 ```
 Storage::copy('old/file.jpg', 'new/file.jpg');
@@ -609,7 +609,7 @@ Storage::move('old/file.jpg', 'new/file.jpg');
 ### Automatic Streaming
 
 <!-- Streaming files to storage offers significantly reduced memory usage. If you would like Laravel to automatically manage streaming a given file to your storage location, you may use the `putFile` or `putFileAs` method. This method accepts either an `Illuminate\Http\File` or `Illuminate\Http\UploadedFile` instance and will automatically stream the file to your desired location: -->
-파일을 스트림 방식으로 스토리지에 저장하면 메모리 사용량을 크게 줄일 수 있습니다. Laravel이 파일을 자동으로 스트리밍 방식으로 저장하도록 하려면, `putFile` 또는 `putFileAs` 메서드를 사용하세요. 이 메서드는 `Illuminate\Http\File` 또는 `Illuminate\Http\UploadedFile` 인스턴스를 받아서 파일을 원하는 위치로 자동 스트리밍합니다.
+파일을 저장할 때 스트리밍 방식을 쓰면 메모리 사용량이 크게 줄어듭니다. Laravel이 파일을 자동으로 스트리밍해 저장하길 원한다면, `putFile` 또는 `putFileAs` 메서드를 사용하세요. 이 메서드는 `Illuminate\Http\File`이나 `Illuminate\Http\UploadedFile` 인스턴스를 받아 원하는 위치에 파일을 스트리밍합니다:
 
 ```
 use Illuminate\Http\File;
@@ -637,7 +637,7 @@ Storage::putFile('photos', new File('/path/to/photo'), 'public');
 ### File Uploads
 
 <!-- In web applications, one of the most common use-cases for storing files is storing user uploaded files such as photos and documents. Laravel makes it very easy to store uploaded files using the `store` method on an uploaded file instance. Call the `store` method with the path at which you wish to store the uploaded file: -->
-웹 애플리케이션에서 파일 저장의 가장 흔한 예는 사용자 업로드 파일(사진, 문서 등)을 저장하는 경우입니다. Laravel에서는 업로드 파일 인스턴스의 `store` 메서드를 사용하여 사용자 파일 저장을 매우 쉽게 처리할 수 있습니다. 파일을 저장할 경로만 지정해서 `store` 메서드를 호출하면 됩니다.
+웹 애플리케이션에서 파일 저장의 가장 흔한 사용 사례 중 하나는 사용자가 업로드하는 사진이나 문서 같은 파일입니다. Laravel에서는 업로드된 파일 인스턴스의 `store` 메서드를 이용해 손쉽게 파일을 저장할 수 있습니다. 파일을 저장할 경로를 지정해 `store` 메서드를 호출하세요:
 
 ```
 <?php
@@ -662,7 +662,7 @@ class UserAvatarController extends Controller
 ```
 
 <!-- There are a few important things to note about this example. Note that we only specified a directory name, not a filename. By default, the `store` method will generate a unique ID to serve as the filename. The file's extension will be determined by examining the file's MIME type. The path to the file will be returned by the `store` method so you can store the path, including the generated filename, in your database. -->
-이 예제에 관해 중요한 점이 몇 가지 있습니다. 디렉터리 이름만 명시했고, 파일명은 지정하지 않았다는 점을 주목하세요. 기본적으로 `store` 메서드는 고유 ID를 자동으로 생성하여 파일명으로 사용합니다. 파일의 확장자는 MIME 타입을 통해 결정되며, 실제 저장된 전체 경로(파일명 포함)는 `store` 메서드가 반환하므로, 데이터베이스 등에 이 값을 저장해두면 됩니다.
+이 예제에서 주의할 점이 몇 가지 있습니다. 여기서는 디렉터리명만 지정하고 파일명은 명시하지 않았습니다. 기본적으로 `store` 메서드는 고유한 ID를 파일명으로 자동 생성합니다. 파일 확장자는 MIME 타입을 참고해 정해집니다. `store` 메서드는 파일 경로(자동 생성된 파일명 포함)를 반환하므로, 데이터베이스에 저장할 수 있습니다.
 
 <!-- You may also call the `putFile` method on the `Storage` facade to perform the same file storage operation as the example above: -->
 동일한 파일 저장 작업을 `Storage` 파사드의 `putFile` 메서드로도 할 수 있습니다.
@@ -677,7 +677,7 @@ $path = Storage::putFile('avatars', $request->file('avatar'));
 #### Specifying a File Name
 
 <!-- If you do not want a filename to be automatically assigned to your stored file, you may use the `storeAs` method, which receives the path, the filename, and the (optional) disk as its arguments: -->
-저장된 파일에 자동으로 파일 이름이 할당되는 것을 원하지 않는 경우, `storeAs` 메서드를 사용할 수 있습니다. 이 메서드는 경로, 파일 이름, 그리고 (선택 사항으로) 디스크명을 인수로 받습니다:
+저장되는 파일의 파일명을 자동으로 할당하지 않고 싶다면, `storeAs` 메서드를 사용할 수 있습니다. 이 메서드는 경로, 파일명, (선택적) 디스크 이름을 인수로 받습니다:
 
 ```
 $path = $request->file('avatar')->storeAs(
@@ -702,7 +702,7 @@ $path = Storage::putFileAs(
 #### Specifying a Disk
 
 <!-- By default, this uploaded file's `store` method will use your default disk. If you would like to specify another disk, pass the disk name as the second argument to the `store` method: -->
-기본적으로, 업로드된 파일의 `store` 메서드는 기본 디스크를 사용합니다. 다른 디스크를 지정하고 싶다면, 디스크 이름을 `store` 메서드의 두 번째 인수로 전달하면 됩니다:
+기본적으로 업로드된 파일의 `store` 메서드는 기본 디스크를 사용합니다. 다른 디스크를 사용하고 싶다면 `store` 메서드의 두 번째 인수로 디스크 이름을 전달하세요:
 
 ```
 $path = $request->file('avatar')->store(
@@ -711,7 +711,7 @@ $path = $request->file('avatar')->store(
 ```
 
 <!-- If you are using the `storeAs` method, you may pass the disk name as the third argument to the method: -->
-`storeAs` 메서드를 사용할 때는 디스크 이름을 세 번째 인수로 전달할 수 있습니다:
+`storeAs` 메서드를 사용하는 경우, 디스크 이름을 세 번째 인수로 넘기면 됩니다:
 
 ```
 $path = $request->file('avatar')->storeAs(
@@ -726,7 +726,7 @@ $path = $request->file('avatar')->storeAs(
 #### Other Uploaded File Information
 
 <!-- If you would like to get the original name and extension of the uploaded file, you may do so using the `getClientOriginalName` and `getClientOriginalExtension` methods: -->
-업로드된 파일의 원래 이름과 확장자를 가져오고 싶다면, `getClientOriginalName` 및 `getClientOriginalExtension` 메서드를 사용할 수 있습니다:
+업로드된 파일의 원래 이름과 확장자가 필요하다면, `getClientOriginalName`, `getClientOriginalExtension` 메서드를 사용할 수 있습니다:
 
 ```
 $file = $request->file('avatar');
@@ -750,10 +750,10 @@ $extension = $file->extension(); // Determine the file's extension based on the 
 ### File Visibility
 
 <!-- In Laravel's Flysystem integration, "visibility" is an abstraction of file permissions across multiple platforms. Files may either be declared `public` or `private`. When a file is declared `public`, you are indicating that the file should generally be accessible to others. For example, when using the S3 driver, you may retrieve URLs for `public` files. -->
-Laravel의 Flysystem 통합에서 "공개 범위(visibility)"란 여러 플랫폼에서 파일 권한을 추상화한 개념입니다. 파일은 `public` 또는 `private`으로 설정할 수 있습니다. `public`으로 선언하면 해당 파일은 일반적으로 다른 사람이 접근할 수 있음을 의미하며, 예를 들어 S3 드라이버를 사용할 때는 `public` 파일의 URL을 가져올 수 있습니다.
+Laravel의 Flysystem 통합에서 "visibility(공개 범위)"는 다양한 플랫폼 간 파일 권한의 추상 개념입니다. 파일은 `public`(공개) 또는 `private`(비공개)로 지정할 수 있습니다. 파일을 `public`으로 지정하면, 일반적으로 다른 사람이 해당 파일에 접근할 수 있어야 함을 나타냅니다. 예를 들어, S3 드라이버를 사용할 때 `public` 파일의 URL을 얻는 것이 가능합니다.
 
 <!-- You can set the visibility when writing the file via the `put` method: -->
-파일을 쓸 때 `put` 메서드를 사용해서 공개 범위를 지정할 수 있습니다:
+파일 저장 시 `put` 메서드로 visibility를 지정할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -771,7 +771,7 @@ Storage::setVisibility('file.jpg', 'public');
 ```
 
 <!-- When interacting with uploaded files, you may use the `storePublicly` and `storePubliclyAs` methods to store the uploaded file with `public` visibility: -->
-업로드된 파일을 다룰 때는 `storePublicly` 및 `storePubliclyAs` 메서드를 사용해서 `public` 공개 범위로 파일을 저장할 수 있습니다:
+업로드 파일과 상호작용할 때는, 업로드 파일의 `storePublicly` 및 `storePubliclyAs` 메서드를 사용해 `public`으로 저장할 수 있습니다:
 
 ```
 $path = $request->file('avatar')->storePublicly('avatars', 's3');
@@ -788,7 +788,7 @@ $path = $request->file('avatar')->storePubliclyAs(
 #### Local Files and Visibility
 
 <!-- When using the `local` driver, `public` [visibility](#file-visibility) translates to `0755` permissions for directories and `0644` permissions for files. You can modify the permissions mappings in your application's `filesystems` configuration file: -->
-`local` 드라이버를 사용할 때 `public` [visibility](#file-visibility)는 디렉터리에는 `0755`, 파일에는 `0644` 권한으로 변환됩니다. 이 권한 매핑은 애플리케이션의 `filesystems` 설정 파일에서 수정할 수 있습니다:
+`local` 드라이버를 사용할 때, `public` [visibility](#file-visibility)는 디렉터리 `0755`, 파일 `0644`의 권한으로 설정됩니다. 이 권한 매핑은 애플리케이션의 `filesystems` 설정 파일에서 직접 수정할 수 있습니다:
 
 ```
 'local' => [
@@ -813,7 +813,7 @@ $path = $request->file('avatar')->storePubliclyAs(
 ## Deleting Files
 
 <!-- The `delete` method accepts a single filename or an array of files to delete: -->
-`delete` 메서드는 하나의 파일명 또는 삭제할 파일들의 배열을 인수로 받을 수 있습니다:
+`delete` 메서드는 하나의 파일명 또는 파일명 배열로 파일을 삭제할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -824,7 +824,7 @@ Storage::delete(['file.jpg', 'file2.jpg']);
 ```
 
 <!-- If necessary, you may specify the disk that the file should be deleted from: -->
-필요하다면, 파일을 삭제할 디스크를 지정할 수도 있습니다:
+필요하다면, 파일이 삭제될 디스크를 지정할 수도 있습니다:
 
 ```
 use Illuminate\Support\Facades\Storage;
@@ -869,7 +869,7 @@ $directories = Storage::allDirectories($directory);
 #### Create a Directory
 
 <!-- The `makeDirectory` method will create the given directory, including any needed subdirectories: -->
-`makeDirectory` 메서드는 필요한 하위 디렉터리를 포함하여 지정한 디렉터리를 생성합니다:
+`makeDirectory` 메서드는 지정한 경로의 디렉터리(필요한 하위 디렉터리 포함)를 생성합니다:
 
 ```
 Storage::makeDirectory($directory);
@@ -891,7 +891,7 @@ Storage::deleteDirectory($directory);
 ## Testing
 
 <!-- The `Storage` facade's `fake` method allows you to easily generate a fake disk that, combined with the file generation utilities of the `Illuminate\Http\UploadedFile` class, greatly simplifies the testing of file uploads. For example: -->
-`Storage` 파사드의 `fake` 메서드를 사용하면 임시 디스크를 손쉽게 생성할 수 있습니다. 이를 `Illuminate\Http\UploadedFile` 클래스의 파일 생성 도구와 함께 사용하면 파일 업로드 테스트가 훨씬 간편해집니다. 예시:
+`Storage` 파사드의 `fake` 메서드를 사용하면, 테스트용 가짜 디스크를 쉽게 생성해 파일 업로드 테스트를 단순화할 수 있습니다. 이는 `Illuminate\Http\UploadedFile` 클래스의 파일 생성 기능과 함께 쓰이는데 매우 유용합니다. 예를 들어:
 
 ```php tab=Pest
 <?php
@@ -961,7 +961,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- By default, the `fake` method will delete all files in its temporary directory. If you would like to keep these files, you may use the "persistentFake" method instead. For more information on testing file uploads, you may consult the [HTTP testing documentation's information on file uploads](/docs/11.x/http-tests#testing-file-uploads). -->
-기본적으로 `fake` 메서드는 임시 디렉터리의 모든 파일을 삭제합니다. 이러한 파일을 유지하고 싶다면 "persistentFake" 메서드를 사용할 수 있습니다. 파일 업로드 테스트에 대한 자세한 내용은 [HTTP testing documentation's information on file uploads](/docs/11.x/http-tests#testing-file-uploads)을 참고하세요.
+기본적으로 `fake` 메서드는 임시 디렉터리 내의 모든 파일을 삭제합니다. 만약 임시 파일을 유지하고 싶다면 "persistentFake" 메서드를 사용할 수 있습니다. 파일 업로드 테스트에 대한 더 자세한 내용은 [HTTP testing documentation's information on file uploads](/docs/11.x/http-tests#testing-file-uploads)을 참고하세요.
 
 > [!WARNING]
 > `image` 메서드를 사용하려면 [GD extension](https://www.php.net/manual/en/book.image.php)이 필요합니다.
@@ -974,14 +974,14 @@ class ExampleTest extends TestCase
 Laravel의 Flysystem 통합은 여러 종류의 "드라이버"를 기본적으로 지원합니다. 하지만 Flysystem은 이 드라이버들에만 한정되지 않고, 다양한 스토리지 시스템용 어댑터를 추가로 제공합니다. 이러한 어댑터 중 하나를 Laravel 애플리케이션에서 사용하고 싶다면 커스텀 드라이버를 직접 생성할 수 있습니다.
 
 <!-- In order to define a custom filesystem you will need a Flysystem adapter. Let's add a community maintained Dropbox adapter to our project: -->
-커스텀 파일 시스템을 정의하려면 Flysystem 어댑터가 필요합니다. 예를 들어, 커뮤니티에서 관리하는 Dropbox 어댑터를 프로젝트에 추가해 보겠습니다:
+커스텀 파일 시스템을 만들려면 Flysystem 어댑터가 필요합니다. 예를 들어, 커뮤니티에서 유지 관리되는 Dropbox 어댑터를 프로젝트에 추가해보겠습니다:
 
 ```shell
 composer require spatie/flysystem-dropbox
 ```
 
 <!-- Next, you can register the driver within the `boot` method of one of your application's [service providers](/docs/11.x/providers). To accomplish this, you should use the `extend` method of the `Storage` facade: -->
-다음으로, 애플리케이션의 [service providers](/docs/11.x/providers) 중 하나의 `boot` 메서드에서 드라이버를 등록할 수 있습니다. 이 작업을 위해서는 `Storage` 파사드의 `extend` 메서드를 사용합니다:
+그 다음, 애플리케이션의 [service providers](/docs/11.x/providers) 중 하나의 `boot` 메서드에서 드라이버를 등록할 수 있습니다. 이를 위해 `Storage` 파사드의 `extend` 메서드를 사용하세요:
 
 ```
 <?php
@@ -1027,7 +1027,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- The first argument of the `extend` method is the name of the driver and the second is a closure that receives the `$app` and `$config` variables. The closure must return an instance of `Illuminate\Filesystem\FilesystemAdapter`. The `$config` variable contains the values defined in `config/filesystems.php` for the specified disk. -->
-`extend` 메서드의 첫 번째 인수는 드라이버의 이름이고, 두 번째 인수는 `$app`과 `$config` 변수를 받는 클로저입니다. 이 클로저는 반드시 `Illuminate\Filesystem\FilesystemAdapter`의 인스턴스를 반환해야 합니다. `$config` 변수에는 지정한 디스크에 대해 `config/filesystems.php`에서 정의한 값이 들어 있습니다.
+`extend` 메서드의 첫 번째 인수는 드라이버 이름이며, 두 번째 인수는 `$app`과 `$config` 변수를 인수로 받는 클로저입니다. 클로저는 반드시 `Illuminate\Filesystem\FilesystemAdapter` 인스턴스를 반환해야 합니다. `$config`에는 지정한 디스크에 대해 `config/filesystems.php`에 정의된 값이 들어있습니다.
 
 <!-- Once you have created and registered the extension's service provider, you may use the `dropbox` driver in your `config/filesystems.php` configuration file. -->
 이 확장 서비스 프로바이더를 생성 및 등록한 후에는, `config/filesystems.php` 설정 파일에서 `dropbox` 드라이버를 사용할 수 있습니다.

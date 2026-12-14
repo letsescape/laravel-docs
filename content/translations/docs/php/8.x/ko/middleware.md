@@ -16,24 +16,24 @@
 ## Introduction
 
 <!-- Middleware provide a convenient mechanism for inspecting and filtering HTTP requests entering your application. For example, Laravel includes a middleware that verifies the user of your application is authenticated. If the user is not authenticated, the middleware will redirect the user to your application's login screen. However, if the user is authenticated, the middleware will allow the request to proceed further into the application. -->
-미들웨어는 여러분의 애플리케이션에 들어오는 HTTP 요청을 검사하고 필터링하는 데 편리한 방법을 제공합니다. 예를 들어, Laravel에는 사용자가 인증되었는지를 확인하는 미들웨어가 기본으로 포함되어 있습니다. 만약 사용자가 인증되지 않았다면, 미들웨어는 사용자를 애플리케이션의 로그인 화면으로 리다이렉트합니다. 반대로, 사용자가 인증된 경우에는 요청을 애플리케이션 내부로 더 깊게 전달합니다.
+Middleware는 애플리케이션으로 들어오는 HTTP 요청을 검사하고 필터링할 수 있는 편리한 메커니즘을 제공합니다. 예를 들어, Laravel에는 애플리케이션 사용자가 인증되었는지 확인하는 Middleware가 포함되어 있습니다. 사용자가 인증되지 않았다면 Middleware는 사용자를 애플리케이션의 로그인 화면으로 리디렉션합니다. 반대로 사용자가 인증되었다면 Middleware는 요청이 애플리케이션 안쪽으로 계속 진행되도록 허용합니다.
 
 <!-- Additional middleware can be written to perform a variety of tasks besides authentication. For example, a logging middleware might log all incoming requests to your application. There are several middleware included in the Laravel framework, including middleware for authentication and CSRF protection. All of these middleware are located in the `app/Http/Middleware` directory. -->
-인증 외에도 다양한 작업을 수행하는 추가 미들웨어를 직접 작성할 수 있습니다. 예를 들어, 로그를 남기는 미들웨어는 애플리케이션에 들어오는 모든 요청을 기록할 수 있습니다. Laravel 프레임워크에는 인증, CSRF 보호 등 여러 미들웨어가 기본으로 포함되어 있으며, 이 모든 미들웨어는 `app/Http/Middleware` 디렉터리에 위치합니다.
+이외에도 인증 외에 다양한 작업을 수행하는 추가적인 미들웨어를 직접 작성할 수 있습니다. 예를 들어, 로깅 미들웨어는 애플리케이션으로 들어오는 모든 요청을 기록할 수 있습니다. Laravel 프레임워크에는 인증, CSRF 보호 등 여러 미들웨어가 내장되어 있습니다. 이러한 모든 미들웨어는 `app/Http/Middleware` 디렉터리에 위치합니다.
 
 <a name="defining-middleware"></a>
 <!-- ## Defining Middleware -->
 ## Defining Middleware
 
 <!-- To create a new middleware, use the `make:middleware` Artisan command: -->
-새로운 미들웨어를 생성하려면 `make:middleware` Artisan 명령어를 사용합니다.
+새 Middleware를 생성하려면 `make:middleware` Artisan 명령어를 사용합니다.
 
 ```
 php artisan make:middleware EnsureTokenIsValid
 ```
 
 <!-- This command will place a new `EnsureTokenIsValid` class within your `app/Http/Middleware` directory. In this middleware, we will only allow access to the route if the supplied `token` input matches a specified value. Otherwise, we will redirect the users back to the `home` URI: -->
-이 명령어를 실행하면 `app/Http/Middleware` 디렉터리 내에 새로운 `EnsureTokenIsValid` 클래스가 생성됩니다. 이 미들웨어에서는 전달받은 `token` 입력값이 지정한 값과 일치하는 경우에만 해당 라우트에 접근할 수 있도록 허용합니다. 그렇지 않은 경우, 사용자를 `home` URI로 리다이렉트합니다.
+이 명령어를 실행하면, 새로운 `EnsureTokenIsValid` 클래스가 `app/Http/Middleware` 디렉터리에 생성됩니다. 예시 미들웨어에서는 전달받은 `token` 입력값이 미리 지정된 값과 일치하는 경우에만 라우트에 접근을 허용합니다. 그렇지 않으면 사용자를 `home` URI로 리다이렉트합니다.
 
 ```
 <?php
@@ -63,10 +63,10 @@ class EnsureTokenIsValid
 ```
 
 <!-- As you can see, if the given `token` does not match our secret token, the middleware will return an HTTP redirect to the client; otherwise, the request will be passed further into the application. To pass the request deeper into the application (allowing the middleware to "pass"), you should call the `$next` callback with the `$request`. -->
-위 예제에서 볼 수 있듯이, 전달받은 `token`이 우리가 지정한 시크릿 토큰과 일치하지 않으면 미들웨어는 HTTP 리다이렉트를 클라이언트에 반환합니다. 일치하는 경우에는 요청이 애플리케이션 내부로 더 깊게 전달됩니다. 미들웨어를 "통과"시켜 다음 단계로 요청을 전달하려면 `$next` 콜백에 `$request`를 전달해 호출해야 합니다.
+보시는 것처럼 주어진 `token`이 비밀 토큰과 일치하지 않으면 Middleware는 클라이언트에 HTTP 리디렉션을 반환합니다. 그렇지 않으면 요청은 애플리케이션 안쪽으로 더 전달됩니다. 요청을 애플리케이션 내부로 더 깊이 전달하려면, 즉 Middleware를 "통과"시키려면 `$request`와 함께 `$next` 콜백을 호출해야 합니다.
 
 <!-- It's best to envision middleware as a series of "layers" HTTP requests must pass through before they hit your application. Each layer can examine the request and even reject it entirely. -->
-미들웨어는 HTTP 요청이 애플리케이션에 도달하기 전에 거쳐야 하는 "여러 개의 계층"으로 생각하면 이해하기 쉽습니다. 각 계층은 요청을 검사하고, 필요하다면 요청 자체를 거부할 수도 있습니다.
+Middleware는 HTTP 요청이 애플리케이션에 도달하기 전에 반드시 통과해야 하는 일련의 "계층"으로 생각하는 것이 좋습니다. 각 계층은 요청을 검사할 수 있으며, 요청을 완전히 거부할 수도 있습니다.
 
 > [!TIP]
 > 모든 미들웨어는 [service container](/docs/8.x/container)를 통해 resolve(해결)됩니다. 따라서 미들웨어 생성자에 필요한 의존성을 타입힌트로 지정해 사용할 수 있습니다.
@@ -76,7 +76,7 @@ class EnsureTokenIsValid
 #### Middleware & Responses
 
 <!-- Of course, a middleware can perform tasks before or after passing the request deeper into the application. For example, the following middleware would perform some task **before** the request is handled by the application: -->
-물론, 미들웨어는 요청을 애플리케이션 내부로 넘기기 전이나 넘긴 후에 작업을 수행할 수 있습니다. 아래 예시의 미들웨어는 **요청이 애플리케이션에서 처리되기 전에** 작업을 수행합니다.
+미들웨어는 요청을 더 깊이 전달하기 전에 작업을 수행할 수도 있고, 전달한 뒤에 작업을 수행할 수도 있습니다. 예를 들어, 아래 예제는 요청이 애플리케이션에 도달하기 **이전**에 작업을 수행합니다.
 
 ```
 <?php
@@ -97,7 +97,7 @@ class BeforeMiddleware
 ```
 
 <!-- However, this middleware would perform its task **after** the request is handled by the application: -->
-반대로, 다음 미들웨어는 **요청이 애플리케이션에서 처리된 후에** 작업을 수행합니다.
+반면, 다음 미들웨어는 요청이 애플리케이션에서 처리된 **이후**에 작업을 수행합니다.
 
 ```
 <?php
@@ -128,14 +128,14 @@ class AfterMiddleware
 ### Global Middleware
 
 <!-- If you want a middleware to run during every HTTP request to your application, list the middleware class in the `$middleware` property of your `app/Http/Kernel.php` class. -->
-모든 HTTP 요청에 대해 미들웨어를 항상 실행하고 싶다면, `app/Http/Kernel.php` 클래스의 `$middleware` 속성에 해당 미들웨어 클래스를 추가하면 됩니다.
+모든 HTTP 요청마다 특정 미들웨어를 실행하고 싶다면, 해당 미들웨어 클래스를 `app/Http/Kernel.php` 파일의 `$middleware` 속성에 추가하면 됩니다.
 
 <a name="assigning-middleware-to-routes"></a>
 <!-- ### Assigning Middleware To Routes -->
 ### Assigning Middleware To Routes
 
 <!-- If you would like to assign middleware to specific routes, you should first assign the middleware a key in your application's `app/Http/Kernel.php` file. By default, the `$routeMiddleware` property of this class contains entries for the middleware included with Laravel. You may add your own middleware to this list and assign it a key of your choosing: -->
-특정 라우트에만 미들웨어를 적용하려면 먼저 애플리케이션의 `app/Http/Kernel.php` 파일에서 미들웨어에 키를 할당해야 합니다. 기본적으로 Laravel이 포함하는 미들웨어에 대해 `$routeMiddleware` 속성에 항목이 등록되어 있습니다. 이 목록에 직접 미들웨어를 추가하고 원하는 키로 정의할 수 있습니다.
+특정 라우트에만 미들웨어를 적용하고 싶은 경우, 먼저 애플리케이션의 `app/Http/Kernel.php` 파일에서 미들웨어에 키를 할당해야 합니다. 기본적으로 이 클래스의 `$routeMiddleware` 프로퍼티에는 Laravel에 내장된 미들웨어에 대한 엔트리가 포함되어 있습니다. 여기에 직접 만든 미들웨어도 추가하고, 원하는 키를 지정할 수 있습니다.
 
 ```
 // Within App\Http\Kernel class...
@@ -154,7 +154,7 @@ protected $routeMiddleware = [
 ```
 
 <!-- Once the middleware has been defined in the HTTP kernel, you may use the `middleware` method to assign middleware to a route: -->
-HTTP 커널에서 미들웨어를 정의한 후, 라우트에서 `middleware` 메서드로 미들웨어를 할당할 수 있습니다.
+미들웨어를 HTTP 커널에 정의한 후, 라우트에서 `middleware` 메서드를 사용하여 미들웨어를 할당할 수 있습니다.
 
 ```
 Route::get('/profile', function () {
@@ -163,7 +163,7 @@ Route::get('/profile', function () {
 ```
 
 <!-- You may assign multiple middleware to the route by passing an array of middleware names to the `middleware` method: -->
-여러 개의 미들웨어를 한 라우트에 할당하려면 `middleware` 메서드에 미들웨어 이름 배열을 전달하면 됩니다.
+여러 개의 미들웨어를 라우트에 할당하려면, 미들웨어 이름의 배열을 `middleware` 메서드에 전달하면 됩니다.
 
 ```
 Route::get('/', function () {
@@ -172,7 +172,7 @@ Route::get('/', function () {
 ```
 
 <!-- When assigning middleware, you may also pass the fully qualified class name: -->
-미들웨어 할당 시, 클래스명을 직접 사용해서 할당하는 것도 가능합니다.
+미들웨어를 할당할 때, 전체 네임스페이스를 포함한 클래스명을 직접 전달하는 것도 가능합니다.
 
 ```
 use App\Http\Middleware\EnsureTokenIsValid;
@@ -187,7 +187,7 @@ Route::get('/profile', function () {
 #### Excluding Middleware
 
 <!-- When assigning middleware to a group of routes, you may occasionally need to prevent the middleware from being applied to an individual route within the group. You may accomplish this using the `withoutMiddleware` method: -->
-여러 라우트를 그룹으로 묶어 미들웨어를 할당했을 때, 그룹에 속한 특정 라우트만 미들웨어의 적용을 제외하고 싶을 때가 있습니다. 이럴 때는 `withoutMiddleware` 메서드를 사용하면 됩니다.
+라우트 그룹에 Middleware를 할당할 때, 그룹 안의 개별 라우트에는 해당 Middleware가 적용되지 않도록 해야 할 때가 있습니다. 이때는 `withoutMiddleware` 메서드를 사용하면 됩니다.
 
 ```
 use App\Http\Middleware\EnsureTokenIsValid;
@@ -217,7 +217,7 @@ Route::withoutMiddleware([EnsureTokenIsValid::class])->group(function () {
 ```
 
 <!-- The `withoutMiddleware` method can only remove route middleware and does not apply to [global middleware](#global-middleware). -->
-`withoutMiddleware` 메서드는 라우트 미들웨어만 제거 가능하며, [global middleware](#global-middleware)에는 적용되지 않습니다.
+`withoutMiddleware` 메서드는 라우트 Middleware만 제거할 수 있으며, [global middleware](#global-middleware)에는 적용되지 않습니다.
 
 <a name="middleware-groups"></a>
 <!-- ### Middleware Groups -->
@@ -254,7 +254,7 @@ protected $middlewareGroups = [
 ```
 
 <!-- Middleware groups may be assigned to routes and controller actions using the same syntax as individual middleware. Again, middleware groups make it more convenient to assign many middleware to a route at once: -->
-미들웨어 그룹 역시 개별 미들웨어와 마찬가지로 라우트와 컨트롤러 액션에 할당할 수 있습니다. 그룹을 이용하면 많은 미들웨어를 한 번에 라우트에 할당할 수 있기 때문에 관리가 훨씬 편리해집니다.
+미들웨어 그룹도 단일 미들웨어와 동일한 문법으로 라우트 및 컨트롤러 액션에 할당할 수 있습니다. 미들웨어 그룹을 활용하면 여러 개의 미들웨어를 한 번에 라우트에 적용할 수 있어 매우 편리합니다.
 
 ```
 Route::get('/', function () {
@@ -302,7 +302,7 @@ protected $middlewarePriority = [
 ## Middleware Parameters
 
 <!-- Middleware can also receive additional parameters. For example, if your application needs to verify that the authenticated user has a given "role" before performing a given action, you could create an `EnsureUserHasRole` middleware that receives a role name as an additional argument. -->
-미들웨어는 추가적인 파라미터를 받을 수도 있습니다. 예를 들어, 인증된 사용자가 특정 "role"을 가지고 있는지 확인해야 하는 경우, `EnsureUserHasRole`이라는 미들웨어를 만들어 역할 이름(role name)을 추가 인수로 받을 수 있습니다.
+미들웨어는 추가적인 파라미터를 받을 수도 있습니다. 예를 들어, 특정 작업을 수행하기 전에 인증된 사용자가 특정 "role"을 가지고 있는지 확인해야 하는 경우, `EnsureUserHasRole`이라는 미들웨어를 만들어 역할 이름(role name)을 추가 인수로 받을 수 있습니다.
 
 <!-- Additional middleware parameters will be passed to the middleware after the `$next` argument: -->
 추가 미들웨어 파라미터는 `$next` 인자 뒤에 전달됩니다.
@@ -337,7 +337,7 @@ class EnsureUserHasRole
 ```
 
 <!-- Middleware parameters may be specified when defining the route by separating the middleware name and parameters with a `:`. Multiple parameters should be delimited by commas: -->
-미들웨어 파라미터는 라우트 정의 시 `:`(콜론)으로 미들웨어 이름과 파라미터를 구분해 지정할 수 있습니다. 여러 파라미터가 필요한 경우 쉼표로 구분합니다.
+미들웨어 파라미터는 라우트를 정의할 때, 미들웨어 이름과 파라미터를 `:`로 구분하여 전달할 수 있습니다. 여러 파라미터가 있다면 쉼표로 구분하면 됩니다.
 
 ```
 Route::put('/post/{id}', function ($id) {
@@ -350,7 +350,7 @@ Route::put('/post/{id}', function ($id) {
 ## Terminable Middleware
 
 <!-- Sometimes a middleware may need to do some work after the HTTP response has been sent to the browser. If you define a `terminate` method on your middleware and your web server is using FastCGI, the `terminate` method will automatically be called after the response is sent to the browser: -->
-경우에 따라 미들웨어가 HTTP 응답이 브라우저로 전송된 **후**에 추가 작업을 해야 할 수도 있습니다. 미들웨어에 `terminate` 메서드를 정의해두고, 웹 서버가 FastCGI로 동작 중이라면 응답이 브라우저에 전송된 후 자동으로 `terminate` 메서드가 호출됩니다.
+가끔 미들웨어가 HTTP 응답이 브라우저에 전송된 **이후**에 어떤 작업을 해야 할 때가 있습니다. 만약 미들웨어에 `terminate` 메서드를 정의하고 웹 서버가 FastCGI를 사용하고 있다면, 응답이 브라우저로 전송된 후에 자동으로 `terminate` 메서드가 호출됩니다.
 
 ```
 <?php

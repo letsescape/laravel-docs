@@ -22,20 +22,20 @@
 ## Introduction
 
 <!-- Packages are the primary way of adding functionality to Laravel. Packages might be anything from a great way to work with dates like [Carbon](https://github.com/briannesbitt/Carbon) or a package that allows you to associate files with Eloquent models like Spatie's [Laravel Media Library](https://github.com/spatie/laravel-medialibrary). -->
-패키지는 Laravel에 추가 기능을 더하는 주된 방법입니다. 패키지는 [Carbon](https://github.com/briannesbitt/Carbon)처럼 날짜를 다루기 좋은 방법을 제공하거나, Spatie의 [Laravel Media Library](https://github.com/spatie/laravel-medialibrary)처럼 Eloquent 모델에 파일을 연관시킬 수 있게 해 주는 등 다양한 목적을 가질 수 있습니다.
+패키지는 Laravel에 기능을 추가하는 주요 방법입니다. 패키지는 [Carbon](https://github.com/briannesbitt/Carbon)처럼 날짜를 다루기 위한 훌륭한 방법일 수도 있고, Spatie의 [Laravel Media Library](https://github.com/spatie/laravel-medialibrary)처럼 Eloquent 모델에 파일을 연동할 수 있도록 해주는 패키지일 수도 있습니다.
 
 <!-- There are different types of packages. Some packages are stand-alone, meaning they work with any PHP framework. Carbon and PHPUnit are examples of stand-alone packages. Any of these packages may be used with Laravel by requiring them in your `composer.json` file. -->
 패키지는 여러 종류가 있습니다. 일부 패키지는 독립형(stand-alone)이며, 어떤 PHP 프레임워크에서도 사용할 수 있습니다. Carbon과 PHPUnit이 그 예입니다. 이러한 패키지는 `composer.json` 파일에 추가하기만 하면 Laravel에서도 사용할 수 있습니다.
 
 <!-- On the other hand, other packages are specifically intended for use with Laravel. These packages may have routes, controllers, views, and configuration specifically intended to enhance a Laravel application. This guide primarily covers the development of those packages that are Laravel specific. -->
-반면, Laravel 전용으로 개발된 패키지들도 있습니다. 이러한 패키지는 Laravel 애플리케이션을 확장할 수 있도록 라우트, 컨트롤러, 뷰, 설정 파일 등을 함께 제공합니다. 이 문서는 주로 Laravel에 특화된 그런 패키지 개발 방법을 다룹니다.
+반대로, 일부 패키지는 오직 Laravel에서 사용하기 위한 목적으로 만들어집니다. 이런 패키지에는 Laravel 애플리케이션을 확장하는 데 적합한 라우트, 컨트롤러, 뷰, 설정 등이 포함돼 있을 수 있습니다. 이 가이드는 주로 Laravel에 특화된 패키지를 개발하는 방법을 다룹니다.
 
 <a name="a-note-on-facades"></a>
 <!-- ### A Note on Facades -->
 ### A Note on Facades
 
 <!-- When writing a Laravel application, it generally does not matter if you use contracts or facades since both provide essentially equal levels of testability. However, when writing packages, your package will not typically have access to all of Laravel's testing helpers. If you would like to be able to write your package tests as if the package were installed inside a typical Laravel application, you may use the [Orchestral Testbench](https://github.com/orchestral/testbench) package. -->
-Laravel 애플리케이션을 개발할 때는 contracts(계약)나 파사드(facade) 중 어떤 것을 사용해도 테스트 가능성이 거의 동일하기 때문에 큰 차이가 없습니다. 하지만 패키지를 개발할 때는 Laravel의 테스트 헬퍼 전체에 항상 접근할 수 없는 경우가 많습니다. 패키지 테스트도 일반 Laravel 애플리케이션에 설치된 것처럼 작성하고 싶다면, [Orchestral Testbench](https://github.com/orchestral/testbench) 패키지를 사용할 수 있습니다.
+Laravel 애플리케이션을 개발할 때는 contracts나 facades 모두 테스트 가능성 측면에서 거의 동일하므로 어느 것을 사용해도 큰 문제가 되지 않습니다. 그러나 패키지를 개발할 때는 Laravel의 모든 테스트 헬퍼를 사용할 수 없는 경우가 많습니다. 패키지의 테스트를 일반적인 Laravel 애플리케이션 안에 설치된 것처럼 작성하려면 [Orchestral Testbench](https://github.com/orchestral/testbench) 패키지를 사용할 수 있습니다.
 
 <a name="package-discovery"></a>
 <!-- ## Package Discovery -->
@@ -65,7 +65,7 @@ Laravel 애플리케이션의 `config/app.php` 설정 파일에는 `providers` �
 #### Opting Out of Package Discovery
 
 <!-- If you are the consumer of a package and would like to disable package discovery for a package, you may list the package name in the `extra` section of your application's `composer.json` file: -->
-패키지를 사용하는 입장이고 특정 패키지의 자동 발견을 끄고 싶다면, 애플리케이션의 `composer.json` 파일의 `extra` 섹션에서 패키지 이름을 명시할 수 있습니다:
+패키지를 사용하는 입장에서 패키지 자동 발견을 비활성화하고 싶을 때는, 애플리케이션의 `composer.json` 파일 `extra` 섹션에 패키지 이름을 추가하면 됩니다.
 
 ```json
 "extra": {
@@ -78,7 +78,7 @@ Laravel 애플리케이션의 `config/app.php` 설정 파일에는 `providers` �
 ```
 
 <!-- You may disable package discovery for all packages using the `*` character inside of your application's `dont-discover` directive: -->
-애플리케이션의 `dont-discover` 디렉티브에 `*` 문자를 사용하면, 모든 패키지의 자동 발견을 한 번에 비활성화할 수 있습니다:
+애플리케이션의 `dont-discover` 항목에서 `*` 문자를 사용하면 모든 패키지의 자동 발견을 비활성화할 수도 있습니다:
 
 ```json
 "extra": {
@@ -95,10 +95,10 @@ Laravel 애플리케이션의 `config/app.php` 설정 파일에는 `providers` �
 ## Service Providers
 
 <!-- [Service providers](/docs/10.x/providers) are the connection point between your package and Laravel. A service provider is responsible for binding things into Laravel's [service container](/docs/10.x/container) and informing Laravel where to load package resources such as views, configuration, and language files. -->
-[Service providers](/docs/10.x/providers)는 패키지와 Laravel을 연결하는 지점입니다. 서비스 프로바이더는 Laravel의 [service container](/docs/10.x/container)에 다양한 객체를 바인딩하거나, 뷰, 설정, 언어 파일 등 패키지의 리소스를 어디서 로드할지 Laravel에 알려주는 역할을 합니다.
+[Service providers](/docs/10.x/providers)는 패키지와 Laravel을 연결해주는 중개자 역할을 합니다. 서비스 프로바이더는 Laravel의 [service container](/docs/10.x/container)에 다양한 객체를 바인딩하고, 패키지의 뷰, 설정, 언어 파일 등 리소스의 위치를 Laravel에 알려주는 책임을 집니다.
 
 <!-- A service provider extends the `Illuminate\Support\ServiceProvider` class and contains two methods: `register` and `boot`. The base `ServiceProvider` class is located in the `illuminate/support` Composer package, which you should add to your own package's dependencies. To learn more about the structure and purpose of service providers, check out [their documentation](/docs/10.x/providers). -->
-서비스 프로바이더는 `Illuminate\Support\ServiceProvider` 클래스를 상속하며, `register`와 `boot`라는 두 가지 메서드를 가지고 있습니다. 기본 `ServiceProvider` 클래스는 `illuminate/support` Composer 패키지에 포함되어 있으니, 자신의 패키지 의존성 목록에 추가해야 합니다. 서비스 프로바이더의 구조와 용도에 대한 자세한 내용은 [their documentation](/docs/10.x/providers)를 참고하세요.
+서비스 프로바이더는 `Illuminate\Support\ServiceProvider` 클래스를 확장하며, `register`와 `boot`라는 두 가지 메서드를 가집니다. 기본 `ServiceProvider` 클래스는 `illuminate/support` Composer 패키지에 포함되어 있으므로, 이를 패키지 의존성에 추가해야 합니다. 서비스 프로바이더의 구조와 목적에 대해 더 자세히 알고 싶다면 [their documentation](/docs/10.x/providers)를 참고하세요.
 
 <a name="resources"></a>
 <!-- ## Resources -->
@@ -109,7 +109,7 @@ Laravel 애플리케이션의 `config/app.php` 설정 파일에는 `providers` �
 ### Configuration
 
 <!-- Typically, you will need to publish your package's configuration file to the application's `config` directory. This will allow users of your package to easily override your default configuration options. To allow your configuration files to be published, call the `publishes` method from the `boot` method of your service provider: -->
-보통 패키지의 설정 파일은 애플리케이션의 `config` 디렉터리로 퍼블리시(publish)할 필요가 있습니다. 이를 통해 패키지 사용자가 기본 설정 값을 손쉽게 수정할 수 있습니다. 설정 파일을 퍼블리시할 수 있도록 하려면, 서비스 프로바이더의 `boot` 메서드에서 `publishes` 메서드를 호출합니다:
+일반적으로 패키지의 설정 파일을 애플리케이션의 `config` 디렉터리에 퍼블리시해주어야 합니다. 이를 통해 패키지 사용자가 기본 설정 값을 쉽게 오버라이드할 수 있습니다. 설정 파일을 퍼블리시할 수 있도록 하려면, 서비스 프로바이더의 `boot` 메서드에서 `publishes` 메서드를 호출하세요:
 
 ```
 /**
@@ -124,7 +124,7 @@ public function boot(): void
 ```
 
 <!-- Now, when users of your package execute Laravel's `vendor:publish` command, your file will be copied to the specified publish location. Once your configuration has been published, its values may be accessed like any other configuration file: -->
-이제 패키지 사용자가 Laravel의 `vendor:publish` 명령어를 실행하면, 설정 파일이 지정한 위치로 복사됩니다. 설정 파일이 퍼블리시되고 나면, 일반 설정 파일과 동일하게 값을 참조할 수 있습니다:
+이제 패키지 사용자가 Laravel의 `vendor:publish` 명령어를 실행하면 설정 파일이 지정된 위치에 복사됩니다. 설정 파일이 퍼블리시된 후에는 일반 설정 파일처럼 값을 읽을 수 있습니다:
 
 ```
 $value = config('courier.option');
@@ -138,10 +138,10 @@ $value = config('courier.option');
 #### Default Package Configuration
 
 <!-- You may also merge your own package configuration file with the application's published copy. This will allow your users to define only the options they actually want to override in the published copy of the configuration file. To merge the configuration file values, use the `mergeConfigFrom` method within your service provider's `register` method. -->
-패키지의 기본 설정 파일을 애플리케이션에 퍼블리시된 복사본과 병합할 수도 있습니다. 이를 통해 사용자는 오버라이드하려는 옵션만 직접 설정 파일에 작성하면 됩니다. 설정 파일 값을 병합하려면 서비스 프로바이더의 `register` 메서드에서 `mergeConfigFrom` 메서드를 사용하세요.
+패키지의 설정 파일을 애플리케이션에 퍼블리시된 복사본과 병합(merge)할 수도 있습니다. 이렇게 하면 사용자는 오버라이드하고 싶은 옵션만 설정 파일에 정의해 두면 됩니다. 설정 값 병합은 서비스 프로바이더의 `register` 메서드에서 `mergeConfigFrom` 메서드를 사용하면 됩니다.
 
 <!-- The `mergeConfigFrom` method accepts the path to your package's configuration file as its first argument and the name of the application's copy of the configuration file as its second argument: -->
-`mergeConfigFrom` 메서드는 첫 번째 인수로 패키지 설정 파일 경로를, 두 번째 인수로 애플리케이션 설정 파일의 이름을 받습니다:
+`mergeConfigFrom` 메서드는 첫 번째 인수로 패키지 설정 파일 경로, 두 번째 인수로 애플리케이션에서 사용할 설정 이름을 받습니다:
 
 ```
 /**
@@ -180,7 +180,7 @@ public function boot(): void
 ### Migrations
 
 <!-- If your package contains [database migrations](/docs/10.x/migrations), you may use the `loadMigrationsFrom` method to inform Laravel how to load them. The `loadMigrationsFrom` method accepts the path to your package's migrations as its only argument: -->
-패키지에 [database migrations](/docs/10.x/migrations)이 포함되어 있다면, `loadMigrationsFrom` 메서드를 사용해 Laravel에 마이그레이션을 등록할 수 있습니다. `loadMigrationsFrom` 메서드는 패키지의 마이그레이션 경로를 인수로 받습니다:
+패키지에 [database migrations](/docs/10.x/migrations)이 포함되어 있다면, `loadMigrationsFrom` 메서드를 사용해 Laravel에 마이그레이션을 등록할 수 있습니다. `loadMigrationsFrom` 메서드는 패키지의 마이그레이션 경로만 인수로 받습니다:
 
 ```
 /**
@@ -200,7 +200,7 @@ public function boot(): void
 ### Language Files
 
 <!-- If your package contains [language files](/docs/10.x/localization), you may use the `loadTranslationsFrom` method to inform Laravel how to load them. For example, if your package is named `courier`, you should add the following to your service provider's `boot` method: -->
-패키지에 [language files](/docs/10.x/localization)이 포함되어 있다면, `loadTranslationsFrom` 메서드를 사용해 Laravel에 해당 위치를 알려줄 수 있습니다. 예를 들어 패키지 이름이 `courier`라면, 서비스 프로바이더의 `boot` 메서드에 다음과 같이 추가합니다:
+패키지에 [language files](/docs/10.x/localization)이 있다면, `loadTranslationsFrom` 메서드를 사용하여 Laravel이 이를 어떻게 로드해야 하는지 지정할 수 있습니다. 예를 들어 패키지명이 `courier`라면, 서비스 프로바이더의 `boot` 메서드에 다음을 추가합니다:
 
 ```
 /**
@@ -213,14 +213,14 @@ public function boot(): void
 ```
 
 <!-- Package translation lines are referenced using the `package::file.line` syntax convention. So, you may load the `courier` package's `welcome` line from the `messages` file like so: -->
-패키지 내 번역문은 `package::file.line` 형식의 문법으로 참조합니다. 따라서, `courier` 패키지의 `messages` 파일 안에 있는 `welcome` 번역문을 다음과 같이 불러올 수 있습니다:
+패키지 번역 라인은 `package::file.line` 형식으로 참조할 수 있습니다. 예를 들어, `courier` 패키지의 `messages` 파일에서 `welcome` 라인을 불러오려면 다음과 같이 합니다:
 
 ```
 echo trans('courier::messages.welcome');
 ```
 
 <!-- You can register JSON translation files for your package using the `loadJsonTranslationsFrom` method. This method accepts the path to the directory that contains your package's JSON translation files: -->
-패키지의 JSON 번역 파일을 등록하려면 `loadJsonTranslationsFrom` 메서드를 사용하세요. 이 메서드는 JSON 번역 파일이 있는 디렉터리 경로를 인수로 받습니다:
+패키지용 JSON 번역 파일을 등록하려면 `loadJsonTranslationsFrom` 메서드를 사용할 수 있습니다. 이 메서드는 패키지의 JSON 번역 파일이 들어있는 디렉터리 경로를 받습니다:
 
 ```php
 /**
@@ -237,7 +237,7 @@ public function boot(): void
 #### Publishing Language Files
 
 <!-- If you would like to publish your package's language files to the application's `lang/vendor` directory, you may use the service provider's `publishes` method. The `publishes` method accepts an array of package paths and their desired publish locations. For example, to publish the language files for the `courier` package, you may do the following: -->
-패키지의 언어 파일을 애플리케이션의 `lang/vendor` 디렉터리로 퍼블리시하려면, 서비스 프로바이더의 `publishes` 메서드를 사용하면 됩니다. `publishes` 메서드는 패키지의 경로와 복사 위치를 배열로 받습니다. 예를 들어 `courier` 패키지의 언어 파일을 퍼블리시하려면 다음과 같이 합니다:
+패키지의 언어 파일을 애플리케이션의 `lang/vendor` 디렉터리로 퍼블리시하려면, 서비스 프로바이더의 `publishes` 메서드를 사용할 수 있습니다. `publishes` 메서드는 패키지 경로와 퍼블리시 대상 경로의 배열을 받습니다. 예를 들어 `courier` 패키지의 언어 파일을 퍼블리시하려면 다음과 같이 할 수 있습니다:
 
 ```
 /**
@@ -254,7 +254,7 @@ public function boot(): void
 ```
 
 <!-- Now, when users of your package execute Laravel's `vendor:publish` Artisan command, your package's language files will be published to the specified publish location. -->
-이제 패키지 사용자가 Laravel의 `vendor:publish` 아티즌 명령어를 실행하면, 패키지의 언어 파일이 지정한 퍼블리시 위치로 복사됩니다.
+이제 패키지 사용자가 Laravel의 `vendor:publish` 아티즌 명령어를 실행하면, 패키지의 언어 파일이 지정된 위치로 퍼블리시됩니다.
 
 <a name="views"></a>
 <!-- ### Views -->
@@ -274,7 +274,7 @@ public function boot(): void
 ```
 
 <!-- Package views are referenced using the `package::view` syntax convention. So, once your view path is registered in a service provider, you may load the `dashboard` view from the `courier` package like so: -->
-패키지 뷰는 `package::view` 형식의 문법으로 참조할 수 있습니다. 예를 들어 `courier` 패키지의 `dashboard` 뷰를 사용하려면 다음과 같이 호출합니다:
+패키지 뷰는 `package::view` 문법으로 참조할 수 있습니다. 따라서 뷰 경로가 등록되면 아래와 같이 `courier` 패키지의 `dashboard` 뷰를 불러올 수 있습니다:
 
 ```
 Route::get('/dashboard', function () {
@@ -287,14 +287,14 @@ Route::get('/dashboard', function () {
 #### Overriding Package Views
 
 <!-- When you use the `loadViewsFrom` method, Laravel actually registers two locations for your views: the application's `resources/views/vendor` directory and the directory you specify. So, using the `courier` package as an example, Laravel will first check if a custom version of the view has been placed in the `resources/views/vendor/courier` directory by the developer. Then, if the view has not been customized, Laravel will search the package view directory you specified in your call to `loadViewsFrom`. This makes it easy for package users to customize / override your package's views. -->
-`loadViewsFrom` 메서드를 사용하면, Laravel은 실제로 두 위치에 대해 뷰를 검색하게 됩니다: 애플리케이션의 `resources/views/vendor` 디렉터리와, 지정한 패키지 뷰 디렉터리입니다. 예를 들어 `courier` 패키지의 경우, Laravel은 먼저 개발자가 `resources/views/vendor/courier` 디렉터리에 커스텀 뷰를 추가했는지 확인하고, 없다면 `loadViewsFrom` 호출에서 지정한 패키지 뷰 디렉터리를 참조합니다. 이 방식 덕분에 패키지 사용자는 손쉽게 패키지 뷰를 커스터마이즈하거나 오버라이드할 수 있습니다.
+`loadViewsFrom` 메서드를 사용하면, Laravel은 실제로 두 개의 경로를 뷰 위치로 등록합니다. 첫 번째는 애플리케이션의 `resources/views/vendor` 디렉터리이고, 두 번째는 여러분이 지정한 디렉터리입니다. 예를 들어, `courier` 패키지라면 Laravel은 먼저 개발자가 `resources/views/vendor/courier` 디렉터리에 커스텀 뷰를 두었는지 확인하고, 없으면 `loadViewsFrom` 호출에서 지정한 패키지의 뷰 디렉터리를 사용합니다. 이 방식 덕분에 패키지 사용자는 패키지 뷰를 손쉽게 커스터마이즈/오버라이드할 수 있습니다.
 
 <a name="publishing-views"></a>
 <!-- #### Publishing Views -->
 #### Publishing Views
 
 <!-- If you would like to make your views available for publishing to the application's `resources/views/vendor` directory, you may use the service provider's `publishes` method. The `publishes` method accepts an array of package view paths and their desired publish locations: -->
-패키지의 뷰 파일을 애플리케이션의 `resources/views/vendor` 디렉터리로 퍼블리시할 수 있게 하려면, 서비스 프로바이더의 `publishes` 메서드를 사용하면 됩니다. `publishes` 메서드는 패키지의 뷰 경로와, 복사할 위치를 배열로 받습니다:
+패키지의 뷰 파일을 애플리케이션의 `resources/views/vendor` 디렉터리로 퍼블리시하고 싶다면, 서비스 프로바이더의 `publishes` 메서드를 사용할 수 있습니다. `publishes` 메서드는 패키지 뷰 경로와 퍼블리시 대상 경로의 배열을 인수로 받습니다:
 
 ```
 /**
@@ -311,14 +311,14 @@ public function boot(): void
 ```
 
 <!-- Now, when users of your package execute Laravel's `vendor:publish` Artisan command, your package's views will be copied to the specified publish location. -->
-이제 패키지 사용자가 `vendor:publish` 아티즌 명령어를 실행하면, 패키지의 뷰가 지정한 위치로 복사됩니다.
+이제 패키지 사용자가 Laravel의 `vendor:publish` 아티즌 명령어를 실행하면, 패키지의 뷰가 지정된 위치로 복사됩니다.
 
 <a name="view-components"></a>
 <!-- ### View Components -->
 ### View Components
 
 <!-- If you are building a package that utilizes Blade components or placing components in non-conventional directories, you will need to manually register your component class and its HTML tag alias so that Laravel knows where to find the component. You should typically register your components in the `boot` method of your package's service provider: -->
-패키지에서 Blade 컴포넌트를 사용하거나, 컴포넌트를 일반적인 디렉터리 이외의 위치에 둘 경우, 컴포넌트 클래스와 HTML 태그 별칭을 직접 등록해야 Laravel이 해당 컴포넌트를 인식할 수 있습니다. 보통 패키지 서비스 프로바이더의 `boot` 메서드에서 컴포넌트를 등록하게 됩니다:
+패키지에 Blade 컴포넌트를 포함하거나, 표준이 아닌 디렉터리 위치에 컴포넌트를 두는 경우에는 컴포넌트 클래스와 HTML 태그 별칭을 직접 등록해야 Laravel이 해당 컴포넌트를 올바르게 사용할 수 있습니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 컴포넌트를 등록합니다.
 
 ```
 use Illuminate\Support\Facades\Blade;
@@ -345,7 +345,7 @@ public function boot(): void
 #### Autoloading Package Components
 
 <!-- Alternatively, you may use the `componentNamespace` method to autoload component classes by convention. For example, a `Nightshade` package might have `Calendar` and `ColorPicker` components that reside within the `Nightshade\Views\Components` namespace: -->
-또는 `componentNamespace` 메서드를 사용해 네임스페이스 별로 컴포넌트 클래스를 자동으로 로드할 수도 있습니다. 예를 들어, `Nightshade` 패키지에 `Calendar`와 `ColorPicker` 컴포넌트가 있고, 이들이 `Nightshade\Views\Components` 네임스페이스에 있다면 다음과 같이 등록합니다:
+또는, `componentNamespace` 메서드를 사용하면 네임스페이스에 따라 컴포넌트 클래스를 자동으로 로드할 수 있습니다. 예를 들어 `Nightshade` 패키지에 `Calendar`와 `ColorPicker` 컴포넌트가 `Nightshade\Views\Components` 네임스페이스에 있다면 다음과 같이 등록하면 됩니다:
 
 ```
 use Illuminate\Support\Facades\Blade;
@@ -360,7 +360,7 @@ public function boot(): void
 ```
 
 <!-- This will allow the usage of package components by their vendor namespace using the `package-name::` syntax: -->
-이렇게 하면 `package-name::` 문법을 사용해 벤더 네임스페이스로 패키지 컴포넌트를 사용할 수 있습니다:
+이렇게 하면 `package-name::` 구문을 사용하여 벤더 네임스페이스로 패키지 컴포넌트를 사용할 수 있습니다:
 
 ```blade
 <x-nightshade::calendar />
@@ -368,14 +368,14 @@ public function boot(): void
 ```
 
 <!-- Blade will automatically detect the class that's linked to this component by pascal-casing the component name. Subdirectories are also supported using "dot" notation. -->
-Blade는 컴포넌트 이름을 파스칼 케이스로 변환해 해당 클래스를 자동으로 찾습니다. 또한, 하위 디렉터리도 "dot" 표기법으로 지원합니다.
+Blade는 컴포넌트 이름을 파스칼 케이스(Pascal Case)로 변환하여 해당 클래스와 자동으로 연결합니다. "dot" 표기법을 통해 하위 디렉터리도 지원됩니다.
 
 <a name="anonymous-components"></a>
 <!-- #### Anonymous Components -->
 #### Anonymous Components
 
 <!-- If your package contains anonymous components, they must be placed within a `components` directory of your package's "views" directory (as specified by the [`loadViewsFrom` method](#views)). Then, you may render them by prefixing the component name with the package's view namespace: -->
-패키지에 익명(anonymous) Blade 컴포넌트가 있다면, 반드시 "views" 디렉터리 내에 `components`라는 하위 디렉터리에 두어야 합니다([`loadViewsFrom` method](#views)에 지정한 경로 기준). 이후 뷰 네임스페이스를 컴포넌트명 앞에 붙여 렌더링할 수 있습니다:
+패키지에 익명 컴포넌트가 포함되어 있다면, 컴포넌트는 반드시 패키지 "views" 디렉터리의 `components` 폴더 안에 배치해야 합니다([`loadViewsFrom` method](#views)에서 지정한 경로 기준). 렌더링 시에는 패키지 뷰 네임스페이스를 접두사로 붙이면 됩니다.
 
 ```blade
 <x-courier::alert />
@@ -386,7 +386,7 @@ Blade는 컴포넌트 이름을 파스칼 케이스로 변환해 해당 클래�
 ### "About" Artisan Command
 
 <!-- Laravel's built-in `about` Artisan command provides a synopsis of the application's environment and configuration. Packages may push additional information to this command's output via the `AboutCommand` class. Typically, this information may be added from your package service provider's `boot` method: -->
-Laravel의 기본 내장 아티즌 명령어인 `about`은 애플리케이션의 환경 및 설정 요약 정보를 제공합니다. 패키지는 `AboutCommand` 클래스를 통해 이 명령어의 출력에 추가 정보를 표시할 수 있습니다. 일반적으로, 패키지의 서비스 프로바이더 `boot` 메서드 내에서 정보를 등록합니다:
+Laravel의 기본 `about` 아티즌 명령어는 애플리케이션의 환경과 설정을 요약해서 보여줍니다. 패키지도 추가 정보를 `AboutCommand` 클래스를 통해 이 명령어의 출력에 추가할 수 있습니다. 일반적으로 이 정보는 패키지 서비스 프로바이더의 `boot` 메서드에서 추가합니다:
 
 ```
 use Illuminate\Foundation\Console\AboutCommand;
@@ -430,7 +430,7 @@ public function boot(): void
 ## Public Assets
 
 <!-- Your package may have assets such as JavaScript, CSS, and images. To publish these assets to the application's `public` directory, use the service provider's `publishes` method. In this example, we will also add a `public` asset group tag, which may be used to easily publish groups of related assets: -->
-패키지에 JavaScript, CSS, 이미지와 같은 에셋 파일이 포함되어 있을 수 있습니다. 이런 파일을 애플리케이션의 `public` 디렉터리로 퍼블리시하려면, 서비스 프로바이더의 `publishes` 메서드를 사용하세요. 아래 예시에서는 `public` 에셋 그룹 태그도 추가하는데, 이는 연관된 에셋 그룹을 간편하게 퍼블리시할 때 유용합니다:
+패키지에는 JavaScript, CSS, 이미지 등의 에셋이 포함될 수 있습니다. 이런 퍼블릭 에셋을 애플리케이션의 `public` 디렉터리로 퍼블리시하려면, 서비스 프로바이더의 `publishes` 메서드를 사용합니다. 아래 예시는 `public` 에셋 그룹 태그도 추가하여 관련 에셋을 그룹 단위로 쉽게 퍼블리시할 수 있도록 했습니다:
 
 ```
 /**

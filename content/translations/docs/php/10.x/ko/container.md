@@ -24,7 +24,7 @@
 ## Introduction
 
 <!-- The Laravel service container is a powerful tool for managing class dependencies and performing dependency injection. Dependency injection is a fancy phrase that essentially means this: class dependencies are "injected" into the class via the constructor or, in some cases, "setter" methods. -->
-Laravel 서비스 컨테이너는 클래스 의존성을 관리하고, 의존성 주입을 수행하는 데 강력한 도구입니다. 여기서 의존성 주입이란, 클래스가 필요로 하는 객체(의존성)를 생성자 또는 경우에 따라 "setter" 메서드를 통해 클래스 내부로 "주입"하는 기법을 의미합니다.
+Laravel의 서비스 컨테이너는 클래스 간의 의존성을 관리하고, 의존성 주입(dependency injection)을 수행하는 데 매우 강력한 도구입니다. 의존성 주입이란, 클래스가 필요로 하는 의존성 객체를 생성자 혹은 일부 경우 ‘세터(setter)’ 메서드를 통해 “주입”하는 방식입니다.
 
 <!-- Let's look at a simple example: -->
 간단한 예제를 살펴보겠습니다.
@@ -64,14 +64,14 @@ class UserController extends Controller
 위 예시에서 `UserController`는 데이터 소스에서 사용자 정보를 조회해야 합니다. 이를 위해 사용자 정보를 가져올 수 있는 서비스를 **주입**합니다. 이때 `UserRepository`는 일반적으로 [Eloquent](/docs/10.x/eloquent)를 사용해 데이터베이스에서 사용자 정보를 추출합니다. 하지만 리포지토리를 주입했기 때문에 언제든지 다른 구현체로 쉽게 대체할 수 있습니다. 또한 애플리케이션 테스트 시에는 `UserRepository`의 더미 구현(모의 객체, mock)을 만들어 사용할 수도 있습니다.
 
 <!-- A deep understanding of the Laravel service container is essential to building a powerful, large application, as well as for contributing to the Laravel core itself. -->
-Laravel 서비스 컨테이너를 깊이 있게 이해하는 것은 강력하고 대규모의 애플리케이션을 만들 때뿐만 아니라, Laravel 핵심(코어)에 기여할 때에도 필수적인 지식입니다.
+Laravel 서비스 컨테이너의 동작 원리를 깊이 있게 이해하는 것은 대규모 강력한 애플리케이션을 효율적으로 개발하거나 Laravel 코어에 기여하고자 할 때 반드시 필요합니다.
 
 <a name="zero-configuration-resolution"></a>
 <!-- ### Zero Configuration Resolution -->
 ### Zero Configuration Resolution
 
 <!-- If a class has no dependencies or only depends on other concrete classes (not interfaces), the container does not need to be instructed on how to resolve that class. For example, you may place the following code in your `routes/web.php` file: -->
-클래스가 의존성 없이 단독으로 존재하거나, 또는 다른 구체 클래스(인터페이스가 아닌)만을 의존할 경우에는, 컨테이너에 해당 클래스를 어떻게 해석해야 할지 별도의 안내가 필요하지 않습니다. 예를 들어, 아래와 같은 코드를 `routes/web.php` 파일에 작성할 수 있습니다.
+클래스에 별도의 의존성이 없거나, 오로지 구체 클래스만(인터페이스가 아닌) 의존하는 경우, 해당 클래스를 어떻게 해결할지 서비스 컨테이너에 별도의 설정을 할 필요가 없습니다. 예를 들어, `routes/web.php` 파일에 아래와 같은 코드를 작성할 수 있습니다.
 
 ```
 <?php
@@ -87,17 +87,17 @@ Route::get('/', function (Service $service) {
 ```
 
 <!-- In this example, hitting your application's `/` route will automatically resolve the `Service` class and inject it into your route's handler. This is game changing. It means you can develop your application and take advantage of dependency injection without worrying about bloated configuration files. -->
-이 예제에서, 애플리케이션의 `/` 라우트를 요청하면 `Service` 클래스가 자동으로 해석되어 라우트 핸들러에 주입됩니다. 이 기능은 개발 방식에 혁신적 변화를 가져옵니다. 즉, 복잡한 설정 파일을 신경 쓸 필요 없이, 의존성 주입의 강점을 즉시 활용할 수 있습니다.
+이 예제에서 애플리케이션의 `/` 경로로 접속하면, 컨테이너가 `Service` 클래스를 자동으로 해석하여 라우트 핸들러에 주입합니다. 이는 상당한 변화입니다. 즉, 번거로운 설정 파일 없이도, 의존성 주입의 이점을 누리면서 애플리케이션을 개발할 수 있습니다.
 
 <!-- Thankfully, many of the classes you will be writing when building a Laravel application automatically receive their dependencies via the container, including [controllers](/docs/10.x/controllers), [event listeners](/docs/10.x/events), [middleware](/docs/10.x/middleware), and more. Additionally, you may type-hint dependencies in the `handle` method of [queued jobs](/docs/10.x/queues). Once you taste the power of automatic and zero configuration dependency injection it feels impossible to develop without it. -->
-실제로, Laravel 애플리케이션에서 작성하는 컨트롤러([controllers](/docs/10.x/controllers)), 이벤트 리스너([event listeners](/docs/10.x/events)), 미들웨어([middleware](/docs/10.x/middleware)) 등 대부분의 클래스들은 자동으로 컨테이너를 통해 필요한 의존성을 전달받습니다. 또한 [queued jobs](/docs/10.x/queues)의 `handle` 메서드에서도 의존성을 타입힌트로 명확하게 지정할 수 있습니다. 자동이면서도 별도 설정 없는 의존성 주입의 강력함을 한 번 경험하면, 이 기능 없이 개발하기가 어려워질 것입니다.
+다행히도 Laravel 애플리케이션을 개발할 때 작성하는 많은 클래스들은 서비스 컨테이너를 통해 의존성을 자동으로 주입받습니다. 여기에는 [controllers](/docs/10.x/controllers), [event listeners](/docs/10.x/events), [middleware](/docs/10.x/middleware) 등이 포함됩니다. 또한, [queued jobs](/docs/10.x/queues)의 `handle` 메서드에 의존성을 타입힌트로 지정하면 주입받을 수 있습니다. 이런 자동, 무설정(제로 설정) 의존성 주입의 강력함을 한 번 경험하면, 이를 사용하지 않고는 개발할 수 없게 됩니다.
 
 <a name="when-to-use-the-container"></a>
 <!-- ### When to Utilize the Container -->
 ### When to Utilize the Container
 
 <!-- Thanks to zero configuration resolution, you will often type-hint dependencies on routes, controllers, event listeners, and elsewhere without ever manually interacting with the container. For example, you might type-hint the `Illuminate\Http\Request` object on your route definition so that you can easily access the current request. Even though we never have to interact with the container to write this code, it is managing the injection of these dependencies behind the scenes: -->
-제로 설정 해석 덕분에, 여러분은 라우트, 컨트롤러, 이벤트 리스너 등 곳곳에 의존성을 타입힌트로 지정하기만 해도, 컨테이너와 직접적으로 상호작용하지 않고도 많은 기능을 쓸 수 있습니다. 예를 들어, 라우트에서 현재 요청 정보를 간편하게 사용하기 위해 `Illuminate\Http\Request` 객체를 타입힌트로 지정할 수 있습니다. 이렇게 작성해도 우리가 직접 컨테이너를 다루는 코드는 없지만, 실제로는 컨테이너가 내부적으로 이러한 의존성의 주입을 처리합니다.
+제로 설정 자동 해석 덕분에, 라우트, 컨트롤러, 이벤트 리스너 등 여러 곳에서 타입힌트만으로 자연스럽게 의존성을 주입받을 수 있으며, 컨테이너와 직접 상호작용할 필요가 거의 없습니다. 예를 들어, 현재 요청에 쉽게 접근하기 위해 라우트 정의에서 `Illuminate\Http\Request` 객체를 타입힌트로 지정할 수 있습니다. 아래 코드를 작성할 때 컨테이너와 직접 상호작용하지 않아도, 실제로 컨테이너가 이 의존성을 관리합니다.
 
 ```
 use Illuminate\Http\Request;
@@ -129,7 +129,7 @@ Route::get('/', function (Request $request) {
 대부분의 서비스 컨테이너 바인딩은 [service providers](/docs/10.x/providers) 내부에 등록됩니다. 아래의 예제들도 이러한 컨텍스트(서비스 프로바이더)에서 컨테이너를 사용하는 방법을 보여줍니다.
 
 <!-- Within a service provider, you always have access to the container via the `$this->app` property. We can register a binding using the `bind` method, passing the class or interface name that we wish to register along with a closure that returns an instance of the class: -->
-서비스 프로바이더 내부에서, 언제든 `$this->app` 속성을 통해 컨테이너에 접근할 수 있습니다. 바인딩을 등록하려면, `bind` 메서드를 사용해 등록할 클래스나 인터페이스 이름과 해당 클래스의 인스턴스를 반환하는 클로저를 전달하면 됩니다.
+서비스 프로바이더 내에서는 항상 `$this->app` 속성을 통해 컨테이너에 접근할 수 있습니다. 바인딩할 클래스나 인터페이스명과, 해당 클래스의 인스턴스를 반환하는 클로저를 `bind` 메서드에 전달하여 바인딩을 등록할 수 있습니다.
 
 ```
 use App\Services\Transistor;
@@ -142,7 +142,7 @@ $this->app->bind(Transistor::class, function (Application $app) {
 ```
 
 <!-- Note that we receive the container itself as an argument to the resolver. We can then use the container to resolve sub-dependencies of the object we are building. -->
-여기서 주의할 점은, 리졸버에서 컨테이너 자신을 인자로 받아온다는 점입니다. 이를 통해 우리가 만들 객체의 하위 의존성도 컨테이너를 사용해 해석할 수 있습니다.
+해석자(Resolver)로 전달되는 인수로 컨테이너 자체를 받을 수 있습니다. 이를 통해 객체를 생성할 때 하위 의존성도 컨테이너로부터 해석할 수 있습니다.
 
 <!-- As mentioned, you will typically be interacting with the container within service providers; however, if you would like to interact with the container outside of a service provider, you may do so via the `App` [facade](/docs/10.x/facades): -->
 앞서 말했듯, 일반적으로 서비스 프로바이더 내부에서 컨테이너를 다루게 되지만, 서비스 프로바이더 외부에서도 컨테이너와 상호작용하고 싶다면 `App` [facade](/docs/10.x/facades)를 사용할 수 있습니다.
@@ -158,7 +158,7 @@ App::bind(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `bindIf` method to register a container binding only if a binding has not already been registered for the given type: -->
-이미 동일한 타입에 대한 바인딩이 없다면, `bindIf` 메서드를 사용하여 조건부로 바인딩할 수도 있습니다.
+이미 해당 타입에 대한 바인딩이 존재하지 않을 때만 컨테이너 바인딩을 등록하려면 `bindIf` 메서드를 사용할 수 있습니다.
 
 ```php
 $this->app->bindIf(Transistor::class, function (Application $app) {
@@ -167,7 +167,7 @@ $this->app->bindIf(Transistor::class, function (Application $app) {
 ```
 
 > [!NOTE]
-> 어떤 클래스가 인터페이스에 의존하지 않는다면, 컨테이너에 별도 바인딩을 등록할 필요가 없습니다. 컨테이너는 반사(reflection)를 이용해 이런 객체는 자동으로 해석할 수 있기 때문입니다.
+> 어떤 클래스가 인터페이스에 의존하지 않는다면, 굳이 서비스 컨테이너에 바인딩할 필요는 없습니다. 컨테이너는 리플렉션(reflection, PHP의 클래스/메서드 내부 정보 조회 기능)을 이용하여 이러한 객체들을 자동으로 해결해 주기 때문입니다.
 
 <a name="binding-a-singleton"></a>
 <!-- #### Binding A Singleton -->
@@ -187,7 +187,7 @@ $this->app->singleton(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `singletonIf` method to register a singleton container binding only if a binding has not already been registered for the given type: -->
-이미 바인딩이 존재하지 않을 때만 싱글톤 바인딩을 등록하려면 `singletonIf` 메서드를 사용할 수 있습니다.
+`singletonIf` 메서드를 사용하면, 해당 타입에 바인딩이 등록되어 있지 않을 때만 새로 싱글턴 바인딩을 적용할 수 있습니다.
 
 ```php
 $this->app->singletonIf(Transistor::class, function (Application $app) {
@@ -233,7 +233,7 @@ $this->app->instance(Transistor::class, $service);
 ### Binding Interfaces to Implementations
 
 <!-- A very powerful feature of the service container is its ability to bind an interface to a given implementation. For example, let's assume we have an `EventPusher` interface and a `RedisEventPusher` implementation. Once we have coded our `RedisEventPusher` implementation of this interface, we can register it with the service container like so: -->
-서비스 컨테이너의 가장 강력한 기능 중 하나는, 특정 인터페이스를 원하는 구현체에 바인딩할 수 있다는 점입니다. 예를 들어, `EventPusher`라는 인터페이스와 이를 구현한 `RedisEventPusher` 구현체가 있다고 가정해 봅시다. 이 인터페이스에 대한 `RedisEventPusher` 구현체를 작성했다면, 컨테이너에 다음과 같이 등록할 수 있습니다.
+서비스 컨테이너의 강력한 기능 중 하나는 인터페이스와 구현체를 바인딩할 수 있다는 점입니다. 예를 들어, `EventPusher` 인터페이스와 이를 구현한 `RedisEventPusher` 구현체가 있다고 합시다. 이 인터페이스에 대한 `RedisEventPusher` 구현체를 작성했다면, 아래와 같이 서비스 컨테이너에 등록할 수 있습니다.
 
 ```
 use App\Contracts\EventPusher;
@@ -243,7 +243,7 @@ $this->app->bind(EventPusher::class, RedisEventPusher::class);
 ```
 
 <!-- This statement tells the container that it should inject the `RedisEventPusher` when a class needs an implementation of `EventPusher`. Now we can type-hint the `EventPusher` interface in the constructor of a class that is resolved by the container. Remember, controllers, event listeners, middleware, and various other types of classes within Laravel applications are always resolved using the container: -->
-이 코드는 컨테이너에게 `EventPusher` 인터페이스가 필요할 때마다 `RedisEventPusher`를 주입하라고 알려줍니다. 이제 컨테이너가 해석하는 클래스의 생성자에 `EventPusher` 인터페이스를 타입힌트로 명시하면 됩니다. 앞서 언급한 대로, 컨트롤러, 이벤트 리스너, 미들웨어 등 Laravel 안에서 다양한 클래스들이 컨테이너를 통해 생성됩니다.
+이렇게 등록하면, 컨테이너가 `EventPusher` 구현이 필요한 클래스에 자동으로 `RedisEventPusher`를 주입합니다. 이제 컨테이너가 해석하는 클래스의 생성자에 `EventPusher` 인터페이스를 타입힌트로 지정할 수 있습니다. 컨트롤러, 이벤트 리스너, 미들웨어 등 Laravel 애플리케이션의 다양한 클래스는 항상 컨테이너로 해석된다는 점을 기억하세요.
 
 ```
 use App\Contracts\EventPusher;
@@ -308,7 +308,7 @@ $this->app->when(ReportAggregator::class)
 ```
 
 <!-- If you need to inject a value from one of your application's configuration files, you may use the `giveConfig` method: -->
-애플리케이션의 설정 파일 값이 필요하다면 `giveConfig` 메서드를 사용할 수 있습니다.
+애플리케이션 환경설정파일에서 값을 주입해야 할 경우 `giveConfig` 메서드를 사용할 수 있습니다.
 
 ```
 $this->app->when(ReportAggregator::class)
@@ -351,7 +351,7 @@ class Firewall
 ```
 
 <!-- Using contextual binding, you may resolve this dependency by providing the `give` method with a closure that returns an array of resolved `Filter` instances: -->
-상황별 바인딩을 사용하면, 해석된 `Filter` 인스턴스의 배열을 반환하는 클로저를 `give` 메서드에 전달하여 이 의존성을 해석할 수 있습니다.
+컨텍스트 바인딩에서는 `give` 메서드에 `Filter` 인스턴스 배열을 반환하는 클로저를 전달하여 이 의존성을 해석할 수 있습니다.
 
 ```
 $this->app->when(Firewall::class)
@@ -366,7 +366,7 @@ $this->app->when(Firewall::class)
 ```
 
 <!-- For convenience, you may also just provide an array of class names to be resolved by the container whenever `Firewall` needs `Filter` instances: -->
-좀 더 간편하게, 클래스명 배열을 지정하면 `Firewall`이 `Filter` 인스턴스를 필요로 할 때마다 컨테이너가 해당 클래스를 해석해 주입합니다.
+더 간단하게 클래스명 배열만 전달하면, `Firewall`이 `Filter` 인스턴스를 필요로 할 때마다 컨테이너가 해당 클래스들을 자동으로 해석하여 주입합니다.
 
 ```
 $this->app->when(Firewall::class)
@@ -411,7 +411,7 @@ $this->app->tag([CpuReport::class, MemoryReport::class], 'reports');
 ```
 
 <!-- Once the services have been tagged, you may easily resolve them all via the container's `tagged` method: -->
-이렇게 태그가 지정된 서비스들은 컨테이너의 `tagged` 메서드를 이용해 한 번에 모두 해석할 수 있습니다.
+이후, 컨테이너의 `tagged` 메서드로 해당 태그가 부여된 모든 서비스를 쉽게 해석할 수 있습니다.
 
 ```
 $this->app->bind(ReportAnalyzer::class, function (Application $app) {
@@ -441,7 +441,7 @@ $this->app->extend(Service::class, function (Service $service, Application $app)
 ### The `make` Method
 
 <!-- You may use the `make` method to resolve a class instance from the container. The `make` method accepts the name of the class or interface you wish to resolve: -->
-컨테이너에서 클래스를 해석(인스턴스 생성)하려면 `make` 메서드를 사용할 수 있습니다. `make` 메서드는 해석하려는 클래스나 인터페이스의 이름을 인수로 받습니다.
+`make` 메서드를 사용하여 컨테이너에서 클래스 인스턴스를 해석할 수 있습니다. `make` 메서드는 해석할 클래스나 인터페이스명을 인수로 받습니다.
 
 ```
 use App\Services\Transistor;
@@ -450,7 +450,7 @@ $transistor = $this->app->make(Transistor::class);
 ```
 
 <!-- If some of your class's dependencies are not resolvable via the container, you may inject them by passing them as an associative array into the `makeWith` method. For example, we may manually pass the `$id` constructor argument required by the `Transistor` service: -->
-클래스 의존성 중 일부가 컨테이너에서 자동으로 해석될 수 없는 경우, `makeWith` 메서드로 연관 배열 형태로 직접 값을 전달할 수 있습니다. 아래는 `Transistor` 서비스의 생성자에 필요한 `$id` 값을 직접 지정하는 예시입니다.
+만약 생성자에 컨테이너로 해결할 수 없는 의존값이 필요하다면, `makeWith` 메서드를 써서 연관 배열 형태로 직접 값을 전달할 수 있습니다. 예를 들어 `Transistor` 서비스에 `$id`라는 인자를 직접 전달하는 방법은 다음과 같습니다.
 
 ```
 use App\Services\Transistor;
@@ -459,7 +459,7 @@ $transistor = $this->app->makeWith(Transistor::class, ['id' => 1]);
 ```
 
 <!-- The `bound` method may be used to determine if a class or interface has been explicitly bound in the container: -->
-`bound` 메서드를 사용하면 컨테이너에 해당 클래스나 인터페이스가 명시적으로 바인딩되어 있는지 확인할 수 있습니다.
+`bound` 메서드를 사용하면 컨테이너에 클래스나 인터페이스가 명시적으로 바인딩되어 있는지 확인할 수 있습니다.
 
 ```
 if ($this->app->bound(Transistor::class)) {
@@ -468,7 +468,7 @@ if ($this->app->bound(Transistor::class)) {
 ```
 
 <!-- If you are outside of a service provider in a location of your code that does not have access to the `$app` variable, you may use the `App` [facade](/docs/10.x/facades) or the `app` [helper](/docs/10.x/helpers#method-app) to resolve a class instance from the container: -->
-서비스 프로바이더 외부, 즉 `$app` 변수에 접근할 수 없는 위치에서 컨테이너를 이용하고 싶다면, `App` [facade](/docs/10.x/facades)나 `app` [helper](/docs/10.x/helpers#method-app)를 사용할 수 있습니다.
+서비스 프로바이더 외부 등 `$app` 변수에 접근할 수 없는 위치에서는 `App` [facade](/docs/10.x/facades)나, `app` [helper](/docs/10.x/helpers#method-app)를 사용해 클래스 인스턴스를 해석할 수 있습니다.
 
 ```
 use App\Services\Transistor;
@@ -537,7 +537,7 @@ class UserController extends Controller
 ## Method Invocation and Injection
 
 <!-- Sometimes you may wish to invoke a method on an object instance while allowing the container to automatically inject that method's dependencies. For example, given the following class: -->
-때로는 객체 인스턴스의 메서드를 호출할 때, 해당 메서드에 필요한 의존성을 컨테이너가 자동으로 주입해주길 원할 수 있습니다. 예를 들어, 다음과 같은 클래스를 보겠습니다.
+때로는 객체 인스턴스의 특정 메서드를 호출할 때, 그 메서드가 필요로 하는 의존성도 컨테이너가 자동으로 주입해주길 바랄 수 있습니다. 예를 들어 아래와 같은 클래스가 있다고 합시다.
 
 ```
 <?php
@@ -587,7 +587,7 @@ $result = App::call(function (UserRepository $repository) {
 ## Container Events
 
 <!-- The service container fires an event each time it resolves an object. You may listen to this event using the `resolving` method: -->
-서비스 컨테이너는 객체를 해석할 때마다 이벤트를 발생시킵니다. 이 이벤트는 `resolving` 메서드를 사용해 감지할 수 있습니다.
+서비스 컨테이너는 객체를 해석할 때마다 이벤트를 발생시킵니다. `resolving` 메서드로 이 이벤트를 수신할 수 있습니다.
 
 ```
 use App\Services\Transistor;
@@ -610,7 +610,7 @@ $this->app->resolving(function (mixed $object, Application $app) {
 ## PSR-11
 
 <!-- Laravel's service container implements the [PSR-11](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-11-container.md) interface. Therefore, you may type-hint the PSR-11 container interface to obtain an instance of the Laravel container: -->
-Laravel의 서비스 컨테이너는 [PSR-11](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-11-container.md) 인터페이스를 구현합니다. 따라서 PSR-11 컨테이너 인터페이스를 타입힌트로 지정해 Laravel 컨테이너 인스턴스를 얻을 수 있습니다.
+Laravel의 서비스 컨테이너는 [PSR-11](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-11-container.md) 인터페이스를 구현합니다. 따라서 PSR-11 컨테이너 인터페이스를 타입힌트로 지정하면 Laravel 컨테이너 인스턴스를 주입받을 수 있습니다.
 
 ```
 use App\Services\Transistor;
@@ -624,4 +624,4 @@ Route::get('/', function (ContainerInterface $container) {
 ```
 
 <!-- An exception is thrown if the given identifier can't be resolved. The exception will be an instance of `Psr\Container\NotFoundExceptionInterface` if the identifier was never bound. If the identifier was bound but was unable to be resolved, an instance of `Psr\Container\ContainerExceptionInterface` will be thrown. -->
-해당 식별자를 해석할 수 없을 때는 예외가 던져집니다. 만약 식별자가 한 번도 바인딩된 적이 없다면, 예외는 `Psr\Container\NotFoundExceptionInterface`의 인스턴스가 됩니다. 한 번은 바인딩됐지만 해석할 수 없는 경우엔 `Psr\Container\ContainerExceptionInterface` 예외가 던져집니다.
+주어진 식별자(identifier)를 해결할 수 없는 경우 예외가 발생합니다. 식별자가 한 번도 바인딩된 적이 없다면 `Psr\Container\NotFoundExceptionInterface` 예외가 발생합니다. 식별자가 바인딩은 되어 있지만 해결이 불가능하면, `Psr\Container\ContainerExceptionInterface` 예외가 발생합니다.

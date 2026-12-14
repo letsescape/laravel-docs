@@ -437,7 +437,7 @@ protected static function getFacadeAccessor()
 **영향 가능성: 낮음**
 
 <!-- The `cloud` disk configuration option was removed from the default application skeleton in November of 2020. This change only affects the application skeleton. If you are using the `cloud` disk within your application, you should leave this configuration value in your own application's skeleton. -->
-`cloud` 디스크 설정 옵션은 2020년 11월부터 기본 애플리케이션 스켈레톤에서 삭제되었습니다. 만약 애플리케이션에서 `cloud` 디스크를 사용하고 있다면, 해당 설정을 계속 유지하셔야 합니다.
+`cloud` 디스크 설정 옵션은 2020년 11월부터 기본 애플리케이션 스켈레톤에서 삭제되었습니다. 이 변경은 애플리케이션 스켈레톤에만 영향을 줍니다. 만약 애플리케이션에서 `cloud` 디스크를 사용하고 있다면, 해당 설정을 계속 유지하셔야 합니다.
 
 <a name="flysystem-3"></a>
 <!-- ### Flysystem 3.x -->
@@ -870,7 +870,7 @@ public function flush($hours = null);
 Laravel의 `Illuminate\Http\Request` 클래스가 확장한 `Symfony\Component\HttpFoundaton\Request` 클래스에는 현재 세션 스토리지를 가져오는 `getSession` 메서드가 존재합니다. 이는 Laravel 공식 문서에는 언급되지 않으며, 대부분의 사용자는 Laravel 자체의 `session` 메서드를 사용할 것입니다.
 
 <!-- The `getSession` method previously returned an instance of `Illuminate\Session\Store` or `null`; however, due to the Symfony 6.x release enforcing a return type of `Symfony\Component\HttpFoundation\Session\SessionInterface`, the `getSession` now correctly returns a `SessionInterface` implementation or throws an `\Symfony\Component\HttpFoundation\Exception\SessionNotFoundException` exception when no session is available. -->
-이제 `getSession` 메서드는 `Illuminate\Session\Store` 또는 `null`을 반환하는 대신, **`Symfony\Component\HttpFoundation\Session\SessionInterface` 구현체**를 반환하거나, 더 정확히는 `getSession`이 `SessionInterface` 구현체를 반환합니다. 세션이 없을 경우에는 `\Symfony\Component\HttpFoundation\Exception\SessionNotFoundException` 예외를 던집니다.
+이전에는 `getSession` 메서드가 `Illuminate\Session\Store` 인스턴스 또는 `null`을 반환했습니다. Symfony 6.x에서 반환 타입을 `Symfony\Component\HttpFoundation\Session\SessionInterface`로 강제하므로, 이제 `getSession`은 `SessionInterface` 구현체를 반환합니다. 세션이 없을 경우에는 `\Symfony\Component\HttpFoundation\Exception\SessionNotFoundException` 예외를 던집니다.
 
 <!-- ### Testing -->
 ### Testing
@@ -981,4 +981,4 @@ public function boot()
 ### Miscellaneous
 
 <!-- We also encourage you to view the changes in the `laravel/laravel` [GitHub repository](https://github.com/laravel/laravel). While many of these changes are not required, you may wish to keep these files in sync with your application. Some of these changes will be covered in this upgrade guide, but others, such as changes to configuration files or comments, will not be. You can easily view the changes with the [GitHub comparison tool](https://github.com/laravel/laravel/compare/8.x...9.x) and choose which updates are important to you. -->
-`laravel/laravel` [GitHub repository](https://github.com/laravel/laravel)의 변경점도 확인해보시길 바랍니다. 이들 중 다수는 필수 항목은 아니지만, 필요에 따라 애플리케이션의 설정 파일이나 주석 등도 동기화할 수 있습니다. [GitHub comparison tool](https://github.com/laravel/laravel/compare/8.x...9.x)를 이용하면 어떤 변경 사항이 있는지 한눈에 비교할 수 있습니다.
+`laravel/laravel` [GitHub repository](https://github.com/laravel/laravel)의 변경점도 확인해보시길 바랍니다. 이들 중 다수는 필수 항목은 아니지만, 필요에 따라 해당 파일을 애플리케이션과 동기화할 수 있습니다. 이 업그레이드 가이드에서는 일부 변경 사항을 다루지만, 설정 파일이나 주석 변경처럼 다루지 않는 변경 사항도 있습니다. [GitHub comparison tool](https://github.com/laravel/laravel/compare/8.x...9.x)를 이용하면 어떤 변경 사항이 있는지 한눈에 비교할 수 있습니다.

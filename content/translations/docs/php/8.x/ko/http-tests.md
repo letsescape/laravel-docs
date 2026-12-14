@@ -22,7 +22,7 @@
 ## Introduction
 
 <!-- Laravel provides a very fluent API for making HTTP requests to your application and examining the responses. For example, take a look at the feature test defined below: -->
-Laravel은 애플리케이션으로 HTTP 요청을 보낸 뒤, 그 응답을 손쉽게 검사할 수 있는 유연한 API를 제공합니다. 예를 들어, 아래에 정의된 기능 테스트(feature test)를 살펴보세요.
+Laravel은 애플리케이션에 HTTP 요청을 보내고 응답을 검사하기 위한 플루언트(fluent) API를 제공합니다. 예를 들어 아래에 정의된 기능 테스트를 살펴보세요.
 
 ```
 <?php
@@ -50,14 +50,14 @@ class ExampleTest extends TestCase
 ```
 
 <!-- The `get` method makes a `GET` request into the application, while the `assertStatus` method asserts that the returned response should have the given HTTP status code. In addition to this simple assertion, Laravel also contains a variety of assertions for inspecting the response headers, content, JSON structure, and more. -->
-위 코드에서 `get` 메서드는 애플리케이션에 `GET` 요청을 보내고, `assertStatus` 메서드는 해당 응답의 HTTP 상태 코드가 지정한 값과 일치하는지 확인합니다. 이와 같은 간단한 assert 외에도, Laravel은 응답 헤더, 본문 내용, JSON 구조 등 다양한 요소를 확인할 수 있는 여러 assert 메서드를 제공합니다.
+`get` 메서드는 애플리케이션에 `GET` 요청을 보내는 반면, `assertStatus` 메서드는 반환된 응답에 지정된 HTTP 상태 코드가 있어야 한다고 어설션합니다. 이 간단한 어설션 외에도 Laravel에는 응답 헤더, 콘텐츠, JSON 구조 등을 검사하기 위한 다양한 어설션도 포함되어 있습니다.
 
 <a name="making-requests"></a>
 <!-- ## Making Requests -->
 ## Making Requests
 
 <!-- To make a request to your application, you may invoke the `get`, `post`, `put`, `patch`, or `delete` methods within your test. These methods do not actually issue a "real" HTTP request to your application. Instead, the entire network request is simulated internally. -->
-애플리케이션에 요청을 보내기 위해, 테스트 내에서 `get`, `post`, `put`, `patch`, `delete` 메서드 중 하나를 사용할 수 있습니다. 이 메서드들은 실제로 네트워크를 통해 "진짜" HTTP 요청을 보내는 것이 아니라, 내부적으로 네트워크 요청을 시뮬레이션합니다.
+애플리케이션에 요청하려면 테스트 내에서 `get`, `post`, `put`, `patch` 또는 `delete` 메서드를 호출할 수 있습니다. 이러한 메서드는 실제로 애플리케이션에 "실제" HTTP 요청을 발행하지 않습니다. 대신 전체 네트워크 요청이 내부적으로 시뮬레이션됩니다.
 
 <!-- Instead of returning an `Illuminate\Http\Response` instance, test request methods return an instance of `Illuminate\Testing\TestResponse`, which provides a [variety of helpful assertions](#available-assertions) that allow you to inspect your application's responses: -->
 테스트 요청 메서드는 `Illuminate\Http\Response` 인스턴스를 반환하는 대신, 다양한 [variety of helpful assertions](#available-assertions)를 제공하는 `Illuminate\Testing\TestResponse` 인스턴스를 반환합니다. 이를 통해 애플리케이션의 응답을 쉽게 검사할 수 있습니다.
@@ -88,7 +88,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- In general, each of your tests should only make one request to your application. Unexpected behavior may occur if multiple requests are executed within a single test method. -->
-일반적으로, 각 테스트는 애플리케이션에 단 한 번만 요청을 보내는 것이 좋습니다. 하나의 테스트 메서드 내에서 여러 번 요청을 보낼 경우, 예기치 않은 동작이 발생할 수 있습니다.
+일반적으로, 각 테스트는 애플리케이션에 한 번의 요청만을 보내는 것이 좋습니다. 하나의 테스트 메서드에서 여러 요청을 실행하면 예기치 않은 동작이 발생할 수 있습니다.
 
 > [!TIP]
 > 편의를 위해, 테스트를 실행할 때 CSRF 미들웨어가 자동으로 비활성화됩니다.
@@ -212,7 +212,7 @@ $this->actingAs($user, 'web')
 ### Debugging Responses
 
 <!-- After making a test request to your application, the `dump`, `dumpHeaders`, and `dumpSession` methods may be used to examine and debug the response contents: -->
-테스트 요청을 보낸 후, `dump`, `dumpHeaders`, `dumpSession` 메서드를 이용해 응답의 내용을 직접 확인하고 디버깅할 수 있습니다.
+애플리케이션에 테스트 요청을 한 후 `dump`, `dumpHeaders` 및 `dumpSession` 메서드를 사용하여 응답 내용을 검사하고 디버그할 수 있습니다.
 
 ```
 <?php
@@ -242,7 +242,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- Alternatively, you may use the `dd`, `ddHeaders`, and `ddSession` methods to dump information about the response and then stop execution: -->
-또는, `dd`, `ddHeaders`, `ddSession` 메서드를 사용하면 응답 정보를 출력하고 테스트 실행이 즉시 중단됩니다.
+또는, `dd`, `ddHeaders`, `ddSession` 메서드를 사용하면 응답 정보를 출력하고 바로 실행을 중단할 수 있습니다.
 
 ```
 <?php
@@ -276,14 +276,14 @@ class ExampleTest extends TestCase
 ### Exception Handling
 
 <!-- Sometimes you may want to test that your application is throwing a specific exception. To ensure that the exception does not get caught by Laravel's exception handler and returned as an HTTP response, you may invoke the `withoutExceptionHandling` method before making your request: -->
-특정 예외가 실제로 발생하는지 테스트하고 싶을 때가 있습니다. 이때, Laravel의 예외 핸들러가 해당 예외를 받아 HTTP 응답으로 반환하지 않도록, 요청 전에 `withoutExceptionHandling` 메서드를 호출할 수 있습니다.
+애플리케이션이 특정 예외를 던지는지 테스트하고 싶을 때가 있습니다. 이때 Laravel의 예외 핸들러가 예외를 잡아 HTTP 응답으로 변환하지 않도록 하려면, 요청을 보내기 전에 `withoutExceptionHandling` 메서드를 호출하면 됩니다:
 
 ```
 $response = $this->withoutExceptionHandling()->get('/');
 ```
 
 <!-- In addition, if you would like to ensure that your application is not utilizing features that have been deprecated by the PHP language or the libraries your application is using, you may invoke the `withoutDeprecationHandling` method before making your request. When deprecation handling is disabled, deprecation warnings will be converted to exceptions, thus causing your test to fail: -->
-또한, 애플리케이션이 PHP나 의존 라이브러리에서 더 이상 권장되지 않는(deprecated) 기능을 사용하고 있는지 확인하고 싶다면, 요청 전에 `withoutDeprecationHandling` 메서드를 사용할 수 있습니다. 지원 중단 경고 처리가 비활성화되어 있으면, deprecated 경고가 예외로 변환되어 테스트가 실패합니다.
+또한 애플리케이션이 PHP 언어 또는 애플리케이션에서 사용하는 라이브러리에서 더 이상 사용되지 않는 기능을 활용하지 않는지 확인하려면 요청하기 전에 `withoutDeprecationHandling` 메서드를 호출할 수 있습니다. 지원 중단 처리가 비활성화되면 지원 중단 경고가 예외로 변환되어 테스트가 실패하게 됩니다.
 
 ```
 $response = $this->withoutDeprecationHandling()->get('/');
@@ -372,7 +372,7 @@ class ExampleTest extends TestCase
 #### Asserting On JSON Paths
 
 <!-- If you would like to verify that the JSON response contains the given data at a specified path, you should use the `assertJsonPath` method: -->
-JSON 응답의 특정 경로에 지정한 데이터가 포함되어 있는지 검사하고 싶다면, `assertJsonPath` 메서드를 사용하면 됩니다.
+JSON 응답에서 특정 경로의 데이터가 올바른지 확인하고 싶다면, `assertJsonPath` 메서드를 사용할 수 있습니다.
 
 ```
 <?php
@@ -435,14 +435,14 @@ public function test_fluent_json()
 위 예시의 마지막 부분에서 `etc` 메서드가 사용된 점을 볼 수 있습니다. 이 메서드는 해당 JSON 객체에 추가 속성이 더 있을 수 있음을 Laravel에 알려줍니다. 만약 `etc`를 사용하지 않으면, 명시적으로 assert로 검사하지 않은 다른 속성이 JSON 객체에 있을 경우 테스트가 실패합니다.
 
 <!-- The intention behind this behavior is to protect you from unintentionally exposing sensitive information in your JSON responses by forcing you to either explicitly make an assertion against the attribute or explicitly allow additional attributes via the `etc` method. -->
-이 방식은, 민감한 정보를 JSON 응답에 실수로 노출하는 것을 방지하도록 설계되었습니다. 즉, assert를 통해 명시적으로 속성을 검사하거나, `etc` 메서드를 통해 추가 속성을 허용해야만 합니다.
+이 동작의 의도는 사용자가 속성에 대해 명시적으로 어설션을 수행하거나 `etc` 메서드를 통해 추가 속성을 명시적으로 허용하도록 하여 JSON 응답에 민감한 정보가 의도치 않게 노출되지 않도록 보호하는 것입니다.
 
 <a name="asserting-json-attribute-presence-and-absence"></a>
 <!-- #### Asserting Attribute Presence / Absence -->
 #### Asserting Attribute Presence / Absence
 
 <!-- To assert that an attribute is present or absent, you may use the `has` and `missing` methods: -->
-특정 속성이 존재하는지 또는 없는지를 assert하고자 할 때, `has`와 `missing` 메서드를 사용할 수 있습니다.
+특정 속성의 존재 여부를 확인하려면 `has` 메서드, 속성이 없는지 확인하려면 `missing` 메서드를 사용할 수 있습니다.
 
 ```
 $response->assertJson(fn (AssertableJson $json) =>
@@ -476,7 +476,7 @@ $response->assertJson(fn (AssertableJson $json) =>
 #### Asserting Against JSON Collections
 
 <!-- Often, your route will return a JSON response that contains multiple items, such as multiple users: -->
-여러 개의 항목(예: 여러 사용자)을 담고 있는 JSON 응답을 반환하는 경우도 많습니다.
+종종 라우트는 여러 사용자와 같은 여러 항목이 포함된 JSON 응답을 반환합니다.
 
 ```
 Route::get('/users', function () {
@@ -554,7 +554,7 @@ $response
 #### Asserting JSON Types
 
 <!-- You may only want to assert that the properties in the JSON response are of a certain type. The `Illuminate\Testing\Fluent\AssertableJson` class provides the `whereType` and `whereAllType` methods for doing just that: -->
-응답 JSON의 속성 타입이 특정 타입인지 검사하고 싶다면, `Illuminate\Testing\Fluent\AssertableJson` 클래스의 `whereType` 및 `whereAllType` 메서드를 사용할 수 있습니다.
+응답 JSON의 속성 값이 특정 타입인지 assertion만 하고 싶은 경우도 있을 수 있습니다. 이를 위해 `Illuminate\Testing\Fluent\AssertableJson` 클래스에서 `whereType`과 `whereAllType` 메서드를 제공합니다:
 
 ```
 $response->assertJson(fn (AssertableJson $json) =>
@@ -645,7 +645,7 @@ UploadedFile::fake()->create('document.pdf', $sizeInKilobytes);
 ```
 
 <!-- If needed, you may pass a `$mimeType` argument to the method to explicitly define the MIME type that should be returned by the file: -->
-필요하다면, 파일의 MIME 타입을 명확히 지정하고 싶을 때 `$mimeType` 인수를 메서드에 전달할 수 있습니다.
+필요한 경우 `$mimeType` 인수를 메서드에 전달하여 파일에서 반환해야 하는 MIME 유형을 명시적으로 정의할 수 있습니다.
 
 ```
 UploadedFile::fake()->create(
@@ -682,7 +682,7 @@ class ExampleTest extends TestCase
 `TestView` 클래스에서는 다음과 같은 assert 메서드를 제공하고 있습니다: `assertSee`, `assertSeeInOrder`, `assertSeeText`, `assertSeeTextInOrder`, `assertDontSee`, `assertDontSeeText`.
 
 <!-- If needed, you may get the raw, rendered view contents by casting the `TestView` instance to a string: -->
-필요하다면, `TestView` 인스턴스를 문자열로 변환하여 뷰의 최종 렌더링 결과(문자열)를 직접 얻을 수 있습니다.
+필요한 경우 `TestView` 인스턴스를 문자열로 casting하여 원시 렌더링된 뷰 콘텐츠를 얻을 수 있습니다.
 
 ```
 $contents = (string) $this->view('welcome');
@@ -708,7 +708,7 @@ $view->assertSee('Please provide a valid name.');
 ### Rendering Blade & Components
 
 <!-- If necessary, you may use the `blade` method to evaluate and render a raw [Blade](/docs/8.x/blade) string. Like the `view` method, the `blade` method returns an instance of `Illuminate\Testing\TestView`: -->
-필요하다면, `blade` 메서드를 활용하여 원시 [Blade](/docs/8.x/blade) 문자열을 직접 평가하고 렌더링할 수 있습니다. `view` 메서드와 마찬가지로 `blade` 메서드도 `Illuminate\Testing\TestView` 인스턴스를 반환합니다.
+필요하다면, `blade` 메서드를 사용해 [Blade](/docs/8.x/blade) 원본 문자열을 평가하고 렌더링할 수 있습니다. `view` 메서드와 마찬가지로, `blade` 메서드는 `Illuminate\Testing\TestView` 인스턴스를 반환합니다.
 
 ```
 $view = $this->blade(
@@ -738,7 +738,7 @@ $view->assertSee('Taylor');
 ### Response Assertions
 
 <!-- Laravel's `Illuminate\Testing\TestResponse` class provides a variety of custom assertion methods that you may utilize when testing your application. These assertions may be accessed on the response that is returned by the `json`, `get`, `post`, `put`, and `delete` test methods: -->
-Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션 테스트 시 다양한 맞춤형 어서션 메서드를 제공합니다. 이 어서션들은 `json`, `get`, `post`, `put`, `delete` 등의 테스트 메서드가 반환하는 응답에서 사용할 수 있습니다.
+Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션을 테스트할 때 활용할 수 있는 다양한 사용자 지정 어설션 방법을 제공합니다. 이러한 어설션은 `json`, `get`, `post`, `put` 및 `delete` 테스트 메서드에서 반환된 응답에서 액세스할 수 있습니다.
 
 
 
@@ -862,7 +862,7 @@ Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션 테
 #### assertCookie
 
 <!-- Assert that the response contains the given cookie: -->
-응답에 지정한 쿠키가 포함되어 있는지 확인합니다.
+응답에 주어진 쿠키가 포함되어 있는지 확인:
 
 ```
 $response->assertCookie($cookieName, $value = null);
@@ -873,7 +873,7 @@ $response->assertCookie($cookieName, $value = null);
 #### assertCookieExpired
 
 <!-- Assert that the response contains the given cookie and it is expired: -->
-응답에 지정한 쿠키가 포함되어 있고, 만료되었는지 확인합니다.
+응답에 주어진 쿠키가 포함되어 있고 만료되었는지 확인:
 
 ```
 $response->assertCookieExpired($cookieName);
@@ -906,7 +906,7 @@ $response->assertCookieMissing($cookieName);
 #### assertCreated
 
 <!-- Assert that the response has a 201 HTTP status code: -->
-응답이 201 HTTP 상태 코드를 가지고 있는지 확인합니다.
+응답에 201 HTTP 상태 코드가 있는지 확인합니다.
 
 ```
 $response->assertCreated();
@@ -917,7 +917,7 @@ $response->assertCreated();
 #### assertDontSee
 
 <!-- Assert that the given string is not contained within the response returned by the application. This assertion will automatically escape the given string unless you pass a second argument of `false`: -->
-애플리케이션에서 반환된 응답에 지정한 문자열이 포함되어 있지 않은지 검증합니다. 두 번째 매개변수에 `false`를 전달하지 않는 한, 이 어서션은 자동으로 문자열을 이스케이프 처리합니다.
+주어진 문자열이 애플리케이션이 반환한 응답에 포함되어 있지 않은지 확인합니다. 이 어설션은 두 번째 인수로 `false`를 전달하지 않는 한 자동으로 주어진 문자열을 이스케이프합니다.
 
 ```
 $response->assertDontSee($value, $escaped = true);
@@ -939,7 +939,7 @@ $response->assertDontSeeText($value, $escaped = true);
 #### assertDownload
 
 <!-- Assert that the response is a "download". Typically, this means the invoked route that returned the response returned a `Response::download` response, `BinaryFileResponse`, or `Storage::download` response: -->
-응답이 "다운로드"인지(즉, 해당 라우트가 `Response::download` 응답이나 `BinaryFileResponse`, `Storage::download` 응답을 반환했는지) 검증합니다.
+응답이 "다운로드"인지 확인합니다. 일반적으로 이는 응답을 반환한 호출된 라우트가 `Response::download` 응답, `BinaryFileResponse` 또는 `Storage::download` 응답을 반환했음을 의미합니다.
 
 ```
 $response->assertDownload();
@@ -979,7 +979,7 @@ $response->assertForbidden();
 #### assertHeader
 
 <!-- Assert that the given header and value is present on the response: -->
-응답에 지정한 헤더 및 값이 포함되어 있는지 확인합니다.
+주어진 헤더와 값이 응답에 존재하는지 확인:
 
 ```
 $response->assertHeader($headerName, $value = null);
@@ -990,7 +990,7 @@ $response->assertHeader($headerName, $value = null);
 #### assertHeaderMissing
 
 <!-- Assert that the given header is not present on the response: -->
-응답에 지정한 헤더가 포함되어 있지 않은지 확인합니다.
+주어진 헤더가 응답에 존재하지 않는지 확인:
 
 ```
 $response->assertHeaderMissing($headerName);
@@ -1001,14 +1001,14 @@ $response->assertHeaderMissing($headerName);
 #### assertJson
 
 <!-- Assert that the response contains the given JSON data: -->
-응답에 지정한 JSON 데이터가 포함되어 있는지 확인합니다.
+응답에 주어진 JSON 데이터가 포함되어 있는지 확인:
 
 ```
 $response->assertJson(array $data, $strict = false);
 ```
 
 <!-- The `assertJson` method converts the response to an array and utilizes `PHPUnit::assertArraySubset` to verify that the given array exists within the JSON response returned by the application. So, if there are other properties in the JSON response, this test will still pass as long as the given fragment is present. -->
-`assertJson` 메서드는 응답을 배열로 변환한 후, `PHPUnit::assertArraySubset`을 이용해서 지정한 배열이 애플리케이션에서 반환된 JSON 응답 내에 존재하는지 확인합니다. 만약 JSON 응답에 다른 속성들이 추가로 포함되어 있어도, 지정한 조각(fragment)이 존재하기만 하면 테스트는 통과합니다.
+`assertJson` 메서드는 응답을 배열로 변환한 뒤, `PHPUnit::assertArraySubset`을 이용해 지정한 배열이 애플리케이션이 반환한 JSON 응답 내에 존재하는지 확인합니다. 즉, 응답 JSON에 다른 속성이 더 있어도 전달한 일부 데이터(프래그먼트)가 포함되어 있다면 어서션이 통과합니다.
 
 <a name="assert-json-count"></a>
 <!-- #### assertJsonCount -->
@@ -1026,7 +1026,7 @@ $response->assertJsonCount($count, $key = null);
 #### assertJsonFragment
 
 <!-- Assert that the response contains the given JSON data anywhere in the response: -->
-응답 내용 어딘가에 지정한 JSON 데이터 조각이 포함되어 있는지 검증합니다.
+응답의 어느 위치에나 주어진 JSON 데이터가 응답에 포함되어 있는지 확인합니다.
 
 ```
 Route::get('/users', function () {
@@ -1047,7 +1047,7 @@ $response->assertJsonFragment(['name' => 'Taylor Otwell']);
 #### assertJsonMissing
 
 <!-- Assert that the response does not contain the given JSON data: -->
-응답에 지정한 JSON 데이터가 포함되어 있지 않은지 검증합니다.
+응답에 주어진 JSON 데이터가 포함되어 있지 않은지 확인:
 
 ```
 $response->assertJsonMissing(array $data);
@@ -1058,7 +1058,7 @@ $response->assertJsonMissing(array $data);
 #### assertJsonMissingExact
 
 <!-- Assert that the response does not contain the exact JSON data: -->
-응답에 지정한 JSON 데이터가 정확하게 포함되어 있지 않은지 검증합니다.
+응답에 지정한 JSON 데이터와 정확히 일치하는 데이터가 포함되어 있지 않은지 확인:
 
 ```
 $response->assertJsonMissingExact(array $data);
@@ -1069,7 +1069,7 @@ $response->assertJsonMissingExact(array $data);
 #### assertJsonMissingValidationErrors
 
 <!-- Assert that the response has no JSON validation errors for the given keys: -->
-응답에서 주어진 키들에 대한 JSON 유효성 검증 에러가 없는지 확인합니다.
+응답에 주어진 키에 대한 JSON 유효성 검사 오류가 없는지 확인:
 
 ```
 $response->assertJsonMissingValidationErrors($keys);
@@ -1083,7 +1083,7 @@ $response->assertJsonMissingValidationErrors($keys);
 #### assertJsonPath
 
 <!-- Assert that the response contains the given data at the specified path: -->
-응답 JSON의 특정 경로에 지정한 데이터가 존재하는지 검증합니다.
+응답에 지정된 경로에 지정된 데이터가 포함되어 있는지 확인:
 
 ```
 $response->assertJsonPath($path, $expectedValue);
@@ -1112,14 +1112,14 @@ $response->assertJsonPath('user.name', 'Steve Schoger');
 #### assertJsonStructure
 
 <!-- Assert that the response has a given JSON structure: -->
-응답이 지정한 JSON 구조를 가지고 있는지 확인합니다.
+응답에 주어진 JSON 구조가 있는지 확인:
 
 ```
 $response->assertJsonStructure(array $structure);
 ```
 
 <!-- For example, if the JSON response returned by your application contains the following data: -->
-예를 들어, 애플리케이션이 아래와 같은 JSON 응답을 반환한다면:
+예를 들어, 애플리케이션에서 반환된 JSON 응답에 다음 데이터가 포함되어 있는 경우:
 
 ```js
 {
@@ -1141,7 +1141,7 @@ $response->assertJsonStructure([
 ```
 
 <!-- Sometimes, JSON responses returned by your application may contain arrays of objects: -->
-또한, 애플리케이션이 다음처럼 객체의 배열을 포함하는 JSON 응답을 반환할 수도 있습니다.
+때로는 애플리케이션에서 반환된 JSON 응답에 객체 배열이 포함될 수 있습니다.
 
 ```js
 {
@@ -1180,7 +1180,7 @@ $response->assertJsonStructure([
 #### assertJsonValidationErrors
 
 <!-- Assert that the response has the given JSON validation errors for the given keys. This method should be used when asserting against responses where the validation errors are returned as a JSON structure instead of being flashed to the session: -->
-응답 결과 주어진 키에 대해 JSON 유효성 검증 에러가 있는지 확인합니다. 이 메서드는 유효성 검증 에러가 세션에 플래시되지 않고 JSON 구조로 반환되는 경우에 사용해야 합니다.
+응답에 주어진 키에 대해 주어진 JSON 유효성 검사 오류가 있는지 확인합니다. 유효성 검사 오류가 세션에 플래시되는 대신 JSON 구조로 반환되는 응답에 대해 어설션할 때 이 메서드를 사용해야 합니다.
 
 ```
 $response->assertJsonValidationErrors(array $data, $responseKey = 'errors');
@@ -1205,7 +1205,7 @@ $response->assertJsonValidationErrorFor(string $key, $responseKey = 'errors');
 #### assertLocation
 
 <!-- Assert that the response has the given URI value in the `Location` header: -->
-응답의 `Location` 헤더에 지정한 URI 값이 있는지 검증합니다.
+응답의 `Location` 헤더에 지정된 URI 값이 있는지 확인합니다.
 
 ```
 $response->assertLocation($uri);
@@ -1227,7 +1227,7 @@ $response->assertNoContent($status = 204);
 #### assertNotFound
 
 <!-- Assert that the response has a not found (404) HTTP status code: -->
-응답이 "찾을 수 없음(404)" HTTP 상태 코드를 가지는지 확인합니다.
+응답에 찾을 수 없음(404) HTTP 상태 코드가 있는지 확인합니다.
 
 ```
 $response->assertNotFound();
@@ -1238,7 +1238,7 @@ $response->assertNotFound();
 #### assertOk
 
 <!-- Assert that the response has a 200 HTTP status code: -->
-응답이 200 HTTP 상태 코드를 가지는지 확인합니다.
+응답에 200 HTTP 상태 코드가 있는지 확인합니다.
 
 ```
 $response->assertOk();
@@ -1249,7 +1249,7 @@ $response->assertOk();
 #### assertPlainCookie
 
 <!-- Assert that the response contains the given unencrypted cookie: -->
-응답에 암호화되지 않은 지정한 쿠키가 포함되어 있는지 확인합니다.
+응답에 암호화되지 않은 주어진 쿠키가 포함되어 있는지 확인:
 
 ```
 $response->assertPlainCookie($cookieName, $value = null);
@@ -1260,7 +1260,7 @@ $response->assertPlainCookie($cookieName, $value = null);
 #### assertRedirect
 
 <!-- Assert that the response is a redirect to the given URI: -->
-응답이 지정한 URI로 리다이렉트되는지 확인합니다.
+응답이 주어진 URI로의 리디렉션인지 확인:
 
 ```
 $response->assertRedirect($uri);
@@ -1271,7 +1271,7 @@ $response->assertRedirect($uri);
 #### assertRedirectContains
 
 <!-- Assert whether the response is redirecting to a URI that contains the given string: -->
-응답이 주어진 문자열을 포함하는 URI로 리다이렉트되는지 확인합니다.
+응답이 주어진 문자열을 포함하는 URI로 리디렉션되는지 확인합니다.
 
 ```
 $response->assertRedirectContains($string);
@@ -1293,7 +1293,7 @@ $response->assertRedirectToSignedRoute($name = null, $parameters = []);
 #### assertSee
 
 <!-- Assert that the given string is contained within the response. This assertion will automatically escape the given string unless you pass a second argument of `false`: -->
-응답 내에 지정한 문자열이 포함되어 있는지 검증합니다. 두 번째 인자로 `false`를 지정하지 않는 한, 입력한 문자열은 자동 이스케이프됩니다.
+주어진 문자열이 응답 내에 포함되어 있는지 확인합니다. 이 어설션은 두 번째 인수로 `false`를 전달하지 않는 한 자동으로 주어진 문자열을 이스케이프합니다.
 
 ```
 $response->assertSee($value, $escaped = true);
@@ -1304,7 +1304,7 @@ $response->assertSee($value, $escaped = true);
 #### assertSeeInOrder
 
 <!-- Assert that the given strings are contained in order within the response. This assertion will automatically escape the given strings unless you pass a second argument of `false`: -->
-응답에 지정한 여러 문자열이 해당 순서대로 포함되어 있는지 검증합니다. 두 번째 인자로 `false`를 지정하지 않는 한, 각 문자열은 자동 이스케이프 처리됩니다.
+주어진 문자열이 응답 내에 순서대로 포함되어 있는지 확인합니다. 이 어설션은 두 번째 인수로 `false`를 전달하지 않는 한 자동으로 주어진 문자열을 이스케이프합니다.
 
 ```
 $response->assertSeeInOrder(array $values, $escaped = true);
@@ -1315,7 +1315,7 @@ $response->assertSeeInOrder(array $values, $escaped = true);
 #### assertSeeText
 
 <!-- Assert that the given string is contained within the response text. This assertion will automatically escape the given string unless you pass a second argument of `false`. The response content will be passed to the `strip_tags` PHP function before the assertion is made: -->
-응답 텍스트에 지정 문자열이 포함되어 있는지 확인합니다. 두 번째 인자가 `false`가 아니면 지정한 문자열은 자동 이스케이프 처리됩니다. 검증 전, 응답 내용은 PHP의 `strip_tags` 함수로 태그가 제거된 후 처리됩니다.
+주어진 문자열이 응답 텍스트 내에 포함되어 있는지 확인합니다. 이 어설션은 두 번째 인수로 `false`를 전달하지 않는 한 자동으로 주어진 문자열을 이스케이프합니다. 어설션이 이루어지기 전에 응답 콘텐츠가 `strip_tags` PHP 함수에 전달됩니다.
 
 ```
 $response->assertSeeText($value, $escaped = true);
@@ -1326,7 +1326,7 @@ $response->assertSeeText($value, $escaped = true);
 #### assertSeeTextInOrder
 
 <!-- Assert that the given strings are contained in order within the response text. This assertion will automatically escape the given strings unless you pass a second argument of `false`. The response content will be passed to the `strip_tags` PHP function before the assertion is made: -->
-응답 텍스트에 지정한 여러 문자열이 해당 순서대로 포함되어 있는지 확인합니다. 두 번째 인자가 `false`가 아닌 한 각 문자열은 자동 이스케이프 처리되고, 응답 텍스트는 PHP의 `strip_tags`로 태그가 제거된 후 검증됩니다.
+주어진 문자열이 응답 텍스트 내에 순서대로 포함되어 있는지 확인합니다. 이 어설션은 두 번째 인수로 `false`를 전달하지 않는 한 자동으로 주어진 문자열을 이스케이프합니다. 어설션이 이루어지기 전에 응답 콘텐츠가 `strip_tags` PHP 함수에 전달됩니다.
 
 ```
 $response->assertSeeTextInOrder(array $values, $escaped = true);
@@ -1337,14 +1337,14 @@ $response->assertSeeTextInOrder(array $values, $escaped = true);
 #### assertSessionHas
 
 <!-- Assert that the session contains the given piece of data: -->
-세션에 지정한 데이터가 포함되어 있는지 검증합니다.
+세션에 주어진 데이터가 포함되어 있는지 확인:
 
 ```
 $response->assertSessionHas($key, $value = null);
 ```
 
 <!-- If needed, a closure can be provided as the second argument to the `assertSessionHas` method. The assertion will pass if the closure returns `true`: -->
-필요하다면, `assertSessionHas` 메서드의 두 번째 인수로 클로저를 전달할 수 있습니다. 해당 클로저가 `true`를 반환하면 어서션이 통과합니다.
+필요한 경우 클로저를 `assertSessionHas` 메서드의 두 번째 인수로 제공할 수 있습니다. 클로저가 `true`를 반환하면 어설션이 통과됩니다.
 
 ```
 $response->assertSessionHas($key, function ($value) {
@@ -1358,14 +1358,14 @@ $response->assertSessionHas($key, function ($value) {
 #### assertSessionHasInput
 
 <!-- Assert that the session has a given value in the [flashed input array](/docs/8.x/responses#redirecting-with-flashed-session-data): -->
-[flashed input array](/docs/8.x/responses#redirecting-with-flashed-session-data)에 지정한 값이 세션에 있는지 확인합니다.
+세션이 [flashed input array](/docs/8.x/responses#redirecting-with-flashed-session-data)에 지정된 값을 가지고 있는지 확인합니다.
 
 ```
 $response->assertSessionHasInput($key, $value = null);
 ```
 
 <!-- If needed, a closure can be provided as the second argument to the `assertSessionHasInput` method. The assertion will pass if the closure returns `true`: -->
-필요하다면, `assertSessionHasInput` 메서드의 두 번째 인수로 클로저를 전달할 수 있습니다. 해당 클로저가 `true`를 반환하면 assertion은 통과합니다.
+필요한 경우 클로저를 `assertSessionHasInput` 메서드의 두 번째 인수로 제공할 수 있습니다. 클로저가 `true`를 반환하면 어설션이 통과됩니다.
 
 ```
 $response->assertSessionHasInput($key, function ($value) {
@@ -1378,7 +1378,7 @@ $response->assertSessionHasInput($key, function ($value) {
 #### assertSessionHasAll
 
 <!-- Assert that the session contains a given array of key / value pairs: -->
-세션에 지정한 키-값 쌍 배열이 모두 존재하는지 확인합니다.
+세션에 주어진 키/값 쌍 배열이 포함되어 있는지 확인:
 
 ```
 $response->assertSessionHasAll(array $data);
@@ -1408,7 +1408,7 @@ $response->assertSessionHasErrors(
 ```
 
 <!-- For example, to assert that the `name` and `email` fields have validation error messages that were flashed to the session, you may invoke the `assertSessionHasErrors` method like so: -->
-예를 들어, 세션에 플래시된 `name`과 `email` 필드의 유효성 검증 에러 메시지가 있는지 확인하려면 다음과 같이 `assertSessionHasErrors` 메서드를 호출할 수 있습니다.
+예를 들어, `name` 및 `email` 필드에 세션에 플래시된 유효성 검사 오류 메시지가 있음을 확인하려면 다음과 같이 `assertSessionHasErrors` 메서드를 호출할 수 있습니다.
 
 ```
 $response->assertSessionHasErrors(['name', 'email']);
@@ -1428,7 +1428,7 @@ $response->assertSessionHasErrors([
 #### assertSessionHasErrorsIn
 
 <!-- Assert that the session contains an error for the given `$keys` within a specific [error bag](/docs/8.x/validation#named-error-bags). If `$keys` is an associative array, assert that the session contains a specific error message (value) for each field (key), within the error bag: -->
-지정한 [error bag](/docs/8.x/validation#named-error-bags) 안에서 주어진 `$keys`에 대한 에러가 세션에 있는지 확인합니다. `$keys`가 연관 배열이면, 해당 에러 백에 각 필드(키)에 대한 특정 에러 메시지(값)가 존재하는지 검증합니다.
+세션이 특정 [error bag](/docs/8.x/validation#named-error-bags) 내에서 주어진 `$keys`에 대한 오류를 포함하고 있는지 확인합니다. `$keys`가 연관 배열인 경우 세션에 오류 백 내에서 각 필드(키)에 대한 특정 오류 메시지(값)가 포함되어 있음을 어설션합니다.
 
 ```
 $response->assertSessionHasErrorsIn($errorBag, $keys = [], $format = null);
@@ -1439,7 +1439,7 @@ $response->assertSessionHasErrorsIn($errorBag, $keys = [], $format = null);
 #### assertSessionHasNoErrors
 
 <!-- Assert that the session has no validation errors: -->
-세션에 유효성 검증 에러가 전혀 없는지 확인합니다.
+세션에 유효성 검사 오류가 없는지 확인합니다.
 
 ```
 $response->assertSessionHasNoErrors();
@@ -1450,7 +1450,7 @@ $response->assertSessionHasNoErrors();
 #### assertSessionDoesntHaveErrors
 
 <!-- Assert that the session has no validation errors for the given keys: -->
-세션에 지정한 키에 대해 유효성 검증 에러가 없는지 확인합니다.
+세션에 주어진 키에 대한 유효성 검사 오류가 없는지 확인:
 
 ```
 $response->assertSessionDoesntHaveErrors($keys = [], $format = null, $errorBag = 'default');
@@ -1461,7 +1461,7 @@ $response->assertSessionDoesntHaveErrors($keys = [], $format = null, $errorBag =
 #### assertSessionMissing
 
 <!-- Assert that the session does not contain the given key: -->
-세션에 지정한 키가 존재하지 않는지 확인합니다.
+세션에 주어진 키가 포함되어 있지 않은지 확인:
 
 ```
 $response->assertSessionMissing($key);
@@ -1505,7 +1505,7 @@ $response->assertUnauthorized();
 #### assertUnprocessable
 
 <!-- Assert that the response has an unprocessable entity (422) HTTP status code: -->
-응답의 HTTP 상태 코드가 처리할 수 없음(422)인지 확인합니다.
+응답에 처리할 수 없는 엔터티(422) HTTP 상태 코드가 있는지 확인합니다.
 
 ```
 $response->assertUnprocessable();
@@ -1516,7 +1516,7 @@ $response->assertUnprocessable();
 #### assertValid
 
 <!-- Assert that the response has no validation errors for the given keys. This method may be used for asserting against responses where the validation errors are returned as a JSON structure or where the validation errors have been flashed to the session: -->
-응답에 지정한 키에 대한 유효성 검증 에러가 없는지 확인합니다. 이 메서드는 유효성 검증 에러가 JSON 구조로 반환되거나 세션에 플래시된 경우 모두 활용할 수 있습니다.
+응답에 주어진 키에 대한 유효성 검사 오류가 없는지 확인합니다. 이 메서드는 유효성 검사 오류가 JSON 구조로 반환되거나 유효성 검사 오류가 세션에 플래시된 응답에 대해 어설션하는 데 사용될 수 있습니다.
 
 ```
 // Assert that no validation errors are present...
@@ -1531,7 +1531,7 @@ $response->assertValid(['name', 'email']);
 #### assertInvalid
 
 <!-- Assert that the response has validation errors for the given keys. This method may be used for asserting against responses where the validation errors are returned as a JSON structure or where the validation errors have been flashed to the session: -->
-응답에 지정한 키에 대한 유효성 검증 에러가 존재하는지 확인합니다. 이 메서드 역시 유효성 검증 에러가 JSON 형태이거나 세션에 플래시된 경우 모두 사용할 수 있습니다.
+응답에 주어진 키에 대한 유효성 검사 오류가 있는지 확인합니다. 이 메서드는 유효성 검사 오류가 JSON 구조로 반환되거나 유효성 검사 오류가 세션에 플래시된 응답에 대해 어설션하는 데 사용될 수 있습니다.
 
 ```
 $response->assertInvalid(['name', 'email']);
@@ -1552,7 +1552,7 @@ $response->assertInvalid([
 #### assertViewHas
 
 <!-- Assert that the response view contains given a piece of data: -->
-응답 뷰(view)가 특정 데이터를 포함하고 있는지 확인합니다.
+응답의 뷰에 특정 데이터가 포함되어 있는지 확인합니다.
 
 ```
 $response->assertViewHas($key, $value = null);
@@ -1579,7 +1579,7 @@ $this->assertEquals('Taylor', $response['name']);
 #### assertViewHasAll
 
 <!-- Assert that the response view has a given list of data: -->
-응답 뷰에 지정한 여러 데이터가 모두 포함되어 있는지 확인합니다.
+응답 뷰에 지정한 데이터 목록이 모두 포함되어 있는지 확인합니다.
 
 ```
 $response->assertViewHasAll(array $data);
@@ -1610,7 +1610,7 @@ $response->assertViewHasAll([
 #### assertViewIs
 
 <!-- Assert that the given view was returned by the route: -->
-해당 라우트에서 반환된 뷰가 지정한 뷰인지 확인합니다.
+주어진 뷰가 라우트에 의해 반환되었는지 확인:
 
 ```
 $response->assertViewIs($value);
@@ -1621,7 +1621,7 @@ $response->assertViewIs($value);
 #### assertViewMissing
 
 <!-- Assert that the given data key was not made available to the view returned in the application's response: -->
-애플리케이션 응답에서 반환된 뷰에 해당 데이터 키가 아예 존재하지 않는지 확인합니다.
+주어진 데이터 키가 애플리케이션의 응답으로 반환된 뷰에 사용 가능하지 않은지 확인:
 
 ```
 $response->assertViewMissing($key);
@@ -1632,14 +1632,14 @@ $response->assertViewMissing($key);
 ### Authentication Assertions
 
 <!-- Laravel also provides a variety of authentication related assertions that you may utilize within your application's feature tests. Note that these methods are invoked on the test class itself and not the `Illuminate\Testing\TestResponse` instance returned by methods such as `get` and `post`. -->
-Laravel은 애플리케이션의 기능 테스트에서 활용할 수 있는 다양한 인증 관련 assertion도 제공합니다. 이 메서드들은 `get`, `post` 등에서 반환하는 `Illuminate\Testing\TestResponse` 인스턴스가 아니라, 테스트 클래스 자체에서 호출해야 한다는 점에 유의하세요.
+Laravel은 또한 애플리케이션의 기능 테스트 내에서 활용할 수 있는 다양한 인증 관련 어설션을 제공합니다. 이러한 메서드는 `get` 및 `post`와 같은 메서드에서 반환된 `Illuminate\Testing\TestResponse` 인스턴스가 아니라 테스트 클래스 자체에서 호출됩니다.
 
 <a name="assert-authenticated"></a>
 <!-- #### assertAuthenticated -->
 #### assertAuthenticated
 
 <!-- Assert that a user is authenticated: -->
-사용자가 인증되었는지 확인합니다.
+사용자가 인증되었는지 확인:
 
 ```
 $this->assertAuthenticated($guard = null);
@@ -1650,7 +1650,7 @@ $this->assertAuthenticated($guard = null);
 #### assertGuest
 
 <!-- Assert that a user is not authenticated: -->
-사용자가 인증되지 않았는지(게스트인지) 확인합니다.
+사용자가 인증되지 않은 상태(게스트)임을 확인합니다.
 
 ```
 $this->assertGuest($guard = null);
@@ -1661,7 +1661,7 @@ $this->assertGuest($guard = null);
 #### assertAuthenticatedAs
 
 <!-- Assert that a specific user is authenticated: -->
-특정 사용자가 인증되었는지 확인합니다.
+특정 사용자가 인증되었는지 확인:
 
 ```
 $this->assertAuthenticatedAs($user, $guard = null);

@@ -448,7 +448,7 @@ $users = DB::table('users')
 #### Left Join / Right Join Clause
 
 <!-- If you would like to perform a "left join" or "right join" instead of an "inner join", use the `leftJoin` or `rightJoin` methods. These methods have the same signature as the `join` method: -->
-"내부 조인" 대신 "왼쪽 ​​조인" 또는 "오른쪽 조인"을 수행하려면 `leftJoin` 또는 `rightJoin` 메서드를 사용하세요. 이러한 메서드는 `join` 메서드와 동일한 서명을 갖습니다.
+"내부 조인" 대신 "왼쪽 조인" 또는 "오른쪽 조인"을 수행하려면 `leftJoin` 또는 `rightJoin` 메서드를 사용하세요. 이러한 메서드는 `join` 메서드와 동일한 서명을 갖습니다.
 
 ```php
 $users = DB::table('users')
@@ -1112,7 +1112,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- The `whereToday`, `whereBeforeToday`, and `whereAfterToday` methods may be used to determine if a column's value is today, before today, or after today, respectively: -->
-`whereToday`, `whereBeforeToday` 및 `whereAfterToday` 메소드는 열의 값이 각각 오늘, 오늘 이전 또는 오늘 이후인지 확인하는 데 사용할 수 있습니다.
+`whereToday`, `whereBeforeToday` 및 `whereAfterToday` 메소드는 열의 값이 각각 오늘, 오늘보다 앞선 날짜 또는 오늘보다 뒤인 날짜인지 확인하는 데 사용할 수 있습니다.
 
 ```php
 $invoices = DB::table('invoices')

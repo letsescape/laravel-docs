@@ -438,7 +438,7 @@ php artisan converse:setup slack
 다음으로, 봇이 메시지를 읽어야 하는 각 채널에서 `/invite @weather`을 전송하여 봇을 초대하세요. 봇은 초대 없이도 다이렉트 메시지를 받습니다.
 
 <!-- Now mention `@weather` in a channel you invited it to. While `CurrentWeatherTool` runs, Slack shows the status "Running CurrentWeatherTool...", and the bot then replies in the thread. -->
-이제 봇을 초대한 채널에서 `@weather`을 멘션하세요. `CurrentWeatherTool`이 실행되는 동안 Slack에는 "CurrentWeatherTool 실행 중..." 상태가 표시되며, 이후 봇이 스레드에 답장합니다.
+이제 봇을 초대한 채널에서 `@weather`를 멘션하세요. `CurrentWeatherTool`이 실행되는 동안 Slack에는 "Running CurrentWeatherTool..." 상태가 표시되며, 이후 봇이 스레드에 답장합니다.
 
 <!-- If your bot uses slash commands, add them on your Slack App's **Slash Commands** page, since `converse:setup` doesn't create them for you. Running `converse:setup slack` again updates your existing slash commands to point at the new URL too. -->
 봇이 슬래시 명령어를 사용한다면 Slack 앱의 **슬래시 명령어** 페이지에서 추가하세요. `converse:setup`은 슬래시 명령어를 자동으로 생성하지 않기 때문입니다. `converse:setup slack`을 다시 실행하면 기존 슬래시 명령어도 새 URL을 가리키도록 업데이트됩니다.

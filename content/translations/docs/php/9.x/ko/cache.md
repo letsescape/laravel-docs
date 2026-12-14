@@ -28,20 +28,20 @@
 ## Introduction
 
 <!-- Some of the data retrieval or processing tasks performed by your application could be CPU intensive or take several seconds to complete. When this is the case, it is common to cache the retrieved data for a time so it can be retrieved quickly on subsequent requests for the same data. The cached data is usually stored in a very fast data store such as [Memcached](https://memcached.org) or [Redis](https://redis.io). -->
-애플리케이션에서 수행하는 데이터 조회나 처리 작업 중 일부는 CPU를 많이 사용하거나, 몇 초 이상 걸릴 수 있습니다. 이런 경우, 한 번 조회한 데이터를 일정 시간 동안 캐시에 저장해서, 같은 데이터에 대한 이후 요청에서는 빠르게 가져올 수 있도록 하는 것이 일반적입니다. 캐시된 데이터는 보통 [Memcached](https://memcached.org)나 [Redis](https://redis.io)와 같은 매우 빠른 데이터 저장소에 보관됩니다.
+애플리케이션에서 수행하는 일부 데이터 조회 또는 처리 작업은 CPU를 많이 사용하거나 완료하는 데 몇 초가 걸릴 수 있습니다. 이런 경우에는 조회한 데이터를 일정 시간 동안 캐시에 저장해 두고, 이후 같은 데이터에 대한 요청이 들어오면 빠르게 가져오는 방식이 일반적입니다. 캐시된 데이터는 보통 [Memcached](https://memcached.org)나 [Redis](https://redis.io)처럼 매우 빠른 데이터 저장소에 저장됩니다.
 
 <!-- Thankfully, Laravel provides an expressive, unified API for various cache backends, allowing you to take advantage of their blazing fast data retrieval and speed up your web application. -->
-Laravel은 다양한 캐시 백엔드를 위한 쉽고 통합된 API를 제공하여, 이런 고성능 데이터 저장소의 빠른 조회 속도를 쉽게 활용하고 웹 애플리케이션을 더욱 빠르게 만들 수 있습니다.
+다행히 Laravel은 다양한 캐시 백엔드를 위한 표현력 있고 통합된 API를 제공합니다. 이를 통해 매우 빠른 데이터 조회 기능을 활용하고 웹 애플리케이션의 속도를 높일 수 있습니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
 ## Configuration
 
 <!-- Your application's cache configuration file is located at `config/cache.php`. In this file, you may specify which cache driver you would like to be used by default throughout your application. Laravel supports popular caching backends like [Memcached](https://memcached.org), [Redis](https://redis.io), [DynamoDB](https://aws.amazon.com/dynamodb), and relational databases out of the box. In addition, a file based cache driver is available, while `array` and "null" cache drivers provide convenient cache backends for your automated tests. -->
-애플리케이션의 캐시 설정 파일은 `config/cache.php`에 위치합니다. 이 파일에서, 애플리케이션 전반에서 기본으로 사용할 캐시 드라이버를 지정할 수 있습니다. Laravel은 [Memcached](https://memcached.org), [Redis](https://redis.io), [DynamoDB](https://aws.amazon.com/dynamodb), 관계형 데이터베이스 등과 같은 널리 쓰이는 캐싱 백엔드를 기본적으로 지원합니다. 또한 파일 기반 캐시 드라이버도 사용할 수 있으며, `array`와 "null" 캐시 드라이버는 자동화된 테스트 환경에서 유용하게 쓸 수 있는 편리한 백엔드입니다.
+애플리케이션의 캐시 설정 파일은 `config/cache.php`에 위치합니다. 이 파일에서 애플리케이션 전체에 기본으로 사용할 캐시 드라이버를 지정할 수 있습니다. Laravel은 [Memcached](https://memcached.org), [Redis](https://redis.io), [DynamoDB](https://aws.amazon.com/dynamodb), 그리고 관계형 데이터베이스 등 널리 사용되는 캐시 백엔드를 기본으로 지원합니다. 또한 파일 기반 캐시 드라이버도 사용할 수 있으며, `array` 및 "null" 캐시 드라이버는 자동화된 테스트에 편리하게 활용할 수 있습니다.
 
 <!-- The cache configuration file also contains various other options, which are documented within the file, so make sure to read over these options. By default, Laravel is configured to use the `file` cache driver, which stores the serialized, cached objects on the server's filesystem. For larger applications, it is recommended that you use a more robust driver such as Memcached or Redis. You may even configure multiple cache configurations for the same driver. -->
-캐시 설정 파일에는 이 외에도 다양한 옵션들이 포함되어 있으니, 파일 내용을 꼭 확인해 보시기 바랍니다. 기본적으로 Laravel은 `file` 캐시 드라이버를 사용하도록 설정되어 있으며, 이는 직렬화된 캐시 객체를 서버 파일 시스템에 저장합니다. 대규모 애플리케이션에서는 Memcached나 Redis와 같은 더욱 강력한 드라이버 사용을 권장합니다. 또한 동일한 드라이버에 대해 여러 개의 캐시 구성을 분리해서 사용할 수도 있습니다.
+캐시 설정 파일에는 이 외에도 여러 가지 옵션들이 포함되어 있으며, 파일 내부에 주석으로 설명되어 있으므로 꼭 한 번씩 읽어보는 것이 좋습니다. 기본적으로 Laravel은 `file` 캐시 드라이버를 사용하도록 구성되어 있으며, 이는 직렬화된 캐시 객체를 서버 파일 시스템에 저장합니다. 더 규모가 큰 애플리케이션에서는 Memcached나 Redis처럼 성능이 뛰어난 드라이버 사용을 권장합니다. 동일한 드라이버에 대해 여러 개의 캐시 설정을 구성하는 것도 가능합니다.
 
 <a name="driver-prerequisites"></a>
 <!-- ### Driver Prerequisites -->
@@ -52,7 +52,7 @@ Laravel은 다양한 캐시 백엔드를 위한 쉽고 통합된 API를 제공�
 #### Database
 
 <!-- When using the `database` cache driver, you will need to set up a table to contain the cache items. You'll find an example `Schema` declaration for the table below: -->
-`database` 캐시 드라이버를 사용할 때는, 캐시 항목을 저장할 테이블을 직접 만들어야 합니다. 아래는 테이블을 위한 예시 `Schema` 선언 예시입니다.
+`database` 캐시 드라이버를 사용할 때는 캐시 데이터를 저장할 테이블을 먼저 생성해야 합니다. 아래는 테이블 생성을 위한 예시 `Schema` 선언입니다:
 
 ```
 Schema::create('cache', function ($table) {
@@ -70,7 +70,7 @@ Schema::create('cache', function ($table) {
 #### Memcached
 
 <!-- Using the Memcached driver requires the [Memcached PECL package](https://pecl.php.net/package/memcached) to be installed. You may list all of your Memcached servers in the `config/cache.php` configuration file. This file already contains a `memcached.servers` entry to get you started: -->
-Memcached 드라이버를 이용하려면 [Memcached PECL package](https://pecl.php.net/package/memcached)를 설치해야 합니다. 모든 Memcached 서버 정보를 `config/cache.php` 설정 파일에 나열할 수 있습니다. 기본적으로 이 파일에는 시작용 `memcached.servers` 항목이 포함되어 있습니다.
+Memcached 드라이버를 사용하려면 [Memcached PECL package](https://pecl.php.net/package/memcached)가 설치되어 있어야 합니다. 모든 Memcached 서버는 `config/cache.php` 설정 파일에 나열할 수 있습니다. 이 파일에는 시작할 수 있도록 `memcached.servers` 항목이 이미 포함되어 있습니다.
 
 ```
 'memcached' => [
@@ -105,17 +105,17 @@ Memcached 드라이버를 이용하려면 [Memcached PECL package](https://pecl.
 Laravel에서 Redis 캐시를 사용하려면, PECL을 통해 PhpRedis PHP 확장 모듈을 설치하거나, Composer를 이용해 `predis/predis` 패키지(~1.0)를 설치해야 합니다. [Laravel Sail](/docs/9.x/sail)은 이미 이 확장 모듈을 포함하고 있습니다. 또한, [Laravel Forge](https://forge.laravel.com) 및 [Laravel Vapor](https://vapor.laravel.com)와 같은 공식 Laravel 배포 플랫폼도 PhpRedis 확장을 기본적으로 설치하고 있습니다.
 
 <!-- For more information on configuring Redis, consult its [Laravel documentation page](/docs/9.x/redis#configuration). -->
-Redis 구성에 대한 더 자세한 내용은 [Laravel documentation page](/docs/9.x/redis#configuration)를 참고하세요.
+Redis 설정에 대한 자세한 내용은 [Laravel documentation page](/docs/9.x/redis#configuration)를 참고하십시오.
 
 <a name="dynamodb"></a>
 <!-- #### DynamoDB -->
 #### DynamoDB
 
 <!-- Before using the [DynamoDB](https://aws.amazon.com/dynamodb) cache driver, you must create a DynamoDB table to store all of the cached data. Typically, this table should be named `cache`. However, you should name the table based on the value of the `stores.dynamodb.table` configuration value within your application's `cache` configuration file. -->
-[DynamoDB](https://aws.amazon.com/dynamodb) 캐시 드라이버를 사용하기 전에는, 모든 캐시 데이터를 저장할 DynamoDB 테이블을 먼저 생성해야 합니다. 일반적으로 이 테이블의 이름은 `cache`로 지정하지만, 애플리케이션의 `cache` 설정 파일 내 `stores.dynamodb.table` 설정 값에 따라 이름을 지정하면 됩니다.
+[DynamoDB](https://aws.amazon.com/dynamodb) 캐시 드라이버를 사용하기 전에, 모든 캐시 데이터를 저장할 DynamoDB 테이블을 생성해야 합니다. 일반적으로 이 테이블 이름은 `cache`가 되어야 합니다. 하지만 실제로는 애플리케이션의 `cache` 설정 파일 내 `stores.dynamodb.table` 값에 따라 테이블 이름을 결정해야 합니다.
 
 <!-- This table should also have a string partition key with a name that corresponds to the value of the `stores.dynamodb.attributes.key` configuration item within your application's `cache` configuration file. By default, the partition key should be named `key`. -->
-또한, 이 테이블에는 `cache` 설정 파일의 `stores.dynamodb.attributes.key` 설정값에 해당하는 이름의 문자열 파티션 키가 하나 있어야 합니다. 기본적으로 파티션 키는 `key`라는 이름이어야 합니다.
+이 테이블에는 또한 문자열 타입의 파티션 키가 필요하며, 키의 이름 역시 `cache` 설정 파일 내 `stores.dynamodb.attributes.key` 항목과 일치해야 합니다. 기본적으로 이 파티션 키의 이름은 `key`입니다.
 
 <a name="cache-usage"></a>
 <!-- ## Cache Usage -->
@@ -156,7 +156,7 @@ class UserController extends Controller
 #### Accessing Multiple Cache Stores
 
 <!-- Using the `Cache` facade, you may access various cache stores via the `store` method. The key passed to the `store` method should correspond to one of the stores listed in the `stores` configuration array in your `cache` configuration file: -->
-`Cache` 파사드를 이용해, `store` 메서드를 통해 다양한 캐시 저장소에 접근할 수 있습니다. 이때 `store` 메서드에 전달하는 키는 `cache` 설정 파일의 `stores` 배열에 정의된 저장소 이름과 일치해야 합니다.
+`Cache` 파사드를 사용하면 `store` 메서드를 통해 여러 캐시 저장소에 접근할 수 있습니다. `store` 메서드에 전달하는 키는 `cache` 설정 파일의 `stores` 설정 배열에 나열된 저장소 중 하나와 일치해야 합니다.
 
 ```
 $value = Cache::store('file')->get('foo');
@@ -169,7 +169,7 @@ Cache::store('redis')->put('bar', 'baz', 600); // 10 Minutes
 ### Retrieving Items From The Cache
 
 <!-- The `Cache` facade's `get` method is used to retrieve items from the cache. If the item does not exist in the cache, `null` will be returned. If you wish, you may pass a second argument to the `get` method specifying the default value you wish to be returned if the item doesn't exist: -->
-`Cache` 파사드의 `get` 메서드는 캐시에서 항목을 조회할 때 사용합니다. 캐시에 해당 항목이 없으면 `null`이 반환됩니다. 원한다면 `get` 메서드에 두 번째 인자를 전달하여 항목이 없을 경우 반환할 기본값을 지정할 수도 있습니다.
+`Cache` 파사드의 `get` 메서드는 캐시에서 항목을 조회할 때 사용합니다. 항목이 캐시에 없으면 `null`이 반환됩니다. 원한다면 `get` 메서드의 두 번째 인수로 기본값을 전달하여 항목이 없을 때 반환할 값을 지정할 수 있습니다.
 
 ```
 $value = Cache::get('key');
@@ -178,7 +178,7 @@ $value = Cache::get('key', 'default');
 ```
 
 <!-- You may even pass a closure as the default value. The result of the closure will be returned if the specified item does not exist in the cache. Passing a closure allows you to defer the retrieval of default values from a database or other external service: -->
-기본값으로 클로저를 전달할 수도 있습니다. 만약 지정한 키가 캐시에 없다면, 이 클로저가 실행된 결과가 반환됩니다. 클로저를 사용하면, 기본값을 데이터베이스나 외부 서비스에서 가져올 필요가 있을 때, 해당 작업을 실제로 필요한 경우에만 수행할 수 있습니다.
+기본값으로 클로저를 전달할 수도 있습니다. 지정한 항목이 캐시에 없으면 클로저의 실행 결과가 반환됩니다. 클로저를 전달하면 데이터베이스나 다른 외부 서비스에서 기본값을 가져오는 작업을 실제로 필요할 때까지 미룰 수 있습니다.
 
 ```
 $value = Cache::get('key', function () {
@@ -204,7 +204,7 @@ if (Cache::has('key')) {
 #### Incrementing / Decrementing Values
 
 <!-- The `increment` and `decrement` methods may be used to adjust the value of integer items in the cache. Both of these methods accept an optional second argument indicating the amount by which to increment or decrement the item's value: -->
-`increment`와 `decrement` 메서드를 사용하면, 캐시에 저장된 정수형 값에 대해 값을 증감시킬 수 있습니다. 두 메서드 모두 증가/감소할 값(정수)을 두 번째 인자로 전달할 수 있습니다.
+`increment`와 `decrement` 메서드는 캐시에 저장된 정수 항목의 값을 조정할 때 사용할 수 있습니다. 두 메서드 모두 선택적으로 두 번째 인수를 받으며, 이 인수는 항목 값을 얼마나 증가시키거나 감소시킬지를 나타냅니다.
 
 ```
 Cache::increment('key');
@@ -254,21 +254,21 @@ $value = Cache::pull('key');
 ### Storing Items In The Cache
 
 <!-- You may use the `put` method on the `Cache` facade to store items in the cache: -->
-캐시에 항목을 저장하려면, `Cache` 파사드의 `put` 메서드를 사용할 수 있습니다.
+`Cache` 파사드의 `put` 메서드를 사용해 캐시에 항목을 저장할 수 있습니다.
 
 ```
 Cache::put('key', 'value', $seconds = 10);
 ```
 
 <!-- If the storage time is not passed to the `put` method, the item will be stored indefinitely: -->
-`put` 메서드에 저장 시간을 전달하지 않으면, 해당 항목은 무기한 저장됩니다.
+저장 시간이 `put` 메서드에 전달되지 않으면 항목은 무기한 저장됩니다.
 
 ```
 Cache::put('key', 'value');
 ```
 
 <!-- Instead of passing the number of seconds as an integer, you may also pass a `DateTime` instance representing the desired expiration time of the cached item: -->
-저장 시간을 정수 (초) 대신 `DateTime` 인스턴스로 전달하여, 만료 시점을 지정할 수도 있습니다.
+초 단위 정수를 전달하는 대신, 캐시 항목의 원하는 만료 시간을 나타내는 `DateTime` 인스턴스를 전달할 수도 있습니다.
 
 ```
 Cache::put('key', 'value', now()->addMinutes(10));
@@ -279,7 +279,7 @@ Cache::put('key', 'value', now()->addMinutes(10));
 #### Store If Not Present
 
 <!-- The `add` method will only add the item to the cache if it does not already exist in the cache store. The method will return `true` if the item is actually added to the cache. Otherwise, the method will return `false`. The `add` method is an atomic operation: -->
-`add` 메서드는 캐시에 해당 키가 존재하지 않을 때만 항목을 저장합니다. 실제로 저장된다면 `true`를, 이미 존재해서 저장되지 않으면 `false`를 반환합니다. `add`는 원자적(atomic) 연산입니다.
+`add` 메서드는 항목이 캐시 저장소에 이미 존재하지 않는 경우에만 캐시에 추가합니다. 항목이 실제로 캐시에 추가되면 메서드는 `true`를 반환합니다. 그렇지 않으면 `false`를 반환합니다. `add` 메서드는 원자적 작업입니다.
 
 ```
 Cache::add('key', 'value', $seconds);
@@ -304,14 +304,14 @@ Cache::forever('key', 'value');
 ### Removing Items From The Cache
 
 <!-- You may remove items from the cache using the `forget` method: -->
-`forget` 메서드를 이용해 캐시에서 특정 항목을 삭제할 수 있습니다.
+`forget` 메서드를 사용해 캐시에서 항목을 제거할 수 있습니다.
 
 ```
 Cache::forget('key');
 ```
 
 <!-- You may also remove items by providing a zero or negative number of expiration seconds: -->
-만료 시간을 0 또는 음수로 지정하여 항목을 삭제하는 것도 가능합니다.
+만료 초 수로 0 또는 음수를 제공하여 항목을 제거할 수도 있습니다.
 
 ```
 Cache::put('key', 'value', 0);
@@ -334,14 +334,14 @@ Cache::flush();
 ### The Cache Helper
 
 <!-- In addition to using the `Cache` facade, you may also use the global `cache` function to retrieve and store data via the cache. When the `cache` function is called with a single, string argument, it will return the value of the given key: -->
-`Cache` 파사드 외에도, 글로벌 `cache` 함수를 통해 데이터를 캐시로 저장하거나 조회할 수 있습니다. `cache` 함수에 문자열 하나만 전달하면, 해당 키의 값을 반환합니다.
+`Cache` 파사드를 사용하는 것 외에도, 전역 `cache` 함수를 사용하여 캐시를 통해 데이터를 조회하고 저장할 수 있습니다. `cache` 함수가 하나의 문자열 인수로 호출되면 지정된 키의 값을 반환합니다:
 
 ```
 $value = cache('key');
 ```
 
 <!-- If you provide an array of key / value pairs and an expiration time to the function, it will store values in the cache for the specified duration: -->
-키/값 쌍의 배열과 만료 시간을 함께 제공하면, 지정한 기간 동안 값을 캐시에 저장합니다.
+키 / 값 쌍의 배열과 만료 시간을 함수에 전달하면, 지정된 기간 동안 값을 캐시에 저장합니다:
 
 ```
 cache(['key' => 'value'], $seconds);
@@ -350,7 +350,7 @@ cache(['key' => 'value'], now()->addMinutes(10));
 ```
 
 <!-- When the `cache` function is called without any arguments, it returns an instance of the `Illuminate\Contracts\Cache\Factory` implementation, allowing you to call other caching methods: -->
-인자를 전달하지 않고 `cache` 함수를 호출하면, `Illuminate\Contracts\Cache\Factory` 구현체 인스턴스를 반환하여 다양한 캐싱 메서드를 사용할 수 있습니다.
+`cache` 함수가 아무 인수 없이 호출되면 `Illuminate\Contracts\Cache\Factory` 구현의 인스턴스를 반환하므로, 다른 캐싱 메서드를 호출할 수 있습니다:
 
 ```
 cache()->remember('users', $seconds, function () {
@@ -373,7 +373,7 @@ cache()->remember('users', $seconds, function () {
 ### Storing Tagged Cache Items
 
 <!-- Cache tags allow you to tag related items in the cache and then flush all cached values that have been assigned a given tag. You may access a tagged cache by passing in an ordered array of tag names. For example, let's access a tagged cache and `put` a value into the cache: -->
-캐시 태그 기능을 이용하면, 관련 항목에 태그를 달고, 해당 태그가 붙은 모든 항목을 한 번에 삭제할 수 있습니다. 태그명 배열을 순서대로 전달하면 태그가 적용된 캐시에 접근할 수 있습니다. 예를 들어, 태그가 적용된 캐시에 접근하여 `put`으로 값을 저장하는 방법은 아래와 같습니다.
+캐시 태그를 사용하면 캐시에 있는 관련 항목에 태그를 붙이고, 특정 태그가 할당된 모든 캐시 값을 한 번에 비울 수 있습니다. 태그 이름의 순서 있는 배열을 전달하여 태그가 지정된 캐시에 접근할 수 있습니다. 예를 들어, 태그가 지정된 캐시에 접근하여 캐시에 값을 `put`해 보겠습니다:
 
 ```
 Cache::tags(['people', 'artists'])->put('John', $john, $seconds);
@@ -428,7 +428,7 @@ Cache::tags('authors')->flush();
 #### Database
 
 <!-- When using the `database` cache driver, you will need to setup a table to contain your application's cache locks. You'll find an example `Schema` declaration for the table below: -->
-`database` 캐시 드라이버로 원자적 락을 사용하려면, 애플리케이션의 락 정보를 저장할 테이블을 별도로 생성해야 합니다. 아래는 예시 `Schema` 선언입니다.
+`database` 캐시 드라이버를 사용하여 원자적 락 기능을 이용하려면, 캐시 락 정보를 저장할 테이블을 생성해야 합니다. 아래는 테이블을 위한 예시 `Schema` 선언입니다:
 
 ```
 Schema::create('cache_locks', function ($table) {
@@ -443,7 +443,7 @@ Schema::create('cache_locks', function ($table) {
 ### Managing Locks
 
 <!-- Atomic locks allow for the manipulation of distributed locks without worrying about race conditions. For example, [Laravel Forge](https://forge.laravel.com) uses atomic locks to ensure that only one remote task is being executed on a server at a time. You may create and manage locks using the `Cache::lock` method: -->
-원자적 락을 사용하면, 경쟁 상태(race condition)를 걱정할 필요 없이 분산 락을 안전하게 제어할 수 있습니다. 예를 들어, [Laravel Forge](https://forge.laravel.com)에서는 한 번에 하나의 원격 작업만 서버에서 실행되도록 원자적 락을 사용합니다. 락은 `Cache::lock` 메서드로 만들고 제어할 수 있습니다.
+원자적(atomic) 락을 이용하면 레이스 컨디션(race condition) 걱정 없이 분산 환경에서 락을 조작할 수 있습니다. 예를 들어, [Laravel Forge](https://forge.laravel.com)에서는 원자적 락을 사용해 한 서버에서 한 번에 한 개의 원격 작업만 실행되도록 보장합니다. 락은 `Cache::lock` 메서드로 생성하고 관리합니다.
 
 ```
 use Illuminate\Support\Facades\Cache;
@@ -458,7 +458,7 @@ if ($lock->get()) {
 ```
 
 <!-- The `get` method also accepts a closure. After the closure is executed, Laravel will automatically release the lock: -->
-`get` 메서드에는 클로저도 전달할 수 있습니다. 클로저 실행이 끝나면 Laravel이 자동으로 락을 해제합니다.
+`get` 메서드는 클로저도 받을 수 있습니다. 클로저가 실행된 후 Laravel은 자동으로 락을 해제합니다:
 
 ```
 Cache::lock('foo', 10)->get(function () {
@@ -486,7 +486,7 @@ try {
 ```
 
 <!-- The example above may be simplified by passing a closure to the `block` method. When a closure is passed to this method, Laravel will attempt to acquire the lock for the specified number of seconds and will automatically release the lock once the closure has been executed: -->
-위 예시는 `block` 메서드에 클로저를 넘겨 더 간단하게 구현할 수 있습니다. 클로저가 실행되면 락이 자동으로 해제됩니다.
+위 예제는 `block` 메서드에 클로저를 전달하여 더 간단하게 작성할 수 있습니다. 이 메서드에 클로저를 전달하면 Laravel은 지정된 초 동안 락 획득을 시도하고, 클로저 실행이 끝나면 자동으로 락을 해제합니다:
 
 ```
 Cache::lock('foo', 10)->block(5, function () {
@@ -502,7 +502,7 @@ Cache::lock('foo', 10)->block(5, function () {
 경우에 따라 한 프로세스에서 락을 획득하고, 다른 프로세스에서 락을 해제하고 싶을 수도 있습니다. 예를 들어, 웹 요청 도중 락을 획득하고, 해당 요청에 의해 트리거된 큐 작업(잡)의 마지막에서 락을 해제하기를 원할 수 있습니다. 이럴 때는 락의 소유자(owner) 토큰을 잡(job)으로 전달한 후, 해당 토큰을 이용해 락을 다시 생성해 해제하면 됩니다.
 
 <!-- In the example below, we will dispatch a queued job if a lock is successfully acquired. In addition, we will pass the lock's owner token to the queued job via the lock's `owner` method: -->
-아래 예시에서는, 락을 성공적으로 획득하면 큐 작업을 디스패치합니다. 그리고 락의 `owner` 메서드를 통해 락의 소유자 토큰을 큐 작업으로 전달합니다.
+아래 예제에서는 락을 성공적으로 획득한 경우 큐 작업을 디스패치합니다. 또한 락의 `owner` 메서드를 통해 락의 owner token을 큐 작업에 전달합니다:
 
 ```
 $podcast = Podcast::find($id);
@@ -522,7 +522,7 @@ Cache::restoreLock('processing', $this->owner)->release();
 ```
 
 <!-- If you would like to release a lock without respecting its current owner, you may use the `forceRelease` method: -->
-현재 락의 소유자를 고려하지 않고 강제로 락을 해제하려면 `forceRelease` 메서드를 사용할 수 있습니다.
+현재 소유자를 고려하지 않고 락을 해제하려면 `forceRelease` 메서드를 사용할 수 있습니다:
 
 ```
 Cache::lock('processing')->forceRelease();
@@ -537,7 +537,7 @@ Cache::lock('processing')->forceRelease();
 ### Writing The Driver
 
 <!-- To create our custom cache driver, we first need to implement the `Illuminate\Contracts\Cache\Store` [contract](/docs/9.x/contracts). So, a MongoDB cache implementation might look something like this: -->
-커스텀 캐시 드라이버를 만들려면 먼저 `Illuminate\Contracts\Cache\Store` [contract](/docs/9.x/contracts)를 구현해야 합니다. 예를 들어, MongoDB용 캐시 구현은 다음과 같을 수 있습니다.
+커스텀 캐시 드라이버를 만들려면 먼저 `Illuminate\Contracts\Cache\Store` [contract](/docs/9.x/contracts)을 구현해야 합니다. 예를 들어 MongoDB 캐시 구현은 다음과 비슷할 수 있습니다:
 
 ```
 <?php
@@ -562,7 +562,7 @@ class MongoStore implements Store
 ```
 
 <!-- We just need to implement each of these methods using a MongoDB connection. For an example of how to implement each of these methods, take a look at the `Illuminate\Cache\MemcachedStore` in the [Laravel framework source code](https://github.com/laravel/framework). Once our implementation is complete, we can finish our custom driver registration by calling the `Cache` facade's `extend` method: -->
-이제 각 메서드를 MongoDB 연결로 구현하면 됩니다. 각 메서드의 실제 예제 구현 방법은 [Laravel framework source code](https://github.com/laravel/framework)의 `Illuminate\Cache\MemcachedStore`를 참고하시면 됩니다. 구현이 완료되면, `Cache` 파사드의 `extend` 메서드를 이용해 커스텀 드라이버를 등록할 수 있습니다.
+각 메서드는 MongoDB 연결을 이용해 구현해야 합니다. 구체적인 구현 방법은 [Laravel framework source code](https://github.com/laravel/framework)의 `Illuminate\Cache\MemcachedStore`를 참고해 볼 수 있습니다. 구현이 끝나면, `Cache` 파사드의 `extend` 메서드를 호출해 커스텀 드라이버 등록을 마무리합니다:
 
 ```
 Cache::extend('mongo', function ($app) {
@@ -628,7 +628,7 @@ class CacheServiceProvider extends ServiceProvider
 ## Events
 
 <!-- To execute code on every cache operation, you may listen for the [events](/docs/9.x/events) fired by the cache. Typically, you should place these event listeners within your application's `App\Providers\EventServiceProvider` class: -->
-모든 캐시 동작마다 특정 코드를 실행하려면, 캐시에서 발생하는 [events](/docs/9.x/events)를 리스닝할 수 있습니다. 보통 이런 이벤트 리스너는 애플리케이션의 `App\Providers\EventServiceProvider` 클래스에 작성합니다.
+캐시 작업마다 코드를 실행하고 싶다면, 캐시에서 발생하는 [events](/docs/9.x/events)를 리스닝하면 됩니다. 이벤트 리스너는 보통 애플리케이션의 `App\Providers\EventServiceProvider` 클래스에 정의합니다:
 ```
 
 use App\Listeners\LogCacheHit;

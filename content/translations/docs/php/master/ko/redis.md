@@ -19,7 +19,7 @@
 [Redis](https://redis.io)는 오픈 소스이자 고급 키-값 저장소입니다. 종종 데이터 구조 서버(data structure server)라고도 불리는데, 이는 키에 [strings](https://redis.io/docs/latest/develop/data-types/strings/), [hashes](https://redis.io/docs/latest/develop/data-types/hashes/), [lists](https://redis.io/docs/latest/develop/data-types/lists/), [sets](https://redis.io/docs/latest/develop/data-types/sets/), [sorted sets](https://redis.io/docs/latest/develop/data-types/sorted-sets/) 등 다양한 데이터 구조를 담을 수 있기 때문입니다.
 
 <!-- Before using Redis with Laravel, we encourage you to install and use the [PhpRedis](https://github.com/phpredis/phpredis) PHP extension via PECL. The extension is more complex to install compared to "user-land" PHP packages but may yield better performance for applications that make heavy use of Redis. If you are using [Laravel Sail](/docs/master/sail), this extension is already installed in your application's Docker container. -->
-Laravel에서 Redis를 사용하기 전에, PECL을 통해 [PhpRedis](https://github.com/phpredis/phpredis) PHP 확장 프로그램을 설치하고 사용하는 것을 권장합니다. 이 확장 프로그램은 PHP 패키지보다 설치가 더 복잡할 수 있지만, Redis를 빈번하게 사용하는 애플리케이션에서는 더 나은 성능을 보여줄 수 있습니다. 만약 [Laravel Sail](/docs/master/sail)을 사용 중이라면, 이 확장 프로그램은 이미 애플리케이션의 Docker 컨테이너에 설치되어 있습니다.
+Laravel에서 Redis를 사용하기 전에 PECL을 통해 [PhpRedis](https://github.com/phpredis/phpredis) PHP 확장 프로그램을 설치해 사용하는 것을 권장합니다. 이 확장 프로그램은 "사용자 영역" PHP 패키지보다 설치 과정이 복잡하지만, Redis를 많이 사용하는 애플리케이션에서 더 나은 성능을 제공할 수 있습니다. [Laravel Sail](/docs/master/sail)을 사용한다면 이 확장 프로그램은 애플리케이션의 Docker 컨테이너에 이미 설치되어 있습니다.
 
 <!-- If you are unable to install the PhpRedis extension, you may install the `predis/predis` package via Composer. Predis is a Redis client written entirely in PHP and does not require any additional extensions: -->
 PhpRedis 확장 프로그램을 설치할 수 없는 경우, Composer를 통해 `predis/predis` 패키지를 설치할 수 있습니다. Predis는 PHP로만 작성된 Redis 클라이언트이며, 추가 확장 프로그램 없이 사용할 수 있습니다.
@@ -67,7 +67,7 @@ composer require predis/predis
 ```
 
 <!-- Each Redis server defined in your configuration file is required to have a name, host, and a port unless you define a single URL to represent the Redis connection: -->
-설정 파일에 정의된 각 Redis 서버는 이름, 호스트, 그리고 포트를 반드시 지정해야 하며, 또는 Redis 연결을 나타내는 하나의 URL을 정의할 수도 있습니다.
+Redis 연결을 나타내는 하나의 URL을 정의하지 않는다면, 설정 파일의 각 Redis 서버에 이름, 호스트, 포트를 지정해야 합니다.
 
 ```php
 'redis' => [
@@ -254,7 +254,7 @@ Predis 패키지를 통해 Redis와 상호작용하고 싶다면, `REDIS_CLIENT`
 ```
 
 <!-- Predis 3.4.0 and later supports built-in retry and backoff configuration via the `Retry` class. Configure it using the `retry` option with one of the following strategies: `NoBackoff`, `EqualBackoff`, or `ExponentialBackoff`: -->
-Predis 3.4.0 이상에서는 내장된 Retry 설정을 `Retry` 클래스를 통해 지원하며, `retry` 옵션을 설정하여 `NoBackoff`, `EqualBackoff`, `ExponentialBackoff` 중 원하는 전략을 사용할 수 있습니다.
+Predis 3.4.0 이상에서는 `Retry` 클래스를 통해 내장 재시도 및 백오프 설정을 지원합니다. `retry` 옵션으로 `NoBackoff`, `EqualBackoff`, `ExponentialBackoff` 중 하나를 선택할 수 있습니다.
 
 ```php
 use Predis\Retry;
@@ -329,7 +329,7 @@ PhpRedis 확장 프로그램은 다양한 직렬화(serializer) 및 압축(compr
 ## Interacting With Redis
 
 <!-- You may interact with Redis by calling various methods on the `Redis` [facade](/docs/master/facades). The `Redis` facade supports dynamic methods, meaning you may call any [Redis command](https://redis.io/commands) on the facade and the command will be passed directly to Redis. In this example, we will call the Redis `GET` command by calling the `get` method on the `Redis` facade: -->
-여러 가지 메서드를 사용해 `Redis` [facade](/docs/master/facades)를 통해 Redis와 상호작용할 수 있습니다. `Redis` 파사드는 다이나믹 메서드를 지원하므로, [Redis command](https://redis.io/commands)라면 어떤 것이든 파사드를 통해 호출할 수 있고, 해당 명령어가 직접 Redis로 전달됩니다. 아래 예시에서는 `Redis` 파사드의 `get` 메서드를 통해 Redis의 `GET` 명령어를 호출합니다.
+다양한 메서드를 호출하여 `Redis` [facade](/docs/master/facades)를 통해 Redis와 상호작용할 수 있습니다. `Redis` 파사드는 동적 메서드를 지원하므로, 파사드에서 모든 [Redis command](https://redis.io/commands)를 호출할 수 있으며 해당 명령어는 Redis에 직접 전달됩니다. 이 예제에서는 `Redis` 파사드의 `get` 메서드를 호출하여 Redis `GET` 명령어를 실행합니다:
 
 ```php
 <?php
@@ -394,7 +394,7 @@ $redis = Redis::connection();
 ### Transactions
 
 <!-- The `Redis` facade's `transaction` method provides a convenient wrapper around Redis' native `MULTI` and `EXEC` commands. The `transaction` method accepts a closure as its only argument. This closure will receive a Redis connection instance and may issue any commands it would like to this instance. All of the Redis commands issued within the closure will be executed in a single, atomic transaction: -->
-`Redis` 파사드의 `transaction` 메서드는 Redis의 `MULTI`와 `EXEC` 명령어를 간편하게 감싸주는 래퍼입니다. `transaction` 메서드는 하나의 클로저(익명 함수)를 받아, 이 클로저로 Redis 연결 인스턴스를 전달합니다. 클로저 내부에서는 원하는 만큼 명령어를 실행할 수 있고, 해당 명령어들은 모두 하나의 원자적(atomic) 트랜잭션으로 실행됩니다.
+`Redis` 파사드의 `transaction` 메서드는 Redis의 `MULTI` 및 `EXEC` 명령을 간편하게 사용할 수 있는 래퍼(wrapper) 기능을 제공합니다. `transaction` 메서드는 클로저를 유일한 인수로 받으며, 클로저는 Redis 연결 인스턴스를 전달받아 여러 명령어를 호출할 수 있습니다. 클로저 내부에서 실행된 모든 명령어는 하나의 원자적 트랜잭션으로 실행됩니다.
 
 ```php
 use Redis;
@@ -407,7 +407,7 @@ Facades\Redis::transaction(function (Redis $redis) {
 ```
 
 > [!WARNING]
-> Redis 트랜잭션을 정의할 때는, 트랜잭션 내에서 Redis로부터 값을 조회할 수 없습니다. 트랜잭션은 완전히 원자적으로 실행되며, 클로저 내부의 모든 명령어가 끝난 후에야 실제 실행이 시작됨을 기억하세요.
+> Redis 트랜잭션을 정의할 때는 Redis 연결에서 어떤 값도 조회할 수 없습니다. 트랜잭션은 단일 원자적 작업으로 실행되며, 클로저가 명령어 실행을 모두 마칠 때까지 해당 작업이 실행되지 않는다는 점을 기억하세요.
 
 <!-- #### Lua Scripts -->
 #### Lua Scripts
@@ -416,7 +416,7 @@ Facades\Redis::transaction(function (Redis $redis) {
 `eval` 메서드는 여러 Redis 명령어를 하나의 원자적 작업으로 실행하는 또 다른 방법입니다. 특히 `eval` 메서드는 해당 작업에서 Redis 키의 값을 읽고, 조건을 판단하여 동적으로 명령을 실행할 수 있습니다. Redis 스크립트는 [Lua programming language](https://www.lua.org)로 작성해야 합니다.
 
 <!-- The `eval` method can be a bit scary at first, but we'll explore a basic example to break the ice. The `eval` method expects several arguments. First, you should pass the Lua script (as a string) to the method. Secondly, you should pass the number of keys (as an integer) that the script interacts with. Thirdly, you should pass the names of those keys. Finally, you may pass any other additional arguments that you need to access within your script. -->
-`eval` 메서드는 처음에는 다소 어렵게 느껴질 수 있지만, 기본 예시를 통해 차근차근 살펴보겠습니다. `eval` 메서드는 여러 개의 인수를 받습니다. 먼저 Lua 스크립트 자체(문자열), 두 번째로는 이 스크립트에서 다루는 키의 개수(정수), 세 번째부터는 해당 키들의 이름을 순서대로 전달해야 합니다. 마지막으로 스크립트에서 필요한 추가 인수를 전달할 수 있습니다.
+`eval` 메서드는 처음에는 다소 어렵게 느껴질 수 있지만, 기본 예시를 통해 차근차근 살펴보겠습니다. `eval` 메서드는 여러 인수를 받습니다. 먼저, 실행할 Lua 스크립트 문자열을 전달해야 합니다. 두 번째는 스크립트가 참조하는 키의 개수(정수)를 지정합니다. 세 번째로는 그 키 이름(들)을 나열합니다. 추가적으로 스크립트 내부에서 사용할 수 있는 기타 인수들도 뒤에 전달할 수 있습니다.
 
 <!-- In this example, we will increment a counter, inspect its new value, and increment a second counter if the first counter's value is greater than five. Finally, we will return the value of the first counter: -->
 아래 예시는 카운터를 증가시키고 새 값을 검사하여, 5보다 크면 두 번째 카운터를 추가로 증가시킵니다. 마지막엔 첫 번째 카운터의 값을 반환합니다.
@@ -441,7 +441,7 @@ LUA, 2, 'first-counter', 'second-counter');
 ### Pipelining Commands
 
 <!-- Sometimes you may need to execute dozens of Redis commands. Instead of making a network trip to your Redis server for each command, you may use the `pipeline` method. The `pipeline` method accepts one argument: a closure that receives a Redis instance. You may issue all of your commands to this Redis instance and they will all be sent to the Redis server at the same time to reduce network trips to the server. The commands will still be executed in the order they were issued: -->
-수십 개의 Redis 명령어를 실행해야 할 때, 각각을 서버에 따로따로 전송하면 네트워크 비용이 큽니다. 이럴 때는 `pipeline` 메서드를 사용하세요. `pipeline` 메서드는 Redis 인스턴스를 인수로 받는 클로저를 전달받아, 해당 클로저 내에서 호출한 모든 명령어를 Redis 서버에 한 번에 전송합니다. 명령어들은 실행 순서를 그대로 유지합니다.
+수십 개의 Redis 명령어를 실행해야 할 때, 각각을 서버에 따로따로 전송하면 네트워크 비용이 큽니다. 이럴 때는 `pipeline` 메서드를 사용하세요. `pipeline` 메서드는 Redis 인스턴스를 받는 클로저를 유일한 인수로 받습니다. 이 인스턴스에 모든 명령어를 전달하면 명령어가 Redis 서버로 한 번에 전송되어 네트워크 왕복 횟수를 줄일 수 있습니다. 명령어는 전달된 순서대로 실행됩니다.
 
 ```php
 use Redis;
@@ -462,7 +462,7 @@ Facades\Redis::pipeline(function (Redis $pipe) {
 Laravel은 Redis의 `publish` 및 `subscribe` 명령어에 대한 편리한 인터페이스를 제공합니다. 이 명령어들은 특정 "채널"에 대해 메시지를 듣고(publish: 송신, subscribe: 수신) 보낼 수 있도록 해줍니다. 다른 애플리케이션이나, 심지어 다른 언어로도 메시지를 동일 채널로 발행할 수 있으므로, 애플리케이션 또는 프로세스 간의 손쉬운 통신이 가능합니다.
 
 <!-- First, let's set up a channel listener using the `subscribe` method. We'll place this method call within an [Artisan command](/docs/master/artisan) since calling the `subscribe` method begins a long-running process: -->
-먼저, `subscribe` 메서드를 사용해 채널 리스너를 설정해봅니다. `subscribe` 메서드를 호출하면 장시간 실행되는 프로세스가 시작되므로, 보통 [Artisan command](/docs/master/artisan) 내에 구현합니다.
+먼저 `subscribe` 메서드를 사용해 채널 리스너를 설정하겠습니다. `subscribe` 메서드를 호출하면 장시간 실행되는 프로세스가 시작되므로 이 메서드 호출을 [Artisan command](/docs/master/artisan) 안에 배치하겠습니다:
 
 ```php
 <?php

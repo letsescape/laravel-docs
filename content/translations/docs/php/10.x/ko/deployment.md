@@ -19,14 +19,14 @@
 ## Introduction
 
 <!-- When you're ready to deploy your Laravel application to production, there are some important things you can do to make sure your application is running as efficiently as possible. In this document, we'll cover some great starting points for making sure your Laravel application is deployed properly. -->
-Laravel 애플리케이션을 운영 환경에 배포할 준비가 되었다면, 애플리케이션이 최대한 효율적으로 동작하도록 하기 위해 취할 수 있는 중요한 사항들이 있습니다. 이 문서에서는 Laravel 애플리케이션을 올바르게 배포하기 위한 가장 기본적인 출발점들을 다루고 있습니다.
+Laravel 애플리케이션을 프로덕션에 배포할 준비가 되었다면, 애플리케이션이 최대한 효율적으로 실행되도록 하기 위해 수행할 수 있는 몇 가지 중요한 작업이 있습니다. 이 문서에서는 Laravel 애플리케이션을 올바르게 배포하기 위한 좋은 시작점을 다룹니다.
 
 <a name="server-requirements"></a>
 <!-- ## Server Requirements -->
 ## Server Requirements
 
 <!-- The Laravel framework has a few system requirements. You should ensure that your web server has the following minimum PHP version and extensions: -->
-Laravel 프레임워크는 몇 가지 시스템 요구 사항이 있습니다. 여러분의 웹 서버가 아래 최소 PHP 버전과 확장 모듈을 갖추고 있는지 반드시 확인해야 합니다.
+Laravel 프레임워크는 몇 가지 시스템 요구사항이 있습니다. 웹 서버가 다음의 최소 PHP 버전 및 확장 모듈을 갖추고 있는지 반드시 확인해야 합니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -74,7 +74,7 @@ Laravel 프레임워크는 몇 가지 시스템 요구 사항이 있습니다. �
 ### Nginx
 
 <!-- If you are deploying your application to a server that is running Nginx, you may use the following configuration file as a starting point for configuring your web server. Most likely, this file will need to be customized depending on your server's configuration. **If you would like assistance in managing your server, consider using a first-party Laravel server management and deployment service such as [Laravel Forge](https://forge.laravel.com).** -->
-만약 Nginx가 실행 중인 서버에 애플리케이션을 배포한다면, 아래의 설정 파일을 참고하여 웹 서버를 설정할 수 있습니다. 실제로는 여러분의 서버 환경에 맞게 이 파일을 추가로 수정해야 할 가능성이 높습니다. **서버 관리에 도움이 필요하다면, [Laravel Forge](https://forge.laravel.com)와 같은 Laravel 공식 서버 관리 및 배포 서비스를 사용하는 것도 고려해보시기 바랍니다.**
+애플리케이션을 Nginx 서버에 배포한다면, 아래의 설정 파일을 웹 서버 구성의 시작점으로 사용할 수 있습니다. 대부분의 경우, 해당 파일은 서버 환경에 맞게 추가로 커스터마이즈해야 합니다. **만약 서버 관리에 도움이 필요하다면 [Laravel Forge](https://forge.laravel.com)와 같이 Laravel 공식의 서버 관리 및 배포 서비스를 이용하는 것도 고려해보시길 권장합니다.**
 
 <!-- Please ensure, like the configuration below, your web server directs all requests to your application's `public/index.php` file. You should never attempt to move the `index.php` file to your project's root, as serving the application from the project root will expose many sensitive configuration files to the public Internet: -->
 아래 예시 설정과 같이, 웹 서버가 모든 요청을 애플리케이션의 `public/index.php` 파일로 전달하도록 반드시 설정해야 합니다. 절대로 `index.php` 파일을 프로젝트 루트로 옮기는 시도를 해서는 안 됩니다. 만약 프로젝트의 루트에서 애플리케이션을 서비스하게 되면, 많은 민감한 설정 파일들이 외부에 노출될 수 있습니다.
@@ -137,17 +137,17 @@ composer install --optimize-autoloader --no-dev
 ### Caching Configuration
 
 <!-- When deploying your application to production, you should make sure that you run the `config:cache` Artisan command during your deployment process: -->
-애플리케이션을 운영 환경에 배포할 때는, 배포 과정에서 반드시 `config:cache` 아티즌 명령어를 실행해야 합니다.
+애플리케이션을 프로덕션에 배포할 때는 배포 과정에서 `config:cache` Artisan 명령어를 실행해야 합니다.
 
 ```shell
 php artisan config:cache
 ```
 
 <!-- This command will combine all of Laravel's configuration files into a single, cached file, which greatly reduces the number of trips the framework must make to the filesystem when loading your configuration values. -->
-이 명령어는 Laravel의 모든 설정 파일을 하나의 캐시 파일에 합쳐서 저장합니다. 덕분에 프레임워크가 설정값을 불러올 때 파일 시스템에 접근하는 횟수가 크게 줄어들어 성능이 향상됩니다.
+이 명령어는 Laravel의 모든 설정 파일을 하나의 캐시된 파일로 결합합니다. 이를 통해 설정 값을 로드할 때 프레임워크가 파일 시스템에 접근해야 하는 횟수가 크게 줄어듭니다.
 
 > [!WARNING]
-> 배포 과정에서 `config:cache` 명령어를 실행하는 경우, 반드시 설정 파일 내에서만 `env` 함수를 호출해야 합니다. 설정을 캐시하면 `.env` 파일은 더 이상 로드되지 않으며, 이때부터 `.env` 변수의 값을 `env` 함수로 읽으면 항상 `null`을 반환합니다.
+> 배포 시 `config:cache` 명령어를 실행하면, 반드시 구성 파일 내에서만 `env` 함수를 호출해야 합니다. 구성 캐시가 생성된 이후에는 `.env` 파일이 더 이상 로드되지 않고, `.env` 파일의 변수를 사용하기 위해 호출한 모든 `env` 함수는 `null`을 반환하게 됩니다.
 
 <a name="caching-events"></a>
 <!-- ### Caching Events -->
@@ -165,7 +165,7 @@ php artisan event:cache
 ### Caching Routes
 
 <!-- If you are building a large application with many routes, you should make sure that you are running the `route:cache` Artisan command during your deployment process: -->
-라우트가 많은 대규모 애플리케이션을 빌드할 경우, 배포 과정에서 `route:cache` 아티즌 명령어를 실행해야 합니다.
+많은 라우트를 가진 대규모 애플리케이션을 빌드하고 있다면, 배포 과정에서 `route:cache` Artisan 명령어를 실행해야 합니다.
 
 ```shell
 php artisan route:cache
@@ -179,7 +179,7 @@ php artisan route:cache
 ### Caching Views
 
 <!-- When deploying your application to production, you should make sure that you run the `view:cache` Artisan command during your deployment process: -->
-운영 환경에 애플리케이션을 배포할 때는, 배포 과정에서 반드시 `view:cache` 아티즌 명령어를 실행해야 합니다.
+애플리케이션을 프로덕션에 배포할 때는 배포 과정에서 `view:cache` Artisan 명령어를 실행해야 합니다.
 
 ```shell
 php artisan view:cache
@@ -213,11 +213,11 @@ config/app.php 설정 파일의 debug 옵션은 에러 발생 시 사용자에�
 Laravel Forge를 사용하면 DigitalOcean, Linode, AWS 등 여러 인프라 제공업체에 서버를 생성할 수 있습니다. 또한, Forge는 Nginx, MySQL, Redis, Memcached, Beanstalk 등 강력한 Laravel 애플리케이션에 필요한 도구를 자동으로 설치하고 관리해줍니다.
 
 > [!NOTE]
-> Laravel Forge로 배포하는 전체 가이드가 필요하다면 [Laravel Bootcamp](https://bootcamp.laravel.com/deploying)나 Forge의 [video series available on Laracasts](https://laracasts.com/series/learn-laravel-forge-2022-edition)를 참고하세요.
+> Laravel Forge를 활용한 배포에 대한 전체 가이드가 필요하다면 [Laravel Bootcamp](https://bootcamp.laravel.com/deploying)와 Forge [video series available on Laracasts](https://laracasts.com/series/learn-laravel-forge-2022-edition)를 참고해보세요.
 
 <a name="laravel-vapor"></a>
 <!-- #### Laravel Vapor -->
 #### Laravel Vapor
 
 <!-- If you would like a totally serverless, auto-scaling deployment platform tuned for Laravel, check out [Laravel Vapor](https://vapor.laravel.com). Laravel Vapor is a serverless deployment platform for Laravel, powered by AWS. Launch your Laravel infrastructure on Vapor and fall in love with the scalable simplicity of serverless. Laravel Vapor is fine-tuned by Laravel's creators to work seamlessly with the framework so you can keep writing your Laravel applications exactly like you're used to. -->
-완전히 서버리스(serverless)하며 Laravel에 최적화된 오토스케일링 배포 플랫폼을 원하신다면, [Laravel Vapor](https://vapor.laravel.com)를 확인해 보세요. Laravel Vapor는 AWS 기반의 Laravel 전용 서버리스 배포 플랫폼입니다. Vapor에서 Laravel 인프라를 손쉽게 시작할 수 있으며, 서버 관리의 복잡함 없이 확장 가능한 환경을 즐길 수 있습니다. Laravel의 제작진이 직접 세밀하게 튜닝했기 때문에 프레임워크와 완벽하게 연동되어, 익숙한 방식으로 Laravel 애플리케이션을 계속 개발할 수 있습니다.
+Laravel에 최적화된 완전 서버리스, 자동 확장형 배포 플랫폼을 찾는다면 [Laravel Vapor](https://vapor.laravel.com)를 살펴보세요. Laravel Vapor는 AWS 기반의 Laravel 서버리스 배포 플랫폼입니다. Vapor를 통해 Laravel 인프라를 손쉽게 런칭하고, 서버리스의 뛰어난 확장성과 단순함에 빠져보세요. Laravel Vapor는 Laravel 공식 팀에 의해 프레임워크와 완벽하게 통합되어 동작하므로, 기존처럼 Laravel 애플리케이션을 자유롭게 개발할 수 있습니다.

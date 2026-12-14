@@ -23,10 +23,10 @@
 ## Introduction
 
 <!-- When testing your application or seeding your database, you may need to insert a few records into your database. Instead of manually specifying the value of each column, Laravel allows you to define a set of default attributes for each of your [Eloquent models](/docs/9.x/eloquent) using model factories. -->
-애플리케이션을 테스트하거나 데이터베이스 시딩을 할 때, 데이터베이스에 여러 레코드를 삽입해야 할 경우가 있습니다. 모든 컬럼 값을 직접 지정하지 않고, Laravel에서는 각 [Eloquent models](/docs/9.x/eloquent)에 대해 모델 팩토리를 통해 기본 속성 집합을 정의할 수 있도록 지원합니다.
+애플리케이션을 테스트하거나 데이터베이스를 시딩할 때 데이터베이스에 몇 개의 레코드를 삽입해야 할 수 있습니다. 각 컬럼의 값을 직접 지정하는 대신, Laravel에서는 모델 팩토리를 사용하여 각 [Eloquent models](/docs/9.x/eloquent)에 적용할 기본 속성 집합을 정의할 수 있습니다.
 
 <!-- To see an example of how to write a factory, take a look at the `database/factories/UserFactory.php` file in your application. This factory is included with all new Laravel applications and contains the following factory definition: -->
-팩토리를 작성하는 방법을 알고 싶다면, 애플리케이션의 `database/factories/UserFactory.php` 파일을 참고하세요. 이 팩토리는 모든 새로운 Laravel 애플리케이션에 기본으로 포함되어 있으며, 다음과 같이 팩토리가 정의되어 있습니다.
+팩토리를 작성하는 예시를 보려면 애플리케이션의 `database/factories/UserFactory.php` 파일을 살펴보십시오. 이 팩토리는 모든 새 Laravel 애플리케이션에 포함되어 있으며, 다음과 같은 팩토리 정의를 담고 있습니다.
 
 ```
 namespace Database\Factories;
@@ -55,10 +55,10 @@ class UserFactory extends Factory
 ```
 
 <!-- As you can see, in their most basic form, factories are classes that extend Laravel's base factory class and define a `definition` method. The `definition` method returns the default set of attribute values that should be applied when creating a model using the factory. -->
-보시다시피, 팩토리는 가장 기본적으로 Laravel의 기본 팩토리 클래스를 상속하고 `definition` 메서드를 정의하는 클래스입니다. 이 `definition` 메서드는 팩토리를 통해 모델을 생성할 때 적용될 속성 값들의 기본 셋을 반환합니다.
+보시다시피, 팩토리는 기본적으로 Laravel의 팩토리 기본 클래스를 상속받아 `definition` 메서드를 정의하는 클래스입니다. `definition` 메서드는 팩토리로 모델을 생성할 때 적용할 기본 속성 값을 반환합니다.
 
 <!-- Via the `fake` helper, factories have access to the [Faker](https://github.com/FakerPHP/Faker) PHP library, which allows you to conveniently generate various kinds of random data for testing and seeding. -->
-팩토리에서는 `fake` 헬퍼를 통해 [Faker](https://github.com/FakerPHP/Faker) PHP 라이브러리를 사용할 수 있으며, 이를 이용해 테스트와 시딩에 유용한 다양한 종류의 임의 데이터를 간편하게 생성할 수 있습니다.
+팩토리는 `fake` 헬퍼를 통해 [Faker](https://github.com/FakerPHP/Faker) PHP 라이브러리에 접근할 수 있습니다. Faker를 사용하면 테스트와 시딩에 필요한 다양한 종류의 무작위 데이터를 편리하게 생성할 수 있습니다.
 
 > [!NOTE]
 > 애플리케이션의 Faker 로케일은 `config/app.php` 설정 파일에 `faker_locale` 옵션을 추가하여 지정할 수 있습니다.
@@ -72,7 +72,7 @@ class UserFactory extends Factory
 ### Generating Factories
 
 <!-- To create a factory, execute the `make:factory` [Artisan command](/docs/9.x/artisan): -->
-팩토리를 생성하려면, `make:factory` [Artisan command](/docs/9.x/artisan)를 실행합니다.
+팩토리를 생성하려면 `make:factory` [Artisan command](/docs/9.x/artisan)를 실행하십시오.
 
 ```shell
 php artisan make:factory PostFactory
@@ -128,10 +128,10 @@ class FlightFactory extends Factory
 ### Factory States
 
 <!-- State manipulation methods allow you to define discrete modifications that can be applied to your model factories in any combination. For example, your `Database\Factories\UserFactory` factory might contain a `suspended` state method that modifies one of its default attribute values. -->
-상태(States) 조작 메서드를 사용하면, 모델 팩토리의 속성 값을 다양한 조합으로 선택적으로 수정할 수 있습니다. 예를 들어, `Database\Factories\UserFactory`에서 기본 속성 값을 변경하는 `suspended` 상태 메서드를 추가할 수 있습니다.
+상태 조작 메서드를 사용하면 모델 팩토리에 어떤 조합으로든 적용할 수 있는 개별 변경 사항을 정의할 수 있습니다. 예를 들어 `Database\Factories\UserFactory` 팩토리에는 기본 속성값 중 하나를 변경하는 `suspended` 상태 메서드가 포함될 수 있습니다.
 
 <!-- State transformation methods typically call the `state` method provided by Laravel's base factory class. The `state` method accepts a closure which will receive the array of raw attributes defined for the factory and should return an array of attributes to modify: -->
-상태 변환 메서드는 주로 Laravel의 기본 팩토리 클래스가 제공하는 `state` 메서드를 호출하여 구현합니다. `state` 메서드는 현재 팩토리의 원시 속성 배열을 파라미터로 전달받는 클로저를 인자로 받으며, 이 클로저는 변경할 속성 배열을 반환해야 합니다.
+상태 변환 메서드는 일반적으로 Laravel의 기본 팩토리 클래스가 제공하는 `state` 메서드를 호출합니다. `state` 메서드는 팩토리에 정의된 원시 속성 배열을 전달받는 클로저를 인수로 받으며, 이 클로저는 변경할 속성 배열을 반환해야 합니다.
 
 ```
 /**
@@ -153,7 +153,7 @@ public function suspended()
 #### "Trashed" State
 
 <!-- If your Eloquent model can be [soft deleted](/docs/9.x/eloquent#soft-deleting), you may invoke the built-in `trashed` state method to indicate that the created model should already be "soft deleted". You do not need to manually define the `trashed` state as it is automatically available to all factories: -->
-Eloquent 모델이 [soft deleted](/docs/9.x/eloquent#soft-deleting)를 지원한다면, 생성된 모델을 "소프트 삭제" 상태로 만들기 위해 내장된 `trashed` 상태 메서드를 사용할 수 있습니다. `trashed` 상태는 모든 팩토리에서 자동으로 사용할 수 있으므로 별도로 정의할 필요가 없습니다.
+Eloquent 모델이 [soft deleted](/docs/9.x/eloquent#soft-deleting)를 지원한다면, 내장된 `trashed` 상태 메서드를 호출하여 생성되는 모델이 이미 "소프트 삭제"된 상태임을 나타낼 수 있습니다. `trashed` 상태는 모든 팩토리에서 자동으로 사용할 수 있으므로 직접 정의할 필요가 없습니다.
 
 ```
 use App\Models\User;
@@ -166,7 +166,7 @@ $user = User::factory()->trashed()->create();
 ### Factory Callbacks
 
 <!-- Factory callbacks are registered using the `afterMaking` and `afterCreating` methods and allow you to perform additional tasks after making or creating a model. You should register these callbacks by defining a `configure` method on your factory class. This method will be automatically called by Laravel when the factory is instantiated: -->
-팩토리 콜백은 `afterMaking`과 `afterCreating` 메서드를 사용해 등록할 수 있으며, 모델을 생성(make)하거나 저장(create)한 후 추가 작업을 할 수 있게 해줍니다. 이러한 콜백들은 팩토리 클래스 안에 `configure` 메서드를 정의함으로써 등록할 수 있습니다. Laravel은 팩토리 인스턴스를 생성할 때 자동으로 이 메서드를 호출합니다.
+팩토리 콜백은 `afterMaking` 및 `afterCreating` 메서드를 사용하여 등록하며, 모델을 만들거나 생성한 뒤 추가 작업을 수행할 수 있게 해줍니다. 이러한 콜백은 팩토리 클래스에 `configure` 메서드를 정의하여 등록해야 합니다. 이 메서드는 팩토리가 인스턴스화될 때 Laravel에 의해 자동으로 호출됩니다.
 
 ```
 namespace Database\Factories;
@@ -204,7 +204,7 @@ class UserFactory extends Factory
 ### Instantiating Models
 
 <!-- Once you have defined your factories, you may use the static `factory` method provided to your models by the `Illuminate\Database\Eloquent\Factories\HasFactory` trait in order to instantiate a factory instance for that model. Let's take a look at a few examples of creating models. First, we'll use the `make` method to create models without persisting them to the database: -->
-팩토리를 정의한 후에는, 해당 모델에서 `Illuminate\Database\Eloquent\Factories\HasFactory` 트레잇이 제공하는 정적 `factory` 메서드를 사용해 팩토리 인스턴스를 생성할 수 있습니다. 실제로 모델을 생성하는 몇 가지 예시를 살펴보겠습니다. 먼저, `make` 메서드를 사용하면 데이터베이스에 저장하지 않고 모델을 인스턴스화할 수 있습니다.
+팩토리를 정의한 후에는 `Illuminate\Database\Eloquent\Factories\HasFactory` trait가 모델에 제공하는 정적 `factory` 메서드를 사용하여 해당 모델의 팩토리 인스턴스를 만들 수 있습니다. 모델을 생성하는 몇 가지 예시를 살펴보겠습니다. 먼저 `make` 메서드를 사용해 모델을 데이터베이스에 저장하지 않고 생성해 보겠습니다.
 
 ```
 use App\Models\User;
@@ -213,7 +213,7 @@ $user = User::factory()->make();
 ```
 
 <!-- You may create a collection of many models using the `count` method: -->
-`count` 메서드를 사용하면 여러 모델을 담은 컬렉션을 한 번에 만들 수 있습니다.
+`count` 메서드를 사용하면 여러 모델로 이루어진 컬렉션을 생성할 수 있습니다.
 
 ```
 $users = User::factory()->count(3)->make();
@@ -224,7 +224,7 @@ $users = User::factory()->count(3)->make();
 #### Applying States
 
 <!-- You may also apply any of your [states](#factory-states) to the models. If you would like to apply multiple state transformations to the models, you may simply call the state transformation methods directly: -->
-모델을 생성할 때, 원하는 [states](#factory-states)를 적용할 수도 있습니다. 여러 상태 변환을 동시에 적용하고 싶다면, 해당 상태 메서드를 연속적으로 호출하면 됩니다.
+모델에 원하는 [states](#factory-states)를 적용할 수도 있습니다. 모델에 여러 상태 변환을 적용하려면 상태 변환 메서드를 직접 연이어 호출하면 됩니다.
 
 ```
 $users = User::factory()->count(5)->suspended()->make();
@@ -235,7 +235,7 @@ $users = User::factory()->count(5)->suspended()->make();
 #### Overriding Attributes
 
 <!-- If you would like to override some of the default values of your models, you may pass an array of values to the `make` method. Only the specified attributes will be replaced while the rest of the attributes remain set to their default values as specified by the factory: -->
-기본 속성 값 중 일부만 변경하고 싶을 때는, 원하는 속성 배열을 `make` 메서드에 전달하면 됩니다. 지정한 속성만 덮어써지고, 나머지는 팩토리에 정의된 기본값이 사용됩니다.
+모델의 기본값 중 일부를 재정의하려면 값 배열을 `make` 메서드에 전달하면 됩니다. 지정한 속성만 대체되고, 나머지 속성은 팩토리에 정의된 기본값으로 유지됩니다.
 
 ```
 $user = User::factory()->make([
@@ -244,7 +244,7 @@ $user = User::factory()->make([
 ```
 
 <!-- Alternatively, the `state` method may be called directly on the factory instance to perform an inline state transformation: -->
-또는, 팩토리 인스턴스에 직접 `state` 메서드를 호출해 인라인 상태 변환을 할 수 있습니다.
+또는 팩토리 인스턴스에서 `state` 메서드를 직접 호출하여 인라인 상태 변환을 수행할 수도 있습니다.
 
 ```
 $user = User::factory()->state([
@@ -260,7 +260,7 @@ $user = User::factory()->state([
 ### Persisting Models
 
 <!-- The `create` method instantiates model instances and persists them to the database using Eloquent's `save` method: -->
-`create` 메서드는 모델 인스턴스를 생성하고, Eloquent의 `save` 메서드를 사용해 데이터베이스에 저장합니다.
+`create` 메서드는 모델 인스턴스를 만들고 Eloquent의 `save` 메서드를 사용하여 데이터베이스에 저장합니다.
 
 ```
 use App\Models\User;
@@ -273,7 +273,7 @@ $users = User::factory()->count(3)->create();
 ```
 
 <!-- You may override the factory's default model attributes by passing an array of attributes to the `create` method: -->
-마찬가지로, `create` 메서드에 속성 배열을 전달해 기본 속성 값을 오버라이드할 수 있습니다.
+속성 배열을 `create` 메서드에 전달하여 팩토리의 기본 모델 속성을 재정의할 수 있습니다.
 
 ```
 $user = User::factory()->create([
@@ -305,7 +305,7 @@ $users = User::factory()
 이 예시에서는 5명의 사용자는 `admin` 값이 `Y`로 생성되고, 나머지 5명은 `admin` 값이 `N`으로 생성됩니다.
 
 <!-- If necessary, you may include a closure as a sequence value. The closure will be invoked each time the sequence needs a new value: -->
-필요하다면, 시퀀스 값으로 클로저를 사용할 수도 있습니다. 이 클로저는 시퀀스가 새 값을 필요로 할 때마다 호출됩니다.
+필요하다면 시퀀스 값으로 클로저를 포함할 수도 있습니다. 시퀀스에 새 값이 필요할 때마다 클로저가 호출됩니다.
 
 ```
 $users = User::factory()
@@ -327,7 +327,7 @@ $users = User::factory()
 ```
 
 <!-- For convenience, sequences may also be applied using the `sequence` method, which simply invokes the `state` method internally. The `sequence` method accepts a closure or arrays of sequenced attributes: -->
-편의상, 시퀀스는 `sequence` 메서드를 이용해 적용할 수도 있습니다. 이 메서드는 내부적으로 `state` 메서드를 호출합니다. `sequence` 메서드는 클로저나, 순차적으로 적용할 속성들의 배열을 받을 수 있습니다.
+편의를 위해 시퀀스는 `sequence` 메서드를 사용해서도 적용할 수 있습니다. 이 메서드는 내부적으로 단순히 `state` 메서드를 호출합니다. `sequence` 메서드는 클로저 또는 순서가 있는 속성 배열들을 인수로 받습니다.
 
 ```
 $users = User::factory()
@@ -348,7 +348,7 @@ $users = User::factory()
 ### Has Many Relationships
 
 <!-- Next, let's explore building Eloquent model relationships using Laravel's fluent factory methods. First, let's assume our application has an `App\Models\User` model and an `App\Models\Post` model. Also, let's assume that the `User` model defines a `hasMany` relationship with `Post`. We can create a user that has three posts using the `has` method provided by the Laravel's factories. The `has` method accepts a factory instance: -->
-이제 Laravel의 플루언트 팩토리 메서드를 사용해 Eloquent 모델의 관계를 만들어보겠습니다. 먼저, 애플리케이션에 `App\Models\User`와 `App\Models\Post` 모델이 있다고 가정하겠습니다. 또한, `User` 모델이 `Post`와 `hasMany` 관계를 정의한다고 할 때, 사용자가 3개의 포스트를 가지게 하려면 팩토리의 `has` 메서드를 이용할 수 있습니다. `has` 메서드는 팩토리 인스턴스를 인자로 받습니다.
+이제 Laravel의 플루언트한 팩토리 메서드로 Eloquent 모델 간의 관계를 어떻게 구축하는지 살펴보겠습니다. 예를 들어, 애플리케이션에 `App\Models\User`와 `App\Models\Post` 모델이 있다고 가정해보겠습니다. 또한, `User` 모델이 `Post`와 일대다(`hasMany`) 관계로 연결되어 있다고 가정합니다. 이 경우, 팩토리의 `has` 메서드를 사용하여 3개의 포스트를 가진 사용자를 생성할 수 있습니다. `has` 메서드에는 팩토리 인스턴스를 전달하면 됩니다.
 
 ```
 use App\Models\Post;
@@ -360,7 +360,7 @@ $user = User::factory()
 ```
 
 <!-- By convention, when passing a `Post` model to the `has` method, Laravel will assume that the `User` model must have a `posts` method that defines the relationship. If necessary, you may explicitly specify the name of the relationship that you would like to manipulate: -->
-관례상, `Post` 모델을 `has` 메서드에 전달하면, Laravel은 `User` 모델에 반드시 `posts` 메서드가 있어야 한다고 가정합니다. 만약 조작하려는 관계명을 명시하고 싶다면 두 번째 인자로 관계 이름을 지정할 수 있습니다.
+관례에 따라 `Post` 모델을 `has` 메서드에 전달하면 Laravel은 `User` 모델에 해당 연관관계를 정의하는 `posts` 메서드가 있어야 한다고 판단합니다. 필요하다면 조작하려는 연관관계 이름을 명시적으로 지정할 수 있습니다.
 
 ```
 $user = User::factory()
@@ -369,7 +369,7 @@ $user = User::factory()
 ```
 
 <!-- Of course, you may perform state manipulations on the related models. In addition, you may pass a closure based state transformation if your state change requires access to the parent model: -->
-물론, 관계 모델에도 상태 변경을 적용할 수 있습니다. 부모 모델 데이터에 따라 관계 모델의 속성을 변경하려면, 클로저를 이용한 상태 변환을 전달할 수 있습니다.
+물론, 연관된 모델에서도 상태 변환을 적용할 수 있습니다. 또한, 상태 변환에 부모 모델에 접근이 필요한 경우, 클로저 기반의 상태 변환을 전달할 수도 있습니다.
 
 ```
 $user = User::factory()
@@ -388,7 +388,7 @@ $user = User::factory()
 #### Using Magic Methods
 
 <!-- For convenience, you may use Laravel's magic factory relationship methods to build relationships. For example, the following example will use convention to determine that the related models should be created via a `posts` relationship method on the `User` model: -->
-더 간편하게 팩토리 관계를 설정하고 싶다면, Laravel의 매직 팩토리 관계 메서드를 사용할 수 있습니다. 아래 예시는 `User` 모델에 `posts` 관계 메서드가 있다고 가정하고, 관례에 따라 관련 모델을 생성합니다.
+편의를 위해 Laravel의 매직 팩토리 연관관계 메서드를 사용하여 연관관계를 구성할 수 있습니다. 예를 들어 다음 예시는 관례를 사용하여 관련 모델이 `User` 모델의 `posts` 연관관계 메서드를 통해 생성되어야 한다고 판단합니다.
 
 ```
 $user = User::factory()
@@ -397,7 +397,7 @@ $user = User::factory()
 ```
 
 <!-- When using magic methods to create factory relationships, you may pass an array of attributes to override on the related models: -->
-매직 메서드를 사용할 때도, 관계 모델의 속성 값을 오버라이드할 수 있도록 배열을 전달할 수 있습니다.
+매직 메서드를 사용하여 factory 연관관계를 만들 때, 관련 모델에서 덮어쓸 속성 배열을 전달할 수 있습니다.
 
 ```
 $user = User::factory()
@@ -408,7 +408,7 @@ $user = User::factory()
 ```
 
 <!-- You may provide a closure based state transformation if your state change requires access to the parent model: -->
-부모 모델 정보를 바탕으로 관계 모델의 속성을 바꿔야 한다면 클로저를 전달할 수도 있습니다.
+부모 모델에 접근해야 하는 상태 변환이 필요한 경우, 클로저 기반으로 상태를 지정할 수도 있습니다.
 
 ```
 $user = User::factory()
@@ -423,7 +423,7 @@ $user = User::factory()
 ### Belongs To Relationships
 
 <!-- Now that we have explored how to build "has many" relationships using factories, let's explore the inverse of the relationship. The `for` method may be used to define the parent model that factory created models belong to. For example, we can create three `App\Models\Post` model instances that belong to a single user: -->
-"Has many" 관계를 팩토리로 만드는 방법을 살펴봤으니, 이제 그 반대 관계도 알아보겠습니다. `for` 메서드를 사용하면 팩토리가 생성하는 모델이 어떤 부모 모델에 속하는지를 지정할 수 있습니다. 예를 들어, `App\Models\Post` 모델 인스턴스 3개를 생성하면서, 이들이 모두 하나의 사용자에 속하도록 할 수 있습니다.
+이제 팩토리를 사용하여 "일대다" 관계의 역방향, 즉 Belongs To 관계를 생성하는 방법을 알아보겠습니다. `for` 메서드를 사용하면, 팩토리로 생성된 모델이 어떤 부모 모델에 속하는지를 지정할 수 있습니다. 예를 들어, 한 명의 유저가 소유한 3개의 `App\Models\Post` 인스턴스를 만들고 싶다면 아래와 같이 작성할 수 있습니다.
 
 ```
 use App\Models\Post;
@@ -438,7 +438,7 @@ $posts = Post::factory()
 ```
 
 <!-- If you already have a parent model instance that should be associated with the models you are creating, you may pass the model instance to the `for` method: -->
-이미 생성된 부모 모델 인스턴스가 있다면, 이를 `for` 메서드에 그대로 전달해 관계를 지정할 수 있습니다.
+생성하려는 모델과 연결할 부모 모델 인스턴스가 이미 있다면, 해당 모델 인스턴스를 `for` 메서드에 전달할 수 있습니다.
 
 ```
 $user = User::factory()->create();
@@ -454,7 +454,7 @@ $posts = Post::factory()
 #### Using Magic Methods
 
 <!-- For convenience, you may use Laravel's magic factory relationship methods to define "belongs to" relationships. For example, the following example will use convention to determine that the three posts should belong to the `user` relationship on the `Post` model: -->
-편리하게 "belongs to" 관계를 지정하고 싶다면, Laravel의 매직 팩토리 메서드를 사용할 수 있습니다. 예를 들어 아래 예시는 3개의 포스트가 모두 `Post` 모델의 `user` 관계에 속하게 생성됩니다.
+편의상, Laravel이 제공하는 연관관계용 매직 팩토리 메서드를 이용해 "belongs to" 관계도 정의할 수 있습니다. 아래 예시에서는 관례에 따라 3개의 게시글이 `Post` 모델의 `user` 연관관계에 속해야 한다고 판단합니다:
 
 ```
 $posts = Post::factory()
@@ -470,7 +470,7 @@ $posts = Post::factory()
 ### Many To Many Relationships
 
 <!-- Like [has many relationships](#has-many-relationships), "many to many" relationships may be created using the `has` method: -->
-[has many relationships](#has-many-relationships)와 마찬가지로, "many to many" 관계도 `has` 메서드를 이용해 생성할 수 있습니다.
+[has many relationships](#has-many-relationships)와 마찬가지로, "many to many" 연관관계도 `has` 메서드를 사용하여 만들 수 있습니다.
 
 ```
 use App\Models\Role;
@@ -486,7 +486,7 @@ $user = User::factory()
 #### Pivot Table Attributes
 
 <!-- If you need to define attributes that should be set on the pivot / intermediate table linking the models, you may use the `hasAttached` method. This method accepts an array of pivot table attribute names and values as its second argument: -->
-모델 사이를 연결하는 pivot(중간) 테이블에 추가 속성을 지정하고 싶을 때는, `hasAttached` 메서드를 사용할 수 있습니다. 이 메서드는 두 번째 인자로 pivot 테이블에 설정할 속성들의 배열을 받습니다.
+모델을 연결하는 pivot / intermediate table에 설정할 속성을 정의해야 한다면, `hasAttached` 메서드를 사용할 수 있습니다. 이 메서드는 두 번째 인수로 피벗 테이블 속성 이름과 값의 배열을 받습니다.
 
 ```
 use App\Models\Role;
@@ -501,7 +501,7 @@ $user = User::factory()
 ```
 
 <!-- You may provide a closure based state transformation if your state change requires access to the related model: -->
-관계된 모델 정보를 활용해 상태를 동적으로 지정하고 싶을 때는, 클로저를 이용한 상태 변환을 넘길 수 있습니다.
+연관된 모델의 정보에 따라 상태 변환이 필요한 경우, 상태 변환을 클로저로 전달할 수도 있습니다.
 
 ```
 $user = User::factory()
@@ -533,7 +533,7 @@ $user = User::factory()
 #### Using Magic Methods
 
 <!-- For convenience, you may use Laravel's magic factory relationship methods to define many to many relationships. For example, the following example will use convention to determine that the related models should be created via a `roles` relationship method on the `User` model: -->
-다대다 관계를 더욱 쉽게 정의하려면, Laravel의 매직 팩토리 메서드를 사용할 수 있습니다. 아래 예시는 `User` 모델의 `roles` 관계를 통해 관련 모델을 생성합니다.
+편의를 위해 Laravel의 매직 factory 연관관계 메서드를 사용하여 다대다 연관관계를 정의할 수 있습니다. 예를 들어, 다음 예제는 관례를 사용하여 관련 모델이 `User` 모델의 `roles` 연관관계 메서드를 통해 생성되어야 한다고 판단합니다.
 
 ```
 $user = User::factory()
@@ -561,7 +561,7 @@ $post = Post::factory()->hasComments(3)->create();
 #### Morph To Relationships
 
 <!-- Magic methods may not be used to create `morphTo` relationships. Instead, the `for` method must be used directly and the name of the relationship must be explicitly provided. For example, imagine that the `Comment` model has a `commentable` method that defines a `morphTo` relationship. In this situation, we may create three comments that belong to a single post by using the `for` method directly: -->
-`morphTo` 관계를 생성할 때는 매직 메서드를 사용할 수 없습니다. 대신, `for` 메서드를 직접 사용하며, 관계 명을 명시적으로 지정해야 합니다. 예를 들어, `Comment` 모델에 `morphTo` 관계를 정의하는 `commentable` 메서드가 있다면, `for` 메서드를 직접 사용하여 하나의 포스트에 속한 댓글 3개를 생성할 수 있습니다.
+매직 메서드는 `morphTo` 연관관계 생성에는 사용할 수 없습니다. 이 경우에는 `for` 메서드를 직접 사용하고, 관계명을 명시적으로 지정해야 합니다. 예를 들어, `Comment` 모델에 `morphTo` 관계를 정의하는 `commentable` 메서드가 있다고 가정하면, `for` 메서드를 직접 사용하여 하나의 게시글에 속하는 댓글 3개를 생성할 수 있습니다:
 
 ```
 $comments = Comment::factory()->count(3)->for(
@@ -589,7 +589,7 @@ $videos = Video::factory()
 ```
 
 <!-- Of course, the magic `has` method may also be used to create polymorphic "many to many" relationships: -->
-물론, 매직 `has` 메서드를 사용해서도 폴리모픽 다대다 관계를 생성할 수 있습니다.
+또한, 매직 `has` 메서드를 사용하여 폴리모픽 다대다 관계를 생성할 수도 있습니다.
 
 ```
 $videos = Video::factory()
@@ -602,7 +602,7 @@ $videos = Video::factory()
 ### Defining Relationships Within Factories
 
 <!-- To define a relationship within your model factory, you will typically assign a new factory instance to the foreign key of the relationship. This is normally done for the "inverse" relationships such as `belongsTo` and `morphTo` relationships. For example, if you would like to create a new user when creating a post, you may do the following: -->
-팩토리 내부에서 관계를 정의할 때는, 보통 외래 키(foreign key)에 새 팩토리 인스턴스를 할당합니다. 이는 주로 `belongsTo`나 `morphTo` 같은 "역방향" 관계에 적용됩니다. 예를 들어, 포스트를 생성할 때 새 사용자를 함께 생성하고 싶다면 아래와 같이 작업할 수 있습니다.
+모델 factory 안에서 연관관계를 정의할 때는 일반적으로 연관관계의 외래 키에 새 factory 인스턴스를 할당합니다. 이는 보통 `belongsTo` 및 `morphTo` 연관관계처럼 "inverse" 연관관계에 사용됩니다. 예를 들어, 게시물을 만들 때 새 사용자를 함께 만들고 싶다면 다음과 같이 작성할 수 있습니다.
 
 ```
 use App\Models\User;
@@ -649,7 +649,7 @@ public function definition()
 ### Recycling An Existing Model For Relationships
 
 <!-- If you have models that share a common relationship with another model, you may use the `recycle` method to ensure a single instance of the related model is recycled for all of the relationships created by the factory. -->
-공통된 관계 모델을 여러 개의 모델이 공유해야 한다면, `recycle` 메서드를 사용해 모든 관계에서 동일한 모델 인스턴스를 재사용할 수 있습니다.
+다른 모델과 공통 연관관계를 공유하는 모델들이 있다면, `recycle` 메서드를 사용하여 factory가 생성하는 모든 연관관계에서 관련 모델의 단일 인스턴스가 재사용되도록 할 수 있습니다.
 
 <!-- For example, imagine you have `Airline`, `Flight`, and `Ticket` models, where the ticket belongs to an airline and a flight, and the flight also belongs to an airline. When creating tickets, you will probably want the same airline for both the ticket and the flight, so you may pass an airline instance to the `recycle` method: -->
 예를 들어, `Airline`, `Flight`, `Ticket` 모델이 있고, 티켓은 항공사와 항공편 각각에 속하며, 항공편 또한 항공사에 속한다고 가정해봅시다. 티켓을 생성할 때, 티켓과 항공편 모두 동일한 항공사를 사용하려면 `recycle` 메서드로 같은 항공사 인스턴스를 전달하면 됩니다.
@@ -661,10 +661,10 @@ Ticket::factory()
 ```
 
 <!-- You may find the `recycle` method particularly useful if you have models belonging to a common user or team. -->
-특히 여러 모델이 공통 사용자나 팀에 속할 때, `recycle` 메서드는 매우 유용합니다.
+공통 사용자나 팀에 속하는 모델이 있는 경우 `recycle` 메서드가 특히 유용할 수 있습니다.
 
 <!-- The `recycle` method also accepts a collection of existing models. When a collection is provided to the `recycle` method, a random model from the collection will be chosen when the factory needs a model of that type: -->
-`recycle` 메서드는 기존 모델의 컬렉션도 인자로 받을 수 있습니다. 컬렉션이 `recycle` 메서드에 주어지면, 팩토리가 해당 타입의 모델이 필요할 때마다 컬렉션에서 임의의 모델 하나를 선택해서 사용하게 됩니다.
+`recycle` 메서드는 기존 모델의 컬렉션도 받을 수 있습니다. `recycle` 메서드에 컬렉션이 제공되면, factory가 해당 타입의 모델을 필요로 할 때 컬렉션에서 임의의 모델이 선택됩니다.
 
 ```
 Ticket::factory()

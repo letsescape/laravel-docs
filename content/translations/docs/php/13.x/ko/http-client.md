@@ -792,7 +792,7 @@ $response = Http::github()->get('/');
 ## Testing
 
 <!-- Many Laravel services provide functionality to help you easily and expressively write tests, and Laravel's HTTP client is no exception. The `Http` facade's `fake` method allows you to instruct the HTTP client to return stubbed / dummy responses when requests are made. -->
-많은 Laravel 서비스는 테스트를 쉽고 표현력 있게 작성할 수 있도록 돕는 기능을 제공하며, Laravel HTTP 클라이언트도 예외는 아닙니다. `Http` 파사드의 `fake` 메서드를 사용하면 요청이 만들어질 때 HTTP 클라이언트가 스텁 / 더미 응답을 반환하도록 지시할 수 있습니다.
+Laravel의 여러 서비스는 테스트를 쉽게 할 수 있도록 다양한 기능을 제공합니다. HTTP 클라이언트도 예외는 아니며, `Http` 파사드의 `fake` 메서드를 이용하면 요청 시 미리 지정한 더미(dummy) 응답을 반환하도록 가짜처리(stubbing/faking)할 수 있습니다.
 
 <a name="faking-responses"></a>
 <!-- ### Faking Responses -->

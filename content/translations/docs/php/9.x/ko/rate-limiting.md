@@ -22,7 +22,7 @@ Laravel은 애플리케이션의 [cache](/docs/9.x/cache)와 함께 사용할 �
 ### Cache Configuration
 
 <!-- Typically, the rate limiter utilizes your default application cache as defined by the `default` key within your application's `cache` configuration file. However, you may specify which cache driver the rate limiter should use by defining a `limiter` key within your application's `cache` configuration file: -->
-일반적으로, 속도 제한기는 애플리케이션의 `cache` 설정 파일에서 `default` 키에 정의된 기본 캐시 드라이버를 사용합니다. 하지만, 애플리케이션의 `cache` 설정 파일에서 `limiter` 키를 추가로 정의함으로써 속도 제한에 사용할 캐시 드라이버를 직접 지정할 수도 있습니다.
+일반적으로 요청 제한기는 애플리케이션 `cache` 설정 파일 내의 `default` 키에 정의된 기본 애플리케이션 캐시를 사용합니다. 그러나 요청 제한기에서 사용할 캐시 드라이버를 지정하려면, 애플리케이션의 `cache` 설정 파일에 `limiter` 키를 추가하여 지정할 수 있습니다:
 
 ```
 'default' => 'memcached',
@@ -35,10 +35,10 @@ Laravel은 애플리케이션의 [cache](/docs/9.x/cache)와 함께 사용할 �
 ## Basic Usage
 
 <!-- The `Illuminate\Support\Facades\RateLimiter` facade may be used to interact with the rate limiter. The simplest method offered by the rate limiter is the `attempt` method, which rate limits a given callback for a given number of seconds. -->
-`Illuminate\Support\Facades\RateLimiter` 파사드를 사용하여 속도 제한 기능을 다룰 수 있습니다. 가장 단순한 방식은 `attempt` 메서드를 사용하는 것입니다. 이 메서드는 지정된 초 동안 특정 콜백의 실행 횟수에 제한을 둡니다.
+요청 제한기는 `Illuminate\Support\Facades\RateLimiter` 파사드를 사용하여 조작할 수 있습니다. 가장 간편하게 사용할 수 있는 메서드는 `attempt` 메서드로, 지정된 초(sec) 동안 주어진 콜백을 요청 제한합니다.
 
 <!-- The `attempt` method returns `false` when the callback has no remaining attempts available; otherwise, the `attempt` method will return the callback's result or `true`. The first argument accepted by the `attempt` method is a rate limiter "key", which may be any string of your choosing that represents the action being rate limited: -->
-`attempt` 메서드는 남아있는 시도 가능 횟수가 없다면 `false`를 반환하며, 그렇지 않은 경우에는 `attempt` 메서드가 콜백 함수의 반환값 또는 `true`를 반환합니다. `attempt` 메서드의 첫 번째 인수는 속도 제한에 적용할 "키"인데, 이는 제한하고자 하는 동작을 대표하는 임의의 문자열을 사용할 수 있습니다.
+`attempt` 메서드는 더 이상 남은 시도 가능 횟수가 없으면 `false`를 반환하며, 그렇지 않으면 `attempt` 메서드는 콜백의 실행 결과나 `true`를 반환합니다. `attempt` 메서드의 첫 번째 인수는 요청 제한에 사용할 "키(key)"로, 제한을 적용할 특정 동작을 대표하는 임의의 문자열을 사용할 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\RateLimiter;
@@ -61,7 +61,7 @@ if (! $executed) {
 ### Manually Incrementing Attempts
 
 <!-- If you would like to manually interact with the rate limiter, a variety of other methods are available. For example, you may invoke the `tooManyAttempts` method to determine if a given rate limiter key has exceeded its maximum number of allowed attempts per minute: -->
-속도 제한기를 직접 조작하고 싶다면, 여러 가지 추가 메서드를 사용할 수 있습니다. 예를 들어, `tooManyAttempts` 메서드를 호출하면 특정 키가 분당 허용된 최대 시도 횟수를 초과했는지 확인할 수 있습니다.
+속도 제한기를 수동으로 제어하고 싶은 경우, 다양한 다른 메서드를 사용할 수 있습니다. 예를 들어, `tooManyAttempts` 메서드를 호출해 특정 속도 제한 키가 분당 허용된 시도 횟수를 초과했는지 확인할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\RateLimiter;
@@ -89,7 +89,7 @@ if (RateLimiter::remaining('send-message:'.$user->id, $perMinute = 5)) {
 #### Determining Limiter Availability
 
 <!-- When a key has no more attempts left, the `availableIn` method returns the number of seconds remaining until more attempts will be available: -->
-만약 어떤 키로 더 이상 시도를 할 수 없는 상태라면, `availableIn` 메서드는 다시 시도할 수 있을 때까지 남은 초를 반환합니다.
+키에 더 이상 남은 시도 횟수가 없을 때, `availableIn` 메서드는 시도 가능 횟수가 다시 초기화(재시작)되기까지 남은 초를 반환합니다:
 
 ```
 use Illuminate\Support\Facades\RateLimiter;
@@ -106,7 +106,7 @@ if (RateLimiter::tooManyAttempts('send-message:'.$user->id, $perMinute = 5)) {
 ### Clearing Attempts
 
 <!-- You may reset the number of attempts for a given rate limiter key using the `clear` method. For example, you may reset the number of attempts when a given message is read by the receiver: -->
-특정 속도 제한 키의 시도 횟수를 `clear` 메서드를 통해 초기화할 수 있습니다. 예를 들어, 메시지가 수신자에 의해 읽혔을 때 시도 횟수를 리셋하고 싶을 때 사용할 수 있습니다.
+특정 요청 제한 키에 대한 시도 횟수를 `clear` 메서드를 사용하여 초기화할 수 있습니다. 예를 들어, 특정 메시지를 수신자가 읽었을 때 시도 횟수를 초기화할 수도 있습니다:
 
 ```
 use App\Models\Message;

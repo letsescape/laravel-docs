@@ -46,10 +46,10 @@
 ### Configuration
 
 <!-- Laravel's email services may be configured via your application's `config/mail.php` configuration file. Each mailer configured within this file may have its own unique configuration and even its own unique "transport", allowing your application to use different email services to send certain email messages. For example, your application might use Postmark to send transactional emails while using Amazon SES to send bulk emails. -->
-Laravel의 이메일 서비스는 애플리케이션의 `config/mail.php` 설정 파일을 통해 구성할 수 있습니다. 이 파일에 정의된 각 메일러(mailer)는 고유한 설정값과 각기 다른 "트랜스포트"를 가질 수 있기 때문에, 애플리케이션에서 다양한 이메일 서비스를 선택적으로 사용할 수 있습니다. 예를 들어, 거래 관련 메일은 Postmark를, 대량 메일 발송은 Amazon SES를 사용할 수 있습니다.
+Laravel의 이메일 서비스는 애플리케이션의 `config/mail.php` 설정 파일을 통해 설정할 수 있습니다. 이 파일 안에 설정된 각 mailer는 고유한 설정을 가질 수 있으며, 고유한 "transport"도 가질 수 있습니다. 이를 통해 애플리케이션은 특정 이메일 메시지를 보낼 때 서로 다른 이메일 서비스를 사용할 수 있습니다. 예를 들어, 애플리케이션은 트랜잭션 이메일을 보낼 때 Postmark를 사용하고, 대량 이메일을 보낼 때 Amazon SES를 사용할 수 있습니다.
 
 <!-- Within your `mail` configuration file, you will find a `mailers` configuration array. This array contains a sample configuration entry for each of the major mail drivers / transports supported by Laravel, while the `default` configuration value determines which mailer will be used by default when your application needs to send an email message. -->
-`mail` 설정 파일 내에는 `mailers`라는 설정 배열이 있습니다. 이 배열에는 Laravel이 지원하는 주요 메일 드라이버/트랜스포트의 샘플 설정이 들어 있습니다. 또한 `default` 설정값은 애플리케이션에서 이메일을 보낼 때 기본적으로 사용될 메일러를 지정합니다.
+`mail` 설정 파일 안에는 `mailers` 설정 배열이 있습니다. 이 배열에는 Laravel이 지원하는 주요 메일 드라이버 / transport 각각에 대한 샘플 설정 항목이 들어 있으며, `default` 설정 값은 애플리케이션이 이메일 메시지를 보내야 할 때 기본으로 사용할 mailer를 결정합니다.
 
 <a name="driver-prerequisites"></a>
 <!-- ### Driver / Transport Prerequisites -->
@@ -63,14 +63,14 @@ Mailgun, Postmark, Resend, MailerSend와 같은 API 기반 드라이버는 SMTP 
 #### Mailgun Driver
 
 <!-- To use the Mailgun driver, install Symfony's Mailgun Mailer transport via Composer: -->
-Mailgun 드라이버를 사용하려면 Composer를 통해 Symfony의 Mailgun Mailer 트랜스포트를 설치해야 합니다.
+Mailgun 드라이버를 사용하려면 Composer를 통해 Symfony의 Mailgun Mailer transport를 설치합니다.
 
 ```shell
 composer require symfony/mailgun-mailer symfony/http-client
 ```
 
 <!-- Next, you will need to make two changes in your application's `config/mail.php` configuration file. First, set your default mailer to `mailgun`: -->
-이제 애플리케이션의 `config/mail.php` 설정 파일에서 다음 두 가지를 변경해야 합니다. 먼저, 기본 메일러를 `mailgun`으로 설정합니다.
+다음으로, 애플리케이션의 `config/mail.php` 설정 파일에서 두 가지를 변경해야 합니다. 먼저 기본 mailer를 `mailgun`으로 설정합니다.
 
 ```
 'default' => env('MAIL_MAILER', 'mailgun'),
@@ -89,7 +89,7 @@ composer require symfony/mailgun-mailer symfony/http-client
 ```
 
 <!-- After configuring your application's default mailer, add the following options to your `config/services.php` configuration file: -->
-기본 메일러 설정 후에는, `config/services.php` 설정 파일에 다음과 같은 옵션을 추가해야 합니다.
+애플리케이션의 기본 mailer를 설정한 후에는 `config/services.php` 설정 파일에 다음 옵션을 추가합니다.
 
 ```
 'mailgun' => [
@@ -117,14 +117,14 @@ composer require symfony/mailgun-mailer symfony/http-client
 #### Postmark Driver
 
 <!-- To use the [Postmark](https://postmarkapp.com/) driver, install Symfony's Postmark Mailer transport via Composer: -->
-[Postmark](https://postmarkapp.com/) 드라이버를 사용하려면 Composer를 통해 Symfony의 Postmark Mailer 트랜스포트를 설치해야 합니다.
+[Postmark](https://postmarkapp.com/) 드라이버를 사용하려면 Composer를 통해 Symfony의 Postmark Mailer transport를 설치합니다.
 
 ```shell
 composer require symfony/postmark-mailer symfony/http-client
 ```
 
 <!-- Next, set the `default` option in your application's `config/mail.php` configuration file to `postmark`. After configuring your application's default mailer, ensure that your `config/services.php` configuration file contains the following options: -->
-그 다음, 애플리케이션의 `config/mail.php` 설정 파일에서 `default` 옵션을 `postmark`로 지정합니다. 기본 메일러 설정 후, `config/services.php` 설정 파일에 다음과 같은 옵션이 포함되어 있는지 확인합니다.
+다음으로, 애플리케이션의 `config/mail.php` 설정 파일에서 `default` 옵션을 `postmark`로 설정합니다. 애플리케이션의 기본 mailer를 설정한 후에는 `config/services.php` 설정 파일에 다음 옵션이 포함되어 있는지 확인합니다.
 
 ```
 'postmark' => [
@@ -133,7 +133,7 @@ composer require symfony/postmark-mailer symfony/http-client
 ```
 
 <!-- If you would like to specify the Postmark message stream that should be used by a given mailer, you may add the `message_stream_id` configuration option to the mailer's configuration array. This configuration array can be found in your application's `config/mail.php` configuration file: -->
-특정 메일러에서 사용할 Postmark 메시지 스트림을 지정하고 싶다면, 메일러의 설정 배열에 `message_stream_id` 옵션을 추가할 수 있습니다. 해당 설정 배열은 애플리케이션의 `config/mail.php`에 위치합니다.
+특정 mailer에서 사용할 Postmark 메시지 스트림을 지정하고 싶다면, mailer의 설정 배열에 `message_stream_id` 설정 옵션을 추가할 수 있습니다. 이 설정 배열은 애플리케이션의 `config/mail.php` 설정 파일에서 찾을 수 있습니다.
 
 ```
 'postmark' => [
@@ -146,21 +146,21 @@ composer require symfony/postmark-mailer symfony/http-client
 ```
 
 <!-- This way you are also able to set up multiple Postmark mailers with different message streams. -->
-이렇게 하면 여러 Postmark 메일러를 서로 다른 메시지 스트림으로 설정할 수도 있습니다.
+이 방식으로 서로 다른 메시지 스트림을 사용하는 여러 Postmark mailer도 설정할 수 있습니다.
 
 <a name="resend-driver"></a>
 <!-- #### Resend Driver -->
 #### Resend Driver
 
 <!-- To use the [Resend](https://resend.com/) driver, install Resend's PHP SDK via Composer: -->
-[Resend](https://resend.com/) 드라이버를 사용하려면 Composer를 통해 Resend의 PHP SDK를 설치해야 합니다.
+[Resend](https://resend.com/) 드라이버를 사용하려면 Composer를 통해 Resend의 PHP SDK를 설치합니다.
 
 ```shell
 composer require resend/resend-php
 ```
 
 <!-- Next, set the `default` option in your application's `config/mail.php` configuration file to `resend`. After configuring your application's default mailer, ensure that your `config/services.php` configuration file contains the following options: -->
-그 다음, 애플리케이션의 `config/mail.php` 설정 파일에서 `default` 옵션을 `resend`로 지정합니다. 기본 메일러 설정 후 `config/services.php` 설정 파일에 다음 옵션이 포함되어야 합니다.
+다음으로, 애플리케이션의 `config/mail.php` 설정 파일에서 `default` 옵션을 `resend`로 설정합니다. 애플리케이션의 기본 mailer를 설정한 후에는 `config/services.php` 설정 파일에 다음 옵션이 포함되어 있는지 확인합니다.
 
 ```
 'resend' => [
@@ -173,14 +173,14 @@ composer require resend/resend-php
 #### SES Driver
 
 <!-- To use the Amazon SES driver you must first install the Amazon AWS SDK for PHP. You may install this library via the Composer package manager: -->
-Amazon SES 드라이버를 사용하려면 먼저 Amazon AWS SDK for PHP를 설치해야 합니다. Composer 패키지 매니저를 사용하여 설치할 수 있습니다.
+Amazon SES 드라이버를 사용하려면 먼저 PHP용 Amazon AWS SDK를 설치해야 합니다. Composer 패키지 관리자를 통해 이 라이브러리를 설치할 수 있습니다.
 
 ```shell
 composer require aws/aws-sdk-php
 ```
 
 <!-- Next, set the `default` option in your `config/mail.php` configuration file to `ses` and verify that your `config/services.php` configuration file contains the following options: -->
-그리고 나서, `config/mail.php` 설정 파일의 `default` 옵션을 `ses`로 지정하고, `config/services.php` 설정 파일에 아래와 같은 옵션이 포함되어 있는지 확인합니다.
+다음으로, `config/mail.php` 설정 파일에서 `default` 옵션을 `ses`로 설정하고, `config/services.php` 설정 파일에 다음 옵션이 포함되어 있는지 확인합니다.
 
 ```
 'ses' => [
@@ -191,7 +191,7 @@ composer require aws/aws-sdk-php
 ```
 
 <!-- To utilize AWS [temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html) via a session token, you may add a `token` key to your application's SES configuration: -->
-AWS [temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)을 세션 토큰으로 활용하려면 SES 설정에 `token` 키를 추가하면 됩니다.
+세션 토큰을 통해 AWS [temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html)을 사용하려면, 애플리케이션의 SES 설정에 `token` 키를 추가할 수 있습니다.
 
 ```
 'ses' => [
@@ -220,7 +220,7 @@ public function headers(): Headers
 ```
 
 <!-- If you would like to define [additional options](https://docs.aws.amazon.com/aws-sdk-php/v3/api/api-sesv2-2019-09-27.html#sendemail) that Laravel should pass to the AWS SDK's `SendEmail` method when sending an email, you may define an `options` array within your `ses` configuration: -->
-Laravel이 이메일 발송 시 AWS SDK의 `SendEmail` 메서드에 전달할 [additional options](https://docs.aws.amazon.com/aws-sdk-php/v3/api/api-sesv2-2019-09-27.html#sendemail)을 지정하고 싶다면, `ses` 설정 내에 `options` 배열을 정의할 수 있습니다.
+이메일을 보낼 때 Laravel이 AWS SDK의 `SendEmail` 메서드에 전달해야 하는 [additional options](https://docs.aws.amazon.com/aws-sdk-php/v3/api/api-sesv2-2019-09-27.html#sendemail)을 정의하고 싶다면, `ses` 설정 안에 `options` 배열을 정의할 수 있습니다.
 
 ```
 'ses' => [
@@ -278,7 +278,7 @@ MailerSend의 호스팅 템플릿 사용 등 더 자세한 내용은 [MailerSend
 애플리케이션에서 메일 발송에 사용하는 외부 서비스가 일시적으로 중단될 수 있습니다. 이런 경우를 대비해, 기본 발송 드라이버가 다운되었을 때 사용할 예비 메일 발송 설정을 하나 이상 정의해 두면 유용합니다.
 
 <!-- To accomplish this, you should define a mailer within your application's `mail` configuration file that uses the `failover` transport. The configuration array for your application's `failover` mailer should contain an array of `mailers` that reference the order in which configured mailers should be chosen for delivery: -->
-이를 위해서는 `mail` 설정 파일에서 `failover` 트랜스포트를 사용하는 메일러를 정의해야 합니다. `failover` 메일러의 설정 배열에는 `mailers`라는 배열이 포함되어야 하며, 이 배열에는 메일 발송을 시도할 메일러의 순서를 지정합니다.
+이를 구현하려면 애플리케이션의 `mail` 설정 파일 안에 `failover` transport를 사용하는 mailer를 정의해야 합니다. 애플리케이션의 `failover` mailer 설정 배열에는 발송에 사용할 설정된 mailer의 선택 순서를 나타내는 `mailers` 배열이 포함되어야 합니다.
 
 ```
 'mailers' => [
@@ -307,7 +307,7 @@ MailerSend의 호스팅 템플릿 사용 등 더 자세한 내용은 [MailerSend
 ### Round Robin Configuration
 
 <!-- The `roundrobin` transport allows you to distribute your mailing workload across multiple mailers. To get started, define a mailer within your application's `mail` configuration file that uses the `roundrobin` transport. The configuration array for your application's `roundrobin` mailer should contain an array of `mailers` that reference which configured mailers should be used for delivery: -->
-`roundrobin` 트랜스포트는 여러 메일러에 메일 발송 부담을 분산(로드 밸런싱)할 수 있게 해줍니다. 시작하려면, 애플리케이션의 `mail` 설정 파일에 `roundrobin` 트랜스포트를 사용하는 메일러를 정의하세요. `roundrobin` 메일러의 설정 배열에는 `mailers` 배열이 포함되어야 하며, 이 배열에는 발송에 사용할 메일러명을 지정합니다.
+`roundrobin` transport를 사용하면 메일 발송 작업량을 여러 mailer에 분산할 수 있습니다. 시작하려면 애플리케이션의 `mail` 설정 파일 안에 `roundrobin` transport를 사용하는 mailer를 정의합니다. 애플리케이션의 `roundrobin` mailer 설정 배열에는 발송에 사용할 설정된 mailer를 참조하는 `mailers` 배열이 포함되어야 합니다.
 
 ```
 'mailers' => [
@@ -331,14 +331,14 @@ MailerSend의 호스팅 템플릿 사용 등 더 자세한 내용은 [MailerSend
 ```
 
 <!-- The round robin transport selects a random mailer from the list of configured mailers and then switches to the next available mailer for each subsequent email. In contrast to `failover` transport, which helps to achieve *[high availability](https://en.wikipedia.org/wiki/High_availability)*, the `roundrobin` transport provides *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))*. -->
-라운드로빈 트랜스포트는 등록한 메일러 중 무작위로 하나를 선택한 뒤, 이후 발송되는 이메일마다 다음 메일러로 순차적으로 변경하여 사용합니다. *[high availability](https://en.wikipedia.org/wiki/High_availability)*에 중점을 두는 `failover` 트랜스포트와 달리, `roundrobin` 트랜스포트는 *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))*을 제공합니다.
+라운드 로빈 전송 방식은 설정된 메일러 목록에서 무작위로 메일러 하나를 선택한 다음, 이메일을 보낼 때마다 사용 가능한 다음 메일러로 전환합니다. *[high availability](https://en.wikipedia.org/wiki/High_availability)* 구현에 도움이 되는 `failover` 전송 방식과 달리, `roundrobin` 전송 방식은 *[load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing))* 기능을 제공합니다.
 
 <a name="generating-mailables"></a>
 <!-- ## Generating Mailables -->
 ## Generating Mailables
 
 <!-- When building Laravel applications, each type of email sent by your application is represented as a "mailable" class. These classes are stored in the `app/Mail` directory. Don't worry if you don't see this directory in your application, since it will be generated for you when you create your first mailable class using the `make:mail` Artisan command: -->
-Laravel 애플리케이션을 만들 때, 애플리케이션에서 발송되는 각 이메일 종류는 하나의 "메일러블(mailable)" 클래스로 표현됩니다. 메일러블 클래스는 `app/Mail` 디렉토리에 저장됩니다. 만약 이 디렉토리가 아직 없다면, `make:mail` Artisan 명령어로 메일러블 클래스를 처음 생성할 때 Laravel이 자동으로 만들어 줍니다.
+Laravel 애플리케이션을 만들 때, 애플리케이션이 보내는 각 이메일 유형은 "mailable" 클래스로 표현됩니다. 이 클래스들은 `app/Mail` 디렉터리에 저장됩니다. 애플리케이션에서 이 디렉터리가 보이지 않아도 걱정하지 않아도 됩니다. `make:mail` Artisan 명령어를 사용해 첫 번째 mailable 클래스를 만들 때 자동으로 생성됩니다.
 
 ```shell
 php artisan make:mail OrderShipped
@@ -349,10 +349,10 @@ php artisan make:mail OrderShipped
 ## Writing Mailables
 
 <!-- Once you have generated a mailable class, open it up so we can explore its contents. Mailable class configuration is done in several methods, including the `envelope`, `content`, and `attachments` methods. -->
-메일러블 클래스를 생성했다면, 그 내용을 열어 살펴보겠습니다. 메일러블 클래스는 주로 `envelope`, `content`, `attachments` 메서드에서 관련 설정을 진행합니다.
+Mailable 클래스를 생성했다면 파일을 열어 내부 내용을 살펴보겠습니다. Mailable 클래스 설정은 `envelope`, `content`, `attachments` 메서드를 포함한 여러 메서드에서 이루어집니다.
 
 <!-- The `envelope` method returns an `Illuminate\Mail\Mailables\Envelope` object that defines the subject and, sometimes, the recipients of the message. The `content` method returns an `Illuminate\Mail\Mailables\Content` object that defines the [Blade template](/docs/11.x/blade) that will be used to generate the message content. -->
-`envelope` 메서드는 메시지의 제목(subject)과 때로는 수신인을 정의하는 `Illuminate\Mail\Mailables\Envelope` 객체를 반환합니다. `content` 메서드는 메시지 본문을 생성할 때 사용되는 [Blade template](/docs/11.x/blade)을 지정하는 `Illuminate\Mail\Mailables\Content` 객체를 반환합니다.
+`envelope` 메서드는 메시지의 제목과 경우에 따라 수신자를 정의하는 `Illuminate\Mail\Mailables\Envelope` 객체를 반환합니다. `content` 메서드는 메시지 콘텐츠를 생성하는 데 사용할 [Blade template](/docs/11.x/blade)을 정의하는 `Illuminate\Mail\Mailables\Content` 객체를 반환합니다.
 
 <a name="configuring-the-sender"></a>
 <!-- ### Configuring the Sender -->
@@ -363,7 +363,7 @@ php artisan make:mail OrderShipped
 #### Using the Envelope
 
 <!-- First, let's explore configuring the sender of the email. Or, in other words, who the email is going to be "from". There are two ways to configure the sender. First, you may specify the "from" address on your message's envelope: -->
-먼저, 이메일의 발신자를 어떻게 설정하는지 살펴보겠습니다. 즉, 이메일이 누구로부터 발송되는지를 지정하는 방법입니다. 발신자 설정 방법은 두 가지가 있습니다. 첫 번째로, 메시지의 envelope(봉투)에서 "from" 주소를 직접 지정할 수 있습니다.
+먼저 이메일 발신자를 설정하는 방법을 살펴보겠습니다. 다시 말해, 이메일이 누구로부터 "보내지는지"를 설정하는 방법입니다. 발신자를 설정하는 방법은 두 가지입니다. 먼저 메시지의 envelope에 "from" 주소를 지정할 수 있습니다.
 
 ```
 use Illuminate\Mail\Mailables\Address;
@@ -382,7 +382,7 @@ public function envelope(): Envelope
 ```
 
 <!-- If you would like, you may also specify a `replyTo` address: -->
-원한다면, `replyTo` 주소도 함께 지정할 수 있습니다.
+원한다면 `replyTo` 주소도 지정할 수 있습니다.
 
 ```
 return new Envelope(
@@ -399,7 +399,7 @@ return new Envelope(
 #### Using a Global `from` Address
 
 <!-- However, if your application uses the same "from" address for all of its emails, it can become cumbersome to add it to each mailable class you generate. Instead, you may specify a global "from" address in your `config/mail.php` configuration file. This address will be used if no other "from" address is specified within the mailable class: -->
-하지만 애플리케이션에서 모든 이메일에 동일한 "from" 주소를 사용한다면, 메일러블 클래스마다 일일이 추가하는 것이 번거로울 수 있습니다. 이럴 때는 `config/mail.php` 설정 파일에 글로벌 "from" 주소를 지정하면 됩니다. 메일러블 클래스 내에서 별도의 "from" 주소가 설정되지 않은 경우 이 글로벌 주소가 자동으로 사용됩니다.
+하지만 애플리케이션이 모든 이메일에 동일한 "from" 주소를 사용한다면, 생성하는 각 mailable 클래스마다 이 주소를 추가하는 일이 번거로울 수 있습니다. 대신 `config/mail.php` 설정 파일에서 전역 "from" 주소를 지정할 수 있습니다. Mailable 클래스 안에서 다른 "from" 주소가 지정되지 않은 경우 이 주소가 사용됩니다.
 
 ```
 'from' => [
@@ -409,7 +409,7 @@ return new Envelope(
 ```
 
 <!-- In addition, you may define a global "reply_to" address within your `config/mail.php` configuration file: -->
-추가로, `config/mail.php` 설정 파일에 글로벌 "reply_to" 주소도 정의할 수 있습니다.
+또한 `config/mail.php` 설정 파일 안에서 전역 "reply_to" 주소를 정의할 수도 있습니다.
 
 ```
 'reply_to' => ['address' => 'example@example.com', 'name' => 'App Name'],
@@ -442,7 +442,7 @@ public function content(): Content
 #### Plain Text Emails
 
 <!-- If you would like to define a plain-text version of your email, you may specify the plain-text template when creating the message's `Content` definition. Like the `view` parameter, the `text` parameter should be a template name which will be used to render the contents of the email. You are free to define both an HTML and plain-text version of your message: -->
-이메일의 일반 텍스트 버전을 별도로 정의하고 싶다면, 메시지의 `Content` 정의에서 `text` 파라미터로 일반 텍스트 템플릿을 지정할 수 있습니다. 이 파라미터도 `view`와 마찬가지로 템플릿 이름을 지정하면 되고, HTML과 텍스트 버전 모두를 동시에 정의할 수 있습니다.
+이메일의 일반 텍스트 버전을 정의하고 싶다면, 메시지의 `Content` 정의를 만들 때 일반 텍스트 템플릿을 지정할 수 있습니다. `view` 파라미터와 마찬가지로, `text` 파라미터는 이메일 콘텐츠를 렌더링하는 데 사용할 템플릿 이름이어야 합니다. 메시지의 HTML 버전과 일반 텍스트 버전을 모두 자유롭게 정의할 수 있습니다.
 
 ```
 /**
@@ -476,7 +476,7 @@ return new Content(
 #### Via Public Properties
 
 <!-- Typically, you will want to pass some data to your view that you can utilize when rendering the email's HTML. There are two ways you may make data available to your view. First, any public property defined on your mailable class will automatically be made available to the view. So, for example, you may pass data into your mailable class's constructor and set that data to public properties defined on the class: -->
-보통 이메일 본문의 HTML을 렌더링할 때 사용할 데이터를 뷰로 전달하고 싶을 때가 많습니다. 데이터를 뷰에 전달하는 방법은 두 가지가 있습니다. 첫 번째로, 메일러블 클래스에서 정의한 모든 퍼블릭 프로퍼티는 해당 뷰에서 자동으로 사용할 수 있게 됩니다. 예를 들어, 생성자에서 데이터를 받아 퍼블릭 프로퍼티로 지정하면 됩니다.
+일반적으로 이메일의 HTML을 렌더링할 때 사용할 데이터를 뷰에 전달하고 싶을 것입니다. 데이터를 뷰에서 사용할 수 있게 만드는 방법은 두 가지입니다. 첫 번째로, mailable 클래스에 정의된 모든 public 속성은 자동으로 뷰에서 사용할 수 있게 됩니다. 예를 들어, mailable 클래스의 생성자로 데이터를 전달한 뒤, 그 데이터를 클래스에 정의된 public 속성에 설정할 수 있습니다.
 
 ```
 <?php
@@ -513,7 +513,7 @@ class OrderShipped extends Mailable
 ```
 
 <!-- Once the data has been set to a public property, it will automatically be available in your view, so you may access it like you would access any other data in your Blade templates: -->
-이렇게 퍼블릭 프로퍼티에 데이터를 할당하면, 해당 데이터는 자동으로 뷰에서 사용할 수 있습니다. Blade 템플릿에서 일반 변수처럼 접근하면 됩니다.
+데이터가 public 속성에 설정되면 자동으로 뷰에서 사용할 수 있으므로, Blade 템플릿에서 다른 데이터를 접근하듯이 접근할 수 있습니다.
 
 ```
 <div>
@@ -567,7 +567,7 @@ class OrderShipped extends Mailable
 ```
 
 <!-- Once the data has been passed to the `with` method, it will automatically be available in your view, so you may access it like you would access any other data in your Blade templates: -->
-데이터를 `with`에 전달하면, 뷰에서 다른 데이터와 동일하게 해당 변수를 사용할 수 있습니다.
+`with` 메서드를 통해 데이터가 전달되면, 뷰에서는 다른 Blade 템플릿 데이터와 마찬가지로 변수처럼 사용할 수 있습니다.
 
 ```
 <div>
@@ -580,7 +580,7 @@ class OrderShipped extends Mailable
 ### Attachments
 
 <!-- To add attachments to an email, you will add attachments to the array returned by the message's `attachments` method. First, you may add an attachment by providing a file path to the `fromPath` method provided by the `Attachment` class: -->
-이메일에 첨부 파일을 추가하려면, 메시지의 `attachments` 메서드가 반환하는 배열에 첨부 파일을 추가하면 됩니다. 먼저, `Attachment` 클래스의 `fromPath` 메서드에 파일 경로를 지정하여 첨부할 수 있습니다.
+이메일에 첨부 파일을 추가하려면 메시지의 `attachments` 메서드가 반환하는 배열에 첨부 파일을 추가합니다. 먼저 `Attachment` 클래스가 제공하는 `fromPath` 메서드에 파일 경로를 전달하여 첨부 파일을 추가할 수 있습니다.
 
 ```
 use Illuminate\Mail\Mailables\Attachment;
@@ -599,7 +599,7 @@ public function attachments(): array
 ```
 
 <!-- When attaching files to a message, you may also specify the display name and / or MIME type for the attachment using the `as` and `withMime` methods: -->
-파일을 첨부할 때, 첨부 파일의 표시 이름이나 MIME 타입도 `as`, `withMime` 메서드로 지정할 수 있습니다.
+메시지에 파일을 첨부할 때는 `as` 및 `withMime` 메서드를 사용하여 첨부 파일의 표시 이름 및/또는 MIME 타입도 지정할 수 있습니다.
 
 ```
 /**
@@ -622,7 +622,7 @@ public function attachments(): array
 #### Attaching Files From Disk
 
 <!-- If you have stored a file on one of your [filesystem disks](/docs/11.x/filesystem), you may attach it to the email using the `fromStorage` attachment method: -->
-[filesystem disks](/docs/11.x/filesystem)에 파일을 저장해둔 경우, `fromStorage` 첨부 방식으로 이메일에 파일을 추가할 수 있습니다.
+[filesystem disks](/docs/11.x/filesystem) 중 하나에 파일을 저장해 두었다면, `fromStorage` 첨부 메서드를 사용하여 이메일에 첨부할 수 있습니다.
 
 ```
 /**
@@ -639,7 +639,7 @@ public function attachments(): array
 ```
 
 <!-- Of course, you may also specify the attachment's name and MIME type: -->
-물론, 첨부 파일의 이름과 MIME 타입 역시 지정 가능합니다.
+물론 첨부 파일의 이름과 MIME 타입도 지정할 수 있습니다.
 
 ```
 /**
@@ -658,7 +658,7 @@ public function attachments(): array
 ```
 
 <!-- The `fromStorageDisk` method may be used if you need to specify a storage disk other than your default disk: -->
-기본 디스크가 아닌 다른 저장소 디스크에서 첨부하고 싶다면 `fromStorageDisk` 메서드를 사용할 수 있습니다.
+기본 디스크가 아닌 다른 storage disk를 지정해야 한다면 `fromStorageDisk` 메서드를 사용할 수 있습니다.
 
 ```
 /**
@@ -682,7 +682,7 @@ public function attachments(): array
 #### Raw Data Attachments
 
 <!-- The `fromData` attachment method may be used to attach a raw string of bytes as an attachment. For example, you might use this method if you have generated a PDF in memory and want to attach it to the email without writing it to disk. The `fromData` method accepts a closure which resolves the raw data bytes as well as the name that the attachment should be assigned: -->
-`fromData` 첨부 메서드는 원시 바이트 문자열을 첨부 파일로 추가할 때 사용할 수 있습니다. 예를 들어, 메모리상에서 PDF 파일을 생성한 뒤 이를 디스크에 저장하지 않고 이메일에 첨부하고 싶을 때 이 방법을 사용할 수 있습니다. `fromData` 메서드는 첨부할 원시 데이터 바이트를 반환하는 클로저와 첨부 파일에 지정할 파일명을 받습니다.
+`fromData` 첨부 메서드는 원시 바이트 문자열을 첨부 파일로 첨부할 때 사용할 수 있습니다. 예를 들어 PDF를 메모리에서 생성했고, 디스크에 쓰지 않고 이메일에 첨부하고 싶을 때 이 메서드를 사용할 수 있습니다. `fromData` 메서드는 원시 데이터 바이트를 반환하는 클로저와 첨부 파일에 지정할 이름을 인수로 받습니다.
 
 ```
 /**
@@ -704,7 +704,7 @@ public function attachments(): array
 ### Inline Attachments
 
 <!-- Embedding inline images into your emails is typically cumbersome; however, Laravel provides a convenient way to attach images to your emails. To embed an inline image, use the `embed` method on the `$message` variable within your email template. Laravel automatically makes the `$message` variable available to all of your email templates, so you don't need to worry about passing it in manually: -->
-이메일에 인라인 이미지를 삽입하는 일은 일반적으로 번거롭지만, Laravel에서는 이미지를 편리하게 첨부할 방법을 제공합니다. 이메일 템플릿 내에서 `$message` 변수의 `embed` 메서드를 사용하면 이미지를 인라인으로 삽입할 수 있습니다. Laravel은 `$message` 변수를 모든 이메일 템플릿에 자동으로 전달하므로, 직접 전달하지 않아도 됩니다.
+이메일에 인라인 이미지를 삽입하는 작업은 보통 번거롭습니다. 하지만 Laravel은 이메일에 이미지를 첨부하는 편리한 방법을 제공합니다. 인라인 이미지를 삽입하려면 이메일 템플릿 안에서 `$message` 변수의 `embed` 메서드를 사용합니다. Laravel은 모든 이메일 템플릿에서 `$message` 변수를 자동으로 사용할 수 있게 해 주므로, 직접 전달하는 일을 신경 쓸 필요가 없습니다.
 
 ```blade
 <body>
@@ -722,7 +722,7 @@ public function attachments(): array
 #### Embedding Raw Data Attachments
 
 <!-- If you already have a raw image data string you wish to embed into an email template, you may call the `embedData` method on the `$message` variable. When calling the `embedData` method, you will need to provide a filename that should be assigned to the embedded image: -->
-이메일 템플릿 내에 삽입하고자 하는 원시 이미지 데이터 문자열이 이미 있다면, `$message` 변수의 `embedData` 메서드를 사용할 수 있습니다. `embedData` 메서드를 호출할 때는 임베딩할 이미지에 지정할 파일명도 함께 전달해야 합니다.
+이메일 템플릿에 삽입하고 싶은 원시 이미지 데이터 문자열이 이미 있다면, `$message` 변수의 `embedData` 메서드를 호출할 수 있습니다. `embedData` 메서드를 호출할 때는 삽입된 이미지에 지정할 파일명을 제공해야 합니다.
 
 ```blade
 <body>
@@ -737,10 +737,10 @@ public function attachments(): array
 ### Attachable Objects
 
 <!-- While attaching files to messages via simple string paths is often sufficient, in many cases the attachable entities within your application are represented by classes. For example, if your application is attaching a photo to a message, your application may also have a `Photo` model that represents that photo. When that is the case, wouldn't it be convenient to simply pass the `Photo` model to the `attach` method? Attachable objects allow you to do just that. -->
-파일 경로 문자열로 메시지에 파일을 첨부하는 것만으로도 충분한 경우가 많지만, 애플리케이션 내부에서 첨부할 대상 자체가 클래스로 표현되는 경우가 많습니다. 예를 들어, 애플리케이션에서 사진을 메시지에 첨부하는데 `Photo` 모델이 그 사진을 나타낼 수 있습니다. 이럴 때, 단순히 `Photo` 모델을 `attach` 메서드에 전달하는 것으로 첨부가 된다면 어떨까요? 첨부 가능 객체(Attachable Object)를 사용하면 바로 이런 기능을 간편하게 구현할 수 있습니다.
+단순한 문자열 경로를 통해 메시지에 파일을 첨부하는 것으로 충분한 경우가 많지만, 애플리케이션에서 첨부 가능한 엔티티가 클래스로 표현되는 경우도 많습니다. 예를 들어 애플리케이션이 메시지에 사진을 첨부한다면, 그 사진을 나타내는 `Photo` 모델도 있을 수 있습니다. 이런 경우 `Photo` 모델을 `attach` 메서드에 바로 전달할 수 있다면 편리하지 않을까요? 첨부 가능한 객체를 사용하면 바로 그렇게 할 수 있습니다.
 
 <!-- To get started, implement the `Illuminate\Contracts\Mail\Attachable` interface on the object that will be attachable to messages. This interface dictates that your class defines a `toMailAttachment` method that returns an `Illuminate\Mail\Attachment` instance: -->
-먼저, 메시지에 첨부하려는 객체에 `Illuminate\Contracts\Mail\Attachable` 인터페이스를 구현합니다. 이 인터페이스는 클래스에 `toMailAttachment` 메서드를 정의해야 한다고 규정하고 있으며, 이 메서드는 `Illuminate\Mail\Attachment` 인스턴스를 반환해야 합니다.
+시작하려면 메시지에 첨부할 수 있어야 하는 객체에 `Illuminate\Contracts\Mail\Attachable` 인터페이스를 구현합니다. 이 인터페이스는 클래스가 `Illuminate\Mail\Attachment` 인스턴스를 반환하는 `toMailAttachment` 메서드를 정의해야 한다고 지정합니다.
 
 ```
 <?php
@@ -764,7 +764,7 @@ class Photo extends Model implements Attachable
 ```
 
 <!-- Once you have defined your attachable object, you may return an instance of that object from the `attachments` method when building an email message: -->
-첨부 가능 객체를 정의하고 나면, 이메일 메시지를 작성할 때 `attachments` 메서드에서 해당 객체의 인스턴스를 반환하면 됩니다.
+첨부 가능한 객체를 정의한 뒤에는 이메일 메시지를 만들 때 `attachments` 메서드에서 해당 객체의 인스턴스를 반환할 수 있습니다.
 
 ```
 /**
@@ -779,7 +779,7 @@ public function attachments(): array
 ```
 
 <!-- Of course, attachment data may be stored on a remote file storage service such as Amazon S3. So, Laravel also allows you to generate attachment instances from data that is stored on one of your application's [filesystem disks](/docs/11.x/filesystem): -->
-물론, 첨부 데이터가 Amazon S3 같은 원격 파일 저장소에 저장되어 있을 수도 있습니다. Laravel은 애플리케이션에서 사용하는 [filesystem disks](/docs/11.x/filesystem)에 저장된 데이터로부터 첨부 인스턴스를 만들 수 있는 기능도 제공합니다.
+물론 첨부 데이터는 Amazon S3 같은 원격 파일 storage service에 저장되어 있을 수도 있습니다. 따라서 Laravel은 애플리케이션의 [filesystem disks](/docs/11.x/filesystem) 중 하나에 저장된 데이터로부터 첨부 파일 인스턴스를 생성하는 것도 허용합니다.
 
 ```
 // Create an attachment from a file on your default disk...
@@ -790,14 +790,14 @@ return Attachment::fromStorageDisk('backblaze', $this->path);
 ```
 
 <!-- In addition, you may create attachment instances via data that you have in memory. To accomplish this, provide a closure to the `fromData` method. The closure should return the raw data that represents the attachment: -->
-또한, 메모리 내의 데이터를 이용해 첨부 인스턴스를 만들 수도 있습니다. 이 경우 `fromData` 메서드에 클로저를 전달하면 됩니다. 이 클로저는 첨부 파일에 해당하는 원시 데이터를 반환해야 합니다.
+또한 메모리에 가지고 있는 데이터를 통해 첨부 파일 인스턴스를 만들 수도 있습니다. 이렇게 하려면 `fromData` 메서드에 클로저를 제공하십시오. 이 클로저는 첨부 파일을 나타내는 원시 데이터를 반환해야 합니다.
 
 ```
 return Attachment::fromData(fn () => $this->content, 'Photo Name');
 ```
 
 <!-- Laravel also provides additional methods that you may use to customize your attachments. For example, you may use the `as` and `withMime` methods to customize the file's name and MIME type: -->
-Laravel은 첨부를 더욱 유연하게 커스터마이즈할 수 있도록 추가 메서드도 제공합니다. 예를 들어, `as` 및 `withMime` 메서드를 사용해 파일 이름과 MIME 타입을 변경할 수 있습니다.
+Laravel은 첨부 파일을 사용자 지정하는 데 사용할 수 있는 추가 메서드도 제공합니다. 예를 들어 `as` 및 `withMime` 메서드를 사용하여 파일 이름과 MIME 타입을 사용자 지정할 수 있습니다.
 
 ```
 return Attachment::fromPath('/path/to/file')
@@ -810,7 +810,7 @@ return Attachment::fromPath('/path/to/file')
 ### Headers
 
 <!-- Sometimes you may need to attach additional headers to the outgoing message. For instance, you may need to set a custom `Message-Id` or other arbitrary text headers. -->
-가끔 이메일 메시지에 추가 헤더를 설정해야 할 때도 있습니다. 예를 들어, 커스텀 `Message-Id`나 기타 텍스트 형태의 헤더를 추가해야 할 수 있습니다.
+때로는 발신 메시지에 추가 헤더를 첨부해야 할 수 있습니다. 예를 들어 사용자 지정 `Message-Id` 또는 그 밖의 임의 텍스트 헤더를 설정해야 할 수 있습니다.
 
 <!-- To accomplish this, define a `headers` method on your mailable. The `headers` method should return an `Illuminate\Mail\Mailables\Headers` instance. This class accepts `messageId`, `references`, and `text` parameters. Of course, you may provide only the parameters you need for your particular message: -->
 이럴 때는 mailable 클래스에 `headers` 메서드를 정의합니다. `headers` 메서드는 `Illuminate\Mail\Mailables\Headers` 인스턴스를 반환해야 합니다. 이 클래스는 `messageId`, `references`, `text` 파라미터를 받을 수 있으며, 필요에 따라 일부 파라미터만 제공하면 됩니다.
@@ -864,7 +864,7 @@ public function envelope(): Envelope
 Mailgun 드라이버를 사용하는 경우, [tags](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/#tagging)와 [metadata](https://documentation.mailgun.com/docs/mailgun/user-manual/tracking-messages/#attaching-data-to-messages)에 관해서는 Mailgun 공식 문서를 참고하시기 바랍니다. Postmark도 [tags](https://postmarkapp.com/blog/tags-support-for-smtp)와 [metadata](https://postmarkapp.com/support/article/1125-custom-metadata-faq) 관련 문서가 있으니 참고하실 수 있습니다.
 
 <!-- If your application is using Amazon SES to send emails, you should use the `metadata` method to attach [SES "tags"](https://docs.aws.amazon.com/ses/latest/APIReference/API_MessageTag.html) to the message. -->
-Amazon SES로 이메일을 발송하는 경우에는, 메시지에 [SES "tags"](https://docs.aws.amazon.com/ses/latest/APIReference/API_MessageTag.html)를 붙이기 위해 `metadata` 메서드를 사용하면 됩니다.
+애플리케이션이 Amazon SES를 사용하여 이메일을 보내고 있다면, `metadata` 메서드를 사용하여 메시지에 [SES "tags"](https://docs.aws.amazon.com/ses/latest/APIReference/API_MessageTag.html)를 첨부해야 합니다.
 
 <a name="customizing-the-symfony-message"></a>
 <!-- ### Customizing the Symfony Message -->
@@ -898,14 +898,14 @@ public function envelope(): Envelope
 ## Markdown Mailables
 
 <!-- Markdown mailable messages allow you to take advantage of the pre-built templates and components of [mail notifications](/docs/11.x/notifications#mail-notifications) in your mailables. Since the messages are written in Markdown, Laravel is able to render beautiful, responsive HTML templates for the messages while also automatically generating a plain-text counterpart. -->
-Markdown 메일러블 메시지를 사용하면 [mail notifications](/docs/11.x/notifications#mail-notifications)의 미리 만들어진 템플릿 및 컴포넌트를 메일러블에서 바로 활용할 수 있습니다. 메시지 본문이 Markdown으로 작성되므로 Laravel이 아름답고 반응형인 HTML 템플릿을 렌더링하며, 동시에 일반 텍스트 버전도 자동으로 생성해줍니다.
+Markdown mailable 메시지를 사용하면 mailable에서 [mail notifications](/docs/11.x/notifications#mail-notifications)의 미리 만들어진 템플릿과 컴포넌트를 활용할 수 있습니다. 메시지가 Markdown으로 작성되므로 Laravel은 메시지를 위한 아름답고 반응형인 HTML 템플릿을 렌더링할 수 있으며, 동시에 일반 텍스트 버전도 자동으로 생성합니다.
 
 <a name="generating-markdown-mailables"></a>
 <!-- ### Generating Markdown Mailables -->
 ### Generating Markdown Mailables
 
 <!-- To generate a mailable with a corresponding Markdown template, you may use the `--markdown` option of the `make:mail` Artisan command: -->
-Markdown 템플릿이 포함된 메일러블을 생성하려면, `make:mail` 아티즌 명령어의 `--markdown` 옵션을 사용하세요.
+해당 Markdown 템플릿을 함께 가진 mailable을 생성하려면 `make:mail` Artisan 명령어의 `--markdown` 옵션을 사용할 수 있습니다.
 
 ```shell
 php artisan make:mail OrderShipped --markdown=mail.orders.shipped
@@ -936,7 +936,7 @@ public function content(): Content
 ### Writing Markdown Messages
 
 <!-- Markdown mailables use a combination of Blade components and Markdown syntax which allow you to easily construct mail messages while leveraging Laravel's pre-built email UI components: -->
-Markdown 메일러블에서는 Blade 컴포넌트와 Markdown 문법이 함께 사용되어, Laravel이 제공하는 다양한 이메일 UI 컴포넌트를 쉽게 활용할 수 있습니다.
+Markdown mailable은 Blade 컴포넌트와 Markdown 문법을 함께 사용합니다. 이를 통해 Laravel이 미리 제공하는 이메일 UI 컴포넌트를 활용하면서 메일 메시지를 쉽게 구성할 수 있습니다.
 
 ```blade
 <x-mail::message>
@@ -961,7 +961,7 @@ Thanks,<br>
 #### Button Component
 
 <!-- The button component renders a centered button link. The component accepts two arguments, a `url` and an optional `color`. Supported colors are `primary`, `success`, and `error`. You may add as many button components to a message as you wish: -->
-버튼 컴포넌트는 중앙 정렬된 버튼 링크를 렌더링합니다. 이 컴포넌트는 `url`과 선택적으로 `color` 값을 받으며, 지원되는 색상은 `primary`, `success`, `error`입니다. 필요하다면 여러 개의 버튼 컴포넌트를 추가할 수 있습니다.
+버튼 컴포넌트는 가운데 정렬된 버튼 링크를 렌더링합니다. 이 컴포넌트는 `url`과 선택 사항인 `color`, 두 가지 인수를 받습니다. 지원되는 색상은 `primary`, `success`, `error`입니다. 메시지에는 원하는 만큼 버튼 컴포넌트를 추가할 수 있습니다.
 
 ```blade
 <x-mail::button :url="$url" color="success">
@@ -974,7 +974,7 @@ View Order
 #### Panel Component
 
 <!-- The panel component renders the given block of text in a panel that has a slightly different background color than the rest of the message. This allows you to draw attention to a given block of text: -->
-패널 컴포넌트는 전달된 텍스트 블록을 일반 메시지보다 약간 다른 배경색의 패널로 감싸줍니다. 이를 통해, 특정 텍스트 블록을 강조하고 싶을 때 사용할 수 있습니다.
+패널 컴포넌트는 전달된 텍스트 블록을 메시지의 나머지 부분과 약간 다른 배경색을 가진 패널 안에 렌더링합니다. 이를 통해 특정 텍스트 블록에 독자의 주의를 끌 수 있습니다.
 
 ```blade
 <x-mail::panel>
@@ -987,7 +987,7 @@ This is the panel content.
 #### Table Component
 
 <!-- The table component allows you to transform a Markdown table into an HTML table. The component accepts the Markdown table as its content. Table column alignment is supported using the default Markdown table alignment syntax: -->
-테이블 컴포넌트는 Markdown 테이블을 HTML 테이블로 변환할 수 있게 해줍니다. 컴포넌트 내용에 Markdown 테이블을 그대로 전달하면 되고, 표의 컬럼 정렬도 Markdown 기본 정렬 문법을 그대로 지원합니다.
+테이블 컴포넌트를 사용하면 Markdown 테이블을 HTML 테이블로 변환할 수 있습니다. 이 컴포넌트는 Markdown 테이블을 내용으로 받습니다. 테이블 컬럼 정렬은 기본 Markdown 테이블 정렬 문법을 사용하여 지원됩니다.
 
 ```blade
 <x-mail::table>
@@ -1003,34 +1003,34 @@ This is the panel content.
 ### Customizing the Components
 
 <!-- You may export all of the Markdown mail components to your own application for customization. To export the components, use the `vendor:publish` Artisan command to publish the `laravel-mail` asset tag: -->
-Laravel이 제공하는 Markdown 메일용 컴포넌트 전체를 애플리케이션 내로 내보내서 커스터마이징할 수 있습니다. 내보낼 때는 `laravel-mail` 애셋 태그를 `vendor:publish` 아티즌 명령어로 퍼블리시합니다.
+모든 Markdown 메일 컴포넌트를 애플리케이션으로 내보내 커스터마이징할 수 있습니다. 컴포넌트를 내보내려면 `vendor:publish` Artisan 명령어를 사용하여 `laravel-mail` asset tag를 게시합니다.
 
 ```shell
 php artisan vendor:publish --tag=laravel-mail
 ```
 
 <!-- This command will publish the Markdown mail components to the `resources/views/vendor/mail` directory. The `mail` directory will contain an `html` and a `text` directory, each containing their respective representations of every available component. You are free to customize these components however you like. -->
-이 명령은 `resources/views/vendor/mail` 디렉터리에 Markdown 메일 컴포넌트를 퍼블리시합니다. `mail` 디렉터리에는 `html`과 `text` 폴더가 포함되며, 각각에 모든 컴포넌트의 버전이 들어 있습니다. 필요에 따라 마음껏 커스터마이즈하여 사용할 수 있습니다.
+이 명령어는 Markdown 메일 컴포넌트를 `resources/views/vendor/mail` 디렉터리에 게시합니다. `mail` 디렉터리에는 `html` 디렉터리와 `text` 디렉터리가 포함되며, 각각 사용 가능한 모든 컴포넌트의 해당 표현을 담고 있습니다. 이러한 컴포넌트는 원하는 방식으로 자유롭게 커스터마이징할 수 있습니다.
 
 <a name="customizing-the-css"></a>
 <!-- #### Customizing the CSS -->
 #### Customizing the CSS
 
 <!-- After exporting the components, the `resources/views/vendor/mail/html/themes` directory will contain a `default.css` file. You may customize the CSS in this file and your styles will automatically be converted to inline CSS styles within the HTML representations of your Markdown mail messages. -->
-컴포넌트 내보내기 후, `resources/views/vendor/mail/html/themes` 디렉터리 내에 `default.css` 파일이 있습니다. 이 파일 내 CSS를 커스터마이즈하면, 해당 스타일이 자동으로 인라인 CSS 형식으로 변환되어 HTML 버전의 Markdown 메일 메시지에 적용됩니다.
+컴포넌트를 내보낸 후에는 `resources/views/vendor/mail/html/themes` 디렉터리에 `default.css` 파일이 포함됩니다. 이 파일의 CSS를 커스터마이징할 수 있으며, 작성한 스타일은 Markdown 메일 메시지의 HTML 표현 안에서 자동으로 inline CSS 스타일로 변환됩니다.
 
 <!-- If you would like to build an entirely new theme for Laravel's Markdown components, you may place a CSS file within the `html/themes` directory. After naming and saving your CSS file, update the `theme` option of your application's `config/mail.php` configuration file to match the name of your new theme. -->
-Laravel Markdown 컴포넌트의 전체적인 테마를 새롭게 만들고 싶다면, `html/themes` 디렉터리에 CSS 파일을 직접 추가할 수 있습니다. 파일명을 저장한 뒤, `config/mail.php` 설정 파일의 `theme` 옵션을 새 테마 이름에 맞게 업데이트하세요.
+Laravel의 Markdown 컴포넌트를 위한 완전히 새로운 테마를 만들고 싶다면 `html/themes` 디렉터리 안에 CSS 파일을 배치할 수 있습니다. CSS 파일의 이름을 정하고 저장한 뒤, 애플리케이션의 `config/mail.php` 설정 파일에서 `theme` 옵션을 새 테마 이름과 일치하도록 업데이트합니다.
 
 <!-- To customize the theme for an individual mailable, you may set the `$theme` property of the mailable class to the name of the theme that should be used when sending that mailable. -->
-메일러블 단위로 테마를 개별 지정하고 싶을 경우, 메일러블 클래스의 `$theme` 속성에 사용할 테마명을 지정하면 됩니다.
+개별 mailable의 테마를 커스터마이징하려면 해당 mailable을 보낼 때 사용할 테마 이름으로 mailable 클래스의 `$theme` 속성을 설정하면 됩니다.
 
 <a name="sending-mail"></a>
 <!-- ## Sending Mail -->
 ## Sending Mail
 
 <!-- To send a message, use the `to` method on the `Mail` [facade](/docs/11.x/facades). The `to` method accepts an email address, a user instance, or a collection of users. If you pass an object or collection of objects, the mailer will automatically use their `email` and `name` properties when determining the email's recipients, so make sure these attributes are available on your objects. Once you have specified your recipients, you may pass an instance of your mailable class to the `send` method: -->
-메일을 전송하려면, `Mail` [facade](/docs/11.x/facades)의 `to` 메서드를 사용하세요. `to` 메서드에는 이메일 주소, 사용자 인스턴스, 또는 사용자 컬렉션을 전달할 수 있습니다. 객체 또는 객체 컬렉션을 전달한 경우, Laravel은 내부적으로 객체의 `email`과 `name` 속성을 사용하여 수신자를 자동으로 판단합니다. 따라서 해당 속성들이 객체에 존재하는지 반드시 확인해야 합니다. 수신자를 지정했다면, `send` 메서드에 메일러블 클래스 인스턴스를 전달하여 메일을 보낼 수 있습니다.
+메시지를 보내려면 `Mail` [facade](/docs/11.x/facades)의 `to` 메서드를 사용합니다. `to` 메서드는 이메일 주소, 사용자 인스턴스, 또는 사용자 컬렉션을 받습니다. 객체나 객체 컬렉션을 전달하면 mailer는 이메일의 수신자를 결정할 때 해당 객체의 `email` 및 `name` 속성을 자동으로 사용합니다. 따라서 이러한 속성이 객체에 제공되어 있는지 확인해야 합니다. 수신자를 지정한 뒤에는 mailable 클래스의 인스턴스를 `send` 메서드에 전달할 수 있습니다.
 
 ```
 <?php
@@ -1063,7 +1063,7 @@ class OrderShipmentController extends Controller
 ```
 
 <!-- You are not limited to just specifying the "to" recipients when sending a message. You are free to set "to", "cc", and "bcc" recipients by chaining their respective methods together: -->
-메일 발송 시, 꼭 "to" 수신자만 지정해야 하는 것은 아닙니다. "to", "cc", "bcc" 수신자를 각각의 메서드 체이닝으로 자유롭게 지정할 수 있습니다.
+메일 전송 시, "to"(받는 사람)만 지정할 필요는 없습니다. "cc", "bcc"를 포함한 여러 수신자를 메서드 체이닝 방식으로 추가 지정할 수도 있습니다.
 
 ```
 Mail::to($request->user())
@@ -1077,7 +1077,7 @@ Mail::to($request->user())
 #### Looping Over Recipients
 
 <!-- Occasionally, you may need to send a mailable to a list of recipients by iterating over an array of recipients / email addresses. However, since the `to` method appends email addresses to the mailable's list of recipients, each iteration through the loop will send another email to every previous recipient. Therefore, you should always re-create the mailable instance for each recipient: -->
-간혹, 여러 명의 수신자/이메일 주소에 메일러블을 반복적으로 발송해야 할 수 있습니다. 하지만 `to` 메서드는 수신자 리스트에 이메일 주소를 계속 추가하기만 하므로, 반복문 내부에서 메일러블 인스턴스를 재생성하지 않으면 이전 수신자에게도 중복 발송될 수 있습니다. 따라서, 수신자마다 새로운 메일러블 인스턴스를 반드시 생성해서 사용해야 합니다.
+때로는 수신자나 이메일 주소 배열을 반복하면서 mailable을 여러 수신자에게 보내야 할 수 있습니다. 하지만 `to` 메서드는 mailable의 수신자 목록에 이메일 주소를 추가하므로, 루프를 한 번 돌 때마다 이전의 모든 수신자에게도 이메일이 다시 전송됩니다. 따라서 각 수신자마다 항상 mailable 인스턴스를 새로 생성해야 합니다.
 
 ```
 foreach (['taylor@example.com', 'dries@example.com'] as $recipient) {
@@ -1090,7 +1090,7 @@ foreach (['taylor@example.com', 'dries@example.com'] as $recipient) {
 #### Sending Mail via a Specific Mailer
 
 <!-- By default, Laravel will send email using the mailer configured as the `default` mailer in your application's `mail` configuration file. However, you may use the `mailer` method to send a message using a specific mailer configuration: -->
-기본적으로 Laravel은 애플리케이션의 `mail` 설정 파일에 지정된 `default` 메일러를 사용해 메일을 보냅니다. 하지만, `mailer` 메서드를 사용해서 특정한 메일러 설정을 통해 메일을 발송할 수도 있습니다.
+기본적으로 Laravel은 애플리케이션의 `mail` 설정 파일에서 `default` mailer로 설정된 mailer를 사용하여 이메일을 보냅니다. 하지만 `mailer` 메서드를 사용하면 특정 mailer 설정으로 메시지를 보낼 수 있습니다.
 
 ```
 Mail::mailer('postmark')
@@ -1107,7 +1107,7 @@ Mail::mailer('postmark')
 #### Queueing a Mail Message
 
 <!-- Since sending email messages can negatively impact the response time of your application, many developers choose to queue email messages for background sending. Laravel makes this easy using its built-in [unified queue API](/docs/11.x/queues). To queue a mail message, use the `queue` method on the `Mail` facade after specifying the message's recipients: -->
-이메일 발송은 애플리케이션의 응답 속도에 영향을 줄 수 있기 때문에, 많은 개발자들은 메일 발송 작업을 큐로 처리하여 비동기적으로 실행하는 방식을 많이 선호합니다. Laravel에서는 [unified queue API](/docs/11.x/queues)를 통해 매우 간편하게 이를 구현할 수 있습니다. 메일을 큐로 보내려면, 수신자 지정 후 `Mail` 파사드의 `queue` 메서드를 사용하면 됩니다.
+이메일 메시지를 보내는 작업은 애플리케이션의 응답 시간에 부정적인 영향을 줄 수 있으므로, 많은 개발자는 이메일 메시지를 큐에 넣어 백그라운드에서 보내도록 선택합니다. Laravel은 내장된 [unified queue API](/docs/11.x/queues)를 사용하여 이를 쉽게 처리할 수 있게 해줍니다. 메일 메시지를 큐에 넣으려면 메시지의 수신자를 지정한 뒤 `Mail` 파사드의 `queue` 메서드를 사용합니다.
 
 ```
 Mail::to($request->user())
@@ -1117,14 +1117,14 @@ Mail::to($request->user())
 ```
 
 <!-- This method will automatically take care of pushing a job onto the queue so the message is sent in the background. You will need to [configure your queues](/docs/11.x/queues) before using this feature. -->
-이 메서드는 메일 전송 작업을 자동으로 큐에 등록하여, 백그라운드에서 비동기적으로 메시지를 전송합니다. 이 기능을 사용하기 전에 [configure your queues](/docs/11.x/queues)을 반드시 완료해야 합니다.
+이 메서드는 메시지가 백그라운드에서 전송되도록 job을 큐에 넣는 작업을 자동으로 처리합니다. 이 기능을 사용하기 전에 [configure your queues](/docs/11.x/queues)에 따라 큐를 설정해야 합니다.
 
 <a name="delayed-message-queueing"></a>
 <!-- #### Delayed Message Queueing -->
 #### Delayed Message Queueing
 
 <!-- If you wish to delay the delivery of a queued email message, you may use the `later` method. As its first argument, the `later` method accepts a `DateTime` instance indicating when the message should be sent: -->
-큐로 보내는 메일을 일정 시간 뒤에 발송하고 싶다면, `later` 메서드를 사용할 수 있습니다. `later` 메서드의 첫 번째 인자로는 언제 발송할지를 지정하는 `DateTime` 인스턴스를 전달합니다.
+큐에 들어간 이메일 메시지의 전송을 지연하고 싶다면 `later` 메서드를 사용할 수 있습니다. `later` 메서드의 첫 번째 인수는 메시지를 보낼 시점을 나타내는 `DateTime` 인스턴스를 받습니다.
 
 ```
 Mail::to($request->user())
@@ -1138,7 +1138,7 @@ Mail::to($request->user())
 #### Pushing to Specific Queues
 
 <!-- Since all mailable classes generated using the `make:mail` command make use of the `Illuminate\Bus\Queueable` trait, you may call the `onQueue` and `onConnection` methods on any mailable class instance, allowing you to specify the connection and queue name for the message: -->
-`make:mail` 명령어로 생성된 모든 메일러블 클래스에는 `Illuminate\Bus\Queueable` 트레이트가 적용되어 있습니다. 이 트레이트 덕분에, 각 메일러블 인스턴스에서 큐 커넥션 및 큐 이름을 지정할 수 있는 `onQueue` 및 `onConnection` 메서드를 사용할 수 있습니다.
+`make:mail` 명령어로 생성된 모든 mailable 클래스는 `Illuminate\Bus\Queueable` trait를 사용하므로, 어떤 mailable 클래스 인스턴스에서든 `onQueue` 및 `onConnection` 메서드를 호출할 수 있습니다. 이를 통해 메시지에 사용할 연결과 큐 이름을 지정할 수 있습니다.
 
 ```
 $message = (new OrderShipped($order))
@@ -1156,7 +1156,7 @@ Mail::to($request->user())
 #### Queueing by Default
 
 <!-- If you have mailable classes that you want to always be queued, you may implement the `ShouldQueue` contract on the class. Now, even if you call the `send` method when mailing, the mailable will still be queued since it implements the contract: -->
-항상 큐로만 보내고 싶은 메일러블 클래스가 있다면, 해당 클래스에서 `ShouldQueue` 인터페이스(계약)를 구현하면 됩니다. 이렇게 하면, `send` 메서드로 메일을 발송하더라도 이 메일러블은 무조건 큐로 처리됩니다.
+항상 큐에 넣고 싶은 mailable 클래스가 있다면 해당 클래스에서 `ShouldQueue` contract를 구현할 수 있습니다. 이렇게 하면 메일을 보낼 때 `send` 메서드를 호출하더라도, mailable이 contract를 구현하고 있기 때문에 여전히 큐에 들어갑니다.
 
 ```
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -1172,10 +1172,10 @@ class OrderShipped extends Mailable implements ShouldQueue
 #### Queued Mailables and Database Transactions
 
 <!-- When queued mailables are dispatched within database transactions, they may be processed by the queue before the database transaction has committed. When this happens, any updates you have made to models or database records during the database transaction may not yet be reflected in the database. In addition, any models or database records created within the transaction may not exist in the database. If your mailable depends on these models, unexpected errors can occur when the job that sends the queued mailable is processed. -->
-큐 메일러블이 데이터베이스 트랜잭션 내부에서 디스패치(dispatch)되면, 큐가 먼저 메일러블 처리를 해버리고, 트랜잭션의 커밋이 아직 완료되지 않은 상황일 수 있습니다. 이렇게 되면, 트랜잭션 내에서 수정한 모델이나 레코드가 데이터베이스에 아직 반영되지 않았을 수 있고, 트랜잭션 내에서 생성한 모델, 레코드가 아예 DB에 존재하지 않을 수도 있습니다. 만약 메일러블에서 이런 모델 값에 의존한다면, 큐 작업이 처리될 때 예기치 않은 오류가 날 수 있습니다.
+큐에 넣은 mailable이 데이터베이스 트랜잭션 안에서 디스패치되면, 데이터베이스 트랜잭션이 커밋되기 전에 큐에서 처리될 수 있습니다. 이런 일이 발생하면 데이터베이스 트랜잭션 중에 모델이나 데이터베이스 레코드에 적용한 업데이트가 아직 데이터베이스에 반영되지 않았을 수 있습니다. 또한 트랜잭션 안에서 생성된 모델이나 데이터베이스 레코드가 아직 데이터베이스에 존재하지 않을 수도 있습니다. mailable이 이러한 모델에 의존한다면, 큐에 넣은 mailable을 보내는 job이 처리될 때 예상치 못한 오류가 발생할 수 있습니다.
 
 <!-- If your queue connection's `after_commit` configuration option is set to `false`, you may still indicate that a particular queued mailable should be dispatched after all open database transactions have been committed by calling the `afterCommit` method when sending the mail message: -->
-큐 커넥션의 `after_commit` 설정이 `false`일 경우, 특정 큐 메일러블만 트랜잭션 커밋이 끝난 뒤 디스패치되게 하려면, 메일 전송 시 `afterCommit` 메서드를 호출하세요.
+큐 연결의 `after_commit` 설정 옵션이 `false`로 설정되어 있더라도, 메일 메시지를 보낼 때 `afterCommit` 메서드를 호출하면 큐에 넣은 특정 mailable이 열려 있는 모든 데이터베이스 트랜잭션이 커밋된 뒤에 디스패치되도록 지정할 수 있습니다.
 
 ```
 Mail::to($request->user())->send(
@@ -1184,7 +1184,7 @@ Mail::to($request->user())->send(
 ```
 
 <!-- Alternatively, you may call the `afterCommit` method from your mailable's constructor: -->
-또는, 메일러블 생성자에서 `afterCommit`을 호출할 수도 있습니다.
+또는 mailable의 생성자에서 `afterCommit` 메서드를 호출할 수도 있습니다.
 
 ```
 <?php
@@ -1218,7 +1218,7 @@ class OrderShipped extends Mailable implements ShouldQueue
 ## Rendering Mailables
 
 <!-- Sometimes you may wish to capture the HTML content of a mailable without sending it. To accomplish this, you may call the `render` method of the mailable. This method will return the evaluated HTML content of the mailable as a string: -->
-메일을 실제로 발송하지 않고, 메일러블의 HTML 내용을 문자열로 받아보고 싶을 때도 있습니다. 이럴 때는 메일러블의 `render` 메서드를 호출하면, 평가된 HTML 문자열을 반환받을 수 있습니다.
+때로는 mailable을 보내지 않고 HTML 내용을 가져오고 싶을 수 있습니다. 이를 위해 mailable의 `render` 메서드를 호출할 수 있습니다. 이 메서드는 평가된 mailable의 HTML 내용을 문자열로 반환합니다.
 
 ```
 use App\Mail\InvoicePaid;
@@ -1234,7 +1234,7 @@ return (new InvoicePaid($invoice))->render();
 ### Previewing Mailables in the Browser
 
 <!-- When designing a mailable's template, it is convenient to quickly preview the rendered mailable in your browser like a typical Blade template. For this reason, Laravel allows you to return any mailable directly from a route closure or controller. When a mailable is returned, it will be rendered and displayed in the browser, allowing you to quickly preview its design without needing to send it to an actual email address: -->
-메일러블의 템플릿을 디자인할 때, 실제 이메일로 발송하지 않고 Blade 템플릿처럼 브라우저에서 바로 미리보기를 할 수 있으면 아주 편리합니다. 이를 위해 Laravel에서는 라우트 클로저나 컨트롤러에서 메일러블을 직접 반환하면, 해당 메일러블이 렌더링되어 브라우저에서 미리보기로 표시됩니다.
+mailable의 템플릿을 디자인할 때는 일반적인 Blade 템플릿처럼 렌더링된 mailable을 브라우저에서 빠르게 미리보는 것이 편리합니다. 이러한 이유로 Laravel은 route closure나 controller에서 어떤 mailable이든 직접 반환할 수 있도록 허용합니다. mailable이 반환되면 브라우저에서 렌더링되어 표시되므로, 실제 이메일 주소로 보내지 않고도 디자인을 빠르게 미리볼 수 있습니다.
 
 ```
 Route::get('/mailable', function () {
@@ -1252,7 +1252,7 @@ Route::get('/mailable', function () {
 Laravel은 현재 요청의 로케일(locale)과 다른 언어로 메일러블을 보낼 수 있고, 해당 메일이 큐에 등록될 경우에도 그 로케일 정보를 기억해서 발송합니다.
 
 <!-- To accomplish this, the `Mail` facade offers a `locale` method to set the desired language. The application will change into this locale when the mailable's template is being evaluated and then revert back to the previous locale when evaluation is complete: -->
-이를 위해, `Mail` 파사드는 원하는 언어로 변경할 수 있는 `locale` 메서드를 제공합니다. 메일러블 템플릿이 평가되는 동안 애플리케이션의 로케일이 지정한 값으로 변경되며, 평가가 끝나면 다시 원래 로케일로 돌아갑니다.
+이를 위해 `Mail` 파사드는 원하는 언어를 설정하는 `locale` 메서드를 제공합니다. mailable의 템플릿이 평가되는 동안 애플리케이션은 해당 locale로 전환되고, 평가가 완료되면 이전 locale로 되돌아갑니다.
 
 ```
 Mail::to($request->user())->locale('es')->send(
@@ -1265,7 +1265,7 @@ Mail::to($request->user())->locale('es')->send(
 ### User Preferred Locales
 
 <!-- Sometimes, applications store each user's preferred locale. By implementing the `HasLocalePreference` contract on one or more of your models, you may instruct Laravel to use this stored locale when sending mail: -->
-애플리케이션에서 사용자마다 선호하는 로케일(언어 설정)을 저장하는 경우가 많습니다. 모델에서 `HasLocalePreference` 인터페이스를 구현하면, Laravel은 메일 발송 시 저장된 언어 설정을 자동으로 사용합니다.
+애플리케이션에서 사용자마다 선호하는 로케일을 저장할 수도 있습니다. 하나 이상의 모델에 `HasLocalePreference` 계약을 구현하면, Laravel은 메일을 보낼 때 이 로케일을 자동으로 사용합니다.
 
 ```
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -1283,7 +1283,7 @@ class User extends Model implements HasLocalePreference
 ```
 
 <!-- Once you have implemented the interface, Laravel will automatically use the preferred locale when sending mailables and notifications to the model. Therefore, there is no need to call the `locale` method when using this interface: -->
-이 인터페이스를 구현하면, Laravel이 메일러블 및 알림을 발송할 때 선호 로케일을 자동으로 사용하므로, `locale` 메서드를 따로 호출할 필요가 없습니다.
+이 인터페이스를 구현하면, Laravel은 해당 모델에 메일이나 알림을 발송할 때 자동으로 선호 로케일을 사용합니다. 별도로 `locale` 메서드를 호출할 필요가 없습니다.
 
 ```
 Mail::to($request->user())->send(new OrderShipped($order));
@@ -1376,10 +1376,10 @@ public function test_mailable_content(): void
 ### Testing Mailable Sending
 
 <!-- We suggest testing the content of your mailables separately from your tests that assert that a given mailable was "sent" to a specific user. Typically, the content of mailables is not relevant to the code you are testing, and it is sufficient to simply assert that Laravel was instructed to send a given mailable. -->
-특정 메일러블이 특정 사용자에게 "발송"되었는지를 검증하는 테스트와는 별도로, 메일러블의 본문 내용을 별도로 테스트하는 것을 권장합니다. 보통 테스트의 목적은 메일러블의 내용 자체가 아니라, Laravel이 특정 메일러블을 발송하도록 지시받았는지가 중요하기 때문입니다.
+특정 mailable이 특정 사용자에게 "전송"되었는지 확인하는 테스트와는 별도로, mailable의 내용을 테스트하는 것을 권장합니다. 일반적으로 mailable의 내용은 테스트 중인 코드와 직접 관련이 없으며, Laravel에 특정 mailable을 전송하라고 지시했는지만 확인하면 충분합니다.
 
 <!-- You may use the `Mail` facade's `fake` method to prevent mail from being sent. After calling the `Mail` facade's `fake` method, you may then assert that mailables were instructed to be sent to users and even inspect the data the mailables received: -->
-`Mail` 파사드의 `fake` 메서드를 사용하면 실제로 메일이 발송되지 않도록 할 수 있습니다. `Mail` 파사드의 `fake` 메서드를 호출한 후에는, 메일러블이 사용자에게 발송 지시를 받았는지, 각 메일러블이 어떤 데이터를 받았는지 등을 검증할 수 있습니다.
+메일이 실제로 전송되지 않도록 `Mail` 파사드의 `fake` 메서드를 사용할 수 있습니다. `Mail` 파사드의 `fake` 메서드를 호출한 뒤에는 mailable이 사용자에게 전송되도록 지시되었는지 확인할 수 있으며, mailable이 받은 데이터까지 검사할 수 있습니다.
 
 ```php tab=Pest
 <?php
@@ -1457,7 +1457,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- If you are queueing mailables for delivery in the background, you should use the `assertQueued` method instead of `assertSent`: -->
-만약 백그라운드에서 메일러블을 대기열에 넣어 발송한다면, `assertSent` 대신 `assertQueued` 메서드를 사용해야 합니다.
+백그라운드로 큐잉해서 메일러블을 전송하는 경우에는, `assertSent` 대신 `assertQueued` 메서드를 사용해야 합니다.
 
 ```
 Mail::assertQueued(OrderShipped::class);
@@ -1476,7 +1476,7 @@ Mail::assertSent(function (OrderShipped $mail) use ($order) {
 ```
 
 <!-- When calling the `Mail` facade's assertion methods, the mailable instance accepted by the provided closure exposes helpful methods for examining the mailable: -->
-`Mail` 파사드의 assertion 메서드에서 제공하는 클로저의 인자로 전달되는 메일러블 인스턴스는, 메일러블의 속성을 자세히 살필 수 있는 여러 보조 메서드를 제공합니다.
+`Mail` 파사드의 assertion 메서드를 호출할 때, 제공된 클로저가 받는 mailable 인스턴스는 mailable을 검사하는 데 유용한 메서드를 제공합니다.
 
 ```
 Mail::assertSent(OrderShipped::class, function (OrderShipped $mail) use ($user) {
@@ -1490,7 +1490,7 @@ Mail::assertSent(OrderShipped::class, function (OrderShipped $mail) use ($user) 
 ```
 
 <!-- The mailable instance also includes several helpful methods for examining the attachments on a mailable: -->
-메일러블 인스턴스에서는 첨부 파일에 관한 여러 보조 메서드도 제공합니다.
+mailable 인스턴스에는 mailable의 첨부 파일을 검사하는 데 유용한 여러 메서드도 포함되어 있습니다.
 
 ```
 use Illuminate\Mail\Mailables\Attachment;
@@ -1532,14 +1532,14 @@ Mail::assertNotOutgoing(function (OrderShipped $mail) use ($order) {
 ## Mail and Local Development
 
 <!-- When developing an application that sends email, you probably don't want to actually send emails to live email addresses. Laravel provides several ways to "disable" the actual sending of emails during local development. -->
-이메일을 발송하는 애플리케이션을 개발할 때는, 실제 이메일이 실존하는 주소로 발송되기를 원치 않을 것입니다. Laravel은 로컬 개발 환경에서 실제로 이메일이 발송되지 않도록 차단할 수 있는 여러 방법을 제공합니다.
+이메일을 보내는 애플리케이션을 개발할 때, 실제 이메일 주소로 이메일이 전송되는 것은 원하지 않을 가능성이 큽니다. Laravel은 로컬 개발 중 실제 이메일 전송을 "비활성화"하는 여러 방법을 제공합니다.
 
 <a name="log-driver"></a>
 <!-- #### Log Driver -->
 #### Log Driver
 
 <!-- Instead of sending your emails, the `log` mail driver will write all email messages to your log files for inspection. Typically, this driver would only be used during local development. For more information on configuring your application per environment, check out the [configuration documentation](/docs/11.x/configuration#environment-configuration). -->
-실제 이메일을 발송하는 대신, `log` 메일 드라이버는 모든 이메일 메시지를 로그 파일에 기록하여 추적할 수 있게 해줍니다. 일반적으로 이 드라이버는 로컬 개발 환경에서만 사용합니다. 환경별 설정에 대해 더 자세히 알아보려면 [configuration documentation](/docs/11.x/configuration#environment-configuration)를 참고하세요.
+이메일을 전송하는 대신, `log` 메일 드라이버는 모든 이메일 메시지를 검사할 수 있도록 로그 파일에 기록합니다. 일반적으로 이 드라이버는 로컬 개발 중에만 사용합니다. 환경별로 애플리케이션을 설정하는 방법에 대한 자세한 내용은 [configuration documentation](/docs/11.x/configuration#environment-configuration)를 확인하십시오.
 
 <a name="mailtrap"></a>
 <!-- #### HELO / Mailtrap / Mailpit -->
@@ -1556,7 +1556,7 @@ Mail::assertNotOutgoing(function (OrderShipped $mail) use ($order) {
 #### Using a Global `to` Address
 
 <!-- Finally, you may specify a global "to" address by invoking the `alwaysTo` method offered by the `Mail` facade. Typically, this method should be called from the `boot` method of one of your application's service providers: -->
-마지막으로, `Mail` 파사드의 `alwaysTo` 메서드를 사용하여, 모든 이메일에 적용할 전역 "to" 주소를 지정할 수도 있습니다. 이 메서드는 보통 애플리케이션의 서비스 프로바이더 중 하나의 `boot` 메서드에서 호출해야 합니다.
+마지막으로, `Mail` 파사드가 제공하는 `alwaysTo` 메서드를 호출하여 전역 "to" 주소를 지정할 수 있습니다. 일반적으로 이 메서드는 애플리케이션의 서비스 프로바이더 중 하나의 `boot` 메서드에서 호출해야 합니다.
 
 ```
 use Illuminate\Support\Facades\Mail;
@@ -1577,7 +1577,7 @@ public function boot(): void
 ## Events
 
 <!-- Laravel dispatches two events while sending mail messages. The `MessageSending` event is dispatched prior to a message being sent, while the `MessageSent` event is dispatched after a message has been sent. Remember, these events are dispatched when the mail is being *sent*, not when it is queued. You may create [event listeners](/docs/11.x/events) for these events within your application: -->
-Laravel은 메일 메시지를 발송할 때 두 개의 이벤트를 발생시킵니다. `MessageSending` 이벤트는 메시지 발송 이전에, `MessageSent` 이벤트는 메시지 발송 직후에 트리거됩니다. 이 이벤트들은 메일이 실제로 *발송*될 때 발생하며, 대기열에 들어갈 때는 발생하지 않는 점에 유의해야 합니다. 애플리케이션에서 이 이벤트들에 대한 [event listeners](/docs/11.x/events)를 자유롭게 작성할 수 있습니다.
+Laravel은 메일 메시지를 전송하는 동안 두 가지 이벤트를 디스패치합니다. `MessageSending` 이벤트는 메시지가 전송되기 전에 디스패치되고, `MessageSent` 이벤트는 메시지가 전송된 후에 디스패치됩니다. 이 이벤트들은 메일이 큐에 등록될 때가 아니라 실제로 *전송*될 때 디스패치된다는 점을 기억하십시오. 애플리케이션 안에서 이러한 이벤트에 대한 [event listeners](/docs/11.x/events)를 만들 수 있습니다.
 
 ```
 use Illuminate\Mail\Events\MessageSending;
@@ -1680,14 +1680,14 @@ public function boot(): void
 ### Additional Symfony Transports
 
 <!-- Laravel includes support for some existing Symfony maintained mail transports like Mailgun and Postmark. However, you may wish to extend Laravel with support for additional Symfony maintained transports. You can do so by requiring the necessary Symfony mailer via Composer and registering the transport with Laravel. For example, you may install and register the "Brevo" (formerly "Sendinblue") Symfony mailer: -->
-Laravel은 Mailgun, Postmark처럼 Symfony에서 관리하는 일부 메일 전송 방식(transport)을 기본 지원합니다. 그러나 Laravel에 추가적인 Symfony 공식 transport 지원을 확장하고 싶다면, 필요한 Symfony mailer 패키지를 Composer로 설치한 뒤 직접 등록하면 됩니다. 예를 들어, "Brevo"(이전 이름: "Sendinblue")용 Symfony mailer를 설치하고 등록하는 과정은 다음과 같습니다.
+Laravel은 Mailgun 및 Postmark와 같이 Symfony가 유지 관리하는 일부 기존 메일 트랜스포트를 지원합니다. 하지만 Symfony가 유지 관리하는 추가 트랜스포트를 지원하도록 Laravel을 확장하고 싶을 수 있습니다. 필요한 Symfony mailer를 Composer로 설치하고 Laravel에 트랜스포트를 등록하면 됩니다. 예를 들어 "Brevo"(이전 이름은 "Sendinblue") Symfony mailer를 설치하고 등록할 수 있습니다.
 
 ```none
 composer require symfony/brevo-mailer symfony/http-client
 ```
 
 <!-- Once the Brevo mailer package has been installed, you may add an entry for your Brevo API credentials to your application's `services` configuration file: -->
-Brevo mailer 패키지를 설치한 후에는, 애플리케이션의 `services` 설정 파일에 Brevo API 자격 증명을 추가할 수 있습니다.
+Brevo mailer 패키지가 설치되면, 애플리케이션의 `services` 설정 파일에 Brevo API 자격 증명 항목을 추가할 수 있습니다.
 
 ```
 'brevo' => [

@@ -47,7 +47,7 @@
 ## Introduction
 
 <!-- The [Laravel AI SDK](https://github.com/laravel/ai) provides a unified, expressive API for interacting with AI providers such as OpenAI, Anthropic, Gemini, and more. With the AI SDK, you can build intelligent agents with tools and structured output, generate images, synthesize and transcribe audio, create vector embeddings, and much more — all using a consistent, Laravel-friendly interface. -->
-[Laravel AI SDK](https://github.com/laravel/ai)는 OpenAI, Anthropic, Gemini 등 여러 AI Provider와 상호작용하기 위한 통합적이고 표현력 있는 API를 제공합니다. AI SDK를 사용하면 도구와 구조화된 출력을 갖춘 지능형 에이전트를 만들고, 이미지를 생성하며, 오디오를 합성하고 전사하고, 벡터 임베딩을 생성하는 등 다양한 작업을 일관된 Laravel 친화적 인터페이스로 처리할 수 있습니다.
+[Laravel AI SDK](https://github.com/laravel/ai)는 OpenAI, Anthropic, Gemini 등 다양한 AI 프로바이더와 상호작용할 수 있는 통합되고 표현력 있는 API를 제공합니다. AI SDK를 사용하면 일관된 Laravel 친화적 인터페이스만으로 도구와 구조화된 출력을 갖춘 지능형 에이전트를 만들고, 이미지를 생성하며, 오디오를 합성하고 전사하고, 벡터 임베딩을 생성하는 등 다양한 작업을 수행할 수 있습니다.
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -68,7 +68,7 @@ php artisan vendor:publish --provider="Laravel\Ai\AiServiceProvider"
 ```
 
 <!-- Finally, you should run your application's database migrations. This will create a `agent_conversations` and `agent_conversation_messages` table that the AI SDK uses to power its conversation storage: -->
-마지막으로 애플리케이션의 데이터베이스 마이그레이션을 실행해야 합니다. 이 작업은 AI SDK가 대화 저장 기능을 제공하는 데 사용하는 `agent_conversations` 테이블과 `agent_conversation_messages` 테이블을 생성합니다.
+마지막으로 애플리케이션의 데이터베이스 마이그레이션을 실행해야 합니다. 이 작업은 AI SDK가 대화 저장 기능을 제공하는 데 사용하는 `agent_conversations` 및 `agent_conversation_messages` 테이블을 생성합니다.
 
 ```shell
 php artisan migrate
@@ -79,7 +79,7 @@ php artisan migrate
 ### Configuration
 
 <!-- You may define your AI provider credentials in your application's `config/ai.php` configuration file or as environment variables in your application's `.env` file: -->
-AI Provider 인증 정보는 애플리케이션의 `config/ai.php` 설정 파일에 정의하거나, 애플리케이션의 `.env` 파일에서 환경 변수로 정의할 수 있습니다.
+AI 프로바이더 자격 증명은 애플리케이션의 `config/ai.php` 설정 파일 또는 애플리케이션의 `.env` 파일에 환경 변수로 정의할 수 있습니다.
 
 ```ini
 ANTHROPIC_API_KEY=
@@ -95,14 +95,14 @@ XAI_API_KEY=
 ```
 
 <!-- The default models used for text, images, audio, transcription, and embeddings may also be configured in your application's `config/ai.php` configuration file. -->
-텍스트, 이미지, 오디오, 전사, 임베딩에 사용되는 기본 모델도 애플리케이션의 `config/ai.php` 설정 파일에서 구성할 수 있습니다.
+텍스트, 이미지, 오디오, 전사, 임베딩에 사용할 기본 모델도 애플리케이션의 `config/ai.php` 설정 파일에서 구성할 수 있습니다.
 
 <a name="custom-base-urls"></a>
 <!-- ### Custom Base URLs -->
 ### Custom Base URLs
 
 <!-- By default, the Laravel AI SDK connects directly to each provider's public API endpoint. However, you may need to route requests through a different endpoint - for example, when using a proxy service to centralize API key management, implement rate limiting, or route traffic through a corporate gateway. -->
-기본적으로 Laravel AI SDK는 각 Provider의 공개 API 엔드포인트에 직접 연결합니다. 하지만 다른 엔드포인트를 통해 요청을 라우팅해야 할 수 있습니다. 예를 들어 API 키 관리를 중앙화하거나, 속도 제한을 구현하거나, 회사 게이트웨이를 통해 트래픽을 라우팅하기 위해 프록시 서비스를 사용할 수 있습니다.
+기본적으로 Laravel AI SDK는 각 프로바이더의 공개 API 엔드포인트에 직접 연결합니다. 하지만 다른 엔드포인트를 통해 요청을 라우팅해야 할 수도 있습니다. 예를 들어 API 키 관리를 중앙화하거나, 속도 제한을 구현하거나, 회사 게이트웨이를 통해 트래픽을 라우팅하기 위해 프록시 서비스를 사용할 때가 그렇습니다.
 
 <!-- You may configure custom base URLs by adding a `url` parameter to your provider configuration: -->
 Provider 설정에 `url` 파라미터를 추가하여 사용자 지정 Base URL을 구성할 수 있습니다.
@@ -134,7 +134,7 @@ Provider 설정에 `url` 파라미터를 추가하여 사용자 지정 Base URL�
 ### Provider Support
 
 <!-- The AI SDK supports a variety of providers across its features. The following table summarizes which providers are available for each feature: -->
-AI SDK는 각 기능 전반에서 다양한 Provider를 지원합니다. 다음 표는 각 기능에서 사용할 수 있는 Provider를 요약합니다.
+AI SDK는 다양한 기능에서 여러 프로바이더를 지원합니다. 다음 표는 각 기능에서 사용할 수 있는 프로바이더를 요약한 것입니다.
 
 | 기능 | Provider |
 |---|---|
@@ -163,10 +163,10 @@ Lab::Gemini;
 ## Agents
 
 <!-- Agents are the fundamental building block for interacting with AI providers in the Laravel AI SDK. Each agent is a dedicated PHP class that encapsulates the instructions, conversation context, tools, and output schema needed to interact with a large language model. Think of an agent as a specialized assistant — a sales coach, a document analyzer, a support bot — that you configure once and prompt as needed throughout your application. -->
-에이전트는 Laravel AI SDK에서 AI Provider와 상호작용하기 위한 기본 구성 요소입니다. 각 에이전트는 대규모 언어 모델과 상호작용하는 데 필요한 지시사항, 대화 컨텍스트, 도구, 출력 스키마를 캡슐화하는 전용 PHP 클래스입니다. 에이전트를 특정 용도에 맞게 구성한 전문 어시스턴트라고 생각하면 됩니다. 예를 들어 영업 코치, 문서 분석기, 지원 봇처럼 한 번 설정해 두고 애플리케이션 전반에서 필요할 때 프롬프트를 전달할 수 있습니다.
+에이전트는 Laravel AI SDK에서 AI 프로바이더와 상호작용하기 위한 기본 구성 요소입니다. 각 에이전트는 대규모 언어 모델과 상호작용하는 데 필요한 지침, 대화 컨텍스트, 도구, 출력 스키마를 캡슐화하는 전용 PHP 클래스입니다. 에이전트를 영업 코치, 문서 분석기, 지원 봇처럼 애플리케이션 전반에서 한 번 구성해 두고 필요할 때 프롬프트할 수 있는 특화된 어시스턴트라고 생각하면 됩니다.
 
 <!-- You can create an agent via the `make:agent` Artisan command: -->
-`make:agent` Artisan 명령어를 통해 에이전트를 생성할 수 있습니다.
+`make:agent` Artisan 명령어를 통해 에이전트를 만들 수 있습니다.
 
 ```shell
 php artisan make:agent SalesCoach
@@ -175,7 +175,7 @@ php artisan make:agent SalesCoach --structured
 ```
 
 <!-- Within the generated agent class, you can define the system prompt / instructions, message context, available tools, and output schema (if applicable): -->
-생성된 에이전트 클래스 안에서 시스템 프롬프트 / 지시사항, 메시지 컨텍스트, 사용 가능한 도구, 출력 스키마(해당되는 경우)를 정의할 수 있습니다.
+생성된 에이전트 클래스 안에서 시스템 프롬프트 / 지침, 메시지 컨텍스트, 사용 가능한 도구, 출력 스키마(해당하는 경우)를 정의할 수 있습니다.
 
 ```php
 <?php
@@ -253,7 +253,7 @@ class SalesCoach implements Agent, Conversational, HasTools, HasStructuredOutput
 ### Prompting
 
 <!-- To prompt an agent, first create an instance using the `make` method or standard instantiation, then call `prompt`: -->
-에이전트에 프롬프트를 전달하려면 먼저 `make` 메서드나 일반적인 인스턴스 생성을 사용하여 인스턴스를 만든 다음, `prompt`를 호출합니다.
+에이전트에 프롬프트하려면 먼저 `make` 메서드 또는 일반적인 인스턴스 생성 방식으로 인스턴스를 만든 다음 `prompt`를 호출합니다.
 
 ```php
 $response = (new SalesCoach)
@@ -263,14 +263,14 @@ return (string) $response;
 ```
 
 <!-- The `make` method resolves your agent from the container, allowing automatic dependency injection. You may also pass arguments to the agent's constructor: -->
-`make` 메서드는 컨테이너에서 에이전트를 resolve하므로 자동 의존성 주입을 사용할 수 있습니다. 에이전트 생성자에 인수를 전달할 수도 있습니다.
+`make` 메서드는 컨테이너에서 에이전트를 해석하므로 자동 의존성 주입을 사용할 수 있습니다. 에이전트 생성자에 인수를 전달할 수도 있습니다.
 
 ```php
 $agent = SalesCoach::make(user: $user);
 ```
 
 <!-- By passing additional arguments to the `prompt` method, you may override the default provider, model, or HTTP timeout when prompting: -->
-`prompt` 메서드에 추가 인수를 전달하면 프롬프트를 전달할 때 기본 Provider, 모델 또는 HTTP 타임아웃을 재정의할 수 있습니다.
+`prompt` 메서드에 추가 인수를 전달하면 프롬프트할 때 기본 프로바이더, 모델 또는 HTTP 제한 시간을 재정의할 수 있습니다.
 
 ```php
 $response = (new SalesCoach)->prompt(
@@ -315,7 +315,7 @@ public function messages(): iterable
 > **Note:** `RemembersConversations` trait를 사용하기 전에 `vendor:publish` Artisan 명령어로 AI SDK 마이그레이션을 게시하고 실행해야 합니다. 이 마이그레이션은 대화를 저장하는 데 필요한 데이터베이스 테이블을 생성합니다.
 
 <!-- If you would like Laravel to automatically store and retrieve conversation history for your agent, you may use the `RemembersConversations` trait. This trait provides a simple way to persist conversation messages to the database without manually implementing the `Conversational` interface: -->
-Laravel이 에이전트의 대화 기록을 자동으로 저장하고 가져오도록 하려면 `RemembersConversations` trait를 사용할 수 있습니다. 이 trait는 `Conversational` 인터페이스를 직접 구현하지 않고도 대화 메시지를 데이터베이스에 저장할 수 있는 간단한 방법을 제공합니다.
+Laravel이 에이전트의 대화 기록을 자동으로 저장하고 가져오도록 하려면 `RemembersConversations` trait를 사용할 수 있습니다. 이 trait는 `Conversational` 인터페이스를 직접 구현하지 않아도 대화 메시지를 데이터베이스에 유지할 수 있는 간단한 방법을 제공합니다.
 
 ```php
 <?php
@@ -401,7 +401,7 @@ class SalesCoach implements Agent, HasStructuredOutput
 ```
 
 <!-- When prompting an agent that returns structured output, you can access the returned `StructuredAgentResponse` like an array: -->
-구조화된 출력을 반환하는 에이전트에 프롬프트를 전달하면 반환된 `StructuredAgentResponse`에 배열처럼 접근할 수 있습니다.
+구조화된 출력을 반환하는 에이전트에 프롬프트할 때는 반환된 `StructuredAgentResponse`를 배열처럼 접근할 수 있습니다.
 
 ```php
 $response = (new SalesCoach)->prompt('Analyze this sales transcript...');
@@ -414,7 +414,7 @@ return $response['score'];
 ### Attachments
 
 <!-- When prompting, you may also pass attachments with the prompt to allow the model to inspect images and documents: -->
-프롬프트를 전달할 때 첨부 파일도 함께 전달하여 모델이 이미지와 문서를 검사하도록 할 수 있습니다.
+프롬프트를 보낼 때, 모델이 이미지와 문서를 살펴볼 수 있도록 프롬프트와 함께 첨부 파일을 전달할 수도 있습니다.
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -451,7 +451,7 @@ $response = (new ImageAnalyzer)->prompt(
 ### Streaming
 
 <!-- You may stream an agent's response by invoking the `stream` method. The returned `StreamableAgentResponse` may be returned from a route to automatically send a streaming response (SSE) to the client: -->
-에이전트의 응답은 `stream` 메서드를 호출하여 스트리밍할 수 있습니다. 반환된 `StreamableAgentResponse`는 라우트에서 그대로 반환할 수 있으며, 그러면 클라이언트에 스트리밍 응답(SSE)이 자동으로 전송됩니다.
+`stream` 메서드를 호출하여 에이전트의 응답을 스트리밍할 수 있습니다. 반환되는 `StreamableAgentResponse`는 라우트에서 그대로 반환할 수 있으며, 그러면 클라이언트에 스트리밍 응답(SSE)이 자동으로 전송됩니다.
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -462,7 +462,7 @@ Route::get('/coach', function () {
 ```
 
 <!-- The `then` method may be used to provide a closure that will be invoked when the entire response has been streamed to the client: -->
-`then` 메서드를 사용하면 전체 응답이 클라이언트로 스트리밍된 후 호출될 클로저를 제공할 수 있습니다.
+`then` 메서드를 사용하면 전체 응답이 클라이언트에 스트리밍된 뒤 호출될 클로저를 제공할 수 있습니다.
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -524,7 +524,7 @@ foreach ($stream as $event) {
 ```
 
 <!-- Or, you can invoke an agent's `broadcastOnQueue` method to queue the agent operation and broadcast the streamed events as they are available: -->
-또는 에이전트의 `broadcastOnQueue` 메서드를 호출하여 에이전트 작업을 큐에 넣고, 스트리밍된 이벤트가 준비되는 즉시 브로드캐스트할 수 있습니다.
+또는 에이전트의 `broadcastOnQueue` 메서드를 호출하여 에이전트 작업을 큐에 넣고, 스트리밍된 이벤트가 준비되는 대로 브로드캐스트할 수 있습니다.
 
 ```php
 (new SalesCoach)->broadcastOnQueue(
@@ -538,7 +538,7 @@ foreach ($stream as $event) {
 ### Queueing
 
 <!-- Using an agent's `queue` method, you may prompt the agent, but allow it to process the response in the background, keeping your application feeling fast and responsive. The `then` and `catch` methods may be used to register closures that will be invoked when a response is available or if an exception occurs: -->
-에이전트의 `queue` 메서드를 사용하면 에이전트에 프롬프트를 전달하되, 응답 처리는 백그라운드에서 수행하도록 할 수 있습니다. 이렇게 하면 애플리케이션이 빠르고 반응성이 좋은 상태로 유지됩니다. `then` 및 `catch` 메서드를 사용하면 응답이 준비되었을 때 또는 예외가 발생했을 때 호출될 클로저를 등록할 수 있습니다.
+에이전트의 `queue` 메서드를 사용하면 에이전트에 프롬프트를 보내되, 응답 처리는 백그라운드에서 수행하도록 할 수 있습니다. 이렇게 하면 애플리케이션을 빠르고 반응성 있게 유지할 수 있습니다. `then`과 `catch` 메서드를 사용하여 응답을 사용할 수 있게 되었을 때 또는 예외가 발생했을 때 호출될 클로저를 등록할 수 있습니다.
 
 ```php
 use Illuminate\Http\Request;
@@ -564,7 +564,7 @@ Route::post('/coach', function (Request $request) {
 ### Tools
 
 <!-- Tools may be used to give agents additional functionality that they can utilize while responding to prompts. Tools can be created using the `make:tool` Artisan command: -->
-도구는 프롬프트에 응답하는 동안 에이전트가 활용할 수 있는 추가 기능을 제공하는 데 사용할 수 있습니다. 도구는 `make:tool` Artisan 명령어를 사용하여 만들 수 있습니다.
+도구는 에이전트가 프롬프트에 응답하는 동안 활용할 수 있는 추가 기능을 제공하는 데 사용됩니다. 도구는 `make:tool` Artisan 명령어를 사용하여 만들 수 있습니다.
 
 ```shell
 php artisan make:tool RandomNumberGenerator
@@ -615,7 +615,7 @@ class RandomNumberGenerator implements Tool
 ```
 
 <!-- Once you have defined your tool, you may return it from the `tools` method of any of your agents: -->
-도구를 정의한 후에는 에이전트의 `tools` 메서드에서 해당 도구를 반환할 수 있습니다.
+도구를 정의한 뒤에는 에이전트의 `tools` 메서드에서 해당 도구를 반환할 수 있습니다.
 
 ```php
 use App\Ai\Tools\RandomNumberGenerator;
@@ -638,7 +638,7 @@ public function tools(): iterable
 #### Similarity Search
 
 <!-- The `SimilaritySearch` tool allows agents to search for documents similar to a given query using vector embeddings stored in your database. This is useful for retrieval-augmented generation (RAG) when you want to give agents access to search your application's data. -->
-`SimilaritySearch` 도구를 사용하면 에이전트가 데이터베이스에 저장된 벡터 임베딩을 사용하여 주어진 쿼리와 유사한 문서를 검색할 수 있습니다. 이는 에이전트가 애플리케이션 데이터를 검색할 수 있도록 접근 권한을 제공하려는 경우, 검색 증강 생성(RAG)에 유용합니다.
+`SimilaritySearch` 도구를 사용하면 에이전트가 데이터베이스에 저장된 벡터 임베딩을 사용하여 주어진 쿼리와 유사한 문서를 검색할 수 있습니다. 이는 에이전트가 애플리케이션 데이터에 접근하여 검색할 수 있게 하려는 경우, 검색 증강 생성(RAG)에 유용합니다.
 
 <!-- The simplest way to create a similarity search tool is using the `usingModel` method with an Eloquent model that has vector embeddings: -->
 유사도 검색 도구를 만드는 가장 간단한 방법은 벡터 임베딩을 가진 Eloquent 모델과 함께 `usingModel` 메서드를 사용하는 것입니다.
@@ -659,7 +659,7 @@ public function tools(): iterable
 첫 번째 인수는 Eloquent 모델 클래스이고, 두 번째 인수는 벡터 임베딩을 포함하는 컬럼입니다.
 
 <!-- You may also provide a minimum similarity threshold between `0.0` and `1.0` and a closure to customize the query: -->
-`0.0`에서 `1.0` 사이의 최소 유사도 임계값과 쿼리를 사용자 정의하기 위한 클로저를 함께 제공할 수도 있습니다.
+`0.0`에서 `1.0` 사이의 최소 유사도 임계값과 쿼리를 사용자 정의하기 위한 클로저도 제공할 수 있습니다.
 
 ```php
 SimilaritySearch::usingModel(
@@ -672,7 +672,7 @@ SimilaritySearch::usingModel(
 ```
 
 <!-- For more control, you may create a similarity search tool with a custom closure that returns the search results: -->
-더 세밀하게 제어하려면 검색 결과를 반환하는 사용자 정의 클로저로 유사도 검색 도구를 만들 수 있습니다.
+더 세밀하게 제어하려면, 검색 결과를 반환하는 사용자 정의 클로저로 유사도 검색 도구를 만들 수 있습니다.
 
 ```php
 use App\Models\Document;
@@ -732,14 +732,14 @@ public function tools(): iterable
 ```
 
 <!-- You may configure the web search tool to limit the number of searches or restrict results to specific domains: -->
-웹 검색 도구는 검색 횟수를 제한하거나 특정 도메인으로 결과를 제한하도록 설정할 수 있습니다.
+웹 검색 도구는 검색 횟수를 제한하거나 결과를 특정 도메인으로 제한하도록 설정할 수 있습니다.
 
 ```php
 (new WebSearch)->max(5)->allow(['laravel.com', 'php.net']),
 ```
 
 <!-- To refine search results based on user location, use the `location` method: -->
-사용자 위치를 기반으로 검색 결과를 더 정교하게 조정하려면 `location` 메서드를 사용하십시오.
+사용자 위치를 기준으로 검색 결과를 더 정교하게 조정하려면 `location` 메서드를 사용합니다.
 
 ```php
 (new WebSearch)->location(
@@ -799,14 +799,14 @@ public function tools(): iterable
 ```
 
 <!-- You may provide multiple vector store IDs to search across multiple stores: -->
-여러 저장소를 대상으로 검색하려면 여러 벡터 저장소 ID를 제공할 수 있습니다.
+여러 저장소를 대상으로 검색하려면 여러 vector store ID를 제공할 수 있습니다.
 
 ```php
 new FileSearch(stores: ['store_1', 'store_2']);
 ```
 
 <!-- If your files have [metadata](#adding-files-to-stores), you may filter the search results by providing a `where` argument. For simple equality filters, pass an array: -->
-파일에 [metadata](#adding-files-to-stores)가 있는 경우 `where` 인수를 제공하여 검색 결과를 필터링할 수 있습니다. 간단한 동등 조건 필터에는 배열을 전달하십시오.
+파일에 [metadata](#adding-files-to-stores)가 있다면, `where` 인수를 제공하여 검색 결과를 필터링할 수 있습니다. 단순 동등 조건 필터에는 배열을 전달합니다.
 
 ```php
 new FileSearch(stores: ['store_id'], where: [
@@ -816,7 +816,7 @@ new FileSearch(stores: ['store_id'], where: [
 ```
 
 <!-- For more complex filters, you may pass a closure that receives a `FileSearchQuery` instance: -->
-더 복잡한 필터의 경우 `FileSearchQuery` 인스턴스를 받는 클로저를 전달할 수 있습니다.
+더 복잡한 필터에는 `FileSearchQuery` 인스턴스를 받는 클로저를 전달할 수 있습니다.
 
 ```php
 use Laravel\Ai\Providers\Tools\FileSearchQuery;
@@ -840,7 +840,7 @@ php artisan make:agent-middleware LogPrompts
 ```
 
 <!-- The generated middleware will be placed in your application's `app/Ai/Middleware` directory. To add middleware to an agent, implement the `HasMiddleware` interface and define a `middleware` method that returns an array of middleware classes: -->
-생성된 Middleware는 애플리케이션의 `app/Ai/Middleware` 디렉터리에 배치됩니다. 에이전트에 Middleware를 추가하려면 `HasMiddleware` 인터페이스를 구현하고 Middleware 클래스 배열을 반환하는 `middleware` 메서드를 정의하십시오.
+생성된 Middleware는 애플리케이션의 `app/Ai/Middleware` 디렉터리에 배치됩니다. 에이전트에 Middleware를 추가하려면 `HasMiddleware` 인터페이스를 구현하고, Middleware 클래스 배열을 반환하는 `middleware` 메서드를 정의합니다.
 
 ```php
 <?php
@@ -943,7 +943,7 @@ $response = agent(
 ### Agent Configuration
 
 <!-- You may configure text generation options for an agent using PHP attributes. The following attributes are available: -->
-PHP 속성을 사용하여 에이전트의 텍스트 생성 옵션을 설정할 수 있습니다. 다음 속성을 사용할 수 있습니다.
+PHP 속성을 사용하여 에이전트의 텍스트 생성 옵션을 설정할 수 있습니다. 사용할 수 있는 속성은 다음과 같습니다.
 
 <!--
 - `MaxSteps`: The maximum number of steps the agent may take when using tools.
@@ -994,7 +994,7 @@ class SalesCoach implements Agent
 ```
 
 <!-- The `UseCheapestModel` and `UseSmartestModel` attributes allow you to automatically select the most cost-effective or most capable model for a given provider without specifying a model name. This is useful when you want to optimize for cost or capability across different providers: -->
-`UseCheapestModel` 및 `UseSmartestModel` 속성을 사용하면 모델 이름을 지정하지 않고도 지정된 프로바이더에서 가장 비용 효율적인 모델이나 가장 성능이 뛰어난 모델을 자동으로 선택할 수 있습니다. 이는 여러 프로바이더를 대상으로 비용이나 성능을 최적화하려는 경우 유용합니다.
+`UseCheapestModel` 및 `UseSmartestModel` 속성을 사용하면 모델 이름을 지정하지 않아도 지정된 provider에서 가장 비용 효율적인 모델이나 가장 성능이 뛰어난 모델을 자동으로 선택할 수 있습니다. 여러 provider에서 비용 또는 성능을 기준으로 최적화하고 싶을 때 유용합니다.
 
 ```php
 use Laravel\Ai\Attributes\UseCheapestModel;
@@ -1059,7 +1059,7 @@ class SalesCoach implements Agent
 ### Provider Options
 
 <!-- If your agent needs to pass provider-specific options (such as OpenAI reasoning effort or penalty settings), implement the `HasProviderOptions` contract and define a `providerOptions` method: -->
-에이전트가 OpenAI 추론 노력 수준이나 패널티 설정처럼 프로바이더별 옵션을 전달해야 하는 경우, `HasProviderOptions` 계약을 구현하고 `providerOptions` 메서드를 정의합니다.
+에이전트가 OpenAI의 추론 노력 수준이나 패널티 설정처럼 provider별 옵션을 전달해야 한다면, `HasProviderOptions` contract를 구현하고 `providerOptions` 메서드를 정의합니다.
 
 ```php
 <?php
@@ -1105,7 +1105,7 @@ class SalesCoach implements Agent, HasProviderOptions
 ## Images
 
 <!-- The `Laravel\Ai\Image` class may be used to generate images using the `openai`, `gemini`, or `xai` providers: -->
-`Laravel\Ai\Image` 클래스는 `openai`, `gemini`, `xai` 프로바이더를 사용해 이미지를 생성하는 데 사용할 수 있습니다.
+`Laravel\Ai\Image` 클래스는 `openai`, `gemini`, `xai` provider를 사용하여 이미지를 생성할 때 사용할 수 있습니다.
 
 ```php
 use Laravel\Ai\Image;
@@ -1116,7 +1116,7 @@ $rawContent = (string) $image;
 ```
 
 <!-- The `square`, `portrait`, and `landscape` methods may be used to control the aspect ratio of the image, while the `quality` method may be used to guide the model on final image quality (`high`, `medium`, `low`). The `timeout` method may be used to specify the HTTP timeout in seconds: -->
-`square`, `portrait`, `landscape` 메서드를 사용하여 이미지의 화면 비율을 제어할 수 있으며, `quality` 메서드를 사용하여 최종 이미지 품질(`high`, `medium`, `low`)에 대한 지침을 모델에 제공할 수 있습니다. `timeout` 메서드는 HTTP 제한 시간을 초 단위로 지정하는 데 사용할 수 있습니다.
+이미지의 종횡비를 제어하려면 `square`, `portrait`, `landscape` 메서드를 사용할 수 있으며, 최종 이미지 품질(`high`, `medium`, `low`)을 모델에 안내하려면 `quality` 메서드를 사용할 수 있습니다. HTTP 제한 시간을 초 단위로 지정하려면 `timeout` 메서드를 사용할 수 있습니다.
 
 ```php
 use Laravel\Ai\Image;
@@ -1129,7 +1129,7 @@ $image = Image::of('A donut sitting on the kitchen counter')
 ```
 
 <!-- You may attach reference images using the `attachments` method: -->
-`attachments` 메서드를 사용하여 참조 이미지를 첨부할 수 있습니다.
+`attachments` 메서드를 사용하여 참고 이미지를 첨부할 수 있습니다.
 
 ```php
 use Laravel\Ai\Files;
@@ -1159,7 +1159,7 @@ $path = $image->storePubliclyAs('image.jpg');
 ```
 
 <!-- Image generation may also be queued: -->
-이미지 생성도 큐에 넣을 수 있습니다.
+이미지 생성은 큐에 넣을 수도 있습니다.
 
 ```php
 use Laravel\Ai\Image;
@@ -1180,7 +1180,7 @@ Image::of('A donut sitting on the kitchen counter')
 ## Audio
 
 <!-- The `Laravel\Ai\Audio` class may be used to generate audio from the given text: -->
-`Laravel\Ai\Audio` 클래스는 주어진 텍스트에서 오디오를 생성하는 데 사용할 수 있습니다.
+`Laravel\Ai\Audio` 클래스는 주어진 텍스트로부터 오디오를 생성하는 데 사용할 수 있습니다.
 
 ```php
 use Laravel\Ai\Audio;
@@ -1204,7 +1204,7 @@ $audio = Audio::of('I love coding with Laravel.')
 ```
 
 <!-- Similarly, the `instructions` method may be used to dynamically coach the model on how the generated audio should sound: -->
-마찬가지로 `instructions` 메서드를 사용하면 생성될 오디오가 어떻게 들려야 하는지 모델에 동적으로 지시할 수 있습니다.
+마찬가지로, `instructions` 메서드를 사용하면 생성되는 오디오가 어떻게 들려야 하는지 모델에 동적으로 지시할 수 있습니다.
 
 ```php
 $audio = Audio::of('I love coding with Laravel.')
@@ -1214,7 +1214,7 @@ $audio = Audio::of('I love coding with Laravel.')
 ```
 
 <!-- Generated audio may be easily stored on the default disk configured in your application's `config/filesystems.php` configuration file: -->
-생성된 오디오는 애플리케이션의 `config/filesystems.php` 설정 파일에 구성된 기본 디스크에 쉽게 저장할 수 있습니다.
+생성된 오디오는 애플리케이션의 `config/filesystems.php` 설정 파일에 구성된 기본 disk에 쉽게 저장할 수 있습니다.
 
 ```php
 $audio = Audio::of('I love coding with Laravel.')->generate();
@@ -1226,7 +1226,7 @@ $path = $audio->storePubliclyAs('audio.mp3');
 ```
 
 <!-- Audio generation may also be queued: -->
-오디오 생성도 큐에 넣을 수 있습니다.
+오디오 생성은 큐에 넣을 수도 있습니다.
 
 ```php
 use Laravel\Ai\Audio;
@@ -1246,7 +1246,7 @@ Audio::of('I love coding with Laravel.')
 ## Transcriptions
 
 <!-- The `Laravel\Ai\Transcription` class may be used to generate a transcript of the given audio: -->
-`Laravel\Ai\Transcription` 클래스는 주어진 오디오의 전사문을 생성하는 데 사용할 수 있습니다.
+`Laravel\Ai\Transcription` 클래스는 주어진 오디오의 전사본을 생성하는 데 사용할 수 있습니다.
 
 ```php
 use Laravel\Ai\Transcription;
@@ -1259,7 +1259,7 @@ return (string) $transcript;
 ```
 
 <!-- The `diarize` method may be used to indicate you would like the response to include the diarized transcript in addition to the raw text transcript, allowing you to access the segmented transcript by speaker: -->
-`diarize` 메서드를 사용하면 원본 텍스트 전사문에 더해 화자 분리 전사문도 응답에 포함하도록 지정할 수 있습니다. 이를 통해 화자별로 분할된 전사문에 접근할 수 있습니다.
+`diarize` 메서드는 원본 텍스트 전사본에 더해 화자 분리 전사본도 응답에 포함하고 싶다는 뜻을 나타낼 때 사용할 수 있습니다. 이를 통해 화자별로 나뉜 전사본에 접근할 수 있습니다.
 
 ```php
 $transcript = Transcription::fromStorage('audio.mp3')
@@ -1268,7 +1268,7 @@ $transcript = Transcription::fromStorage('audio.mp3')
 ```
 
 <!-- Transcription generation may also be queued: -->
-전사 생성도 큐에 넣을 수 있습니다.
+전사 생성은 큐에 넣을 수도 있습니다.
 
 ```php
 use Laravel\Ai\Transcription;
@@ -1309,7 +1309,7 @@ $response->embeddings; // [[0.123, 0.456, ...], [0.789, 0.012, ...]]
 ```
 
 <!-- You may specify the dimensions and provider for the embeddings: -->
-임베딩의 차원 수와 프로바이더를 지정할 수 있습니다.
+임베딩에 사용할 차원 수와 프로바이더를 지정할 수 있습니다:
 
 ```php
 $response = Embeddings::for(['Napa Valley has great wine.'])
@@ -1337,7 +1337,7 @@ Schema::create('documents', function (Blueprint $table) {
 ```
 
 <!-- You may also add a vector index to speed up similarity searches. When calling `index` on a vector column, Laravel will automatically create an HNSW index with cosine distance: -->
-유사도 검색 속도를 높이기 위해 벡터 인덱스를 추가할 수도 있습니다. 벡터 컬럼에서 `index`를 호출하면, Laravel은 코사인 거리 기반의 HNSW 인덱스를 자동으로 생성합니다.
+유사도 검색 속도를 높이기 위해 벡터 인덱스를 추가할 수도 있습니다. 벡터 컬럼에서 `index`를 호출하면 Laravel이 코사인 거리를 사용하는 HNSW 인덱스를 자동으로 생성합니다:
 
 ```php
 $table->vector('embedding', dimensions: 1536)->index();
@@ -1356,7 +1356,7 @@ protected function casts(): array
 ```
 
 <!-- To query for similar records, use the `whereVectorSimilarTo` method. This method filters results by a minimum cosine similarity (between `0.0` and `1.0`, where `1.0` is identical) and orders the results by similarity: -->
-유사한 레코드를 쿼리하려면 `whereVectorSimilarTo` 메서드를 사용합니다. 이 메서드는 최소 코사인 유사도(`0.0`부터 `1.0`까지이며, `1.0`은 동일함을 의미합니다)를 기준으로 결과를 필터링하고, 유사도 순으로 결과를 정렬합니다.
+유사한 레코드를 쿼리하려면 `whereVectorSimilarTo` 메서드를 사용합니다. 이 메서드는 최소 코사인 유사도(`0.0`에서 `1.0` 사이이며, `1.0`은 동일함을 의미합니다)를 기준으로 결과를 필터링하고, 유사도 순서로 결과를 정렬합니다:
 
 ```php
 use App\Models\Document;
@@ -1368,7 +1368,7 @@ $documents = Document::query()
 ```
 
 <!-- The `$queryEmbedding` may be an array of floats or a plain string. When a string is given, Laravel will automatically generate embeddings for it: -->
-`$queryEmbedding`은 실수 배열이거나 일반 문자열일 수 있습니다. 문자열이 주어지면 Laravel이 자동으로 해당 문자열에 대한 임베딩을 생성합니다.
+`$queryEmbedding`은 부동소수점 숫자 배열이거나 일반 문자열일 수 있습니다. 문자열이 주어지면 Laravel이 해당 문자열의 임베딩을 자동으로 생성합니다:
 
 ```php
 $documents = Document::query()
@@ -1400,7 +1400,7 @@ $documents = Document::query()
 ### Caching Embeddings
 
 <!-- Embedding generation can be cached to avoid redundant API calls for identical inputs. To enable caching, set the `ai.caching.embeddings.cache` configuration option to `true`: -->
-동일한 입력에 대해 중복 API 호출을 피하려면 임베딩 생성을 캐싱할 수 있습니다. 캐싱을 활성화하려면 `ai.caching.embeddings.cache` 설정 옵션을 `true`로 설정하십시오.
+동일한 입력에 대해 중복 API 호출을 피하기 위해 임베딩 생성을 캐싱할 수 있습니다. 캐싱을 활성화하려면 `ai.caching.embeddings.cache` 설정 옵션을 `true`로 설정합니다:
 
 ```php
 'caching' => [
@@ -1416,7 +1416,7 @@ $documents = Document::query()
 캐싱이 활성화되면 임베딩은 30일 동안 캐싱됩니다. 캐시 키는 공급자, 모델, 차원, 입력 내용을 기반으로 생성되므로, 동일한 요청은 캐시된 결과를 반환하고 다른 설정의 요청은 새 임베딩을 생성합니다.
 
 <!-- You may also enable caching for a specific request using the `cache` method, even when global caching is disabled: -->
-전역 캐싱이 비활성화되어 있더라도 `cache` 메서드를 사용하여 특정 요청에 대해 캐싱을 활성화할 수도 있습니다.
+전역 캐싱이 비활성화되어 있어도 `cache` 메서드를 사용하여 특정 요청에 대해 캐싱을 활성화할 수도 있습니다:
 
 ```php
 $response = Embeddings::for(['Napa Valley has great wine.'])
@@ -1425,7 +1425,7 @@ $response = Embeddings::for(['Napa Valley has great wine.'])
 ```
 
 <!-- You may specify a custom cache duration in seconds: -->
-사용자 지정 캐시 기간을 초 단위로 지정할 수도 있습니다.
+초 단위로 사용자 지정 캐시 기간을 지정할 수 있습니다:
 
 ```php
 $response = Embeddings::for(['Napa Valley has great wine.'])
@@ -1434,7 +1434,7 @@ $response = Embeddings::for(['Napa Valley has great wine.'])
 ```
 
 <!-- The `toEmbeddings` Stringable method also accepts a `cache` argument: -->
-`toEmbeddings` Stringable 메서드도 `cache` 인수를 받습니다.
+`toEmbeddings` Stringable 메서드도 `cache` 인수를 받습니다:
 
 ```php
 // Cache with default duration...
@@ -1449,10 +1449,10 @@ $embeddings = Str::of('Napa Valley has great wine.')->toEmbeddings(cache: 3600);
 ## Reranking
 
 <!-- Reranking allows you to reorder a list of documents based on their relevance to a given query. This is useful for improving search results by using semantic understanding: -->
-재정렬을 사용하면 주어진 쿼리와의 관련성을 기준으로 문서 목록의 순서를 다시 정할 수 있습니다. 이는 의미 기반 이해를 사용하여 검색 결과를 개선하는 데 유용합니다.
+재순위화는 주어진 쿼리와의 관련성을 기준으로 문서 목록의 순서를 다시 정렬할 수 있게 해줍니다. 이는 의미적 이해를 활용해 검색 결과를 개선하는 데 유용합니다:
 
 <!-- The `Laravel\Ai\Reranking` class may be used to rerank documents: -->
-`Laravel\Ai\Reranking` 클래스를 사용하여 문서를 재정렬할 수 있습니다.
+`Laravel\Ai\Reranking` 클래스를 사용하여 문서를 재순위화할 수 있습니다:
 
 ```php
 use Laravel\Ai\Reranking;
@@ -1483,7 +1483,7 @@ $response = Reranking::of($documents)
 ### Reranking Collections
 
 <!-- For convenience, Laravel collections may be reranked using the `rerank` macro. The first argument specifies which field(s) to use for reranking, and the second argument is the query: -->
-편의를 위해 Laravel 컬렉션은 `rerank` 매크로를 사용하여 재정렬할 수 있습니다. 첫 번째 인수는 재정렬에 사용할 필드를 지정하고, 두 번째 인수는 쿼리입니다.
+편의를 위해 Laravel 컬렉션은 `rerank` 매크로를 사용하여 재순위화할 수 있습니다. 첫 번째 인수는 재순위화에 사용할 필드를 지정하고, 두 번째 인수는 쿼리입니다:
 
 ```php
 // Rerank by a single field...
@@ -1501,7 +1501,7 @@ $reranked = $posts->rerank(
 ```
 
 <!-- You may also limit the number of results and specify a provider: -->
-결과 수를 제한하고 공급자를 지정할 수도 있습니다.
+결과 수를 제한하고 프로바이더를 지정할 수도 있습니다:
 
 ```php
 $reranked = $posts->rerank(
@@ -1517,7 +1517,7 @@ $reranked = $posts->rerank(
 ## Files
 
 <!-- The `Laravel\Ai\Files` class or the individual file classes may be used to store files with your AI provider for later use in conversations. This is useful for large documents or files you want to reference multiple times without re-uploading: -->
-`Laravel\Ai\Files` 클래스 또는 개별 파일 클래스를 사용하여 나중에 대화에서 사용할 파일을 AI 공급자에 저장할 수 있습니다. 이는 큰 문서나 여러 번 참조하고 싶지만 매번 다시 업로드하고 싶지 않은 파일에 유용합니다.
+`Laravel\Ai\Files` 클래스 또는 개별 파일 클래스를 사용하여 나중에 대화에서 사용할 파일을 AI 프로바이더에 저장할 수 있습니다. 다시 업로드하지 않고 여러 번 참조하려는 큰 문서나 파일에 유용합니다:
 
 ```php
 use Laravel\Ai\Files\Document;
@@ -1539,7 +1539,7 @@ return $response->id;
 ```
 
 <!-- You may also store raw content or uploaded files: -->
-원시 콘텐츠나 업로드된 파일도 저장할 수 있습니다.
+원시 콘텐츠나 업로드된 파일도 저장할 수 있습니다:
 
 ```php
 use Laravel\Ai\Files;
@@ -1553,7 +1553,7 @@ $stored = Document::fromUpload($request->file('document'))->put();
 ```
 
 <!-- Once a file has been stored, you may reference the file when generating text via agents instead of re-uploading the file: -->
-파일이 저장된 후에는 해당 파일을 다시 업로드하지 않고, 에이전트를 통해 텍스트를 생성할 때 파일을 참조할 수 있습니다.
+파일이 저장되면, 해당 파일을 다시 업로드하는 대신 에이전트를 통해 텍스트를 생성할 때 파일을 참조할 수 있습니다:
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -1568,7 +1568,7 @@ $response = (new SalesCoach)->prompt(
 ```
 
 <!-- To retrieve a previously stored file, use the `get` method on a file instance: -->
-이전에 저장한 파일을 가져오려면 파일 인스턴스에서 `get` 메서드를 사용하십시오.
+이전에 저장한 파일을 가져오려면 파일 인스턴스에서 `get` 메서드를 사용합니다:
 
 ```php
 use Laravel\Ai\Files\Document;
@@ -1580,14 +1580,14 @@ $file->mimeType();
 ```
 
 <!-- To delete a file from the provider, use the `delete` method: -->
-공급자에서 파일을 삭제하려면 `delete` 메서드를 사용하십시오.
+프로바이더에서 파일을 삭제하려면 `delete` 메서드를 사용합니다:
 
 ```php
 Document::fromId('file-id')->delete();
 ```
 
 <!-- By default, the `Files` class uses the default AI provider configured in your application's `config/ai.php` configuration file. For most operations, you may specify a different provider using the `provider` argument: -->
-기본적으로 `Files` 클래스는 애플리케이션의 `config/ai.php` 설정 파일에 구성된 기본 AI 공급자를 사용합니다. 대부분의 작업에서는 `provider` 인수를 사용하여 다른 공급자를 지정할 수 있습니다.
+기본적으로 `Files` 클래스는 애플리케이션의 `config/ai.php` 설정 파일에 구성된 기본 AI 프로바이더를 사용합니다. 대부분의 작업에서는 `provider` 인수를 사용하여 다른 프로바이더를 지정할 수 있습니다:
 
 ```php
 $response = Document::fromPath(
@@ -1600,7 +1600,7 @@ $response = Document::fromPath(
 ### Using Stored Files in Conversations
 
 <!-- Once a file has been stored with a provider, you may reference it in agent conversations using the `fromId` method on the `Document` or `Image` classes: -->
-파일이 공급자에 저장되면 `Document` 또는 `Image` 클래스의 `fromId` 메서드를 사용하여 에이전트 대화에서 해당 파일을 참조할 수 있습니다.
+파일이 프로바이더에 저장되면 `Document` 또는 `Image` 클래스의 `fromId` 메서드를 사용하여 에이전트 대화에서 해당 파일을 참조할 수 있습니다:
 
 ```php
 use App\Ai\Agents\DocumentAnalyzer;
@@ -1618,7 +1618,7 @@ $response = (new DocumentAnalyzer)->prompt(
 ```
 
 <!-- Similarly, stored images may be referenced using the `Image` class: -->
-마찬가지로 저장된 이미지는 `Image` 클래스를 사용하여 참조할 수 있습니다.
+마찬가지로 저장된 이미지는 `Image` 클래스를 사용하여 참조할 수 있습니다:
 
 ```php
 use Laravel\Ai\Files;
@@ -1658,7 +1658,7 @@ return $store->id;
 ```
 
 <!-- To retrieve an existing vector store by its ID, use the `get` method: -->
-기존 벡터 저장소를 ID로 가져오려면 `get` 메서드를 사용하십시오.
+기존 벡터 스토어를 ID로 가져오려면 `get` 메서드를 사용합니다:
 
 ```php
 use Laravel\Ai\Stores;
@@ -1672,7 +1672,7 @@ $store->ready;
 ```
 
 <!-- To delete a vector store, use the `delete` method on the `Stores` class or the store instance: -->
-벡터 저장소를 삭제하려면 `Stores` 클래스 또는 저장소 인스턴스에서 `delete` 메서드를 사용하십시오.
+벡터 스토어를 삭제하려면 `Stores` 클래스 또는 스토어 인스턴스에서 `delete` 메서드를 사용합니다:
 
 ```php
 use Laravel\Ai\Stores;
@@ -1691,7 +1691,7 @@ $store->delete();
 ### Adding Files to Stores
 
 <!-- Once you have a vector store, you may add [files](#files) to it using the `add` method. Files added to a store are automatically indexed for semantic searching using the [file search provider tool](#file-search): -->
-벡터 저장소가 준비되면 `add` 메서드를 사용하여 [files](#files)을 추가할 수 있습니다. 저장소에 추가된 파일은 [file search provider tool](#file-search)를 사용한 의미 기반 검색을 위해 자동으로 인덱싱됩니다.
+벡터 스토어가 준비되면 `add` 메서드를 사용하여 [files](#files)을 추가할 수 있습니다. 스토어에 추가된 파일은 [file search provider tool](#file-search)를 사용한 의미 검색을 위해 자동으로 인덱싱됩니다:
 
 ```php
 use Laravel\Ai\Files\Document;
@@ -1715,7 +1715,7 @@ $document->fileId;
 > **참고:** 일반적으로 이전에 저장한 파일을 벡터 저장소에 추가하면 반환되는 문서 ID는 파일에 이미 할당된 ID와 일치합니다. 하지만 일부 벡터 저장소 공급자는 새롭고 다른 "문서 ID"를 반환할 수 있습니다. 따라서 나중에 참조할 수 있도록 두 ID를 모두 데이터베이스에 저장하는 것이 좋습니다.
 
 <!-- You may attach metadata to files when adding them to a store. This metadata can later be used to filter search results when using the [file search provider tool](#file-search): -->
-파일을 저장소에 추가할 때 메타데이터를 첨부할 수 있습니다. 이 메타데이터는 나중에 [file search provider tool](#file-search)를 사용할 때 검색 결과를 필터링하는 데 사용할 수 있습니다.
+파일을 저장소에 추가할 때 메타데이터를 첨부할 수 있습니다. 이 메타데이터는 나중에 [file search provider tool](#file-search)를 사용할 때 검색 결과를 필터링하는 데 사용할 수 있습니다:
 
 ```php
 $store->add(Document::fromPath('/path/to/document.pdf'), metadata: [
@@ -1726,14 +1726,14 @@ $store->add(Document::fromPath('/path/to/document.pdf'), metadata: [
 ```
 
 <!-- To remove a file from a store, use the `remove` method: -->
-저장소에서 파일을 제거하려면 `remove` 메서드를 사용하십시오.
+저장소에서 파일을 제거하려면 `remove` 메서드를 사용합니다:
 
 ```php
 $store->remove('file_id');
 ```
 
 <!-- Removing a file from a vector store does not remove it from the provider's [file storage](#files). To remove a file from the vector store and delete it permanently from file storage, use the `deleteFile` argument: -->
-벡터 저장소에서 파일을 제거해도 공급자의 [file storage](#files)에서는 제거되지 않습니다. 벡터 저장소에서 파일을 제거하고 파일 저장소에서도 영구적으로 삭제하려면 `deleteFile` 인수를 사용하십시오.
+벡터 스토어에서 파일을 제거해도 프로바이더의 [file storage](#files)에서는 제거되지 않습니다. 벡터 스토어에서 파일을 제거하고 파일 저장소에서도 영구적으로 삭제하려면 `deleteFile` 인수를 사용합니다:
 
 ```php
 $store->remove('file_abc123', deleteFile: true);
@@ -1744,7 +1744,7 @@ $store->remove('file_abc123', deleteFile: true);
 ## Failover
 
 <!-- When prompting or generating other media, you may provide an array of providers / models to automatically failover to a backup provider / model if a service interruption or rate limit is encountered on the primary provider: -->
-프롬프트를 보내거나 다른 미디어를 생성할 때, 기본 공급자에서 서비스 중단이나 속도 제한이 발생하면 백업 공급자나 모델로 자동 전환되도록 공급자 / 모델 배열을 제공할 수 있습니다.
+프롬프트를 보내거나 다른 미디어를 생성할 때 기본 프로바이더에서 서비스 중단이나 사용량 제한을 만나면 백업 프로바이더 / 모델로 자동 장애 조치할 수 있도록 프로바이더 / 모델 배열을 제공할 수 있습니다:
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -1768,7 +1768,7 @@ $image = Image::of('A donut sitting on the kitchen counter')
 ### Agents
 
 <!-- To fake an agent's responses during tests, call the `fake` method on the agent class. You may optionally provide an array of responses or a closure: -->
-테스트 중 에이전트의 응답을 가짜로 처리하려면 에이전트 클래스에서 `fake` 메서드를 호출하십시오. 선택적으로 응답 배열이나 클로저를 제공할 수 있습니다.
+테스트 중에 에이전트의 응답을 가짜로 처리하려면 에이전트 클래스에서 `fake` 메서드를 호출합니다. 선택적으로 응답 배열이나 클로저를 제공할 수 있습니다.
 
 ```php
 use App\Ai\Agents\SalesCoach;
@@ -1825,7 +1825,7 @@ SalesCoach::assertNotQueued('Missing prompt');
 SalesCoach::assertNeverQueued();
 ```
 <!-- To ensure all agent invocations have a corresponding fake response, you may use `preventStrayPrompts`. If an agent is invoked without a defined fake response, an exception will be thrown: -->
-모든 에이전트 호출에 대응되는 가짜 응답이 있도록 보장하려면 `preventStrayPrompts`를 사용할 수 있습니다. 정의된 가짜 응답 없이 에이전트가 호출되면 예외가 발생합니다:
+모든 에이전트 호출에 대응하는 가짜 응답이 있는지 확인하려면 `preventStrayPrompts`를 사용할 수 있습니다. 정의된 가짜 응답 없이 에이전트가 호출되면 예외가 발생합니다.
 
 ```php
 SalesCoach::fake()->preventStrayPrompts();
@@ -1836,7 +1836,7 @@ SalesCoach::fake()->preventStrayPrompts();
 ### Images
 
 <!-- Image generations may be faked by invoking the `fake` method on the `Image` class. Once image has been faked, various assertions may be performed against the recorded image generation prompts: -->
-이미지 생성은 `Image` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 이미지 생성이 가짜로 처리되면, 기록된 이미지 생성 프롬프트를 대상으로 다양한 검증을 수행할 수 있습니다:
+이미지 생성은 `Image` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 이미지가 가짜로 처리되면, 기록된 이미지 생성 프롬프트에 대해 다양한 검증을 수행할 수 있습니다.
 
 ```php
 use Laravel\Ai\Image;
@@ -1859,7 +1859,7 @@ Image::fake(function (ImagePrompt $prompt) {
 ```
 
 <!-- After generating images, you may make assertions about the prompts that were received: -->
-이미지를 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다:
+이미지를 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다.
 
 ```php
 Image::assertGenerated(function (ImagePrompt $prompt) {
@@ -1885,7 +1885,7 @@ Image::assertNothingQueued();
 ```
 
 <!-- To ensure all image generations have a corresponding fake response, you may use `preventStrayImages`. If an image is generated without a defined fake response, an exception will be thrown: -->
-모든 이미지 생성에 대응되는 가짜 응답이 있도록 보장하려면 `preventStrayImages`를 사용할 수 있습니다. 정의된 가짜 응답 없이 이미지가 생성되면 예외가 발생합니다:
+모든 이미지 생성에 대응하는 가짜 응답이 있는지 확인하려면 `preventStrayImages`를 사용할 수 있습니다. 정의된 가짜 응답 없이 이미지가 생성되면 예외가 발생합니다.
 
 ```php
 Image::fake()->preventStrayImages();
@@ -1896,7 +1896,7 @@ Image::fake()->preventStrayImages();
 ### Audio
 
 <!-- Audio generations may be faked by invoking the `fake` method on the `Audio` class. Once audio has been faked, various assertions may be performed against the recorded audio generation prompts: -->
-오디오 생성은 `Audio` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 오디오 생성이 가짜로 처리되면, 기록된 오디오 생성 프롬프트를 대상으로 다양한 검증을 수행할 수 있습니다:
+오디오 생성은 `Audio` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 오디오가 가짜로 처리되면, 기록된 오디오 생성 프롬프트에 대해 다양한 검증을 수행할 수 있습니다.
 
 ```php
 use Laravel\Ai\Audio;
@@ -1919,7 +1919,7 @@ Audio::fake(function (AudioPrompt $prompt) {
 ```
 
 <!-- After generating audio, you may make assertions about the prompts that were received: -->
-오디오를 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다:
+오디오를 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다.
 
 ```php
 Audio::assertGenerated(function (AudioPrompt $prompt) {
@@ -1945,7 +1945,7 @@ Audio::assertNothingQueued();
 ```
 
 <!-- To ensure all audio generations have a corresponding fake response, you may use `preventStrayAudio`. If audio is generated without a defined fake response, an exception will be thrown: -->
-모든 오디오 생성에 대응되는 가짜 응답이 있도록 보장하려면 `preventStrayAudio`를 사용할 수 있습니다. 정의된 가짜 응답 없이 오디오가 생성되면 예외가 발생합니다:
+모든 오디오 생성에 대응하는 가짜 응답이 있는지 확인하려면 `preventStrayAudio`를 사용할 수 있습니다. 정의된 가짜 응답 없이 오디오가 생성되면 예외가 발생합니다.
 
 ```php
 Audio::fake()->preventStrayAudio();
@@ -1979,7 +1979,7 @@ Transcription::fake(function (TranscriptionPrompt $prompt) {
 ```
 
 <!-- After generating transcriptions, you may make assertions about the prompts that were received: -->
-트랜스크립션을 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다:
+전사를 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다.
 
 ```php
 Transcription::assertGenerated(function (TranscriptionPrompt $prompt) {
@@ -2009,7 +2009,7 @@ Transcription::assertNothingQueued();
 ```
 
 <!-- To ensure all transcription generations have a corresponding fake response, you may use `preventStrayTranscriptions`. If a transcription is generated without a defined fake response, an exception will be thrown: -->
-모든 트랜스크립션 생성에 대응되는 가짜 응답이 있도록 보장하려면 `preventStrayTranscriptions`를 사용할 수 있습니다. 정의된 가짜 응답 없이 트랜스크립션이 생성되면 예외가 발생합니다:
+모든 전사 생성에 대응하는 가짜 응답이 있는지 확인하려면 `preventStrayTranscriptions`를 사용할 수 있습니다. 정의된 가짜 응답 없이 전사가 생성되면 예외가 발생합니다.
 
 ```php
 Transcription::fake()->preventStrayTranscriptions();
@@ -2020,7 +2020,7 @@ Transcription::fake()->preventStrayTranscriptions();
 ### Embeddings
 
 <!-- Embeddings generations may be faked by invoking the `fake` method on the `Embeddings` class. Once embeddings has been faked, various assertions may be performed against the recorded embeddings generation prompts: -->
-임베딩 생성은 `Embeddings` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 임베딩 생성이 가짜로 처리되면, 기록된 임베딩 생성 프롬프트를 대상으로 다양한 검증을 수행할 수 있습니다:
+임베딩 생성은 `Embeddings` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 임베딩이 가짜로 처리되면, 기록된 임베딩 생성 프롬프트에 대해 다양한 검증을 수행할 수 있습니다.
 
 ```php
 use Laravel\Ai\Embeddings;
@@ -2046,7 +2046,7 @@ Embeddings::fake(function (EmbeddingsPrompt $prompt) {
 ```
 
 <!-- After generating embeddings, you may make assertions about the prompts that were received: -->
-임베딩을 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다:
+임베딩을 생성한 후에는 수신된 프롬프트에 대해 검증할 수 있습니다.
 
 ```php
 Embeddings::assertGenerated(function (EmbeddingsPrompt $prompt) {
@@ -2061,7 +2061,7 @@ Embeddings::assertNothingGenerated();
 ```
 
 <!-- For queued embeddings generations, use the queued assertion methods: -->
-대기열에 추가된 임베딩 생성에는 대기열 검증 메서드를 사용합니다:
+큐에 등록된 임베딩 생성에는 큐용 검증 메서드를 사용합니다.
 
 ```php
 Embeddings::assertQueued(
@@ -2076,7 +2076,7 @@ Embeddings::assertNothingQueued();
 ```
 
 <!-- To ensure all embeddings generations have a corresponding fake response, you may use `preventStrayEmbeddings`. If embeddings are generated without a defined fake response, an exception will be thrown: -->
-모든 임베딩 생성에 대응되는 가짜 응답이 있도록 보장하려면 `preventStrayEmbeddings`를 사용할 수 있습니다. 정의된 가짜 응답 없이 임베딩이 생성되면 예외가 발생합니다:
+모든 임베딩 생성에 대응하는 가짜 응답이 있는지 확인하려면 `preventStrayEmbeddings`를 사용할 수 있습니다. 정의된 가짜 응답 없이 임베딩이 생성되면 예외가 발생합니다.
 
 ```php
 Embeddings::fake()->preventStrayEmbeddings();
@@ -2087,7 +2087,7 @@ Embeddings::fake()->preventStrayEmbeddings();
 ### Reranking
 
 <!-- Reranking operations may be faked by invoking the `fake` method on the `Reranking` class: -->
-재순위 지정 작업은 `Reranking` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다:
+재순위화 작업은 `Reranking` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다.
 
 ```php
 use Laravel\Ai\Reranking;
@@ -2107,7 +2107,7 @@ Reranking::fake([
 ```
 
 <!-- After reranking, you may make assertions about the operations that were performed: -->
-재순위 지정 후에는 수행된 작업에 대해 검증할 수 있습니다:
+재순위화한 후에는 실행된 작업에 대해 검증할 수 있습니다.
 
 ```php
 Reranking::assertReranked(function (RerankingPrompt $prompt) {
@@ -2126,7 +2126,7 @@ Reranking::assertNothingReranked();
 ### Files
 
 <!-- File operations may be faked by invoking the `fake` method on the `Files` class: -->
-파일 작업은 `Files` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다:
+파일 작업은 `Files` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다.
 
 ```php
 use Laravel\Ai\Files;
@@ -2135,7 +2135,7 @@ Files::fake();
 ```
 
 <!-- Once file operations have been faked, you may make assertions about the uploads and deletions that occurred: -->
-파일 작업이 가짜로 처리되면, 발생한 업로드와 삭제에 대해 검증할 수 있습니다:
+파일 작업이 가짜로 처리되면, 발생한 업로드와 삭제에 대해 검증할 수 있습니다.
 
 ```php
 use Laravel\Ai\Contracts\Files\StorableFile;
@@ -2160,7 +2160,7 @@ Files::assertNothingStored();
 ```
 
 <!-- For asserting against file deletions, you may pass a file ID: -->
-파일 삭제를 검증하려면 파일 ID를 전달할 수 있습니다:
+파일 삭제를 검증하려면 파일 ID를 전달할 수 있습니다.
 
 ```php
 Files::assertDeleted('file-id');
@@ -2173,7 +2173,7 @@ Files::assertNothingDeleted();
 ### Vector Stores
 
 <!-- Vector store operations may be faked by invoking the `fake` method on the `Stores` class. Faking stores will also fake [file operations](#files) automatically: -->
-벡터 저장소 작업은 `Stores` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 저장소를 가짜로 처리하면 [file operations](#files)도 자동으로 가짜로 처리됩니다:
+벡터 스토어 작업은 `Stores` 클래스에서 `fake` 메서드를 호출하여 가짜로 처리할 수 있습니다. 스토어를 가짜로 처리하면 [file operations](#files)도 자동으로 가짜 처리됩니다.
 
 ```php
 use Laravel\Ai\Stores;
@@ -2182,7 +2182,7 @@ Stores::fake();
 ```
 
 <!-- Once store operations have been faked, you may make assertions about the stores that were created or deleted: -->
-저장소 작업이 가짜로 처리되면, 생성되거나 삭제된 저장소에 대해 검증할 수 있습니다:
+스토어 작업이 가짜로 처리되면, 생성되거나 삭제된 스토어에 대해 검증할 수 있습니다.
 
 ```php
 use Laravel\Ai\Stores;
@@ -2203,7 +2203,7 @@ Stores::assertNothingCreated();
 ```
 
 <!-- For asserting against store deletions, you may provide the store ID: -->
-저장소 삭제를 검증하려면 저장소 ID를 제공할 수 있습니다:
+저장소 삭제를 어설션하려면 저장소 ID를 제공할 수 있습니다:
 
 ```php
 Stores::assertDeleted('store_id');
@@ -2212,7 +2212,7 @@ Stores::assertNothingDeleted();
 ```
 
 <!-- To assert files were added or removed from a store, use the assertion methods on a given `Store` instance: -->
-저장소에 파일이 추가되었거나 제거되었는지 검증하려면 지정된 `Store` 인스턴스의 검증 메서드를 사용합니다:
+저장소에 파일이 추가되었거나 제거되었는지 어설션하려면, 지정된 `Store` 인스턴스의 어설션 메서드를 사용합니다:
 
 ```php
 Stores::fake();
@@ -2232,7 +2232,7 @@ $store->assertNotRemoved('other_file_id');
 ```
 
 <!-- If a file is stored in the provider's [file storage](#files) and added to a vector store in the same request, you may not know the file's provider ID. In this case, you can pass a closure to the `assertAdded` method to assert against the content of the added file: -->
-파일이 provider의 [file storage](#files)에 저장되고 같은 요청에서 벡터 저장소에 추가되는 경우, 파일의 provider ID를 알 수 없을 수 있습니다. 이 경우 `assertAdded` 메서드에 클로저를 전달하여 추가된 파일의 내용을 검증할 수 있습니다:
+파일이 프로바이더의 [file storage](#files)에 저장되고 같은 요청에서 벡터 스토어에 추가되는 경우, 해당 파일의 프로바이더 ID를 알 수 없을 수 있습니다. 이 경우 `assertAdded` 메서드에 클로저를 전달하여 추가된 파일의 내용에 대해 어설션할 수 있습니다:
 
 ```php
 use Laravel\Ai\Contracts\Files\StorableFile;
@@ -2249,7 +2249,7 @@ $store->assertAdded(fn (StorableFile $file) => $file->content() === 'Hello, Worl
 ## Events
 
 <!-- The Laravel AI SDK dispatches a variety of [events](/docs/12.x/events), including: -->
-Laravel AI SDK는 다음을 포함한 다양한 [events](/docs/12.x/events)를 dispatch합니다:
+Laravel AI SDK는 다음을 비롯한 다양한 [events](/docs/12.x/events)를 디스패치합니다:
 
 <!--
 - `AddingFileToStore`
@@ -2305,4 +2305,4 @@ Laravel AI SDK는 다음을 포함한 다양한 [events](/docs/12.x/events)를 d
 - `TranscriptionGenerated`
 
 <!-- You can listen to any of these events to log or store AI SDK usage information. -->
-이러한 이벤트 중 하나를 수신하여 AI SDK 사용 정보를 로그로 남기거나 저장할 수 있습니다.
+이 이벤트 중 어느 것이든 리스닝하여 AI SDK 사용 정보를 로그로 남기거나 저장할 수 있습니다.

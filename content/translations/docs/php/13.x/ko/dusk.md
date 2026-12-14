@@ -388,7 +388,7 @@ protected function driver(): RemoteWebDriver
 ### Creating Browsers
 
 <!-- To get started, let's write a test that verifies we can log into our application. After generating a test, we can modify it to navigate to the login page, enter some credentials, and click the "Login" button. To create a browser instance, you may call the `browse` method from within your Dusk test: -->
-시작을 위해 애플리케이션에 로그인할 수 있는지 확인하는 테스트를 작성해 보겠습니다. 테스트를 생성한 후, 로그인 페이지로 이동하고, 몇 가지 인증 정보를 입력하고, "Login" 버튼을 클릭하도록 수정할 수 있습니다. 브라우저 인스턴스를 생성하려면 Dusk 테스트 안에서 `browse` 메서드를 호출하면 됩니다.
+시작하려면 애플리케이션에 로그인할 수 있는지 확인하는 테스트를 작성해 보겠습니다. 테스트를 생성한 후 로그인 페이지로 이동하여 자격 증명을 입력하고 "Login" 버튼을 클릭하도록 수정할 수 있습니다. 브라우저 인스턴스를 생성하려면 Dusk 테스트 내에서 `browse` 메서드를 호출하면 됩니다.
 
 ```php tab=Pest
 <?php
@@ -1265,7 +1265,7 @@ JavaScript를 많이 사용하는 애플리케이션을 테스트할 때는 테�
 #### Waiting
 
 <!-- If you just need to pause the test for a given number of milliseconds, use the `pause` method: -->
-테스트를 주어진 밀리초 동안 잠시 멈추기만 하면 된다면 `pause` 메서드를 사용합니다.
+지정된 밀리초 동안 테스트를 일시 중지해야 하는 경우 `pause` 메서드를 사용하세요.
 
 ```php
 $browser->pause(1000);
@@ -1462,7 +1462,7 @@ $browser->clickAndWaitForReload('.selector')
 #### Waiting on JavaScript Expressions
 
 <!-- Sometimes you may wish to pause the execution of a test until a given JavaScript expression evaluates to `true`. You may easily accomplish this using the `waitUntil` method. When passing an expression to this method, you do not need to include the `return` keyword or an ending semi-colon: -->
-때로는 지정한 JavaScript 표현식이 `true`로 평가될 때까지 테스트 실행을 일시 중지하고 싶을 수 있습니다. `waitUntil` 메서드를 사용하면 이를 쉽게 처리할 수 있습니다. 이 메서드에 표현식을 전달할 때는 `return` 키워드나 끝나는 세미콜론을 포함하지 않아도 됩니다.
+때로는 주어진 JavaScript 표현식이 `true`로 평가될 때까지 테스트 실행을 일시 중지하고 싶을 수도 있습니다. `waitUntil` 방법을 사용하면 이 작업을 쉽게 수행할 수 있습니다. 이 메서드에 표현식을 전달할 때 `return` 키워드나 끝 세미콜론을 포함할 필요가 없습니다.
 
 ```php
 // Wait a maximum of five seconds for the expression to be true...

@@ -9,7 +9,7 @@
 ## Introduction
 
 <!-- Laravel includes a variety of global "helper" PHP functions. Many of these functions are used by the framework itself; however, you are free to use them in your own applications if you find them convenient. -->
-Laravel에는 여러 가지 전역 "헬퍼" PHP 함수들이 포함되어 있습니다. 이 함수들 중 상당수는 프레임워크 내부에서 사용되지만, 필요하다면 여러분의 애플리케이션에서도 편리하게 활용할 수 있습니다.
+Laravel에는 다양한 전역 "헬퍼" PHP 함수가 포함되어 있습니다. 이 함수 중 많은 수는 프레임워크 자체에서 사용하지만, 편리하다고 느낀다면 여러분의 애플리케이션에서도 자유롭게 사용할 수 있습니다.
 
 <a name="available-methods"></a>
 <!-- ## Available Methods -->
@@ -561,7 +561,7 @@ Laravel에는 여러 가지 전역 "헬퍼" PHP 함수들이 포함되어 있습
 #### `Arr::accessible()`
 
 <!-- The `Arr::accessible` method determines if the given value is array accessible: -->
-`Arr::accessible` 메서드는 주어진 값이 배열처럼 접근 가능한지 여부를 확인합니다:
+`Arr::accessible` 메서드는 주어진 값이 배열처럼 접근 가능한지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -589,7 +589,7 @@ $isAccessible = Arr::accessible(new stdClass);
 #### `Arr::add()`
 
 <!-- The `Arr::add` method adds a given key / value pair to an array if the given key doesn't already exist in the array or is set to `null`: -->
-`Arr::add` 메서드는 주어진 배열에 대해, 특정 키가 존재하지 않거나 값이 `null`일 경우 지정한 키/값을 추가합니다:
+`Arr::add` 메서드는 주어진 키가 배열에 아직 존재하지 않거나 `null`로 설정되어 있을 때, 해당 키 / 값 쌍을 배열에 추가합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -624,7 +624,7 @@ $array = Arr::collapse([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
 #### `Arr::crossJoin()`
 
 <!-- The `Arr::crossJoin` method cross joins the given arrays, returning a Cartesian product with all possible permutations: -->
-`Arr::crossJoin` 메서드는 여러 배열을 교차(join)하여 가능한 모든 조합의 데카르트 곱을 반환합니다.
+`Arr::crossJoin` 메서드는 주어진 배열들을 크로스 조인하여, 가능한 모든 조합을 담은 데카르트 곱을 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -661,7 +661,7 @@ $matrix = Arr::crossJoin([1, 2], ['a', 'b'], ['I', 'II']);
 #### `Arr::divide()`
 
 <!-- The `Arr::divide` method returns two arrays: one containing the keys and the other containing the values of the given array: -->
-`Arr::divide` 메서드는 주어진 배열의 키만을 모은 배열과 값만을 모은 배열, 이렇게 두 개의 배열을 반환합니다:
+`Arr::divide` 메서드는 두 개의 배열을 반환합니다. 하나는 주어진 배열의 키를 담고, 다른 하나는 값을 담습니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -678,7 +678,7 @@ use Illuminate\Support\Arr;
 #### `Arr::dot()`
 
 <!-- The `Arr::dot` method flattens a multi-dimensional array into a single level array that uses "dot" notation to indicate depth: -->
-`Arr::dot` 메서드는 다차원 배열을 "점(dot) 표기법"을 사용하여 한 단계로 평탄화(flatten)합니다:
+`Arr::dot` 메서드는 다차원 배열을 하나의 단일 레벨 배열로 평탄화하며, 깊이를 나타내기 위해 "점" 표기법을 사용합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -712,7 +712,7 @@ $filtered = Arr::except($array, ['price']);
 #### `Arr::exists()`
 
 <!-- The `Arr::exists` method checks that the given key exists in the provided array: -->
-`Arr::exists` 메서드는 주어진 배열에 특정 키가 존재하는지 확인합니다:
+`Arr::exists` 메서드는 제공된 배열에 주어진 키가 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -761,7 +761,7 @@ $first = Arr::first($array, $callback, $default);
 #### `Arr::flatten()`
 
 <!-- The `Arr::flatten` method flattens a multi-dimensional array into a single level array: -->
-`Arr::flatten` 메서드는 다차원 배열을 한 단계로 평탄하게 만들어줍니다:
+`Arr::flatten` 메서드는 다차원 배열을 단일 레벨 배열로 평탄화합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -778,7 +778,7 @@ $flattened = Arr::flatten($array);
 #### `Arr::forget()`
 
 <!-- The `Arr::forget` method removes a given key / value pair from a deeply nested array using "dot" notation: -->
-`Arr::forget` 메서드는 "점(dot) 표기법"을 이용해 깊숙하게 중첩된 배열에서 특정 키/값 쌍을 제거합니다:
+`Arr::forget` 메서드는 "점(dot) 표기법"을 활용하여, 깊게 중첩된 배열에서 특정 키/값 쌍을 제거합니다:
 
 ```
 use Illuminate\Support\Arr;
@@ -795,7 +795,7 @@ Arr::forget($array, 'products.desk');
 #### `Arr::get()`
 
 <!-- The `Arr::get` method retrieves a value from a deeply nested array using "dot" notation: -->
-`Arr::get` 메서드는 "점(dot) 표기법"을 사용해 깊숙하게 중첩된 배열에서 값을 가져옵니다:
+`Arr::get` 메서드는 "dot" notation(점 표기법)을 사용해 깊게 중첩된 배열에서 값을 가져옵니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -808,7 +808,7 @@ $price = Arr::get($array, 'products.desk.price');
 ```
 
 <!-- The `Arr::get` method also accepts a default value, which will be returned if the specified key is not present in the array: -->
-또한 `Arr::get` 메서드는 기본값을 세 번째 인수로 받을 수 있습니다. 지정한 키가 배열에 존재하지 않을 경우 이 기본값이 반환됩니다:
+또한, `Arr::get` 메서드는 하나의 기본값도 인자로 받을 수 있습니다. 지정한 키가 배열에 없을 경우 이 값을 반환합니다:
 
 ```
 use Illuminate\Support\Arr;
@@ -823,7 +823,7 @@ $discount = Arr::get($array, 'products.desk.discount', 0);
 #### `Arr::has()`
 
 <!-- The `Arr::has` method checks whether a given item or items exists in an array using "dot" notation: -->
-`Arr::has` 메서드는 "점(dot) 표기법"을 사용해서 배열에 특정 요소 또는 여러 요소가 존재하는지 확인합니다:
+`Arr::has` 메서드는 "dot" notation(점 표기법)을 사용해 주어진 항목 하나 또는 여러 항목이 배열에 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -844,7 +844,7 @@ $contains = Arr::has($array, ['product.price', 'product.discount']);
 #### `Arr::hasAny()`
 
 <!-- The `Arr::hasAny` method checks whether any item in a given set exists in an array using "dot" notation: -->
-`Arr::hasAny` 메서드는 "점(dot) 표기법"을 활용하여 지정한 요소 중 하나라도 배열에 존재하는지 확인합니다:
+`Arr::hasAny` 메서드는 "dot" notation(점 표기법)을 사용해 주어진 항목 집합 중 하나라도 배열에 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -904,7 +904,7 @@ $last = Arr::last($array, function ($value, $key) {
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if no value passes the truth test: -->
-메서드의 세 번째 인수로 기본값을 전달할 수 있습니다. 이 값은 조건에 맞는 요소가 없는 경우 반환됩니다.
+메서드의 세 번째 인수로 기본값을 전달할 수 있습니다. 조건 검사를 통과하는 값이 없으면 이 값이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -934,7 +934,7 @@ $slice = Arr::only($array, ['name', 'price']);
 #### `Arr::pluck()`
 
 <!-- The `Arr::pluck` method retrieves all of the values for a given key from an array: -->
-`Arr::pluck` 메서드는 배열에서 지정한 키에 해당하는 모든 값을 가져옵니다.
+`Arr::pluck` 메서드는 배열에서 지정된 키에 해당하는 모든 값을 가져옵니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -950,7 +950,7 @@ $names = Arr::pluck($array, 'developer.name');
 ```
 
 <!-- You may also specify how you wish the resulting list to be keyed: -->
-결과 배열의 키를 어떻게 지정할지 추가로 선택할 수도 있습니다.
+결과 목록의 키를 어떻게 지정할지도 함께 지정할 수 있습니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -965,7 +965,7 @@ $names = Arr::pluck($array, 'developer.name', 'developer.id');
 #### `Arr::prepend()`
 
 <!-- The `Arr::prepend` method will push an item onto the beginning of an array: -->
-`Arr::prepend` 메서드는 주어진 배열의 맨 앞에 값을 추가합니다.
+`Arr::prepend` 메서드는 배열의 맨 앞에 항목을 추가합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -978,7 +978,7 @@ $array = Arr::prepend($array, 'zero');
 ```
 
 <!-- If needed, you may specify the key that should be used for the value: -->
-필요하다면 추가되는 값에 사용할 키도 지정할 수 있습니다.
+필요하다면 값에 사용할 키를 지정할 수도 있습니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1010,7 +1010,7 @@ $name = Arr::pull($array, 'name');
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if the key doesn't exist: -->
-세 번째 인수로 기본값을 전달할 수 있습니다. 지정한 키가 존재하지 않을 때 이 값이 반환됩니다.
+메서드의 세 번째 인수로 기본값을 전달할 수 있습니다. 키가 존재하지 않으면 이 값이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1023,7 +1023,7 @@ $value = Arr::pull($array, $key, $default);
 #### `Arr::query()`
 
 <!-- The `Arr::query` method converts the array into a query string: -->
-`Arr::query` 메서드는 배열을 쿼리 스트링(query string)으로 변환합니다.
+`Arr::query` 메서드는 배열을 쿼리 스트링(query string) 형태로 변환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1046,7 +1046,7 @@ Arr::query($array);
 #### `Arr::random()`
 
 <!-- The `Arr::random` method returns a random value from an array: -->
-`Arr::random` 메서드는 배열에서 임의의 값을 반환합니다.
+`Arr::random` 메서드는 배열에서 무작위 값을 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1059,7 +1059,7 @@ $random = Arr::random($array);
 ```
 
 <!-- You may also specify the number of items to return as an optional second argument. Note that providing this argument will return an array even if only one item is desired: -->
-두 번째 인수로 반환할 항목의 개수를 지정할 수도 있습니다. 이때 반환 값은 요청 개수와 상관없이 항상 배열입니다.
+선택적 두 번째 인수로 반환할 항목 수를 지정할 수도 있습니다. 이 인수를 제공하면 항목을 하나만 원하더라도 배열이 반환된다는 점에 유의하십시오.
 
 ```
 use Illuminate\Support\Arr;
@@ -1074,7 +1074,7 @@ $items = Arr::random($array, 2);
 #### `Arr::set()`
 
 <!-- The `Arr::set` method sets a value within a deeply nested array using "dot" notation: -->
-`Arr::set` 메서드는 "점(dot) 표기법"을 사용해 다차원 배열 내에 값을 설정합니다.
+`Arr::set` 메서드는 "dot" 표기법을 사용하여 깊게 중첩된 배열 안의 값을 설정합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1091,7 +1091,7 @@ Arr::set($array, 'products.desk.price', 200);
 #### `Arr::shuffle()`
 
 <!-- The `Arr::shuffle` method randomly shuffles the items in the array: -->
-`Arr::shuffle` 메서드는 배열의 요소 순서를 무작위로 섞습니다.
+`Arr::shuffle` 메서드는 배열의 항목을 무작위로 섞습니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1106,7 +1106,7 @@ $array = Arr::shuffle([1, 2, 3, 4, 5]);
 #### `Arr::sort()`
 
 <!-- The `Arr::sort` method sorts an array by its values: -->
-`Arr::sort` 메서드는 배열의 값을 기준으로 정렬합니다.
+`Arr::sort` 메서드는 배열을 값 기준으로 정렬합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1148,7 +1148,7 @@ $sorted = array_values(Arr::sort($array, function ($value) {
 #### `Arr::sortRecursive()`
 
 <!-- The `Arr::sortRecursive` method recursively sorts an array using the `sort` function for numerically indexed sub-arrays and the `ksort` function for associative sub-arrays: -->
-`Arr::sortRecursive` 메서드는 배열을 재귀적으로 정렬합니다. 숫자 인덱스가 있는 하위 배열에는 `sort` 함수를, 연관 배열에는 `ksort` 함수를 사용합니다.
+`Arr::sortRecursive` 메서드는 숫자 인덱스를 가진 하위 배열에는 `sort` 함수를, 연관 배열인 하위 배열에는 `ksort` 함수를 사용하여 배열을 재귀적으로 정렬합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1175,7 +1175,7 @@ $sorted = Arr::sortRecursive($array);
 #### `Arr::toCssClasses()`
 
 <!-- The `Arr::toCssClasses` conditionally compiles a CSS class string. The method accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list: -->
-`Arr::toCssClasses` 메서드는 조건에 따라 CSS 클래스 문자열을 조합해줍니다. 이 메서드는 클래스 이름(문자열 또는 배열의 키)과 해당 클래스를 적용할지 여부(불리언 값)를 배열로 전달받습니다. 만약 배열에 숫자 키가 있다면 해당 값은 항상 클래스명으로 포함됩니다.
+`Arr::toCssClasses` 메서드는 조건에 따라 CSS 클래스 문자열을 동적으로 만듭니다. 이 메서드는 키에 추가하고 싶은 클래스 이름 또는 클래스들을, 값에 불리언 조건식을 설정한 배열을 받습니다. 배열 요소의 키가 숫자인 경우에는 해당 항목이 항상 결과 클래스 리스트에 포함됩니다:
 
 ```
 use Illuminate\Support\Arr;
@@ -1193,14 +1193,14 @@ $classes = Arr::toCssClasses($array);
 ```
 
 <!-- This method powers Laravel's functionality allowing [merging classes with a Blade component's attribute bag](/docs/8.x/blade#conditionally-merge-classes) as well as the `@class` [Blade directive](/docs/8.x/blade#conditional-classes). -->
-이 메서드는 [merging classes with a Blade component's attribute bag](/docs/8.x/blade#conditionally-merge-classes)이나, `@class` [Blade directive](/docs/8.x/blade#conditional-classes)에서 사용됩니다.
+이 메서드는 Laravel의 [merging classes with a Blade component's attribute bag](/docs/8.x/blade#conditionally-merge-classes)이나 `@class` [Blade directive](/docs/8.x/blade#conditional-classes)에서도 사용됩니다.
 
 <a name="method-array-undot"></a>
 <!-- #### `Arr::undot()` -->
 #### `Arr::undot()`
 
 <!-- The `Arr::undot` method expands a single-dimensional array that uses "dot" notation into a multi-dimensional array: -->
-`Arr::undot` 메서드는 "점(dot) 표기법"을 사용하는 단일 차원 배열을 다차원 배열로 확장합니다.
+`Arr::undot` 메서드는 "dot" 표기법을 사용하는 단일 차원 배열을 다차원 배열로 확장합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1239,7 +1239,7 @@ $filtered = Arr::where($array, function ($value, $key) {
 #### `Arr::whereNotNull()`
 
 <!-- The `Arr::whereNotNull` method removes all `null` values from the given array: -->
-`Arr::whereNotNull` 메서드는 배열에서 `null` 값인 요소를 모두 제거합니다.
+`Arr::whereNotNull` 메서드는 주어진 배열에서 모든 `null` 값을 제거합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1256,7 +1256,7 @@ $filtered = Arr::whereNotNull($array);
 #### `Arr::wrap()`
 
 <!-- The `Arr::wrap` method wraps the given value in an array. If the given value is already an array it will be returned without modification: -->
-`Arr::wrap` 메서드는 주어진 값을 배열로 감쌉니다. 만약 값이 이미 배열이라면 그대로 반환합니다.
+`Arr::wrap` 메서드는 주어진 값을 배열로 감쌉니다. 주어진 값이 이미 배열이라면 수정하지 않고 그대로 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1269,7 +1269,7 @@ $array = Arr::wrap($string);
 ```
 
 <!-- If the given value is `null`, an empty array will be returned: -->
-주어진 값이 `null`이면 빈 배열을 반환합니다.
+주어진 값이 `null`이면 빈 배열이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1284,7 +1284,7 @@ $array = Arr::wrap(null);
 #### `data_fill()`
 
 <!-- The `data_fill` function sets a missing value within a nested array or object using "dot" notation: -->
-`data_fill` 함수는 "점(dot) 표기법"을 사용해 중첩된 배열이나 객체에서 누락된 값을 채웁니다.
+`data_fill` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체 안의 누락된 값을 설정합니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1326,7 +1326,7 @@ data_fill($data, 'products.*.price', 200);
 #### `data_get()`
 
 <!-- The `data_get` function retrieves a value from a nested array or object using "dot" notation: -->
-`data_get` 함수는 "점(dot) 표기법"을 사용해 중첩 배열이나 객체에서 값을 가져옵니다.
+`data_get` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체에서 값을 가져옵니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1346,7 +1346,7 @@ $discount = data_get($data, 'products.desk.discount', 0);
 ```
 
 <!-- The function also accepts wildcards using asterisks, which may target any key of the array or object: -->
-이 함수 역시 애스터리스크(asterisk)를 와일드카드로 사용해 배열이나 객체의 모든 키에 대해 값을 가져올 수 있습니다.
+이 함수는 별표를 사용한 와일드카드도 받을 수 있으며, 배열 또는 객체의 어떤 키든 대상으로 삼을 수 있습니다.
 
 ```
 $data = [
@@ -1364,7 +1364,7 @@ data_get($data, '*.name');
 #### `data_set()`
 
 <!-- The `data_set` function sets a value within a nested array or object using "dot" notation: -->
-`data_set` 함수는 "점(dot) 표기법"을 사용해 중첩 배열이나 객체에 값을 설정합니다.
+`data_set` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체 안의 값을 설정합니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1375,7 +1375,7 @@ data_set($data, 'products.desk.price', 200);
 ```
 
 <!-- This function also accepts wildcards using asterisks and will set values on the target accordingly: -->
-이 함수는 애스터리스크(asterisk)를 와일드카드로 사용하여 여러 위치의 값을 한 번에 설정할 수 있습니다.
+이 함수 또한 애스터리스크(asterisk)를 와일드카드로 지원하며, 대상이 되는 모든 값에 변경을 적용합니다.
 
 ```
 $data = [
@@ -1398,7 +1398,7 @@ data_set($data, 'products.*.price', 200);
 ```
 
 <!-- By default, any existing values are overwritten. If you wish to only set a value if it doesn't exist, you may pass `false` as the fourth argument to the function: -->
-기본적으로 기존 값을 덮어씁니다. 값이 없을 때만 설정하고 싶다면 네 번째 인수로 `false`를 전달하세요.
+기본적으로 기존 값은 덮어씁니다. 값이 존재하지 않을 때만 설정하고 싶다면 함수의 네 번째 인수로 `false`를 전달할 수 있습니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1413,7 +1413,7 @@ data_set($data, 'products.desk.price', 200, $overwrite = false);
 #### `head()`
 
 <!-- The `head` function returns the first element in the given array: -->
-`head` 함수는 주어진 배열에서 첫 번째 값을 반환합니다.
+`head` 함수는 전달된 배열의 첫 번째 요소를 반환합니다.
 
 ```
 $array = [100, 200, 300];
@@ -1428,7 +1428,7 @@ $first = head($array);
 #### `last()`
 
 <!-- The `last` function returns the last element in the given array: -->
-`last` 함수는 주어진 배열에서 마지막 값을 반환합니다.
+`last` 함수는 전달된 배열의 마지막 요소를 반환합니다.
 
 ```
 $array = [100, 200, 300];
@@ -1447,7 +1447,7 @@ $last = last($array);
 #### `app_path()`
 
 <!-- The `app_path` function returns the fully qualified path to your application's `app` directory. You may also use the `app_path` function to generate a fully qualified path to a file relative to the application directory: -->
-`app_path` 함수는 애플리케이션의 `app` 디렉터리에 대한 전체 경로를 반환합니다. 또한, `app_path` 함수에 파일 경로를 전달하면 애플리케이션 디렉터리를 기준으로 한 파일의 전체 경로를 반환할 수도 있습니다.
+`app_path` 함수는 애플리케이션의 `app` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `app_path` 함수를 사용하여 애플리케이션 디렉터리를 기준으로 한 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = app_path();
@@ -1460,7 +1460,7 @@ $path = app_path('Http/Controllers/Controller.php');
 #### `base_path()`
 
 <!-- The `base_path` function returns the fully qualified path to your application's root directory. You may also use the `base_path` function to generate a fully qualified path to a given file relative to the project root directory: -->
-`base_path` 함수는 애플리케이션의 루트 디렉터리에 대한 전체 경로를 반환합니다. 또한 `base_path` 함수를 사용해 프로젝트 루트 디렉터리를 기준으로 특정 파일의 전체 경로를 생성할 수도 있습니다.
+`base_path` 함수는 애플리케이션의 루트 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `base_path` 함수를 사용하여 프로젝트 루트 디렉터리를 기준으로 한 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = base_path();
@@ -1473,7 +1473,7 @@ $path = base_path('vendor/bin');
 #### `config_path()`
 
 <!-- The `config_path` function returns the fully qualified path to your application's `config` directory. You may also use the `config_path` function to generate a fully qualified path to a given file within the application's configuration directory: -->
-`config_path` 함수는 애플리케이션의 `config` 디렉터리 전체 경로를 반환합니다. 또한 `config_path` 함수를 사용해 설정 디렉터리 내 특정 파일의 전체 경로도 생성할 수 있습니다.
+`config_path` 함수는 애플리케이션의 `config` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `config_path` 함수를 사용하여 애플리케이션의 설정 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = config_path();
@@ -1486,7 +1486,7 @@ $path = config_path('app.php');
 #### `database_path()`
 
 <!-- The `database_path` function returns the fully qualified path to your application's `database` directory. You may also use the `database_path` function to generate a fully qualified path to a given file within the database directory: -->
-`database_path` 함수는 애플리케이션의 `database` 디렉터리 전체 경로를 반환합니다. 또한 `database_path` 함수를 사용해 데이터베이스 디렉터리 내 특정 파일의 전체 경로도 생성할 수 있습니다.
+`database_path` 함수는 애플리케이션의 `database` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `database_path` 함수를 사용하여 데이터베이스 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = database_path();
@@ -1511,7 +1511,7 @@ $path = mix('css/app.css');
 #### `public_path()`
 
 <!-- The `public_path` function returns the fully qualified path to your application's `public` directory. You may also use the `public_path` function to generate a fully qualified path to a given file within the public directory: -->
-`public_path` 함수는 애플리케이션의 `public` 디렉토리에 대한 전체 경로를 반환합니다. 또한, `public_path` 함수에 파일명을 인자로 전달하여 public 디렉토리 내부의 특정 파일에 대한 전체 경로도 생성할 수 있습니다.
+`public_path` 함수는 애플리케이션의 `public` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `public_path` 함수를 사용하여 public 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = public_path();
@@ -1524,7 +1524,7 @@ $path = public_path('css/app.css');
 #### `resource_path()`
 
 <!-- The `resource_path` function returns the fully qualified path to your application's `resources` directory. You may also use the `resource_path` function to generate a fully qualified path to a given file within the resources directory: -->
-`resource_path` 함수는 애플리케이션의 `resources` 디렉토리에 대한 전체 경로를 반환합니다. 또한, `resource_path` 함수에 파일명을 인자로 전달하여 resources 디렉토리 내부의 특정 파일에 대한 전체 경로도 생성할 수 있습니다.
+`resource_path` 함수는 애플리케이션의 `resources` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `resource_path` 함수를 사용하여 resources 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = resource_path();
@@ -1537,7 +1537,7 @@ $path = resource_path('sass/app.scss');
 #### `storage_path()`
 
 <!-- The `storage_path` function returns the fully qualified path to your application's `storage` directory. You may also use the `storage_path` function to generate a fully qualified path to a given file within the storage directory: -->
-`storage_path` 함수는 애플리케이션의 `storage` 디렉토리에 대한 전체 경로를 반환합니다. 또한, `storage_path` 함수에 파일명을 인자로 전달하여 storage 디렉토리 내부의 특정 파일에 대한 전체 경로도 생성할 수 있습니다.
+`storage_path` 함수는 애플리케이션의 `storage` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `storage_path` 함수를 사용하여 storage 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = storage_path();
@@ -1563,14 +1563,14 @@ echo __('messages.welcome');
 ```
 
 <!-- If the specified translation string or key does not exist, the `__` function will return the given value. So, using the example above, the `__` function would return `messages.welcome` if that translation key does not exist. -->
-지정한 번역 문자열이나 키가 존재하지 않는 경우, `__` 함수는 입력한 값을 그대로 반환합니다. 예를 들어 위 예시에서 해당 번역 키가 존재하지 않으면 `__` 함수가 `messages.welcome`을 그대로 반환합니다.
+만약 지정한 번역 문자열이나 키가 존재하지 않을 경우, `__` 함수는 전달된 값을 그대로 반환합니다. 따라서 위 예시에서 해당 번역 키가 존재하지 않으면 `__` 함수는 `messages.welcome`을 그대로 반환합니다.
 
 <a name="method-class-basename"></a>
 <!-- #### `class_basename()` -->
 #### `class_basename()`
 
 <!-- The `class_basename` function returns the class name of the given class with the class's namespace removed: -->
-`class_basename` 함수는 네임스페이스를 제외한 상태로 주어진 클래스의 클래스명만 반환합니다.
+`class_basename` 함수는 네임스페이스를 제외하고, 주어진 클래스의 클래스명만 반환합니다.
 
 ```
 $class = class_basename('Foo\Bar\Baz');
@@ -1596,7 +1596,7 @@ echo e('<html>foo</html>');
 #### `preg_replace_array()`
 
 <!-- The `preg_replace_array` function replaces a given pattern in the string sequentially using an array: -->
-`preg_replace_array` 함수는 배열을 이용해 문자열 내의 지정된 패턴을 순차적으로 치환합니다.
+`preg_replace_array` 함수는 문자열 내의 지정된 패턴을 배열의 값으로 순차적으로 치환합니다.
 
 ```
 $string = 'The event will take place between :start and :end';
@@ -1611,7 +1611,7 @@ $replaced = preg_replace_array('/:[a-z_]+/', ['8:30', '9:00'], $string);
 #### `Str::after()`
 
 <!-- The `Str::after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`Str::after` 메서드는 문자열 내에서 지정한 값 이후의 모든 내용을 반환합니다. 만약 지정한 값이 문자열에 포함되어 있지 않으면 전체 문자열을 반환합니다.
+`Str::after` 메서드는 지정한 문자열 뒤에 나오는 모든 값을 반환합니다. 만약 지정한 값이 문자열 내에 없으면 전체 문자열이 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1626,7 +1626,7 @@ $slice = Str::after('This is my name', 'This is');
 #### `Str::afterLast()`
 
 <!-- The `Str::afterLast` method returns everything after the last occurrence of the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`Str::afterLast` 메서드는 문자열 내에서 지정한 값이 마지막으로 나타난 이후의 모든 내용을 반환합니다. 지정한 값이 문자열 내에 없으면 전체 문자열을 반환합니다.
+`Str::afterLast` 메서드는 문자열 내에서 지정한 값의 마지막 등장 이후에 나오는 모든 내용을 반환합니다. 지정한 값이 문자열 내에 없으면 전체 문자열이 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1641,7 +1641,7 @@ $slice = Str::afterLast('App\Http\Controllers\Controller', '\\');
 #### `Str::ascii()`
 
 <!-- The `Str::ascii` method will attempt to transliterate the string into an ASCII value: -->
-`Str::ascii` 메서드는 주어진 문자열을 ASCII 문자로 변환하려고 시도합니다.
+`Str::ascii` 메서드는 문자열을 ASCII 값으로 변환할 수 있도록 시도합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1671,7 +1671,7 @@ $slice = Str::before('This is my name', 'my name');
 #### `Str::beforeLast()`
 
 <!-- The `Str::beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`Str::beforeLast` 메서드는 문자열 내에서 지정한 값이 마지막으로 나타나기 전까지의 모든 내용을 반환합니다.
+`Str::beforeLast` 메서드는 문자열 내에서 지정한 값의 마지막 등장 이전까지의 모든 내용을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1686,7 +1686,7 @@ $slice = Str::beforeLast('This is my name', 'is');
 #### `Str::between()`
 
 <!-- The `Str::between` method returns the portion of a string between two values: -->
-`Str::between` 메서드는 문자열 안에서 두 값 사이에 있는 부분 문자열을 반환합니다.
+`Str::between` 메서드는 문자열에서 두 값 사이에 있는 부분 문자열을 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1701,7 +1701,7 @@ $slice = Str::between('This is my name', 'This', 'name');
 #### `Str::camel()`
 
 <!-- The `Str::camel` method converts the given string to `camelCase`: -->
-`Str::camel` 메서드는 주어진 문자열을 `camelCase` 형태로 변환합니다.
+`Str::camel` 메서드는 주어진 문자열을 `camelCase` 형식으로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1727,7 +1727,7 @@ $contains = Str::contains('This is my name', 'my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-값의 배열을 전달할 수도 있으며, 이 경우 주어진 문자열에 배열 중 하나라도 포함돼 있는지 확인합니다.
+동일한 방식으로 값의 배열을 전달하여, 주어진 문자열이 배열 내의 값들 중 하나라도 포함하고 있는지 검사할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1742,7 +1742,7 @@ $contains = Str::contains('This is my name', ['my', 'foo']);
 #### `Str::containsAll()`
 
 <!-- The `Str::containsAll` method determines if the given string contains all of the values in a given array: -->
-`Str::containsAll` 메서드는 주어진 문자열이 배열 내의 모든 값을 모두 포함하는지 확인합니다.
+`Str::containsAll` 메서드는 주어진 문자열이 배열에 있는 모든 값을 모두 포함하는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1787,7 +1787,7 @@ $result = Str::endsWith('This is my name', ['this', 'foo']);
 #### `Str::finish()`
 
 <!-- The `Str::finish` method adds a single instance of the given value to a string if it does not already end with that value: -->
-`Str::finish` 메서드는 문자열이 지정한 값으로 끝나지 않는 경우, 해당 값을 문자열 끝에 단 한 번 추가합니다.
+`Str::finish` 메서드는 주어진 문자열이 지정된 값으로 끝나지 않을 경우, 그 값을 한 번만 덧붙여줍니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1806,7 +1806,7 @@ $adjusted = Str::finish('this/string/', '/');
 #### `Str::headline()`
 
 <!-- The `Str::headline` method will convert strings delimited by casing, hyphens, or underscores into a space delimited string with each word's first letter capitalized: -->
-`Str::headline` 메서드는 대소문자, 하이픈(-), 밑줄(_)로 구분된 문자열을 각 단어의 첫 글자가 대문자인 공백 구분 문자열로 변환합니다.
+`Str::headline` 메서드는 대소문자 구분, 하이픈, 밑줄 등으로 구분되어 있는 문자열을 띄어쓰기로 구분된 문자열로 바꾸고, 각 단어의 첫 글자를 대문자로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1825,7 +1825,7 @@ $headline = Str::headline('EmailNotificationSent');
 #### `Str::is()`
 
 <!-- The `Str::is` method determines if a given string matches a given pattern. Asterisks may be used as wildcard values: -->
-`Str::is` 메서드는 주어진 문자열이 특정 패턴과 일치하는지 확인합니다. 와일드카드 값으로 별표(*)를 사용할 수 있습니다.
+`Str::is` 메서드는 주어진 문자열이 지정한 패턴과 일치하는지 확인합니다. 애스터리스크(asterisk)를 와일드카드 값으로 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1863,7 +1863,7 @@ $isAscii = Str::isAscii('ü');
 #### `Str::isUuid()`
 
 <!-- The `Str::isUuid` method determines if the given string is a valid UUID: -->
-`Str::isUuid` 메서드는 주어진 문자열이 올바른 UUID 형식인지 확인합니다.
+`Str::isUuid` 메서드는 주어진 문자열이 유효한 UUID인지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1882,7 +1882,7 @@ $isUuid = Str::isUuid('laravel');
 #### `Str::kebab()`
 
 <!-- The `Str::kebab` method converts the given string to `kebab-case`: -->
-`Str::kebab` 메서드는 문자열을 `kebab-case` 형태로 변환합니다.
+`Str::kebab` 메서드는 주어진 문자열을 `kebab-case`로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1912,7 +1912,7 @@ $length = Str::length('Laravel');
 #### `Str::limit()`
 
 <!-- The `Str::limit` method truncates the given string to the specified length: -->
-`Str::limit` 메서드는 주어진 문자열을 지정한 길이까지만 잘라 반환합니다.
+`Str::limit` 메서드는 주어진 문자열을 지정한 길이만큼 잘라줍니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1923,7 +1923,7 @@ $truncated = Str::limit('The quick brown fox jumps over the lazy dog', 20);
 ```
 
 <!-- You may pass a third argument to the method to change the string that will be appended to the end of the truncated string: -->
-세 번째 인자를 전달하여 잘린 문자열 끝에 붙일 문자열을 변경할 수도 있습니다.
+이 메서드의 세 번째 인수로, 잘린 문자열 끝에 붙일 문자열을 지정할 수도 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1974,7 +1974,7 @@ $html = Str::markdown('# Taylor <b>Otwell</b>', [
 #### `Str::mask()`
 
 <!-- The `Str::mask` method masks a portion of a string with a repeated character, and may be used to obfuscate segments of strings such as email addresses and phone numbers: -->
-`Str::mask` 메서드는 문자열의 일부를 지정한 문자로 반복해서 덮어씌워 마스킹합니다. 이 기능은 이메일, 휴대폰 번호 등 문자열의 일부를 숨길 때 유용합니다.
+`Str::mask` 메서드는 문자열의 일부분을 지정한 문자를 반복해서 마스킹(감춤 처리)할 수 있으며, 이메일 주소나 전화번호 일부를 숨기는데 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -1985,7 +1985,7 @@ $string = Str::mask('taylor@example.com', '*', 3);
 ```
 
 <!-- If needed, you provide a negative number as the third argument to the `mask` method, which will instruct the method to begin masking at the given distance from the end of the string: -->
-필요하다면 `mask` 메서드의 세 번째 인자에 음수를 전달하여 문자열 끝에서부터의 거리로 마스킹을 시작하도록 할 수 있습니다.
+필요하다면, `mask` 메서드의 세 번째 인수에 음수를 전달해 문자열 끝에서부터 일정 거리를 기준으로 마스킹을 시작하도록 할 수도 있습니다.
 
 ```
 $string = Str::mask('taylor@example.com', '*', -15, 3);
@@ -1998,7 +1998,7 @@ $string = Str::mask('taylor@example.com', '*', -15, 3);
 #### `Str::orderedUuid()`
 
 <!-- The `Str::orderedUuid` method generates a "timestamp first" UUID that may be efficiently stored in an indexed database column. Each UUID that is generated using this method will be sorted after UUIDs previously generated using the method: -->
-`Str::orderedUuid` 메서드는 인덱스가 적용된 데이터베이스 컬럼에 효율적으로 저장될 수 있는 "타임스탬프 우선(timestamp first)" UUID를 생성합니다. 이 메서드를 통해 생성된 각 UUID는 이전에 생성된 UUID보다 정렬상 뒤에 오도록 만들어집니다.
+`Str::orderedUuid` 메서드는 "타임스탬프가 먼저 오는" UUID를 생성하여 인덱스가 설정된 데이터베이스 컬럼에 효율적으로 저장할 수 있도록 합니다. 이 메서드로 생성된 각 UUID는 이전에 생성된 UUID들 뒤에 정렬되어 저장됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2011,7 +2011,7 @@ return (string) Str::orderedUuid();
 #### `Str::padBoth()`
 
 <!-- The `Str::padBoth` method wraps PHP's `str_pad` function, padding both sides of a string with another string until the final string reaches a desired length: -->
-`Str::padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸서, 문자열의 양쪽에 지정한 문자열을 붙여 원하는 길이까지 채웁니다.
+`Str::padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸며, 문자열 양쪽을 지정한 문자열로 채워, 원하는 길이만큼 맞춥니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2030,7 +2030,7 @@ $padded = Str::padBoth('James', 10);
 #### `Str::padLeft()`
 
 <!-- The `Str::padLeft` method wraps PHP's `str_pad` function, padding the left side of a string with another string until the final string reaches a desired length: -->
-`Str::padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸, 문자열의 왼쪽에 지정한 문자열을 덧붙여 원하는 길이까지 채웁니다.
+`Str::padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸며, 문자열의 왼쪽을 지정한 문자열로 채워, 원하는 길이만큼 맞춥니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2049,7 +2049,7 @@ $padded = Str::padLeft('James', 10);
 #### `Str::padRight()`
 
 <!-- The `Str::padRight` method wraps PHP's `str_pad` function, padding the right side of a string with another string until the final string reaches a desired length: -->
-`Str::padRight` 메서드는 PHP의 `str_pad` 함수를 감싸, 문자열의 오른쪽에 지정한 문자열을 덧붙여 원하는 길이까지 채웁니다.
+`Str::padRight` 메서드는 PHP의 `str_pad` 함수를 감싸며, 문자열의 오른쪽을 지정한 문자열로 채워, 원하는 길이만큼 맞춥니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2083,7 +2083,7 @@ $plural = Str::plural('child');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-두 번째 인수로 정수를 제공하여, 문자열을 단수 또는 복수형으로 받을 수 있습니다.
+이 함수의 두 번째 인수로 정수를 전달하면, 문자열의 복수 혹은 단수형을 해당 수에 맞추어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2117,7 +2117,7 @@ $plural = Str::pluralStudly('UserFeedback');
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-이 함수에도 두 번째 인수로 정수를 제공하여 단수 또는 복수형을 반환하도록 할 수 있습니다.
+이 메서드 역시 두 번째 인수로 정수를 전달해 복수 또는 단수형 반환을 제어할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2150,7 +2150,7 @@ $random = Str::random(40);
 #### `Str::remove()`
 
 <!-- The `Str::remove` method removes the given value or array of values from the string: -->
-`Str::remove` 메서드는 주어진 값이나 값의 배열을 문자열에서 제거합니다.
+`Str::remove` 메서드는 주어진 값(또는 값의 배열)을 문자열에서 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2163,14 +2163,14 @@ $removed = Str::remove('e', $string);
 ```
 
 <!-- You may also pass `false` as a third argument to the `remove` method to ignore case when removing strings. -->
-또한 `remove` 메서드의 세 번째 인자로 `false`를 전달하면 대소문자를 구분하지 않고 문자열을 제거할 수 있습니다.
+문자열을 제거할 때 대소문자를 구분하지 않게 하려면, `remove` 메서드의 세 번째 인수로 `false`를 전달할 수 있습니다.
 
 <a name="method-str-replace"></a>
 <!-- #### `Str::replace()` -->
 #### `Str::replace()`
 
 <!-- The `Str::replace` method replaces a given string within the string: -->
-`Str::replace` 메서드는 문자열 내에서 지정한 문자열을 다른 문자열로 교체합니다.
+`Str::replace` 메서드는 문자열 내의 지정한 값을 새 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2187,7 +2187,7 @@ $replaced = Str::replace('8.x', '9.x', $string);
 #### `Str::replaceArray()`
 
 <!-- The `Str::replaceArray` method replaces a given value in the string sequentially using an array: -->
-`Str::replaceArray` 메서드는 주어진 문자열에서 지정된 값을 배열의 요소로 순차적으로 교체합니다.
+`Str::replaceArray` 메서드는 문자열 내의 특정 값을 배열의 값으로 순차적으로 바꿉니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2204,7 +2204,7 @@ $replaced = Str::replaceArray('?', ['8:30', '9:00'], $string);
 #### `Str::replaceFirst()`
 
 <!-- The `Str::replaceFirst` method replaces the first occurrence of a given value in a string: -->
-`Str::replaceFirst` 메서드는 문자열에서 지정한 값이 처음 등장하는 부분만 교체합니다.
+`Str::replaceFirst` 메서드는 주어진 문자열에서, 첫 번째로 등장하는 값을 새 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2219,7 +2219,7 @@ $replaced = Str::replaceFirst('the', 'a', 'the quick brown fox jumps over the la
 #### `Str::replaceLast()`
 
 <!-- The `Str::replaceLast` method replaces the last occurrence of a given value in a string: -->
-`Str::replaceLast` 메서드는 문자열에서 지정한 값이 마지막으로 등장하는 부분만 교체합니다.
+`Str::replaceLast` 메서드는 주어진 문자열에서, 마지막으로 등장하는 값을 새 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2234,7 +2234,7 @@ $replaced = Str::replaceLast('the', 'a', 'the quick brown fox jumps over the laz
 #### `Str::reverse()`
 
 <!-- The `Str::reverse` method reverses the given string: -->
-`Str::reverse` 메서드는 주어진 문자열을 뒤집어서 반환합니다.
+`Str::reverse` 메서드는 주어진 문자열을 거꾸로 뒤집어 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2268,7 +2268,7 @@ $singular = Str::singular('children');
 #### `Str::slug()`
 
 <!-- The `Str::slug` method generates a URL friendly "slug" from the given string: -->
-`Str::slug` 메서드는 주어진 문자열로부터 URL에 적합한 슬러그(slug)를 생성합니다.
+`Str::slug` 메서드는 주어진 문자열을 URL에 적합한 "슬러그"로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2283,7 +2283,7 @@ $slug = Str::slug('Laravel 5 Framework', '-');
 #### `Str::snake()`
 
 <!-- The `Str::snake` method converts the given string to `snake_case`: -->
-`Str::snake` 메서드는 주어진 문자열을 `snake_case`로 변환합니다.
+`Str::snake` 메서드는 주어진 문자열을 `snake_case` 형태로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2302,7 +2302,7 @@ $converted = Str::snake('fooBar', '-');
 #### `Str::start()`
 
 <!-- The `Str::start` method adds a single instance of the given value to a string if it does not already start with that value: -->
-`Str::start` 메서드는 주어진 값으로 문자열이 시작하지 않으면 한 번만 그 값을 문자열 앞에 추가합니다.
+`Str::start` 메서드는 주어진 값으로 시작하지 않을 경우, 해당 값을 문자열의 맨 앞에 한 번만 추가합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2321,7 +2321,7 @@ $adjusted = Str::start('/this/string', '/');
 #### `Str::startsWith()`
 
 <!-- The `Str::startsWith` method determines if the given string begins with the given value: -->
-`Str::startsWith` 메서드는 주어진 문자열이 특정 값으로 시작하는지 확인합니다.
+`Str::startsWith` 메서드는 주어진 문자열이 특정 값으로 시작하는지 여부를 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2332,7 +2332,7 @@ $result = Str::startsWith('This is my name', 'This');
 ```
 
 <!-- If an array of possible values is passed, the `startsWith` method will return `true` if the string begins with any of the given values: -->
-가능한 값들의 배열을 전달하면, `startsWith` 메서드는 문자열이 배열 내 값 중 어느 하나로 시작하는 경우 `true`를 반환합니다.
+가능한 값들의 배열을 전달하면, `startsWith` 메서드는 전달된 값 중 어느 하나라도 문자열의 시작에 있을 때 `true`를 반환합니다.
 
 ```
 $result = Str::startsWith('This is my name', ['This', 'That', 'There']);
@@ -2360,7 +2360,7 @@ $converted = Str::studly('foo_bar');
 #### `Str::substr()`
 
 <!-- The `Str::substr` method returns the portion of string specified by the start and length parameters: -->
-`Str::substr` 메서드는 시작 위치와 길이 인자로 지정한 부분 문자열을 반환합니다.
+`Str::substr` 메서드는 지정한 시작 인덱스와 길이만큼, 주어진 문자열의 일부를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2375,7 +2375,7 @@ $converted = Str::substr('The Laravel Framework', 4, 7);
 #### `Str::substrCount()`
 
 <!-- The `Str::substrCount` method returns the number of occurrences of a given value in the given string: -->
-`Str::substrCount` 메서드는 주어진 문자열에서 지정한 값이 몇 번 나타나는지 반환합니다.
+`Str::substrCount` 메서드는 주어진 문자열 내에서 특정 값이 몇 번 나타나는지 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2390,7 +2390,7 @@ $count = Str::substrCount('If you like ice cream, you will like snow cones.', 'l
 #### `Str::substrReplace()`
 
 <!-- The `Str::substrReplace` method replaces text within a portion of a string, starting at the position specified by the third argument and replacing the number of characters specified by the fourth argument. Passing `0` to the method's fourth argument will insert the string at the specified position without replacing any of the existing characters in the string: -->
-`Str::substrReplace` 메서드는 세 번째 인자로 전달한 위치에서 네 번째 인자로 지정한 문자 수만큼을 새로운 문자열로 교체합니다. 네 번째 인자에 `0`을 전달하면 해당 위치에 문자열을 삽입하고 원래 문자는 남겨둡니다.
+`Str::substrReplace` 메서드는 문자열의 일부 구간을 선택한 텍스트로 교체해줍니다. 세 번째 인수로는 시작 위치를, 네 번째 인수로는 교체할 문자 수를 지정합니다. 네 번째 인수에 `0`을 전달하면, 기존 문자를 지우지 않고 해당 위치에 새로운 문자열을 삽입합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2422,7 +2422,7 @@ $converted = Str::title('a nice title uses the correct case');
 #### `Str::toHtmlString()`
 
 <!-- The `Str::toHtmlString` method converts the string instance to an instance of `Illuminate\Support\HtmlString`, which may be displayed in Blade templates: -->
-`Str::toHtmlString` 메서드는 문자열 인스턴스를 `Illuminate\Support\HtmlString` 인스턴스로 변환하여, Blade 템플릿 등에서 사용할 수 있게 해줍니다.
+`Str::toHtmlString` 메서드는 문자열 인스턴스를 `Illuminate\Support\HtmlString` 타입으로 변환하여, Blade 템플릿에서 출력할 수 있도록 합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2435,7 +2435,7 @@ $htmlString = Str::of('Nuno Maduro')->toHtmlString();
 #### `Str::ucfirst()`
 
 <!-- The `Str::ucfirst` method returns the given string with the first character capitalized: -->
-`Str::ucfirst` 메서드는 주어진 문자열의 첫 글자를 대문자로 변환하여 반환합니다.
+`Str::ucfirst` 메서드는 주어진 문자열에서 첫 번째 문자를 대문자로 변환해서 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2450,7 +2450,7 @@ $string = Str::ucfirst('foo bar');
 #### `Str::upper()`
 
 <!-- The `Str::upper` method converts the given string to uppercase: -->
-`Str::upper` 메서드는 주어진 문자열을 모두 대문자로 변환합니다.
+`Str::upper` 메서드는 전달된 문자열을 모두 대문자로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2465,7 +2465,7 @@ $string = Str::upper('laravel');
 #### `Str::uuid()`
 
 <!-- The `Str::uuid` method generates a UUID (version 4): -->
-`Str::uuid` 메서드는 UUID(버전 4)를 생성합니다.
+`Str::uuid` 메서드는 UUID(버전 4)를 생성합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2478,7 +2478,7 @@ return (string) Str::uuid();
 #### `Str::wordCount()`
 
 <!-- The `Str::wordCount` method returns the number of words that a string contains: -->
-`Str::wordCount` 메서드는 문자열에 포함된 단어의 개수를 반환합니다.
+`Str::wordCount` 메서드는 문자열에 포함된 단어의 개수를 반환합니다:
 
 ```php
 use Illuminate\Support\Str;
@@ -2491,7 +2491,7 @@ Str::wordCount('Hello, world!'); // 2
 #### `Str::words()`
 
 <!-- The `Str::words` method limits the number of words in a string. An additional string may be passed to this method via its third argument to specify which string should be appended to the end of the truncated string: -->
-`Str::words` 메서드는 문자열의 단어 수를 제한합니다. 세 번째 인자로 추가 문자열을 전달하면 잘린 문자열 뒤에 붙입니다.
+`Str::words` 메서드는 문자열의 단어 개수를 제한합니다. 세 번째 인수로 추가 문자열을 전달해, 잘린 문자열의 끝에 어떤 문자열을 붙일지 지정할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2506,14 +2506,14 @@ return Str::words('Perfectly balanced, as all things should be.', 3, ' >>>');
 #### `trans()`
 
 <!-- The `trans` function translates the given translation key using your [localization files](/docs/8.x/localization): -->
-`trans` 함수는 주어진 번역 키를 [localization files](/docs/8.x/localization)을 사용하여 번역합니다.
+`trans` 함수는 [localization files](/docs/8.x/localization)을 사용하여 전달된 번역 키를 번역합니다:
 
 ```
 echo trans('messages.welcome');
 ```
 
 <!-- If the specified translation key does not exist, the `trans` function will return the given key. So, using the example above, the `trans` function would return `messages.welcome` if the translation key does not exist. -->
-지정한 번역 키가 존재하지 않으면, `trans` 함수는 해당 키를 그대로 반환합니다. 위 예시에서 번역 키가 존재하지 않으면 `trans` 함수는 `messages.welcome`을 반환합니다.
+지정한 번역 키가 존재하지 않을 경우, `trans` 함수는 전달된 키 자체를 반환합니다. 따라서 위 예시에서 해당 키가 없다면 `trans` 함수는 `messages.welcome`을 반환합니다.
 
 <a name="method-trans-choice"></a>
 <!-- #### `trans_choice()` -->
@@ -2527,21 +2527,21 @@ echo trans_choice('messages.notifications', $unreadCount);
 ```
 
 <!-- If the specified translation key does not exist, the `trans_choice` function will return the given key. So, using the example above, the `trans_choice` function would return `messages.notifications` if the translation key does not exist. -->
-지정한 번역 키가 존재하지 않으면, `trans_choice` 함수는 해당 키를 그대로 반환합니다. 위 예시에서 번역 키가 존재하지 않으면 `trans_choice` 함수는 `messages.notifications`를 반환합니다.
+지정한 번역 키가 존재하지 않을 경우, `trans_choice` 함수는 전달된 키 자체를 반환합니다. 위 예시에서는 번역 키가 없다면 `trans_choice` 함수가 `messages.notifications`를 반환합니다.
 
 <a name="fluent-strings"></a>
 <!-- ## Fluent Strings -->
 ## Fluent Strings
 
 <!-- Fluent strings provide a more fluent, object-oriented interface for working with string values, allowing you to chain multiple string operations together using a more readable syntax compared to traditional string operations. -->
-Fluent 문자열은 문자열을 다루기 위한 더 읽기 쉽고 명확한, 객체 지향적 방식의 인터페이스를 제공합니다. 여러 문자열 조작을 메서드 체이닝 방식으로 연속해서 수행할 수 있습니다.
+플루언트 문자열은 메서드를 이어 호출하여 문자열 값을 다룰 수 있는 객체 지향적 인터페이스를 제공합니다. 이를 사용하면 여러 문자열 작업을 전통적인 방식보다 가독성 높게 체이닝하여 연결해서 사용할 수 있습니다.
 
 <a name="method-fluent-str-after"></a>
 <!-- #### `after` -->
 #### `after`
 
 <!-- The `after` method returns everything after the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`after` 메서드는 문자열에서 지정한 값 이후의 모든 내용을 반환합니다. 지정한 값이 문자열 내에 없으면 전체 문자열이 반환됩니다.
+`after` 메서드는 문자열에서 지정한 값 다음의 모든 내용을 반환합니다. 만약 지정한 값이 문자열 내에 없다면, 전체 문자열이 반환됩니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2556,7 +2556,7 @@ $slice = Str::of('This is my name')->after('This is');
 #### `afterLast`
 
 <!-- The `afterLast` method returns everything after the last occurrence of the given value in a string. The entire string will be returned if the value does not exist within the string: -->
-`afterLast` 메서드는 지정한 값이 마지막으로 등장한 이후의 모든 내용을 문자열에서 반환합니다. 지정한 값이 없다면 전체 문자열이 반환됩니다.
+`afterLast` 메서드는 문자열에서 지정한 값이 마지막으로 등장한 이후의 모든 내용을 반환합니다. 만약 지정한 값이 없다면, 전체 문자열을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2571,7 +2571,7 @@ $slice = Str::of('App\Http\Controllers\Controller')->afterLast('\\');
 #### `append`
 
 <!-- The `append` method appends the given values to the string: -->
-`append` 메서드는 주어진 값을 문자열에 덧붙입니다.
+`append` 메서드는 전달된 값을 문자열 끝에 덧붙입니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2627,7 +2627,7 @@ $string = Str::of('/foo/bar/baz.jpg')->basename('.jpg');
 #### `before`
 
 <!-- The `before` method returns everything before the given value in a string: -->
-`before` 메서드는 문자열에서 지정한 값 앞의 모든 내용을 반환합니다.
+`before` 메서드는 문자열에서 지정한 값 앞까지의 모든 내용을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2642,7 +2642,7 @@ $slice = Str::of('This is my name')->before('my name');
 #### `beforeLast`
 
 <!-- The `beforeLast` method returns everything before the last occurrence of the given value in a string: -->
-`beforeLast` 메서드는 지정한 값이 마지막으로 등장하기 전까지의 문자열을 반환합니다.
+`beforeLast` 메서드는 지정한 값이 마지막으로 등장하기 전까지의 모든 내용을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2657,7 +2657,7 @@ $slice = Str::of('This is my name')->beforeLast('is');
 #### `between`
 
 <!-- The `between` method returns the portion of a string between two values: -->
-`between` 메서드는 두 값 사이에 위치한 문자열 부분을 반환합니다.
+`between` 메서드는 두 값 사이에 위치한 문자열의 일부를 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2672,7 +2672,7 @@ $converted = Str::of('This is my name')->between('This', 'name');
 #### `camel`
 
 <!-- The `camel` method converts the given string to `camelCase`: -->
-`camel` 메서드는 주어진 문자열을 `camelCase`로 변환합니다.
+`camel` 메서드는 전달된 문자열을 `camelCase`로 변환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2687,7 +2687,7 @@ $converted = Str::of('foo_bar')->camel();
 #### `contains`
 
 <!-- The `contains` method determines if the given string contains the given value. This method is case sensitive: -->
-`contains` 메서드는 주어진 문자열이 지정한 값을 포함하고 있는지 판별합니다. 이 메서드는 대소문자를 구분합니다.
+`contains` 메서드는 문자열에 특정 값이 포함되어 있는지 확인합니다. 이 메서드는 대소문자를 구분합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2698,7 +2698,7 @@ $contains = Str::of('This is my name')->contains('my');
 ```
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-값의 배열을 전달하면, 주어진 문자열이 배열 내 값 중 하나라도 포함하는지 확인할 수 있습니다.
+여러 값을 배열로 전달하여, 그 중 하나라도 포함되어 있는지 확인할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2713,7 +2713,7 @@ $contains = Str::of('This is my name')->contains(['my', 'foo']);
 #### `containsAll`
 
 <!-- The `containsAll` method determines if the given string contains all of the values in the given array: -->
-`containsAll` 메서드는 주어진 문자열이 배열 내 모든 값들을 포함하고 있는지 판별합니다.
+`containsAll` 메서드는 지정한 배열에 있는 모든 값이 문자열에 포함되어 있는지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2728,7 +2728,7 @@ $containsAll = Str::of('This is my name')->containsAll(['my', 'name']);
 #### `dirname`
 
 <!-- The `dirname` method returns the parent directory portion of the given string: -->
-`dirname` 메서드는 주어진 문자열에서 상위 디렉터리 위치만 반환합니다.
+`dirname` 메서드는 전달된 문자열에서 상위 디렉터리 부분을 반환합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2739,7 +2739,7 @@ $string = Str::of('/foo/bar/baz')->dirname();
 ```
 
 <!-- If necessary, you may specify how many directory levels you wish to trim from the string: -->
-필요하다면 몇 단계의 디렉터리 레벨까지 잘라낼지를 지정할 수 있습니다.
+필요하다면, 제거할 디렉터리의 레벨 수를 지정할 수도 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2754,7 +2754,7 @@ $string = Str::of('/foo/bar/baz')->dirname(2);
 #### `endsWith`
 
 <!-- The `endsWith` method determines if the given string ends with the given value: -->
-`endsWith` 메서드는 주어진 문자열이 특정 값으로 끝나는지 확인합니다.
+`endsWith` 메서드는 문자열이 지정한 값으로 끝나는지를 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2765,7 +2765,7 @@ $result = Str::of('This is my name')->endsWith('name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-값의 배열을 전달하면, 주어진 문자열이 배열 내 값 중 하나로 끝나는지 확인할 수 있습니다.
+여러 값을 배열로 전달하면, 문자열이 그중 하나의 값으로 끝나는지 확인할 수 있습니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2784,7 +2784,7 @@ $result = Str::of('This is my name')->endsWith(['this', 'foo']);
 #### `exactly`
 
 <!-- The `exactly` method determines if the given string is an exact match with another string: -->
-`exactly` 메서드는 주어진 문자열이 다른 문자열과 정확히 일치하는지 확인합니다.
+`exactly` 메서드는 주어진 문자열이 다른 문자열과 정확하게 일치하는지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2815,7 +2815,7 @@ $collection = Str::of('foo bar baz')->explode(' ');
 #### `finish`
 
 <!-- The `finish` method adds a single instance of the given value to a string if it does not already end with that value: -->
-`finish` 메서드는 문자열이 이미 해당 값으로 끝나지 않는 경우, 주어진 값을 한 번만 문자열 끝에 추가합니다.
+`finish` 메서드는, 문자열이 지정한 값으로 끝나지 않는 경우, 해당 값을 한 번만 문자열 끝에 덧붙입니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2834,7 +2834,7 @@ $adjusted = Str::of('this/string/')->finish('/');
 #### `is`
 
 <!-- The `is` method determines if a given string matches a given pattern. Asterisks may be used as wildcard values -->
-`is` 메서드는 주어진 문자열이 특정 패턴과 일치하는지 확인합니다. 이 때 별표(*)를 와일드카드 문자로 사용할 수 있습니다.
+`is` 메서드는 문자열이 주어진 패턴과 일치하는지 확인합니다. 이때, 별표(*)를 와일드카드로 사용할 수 있습니다
 
 ```
 use Illuminate\Support\Str;
@@ -2853,7 +2853,7 @@ $matches = Str::of('foobar')->is('baz*');
 #### `isAscii`
 
 <!-- The `isAscii` method determines if a given string is an ASCII string: -->
-`isAscii` 메서드는 주어진 문자열이 ASCII 문자열인지 판별합니다.
+`isAscii` 메서드는 문자열이 ASCII 문자열인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2872,7 +2872,7 @@ $result = Str::of('ü')->isAscii();
 #### `isEmpty`
 
 <!-- The `isEmpty` method determines if the given string is empty: -->
-`isEmpty` 메서드는 주어진 문자열이 비어 있는지를 확인합니다.
+`isEmpty` 메서드는 문자열이 비어있는지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2891,7 +2891,7 @@ $result = Str::of('Laravel')->trim()->isEmpty();
 #### `isNotEmpty`
 
 <!-- The `isNotEmpty` method determines if the given string is not empty: -->
-`isNotEmpty` 메서드는 주어진 문자열이 비어 있지 않은지를 확인합니다.
+`isNotEmpty` 메서드는 문자열이 비어있지 않은지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2910,7 +2910,7 @@ $result = Str::of('Laravel')->trim()->isNotEmpty();
 #### `isUuid`
 
 <!-- The `isUuid` method determines if a given string is a UUID: -->
-`isUuid` 메서드는 주어진 문자열이 UUID인지 판별합니다.
+`isUuid` 메서드는 문자열이 UUID 형식인지 확인합니다:
 
 ```
 use Illuminate\Support\Str;
@@ -2959,7 +2959,7 @@ $length = Str::of('Laravel')->length();
 #### `limit`
 
 <!-- The `limit` method truncates the given string to the specified length: -->
-`limit` 메서드는 주어진 문자열을 지정한 길이만큼만 잘라내어 반환합니다.
+`limit` 메서드는 주어진 문자열을 지정한 길이만큼 잘라서 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -2970,7 +2970,7 @@ $truncated = Str::of('The quick brown fox jumps over the lazy dog')->limit(20);
 ```
 
 <!-- You may also pass a second argument to change the string that will be appended to the end of the truncated string: -->
-잘라낸 문자열 끝에 어떤 문자열을 추가할지 두 번째 인자로 지정할 수도 있습니다.
+문자열 마지막에 붙일 문자열을 두 번째 인수로 전달하여 지정할 수도 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3000,7 +3000,7 @@ $result = Str::of('LARAVEL')->lower();
 #### `ltrim`
 
 <!-- The `ltrim` method trims the left side of the string: -->
-`ltrim` 메서드는 문자열의 왼쪽(시작 부분)의 공백 또는 지정한 문자를 제거합니다.
+`ltrim` 메서드는 문자열의 왼쪽 부분(앞쪽)에 있는 공백이나 지정한 문자를 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3019,7 +3019,7 @@ $string = Str::of('/Laravel/')->ltrim('/');
 #### `markdown`
 
 <!-- The `markdown` method converts GitHub flavored Markdown into HTML: -->
-`markdown` 메서드는 GitHub Flavored Markdown을 HTML로 변환합니다.
+`markdown` 메서드는 GitHub 스타일의 마크다운(Markdown)을 HTML로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3040,7 +3040,7 @@ $html = Str::of('# Taylor <b>Otwell</b>')->markdown([
 #### `mask`
 
 <!-- The `mask` method masks a portion of a string with a repeated character, and may be used to obfuscate segments of strings such as email addresses and phone numbers: -->
-`mask` 메서드는 문자열의 일부를 지정한 문자로 덮어씌웁니다. 이 방법을 사용하면 이메일 주소나 전화번호와 같은 민감한 정보를 일부 가릴 수 있습니다.
+`mask` 메서드는 문자열의 일부 구간을 지정한 문자로 덮어서 마스킹(masking)합니다. 이메일 주소나 전화번호 등 민감 정보의 일부를 가릴 때 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3064,7 +3064,7 @@ $string = Str::of('taylor@example.com')->mask('*', -15, 3);
 #### `match`
 
 <!-- The `match` method will return the portion of a string that matches a given regular expression pattern: -->
-`match` 메서드는 주어진 정규 표현식 패턴과 일치하는 문자열의 일부를 반환합니다.
+`match` 메서드는 주어진 정규식 패턴과 일치하는 문자열의 일부를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3083,7 +3083,7 @@ $result = Str::of('foo bar')->match('/foo (.*)/');
 #### `matchAll`
 
 <!-- The `matchAll` method will return a collection containing the portions of a string that match a given regular expression pattern: -->
-`matchAll` 메서드는 주어진 정규 표현식 패턴에 일치하는 문자열의 부분들을 컬렉션으로 반환합니다.
+`matchAll` 메서드는 주어진 정규식 패턴과 일치하는 모든 부분 문자열을 컬렉션으로 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3094,7 +3094,7 @@ $result = Str::of('bar foo bar')->matchAll('/bar/');
 ```
 
 <!-- If you specify a matching group within the expression, Laravel will return a collection of that group's matches: -->
-표현식에 그룹을 지정하면 해당 그룹에 일치하는 결과의 컬렉션을 반환합니다.
+정규식에 그룹을 지정하면 그 그룹에 해당하는 부분만 컬렉션으로 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3105,14 +3105,14 @@ $result = Str::of('bar fun bar fly')->matchAll('/f(\w*)/');
 ```
 
 <!-- If no matches are found, an empty collection will be returned. -->
-일치하는 결과가 없으면 빈 컬렉션이 반환됩니다.
+일치하는 값이 없으면 빈 컬렉션을 반환합니다.
 
 <a name="method-fluent-str-padboth"></a>
 <!-- #### `padBoth` -->
 #### `padBoth`
 
 <!-- The `padBoth` method wraps PHP's `str_pad` function, padding both sides of a string with another string until the final string reaches the desired length: -->
-`padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸 양쪽에 문자열을 덧붙여, 최종 문자열 길이가 원하는 길이가 되도록 만듭니다.
+`padBoth` 메서드는 PHP의 `str_pad` 함수를 감싸 양쪽(좌우)에서 문자열을 지정한 문자로 채워, 최종 문자열이 원하는 길이가 되도록 만듭니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3131,7 +3131,7 @@ $padded = Str::of('James')->padBoth(10);
 #### `padLeft`
 
 <!-- The `padLeft` method wraps PHP's `str_pad` function, padding the left side of a string with another string until the final string reaches the desired length: -->
-`padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸, 문자열의 왼쪽에 지정한 문자열을 덧붙여 최종 문자열 길이가 지정한 값이 되도록 만듭니다.
+`padLeft` 메서드는 PHP의 `str_pad` 함수를 감싸 왼쪽(앞쪽)에서 문자열을 지정한 문자로 채워, 최종 문자열이 원하는 길이가 되도록 만듭니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3150,7 +3150,7 @@ $padded = Str::of('James')->padLeft(10);
 #### `padRight`
 
 <!-- The `padRight` method wraps PHP's `str_pad` function, padding the right side of a string with another string until the final string reaches the desired length: -->
-`padRight` 메서드는 PHP의 `str_pad` 함수를 감싸, 문자열의 오른쪽에 지정한 문자열을 덧붙여 최종 문자열 길이가 지정한 값이 되도록 만듭니다.
+`padRight` 메서드는 PHP의 `str_pad` 함수를 감싸 오른쪽(뒷쪽)에서 문자열을 지정한 문자로 채워, 최종 문자열이 원하는 길이가 되도록 만듭니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3169,7 +3169,7 @@ $padded = Str::of('James')->padRight(10);
 #### `pipe`
 
 <!-- The `pipe` method allows you to transform the string by passing its current value to the given callable: -->
-`pipe` 메서드는 해당 문자열의 현재 값을 전달인자로 하여 주어진 콜러블(callable)로 전달하여 문자열을 변환합니다.
+`pipe` 메서드는 현재 문자열 값을 주어진 콜러블(callable)에 전달하여 문자열을 변환할 수 있도록 해줍니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3205,7 +3205,7 @@ $plural = Str::of('child')->plural();
 ```
 
 <!-- You may provide an integer as a second argument to the function to retrieve the singular or plural form of the string: -->
-또한 정수 값을 두 번째 인자로 전달하여, 단수형 또는 복수형을 얻을 수도 있습니다.
+문자열의 복수형 또는 단수형을 결정하기 위해 두 번째 인수로 정수를 지정할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3224,7 +3224,7 @@ $plural = Str::of('child')->plural(1);
 #### `prepend`
 
 <!-- The `prepend` method prepends the given values onto the string: -->
-`prepend` 메서드는 주어진 값을 문자열 앞에 붙입니다.
+`prepend` 메서드는 주어진 값들을 문자열 앞에 추가합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3239,7 +3239,7 @@ $string = Str::of('Framework')->prepend('Laravel ');
 #### `remove`
 
 <!-- The `remove` method removes the given value or array of values from the string: -->
-`remove` 메서드는 문자열에서 주어진 값 또는 값들의 배열을 제거합니다.
+`remove` 메서드는 주어진 값 또는 값들의 배열을 문자열에서 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3250,14 +3250,14 @@ $string = Str::of('Arkansas is quite beautiful!')->remove('quite');
 ```
 
 <!-- You may also pass `false` as a second parameter to ignore case when removing strings. -->
-두 번째 인자로 `false`를 전달하면 대소문자를 구분하지 않고 삭제할 수 있습니다.
+문자열을 제거할 때 대소문자를 무시하고 싶다면 두 번째 인수로 `false`를 전달할 수 있습니다.
 
 <a name="method-fluent-str-replace"></a>
 <!-- #### `replace` -->
 #### `replace`
 
 <!-- The `replace` method replaces a given string within the string: -->
-`replace` 메서드는 문자열 내에 존재하는 특정 값을 다른 값으로 교체합니다.
+`replace` 메서드는 문자열 내의 지정한 값을 다른 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3272,7 +3272,7 @@ $replaced = Str::of('Laravel 6.x')->replace('6.x', '7.x');
 #### `replaceArray`
 
 <!-- The `replaceArray` method replaces a given value in the string sequentially using an array: -->
-`replaceArray` 메서드는 주어진 값을 문자열에서 찾아, 배열에 있는 값들로 차례대로 교체합니다.
+`replaceArray` 메서드는 문자열 내에서 지정한 값을 배열 순서대로 하나씩 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3289,7 +3289,7 @@ $replaced = Str::of($string)->replaceArray('?', ['8:30', '9:00']);
 #### `replaceFirst`
 
 <!-- The `replaceFirst` method replaces the first occurrence of a given value in a string: -->
-`replaceFirst` 메서드는 문자열에서 주어진 값이 처음 등장하는 부분만 다른 값으로 교체합니다.
+`replaceFirst` 메서드는 문자열 내에서 지정한 값이 처음으로 나타나는 부분만 다른 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3304,7 +3304,7 @@ $replaced = Str::of('the quick brown fox jumps over the lazy dog')->replaceFirst
 #### `replaceLast`
 
 <!-- The `replaceLast` method replaces the last occurrence of a given value in a string: -->
-`replaceLast` 메서드는 문자열에서 주어진 값이 마지막으로 등장하는 부분을 다른 값으로 교체합니다.
+`replaceLast` 메서드는 문자열 내에서 지정한 값이 마지막으로 나타나는 부분만 다른 값으로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3319,7 +3319,7 @@ $replaced = Str::of('the quick brown fox jumps over the lazy dog')->replaceLast(
 #### `replaceMatches`
 
 <!-- The `replaceMatches` method replaces all portions of a string matching a pattern with the given replacement string: -->
-`replaceMatches` 메서드는 주어진 패턴과 일치하는 문자열의 모든 부분을 지정한 값으로 교체합니다.
+`replaceMatches` 메서드는 지정한 패턴에 일치하는 모든 부분을 주어진 문자열로 교체합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3347,7 +3347,7 @@ $replaced = Str::of('123')->replaceMatches('/\d/', function ($match) {
 #### `rtrim`
 
 <!-- The `rtrim` method trims the right side of the given string: -->
-`rtrim` 메서드는 주어진 문자열의 오른쪽(끝부분)에서 공백 또는 지정한 문자를 제거합니다.
+`rtrim` 메서드는 주어진 문자열의 오른쪽(뒤쪽) 공백 또는 지정된 문자를 잘라냅니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3366,7 +3366,7 @@ $string = Str::of('/Laravel/')->rtrim('/');
 #### `scan`
 
 <!-- The `scan` method parses input from a string into a collection according to a format supported by the [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php): -->
-`scan` 메서드는 [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php)가 지원하는 포맷을 사용해 문자열에서 입력을 파싱하여 컬렉션으로 반환합니다.
+`scan` 메서드는 [`sscanf` PHP function](https://www.php.net/manual/en/function.sscanf.php)에서 지원하는 형식에 따라 문자열을 파싱하여 컬렉션으로 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3400,7 +3400,7 @@ $singular = Str::of('children')->singular();
 #### `slug`
 
 <!-- The `slug` method generates a URL friendly "slug" from the given string: -->
-`slug` 메서드는 주어진 문자열로부터 URL에 사용할 수 있는 "슬러그(slug)" 문자열을 만듭니다.
+`slug` 메서드는 주어진 문자열을 URL에 사용할 수 있는 슬러그(slug) 형태로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3430,7 +3430,7 @@ $converted = Str::of('fooBar')->snake();
 #### `split`
 
 <!-- The `split` method splits a string into a collection using a regular expression: -->
-`split` 메서드는 정규 표현식을 사용하여 문자열을 컬렉션으로 분할합니다.
+`split` 메서드는 정규 표현식을 사용해 문자열을 컬렉션으로 분할합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3446,7 +3446,7 @@ $segments = Str::of('one, two, three')->split('/[\s,]+/');
 #### `start`
 
 <!-- The `start` method adds a single instance of the given value to a string if it does not already start with that value: -->
-`start` 메서드는 주어진 값으로 시작하지 않는 경우, 해당 값을 문자열의 맨 앞에 추가합니다:
+`start` 메서드는 문자열이 이미 지정한 값으로 시작하지 않으면, 그 값을 한 번만 앞에 붙여 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3465,7 +3465,7 @@ $adjusted = Str::of('/this/string')->start('/');
 #### `startsWith`
 
 <!-- The `startsWith` method determines if the given string begins with the given value: -->
-`startsWith` 메서드는 주어진 문자열이 특정 값으로 시작하는지 확인합니다:
+`startsWith` 메서드는 주어진 문자열이 지정한 값으로 시작하는지 여부를 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3480,7 +3480,7 @@ $result = Str::of('This is my name')->startsWith('This');
 #### `studly`
 
 <!-- The `studly` method converts the given string to `StudlyCase`: -->
-`studly` 메서드는 주어진 문자열을 `StudlyCase` 형태로 변환합니다:
+`studly` 메서드는 주어진 문자열을 `StudlyCase`(단어별 첫 글자 대문자) 형식으로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3533,7 +3533,7 @@ $string = Str::of('The Framework')->substrReplace(' Laravel', 3, 0);
 #### `tap`
 
 <!-- The `tap` method passes the string to the given closure, allowing you to examine and interact with the string while not affecting the string itself. The original string is returned by the `tap` method regardless of what is returned by the closure: -->
-`tap` 메서드는 문자열을 주어진 클로저에 전달하여 문자열을 확인하거나 조작할 수 있게 합니다. 클로저에서 무엇이 반환되던지 상관없이, `tap` 메서드는 원본 문자열을 그대로 반환합니다:
+`tap` 메서드는 현재 문자열 인스턴스를 지정한 클로저로 전달하여, 문자열을 직접 변경하지 않고 문자열을 살펴보거나 처리할 수 있게 해줍니다. 클로저에서 어떤 값을 반환하더라도, 원래의 문자열 인스턴스가 `tap` 메서드의 반환값으로 사용됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3553,7 +3553,7 @@ $string = Str::of('Laravel')
 #### `test`
 
 <!-- The `test` method determines if a string matches the given regular expression pattern: -->
-`test` 메서드는 주어진 정규 표현식 패턴에 문자열이 일치하는지 확인합니다:
+`test` 메서드는 주어진 정규 표현식 패턴과 문자열이 일치하는지 확인합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3568,7 +3568,7 @@ $result = Str::of('Laravel Framework')->test('/Laravel/');
 #### `title`
 
 <!-- The `title` method converts the given string to `Title Case`: -->
-`title` 메서드는 주어진 문자열을 `Title Case`(각 단어의 첫 글자만 대문자)로 변환합니다:
+`title` 메서드는 주어진 문자열을 `Title Case`(각 단어의 첫 글자만 대문자)로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3583,7 +3583,7 @@ $converted = Str::of('a nice title uses the correct case')->title();
 #### `trim`
 
 <!-- The `trim` method trims the given string: -->
-`trim` 메서드는 문자열의 양쪽 끝에 있는 공백 또는 지정한 문자를 제거합니다:
+`trim` 메서드는 문자열 좌우의 공백(또는 지정된 문자)을 제거합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3602,7 +3602,7 @@ $string = Str::of('/Laravel/')->trim('/');
 #### `ucfirst`
 
 <!-- The `ucfirst` method returns the given string with the first character capitalized: -->
-`ucfirst` 메서드는 문자열의 첫 글자를 대문자로 변환하여 반환합니다:
+`ucfirst` 메서드는 문자열의 첫 번째 문자만 대문자로 변환하여 반환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3617,7 +3617,7 @@ $string = Str::of('foo bar')->ucfirst();
 #### `upper`
 
 <!-- The `upper` method converts the given string to uppercase: -->
-`upper` 메서드는 주어진 문자열을 모두 대문자로 변환합니다:
+`upper` 메서드는 주어진 문자열을 모두 대문자로 변환합니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3632,7 +3632,7 @@ $adjusted = Str::of('laravel')->upper();
 #### `when`
 
 <!-- The `when` method invokes the given closure if a given condition is `true`. The closure will receive the fluent string instance: -->
-`when` 메서드는 주어진 조건이 `true`일 때, 지정한 클로저를 실행합니다. 해당 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`when` 메서드는 주어진 조건이 `true`일 때 지정한 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3653,7 +3653,7 @@ $string = Str::of('Taylor')
 #### `whenContains`
 
 <!-- The `whenContains` method invokes the given closure if the string contains the given value. The closure will receive the fluent string instance: -->
-`whenContains` 메서드는 문자열에 주어진 값이 포함되어 있으면 지정한 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenContains` 메서드는 문자열에 지정된 값이 포함되어 있을 때, 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3670,7 +3670,7 @@ $string = Str::of('tony stark')
 필요하다면, `when` 메서드의 세 번째 파라미터로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 문자열에 값이 포함되어 있지 않을 때 실행됩니다.
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
-또한, 값의 배열을 전달하여 배열 내 어떤 값이라도 문자열에 포함되어 있는지 판단할 수 있습니다:
+또한 배열을 사용해 여러 값을 전달할 수 있으며, 배열 내 값들 중 하나라도 포함되어 있으면 클로저가 실행됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3688,7 +3688,7 @@ $string = Str::of('tony stark')
 #### `whenContainsAll`
 
 <!-- The `whenContainsAll` method invokes the given closure if the string contains all of the given sub-strings. The closure will receive the fluent string instance: -->
-`whenContainsAll` 메서드는 문자열에 주어진 모든 부분 문자열이 모두 포함되어 있을 때 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenContainsAll` 메서드는 문자열이 지정한 모든 부분 문자열을 포함하고 있을 때, 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3709,7 +3709,7 @@ $string = Str::of('tony stark')
 #### `whenEmpty`
 
 <!-- The `whenEmpty` method invokes the given closure if the string is empty. If the closure returns a value, that value will also be returned by the `whenEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-`whenEmpty` 메서드는 문자열이 비어 있을 때 주어진 클로저를 실행합니다. 클로저가 값을 반환하면 그 값이 `whenEmpty` 메서드의 반환값이 되고, 그렇지 않으면 유연한 문자열 인스턴스가 반환됩니다:
+`whenEmpty` 메서드는 문자열이 비어 있을 때 지정된 클로저를 실행합니다. 클로저에서 값을 반환하면, 해당 값이 `whenEmpty` 메서드의 결과로 반환됩니다. 클로저에서 값을 반환하지 않을 경우, 원래의 Fluent String 인스턴스가 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3726,7 +3726,7 @@ $string = Str::of('  ')->whenEmpty(function ($string) {
 #### `whenNotEmpty`
 
 <!-- The `whenNotEmpty` method invokes the given closure if the string is not empty. If the closure returns a value, that value will also be returned by the `whenNotEmpty` method. If the closure does not return a value, the fluent string instance will be returned: -->
-`whenNotEmpty` 메서드는 문자열이 비어 있지 않을 때 주어진 클로저를 실행합니다. 클로저가 값을 반환하면 그 값이 `whenNotEmpty` 메서드의 반환값이 되고, 그렇지 않으면 유연한 문자열 인스턴스가 반환됩니다:
+`whenNotEmpty` 메서드는 문자열이 비어 있지 않을 때 지정된 클로저를 실행합니다. 클로저에서 값을 반환하면 그 값이 `whenNotEmpty` 메서드의 반환값이 되고, 값을 반환하지 않으면 Fluent String 인스턴스가 반환됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3743,7 +3743,7 @@ $string = Str::of('Framework')->whenNotEmpty(function ($string) {
 #### `whenStartsWith`
 
 <!-- The `whenStartsWith` method invokes the given closure if the string starts with the given sub-string. The closure will receive the fluent string instance: -->
-`whenStartsWith` 메서드는 문자열이 주어진 하위 문자열로 시작하면 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenStartsWith` 메서드는 문자열이 지정한 부분 문자열로 시작할 때, 해당 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3760,7 +3760,7 @@ $string = Str::of('disney world')->whenStartsWith('disney', function ($string) {
 #### `whenEndsWith`
 
 <!-- The `whenEndsWith` method invokes the given closure if the string ends with the given sub-string. The closure will receive the fluent string instance: -->
-`whenEndsWith` 메서드는 문자열이 주어진 하위 문자열로 끝나면 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenEndsWith` 메서드는 문자열이 지정한 부분 문자열로 끝나는 경우, 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3777,7 +3777,7 @@ $string = Str::of('disney world')->whenEndsWith('world', function ($string) {
 #### `whenExactly`
 
 <!-- The `whenExactly` method invokes the given closure if the string exactly matches the given string. The closure will receive the fluent string instance: -->
-`whenExactly` 메서드는 문자열이 주어진 문자열과 정확히 일치할 때 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenExactly` 메서드는 문자열이 지정한 문자열과 정확히 일치할 때, 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3794,7 +3794,7 @@ $string = Str::of('laravel')->whenExactly('laravel', function ($string) {
 #### `whenIs`
 
 <!-- The `whenIs` method invokes the given closure if the string matches a given pattern. Asterisks may be used as wildcard values. The closure will receive the fluent string instance: -->
-`whenIs` 메서드는 문자열이 주어진 패턴과 일치할 때(별표(*)는 와일드카드로 사용 가능) 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenIs` 메서드는 문자열이 주어진 패턴과 일치할 때(별표(*)를 와일드카드로 사용 가능), 해당 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3811,7 +3811,7 @@ $string = Str::of('foo/bar')->whenIs('foo/*', function ($string) {
 #### `whenIsAscii`
 
 <!-- The `whenIsAscii` method invokes the given closure if the string is 7 bit ASCII. The closure will receive the fluent string instance: -->
-`whenIsAscii` 메서드는 문자열이 7비트 ASCII인 경우 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenIsAscii` 메서드는 문자열이 7비트 ASCII 문자로만 이루어져 있을 때, 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3828,7 +3828,7 @@ $string = Str::of('foo/bar')->whenIsAscii('laravel', function ($string) {
 #### `whenIsUuid`
 
 <!-- The `whenIsUuid` method invokes the given closure if the string is a valid UUID. The closure will receive the fluent string instance: -->
-`whenIsUuid` 메서드는 문자열이 유효한 UUID일 때 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenIsUuid` 메서드는 문자열이 유효한 UUID인지 확인하여, 맞을 때 주어진 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3845,7 +3845,7 @@ $string = Str::of('foo/bar')->whenIsUuid('a0a2a2d2-0b87-4a18-83f2-2529882be2de',
 #### `whenTest`
 
 <!-- The `whenTest` method invokes the given closure if the string matches the given regular expression. The closure will receive the fluent string instance: -->
-`whenTest` 메서드는 문자열이 주어진 정규 표현식과 매칭될 때 클로저를 실행합니다. 클로저에는 유연한 문자열 인스턴스가 전달됩니다:
+`whenTest` 메서드는 주어진 정규 표현식과 문자열이 일치할 때, 지정한 클로저를 실행합니다. 클로저에는 Fluent String 인스턴스가 전달됩니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3862,7 +3862,7 @@ $string = Str::of('laravel framework')->whenTest('/laravel/', function ($string)
 #### `wordCount`
 
 <!-- The `wordCount` method returns the number of words that a string contains: -->
-`wordCount` 메서드는 문자열이 포함하고 있는 단어의 개수를 반환합니다:
+`wordCount` 메서드는 문자열에 포함된 단어의 개수를 반환합니다.
 
 ```php
 use Illuminate\Support\Str;
@@ -3875,7 +3875,7 @@ Str::of('Hello, world!')->wordCount(); // 2
 #### `words`
 
 <!-- The `words` method limits the number of words in a string. If necessary, you may specify an additional string that will be appended to the truncated string: -->
-`words` 메서드는 문자열의 단어 개수를 제한합니다. 필요하다면, 잘린 문자열 뒤에 추가로 붙일 내용을 지정할 수도 있습니다:
+`words` 메서드는 문자열의 단어 수를 제한합니다. 필요한 경우, 잘린 부분 뒤에 추가할 문자열을 두 번째 인자로 지정할 수 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -3894,7 +3894,7 @@ $string = Str::of('Perfectly balanced, as all things should be.')->words(3, ' >>
 #### `action()`
 
 <!-- The `action` function generates a URL for the given controller action: -->
-`action` 함수는 주어진 컨트롤러 액션의 URL을 생성합니다:
+`action` 함수는 주어진 컨트롤러 액션에 대한 URL을 생성합니다.
 
 ```
 use App\Http\Controllers\HomeController;
@@ -3903,7 +3903,7 @@ $url = action([HomeController::class, 'index']);
 ```
 
 <!-- If the method accepts route parameters, you may pass them as the second argument to the method: -->
-만약 컨트롤러 액션이 라우트 파라미터를 받는다면, 두 번째 인자로 파라미터 배열을 전달할 수 있습니다:
+메서드가 라우트 파라미터를 받는 경우, 해당 파라미터를 메서드의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = action([UserController::class, 'profile'], ['id' => 1]);
@@ -3914,14 +3914,14 @@ $url = action([UserController::class, 'profile'], ['id' => 1]);
 #### `asset()`
 
 <!-- The `asset` function generates a URL for an asset using the current scheme of the request (HTTP or HTTPS): -->
-`asset` 함수는 현재 요청의 스킴(HTTP 또는 HTTPS)을 사용하여 자산(Asset)의 URL을 생성합니다:
+`asset` 함수는 현재 요청의 스킴(HTTP 또는 HTTPS)을 사용하여 asset에 대한 URL을 생성합니다.
 
 ```
 $url = asset('img/photo.jpg');
 ```
 
 <!-- You can configure the asset URL host by setting the `ASSET_URL` variable in your `.env` file. This can be useful if you host your assets on an external service like Amazon S3 or another CDN: -->
-`.env` 파일에서 `ASSET_URL` 변수를 설정하여 asset URL 호스트를 지정할 수 있습니다. 이는 Amazon S3나 외부 CDN 등 외부 서비스에 자산을 호스팅하는 경우 유용합니다:
+`.env` 파일에서 `ASSET_URL` 변수를 설정하여 asset URL 호스트를 구성할 수 있습니다. Amazon S3 또는 다른 CDN 같은 외부 서비스에 asset을 호스팅하는 경우 유용합니다.
 
 ```
 // ASSET_URL=http://example.com/assets
@@ -3934,21 +3934,21 @@ $url = asset('img/photo.jpg'); // http://example.com/assets/img/photo.jpg
 #### `route()`
 
 <!-- The `route` function generates a URL for a given [named route](/docs/8.x/routing#named-routes): -->
-`route` 함수는 [named route](/docs/8.x/routing#named-routes)의 URL을 생성합니다:
+`route` 함수는 지정한 [named route](/docs/8.x/routing#named-routes)의 URL을 생성합니다.
 
 ```
 $url = route('route.name');
 ```
 
 <!-- If the route accepts parameters, you may pass them as the second argument to the function: -->
-해당 라우트가 파라미터를 받는 경우, 두 번째 인자로 파라미터 배열을 전달할 수 있습니다:
+라우트가 파라미터를 받는 경우, 해당 파라미터를 함수의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = route('route.name', ['id' => 1]);
 ```
 
 <!-- By default, the `route` function generates an absolute URL. If you wish to generate a relative URL, you may pass `false` as the third argument to the function: -->
-기본적으로 `route` 함수는 절대 URL을 생성합니다. 상대 URL을 생성하려면 세 번째 인자에 `false`를 전달하세요:
+기본적으로 `route` 함수는 절대 URL을 생성합니다. 상대 URL을 생성하려면 함수의 세 번째 인수로 `false`를 전달할 수 있습니다.
 
 ```
 $url = route('route.name', ['id' => 1], false);
@@ -3959,7 +3959,7 @@ $url = route('route.name', ['id' => 1], false);
 #### `secure_asset()`
 
 <!-- The `secure_asset` function generates a URL for an asset using HTTPS: -->
-`secure_asset` 함수는 HTTPS를 사용하여 자산(Asset)의 URL을 생성합니다:
+`secure_asset` 함수는 HTTPS를 사용하여 asset에 대한 URL을 생성합니다.
 
 ```
 $url = secure_asset('img/photo.jpg');
@@ -3970,7 +3970,7 @@ $url = secure_asset('img/photo.jpg');
 #### `secure_url()`
 
 <!-- The `secure_url` function generates a fully qualified HTTPS URL to the given path. Additional URL segments may be passed in the function's second argument: -->
-`secure_url` 함수는 주어진 경로에 대해 완전한 HTTPS URL을 생성합니다. 두 번째 인자에 추가 URL 세그먼트를 전달할 수도 있습니다:
+`secure_url` 함수는 주어진 경로에 대한 정규화된 HTTPS URL을 생성합니다. 추가 URL 세그먼트는 함수의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = secure_url('user/profile');
@@ -3983,7 +3983,7 @@ $url = secure_url('user/profile', [1]);
 #### `url()`
 
 <!-- The `url` function generates a fully qualified URL to the given path: -->
-`url` 함수는 주어진 경로에 대해 완전한(절대) URL을 생성합니다:
+`url` 함수는 주어진 경로에 대한 정규화된 전체 URL을 생성합니다.
 
 ```
 $url = url('user/profile');
@@ -3992,7 +3992,7 @@ $url = url('user/profile', [1]);
 ```
 
 <!-- If no path is provided, an `Illuminate\Routing\UrlGenerator` instance is returned: -->
-만약 경로를 지정하지 않으면, `Illuminate\Routing\UrlGenerator` 인스턴스가 반환됩니다:
+경로가 제공되지 않으면 `Illuminate\Routing\UrlGenerator` 인스턴스가 반환됩니다.
 
 ```
 $current = url()->current();
@@ -4011,14 +4011,14 @@ $previous = url()->previous();
 #### `abort()`
 
 <!-- The `abort` function throws [an HTTP exception](/docs/8.x/errors#http-exceptions) which will be rendered by the [exception handler](/docs/8.x/errors#the-exception-handler): -->
-`abort` 함수는 [an HTTP exception](/docs/8.x/errors#http-exceptions)를 발생시키며, [exception handler](/docs/8.x/errors#the-exception-handler)에서 이를 처리하여 렌더링합니다:
+`abort` 함수는 [an HTTP exception](/docs/8.x/errors#http-exceptions)를 발생시키며, 이 예외는 [exception handler](/docs/8.x/errors#the-exception-handler)에 의해 렌더링됩니다.
 
 ```
 abort(403);
 ```
 
 <!-- You may also provide the exception's message and custom HTTP response headers that should be sent to the browser: -->
-예외 메시지와 브라우저로 전달할 커스텀 HTTP 응답 헤더도 추가로 지정할 수 있습니다:
+브라우저로 전송할 예외 메시지와 커스텀 HTTP 응답 헤더를 함께 제공할 수도 있습니다.
 
 ```
 abort(403, 'Unauthorized.', $headers);
@@ -4029,28 +4029,28 @@ abort(403, 'Unauthorized.', $headers);
 #### `abort_if()`
 
 <!-- The `abort_if` function throws an HTTP exception if a given boolean expression evaluates to `true`: -->
-`abort_if` 함수는 주어진 불리언 표현식이 `true`일 때 HTTP 예외를 발생시킵니다:
+`abort_if` 함수는 주어진 boolean 표현식이 `true`로 평가되면 HTTP 예외를 발생시킵니다.
 
 ```
 abort_if(! Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` 함수와 마찬가지로, 세 번째 인자에 예외 메시지, 네 번째 인자에 추가 응답 헤더를 배열 형태로 전달할 수 있습니다.
+`abort` 메서드와 마찬가지로, 예외의 응답 텍스트를 세 번째 인수로, 사용자 지정 응답 헤더 배열을 네 번째 인수로 함수에 전달할 수도 있습니다.
 
 <a name="method-abort-unless"></a>
 <!-- #### `abort_unless()` -->
 #### `abort_unless()`
 
 <!-- The `abort_unless` function throws an HTTP exception if a given boolean expression evaluates to `false`: -->
-`abort_unless` 함수는 주어진 불리언 표현식이 `false`일 때 HTTP 예외를 발생시킵니다:
+`abort_unless` 함수는 주어진 boolean 표현식이 `false`로 평가되면 HTTP 예외를 발생시킵니다.
 
 ```
 abort_unless(Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` 함수와 마찬가지로, 세 번째 인자에 예외 메시지, 네 번째 인자에 추가 응답 헤더를 배열 형태로 전달할 수 있습니다.
+`abort` 메서드와 마찬가지로 함수의 세 번째 인수로 예외의 응답 텍스트를, 네 번째 인수로 사용자 지정 응답 헤더 배열을 전달할 수도 있습니다.
 
 <a name="method-app"></a>
 <!-- #### `app()` -->
@@ -4064,7 +4064,7 @@ $container = app();
 ```
 
 <!-- You may pass a class or interface name to resolve it from the container: -->
-서비스 컨테이너에 등록된 클래스나 인터페이스명을 전달하면 해당 인스턴스를 반환합니다:
+컨테이너에서 해석(resolve)할 클래스 또는 인터페이스 이름을 전달할 수 있습니다.
 
 ```
 $api = app('HelpSpot\API');
@@ -4075,14 +4075,14 @@ $api = app('HelpSpot\API');
 #### `auth()`
 
 <!-- The `auth` function returns an [authenticator](/docs/8.x/authentication) instance. You may use it as an alternative to the `Auth` facade: -->
-`auth` 함수는 [authenticator](/docs/8.x/authentication) 인스턴스를 반환합니다. `Auth` 파사드 대신 사용할 수 있습니다:
+`auth` 함수는 [authenticator](/docs/8.x/authentication) 인스턴스를 반환합니다. `Auth` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $user = auth()->user();
 ```
 
 <!-- If needed, you may specify which guard instance you would like to access: -->
-필요하다면, 접근하고 싶은 가드 인스턴스를 명시할 수도 있습니다:
+필요하다면 접근하려는 guard 인스턴스를 지정할 수 있습니다.
 
 ```
 $user = auth('admin')->user();
@@ -4093,7 +4093,7 @@ $user = auth('admin')->user();
 #### `back()`
 
 <!-- The `back` function generates a [redirect HTTP response](/docs/8.x/responses#redirects) to the user's previous location: -->
-`back` 함수는 사용자의 이전 위치로 [redirect HTTP response](/docs/8.x/responses#redirects)을 생성합니다:
+`back` 함수는 사용자의 이전 위치로 [redirect HTTP response](/docs/8.x/responses#redirects)를 생성합니다:
 
 ```
 return back($status = 302, $headers = [], $fallback = '/');
@@ -4107,7 +4107,7 @@ return back();
 #### `bcrypt()`
 
 <!-- The `bcrypt` function [hashes](/docs/8.x/hashing) the given value using Bcrypt. You may use this function as an alternative to the `Hash` facade: -->
-`bcrypt` 함수는 주어진 값을 Bcrypt로 [hashes](/docs/8.x/hashing)합니다. 이 함수는 `Hash` 파사드의 대안으로 사용할 수 있습니다.
+`bcrypt` 함수는 [hashes](/docs/8.x/hashing) 기능을 사용해 주어진 값을 Bcrypt로 해시합니다. 이 함수를 `Hash` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $password = bcrypt('my-secret-password');
@@ -4118,7 +4118,7 @@ $password = bcrypt('my-secret-password');
 #### `blank()`
 
 <!-- The `blank` function determines whether the given value is "blank": -->
-`blank` 함수는 주어진 값이 "비어있는지"를 확인합니다.
+`blank` 함수는 주어진 값이 "비어 있는(blank)" 값인지 판단합니다.
 
 ```
 blank('');
@@ -4136,14 +4136,14 @@ blank(false);
 ```
 
 <!-- For the inverse of `blank`, see the [`filled`](#method-filled) method. -->
-`blank`의 반대 개념 함수로 [`filled`](#method-filled) 메서드를 참고하세요.
+`blank`와 반대 동작이 필요한 경우 [`filled`](#method-filled) 메서드를 참고하세요.
 
 <a name="method-broadcast"></a>
 <!-- #### `broadcast()` -->
 #### `broadcast()`
 
 <!-- The `broadcast` function [broadcasts](/docs/8.x/broadcasting) the given [event](/docs/8.x/events) to its listeners: -->
-`broadcast` 함수는 [broadcasts](/docs/8.x/broadcasting) 기능을 사용해 주어진 [event](/docs/8.x/events)를 해당 리스너들에게 전달합니다.
+`broadcast` 함수는 [broadcasts](/docs/8.x/broadcasting) 기능을 사용해 주어진 [event](/docs/8.x/events)를 리스너에 브로드캐스트합니다.
 
 ```
 broadcast(new UserRegistered($user));
@@ -4165,7 +4165,7 @@ $value = cache('key', 'default');
 ```
 
 <!-- You may add items to the cache by passing an array of key / value pairs to the function. You should also pass the number of seconds or duration the cached value should be considered valid: -->
-배열 형태의 키와 값 쌍을 전달하여 캐시에 항목을 추가할 수도 있습니다. 이때 캐시된 값이 유효하다고 간주될 시간(초 단위나 기간)도 함께 지정해야 합니다.
+키 / 값 쌍으로 이루어진 배열을 함수에 전달하여 캐시에 항목을 추가할 수 있습니다. 또한 캐시된 값을 유효한 것으로 간주할 초 단위 시간 또는 기간도 함께 전달해야 합니다.
 
 ```
 cache(['key' => 'value'], 300);
@@ -4178,7 +4178,7 @@ cache(['key' => 'value'], now()->addSeconds(10));
 #### `class_uses_recursive()`
 
 <!-- The `class_uses_recursive` function returns all traits used by a class, including traits used by all of its parent classes: -->
-`class_uses_recursive` 함수는 클래스가 사용하는 모든 트레이트와 해당 부모 클래스들이 사용하는 트레이트까지 모두 반환합니다.
+`class_uses_recursive` 함수는 클래스가 사용하는 모든 traits를 반환하며, 부모 클래스들이 사용하는 traits도 포함합니다.
 
 ```
 $traits = class_uses_recursive(App\Models\User::class);
@@ -4189,7 +4189,7 @@ $traits = class_uses_recursive(App\Models\User::class);
 #### `collect()`
 
 <!-- The `collect` function creates a [collection](/docs/8.x/collections) instance from the given value: -->
-`collect` 함수는 주어진 값으로부터 [collection](/docs/8.x/collections) 인스턴스를 생성합니다.
+`collect` 함수는 주어진 값으로 [collection](/docs/8.x/collections) 인스턴스를 생성합니다:
 
 ```
 $collection = collect(['taylor', 'abigail']);
@@ -4200,7 +4200,7 @@ $collection = collect(['taylor', 'abigail']);
 #### `config()`
 
 <!-- The `config` function gets the value of a [configuration](/docs/8.x/configuration) variable. The configuration values may be accessed using "dot" syntax, which includes the name of the file and the option you wish to access. A default value may be specified and is returned if the configuration option does not exist: -->
-`config` 함수는 [configuration](/docs/8.x/configuration) 변수의 값을 가져옵니다. "도트" 구문을 사용하여 설정 파일명과 옵션명을 포함해 접근할 수 있습니다. 설정 옵션이 존재하지 않을 경우 반환할 기본값도 지정할 수 있습니다.
+`config` 함수는 [configuration](/docs/8.x/configuration) 변수의 값을 가져옵니다. 설정 값은 "dot" 구문을 사용하여 파일 이름과 접근할 옵션을 지정할 수 있습니다. 해당 설정 키가 존재하지 않을 경우 사용할 기본값을 두 번째 인수로 지정할 수 있습니다.
 
 ```
 $value = config('app.timezone');
@@ -4209,7 +4209,7 @@ $value = config('app.timezone', $default);
 ```
 
 <!-- You may set configuration variables at runtime by passing an array of key / value pairs. However, note that this function only affects the configuration value for the current request and does not update your actual configuration values: -->
-실행 중에 배열 형태의 키와 값 쌍을 전달해 설정 값을 변경할 수 있습니다. 단, 이 함수로 변경한 값은 현재 요청에만 적용되며 실제 설정 파일에는 영향을 주지 않습니다.
+키 / 값 쌍으로 이루어진 배열을 전달하여 런타임에 설정 변수를 지정할 수 있습니다. 다만 이 함수는 현재 요청에 대한 설정 값에만 영향을 주며, 실제 설정 값을 업데이트하지는 않는다는 점에 유의하세요.
 
 ```
 config(['app.debug' => true]);
@@ -4220,7 +4220,7 @@ config(['app.debug' => true]);
 #### `cookie()`
 
 <!-- The `cookie` function creates a new [cookie](/docs/8.x/requests#cookies) instance: -->
-`cookie` 함수는 새로운 [cookie](/docs/8.x/requests#cookies) 인스턴스를 생성합니다.
+`cookie` 함수는 새로운 [cookie](/docs/8.x/requests#cookies) 인스턴스를 생성합니다:
 
 ```
 $cookie = cookie('name', 'value', $minutes);
@@ -4242,7 +4242,7 @@ $cookie = cookie('name', 'value', $minutes);
 #### `csrf_token()`
 
 <!-- The `csrf_token` function retrieves the value of the current CSRF token: -->
-`csrf_token` 함수는 현재 CSRF 토큰 값을 반환합니다.
+`csrf_token` 함수는 현재 CSRF 토큰 값을 가져옵니다.
 
 ```
 $token = csrf_token();
@@ -4253,7 +4253,7 @@ $token = csrf_token();
 #### `dd()`
 
 <!-- The `dd` function dumps the given variables and ends execution of the script: -->
-`dd` 함수는 전달된 변수들을 덤프(dump)한 후, 스크립트 실행을 종료합니다.
+`dd` 함수는 전달된 변수를 출력(dump)하고 스크립트 실행을 종료합니다.
 
 ```
 dd($value);
@@ -4269,7 +4269,7 @@ dd($value1, $value2, $value3, ...);
 #### `dispatch()`
 
 <!-- The `dispatch` function pushes the given [job](/docs/8.x/queues#creating-jobs) onto the Laravel [job queue](/docs/8.x/queues): -->
-`dispatch` 함수는 주어진 [job](/docs/8.x/queues#creating-jobs)을 Laravel [job queue](/docs/8.x/queues)에 넣어 실행합니다.
+`dispatch` 함수는 주어진 [job](/docs/8.x/queues#creating-jobs)을 Laravel [job queue](/docs/8.x/queues)에 추가합니다.
 
 ```
 dispatch(new App\Jobs\SendEmails);
@@ -4280,7 +4280,7 @@ dispatch(new App\Jobs\SendEmails);
 #### `dump()`
 
 <!-- The `dump` function dumps the given variables: -->
-`dump` 함수는 전달된 변수들을 덤프(dump)합니다.
+`dump` 함수는 주어진 변수들을 덤프합니다.
 
 ```
 dump($value);
@@ -4289,14 +4289,14 @@ dump($value1, $value2, $value3, ...);
 ```
 
 <!-- If you want to stop executing the script after dumping the variables, use the [`dd`](#method-dd) function instead. -->
-덤프한 후 스크립트 실행도 중단하고 싶다면 [`dd`](#method-dd) 함수를 사용하세요.
+값을 출력한 뒤 스크립트 실행도 멈추고 싶다면 [`dd`](#method-dd) 함수를 사용하세요.
 
 <a name="method-env"></a>
 <!-- #### `env()` -->
 #### `env()`
 
 <!-- The `env` function retrieves the value of an [environment variable](/docs/8.x/configuration#environment-configuration) or returns a default value: -->
-`env` 함수는 [environment variable](/docs/8.x/configuration#environment-configuration)를 가져오거나, 기본값을 반환합니다.
+`env` 함수는 [environment variable](/docs/8.x/configuration#environment-configuration)의 값을 가져오거나 기본값을 반환합니다:
 
 ```
 $env = env('APP_ENV');
@@ -4312,7 +4312,7 @@ $env = env('APP_ENV', 'production');
 #### `event()`
 
 <!-- The `event` function dispatches the given [event](/docs/8.x/events) to its listeners: -->
-`event` 함수는 주어진 [event](/docs/8.x/events)를 리스너로 디스패치(발생)합니다.
+`event` 함수는 지정한 [event](/docs/8.x/events)를 해당 리스너에 디스패치합니다:
 
 ```
 event(new UserRegistered($user));
@@ -4323,7 +4323,7 @@ event(new UserRegistered($user));
 #### `filled()`
 
 <!-- The `filled` function determines whether the given value is not "blank": -->
-`filled` 함수는 주어진 값이 "비어있지 않은지"를 확인합니다.
+`filled` 함수는 주어진 값이 "blank"가 아닌지 판단합니다.
 
 ```
 filled(0);
@@ -4341,21 +4341,21 @@ filled(collect());
 ```
 
 <!-- For the inverse of `filled`, see the [`blank`](#method-blank) method. -->
-`filled`의 반대 개념 함수로 [`blank`](#method-blank) 메서드를 참고하세요.
+`filled`와 반대 동작이 필요한 경우 [`blank`](#method-blank) 메서드를 참고하세요.
 
 <a name="method-info"></a>
 <!-- #### `info()` -->
 #### `info()`
 
 <!-- The `info` function will write information to your application's [log](/docs/8.x/logging): -->
-`info` 함수는 애플리케이션의 [log](/docs/8.x/logging)에 정보를 기록합니다.
+`info` 함수는 애플리케이션의 [log](/docs/8.x/logging)에 정보를 기록합니다:
 
 ```
 info('Some helpful information!');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-컨텍스트 데이터를 배열로 전달해 기록할 수도 있습니다.
+컨텍스트 데이터 배열도 함수에 전달할 수 있습니다:
 
 ```
 info('User login attempt failed.', ['id' => $user->id]);
@@ -4366,21 +4366,21 @@ info('User login attempt failed.', ['id' => $user->id]);
 #### `logger()`
 
 <!-- The `logger` function can be used to write a `debug` level message to the [log](/docs/8.x/logging): -->
-`logger` 함수는 `debug` 레벨 메시지를 [log](/docs/8.x/logging)에 기록할 때 사용할 수 있습니다.
+`logger` 함수는 [log](/docs/8.x/logging)에 `debug` 레벨 메시지를 기록하는 데 사용할 수 있습니다:
 
 ```
 logger('Debug message');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-배열 형태의 컨텍스트 데이터도 함께 전달할 수 있습니다.
+컨텍스트 데이터 배열을 함수에 전달할 수도 있습니다:
 
 ```
 logger('User has logged in.', ['id' => $user->id]);
 ```
 
 <!-- A [logger](/docs/8.x/errors#logging) instance will be returned if no value is passed to the function: -->
-함수에 아무 값도 전달하지 않으면 [logger](/docs/8.x/errors#logging) 인스턴스가 반환됩니다.
+아무런 값을 전달하지 않고 호출하면 [logger](/docs/8.x/errors#logging) 인스턴스를 반환합니다.
 
 ```
 logger()->error('You are not allowed here.');
@@ -4404,7 +4404,7 @@ logger()->error('You are not allowed here.');
 #### `now()`
 
 <!-- The `now` function creates a new `Illuminate\Support\Carbon` instance for the current time: -->
-`now` 함수는 현재 시각을 나타내는 새로운 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
+`now` 함수는 현재 시각에 대한 새 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
 
 ```
 $now = now();
@@ -4415,7 +4415,7 @@ $now = now();
 #### `old()`
 
 <!-- The `old` function [retrieves](/docs/8.x/requests#retrieving-input) an [old input](/docs/8.x/requests#old-input) value flashed into the session: -->
-`old` 함수는 [retrieves](/docs/8.x/requests#retrieving-input) 동작으로 세션에 플래시된 [old input](/docs/8.x/requests#old-input) 값을 가져옵니다.
+`old` 함수는 [retrieves](/docs/8.x/requests#retrieving-input) 기능을 사용해 세션에 플래시된 [old input](/docs/8.x/requests#old-input) 값을 가져옵니다:
 
 ```
 $value = old('value');
@@ -4428,7 +4428,7 @@ $value = old('value', 'default');
 #### `optional()`
 
 <!-- The `optional` function accepts any argument and allows you to access properties or call methods on that object. If the given object is `null`, properties and methods will return `null` instead of causing an error: -->
-`optional` 함수는 어떠한 인수도 받을 수 있으며, 해당 객체의 속성이나 메서드에 접근할 수 있게 합니다. 주어진 객체가 `null`이라면, 속성과 메서드는 에러 대신 `null`을 반환합니다.
+`optional` 함수는 어떤 인수든 받아들이며, 해당 객체의 속성에 접근하거나 메서드를 호출할 수 있게 해줍니다. 주어진 객체가 `null`이면 오류를 발생시키는 대신 속성과 메서드는 `null`을 반환합니다.
 
 ```
 return optional($user->address)->street;
@@ -4437,7 +4437,7 @@ return optional($user->address)->street;
 ```
 
 <!-- The `optional` function also accepts a closure as its second argument. The closure will be invoked if the value provided as the first argument is not null: -->
-`optional` 함수는 두 번째 인수로 클로저도 받을 수 있습니다. 첫 번째 인수의 값이 null이 아니면 이 클로저가 실행됩니다.
+`optional` 함수는 두 번째 인수로 클로저도 받을 수 있습니다. 첫 번째 인수로 제공된 값이 null이 아니면 이 클로저가 호출됩니다.
 
 ```
 return optional(User::find($id), function ($user) {
@@ -4450,7 +4450,7 @@ return optional(User::find($id), function ($user) {
 #### `policy()`
 
 <!-- The `policy` method retrieves a [policy](/docs/8.x/authorization#creating-policies) instance for a given class: -->
-`policy` 메서드는 주어진 클래스에 대한 [policy](/docs/8.x/authorization#creating-policies) 인스턴스를 반환합니다.
+`policy` 메서드는 지정한 클래스에 대한 [policy](/docs/8.x/authorization#creating-policies) 인스턴스를 가져옵니다:
 
 ```
 $policy = policy(App\Models\User::class);
@@ -4461,7 +4461,7 @@ $policy = policy(App\Models\User::class);
 #### `redirect()`
 
 <!-- The `redirect` function returns a [redirect HTTP response](/docs/8.x/responses#redirects), or returns the redirector instance if called with no arguments: -->
-`redirect` 함수는 [redirect HTTP response](/docs/8.x/responses#redirects)을 반환하거나, 인자가 없을 때는 redirector 인스턴스를 반환합니다.
+`redirect` 함수는 [redirect HTTP response](/docs/8.x/responses#redirects)를 반환하거나, 인수 없이 호출하면 redirector 인스턴스를 반환합니다:
 
 ```
 return redirect($to = null, $status = 302, $headers = [], $https = null);
@@ -4483,7 +4483,7 @@ report($e);
 ```
 
 <!-- The `report` function also accepts a string as an argument. When a string is given to the function, the function will create an exception with the given string as its message: -->
-`report` 함수에 문자열을 전달하면, 해당 문자열을 메시지로 가지는 예외를 생성해 리포팅합니다.
+`report` 함수는 문자열도 인수로 받을 수 있습니다. 함수에 문자열이 전달되면, 이 함수는 주어진 문자열을 메시지로 사용하는 예외를 생성합니다.
 
 ```
 report('Something went wrong.');
@@ -4494,7 +4494,7 @@ report('Something went wrong.');
 #### `request()`
 
 <!-- The `request` function returns the current [request](/docs/8.x/requests) instance or obtains an input field's value from the current request: -->
-`request` 함수는 현재 [request](/docs/8.x/requests) 인스턴스를 반환하거나, 현재 요청에서 입력 필드의 값을 가져옵니다.
+`request` 함수는 현재 [request](/docs/8.x/requests) 인스턴스를 반환하거나 현재 요청에서 입력 필드의 값을 가져옵니다.
 
 ```
 $request = request();
@@ -4507,7 +4507,7 @@ $value = request('key', $default);
 #### `rescue()`
 
 <!-- The `rescue` function executes the given closure and catches any exceptions that occur during its execution. All exceptions that are caught will be sent to your [exception handler](/docs/8.x/errors#the-exception-handler); however, the request will continue processing: -->
-`rescue` 함수는 전달된 클로저를 실행하면서, 실행 중 발생하는 모든 예외를 잡아냅니다. 잡아낸 예외들은 애플리케이션의 [exception handler](/docs/8.x/errors#the-exception-handler)로 전달되지만, 요청 처리는 계속됩니다.
+`rescue` 함수는 전달된 클로저를 실행하고, 실행 중 발생하는 예외를 자동으로 포착하여 처리합니다. 포착된 모든 예외는 [exception handler](/docs/8.x/errors#the-exception-handler)로 전달되지만, 요청 처리는 계속 이어집니다.
 
 ```
 return rescue(function () {
@@ -4516,7 +4516,7 @@ return rescue(function () {
 ```
 
 <!-- You may also pass a second argument to the `rescue` function. This argument will be the "default" value that should be returned if an exception occurs while executing the closure: -->
-`rescue` 함수의 두 번째 인수로 기본값을 전달할 수 있습니다. 클로저 실행 중 예외가 발생하면 이 값을 반환합니다.
+`rescue` 함수에 두 번째 인수를 전달할 수도 있습니다. 이 인수는 클로저를 실행하는 동안 예외가 발생했을 때 반환할 "기본" 값입니다.
 
 ```
 return rescue(function () {
@@ -4535,7 +4535,7 @@ return rescue(function () {
 #### `resolve()`
 
 <!-- The `resolve` function resolves a given class or interface name to an instance using the [service container](/docs/8.x/container): -->
-`resolve` 함수는 [service container](/docs/8.x/container)를 이용해 주어진 클래스나 인터페이스 이름을 인스턴스로 해결(resolve)합니다.
+`resolve` 함수는 [service container](/docs/8.x/container)를 사용해 주어진 클래스 또는 인터페이스 이름을 인스턴스로 해석합니다:
 
 ```
 $api = resolve('HelpSpot\API');
@@ -4546,7 +4546,7 @@ $api = resolve('HelpSpot\API');
 #### `response()`
 
 <!-- The `response` function creates a [response](/docs/8.x/responses) instance or obtains an instance of the response factory: -->
-`response` 함수는 [response](/docs/8.x/responses) 인스턴스를 생성하거나, 응답 팩토리 인스턴스를 반환합니다.
+`response` 함수는 [response](/docs/8.x/responses) 인스턴스를 생성하거나 응답 팩토리의 인스턴스를 가져옵니다:
 
 ```
 return response('Hello World', 200, $headers);
@@ -4559,7 +4559,7 @@ return response()->json(['foo' => 'bar'], 200, $headers);
 #### `retry()`
 
 <!-- The `retry` function attempts to execute the given callback until the given maximum attempt threshold is met. If the callback does not throw an exception, its return value will be returned. If the callback throws an exception, it will automatically be retried. If the maximum attempt count is exceeded, the exception will be thrown: -->
-`retry` 함수는 주어진 최대 시도 횟수에 도달할 때까지 콜백 실행을 시도합니다. 콜백이 예외를 던지지 않으면 해당 반환값을 반환하고, 예외가 발생하면 자동으로 재시도합니다. 최대 시도 횟수를 초과하면 예외가 발생합니다.
+`retry` 함수는 주어진 최대 시도 횟수에 도달할 때까지 주어진 콜백 실행을 시도합니다. 콜백이 예외를 던지지 않으면 반환값이 그대로 반환됩니다. 콜백이 예외를 던지면 자동으로 다시 시도됩니다. 최대 시도 횟수를 초과하면 해당 예외가 던져집니다.
 
 ```
 return retry(5, function () {
@@ -4601,14 +4601,14 @@ $value = session('key');
 ```
 
 <!-- You may set values by passing an array of key / value pairs to the function: -->
-배열 형태의 키와 값 쌍을 전달해 값을 저장할 수 있습니다.
+키 / 값 쌍의 배열을 함수에 전달하여 값을 설정할 수 있습니다.
 
 ```
 session(['chairs' => 7, 'instruments' => 3]);
 ```
 
 <!-- The session store will be returned if no value is passed to the function: -->
-함수에 아무 값을 전달하지 않으면 세션 저장소 인스턴스를 반환합니다.
+함수에 값을 전달하지 않으면 session store가 반환됩니다.
 
 ```
 $value = session()->get('key');
@@ -4621,7 +4621,7 @@ session()->put('key', $value);
 #### `tap()`
 
 <!-- The `tap` function accepts two arguments: an arbitrary `$value` and a closure. The `$value` will be passed to the closure and then be returned by the `tap` function. The return value of the closure is irrelevant: -->
-`tap` 함수는 두 개의 인수, 임의의 `$value`와 클로저를 받습니다. `$value`가 클로저에 전달된 후 `tap` 함수가 다시 그 값을 반환하며, 클로저의 반환 값은 무시됩니다.
+`tap` 함수는 임의의 `$value`와 클로저, 두 개의 인수를 받습니다. `$value`는 클로저에 전달된 다음 `tap` 함수에 의해 반환됩니다. 클로저의 반환값은 중요하지 않습니다.
 
 ```
 $user = tap(User::first(), function ($user) {
@@ -4632,7 +4632,7 @@ $user = tap(User::first(), function ($user) {
 ```
 
 <!-- If no closure is passed to the `tap` function, you may call any method on the given `$value`. The return value of the method you call will always be `$value`, regardless of what the method actually returns in its definition. For example, the Eloquent `update` method typically returns an integer. However, we can force the method to return the model itself by chaining the `update` method call through the `tap` function: -->
-`tap` 함수에 클로저를 전달하지 않으면, 주어진 `$value`에 어떤 메서드든 바로 호출할 수 있습니다. 호출한 메서드는 정의상 반환값과 관계없이 항상 `$value` 자체를 반환합니다. 예를 들어, Eloquent의 `update` 메서드는 보통 정수를 반환하지만, `update` 메서드 호출을 `tap` 함수를 통해 체이닝하면 항상 모델 인스턴스를 반환하도록 만들 수 있습니다.
+`tap` 함수에 클로저를 전달하지 않으면 주어진 `$value`에서 원하는 메서드를 호출할 수 있습니다. 호출한 메서드가 실제 정의에서 무엇을 반환하든, 그 메서드 호출의 반환값은 항상 `$value`가 됩니다. 예를 들어 Eloquent의 `update` 메서드는 일반적으로 정수를 반환합니다. 하지만 `tap` 함수를 통해 `update` 메서드 호출을 체이닝하면, 해당 메서드가 모델 자체를 반환하도록 강제할 수 있습니다.
 
 ```
 $user = tap($user)->update([
@@ -4655,7 +4655,7 @@ return $user->tap(function ($user) {
 #### `throw_if()`
 
 <!-- The `throw_if` function throws the given exception if a given boolean expression evaluates to `true`: -->
-`throw_if` 함수는 주어진 불리언 조건식이 `true`인 경우, 지정된 예외를 발생시킵니다.
+`throw_if` 함수는 주어진 불리언 표현식이 `true`로 평가되면 주어진 예외를 던집니다.
 
 ```
 throw_if(! Auth::user()->isAdmin(), AuthorizationException::class);
@@ -4672,7 +4672,7 @@ throw_if(
 #### `throw_unless()`
 
 <!-- The `throw_unless` function throws the given exception if a given boolean expression evaluates to `false`: -->
-`throw_unless` 함수는 주어진 불리언 조건식이 `false`일 때, 지정된 예외를 발생시킵니다.
+`throw_unless` 함수는 주어진 불리언 표현식이 `false`로 평가되면 주어진 예외를 던집니다.
 
 ```
 throw_unless(Auth::user()->isAdmin(), AuthorizationException::class);
@@ -4689,7 +4689,7 @@ throw_unless(
 #### `today()`
 
 <!-- The `today` function creates a new `Illuminate\Support\Carbon` instance for the current date: -->
-`today` 함수는 오늘 날짜의 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
+`today` 함수는 현재 날짜에 대한 새로운 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
 
 ```
 $today = today();
@@ -4700,7 +4700,7 @@ $today = today();
 #### `trait_uses_recursive()`
 
 <!-- The `trait_uses_recursive` function returns all traits used by a trait: -->
-`trait_uses_recursive` 함수는 트레이트가 사용하는 모든 트레이트를 반환합니다.
+`trait_uses_recursive` 함수는 trait가 사용하는 모든 trait를 반환합니다.
 
 ```
 $traits = trait_uses_recursive(\Illuminate\Notifications\Notifiable::class);
@@ -4711,7 +4711,7 @@ $traits = trait_uses_recursive(\Illuminate\Notifications\Notifiable::class);
 #### `transform()`
 
 <!-- The `transform` function executes a closure on a given value if the value is not [blank](#method-blank) and then returns the return value of the closure: -->
-`transform` 함수는 주어진 값이 [blank](#method-blank)가 아니면 그 값에 대해 클로저를 실행하고, 그 반환값을 돌려줍니다.
+`transform` 함수는 주어진 값이 [blank](#method-blank)가 아닌 경우 그 값에 대해 클로저를 실행한 다음, 클로저의 반환값을 반환합니다.
 
 ```
 $callback = function ($value) {
@@ -4724,7 +4724,7 @@ $result = transform(5, $callback);
 ```
 
 <!-- A default value or closure may be passed as the third argument to the function. This value will be returned if the given value is blank: -->
-기본값이나 클로저를 세 번째 인수로 전달할 수도 있습니다. 이 값은 주어진 값이 비어 있을 때 반환됩니다.
+함수의 세 번째 인수로 기본값 또는 클로저를 전달할 수 있습니다. 주어진 값이 blank이면 이 값이 반환됩니다.
 
 ```
 $result = transform(null, $callback, 'The value is blank');
@@ -4737,7 +4737,7 @@ $result = transform(null, $callback, 'The value is blank');
 #### `validator()`
 
 <!-- The `validator` function creates a new [validator](/docs/8.x/validation) instance with the given arguments. You may use it as an alternative to the `Validator` facade: -->
-`validator` 함수는 주어진 인수로 [validator](/docs/8.x/validation) 인스턴스를 생성합니다. `Validator` 파사드의 대체로 사용할 수 있습니다.
+`validator` 함수는 주어진 인수로 새로운 [validator](/docs/8.x/validation) 인스턴스를 생성합니다. `Validator` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $validator = validator($data, $rules, $messages);
@@ -4748,7 +4748,7 @@ $validator = validator($data, $rules, $messages);
 #### `value()`
 
 <!-- The `value` function returns the value it is given. However, if you pass a closure to the function, the closure will be executed and its returned value will be returned: -->
-`value` 함수는 전달받은 값을 그대로 반환합니다. 단, 클로저를 전달할 경우 해당 클로저를 실행한 뒤 반환값을 반환합니다.
+`value` 함수는 전달받은 값을 반환합니다. 하지만 함수에 클로저를 전달하면, 해당 클로저가 실행되고 그 반환값이 반환됩니다.
 
 ```
 $result = value(true);
@@ -4768,7 +4768,7 @@ $result = value(function () {
 #### `view()`
 
 <!-- The `view` function retrieves a [view](/docs/8.x/views) instance: -->
-`view` 함수는 [view](/docs/8.x/views) 인스턴스를 반환합니다.
+`view` 함수는 [view](/docs/8.x/views) 인스턴스를 가져옵니다:
 
 ```
 return view('auth.login');
@@ -4779,7 +4779,7 @@ return view('auth.login');
 #### `with()`
 
 <!-- The `with` function returns the value it is given. If a closure is passed as the second argument to the function, the closure will be executed and its returned value will be returned: -->
-`with` 함수는 전달된 값을 그대로 반환합니다. 만약 두 번째 인자로 클로저가 전달되면, 해당 클로저가 실행되어 반환값이 반환됩니다.
+`with` 함수는 전달받은 값을 반환합니다. 함수의 두 번째 인수로 클로저가 전달되면, 해당 클로저가 실행되고 그 반환값이 반환됩니다.
 
 ```
 $callback = function ($value) {

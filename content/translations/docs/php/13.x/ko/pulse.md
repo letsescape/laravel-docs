@@ -130,7 +130,7 @@ php artisan vendor:publish --tag=pulse-dashboard
 ```
 
 <!-- The dashboard is powered by [Livewire](https://livewire.laravel.com/), and allows you to customize the cards and layout without needing to rebuild any JavaScript assets. -->
-대시보드는 [Livewire](https://livewire.laravel.com/)로 구동되며, 어떤 자바스크립트 에셋을 다시 빌드하지 않아도 카드와 레이아웃을 사용자 지정할 수 있습니다.
+Pulse 대시보드는 [Livewire](https://livewire.laravel.com/)를 기반으로 하며, JavaScript 자산을 다시 빌드하지 않고도 카드와 레이아웃을 쉽게 커스터마이징할 수 있습니다.
 
 <!-- Within this file, the `<x-pulse>` component is responsible for rendering the dashboard and provides a grid layout for the cards. If you would like the dashboard to span the full width of the screen, you may provide the `full-width` prop to the component: -->
 이 파일 내에서 `<x-pulse>` 컴포넌트가 대시보드 렌더링을 담당하며, 카드들을 위한 그리드 레이아웃을 제공합니다. 대시보드를 화면 전체 너비로 확장하려면 `full-width` prop을 추가하면 됩니다:
@@ -257,7 +257,7 @@ Pulse가 사용자 정보를 어떻게 조회하고 표시하는지 사용자 �
 #### Slow Requests
 
 <!-- The `<livewire:pulse.slow-requests />` card shows incoming requests to your application that exceed the configured threshold, which is 1,000ms by default. See the [slow requests recorder](#slow-requests-recorder) documentation for more information. -->
-`<livewire:pulse.slow-requests />` 카드는 기본값으로 1,000ms 임계값을 초과한 애플리케이션의 요청을 보여줍니다. 자세한 내용은 [slow requests recorder](#slow-requests-recorder) 문서를 참고하세요.
+`<livewire:pulse.slow-requests />` 카드는 애플리케이션으로 들어오는 요청 중 설정된 임계값(기본값 1,000ms)을 초과하는 요청을 보여줍니다. 자세한 내용은 [slow requests recorder](#slow-requests-recorder) 문서를 참고하세요.
 
 <a name="slow-jobs-card"></a>
 <!-- #### Slow Jobs -->
@@ -449,7 +449,7 @@ Recorders\SlowOutgoingRequests::class => [
 ```
 
 <!-- The first pattern that matches will be used. If no patterns match, then the URL will be captured as-is. -->
-일치하는 첫 번째 패턴이 적용되며, 매칭되는 패턴이 없으면 URL이 그대로 캡처됩니다.
+가장 먼저 매칭되는 패턴이 적용됩니다. 매칭되는 패턴이 없다면 URL은 그대로 캡처됩니다.
 
 <a name="slow-queries-recorder"></a>
 <!-- #### Slow Queries -->
@@ -488,7 +488,7 @@ Recorders\SlowQueries::class => [
 느린 경로 임계값, [sample rate](#sampling), 무시할 경로를 선택적으로 조정할 수 있습니다.
 
 <!-- You may have some requests that you expect to take longer than others. In those cases, you may configure per-request thresholds: -->
-특정 요청에 대해 더 긴 시간을 허용하고 싶을 때, 요청별 임계값을 설정할 수 있습니다:
+특정 요청이 일반 요청보다 오래 걸릴 것으로 예상된다면, 요청별로 임계값을 개별적으로 설정할 수 있습니다.
 
 ```php
 Recorders\SlowRequests::class => [
@@ -850,7 +850,7 @@ Pulse::record('user_sale', $user->id, $sale->amount)
 ```
 
 <!-- The first argument provided to the `record` method is the `type` for the entry you are recording, while the second argument is the `key` that determines how the aggregated data should be grouped. For most aggregation methods you will also need to specify a `value` to be aggregated. In the example above, the value being aggregated is `$sale->amount`. You may then invoke one or more aggregation methods (such as `sum`) so that Pulse may capture pre-aggregated values into "buckets" for efficient retrieval later. -->
-`record` 메서드의 첫 번째 인자는 기록할 엔트리의 `type`, 두 번째 인자는 집계 데이터의 그룹화를 결정짓는 `key` 입니다. 대부분의 집계 메서드에서는 집계할 `value` 지정도 필요합니다. 위 예제에서는 `$sale->amount`가 집계 값입니다. 이후 `sum` 등 집계 메서드를 추가로 호출해, Pulse가 사전에 집계된 값을 "버킷"으로 저장하게 합니다.
+`record` 메서드의 첫 번째 인수는 기록할 엔트리의 `type`이며, 두 번째 인수는 집계된 데이터가 그룹화될 기준이 되는 `key`입니다. 대부분의 집계 메서드에서는 함께 집계할 `value`를 명시적으로 지정해야 합니다. 위 예제에서 집계될 값은 `$sale->amount`입니다. 이후 하나 이상의 집계 메서드(`sum` 등)를 호출하면 Pulse가 나중에 효율적으로 조회할 수 있도록 미리 집계한 값을 "버킷"에 저장합니다.
 
 <!-- The available aggregation methods are: -->
 사용 가능한 집계 메서드는 다음과 같습니다:

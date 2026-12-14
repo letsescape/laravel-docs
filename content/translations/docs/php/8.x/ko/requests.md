@@ -27,7 +27,7 @@
 ## Introduction
 
 <!-- Laravel's `Illuminate\Http\Request` class provides an object-oriented way to interact with the current HTTP request being handled by your application as well as retrieve the input, cookies, and files that were submitted with the request. -->
-Laravel의 `Illuminate\Http\Request` 클래스는 애플리케이션에서 현재 처리 중인 HTTP 요청을 객체지향적으로 다루고, 해당 요청을 통해 전송된 입력값, 쿠키, 파일 등을 쉽게 가져올 수 있도록 지원합니다.
+Laravel의 `Illuminate\Http\Request` 클래스는 애플리케이션에서 현재 처리 중인 HTTP 요청과 상호작용하고, 요청과 함께 제출된 입력값, 쿠키, 파일을 가져올 수 있는 객체 지향 방식을 제공합니다.
 
 <a name="interacting-with-the-request"></a>
 <!-- ## Interacting With The Request -->
@@ -38,7 +38,7 @@ Laravel의 `Illuminate\Http\Request` 클래스는 애플리케이션에서 현�
 ### Accessing The Request
 
 <!-- To obtain an instance of the current HTTP request via dependency injection, you should type-hint the `Illuminate\Http\Request` class on your route closure or controller method. The incoming request instance will automatically be injected by the Laravel [service container](/docs/8.x/container): -->
-HTTP 요청 객체를 의존성 주입(Dependency Injection)을 통해 얻으려면, 라우트 클로저나 컨트롤러 메서드의 인자에 `Illuminate\Http\Request` 타입을 명시하면 됩니다. Laravel의 [service container](/docs/8.x/container)가 자동으로 해당 요청 객체를 주입해줍니다.
+의존성 주입(dependency injection)을 활용하여 현재 HTTP 요청 인스턴스를 얻으려면, 라우트 클로저 또는 컨트롤러 메서드에서 `Illuminate\Http\Request` 클래스를 타입힌트로 지정하면 됩니다. Laravel의 [service container](/docs/8.x/container)가 자동으로 해당 요청 인스턴스를 주입해 줍니다.
 
 ```
 <?php
@@ -65,7 +65,7 @@ class UserController extends Controller
 ```
 
 <!-- As mentioned, you may also type-hint the `Illuminate\Http\Request` class on a route closure. The service container will automatically inject the incoming request into the closure when it is executed: -->
-위 예시와 같이, 라우트 클로저에서도 `Illuminate\Http\Request` 클래스를 타입힌트로 명시할 수 있습니다. 서비스 컨테이너가 해당 요청을 자동으로 클로저로 전달해줍니다.
+위 예시와 같이, 라우트 클로저에도 `Illuminate\Http\Request`를 타입힌트로 지정할 수 있습니다. 서비스 컨테이너가 클로저 실행 시 자동으로 요청을 주입해줍니다.
 
 ```
 use Illuminate\Http\Request;
@@ -80,7 +80,7 @@ Route::get('/', function (Request $request) {
 #### Dependency Injection & Route Parameters
 
 <!-- If your controller method is also expecting input from a route parameter you should list your route parameters after your other dependencies. For example, if your route is defined like so: -->
-컨트롤러 메서드에서 라우트 파라미터 값도 같이 받아야 할 경우엔, 다른 의존성 인자 다음에 라우트 파라미터를 나열하면 됩니다. 예를 들어 아래와 같이 라우트를 정의했다면,
+컨트롤러 메서드에서 라우트 파라미터 입력값도 함께 받을 경우, 라우트 파라미터는 다른 의존성 인자들 뒤에 나열해야 합니다. 예를 들어, 아래처럼 라우트가 정의되어 있다면,
 
 ```
 use App\Http\Controllers\UserController;
@@ -89,7 +89,7 @@ Route::put('/user/{id}', [UserController::class, 'update']);
 ```
 
 <!-- You may still type-hint the `Illuminate\Http\Request` and access your `id` route parameter by defining your controller method as follows: -->
-컨트롤러 메서드에서 `Illuminate\Http\Request` 타입과 함께 `id` 파라미터도 받을 수 있습니다.
+컨트롤러 메서드에서 `Illuminate\Http\Request`는 타입힌트로, 라우트 파라미터인 `id`는 뒤쪽 인자로 받을 수 있습니다.
 
 ```
 <?php
@@ -194,7 +194,7 @@ if ($request->isMethod('post')) {
 ### Request Headers
 
 <!-- You may retrieve a request header from the `Illuminate\Http\Request` instance using the `header` method. If the header is not present on the request, `null` will be returned. However, the `header` method accepts an optional second argument that will be returned if the header is not present on the request: -->
-`Illuminate\Http\Request` 인스턴스에서 `header` 메서드로 특정 요청 헤더 값을 가져올 수 있습니다. 해당 헤더가 없으면 `null`이 반환되고, `header` 메서드의 두 번째 인자로 기본값을 지정할 수도 있습니다.
+`header` 메서드를 사용하여 `Illuminate\Http\Request` 인스턴스에서 요청 헤더를 조회할 수 있습니다. 요청에 해당 헤더가 없으면 `null`이 반환됩니다. 하지만 `header` 메서드는 선택적인 두 번째 인수를 받으며, 요청에 해당 헤더가 없을 때 이 값이 반환됩니다.
 
 ```
 $value = $request->header('X-Header-Name');
@@ -203,7 +203,7 @@ $value = $request->header('X-Header-Name', 'default');
 ```
 
 <!-- The `hasHeader` method may be used to determine if the request contains a given header: -->
-특정 헤더가 존재하는지만 확인하고 싶다면 `hasHeader` 메서드를 사용합니다.
+`hasHeader` 메서드를 사용하면 요청에 주어진 헤더가 포함되어 있는지 확인할 수 있습니다.
 
 ```
 if ($request->hasHeader('X-Header-Name')) {
@@ -212,7 +212,7 @@ if ($request->hasHeader('X-Header-Name')) {
 ```
 
 <!-- For convenience, the `bearerToken` method may be used to retrieve a bearer token from the `Authorization` header. If no such header is present, an empty string will be returned: -->
-편리하게 `bearerToken` 메서드를 통해 `Authorization` 헤더의 베어러 토큰을 바로 가져올 수도 있습니다. 이 헤더가 없으면 빈 문자열을 반환합니다.
+편의를 위해, `bearerToken` 메서드를 사용하면 `Authorization` 헤더에서 bearer 토큰을 쉽게 가져올 수 있습니다. 해당 헤더가 없다면 빈 문자열을 반환합니다.
 
 ```
 $token = $request->bearerToken();
@@ -223,7 +223,7 @@ $token = $request->bearerToken();
 ### Request IP Address
 
 <!-- The `ip` method may be used to retrieve the IP address of the client that made the request to your application: -->
-요청을 보낸 클라이언트의 IP 주소를 알아내려면 `ip` 메서드를 사용합니다.
+`ip` 메서드를 사용하면 애플리케이션에 요청을 보낸 클라이언트의 IP 주소를 조회할 수 있습니다.
 
 ```
 $ipAddress = $request->ip();
@@ -234,7 +234,7 @@ $ipAddress = $request->ip();
 ### Content Negotiation
 
 <!-- Laravel provides several methods for inspecting the incoming request's requested content types via the `Accept` header. First, the `getAcceptableContentTypes` method will return an array containing all of the content types accepted by the request: -->
-Laravel은 요청의 `Accept` 헤더를 통해 클라이언트가 수용 가능한 콘텐츠 타입을 쉽게 확인할 수 있는 여러 메서드를 제공합니다. 먼저, `getAcceptableContentTypes` 메서드는 요청에서 허용된 모든 콘텐츠 타입을 배열로 반환합니다.
+Laravel은 `Accept` 헤더를 통해 들어오는 요청이 요구하는 콘텐츠 타입을 검사할 수 있는 여러 메서드를 제공합니다. 먼저 `getAcceptableContentTypes` 메서드는 요청이 허용하는 모든 콘텐츠 타입을 담은 배열을 반환합니다.
 
 ```
 $contentTypes = $request->getAcceptableContentTypes();
@@ -250,14 +250,14 @@ if ($request->accepts(['text/html', 'application/json'])) {
 ```
 
 <!-- You may use the `prefers` method to determine which content type out of a given array of content types is most preferred by the request. If none of the provided content types are accepted by the request, `null` will be returned: -->
-`prefers` 메서드는 제공한 콘텐츠 타입 배열 중에서 요청이 가장 선호하는 타입을 반환합니다. 어느 것도 허용하지 않으면 `null`을 반환합니다.
+`prefers` 메서드를 사용하면 주어진 콘텐츠 타입 배열 중 요청이 가장 선호하는 콘텐츠 타입을 확인할 수 있습니다. 제공된 콘텐츠 타입 중 요청에서 허용하는 것이 없다면 `null`이 반환됩니다.
 
 ```
 $preferred = $request->prefers(['text/html', 'application/json']);
 ```
 
 <!-- Since many applications only serve HTML or JSON, you may use the `expectsJson` method to quickly determine if the incoming request expects a JSON response: -->
-애플리케이션에서 주로 HTML 또는 JSON만 제공한다면, `expectsJson` 메서드를 통해 요청이 JSON 응답을 기대하는지 빠르게 확인할 수 있습니다.
+많은 애플리케이션이 HTML 또는 JSON만 제공하므로, `expectsJson` 메서드를 사용하면 들어오는 요청이 JSON 응답을 기대하는지 빠르게 확인할 수 있습니다.
 
 ```
 if ($request->expectsJson()) {
@@ -270,7 +270,7 @@ if ($request->expectsJson()) {
 ### PSR-7 Requests
 
 <!-- The [PSR-7 standard](https://www.php-fig.org/psr/psr-7/) specifies interfaces for HTTP messages, including requests and responses. If you would like to obtain an instance of a PSR-7 request instead of a Laravel request, you will first need to install a few libraries. Laravel uses the *Symfony HTTP Message Bridge* component to convert typical Laravel requests and responses into PSR-7 compatible implementations: -->
-[PSR-7 standard](https://www.php-fig.org/psr/psr-7/)은 HTTP 메시지(요청/응답)를 위한 인터페이스를 정의합니다. Laravel 요청 대신 PSR-7 요청 인스턴스를 사용하고 싶다면, 몇 가지 라이브러리 설치가 필요합니다. Laravel은 *Symfony HTTP Message Bridge* 컴포넌트를 사용해 PSR-7 호환 요청/응답으로 변환합니다.
+[PSR-7 standard](https://www.php-fig.org/psr/psr-7/)은 요청과 응답을 포함한 HTTP 메시지 인터페이스를 정의합니다. Laravel 요청 대신 PSR-7 요청 인스턴스를 얻고 싶다면 먼저 몇 가지 라이브러리를 설치해야 합니다. Laravel은 일반적인 Laravel 요청과 응답을 PSR-7 호환 구현으로 변환하기 위해 *Symfony HTTP Message Bridge* 컴포넌트를 사용합니다.
 
 ```
 composer require symfony/psr-http-message-bridge
@@ -278,7 +278,7 @@ composer require nyholm/psr7
 ```
 
 <!-- Once you have installed these libraries, you may obtain a PSR-7 request by type-hinting the request interface on your route closure or controller method: -->
-라이브러리를 설치한 후, 라우트 클로저나 컨트롤러 메서드의 타입힌트에 PSR-7 요청 인터페이스를 사용할 수 있습니다.
+이 라이브러리들을 설치한 뒤에는 라우트 클로저나 컨트롤러 메서드에서 요청 인터페이스 타입을 지정하여 PSR-7 요청을 얻을 수 있습니다.
 
 ```
 use Psr\Http\Message\ServerRequestInterface;
@@ -304,21 +304,21 @@ Route::get('/', function (ServerRequestInterface $request) {
 #### Retrieving All Input Data
 
 <!-- You may retrieve all of the incoming request's input data as an `array` using the `all` method. This method may be used regardless of whether the incoming request is from an HTML form or is an XHR request: -->
-들어온 요청의 전체 입력값을 `all` 메서드로 `array` 형태로 가져올 수 있습니다. 이는 HTML 폼이나 XHR 요청 등 요청 방식과 관계없이 사용할 수 있습니다.
+`all` 메서드를 사용하면 들어오는 요청의 모든 입력 데이터를 `array`로 조회할 수 있습니다. 이 메서드는 들어오는 요청이 HTML 폼에서 온 것인지 XHR 요청인지와 관계없이 사용할 수 있습니다.
 
 ```
 $input = $request->all();
 ```
 
 <!-- Using the `collect` method, you may retrieve all of the incoming request's input data as a [collection](/docs/8.x/collections): -->
-`collect` 메서드를 사용하면 모든 입력값을 [collection](/docs/8.x/collections)으로 가져올 수 있습니다.
+`collect` 메서드를 사용하면 들어오는 요청의 모든 입력 데이터를 [collection](/docs/8.x/collections)으로 조회할 수 있습니다.
 
 ```
 $input = $request->collect();
 ```
 
 <!-- The `collect` method also allows you to retrieve a subset of the incoming request input as a collection: -->
-`collect` 메서드에 키를 지정하면 부분 집합만 컬렉션으로 받을 수도 있습니다.
+또한 `collect` 메서드는 전달한 키의 입력값 일부만 컬렉션으로 받아올 수도 있습니다.
 
 ```
 $request->collect('users')->each(function ($user) {
@@ -331,21 +331,21 @@ $request->collect('users')->each(function ($user) {
 #### Retrieving An Input Value
 
 <!-- Using a few simple methods, you may access all of the user input from your `Illuminate\Http\Request` instance without worrying about which HTTP verb was used for the request. Regardless of the HTTP verb, the `input` method may be used to retrieve user input: -->
-HTTP 메서드에 상관없이, `Illuminate\Http\Request` 인스턴스의 다양한 메서드를 통해 모든 입력값을 쉽게 조회할 수 있습니다. 가장 기본적으로 `input` 메서드를 사용해 입력값을 가져올 수 있습니다.
+몇 가지 간단한 메서드를 사용하면 요청에 어떤 HTTP 동사가 사용되었는지 신경 쓰지 않고 `Illuminate\Http\Request` 인스턴스에서 모든 사용자 입력값에 접근할 수 있습니다. HTTP 동사와 관계없이 `input` 메서드를 사용하여 사용자 입력값을 조회할 수 있습니다.
 
 ```
 $name = $request->input('name');
 ```
 
 <!-- You may pass a default value as the second argument to the `input` method. This value will be returned if the requested input value is not present on the request: -->
-`input` 메서드의 두 번째 인자로 입력값이 없을 경우 반환할 기본값을 전달할 수도 있습니다.
+`input` 메서드의 두 번째 인수로 기본값을 전달할 수 있습니다. 요청에 조회하려는 입력값이 없으면 이 값이 반환됩니다.
 
 ```
 $name = $request->input('name', 'Sally');
 ```
 
 <!-- When working with forms that contain array inputs, use "dot" notation to access the arrays: -->
-배열 형태의 입력값이 있는 폼에서 값에 접근할 때는 "dot" 표기법을 사용할 수 있습니다.
+배열 입력을 포함하는 폼을 다룰 때는 "dot" 표기법을 사용하여 배열에 접근합니다.
 
 ```
 $name = $request->input('products.0.name');
@@ -354,7 +354,7 @@ $names = $request->input('products.*.name');
 ```
 
 <!-- You may call the `input` method without any arguments in order to retrieve all of the input values as an associative array: -->
-인자 없이 `input` 메서드를 호출하면 모든 입력값을 연관 배열로 반환합니다.
+모든 입력값을 연관 배열로 조회하려면 아무 인수 없이 `input` 메서드를 호출할 수 있습니다.
 
 ```
 $input = $request->input();
@@ -365,21 +365,21 @@ $input = $request->input();
 #### Retrieving Input From The Query String
 
 <!-- While the `input` method retrieves values from the entire request payload (including the query string), the `query` method will only retrieve values from the query string: -->
-`input` 메서드는 전체 요청 데이터에서 값을 가져오지만, 쿼리 스트링에서만 값을 가져오고 싶을 땐 `query` 메서드를 사용합니다.
+`input` 메서드는 전체 요청 페이로드(쿼리 문자열 포함)에서 값을 조회하지만, `query` 메서드는 쿼리 문자열에서만 값을 조회합니다.
 
 ```
 $name = $request->query('name');
 ```
 
 <!-- If the requested query string value data is not present, the second argument to this method will be returned: -->
-마찬가지로, 값이 없을 때 반환할 기본값을 두 번째 인자로 지정할 수 있습니다.
+요청한 쿼리 문자열 값 데이터가 없으면 이 메서드의 두 번째 인수가 반환됩니다.
 
 ```
 $name = $request->query('name', 'Helen');
 ```
 
 <!-- You may call the `query` method without any arguments in order to retrieve all of the query string values as an associative array: -->
-`query` 메서드를 인자 없이 호출하면 모든 쿼리 스트링 값을 연관 배열로 반환합니다.
+모든 쿼리 문자열 값을 연관 배열로 조회하려면 아무 인수 없이 `query` 메서드를 호출할 수 있습니다.
 
 ```
 $query = $request->query();
@@ -401,7 +401,7 @@ $name = $request->input('user.name');
 #### Retrieving Boolean Input Values
 
 <!-- When dealing with HTML elements like checkboxes, your application may receive "truthy" values that are actually strings. For example, "true" or "on". For convenience, you may use the `boolean` method to retrieve these values as booleans. The `boolean` method returns `true` for 1, "1", true, "true", "on", and "yes". All other values will return `false`: -->
-체크박스처럼 HTML 폼에서 실제로는 문자열로 넘어오는 "truthy" 값(예: "true", "on" 등)을 편리하게 처리하려면 `boolean` 메서드를 사용할 수 있습니다. `boolean` 메서드는 1, "1", true, "true", "on", "yes"에 대해 `true`를 반환하며, 그 외에는 모두 `false`를 반환합니다.
+체크박스와 같은 HTML 요소를 다룰 때 애플리케이션은 실제로는 문자열인 "truthy"(참으로 평가되는) 값을 받을 수 있습니다. 예를 들어 "true" 또는 "on" 같은 값입니다. 편의를 위해 `boolean` 메서드를 사용하여 이러한 값을 불리언으로 조회할 수 있습니다. `boolean` 메서드는 1, "1", true, "true", "on", "yes"에 대해 `true`를 반환합니다. 그 외의 모든 값은 `false`를 반환합니다:
 
 ```
 $archived = $request->boolean('archived');
@@ -412,42 +412,42 @@ $archived = $request->boolean('archived');
 #### Retrieving Date Input Values
 
 <!-- For convenience, input values containing dates / times may be retrieved as Carbon instances using the `date` method. If the request does not contain an input value with the given name, `null` will be returned: -->
-입력값이 날짜/시간이라면, `date` 메서드를 통해 Carbon 인스턴스로 받을 수 있습니다. 값이 없으면 `null`을 반환합니다.
+편의를 위해 날짜 / 시간을 포함하는 입력 값은 `date` 메서드를 사용하여 Carbon 인스턴스로 조회할 수 있습니다. 요청에 주어진 이름의 입력 값이 포함되어 있지 않으면 `null`이 반환됩니다:
 
 ```
 $birthday = $request->date('birthday');
 ```
 
 <!-- The second and third arguments accepted by the `date` method may be used to specify the date's format and timezone, respectively: -->
-`date` 메서드는 두 번째와 세 번째 인자를 받아 포맷과 타임존을 지정할 수 있습니다.
+`date` 메서드가 받는 두 번째와 세 번째 인수는 각각 날짜의 형식과 시간대를 지정하는 데 사용할 수 있습니다:
 
 ```
 $elapsed = $request->date('elapsed', '!H:i', 'Europe/Madrid');
 ```
 
 <!-- If the input value is present but has an invalid format, an `InvalidArgumentException` will be thrown; therefore, it is recommended that you validate the input before invoking the `date` method. -->
-입력값이 있지만 형식이 올바르지 않으면 `InvalidArgumentException`이 발생하므로, `date` 메서드를 호출하기 전에 입력 유효성 검사(Validation)를 수행하는 것이 좋습니다.
+입력 값이 존재하지만 형식이 유효하지 않으면 `InvalidArgumentException`이 발생합니다. 따라서 `date` 메서드를 호출하기 전에 입력 값을 유효성 검증하는 것이 좋습니다.
 
 <a name="retrieving-input-via-dynamic-properties"></a>
 <!-- #### Retrieving Input Via Dynamic Properties -->
 #### Retrieving Input Via Dynamic Properties
 
 <!-- You may also access user input using dynamic properties on the `Illuminate\Http\Request` instance. For example, if one of your application's forms contains a `name` field, you may access the value of the field like so: -->
-`Illuminate\Http\Request` 인스턴스의 동적 속성을 활용해 입력값에 접근할 수도 있습니다. 예를 들어, 폼에 `name` 필드가 있다면 다음과 같이 값을 얻을 수 있습니다.
+`Illuminate\Http\Request` 인스턴스의 동적 속성을 사용하여 사용자 입력에 접근할 수도 있습니다. 예를 들어 애플리케이션의 폼 중 하나에 `name` 필드가 있다면, 다음과 같이 해당 필드의 값에 접근할 수 있습니다:
 
 ```
 $name = $request->name;
 ```
 
 <!-- When using dynamic properties, Laravel will first look for the parameter's value in the request payload. If it is not present, Laravel will search for the field in the matched route's parameters. -->
-동적 속성을 사용할 경우, 우선 요청 데이터에서 해당 값을 찾고 없으면 일치하는 라우트 파라미터 값에서 찾게 됩니다.
+동적 속성을 사용할 때 Laravel은 먼저 요청 페이로드에서 해당 파라미터 값을 찾습니다. 값이 없으면 Laravel은 일치한 라우트의 파라미터에서 해당 필드를 찾습니다.
 
 <a name="retrieving-a-portion-of-the-input-data"></a>
 <!-- #### Retrieving A Portion Of The Input Data -->
 #### Retrieving A Portion Of The Input Data
 
 <!-- If you need to retrieve a subset of the input data, you may use the `only` and `except` methods. Both of these methods accept a single `array` or a dynamic list of arguments: -->
-입력값 중 필요한 일부만 추출하고 싶다면, `only` 또는 `except` 메서드를 사용할 수 있습니다. 두 메서드는 하나의 `array` 또는 여러 인자를 받습니다.
+입력 데이터의 하위 집합을 조회해야 한다면 `only`와 `except` 메서드를 사용할 수 있습니다. 두 메서드 모두 단일 `array` 또는 동적인 인수 목록을 받습니다:
 
 ```
 $input = $request->only(['username', 'password']);
@@ -467,7 +467,7 @@ $input = $request->except('credit_card');
 ### Determining If Input Is Present
 
 <!-- You may use the `has` method to determine if a value is present on the request. The `has` method returns `true` if the value is present on the request: -->
-`has` 메서드를 사용하면 특정 값이 요청에 포함되어 있는지 검사할 수 있습니다. 값이 있으면 `has` 메서드는 `true`를 반환합니다.
+입력값이 요청에 존재하는지 확인하려면 `has` 메서드를 사용하세요. 값이 있으면 `has` 메서드는 `true`를 반환합니다.
 
 ```
 if ($request->has('name')) {
@@ -485,7 +485,7 @@ if ($request->has(['name', 'email'])) {
 ```
 
 <!-- The `whenHas` method will execute the given closure if a value is present on the request: -->
-`whenHas` 메서드를 사용하면 특정 값이 존재할 때만 클로저를 실행할 수 있습니다.
+`whenHas` 메서드를 사용하면, 입력값이 존재할 때만 지정한 클로저를 실행할 수 있습니다.
 
 ```
 $request->whenHas('name', function ($input) {
@@ -494,7 +494,7 @@ $request->whenHas('name', function ($input) {
 ```
 
 <!-- A second closure may be passed to the `whenHas` method that will be executed if the specified value is not present on the request: -->
-`whenHas`에 두 번째 클로저를 전달하면, 지정한 값이 없을 경우 대신 실행됩니다.
+`whenHas` 메서드에 두 번째 클로저를 전달하면, 지정한 값이 존재하지 않을 때 실행됩니다.
 
 ```
 $request->whenHas('name', function ($input) {
@@ -505,7 +505,7 @@ $request->whenHas('name', function ($input) {
 ```
 
 <!-- The `hasAny` method returns `true` if any of the specified values are present: -->
-`hasAny` 메서드는 전달한 값들 중 하나라도 요청에 존재하면 `true`를 반환합니다.
+`hasAny` 메서드는 지정한 값 중 하나라도 존재하면 `true`를 반환합니다.
 
 ```
 if ($request->hasAny(['name', 'email'])) {
@@ -574,21 +574,21 @@ $request->mergeIfMissing(['votes' => 0]);
 ### Old Input
 
 <!-- Laravel allows you to keep input from one request during the next request. This feature is particularly useful for re-populating forms after detecting validation errors. However, if you are using Laravel's included [validation features](/docs/8.x/validation), it is possible that you will not need to manually use these session input flashing methods directly, as some of Laravel's built-in validation facilities will call them automatically. -->
-Laravel은 한 번의 요청에서 입력된 값을 다음 요청에서도 보존할 수 있도록 도와줍니다. 이는 주로 폼 유효성 검사(validation) 실패 시 값을 다시 채워주는 데 유용합니다. 다만, Laravel의 [validation features](/docs/8.x/validation)을 사용하면 이 세션 입력 플래싱(flash) 작업을 직접 수행하지 않아도 되며, 내부적으로 자동 처리되는 경우가 많습니다.
+Laravel은 한 요청의 입력을 다음 요청 동안 유지할 수 있게 해 줍니다. 이 기능은 유효성 검증 오류를 감지한 후 폼을 다시 채울 때 특히 유용합니다. 하지만 Laravel에 포함된 [validation features](/docs/8.x/validation)을 사용하고 있다면, Laravel의 일부 내장 유효성 검증 기능이 이러한 세션 입력 플래시 메서드를 자동으로 호출하므로 직접 사용할 필요가 없을 수 있습니다.
 
 <a name="flashing-input-to-the-session"></a>
 <!-- #### Flashing Input To The Session -->
 #### Flashing Input To The Session
 
 <!-- The `flash` method on the `Illuminate\Http\Request` class will flash the current input to the [session](/docs/8.x/session) so that it is available during the user's next request to the application: -->
-`Illuminate\Http\Request`의 `flash` 메서드는 현재 입력값을 [session](/docs/8.x/session)에 플래시하여, 사용자의 다음 요청에도 이 입력값을 사용할 수 있게 합니다.
+`Illuminate\Http\Request` 클래스의 `flash` 메서드는 현재 입력을 [session](/docs/8.x/session)에 플래시하여, 사용자의 다음 애플리케이션 요청 중에 사용할 수 있게 합니다:
 
 ```
 $request->flash();
 ```
 
 <!-- You may also use the `flashOnly` and `flashExcept` methods to flash a subset of the request data to the session. These methods are useful for keeping sensitive information such as passwords out of the session: -->
-`flashOnly`, `flashExcept` 메서드를 사용하면, 일부 데이터만 세션에 플래시할 수 있습니다. 비밀번호 등 민감한 정보는 세션에 남지 않게 할 때 사용하면 좋습니다.
+`flashOnly`와 `flashExcept` 메서드를 사용하여 요청 데이터의 하위 집합만 세션에 플래시할 수도 있습니다. 이 메서드는 비밀번호 같은 민감한 정보를 세션에 저장하지 않도록 할 때 유용합니다:
 
 ```
 $request->flashOnly(['username', 'email']);
@@ -601,7 +601,7 @@ $request->flashExcept('password');
 #### Flashing Input Then Redirecting
 
 <!-- Since you often will want to flash input to the session and then redirect to the previous page, you may easily chain input flashing onto a redirect using the `withInput` method: -->
-입력을 세션에 플래시하고 곧바로 이전 페이지로 리다이렉트하는 경우가 많으므로, `withInput` 메서드를 체이닝하여 쉽게 처리할 수 있습니다.
+입력을 세션에 플래시한 다음 이전 페이지로 리다이렉트하고 싶은 경우가 많으므로, `withInput` 메서드를 사용하여 리다이렉트에 입력 플래시를 쉽게 체이닝할 수 있습니다:
 
 ```
 return redirect('form')->withInput();
@@ -618,14 +618,14 @@ return redirect('form')->withInput(
 #### Retrieving Old Input
 
 <!-- To retrieve flashed input from the previous request, invoke the `old` method on an instance of `Illuminate\Http\Request`. The `old` method will pull the previously flashed input data from the [session](/docs/8.x/session): -->
-이전 요청에서 플래시된 입력값을 가져오려면, `Illuminate\Http\Request`의 `old` 메서드를 사용하면 됩니다. `old` 메서드는 [session](/docs/8.x/session)에서 이전에 플래시된 입력값을 꺼내옵니다.
+이전 요청에서 플래시된 입력을 조회하려면 `Illuminate\Http\Request` 인스턴스에서 `old` 메서드를 호출합니다. `old` 메서드는 이전에 플래시된 입력 데이터를 [session](/docs/8.x/session)에서 가져옵니다:
 
 ```
 $username = $request->old('username');
 ```
 
 <!-- Laravel also provides a global `old` helper. If you are displaying old input within a [Blade template](/docs/8.x/blade), it is more convenient to use the `old` helper to repopulate the form. If no old input exists for the given field, `null` will be returned: -->
-또한 Laravel은 전역 `old` 헬퍼 함수도 제공합니다. [Blade template](/docs/8.x/blade)에서 이전 입력값으로 폼을 채울 때 `old` 헬퍼를 사용하는 것이 더 편리합니다. 만약 해당 필드의 이전 입력값이 없으면 `null`을 반환합니다.
+Laravel은 전역 `old` 헬퍼도 제공합니다. [Blade template](/docs/8.x/blade) 안에서 이전 입력을 표시하는 경우, 폼을 다시 채우기 위해 `old` 헬퍼를 사용하는 것이 더 편리합니다. 주어진 필드에 대한 이전 입력이 없으면 `null`이 반환됩니다:
 
 ```
 <input type="text" name="username" value="{{ old('username') }}">
@@ -665,7 +665,7 @@ $value = $request->cookie('name');
 ### Retrieving Uploaded Files
 
 <!-- You may retrieve uploaded files from an `Illuminate\Http\Request` instance using the `file` method or using dynamic properties. The `file` method returns an instance of the `Illuminate\Http\UploadedFile` class, which extends the PHP `SplFileInfo` class and provides a variety of methods for interacting with the file: -->
-`Illuminate\Http\Request` 인스턴스에서 `file` 메서드나 동적 속성으로 업로드된 파일을 가져올 수 있습니다. `file` 메서드는 `Illuminate\Http\UploadedFile` 클래스의 인스턴스를 반환하며, 이 클래스는 PHP의 `SplFileInfo` 클래스를 상속해서 다양한 파일 관련 메서드를 제공합니다.
+`file` 메서드나 동적 속성을 사용하여 `Illuminate\Http\Request` 인스턴스에서 업로드된 파일을 조회할 수 있습니다. `file` 메서드는 `Illuminate\Http\UploadedFile` 클래스의 인스턴스를 반환합니다. 이 클래스는 PHP `SplFileInfo` 클래스를 확장하며, 파일과 상호작용하기 위한 다양한 메서드를 제공합니다:
 
 ```
 $file = $request->file('photo');
@@ -674,7 +674,7 @@ $file = $request->photo;
 ```
 
 <!-- You may determine if a file is present on the request using the `hasFile` method: -->
-요청에 파일이 존재하는지 확인하려면 `hasFile` 메서드를 사용할 수 있습니다.
+요청에 파일이 존재하는지 확인하려면 `hasFile` 메서드를 사용할 수 있습니다:
 
 ```
 if ($request->hasFile('photo')) {
@@ -687,7 +687,7 @@ if ($request->hasFile('photo')) {
 #### Validating Successful Uploads
 
 <!-- In addition to checking if the file is present, you may verify that there were no problems uploading the file via the `isValid` method: -->
-파일이 존재하는 것 외에, 업로드 과정에 문제가 없었는지도 `isValid` 메서드로 확인할 수 있습니다.
+파일이 존재하는지 확인하는 것 외에도, `isValid` 메서드를 통해 파일 업로드 중 문제가 없었는지 확인할 수 있습니다:
 
 ```
 if ($request->file('photo')->isValid()) {
@@ -700,7 +700,7 @@ if ($request->file('photo')->isValid()) {
 #### File Paths & Extensions
 
 <!-- The `UploadedFile` class also contains methods for accessing the file's fully-qualified path and its extension. The `extension` method will attempt to guess the file's extension based on its contents. This extension may be different from the extension that was supplied by the client: -->
-`UploadedFile` 클래스에는 파일의 전체 경로와 확장자를 확인하는 다양한 메서드가 포함되어 있습니다. `extension` 메서드는 파일 내용을 기반으로 확장자를 추정하므로, 클라이언트가 보낸 확장자와 다를 수 있습니다.
+`UploadedFile` 클래스는 파일의 전체 경로와 확장자를 가져오는 메서드도 제공합니다. `extension` 메서드는 실제 파일 내용을 바탕으로 확장자를 유추하며, 이는 클라이언트가 제출한 확장자와 다를 수 있습니다.
 
 ```
 $path = $request->photo->path();
@@ -720,13 +720,13 @@ $extension = $request->photo->extension();
 ### Storing Uploaded Files
 
 <!-- To store an uploaded file, you will typically use one of your configured [filesystems](/docs/8.x/filesystem). The `UploadedFile` class has a `store` method that will move an uploaded file to one of your disks, which may be a location on your local filesystem or a cloud storage location like Amazon S3. -->
-업로드된 파일을 저장하려면, 보통 [filesystems](/docs/8.x/filesystem) 중 하나를 사용하게 됩니다. `UploadedFile` 클래스의 `store` 메서드를 통해 파일을 디스크(로컬 디스크, Amazon S3 등)에 저장할 수 있습니다.
+업로드된 파일을 저장하려면 일반적으로 설정된 [filesystems](/docs/8.x/filesystem) 중 하나를 사용합니다. `UploadedFile` 클래스에는 업로드된 파일을 디스크 중 하나로 이동하는 `store` 메서드가 있습니다. 이 디스크는 로컬 파일 시스템의 위치일 수도 있고 Amazon S3 같은 클라우드 스토리지 위치일 수도 있습니다.
 
 <!-- The `store` method accepts the path where the file should be stored relative to the filesystem's configured root directory. This path should not contain a filename, since a unique ID will automatically be generated to serve as the filename. -->
-`store` 메서드는 저장할 경로(디스크의 설정된 루트 디렉터리를 기준으로 한 상대 경로)를 받으며, 이 경로에는 파일명을 포함하지 않아야 합니다. 파일명은 자동으로 고유 값으로 생성됩니다.
+`store` 메서드는 파일 시스템에 설정된 루트 디렉터리를 기준으로 파일을 저장할 경로를 받습니다. 이 경로에는 파일명이 포함되어서는 안 됩니다. 파일명으로 사용할 고유 ID가 자동으로 생성되기 때문입니다.
 
 <!-- The `store` method also accepts an optional second argument for the name of the disk that should be used to store the file. The method will return the path of the file relative to the disk's root: -->
-`store` 메서드의 두 번째 인자로 사용할 디스크 이름을 지정할 수도 있습니다. 반환 값은 저장된 파일의 경로(지정한 디스크 기준)입니다.
+`store` 메서드는 파일을 저장하는 데 사용할 디스크 이름을 선택적인 두 번째 인수로 받을 수도 있습니다. 이 메서드는 디스크의 루트를 기준으로 한 파일 경로를 반환합니다:
 
 ```
 $path = $request->photo->store('images');
@@ -735,7 +735,7 @@ $path = $request->photo->store('images', 's3');
 ```
 
 <!-- If you do not want a filename to be automatically generated, you may use the `storeAs` method, which accepts the path, filename, and disk name as its arguments: -->
-파일명을 직접 지정하고 싶다면 `storeAs` 메서드를 사용합니다. 경로, 파일명, 디스크명을 순서대로 전달합니다.
+파일명이 자동으로 생성되지 않게 하려면 `storeAs` 메서드를 사용할 수 있습니다. 이 메서드는 경로, 파일명, 디스크 이름을 인수로 받습니다:
 
 ```
 $path = $request->photo->storeAs('images', 'filename.jpg');
@@ -751,7 +751,7 @@ $path = $request->photo->storeAs('images', 'filename.jpg', 's3');
 ## Configuring Trusted Proxies
 
 <!-- When running your applications behind a load balancer that terminates TLS / SSL certificates, you may notice your application sometimes does not generate HTTPS links when using the `url` helper. Typically this is because your application is being forwarded traffic from your load balancer on port 80 and does not know it should generate secure links. -->
-TLS/SSL 인증서가 끝단 로드 밸런서에서 처리되는 환경에서, 애플리케이션이 `url` 헬퍼 사용 시 HTTPS 링크를 생성하지 않는 문제를 겪을 수 있습니다. 이는 보통 로드 밸런서가 80 포트에서 트래픽을 전달하고 있기 때문입니다.
+TLS / SSL 인증서를 종료하는 로드 밸런서 뒤에서 애플리케이션을 실행할 때, `url` 헬퍼를 사용하면 애플리케이션이 가끔 HTTPS 링크를 생성하지 않는 것을 볼 수 있습니다. 일반적으로 이는 애플리케이션이 로드 밸런서로부터 포트 80을 통해 트래픽을 전달받고 있어, 보안 링크를 생성해야 한다는 사실을 알지 못하기 때문입니다.
 
 <!-- To solve this, you may use the `App\Http\Middleware\TrustProxies` middleware that is included in your Laravel application, which allows you to quickly customize the load balancers or proxies that should be trusted by your application. Your trusted proxies should be listed as an array on the `$proxies` property of this middleware. In addition to configuring the trusted proxies, you may configure the proxy `$headers` that should be trusted: -->
 이 문제를 해결하려면, Laravel에 기본 포함된 `App\Http\Middleware\TrustProxies` 미들웨어를 활용할 수 있습니다. 이 미들웨어를 통해 신뢰할 수 있는 프록시나 로드 밸런서를 손쉽게 지정할 수 있습니다. 신뢰할 프록시는 이 미들웨어의 `$proxies` 속성에 배열로 나열하면 됩니다. 또한 신뢰할 프록시 헤더도 `$headers` 속성으로 지정할 수 있습니다.
@@ -793,7 +793,7 @@ class TrustProxies extends Middleware
 #### Trusting All Proxies
 
 <!-- If you are using Amazon AWS or another "cloud" load balancer provider, you may not know the IP addresses of your actual balancers. In this case, you may use `*` to trust all proxies: -->
-Amazon AWS 등 클라우드 로드 밸런서를 사용할 경우 실제 밸런서의 IP를 모를 수 있습니다. 이럴 땐, `*`로 모든 프록시를 신뢰하도록 설정할 수 있습니다.
+Amazon AWS 또는 다른 "클라우드" 로드 밸런서 프로바이더를 사용하고 있다면 실제 로드 밸런서의 IP 주소를 알 수 없을 수 있습니다. 이 경우 `*`를 사용하여 모든 프록시를 신뢰할 수 있습니다.
 
 ```
 /**
@@ -809,13 +809,13 @@ protected $proxies = '*';
 ## Configuring Trusted Hosts
 
 <!-- By default, Laravel will respond to all requests it receives regardless of the content of the HTTP request's `Host` header. In addition, the `Host` header's value will be used when generating absolute URLs to your application during a web request. -->
-기본적으로 Laravel은 HTTP 요청의 `Host` 헤더와 관계없이 모든 요청에 응답하며, 절대 URL 생성 시에도 `Host` 헤더 값을 참고합니다.
+기본적으로 Laravel은 HTTP 요청의 `Host` 헤더 내용과 관계없이 수신한 모든 요청에 응답합니다. 또한 웹 요청 중 애플리케이션에 대한 절대 URL을 생성할 때 `Host` 헤더의 값이 사용됩니다.
 
 <!-- Typically, you should configure your web server, such as Nginx or Apache, to only send requests to your application that match a given host name. However, if you do not have the ability to customize your web server directly and need to instruct Laravel to only respond to certain host names, you may do so by enabling the `App\Http\Middleware\TrustHosts` middleware for your application. -->
-보통은 Nginx나 Apache 같은 웹 서버에서 접근 허용 호스트를 제한해야 하지만, 웹 서버를 직접 제어할 수 없는 경우 Laravel을 통해 특정 호스트 이름만 응답하도록 설정할 수 있습니다. 이를 위해 `App\Http\Middleware\TrustHosts` 미들웨어를 활성화하면 됩니다.
+일반적으로 Nginx, Apache 등 웹 서버에서 지정한 호스트 이름과 일치하는 요청만 애플리케이션으로 전달하도록 설정해야 합니다. 다만, 웹 서버를 직접 제어할 수 없고 Laravel 자체적으로 특정 호스트에만 응답하고 싶다면, `App\Http\Middleware\TrustHosts` 미들웨어를 활성화하면 됩니다.
 
 <!-- The `TrustHosts` middleware is already included in the `$middleware` stack of your application; however, you should uncomment it so that it becomes active. Within this middleware's `hosts` method, you may specify the host names that your application should respond to. Incoming requests with other `Host` value headers will be rejected: -->
-`TrustHosts` 미들웨어는 이미 `$middleware` 스택에 포함되어 있지만, 실제로 적용하려면 주석을 해제해야 합니다. 이 미들웨어의 `hosts` 메서드에서 허용할 호스트 패턴을 배열로 지정할 수 있습니다. 다른 `Host` 값으로 들어온 요청은 모두 거부됩니다.
+`TrustHosts` 미들웨어는 이미 `$middleware` 스택에 포함되어 있으니, 주석을 해제하면 바로 동작합니다. 미들웨어의 `hosts` 메서드에서 애플리케이션이 응답해야 할 호스트명을 지정할 수 있습니다. 나머지 `Host` 헤더 값으로 요청이 들어오면 거부됩니다.
 
 ```
 /**
@@ -833,4 +833,4 @@ public function hosts()
 ```
 
 <!-- The `allSubdomainsOfApplicationUrl` helper method will return a regular expression matching all subdomains of your application's `app.url` configuration value. This helper method provides a convenient way to allow all of your application's subdomains when building an application that utilizes wildcard subdomains. -->
-`allSubdomainsOfApplicationUrl` 헬퍼 메서드는 애플리케이션의 `app.url` 설정 값에 해당하는 모든 서브도메인을 정규식으로 반환합니다. 와일드카드 서브도메인을 사용하는 애플리케이션에서는 이 메서드를 활용해 모든 서브도메인을 허용할 수 있습니다.
+`allSubdomainsOfApplicationUrl` 헬퍼 메서드는 애플리케이션의 `app.url` 설정값의 모든 서브도메인과 매칭되는 정규표현식을 반환합니다. 이 메서드는 와일드카드 서브도메인 기반 애플리케이션 구성 시 매우 편리하게 사용할 수 있습니다.

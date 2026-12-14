@@ -46,21 +46,21 @@
 ## Installation
 
 <!-- First, install Scout via the Composer package manager: -->
-먼저, Composer 패키지 관리자를 통해 Scout를 설치합니다:
+먼저 Composer 패키지 관리자를 통해 Scout를 설치합니다.
 
 ```shell
 composer require laravel/scout
 ```
 
 <!-- After installing Scout, you should publish the Scout configuration file using the `vendor:publish` Artisan command. This command will publish the `scout.php` configuration file to your application's `config` directory: -->
-Scout를 설치한 후에는 `vendor:publish` 아티즌 명령어를 사용하여 Scout 설정 파일을 배포해야 합니다. 이 명령을 실행하면 `scout.php` 설정 파일이 애플리케이션의 `config` 디렉터리에 생성됩니다:
+Scout를 설치한 후에는 `vendor:publish` Artisan 명령어를 사용하여 Scout 설정 파일을 게시해야 합니다. 이 명령어는 `scout.php` 설정 파일을 애플리케이션의 `config` 디렉터리에 게시합니다.
 
 ```shell
 php artisan vendor:publish --provider="Laravel\Scout\ScoutServiceProvider"
 ```
 
 <!-- Finally, add the `Laravel\Scout\Searchable` trait to the model you would like to make searchable. This trait will register a model observer that will automatically keep the model in sync with your search driver: -->
-마지막으로, 검색 기능을 적용할 모델에 `Laravel\Scout\Searchable` 트레이트(trait)를 추가합니다. 이 트레이트는 모델 옵저버를 등록하여, 해당 모델이 검색 드라이버와 자동으로 동기화되도록 만듭니다.
+마지막으로 검색 가능하게 만들 모델에 `Laravel\Scout\Searchable` 트레이트를 추가합니다. 이 트레이트는 모델 옵저버를 등록하여 모델이 검색 드라이버와 자동으로 동기화되도록 유지합니다.
 
 ```
 <?php
@@ -84,14 +84,14 @@ class Post extends Model
 Scout를 사용하기 위해서는 반드시 큐 설정이 필요한 것은 아니지만, 라이브러리를 실제로 적용하기 전에 [queue driver](/docs/11.x/queues)를 설정하는 것을 적극 권장합니다. 큐 워커를 실행하면 모델 정보를 검색 인덱스와 동기화하는 모든 작업을 큐에 쌓아서 처리할 수 있으므로, 애플리케이션 웹 인터페이스의 응답 속도가 훨씬 빨라집니다.
 
 <!-- Once you have configured a queue driver, set the value of the `queue` option in your `config/scout.php` configuration file to `true`: -->
-큐 드라이버를 설정했다면 `config/scout.php` 설정 파일의 `queue` 옵션 값을 `true`로 지정하세요:
+큐 드라이버를 설정한 후에는 `config/scout.php` 설정 파일의 `queue` 옵션 값을 `true`로 설정합니다.
 
 ```
 'queue' => true,
 ```
 
 <!-- Even when the `queue` option is set to `false`, it's important to remember that some Scout drivers like Algolia and Meilisearch always index records asynchronously. Meaning, even though the index operation has completed within your Laravel application, the search engine itself may not reflect the new and updated records immediately. -->
-`queue` 옵션이 `false`로 되어 있더라도, Algolia와 Meilisearch와 같은 일부 Scout 드라이버는 항상 레코드 인덱싱을 비동기적으로 처리한다는 점에 주의해야 합니다. 즉, Laravel 애플리케이션에서 인덱스 작업이 완료된 것처럼 보여도, 실제로 검색 엔진이 새로운 레코드 또는 수정된 레코드를 반영하는 데에는 약간의 지연이 있을 수 있습니다.
+`queue` 옵션을 `false`로 설정하더라도, Algolia나 Meilisearch와 같은 일부 Scout 드라이버는 항상 비동기적으로 레코드를 인덱싱한다는 점을 기억해야 합니다. 즉, Laravel 애플리케이션의 인덱스 작업이 완료되어도, 해당 검색 엔진에서는 새로운 레코드나 업데이트된 레코드가 즉시 반영되지 않을 수 있습니다.
 
 <!-- To specify the connection and queue that your Scout jobs utilize, you may define the `queue` configuration option as an array: -->
 Scout 작업에서 사용할 연결(connection)과 큐(queue)를 지정하려면, `queue` 옵션을 배열로 정의할 수 있습니다:
@@ -104,7 +104,7 @@ Scout 작업에서 사용할 연결(connection)과 큐(queue)를 지정하려면
 ```
 
 <!-- Of course, if you customize the connection and queue that Scout jobs utilize, you should run a queue worker to process jobs on that connection and queue: -->
-당연히, Scout 작업에서 사용하는 연결 및 큐를 커스터마이즈했다면 해당 연결과 큐에서 작업을 처리하기 위해 큐 워커를 실행해야 합니다:
+물론 Scout 작업이 사용할 연결과 큐를 사용자 정의했다면, 해당 연결과 큐에서 작업을 처리할 큐 워커를 실행해야 합니다.
 
 ```
 php artisan queue:work redis --queue=scout
@@ -119,7 +119,7 @@ php artisan queue:work redis --queue=scout
 ### Algolia
 
 <!-- When using the Algolia driver, you should configure your Algolia `id` and `secret` credentials in your `config/scout.php` configuration file. Once your credentials have been configured, you will also need to install the Algolia PHP SDK via the Composer package manager: -->
-Algolia 드라이버를 사용하는 경우, `config/scout.php` 파일에 Algolia의 `id`와 `secret` 자격 증명을 설정해야 합니다. 자격 증명 설정 후에는 Composer를 통해 Algolia PHP SDK도 설치해야 합니다:
+Algolia 드라이버를 사용할 때는 `config/scout.php` 설정 파일에 Algolia `id` 및 `secret` 자격 증명을 설정해야 합니다. 자격 증명을 설정한 후에는 Composer 패키지 관리자를 통해 Algolia PHP SDK도 설치해야 합니다.
 
 ```shell
 composer require algolia/algoliasearch-client-php
@@ -133,14 +133,14 @@ composer require algolia/algoliasearch-client-php
 [Meilisearch](https://www.meilisearch.com)는 매우 빠르고 오픈소스인 검색 엔진입니다. 로컬 머신에 Meilisearch를 어떻게 설치해야 할지 잘 모르겠다면, Laravel에서 공식적으로 지원하는 Docker 개발 환경인 [Laravel Sail](/docs/11.x/sail#meilisearch)을 사용할 수 있습니다.
 
 <!-- When using the Meilisearch driver you will need to install the Meilisearch PHP SDK via the Composer package manager: -->
-Meilisearch 드라이버를 사용하려면 Composer를 통해 Meilisearch PHP SDK를 설치해야 합니다:
+Meilisearch 드라이버를 사용할 때는 Composer 패키지 관리자를 통해 Meilisearch PHP SDK를 설치해야 합니다.
 
 ```shell
 composer require meilisearch/meilisearch-php http-interop/http-factory-guzzle
 ```
 
 <!-- Then, set the `SCOUT_DRIVER` environment variable as well as your Meilisearch `host` and `key` credentials within your application's `.env` file: -->
-그런 다음, 애플리케이션의 `.env` 파일에 `SCOUT_DRIVER` 환경 변수와 함께 Meilisearch의 `host`, `key` 자격 증명을 설정합니다:
+그런 다음 애플리케이션의 `.env` 파일에서 `SCOUT_DRIVER` 환경 변수와 Meilisearch `host` 및 `key` 자격 증명을 설정합니다.
 
 ```ini
 SCOUT_DRIVER=meilisearch
@@ -149,33 +149,33 @@ MEILISEARCH_KEY=masterKey
 ```
 
 <!-- For more information regarding Meilisearch, please consult the [Meilisearch documentation](https://docs.meilisearch.com/learn/getting_started/quick_start.html). -->
-Meilisearch에 대한 더 자세한 내용은 [Meilisearch documentation](https://docs.meilisearch.com/learn/getting_started/quick_start.html)를 참고하세요.
+Meilisearch에 관한 자세한 내용은 [Meilisearch documentation](https://docs.meilisearch.com/learn/getting_started/quick_start.html)를 참고하시기 바랍니다.
 
 <!-- In addition, you should ensure that you install a version of `meilisearch/meilisearch-php` that is compatible with your Meilisearch binary version by reviewing [Meilisearch's documentation regarding binary compatibility](https://github.com/meilisearch/meilisearch-php#-compatibility-with-meilisearch). -->
-또한, 사용하는 Meilisearch 바이너리 버전에 호환되는 `meilisearch/meilisearch-php` 패키지 버전을 설치해야 하므로, [Meilisearch's documentation regarding binary compatibility](https://github.com/meilisearch/meilisearch-php#-compatibility-with-meilisearch)를 반드시 확인하시기 바랍니다.
+또한, `meilisearch/meilisearch-php` 패키지의 버전이 Meilisearch 바이너리 버전과 호환되는지 반드시 [Meilisearch's documentation regarding binary compatibility](https://github.com/meilisearch/meilisearch-php#-compatibility-with-meilisearch)를 참고하여 확인해야 합니다.
 
 > [!WARNING]
-> Meilisearch를 사용하는 애플리케이션에서 Scout를 업그레이드할 때는, 항상 Meilisearch 서비스 자체에 [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases)이 있는지 반드시 확인해야 합니다.
+> Meilisearch를 사용하는 애플리케이션에서 Scout를 업그레이드할 때에는 항상 Meilisearch 서비스 자체의 [review any additional breaking changes](https://github.com/meilisearch/Meilisearch/releases)가 있는지 확인해야 합니다.
 
 <a name="typesense"></a>
 <!-- ### Typesense -->
 ### Typesense
 
 <!-- [Typesense](https://typesense.org) is a lightning-fast, open source search engine and supports keyword search, semantic search, geo search, and vector search. -->
-[Typesense](https://typesense.org)는 키워드 검색, 시맨틱 검색, 지오 검색, 벡터 검색을 지원하는 초고속 오픈소스 검색 엔진입니다.
+[Typesense](https://typesense.org)는 매우 빠른 오픈 소스 검색 엔진이며, 키워드 검색, 시맨틱 검색, 지리 검색, 벡터 검색을 지원합니다.
 
 <!-- You can [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) Typesense or use [Typesense Cloud](https://cloud.typesense.org). -->
-[self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting) 방식이나 [Typesense Cloud](https://cloud.typesense.org)를 이용할 수 있습니다.
+Typesense는 [self-host](https://typesense.org/docs/guide/install-typesense.html#option-2-local-machine-self-hosting)하거나 [Typesense Cloud](https://cloud.typesense.org)를 사용할 수 있습니다.
 
 <!-- To get started using Typesense with Scout, install the Typesense PHP SDK via the Composer package manager: -->
-Scout와 함께 Typesense를 사용하려면, Composer 패키지 관리자를 통해 Typesense PHP SDK를 설치하세요:
+Scout에서 Typesense를 사용하려면 Composer 패키지 관리자를 통해 Typesense PHP SDK를 설치합니다.
 
 ```shell
 composer require typesense/typesense-php
 ```
 
 <!-- Then, set the `SCOUT_DRIVER` environment variable as well as your Typesense host and API key credentials within your application's .env file: -->
-그리고 애플리케이션의 .env 파일에 `SCOUT_DRIVER` 환경 변수와 Typesense 호스트 및 API 키 자격 증명을 설정하세요:
+그런 다음 애플리케이션의 .env 파일에서 `SCOUT_DRIVER` 환경 변수와 Typesense 호스트 및 API 키 자격 증명을 설정합니다.
 
 ```ini
 SCOUT_DRIVER=typesense
@@ -184,7 +184,7 @@ TYPESENSE_HOST=localhost
 ```
 
 <!-- If you are using [Laravel Sail](/docs/11.x/sail), you may need to adjust the `TYPESENSE_HOST` environment variable to match the Docker container name. You may also optionally specify your installation's port, path, and protocol: -->
-[Laravel Sail](/docs/11.x/sail)을 사용하는 경우, Docker 컨테이너 이름에 맞게 `TYPESENSE_HOST` 환경 변수를 수정해야 할 수 있습니다. 설치된 Typesense의 포트, 경로, 프로토콜 등을 추가로 지정할 수도 있습니다:
+[Laravel Sail](/docs/11.x/sail)을 사용하는 경우 Docker 컨테이너 이름에 맞게 `TYPESENSE_HOST` 환경 변수를 조정해야 할 수 있습니다. 또한 설치 환경의 포트, 경로, 프로토콜을 선택적으로 지정할 수도 있습니다:
 
 ```ini
 TYPESENSE_PORT=8108
@@ -193,7 +193,7 @@ TYPESENSE_PROTOCOL=http
 ```
 
 <!-- Additional settings and schema definitions for your Typesense collections can be found within your application's `config/scout.php` configuration file. For more information regarding Typesense, please consult the [Typesense documentation](https://typesense.org/docs/guide/#quick-start). -->
-Typesense 컬렉션에 대한 추가 설정 및 스키마 정의는 애플리케이션의 `config/scout.php` 설정 파일에서 찾을 수 있습니다. Typesense에 대한 더 많은 정보가 필요하다면 [Typesense documentation](https://typesense.org/docs/guide/#quick-start)를 참고하세요.
+Typesense 컬렉션을 위한 추가 설정과 스키마 정의는 애플리케이션의 `config/scout.php` 설정 파일에서 확인할 수 있습니다. Typesense에 대한 자세한 내용은 [Typesense documentation](https://typesense.org/docs/guide/#quick-start)를 참고하십시오.
 
 <a name="preparing-data-for-storage-in-typesense"></a>
 <!-- #### Preparing Data for Storage in Typesense -->
@@ -428,7 +428,7 @@ use App\Models\Flight;
 ```
 
 <!-- After configuring your application's index settings, you must invoke the `scout:sync-index-settings` Artisan command. This command will inform Meilisearch of your currently configured index settings. For convenience, you may wish to make this command part of your deployment process: -->
-설정이 끝난 후에는, 반드시 `scout:sync-index-settings` 아티즌 명령어를 실행해야 합니다. 이 명령은 Meilisearch에 현재 인덱스 설정 내용을 동기화해줍니다. 배포 프로세스에 포함시키면 편리합니다:
+애플리케이션의 인덱스 설정을 완료했다면, `scout:sync-index-settings` Artisan 명령을 실행해야 합니다. 이 명령은 현재 설정된 인덱스 정보를 Meilisearch에 전달합니다. 실제 서비스 배포 과정에 이 명령을 포함시키는 것도 좋은 방법입니다.
 
 ```shell
 php artisan scout:sync-index-settings
@@ -572,7 +572,7 @@ public function toSearchableArray(): array
 ```
 
 > [!WARNING]
-> 특정 컬럼에 풀 텍스트 쿼리 제약을 부여하기 전에, 해당 컬럼에 [full text index](/docs/11.x/migrations#available-index-types)가 반드시 생성되어 있는지 확인해야 합니다.
+> 컬럼에 전문 검색 쿼리 제약 조건을 지정하기 전에 해당 컬럼에 [full text index](/docs/11.x/migrations#available-index-types)가 할당되어 있는지 확인하세요.
 
 <a name="collection-engine"></a>
 <!-- ### Collection Engine -->
@@ -582,20 +582,20 @@ public function toSearchableArray(): array
 로컬 개발 환경에서도 Algolia, Meilisearch 또는 Typesense 검색 엔진을 사용할 수 있지만, "collection" 엔진으로 시작하는 것이 훨씬 간편할 수 있습니다. 컬렉션 엔진은 기존 데이터베이스에서 결과를 가져온 후 "where" 절과 컬렉션 필터링을 사용해, 검색 결과를 추려냅니다. 이 엔진을 사용할 때는 검색 대상 모델을 별도로 인덱싱(import)할 필요 없이, 로컬 데이터베이스에서 바로 데이터를 조회합니다.
 
 <!-- To use the collection engine, you may simply set the value of the `SCOUT_DRIVER` environment variable to `collection`, or specify the `collection` driver directly in your application's `scout` configuration file: -->
-컬렉션 엔진을 사용하려면 .env 파일의 `SCOUT_DRIVER` 환경 변수를 `collection`으로 설정하거나, 앱의 `scout` 설정 파일에서 `collection` 드라이버를 지정하세요:
+컬렉션 엔진을 사용하려면 `SCOUT_DRIVER` 환경 변수 값을 `collection`으로 설정하거나, 애플리케이션의 `scout` 설정 파일에서 `collection` 드라이버를 직접 지정하면 됩니다.
 
 ```ini
 SCOUT_DRIVER=collection
 ```
 
 <!-- Once you have specified the collection driver as your preferred driver, you may start [executing search queries](#searching) against your models. Search engine indexing, such as the indexing needed to seed Algolia, Meilisearch, or Typesense indexes, is unnecessary when using the collection engine. -->
-컬렉션 드라이버를 기본 드라이버로 지정했다면, 바로 [executing search queries](#searching)이 가능합니다. Algolia, Meilisearch, Typesense와 같은 검색 엔진에 데이터를 인덱싱할 필요가 없습니다.
+선호 드라이버로 컬렉션 드라이버를 지정한 후에는 모델에 대해 [executing search queries](#searching)을 시작할 수 있습니다. 컬렉션 엔진을 사용할 때는 Algolia, Meilisearch, Typesense 인덱스를 채우는 데 필요한 인덱싱과 같은 검색 엔진 인덱싱이 필요하지 않습니다.
 
 <!-- #### Differences From Database Engine -->
 #### Differences From Database Engine
 
 <!-- On first glance, the "database" and "collections" engines are fairly similar. They both interact directly with your database to retrieve search results. However, the collection engine does not utilize full text indexes or `LIKE` clauses to find matching records. Instead, it pulls all possible records and uses Laravel's `Str::is` helper to determine if the search string exists within the model attribute values. -->
-"database" 및 "collection" 엔진은 모두 데이터베이스에서 직접 검색 결과를 조회한다는 점에서 유사해 보일 수 있습니다. 하지만 컬렉션 엔진은 풀 텍스트 인덱스나 `LIKE` 절을 활용하지 않고, 가능한 모든 레코드를 가져온 뒤 Laravel의 `Str::is` 헬퍼를 이용해 모델 속성 값 내에 검색어가 포함되어 있는지를 검사합니다.
+겉보기에는 "database" 엔진과 "collection" 엔진이 거의 비슷해 보입니다. 둘 다 데이터베이스에서 직접 검색 결과를 가져옵니다. 하지만 컬렉션 엔진은 전체 텍스트 인덱스나 `LIKE` 절을 활용하지 않고, 모든 가능한 레코드를 읽어들인 후 Laravel의 `Str::is` 헬퍼를 이용해 검색어가 속성값 안에 있는지 판단합니다.
 
 <!-- The collection engine is the most portable search engine as it works across all relational databases supported by Laravel (including SQLite and SQL Server); however, it is less efficient than Scout's database engine. -->
 컬렉션 엔진은 SQLite, SQL Server 등 Laravel에서 지원하는 모든 관계형 데이터베이스에서 사용할 수 있으므로 가장 이식성(portability)이 좋은 검색 엔진입니다. 대신, Scout의 데이터베이스 엔진보다는 효율성이 떨어질 수 있습니다.
@@ -797,7 +797,7 @@ Order::removeAllFromSearch();
 ### Pausing Indexing
 
 <!-- Sometimes you may need to perform a batch of Eloquent operations on a model without syncing the model data to your search index. You may do this using the `withoutSyncingToSearch` method. This method accepts a single closure which will be immediately executed. Any model operations that occur within the closure will not be synced to the model's index: -->
-특정 모델에 대해 일련의 Eloquent 작업을 하면서, 해당 데이터가 검색 인덱스와 동기화되는 것을 잠시 중지하고 싶을 때가 있습니다. 이럴 때는 `withoutSyncingToSearch` 메서드를 사용할 수 있습니다. 이 메서드는 하나의 클로저를 받아 즉시 실행하며, 클로저 안에서 일어난 모든 모델 작업은 인덱스에 동기화되지 않습니다.
+한 모델에 여러 Eloquent 작업을 일괄 수행하는 동안 검색 인덱스와의 동기화를 일시적으로 중단하고 싶은 경우가 있습니다. 이런 경우에는 `withoutSyncingToSearch` 메서드를 사용하면 됩니다. 이 메서드는 하나의 클로저를 인자로 받아 즉시 실행하며, 클로저 내부에서 실행되는 모든 모델 동작은 인덱스에 반영되지 않습니다.
 
 ```
 use App\Models\Order;
@@ -835,7 +835,7 @@ public function shouldBeSearchable(): bool
 ## Searching
 
 <!-- You may begin searching a model using the `search` method. The search method accepts a single string that will be used to search your models. You should then chain the `get` method onto the search query to retrieve the Eloquent models that match the given search query: -->
-`search` 메서드를 사용하여 모델에 대해 검색을 시작할 수 있습니다. 이 메서드는 검색어 문자열 하나를 받아 해당 검색어로 모델을 조회합니다. 검색 쿼리에 `get` 메서드를 체이닝하면, 조건에 맞는 Eloquent 모델 컬렉션을 가져올 수 있습니다.
+`search` 메서드를 사용하여 모델 검색을 시작할 수 있습니다. 검색 메서드는 모델 검색에 사용할 단일 문자열을 받습니다. 그런 다음 검색 쿼리에 `get` 메서드를 체이닝하여 주어진 검색 쿼리와 일치하는 Eloquent 모델을 조회해야 합니다.
 
 ```
 use App\Models\Order;
@@ -844,7 +844,7 @@ $orders = Order::search('Star Trek')->get();
 ```
 
 <!-- Since Scout searches return a collection of Eloquent models, you may even return the results directly from a route or controller and they will automatically be converted to JSON: -->
-Scout를 이용한 검색은 Eloquent 모델 컬렉션을 반환하므로, 라우트나 컨트롤러에서 결과를 그대로 리턴하면 자동으로 JSON으로 변환됩니다.
+Scout 검색은 Eloquent 모델 컬렉션을 반환하므로, 라우트나 컨트롤러에서 결과를 직접 반환할 수도 있으며 이 경우 자동으로 JSON으로 변환됩니다.
 
 ```
 use App\Models\Order;
@@ -856,7 +856,7 @@ Route::get('/search', function (Request $request) {
 ```
 
 <!-- If you would like to get the raw search results before they are converted to Eloquent models, you may use the `raw` method: -->
-Eloquent 모델로 변환되기 이전의 원본 검색 결과가 필요하다면, `raw` 메서드를 사용할 수 있습니다.
+Eloquent 모델로 변환되기 전의 원시 검색 결과를 얻고 싶다면 `raw` 메서드를 사용할 수 있습니다.
 
 ```
 $orders = Order::search('Star Trek')->raw();
@@ -880,7 +880,7 @@ $orders = Order::search('Star Trek')
 ### Where Clauses
 
 <!-- Scout allows you to add simple "where" clauses to your search queries. Currently, these clauses only support basic numeric equality checks and are primarily useful for scoping search queries by an owner ID: -->
-Scout에서는 검색 쿼리에서 간단한 "where" 조건을 추가할 수 있습니다. 현재는, 이 조건문에서 기본적인 숫자 값의 동일성만 지원하며, 주로 사용자 ID 등으로 결과를 한정할 때 가장 유용합니다.
+Scout는 검색 쿼리에 간단한 "where" 절을 추가할 수 있는 기능을 제공합니다. 현재 이 where 절은 기본적인 숫자형 동등(equal) 연산만 지원하며, 보통 소유자 ID 등으로 범위를 제한할 때 활용합니다.
 
 ```
 use App\Models\Order;
@@ -889,7 +889,7 @@ $orders = Order::search('Star Trek')->where('user_id', 1)->get();
 ```
 
 <!-- In addition, the `whereIn` method may be used to verify that a given column's value is contained within the given array: -->
-또한, `whereIn` 메서드를 활용해 특정 컬럼 값이 지정한 배열 안에 포함되는지 확인할 수 있습니다.
+또한 `whereIn` 메서드를 사용하여 주어진 컬럼의 값이 지정된 배열 안에 포함되어 있는지 확인할 수 있습니다.
 
 ```
 $orders = Order::search('Star Trek')->whereIn(
@@ -898,7 +898,7 @@ $orders = Order::search('Star Trek')->whereIn(
 ```
 
 <!-- The `whereNotIn` method verifies that the given column's value is not contained in the given array: -->
-`whereNotIn` 메서드는, 지정한 컬럼 값이 해당 배열에 포함되지 않는지 확인합니다.
+`whereNotIn` 메서드는 주어진 컬럼의 값이 지정된 배열 안에 포함되어 있지 않은지 확인합니다.
 
 ```
 $orders = Order::search('Star Trek')->whereNotIn(
@@ -917,7 +917,7 @@ $orders = Order::search('Star Trek')->whereNotIn(
 ### Pagination
 
 <!-- In addition to retrieving a collection of models, you may paginate your search results using the `paginate` method. This method will return an `Illuminate\Pagination\LengthAwarePaginator` instance just as if you had [paginated a traditional Eloquent query](/docs/11.x/pagination): -->
-모델 컬렉션을 단순히 조회하는 것 뿐만 아니라, `paginate` 메서드로 검색 결과를 페이지네이션할 수 있습니다. 이 메서드는 [paginated a traditional Eloquent query](/docs/11.x/pagination)과 동일하게 `Illuminate\Pagination\LengthAwarePaginator` 인스턴스를 반환합니다.
+모델 컬렉션을 가져오는 것뿐만 아니라 `paginate` 메서드를 사용해 검색 결과를 페이지네이션할 수도 있습니다. 이 메서드는 기존 [paginated a traditional Eloquent query](/docs/11.x/pagination)와 마찬가지로 `Illuminate\Pagination\LengthAwarePaginator` 인스턴스를 반환합니다:
 
 ```
 use App\Models\Order;
@@ -933,7 +933,7 @@ $orders = Order::search('Star Trek')->paginate(15);
 ```
 
 <!-- Once you have retrieved the results, you may display the results and render the page links using [Blade](/docs/11.x/blade) just as if you had paginated a traditional Eloquent query: -->
-검색 결과를 [Blade](/docs/11.x/blade)에서 일반 Eloquent 쿼리의 페이지네이션과 동일하게 결과와 페이지 링크로 렌더링할 수 있습니다.
+결과를 가져온 후에는 기존 Eloquent 쿼리를 페이지네이션한 것처럼 [Blade](/docs/11.x/blade)를 사용해 결과를 표시하고 페이지 링크를 렌더링할 수 있습니다:
 
 ```html
 <div class="container">
@@ -946,7 +946,7 @@ $orders = Order::search('Star Trek')->paginate(15);
 ```
 
 <!-- Of course, if you would like to retrieve the pagination results as JSON, you may return the paginator instance directly from a route or controller: -->
-또한, 페이지네이션 결과를 JSON으로 받고 싶다면, 라우트나 컨트롤러에서 페이지네이터 인스턴스를 그대로 반환하면 됩니다.
+물론 페이지네이션 결과를 JSON으로 조회하고 싶다면, 라우트나 컨트롤러에서 paginator 인스턴스를 직접 반환하면 됩니다.
 
 ```
 use App\Models\Order;
@@ -958,21 +958,21 @@ Route::get('/orders', function (Request $request) {
 ```
 
 > [!WARNING]
-> 검색 엔진은 Eloquent 모델의 글로벌 스코프를 인식하지 못하므로, Scout 페이지네이션을 사용하는 애플리케이션에서는 글로벌 스코프를 사용하지 말아야 합니다. 만약 사용한다면, Scout로 검색할 때 글로벌 스코프의 조건을 따로 재구현해야 합니다.
+> 검색 엔진은 Eloquent 모델의 글로벌 스코프 정의를 알지 못하므로, Scout 페이지네이션을 사용하는 애플리케이션에서는 글로벌 스코프를 사용해서는 안 됩니다. 또는 Scout를 통해 검색할 때 글로벌 스코프의 제약 조건을 다시 구현해야 합니다.
 
 <a name="soft-deleting"></a>
 <!-- ### Soft Deleting -->
 ### Soft Deleting
 
 <!-- If your indexed models are [soft deleting](/docs/11.x/eloquent#soft-deleting) and you need to search your soft deleted models, set the `soft_delete` option of the `config/scout.php` configuration file to `true`: -->
-인덱싱된 모델이 [soft deleting](/docs/11.x/eloquent#soft-deleting)를 사용하며, 소프트 삭제된 모델까지 같이 검색하고 싶다면, `config/scout.php` 설정 파일의 `soft_delete` 옵션을 `true`로 설정하세요.
+인덱싱한 모델이 [soft deleting](/docs/11.x/eloquent#soft-deleting)를 사용하며 소프트 삭제된 모델을 검색해야 한다면 `config/scout.php` 설정 파일의 `soft_delete` 옵션을 `true`로 설정합니다.
 
 ```
 'soft_delete' => true,
 ```
 
 <!-- When this configuration option is `true`, Scout will not remove soft deleted models from the search index. Instead, it will set a hidden `__soft_deleted` attribute on the indexed record. Then, you may use the `withTrashed` or `onlyTrashed` methods to retrieve the soft deleted records when searching: -->
-이 옵션이 `true`이면, Scout는 소프트 삭제된 모델을 검색 인덱스에서 제거하지 않고, 인덱싱된 레코드에 숨겨진 `__soft_deleted` 속성을 추가합니다. 그 후, 검색할 때 `withTrashed` 또는 `onlyTrashed` 메서드를 사용해 삭제된 레코드를 포함하거나, 삭제된 레코드만 가져올 수 있습니다.
+이 설정 옵션이 `true`이면 Scout는 소프트 삭제된 모델을 검색 인덱스에서 제거하지 않습니다. 대신 인덱싱된 레코드에 숨겨진 `__soft_deleted` 속성을 설정합니다. 그런 다음 검색할 때 `withTrashed` 또는 `onlyTrashed` 메서드를 사용하여 소프트 삭제된 레코드를 조회할 수 있습니다.
 
 ```
 use App\Models\Order;
@@ -985,14 +985,14 @@ $orders = Order::search('Star Trek')->onlyTrashed()->get();
 ```
 
 > [!NOTE]
-> 소프트 삭제된 모델을 `forceDelete`로 영구 삭제할 때 Scout가 자동으로 검색 인덱스에서 제거합니다.
+> 소프트 삭제된 모델을 `forceDelete`로 영구 삭제하면 Scout가 검색 인덱스에서 자동으로 제거합니다.
 
 <a name="customizing-engine-searches"></a>
 <!-- ### Customizing Engine Searches -->
 ### Customizing Engine Searches
 
 <!-- If you need to perform advanced customization of the search behavior of an engine you may pass a closure as the second argument to the `search` method. For example, you could use this callback to add geo-location data to your search options before the search query is passed to Algolia: -->
-엔진의 검색 동작을 세밀하게 제어해야 할 때는, `search` 메서드의 두 번째 인자로 클로저를 전달할 수 있습니다. 예를 들어, 이 콜백을 사용해 검색 쿼리가 Algolia로 전달되기 전에 위치 정보를 추가할 수 있습니다.
+엔진의 검색 동작을 더 세밀하게 커스터마이징해야 한다면 `search` 메서드의 두 번째 인수로 클로저를 전달할 수 있습니다. 예를 들어, 검색 쿼리가 Algolia로 전달되기 전에 이 콜백을 사용하여 검색 옵션에 지리 위치 데이터를 추가할 수 있습니다.
 
 ```
 use Algolia\AlgoliaSearch\SearchIndex;
@@ -1016,7 +1016,7 @@ Order::search(
 #### Customizing the Eloquent Results Query
 
 <!-- After Scout retrieves a list of matching Eloquent models from your application's search engine, Eloquent is used to retrieve all of the matching models by their primary keys. You may customize this query by invoking the `query` method. The `query` method accepts a closure that will receive the Eloquent query builder instance as an argument: -->
-Scout가 검색 엔진에서 일치하는 Eloquent 모델의 주 키(primary key) 목록을 받아오면, 이를 바탕으로 다시 Eloquent가 전체 모델을 조회합니다. 이 과정에서 `query` 메서드를 사용해 쿼리를 커스터마이징할 수 있습니다. `query` 메서드는 클로저를 인자로 받아, 해당 클로저에서 Eloquent 쿼리 빌더 인스턴스를 사용할 수 있습니다.
+Scout가 애플리케이션의 검색 엔진에서 일치하는 Eloquent 모델 목록을 가져온 뒤에는, Eloquent가 해당 모델의 기본 키를 사용하여 일치하는 모든 모델을 조회합니다. 이 쿼리는 `query` 메서드를 호출하여 커스터마이징할 수 있습니다. `query` 메서드는 Eloquent 쿼리 빌더 인스턴스를 인수로 받는 클로저를 전달받습니다.
 
 ```php
 use App\Models\Order;
@@ -1028,7 +1028,7 @@ $orders = Order::search('Star Trek')
 ```
 
 <!-- Since this callback is invoked after the relevant models have already been retrieved from your application's search engine, the `query` method should not be used for "filtering" results. Instead, you should use [Scout where clauses](#where-clauses). -->
-이 콜백은 검색 엔진에서 관련 모델들의 주 키를 이미 가져온 이후에 호출되므로, 결과를 "필터"하려면 [Scout where clauses](#where-clauses)을 사용해야 하며, `query`에서는 필터링 용도로 사용하지 않아야 합니다.
+이 콜백은 검색 엔진에서 모델 목록을 이미 받은 후 호출되므로, `query` 메서드를 결과 "필터링" 용도로는 사용하지 않고 [Scout where clauses](#where-clauses)을 활용하는 것이 좋습니다.
 
 <a name="custom-engines"></a>
 <!-- ## Custom Engines -->
@@ -1039,7 +1039,7 @@ $orders = Order::search('Star Trek')
 #### Writing the Engine
 
 <!-- If one of the built-in Scout search engines doesn't fit your needs, you may write your own custom engine and register it with Scout. Your engine should extend the `Laravel\Scout\Engines\Engine` abstract class. This abstract class contains eight methods your custom engine must implement: -->
-기본 제공되는 Scout 검색 엔진 중에서 원하는 동작 방식이 없다면, 직접 커스텀 엔진을 만들어 Scout에 등록할 수 있습니다. 커스텀 엔진은 `Laravel\Scout\Engines\Engine` 추상 클래스를 확장해야 하며, 이 클래스에는 아래와 같이 반드시 구현해야 할 8개 메서드가 있습니다.
+내장된 Scout 검색 엔진이 요구 사항에 맞지 않을 경우, 직접 커스텀 엔진을 구현하고 Scout에 등록할 수 있습니다. 커스텀 엔진은 반드시 `Laravel\Scout\Engines\Engine` 추상 클래스를 상속받아야 하며, 아래의 8개 메서드를 반드시 구현해야 합니다:
 
 ```
 use Laravel\Scout\Builder;
@@ -1062,7 +1062,7 @@ abstract public function flush($model);
 #### Registering the Engine
 
 <!-- Once you have written your custom engine, you may register it with Scout using the `extend` method of the Scout engine manager. Scout's engine manager may be resolved from the Laravel service container. You should call the `extend` method from the `boot` method of your `App\Providers\AppServiceProvider` class or any other service provider used by your application: -->
-커스텀 엔진을 작성했다면, Scout 엔진 매니저의 `extend` 메서드를 사용해 등록할 수 있습니다. Scout 엔진 매니저는 Laravel 서비스 컨테이너에서 가져올 수 있습니다. 보통 `App\Providers\AppServiceProvider` 클래스나 애플리케이션에서 사용하는 다른 서비스 프로바이더의 `boot` 메서드에서 `extend` 메서드를 호출하면 됩니다.
+사용자 정의 엔진을 작성한 뒤에는 Scout 엔진 매니저의 `extend` 메서드를 사용하여 Scout에 등록할 수 있습니다. Scout의 엔진 매니저는 Laravel 서비스 컨테이너에서 resolve할 수 있습니다. `extend` 메서드는 `App\Providers\AppServiceProvider` 클래스나 애플리케이션에서 사용하는 다른 서비스 프로바이더의 `boot` 메서드에서 호출해야 합니다.
 
 ```
 use App\ScoutExtensions\MySqlSearchEngine;
@@ -1080,7 +1080,7 @@ public function boot(): void
 ```
 
 <!-- Once your engine has been registered, you may specify it as your default Scout `driver` in your application's `config/scout.php` configuration file: -->
-이렇게 엔진을 등록한 뒤에는, 애플리케이션의 `config/scout.php` 설정 파일에서 디폴트 Scout `driver`로 지정하면 됩니다.
+엔진을 등록한 후에는 애플리케이션의 `config/scout.php` 설정 파일에서 기본 Scout `driver`로 지정할 수 있습니다.
 
 ```
 'driver' => 'mysql',

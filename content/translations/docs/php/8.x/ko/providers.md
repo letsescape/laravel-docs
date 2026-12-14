@@ -22,7 +22,7 @@
 `config/app.php` 파일을 열어보면 `providers` 배열이 있습니다. 이 배열에는 애플리케이션에서 로드될 서비스 프로바이더 클래스들이 나열되어 있습니다. 기본적으로 Laravel의 핵심 서비스 프로바이더들이 이 배열에 포함되어 있습니다. 이 프로바이더들은 메일러, 큐, 캐시 등 핵심 Laravel 컴포넌트들을 부트스트랩합니다. 이 중 상당수는 "지연(deferred) 프로바이더"로 분류되는데, 이는 해당 프로바이더가 매 요청마다 로드되는 것이 아니라, 그 서비스가 실제로 필요할 때만 로드된다는 뜻입니다.
 
 <!-- In this overview, you will learn how to write your own service providers and register them with your Laravel application. -->
-이 세션에서는 나만의 서비스 프로바이더를 작성하고, 이를 Laravel 애플리케이션에 등록하는 방법을 알아봅니다.
+이 가이드에서는 서비스 프로바이더를 직접 작성하는 방법과 이를 Laravel 애플리케이션에 등록하는 방법을 설명합니다.
 
 > [!TIP]
 > Laravel이 요청을 어떻게 처리하고 내부적으로 어떻게 동작하는지 더 자세히 알고 싶다면, Laravel [request lifecycle](/docs/8.x/lifecycle) 문서도 참고해보세요.
@@ -32,10 +32,10 @@
 ## Writing Service Providers
 
 <!-- All service providers extend the `Illuminate\Support\ServiceProvider` class. Most service providers contain a `register` and a `boot` method. Within the `register` method, you should **only bind things into the [service container](/docs/8.x/container)**. You should never attempt to register any event listeners, routes, or any other piece of functionality within the `register` method. -->
-모든 서비스 프로바이더는 `Illuminate\Support\ServiceProvider` 클래스를 상속합니다. 보통 서비스 프로바이더에는 `register`와 `boot` 두 개의 메서드가 포함됩니다. `register` 메서드 안에서는 **오직 [service container](/docs/8.x/container)에 바인딩만** 해야 합니다. 이벤트 리스너나 라우트, 그 밖의 다른 기능들은 절대 `register` 메서드 안에서 등록하지 않아야 합니다.
+모든 서비스 프로바이더는 `Illuminate\Support\ServiceProvider` 클래스를 상속합니다. 대부분의 서비스 프로바이더는 `register`와 `boot` 메서드를 가집니다. `register` 메서드 내에서는 **오직 [service container](/docs/8.x/container)에 바인딩만 해야 합니다**. 이벤트 리스너, 라우트 또는 기타 기능을 `register` 메서드에서 등록하려고 시도해서는 안 됩니다.
 
 <!-- The Artisan CLI can generate a new provider via the `make:provider` command: -->
-Artisan CLI의 `make:provider` 명령어를 사용해서 새로운 프로바이더를 만들 수 있습니다.
+Artisan CLI의 `make:provider` 명령어를 사용해 새로운 프로바이더를 생성할 수 있습니다.
 
 ```
 php artisan make:provider RiakServiceProvider
@@ -83,7 +83,7 @@ class RiakServiceProvider extends ServiceProvider
 #### The `bindings` And `singletons` Properties
 
 <!-- If your service provider registers many simple bindings, you may wish to use the `bindings` and `singletons` properties instead of manually registering each container binding. When the service provider is loaded by the framework, it will automatically check for these properties and register their bindings: -->
-여러 개의 단순한 바인딩을 서비스 프로바이더에서 등록해야 한다면, 각각을 따로 코드로 작성하는 대신 `bindings`와 `singletons` 프로퍼티를 활용할 수 있습니다. 프레임워크가 서비스 프로바이더를 로드할 때 이 프로퍼티들을 자동으로 확인해서 바인딩을 등록합니다:
+만약 서비스 프로바이더에서 단순한 바인딩을 다수 등록해야 한다면, 각 바인딩을 수동으로 등록하는 대신 `bindings`와 `singletons` 속성을 사용할 수 있습니다. Laravel은 서비스 프로바이더가 로드될 때 이 속성을 자동으로 확인하고 등록합니다:
 
 ```
 <?php
@@ -125,7 +125,7 @@ class AppServiceProvider extends ServiceProvider
 ### The Boot Method
 
 <!-- So, what if we need to register a [view composer](/docs/8.x/views#view-composers) within our service provider? This should be done within the `boot` method. **This method is called after all other service providers have been registered**, meaning you have access to all other services that have been registered by the framework: -->
-그렇다면 서비스 프로바이더 안에서 [view composer](/docs/8.x/views#view-composers)와 같은 기능을 등록해야 할 때는 어떻게 할까요? 이런 경우에는 `boot` 메서드 안에서 처리해야 합니다. **이 메서드는 모든 다른 서비스 프로바이더가 등록된 이후에 실행되므로**, 프레임워크에서 등록된 다른 모든 서비스에 접근할 수 있습니다:
+그렇다면 서비스 프로바이더 내에서 [view composer](/docs/8.x/views#view-composers)를 등록하고 싶다면 어떻게 해야 할까요? 이 작업은 `boot` 메서드 내에서 수행해야 합니다. **이 메서드는 다른 모든 서비스 프로바이더가 등록된 후 호출**되므로, 프레임워크가 등록한 모든 서비스를 사용할 수 있습니다:
 
 ```
 <?php
@@ -198,13 +198,13 @@ public function boot(ResponseFactory $response)
 ## Deferred Providers
 
 <!-- If your provider is **only** registering bindings in the [service container](/docs/8.x/container), you may choose to defer its registration until one of the registered bindings is actually needed. Deferring the loading of such a provider will improve the performance of your application, since it is not loaded from the filesystem on every request. -->
-프로바이더에서 **오직** [service container](/docs/8.x/container) 바인딩만 등록하는 경우, 실제 바인딩이 필요해질 때까지 프로바이더의 로드를 지연시킬 수 있습니다. 이렇게 하면 파일 시스템에서 해당 프로바이더를 매 요청마다 불러올 필요가 없어, 애플리케이션의 성능이 향상됩니다.
+여러분의 프로바이더가 [service container](/docs/8.x/container)에 바인딩만을 등록하는 역할만 한다면, 실제로 그 바인딩이 필요할 때까지 프로바이더의 등록을 **지연**할 수 있습니다. 이러한 프로바이더의 로딩을 지연시키면, 모든 요청마다 파일시스템에서 프로바이더를 읽지 않아도 되므로 애플리케이션의 성능이 향상됩니다.
 
 <!-- Laravel compiles and stores a list of all of the services supplied by deferred service providers, along with the name of its service provider class. Then, only when you attempt to resolve one of these services does Laravel load the service provider. -->
-Laravel은 지연 서비스 프로바이더가 제공하는 모든 서비스와 서비스 프로바이더 클래스 이름을 컴파일하여 저장합니다. 이후, 이 서비스들 중 하나를 실제로 사용하려고 할 때에만 Laravel이 서비스 프로바이더를 로드합니다.
+Laravel은 지연 로딩 서비스 프로바이더가 제공하는 서비스 목록과 프로바이더 클래스 이름을 컴파일하여 저장합니다. 이후 해당 서비스 중 하나를 해석(해결)하려고 시도할 때만 프로바이더를 로드합니다.
 
 <!-- To defer the loading of a provider, implement the `\Illuminate\Contracts\Support\DeferrableProvider` interface and define a `provides` method. The `provides` method should return the service container bindings registered by the provider: -->
-프로바이더의 로드를 지연시키려면, `\Illuminate\Contracts\Support\DeferrableProvider` 인터페이스를 구현하고, `provides` 메서드를 정의하면 됩니다. `provides` 메서드는 이 프로바이더가 등록하는 서비스 컨테이너 바인딩 목록을 반환해야 합니다.
+프로바이더 로딩을 지연시키려면, `\Illuminate\Contracts\Support\DeferrableProvider` 인터페이스를 구현하고 `provides` 메서드를 정의하세요. `provides` 메서드는 프로바이더가 등록하는 서비스 컨테이너 바인딩 목록을 반환해야 합니다:
 
 ```
 <?php

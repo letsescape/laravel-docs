@@ -53,7 +53,7 @@ Laravel은 작업을 인가하는 두 가지 주요 방법을 제공합니다: [
 게이트는 사용자가 특정 작업을 수행할 권한이 있는지 판단하는 클로저입니다. 일반적으로 게이트는 `Gate` 파사드를 사용하여 `App\Providers\AppServiceProvider` 클래스의 `boot` 메서드 안에서 정의합니다. 게이트는 항상 첫 번째 인수로 사용자 인스턴스를 받으며, 필요에 따라 관련 Eloquent 모델 같은 추가 인수를 받을 수 있습니다.
 
 <!-- In this example, we'll define a gate to determine if a user can update a given `App\Models\Post` model. The gate will accomplish this by comparing the user's `id` against the `user_id` of the user that created the post: -->
-이 예제에서는 사용자가 특정 `App\Models\Post` 모델을 수정할 수 있는지 판단하는 게이트를 정의합니다. 이 게이트는 사용자의 `id`와 게시글을 작성한 사용자의 `user_id`를 비교하여 이를 판단합니다:
+이 예제에서는 사용자가 특정 `App\Models\Post` 모델을 수정할 수 있는지 판단하는 게이트를 정의합니다. 이 게이트는 사용자의 `id`와 게시글 작성자를 나타내는 게시글의 `user_id`를 비교하여 이를 판단합니다:
 
 ```php
 use App\Models\Post;
@@ -799,7 +799,7 @@ public function update(Post $post)
 #### Actions That Don't Require Models
 
 <!-- Again, some policy methods like `create` do not require a model instance. In these situations, you may pass a class name to the middleware. The class name will be used to determine which policy to use when authorizing the action: -->
-다시 말해, `create` 같은 일부 정책 메서드는 모델 인스턴스가 필요하지 않습니다. 이런 경우 Middleware에 클래스 이름을 전달할 수 있습니다. 클래스 이름은 액션을 인가할 때 어떤 정책을 사용할지 결정하는 데 사용됩니다:
+`create` 등 일부 정책 메서드는 모델 인스턴스가 필요하지 않습니다. 이런 상황에서는 클래스명을 미들웨어에 전달하면 됩니다. Laravel은 이 클래스명으로 작업을 인가할 때 사용할 정책을 결정합니다:
 
 ```php
 Route::post('/post', function () {
@@ -842,7 +842,7 @@ Blade 템플릿을 작성할 때, 사용자가 주어진 액션을 수행할 권
 ```
 
 <!-- These directives are convenient shortcuts for writing `@if` and `@unless` statements. The `@can` and `@cannot` statements above are equivalent to the following statements: -->
-이 지시어들은 `@if`와 `@unless` 문을 작성하기 위한 편리한 단축 표현입니다. 위의 `@can` 및 `@cannot` 문은 다음 문과 동일합니다:
+이 디렉티브들은 `@if`, `@unless` 구문의 편리한 단축 표현입니다. 위의 `@can`, `@cannot` 구문은 다음 구문과 동일합니다:
 
 ```blade
 @if (Auth::user()->can('update', $post))

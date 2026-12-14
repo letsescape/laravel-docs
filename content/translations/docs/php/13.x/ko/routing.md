@@ -166,7 +166,7 @@ Route::get('/users', function (Request $request) {
 ### Redirect Routes
 
 <!-- If you are defining a route that redirects to another URI, you may use the `Route::redirect` method. This method provides a convenient shortcut so that you do not have to define a full route or controller for performing a simple redirect: -->
-다른 URI로 리다이렉트하는 라우트를 정의한다면 `Route::redirect` 메서드를 사용할 수 있습니다. 이 메서드는 단순한 리다이렉트를 수행하기 위해 전체 라우트나 컨트롤러를 정의하지 않아도 되도록 편리한 단축 방식을 제공합니다.
+다른 URI로 리디렉션되는 라우트를 정의하는 경우 `Route::redirect` 메서드를 사용할 수 있습니다. 이 방법은 간단한 리디렉션을 수행하기 위해 전체 라우트 또는 컨트롤러를 정의할 필요가 없도록 편리한 바로 가기를 제공합니다.
 
 ```php
 Route::redirect('/here', '/there');
@@ -518,7 +518,7 @@ $url = route('profile', ['id' => 1]);
 ```
 
 <!-- If you pass additional parameters in the array, those key / value pairs will automatically be added to the generated URL's query string: -->
-배열에 추가 파라미터를 전달하면, 해당 키 / 값 쌍은 생성된 URL의 쿼리 문자열에 자동으로 추가됩니다.
+파라미터 배열에 추가로 값을 더 전달하면, 해당 키와 값의 쌍이 생성된 URL의 쿼리스트링에 자동으로 추가됩니다.
 
 ```php
 Route::get('/user/{id}/profile', function (string $id) {
@@ -897,7 +897,7 @@ public function boot(): void
 ```
 
 <!-- Alternatively, you may override the `resolveRouteBinding` method on your Eloquent model. This method will receive the value of the URI segment and should return the instance of the class that should be injected into the route: -->
-또는 Eloquent 모델에서 `resolveRouteBinding` 메서드를 오버라이드할 수 있습니다. 이 메서드는 URI 세그먼트의 값을 전달받고, 라우트에 주입되어야 하는 클래스의 인스턴스를 반환해야 합니다.
+또는, Eloquent 모델에 `resolveRouteBinding` 메서드를 오버라이드하여 모델 내에서 바인딩 인스턴스 조회 로직을 정의할 수도 있습니다. 이 메서드는 URI 세그먼트의 값을 받아 라우트에 주입할 클래스의 인스턴스를 반환해야 합니다.
 
 ```php
 /**

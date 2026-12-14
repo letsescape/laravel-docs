@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- Throughout the Laravel documentation, you will see examples of code that interacts with Laravel's features via "facades". Facades provide a "static" interface to classes that are available in the application's [service container](/docs/12.x/container). Laravel ships with many facades which provide access to almost all of Laravel's features. -->
-Laravel 공식 문서 곳곳에서는 Laravel의 다양한 기능과 상호작용할 때 "파사드(facade)"를 사용하는 예시를 많이 볼 수 있습니다. 파사드는 애플리케이션의 [service container](/docs/12.x/container) 내에 등록된 클래스에 대한 "정적(static)" 인터페이스를 제공합니다. Laravel에는 대부분의 핵심 기능에 접근할 수 있게 해 주는 다양한 파사드가 기본으로 포함되어 있습니다.
+Laravel 문서 전반에서 "파사드"를 통해 Laravel의 기능과 상호 작용하는 코드 예제를 볼 수 있습니다. 파사드는 애플리케이션의 [service container](/docs/12.x/container)에서 사용할 수 있는 클래스에 "정적" 인터페이스를 제공합니다. Laravel에는 Laravel의 거의 모든 기능에 액세스할 수 있도록 해 주는 다양한 파사드가 포함되어 있습니다.
 
 <!-- Laravel facades serve as "static proxies" to underlying classes in the service container, providing the benefit of a terse, expressive syntax while maintaining more testability and flexibility than traditional static methods. It's perfectly fine if you don't totally understand how facades work - just go with the flow and continue learning about Laravel. -->
 Laravel 파사드는 서비스 컨테이너 내부의 클래스에 대한 "정적 프록시(static proxy)"로 동작합니다. 이 방식은 간결하면서도 표현력 있는 문법을 제공하며, 전통적인 정적 메서드보다 테스트와 유연성 면에서 더 큰 장점을 가집니다. 파사드가 어떻게 동작하는지 완전히 이해하지 못해도 괜찮으니, 우선은 다양한 예시를 통해 Laravel을 계속 학습해 나가면 됩니다.
@@ -39,10 +39,10 @@ Laravel 공식 문서 전반에서는 프레임워크의 다양한 기능을 설
 #### Helper Functions
 
 <!-- To complement facades, Laravel offers a variety of global "helper functions" that make it even easier to interact with common Laravel features. Some of the common helper functions you may interact with are `view`, `response`, `url`, `config`, and more. Each helper function offered by Laravel is documented with their corresponding feature; however, a complete list is available within the dedicated [helper documentation](/docs/12.x/helpers). -->
-Laravel은 파사드를 보완하기 위해 다양한 전역 "헬퍼 함수"도 제공합니다. 헬퍼 함수는 Laravel의 주요 기능을 훨씬 손쉽게 사용할 수 있도록 도와줍니다. 대표적인 헬퍼 함수로는 `view`, `response`, `url`, `config` 등이 있습니다. 각 헬퍼 함수는 해당 기능에 대한 문서에서 예시와 함께 자세히 설명되어 있으며, 전체 목록은 [helper documentation](/docs/12.x/helpers)에서 확인할 수 있습니다.
+파사드를 보완하기 위해 Laravel은 일반적인 Laravel 기능과 더 쉽게 상호 작용할 수 있도록 다양한 전역 "헬퍼 함수"를 제공합니다. 자주 사용하는 헬퍼 함수로는 `view`, `response`, `url`, `config` 등이 있습니다. Laravel이 제공하는 각 헬퍼 함수는 해당 기능과 함께 문서화되어 있지만, 전체 목록은 전용 [helper documentation](/docs/12.x/helpers)에서 확인할 수 있습니다.
 
 <!-- For example, instead of using the `Illuminate\Support\Facades\Response` facade to generate a JSON response, we may simply use the `response` function. Because helper functions are globally available, you do not need to import any classes in order to use them: -->
-예를 들어, `Illuminate\Support\Facades\Response` 파사드를 사용해 JSON 응답을 만들 수도 있지만, 단순히 `response` 헬퍼 함수를 사용하는 것도 가능합니다. 헬퍼 함수는 전역적으로 쓸 수 있기 때문에 클래스를 따로 임포트하지 않아도 됩니다.
+예를 들어, `Illuminate\Support\Facades\Response` 파사드를 사용해 JSON 응답을 생성하는 대신, 아래처럼 `response` 헬퍼 함수를 바로 사용할 수도 있습니다. 헬퍼 함수는 전역에서 바로 사용할 수 있으므로, 별도의 클래스를 import할 필요가 없습니다.
 
 ```php
 use Illuminate\Support\Facades\Response;
@@ -68,7 +68,7 @@ Route::get('/users', function () {
 파사드는 여러 가지 이점을 제공합니다. 긴 클래스명을 직접 기억하거나, 일일이 주입(injection) 또는 수동 설정 없이 Laravel의 다양한 기능을 간결하면서도 기억하기 쉬운 문법으로 사용할 수 있습니다. 또한, PHP의 동적 메서드 방식을 활용하기 때문에 테스트도 쉽게 할 수 있습니다.
 
 <!-- However, some care must be taken when using facades. The primary danger of facades is class "scope creep". Since facades are so easy to use and do not require injection, it can be easy to let your classes continue to grow and use many facades in a single class. Using dependency injection, this potential is mitigated by the visual feedback a large constructor gives you that your class is growing too large. So, when using facades, pay special attention to the size of your class so that its scope of responsibility stays narrow. If your class is getting too large, consider splitting it into multiple smaller classes. -->
-다만 파사드 사용 시 주의할 점도 있습니다. 가장 큰 위험은 클래스의 "스코프 크리프(scope creep)", 즉 책임 영역이 너무 커지는 문제입니다. 파사드는 사용이 매우 쉬워서, 클래스 내에서 점점 더 많은 파사드를 추가하게 되어 클래스가 비대해지기 쉽습니다. 의존성 주입을 사용하는 경우, 생성자가 커지는 것을 시각적으로 확인할 수 있어 이런 문제를 어느 정도 방지할 수 있습니다. 파사드를 사용할 때도, 해당 클래스가 너무 커지지 않도록 항상 주의하고 책임 범위를 좁게 유지해야 합니다. 클래스가 과하게 커진다면 여러 개의 더 작은 클래스로 분리하는 것도 고려해야 합니다.
+다만 파사드 사용 시 주의할 점도 있습니다. 가장 큰 위험은 클래스의 "스코프 크리프(scope creep)", 즉 책임 영역이 너무 커지는 문제입니다. 파사드는 별도의 의존성 주입 없이 쉽게 사용할 수 있어, 클래스 내에서 점점 더 많은 파사드를 추가하게 되어 클래스가 비대해지기 쉽습니다. 의존성 주입을 사용하는 경우, 생성자가 커지는 것을 시각적으로 확인할 수 있어 이런 문제를 어느 정도 방지할 수 있습니다. 파사드를 사용할 때도, 해당 클래스가 너무 커지지 않도록 항상 주의하고 책임 범위를 좁게 유지해야 합니다. 클래스가 과하게 커진다면 여러 개의 더 작은 클래스로 분리하는 것도 고려해야 합니다.
 
 <a name="facades-vs-dependency-injection"></a>
 <!-- ### Facades vs. Dependency Injection -->
@@ -78,7 +78,7 @@ Route::get('/users', function () {
 의존성 주입의 주요 장점은 주입 받은 클래스의 구현체를 쉽게 바꿀 수 있다는 점입니다. 예를 들어, 테스트 시에는 실제 객체 대신 Mock(가짜 객체)이나 Stub을 주입해서, 특정 메서드가 제대로 호출되었는지 확인할 수 있습니다.
 
 <!-- Typically, it would not be possible to mock or stub a truly static class method. However, since facades use dynamic methods to proxy method calls to objects resolved from the service container, we actually can test facades just as we would test an injected class instance. For example, given the following route: -->
-전통적인 정적(static) 클래스 메서드는 Mock이나 Stub으로 대체할 수가 없습니다. 하지만 파사드는 동적 메서드를 사용해 메서드 호출을 서비스 컨테이너에서 가져온 객체로 프록시 처리하기 때문에, 실제로 의존성 주입과 동일하게 테스트할 수 있습니다. 예를 들어, 아래와 같은 라우트 코드가 있다고 가정해보겠습니다.
+일반적으로 실제 정적(static) 클래스 메서드는 Mock이나 Stub으로 대체할 수 없습니다. 하지만 파사드는 동적 메서드를 사용해 메서드 호출을 서비스 컨테이너에서 가져온 객체로 프록시 처리하기 때문에, 실제로 의존성 주입과 동일하게 테스트할 수 있습니다. 예를 들어, 아래와 같은 라우트 코드가 있다고 가정해보겠습니다.
 
 ```php
 use Illuminate\Support\Facades\Cache;
@@ -218,7 +218,7 @@ class Cache extends Facade
 ```
 
 <!-- Instead, the `Cache` facade extends the base `Facade` class and defines the method `getFacadeAccessor()`. This method's job is to return the name of a service container binding. When a user references any static method on the `Cache` facade, Laravel resolves the `cache` binding from the [service container](/docs/12.x/container) and runs the requested method (in this case, `get`) against that object. -->
-`Cache` 파사드는 기본 `Facade` 클래스를 확장하면서, `getFacadeAccessor()` 메서드를 정의합니다. 이 메서드는 서비스 컨테이너 바인딩의 이름을 반환하는 역할을 합니다. 사용자가 `Cache` 파사드의 정적 메서드(예: `get`)를 호출하면, Laravel은 [service container](/docs/12.x/container)에서 `cache` 바인딩을 가져와 해당 객체의 메서드를 실제로 호출하게 됩니다.
+대신 `Cache` 파사드는 기본 `Facade` 클래스를 확장하고 `getFacadeAccessor()` 메서드를 정의합니다. 이 메서드는 서비스 컨테이너 바인딩의 이름을 반환합니다. 사용자가 `Cache` 파사드의 정적 메서드를 참조하면 Laravel은 [service container](/docs/12.x/container)에서 `cache` 바인딩을 가져와 해당 객체에 요청된 메서드(이 경우 `get`)를 실행합니다.
 
 <a name="real-time-facades"></a>
 <!-- ## Real-Time Facades -->
@@ -278,7 +278,7 @@ class Podcast extends Model
 ```
 
 <!-- When the real-time facade is used, the publisher implementation will be resolved out of the service container using the portion of the interface or class name that appears after the `Facades` prefix. When testing, we can use Laravel's built-in facade testing helpers to mock this method call: -->
-실시간 파사드를 사용할 때는, `Facades` 프리픽스 이후의 인터페이스 또는 클래스 이름을 기반으로 서비스 컨테이너에서 해당 클래스를 해석해 객체를 가져옵니다. 테스트 시에도, Laravel이 제공하는 파사드 테스트 헬퍼를 그대로 사용할 수 있습니다.
+실시간 파사드를 사용할 때는, `Facades` 프리픽스 이후의 인터페이스 또는 클래스 이름을 기반으로 서비스 컨테이너에서 해당 클래스를 해석해 객체를 가져옵니다. 테스트 시에는 Laravel이 제공하는 파사드 테스트 헬퍼를 사용해 이 메서드 호출을 목 처리할 수 있습니다.
 
 ```php tab=Pest
 <?php
@@ -331,7 +331,7 @@ class PodcastTest extends TestCase
 ## Facade Class Reference
 
 <!-- Below you will find every facade and its underlying class. This is a useful tool for quickly digging into the API documentation for a given facade root. The [service container binding](/docs/12.x/container) key is also included where applicable. -->
-아래 표는 각 파사드와 그에 연결된 실제 클래스, 서비스 컨테이너 바인딩 키를 정리한 것입니다. 특정 파사드의 실제 작동 원리나 API 문서를 빠르게 참고할 때 유용합니다. [service container binding](/docs/12.x/container) 키도 함께 표기되어 있습니다.
+아래에는 모든 파사드와 해당 파사드의 기반 클래스가 나와 있습니다. 특정 파사드 루트의 API 문서를 빠르게 살펴볼 때 유용하게 활용할 수 있습니다. 해당하는 경우 [service container binding](/docs/12.x/container) 키도 함께 표시됩니다.
 
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">

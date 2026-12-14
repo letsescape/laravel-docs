@@ -10,14 +10,14 @@
 ## Introduction
 
 <!-- In addition to simplifying HTTP testing, Laravel provides a simple API for testing your application's [custom console commands](/docs/9.x/artisan). -->
-Laravel은 HTTP 테스트를 간편하게 할 수 있도록 도와줄 뿐만 아니라, 여러분이 작성한 [custom console commands](/docs/9.x/artisan)를 테스트할 수 있는 간단한 API도 제공합니다.
+HTTP 테스트를 단순화하는 것 외에도, Laravel은 애플리케이션에서 작성한 [custom console commands](/docs/9.x/artisan)를 테스트할 수 있도록 간단한 API를 제공합니다.
 
 <a name="success-failure-expectations"></a>
 <!-- ## Success / Failure Expectations -->
 ## Success / Failure Expectations
 
 <!-- To get started, let's explore how to make assertions regarding an Artisan command's exit code. To accomplish this, we will use the `artisan` method to invoke an Artisan command from our test. Then, we will use the `assertExitCode` method to assert that the command completed with a given exit code: -->
-먼저, Artisan 명령어의 종료 코드(Exit Code)에 대해 어떻게 assert(확인)할 수 있는지 살펴보겠습니다. 이를 위해 테스트에서 `artisan` 메서드를 사용해 Artisan 명령어를 호출한 뒤, `assertExitCode` 메서드를 사용해 명령어가 원하는 종료 코드로 완전히 실행되었는지 확인할 수 있습니다.
+먼저, Artisan 명령어의 종료 코드(exit code)를 어떻게 검증하는지 살펴보겠습니다. 이를 위해 테스트에서 `artisan` 메서드를 사용해 Artisan 명령어를 실행합니다. 그런 다음, `assertExitCode` 메서드를 이용해 명령어가 지정한 종료 코드로 정상적으로 완료되었는지 확인할 수 있습니다.
 
 ```
 /**
@@ -32,14 +32,14 @@ public function test_console_command()
 ```
 
 <!-- You may use the `assertNotExitCode` method to assert that the command did not exit with a given exit code: -->
-명령어가 특정 종료 코드로 종료되지 않았는지 확인하려면 `assertNotExitCode` 메서드를 사용할 수 있습니다.
+`assertNotExitCode` 메서드를 사용하면 명령어가 특정 종료 코드로 종료되지 않았음을 검증할 수도 있습니다:
 
 ```
 $this->artisan('inspire')->assertNotExitCode(1);
 ```
 
 <!-- Of course, all terminal commands typically exit with a status code of `0` when they are successful and a non-zero exit code when they are not successful. Therefore, for convenience, you may utilize the `assertSuccessful` and `assertFailed` assertions to assert that a given command exited with a successful exit code or not: -->
-보통 모든 터미널 명령어는 성공적으로 실행되면 `0` 상태 코드로 종료되고, 실패했을 때는 0이 아닌 다른 종료 코드를 반환합니다. 그래서 편의상, 명령어가 성공적으로, 또는 실패 상태로 종료되었는지 확인하는 데에는 `assertSuccessful`, `assertFailed` assertion을 사용할 수 있습니다.
+일반적으로 모든 터미널 명령어는 성공적으로 실행되면 `0` 상태 코드로 종료되고, 실패하면 0이 아닌 종료 코드로 종료됩니다. 이에 따라, 더 간편하게 사용할 수 있도록 `assertSuccessful`과 `assertFailed` 메서드를 사용하여 명령어가 성공적으로 또는 실패로 종료되었음을 검증할 수 있습니다:
 
 ```
 $this->artisan('inspire')->assertSuccessful();
@@ -52,7 +52,7 @@ $this->artisan('inspire')->assertFailed();
 ## Input / Output Expectations
 
 <!-- Laravel allows you to easily "mock" user input for your console commands using the `expectsQuestion` method. In addition, you may specify the exit code and text that you expect to be output by the console command using the `assertExitCode` and `expectsOutput` methods. For example, consider the following console command: -->
-Laravel에서는 콘솔 명령어 테스트 시 `expectsQuestion` 메서드를 이용해 사용자 입력을 손쉽게 "모킹(mock)"할 수 있습니다. 또한, 콘솔 명령어의 종료 코드와 출력되어야 하는 텍스트를 `assertExitCode`와 `expectsOutput` 메서드로 지정할 수 있습니다. 예를 들어, 아래와 같은 콘솔 명령어가 있다고 가정해보겠습니다.
+Laravel에서는 콘솔 명령어에서 사용자 입력을 쉽게 "모킹(mock)"할 수 있도록 `expectsQuestion` 메서드를 제공합니다. 또한, 명령어가 출력할 것으로 기대되는 종료 코드와 텍스트를 각각 `assertExitCode`와 `expectsOutput` 메서드로 지정할 수 있습니다. 예를 들어, 다음과 같은 콘솔 명령어를 생각해보세요:
 
 ```
 Artisan::command('question', function () {
@@ -95,7 +95,7 @@ public function test_console_command()
 #### Confirmation Expectations
 
 <!-- When writing a command which expects confirmation in the form of a "yes" or "no" answer, you may utilize the `expectsConfirmation` method: -->
-명령어에서 "yes" 또는 "no"로 답을 받는 확인 질문을 사용할 경우, `expectsConfirmation` 메서드를 활용할 수 있습니다.
+"예/아니오" 형태의 확인 답변을 기대하는 명령어를 작성할 때는 `expectsConfirmation` 메서드를 사용할 수 있습니다:
 
 ```
 $this->artisan('module:import')
@@ -108,7 +108,7 @@ $this->artisan('module:import')
 #### Table Expectations
 
 <!-- If your command displays a table of information using Artisan's `table` method, it can be cumbersome to write output expectations for the entire table. Instead, you may use the `expectsTable` method. This method accepts the table's headers as its first argument and the table's data as its second argument: -->
-만약 여러분의 명령어가 Artisan의 `table` 메서드를 사용해서 정보 테이블을 출력한다면, 전체 테이블을 대상으로 출력 결과를 검사하는 코드를 작성하는 것은 다소 번거로울 수 있습니다. 이런 경우, `expectsTable` 메서드를 사용할 수 있습니다. 이 메서드는 첫 번째 인자로 테이블의 헤더, 두 번째 인자로 테이블 데이터를 받습니다.
+명령어에서 Artisan의 `table` 메서드를 사용하여 정보를 테이블 형태로 출력하는 경우, 전체 테이블에 대해 출력 예측을 작성하는 것은 번거로울 수 있습니다. 이럴 때는 `expectsTable` 메서드를 사용할 수 있습니다. 이 메서드는 첫 번째 인자로 테이블의 헤더, 두 번째 인자로 테이블 데이터를 전달받습니다:
 
 ```
 $this->artisan('users:all')

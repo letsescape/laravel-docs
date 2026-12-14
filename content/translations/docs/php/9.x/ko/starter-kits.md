@@ -17,14 +17,14 @@
 새로운 Laravel 애플리케이션을 빠르게 시작할 수 있도록, 인증과 애플리케이션 초기 구성을 도와주는 스타터 키트를 제공합니다. 이 키트들은 회원가입, 인증에 필요한 라우트, 컨트롤러, 뷰를 자동으로 만들어 주기 때문에, 사용자 인증 기능이 필요한 애플리케이션의 뼈대를 손쉽게 구성할 수 있습니다.
 
 <!-- While you are welcome to use these starter kits, they are not required. You are free to build your own application from the ground up by simply installing a fresh copy of Laravel. Either way, we know you will build something great! -->
-이러한 스타터 키트를 꼭 사용해야 하는 것은 아닙니다. 원한다면 Laravel을 새로 설치한 뒤 직접 처음부터 필요한 기능을 구축해도 됩니다. 어떤 방식을 사용하더라도, 여러분이 멋진 서비스를 만들어낼 것이라 믿습니다!
+물론 이 스타터 키트들은 사용이 필수는 아닙니다. 깔끔하게 Laravel을 설치해서 처음부터 직접 애플리케이션을 만들어도 좋습니다. 어떤 방법을 선택하든, 멋진 결과를 만들어내실 거라 믿습니다!
 
 <a name="laravel-breeze"></a>
 <!-- ## Laravel Breeze -->
 ## Laravel Breeze
 
 <!-- [Laravel Breeze](https://github.com/laravel/breeze) is a minimal, simple implementation of all of Laravel's [authentication features](/docs/9.x/authentication), including login, registration, password reset, email verification, and password confirmation. In addition, Breeze includes a simple "profile" page where the user may update their name, email address, and password. -->
-[Laravel Breeze](https://github.com/laravel/breeze)는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등 Laravel의 [authentication features](/docs/9.x/authentication)을 가장 단순하게 구현해둔 미니멀한 스타터 키트입니다. 또한, Breeze에는 사용자가 이름, 이메일 주소, 비밀번호를 수정할 수 있는 간단한 "프로필" 페이지도 포함되어 있습니다.
+[Laravel Breeze](https://github.com/laravel/breeze)는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등 Laravel의 [authentication features](/docs/9.x/authentication)을 최소한의 간단한 구현으로 제공합니다. 또한 Breeze에는 사용자가 이름, 이메일, 비밀번호를 업데이트할 수 있는 "프로필" 페이지도 포함되어 있습니다.
 
 <!-- Laravel Breeze's default view layer is made up of simple [Blade templates](/docs/9.x/blade) styled with [Tailwind CSS](https://tailwindcss.com). Or, Breeze can scaffold your application using Vue or React and [Inertia](https://inertiajs.com). -->
 Laravel Breeze의 기본 뷰 레이어는 심플한 [Blade templates](/docs/9.x/blade)로 구성되며, [Tailwind CSS](https://tailwindcss.com)로 스타일링되어 있습니다. 상황에 따라 Vue, React, 그리고 [Inertia](https://inertiajs.com)를 활용한 옵션도 지원합니다.
@@ -39,14 +39,14 @@ Breeze는 새 프로젝트를 시작할 때 훌륭한 출발점이 되어주며,
 #### Laravel Bootcamp
 
 <!-- If you're new to Laravel, feel free to jump into the [Laravel Bootcamp](https://bootcamp.laravel.com). The Laravel Bootcamp will walk you through building your first Laravel application using Breeze. It's a great way to get a tour of everything that Laravel and Breeze have to offer. -->
-Laravel이 처음이라면 [Laravel Bootcamp](https://bootcamp.laravel.com)를 시작해 보세요. 이 Bootcamp는 Breeze를 사용해 첫 번째 Laravel 애플리케이션을 만드는 전 과정을 친절하게 안내합니다. Laravel과 Breeze가 제공하는 다양한 기능을 둘러보기에도 아주 좋은 방법입니다.
+Laravel을 처음 접하시는 분이라면, [Laravel Bootcamp](https://bootcamp.laravel.com)에 참여해 보시길 권장합니다. Laravel Bootcamp에서는 Breeze를 활용하여 Laravel 애플리케이션을 처음부터 만들어 보는 과정을 친절히 안내해줍니다. 이를 통해 Laravel과 Breeze가 제공하는 다양한 기능을 짧은 시간 안에 경험할 수 있습니다.
 
 <a name="laravel-breeze-installation"></a>
 <!-- ### Installation -->
 ### Installation
 
 <!-- First, you should [create a new Laravel application](/docs/9.x/installation), configure your database, and run your [database migrations](/docs/9.x/migrations). Once you have created a new Laravel application, you may install Laravel Breeze using Composer: -->
-먼저 [create a new Laravel application](/docs/9.x/installation)을 생성하고, 데이터베이스를 설정한 뒤 [database migrations](/docs/9.x/migrations)을 실행해 주세요. 애플리케이션 준비가 완료되면, Composer로 Laravel Breeze를 설치할 수 있습니다.
+먼저, [create a new Laravel application](/docs/9.x/installation)하고 데이터베이스를 설정한 뒤, [database migrations](/docs/9.x/migrations)을 실행해야 합니다. 새로운 Laravel 애플리케이션을 준비했다면, Composer를 이용해 Laravel Breeze를 설치할 수 있습니다:
 
 ```shell
 composer require laravel/breeze --dev
@@ -155,7 +155,7 @@ php artisan migrate
 ## Laravel Jetstream
 
 <!-- While Laravel Breeze provides a simple and minimal starting point for building a Laravel application, Jetstream augments that functionality with more robust features and additional frontend technology stacks. **For those brand new to Laravel, we recommend learning the ropes with Laravel Breeze before graduating to Laravel Jetstream.** -->
-Laravel Breeze가 가장 단순한 출발점을 제공한다면, Jetstream은 여기에 더 다양한 기능과 프론트엔드 선택지를 추가합니다. **Laravel을 이제 막 시작하는 분들께는 Breeze로 기본기를 먼저 익히신 후, Jetstream을 사용해보는 것을 추천합니다.**
+Laravel Breeze가 간단하고 미니멀한 시작점이라면, Jetstream은 보다 강력하고 다양한 기능, 그리고 추가적인 프론트엔드 기술 스택을 통해 Breeze의 역할을 확장합니다. **Laravel이 처음이신 분들은 Laravel Breeze를 먼저 경험한 뒤, Jetstream을 도입해 보시길 권장합니다.**
 
 <!-- Jetstream provides a beautifully designed application scaffolding for Laravel and includes login, registration, email verification, two-factor authentication, session management, API support via Laravel Sanctum, and optional team management. Jetstream is designed using [Tailwind CSS](https://tailwindcss.com) and offers your choice of [Livewire](https://laravel-livewire.com) or [Inertia](https://inertiajs.com) driven frontend scaffolding. -->
 Jetstream은 아름답게 디자인된 애플리케이션 구조를 제공하며, 로그인, 회원가입, 이메일 인증, 2단계 인증, 세션 관리, Laravel Sanctum을 통한 API 지원, 필요하다면 팀 관리 기능까지 갖추고 있습니다. Jetstream은 [Tailwind CSS](https://tailwindcss.com)로 디자인되었고, 프론트엔드로는 [Livewire](https://laravel-livewire.com) 혹은 [Inertia](https://inertiajs.com) 중에서 선택할 수 있습니다.

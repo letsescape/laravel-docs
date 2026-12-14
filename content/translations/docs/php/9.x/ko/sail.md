@@ -33,10 +33,10 @@
 ## Introduction
 
 <!-- [Laravel Sail](https://github.com/laravel/sail) is a light-weight command-line interface for interacting with Laravel's default Docker development environment. Sail provides a great starting point for building a Laravel application using PHP, MySQL, and Redis without requiring prior Docker experience. -->
-[Laravel Sail](https://github.com/laravel/sail)은 Laravel 기본 Docker 개발 환경과 상호작용하기 위한 가볍고 편리한 커맨드라인 도구입니다. Sail을 이용하면 Docker에 대한 사전 지식 없이도 PHP, MySQL, Redis를 활용해 Laravel 애플리케이션을 쉽게 구축할 수 있습니다.
+[Laravel Sail](https://github.com/laravel/sail)은 Laravel의 기본 Docker 개발 환경과 상호작용하기 위한 가벼운 명령줄 인터페이스입니다. Sail은 Docker 경험이 없어도 PHP, MySQL, Redis를 사용하여 Laravel 애플리케이션을 구축할 수 있는 좋은 출발점을 제공합니다.
 
 <!-- At its heart, Sail is the `docker-compose.yml` file and the `sail` script that is stored at the root of your project. The `sail` script provides a CLI with convenient methods for interacting with the Docker containers defined by the `docker-compose.yml` file. -->
-Sail의 핵심은 프로젝트 루트에 저장된 `docker-compose.yml` 파일과 `sail` 스크립트입니다. `sail` 스크립트는 `docker-compose.yml` 파일에 정의된 Docker 컨테이너들과 쉽게 상호작용할 수 있는 CLI를 제공합니다.
+Sail의 핵심은 프로젝트 루트에 위치한 `docker-compose.yml` 파일과 `sail` 스크립트입니다. `sail` 스크립트는 `docker-compose.yml`에 정의된 Docker 컨테이너들과 쉽게 상호작용할 수 있는 CLI 명령들을 제공합니다.
 
 <!-- Laravel Sail is supported on macOS, Linux, and Windows (via [WSL2](https://docs.microsoft.com/en-us/windows/wsl/about)). -->
 Laravel Sail은 macOS, Linux, 그리고 Windows( [WSL2](https://docs.microsoft.com/en-us/windows/wsl/about) 를 통해)에서 사용할 수 있습니다.
@@ -60,7 +60,7 @@ composer require laravel/sail --dev
 ```
 
 <!-- After Sail has been installed, you may run the `sail:install` Artisan command. This command will publish Sail's `docker-compose.yml` file to the root of your application: -->
-Sail 설치 후, `sail:install` Artisan 명령어를 실행하면 Sail의 `docker-compose.yml` 파일이 애플리케이션의 루트에 생성됩니다.
+Sail 설치가 완료되면, `sail:install` Artisan 명령어를 실행할 수 있습니다. 이 명령어는 Sail의 `docker-compose.yml` 파일을 애플리케이션 루트 경로에 복사해 줍니다.
 
 ```shell
 php artisan sail:install
@@ -138,7 +138,7 @@ sail up
 ```
 
 <!-- To start all of the Docker containers in the background, you may start Sail in "detached" mode: -->
-컨테이너를 백그라운드에서 실행하려면, "detached" 모드로 시작할 수 있습니다.
+모든 Docker 컨테이너를 백그라운드에서 실행하고 싶다면 "detached" 모드로 시작하면 됩니다.
 
 ```shell
 sail up -d
@@ -159,10 +159,10 @@ sail stop
 ## Executing Commands
 
 <!-- When using Laravel Sail, your application is executing within a Docker container and is isolated from your local computer. However, Sail provides a convenient way to run various commands against your application such as arbitrary PHP commands, Artisan commands, Composer commands, and Node / NPM commands. -->
-Laravel Sail을 사용할 때, 애플리케이션은 Docker 컨테이너 내에서 실행되어 로컬 컴퓨터와 분리되어 있습니다. 하지만, Sail은 PHP 명령어, Artisan 명령어, Composer 명령어, Node / NPM 명령어 등 다양한 명령어를 편리하게 실행할 수 있는 방법을 제공합니다.
+Laravel Sail을 사용할 때 애플리케이션은 Docker 컨테이너 안에서 실행되며 로컬 컴퓨터와 격리됩니다. 하지만 Sail은 임의의 PHP 명령어, Artisan 명령어, Composer 명령어, Node / NPM 명령어 등 애플리케이션을 대상으로 다양한 명령어를 실행할 수 있는 편리한 방법을 제공합니다.
 
 <!-- **When reading the Laravel documentation, you will often see references to Composer, Artisan, and Node / NPM commands that do not reference Sail.** Those examples assume that these tools are installed on your local computer. If you are using Sail for your local Laravel development environment, you should execute those commands using Sail: -->
-**Laravel 공식 문서에서 Composer, Artisan, Node / NPM 명령어 등이 Sail을 언급하지 않고 나오는 경우가 많습니다.** 이러한 예시는 해당 도구들이 로컬 컴퓨터에 설치되어 있다고 가정하기 때문입니다. Sail을 이용해 개발 환경을 구축한 경우, 반드시 Sail 명령어로 해당 작업을 실행해야 합니다.
+**Laravel 문서를 읽다 보면 Sail을 언급하지 않는 Composer, Artisan, Node / NPM 명령어 예제를 자주 보게 됩니다.** 해당 예제들은 이러한 도구가 로컬 컴퓨터에 설치되어 있다고 가정합니다. 로컬 Laravel 개발 환경으로 Sail을 사용하고 있다면 해당 명령어를 Sail을 통해 실행해야 합니다.
 
 ```shell
 # Running Artisan commands locally...
@@ -177,7 +177,7 @@ sail artisan queue:work
 ### Executing PHP Commands
 
 <!-- PHP commands may be executed using the `php` command. Of course, these commands will execute using the PHP version that is configured for your application. To learn more about the PHP versions available to Laravel Sail, consult the [PHP version documentation](#sail-php-versions): -->
-PHP 명령어는 `php` 명령어를 통해 실행할 수 있습니다. 이때 사용되는 PHP 버전은 애플리케이션에 설정된 버전이 사용됩니다. Sail에서 지원하는 PHP 버전에 대한 자세한 내용은 [PHP version documentation](#sail-php-versions)를 참고하세요.
+PHP 명령어는 `php` 명령어를 사용하여 실행할 수 있습니다. 물론 이 명령어들은 애플리케이션에 설정된 PHP 버전을 사용하여 실행됩니다. Laravel Sail에서 사용할 수 있는 PHP 버전에 대해 더 알아보려면 [PHP version documentation](#sail-php-versions)를 참고하십시오.
 
 ```shell
 sail php --version
@@ -190,7 +190,7 @@ sail php script.php
 ### Executing Composer Commands
 
 <!-- Composer commands may be executed using the `composer` command. Laravel Sail's application container includes a Composer 2.x installation: -->
-Composer 명령어는 `composer` 명령어를 통해 실행할 수 있습니다. Laravel Sail의 애플리케이션 컨테이너에는 Composer 2.x가 이미 설치되어 있습니다.
+Composer 명령어는 `composer` 커맨드를 통해 실행할 수 있습니다. Laravel Sail의 애플리케이션 컨테이너에는 Composer 2.x가 기본 설치되어 있습니다.
 
 ```nothing
 sail composer require laravel/sanctum
@@ -201,10 +201,10 @@ sail composer require laravel/sanctum
 #### Installing Composer Dependencies For Existing Applications
 
 <!-- If you are developing an application with a team, you may not be the one that initially creates the Laravel application. Therefore, none of the application's Composer dependencies, including Sail, will be installed after you clone the application's repository to your local computer. -->
-여러 명이 함께 개발하는 프로젝트에서는, 자신이 직접 Laravel 애플리케이션을 생성하지 않았을 가능성이 높습니다. 이 경우, 애플리케이션의 Composer 의존성(즉, Sail을 포함한 모든 패키지)은 로컬 컴퓨터에 저장소를 clone한 직후에는 설치되지 않은 상태입니다.
+팀 프로젝트에서 개발을 시작할 때는, Laravel 애플리케이션 자체를 직접 생성하지 않고 리포지터리를 클론만 하는 경우가 많습니다. 저장소를 로컬 컴퓨터에 클론한 직후에는 Sail을 포함한 Composer 의존성이 아직 설치되지 않은 상태입니다.
 
 <!-- You may install the application's dependencies by navigating to the application's directory and executing the following command. This command uses a small Docker container containing PHP and Composer to install the application's dependencies: -->
-이런 경우, 애플리케이션 디렉터리로 이동한 후 아래 명령어를 실행해 Composer 의존성을 설치할 수 있습니다. 이 명령어는 PHP와 Composer가 들어있는 작은 Docker 컨테이너를 사용합니다.
+이런 경우 애플리케이션 디렉터리 안에서 다음 명령어를 실행해 의존 패키지를 설치할 수 있습니다. 이 명령어는 PHP와 Composer가 포함된 작은 Docker 컨테이너를 사용합니다.
 
 ```shell
 docker run --rm \
@@ -223,7 +223,7 @@ docker run --rm \
 ### Executing Artisan Commands
 
 <!-- Laravel Artisan commands may be executed using the `artisan` command: -->
-Laravel Artisan 명령어는 `artisan` 명령어를 이용해 실행할 수 있습니다.
+Laravel Artisan 명령어는 `artisan` 명령어를 사용하여 실행할 수 있습니다.
 
 ```shell
 sail artisan queue:work
@@ -234,7 +234,7 @@ sail artisan queue:work
 ### Executing Node / NPM Commands
 
 <!-- Node commands may be executed using the `node` command while NPM commands may be executed using the `npm` command: -->
-Node 명령어는 `node` 명령어로, NPM 명령어는 `npm` 명령어로 각각 실행할 수 있습니다.
+Node 명령어는 `node` 명령어를 사용하여 실행할 수 있으며, NPM 명령어는 `npm` 명령어를 사용하여 실행할 수 있습니다.
 
 ```shell
 sail node --version
@@ -243,7 +243,7 @@ sail npm run dev
 ```
 
 <!-- If you wish, you may use Yarn instead of NPM: -->
-필요하다면 NPM 대신 Yarn을 사용할 수도 있습니다.
+원한다면 NPM 대신 Yarn을 사용할 수도 있습니다.
 
 ```shell
 sail yarn
@@ -258,26 +258,26 @@ sail yarn
 ### MySQL
 
 <!-- As you may have noticed, your application's `docker-compose.yml` file contains an entry for a MySQL container. This container uses a [Docker volume](https://docs.docker.com/storage/volumes/) so that the data stored in your database is persisted even when stopping and restarting your containers. -->
-애플리케이션의 `docker-compose.yml` 파일에는 MySQL 컨테이너가 정의되어 있습니다. 이 컨테이너는 [Docker volume](https://docs.docker.com/storage/volumes/)을 사용하므로, 컨테이너 중지나 재시작에도 데이터가 안전하게 유지됩니다.
+`docker-compose.yml` 파일에는 MySQL 컨테이너 항목이 기본적으로 포함되어 있습니다. 이 컨테이너는 [Docker volume](https://docs.docker.com/storage/volumes/)을 사용해 데이터베이스 데이터를 보존하므로, 컨테이너를 중지하거나 재시작해도 데이터가 유지됩니다.
 
 <!-- In addition, the first time the MySQL container starts, it will create two databases for you. The first database is named using the value of your `DB_DATABASE` environment variable and is for your local development. The second is a dedicated testing database named `testing` and will ensure that your tests do not interfere with your development data. -->
-또한 MySQL 컨테이너가 처음 시작될 때, 두 개의 데이터베이스가 자동으로 생성됩니다. 첫 번째는 `DB_DATABASE` 환경 변수 값으로 명명되어 실제 개발에 사용하며, 두 번째는 `testing`이라는 테스트 전용 데이터베이스로, 테스트 실행 시 개발 데이터에 영향을 주지 않도록 분리되어 있습니다.
+또한 MySQL 컨테이너가 처음 시작될 때 두 개의 데이터베이스를 생성합니다. 첫 번째 데이터베이스는 `DB_DATABASE` 환경 변수 값을 사용해 이름이 정해지며 로컬 개발용입니다. 두 번째 데이터베이스는 `testing`이라는 전용 테스트 데이터베이스로, 테스트가 개발 데이터에 영향을 주지 않도록 보장합니다.
 
 <!-- Once you have started your containers, you may connect to the MySQL instance within your application by setting your `DB_HOST` environment variable within your application's `.env` file to `mysql`. -->
-컨테이너가 모두 시작된 후, `.env` 파일의 `DB_HOST` 환경 변수 값을 `mysql`로 설정해야 애플리케이션에서 MySQL 인스턴스에 정상적으로 연결됩니다.
+컨테이너를 시작한 후에는 애플리케이션의 `.env` 파일에서 `DB_HOST` 환경 변수를 `mysql`로 설정하여 애플리케이션 안에서 MySQL 인스턴스에 연결할 수 있습니다.
 
 <!-- To connect to your application's MySQL database from your local machine, you may use a graphical database management application such as [TablePlus](https://tableplus.com). By default, the MySQL database is accessible at `localhost` port 3306 and the access credentials correspond to the values of your `DB_USERNAME` and `DB_PASSWORD` environment variables. Or, you may connect as the `root` user, which also utilizes the value of your `DB_PASSWORD` environment variable as its password. -->
-로컬 컴퓨터에서 MySQL DB에 접속하려면 [TablePlus](https://tableplus.com)와 같은 GUI DB 관리 도구를 사용할 수 있습니다. 기본적으로 MySQL DB는 `localhost`, 포트 3306에서 열려 있으며, 접근 계정 정보는 `DB_USERNAME`, `DB_PASSWORD` 환경 변수 값을 따릅니다. 또는 `root` 사용자로, 비밀번호는 역시 `DB_PASSWORD` 값을 사용해 접속할 수도 있습니다.
+로컬 머신에서 애플리케이션의 MySQL 데이터베이스에 연결하려면 [TablePlus](https://tableplus.com) 같은 그래픽 데이터베이스 관리 애플리케이션을 사용할 수 있습니다. 기본적으로 MySQL 데이터베이스는 `localhost`의 3306 포트에서 접근할 수 있으며, 접근 자격 증명은 `DB_USERNAME` 및 `DB_PASSWORD` 환경 변수 값과 일치합니다. 또는 `root` 사용자로 연결할 수도 있으며, 이 경우에도 `DB_PASSWORD` 환경 변수 값을 비밀번호로 사용합니다.
 
 <a name="redis"></a>
 <!-- ### Redis -->
 ### Redis
 
 <!-- Your application's `docker-compose.yml` file also contains an entry for a [Redis](https://redis.io) container. This container uses a [Docker volume](https://docs.docker.com/storage/volumes/) so that the data stored in your Redis data is persisted even when stopping and restarting your containers. Once you have started your containers, you may connect to the Redis instance within your application by setting your `REDIS_HOST` environment variable within your application's `.env` file to `redis`. -->
-애플리케이션의 `docker-compose.yml` 파일엔 [Redis](https://redis.io) 컨테이너도 포함되어 있습니다. 이 컨테이너 역시 [Docker volume](https://docs.docker.com/storage/volumes/)을 사용해 컨테이너를 중지하거나 재시작해도 데이터를 보존합니다. 컨테이너가 모두 시작되면, `.env` 파일의 `REDIS_HOST` 변수 값을 `redis`로 설정해 애플리케이션에서 Redis 인스턴스에 접속할 수 있습니다.
+애플리케이션의 `docker-compose.yml` 파일에는 [Redis](https://redis.io) 컨테이너에 대한 항목도 포함되어 있습니다. 이 컨테이너 역시 [Docker volume](https://docs.docker.com/storage/volumes/)을 사용해, 컨테이너가 중지되거나 재시작되어도 데이터가 보존됩니다. 컨테이너를 시작한 후에는, 애플리케이션의 `.env` 파일에서 `REDIS_HOST` 환경 변수를 `redis`로 설정하여 내부 Redis에 접속할 수 있습니다.
 
 <!-- To connect to your application's Redis database from your local machine, you may use a graphical database management application such as [TablePlus](https://tableplus.com). By default, the Redis database is accessible at `localhost` port 6379. -->
-로컬 컴퓨터에서는 [TablePlus](https://tableplus.com)와 같은 GUI 도구로 Redis 데이터베이스에 접속할 수 있습니다. 기본적으로 Redis는 `localhost`, 포트 6379에서 접근할 수 있습니다.
+로컬 머신에서 Redis 데이터베이스에 연결할 때는 [TablePlus](https://tableplus.com)와 같은 앱을 활용할 수 있습니다. 기본적으로 Redis는 `localhost` 포트 6379에서 접근할 수 있습니다.
 
 <a name="meilisearch"></a>
 <!-- ### MeiliSearch -->
@@ -294,10 +294,10 @@ Sail 설치할 때 [MeiliSearch](https://www.meilisearch.com) 서비스를 선�
 ## File Storage
 
 <!-- If you plan to use Amazon S3 to store files while running your application in its production environment, you may wish to install the [MinIO](https://min.io) service when installing Sail. MinIO provides an S3 compatible API that you may use to develop locally using Laravel's `s3` file storage driver without creating "test" storage buckets in your production S3 environment. If you choose to install MinIO while installing Sail, a MinIO configuration section will be added to your application's `docker-compose.yml` file. -->
-프로덕션 환경에서 파일 저장 용도로 Amazon S3를 사용할 계획이라면, Sail 설치 시 [MinIO](https://min.io) 서비스를 추가할 수 있습니다. MinIO는 로컬 개발 중 별도의 프로덕션 S3 환경에 "테스트" 버킷을 만들 필요 없이 Laravel의 `s3` 파일 스토리지 드라이버와 호환되는 S3 API를 제공합니다. MinIO를 설치하면 `docker-compose.yml` 파일에 MinIO 관련 설정이 추가됩니다.
+프로덕션 환경에서 파일을 Amazon S3에 저장할 계획이라면, Sail 설치 시 [MinIO](https://min.io) 서비스를 함께 설치하는 것이 좋습니다. MinIO는 S3와 호환되는 API를 제공하므로, 실제 S3에 테스트 버킷을 만들지 않아도 Laravel에서 `s3` 드라이버로 로컬에서 개발할 수 있습니다. MinIO를 선택하면, `docker-compose.yml`에 MinIO 설정이 추가됩니다.
 
 <!-- By default, your application's `filesystems` configuration file already contains a disk configuration for the `s3` disk. In addition to using this disk to interact with Amazon S3, you may use it to interact with any S3 compatible file storage service such as MinIO by simply modifying the associated environment variables that control its configuration. For example, when using MinIO, your filesystem environment variable configuration should be defined as follows: -->
-기본적으로 애플리케이션의 `filesystems` 설정 파일에는 이미 `s3` 디스크 설정이 포함되어 있습니다. Amazon S3뿐만 아니라 MinIO 등 S3 호환 파일 스토리지와 연동하려면 관련 환경 변수를 다음과 같이 수정하면 됩니다.
+기본적으로 Laravel의 `filesystems` 설정 파일에는 이미 `s3` 디스크 구성이 포함되어 있습니다. Amazon S3 뿐만 아니라 MinIO 등 S3 호환 스토리지를 사용하고 싶다면 관련 환경변수만 적절히 변경하면 됩니다. 예를 들어, MinIO를 쓸 경우 아래와 같이 설정할 수 있습니다.
 
 ```ini
 FILESYSTEM_DISK=s3
@@ -310,14 +310,14 @@ AWS_USE_PATH_STYLE_ENDPOINT=true
 ```
 
 <!-- In order for Laravel's Flysystem integration to generate proper URLs when using MinIO, you should define the `AWS_URL` environment variable so that it matches your application's local URL and includes the bucket name in the URL path: -->
-Laravel의 Flysystem 통합 기능이 MinIO를 사용할 때 올바른 URL을 생성하도록 하려면, `AWS_URL` 환경 변수를 애플리케이션의 로컬 URL과 버킷명이 포함된 경로로 지정해 주어야 합니다.
+Laravel의 Flysystem 연동에서 MinIO를 사용할 때 올바른 URL을 생성하려면, `AWS_URL` 환경 변수를 애플리케이션의 로컬 주소와 일치하고 URL 경로에 버킷 이름이 포함되도록 지정해야 합니다.
 
 ```ini
 AWS_URL=http://localhost:9000/local
 ```
 
 <!-- You may create buckets via the MinIO console, which is available at `http://localhost:8900`. The default username for the MinIO console is `sail` while the default password is `password`. -->
-버킷을 생성할 수 있는 MinIO의 콘솔(관리자 페이지)은 `http://localhost:8900`에서 접속할 수 있으며, 기본 사용자명은 `sail`, 비밀번호는 `password`입니다.
+MinIO 콘솔에서 버킷 생성을 할 수 있습니다. 콘솔은 `http://localhost:8900` 에서 사용할 수 있고, 기본 아이디는 `sail`, 비밀번호는 `password`입니다.
 
 > [!WARNING]
 > `temporaryUrl` 메서드를 이용해 임시 저장소 URL을 생성하는 기능은 MinIO 사용 시 지원되지 않습니다.
@@ -327,7 +327,7 @@ AWS_URL=http://localhost:9000/local
 ## Running Tests
 
 <!-- Laravel provides amazing testing support out of the box, and you may use Sail's `test` command to run your applications [feature and unit tests](/docs/9.x/testing). Any CLI options that are accepted by PHPUnit may also be passed to the `test` command: -->
-Laravel은 기본적으로 뛰어난 테스트 지원 기능을 제공합니다. Sail의 `test` 명령어를 이용해 애플리케이션의 [feature and unit tests](/docs/9.x/testing)를 실행할 수 있습니다. PHPUnit이 지원하는 모든 CLI 옵션도 `test` 명령어에 함께 사용할 수 있습니다.
+Laravel은 강력한 테스트 도구를 기본으로 제공합니다. Sail의 `test` 명령어를 통해 [feature and unit tests](/docs/9.x/testing)를 실행할 수 있습니다. 그리고 PHPUnit에서 사용하는 모든 CLI 옵션 역시 `test` 명령어에 그대로 전달할 수 있습니다.
 
 ```shell
 sail test
@@ -343,7 +343,7 @@ sail artisan test
 ```
 
 <!-- By default, Sail will create a dedicated `testing` database so that your tests do not interfere with the current state of your database. In a default Laravel installation, Sail will also configure your `phpunit.xml` file to use this database when executing your tests: -->
-Sail은 기본적으로 테스트 실행 시 기존 데이터베이스와 충돌하지 않도록 전용 `testing` 데이터베이스를 생성합니다. 기본 Laravel 설치에서는 애플리케이션의 `phpunit.xml` 파일에도 이를 사용하도록 자동으로 설정합니다.
+기본적으로 Sail은 전용 `testing` 데이터베이스를 생성하여 테스트가 데이터베이스의 현재 상태에 영향을 주지 않도록 합니다. 기본 Laravel 설치에서는 Sail이 테스트 실행 시 이 데이터베이스를 사용하도록 `phpunit.xml` 파일도 설정합니다.
 
 ```xml
 <env name="DB_DATABASE" value="testing"/>
@@ -354,7 +354,7 @@ Sail은 기본적으로 테스트 실행 시 기존 데이터베이스와 충돌
 ### Laravel Dusk
 
 <!-- [Laravel Dusk](/docs/9.x/dusk) provides an expressive, easy-to-use browser automation and testing API. Thanks to Sail, you may run these tests without ever installing Selenium or other tools on your local computer. To get started, uncomment the Selenium service in your application's `docker-compose.yml` file: -->
-[Laravel Dusk](/docs/9.x/dusk)는 쉽고 직관적으로 브라우저 자동화 및 테스트를 작성할 수 있는 API를 제공합니다. Sail을 사용하면 로컬에 Selenium이나 기타 도구를 별도로 설치하지 않고 Dusk 테스트를 실행할 수 있습니다. 우선, `docker-compose.yml` 파일에서 Selenium 서비스의 주석을 해제합니다.
+[Laravel Dusk](/docs/9.x/dusk)는 쉽고 표현력 있는 브라우저 자동화 및 테스트를 위한 API를 제공합니다. Sail 덕분에 Selenium이나 별도의 도구를 로컬에 설치하지 않아도 Dusk 테스트를 실행할 수 있습니다. 우선, 애플리케이션의 `docker-compose.yml` 파일에서 Selenium 서비스를 주석 해제하세요.
 
 ```yaml
 selenium:
@@ -366,7 +366,7 @@ selenium:
 ```
 
 <!-- Next, ensure that the `laravel.test` service in your application's `docker-compose.yml` file has a `depends_on` entry for `selenium`: -->
-그런 다음, 애플리케이션의 `docker-compose.yml` 파일에서 `laravel.test` 서비스에 `selenium`이 `depends_on`에 포함되어 있는지 확인합니다.
+그리고 애플리케이션의 `docker-compose.yml` 파일에서 `laravel.test` 서비스가 `selenium`에 대해 `depends_on` 항목을 갖도록 추가해야 합니다.
 
 ```yaml
 depends_on:
@@ -376,7 +376,7 @@ depends_on:
 ```
 
 <!-- Finally, you may run your Dusk test suite by starting Sail and running the `dusk` command: -->
-이제 Sail을 실행한 뒤, 아래와 같이 `dusk` 명령어로 Dusk 테스트를 수행할 수 있습니다.
+마지막으로 Sail을 시작하고 `dusk` 명령어를 실행하여 Dusk 테스트 스위트를 실행할 수 있습니다.
 
 ```shell
 sail dusk
@@ -403,7 +403,7 @@ selenium:
 ## Previewing Emails
 
 <!-- Laravel Sail's default `docker-compose.yml` file contains a service entry for [Mailpit](https://github.com/axllent/mailpit). Mailpit intercepts emails sent by your application during local development and provides a convenient web interface so that you can preview your email messages in your browser. When using Sail, Mailpit's default host is `mailpit` and is available via port 1025: -->
-Laravel Sail의 기본 `docker-compose.yml` 파일에는 [Mailpit](https://github.com/axllent/mailpit) 서비스도 포함되어 있습니다. Mailpit은 로컬 개발 환경에서 애플리케이션이 보내는 이메일을 가로채 웹 인터페이스에서 직접 미리볼 수 있는 편리한 도구입니다. Sail 환경에서 Mailpit의 기본 호스트는 `mailpit`이며, 포트 1025를 사용합니다.
+Laravel Sail 기본 `docker-compose.yml` 파일에는 [Mailpit](https://github.com/axllent/mailpit) 서비스가 포함되어 있습니다. Mailpit은 로컬 개발 중 애플리케이션에서 발송되는 이메일들을 가로채서, 브라우저에서 바로 이메일 내용을 미리볼 수 있도록 해줍니다. Sail을 사용할 때 Mailpit의 기본 호스트는 `mailpit`이고, 포트는 1025번입니다.
 
 ```ini
 MAIL_HOST=mailpit
@@ -412,14 +412,14 @@ MAIL_ENCRYPTION=null
 ```
 
 <!-- When Sail is running, you may access the Mailpit web interface at: http://localhost:8025 -->
-Sail이 실행 중일 때 웹 브라우저로 http://localhost:8025 에 접속해 Mailpit 웹 인터페이스를 사용할 수 있습니다.
+Sail이 실행 중이면 다음 주소에서 Mailpit 웹 인터페이스에 접근할 수 있습니다: http://localhost:8025
 
 <a name="sail-container-cli"></a>
 <!-- ## Container CLI -->
 ## Container CLI
 
 <!-- Sometimes you may wish to start a Bash session within your application's container. You may use the `shell` command to connect to your application's container, allowing you to inspect its files and installed services as well execute arbitrary shell commands within the container: -->
-가끔 애플리케이션 컨테이너에서 Bash 세션을 시작해 내부 파일이나 설치된 서비스 확인, 임의의 셸 명령어 실행 등이 필요할 수 있습니다. 이럴 땐 `shell` 명령어를 사용해 컨테이너에 직접 접속할 수 있습니다.
+때때로 애플리케이션 컨테이너 내에서 Bash 세션을 시작해 파일이나 설치된 서비스를 직접 살펴보거나, 임의의 shell 명령어를 실행하고 싶을 수 있습니다. 이럴 때는 `shell` 명령어를 사용해 컨테이너에 접속할 수 있습니다.
 
 ```shell
 sail shell
@@ -428,7 +428,7 @@ sail root-shell
 ```
 
 <!-- To start a new [Laravel Tinker](https://github.com/laravel/tinker) session, you may execute the `tinker` command: -->
-또한, [Laravel Tinker](https://github.com/laravel/tinker) 세션을 시작하려면 다음과 같이 `tinker` 명령어를 사용합니다.
+새 [Laravel Tinker](https://github.com/laravel/tinker) 세션을 시작하려면 `tinker` 명령어를 실행할 수 있습니다.
 
 ```shell
 sail tinker
@@ -456,14 +456,14 @@ context: ./vendor/laravel/sail/runtimes/7.4
 ```
 
 <!-- In addition, you may wish to update your `image` name to reflect the version of PHP being used by your application. This option is also defined in your application's `docker-compose.yml` file: -->
-또한, 사용하는 PHP 버전에 맞게 `image` 이름도 변경할 수 있습니다. 이 설정 역시 `docker-compose.yml` 파일에서 관리합니다.
+또한, `image` 이름도 현재 사용 중인 PHP 버전에 맞게 변경하는 것이 좋습니다. 이 설정 역시 `docker-compose.yml`에서 정의합니다.
 
 ```yaml
 image: sail-8.1/app
 ```
 
 <!-- After updating your application's `docker-compose.yml` file, you should rebuild your container images: -->
-애플리케이션의 `docker-compose.yml` 파일 설정을 변경한 뒤에는 반드시 컨테이너 이미지를 다시 빌드해야 합니다.
+애플리케이션의 `docker-compose.yml` 파일 설정 변경 후에는 반드시 컨테이너 이미지를 다시 빌드해야 합니다.
 
 ```shell
 sail build --no-cache
@@ -486,7 +486,7 @@ build:
 ```
 
 <!-- After updating your application's `docker-compose.yml` file, you should rebuild your container images: -->
-애플리케이션의 `docker-compose.yml` 파일 변경 후에는 컨테이너 이미지를 다시 빌드해야 합니다.
+애플리케이션의 `docker-compose.yml` 파일 설정 변경 후에는 컨테이너 이미지를 재빌드해야 합니다.
 
 ```shell
 sail build --no-cache
@@ -506,7 +506,7 @@ sail share
 ```
 
 <!-- When sharing your site via the `share` command, you should configure your application's trusted proxies within the `TrustProxies` middleware. Otherwise, URL generation helpers such as `url` and `route` will be unable to determine the correct HTTP host that should be used during URL generation: -->
-`share` 명령어로 사이트를 공유할 때는, 애플리케이션의 `TrustProxies` 미들웨어에서 신뢰할 수 있는 프록시 설정을 해주어야 URL 생성 헬퍼(`url`, `route` 등)가 올바른 HTTP 호스트 정보를 사용할 수 있습니다.
+`share` 명령어로 사이트를 외부에 공유할 때는, 애플리케이션의 `TrustProxies` 미들웨어에서 신뢰할 수 있는 프록시를 올바르게 설정해야 합니다. 그렇지 않으면 `url`, `route` 등 URL 생성 관련 헬퍼에서 올바른 HTTP 호스트 정보를 얻지 못할 수 있습니다.
 
 ```
 /**
@@ -518,7 +518,7 @@ protected $proxies = '*';
 ```
 
 <!-- If you would like to choose the subdomain for your shared site, you may provide the `subdomain` option when executing the `share` command: -->
-특정 서브도메인으로 사이트를 공유하고 싶을 때는 `share` 명령어 실행 시 `subdomain` 옵션을 지정할 수 있습니다.
+공유 사이트에 사용할 서브도메인을 직접 선택하고 싶다면 `share` 명령어를 실행할 때 `subdomain` 옵션을 제공할 수 있습니다.
 
 ```shell
 sail share --subdomain=my-sail-site
@@ -532,7 +532,7 @@ sail share --subdomain=my-sail-site
 ## Debugging With Xdebug
 
 <!-- Laravel Sail's Docker configuration includes support for [Xdebug](https://xdebug.org/), a popular and powerful debugger for PHP. In order to enable Xdebug, you will need to add a few variables to your application's `.env` file to [configure Xdebug](https://xdebug.org/docs/step_debug#mode). To enable Xdebug you must set the appropriate mode(s) before starting Sail: -->
-Laravel Sail의 Docker 설정에는 PHP를 위한 강력한 디버거인 [Xdebug](https://xdebug.org/)가 지원됩니다. Xdebug를 활성화하려면 몇 가지 변수를 애플리케이션의 `.env` 파일에 추가해 [configure Xdebug](https://xdebug.org/docs/step_debug#mode)을 해야 하며, Sail을 시작하기 전에 올바른 모드 값을 지정해야 합니다.
+Laravel Sail의 Docker 구성에는 [Xdebug](https://xdebug.org/) 지원이 내장되어 있습니다. Xdebug는 PHP 개발에 널리 사용되는 강력한 디버거입니다. Xdebug를 활성화하려면 `.env` 파일에 몇 가지 환경 변수를 추가해 [configure Xdebug](https://xdebug.org/docs/step_debug#mode)해야 하며, Sail을 시작하기 전에 모드 값을 지정해야 합니다.
 
 ```ini
 SAIL_XDEBUG_MODE=develop,debug,coverage
@@ -542,7 +542,7 @@ SAIL_XDEBUG_MODE=develop,debug,coverage
 #### Linux Host IP Configuration
 
 <!-- Internally, the `XDEBUG_CONFIG` environment variable is defined as `client_host=host.docker.internal` so that Xdebug will be properly configured for Mac and Windows (WSL2). If your local machine is running Linux, you should ensure that you are running Docker Engine 17.06.0+ and Compose 1.16.0+. Otherwise, you will need to manually define this environment variable as shown below. -->
-내부적으로 `XDEBUG_CONFIG` 환경 변수는 `client_host=host.docker.internal`로 지정되어 있어서 Mac 및 Windows(WSL2) 환경에서 자동으로 Xdebug가 동작합니다. 만약 로컬 머신이 Linux라면, Docker Engine 17.06.0+ 및 Compose 1.16.0+ 버전 이상을 사용하는지 확인해야 하며, 그렇지 않다면 아래와 같이 환경 변수를 수동으로 정의해야 합니다.
+내부적으로 `XDEBUG_CONFIG` 환경 변수에 `client_host=host.docker.internal`이 지정되어 있으므로, Mac이나 Windows(WSL2)에서는 별도의 설정 없이도 Xdebug를 바로 사용할 수 있습니다. 하지만 Linux 환경에서는 Docker Engine 17.06.0+와 Compose 1.16.0+ 이상을 사용해야 하며, 그렇지 않은 경우에는 아래와 같이 직접 환경 변수를 지정해야 합니다.
 
 <!-- First, you should determine the correct host IP address to add to the environment variable by running the following command. Typically, the `<container-name>` should be the name of the container that serves your application and often ends with `_laravel.test_1`: -->
 가장 먼저 아래 명령어로 환경 변수에 추가할 올바른 호스트 IP 주소를 알아내야 합니다. `<container-name>`에는 애플리케이션을 구동하는 컨테이너명을 입력합니다. 일반적으로 `_laravel.test_1`로 끝나는 이름입니다.
@@ -552,7 +552,7 @@ docker inspect -f {{range.NetworkSettings.Networks}}{{.Gateway}}{{end}} <contain
 ```
 
 <!-- Once you have obtained the correct host IP address, you should define the `SAIL_XDEBUG_CONFIG` variable within your application's `.env` file: -->
-알맞은 호스트 IP를 알게 됐다면, `.env` 파일에 `SAIL_XDEBUG_CONFIG` 변수를 다음과 같이 추가합니다.
+IP 주소를 확인했다면, 해당 값을 `.env` 파일의 `SAIL_XDEBUG_CONFIG` 환경 변수에 지정해주세요.
 
 ```ini
 SAIL_XDEBUG_CONFIG="client_host=<host-ip-address>"
@@ -563,7 +563,7 @@ SAIL_XDEBUG_CONFIG="client_host=<host-ip-address>"
 ### Xdebug CLI Usage
 
 <!-- A `sail debug` command may be used to start a debugging session when running an Artisan command: -->
-`sail debug` 명령어를 활용하면 Artisan 명령어 실행 시 디버깅 세션을 시작할 수 있습니다.
+Artisan 명령어를 실행할 때 `sail debug` 명령어를 사용하여 디버깅 세션을 시작할 수 있습니다.
 
 ```shell
 # Run an Artisan command without Xdebug...
@@ -578,10 +578,10 @@ sail debug migrate
 ### Xdebug Browser Usage
 
 <!-- To debug your application while interacting with the application via a web browser, follow the [instructions provided by Xdebug](https://xdebug.org/docs/step_debug#web-application) for initiating an Xdebug session from the web browser. -->
-웹 브라우저에서 애플리케이션을 직접 조작하면서 디버깅하려면, [instructions provided by Xdebug](https://xdebug.org/docs/step_debug#web-application)를 참고해 브라우저에서 Xdebug 세션을 시작하세요.
+웹 브라우저를 통해 애플리케이션과 상호작용하면서 애플리케이션을 디버깅하려면 웹 브라우저에서 Xdebug 세션을 시작하는 방법에 대한 [instructions provided by Xdebug](https://xdebug.org/docs/step_debug#web-application)를 따르세요.
 
 <!-- If you're using PhpStorm, please review JetBrain's documentation regarding [zero-configuration debugging](https://www.jetbrains.com/help/phpstorm/zero-configuration-debugging.html). -->
-PhpStorm을 사용하는 경우, [zero-configuration debugging](https://www.jetbrains.com/help/phpstorm/zero-configuration-debugging.html)에 대해 JetBrain 공식 문서를 참고하면 도움이 됩니다.
+만약 PhpStorm을 사용한다면, [zero-configuration debugging](https://www.jetbrains.com/help/phpstorm/zero-configuration-debugging.html)에 관한 JetBrain 공식 문서를 참고하면 도움이 됩니다.
 
 > [!WARNING]
 > Laravel Sail은 애플리케이션을 서비스할 때 `artisan serve`를 사용합니다. `artisan serve` 명령은 Laravel 8.53.0 버전부터만 `XDEBUG_CONFIG` 및 `XDEBUG_MODE` 변수를 인식합니다. 8.52.0 이하의 버전은 이 변수를 지원하지 않아 디버깅 연결이 불가능합니다.
@@ -598,7 +598,7 @@ sail artisan sail:publish
 ```
 
 <!-- After running this command, the Dockerfiles and other configuration files used by Laravel Sail will be placed within a `docker` directory in your application's root directory. After customizing your Sail installation, you may wish to change the image name for the application container in your application's `docker-compose.yml` file. After doing so, rebuild your application's containers using the `build` command. Assigning a unique name to the application image is particularly important if you are using Sail to develop multiple Laravel applications on a single machine: -->
-명령 실행 후, Laravel Sail에 사용되는 Dockerfile과 기타 설정 파일들이 애플리케이션의 루트에 있는 `docker` 디렉터리 내부에 생성됩니다. 커스터마이즈를 마친 뒤에는 `docker-compose.yml` 파일에서 애플리케이션 컨테이너의 이미지 이름 변경을 고려할 수 있고, 변경 후에는 반드시 `build` 명령어로 컨테이너를 다시 빌드해야 합니다. 여러 개의 Laravel 애플리케이션을 한 컴퓨터에서 개발할 때, 이미지를 고유하게 지정하는 것이 특히 중요합니다.
+이렇게 하면 Laravel Sail이 사용하는 Dockerfile과 기타 설정 파일들이 애플리케이션 루트의 `docker` 디렉토리에 복사됩니다. Sail 환경을 수정한 후엔, 애플리케이션 컨테이너의 이미지 이름을 `docker-compose.yml`에서 별도로 지정할 수도 있습니다. 이렇게 이미지 이름을 분리하면 같은 컴퓨터에서 여러 Laravel 프로젝트를 개발할 때 이미지 충돌을 막을 수 있습니다. 변경 후에는 컨테이너 이미지를 반드시 `build` 명령어로 다시 빌드해야 하며, 다음 명령어로 빌드를 수행합니다.
 
 ```shell
 sail build --no-cache

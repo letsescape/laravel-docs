@@ -26,10 +26,10 @@
 ## Introduction
 
 <!-- Laravel's events provide a simple observer pattern implementation, allowing you to subscribe and listen for various events that occur within your application. Event classes are typically stored in the `app/Events` directory, while their listeners are stored in `app/Listeners`. Don't worry if you don't see these directories in your application as they will be created for you as you generate events and listeners using Artisan console commands. -->
-Laravel의 이벤트 기능은 단순한 옵저버 패턴을 구현합니다. 이를 통해 애플리케이션 내에서 발생하는 다양한 이벤트를 구독하고, 해당 이벤트에 대해 리스너를 등록할 수 있습니다. 이벤트 클래스는 일반적으로 `app/Events` 디렉터리에, 리스너는 `app/Listeners` 디렉터리에 저장합니다. 만약 애플리케이션 내에 이러한 디렉터리가 아직 없다면, Artisan 콘솔 명령어로 이벤트나 리스너를 생성할 때 자동으로 만들어집니다.
+Laravel의 이벤트는 간단한 옵저버 패턴 구현을 제공하여, 애플리케이션 안에서 발생하는 다양한 이벤트를 구독하고 감지할 수 있게 해줍니다. 이벤트 클래스는 일반적으로 `app/Events` 디렉터리에 저장되고, 해당 리스너는 `app/Listeners`에 저장됩니다. 애플리케이션에서 이 디렉터리가 보이지 않더라도 걱정하지 않아도 됩니다. Artisan 콘솔 명령어로 이벤트와 리스너를 생성하면 Laravel이 자동으로 만들어 줍니다.
 
 <!-- Events serve as a great way to decouple various aspects of your application, since a single event can have multiple listeners that do not depend on each other. For example, you may wish to send a Slack notification to your user each time an order has shipped. Instead of coupling your order processing code to your Slack notification code, you can raise an `App\Events\OrderShipped` event which a listener can receive and use to dispatch a Slack notification. -->
-이벤트는 애플리케이션의 다양한 부분을 느슨하게 결합(Decouple)할 수 있게 해줍니다. 하나의 이벤트에 여러 개의 리스너가 등록될 수 있으며, 이들은 서로에게 의존하지 않습니다. 예를 들어, 주문이 발송될 때마다 유저에게 Slack 알림을 보내고 싶다고 가정해 봅시다. 주문 처리 코드와 Slack 알림 코드를 직접 연결하는 대신, `App\Events\OrderShipped`와 같은 이벤트를 발생시키고, 해당 이벤트를 수신하는 리스너에서 Slack 알림을 전송할 수 있습니다.
+이벤트는 애플리케이션의 여러 부분을 서로 분리하는 좋은 방법입니다. 하나의 이벤트에 서로 의존하지 않는 여러 리스너를 연결할 수 있기 때문입니다. 예를 들어 주문이 배송될 때마다 사용자에게 Slack 알림을 보내고 싶을 수 있습니다. 주문 처리 코드와 Slack 알림 코드를 직접 결합하는 대신, 리스너가 받아 Slack 알림을 디스패치할 수 있는 `App\Events\OrderShipped` 이벤트를 발생시킬 수 있습니다.
 
 <a name="registering-events-and-listeners"></a>
 <!-- ## Registering Events and Listeners -->
@@ -233,7 +233,7 @@ protected function discoverEventsWithin(): array
 ## Defining Events
 
 <!-- An event class is essentially a data container which holds the information related to the event. For example, let's assume an `App\Events\OrderShipped` event receives an [Eloquent ORM](/docs/10.x/eloquent) object: -->
-이벤트 클래스는 본질적으로 해당 이벤트와 관련된 데이터를 담는 데이터 컨테이너입니다. 예를 들어, `App\Events\OrderShipped` 이벤트가 [Eloquent ORM](/docs/10.x/eloquent) 객체를 전달받는다고 가정해봅시다:
+이벤트 클래스는 기본적으로 이벤트와 관련된 정보를 담는 데이터 컨테이너입니다. 예를 들어 `App\Events\OrderShipped` 이벤트가 [Eloquent ORM](/docs/10.x/eloquent) 객체를 받는다고 가정해 보겠습니다.
 
 ```
 <?php
@@ -259,7 +259,7 @@ class OrderShipped
 ```
 
 <!-- As you can see, this event class contains no logic. It is a container for the `App\Models\Order` instance that was purchased. The `SerializesModels` trait used by the event will gracefully serialize any Eloquent models if the event object is serialized using PHP's `serialize` function, such as when utilizing [queued listeners](#queued-event-listeners). -->
-위에서 알 수 있듯, 이벤트 클래스에는 어떠한 로직도 없습니다. 오직 구매된 `App\Models\Order` 인스턴스를 담아두는 용도입니다. 이벤트에서 사용하는 `SerializesModels` 트레이트는 이 객체가 PHP의 `serialize` 함수를 통해 직렬화될 때 Eloquent 모델을 올바르게 직렬화하도록 도와줍니다. 이는 [queued listeners](#queued-event-listeners) 사용시 유용합니다.
+보다시피 이 이벤트 클래스에는 로직이 없습니다. 구매된 `App\Models\Order` 인스턴스를 담는 컨테이너입니다. 이벤트에서 사용하는 `SerializesModels` 트레이트는 [queued listeners](#queued-event-listeners)를 사용할 때처럼 PHP의 `serialize` 함수를 사용해 이벤트 객체가 직렬화되는 경우, 모든 Eloquent 모델을 적절하게 직렬화합니다.
 
 <a name="defining-listeners"></a>
 <!-- ## Defining Listeners -->
@@ -296,7 +296,7 @@ class SendShipmentNotification
 ```
 
 > [!NOTE]
-> 이벤트 리스너의 생성자에서 의존성이 필요한 경우에도 타입 힌트로 지정할 수 있습니다. 모든 이벤트 리스너는 Laravel [service container](/docs/10.x/container)를 통해 자동으로 의존성 주입됩니다.
+> 이벤트 리스너의 생성자에서도 필요한 의존성을 타입힌트로 지정할 수 있습니다. 모든 이벤트 리스너는 Laravel의 [service container](/docs/10.x/container)를 통해 생성되므로, 필요한 의존성은 자동으로 주입됩니다.
 
 <a name="stopping-the-propagation-of-an-event"></a>
 <!-- #### Stopping The Propagation Of An Event -->
@@ -330,7 +330,7 @@ class SendShipmentNotification implements ShouldQueue
 ```
 
 <!-- That's it! Now, when an event handled by this listener is dispatched, the listener will automatically be queued by the event dispatcher using Laravel's [queue system](/docs/10.x/queues). If no exceptions are thrown when the listener is executed by the queue, the queued job will automatically be deleted after it has finished processing. -->
-이렇게 하면 해당 리스너가 담당하는 이벤트가 발생했을 때, 이벤트 디스패처가 자동으로 리스너를 [queue system](/docs/10.x/queues)으로 처리합니다. 큐에서 리스너가 정상적으로 실행된 경우, 처리가 끝난 후 큐 작업은 자동으로 삭제됩니다.
+이것으로 끝입니다. 이제 이 리스너가 처리하는 이벤트가 디스패치되면, 이벤트 디스패처가 Laravel의 [queue system](/docs/10.x/queues)을 사용해 리스너를 자동으로 큐에 넣습니다. 큐가 리스너를 실행할 때 예외가 발생하지 않으면, 큐 Job은 처리가 끝난 뒤 자동으로 삭제됩니다.
 
 <a name="customizing-the-queue-connection-queue-name"></a>
 <!-- #### Customizing The Queue Connection, Name, & Delay -->
@@ -406,7 +406,7 @@ public function withDelay(OrderShipped $event): int
 #### Conditionally Queueing Listeners
 
 <!-- Sometimes, you may need to determine whether a listener should be queued based on some data that are only available at runtime. To accomplish this, a `shouldQueue` method may be added to a listener to determine whether the listener should be queued. If the `shouldQueue` method returns `false`, the listener will not be executed: -->
-런타임에 특정 데이터에 따라 리스너를 큐 처리할지 결정해야 할 때가 있습니다. 이럴 땐 리스너에 `shouldQueue` 메서드를 추가해 조건을 직접 구현할 수 있습니다. `shouldQueue` 메서드가 `false`를 반환하면 해당 리스너는 실행되지 않습니다:
+경우에 따라서는 런타임에만 알 수 있는 데이터에 따라 리스너를 큐에 넣을지 판단해야 할 때가 있습니다. 이를 위해 리스너에 `shouldQueue` 메서드를 추가하여 리스너를 큐에 넣을지 결정할 수 있습니다. `shouldQueue` 메서드가 `false`를 반환하면 해당 리스너는 실행되지 않습니다.
 
 ```
 <?php
@@ -441,7 +441,7 @@ class RewardGiftCard implements ShouldQueue
 ### Manually Interacting With the Queue
 
 <!-- If you need to manually access the listener's underlying queue job's `delete` and `release` methods, you may do so using the `Illuminate\Queue\InteractsWithQueue` trait. This trait is imported by default on generated listeners and provides access to these methods: -->
-리스너의 큐 작업에 대한 `delete`, `release` 메서드를 직접 다루고자 할 때는 `Illuminate\Queue\InteractsWithQueue` 트레이트를 사용하면 됩니다. Artisan 명령어로 생성된 리스너에는 기본적으로 이 트레이트가 포함되어 있고, 관련 메서드에 바로 접근할 수 있습니다:
+리스너의 기반 큐 Job에 있는 `delete` 및 `release` 메서드에 수동으로 접근해야 한다면 `Illuminate\Queue\InteractsWithQueue` 트레이트를 사용하면 됩니다. 이 트레이트는 생성된 리스너에 기본적으로 import되어 있으며, 이러한 메서드에 접근할 수 있게 해줍니다.
 
 ```
 <?php
@@ -473,7 +473,7 @@ class SendShipmentNotification implements ShouldQueue
 ### Queued Event Listeners and Database Transactions
 
 <!-- When queued listeners are dispatched within database transactions, they may be processed by the queue before the database transaction has committed. When this happens, any updates you have made to models or database records during the database transaction may not yet be reflected in the database. In addition, any models or database records created within the transaction may not exist in the database. If your listener depends on these models, unexpected errors can occur when the job that dispatches the queued listener is processed. -->
-데이터베이스 트랜잭션 내에서 큐 리스너가 디스패치되는 경우, 트랜잭션이 완료(commit)되기 전에 큐가 리스너를 처리할 수 있습니다. 이때 트랜잭션에서 변경된 모델이나 데이터베이스 레코드가 아직 실제로 반영되지 않아, 리스너 실행 도중 예기치 않은 에러가 발생할 수 있습니다.
+데이터베이스 트랜잭션 내에서 큐 리스너가 디스패치되는 경우, 트랜잭션이 완료(commit)되기 전에 큐가 리스너를 처리할 수 있습니다. 이때 트랜잭션에서 변경한 모델이나 레코드의 내용이 아직 데이터베이스에 반영되지 않았을 수 있습니다. 또한 트랜잭션에서 새로 생성한 모델이나 레코드가 아직 데이터베이스에 없을 수도 있습니다. 리스너가 이러한 모델에 의존하면 큐 작업을 처리할 때 예기치 않은 에러가 발생할 수 있습니다.
 
 <!-- If your queue connection's `after_commit` configuration option is set to `false`, you may still indicate that a particular queued listener should be dispatched after all open database transactions have been committed by implementing the `ShouldHandleEventsAfterCommit` interface on the listener class: -->
 큐 연결의 `after_commit` 설정 옵션이 `false`여도, 특정 큐 리스너가 데이터베이스 트랜잭션 커밋 이후에만 실행되도록 하고 싶다면, 리스너 클래스에 `ShouldHandleEventsAfterCommit` 인터페이스를 구현하십시오:
@@ -494,14 +494,14 @@ class SendShipmentNotification implements ShouldQueue, ShouldHandleEventsAfterCo
 ```
 
 > [!NOTE]
-> 이러한 문제의 자세한 해결 방법은 [queued jobs and database transactions](/docs/10.x/queues#jobs-and-database-transactions) 문서를 참고하세요.
+> 이러한 문제를 안전하게 해결하는 방법은 [queued jobs and database transactions](/docs/10.x/queues#jobs-and-database-transactions) 문서를 참고하시기 바랍니다.
 
 <a name="handling-failed-jobs"></a>
 <!-- ### Handling Failed Jobs -->
 ### Handling Failed Jobs
 
 <!-- Sometimes your queued event listeners may fail. If the queued listener exceeds the maximum number of attempts as defined by your queue worker, the `failed` method will be called on your listener. The `failed` method receives the event instance and the `Throwable` that caused the failure: -->
-때때로 큐 처리 중인 이벤트 리스너가 실패할 수 있습니다. 큐 리스너가 큐 워커에서 지정한 최대 시도 횟수를 초과하면, 리스너의 `failed` 메서드가 호출됩니다. `failed` 메서드는 이벤트 인스턴스와 해당 실패를 일으킨 `Throwable` 객체를 전달받습니다:
+큐 처리되는 이벤트 리스너가 실패하는 경우가 있습니다. 큐 리스너가 큐 워커에 정의된 최대 시도 횟수를 초과하면, 리스너의 `failed` 메서드가 호출됩니다. `failed` 메서드는 이벤트 인스턴스와 실패를 일으킨 `Throwable`을 받습니다.
 
 ```
 <?php
@@ -540,10 +540,10 @@ class SendShipmentNotification implements ShouldQueue
 #### Specifying Queued Listener Maximum Attempts
 
 <!-- If one of your queued listeners is encountering an error, you likely do not want it to keep retrying indefinitely. Therefore, Laravel provides various ways to specify how many times or for how long a listener may be attempted. -->
-큐 리스너가 에러로 인해 계속 재시도되는 것을 원치 않을 때, Laravel은 다양한 방식으로 재시도 횟수 또는 제한시간을 지정할 수 있습니다.
+큐 리스너 중 하나에서 오류가 발생한다면, 일반적으로 무한히 재시도되기를 원하지 않을 것입니다. 따라서 Laravel은 리스너를 몇 번까지 또는 얼마나 오래 시도할 수 있는지 지정하는 다양한 방법을 제공합니다.
 
 <!-- You may define a `$tries` property on your listener class to specify how many times the listener may be attempted before it is considered to have failed: -->
-리스너 클래스에 `$tries` 속성을 추가하면, 해당 리스너가 최대 몇 번까지 시도될지 지정할 수 있습니다:
+리스너 클래스에 `$tries` 속성을 정의하면, 리스너가 실패로 간주되기 전까지 몇 번까지 시도할지 정할 수 있습니다.
 
 ```
 <?php
@@ -568,7 +568,7 @@ class SendShipmentNotification implements ShouldQueue
 ```
 
 <!-- As an alternative to defining how many times a listener may be attempted before it fails, you may define a time at which the listener should no longer be attempted. This allows a listener to be attempted any number of times within a given time frame. To define the time at which a listener should no longer be attempted, add a `retryUntil` method to your listener class. This method should return a `DateTime` instance: -->
-몇 번 시도 후 실패할지 대신, 일정 시간까지만 재시도하도록 설정하고 싶다면 리스너 클래스에 `retryUntil` 메서드를 정의할 수 있습니다(이 메서드는 `DateTime` 인스턴스를 반환해야 합니다):
+리스너의 최대 시도 횟수 대신 재시도를 중단할 시점을 지정할 수 있습니다. 이 경우 지정한 시간 내에서는 횟수 제한 없이 리스너를 재시도할 수 있습니다. 재시도 종료 시점을 지정하려면 리스너 클래스에 `retryUntil` 메서드를 추가하세요. 이 메서드는 `DateTime` 인스턴스를 반환해야 합니다.
 
 ```
 use DateTime;
@@ -587,7 +587,7 @@ public function retryUntil(): DateTime
 ## Dispatching Events
 
 <!-- To dispatch an event, you may call the static `dispatch` method on the event. This method is made available on the event by the `Illuminate\Foundation\Events\Dispatchable` trait. Any arguments passed to the `dispatch` method will be passed to the event's constructor: -->
-이벤트를 발생시키려면, 이벤트 클래스의 정적 `dispatch` 메서드를 호출하면 됩니다. 이 메서드는 `Illuminate\Foundation\Events\Dispatchable` 트레이트가 이벤트에 포함되어 있을 때 사용할 수 있습니다. `dispatch` 메서드에 전달된 인수는 이벤트 생성자에 그대로 전달됩니다:
+이벤트를 디스패치하려면 이벤트의 정적 `dispatch` 메서드를 호출하면 됩니다. 이 메서드는 `Illuminate\Foundation\Events\Dispatchable` 트레이트를 통해 이벤트에서 사용할 수 있습니다. `dispatch` 메서드에 전달된 모든 인수는 이벤트의 생성자로 전달됩니다.
 
 ```
 <?php
@@ -619,7 +619,7 @@ class OrderShipmentController extends Controller
 
 ```
 <!--  If you would like to conditionally dispatch an event, you may use the `dispatchIf` and `dispatchUnless` methods: -->
-특정 조건일 때만 이벤트를 발생시키고 싶다면, `dispatchIf`와 `dispatchUnless` 메서드를 사용할 수 있습니다:
+조건에 따라 이벤트를 디스패치하고 싶다면 `dispatchIf` 및 `dispatchUnless` 메서드를 사용할 수 있습니다.
 
 ```
 OrderShipped::dispatchIf($condition, $order);
@@ -628,17 +628,17 @@ OrderShipped::dispatchUnless($condition, $order);
 ```
 
 > [!NOTE]
-> 테스트 환경에서는 실제로 리스너가 실행되지 않으면서, 특정 이벤트가 발생했는지 검증할 수 있으면 도움이 됩니다. Laravel의 [built-in testing helpers](#testing)가 이를 손쉽게 지원합니다.
+> 테스트를 작성할 때는 실제로 리스너가 실행되지 않더라도 특정 이벤트가 디스패치됐는지 확인(assert)할 수 있으면 편리합니다. Laravel의 [built-in testing helpers](#testing)를 사용하면 매우 쉽게 확인할 수 있습니다.
 
 <a name="dispatching-events-after-database-transactions"></a>
 <!-- ### Dispatching Events After Database Transactions -->
 ### Dispatching Events After Database Transactions
 
 <!-- Sometimes, you may want to instruct Laravel to only dispatch an event after the active database transaction has committed. To do so, you may implement the `ShouldDispatchAfterCommit` interface on the event class. -->
-때로는 현재 진행 중인 데이터베이스 트랜잭션이 커밋되었을 때만 이벤트가 실제로 발생하도록 하고 싶을 수 있습니다. 이럴 땐 해당 이벤트 클래스에 `ShouldDispatchAfterCommit` 인터페이스를 구현하면 됩니다.
+때로는 활성 데이터베이스 트랜잭션이 커밋된 후에만 이벤트를 디스패치하도록 Laravel에 지시하고 싶을 수 있습니다. 이를 위해 이벤트 클래스에 `ShouldDispatchAfterCommit` 인터페이스를 구현하면 됩니다.
 
 <!-- This interface instructs Laravel to not dispatch the event until the current database transaction is committed. If the transaction fails, the event will be discarded. If no database transaction is in progress when the event is dispatched, the event will be dispatched immediately: -->
-이 인터페이스를 구현하면 현재 트랜잭션이 커밋될 때까지 이벤트 발생이 지연됩니다. 만약 트랜잭션이 실패하면, 이벤트는 무시됩니다. 트랜잭션이 없을 경우에는 즉시 디스패치됩니다:
+이 인터페이스는 현재 데이터베이스 트랜잭션이 커밋될 때까지 이벤트를 디스패치하지 않도록 Laravel에 지시합니다. 트랜잭션이 실패하면 이벤트는 폐기됩니다. 이벤트가 디스패치될 때 진행 중인 데이터베이스 트랜잭션이 없다면, 이벤트는 즉시 디스패치됩니다.
 
 ```
 <?php
@@ -715,7 +715,7 @@ class UserEventSubscriber
 ```
 
 <!-- If your event listener methods are defined within the subscriber itself, you may find it more convenient to return an array of events and method names from the subscriber's `subscribe` method. Laravel will automatically determine the subscriber's class name when registering the event listeners: -->
-구독자 클래스 내에 이벤트 리스너 메서드를 정의했다면, `subscribe` 메서드에서 이벤트와 메서드명을 매핑한 배열을 반환하는 방법도 있습니다. Laravel은 구독자 클래스명을 자동으로 추론하여 등록합니다:
+이벤트 리스너 메서드가 구독자 자체 안에 정의되어 있다면, 구독자의 `subscribe` 메서드에서 이벤트와 메서드 이름의 배열을 반환하는 방식이 더 편리할 수 있습니다. Laravel은 이벤트 리스너를 등록할 때 구독자의 클래스 이름을 자동으로 결정합니다.
 
 ```
 <?php
@@ -795,10 +795,10 @@ class EventServiceProvider extends ServiceProvider
 ## Testing
 
 <!-- When testing code that dispatches events, you may wish to instruct Laravel to not actually execute the event's listeners, since the listener's code can be tested directly and separately of the code that dispatches the corresponding event. Of course, to test the listener itself, you may instantiate a listener instance and invoke the `handle` method directly in your test. -->
-이벤트를 디스패치하는 코드를 테스트할 때, 실제로 리스너가 실행되기를 원하지 않을 수 있습니다. 왜냐하면 리스너의 동작은 별도로 테스트 가능하기 때문입니다. 리스너 테스트는 직접 인스턴스를 생성해 `handle` 메서드를 호출하는 방식으로 수행할 수 있습니다.
+이벤트를 디스패치하는 코드를 테스트할 때는 Laravel이 실제로 이벤트의 리스너를 실행하지 않도록 하고 싶을 수 있습니다. 리스너의 코드는 해당 이벤트를 디스패치하는 코드와 별도로 직접 테스트할 수 있기 때문입니다. 물론 리스너 자체를 테스트하려면 테스트에서 리스너 인스턴스를 생성하고 `handle` 메서드를 직접 호출하면 됩니다.
 
 <!-- Using the `Event` facade's `fake` method, you may prevent listeners from executing, execute the code under test, and then assert which events were dispatched by your application using the `assertDispatched`, `assertNotDispatched`, and `assertNothingDispatched` methods: -->
-`Event` 파사드의 `fake` 메서드를 사용하면, 리스너 실행을 차단하고, 테스트 대상 코드가 실행된 후 어떤 이벤트가 발생했는지를 `assertDispatched`, `assertNotDispatched`, `assertNothingDispatched` 메서드로 검증할 수 있습니다:
+`Event` 파사드의 `fake` 메서드를 사용하면 리스너 실행을 막고, 테스트 대상 코드를 실행한 다음, 애플리케이션에서 어떤 이벤트가 디스패치되었는지 `assertDispatched`, `assertNotDispatched`, `assertNothingDispatched` 메서드를 사용하여 검증할 수 있습니다.
 
 ```
 <?php
@@ -837,7 +837,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- You may pass a closure to the `assertDispatched` or `assertNotDispatched` methods in order to assert that an event was dispatched that passes a given "truth test". If at least one event was dispatched that passes the given truth test then the assertion will be successful: -->
-`assertDispatched` 또는 `assertNotDispatched` 메서드에는 클로저를 넘겨, 특정 조건을 만족하는 이벤트가 발생했는지 세밀하게 검증할 수 있습니다. 클로저 안의 조건을 충족하는 이벤트가 하나라도 있다면 검증이 통과합니다:
+`assertDispatched` 또는 `assertNotDispatched` 메서드에 클로저를 전달하여, 주어진 "참 여부 검사"를 통과하는 이벤트가 디스패치되었는지 검증할 수 있습니다. 해당 참 여부 검사를 통과하는 이벤트가 하나 이상 디스패치되었다면 검증은 성공합니다.
 
 ```
 Event::assertDispatched(function (OrderShipped $event) use ($order) {
@@ -846,7 +846,7 @@ Event::assertDispatched(function (OrderShipped $event) use ($order) {
 ```
 
 <!-- If you would simply like to assert that an event listener is listening to a given event, you may use the `assertListening` method: -->
-특정 리스너가 지정한 이벤트에 바인딩되었는지 검증하려면 `assertListening` 메서드를 사용할 수 있습니다:
+특정 이벤트에 어떤 이벤트 리스너가 연결되어 있는지만 검증하고 싶다면 `assertListening` 메서드를 사용할 수 있습니다.
 
 ```
 Event::assertListening(
@@ -863,7 +863,7 @@ Event::assertListening(
 ### Faking a Subset of Events
 
 <!-- If you only want to fake event listeners for a specific set of events, you may pass them to the `fake` or `fakeFor` method: -->
-특정 이벤트에 대해서만 리스너 실행을 막고 싶다면, 해당 이벤트를 `fake` 또는 `fakeFor` 메서드에 배열로 명시하세요:
+특정 이벤트 집합에 대해서만 이벤트 리스너를 가짜 처리하고 싶다면, 해당 이벤트를 `fake` 또는 `fakeFor` 메서드에 전달할 수 있습니다.
 
 ```
 /**
@@ -885,7 +885,7 @@ public function test_orders_can_be_processed(): void
 ```
 
 <!-- You may fake all events except for a set of specified events using the `except` method: -->
-모든 이벤트를 페이크 처리하되, 특정 이벤트만 예외로 지정하고 싶다면 `except` 메서드를 사용하세요:
+`except` 메서드를 사용하면 지정한 이벤트 집합을 제외한 모든 이벤트를 가짜 처리할 수 있습니다.
 
 ```
 Event::fake()->except([
@@ -898,7 +898,7 @@ Event::fake()->except([
 ### Scoped Event Fakes
 
 <!-- If you only want to fake event listeners for a portion of your test, you may use the `fakeFor` method: -->
-테스트의 일부분에서만 이벤트 리스너 실행을 막고 싶은 경우, `fakeFor` 메서드를 활용할 수 있습니다:
+테스트의 일부 구간에서만 이벤트 리스너를 가짜 처리하고 싶다면 `fakeFor` 메서드를 사용할 수 있습니다.
 
 ```
 <?php

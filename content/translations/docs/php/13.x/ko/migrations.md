@@ -410,7 +410,7 @@ Schema::create('calculations', function (Blueprint $table) {
 ```
 
 <!-- If you would like to add a "comment" to a database table, you may invoke the `comment` method on the table instance. Table comments are currently only supported by MariaDB, MySQL, and PostgreSQL: -->
-데이터베이스 테이블에 "comment"를 추가하려면 테이블 인스턴스에서 `comment` 메서드를 호출할 수 있습니다. 테이블 주석은 현재 MariaDB, MySQL, PostgreSQL에서만 지원됩니다.
+데이터베이스 테이블에 "주석(comment)"을 추가하고 싶으면, 테이블 인스턴스의 `comment` 메서드를 호출하면 됩니다. 테이블 주석은 현재 MariaDB, MySQL, PostgreSQL에서만 지원됩니다.
 
 ```php
 Schema::create('calculations', function (Blueprint $table) {

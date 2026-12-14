@@ -24,10 +24,10 @@
 > Laravel Horizon을 본격적으로 사용하기 전에, Laravel의 기본 [queue services](/docs/10.x/queues)에 대해 먼저 이해하시기 바랍니다. Horizon은 Laravel 큐에 추가적인 기능을 제공하므로, Laravel이 제공하는 기본 큐 기능에 익숙하지 않다면 다소 혼란스러울 수 있습니다.
 
 <!-- [Laravel Horizon](https://github.com/laravel/horizon) provides a beautiful dashboard and code-driven configuration for your Laravel powered [Redis queues](/docs/10.x/queues). Horizon allows you to easily monitor key metrics of your queue system such as job throughput, runtime, and job failures. -->
-[Laravel Horizon](https://github.com/laravel/horizon)은 Laravel 기반 [Redis queues](/docs/10.x/queues)를 위한 아름다운 대시보드와 코드 기반 설정을 제공합니다. Horizon을 활용하면 큐 시스템의 핵심 메트릭, 예를 들어 작업 처리량, 실행 시간, 작업 실패 건수 등을 손쉽게 모니터링할 수 있습니다.
+[Laravel Horizon](https://github.com/laravel/horizon)은 Laravel 기반 [Redis queues](/docs/10.x/queues)를 위한 아름다운 대시보드와 코드 기반 설정을 제공합니다. Horizon을 사용하면 잡 처리량, 실행 시간, 잡 실패와 같은 큐 시스템의 주요 메트릭을 손쉽게 모니터링할 수 있습니다.
 
 <!-- When using Horizon, all of your queue worker configuration is stored in a single, simple configuration file. By defining your application's worker configuration in a version controlled file, you may easily scale or modify your application's queue workers when deploying your application. -->
-Horizon을 사용할 때, 모든 큐 워커 설정은 하나의 간단한 설정 파일에 저장됩니다. 애플리케이션의 워커 구성을 버전 관리가 되는 파일에 정의하면, 배포 시 대규모로 확장하거나 구성을 쉽게 수정할 수 있습니다.
+Horizon을 사용하면 모든 큐 워커 설정이 하나의 단순한 설정 파일에 저장됩니다. 애플리케이션의 워커 구성을 버전 관리되는 파일에 정의함으로써, 배포 시 손쉽게 큐 워커의 스케일 조정이나 설정 변경이 가능합니다.
 
 <!-- <img src="https://laravel.com/img/docs/horizon-example.png"/> -->
 <img src="https://laravel.com/img/docs/horizon-example.png" />
@@ -37,17 +37,17 @@ Horizon을 사용할 때, 모든 큐 워커 설정은 하나의 간단한 설정
 ## Installation
 
 > [!WARNING]
-> Laravel Horizon은 [Redis](https://redis.io)를 큐 엔진으로 반드시 사용해야 합니다. 따라서, 애플리케이션의 `config/queue.php` 설정 파일에서 큐 연결이 반드시 `redis`로 지정되어 있는지 확인해야 합니다.
+> Laravel Horizon은 큐 구동을 위해 [Redis](https://redis.io)를 필수로 사용합니다. 따라서, 애플리케이션의 `config/queue.php` 설정 파일에서 큐 연결이 반드시 `redis`로 지정되어 있는지 확인해야 합니다.
 
 <!-- You may install Horizon into your project using the Composer package manager: -->
-Composer 패키지 매니저를 사용하여 프로젝트에 Horizon을 설치할 수 있습니다.
+Composer 패키지 매니저를 사용하여 Horizon을 프로젝트에 설치할 수 있습니다.
 
 ```shell
 composer require laravel/horizon
 ```
 
 <!-- After installing Horizon, publish its assets using the `horizon:install` Artisan command: -->
-Horizon을 설치한 후에는, `horizon:install` 아티즌 명령어로 관련 에셋을 배포합니다.
+설치 후에는 `horizon:install` Artisan 명령어로 Horizon의 에셋을 퍼블리시합니다.
 
 ```shell
 php artisan horizon:install
@@ -58,7 +58,7 @@ php artisan horizon:install
 ### Configuration
 
 <!-- After publishing Horizon's assets, its primary configuration file will be located at `config/horizon.php`. This configuration file allows you to configure the queue worker options for your application. Each configuration option includes a description of its purpose, so be sure to thoroughly explore this file. -->
-Horizon 에셋을 배포하면, 기본 설정 파일이 `config/horizon.php`에 위치하게 됩니다. 이 설정 파일에서 애플리케이션의 큐 워커 옵션을 구성할 수 있습니다. 각 옵션에는 용도에 대한 설명이 포함되어 있으니, 반드시 이 파일을 꼼꼼히 살펴보시기 바랍니다.
+에셋을 퍼블리시한 후, Horizon의 주요 설정 파일은 `config/horizon.php`에 생성됩니다. 이 파일에서는 애플리케이션의 큐 워커 옵션을 세부적으로 설정할 수 있습니다. 각 설정에는 목적에 대한 설명이 달려 있으니, 이 파일을 꼼꼼히 살펴보는 것이 좋습니다.
 
 > [!WARNING]
 > Horizon은 내부적으로 `horizon`이라는 Redis 연결명을 사용합니다. 이 이름은 예약되어 있으므로, `database.php` 설정 파일이나 `horizon.php` 설정 파일의 `use` 옵션 값으로 다른 연결에 할당해서는 안 됩니다.
@@ -89,7 +89,7 @@ Horizon 에셋을 배포하면, 기본 설정 파일이 `config/horizon.php`에 
 ```
 
 <!-- When you start Horizon, it will use the worker process configuration options for the environment that your application is running on. Typically, the environment is determined by the value of the `APP_ENV` [environment variable](/docs/10.x/configuration#determining-the-current-environment). For example, the default `local` Horizon environment is configured to start three worker processes and automatically balance the number of worker processes assigned to each queue. The default `production` environment is configured to start a maximum of 10 worker processes and automatically balance the number of worker processes assigned to each queue. -->
-Horizon을 실행하면, 현재 애플리케이션이 실행 중인 환경에 맞는 워커 프로세스 구성을 자동으로 사용합니다. 환경은 보통 `APP_ENV` [environment variable](/docs/10.x/configuration#determining-the-current-environment)의 값으로 결정됩니다. 예를 들어, 기본적으로 `local` 환경은 3개의 워커 프로세스를 실행하고, 각 큐에 할당된 워커 프로세스 수를 자동으로 조절합니다. `production` 환경의 경우, 최대 10개의 워커 프로세스를 실행하며, 이 역시 큐의 상황에 따라 자동으로 프로세스를 배분하도록 설정되어 있습니다.
+Horizon을 시작하면 애플리케이션이 실행 중인 환경에 대한 워커 프로세스 설정 옵션을 사용합니다. 일반적으로 환경은 `APP_ENV` [environment variable](/docs/10.x/configuration#determining-the-current-environment)의 값으로 결정됩니다. 예를 들어 기본 `local` Horizon 환경은 워커 프로세스 3개를 시작하고 각 큐에 할당된 워커 프로세스 수를 자동으로 균형 조정하도록 설정되어 있습니다. 기본 `production` 환경은 최대 10개의 워커 프로세스를 시작하고 각 큐에 할당된 워커 프로세스 수를 자동으로 균형 조정하도록 설정되어 있습니다.
 
 > [!WARNING]
 > Horizon을 실행할 계획인 각 [environment](/docs/10.x/configuration#environment-configuration)에 대해, 반드시 `horizon` 설정 파일의 `environments` 섹션에 해당 항목이 포함되어 있어야 합니다.
@@ -99,10 +99,10 @@ Horizon을 실행하면, 현재 애플리케이션이 실행 중인 환경에 �
 #### Supervisors
 
 <!-- As you can see in Horizon's default configuration file, each environment can contain one or more "supervisors". By default, the configuration file defines this supervisor as `supervisor-1`; however, you are free to name your supervisors whatever you want. Each supervisor is essentially responsible for "supervising" a group of worker processes and takes care of balancing worker processes across queues. -->
-Horizon의 기본 설정 파일에서 볼 수 있듯, 각 환경에는 하나 이상의 "supervisor"를 포함할 수 있습니다. 기본적으로 이 supervisor의 이름은 `supervisor-1`로 지정되어 있지만, 원하는 대로 자유롭게 이름을 정할 수 있습니다. 각 supervisor는 여러 워커 프로세스로 구성된 집합을 "감독"하며, 큐 간 워커 프로세스의 균형을 자동으로 관리합니다.
+Horizon의 기본 설정 파일을 살펴보면, 각 환경에는 하나 이상의 "supervisor(감독자)"를 포함할 수 있습니다. 기본적으로 `supervisor-1`이라는 이름이 설정되어 있지만, 원하는 대로 이름을 지정할 수 있습니다. 각 supervisor는 하나의 워커 프로세스 그룹을 "감독하고", 큐 간 워커 프로세스의 적절한 분배를 관리합니다.
 
 <!-- You may add additional supervisors to a given environment if you would like to define a new group of worker processes that should run in that environment. You may choose to do this if you would like to define a different balancing strategy or worker process count for a given queue used by your application. -->
-특정 환경에서 별도의 워커 프로세스 그룹을 운영하고 싶다면 supervisor를 추가할 수 있습니다. 예를 들어, 애플리케이션에서 사용하는 특정 큐에 대해 서로 다른 밸런싱 전략이나 워커 프로세스 수를 각각 부여하고 싶을 때 활용할 수 있습니다.
+특정 환경에서 별도의 워커 그룹이 필요하다면, 슈퍼바이저를 추가로 정의할 수 있습니다. 예를 들어, 큐별로 다른 부하 분산 전략이나 워커 프로세스 수를 지정하고자 할 때 슈퍼바이저를 여러 개 생성할 수 있습니다.
 
 <a name="maintenance-mode"></a>
 <!-- #### Maintenance Mode -->
@@ -127,7 +127,7 @@ Horizon의 기본 설정 파일에서 볼 수 있듯, 각 환경에는 하나 �
 #### Default Values
 
 <!-- Within Horizon's default configuration file, you will notice a `defaults` configuration option. This configuration option specifies the default values for your application's [supervisors](#supervisors). The supervisor's default configuration values will be merged into the supervisor's configuration for each environment, allowing you to avoid unnecessary repetition when defining your supervisors. -->
-Horizon 기본 설정 파일에는 `defaults` 옵션이 있습니다. 이 옵션은 [supervisors](#supervisors)들의 기본값을 지정합니다. supervisor의 설정값은 각 환경의 supervisor 설정에 병합되어, supervisor를 정의할 때 중복 설정을 피할 수 있습니다.
+Horizon의 기본 설정 파일에는 `defaults`라는 옵션이 있습니다. 이 옵션은 [supervisors](#supervisors)에 대한 기본값을 지정합니다. supervisor의 기본값은 각 환경의 supervisor 설정에 병합되어, 중복 구성을 줄이고 관리가 편리해집니다.
 
 <a name="balancing-strategies"></a>
 <!-- ### Balancing Strategies -->
@@ -171,14 +171,14 @@ Laravel의 기본 큐 시스템과 달리, Horizon에서는 세 가지 워커 �
 `balanceMaxShift`와 `balanceCooldown` 설정은 Horizon이 워커 수를 얼마나 빠르게 조정할지를 정의합니다. 위 예시에서는 3초마다 최대 1개의 신규 프로세스가 생성되거나 종료됩니다. 이 값들은 애플리케이션의 필요에 맞게 조정할 수 있습니다.
 
 <!-- When the `balance` option is set to `false`, the default Laravel behavior will be used, wherein queues are processed in the order they are listed in your configuration. -->
-`balance` 옵션이 `false`로 설정된 경우에는 기본 Laravel 방식이 적용되어, 설정된 큐 순서대로 작업을 처리합니다.
+`balance` 값을 `false`로 설정하면, Laravel 기본 동작대로 큐를 설정 파일에 나열된 순서로 처리합니다.
 
 <a name="dashboard-authorization"></a>
 <!-- ### Dashboard Authorization -->
 ### Dashboard Authorization
 
 <!-- The Horizon dashboard may be accessed via the `/horizon` route. By default, you will only be able to access this dashboard in the `local` environment. However, within your `app/Providers/HorizonServiceProvider.php` file, there is an [authorization gate](/docs/10.x/authorization#gates) definition. This authorization gate controls access to Horizon in **non-local** environments. You are free to modify this gate as needed to restrict access to your Horizon installation: -->
-Horizon 대시보드는 `/horizon` 경로를 통해 접속할 수 있습니다. 기본적으로 `local` 환경에서만 이 대시보드에 접근할 수 있습니다. 하지만, `app/Providers/HorizonServiceProvider.php` 파일에는 [authorization gate](/docs/10.x/authorization#gates)가 정의되어 있습니다. 이 게이트는 **로컬 환경이 아닌** 경우 Horizon의 접근 권한을 제어합니다. 필요에 맞게 이 게이트를 수정하여 Horizon 대시보드 접근을 제한할 수 있습니다.
+Horizon 대시보드는 `/horizon` 라우트를 통해 이용할 수 있습니다. 기본적으로는 `local` 환경에서만 이 대시보드에 액세스할 수 있습니다. 하지만 `app/Providers/HorizonServiceProvider.php` 파일에는 [authorization gate](/docs/10.x/authorization#gates) 정의가 있습니다. 이 authorization gate는 **로컬이 아닌** 환경에서 Horizon에 대한 액세스를 제어합니다. 필요에 따라 이 gate를 수정하여 Horizon 설치에 대한 액세스를 제한할 수 있습니다:
 
 ```
 /**
@@ -201,7 +201,7 @@ protected function gate(): void
 #### Alternative Authentication Strategies
 
 <!-- Remember that Laravel automatically injects the authenticated user into the gate closure. If your application is providing Horizon security via another method, such as IP restrictions, then your Horizon users may not need to "login". Therefore, you will need to change `function (User $user)` closure signature above to `function (User $user = null)` in order to force Laravel to not require authentication. -->
-Laravel은 게이트 클로저 내부에 현재 인증된 사용자를 자동으로 주입합니다. 만약 Horizon의 보안을 IP 제한 등 다른 방식으로 제공한다면, Horizon 사용자가 “로그인”할 필요가 없을 수도 있습니다. 이 경우 위의 `function (User $user)` 시그니처를 `function (User $user = null)`로 변경하여 Laravel이 인증을 강제하지 않도록 처리해야 합니다.
+Laravel은 게이트 클로저에 인증된 사용자를 자동으로 주입합니다. 만약 IP 제한 등 다른 방식으로 Horizon 보안을 설정 중이라면, 사용자가 굳이 "로그인"할 필요가 없을 수 있습니다. 이런 경우 위 클로저의 시그니처를 `function (User $user)`에서 `function (User $user = null)`로 변경하여 인증 요구를 없앨 수 있습니다.
 
 <a name="silenced-jobs"></a>
 <!-- ### Silenced Jobs -->
@@ -259,14 +259,14 @@ php artisan horizon:publish
 ## Running Horizon
 
 <!-- Once you have configured your supervisors and workers in your application's `config/horizon.php` configuration file, you may start Horizon using the `horizon` Artisan command. This single command will start all of the configured worker processes for the current environment: -->
-애플리케이션의 `config/horizon.php` 파일에서 supervisor와 worker 구성을 완료했다면, `horizon` 아티즌 명령어로 Horizon을 시작할 수 있습니다. 이 한 번의 명령으로 현재 환경에 맞게 모든 워커 프로세스가 실행됩니다.
+`config/horizon.php` 파일에서 supervisor와 worker를 모두 설정했다면, `horizon` Artisan 명령어로 Horizon을 시작할 수 있습니다. 이 단일 명령어가 현재 환경에 맞는 모든 워커 프로세스를 구동합니다.
 
 ```shell
 php artisan horizon
 ```
 
 <!-- You may pause the Horizon process and instruct it to continue processing jobs using the `horizon:pause` and `horizon:continue` Artisan commands: -->
-Horizon 프로세스를 일시 중지하고 다시 작업 처리를 재개하려면 `horizon:pause` 및 `horizon:continue` 아티즌 명령어를 사용할 수 있습니다.
+처리 중인 Horizon 프로세스를 일시정지 또는 재개하려면 `horizon:pause`와 `horizon:continue` Artisan 명령어를 사용할 수 있습니다.
 
 ```shell
 php artisan horizon:pause
@@ -275,7 +275,7 @@ php artisan horizon:continue
 ```
 
 <!-- You may also pause and continue specific Horizon [supervisors](#supervisors) using the `horizon:pause-supervisor` and `horizon:continue-supervisor` Artisan commands: -->
-특정 Horizon [supervisors](#supervisors)를 개별적으로 일시 중지하거나 재개하려면, `horizon:pause-supervisor` 및 `horizon:continue-supervisor` 명령어를 사용할 수 있습니다.
+특정 Horizon [supervisors](#supervisors)를 일시정지하거나 재개하려면 `horizon:pause-supervisor`와 `horizon:continue-supervisor` Artisan 명령어를 사용하세요.
 
 ```shell
 php artisan horizon:pause-supervisor supervisor-1
@@ -284,14 +284,14 @@ php artisan horizon:continue-supervisor supervisor-1
 ```
 
 <!-- You may check the current status of the Horizon process using the `horizon:status` Artisan command: -->
-현재 Horizon 프로세스의 상태는 `horizon:status` 아티즌 명령어로 확인할 수 있습니다.
+현재 Horizon 프로세스 상태를 확인하려면 `horizon:status` Artisan 명령어를 사용하세요.
 
 ```shell
 php artisan horizon:status
 ```
 
 <!-- You may gracefully terminate the Horizon process using the `horizon:terminate` Artisan command. Any jobs that are currently being processed by will be completed and then Horizon will stop executing: -->
-Horizon 프로세스를 우아하게 종료하려면 `horizon:terminate` 명령어를 사용합니다. 이 명령을 실행하면, 현재 처리 중인 작업만 완료한 뒤 Horizon이 실행을 멈춥니다.
+`horizon:terminate` Artisan 명령어를 사용하면 Horizon 프로세스를 안전하게 종료할 수 있습니다. 이때 이미 처리 중인 작업들은 완료된 뒤 Horizon이 멈추게 됩니다.
 
 ```shell
 php artisan horizon:terminate
@@ -305,7 +305,7 @@ php artisan horizon:terminate
 Horizon을 실제 서버에 배포할 준비가 되었다면, 반드시 프로세스 모니터를 설정하여 `php artisan horizon` 명령이 비정상적으로 종료되었을 때 자동으로 재시작되도록 해야 합니다. 걱정하지 마세요, 아래에서 프로세스 모니터 설치 방법을 안내합니다.
 
 <!-- During your application's deployment process, you should instruct the Horizon process to terminate so that it will be restarted by your process monitor and receive your code changes: -->
-애플리케이션을 배포하는 과정에서는 Horizon 프로세스를 종료한 뒤, 프로세스 모니터가 자동으로 재시작하게 하여 코드 변경사항을 반영할 수 있도록 해야 합니다.
+배포 과정에서는 Horizon 프로세스가 종료되도록 지시하여, 프로세스 모니터가 이를 재시작하면서 코드 변경 사항을 반영하도록 해야 합니다.
 
 ```shell
 php artisan horizon:terminate
@@ -316,21 +316,21 @@ php artisan horizon:terminate
 #### Installing Supervisor
 
 <!-- Supervisor is a process monitor for the Linux operating system and will automatically restart your `horizon` process if it stops executing. To install Supervisor on Ubuntu, you may use the following command. If you are not using Ubuntu, you can likely install Supervisor using your operating system's package manager: -->
-Supervisor는 리눅스 운영체제에서 실행되는 프로세스 모니터로, 실행 중인 `horizon` 프로세스가 중지되면 자동으로 재시작해줍니다. Ubuntu 환경에서는 다음 명령어로 Supervisor를 설치할 수 있습니다. Ubuntu가 아니라면 운영체제 패키지 매니저를 사용하여 Supervisor를 설치할 수 있습니다.
+Supervisor는 리눅스 운영체제에서 동작하는 프로세스 모니터 도구로, `horizon` 프로세스가 중단되면 자동으로 재시작해줍니다. 우분투 기준으로 Supervisor는 아래와 같이 설치할 수 있습니다. 우분투가 아닌 경우에도 운영체제의 패키지 관리자를 이용해 쉽게 설치할 수 있습니다.
 
 ```shell
 sudo apt-get install supervisor
 ```
 
 > [!NOTE]
-> Supervisor 설정이 번거롭게 느껴진다면, Laravel 프로젝트에 대해 Supervisor 설치와 설정을 자동으로 처리해주는 [Laravel Forge](https://forge.laravel.com) 서비스를 고려해보세요.
+> 직접 Supervisor를 설정하는 것이 부담스럽다면, [Laravel Forge](https://forge.laravel.com) 서비스를 이용하는 것도 좋은 방법입니다. Forge에서는 Laravel 프로젝트에 맞는 Supervisor를 자동으로 설치·설정해 줍니다.
 
 <a name="supervisor-configuration"></a>
 <!-- #### Supervisor Configuration -->
 #### Supervisor Configuration
 
 <!-- Supervisor configuration files are typically stored within your server's `/etc/supervisor/conf.d` directory. Within this directory, you may create any number of configuration files that instruct supervisor how your processes should be monitored. For example, let's create a `horizon.conf` file that starts and monitors a `horizon` process: -->
-Supervisor 설정 파일은 일반적으로 서버의 `/etc/supervisor/conf.d` 디렉토리에 저장됩니다. 이 디렉터리 내에서, 모니터링할 프로세스에 대한 설정 파일을 원하는 만큼 만들 수 있습니다. 예를 들어, `horizon.conf` 파일을 만들어 `horizon` 프로세스를 시작 및 모니터링할 수 있습니다.
+Supervisor 설정 파일은 보통 서버의 `/etc/supervisor/conf.d` 디렉터리에 저장됩니다. 이 디렉터리 내에 여러 개의 설정 파일을 생성하여, 각 프로세스를 어떻게 모니터링할지 지정할 수 있습니다. 예시로, `horizon.conf` 파일을 생성해서 `horizon` 프로세스를 시작/모니터링합니다.
 
 ```ini
 [program:horizon]
@@ -355,7 +355,7 @@ Supervisor 설정에서 `stopwaitsecs` 값이 가장 오래 걸리는 작업의 
 #### Starting Supervisor
 
 <!-- Once the configuration file has been created, you may update the Supervisor configuration and start the monitored processes using the following commands: -->
-설정 파일을 만들었다면, 아래 명령어로 Supervisor 설정을 갱신하고, 모니터링 대상 프로세스를 시작할 수 있습니다.
+설정 파일 생성 후, 다음 명령어로 Supervisor 설정을 갱신하고 모니터링 대상 프로세스를 시작할 수 있습니다.
 
 ```shell
 sudo supervisorctl reread
@@ -366,7 +366,7 @@ sudo supervisorctl start horizon
 ```
 
 > [!NOTE]
-> Supervisor 실행에 대한 더 자세한 내용은 [Supervisor documentation](http://supervisord.org/index.html)를 참고하세요.
+> Supervisor에 대한 더 자세한 내용은 [Supervisor documentation](http://supervisord.org/index.html)를 참고해 주세요.
 
 <a name="tags"></a>
 <!-- ## Tags -->
@@ -409,7 +409,7 @@ class RenderVideo implements ShouldQueue
 ```
 
 <!-- If this job is queued with an `App\Models\Video` instance that has an `id` attribute of `1`, it will automatically receive the tag `App\Models\Video:1`. This is because Horizon will search the job's properties for any Eloquent models. If Eloquent models are found, Horizon will intelligently tag the job using the model's class name and primary key: -->
-이 작업이 `id` 속성이 `1`인 `App\Models\Video` 인스턴스와 함께 큐에 등록되면, 자동으로 태그 `App\Models\Video:1`이 부여됩니다. 이는 Horizon이 작업의 속성(property)에서 모든 Eloquent 모델을 찾아내고, 모델의 클래스명과 기본 키(primary key)를 조합하여 태그를 생성하기 때문입니다.
+이 작업이 `id` 속성값이 `1`인 `App\Models\Video` 인스턴스와 함께 큐에 등록된다면, 자동으로 `App\Models\Video:1`이라는 태그가 부여됩니다. Horizon이 작업 속성에서 Eloquent 모델을 찾아, 클래스명 및 기본 키(primary key) 조합으로 태그를 생성하기 때문입니다.
 
 ```
 use App\Jobs\RenderVideo;
@@ -447,7 +447,7 @@ class RenderVideo implements ShouldQueue
 #### Manually Tagging Event Listeners
 
 <!-- When retrieving the tags for a queued event listener, Horizon will automatically pass the event instance to the `tags` method, allowing you to add event data to the tags: -->
-큐잉되는 이벤트 리스너의 태그를 가져올 때, Horizon은 자동으로 이벤트 인스턴스를 `tags` 메서드에 전달합니다. 이를 활용하면 이벤트 데이터를 기반으로 태그를 만들 수 있습니다.
+이벤트 리스너가 큐에 등록되어 있을 때 Horizon이 태그를 가져오는 방식은, 이벤트 인스턴스를 `tags` 메서드에 전달하는 것입니다. 이를 이용해 이벤트 데이터를 이용한 태그 지정이 가능합니다.
 
 ```
 class SendRenderNotifications implements ShouldQueue
@@ -493,7 +493,7 @@ public function boot(): void
 #### Configuring Notification Wait Time Thresholds
 
 <!-- You may configure how many seconds are considered a "long wait" within your application's `config/horizon.php` configuration file. The `waits` configuration option within this file allows you to control the long wait threshold for each connection / queue combination. Any undefined connection / queue combinations will default to a long wait threshold of 60 seconds: -->
-얼마나 긴 대기 시간을 “오래된 대기”로 간주할지, 애플리케이션의 `config/horizon.php` 파일에서 `waits` 옵션으로 지정할 수 있습니다. 각 커넥션/큐 조합별 임곗값을 초 단위로 제어할 수 있습니다. 설정되지 않은 조합은 기본적으로 60초가 적용됩니다.
+큐 대기 시간이 얼마나 길 경우를 "장시간 대기"로 간주할지, 애플리케이션의 `config/horizon.php`의 `waits` 옵션으로 지정할 수 있습니다. 각 연결/큐 조합별 임계값을 초 단위로 다음과 같이 조정하세요. 정의하지 않은 조합은 기본값 60초가 적용됩니다.
 
 ```
 'waits' => [
@@ -508,7 +508,7 @@ public function boot(): void
 ## Metrics
 
 <!-- Horizon includes a metrics dashboard which provides information regarding your job and queue wait times and throughput. In order to populate this dashboard, you should configure Horizon's `snapshot` Artisan command to run every five minutes via your application's [scheduler](/docs/10.x/scheduling): -->
-Horizon에는 작업별 및 큐별 대기 시간과 처리량 정보를 제공하는 메트릭 대시보드가 포함되어 있습니다. 이 대시보드에 데이터가 수집되도록 하려면, [scheduler](/docs/10.x/scheduling)를 통해 5분마다 Horizon의 `snapshot` 아티즌 명령을 실행하도록 등록해야 합니다.
+Horizon에는 작업, 큐의 대기 시간 및 처리량 등에 대한 정보를 보여주는 메트릭 대시보드가 포함되어 있습니다. 이 대시보드에 데이터를 표시하려면, Horizon의 `snapshot` Artisan 명령어를 애플리케이션의 [scheduler](/docs/10.x/scheduling)를 활용해 5분마다 실행하도록 등록해야 합니다.
 
 ```
 /**
@@ -525,7 +525,7 @@ protected function schedule(Schedule $schedule): void
 ## Deleting Failed Jobs
 
 <!-- If you would like to delete a failed job, you may use the `horizon:forget` command. The `horizon:forget` command accepts the ID or UUID of the failed job as its only argument: -->
-실패한 작업을 삭제하고 싶을 때는 `horizon:forget` 명령어를 사용할 수 있습니다. `horizon:forget` 명령은 삭제할 실패 작업의 ID 또는 UUID 값을 인자로 받습니다.
+개별 실패 작업을 삭제하려면 `horizon:forget` 명령어를 사용하면 됩니다. `horizon:forget` 명령어는 실패한 작업의 ID 또는 UUID 하나만 인수로 받습니다.
 
 ```shell
 php artisan horizon:forget 5
@@ -536,7 +536,7 @@ php artisan horizon:forget 5
 ## Clearing Jobs From Queues
 
 <!-- If you would like to delete all jobs from your application's default queue, you may do so using the `horizon:clear` Artisan command: -->
-애플리케이션의 기본 큐에서 모든 작업을 삭제하고 싶다면, `horizon:clear` 아티즌 명령어를 사용할 수 있습니다.
+애플리케이션 기본 큐에 누적된 모든 작업을 삭제하고 싶다면, `horizon:clear` Artisan 명령어를 사용하세요.
 
 ```shell
 php artisan horizon:clear

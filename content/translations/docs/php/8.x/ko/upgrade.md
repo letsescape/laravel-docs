@@ -199,7 +199,7 @@ class DatabaseSeeder extends Seeder
 **영향 가능성: 높음**
 
 <!-- Laravel's [model factories](/docs/8.x/database-testing#defining-model-factories) feature has been totally rewritten to support classes and is not compatible with Laravel 7.x style factories. However, to ease the upgrade process, a new `laravel/legacy-factories` package has been created to continue using your existing factories with Laravel 8.x. You may install this package via Composer: -->
-Laravel의 [model factories](/docs/8.x/database-testing#defining-model-factories) 기능이 클래스 기반으로 완전히 재작성되어, Laravel 7.x 스타일 팩토리와는 호환되지 않습니다. 업그레이드를 쉽게 하도록, 기존 팩토리를 계속 사용할 수 있는 `laravel/legacy-factories` 패키지가 제공됩니다. Composer로 아래와 같이 설치하세요:
+Laravel의 [model factories](/docs/8.x/database-testing#defining-model-factories) 기능이 클래스 기반으로 완전히 재작성되어, Laravel 7.x 스타일 팩토리와는 호환되지 않습니다. 업그레이드를 쉽게 하도록, Laravel 8.x에서도 기존 팩토리를 계속 사용할 수 있는 `laravel/legacy-factories` 패키지가 제공됩니다. Composer로 아래와 같이 설치하세요:
 
 ```
 composer require laravel/legacy-factories
@@ -405,7 +405,7 @@ ProcessPodcast::withChain([
 **영향 가능성: 선택적**
 
 <!-- If you plan to use the [job batching](/docs/8.x/queues#job-batching) features of Laravel 8.x, your `failed_jobs` database table will need to be updated. First, a new `uuid` column should be added to your table: -->
-[job batching](/docs/8.x/queues#job-batching) 기능을 사용할 계획이라면, `failed_jobs` 데이터베이스 테이블을 아래와 같이 업데이트해야 합니다. 우선, 테이블에 새로운 `uuid` 컬럼을 추가하세요.
+Laravel 8.x의 [job batching](/docs/8.x/queues#job-batching) 기능을 사용할 계획이라면, `failed_jobs` 데이터베이스 테이블을 아래와 같이 업데이트해야 합니다. 우선, 테이블에 새로운 `uuid` 컬럼을 추가하세요.
 
 ```
 use Illuminate\Database\Schema\Blueprint;
@@ -580,7 +580,7 @@ public function pull($key, $default = null);
 **영향 가능성: 중간**
 
 <!-- The `assertExactJson` method now requires numeric keys of compared arrays to match and be in the same order. If you would like to compare JSON against an array without requiring numerically keyed arrays to have the same order, you may use the `assertSimilarJson` method instead. -->
-`assertExactJson` 메서드는 비교하는 배열의 숫자 키(key)까지 순서가 동일해야만 통과됩니다. 만약 순서가 달라도 상관없는 비교를 원한다면 `assertSimilarJson` 메서드를 사용하면 됩니다.
+이제 `assertExactJson` 메서드는 비교하는 배열의 숫자 키와 그 순서가 모두 일치해야만 통과합니다. 숫자 키가 있는 배열의 순서와 관계없이 JSON을 배열과 비교하려면 `assertSimilarJson` 메서드를 사용하면 됩니다.
 
 <a name="validation"></a>
 <!-- ### Validation -->

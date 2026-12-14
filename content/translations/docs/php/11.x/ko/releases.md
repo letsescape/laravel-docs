@@ -10,7 +10,7 @@
 ## Versioning Scheme
 
 <!-- Laravel and its other first-party packages follow [Semantic Versioning](https://semver.org). Major framework releases are released every year (~Q1), while minor and patch releases may be released as often as every week. Minor and patch releases should **never** contain breaking changes. -->
-Laravel과 그 외의 공식 패키지들은 [Semantic Versioning](https://semver.org)을 따릅니다. 주요 프레임워크 릴리스는 매년(대략 1분기)에, 마이너 및 패치 릴리스는 매주 나올 수 있습니다. 마이너 버전과 패치 버전에는 **절대로** 하위 호환성이 깨지는 변경 사항이 포함되어서는 안 됩니다.
+Laravel과 그 밖의 first-party 패키지는 [Semantic Versioning](https://semver.org)을 따릅니다. 주요 프레임워크 릴리스는 매년 한 번씩(~1분기) 출시되며, 마이너 및 패치 릴리스는 매주 출시될 수도 있습니다. 마이너 및 패치 릴리스에는 **절대** 호환성을 깨는 변경 사항이 포함되어서는 안 됩니다.
 
 <!-- When referencing the Laravel framework or its components from your application or package, you should always use a version constraint such as `^11.0`, since major releases of Laravel do include breaking changes. However, we strive to always ensure you may update to a new major release in one day or less. -->
 애플리케이션이나 패키지에서 Laravel 프레임워크 또는 그 구성 요소를 참조할 때는 반드시 `^11.0`과 같이 버전 제약 조건을 사용해야 합니다. 이는 Laravel의 주요 버전 업데이트에는 호환성에 영향을 주는 변경이 포함될 수 있기 때문입니다. 하지만, 새로운 주요 릴리스로의 마이그레이션이 하루 이내에 끝날 수 있도록 항상 최선을 다하고 있습니다.
@@ -20,7 +20,7 @@ Laravel과 그 외의 공식 패키지들은 [Semantic Versioning](https://semve
 #### Named Arguments
 
 <!-- [Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments) are not covered by Laravel's backwards compatibility guidelines. We may choose to rename function arguments when necessary in order to improve the Laravel codebase. Therefore, using named arguments when calling Laravel methods should be done cautiously and with the understanding that the parameter names may change in the future. -->
-[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성 가이드라인에 포함되지 않습니다. Laravel 코드베이스의 개선을 위해 필요하다면 함수 인수명의 변경이 있을 수 있습니다. 따라서, Laravel 메서드를 호출할 때 네임드 인수를 사용하는 경우 인수명이 향후 변경될 수 있음을 반드시 인지하고 신중히 사용해야 합니다.
+[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성 지침에 포함되지 않습니다. Laravel 코드베이스를 개선하기 위해 필요할 경우 함수 인수 이름을 변경할 수 있습니다. 따라서 Laravel 메서드를 호출할 때 명명된 인수를 사용할 때는 매개변수 이름이 향후 변경될 수 있음을 이해하고 신중하게 사용해야 합니다.
 
 <a name="support-policy"></a>
 <!-- ## Support Policy -->
@@ -57,11 +57,11 @@ Laravel과 그 외의 공식 패키지들은 [Semantic Versioning](https://semve
 <div class="version-colors">
     <div class="end-of-life">
         <div class="color-box"></div>
-        <div>End of life</div>
+        <div>지원 종료</div>
     </div>
     <div class="security-fixes">
         <div class="color-box"></div>
-        <div>Security fixes only</div>
+        <div>보안 수정만 제공</div>
     </div>
 </div>
 
@@ -266,7 +266,7 @@ Laravel의 속도 제한에 대한 자세한 내용은 [rate limiting documentat
 _헬스 라우팅 기능은 [Taylor Otwell](https://github.com/taylorotwell)이 기여했습니다._
 
 <!-- New Laravel 11 applications include a `health` routing directive, which instructs Laravel to define a simple health-check endpoint that may be invoked by third-party application health monitoring services or orchestration systems like Kubernetes. By default, this route is served at `/up`: -->
-새로운 Laravel 11 애플리케이션에는 `health` 라우팅 지시문이 포함되어, Kubernetes와 같은 오케스트레이션 시스템 또는 외부 애플리케이션 헬스 모니터링 서비스가 호출할 수 있는 간단한 헬스 체크 엔드포인트(`/up` 경로)를 제공합니다.
+새로운 Laravel 11 애플리케이션에는 `health` 라우팅 지시문이 포함되어, Kubernetes와 같은 오케스트레이션 시스템 또는 외부 애플리케이션 헬스 모니터링 서비스가 호출할 수 있는 간단한 헬스 체크 엔드포인트(기본 경로는 `/up`)를 제공합니다.
 
 ```php
 ->withRouting(

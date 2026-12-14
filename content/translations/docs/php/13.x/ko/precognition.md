@@ -139,7 +139,7 @@ form에 오류가 있는지 여부는 form의 `hasErrors` 속성으로 확인할
 ```
 
 <!-- You may also determine if an input has passed or failed validation by passing the input's name to the form's `valid` and `invalid` functions, respectively: -->
-또한 입력의 이름을 form의 `valid` 및 `invalid` 함수에 각각 전달하여, 해당 입력이 유효성 검증을 통과했는지 또는 실패했는지 확인할 수 있습니다.
+또한 입력값의 이름을 폼의 `valid` 및 `invalid` 함수에 각각 전달하여 해당 입력값이 유효성 검증을 통과했는지 또는 실패했는지 확인할 수 있습니다.
 
 ```html
 <span v-if="form.valid('email')">
@@ -314,7 +314,7 @@ form에 오류가 있는지 여부는 form의 `hasErrors` 속성으로 확인할
 ```
 
 <!-- You may also determine if an input has passed or failed validation by passing the input's name to the form's `valid` and `invalid` functions, respectively: -->
-또한 입력의 이름을 form의 `valid` 및 `invalid` 함수에 각각 전달하여, 해당 입력이 유효성 검증을 통과했는지 또는 실패했는지 확인할 수 있습니다.
+또한 입력값의 이름을 폼의 `valid` 및 `invalid` 함수에 각각 전달하여 해당 입력값이 유효성 검증을 통과했는지 또는 실패했는지 확인할 수 있습니다.
 
 ```jsx
 {form.valid('email') && <span>✅</span>}

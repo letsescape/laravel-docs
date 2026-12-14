@@ -54,7 +54,7 @@
 #### Estimated Upgrade Time: 5 Minutes
 
 > [!NOTE]
-> 가능한 모든 호환성 깨짐 변경 사항을 문서화하려고 노력합니다. 이 변경 사항 중 일부는 프레임워크의 잘 쓰이지 않는 부분에 있으므로, 실제로는 이 중 일부만 애플리케이션에 영향을 줄 수 있습니다. 시간을 아끼고 싶으신가요? [Laravel Shift](https://laravelshift.com/)를 사용하면 애플리케이션 업그레이드를 자동화하는 데 도움을 받을 수 있습니다.
+> 가능한 모든 변경 사항(브레이킹 체인지)을 문서화하려고 하였습니다. 일부 변경 사항은 프레임워크의 생소한 부분에 해당하므로, 실제로는 일부만이 여러분의 애플리케이션에 영향을 줄 수 있습니다. 시간을 아끼고 싶으신가요? [Laravel Shift](https://laravelshift.com/)를 사용해 애플리케이션 업그레이드를 자동화할 수 있습니다.
 
 <a name="updating-dependencies"></a>
 <!-- ### Updating Dependencies -->
@@ -75,7 +75,7 @@
 - `pestphp/pest` to `^3.0`
 -->
 - `laravel/framework`를 `^12.0`으로
-- `phpunit/phpunit`를 `^11.0`으로
+- `phpunit/phpunit`을 `^11.0`으로
 - `pestphp/pest`를 `^3.0`으로
 
 <!-- </div> -->
@@ -89,21 +89,21 @@
 **영향 가능성: 낮음**
 
 <!-- Support for Carbon 2.x has been removed. All Laravel 12 applications now require [Carbon 3.x](https://carbon.nesbot.com/guide/getting-started/migration.html). -->
-Carbon 2.x 지원이 제거되었습니다. 모든 Laravel 12 애플리케이션은 이제 [Carbon 3.x](https://carbon.nesbot.com/guide/getting-started/migration.html)가 필요합니다.
+Carbon 2.x 지원이 제거되었습니다. 모든 Laravel 12 애플리케이션은 이제 반드시 [Carbon 3.x](https://carbon.nesbot.com/guide/getting-started/migration.html)를 필요로 합니다.
 
 <a name="updating-the-laravel-installer"></a>
 <!-- ### Updating the Laravel Installer -->
 ### Updating the Laravel Installer
 
 <!-- If you are using the Laravel installer CLI tool to create new Laravel applications, you should update your installer installation to be compatible with Laravel 12.x and the [new Laravel starter kits](https://laravel.com/starter-kits). If you installed the Laravel installer via `composer global require`, you may update the installer using `composer global update`: -->
-Laravel installer CLI 도구를 사용하여 새 Laravel 애플리케이션을 만들고 있다면, Laravel 12.x 및 [new Laravel starter kits](https://laravel.com/starter-kits)와 호환되도록 installer 설치를 업데이트해야 합니다. `composer global require`로 Laravel installer를 설치했다면, `composer global update`를 사용하여 installer를 업데이트할 수 있습니다.
+Laravel 인스톨러 CLI 도구를 사용해 새로운 Laravel 애플리케이션을 생성하고 있다면, 인스톨러 설치본을 Laravel 12.x 및 [new Laravel starter kits](https://laravel.com/starter-kits)와 호환되도록 업데이트해야 합니다. 만약 `composer global require` 명령어로 Laravel 인스톨러를 설치했다면, `composer global update` 명령어로 인스톨러를 업데이트할 수 있습니다:
 
 ```shell
 composer global update laravel/installer
 ```
 
 <!-- If you originally installed PHP and Laravel via `php.new`, you may simply re-run the `php.new` installation commands for your operating system to install the latest version of PHP and the Laravel installer: -->
-원래 `php.new`를 통해 PHP와 Laravel을 설치했다면, 운영체제에 맞는 `php.new` 설치 명령어를 다시 실행하여 최신 버전의 PHP와 Laravel installer를 설치할 수 있습니다.
+만약 `php.new`를 통해 PHP와 Laravel을 처음 설치했다면, 해당 운영체제에 맞는 `php.new` 설치 명령어를 다시 실행해 최신 PHP와 Laravel 인스톨러를 설치하면 됩니다:
 
 ```shell tab=macOS
 /bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.4)"
@@ -147,7 +147,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManage
 **영향 가능성: 낮음**
 
 <!-- When invoking the `Concurrency::run` method with an associative array, the results of the concurrent operations are now returned with their associated keys: -->
-연관 배열로 `Concurrency::run` 메서드를 호출하면, 동시 작업의 결과가 이제 해당 키와 함께 반환됩니다.
+`Concurrency::run` 메서드를 연관 배열(associative array)로 호출할 때, 이제 각 작업의 결과가 해당 키와 함께 반환됩니다:
 
 ```php
 $result = Concurrency::run([
@@ -170,7 +170,7 @@ $result = Concurrency::run([
 **영향 가능성: 낮음**
 
 <!-- The dependency injection container now respects the default value of class properties when resolving a class instance. If you were previously relying on the container to resolve a class instance without the default value, you may need to adjust your application to account for this new behavior: -->
-의존성 주입 컨테이너는 이제 클래스 인스턴스를 해결할 때 클래스 속성의 기본값을 존중합니다. 이전에 컨테이너가 기본값 없이 클래스 인스턴스를 해결하는 동작에 의존하고 있었다면, 이 새로운 동작을 고려하도록 애플리케이션을 조정해야 할 수 있습니다.
+의존성 주입 컨테이너는 이제 클래스 속성의 기본값(default value)을 존중하여 클래스 인스턴스를 해석합니다. 이전에 컨테이너가 기본값 없이 인스턴스를 반환하길 기대했다면, 이 변경 사항에 맞게 애플리케이션 코드를 조정해야 할 수 있습니다:
 
 ```php
 class Example
@@ -227,7 +227,7 @@ $tables = Schema::getTableListing(schema: 'main', schemaQualified: false);
 ```
 
 <!-- The `db:table` and `db:show` commands now output the results of all schemas on MySQL, MariaDB, and SQLite, just like PostgreSQL and SQL Server. -->
-`db:table` 및 `db:show` 명령어는 이제 PostgreSQL 및 SQL Server와 마찬가지로 MySQL, MariaDB, SQLite에서도 모든 스키마의 결과를 출력합니다.
+`db:table` 및 `db:show` 명령어도 이제 MySQL, MariaDB, SQLite에서 PostgreSQL과 SQL Server와 동일하게 모든 스키마의 결과를 출력합니다.
 
 <a name="database-constructor-signature-changes"></a>
 <!-- #### Database Constructor Signature Changes -->
@@ -237,22 +237,22 @@ $tables = Schema::getTableListing(schema: 'main', schemaQualified: false);
 **영향 가능성: 매우 낮음**
 
 <!-- In Laravel 12, several low-level database classes now require an `Illuminate\Database\Connection` instance to be provided via their constructors. -->
-Laravel 12에서는 여러 저수준 데이터베이스 클래스가 생성자를 통해 `Illuminate\Database\Connection` 인스턴스를 제공받아야 합니다.
+Laravel 12부터 몇몇 저수준 데이터베이스 클래스는 생성자에서 반드시 `Illuminate\Database\Connection` 인스턴스를 전달받아야 합니다.
 
 <!-- **These changes are primarily applicable to database package maintainers - it is extremely unlikely any of these changes affect normal application development.** -->
-**이 변경 사항은 주로 데이터베이스 패키지 유지보수자에게 적용됩니다. 일반적인 애플리케이션 개발에 영향을 줄 가능성은 극히 낮습니다.**
+**이 변경은 주로 데이터베이스 패키지 유지보수자에게 해당하며, 일반적인 애플리케이션 개발에 영향이 갈 가능성은 극히 낮습니다.**
 
 <!-- `Illuminate\Database\Schema\Blueprint` -->
 `Illuminate\Database\Schema\Blueprint`
 
 <!-- The constructor of the `Illuminate\Database\Schema\Blueprint` class now expects a `Connection` instance as its first argument. This primarily affects applications or packages that manually instantiate `Blueprint` instances. -->
-`Illuminate\Database\Schema\Blueprint` 클래스의 생성자는 이제 첫 번째 인수로 `Connection` 인스턴스를 기대합니다. 이는 주로 `Blueprint` 인스턴스를 직접 생성하는 애플리케이션이나 패키지에 영향을 줍니다.
+`Illuminate\Database\Schema\Blueprint` 클래스의 생성자는 이제 첫 번째 인수로 `Connection` 인스턴스를 필요로 합니다. 이것은 주로 `Blueprint` 인스턴스를 직접 생성하는 애플리케이션 또는 패키지에 영향을 줍니다.
 
 <!-- `Illuminate\Database\Grammar` -->
 `Illuminate\Database\Grammar`
 
 <!-- The constructor of the `Illuminate\Database\Grammar` class also now requires a `Connection` instance. In previous versions, the connection was assigned after construction using the `setConnection()` method. This method has been removed in Laravel 12: -->
-`Illuminate\Database\Grammar` 클래스의 생성자도 이제 `Connection` 인스턴스가 필요합니다. 이전 버전에서는 생성 후 `setConnection()` 메서드를 사용하여 연결을 할당했습니다. 이 메서드는 Laravel 12에서 제거되었습니다.
+`Illuminate\Database\Grammar` 클래스의 생성자에서도 이제 `Connection` 인스턴스가 필요합니다. 이전 버전에서는 생성 후 `setConnection()` 메서드를 이용해 연결(커넥션)을 지정했습니다. 이 메서드는 Laravel 12에서 제거되었습니다:
 
 ```php
 // Laravel <= 11.x
@@ -264,7 +264,7 @@ $grammar = new MySqlGrammar($connection);
 ````
 
 <!-- In addition, the following APIs have been removed or deprecated: -->
-또한 다음 API는 제거되었거나 사용 중단 예정입니다.
+또한 다음 API들이 제거 또는 폐기(deprecated)되었습니다:
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -275,16 +275,16 @@ $grammar = new MySqlGrammar($connection);
 - The `Grammar::getTablePrefix()` and `setTablePrefix()` methods are deprecated.
 - The `Grammar::setConnection()` method has been removed.
 -->
-- `Blueprint::getPrefix()` 메서드는 사용 중단 예정입니다.
-- `Connection::withTablePrefix()` 메서드는 제거되었습니다.
-- `Grammar::getTablePrefix()` 및 `setTablePrefix()` 메서드는 사용 중단 예정입니다.
-- `Grammar::setConnection()` 메서드는 제거되었습니다.
+- `Blueprint::getPrefix()` 메서드는 폐기되었습니다.
+- `Connection::withTablePrefix()` 메서드는 삭제되었습니다.
+- `Grammar::getTablePrefix()` 및 `setTablePrefix()` 메서드는 폐기되었습니다.
+- `Grammar::setConnection()` 메서드는 삭제되었습니다.
 
 <!-- </div> -->
 </div>
 
 <!-- When working with table prefixes, you should now retrieve them directly from the database connection: -->
-테이블 접두사를 다룰 때는 이제 데이터베이스 연결에서 직접 가져와야 합니다.
+이제 테이블 프리픽스(table prefix)를 사용할 때는 커넥션에서 직접 가져와야 합니다:
 
 ```php
 $prefix = $connection->getTablePrefix();
@@ -361,7 +361,7 @@ $request->mergeIfMissing([
 **영향 가능성: 낮음**
 
 <!-- If your application does not explicitly define a `local` disk in your filesystems configuration, Laravel will now default the local disk's root to `storage/app/private`. In previous releases, this defaulted to `storage/app`. As a result, calls to `Storage::disk('local')` will read from and write to `storage/app/private` unless otherwise configured. To restore the previous behavior, you may define the `local` disk manually and set the desired root path. -->
-애플리케이션의 filesystems 설정에서 `local` 디스크를 명시적으로 정의하지 않은 경우, Laravel은 이제 로컬 디스크의 루트를 기본적으로 `storage/app/private`로 설정합니다. 이전 릴리스에서는 기본값이 `storage/app`이었습니다. 따라서 별도로 설정하지 않으면 `Storage::disk('local')` 호출은 `storage/app/private`에서 읽고 이 위치에 씁니다. 이전 동작으로 되돌리려면 `local` 디스크를 직접 정의하고 원하는 루트 경로를 설정하면 됩니다.
+파일시스템 설정에서 `local` 디스크를 명시적으로 정의하지 않은 경우, Laravel은 이제 local 디스크의 루트를 `storage/app/private`로 기본 설정합니다. 기존에는 `storage/app`이 기본이었습니다. 따라서, `Storage::disk('local')`로 읽고 쓸 때 기본적으로 `storage/app/private` 경로가 사용됩니다. 예전 동작으로 되돌리고 싶으면, `local` 디스크를 직접 정의하고 원하는 루트 경로를 설정하면 됩니다.
 
 <a name="validation"></a>
 <!-- ### Validation -->
@@ -375,7 +375,7 @@ $request->mergeIfMissing([
 **영향 가능성: 낮음**
 
 <!-- The `image` validation rule no longer allows SVG images by default. If you would like to allow SVGs when using the `image` rule, you must explicitly allow them: -->
-`image` 유효성 검증 규칙은 더 이상 기본적으로 SVG 이미지를 허용하지 않습니다. `image` 규칙을 사용할 때 SVG를 허용하려면 명시적으로 허용해야 합니다.
+`image` 유효성 검증 규칙이 이제 기본적으로 SVG 이미지를 허용하지 않습니다. 만약 `image` 규칙에서 SVG도 허용하고 싶다면, 명시적으로 허용 옵션을 추가해야 합니다:
 
 ```php
 use Illuminate\Validation\Rules\File;
@@ -391,4 +391,4 @@ use Illuminate\Validation\Rules\File;
 ### Miscellaneous
 
 <!-- We also encourage you to view the changes in the `laravel/laravel` [GitHub repository](https://github.com/laravel/laravel). While many of these changes are not required, you may wish to keep these files in sync with your application. Some of these changes will be covered in this upgrade guide, but others, such as changes to configuration files or comments, will not be. You can easily view the changes with the [GitHub comparison tool](https://github.com/laravel/laravel/compare/11.x...12.x) and choose which updates are important to you. -->
-또한 `laravel/laravel` [GitHub repository](https://github.com/laravel/laravel)의 변경 사항도 확인해 보시기를 권장합니다. 이러한 변경 사항 중 많은 부분은 필수는 아니지만, 애플리케이션의 파일을 최신 상태로 맞춰 두고 싶을 수 있습니다. 이 업그레이드 가이드에서 일부 변경 사항을 다루지만, 설정 파일이나 주석 변경과 같은 다른 변경 사항은 다루지 않습니다. [GitHub comparison tool](https://github.com/laravel/laravel/compare/11.x...12.x)를 사용하면 변경 사항을 쉽게 확인하고, 어떤 업데이트가 자신에게 중요한지 선택할 수 있습니다.
+`laravel/laravel` [GitHub repository](https://github.com/laravel/laravel)의 변경 이력도 참고하시기 바랍니다. 이들 변경 사항은 꼭 따라야 하는 것은 아니지만, 애플리케이션 소스와 맞춰두면 좋을 수 있습니다. 일부 내용은 본 업그레이드 가이드에서 다루지만, 설정 파일이나 주석 등의 변화는 직접 포함되지 않을 수 있습니다. [GitHub comparison tool](https://github.com/laravel/laravel/compare/11.x...12.x)를 사용해 변경 내역을 쉽게 확인하고, 필요한 업데이트만 선택적으로 반영할 수 있습니다.

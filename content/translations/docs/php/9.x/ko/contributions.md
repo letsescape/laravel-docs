@@ -20,13 +20,13 @@
 Laravel에서는 활발한 협업을 장려하기 위해 단순한 버그 리포트만이 아닌, Pull Request(기능·수정 코드 기여)를 적극적으로 권장합니다. Pull Request는 "Ready for review"(리뷰 준비 완료) 상태로 표시되어야만 검토되며, "draft"(초안) 상태이거나 신규 기능 관련 모든 테스트가 통과하지 않은 경우 검토 대상이 아닙니다. 비활성 상태로 남아 있는 draft Pull Request는 며칠 후에 닫힙니다.
 
 <!-- However, if you file a bug report, your issue should contain a title and a clear description of the issue. You should also include as much relevant information as possible and a code sample that demonstrates the issue. The goal of a bug report is to make it easy for yourself - and others - to replicate the bug and develop a fix. -->
-버그 리포트를 등록할 경우에는, 반드시 제목과 구체적이고 명확한 설명을 포함해 주세요. 문제를 재현할 수 있는 코드 샘플과 관련 정보를 최대한 자세히 제공해 주셔야 합니다. 버그 리포트의 목적은 작성자 본인과 다른 사람들이 해당 버그를 쉽게 재현하고, 문제를 수정하는 데 도움을 주는 데 있습니다.
+그래도 버그 리포트를 작성한다면, 해당 이슈에는 제목과 문제에 대한 명확한 설명이 포함되어야 합니다. 또한 가능한 한 많은 관련 정보와 문제를 보여 주는 코드 샘플도 포함해야 합니다. 버그 리포트의 목적은 자신과 다른 사람들이 버그를 쉽게 재현하고 수정 방법을 만들 수 있도록 돕는 것입니다.
 
 <!-- Remember, bug reports are created in the hope that others with the same problem will be able to collaborate with you on solving it. Do not expect that the bug report will automatically see any activity or that others will jump to fix it. Creating a bug report serves to help yourself and others start on the path of fixing the problem. If you want to chip in, you can help out by fixing [any bugs listed in our issue trackers](https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel). You must be authenticated with GitHub to view all of Laravel's issues. -->
-버그 리포트는 같은 문제를 겪는 다른 사람들이 해결책을 찾아가는 과정에 참여할 수 있도록 남기는 것입니다. 버그 리포트를 올렸다고 해서 즉시 누군가가 해결해 주리라고 기대해서는 안 됩니다. 버그 리포트를 남기는 행위 자체가 본인과 다른 사용자 모두에게 문제 해결의 첫 단추를 제공하는 셈입니다. 직접 버그 수정에 기여하고 싶다면, [any bugs listed in our issue trackers](https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel) 중에서 자유롭게 해결을 시도하실 수 있습니다. Laravel의 모든 이슈를 보려면 GitHub 인증이 필요합니다.
+버그 리포트는 같은 문제를 겪는 다른 사람들이 문제 해결에 함께 협력할 수 있기를 기대하며 작성된다는 점을 기억하세요. 버그 리포트를 만들었다고 해서 자동으로 활동이 생기거나 다른 사람들이 곧바로 수정에 뛰어들 것이라고 기대해서는 안 됩니다. 버그 리포트를 만드는 것은 자신과 다른 사람들이 문제를 해결하는 첫걸음을 시작하도록 돕기 위한 것입니다. 함께 기여하고 싶다면 [any bugs listed in our issue trackers](https://github.com/issues?q=is%3Aopen+is%3Aissue+label%3Abug+user%3Alaravel)를 수정하는 방식으로 도울 수 있습니다. Laravel의 모든 이슈를 보려면 GitHub에 인증되어 있어야 합니다.
 
 <!-- The Laravel source code is managed on GitHub, and there are repositories for each of the Laravel projects: -->
-Laravel의 소스 코드는 GitHub에서 관리되고 있으며, 각 프로젝트별로 별도의 저장소가 있습니다.
+Laravel 소스 코드는 GitHub에서 관리되며, 각 Laravel 프로젝트마다 저장소가 있습니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -114,10 +114,10 @@ Laravel의 GitHub 이슈 트래커는 문제 신고와 버그 리포트 용도�
 ## Core Development Discussion
 
 <!-- You may propose new features or improvements of existing Laravel behavior in the Laravel framework repository's [GitHub discussion board](https://github.com/laravel/framework/discussions). If you propose a new feature, please be willing to implement at least some of the code that would be needed to complete the feature. -->
-Laravel의 동작 개선이나 새로운 기능 제안을 원한다면, Laravel 프레임워크 저장소의 [GitHub discussion board](https://github.com/laravel/framework/discussions)에 논의를 남길 수 있습니다. 새로운 기능을 제안할 때는, 해당 기능 구현에 실질적으로 일부라도 직접 코드로 참여할 의향이 있으면 좋습니다.
+새로운 기능 제안이나 기존 Laravel 동작의 개선 아이디어가 있다면, Laravel 프레임워크 저장소의 [GitHub discussion board](https://github.com/laravel/framework/discussions)에 제안해 주시기 바랍니다. 새로운 기능을 제안할 때에는 최소한 일부 구현 코드를 직접 작성할 의사가 있어야 합니다.
 
 <!-- Informal discussion regarding bugs, new features, and implementation of existing features takes place in the `#internals` channel of the [Laravel Discord server](https://discord.gg/laravel). Taylor Otwell, the maintainer of Laravel, is typically present in the channel on weekdays from 8am-5pm (UTC-06:00 or America/Chicago), and sporadically present in the channel at other times. -->
-버그, 신규 기능, 기존 기능의 구현 등 다양한 비공식 논의는 [Laravel Discord server](https://discord.gg/laravel)의 `#internals` 채널에서 자유롭게 이루어지고 있습니다. Laravel의 관리자인 Taylor Otwell은 평일(UTC-06:00/America/Chicago 기준) 오전 8시~오후 5시에 주로 채널에 있으며, 그 외 시간에도 불규칙하게 접속합니다.
+버그, 새 기능, 기존 기능의 구현과 관련된 비공식 논의는 [Laravel Discord server](https://discord.gg/laravel)의 `#internals` 채널에서 이루어집니다. Laravel의 메인테이너인 Taylor Otwell은 보통 평일 오전 8시부터 오후 5시까지(UTC-06:00 또는 America/Chicago) 이 채널에 있으며, 그 외 시간에도 간헐적으로 채널에 참여합니다.
 
 <a name="which-branch"></a>
 <!-- ## Which Branch? -->
@@ -137,21 +137,21 @@ Laravel의 동작 개선이나 새로운 기능 제안을 원한다면, Laravel 
 ## Compiled Assets
 
 <!-- If you are submitting a change that will affect a compiled file, such as most of the files in `resources/css` or `resources/js` of the `laravel/laravel` repository, do not commit the compiled files. Due to their large size, they cannot realistically be reviewed by a maintainer. This could be exploited as a way to inject malicious code into Laravel. In order to defensively prevent this, all compiled files will be generated and committed by Laravel maintainers. -->
-`laravel/laravel` 저장소의 `resources/css` 또는 `resources/js` 등, 컴파일이 필요한 파일을 변경하는 경우라면, 수정된 결과물(컴파일된 파일)은 커밋하지 않아야 합니다. 컴파일 파일은 대용량이고, 유지자가 직접 일일이 검토할 수 없기 때문입니다. 악의적으로 변조된 코드를 심을 위험을 방지하기 위해 보호 차원에서, 모든 컴파일 파일은 Laravel 유지자가 직접 생성해서 커밋하게 되어 있습니다.
+`laravel/laravel` 저장소의 `resources/css` 또는 `resources/js`에 있는 대부분의 파일처럼 컴파일된 파일에 영향을 주는 변경 사항을 제출하는 경우, 컴파일된 파일은 커밋하지 마세요. 이러한 파일은 크기가 크기 때문에 관리자가 현실적으로 검토할 수 없습니다. 이 점은 Laravel에 악성 코드를 주입하는 방법으로 악용될 수 있습니다. 이를 방어적으로 방지하기 위해 모든 컴파일된 파일은 Laravel 관리자가 생성하고 커밋합니다.
 
 <a name="security-vulnerabilities"></a>
 <!-- ## Security Vulnerabilities -->
 ## Security Vulnerabilities
 
 <!-- If you discover a security vulnerability within Laravel, please send an email to Taylor Otwell at <a href="mailto:taylor@laravel.com">taylor@laravel.com</a>. All security vulnerabilities will be promptly addressed. -->
-Laravel에서 보안 취약점을 발견한 경우, Taylor Otwell에게 이메일로(<a href="mailto:taylor@laravel.com">taylor@laravel.com</a>) 알려주세요. 접수된 보안 이슈는 신속하게 처리됩니다.
+Laravel에서 보안 취약점을 발견했다면 Taylor Otwell에게 <a href="mailto:taylor@laravel.com">taylor@laravel.com</a>으로 이메일을 보내 주세요. 모든 보안 취약점은 신속하게 처리됩니다.
 
 <a name="coding-style"></a>
 <!-- ## Coding Style -->
 ## Coding Style
 
 <!-- Laravel follows the [PSR-2](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md) coding standard and the [PSR-4](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-4-autoloader.md) autoloading standard. -->
-Laravel은 [PSR-2](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md) 코딩 표준, 그리고 [PSR-4](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-4-autoloader.md) 오토로딩 표준을 따릅니다.
+Laravel은 [PSR-2](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md) 코딩 표준과 [PSR-4](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-4-autoloader.md) 오토로딩 표준을 따릅니다.
 
 <a name="phpdoc"></a>
 <!-- ### PHPDoc -->
@@ -182,14 +182,14 @@ public function bind($abstract, $concrete = null, $shared = false)
 ### StyleCI
 
 <!-- Don't worry if your code styling isn't perfect! [StyleCI](https://styleci.io/) will automatically merge any style fixes into the Laravel repository after pull requests are merged. This allows us to focus on the content of the contribution and not the code style. -->
-코드 스타일이 완벽하지 않아도 걱정하지 마세요! [StyleCI](https://styleci.io/)가 Pull Request가 머지된 이후 자동으로 스타일 정리를 해줍니다. 덕분에 기여자는 코드 내용에만 집중하면 됩니다.
+코드 스타일이 완벽하지 않아도 걱정하지 마세요! [StyleCI](https://styleci.io/)는 pull request가 병합된 후 스타일 수정 사항을 Laravel 저장소에 자동으로 병합합니다. 이를 통해 우리는 코드 스타일이 아니라 기여 내용에 집중할 수 있습니다.
 
 <a name="code-of-conduct"></a>
 <!-- ## Code of Conduct -->
 ## Code of Conduct
 
 <!-- The Laravel code of conduct is derived from the Ruby code of conduct. Any violations of the code of conduct may be reported to Taylor Otwell (taylor@laravel.com): -->
-Laravel의 행동 강령은 Ruby 커뮤니티의 행동 강령에서 유래되었습니다. 행동 강령을 위반하는 사례가 발견되면 Taylor Otwell(taylor@laravel.com)에게 신고하실 수 있습니다.
+Laravel 행동 강령은 Ruby 행동 강령에서 파생되었습니다. 행동 강령 위반 사항은 Taylor Otwell(taylor@laravel.com)에게 신고할 수 있습니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -200,10 +200,10 @@ Laravel의 행동 강령은 Ruby 커뮤니티의 행동 강령에서 유래되�
 - When interpreting the words and actions of others, participants should always assume good intentions.
 - Behavior that can be reasonably considered harassment will not be tolerated.
 -->
-- 참가자는 서로의 반대 의견에 관용적인 태도를 지녀야 합니다.
-- 참가자는 언어나 행동에서 개인에 대한 공격이나 경멸적 발언을 삼가야 합니다.
-- 타인의 말과 행동을 해석할 때 항상 선의(善意)를 전제로 해야 합니다.
-- 괴롭힘으로 간주할 수 있는 행동은 용납되지 않습니다.
+- 참가자는 서로 다른 견해를 존중해야 합니다.
+- 참가자는 자신의 언어와 행동에 인신공격이나 상대를 폄하하는 개인적 발언이 포함되지 않도록 해야 합니다.
+- 다른 사람의 말과 행동을 해석할 때 참가자는 항상 선의의 의도를 전제로 해야 합니다.
+- 합리적으로 괴롭힘으로 간주할 수 있는 행동은 용납되지 않습니다.
 
 <!-- </div> -->
 </div>

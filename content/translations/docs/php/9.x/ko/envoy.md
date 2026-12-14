@@ -30,14 +30,14 @@
 ## Installation
 
 <!-- First, install Envoy into your project using the Composer package manager: -->
-먼저, Composer 패키지 관리자를 이용해 프로젝트에 Envoy를 설치합니다.
+먼저, Composer 패키지 매니저를 사용하여 프로젝트에 Envoy를 설치하세요:
 
 ```shell
 composer require laravel/envoy --dev
 ```
 
 <!-- Once Envoy has been installed, the Envoy binary will be available in your application's `vendor/bin` directory: -->
-Envoy 설치가 완료되면, Envoy 실행 파일이 애플리케이션의 `vendor/bin` 디렉터리에 생성됩니다.
+설치가 완료되면, Envoy 실행 파일이 애플리케이션의 `vendor/bin` 디렉터리에 생성됩니다:
 
 ```shell
 php vendor/bin/envoy
@@ -55,7 +55,7 @@ php vendor/bin/envoy
 작업(Task)은 Envoy의 기본 구성 단위입니다. 작업은 특정 시점에 원격 서버에서 실행되어야 하는 쉘 명령어를 정의합니다. 예를 들어, 모든 큐 작업자 서버에서 `php artisan queue:restart` 명령을 실행하는 작업을 정의할 수 있습니다.
 
 <!-- All of your Envoy tasks should be defined in an `Envoy.blade.php` file at the root of your application. Here's an example to get you started: -->
-모든 Envoy 작업은 애플리케이션 루트 디렉터리에 위치한 `Envoy.blade.php` 파일에 정의하면 됩니다. 다음은 예시입니다.
+모든 Envoy 작업은 애플리케이션 루트의 `Envoy.blade.php` 파일에 정의해야 합니다. 다음은 기본 예제입니다:
 
 ```blade
 @servers(['web' => ['user@192.168.1.1'], 'workers' => ['user@192.168.1.2']])
@@ -85,7 +85,7 @@ php vendor/bin/envoy
 #### Importing Envoy Tasks
 
 <!-- Using the `@import` directive, you may import other Envoy files so their stories and tasks are added to yours. After the files have been imported, you may execute the tasks they contain as if they were defined in your own Envoy file: -->
-`@import` 지시문을 사용하면, 다른 Envoy 파일을 가져와서 그 안의 스토리와 작업들을 사용할 수 있습니다. 임포트된 파일들의 작업 역시 마치 자신의 Envoy 파일에 정의된 것처럼 실행할 수 있습니다.
+`@import` 지시어를 사용하여 다른 Envoy 파일을 가져와, 해당 파일의 스토리와 작업들을 현재 파일에 추가할 수 있습니다. 가져온 후에는 해당 작업들을 마치 현재 파일에 정의된 것처럼 실행할 수 있습니다:
 
 ```blade
 @import('vendor/package/Envoy.blade.php')
@@ -113,7 +113,7 @@ Envoy를 이용하면 작업을 여러 서버에서 한 번에 실행할 수 있
 #### Parallel Execution
 
 <!-- By default, tasks will be executed on each server serially. In other words, a task will finish running on the first server before proceeding to execute on the second server. If you would like to run a task across multiple servers in parallel, add the `parallel` option to your task declaration: -->
-기본적으로 작업은 각 서버에서 순차적으로(직렬로) 실행됩니다. 즉, 첫 번째 서버에서 작업이 끝난 후 다음 서버로 넘어갑니다. 만약 여러 서버에 작업을 동시에 병렬로 실행하고 싶다면, 작업 선언문에 `parallel` 옵션을 추가하면 됩니다.
+기본적으로 작업은 서버 하나씩 순차적으로 실행됩니다. 첫 번째 서버에서 작업이 끝나야 두 번째 서버에서 실행을 시작합니다. 여러 서버에서 병렬로 작업을 실행하려면 작업 선언에 `parallel` 옵션을 추가하세요:
 
 ```blade
 @servers(['web-1' => '192.168.1.1', 'web-2' => '192.168.1.2'])
@@ -139,7 +139,7 @@ Envoy 작업을 실행하기 전에 임의의 PHP 코드를 먼저 실행해야 
 ```
 
 <!-- If you need to require other PHP files before your task is executed, you may use the `@include` directive at the top of your `Envoy.blade.php` file: -->
-작업 실행 전에 다른 PHP 파일을 불러와야 한다면, `Envoy.blade.php` 파일 맨 위에 `@include` 지시문을 사용할 수 있습니다.
+작업 실행 전에 다른 PHP 파일을 불러와야 한다면, `Envoy.blade.php` 파일 상단에 `@include` 지시어를 사용하세요:
 
 ```blade
 @include('vendor/autoload.php')
@@ -204,7 +204,7 @@ php vendor/bin/envoy run deploy --branch=master
 ```
 
 <!-- Once the story has been written, you may invoke it in the same way you would invoke a task: -->
-스토리를 작성했다면, 일반 작업과 똑같이 명령행에서 호출하여 실행할 수 있습니다.
+스토리를 작성한 후에는 작업을 실행하는 것과 같은 방식으로 호출할 수 있습니다:
 
 ```shell
 php vendor/bin/envoy run deploy
@@ -218,7 +218,7 @@ php vendor/bin/envoy run deploy
 작업과 스토리가 실행될 때, 여러 종류의 후크(hook)가 동작합니다. Envoy가 지원하는 후크는 `@before`, `@after`, `@error`, `@success`, `@finished`입니다. 이 후크 내부의 코드는 모두 PHP로 해석되어 원격 서버가 아니라 **로컬 환경**에서 실행됩니다.
 
 <!-- You may define as many of each of these hooks as you like. They will be executed in the order that they appear in your Envoy script. -->
-각 후크는 여러 번 정의해도 되며, Envoy 스크립트에 나오는 순서대로 차례대로 실행됩니다.
+이러한 각 후크는 원하는 만큼 여러 번 사용할 수 있으며, Envoy 스크립트에서 나타나는 순서대로 실행됩니다.
 
 <a name="hook-before"></a>
 <!-- #### `@before` -->
@@ -255,7 +255,7 @@ php vendor/bin/envoy run deploy
 #### `@error`
 
 <!-- After every task failure (exits with a status code greater than `0`), all of the `@error` hooks registered in your Envoy script will execute. The `@error` hooks receive the name of the task that was executed: -->
-작업 실행에 실패하여 종료 상태 코드가 `0`보다 클 때, 등록된 모든 `@error` 후크가 실행됩니다. `@error` 후크는 실행된 작업의 이름을 인수로 받습니다.
+작업이 실패했을 때(exit 상태 코드가 `0`보다 클 때) 등록된 모든 `@error` 후크가 실행됩니다. `@error` 후크는 실패한 작업 이름을 인수로 받습니다:
 
 ```blade
 @error
@@ -328,10 +328,10 @@ php vendor/bin/envoy run deploy
 ### Slack
 
 <!-- Envoy supports sending notifications to [Slack](https://slack.com) after each task is executed. The `@slack` directive accepts a Slack hook URL and a channel / user name. You may retrieve your webhook URL by creating an "Incoming WebHooks" integration in your Slack control panel. -->
-Envoy는 각 작업 실행이 끝난 후 [Slack](https://slack.com)으로 알림 메시지를 보낼 수 있습니다. `@slack` 지시문은 Slack의 웹훅 URL과 채널 또는 사용자 이름을 인수로 받습니다. 웹훅 URL은 Slack 관리 패널에서 "Incoming WebHooks" 연동을 만들어 받을 수 있습니다.
+Envoy는 작업 실행 후 [Slack](https://slack.com)으로 알림을 보낼 수 있습니다. `@slack` 지시어는 Slack 웹훅 URL과 채널 또는 사용자 이름을 인수로 받습니다. Slack 제어판에서 "Incoming WebHooks" 통합을 만들어 웹훅 URL을 획득하세요.
 
 <!-- You should pass the entire webhook URL as the first argument given to the `@slack` directive. The second argument given to the `@slack` directive should be a channel name (`#channel`) or a user name (`@user`): -->
-`@slack` 지시문의 첫 번째 인자로 전체 웹훅 URL을 전달해야 합니다. `@slack` 지시문의 두 번째 인자로는 채널명(`#channel`)이나 사용자명(`@user`)을 전달해야 합니다.
+`@slack` 지시어에 전체 웹훅 URL을 첫 번째 인수로 전달하세요. `@slack` 지시어의 두 번째 인수로는 채널명(`#channel`) 또는 사용자명(`@user`)을 작성하세요:
 
 ```blade
 @finished
@@ -340,7 +340,7 @@ Envoy는 각 작업 실행이 끝난 후 [Slack](https://slack.com)으로 알림
 ```
 
 <!-- By default, Envoy notifications will send a message to the notification channel describing the task that was executed. However, you may overwrite this message with your own custom message by passing a third argument to the `@slack` directive: -->
-기본적으로 Envoy 알림은 실행된 작업 내용을 포함한 메시지를 알림 채널로 전송합니다. 하지만, `@slack` 지시문에 세 번째 인수로 원하는 메시지를 지정해서 직접 메시지 내용을 덮어쓸 수도 있습니다.
+기본적으로 Envoy는 실행된 작업에 대한 메시지를 알림 채널로 전송합니다. 하지만 `@slack` 지시어에 세 번째 인수로 직접 작성한 메시지를 전달하면 이 메시지를 덮어쓸 수 있습니다:
 
 ```blade
 @finished
@@ -353,7 +353,7 @@ Envoy는 각 작업 실행이 끝난 후 [Slack](https://slack.com)으로 알림
 ### Discord
 
 <!-- Envoy also supports sending notifications to [Discord](https://discord.com) after each task is executed. The `@discord` directive accepts a Discord hook URL and a message. You may retrieve your webhook URL by creating a "Webhook" in your Server Settings and choosing which channel the webhook should post to. You should pass the entire Webhook URL into the `@discord` directive: -->
-Envoy는 [Discord](https://discord.com)로도 알림 메시지를 보낼 수 있습니다. `@discord` 지시문은 Discord 웹훅 URL과 알림 메시지를 인수로 받습니다. 웹훅 URL은 Discord 서버 설정에서 "Webhook"을 만들어 원하는 채널에 연결하면 얻을 수 있습니다. 전체 웹훅 URL을 `@discord` 지시문에 넣으면 됩니다.
+Envoy는 작업 완료 후 [Discord](https://discord.com)로도 알림을 보낼 수 있습니다. `@discord` 지시어는 Discord 웹훅 URL과 메시지를 받습니다. 서버 설정에서 "Webhook"을 생성하고, 어떤 채널에 게시할지 선택하여 웹훅 URL을 얻으세요. 전체 웹훅 URL을 `@discord` 지시어에 넘기면 됩니다:
 
 ```blade
 @finished
@@ -366,7 +366,7 @@ Envoy는 [Discord](https://discord.com)로도 알림 메시지를 보낼 수 있
 ### Telegram
 
 <!-- Envoy also supports sending notifications to [Telegram](https://telegram.org) after each task is executed. The `@telegram` directive accepts a Telegram Bot ID and a Chat ID. You may retrieve your Bot ID by creating a new bot using [BotFather](https://t.me/botfather). You can retrieve a valid Chat ID using [@username_to_id_bot](https://t.me/username_to_id_bot). You should pass the entire Bot ID and Chat ID into the `@telegram` directive: -->
-Envoy는 [Telegram](https://telegram.org)에도 작업 실행 이후 알림 메시지를 보낼 수 있습니다. `@telegram` 지시문은 Telegram Bot ID와 Chat ID를 인수로 받으며, Bot ID는 [BotFather](https://t.me/botfather)로 새로운 봇을 생성하고, Chat ID는 [@username_to_id_bot](https://t.me/username_to_id_bot)으로 확인할 수 있습니다. 두 값을 모두 직접 `@telegram` 지시문에 전달하면 됩니다.
+Envoy는 작업 완료 후 [Telegram](https://telegram.org)에도 알림을 보낼 수 있습니다. `@telegram` 지시어는 Telegram 봇 ID와 채팅 ID를 받습니다. [BotFather](https://t.me/botfather)를 통해 봇 ID를 생성하고, [@username_to_id_bot](https://t.me/username_to_id_bot)을 사용해 유효한 채팅 ID를 확인하세요. 두 값을 모두 `@telegram`에 전달해야 합니다:
 
 ```blade
 @finished
@@ -379,7 +379,7 @@ Envoy는 [Telegram](https://telegram.org)에도 작업 실행 이후 알림 메�
 ### Microsoft Teams
 
 <!-- Envoy also supports sending notifications to [Microsoft Teams](https://www.microsoft.com/en-us/microsoft-teams) after each task is executed. The `@microsoftTeams` directive accepts a Teams Webhook (required), a message, theme color (success, info, warning, error), and an array of options. You may retrieve your Teams Webhook by creating a new [incoming webhook](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook). The Teams API has many other attributes to customize your message box like title, summary, and sections. You can find more information on the [Microsoft Teams documentation](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/connectors-using?tabs=cURL#example-of-connector-message). You should pass the entire Webhook URL into the `@microsoftTeams` directive: -->
-Envoy는 [Microsoft Teams](https://www.microsoft.com/en-us/microsoft-teams)로도 알림을 전송할 수 있습니다. `@microsoftTeams` 지시문은 필수로 Teams Webhook URL을 받고, 메시지, 테마 색상(예: success, info, warning, error), 옵션 배열 등을 추가로 받을 수 있습니다. Teams Webhook URL은 [incoming webhook](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook)을 생성하여 얻을 수 있습니다. Teams API는 메시지 상자의 제목, 요약, 섹션 등 다양한 옵션을 지원합니다. 더 자세한 내용은 [Microsoft Teams documentation](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/connectors-using?tabs=cURL#example-of-connector-message)에서 확인할 수 있습니다. 전체 Webhook URL을 `@microsoftTeams` 지시문에 전달하면 됩니다.
+Envoy는 작업 완료 후 [Microsoft Teams](https://www.microsoft.com/en-us/microsoft-teams)로 알림을 보낼 수 있습니다. `@microsoftTeams` 지시어는 필수로 Teams 웹훅 URL을 받고, 메시지, 테마 색상(success, info, warning, error) 및 옵션 배열을 인수로 받을 수 있습니다. Teams 제어판에서 [incoming webhook](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook)을 생성하여 웹훅 URL을 획득하세요. Teams API에는 제목, 요약, 섹션 등 메시지 박스를 세밀하게 사용자 지정할 수 있는 여러 속성이 있습니다. 자세한 내용은 [Microsoft Teams documentation](https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/connectors-using?tabs=cURL#example-of-connector-message)를 참고하세요. 전체 웹훅 URL을 `@microsoftTeams` 지시어에 넘기면 됩니다:
 
 ```blade
 @finished

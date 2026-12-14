@@ -12,7 +12,7 @@
 ## Introduction
 
 <!-- Laravel includes a variety of global "helper" PHP functions. Many of these functions are used by the framework itself; however, you are free to use them in your own applications if you find them convenient. -->
-Laravel에는 다양한 전역 "헬퍼" PHP 함수들이 포함되어 있습니다. 이 함수들 중 상당수는 프레임워크 내부에서 사용되지만, 필요에 따라 여러분의 애플리케이션에서도 자유롭게 활용할 수 있습니다.
+Laravel에는 다양한 전역 "헬퍼" PHP 함수가 포함되어 있습니다. 이 함수 중 많은 수는 프레임워크 자체에서 사용하지만, 편리하다고 느낀다면 여러분의 애플리케이션에서도 자유롭게 사용할 수 있습니다.
 
 <a name="available-methods"></a>
 <!-- ## Available Methods -->
@@ -640,7 +640,7 @@ Laravel에는 다양한 전역 "헬퍼" PHP 함수들이 포함되어 있습니�
 #### `Arr::accessible()`
 
 <!-- The `Arr::accessible` method determines if the given value is array accessible: -->
-`Arr::accessible` 메서드는 전달한 값이 배열로 접근 가능한지 여부를 판단합니다.
+`Arr::accessible` 메서드는 주어진 값이 배열처럼 접근 가능한지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -668,7 +668,7 @@ $isAccessible = Arr::accessible(new stdClass);
 #### `Arr::add()`
 
 <!-- The `Arr::add` method adds a given key / value pair to an array if the given key doesn't already exist in the array or is set to `null`: -->
-`Arr::add` 메서드는 배열에 주어진 키가 존재하지 않거나 값이 `null`인 경우, 해당 키/값 쌍을 배열에 추가합니다.
+`Arr::add` 메서드는 주어진 키가 배열에 아직 존재하지 않거나 `null`로 설정되어 있을 때, 해당 키 / 값 쌍을 배열에 추가합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -703,7 +703,7 @@ $array = Arr::collapse([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
 #### `Arr::crossJoin()`
 
 <!-- The `Arr::crossJoin` method cross joins the given arrays, returning a Cartesian product with all possible permutations: -->
-`Arr::crossJoin` 메서드는 주어진 여러 배열을 교차 결합하여 가능한 모든 조합(카테시안 곱)을 반환합니다.
+`Arr::crossJoin` 메서드는 주어진 배열들을 크로스 조인하여, 가능한 모든 조합을 담은 데카르트 곱을 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -757,7 +757,7 @@ use Illuminate\Support\Arr;
 #### `Arr::dot()`
 
 <!-- The `Arr::dot` method flattens a multi-dimensional array into a single level array that uses "dot" notation to indicate depth: -->
-`Arr::dot` 메서드는 다차원 배열을 점(dot) 표기법을 사용하여 한 단계(1차원) 배열로 평탄화합니다.
+`Arr::dot` 메서드는 여러 단계로 중첩된 배열을 "닷(dot)" 표기법을 사용하여 1차원 배열로 평탄화합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -774,7 +774,7 @@ $flattened = Arr::dot($array);
 #### `Arr::except()`
 
 <!-- The `Arr::except` method removes the given key / value pairs from an array: -->
-`Arr::except` 메서드는 배열에서 지정한 키/값 쌍을 제거합니다.
+`Arr::except` 메서드는 배열에서 주어진 키 / 값 쌍을 제거합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -791,7 +791,7 @@ $filtered = Arr::except($array, ['price']);
 #### `Arr::exists()`
 
 <!-- The `Arr::exists` method checks that the given key exists in the provided array: -->
-`Arr::exists` 메서드는 주어진 배열에 해당 키가 존재하는지 확인합니다.
+`Arr::exists` 메서드는 제공된 배열에 주어진 키가 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -812,7 +812,7 @@ $exists = Arr::exists($array, 'salary');
 #### `Arr::first()`
 
 <!-- The `Arr::first` method returns the first element of an array passing a given truth test: -->
-`Arr::first` 메서드는 배열에서 전달된 조건을 만족하는 첫 번째 요소를 반환합니다.
+`Arr::first` 메서드는 주어진 조건 검사를 통과하는 배열의 첫 번째 요소를 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -827,7 +827,7 @@ $first = Arr::first($array, function ($value, $key) {
 ```
 
 <!-- A default value may also be passed as the third parameter to the method. This value will be returned if no value passes the truth test: -->
-세 번째 인자로 기본값을 함께 전달할 수도 있습니다. 조건에 맞는 값이 없을 경우 이 기본값이 반환됩니다.
+메서드의 세 번째 매개변수로 기본값을 전달할 수도 있습니다. 조건 검사를 통과하는 값이 없으면 이 값이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -840,7 +840,7 @@ $first = Arr::first($array, $callback, $default);
 #### `Arr::flatten()`
 
 <!-- The `Arr::flatten` method flattens a multi-dimensional array into a single level array: -->
-`Arr::flatten` 메서드는 다차원 배열을 한 단계(1차원) 배열로 평탄화합니다.
+`Arr::flatten` 메서드는 다차원 배열을 한 단계로 평탄화하여, 하나의 1차원 배열로 만듭니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -857,7 +857,7 @@ $flattened = Arr::flatten($array);
 #### `Arr::forget()`
 
 <!-- The `Arr::forget` method removes a given key / value pair from a deeply nested array using "dot" notation: -->
-`Arr::forget` 메서드는 점(dot) 표기법을 사용해 깊이 중첩된 배열에서 특정 키/값 쌍을 제거합니다.
+`Arr::forget` 메서드는 "점(dot) 표기법"을 활용하여, 깊게 중첩된 배열에서 특정 키/값 쌍을 제거합니다:
 
 ```
 use Illuminate\Support\Arr;
@@ -874,7 +874,7 @@ Arr::forget($array, 'products.desk');
 #### `Arr::get()`
 
 <!-- The `Arr::get` method retrieves a value from a deeply nested array using "dot" notation: -->
-`Arr::get` 메서드는 점(dot) 표기법을 활용하여 깊이 중첩된 배열에서 값을 가져옵니다.
+`Arr::get` 메서드는 "dot" notation(점 표기법)을 사용해 깊게 중첩된 배열에서 값을 가져옵니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -887,7 +887,7 @@ $price = Arr::get($array, 'products.desk.price');
 ```
 
 <!-- The `Arr::get` method also accepts a default value, which will be returned if the specified key is not present in the array: -->
-또한 `Arr::get` 메서드는 기본값을 세 번째 인자로 전달할 수 있습니다. 지정한 키가 배열에 없을 경우 이 값이 반환됩니다.
+또한, `Arr::get` 메서드는 하나의 기본값도 인자로 받을 수 있습니다. 지정한 키가 배열에 없을 경우 이 값을 반환합니다:
 
 ```
 use Illuminate\Support\Arr;
@@ -903,7 +903,7 @@ $discount = Arr::get($array, 'products.desk.discount', 0);
 #### `Arr::has()`
 
 <!-- The `Arr::has` method checks whether a given item or items exists in an array using "dot" notation: -->
-`Arr::has` 메서드는 "dot" 표기법을 사용하여 배열에 지정한 항목이 존재하는지 확인합니다:
+`Arr::has` 메서드는 "dot" notation(점 표기법)을 사용해 주어진 항목 하나 또는 여러 항목이 배열에 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -924,7 +924,7 @@ $contains = Arr::has($array, ['product.price', 'product.discount']);
 #### `Arr::hasAny()`
 
 <!-- The `Arr::hasAny` method checks whether any item in a given set exists in an array using "dot" notation: -->
-`Arr::hasAny` 메서드는 "dot" 표기법을 사용하여 지정된 여러 항목 중 하나라도 배열에 존재하는지 확인합니다:
+`Arr::hasAny` 메서드는 "dot" notation(점 표기법)을 사용해 주어진 항목 집합 중 하나라도 배열에 존재하는지 확인합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -968,7 +968,7 @@ $isAssoc = Arr::isAssoc([1, 2, 3]);
 #### `Arr::isList()`
 
 <!-- The `Arr::isList` method returns `true` if the given array's keys are sequential integers beginning from zero: -->
-`Arr::isList` 메서드는 배열의 키가 0부터 시작하는 순차적인 정수형이면 `true`를 반환합니다:
+`Arr::isList` 메서드는 주어진 배열의 키가 0부터 시작하는 연속된 정수이면 `true`를 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1008,7 +1008,7 @@ $joined = Arr::join($array, ', ', ' and ');
 #### `Arr::keyBy()`
 
 <!-- The `Arr::keyBy` method keys the array by the given key. If multiple items have the same key, only the last one will appear in the new array: -->
-`Arr::keyBy` 메서드는 지정한 키의 값을 배열의 키로 사용하여 배열을 재구성합니다. 동일한 키를 가진 항목이 여러 개면 마지막 항목만 새 배열에 포함됩니다:
+`Arr::keyBy` 메서드는 주어진 키를 기준으로 배열의 키를 다시 지정합니다. 여러 항목이 같은 키를 가진 경우, 새 배열에는 마지막 항목만 나타납니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1033,7 +1033,7 @@ $keyed = Arr::keyBy($array, 'product_id');
 #### `Arr::last()`
 
 <!-- The `Arr::last` method returns the last element of an array passing a given truth test: -->
-`Arr::last` 메서드는 전달한 조건(콜백)에 만족하는 배열의 마지막 요소를 반환합니다:
+`Arr::last` 메서드는 주어진 조건 검사를 통과하는 배열의 마지막 요소를 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1048,7 +1048,7 @@ $last = Arr::last($array, function ($value, $key) {
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if no value passes the truth test: -->
-조건에 만족하는 값이 없을 경우, 세 번째 인수로 기본값을 지정할 수 있습니다:
+메서드의 세 번째 인수로 기본값을 전달할 수 있습니다. 조건 검사를 통과하는 값이 없으면 이 값이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1061,7 +1061,7 @@ $last = Arr::last($array, $callback, $default);
 #### `Arr::map()`
 
 <!-- The `Arr::map` method iterates through the array and passes each value and key to the given callback. The array value is replaced by the value returned by the callback: -->
-`Arr::map` 메서드는 배열을 순회하면서 각 값과 키를 지정한 콜백에 전달하여, 콜백이 반환한 값으로 배열의 값을 대체합니다:
+`Arr::map` 메서드는 배열을 순회하면서 각 값과 키를 주어진 콜백에 전달합니다. 배열의 값은 콜백이 반환한 값으로 대체됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1097,7 +1097,7 @@ $slice = Arr::only($array, ['name', 'price']);
 #### `Arr::pluck()`
 
 <!-- The `Arr::pluck` method retrieves all of the values for a given key from an array: -->
-`Arr::pluck` 메서드는 배열에서 지정한 키에 해당하는 값만 모두 가져와서 반환합니다:
+`Arr::pluck` 메서드는 배열에서 지정된 키에 해당하는 모든 값을 가져옵니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1128,7 +1128,7 @@ $names = Arr::pluck($array, 'developer.name', 'developer.id');
 #### `Arr::prepend()`
 
 <!-- The `Arr::prepend` method will push an item onto the beginning of an array: -->
-`Arr::prepend` 메서드는 항목을 배열의 맨 앞에 추가합니다:
+`Arr::prepend` 메서드는 배열의 맨 앞에 항목을 추가합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1198,7 +1198,7 @@ $name = Arr::pull($array, 'name');
 ```
 
 <!-- A default value may be passed as the third argument to the method. This value will be returned if the key doesn't exist: -->
-키가 존재하지 않을 경우 반환할 기본값을 세 번째 인수로 지정할 수 있습니다:
+메서드의 세 번째 인수로 기본값을 전달할 수 있습니다. 키가 존재하지 않으면 이 값이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1211,7 +1211,7 @@ $value = Arr::pull($array, $key, $default);
 #### `Arr::query()`
 
 <!-- The `Arr::query` method converts the array into a query string: -->
-`Arr::query` 메서드는 배열을 쿼리 문자열로 변환합니다:
+`Arr::query` 메서드는 배열을 쿼리 문자열로 변환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1234,7 +1234,7 @@ Arr::query($array);
 #### `Arr::random()`
 
 <!-- The `Arr::random` method returns a random value from an array: -->
-`Arr::random` 메서드는 배열에서 무작위로 값을 반환합니다:
+`Arr::random` 메서드는 배열에서 무작위 값을 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1247,7 +1247,7 @@ $random = Arr::random($array);
 ```
 
 <!-- You may also specify the number of items to return as an optional second argument. Note that providing this argument will return an array even if only one item is desired: -->
-두 번째 인수로 반환받을 항목의 개수를 지정할 수도 있습니다. 이 인수를 지정하면, 하나만 선택하더라도 배열 형태로 반환됩니다:
+선택적 두 번째 인수로 반환할 항목 수를 지정할 수도 있습니다. 이 인수를 제공하면 항목을 하나만 원하더라도 배열이 반환된다는 점에 유의하십시오.
 
 ```
 use Illuminate\Support\Arr;
@@ -1262,7 +1262,7 @@ $items = Arr::random($array, 2);
 #### `Arr::set()`
 
 <!-- The `Arr::set` method sets a value within a deeply nested array using "dot" notation: -->
-`Arr::set` 메서드는 "dot" 표기법을 사용하여 중첩 배열 내부의 값을 설정합니다:
+`Arr::set` 메서드는 "dot" 표기법을 사용하여 깊게 중첩된 배열 안의 값을 설정합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1279,7 +1279,7 @@ Arr::set($array, 'products.desk.price', 200);
 #### `Arr::shuffle()`
 
 <!-- The `Arr::shuffle` method randomly shuffles the items in the array: -->
-`Arr::shuffle` 메서드는 배열의 항목들을 무작위로 섞어서 반환합니다:
+`Arr::shuffle` 메서드는 배열의 항목을 무작위로 섞습니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1294,7 +1294,7 @@ $array = Arr::shuffle([1, 2, 3, 4, 5]);
 #### `Arr::sort()`
 
 <!-- The `Arr::sort` method sorts an array by its values: -->
-`Arr::sort` 메서드는 배열을 값 기준으로 정렬합니다:
+`Arr::sort` 메서드는 배열을 값 기준으로 정렬합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1336,7 +1336,7 @@ $sorted = array_values(Arr::sort($array, function ($value) {
 #### `Arr::sortDesc()`
 
 <!-- The `Arr::sortDesc` method sorts an array in descending order by its values: -->
-`Arr::sortDesc` 메서드는 배열을 값 기준으로 내림차순 정렬합니다:
+`Arr::sortDesc` 메서드는 배열의 값을 기준으로 내림차순으로 정렬합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1378,7 +1378,7 @@ $sorted = array_values(Arr::sortDesc($array, function ($value) {
 #### `Arr::sortRecursive()`
 
 <!-- The `Arr::sortRecursive` method recursively sorts an array using the `sort` function for numerically indexed sub-arrays and the `ksort` function for associative sub-arrays: -->
-`Arr::sortRecursive` 메서드는 배열 내부를 재귀적으로 정렬합니다. 숫자 인덱스를 가진 하위 배열은 `sort` 함수를, 연관 배열은 `ksort` 함수를 사용해 정렬합니다:
+`Arr::sortRecursive` 메서드는 숫자 인덱스를 가진 하위 배열에는 `sort` 함수를, 연관 배열인 하위 배열에는 `ksort` 함수를 사용하여 배열을 재귀적으로 정렬합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1430,7 +1430,7 @@ $classes = Arr::toCssClasses($array);
 #### `Arr::undot()`
 
 <!-- The `Arr::undot` method expands a single-dimensional array that uses "dot" notation into a multi-dimensional array: -->
-`Arr::undot` 메서드는 "dot" 표기법으로 작성된 단일 차원 배열을 다차원 배열로 확장합니다:
+`Arr::undot` 메서드는 "dot" 표기법을 사용하는 단일 차원 배열을 다차원 배열로 확장합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1450,7 +1450,7 @@ $array = Arr::undot($array);
 #### `Arr::where()`
 
 <!-- The `Arr::where` method filters an array using the given closure: -->
-`Arr::where` 메서드는 지정한 콜백을 사용해 배열을 필터링합니다:
+`Arr::where` 메서드는 주어진 클로저를 사용하여 배열을 필터링합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1469,7 +1469,7 @@ $filtered = Arr::where($array, function ($value, $key) {
 #### `Arr::whereNotNull()`
 
 <!-- The `Arr::whereNotNull` method removes all `null` values from the given array: -->
-`Arr::whereNotNull` 메서드는 배열에서 모든 `null` 값을 제거합니다:
+`Arr::whereNotNull` 메서드는 주어진 배열에서 모든 `null` 값을 제거합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1486,7 +1486,7 @@ $filtered = Arr::whereNotNull($array);
 #### `Arr::wrap()`
 
 <!-- The `Arr::wrap` method wraps the given value in an array. If the given value is already an array it will be returned without modification: -->
-`Arr::wrap` 메서드는 지정한 값을 배열로 감싸서 반환합니다. 이미 배열인 값이면 그대로 반환됩니다:
+`Arr::wrap` 메서드는 주어진 값을 배열로 감쌉니다. 주어진 값이 이미 배열이라면 수정하지 않고 그대로 반환합니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1499,7 +1499,7 @@ $array = Arr::wrap($string);
 ```
 
 <!-- If the given value is `null`, an empty array will be returned: -->
-지정한 값이 `null`인 경우에는 빈 배열을 반환합니다:
+주어진 값이 `null`이면 빈 배열이 반환됩니다.
 
 ```
 use Illuminate\Support\Arr;
@@ -1514,7 +1514,7 @@ $array = Arr::wrap(null);
 #### `data_fill()`
 
 <!-- The `data_fill` function sets a missing value within a nested array or object using "dot" notation: -->
-`data_fill` 함수는 "dot" 표기법을 사용해 중첩 배열 또는 객체 내에 아직 없는 값을 설정합니다:
+`data_fill` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체 안의 누락된 값을 설정합니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1557,7 +1557,7 @@ data_fill($data, 'products.*.price', 200);
 #### `data_get()`
 
 <!-- The `data_get` function retrieves a value from a nested array or object using "dot" notation: -->
-`data_get` 함수는 "점(dot) 표기법"을 사용하여 중첩된 배열이나 객체에서 원하는 값을 가져옵니다.
+`data_get` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체에서 값을 가져옵니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1595,7 +1595,7 @@ data_get($data, '*.name');
 #### `data_set()`
 
 <!-- The `data_set` function sets a value within a nested array or object using "dot" notation: -->
-`data_set` 함수는 "점(dot) 표기법"을 사용하여 중첩된 배열이나 객체의 값을 설정합니다.
+`data_set` 함수는 "dot" 표기법을 사용하여 중첩된 배열 또는 객체 안의 값을 설정합니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1606,7 +1606,7 @@ data_set($data, 'products.desk.price', 200);
 ```
 
 <!-- This function also accepts wildcards using asterisks and will set values on the target accordingly: -->
-이 함수 역시 와일드카드로 애스터리스크(asterisk)를 사용할 수 있으며, 조건에 맞는 모든 대상에 대해 값을 설정합니다.
+이 함수 또한 애스터리스크(asterisk)를 와일드카드로 지원하며, 대상이 되는 모든 값에 변경을 적용합니다.
 
 ```
 $data = [
@@ -1629,7 +1629,7 @@ data_set($data, 'products.*.price', 200);
 ```
 
 <!-- By default, any existing values are overwritten. If you wish to only set a value if it doesn't exist, you may pass `false` as the fourth argument to the function: -->
-기본적으로, 기존 값이 있더라도 덮어쓰기가 됩니다. 만약 값이 없을 때만 설정하고 싶다면 네 번째 인자로 `false`를 전달하면 됩니다.
+기본적으로 기존 값은 덮어씁니다. 값이 존재하지 않을 때만 설정하고 싶다면 함수의 네 번째 인수로 `false`를 전달할 수 있습니다.
 
 ```
 $data = ['products' => ['desk' => ['price' => 100]]];
@@ -1678,7 +1678,7 @@ $last = last($array);
 #### `app_path()`
 
 <!-- The `app_path` function returns the fully qualified path to your application's `app` directory. You may also use the `app_path` function to generate a fully qualified path to a file relative to the application directory: -->
-`app_path` 함수는 애플리케이션의 `app` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `app_path` 함수를 사용해 애플리케이션 디렉터리를 기준으로 하는 파일의 전체 경로를 만들 수도 있습니다.
+`app_path` 함수는 애플리케이션의 `app` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `app_path` 함수를 사용하여 애플리케이션 디렉터리를 기준으로 한 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = app_path();
@@ -1691,7 +1691,7 @@ $path = app_path('Http/Controllers/Controller.php');
 #### `base_path()`
 
 <!-- The `base_path` function returns the fully qualified path to your application's root directory. You may also use the `base_path` function to generate a fully qualified path to a given file relative to the project root directory: -->
-`base_path` 함수는 애플리케이션 루트 디렉터리(프로젝트의 최상위 경로)의 전체 경로를 반환합니다. 또한 `base_path` 함수를 사용해 프로젝트 루트 디렉터리 기준으로 특정 파일의 전체 경로를 생성할 수도 있습니다.
+`base_path` 함수는 애플리케이션의 루트 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `base_path` 함수를 사용하여 프로젝트 루트 디렉터리를 기준으로 한 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = base_path();
@@ -1704,7 +1704,7 @@ $path = base_path('vendor/bin');
 #### `config_path()`
 
 <!-- The `config_path` function returns the fully qualified path to your application's `config` directory. You may also use the `config_path` function to generate a fully qualified path to a given file within the application's configuration directory: -->
-`config_path` 함수는 애플리케이션의 `config` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `config_path` 함수를 사용해 설정 디렉터리 내 특정 파일의 전체 경로를 만들 수도 있습니다.
+`config_path` 함수는 애플리케이션의 `config` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `config_path` 함수를 사용하여 애플리케이션의 설정 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = config_path();
@@ -1717,7 +1717,7 @@ $path = config_path('app.php');
 #### `database_path()`
 
 <!-- The `database_path` function returns the fully qualified path to your application's `database` directory. You may also use the `database_path` function to generate a fully qualified path to a given file within the database directory: -->
-`database_path` 함수는 애플리케이션의 `database` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `database_path` 함수를 사용해 데이터베이스 디렉터리 내 특정 파일의 전체 경로를 만들 수도 있습니다.
+`database_path` 함수는 애플리케이션의 `database` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `database_path` 함수를 사용하여 데이터베이스 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = database_path();
@@ -1730,7 +1730,7 @@ $path = database_path('factories/UserFactory.php');
 #### `lang_path()`
 
 <!-- The `lang_path` function returns the fully qualified path to your application's `lang` directory. You may also use the `lang_path` function to generate a fully qualified path to a given file within the directory: -->
-`lang_path` 함수는 애플리케이션의 `lang` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `lang_path` 함수를 사용해 해당 디렉터리 내 특정 파일의 전체 경로를 만들 수도 있습니다.
+`lang_path` 함수는 애플리케이션의 `lang` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `lang_path` 함수를 사용하여 해당 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = lang_path();
@@ -1754,7 +1754,7 @@ $path = mix('css/app.css');
 #### `public_path()`
 
 <!-- The `public_path` function returns the fully qualified path to your application's `public` directory. You may also use the `public_path` function to generate a fully qualified path to a given file within the public directory: -->
-`public_path` 함수는 애플리케이션의 `public` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `public_path` 함수를 사용해 public 디렉터리 내 특정 파일의 전체 경로를 만들 수도 있습니다.
+`public_path` 함수는 애플리케이션의 `public` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `public_path` 함수를 사용하여 public 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = public_path();
@@ -1767,7 +1767,7 @@ $path = public_path('css/app.css');
 #### `resource_path()`
 
 <!-- The `resource_path` function returns the fully qualified path to your application's `resources` directory. You may also use the `resource_path` function to generate a fully qualified path to a given file within the resources directory: -->
-`resource_path` 함수는 애플리케이션의 `resources` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `resource_path` 함수를 사용해 resources 디렉터리 내 특정 파일의 전체 경로를 생성할 수도 있습니다.
+`resource_path` 함수는 애플리케이션의 `resources` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `resource_path` 함수를 사용하여 resources 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = resource_path();
@@ -1780,7 +1780,7 @@ $path = resource_path('sass/app.scss');
 #### `storage_path()`
 
 <!-- The `storage_path` function returns the fully qualified path to your application's `storage` directory. You may also use the `storage_path` function to generate a fully qualified path to a given file within the storage directory: -->
-`storage_path` 함수는 애플리케이션의 `storage` 디렉터리에 대한 전체 경로를 반환합니다. 또한 `storage_path` 함수를 사용해 storage 디렉터리 내 특정 파일의 전체 경로를 만들 수도 있습니다.
+`storage_path` 함수는 애플리케이션의 `storage` 디렉터리에 대한 정규화된 전체 경로를 반환합니다. 또한 `storage_path` 함수를 사용하여 storage 디렉터리 안에 있는 특정 파일의 정규화된 전체 경로를 생성할 수도 있습니다.
 
 ```
 $path = storage_path();
@@ -2026,7 +2026,7 @@ $result = Str::endsWith('This is my name', 'name');
 ```
 
 <!-- You may also pass an array of values to determine if the given string ends with any of the values in the array: -->
-동일하게, 값의 배열을 전달하여 문자열이 배열 내 어떤 값으로 끝나는지 확인할 수도 있습니다.
+값의 배열을 전달해서, 문자열이 해당 배열 중 하나로 끝나는지 확인할 수도 있습니다.
 
 ```
 use Illuminate\Support\Str;
@@ -4341,7 +4341,7 @@ $string = Str::of('tony stark')
 ```
 
 <!-- If necessary, you may pass another closure as the third parameter to the `when` method. This closure will execute if the string does not contain the given value. -->
-필요하다면 `when` 메서드처럼 세 번째 인자로 또 다른 클로저를 전달할 수 있으며, 문자열에 지정한 값이 포함되어 있지 않을 때 이 클로저가 실행됩니다.
+필요하다면, `when` 메서드의 세 번째 파라미터로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 문자열에 값이 포함되어 있지 않을 때 실행됩니다.
 
 <!-- You may also pass an array of values to determine if the given string contains any of the values in the array: -->
 또한 배열을 사용해 여러 값을 전달할 수 있으며, 배열 내 값들 중 하나라도 포함되어 있으면 클로저가 실행됩니다.
@@ -4376,7 +4376,7 @@ $string = Str::of('tony stark')
 ```
 
 <!-- If necessary, you may pass another closure as the third parameter to the `when` method. This closure will execute if the condition parameter evaluates to `false`. -->
-필요하다면, `when` 메서드의 세 번째 인자로 또 다른 클로저를 전달할 수 있으며, 이 클로저는 조건이 `false`일 때 실행됩니다.
+필요하다면, `when` 메서드의 세 번째 파라미터로 또 다른 클로저를 전달할 수 있습니다. 이 클로저는 조건이 `false`일 때 실행됩니다.
 
 <a name="method-fluent-str-when-empty"></a>
 <!-- #### `whenEmpty` -->
@@ -4602,7 +4602,7 @@ $string = Str::of('Perfectly balanced, as all things should be.')->words(3, ' >>
 #### `action()`
 
 <!-- The `action` function generates a URL for the given controller action: -->
-`action` 함수는 지정한 컨트롤러 액션에 대한 URL을 생성합니다.
+`action` 함수는 주어진 컨트롤러 액션에 대한 URL을 생성합니다.
 
 ```
 use App\Http\Controllers\HomeController;
@@ -4611,7 +4611,7 @@ $url = action([HomeController::class, 'index']);
 ```
 
 <!-- If the method accepts route parameters, you may pass them as the second argument to the method: -->
-만약 해당 메서드가 라우트 파라미터를 받는다면, 두 번째 인자로 전달할 수 있습니다.
+메서드가 라우트 파라미터를 받는 경우, 해당 파라미터를 메서드의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = action([UserController::class, 'profile'], ['id' => 1]);
@@ -4622,14 +4622,14 @@ $url = action([UserController::class, 'profile'], ['id' => 1]);
 #### `asset()`
 
 <!-- The `asset` function generates a URL for an asset using the current scheme of the request (HTTP or HTTPS): -->
-`asset` 함수는 현재 요청의 스킴(HTTP 또는 HTTPS)에 따라 asset(정적 파일) 경로의 URL을 생성합니다.
+`asset` 함수는 현재 요청의 스킴(HTTP 또는 HTTPS)을 사용하여 asset에 대한 URL을 생성합니다.
 
 ```
 $url = asset('img/photo.jpg');
 ```
 
 <!-- You can configure the asset URL host by setting the `ASSET_URL` variable in your `.env` file. This can be useful if you host your assets on an external service like Amazon S3 or another CDN: -->
-asset URL의 호스트는 `.env` 파일의 `ASSET_URL` 변수를 설정하여 변경할 수 있습니다. 이는 Amazon S3나 다른 CDN 등 외부 서비스에서 asset 파일을 제공할 경우 유용하게 사용할 수 있습니다.
+`.env` 파일에서 `ASSET_URL` 변수를 설정하여 asset URL 호스트를 구성할 수 있습니다. Amazon S3 또는 다른 CDN 같은 외부 서비스에 asset을 호스팅하는 경우 유용합니다.
 
 ```
 // ASSET_URL=http://example.com/assets
@@ -4642,21 +4642,21 @@ $url = asset('img/photo.jpg'); // http://example.com/assets/img/photo.jpg
 #### `route()`
 
 <!-- The `route` function generates a URL for a given [named route](/docs/9.x/routing#named-routes): -->
-`route` 함수는 [named route](/docs/9.x/routing#named-routes)의 URL을 생성합니다.
+`route` 함수는 지정한 [named route](/docs/9.x/routing#named-routes)의 URL을 생성합니다.
 
 ```
 $url = route('route.name');
 ```
 
 <!-- If the route accepts parameters, you may pass them as the second argument to the function: -->
-해당 라우트가 파라미터를 받는 경우, 두 번째 인자로 파라미터 배열을 전달할 수 있습니다.
+라우트가 파라미터를 받는 경우, 해당 파라미터를 함수의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = route('route.name', ['id' => 1]);
 ```
 
 <!-- By default, the `route` function generates an absolute URL. If you wish to generate a relative URL, you may pass `false` as the third argument to the function: -->
-기본적으로, `route` 함수는 절대 URL을 생성합니다. 만약 상대 경로 URL을 만들고 싶다면, 세 번째 인자에 `false`를 전달하면 됩니다.
+기본적으로 `route` 함수는 절대 URL을 생성합니다. 상대 URL을 생성하려면 함수의 세 번째 인수로 `false`를 전달할 수 있습니다.
 
 ```
 $url = route('route.name', ['id' => 1], false);
@@ -4667,7 +4667,7 @@ $url = route('route.name', ['id' => 1], false);
 #### `secure_asset()`
 
 <!-- The `secure_asset` function generates a URL for an asset using HTTPS: -->
-`secure_asset` 함수는 HTTPS를 사용하여 asset 파일의 URL을 생성합니다.
+`secure_asset` 함수는 HTTPS를 사용하여 asset에 대한 URL을 생성합니다.
 
 ```
 $url = secure_asset('img/photo.jpg');
@@ -4678,7 +4678,7 @@ $url = secure_asset('img/photo.jpg');
 #### `secure_url()`
 
 <!-- The `secure_url` function generates a fully qualified HTTPS URL to the given path. Additional URL segments may be passed in the function's second argument: -->
-`secure_url` 함수는 지정된 경로에 대해 전체 HTTPS URL을 생성합니다. 필요하다면, 두 번째 인자에 추가 URL 세그먼트들을 배열로 넘길 수 있습니다.
+`secure_url` 함수는 주어진 경로에 대한 정규화된 HTTPS URL을 생성합니다. 추가 URL 세그먼트는 함수의 두 번째 인수로 전달할 수 있습니다.
 
 ```
 $url = secure_url('user/profile');
@@ -4691,14 +4691,14 @@ $url = secure_url('user/profile', [1]);
 #### `to_route()`
 
 <!-- The `to_route` function generates a [redirect HTTP response](/docs/9.x/responses#redirects) for a given [named route](/docs/9.x/routing#named-routes): -->
-`to_route` 함수는 [redirect HTTP response](/docs/9.x/responses#redirects)를 생성해 지정한 [named route](/docs/9.x/routing#named-routes)로 이동하게 합니다.
+`to_route` 함수는 지정한 [named route](/docs/9.x/routing#named-routes)에 대한 [redirect HTTP response](/docs/9.x/responses#redirects)를 생성합니다.
 
 ```
 return to_route('users.show', ['user' => 1]);
 ```
 
 <!-- If necessary, you may pass the HTTP status code that should be assigned to the redirect and any additional response headers as the third and fourth arguments to the `to_route` method: -->
-필요하다면, 리다이렉트에 사용할 HTTP 상태 코드와 추가 HTTP 응답 헤더를 `to_route` 메서드의 세 번째, 네 번째 인자로 전달할 수 있습니다.
+필요하다면 `to_route` 메서드의 세 번째와 네 번째 인수로 리다이렉트에 지정할 HTTP 상태 코드와 추가 응답 헤더를 전달할 수 있습니다.
 
 ```
 return to_route('users.show', ['user' => 1], 302, ['X-Framework' => 'Laravel']);
@@ -4709,7 +4709,7 @@ return to_route('users.show', ['user' => 1], 302, ['X-Framework' => 'Laravel']);
 #### `url()`
 
 <!-- The `url` function generates a fully qualified URL to the given path: -->
-`url` 함수는 지정한 경로에 대해 전체 URL을 생성합니다.
+`url` 함수는 주어진 경로에 대한 정규화된 전체 URL을 생성합니다.
 
 ```
 $url = url('user/profile');
@@ -4718,7 +4718,7 @@ $url = url('user/profile', [1]);
 ```
 
 <!-- If no path is provided, an `Illuminate\Routing\UrlGenerator` instance is returned: -->
-만약 경로를 지정하지 않으면, `Illuminate\Routing\UrlGenerator` 인스턴스를 반환합니다.
+경로가 제공되지 않으면 `Illuminate\Routing\UrlGenerator` 인스턴스가 반환됩니다.
 
 ```
 $current = url()->current();
@@ -4737,14 +4737,14 @@ $previous = url()->previous();
 #### `abort()`
 
 <!-- The `abort` function throws [an HTTP exception](/docs/9.x/errors#http-exceptions) which will be rendered by the [exception handler](/docs/9.x/errors#the-exception-handler): -->
-`abort` 함수는 [an HTTP exception](/docs/9.x/errors#http-exceptions)를 발생시켜 [exception handler](/docs/9.x/errors#the-exception-handler)가 해당 예외를 처리하도록 합니다.
+`abort` 함수는 [an HTTP exception](/docs/9.x/errors#http-exceptions)를 발생시키며, 이 예외는 [exception handler](/docs/9.x/errors#the-exception-handler)에 의해 렌더링됩니다.
 
 ```
 abort(403);
 ```
 
 <!-- You may also provide the exception's message and custom HTTP response headers that should be sent to the browser: -->
-예외 메시지와 원하는 HTTP 응답 헤더를 추가로 지정할 수도 있습니다.
+브라우저로 전송할 예외 메시지와 커스텀 HTTP 응답 헤더를 함께 제공할 수도 있습니다.
 
 ```
 abort(403, 'Unauthorized.', $headers);
@@ -4755,42 +4755,42 @@ abort(403, 'Unauthorized.', $headers);
 #### `abort_if()`
 
 <!-- The `abort_if` function throws an HTTP exception if a given boolean expression evaluates to `true`: -->
-`abort_if` 함수는 주어진 불리언 표현식이 `true`로 평가될 경우 HTTP 예외를 발생시킵니다.
+`abort_if` 함수는 주어진 boolean 표현식이 `true`로 평가되면 HTTP 예외를 발생시킵니다.
 
 ```
 abort_if(! Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` 함수처럼, 세 번째 인자로 예외 메시지를, 네 번째 인자로 사용자 정의 응답 헤더 배열을 전달할 수 있습니다.
+`abort` 메서드와 마찬가지로, 예외의 응답 텍스트를 세 번째 인수로, 사용자 지정 응답 헤더 배열을 네 번째 인수로 함수에 전달할 수도 있습니다.
 
 <a name="method-abort-unless"></a>
 <!-- #### `abort_unless()` -->
 #### `abort_unless()`
 
 <!-- The `abort_unless` function throws an HTTP exception if a given boolean expression evaluates to `false`: -->
-`abort_unless` 함수는 주어진 불리언 표현식이 `false`로 평가될 경우 HTTP 예외를 발생시킵니다.
+`abort_unless` 함수는 주어진 boolean 표현식이 `false`로 평가되면 HTTP 예외를 발생시킵니다.
 
 ```
 abort_unless(Auth::user()->isAdmin(), 403);
 ```
 
 <!-- Like the `abort` method, you may also provide the exception's response text as the third argument and an array of custom response headers as the fourth argument to the function. -->
-`abort` 함수처럼, 세 번째 인자로 예외 메시지를, 네 번째 인자로 사용자 정의 응답 헤더 배열을 전달할 수 있습니다.
+`abort` 메서드와 마찬가지로 함수의 세 번째 인수로 예외의 응답 텍스트를, 네 번째 인수로 사용자 지정 응답 헤더 배열을 전달할 수도 있습니다.
 
 <a name="method-app"></a>
 <!-- #### `app()` -->
 #### `app()`
 
 <!-- The `app` function returns the [service container](/docs/9.x/container) instance: -->
-`app` 함수는 [service container](/docs/9.x/container) 인스턴스를 반환합니다.
+`app` 함수는 [service container](/docs/9.x/container) 인스턴스를 반환합니다:
 
 ```
 $container = app();
 ```
 
 <!-- You may pass a class or interface name to resolve it from the container: -->
-클래스나 인터페이스 이름을 전달하면 컨테이너에서 해당 객체를 해결할 수 있습니다.
+컨테이너에서 해석(resolve)할 클래스 또는 인터페이스 이름을 전달할 수 있습니다.
 
 ```
 $api = app('HelpSpot\API');
@@ -4801,14 +4801,14 @@ $api = app('HelpSpot\API');
 #### `auth()`
 
 <!-- The `auth` function returns an [authenticator](/docs/9.x/authentication) instance. You may use it as an alternative to the `Auth` facade: -->
-`auth` 함수는 [authenticator](/docs/9.x/authentication) 인스턴스를 반환합니다. `Auth` 파사드 대신 사용할 수 있습니다.
+`auth` 함수는 [authenticator](/docs/9.x/authentication) 인스턴스를 반환합니다. `Auth` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $user = auth()->user();
 ```
 
 <!-- If needed, you may specify which guard instance you would like to access: -->
-필요하다면, 접근하고 싶은 가드 인스턴스를 지정할 수도 있습니다.
+필요하다면 접근하려는 guard 인스턴스를 지정할 수 있습니다.
 
 ```
 $user = auth('admin')->user();
@@ -4820,7 +4820,7 @@ $user = auth('admin')->user();
 #### `back()`
 
 <!-- The `back` function generates a [redirect HTTP response](/docs/9.x/responses#redirects) to the user's previous location: -->
-`back` 함수는 사용자의 이전 위치로 이동하는 [redirect HTTP response](/docs/9.x/responses#redirects)를 생성합니다.
+`back` 함수는 사용자의 이전 위치로 [redirect HTTP response](/docs/9.x/responses#redirects)를 생성합니다:
 
 ```
 return back($status = 302, $headers = [], $fallback = '/');
@@ -4833,7 +4833,7 @@ return back();
 #### `bcrypt()`
 
 <!-- The `bcrypt` function [hashes](/docs/9.x/hashing) the given value using Bcrypt. You may use this function as an alternative to the `Hash` facade: -->
-`bcrypt` 함수는 주어진 값을 Bcrypt를 사용하여 [hashes](/docs/9.x/hashing)합니다. 이 함수는 `Hash` 파사드의 대체로 사용할 수 있습니다.
+`bcrypt` 함수는 [hashes](/docs/9.x/hashing) 기능을 사용해 주어진 값을 Bcrypt로 해시합니다. 이 함수를 `Hash` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $password = bcrypt('my-secret-password');
@@ -4844,7 +4844,7 @@ $password = bcrypt('my-secret-password');
 #### `blank()`
 
 <!-- The `blank` function determines whether the given value is "blank": -->
-`blank` 함수는 전달된 값이 "비어있는(blank)" 값인지 판별합니다.
+`blank` 함수는 주어진 값이 "비어 있는(blank)" 값인지 판단합니다.
 
 ```
 blank('');
@@ -4862,14 +4862,14 @@ blank(false);
 ```
 
 <!-- For the inverse of `blank`, see the [`filled`](#method-filled) method. -->
-`blank`의 반대 동작에는 [`filled`](#method-filled) 메서드를 참고하세요.
+`blank`와 반대 동작이 필요한 경우 [`filled`](#method-filled) 메서드를 참고하세요.
 
 <a name="method-broadcast"></a>
 <!-- #### `broadcast()` -->
 #### `broadcast()`
 
 <!-- The `broadcast` function [broadcasts](/docs/9.x/broadcasting) the given [event](/docs/9.x/events) to its listeners: -->
-`broadcast` 함수는 [broadcasts](/docs/9.x/broadcasting) 기능을 사용해 주어진 [event](/docs/9.x/events)를 해당 리스너들에게 전달합니다.
+`broadcast` 함수는 [broadcasts](/docs/9.x/broadcasting) 기능을 사용해 주어진 [event](/docs/9.x/events)를 리스너에 브로드캐스트합니다.
 
 ```
 broadcast(new UserRegistered($user));
@@ -4891,7 +4891,7 @@ $value = cache('key', 'default');
 ```
 
 <!-- You may add items to the cache by passing an array of key / value pairs to the function. You should also pass the number of seconds or duration the cached value should be considered valid: -->
-함수에 키/값 쌍의 배열을 전달하여 캐시에 아이템을 저장할 수 있습니다. 이때, 캐시된 값이 유효하다고 간주할 시간(초 단위 또는 기간)을 함께 전달해야 합니다.
+키 / 값 쌍으로 이루어진 배열을 함수에 전달하여 캐시에 항목을 추가할 수 있습니다. 또한 캐시된 값을 유효한 것으로 간주할 초 단위 시간 또는 기간도 함께 전달해야 합니다.
 
 ```
 cache(['key' => 'value'], 300);
@@ -4904,7 +4904,7 @@ cache(['key' => 'value'], now()->addSeconds(10));
 #### `class_uses_recursive()`
 
 <!-- The `class_uses_recursive` function returns all traits used by a class, including traits used by all of its parent classes: -->
-`class_uses_recursive` 함수는 해당 클래스 및 해당 클래스의 모든 부모 클래스에서 사용된 모든 trait를 반환합니다.
+`class_uses_recursive` 함수는 클래스가 사용하는 모든 traits를 반환하며, 부모 클래스들이 사용하는 traits도 포함합니다.
 
 ```
 $traits = class_uses_recursive(App\Models\User::class);
@@ -4915,7 +4915,7 @@ $traits = class_uses_recursive(App\Models\User::class);
 #### `collect()`
 
 <!-- The `collect` function creates a [collection](/docs/9.x/collections) instance from the given value: -->
-`collect` 함수는 전달된 값을 바탕으로 [collection](/docs/9.x/collections) 인스턴스를 생성합니다.
+`collect` 함수는 주어진 값으로 [collection](/docs/9.x/collections) 인스턴스를 생성합니다:
 
 ```
 $collection = collect(['taylor', 'abigail']);
@@ -4926,7 +4926,7 @@ $collection = collect(['taylor', 'abigail']);
 #### `config()`
 
 <!-- The `config` function gets the value of a [configuration](/docs/9.x/configuration) variable. The configuration values may be accessed using "dot" syntax, which includes the name of the file and the option you wish to access. A default value may be specified and is returned if the configuration option does not exist: -->
-`config` 함수는 [configuration](/docs/9.x/configuration)을 가져옵니다. 설정 값은 '점(dot) 표기법'을 사용해 접근하는데, 이는 파일명과 옵션명을 점으로 이어 붙인 방식입니다. 기본값(default)을 함께 지정할 수 있으며, 설정 옵션이 존재하지 않을 때 반환됩니다.
+`config` 함수는 [configuration](/docs/9.x/configuration) 변수의 값을 가져옵니다. 설정 값은 "dot" 구문을 사용하여 파일 이름과 접근할 옵션을 지정할 수 있습니다. 해당 설정 키가 존재하지 않을 경우 사용할 기본값을 두 번째 인수로 지정할 수 있습니다.
 
 ```
 $value = config('app.timezone');
@@ -4935,7 +4935,7 @@ $value = config('app.timezone', $default);
 ```
 
 <!-- You may set configuration variables at runtime by passing an array of key / value pairs. However, note that this function only affects the configuration value for the current request and does not update your actual configuration values: -->
-실행 중에 키/값 쌍의 배열을 전달하여 설정 값을 지정할 수도 있습니다. 단, 이 함수로 변경한 값은 현재 요청에서만 유효하고 실제 설정 파일에는 반영되지 않습니다.
+키 / 값 쌍으로 이루어진 배열을 전달하여 런타임에 설정 변수를 지정할 수 있습니다. 다만 이 함수는 현재 요청에 대한 설정 값에만 영향을 주며, 실제 설정 값을 업데이트하지는 않는다는 점에 유의하세요.
 
 ```
 config(['app.debug' => true]);
@@ -4946,7 +4946,7 @@ config(['app.debug' => true]);
 #### `cookie()`
 
 <!-- The `cookie` function creates a new [cookie](/docs/9.x/requests#cookies) instance: -->
-`cookie` 함수는 새로운 [cookie](/docs/9.x/requests#cookies) 인스턴스를 생성합니다.
+`cookie` 함수는 새로운 [cookie](/docs/9.x/requests#cookies) 인스턴스를 생성합니다:
 
 ```
 $cookie = cookie('name', 'value', $minutes);
@@ -4957,7 +4957,7 @@ $cookie = cookie('name', 'value', $minutes);
 #### `csrf_field()`
 
 <!-- The `csrf_field` function generates an HTML `hidden` input field containing the value of the CSRF token. For example, using [Blade syntax](/docs/9.x/blade): -->
-`csrf_field` 함수는 CSRF 토큰 값을 담고 있는 HTML `hidden` 입력 필드를 생성합니다. 예를 들어, [Blade syntax](/docs/9.x/blade)에서 다음과 같이 사용합니다.
+`csrf_field` 함수는 CSRF 토큰 값을 포함하는 HTML `hidden` 입력 필드를 생성합니다. 예를 들어 [Blade syntax](/docs/9.x/blade)를 사용하면 다음과 같습니다.
 
 ```
 {{ csrf_field() }}
@@ -4968,7 +4968,7 @@ $cookie = cookie('name', 'value', $minutes);
 #### `csrf_token()`
 
 <!-- The `csrf_token` function retrieves the value of the current CSRF token: -->
-`csrf_token` 함수는 현재 요청의 CSRF 토큰 값을 반환합니다.
+`csrf_token` 함수는 현재 CSRF 토큰 값을 가져옵니다.
 
 ```
 $token = csrf_token();
@@ -4979,7 +4979,7 @@ $token = csrf_token();
 #### `decrypt()`
 
 <!-- The `decrypt` function [decrypts](/docs/9.x/encryption) the given value. You may use this function as an alternative to the `Crypt` facade: -->
-`decrypt` 함수는 주어진 값을 [decrypts](/docs/9.x/encryption)합니다. 이 함수는 `Crypt` 파사드의 대체로 사용할 수 있습니다.
+`decrypt` 함수는 [decrypts](/docs/9.x/encryption) 기능을 사용해 주어진 값을 복호화합니다. 이 함수를 `Crypt` 파사드의 대안으로 사용할 수 있습니다.
 
 ```
 $password = decrypt($value);
@@ -4999,14 +4999,14 @@ dd($value1, $value2, $value3, ...);
 ```
 
 <!-- If you do not want to halt the execution of your script, use the [`dump`](#method-dump) function instead. -->
-스크립트 실행을 중단하고 싶지 않다면 [`dump`](#method-dump) 함수를 대신 사용하세요.
+스크립트 실행을 중단하지 않고 변수만 출력하고 싶다면 [`dump`](#method-dump) 함수를 사용하세요.
 
 <a name="method-dispatch"></a>
 <!-- #### `dispatch()` -->
 #### `dispatch()`
 
 <!-- The `dispatch` function pushes the given [job](/docs/9.x/queues#creating-jobs) onto the Laravel [job queue](/docs/9.x/queues): -->
-`dispatch` 함수는 주어진 [job](/docs/9.x/queues#creating-jobs)을 Laravel의 [job queue](/docs/9.x/queues)에 넣습니다.
+`dispatch` 함수는 주어진 [job](/docs/9.x/queues#creating-jobs)을 Laravel [job queue](/docs/9.x/queues)에 추가합니다.
 
 ```
 dispatch(new App\Jobs\SendEmails);
@@ -5017,7 +5017,7 @@ dispatch(new App\Jobs\SendEmails);
 #### `dump()`
 
 <!-- The `dump` function dumps the given variables: -->
-`dump` 함수는 전달된 변수를 출력(dump)합니다.
+`dump` 함수는 주어진 변수들을 덤프합니다.
 
 ```
 dump($value);
@@ -5026,14 +5026,14 @@ dump($value1, $value2, $value3, ...);
 ```
 
 <!-- If you want to stop executing the script after dumping the variables, use the [`dd`](#method-dd) function instead. -->
-변수 출력 후 스크립트 실행을 중단하려면 [`dd`](#method-dd) 함수를 사용하세요.
+값을 출력한 뒤 스크립트 실행도 멈추고 싶다면 [`dd`](#method-dd) 함수를 사용하세요.
 
 <a name="method-encrypt"></a>
 <!-- #### `encrypt()` -->
 #### `encrypt()`
 
 <!-- The `encrypt` function [encrypts](/docs/9.x/encryption) the given value. You may use this function as an alternative to the `Crypt` facade: -->
-`encrypt` 함수는 주어진 값을 [encrypts](/docs/9.x/encryption)합니다. 이 함수는 `Crypt` 파사드의 대체로도 사용할 수 있습니다.
+`encrypt` 함수는 [encrypts](/docs/9.x/encryption) 기능을 사용해 주어진 값을 암호화합니다. 이 함수를 `Crypt` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $secret = encrypt('my-secret-value');
@@ -5060,7 +5060,7 @@ $env = env('APP_ENV', 'production');
 #### `event()`
 
 <!-- The `event` function dispatches the given [event](/docs/9.x/events) to its listeners: -->
-`event` 함수는 주어진 [event](/docs/9.x/events)를 해당 리스너들에게 디스패치합니다.
+`event` 함수는 지정한 [event](/docs/9.x/events)를 해당 리스너에 디스패치합니다:
 
 ```
 event(new UserRegistered($user));
@@ -5086,7 +5086,7 @@ event(new UserRegistered($user));
 ```
 
 <!-- By default, the `fake` function will utilize the `app.faker_locale` configuration option in your `config/app.php` configuration file; however, you may also specify the locale by passing it to the `fake` function. Each locale will resolve an individual singleton: -->
-기본적으로 `fake` 함수는 `config/app.php` 파일의 `app.faker_locale` 설정 값을 사용합니다. 하지만, 필요에 따라 `fake` 함수에 특정 로케일을 전달하여 사용할 수도 있습니다. 서로 다른 로케일마다 별도의 싱글턴 인스턴스가 반환됩니다.
+기본적으로 `fake` 함수는 `config/app.php` 설정 파일의 `app.faker_locale` 옵션을 따릅니다. 하지만 `fake` 함수에 원하는 로케일(locale)을 직접 전달해 사용할 수도 있습니다. 각각의 로케일은 개별 싱글톤 인스턴스로 관리됩니다.
 
 ```
 fake('nl_NL')->name()
@@ -5097,7 +5097,7 @@ fake('nl_NL')->name()
 #### `filled()`
 
 <!-- The `filled` function determines whether the given value is not "blank": -->
-`filled` 함수는 전달된 값이 "비어있지 않은지" 판별합니다.
+`filled` 함수는 주어진 값이 "blank"가 아닌지 판단합니다.
 
 ```
 filled(0);
@@ -5115,14 +5115,14 @@ filled(collect());
 ```
 
 <!-- For the inverse of `filled`, see the [`blank`](#method-blank) method. -->
-`filled`의 반대 동작은 [`blank`](#method-blank) 메서드를 참고하세요.
+`filled`와 반대 동작이 필요한 경우 [`blank`](#method-blank) 메서드를 참고하세요.
 
 <a name="method-info"></a>
 <!-- #### `info()` -->
 #### `info()`
 
 <!-- The `info` function will write information to your application's [log](/docs/9.x/logging): -->
-`info` 함수는 애플리케이션의 [log](/docs/9.x/logging)에 정보를 기록합니다.
+`info` 함수는 애플리케이션의 [log](/docs/9.x/logging)에 정보를 기록합니다:
 
 ```
 info('Some helpful information!');
@@ -5140,21 +5140,21 @@ info('User login attempt failed.', ['id' => $user->id]);
 #### `logger()`
 
 <!-- The `logger` function can be used to write a `debug` level message to the [log](/docs/9.x/logging): -->
-`logger` 함수는 `debug` 레벨의 메시지를 [log](/docs/9.x/logging)에 쓸 때 사용할 수 있습니다.
+`logger` 함수는 [log](/docs/9.x/logging)에 `debug` 레벨 메시지를 기록하는 데 사용할 수 있습니다:
 
 ```
 logger('Debug message');
 ```
 
 <!-- An array of contextual data may also be passed to the function: -->
-컨텍스트 데이터 배열 역시 함께 전달할 수 있습니다.
+컨텍스트 데이터 배열을 함수에 전달할 수도 있습니다:
 
 ```
 logger('User has logged in.', ['id' => $user->id]);
 ```
 
 <!-- A [logger](/docs/9.x/errors#logging) instance will be returned if no value is passed to the function: -->
-함수에 인수를 전달하지 않으면 [logger](/docs/9.x/errors#logging)가 반환됩니다.
+아무런 값을 전달하지 않고 호출하면 [logger](/docs/9.x/errors#logging) 인스턴스를 반환합니다.
 
 ```
 logger()->error('You are not allowed here.');
@@ -5178,7 +5178,7 @@ logger()->error('You are not allowed here.');
 #### `now()`
 
 <!-- The `now` function creates a new `Illuminate\Support\Carbon` instance for the current time: -->
-`now` 함수는 현재 시점의 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
+`now` 함수는 현재 시각에 대한 새 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
 
 ```
 $now = now();
@@ -5189,7 +5189,7 @@ $now = now();
 #### `old()`
 
 <!-- The `old` function [retrieves](/docs/9.x/requests#retrieving-input) an [old input](/docs/9.x/requests#old-input) value flashed into the session: -->
-`old` 함수는 [retrieves](/docs/9.x/requests#retrieving-input) 동작으로 세션에 플래시된 [old input](/docs/9.x/requests#old-input) 값을 가져옵니다.
+`old` 함수는 [retrieves](/docs/9.x/requests#retrieving-input) 기능을 사용해 세션에 플래시된 [old input](/docs/9.x/requests#old-input) 값을 가져옵니다:
 
 ```
 $value = old('value');
@@ -5198,7 +5198,7 @@ $value = old('value', 'default');
 ```
 
 <!-- Since the "default value" provided as the second argument to the `old` function is often an attribute of an Eloquent model, Laravel allows you to simply pass the entire Eloquent model as the second argument to the `old` function. When doing so, Laravel will assume the first argument provided to the `old` function is the name of the Eloquent attribute that should be considered the "default value": -->
-`old` 함수에 두 번째 인수로 Eloquent 모델의 속성이 자주 사용되기 때문에, Laravel에서는 전체 Eloquent 모델을 `old` 함수의 두 번째 인수로 바로 전달할 수 있게 지원합니다. 이 경우, `old` 함수의 첫 번째 인수는 기본값으로 사용할 Eloquent 속성명을 의미합니다.
+`old` 함수의 두 번째 인수로 제공되는 "기본값"은 종종 Eloquent 모델의 속성입니다. 그래서 Laravel에서는 전체 Eloquent 모델을 `old` 함수의 두 번째 인수로 그대로 전달할 수 있습니다. 이렇게 하면 Laravel은 `old` 함수에 제공된 첫 번째 인수를 "기본값"으로 간주할 Eloquent 속성의 이름으로 판단합니다.
 
 ```
 {{ old('name', $user->name) }}
@@ -5213,7 +5213,7 @@ $value = old('value', 'default');
 #### `optional()`
 
 <!-- The `optional` function accepts any argument and allows you to access properties or call methods on that object. If the given object is `null`, properties and methods will return `null` instead of causing an error: -->
-`optional` 함수는 어떤 인수든 받아 그 객체의 속성이나 메서드에 접근하게 해줍니다. 만약 전달한 객체가 `null`인 경우, 속성이나 메서드를 호출해도 에러가 발생하지 않고 대신 `null`이 반환됩니다.
+`optional` 함수는 어떤 인수든 받아들이며, 해당 객체의 속성에 접근하거나 메서드를 호출할 수 있게 해줍니다. 주어진 객체가 `null`이면 오류를 발생시키는 대신 속성과 메서드는 `null`을 반환합니다.
 
 ```
 return optional($user->address)->street;
@@ -5222,7 +5222,7 @@ return optional($user->address)->street;
 ```
 
 <!-- The `optional` function also accepts a closure as its second argument. The closure will be invoked if the value provided as the first argument is not null: -->
-`optional` 함수는 두 번째 인수로 클로저를 받을 수도 있습니다. 첫 번째 인수 값이 null이 아닐 때 클로저가 실행됩니다.
+`optional` 함수는 두 번째 인수로 클로저도 받을 수 있습니다. 첫 번째 인수로 제공된 값이 null이 아니면 이 클로저가 호출됩니다.
 
 ```
 return optional(User::find($id), function ($user) {
@@ -5235,7 +5235,7 @@ return optional(User::find($id), function ($user) {
 #### `policy()`
 
 <!-- The `policy` method retrieves a [policy](/docs/9.x/authorization#creating-policies) instance for a given class: -->
-`policy` 함수는 주어진 클래스에 대한 [policy](/docs/9.x/authorization#creating-policies) 인스턴스를 반환합니다.
+`policy` 메서드는 지정한 클래스에 대한 [policy](/docs/9.x/authorization#creating-policies) 인스턴스를 가져옵니다:
 
 ```
 $policy = policy(App\Models\User::class);
@@ -5246,7 +5246,7 @@ $policy = policy(App\Models\User::class);
 #### `redirect()`
 
 <!-- The `redirect` function returns a [redirect HTTP response](/docs/9.x/responses#redirects), or returns the redirector instance if called with no arguments: -->
-`redirect` 함수는 [redirect HTTP response](/docs/9.x/responses#redirects)을 반환하거나, 인수를 전달하지 않으면 Redirector 인스턴스를 반환합니다.
+`redirect` 함수는 [redirect HTTP response](/docs/9.x/responses#redirects)를 반환하거나, 인수 없이 호출하면 redirector 인스턴스를 반환합니다:
 
 ```
 return redirect($to = null, $status = 302, $headers = [], $https = null);
@@ -5261,14 +5261,14 @@ return redirect()->route('route.name');
 #### `report()`
 
 <!-- The `report` function will report an exception using your [exception handler](/docs/9.x/errors#the-exception-handler): -->
-`report` 함수는 [exception handler](/docs/9.x/errors#the-exception-handler)를 사용해 예외를 보고합니다.
+`report` 함수는 [exception handler](/docs/9.x/errors#the-exception-handler)를 이용해 예외를 리포트합니다.
 
 ```
 report($e);
 ```
 
 <!-- The `report` function also accepts a string as an argument. When a string is given to the function, the function will create an exception with the given string as its message: -->
-또한, `report` 함수에 문자열을 전달하면 해당 문자열을 메시지로 가진 예외를 생성해 보고합니다.
+`report` 함수는 문자열도 인수로 받을 수 있습니다. 함수에 문자열이 전달되면, 이 함수는 주어진 문자열을 메시지로 사용하는 예외를 생성합니다.
 
 ```
 report('Something went wrong.');
@@ -5279,7 +5279,7 @@ report('Something went wrong.');
 #### `report_if()`
 
 <!-- The `report_if` function will report an exception using your [exception handler](/docs/9.x/errors#the-exception-handler) if the given condition is `true`: -->
-`report_if` 함수는 지정된 조건이 `true`일 때 [exception handler](/docs/9.x/errors#the-exception-handler)를 사용해 예외를 보고합니다.
+`report_if` 함수는, 주어진 조건이 `true`인 경우 [exception handler](/docs/9.x/errors#the-exception-handler)를 이용해 예외를 리포트합니다.
 
 ```
 report_if($shouldReport, $e);
@@ -5292,7 +5292,7 @@ report_if($shouldReport, 'Something went wrong.');
 #### `report_unless()`
 
 <!-- The `report_unless` function will report an exception using your [exception handler](/docs/9.x/errors#the-exception-handler) if the given condition is `false`: -->
-`report_unless` 함수는 지정된 조건이 `false`일 때 [exception handler](/docs/9.x/errors#the-exception-handler)를 사용해 예외를 보고합니다.
+`report_unless` 함수는, 주어진 조건이 `false`인 경우 [exception handler](/docs/9.x/errors#the-exception-handler)를 이용해 예외를 리포트합니다.
 
 ```
 report_unless($reportingDisabled, $e);
@@ -5305,7 +5305,7 @@ report_unless($reportingDisabled, 'Something went wrong.');
 #### `request()`
 
 <!-- The `request` function returns the current [request](/docs/9.x/requests) instance or obtains an input field's value from the current request: -->
-`request` 함수는 현재 [request](/docs/9.x/requests) 인스턴스를 반환하거나, 현재 요청에서 특정 입력 필드의 값을 가져옵니다.
+`request` 함수는 현재 [request](/docs/9.x/requests) 인스턴스를 반환하거나 현재 요청에서 입력 필드의 값을 가져옵니다.
 
 ```
 $request = request();
@@ -5318,7 +5318,7 @@ $value = request('key', $default);
 #### `rescue()`
 
 <!-- The `rescue` function executes the given closure and catches any exceptions that occur during its execution. All exceptions that are caught will be sent to your [exception handler](/docs/9.x/errors#the-exception-handler); however, the request will continue processing: -->
-`rescue` 함수는 주어진 클로저를 실행하면서 발생할 수 있는 모든 예외를 잡아냅니다. 잡힌 모든 예외는 [exception handler](/docs/9.x/errors#the-exception-handler)로 전달되지만, 요청은 계속 처리됩니다.
+`rescue` 함수는 전달된 클로저를 실행하고, 실행 중 발생하는 예외를 자동으로 포착하여 처리합니다. 포착된 모든 예외는 [exception handler](/docs/9.x/errors#the-exception-handler)로 전달되지만, 요청 처리는 계속 이어집니다.
 
 ```
 return rescue(function () {
@@ -5327,7 +5327,7 @@ return rescue(function () {
 ```
 
 <!-- You may also pass a second argument to the `rescue` function. This argument will be the "default" value that should be returned if an exception occurs while executing the closure: -->
-`rescue` 함수에 두 번째 인수를 전달하면, 클로저 실행 중 예외가 발생할 때 반환할 "기본값"이 됩니다.
+`rescue` 함수에 두 번째 인수를 전달할 수도 있습니다. 이 인수는 클로저를 실행하는 동안 예외가 발생했을 때 반환할 "기본" 값입니다.
 
 ```
 return rescue(function () {
@@ -5346,7 +5346,7 @@ return rescue(function () {
 #### `resolve()`
 
 <!-- The `resolve` function resolves a given class or interface name to an instance using the [service container](/docs/9.x/container): -->
-`resolve` 함수는 주어진 클래스나 인터페이스 이름을 [service container](/docs/9.x/container)를 통해 인스턴스로 해결합니다.
+`resolve` 함수는 [service container](/docs/9.x/container)를 사용해 주어진 클래스 또는 인터페이스 이름을 인스턴스로 해석합니다:
 
 ```
 $api = resolve('HelpSpot\API');
@@ -5357,7 +5357,7 @@ $api = resolve('HelpSpot\API');
 #### `response()`
 
 <!-- The `response` function creates a [response](/docs/9.x/responses) instance or obtains an instance of the response factory: -->
-`response` 함수는 [response](/docs/9.x/responses) 인스턴스를 생성하거나, 응답 팩토리 인스턴스를 반환합니다.
+`response` 함수는 [response](/docs/9.x/responses) 인스턴스를 생성하거나 응답 팩토리의 인스턴스를 가져옵니다:
 
 ```
 return response('Hello World', 200, $headers);
@@ -5370,7 +5370,7 @@ return response()->json(['foo' => 'bar'], 200, $headers);
 #### `retry()`
 
 <!-- The `retry` function attempts to execute the given callback until the given maximum attempt threshold is met. If the callback does not throw an exception, its return value will be returned. If the callback throws an exception, it will automatically be retried. If the maximum attempt count is exceeded, the exception will be thrown: -->
-`retry` 함수는 지정된 최대 시도 횟수에 도달할 때까지 콜백을 실행하려 시도합니다. 콜백이 예외를 던지지 않으면 해당 반환값이 반환됩니다. 콜백 실행 중 예외가 발생하면 자동으로 재시도하게 되며, 최대 시도를 초과하면 예외가 다시 던져집니다.
+`retry` 함수는 주어진 최대 시도 횟수에 도달할 때까지 주어진 콜백 실행을 시도합니다. 콜백이 예외를 던지지 않으면 반환값이 그대로 반환됩니다. 콜백이 예외를 던지면 자동으로 다시 시도됩니다. 최대 시도 횟수를 초과하면 해당 예외가 던져집니다.
 
 ```
 return retry(5, function () {
@@ -5379,7 +5379,7 @@ return retry(5, function () {
 ```
 
 <!-- If you would like to manually calculate the number of milliseconds to sleep between attempts, you may pass a closure as the third argument to the `retry` function: -->
-시도 사이 대기 시간을 직접 계산하고 싶다면, `retry` 함수의 세 번째 인수로 클로저를 전달할 수 있습니다.
+시도 사이에 몇 밀리초 동안 대기할지 직접 계산하려면, `retry` 함수의 세 번째 인수로 클로저를 전달할 수 있습니다.
 
 ```
 return retry(5, function () {
@@ -5390,7 +5390,7 @@ return retry(5, function () {
 ```
 
 <!-- For convenience, you may provide an array as the first argument to the `retry` function. This array will be used to determine how many milliseconds to sleep between subsequent attempts: -->
-편의상, `retry` 함수의 첫 번째 인수로 배열을 전달할 수도 있습니다. 이 배열 값이 연속된 시도들 사이의 대기 시간(밀리초 단위)로 사용됩니다.
+편의를 위해 `retry` 함수의 첫 번째 인수로 배열을 제공할 수 있습니다. 이 배열은 이후 각 재시도 사이에 몇 밀리초 동안 대기할지 결정하는 데 사용됩니다.
 
 ```
 return retry([100, 200], function () {
@@ -5399,7 +5399,7 @@ return retry([100, 200], function () {
 ```
 
 <!-- To only retry under specific conditions, you may pass a closure as the fourth argument to the `retry` function: -->
-특정 조건에서만 재시도하도록 하려면, `retry` 함수의 네 번째 인수로 클로저를 사용할 수 있습니다.
+특정 조건에서만 다시 시도하려면, `retry` 함수의 네 번째 인수로 클로저를 전달할 수 있습니다.
 
 ```
 return retry(5, function () {
@@ -5421,14 +5421,14 @@ $value = session('key');
 ```
 
 <!-- You may set values by passing an array of key / value pairs to the function: -->
-키/값 쌍의 배열을 전달하여 세션 값을 설정할 수도 있습니다.
+키 / 값 쌍의 배열을 함수에 전달하여 값을 설정할 수 있습니다.
 
 ```
 session(['chairs' => 7, 'instruments' => 3]);
 ```
 
 <!-- The session store will be returned if no value is passed to the function: -->
-인수를 전달하지 않으면 세션 스토어 인스턴스가 반환됩니다.
+함수에 값을 전달하지 않으면 session store가 반환됩니다.
 
 ```
 $value = session()->get('key');
@@ -5441,7 +5441,7 @@ session()->put('key', $value);
 #### `tap()`
 
 <!-- The `tap` function accepts two arguments: an arbitrary `$value` and a closure. The `$value` will be passed to the closure and then be returned by the `tap` function. The return value of the closure is irrelevant: -->
-`tap` 함수는 두 개의 인수를 받습니다: 임의의 `$value`와 클로저입니다. 전달한 `$value`가 클로저에 전달된 후 `tap` 함수가 다시 그 값을 반환하며, 이때 클로저의 반환값은 무시됩니다.
+`tap` 함수는 임의의 `$value`와 클로저, 두 개의 인수를 받습니다. `$value`는 클로저에 전달된 다음 `tap` 함수에 의해 반환됩니다. 클로저의 반환값은 중요하지 않습니다.
 
 ```
 $user = tap(User::first(), function ($user) {
@@ -5452,7 +5452,7 @@ $user = tap(User::first(), function ($user) {
 ```
 
 <!-- If no closure is passed to the `tap` function, you may call any method on the given `$value`. The return value of the method you call will always be `$value`, regardless of what the method actually returns in its definition. For example, the Eloquent `update` method typically returns an integer. However, we can force the method to return the model itself by chaining the `update` method call through the `tap` function: -->
-`tap` 함수에 클로저를 전달하지 않으면, `$value`에 대해 어떤 메서드든 호출할 수 있습니다. 이때 해당 메서드의 정의상 반환값과 무관하게 항상 `$value`가 반환됩니다. 예를 들어, Eloquent의 `update` 메서드는 통상적으로 정수를 반환하지만, `update` 메서드 호출을 `tap` 함수를 통해 체이닝하면 모델 인스턴스 그 자체를 반환하도록 만들 수 있습니다.
+`tap` 함수에 클로저를 전달하지 않으면 주어진 `$value`에서 원하는 메서드를 호출할 수 있습니다. 호출한 메서드가 실제 정의에서 무엇을 반환하든, 그 메서드 호출의 반환값은 항상 `$value`가 됩니다. 예를 들어 Eloquent의 `update` 메서드는 일반적으로 정수를 반환합니다. 하지만 `tap` 함수를 통해 `update` 메서드 호출을 체이닝하면, 해당 메서드가 모델 자체를 반환하도록 강제할 수 있습니다.
 
 ```
 $user = tap($user)->update([
@@ -5475,7 +5475,7 @@ return $user->tap(function ($user) {
 #### `throw_if()`
 
 <!-- The `throw_if` function throws the given exception if a given boolean expression evaluates to `true`: -->
-`throw_if` 함수는 주어진 불리언 조건이 `true`일 때 지정한 예외를 던집니다.
+`throw_if` 함수는 주어진 불리언 표현식이 `true`로 평가되면 주어진 예외를 던집니다.
 
 ```
 throw_if(! Auth::user()->isAdmin(), AuthorizationException::class);
@@ -5510,7 +5510,7 @@ throw_unless(
 #### `today()`
 
 <!-- The `today` function creates a new `Illuminate\Support\Carbon` instance for the current date: -->
-`today` 함수는 현재 날짜에 해당하는 새로운 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
+`today` 함수는 현재 날짜에 대한 새로운 `Illuminate\Support\Carbon` 인스턴스를 생성합니다.
 
 ```
 $today = today();
@@ -5532,7 +5532,7 @@ $traits = trait_uses_recursive(\Illuminate\Notifications\Notifiable::class);
 #### `transform()`
 
 <!-- The `transform` function executes a closure on a given value if the value is not [blank](#method-blank) and then returns the return value of the closure: -->
-`transform` 함수는 주어진 값이 [blank](#method-blank)가 아니면 전달받은 클로저(익명 함수)를 실행하고, 그 결과값을 반환합니다.
+`transform` 함수는 주어진 값이 [blank](#method-blank)가 아닌 경우 그 값에 대해 클로저를 실행한 다음, 클로저의 반환값을 반환합니다.
 
 ```
 $callback = function ($value) {
@@ -5558,7 +5558,7 @@ $result = transform(null, $callback, 'The value is blank');
 #### `validator()`
 
 <!-- The `validator` function creates a new [validator](/docs/9.x/validation) instance with the given arguments. You may use it as an alternative to the `Validator` facade: -->
-`validator` 함수는 전달받은 인수로 새로운 [validator](/docs/9.x/validation) 인스턴스를 생성합니다. 이 함수를 `Validator` 파사드의 대체로 사용할 수 있습니다.
+`validator` 함수는 주어진 인수로 새로운 [validator](/docs/9.x/validation) 인스턴스를 생성합니다. `Validator` 파사드의 대안으로 사용할 수 있습니다:
 
 ```
 $validator = validator($data, $rules, $messages);
@@ -5569,7 +5569,7 @@ $validator = validator($data, $rules, $messages);
 #### `value()`
 
 <!-- The `value` function returns the value it is given. However, if you pass a closure to the function, the closure will be executed and its returned value will be returned: -->
-`value` 함수는 전달한 값을 그대로 반환합니다. 단, 만약 클로저를 전달하면 해당 클로저를 실행한 뒤 반환값을 반환합니다.
+`value` 함수는 전달받은 값을 반환합니다. 하지만 함수에 클로저를 전달하면, 해당 클로저가 실행되고 그 반환값이 반환됩니다.
 
 ```
 $result = value(true);
@@ -5584,7 +5584,7 @@ $result = value(function () {
 
 ```
 <!-- Additional arguments may be passed to the `value` function. If the first argument is a closure then the additional parameters will be passed to the closure as arguments, otherwise they will be ignored: -->
-추가적인 인수를 `value` 함수에 넘길 수도 있습니다. 만약 첫 번째 인수가 클로저라면, 나머지 인수들은 클로저에 인자로 전달됩니다. 클로저가 아니면 추가 인수들은 무시됩니다.
+`value` 함수에는 추가 인수를 전달할 수 있습니다. 첫 번째 인수가 클로저라면 추가 매개변수들이 클로저의 인수로 전달됩니다. 그렇지 않으면 추가 인수들은 무시됩니다.
 
 ```
 $result = value(function ($name) {
@@ -5599,7 +5599,7 @@ $result = value(function ($name) {
 #### `view()`
 
 <!-- The `view` function retrieves a [view](/docs/9.x/views) instance: -->
-`view` 함수는 [view](/docs/9.x/views) 인스턴스를 반환합니다.
+`view` 함수는 [view](/docs/9.x/views) 인스턴스를 가져옵니다:
 
 ```
 return view('auth.login');
@@ -5610,7 +5610,7 @@ return view('auth.login');
 #### `with()`
 
 <!-- The `with` function returns the value it is given. If a closure is passed as the second argument to the function, the closure will be executed and its returned value will be returned: -->
-`with` 함수는 전달받은 값을 그대로 반환합니다. 그러나 두 번째 인자로 클로저를 전달하면, 이 클로저가 실행되고 그 반환값이 반환됩니다.
+`with` 함수는 전달받은 값을 반환합니다. 함수의 두 번째 인수로 클로저가 전달되면, 해당 클로저가 실행되고 그 반환값이 반환됩니다.
 
 ```
 $callback = function ($value) {
@@ -5639,7 +5639,7 @@ $result = with(5, null);
 ### Benchmarking
 
 <!-- Sometimes you may wish to quickly test the performance of certain parts of your application. On those occasions, you may utilize the `Benchmark` support class to measure the number of milliseconds it takes for the given callbacks to complete: -->
-어떤 코드의 성능(소요 시간 등)을 빠르게 테스트하고 싶을 때가 있습니다. 이럴 때는 `Benchmark` 지원 클래스를 사용하여 지정한 콜백이 완료되는 데 걸린 시간을 밀리초 단위로 측정할 수 있습니다.
+때로는 애플리케이션의 특정 부분이 얼마나 빠르게 실행되는지 간단히 테스트하고 싶을 수 있습니다. 이럴 때는 `Benchmark` 지원 클래스를 사용하여 주어진 콜백이 완료되는 데 걸리는 시간을 밀리초 단위로 측정할 수 있습니다.
 
 ```
 <?php
@@ -5656,10 +5656,10 @@ Benchmark::dd([
 ```
 
 <!-- By default, the given callbacks will be executed once (one iteration), and their duration will be displayed in the browser / console. -->
-기본적으로 전달한 콜백은 한 번(한 번의 반복)만 실행되며, 실행에 소요된 시간이 브라우저나 콘솔에 표시됩니다.
+기본적으로 주어진 콜백은 한 번만 실행되며(한 번의 반복), 실행 시간은 브라우저 / 콘솔에 표시됩니다.
 
 <!-- To invoke a callback more than once, you may specify the number of iterations that the callback should be invoked as the second argument to the method. When executing a callback more than once, the `Benchmark` class will return the average amount of milliseconds it took to execute the callback across all iterations: -->
-콜백을 여러 번 반복 실행하고 싶다면, 메서드의 두 번째 인수로 반복 횟수를 지정할 수 있습니다. 콜백을 여러 번 실행할 경우, `Benchmark` 클래스는 전체 반복에서 평균 실행 소요 시간을 반환합니다.
+콜백을 여러 번 실행하려면 메서드의 두 번째 인수로 반복 횟수를 지정할 수 있습니다. 콜백을 여러 번 실행하면 `Benchmark` 클래스는 전체 반복에 걸친 콜백의 평균 실행 시간을 밀리초 단위로 반환합니다.
 
 ```
 Benchmark::dd(fn () => User::count(), iterations: 10); // 0.5 ms
@@ -5670,7 +5670,7 @@ Benchmark::dd(fn () => User::count(), iterations: 10); // 0.5 ms
 ### Lottery
 
 <!-- Laravel's lottery class may be used to execute callbacks based on a set of given odds. This can be particularly useful when you only want to execute code for a percentage of your incoming requests: -->
-Laravel의 lottery 클래스는 주어진 확률(odds)에 따라 콜백을 실행할 수 있도록 해줍니다. 예를 들어, 들어오는 요청 중 일부에서만 특정 코드를 실행하려고 할 때 유용하게 사용할 수 있습니다.
+Laravel의 Lottery 클래스는 주어진 확률에 따라 콜백을 실행하는 데 사용할 수 있습니다. 들어오는 요청 중 일정 비율에 대해서만 코드를 실행하고 싶을 때 특히 유용합니다.
 
 ```
 use Illuminate\Support\Lottery;
@@ -5682,7 +5682,7 @@ Lottery::odds(1, 20)
 ```
 
 <!-- You may combine Laravel's lottery class with other Laravel features. For example, you may wish to only report a small percentage of slow queries to your exception handler. And, since the lottery class is callable, we may pass an instance of the class into any method that accepts callables: -->
-Laravel의 lottery 클래스를 다른 Laravel 기능들과 함께 사용할 수도 있습니다. 예를 들어, 느린 쿼리 중 소수만 예외 핸들러에 보고하고 싶을 수 있습니다. 그리고 lottery 클래스는 호출 가능한(callable) 객체이므로, 콜러블을 인수로 받을 수 있는 어떤 메서드에도 전달할 수 있습니다.
+Laravel의 Lottery 클래스를 다른 Laravel 기능과 함께 사용할 수도 있습니다. 예를 들어 느린 쿼리 중 일부만 예외 처리기로 보고하고 싶을 수 있습니다. 또한 Lottery 클래스는 호출 가능하므로, 호출 가능한 값을 받는 어떤 메서드에도 이 클래스의 인스턴스를 전달할 수 있습니다.
 
 ```
 use Carbon\CarbonInterval;
@@ -5700,7 +5700,7 @@ DB::whenQueryingForLongerThan(
 #### Testing Lotteries
 
 <!-- Laravel provides some simple methods to allow you to easily test your application's lottery invocations: -->
-Laravel은 애플리케이션의 lottery 호출을 손쉽게 테스트할 수 있도록 간단한 메서드들도 제공합니다.
+Laravel은 애플리케이션의 Lottery 호출을 쉽게 테스트할 수 있도록 몇 가지 간단한 메서드를 제공합니다.
 
 ```
 // Lottery will always win...

@@ -17,7 +17,7 @@
 ## Introduction
 
 <!-- The `Illuminate\Support\Collection` class provides a fluent, convenient wrapper for working with arrays of data. For example, check out the following code. We'll use the `collect` helper to create a new collection instance from the array, run the `strtoupper` function on each element, and then remove all empty elements: -->
-`Illuminate\Support\Collection` 클래스는 데이터 배열을 다룰 때 유연하고 편리한 래퍼를 제공합니다. 예를 들어, 아래 코드를 확인해 보십시오. `collect` 헬퍼를 사용해 배열로부터 새로운 컬렉션 인스턴스를 생성하고, 각 요소에 `strtoupper` 함수를 실행한 뒤, 비어 있는 요소를 모두 제거해봅니다.
+`Illuminate\Support\Collection` 클래스는 데이터 배열 작업을 위한 유연하고 편리한 래퍼를 제공합니다. 예를 들어, 다음 코드를 확인하세요. `collect` 도우미를 사용하여 배열에서 새 컬렉션 인스턴스를 만들고 각 요소에 대해 `strtoupper` 함수를 실행한 다음 모든 빈 요소를 제거합니다.
 
 ```
 $collection = collect(['taylor', 'abigail', null])->map(function ($name) {
@@ -35,7 +35,7 @@ $collection = collect(['taylor', 'abigail', null])->map(function ($name) {
 ### Creating Collections
 
 <!-- As mentioned above, the `collect` helper returns a new `Illuminate\Support\Collection` instance for the given array. So, creating a collection is as simple as: -->
-위에서 언급한 것처럼, `collect` 헬퍼는 주어진 배열로부터 새로운 `Illuminate\Support\Collection` 인스턴스를 반환합니다. 따라서 컬렉션을 생성하는 것은 다음처럼 매우 간단합니다.
+위에서 언급한 것처럼 `collect` 도우미는 지정된 배열에 대해 새 `Illuminate\Support\Collection` 인스턴스를 반환합니다. 따라서 컬렉션을 만드는 것은 다음과 같이 간단합니다.
 
 ```
 $collection = collect([1, 2, 3]);
@@ -76,7 +76,7 @@ $upper = $collection->toUpper();
 #### Macro Arguments
 
 <!-- If necessary, you may define macros that accept additional arguments: -->
-필요하다면, 추가 인수를 받을 수 있는 매크로를 정의할 수도 있습니다.
+필요한 경우 추가 인수를 허용하는 매크로를 정의할 수 있습니다.
 
 ```
 use Illuminate\Support\Collection;
@@ -98,7 +98,7 @@ $translated = $collection->toLocale('es');
 ## Available Methods
 
 <!-- For the majority of the remaining collection documentation, we'll discuss each method available on the `Collection` class. Remember, all of these methods may be chained to fluently manipulate the underlying array. Furthermore, almost every method returns a new `Collection` instance, allowing you to preserve the original copy of the collection when necessary: -->
-이후의 컬렉션 문서 대부분에서는, `Collection` 클래스에서 사용할 수 있는 각 메서드에 대해 설명합니다. 이 모든 메서드들은 기본 배열을 유연하게 조작하기 위해 체이닝이 가능하다는 점을 기억하세요. 또한, 거의 모든 메서드는 새로운 `Collection` 인스턴스를 반환하므로, 필요할 때마다 원본 컬렉션을 보존할 수 있습니다.
+나머지 컬렉션 문서의 대부분에서는 `Collection` 클래스에서 사용할 수 있는 각 메서드에 대해 설명합니다. 이러한 모든 메서드는 기본 배열을 원활하게 조작하기 위해 연결될 수 있다는 점을 기억하세요. 게다가 거의 모든 메서드는 새로운 `Collection` 인스턴스를 반환하므로 필요할 때 컬렉션의 원본을 보존할 수 있습니다.
 
 <!-- <div class="collection-method-list" markdown="1"> -->
 <div class="collection-method-list" markdown="1">
@@ -398,7 +398,7 @@ $translated = $collection->toLocale('es');
 #### `all()`
 
 <!-- The `all` method returns the underlying array represented by the collection: -->
-`all` 메서드는 컬렉션이 표현하는 원본 배열을 반환합니다.
+`all` 메서드는 컬렉션이 나타내는 내부 배열을 반환합니다.
 
 ```
 collect([1, 2, 3])->all();
@@ -418,7 +418,7 @@ collect([1, 2, 3])->all();
 #### `avg()`
 
 <!-- The `avg` method returns the [average value](https://en.wikipedia.org/wiki/Average) of a given key: -->
-`avg` 메서드는 주어진 키의 [average value](https://en.wikipedia.org/wiki/Average)을 반환합니다.
+`avg` 메서드는 지정된 키의 [average value](https://en.wikipedia.org/wiki/Average)을 반환합니다.
 
 ```
 $average = collect([
@@ -440,7 +440,7 @@ $average = collect([1, 1, 2, 4])->avg();
 #### `chunk()`
 
 <!-- The `chunk` method breaks the collection into multiple, smaller collections of a given size: -->
-`chunk` 메서드는 컬렉션을 지정한 크기의 여러 개의 작은 컬렉션으로 분할합니다.
+`chunk` 메서드는 컬렉션을 지정된 크기의 여러 개의 작은 컬렉션으로 나눕니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6, 7]);
@@ -453,7 +453,7 @@ $chunks->all();
 ```
 
 <!-- This method is especially useful in [views](/docs/9.x/views) when working with a grid system such as [Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/). For example, imagine you have a collection of [Eloquent](/docs/9.x/eloquent) models you want to display in a grid: -->
-이 메서드는 [views](/docs/9.x/views)에서 [Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/)과 같은 그리드 시스템을 사용할 때 특히 유용합니다. 예를 들어, 여러 개의 [Eloquent](/docs/9.x/eloquent) 모델을 그리드 형식으로 표시하고 싶을 때 사용할 수 있습니다.
+이 메서드는 [views](/docs/9.x/views)에서 [Bootstrap](https://getbootstrap.com/docs/4.1/layout/grid/)과 같은 그리드 시스템을 사용할 때 특히 유용합니다. 예를 들어, 그리드로 출력하고자 하는 [Eloquent](/docs/9.x/eloquent) 모델 컬렉션이 있다면 다음과 같이 사용할 수 있습니다.
 
 ```blade
 @foreach ($products->chunk(3) as $chunk)
@@ -470,7 +470,7 @@ $chunks->all();
 #### `chunkWhile()`
 
 <!-- The `chunkWhile` method breaks the collection into multiple, smaller collections based on the evaluation of the given callback. The `$chunk` variable passed to the closure may be used to inspect the previous element: -->
-`chunkWhile` 메서드는 전달한 콜백의 결과에 따라 컬렉션을 여러 개의 작은 컬렉션으로 분할합니다. 클로저로 전달되는 `$chunk` 변수는 이전 요소를 확인할 때 사용할 수 있습니다.
+`chunkWhile` 메서드는 지정된 콜백 평가에 따라 컬렉션을 여러 개의 작은 컬렉션으로 나눕니다. 클로저에 전달된 `$chunk` 변수는 이전 요소를 검사하는 데 사용될 수 있습니다:
 
 ```
 $collection = collect(str_split('AABBCCCD'));
@@ -489,7 +489,7 @@ $chunks->all();
 #### `collapse()`
 
 <!-- The `collapse` method collapses a collection of arrays into a single, flat collection: -->
-`collapse` 메서드는 여러 배열로 구성된 컬렉션을 하나의 평탄한(flat) 컬렉션으로 합쳐줍니다.
+`collapse` 메서드는 여러 배열로 구성된 컬렉션을 하나의 단일 평면(flat) 컬렉션으로 펼쳐줍니다:
 
 ```
 $collection = collect([
@@ -510,7 +510,7 @@ $collapsed->all();
 #### `collect()`
 
 <!-- The `collect` method returns a new `Collection` instance with the items currently in the collection: -->
-`collect` 메서드는 현재 컬렉션 객체에 들어 있는 아이템들로 새로운 `Collection` 인스턴스를 반환합니다.
+`collect` 메서드는 현재 컬렉션에 있는 항목이 포함된 새 `Collection` 인스턴스를 반환합니다.
 
 ```
 $collectionA = collect([1, 2, 3]);
@@ -523,7 +523,7 @@ $collectionB->all();
 ```
 
 <!-- The `collect` method is primarily useful for converting [lazy collections](#lazy-collections) into standard `Collection` instances: -->
-`collect` 메서드는 주로 [lazy collections](#lazy-collections)을 일반 `Collection` 인스턴스로 변환할 때 유용합니다.
+`collect` 메서드는 주로 [lazy collections](#lazy-collections)을 표준 `Collection` 인스턴스로 변환하는 데 유용합니다.
 
 ```
 $lazyCollection = LazyCollection::make(function () {
@@ -568,7 +568,7 @@ $combined->all();
 #### `concat()`
 
 <!-- The `concat` method appends the given `array` or collection's values onto the end of another collection: -->
-`concat` 메서드는 지정한 `array` 또는 컬렉션의 값을 기존 컬렉션 끝에 덧붙입니다.
+`concat` 메서드는 주어진 `array` 또는 컬렉션의 값을 기존 컬렉션의 끝에 덧붙여 추가합니다:
 
 ```
 $collection = collect(['John Doe']);
@@ -581,7 +581,7 @@ $concatenated->all();
 ```
 
 <!-- The `concat` method numerically reindexes keys for items concatenated onto the original collection. To maintain keys in associative collections, see the [merge](#method-merge) method. -->
-`concat` 메서드는 덧붙인 아이템들에 대해 숫자 인덱스를 다시 부여합니다. 연관(associative) 컬렉션의 키를 유지하려면 [merge](#method-merge) 메서드를 참고하세요.
+`concat` 메서드는 원래 컬렉션에 연결된 항목의 키를 수치적으로 다시 인덱싱합니다. 연관 컬렉션의 키를 유지하려면 [merge](#method-merge) 메서드를 참조하세요.
 
 <a name="method-contains"></a>
 <!-- #### `contains()` -->
@@ -601,7 +601,7 @@ $collection->contains(function ($value, $key) {
 ```
 
 <!-- Alternatively, you may pass a string to the `contains` method to determine whether the collection contains a given item value: -->
-또는, `contains` 메서드에 문자열을 전달하여 컬렉션에 해당 아이템 값이 포함되어 있는지 확인할 수도 있습니다.
+또는 컬렉션에 지정된 항목 값이 포함되어 있는지 확인하기 위해 문자열을 `contains` 메서드에 전달할 수 있습니다.
 
 ```
 $collection = collect(['name' => 'Desk', 'price' => 100]);
@@ -616,7 +616,7 @@ $collection->contains('New York');
 ```
 
 <!-- You may also pass a key / value pair to the `contains` method, which will determine if the given pair exists in the collection: -->
-`contains` 메서드에 키/값 쌍을 전달해서 해당 조합이 컬렉션에 존재하는지도 확인할 수 있습니다.
+또한 키/값 쌍을 `contains` 메서드에 전달할 수도 있으며, 이는 주어진 쌍이 컬렉션에 존재하는지 확인합니다.
 
 ```
 $collection = collect([
@@ -630,17 +630,17 @@ $collection->contains('product', 'Bookcase');
 ```
 
 <!-- The `contains` method uses "loose" comparisons when checking item values, meaning a string with an integer value will be considered equal to an integer of the same value. Use the [`containsStrict`](#method-containsstrict) method to filter using "strict" comparisons. -->
-`contains` 메서드는 값 비교 시 "느슨한(loose) 비교"를 사용하므로, 정수 값이 들어있는 문자열과 동일한 정수는 같은 값으로 처리됩니다. 보다 엄격한 비교가 필요하다면 [`containsStrict`](#method-containsstrict) 메서드를 사용하십시오.
+`contains` 메서드는 값 비교 시 "느슨한(loose)" 비교를 사용합니다. 즉, 숫자의 문자열도 같은 값을 가진 정수와 동일하게 판단합니다. "엄격한(strict)" 비교로 필터링하려면 [`containsStrict`](#method-containsstrict) 메서드를 참고하세요.
 
 <!-- For the inverse of `contains`, see the [doesntContain](#method-doesntcontain) method. -->
-`contains`와 반대 역할을 하는 메서드는 [doesntContain](#method-doesntcontain)입니다.
+`contains`의 반대 동작은 [doesntContain](#method-doesntcontain) 메서드를 참고하세요.
 
 <a name="method-containsoneitem"></a>
 <!-- #### `containsOneItem()` -->
 #### `containsOneItem()`
 
 <!-- The `containsOneItem` method determines whether the collection contains a single item: -->
-`containsOneItem` 메서드는 컬렉션이 하나의 아이템만 포함하는지 확인합니다.
+`containsOneItem` 메서드는 컬렉션에 단 하나의 요소만 존재하는지 확인합니다:
 
 ```
 collect([])->containsOneItem();
@@ -661,7 +661,7 @@ collect(['1', '2'])->containsOneItem();
 #### `containsStrict()`
 
 <!-- This method has the same signature as the [`contains`](#method-contains) method; however, all values are compared using "strict" comparisons. -->
-이 메서드는 [`contains`](#method-contains) 메서드와 동일한 시그니처를 가지지만, 모든 값을 "엄격한(strict) 비교"로 판별합니다.
+이 메서드는 [`contains`](#method-contains) 메서드와 동일한 시그니처를 가집니다. 그러나 모든 값은 "엄격(strict)" 비교를 통해 비교됩니다.
 
 > [!NOTE]
 > 이 메서드는 [Eloquent Collections](/docs/9.x/eloquent-collections#method-contains)을 사용할 때 동작이 달라집니다.
@@ -671,7 +671,7 @@ collect(['1', '2'])->containsOneItem();
 #### `count()`
 
 <!-- The `count` method returns the total number of items in the collection: -->
-`count` 메서드는 컬렉션에 포함된 전체 아이템 개수를 반환합니다.
+`count` 메서드는 컬렉션에 있는 총 항목 수를 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -686,7 +686,7 @@ $collection->count();
 #### `countBy()`
 
 <!-- The `countBy` method counts the occurrences of values in the collection. By default, the method counts the occurrences of every element, allowing you to count certain "types" of elements in the collection: -->
-`countBy` 메서드는 컬렉션 내 값의 등장 횟수를 셉니다. 기본적으로 각 요소의 등장 횟수를 세므로, 컬렉션 안에 특정 "유형"의 요소가 얼마나 있는지 집계할 수 있습니다.
+`countBy` 메서드는 컬렉션에서 값의 발생 횟수를 계산합니다. 기본적으로 이 메서드는 모든 요소의 발생 횟수를 계산하므로 컬렉션에 있는 요소의 특정 "유형"을 계산할 수 있습니다.
 
 ```
 $collection = collect([1, 2, 2, 2, 3]);
@@ -699,7 +699,7 @@ $counted->all();
 ```
 
 <!-- You pass a closure to the `countBy` method to count all items by a custom value: -->
-`countBy` 메서드에 클로저를 전달해서 특정 값 기준으로 모든 아이템의 등장 횟수를 집계할 수도 있습니다.
+`countBy` 메서드에 클로저를 전달하여, 사용자 정의 값으로 각 항목의 개수를 셀 수도 있습니다.
 
 ```
 $collection = collect(['alice@gmail.com', 'bob@yahoo.com', 'carlos@gmail.com']);
@@ -762,7 +762,7 @@ $matrix->all();
 #### `dd()`
 
 <!-- The `dd` method dumps the collection's items and ends execution of the script: -->
-`dd` 메서드는 컬렉션의 아이템을 출력하고 스크립트 실행을 종료합니다.
+`dd` 메서드는 컬렉션의 항목을 덤프하고 스크립트 실행을 종료합니다.
 
 ```
 $collection = collect(['John Doe', 'Jane Doe']);
@@ -787,7 +787,7 @@ $collection->dd();
 #### `diff()`
 
 <!-- The `diff` method compares the collection against another collection or a plain PHP `array` based on its values. This method will return the values in the original collection that are not present in the given collection: -->
-`diff` 메서드는 컬렉션을 다른 컬렉션이나 일반 PHP `array`와 값(value)을 기준으로 비교합니다. 이 메서드는 현재 컬렉션에는 있지만, 비교 대상으로 전달된 컬렉션에는 없는 값을 반환합니다.
+`diff` 메서드는 해당 값을 기반으로 컬렉션을 다른 컬렉션 또는 일반 PHP `array`와 비교합니다. 이 메서드는 주어진 컬렉션에 존재하지 않는 원래 컬렉션의 값을 반환합니다:
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -807,7 +807,7 @@ $diff->all();
 #### `diffAssoc()`
 
 <!-- The `diffAssoc` method compares the collection against another collection or a plain PHP `array` based on its keys and values. This method will return the key / value pairs in the original collection that are not present in the given collection: -->
-`diffAssoc` 메서드는 컬렉션을 다른 컬렉션이나 일반 PHP `array`와 "키(key)와 값(value)"을 모두 기준으로 비교합니다. 이 메서드는 컬렉션에만 존재하는 키/값 쌍을 반환합니다.
+`diffAssoc` 메서드는 키와 값을 기반으로 컬렉션을 다른 컬렉션이나 일반 PHP `array`와 비교합니다. 이 메서드는 주어진 컬렉션에 존재하지 않는 원래 컬렉션의 키/값 쌍을 반환합니다.
 
 ```
 $collection = collect([
@@ -833,7 +833,7 @@ $diff->all();
 #### `diffKeys()`
 
 <!-- The `diffKeys` method compares the collection against another collection or a plain PHP `array` based on its keys. This method will return the key / value pairs in the original collection that are not present in the given collection: -->
-`diffKeys` 메서드는 컬렉션을 다른 컬렉션이나 일반 PHP `array`와 "키(key)"만을 기준으로 비교합니다. 컬렉션의 키 중 비교 대상에 없는 키와 그 값을 반환합니다.
+`diffKeys` 메서드는 해당 키를 기반으로 컬렉션을 다른 컬렉션 또는 일반 PHP `array`와 비교합니다. 이 메서드는 주어진 컬렉션에 존재하지 않는 원래 컬렉션의 키/값 쌍을 반환합니다.
 
 ```
 $collection = collect([
@@ -874,7 +874,7 @@ $collection->doesntContain(function ($value, $key) {
 ```
 
 <!-- Alternatively, you may pass a string to the `doesntContain` method to determine whether the collection does not contain a given item value: -->
-또는, `doesntContain` 메서드에 문자열을 전달하여 특정 값이 컬렉션에 없는지 검사할 수 있습니다.
+또는 컬렉션에 지정된 항목 값이 포함되어 있지 않은지 확인하기 위해 문자열을 `doesntContain` 메서드에 전달할 수 있습니다.
 
 ```
 $collection = collect(['name' => 'Desk', 'price' => 100]);
@@ -889,7 +889,7 @@ $collection->doesntContain('Desk');
 ```
 
 <!-- You may also pass a key / value pair to the `doesntContain` method, which will determine if the given pair does not exist in the collection: -->
-`doesntContain` 메서드에 키/값 쌍을 전달하여 해당 쌍이 컬렉션에 존재하지 않는지 확인할 수도 있습니다.
+또한 키/값 쌍을 `doesntContain` 메서드에 전달할 수도 있습니다. 그러면 주어진 쌍이 컬렉션에 존재하지 않는지 확인할 수 있습니다.
 
 ```
 $collection = collect([
@@ -903,14 +903,14 @@ $collection->doesntContain('product', 'Bookcase');
 ```
 
 <!-- The `doesntContain` method uses "loose" comparisons when checking item values, meaning a string with an integer value will be considered equal to an integer of the same value. -->
-`doesntContain` 메서드는 값 비교 시 "느슨한(loose)" 비교를 사용합니다. 예를 들어, 문자열로 된 정수와 실제 정수는 같은 값으로 간주됩니다.
+`doesntContain` 메서드는 항목 값을 확인할 때 "느슨한" 비교를 사용합니다. 즉, 정수 값이 있는 문자열은 동일한 값의 정수와 동일한 것으로 간주됩니다.
 
 <a name="method-dump"></a>
 <!-- #### `dump()` -->
 #### `dump()`
 
 <!-- The `dump` method dumps the collection's items: -->
-`dump` 메서드는 컬렉션의 아이템을 출력합니다.
+`dump` 메서드는 컬렉션의 항목을 덤프합니다.
 
 ```
 $collection = collect(['John Doe', 'Jane Doe']);
@@ -928,14 +928,14 @@ $collection->dump();
 ```
 
 <!-- If you want to stop executing the script after dumping the collection, use the [`dd`](#method-dd) method instead. -->
-컬렉션을 출력한 후 스크립트 실행도 바로 중단하고 싶다면 [`dd`](#method-dd) 메서드를 사용하세요.
+컬렉션을 출력한 후 스크립트 실행을 중단하고 싶다면 [`dd`](#method-dd) 메서드를 사용하세요.
 
 <a name="method-duplicates"></a>
 <!-- #### `duplicates()` -->
 #### `duplicates()`
 
 <!-- The `duplicates` method retrieves and returns duplicate values from the collection: -->
-`duplicates` 메서드는 컬렉션에서 중복된 값을 찾아 반환합니다.
+`duplicates` 메서드는 컬렉션에서 중복 값을 검색하고 반환합니다.
 
 ```
 $collection = collect(['a', 'b', 'a', 'c', 'b']);
@@ -946,7 +946,7 @@ $collection->duplicates();
 ```
 
 <!-- If the collection contains arrays or objects, you can pass the key of the attributes that you wish to check for duplicate values: -->
-컬렉션이 배열이나 객체로 구성되어 있다면, 중복 체크를 할 속성의 키를 지정할 수 있습니다.
+컬렉션에 배열이나 객체가 포함된 경우 중복 값을 확인하려는 속성의 키를 전달할 수 있습니다.
 
 ```
 $employees = collect([
@@ -965,7 +965,7 @@ $employees->duplicates('position');
 #### `duplicatesStrict()`
 
 <!-- This method has the same signature as the [`duplicates`](#method-duplicates) method; however, all values are compared using "strict" comparisons. -->
-이 메서드는 [`duplicates`](#method-duplicates) 메서드와 사용법이 동일하지만, 값 비교 시 "엄격한(strict)" 비교 연산을 사용합니다.
+이 메서드는 [`duplicates`](#method-duplicates) 메서드와 동일한 시그니처를 가집니다. 그러나 모든 값은 "엄격(strict)" 비교를 통해 중복 여부를 판단합니다.
 
 <a name="method-each"></a>
 <!-- #### `each()` -->
@@ -1048,7 +1048,7 @@ $collection->every(function ($value, $key) {
 #### `except()`
 
 <!-- The `except` method returns all items in the collection except for those with the specified keys: -->
-`except` 메서드는 지정된 키에 해당하는 아이템을 제외한 컬렉션을 반환합니다.
+`except` 메서드는 지정된 키가 있는 항목을 제외하고 컬렉션의 모든 항목을 반환합니다.
 
 ```
 $collection = collect(['product_id' => 1, 'price' => 100, 'discount' => false]);
@@ -1061,7 +1061,7 @@ $filtered->all();
 ```
 
 <!-- For the inverse of `except`, see the [only](#method-only) method. -->
-`except`와 반대 동작을 원한다면, [only](#method-only) 메서드를 참고하세요.
+`except`의 반대에 대해서는 [only](#method-only) 메서드를 참조하세요.
 
 > [!NOTE]
 > 이 메서드는 [Eloquent Collections](/docs/9.x/eloquent-collections#method-except) 사용 시 동작이 달라집니다.
@@ -1097,7 +1097,7 @@ $collection->filter()->all();
 ```
 
 <!-- For the inverse of `filter`, see the [reject](#method-reject) method. -->
-`filter`와 반대 동작을 원한다면 [reject](#method-reject) 메서드를 참고하세요.
+`filter`의 반대에 대해서는 [reject](#method-reject) 메서드를 참조하세요.
 
 <a name="method-first"></a>
 <!-- #### `first()` -->
@@ -1115,7 +1115,7 @@ collect([1, 2, 3, 4])->first(function ($value, $key) {
 ```
 
 <!-- You may also call the `first` method with no arguments to get the first element in the collection. If the collection is empty, `null` is returned: -->
-인수 없이 `first` 메서드를 호출하면, 컬렉션의 첫 번째 요소를 반환합니다. 컬렉션이 비어 있다면 `null`을 반환합니다.
+컬렉션의 첫 번째 요소를 가져오기 위해 인수 없이 `first` 메서드를 호출할 수도 있습니다. 컬렉션이 비어 있으면 `null`가 반환됩니다.
 
 ```
 collect([1, 2, 3, 4])->first();
@@ -1128,7 +1128,7 @@ collect([1, 2, 3, 4])->first();
 #### `firstOrFail()`
 
 <!-- The `firstOrFail` method is identical to the `first` method; however, if no result is found, an `Illuminate\Support\ItemNotFoundException` exception will be thrown: -->
-`firstOrFail` 메서드는 `first` 메서드와 동일하게 동작합니다. 단, 결과가 없으면 `Illuminate\Support\ItemNotFoundException` 예외를 발생시킵니다.
+`firstOrFail` 메서드는 `first` 메서드와 동일합니다. 그러나 결과가 없으면 `Illuminate\Support\ItemNotFoundException` 예외가 발생합니다.
 
 ```
 collect([1, 2, 3, 4])->firstOrFail(function ($value, $key) {
@@ -1139,7 +1139,7 @@ collect([1, 2, 3, 4])->firstOrFail(function ($value, $key) {
 ```
 
 <!-- You may also call the `firstOrFail` method with no arguments to get the first element in the collection. If the collection is empty, an `Illuminate\Support\ItemNotFoundException` exception will be thrown: -->
-인수 없이 `firstOrFail` 메서드를 호출하면, 컬렉션의 첫 번째 요소를 반환합니다. 컬렉션이 비어 있으면 `Illuminate\Support\ItemNotFoundException` 예외가 발생합니다.
+컬렉션의 첫 번째 요소를 가져오기 위해 인수 없이 `firstOrFail` 메서드를 호출할 수도 있습니다. 컬렉션이 비어 있으면 `Illuminate\Support\ItemNotFoundException` 예외가 발생합니다.
 
 ```
 collect([])->firstOrFail();
@@ -1152,7 +1152,7 @@ collect([])->firstOrFail();
 #### `firstWhere()`
 
 <!-- The `firstWhere` method returns the first element in the collection with the given key / value pair: -->
-`firstWhere` 메서드는 지정한 키/값 쌍을 처음으로 충족하는 요소를 반환합니다.
+`firstWhere` 메서드는 주어진 키/값 쌍이 있는 컬렉션의 첫 번째 요소를 반환합니다.
 
 ```
 $collection = collect([
@@ -1177,7 +1177,7 @@ $collection->firstWhere('age', '>=', 18);
 ```
 
 <!-- Like the [where](#method-where) method, you may pass one argument to the `firstWhere` method. In this scenario, the `firstWhere` method will return the first item where the given item key's value is "truthy": -->
-[where](#method-where) 메서드처럼, `firstWhere` 메서드에 인수를 하나만 전달할 수도 있습니다. 이 경우 `firstWhere` 메서드는 해당 키가 "참(truthy)"인 첫 아이템을 반환합니다.
+[where](#method-where) 메서드와 마찬가지로 `firstWhere` 메서드에 하나의 인수를 전달할 수 있습니다. 이 시나리오에서 `firstWhere` 메서드는 지정된 항목 키 값이 "truthy"인 첫 번째 항목을 반환합니다.
 
 ```
 $collection->firstWhere('age');
@@ -1190,7 +1190,7 @@ $collection->firstWhere('age');
 #### `flatMap()`
 
 <!-- The `flatMap` method iterates through the collection and passes each value to the given closure. The closure is free to modify the item and return it, thus forming a new collection of modified items. Then, the array is flattened by one level: -->
-`flatMap` 메서드는 컬렉션의 각 값을 주어진 클로저 함수에 전달하며, 클로저에서 값을 임의로 수정하여 반환할 수 있습니다. 이렇게 반환된 변경된 값들로 새 컬렉션을 만든 후, 결과 배열을 한 단계(flatten)만큼 평탄화합니다.
+`flatMap` 메서드는 컬렉션을 반복하고 각 값을 지정된 클로저에 전달합니다. 클로저는 항목을 자유롭게 수정하고 반환할 수 있으므로 수정된 항목의 새로운 컬렉션을 형성합니다. 그런 다음 배열은 한 단계만 평면화됩니다.
 
 ```
 $collection = collect([
@@ -1269,7 +1269,7 @@ $products->values()->all();
 #### `flip()`
 
 <!-- The `flip` method swaps the collection's keys with their corresponding values: -->
-`flip` 메서드는 컬렉션의 키와 값을 서로 뒤바꿉니다.
+`flip` 메서드는 컬렉션의 키와 해당 값을 서로 바꿉니다.
 
 ```
 $collection = collect(['name' => 'taylor', 'framework' => 'laravel']);
@@ -1306,7 +1306,7 @@ $collection->all();
 #### `forPage()`
 
 <!-- The `forPage` method returns a new collection containing the items that would be present on a given page number. The method accepts the page number as its first argument and the number of items to show per page as its second argument: -->
-`forPage` 메서드는 지정한 페이지 번호에 해당하는 아이템만으로 새로운 컬렉션을 반환합니다. 첫 번째 인수로 페이지 번호, 두 번째 인수로 "한 페이지에 보여줄 아이템 개수"를 전달합니다.
+`forPage` 메서드는 주어진 페이지 번호에 나타날 항목이 포함된 새 컬렉션을 반환합니다. 이 메서드는 페이지 번호를 첫 번째 인수로, 페이지당 표시할 항목 수를 두 번째 인수로 받아들입니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9]);
@@ -1323,7 +1323,7 @@ $chunk->all();
 #### `get()`
 
 <!-- The `get` method returns the item at a given key. If the key does not exist, `null` is returned: -->
-`get` 메서드는 전달된 키에 해당하는 아이템을 반환합니다. 키가 존재하지 않으면 `null`을 반환합니다.
+`get` 메서드는 주어진 키에 있는 항목을 반환합니다. 키가 존재하지 않으면 `null`가 반환됩니다.
 
 ```
 $collection = collect(['name' => 'taylor', 'framework' => 'laravel']);
@@ -1334,7 +1334,7 @@ $value = $collection->get('name');
 ```
 
 <!-- You may optionally pass a default value as the second argument: -->
-옵션으로 두 번째 인수로 기본값을 전달할 수 있습니다.
+두 번째 인수로 기본값을 전달할 수도 있습니다.
 
 ```
 $collection = collect(['name' => 'taylor', 'framework' => 'laravel']);
@@ -1345,7 +1345,7 @@ $value = $collection->get('age', 34);
 ```
 
 <!-- You may even pass a callback as the method's default value. The result of the callback will be returned if the specified key does not exist: -->
-또한, 기본값 자리에 콜백 함수를 넘길 수도 있습니다. 지정한 키가 없을 때 콜백의 결과가 반환됩니다.
+메서드의 기본값으로 콜백을 전달할 수도 있습니다. 지정된 키가 존재하지 않으면 콜백 결과가 반환됩니다.
 
 ```
 $collection->get('email', function () {
@@ -1360,7 +1360,7 @@ $collection->get('email', function () {
 #### `groupBy()`
 
 <!-- The `groupBy` method groups the collection's items by a given key: -->
-`groupBy` 메서드는 컬렉션의 아이템을 지정한 키 기준으로 그룹화합니다.
+`groupBy` 메서드는 주어진 키를 기준으로 컬렉션의 항목을 그룹화합니다.
 
 ```
 $collection = collect([
@@ -1387,7 +1387,7 @@ $grouped->all();
 ```
 
 <!-- Instead of passing a string `key`, you may pass a callback. The callback should return the value you wish to key the group by: -->
-문자열 `key` 대신 콜백을 전달해서, 그룹화할 기준값을 동적으로 지정할 수도 있습니다.
+문자열 `key`를 전달하는 대신 콜백을 전달할 수 있습니다. 콜백은 그룹의 키로 사용할 값을 반환해야 합니다.
 
 ```
 $grouped = $collection->groupBy(function ($item, $key) {
@@ -1456,7 +1456,7 @@ $result = $data->groupBy(['skill', function ($item) {
 #### `has()`
 
 <!-- The `has` method determines if a given key exists in the collection: -->
-`has` 메서드는 주어진 키가 컬렉션에 존재하는지 여부를 확인합니다.
+`has` 메서드는 주어진 키가 컬렉션에 존재하는지 확인합니다.
 
 ```
 $collection = collect(['account_id' => 1, 'product' => 'Desk', 'amount' => 5]);
@@ -1479,7 +1479,7 @@ $collection->has(['amount', 'price']);
 #### `hasAny()`
 
 <!-- The `hasAny` method determines whether any of the given keys exist in the collection: -->
-`hasAny` 메서드는 전달한 여러 키 중 하나라도 컬렉션에 존재하는지 확인합니다.
+`hasAny` 메서드는 주어진 키 중 컬렉션에 존재하는 키가 있는지 확인합니다.
 
 ```
 $collection = collect(['account_id' => 1, 'product' => 'Desk', 'amount' => 5]);
@@ -1512,7 +1512,7 @@ $collection->implode('product', ', ');
 ```
 
 <!-- If the collection contains simple strings or numeric values, you should pass the "glue" as the only argument to the method: -->
-컬렉션이 단순 문자열이나 숫자로만 구성된 경우에는, 구분자만 인자로 전달하면 됩니다.
+컬렉션에 간단한 문자열이나 숫자 값이 포함된 경우 "glue"를 메서드의 유일한 인수로 전달해야 합니다.
 
 ```
 collect([1, 2, 3, 4, 5])->implode('-');
@@ -1536,7 +1536,7 @@ $collection->implode(function ($item, $key) {
 #### `intersect()`
 
 <!-- The `intersect` method removes any values from the original collection that are not present in the given `array` or collection. The resulting collection will preserve the original collection's keys: -->
-`intersect` 메서드는 전달한 `array` 또는 컬렉션에 존재하지 않는 값들을 원본 컬렉션에서 제거합니다. 결과 컬렉션은 원본의 키를 그대로 유지합니다.
+`intersect` 메서드는 주어진 배열 또는 컬렉션에 존재하지 않는 값을 원본 컬렉션에서 모두 제거합니다. 즉, 주어진 `array` 또는 컬렉션에 포함된 값만 남게 됩니다. 결과 컬렉션은 원본 컬렉션의 키를 그대로 유지합니다.
 
 ```
 $collection = collect(['Desk', 'Sofa', 'Chair']);
@@ -1556,7 +1556,7 @@ $intersect->all();
 #### `intersectByKeys()`
 
 <!-- The `intersectByKeys` method removes any keys and their corresponding values from the original collection that are not present in the given `array` or collection: -->
-`intersectByKeys` 메서드는 전달된 `array` 또는 컬렉션에 존재하지 않는 키와 해당 값을 원본 컬렉션에서 제거합니다.
+`intersectByKeys` 메서드는 주어진 `array` 또는 컬렉션에 존재하지 않는 키와 그에 대응하는 값을 모두 제거합니다.
 
 ```
 $collection = collect([
@@ -1577,7 +1577,7 @@ $intersect->all();
 #### `isEmpty()`
 
 <!-- The `isEmpty` method returns `true` if the collection is empty; otherwise, `false` is returned: -->
-`isEmpty` 메서드는 컬렉션이 비어 있으면 `true`를, 아니면 `false`를 반환합니다.
+컬렉션이 비어 있으면 `isEmpty` 메서드는 `true`를 반환합니다. 그렇지 않으면 `false`가 반환됩니다.
 
 ```
 collect([])->isEmpty();
@@ -1590,7 +1590,7 @@ collect([])->isEmpty();
 #### `isNotEmpty()`
 
 <!-- The `isNotEmpty` method returns `true` if the collection is not empty; otherwise, `false` is returned: -->
-`isNotEmpty` 메서드는 컬렉션에 항목이 하나라도 있으면 `true`, 아니면 `false`를 반환합니다.
+컬렉션이 비어 있지 않으면 `isNotEmpty` 메서드는 `true`를 반환합니다. 그렇지 않으면 `false`가 반환됩니다.
 
 ```
 collect([])->isNotEmpty();
@@ -1603,7 +1603,7 @@ collect([])->isNotEmpty();
 #### `join()`
 
 <!-- The `join` method joins the collection's values with a string. Using this method's second argument, you may also specify how the final element should be appended to the string: -->
-`join` 메서드는 컬렉션의 값들을 문자열로 결합합니다. 이 메서드의 두 번째 인자를 사용하면, 마지막 요소를 문자열에 붙일 때 사용할 접속사를 지정할 수 있습니다.
+`join` 메서드는 컬렉션의 값을 문자열과 결합합니다. 이 메서드의 두 번째 인수를 사용하면 최종 요소를 문자열에 추가하는 방식을 지정할 수도 있습니다.
 
 ```
 collect(['a', 'b', 'c'])->join(', '); // 'a, b, c'
@@ -1692,7 +1692,7 @@ collect([1, 2, 3, 4])->last(function ($value, $key) {
 ```
 
 <!-- You may also call the `last` method with no arguments to get the last element in the collection. If the collection is empty, `null` is returned: -->
-아무 인자도 전달하지 않고 `last` 메서드를 호출하면 컬렉션의 마지막 요소를 반환합니다. 컬렉션이 비어 있으면 `null`을 반환합니다.
+컬렉션의 마지막 요소를 가져오기 위해 인수 없이 `last` 메서드를 호출할 수도 있습니다. 컬렉션이 비어 있으면 `null`가 반환됩니다.
 
 ```
 collect([1, 2, 3, 4])->last();
@@ -1720,7 +1720,7 @@ $lazyCollection->all();
 ```
 
 <!-- This is especially useful when you need to perform transformations on a huge `Collection` that contains many items: -->
-이 방법은 많은 항목을 가진 방대한 `Collection`을 변환해야 할 때 특히 유용합니다.
+이는 많은 항목이 포함된 거대한 `Collection`에서 변환을 수행해야 할 때 특히 유용합니다.
 
 ```
 $count = $hugeCollection
@@ -1731,28 +1731,28 @@ $count = $hugeCollection
 ```
 
 <!-- By converting the collection to a `LazyCollection`, we avoid having to allocate a ton of additional memory. Though the original collection still keeps _its_ values in memory, the subsequent filters will not. Therefore, virtually no additional memory will be allocated when filtering the collection's results. -->
-컬렉션을 `LazyCollection`으로 변환하면 추가적인 메모리 할당을 최소화할 수 있습니다. 원본 컬렉션은 여전히 데이터를 메모리에 보관하지만, 이후의 필터링 과정에서는 별도의 메모리를 거의 사용하지 않습니다. 따라서 결과 필터링 시 실제로 추가적인 메모리 사용이 거의 발생하지 않습니다.
+컬렉션을 `LazyCollection`로 변환하면 엄청난 양의 추가 메모리를 할당할 필요가 없습니다. 원래 컬렉션은 여전히 _자신의_ 값을 메모리에 유지하지만, 이후의 필터링 결과는 메모리에 모두 저장되지 않습니다. 따라서 컬렉션 결과를 필터링할 때 사실상 추가 메모리가 할당되지 않습니다.
 
 <a name="method-macro"></a>
 <!-- #### `macro()` -->
 #### `macro()`
 
 <!-- The static `macro` method allows you to add methods to the `Collection` class at run time. Refer to the documentation on [extending collections](#extending-collections) for more information. -->
-정적 메서드인 `macro`를 사용하면 실행 중에 `Collection` 클래스에 새로운 메서드를 추가할 수 있습니다. 자세한 내용은 [extending collections](#extending-collections) 문서를 참고하십시오.
+정적 `macro` 메서드를 사용하면 런타임에 `Collection` 클래스에 메서드를 추가할 수 있습니다. 자세한 내용은 [extending collections](#extending-collections) 문서를 참조하세요.
 
 <a name="method-make"></a>
 <!-- #### `make()` -->
 #### `make()`
 
 <!-- The static `make` method creates a new collection instance. See the [Creating Collections](#creating-collections) section. -->
-정적 메서드인 `make`는 새로운 컬렉션 인스턴스를 생성합니다. [Creating Collections](#creating-collections) 섹션을 참고하십시오.
+정적 `make` 메서드는 새 컬렉션 인스턴스를 생성합니다. [Creating Collections](#creating-collections) 섹션을 참조하세요.
 
 <a name="method-map"></a>
 <!-- #### `map()` -->
 #### `map()`
 
 <!-- The `map` method iterates through the collection and passes each value to the given callback. The callback is free to modify the item and return it, thus forming a new collection of modified items: -->
-`map` 메서드는 컬렉션을 순회하면서 각 값과 키를 지정한 콜백에 전달합니다. 콜백 안에서 항목을 변형하여 반환할 수 있으며, 변형된 값들로 새로운 컬렉션이 만들어집니다.
+`map` 메서드는 컬렉션을 반복하고 각 값을 지정된 콜백에 전달합니다. 콜백은 항목을 자유롭게 수정하고 반환하여 수정된 항목의 새로운 컬렉션을 형성합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -1826,7 +1826,7 @@ $sequence->all();
 #### `mapToGroups()`
 
 <!-- The `mapToGroups` method groups the collection's items by the given closure. The closure should return an associative array containing a single key / value pair, thus forming a new collection of grouped values: -->
-`mapToGroups` 메서드는 주어진 클로저에 따라 컬렉션의 항목들을 그룹화합니다. 클로저는 단일 키-값 쌍을 포함하는 연관 배열을 반환해야 하며, 이 형태로 그룹화된 새로운 컬렉션이 만들어집니다.
+`mapToGroups` 메서드는 주어진 클로저에 따라 컬렉션의 항목을 그룹화합니다. 클로저는 단일 키/값 쌍을 포함하는 연관 배열을 반환해야 하며, 이 반환값들로 그룹화된 값의 새로운 컬렉션이 만들어집니다.
 
 ```
 $collection = collect([
@@ -1867,7 +1867,7 @@ $grouped->get('Sales')->all();
 #### `mapWithKeys()`
 
 <!-- The `mapWithKeys` method iterates through the collection and passes each value to the given callback. The callback should return an associative array containing a single key / value pair: -->
-`mapWithKeys` 메서드는 컬렉션을 순회하며 각 값을 주어진 콜백에 전달합니다. 콜백은 반드시 단일 키-값 쌍을 갖는 연관 배열을 반환해야 합니다.
+`mapWithKeys` 메서드는 컬렉션을 반복하고 각 값을 지정된 콜백에 전달합니다. 콜백은 단일 키/값 쌍을 포함하는 연관 배열을 반환해야 합니다.
 
 ```
 $collection = collect([
@@ -1902,7 +1902,7 @@ $keyed->all();
 #### `max()`
 
 <!-- The `max` method returns the maximum value of a given key: -->
-`max` 메서드는 지정한 키의 최대 값을 반환합니다.
+`max` 메서드는 주어진 키의 최대값을 반환합니다.
 
 ```
 $max = collect([
@@ -1922,7 +1922,7 @@ $max = collect([1, 2, 3, 4, 5])->max();
 #### `median()`
 
 <!-- The `median` method returns the [median value](https://en.wikipedia.org/wiki/Median) of a given key: -->
-`median` 메서드는 지정한 키에 대한 [median value](https://en.wikipedia.org/wiki/Median)을 반환합니다.
+`median` 메서드는 지정된 키의 [median value](https://en.wikipedia.org/wiki/Median)을 반환합니다.
 
 ```
 $median = collect([
@@ -1944,7 +1944,7 @@ $median = collect([1, 1, 2, 4])->median();
 #### `merge()`
 
 <!-- The `merge` method merges the given array or collection with the original collection. If a string key in the given items matches a string key in the original collection, the given item's value will overwrite the value in the original collection: -->
-`merge` 메서드는 전달한 배열 또는 컬렉션을 원본 컬렉션과 합칩니다. 전달된 항목의 키가 원본 컬렉션의 문자열 키와 같으면, 전달된 항목의 값이 원본 값을 덮어씁니다.
+`merge` 메서드는 주어진 배열이나 컬렉션을 원래 컬렉션과 병합합니다. 지정된 항목의 문자열 키가 원래 컬렉션의 문자열 키와 일치하면 지정된 항목의 값이 원래 컬렉션의 값을 덮어씁니다.
 
 ```
 $collection = collect(['product_id' => 1, 'price' => 100]);
@@ -1974,7 +1974,7 @@ $merged->all();
 #### `mergeRecursive()`
 
 <!-- The `mergeRecursive` method merges the given array or collection recursively with the original collection. If a string key in the given items matches a string key in the original collection, then the values for these keys are merged together into an array, and this is done recursively: -->
-`mergeRecursive` 메서드는 전달된 배열이나 컬렉션을 원본 컬렉션에 재귀적으로 병합합니다. 전달된 항목의 키가 원본의 문자열 키와 같다면, 각 키에 해당하는 값들이 배열로 병합됩니다. 이 과정은 재귀적으로 이루어집니다.
+`mergeRecursive` 메서드는 지정된 배열 또는 컬렉션을 원래 컬렉션과 재귀적으로 병합합니다. 지정된 항목의 문자열 키가 원래 컬렉션의 문자열 키와 일치하면 이러한 키의 값이 배열로 병합되고 이는 재귀적으로 수행됩니다.
 
 ```
 $collection = collect(['product_id' => 1, 'price' => 100]);
@@ -1995,7 +1995,7 @@ $merged->all();
 #### `min()`
 
 <!-- The `min` method returns the minimum value of a given key: -->
-`min` 메서드는 지정한 키의 최소 값을 반환합니다.
+`min` 메서드는 주어진 키의 최소값을 반환합니다.
 
 ```
 $min = collect([['foo' => 10], ['foo' => 20]])->min('foo');
@@ -2012,7 +2012,7 @@ $min = collect([1, 2, 3, 4, 5])->min();
 #### `mode()`
 
 <!-- The `mode` method returns the [mode value](https://en.wikipedia.org/wiki/Mode_(statistics)) of a given key: -->
-`mode` 메서드는 지정한 키의 [mode value](https://en.wikipedia.org/wiki/Mode_(statistics))을 반환합니다.
+`mode` 메서드는 지정된 키의 [mode value](https://en.wikipedia.org/wiki/Mode_(statistics))을 반환합니다.
 
 ```
 $mode = collect([
@@ -2038,7 +2038,7 @@ $mode = collect([1, 1, 2, 2])->mode();
 #### `nth()`
 
 <!-- The `nth` method creates a new collection consisting of every n-th element: -->
-`nth` 메서드는 N번째마다 한 번씩만 남기는 새로운 컬렉션을 만듭니다.
+`nth` 메서드는 모든 n번째 요소로 구성된 새 컬렉션을 만듭니다.
 
 ```
 $collection = collect(['a', 'b', 'c', 'd', 'e', 'f']);
@@ -2049,7 +2049,7 @@ $collection->nth(4);
 ```
 
 <!-- You may optionally pass a starting offset as the second argument: -->
-두 번째 인자로 시작 오프셋을 지정할 수도 있습니다.
+선택적으로 시작 오프셋을 두 번째 인수로 전달할 수도 있습니다.
 
 ```
 $collection->nth(4, 1);
@@ -2091,7 +2091,7 @@ $filtered->all();
 #### `pad()`
 
 <!-- The `pad` method will fill the array with the given value until the array reaches the specified size. This method behaves like the [array_pad](https://secure.php.net/manual/en/function.array-pad.php) PHP function. -->
-`pad` 메서드는 배열의 크기가 지정한 크기에 도달할 때까지 주어진 값으로 배열을 채웁니다. 이 메서드는 PHP의 [array_pad](https://secure.php.net/manual/en/function.array-pad.php) 함수와 유사하게 동작합니다.
+`pad` 메서드는 배열이 지정된 크기에 도달할 때까지 주어진 값으로 배열을 채웁니다. 이 메서드는 [array_pad](https://secure.php.net/manual/en/function.array-pad.php) PHP 함수처럼 작동합니다.
 
 <!-- To pad to the left, you should specify a negative size. No padding will take place if the absolute value of the given size is less than or equal to the length of the array: -->
 왼쪽(앞쪽)으로 패딩을 하고 싶다면 음수 값을 크기로 지정해야 합니다. 만약 지정한 크기의 절대값이 배열의 길이보다 작거나 같으면 아무런 패딩도 일어나지 않습니다.
@@ -2140,7 +2140,7 @@ $equalOrAboveThree->all();
 #### `pipe()`
 
 <!-- The `pipe` method passes the collection to the given closure and returns the result of the executed closure: -->
-`pipe` 메서드는 컬렉션을 전달받은 클로저에 넘겨 실행한 결과를 반환합니다.
+`pipe` 메서드는 컬렉션을 주어진 클로저에 전달하고 실행된 클로저의 결과를 반환합니다:
 
 ```
 $collection = collect([1, 2, 3]);
@@ -2157,7 +2157,7 @@ $piped = $collection->pipe(function ($collection) {
 #### `pipeInto()`
 
 <!-- The `pipeInto` method creates a new instance of the given class and passes the collection into the constructor: -->
-`pipeInto` 메서드는 지정한 클래스의 새 인스턴스를 생성한 뒤, 컬렉션을 생성자에 전달합니다.
+`pipeInto` 메서드는 지정된 클래스의 새 인스턴스를 생성하고 컬렉션을 생성자에 전달합니다.
 
 ```
 class ResourceCollection
@@ -2193,7 +2193,7 @@ $resource->collection->all();
 #### `pipeThrough()`
 
 <!-- The `pipeThrough` method passes the collection to the given array of closures and returns the result of the executed closures: -->
-`pipeThrough` 메서드는 컬렉션을 지정한 클로저 배열에 연속적으로 전달하며, 실행된 클로저의 결과를 반환합니다.
+`pipeThrough` 메서드는 컬렉션을 주어진 클로저 배열에 전달하고 실행된 클로저의 결과를 반환합니다.
 
 ```
 $collection = collect([1, 2, 3]);
@@ -2215,7 +2215,7 @@ $result = $collection->pipeThrough([
 #### `pluck()`
 
 <!-- The `pluck` method retrieves all of the values for a given key: -->
-`pluck` 메서드는 지정한 키의 모든 값을 추출합니다.
+`pluck` 메서드는 지정된 키에 대한 모든 값을 검색합니다.
 
 ```
 $collection = collect([
@@ -2268,7 +2268,7 @@ $plucked->all();
 ```
 
 <!-- If duplicate keys exist, the last matching element will be inserted into the plucked collection: -->
-만약 중복되는 키가 있다면, 마지막 요소가 결과 컬렉션에 저장됩니다.
+중복된 키가 존재하는 경우 마지막으로 일치하는 요소가 추출된 컬렉션에 삽입됩니다.
 
 ```
 $collection = collect([
@@ -2290,7 +2290,7 @@ $plucked->all();
 #### `pop()`
 
 <!-- The `pop` method removes and returns the last item from the collection: -->
-`pop` 메서드는 컬렉션에서 마지막 아이템을 제거하고 반환합니다.
+`pop` 메서드는 컬렉션에서 마지막 항목을 꺼내 반환합니다:
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2305,7 +2305,7 @@ $collection->all();
 ```
 
 <!-- You may pass an integer to the `pop` method to remove and return multiple items from the end of a collection: -->
-`pop` 메서드에 정수를 전달하면, 컬렉션의 끝에서 여러 개의 아이템을 제거해 반환할 수 있습니다.
+컬렉션의 끝에서 여러 항목을 제거하고 반환하려면 `pop` 메서드에 정수를 전달할 수 있습니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2324,7 +2324,7 @@ $collection->all();
 #### `prepend()`
 
 <!-- The `prepend` method adds an item to the beginning of the collection: -->
-`prepend` 메서드는 컬렉션의 맨 앞에 아이템을 추가합니다.
+`prepend` 메서드는 컬렉션의 시작 부분에 항목을 추가합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2337,7 +2337,7 @@ $collection->all();
 ```
 
 <!-- You may also pass a second argument to specify the key of the prepended item: -->
-또한 두 번째 인자로 추가할 아이템의 키를 지정할 수도 있습니다.
+앞에 추가된 항목의 키를 지정하기 위해 두 번째 인수를 전달할 수도 있습니다:
 
 ```
 $collection = collect(['one' => 1, 'two' => 2]);
@@ -2373,7 +2373,7 @@ $collection->all();
 #### `push()`
 
 <!-- The `push` method appends an item to the end of the collection: -->
-`push` 메서드는 컬렉션의 맨 끝에 아이템을 추가합니다.
+`push` 메서드는 컬렉션의 끝에 항목을 추가합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -2390,7 +2390,7 @@ $collection->all();
 #### `put()`
 
 <!-- The `put` method sets the given key and value in the collection: -->
-`put` 메서드는 컬렉션에 주어진 키와 값을 설정합니다.
+`put` 메서드는 컬렉션에 지정된 키와 값을 설정합니다.
 
 ```
 $collection = collect(['product_id' => 1, 'name' => 'Desk']);
@@ -2407,7 +2407,7 @@ $collection->all();
 #### `random()`
 
 <!-- The `random` method returns a random item from the collection: -->
-`random` 메서드는 컬렉션에서 임의의 아이템 하나를 반환합니다.
+`random` 메서드는 컬렉션에서 임의의 항목을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2418,7 +2418,7 @@ $collection->random();
 ```
 
 <!-- You may pass an integer to `random` to specify how many items you would like to randomly retrieve. A collection of items is always returned when explicitly passing the number of items you wish to receive: -->
-`random` 메서드에 정수를 전달하면, 지정한 개수만큼 임의의 아이템을 반환합니다. 이 경우 항상 컬렉션이 반환됩니다.
+무작위로 여러 개의 항목을 가져오고 싶다면 `random`에 정수 값을 인수로 전달할 수 있습니다. 가져올 항목의 개수를 명시적으로 지정하면, 항상 컬렉션이 반환됩니다.
 
 ```
 $random = $collection->random(3);
@@ -2429,7 +2429,7 @@ $random->all();
 ```
 
 <!-- If the collection instance has fewer items than requested, the `random` method will throw an `InvalidArgumentException`. -->
-컬렉션의 원소 개수가 요청한 수보다 적으면, `random` 메서드는 `InvalidArgumentException`을 발생시킵니다.
+컬렉션 인스턴스에 요청된 것보다 적은 항목이 있는 경우 `random` 메서드는 `InvalidArgumentException`를 발생시킵니다.
 
 <!-- The `random` method also accepts a closure, which will receive the current collection instance: -->
 `random` 메서드는 클로저도 인수로 받을 수 있으며, 이 클로저에는 현재 컬렉션 인스턴스가 전달됩니다.
@@ -2447,7 +2447,7 @@ $random->all();
 #### `range()`
 
 <!-- The `range` method returns a collection containing integers between the specified range: -->
-`range` 메서드는 지정한 범위 내의 정수들로 구성된 컬렉션을 반환합니다.
+`range` 메서드는 지정된 범위 사이의 정수를 포함하는 컬렉션을 반환합니다.
 
 ```
 $collection = collect()->range(3, 6);
@@ -2513,7 +2513,7 @@ $collection->reduce(function ($carry, $value, $key) use ($ratio) {
 #### `reduceSpread()`
 
 <!-- The `reduceSpread` method reduces the collection to an array of values, passing the results of each iteration into the subsequent iteration. This method is similar to the `reduce` method; however, it can accept multiple initial values: -->
-`reduceSpread` 메서드는 컬렉션을 값들의 배열로 줄여줍니다. 각 반복의 결과값(들)이 이후 반복의 입력으로 사용됩니다. 이 메서드는 `reduce`와 유사하지만, 여러 초기값을 받을 수 있다는 차이가 있습니다.
+`reduceSpread` 메서드는 컬렉션을 값 배열로 줄여 각 반복의 결과를 후속 반복에 전달합니다. 이 메서드는 `reduce` 메서드와 유사합니다. 그러나 여러 초기값을 허용할 수 있습니다.
 
 ```
 [$creditsRemaining, $batch] = Image::where('status', 'unprocessed')
@@ -2534,7 +2534,7 @@ $collection->reduce(function ($carry, $value, $key) use ($ratio) {
 #### `reject()`
 
 <!-- The `reject` method filters the collection using the given closure. The closure should return `true` if the item should be removed from the resulting collection: -->
-`reject` 메서드는 전달받은 클로저를 이용해 컬렉션을 걸러냅니다. 클로저가 `true`를 반환하는 아이템은 결과 컬렉션에서 제외됩니다.
+`reject` 메서드는 주어진 클로저를 사용하여 컬렉션을 필터링합니다. 결과 컬렉션에서 항목을 제거해야 하는 경우 클로저는 `true`를 반환해야 합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -2549,14 +2549,14 @@ $filtered->all();
 ```
 
 <!-- For the inverse of the `reject` method, see the [`filter`](#method-filter) method. -->
-`reject` 메서드의 반대 동작을 하는 메서드는 [`filter`](#method-filter)입니다.
+`reject` 메서드의 반대 동작이 필요하다면 [`filter`](#method-filter) 메서드를 참고하세요.
 
 <a name="method-replace"></a>
 <!-- #### `replace()` -->
 #### `replace()`
 
 <!-- The `replace` method behaves similarly to `merge`; however, in addition to overwriting matching items that have string keys, the `replace` method will also overwrite items in the collection that have matching numeric keys: -->
-`replace` 메서드는 `merge`와 비슷하게 동작합니다. 하지만 `replace` 메서드는 문자열 키뿐만 아니라 숫자 키가 일치하는 항목들도 기존 값을 덮어씁니다.
+`replace` 메서드는 `merge`와 유사하게 동작합니다. 그러나 문자열 키가 있는 일치 항목을 덮어쓰는 것 외에도 `replace` 메서드는 일치하는 숫자 키가 있는 컬렉션의 항목도 덮어씁니다.
 
 ```
 $collection = collect(['Taylor', 'Abigail', 'James']);
@@ -2573,7 +2573,7 @@ $replaced->all();
 #### `replaceRecursive()`
 
 <!-- This method works like `replace`, but it will recur into arrays and apply the same replacement process to the inner values: -->
-이 메서드는 `replace`와 유사하지만, 배열 구조 내부로 들어가서도 동일한 방식으로 값을 교체합니다.
+이 메서드는 `replace`와 비슷하지만, 배열 내부까지 재귀적으로 들어가 내부 값에도 동일한 치환을 적용합니다.
 
 ```
 $collection = collect([
@@ -2626,7 +2626,7 @@ $reversed->all();
 #### `search()`
 
 <!-- The `search` method searches the collection for the given value and returns its key if found. If the item is not found, `false` is returned: -->
-`search` 메서드는 컬렉션에서 지정한 값을 찾아, 해당 키를 반환합니다. 값을 찾지 못하면 `false`를 반환합니다.
+`search` 메서드는 컬렉션에서 지정된 값을 검색하고 해당 값이 있으면 해당 키를 반환합니다. 항목을 찾을 수 없으면 `false`가 반환됩니다.
 
 ```
 $collection = collect([2, 4, 6, 8]);
@@ -2637,7 +2637,7 @@ $collection->search(4);
 ```
 
 <!-- The search is done using a "loose" comparison, meaning a string with an integer value will be considered equal to an integer of the same value. To use "strict" comparison, pass `true` as the second argument to the method: -->
-검색은 "느슨한(loose) 비교"로 이루어지므로, 정수값 문자열도 같은 정수값으로 간주됩니다. "엄격한(strict) 비교"를 사용하려면 메서드의 두 번째 인수로 `true`를 전달하면 됩니다.
+검색은 "느슨한" 비교를 사용하여 수행됩니다. 즉, 정수 값이 있는 문자열은 동일한 값의 정수와 동일한 것으로 간주됩니다. "엄격한" 비교를 사용하려면 `true`를 메서드의 두 번째 인수로 전달합니다.
 
 ```
 collect([2, 4, 6, 8])->search('4', $strict = true);
@@ -2661,7 +2661,7 @@ collect([2, 4, 6, 8])->search(function ($item, $key) {
 #### `shift()`
 
 <!-- The `shift` method removes and returns the first item from the collection: -->
-`shift` 메서드는 컬렉션의 첫 번째 아이템을 제거하고 반환합니다.
+`shift` 메서드는 컬렉션에서 첫 번째 항목을 제거하고 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2676,7 +2676,7 @@ $collection->all();
 ```
 
 <!-- You may pass an integer to the `shift` method to remove and return multiple items from the beginning of a collection: -->
-`shift` 메서드에 정수를 전달하면, 컬렉션의 앞에서 여러 개의 아이템을 제거해 반환할 수 있습니다.
+컬렉션 시작 부분에서 여러 항목을 제거하고 반환하려면 `shift` 메서드에 정수를 전달할 수 있습니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2695,7 +2695,7 @@ $collection->all();
 #### `shuffle()`
 
 <!-- The `shuffle` method randomly shuffles the items in the collection: -->
-`shuffle` 메서드는 컬렉션의 아이템 순서를 무작위(랜덤)로 섞어줍니다.
+`shuffle` 메서드는 컬렉션의 항목 순서를 무작위로 섞어 새로운 컬렉션을 만듭니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2713,7 +2713,7 @@ $shuffled->all();
 #### `skip()`
 
 <!-- The `skip` method returns a new collection, with the given number of elements removed from the beginning of the collection: -->
-`skip` 메서드는 컬렉션의 처음부터 지정한 개수만큼의 요소를 제외한 새로운 컬렉션을 반환합니다.
+`skip` 메서드는 컬렉션 시작 부분에서 지정된 수의 요소가 제거된 새 컬렉션을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -2730,7 +2730,7 @@ $collection->all();
 #### `skipUntil()`
 
 <!-- The `skipUntil` method skips over items from the collection until the given callback returns `true` and then returns the remaining items in the collection as a new collection instance: -->
-`skipUntil` 메서드는 주어진 콜백이 `true`를 반환할 때까지 컬렉션의 항목을 건너뛴 뒤, 남은 항목들로 구성된 새로운 컬렉션 인스턴스를 반환합니다.
+`skipUntil` 메서드는 주어진 콜백이 `true`를 반환할 때까지 컬렉션의 요소를 건너뛰고, 해당 요소부터 남은 요소들로 새로운 컬렉션을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -2745,7 +2745,7 @@ $subset->all();
 ```
 
 <!-- You may also pass a simple value to the `skipUntil` method to skip all items until the given value is found: -->
-`skipUntil` 메서드에는 단순한 값을 전달하여, 해당 값이 나타날 때까지 모든 항목을 건너뛸 수도 있습니다.
+`skipUntil` 메서드에 간단한 값을 전달하여 주어진 값을 찾을 때까지 모든 항목을 건너뛸 수도 있습니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -2765,7 +2765,7 @@ $subset->all();
 #### `skipWhile()`
 
 <!-- The `skipWhile` method skips over items from the collection while the given callback returns `true` and then returns the remaining items in the collection as a new collection: -->
-`skipWhile` 메서드는 주어진 콜백이 `true`를 반환하는 동안 컬렉션의 항목을 건너뛴 뒤, 남은 항목들로 새로운 컬렉션을 반환합니다.
+`skipWhile` 메서드는 주어진 콜백이 `true`를 반환하는 동안 컬렉션의 요소를 건너뛰고, 그 이후의 요소들로 새로운 컬렉션을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -2787,7 +2787,7 @@ $subset->all();
 #### `slice()`
 
 <!-- The `slice` method returns a slice of the collection starting at the given index: -->
-`slice` 메서드는 지정한 인덱스부터 컬렉션을 잘라 반환합니다.
+`slice` 메서드는 지정된 인덱스에서 시작하는 컬렉션 조각을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -2811,7 +2811,7 @@ $slice->all();
 ```
 
 <!-- The returned slice will preserve keys by default. If you do not wish to preserve the original keys, you can use the [`values`](#method-values) method to reindex them. -->
-반환된 슬라이스는 기본적으로 원래의 키를 유지합니다. 만약 원본 키를 유지하고 싶지 않다면, [`values`](#method-values) 메서드를 사용하여 인덱스를 다시 매길 수 있습니다.
+기본적으로 반환된 슬라이스는 원본 키를 그대로 유지합니다. 원본 키를 유지하지 않고 연속된 인덱스로 재정렬하려면 [`values`](#method-values) 메서드를 사용하세요.
 
 <a name="method-sliding"></a>
 <!-- #### `sliding()` -->
@@ -2831,7 +2831,7 @@ $chunks->toArray();
 ```
 
 <!-- This is especially useful in conjunction with the [`eachSpread`](#method-eachspread) method: -->
-이 메서드는 [`eachSpread`](#method-eachspread)와 함께 사용할 때 특히 유용합니다.
+이 기능은 [`eachSpread`](#method-eachspread) 메서드와 함께 쓸 때 특히 유용합니다.
 
 ```
 $transactions->sliding(2)->eachSpread(function ($previous, $current) {
@@ -2840,7 +2840,7 @@ $transactions->sliding(2)->eachSpread(function ($previous, $current) {
 ```
 
 <!-- You may optionally pass a second "step" value, which determines the distance between the first item of every chunk: -->
-옵션으로 두 번째 "step(스텝)" 값을 전달할 수 있습니다. 이 값은 각 청크의 첫 번째 요소 간의 거리를 지정합니다.
+선택적으로 두 번째 "step" 값을 전달할 수도 있습니다. 이 값은 모든 청크의 첫 번째 항목 사이의 거리를 결정합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -2868,7 +2868,7 @@ collect([1, 2, 3, 4])->sole(function ($value, $key) {
 ```
 
 <!-- You may also pass a key / value pair to the `sole` method, which will return the first element in the collection that matches the given pair, but only if it exactly one element matches: -->
-또는, `sole` 메서드에 키/값 쌍을 전달하여 조건에 맞는 요소가 단 하나뿐일 때 해당 요소를 반환할 수 있습니다.
+또한 키/값 쌍을 `sole` 메서드에 전달할 수도 있습니다. 이 메서드는 주어진 쌍과 일치하는 컬렉션의 첫 번째 요소를 반환하지만 정확히 하나의 요소가 일치하는 경우에만 가능합니다.
 
 ```
 $collection = collect([
@@ -2882,7 +2882,7 @@ $collection->sole('product', 'Chair');
 ```
 
 <!-- Alternatively, you may also call the `sole` method with no argument to get the first element in the collection if there is only one element: -->
-또한, 인자를 전달하지 않고 `sole` 메서드를 호출하면 컬렉션에 요소가 하나만 있는 경우 그 요소를 반환합니다.
+또는 요소가 하나만 있는 경우 컬렉션의 첫 번째 요소를 가져오기 위해 인수 없이 `sole` 메서드를 호출할 수도 있습니다.
 
 ```
 $collection = collect([
@@ -2895,7 +2895,7 @@ $collection->sole();
 ```
 
 <!-- If there are no elements in the collection that should be returned by the `sole` method, an `\Illuminate\Collections\ItemNotFoundException` exception will be thrown. If there is more than one element that should be returned, an `\Illuminate\Collections\MultipleItemsFoundException` will be thrown. -->
-`sole` 메서드로 반환할 요소가 없다면 `\Illuminate\Collections\ItemNotFoundException` 예외가 발생합니다. 만약 조건에 맞는 요소가 둘 이상 존재하면 `\Illuminate\Collections\MultipleItemsFoundException` 예외가 발생합니다.
+컬렉션에 `sole` 메서드에서 반환해야 하는 요소가 없으면 `\Illuminate\Collections\ItemNotFoundException` 예외가 발생합니다. 반환해야 하는 요소가 두 개 이상인 경우 `\Illuminate\Collections\MultipleItemsFoundException`가 발생합니다.
 
 <a name="method-some"></a>
 <!-- #### `some()` -->
@@ -2922,7 +2922,7 @@ $sorted->values()->all();
 ```
 
 <!-- If your sorting needs are more advanced, you may pass a callback to `sort` with your own algorithm. Refer to the PHP documentation on [`uasort`](https://secure.php.net/manual/en/function.uasort.php#refsect1-function.uasort-parameters), which is what the collection's `sort` method calls utilizes internally. -->
-좀 더 복잡하게 정렬을 하고 싶다면 콜백을 `sort` 메서드에 전달할 수 있습니다. 컬렉션의 `sort` 메서드는 내부적으로 [`uasort`](https://secure.php.net/manual/en/function.uasort.php#refsect1-function.uasort-parameters)를 호출하므로, 자세한 내용은 PHP 공식 문서를 참고하세요.
+더 복잡한 정렬이 필요하다면, `sort` 메서드에 콜백을 전달하여 직접 알고리즘을 정의할 수 있습니다. 컬렉션의 `sort` 메서드가 내부적으로 사용하는 PHP의 [`uasort`](https://secure.php.net/manual/en/function.uasort.php#refsect1-function.uasort-parameters) 함수 문서를 참고하세요.
 
 > [!NOTE]
 > 컬렉션의 중첩 배열이나 객체를 정렬하려면 [`sortBy`](#method-sortby) 또는 [`sortByDesc`](#method-sortbydesc) 메서드를 참고하세요.
@@ -2932,7 +2932,7 @@ $sorted->values()->all();
 #### `sortBy()`
 
 <!-- The `sortBy` method sorts the collection by the given key. The sorted collection keeps the original array keys, so in the following example we will use the [`values`](#method-values) method to reset the keys to consecutively numbered indexes: -->
-`sortBy` 메서드는 주어진 키(속성)를 기준으로 컬렉션을 정렬합니다. 정렬된 컬렉션은 원래 배열 키를 유지하므로, 예시에서는 [`values`](#method-values) 메서드로 인덱스를 초기화하고 있습니다.
+`sortBy` 메서드는 지정한 키로 컬렉션을 정렬합니다. 정렬된 컬렉션은 원래 배열의 키를 유지하기 때문에, 예제처럼 [`values`](#method-values) 메서드를 통해 키를 연속 번호로 재설정할 수 있습니다.
 
 ```
 $collection = collect([
@@ -2955,7 +2955,7 @@ $sorted->values()->all();
 ```
 
 <!-- The `sortBy` method accepts [sort flags](https://www.php.net/manual/en/function.sort.php) as its second argument: -->
-`sortBy` 메서드에는 [sort flags](https://www.php.net/manual/en/function.sort.php)도 두 번째 인자로 넘길 수 있습니다.
+`sortBy` 메서드는 [sort flags](https://www.php.net/manual/en/function.sort.php)를 두 번째 인수로 허용합니다.
 
 ```
 $collection = collect([
@@ -2978,7 +2978,7 @@ $sorted->values()->all();
 ```
 
 <!-- Alternatively, you may pass your own closure to determine how to sort the collection's values: -->
-또는, 직접 정렬 기준을 정하고 싶다면 클로저를 전달해 정렬 방식을 지정할 수도 있습니다.
+또는 컬렉션의 값을 정렬하는 방식을 결정하기 위해 자체 클로저를 전달할 수도 있습니다.
 
 ```
 $collection = collect([
@@ -3003,7 +3003,7 @@ $sorted->values()->all();
 ```
 
 <!-- If you would like to sort your collection by multiple attributes, you may pass an array of sort operations to the `sortBy` method. Each sort operation should be an array consisting of the attribute that you wish to sort by and the direction of the desired sort: -->
-여러 속성을 기준으로 컬렉션을 정렬하려면, 각 정렬 기준(속성과 정렬 방향)을 배열 형태로 `sortBy` 메서드에 넘겨줄 수 있습니다.
+여러 속성을 기준으로 컬렉션을 정렬하려면 정렬 작업 배열을 `sortBy` 메서드에 전달할 수 있습니다. 각 정렬 작업은 정렬하려는 속성과 원하는 정렬 방향으로 구성된 배열이어야 합니다.
 
 ```
 $collection = collect([
@@ -3031,7 +3031,7 @@ $sorted->values()->all();
 ```
 
 <!-- When sorting a collection by multiple attributes, you may also provide closures that define each sort operation: -->
-여러 속성별 정렬 기준을 클로저로 직접 지정하는 것도 가능합니다.
+여러 속성으로 컬렉션을 정렬할 때 각 정렬 작업을 정의하는 클로저를 제공할 수도 있습니다.
 
 ```
 $collection = collect([
@@ -3063,14 +3063,14 @@ $sorted->values()->all();
 #### `sortByDesc()`
 
 <!-- This method has the same signature as the [`sortBy`](#method-sortby) method, but will sort the collection in the opposite order. -->
-이 메서드는 [`sortBy`](#method-sortby)와 동일한 시그니처를 가지고 있으며, 정렬 결과만 반대로 반환합니다.
+이 메서드는 [`sortBy`](#method-sortby) 메서드와 동일한 시그니처를 가지지만, 컬렉션을 반대 순서로 정렬합니다.
 
 <a name="method-sortdesc"></a>
 <!-- #### `sortDesc()` -->
 #### `sortDesc()`
 
 <!-- This method will sort the collection in the opposite order as the [`sort`](#method-sort) method: -->
-이 메서드는 [`sort`](#method-sort) 메서드와 반대 순서로 컬렉션을 정렬합니다.
+이 메서드는 컬렉션을 [`sort`](#method-sort) 메서드와는 반대 순서로 정렬합니다.
 
 ```
 $collection = collect([5, 3, 1, 2, 4]);
@@ -3083,14 +3083,14 @@ $sorted->values()->all();
 ```
 
 <!-- Unlike `sort`, you may not pass a closure to `sortDesc`. Instead, you should use the [`sort`](#method-sort) method and invert your comparison. -->
-`sort`와는 다르게, `sortDesc`에는 클로저를 전달할 수 없습니다. 커스텀 정렬이 필요하다면 [`sort`](#method-sort) 메서드를 사용하고 비교식을 반대로 작성해야 합니다.
+`sort`와는 달리, `sortDesc`에는 클로저를 전달할 수 없습니다. 직접 비교 로직을 반대로 하고 싶다면 [`sort`](#method-sort) 메서드를 사용해야 합니다.
 
 <a name="method-sortkeys"></a>
 <!-- #### `sortKeys()` -->
 #### `sortKeys()`
 
 <!-- The `sortKeys` method sorts the collection by the keys of the underlying associative array: -->
-`sortKeys` 메서드는 내부의 연관 배열의 키를 기준으로 컬렉션을 정렬합니다.
+`sortKeys` 메서드는 기본 연관 배열의 키를 기준으로 컬렉션을 정렬합니다.
 
 ```
 $collection = collect([
@@ -3117,14 +3117,14 @@ $sorted->all();
 #### `sortKeysDesc()`
 
 <!-- This method has the same signature as the [`sortKeys`](#method-sortkeys) method, but will sort the collection in the opposite order. -->
-이 메서드는 [`sortKeys`](#method-sortkeys) 메서드와 동일한 시그니처를 가지지만, 반대 순서로 정렬합니다.
+이 메서드는 [`sortKeys`](#method-sortkeys) 메서드와 동일한 시그니처를 가지며, 반대 순서로 컬렉션을 정렬합니다.
 
 <a name="method-sortkeysusing"></a>
 <!-- #### `sortKeysUsing()` -->
 #### `sortKeysUsing()`
 
 <!-- The `sortKeysUsing` method sorts the collection by the keys of the underlying associative array using a callback: -->
-`sortKeysUsing` 메서드는 내부 연관 배열의 키를, 제공한 콜백 함수를 사용하여 정렬합니다.
+`sortKeysUsing` 메서드는 콜백을 사용하여 기본 연관 배열의 키를 기준으로 컬렉션을 정렬합니다.
 
 ```
 $collection = collect([
@@ -3171,7 +3171,7 @@ $collection->all();
 ```
 
 <!-- You may pass a second argument to limit the size of the resulting collection: -->
-잘라낼 항목의 개수를 제한하려면 두 번째 인자를 사용할 수 있습니다.
+결과 컬렉션의 크기를 제한하기 위해 두 번째 인수를 전달할 수 있습니다:
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -3209,7 +3209,7 @@ $collection->all();
 #### `split()`
 
 <!-- The `split` method breaks a collection into the given number of groups: -->
-`split` 메서드는 컬렉션을 지정한 그룹 수만큼 나누어 반환합니다.
+`split` 메서드는 컬렉션을 지정된 수의 그룹으로 나눕니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -3226,7 +3226,7 @@ $groups->all();
 #### `splitIn()`
 
 <!-- The `splitIn` method breaks a collection into the given number of groups, filling non-terminal groups completely before allocating the remainder to the final group: -->
-`splitIn` 메서드는 컬렉션을 지정한 그룹 수만큼 나누는데, 마지막 그룹에 남은 항목을 할당하기 전에 나머지 그룹을 최대한 채웁니다.
+`splitIn` 메서드는 컬렉션을 지정한 개수의 그룹으로 나눕니다. 이때 마지막 그룹을 제외한 다른 그룹들은 가능한 한 완전히 채워진 후, 남은 항목들을 마지막 그룹에 할당합니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -3243,7 +3243,7 @@ $groups->all();
 #### `sum()`
 
 <!-- The `sum` method returns the sum of all items in the collection: -->
-`sum` 메서드는 컬렉션 내 모든 항목의 합계를 반환합니다.
+`sum` 메서드는 컬렉션에 있는 모든 항목의 합계를 반환합니다.
 
 ```
 collect([1, 2, 3, 4, 5])->sum();
@@ -3252,7 +3252,7 @@ collect([1, 2, 3, 4, 5])->sum();
 ```
 
 <!-- If the collection contains nested arrays or objects, you should pass a key that will be used to determine which values to sum: -->
-컬렉션이 중첩 배열이나 객체를 포함하고 있다면, 합계를 구할 때 사용할 키를 지정할 수 있습니다.
+컬렉션에 중첩된 배열이나 개체가 포함된 경우 합산할 값을 결정하는 데 사용되는 키를 전달해야 합니다.
 
 ```
 $collection = collect([
@@ -3266,7 +3266,7 @@ $collection->sum('pages');
 ```
 
 <!-- In addition, you may pass your own closure to determine which values of the collection to sum: -->
-직접 어떤 값을 더할지 클로저를 전달하여 지정할 수도 있습니다.
+게다가, 합산할 컬렉션의 값을 결정하기 위해 자신만의 클로저를 전달할 수도 있습니다:
 
 ```
 $collection = collect([
@@ -3287,7 +3287,7 @@ $collection->sum(function ($product) {
 #### `take()`
 
 <!-- The `take` method returns a new collection with the specified number of items: -->
-`take` 메서드는 지정한 개수만큼의 항목을 포함한 새로운 컬렉션을 반환합니다.
+`take` 메서드는 지정된 수의 항목이 포함된 새 컬렉션을 반환합니다.
 
 ```
 $collection = collect([0, 1, 2, 3, 4, 5]);
@@ -3300,7 +3300,7 @@ $chunk->all();
 ```
 
 <!-- You may also pass a negative integer to take the specified number of items from the end of the collection: -->
-음수를 전달하면, 컬렉션의 끝에서부터 지정한 개수만큼의 항목을 반환합니다.
+컬렉션 끝에서 지정된 수의 항목을 가져오려면 음의 정수를 전달할 수도 있습니다.
 
 ```
 $collection = collect([0, 1, 2, 3, 4, 5]);
@@ -3317,7 +3317,7 @@ $chunk->all();
 #### `takeUntil()`
 
 <!-- The `takeUntil` method returns items in the collection until the given callback returns `true`: -->
-`takeUntil` 메서드는 주어진 콜백이 `true`를 반환할 때까지 컬렉션의 항목을 반환합니다.
+`takeUntil` 메서드는 지정된 콜백이 `true`를 반환할 때까지 컬렉션의 항목을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -3332,7 +3332,7 @@ $subset->all();
 ```
 
 <!-- You may also pass a simple value to the `takeUntil` method to get the items until the given value is found: -->
-`takeUntil` 메서드에는 단순한 값을 전달해, 해당 값이 나올 때까지 항목을 반환할 수도 있습니다.
+또한 주어진 값을 찾을 때까지 항목을 가져오기 위해 `takeUntil` 메서드에 간단한 값을 전달할 수도 있습니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -3353,7 +3353,7 @@ $subset->all();
 #### `takeWhile()`
 
 <!-- The `takeWhile` method returns items in the collection until the given callback returns `false`: -->
-`takeWhile` 메서드는 주어진 콜백이 `false`를 반환할 때까지 컬렉션에서 항목을 반환합니다.
+`takeWhile` 메서드는 지정된 콜백이 `false`를 반환할 때까지 컬렉션의 항목을 반환합니다.
 
 ```
 $collection = collect([1, 2, 3, 4]);
@@ -3375,7 +3375,7 @@ $subset->all();
 #### `tap()`
 
 <!-- The `tap` method passes the collection to the given callback, allowing you to "tap" into the collection at a specific point and do something with the items while not affecting the collection itself. The collection is then returned by the `tap` method: -->
-`tap` 메서드는 컬렉션을 주어진 콜백에 전달하여, 컬렉션 자체에는 영향을 주지 않으면서 특정 시점에서 컬렉션의 항목을 "탭(tap)"하여 무언가를 할 수 있게 해줍니다. 이후 컬렉션은 `tap` 메서드에서 그대로 반환됩니다.
+`tap` 메서드는 컬렉션을 지정된 콜백에 전달하여 특정 지점에서 컬렉션을 "탭"하고 컬렉션 자체에 영향을 주지 않으면서 항목에 대해 작업을 수행할 수 있도록 합니다. 그런 다음 컬렉션은 `tap` 메서드에 의해 반환됩니다.
 
 ```
 collect([2, 4, 3, 1, 5])
@@ -3410,7 +3410,7 @@ $collection->all();
 #### `toArray()`
 
 <!-- The `toArray` method converts the collection into a plain PHP `array`. If the collection's values are [Eloquent](/docs/9.x/eloquent) models, the models will also be converted to arrays: -->
-`toArray` 메서드는 컬렉션을 일반 PHP `array`로 변환합니다. 만약 컬렉션의 값이 [Eloquent](/docs/9.x/eloquent) 모델이라면, 그 모델들도 배열로 변환됩니다.
+`toArray` 메서드는 컬렉션을 일반 PHP `array`로 변환합니다. 컬렉션의 값이 [Eloquent](/docs/9.x/eloquent) 모델인 경우 모델도 배열로 변환됩니다.
 
 ```
 $collection = collect(['name' => 'Desk', 'price' => 200]);
@@ -3447,7 +3447,7 @@ $collection->toJson();
 #### `transform()`
 
 <!-- The `transform` method iterates over the collection and calls the given callback with each item in the collection. The items in the collection will be replaced by the values returned by the callback: -->
-`transform` 메서드는 컬렉션을 순회하면서 해당 콜백을 각 항목에 실행하고, 콜백이 반환한 값으로 컬렉션의 항목을 변경합니다.
+`transform` 메서드는 컬렉션을 반복하고 컬렉션의 각 항목에 대해 지정된 콜백을 호출합니다. 컬렉션의 항목은 콜백에서 반환된 값으로 대체됩니다.
 
 ```
 $collection = collect([1, 2, 3, 4, 5]);
@@ -3469,7 +3469,7 @@ $collection->all();
 #### `undot()`
 
 <!-- The `undot` method expands a single-dimensional collection that uses "dot" notation into a multi-dimensional collection: -->
-`undot` 메서드는 "dot" 표기법을 사용하는 1차원 컬렉션을 다차원 컬렉션으로 확장합니다.
+`undot` 메서드는 "점" 표기법을 사용하는 1차원 컬렉션을 다차원 컬렉션으로 확장합니다.
 
 ```
 $person = collect([
@@ -3508,7 +3508,7 @@ $person->toArray();
 #### `union()`
 
 <!-- The `union` method adds the given array to the collection. If the given array contains keys that are already in the original collection, the original collection's values will be preferred: -->
-`union` 메서드는 주어진 배열을 컬렉션에 합칩니다. 만약 주어진 배열의 키가 기존 컬렉션에도 있다면, 기존 컬렉션의 값이 우선 사용됩니다.
+`union` 메서드는 주어진 배열을 컬렉션에 추가합니다. 주어진 배열에 원래 컬렉션에 이미 있는 키가 포함되어 있으면 원래 컬렉션의 값이 선호됩니다.
 
 ```
 $collection = collect([1 => ['a'], 2 => ['b']]);
@@ -3525,7 +3525,7 @@ $union->all();
 #### `unique()`
 
 <!-- The `unique` method returns all of the unique items in the collection. The returned collection keeps the original array keys, so in the following example we will use the [`values`](#method-values) method to reset the keys to consecutively numbered indexes: -->
-`unique` 메서드는 컬렉션에서 중복되지 않는 모든 항목을 반환합니다. 반환되는 컬렉션은 원래의 키를 유지하므로, 아래 예제에선 키를 연속적인 인덱스로 재정렬하기 위해 [`values`](#method-values) 메서드를 함께 사용합니다.
+`unique` 메서드는 컬렉션에서 중복되지 않는 항목만 반환합니다. 반환된 컬렉션은 기존의 배열 키를 그대로 유지하므로, 아래의 예시처럼 [`values`](#method-values) 메서드를 사용해 키를 연속적인 인덱스로 재설정할 수 있습니다.
 
 ```
 $collection = collect([1, 1, 2, 2, 3, 4, 2]);
@@ -3538,7 +3538,7 @@ $unique->values()->all();
 ```
 
 <!-- When dealing with nested arrays or objects, you may specify the key used to determine uniqueness: -->
-중첩된 배열이나 객체를 다룰 때는 고유성을 판단할 키를 지정할 수 있습니다.
+중첩된 배열이나 객체를 처리할 때 고유성을 결정하는 데 사용되는 키를 지정할 수 있습니다.
 
 ```
 $collection = collect([
@@ -3562,7 +3562,7 @@ $unique->values()->all();
 ```
 
 <!-- Finally, you may also pass your own closure to the `unique` method to specify which value should determine an item's uniqueness: -->
-마지막으로, `unique` 메서드에 클로저를 전달하여 항목의 고유성을 판단하는 값을 직접 지정할 수도 있습니다.
+마지막으로, 항목의 고유성을 결정해야 하는 값을 지정하기 위해 `unique` 메서드에 자체 클로저를 전달할 수도 있습니다.
 
 ```
 $unique = $collection->unique(function ($item) {
@@ -3592,7 +3592,7 @@ $unique->values()->all();
 #### `uniqueStrict()`
 
 <!-- This method has the same signature as the [`unique`](#method-unique) method; however, all values are compared using "strict" comparisons. -->
-이 메서드는 [`unique`](#method-unique) 메서드와 시그니처가 동일하나, 모든 값을 비교할 때 "엄격한(strict)" 비교를 사용합니다.
+이 메서드는 [`unique`](#method-unique) 메서드와 동일한 시그니처를 가지지만, 모든 값을 "엄격한(strict)" 비교로 판단하여 중복을 거릅니다.
 
 <a name="method-unless"></a>
 <!-- #### `unless()` -->
@@ -3635,7 +3635,7 @@ $collection->all();
 ```
 
 <!-- For the inverse of `unless`, see the [`when`](#method-when) method. -->
-`unless`의 반대 개념은 [`when`](#method-when) 메서드를 참고하세요.
+`unless`의 반대 동작을 원하면 [`when`](#method-when) 메서드를 참고하세요.
 
 <a name="method-unlessempty"></a>
 <!-- #### `unlessEmpty()` -->
@@ -3656,7 +3656,7 @@ $collection->all();
 #### `unwrap()`
 
 <!-- The static `unwrap` method returns the collection's underlying items from the given value when applicable: -->
-정적 메서드인 `unwrap`은 가능하다면, 주어진 값에서 컬렉션의 원본 항목을 반환합니다.
+정적 `unwrap` 메서드는 해당되는 경우 주어진 값에서 컬렉션의 기본 항목을 반환합니다.
 
 ```
 Collection::unwrap(collect('John Doe'));
@@ -3677,7 +3677,7 @@ Collection::unwrap('John Doe');
 #### `value()`
 
 <!-- The `value` method retrieves a given value from the first element of the collection: -->
-`value` 메서드는 컬렉션의 첫 번째 요소에서 지정한 키의 값을 반환합니다.
+`value` 메서드는 컬렉션의 첫 번째 요소에서 지정된 값을 검색합니다.
 
 ```
 $collection = collect([
@@ -3695,7 +3695,7 @@ $value = $collection->value('price');
 #### `values()`
 
 <!-- The `values` method returns a new collection with the keys reset to consecutive integers: -->
-`values` 메서드는 키가 연속된 정수로 재설정된 새로운 컬렉션을 반환합니다.
+`values` 메서드는 키가 연속된 정수로 재설정된 새 컬렉션을 반환합니다.
 
 ```
 $collection = collect([
@@ -3720,7 +3720,7 @@ $values->all();
 #### `when()`
 
 <!-- The `when` method will execute the given callback when the first argument given to the method evaluates to `true`. The collection instance and the first argument given to the `when` method will be provided to the closure: -->
-`when` 메서드는 메서드에 전달된 첫 번째 인자가 `true`로 평가되는 경우, 주어진 콜백을 실행합니다. 컬렉션 인스턴스와 함께 `when` 메서드에 전달된 첫 번째 인자의 값도 클로저로 전달됩니다.
+`when` 메서드는 메서드에 제공된 첫 번째 인수가 `true`로 평가될 때 지정된 콜백을 실행합니다. `when` 메서드는 컬렉션 인스턴스와 전달받은 첫 번째 인수를 클로저에 제공합니다.
 
 ```
 $collection = collect([1, 2, 3]);
@@ -3756,14 +3756,14 @@ $collection->all();
 ```
 
 <!-- For the inverse of `when`, see the [`unless`](#method-unless) method. -->
-`when`의 반대 개념은 [`unless`](#method-unless) 메서드를 참고하세요.
+`when`의 반대 동작을 원하실 경우 [`unless`](#method-unless) 메서드를 참고하세요.
 
 <a name="method-whenempty"></a>
 <!-- #### `whenEmpty()` -->
 #### `whenEmpty()`
 
 <!-- The `whenEmpty` method will execute the given callback when the collection is empty: -->
-컬렉션이 비어 있을 때, `whenEmpty` 메서드는 주어진 콜백을 실행합니다.
+`whenEmpty` 메서드는 컬렉션이 비어 있을 때 지정된 콜백을 실행합니다.
 
 ```
 $collection = collect(['Michael', 'Tom']);
@@ -3806,14 +3806,14 @@ $collection->all();
 ```
 
 <!-- For the inverse of `whenEmpty`, see the [`whenNotEmpty`](#method-whennotempty) method. -->
-`whenEmpty`의 반대 개념은 [`whenNotEmpty`](#method-whennotempty) 메서드를 참고하세요.
+`whenEmpty`의 반대 동작은 [`whenNotEmpty`](#method-whennotempty) 메서드를 참고하세요.
 
 <a name="method-whennotempty"></a>
 <!-- #### `whenNotEmpty()` -->
 #### `whenNotEmpty()`
 
 <!-- The `whenNotEmpty` method will execute the given callback when the collection is not empty: -->
-컬렉션이 비어 있지 않을 때, `whenNotEmpty` 메서드는 주어진 콜백을 실행합니다.
+`whenNotEmpty` 메서드는 컬렉션이 비어 있지 않을 때 지정된 콜백을 실행합니다.
 
 ```
 $collection = collect(['michael', 'tom']);
@@ -3856,7 +3856,7 @@ $collection->all();
 ```
 
 <!-- For the inverse of `whenNotEmpty`, see the [`whenEmpty`](#method-whenempty) method. -->
-`whenNotEmpty`의 반대 개념은 [`whenEmpty`](#method-whenempty) 메서드를 참고하세요.
+`whenNotEmpty`의 반대 동작은 [`whenEmpty`](#method-whenempty) 메서드를 참고하세요.
 
 <a name="method-where"></a>
 <!-- #### `where()` -->
@@ -3886,10 +3886,10 @@ $filtered->all();
 ```
 
 <!-- The `where` method uses "loose" comparisons when checking item values, meaning a string with an integer value will be considered equal to an integer of the same value. Use the [`whereStrict`](#method-wherestrict) method to filter using "strict" comparisons. -->
-`where` 메서드는 값 비교 시 "느슨한(loose)" 비교를 사용합니다. 즉, 정수 값의 문자열과 정수가 같은 값으로 간주됩니다. "엄격한(strict)" 비교를 사용해 필터링하려면 [`whereStrict`](#method-wherestrict) 메서드를 사용하세요.
+`where` 메서드는 값을 비교할 때 "느슨한(loose)" 비교를 사용합니다. 즉, 정수 값과 같은 값을 가진 문자열은 정수 값과 같다고 간주합니다. "엄격한(strict)" 비교를 사용하려면 [`whereStrict`](#method-wherestrict) 메서드를 사용하세요.
 
 <!-- Optionally, you may pass a comparison operator as the second parameter. Supported operators are: '===', '!==', '!=', '==', '=', '<>', '>', '<', '>=', and '<=': -->
-옵션으로, 두 번째 인자에 비교 연산자를 전달할 수 있습니다. 지원되는 연산자는: '===', '!==', '!=', '==', '=', '<>', '>', '<', '>=', '<=' 입니다.
+선택적으로 두 번째 인자로 비교 연산자를 전달할 수 있습니다. 지원되는 연산자는 '===', '!==', '!=', '==', '=', '<>', '>', '<', '>=', '<='입니다.
 
 ```
 $collection = collect([
@@ -3922,7 +3922,7 @@ $filtered->all();
 #### `whereBetween()`
 
 <!-- The `whereBetween` method filters the collection by determining if a specified item value is within a given range: -->
-`whereBetween` 메서드는 지정된 항목의 값이 주어진 범위 내에 있는지 판단하여 컬렉션을 필터링합니다.
+`whereBetween` 메서드는 지정된 항목 값이 지정된 범위 내에 있는지 확인하여 컬렉션을 필터링합니다.
 
 ```
 $collection = collect([
@@ -3951,7 +3951,7 @@ $filtered->all();
 #### `whereIn()`
 
 <!-- The `whereIn` method removes elements from the collection that do not have a specified item value that is contained within the given array: -->
-`whereIn` 메서드는 항목의 값이 주어진 배열에 포함되지 않은 요소를 컬렉션에서 제거합니다.
+`whereIn` 메서드는 컬렉션에서 지정된 키의 값이 주어진 배열에 포함되지 않는 요소를 제거합니다.
 
 ```
 $collection = collect([
@@ -3974,7 +3974,7 @@ $filtered->all();
 ```
 
 <!-- The `whereIn` method uses "loose" comparisons when checking item values, meaning a string with an integer value will be considered equal to an integer of the same value. Use the [`whereInStrict`](#method-whereinstrict) method to filter using "strict" comparisons. -->
-`whereIn` 메서드 역시 값 비교 시 "느슨한(loose)" 비교를 사용합니다. "엄격한(strict)" 비교를 사용해 필터링하려면 [`whereInStrict`](#method-whereinstrict) 메서드를 사용하세요.
+`whereIn` 메서드는 값을 비교할 때 "느슨한(loose)" 비교를 사용합니다. 즉, 정수 값과 같은 값을 가진 문자열은 정수 값과 같다고 간주합니다. "엄격한(strict)" 비교를 사용하려면 [`whereInStrict`](#method-whereinstrict) 메서드를 사용하세요.
 
 <a name="method-whereinstrict"></a>
 
@@ -3989,7 +3989,7 @@ $filtered->all();
 #### `whereInstanceOf()`
 
 <!-- The `whereInstanceOf` method filters the collection by a given class type: -->
-`whereInstanceOf` 메서드는 컬렉션에서 지정한 클래스 타입의 인스턴스만 필터링하여 반환합니다.
+`whereInstanceOf` 메서드는 지정한 클래스 타입의 인스턴스만 필터링하여 컬렉션에서 반환합니다.
 
 ```
 use App\Models\User;
@@ -4013,7 +4013,7 @@ $filtered->all();
 #### `whereNotBetween()`
 
 <!-- The `whereNotBetween` method filters the collection by determining if a specified item value is outside of a given range: -->
-`whereNotBetween` 메서드는 지정한 항목 값이 특정 범위 바깥에 있을 때만 해당 항목을 컬렉션에 남깁니다.
+`whereNotBetween` 메서드는 지정된 항목 값이 지정된 범위를 벗어나는지 확인하여 컬렉션을 필터링합니다.
 
 ```
 $collection = collect([
@@ -4041,7 +4041,7 @@ $filtered->all();
 #### `whereNotIn()`
 
 <!-- The `whereNotIn` method removes elements from the collection that have a specified item value that is contained within the given array: -->
-`whereNotIn` 메서드는 주어진 배열에 포함된 값을 가진 항목을 컬렉션에서 제거하여 반환합니다.
+`whereNotIn` 메서드는 컬렉션에서 지정된 키의 값이 주어진 배열에 포함되는 요소를 제거합니다.
 
 ```
 $collection = collect([
@@ -4064,7 +4064,7 @@ $filtered->all();
 ```
 
 <!-- The `whereNotIn` method uses "loose" comparisons when checking item values, meaning a string with an integer value will be considered equal to an integer of the same value. Use the [`whereNotInStrict`](#method-wherenotinstrict) method to filter using "strict" comparisons. -->
-`whereNotIn` 메서드는 항목의 값을 확인할 때 "느슨한(loose)" 비교를 사용합니다. 즉, 정수값을 가진 문자열은 같은 값의 정수와 같다고 간주합니다. "엄격(strict)" 비교로 필터링하려면 [`whereNotInStrict`](#method-wherenotinstrict) 메서드를 사용하세요.
+`whereNotIn` 메서드는 값을 비교할 때 "느슨한(loose)" 비교를 사용합니다. 즉, 정수 값과 같은 값을 가진 문자열은 정수 값과 같다고 간주합니다. "엄격한(strict)" 비교를 사용하려면 [`whereNotInStrict`](#method-wherenotinstrict) 메서드를 사용하세요.
 
 <a name="method-wherenotinstrict"></a>
 <!-- #### `whereNotInStrict()` -->
@@ -4078,7 +4078,7 @@ $filtered->all();
 #### `whereNotNull()`
 
 <!-- The `whereNotNull` method returns items from the collection where the given key is not `null`: -->
-`whereNotNull` 메서드는 지정한 키의 값이 `null`이 아닌 항목만 컬렉션에 남깁니다.
+`whereNotNull` 메서드는 컬렉션에서 지정된 키의 값이 `null`이 아닌 항목을 반환합니다.
 
 ```
 $collection = collect([
@@ -4104,7 +4104,7 @@ $filtered->all();
 #### `whereNull()`
 
 <!-- The `whereNull` method returns items from the collection where the given key is `null`: -->
-`whereNull` 메서드는 지정한 키의 값이 `null`인 항목만 컬렉션에 남깁니다.
+`whereNull` 메서드는 컬렉션에서 지정된 키의 값이 `null`인 항목을 반환합니다.
 
 ```
 $collection = collect([
@@ -4129,7 +4129,7 @@ $filtered->all();
 #### `wrap()`
 
 <!-- The static `wrap` method wraps the given value in a collection when applicable: -->
-정적 메서드인 `wrap`은 가능한 경우, 전달받은 값을 컬렉션으로 감쌉니다.
+정적 `wrap` 메서드는 해당되는 경우 컬렉션에 지정된 값을 래핑합니다.
 
 ```
 use Illuminate\Support\Collection;
@@ -4158,7 +4158,7 @@ $collection->all();
 #### `zip()`
 
 <!-- The `zip` method merges together the values of the given array with the values of the original collection at their corresponding index: -->
-`zip` 메서드는 원본 컬렉션 값과 전달받은 배열의 값을 각 인덱스별로 묶어서 새로운 컬렉션을 만듭니다.
+`zip` 메서드는 주어진 배열의 값을 해당 인덱스에 있는 원본 컬렉션의 값과 함께 병합합니다.
 
 ```
 $collection = collect(['Chair', 'Desk']);
@@ -4175,10 +4175,10 @@ $zipped->all();
 ## Higher Order Messages
 
 <!-- Collections also provide support for "higher order messages", which are short-cuts for performing common actions on collections. The collection methods that provide higher order messages are: [`average`](#method-average), [`avg`](#method-avg), [`contains`](#method-contains), [`each`](#method-each), [`every`](#method-every), [`filter`](#method-filter), [`first`](#method-first), [`flatMap`](#method-flatmap), [`groupBy`](#method-groupby), [`keyBy`](#method-keyby), [`map`](#method-map), [`max`](#method-max), [`min`](#method-min), [`partition`](#method-partition), [`reject`](#method-reject), [`skipUntil`](#method-skipuntil), [`skipWhile`](#method-skipwhile), [`some`](#method-some), [`sortBy`](#method-sortby), [`sortByDesc`](#method-sortbydesc), [`sum`](#method-sum), [`takeUntil`](#method-takeuntil), [`takeWhile`](#method-takewhile), and [`unique`](#method-unique). -->
-컬렉션에서는 "고차 메시지(Higher Order Messages)" 기능도 제공하여, 자주 사용하는 작업을 간단하게 작성할 수 있습니다. 고차 메시지를 지원하는 메서드는 다음과 같습니다: [`average`](#method-average), [`avg`](#method-avg), [`contains`](#method-contains), [`each`](#method-each), [`every`](#method-every), [`filter`](#method-filter), [`first`](#method-first), [`flatMap`](#method-flatmap), [`groupBy`](#method-groupby), [`keyBy`](#method-keyby), [`map`](#method-map), [`max`](#method-max), [`min`](#method-min), [`partition`](#method-partition), [`reject`](#method-reject), [`skipUntil`](#method-skipuntil), [`skipWhile`](#method-skipwhile), [`some`](#method-some), [`sortBy`](#method-sortby), [`sortByDesc`](#method-sortbydesc), [`sum`](#method-sum), [`takeUntil`](#method-takeuntil), [`takeWhile`](#method-takewhile), [`unique`](#method-unique).
+컬렉션은 "하이어 오더 메시지(higher order messages)"도 지원합니다. 이는 컬렉션에서 자주 사용하는 동작을 더 간단하게 호출할 수 있는 단축 표현 방식입니다. 하이어 오더 메시지를 지원하는 컬렉션 메서드는 [`average`](#method-average), [`avg`](#method-avg), [`contains`](#method-contains), [`each`](#method-each), [`every`](#method-every), [`filter`](#method-filter), [`first`](#method-first), [`flatMap`](#method-flatmap), [`groupBy`](#method-groupby), [`keyBy`](#method-keyby), [`map`](#method-map), [`max`](#method-max), [`min`](#method-min), [`partition`](#method-partition), [`reject`](#method-reject), [`skipUntil`](#method-skipuntil), [`skipWhile`](#method-skipwhile), [`some`](#method-some), [`sortBy`](#method-sortby), [`sortByDesc`](#method-sortbydesc), [`sum`](#method-sum), [`takeUntil`](#method-takeuntil), [`takeWhile`](#method-takewhile), [`unique`](#method-unique) 등이 있습니다.
 
 <!-- Each higher order message can be accessed as a dynamic property on a collection instance. For instance, let's use the `each` higher order message to call a method on each object within a collection: -->
-각 고차 메시지는 컬렉션 인스턴스의 동적 프로퍼티처럼 사용할 수 있습니다. 예를 들어, 컬렉션 안에 있는 각 객체의 메서드를 호출할 때 `each` 고차 메시지를 사용할 수 있습니다.
+각 고차 메시지는 컬렉션 인스턴스의 동적 속성으로 액세스할 수 있습니다. 예를 들어 `each` 고차 메시지를 사용하여 컬렉션 내의 각 개체에 대한 메서드를 호출해 보겠습니다.
 
 ```
 use App\Models\User;
@@ -4209,10 +4209,10 @@ return $users->sum->votes;
 > Laravel의 지연 컬렉션(Lazy Collection)을 학습하기 전에, 반드시 [PHP generators](https://www.php.net/manual/en/language.generators.overview.php)에 대해 먼저 익숙해지는 것이 좋습니다.
 
 <!-- To supplement the already powerful `Collection` class, the `LazyCollection` class leverages PHP's [generators](https://www.php.net/manual/en/language.generators.overview.php) to allow you to work with very large datasets while keeping memory usage low. -->
-이미 강력한 `Collection` 클래스를 보완하기 위해, `LazyCollection` 클래스는 PHP의 [generators](https://www.php.net/manual/en/language.generators.overview.php)를 활용하여, 매우 큰 데이터셋을 다루면서도 메모리 사용량을 낮게 유지할 수 있도록 해줍니다.
+이미 강력한 `Collection` 클래스를 보완하기 위해 `LazyCollection` 클래스는 PHP의 [generators](https://www.php.net/manual/en/language.generators.overview.php)를 활용하여 메모리 사용량을 낮게 유지하면서 매우 큰 데이터 세트로 작업할 수 있도록 해줍니다.
 
 <!-- For example, imagine your application needs to process a multi-gigabyte log file while taking advantage of Laravel's collection methods to parse the logs. Instead of reading the entire file into memory at once, lazy collections may be used to keep only a small part of the file in memory at a given time: -->
-예를 들어, 애플리케이션에서 여러 기가바이트 크기의 로그 파일을 처리하면서 Laravel의 컬렉션 메서드로 로그를 파싱해야 한다고 가정해봅시다. 전체 파일을 한 번에 메모리로 읽어들이는 대신, 지연 컬렉션을 사용하면 한 번에 파일의 일부만 메모리에 올리면서 처리할 수 있습니다.
+예를 들어, 애플리케이션이 로그를 구문 분석하기 위해 Laravel의 컬렉션 메서드를 활용하면서 멀티 기가바이트 로그 파일을 처리해야 한다고 가정해 보세요. 전체 파일을 한 번에 메모리로 읽는 대신, 한 번에 파일의 작은 부분만 메모리에 유지하기 위해 지연 컬렉션을 사용할 수 있습니다.
 
 ```
 use App\Models\LogEntry;
@@ -4232,7 +4232,7 @@ LazyCollection::make(function () {
 ```
 
 <!-- Or, imagine you need to iterate through 10,000 Eloquent models. When using traditional Laravel collections, all 10,000 Eloquent models must be loaded into memory at the same time: -->
-또 다른 예로, 10,000개의 Eloquent 모델을 반복해야 할 때, 기존의 Laravel 컬렉션을 사용하면 10,000개의 모델이 한 번에 모두 메모리에 적재됩니다.
+또는 10,000개의 Eloquent 모델을 반복(iterate)해야 하는 경우를 생각해보세요. 기존 Laravel 컬렉션을 사용할 경우, 모든 10,000개 Eloquent 모델이 한 번에 메모리에 적재됩니다.
 
 ```
 use App\Models\User;
@@ -4243,7 +4243,7 @@ $users = User::all()->filter(function ($user) {
 ```
 
 <!-- However, the query builder's `cursor` method returns a `LazyCollection` instance. This allows you to still only run a single query against the database but also only keep one Eloquent model loaded in memory at a time. In this example, the `filter` callback is not executed until we actually iterate over each user individually, allowing for a drastic reduction in memory usage: -->
-하지만 쿼리 빌더의 `cursor` 메서드는 `LazyCollection` 인스턴스를 반환하므로, 데이터베이스에는 쿼리를 한 번만 실행하고 메모리에는 한 번에 하나의 Eloquent 모델만 남길 수 있습니다. 다음 예제에서처럼, 실제로 각 사용자를 반복(iterate)할 때마다 `filter` 콜백이 실행되기 때문에, 메모리 사용량이 대폭 줄어듭니다.
+하지만 쿼리 빌더의 `cursor` 메서드는 `LazyCollection` 인스턴스를 반환합니다. 이를 통해 데이터베이스 쿼리는 한 번만 실행하지만, Eloquent 모델은 한 번에 하나만 메모리에 적재하게 됩니다. 이 예시에서 `filter` 콜백은 실제로 각 사용자를 개별적으로 순회할 때 실행되어, 메모리 사용량을 크게 줄일 수 있습니다.
 
 ```
 use App\Models\User;
@@ -4262,7 +4262,7 @@ foreach ($users as $user) {
 ### Creating Lazy Collections
 
 <!-- To create a lazy collection instance, you should pass a PHP generator function to the collection's `make` method: -->
-지연 컬렉션 인스턴스를 생성하려면, 컬렉션의 `make` 메서드에 PHP 제너레이터 함수를 전달해야 합니다.
+지연 컬렉션 인스턴스를 생성하려면 PHP 생성기 함수를 컬렉션의 `make` 메서드에 전달해야 합니다.
 
 ```
 use Illuminate\Support\LazyCollection;
@@ -4281,7 +4281,7 @@ LazyCollection::make(function () {
 ### The Enumerable Contract
 
 <!-- Almost all methods available on the `Collection` class are also available on the `LazyCollection` class. Both of these classes implement the `Illuminate\Support\Enumerable` contract, which defines the following methods: -->
-`Collection` 클래스에서 제공되는 거의 모든 메서드는 `LazyCollection` 클래스에서도 사용할 수 있습니다. 이 두 클래스는 모두 `Illuminate\Support\Enumerable` 계약을 구현하며, 이 계약에는 다음과 같은 메서드들이 정의되어 있습니다.
+`Collection` 클래스에서 사용할 수 있는 거의 모든 메서드는 `LazyCollection` 클래스에서도 사용할 수 있습니다. 이 두 클래스는 모두 다음 메서드를 정의하는 `Illuminate\Support\Enumerable` 컨트랙트를 구현합니다.
 
 <!-- <div class="collection-method-list" markdown="1"> -->
 <div class="collection-method-list" markdown="1">
@@ -4520,14 +4520,14 @@ LazyCollection::make(function () {
 ### Lazy Collection Methods
 
 <!-- In addition to the methods defined in the `Enumerable` contract, the `LazyCollection` class contains the following methods: -->
-`Enumerable` 계약에 정의된 메서드 외에도, `LazyCollection` 클래스에는 다음과 같은 메서드가 추가로 제공됩니다.
+`Enumerable` 컨트랙트에 정의된 메서드 외에도 `LazyCollection` 클래스에는 다음 메서드가 포함되어 있습니다.
 
 <a name="method-takeUntilTimeout"></a>
 <!-- #### `takeUntilTimeout()` -->
 #### `takeUntilTimeout()`
 
 <!-- The `takeUntilTimeout` method returns a new lazy collection that will enumerate values until the specified time. After that time, the collection will then stop enumerating: -->
-`takeUntilTimeout` 메서드는 지정한 시간까지 값을 열거하다가, 그 시간이 지나면 컬렉션 순회를 중단하는 새로운 지연 컬렉션을 반환합니다.
+`takeUntilTimeout` 메서드는 지정된 시간까지 값을 열거하는 새로운 지연 컬렉션을 반환합니다. 그 이후에는 컬렉션의 열거가 중지됩니다.
 
 ```
 $lazyCollection = LazyCollection::times(INF)
@@ -4565,7 +4565,7 @@ Invoice::pending()->cursor()
 #### `tapEach()`
 
 <!-- While the `each` method calls the given callback for each item in the collection right away, the `tapEach` method only calls the given callback as the items are being pulled out of the list one by one: -->
-`each` 메서드는 컬렉션의 모든 항목에 즉시 콜백을 실행하는 반면, `tapEach` 메서드는 항목이 컬렉션에서 하나씩 꺼내질 때마다 콜백을 실행합니다.
+`each` 메서드는 컬렉션의 각 항목에 대해 지정된 콜백을 즉시 호출하는 반면, `tapEach` 메서드는 항목을 목록에서 하나씩 가져올 때만 지정된 콜백을 호출합니다.
 
 ```
 // Nothing has been dumped so far...
@@ -4586,7 +4586,7 @@ $array = $lazyCollection->take(3)->all();
 #### `remember()`
 
 <!-- The `remember` method returns a new lazy collection that will remember any values that have already been enumerated and will not retrieve them again on subsequent collection enumerations: -->
-`remember` 메서드는 한 번 열거한 값은 기억하고, 컬렉션을 다시 순회할 때 이미 열거한 값을 다시 가져오지 않는 새로운 지연 컬렉션을 반환합니다.
+`remember` 메서드는 이미 열거된 모든 값을 기억하고 후속 컬렉션 열거에서 해당 값을 다시 검색하지 않는 새로운 지연 컬렉션을 반환합니다.
 
 ```
 // No query has been executed yet...

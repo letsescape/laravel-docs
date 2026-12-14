@@ -71,7 +71,7 @@ class PodcastController extends Controller
 ### Zero Configuration Resolution
 
 <!-- If a class has no dependencies or only depends on other concrete classes (not interfaces), the container does not need to be instructed on how to resolve that class. For example, you may place the following code in your `routes/web.php` file: -->
-어떤 클래스가 의존성이 없거나, 의존성이 모두 구체 클래스(인터페이스가 아님)라면, 컨테이너가 해당 클래스를 어떻게 해석해야 할지 미리 알려줄 필요가 없습니다. 예를 들어, 아래와 같이 `routes/web.php` 파일에 코드를 작성할 수 있습니다:
+클래스에 별도의 의존성이 없거나, 오로지 구체 클래스만(인터페이스가 아닌) 의존하는 경우, 해당 클래스를 어떻게 해결할지 서비스 컨테이너에 별도의 설정을 할 필요가 없습니다. 예를 들어, `routes/web.php` 파일에 아래와 같은 코드를 작성할 수 있습니다.
 
 ```php
 <?php
@@ -196,7 +196,7 @@ $this->app->singleton(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `singletonIf` method to register a singleton container binding only if a binding has not already been registered for the given type: -->
-또한, 이미 바인딩이 존재하지 않을 때만 싱글톤으로 등록하려면 `singletonIf` 메서드를 사용할 수 있습니다.
+`singletonIf` 메서드를 사용하면, 해당 타입에 바인딩이 등록되어 있지 않을 때만 새로 싱글턴 바인딩을 적용할 수 있습니다.
 
 ```php
 $this->app->singletonIf(Transistor::class, function (Application $app) {
@@ -243,7 +243,7 @@ $this->app->scoped(Transistor::class, function (Application $app) {
 ```
 
 <!-- You may use the `scopedIf` method to register a scoped container binding only if a binding has not already been registered for the given type: -->
-바인딩이 이미 존재하지 않을 때만 scoped 바인딩을 등록하려면 `scopedIf` 메서드를 사용합니다.
+`scopedIf` 메서드는 해당 타입에 바인딩이 미등록된 경우에만 범위 바인딩을 적용합니다.
 
 ```php
 $this->app->scopedIf(Transistor::class, function (Application $app) {
@@ -293,7 +293,7 @@ $this->app->instance(Transistor::class, $service);
 ### Binding Interfaces to Implementations
 
 <!-- A very powerful feature of the service container is its ability to bind an interface to a given implementation. For example, let's assume we have an `EventPusher` interface and a `RedisEventPusher` implementation. Once we have coded our `RedisEventPusher` implementation of this interface, we can register it with the service container like so: -->
-서비스 컨테이너의 강력한 기능 중 하나는 인터페이스와 구현체를 바인딩할 수 있다는 점입니다. 예를 들어, `EventPusher` 인터페이스와 이를 구현한 `RedisEventPusher` 구현체가 있다고 합시다. 이 인터페이스의 `RedisEventPusher` 구현체를 작성했다면, 아래와 같이 컨테이너에 등록할 수 있습니다.
+서비스 컨테이너의 강력한 기능 중 하나는 인터페이스와 구현체를 바인딩할 수 있다는 점입니다. 예를 들어, `EventPusher` 인터페이스와 이를 구현한 `RedisEventPusher` 구현체가 있다고 합시다. 이 인터페이스에 대한 `RedisEventPusher` 구현체를 작성했다면, 아래와 같이 서비스 컨테이너에 등록할 수 있습니다.
 
 ```php
 use App\Contracts\EventPusher;
@@ -303,7 +303,7 @@ $this->app->bind(EventPusher::class, RedisEventPusher::class);
 ```
 
 <!-- This statement tells the container that it should inject the `RedisEventPusher` when a class needs an implementation of `EventPusher`. Now we can type-hint the `EventPusher` interface in the constructor of a class that is resolved by the container. Remember, controllers, event listeners, middleware, and various other types of classes within Laravel applications are always resolved using the container: -->
-이렇게 등록하면, 컨테이너가 `EventPusher` 구현이 필요한 클래스에 자동으로 `RedisEventPusher`를 주입합니다. 이제 컨테이너가 해석하는 클래스의 생성자에서 `EventPusher` 인터페이스를 타입힌트로 지정할 수 있습니다. 컨트롤러, 이벤트 리스너, 미들웨어 등 다양한 클래스는 항상 컨테이너로 해석됩니다.
+이렇게 등록하면, 컨테이너가 `EventPusher` 구현이 필요한 클래스에 자동으로 `RedisEventPusher`를 주입합니다. 이제 컨테이너가 해석하는 클래스의 생성자에 `EventPusher` 인터페이스를 타입힌트로 지정할 수 있습니다. 컨트롤러, 이벤트 리스너, 미들웨어 등 Laravel 애플리케이션의 다양한 클래스는 항상 컨테이너로 해석된다는 점을 기억하세요.
 
 ```php
 use App\Contracts\EventPusher;
@@ -321,7 +321,7 @@ public function __construct(
 #### Bind Attribute
 
 <!-- Laravel also provides a `Bind` attribute for added convenience. You can apply this attribute to any interface to tell Laravel which implementation should be automatically injected whenever that interface is requested. When using the `Bind` attribute, there is no need to perform any additional service registration in your application's service providers. -->
-Laravel은 더 편리하게 사용할 수 있도록 `Bind` 속성도 제공합니다. 인터페이스에 이 속성을 지정하면, 해당 인터페이스가 요청될 때 어떤 구현체가 자동으로 주입되어야 하는지 Laravel이 알게 됩니다. `Bind` 속성을 사용하면, 추가적인 서비스 등록이 서비스 프로바이더에서 불필요합니다.
+Laravel은 더 편리하게 사용할 수 있도록 `Bind` 속성도 제공합니다. 인터페이스에 이 속성을 지정하면, 해당 인터페이스가 요청될 때 어떤 구현체가 자동으로 주입되어야 하는지 Laravel이 알게 됩니다. `Bind` 속성을 사용하면 애플리케이션의 서비스 프로바이더에서 추가적인 서비스 등록을 할 필요가 없습니다.
 
 <!-- In addition, multiple `Bind` attributes may be placed on an interface in order to configure a different implementation that should be injected for a given set of environments: -->
 또한, 하나의 인터페이스에 여러 개의 `Bind` 속성을 부여하여 환경별로 다른 구현체를 주입할 수 있습니다.
@@ -364,7 +364,7 @@ interface EventPusher
 ### Contextual Binding
 
 <!-- Sometimes you may have two classes that utilize the same interface, but you wish to inject different implementations into each class. For example, two controllers may depend on different implementations of the `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/master/contracts). Laravel provides a simple, fluent interface for defining this behavior: -->
-때때로 두 개의 클래스가 같은 인터페이스를 사용하지만 각각 다른 구현체가 주입되어야 할 때가 있습니다. 예를 들어, 두 컨트롤러가 각기 다른 `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/master/contracts) 구현체에 의존한다면, 아래와 같은 방식으로 컨텍스트 바인딩을 정의할 수 있습니다.
+때로는 서로 다른 구현체가 필요한 두 클래스가 동일한 인터페이스를 사용해야 하는 경우가 있습니다. 예를 들어, 두 컨트롤러가 각각 다른 `Illuminate\Contracts\Filesystem\Filesystem` [contract](/docs/master/contracts) 구현체에 의존해야 하는 상황에서, Laravel은 이를 위한 플루언트(체이닝) 방식의 API를 제공합니다.
 
 ```php
 use App\Http\Controllers\PhotoController;
@@ -515,7 +515,7 @@ class Config implements ContextualAttribute
 ### Binding Primitives
 
 <!-- Sometimes you may have a class that receives some injected classes, but also needs an injected primitive value such as an integer. You may easily use contextual binding to inject any value your class may need: -->
-클래스에 의존성 객체뿐 아니라 정수 등 기본 자료형 값을 주입하고 싶을 때, 컨텍스트 바인딩을 활용할 수 있습니다.
+클래스에 객체 의존성뿐 아니라, 정수와 같은 원시값(primitive)도 함께 주입해야 할 때가 있습니다. 컨텍스트 바인딩을 이용하면 원시값도 손쉽게 주입할 수 있습니다.
 
 ```php
 use App\Http\Controllers\UserController;
@@ -548,7 +548,7 @@ $this->app->when(ReportAggregator::class)
 ### Binding Typed Variadics
 
 <!-- Occasionally, you may have a class that receives an array of typed objects using a variadic constructor argument: -->
-가끔씩, 특정 클래스가 가변 인자(variadic)로 타입이 지정된 객체 배열을 받는 경우가 있습니다.
+가끔 클래스 생성자에서 동일한 타입의 객체를 여러 개, 가변 인수(variadic)로 받을 때가 있습니다.
 
 ```php
 <?php
@@ -677,7 +677,7 @@ $transistor = $this->app->make(Transistor::class);
 ```
 
 <!-- If some of your class's dependencies are not resolvable via the container, you may inject them by passing them as an associative array into the `makeWith` method. For example, we may manually pass the `$id` constructor argument required by the `Transistor` service: -->
-클래스의 일부 의존성이 컨테이너에서 해석되지 않는다면, `makeWith` 메서드로 연관 배열로 직접 값을 전달할 수 있습니다. 예를 들어, `Transistor` 서비스의 `$id` 생성자 인자를 수동으로 전달할 수 있습니다.
+만약 생성자에 컨테이너로 해결할 수 없는 의존값이 필요하다면, `makeWith` 메서드를 써서 연관 배열 형태로 직접 값을 전달할 수 있습니다. 예를 들어 `Transistor` 서비스에 `$id`라는 인자를 직접 전달하는 방법은 다음과 같습니다.
 
 ```php
 use App\Services\Transistor;
@@ -874,4 +874,4 @@ Route::get('/', function (ContainerInterface $container) {
 ```
 
 <!-- An exception is thrown if the given identifier can't be resolved. The exception will be an instance of `Psr\Container\NotFoundExceptionInterface` if the identifier was never bound. If the identifier was bound but was unable to be resolved, an instance of `Psr\Container\ContainerExceptionInterface` will be thrown. -->
-만약 전달된 식별자를 해석할 수 없으면 예외가 발생합니다. 해당 식별자가 한 번도 바인딩된 적이 없다면, `Psr\Container\NotFoundExceptionInterface`의 인스턴스가, 바인딩은 되어 있지만 해석에 실패하면 `Psr\Container\ContainerExceptionInterface`의 인스턴스가 throw 됩니다.
+주어진 식별자(identifier)를 해결할 수 없는 경우 예외가 발생합니다. 식별자가 한 번도 바인딩된 적이 없다면 `Psr\Container\NotFoundExceptionInterface` 예외가 발생합니다. 식별자가 바인딩은 되어 있지만 해결이 불가능하면, `Psr\Container\ContainerExceptionInterface` 예외가 발생합니다.

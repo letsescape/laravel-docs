@@ -15,7 +15,7 @@
 ## Introduction
 
 <!-- To give you a head start building your new Laravel application, we are happy to offer authentication and application starter kits. These kits automatically scaffold your application with the routes, controllers, and views you need to register and authenticate your application's users. -->
-새로운 Laravel 애플리케이션을 빠르게 시작할 수 있도록, Laravel은 인증 및 애플리케이션 스타터 키트를 제공합니다. 이 키트들은 회원가입과 인증에 필요한 라우트, 컨트롤러, 뷰 등을 자동으로 프로젝트에 구성해 줍니다.
+새로운 Laravel 애플리케이션을 빠르게 시작할 수 있도록, Laravel에서는 인증과 애플리케이션 스타터 키트를 제공합니다. 이 스타터 키트는 애플리케이션에서 사용자 등록 및 인증에 필요한 라우트, 컨트롤러, 뷰 등을 자동으로 만들어줍니다.
 
 <!-- While you are welcome to use these starter kits, they are not required. You are free to build your own application from the ground up by simply installing a fresh copy of Laravel. Either way, we know you will build something great! -->
 물론 이 스타터 키트들은 사용이 필수는 아닙니다. 깔끔하게 Laravel을 설치해서 처음부터 직접 애플리케이션을 만들어도 좋습니다. 어떤 방법을 선택하든, 멋진 결과를 만들어내실 거라 믿습니다!
@@ -25,10 +25,10 @@
 ## Laravel Breeze
 
 <!-- [Laravel Breeze](https://github.com/laravel/breeze) is a minimal, simple implementation of all of Laravel's [authentication features](/docs/10.x/authentication), including login, registration, password reset, email verification, and password confirmation. In addition, Breeze includes a simple "profile" page where the user may update their name, email address, and password. -->
-[Laravel Breeze](https://github.com/laravel/breeze)는 Laravel의 [authentication features](/docs/10.x/authentication) 전반(로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등)을 간단하고 최소한의 형태로 구현한 스타터 키트입니다. 또한 Breeze에는 사용자가 이름, 이메일 주소, 비밀번호를 수정할 수 있는 "프로필" 페이지도 포함되어 있습니다.
+[Laravel Breeze](https://github.com/laravel/breeze)는 로그인, 회원가입, 비밀번호 재설정, 이메일 인증, 비밀번호 확인 등 Laravel의 [authentication features](/docs/10.x/authentication)을 최소한의 간단한 구현으로 제공합니다. 또한 Breeze에는 사용자가 이름, 이메일, 비밀번호를 업데이트할 수 있는 "프로필" 페이지도 포함되어 있습니다.
 
 <!-- Laravel Breeze's default view layer is made up of simple [Blade templates](/docs/10.x/blade) styled with [Tailwind CSS](https://tailwindcss.com). Additionally, Breeze provides scaffolding options based on [Livewire](https://livewire.laravel.com) or [Inertia](https://inertiajs.com), with the choice of using Vue or React for the Inertia-based scaffolding. -->
-Laravel Breeze의 기본 뷰 레이어는 간단한 [Blade templates](/docs/10.x/blade)로 구성되며, [Tailwind CSS](https://tailwindcss.com)로 스타일링되어 있습니다. 또한, Breeze는 [Livewire](https://livewire.laravel.com) 또는 [Inertia](https://inertiajs.com) 기반 스캐폴딩 옵션도 제공하며, Inertia 기반 스캐폴딩에서는 Vue 혹은 React를 선택할 수 있습니다.
+Laravel Breeze의 기본 뷰 레이어는 [Blade templates](/docs/10.x/blade)과 [Tailwind CSS](https://tailwindcss.com)로 구성되어 있습니다. 추가로, [Livewire](https://livewire.laravel.com) 또는 [Inertia](https://inertiajs.com)를 기반으로 한 스캐폴딩 방식도 제공하며, Inertia 기반의 경우 Vue 또는 React 중 원하는 것을 선택할 수 있습니다.
 
 <!-- <img src="https://laravel.com/img/docs/breeze-register.png"/> -->
 <img src="https://laravel.com/img/docs/breeze-register.png" />
@@ -37,7 +37,7 @@ Laravel Breeze의 기본 뷰 레이어는 간단한 [Blade templates](/docs/10.x
 #### Laravel Bootcamp
 
 <!-- If you're new to Laravel, feel free to jump into the [Laravel Bootcamp](https://bootcamp.laravel.com). The Laravel Bootcamp will walk you through building your first Laravel application using Breeze. It's a great way to get a tour of everything that Laravel and Breeze have to offer. -->
-Laravel이 처음이라면 [Laravel Bootcamp](https://bootcamp.laravel.com)에 바로 도전해 보십시오. Laravel Bootcamp는 Breeze를 활용해 처음으로 Laravel 애플리케이션을 만드는 과정을 단계별로 안내합니다. Laravel과 Breeze의 핵심 기능을 한눈에 살펴볼 수 있는 좋은 방법입니다.
+Laravel을 처음 접하시는 분이라면, [Laravel Bootcamp](https://bootcamp.laravel.com)에 참여해 보시길 권장합니다. Laravel Bootcamp에서는 Breeze를 활용하여 Laravel 애플리케이션을 처음부터 만들어 보는 과정을 친절히 안내해줍니다. 이를 통해 Laravel과 Breeze가 제공하는 다양한 기능을 짧은 시간 안에 경험할 수 있습니다.
 
 <a name="laravel-breeze-installation"></a>
 <!-- ### Installation -->
@@ -54,7 +54,7 @@ composer require laravel/breeze --dev
 Composer로 Laravel Breeze 패키지를 설치한 후에는 `breeze:install` 아티즌 명령어를 실행할 수 있습니다. 이 명령어는 인증 뷰, 라우트, 컨트롤러 등 여러 리소스를 애플리케이션에 퍼블리시합니다. Breeze는 모든 코드를 여러분의 프로젝트로 복사하기 때문에, 기능과 구현을 완전히 직접 관리하고 확인할 수 있습니다.
 
 <!-- The `breeze:install` command will prompt you for your preferred frontend stack and testing framework: -->
-`breeze:install` 명령어를 실행하면, 선호하는 프론트엔드 스택과 테스트 프레임워크를 선택하라는 안내가 표시됩니다:
+`breeze:install` 명령어를 실행하면 프론트엔드 스택과 테스트 프레임워크에 대한 선호도를 선택할 수 있도록 안내가 나타납니다.
 
 ```shell
 php artisan breeze:install
@@ -69,7 +69,7 @@ npm run dev
 ### Breeze and Blade
 
 <!-- The default Breeze "stack" is the Blade stack, which utilizes simple [Blade templates](/docs/10.x/blade) to render your application's frontend. The Blade stack may be installed by invoking the `breeze:install` command with no other additional arguments and selecting the Blade frontend stack. After Breeze's scaffolding is installed, you should also compile your application's frontend assets: -->
-Breeze의 기본 "스택"은 Blade 스택으로, [Blade templates](/docs/10.x/blade)을 이용해 프론트엔드를 렌더링합니다. 단순하게 `breeze:install` 명령어를 아무 인자 없이 실행하고 Blade 프론트엔드 스택을 선택하면 설치할 수 있습니다. Breeze의 스캐폴딩을 마친 후에는 프론트엔드 에셋도 반드시 컴파일해야 합니다:
+Breeze의 기본 "스택"은 Blade 스택입니다. 이 스택은 직관적이고 간단한 [Blade templates](/docs/10.x/blade)을 사용해 애플리케이션의 프론트엔드를 렌더링합니다. Blade 스택은 특별한 추가 인자 없이 `breeze:install` 명령어 실행 시 Blade 프론트엔드 스택을 선택하면 설치할 수 있습니다. 스캐폴딩이 완료된 후에는 프론트엔드 자산도 함께 빌드해야 합니다.
 
 ```shell
 php artisan breeze:install
@@ -80,23 +80,23 @@ npm run dev
 ```
 
 <!-- Next, you may navigate to your application's `/login` or `/register` URLs in your web browser. All of Breeze's routes are defined within the `routes/auth.php` file. -->
-이제 웹 브라우저에서 `/login` 또는 `/register` URL로 이동해 직접 Breeze에서 제공하는 인증 페이지들을 확인할 수 있습니다. Breeze의 모든 라우트는 `routes/auth.php` 파일에 정의되어 있습니다.
+설치가 끝나면 웹 브라우저에서 애플리케이션의 `/login` 또는 `/register` 주소로 접속해 볼 수 있습니다. Breeze에서 사용되는 모든 라우트는 `routes/auth.php` 파일에 정의되어 있습니다.
 
 > [!NOTE]
-> 애플리케이션의 CSS 및 JavaScript를 컴파일하는 방법에 대해 더 알고 싶으시다면, Laravel의 [Vite documentation](/docs/10.x/vite#running-vite)를 참고하세요.
+> 애플리케이션의 CSS와 JavaScript 컴파일에 대해 더 자세히 알고 싶다면, Laravel의 [Vite documentation](/docs/10.x/vite#running-vite)를 참고하시기 바랍니다.
 
 <a name="breeze-and-livewire"></a>
 <!-- ### Breeze and Livewire -->
 ### Breeze and Livewire
 
 <!-- Laravel Breeze also offers [Livewire](https://livewire.laravel.com) scaffolding. Livewire is a powerful way of building dynamic, reactive, front-end UIs using just PHP. -->
-Laravel Breeze는 [Livewire](https://livewire.laravel.com) 스캐폴딩도 제공합니다. Livewire는 순수 PHP만으로 동적이고 반응형인 프론트엔드 UI를 쉽게 개발할 수 있는 강력한 도구입니다.
+Laravel Breeze는 [Livewire](https://livewire.laravel.com) 기반의 스캐폴딩도 제공하고 있습니다. Livewire는 PHP만으로 동적이고 반응성 높은 프론트엔드 UI를 만들 수 있게 해 주는 강력한 도구입니다.
 
 <!-- Livewire is a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like Vue and React. -->
-Livewire는 주로 Blade 템플릿을 사용하는 팀이, Vue나 React 같은 자바스크립트 기반 SPA 프레임워크보다 더 단순한 대안을 찾을 때 특히 잘 어울립니다.
+Livewire 스택은 Blade 템플릿을 선호하고, Vue나 React 같은 자바스크립트 중심 SPA 프레임워크 대신 좀 더 단순한 솔루션을 찾는 분들에게 적합합니다.
 
 <!-- To use the Livewire stack, you may select the Livewire frontend stack when executing the `breeze:install` Artisan command. After Breeze's scaffolding is installed, you should run your database migrations: -->
-Livewire 스택을 선택하려면 `breeze:install` 아티즌 명령어를 실행할 때 Livewire 프론트엔드 스택을 선택하면 됩니다. 스캐폴딩이 완료된 후엔 데이터베이스 마이그레이션을 진행해야 합니다:
+Livewire 스택을 사용하려면 `breeze:install` 아티즌 명령어 실행 시 Livewire 프론트엔드 스택을 선택하시면 됩니다. Breeze 스캐폴딩이 끝난 후에는 데이터베이스 마이그레이션을 실행해 마무리합니다.
 
 ```shell
 php artisan breeze:install
@@ -109,13 +109,13 @@ php artisan migrate
 ### Breeze and React / Vue
 
 <!-- Laravel Breeze also offers React and Vue scaffolding via an [Inertia](https://inertiajs.com) frontend implementation. Inertia allows you to build modern, single-page React and Vue applications using classic server-side routing and controllers. -->
-Laravel Breeze는 [Inertia](https://inertiajs.com) 프론트엔드 구현을 통해 React 및 Vue 기반 스캐폴딩도 지원합니다. Inertia를 활용하면, 익숙한 서버 사이드 라우팅과 컨트롤러 방식 그대로, 최신의 싱글 페이지 React 또는 Vue 애플리케이션을 개발할 수 있습니다.
+Laravel Breeze는 [Inertia](https://inertiajs.com) 기반으로 React와 Vue 스캐폴딩도 지원합니다. Inertia를 이용하면 전통적인 서버 사이드 라우팅과 컨트롤러 구조를 그대로 유지하면서도, 현대적인 싱글 페이지 React 또는 Vue 애플리케이션을 쉽게 만들 수 있습니다.
 
 <!-- Inertia lets you enjoy the frontend power of React and Vue combined with the incredible backend productivity of Laravel and lightning-fast [Vite](https://vitejs.dev) compilation. To use an Inertia stack, you may select the Vue or React frontend stacks when executing the `breeze:install` Artisan command. -->
-Inertia를 통해 React, Vue의 프론트엔드 개발 효율성과 Laravel의 강력한 백엔드, 그리고 [Vite](https://vitejs.dev)로 인한 빠른 컴파일 속도를 동시에 누릴 수 있습니다. Inertia 스택을 사용하려면 `breeze:install`을 실행할 때 Vue 또는 React 프론트엔드 스택을 선택하면 됩니다.
+Inertia를 사용하면 Laravel의 뛰어난 백엔드 생산성과 [Vite](https://vitejs.dev)로 빌드되는 빠른 프론트엔드(React, Vue)의 장점을 모두 누릴 수 있습니다. Inertia 스택을 사용하려면 `breeze:install` 명령어 실행 시 Vue 또는 React 프론트엔드 스택을 선택하면 됩니다.
 
 <!-- When selecting the Vue or React frontend stack, the Breeze installer will also prompt you to determine if you would like [Inertia SSR](https://inertiajs.com/server-side-rendering) or TypeScript support. After Breeze's scaffolding is installed, you should also compile your application's frontend assets: -->
-Vue나 React를 선택하면 Breeze 설치기는 [Inertia SSR](https://inertiajs.com/server-side-rendering)이나 TypeScript 지원 여부도 함께 설정할 수 있도록 안내합니다. 스캐폴딩이 마무리되면 프론트엔드 에셋도 반드시 컴파일해야 합니다:
+만약 Vue 또는 React 프론트엔드 스택을 선택한다면, Breeze 인스톨러가 [Inertia SSR](https://inertiajs.com/server-side-rendering)과 TypeScript 지원 여부도 함께 물어보게 됩니다. Breeze 스캐폴딩이 완료된 이후에는 프론트엔드 자산도 빌드해야 합니다.
 
 ```shell
 php artisan breeze:install
@@ -126,14 +126,14 @@ npm run dev
 ```
 
 <!-- Next, you may navigate to your application's `/login` or `/register` URLs in your web browser. All of Breeze's routes are defined within the `routes/auth.php` file. -->
-이후 웹 브라우저에서 `/login` 또는 `/register` 페이지로 접속하시면 됩니다. Breeze에서 정의된 모든 라우트는 `routes/auth.php` 파일에 있습니다.
+설치가 끝나면 웹 브라우저에서 애플리케이션의 `/login` 또는 `/register` 경로로 접속해 볼 수 있습니다. 모든 Breeze 라우트는 `routes/auth.php` 파일에 정의되어 있습니다.
 
 <a name="breeze-and-next"></a>
 <!-- ### Breeze and Next.js / API -->
 ### Breeze and Next.js / API
 
 <!-- Laravel Breeze can also scaffold an authentication API that is ready to authenticate modern JavaScript applications such as those powered by [Next](https://nextjs.org), [Nuxt](https://nuxt.com), and others. To get started, select the API stack as your desired stack when executing the `breeze:install` Artisan command: -->
-Laravel Breeze는 [Next](https://nextjs.org), [Nuxt](https://nuxt.com) 등과 같은 현대적인 자바스크립트 애플리케이션에서 인증할 수 있는 API 스캐폴딩도 제공합니다. 시작하려면 `breeze:install` 명령어를 실행할 때 원하는 스택으로 API 스택을 선택해 주세요:
+Laravel Breeze는 [Next](https://nextjs.org), [Nuxt](https://nuxt.com) 등 현대적인 JavaScript 프레임워크에서 사용할 수 있는 인증 API 스캐폴딩도 지원합니다. 시작하려면 `breeze:install` 아티즌 명령어 실행 시 API 스택을 선택하면 됩니다.
 
 ```shell
 php artisan breeze:install
@@ -149,17 +149,17 @@ php artisan migrate
 #### Next.js Reference Implementation
 
 <!-- Finally, you are ready to pair this backend with the frontend of your choice. A Next reference implementation of the Breeze frontend is [available on GitHub](https://github.com/laravel/breeze-next). This frontend is maintained by Laravel and contains the same user interface as the traditional Blade and Inertia stacks provided by Breeze. -->
-이제 백엔드와 원하는 프론트엔드를 연동할 준비가 끝났습니다. Breeze 프론트엔드의 Next.js 레퍼런스 구현체는 [available on GitHub](https://github.com/laravel/breeze-next)에서 확인할 수 있습니다. 이 프론트엔드는 Laravel에서 공식적으로 관리하며, 기존의 Blade 및 Inertia 스택과 동일한 사용자 인터페이스를 제공합니다.
+이제 백엔드를 원하는 프론트엔드와 연결할 준비가 완료되었습니다. Breeze 프론트엔드의 Next 참고 구현체는 [available on GitHub](https://github.com/laravel/breeze-next)에서 확인할 수 있습니다. 이 프론트엔드는 Laravel에서 공식적으로 관리되며, Breeze의 일반적인 Blade 및 Inertia 스택과 동일한 사용자 인터페이스를 제공합니다.
 
 <a name="laravel-jetstream"></a>
 <!-- ## Laravel Jetstream -->
 ## Laravel Jetstream
 
 <!-- While Laravel Breeze provides a simple and minimal starting point for building a Laravel application, Jetstream augments that functionality with more robust features and additional frontend technology stacks. **For those brand new to Laravel, we recommend learning the ropes with Laravel Breeze before graduating to Laravel Jetstream.** -->
-Laravel Breeze가 간단하고 최소한의 프로젝트 시작점을 제공한다면, Jetstream은 여기에 더 강력한 여러 기능과 다양한 프론트엔드 스택을 결합해줍니다. **Laravel을 처음 접하셨다면, 먼저 Laravel Breeze로 입문하시고 이후에 Jetstream을 활용해보는 것을 추천합니다.**
+Laravel Breeze가 간단하고 미니멀한 시작점이라면, Jetstream은 보다 강력하고 다양한 기능, 그리고 추가적인 프론트엔드 기술 스택을 통해 Breeze의 역할을 확장합니다. **Laravel이 처음이신 분들은 Laravel Breeze를 먼저 경험한 뒤, Jetstream을 도입해 보시길 권장합니다.**
 
 <!-- Jetstream provides a beautifully designed application scaffolding for Laravel and includes login, registration, email verification, two-factor authentication, session management, API support via Laravel Sanctum, and optional team management. Jetstream is designed using [Tailwind CSS](https://tailwindcss.com) and offers your choice of [Livewire](https://livewire.laravel.com) or [Inertia](https://inertiajs.com) driven frontend scaffolding. -->
-Jetstream은 멋지게 디자인된 애플리케이션 스캐폴딩을 제공하며, 로그인, 회원가입, 이메일 인증, 2단계 인증, 세션 관리, Laravel Sanctum을 통한 API 지원, 팀 관리(선택적) 등 다양한 기능을 포함합니다. Jetstream은 [Tailwind CSS](https://tailwindcss.com)를 활용해 디자인되었으며, [Livewire](https://livewire.laravel.com) 혹은 [Inertia](https://inertiajs.com) 기반 프론트엔드 스캐폴딩 중에서 선택할 수 있습니다.
+Jetstream은 Laravel에 아름답게 디자인된 애플리케이션 스캐폴딩을 제공하며, 로그인, 회원가입, 이메일 인증, 2단계 인증, 세션 관리, Laravel Sanctum을 통한 API 지원, 선택적인 팀 관리까지 폭넓은 기능을 지원합니다. Jetstream 역시 [Tailwind CSS](https://tailwindcss.com)로 디자인되어 있으며, [Livewire](https://livewire.laravel.com) 또는 [Inertia](https://inertiajs.com) 기반 프론트엔드 스캐폴딩 중 원하는 방식을 선택할 수 있습니다.
 
 <!-- Complete documentation for installing Laravel Jetstream can be found within the [official Jetstream documentation](https://jetstream.laravel.com). -->
-Laravel Jetstream의 설치에 관한 자세한 안내는 [official Jetstream documentation](https://jetstream.laravel.com)에서 확인할 수 있습니다.
+Laravel Jetstream의 설치 방법과 자세한 기능은 [official Jetstream documentation](https://jetstream.laravel.com)에서 확인하실 수 있습니다.

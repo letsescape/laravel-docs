@@ -42,17 +42,17 @@
 ## Introduction
 
 <!-- Laravel provides several different approaches to validate your application's incoming data. It is most common to use the `validate` method available on all incoming HTTP requests. However, we will discuss other approaches to validation as well. -->
-Laravel은 애플리케이션의 수신 데이터를 검증하기 위한 다양한 접근 방식을 제공합니다. 들어오는 모든 HTTP 요청에 사용할 수 있는 `validate` 메서드를 사용하는 것이 가장 일반적입니다. 그러나 검증에 대한 다른 접근 방식도 논의할 것입니다.
+Laravel은 애플리케이션으로 들어오는 데이터를 유효성 검증하기 위한 여러 가지 접근 방식을 제공합니다. 가장 일반적인 방법은 모든 들어오는 HTTP 요청에서 사용할 수 있는 `validate` 메서드를 사용하는 것입니다. 하지만 이 외의 유효성 검증 접근 방식도 함께 살펴보겠습니다.
 
 <!-- Laravel includes a wide variety of convenient validation rules that you may apply to data, even providing the ability to validate if values are unique in a given database table. We'll cover each of these validation rules in detail so that you are familiar with all of Laravel's validation features. -->
-Laravel에는 데이터에 적용할 수 있는 다양하고 편리한 유효성 검사 규칙이 포함되어 있으며, 특정 데이터베이스 테이블에서 값이 고유한지 유효성을 검사하는 기능도 제공합니다. Laravel의 모든 유효성 검사 기능에 익숙해질 수 있도록 이러한 각 유효성 검사 규칙을 자세히 다룰 것입니다.
+Laravel에는 데이터에 적용할 수 있는 편리한 유효성 검증 규칙이 매우 다양하게 포함되어 있으며, 특정 데이터베이스 테이블에서 값이 고유한지 검증하는 기능도 제공합니다. Laravel의 모든 유효성 검증 기능에 익숙해질 수 있도록 이러한 유효성 검증 규칙을 각각 자세히 다루겠습니다.
 
 <a name="validation-quickstart"></a>
 <!-- ## Validation Quickstart -->
 ## Validation Quickstart
 
 <!-- To learn about Laravel's powerful validation features, let's look at a complete example of validating a form and displaying the error messages back to the user. By reading this high-level overview, you'll be able to gain a good general understanding of how to validate incoming request data using Laravel: -->
-Laravel의 강력한 유효성 검사 기능에 대해 알아보려면 양식의 유효성을 검사하고 사용자에게 오류 메시지를 표시하는 전체 예를 살펴보겠습니다. 이 전반적인 개요를 읽으면 Laravel을 사용하여 수신 요청 데이터의 유효성을 검사하는 방법에 대한 일반적인 이해를 얻을 수 있습니다.
+Laravel의 강력한 유효성 검증 기능을 알아보기 위해, 폼을 유효성 검증하고 오류 메시지를 사용자에게 다시 표시하는 전체 예제를 살펴보겠습니다. 이 개괄적인 내용을 읽으면 Laravel을 사용해 들어오는 요청 데이터를 유효성 검증하는 방법을 전반적으로 이해할 수 있습니다.
 
 <a name="quick-defining-the-routes"></a>
 <!-- ### Defining the Routes -->
@@ -69,14 +69,14 @@ Route::post('/post', [PostController::class, 'store']);
 ```
 
 <!-- The `GET` route will display a form for the user to create a new blog post, while the `POST` route will store the new blog post in the database. -->
-`GET` 라우트는 사용자가 새 블로그 게시물을 만들 수 있는 양식을 표시하고, `POST` 라우트는 새 블로그 게시물을 데이터베이스에 저장합니다.
+`GET` 라우트는 사용자가 새 블로그 게시물을 작성할 수 있는 폼을 표시하고, `POST` 라우트는 새 블로그 게시물을 데이터베이스에 저장합니다.
 
 <a name="quick-creating-the-controller"></a>
 <!-- ### Creating the Controller -->
 ### Creating the Controller
 
 <!-- Next, let's take a look at a simple controller that handles incoming requests to these routes. We'll leave the `store` method empty for now: -->
-다음으로 이러한 라우트로 들어오는 요청을 처리하는 간단한 컨트롤러를 살펴보겠습니다. 지금은 `store` 메서드를 비워 두겠습니다.
+다음으로, 이 라우트로 들어오는 요청을 처리하는 간단한 컨트롤러를 살펴보겠습니다. 지금은 `store` 메서드를 비워 두겠습니다.
 
 ```php
 <?php
@@ -116,13 +116,13 @@ class PostController extends Controller
 ### Writing the Validation Logic
 
 <!-- Now we are ready to fill in our `store` method with the logic to validate the new blog post. To do this, we will use the `validate` method provided by the `Illuminate\Http\Request` object. If the validation rules pass, your code will keep executing normally; however, if validation fails, an `Illuminate\Validation\ValidationException` exception will be thrown and the proper error response will automatically be sent back to the user. -->
-이제 새 블로그 게시물의 유효성을 검사하는 논리로 `store` 메서드를 채울 준비가 되었습니다. 이를 위해 `Illuminate\Http\Request` 개체에서 제공하는 `validate` 메서드를 사용합니다. 유효성 검사 규칙을 통과하면 코드가 정상적으로 계속 실행됩니다. 그러나 유효성 검사가 실패하면 `Illuminate\Validation\ValidationException` 예외가 발생하고 적절한 오류 응답이 자동으로 사용자에게 다시 전송됩니다.
+이제 새 블로그 게시물을 유효성 검증하는 로직으로 `store` 메서드를 채울 준비가 되었습니다. 이를 위해 `Illuminate\Http\Request` 객체가 제공하는 `validate` 메서드를 사용합니다. 유효성 검증 규칙을 통과하면 코드는 정상적으로 계속 실행됩니다. 하지만 유효성 검증에 실패하면 `Illuminate\Validation\ValidationException` 예외가 발생하고, 적절한 오류 응답이 자동으로 사용자에게 다시 전송됩니다.
 
 <!-- If validation fails during a traditional HTTP request, a redirect response to the previous URL will be generated. If the incoming request is an XHR request, a [JSON response containing the validation error messages](#validation-error-response-format) will be returned. -->
-기존 HTTP 요청 중에 유효성 검사가 실패하면 이전 URL에 대한 리디렉션 응답이 생성됩니다. 들어오는 요청이 XHR 요청인 경우 [JSON response containing the validation error messages](#validation-error-response-format)이 반환됩니다.
+기존 HTTP 요청 중 유효성 검증에 실패하면 이전 URL로 리다이렉트 응답이 생성됩니다. 들어오는 요청이 XHR 요청이라면 [JSON response containing the validation error messages](#validation-error-response-format)이 반환됩니다.
 
 <!-- To get a better understanding of the `validate` method, let's jump back into the `store` method: -->
-`validate` 방법을 더 잘 이해하기 위해 `store` 방법으로 다시 돌아가 보겠습니다.
+`validate` 메서드를 더 잘 이해하기 위해 `store` 메서드로 다시 돌아가 보겠습니다.
 
 ```php
 /**
@@ -169,7 +169,7 @@ $validatedData = $request->validateWithBag('post', [
 #### Stopping on First Validation Failure
 
 <!-- Sometimes you may wish to stop running validation rules on an attribute after the first validation failure. To do so, assign the `bail` rule to the attribute: -->
-때로는 첫 번째 검증 실패 후 속성에 대한 검증 규칙 실행을 중지하고 싶을 수도 있습니다. 이렇게 하려면 `bail` 규칙을 속성에 할당합니다.
+때로는 특정 속성에서 첫 번째 유효성 검증 실패가 발생한 뒤 해당 속성의 나머지 유효성 검증 규칙 실행을 멈추고 싶을 수 있습니다. 그렇게 하려면 해당 속성에 `bail` 규칙을 할당합니다.
 
 ```php
 $request->validate([
@@ -186,7 +186,7 @@ $request->validate([
 #### A Note on Nested Attributes
 
 <!-- If the incoming HTTP request contains "nested" field data, you may specify these fields in your validation rules using "dot" syntax: -->
-수신되는 HTTP 요청에 "중첩" 필드 데이터가 포함되어 있는 경우 "점" 구문을 사용하여 유효성 검사 규칙에 다음 필드를 지정할 수 있습니다.
+들어오는 HTTP 요청에 "중첩된" 필드 데이터가 포함되어 있다면, "점" 문법을 사용해 유효성 검증 규칙에서 해당 필드를 지정할 수 있습니다.
 
 ```php
 $request->validate([
@@ -211,13 +211,13 @@ $request->validate([
 ### Displaying the Validation Errors
 
 <!-- So, what if the incoming request fields do not pass the given validation rules? As mentioned previously, Laravel will automatically redirect the user back to their previous location. In addition, all of the validation errors and [request input](/docs/12.x/requests#retrieving-old-input) will automatically be [flashed to the session](/docs/12.x/session#flash-data). -->
-그렇다면 수신 요청 필드가 지정된 유효성 검사 규칙을 통과하지 못하면 어떻게 될까요? 이전에 언급했듯이 Laravel은 자동으로 사용자를 이전 위치로 다시 리디렉션합니다. 또한 모든 유효성 검사 오류와 [request input](/docs/12.x/requests#retrieving-old-input)은 자동으로 [flashed to the session](/docs/12.x/session#flash-data)됩니다.
+그렇다면 들어오는 요청 필드가 주어진 유효성 검증 규칙을 통과하지 못하면 어떻게 될까요? 앞서 언급했듯이 Laravel은 사용자를 자동으로 이전 위치로 리다이렉트합니다. 또한 모든 유효성 검증 오류와 [request input](/docs/12.x/requests#retrieving-old-input)이 자동으로 [flashed to the session](/docs/12.x/session#flash-data)됩니다.
 
 <!-- An `$errors` variable is shared with all of your application's views by the `Illuminate\View\Middleware\ShareErrorsFromSession` middleware, which is provided by the `web` middleware group. When this middleware is applied an `$errors` variable will always be available in your views, allowing you to conveniently assume the `$errors` variable is always defined and can be safely used. The `$errors` variable will be an instance of `Illuminate\Support\MessageBag`. For more information on working with this object, [check out its documentation](#working-with-error-messages). -->
-`$errors` 변수는 `web` 미들웨어 그룹에서 제공하는 `Illuminate\View\Middleware\ShareErrorsFromSession` 미들웨어에 의해 애플리케이션의 모든 뷰와 공유됩니다. 이 미들웨어가 적용되면 `$errors` 변수는 뷰에서 항상 사용할 수 있으므로 `$errors` 변수가 항상 정의되어 안전하게 사용할 수 있다고 편리하게 가정할 수 있습니다. `$errors` 변수는 `Illuminate\Support\MessageBag`의 인스턴스가 됩니다. 이 개체 작업에 대한 자세한 내용은 [check out its documentation](#working-with-error-messages)을 참조하세요.
+`$errors` 변수는 `web` 미들웨어 그룹에서 제공하는 `Illuminate\View\Middleware\ShareErrorsFromSession` 미들웨어에 의해 애플리케이션의 모든 뷰와 공유됩니다. 이 미들웨어가 적용되면 `$errors` 변수는 항상 뷰에서 사용할 수 있으므로, `$errors` 변수가 항상 정의되어 있고 안전하게 사용할 수 있다고 간편하게 가정할 수 있습니다. `$errors` 변수는 `Illuminate\Support\MessageBag`의 인스턴스입니다. 이 객체를 다루는 방법에 대한 자세한 내용은 [check out its documentation](#working-with-error-messages)를 확인하세요.
 
 <!-- So, in our example, the user will be redirected to our controller's `create` method when validation fails, allowing us to display the error messages in the view: -->
-따라서 이 예에서는 유효성 검사가 실패하면 사용자가 컨트롤러의 `create` 메서드로 리디렉션되어 뷰에 오류 메시지를 표시할 수 있습니다.
+따라서 이 예제에서는 유효성 검증에 실패하면 사용자가 컨트롤러의 `create` 메서드로 리다이렉트되고, 뷰에서 오류 메시지를 표시할 수 있습니다.
 
 ```blade
 <!-- /resources/views/post/create.blade.php -->
@@ -242,13 +242,13 @@ $request->validate([
 #### Customizing the Error Messages
 
 <!-- Laravel's built-in validation rules each have an error message that is located in your application's `lang/en/validation.php` file. If your application does not have a `lang` directory, you may instruct Laravel to create it using the `lang:publish` Artisan command. -->
-Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `lang/en/validation.php` 파일에 있는 오류 메시지가 있습니다. 응용 프로그램에 `lang` 디렉터리가 없으면 `lang:publish` Artisan 명령을 사용하여 Laravel에 디렉터리를 생성하도록 지시할 수 있습니다.
+Laravel에 내장된 각 유효성 검증 규칙에는 애플리케이션의 `lang/en/validation.php` 파일에 위치한 오류 메시지가 있습니다. 애플리케이션에 `lang` 디렉터리가 없다면 `lang:publish` Artisan 명령어를 사용해 Laravel이 이 디렉터리를 생성하도록 지시할 수 있습니다.
 
 <!-- Within the `lang/en/validation.php` file, you will find a translation entry for each validation rule. You are free to change or modify these messages based on the needs of your application. -->
-`lang/en/validation.php` 파일 내에서 각 유효성 검사 규칙에 대한 번역 항목을 찾을 수 있습니다. 애플리케이션의 필요에 따라 이러한 메시지를 자유롭게 변경하거나 수정할 수 있습니다.
+`lang/en/validation.php` 파일 안에는 각 유효성 검증 규칙에 대한 번역 항목이 있습니다. 애플리케이션의 필요에 따라 이러한 메시지를 자유롭게 변경하거나 수정할 수 있습니다.
 
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/12.x/localization). -->
-또한 이 파일을 다른 언어 디렉터리에 복사하여 애플리케이션 언어에 대한 메시지를 번역할 수도 있습니다. Laravel 현지화에 대해 자세히 알아보려면 전체 [localization documentation](/docs/12.x/localization)를 확인하세요.
+또한 이 파일을 다른 언어 디렉터리로 복사해 애플리케이션 언어에 맞게 메시지를 번역할 수 있습니다. Laravel 현지화에 대해 더 알아보려면 전체 [localization documentation](/docs/12.x/localization)를 확인하세요.
 
 > [!WARNING]
 > 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되지 않습니다. Laravel의 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령을 통해 게시할 수 있습니다.
@@ -258,14 +258,14 @@ Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `la
 #### XHR Requests and Validation
 
 <!-- In this example, we used a traditional form to send data to the application. However, many applications receive XHR requests from a JavaScript powered frontend. When using the `validate` method during an XHR request, Laravel will not generate a redirect response. Instead, Laravel generates a [JSON response containing all of the validation errors](#validation-error-response-format). This JSON response will be sent with a 422 HTTP status code. -->
-이 예에서는 전통적인 양식을 사용하여 애플리케이션에 데이터를 보냈습니다. 그러나 많은 애플리케이션은 JavaScript 기반 프론트엔드에서 XHR 요청을 받습니다. XHR 요청 중에 `validate` 메서드를 사용하면 Laravel은 리디렉션 응답을 생성하지 않습니다. 대신, Laravel은 [JSON response containing all of the validation errors](#validation-error-response-format)을 생성합니다. 이 JSON 응답은 422 HTTP 상태 코드와 함께 전송됩니다.
+이 예제에서는 기존 폼을 사용해 애플리케이션으로 데이터를 전송했습니다. 하지만 많은 애플리케이션은 JavaScript 기반 프론트엔드에서 XHR 요청을 받습니다. XHR 요청 중에 `validate` 메서드를 사용하면 Laravel은 리다이렉트 응답을 생성하지 않습니다. 대신 Laravel은 [JSON response containing all of the validation errors](#validation-error-response-format)을 생성합니다. 이 JSON 응답은 422 HTTP 상태 코드와 함께 전송됩니다.
 
 <a name="the-at-error-directive"></a>
 <!-- #### The `@error` Directive -->
 #### The `@error` Directive
 
 <!-- You may use the `@error` [Blade](/docs/12.x/blade) directive to quickly determine if validation error messages exist for a given attribute. Within an `@error` directive, you may echo the `$message` variable to display the error message: -->
-`@error` [Blade](/docs/12.x/blade) 지시어를 사용하면 특정 속성에 대한 유효성 검사 오류 메시지가 있는지 빠르게 확인할 수 있습니다. `@error` 지시문 내에서 `$message` 변수를 에코하여 오류 메시지를 표시할 수 있습니다.
+`@error` [Blade](/docs/12.x/blade) 디렉티브를 사용하면 특정 속성에 대한 유효성 검증 오류 메시지가 존재하는지 빠르게 확인할 수 있습니다. `@error` 디렉티브 안에서는 `$message` 변수를 출력해 오류 메시지를 표시할 수 있습니다.
 
 ```blade
 <!-- /resources/views/post/create.blade.php -->
@@ -285,7 +285,7 @@ Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `la
 ```
 
 <!-- If you are using [named error bags](#named-error-bags), you may pass the name of the error bag as the second argument to the `@error` directive: -->
-[named error bags](#named-error-bags)을 사용하는 경우 오류 백의 이름을 `@error` 지시문의 두 번째 인수로 전달할 수 있습니다.
+[named error bags](#named-error-bags)을 사용한다면, 오류 백의 이름을 `@error` 디렉티브의 두 번째 인수로 전달할 수 있습니다.
 
 ```blade
 <input ... class="@error('title', 'post') is-invalid @enderror">
@@ -296,17 +296,17 @@ Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `la
 ### Repopulating Forms
 
 <!-- When Laravel generates a redirect response due to a validation error, the framework will automatically [flash all of the request's input to the session](/docs/12.x/session#flash-data). This is done so that you may conveniently access the input during the next request and repopulate the form that the user attempted to submit. -->
-유효성 검사 오류로 인해 Laravel이 리디렉션 응답을 생성하면 프레임워크는 자동으로 [flash all of the request's input to the session](/docs/12.x/session#flash-data)합니다. 이는 다음 요청 시 입력에 편리하게 액세스하고 사용자가 제출하려고 시도한 양식을 다시 채울 수 있도록 하기 위한 것입니다.
+Laravel이 유효성 검증 오류로 인해 리다이렉트 응답을 생성하면, 프레임워크는 자동으로 [flash all of the request's input to the session](/docs/12.x/session#flash-data)합니다. 이는 다음 요청에서 입력값에 편리하게 접근하고, 사용자가 제출하려고 했던 폼을 다시 채울 수 있도록 하기 위한 것입니다.
 
 <!-- To retrieve flashed input from the previous request, invoke the `old` method on an instance of `Illuminate\Http\Request`. The `old` method will pull the previously flashed input data from the [session](/docs/12.x/session): -->
-이전 요청에서 플래시된 입력을 가져오려면 `Illuminate\Http\Request` 인스턴스에서 `old` 메서드를 호출합니다. `old` 메서드는 [session](/docs/12.x/session)에서 이전에 플래시된 입력 데이터를 가져옵니다.
+이전 요청에서 플래시된 입력을 가져오려면 `Illuminate\Http\Request` 인스턴스에서 `old` 메서드를 호출합니다. `old` 메서드는 이전에 플래시된 입력 데이터를 [session](/docs/12.x/session)에서 가져옵니다.
 
 ```php
 $title = $request->old('title');
 ```
 
 <!-- Laravel also provides a global `old` helper. If you are displaying old input within a [Blade template](/docs/12.x/blade), it is more convenient to use the `old` helper to repopulate the form. If no old input exists for the given field, `null` will be returned: -->
-Laravel은 글로벌 `old` 도우미도 제공합니다. [Blade template](/docs/12.x/blade) 내에서 이전 입력을 표시하는 경우 `old` 도우미를 사용하여 양식을 다시 채우는 것이 더 편리합니다. 해당 필드에 대한 이전 입력이 없으면 `null`이 반환됩니다.
+Laravel은 전역 `old` 헬퍼도 제공합니다. [Blade template](/docs/12.x/blade) 안에서 이전 입력을 표시한다면, `old` 헬퍼를 사용해 폼을 다시 채우는 것이 더 편리합니다. 지정한 필드에 대한 이전 입력이 없으면 `null`이 반환됩니다.
 
 ```blade
 <input type="text" name="title" value="{{ old('title') }}">
@@ -317,7 +317,7 @@ Laravel은 글로벌 `old` 도우미도 제공합니다. [Blade template](/docs/
 ### A Note on Optional Fields
 
 <!-- By default, Laravel includes the `TrimStrings` and `ConvertEmptyStringsToNull` middleware in your application's global middleware stack. Because of this, you will often need to mark your "optional" request fields as `nullable` if you do not want the validator to consider `null` values as invalid. For example: -->
-기본적으로 Laravel에는 애플리케이션의 전역 미들웨어 스택에 `TrimStrings` 및 `ConvertEmptyStringsToNull` 미들웨어가 포함되어 있습니다. 이 때문에 유효성 검사기가 `null` 값을 유효하지 않은 것으로 간주하지 않도록 하려면 "선택적" 요청 필드를 `nullable`로 표시해야 하는 경우가 많습니다. 예를 들어:
+기본적으로 Laravel은 애플리케이션의 전역 미들웨어 스택에 `TrimStrings`와 `ConvertEmptyStringsToNull` 미들웨어를 포함합니다. 이 때문에 Validator가 `null` 값을 유효하지 않은 값으로 판단하지 않도록 하려면 "선택적" 요청 필드를 `nullable`로 표시해야 하는 경우가 많습니다. 예를 들어 다음과 같습니다.
 
 ```php
 $request->validate([
@@ -328,17 +328,17 @@ $request->validate([
 ```
 
 <!-- In this example, we are specifying that the `publish_at` field may be either `null` or a valid date representation. If the `nullable` modifier is not added to the rule definition, the validator would consider `null` an invalid date. -->
-이 예에서는 `publish_at` 필드가 `null` 또는 유효한 날짜 표현일 수 있음을 지정합니다. `nullable` 수정자가 규칙 정의에 추가되지 않으면 유효성 검사기는 `null`을 잘못된 날짜로 간주합니다.
+이 예제에서는 `publish_at` 필드가 `null`이거나 유효한 날짜 표현일 수 있다고 지정합니다. 규칙 정의에 `nullable` 수정자가 추가되지 않으면 Validator는 `null`을 유효하지 않은 날짜로 판단합니다.
 
 <a name="validation-error-response-format"></a>
 <!-- ### Validation Error Response Format -->
 ### Validation Error Response Format
 
 <!-- When your application throws a `Illuminate\Validation\ValidationException` exception and the incoming HTTP request is expecting a JSON response, Laravel will automatically format the error messages for you and return a `422 Unprocessable Entity` HTTP response. -->
-애플리케이션에서 `Illuminate\Validation\ValidationException` 예외가 발생하고 수신 HTTP 요청이 JSON 응답을 기대하는 경우 Laravel은 자동으로 오류 메시지 형식을 지정하고 `422 Unprocessable Entity` HTTP 응답을 반환합니다.
+애플리케이션이 `Illuminate\Validation\ValidationException` 예외를 발생시키고 들어오는 HTTP 요청이 JSON 응답을 기대하는 경우, Laravel은 오류 메시지를 자동으로 형식화하고 `422 Unprocessable Entity` HTTP 응답을 반환합니다.
 
 <!-- Below, you can review an example of the JSON response format for validation errors. Note that nested error keys are flattened into "dot" notation format: -->
-아래에서는 유효성 검사 오류에 대한 JSON 응답 형식의 예를 검토할 수 있습니다. 중첩된 오류 키는 "점" 표기법 형식으로 평면화됩니다.
+아래에서 유효성 검증 오류에 대한 JSON 응답 형식 예제를 확인할 수 있습니다. 중첩된 오류 키는 "점" 표기법 형식으로 평탄화됩니다.
 
 ```json
 {
@@ -370,17 +370,17 @@ $request->validate([
 ### Creating Form Requests
 
 <!-- For more complex validation scenarios, you may wish to create a "form request". Form requests are custom request classes that encapsulate their own validation and authorization logic. To create a form request class, you may use the `make:request` Artisan CLI command: -->
-보다 복잡한 유효성 검사 시나리오의 경우 "양식 요청"을 생성할 수 있습니다. 양식 요청은 자체 유효성 검사 및 권한 논리를 캡슐화하는 사용자 지정 요청 클래스입니다. 양식 요청 클래스를 생성하려면 `make:request` Artisan CLI 명령을 사용할 수 있습니다.
+더 복잡한 유효성 검증 시나리오에서는 "폼 요청"을 만들고 싶을 수 있습니다. 폼 요청은 자체 유효성 검증 및 인가 로직을 캡슐화하는 사용자 정의 요청 클래스입니다. 폼 요청 클래스를 만들려면 `make:request` Artisan CLI 명령어를 사용할 수 있습니다.
 
 ```shell
 php artisan make:request StorePostRequest
 ```
 
 <!-- The generated form request class will be placed in the `app/Http/Requests` directory. If this directory does not exist, it will be created when you run the `make:request` command. Each form request generated by Laravel has two methods: `authorize` and `rules`. -->
-생성된 양식 요청 클래스는 `app/Http/Requests` 디렉토리에 배치됩니다. 이 디렉터리가 없으면 `make:request` 명령을 실행할 때 생성됩니다. Laravel에 의해 생성된 각 양식 요청에는 `authorize` 및 `rules`의 두 가지 방법이 있습니다.
+생성된 폼 요청 클래스는 `app/Http/Requests` 디렉터리에 배치됩니다. 이 디렉터리가 존재하지 않으면 `make:request` 명령어를 실행할 때 생성됩니다. Laravel이 생성하는 각 폼 요청에는 `authorize`와 `rules`라는 두 메서드가 있습니다.
 
 <!-- As you might have guessed, the `authorize` method is responsible for determining if the currently authenticated user can perform the action represented by the request, while the `rules` method returns the validation rules that should apply to the request's data: -->
-짐작할 수 있듯이 `authorize` 메서드는 현재 인증된 사용자가 요청에 표시된 작업을 수행할 수 있는지 확인하는 역할을 담당하는 반면, `rules` 메서드는 요청 데이터에 적용해야 하는 유효성 검사 규칙을 반환합니다.
+예상할 수 있듯이 `authorize` 메서드는 현재 인증된 사용자가 해당 요청이 나타내는 작업을 수행할 수 있는지 판단하는 역할을 합니다. 반면 `rules` 메서드는 요청 데이터에 적용해야 하는 유효성 검증 규칙을 반환합니다.
 
 ```php
 /**
@@ -398,10 +398,10 @@ public function rules(): array
 ```
 
 > [!NOTE]
-> `rules` 메서드의 서명 내에서 필요한 종속성을 유형 힌트로 지정할 수 있습니다. Laravel [service container](/docs/12.x/container)를 통해 자동으로 해결됩니다.
+> `rules` 메서드 시그니처 안에서 필요한 의존성을 타입 힌트로 지정할 수 있습니다. 해당 의존성은 Laravel [service container](/docs/12.x/container)를 통해 자동으로 해결됩니다.
 
 <!-- So, how are the validation rules evaluated? All you need to do is type-hint the request on your controller method. The incoming form request is validated before the controller method is called, meaning you do not need to clutter your controller with any validation logic: -->
-그렇다면 유효성 검사 규칙은 어떻게 평가됩니까? 당신이 해야 할 일은 컨트롤러 메소드에 대한 요청을 유형 힌트하는 것뿐입니다. 들어오는 양식 요청은 컨트롤러 메서드가 호출되기 전에 유효성이 검사됩니다. 즉, 유효성 검사 논리로 컨트롤러를 복잡하게 만들 필요가 없습니다.
+그렇다면 유효성 검증 규칙은 어떻게 평가될까요? 컨트롤러 메서드에서 요청을 타입 힌트로 지정하기만 하면 됩니다. 들어오는 폼 요청은 컨트롤러 메서드가 호출되기 전에 유효성 검증됩니다. 즉, 컨트롤러에 유효성 검증 로직을 어지럽게 넣을 필요가 없습니다.
 
 ```php
 /**
@@ -425,20 +425,20 @@ public function store(StorePostRequest $request): RedirectResponse
 ```
 
 <!-- If validation fails, a redirect response will be generated to send the user back to their previous location. The errors will also be flashed to the session so they are available for display. If the request was an XHR request, an HTTP response with a 422 status code will be returned to the user including a [JSON representation of the validation errors](#validation-error-response-format). -->
-유효성 검사에 실패하면 사용자를 이전 위치로 다시 보내기 위한 리디렉션 응답이 생성됩니다. 오류는 세션에도 플래시되어 표시할 수 있습니다. 요청이 XHR 요청인 경우 422 상태 코드가 포함된 HTTP 응답이 [JSON representation of the validation errors](#validation-error-response-format)을 포함하여 사용자에게 반환됩니다.
+유효성 검증에 실패하면 사용자를 이전 위치로 되돌려 보내는 리다이렉트 응답이 생성됩니다. 오류도 세션에 플래시되어 표시할 수 있게 됩니다. 요청이 XHR 요청이었다면, [JSON representation of the validation errors](#validation-error-response-format)을 포함한 422 상태 코드의 HTTP 응답이 사용자에게 반환됩니다.
 
 > [!NOTE]
-> Inertia 기반 Laravel 프론트엔드에 실시간 양식 요청 확인을 추가해야 합니까? [Laravel Precognition](/docs/12.x/precognition)를 확인해보세요.
+> Inertia 기반 Laravel 프론트엔드에 실시간 폼 요청 유효성 검증을 추가해야 하나요? [Laravel Precognition](/docs/12.x/precognition)을 확인하세요.
 
 <a name="performing-additional-validation-on-form-requests"></a>
 <!-- #### Performing Additional Validation -->
 #### Performing Additional Validation
 
 <!-- Sometimes you need to perform additional validation after your initial validation is complete. You can accomplish this using the form request's `after` method. -->
-초기 검증이 완료된 후 추가 검증을 수행해야 하는 경우가 있습니다. 양식 요청의 `after` 메소드를 사용하여 이를 수행할 수 있습니다.
+때로는 초기 유효성 검증이 완료된 후 추가 유효성 검증을 수행해야 합니다. 폼 요청의 `after` 메서드를 사용해 이를 처리할 수 있습니다.
 
 <!-- The `after` method should return an array of callables or closures which will be invoked after validation is complete. The given callables will receive an `Illuminate\Validation\Validator` instance, allowing you to raise additional error messages if necessary: -->
-`after` 메소드는 검증이 완료된 후 호출될 콜러블 또는 클로저의 배열을 반환해야 합니다. 지정된 콜러블은 `Illuminate\Validation\Validator` 인스턴스를 수신하므로 필요한 경우 추가 오류 메시지를 표시할 수 있습니다.
+`after` 메서드는 유효성 검증이 완료된 뒤 호출될 콜러블 또는 클로저의 배열을 반환해야 합니다. 전달된 콜러블은 `Illuminate\Validation\Validator` 인스턴스를 받으므로, 필요하다면 추가 오류 메시지를 발생시킬 수 있습니다.
 
 ```php
 use Illuminate\Validation\Validator;
@@ -462,7 +462,7 @@ public function after(): array
 ```
 
 <!-- As noted, the array returned by the `after` method may also contain invokable classes. The `__invoke` method of these classes will receive an `Illuminate\Validation\Validator` instance: -->
-언급한 대로 `after` 메서드에서 반환된 배열에는 호출 가능한 클래스가 포함될 수도 있습니다. 이러한 클래스의 `__invoke` 메서드는 `Illuminate\Validation\Validator` 인스턴스를 수신합니다.
+앞서 설명한 것처럼, `after` 메서드가 반환하는 배열에는 invokable 클래스도 포함될 수 있습니다. 이러한 클래스의 `__invoke` 메서드는 `Illuminate\Validation\Validator` 인스턴스를 받습니다.
 
 ```php
 use App\Validation\ValidateShippingTime;
@@ -533,7 +533,7 @@ protected $redirectRoute = 'dashboard';
 ### Authorizing Form Requests
 
 <!-- The form request class also contains an `authorize` method. Within this method, you may determine if the authenticated user actually has the authority to update a given resource. For example, you may determine if a user actually owns a blog comment they are attempting to update. Most likely, you will interact with your [authorization gates and policies](/docs/12.x/authorization) within this method: -->
-양식 요청 클래스에는 `authorize` 메소드도 포함되어 있습니다. 이 방법 내에서 인증된 사용자가 실제로 특정 리소스를 업데이트할 권한이 있는지 확인할 수 있습니다. 예를 들어 사용자가 업데이트하려는 블로그 댓글을 실제로 소유하고 있는지 확인할 수 있습니다. 아마도 다음 방법 내에서 [authorization gates and policies](/docs/12.x/authorization)과 상호 작용하게 될 것입니다.
+Form request 클래스에는 `authorize` 메서드도 포함되어 있습니다. 이 메서드 안에서 인증된 사용자가 특정 리소스를 업데이트할 권한을 실제로 가지고 있는지 판단할 수 있습니다. 예를 들어, 사용자가 업데이트하려는 블로그 댓글을 실제로 소유하고 있는지 확인할 수 있습니다. 대부분의 경우 이 메서드 안에서 [authorization gates and policies](/docs/12.x/authorization)를 사용하게 됩니다.
 
 ```php
 use App\Models\Comment;
@@ -550,24 +550,24 @@ public function authorize(): bool
 ```
 
 <!-- Since all form requests extend the base Laravel request class, we may use the `user` method to access the currently authenticated user. Also, note the call to the `route` method in the example above. This method grants you access to the URI parameters defined on the route being called, such as the `{comment}` parameter in the example below: -->
-모든 양식 요청은 기본 Laravel 요청 클래스를 확장하므로 `user` 메소드를 사용하여 현재 인증된 사용자에 액세스할 수 있습니다. 또한 위 예제에서 `route` 메서드에 대한 호출을 확인하세요. 이 메소드는 호출되는 라우트에 정의된 URI 매개변수(예: 아래 예의 `{comment}` 매개변수)에 대한 액세스 권한을 부여합니다.
+모든 form request는 기본 Laravel request 클래스를 확장하므로, `user` 메서드를 사용하여 현재 인증된 사용자에 접근할 수 있습니다. 또한 위 예제에서 `route` 메서드를 호출하는 부분도 확인하세요. 이 메서드를 사용하면 아래 예제의 `{comment}` 매개변수처럼 호출된 route에 정의된 URI 매개변수에 접근할 수 있습니다.
 
 ```php
 Route::post('/comment/{comment}');
 ```
 
 <!-- Therefore, if your application is taking advantage of [route model binding](/docs/12.x/routing#route-model-binding), your code may be made even more succinct by accessing the resolved model as a property of the request: -->
-따라서 애플리케이션이 [route model binding](/docs/12.x/routing#route-model-binding)을 활용하는 경우 확인된 모델을 요청의 속성으로 액세스하여 코드를 더욱 간결하게 만들 수 있습니다.
+따라서 애플리케이션에서 [route model binding](/docs/12.x/routing#route-model-binding)을 활용하고 있다면, 해결된 모델을 request의 속성으로 접근하여 코드를 더 간결하게 만들 수 있습니다.
 
 ```php
 return $this->user()->can('update', $this->comment);
 ```
 
 <!-- If the `authorize` method returns `false`, an HTTP response with a 403 status code will automatically be returned and your controller method will not execute. -->
-`authorize` 메서드가 `false`를 반환하는 경우 403 상태 코드가 포함된 HTTP 응답이 자동으로 반환되고 컨트롤러 메서드가 실행되지 않습니다.
+`authorize` 메서드가 `false`를 반환하면 403 상태 코드를 가진 HTTP 응답이 자동으로 반환되며, 컨트롤러 메서드는 실행되지 않습니다.
 
 <!-- If you plan to handle authorization logic for the request in another part of your application, you may remove the `authorize` method completely, or simply return `true`: -->
-애플리케이션의 다른 부분에서 요청에 대한 권한 논리를 처리하려는 경우 `authorize` 메서드를 완전히 제거하거나 간단히 `true`를 반환할 수 있습니다.
+요청에 대한 인가 로직을 애플리케이션의 다른 부분에서 처리할 계획이라면, `authorize` 메서드를 완전히 제거하거나 단순히 `true`를 반환하면 됩니다.
 
 ```php
 /**
@@ -580,14 +580,14 @@ public function authorize(): bool
 ```
 
 > [!NOTE]
-> `authorize` 메서드의 서명 내에서 필요한 종속성을 유형 힌트로 지정할 수 있습니다. Laravel [service container](/docs/12.x/container)를 통해 자동으로 해결됩니다.
+> `authorize` 메서드 시그니처 안에는 필요한 모든 의존성을 type-hint할 수 있습니다. 해당 의존성은 Laravel [service container](/docs/12.x/container)를 통해 자동으로 resolve됩니다.
 
 <a name="customizing-the-error-messages"></a>
 <!-- ### Customizing the Error Messages -->
 ### Customizing the Error Messages
 
 <!-- You may customize the error messages used by the form request by overriding the `messages` method. This method should return an array of attribute / rule pairs and their corresponding error messages: -->
-`messages` 메소드를 재정의하여 양식 요청에 사용되는 오류 메시지를 사용자 지정할 수 있습니다. 이 메소드는 속성/규칙 쌍과 해당 오류 메시지로 이루어진 배열을 반환해야 합니다.
+`messages` 메서드를 오버라이드하여 form request에서 사용하는 에러 메시지를 커스터마이징할 수 있습니다. 이 메서드는 속성 / 규칙 쌍과 그에 대응하는 에러 메시지의 배열을 반환해야 합니다.
 
 ```php
 /**
@@ -609,7 +609,7 @@ public function messages(): array
 #### Customizing the Validation Attributes
 
 <!-- Many of Laravel's built-in validation rule error messages contain an `:attribute` placeholder. If you would like the `:attribute` placeholder of your validation message to be replaced with a custom attribute name, you may specify the custom names by overriding the `attributes` method. This method should return an array of attribute / name pairs: -->
-Laravel의 내장 유효성 검사 규칙 오류 메시지 중 상당수에는 `:attribute` 자리 표시자가 포함되어 있습니다. 유효성 검사 메시지의 `:attribute` 자리 표시자를 사용자 지정 속성 이름으로 바꾸려면 `attributes` 메서드를 재정의하여 사용자 지정 이름을 지정할 수 있습니다. 이 메소드는 속성/이름 쌍의 배열을 반환해야 합니다.
+Laravel에 내장된 많은 유효성 검증 규칙 에러 메시지에는 `:attribute` 플레이스홀더가 포함되어 있습니다. 유효성 검증 메시지의 `:attribute` 플레이스홀더를 커스텀 속성 이름으로 대체하고 싶다면, `attributes` 메서드를 오버라이드하여 커스텀 이름을 지정할 수 있습니다. 이 메서드는 속성 / 이름 쌍의 배열을 반환해야 합니다.
 
 ```php
 /**
@@ -630,7 +630,7 @@ public function attributes(): array
 ### Preparing Input for Validation
 
 <!-- If you need to prepare or sanitize any data from the request before you apply your validation rules, you may use the `prepareForValidation` method: -->
-유효성 검사 규칙을 적용하기 전에 요청의 데이터를 준비하거나 정제해야 하는 경우 `prepareForValidation` 메서드를 사용할 수 있습니다.
+유효성 검증 규칙을 적용하기 전에 요청의 데이터를 준비하거나 정리해야 한다면, `prepareForValidation` 메서드를 사용할 수 있습니다.
 
 ```php
 use Illuminate\Support\Str;
@@ -647,7 +647,7 @@ protected function prepareForValidation(): void
 ```
 
 <!-- Likewise, if you need to normalize any request data after validation is complete, you may use the `passedValidation` method: -->
-마찬가지로 유효성 검사가 완료된 후 요청 데이터를 정규화해야 하는 경우 `passedValidation` 메서드를 사용할 수 있습니다.
+마찬가지로, 유효성 검증이 완료된 뒤 요청 데이터를 정규화해야 한다면 `passedValidation` 메서드를 사용할 수 있습니다.
 
 ```php
 /**
@@ -664,7 +664,7 @@ protected function passedValidation(): void
 ## Manually Creating Validators
 
 <!-- If you do not want to use the `validate` method on the request, you may create a validator instance manually using the `Validator` [facade](/docs/12.x/facades). The `make` method on the facade generates a new validator instance: -->
-요청에 `validate` 메서드를 사용하지 않으려면 `Validator` [facade](/docs/12.x/facades)를 사용하여 수동으로 유효성 검사기 인스턴스를 생성할 수 있습니다. 파사드의 `make` 메소드는 새로운 유효성 검사기 인스턴스를 생성합니다:
+Request의 `validate` 메서드를 사용하고 싶지 않다면, `Validator` [facade](/docs/12.x/facades)를 사용하여 validator 인스턴스를 수동으로 생성할 수 있습니다. Facade의 `make` 메서드는 새로운 validator 인스턴스를 생성합니다.
 
 ```php
 <?php
@@ -708,16 +708,16 @@ class PostController extends Controller
 ```
 
 <!-- The first argument passed to the `make` method is the data under validation. The second argument is an array of the validation rules that should be applied to the data. -->
-`make` 메소드에 전달된 첫 번째 인수는 검증 중인 데이터입니다. 두 번째 인수는 데이터에 적용되어야 하는 유효성 검사 규칙의 배열입니다.
+`make` 메서드에 전달되는 첫 번째 인수는 유효성 검증 대상 데이터입니다. 두 번째 인수는 해당 데이터에 적용할 유효성 검증 규칙의 배열입니다.
 
 <!-- After determining whether the request validation failed, you may use the `withErrors` method to flash the error messages to the session. When using this method, the `$errors` variable will automatically be shared with your views after redirection, allowing you to easily display them back to the user. The `withErrors` method accepts a validator, a `MessageBag`, or a PHP `array`. -->
-요청 유효성 검사가 실패했는지 확인한 후 `withErrors` 메서드를 사용하여 오류 메시지를 세션에 플래시할 수 있습니다. 이 방법을 사용하면 리디렉션 후 `$errors` 변수가 뷰와 자동으로 공유되므로 해당 변수를 사용자에게 쉽게 다시 표시할 수 있습니다. `withErrors` 메서드는 유효성 검사기, `MessageBag` 또는 PHP `array`를 허용합니다.
+요청 유효성 검증이 실패했는지 판단한 뒤에는 `withErrors` 메서드를 사용하여 에러 메시지를 세션에 flash할 수 있습니다. 이 메서드를 사용하면 리디렉션 후 `$errors` 변수가 view와 자동으로 공유되어, 사용자에게 에러 메시지를 쉽게 다시 표시할 수 있습니다. `withErrors` 메서드는 validator, `MessageBag`, 또는 PHP `array`를 받을 수 있습니다.
 
 <!-- #### Stopping on First Validation Failure -->
 #### Stopping on First Validation Failure
 
 <!-- The `stopOnFirstFailure` method will inform the validator that it should stop validating all attributes once a single validation failure has occurred: -->
-`stopOnFirstFailure` 메소드는 단일 검증 실패가 발생하면 모든 속성 검증을 중지해야 함을 검증자에게 알립니다.
+`stopOnFirstFailure` 메서드는 하나의 유효성 검증 실패가 발생하는 즉시 모든 속성에 대한 유효성 검증을 중단해야 한다고 validator에 알립니다.
 
 ```php
 if ($validator->stopOnFirstFailure()->fails()) {
@@ -730,7 +730,7 @@ if ($validator->stopOnFirstFailure()->fails()) {
 ### Automatic Redirection
 
 <!-- If you would like to create a validator instance manually but still take advantage of the automatic redirection offered by the HTTP request's `validate` method, you may call the `validate` method on an existing validator instance. If validation fails, the user will automatically be redirected or, in the case of an XHR request, a [JSON response will be returned](#validation-error-response-format): -->
-유효성 검사기 인스턴스를 수동으로 생성하고 싶지만 여전히 HTTP 요청의 `validate` 메서드가 제공하는 자동 리디렉션을 활용하려는 경우 기존 유효성 검사기 인스턴스에서 `validate` 메서드를 호출할 수 있습니다. 유효성 검사에 실패하면 사용자가 자동으로 리디렉션되거나, XHR 요청의 경우 JSON 응답이 반환됩니다([JSON response will be returned](#validation-error-response-format)):
+Validator 인스턴스를 수동으로 생성하면서도 HTTP request의 `validate` 메서드가 제공하는 자동 리디렉션을 활용하고 싶다면, 기존 validator 인스턴스에서 `validate` 메서드를 호출할 수 있습니다. 유효성 검증이 실패하면 사용자는 자동으로 리디렉션되며, XHR 요청의 경우 JSON 응답이 반환됩니다([JSON response will be returned](#validation-error-response-format)).
 
 ```php
 Validator::make($request->all(), [
@@ -754,14 +754,14 @@ Validator::make($request->all(), [
 ### Named Error Bags
 
 <!-- If you have multiple forms on a single page, you may wish to name the `MessageBag` containing the validation errors, allowing you to retrieve the error messages for a specific form. To achieve this, pass a name as the second argument to `withErrors`: -->
-단일 페이지에 여러 양식이 있는 경우 유효성 검사 오류가 포함된 `MessageBag`의 이름을 지정하여 특정 양식에 대한 오류 메시지를 검색할 수 있습니다. 이를 달성하려면 이름을 `withErrors`의 두 번째 인수로 전달하십시오.
+한 페이지에 여러 form이 있다면, 유효성 검증 에러가 담긴 `MessageBag`에 이름을 붙여 특정 form의 에러 메시지만 가져오고 싶을 수 있습니다. 이를 위해 `withErrors`의 두 번째 인수로 이름을 전달합니다.
 
 ```php
 return redirect('/register')->withErrors($validator, 'login');
 ```
 
 <!-- You may then access the named `MessageBag` instance from the `$errors` variable: -->
-그런 다음 `$errors` 변수에서 명명된 `MessageBag` 인스턴스에 액세스할 수 있습니다.
+그런 다음 `$errors` 변수에서 이름이 지정된 `MessageBag` 인스턴스에 접근할 수 있습니다.
 
 ```blade
 {{ $errors->login->first('email') }}
@@ -772,7 +772,7 @@ return redirect('/register')->withErrors($validator, 'login');
 ### Customizing the Error Messages
 
 <!-- If needed, you may provide custom error messages that a validator instance should use instead of the default error messages provided by Laravel. There are several ways to specify custom messages. First, you may pass the custom messages as the third argument to the `Validator::make` method: -->
-필요한 경우 Laravel에서 제공하는 기본 오류 메시지 대신 유효성 검사기 인스턴스가 사용해야 하는 사용자 지정 오류 메시지를 제공할 수 있습니다. 사용자 지정 메시지를 지정하는 방법에는 여러 가지가 있습니다. 먼저, 사용자 지정 메시지를 `Validator::make` 메소드의 세 번째 인수로 전달할 수 있습니다.
+필요한 경우 Laravel이 제공하는 기본 에러 메시지 대신 validator 인스턴스가 사용할 커스텀 에러 메시지를 제공할 수 있습니다. 커스텀 메시지를 지정하는 방법은 여러 가지입니다. 먼저 `Validator::make` 메서드의 세 번째 인수로 커스텀 메시지를 전달할 수 있습니다.
 
 ```php
 $validator = Validator::make($input, $rules, $messages = [
@@ -781,7 +781,7 @@ $validator = Validator::make($input, $rules, $messages = [
 ```
 
 <!-- In this example, the `:attribute` placeholder will be replaced by the actual name of the field under validation. You may also utilize other placeholders in validation messages. For example: -->
-이 예에서 `:attribute` 자리 표시자는 유효성 검사 중인 필드의 실제 이름으로 대체됩니다. 유효성 검사 메시지에 다른 자리 표시자를 활용할 수도 있습니다. 예를 들어:
+이 예제에서 `:attribute` 플레이스홀더는 유효성 검증 중인 필드의 실제 이름으로 대체됩니다. 유효성 검증 메시지에서 다른 플레이스홀더도 사용할 수 있습니다. 예를 들면 다음과 같습니다.
 
 ```php
 $messages = [
@@ -797,7 +797,7 @@ $messages = [
 #### Specifying a Custom Message for a Given Attribute
 
 <!-- Sometimes you may wish to specify a custom error message only for a specific attribute. You may do so using "dot" notation. Specify the attribute's name first, followed by the rule: -->
-때로는 특정 속성에 대해서만 사용자 지정 오류 메시지를 지정하고 싶을 수도 있습니다. "점" 표기법을 사용하여 그렇게 할 수 있습니다. 먼저 속성 이름을 지정한 다음 규칙을 지정합니다.
+때로는 특정 속성에 대해서만 커스텀 에러 메시지를 지정하고 싶을 수 있습니다. 이때는 "dot" 표기법을 사용할 수 있습니다. 먼저 속성 이름을 지정하고, 그 뒤에 규칙을 이어서 지정합니다.
 
 ```php
 $messages = [
@@ -810,7 +810,7 @@ $messages = [
 #### Specifying Custom Attribute Values
 
 <!-- Many of Laravel's built-in error messages include an `:attribute` placeholder that is replaced with the name of the field or attribute under validation. To customize the values used to replace these placeholders for specific fields, you may pass an array of custom attributes as the fourth argument to the `Validator::make` method: -->
-Laravel에 내장된 오류 메시지 중 다수에는 검증 중인 필드 또는 속성의 이름으로 대체되는 `:attribute` 자리 표시자가 포함되어 있습니다. 특정 필드에 대해 이러한 자리 표시자를 대체하는 데 사용되는 값을 사용자 지정하려면 사용자 지정 속성 배열을 `Validator::make` 메소드의 네 번째 인수로 전달할 수 있습니다.
+Laravel의 내장 오류 메시지 중 다수는 유효성 검증 중인 필드 또는 속성 이름으로 대체되는 `:attribute` 플레이스홀더를 포함합니다. 특정 필드에서 이러한 플레이스홀더를 대체할 값을 사용자 정의하려면, `Validator::make` 메서드의 네 번째 인수로 사용자 정의 속성 배열을 전달할 수 있습니다:
 
 ```php
 $validator = Validator::make($input, $rules, $messages, [
@@ -823,7 +823,7 @@ $validator = Validator::make($input, $rules, $messages, [
 ### Performing Additional Validation
 
 <!-- Sometimes you need to perform additional validation after your initial validation is complete. You can accomplish this using the validator's `after` method. The `after` method accepts a closure or an array of callables which will be invoked after validation is complete. The given callables will receive an `Illuminate\Validation\Validator` instance, allowing you to raise additional error messages if necessary: -->
-초기 검증이 완료된 후 추가 검증을 수행해야 하는 경우가 있습니다. 유효성 검사기의 `after` 메서드를 사용하여 이를 수행할 수 있습니다. `after` 메소드는 검증이 완료된 후 호출될 콜러블 배열이나 클로저를 허용합니다. 지정된 콜러블은 `Illuminate\Validation\Validator` 인스턴스를 수신하므로 필요한 경우 추가 오류 메시지를 표시할 수 있습니다.
+초기 유효성 검증이 완료된 후 추가 유효성 검증을 수행해야 할 때가 있습니다. 이는 validator의 `after` 메서드를 사용하여 처리할 수 있습니다. `after` 메서드는 유효성 검증이 완료된 후 호출될 클로저 또는 호출 가능한 항목의 배열을 받습니다. 전달된 호출 가능한 항목은 `Illuminate\Validation\Validator` 인스턴스를 받으므로, 필요한 경우 추가 오류 메시지를 등록할 수 있습니다:
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -844,7 +844,7 @@ if ($validator->fails()) {
 ```
 
 <!-- As noted, the `after` method also accepts an array of callables, which is particularly convenient if your "after validation" logic is encapsulated in invokable classes, which will receive an `Illuminate\Validation\Validator` instance via their `__invoke` method: -->
-언급한 바와 같이, `after` 메소드는 콜러블 배열도 허용합니다. 이는 "검증 후" 로직이 `__invoke` 메소드를 통해 `Illuminate\Validation\Validator` 인스턴스를 수신하는 호출 가능 클래스에 캡슐화되어 있는 경우 특히 편리합니다.
+앞서 언급했듯이, `after` 메서드는 호출 가능한 항목의 배열도 받을 수 있습니다. 이는 "유효성 검증 이후" 로직이 호출 가능한 클래스에 캡슐화되어 있을 때 특히 편리합니다. 이 클래스들은 `__invoke` 메서드를 통해 `Illuminate\Validation\Validator` 인스턴스를 받습니다:
 
 ```php
 use App\Validation\ValidateShippingTime;
@@ -864,7 +864,7 @@ $validator->after([
 ## Working With Validated Input
 
 <!-- After validating incoming request data using a form request or a manually created validator instance, you may wish to retrieve the incoming request data that actually underwent validation. This can be accomplished in several ways. First, you may call the `validated` method on a form request or validator instance. This method returns an array of the data that was validated: -->
-양식 요청 또는 수동으로 생성된 유효성 검사기 인스턴스를 사용하여 들어오는 요청 데이터의 유효성을 검사한 후 실제로 유효성 검사를 거친 들어오는 요청 데이터를 검색할 수 있습니다. 이는 여러 가지 방법으로 수행할 수 있습니다. 먼저, 양식 요청이나 유효성 검사기 인스턴스에서 `validated` 메서드를 호출할 수 있습니다. 이 메소드는 검증된 데이터 배열을 반환합니다.
+form request 또는 수동으로 생성한 validator 인스턴스를 사용해 들어온 요청 데이터를 유효성 검증한 후, 실제로 유효성 검증을 거친 요청 데이터를 가져오고 싶을 수 있습니다. 이는 여러 방법으로 처리할 수 있습니다. 먼저 form request 또는 validator 인스턴스에서 `validated` 메서드를 호출할 수 있습니다. 이 메서드는 유효성 검증된 데이터의 배열을 반환합니다:
 
 ```php
 $validated = $request->validated();
@@ -873,7 +873,7 @@ $validated = $validator->validated();
 ```
 
 <!-- Alternatively, you may call the `safe` method on a form request or validator instance. This method returns an instance of `Illuminate\Support\ValidatedInput`. This object exposes `only`, `except`, and `all` methods to retrieve a subset of the validated data or the entire array of validated data: -->
-또는 양식 요청이나 유효성 검사기 인스턴스에서 `safe` 메서드를 호출할 수도 있습니다. 이 메소드는 `Illuminate\Support\ValidatedInput`의 인스턴스를 반환합니다. 이 객체는 검증된 데이터의 하위 집합 또는 검증된 데이터의 전체 배열을 검색하기 위해 `only`, `except` 및 `all` 메서드를 노출합니다.
+또는 form request나 validator 인스턴스에서 `safe` 메서드를 호출할 수 있습니다. 이 메서드는 `Illuminate\Support\ValidatedInput` 인스턴스를 반환합니다. 이 객체는 유효성 검증된 데이터의 일부 또는 전체 배열을 가져올 수 있도록 `only`, `except`, `all` 메서드를 제공합니다:
 
 ```php
 $validated = $request->safe()->only(['name', 'email']);
@@ -884,7 +884,7 @@ $validated = $request->safe()->all();
 ```
 
 <!-- In addition, the `Illuminate\Support\ValidatedInput` instance may be iterated over and accessed like an array: -->
-또한 `Illuminate\Support\ValidatedInput` 인스턴스는 배열처럼 반복되고 액세스될 수 있습니다.
+또한 `Illuminate\Support\ValidatedInput` 인스턴스는 반복할 수 있으며 배열처럼 접근할 수 있습니다:
 
 ```php
 // Validated data may be iterated...
@@ -899,14 +899,14 @@ $email = $validated['email'];
 ```
 
 <!-- If you would like to add additional fields to the validated data, you may call the `merge` method: -->
-검증된 데이터에 추가 필드를 추가하려면 `merge` 메소드를 호출하면 됩니다.
+유효성 검증된 데이터에 추가 필드를 더하고 싶다면 `merge` 메서드를 호출할 수 있습니다:
 
 ```php
 $validated = $request->safe()->merge(['name' => 'Taylor Otwell']);
 ```
 
 <!-- If you would like to retrieve the validated data as a [collection](/docs/12.x/collections) instance, you may call the `collect` method: -->
-검증된 데이터를 [collection](/docs/12.x/collections) 인스턴스로 검색하려면 `collect` 메소드를 호출할 수 있습니다.
+유효성 검증된 데이터를 [collection](/docs/12.x/collections) 인스턴스로 가져오고 싶다면 `collect` 메서드를 호출할 수 있습니다:
 
 ```php
 $collection = $request->safe()->collect();
@@ -917,14 +917,14 @@ $collection = $request->safe()->collect();
 ## Working With Error Messages
 
 <!-- After calling the `errors` method on a `Validator` instance, you will receive an `Illuminate\Support\MessageBag` instance, which has a variety of convenient methods for working with error messages. The `$errors` variable that is automatically made available to all views is also an instance of the `MessageBag` class. -->
-`Validator` 인스턴스에서 `errors` 메서드를 호출하면 오류 메시지 작업을 위한 다양하고 편리한 메서드가 있는 `Illuminate\Support\MessageBag` 인스턴스가 수신됩니다. 모든 뷰에서 자동으로 사용할 수 있는 `$errors` 변수도 `MessageBag` 클래스의 인스턴스입니다.
+`Validator` 인스턴스에서 `errors` 메서드를 호출하면 `Illuminate\Support\MessageBag` 인스턴스를 받게 됩니다. 이 인스턴스는 오류 메시지를 다루기 위한 다양한 편리한 메서드를 제공합니다. 모든 뷰에서 자동으로 사용할 수 있는 `$errors` 변수 역시 `MessageBag` 클래스의 인스턴스입니다.
 
 <a name="retrieving-the-first-error-message-for-a-field"></a>
 <!-- #### Retrieving the First Error Message for a Field -->
 #### Retrieving the First Error Message for a Field
 
 <!-- To retrieve the first error message for a given field, use the `first` method: -->
-특정 필드에 대한 첫 번째 오류 메시지를 검색하려면 `first` 메서드를 사용하세요.
+주어진 필드의 첫 번째 오류 메시지를 가져오려면 `first` 메서드를 사용합니다:
 
 ```php
 $errors = $validator->errors();
@@ -937,7 +937,7 @@ echo $errors->first('email');
 #### Retrieving All Error Messages for a Field
 
 <!-- If you need to retrieve an array of all the messages for a given field, use the `get` method: -->
-특정 필드에 대한 모든 메시지의 배열을 검색해야 하는 경우 `get` 메서드를 사용하세요.
+주어진 필드에 대한 모든 메시지 배열을 가져와야 한다면 `get` 메서드를 사용합니다:
 
 ```php
 foreach ($errors->get('email') as $message) {
@@ -946,7 +946,7 @@ foreach ($errors->get('email') as $message) {
 ```
 
 <!-- If you are validating an array form field, you may retrieve all of the messages for each of the array elements using the `*` character: -->
-배열 양식 필드의 유효성을 검사하는 경우 `*` 문자를 사용하여 각 배열 요소에 대한 모든 메시지를 검색할 수 있습니다.
+배열 form 필드를 유효성 검증하는 경우, `*` 문자를 사용해 각 배열 요소에 대한 모든 메시지를 가져올 수 있습니다:
 
 ```php
 foreach ($errors->get('attachments.*') as $message) {
@@ -959,7 +959,7 @@ foreach ($errors->get('attachments.*') as $message) {
 #### Retrieving All Error Messages for All Fields
 
 <!-- To retrieve an array of all messages for all fields, use the `all` method: -->
-모든 필드에 대한 모든 메시지의 배열을 검색하려면 `all` 메소드를 사용하십시오.
+모든 필드에 대한 모든 메시지 배열을 가져오려면 `all` 메서드를 사용합니다:
 
 ```php
 foreach ($errors->all() as $message) {
@@ -972,7 +972,7 @@ foreach ($errors->all() as $message) {
 #### Determining if Messages Exist for a Field
 
 <!-- The `has` method may be used to determine if any error messages exist for a given field: -->
-`has` 메소드는 특정 필드에 오류 메시지가 있는지 확인하는 데 사용될 수 있습니다.
+`has` 메서드는 주어진 필드에 오류 메시지가 있는지 확인하는 데 사용할 수 있습니다:
 
 ```php
 if ($errors->has('email')) {
@@ -985,13 +985,13 @@ if ($errors->has('email')) {
 ### Specifying Custom Messages in Language Files
 
 <!-- Laravel's built-in validation rules each have an error message that is located in your application's `lang/en/validation.php` file. If your application does not have a `lang` directory, you may instruct Laravel to create it using the `lang:publish` Artisan command. -->
-Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `lang/en/validation.php` 파일에 있는 오류 메시지가 있습니다. 응용 프로그램에 `lang` 디렉터리가 없으면 `lang:publish` Artisan 명령을 사용하여 Laravel에 디렉터리를 생성하도록 지시할 수 있습니다.
+Laravel의 각 내장 validation rule에는 애플리케이션의 `lang/en/validation.php` 파일에 위치한 오류 메시지가 있습니다. 애플리케이션에 `lang` 디렉터리가 없다면, `lang:publish` Artisan 명령어를 사용해 Laravel이 해당 디렉터리를 생성하도록 지시할 수 있습니다.
 
 <!-- Within the `lang/en/validation.php` file, you will find a translation entry for each validation rule. You are free to change or modify these messages based on the needs of your application. -->
-`lang/en/validation.php` 파일 내에서 각 유효성 검사 규칙에 대한 번역 항목을 찾을 수 있습니다. 애플리케이션의 필요에 따라 이러한 메시지를 자유롭게 변경하거나 수정할 수 있습니다.
+`lang/en/validation.php` 파일 안에는 각 validation rule에 대한 번역 항목이 있습니다. 애플리케이션의 필요에 따라 이 메시지들을 자유롭게 변경하거나 수정할 수 있습니다.
 
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/12.x/localization). -->
-또한 이 파일을 다른 언어 디렉터리에 복사하여 애플리케이션 언어에 대한 메시지를 번역할 수도 있습니다. Laravel 현지화에 대해 자세히 알아보려면 전체 [localization documentation](/docs/12.x/localization)를 확인하세요.
+또한 이 파일을 다른 언어 디렉터리로 복사하여 애플리케이션 언어에 맞게 메시지를 번역할 수 있습니다. Laravel 현지화에 대해 더 알아보려면 전체 [localization documentation](/docs/12.x/localization)를 확인하십시오.
 
 > [!WARNING]
 > 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되지 않습니다. Laravel의 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령을 통해 게시할 수 있습니다.
@@ -1001,7 +1001,7 @@ Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `la
 #### Custom Messages for Specific Attributes
 
 <!-- You may customize the error messages used for specified attribute and rule combinations within your application's validation language files. To do so, add your message customizations to the `custom` array of your application's `lang/xx/validation.php` language file: -->
-애플리케이션의 유효성 검사 언어 파일 내에서 지정된 속성 및 규칙 조합에 사용되는 오류 메시지를 사용자 지정할 수 있습니다. 이렇게 하려면 애플리케이션 `lang/xx/validation.php` 언어 파일의 `custom` 배열에 사용자 지정 메시지를 추가하세요.
+애플리케이션의 validation 언어 파일 안에서 지정된 속성과 rule 조합에 사용되는 오류 메시지를 사용자 정의할 수 있습니다. 이렇게 하려면 애플리케이션의 `lang/xx/validation.php` 언어 파일에 있는 `custom` 배열에 사용자 정의 메시지를 추가합니다:
 
 ```php
 'custom' => [
@@ -1017,7 +1017,7 @@ Laravel의 내장 유효성 검사 규칙에는 각각 애플리케이션의 `la
 ### Specifying Attributes in Language Files
 
 <!-- Many of Laravel's built-in error messages include an `:attribute` placeholder that is replaced with the name of the field or attribute under validation. If you would like the `:attribute` portion of your validation message to be replaced with a custom value, you may specify the custom attribute name in the `attributes` array of your `lang/xx/validation.php` language file: -->
-Laravel에 내장된 오류 메시지 중 다수에는 검증 중인 필드 또는 속성의 이름으로 대체되는 `:attribute` 자리 표시자가 포함되어 있습니다. 유효성 검사 메시지의 `:attribute` 부분을 사용자 지정 값으로 바꾸려면 `lang/xx/validation.php` 언어 파일의 `attributes` 배열에 사용자 지정 속성 이름을 지정할 수 있습니다.
+Laravel의 내장 오류 메시지 중 다수는 유효성 검증 중인 필드 또는 속성 이름으로 대체되는 `:attribute` 플레이스홀더를 포함합니다. validation 메시지의 `:attribute` 부분을 사용자 정의 값으로 대체하고 싶다면, `lang/xx/validation.php` 언어 파일의 `attributes` 배열에 사용자 정의 속성 이름을 지정할 수 있습니다:
 
 ```php
 'attributes' => [
@@ -1033,7 +1033,7 @@ Laravel에 내장된 오류 메시지 중 다수에는 검증 중인 필드 또�
 ### Specifying Values in Language Files
 
 <!-- Some of Laravel's built-in validation rule error messages contain a `:value` placeholder that is replaced with the current value of the request attribute. However, you may occasionally need the `:value` portion of your validation message to be replaced with a custom representation of the value. For example, consider the following rule that specifies that a credit card number is required if the `payment_type` has a value of `cc`: -->
-Laravel의 내장 유효성 검사 규칙 오류 메시지 중 일부에는 요청 속성의 현재 값으로 대체되는 `:value` 자리 표시자가 포함되어 있습니다. 그러나 때때로 유효성 검사 메시지의 `:value` 부분을 값의 사용자 지정 표현으로 바꿔야 할 수도 있습니다. 예를 들어, `payment_type`의 값이 `cc`인 경우 신용 카드 번호가 필요함을 지정하는 다음 규칙을 고려하십시오.
+Laravel의 일부 내장 validation rule 오류 메시지는 요청 속성의 현재 값으로 대체되는 `:value` 플레이스홀더를 포함합니다. 하지만 때로는 validation 메시지의 `:value` 부분을 해당 값의 사용자 정의 표현으로 대체해야 할 수 있습니다. 예를 들어, `payment_type` 값이 `cc`일 때 신용카드 번호가 필요하다고 지정하는 다음 rule을 살펴보십시오:
 
 ```php
 Validator::make($request->all(), [
@@ -1042,14 +1042,14 @@ Validator::make($request->all(), [
 ```
 
 <!-- If this validation rule fails, it will produce the following error message: -->
-이 유효성 검사 규칙이 실패하면 다음과 같은 오류 메시지가 생성됩니다.
+이 validation rule이 실패하면 다음 오류 메시지가 생성됩니다:
 
 ```text
 The credit card number field is required when payment type is cc.
 ```
 
 <!-- Instead of displaying `cc` as the payment type value, you may specify a more user-friendly value representation in your `lang/xx/validation.php` language file by defining a `values` array: -->
-`cc`를 결제 유형 값으로 표시하는 대신 `values` 배열을 정의하여 `lang/xx/validation.php` 언어 파일에 보다 사용자 친화적인 값 표현을 지정할 수 있습니다.
+결제 유형 값으로 `cc`를 표시하는 대신, `lang/xx/validation.php` 언어 파일에서 `values` 배열을 정의하여 더 사용자가 이해하기 쉬운 값 표현을 지정할 수 있습니다:
 
 ```php
 'values' => [
@@ -1063,7 +1063,7 @@ The credit card number field is required when payment type is cc.
 > 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되지 않습니다. Laravel의 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령을 통해 게시할 수 있습니다.
 
 <!-- After defining this value, the validation rule will produce the following error message: -->
-이 값을 정의한 후 유효성 검사 규칙은 다음과 같은 오류 메시지를 생성합니다.
+이 값을 정의한 후에는 validation rule이 다음 오류 메시지를 생성합니다:
 
 ```text
 The credit card number field is required when payment type is credit card.
@@ -1074,7 +1074,7 @@ The credit card number field is required when payment type is credit card.
 ## Available Validation Rules
 
 <!-- Below is a list of all available validation rules and their function: -->
-다음은 사용 가능한 모든 유효성 검사 규칙과 해당 기능의 목록입니다.
+아래는 사용할 수 있는 모든 validation rule과 그 기능의 목록입니다:
 
 <!-- #### Booleans -->
 #### Booleans
@@ -1453,7 +1453,7 @@ The credit card number field is required when payment type is credit card.
 ```
 
 <!-- Instead of passing a date string to be evaluated by `strtotime`, you may specify another field to compare against the date: -->
-`strtotime`에서 평가할 날짜 문자열을 전달하는 대신 날짜와 비교할 다른 필드를 지정할 수 있습니다.
+`strtotime`으로 평가할 날짜 문자열 대신, 비교 대상으로 다른 필드를 지정할 수도 있습니다.
 
 ```php
 'finish_date' => 'required|date|after:start_date'
@@ -1472,7 +1472,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `afterToday` and `todayOrAfter` methods may be used to fluently express the date and must be after today, or today or after, respectively: -->
-`afterToday` 및 `todayOrAfter` 메소드를 사용하면 날짜가 각각 오늘보다 뒤여야 하거나 오늘 또는 그 이후여야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
+`afterToday`와 `todayOrAfter` 메서드를 사용하면 날짜가 각각 오늘보다 뒤여야 하거나 오늘 또는 그 이후여야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
 
 ```php
 'start_date' => [
@@ -1633,7 +1633,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- The `beforeToday` and `todayOrBefore` methods may be used to fluently express the date and must be before today, or today or before, respectively: -->
-`beforeToday` 및 `todayOrBefore` 메소드를 사용하면 날짜가 각각 오늘보다 앞서야 하거나 오늘 또는 그 이전이어야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
+`beforeToday`와 `todayOrBefore` 메서드를 사용하면 날짜가 각각 오늘보다 앞서야 하거나 오늘 또는 그 이전이어야 한다는 조건을 플루언트 방식으로 표현할 수 있습니다.
 
 ```php
 'start_date' => [
@@ -1666,7 +1666,7 @@ use Illuminate\Validation\Rule;
 #### between:_min_,_max_
 
 <!-- The field under validation must have a size between the given _min_ and _max_ (inclusive). Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드의 크기는 지정된 _min_과 _max_(포함) 사이여야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 방식으로 평가됩니다.
+검증 대상 필드의 크기는 *min*과 _max_ 사이여야 하며 양쪽 경계값을 포함합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-boolean"></a>
 <!-- #### boolean -->
@@ -1748,7 +1748,7 @@ Validator::make($data, [
 #### date
 
 <!-- The field under validation must be a valid, non-relative date according to the `strtotime` PHP function. -->
-유효성 검사 중인 필드는 `strtotime` PHP 함수에 따라 유효한 비상대 날짜여야 합니다.
+유효성 검사가 진행되는 필드는 PHP의 `strtotime` 함수 기준으로 유효한(상대적인 값이 아닌) 날짜여야 합니다.
 
 <a name="rule-date-equals"></a>
 <!-- #### date_equals:_date_ -->
@@ -1762,7 +1762,7 @@ Validator::make($data, [
 #### date_format:_format_,...
 
 <!-- The field under validation must match one of the given _formats_. You should use **either** `date` or `date_format` when validating a field, not both. This validation rule supports all formats supported by PHP's [DateTime](https://www.php.net/manual/en/class.datetime.php) class. -->
-유효성 검사 중인 필드는 지정된 _formats_ 중 하나와 일치해야 합니다. 필드 유효성을 검사할 때 `date` 또는 `date_format` 중 하나만 사용해야 하며 둘 다 사용할 수는 없습니다. 이 유효성 검사 규칙은 PHP의 [DateTime](https://www.php.net/manual/en/class.datetime.php) 클래스에서 지원하는 모든 형식을 지원합니다.
+유효성 검증 중인 필드는 주어진 _formats_ 중 하나와 일치해야 합니다. 필드를 검증할 때 `date` 또는 `date_format` 중 **하나만** 사용해야 하며, 둘을 함께 사용하면 안 됩니다. 이 유효성 검증 규칙은 PHP의 [DateTime](https://www.php.net/manual/en/class.datetime.php) 클래스가 지원하는 모든 형식을 지원합니다.
 
 <!-- For convenience, date-based rules may be constructed using the fluent `date` rule builder: -->
 편의를 위해 `date` 규칙 빌더를 사용하여 날짜 기반 규칙을 구성할 수 있습니다.
@@ -1810,21 +1810,21 @@ use Illuminate\Validation\Rule;
 #### different:_field_
 
 <!-- The field under validation must have a different value than _field_. -->
-유효성 검사 중인 필드는 _field_와 다른 값을 가져야 합니다.
+검증 대상 필드의 값은 _field_ 필드의 값과 달라야 합니다.
 
 <a name="rule-digits"></a>
 <!-- #### digits:_value_ -->
 #### digits:_value_
 
 <!-- The integer under validation must have an exact length of _value_. -->
-검증 중인 정수의 정확한 길이는 _value_여야 합니다.
+검증 대상 정수는 정확히 _value_ 자리여야 합니다.
 
 <a name="rule-digits-between"></a>
 <!-- #### digits_between:_min_,_max_ -->
 #### digits_between:_min_,_max_
 
 <!-- The integer under validation must have a length between the given _min_ and _max_. -->
-검증 중인 정수는 지정된 _min_과 _max_ 사이의 길이를 가져야 합니다.
+검증 대상 정수의 자릿수는 _min_ 이상 _max_ 이하여야 합니다.
 
 <a name="rule-dimensions"></a>
 <!-- #### dimensions -->
@@ -1838,7 +1838,7 @@ use Illuminate\Validation\Rule;
 ```
 
 <!-- Available constraints are: _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, _ratio_. -->
-사용 가능한 제약 조건은 _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, _ratio_입니다.
+사용 가능한 제약 조건은 _min\_width_, _max\_width_, _min\_height_, _max\_height_, _width_, _height_, *ratio*입니다.
 
 <!-- A _ratio_ constraint should be represented as width divided by height. This can be specified either by a fraction like `3/2` or a float like `1.5`: -->
 _ratio_ 제약 조건은 너비를 높이로 나눈 값으로 표현되어야 합니다. 이는 `3/2`와 같은 분수 또는 `1.5`와 같은 부동소수점으로 지정할 수 있습니다.
@@ -1902,7 +1902,7 @@ Distinct는 기본적으로 느슨한 변수 비교를 사용합니다. 엄격�
 #### doesnt_end_with:_foo_,_bar_,...
 
 <!-- The field under validation must not end with one of the given values. -->
-유효성 검사 중인 필드는 지정된 값 중 하나로 끝나서는 안 됩니다.
+유효성 검사가 진행되는 필드는 지정한 값들로 끝나지 않아야 합니다.
 
 <a name="rule-email"></a>
 <!-- #### email -->
@@ -2033,14 +2033,14 @@ Rule::enum(ServerStatus::class)
 #### exclude
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods. -->
-유효성 검사 중인 필드는 `validate` 및 `validated` 메서드에서 반환된 요청 데이터에서 제외됩니다.
+검증 대상 필드는 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다.
 
 <a name="rule-exclude-if"></a>
 <!-- #### exclude_if:_anotherfield_,_value_ -->
 #### exclude_if:_anotherfield_,_value_
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods if the _anotherfield_ field is equal to _value_. -->
-_anotherfield_ 필드가 _value_와 같은 경우 유효성 검사 중인 필드는 `validate` 및 `validated` 메서드에서 반환된 요청 데이터에서 제외됩니다.
+_anotherfield_ 필드의 값이 *value*와 같으면 검증 대상 필드는 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다.
 
 <!-- If complex conditional exclusion logic is required, you may utilize the `Rule::excludeIf` method. This method accepts a boolean or a closure. When given a closure, the closure should return `true` or `false` to indicate if the field under validation should be excluded: -->
 복잡한 조건부 제외 논리가 필요한 경우 `Rule::excludeIf` 방법을 활용할 수 있습니다. 이 메소드는 부울 또는 클로저를 허용합니다. 클로저가 제공되면 클로저는 `true` 또는 `false`를 반환하여 유효성 검사 중인 필드를 제외해야 하는지 여부를 나타내야 합니다.
@@ -2063,7 +2063,7 @@ Validator::make($request->all(), [
 #### exclude_unless:_anotherfield_,_value_
 
 <!-- The field under validation will be excluded from the request data returned by the `validate` and `validated` methods unless _anotherfield_'s field is equal to _value_. If _value_ is `null` (`exclude_unless:name,null`), the field under validation will be excluded unless the comparison field is `null` or the comparison field is missing from the request data. -->
-유효성 검사 중인 필드는 _anotherfield_의 필드가 _value_와 같지 않으면 `validate` 및 `validated` 메서드에서 반환된 요청 데이터에서 제외됩니다. _value_가 `null`(`exclude_unless:name,null`)인 경우 비교 필드가 `null`이거나 요청 데이터에서 누락된 경우를 제외하고 유효성 검사 중인 필드가 제외됩니다.
+_anotherfield_ 필드의 값이 *value*와 같지 않으면 검증 대상 필드는 `validate` 및 `validated` 메서드가 반환하는 요청 데이터에서 제외됩니다. *value*가 `null`인 경우(`exclude_unless:name,null`), 비교 대상 필드가 `null`이거나 요청 데이터에 없으면 검증 대상 필드는 제외되지 않습니다.
 
 <a name="rule-exclude-with"></a>
 <!-- #### exclude_with:_anotherfield_ -->
@@ -2123,7 +2123,7 @@ Validator::make($request->all(), [
 ```
 
 <!-- If you would like to customize the query executed by the validation rule, you may use the `Rule` class to fluently define the rule. In this example, we'll also specify the validation rules as an array instead of using the `|` character to delimit them: -->
-유효성 검사 규칙에 의해 실행되는 쿼리를 사용자 지정하려면 `Rule` 클래스를 사용하여 규칙을 유연하게 정의할 수 있습니다. 이 예에서는 `|` 문자를 사용하여 구분하는 대신 유효성 검사 규칙을 배열로 지정합니다.
+유효성 검증 규칙이 실행하는 쿼리를 사용자 지정하려면 `Rule` 클래스를 사용하여 fluent 방식으로 규칙을 정의할 수 있습니다. 이 예제에서는 `|` 문자로 규칙을 구분하는 대신 배열로 유효성 검증 규칙을 지정합니다.
 
 ```php
 use Illuminate\Database\Query\Builder;
@@ -2183,21 +2183,21 @@ Validator::make($data, [
 #### filled
 
 <!-- The field under validation must not be empty when it is present. -->
-유효성 검사 중인 필드는 존재할 때 비어 있으면 안 됩니다.
+유효성 검사가 진행되는 필드는 존재한다면 빈 값이 아니어야 합니다.
 
 <a name="rule-gt"></a>
 <!-- #### gt:_field_ -->
 #### gt:_field_
 
 <!-- The field under validation must be greater than the given _field_ or _value_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드는 지정된 _field_ 또는 _value_보다 커야 합니다. 두 필드는 동일한 유형이어야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 규칙을 사용하여 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값 또는 *value*보다 커야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-gte"></a>
 <!-- #### gte:_field_ -->
 #### gte:_field_
 
 <!-- The field under validation must be greater than or equal to the given _field_ or _value_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드는 지정된 _field_ 또는 _value_보다 크거나 같아야 합니다. 두 필드는 동일한 유형이어야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 규칙을 사용하여 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값 또는 *value*보다 크거나 같아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-hex-color"></a>
 <!-- #### hex_color -->
@@ -2221,7 +2221,7 @@ Validator::make($data, [
 #### in:_foo_,_bar_,...
 
 <!-- The field under validation must be included in the given list of values. Since this rule often requires you to `implode` an array, the `Rule::in` method may be used to fluently construct the rule: -->
-유효성 검사 중인 필드는 지정된 값 목록에 포함되어야 합니다. 이 규칙에서는 배열을 `implode`해야 하는 경우가 많기 때문에 `Rule::in` 메서드를 사용하여 규칙을 원활하게 구성할 수 있습니다.
+유효성 검증 대상 필드는 주어진 값 목록에 포함되어야 합니다. 이 규칙은 배열을 `implode`해야 하는 경우가 많으므로, `Rule::in` 메서드를 사용하여 fluent 방식으로 규칙을 구성할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -2260,7 +2260,7 @@ Validator::make($input, [
 #### in_array:_anotherfield_.*
 
 <!-- The field under validation must exist in _anotherfield_'s values. -->
-유효성 검사 중인 필드는 _anotherfield_의 값에 있어야 합니다.
+검증 대상 필드는 _anotherfield_ 필드의 값 목록 중 하나여야 합니다.
 
 <a name="rule-in-array-keys"></a>
 <!-- #### in_array_keys:_value_.* -->
@@ -2295,49 +2295,49 @@ Validator::make($input, [
 #### ip
 
 <!-- The field under validation must be an IP address. -->
-검증 중인 필드는 IP 주소여야 합니다.
+검증 대상 필드는 IP 주소여야 합니다.
 
 <a name="ipv4"></a>
 <!-- #### ipv4 -->
 #### ipv4
 
 <!-- The field under validation must be an IPv4 address. -->
-검증 중인 필드는 IPv4 주소여야 합니다.
+검증 대상 필드는 IPv4 주소여야 합니다.
 
 <a name="ipv6"></a>
 <!-- #### ipv6 -->
 #### ipv6
 
 <!-- The field under validation must be an IPv6 address. -->
-검증 중인 필드는 IPv6 주소여야 합니다.
+검증 대상 필드는 IPv6 주소여야 합니다.
 
 <a name="rule-json"></a>
 <!-- #### json -->
 #### json
 
 <!-- The field under validation must be a valid JSON string. -->
-검증 중인 필드는 유효한 JSON 문자열이어야 합니다.
+검증 대상 필드는 올바른 JSON 문자열이어야 합니다.
 
 <a name="rule-lt"></a>
 <!-- #### lt:_field_ -->
 #### lt:_field_
 
 <!-- The field under validation must be less than the given _field_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드는 지정된 _field_보다 작아야 합니다. 두 필드는 동일한 유형이어야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 규칙을 사용하여 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값보다 작아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-lte"></a>
 <!-- #### lte:_field_ -->
 #### lte:_field_
 
 <!-- The field under validation must be less than or equal to the given _field_. The two fields must be of the same type. Strings, numerics, arrays, and files are evaluated using the same conventions as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드는 지정된 _field_보다 작거나 같아야 합니다. 두 필드는 동일한 유형이어야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 규칙을 사용하여 평가됩니다.
+검증 대상 필드의 값은 _field_ 필드의 값보다 작거나 같아야 합니다. 두 필드의 데이터 타입은 같아야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-lowercase"></a>
 <!-- #### lowercase -->
 #### lowercase
 
 <!-- The field under validation must be lowercase. -->
-유효성 검사 중인 필드는 소문자여야 합니다.
+검증 대상 필드는 모두 소문자여야 합니다.
 
 <a name="rule-list"></a>
 <!-- #### list -->
@@ -2351,21 +2351,21 @@ Validator::make($input, [
 #### mac_address
 
 <!-- The field under validation must be a MAC address. -->
-검증 중인 필드는 MAC 주소여야 합니다.
+검증 대상 필드는 MAC 주소여야 합니다.
 
 <a name="rule-max"></a>
 <!-- #### max:_value_ -->
 #### max:_value_
 
 <!-- The field under validation must be less than or equal to a maximum _value_. Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-유효성 검사 중인 필드는 최대 _value_보다 작거나 같아야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 방식으로 평가됩니다.
+검증 대상 필드는 _value_ 이하여야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-max-digits"></a>
 <!-- #### max_digits:_value_ -->
 #### max_digits:_value_
 
 <!-- The integer under validation must have a maximum length of _value_. -->
-검증 중인 정수의 최대 길이는 _value_여야 합니다.
+검증 대상 정수의 자릿수는 _value_ 이하여야 합니다.
 
 <a name="rule-mimetypes"></a>
 <!-- #### mimetypes:_text/plain_,... -->
@@ -2412,21 +2412,21 @@ Validator::make($input, [
 #### min:_value_
 
 <!-- The field under validation must have a minimum _value_. Strings, numerics, arrays, and files are evaluated in the same fashion as the [size](#rule-size) rule. -->
-검증 중인 필드에는 최소 _value_가 있어야 합니다. 문자열, 숫자, 배열 및 파일은 [size](#rule-size) 규칙과 동일한 방식으로 평가됩니다.
+검증 대상 필드는 _value_ 이상이어야 합니다. 문자열, 숫자, 배열, 파일은 [size](#rule-size) 규칙과 동일한 기준으로 평가됩니다.
 
 <a name="rule-min-digits"></a>
 <!-- #### min_digits:_value_ -->
 #### min_digits:_value_
 
 <!-- The integer under validation must have a minimum length of _value_. -->
-검증 중인 정수의 최소 길이는 _value_여야 합니다.
+검증 대상 정수의 자릿수는 _value_ 이상이어야 합니다.
 
 <a name="rule-multiple-of"></a>
 <!-- #### multiple_of:_value_ -->
 #### multiple_of:_value_
 
 <!-- The field under validation must be a multiple of _value_. -->
-검증 중인 필드는 _value_의 배수여야 합니다.
+검증 대상 필드는 *value*의 배수여야 합니다.
 
 <a name="rule-missing"></a>
 <!-- #### missing -->
@@ -2440,7 +2440,7 @@ Validator::make($input, [
 #### missing_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must not be present if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같은 경우 유효성 검사 중인 필드가 없어야 합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재해서는 안 됩니다.
 
 <a name="rule-missing-unless"></a>
 <!-- #### missing_unless:_anotherfield_,_value_ -->
@@ -2468,7 +2468,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 #### not_in:_foo_,_bar_,...
 
 <!-- The field under validation must not be included in the given list of values. The `Rule::notIn` method may be used to fluently construct the rule: -->
-유효성 검사 중인 필드는 지정된 값 목록에 포함되어서는 안 됩니다. `Rule::notIn` 메소드를 사용하여 규칙을 원활하게 구성할 수 있습니다.
+유효성 검증 중인 필드는 주어진 값 목록에 포함되어서는 안 됩니다. `Rule::notIn` 메서드를 사용하여 규칙을 플루언트 방식으로 구성할 수 있습니다.
 
 ```php
 use Illuminate\Validation\Rule;
@@ -2527,7 +2527,7 @@ Validator::make($data, [
 #### present_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같은 경우 유효성 검사 중인 필드가 있어야 합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재해야 합니다.
 
 <a name="rule-present-unless"></a>
 <!-- #### present_unless:_anotherfield_,_value_ -->
@@ -2579,7 +2579,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 #### prohibited_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be missing or empty if the _anotherfield_ field is equal to any _value_. A field is "empty" if it meets one of the following criteria: -->
-_anotherfield_ 필드가 임의의 _value_와 같은 경우 유효성 검사 중인 필드가 누락되거나 비어 있어야 합니다. 다음 기준 중 하나를 충족하는 경우 필드는 "비어 있습니다".
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -2632,7 +2632,7 @@ _anotherfield_ 필드가 `"no"`, `"off"`, `0`, `"0"`, `false` 또는 `"false"`�
 #### prohibited_unless:_anotherfield_,_value_,...
 
 <!-- The field under validation must be missing or empty unless the _anotherfield_ field is equal to any _value_. A field is "empty" if it meets one of the following criteria: -->
-_anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않은 경우 유효성 검사 중인 필드는 누락되거나 비어 있어야 합니다. 다음 기준 중 하나를 충족하는 경우 필드는 "비어 있습니다".
+_anotherfield_ 필드의 값이 지정한 _value_ 중 어느 것과도 같지 않으면 검증 대상 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -2656,7 +2656,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 #### prohibits:_anotherfield_,...
 
 <!-- If the field under validation is not missing or empty, all fields in _anotherfield_ must be missing or empty. A field is "empty" if it meets one of the following criteria: -->
-유효성 검사 중인 필드가 존재하고 비어 있지 않은 경우 _anotherfield_의 모든 필드가 누락되거나 비어 있어야 합니다. 다음 기준 중 하나를 충족하는 경우 필드는 "비어 있습니다".
+검증 대상 필드가 존재하고 비어 있지 않으면 *anotherfield*에 지정된 모든 필드는 없거나 비어 있어야 합니다. 다음 중 하나에 해당하면 필드가 "비어 있다"고 봅니다.
 
 <!-- <div class="content-list" markdown="1"> -->
 <div class="content-list" markdown="1">
@@ -2717,7 +2717,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 #### required_if:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present and not empty if the _anotherfield_ field is equal to any _value_. -->
-_anotherfield_ 필드가 임의의 _value_와 같은 경우 유효성 검사 중인 필드가 있어야 하며 비어 있어서는 안 됩니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 하나와 같으면 검증 대상 필드는 존재하고 비어 있지 않아야 합니다.
 
 <!-- If you would like to construct a more complex condition for the `required_if` rule, you may use the `Rule::requiredIf` method. This method accepts a boolean or a closure. When passed a closure, the closure should return `true` or `false` to indicate if the field under validation is required: -->
 `required_if` 규칙에 대해 더 복잡한 조건을 구성하려면 `Rule::requiredIf` 방법을 사용할 수 있습니다. 이 메소드는 부울 또는 클로저를 허용합니다. 클로저를 전달하면 클로저는 `true` 또는 `false`를 반환하여 유효성 검사 중인 필드가 필요한지 여부를 나타내야 합니다.
@@ -2754,7 +2754,7 @@ _anotherfield_ 필드가 `"no"`, `"off"`, `0`, `"0"`, `false` 또는 `"false"`�
 #### required_unless:_anotherfield_,_value_,...
 
 <!-- The field under validation must be present and not empty unless the _anotherfield_ field is equal to any _value_. This also means _anotherfield_ must be present in the request data unless _value_ is `null`. If _value_ is `null` (`required_unless:name,null`), the field under validation will be required unless the comparison field is `null` or the comparison field is missing from the request data. -->
-_anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않으면 유효성 검사 중인 필드는 존재해야 하며 비어 있어서는 안 됩니다. 이는 또한 _value_가 `null`이 아닌 한 요청 데이터에 _anotherfield_가 있어야 함을 의미합니다. _value_가 `null`(`required_unless:name,null`)인 경우 비교 필드가 `null`이거나 요청 데이터에서 누락된 경우를 제외하고 유효성 검사 중인 필드가 필요합니다.
+_anotherfield_ 필드의 값이 지정한 _value_ 중 어느 것과도 같지 않으면 검증 대상 필드는 존재하고 비어 있지 않아야 합니다. 또한 *value*가 `null`이 아닌 한 요청 데이터에 _anotherfield_ 필드가 있어야 합니다. *value*가 `null`인 경우(`required_unless:name,null`), 비교 대상 필드가 `null`이거나 요청 데이터에 없을 때만 검증 대상 필드가 필수가 아닙니다.
 
 <a name="rule-required-with"></a>
 <!-- #### required_with:_foo_,_bar_,... -->
@@ -2796,14 +2796,14 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 #### same:_field_
 
 <!-- The given _field_ must match the field under validation. -->
-주어진 _field_는 검증 중인 필드와 일치해야 합니다.
+_field_ 필드의 값은 검증 대상 필드의 값과 일치해야 합니다.
 
 <a name="rule-size"></a>
 <!-- #### size:_value_ -->
 #### size:_value_
 
 <!-- The field under validation must have a size matching the given _value_. For string data, _value_ corresponds to the number of characters. For numeric data, _value_ corresponds to a given integer value (the attribute must also have the `numeric` or `integer` rule). For an array, _size_ corresponds to the `count` of the array. For files, _size_ corresponds to the file size in kilobytes. Let's look at some examples: -->
-유효성 검사 중인 필드는 지정된 _value_와 일치하는 크기를 가져야 합니다. 문자열 데이터의 경우 _value_는 문자 수에 해당합니다. 숫자 데이터의 경우 _value_는 지정된 정수 값에 해당합니다(특성에는 `numeric` 또는 `integer` 규칙도 있어야 함). 배열의 경우 _size_는 배열의 `count`에 해당합니다. 파일의 경우 _size_는 파일 크기(KB)에 해당합니다. 몇 가지 예를 살펴보겠습니다.
+유효성 검증 대상 필드는 주어진 *value*와 일치하는 크기를 가져야 합니다. 문자열 데이터의 경우 *value*는 문자 수에 해당합니다. 숫자 데이터의 경우 *value*는 주어진 정수 값에 해당합니다. 이때 속성에는 `numeric` 또는 `integer` 규칙도 있어야 합니다. 배열의 경우 *size*는 배열의 `count`에 해당합니다. 파일의 경우 *size*는 파일 크기(킬로바이트)에 해당합니다. 몇 가지 예를 살펴보겠습니다.
 
 ```php
 // Validate that a string is exactly 12 characters long...
@@ -2892,7 +2892,7 @@ _anotherfield_ 필드가 주어진 _value_ 중 어느 것과도 동일하지 않
 때로는 고유한 유효성 검사 중에 특정 ID를 무시하고 싶을 수도 있습니다. 예를 들어, 사용자 이름, 이메일 주소, 위치가 포함된 "프로필 업데이트" 화면을 생각해 보세요. 이메일 주소가 고유한지 확인하고 싶을 것입니다. 그러나 사용자가 이메일 필드가 아닌 이름 필드만 변경하는 경우 사용자가 이미 해당 이메일 주소의 소유자이기 때문에 유효성 검사 오류가 발생하는 것을 원하지 않습니다.
 
 <!-- To instruct the validator to ignore the user's ID, we'll use the `Rule` class to fluently define the rule. In this example, we'll also specify the validation rules as an array instead of using the `|` character to delimit the rules: -->
-유효성 검사기에 사용자 ID를 무시하도록 지시하기 위해 `Rule` 클래스를 사용하여 규칙을 원활하게 정의합니다. 이 예에서는 규칙을 구분하기 위해 `|` 문자를 사용하는 대신 유효성 검사 규칙을 배열로 지정합니다.
+Validator가 사용자의 ID를 무시하도록 지시하려면 `Rule` 클래스를 사용하여 규칙을 메서드 체이닝 방식으로 정의합니다. 이 예제에서는 규칙을 구분하기 위해 `|` 문자를 사용하는 대신, 유효성 검증 규칙도 배열로 지정합니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -2907,7 +2907,7 @@ Validator::make($data, [
 ```
 
 > [!WARNING]
-> 사용자가 제어하는 ​​요청 입력을 `ignore` 메서드에 전달하면 안 됩니다. 대신 자동 증가 ID 또는 Eloquent 모델 인스턴스의 UUID와 같은 시스템 생성 고유 ID만 전달해야 합니다. 그렇지 않으면 애플리케이션이 SQL 주입 공격에 취약해집니다.
+> 사용자가 제어하는 요청 입력을 `ignore` 메서드에 전달하면 안 됩니다. 대신 자동 증가 ID 또는 Eloquent 모델 인스턴스의 UUID와 같은 시스템 생성 고유 ID만 전달해야 합니다. 그렇지 않으면 애플리케이션이 SQL 주입 공격에 취약해집니다.
 
 <!-- Instead of passing the model key's value to the `ignore` method, you may also pass the entire model instance. Laravel will automatically extract the key from the model: -->
 모델 키의 값을 `ignore` 메서드에 전달하는 대신 전체 모델 인스턴스를 전달할 수도 있습니다. Laravel은 모델에서 자동으로 키를 추출합니다.
@@ -3010,7 +3010,7 @@ Rule::unique('users')->withoutTrashed('was_deleted_at');
 #### Skipping Validation When Fields Have Certain Values
 
 <!-- You may occasionally wish to not validate a given field if another field has a given value. You may accomplish this using the `exclude_if` validation rule. In this example, the `appointment_date` and `doctor_name` fields will not be validated if the `has_appointment` field has a value of `false`: -->
-다른 필드에 특정 값이 있는 경우 특정 필드의 유효성을 검사하지 않으려는 경우가 종종 있습니다. `exclude_if` 유효성 검사 규칙을 사용하여 이를 수행할 수 있습니다. 이 예에서 `has_appointment` 필드에 `false` 값이 있는 경우 `appointment_date` 및 `doctor_name` 필드는 유효성이 검사되지 않습니다.
+다른 필드가 특정 값을 가질 때 주어진 필드를 검증하지 않고 싶을 수 있습니다. 이 작업은 `exclude_if` 유효성 검증 규칙을 사용해 수행할 수 있습니다. 이 예제에서는 `has_appointment` 필드의 값이 `false`인 경우 `appointment_date`와 `doctor_name` 필드는 유효성 검증되지 않습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3047,17 +3047,17 @@ $validator = Validator::make($data, [
 ```
 
 <!-- In the example above, the `email` field will only be validated if it is present in the `$data` array. -->
-위의 예에서 `email` 필드는 `$data` 배열에 있는 경우에만 유효성이 검사됩니다.
+위 예제에서 `email` 필드는 `$data` 배열에 존재하는 경우에만 유효성 검증됩니다.
 
 > [!NOTE]
-> 항상 존재해야 하지만 비어 있을 수 있는 필드의 유효성을 검사하려는 경우 [this note on optional fields](#a-note-on-optional-fields)을 확인하세요.
+> 항상 존재해야 하지만 비어 있을 수 있는 필드를 검증하려는 경우, [this note on optional fields](#a-note-on-optional-fields)을 확인하십시오.
 
 <a name="complex-conditional-validation"></a>
 <!-- #### Complex Conditional Validation -->
 #### Complex Conditional Validation
 
 <!-- Sometimes you may wish to add validation rules based on more complex conditional logic. For example, you may wish to require a given field only if another field has a greater value than 100. Or, you may need two fields to have a given value only when another field is present. Adding these validation rules doesn't have to be a pain. First, create a `Validator` instance with your _static rules_ that never change: -->
-때로는 더 복잡한 조건부 논리를 기반으로 유효성 검사 규칙을 추가하고 싶을 수도 있습니다. 예를 들어 다른 필드의 값이 100보다 큰 경우에만 지정된 필드를 요구할 수 있습니다. 또는 다른 필드가 있는 경우에만 두 개의 필드가 지정된 값을 갖도록 요구해야 할 수 있습니다. 이러한 유효성 검사 규칙을 추가하는 것이 어려울 필요는 없습니다. 먼저, 절대로 변경되지 않는 _정적 규칙_을 사용하여 `Validator` 인스턴스를 만듭니다.
+때로는 더 복잡한 조건부 로직에 따라 유효성 검증 규칙을 추가하고 싶을 수 있습니다. 예를 들어 다른 필드의 값이 100보다 클 때만 특정 필드를 필수로 요구하고 싶을 수 있습니다. 또는 다른 필드가 존재할 때만 두 필드가 특정 값을 가져야 할 수도 있습니다. 이러한 유효성 검증 규칙을 추가하는 작업은 어렵지 않습니다. 먼저 절대 변경되지 않는 _정적 규칙_ 으로 `Validator` 인스턴스를 생성합니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3069,7 +3069,7 @@ $validator = Validator::make($request->all(), [
 ```
 
 <!-- Let's assume our web application is for game collectors. If a game collector registers with our application and they own more than 100 games, we want them to explain why they own so many games. For example, perhaps they run a game resale shop, or maybe they just enjoy collecting games. To conditionally add this requirement, we can use the `sometimes` method on the `Validator` instance. -->
-우리 웹 애플리케이션이 게임 수집가를 위한 것이라고 가정해 보겠습니다. 게임 수집가가 우리 애플리케이션에 등록하고 100개 이상의 게임을 소유한 경우, 우리는 그들이 그토록 많은 게임을 소유한 이유를 설명하기를 원합니다. 예를 들어, 게임 재판매 상점을 운영할 수도 있고, 단순히 게임 수집을 좋아할 수도 있습니다. 이 요구 사항을 조건부로 추가하려면 `Validator` 인스턴스에서 `sometimes` 메서드를 사용할 수 있습니다.
+우리 웹 애플리케이션이 게임 수집가를 위한 것이라고 가정해 보겠습니다. 게임 수집가가 우리 애플리케이션에 등록하고 100개가 넘는 게임을 소유한 경우, 우리는 그들이 그토록 많은 게임을 소유한 이유를 설명하기를 원합니다. 예를 들어, 게임 재판매 상점을 운영할 수도 있고, 단순히 게임 수집을 좋아할 수도 있습니다. 이 요구 사항을 조건부로 추가하려면 `Validator` 인스턴스에서 `sometimes` 메서드를 사용할 수 있습니다.
 
 ```php
 use Illuminate\Support\Fluent;
@@ -3080,7 +3080,7 @@ $validator->sometimes('reason', 'required|max:500', function (Fluent $input) {
 ```
 
 <!-- The first argument passed to the `sometimes` method is the name of the field we are conditionally validating. The second argument is a list of the rules we want to add. If the closure passed as the third argument returns `true`, the rules will be added. This method makes it a breeze to build complex conditional validations. You may even add conditional validations for several fields at once: -->
-`sometimes` 메소드에 전달된 첫 번째 인수는 조건부로 유효성을 검사하는 필드의 이름입니다. 두 번째 인수는 추가하려는 규칙 목록입니다. 세 번째 인수로 전달된 클로저가 `true`를 반환하면 규칙이 추가됩니다. 이 방법을 사용하면 복잡한 조건부 유효성 검사를 쉽게 구축할 수 있습니다. 여러 필드에 대한 조건부 유효성 검사를 한 번에 추가할 수도 있습니다.
+`sometimes` 메서드에 전달되는 첫 번째 인수는 조건부로 유효성 검증할 필드의 이름입니다. 두 번째 인수는 추가하려는 규칙 목록입니다. 세 번째 인수로 전달된 클로저가 `true`를 반환하면 규칙이 추가됩니다. 이 메서드를 사용하면 복잡한 조건부 유효성 검증을 쉽게 구성할 수 있습니다. 여러 필드에 대해 한 번에 조건부 유효성 검증을 추가할 수도 있습니다.
 
 ```php
 $validator->sometimes(['reason', 'cost'], 'required', function (Fluent $input) {
@@ -3089,14 +3089,14 @@ $validator->sometimes(['reason', 'cost'], 'required', function (Fluent $input) {
 ```
 
 > [!NOTE]
-> 클로저에 전달된 `$input` 매개변수는 `Illuminate\Support\Fluent`의 인스턴스가 되며 검증 중인 입력 및 파일에 액세스하는 데 사용될 수 있습니다.
+> 클로저에 전달되는 `$input` 매개변수는 `Illuminate\Support\Fluent`의 인스턴스이며, 유효성 검증 중인 입력값과 파일에 접근하는 데 사용할 수 있습니다.
 
 <a name="complex-conditional-array-validation"></a>
 <!-- #### Complex Conditional Array Validation -->
 #### Complex Conditional Array Validation
 
 <!-- Sometimes you may want to validate a field based on another field in the same nested array whose index you do not know. In these situations, you may allow your closure to receive a second argument which will be the current individual item in the array being validated: -->
-때로는 인덱스를 모르는 동일한 중첩 배열의 다른 필드를 기반으로 필드의 유효성을 검사해야 할 수도 있습니다. 이러한 상황에서는 클로저가 검증 중인 배열의 현재 개별 항목이 될 두 번째 인수를 받도록 허용할 수 있습니다.
+때로는 같은 중첩 배열 안에 있지만 인덱스를 알 수 없는 다른 필드를 기준으로 특정 필드를 검증하고 싶을 수 있습니다. 이런 상황에서는 클로저가 두 번째 인수를 받을 수 있도록 할 수 있으며, 이 인수는 유효성 검증 중인 배열의 현재 개별 항목입니다.
 
 ```php
 $input = [
@@ -3122,14 +3122,14 @@ $validator->sometimes('channels.*.address', 'url', function (Fluent $input, Flue
 ```
 
 <!-- Like the `$input` parameter passed to the closure, the `$item` parameter is an instance of `Illuminate\Support\Fluent` when the attribute data is an array; otherwise, it is a string. -->
-클로저에 전달된 `$input` 매개변수와 마찬가지로 `$item` 매개변수는 속성 데이터가 배열일 때 `Illuminate\Support\Fluent`의 인스턴스입니다. 그렇지 않으면 문자열입니다.
+클로저에 전달되는 `$input` 매개변수와 마찬가지로, 속성 데이터가 배열인 경우 `$item` 매개변수는 `Illuminate\Support\Fluent`의 인스턴스입니다. 그렇지 않으면 문자열입니다.
 
 <a name="validating-arrays"></a>
 <!-- ## Validating Arrays -->
 ## Validating Arrays
 
 <!-- As discussed in the [array validation rule documentation](#rule-array), the `array` rule accepts a list of allowed array keys. If any additional keys are present within the array, validation will fail: -->
-[array validation rule documentation](#rule-array)에서 설명한 대로 `array` 규칙은 허용되는 배열 키 목록을 허용합니다. 배열 내에 추가 키가 있으면 유효성 검사가 실패합니다.
+[array validation rule documentation](#rule-array)에서 설명했듯이, `array` 규칙은 허용할 배열 키 목록을 받습니다. 배열 안에 추가 키가 존재하면 유효성 검증은 실패합니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3148,7 +3148,7 @@ Validator::make($input, [
 ```
 
 <!-- In general, you should always specify the array keys that are allowed to be present within your array. Otherwise, the validator's `validate` and `validated` methods will return all of the validated data, including the array and all of its keys, even if those keys were not validated by other nested array validation rules. -->
-일반적으로 배열 내에 존재할 수 있는 배열 키를 항상 지정해야 합니다. 그렇지 않으면 유효성 검사기의 `validate` 및 `validated` 메서드는 해당 키가 다른 중첩 배열 유효성 검사 규칙에 의해 유효성이 검사되지 않은 경우에도 배열과 해당 키를 모두 포함하여 유효성이 검사된 모든 데이터를 반환합니다.
+일반적으로 배열 안에 존재할 수 있는 키를 항상 지정해야 합니다. 그렇지 않으면 Validator의 `validate` 및 `validated` 메서드는 해당 키들이 다른 중첩 배열 유효성 검증 규칙으로 검증되지 않았더라도, 배열과 그 안의 모든 키를 포함한 전체 검증된 데이터를 반환합니다.
 
 <a name="validating-nested-array-input"></a>
 <!-- ### Validating Nested Array Input -->
@@ -3176,7 +3176,7 @@ $validator = Validator::make($request->all(), [
 ```
 
 <!-- Likewise, you may use the `*` character when specifying [custom validation messages in your language files](#custom-messages-for-specific-attributes), making it a breeze to use a single validation message for array-based fields: -->
-마찬가지로 [custom validation messages in your language files](#custom-messages-for-specific-attributes)를 지정할 때 `*` 문자를 사용할 수 있으므로 배열 기반 필드에 대해 단일 유효성 검사 메시지를 사용하는 것이 간편해집니다.
+마찬가지로 [custom validation messages in your language files](#custom-messages-for-specific-attributes)를 지정할 때 `*` 문자를 사용할 수 있으므로, 배열 기반 필드에 대해 하나의 유효성 검증 메시지를 쉽게 사용할 수 있습니다.
 
 ```php
 'custom' => [
@@ -3191,7 +3191,7 @@ $validator = Validator::make($request->all(), [
 #### Accessing Nested Array Data
 
 <!-- Sometimes you may need to access the value for a given nested array element when assigning validation rules to the attribute. You may accomplish this using the `Rule::forEach` method. The `forEach` method accepts a closure that will be invoked for each iteration of the array attribute under validation and will receive the attribute's value and explicit, fully-expanded attribute name. The closure should return an array of rules to assign to the array element: -->
-속성에 유효성 검사 규칙을 할당할 때 특정 중첩 배열 요소의 값에 액세스해야 하는 경우도 있습니다. `Rule::forEach` 방법을 사용하여 이 작업을 수행할 수 있습니다. `forEach` 메소드는 검증 중인 배열 속성의 각 반복에 대해 호출되는 클로저를 받고, 이 클로저는 속성 값과 명시적이고 완전히 확장된 속성 이름을 수신합니다. 클로저는 배열 요소에 할당할 규칙 배열을 반환해야 합니다.
+때로는 속성에 유효성 검증 규칙을 할당할 때 주어진 중첩 배열 요소의 값에 접근해야 할 수 있습니다. 이는 `Rule::forEach` 메서드를 사용해 수행할 수 있습니다. `forEach` 메서드는 유효성 검증 중인 배열 속성의 각 반복마다 호출되는 클로저를 받으며, 이 클로저는 속성의 값과 명시적으로 완전히 확장된 속성 이름을 전달받습니다. 클로저는 배열 요소에 할당할 규칙 배열을 반환해야 합니다.
 
 ```php
 use App\Rules\HasPermission;
@@ -3213,7 +3213,7 @@ $validator = Validator::make($request->all(), [
 ### Error Message Indexes and Positions
 
 <!-- When validating arrays, you may want to reference the index or position of a particular item that failed validation within the error message displayed by your application. To accomplish this, you may include the `:index` (starts from `0`), `:position` (starts from `1`), or `:ordinal-position` (starts from `1st`) placeholders within your [custom validation message](#manual-customizing-the-error-messages): -->
-배열의 유효성을 검사할 때 응용 프로그램에 표시되는 오류 메시지 내에서 유효성 검사에 실패한 특정 항목의 인덱스나 위치를 참조할 수 있습니다. 이를 수행하려면 [custom validation message](#manual-customizing-the-error-messages) 내에 `:index`(`0`에서 시작), `:position`(`1`에서 시작) 또는 `:ordinal-position`(`1st`에서 시작) 자리 표시자를 포함할 수 있습니다.
+배열을 검증할 때, 애플리케이션이 표시하는 오류 메시지 안에서 유효성 검증에 실패한 특정 항목의 인덱스나 위치를 참조하고 싶을 수 있습니다. 이를 위해 [custom validation message](#manual-customizing-the-error-messages)에 `:index`(`0`부터 시작), `:position`(`1`부터 시작), 또는 `:ordinal-position`(`1st`부터 시작) 플레이스홀더를 포함할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3239,10 +3239,10 @@ Validator::validate($input, [
 ```
 
 <!-- Given the example above, validation will fail and the user will be presented with the following error of _"Please describe photo #2."_ -->
-위의 예에서 유효성 검사는 실패하고 사용자에게 _"사진 #2에 대해 설명해주세요."_라는 오류가 표시됩니다.
+위의 예에서 유효성 검사는 실패하고 사용자에게 _"Please describe photo #2."_ 라는 오류가 표시됩니다.
 
 <!-- If necessary, you may reference more deeply nested indexes and positions via `second-index`, `second-position`, `third-index`, `third-position`, etc. -->
-필요한 경우 `second-index`, `second-position`, `third-index`, `third-position` 등을 통해 더 깊게 중첩된 인덱스와 위치를 참조할 수 있습니다.
+필요하다면 `second-index`, `second-position`, `third-index`, `third-position` 등을 통해 더 깊게 중첩된 인덱스와 위치를 참조할 수 있습니다.
 
 ```php
 'photos.*.attributes.*.string' => 'Invalid attribute for photo #:second-position.',
@@ -3253,7 +3253,7 @@ Validator::validate($input, [
 ## Validating Files
 
 <!-- Laravel provides a variety of validation rules that may be used to validate uploaded files, such as `mimes`, `image`, `min`, and `max`. While you are free to specify these rules individually when validating files, Laravel also offers a fluent file validation rule builder that you may find convenient: -->
-Laravel은 `mimes`, `image`, `min` 및 `max`와 같이 업로드된 파일의 유효성을 검사하는 데 사용할 수 있는 다양한 유효성 검사 규칙을 제공합니다. 파일 유효성을 검사할 때 이러한 규칙을 개별적으로 자유롭게 지정할 수 있지만 Laravel은 편리하다고 생각할 수 있는 플루언트 파일 유효성 검사 규칙 빌더도 제공합니다.
+Laravel은 업로드된 파일을 검증하는 데 사용할 수 있는 `mimes`, `image`, `min`, `max`와 같은 다양한 유효성 검증 규칙을 제공합니다. 파일을 검증할 때 이러한 규칙을 개별적으로 지정해도 되지만, Laravel은 편리하게 사용할 수 있는 플루언트 파일 유효성 검증 규칙 빌더도 제공합니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3274,7 +3274,7 @@ Validator::validate($input, [
 #### Validating File Types
 
 <!-- Even though you only need to specify the extensions when invoking the `types` method, this method actually validates the MIME type of the file by reading the file's contents and guessing its MIME type. A full listing of MIME types and their corresponding extensions may be found at the following location: -->
-`types` 메소드를 호출할 때 확장명만 지정하면 되지만 이 메소드는 실제로 파일의 내용을 읽고 MIME 유형을 추측하여 파일의 MIME 유형을 검증합니다. MIME 유형 및 해당 확장자의 전체 목록은 다음 위치에서 찾을 수 있습니다.
+`types` 메서드를 호출할 때는 확장자만 지정하면 되지만, 이 메서드는 실제로 파일 내용을 읽고 MIME 타입을 추정하여 파일의 MIME 타입을 검증합니다. MIME 타입과 해당 확장자의 전체 목록은 다음 위치에서 확인할 수 있습니다.
 
 <!-- [https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types](https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types) -->
 [https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types](https://svn.apache.org/repos/asf/httpd/httpd/trunk/docs/conf/mime.types)
@@ -3284,7 +3284,7 @@ Validator::validate($input, [
 #### Validating File Sizes
 
 <!-- For convenience, minimum and maximum file sizes may be specified as a string with a suffix indicating the file size units. The `kb`, `mb`, `gb`, and `tb` suffixes are supported: -->
-편의상 최소 및 최대 파일 크기는 파일 크기 단위를 나타내는 접미사가 붙은 문자열로 지정할 수 있습니다. `kb`, `mb`, `gb` 및 `tb` 접미사가 지원됩니다.
+편의를 위해 최소 및 최대 파일 크기는 파일 크기 단위를 나타내는 접미사가 붙은 문자열로 지정할 수 있습니다. `kb`, `mb`, `gb`, `tb` 접미사가 지원됩니다.
 
 ```php
 File::types(['mp3', 'wav'])
@@ -3300,7 +3300,7 @@ File::types(['mp3', 'wav'])
 애플리케이션이 사용자가 업로드한 이미지를 허용하는 경우 `File` 규칙의 `image` 생성자 메서드를 사용하여 유효성 검사 중인 파일이 이미지(jpg, jpeg, png, bmp, gif 또는 webp)인지 확인할 수 있습니다.
 
 <!-- In addition, the `dimensions` rule may be used to limit the dimensions of the image: -->
-또한 `dimensions` 규칙을 사용하여 이미지 크기를 제한할 수 있습니다.
+또한 `dimensions` 규칙을 사용해 이미지의 크기를 제한할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3319,10 +3319,10 @@ Validator::validate($input, [
 ```
 
 > [!NOTE]
-> 이미지 크기 검증에 대한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
+> 이미지 크기 유효성 검증에 대한 자세한 정보는 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
 
 > [!WARNING]
-> 기본적으로 `image` 규칙은 XSS 취약점 가능성으로 인해 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 하는 경우 `allowSvg: true`를 `image` 규칙(`File::image(allowSvg: true)`)에 전달할 수 있습니다.
+> 기본적으로 `image` 규칙은 XSS 취약점 가능성 때문에 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 한다면 `image` 규칙에 `allowSvg: true`를 전달할 수 있습니다: `File::image(allowSvg: true)`.
 
 <a name="validating-files-image-dimensions"></a>
 <!-- #### Validating Image Dimensions -->
@@ -3343,14 +3343,14 @@ File::image()->dimensions(
 ```
 
 > [!NOTE]
-> 이미지 크기 검증에 대한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
+> 이미지 크기 유효성 검증에 대한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
 
 <a name="validating-passwords"></a>
 <!-- ## Validating Passwords -->
 ## Validating Passwords
 
 <!-- To ensure that passwords have an adequate level of complexity, you may use Laravel's `Password` rule object: -->
-비밀번호의 복잡성을 적절한 수준으로 유지하려면 Laravel의 `Password` 규칙 객체를 사용할 수 있습니다.
+비밀번호가 충분한 수준의 복잡성을 갖추도록 하려면 Laravel의 `Password` 규칙 객체를 사용할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3362,7 +3362,7 @@ $validator = Validator::make($request->all(), [
 ```
 
 <!-- The `Password` rule object allows you to easily customize the password complexity requirements for your application, such as specifying that passwords require at least one letter, number, symbol, or characters with mixed casing: -->
-`Password` 규칙 객체를 사용하면 비밀번호에 최소한 하나의 문자, 숫자, 기호 또는 대소문자가 혼합된 문자가 필요하도록 지정하는 등 애플리케이션의 비밀번호 복잡성 요구 사항을 쉽게 사용자 지정할 수 있습니다.
+`Password` 규칙 객체를 사용하면 비밀번호에 최소 하나의 문자, 숫자, 기호 또는 대소문자가 섞인 문자를 요구하는 등 애플리케이션의 비밀번호 복잡도 요구 사항을 쉽게 사용자 정의할 수 있습니다.
 
 ```php
 // Require at least 8 characters...
@@ -3389,7 +3389,7 @@ Password::min(8)->uncompromised()
 ```
 
 <!-- Internally, the `Password` rule object uses the [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) model to determine if a password has been leaked via the [haveibeenpwned.com](https://haveibeenpwned.com) service without sacrificing the user's privacy or security. -->
-내부적으로 `Password` 규칙 객체는 [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) 모델을 사용하여 사용자의 개인 정보 보호나 보안을 희생하지 않고 [haveibeenpwned.com](https://haveibeenpwned.com) 서비스를 통해 비밀번호가 유출되었는지 확인합니다.
+내부적으로 `Password` 규칙 객체는 사용자의 개인정보나 보안을 해치지 않으면서 [k-Anonymity](https://en.wikipedia.org/wiki/K-anonymity) 모델을 사용하여 [haveibeenpwned.com](https://haveibeenpwned.com) 서비스를 통해 비밀번호가 유출되었는지 판단합니다.
 
 <!-- By default, if a password appears at least once in a data leak, it will be considered compromised. You can customize this threshold using the first argument of the `uncompromised` method: -->
 기본적으로 데이터 유출 시 비밀번호가 한 번 이상 나타나면 유출된 것으로 간주됩니다. `uncompromised` 메소드의 첫 번째 인수를 사용하여 이 임계값을 사용자 지정할 수 있습니다.
@@ -3416,7 +3416,7 @@ Password::min(8)
 #### Defining Default Password Rules
 
 <!-- You may find it convenient to specify the default validation rules for passwords in a single location of your application. You can easily accomplish this using the `Password::defaults` method, which accepts a closure. The closure given to the `defaults` method should return the default configuration of the Password rule. Typically, the `defaults` rule should be called within the `boot` method of one of your application's service providers: -->
-애플리케이션의 단일 위치에서 비밀번호에 대한 기본 유효성 검사 규칙을 지정하는 것이 편리할 수 있습니다. 클로저를 허용하는 `Password::defaults` 메서드를 사용하면 이 작업을 쉽게 수행할 수 있습니다. `defaults` 메소드에 제공된 클로저는 비밀번호 규칙의 기본 구성을 반환해야 합니다. 일반적으로 `defaults` 규칙은 애플리케이션 서비스 프로바이더 중 하나의 `boot` 메서드 내에서 호출되어야 합니다.
+애플리케이션의 한 위치에서 비밀번호에 대한 기본 유효성 검증 규칙을 지정하면 편리할 수 있습니다. 클로저를 받는 `Password::defaults` 메서드를 사용하면 이를 쉽게 구현할 수 있습니다. `defaults` 메서드에 전달되는 클로저는 Password 규칙의 기본 구성을 반환해야 합니다. 일반적으로 `defaults` 규칙은 애플리케이션의 서비스 프로바이더 중 하나의 `boot` 메서드 안에서 호출해야 합니다.
 
 ```php
 use Illuminate\Validation\Rules\Password;
@@ -3437,14 +3437,14 @@ public function boot(): void
 ```
 
 <!-- Then, when you would like to apply the default rules to a particular password undergoing validation, you may invoke the `defaults` method with no arguments: -->
-그런 다음 검증 중인 특정 비밀번호에 기본 규칙을 적용하려는 경우 인수 없이 `defaults` 메소드를 호출할 수 있습니다.
+그런 다음 유효성 검증 중인 특정 비밀번호에 기본 규칙을 적용하려면 인수 없이 `defaults` 메서드를 호출하면 됩니다.
 
 ```php
 'password' => ['required', Password::defaults()],
 ```
 
 <!-- Occasionally, you may want to attach additional validation rules to your default password validation rules. You may use the `rules` method to accomplish this: -->
-경우에 따라 기본 비밀번호 확인 규칙에 추가 확인 규칙을 첨부할 수 있습니다. 이를 수행하려면 `rules` 메소드를 사용할 수 있습니다.
+때로는 기본 비밀번호 유효성 검증 규칙에 추가 유효성 검증 규칙을 붙이고 싶을 수 있습니다. 이를 위해 `rules` 메서드를 사용할 수 있습니다.
 
 ```php
 use App\Rules\ZxcvbnRule;
@@ -3465,14 +3465,14 @@ Password::defaults(function () {
 ### Using Rule Objects
 
 <!-- Laravel provides a variety of helpful validation rules; however, you may wish to specify some of your own. One method of registering custom validation rules is using rule objects. To generate a new rule object, you may use the `make:rule` Artisan command. Let's use this command to generate a rule that verifies a string is uppercase. Laravel will place the new rule in the `app/Rules` directory. If this directory does not exist, Laravel will create it when you execute the Artisan command to create your rule: -->
-Laravel은 다양하고 유용한 유효성 검사 규칙을 제공합니다. 그러나 사용자가 직접 지정할 수도 있습니다. 사용자 지정 유효성 검사 규칙을 등록하는 한 가지 방법은 규칙 개체를 사용하는 것입니다. 새로운 규칙 객체를 생성하려면 `make:rule` Artisan 명령을 사용할 수 있습니다. 이 명령을 사용하여 문자열이 대문자인지 확인하는 규칙을 생성해 보겠습니다. Laravel은 `app/Rules` 디렉터리에 새 규칙을 배치합니다. 이 디렉터리가 없으면 Artisan 명령을 실행하여 규칙을 생성할 때 Laravel이 디렉터리를 생성합니다.
+Laravel은 다양한 유용한 유효성 검증 규칙을 제공합니다. 하지만 직접 만든 규칙을 지정하고 싶을 수도 있습니다. 사용자 정의 유효성 검증 규칙을 등록하는 한 가지 방법은 규칙 객체를 사용하는 것입니다. 새 규칙 객체를 생성하려면 `make:rule` Artisan 명령어를 사용할 수 있습니다. 이 명령어로 문자열이 대문자인지 확인하는 규칙을 생성해 보겠습니다. Laravel은 새 규칙을 `app/Rules` 디렉터리에 배치합니다. 이 디렉터리가 없으면 규칙을 생성하는 Artisan 명령어를 실행할 때 Laravel이 해당 디렉터리를 생성합니다.
 
 ```shell
 php artisan make:rule Uppercase
 ```
 
 <!-- Once the rule has been created, we are ready to define its behavior. A rule object contains a single method: `validate`. This method receives the attribute name, its value, and a callback that should be invoked on failure with the validation error message: -->
-규칙이 생성되면 해당 동작을 정의할 준비가 된 것입니다. 규칙 객체에는 `validate`라는 단일 메서드가 포함되어 있습니다. 이 메소드는 속성 이름, 해당 값, 유효성 검사 오류 메시지와 함께 실패 시 호출되어야 하는 콜백을 수신합니다.
+규칙이 생성되면 이제 동작을 정의할 준비가 된 것입니다. 규칙 객체에는 하나의 메서드, 즉 `validate`가 포함됩니다. 이 메서드는 속성 이름, 해당 값, 그리고 유효성 검증 실패 시 유효성 검증 오류 메시지와 함께 호출해야 하는 콜백을 받습니다.
 
 ```php
 <?php
@@ -3497,7 +3497,7 @@ class Uppercase implements ValidationRule
 ```
 
 <!-- Once the rule has been defined, you may attach it to a validator by passing an instance of the rule object with your other validation rules: -->
-규칙이 정의되면 다른 유효성 검사 규칙과 함께 규칙 개체의 인스턴스를 전달하여 유효성 검사기에 연결할 수 있습니다.
+규칙이 정의되면 다른 유효성 검증 규칙과 함께 규칙 객체의 인스턴스를 전달하여 validator에 붙일 수 있습니다.
 
 ```php
 use App\Rules\Uppercase;
@@ -3511,7 +3511,7 @@ $request->validate([
 #### Translating Validation Messages
 
 <!-- Instead of providing a literal error message to the `$fail` closure, you may also provide a [translation string key](/docs/12.x/localization) and instruct Laravel to translate the error message: -->
-`$fail` 클로저에 리터럴 오류 메시지를 제공하는 대신 [translation string key](/docs/12.x/localization)를 제공하고 Laravel에 오류 메시지를 번역하도록 지시할 수도 있습니다.
+`$fail` 클로저에 리터럴 오류 메시지를 제공하는 대신 [translation string key](/docs/12.x/localization)를 제공하고 Laravel이 오류 메시지를 번역하도록 지시할 수도 있습니다.
 
 ```php
 if (strtoupper($value) !== $value) {
@@ -3520,7 +3520,7 @@ if (strtoupper($value) !== $value) {
 ```
 
 <!-- If necessary, you may provide placeholder replacements and the preferred language as the first and second arguments to the `translate` method: -->
-필요한 경우 `translate` 메소드의 첫 번째 및 두 번째 인수로 자리 표시자 대체 및 기본 언어를 제공할 수 있습니다.
+필요하다면 `translate` 메서드의 첫 번째와 두 번째 인수로 플레이스홀더 대체 값과 선호 언어를 제공할 수 있습니다.
 
 ```php
 $fail('validation.location')->translate([
@@ -3532,7 +3532,7 @@ $fail('validation.location')->translate([
 #### Accessing Additional Data
 
 <!-- If your custom validation rule class needs to access all of the other data undergoing validation, your rule class may implement the `Illuminate\Contracts\Validation\DataAwareRule` interface. This interface requires your class to define a `setData` method. This method will automatically be invoked by Laravel (before validation proceeds) with all of the data under validation: -->
-사용자 지정 유효성 검사 규칙 클래스가 유효성 검사를 받는 다른 모든 데이터에 액세스해야 하는 경우 규칙 클래스는 `Illuminate\Contracts\Validation\DataAwareRule` 인터페이스를 구현할 수 있습니다. 이 인터페이스를 사용하려면 클래스에서 `setData` 메서드를 정의해야 합니다. 이 메소드는 검증 중인 모든 데이터와 함께 Laravel(검증이 진행되기 전)에 의해 자동으로 호출됩니다.
+사용자 정의 유효성 검증 규칙 클래스가 유효성 검증 중인 다른 모든 데이터에 접근해야 한다면, 규칙 클래스는 `Illuminate\Contracts\Validation\DataAwareRule` 인터페이스를 구현할 수 있습니다. 이 인터페이스는 클래스가 `setData` 메서드를 정의하도록 요구합니다. 이 메서드는 유효성 검증이 진행되기 전에 Laravel에 의해 자동으로 호출되며, 유효성 검증 대상의 모든 데이터를 전달받습니다.
 
 ```php
 <?php
@@ -3568,7 +3568,7 @@ class Uppercase implements DataAwareRule, ValidationRule
 ```
 
 <!-- Or, if your validation rule requires access to the validator instance performing the validation, you may implement the `ValidatorAwareRule` interface: -->
-또는 유효성 검사 규칙이 유효성 검사를 수행하는 유효성 검사기 인스턴스에 액세스해야 하는 경우 `ValidatorAwareRule` 인터페이스를 구현할 수 있습니다.
+또는 유효성 검증 규칙이 유효성 검증을 수행하는 validator 인스턴스에 접근해야 한다면 `ValidatorAwareRule` 인터페이스를 구현할 수 있습니다.
 
 ```php
 <?php
@@ -3607,7 +3607,7 @@ class Uppercase implements ValidationRule, ValidatorAwareRule
 ### Using Closures
 
 <!-- If you only need the functionality of a custom rule once throughout your application, you may use a closure instead of a rule object. The closure receives the attribute's name, the attribute's value, and a `$fail` callback that should be called if validation fails: -->
-애플리케이션 전체에서 사용자 지정 규칙의 기능이 한 번만 필요한 경우 규칙 객체 대신 클로저를 사용할 수 있습니다. 클로저는 속성의 이름, 속성의 값, 유효성 검사가 실패할 경우 호출해야 하는 `$fail` 콜백을 받습니다.
+애플리케이션 전체에서 사용자 정의 규칙의 기능이 한 번만 필요하다면 규칙 객체 대신 클로저를 사용할 수 있습니다. 클로저는 속성 이름, 속성 값, 그리고 유효성 검증이 실패했을 때 호출해야 하는 `$fail` 콜백을 받습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3631,7 +3631,7 @@ $validator = Validator::make($request->all(), [
 ### Implicit Rules
 
 <!-- By default, when an attribute being validated is not present or contains an empty string, normal validation rules, including custom rules, are not run. For example, the [unique](#rule-unique) rule will not be run against an empty string: -->
-기본적으로 유효성을 검사 중인 속성이 없거나 빈 문자열이 포함되어 있으면 사용자 지정 규칙을 포함한 일반 유효성 검사 규칙이 실행되지 않습니다. 예를 들어, [unique](#rule-unique) 규칙은 빈 문자열에 대해 실행되지 않습니다.
+기본적으로 유효성 검증 중인 속성이 존재하지 않거나 빈 문자열을 포함하는 경우, 사용자 정의 규칙을 포함한 일반 유효성 검증 규칙은 실행되지 않습니다. 예를 들어 [unique](#rule-unique) 규칙은 빈 문자열에 대해 실행되지 않습니다.
 
 ```php
 use Illuminate\Support\Facades\Validator;
@@ -3644,11 +3644,11 @@ Validator::make($input, $rules)->passes(); // true
 ```
 
 <!-- For a custom rule to run even when an attribute is empty, the rule must imply that the attribute is required. To quickly generate a new implicit rule object, you may use the `make:rule` Artisan command with the `--implicit` option: -->
-속성이 비어 있는 경우에도 사용자 지정 규칙을 실행하려면 규칙에서 해당 속성이 필요하다는 것을 암시해야 합니다. 새로운 암시적 규칙 객체를 빠르게 생성하려면 `make:rule` Artisan 명령을 `--implicit` 옵션과 함께 사용할 수 있습니다.
+사용자 정의 규칙이 속성이 비어 있어도 실행되도록 하려면, 해당 규칙은 그 속성이 필수임을 암묵적으로 나타내야 합니다. 새 암묵적 규칙 객체를 빠르게 생성하려면 `--implicit` 옵션과 함께 `make:rule` Artisan 명령어를 사용할 수 있습니다.
 
 ```shell
 php artisan make:rule Uppercase --implicit
 ```
 
 > [!WARNING]
-> "암시적" 규칙은 해당 속성이 필요하다는 것을 _암시_합니다. 누락되거나 비어 있는 속성을 실제로 무효화할지 여부는 귀하에게 달려 있습니다.
+> "암묵적" 규칙은 속성이 필수임을 *암시*할 뿐입니다. 누락되었거나 비어 있는 속성을 실제로 유효하지 않은 것으로 처리할지는 직접 결정해야 합니다.

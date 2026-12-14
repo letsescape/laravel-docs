@@ -67,7 +67,7 @@ Laravel 애플리케이션의 `bootstrap/providers.php` 파일에는 Laravel에�
 #### Opting Out of Package Discovery
 
 <!-- If you are the consumer of a package and would like to disable package discovery for a package, you may list the package name in the `extra` section of your application's `composer.json` file: -->
-패키지를 사용하는 입장에서 해당 패키지의 자동 발견을 끄고 싶다면, 애플리케이션의 `composer.json` 파일 `extra` 섹션에 패키지명을 추가하면 됩니다:
+패키지를 사용하는 입장에서 패키지 자동 발견을 비활성화하고 싶을 때는, 애플리케이션의 `composer.json` 파일 `extra` 섹션에 패키지 이름을 추가하면 됩니다.
 
 ```json
 "extra": {
@@ -165,7 +165,7 @@ public function register(): void
 ### Routes
 
 <!-- If your package contains routes, you may load them using the `loadRoutesFrom` method. This method will automatically determine if the application's routes are cached and will not load your routes file if the routes have already been cached: -->
-패키지에 라우트가 포함되어 있다면, `loadRoutesFrom` 메서드를 사용하여 로드할 수 있습니다. 이 메서드는 애플리케이션의 라우트가 캐시되어 있다면 라우트 파일을 불러오지 않으므로 효율적입니다:
+패키지에 라우트가 포함되어 있다면, `loadRoutesFrom` 메서드를 사용해서 로드할 수 있습니다. 이 메서드는 애플리케이션의 라우트 캐시 여부를 자동으로 확인해서, 이미 캐시되어 있으면 패키지 라우트 파일을 로드하지 않습니다.
 
 ```php
 /**
@@ -288,7 +288,7 @@ Route::get('/dashboard', function () {
 #### Overriding Package Views
 
 <!-- When you use the `loadViewsFrom` method, Laravel actually registers two locations for your views: the application's `resources/views/vendor` directory and the directory you specify. So, using the `courier` package as an example, Laravel will first check if a custom version of the view has been placed in the `resources/views/vendor/courier` directory by the developer. Then, if the view has not been customized, Laravel will search the package view directory you specified in your call to `loadViewsFrom`. This makes it easy for package users to customize / override your package's views. -->
-`loadViewsFrom` 메서드를 사용하면, Laravel은 실제로 두 개의 뷰 위치를 등록합니다: 애플리케이션의 `resources/views/vendor` 디렉터리와 직접 지정한 디렉터리입니다. 즉, `courier` 패키지의 경우, Laravel은 먼저 개발자가 `resources/views/vendor/courier` 경로에 커스텀 뷰를 넣었는지 확인하고, 없으면 `loadViewsFrom` 호출에서 지정한 패키지 뷰 디렉터리를 찾습니다. 이를 통해 패키지 사용자는 뷰를 쉽게 사용자 지정하거나 오버라이드할 수 있습니다.
+`loadViewsFrom` 메서드를 사용하면, Laravel은 실제로 두 개의 경로를 뷰 위치로 등록합니다. 첫 번째는 애플리케이션의 `resources/views/vendor` 디렉터리이고, 두 번째는 여러분이 지정한 디렉터리입니다. 예를 들어, `courier` 패키지라면 Laravel은 먼저 개발자가 `resources/views/vendor/courier` 디렉터리에 커스텀 뷰를 두었는지 확인하고, 없으면 `loadViewsFrom` 호출에서 지정한 패키지의 뷰 디렉터리를 사용합니다. 이 방식 덕분에 패키지 사용자는 패키지 뷰를 손쉽게 커스터마이즈/오버라이드할 수 있습니다.
 
 <a name="publishing-views"></a>
 <!-- #### Publishing Views -->
@@ -312,14 +312,14 @@ public function boot(): void
 ```
 
 <!-- Now, when users of your package execute Laravel's `vendor:publish` Artisan command, your package's views will be copied to the specified publish location. -->
-이제 패키지 사용자가 `vendor:publish` 명령어를 실행하면, 패키지 뷰가 지정된 위치로 복사됩니다.
+이제 패키지 사용자가 Laravel의 `vendor:publish` 아티즌 명령어를 실행하면, 패키지의 뷰가 지정된 위치로 복사됩니다.
 
 <a name="view-components"></a>
 <!-- ### View Components -->
 ### View Components
 
 <!-- If you are building a package that utilizes Blade components or placing components in non-conventional directories, you will need to manually register your component class and its HTML tag alias so that Laravel knows where to find the component. You should typically register your components in the `boot` method of your package's service provider: -->
-패키지에서 Blade 컴포넌트를 제공하거나, 컴포넌트를 일반적이지 않은 디렉터리에 둘 경우 컴포넌트 클래스와 해당 HTML 태그 별칭을 수동으로 등록해야 합니다. 보통 서비스 프로바이더의 `boot` 메서드에서 컴포넌트를 등록합니다:
+패키지에 Blade 컴포넌트를 포함하거나, 표준이 아닌 디렉터리 위치에 컴포넌트를 두는 경우에는 컴포넌트 클래스와 HTML 태그 별칭을 직접 등록해야 Laravel이 해당 컴포넌트를 올바르게 사용할 수 있습니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 컴포넌트를 등록합니다.
 
 ```php
 use Illuminate\Support\Facades\Blade;

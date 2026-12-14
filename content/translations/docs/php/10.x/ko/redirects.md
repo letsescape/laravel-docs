@@ -11,7 +11,7 @@
 ## Creating Redirects
 
 <!-- Redirect responses are instances of the `Illuminate\Http\RedirectResponse` class, and contain the proper headers needed to redirect the user to another URL. There are several ways to generate a `RedirectResponse` instance. The simplest method is to use the global `redirect` helper: -->
-리다이렉트 응답은 `Illuminate\Http\RedirectResponse` 클래스의 인스턴스이며, 사용자를 다른 URL로 이동시키는 데 필요한 올바른 헤더를 포함하고 있습니다. `RedirectResponse` 인스턴스를 생성하는 방법에는 여러 가지가 있습니다. 가장 간단한 방법은 전역 `redirect` 헬퍼를 사용하는 것입니다.
+리디렉션 응답은 `Illuminate\Http\RedirectResponse` 클래스의 인스턴스이며, 사용자를 다른 URL로 이동시키는 데 필요한 적절한 헤더를 포함합니다. `RedirectResponse` 인스턴스를 생성하는 방법에는 여러 가지가 있습니다. 가장 간단한 방법은 전역 `redirect` 헬퍼를 사용하는 것입니다.
 
 ```
 Route::get('/dashboard', function () {
@@ -20,7 +20,7 @@ Route::get('/dashboard', function () {
 ```
 
 <!-- Sometimes you may wish to redirect the user to their previous location, such as when a submitted form is invalid. You may do so by using the global `back` helper function. Since this feature utilizes the [session](/docs/10.x/session), make sure the route calling the `back` function is using the `web` middleware group or has all of the session middleware applied: -->
-폼 제출이 잘못되어 사용자를 이전 위치로 되돌리고 싶을 때도 있습니다. 이럴 때는 전역 `back` 헬퍼 함수를 사용할 수 있습니다. 이 기능은 [session](/docs/10.x/session)을 활용하므로, `back` 함수를 호출하는 라우트가 반드시 `web` 미들웨어 그룹을 사용하거나 모든 세션 미들웨어가 적용되어 있어야 합니다.
+때로는 사용자가 이전에 있던 위치로 리디렉션해야 할 때가 있습니다. 예를 들어, 제출된 폼이 유효하지 않을 때가 그렇습니다. 이때는 전역 `back` 헬퍼 함수를 사용할 수 있습니다. 이 기능은 [session](/docs/10.x/session)을 활용하므로, `back` 함수를 호출하는 라우트가 반드시 `web` 미들웨어 그룹을 사용하거나, 모든 세션 미들웨어가 적용되어 있어야 합니다.
 
 ```
 Route::post('/user/profile', function () {
@@ -42,7 +42,7 @@ return redirect()->route('login');
 ```
 
 <!-- If your route has parameters, you may pass them as the second argument to the `route` method: -->
-라우트에 파라미터가 필요한 경우, 두 번째 인수로 `route` 메서드에 파라미터를 전달할 수 있습니다.
+라우트가 파라미터를 필요로 할 경우, `route` 메서드의 두 번째 인수로 파라미터를 전달할 수 있습니다.
 
 ```
 // For a route with the following URI: profile/{id}
@@ -71,7 +71,7 @@ return redirect()->route('profile', [$user]);
 ```
 
 <!-- If you would like to customize the value that is placed in the route parameter, you should override the `getRouteKey` method on your Eloquent model: -->
-라우트 파라미터로 전달되는 값을 직접 지정하고 싶을 때는, Eloquent 모델에서 `getRouteKey` 메서드를 오버라이드하면 됩니다.
+라우트 파라미터로 전달할 값을 직접 지정하고 싶다면, Eloquent 모델에서 `getRouteKey` 메서드를 오버라이드하면 됩니다.
 
 ```
 /**
@@ -88,7 +88,7 @@ public function getRouteKey(): mixed
 ## Redirecting To Controller Actions
 
 <!-- You may also generate redirects to [controller actions](/docs/10.x/controllers). To do so, pass the controller and action name to the `action` method: -->
-[controller actions](/docs/10.x/controllers)으로 리다이렉트 응답을 생성할 수도 있습니다. 이를 위해, 컨트롤러와 액션명을 `action` 메서드에 전달하세요.
+[controller actions](/docs/10.x/controllers)으로 리디렉션하는 것도 가능합니다. 이를 위해 컨트롤러와 액션명을 `action` 메서드에 전달하면 됩니다.
 
 ```
 use App\Http\Controllers\HomeController;
@@ -97,7 +97,7 @@ return redirect()->action([HomeController::class, 'index']);
 ```
 
 <!-- If your controller route requires parameters, you may pass them as the second argument to the `action` method: -->
-만약 컨트롤러 라우트에 파라미터가 필요하다면, 두 번째 인수로 `action` 메서드에 파라미터를 넘겨주면 됩니다.
+컨트롤러 라우트에 파라미터가 필요한 경우, 두 번째 인수로 `action` 메서드에 파라미터를 전달하세요.
 
 ```
 return redirect()->action(
@@ -128,7 +128,7 @@ return back()->withInput();
 ```
 
 <!-- After the user is redirected, you may display the flashed message from the [session](/docs/10.x/session). For example, using [Blade syntax](/docs/10.x/blade): -->
-사용자가 리다이렉트된 이후에는, [session](/docs/10.x/session)에서 플래시된 메시지를 출력할 수 있습니다. 예를 들어, [Blade syntax](/docs/10.x/blade)을 사용하여 아래와 같이 표시할 수 있습니다.
+사용자가 리디렉션된 뒤, [session](/docs/10.x/session)에서 플래시된 메시지를 표시할 수 있습니다. 예를 들어, [Blade syntax](/docs/10.x/blade)을 활용하면 다음과 같이 구현할 수 있습니다.
 
 ```
 @if (session('status'))

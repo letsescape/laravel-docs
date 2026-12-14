@@ -27,10 +27,10 @@
 ## Introduction
 
 <!-- [Laravel Valet](https://github.com/laravel/valet) is a development environment for macOS minimalists. Laravel Valet configures your Mac to always run [Nginx](https://www.nginx.com/) in the background when your machine starts. Then, using [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq), Valet proxies all requests on the `*.test` domain to point to sites installed on your local machine. -->
-[Laravel Valet](https://github.com/laravel/valet)은 macOS 환경에서 소규모, 미니멀리스트 개발자들을 위한 개발 환경입니다. Laravel Valet은 여러분의 Mac에서 항상 [Nginx](https://www.nginx.com/)를 백그라운드에서 실행하도록 설정합니다. 그리고 [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq)를 활용해 `*.test` 도메인으로 들어오는 모든 요청을 로컬 컴퓨터에 설치된 사이트로 프록시 처리해줍니다.
+[Laravel Valet](https://github.com/laravel/valet)는 macOS 사용자 중 최소한의 개발 환경을 선호하는 개발자들을 위한 개발 환경입니다. Laravel Valet는 mac을 설정하여 컴퓨터가 시작될 때 항상 [Nginx](https://www.nginx.com/)가 백그라운드에서 실행되도록 구성합니다. 그리고 [DnsMasq](https://en.wikipedia.org/wiki/Dnsmasq)를 사용해 `*.test` 도메인에 대한 모든 요청을 로컬 컴퓨터에 설치된 사이트로 프록시합니다.
 
 <!-- In other words, Valet is a blazing fast Laravel development environment that uses roughly 7 MB of RAM. Valet isn't a complete replacement for [Sail](/docs/9.x/sail) or [Homestead](/docs/9.x/homestead), but provides a great alternative if you want flexible basics, prefer extreme speed, or are working on a machine with a limited amount of RAM. -->
-즉, Valet은 약 7MB의 RAM만 사용하는 매우 빠른 Laravel 개발 환경입니다. Valet은 [Sail](/docs/9.x/sail)이나 [Homestead](/docs/9.x/homestead)의 완벽한 대체재는 아니지만, 기본 기능만 필요하거나 극도의 속도를 원하거나, 또는 메모리가 제한된 환경에서 작업할 때 훌륭한 대안이 될 수 있습니다.
+즉, Valet는 약 7MB의 RAM만을 사용하며 매우 빠른 Laravel 개발 환경을 제공합니다. Valet는 [Sail](/docs/9.x/sail) 또는 [Homestead](/docs/9.x/homestead)를 완전히 대체하지는 않지만, 기본 기능이 유연하고 극도의 속도를 원하거나 RAM이 제한된 머신에서 작업할 때 좋은 대안이 됩니다.
 
 <!-- Out of the box, Valet support includes, but is not limited to: -->
 Valet은 기본적으로 아래와 같은 다양한 프레임워크와 CMS를 지원합니다(이에 국한되지 않습니다):
@@ -104,7 +104,7 @@ brew update
 ```
 
 <!-- Next, you should use Homebrew to install PHP: -->
-다음으로, Homebrew를 이용해 PHP를 설치합니다:
+그 다음, Homebrew로 PHP를 설치합니다:
 
 ```shell
 brew install php
@@ -118,7 +118,7 @@ composer global require laravel/valet
 ```
 
 <!-- Finally, you may execute Valet's `install` command. This will configure and install Valet and DnsMasq. In addition, the daemons Valet depends on will be configured to launch when your system starts: -->
-끝으로, Valet의 `install` 명령어를 실행하면 Valet과 DnsMasq가 자동으로 설정 및 설치됩니다. 또한, Valet이 필요로 하는 데몬들이 시스템 부팅 시 자동으로 실행되도록 설정됩니다:
+마지막으로, Valet의 `install` 명령어를 실행하세요. 이 명령어는 Valet와 DnsMasq의 설정과 설치를 자동으로 진행해줍니다. 또한, Valet가 의존하는 데몬들이 시스템 부팅 시 자동으로 실행될 수 있도록 설정해줍니다.
 
 ```shell
 valet install
@@ -128,7 +128,7 @@ valet install
 Valet이 설치된 후에는 터미널에서 `ping foobar.test`와 같은 명령어로 `*.test` 도메인에 핑을 보내보세요. Valet이 정상적으로 설치되었다면 해당 도메인이 `127.0.0.1`로 응답하는 것을 확인할 수 있습니다.
 
 <!-- Valet will automatically start its required services each time your machine boots. -->
-Valet에서 필요한 서비스들은 컴퓨터를 부팅할 때마다 자동으로 시작됩니다.
+Valet는 머신이 부팅할 때마다 필요한 서비스를 자동으로 시작합니다.
 
 <a name="php-versions"></a>
 <!-- #### PHP Versions -->
@@ -175,14 +175,14 @@ Valet이 제대로 실행되지 않는 문제가 발생한다면, `composer glob
 ### Upgrading Valet
 
 <!-- You may update your Valet installation by executing the `composer global require laravel/valet` command in your terminal. After upgrading, it is good practice to run the `valet install` command so Valet can make additional upgrades to your configuration files if necessary. -->
-Valet을 업그레이드하려면 터미널에서 `composer global require laravel/valet` 명령어를 실행하면 됩니다. 업그레이드 후에는, Valet이 필요할 경우 추가적인 설정 파일 업그레이드를 진행할 수 있도록 `valet install` 명령어를 함께 실행하는 것이 좋습니다.
+터미널에서 `composer global require laravel/valet` 명령어를 실행하여 Valet를 최신 버전으로 업데이트할 수 있습니다. 업그레이드 후에는 설정 파일에 추가적인 변경 사항이 있을 수 있으니 `valet install` 명령어를 실행하는 것이 좋습니다.
 
 <a name="serving-sites"></a>
 <!-- ## Serving Sites -->
 ## Serving Sites
 
 <!-- Once Valet is installed, you're ready to start serving your Laravel applications. Valet provides two commands to help you serve your applications: `park` and `link`. -->
-Valet 설치가 완료되면, 이제 Laravel 애플리케이션의 서비스를 시작할 수 있습니다. Valet에서는 애플리케이션 서비스를 위해 `park`와 `link` 두 가지 명령어를 제공합니다.
+Valet 설치가 완료되면 Laravel 애플리케이션을 서빙할 준비가 된 것입니다. Valet는 애플리케이션을 서빙할 때 유용한 두 가지 명령어를 제공합니다: `park` 와 `link`.
 
 <a name="the-park-command"></a>
 <!-- ### The `park` Command -->
@@ -205,7 +205,7 @@ valet park
 ### The `link` Command
 
 <!-- The `link` command can also be used to serve your Laravel applications. This command is useful if you want to serve a single site in a directory and not the entire directory: -->
-`link` 명령어는 한 개의 디렉터리에 있는 단일 사이트만 서비스하고 싶은 경우에 사용합니다. 전체 디렉터리를 서비스하지 않고, 특정 디렉터리의 한 사이트만 연결할 때 유용합니다.
+`link` 명령어도 Laravel 애플리케이션을 서비스하는 데 사용할 수 있습니다. 이 명령어는 전체 디렉터리가 아닌, 단일 사이트만 서비스하고 싶을 때 유용합니다:
 
 ```shell
 cd ~/Sites/laravel
@@ -226,14 +226,14 @@ valet link application
 ```
 
 <!-- Of course, you may also serve applications on subdomains using the `link` command: -->
-물론, `link` 명령어를 사용해 서브도메인도 지원합니다:
+서브도메인도 `link` 명령어로 마찬가지로 지원됩니다:
 
 ```shell
 valet link api.application
 ```
 
 <!-- You may execute the `links` command to display a list of all of your linked directories: -->
-등록된 모든 링크 목록을 확인하려면 `links` 명령어를 사용하세요:
+현재 연결된 모든 링크 목록을 보고 싶으면 `links` 명령어를 실행하세요:
 
 ```shell
 valet links
@@ -253,14 +253,14 @@ valet unlink
 ### Securing Sites With TLS
 
 <!-- By default, Valet serves sites over HTTP. However, if you would like to serve a site over encrypted TLS using HTTP/2, you may use the `secure` command. For example, if your site is being served by Valet on the `laravel.test` domain, you should run the following command to secure it: -->
-기본적으로 Valet은 HTTP를 통해 사이트를 서비스합니다. 하지만 암호화된 TLS와 HTTP/2로 사이트를 제공하고 싶다면 `secure` 명령어를 사용할 수 있습니다. 예를 들어, Valet이 `laravel.test` 도메인에서 서비스를 하고 있다면 다음과 같이 명령어를 실행하세요.
+Valet는 기본적으로 사이트를 HTTP로 제공합니다. 그러나, HTTPS(TLS로 암호화된 HTTP/2)를 적용하고 싶다면 `secure` 명령어를 사용하면 됩니다. 예를 들어, `laravel.test` 도메인을 Valet에서 제공 중이라면 다음과 같이 실행해 보안 설정을 적용할 수 있습니다.
 
 ```shell
 valet secure laravel
 ```
 
 <!-- To "unsecure" a site and revert back to serving its traffic over plain HTTP, use the `unsecure` command. Like the `secure` command, this command accepts the hostname that you wish to unsecure: -->
-사이트를 다시 HTTP(비암호화)로 전환하려면 `unsecure` 명령어를 사용하면 됩니다. `secure` 명령어와 마찬가지로 이 명령어 역시 호스트명을 인수로 받습니다:
+보안을 해제하고 HTTP만 사용하려면 `unsecure` 명령어를 사용하세요. `secure` 명령어와 마찬가지로 이 명령어 역시 대상 호스트명을 인수로 받습니다:
 
 ```shell
 valet unsecure laravel
@@ -281,7 +281,7 @@ valet unsecure laravel
 ### Per-Site PHP Versions
 
 <!-- By default, Valet uses your global PHP installation to serve your sites. However, if you need to support multiple PHP versions across various sites, you may use the `isolate` command to specify which PHP version a particular site should use. The `isolate` command configures Valet to use the specified PHP version for the site located in your current working directory: -->
-Valet은 기본적으로 시스템에 설치된 전역 PHP를 사용해 사이트를 서비스합니다. 하지만 여러 사이트에서 서로 다른 PHP 버전을 사용해야 한다면, `isolate` 명령어로 특정 디렉터리에 대해 PHP 버전을 지정할 수 있습니다. `isolate` 명령어는 현재 작업 중인 디렉터리의 사이트에 대해 원하는 PHP 버전을 설정합니다.
+기본적으로 Valet는 글로벌 PHP 설치본을 사용해 사이트를 서빙합니다. 하지만 여러 사이트에서 각기 다른 PHP 버전을 사용해야 한다면 `isolate` 명령어로 특정 사이트별 PHP 버전을 지정할 수 있습니다. `isolate` 명령어는 현재 작업 중인 디렉토리의 사이트를 지정한 PHP 버전으로 분리합니다:
 
 ```shell
 cd ~/Sites/example-site
@@ -290,7 +290,7 @@ valet isolate php@8.0
 ```
 
 <!-- If your site name does not match the name of the directory that contains it, you may specify the site name using the `--site` option: -->
-사이트명이 디렉터리명과 다를 경우, `--site` 옵션으로 명시할 수 있습니다:
+사이트 이름이 디렉터리 이름과 다를 경우, `--site` 옵션으로 명시할 수 있습니다.
 
 ```shell
 valet isolate php@8.0 --site="site-name"
@@ -306,7 +306,7 @@ valet which-php
 ```
 
 <!-- You may execute the `isolated` command to display a list of all of your isolated sites and their PHP versions: -->
-모든 분리된 사이트와 각각의 PHP 버전 목록을 보고 싶다면 `isolated` 명령어를 실행하세요:
+사이트별 PHP 버전이 설정된 목록을 보고 싶으면 `isolated` 명령어를 실행하세요:
 
 ```shell
 valet isolated
@@ -366,16 +366,16 @@ expose
 ### Sharing Sites On Your Local Network
 
 <!-- Valet restricts incoming traffic to the internal `127.0.0.1` interface by default so that your development machine isn't exposed to security risks from the Internet. -->
-기본적으로 Valet은 보안을 위해 내부 `127.0.0.1`(로컬 인터페이스)로만 들어오는 트래픽을 허용합니다.
+Valet는 기본적으로 외부의 인터넷 접속으로부터 개발 머신을 보호하기 위해 들어오는 트래픽을 내부 인터페이스 `127.0.0.1`로 제한합니다.
 
 <!-- If you wish to allow other devices on your local network to access the Valet sites on your machine via your machine's IP address (eg: `192.168.1.10/application.test`), you will need to manually edit the appropriate Nginx configuration file for that site to remove the restriction on the `listen` directive. You should remove the `127.0.0.1:` prefix on the `listen` directive for ports 80 and 443. -->
-만약 같은 네트워크에 있는 다른 기기에서 Valet 사이트에 접속하고 싶다면(예: `192.168.1.10/application.test`), 해당 사이트의 Nginx 설정 파일에서 `listen` 항목의 `127.0.0.1:` 부분을 제거해야 합니다. 이때 포트 80, 443 모두의 `listen` 항목에 해당됩니다.
+그러나, 같은 로컬 네트워크에 연결된 다른 기기에서 개발 머신의 IP 주소(예: `192.168.1.10/application.test`)로 Valet 사이트에 접근하게 하려면, 해당 사이트의 Nginx 설정 파일에서 `listen` 디렉티브에 있는 `127.0.0.1:` 접두어를 제거해야 합니다. 이는 80과 443 포트의 `listen` 디렉티브 모두에 적용됩니다.
 
 <!-- If you have not run `valet secure` on the project, you can open up network access for all non-HTTPS sites by editing the `/usr/local/etc/nginx/valet/valet.conf` file. However, if you're serving the project site over HTTPS (you have run `valet secure` for the site) then you should edit the `~/.config/valet/Nginx/app-name.test` file. -->
-프로젝트에 대해 `valet secure` 명령어를 실행하지 않은 경우, `/usr/local/etc/nginx/valet/valet.conf` 파일에서 모든 비 HTTPS 사이트의 네트워크 접근 제한을 해제할 수 있습니다. 반면, HTTPS로 서비스를 하고 있다면(`valet secure`를 사용한 경우) `~/.config/valet/Nginx/app-name.test` 파일을 수정해야 합니다.
+`valet secure` 명령어를 실행하지 않은 경우에는 `/usr/local/etc/nginx/valet/valet.conf` 파일을 수정해 HTTPS를 사용하지 않는 모든 사이트에 대해 네트워크 접근을 열 수 있습니다. 만약 사이트가 HTTPS로 제공되고 있다면(`valet secure`가 실행된 상태), `~/.config/valet/Nginx/app-name.test` 파일을 수정하세요.
 
 <!-- Once you have updated your Nginx configuration, run the `valet restart` command to apply the configuration changes. -->
-Nginx 설정을 업데이트한 후에는 `valet restart` 명령어로 변경 사항을 적용하세요.
+Nginx 설정을 수정한 뒤에는 `valet restart` 명령을 실행해 변경 사항을 적용해야 합니다.
 
 <a name="site-specific-environment-variables"></a>
 <!-- ## Site Specific Environment Variables -->
@@ -405,7 +405,7 @@ return [
 ## Proxying Services
 
 <!-- Sometimes you may wish to proxy a Valet domain to another service on your local machine. For example, you may occasionally need to run Valet while also running a separate site in Docker; however, Valet and Docker can't both bind to port 80 at the same time. -->
-때때로, Valet 도메인을 같은 로컬 머신 내 다른 서비스에 프록시하고 싶을 수 있습니다. 예를 들어, Docker로 별도의 서비스를 실행해야 하는데, Valet과 Docker가 동시에 80번 포트를 사용할 수 없는 상황이 있을 수 있습니다.
+가끔 Valet 도메인을 로컬 머신 내 다른 서비스로 프록시해야 할 때가 있습니다. 예를 들어, Valet를 실행하면서 Docker에서 별도의 사이트를 띄우려 할 때, 두 시스템이 동시에 80번 포트를 사용할 수 없으므로 프록시가 필요합니다.
 
 <!-- To solve this, you may use the `proxy` command to generate a proxy. For example, you may proxy all traffic from `http://elasticsearch.test` to `http://127.0.0.1:9200`: -->
 이런 경우, `proxy` 명령어로 프록시를 생성할 수 있습니다. 예를 들어 `http://elasticsearch.test`의 모든 트래픽을 `http://127.0.0.1:9200`으로 프록시 처리하려면 다음과 같이 실행하세요:
@@ -419,14 +419,14 @@ valet proxy elasticsearch http://127.0.0.1:9200 --secure
 ```
 
 <!-- You may remove a proxy using the `unproxy` command: -->
-프록시를 삭제하려면 `unproxy` 명령어를 사용합니다:
+`unproxy` 명령어로 프록시를 제거할 수 있습니다:
 
 ```shell
 valet unproxy elasticsearch
 ```
 
 <!-- You may use the `proxies` command to list all site configurations that are proxied: -->
-프록시된 모든 사이트 구성을 확인하려면 `proxies` 명령어를 이용하세요:
+`proxies` 명령어를 사용해 프록시된 사이트 목록을 볼 수 있습니다:
 
 ```shell
 valet proxies
@@ -437,7 +437,7 @@ valet proxies
 ## Custom Valet Drivers
 
 <!-- You can write your own Valet "driver" to serve PHP applications running on a framework or CMS that is not natively supported by Valet. When you install Valet, a `~/.config/valet/Drivers` directory is created which contains a `SampleValetDriver.php` file. This file contains a sample driver implementation to demonstrate how to write a custom driver. Writing a driver only requires you to implement three methods: `serves`, `isStaticFile`, and `frontControllerPath`. -->
-Valet이 기본적으로 지원하지 않는 프레임워크나 CMS의 PHP 애플리케이션도 직접 "드라이버"를 작성하여 서비스할 수 있습니다. Valet 설치 시 `~/.config/valet/Drivers` 디렉터리가 생성되며, 그 안에 `SampleValetDriver.php` 예제 파일이 함께 제공됩니다. 커스텀 드라이버 작성은 단 세 가지 메서드, 즉 `serves`, `isStaticFile`, `frontControllerPath` 구현만으로 충분합니다.
+Valet이 기본적으로 지원하지 않는 프레임워크나 CMS의 PHP 애플리케이션을 서비스하고자 한다면, 직접 Valet “드라이버”를 작성할 수 있습니다. Valet이 설치되면 `~/.config/valet/Drivers` 디렉터리가 생성되고, 그 안에 `SampleValetDriver.php` 파일이 포함되어 있습니다. 이 파일에는 커스텀 드라이버를 작성하는 기본 예제가 들어 있습니다. 드라이버를 작성하려면 다음 세 가지 메서드만 구현하면 됩니다: `serves`, `isStaticFile`, `frontControllerPath`.
 
 <!-- All three methods receive the `$sitePath`, `$siteName`, and `$uri` values as their arguments. The `$sitePath` is the fully qualified path to the site being served on your machine, such as `/Users/Lisa/Sites/my-project`. The `$siteName` is the "host" / "site name" portion of the domain (`my-project`). The `$uri` is the incoming request URI (`/foo/bar`). -->
 이 세 메서드 모두 `$sitePath`, `$siteName`, `$uri` 값을 인수로 받습니다. `$sitePath`는 해당 사이트의 전체 경로(`/Users/Lisa/Sites/my-project` 등), `$siteName`은 도메인의 호스트/사이트명 부분(`my-project`), `$uri`는 들어온 요청의 URI(`/foo/bar`)입니다.
@@ -446,7 +446,7 @@ Valet이 기본적으로 지원하지 않는 프레임워크나 CMS의 PHP 애�
 커스텀 드라이버 완성 후, `~/.config/valet/Drivers` 디렉터리에 `FrameworkValetDriver.php`와 같은 네이밍 규칙으로 파일을 저장합니다. 예를 들어 WordPress용 커스텀 드라이버라면 파일명을 `WordPressValetDriver.php`로 지정해야 합니다.
 
 <!-- Let's take a look at a sample implementation of each method your custom Valet driver should implement. -->
-각 메서드별 예제 구현을 살펴보겠습니다.
+이제 각 메서드별로 어떻게 구현할 수 있는지 살펴보겠습니다.
 
 <a name="the-serves-method"></a>
 <!-- #### The `serves` Method -->
@@ -456,7 +456,7 @@ Valet이 기본적으로 지원하지 않는 프레임워크나 CMS의 PHP 애�
 `serves` 메서드는 현재 요청을 해당 드라이버가 처리할지 여부를 `true`/`false`로 반환합니다. 여기서 `$sitePath`가 해당 프레임워크(예: WordPress) 프로젝트인지 판별하는 로직을 작성합니다.
 
 <!-- For example, let's imagine we are writing a `WordPressValetDriver`. Our `serves` method might look something like this: -->
-예를 들어, `WordPressValetDriver`를 작성한다고 가정하면, `serves` 메서드는 아래와 같이 구현할 수 있습니다:
+예시로, `WordPressValetDriver`를 만든다고 가정할 때, `serves` 메서드는 다음과 같이 작성할 수 있습니다.
 
 ```
 /**
@@ -478,7 +478,7 @@ public function serves($sitePath, $siteName, $uri)
 #### The `isStaticFile` Method
 
 <!-- The `isStaticFile` should determine if the incoming request is for a file that is "static", such as an image or a stylesheet. If the file is static, the method should return the fully qualified path to the static file on disk. If the incoming request is not for a static file, the method should return `false`: -->
-`isStaticFile`은 요청이 이미지, 스타일시트 등 "정적 파일"에 대한 것인지 판별합니다. 정적 파일이면 해당 파일의 전체 경로를 반환하고, 아니면 `false`를 반환합니다:
+`isStaticFile`은 요청이 이미지, 스타일시트 등 "정적" 파일을 대상으로 하는지 판별해야 합니다. 정적 파일일 경우, 디스크 상의 정적 파일 전체 경로를 반환하고, 그렇지 않으면 `false`를 반환합니다:
 
 ```
 /**
@@ -507,7 +507,7 @@ public function isStaticFile($sitePath, $siteName, $uri)
 #### The `frontControllerPath` Method
 
 <!-- The `frontControllerPath` method should return the fully qualified path to your application's "front controller", which is typically an "index.php" file or equivalent: -->
-`frontControllerPath` 메서드는 애플리케이션의 "프론트 컨트롤러"(일반적으로 "index.php" 파일)의 전체 경로를 반환해야 합니다:
+`frontControllerPath` 메서드는 애플리케이션의 "프론트 컨트롤러"(일반적으로 index.php 파일)의 절대 경로를 반환해야 합니다:
 
 ```
 /**
@@ -529,7 +529,7 @@ public function frontControllerPath($sitePath, $siteName, $uri)
 ### Local Drivers
 
 <!-- If you would like to define a custom Valet driver for a single application, create a `LocalValetDriver.php` file in the application's root directory. Your custom driver may extend the base `ValetDriver` class or extend an existing application specific driver such as the `LaravelValetDriver`: -->
-단일 애플리케이션에만 해당하는 커스텀 Valet 드라이버를 만들고 싶다면, 애플리케이션 루트 디렉터리에 `LocalValetDriver.php` 파일을 생성하면 됩니다. 이때 베이스 `ValetDriver` 클래스나 기존 프레임워크 전용 드라이버(예: `LaravelValetDriver`)를 확장할 수 있습니다:
+단일 애플리케이션용 커스텀 Valet 드라이버를 정의하려면, 프로젝트 루트에 `LocalValetDriver.php` 파일을 생성하세요. 해당 커스텀 드라이버는 기본 `ValetDriver` 클래스를 상속하거나, `LaravelValetDriver` 같은 기존 애플리케이션 특화 드라이버를 확장할 수 있습니다:
 
 ```
 use Valet\Drivers\LaravelValetDriver;

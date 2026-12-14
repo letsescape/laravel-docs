@@ -10,7 +10,7 @@
 ## Versioning Scheme
 
 <!-- Laravel and its other first-party packages follow [Semantic Versioning](https://semver.org). Major framework releases are released every year (~Q1), while minor and patch releases may be released as often as every week. Minor and patch releases should **never** contain breaking changes. -->
-Laravel과 Laravel의 공식 1차 제공 패키지는 [Semantic Versioning](https://semver.org)을 따릅니다. 프레임워크의 주요(메이저) 버전은 매년(대략 1분기) 한 번씩 발표되며, 마이너 및 패치 버전은 필요에 따라 매주 출시될 수 있습니다. 마이너 및 패치 릴리스에는 **절대로** 호환성을 깨뜨리는 변경사항이 포함되어선 안 됩니다.
+Laravel과 주요 1차 제공 패키지들은 [Semantic Versioning](https://semver.org)을 따릅니다. 주요 프레임워크 릴리스는 매년(대략 1분기)에 출시되며, 마이너 및 패치 릴리스는 매주 출시될 수 있습니다. 마이너 및 패치 릴리스에는 절대로 **호환성이 깨지는 변경사항**이 포함되어서는 안 됩니다.
 
 <!-- When referencing the Laravel framework or its components from your application or package, you should always use a version constraint such as `^10.0`, since major releases of Laravel do include breaking changes. However, we strive to always ensure you may update to a new major release in one day or less. -->
 애플리케이션이나 패키지에서 Laravel 프레임워크 또는 그것의 구성 요소를 참조할 때, 항상 `^10.0`과 같은 버전 제약 조건을 사용하는 것이 좋습니다. Laravel의 주요 버전에서는 호환성에 영향을 주는 변경이 있을 수 있기 때문입니다. 하지만 Laravel 팀은 새로운 메이저 버전으로 하루 이내에 업데이트할 수 있도록 최선을 다해 노력합니다.
@@ -20,14 +20,14 @@ Laravel과 Laravel의 공식 1차 제공 패키지는 [Semantic Versioning](http
 #### Named Arguments
 
 <!-- [Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments) are not covered by Laravel's backwards compatibility guidelines. We may choose to rename function arguments when necessary in order to improve the Laravel codebase. Therefore, using named arguments when calling Laravel methods should be done cautiously and with the understanding that the parameter names may change in the future. -->
-[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성(Backwards Compatibility) 정책에 포함되지 않습니다. 코드 베이스 품질을 높이기 위해 필요하다면 함수 인수명이 변경될 수 있습니다. 따라서 Laravel의 메서드를 호출할 때 명명된 인수를 사용할 경우, 앞으로 인수명이 변경될 수 있음을 인지하고 신중하게 사용해야 합니다.
+[Named arguments](https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments)는 Laravel의 하위 호환성 지침에 포함되지 않습니다. Laravel 코드베이스를 개선하기 위해 필요할 경우 함수 인수 이름을 변경할 수 있습니다. 따라서 Laravel 메서드를 호출할 때 명명된 인수를 사용할 때는 매개변수 이름이 향후 변경될 수 있음을 이해하고 신중하게 사용해야 합니다.
 
 <a name="support-policy"></a>
 <!-- ## Support Policy -->
 ## Support Policy
 
 <!-- For all Laravel releases, bug fixes are provided for 18 months and security fixes are provided for 2 years. For all additional libraries, including Lumen, only the latest major release receives bug fixes. In addition, please review the database versions [supported by Laravel](/docs/10.x/database#introduction). -->
-모든 Laravel 릴리스는 출시 후 18개월 동안 버그 수정이 제공되며, 2년 동안 보안 수정이 제공됩니다. Lumen을 포함한 기타 추가 라이브러리는 최신 메이저 릴리스에만 버그 수정이 제공됩니다. 또한, Laravel이 지원하는 데이터베이스 버전도 [supported by Laravel](/docs/10.x/database#introduction)에서 반드시 확인해 주세요.
+모든 Laravel 릴리스에 대해 버그 수정은 18개월, 보안 패치는 2년 동안 제공됩니다. Lumen을 포함한 추가 라이브러리들은 최신 주요 릴리스만 버그 수정을 받습니다. 또한, Laravel이 지원하는 데이터베이스 버전에 대해서는 [supported by Laravel](/docs/10.x/database#introduction)에서 반드시 확인하세요.
 
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
@@ -57,11 +57,11 @@ Laravel과 Laravel의 공식 1차 제공 패키지는 [Semantic Versioning](http
 <div class="version-colors">
     <div class="end-of-life">
         <div class="color-box"></div>
-        <div>End of life</div>
+        <div>지원 종료</div>
     </div>
     <div class="security-fixes">
         <div class="color-box"></div>
-        <div>Security fixes only</div>
+        <div>보안 수정만 제공</div>
     </div>
 </div>
 

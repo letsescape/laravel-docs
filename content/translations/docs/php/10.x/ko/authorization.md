@@ -29,13 +29,13 @@
 ## Introduction
 
 <!-- In addition to providing built-in [authentication](/docs/10.x/authentication) services, Laravel also provides a simple way to authorize user actions against a given resource. For example, even though a user is authenticated, they may not be authorized to update or delete certain Eloquent models or database records managed by your application. Laravel's authorization features provide an easy, organized way of managing these types of authorization checks. -->
-Laravel은 기본 [authentication](/docs/10.x/authentication) 기능 외에도, 특정 리소스에 대해 사용자의 동작을 인가(Authorization)할 수 있는 간단한 방법을 제공합니다. 예를 들어, 사용자가 인증은 되었지만, 애플리케이션이 관리하는 특정 Eloquent 모델이나 데이터베이스 레코드를 수정하거나 삭제할 권한이 없을 수 있습니다. Laravel의 인가 기능은 이런 종류의 권한 검사를 쉽고 체계적으로 관리할 수 있도록 도와줍니다.
+Laravel은 내장 [authentication](/docs/10.x/authentication) 서비스를 제공하는 것에 더해, 특정 리소스에 대한 사용자 작업을 인가하는 간단한 방법도 제공합니다. 예를 들어 사용자가 인증되었더라도, 애플리케이션이 관리하는 특정 Eloquent 모델이나 데이터베이스 레코드를 수정하거나 삭제할 권한은 없을 수 있습니다. Laravel의 인가 기능은 이러한 유형의 인가 검사를 쉽고 체계적으로 관리할 수 있는 방법을 제공합니다.
 
 <!-- Laravel provides two primary ways of authorizing actions: [gates](#gates) and [policies](#creating-policies). Think of gates and policies like routes and controllers. Gates provide a simple, closure-based approach to authorization while policies, like controllers, group logic around a particular model or resource. In this documentation, we'll explore gates first and then examine policies. -->
-Laravel은 주로 두 가지 방법으로 동작을 인가할 수 있습니다: [gates](#gates)와 [policies](#creating-policies)입니다. 게이트와 정책은 각각 라우트와 컨트롤러처럼 생각할 수 있습니다. 게이트는 클로저(익명 함수) 기반의 간단한 인가 방식을 제공하며, 정책은 컨트롤러처럼 특정 모델이나 리소스에 대한 인가 로직을 그룹화할 수 있습니다. 이 문서에서는 먼저 게이트를 다루고, 이어서 정책을 살펴보겠습니다.
+Laravel은 작업을 인가하는 두 가지 주요 방법을 제공합니다: [gates](#gates)와 [policies](#creating-policies)입니다. 게이트와 정책은 라우트와 컨트롤러와 비슷하다고 생각하면 됩니다. 게이트는 클로저 기반의 간단한 인가 방식을 제공하고, 정책은 컨트롤러처럼 특정 모델이나 리소스를 중심으로 로직을 묶습니다. 이 문서에서는 먼저 게이트를 살펴본 다음 정책을 알아보겠습니다.
 
 <!-- You do not need to choose between exclusively using gates or exclusively using policies when building an application. Most applications will most likely contain some mixture of gates and policies, and that is perfectly fine! Gates are most applicable to actions that are not related to any model or resource, such as viewing an administrator dashboard. In contrast, policies should be used when you wish to authorize an action for a particular model or resource. -->
-애플리케이션을 만들 때 게이트만 사용하거나 정책만 사용해야 하는 것은 아닙니다. 대부분의 애플리케이션에서는 게이트와 정책을 혼합해 사용하는 경우가 많으며, 이는 전혀 문제가 되지 않습니다! 게이트는 관리자 대시보드 보기처럼 특정 모델이나 리소스와 직접 관련이 없는 동작의 인가에 가장 적합합니다. 반면, 특정 모델이나 리소스에 대한 동작을 인가하고 싶다면 정책을 사용하는 것이 좋습니다.
+애플리케이션을 만들 때 게이트만 사용하거나 정책만 사용하도록 선택할 필요는 없습니다. 대부분의 애플리케이션은 게이트와 정책을 함께 사용하게 되며, 이는 전혀 문제가 되지 않습니다. 게이트는 관리자 대시보드 보기처럼 특정 모델이나 리소스와 관련이 없는 작업에 가장 적합합니다. 반대로 특정 모델이나 리소스에 대한 작업을 인가하려는 경우에는 정책을 사용해야 합니다.
 
 <a name="gates"></a>
 <!-- ## Gates -->
@@ -46,7 +46,7 @@ Laravel은 주로 두 가지 방법으로 동작을 인가할 수 있습니다: 
 ### Writing Gates
 
 > [!WARNING]
-> 게이트는 Laravel의 인가 기능의 기본 개념을 배우기에 좋은 방법입니다. 그러나 확장 가능한 Laravel 애플리케이션을 개발할 때는 인가 규칙을 [policies](#creating-policies)으로 체계적으로 관리하는 것을 권장합니다.
+> 게이트는 Laravel 인가 기능의 기본을 배우기에 좋은 방법입니다. 하지만 더 견고한 Laravel 애플리케이션을 만들고자 한다면, 인가 규칙을 체계적으로 관리하기 위해 [policies](#creating-policies) 사용을 고려하시기 바랍니다.
 
 <!-- Gates are simply closures that determine if a user is authorized to perform a given action. Typically, gates are defined within the `boot` method of the `App\Providers\AuthServiceProvider` class using the `Gate` facade. Gates always receive a user instance as their first argument and may optionally receive additional arguments such as a relevant Eloquent model. -->
 게이트는 사용자가 특정 동작을 수행할 수 있는지 판단하는 클로저(익명 함수)입니다. 일반적으로 게이트는 `App\Providers\AuthServiceProvider` 클래스의 `boot` 메서드 안에서 `Gate` 파사드를 사용해 정의합니다. 게이트는 항상 첫 번째 인수로 사용자 인스턴스를 받고, 선택적으로 관련된 Eloquent 모델 등 추가 인수를 받을 수 있습니다.
@@ -91,7 +91,7 @@ public function boot(): void
 ### Authorizing Actions
 
 <!-- To authorize an action using gates, you should use the `allows` or `denies` methods provided by the `Gate` facade. Note that you are not required to pass the currently authenticated user to these methods. Laravel will automatically take care of passing the user into the gate closure. It is typical to call the gate authorization methods within your application's controllers before performing an action that requires authorization: -->
-게이트를 사용하여 동작을 인가하려면, `Gate` 파사드에서 제공하는 `allows` 또는 `denies` 메서드를 사용하면 됩니다. 이때 현재 인증된 사용자를 따로 전달할 필요는 없습니다. Laravel이 자동으로 사용자를 게이트 클로저에 전달해줍니다. 일반적으로 인가가 필요한 동작을 수행하기 전에 컨트롤러 내부에서 게이트 인가 메서드를 호출합니다.
+게이트를 사용하여 작업을 인가하려면 `Gate` 파사드가 제공하는 `allows` 또는 `denies` 메서드를 사용해야 합니다. 이 메서드에 현재 인증된 사용자를 직접 전달할 필요는 없습니다. Laravel이 사용자를 게이트 클로저에 자동으로 전달합니다. 일반적으로 애플리케이션의 컨트롤러에서 인가가 필요한 작업을 수행하기 전에 게이트 인가 메서드를 호출합니다:
 
 ```
 <?php
@@ -136,7 +136,7 @@ if (Gate::forUser($user)->denies('update-post', $post)) {
 ```
 
 <!-- You may authorize multiple actions at a time using the `any` or `none` methods: -->
-여러 동작을 한 번에 인가하고 싶다면, `any` 또는 `none` 메서드를 사용할 수 있습니다.
+`any` 또는 `none` 메서드를 사용하면 여러 작업을 한 번에 인가할 수 있습니다:
 
 ```
 if (Gate::any(['update-post', 'delete-post'], $post)) {
@@ -193,7 +193,7 @@ if (Gate::check('create-post', [$category, $pinned])) {
 ### Gate Responses
 
 <!-- So far, we have only examined gates that return simple boolean values. However, sometimes you may wish to return a more detailed response, including an error message. To do so, you may return an `Illuminate\Auth\Access\Response` from your gate: -->
-지금까지는 게이트에서 단순히 불리언 값을 반환하는 경우만 살펴보았습니다. 하지만 경우에 따라 오류 메시지 등 좀 더 상세한 응답을 반환하고 싶을 때가 있습니다. 이럴 때는 게이트에서 `Illuminate\Auth\Access\Response`를 반환할 수 있습니다.
+지금까지는 단순한 boolean 값을 반환하는 게이트만 살펴보았습니다. 하지만 때로는 오류 메시지를 포함한 더 자세한 응답을 반환하고 싶을 수 있습니다. 이 경우 게이트에서 `Illuminate\Auth\Access\Response`를 반환하면 됩니다:
 
 ```
 use App\Models\User;
@@ -208,7 +208,7 @@ Gate::define('edit-settings', function (User $user) {
 ```
 
 <!-- Even when you return an authorization response from your gate, the `Gate::allows` method will still return a simple boolean value; however, you may use the `Gate::inspect` method to get the full authorization response returned by the gate: -->
-게이트에서 인가 응답을 반환하더라도, `Gate::allows` 메서드는 여전히 단순 불리언 값만 반환합니다. 하지만 `Gate::inspect` 메서드를 사용하면 게이트에서 반환한 전체 인가 응답(메시지 등)을 확인할 수 있습니다.
+게이트에서 인가 응답을 반환하더라도 `Gate::allows` 메서드는 여전히 단순한 boolean 값을 반환합니다. 하지만 게이트가 반환한 전체 인가 응답을 얻고 싶다면 `Gate::inspect` 메서드를 사용할 수 있습니다:
 
 ```
 $response = Gate::inspect('edit-settings');
@@ -221,7 +221,7 @@ if ($response->allowed()) {
 ```
 
 <!-- When using the `Gate::authorize` method, which throws an `AuthorizationException` if the action is not authorized, the error message provided by the authorization response will be propagated to the HTTP response: -->
-`Gate::authorize` 메서드를 사용하면, 인가되지 않을 경우 `AuthorizationException`이 발생하며, 게이트에서 정의한 에러 메시지가 HTTP 응답에도 반영됩니다.
+작업이 인가되지 않은 경우 `AuthorizationException`을 던지는 `Gate::authorize` 메서드를 사용할 때는, 인가 응답에서 제공한 오류 메시지가 HTTP 응답으로 전달됩니다:
 
 ```
 Gate::authorize('edit-settings');
@@ -234,7 +234,7 @@ Gate::authorize('edit-settings');
 #### Customizing The HTTP Response Status
 
 <!-- When an action is denied via a Gate, a `403` HTTP response is returned; however, it can sometimes be useful to return an alternative HTTP status code. You may customize the HTTP status code returned for a failed authorization check using the `denyWithStatus` static constructor on the `Illuminate\Auth\Access\Response` class: -->
-게이트를 통해 동작 인가에 실패하면 기본적으로 `403` HTTP 응답이 반환됩니다. 하지만 경우에 따라 다른 HTTP 상태 코드를 반환해야 할 수도 있습니다. 이때는 `Illuminate\Auth\Access\Response` 클래스의 `denyWithStatus` 정적 생성 메서드를 통해 실패 시 반환할 HTTP 상태 코드를 지정할 수 있습니다.
+Gate를 통해 작업이 거부되면 `403` HTTP 응답이 반환됩니다. 하지만 때로는 다른 HTTP 상태 코드를 반환하는 것이 유용할 수 있습니다. 실패한 인가 검사에 대해 반환할 HTTP 상태 코드는 `Illuminate\Auth\Access\Response` 클래스의 `denyWithStatus` 정적 생성자를 사용하여 커스터마이징할 수 있습니다:
 
 ```
 use App\Models\User;
@@ -249,7 +249,7 @@ Gate::define('edit-settings', function (User $user) {
 ```
 
 <!-- Because hiding resources via a `404` response is such a common pattern for web applications, the `denyAsNotFound` method is offered for convenience: -->
-리소스를 `404`로 숨기는 패턴은 웹 애플리케이션에서 매우 흔하므로, `denyAsNotFound` 메서드도 제공됩니다.
+`404` 응답으로 리소스를 숨기는 방식은 웹 애플리케이션에서 매우 흔한 패턴이기 때문에, 편의를 위해 `denyAsNotFound` 메서드가 제공됩니다:
 
 ```
 use App\Models\User;
@@ -268,7 +268,7 @@ Gate::define('edit-settings', function (User $user) {
 ### Intercepting Gate Checks
 
 <!-- Sometimes, you may wish to grant all abilities to a specific user. You may use the `before` method to define a closure that is run before all other authorization checks: -->
-특정 사용자에게는 모든 권한을 부여하고 싶을 수 있습니다. 이럴 때는 `before` 메서드를 사용해, 모든 게이트 인가 검사 전에 실행되는 클로저를 정의할 수 있습니다.
+때로는 특정 사용자에게 모든 능력을 허용하고 싶을 수 있습니다. `before` 메서드를 사용하면 다른 모든 인가 검사보다 먼저 실행되는 클로저를 정의할 수 있습니다:
 
 ```
 use App\Models\User;
@@ -282,10 +282,10 @@ Gate::before(function (User $user, string $ability) {
 ```
 
 <!-- If the `before` closure returns a non-null result that result will be considered the result of the authorization check. -->
-`before` 클로저가 null이 아닌 값을 반환하면, 그 값이 인가 검사 결과로 적용됩니다.
+`before` 클로저가 null이 아닌 결과를 반환하면, 그 결과가 인가 검사의 결과로 간주됩니다.
 
 <!-- You may use the `after` method to define a closure to be executed after all other authorization checks: -->
-모든 인가 검사 후에 실행되는 클로저를 정의하려면 `after` 메서드를 사용할 수 있습니다.
+`after` 메서드를 사용하면 다른 모든 인가 검사 이후에 실행될 클로저를 정의할 수 있습니다:
 
 ```
 use App\Models\User;
@@ -305,7 +305,7 @@ Gate::after(function (User $user, string $ability, bool|null $result, mixed $arg
 ### Inline Authorization
 
 <!-- Occasionally, you may wish to determine if the currently authenticated user is authorized to perform a given action without writing a dedicated gate that corresponds to the action. Laravel allows you to perform these types of "inline" authorization checks via the `Gate::allowIf` and `Gate::denyIf` methods. Inline authorization does not execute any defined ["before" or "after" authorization hooks](#intercepting-gate-checks): -->
-가끔은 특정 동작을 위한 전용 게이트를 별도로 정의하지 않고, 인증된 사용자가 바로 그 동작을 수행할 권한이 있는지 판단하고 싶을 때가 있습니다. 이런 경우 `Gate::allowIf`와 `Gate::denyIf` 메서드를 사용해 "인라인" 인가 검사를 할 수 있습니다. 인라인 인가 검사에서는 ["before" or "after" authorization hooks](#intercepting-gate-checks)가 실행되지 않습니다.
+가끔은 특정 작업에 대응하는 전용 게이트를 작성하지 않고도, 현재 인증된 사용자가 해당 작업을 수행할 권한이 있는지 판단하고 싶을 수 있습니다. Laravel은 `Gate::allowIf`와 `Gate::denyIf` 메서드를 통해 이러한 유형의 "인라인" 인가 검사를 수행할 수 있도록 합니다. 인라인 인가는 정의된 ["before" or "after" authorization hooks](#intercepting-gate-checks)을 실행하지 않습니다:
 
 ```php
 use App\Models\User;
@@ -317,7 +317,7 @@ Gate::denyIf(fn (User $user) => $user->banned());
 ```
 
 <!-- If the action is not authorized or if no user is currently authenticated, Laravel will automatically throw an `Illuminate\Auth\Access\AuthorizationException` exception. Instances of `AuthorizationException` are automatically converted to a 403 HTTP response by Laravel's exception handler. -->
-만약 동작이 인가되지 않았거나, 현재 인증된 사용자가 없다면, Laravel은 자동으로 `Illuminate\Auth\Access\AuthorizationException` 예외를 발생시킵니다. `AuthorizationException` 인스턴스는 Laravel의 예외 핸들러가 자동으로 403 HTTP 응답으로 변환합니다.
+작업이 인가되지 않았거나 현재 인증된 사용자가 없는 경우, Laravel은 자동으로 `Illuminate\Auth\Access\AuthorizationException` 예외를 던집니다. `AuthorizationException` 인스턴스는 Laravel의 예외 핸들러에 의해 자동으로 403 HTTP 응답으로 변환됩니다.
 
 <a name="creating-policies"></a>
 <!-- ## Creating Policies -->
@@ -331,14 +331,14 @@ Gate::denyIf(fn (User $user) => $user->banned());
 정책(Policy)은 특정 모델이나 리소스에 대한 인가 로직을 클래스 형태로 체계적으로 관리할 수 있도록 도와줍니다. 예를 들어, 블로그 애플리케이션이라면 `App\Models\Post` 모델에 대해 생성, 수정 같은 사용자 동작을 인가하기 위한 `App\Policies\PostPolicy` 정책 클래스를 만들 수 있습니다.
 
 <!-- You may generate a policy using the `make:policy` Artisan command. The generated policy will be placed in the `app/Policies` directory. If this directory does not exist in your application, Laravel will create it for you: -->
-정책은 Artisan 명령어 `make:policy`를 사용해 생성할 수 있습니다. 생성된 정책 클래스는 `app/Policies` 디렉터리에 위치하며, 해당 디렉터리가 없다면 Laravel이 자동으로 생성합니다.
+`make:policy` Artisan 명령어를 사용하여 정책을 생성할 수 있습니다. 생성된 정책은 `app/Policies` 디렉터리에 배치됩니다. 애플리케이션에 이 디렉터리가 없다면 Laravel이 자동으로 생성합니다:
 
 ```shell
 php artisan make:policy PostPolicy
 ```
 
 <!-- The `make:policy` command will generate an empty policy class. If you would like to generate a class with example policy methods related to viewing, creating, updating, and deleting the resource, you may provide a `--model` option when executing the command: -->
-`make:policy` 명령은 기본적으로 빈 정책 클래스를 만듭니다. 추가로 `--model` 옵션을 주면, 리소스 조회, 생성, 수정, 삭제에 필요한 정책 메서드 예시가 포함된 클래스가 생성됩니다.
+`make:policy` 명령어는 비어 있는 정책 클래스를 생성합니다. 리소스 조회, 생성, 수정, 삭제와 관련된 예제 정책 메서드가 포함된 클래스를 생성하고 싶다면, 명령어를 실행할 때 `--model` 옵션을 제공하면 됩니다:
 
 ```shell
 php artisan make:policy PostPolicy --model=Post
@@ -415,10 +415,10 @@ Gate::guessPolicyNamesUsing(function (string $modelClass) {
 ### Policy Methods
 
 <!-- Once the policy class has been registered, you may add methods for each action it authorizes. For example, let's define an `update` method on our `PostPolicy` which determines if a given `App\Models\User` can update a given `App\Models\Post` instance. -->
-정책 클래스를 등록했다면, 인가할 각 동작(ability)에 대한 메서드를 정책 클래스에 추가할 수 있습니다. 예를 들어, `PostPolicy`에 `update` 메서드를 정의해, 특정 `App\Models\User`가 `App\Models\Post` 인스턴스를 수정할 수 있는지 판단하는 코드를 만들 수 있습니다.
+정책 클래스가 등록되면, 해당 정책이 인가하는 각 작업에 대한 메서드를 추가할 수 있습니다. 예를 들어 주어진 `App\Models\User`가 주어진 `App\Models\Post` 인스턴스를 수정할 수 있는지 판단하는 `update` 메서드를 `PostPolicy`에 정의해 보겠습니다.
 
 <!-- The `update` method will receive a `User` and a `Post` instance as its arguments, and should return `true` or `false` indicating whether the user is authorized to update the given `Post`. So, in this example, we will verify that the user's `id` matches the `user_id` on the post: -->
-`update` 메서드는 인수로 `User`와 `Post` 인스턴스를 받아, 사용자가 해당 `Post`를 수정할 수 있으면 `true`, 아니라면 `false`를 반환하면 됩니다. 즉, 사용자의 `id`와 게시글의 `user_id`를 비교하여 권한을 판단하는 식입니다.
+`update` 메서드는 인수로 `User`와 `Post` 인스턴스를 받으며, 사용자가 주어진 `Post`를 수정할 권한이 있는지를 나타내는 `true` 또는 `false`를 반환해야 합니다. 따라서 이 예제에서는 사용자의 `id`가 게시글의 `user_id`와 일치하는지 확인합니다:
 
 ```
 <?php
@@ -441,20 +441,20 @@ class PostPolicy
 ```
 
 <!-- You may continue to define additional methods on the policy as needed for the various actions it authorizes. For example, you might define `view` or `delete` methods to authorize various `Post` related actions, but remember you are free to give your policy methods any name you like. -->
-정책에는 이렇게 각 동작을 인가하기 위한 메서드를 필요에 따라 계속 추가할 수 있습니다. 예로 `view`나 `delete` 등 다양한 `Post` 관련 동작에 대해 메서드를 정의할 수 있으며, 정책 메서드명은 자유롭게 지정할 수 있습니다.
+정책이 인가하는 여러 작업에 맞게 필요한 추가 메서드를 계속 정의할 수 있습니다. 예를 들어 다양한 `Post` 관련 작업을 인가하기 위해 `view` 또는 `delete` 메서드를 정의할 수 있습니다. 다만 정책 메서드 이름은 원하는 대로 자유롭게 정할 수 있다는 점을 기억하세요.
 
 <!-- If you used the `--model` option when generating your policy via the Artisan console, it will already contain methods for the `viewAny`, `view`, `create`, `update`, `delete`, `restore`, and `forceDelete` actions. -->
-Artisan 콘솔로 정책을 생성할 때 `--model` 옵션을 사용했다면, 이미 `viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete`용 메서드가 포함되어 있습니다.
+Artisan 콘솔을 통해 정책을 생성할 때 `--model` 옵션을 사용했다면, 해당 정책에는 이미 `viewAny`, `view`, `create`, `update`, `delete`, `restore`, `forceDelete` 작업을 위한 메서드가 포함되어 있습니다.
 
 > [!NOTE]
-> 모든 정책 클래스는 Laravel [service container](/docs/10.x/container)를 통해 해결되므로, 생성자에서 필요한 의존성을 타입힌트하면 자동으로 주입받을 수 있습니다.
+> 모든 정책은 Laravel [service container](/docs/10.x/container)를 통해 resolve되므로, 정책의 생성자에 필요에 따라 의존성을 타입힌트하면 자동으로 주입받아 사용할 수 있습니다.
 
 <a name="policy-responses"></a>
 <!-- ### Policy Responses -->
 ### Policy Responses
 
 <!-- So far, we have only examined policy methods that return simple boolean values. However, sometimes you may wish to return a more detailed response, including an error message. To do so, you may return an `Illuminate\Auth\Access\Response` instance from your policy method: -->
-지금까지 살펴본 정책 메서드는 단순히 불리언 값을 반환했습니다. 그러나 때에 따라 오류 메시지 등 좀 더 자세한 응답을 반환하고 싶을 때가 있습니다. 이럴 땐 정책 메서드에서 `Illuminate\Auth\Access\Response` 인스턴스를 반환할 수 있습니다.
+지금까지는 간단한 boolean 값을 반환하는 정책 메서드만 살펴보았습니다. 그러나 때로는 오류 메시지를 포함해 더 자세한 응답을 반환하고 싶을 수 있습니다. 이렇게 하려면 정책 메서드에서 `Illuminate\Auth\Access\Response` 인스턴스를 반환하면 됩니다:
 
 ```
 use App\Models\Post;
@@ -473,7 +473,7 @@ public function update(User $user, Post $post): Response
 ```
 
 <!-- When returning an authorization response from your policy, the `Gate::allows` method will still return a simple boolean value; however, you may use the `Gate::inspect` method to get the full authorization response returned by the gate: -->
-정책에서 인가 응답을 반환해도 `Gate::allows` 메서드는 여전히 불리언 값만 반환합니다. 하지만 `Gate::inspect` 메서드를 사용하면 게이트/정책에서 반환한 상세한 인가 응답(메시지 등)을 확인할 수 있습니다.
+정책에서 인가 응답을 반환하더라도 `Gate::allows` 메서드는 여전히 간단한 boolean 값을 반환합니다. 하지만 `Gate::inspect` 메서드를 사용하면 게이트가 반환한 전체 인가 응답을 가져올 수 있습니다:
 
 ```
 use Illuminate\Support\Facades\Gate;
@@ -488,7 +488,7 @@ if ($response->allowed()) {
 ```
 
 <!-- When using the `Gate::authorize` method, which throws an `AuthorizationException` if the action is not authorized, the error message provided by the authorization response will be propagated to the HTTP response: -->
-`Gate::authorize` 메서드를 사용할 때 인가되지 않으면 `AuthorizationException`이 발생하며, 정책 응답에서 정의한 에러 메시지가 HTTP 응답에 포함됩니다.
+액션이 인가되지 않았을 때 `AuthorizationException`을 던지는 `Gate::authorize` 메서드를 사용하는 경우, 인가 응답에서 제공한 오류 메시지가 HTTP 응답으로 전달됩니다:
 
 ```
 Gate::authorize('update', $post);
@@ -501,7 +501,7 @@ Gate::authorize('update', $post);
 #### Customizing the HTTP Response Status
 
 <!-- When an action is denied via a policy method, a `403` HTTP response is returned; however, it can sometimes be useful to return an alternative HTTP status code. You may customize the HTTP status code returned for a failed authorization check using the `denyWithStatus` static constructor on the `Illuminate\Auth\Access\Response` class: -->
-정책 메서드를 통해 동작 인가에 실패하면 기본적으로 `403` HTTP 응답이 반환됩니다. 하지만 상황에 따라 다른 HTTP 상태 코드를 반환하고 싶을 때는, `Illuminate\Auth\Access\Response`의 `denyWithStatus` 정적 생성 메서드로 실패 시 반환할 상태 코드를 지정할 수 있습니다.
+정책 메서드를 통해 액션이 거부되면 `403` HTTP 응답이 반환됩니다. 하지만 때로는 다른 HTTP 상태 코드를 반환하는 것이 유용할 수 있습니다. `Illuminate\Auth\Access\Response` 클래스의 `denyWithStatus` 정적 생성자를 사용해 실패한 인가 확인에 대해 반환되는 HTTP 상태 코드를 커스터마이징할 수 있습니다:
 
 ```
 use App\Models\Post;
@@ -520,7 +520,7 @@ public function update(User $user, Post $post): Response
 ```
 
 <!-- Because hiding resources via a `404` response is such a common pattern for web applications, the `denyAsNotFound` method is offered for convenience: -->
-리소스를 `404`로 숨기는 경우가 흔하기 때문에, 더 간편하게 사용할 수 있는 `denyAsNotFound` 메서드도 제공됩니다.
+웹 애플리케이션에서 `404` 응답으로 리소스를 숨기는 방식은 매우 흔한 패턴이므로, 편의를 위해 `denyAsNotFound` 메서드가 제공됩니다:
 
 ```
 use App\Models\Post;
@@ -543,7 +543,7 @@ public function update(User $user, Post $post): Response
 ### Methods Without Models
 
 <!-- Some policy methods only receive an instance of the currently authenticated user. This situation is most common when authorizing `create` actions. For example, if you are creating a blog, you may wish to determine if a user is authorized to create any posts at all. In these situations, your policy method should only expect to receive a user instance: -->
-일부 정책 메서드는 현재 인증된 사용자 인스턴스만을 받는 경우도 있습니다. 이런 상황은 대개 `create`처럼 리소스 인스턴스 없이 동작을 인가해야 할 때 발생합니다. 예를 들어, 블로그 애플리케이션에서 사용자가 글을 생성할 권한이 있는지 판단하고자 할 때는 정책 메서드에서 사용자만 인수로 기대하면 됩니다.
+일부 정책 메서드는 현재 인증된 사용자의 인스턴스만 받습니다. 이런 상황은 `create` 액션을 인가할 때 가장 흔합니다. 예를 들어 블로그를 만들고 있다면, 어떤 사용자가 게시물을 만들 수 있는지 여부를 판단하고 싶을 수 있습니다. 이런 경우 정책 메서드는 사용자 인스턴스만 받도록 작성해야 합니다:
 
 ```
 /**
@@ -560,7 +560,7 @@ public function create(User $user): bool
 ### Guest Users
 
 <!-- By default, all gates and policies automatically return `false` if the incoming HTTP request was not initiated by an authenticated user. However, you may allow these authorization checks to pass through to your gates and policies by declaring an "optional" type-hint or supplying a `null` default value for the user argument definition: -->
-기본적으로 인증되지 않은 사용자가 보낸 HTTP 요청에 대해 모든 게이트/정책은 자동으로 `false`를 반환합니다. 하지만 사용자 인자 타입힌트에 "옵셔널"하게 선언하거나, 기본값을 `null`로 주면 인증되지 않은(게스트) 사용자도 인가 검사가 게이트/정책 메서드에 전달될 수 있습니다.
+기본적으로 모든 게이트와 정책은 들어오는 HTTP 요청이 인증된 사용자에 의해 시작되지 않은 경우 자동으로 `false`를 반환합니다. 하지만 사용자 인수 정의에 "선택적" 타입 힌트를 선언하거나 `null` 기본값을 제공하면, 이러한 인가 확인이 게이트와 정책까지 전달되도록 허용할 수 있습니다:
 
 ```
 <?php
@@ -587,7 +587,7 @@ class PostPolicy
 ### Policy Filters
 
 <!-- For certain users, you may wish to authorize all actions within a given policy. To accomplish this, define a `before` method on the policy. The `before` method will be executed before any other methods on the policy, giving you an opportunity to authorize the action before the intended policy method is actually called. This feature is most commonly used for authorizing application administrators to perform any action: -->
-특정 사용자에 대해 해당 정책 내 모든 동작을 인가하고 싶은 경우, 정책 클래스에 `before` 메서드를 정의하면 됩니다. `before` 메서드는 정책의 다른 메서드보다 먼저 호출되어, 원래 정책 메서드를 실행하기 전에 추가 인가 검사를 할 수 있습니다. 주로 애플리케이션 관리자에게 모든 동작을 허용하고자 할 때 사용합니다.
+특정 사용자에게는 주어진 정책 안의 모든 액션을 인가하고 싶을 수 있습니다. 이를 위해 정책에 `before` 메서드를 정의합니다. `before` 메서드는 정책의 다른 어떤 메서드보다 먼저 실행되므로, 실제 대상 정책 메서드가 호출되기 전에 액션을 인가할 기회를 제공합니다. 이 기능은 애플리케이션 관리자가 모든 액션을 수행할 수 있도록 인가할 때 가장 흔히 사용됩니다:
 
 ```
 use App\Models\User;
@@ -606,10 +606,10 @@ public function before(User $user, string $ability): bool|null
 ```
 
 <!-- If you would like to deny all authorization checks for a particular type of user then you may return `false` from the `before` method. If `null` is returned, the authorization check will fall through to the policy method. -->
-특정 사용자 유형에 대해 모든 동작을 거부하고 싶다면, `before` 메서드에서 `false`를 반환하면 됩니다. 만약 `null`을 반환하면, 인가 검사는 원래 정책 메서드로 넘어갑니다.
+특정 유형의 사용자에 대해 모든 인가 확인을 거부하고 싶다면 `before` 메서드에서 `false`를 반환하면 됩니다. `null`이 반환되면 인가 확인은 정책 메서드로 넘어갑니다.
 
 > [!WARNING]
-> 정책 클래스의 `before` 메서드는, 정책 클래스에 인가하고자 하는 ability(동작)와 이름이 일치하는 메서드가 있을 때만 호출됩니다.
+> 정책 클래스의 `before` 메서드는 해당 클래스에 인가하려는 행동 이름에 대응하는 메서드가 실제로 존재해야만 호출됩니다.
 
 <a name="authorizing-actions-using-policies"></a>
 <!-- ## Authorizing Actions Using Policies -->
@@ -620,7 +620,7 @@ public function before(User $user, string $ability): bool|null
 ### Via the User Model
 
 <!-- The `App\Models\User` model that is included with your Laravel application includes two helpful methods for authorizing actions: `can` and `cannot`. The `can` and `cannot` methods receive the name of the action you wish to authorize and the relevant model. For example, let's determine if a user is authorized to update a given `App\Models\Post` model. Typically, this will be done within a controller method: -->
-Laravel의 `App\Models\User` 모델에는 두 가지 유용한 인가 메서드가 있습니다: `can`과 `cannot`. `can`과 `cannot` 메서드는 인가하려는 동작의 이름과 관련 모델을 인수로 받습니다. 예를 들어, 사용자가 주어진 `App\Models\Post` 모델을 수정할 권한이 있는지 확인하려면, 컨트롤러 등에서 다음처럼 사용할 수 있습니다.
+Laravel 애플리케이션에 포함된 `App\Models\User` 모델은 액션을 인가하는 데 유용한 두 메서드인 `can`과 `cannot`을 제공합니다. `can`과 `cannot` 메서드는 인가하려는 액션의 이름과 관련 모델을 받습니다. 예를 들어 사용자가 주어진 `App\Models\Post` 모델을 업데이트할 권한이 있는지 확인해 보겠습니다. 일반적으로 이 작업은 컨트롤러 메서드 안에서 수행됩니다:
 
 ```
 <?php
@@ -651,14 +651,14 @@ class PostController extends Controller
 ```
 
 <!-- If a [policy is registered](#registering-policies) for the given model, the `can` method will automatically call the appropriate policy and return the boolean result. If no policy is registered for the model, the `can` method will attempt to call the closure-based Gate matching the given action name. -->
-해당 모델에 대해 [policy is registered](#registering-policies)되어 있다면, `can` 메서드는 자동으로 적절한 정책을 호출해 불리언 결과를 반환합니다. 만약 정책이 등록되어 있지 않다면, `can` 메서드는 해당 동작 이름과 일치하는 클로저 기반 게이트를 호출하려 시도합니다.
+주어진 모델에 대해 [policy is registered](#registering-policies)되어 있다면, `can` 메서드는 자동으로 적절한 정책을 호출하고 boolean 결과를 반환합니다. 모델에 등록된 정책이 없다면, `can` 메서드는 주어진 액션 이름과 일치하는 클로저 기반 Gate를 호출하려고 시도합니다.
 
 <a name="user-model-actions-that-dont-require-models"></a>
 <!-- #### Actions That Don't Require Models -->
 #### Actions That Don't Require Models
 
 <!-- Remember, some actions may correspond to policy methods like `create` that do not require a model instance. In these situations, you may pass a class name to the `can` method. The class name will be used to determine which policy to use when authorizing the action: -->
-일부 동작은, 예를 들어 `create`처럼 정책의 실제 리소스 인스턴스가 필요하지 않을 수 있습니다. 이 경우 `can` 메서드에 클래스명을 전달할 수 있습니다. 이 클래스명은 어떤 정책을 사용할지 결정할 때 사용됩니다.
+일부 액션은 모델 인스턴스가 필요 없는 `create` 같은 정책 메서드에 대응할 수 있다는 점을 기억하십시오. 이런 경우 `can` 메서드에 클래스 이름을 전달할 수 있습니다. 클래스 이름은 액션을 인가할 때 어떤 정책을 사용할지 결정하는 데 사용됩니다:
 
 ```
 <?php
@@ -731,7 +731,7 @@ class PostController extends Controller
 #### Actions That Don't Require Models
 
 <!-- As previously discussed, some policy methods like `create` do not require a model instance. In these situations, you should pass a class name to the `authorize` method. The class name will be used to determine which policy to use when authorizing the action: -->
-앞서 설명한 것처럼, `create`처럼 정책의 실제 리소스 인스턴스가 필요 없는 경우, `authorize` 메서드에 클래스명을 전달하면 됩니다. 이 클래스명은 어떤 정책을 사용할지 판단할 때 사용됩니다.
+앞서 설명한 `create` 같은 정책 메서드처럼, 모델 인스턴스가 필요 없는 경우에는 클래스명을 `authorize` 메서드에 넘기면 됩니다. Laravel은 이 클래스명으로 작업을 인가할 때 사용할 정책을 결정합니다:
 
 ```
 use App\Models\Post;
@@ -821,10 +821,10 @@ Route::put('/post/{post}', function (Post $post) {
 ```
 
 <!-- In this example, we're passing the `can` middleware two arguments. The first is the name of the action we wish to authorize and the second is the route parameter we wish to pass to the policy method. In this case, since we are using [implicit model binding](/docs/10.x/routing#implicit-binding), an `App\Models\Post` model will be passed to the policy method. If the user is not authorized to perform the given action, an HTTP response with a 403 status code will be returned by the middleware. -->
-여기서 `can` 미들웨어에는 두 개의 인수가 전달됩니다. 첫 번째는 인가할 동작의 이름, 두 번째는 정책 메서드에 전달할 라우트 파라미터입니다. [implicit model binding](/docs/10.x/routing#implicit-binding)을 사용하고 있으므로, `App\Models\Post` 모델이 정책 메서드로 전달됩니다. 사용자가 해당 동작을 인가받지 못하면, 미들웨어가 자동으로 403 상태 코드의 HTTP 응답을 반환합니다.
+이 예제에서는 `can` Middleware에 두 개의 인수를 전달합니다. 첫 번째는 인가하려는 액션의 이름이고, 두 번째는 정책 메서드에 전달하려는 라우트 파라미터입니다. 이 경우 [implicit model binding](/docs/10.x/routing#implicit-binding)을 사용하고 있으므로 `App\Models\Post` 모델이 정책 메서드에 전달됩니다. 사용자가 주어진 액션을 수행할 권한이 없다면, Middleware가 403 상태 코드를 가진 HTTP 응답을 반환합니다.
 
 <!-- For convenience, you may also attach the `can` middleware to your route using the `can` method: -->
-더 편리하게, `can` 미들웨어를 라우트에 직접 `can` 메서드로 붙일 수도 있습니다.
+편의를 위해 `can` 메서드를 사용해 `can` Middleware를 라우트에 연결할 수도 있습니다:
 
 ```
 use App\Models\Post;
@@ -839,7 +839,7 @@ Route::put('/post/{post}', function (Post $post) {
 #### Actions That Don't Require Models
 
 <!-- Again, some policy methods like `create` do not require a model instance. In these situations, you may pass a class name to the middleware. The class name will be used to determine which policy to use when authorizing the action: -->
-마찬가지로, `create`와 같이 정책의 실제 모델 인스턴스가 필요 없는 경우에는 미들웨어에 클래스명을 전달할 수 있습니다. 이렇게 하면 해당 동작의 인가 검사를 할 때 어떤 정책을 사용할지 결정합니다.
+`create` 등 일부 정책 메서드는 모델 인스턴스가 필요하지 않습니다. 이런 상황에서는 클래스명을 미들웨어에 전달하면 됩니다. Laravel은 이 클래스명으로 작업을 인가할 때 사용할 정책을 결정합니다:
 
 ```
 Route::post('/post', function () {
@@ -848,7 +848,7 @@ Route::post('/post', function () {
 ```
 
 <!-- Specifying the entire class name within a string middleware definition can become cumbersome. For that reason, you may choose to attach the `can` middleware to your route using the `can` method: -->
-문자열 미들웨어 정의에 전체 클래스 이름을 명시하는 것이 번거로울 수 있으니, `can` 메서드를 사용해 라우트에 `can` 미들웨어를 붙일 수도 있습니다.
+문자열 Middleware 정의 안에 전체 클래스 이름을 지정하는 것은 번거로울 수 있습니다. 따라서 `can` 메서드를 사용해 `can` Middleware를 라우트에 연결하도록 선택할 수 있습니다:
 
 ```
 use App\Models\Post;
@@ -863,7 +863,7 @@ Route::post('/post', function () {
 ### Via Blade Templates
 
 <!-- When writing Blade templates, you may wish to display a portion of the page only if the user is authorized to perform a given action. For example, you may wish to show an update form for a blog post only if the user can actually update the post. In this situation, you may use the `@can` and `@cannot` directives: -->
-Blade 템플릿을 작성할 때, 사용자가 특정 동작을 수행할 권한이 있을 때만 페이지 일부를 보여주고 싶을 때가 있습니다. 예를 들어, 사용자가 게시글을 수정할 수 있을 때만 게시글 수정 폼을 보여주고 싶을 수 있습니다. 이런 경우 `@can`과 `@cannot` 지시어를 사용할 수 있습니다.
+Blade 템플릿을 작성할 때, 사용자가 주어진 액션을 수행할 권한이 있는 경우에만 페이지의 일부를 표시하고 싶을 수 있습니다. 예를 들어 사용자가 실제로 게시물을 업데이트할 수 있는 경우에만 블로그 게시물의 업데이트 폼을 보여주고 싶을 수 있습니다. 이런 경우 `@can` 및 `@cannot` 지시어를 사용할 수 있습니다:
 
 ```blade
 @can('update', $post)
@@ -882,7 +882,7 @@ Blade 템플릿을 작성할 때, 사용자가 특정 동작을 수행할 권한
 ```
 
 <!-- These directives are convenient shortcuts for writing `@if` and `@unless` statements. The `@can` and `@cannot` statements above are equivalent to the following statements: -->
-이 지시어들은 `@if`/`@unless`문을 더 간편하게 쓸 수 있도록 도와줍니다. 위의 `@can`, `@cannot` 구문은 다음 구문과 동일합니다.
+이 디렉티브들은 `@if`, `@unless` 구문의 편리한 단축 표현입니다. 위의 `@can`, `@cannot` 구문은 다음 구문과 동일합니다:
 
 ```blade
 @if (Auth::user()->can('update', $post))
@@ -895,7 +895,7 @@ Blade 템플릿을 작성할 때, 사용자가 특정 동작을 수행할 권한
 ```
 
 <!-- You may also determine if a user is authorized to perform any action from a given array of actions. To accomplish this, use the `@canany` directive: -->
-동작 이름의 배열을 전달해, 사용자가 여러 동작 중 하나라도 권한을 갖고 있는지 판단할 수도 있습니다. 이럴 때는 `@canany` 지시어를 사용합니다.
+주어진 액션 배열 중 어떤 액션이든 사용자가 수행할 권한이 있는지 확인할 수도 있습니다. 이를 위해 `@canany` 지시어를 사용합니다:
 
 ```blade
 @canany(['update', 'view', 'delete'], $post)
@@ -910,7 +910,7 @@ Blade 템플릿을 작성할 때, 사용자가 특정 동작을 수행할 권한
 #### Actions That Don't Require Models
 
 <!-- Like most of the other authorization methods, you may pass a class name to the `@can` and `@cannot` directives if the action does not require a model instance: -->
-다른 인가 메서드들처럼, 정책의 실제 리소스 인스턴스가 필요하지 않은 경우, `@can`이나 `@cannot`에 클래스명을 전달할 수 있습니다.
+대부분의 다른 인가 메서드와 마찬가지로, 액션에 모델 인스턴스가 필요하지 않다면 `@can` 및 `@cannot` 지시어에 클래스 이름을 전달할 수 있습니다:
 
 ```blade
 @can('create', App\Models\Post::class)
@@ -927,7 +927,7 @@ Blade 템플릿을 작성할 때, 사용자가 특정 동작을 수행할 권한
 ### Supplying Additional Context
 
 <!-- When authorizing actions using policies, you may pass an array as the second argument to the various authorization functions and helpers. The first element in the array will be used to determine which policy should be invoked, while the rest of the array elements are passed as parameters to the policy method and can be used for additional context when making authorization decisions. For example, consider the following `PostPolicy` method definition which contains an additional `$category` parameter: -->
-정책을 사용해 동작을 인가할 때, 두 번째 인수로 배열을 전달할 수 있습니다. 이 배열의 첫 번째 요소는 어떤 정책을 사용할지 판별하는 데 사용되고, 나머지 요소들은 정책 메서드의 파라미터로 전달되어 인가 판단 시 추가 컨텍스트로 사용될 수 있습니다. 예를 들어, 추가 `$category` 파라미터를 포함하는 다음 `PostPolicy` 메서드 정의를 살펴봅시다.
+정책을 사용해 액션을 인가할 때, 다양한 인가 함수와 헬퍼의 두 번째 인수로 배열을 전달할 수 있습니다. 배열의 첫 번째 요소는 어떤 정책을 호출할지 결정하는 데 사용되고, 나머지 배열 요소는 정책 메서드에 파라미터로 전달되어 인가 결정을 내릴 때 추가 컨텍스트로 사용할 수 있습니다. 예를 들어 추가 `$category` 파라미터를 포함하는 다음 `PostPolicy` 메서드 정의를 살펴보십시오:
 
 ```
 /**
@@ -941,7 +941,7 @@ public function update(User $user, Post $post, int $category): bool
 ```
 
 <!-- When attempting to determine if the authenticated user can update a given post, we can invoke this policy method like so: -->
-이제 인증된 사용자가 주어진 게시글을 수정할 수 있는지 확인할 때, 아래처럼 정책 메서드를 호출하면 됩니다.
+인증된 사용자가 주어진 게시글을 업데이트할 수 있는지 확인하려면, 다음과 같이 이 policy 메서드를 호출할 수 있습니다.
 
 ```
 /**

@@ -30,7 +30,7 @@
 ## Installation
 
 <!-- First, install Envoy into your project using the Composer package manager: -->
-우선, Composer 패키지 관리자를 이용해 프로젝트에 엔보이를 설치합니다:
+먼저, Composer 패키지 매니저를 사용하여 프로젝트에 Envoy를 설치하세요:
 
 ```
 composer require laravel/envoy --dev
@@ -56,7 +56,7 @@ composer require laravel/envoy --dev
 작업(Task)은 엔보이의 기본 단위입니다. 작업은 해당 작업이 호출될 때 원격 서버에서 어떤 셸 명령어를 실행할지 정의합니다. 예를 들어, 모든 큐 워커 서버에서 `php artisan queue:restart` 명령어를 실행하는 작업을 만들 수도 있습니다.
 
 <!-- All of your Envoy tasks should be defined in an `Envoy.blade.php` file at the root of your application. Here's an example to get you started: -->
-모든 엔보이 작업은 애플리케이션 루트에 위치한 `Envoy.blade.php` 파일에 정의해야 합니다. 아래는 간단한 예시입니다:
+모든 Envoy 작업은 애플리케이션 루트의 `Envoy.blade.php` 파일에 정의해야 합니다. 다음은 기본 예제입니다:
 
 ```bash
 @servers(['web' => ['user@192.168.1.1'], 'workers' => ['user@192.168.1.2']])
@@ -86,7 +86,7 @@ composer require laravel/envoy --dev
 #### Importing Envoy Tasks
 
 <!-- Using the `@import` directive, you may import other Envoy files so their stories and tasks are added to yours. After the files have been imported, you may execute the tasks they contain as if they were defined in your own Envoy file: -->
-`@import` 지시어를 이용하면 다른 엔보이 파일을 가져와서 그 안의 스토리와 작업을 현재 파일에서 사용할 수 있습니다. 가져온 후에는, 자신의 Envoy 파일에서 정의한 것처럼 해당 작업을 실행할 수 있습니다:
+`@import` 지시어를 사용하여 다른 Envoy 파일을 가져와, 해당 파일의 스토리와 작업들을 현재 파일에 추가할 수 있습니다. 가져온 후에는 해당 작업들을 마치 현재 파일에 정의된 것처럼 실행할 수 있습니다:
 
 ```bash
 @import('vendor/package/Envoy.blade.php')
@@ -114,7 +114,7 @@ composer require laravel/envoy --dev
 #### Parallel Execution
 
 <!-- By default, tasks will be executed on each server serially. In other words, a task will finish running on the first server before proceeding to execute on the second server. If you would like to run a task across multiple servers in parallel, add the `parallel` option to your task declaration: -->
-기본적으로, 작업은 각 서버에서 순차적으로(직렬로) 실행됩니다. 즉, 첫 번째 서버에서 작업이 끝난 후 두 번째 서버에서 작업이 시작됩니다. 여러 서버에서 작업을 병렬로 실행하고 싶다면, 작업 선언에 `parallel` 옵션을 추가하면 됩니다:
+기본적으로 작업은 서버 하나씩 순차적으로 실행됩니다. 첫 번째 서버에서 작업이 끝나야 두 번째 서버에서 실행을 시작합니다. 여러 서버에서 병렬로 작업을 실행하려면 작업 선언에 `parallel` 옵션을 추가하세요:
 
 ```bash
 @servers(['web-1' => '192.168.1.1', 'web-2' => '192.168.1.2'])
@@ -140,7 +140,7 @@ composer require laravel/envoy --dev
 ```
 
 <!-- If you need to require other PHP files before your task is executed, you may use the `@include` directive at the top of your `Envoy.blade.php` file: -->
-작업 실행 전 다른 PHP 파일을 불러와야 할 경우, `Envoy.blade.php` 파일 상단에 `@include` 지시어를 사용할 수 있습니다:
+작업 실행 전에 다른 PHP 파일을 불러와야 한다면, `Envoy.blade.php` 파일 상단에 `@include` 지시어를 사용하세요:
 
 ```bash
 @include('vendor/autoload.php')
@@ -155,7 +155,7 @@ composer require laravel/envoy --dev
 ### Variables
 
 <!-- If needed, you may pass arguments to Envoy tasks by specifying them on the command line when invoking Envoy: -->
-필요하다면, Envoy 작업에 인수를 커맨드라인에서 전달할 수 있습니다:
+Envoy 작업 실행 시 명령줄에서 인수를 전달할 수 있습니다:
 
 
 <!--     php vendor/bin/envoy run deploy --branch=master -->
@@ -184,7 +184,7 @@ composer require laravel/envoy --dev
 ### Stories
 
 <!-- Stories group a set of tasks under a single, convenient name. For instance, a `deploy` story may run the `update-code` and `install-dependencies` tasks by listing the task names within its definition: -->
-스토리는 여러 작업을 하나의 이름 아래에 묶어 한 번에 실행할 수 있는 기능입니다. 예를 들어, `deploy`라는 스토리는 `update-code`와 `install-dependencies` 작업을 순서대로 실행할 수 있습니다:
+스토리는 여러 작업을 하나의 이름 아래 그룹화한 것입니다. 예를 들어, `deploy` 스토리를 작성해 `update-code`와 `install-dependencies` 작업을 순서대로 실행할 수 있습니다:
 
 ```bash
 @servers(['web' => ['user@192.168.1.1']])
@@ -206,7 +206,7 @@ composer require laravel/envoy --dev
 ```
 
 <!-- Once the story has been written, you may invoke it in the same way you would invoke a task: -->
-스토리를 정의했다면, 작업 실행과 동일하게 아래와 같이 호출할 수 있습니다:
+스토리를 작성한 후에는 작업을 실행하는 것과 같은 방식으로 호출할 수 있습니다:
 
 
 <!--     php vendor/bin/envoy run deploy -->
@@ -218,10 +218,10 @@ composer require laravel/envoy --dev
 ### Hooks
 
 <!-- When tasks and stories run, a number of hooks are executed. The hook types supported by Envoy are `@before`, `@after`, `@error`, `@success`, and `@finished`. All of the code in these hooks is interpreted as PHP and executed locally, not on the remote servers that your tasks interact with. -->
-작업과 스토리가 실행될 때, 여러 종류의 후크(Hook)가 사용될 수 있습니다. 엔보이에서 지원하는 후크 유형에는 `@before`, `@after`, `@error`, `@success`, `@finished`가 있습니다. 이러한 후크에서 작성한 모든 코드는 PHP로 해석되며 원격 서버가 아니라 로컬에서 실행됩니다.
+작업과 스토리가 실행될 때 여러 후크가 실행됩니다. Envoy가 지원하는 후크 종류는 `@before`, `@after`, `@error`, `@success`, `@finished`가 있습니다. 모든 후크 내 코드는 PHP로 해석되며 로컬에서 실행되고, 원격 서버에서는 실행되지 않습니다.
 
 <!-- You may define as many of each of these hooks as you like. They will be executed in the order that they appear in your Envoy script. -->
-각 후크 유형은 필요에 따라 원하는 만큼 정의할 수 있으며, Envoy 스크립트 내 작성된 순서대로 실행됩니다.
+이러한 각 후크는 원하는 만큼 여러 번 사용할 수 있으며, Envoy 스크립트에서 나타나는 순서대로 실행됩니다.
 
 <a name="hook-before"></a>
 <!-- #### `@before` -->
@@ -258,7 +258,7 @@ composer require laravel/envoy --dev
 #### `@error`
 
 <!-- After every task failure (exits with a status code greater than `0`), all of the `@error` hooks registered in your Envoy script will execute. The `@error` hooks receive the name of the task that was executed: -->
-작업이 실패(종료 코드가 `0`보다 큰 경우)할 때마다 Envoy 스크립트에 등록된 모든 `@error` 후크가 실행됩니다. `@error` 후크는 실행된 작업의 이름을 전달받습니다:
+작업이 실패했을 때(exit 상태 코드가 `0`보다 클 때) 등록된 모든 `@error` 후크가 실행됩니다. `@error` 후크는 실패한 작업 이름을 인수로 받습니다:
 
 ```php
 @error
@@ -286,7 +286,7 @@ composer require laravel/envoy --dev
 #### `@finished`
 
 <!-- After all tasks have been executed (regardless of exit status), all of the `@finished` hooks will be executed. The `@finished` hooks receive the status code of the completed task, which may be `null` or an `integer` greater than or equal to `0`: -->
-모든 작업의 실행이 끝나면(성공 여부와 관계없이) 모든 `@finished` 후크가 실행됩니다. `@finished` 후크는 완료된 작업의 상태 코드를 전달받으며, 이 값은 `null` 또는 `0` 이상의 `integer`일 수 있습니다:
+모든 작업 실행 후 (종료 상태와 무관하게) 등록된 모든 `@finished` 후크가 실행됩니다. `@finished` 후크는 작업 종료 상태 코드(`null`이거나 `0` 이상의 `integer`)를 인수로 받습니다:
 
 ```bash
 @finished
@@ -332,10 +332,10 @@ composer require laravel/envoy --dev
 ### Slack
 
 <!-- Envoy supports sending notifications to [Slack](https://slack.com) after each task is executed. The `@slack` directive accepts a Slack hook URL and a channel / user name. You may retrieve your webhook URL by creating an "Incoming WebHooks" integration in your Slack control panel. -->
-엔보이는 각 작업이 실행된 후 [Slack](https://slack.com)으로 알림을 보낼 수 있습니다. `@slack` 지시어는 Slack 훅(hook) URL과 채널 또는 사용자 이름을 인자로 받습니다. Slack 관리 패널에서 "Incoming WebHooks" 통합을 생성해 Webhook URL을 얻을 수 있습니다.
+Envoy는 작업 실행 후 [Slack](https://slack.com)으로 알림을 보낼 수 있습니다. `@slack` 지시어는 Slack 웹훅 URL과 채널 또는 사용자 이름을 인수로 받습니다. Slack 제어판에서 "Incoming WebHooks" 통합을 만들어 웹훅 URL을 획득하세요.
 
 <!-- You should pass the entire webhook URL as the first argument given to the `@slack` directive. The second argument given to the `@slack` directive should be a channel name (`#channel`) or a user name (`@user`): -->
-`@slack` 지시어의 첫 번째 인수로 전체 Webhook URL을 전달해야 합니다. `@slack` 지시어의 두 번째 인수로는 채널명(`#channel`) 또는 사용자명(`@user`)을 전달해야 합니다:
+`@slack` 지시어에 전체 웹훅 URL을 첫 번째 인수로 전달하세요. `@slack` 지시어의 두 번째 인수로는 채널명(`#channel`) 또는 사용자명(`@user`)을 작성하세요:
 
 ```
 @finished
@@ -344,7 +344,7 @@ composer require laravel/envoy --dev
 ```
 
 <!-- By default, Envoy notifications will send a message to the notification channel describing the task that was executed. However, you may overwrite this message with your own custom message by passing a third argument to the `@slack` directive: -->
-기본적으로, 엔보이 알림은 실행된 작업을 설명하는 메시지를 알림 채널로 전송합니다. 하지만 `@slack` 지시어에 세 번째 인수로 직접 작성한 메시지를 전달하면 이 메시지를 덮어쓸 수 있습니다:
+기본적으로 Envoy는 실행된 작업에 대한 메시지를 알림 채널로 전송합니다. 하지만 `@slack` 지시어에 세 번째 인수로 직접 작성한 메시지를 전달하면 이 메시지를 덮어쓸 수 있습니다:
 
 ```
 @finished

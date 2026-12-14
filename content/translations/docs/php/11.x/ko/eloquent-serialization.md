@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- When building APIs using Laravel, you will often need to convert your models and relationships to arrays or JSON. Eloquent includes convenient methods for making these conversions, as well as controlling which attributes are included in the serialized representation of your models. -->
-Laravel로 API를 개발할 때에는 모델과 연관관계 데이터를 배열이나 JSON 형태로 변환해야 할 때가 많습니다. Eloquent는 이러한 변환 작업을 매우 간편하게 해주는 여러 메서드들을 제공할 뿐만 아니라, 직렬화된 모델에 어떤 속성을 포함할지 제어할 수 있는 기능도 함께 제공합니다.
+Laravel을 사용해 API를 만들 때 모델과 연관관계를 배열이나 JSON으로 변환해야 하는 경우가 자주 있습니다. Eloquent는 이러한 변환을 편리하게 수행하는 메서드를 제공하며, 모델의 직렬화된 표현에 어떤 속성을 포함할지도 제어할 수 있습니다.
 
 > [!NOTE]
 > Eloquent 모델과 컬렉션을 JSON으로 더욱 정교하게 변환·제어하고 싶다면 [Eloquent API resources](/docs/11.x/eloquent-resources) 문서를 참고하시기 바랍니다.
@@ -39,7 +39,7 @@ return $user->toArray();
 ```
 
 <!-- The `attributesToArray` method may be used to convert a model's attributes to an array but not its relationships: -->
-`attributesToArray` 메서드를 사용하면 모델의 속성만 배열로 변환하고, 연관관계는 포함하지 않습니다.
+`attributesToArray` 메서드는 모델의 속성만 배열로 변환하고, 연관관계는 변환하지 않을 때 사용할 수 있습니다.
 
 ```
 $user = User::first();
@@ -48,7 +48,7 @@ return $user->attributesToArray();
 ```
 
 <!-- You may also convert entire [collections](/docs/11.x/eloquent-collections) of models to arrays by calling the `toArray` method on the collection instance: -->
-또한 전체 [collections](/docs/11.x/eloquent-collections) 자체를 배열로 변환하려면, 컬렉션 인스턴스에서 `toArray` 메서드를 호출하면 됩니다.
+컬렉션 인스턴스에서 `toArray` 메서드를 호출하여 모델의 전체 [collections](/docs/11.x/eloquent-collections)을 배열로 변환할 수도 있습니다.
 
 ```
 $users = User::all();
@@ -61,7 +61,7 @@ return $users->toArray();
 ### Serializing to JSON
 
 <!-- To convert a model to JSON, you should use the `toJson` method. Like `toArray`, the `toJson` method is recursive, so all attributes and relations will be converted to JSON. You may also specify any JSON encoding options that are [supported by PHP](https://secure.php.net/manual/en/function.json-encode.php): -->
-모델을 JSON으로 변환하려면 `toJson` 메서드를 사용합니다. `toArray`처럼 `toJson`도 재귀적으로 작동하여 모든 속성과 연관관계가 JSON으로 변환됩니다. 필요하다면 [supported by PHP](https://secure.php.net/manual/en/function.json-encode.php)에 나열된 JSON 인코딩 옵션을 지정할 수도 있습니다.
+모델을 JSON으로 변환하려면 `toJson` 메서드를 사용해야 합니다. `toArray`와 마찬가지로 `toJson` 메서드도 재귀적으로 동작하므로 모든 속성과 연관관계가 JSON으로 변환됩니다. 또한 [supported by PHP](https://secure.php.net/manual/en/function.json-encode.php)에 나열된 JSON 인코딩 옵션을 지정할 수도 있습니다.
 
 ```
 use App\Models\User;
@@ -74,14 +74,14 @@ return $user->toJson(JSON_PRETTY_PRINT);
 ```
 
 <!-- Alternatively, you may cast a model or collection to a string, which will automatically call the `toJson` method on the model or collection: -->
-또는, 모델이나 컬렉션을 문자열로 casting하면 자동으로 `toJson` 메서드가 호출되어 JSON 문자열로 변환됩니다.
+또는 모델이나 컬렉션을 문자열로 casting할 수 있으며, 이 경우 모델이나 컬렉션의 `toJson` 메서드가 자동으로 호출됩니다.
 
 ```
 return (string) User::find(1);
 ```
 
 <!-- Since models and collections are converted to JSON when cast to a string, you can return Eloquent objects directly from your application's routes or controllers. Laravel will automatically serialize your Eloquent models and collections to JSON when they are returned from routes or controllers: -->
-모델과 컬렉션은 문자열로 casting될 때 자동으로 JSON으로 변환되기 때문에, 애플리케이션의 라우트나 컨트롤러에서 Eloquent 객체를 직접 반환할 수도 있습니다. Laravel은 라우트 또는 컨트롤러에서 반환된 Eloquent 모델과 컬렉션을 자동으로 JSON으로 직렬화합니다.
+모델과 컬렉션은 문자열로 casting될 때 JSON으로 변환되므로, 애플리케이션의 라우트나 컨트롤러에서 Eloquent 객체를 직접 반환할 수 있습니다. Laravel은 라우트나 컨트롤러에서 반환된 Eloquent 모델과 컬렉션을 자동으로 JSON으로 직렬화합니다.
 
 ```
 Route::get('/users', function () {
@@ -101,7 +101,7 @@ Eloquent 모델이 JSON으로 변환될 때, 미리 로드된 연관관계도 �
 ## Hiding Attributes From JSON
 
 <!-- Sometimes you may wish to limit the attributes, such as passwords, that are included in your model's array or JSON representation. To do so, add a `$hidden` property to your model. Attributes that are listed in the `$hidden` property's array will not be included in the serialized representation of your model: -->
-비밀번호와 같이, 모델의 배열 혹은 JSON 표현에서 특정 속성(예: 보안 민감 정보 등)을 제외하고 싶은 경우가 있습니다. 이럴 때는 모델에 `$hidden` 속성을 추가하면 됩니다. `$hidden` 배열에 기재된 속성들은 직렬화된 결과에서 제외됩니다.
+경우에 따라 비밀번호처럼 모델의 배열 또는 JSON 표현에 포함하지 않고 싶은 속성이 있을 수 있습니다. 이럴 때는 모델에 `$hidden` 속성을 추가하면 됩니다. `$hidden` 배열에 나열된 속성들은 직렬화된 표현에서 제외됩니다:
 
 ```
 <?php
@@ -164,7 +164,7 @@ return $user->makeHidden('attribute')->toArray();
 ```
 
 <!-- If you wish to temporarily override all of the visible or hidden attributes, you may use the `setVisible` and `setHidden` methods respectively: -->
-그리고 공개 또는 비공개 속성 목록 전체를 임시로 재정의하고 싶을 때는 각각 `setVisible`, `setHidden` 메서드를 사용할 수 있습니다.
+표시되거나 숨겨지는 모든 속성을 일시적으로 재정의하려면 각각 `setVisible` 및 `setHidden` 메서드를 사용할 수 있습니다.
 
 ```
 return $user->setVisible(['id', 'name'])->toArray();
@@ -177,7 +177,7 @@ return $user->setHidden(['email', 'password', 'remember_token'])->toArray();
 ## Appending Values to JSON
 
 <!-- Occasionally, when converting models to arrays or JSON, you may wish to add attributes that do not have a corresponding column in your database. To do so, first define an [accessor](/docs/11.x/eloquent-mutators) for the value: -->
-모델을 배열이나 JSON으로 변환할 때, 데이터베이스 컬럼에는 없는 추가 정보를 포함시키고 싶을 때가 있습니다. 이럴 때는 [accessor](/docs/11.x/eloquent-mutators)를 먼저 정의합니다.
+모델을 배열이나 JSON으로 변환할 때, 데이터베이스에 대응되는 컬럼이 없는 속성을 추가하고 싶을 때가 있습니다. 이를 위해 먼저 해당 값에 대한 [accessor](/docs/11.x/eloquent-mutators)를 정의합니다.
 
 ```
 <?php
@@ -202,7 +202,7 @@ class User extends Model
 ```
 
 <!-- If you would like the accessor to always be appended to your model's array and JSON representations, you may add the attribute name to the `appends` property of your model. Note that attribute names are typically referenced using their "snake case" serialized representation, even though the accessor's PHP method is defined using "camel case": -->
-이 accessor가 모델의 배열/JSON 표현에 항상 추가로 포함되길 원한다면, 해당 속성명을 모델의 `appends` 속성에 추가하면 됩니다. 참고로 속성명은 accessor의 PHP 메서드를 "카멜 케이스"로 정의하더라도, 보통 "스네이크 케이스" 직렬화 표현으로 참조합니다.
+accessor를 항상 모델의 배열 및 JSON 표현에 포함하고 싶다면, 모델의 `appends` 속성에 속성명을 추가합니다. 주의할 점은 속성명은 일반적으로 “스네이크 케이스” 형태로 참조된다는 것입니다. (accessor 메서드는 PHP에서 “카멜 케이스”로 정의됩니다.)
 
 ```
 <?php
@@ -223,7 +223,7 @@ class User extends Model
 ```
 
 <!-- Once the attribute has been added to the `appends` list, it will be included in both the model's array and JSON representations. Attributes in the `appends` array will also respect the `visible` and `hidden` settings configured on the model. -->
-이렇게 `appends`에 추가된 속성은 모델의 배열과 JSON 표현 모두에 포함됩니다. 그리고 `appends` 배열에 있는 속성도 모델에서 설정한 `visible`과 `hidden` 속성의 영향을 받습니다.
+속성이 `appends` 목록에 추가되면 모델의 배열 및 JSON 표현에 모두 포함됩니다. `appends` 배열의 속성도 모델에 설정된 `visible` 및 `hidden` 설정을 따릅니다.
 
 <a name="appending-at-run-time"></a>
 <!-- #### Appending at Run Time -->
@@ -247,7 +247,7 @@ return $user->setAppends(['is_admin'])->toArray();
 #### Customizing the Default Date Format
 
 <!-- You may customize the default serialization format by overriding the `serializeDate` method. This method does not affect how your dates are formatted for storage in the database: -->
-날짜의 직렬화 기본 포맷을 바꾸고 싶을 때는, `serializeDate` 메서드를 오버라이드(재정의)하면 됩니다. 이 메서드는 데이터베이스에 저장되는 날짜 포맷에는 영향을 주지 않습니다.
+`serializeDate` 메서드를 재정의하여 기본 직렬화 형식을 사용자 지정할 수 있습니다. 이 메서드는 날짜가 데이터베이스에 저장될 때의 형식에는 영향을 주지 않습니다.
 
 ```
 /**

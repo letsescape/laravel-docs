@@ -45,16 +45,16 @@
 ## Introduction
 
 <!-- In many modern web applications, WebSockets are used to implement realtime, live-updating user interfaces. When some data is updated on the server, a message is typically sent over a WebSocket connection to be handled by the client. WebSockets provide a more efficient alternative to continually polling your application's server for data changes that should be reflected in your UI. -->
-많은 최신 웹 애플리케이션에서는 WebSocket을 활용해 실시간(Realtime)으로 사용자 인터페이스를 업데이트합니다. 서버에서 데이터가 변경되면, 일반적으로 WebSocket 연결을 통해 메시지가 전송되어 클라이언트 쪽에서 처리하게 됩니다. WebSocket은 변경 사항을 UI에 반영하기 위해 애플리케이션 서버에 계속해서 폴링(polling)하는 방식보다 훨씬 효율적입니다.
+많은 현대 웹 애플리케이션에서는 실시간으로 계속 업데이트되는 사용자 인터페이스를 구현하기 위해 WebSocket을 사용합니다. 서버에서 어떤 데이터가 업데이트되면, 일반적으로 클라이언트가 처리할 수 있도록 WebSocket 연결을 통해 메시지가 전송됩니다. WebSocket은 UI에 반영되어야 하는 데이터 변경 사항을 확인하기 위해 애플리케이션 서버를 계속 폴링하는 방식보다 더 효율적인 대안을 제공합니다.
 
 <!-- For example, imagine your application is able to export a user's data to a CSV file and email it to them. However, creating this CSV file takes several minutes so you choose to create and mail the CSV within a [queued job](/docs/9.x/queues). When the CSV has been created and mailed to the user, we can use event broadcasting to dispatch a `App\Events\UserDataExported` event that is received by our application's JavaScript. Once the event is received, we can display a message to the user that their CSV has been emailed to them without them ever needing to refresh the page. -->
 예를 들어, 여러분의 애플리케이션이 사용자의 데이터를 CSV 파일로 내보내 이메일로 전달하는 기능을 제공한다고 가정해봅시다. 그런데 이 파일 생성에는 몇 분이 소요되므로, [queued job](/docs/9.x/queues)으로 CSV 생산 및 전송을 처리하게 선택할 수 있습니다. CSV가 생성되어 사용자에게 메일이 발송되면, `App\Events\UserDataExported` 이벤트를 브로드캐스트하여, 이 이벤트를 애플리케이션의 JavaScript에서 수신할 수 있습니다. 이벤트 수신 후, 사용자는 페이지를 새로 고침하지 않아도 파일이 이메일로 전송되었다는 메시지를 바로 확인할 수 있습니다.
 
 <!-- To assist you in building these types of features, Laravel makes it easy to "broadcast" your server-side Laravel [events](/docs/9.x/events) over a WebSocket connection. Broadcasting your Laravel events allows you to share the same event names and data between your server-side Laravel application and your client-side JavaScript application. -->
-이처럼 실시간 기능 개발을 돕기 위해, Laravel은 서버 측의 Laravel [events](/docs/9.x/events)를 WebSocket 연결을 통해 "브로드캐스트"하는 기능을 쉽게 제공합니다. 브로드캐스팅을 통해 서버 Laravel 애플리케이션과 클라이언트 JavaScript 애플리케이션 사이에서 동일한 이벤트명과 데이터를 손쉽게 공유할 수 있습니다.
+이러한 기능을 쉽게 만들 수 있도록 Laravel은 서버 측 Laravel [events](/docs/9.x/events)를 WebSocket 연결을 통해 "브로드캐스트"하기 쉽게 해줍니다. Laravel 이벤트를 브로드캐스트하면 서버 측 Laravel 애플리케이션과 클라이언트 측 JavaScript 애플리케이션 사이에서 동일한 이벤트 이름과 데이터를 공유할 수 있습니다.
 
 <!-- The core concepts behind broadcasting are simple: clients connect to named channels on the frontend, while your Laravel application broadcasts events to these channels on the backend. These events can contain any additional data you wish to make available to the frontend. -->
-브로드캐스트의 핵심 개념은 매우 간단합니다. 클라이언트는 프론트엔드에서 특정 이름의 채널에 연결하고, 여러분의 Laravel 애플리케이션은 백엔드에서 이 채널로 이벤트를 브로드캐스트합니다. 이 이벤트에는 프론트엔드에서 활용할 수 있는 다양한 데이터를 담을 수 있습니다.
+브로드캐스팅의 핵심 개념은 단순합니다. 클라이언트는 프론트엔드에서 이름이 있는 채널에 연결하고, Laravel 애플리케이션은 백엔드에서 이 채널들로 이벤트를 브로드캐스트합니다. 이러한 이벤트에는 프론트엔드에서 사용할 수 있도록 원하는 추가 데이터를 포함할 수 있습니다.
 
 <a name="supported-drivers"></a>
 
@@ -73,10 +73,10 @@ Laravel은 기본적으로 두 가지 서버 사이드 브로드캐스팅 드라
 ## Server Side Installation
 
 <!-- To get started using Laravel's event broadcasting, we need to do some configuration within the Laravel application as well as install a few packages. -->
-Laravel의 이벤트 브로드캐스팅을 사용하려면, 먼저 Laravel 애플리케이션에 몇 가지 설정을 하고 필요한 패키지를 설치해야 합니다.
+Laravel의 이벤트 브로드캐스팅을 사용하려면 Laravel 애플리케이션 내부에서 몇 가지 설정을 하고, 몇 가지 패키지를 설치해야 합니다.
 
 <!-- Event broadcasting is accomplished by a server-side broadcasting driver that broadcasts your Laravel events so that Laravel Echo (a JavaScript library) can receive them within the browser client. Don't worry - we'll walk through each part of the installation process step-by-step. -->
-이벤트 브로드캐스팅은 서버 측 브로드캐스팅 드라이버에서 처리하며, 이 드라이버는 Laravel 이벤트를 브로드캐스트하게 됩니다. 클라이언트 측에서는 브라우저에서 Laravel Echo(자바스크립트 라이브러리)로 이 이벤트를 받을 수 있습니다. 걱정하지 마세요! 아래에 따라 각 설치 단계를 하나씩 차근차근 안내해 드립니다.
+이벤트 브로드캐스팅은 서버 측 브로드캐스팅 드라이버가 Laravel 이벤트를 브로드캐스트하고, Laravel Echo(JavaScript 라이브러리)가 브라우저 클라이언트 안에서 이를 수신하는 방식으로 이루어집니다. 걱정하지 않아도 됩니다. 설치 과정의 각 부분을 단계별로 살펴보겠습니다.
 
 <a name="configuration"></a>
 
@@ -84,7 +84,7 @@ Laravel의 이벤트 브로드캐스팅을 사용하려면, 먼저 Laravel 애�
 ### Configuration
 
 <!-- All of your application's event broadcasting configuration is stored in the `config/broadcasting.php` configuration file. Laravel supports several broadcast drivers out of the box: [Pusher Channels](https://pusher.com/channels), [Redis](/docs/9.x/redis), and a `log` driver for local development and debugging. Additionally, a `null` driver is included which allows you to totally disable broadcasting during testing. A configuration example is included for each of these drivers in the `config/broadcasting.php` configuration file. -->
-앱의 모든 브로드캐스트 설정은 `config/broadcasting.php` 파일에 저장됩니다. Laravel은 기본적으로 여러 가지 브로드캐스트 드라이버를 지원합니다: [Pusher Channels](https://pusher.com/channels), [Redis](/docs/9.x/redis), 그리고 로컬 개발 및 디버깅용 `log` 드라이버가 있습니다. 추가로, 테스트 중 브로드캐스팅을 완전히 비활성화할 수 있는 `null` 드라이버도 제공됩니다. 각 드라이버별 설정 예시는 `config/broadcasting.php` 파일에 포함되어 있으므로 참고하실 수 있습니다.
+애플리케이션의 이벤트 브로드캐스팅 관련 모든 설정은 `config/broadcasting.php` 파일에 저장됩니다. Laravel은 기본적으로 여러 브로드캐스트 드라이버를 지원합니다: [Pusher Channels](https://pusher.com/channels), [Redis](/docs/9.x/redis), 그리고 로컬 개발 및 디버깅용 `log` 드라이버입니다. 또한, 테스트 시 브로드캐스팅을 완전히 비활성화할 수 있는 `null` 드라이버도 포함되어 있습니다. 각각의 드라이버에 대한 예시 설정이 `config/broadcasting.php` 파일에 들어있으니 참고하면 좋습니다.
 
 <a name="broadcast-service-provider"></a>
 
@@ -92,7 +92,7 @@ Laravel의 이벤트 브로드캐스팅을 사용하려면, 먼저 Laravel 애�
 #### Broadcast Service Provider
 
 <!-- Before broadcasting any events, you will first need to register the `App\Providers\BroadcastServiceProvider`. In new Laravel applications, you only need to uncomment this provider in the `providers` array of your `config/app.php` configuration file. This `BroadcastServiceProvider` contains the code necessary to register the broadcast authorization routes and callbacks. -->
-이벤트를 브로드캐스트하기 전에 먼저 `App\Providers\BroadcastServiceProvider`를 등록해야 합니다. 신규 Laravel 프로젝트에서는 `config/app.php`의 `providers` 배열에서 해당 프로바이더의 주석만 해제하면 됩니다. 이 `BroadcastServiceProvider`는 브로드캐스트 인가 라우트 및 콜백을 등록하는 데 필요한 모든 코드를 포함합니다.
+이벤트를 브로드캐스트하기 전에, 먼저 `App\Providers\BroadcastServiceProvider`를 등록해야 합니다. 새로 생성한 Laravel 애플리케이션에서는 `config/app.php` 설정 파일의 `providers` 배열에서 이 프로바이더의 주석만 해제하면 됩니다. `BroadcastServiceProvider`에는 브로드캐스트 인가(authorization) 라우트와 콜백을 등록하는데 필요한 코드가 들어있습니다.
 
 <a name="queue-configuration"></a>
 
@@ -100,7 +100,7 @@ Laravel의 이벤트 브로드캐스팅을 사용하려면, 먼저 Laravel 애�
 #### Queue Configuration
 
 <!-- You will also need to configure and run a [queue worker](/docs/9.x/queues). All event broadcasting is done via queued jobs so that the response time of your application is not seriously affected by events being broadcast. -->
-[queue worker](/docs/9.x/queues)를 설정하고 실행하는 것도 필요합니다. 모든 브로드캐스트 로직은 큐에 저장된 작업을 통해 처리되며, 이를 통해 브로드캐스트 작업이 애플리케이션의 응답 속도에 큰 영향을 주지 않도록 할 수 있습니다.
+또한 [queue worker](/docs/9.x/queues)를 설정하고 실행해야 합니다. 모든 이벤트 브로드캐스팅 작업은 큐에 쌓인 작업(job)으로 처리되어, 이벤트 브로드캐스팅이 애플리케이션의 응답 속도에 큰 영향을 주지 않도록 설계되어 있습니다.
 
 <a name="pusher-channels"></a>
 
@@ -108,14 +108,14 @@ Laravel의 이벤트 브로드캐스팅을 사용하려면, 먼저 Laravel 애�
 ### Pusher Channels
 
 <!-- If you plan to broadcast your events using [Pusher Channels](https://pusher.com/channels), you should install the Pusher Channels PHP SDK using the Composer package manager: -->
-브로드캐스팅에 [Pusher Channels](https://pusher.com/channels)를 사용할 계획이라면, Composer 패키지 관리자를 이용해 Pusher Channels PHP SDK를 설치해야 합니다.
+[Pusher Channels](https://pusher.com/channels)를 이용하여 이벤트를 브로드캐스팅하려면, Composer 패키지 매니저를 통해 Pusher Channels PHP SDK를 설치해야 합니다.
 
 ```shell
 composer require pusher/pusher-php-server
 ```
 
 <!-- Next, you should configure your Pusher Channels credentials in the `config/broadcasting.php` configuration file. An example Pusher Channels configuration is already included in this file, allowing you to quickly specify your key, secret, and application ID. Typically, these values should be set via the `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, and `PUSHER_APP_ID` [environment variables](/docs/9.x/configuration#environment-configuration): -->
-그 다음, `config/broadcasting.php` 설정 파일에서 푸셔 채널 인증 정보를 입력해야 합니다. 이 파일에는 예시 설정이 이미 포함되어 있어 key, secret, application ID만 지정하면 바로 사용할 수 있습니다. 일반적으로, 이런 값들은 `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_ID` [environment variables](/docs/9.x/configuration#environment-configuration)로 관리합니다.
+그 다음, `config/broadcasting.php` 설정 파일에 Pusher Channels 인증 정보를 추가해줍니다. 이 파일에는 이미 Pusher Channels 설정 예시가 포함되어 있으므로, 여러분은 키(key), 시크릿(secret), 애플리케이션 ID만 지정해주면 빠르게 시작할 수 있습니다. 일반적으로 이러한 값들은 `PUSHER_APP_KEY`, `PUSHER_APP_SECRET`, `PUSHER_APP_ID`와 같은 [environment variables](/docs/9.x/configuration#environment-configuration)를 통해 설정합니다:
 
 ```ini
 PUSHER_APP_ID=your-pusher-app-id
@@ -125,17 +125,17 @@ PUSHER_APP_CLUSTER=mt1
 ```
 
 <!-- The `config/broadcasting.php` file's `pusher` configuration also allows you to specify additional `options` that are supported by Channels, such as the cluster. -->
-`config/broadcasting.php`의 `pusher` 설정에는 클러스터(cluster) 등 Channels에서 지원하는 추가적인 `options`도 지정할 수 있습니다.
+`config/broadcasting.php` 파일의 `pusher` 설정 항목에서는 cluster 등 Channels에서 지원하는 다양한 `options` 옵션도 지정할 수 있습니다.
 
 <!-- Next, you will need to change your broadcast driver to `pusher` in your `.env` file: -->
-이제 `.env` 파일에서 브로드캐스트 드라이버를 `pusher`로 바꿔야 합니다.
+그 다음 `.env` 파일에서 브로드캐스트 드라이버를 `pusher`로 변경해야 합니다.
 
 ```ini
 BROADCAST_DRIVER=pusher
 ```
 
 <!-- Finally, you are ready to install and configure [Laravel Echo](#client-side-installation), which will receive the broadcast events on the client-side. -->
-마지막으로, [Laravel Echo](#client-side-installation)를 설치하고 설정하면 클라이언트에서 브로드캐스트 이벤트를 받을 준비가 됩니다.
+이제 클라이언트에서 브로드캐스트 이벤트를 수신하기 위해 [Laravel Echo](#client-side-installation)를 설치하고 설정할 준비가 되었습니다.
 
 <a name="pusher-compatible-open-source-alternatives"></a>
 
@@ -151,14 +151,14 @@ BROADCAST_DRIVER=pusher
 ### Ably
 
 <!-- If you plan to broadcast your events using [Ably](https://ably.com), you should install the Ably PHP SDK using the Composer package manager: -->
-브로드캐스팅에 [Ably](https://ably.com)를 사용할 경우, Composer 패키지 관리자를 통해 Ably PHP SDK를 설치해야 합니다.
+[Ably](https://ably.com)를 통해 이벤트를 브로드캐스트하려면, Composer 패키지 매니저를 통해 Ably PHP SDK를 설치해야 합니다.
 
 ```shell
 composer require ably/ably-php
 ```
 
 <!-- Next, you should configure your Ably credentials in the `config/broadcasting.php` configuration file. An example Ably configuration is already included in this file, allowing you to quickly specify your key. Typically, this value should be set via the `ABLY_KEY` [environment variable](/docs/9.x/configuration#environment-configuration): -->
-이후, `config/broadcasting.php` 설정 파일에서 Ably 인증 정보를 입력해야 합니다. 이 파일에서도 예시 설정이 포함되어 있으므로 key만 간단히 지정하면 됩니다. 일반적으로 이 값은 `ABLY_KEY` [environment variable](/docs/9.x/configuration#environment-configuration)로 관리합니다.
+그리고 나서 `config/broadcasting.php` 파일에 Ably 인증 정보를 설정합니다. 이 파일에는 이미 예시 설정이 포함되어 있으므로, key만 지정하면 됩니다. 일반적으로 `ABLY_KEY` [environment variable](/docs/9.x/configuration#environment-configuration)를 통해 값을 설정합니다.
 
 ```ini
 ABLY_KEY=your-ably-key
@@ -172,7 +172,7 @@ BROADCAST_DRIVER=ably
 ```
 
 <!-- Finally, you are ready to install and configure [Laravel Echo](#client-side-installation), which will receive the broadcast events on the client-side. -->
-이제 [Laravel Echo](#client-side-installation)를 설치하고 설정하면 클라이언트에서 브로드캐스트 이벤트를 받을 준비가 완료됩니다.
+마지막으로, 클라이언트에서 브로드캐스트 이벤트를 받기 위해 [Laravel Echo](#client-side-installation)를 설치하고 설정하면 됩니다.
 
 <a name="open-source-alternatives"></a>
 
@@ -193,7 +193,7 @@ BROADCAST_DRIVER=ably
 #### Node
 
 <!-- [Soketi](https://github.com/soketi/soketi) is a Node based, Pusher compatible WebSocket server for Laravel. Under the hood, Soketi utilizes µWebSockets.js for extreme scalability and speed. This package allows you to leverage the full power of Laravel broadcasting without a commercial WebSocket provider. For more information on installing and using this package, please consult its [official documentation](https://docs.soketi.app/). -->
-[Soketi](https://github.com/soketi/soketi)는 Node 기반의, Pusher와 호환되는 Laravel용 WebSocket 서버입니다. 내부적으로는 µWebSockets.js를 활용하여 고성능과 높은 확장성을 제공합니다. Soketi 역시 상용 WebSocket 서비스가 필요하지 않도록 지원합니다. 설치 및 사용법 등 추가 정보는 [official documentation](https://docs.soketi.app/)를 참고하시기 바랍니다.
+[Soketi](https://github.com/soketi/soketi)는 Node 기반의 Laravel용 Pusher 호환 웹소켓 서버입니다. 내부적으로는 극한의 확장성과 속도를 위해 µWebSockets.js를 사용합니다. 이 패키지를 사용하면 상용 WebSocket 서비스 없이도 Laravel 브로드캐스트의 모든 기능을 누릴 수 있습니다. 패키지 설치 및 사용법에 대한 자세한 정보는 [official documentation](https://docs.soketi.app/)를 참고하세요.
 
 <a name="client-side-installation"></a>
 
@@ -206,7 +206,7 @@ BROADCAST_DRIVER=ably
 ### Pusher Channels
 
 <!-- [Laravel Echo](https://github.com/laravel/echo) is a JavaScript library that makes it painless to subscribe to channels and listen for events broadcast by your server-side broadcasting driver. You may install Echo via the NPM package manager. In this example, we will also install the `pusher-js` package since we will be using the Pusher Channels broadcaster: -->
-[Laravel Echo](https://github.com/laravel/echo)는 서버 측 브로드캐스팅 드라이버가 브로드캐스트하는 이벤트를 구독하고 리스닝하는 작업을 쉽게 만들어주는 JavaScript 라이브러리입니다. Echo는 NPM 패키지 관리자를 통해 설치할 수 있습니다. 아래 예제에서는 `pusher-js` 패키지도 함께 설치합니다. 이는 푸셔 채널 브로드캐스터를 사용할 계획이기 때문입니다.
+[Laravel Echo](https://github.com/laravel/echo)는 채널을 손쉽게 구독하고 서버 측 브로드캐스팅 드라이버가 브로드캐스트하는 이벤트를 수신할 수 있게 해주는 JavaScript 라이브러리입니다. Echo는 NPM 패키지 관리자를 통해 설치할 수 있습니다. 이 예제에서는 Pusher Channels 브로드캐스터를 사용하므로 `pusher-js` 패키지도 함께 설치합니다.
 
 ```shell
 npm install --save-dev laravel-echo pusher-js
@@ -268,7 +268,7 @@ window.Echo = new Echo({
 ### Ably
 
 <!-- [Laravel Echo](https://github.com/laravel/echo) is a JavaScript library that makes it painless to subscribe to channels and listen for events broadcast by your server-side broadcasting driver. You may install Echo via the NPM package manager. In this example, we will also install the `pusher-js` package. -->
-[Laravel Echo](https://github.com/laravel/echo)는 서버 측 브로드캐스팅 드라이버가 브로드캐스트하는 이벤트를 구독하고 리스닝하는 작업을 간편하게 해주는 JavaScript 라이브러리입니다. Echo는 NPM 패키지 관리자를 통해 설치할 수 있습니다. 이 예제에서도 `pusher-js` 패키지를 함께 설치합니다.
+[Laravel Echo](https://github.com/laravel/echo)는 채널을 손쉽게 구독하고 서버 측 브로드캐스팅 드라이버가 브로드캐스트하는 이벤트를 수신할 수 있게 해주는 JavaScript 라이브러리입니다. Echo는 NPM 패키지 관리자를 통해 설치할 수 있습니다. 이 예제에서는 `pusher-js` 패키지도 함께 설치합니다.
 
 <!-- You may wonder why we would install the `pusher-js` JavaScript library even though we are using Ably to broadcast our events. Thankfully, Ably includes a Pusher compatibility mode which lets us use the Pusher protocol when listening for events in our client-side application: -->
 여러분은 "왜 Ably를 사용하는데 `pusher-js` JavaScript 라이브러리도 설치하지?"라고 궁금할 수 있습니다. 다행히도, Ably는 Pusher 호환 모드를 내장하고 있어서, 클라이언트 애플리케이션에서 이벤트를 받을 때 Pusher 프로토콜을 그대로 사용할 수 있습니다.
@@ -318,7 +318,7 @@ npm run dev
 ## Concept Overview
 
 <!-- Laravel's event broadcasting allows you to broadcast your server-side Laravel events to your client-side JavaScript application using a driver-based approach to WebSockets. Currently, Laravel ships with [Pusher Channels](https://pusher.com/channels) and [Ably](https://ably.com) drivers. The events may be easily consumed on the client-side using the [Laravel Echo](#client-side-installation) JavaScript package. -->
-Laravel의 이벤트 브로드캐스팅을 사용하면 서버 측 Laravel 이벤트를 드라이버 기반으로 WebSocket을 통해 클라이언트 측 JavaScript 애플리케이션에 전달할 수 있습니다. 현재 Laravel은 [Pusher Channels](https://pusher.com/channels), [Ably](https://ably.com) 드라이버를 기본으로 제공합니다. 클라이언트 측에서는 [Laravel Echo](#client-side-installation) JavaScript 패키지로 브로드캐스트되는 이벤트를 쉽게 수신할 수 있습니다.
+Laravel의 이벤트 브로드캐스팅 기능을 이용하면, 서버 사이드에서 발생한 Laravel 이벤트를 WebSocket 기반의 드라이버를 통해 클라이언트 사이드 JavaScript 애플리케이션으로 전송할 수 있습니다. Laravel은 현재 [Pusher Channels](https://pusher.com/channels)와 [Ably](https://ably.com) 드라이버를 기본 지원합니다. 클라이언트에서는 [Laravel Echo](#client-side-installation) JavaScript 패키지를 활용해 쉽게 이벤트를 수신할 수 있습니다.
 
 <!-- Events are broadcast over "channels", which may be specified as public or private. Any visitor to your application may subscribe to a public channel without any authentication or authorization; however, in order to subscribe to a private channel, a user must be authenticated and authorized to listen on that channel. -->
 이벤트는 "채널"을 통해 브로드캐스트됩니다. 채널은 공개(public) 또는 비공개(private)로 지정할 수 있습니다. 애플리케이션의 방문자는 인증이나 인가 없이 공개 채널에 자유롭게 구독할 수 있지만, 비공개 채널에 구독하려면 반드시 인증 및 인가를 받아야 합니다.
@@ -349,7 +349,7 @@ OrderShipmentStatusUpdated::dispatch($order);
 #### The `ShouldBroadcast` Interface
 
 <!-- When a user is viewing one of their orders, we don't want them to have to refresh the page to view status updates. Instead, we want to broadcast the updates to the application as they are created. So, we need to mark the `OrderShipmentStatusUpdated` event with the `ShouldBroadcast` interface. This will instruct Laravel to broadcast the event when it is fired: -->
-사용자가 자신의 주문서를 보고 있을 때, 매번 새로고침하지 않아도 상태 변화가 실시간으로 반영되면 좋을 것입니다. 그래서 우리는 `OrderShipmentStatusUpdated` 이벤트에 `ShouldBroadcast` 인터페이스를 추가하여, 이벤트가 발생할 때마다 Laravel이 해당 이벤트를 브로드캐스트하도록 설정해야 합니다.
+사용자가 자신의 주문 중 하나를 보고 있을 때, 상태 업데이트를 확인하기 위해 페이지를 새로고침하게 만들고 싶지는 않습니다. 대신 업데이트가 생성되는 즉시 애플리케이션으로 브로드캐스트하고 싶습니다. 따라서 `OrderShipmentStatusUpdated` 이벤트에 `ShouldBroadcast` 인터페이스를 표시해야 합니다. 이렇게 하면 이벤트가 발생할 때 Laravel이 해당 이벤트를 브로드캐스트하도록 지시합니다.
 
 ```
 <?php
@@ -396,7 +396,7 @@ public function broadcastOn()
 #### Authorizing Channels
 
 <!-- Remember, users must be authorized to listen on private channels. We may define our channel authorization rules in our application's `routes/channels.php` file. In this example, we need to verify that any user attempting to listen on the private `orders.1` channel is actually the creator of the order: -->
-비공개 채널에 구독하려면 인가가 필요하다는 점을 꼭 기억하세요. 애플리케이션의 `routes/channels.php` 파일에서 채널 인가 규칙을 정의할 수 있습니다. 아래 예제에서는, `orders.1` 비공개 채널을 구독하려는 사용자가 해당 주문의 실제 작성자인지 확인하는 검증 로직입니다.
+사용자는 private 채널을 수신하려면 반드시 인가되어야 한다는 점을 기억하십시오. 채널 인가 규칙은 애플리케이션의 `routes/channels.php` 파일에 정의할 수 있습니다. 이 예제에서는 private `orders.1` 채널을 수신하려는 사용자가 실제로 해당 주문의 생성자인지 확인해야 합니다.
 
 ```
 use App\Models\Order;
@@ -407,10 +407,10 @@ Broadcast::channel('orders.{orderId}', function ($user, $orderId) {
 ```
 
 <!-- The `channel` method accepts two arguments: the name of the channel and a callback which returns `true` or `false` indicating whether the user is authorized to listen on the channel. -->
-`channel` 메서드는 두 개의 인자를 받습니다: 채널 이름, 그리고 해당 채널에 사용자가 구독할 자격이 있는지를 `true` 또는 `false`로 반환하는 콜백 함수입니다.
+`channel` 메서드는 두 개의 인수를 받습니다. 채널 이름과 사용자가 해당 채널을 수신할 권한이 있는지를 나타내는 `true` 또는 `false`를 반환하는 콜백입니다.
 
 <!-- All authorization callbacks receive the currently authenticated user as their first argument and any additional wildcard parameters as their subsequent arguments. In this example, we are using the `{orderId}` placeholder to indicate that the "ID" portion of the channel name is a wildcard. -->
-모든 인가 콜백은 첫 번째 인자로 현재 인증된 사용자 객체가, 두 번째 이후에는 채널명 내 와일드카드에 해당하는 값을 파라미터로 전달 받습니다. 예제의 `{orderId}` 플레이스홀더는 채널명 중 아이디 부분이 와일드카드임을 의미합니다.
+모든 인가 콜백은 현재 인증된 사용자를 첫 번째 인수로 받고, 추가 와일드카드 파라미터는 그다음 인수로 받습니다. 이 예제에서는 채널 이름의 "ID" 부분이 와일드카드임을 나타내기 위해 `{orderId}` 플레이스홀더를 사용합니다.
 
 <a name="listening-for-event-broadcasts"></a>
 
@@ -418,7 +418,7 @@ Broadcast::channel('orders.{orderId}', function ($user, $orderId) {
 #### Listening For Event Broadcasts
 
 <!-- Next, all that remains is to listen for the event in our JavaScript application. We can do this using [Laravel Echo](#client-side-installation). First, we'll use the `private` method to subscribe to the private channel. Then, we may use the `listen` method to listen for the `OrderShipmentStatusUpdated` event. By default, all of the event's public properties will be included on the broadcast event: -->
-마지막 단계로, 이제 JavaScript 애플리케이션에서 해당 이벤트를 수신(listen)하면 됩니다. 여기서 [Laravel Echo](#client-side-installation)를 활용할 수 있습니다. 먼저 `private` 메서드로 비공개 채널에 구독한 후, `listen` 메서드로 `OrderShipmentStatusUpdated` 이벤트를 수신하면 됩니다. 기본적으로 이벤트의 모든 public 속성은 브로드캐스트 페이로드에 포함됩니다.
+이제 남은 것은 JavaScript 애플리케이션에서 이벤트를 수신하는 일입니다. [Laravel Echo](#client-side-installation)를 사용하면 쉽게 처리할 수 있습니다. 먼저 `private` 메서드로 private 채널에 구독(subscribe)하고, `listen` 메서드를 통해 `OrderShipmentStatusUpdated` 이벤트를 수신합니다. 기본적으로 이벤트의 모든 public 속성이 브로드캐스트 데이터에 포함됩니다.
 
 ```js
 Echo.private(`orders.${orderId}`)
@@ -433,10 +433,10 @@ Echo.private(`orders.${orderId}`)
 ## Defining Broadcast Events
 
 <!-- To inform Laravel that a given event should be broadcast, you must implement the `Illuminate\Contracts\Broadcasting\ShouldBroadcast` interface on the event class. This interface is already imported into all event classes generated by the framework so you may easily add it to any of your events. -->
-특정 이벤트를 브로드캐스트 대상으로 만들려면 이벤트 클래스에 `Illuminate\Contracts\Broadcasting\ShouldBroadcast` 인터페이스를 구현해야 합니다. 이 인터페이스는 Laravel 프레임워크에서 생성하는 모든 이벤트 클래스의 임포트 목록에 이미 포함되어 있으므로, 필요한 이벤트에 손쉽게 추가할 수 있습니다.
+특정 이벤트를 브로드캐스트해야 한다는 것을 Laravel에 알리려면 이벤트 클래스에 `Illuminate\Contracts\Broadcasting\ShouldBroadcast` 인터페이스를 구현해야 합니다. 이 인터페이스는 프레임워크가 생성하는 모든 이벤트 클래스에 이미 임포트되어 있으므로, 여러분의 이벤트에 쉽게 추가할 수 있습니다.
 
 <!-- The `ShouldBroadcast` interface requires you to implement a single method: `broadcastOn`. The `broadcastOn` method should return a channel or array of channels that the event should broadcast on. The channels should be instances of `Channel`, `PrivateChannel`, or `PresenceChannel`. Instances of `Channel` represent public channels that any user may subscribe to, while `PrivateChannels` and `PresenceChannels` represent private channels that require [channel authorization](#authorizing-channels): -->
-`ShouldBroadcast` 인터페이스는 오직 하나의 메서드, 즉 `broadcastOn`만 구현하면 됩니다. `broadcastOn` 메서드는 이벤트가 브로드캐스트될 채널 혹은 채널 배열을 반환해야 합니다. 반환되는 값은 `Channel`, `PrivateChannel`, 혹은 `PresenceChannel`의 인스턴스여야 합니다. `Channel`은 누구나 구독할 수 있는 공개 채널이며, `PrivateChannels`와 `PresenceChannels`는 [channel authorization](#authorizing-channels)가 필요한 비공개 채널입니다.
+`ShouldBroadcast` 인터페이스는 하나의 메서드인 `broadcastOn`을 구현하도록 요구합니다. `broadcastOn` 메서드는 이벤트가 브로드캐스트될 채널 또는 채널 배열을 반환해야 합니다. 채널은 `Channel`, `PrivateChannel`, 또는 `PresenceChannel`의 인스턴스여야 합니다. `Channel` 인스턴스는 모든 사용자가 구독할 수 있는 public 채널을 나타내며, `PrivateChannels`와 `PresenceChannels`는 [channel authorization](#authorizing-channels)가 필요한 private 채널을 나타냅니다.
 
 ```
 <?php
@@ -486,7 +486,7 @@ class ServerCreated implements ShouldBroadcast
 ```
 
 <!-- After implementing the `ShouldBroadcast` interface, you only need to [fire the event](/docs/9.x/events) as you normally would. Once the event has been fired, a [queued job](/docs/9.x/queues) will automatically broadcast the event using your specified broadcast driver. -->
-`ShouldBroadcast` 인터페이스를 구현한 후에는, 이벤트를 [fire the event](/docs/9.x/events)으로 발생시키기만 하면 됩니다. 이벤트가 발생되면, [queued job](/docs/9.x/queues)이 자동으로 해당 브로드캐스트 드라이버를 사용해 이벤트를 브로드캐스트합니다.
+`ShouldBroadcast` 인터페이스를 구현한 후에는 평소처럼 [fire the event](/docs/9.x/events)시키기만 하면 됩니다. 이벤트가 발생하면 [queued job](/docs/9.x/queues)이 지정한 브로드캐스트 드라이버를 사용해 이벤트를 자동으로 브로드캐스트합니다.
 
 <a name="broadcast-name"></a>
 
@@ -494,7 +494,7 @@ class ServerCreated implements ShouldBroadcast
 ### Broadcast Name
 
 <!-- By default, Laravel will broadcast the event using the event's class name. However, you may customize the broadcast name by defining a `broadcastAs` method on the event: -->
-기본적으로 Laravel은 이벤트의 클래스명을 이용해 이벤트를 브로드캐스트합니다. 하지만 `broadcastAs` 메서드를 이벤트 클래스에 정의하여 브로드캐스트 이름을 원하는 대로 지정할 수도 있습니다.
+기본적으로 Laravel은 이벤트의 클래스 이름을 사용해 이벤트를 브로드캐스트합니다. 하지만 이벤트에 `broadcastAs` 메서드를 정의하여 브로드캐스트 이름을 사용자 지정할 수 있습니다.
 
 ```
 /**
@@ -523,7 +523,7 @@ public function broadcastAs()
 ### Broadcast Data
 
 <!-- When an event is broadcast, all of its `public` properties are automatically serialized and broadcast as the event's payload, allowing you to access any of its public data from your JavaScript application. So, for example, if your event has a single public `$user` property that contains an Eloquent model, the event's broadcast payload would be: -->
-이벤트가 브로드캐스트되면, 해당 이벤트의 모든 `public` 속성이 자동으로 직렬화되어 이벤트 페이로드에 포함됩니다. 즉, JavaScript 애플리케이션에서 이벤트의 공개(public) 데이터를 편리하게 활용할 수 있습니다. 예를 들어, 이벤트에 단일 public `$user` 속성이 있고 이 속성이 Eloquent 모델일 경우, 브로드캐스트되는 페이로드는 다음과 같습니다.
+이벤트가 브로드캐스트될 때 모든 `public` 속성은 자동으로 직렬화되어 이벤트의 payload로 브로드캐스트됩니다. 따라서 JavaScript 애플리케이션에서 해당 public 데이터에 접근할 수 있습니다. 예를 들어 이벤트에 Eloquent 모델을 담고 있는 하나의 public `$user` 속성이 있다면, 이벤트의 브로드캐스트 payload는 다음과 같습니다.
 
 ```json
 {
@@ -536,7 +536,7 @@ public function broadcastAs()
 ```
 
 <!-- However, if you wish to have more fine-grained control over your broadcast payload, you may add a `broadcastWith` method to your event. This method should return the array of data that you wish to broadcast as the event payload: -->
-하지만 브로드캐스트되는 페이로드 데이터를 좀 더 세밀하게 제어하고 싶다면, 이벤트 클래스에 `broadcastWith` 메서드를 추가할 수 있습니다. 이 메서드는 브로드캐스트 페이로드로 사용할 데이터 배열을 반환해야 합니다.
+하지만 브로드캐스트 payload를 더 세밀하게 제어하고 싶다면 이벤트에 `broadcastWith` 메서드를 추가할 수 있습니다. 이 메서드는 이벤트 payload로 브로드캐스트하려는 데이터 배열을 반환해야 합니다.
 
 ```
 /**
@@ -556,7 +556,7 @@ public function broadcastWith()
 ### Broadcast Queue
 
 <!-- By default, each broadcast event is placed on the default queue for the default queue connection specified in your `queue.php` configuration file. You may customize the queue connection and name used by the broadcaster by defining `connection` and `queue` properties on your event class: -->
-각 브로드캐스트 이벤트는 기본적으로 `queue.php` 설정 파일에 지정된 기본 큐 커넥션 및 기본 큐에 저장됩니다. 만약 브로드캐스터가 사용할 큐 커넥션과 큐 이름을 맞춤 지정하고 싶다면, 이벤트 클래스에 `connection` 및 `queue` 속성을 추가할 수 있습니다.
+기본적으로 각 브로드캐스트 이벤트는 `queue.php` 구성 파일에 지정된 기본 큐 연결에 대한 기본 큐에 배치됩니다. 이벤트 클래스에 `connection` 및 `queue` 속성을 정의하여 브로드캐스터에서 사용하는 큐 연결 및 이름을 사용자 지정할 수 있습니다.
 
 ```
 /**
@@ -575,7 +575,7 @@ public $queue = 'default';
 ```
 
 <!-- Alternatively, you may customize the queue name by defining a `broadcastQueue` method on your event: -->
-또는, 큐 이름만 따로 지정하려면 이벤트 클래스에 `broadcastQueue` 메서드를 구현할 수도 있습니다.
+또는 이벤트에 `broadcastQueue` 메서드를 정의하여 큐 이름을 사용자 지정할 수도 있습니다.
 
 ```
 /**
@@ -609,7 +609,7 @@ class OrderShipmentStatusUpdated implements ShouldBroadcastNow
 ### Broadcast Conditions
 
 <!-- Sometimes you want to broadcast your event only if a given condition is true. You may define these conditions by adding a `broadcastWhen` method to your event class: -->
-특정 조건이 참일 때만 이벤트를 브로드캐스트하고 싶을 때가 있습니다. 이때는 `broadcastWhen` 메서드를 이벤트 클래스에 추가해 조건을 정의할 수 있습니다.
+때로는 특정 조건이 참일 때만 이벤트를 브로드캐스트하고 싶을 수 있습니다. 이벤트 클래스에 `broadcastWhen` 메서드를 추가하여 이러한 조건을 정의할 수 있습니다.
 
 ```
 /**
@@ -659,7 +659,7 @@ class ServerCreated implements ShouldBroadcast
 ## Authorizing Channels
 
 <!-- Private channels require you to authorize that the currently authenticated user can actually listen on the channel. This is accomplished by making an HTTP request to your Laravel application with the channel name and allowing your application to determine if the user can listen on that channel. When using [Laravel Echo](#client-side-installation), the HTTP request to authorize subscriptions to private channels will be made automatically; however, you do need to define the proper routes to respond to these requests. -->
-비공개 채널은 현재 인증된 사용자가 실제로 이 채널을 수신(listen)할 수 있는지 인가 과정을 요구합니다. 이 과정은 Laravel 애플리케이션에 채널명을 포함하는 HTTP 요청을 보내고, 애플리케이션이 사용자의 구독 권한을 판단하는 방식으로 이루어집니다. [Laravel Echo](#client-side-installation)를 활용하면, 비공개 채널 구독에 필요한 인가 HTTP 요청이 자동으로 처리되지만, 여러분은 반드시 적절한 라우트를 정의해 이 요청을 처리해주어야 합니다.
+프라이빗 채널은 현재 인증된 사용자가 실제로 해당 채널을 청취(listen)할 수 있는지 확인(인가)해야 합니다. 이를 위해 Laravel 애플리케이션에 채널 이름과 함께 HTTP 요청을 보내고, 애플리케이션이 해당 사용자가 채널을 청취할 수 있는지를 판단하게 합니다. [Laravel Echo](#client-side-installation)를 사용하는 경우, 프라이빗 채널에 대한 구독 인가를 위한 HTTP 요청이 자동으로 이루어집니다. 그러나, 이러한 요청에 응답하기 위해 적절한 라우트를 미리 정의해 두어야 합니다.
 
 <a name="defining-authorization-routes"></a>
 
@@ -667,14 +667,14 @@ class ServerCreated implements ShouldBroadcast
 ### Defining Authorization Routes
 
 <!-- Thankfully, Laravel makes it easy to define the routes to respond to channel authorization requests. In the `App\Providers\BroadcastServiceProvider` included with your Laravel application, you will see a call to the `Broadcast::routes` method. This method will register the `/broadcasting/auth` route to handle authorization requests: -->
-Laravel에서는 채널 인가 요청을 처리할 라우트를 손쉽게 정의할 수 있도록 도와줍니다. Laravel 애플리케이션에 포함된 `App\Providers\BroadcastServiceProvider`에서는 `Broadcast::routes` 메서드를 호출하는 코드가 있습니다. 이 메서드는 자동으로 `/broadcasting/auth` 라우트를 등록하여 인가 요청을 처리합니다.
+다행히도 Laravel에서는 채널 인가 요청에 응답하는 라우트를 쉽게 정의할 수 있습니다. Laravel 애플리케이션에 기본 포함되어 있는 `App\Providers\BroadcastServiceProvider`에서, `Broadcast::routes` 메서드가 호출되는 것을 볼 수 있습니다. 이 메서드는 인가 요청을 처리하는 `/broadcasting/auth` 라우트를 자동으로 등록합니다.
 
 ```
 Broadcast::routes();
 ```
 
 <!-- The `Broadcast::routes` method will automatically place its routes within the `web` middleware group; however, you may pass an array of route attributes to the method if you would like to customize the assigned attributes: -->
-`Broadcast::routes` 메서드는 자동으로 등록되는 라우트들을 `web` 미들웨어 그룹으로 묶어줍니다. 하지만 필요한 경우, 인자로 라우트 속성 배열을 전달해 할당되는 속성을 커스터마이징할 수도 있습니다.
+`Broadcast::routes` 메서드는 기본적으로 자신이 등록하는 라우트들을 `web` 미들웨어 그룹에 배치합니다. 만약 라우트에 특정 속성(attribute)을 사용자 정의하고 싶다면, 해당 속성을 배열로 전달할 수 있습니다.
 
 ```
 Broadcast::routes($attributes);
@@ -686,7 +686,7 @@ Broadcast::routes($attributes);
 #### Customizing The Authorization Endpoint
 
 <!-- By default, Echo will use the `/broadcasting/auth` endpoint to authorize channel access. However, you may specify your own authorization endpoint by passing the `authEndpoint` configuration option to your Echo instance: -->
-기본적으로 Echo는 채널 접근 권한을 인가하기 위해 `/broadcasting/auth` 엔드포인트를 사용합니다. 하지만, `authEndpoint` 설정 옵션을 Echo 인스턴스에 전달하여 직접 원하는 인가 엔드포인트를 지정할 수도 있습니다.
+기본적으로 Echo는 채널 접근 인가를 위해 `/broadcasting/auth` 엔드포인트를 사용합니다. 그러나, Echo 인스턴스 구성 시 `authEndpoint` 설정 옵션을 지정함으로써 자체 인가 엔드포인트를 사용할 수도 있습니다.
 
 ```js
 window.Echo = new Echo({
@@ -732,7 +732,7 @@ window.Echo = new Echo({
 ### Defining Authorization Callbacks
 
 <!-- Next, we need to define the logic that will actually determine if the currently authenticated user can listen to a given channel. This is done in the `routes/channels.php` file that is included with your application. In this file, you may use the `Broadcast::channel` method to register channel authorization callbacks: -->
-다음에는 현재 인증된 사용자가 특정 채널을 들을 수 있는지 실제로 판단하는 로직을 정의해야 합니다. 이 작업은 애플리케이션에 기본으로 포함된 `routes/channels.php` 파일에서 진행합니다. 이 파일에서는 `Broadcast::channel` 메서드를 사용해서 채널 인증 콜백을 등록할 수 있습니다.
+다음에는 현재 인증된 사용자가 특정 채널을 들을 수 있는지 실제로 판단하는 로직을 정의해야 합니다. 이 작업은 애플리케이션에 기본으로 포함된 `routes/channels.php` 파일에서 진행합니다. 이 파일에서는 `Broadcast::channel` 메서드를 사용해서 채널 인가 콜백을 등록할 수 있습니다.
 
 ```
 Broadcast::channel('orders.{orderId}', function ($user, $orderId) {
@@ -741,10 +741,10 @@ Broadcast::channel('orders.{orderId}', function ($user, $orderId) {
 ```
 
 <!-- The `channel` method accepts two arguments: the name of the channel and a callback which returns `true` or `false` indicating whether the user is authorized to listen on the channel. -->
-`channel` 메서드는 두 개의 인수를 받습니다: 채널명과, 사용자가 해당 채널을 들을 수 있는지 여부를 `true` 또는 `false`로 반환하는 콜백입니다.
+`channel` 메서드는 두 개의 인수를 받습니다. 채널 이름과 사용자가 해당 채널을 수신할 권한이 있는지를 나타내는 `true` 또는 `false`를 반환하는 콜백입니다.
 
 <!-- All authorization callbacks receive the currently authenticated user as their first argument and any additional wildcard parameters as their subsequent arguments. In this example, we are using the `{orderId}` placeholder to indicate that the "ID" portion of the channel name is a wildcard. -->
-모든 인증 콜백은 첫 번째 인수로 현재 인증된 사용자 객체를, 추가 와일드카드 인수를 그 이후의 인수로 차례대로 전달받습니다. 이 예시에서는 `{orderId}` 플레이스홀더를 사용해 채널 이름의 "ID" 부분이 와일드카드임을 나타냅니다.
+모든 인가 콜백은 첫 번째 인수로 현재 인증된 사용자 객체를, 추가 와일드카드 인수를 그 이후의 인수로 차례대로 전달받습니다. 이 예시에서는 `{orderId}` 플레이스홀더를 사용해 채널 이름의 "ID" 부분이 와일드카드임을 나타냅니다.
 
 <a name="authorization-callback-model-binding"></a>
 
@@ -771,7 +771,7 @@ Broadcast::channel('orders.{order}', function ($user, Order $order) {
 #### Authorization Callback Authentication
 
 <!-- Private and presence broadcast channels authenticate the current user via your application's default authentication guard. If the user is not authenticated, channel authorization is automatically denied and the authorization callback is never executed. However, you may assign multiple, custom guards that should authenticate the incoming request if necessary: -->
-프라이빗 채널과 프레즌스 채널은 애플리케이션의 기본 인증 가드를 이용하여 현재 사용자를 인증합니다. 사용자가 인증되지 않은 경우에는 채널 인가가 자동으로 거부되며, 인가 콜백은 절대 실행되지 않습니다. 만약 필요하다면, 들어오는 요청을 인증할 여러 개의 커스텀 가드를 지정할 수도 있습니다.
+비공개 및 프레즌스 브로드캐스트 채널은 애플리케이션의 기본 인증 가드를 통해 현재 사용자를 인증합니다. 사용자가 인증되지 않은 경우 채널 인가는 자동으로 거부되며, 인가 콜백은 실행되지 않습니다. 하지만 필요한 경우 들어오는 요청을 인증해야 하는 여러 개의 커스텀 가드를 지정할 수 있습니다.
 
 ```
 Broadcast::channel('channel', function () {
@@ -785,14 +785,14 @@ Broadcast::channel('channel', function () {
 ### Defining Channel Classes
 
 <!-- If your application is consuming many different channels, your `routes/channels.php` file could become bulky. So, instead of using closures to authorize channels, you may use channel classes. To generate a channel class, use the `make:channel` Artisan command. This command will place a new channel class in the `App/Broadcasting` directory. -->
-애플리케이션이 여러 채널을 다뤄야 한다면, `routes/channels.php` 파일이 금세 복잡해질 수 있습니다. 이때는 클로저 대신 채널 클래스를 만들어 인가 로직을 분리할 수 있습니다. 채널 클래스를 생성하려면 `make:channel` 아티즌 명령어를 사용하세요. 이 명령은 새로운 채널 클래스를 `App/Broadcasting` 디렉터리에 생성합니다.
+애플리케이션이 여러 채널을 사용한다면 `routes/channels.php` 파일이 커질 수 있습니다. 따라서 클로저를 사용하여 채널을 인가하는 대신 채널 클래스를 사용할 수 있습니다. 채널 클래스를 생성하려면 `make:channel` Artisan 명령어를 사용하세요. 이 명령어는 `App/Broadcasting` 디렉터리에 새 채널 클래스를 생성합니다.
 
 ```shell
 php artisan make:channel OrderChannel
 ```
 
 <!-- Next, register your channel in your `routes/channels.php` file: -->
-그리고 나서, `routes/channels.php` 파일에 해당 채널을 등록하세요.
+다음으로, `routes/channels.php` 파일에 채널을 등록합니다.
 
 ```
 use App\Broadcasting\OrderChannel;
@@ -801,7 +801,7 @@ Broadcast::channel('orders.{order}', OrderChannel::class);
 ```
 
 <!-- Finally, you may place the authorization logic for your channel in the channel class' `join` method. This `join` method will house the same logic you would have typically placed in your channel authorization closure. You may also take advantage of channel model binding: -->
-마지막으로, 인가 관련 로직은 채널 클래스의 `join` 메서드 안에 구현할 수 있습니다. 이 `join` 메서드에는, 원래는 인가 클로저에 두었던 동일한 로직을 작성하면 됩니다. 또한, 채널 모델 바인딩 기능도 그대로 사용할 수 있습니다.
+마지막으로, 채널 클래스의 `join` 메서드에 채널 인가 로직을 배치할 수 있습니다. 이 `join` 메서드에는 일반적으로 채널 인가 클로저에 작성했을 로직과 동일한 로직이 들어갑니다. 채널 모델 바인딩도 활용할 수 있습니다.
 
 ```
 <?php
@@ -846,7 +846,7 @@ class OrderChannel
 ## Broadcasting Events
 
 <!-- Once you have defined an event and marked it with the `ShouldBroadcast` interface, you only need to fire the event using the event's dispatch method. The event dispatcher will notice that the event is marked with the `ShouldBroadcast` interface and will queue the event for broadcasting: -->
-이벤트를 정의하고 `ShouldBroadcast` 인터페이스를 구현했다면, 이제 해당 이벤트의 dispatch 메서드를 사용해서 이벤트를 트리거하기만 하면 됩니다. Laravel 이벤트 디스패처는 해당 이벤트가 `ShouldBroadcast` 인터페이스를 구현하고 있음을 감지하면, 브로드캐스팅을 위해 이벤트를 큐에 올립니다.
+이벤트를 정의하고 `ShouldBroadcast` 인터페이스를 지정했다면, 이제 이벤트의 dispatch 메서드를 사용해 이벤트를 발생시키기만 하면 됩니다. 이벤트 디스패처는 해당 이벤트에 `ShouldBroadcast` 인터페이스가 지정되어 있음을 감지하고, 브로드캐스팅을 위해 이벤트를 큐에 넣습니다.
 
 ```
 use App\Events\OrderShipmentStatusUpdated;
@@ -860,7 +860,7 @@ OrderShipmentStatusUpdated::dispatch($order);
 ### Only To Others
 
 <!-- When building an application that utilizes event broadcasting, you may occasionally need to broadcast an event to all subscribers to a given channel except for the current user. You may accomplish this using the `broadcast` helper and the `toOthers` method: -->
-이벤트 브로드캐스팅을 활용하는 애플리케이션을 개발하다 보면, 특정 채널의 모든 구독자에게 이벤트를 전송하되 현재 사용자만은 예외로 두길 원할 때도 있습니다. 이럴 때는 `broadcast` 헬퍼와 `toOthers` 메서드를 함께 사용할 수 있습니다.
+이벤트 브로드캐스팅을 사용하는 애플리케이션을 만들다 보면, 현재 사용자를 제외하고 특정 채널의 모든 구독자에게 이벤트를 브로드캐스트해야 할 때가 있습니다. 이는 `broadcast` 헬퍼와 `toOthers` 메서드를 사용하여 처리할 수 있습니다.
 
 ```
 use App\Events\OrderShipmentStatusUpdated;
@@ -869,7 +869,7 @@ broadcast(new OrderShipmentStatusUpdated($update))->toOthers();
 ```
 
 <!-- To better understand when you may want to use the `toOthers` method, let's imagine a task list application where a user may create a new task by entering a task name. To create a task, your application might make a request to a `/task` URL which broadcasts the task's creation and returns a JSON representation of the new task. When your JavaScript application receives the response from the end-point, it might directly insert the new task into its task list like so: -->
-`toOthers` 메서드를 언제 사용해야 하는지 더 이해하기 위해, 예를 들어 작업(Task) 리스트 애플리케이션을 생각해봅니다. 사용자가 새 작업(Task)을 추가하면, 애플리케이션은 `/task` 엔드포인트로 요청을 보내고, 해당 작업의 생성 사실을 브로드캐스트 한 뒤 새 작업을 JSON으로 반환할 수 있습니다. 프론트엔드 자바스크립트는 이 응답을 받아 다음과 같이 작업 목록에 추가할 수 있습니다.
+`toOthers` 메서드를 언제 사용하면 좋은지 더 잘 이해하기 위해, 사용자가 작업 이름을 입력하여 새 작업을 만들 수 있는 작업 목록 애플리케이션을 생각해 보겠습니다. 작업을 만들기 위해 애플리케이션은 `/task` URL로 요청을 보낼 수 있으며, 이 요청은 작업 생성 사실을 브로드캐스트하고 새 작업의 JSON 표현을 반환합니다. JavaScript 애플리케이션이 엔드포인트의 응답을 받으면 다음과 같이 새 작업을 작업 목록에 직접 추가할 수 있습니다.
 
 ```js
 axios.post('/task', task)
@@ -893,7 +893,7 @@ axios.post('/task', task)
 Laravel Echo 인스턴스를 초기화하면 연결에 소켓 ID가 부여됩니다. 자바스크립트 애플리케이션이 전역 [Axios](https://github.com/mzabriskie/axios) 인스턴스를 사용해 HTTP 요청을 보낸다면, 이 소켓 ID가 자동으로 모든 요청의 `X-Socket-ID` 헤더에 포함됩니다. 이후 서버에서 `toOthers` 메서드를 호출하면, Laravel은 해당 헤더에서 소켓 ID를 추출해 같은 소켓 ID를 가진 연결에는 이벤트를 브로드캐스트하지 않도록 처리합니다.
 
 <!-- If you are not using a global Axios instance, you will need to manually configure your JavaScript application to send the `X-Socket-ID` header with all outgoing requests. You may retrieve the socket ID using the `Echo.socketId` method: -->
-전역 Axios 인스턴스를 사용하지 않는 경우, 자바스크립트 애플리케이션이 모든 요청에 `X-Socket-ID` 헤더를 직접 추가하도록 설정해야 합니다. 소켓 ID는 `Echo.socketId` 메서드로 불러올 수 있습니다.
+전역 Axios 인스턴스를 사용하지 않는 경우, 모든 발신 요청에 `X-Socket-ID` 헤더를 보내도록 JavaScript 애플리케이션을 수동으로 설정해야 합니다. 소켓 ID는 `Echo.socketId` 메서드를 사용하여 가져올 수 있습니다.
 
 ```js
 var socketId = Echo.socketId();
@@ -905,7 +905,7 @@ var socketId = Echo.socketId();
 ### Customizing The Connection
 
 <!-- If your application interacts with multiple broadcast connections and you want to broadcast an event using a broadcaster other than your default, you may specify which connection to push an event to using the `via` method: -->
-애플리케이션에서 여러 종류의 브로드캐스트 연결을 사용하며, 기본 연결이 아닌 다른 브로드캐스터로 이벤트를 전송하고 싶을 때는 `via` 메서드로 이벤트를 보낼 연결을 지정할 수 있습니다.
+애플리케이션이 여러 브로드캐스트 연결과 상호작용하고 있으며 기본 브로드캐스터가 아닌 다른 브로드캐스터를 사용해 이벤트를 브로드캐스트하려는 경우, `via` 메서드를 사용하여 이벤트를 보낼 연결을 지정할 수 있습니다.
 
 ```
 use App\Events\OrderShipmentStatusUpdated;
@@ -914,7 +914,7 @@ broadcast(new OrderShipmentStatusUpdated($update))->via('pusher');
 ```
 
 <!-- Alternatively, you may specify the event's broadcast connection by calling the `broadcastVia` method within the event's constructor. However, before doing so, you should ensure that the event class uses the `InteractsWithBroadcasting` trait: -->
-또는, 이벤트의 생성자에서 `broadcastVia` 메서드를 호출해 명시적으로 브로드캐스트 연결을 지정할 수도 있습니다. 다만, 이 전에 해당 이벤트 클래스가 `InteractsWithBroadcasting` 트레이트를 사용하는지 확인해야 합니다.
+또는 이벤트의 생성자 안에서 `broadcastVia` 메서드를 호출하여 이벤트의 브로드캐스트 연결을 지정할 수도 있습니다. 다만 그렇게 하기 전에, 이벤트 클래스가 `InteractsWithBroadcasting` trait을 사용하는지 확인해야 합니다.
 
 ```
 <?php
@@ -956,7 +956,7 @@ class OrderShipmentStatusUpdated implements ShouldBroadcast
 ### Listening For Events
 
 <!-- Once you have [installed and instantiated Laravel Echo](#client-side-installation), you are ready to start listening for events that are broadcast from your Laravel application. First, use the `channel` method to retrieve an instance of a channel, then call the `listen` method to listen for a specified event: -->
-[installed and instantiated Laravel Echo](#client-side-installation)했다면, 이제 Laravel 애플리케이션에서 브로드캐스트하는 이벤트를 들을 준비가 완료되었습니다. 먼저 `channel` 메서드로 채널 인스턴스를 얻은 뒤, `listen` 메서드에 이벤트명을 전달해서 리스닝할 수 있습니다.
+[installed and instantiated Laravel Echo](#client-side-installation)했다면, 이제 Laravel 애플리케이션에서 브로드캐스트되는 이벤트를 수신할 준비가 된 것입니다. 먼저 `channel` 메서드를 사용하여 채널 인스턴스를 가져온 다음, `listen` 메서드를 호출하여 지정한 이벤트를 수신합니다.
 
 ```js
 Echo.channel(`orders.${this.order.id}`)
@@ -966,7 +966,7 @@ Echo.channel(`orders.${this.order.id}`)
 ```
 
 <!-- If you would like to listen for events on a private channel, use the `private` method instead. You may continue to chain calls to the `listen` method to listen for multiple events on a single channel: -->
-프라이빗 채널에서 이벤트를 듣고 싶으면 `private` 메서드를 사용하면 됩니다. 한 채널에 여러 이벤트를 리스닝하려면 `listen` 메서드 체인을 이어나갈 수 있습니다.
+비공개 채널의 이벤트를 수신하려면 대신 `private` 메서드를 사용하세요. 하나의 채널에서 여러 이벤트를 수신하려면 `listen` 메서드 호출을 계속 체이닝할 수 있습니다.
 
 ```js
 Echo.private(`orders.${this.order.id}`)
@@ -994,7 +994,7 @@ Echo.private(`orders.${this.order.id}`)
 ### Leaving A Channel
 
 <!-- To leave a channel, you may call the `leaveChannel` method on your Echo instance: -->
-채널을 떠나려면 Echo 인스턴스에서 `leaveChannel` 메서드를 호출하세요.
+채널을 떠나려면 Echo 인스턴스에서 `leaveChannel` 메서드를 호출하면 됩니다.
 
 ```js
 Echo.leaveChannel(`orders.${this.order.id}`);
@@ -1013,7 +1013,7 @@ Echo.leave(`orders.${this.order.id}`);
 ### Namespaces
 
 <!-- You may have noticed in the examples above that we did not specify the full `App\Events` namespace for the event classes. This is because Echo will automatically assume the events are located in the `App\Events` namespace. However, you may configure the root namespace when you instantiate Echo by passing a `namespace` configuration option: -->
-예제 코드에서 이벤트 클래스의 전체 네임스페이스(`App\Events`)를 별도로 지정하지 않은 것을 눈치챘을 수도 있습니다. 이는 Echo가 이벤트가 `App\Events` 네임스페이스 내에 있다고 자동으로 간주하기 때문입니다. Echo를 인스턴스화할 때 `namespace` 설정 옵션을 전달하면, 루트 네임스페이스를 직접 지정할 수도 있습니다.
+위 예제에서 이벤트 클래스에 전체 `App\Events` 네임스페이스를 지정하지 않았다는 점을 눈치챘을 수 있습니다. 이는 Echo가 이벤트가 `App\Events` 네임스페이스에 있다고 자동으로 가정하기 때문입니다. 하지만 Echo 인스턴스를 생성할 때 `namespace` 설정 옵션을 전달하여 루트 네임스페이스를 설정할 수 있습니다.
 
 ```js
 window.Echo = new Echo({
@@ -1024,7 +1024,7 @@ window.Echo = new Echo({
 ```
 
 <!-- Alternatively, you may prefix event classes with a `.` when subscribing to them using Echo. This will allow you to always specify the fully-qualified class name: -->
-또는, Echo로 이벤트 구독 시 이벤트 클래스명 앞에 `.`을 붙여 완전한 클래스명을 항상 지정할 수도 있습니다.
+또는 Echo를 사용하여 이벤트를 구독할 때 이벤트 클래스 앞에 `.`를 붙일 수 있습니다. 이렇게 하면 항상 완전한 클래스명을 지정할 수 있습니다.
 
 ```js
 Echo.channel('orders')
@@ -1039,7 +1039,7 @@ Echo.channel('orders')
 ## Presence Channels
 
 <!-- Presence channels build on the security of private channels while exposing the additional feature of awareness of who is subscribed to the channel. This makes it easy to build powerful, collaborative application features such as notifying users when another user is viewing the same page or listing the inhabitants of a chat room. -->
-프레즌스 채널은 프라이빗 채널의 보안은 그대로 유지하면서, 누가 채널에 구독 중인지 알 수 있도록 해주는 추가 기능을 제공합니다. 예를 들어, 같은 페이지를 보고 있는 사용자를 실시간 알림으로 보여주거나, 채팅방의 참가자 목록을 실시간으로 나열하는 등 협업 기능을 간편하게 구현할 수 있습니다.
+프레즌스 채널은 비공개 채널의 보안 위에, 해당 채널을 구독 중인 사용자가 누구인지 알 수 있는 추가 기능을 제공합니다. 이를 통해 다른 사용자가 같은 페이지를 보고 있을 때 알림을 표시하거나 채팅방에 있는 사용자를 나열하는 등 강력한 협업형 애플리케이션 기능을 쉽게 만들 수 있습니다.
 
 <a name="authorizing-presence-channels"></a>
 
@@ -1047,10 +1047,10 @@ Echo.channel('orders')
 ### Authorizing Presence Channels
 
 <!-- All presence channels are also private channels; therefore, users must be [authorized to access them](#authorizing-channels). However, when defining authorization callbacks for presence channels, you will not return `true` if the user is authorized to join the channel. Instead, you should return an array of data about the user. -->
-모든 프레즌스 채널은 프라이빗 채널이기도 하므로, 사용자는 반드시 [authorized to access them](#authorizing-channels) 상태여야 합니다. 단, 프레즌스 채널의 인가 콜백을 정의할 때는, 사용자가 채널에 참여할 수 있을 경우 `true`를 반환하는 대신, 사용자에 대한 정보를 담은 배열을 반환해야 합니다.
+모든 프레즌스 채널은 비공개 채널이기도 합니다. 따라서 사용자는 [authorized to access them](#authorizing-channels)에 설명된 인가를 받아야 합니다. 하지만 프레즌스 채널의 인가 콜백을 정의할 때는 사용자가 채널에 참여할 수 있더라도 `true`를 반환하지 않습니다. 대신 사용자에 대한 데이터 배열을 반환해야 합니다.
 
 <!-- The data returned by the authorization callback will be made available to the presence channel event listeners in your JavaScript application. If the user is not authorized to join the presence channel, you should return `false` or `null`: -->
-이렇게 콜백에서 반환된 데이터는 JavaScript에서 프레즌스 채널에 구독할 때 이벤트 리스너에서 활용할 수 있습니다. 만약 사용자가 채널에 참여할 권한이 없다면 `false` 또는 `null`을 반환해야 합니다.
+인가 콜백이 반환한 데이터는 JavaScript 애플리케이션의 프레즌스 채널 이벤트 리스너에서 사용할 수 있게 됩니다. 사용자가 프레즌스 채널에 참여할 권한이 없다면 `false` 또는 `null`을 반환해야 합니다.
 
 ```
 Broadcast::channel('chat.{roomId}', function ($user, $roomId) {
@@ -1066,7 +1066,7 @@ Broadcast::channel('chat.{roomId}', function ($user, $roomId) {
 ### Joining Presence Channels
 
 <!-- To join a presence channel, you may use Echo's `join` method. The `join` method will return a `PresenceChannel` implementation which, along with exposing the `listen` method, allows you to subscribe to the `here`, `joining`, and `leaving` events. -->
-프레즌스 채널에 가입하려면 Echo의 `join` 메서드를 사용하면 됩니다. `join` 메서드는 `PresenceChannel` 구현체를 반환하며, 여기에 `listen` 메서드는 물론, `here`, `joining`, `leaving` 같은 이벤트를 구독할 수 있습니다.
+프레즌스 채널에 참여하려면 Echo의 `join` 메서드를 사용할 수 있습니다. `join` 메서드는 `PresenceChannel` 구현체를 반환하며, 이 구현체는 `listen` 메서드를 제공하는 것과 함께 `here`, `joining`, `leaving` 이벤트를 구독할 수 있게 해 줍니다.
 
 ```js
 Echo.join(`chat.${roomId}`)
@@ -1093,7 +1093,7 @@ Echo.join(`chat.${roomId}`)
 ### Broadcasting To Presence Channels
 
 <!-- Presence channels may receive events just like public or private channels. Using the example of a chatroom, we may want to broadcast `NewMessage` events to the room's presence channel. To do so, we'll return an instance of `PresenceChannel` from the event's `broadcastOn` method: -->
-프레즌스 채널 역시 퍼블릭 또는 프라이빗 채널처럼 이벤트를 받을 수 있습니다. 예를 들어, 채팅방에서 `NewMessage` 이벤트를 해당 방의 프레즌스 채널로 브로드캐스트하고자 한다면, 이벤트의 `broadcastOn` 메서드에서 `PresenceChannel` 인스턴스를 반환하면 됩니다.
+프리즌스 채널도 퍼블릭이나 프라이빗 채널처럼 이벤트를 수신할 수 있습니다. 예를 들어, 채팅방에서 `NewMessage` 이벤트를 해당 방의 프리즌스 채널로 브로드캐스트할 수 있습니다. 이벤트의 `broadcastOn` 메서드에서 `PresenceChannel` 인스턴스를 반환하면 됩니다.
 
 ```
 /**
@@ -1108,7 +1108,7 @@ public function broadcastOn()
 ```
 
 <!-- As with other events, you may use the `broadcast` helper and the `toOthers` method to exclude the current user from receiving the broadcast: -->
-다른 이벤트와 마찬가지로, `broadcast` 헬퍼와 `toOthers` 메서드를 함께 써서 현재 사용자를 제외할 수도 있습니다.
+다른 이벤트와 마찬가지로 `broadcast` 헬퍼와 `toOthers` 메서드를 사용하여 현재 사용자가 브로드캐스트를 받지 않도록 제외할 수 있습니다.
 
 ```
 broadcast(new NewMessage($message));
@@ -1117,7 +1117,7 @@ broadcast(new NewMessage($message))->toOthers();
 ```
 
 <!-- As typical of other types of events, you may listen for events sent to presence channels using Echo's `listen` method: -->
-그리고 다른 유형의 이벤트와 똑같이, Echo의 `listen` 메서드로 프레즌스 채널에서 송신되는 이벤트를 리스닝할 수 있습니다.
+다른 유형의 이벤트와 마찬가지로 Echo의 `listen` 메서드를 사용하여 프레즌스 채널로 전송된 이벤트를 수신할 수 있습니다.
 
 ```js
 Echo.join(`chat.${roomId}`)
@@ -1138,13 +1138,13 @@ Echo.join(`chat.${roomId}`)
 > 아래 모델 브로드캐스팅 문서를 읽기 전에, Laravel 모델 브로드캐스팅의 기본 개념과 브로드캐스트 이벤트를 직접 생성 및 리스닝하는 방법을 먼저 숙지하시길 권장합니다.
 
 <!-- It is common to broadcast events when your application's [Eloquent models](/docs/9.x/eloquent) are created, updated, or deleted. Of course, this can easily be accomplished by manually [defining custom events for Eloquent model state changes](/docs/9.x/eloquent#events) and marking those events with the `ShouldBroadcast` interface. -->
-애플리케이션에서 [Eloquent models](/docs/9.x/eloquent)이 생성, 수정, 삭제될 때마다 이벤트를 브로드캐스트하는 경우가 많습니다. 물론, 이를 위해 [defining custom events for Eloquent model state changes](/docs/9.x/eloquent#events)를 수동으로 정의한 뒤 `ShouldBroadcast` 인터페이스를 구현하는 방식으로 쉽게 처리할 수 있습니다.
+애플리케이션의 [Eloquent models](/docs/9.x/eloquent)이 생성, 수정, 삭제될 때 이벤트를 브로드캐스트하는 것은 흔한 일입니다. 물론 이는 [defining custom events for Eloquent model state changes](/docs/9.x/eloquent#events)하고 해당 이벤트에 `ShouldBroadcast` 인터페이스를 표시하여 쉽게 구현할 수 있습니다.
 
 <!-- However, if you are not using these events for any other purposes in your application, it can be cumbersome to create event classes for the sole purpose of broadcasting them. To remedy this, Laravel allows you to indicate that an Eloquent model should automatically broadcast its state changes. -->
-하지만, 애플리케이션 내에서 해당 이벤트를 브로드캐스팅 이외의 용도로 사용하지 않는다면, 단지 브로드캐스트를 위해 따로 이벤트 클래스를 만드는 일이 번거로울 수 있습니다. 이런 경우를 위해 Laravel은 Eloquent 모델이 상태 변화 시 자동으로 브로드캐스트하도록 지원합니다.
+하지만 애플리케이션에서 이러한 이벤트를 다른 용도로 사용하지 않는다면, 오직 브로드캐스트만을 위해 이벤트 클래스를 만드는 일은 번거로울 수 있습니다. 이를 해결하기 위해 Laravel은 Eloquent 모델이 자신의 상태 변경을 자동으로 브로드캐스트하도록 지정할 수 있게 해 줍니다.
 
 <!-- To get started, your Eloquent model should use the `Illuminate\Database\Eloquent\BroadcastsEvents` trait. In addition, the model should define a `broadcastOn` method, which will return an array of channels that the model's events should broadcast on: -->
-시작하려면, Eloquent 모델에 `Illuminate\Database\Eloquent\BroadcastsEvents` 트레이트를 사용하면 됩니다. 그리고, `broadcastOn` 메서드를 정의해서, 이 모델의 이벤트가 어떤 채널로 브로드캐스트될 것인지 배열 형태로 반환하면 됩니다.
+시작하려면 Eloquent 모델에서 `Illuminate\Database\Eloquent\BroadcastsEvents` 트레이트를 사용해야 합니다. 또한 모델은 모델의 이벤트가 브로드캐스트되어야 할 채널 배열을 반환하는 `broadcastOn` 메서드를 정의해야 합니다.
 
 ```php
 <?php
@@ -1182,7 +1182,7 @@ class Post extends Model
 ```
 
 <!-- Once your model includes this trait and defines its broadcast channels, it will begin automatically broadcasting events when a model instance is created, updated, deleted, trashed, or restored. -->
-모델에 이 트레이트와 브로드캐스트 채널을 정의해두면, 해당 모델 인스턴스가 생성, 수정, 삭제, 휴지통 이동, 복구될 때 자동으로 이벤트가 브로드캐스트되기 시작합니다.
+모델에 이 트레이트를 포함하고 브로드캐스트 채널을 정의하면, 모델 인스턴스가 생성, 수정, 삭제, 소프트 삭제, 복원될 때 자동으로 이벤트 브로드캐스트를 시작합니다.
 
 <!-- In addition, you may have noticed that the `broadcastOn` method receives a string `$event` argument. This argument contains the type of event that has occurred on the model and will have a value of `created`, `updated`, `deleted`, `trashed`, or `restored`. By inspecting the value of this variable, you may determine which channels (if any) the model should broadcast to for a particular event: -->
 또한 `broadcastOn` 메서드에 전달되는 `$event` 문자열 인수를 볼 수 있습니다. 이 인수는 모델에서 발생한 이벤트 타입(`created`, `updated`, `deleted`, `trashed`, `restored`) 중 하나의 값을 가지며, 이 값을 토대로 각 이벤트별로 어떤 채널에 브로드캐스트할지 결정할 수 있습니다.
@@ -1209,7 +1209,7 @@ public function broadcastOn($event)
 #### Customizing Model Broadcasting Event Creation
 
 <!-- Occasionally, you may wish to customize how Laravel creates the underlying model broadcasting event. You may accomplish this by defining a `newBroadcastableEvent` method on your Eloquent model. This method should return an `Illuminate\Database\Eloquent\BroadcastableModelEventOccurred` instance: -->
-간혹 Laravel이 내부적으로 모델 브로드캐스팅 이벤트를 생성하는 과정을 커스터마이즈하고 싶을 때가 있습니다. 이때는 Eloquent 모델에 `newBroadcastableEvent` 메서드를 정의하면 됩니다. 이 메서드는 반드시 `Illuminate\Database\Eloquent\BroadcastableModelEventOccurred` 인스턴스를 반환해야 합니다.
+때때로 Laravel이 내부 모델 브로드캐스팅 이벤트를 생성하는 방식을 커스터마이징하고 싶을 수 있습니다. Eloquent 모델에 `newBroadcastableEvent` 메서드를 정의하면 이를 구현할 수 있습니다. 이 메서드는 `Illuminate\Database\Eloquent\BroadcastableModelEventOccurred` 인스턴스를 반환해야 합니다.
 
 ```php
 use Illuminate\Database\Eloquent\BroadcastableModelEventOccurred;
@@ -1239,7 +1239,7 @@ protected function newBroadcastableEvent($event)
 #### Channel Conventions
 
 <!-- As you may have noticed, the `broadcastOn` method in the model example above did not return `Channel` instances. Instead, Eloquent models were returned directly. If an Eloquent model instance is returned by your model's `broadcastOn` method (or is contained in an array returned by the method), Laravel will automatically instantiate a private channel instance for the model using the model's class name and primary key identifier as the channel name. -->
-위의 예시에서 확인했듯이, 모델의 `broadcastOn` 메서드는 `Channel` 인스턴스 대신 Eloquent 모델 인스턴스를 반환할 수도 있습니다. 만약 모델의 `broadcastOn` 메서드가 Eloquent 모델 인스턴스를 반환하거나 배열에 포함시켜 반환하면, Laravel은 해당 모델의 클래스명과 기본 키(primary key)를 이용해 자동으로 프라이빗 채널 인스턴스를 생성합니다.
+위 모델 예시에서 `broadcastOn` 메서드가 `Channel` 인스턴스를 반환하지 않았다는 점을 보았을 것입니다. 대신 Eloquent 모델이 직접 반환되었습니다. 모델의 `broadcastOn` 메서드가 Eloquent 모델 인스턴스를 반환하거나, 메서드가 반환한 배열에 Eloquent 모델 인스턴스가 포함되어 있다면, Laravel은 모델의 클래스명과 기본 키 식별자를 채널 이름으로 사용하여 해당 모델에 대한 비공개 채널 인스턴스를 자동으로 생성합니다.
 
 <!-- So, an `App\Models\User` model with an `id` of `1` would be converted into a `Illuminate\Broadcasting\PrivateChannel` instance with a name of `App.Models.User.1`. Of course, in addition to returning Eloquent model instances from your model's `broadcastOn` method, you may return complete `Channel` instances in order to have full control over the model's channel names: -->
 예를 들어, `App\Models\User` 모델의 `id`가 `1`이라면, 이 모델 인스턴스는 `App.Models.User.1`이라는 이름의 `Illuminate\Broadcasting\PrivateChannel`로 변환됩니다. 물론, 모델의 `broadcastOn` 메서드에서 Eloquent 모델 인스턴스가 아닌 직접 `Channel` 인스턴스를 반환하면, 채널 이름을 더욱 세밀하게 제어할 수도 있습니다.
@@ -1260,7 +1260,7 @@ public function broadcastOn($event)
 ```
 
 <!-- If you plan to explicitly return a channel instance from your model's `broadcastOn` method, you may pass an Eloquent model instance to the channel's constructor. When doing so, Laravel will use the model channel conventions discussed above to convert the Eloquent model into a channel name string: -->
-모델의 `broadcastOn` 메서드에서 채널 인스턴스를 명시적으로 반환하려는 경우, 생성자에 Eloquent 모델 인스턴스를 전달할 수 있습니다. 이 경우, Laravel은 앞서 설명한 모델 채널명 관례를 활용해 적절한 채널명 문자열로 변환합니다.
+모델의 `broadcastOn` 메서드에서 채널 인스턴스를 명시적으로 반환하려는 경우, 채널 생성자에 Eloquent 모델 인스턴스를 전달할 수 있습니다. 이렇게 하면 Laravel은 앞에서 설명한 모델 채널 규칙을 사용하여 Eloquent 모델을 채널 이름 문자열로 변환합니다.
 
 ```php
 return [new Channel($this->user)];
@@ -1279,10 +1279,10 @@ $user->broadcastChannel()
 #### Event Conventions
 
 <!-- Since model broadcast events are not associated with an "actual" event within your application's `App\Events` directory, they are assigned a name and a payload based on conventions. Laravel's convention is to broadcast the event using the class name of the model (not including the namespace) and the name of the model event that triggered the broadcast. -->
-모델 브로드캐스트 이벤트는 애플리케이션의 `App\Events` 디렉터리에 존재하는 "실제" 이벤트와 연계되어 있지 않으므로, 이름과 페이로드가 관례에 따라 자동 할당됩니다. Laravel의 관례는, 브로드캐스트 이벤트를 해당 모델의 클래스명(네임스페이스 제외)과, 브로드캐스트를 트리거한 이벤트명을 조합해서 송신하는 것입니다.
+모델 브로드캐스트 이벤트는 애플리케이션의 `App\Events` 디렉터리에 있는 "실제" 이벤트와 연결되지 않으므로, 규칙에 따라 이름과 페이로드가 지정됩니다. Laravel의 규칙은 모델의 클래스 이름(네임스페이스 제외)과 브로드캐스트를 트리거한 모델 이벤트 이름을 사용하여 이벤트를 브로드캐스트하는 것입니다.
 
 <!-- So, for example, an update to the `App\Models\Post` model would broadcast an event to your client-side application as `PostUpdated` with the following payload: -->
-예를 들어, `App\Models\Post` 모델이 업데이트된다면, 이 행위는 프론트엔드 애플리케이션에 `PostUpdated`라는 이름과 아래와 같은 페이로드로 브로드캐스트됩니다.
+예를 들어 `App\Models\Post` 모델이 업데이트되면, 다음 페이로드와 함께 `PostUpdated`라는 이벤트가 클라이언트 측 애플리케이션으로 브로드캐스트됩니다.
 
 ```json
 {
@@ -1297,10 +1297,10 @@ $user->broadcastChannel()
 ```
 
 <!-- The deletion of the `App\Models\User` model would broadcast an event named `UserDeleted`. -->
-`App\Models\User` 모델이 삭제될 때는 `UserDeleted`라는 이벤트명이 브로드캐스트됩니다.
+`App\Models\User` 모델이 삭제되면 `UserDeleted`라는 이름의 이벤트가 브로드캐스트됩니다.
 
 <!-- If you would like, you may define a custom broadcast name and payload by adding a `broadcastAs` and `broadcastWith` method to your model. These methods receive the name of the model event / operation that is occurring, allowing you to customize the event's name and payload for each model operation. If `null` is returned from the `broadcastAs` method, Laravel will use the model broadcasting event name conventions discussed above when broadcasting the event: -->
-원한다면, `broadcastAs`, `broadcastWith` 메서드를 모델에 추가하여 브로드캐스트되는 이름과 페이로드를 원하는 대로 정의할 수도 있습니다. 이 메서드들은 현재 발생중인 모델 이벤트명/동작명을 인수로 받아, 각각 이벤트 별로 커스터마이즈할 수 있습니다. 만약 `broadcastAs`에서 `null`을 반환하면, Laravel이 위 관례에 따라 이벤트명을 자동 할당합니다.
+원한다면 모델에 `broadcastAs` 및 `broadcastWith` 메서드를 추가하여 사용자 정의 브로드캐스트 이름과 페이로드를 정의할 수 있습니다. 이 메서드들은 현재 발생 중인 모델 이벤트 / 작업의 이름을 전달받으므로, 각 모델 작업에 맞게 이벤트 이름과 페이로드를 사용자 정의할 수 있습니다. `broadcastAs` 메서드가 `null`을 반환하면, Laravel은 이벤트를 브로드캐스트할 때 앞에서 설명한 모델 브로드캐스팅 이벤트 이름 규칙을 사용합니다.
 
 ```php
 /**
@@ -1338,13 +1338,13 @@ public function broadcastWith($event)
 ### Listening For Model Broadcasts
 
 <!-- Once you have added the `BroadcastsEvents` trait to your model and defined your model's `broadcastOn` method, you are ready to start listening for broadcasted model events within your client-side application. Before getting started, you may wish to consult the complete documentation on [listening for events](#listening-for-events). -->
-모델에 `BroadcastsEvents` 트레이트를 추가하고, `broadcastOn` 메서드를 구현했다면 이제 클라이언트 애플리케이션에서 브로드캐스트 이벤트를 들을 수 있습니다. 시작하기 전 [listening for events](#listening-for-events)를 참고하는 것도 좋습니다.
+모델에 `BroadcastsEvents` 트레이트를 추가하고 모델의 `broadcastOn` 메서드를 정의했다면, 이제 클라이언트 측 애플리케이션에서 브로드캐스트된 모델 이벤트를 수신할 준비가 된 것입니다. 시작하기 전에 [listening for events](#listening-for-events)에 대한 전체 문서를 참고하면 좋습니다.
 
 <!-- First, use the `private` method to retrieve an instance of a channel, then call the `listen` method to listen for a specified event. Typically, the channel name given to the `private` method should correspond to Laravel's [model broadcasting conventions](#model-broadcasting-conventions). -->
-먼저 `private` 메서드로 채널 인스턴스를 획득한 뒤, `listen` 메서드에 수신할 이벤트명을 전달하세요. 대개 `private` 메서드로 지정하는 채널명은 Laravel의 [model broadcasting conventions](#model-broadcasting-conventions)를 따라야 합니다.
+먼저 `private` 메서드를 사용해 채널 인스턴스를 가져온 다음, `listen` 메서드를 호출하여 지정한 이벤트를 수신합니다. 일반적으로 `private` 메서드에 전달하는 채널 이름은 Laravel의 [model broadcasting conventions](#model-broadcasting-conventions)을 따라야 합니다.
 
 <!-- Once you have obtained a channel instance, you may use the `listen` method to listen for a particular event. Since model broadcast events are not associated with an "actual" event within your application's `App\Events` directory, the [event name](#model-broadcasting-event-conventions) must be prefixed with a `.` to indicate it does not belong to a particular namespace. Each model broadcast event has a `model` property which contains all of the broadcastable properties of the model: -->
-채널 인스턴스를 얻었으면, 그 위에 `listen` 메서드를 호출해 원하는 이벤트를 수신할 수 있습니다. 모델 브로드캐스트 이벤트는 앱의 `App\Events` 폴더 내에 실제 이벤트가 존재하지 않으므로, [event name](#model-broadcasting-event-conventions) 앞에는 반드시 `.`(점)을 붙여 네임스페이스가 없음을 명시해야 합니다. 각 모델 브로드캐스트 이벤트는 `model` 속성에 모델의 브로드캐스트 가능한 모든 속성을 담고 있습니다.
+채널 인스턴스를 얻은 뒤에는 `listen` 메서드를 사용해 특정 이벤트를 수신할 수 있습니다. 모델 브로드캐스트 이벤트는 애플리케이션의 `App\Events` 디렉터리에 있는 "실제" 이벤트와 연결되지 않으므로, 특정 네임스페이스에 속하지 않음을 나타내기 위해 [event name](#model-broadcasting-event-conventions) 앞에 `.`를 붙여야 합니다. 각 모델 브로드캐스트 이벤트에는 모델에서 브로드캐스트 가능한 모든 속성을 담고 있는 `model` 속성이 있습니다.
 
 ```js
 Echo.private(`App.Models.User.${this.user.id}`)
@@ -1362,10 +1362,10 @@ Echo.private(`App.Models.User.${this.user.id}`)
 > [Pusher Channels](https://pusher.com/channels)를 사용하는 경우, [application dashboard](https://dashboard.pusher.com/)의 "App Settings" 섹션에서 "Client Events" 옵션을 반드시 활성화해야 클라이언트 이벤트를 전송할 수 있습니다.
 
 <!-- Sometimes you may wish to broadcast an event to other connected clients without hitting your Laravel application at all. This can be particularly useful for things like "typing" notifications, where you want to alert users of your application that another user is typing a message on a given screen. -->
-애플리케이션에서 Laravel 서버를 전혀 거치지 않고, 연결된 다른 클라이언트에게 직접 이벤트를 브로드캐스트하고 싶을 때가 있습니다. 이는 특히 "입력 중" 알림처럼, 사용자가 어떤 화면의 입력창에 메시지를 작성 중임을 다른 사용자에게 바로 알려주고 싶을 때 매우 유용하게 사용할 수 있습니다.
+때로는 Laravel 애플리케이션을 전혀 거치지 않고 연결된 다른 클라이언트에 이벤트를 브로드캐스트하고 싶을 수 있습니다. 예를 들어 특정 화면에서 다른 사용자가 메시지를 입력하고 있음을 애플리케이션 사용자에게 알리는 "입력 중" 알림 같은 기능에 특히 유용합니다.
 
 <!-- To broadcast client events, you may use Echo's `whisper` method: -->
-클라이언트 이벤트를 브로드캐스트하려면, Echo의 `whisper` 메서드를 사용할 수 있습니다:
+클라이언트 이벤트를 브로드캐스트하려면 Echo의 `whisper` 메서드를 사용할 수 있습니다.
 
 ```js
 Echo.private(`chat.${roomId}`)
@@ -1375,7 +1375,7 @@ Echo.private(`chat.${roomId}`)
 ```
 
 <!-- To listen for client events, you may use the `listenForWhisper` method: -->
-클라이언트 이벤트를 수신하려면, `listenForWhisper` 메서드를 사용하세요:
+클라이언트 이벤트를 수신하려면 `listenForWhisper` 메서드를 사용하면 됩니다.
 
 ```js
 Echo.private(`chat.${roomId}`)
@@ -1390,10 +1390,10 @@ Echo.private(`chat.${roomId}`)
 ## Notifications
 
 <!-- By pairing event broadcasting with [notifications](/docs/9.x/notifications), your JavaScript application may receive new notifications as they occur without needing to refresh the page. Before getting started, be sure to read over the documentation on using [the broadcast notification channel](/docs/9.x/notifications#broadcast-notifications). -->
-이벤트 브로드캐스팅을 [notifications](/docs/9.x/notifications)과 결합하면, 자바스크립트 애플리케이션에서 새 알림이 발생할 때마다 페이지를 새로고침하지 않고도 바로 알림을 받을 수 있습니다. 시작하기 전에, [the broadcast notification channel](/docs/9.x/notifications#broadcast-notifications) 문서를 반드시 미리 읽어보시기 바랍니다.
+이벤트 브로드캐스팅과 [notifications](/docs/9.x/notifications)을 함께 사용하면, JavaScript 애플리케이션은 페이지를 새로고침하지 않아도 새 알림이 발생하는 즉시 받을 수 있습니다. 시작하기 전에 [the broadcast notification channel](/docs/9.x/notifications#broadcast-notifications) 사용에 대한 문서를 반드시 읽어보시기 바랍니다.
 
 <!-- Once you have configured a notification to use the broadcast channel, you may listen for the broadcast events using Echo's `notification` method. Remember, the channel name should match the class name of the entity receiving the notifications: -->
-알림에서 브로드캐스트 채널을 사용하도록 설정한 후에는, Echo의 `notification` 메서드를 이용해 브로드캐스트 이벤트를 수신할 수 있습니다. 이때 채널 이름은 알림을 받는 엔티티의 클래스 이름과 일치해야 합니다:
+브로드캐스트 채널을 사용하도록 알림을 설정했다면, Echo의 `notification` 메서드를 사용해 브로드캐스트 이벤트를 수신할 수 있습니다. 채널 이름은 알림을 받는 엔티티의 클래스 이름과 일치해야 한다는 점을 기억하세요.
 
 ```js
 Echo.private(`App.Models.User.${userId}`)
@@ -1403,4 +1403,4 @@ Echo.private(`App.Models.User.${userId}`)
 ```
 
 <!-- In this example, all notifications sent to `App\Models\User` instances via the `broadcast` channel would be received by the callback. A channel authorization callback for the `App.Models.User.{id}` channel is included in the default `BroadcastServiceProvider` that ships with the Laravel framework. -->
-위 예시에서, `broadcast` 채널을 통해 `App\Models\User` 인스턴스에 전송되는 모든 알림이 해당 콜백에서 수신됩니다. Laravel 프레임워크에 기본 포함된 `BroadcastServiceProvider`에는 `App.Models.User.{id}` 채널에 대한 채널 인가 콜백도 이미 내장되어 있습니다.
+이 예제에서는 `broadcast` 채널을 통해 `App\Models\User` 인스턴스에게 전송된 모든 알림을 콜백 함수에서 수신할 수 있습니다. `App.Models.User.{id}` 채널에 대해 필요한 채널 인가 콜백은 Laravel 프레임워크에서 기본적으로 제공하는 `BroadcastServiceProvider`에 포함되어 있습니다.

@@ -41,7 +41,7 @@
 ## Introduction
 
 <!-- Laravel's database query builder provides a convenient, fluent interface to creating and running database queries. It can be used to perform most database operations in your application and works perfectly with all of Laravel's supported database systems. -->
-Laravel의 데이터베이스 쿼리 빌더는 데이터베이스 쿼리를 쉽고 유연하게 작성하고 실행할 수 있는 직관적인 인터페이스를 제공합니다. 이 기능을 이용하면 애플리케이션에서 대부분의 데이터베이스 작업을 수행할 수 있으며, Laravel이 지원하는 모든 데이터베이스 시스템과 완벽하게 호환됩니다.
+Laravel의 데이터베이스 쿼리 빌더는 데이터베이스 쿼리를 생성하고 실행하는 데 편리한 메서드 체이닝 인터페이스를 제공합니다. 이는 애플리케이션에서 대부분의 데이터베이스 작업을 수행하는 데 사용할 수 있으며 Laravel이 지원하는 모든 데이터베이스 시스템과 완벽하게 작동합니다.
 
 <!-- The Laravel query builder uses PDO parameter binding to protect your application against SQL injection attacks. There is no need to clean or sanitize strings passed to the query builder as query bindings. -->
 Laravel 쿼리 빌더는 SQL 인젝션 공격을 방지하기 위해 PDO의 파라미터 바인딩을 사용합니다. 따라서 쿼리 빌더의 바인딩에 전달되는 문자열을 따로 정제(clean)하거나 필터링(sanitize)할 필요가 없습니다.
@@ -126,7 +126,7 @@ $email = DB::table('users')->where('name', 'John')->value('email');
 ```
 
 <!-- To retrieve a single row by its `id` column value, use the `find` method: -->
-테이블의 `id` 컬럼 값으로 행을 조회하고자 할 때는 `find` 메서드를 이용합니다.
+`id` 컬럼 값을 기준으로 한 행을 조회하려면, `find` 메서드를 사용할 수 있습니다.
 
 ```
 $user = DB::table('users')->find(3);
@@ -165,7 +165,7 @@ foreach ($titles as $name => $title) {
 ### Chunking Results
 
 <!-- If you need to work with thousands of database records, consider using the `chunk` method provided by the `DB` facade. This method retrieves a small chunk of results at a time and feeds each chunk into a closure for processing. For example, let's retrieve the entire `users` table in chunks of 100 records at a time: -->
-수천 개의 데이터베이스 레코드를 처리해야 한다면, `DB` 파사드에서 제공하는 `chunk` 메서드를 사용하는 것이 좋습니다. 이 메서드는 결과를 일정 크기(chunk) 단위로 나누어 한 번에 하나씩 클로저에 전달하여 처리합니다. 예를 들어, `users` 테이블 전체를 한 번에 100개씩 청크로 가져오려면 다음과 같습니다.
+수천 개의 데이터베이스 레코드로 작업해야 하는 경우 `DB` 파사드에서 제공하는 `chunk` 메서드 사용을 고려해보세요. 이 메서드는 한 번에 작은 결과 덩어리를 검색하고 처리를 위해 각 덩어리를 클로저에 공급합니다. 예를 들어, 한 번에 100개의 레코드 청크로 전체 `users` 테이블을 검색해 보겠습니다.
 
 ```
 use Illuminate\Support\Collection;
@@ -179,7 +179,7 @@ DB::table('users')->orderBy('id')->chunk(100, function (Collection $users) {
 ```
 
 <!-- You may stop further chunks from being processed by returning `false` from the closure: -->
-클로저에서 `false`를 반환하면, 이후의 청크 처리가 즉시 중단됩니다.
+클로저에서 `false`를 반환하여 추가 청크 처리를 중지할 수 있습니다.
 
 ```
 DB::table('users')->orderBy('id')->chunk(100, function (Collection $users) {
@@ -267,7 +267,7 @@ $price = DB::table('orders')->max('price');
 ```
 
 <!-- Of course, you may combine these methods with other clauses to fine-tune how your aggregate value is calculated: -->
-물론, 집계 메서드는 다른 절과 함께 사용할 수 있어 계산 방식을 세밀하게 제어할 수 있습니다.
+물론, 이러한 메서드를 다른 절과 결합하여 집계 값이 계산되는 방식을 세부적으로 조정할 수 있습니다.
 
 ```
 $price = DB::table('orders')
@@ -280,7 +280,7 @@ $price = DB::table('orders')
 #### Determining if Records Exist
 
 <!-- Instead of using the `count` method to determine if any records exist that match your query's constraints, you may use the `exists` and `doesntExist` methods: -->
-쿼리 조건에 맞는 레코드가 하나라도 존재하는지 확인할 때는 `count` 대신 `exists` 또는 `doesntExist` 메서드를 사용할 수 있습니다.
+`count` 메서드를 사용하여 쿼리의 제약 조건과 일치하는 레코드가 있는지 확인하는 대신 `exists` 및 `doesntExist` 메서드를 사용할 수 있습니다.
 
 ```
 if (DB::table('orders')->where('finalized', 1)->exists()) {
@@ -312,7 +312,7 @@ $users = DB::table('users')
 ```
 
 <!-- The `distinct` method allows you to force the query to return distinct results: -->
-`distinct` 메서드를 사용하면 쿼리 결과에서 중복 레코드를 제거할 수 있습니다.
+`distinct` 메서드를 사용하면 쿼리가 고유한 결과를 반환하도록 강제할 수 있습니다.
 
 ```
 $users = DB::table('users')->distinct()->get();
@@ -350,7 +350,7 @@ $users = DB::table('users')
 ### Raw Methods
 
 <!-- Instead of using the `DB::raw` method, you may also use the following methods to insert a raw expression into various parts of your query. **Remember, Laravel cannot guarantee that any query using raw expressions is protected against SQL injection vulnerabilities.** -->
-`DB::raw` 메서드 대신 다음과 같은 메서드들을 이용해 쿼리의 여러 부분에 raw 표현식을 삽입할 수 있습니다. **주의: Raw 표현식이 들어가는 쿼리는 Laravel이 SQL 인젝션 방지를 보장할 수 없으므로 사용 시 각별한 주의가 필요합니다.**
+`DB::raw` 메서드를 사용하는 대신 다음 메서드를 사용하여 쿼리의 다양한 부분에 원시 표현식을 삽입할 수도 있습니다. **Laravel은 원시 표현식을 사용하는 쿼리가 SQL 주입 취약점으로부터 보호된다는 점을 보장할 수 없습니다.**
 
 <a name="selectraw"></a>
 <!-- #### `selectRaw` -->
@@ -476,7 +476,7 @@ $sizes = DB::table('sizes')
 #### Advanced Join Clauses
 
 <!-- You may also specify more advanced join clauses. To get started, pass a closure as the second argument to the `join` method. The closure will receive a `Illuminate\Database\Query\JoinClause` instance which allows you to specify constraints on the "join" clause: -->
-더 복잡한 조인 조건을 명시하고 싶다면, `join` 메서드의 두 번째 인자에 클로저를 전달할 수 있습니다. 이 클로저는 `Illuminate\Database\Query\JoinClause` 인스턴스를 인자로 받아, 조인 절의 제약을 세부적으로 지정할 수 있습니다.
+또한 고급 조인 절을 지정할 수도 있습니다. 시작하려면 클로저를 `join` 메서드의 두 번째 인수로 전달하세요. 클로저는 "join" 절에 제약 조건을 지정할 수 있는 `Illuminate\Database\Query\JoinClause` 인스턴스를 수신합니다.
 
 ```
 DB::table('users')
@@ -487,7 +487,7 @@ DB::table('users')
 ```
 
 <!-- If you would like to use a "where" clause on your joins, you may use the `where` and `orWhere` methods provided by the `JoinClause` instance. Instead of comparing two columns, these methods will compare the column against a value: -->
-조인에서 "where" 절을 사용하려면, `JoinClause` 인스턴스에서 제공하는 `where`와 `orWhere` 메서드를 사용하면 됩니다. 이때 두 컬럼을 비교하는 대신, 컬럼과 값의 비교를 하게 됩니다.
+조인에 "where" 절을 사용하려면 `JoinClause` 인스턴스에서 제공하는 `where` 및 `orWhere` 메서드를 사용할 수 있습니다. 두 열을 비교하는 대신 다음 메서드는 열을 값과 비교합니다.
 
 ```
 DB::table('users')
@@ -525,10 +525,10 @@ $users = DB::table('users')
 > Lateral 조인은 현재 PostgreSQL, MySQL >= 8.0.14, 그리고 SQL Server에서만 지원됩니다.
 
 <!-- You may use the `joinLateral` and `leftJoinLateral` methods to perform a "lateral join" with a subquery. Each of these methods receives two arguments: the subquery and its table alias. The join condition(s) should be specified within the `where` clause of the given subquery. Lateral joins are evaluated for each row and can reference columns outside the subquery. -->
-`joinLateral` 및 `leftJoinLateral` 메서드를 사용하여 서브쿼리와 "lateral join"을 수행할 수 있습니다. 이 메서드들은 서브쿼리와 테이블 별칭 두 개의 인자를 받습니다. 조인 조건은 서브쿼리 내부의 `where` 절에서 지정해야 하며, lateral 조인은 각 행마다 서브쿼리를 평가할 수 있어, 서브쿼리 외부의 컬럼을 참조할 수 있습니다.
+하위 쿼리로 "측면 조인"을 수행하려면 `joinLateral` 및 `leftJoinLateral` 메서드를 사용할 수 있습니다. 이러한 각 메서드는 하위 쿼리와 해당 테이블 별칭이라는 두 가지 인수를 받습니다. 조인 조건은 해당 하위 쿼리의 `where` 절 내에 지정되어야 합니다. 측면 조인은 각 행에 대해 평가되며 하위 쿼리 외부의 열을 참조할 수 있습니다.
 
 <!-- In this example, we will retrieve a collection of users as well as the user's three most recent blog posts. Each user can produce up to three rows in the result set: one for each of their most recent blog posts. The join condition is specified with a `whereColumn` clause within the subquery, referencing the current user row: -->
-아래는 사용자별로 최근 세 개의 블로그 포스트를 함께 조회하는 예시입니다. 각 사용자는 최근 포스트가 최대 3개까지 결과로 나올 수 있으며, 조인 조건은 서브쿼리 내부의 `whereColumn` 절을 사용해 현재 사용자 행을 참조합니다.
+예를 들어 사용자의 최근 세 개 블로그 게시물을 함께 조회하고 싶다면, 아래와 같이 구현할 수 있습니다. 각 사용자는 가장 최근 게시글 최대 3건까지 별도의 행으로 나열됩니다. 조인 조건은 서브쿼리의 `whereColumn`을 통해 현재 사용자의 행을 참조해 지정합니다.
 
 ```
 $latestPosts = DB::table('posts')
@@ -547,7 +547,7 @@ $users = DB::table('users')
 ## Unions
 
 <!-- The query builder also provides a convenient method to "union" two or more queries together. For example, you may create an initial query and use the `union` method to union it with more queries: -->
-쿼리 빌더는 여러 쿼리를 "union"으로 결합하는 간편한 방법도 제공합니다. 예를 들어, 하나의 쿼리를 만들고, `union` 메서드를 이용해 다른 쿼리들과 결합할 수 있습니다.
+쿼리 빌더는 둘 이상의 쿼리를 함께 "결합"하는 편리한 방법도 제공합니다. 예를 들어 초기 쿼리를 생성하고 `union` 메서드를 사용하여 이를 더 많은 쿼리와 결합할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\DB;
@@ -576,7 +576,7 @@ $users = DB::table('users')
 쿼리 빌더의 `where` 메서드를 사용해 쿼리에 "where" 절을 추가할 수 있습니다. 가장 기본적인 형태의 `where`는 세 개의 인자를 받습니다. 첫 번째 인자는 컬럼 이름, 두 번째는 데이터베이스에서 지원하는 연산자(예: =, >, < 등), 세 번째는 비교 대상 값입니다.
 
 <!-- For example, the following query retrieves users where the value of the `votes` column is equal to `100` and the value of the `age` column is greater than `35`: -->
-아래 예시는 `votes` 컬럼 값이 `100`이고 `age` 컬럼 값이 `35`보다 큰 사용자들을 조회합니다.
+예를 들어, 다음 쿼리는 `votes` 열의 값이 `100`과 같고 `age` 열의 값이 `35`보다 큰 사용자를 검색합니다.
 
 ```
 $users = DB::table('users')
@@ -586,14 +586,14 @@ $users = DB::table('users')
 ```
 
 <!-- For convenience, if you want to verify that a column is `=` to a given value, you may pass the value as the second argument to the `where` method. Laravel will assume you would like to use the `=` operator: -->
-더 간단하게, 특정 컬럼이 주어진 값과 `=` 비교만 하고 싶은 경우에는 값을 `where` 메서드의 두 번째 인자로만 넘겨도 됩니다. Laravel은 자동으로 `=` 연산자를 사용합니다.
+편의상 해당 열의 값이 주어진 값과 같은지 `=`로 비교하려는 경우 해당 값을 `where` 메서드의 두 번째 인수로 전달할 수 있습니다. Laravel은 `=` 연산자를 사용한다고 가정합니다.
 
 ```
 $users = DB::table('users')->where('votes', 100)->get();
 ```
 
 <!-- As previously mentioned, you may use any operator that is supported by your database system: -->
-이 외에도 데이터베이스가 지원하는 모든 연산자를 사용할 수 있습니다.
+앞서 언급한 것처럼, 데이터베이스가 지원하는 모든 연산자를 사용할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -610,7 +610,7 @@ $users = DB::table('users')
 ```
 
 <!-- You may also pass an array of conditions to the `where` function. Each element of the array should be an array containing the three arguments typically passed to the `where` method: -->
-또한, 여러 조건을 배열 형태로 `where` 함수에 전달할 수도 있습니다. 배열의 각 요소는 일반적인 `where` 메서드에 전달하는 세 개의 인자를 포함한 배열이어야 합니다.
+`where` 함수에 조건 배열을 전달할 수도 있습니다. 배열의 각 요소는 일반적으로 `where` 메서드에 전달되는 세 가지 인수를 포함하는 배열이어야 합니다.
 
 ```
 $users = DB::table('users')->where([
@@ -623,7 +623,7 @@ $users = DB::table('users')->where([
 > PDO는 컬럼명 바인딩을 지원하지 않습니다. 따라서 쿼리에서 참조하는 컬럼명, 특히 "order by" 컬럼명을 사용자 입력 값에 따라 결정하면 안 됩니다.
 
 > [!WARNING]
-> MySQL 및 MariaDB는 문자열과 숫자 비교 시, 문자열을 자동으로 정수로 변환합니다. 이 과정에서 숫자가 아닌 문자열은 `0`으로 변환되기 때문에 예기치 않은 결과가 나올 수 있습니다. 예를 들어, 테이블의 `secret` 컬럼 값이 `aaa`이고, `User::where('secret', 0)` 쿼리를 실행하면 해당 행이 조회됩니다. 이를 방지하려면 쿼리 조건에 사용하는 값의 타입을 반드시 적절하게 변환해주어야 합니다.
+> MySQL 및 MariaDB는 문자열과 숫자 비교에서 자동으로 문자열을 정수로 타입 변환합니다. 이 과정에서 숫자가 아닌 문자열이 `0`으로 변환되어 예상치 못한 결과가 발생할 수 있습니다. 예를 들어 테이블에 값이 `aaa`인 `secret` 열이 있고 `User::where('secret', 0)`를 실행하면 해당 행이 반환됩니다. 이를 방지하려면 쿼리에서 사용하기 전에 모든 값이 적절한 유형으로 변환되었는지 확인하세요.
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->
@@ -653,7 +653,7 @@ $users = DB::table('users')
 ```
 
 <!-- The example above will produce the following SQL: -->
-위의 예시는 다음 SQL을 생성합니다.
+위의 예에서는 다음 SQL을 생성합니다.
 
 ```sql
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
@@ -684,7 +684,7 @@ $products = DB::table('products')
 ### Where Any / All / None Clauses
 
 <!-- Sometimes you may need to apply the same query constraints to multiple columns. For example, you may want to retrieve all records where any columns in a given list are `LIKE` a given value. You may accomplish this using the `whereAny` method: -->
-가끔 여러 컬럼에 동일한 쿼리 제약 조건을 적용하고 싶을 때가 있습니다. 예를 들어, 지정한 컬럼 목록 중 어느 한 컬럼이라도 특정 값과 `LIKE` 조건을 만족하는 모든 레코드를 검색하고 싶을 수 있습니다. 이럴 때는 `whereAny` 메서드를 사용하면 됩니다.
+때로는 동일한 쿼리 제약 조건을 여러 열에 적용해야 할 수도 있습니다. 예를 들어, 주어진 목록의 열 중 하나라도 주어진 값과 `LIKE` 조건으로 일치하는 모든 레코드를 검색할 수 있습니다. `whereAny` 메서드를 사용하여 이 작업을 수행할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -767,7 +767,7 @@ WHERE published = true AND NOT (
 ### JSON Where Clauses
 
 <!-- Laravel also supports querying JSON column types on databases that provide support for JSON column types. Currently, this includes MariaDB 10.3+, MySQL 8.0+, PostgreSQL 12.0+, SQL Server 2017+, and SQLite 3.39.0+. To query a JSON column, use the `->` operator: -->
-Laravel은 JSON 컬럼 타입을 지원하는 데이터베이스에 대해 JSON 컬럼 쿼리도 지원합니다. 현재 MariaDB 10.3+, MySQL 8.0+, PostgreSQL 12.0+, SQL Server 2017+, SQLite 3.39.0+에서 지원합니다. JSON 컬럼에 대해 쿼리하려면 `->` 연산자를 사용합니다.
+Laravel은 JSON 열 유형에 대한 지원을 제공하는 데이터베이스에서 JSON 열 유형 쿼리도 지원합니다. 현재 여기에는 MariaDB 10.3+, MySQL 8.0+, PostgreSQL 12.0+, SQL Server 2017+ 및 SQLite 3.39.0+가 포함됩니다. JSON 열을 쿼리하려면 `->` 연산자를 사용하세요.
 
 ```
 $users = DB::table('users')
@@ -823,7 +823,7 @@ $users = DB::table('users')
 ```
 
 <!-- You can enable a case-sensitive search via the `caseSensitive` argument: -->
-`caseSensitive` 인수를 사용하면 대소문자를 구분하는 검색도 가능합니다.
+`caseSensitive` 인수를 통해 대소문자 구분 검색을 활성화할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -851,7 +851,7 @@ $users = DB::table('users')
 ```
 
 <!-- Similarly, you can use `orWhereNotLike` to add an "or" clause with a NOT LIKE condition: -->
-마찬가지로, `orWhereNotLike`를 사용하면 "or" 조건과 함께 NOT LIKE 절을 추가할 수 있습니다.
+마찬가지로 `orWhereNotLike`를 사용하여 NOT LIKE 조건과 함께 "or" 절을 추가할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -861,7 +861,7 @@ $users = DB::table('users')
 ```
 
 > [!WARNING]
-> `whereLike`의 대소문자 구분 옵션은 현재 SQL Server에서는 지원되지 않습니다.
+> `whereLike` 대/소문자 구분 검색 옵션은 현재 SQL Server에서 지원되지 않습니다.
 
 <!-- **whereIn / whereNotIn / orWhereIn / orWhereNotIn** -->
 **whereIn / whereNotIn / orWhereIn / orWhereNotIn**
@@ -896,7 +896,7 @@ $users = DB::table('comments')
 ```
 
 <!-- The example above will produce the following SQL: -->
-위 예제는 아래와 같은 SQL을 생성합니다.
+위의 예에서는 다음 SQL을 생성합니다.
 
 ```sql
 select * from comments where user_id in (
@@ -913,7 +913,7 @@ select * from comments where user_id in (
 **whereBetween / orWhereBetween**
 
 <!-- The `whereBetween` method verifies that a column's value is between two values: -->
-`whereBetween` 메서드는 컬럼의 값이 두 값 사이에 있는지 확인합니다.
+`whereBetween` 메서드는 열 값이 두 값 사이에 있는지 확인합니다.
 
 ```
 $users = DB::table('users')
@@ -925,7 +925,7 @@ $users = DB::table('users')
 **whereNotBetween / orWhereNotBetween**
 
 <!-- The `whereNotBetween` method verifies that a column's value lies outside of two values: -->
-`whereNotBetween` 메서드는 컬럼의 값이 두 값의 범위 바깥에 있는지 확인합니다.
+`whereNotBetween` 메서드는 열 값이 두 값으로 지정한 범위 밖에 있는지 확인합니다.
 
 ```
 $users = DB::table('users')
@@ -937,7 +937,7 @@ $users = DB::table('users')
 **whereBetweenColumns / whereNotBetweenColumns / orWhereBetweenColumns / orWhereNotBetweenColumns**
 
 <!-- The `whereBetweenColumns` method verifies that a column's value is between the two values of two columns in the same table row: -->
-`whereBetweenColumns` 메서드는 동일한 테이블 행 내에서 컬럼의 값이 두 다른 컬럼의 값 사이에 있는지 확인합니다.
+`whereBetweenColumns` 메서드는 열 값이 동일한 테이블 행에 있는 두 열의 두 값 사이에 있는지 확인합니다.
 
 ```
 $patients = DB::table('patients')
@@ -946,7 +946,7 @@ $patients = DB::table('patients')
 ```
 
 <!-- The `whereNotBetweenColumns` method verifies that a column's value lies outside the two values of two columns in the same table row: -->
-`whereNotBetweenColumns` 메서드는 컬럼의 값이 두 다른 컬럼 값의 범위 바깥에 있는지 확인합니다.
+`whereNotBetweenColumns` 메서드는 열 값이 동일한 테이블 행에 있는 두 열의 두 값으로 지정한 범위 밖에 있는지 확인합니다.
 
 ```
 $patients = DB::table('patients')
@@ -1053,7 +1053,7 @@ $invoices = DB::table('invoices')
 ```
 
 <!-- The `whereToday`, `whereBeforeToday`, and `whereAfterToday` methods may be used to determine if a column's value is today, before today, or after today, respectively: -->
-`whereToday`, `whereBeforeToday`, `whereAfterToday` 메서드는 각각 오늘, 오늘 이전, 오늘 이후인지를 판단할 수 있습니다.
+`whereToday`, `whereBeforeToday`, `whereAfterToday` 메서드는 각각 오늘, 오늘보다 앞선 날짜, 오늘보다 뒤인 날짜인지를 판단할 수 있습니다.
 
 ```
 $invoices = DB::table('invoices')
@@ -1086,7 +1086,7 @@ $invoices = DB::table('invoices')
 **whereColumn / orWhereColumn**
 
 <!-- The `whereColumn` method may be used to verify that two columns are equal: -->
-`whereColumn` 메서드는 두 컬럼의 값이 같은지 비교할 때 사용합니다.
+`whereColumn` 메서드를 사용하여 두 열이 동일한지 확인할 수 있습니다.
 
 ```
 $users = DB::table('users')
@@ -1176,7 +1176,7 @@ $users = DB::table('users')
 ```
 
 <!-- Both of the examples above will produce the following SQL: -->
-위 두 예제는 아래와 같은 SQL을 생성합니다.
+위의 두 예제 모두 다음 SQL을 생성합니다.
 
 ```sql
 select * from users
@@ -1257,7 +1257,7 @@ $users = DB::table('users')
 ```
 
 <!-- To sort by multiple columns, you may simply invoke `orderBy` as many times as necessary: -->
-여러 컬럼으로 정렬하려면 `orderBy`를 여러 번 호출하면 됩니다.
+여러 열을 기준으로 정렬하려면 필요한 만큼 `orderBy`를 호출하면 됩니다.
 
 ```
 $users = DB::table('users')
@@ -1271,7 +1271,7 @@ $users = DB::table('users')
 #### The `latest` and `oldest` Methods
 
 <!-- The `latest` and `oldest` methods allow you to easily order results by date. By default, the result will be ordered by the table's `created_at` column. Or, you may pass the column name that you wish to sort by: -->
-`latest`와 `oldest` 메서드를 사용하면 날짜 기준으로 쉽게 정렬할 수 있습니다. 기본적으로 테이블의 `created_at` 컬럼으로 정렬됩니다. 원하는 정렬 기준 컬럼명을 직접 지정할 수도 있습니다.
+`latest` 및 `oldest` 메서드를 사용하면 결과를 날짜별로 쉽게 정렬할 수 있습니다. 기본적으로 결과는 테이블의 `created_at` 열을 기준으로 정렬됩니다. 또는 정렬하려는 열 이름을 전달할 수도 있습니다.
 
 ```
 $user = DB::table('users')
@@ -1306,7 +1306,7 @@ $unorderedUsers = $query->reorder()->get();
 ```
 
 <!-- You may pass a column and direction when calling the `reorder` method in order to remove all existing "order by" clauses and apply an entirely new order to the query: -->
-`reorder` 호출 시 컬럼명과 정렬 방향을 함께 전달할 수도 있습니다. 이 경우 기존의 모든 정렬 조건이 제거되고, 새로운 정렬만 적용됩니다.
+기존의 모든 "order by" 절을 제거하고 완전히 새로운 순서를 쿼리에 적용하기 위해 `reorder` 메서드를 호출할 때 열과 방향을 전달할 수 있습니다.
 
 ```
 $query = DB::table('users')->orderBy('name');
@@ -1334,7 +1334,7 @@ $users = DB::table('users')
 ```
 
 <!-- You can use the `havingBetween` method to filter the results within a given range: -->
-`havingBetween` 메서드를 사용하면 지정한 범위 내의 결과만 필터링할 수 있습니다.
+`havingBetween` 메서드를 사용하여 지정된 범위 내에서 결과를 필터링할 수 있습니다.
 
 ```
 $report = DB::table('orders')
@@ -1387,7 +1387,7 @@ $users = DB::table('users')
 ## Conditional Clauses
 
 <!-- Sometimes you may want certain query clauses to apply to a query based on another condition. For instance, you may only want to apply a `where` statement if a given input value is present on the incoming HTTP request. You may accomplish this using the `when` method: -->
-경우에 따라, 특정 조건에 따라 쿼리의 일부 절을 적용하고 싶을 때가 있습니다. 예를 들어, 들어오는 HTTP 요청에 특정 입력 값이 존재할 때만 `where` 절을 추가하고 싶은 경우가 있습니다. 이런 상황에서는 `when` 메서드를 사용할 수 있습니다.
+때로는 특정 쿼리 절을 다른 조건에 따라 쿼리에 적용하기를 원할 수도 있습니다. 예를 들어, 들어오는 HTTP 요청에 지정된 입력 값이 있는 경우에만 `where` 문을 적용할 수 있습니다. `when` 메서드를 사용하여 이 작업을 수행할 수 있습니다.
 
 ```
 $role = $request->input('role');
@@ -1432,7 +1432,7 @@ DB::table('users')->insert([
 ```
 
 <!-- You may insert several records at once by passing an array of arrays. Each array represents a record that should be inserted into the table: -->
-여러 레코드를 한 번에 삽입하려면, 다차원 배열을 전달합니다. 각각의 배열은 테이블에 삽입할 하나의 레코드를 나타냅니다.
+배열의 배열을 전달하여 여러 레코드를 한 번에 삽입할 수 있습니다. 각 배열은 테이블에 삽입되어야 하는 레코드를 나타냅니다.
 
 ```
 DB::table('users')->insert([
@@ -1497,7 +1497,7 @@ DB::table('flights')->upsert(
 ```
 
 <!-- In the example above, Laravel will attempt to insert two records. If a record already exists with the same `departure` and `destination` column values, Laravel will update that record's `price` column. -->
-위 예시에서 Laravel은 두 개의 레코드를 삽입하려 시도합니다. 만약 같은 `departure`와 `destination` 컬럼 값을 가진 레코드가 이미 있다면, 해당 레코드의 `price` 컬럼만 업데이트됩니다.
+위의 예에서 Laravel은 두 개의 레코드를 삽입하려고 시도합니다. 동일한 `departure` 및 `destination` 열 값을 가진 레코드가 이미 존재하는 경우 Laravel은 해당 레코드의 `price` 열을 업데이트합니다.
 
 > [!WARNING]
 > SQL Server를 제외한 모든 데이터베이스에서는 `upsert` 메서드의 두 번째 인수 컬럼에 "primary" 또는 "unique" 인덱스가 반드시 있어야 합니다. 또한, MariaDB와 MySQL 드라이버는 `upsert`의 두 번째 인수를 무시하고, 항상 테이블의 "primary" 또는 "unique" 인덱스를 사용해 기존 레코드를 판별합니다.
@@ -1555,7 +1555,7 @@ DB::table('users')->updateOrInsert(
 ### Updating JSON Columns
 
 <!-- When updating a JSON column, you should use `->` syntax to update the appropriate key in the JSON object. This operation is supported on MariaDB 10.3+, MySQL 5.7+, and PostgreSQL 9.5+: -->
-JSON 컬럼을 업데이트할 때는 `->` 구문을 사용하여 JSON 객체 내의 특정 키를 업데이트해야 합니다. 이 동작은 MariaDB 10.3+, MySQL 5.7+, PostgreSQL 9.5+에서 지원됩니다.
+JSON 열을 업데이트할 때 `->` 구문을 사용하여 JSON 개체에서 적절한 키를 업데이트해야 합니다. 이 작업은 MariaDB 10.3+, MySQL 5.7+ 및 PostgreSQL 9.5+에서 지원됩니다.
 
 ```
 $affected = DB::table('users')
@@ -1568,7 +1568,7 @@ $affected = DB::table('users')
 ### Increment and Decrement
 
 <!-- The query builder also provides convenient methods for incrementing or decrementing the value of a given column. Both of these methods accept at least one argument: the column to modify. A second argument may be provided to specify the amount by which the column should be incremented or decremented: -->
-쿼리 빌더는 특정 컬럼의 값을 쉽고 간편하게 늘리거나 줄이는 메서드를 제공합니다. 두 메서드 모두 최소 한 개의 인수(변경할 컬럼명)를 받으며, 두 번째 인수로 얼마만큼 증가 또는 감소시킬지 지정할 수 있습니다.
+쿼리 빌더는 지정된 열의 값을 늘리거나 줄이는 편리한 메서드도 제공합니다. 이 두 가지 메서드 모두 최소한 하나의 인수(수정할 열)를 허용합니다. 열이 증가하거나 감소해야 하는 양을 지정하기 위해 두 번째 인수가 제공될 수 있습니다.
 
 ```
 DB::table('users')->increment('votes');
@@ -1588,7 +1588,7 @@ DB::table('users')->increment('votes', 1, ['name' => 'John']);
 ```
 
 <!-- In addition, you may increment or decrement multiple columns at once using the `incrementEach` and `decrementEach` methods: -->
-또한, `incrementEach`와 `decrementEach` 메서드를 사용해 여러 컬럼을 한 번에 증가 또는 감소시킬 수 있습니다.
+또한 `incrementEach` 및 `decrementEach` 메서드를 사용하여 한 번에 여러 열을 늘리거나 줄일 수 있습니다.
 
 ```
 DB::table('users')->incrementEach([
@@ -1635,7 +1635,7 @@ DB::table('users')
 ```
 
 <!-- While not obligatory, it is recommended to wrap pessimistic locks within a [transaction](/docs/11.x/database#database-transactions). This ensures that the data retrieved remains unaltered in the database until the entire operation completes. In case of a failure, the transaction will roll back any changes and release the locks automatically: -->
-반드시 따라야 하는 것은 아니지만, 비관적 잠금은 [transaction](/docs/11.x/database#database-transactions) 내에서 사용하는 것을 권장합니다. 이렇게 하면 전체 작업이 끝날 때까지 데이터가 변경되지 않게 보호할 수 있고, 오류 발생 시 트랜잭션이 롤백되어 잠금도 자동으로 해제됩니다.
+필수는 아니지만 [transaction](/docs/11.x/database#database-transactions) 내에서 비관적 잠금을 래핑하는 것이 좋습니다. 이렇게 하면 검색된 데이터가 전체 작업이 완료될 때까지 데이터베이스에서 변경되지 않은 상태로 유지됩니다. 실패할 경우 트랜잭션은 모든 변경 사항을 롤백하고 자동으로 잠금을 해제합니다.
 
 ```
 DB::transaction(function () {

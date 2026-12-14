@@ -52,10 +52,10 @@
 ## Introduction
 
 <!-- While building your web application, you may have some tasks, such as parsing and storing an uploaded CSV file, that take too long to perform during a typical web request. Thankfully, Laravel allows you to easily create queued jobs that may be processed in the background. By moving time intensive tasks to a queue, your application can respond to web requests with blazing speed and provide a better user experience to your customers. -->
-웹 애플리케이션을 개발하다 보면, 업로드된 CSV 파일을 파싱하고 저장하는 작업처럼 일반적인 웹 요청 동안 처리하기에는 시간이 너무 오래 걸리는 작업이 있을 수 있습니다. 이런 경우 Laravel에서는 별도의 대기열(큐)에 작업을 등록하고, 백그라운드에서 처리할 수 있는 잡(Queued Job)을 쉽게 만들 수 있습니다. 시간이 오래 걸리는 작업을 큐로 옮기면, 애플리케이션이 웹 요청에 훨씬 빠르게 응답할 수 있어서 사용자 경험을 크게 개선할 수 있습니다.
+웹 애플리케이션을 만들다 보면 업로드된 CSV 파일을 파싱하고 저장하는 작업처럼 일반적인 웹 요청 중에 처리하기에는 시간이 너무 오래 걸리는 작업이 있을 수 있습니다. 다행히 Laravel을 사용하면 백그라운드에서 처리할 수 있는 큐 잡을 쉽게 만들 수 있습니다. 시간이 많이 드는 작업을 큐로 옮기면 애플리케이션은 웹 요청에 매우 빠르게 응답할 수 있고, 사용자에게 더 나은 경험을 제공할 수 있습니다.
 
 <!-- Laravel queues provide a unified queueing API across a variety of different queue backends, such as [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), or even a relational database. -->
-Laravel 큐 시스템은 [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), 관계형 데이터베이스 등 다양한 큐 백엔드에 대해 일관된 큐 API를 제공합니다.
+Laravel 큐는 [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), 관계형 데이터베이스 같은 다양한 큐 백엔드 전반에 걸쳐 통합된 큐잉 API를 제공합니다.
 
 <!-- Laravel's queue configuration options are stored in your application's `config/queue.php` configuration file. In this file, you will find connection configurations for each of the queue drivers that are included with the framework, including the database, [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), and [Beanstalkd](https://beanstalkd.github.io/) drivers, as well as a synchronous driver that will execute jobs immediately (for use during local development). A `null` queue driver is also included which discards queued jobs. -->
 Laravel의 큐 설정 옵션은 애플리케이션의 `config/queue.php` 설정 파일에 저장되어 있습니다. 이 파일에서는 데이터베이스, [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), [Beanstalkd](https://beanstalkd.github.io/) 등 프레임워크에 포함된 각 큐 드라이버에 대한 커넥션 설정을 확인할 수 있습니다. 또한, 로컬 개발 환경에서 즉시 잡을 실행할 수 있게 해주는 동기식(synchronous) 드라이버도 포함되어 있습니다. 큐에 등록된 잡을 폐기(discard)하는 `null` 큐 드라이버 역시 사용할 수 있습니다.
@@ -68,10 +68,10 @@ Laravel의 큐 설정 옵션은 애플리케이션의 `config/queue.php` 설정 
 ### Connections Vs. Queues
 
 <!-- Before getting started with Laravel queues, it is important to understand the distinction between "connections" and "queues". In your `config/queue.php` configuration file, there is a `connections` configuration array. This option defines the connections to backend queue services such as Amazon SQS, Beanstalk, or Redis. However, any given queue connection may have multiple "queues" which may be thought of as different stacks or piles of queued jobs. -->
-Laravel 큐를 사용하기 전에 "커넥션(connection)"과 "큐(queue)"의 차이점을 이해하는 것이 중요합니다. `config/queue.php` 설정 파일에는 `connections`라는 설정 배열이 있습니다. 이 옵션은 Amazon SQS, Beanstalk, Redis 등의 백엔드 큐 서비스에 대한 커넥션을 정의합니다. 한편, 각각의 큐 커넥션에는 여러 개의 "큐"를 둘 수 있습니다. 여기서 "큐"는 각각 별도의 잡 작업 스택이나 대기열로 생각할 수 있습니다.
+Laravel 큐를 시작하기 전에 "connections"와 "queues"의 차이를 이해하는 것이 중요합니다. `config/queue.php` 설정 파일에는 `connections` 설정 배열이 있습니다. 이 옵션은 Amazon SQS, Beanstalk, Redis 같은 백엔드 큐 서비스에 대한 연결을 정의합니다. 하지만 하나의 큐 연결은 여러 "큐"를 가질 수 있으며, 이는 서로 다른 큐 잡의 스택이나 더미로 생각할 수 있습니다.
 
 <!-- Note that each connection configuration example in the `queue` configuration file contains a `queue` attribute. This is the default queue that jobs will be dispatched to when they are sent to a given connection. In other words, if you dispatch a job without explicitly defining which queue it should be dispatched to, the job will be placed on the queue that is defined in the `queue` attribute of the connection configuration: -->
-`queue` 설정 파일의 각 커넥션 설정 예시에는 `queue` 속성이 포함되어 있습니다. 이 속성은 해당 커넥션에 잡이 디스패치될 때 기본적으로 사용할 큐를 지정합니다. 즉, 잡을 명시적으로 어떤 큐로 보낼지 지정하지 않은 경우, 커넥션 설정의 `queue` 속성에 정의된 큐로 들어갑니다.
+`queue` 설정 파일의 각 연결 설정 예제에는 `queue` 속성이 포함되어 있습니다. 이는 해당 연결로 잡이 전송될 때 잡이 디스패치될 기본 큐입니다. 다시 말해, 잡을 디스패치하면서 어느 큐로 보낼지 명시적으로 정의하지 않으면 해당 잡은 연결 설정의 `queue` 속성에 정의된 큐에 배치됩니다.
 
 ```
 use App\Jobs\ProcessPodcast;
@@ -84,7 +84,7 @@ ProcessPodcast::dispatch()->onQueue('emails');
 ```
 
 <!-- Some applications may not need to ever push jobs onto multiple queues, instead preferring to have one simple queue. However, pushing jobs to multiple queues can be especially useful for applications that wish to prioritize or segment how jobs are processed, since the Laravel queue worker allows you to specify which queues it should process by priority. For example, if you push jobs to a `high` queue, you may run a worker that gives them higher processing priority: -->
-많은 애플리케이션에서는 복잡한 큐 구성이 필요하지 않아 단일 큐만 사용하는 경우도 있지만, 잡을 여러 큐에 분산시켜 우선순위별로 작업을 처리하고 싶을 때도 있습니다. Laravel 큐 워커에서는 처리할 큐의 우선순위를 지정할 수 있기 때문입니다. 예를 들어, `high`라는 큐에 우선적으로 중요한 작업을 올리고, 워커를 다음과 같이 실행하면 해당 큐를 우선적으로 처리하게 할 수 있습니다.
+어떤 애플리케이션은 여러 큐에 잡을 넣을 필요 없이 단순한 큐 하나만 사용하는 편을 선호할 수 있습니다. 하지만 잡 처리 방식에 우선순위를 두거나 구분하고 싶은 애플리케이션에서는 여러 큐에 잡을 넣는 방식이 특히 유용합니다. Laravel 큐 워커는 어떤 큐를 어떤 우선순위로 처리할지 지정할 수 있기 때문입니다. 예를 들어 `high` 큐에 잡을 넣는다면, 해당 잡을 더 높은 처리 우선순위로 다루는 워커를 실행할 수 있습니다.
 
 ```
 php artisan queue:work --queue=high,default
@@ -99,7 +99,7 @@ php artisan queue:work --queue=high,default
 #### Database
 
 <!-- In order to use the `database` queue driver, you will need a database table to hold the jobs. To generate a migration that creates this table, run the `queue:table` Artisan command. Once the migration has been created, you may migrate your database using the `migrate` command: -->
-`database` 큐 드라이버를 사용하려면, 작업(잡)을 저장할 데이터베이스 테이블이 필요합니다. 테이블 생성을 위한 마이그레이션 파일을 만들려면 `queue:table` 아티즌 명령어를 실행하세요. 마이그레이션을 생성한 뒤에는 `migrate` 명령으로 실제로 반영해야 합니다.
+`database` 큐 드라이버를 사용하려면 잡을 저장할 데이터베이스 테이블이 필요합니다. 이 테이블 생성을 위한 마이그레이션 파일은 `queue:table` 아티즌 명령어로 생성할 수 있습니다. 마이그레이션 파일을 생성한 후, `migrate` 명령어로 데이터베이스를 실제로 마이그레이션해 주세요.
 
 ```
 php artisan queue:table
@@ -108,7 +108,7 @@ php artisan migrate
 ```
 
 <!-- Finally, don't forget to instruct your application to use the `database` driver by updating the `QUEUE_CONNECTION` variable in your application's `.env` file: -->
-마지막으로, 애플리케이션의 `.env` 파일에서 `QUEUE_CONNECTION` 변수를 `database`로 설정해주어야 합니다.
+마지막으로, 애플리케이션의 `.env` 파일에서 `QUEUE_CONNECTION` 변수를 `database`로 설정해 해당 드라이버를 사용하도록 지정하는 것을 잊지 마세요.
 
 ```
 QUEUE_CONNECTION=database
@@ -119,7 +119,7 @@ QUEUE_CONNECTION=database
 #### Redis
 
 <!-- In order to use the `redis` queue driver, you should configure a Redis database connection in your `config/database.php` configuration file. -->
-`redis` 큐 드라이버를 사용하려면, 먼저 `config/database.php` 설정 파일에 Redis 데이터베이스 커넥션을 구성해야 합니다.
+`redis` 큐 드라이버를 사용하려면, `config/database.php` 설정 파일에서 Redis 데이터베이스 커넥션을 설정해야 합니다.
 
 <!-- **Redis Cluster** -->
 **Redis 클러스터**
@@ -140,10 +140,10 @@ Redis 큐 커넥션에서 Redis 클러스터를 사용하는 경우, 큐 이름�
 **Blocking(블로킹)**
 
 <!-- When using the Redis queue, you may use the `block_for` configuration option to specify how long the driver should wait for a job to become available before iterating through the worker loop and re-polling the Redis database. -->
-Redis 큐를 사용할 때는 `block_for` 설정 옵션으로, 워커가 잡이 큐에 도착할 때까지 최대 얼마 동안 대기할지 지정할 수 있습니다. 이 값은 워커가 반복적으로 Redis를 계속 폴링(polling)하는 대신, 한 번 대기한 뒤 다시 조회하도록 해 큐의 부하를 효율적으로 조정할 수 있습니다.
+Redis 큐를 사용할 때, `block_for` 설정 옵션을 통해 드라이버가 워커 루프를 다시 돌며 Redis 데이터베이스를 다시 폴링하기 전에 새 잡이 사용 가능해질 때까지 얼마나 오래 기다릴지 지정할 수 있습니다.
 
 <!-- Adjusting this value based on your queue load can be more efficient than continually polling the Redis database for new jobs. For instance, you may set the value to `5` to indicate that the driver should block for five seconds while waiting for a job to become available: -->
-예를 들어, 이 값을 `5`로 설정하면 잡이 도착할 때까지 최대 5초간 대기하도록 지정할 수 있습니다.
+큐 부하에 맞춰 이 값을 조정하면 새 잡을 찾기 위해 Redis 데이터베이스를 계속 폴링하는 것보다 효율적일 수 있습니다. 예를 들어, 이 값을 `5`로 설정하면 잡이 도착할 때까지 최대 5초간 대기하도록 지정할 수 있습니다.
 
 ```
 'redis' => [
@@ -196,7 +196,7 @@ php artisan make:job ProcessPodcast
 ```
 
 <!-- The generated class will implement the `Illuminate\Contracts\Queue\ShouldQueue` interface, indicating to Laravel that the job should be pushed onto the queue to run asynchronously. -->
-이렇게 생성된 클래스는 `Illuminate\Contracts\Queue\ShouldQueue` 인터페이스를 구현하고 있으며, Laravel에게 이 잡이 큐에 등록되어 비동기 처리되어야 함을 알립니다.
+생성된 클래스는 `Illuminate\Contracts\Queue\ShouldQueue` 인터페이스를 구현합니다. 이는 해당 잡이 비동기로 실행되도록 큐에 넣어야 한다는 것을 Laravel에 알려줍니다.
 
 > [!TIP]
 > 잡 스텁 파일은 [stub publishing](/docs/8.x/artisan#stub-customization) 기능을 이용해 커스터마이즈할 수 있습니다.
@@ -206,7 +206,7 @@ php artisan make:job ProcessPodcast
 ### Class Structure
 
 <!-- Job classes are very simple, normally containing only a `handle` method that is invoked when the job is processed by the queue. To get started, let's take a look at an example job class. In this example, we'll pretend we manage a podcast publishing service and need to process the uploaded podcast files before they are published: -->
-잡 클래스 구조는 매우 간단하며, 일반적으로 큐에서 처리될 때 호출되는 `handle` 메서드 하나만 포함하는 경우가 많습니다. 샘플 잡 클래스를 예로 살펴보겠습니다. 이 예시에서는 팟캐스트 발행 서비스를 운영 중이고, 업로드된 팟캐스트 파일을 게시 전에 처리해야 한다고 가정합니다.
+잡 클래스는 매우 단순합니다. 일반적으로 큐가 잡을 처리할 때 호출되는 `handle` 메서드만 포함합니다. 시작하기 위해 예제 잡 클래스를 살펴보겠습니다. 이 예제에서는 팟캐스트 게시 서비스를 운영하고 있으며, 업로드된 팟캐스트 파일을 게시하기 전에 처리해야 한다고 가정합니다.
 
 ```
 <?php
@@ -260,17 +260,17 @@ class ProcessPodcast implements ShouldQueue
 예시에서 볼 수 있듯, [Eloquent model](/docs/8.x/eloquent)을 큐 잡의 생성자에 바로 전달할 수 있습니다. 잡 클래스가 `SerializesModels` 트레이트를 사용하고 있기 때문에, Eloquent 모델과 로드된 연관관계도 안전하게 직렬화/역직렬화되어 큐에서 처리됩니다.
 
 <!-- If your queued job accepts an Eloquent model in its constructor, only the identifier for the model will be serialized onto the queue. When the job is actually handled, the queue system will automatically re-retrieve the full model instance and its loaded relationships from the database. This approach to model serialization allows for much smaller job payloads to be sent to your queue driver. -->
-만약 큐 잡 생성자에 Eloquent 모델을 전달하는 경우, 모델의 식별자(identifier)만 직렬화되어 큐에 저장됩니다. 실제로 잡이 실행될 때는 큐 시스템이 데이터베이스에서 전체 모델 인스턴스와 그 연관관계를 다시 가져와 재조립합니다. 이 방식의 모델 직렬화 덕분에 큐 드라이버로 전송되는 잡 페이로드 크기가 현저히 줄어듭니다.
+큐 잡이 생성자에서 Eloquent 모델을 받는 경우, 큐에는 해당 모델의 식별자만 직렬화됩니다. 잡이 실제로 처리될 때 큐 시스템은 데이터베이스에서 전체 모델 인스턴스와 로드된 연관관계를 자동으로 다시 조회합니다. 이러한 모델 직렬화 방식 덕분에 큐 드라이버로 전송되는 잡 페이로드를 훨씬 작게 유지할 수 있습니다.
 
 <a name="handle-method-dependency-injection"></a>
 <!-- #### `handle` Method Dependency Injection -->
 #### `handle` Method Dependency Injection
 
 <!-- The `handle` method is invoked when the job is processed by the queue. Note that we are able to type-hint dependencies on the `handle` method of the job. The Laravel [service container](/docs/8.x/container) automatically injects these dependencies. -->
-`handle` 메서드는 잡이 큐에서 처리될 때 실행됩니다. `handle` 메서드의 인수에 타입힌트로 의존성을 선언하면, Laravel [service container](/docs/8.x/container)에서 자동으로 해당 의존성을 주입해줍니다.
+`handle` 메서드는 잡이 큐에서 처리될 때 호출됩니다. 잡의 `handle` 메서드에서 의존성에 타입 힌트를 지정할 수 있다는 점에 유의하세요. Laravel [service container](/docs/8.x/container)가 이러한 의존성을 자동으로 주입합니다.
 
 <!-- If you would like to take total control over how the container injects dependencies into the `handle` method, you may use the container's `bindMethod` method. The `bindMethod` method accepts a callback which receives the job and the container. Within the callback, you are free to invoke the `handle` method however you wish. Typically, you should call this method from the `boot` method of your `App\Providers\AppServiceProvider` [service provider](/docs/8.x/providers): -->
-만약 컨테이너가 `handle` 메서드에 의존성을 주입하는 방식을 직접 제어하고 싶다면, 컨테이너의 `bindMethod` 메서드를 사용할 수 있습니다. `bindMethod`는 잡과 컨테이너를 받아 임의의 방식으로 `handle`을 호출하는 콜백을 등록합니다. 이 코드는 일반적으로 `App\Providers\AppServiceProvider` [service provider](/docs/8.x/providers) 내의 `boot` 메서드에서 작성합니다.
+만약 컨테이너가 `handle` 메서드의 의존성을 주입하는 방식을 직접 제어하고 싶다면, 컨테이너의 `bindMethod` 메서드를 활용하면 됩니다. `bindMethod`는 잡과 컨테이너를 전달받는 콜백을 받습니다. 콜백 내에서 원하는 방식으로 `handle` 메서드를 호출할 수 있습니다. 이 코드는 보통 `App\Providers\AppServiceProvider`의 `boot` 메서드(예: [service provider](/docs/8.x/providers))에서 실행합니다.
 
 ```
 use App\Jobs\ProcessPodcast;
@@ -305,7 +305,7 @@ public function __construct(Podcast $podcast)
 ```
 
 <!-- Furthermore, when a job is deserialized and model relationships are re-retrieved from the database, they will be retrieved in their entirety. Any previous relationship constraints that were applied before the model was serialized during the job queueing process will not be applied when the job is deserialized. Therefore, if you wish to work with a subset of a given relationship, you should re-constrain that relationship within your queued job. -->
-또한, 큐 잡이 역직렬화되어 모델 연관관계가 데이터베이스에서 다시 조회될 때, 모든 연관관계가 전체적으로 새로 로드됩니다. 즉, 큐잉 당시 모델에 적용했던 관계 제한 조건은 더 이상 적용되지 않습니다. 만약 특정 연관관계의 일부만 사용하고 싶다면, 큐 잡 내에서 원하는 제약 조건을 다시 추가해주어야 합니다.
+또한, 잡이 역직렬화되어 모델의 연관관계가 DB에서 다시 조회될 때는 전체 관계 데이터가 모두 로드됩니다. 즉, 잡이 큐에 들어가기 전에 적용했던 특정 연관관계 필터(제약 조건)는 잡이 역직렬화될 때 더 이상 적용되지 않습니다. 따라서 특정 관계의 일부분만 사용하고 싶을 때는, 잡 클래스 내에서 직접 해당 관계에 대한 제약 조건을 다시 지정해야 합니다.
 
 <a name="unique-jobs"></a>
 <!-- ### Unique Jobs -->
@@ -315,7 +315,7 @@ public function __construct(Podcast $podcast)
 > 유니크 잡은 [locks](/docs/8.x/cache#atomic-locks)을 지원하는 캐시 드라이버가 필요합니다. 현재 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버는 원자적 락을 지원합니다. 단, 유니크 잡 제약은 배치 작업(batches) 내 잡에는 적용되지 않습니다.
 
 <!-- Sometimes, you may want to ensure that only one instance of a specific job is on the queue at any point in time. You may do so by implementing the `ShouldBeUnique` interface on your job class. This interface does not require you to define any additional methods on your class: -->
-특정한 잡이 한 시점에 큐에 하나만 존재하도록 보장하고 싶을 때가 있습니다. 이럴 때는 잡 클래스에서 `ShouldBeUnique` 인터페이스를 구현하면 됩니다. 이 인터페이스를 구현할 때는 추가로 메서드를 정의할 필요가 없습니다.
+특정 잡이 한 번에 큐에 여러 개 쌓이지 않도록, 특정 잡의 인스턴스가 오직 하나만 존재하도록 만들고 싶을 때가 있습니다. 이럴 때는 잡 클래스에 `ShouldBeUnique` 인터페이스를 구현하면 됩니다. 별도의 메서드를 추가할 필요는 없습니다.
 
 ```
 <?php
@@ -378,7 +378,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 #### Keeping Jobs Unique Until Processing Begins
 
 <!-- By default, unique jobs are "unlocked" after a job completes processing or fails all of its retry attempts. However, there may be situations where you would like your job to unlock immediately before it is processed. To accomplish this, your job should implement the `ShouldBeUniqueUntilProcessing` contract instead of the `ShouldBeUnique` contract: -->
-기본적으로 유니크 잡은 처리가 완료되거나 모든 재시도 횟수가 실패한 후에 "락"이 해제됩니다. 하지만, 잡을 실제로 처리하기 직전에 바로 언락이 필요할 때가 있습니다. 이럴 때는 `ShouldBeUnique` 대신 `ShouldBeUniqueUntilProcessing` 인터페이스를 구현하세요.
+기본적으로 고유 잡은 잡 처리가 완료되거나 모든 재시도 시도가 실패한 뒤 "잠금 해제"됩니다. 하지만 잡이 처리되기 직전에 즉시 잠금 해제되기를 원하는 상황도 있을 수 있습니다. 이를 위해 잡은 `ShouldBeUnique` 계약 대신 `ShouldBeUniqueUntilProcessing` 계약을 구현해야 합니다.
 
 ```
 <?php
@@ -398,7 +398,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUniqueUntilProcessing
 #### Unique Job Locks
 
 <!-- Behind the scenes, when a `ShouldBeUnique` job is dispatched, Laravel attempts to acquire a [lock](/docs/8.x/cache#atomic-locks) with the `uniqueId` key. If the lock is not acquired, the job is not dispatched. This lock is released when the job completes processing or fails all of its retry attempts. By default, Laravel will use the default cache driver to obtain this lock. However, if you wish to use another driver for acquiring the lock, you may define a `uniqueVia` method that returns the cache driver that should be used: -->
-내부적으로 `ShouldBeUnique` 잡이 디스패치될 때는 Laravel이 `uniqueId` 키를 사용하여 [lock](/docs/8.x/cache#atomic-locks)을 획득하려 시도합니다. 락 획득에 실패하면 잡은 큐에 등록되지 않습니다. 이 락은 잡이 완료되거나 모든 재시도 횟수에 실패했을 때 해제됩니다. 기본적으로 Laravel은 기본 캐시 드라이버를 사용하여 락을 얻습니다. 다른 캐시 드라이버를 사용하고 싶다면, 잡 클래스에 `uniqueVia` 메서드를 정의하면 됩니다.
+내부적으로 `ShouldBeUnique` 잡이 디스패치될 때, Laravel은 `uniqueId` 키로 [lock](/docs/8.x/cache#atomic-locks)을 시도합니다. 락 획득에 실패하면 잡이 디스패치되지 않습니다. 이 락은 잡이 처리 완료되거나 모든 재시도를 소진하면 해제됩니다. 기본적으로 Laravel은 기본 캐시 드라이버를 활용해 이 락을 관리합니다. 만약 다른 캐시 드라이버를 사용하고 싶다면, 잡 클래스에 `uniqueVia` 메서드를 정의하여 반환값으로 사용할 캐시 드라이버를 지정할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Cache;
@@ -427,7 +427,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 ## Job Middleware
 
 <!-- Job middleware allow you to wrap custom logic around the execution of queued jobs, reducing boilerplate in the jobs themselves. For example, consider the following `handle` method which leverages Laravel's Redis rate limiting features to allow only one job to process every five seconds: -->
-잡 미들웨어를 활용하면 잡 실행 전후에 커스텀 로직을 삽입할 수 있어서, 각각의 잡 클래스에서 반복적인(보일러플레이트) 코드를 줄일 수 있습니다. 예를 들어, 아래와 같이 Laravel의 Redis 요청 제한(레이트 리밋) 기능을 활용하여 5초에 한 번만 잡을 처리하는 `handle` 메서드를 만들 수 있습니다.
+잡 미들웨어를 사용하면 큐에 등록된 잡의 실행 전후에 사용자 정의 로직을 감쌀 수 있어, 잡 자체의 반복 코드를 줄일 수 있습니다. 예를 들어, 다음 `handle` 메서드는 Laravel의 Redis 처리율 제한 기능을 활용하여 5초마다 하나의 잡만 처리되도록 합니다.
 
 ```
 use Illuminate\Support\Facades\Redis;
@@ -452,7 +452,7 @@ public function handle()
 ```
 
 <!-- While this code is valid, the implementation of the `handle` method becomes noisy since it is cluttered with Redis rate limiting logic. In addition, this rate limiting logic must be duplicated for any other jobs that we want to rate limit. -->
-이 코드는 동작에는 문제가 없지만, `handle` 메서드가 Redis 레이트 리밋 관련 코드로 복잡해지고, 만약 여러 잡에서 이 코드가 필요하다면 중복 작성해야 할 수도 있습니다.
+이 코드는 유효하지만, `handle` 메서드에 Redis 속도 제한 로직이 뒤섞여 있어 잡 로직이 복잡해 보일 수 있습니다. 또한, 여러 잡에서 똑같은 속도 제한 로직을 반복해야 할 수도 있습니다.
 
 <!-- Instead of rate limiting in the handle method, we could define a job middleware that handles rate limiting. Laravel does not have a default location for job middleware, so you are welcome to place job middleware anywhere in your application. In this example, we will place the middleware in an `app/Jobs/Middleware` directory: -->
 대신에, 레이트 리밋 로직을 별도 잡 미들웨어로 분리할 수 있습니다. Laravel에서는 잡 미들웨어를 둘 특별한 위치가 정해져 있지 않기 때문에, 자유롭게 원하는 곳에 둘 수 있습니다. 예시에서는 `app/Jobs/Middleware` 디렉터리에 미들웨어를 생성하겠습니다.
@@ -494,7 +494,7 @@ class RateLimited
 위와 같이 [route middleware](/docs/8.x/middleware)처럼, 잡 미들웨어도 처리할 잡 객체와 이후에 실행할 콜백을 전달받아 로직을 추가로 삽입할 수 있습니다.
 
 <!-- After creating job middleware, they may be attached to a job by returning them from the job's `middleware` method. This method does not exist on jobs scaffolded by the `make:job` Artisan command, so you will need to manually add it to your job class: -->
-잡 미들웨어를 만들었으면, 잡 클래스의 `middleware` 메서드를 통해 연결할 수 있습니다. 이 메서드는 기본적으로 `make:job` 아티즌 명령어로 잡을 만들 때 포함되어 있지 않으므로, 직접 작성해주어야 합니다.
+잡 미들웨어를 만들었으면, 잡 클래스의 `middleware` 메서드에서 해당 미들웨어를 반환해 연결할 수 있습니다. 이 메서드는 기본적으로 `make:job` 아티즌 명령어로 잡을 만들 때 포함되어 있지 않으므로, 직접 작성해주어야 합니다.
 
 ```
 use App\Jobs\Middleware\RateLimited;
@@ -518,10 +518,10 @@ public function middleware()
 ### Rate Limiting
 
 <!-- Although we just demonstrated how to write your own rate limiting job middleware, Laravel actually includes a rate limiting middleware that you may utilize to rate limit jobs. Like [route rate limiters](/docs/8.x/routing#defining-rate-limiters), job rate limiters are defined using the `RateLimiter` facade's `for` method. -->
-앞서 직접 레이트 리밋 잡 미들웨어를 만드는 법을 살펴봤지만, 사실 Laravel에는 기본으로 사용할 수 있는 레이트 리밋 미들웨어가 있습니다. [route rate limiters](/docs/8.x/routing#defining-rate-limiters)처럼, 잡 레이트 리미터도 `RateLimiter` 파사드의 `for` 메서드를 사용해서 정의할 수 있습니다.
+방금 직접 레이트 리미팅 잡 미들웨어를 작성하는 방법을 살펴봤지만, Laravel에는 잡의 실행 빈도를 제한하는 데 사용할 수 있는 레이트 리미팅 미들웨어가 실제로 포함되어 있습니다. [route rate limiters](/docs/8.x/routing#defining-rate-limiters)와 마찬가지로 잡 레이트 리미터는 `RateLimiter` 파사드의 `for` 메서드를 사용해 정의합니다.
 
 <!-- For example, you may wish to allow users to backup their data once per hour while imposing no such limit on premium customers. To accomplish this, you may define a `RateLimiter` in the `boot` method of your `AppServiceProvider`: -->
-예를 들어, 일반 사용자는 시간당 한 번만 백업 작업을 허용하지만, 프리미엄 고객에게는 제한을 두지 않으려 할 경우 `AppServiceProvider`의 `boot` 메서드에서 다음과 같이 `RateLimiter`를 등록할 수 있습니다.
+예를 들어, 일반 사용자는 한 시간에 한 번만 데이터를 백업할 수 있도록 제한하되, 프리미엄 고객에게는 이러한 제한을 적용하지 않고 싶을 수 있습니다. 이를 위해 `AppServiceProvider`의 `boot` 메서드에서 `RateLimiter`를 정의할 수 있습니다.
 
 ```
 use Illuminate\Cache\RateLimiting\Limit;
@@ -543,14 +543,14 @@ public function boot()
 ```
 
 <!-- In the example above, we defined an hourly rate limit; however, you may easily define a rate limit based on minutes using the `perMinute` method. In addition, you may pass any value you wish to the `by` method of the rate limit; however, this value is most often used to segment rate limits by customer: -->
-위 코드에서는 시간 단위로 레이트 리밋을 설정했지만, `perMinute` 메서드를 사용해 분 단위로 제한하거나, `by` 메서드에 임의의 값을 전달하여 고객별로 세분화하는 것도 가능합니다.
+위 예시에서는 시간 단위 처리율 제한을 정의했습니다. 하지만 `perMinute` 메서드를 사용하면 분 단위 처리율 제한도 쉽게 정의할 수 있습니다. 또한 처리율 제한의 `by` 메서드에는 원하는 어떤 값이든 전달할 수 있지만, 이 값은 주로 고객별로 처리율 제한을 나누는 데 사용됩니다.
 
 ```
 return Limit::perMinute(50)->by($job->user->id);
 ```
 
 <!-- Once you have defined your rate limit, you may attach the rate limiter to your backup job using the `Illuminate\Queue\Middleware\RateLimited` middleware. Each time the job exceeds the rate limit, this middleware will release the job back to the queue with an appropriate delay based on the rate limit duration. -->
-레이트 리밋을 정의한 후에는, `Illuminate\Queue\Middleware\RateLimited` 미들웨어를 잡의 middleware 메서드에 추가하면 됩니다. 레이트 리밋을 초과할 때마다 이 미들웨어는 잡을 다시 큐에 돌려보내고, 레이트 리밋 기간에 따라 적절한 지연(delay)을 추가합니다.
+속도 제한자를 정의했다면, 해당 잡에 `Illuminate\Queue\Middleware\RateLimited` 미들웨어를 지정해 사용할 수 있습니다. 만약 잡이 속도 제한을 초과하면, 이 미들웨어는 잡을 자동으로 큐에 다시 반환하며, 제한 기간에 맞춰 적절히 지연시켜 처리합니다.
 
 ```
 use Illuminate\Queue\Middleware\RateLimited;
@@ -567,10 +567,10 @@ public function middleware()
 ```
 
 <!-- Releasing a rate limited job back onto the queue will still increment the job's total number of `attempts`. You may wish to tune your `tries` and `maxExceptions` properties on your job class accordingly. Or, you may wish to use the [`retryUntil` method](#time-based-attempts) to define the amount of time until the job should no longer be attempted. -->
-레이트 리밋되어 다시 큐에 등록될 때도 잡의 전체 `attempts`(시도) 횟수는 계속 증가합니다. 따라서, 잡 클래스의 `tries`, `maxExceptions` 속성 값을 적절히 조정하거나, [`retryUntil` method](#time-based-attempts)로 잡을 더 이상 시도하지 않을 시간 조건을 정하는 것이 좋습니다.
+이처럼 속도 제한으로 인해 잡이 큐에 다시 반환될 때도 잡의 전체 `attempts` 횟수는 증가합니다. 필요하다면 잡 클래스의 `tries` 및 `maxExceptions` 프로퍼티를 적절히 조정해야 할 수도 있습니다. 또는 [`retryUntil` method](#time-based-attempts)를 사용해 더 이상 잡을 시도하지 않을 시점을 지정할 수 있습니다.
 
 <!-- If you do not want a job to be retried when it is rate limited, you may use the `dontRelease` method: -->
-만약 레이트 제한 시 잡을 다시 큐에 보내고 싶지 않다면, `dontRelease` 메서드를 사용할 수 있습니다.
+속도 제한 때문에 잡을 아예 다시 시도하지 않게 하고 싶다면 `dontRelease` 메서드를 사용하면 됩니다.
 
 ```
 /**
@@ -627,7 +627,7 @@ public function middleware()
 ```
 
 <!-- If you wish to immediately delete any overlapping jobs so that they will not be retried, you may use the `dontRelease` method: -->
-즉시 중복 잡을 삭제해서 더 이상 재시도하지 않게 하려면 `dontRelease` 메서드를 사용할 수 있습니다.
+만약 중복된 잡을 즉시 삭제처리하고 재시도도 하지 않길 원한다면, `dontRelease` 메서드를 사용할 수 있습니다.
 
 ```
 /**
@@ -668,7 +668,7 @@ public function middleware()
 Laravel에는 예외 발생을 제한(throttle)할 수 있는 `Illuminate\Queue\Middleware\ThrottlesExceptions` 미들웨어가 포함되어 있습니다. 이 미들웨어를 사용하면, 작업(job)이 설정된 횟수만큼 예외를 던진 후에는 지정한 시간 간격이 지나기 전까지 해당 작업의 추가 실행 시도를 지연시킬 수 있습니다. 이 기능은 주로 불안정한 외부 서비스와 연동하는 작업에서 유용하게 활용할 수 있습니다.
 
 <!-- For example, let's imagine a queued job that interacts with a third-party API that begins throwing exceptions. To throttle exceptions, you can return the `ThrottlesExceptions` middleware from your job's `middleware` method. Typically, this middleware should be paired with a job that implements [time based attempts](#time-based-attempts): -->
-예를 들어, 써드파티 API와 연동하는 큐 작업이 예외를 발생시키기 시작했다고 가정해봅니다. 예외 제한을 위해서는 해당 작업의 `middleware` 메서드에서 `ThrottlesExceptions` 미들웨어를 반환하면 됩니다. 일반적으로 이 미들웨어는 [time based attempts](#time-based-attempts)를 구현한 작업과 함께 사용하는 것이 좋습니다.
+예를 들어, 예외를 던지기 시작한 서드파티 API와 상호작용하는 큐 작업이 있다고 가정해 보겠습니다. 예외를 제한하려면 작업의 `middleware` 메서드에서 `ThrottlesExceptions` 미들웨어를 반환할 수 있습니다. 일반적으로 이 미들웨어는 [time based attempts](#time-based-attempts)를 구현한 작업과 함께 사용해야 합니다.
 
 ```
 use Illuminate\Queue\Middleware\ThrottlesExceptions;
@@ -698,7 +698,7 @@ public function retryUntil()
 이 미들웨어의 첫 번째 생성자 인자는, 작업이 제한(throttle)되기 전까지 허용되는 예외 발생 횟수이고, 두 번째 인자는 작업이 제한된 후 다시 시도될 때까지 기다릴 시간(분)입니다. 위의 예시에서는 5분 이내에 10번 예외가 발생하면, 5분 동안 실행이 지연된 후 다시 시도하게 됩니다.
 
 <!-- When a job throws an exception but the exception threshold has not yet been reached, the job will typically be retried immediately. However, you may specify the number of minutes such a job should be delayed by calling the `backoff` method when attaching the middleware to the job: -->
-작업이 예외를 던졌으나 예외 임계값에 아직 도달하지 않았다면, 기본적으로 해당 작업은 즉시 재시도됩니다. 그러나 미들웨어를 등록할 때 `backoff` 메서드를 호출하면, 재시도까지 지연할 시간(분)을 별도로 지정할 수 있습니다.
+작업에서 예외가 발생하더라도, 예외 임계치에 도달하지 않은 경우에는 기본적으로 작업이 즉시 재시도됩니다. 하지만 미들웨어를 작업에 연결할 때 `backoff` 메서드로 해당 작업의 지연 시간을 분(minute) 단위로 지정할 수도 있습니다.
 
 ```
 use Illuminate\Queue\Middleware\ThrottlesExceptions;
@@ -739,7 +739,7 @@ public function middleware()
 ## Dispatching Jobs
 
 <!-- Once you have written your job class, you may dispatch it using the `dispatch` method on the job itself. The arguments passed to the `dispatch` method will be given to the job's constructor: -->
-작업 클래스를 작성했다면, 해당 클래스의 `dispatch` 메서드를 사용해 큐에 작업을 등록할 수 있습니다. `dispatch` 메서드에 전달한 인수들은 작업 클래스의 생성자에 전달됩니다.
+작업 클래스를 작성한 후에는 작업 자체의 `dispatch` 메서드를 사용하여 디스패치할 수 있습니다. `dispatch` 메서드에 전달된 인수는 작업의 생성자에 전달됩니다.
 
 ```
 <?php
@@ -771,7 +771,7 @@ class PodcastController extends Controller
 ```
 
 <!-- If you would like to conditionally dispatch a job, you may use the `dispatchIf` and `dispatchUnless` methods: -->
-조건부로 작업을 디스패치하고 싶다면 `dispatchIf` 혹은 `dispatchUnless` 메서드를 사용할 수 있습니다.
+조건부로 작업을 디스패치하고 싶다면 `dispatchIf`와 `dispatchUnless` 메서드를 사용할 수 있습니다.
 
 ```
 ProcessPodcast::dispatchIf($accountActive, $podcast);
@@ -784,7 +784,7 @@ ProcessPodcast::dispatchUnless($accountSuspended, $podcast);
 ### Delayed Dispatching
 
 <!-- If you would like to specify that a job should not be immediately available for processing by a queue worker, you may use the `delay` method when dispatching the job. For example, let's specify that a job should not be available for processing until 10 minutes after it has been dispatched: -->
-작업이 바로 큐 워커에 의해 처리되지 않고 일정 시간 뒤부터 처리 가능하게 하고 싶다면, 작업을 디스패치할 때 `delay` 메서드를 사용할 수 있습니다. 예를 들어, 작업을 디스패치한 후 10분이 지난 뒤에 처리되도록 할 수 있습니다.
+작업이 큐 워커에 의해 즉시 처리 가능한 상태가 되지 않도록 지정하고 싶다면, 작업을 디스패치할 때 `delay` 메서드를 사용할 수 있습니다. 예를 들어, 작업이 디스패치된 후 10분이 지나기 전까지 처리 가능한 상태가 되지 않도록 지정해 보겠습니다.
 
 ```
 <?php
@@ -849,7 +849,7 @@ dispatch(function () {
 ### Synchronous Dispatching
 
 <!-- If you would like to dispatch a job immediately (synchronously), you may use the `dispatchSync` method. When using this method, the job will not be queued and will be executed immediately within the current process: -->
-작업을 큐에 등록하지 않고 즉시(동기식으로) 실행하고 싶다면, `dispatchSync` 메서드를 사용할 수 있습니다. 이 메서드를 사용하면 작업이 즉시 처리되고, 별도의 큐에 쌓이지 않습니다.
+작업을 즉시, 즉 동기적으로 디스패치하고 싶다면 `dispatchSync` 메서드를 사용할 수 있습니다. 이 메서드를 사용하면 작업은 큐에 들어가지 않고 현재 프로세스 안에서 즉시 실행됩니다.
 
 ```
 <?php
@@ -888,7 +888,7 @@ class PodcastController extends Controller
 데이터베이스 트랜잭션 내에서 작업을 디스패치하는 것은 문제가 없습니다. 다만, 작업이 실제로 성공적으로 실행될 수 있도록 몇 가지 주의해야 할 점이 있습니다. 트랜잭션 내에서 작업을 디스패치할 때, 워커가 트랜잭션 커밋보다 먼저 작업을 처리할 수 있습니다. 이런 경우, 트랜잭션 내부에서 변경된 모델이나 데이터베이스 레코드는 아직 반영되지 않았거나 존재하지 않을 수 있습니다.
 
 <!-- Thankfully, Laravel provides several methods of working around this problem. First, you may set the `after_commit` connection option in your queue connection's configuration array: -->
-다행히, Laravel은 이러한 문제를 해결할 여러 방법을 제공합니다. 첫 번째로, 큐 커넥션 설정 배열에서 `after_commit` 옵션을 설정할 수 있습니다.
+다행히 Laravel은 이 문제를 우회할 수 있는 여러 방법을 제공합니다. 먼저 큐 연결의 설정 배열에서 `after_commit` 연결 옵션을 설정할 수 있습니다.
 
 ```
 'redis' => [
@@ -921,7 +921,7 @@ ProcessPodcast::dispatch($podcast)->afterCommit();
 ```
 
 <!-- Likewise, if the `after_commit` configuration option is set to `true`, you may indicate that a specific job should be dispatched immediately without waiting for any open database transactions to commit: -->
-반대로, `after_commit` 설정이 이미 `true`라면, 특정 작업을 커밋을 기다리지 않고 즉시 디스패치하려면 beforeCommit 메서드를 사용할 수 있습니다.
+반대로 `after_commit` 설정 옵션이 `true`로 설정되어 있더라도, 특정 작업은 열려 있는 데이터베이스 트랜잭션의 커밋을 기다리지 않고 즉시 디스패치되어야 한다고 지정할 수 있습니다.
 
 ```
 ProcessPodcast::dispatch($podcast)->beforeCommit();
@@ -932,7 +932,7 @@ ProcessPodcast::dispatch($podcast)->beforeCommit();
 ### Job Chaining
 
 <!-- Job chaining allows you to specify a list of queued jobs that should be run in sequence after the primary job has executed successfully. If one job in the sequence fails, the rest of the jobs will not be run. To execute a queued job chain, you may use the `chain` method provided by the `Bus` facade. Laravel's command bus is a lower level component that queued job dispatching is built on top of: -->
-작업 체이닝을 이용하면, 하나의 주요 작업이 성공적으로 실행된 후 이어서 순차적으로 처리할 큐 작업 목록을 지정할 수 있습니다. 체인 내 작업 중 하나라도 실패하면, 그 이후 작업은 실행되지 않습니다. 작업 체인을 실행하려면, `Bus` 파사드에서 제공하는 `chain` 메서드를 사용합니다. 참고로 Laravel의 커맨드 버스(command bus)는 큐 작업 디스패칭의 기반이 되는 저수준 컴포넌트입니다.
+잡 체이닝을 사용하면, 하나의 주 잡(primary job)이 성공적으로 실행된 후 연속해서 실행되어야 하는 잡들의 목록을 지정할 수 있습니다. 체인 내의 잡 중 하나라도 실패하면, 나머지 잡은 실행되지 않습니다. 잡 체인을 실행하려면 `Bus` 파사드에서 제공하는 `chain` 메서드를 사용하면 됩니다. Laravel의 커맨드 버스(command bus)는 잡 큐잉의 기반이 되는 하위 레벨 컴포넌트입니다.
 
 ```
 use App\Jobs\OptimizePodcast;
@@ -948,7 +948,7 @@ Bus::chain([
 ```
 
 <!-- In addition to chaining job class instances, you may also chain closures: -->
-작업 클래스 인스턴스뿐만 아니라 클로저도 체이닝할 수 있습니다.
+작업 클래스 인스턴스를 체이닝하는 것 외에도 클로저를 체이닝할 수 있습니다.
 
 ```
 Bus::chain([
@@ -968,7 +968,7 @@ Bus::chain([
 #### Chain Connection & Queue
 
 <!-- If you would like to specify the connection and queue that should be used for the chained jobs, you may use the `onConnection` and `onQueue` methods. These methods specify the queue connection and queue name that should be used unless the queued job is explicitly assigned a different connection / queue: -->
-체인에 포함된 작업들이 사용할 연결(connection)과 큐(queue)를 지정하려면 `onConnection` 및 `onQueue` 메서드를 사용할 수 있습니다. 이 메서드들은 작업에 별도로 지정된 값이 없다면, 지정한 연결과 큐 설정을 사용합니다.
+체인에 포함된 작업들이 사용할 연결(connection)과 큐(queue)를 지정하고 싶은 경우, `onConnection`과 `onQueue` 메서드를 사용할 수 있습니다. 이들 메서드를 사용하면 각 체인 작업 인스턴스에 별도의 연결이나 큐가 지정되어 있지 않을 때 기본값으로 사용됩니다.
 
 ```
 Bus::chain([
@@ -983,7 +983,7 @@ Bus::chain([
 #### Chain Failures
 
 <!-- When chaining jobs, you may use the `catch` method to specify a closure that should be invoked if a job within the chain fails. The given callback will receive the `Throwable` instance that caused the job failure: -->
-작업 체이닝 시 `catch` 메서드를 사용하면 체인 내 작업이 실패했을 때 실행될 클로저를 지정할 수 있습니다. 이 콜백에는 해당 작업 실패의 원인이 되는 `Throwable` 객체가 전달됩니다.
+작업을 체이닝할 때 `catch` 메서드를 사용하여 체인 안의 작업이 실패했을 때 호출될 클로저를 지정할 수 있습니다. 주어진 콜백은 작업 실패의 원인이 된 `Throwable` 인스턴스를 받습니다.
 
 ```
 use Illuminate\Support\Facades\Bus;
@@ -1007,7 +1007,7 @@ Bus::chain([
 #### Dispatching To A Particular Queue
 
 <!-- By pushing jobs to different queues, you may "categorize" your queued jobs and even prioritize how many workers you assign to various queues. Keep in mind, this does not push jobs to different queue "connections" as defined by your queue configuration file, but only to specific queues within a single connection. To specify the queue, use the `onQueue` method when dispatching the job: -->
-작업을 서로 다른 큐에 등록하면, 작업을 카테고리별로 분류하고 각 큐에 워커를 여러 개 할당하는 등 우선순위를 다르게 둘 수 있습니다. 이 기능은 큐 설정 파일에서 정의한 "커넥션"이 아닌, 하나의 커넥션 내부에서 큐를 구분하는 점에 유의하세요. 특정 큐로 작업을 보내려면 `onQueue` 메서드를 사용합니다.
+작업을 여러 큐에 분산(push)하면, 큐 작업을 분류하거나 상황에 따라 각 큐에 할당하는 워커(worker) 수를 조절해 처리 우선순위를 관리할 수 있습니다. 이 기능은 큐 구성파일에 지정된 "연결(connection)"을 가르는 것이 아니라, 특정 연결 내에서 큐(이름) 단위로 분리하는 것입니다. 작업을 특정 큐로 지정하려면, 디스패치 시 `onQueue` 메서드를 사용하면 됩니다.
 
 ```
 <?php
@@ -1039,7 +1039,7 @@ class PodcastController extends Controller
 ```
 
 <!-- Alternatively, you may specify the job's queue by calling the `onQueue` method within the job's constructor: -->
-또는, 작업 클래스 생성자에서 `onQueue` 메서드를 호출하여 큐를 지정할 수도 있습니다.
+또는, 작업 클래스의 생성자 내부에서 `onQueue` 메서드를 호출하여 큐를 지정할 수도 있습니다.
 
 ```
 <?php
@@ -1073,7 +1073,7 @@ class ProcessPodcast implements ShouldQueue
 #### Dispatching To A Particular Connection
 
 <!-- If your application interacts with multiple queue connections, you may specify which connection to push a job to using the `onConnection` method: -->
-애플리케이션이 여러 큐 커넥션을 사용하는 경우, 작업을 어느 커넥션에 보낼지 `onConnection` 메서드로 지정할 수 있습니다.
+애플리케이션이 여러 큐 연결을 이용한다면, `onConnection` 메서드를 이용해 작업을 특정 연결로 보낼 수 있습니다.
 
 ```
 <?php
@@ -1105,7 +1105,7 @@ class PodcastController extends Controller
 ```
 
 <!-- You may chain the `onConnection` and `onQueue` methods together to specify the connection and the queue for a job: -->
-`onConnection`과 `onQueue`를 함께 사용해서, 작업이 등록될 커넥션과 큐를 동시에 지정할 수 있습니다.
+`onConnection`과 `onQueue` 메서드를 체이닝해서, 작업을 특정 연결과 특정 큐로 보낼 수도 있습니다.
 
 ```
 ProcessPodcast::dispatch($podcast)
@@ -1114,7 +1114,7 @@ ProcessPodcast::dispatch($podcast)
 ```
 
 <!-- Alternatively, you may specify the job's connection by calling the `onConnection` method within the job's constructor: -->
-또는, 작업 클래스 생성자에서 `onConnection` 메서드를 호출해 지정할 수도 있습니다.
+또는, 작업 클래스 생성자에서 `onConnection` 메서드를 호출해서 연결을 지정할 수 있습니다.
 
 ```
 <?php
@@ -1152,7 +1152,7 @@ class ProcessPodcast implements ShouldQueue
 #### Max Attempts
 
 <!-- If one of your queued jobs is encountering an error, you likely do not want it to keep retrying indefinitely. Therefore, Laravel provides various ways to specify how many times or for how long a job may be attempted. -->
-큐에 등록된 작업이 반복적으로 에러가 발생할 경우, 무한히 재시도 하지 않도록 최대 시도 횟수를 정할 수 있습니다. Laravel은 작업을 시도할 수 있는 최대 횟수나 기간을 지정할 수 있는 여러 방법을 제공합니다.
+큐에 등록된 작업 중 하나에서 오류가 발생한다면, 무한정 재시도를 계속하도록 두고 싶진 않을 것입니다. Laravel에서는 작업이 시도되는 횟수나 기간을 지정하는 다양한 방법을 제공합니다.
 
 <!-- One approach to specifying the maximum number of times a job may be attempted is via the `--tries` switch on the Artisan command line. This will apply to all jobs processed by the worker unless the job being processed specifies a more specific number of times it may be attempted: -->
 가장 간단한 방법은, Artisan 명령어 실행 시 `--tries` 옵션을 사용하는 것입니다. 워커에서 처리되는 모든 작업에 기본 적용되지만, 개별 작업 클래스에서 더 구체적인 최대 시도 횟수를 지정하면 해당 작업이 우선 적용됩니다.
@@ -1165,7 +1165,7 @@ php artisan queue:work --tries=3
 작업이 최대 재시도 횟수를 초과하면 "실패한 작업"으로 간주됩니다. 실패한 작업 처리에 대한 내용은 [failed job documentation](#dealing-with-failed-jobs)를 참고하세요.
 
 <!-- You may take a more granular approach by defining the maximum number of times a job may be attempted on the job class itself. If the maximum number of attempts is specified on the job, it will take precedence over the `--tries` value provided on the command line: -->
-보다 세밀하게 작업별 최대 시도 횟수를 지정하려면 작업 클래스 내에 최대 횟수를 정의하면 됩니다. 작업 클래스에서 지정된 값이 있으면, CLI에서 지정한 `--tries`보다 우선 적용됩니다.
+작업 클래스 자체에 작업을 시도할 수 있는 최대 횟수를 정의하여 더 세밀하게 제어할 수도 있습니다. 작업에 최대 시도 횟수가 지정되어 있으면, 명령줄에서 제공한 `--tries` 값보다 우선합니다.
 
 ```
 <?php
@@ -1188,7 +1188,7 @@ class ProcessPodcast implements ShouldQueue
 #### Time Based Attempts
 
 <!-- As an alternative to defining how many times a job may be attempted before it fails, you may define a time at which the job should no longer be attempted. This allows a job to be attempted any number of times within a given time frame. To define the time at which a job should no longer be attempted, add a `retryUntil` method to your job class. This method should return a `DateTime` instance: -->
-작업이 실패하기 전까지 최대 시도 횟수 대신, 더 이상 작업을 시도하지 않을 시간을 설정할 수도 있습니다. 이를 통해, 정해진 시간 동안 얼마든지 작업을 재시도할 수 있습니다. 재시도 종료 시간을 지정하려면, 작업 클래스에 `retryUntil` 메서드를 추가하고, `DateTime` 객체를 반환해야 합니다.
+작업이 실패하기 전에 몇 번까지 시도할 수 있는지 정의하는 대신, 작업을 더 이상 시도하지 않아야 하는 시점을 정의할 수도 있습니다. 이렇게 하면 주어진 시간 범위 안에서 작업을 원하는 만큼 여러 번 시도할 수 있습니다. 작업을 더 이상 시도하지 않아야 하는 시점을 정의하려면 작업 클래스에 `retryUntil` 메서드를 추가합니다. 이 메서드는 `DateTime` 인스턴스를 반환해야 합니다.
 
 ```
 /**
@@ -1210,7 +1210,7 @@ public function retryUntil()
 #### Max Exceptions
 
 <!-- Sometimes you may wish to specify that a job may be attempted many times, but should fail if the retries are triggered by a given number of unhandled exceptions (as opposed to being released by the `release` method directly). To accomplish this, you may define a `maxExceptions` property on your job class: -->
-때로는 작업을 여러 번 시도할 수 있도록 하되, `release` 메서드로 직접 큐에 반환된 경우가 아니라 처리되지 않은 예외가 일정 횟수 이상 발생하면 작업을 실패로 처리하고 싶을 수 있습니다. 이런 경우, 작업 클래스에 `maxExceptions` 속성을 지정하면 됩니다.
+때로는 작업을 여러 번 시도할 수 있도록 하되, 재시도가 `release` 메서드로 직접 반환되어 발생한 것이 아니라 일정 횟수의 처리되지 않은 예외 때문에 발생한 경우에는 작업을 실패 처리하고 싶을 수 있습니다. 이를 위해 작업 클래스에 `maxExceptions` 속성을 정의할 수 있습니다.
 
 ```
 <?php
@@ -1253,7 +1253,7 @@ class ProcessPodcast implements ShouldQueue
 ```
 
 <!-- In this example, the job is released for ten seconds if the application is unable to obtain a Redis lock and will continue to be retried up to 25 times. However, the job will fail if three unhandled exceptions are thrown by the job. -->
-이 예시에서, Redis 락을 얻지 못하면 작업을 10초 뒤에 다시 시도하도록 큐에 반환하고, 최대 25회까지 계속 재시도합니다. 그러나 처리되지 않은 예외가 3번 발생하는 경우 작업은 실패하게 됩니다.
+위 예제에서는, 애플리케이션에서 Redis 잠금을 얻지 못하면 작업이 10초 뒤에 다시 시도되도록 큐에 반환되고, 최대 25번까지 재시도됩니다. 하지만 작업에서 3번의 미처리 예외가 발생하면 해당 작업은 실패 처리됩니다.
 
 <a name="timeout"></a>
 <!-- #### Timeout -->
@@ -1263,10 +1263,10 @@ class ProcessPodcast implements ShouldQueue
 > 작업 타임아웃을 적용하려면 PHP `pcntl` 확장(extension)이 설치되어 있어야 합니다.
 
 <!-- Often, you know roughly how long you expect your queued jobs to take. For this reason, Laravel allows you to specify a "timeout" value. If a job is processing for longer than the number of seconds specified by the timeout value, the worker processing the job will exit with an error. Typically, the worker will be restarted automatically by a [process manager configured on your server](#supervisor-configuration). -->
-큐 작업이 대략 어느 정도 시간이 걸릴지 예측이 가능하다면, "타임아웃" 값을 지정하여 작업이 너무 오래 실행되는 경우 워커가 에러와 함께 종료되도록 설정할 수 있습니다. 보통 워커는 [process manager configured on your server](#supervisor-configuration)에 의해 자동으로 재시작됩니다.
+큐 작업의 예상 소요 시간에 따라 "타임아웃" 값을 지정할 수 있습니다. 작업이 타임아웃으로 지정한 초 수보다 오래 걸리면 해당 작업을 처리하던 워커가 오류와 함께 종료됩니다. 보통 워커는 [process manager configured on your server](#supervisor-configuration)에 의해 자동으로 재시작됩니다.
 
 <!-- The maximum number of seconds that jobs can run may be specified using the `--timeout` switch on the Artisan command line: -->
-큐 작업이 실행될 수 있는 최대 초(second)는, 아티즌 CLI에서 `--timeout` 옵션으로 지정할 수 있습니다.
+작업이 실행될 수 있는 최대 시간을 Artisan 명령어에서 `--timeout` 옵션을 사용해 초 단위로 지정할 수 있습니다.
 
 ```
 php artisan queue:work --timeout=30
@@ -1276,7 +1276,7 @@ php artisan queue:work --timeout=30
 작업이 계속 타임아웃으로 인해 최대 시도 횟수를 초과하게 되면, 해당 작업은 실패 처리됩니다.
 
 <!-- You may also define the maximum number of seconds a job should be allowed to run on the job class itself. If the timeout is specified on the job, it will take precedence over any timeout specified on the command line: -->
-작업 클래스 자체에 최대 실행 시간을 초 단위로 지정할 수도 있습니다. 이 경우 작업 클래스에 설정한 값이, 커맨드라인에서 지정한 Timeout 옵션보다 우선해서 적용됩니다.
+또한, 작업 클래스에서 직접 개별 작업의 최대 실행 시간을 초 단위로 지정할 수 있습니다. 작업 클래스에서 타임아웃을 지정한 경우, 명령줄에서 지정한 값보다 작업 클래스의 값이 우선 적용됩니다.
 
 ```
 <?php
@@ -1303,7 +1303,7 @@ class ProcessPodcast implements ShouldQueue
 #### Failing On Timeout
 
 <!-- If you would like to indicate that a job should be marked as [failed](#dealing-with-failed-jobs) on timeout, you may define the `$failOnTimeout` property on the job class: -->
-타임아웃 시 작업을 [failed](#dealing-with-failed-jobs)로 표시하고 싶다면, 작업 클래스에 `$failOnTimeout` 속성을 정의하면 됩니다.
+타임아웃이 발생했을 때 작업을 [failed](#dealing-with-failed-jobs)로 표시하도록 지정하려면 작업 클래스에 `$failOnTimeout` 속성을 정의할 수 있습니다.
 
 ```php
 /**
@@ -1319,7 +1319,7 @@ public $failOnTimeout = true;
 ### Error Handling
 
 <!-- If an exception is thrown while the job is being processed, the job will automatically be released back onto the queue so it may be attempted again. The job will continue to be released until it has been attempted the maximum number of times allowed by your application. The maximum number of attempts is defined by the `--tries` switch used on the `queue:work` Artisan command. Alternatively, the maximum number of attempts may be defined on the job class itself. More information on running the queue worker [can be found below](#running-the-queue-worker). -->
-작업 처리 중 예외가 발생하면, 해당 작업은 자동으로 큐로 다시 반환되어 재시도하게 됩니다. 이 작업은 애플리케이션에서 허용한 최대 시도 횟수에 도달할 때까지 계속 반복됩니다. 최대 시도 횟수는 `queue:work` 아티즌 명령어에서 사용하는 `--tries` 옵션으로 설정하거나, 작업 클래스에서 직접 지정할 수도 있습니다. 큐 워커 실행에 대한 더 자세한 정보는 [can be found below](#running-the-queue-worker)에서 확인할 수 있습니다.
+작업이 처리되는 동안 예외가 발생하면, 해당 작업은 다시 시도될 수 있도록 자동으로 큐에 다시 반환됩니다. 작업은 애플리케이션에서 허용한 최대 시도 횟수에 도달할 때까지 계속 다시 반환됩니다. 최대 시도 횟수는 `queue:work` Artisan 명령어에서 사용하는 `--tries` 스위치로 정의됩니다. 또는 작업 클래스 자체에 최대 시도 횟수를 정의할 수도 있습니다. 큐 워커 실행에 대한 자세한 정보는 [can be found below](#running-the-queue-worker)에서 확인할 수 있습니다.
 
 <a name="manually-releasing-a-job"></a>
 <!-- #### Manually Releasing A Job -->
@@ -1354,7 +1354,7 @@ $this->release(10);
 #### Manually Failing A Job
 
 <!-- Occasionally you may need to manually mark a job as "failed". To do so, you may call the `fail` method: -->
-특정 경우에는 작업을 직접 "실패"로 표시해야 할 수도 있습니다. 이를 위해 `fail` 메서드를 호출할 수 있습니다.
+때로는 작업을 직접 "실패"로 표시해야 할 수도 있습니다. 이럴 때에는 `fail` 메서드를 호출하면 됩니다.
 
 ```
 /**
@@ -1398,7 +1398,7 @@ php artisan migrate
 ### Defining Batchable Jobs
 
 <!-- To define a batchable job, you should [create a queueable job](#creating-jobs) as normal; however, you should add the `Illuminate\Bus\Batchable` trait to the job class. This trait provides access to a `batch` method which may be used to retrieve the current batch that the job is executing within: -->
-일괄 처리에 포함될 작업은 일반적으로 [create a queueable job](#creating-jobs) 방식과 동일하게 생성하되, 작업 클래스에 `Illuminate\Bus\Batchable` 트레이트를 추가해야 합니다. 이 트레이트는 작업이 속한 현재 일괄(batch) 객체를 확인할 수 있는 `batch` 메서드를 제공합니다.
+배치 가능한 작업을 정의하려면 [create a queueable job](#creating-jobs) 문서에 따라 일반적인 큐 작업을 생성합니다. 다만 작업 클래스에 `Illuminate\Bus\Batchable` 트레이트를 추가해야 합니다. 이 트레이트는 현재 작업이 실행되고 있는 배치를 가져오는 데 사용할 수 있는 `batch` 메서드에 접근할 수 있게 해줍니다.
 
 ```
 <?php
@@ -1465,7 +1465,7 @@ return $batch->id;
 ```
 
 <!-- The batch's ID, which may be accessed via the `$batch->id` property, may be used to [query the Laravel command bus](#inspecting-batches) for information about the batch after it has been dispatched. -->
-`$batch->id` 속성을 통하여 일괄 처리의 ID를 확인할 수 있으며, 이 ID를 이용해 [query the Laravel command bus](#inspecting-batches) 문서의 설명에 따라 배치 정보를 조회할 수 있습니다.
+`$batch->id` 속성을 통하여 일괄 처리의 ID를 확인할 수 있으며, 배치를 디스패치한 뒤 이 ID를 이용해 [query the Laravel command bus](#inspecting-batches) 문서의 설명에 따라 배치 정보를 조회할 수 있습니다.
 
 > [!NOTE]
 > 일괄 처리 콜백(then, catch, finally 등)은 시리얼라이징되어 나중에 큐에서 실행되므로, 콜백 내에서는 `$this` 변수를 사용하지 말아야 합니다.
@@ -1475,7 +1475,7 @@ return $batch->id;
 #### Naming Batches
 
 <!-- Some tools such as Laravel Horizon and Laravel Telescope may provide more user-friendly debug information for batches if batches are named. To assign an arbitrary name to a batch, you may call the `name` method while defining the batch: -->
-Laravel Horizon, Laravel Telescope와 같은 일부 도구들은 일괄 처리에 이름을 지정하면 디버깅 및 관리가 더 편리해집니다. 일괄 작업 정의 시 `name` 메서드를 사용해 임의의 이름을 지정할 수 있습니다.
+Laravel Horizon이나 Laravel Telescope와 같은 도구에서는 배치에 이름이 있을 경우 디버깅 정보를 더 친절하게 제공합니다. 임의의 이름을 배치에 지정하려면, 배치 정의 시 `name` 메서드를 호출하세요.
 
 ```
 $batch = Bus::batch([
@@ -1490,7 +1490,7 @@ $batch = Bus::batch([
 #### Batch Connection & Queue
 
 <!-- If you would like to specify the connection and queue that should be used for the batched jobs, you may use the `onConnection` and `onQueue` methods. All batched jobs must execute within the same connection and queue: -->
-일괄 처리에 사용될 큐 연결(connection)과 큐(queue)를 지정하려면 `onConnection`과 `onQueue` 메서드를 사용하세요. 일괄 처리에 속한 모든 작업은 동일한 연결과 큐에서 실행되어야 합니다.
+배치로 처리되는 작업에 사용할 커넥션과 큐를 지정하고 싶을 때는 `onConnection` 및 `onQueue` 메서드를 사용할 수 있습니다. 주의할 점은, 배치 내의 모든 작업이 동일한 커넥션과 큐 내에서 실행되어야 한다는 것입니다.
 
 ```
 $batch = Bus::batch([
@@ -1532,7 +1532,7 @@ Bus::batch([
 ### Adding Jobs To Batches
 
 <!-- Sometimes it may be useful to add additional jobs to a batch from within a batched job. This pattern can be useful when you need to batch thousands of jobs which may take too long to dispatch during a web request. So, instead, you may wish to dispatch an initial batch of "loader" jobs that hydrate the batch with even more jobs: -->
-때때로, 일괄 처리 중 추가로 작업을 더 넣어야 하는 경우가 있습니다. 매우 많은(예: 수천 개) 작업을 한 번에 디스패치하기 어렵거나, 웹 요청 중에 디스패치하는 데 너무 오래 걸릴 수 있기 때문입니다. 이런 경우에는 "로더" 작업 몇 개로 처음 배치를 시작한 뒤, 그 작업 안에서 추가 작업을 일괄 처리에 실시간으로 주입(hydrate)하게 할 수 있습니다.
+때로는 배치 작업 안에서 해당 배치에 추가 작업을 더하는 것이 유용할 수 있습니다. 이 패턴은 수천 개의 작업을 배치로 처리해야 하는데, 웹 요청 중에 모두 디스패치하기에는 시간이 너무 오래 걸릴 수 있을 때 유용합니다. 이런 경우 먼저 "loader" 작업으로 이루어진 초기 배치를 디스패치하고, 이 작업들이 배치에 더 많은 작업을 채우도록 할 수 있습니다.
 
 ```
 $batch = Bus::batch([
@@ -1545,7 +1545,7 @@ $batch = Bus::batch([
 ```
 
 <!-- In this example, we will use the `LoadImportBatch` job to hydrate the batch with additional jobs. To accomplish this, we may use the `add` method on the batch instance that may be accessed via the job's `batch` method: -->
-이 예시에서 `LoadImportBatch` 작업은 실행 중에 추가 작업들을 일괄 처리에 주입하는 역할을 합니다. 이를 위해서는, 작업의 `batch` 메서드를 통해 얻을 수 있는 일괄 처리 인스턴스의 `add` 메서드를 활용합니다.
+이 예제에서는 `LoadImportBatch` 작업을 사용해 배치에 추가 작업을 채웁니다. 이를 수행하려면 작업의 `batch` 메서드를 통해 접근할 수 있는 배치 인스턴스에서 `add` 메서드를 사용할 수 있습니다.
 
 ```
 use App\Jobs\ImportContacts;
@@ -1576,7 +1576,7 @@ public function handle()
 ### Inspecting Batches
 
 <!-- The `Illuminate\Bus\Batch` instance that is provided to batch completion callbacks has a variety of properties and methods to assist you in interacting with and inspecting a given batch of jobs: -->
-일괄 처리 완료 콜백에서 전달받은 `Illuminate\Bus\Batch` 인스턴스에는, 해당 배치의 상태를 확인하거나 작업과 상호작용할 수 있는 다양한 속성과 메서드가 존재합니다.
+배치 완료 콜백에 전달되는 `Illuminate\Bus\Batch` 인스턴스는 주어진 작업 배치와 상호작용하고 이를 살펴보는 데 도움이 되는 다양한 속성과 메서드를 제공합니다.
 
 ```
 // The UUID of the batch...
@@ -1615,10 +1615,10 @@ $batch->cancelled();
 #### Returning Batches From Routes
 
 <!-- All `Illuminate\Bus\Batch` instances are JSON serializable, meaning you can return them directly from one of your application's routes to retrieve a JSON payload containing information about the batch, including its completion progress. This makes it convenient to display information about the batch's completion progress in your application's UI. -->
-모든 `Illuminate\Bus\Batch` 인스턴스는 JSON 직렬화가 가능하므로, 특정 일괄 처리에 대한 정보를 Laravel 라우트에서 바로 반환해 애플리케이션 UI에 진행 상황을 표시할 수 있습니다.
+모든 `Illuminate\Bus\Batch` 인스턴스는 JSON으로 직렬화할 수 있습니다. 즉, 애플리케이션의 라우트에서 직접 반환하여 완료 진행률을 포함한 배치 정보를 담은 JSON 페이로드를 가져올 수 있습니다. 이를 사용하면 애플리케이션 UI에서 배치의 완료 진행률 정보를 쉽게 표시할 수 있습니다.
 
 <!-- To retrieve a batch by its ID, you may use the `Bus` facade's `findBatch` method: -->
-일괄 처리 ID로 배치 정보를 가져오려면 `Bus` 파사드의 `findBatch` 메서드를 사용하세요.
+ID로 배치를 가져오려면 `Bus` 파사드의 `findBatch` 메서드를 사용할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\Bus;
@@ -1634,7 +1634,7 @@ Route::get('/batch/{batchId}', function (string $batchId) {
 ### Cancelling Batches
 
 <!-- Sometimes you may need to cancel a given batch's execution. This can be accomplished by calling the `cancel` method on the `Illuminate\Bus\Batch` instance: -->
-특정 일괄 처리의 실행을 취소해야 할 때, `Illuminate\Bus\Batch` 인스턴스의 `cancel` 메서드를 호출하면 됩니다.
+때로는 주어진 배치의 실행을 취소해야 할 수 있습니다. 이는 `Illuminate\Bus\Batch` 인스턴스에서 `cancel` 메서드를 호출하여 처리할 수 있습니다.
 
 ```
 /**
@@ -1678,14 +1678,14 @@ public function handle()
 ### Batch Failures
 
 <!-- When a batched job fails, the `catch` callback (if assigned) will be invoked. This callback is only invoked for the first job that fails within the batch. -->
-일괄 처리에 포함된 작업이 실패하면, (설정되어 있다면) `catch` 콜백이 호출됩니다. 이 콜백은 일괄 처리에서 처음 실패한 작업에 한해 호출됩니다.
+배치 작업이 실패하면 `catch` 콜백이 지정되어 있는 경우 호출됩니다. 이 콜백은 배치 안에서 처음 실패한 작업에 대해서만 호출됩니다.
 
 <a name="allowing-failures"></a>
 <!-- #### Allowing Failures -->
 #### Allowing Failures
 
 <!-- When a job within a batch fails, Laravel will automatically mark the batch as "cancelled". If you wish, you may disable this behavior so that a job failure does not automatically mark the batch as cancelled. This may be accomplished by calling the `allowFailures` method while dispatching the batch: -->
-기본적으로 일괄 처리 중 작업이 실패하면, Laravel은 해당 배치를 "취소됨"으로 자동 표시합니다. 이런 동작을 비활성화하여, 일부 작업 실패 시에도 일괄 처리가 자동으로 취소되지 않도록 하려면, 배치 디스패치 시 `allowFailures` 메서드를 호출하면 됩니다.
+배치 안의 작업이 실패하면 Laravel은 자동으로 배치를 "cancelled" 상태로 표시합니다. 원한다면 이 동작을 비활성화하여 작업 실패가 배치를 자동으로 취소 상태로 만들지 않도록 할 수 있습니다. 배치를 디스패치할 때 `allowFailures` 메서드를 호출하면 됩니다.
 
 ```
 $batch = Bus::batch([
@@ -1700,7 +1700,7 @@ $batch = Bus::batch([
 #### Retrying Failed Batch Jobs
 
 <!-- For convenience, Laravel provides a `queue:retry-batch` Artisan command that allows you to easily retry all of the failed jobs for a given batch. The `queue:retry-batch` command accepts the UUID of the batch whose failed jobs should be retried: -->
-Laravel은 배치 내에서 실패한 모든 작업을 손쉽게 재시도할 수 있도록 `queue:retry-batch` 아티즌 명령어를 제공합니다. 이 `queue:retry-batch` 명령어는 재시도하고자 하는 배치의 UUID를 인자로 받습니다.
+보다 편리하게, Laravel에서는 주어진 배치 내 실패한 모든 작업을 쉽게 재시도할 수 있도록 `queue:retry-batch` Artisan 명령어를 제공합니다. `queue:retry-batch` 명령은 재시도할 배치의 UUID를 인자로 받습니다.
 
 ```bash
 php artisan queue:retry-batch 32dbc76c-4f82-4749-b610-a639fe0099b5
@@ -1711,21 +1711,21 @@ php artisan queue:retry-batch 32dbc76c-4f82-4749-b610-a639fe0099b5
 ### Pruning Batches
 
 <!-- Without pruning, the `job_batches` table can accumulate records very quickly. To mitigate this, you should [schedule](/docs/8.x/scheduling) the `queue:prune-batches` Artisan command to run daily: -->
-정리 작업 없이 두면 `job_batches` 테이블에 레코드가 빠르게 쌓일 수 있습니다. 이를 방지하려면, `queue:prune-batches` 아티즌 명령어를 [schedule](/docs/8.x/scheduling) 등을 사용해 하루 한 번 실행되도록 예약하세요.
+정리하지 않으면 `job_batches` 테이블에 레코드가 매우 빠르게 쌓일 수 있습니다. 이를 완화하려면 `queue:prune-batches` Artisan 명령어가 매일 실행되도록 [schedule](/docs/8.x/scheduling)해야 합니다:
 
 ```
 $schedule->command('queue:prune-batches')->daily();
 ```
 
 <!-- By default, all finished batches that are more than 24 hours old will be pruned. You may use the `hours` option when calling the command to determine how long to retain batch data. For example, the following command will delete all batches that finished over 48 hours ago: -->
-기본적으로, 24시간 이상 경과한 완료된 일괄 처리 데이터는 모두 정리됩니다. 배치 데이터의 보관 기간을 직접 지정하려면 `hours` 옵션을 추가하세요. 아래 예시는, 48시간이 지난 모든 완료된 배치를 삭제합니다.
+기본적으로, 완료된 지 24시간이 넘은 일괄 처리 데이터는 모두 정리됩니다. 배치 데이터의 보관 기간을 직접 지정하려면 `hours` 옵션을 추가하세요. 아래 예시는, 48시간이 지난 모든 완료된 배치를 삭제합니다.
 
 ```
 $schedule->command('queue:prune-batches --hours=48')->daily();
 ```
 
 <!-- Sometimes, your `jobs_batches` table may accumulate batch records for batches that never completed successfully, such as batches where a job failed and that job was never retried successfully. You may instruct the `queue:prune-batches` command to prune these unfinished batch records using the `unfinished` option: -->
-또한, 실패한 작업의 재시도가 성공하지 못해 미완료 상태로 남아있는 `jobs_batches` 테이블의 배치 레코드가 쌓일 수 있는데, 이 경우 `queue:prune-batches` 명령에 `unfinished` 옵션을 추가해 미완료 배치 데이터도 정리할 수 있습니다.
+가끔, 작업 실패 후 성공적으로 재시도되지 않은 배치 등 완료되지 않은 배치 레코드가 `jobs_batches` 테이블에 쌓일 수 있습니다. `queue:prune-batches` 명령에 `unfinished` 옵션을 사용해 이러한 미완료 배치도 정리할 수 있습니다.
 
 ```
 $schedule->command('queue:prune-batches --hours=48 --unfinished=72')->daily();
@@ -1736,7 +1736,7 @@ $schedule->command('queue:prune-batches --hours=48 --unfinished=72')->daily();
 ## Queueing Closures
 
 <!-- Instead of dispatching a job class to the queue, you may also dispatch a closure. This is great for quick, simple tasks that need to be executed outside of the current request cycle. When dispatching closures to the queue, the closure's code content is cryptographically signed so that it can not be modified in transit: -->
-작업 클래스를 만들지 않고도, 클로저를 큐에 직접 디스패치할 수 있습니다. 간단하고 빠르게 처리할 작업을 요청 처리와 별도로 실행하고자 할 때 유용합니다. 클로저를 큐잉하면, 코드 내용이 암호화 서명되어 전송 중 절대 변조되지 않습니다.
+작업 클래스 대신 클로저(익명 함수)를 큐에 등록할 수도 있습니다. 이는 현재의 요청 사이클 외부에서 빠르고 간단하게 실행되어야 하는 작업에 매우 좋습니다. 클로저를 큐로 디스패치하면, 클로저 코드 내용이 암호학적으로 서명되어 전송 과정에서 위조될 수 없습니다.
 
 ```
 $podcast = App\Podcast::find(1);
@@ -1747,7 +1747,7 @@ dispatch(function () use ($podcast) {
 ```
 
 <!-- Using the `catch` method, you may provide a closure that should be executed if the queued closure fails to complete successfully after exhausting all of your queue's [configured retry attempts](#max-job-attempts-and-timeout): -->
-`catch` 메서드를 활용하면, 큐잉된 클로저가 [configured retry attempts](#max-job-attempts-and-timeout)까지 시도한 후에도 실패한 경우 실행할 클로저를 지정할 수 있습니다.
+`catch` 메서드를 사용하면 큐에 등록된 클로저가 큐의 [configured retry attempts](#max-job-attempts-and-timeout)를 모두 소진한 뒤에도 성공적으로 완료되지 못했을 때 실행할 클로저를 제공할 수 있습니다.
 
 ```
 use Throwable;
@@ -1768,7 +1768,7 @@ dispatch(function () use ($podcast) {
 ### The `queue:work` Command
 
 <!-- Laravel includes an Artisan command that will start a queue worker and process new jobs as they are pushed onto the queue. You may run the worker using the `queue:work` Artisan command. Note that once the `queue:work` command has started, it will continue to run until it is manually stopped or you close your terminal: -->
-Laravel에는 큐 워커를 시작해 새 작업이 큐에 들어올 때마다 바로 처리하도록 해주는 아티즌 명령어가 제공됩니다. `queue:work` 명령어를 사용하여 워커를 실행할 수 있습니다. `queue:work` 명령을 실행한 후에는 수동으로 중지하거나 터미널 창을 닫을 때까지 워커가 계속 동작합니다.
+Laravel에는 큐 워커를 시작하고 큐에 새 작업이 추가될 때 이를 처리하는 Artisan 명령어가 포함되어 있습니다. `queue:work` Artisan 명령어를 사용하여 워커를 실행할 수 있습니다. `queue:work` 명령어가 시작되면 직접 중지하거나 터미널을 닫을 때까지 계속 실행된다는 점에 유의하십시오.
 
 ```
 php artisan queue:work
@@ -1781,7 +1781,7 @@ php artisan queue:work
 큐 워커는 애플리케이션을 메모리에 올려둔 채로 장기간 실행되는 프로세스입니다. 따라서 워커 시작 이후 코드가 변경되어도 이를 감지하지 못합니다. 배포 과정에서 반드시 [restart your queue workers](#queue-workers-and-deployment)을 해주어야 하며, 이와 함께 애플리케이션에서 생성되거나 변경된 static 상태도 작업 간에 자동으로 초기화되지 않으니 주의하세요.
 
 <!-- Alternatively, you may run the `queue:listen` command. When using the `queue:listen` command, you don't have to manually restart the worker when you want to reload your updated code or reset the application state; however, this command is significantly less efficient than the `queue:work` command: -->
-또 다른 방법으로 `queue:listen` 명령어를 사용할 수도 있습니다. 이 `queue:listen` 명령어를 사용하면 코드가 변경된 이후나 애플리케이션 상태를 리셋해야 할 때 워커를 따로 재시작하지 않아도 됩니다. 그러나 `queue:work`에 비해 효율성이 많이 떨어짐에 유의해야 합니다.
+또는 `queue:listen` 명령어를 실행할 수 있습니다. `queue:listen` 명령어를 사용하면 업데이트된 코드를 다시 로드하거나 애플리케이션 상태를 초기화하고 싶을 때 워커를 수동으로 재시작할 필요가 없습니다. 하지만 이 명령어는 `queue:work` 명령어보다 훨씬 비효율적입니다.
 
 ```
 php artisan queue:listen
@@ -1792,21 +1792,21 @@ php artisan queue:listen
 #### Running Multiple Queue Workers
 
 <!-- To assign multiple workers to a queue and process jobs concurrently, you should simply start multiple `queue:work` processes. This can either be done locally via multiple tabs in your terminal or in production using your process manager's configuration settings. [When using Supervisor](#supervisor-configuration), you may use the `numprocs` configuration value. -->
-여러 워커를 큐에 할당해 동시에 작업을 처리하려면 `queue:work` 프로세스를 여러 개 동시 실행하면 됩니다. 로컬에서는 터미널을 여러 개 띄우거나, 운영 환경에서는 프로세스 관리자 설정으로 관리할 수 있습니다. Supervisor를 사용할 때는 [When using Supervisor](#supervisor-configuration) 문서에 설명된 `numprocs` 설정을 참고하세요.
+하나의 큐에 여러 워커를 할당하고 작업을 동시에 처리하려면 여러 `queue:work` 프로세스를 시작하면 됩니다. 로컬에서는 터미널의 여러 탭을 통해 실행할 수 있고, 프로덕션에서는 프로세스 매니저의 설정을 통해 실행할 수 있습니다. Supervisor를 사용할 때는 [When using Supervisor](#supervisor-configuration) 문서에 설명된 `numprocs` 설정 값을 사용할 수 있습니다.
 
 <a name="specifying-the-connection-queue"></a>
 <!-- #### Specifying The Connection & Queue -->
 #### Specifying The Connection & Queue
 
 <!-- You may also specify which queue connection the worker should utilize. The connection name passed to the `work` command should correspond to one of the connections defined in your `config/queue.php` configuration file: -->
-큐 워커가 사용할 큐 연결(connection)을 직접 지정할 수도 있습니다. 이때 `work` 명령에 전달하는 연결명은 반드시 `config/queue.php` 설정 파일에서 정의되어 있어야 합니다.
+워커가 사용할 큐 커넥션을 명시적으로 지정할 수도 있습니다. `work` 명령에 넘기는 커넥션 이름은 `config/queue.php` 설정 파일에 정의된 커넥션 중 하나여야 합니다.
 
 ```
 php artisan queue:work redis
 ```
 
 <!-- By default, the `queue:work` command only processes jobs for the default queue on a given connection. However, you may customize your queue worker even further by only processing particular queues for a given connection. For example, if all of your emails are processed in an `emails` queue on your `redis` queue connection, you may issue the following command to start a worker that only processes that queue: -->
-기본적으로 `queue:work` 명령어는 지정된 연결의 기본 큐의 작업만 처리합니다. 특정 큐만 선택해 처리하고 싶다면, 큐 워커를 더 세밀하게 제어할 수 있습니다. 예를 들어, 이메일 관련 작업이 `redis` 연결의 `emails` 큐에만 저장되어 있다면 아래 명령어로 해당 큐만 처리하는 워커를 띄울 수 있습니다.
+`queue:work` 명령은 기본적으로 주어진 커넥션에서 "기본 큐"에 등록된 작업만 처리합니다. 하지만, 특정 큐 이름만 지정해서 워커가 특정 큐의 작업만 처리하도록 더 세부적으로 제어할 수도 있습니다. 예를 들어, 모든 이메일을 `redis` 커넥션의 `emails` 큐로 처리하고 있다면, 해당 워커가 이 큐에 할당된 작업만 처리하도록 다음과 같이 명령어를 실행할 수 있습니다.
 
 ```
 php artisan queue:work redis --queue=emails
@@ -1817,14 +1817,14 @@ php artisan queue:work redis --queue=emails
 #### Processing A Specified Number Of Jobs
 
 <!-- The `--once` option may be used to instruct the worker to only process a single job from the queue: -->
-`--once` 옵션을 사용하면 워커가 한 건의 작업만 처리하고 종료하도록 할 수 있습니다.
+`--once` 옵션을 사용하면 워커가 큐에서 단일 작업만 처리하도록 지시할 수 있습니다.
 
 ```
 php artisan queue:work --once
 ```
 
 <!-- The `--max-jobs` option may be used to instruct the worker to process the given number of jobs and then exit. This option may be useful when combined with [Supervisor](#supervisor-configuration) so that your workers are automatically restarted after processing a given number of jobs, releasing any memory they may have accumulated: -->
-`--max-jobs` 옵션은 지정한 수만큼 작업을 처리한 후 워커를 종료하도록 합니다. 이 기능은 [Supervisor](#supervisor-configuration)와 함께 사용하면, 워커가 일정량의 작업을 소화한 뒤 자동으로 재시작되어 누적된 메모리를 해제할 수 있다는 장점이 있습니다.
+`--max-jobs` 옵션을 사용하면 워커가 지정한 수의 작업을 처리한 뒤 종료하도록 지시할 수 있습니다. 이 옵션은 [Supervisor](#supervisor-configuration)와 함께 사용할 때 유용할 수 있습니다. 지정된 수의 작업을 처리한 뒤 워커가 자동으로 재시작되므로, 워커가 누적했을 수 있는 메모리를 해제할 수 있습니다.
 
 ```
 php artisan queue:work --max-jobs=1000
@@ -1869,21 +1869,21 @@ php artisan queue:work --sleep=3
 #### Resource Considerations
 
 <!-- Daemon queue workers do not "reboot" the framework before processing each job. Therefore, you should release any heavy resources after each job completes. For example, if you are doing image manipulation with the GD library, you should free the memory with `imagedestroy` when you are done processing the image. -->
-데몬 방식 큐 워커는 각 작업 처리 전마다 프레임워크를 재시작하지 않습니다. 따라서, 작업 처리 후에는 반드시 무거운 리소스(예: GD 라이브러리를 사용한 이미지 조작)의 점유 메모리를 직접 해제해주어야 합니다. (예: 이미지 처리 후 `imagedestroy` 사용 등)
+데몬 큐 워커는 각 작업을 처리하기 전에 프레임워크를 다시 "부팅"하지 않습니다. 따라서 각 작업이 끝난 후 무거운 리소스는 직접 해제해 주어야 합니다. 예를 들어 GD 라이브러리로 이미지 처리 작업을 한다면, 이미지 처리 후 `imagedestroy`를 통해 메모리를 반드시 해제해야 합니다.
 
 <a name="queue-priorities"></a>
 <!-- ### Queue Priorities -->
 ### Queue Priorities
 
 <!-- Sometimes you may wish to prioritize how your queues are processed. For example, in your `config/queue.php` configuration file, you may set the default `queue` for your `redis` connection to `low`. However, occasionally you may wish to push a job to a `high` priority queue like so: -->
-가끔 큐 처리의 우선순위를 지정하고 싶을 수도 있습니다. 예를 들어, `config/queue.php` 설정에서 `redis` 연결의 기본 `queue`를 `low`로 지정해놓고, 매우 우선 처리해야 하는 작업은 다음과 같이 `high`라는 별도 큐로 보낼 수 있습니다.
+때로는 큐가 처리되는 방식에 우선순위를 지정하고 싶을 수 있습니다. 예를 들어 `config/queue.php` 설정 파일에서 `redis` 연결의 기본 `queue`를 `low`로 설정할 수 있습니다. 하지만 때때로 다음과 같이 작업을 `high` 우선순위 큐로 푸시하고 싶을 수 있습니다.
 
 ```
 dispatch((new Job)->onQueue('high'));
 ```
 
 <!-- To start a worker that verifies that all of the `high` queue jobs are processed before continuing to any jobs on the `low` queue, pass a comma-delimited list of queue names to the `work` command: -->
-`high` 큐의 작업이 모두 처리된 후에만 `low` 큐 작업을 처리하고 싶다면, 큐 이름들을 쉼표로 구분해서 `work` 명령어에 지정하면 됩니다.
+`low` 큐의 작업을 계속 처리하기 전에 모든 `high` 큐 작업이 처리되었는지 확인하는 워커를 시작하려면, 큐 이름을 쉼표로 구분한 목록으로 `work` 명령어에 전달합니다.
 
 ```
 php artisan queue:work --queue=high,low
@@ -1894,14 +1894,14 @@ php artisan queue:work --queue=high,low
 ### Queue Workers & Deployment
 
 <!-- Since queue workers are long-lived processes, they will not notice changes to your code without being restarted. So, the simplest way to deploy an application using queue workers is to restart the workers during your deployment process. You may gracefully restart all of the workers by issuing the `queue:restart` command: -->
-큐 워커는 장시간 실행되는 프로세스이므로, 코드에 변경이 생겨도 워커를 재시작하지 않으면 새로운 변경을 감지하지 못합니다. 따라서, 큐 워커를 사용하는 애플리케이션을 배포할 때는 워커를 함께 재시작해야 합니다. `queue:restart` 명령어를 실행하면 실행 중인 모든 워커에 현재 처리 중인 작업을 끝낸 후 종료하라는 신호를 보냅니다.
+큐 워커는 장시간 실행되는 프로세스이기 때문에, 코드를 변경하더라도 워커를 재시작하지 않으면 변경 사항을 인지하지 못합니다. 따라서 큐 워커를 사용하는 애플리케이션을 배포할 때 가장 간단한 방법은 배포 과정에서 워커를 재시작하는 것입니다. `queue:restart` 명령어를 사용하면 모든 워커를 정상적으로(현재 처리 중인 작업을 끝낸 뒤) 재시작할 수 있습니다.
 
 ```
 php artisan queue:restart
 ```
 
 <!-- This command will instruct all queue workers to gracefully exit after they finish processing their current job so that no existing jobs are lost. Since the queue workers will exit when the `queue:restart` command is executed, you should be running a process manager such as [Supervisor](#supervisor-configuration) to automatically restart the queue workers. -->
-이 명령어는 실행 중인 모든 큐 워커에게 안전하게 현재 작업만 마치면 종료하도록 지시하므로, 작업 유실 없이 코드 변경을 반영할 수 있습니다. `queue:restart` 명령이 실행되면 큐 워커가 종료되므로 자동 재시작을 위해 [Supervisor](#supervisor-configuration) 같은 프로세스 매니저를 꼭 함께 운영해야 합니다.
+이 명령어는 모든 큐 워커에게 현재 작업을 마친 뒤 정상적으로 종료하라고 지시합니다. 이때 기존 작업이 유실되지 않습니다. `queue:restart` 명령어가 실행되면 워커가 종료되므로, [Supervisor](#supervisor-configuration)와 같은 프로세스 매니저를 사용해 워커가 자동으로 재시작되도록 설정하는 것이 좋습니다.
 
 > [!TIP]
 > 큐 시스템은 [cache](/docs/8.x/cache)를 사용해 재시작 신호를 저장하므로, 애플리케이션에 반드시 적절한 캐시 드라이버가 설정되어 있는지 확인하세요.
@@ -1925,7 +1925,7 @@ php artisan queue:restart
 #### Worker Timeouts
 
 <!-- The `queue:work` Artisan command exposes a `--timeout` option. If a job is processing for longer than the number of seconds specified by the timeout value, the worker processing the job will exit with an error. Typically, the worker will be restarted automatically by a [process manager configured on your server](#supervisor-configuration): -->
-`queue:work` 아티즌 명령어는 `--timeout` 옵션을 제공합니다. 지정한 시간(초) 이상 작업 처리가 진행되면 워커가 오류와 함께 종료됩니다. 일반적으로, [process manager configured on your server](#supervisor-configuration)가 워커를 자동 재시작하게 됩니다.
+`queue:work` 아티즌 명령어는 `--timeout` 옵션을 제공합니다. 작업 처리가 지정한 시간(초)보다 오래 걸리면 워커가 오류와 함께 종료됩니다. 일반적으로, [process manager configured on your server](#supervisor-configuration)가 워커를 자동 재시작하게 됩니다.
 
 ```bash
 php artisan queue:work --timeout=60
@@ -1942,10 +1942,10 @@ php artisan queue:work --timeout=60
 ## Supervisor Configuration
 
 <!-- In production, you need a way to keep your `queue:work` processes running. A `queue:work` process may stop running for a variety of reasons, such as an exceeded worker timeout or the execution of the `queue:restart` command. -->
-운영 환경에서는 `queue:work` 프로세스를 항상 실행되도록 관리해야 합니다. `queue:work` 프로세스는 워커 타임아웃이 초과되거나, `queue:restart` 명령이 실행되는 등 다양한 이유로 종료될 수 있습니다.
+프로덕션 환경에서는 `queue:work` 프로세스가 계속 실행되도록 유지하는 방법이 필요합니다. `queue:work` 프로세스는 워커 타임아웃 초과나 `queue:restart` 명령어 실행 등 다양한 이유로 중지될 수 있습니다.
 
 <!-- For this reason, you need to configure a process monitor that can detect when your `queue:work` processes exit and automatically restart them. In addition, process monitors can allow you to specify how many `queue:work` processes you would like to run concurrently. Supervisor is a process monitor commonly used in Linux environments and we will discuss how to configure it in the following documentation. -->
-따라서, `queue:work` 프로세스가 종료되었을 때 이를 감지해서 자동으로 재시작해주는 프로세스 모니터링 툴이 필요합니다. 뿐만 아니라, 프로세스 모니터를 이용하면 동시에 여러 개의 `queue:work` 프로세스를 원하는 만큼 실행할 수도 있습니다. Supervisor는 리눅스 환경에서 가장 널리 사용되는 프로세스 모니터이며, 아래 문서에서 Supervisor 설정 방법에 대해 살펴보겠습니다.
+이러한 이유로 `queue:work` 프로세스가 종료되는 것을 감지하고 자동으로 다시 시작할 수 있는 프로세스 모니터를 설정해야 합니다. 또한 프로세스 모니터를 사용하면 동시에 실행할 `queue:work` 프로세스 수를 지정할 수 있습니다. Supervisor는 Linux 환경에서 흔히 사용되는 프로세스 모니터이며, 다음 문서에서 설정 방법을 설명합니다.
 
 <a name="installing-supervisor"></a>
 
@@ -1953,7 +1953,7 @@ php artisan queue:work --timeout=60
 #### Installing Supervisor
 
 <!-- Supervisor is a process monitor for the Linux operating system, and will automatically restart your `queue:work` processes if they fail. To install Supervisor on Ubuntu, you may use the following command: -->
-Supervisor는 리눅스 운영체제용 프로세스 모니터링 툴로, `queue:work` 프로세스가 실패하면 자동으로 재시작해줍니다. Ubuntu에서 Supervisor를 설치하려면 다음 명령어를 사용합니다.
+Supervisor는 Linux 운영 체제용 프로세스 모니터이며, `queue:work` 프로세스가 실패하면 자동으로 다시 시작합니다. Ubuntu에 Supervisor를 설치하려면 다음 명령어를 사용할 수 있습니다.
 
 
 <!--     sudo apt-get install supervisor -->
@@ -1968,7 +1968,7 @@ Supervisor는 리눅스 운영체제용 프로세스 모니터링 툴로, `queue
 #### Configuring Supervisor
 
 <!-- Supervisor configuration files are typically stored in the `/etc/supervisor/conf.d` directory. Within this directory, you may create any number of configuration files that instruct supervisor how your processes should be monitored. For example, let's create a `laravel-worker.conf` file that starts and monitors `queue:work` processes: -->
-Supervisor 설정 파일은 보통 `/etc/supervisor/conf.d` 디렉터리에 저장됩니다. 이 디렉터리 안에, 감시할 프로세스에 대한 Supervisor 설정 파일을 원하는 만큼 생성할 수 있습니다. 예를 들어, `queue:work` 프로세스를 시작하고 감시하는 `laravel-worker.conf` 파일을 아래와 같이 작성할 수 있습니다.
+Supervisor 설정 파일은 일반적으로 `/etc/supervisor/conf.d` 디렉터리에 저장됩니다. 이 디렉터리 안에서 프로세스를 어떻게 모니터링해야 하는지 supervisor에 알려주는 설정 파일을 원하는 만큼 만들 수 있습니다. 예를 들어 `queue:work` 프로세스를 시작하고 모니터링하는 `laravel-worker.conf` 파일을 만들어 보겠습니다.
 
 ```ini
 [program:laravel-worker]
@@ -1996,7 +1996,7 @@ stopwaitsecs=3600
 #### Starting Supervisor
 
 <!-- Once the configuration file has been created, you may update the Supervisor configuration and start the processes using the following commands: -->
-설정 파일을 만들었으면, 아래 명령어로 Supervisor 설정을 갱신하고, 프로세스를 시작할 수 있습니다.
+설정 파일을 만든 후에는 다음 명령어를 사용하여 Supervisor 설정을 갱신하고 프로세스를 시작할 수 있습니다.
 
 ```bash
 sudo supervisorctl reread
@@ -2007,7 +2007,7 @@ sudo supervisorctl start laravel-worker:*
 ```
 
 <!-- For more information on Supervisor, consult the [Supervisor documentation](http://supervisord.org/index.html). -->
-Supervisor에 대한 더 자세한 내용은 [Supervisor documentation](http://supervisord.org/index.html)를 참고하세요.
+Supervisor에 대한 자세한 내용은 [Supervisor documentation](http://supervisord.org/index.html)를 참고하십시오.
 
 <a name="dealing-with-failed-jobs"></a>
 <!-- ## Dealing With Failed Jobs -->
@@ -2023,21 +2023,21 @@ php artisan migrate
 ```
 
 <!-- When running a [queue worker](#running-the-queue-worker) process, you may specify the maximum number of times a job should be attempted using the `--tries` switch on the `queue:work` command. If you do not specify a value for the `--tries` option, jobs will only be attempted once or as many times as specified by the job class' `$tries` property: -->
-[queue worker](#running-the-queue-worker) 프로세스를 실행할 때, `queue:work` 명령어의 `--tries` 옵션을 사용해 한 작업당 최대 시도 횟수를 지정할 수 있습니다. 만약 `--tries` 옵션을 직접 설정하지 않으면, 작업은 한 번만 시도되거나 작업 클래스의 `$tries` 속성에 지정된 만큼만 시도됩니다.
+[queue worker](#running-the-queue-worker) 프로세스를 실행할 때, `queue:work` 명령어의 `--tries` 스위치를 사용하여 작업을 최대 몇 번까지 시도할지 지정할 수 있습니다. `--tries` 옵션 값을 지정하지 않으면, 작업은 한 번만 시도되거나 작업 클래스의 `$tries` 속성에 지정된 횟수만큼 시도됩니다.
 
 ```
 php artisan queue:work redis --tries=3
 ```
 
 <!-- Using the `--backoff` option, you may specify how many seconds Laravel should wait before retrying a job that has encountered an exception. By default, a job is immediately released back onto the queue so that it may be attempted again: -->
-`--backoff` 옵션을 사용하면, 예외가 발생한 작업을 재시도하기 전에 Laravel이 기다릴 시간을 초 단위로 지정할 수 있습니다. 기본적으로 작업은 즉시 다시 시도할 수 있도록 큐에 반환됩니다.
+`--backoff` 옵션을 사용하면 예외가 발생한 작업을 다시 시도하기 전에 Laravel이 몇 초 동안 기다려야 하는지 지정할 수 있습니다. 기본적으로 작업은 즉시 다시 큐로 반환되어 다시 시도될 수 있습니다.
 
 ```
 php artisan queue:work redis --tries=3 --backoff=3
 ```
 
 <!-- If you would like to configure how many seconds Laravel should wait before retrying a job that has encountered an exception on a per-job basis, you may do so by defining a `backoff` property on your job class: -->
-작업별로 예외 발생 시 재시도 전 대기 시간을 각기 다르게 지정하고 싶다면, 작업 클래스에 `backoff` 속성을 정의할 수 있습니다.
+작업별로 예외 발생 시 재시도 전 대기 시간(초)을 각기 다르게 지정하고 싶다면, 작업 클래스에 `backoff` 속성을 정의할 수 있습니다.
 
 ```
 /**
@@ -2064,7 +2064,7 @@ public function backoff()
 ```
 
 <!-- You may easily configure "exponential" backoffs by returning an array of backoff values from the `backoff` method. In this example, the retry delay will be 1 second for the first retry, 5 seconds for the second retry, and 10 seconds for the third retry: -->
-"지수 형태"의 재시도 대기 시간을 지정하려면, `backoff` 메서드가 대기 시간 배열을 반환하게 만들면 됩니다. 아래 예시에서 첫 번째 재시도는 1초, 두 번째는 5초, 세 번째는 10초 대기 후 시도합니다.
+여러 번의 재시도에 대해 "지수형(exponential) 백오프" 방식으로 대기 시간을 지정하려면, `backoff` 메서드에서 배열을 반환하면 됩니다. 아래 예시에서는 첫 번째 재시도 시 1초, 두 번째는 5초, 세 번째는 10초 동안 기다린 뒤 다시 시도합니다.
 
 ```
 /**
@@ -2083,7 +2083,7 @@ public function backoff()
 ### Cleaning Up After Failed Jobs
 
 <!-- When a particular job fails, you may want to send an alert to your users or revert any actions that were partially completed by the job. To accomplish this, you may define a `failed` method on your job class. The `Throwable` instance that caused the job to fail will be passed to the `failed` method: -->
-특정 작업이 실패할 경우, 사용자에게 알림을 전송하거나, 작업이 일부만 완료한 경우 취소 또는 롤백 같은 추가 처리가 필요할 수 있습니다. 이런 경우 작업 클래스에 `failed` 메서드를 정의할 수 있습니다. 작업이 실패한 원인이 담긴 `Throwable` 인스턴스가 `failed` 메서드에 전달됩니다.
+특정 작업이 실패하면 사용자에게 알림을 보내거나, 작업에서 부분적으로 완료된 동작을 되돌리고 싶을 수 있습니다. 이를 위해 작업 클래스에 `failed` 메서드를 정의할 수 있습니다. 작업 실패의 원인이 된 `Throwable` 인스턴스가 `failed` 메서드에 전달됩니다.
 
 ```
 <?php
@@ -2152,21 +2152,21 @@ class ProcessPodcast implements ShouldQueue
 ### Retrying Failed Jobs
 
 <!-- To view all of the failed jobs that have been inserted into your `failed_jobs` database table, you may use the `queue:failed` Artisan command: -->
-`failed_jobs` 데이터베이스 테이블에 기록된 모든 실패한 작업을 조회하려면, `queue:failed` 아티즌 명령어를 사용할 수 있습니다.
+`failed_jobs` 데이터베이스 테이블에 삽입된 모든 실패한 작업을 보려면 `queue:failed` Artisan 명령어를 사용할 수 있습니다.
 
 ```
 php artisan queue:failed
 ```
 
 <!-- The `queue:failed` command will list the job ID, connection, queue, failure time, and other information about the job. The job ID may be used to retry the failed job. For instance, to retry a failed job that has an ID of `ce7bb17c-cdd8-41f0-a8ec-7b4fef4e5ece`, issue the following command: -->
-`queue:failed` 명령은 작업 ID, 연결명, 큐명, 실패 시간 등 다양한 정보를 보여줍니다. 여기에서 확인한 작업 ID를 사용해, 해당 작업을 개별적으로 재시도할 수 있습니다. 예를 들어, ID가 `ce7bb17c-cdd8-41f0-a8ec-7b4fef4e5ece`인 실패한 작업을 재시도하려면 다음과 같이 명령어를 입력합니다.
+`queue:failed` 명령어는 작업 ID, 연결, 큐, 실패 시간 및 작업에 대한 기타 정보를 나열합니다. 작업 ID는 실패한 작업을 다시 시도하는 데 사용할 수 있습니다. 예를 들어 ID가 `ce7bb17c-cdd8-41f0-a8ec-7b4fef4e5ece`인 실패한 작업을 다시 시도하려면 다음 명령어를 실행합니다.
 
 ```
 php artisan queue:retry ce7bb17c-cdd8-41f0-a8ec-7b4fef4e5ece
 ```
 
 <!-- If necessary, you may pass multiple IDs to the command: -->
-필요하다면 ID 여러 개를 동시에 인자로 넘겨 여러 작업을 한꺼번에 재시도할 수도 있습니다.
+여러 작업을 한 번에 재시도하려면, 여러 ID를 공백으로 구분해 전달할 수 있습니다:
 
 ```
 php artisan queue:retry ce7bb17c-cdd8-41f0-a8ec-7b4fef4e5ece 91401d2c-0784-4f43-824c-34f94a33c24d
@@ -2180,14 +2180,14 @@ php artisan queue:retry --queue=name
 ```
 
 <!-- To retry all of your failed jobs, execute the `queue:retry` command and pass `all` as the ID: -->
-모든 실패한 작업을 재시도하려면, `queue:retry` 명령을 실행하면서 ID 대신 `all`을 넘기세요.
+모든 실패한 작업을 다시 시도하려면 `queue:retry` 명령어를 실행하고 ID로 `all`을 전달합니다.
 
 ```
 php artisan queue:retry all
 ```
 
 <!-- If you would like to delete a failed job, you may use the `queue:forget` command: -->
-실패한 작업을 삭제하려면, `queue:forget` 명령을 사용할 수 있습니다.
+실패한 작업을 삭제하고 싶다면 `queue:forget` 명령어를 사용할 수 있습니다.
 
 ```
 php artisan queue:forget 91401d2c-0784-4f43-824c-34f94a33c24d
@@ -2197,7 +2197,7 @@ php artisan queue:forget 91401d2c-0784-4f43-824c-34f94a33c24d
 > [Horizon](/docs/8.x/horizon)을 사용하는 경우, `queue:forget` 대신 `horizon:forget` 명령어로 실패한 작업을 삭제하세요.
 
 <!-- To delete all of your failed jobs from the `failed_jobs` table, you may use the `queue:flush` command: -->
-`failed_jobs` 테이블에 있는 모든 실패한 작업을 한꺼번에 삭제하려면, `queue:flush` 명령을 실행하세요.
+`failed_jobs` 테이블에서 모든 실패한 작업을 삭제하려면 `queue:flush` 명령어를 사용할 수 있습니다.
 
 ```
 php artisan queue:flush
@@ -2208,10 +2208,10 @@ php artisan queue:flush
 ### Ignoring Missing Models
 
 <!-- When injecting an Eloquent model into a job, the model is automatically serialized before being placed on the queue and re-retrieved from the database when the job is processed. However, if the model has been deleted while the job was waiting to be processed by a worker, your job may fail with a `ModelNotFoundException`. -->
-Eloquent 모델 인스턴스를 작업에 주입하는 경우, 작업이 큐에 올라갈 땐 모델이 직렬화되고, 작업이 처리될 때 데이터베이스에서 다시 조회됩니다. 하지만 만약 작업이 대기 중인 사이 모델이 삭제되었다면, 이 작업은 `ModelNotFoundException`으로 실패할 수 있습니다.
+Eloquent 모델을 작업에 주입하면, 모델은 큐에 들어가기 전에 자동으로 직렬화되고 작업이 처리될 때 데이터베이스에서 다시 조회됩니다. 하지만 작업이 워커에 의해 처리되기를 기다리는 동안 모델이 삭제되었다면, 작업은 `ModelNotFoundException`으로 실패할 수 있습니다.
 
 <!-- For convenience, you may choose to automatically delete jobs with missing models by setting your job's `deleteWhenMissingModels` property to `true`. When this property is set to `true`, Laravel will quietly discard the job without raising an exception: -->
-이런 경우, 작업 클래스의 `deleteWhenMissingModels` 속성을 `true`로 설정하면, 존재하지 않는 모델이 걸린 작업을 자동으로 조용히 삭제할 수 있습니다. 이 속성이 `true`이면 해당 작업은 예외를 발생시키지 않고 자동으로 폐기됩니다.
+편의를 위해 작업의 `deleteWhenMissingModels` 속성을 `true`로 설정하여 모델이 누락된 작업을 자동으로 삭제하도록 선택할 수 있습니다. 이 속성이 `true`로 설정되면 Laravel은 예외를 발생시키지 않고 작업을 조용히 버립니다.
 
 ```
 /**
@@ -2245,20 +2245,20 @@ php artisan queue:prune-failed --hours=48
 ### Storing Failed Jobs In DynamoDB
 
 <!-- Laravel also provides support for storing your failed job records in [DynamoDB](https://aws.amazon.com/dynamodb) instead of a relational database table. However, you must create a DynamoDB table to store all of the failed job records. Typically, this table should be named `failed_jobs`, but you should name the table based on the value of the `queue.failed.table` configuration value within your application's `queue` configuration file. -->
-Laravel은 실패한 작업 기록을 관계형 데이터베이스 테이블 대신 [DynamoDB](https://aws.amazon.com/dynamodb)에 저장하는 것도 지원합니다. 이를 위해서는 실패한 작업 레코드를 저장할 DynamoDB 테이블을 미리 생성해야 합니다. 이 테이블의 기본값 추천 이름은 `failed_jobs`이지만, 실제로는 애플리케이션의 `queue` 설정 파일 내 `queue.failed.table` 값에 맞게 지정하면 됩니다.
+Laravel에서는 관계형 데이터베이스 대신 [DynamoDB](https://aws.amazon.com/dynamodb)에 실패한 작업을 저장할 수도 있습니다. 이 경우, 모든 실패 기록을 저장할 DynamoDB 테이블을 먼저 생성해야 합니다. 이 테이블의 이름은 보통 `failed_jobs`로 지정하지만, 애플리케이션의 `queue` 설정 파일 내 `queue.failed.table` 설정값에 맞추면 됩니다.
 
 <!-- The `failed_jobs` table should have a string primary partition key named `application` and a string primary sort key named `uuid`. The `application` portion of the key will contain your application's name as defined by the `name` configuration value within your application's `app` configuration file. Since the application name is part of the DynamoDB table's key, you can use the same table to store failed jobs for multiple Laravel applications. -->
-`failed_jobs` 테이블은 문자열 타입의 기본 파티션 키 `application`과 문자열 타입의 기본 소트 키 `uuid`를 가져야 합니다. `application` 값에는 애플리케이션의 `app` 설정 파일의 `name` 값이 들어갑니다. 따라서 여러 Laravel 애플리케이션의 실패 작업을 한 테이블에 구분하여 저장할 수 있습니다.
+`failed_jobs` 테이블에는 `application`이라는 문자열 기본 파티션 키와 `uuid`라는 문자열 기본 정렬 키가 있어야 합니다. 키의 `application` 부분에는 애플리케이션의 `app` 설정 파일 안에 있는 `name` 설정 값으로 정의된 애플리케이션 이름이 들어갑니다. 애플리케이션 이름이 DynamoDB 테이블 키의 일부이므로, 같은 테이블을 사용하여 여러 Laravel 애플리케이션의 실패한 작업을 저장할 수 있습니다.
 
 <!-- In addition, ensure that you install the AWS SDK so that your Laravel application can communicate with Amazon DynamoDB: -->
-또한, Laravel 애플리케이션이 Amazon DynamoDB와 통신할 수 있도록 AWS SDK를 설치해야 합니다.
+또한, Laravel 애플리케이션이 Amazon DynamoDB와 통신할 수 있도록 아래 명령어로 AWS SDK를 설치해야 합니다.
 
 ```nothing
 composer require aws/aws-sdk-php
 ```
 
 <!-- Next, set the `queue.failed.driver` configuration option's value to `dynamodb`. In addition, you should define `key`, `secret`, and `region` configuration options within the failed job configuration array. These options will be used to authenticate with AWS. When using the `dynamodb` driver, the `queue.failed.database` configuration option is unnecessary: -->
-그 다음, 설정 파일에서 `queue.failed.driver` 옵션을 `dynamodb`로 지정해야 합니다. 추가로, 실패 작업 설정 배열에 `key`, `secret`, `region` 값을 지정해야 하며, 이는 AWS 인증에 사용됩니다. `dynamodb` 드라이버를 사용할 때는 `queue.failed.database` 옵션을 설정할 필요가 없습니다.
+다음으로 `queue.failed.driver` 설정 옵션 값을 `dynamodb`로 설정합니다. 또한 실패한 작업 설정 배열 안에 `key`, `secret`, `region` 설정 옵션을 정의해야 합니다. 이 옵션들은 AWS 인증에 사용됩니다. `dynamodb` 드라이버를 사용할 때는 `queue.failed.database` 설정 옵션이 필요하지 않습니다.
 
 ```php
 'failed' => [
@@ -2275,7 +2275,7 @@ composer require aws/aws-sdk-php
 ### Disabling Failed Job Storage
 
 <!-- You may instruct Laravel to discard failed jobs without storing them by setting the `queue.failed.driver` configuration option's value to `null`. Typically, this may be accomplished via the `QUEUE_FAILED_DRIVER` environment variable: -->
-실패한 작업을 저장하지 않고 바로 폐기하고 싶다면, 설정에서 `queue.failed.driver` 값에 `null`을 지정하면 됩니다. 일반적으로는 환경 변수 `QUEUE_FAILED_DRIVER`로 설정할 수 있습니다.
+`queue.failed.driver` 설정 옵션 값을 `null`로 설정하여 Laravel이 실패한 작업을 저장하지 않고 폐기하도록 지시할 수 있습니다. 일반적으로 이는 `QUEUE_FAILED_DRIVER` 환경 변수를 통해 설정할 수 있습니다.
 
 ```
 QUEUE_FAILED_DRIVER=null
@@ -2286,7 +2286,7 @@ QUEUE_FAILED_DRIVER=null
 ### Failed Job Events
 
 <!-- If you would like to register an event listener that will be invoked when a job fails, you may use the `Queue` facade's `failing` method. For example, we may attach a closure to this event from the `boot` method of the `AppServiceProvider` that is included with Laravel: -->
-작업이 실패했을 때 호출되는 이벤트 리스너를 등록하려면, `Queue` 파사드의 `failing` 메서드를 사용할 수 있습니다. 예를 들어, Laravel에 포함된 `AppServiceProvider`의 `boot` 메서드에서 아래처럼 이벤트 리스너를 등록할 수 있습니다.
+작업이 실패했을 때 호출될 이벤트 리스너를 등록하고 싶다면 `Queue` 파사드의 `failing` 메서드를 사용할 수 있습니다. 예를 들어 Laravel에 포함된 `AppServiceProvider`의 `boot` 메서드에서 이 이벤트에 클로저를 연결할 수 있습니다.
 
 ```
 <?php
@@ -2333,14 +2333,14 @@ class AppServiceProvider extends ServiceProvider
 > [Horizon](/docs/8.x/horizon)을 사용하는 경우, 작업을 비울 때는 `queue:clear` 대신 `horizon:clear` 명령을 사용하세요.
 
 <!-- If you would like to delete all jobs from the default queue of the default connection, you may do so using the `queue:clear` Artisan command: -->
-기본 연결의 기본 큐에서 모든 작업을 삭제하려면 `queue:clear` 아티즌 명령어를 사용합니다.
+기본 연결의 기본 큐에서 모든 작업을 삭제하려면 `queue:clear` Artisan 명령어를 사용할 수 있습니다.
 
 ```
 php artisan queue:clear
 ```
 
 <!-- You may also provide the `connection` argument and `queue` option to delete jobs from a specific connection and queue: -->
-특정 연결 및 큐의 작업만 삭제하고 싶다면, 인수로 `connection`을, 옵션으로 `queue`를 지정할 수 있습니다.
+특정 연결과 큐에서 작업을 삭제하려면 `connection` 인수와 `queue` 옵션을 함께 제공할 수도 있습니다.
 
 ```
 php artisan queue:clear redis --queue=emails
@@ -2354,17 +2354,17 @@ php artisan queue:clear redis --queue=emails
 ## Monitoring Your Queues
 
 <!-- If your queue receives a sudden influx of jobs, it could become overwhelmed, leading to a long wait time for jobs to complete. If you wish, Laravel can alert you when your queue job count exceeds a specified threshold. -->
-큐에 갑자기 많은 작업이 밀려오면, 큐가 과부하되어 작업이 완료되기까지 오래 기다릴 수 있습니다. Laravel은 큐에 쌓인 작업이 특정 임계값을 넘을 경우 알림을 받을 수 있도록 지원합니다.
+큐에 갑작스럽게 많은 작업이 쌓이면 처리가 느려질 수 있고, 작업 대기 시간이 길어질 수 있습니다. 필요하다면, Laravel에서 큐에 쌓인 작업 수가 지정한 임계치를 초과했을 때 알림을 받을 수 있습니다.
 
 <!-- To get started, you should schedule the `queue:monitor` command to [run every minute](/docs/8.x/scheduling). The command accepts the names of the queues you wish to monitor as well as your desired job count threshold: -->
-먼저, [run every minute](/docs/8.x/scheduling) 문서에 따라 매분 실행하도록 `queue:monitor` 명령어를 스케줄링해야 합니다. 이 명령은 모니터링할 큐 이름과 원하는 작업 수 임계값을 인자로 받습니다.
+시작하려면 `queue:monitor` 명령어가 [run every minute](/docs/8.x/scheduling) 실행되도록 예약해야 합니다. 이 명령어는 모니터링할 큐 이름과 원하는 잡 수 임계값을 인수로 받습니다:
 
 ```bash
 php artisan queue:monitor redis:default,redis:deployments --max=100
 ```
 
 <!-- Scheduling this command alone is not enough to trigger a notification alerting you of the queue's overwhelmed status. When the command encounters a queue that has a job count exceeding your threshold, an `Illuminate\Queue\Events\QueueBusy` event will be dispatched. You may listen for this event within your application's `EventServiceProvider` in order to send a notification to you or your development team: -->
-이 명령만 단독으로 스케줄하면 알림이 자동 발송되지는 않습니다. 큐의 작업 수가 임계값을 넘을 때마다 `Illuminate\Queue\Events\QueueBusy` 이벤트가 발생합니다. 이 이벤트를 앱의 `EventServiceProvider`에서 수신하여 원하는 대로(예: 개발팀에게 알림 발송) 처리할 수 있습니다.
+이 명령어를 스케줄링하는 것만으로는 알림이 자동 발송되지는 않습니다. 명령어가 큐 작업 수가 임계값을 넘는 큐를 감지하면, `Illuminate\Queue\Events\QueueBusy` 이벤트가 발생합니다. 이 이벤트를 `EventServiceProvider`에서 감지하여 직접 알림을 보낼 수 있습니다.
 
 ```php
 use App\Notifications\QueueHasLongWaitTime;
@@ -2395,7 +2395,7 @@ public function boot()
 ## Job Events
 
 <!-- Using the `before` and `after` methods on the `Queue` [facade](/docs/8.x/facades), you may specify callbacks to be executed before or after a queued job is processed. These callbacks are a great opportunity to perform additional logging or increment statistics for a dashboard. Typically, you should call these methods from the `boot` method of a [service provider](/docs/8.x/providers). For example, we may use the `AppServiceProvider` that is included with Laravel: -->
-`Queue` [facade](/docs/8.x/facades)의 `before`, `after` 메서드를 이용해, 큐잉된 작업이 실행되기 전후에 호출할 콜백을 지정할 수 있습니다. 이 방법을 사용하면 추가적인 로그를 남기거나, 대시보드 통계를 위한 값을 증가시키는 등 다양한 부가 처리를 쉽게 할 수 있습니다. 보통 이러한 코드는 [service provider](/docs/8.x/providers)의 `boot` 메서드에서 호출하는 것이 좋습니다. 아래 예시처럼, Laravel에 포함된 `AppServiceProvider`를 사용할 수 있습니다.
+`Queue` [facade](/docs/8.x/facades)의 `before` 및 `after` 메서드를 사용하면 큐 작업이 처리되기 전이나 후에 실행할 콜백을 지정할 수 있습니다. 이러한 콜백은 추가 로깅을 수행하거나 대시보드의 통계 수치를 증가시키는 데 유용합니다. 일반적으로 [service provider](/docs/8.x/providers)의 `boot` 메서드에서 이러한 메서드를 호출해야 합니다. 예를 들어 Laravel에 포함된 `AppServiceProvider`를 사용할 수 있습니다:
 
 ```
 <?php
@@ -2442,7 +2442,7 @@ class AppServiceProvider extends ServiceProvider
 ```
 
 <!-- Using the `looping` method on the `Queue` [facade](/docs/8.x/facades), you may specify callbacks that execute before the worker attempts to fetch a job from a queue. For example, you might register a closure to rollback any transactions that were left open by a previously failed job: -->
-`Queue` [facade](/docs/8.x/facades)의 `looping` 메서드를 사용하면 워커가 큐에서 작업을 가져오기 전에 실행할 콜백을 지정할 수도 있습니다. 예를 들어, 이전 작업 실패로 열린 트랜잭션이 남아 있다면 이 콜백에서 롤백 처리를 할 수 있습니다.
+`Queue` [facade](/docs/8.x/facades)의 `looping` 메서드를 사용하면 워커가 큐에서 잡을 가져오기 전에 실행할 콜백을 지정할 수 있습니다. 예를 들어, 이전에 실패한 잡이 열어 둔 채로 남긴 트랜잭션을 롤백하는 클로저를 등록할 수 있습니다.
 
 ```
 use Illuminate\Support\Facades\DB;

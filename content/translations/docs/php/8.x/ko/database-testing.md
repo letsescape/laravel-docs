@@ -26,14 +26,14 @@
 ## Introduction
 
 <!-- Laravel provides a variety of helpful tools and assertions to make it easier to test your database driven applications. In addition, Laravel model factories and seeders make it painless to create test database records using your application's Eloquent models and relationships. We'll discuss all of these powerful features in the following documentation. -->
-Laravel은 데이터베이스 기반 애플리케이션을 테스트하기 위한 다양한 유용한 도구와 assertion을 제공합니다. 또한, Eloquent 모델 팩토리와 시더(Seeder)를 사용하면 애플리케이션의 Eloquent 모델과 그 연관관계를 활용해 테스트용 데이터베이스 레코드를 손쉽게 생성할 수 있습니다. 이 문서에서는 이러한 강력한 기능들을 모두 다룹니다.
+Laravel은 데이터베이스 기반 애플리케이션을 더 쉽게 테스트할 수 있도록 다양한 유용한 도구와 어서션을 제공합니다. 또한 Laravel 모델 팩토리와 시더를 사용하면 애플리케이션의 Eloquent 모델과 연관관계를 이용해 테스트용 데이터베이스 레코드를 손쉽게 만들 수 있습니다. 이어지는 문서에서는 이러한 강력한 기능들을 모두 살펴보겠습니다.
 
 <a name="resetting-the-database-after-each-test"></a>
 <!-- ### Resetting The Database After Each Test -->
 ### Resetting The Database After Each Test
 
 <!-- Before proceeding much further, let's discuss how to reset your database after each of your tests so that data from a previous test does not interfere with subsequent tests. Laravel's included `Illuminate\Foundation\Testing\RefreshDatabase` trait will take care of this for you. Simply use the trait on your test class: -->
-본격적으로 살펴보기 전에, 각 테스트 실행 후 데이터베이스를 초기화해 이전 테스트의 데이터가 다음 테스트에 영향을 주지 않도록 하는 방법부터 알아보겠습니다. Laravel은 `Illuminate\Foundation\Testing\RefreshDatabase` 트레잇을 제공하며, 이 트레잇을 테스트 클래스에 추가하면 알아서 데이터베이스 초기화를 처리해줍니다. 다음과 같이 테스트 클래스에 트레잇을 사용하면 됩니다.
+자세한 내용으로 들어가기 전에, 각 테스트가 끝날 때마다 데이터베이스를 초기화하여 이전 테스트의 데이터가 이후 테스트에 영향을 주지 않도록 처리하는 방법을 먼저 설명합니다. Laravel에 포함된 `Illuminate\Foundation\Testing\RefreshDatabase` 트레이트를 사용하면 이 과정을 간단하게 처리할 수 있습니다. 테스트 클래스에서 아래와 같이 해당 트레이트를 사용하세요:
 
 ```
 <?php
@@ -679,7 +679,7 @@ public function definition()
 ## Running Seeders
 
 <!-- If you would like to use [database seeders](/docs/8.x/seeding) to populate your database during a feature test, you may invoke the `seed` method. By default, the `seed` method will execute the `DatabaseSeeder`, which should execute all of your other seeders. Alternatively, you pass a specific seeder class name to the `seed` method: -->
-[database seeders](/docs/8.x/seeding)를 활용해 기능 테스트 중에 데이터베이스를 채우고 싶다면, `seed` 메서드를 호출하면 됩니다. 기본적으로 `seed` 메서드는 `DatabaseSeeder` 클래스를 실행하며, 이 안에서 다른 모든 시더를 실행하도록 해야 합니다. 특정 시더만 실행하고 싶을 땐 시더 클래스명을 `seed` 메서드에 직접 넘겨주면 됩니다.
+기능 테스트 중에 [database seeders](/docs/8.x/seeding)를 사용해 데이터베이스를 채우고 싶다면 `seed` 메서드를 호출할 수 있습니다. 기본적으로 `seed` 메서드는 `DatabaseSeeder`를 실행하며, 이 시더는 다른 모든 시더를 실행해야 합니다. 또는 특정 시더 클래스명을 `seed` 메서드에 전달할 수 있습니다.
 
 ```
 <?php
@@ -722,7 +722,7 @@ class ExampleTest extends TestCase
 ```
 
 <!-- Alternatively, you may instruct Laravel to automatically seed the database before each test that uses the `RefreshDatabase` trait. You may accomplish this by defining a `$seed` property on your base test class: -->
-또는, `RefreshDatabase` 트레잇을 사용하는 테스트에서 자동으로 매 테스트마다 시더가 실행되게 하려면, 베이스 테스트 클래스에 `$seed` 프로퍼티를 정의하세요.
+또 다른 방법으로, `RefreshDatabase` 트레이트를 사용하는 테스트마다 테스트 실행 전 자동으로 시더를 실행하도록 할 수도 있습니다. 이를 위해, 기본 테스트 클래스에 `$seed` 프로퍼티를 정의하면 됩니다.
 
 ```
 <?php
@@ -745,7 +745,7 @@ abstract class TestCase extends BaseTestCase
 ```
 
 <!-- When the `$seed` property is `true`, the test will run the `Database\Seeders\DatabaseSeeder` class before each test that uses the `RefreshDatabase` trait. However, you may specify a specific seeder that should be executed by defining a `$seeder` property on your test class: -->
-`$seed` 프로퍼티가 `true`로 설정되어 있으면, `RefreshDatabase` 트레잇을 사용하는 각 테스트 실행 전에 `Database\Seeders\DatabaseSeeder` 클래스가 실행됩니다. 특정한 시더만 실행하고 싶다면, 테스트 클래스에 `$seeder` 프로퍼티를 정의하면 됩니다.
+`$seed` 속성이 `true`일 경우, `RefreshDatabase` 트레이트를 사용하는 각 테스트 전에 `Database\Seeders\DatabaseSeeder` 클래스가 실행됩니다. 만약 특정한 시더만 실행하고 싶다면 테스트 클래스에 `$seeder` 속성을 지정할 수 있습니다:
 
 ```
 use Database\Seeders\OrderStatusSeeder;
@@ -763,14 +763,14 @@ protected $seeder = OrderStatusSeeder::class;
 ## Available Assertions
 
 <!-- Laravel provides several database assertions for your [PHPUnit](https://phpunit.de/) feature tests. We'll discuss each of these assertions below. -->
-Laravel은 [PHPUnit](https://phpunit.de/) 기능 테스트에서 사용할 수 있는 여러 데이터베이스 assertion을 제공합니다. 각 assertion은 아래와 같습니다.
+Laravel은 [PHPUnit](https://phpunit.de/) 기능 테스트에서 사용할 수 있는 여러 데이터베이스 assertion(확인 메서드)을 제공합니다. 아래에서 각 assertion에 대해 설명합니다.
 
 <a name="assert-database-count"></a>
 <!-- #### assertDatabaseCount -->
 #### assertDatabaseCount
 
 <!-- Assert that a table in the database contains the given number of records: -->
-지정한 데이터베이스 테이블에 주어진 개수의 레코드가 존재함을 확인합니다.
+데이터베이스의 테이블에 지정한 수의 레코드가 포함되어 있는지 검증합니다.
 
 ```
 $this->assertDatabaseCount('users', 5);
@@ -781,7 +781,7 @@ $this->assertDatabaseCount('users', 5);
 #### assertDatabaseHas
 
 <!-- Assert that a table in the database contains records matching the given key / value query constraints: -->
-지정한 키/값 쿼리 조건을 만족하는 레코드가 데이터베이스 테이블에 존재하는지 확인합니다.
+데이터베이스의 테이블에 주어진 키 / 값 쿼리 제약 조건과 일치하는 레코드가 포함되어 있는지 검증합니다.
 
 ```
 $this->assertDatabaseHas('users', [
@@ -794,7 +794,7 @@ $this->assertDatabaseHas('users', [
 #### assertDatabaseMissing
 
 <!-- Assert that a table in the database does not contain records matching the given key / value query constraints: -->
-특정 키/값 쿼리 조건을 만족하는 레코드가 데이터베이스 테이블에 존재하지 않는지 확인합니다.
+데이터베이스의 테이블에 주어진 키 / 값 쿼리 제약 조건과 일치하는 레코드가 포함되어 있지 않은지 검증합니다.
 
 ```
 $this->assertDatabaseMissing('users', [

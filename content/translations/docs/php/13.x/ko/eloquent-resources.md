@@ -256,7 +256,7 @@ Route::get('/users', function () {
 ```
 
 <!-- Or, for convenience, you may use the Eloquent collection's `toResourceCollection` method, which will use framework conventions to automatically discover the model's underlying resource collection: -->
-또는 편의를 위해 Eloquent 컬렉션의 `toResourceCollection` 메서드를 사용할 수 있습니다. 이 메서드는 프레임워크 규칙을 사용해 모델의 기반 리소스 컬렉션을 자동으로 찾아냅니다.
+또는, 편의상 Eloquent 컬렉션의 `toResourceCollection` 메서드를 사용할 수도 있으며, 이 메서드는 프레임워크 규칙에 따라 해당 모델의 기본 리소스 컬렉션을 자동으로 찾습니다:
 
 ```php
 return User::all()->toResourceCollection();
@@ -470,7 +470,7 @@ Route::get('/users', function () {
 ```
 
 <!-- Or, for convenience, you may use the Eloquent collection's `toResourceCollection` method, which will use framework conventions to automatically discover the model's underlying resource collection: -->
-또는 편의를 위해 Eloquent 컬렉션의 `toResourceCollection` 메서드를 사용할 수 있습니다. 이 메서드는 프레임워크 컨벤션을 사용해 모델의 기본 리소스 컬렉션을 자동으로 찾아냅니다.
+또는, 편의상 Eloquent 컬렉션의 `toResourceCollection` 메서드를 사용할 수도 있으며, 이 메서드는 프레임워크 규칙에 따라 해당 모델의 기본 리소스 컬렉션을 자동으로 찾습니다:
 
 ```php
 return User::all()->toResourceCollection();

@@ -108,7 +108,7 @@ Laravel의 기본 `.env` 파일에는 로컬 환경과 운영 웹 서버에서 �
 </div>
 
 <!-- If you need to define an environment variable with a value that contains spaces, you may do so by enclosing the value in double quotes: -->
-값에 공백이 포함된 환경 변수를 정의하려면 값을 큰따옴표로 감싸면 됩니다.
+만약 값에 공백이 포함되어야 한다면, 큰따옴표로 값을 감싸서 정의할 수 있습니다.
 
 ```ini
 APP_NAME="My Application"
@@ -263,7 +263,7 @@ php artisan env:decrypt --key=3UVsEgGVK36XN82KKeyLFMhvosbZN1aF
 ```
 
 <!-- When the `env:decrypt` command is invoked, Laravel will decrypt the contents of the `.env.encrypted` file and place the decrypted contents in the `.env` file. -->
-`env:decrypt` 명령어를 실행하면, `.env.encrypted` 파일의 내용을 복호화하여 `.env` 파일에 저장합니다.
+`env:decrypt` 명령어를 실행하면 Laravel이 `.env.encrypted` 파일을 복호화해서 `.env` 파일에 내용을 기록합니다.
 
 <!-- The `--cipher` option may be provided to the `env:decrypt` command in order to use a custom encryption cipher: -->
 커스텀 암호화 알고리즘을 사용하려면, `env:decrypt` 명령어에서 `--cipher` 옵션을 사용할 수 있습니다.
@@ -291,7 +291,7 @@ php artisan env:decrypt --force
 ## Accessing Configuration Values
 
 <!-- You may easily access your configuration values using the `Config` facade or global `config` function from anywhere in your application. The configuration values may be accessed using "dot" syntax, which includes the name of the file and option you wish to access. A default value may also be specified and will be returned if the configuration option does not exist: -->
-애플리케이션 어디서든 `Config` 파사드 또는 전역 `config` 함수를 사용하여 구성 값에 쉽게 접근할 수 있습니다. 접근 시 파일명과 옵션명을 포함하는 "도트(dot)" 문법으로 사용할 수 있으며, 옵션이 없을 경우 반환할 기본값을 지정할 수도 있습니다.
+애플리케이션 어디에서나 `Config` 파사드나 전역 함수인 `config`를 이용해 손쉽게 설정 값을 가져올 수 있습니다. 설정 값은 "점 표기법(dot syntax)"을 사용하여, 파일 이름과 옵션 이름을 함께 지정합니다. 옵션이 존재하지 않을 때 사용할 기본 값도 설정할 수 있습니다.
 
 ```php
 use Illuminate\Support\Facades\Config;
@@ -333,7 +333,7 @@ Config::collection('config-key');
 애플리케이션의 속도를 높이기 위해, 모든 구성 파일을 하나의 파일로 캐싱할 수 있습니다. 이를 위해 `config:cache` Artisan 명령어를 사용합니다. 이 명령어는 애플리케이션의 모든 구성 옵션을 하나의 파일로 병합하여, 프레임워크가 더욱 빠르게 로드할 수 있도록 해줍니다.
 
 <!-- You should typically run the `php artisan config:cache` command as part of your production deployment process. The command should not be run during local development as configuration options will frequently need to be changed during the course of your application's development. -->
-`php artisan config:cache` 명령어는 보통 운영 환경 배포 과정의 일부로 실행해야 하며, 로컬 개발 도중에는 빈번한 구성 변경이 필요하므로 실행하지 않는 것이 좋습니다.
+일반적으로 프로덕션 배포 과정의 일부로 `php artisan config:cache` 명령을 실행해야 합니다. 하지만 로컬 개발 중에는 자주 설정이 바뀌므로, 이 명령을 실행하지 않는 것이 좋습니다.
 
 <!-- Once the configuration has been cached, your application's `.env` file will not be loaded by the framework during requests or Artisan commands; therefore, the `env` function will only return external, system level environment variables. -->
 구성이 캐싱되면, 애플리케이션의 `.env` 파일은 요청이나 Artisan 명령 실행 시 프레임워크에 의해 로드되지 않습니다. 따라서 `env` 함수는 외부 시스템 환경 변수만 반환하게 됩니다.
@@ -382,7 +382,7 @@ php artisan config:publish --all
 ## Maintenance Mode
 
 <!-- When your application is in maintenance mode, a custom view will be displayed for all requests into your application. This makes it easy to "disable" your application while it is updating or when you are performing maintenance. A maintenance mode check is included in the default middleware stack for your application. If the application is in maintenance mode, a `Symfony\Component\HttpKernel\Exception\HttpException` instance will be thrown with a status code of 503. -->
-애플리케이션이 유지보수 모드일 때, 모든 요청에 대해 커스텀 화면이 표시됩니다. 이를 통해 업데이트나 유지보수를 진행하는 동안 애플리케이션을 손쉽게 "비활성화"할 수 있습니다. 유지보수 모드 확인은 애플리케이션의 기본 미들웨어 스택에 포함되어 있으며, 유지보수 상태일 때는 `Symfony\Component\HttpKernel\Exception\HttpException`(상태 코드 503)이 발생합니다.
+애플리케이션이 점검 모드에 들어가면, 모든 요청에 대해 커스텀 뷰가 표시됩니다. 이를 통해 애플리케이션의 업데이트나 유지보수 중에 접근을 일시적으로 "막는" 것이 가능합니다. 점검 모드 체크는 애플리케이션의 기본 미들웨어 스택에 포함되어 있습니다. 점검 모드일 경우, `Symfony\Component\HttpKernel\Exception\HttpException` 인스턴스가 503 상태 코드로 던져집니다.
 
 <!-- To enable maintenance mode, execute the `down` Artisan command: -->
 유지보수 모드를 활성화하려면 `down` Artisan 명령어를 실행합니다.
@@ -431,7 +431,7 @@ php artisan down --with-secret
 ```
 
 <!-- When accessing this hidden route, you will then be redirected to the `/` route of the application. Once the cookie has been issued to your browser, you will be able to browse the application normally as if it was not in maintenance mode. -->
-이 숨겨진 경로로 접속하면 `/` 경로로 리디렉션되어, 쿠키가 발급된 후에는 유지보수 모드가 아닌 것처럼 애플리케이션을 정상적으로 이용할 수 있습니다.
+이 숨겨진 경로로 접근하면, 애플리케이션의 `/` 경로로 자동 리디렉션됩니다. 브라우저에 쿠키가 발급된 후에는 점검 모드가 아니었던 것처럼 자유롭게 사이트를 이용할 수 있습니다.
 
 > [!NOTE]
 > 유지보수 모드 비밀 토큰 값은 일반적으로 영문, 숫자, 그리고 선택적으로 대시(-)로 구성해야 하며, `?`, `&`처럼 URL에서 특별한 의미를 갖는 문자는 피해야 합니다.
@@ -456,7 +456,7 @@ APP_MAINTENANCE_STORE=database
 #### Pre-Rendering the Maintenance Mode View
 
 <!-- If you utilize the `php artisan down` command during deployment, your users may still occasionally encounter errors if they access the application while your Composer dependencies or other infrastructure components are updating. This occurs because a significant part of the Laravel framework must boot in order to determine your application is in maintenance mode and render the maintenance mode view using the templating engine. -->
-배포 과정에서 `php artisan down` 명령을 활용하는 경우, Composer 의존성이나 기타 인프라 요소가 업데이트되는 동안에도 사용자가 접속한다면 종종 에러가 발생할 수 있습니다. 이는 Laravel 프레임워크의 많은 부분이 부팅되어야만 유지보수 모드 여부를 판별하고, 미들웨어 및 템플릿 엔진을 통해 유지보수 화면을 렌더링할 수 있기 때문입니다.
+배포 과정에서 `php artisan down` 명령을 활용하는 경우, Composer 의존성이나 기타 인프라 요소가 업데이트되는 동안에도 사용자가 접속한다면 종종 에러가 발생할 수 있습니다. 이는 Laravel 프레임워크의 많은 부분이 부팅되어야만 유지보수 모드 여부를 판별하고, 템플릿 엔진을 통해 유지보수 화면을 렌더링할 수 있기 때문입니다.
 
 <!-- For this reason, Laravel allows you to pre-render a maintenance mode view that will be returned at the very beginning of the request cycle. This view is rendered before any of your application's dependencies have loaded. You may pre-render a template of your choice using the `down` command's `render` option: -->
 이 문제를 해결하기 위해, Laravel은 요청 사이클의 맨 초기에 반환될 미리 렌더링된 유지보수 뷰를 제작할 수 있습니다. 이 뷰는 애플리케이션의 어떤 의존성도 로드되기 전에 표시됩니다. 원하는 템플릿을 미리 렌더링하려면 `down` 명령어의 `render` 옵션을 사용하면 됩니다.
