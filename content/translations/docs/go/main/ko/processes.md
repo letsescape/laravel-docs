@@ -201,7 +201,7 @@ res, err := process.Shell(r, "cat storage/logs/*.log | grep -c ERROR")
 > Never build a shell command from user input. `Shell(ctx, "convert "+name+" thumbnail.png")` lets a crafted file name run commands of its own. Pass user input to `Run` as an argument instead, where it stays one argument whatever it contains.
 -->
 > [!WARNING]
-> 사용자 입력으로 셸 명령을 구성하지 마세요. `Shell(ctx, "convert "+name+" thumbnail.png")`는 조작된 파일 이름이 자체적으로 명령을 실행할 수 있게 합니다. 대신 사용자 입력을 `Run`에 인수로 전달하세요. 이렇게 하면 입력에 무엇이 포함되어 있든 하나의 인수로 유지됩니다.
+> 사용자 입력으로 셸 명령을 구성하지 마세요. `Shell(ctx, "convert "+name+" thumbnail.png")`를 사용하면 조작된 파일 이름이 자체적으로 명령을 실행할 수 있습니다. 대신 사용자 입력을 `Run`에 인수로 전달하세요. 그러면 어떤 내용이 들어 있든 하나의 인수로 유지됩니다.
 
 <a name="process-options"></a>
 <!-- ## Process options -->
@@ -400,7 +400,7 @@ res, err := server.Stop(10 * time.Second)
 ```
 
 <!-- Some programs react to other signals, such as a server that reloads its configuration on `SIGUSR2`. On Unix, `Signal` sends any signal to the process: -->
-`SIGUSR2`를 받으면 설정을 다시 불러오는 서버처럼 다른 시그널에 반응하는 프로그램도 있습니다. Unix에서는 `Signal`로 프로세스에 임의의 시그널을 보낼 수 있습니다:
+`SIGUSR2`로 설정을 다시 읽는 서버처럼 다른 시그널에 반응하는 프로그램도 있습니다. Unix에서는 `Signal`로 임의의 시그널을 보낼 수 있습니다.
 
 ```go
 err := server.Signal(syscall.SIGUSR2)
@@ -479,7 +479,7 @@ func TestImportingRunsTheScript(t *testing.T) {
 > The [scheduler](scheduling.md) runs its `Exec` and `Shell` tasks without the `process` package, so a process fake doesn't cover them.
 -->
 > [!NOTE]
-> [scheduler](scheduling.md)는 `process` 패키지 없이 `Exec` 및 `Shell` 작업을 실행하므로 프로세스 페이크는 이러한 작업에 적용되지 않습니다.
+> [scheduler](scheduling.md)은 `process` 패키지를 사용하지 않고 `Exec` 및 `Shell` 작업을 실행하므로, 프로세스 페이크는 이 작업들에 적용되지 않습니다.
 
 <a name="faking-results"></a>
 <!-- ### Faking results -->
@@ -548,7 +548,7 @@ processes := processtest.New(client).
 ### Available assertions
 
 <!-- Once your test has run your code, check which processes it ran. These assertions match exact command lines: -->
-테스트에서 코드를 실행한 후 어떤 프로세스가 실행되었는지 확인하세요. 다음 어설션은 명령줄이 정확히 일치하는지 확인합니다:
+코드를 실행한 뒤 어떤 프로세스를 실행했는지 확인하세요. 다음 검증은 명령줄이 정확히 일치하는지 검사합니다.
 
 ```go
 processes.AssertRan("git pull")

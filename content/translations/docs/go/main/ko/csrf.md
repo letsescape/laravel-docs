@@ -40,7 +40,7 @@
 ```
 
 <!-- The user's browser sends their session cookie along with the request. So if the attacker lures one of your users to that page, your application changes the user's email address to the attacker's. -->
-사용자의 브라우저는 요청과 함께 세션 쿠키를 전송합니다. 따라서 공격자가 사용자를 해당 페이지로 유인하면 애플리케이션은 사용자의 이메일 주소를 공격자의 이메일 주소로 변경합니다.
+사용자의 브라우저는 요청에 세션 쿠키를 함께 보냅니다. 따라서 공격자가 사용자를 해당 페이지로 유인하면 애플리케이션은 사용자의 이메일 주소를 공격자의 주소로 변경하게 됩니다.
 
 <!-- Laravel protects your application from these requests by default. The `web` [middleware group](middleware.md#middleware-groups) includes a middleware that checks every request except `GET`, `HEAD`, and `OPTIONS` requests. Since those three methods are never checked, make sure your routes that answer them don't change any data. Routes in `routes/api.go` aren't checked, because they don't use the session cookie. -->
 Laravel은 기본적으로 이러한 요청으로부터 애플리케이션을 보호합니다. `web` [middleware group](middleware.md#middleware-groups)에는 `GET`, `HEAD`, `OPTIONS` 요청을 제외한 모든 요청을 검사하는 미들웨어가 포함되어 있습니다. 이 세 메서드는 전혀 검사하지 않으므로, 해당 메서드에 응답하는 라우트가 어떤 데이터도 변경하지 않도록 해야 합니다. `routes/api.go`의 라우트는 세션 쿠키를 사용하지 않으므로 검사하지 않습니다.
@@ -63,7 +63,7 @@ Laravel은 기본적으로 이러한 요청으로부터 애플리케이션을 �
 다른 사이트는 사용자의 토큰을 읽을 수 없으므로 해당 토큰이 포함된 요청을 위조할 수 없습니다. 또한 [regenerate the session](session.md#regenerating-the-session-id)할 때마다 토큰이 변경되며, Laravel은 사용자가 로그인하거나 로그아웃할 때 이 작업을 수행합니다.
 
 <!-- If your application uses [Inertia](inertia.md), you may send users back to their form with a message instead of showing them the `419` page. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
-애플리케이션에서 [Inertia](inertia.md)를 사용한다면 사용자에게 `419` 페이지를 표시하는 대신 메시지와 함께 폼으로 돌려보낼 수 있습니다. 자세한 내용은 Inertia 가이드의 [expired pages](inertia.md#expired-pages) 섹션을 확인하세요.
+애플리케이션에서 [Inertia](inertia.md)를 사용한다면 `419` 페이지를 표시하는 대신 메시지와 함께 사용자를 폼으로 돌려보낼 수 있습니다. 자세한 내용은 Inertia 가이드의 [expired pages](inertia.md#expired-pages) 절을 확인하세요.
 
 <a name="sending-the-token"></a>
 <!-- ## Sending the token -->
@@ -126,7 +126,7 @@ fetch("/messages", {
 ## Excluding URIs from protection
 
 <!-- Sometimes you may need to exclude a few URIs from CSRF protection. For example, if you process payments with Stripe and use its webhooks, Stripe's servers post to your application directly, and Stripe has no way of knowing your user's CSRF token. When applicable, verify those requests with the signature the provider sends instead. -->
-때로는 일부 URI를 CSRF 보호에서 제외해야 할 수도 있습니다. 예를 들어 Stripe로 결제를 처리하고 웹훅을 사용하는 경우, Stripe 서버는 애플리케이션에 직접 POST 요청을 보내며 Stripe는 사용자의 CSRF 토큰을 알 방법이 없습니다. 해당하는 경우에는 대신 제공업체가 보내는 서명으로 이러한 요청을 검증하세요.
+일부 URI를 CSRF 보호에서 제외해야 할 때도 있습니다. 예를 들어 Stripe로 결제를 처리하고 웹훅을 사용한다면 Stripe 서버가 애플리케이션에 직접 POST 요청을 보내며 Stripe는 사용자 CSRF 토큰을 알 수 없습니다. 해당하는 경우 프로바이더가 보내는 서명으로 이러한 요청을 검증하세요.
 
 <!-- A webhook rarely needs the session, so the best place for it is usually `routes/api.go`, which CSRF protection doesn't cover. If you'd like to keep a webhook in `routes/web.go`, you may exclude it from `ValidateCSRFToken` instead. -->
 웹훅에는 세션이 필요한 경우가 드물기 때문에, 일반적으로 CSRF 보호가 적용되지 않는 `routes/api.go`에 두는 것이 가장 좋습니다. 웹훅을 `routes/web.go`에 유지하려면 대신 `ValidateCSRFToken`에서 제외할 수 있습니다.

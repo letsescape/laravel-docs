@@ -69,10 +69,10 @@
 ## Introduction
 
 <!-- Some processes in your application span days rather than seconds. Onboarding a new user might mean sending a welcome email, waiting three days, and then sending getting-started tips if the user hasn't created a project yet. Building that flow from [queued jobs](queues.md) alone means chaining delayed jobs, tracking progress in status columns, and sweeping for users who got stuck along the way. -->
-애플리케이션의 일부 프로세스는 몇 초가 아니라 며칠에 걸쳐 진행됩니다. 새 사용자를 온보딩하려면 환영 이메일을 보내고, 3일을 기다린 다음, 사용자가 아직 프로젝트를 만들지 않았다면 시작 팁을 보내야 할 수 있습니다. [queued jobs](queues.md)만으로 이 흐름을 구성하려면 지연된 작업을 연결하고, 상태 열에서 진행 상황을 추적하고, 도중에 진행이 멈춘 사용자를 찾아야 합니다.
+애플리케이션의 일부 프로세스는 몇 초가 아니라 며칠에 걸쳐 진행됩니다. 새 사용자 온보딩에는 환영 이메일을 보내고 3일을 기다린 다음, 아직 프로젝트를 만들지 않았다면 시작 팁을 보내는 과정이 포함될 수 있습니다. [queued jobs](queues.md)만으로 이 흐름을 만들려면 지연된 잡을 연결하고, 상태 컬럼으로 진행 상황을 추적하고, 도중에 진행이 멈춘 사용자를 점검해야 합니다.
 
 <!-- A workflow lets you write the whole flow as one Go method. Laravel runs each step once, saves what it returned, and carries the run across sleeps, webhooks, deploys, and worker restarts: -->
-워크플로를 사용하면 전체 흐름을 하나의 Go 메서드로 작성할 수 있습니다. Laravel은 각 단계를 한 번 실행하고 반환값을 저장하며, 일시 정지, 웹훅, 배포, 워커 재시작을 거치면서도 실행을 이어갑니다:
+워크플로를 사용하면 전체 흐름을 하나의 Go 메서드로 작성할 수 있습니다. Laravel은 각 단계를 한 번 실행하고 반환값을 저장하며, 슬립, 웹훅, 배포, 워커 재시작을 거쳐도 실행을 이어 갑니다.
 
 ```go
 // workflows/onboard_user.go
@@ -125,10 +125,10 @@ func (o OnboardUser) sendTips(ctx context.Context) error {
 ### How a run advances
 
 <!-- Workflows run on your existing queue workers and connections, so there's nothing new to deploy. Each advance of a run is a queued job. The worker calls `Handle` from the top, returns the recorded result of every step that already ran, and runs the first step that hasn't. -->
-워크플로는 기존 큐 워커와 연결에서 실행되므로 새로 배포할 것이 없습니다. 실행이 한 차례 진행될 때마다 큐에 등록된 작업 하나가 처리됩니다. 워커는 `Handle`을 처음부터 호출하고, 이미 실행된 모든 단계에 대해 기록된 결과를 반환하며, 아직 실행되지 않은 첫 번째 단계를 실행합니다.
+워크플로는 기존 큐 워커와 연결에서 실행되므로 새로 배포할 것이 없습니다. 실행을 진행하는 각 처리는 큐에 넣은 잡입니다. 워커는 `Handle`을 처음부터 호출하고, 이미 실행한 단계는 기록된 결과를 반환하며, 아직 실행하지 않은 첫 단계를 실행합니다.
 
 <!-- When the run reaches a sleep, a wait, or a step's retry backoff, it suspends. The operation never returns, the worker finishes the job, and Laravel queues the next advance for when the run has something to do. No worker sits idle while a workflow sleeps, so a run that waits two weeks uses nothing in the meantime. -->
-실행이 일시 정지, 대기 또는 단계의 재시도 백오프에 도달하면 중단됩니다. 해당 연산은 반환하지 않고, 워커는 작업을 마치며, Laravel은 실행할 일이 생기는 시점에 다음 진행 작업이 처리되도록 큐에 등록합니다. 워크플로가 일시 정지된 동안 유휴 상태로 머무르는 워커가 없으므로, 2주를 기다리는 실행은 그동안 아무 자원도 사용하지 않습니다.
+슬립, 대기 또는 단계의 재시도 백오프에 도달하면 실행은 일시 중단됩니다. 해당 연산은 반환하지 않고 워커가 잡을 끝내며, Laravel은 실행이 할 일이 생기는 시점에 다음 진행을 큐에 넣습니다. 워크플로가 슬립하는 동안 워커가 유휴 상태로 기다리지 않으므로, 2주 동안 대기하는 실행도 그 사이에는 리소스를 사용하지 않습니다.
 
 <a name="setup"></a>
 <!-- ## Setup -->
@@ -138,7 +138,7 @@ func (o OnboardUser) sendTips(ctx context.Context) error {
 워크플로에는 `database`, `redis` 또는 `sqs`처럼 작업을 지연시킬 수 있는 연결에서 동작하는 [queue worker](queues.md#running-the-worker)가 필요합니다.
 
 <!-- Laravel finds a run's workflow by its name when the worker advances it, so register a value of each workflow type with your application. Create `workflows/workflows.go` with a list of your workflows: -->
-워커가 실행을 진행할 때 Laravel은 이름으로 해당 실행의 워크플로를 찾으므로, 각 워크플로 타입의 값을 애플리케이션에 등록하세요. 워크플로 목록을 담은 `workflows/workflows.go`을 만드세요:
+Laravel은 워커가 실행을 진행할 때 이름으로 해당 실행의 워크플로를 찾으므로, 각 워크플로 타입의 값을 애플리케이션에 등록하세요. 워크플로 목록을 담은 `workflows/workflows.go`을 만드세요:
 
 ```go
 // workflows/workflows.go
@@ -151,7 +151,7 @@ var All = []any{
 ```
 
 <!-- Then pass the list to your application in `bootstrap/app.go`: -->
-그런 다음 `bootstrap/app.go`에서 이 목록을 애플리케이션에 전달하세요:
+그다음 `bootstrap/app.go`에서 목록을 애플리케이션에 전달하세요.
 
 ```go
 return laravel.Options{
@@ -267,7 +267,7 @@ func createWorkflowTables(ctx context.Context) error {
 ### Choosing a store
 
 <!-- By default, Laravel keeps workflow runs in the `database` store, and switches to the `memory` store in tests, so your workflow tests need no tables. Set `WORKFLOW_STORE` to choose another store. The `memory` store loses every run when the process exits, so never use it in production. -->
-기본적으로 Laravel은 워크플로 실행을 `database` 저장소에 저장하고, 테스트에서는 `memory` 저장소로 전환하므로 워크플로 테스트에는 테이블이 필요하지 않습니다. 다른 저장소를 선택하려면 `WORKFLOW_STORE`를 설정하세요. `memory` 저장소는 프로세스가 종료되면 모든 실행을 잃으므로 프로덕션에서는 절대 사용하지 마세요.
+Laravel은 기본적으로 워크플로 실행을 `database` 저장소에 보관하고 테스트에서는 `memory` 저장소로 전환하므로, 워크플로 테스트에 테이블이 필요하지 않습니다. 다른 저장소를 선택하려면 `WORKFLOW_STORE`를 설정하세요. `memory` 저장소는 프로세스가 종료되면 모든 실행을 잃으므로 프로덕션에서는 절대 사용하지 마세요.
 
 <!-- A [package](packages.md) may add a store of its own with `app.WorkflowStore` in its `Register` method, and `WORKFLOW_STORE` may then name it: -->
 [package](packages.md)는 `Register` 메서드에서 `app.WorkflowStore`을 사용해 자체 저장소를 추가할 수 있으며, 이후 `WORKFLOW_STORE`에서 해당 이름을 지정할 수 있습니다:
@@ -323,7 +323,7 @@ func (c Checkout) Failed(ctx context.Context, err error) error {
 ## Starting runs
 
 <!-- To start a run, pass the workflow to `workflow.Start`, as you'd dispatch a job. `Start` saves the run, queues its first advance, and returns the run's ID: -->
-실행을 시작하려면 작업을 디스패치할 때처럼 워크플로를 `workflow.Start`에 전달하세요. `Start`는 실행을 저장하고, 첫 번째 진행을 큐에 넣고, 실행 ID를 반환합니다:
+실행을 시작하려면 잡을 디스패치하듯 `workflow.Start`에 워크플로를 전달하세요. `Start`는 실행을 저장하고 첫 진행을 큐에 넣은 뒤 실행 ID를 반환합니다.
 
 ```go
 package registration
@@ -347,7 +347,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- You may send the run's jobs to a specific queue connection or queue, or delay when the run starts. The connection and queue you choose at the start apply for the run's whole life: -->
-실행에 속한 작업을 특정 큐 연결이나 큐로 보내거나, 실행 시작을 지연할 수 있습니다. 시작할 때 선택한 연결과 큐는 실행의 전체 수명 동안 적용됩니다:
+실행의 잡을 특정 큐 연결이나 큐로 보내거나 실행 시작을 지연할 수 있습니다. 시작할 때 선택한 연결과 큐는 실행의 전체 수명 동안 적용됩니다.
 
 ```go
 id, err := workflow.OnConnection("redis").
@@ -364,7 +364,7 @@ id, err := workflow.OnConnection("redis").
 ### Starting a run once
 
 <!-- A form submitted twice, or a webhook delivered twice, could start the same workflow twice. To prevent a second run, start it with `workflow.StartOnce` and a key. If an unfinished run already holds the key, `StartOnce` saves nothing and returns that run: -->
-폼이 두 번 제출되거나 웹훅이 두 번 전달되면 같은 워크플로가 두 번 시작될 수 있습니다. 두 번째 실행을 방지하려면 `workflow.StartOnce`에 키를 지정하여 시작하세요. 아직 끝나지 않은 실행이 이미 해당 키를 보유하고 있다면, `StartOnce`는 아무것도 저장하지 않고 해당 실행을 반환합니다:
+폼이 두 번 제출되거나 웹훅이 두 번 전달되면 같은 워크플로가 두 번 시작될 수 있습니다. 두 번째 실행을 막으려면 키와 함께 `workflow.StartOnce`로 시작하세요. 미완료 실행이 이미 키를 가지고 있다면 `StartOnce`는 아무것도 저장하지 않고 해당 실행을 반환합니다.
 
 ```go
 func Submit(r *web.Request) *web.Response {
@@ -387,7 +387,7 @@ func Submit(r *web.Request) *web.Response {
 ```
 
 <!-- `started.Outcome` is `workflow.StartedNew` or `workflow.StartedExisting`, and `started.ID` is the new run's ID or the ID of the run that holds the key. A run gives up its key once it completes, fails, or is cancelled, so submitting an expense again after it was rejected starts a new run. Inside `db.Transaction`, `StartOnce` returns `workflow.StartedOnCommit` and checks the key when the transaction commits. -->
-`started.Outcome`는 `workflow.StartedNew` 또는 `workflow.StartedExisting`이며, `started.ID`는 새 실행의 ID 또는 해당 키를 보유한 실행의 ID입니다. 실행은 완료되거나 실패하거나 취소되면 키를 반납하므로, 거절된 경비를 다시 제출하면 새 실행이 시작됩니다. `db.Transaction` 안에서 `StartOnce`는 `workflow.StartedOnCommit`를 반환하며, 트랜잭션이 커밋될 때 키를 확인합니다.
+`started.Outcome`은 `workflow.StartedNew` 또는 `workflow.StartedExisting`이며, `started.ID`는 새 실행 또는 키를 보유한 실행의 ID입니다. 실행은 완료, 실패 또는 취소되면 키를 해제하므로 거절된 경비를 다시 제출하면 새 실행이 시작됩니다. `db.Transaction` 안에서는 `StartOnce`가 `workflow.StartedOnCommit`을 반환하고 트랜잭션 커밋 시 키를 확인합니다.
 
 <a name="attributes"></a>
 <!-- ### Attributes -->
@@ -403,7 +403,7 @@ id, err := workflow.Attribute("tenant", "acme").
 ```
 
 <!-- You may also change a run's attributes as it progresses, so the people running your application can see what stage a run is in without reading its steps. Setting an attribute again replaces its value: -->
-실행이 진행되는 동안 실행의 속성을 변경할 수도 있습니다. 그러면 애플리케이션 운영자가 단계를 읽지 않고도 실행이 어느 단계에 있는지 확인할 수 있습니다. 속성을 다시 설정하면 기존 값이 대체됩니다:
+진행 중에 실행의 속성을 바꿀 수도 있습니다. 그러면 애플리케이션 운영자가 단계를 읽지 않고도 현재 진행 상황을 확인할 수 있습니다. 속성을 다시 설정하면 기존 값을 대체합니다.
 
 ```go
 if _, err := run.Step("charge card", c.chargeCard); err != nil {
@@ -413,7 +413,7 @@ run.SetAttribute("phase", "shipping")
 ```
 
 <!-- Laravel saves the attributes whenever an advance ends, by sleeping, waiting, completing, or failing. Keep attribute values short and free of sensitive data, since they stay with the run for as long as you keep it. -->
-Laravel은 절전, 대기, 완료 또는 실패로 인해 진행이 끝날 때마다 속성을 저장합니다. 속성은 실행을 보관하는 동안 함께 유지되므로, 속성 값은 짧게 유지하고 민감한 데이터를 포함하지 마세요.
+Laravel은 슬립, 대기, 완료 또는 실패로 한 번의 진행이 끝날 때마다 속성을 저장합니다. 속성은 실행을 보관하는 동안 함께 유지되므로 짧게 작성하고 민감한 데이터를 포함하지 마세요.
 
 <a name="deleting-a-runs-data"></a>
 <!-- ### Deleting a run's data -->
@@ -427,14 +427,14 @@ id, err := workflow.PurgeWhenFinished().Start(r, workflows.VerifyBankAccount{Acc
 ```
 
 <!-- The run keeps its ID, status, attributes, and the names and times of its steps, so `workflow:list` and `workflow:show` still show it, with `<data deleted>` in place of its input. Its `RunInfo.Purged` is `true` and its `Output` is empty, so save any output you need from inside a step. A purged run that failed can't be retried. -->
-실행의 ID, 상태, 속성, 각 단계의 이름과 시간은 유지되므로 `workflow:list` 및 `workflow:show`에 실행이 계속 표시되며, 입력 대신 `<data deleted>`이 표시됩니다. 실행의 `RunInfo.Purged`은 `true`이고 `Output`은 비어 있으므로, 필요한 출력은 단계 내부에서 저장하세요. 데이터가 삭제된 실행이 실패한 경우 재시도할 수 없습니다.
+실행의 ID, 상태, 속성, 단계 이름과 시간은 유지되므로 `workflow:list`와 `workflow:show`는 입력 대신 `<data deleted>`를 표시하며 실행을 계속 보여 줍니다. `RunInfo.Purged`는 `true`이고 `Output`은 비어 있으므로 필요한 출력은 단계 안에서 저장하세요. 데이터를 삭제한 실패 실행은 재시도할 수 없습니다.
 
 <a name="steps"></a>
 <!-- ## Steps -->
 ## Steps
 
 <!-- `run.Step` runs a function once and saves what it returns under the step's name. On later advances, `Step` returns the saved value without calling the function again. The function receives a `ctx` of its own and returns a value and an error, so it may be a method of the workflow or an inline function: -->
-`run.Step`은 함수를 한 번 실행하고 반환값을 단계 이름으로 저장합니다. 이후 진행에서는 `Step`이 함수를 다시 호출하지 않고 저장된 값을 반환합니다. 함수는 자체 `ctx`을 받아 값과 오류를 반환하므로, 워크플로의 메서드나 인라인 함수로 작성할 수 있습니다:
+`run.Step`은 함수를 한 번 실행하고 반환값을 단계 이름 아래 저장합니다. 이후 진행에서는 `Step`이 함수를 다시 호출하지 않고 저장된 값을 반환합니다. 함수는 자체 `ctx`를 받고 값과 오류를 반환하므로, 워크플로의 메서드나 인라인 함수를 사용할 수 있습니다.
 
 ```go
 receipt, err := run.Step("charge card", c.chargeCard)
@@ -462,7 +462,7 @@ if err := run.Do("send receipt", c.sendReceipt); err != nil {
 ```
 
 <!-- Step names identify the saved results across advances, show in `workflow:show`, and let tests replace a step's output. Each name must be unique within a run, so include an index or a key when you call a step in a loop: -->
-단계 이름은 여러 진행에 걸쳐 저장된 결과를 식별하고, `workflow:show`에 표시되며, 테스트에서 단계의 출력을 대체할 수 있게 합니다. 각 이름은 실행 내에서 고유해야 하므로, 루프에서 단계를 호출할 때는 인덱스나 키를 포함하세요:
+단계 이름은 여러 진행에 걸쳐 저장된 결과를 식별하고 `workflow:show`에 표시되며, 테스트에서 단계 출력을 대체할 때 사용됩니다. 각 이름은 실행 안에서 고유해야 하므로 반복문에서 단계를 호출할 때 인덱스나 키를 포함하세요.
 
 ```go
 for _, day := range []int{1, 3, 7} {
@@ -480,7 +480,7 @@ for _, day := range []int{1, 3, 7} {
 ### Retries and timeouts
 
 <!-- By default, Laravel tries a failing step up to three times. It waits 10 seconds before the second try and a minute before the third, and a panic counts as a failed try. You may change a step's tries, its backoff, and how long one try may run: -->
-기본적으로 Laravel은 실패하는 단계를 최대 세 번 시도합니다. 두 번째 시도 전에는 10초, 세 번째 시도 전에는 1분을 기다리며, 패닉도 실패한 시도로 간주됩니다. 단계의 시도 횟수, 백오프, 한 번의 시도가 실행될 수 있는 시간을 변경할 수 있습니다:
+Laravel은 실패한 단계를 기본적으로 최대 세 번 시도합니다. 두 번째 시도 전에는 10초, 세 번째 전에는 1분을 기다리며, 패닉도 실패한 시도로 계산합니다. 단계의 시도 횟수, 백오프, 한 시도가 실행될 수 있는 시간을 변경할 수 있습니다.
 
 ```go
 receipt, err := run.Step("charge card", c.chargeCard,
@@ -491,10 +491,10 @@ receipt, err := run.Step("charge card", c.chargeCard,
 ```
 
 <!-- The run suspends during each backoff, so no worker is held while it waits. When the backoff runs out of waits, the last one repeats. A try that outlives its timeout fails, and its `ctx` ends. -->
-각 백오프 동안 실행이 일시 중단되므로 대기 중에는 워커를 점유하지 않습니다. 백오프에 지정된 대기 시간을 모두 사용하면 마지막 대기 시간을 반복합니다. 제한 시간을 초과한 시도는 실패하며 해당 시도의 `ctx`가 종료됩니다.
+각 백오프 동안 실행은 일시 중단되므로 대기 중 워커를 점유하지 않습니다. 백오프에 지정한 대기 시간을 모두 사용하면 마지막 시간을 반복합니다. 타임아웃을 넘긴 시도는 실패하고 해당 `ctx`도 종료됩니다.
 
 <!-- Some services tell you when to try again, such as an API whose `429` response has a `Retry-After` header. To wait that long in place of the step's backoff, return the error through `workflow.RetryAfter`, or `workflow.RetryAt` with a time. The try still counts toward the step's tries: -->
-일부 서비스는 `429` 응답에 `Retry-After` 헤더를 포함하는 API처럼 언제 다시 시도해야 하는지 알려줍니다. 단계의 백오프 대신 그 시간만큼 기다리려면 `workflow.RetryAfter`를 통해 오류를 반환하거나, `workflow.RetryAt`에 시각을 지정하여 오류를 반환하세요. 이 시도도 단계의 시도 횟수에 포함됩니다:
+`429` 응답에 `Retry-After` 헤더를 포함하는 API처럼 다시 시도할 시점을 알려 주는 서비스가 있습니다. 단계의 백오프 대신 그 시간만큼 기다리려면 `workflow.RetryAfter`로 오류를 반환하거나, 시각을 지정한 `workflow.RetryAt`을 사용하세요. 해당 시도도 단계의 시도 횟수에 포함됩니다.
 
 ```go
 func (s SyncContacts) syncContacts(ctx context.Context) error {
@@ -544,10 +544,10 @@ if errors.Is(err, gateway.ErrDeclined) {
 ```
 
 <!-- When a step runs out of tries or returns a `Fatal` error, `Step` returns a `*workflow.StepFailedError`, which holds the step's name and its last error. Returning it from `Handle` fails the run. On every later advance, the step returns the same error, so code that checks it takes the same branch each time. -->
-단계가 시도 횟수를 모두 소진하거나 `Fatal` 오류를 반환하면, `Step`는 단계 이름과 마지막 오류가 담긴 `*workflow.StepFailedError`를 반환합니다. `Handle`에서 이를 반환하면 실행이 실패합니다. 이후 실행이 진행될 때마다 해당 단계는 같은 오류를 반환하므로, 이를 확인하는 코드는 매번 같은 분기를 따릅니다.
+단계가 시도 횟수를 모두 소진하거나 `Fatal` 오류를 반환하면 `Step`은 단계 이름과 마지막 오류를 담은 `*workflow.StepFailedError`를 반환합니다. `Handle`에서 이를 반환하면 실행이 실패합니다. 이후의 모든 진행에서도 같은 오류를 반환하므로 오류를 확인하는 코드는 항상 같은 분기를 따릅니다.
 
 <!-- That lets you write compensating steps in plain Go. For example, a travel booking workflow may cancel the flight when booking the hotel fails: -->
-따라서 일반 Go 코드로 보상 단계를 작성할 수 있습니다. 예를 들어 여행 예약 워크플로는 호텔 예약이 실패하면 항공편 예약을 취소할 수 있습니다:
+이를 통해 일반 Go 코드로 보상 단계를 작성할 수 있습니다. 예를 들어 여행 예약 워크플로에서 호텔 예약이 실패하면 항공편을 취소할 수 있습니다.
 
 ```go
 flight, err := run.Step("book flight", t.bookFlight)
@@ -564,14 +564,14 @@ if _, err := run.Step("book hotel", t.bookHotel); err != nil {
 ```
 
 <!-- `"cancel flight"` is an ordinary step, so Laravel retries it and saves its result as it does for `"book flight"` and `"book hotel"`. -->
-`"cancel flight"`는 일반적인 단계이므로, Laravel은 `"book flight"` 및 `"book hotel"`와 마찬가지로 이를 재시도하고 결과를 저장합니다.
+`"cancel flight"`는 일반 단계이므로 Laravel은 `"book flight"`, `"book hotel"`과 마찬가지로 재시도하고 결과를 저장합니다.
 
 <a name="parallel-steps"></a>
 <!-- ### Parallel steps -->
 ### Parallel steps
 
 <!-- `run.Go` runs a step in a goroutine of its own, so several steps run at the same time on the current worker. It returns a task, and the task's `Wait` returns what the step returned: -->
-`run.Go`는 별도의 고루틴에서 단계를 실행하므로 현재 워커에서 여러 단계가 동시에 실행됩니다. 태스크를 반환하며, 태스크의 `Wait`은 해당 단계가 반환한 값을 반환합니다:
+`run.Go`는 자체 고루틴에서 단계를 실행하므로 현재 워커에서 여러 단계를 동시에 실행할 수 있습니다. 태스크를 반환하며, 태스크의 `Wait`는 단계가 반환한 값을 반환합니다.
 
 ```go
 projects := run.Go("count projects", o.countProjects)
@@ -588,10 +588,10 @@ if err != nil {
 ```
 
 <!-- Wait for every task before the next operation. When one task's step must wait to be tried again, the run suspends once the other tasks finish, and their results are kept for the next advance. -->
-다음 작업을 수행하기 전에 모든 태스크가 완료될 때까지 기다리세요. 한 태스크의 단계를 재시도하기 위해 기다려야 하는 경우, 나머지 태스크가 완료되면 실행이 일시 중단되며 그 결과는 다음 진행을 위해 보존됩니다.
+다음 연산 전에 모든 태스크를 기다리세요. 한 태스크의 단계가 재시도를 위해 기다려야 한다면 다른 태스크가 끝난 뒤 실행이 일시 중단되며, 다른 태스크의 결과는 다음 진행을 위해 보관됩니다.
 
 <!-- To spread work across many queue workers and wait for all of it, dispatch a [job batch](queues.md#job-batches) inside a step, and wait for a token that the batch's `Then` callback [resumes](#waiting-and-resuming). Laravel runs the callback as a queued job, so list its type in `jobs.All`: -->
-여러 큐 워커에 작업을 분산하고 모든 작업이 완료될 때까지 기다리려면, 단계 안에서 [job batch](queues.md#job-batches)를 디스패치하고 배치의 `Then` 콜백이 [resumes](#waiting-and-resuming)하는 토큰을 기다리세요. Laravel은 콜백을 큐에 등록된 작업으로 실행하므로 해당 타입을 `jobs.All`에 나열하세요:
+여러 큐 워커에 작업을 분산하고 모두 끝날 때까지 기다리려면, 단계 안에서 [job batch](queues.md#job-batches)를 디스패치하고 배치의 `Then` 콜백이 [resumes](#waiting-and-resuming)하는 토큰을 기다리세요. Laravel은 콜백을 큐에 넣은 잡으로 실행하므로 해당 타입을 `jobs.All`에 등록하세요.
 
 ```go
 // jobs/import_finished.go
@@ -634,7 +634,7 @@ func (i ImportContacts) Handle(run *workflow.Run) error {
 ## Rules for `Handle`
 
 <!-- `Handle` runs from the top on every advance, so it must take the same path each time it reaches the same point. Laravel checks what it can, and fails the run with an error that names the rule: -->
-`Handle`는 진행할 때마다 처음부터 실행되므로 동일한 지점에 도달할 때마다 같은 경로를 따라야 합니다. Laravel은 확인할 수 있는 사항을 검사하고, 규칙 이름이 명시된 오류와 함께 실행을 실패 처리합니다:
+`Handle`은 매번 진행할 때 처음부터 실행되므로 같은 지점에 도달할 때마다 같은 경로를 따라야 합니다. Laravel은 가능한 항목을 검사하며, 위반한 규칙을 명시하는 오류로 실행을 실패시킵니다.
 
 <!--
 - **Do all I/O inside steps.** A query or an HTTP call outside a step may return something different on the next advance.
@@ -679,7 +679,7 @@ func (i ImportContacts) Handle(run *workflow.Run) error {
 ## Sleeping
 
 <!-- Call `run.Sleep` to suspend a run for a while, or `run.SleepUntil` to suspend it until a time. Laravel numbers a run's sleeps in the order it reaches them, so `workflow:show` lists them as `sleep 1`, `sleep 2`, and so on. You may name a sleep with `workflow.Named` instead: -->
-`run.Sleep`을 호출하면 실행을 잠시 일시 중단하고, `run.SleepUntil`을 호출하면 특정 시각까지 일시 중단합니다. Laravel은 실행이 대기 상태에 도달하는 순서대로 번호를 매기므로, `workflow:show`에는 `sleep 1`, `sleep 2` 등으로 표시됩니다. 대신 `workflow.Named`로 대기에 이름을 지정할 수도 있습니다:
+일정 기간 실행을 일시 중단하려면 `run.Sleep`을, 특정 시점까지 중단하려면 `run.SleepUntil`을 호출하세요. Laravel은 도달한 순서대로 슬립에 번호를 매기므로 `workflow:show`에는 `sleep 1`, `sleep 2` 등으로 표시됩니다. 대신 `workflow.Named`로 이름을 지정할 수도 있습니다.
 
 ```go
 if err := run.Sleep(3 * 24 * time.Hour); err != nil {
@@ -694,14 +694,14 @@ if err := run.SleepUntil(t.TrialEndsAt); err != nil {
 ```
 
 <!-- Sleeps are delayed queue jobs, so they need a queue connection that can delay jobs. SQS FIFO queues can't, and the `sync` connection runs each job as it's dispatched, so a run on it stops at its first sleep until a test or `workflow:recover` advances it. -->
-대기는 지연된 큐 작업이므로 작업을 지연할 수 있는 큐 연결이 필요합니다. SQS FIFO 큐는 작업을 지연할 수 없고, `sync` 연결은 각 작업이 디스패치되는 즉시 실행하므로, 이 연결에서 실행되는 워크플로는 테스트나 `workflow:recover`이 진행시킬 때까지 첫 번째 대기에서 멈춥니다.
+슬립은 지연된 큐 잡이므로 잡을 지연할 수 있는 큐 연결이 필요합니다. SQS FIFO 큐는 이를 지원하지 않습니다. `sync` 연결은 디스패치 즉시 각 잡을 실행하므로, 테스트나 `workflow:recover`가 진행할 때까지 첫 번째 슬립에서 실행이 멈춥니다.
 
 <a name="waiting-and-resuming"></a>
 <!-- ## Waiting and resuming -->
 ## Waiting and resuming
 
 <!-- Some workflows wait for a person or another service, such as a manager who approves an expense. `run.WaitFor` suspends the run until another part of your application gives the run's token a value with `workflow.Resume`. For example, this workflow waits for a manager's decision: -->
-일부 워크플로는 경비를 승인하는 관리자와 같은 사람이나 다른 서비스를 기다립니다. `run.WaitFor`은 애플리케이션의 다른 부분에서 `workflow.Resume`을 사용해 실행의 토큰에 값을 전달할 때까지 실행을 일시 중단합니다. 예를 들어, 다음 워크플로는 관리자의 결정을 기다립니다:
+경비를 승인하는 관리자처럼 사람이나 다른 서비스를 기다리는 워크플로도 있습니다. `run.WaitFor`는 애플리케이션의 다른 부분이 `workflow.Resume`으로 실행 토큰에 값을 줄 때까지 실행을 일시 중단합니다. 예를 들어 다음 워크플로는 관리자의 결정을 기다립니다.
 
 ```go
 // workflows/approve_expense.go
@@ -759,7 +759,7 @@ func Approve(r *web.Request) *web.Response {
 토큰은 식별자이며 비밀 정보가 아닙니다. 라우트에 접근할 수 있는 사람은 누구나 실행을 재개할 수 있으므로, [policy](authorization.md) 또는 [signed URL](urls.md#signed-urls)로 라우트를 보호하세요.
 
 <!-- To stop waiting after a while, use `run.WaitWithin` with a timeout. It reports `false` when the time passes before a resume arrives: -->
-일정 시간이 지나면 대기를 중단하려면 `run.WaitWithin`에 타임아웃을 지정하세요. 재개 요청이 도착하기 전에 시간이 지나면 `false`를 반환합니다:
+일정 시간 뒤 대기를 중지하려면 타임아웃을 지정한 `run.WaitWithin`을 사용하세요. 재개 요청이 도착하기 전에 시간이 지나면 `false`를 반환합니다.
 
 ```go
 decision, decided, err := run.WaitWithin(token, 3*24*time.Hour)
@@ -798,7 +798,7 @@ for _, run := range waiting {
 ### Typed tokens
 
 <!-- A `workflow.Token[T]` is a string that also names the type of its value. The workflow and the handler that resumes it share one token, so the compiler checks that the handler sends a `Decision`, and nothing fails when the run decodes the value. Define a function that returns the token, and call it from both sides: -->
-`workflow.Token[T]`는 값의 타입도 명시하는 문자열입니다. 워크플로와 이를 재개하는 핸들러는 하나의 토큰을 공유하므로, 컴파일러는 핸들러가 `Decision`를 보내는지 확인하며 실행이 값을 디코딩할 때 아무런 오류도 발생하지 않습니다. 토큰을 반환하는 함수를 정의하고 양쪽에서 호출하세요:
+`workflow.Token[T]`는 값의 타입도 지정하는 문자열입니다. 워크플로와 이를 재개하는 핸들러가 하나의 토큰을 공유하므로 컴파일러가 핸들러에서 `Decision`을 보내는지 검사하여 실행이 값을 디코딩할 때 실패하지 않게 합니다. 토큰을 반환하는 함수를 정의하고 양쪽에서 호출하세요.
 
 ```go
 func DecisionFor(expenseID int64) workflow.Token[Decision] {
@@ -815,7 +815,7 @@ _, err := workflow.Resume(r, workflows.DecisionFor(expenseID), workflows.Approve
 ```
 
 <!-- A token is a string, so a model or a workflow struct may keep one. -->
-토큰은 문자열이므로 모델이나 워크플로 구조체에 보관할 수 있습니다.
+토큰은 문자열이므로 모델이나 워크플로 구조체에 저장할 수 있습니다.
 
 <!-- When no code of yours needs to know the token, such as for a wait that only a [resume URL](#resume-urls) reaches, `workflow.NewToken` generates one from the run's ID: -->
 [resume URL](#resume-urls)로만 도달하는 대기처럼 코드 어디에서도 토큰을 알 필요가 없는 경우, `workflow.NewToken`는 실행의 ID로 토큰을 생성합니다:
@@ -829,7 +829,7 @@ decision := workflow.NewToken[Decision](run)
 ### Resume URLs
 
 <!-- When a route exists only to resume a workflow, like the `Approve` handler above, Laravel can make signed URLs that resume the run for you. -->
-위의 `Approve` 핸들러처럼 라우트가 워크플로를 재개하는 용도로만 존재한다면, Laravel이 실행을 재개해 주는 서명된 URL을 만들 수 있습니다.
+위의 `Approve` 핸들러처럼 라우트가 워크플로를 재개하는 용도로만 존재한다면, Laravel이 실행을 재개하는 서명된 URL을 만들어 줄 수 있습니다.
 
 <!-- `workflow.ResumeURL` returns a signed link that resumes the run with a fixed value, such as an "Approve" button in an email. Build the URL inside the step that sends the email: -->
 `workflow.ResumeURL`는 이메일의 "승인" 버튼처럼 고정된 값으로 실행을 재개하는 서명된 링크를 반환합니다. 이메일을 보내는 단계 내에서 URL을 생성하세요:
@@ -860,7 +860,7 @@ decision, err := run.WaitFor(token)
 #### Webhook URLs
 
 <!-- `workflow.WebhookURL` returns a signed URL that another service may POST JSON to, and the run takes the request's body as its value. For example, this step sends a receipt to a scanning service with a callback URL, and the workflow waits for the scanner to POST back the receipt's total: -->
-`workflow.WebhookURL`는 다른 서비스가 JSON을 POST할 수 있는 서명된 URL을 반환하며, 실행은 요청 본문을 값으로 받습니다. 예를 들어, 이 단계는 콜백 URL과 함께 영수증을 스캔 서비스로 보내고, 워크플로는 스캐너가 영수증의 총액을 POST로 보내올 때까지 기다립니다:
+`workflow.WebhookURL`은 다른 서비스가 JSON을 POST할 수 있는 서명된 URL을 반환하며, 실행은 요청 본문을 값으로 받습니다. 예를 들어 다음 단계는 영수증과 콜백 URL을 스캔 서비스에 보내고, 워크플로는 스캐너가 영수증 총액을 POST로 반환할 때까지 기다립니다.
 
 ```go
 type Scan struct {
@@ -887,7 +887,7 @@ scan, err := run.WaitFor(token)
 ```
 
 <!-- A request whose body isn't JSON gets a `400`, and the run keeps waiting. The run decodes the body as the token's type on its next advance, and fails if the body doesn't decode. -->
-본문이 JSON이 아닌 요청에는 `400`가 반환되며, 실행은 계속 기다립니다. 실행은 다음 진행 시 본문을 토큰의 타입으로 디코딩하고, 본문을 디코딩할 수 없으면 실패합니다.
+본문이 JSON이 아닌 요청은 `400`을 받고 실행은 계속 기다립니다. 실행은 다음 진행에서 본문을 토큰의 타입으로 디코딩하며, 디코딩할 수 없으면 실패합니다.
 
 <a name="customizing-the-resume-response"></a>
 <!-- #### Customizing the response -->
@@ -927,17 +927,17 @@ func Decided(r *web.Request) *web.Response {
 `Accept`는 서명이 잘못되었거나 만료되었을 때 `403`로 응답하는 오류를 반환하므로, `web.Fail`가 올바른 응답을 보냅니다. 관리자가 링크를 두 번 클릭한 경우처럼 실행이 이미 값을 받은 상태라면 `resume.Outcome`는 `workflow.ResumeKept`입니다. 라우트의 미들웨어는 핸들러보다 먼저 실행되므로, 라우트에 `Authenticate` 미들웨어를 적용하면 로그인한 사용자만 실행을 재개할 수 있습니다.
 
 <!-- The signature proves only that your application made the URL, not who opened it, so anyone with the link can resume the run, including an email provider's link scanner. For a sensitive approval, put the route behind `Authenticate`, or link to a page whose form calls `workflow.Resume`. -->
-서명은 애플리케이션이 URL을 만들었다는 사실만 증명하며 누가 열었는지는 증명하지 않으므로, 이메일 제공업체의 링크 스캐너를 포함해 링크를 가진 누구나 실행을 재개할 수 있습니다. 민감한 승인의 경우, 라우트에 `Authenticate`를 적용하거나 폼에서 `workflow.Resume`를 호출하는 페이지로 연결하세요.
+서명은 애플리케이션이 URL을 만들었다는 사실만 증명하며, 누가 열었는지는 증명하지 않습니다. 따라서 이메일 제공업체의 링크 스캐너를 포함해 링크를 가진 누구나 실행을 재개할 수 있습니다. 민감한 승인의 경우 라우트에 `Authenticate`를 적용하거나, 폼에서 `workflow.Resume`를 호출하는 페이지로 연결하세요.
 
 <a name="inboxes"></a>
 <!-- ### Inboxes -->
 ### Inboxes
 
 <!-- `run.WaitFor` waits for one value. To receive many values over time, such as votes or replies, open an inbox for the token with `run.Inbox`. Each call to the inbox's `Next` suspends the run until the next value arrives, and returns the values in the order they arrived. -->
-`run.WaitFor`는 하나의 값을 기다립니다. 투표나 답변처럼 시간에 걸쳐 여러 값을 받으려면 `run.Inbox`을 사용해 토큰의 받은 편지함을 여세요. 받은 편지함의 `Next`를 호출할 때마다 다음 값이 도착할 때까지 실행이 일시 중단되며, 값은 도착한 순서대로 반환됩니다.
+`run.WaitFor`는 값 하나를 기다립니다. 투표나 답변처럼 시간에 걸쳐 여러 값을 받으려면 `run.Inbox`로 토큰의 받은 편지함을 여세요. 받은 편지함의 `Next`를 호출할 때마다 다음 값이 도착할 때까지 실행을 일시 중단하고 도착 순서대로 값을 반환합니다.
 
 <!-- For example, a large expense might need two managers to approve it. This workflow asks the approvers, then reads their votes. It rejects the expense as soon as anyone votes no, approves it once two different managers vote yes, and expires it when five days pass without a vote: -->
-예를 들어, 고액 경비는 관리자 두 명의 승인이 필요할 수 있습니다. 이 워크플로는 승인자에게 요청한 다음 이들의 투표를 읽습니다. 누구든 반대표를 던지면 즉시 경비를 거부하고, 서로 다른 관리자 두 명이 찬성표를 던지면 승인하며, 투표 없이 5일이 지나면 만료시킵니다:
+예를 들어 고액 경비에는 관리자 두 명의 승인이 필요할 수 있습니다. 이 워크플로는 승인자에게 요청한 뒤 투표를 읽습니다. 누군가 반대하면 즉시 거절하고, 서로 다른 두 관리자가 찬성하면 승인하며, 투표 없이 5일이 지나면 만료시킵니다.
 
 ```go
 type Vote struct {
@@ -987,7 +987,7 @@ func (a ApproveLargeExpense) Handle(run *workflow.Run) (Outcome, error) {
 ## Inspecting and cancelling runs
 
 <!-- `workflow.Find` returns a run's status, its steps, and its output or error. `workflow.RunInfo` encodes as JSON, so a handler may return it for a progress page: -->
-`workflow.Find`는 실행의 상태, 단계, 출력 또는 오류를 반환합니다. `workflow.RunInfo`는 JSON으로 인코딩되므로 핸들러에서 진행 상황 페이지용으로 반환할 수 있습니다:
+`workflow.Find`는 실행의 상태, 단계, 출력 또는 오류를 반환합니다. `workflow.RunInfo`는 JSON으로 인코딩되므로 핸들러가 진행 상황 페이지를 위해 반환할 수 있습니다.
 
 ```go
 func Show(r *web.Request) *web.Response {
@@ -1007,7 +1007,7 @@ func Show(r *web.Request) *web.Response {
 `RunInfo`에는 실행의 `Status`, 각 단계의 시도 횟수와 시간 정보가 포함된 `Steps`, JSON 형식의 `Output`, `Error`, `Attributes`가 있습니다. `WaitingFor` 메서드는 실행이 기다리는 토큰을 반환하며, 대기의 `StepInfo.TimedOut`는 시간이 초과된 대기와 재개로 응답을 받은 대기를 구분합니다.
 
 <!-- To stop a run, call `workflow.Cancel`, which `workflow:cancel` calls too. A step that's running finishes, and no step starts after it. Laravel dispatches `workflow.RunCancelled` with the reason you give, which also shows in `workflow:show` and `RunInfo.Error`: -->
-실행을 중지하려면 `workflow.Cancel`를 호출하세요. `workflow:cancel`도 이를 호출합니다. 실행 중인 단계는 끝까지 수행되며, 그 이후에는 어떤 단계도 시작되지 않습니다. Laravel은 제공한 사유와 함께 `workflow.RunCancelled`를 디스패치하며, 이 사유는 `workflow:show`와 `RunInfo.Error`에도 표시됩니다:
+실행을 중지하려면 `workflow:cancel`도 사용하는 `workflow.Cancel`을 호출하세요. 진행 중인 단계는 끝까지 실행되지만 다음 단계는 시작하지 않습니다. Laravel은 지정한 사유와 함께 `workflow.RunCancelled`를 디스패치하며, 사유는 `workflow:show`와 `RunInfo.Error`에도 표시됩니다.
 
 ```go
 cancelled, err := workflow.Cancel(ctx, id, "the customer closed their account")
@@ -1050,17 +1050,17 @@ type User struct {
 | `workflow:prune` | 종료된 지 24시간이 넘은 실행을 삭제합니다. `--hours 72`로 경과 시간 기준을 변경하고, `--resumes 720`로 어떤 실행에서도 사용하지 않은 재개 항목을 삭제합니다. |
 
 <!-- Pass `--json` to `workflow:list` or `workflow:show` to print one line of JSON, for scripts and dashboards. -->
-스크립트와 대시보드용으로 JSON 한 줄을 출력하려면 `workflow:list` 또는 `workflow:show`에 `--json`을 전달하세요.
+스크립트와 대시보드를 위한 한 줄 JSON을 출력하려면 `workflow:list` 또는 `workflow:show`에 `--json`을 전달하세요.
 
 <!-- Without IDs, `workflow:cancel` cancels the unfinished runs that `--status`, `--name`, and `--attribute` select, up to `--limit`, which is 50 by default. It asks before it cancels them, unless you pass `--force`: -->
-ID를 지정하지 않으면 `workflow:cancel`은 `--status`, `--name`, `--attribute`이 선택한 미완료 실행을 `--limit`까지 취소하며, 기본값은 50입니다. `--force`을 전달하지 않으면 취소하기 전에 확인을 요청합니다:
+ID 없이 호출한 `workflow:cancel`은 `--status`, `--name`, `--attribute`로 선택한 미완료 실행을 취소합니다. 개수는 `--limit`까지이며 기본값은 50입니다. `--force`를 전달하지 않으면 취소 전에 확인을 요청합니다.
 
 ```shell
 go run . workflow:cancel --attribute tenant=acme --reason "the tenant closed their account"
 ```
 
 <!-- Wake-ups are delayed queue jobs, so a worker that crashes between saving a run and queueing its wake-up, or a queue that someone cleared, can leave a run stranded. [Schedule](scheduling.md) `workflow:recover` and `workflow:prune` in `commands/schedule.go` to recover stranded runs and keep your workflow tables small: -->
-깨우기는 지연된 큐 작업이므로, 워커가 실행을 저장한 뒤 깨우기를 큐에 넣기 전에 비정상 종료되거나 누군가 큐를 비우면 실행이 멈춘 채로 남을 수 있습니다. 멈춘 실행을 복구하고 워크플로 테이블의 크기를 작게 유지하려면 `commands/schedule.go`에서 `workflow:recover`과 `workflow:prune`을 [Schedule](scheduling.md)하세요:
+깨우기는 지연된 큐 잡이므로 실행 저장과 깨우기 큐 등록 사이에 워커가 비정상 종료되거나 누군가 큐를 비우면 실행이 멈출 수 있습니다. 멈춘 실행을 복구하고 워크플로 테이블 크기를 작게 유지하려면 `commands/schedule.go`에서 `workflow:recover`와 `workflow:prune`을 [Schedule](scheduling.md)하세요.
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
@@ -1105,7 +1105,7 @@ func LogFailedWorkflow(ctx context.Context, e workflow.RunFailed) error {
 DynamoDB 같은 다른 백엔드에 실행을 보관하려면 `workflow.Store`을 구현하는 타입을 작성하세요. Laravel이 실행을 재생하고, 단계를 재시도하고, 값을 인코딩하고, 작업을 디스패치하므로, 저장소는 실행을 보관하고 원자적으로 수행되어야 하는 세 가지 작업만 조율합니다. 이 작업은 실행의 임대권 확보, 토큰 값에 번호 부여, 하나의 토큰에 대한 대기와 재개 연결입니다. `workflow.Store` 문서에서 각 메서드의 계약을 설명합니다.
 
 <!-- `workflowtest.StoreContract` checks a store against that contract. Run it in a test against an empty store: -->
-`workflowtest.StoreContract`은 저장소가 해당 계약을 준수하는지 검사합니다. 테스트에서 빈 저장소를 대상으로 실행하세요:
+`workflowtest.StoreContract`는 저장소가 해당 계약을 준수하는지 검사합니다. 빈 저장소를 대상으로 테스트에서 실행하세요.
 
 ```go
 func TestDynamoStore(t *testing.T) {
@@ -1121,14 +1121,14 @@ func TestDynamoStore(t *testing.T) {
 ## Testing
 
 <!-- In tests, Laravel uses the `memory` workflow store and the `sync` queue connection by default, so your workflow tests need neither database tables nor a worker. -->
-테스트에서 Laravel은 기본적으로 `memory` 워크플로 저장소와 `sync` 큐 연결을 사용하므로, 워크플로 테스트에는 데이터베이스 테이블도 워커도 필요하지 않습니다.
+테스트에서 Laravel은 기본적으로 `memory` 워크플로 저장소와 `sync` 큐 연결을 사용하므로 데이터베이스 테이블이나 워커가 필요하지 않습니다.
 
 <a name="faking-starts"></a>
 <!-- ### Faking starts -->
 ### Faking starts
 
 <!-- When you test a handler and only need to know that it started a workflow, call `workflowtest.New`. The fake records the runs your application starts, without saving or running them: -->
-핸들러를 테스트할 때 워크플로를 시작했는지만 확인하면 되는 경우 `workflowtest.New`를 호출하세요. 이 페이크는 애플리케이션이 시작하는 실행을 저장하거나 수행하지 않고 기록합니다:
+핸들러가 워크플로를 시작했는지만 확인하면 된다면 `workflowtest.New`를 호출하세요. 페이크는 실행을 저장하거나 실제로 실행하지 않고 애플리케이션이 시작한 실행을 기록합니다.
 
 ```go
 func TestRegisteringStartsOnboarding(t *testing.T) {
@@ -1143,14 +1143,14 @@ func TestRegisteringStartsOnboarding(t *testing.T) {
 ```
 
 <!-- The fake also has `AssertStartedTimes`, `AssertNotStarted`, and `AssertNothingStarted`. To fake only some workflows and let the others start, pass `workflowtest.Only` or `workflowtest.Except`. -->
-이 페이크는 `AssertStartedTimes`, `AssertNotStarted`, `AssertNothingStarted`도 제공합니다. 일부 워크플로만 페이크로 대체하고 나머지는 시작하도록 하려면 `workflowtest.Only` 또는 `workflowtest.Except`를 전달하세요.
+페이크는 `AssertStartedTimes`, `AssertNotStarted`, `AssertNothingStarted`도 제공합니다. 일부 워크플로만 페이크로 대체하고 나머지는 시작하게 하려면 `workflowtest.Only`나 `workflowtest.Except`를 전달하세요.
 
 <a name="running-a-workflow-in-a-test"></a>
 <!-- ### Running a workflow in a test -->
 ### Running a workflow in a test
 
 <!-- `workflowtest.Start` starts a run and advances it until it completes or suspends. You may then move the clock with `client.Travel`, and call the run's `Advance` as a worker that wakes the run would: -->
-`workflowtest.Start`는 실행을 시작하고 완료되거나 일시 중단될 때까지 진행합니다. 그런 다음 `client.Travel`로 시간을 이동하고, 실행을 깨우는 워커가 하듯이 해당 실행의 `Advance`를 호출할 수 있습니다:
+`workflowtest.Start`는 실행을 시작하고 완료되거나 일시 중단될 때까지 진행합니다. 이후 `client.Travel`로 시간을 옮기고 실행의 `Advance`를 호출하여 워커가 깨우는 것처럼 진행할 수 있습니다.
 
 ```go
 func TestOnboardingSendsTipsWhenTheUserHasNoProjects(t *testing.T) {
@@ -1172,7 +1172,7 @@ func TestOnboardingSendsTipsWhenTheUserHasNoProjects(t *testing.T) {
 ```
 
 <!-- The run also has `AssertCompletedWith`, `AssertFailed`, `AssertFailedWith`, `AssertCancelled`, `AssertRetrying`, `AssertStepRan`, `AssertStepNotRan`, and `AssertStepTries`. Each returns the run, so you may chain them. -->
-실행은 `AssertCompletedWith`, `AssertFailed`, `AssertFailedWith`, `AssertCancelled`, `AssertRetrying`, `AssertStepRan`, `AssertStepNotRan`, `AssertStepTries`도 제공합니다. 각각 실행을 반환하므로 연쇄 호출할 수 있습니다.
+실행은 `AssertCompletedWith`, `AssertFailed`, `AssertFailedWith`, `AssertCancelled`, `AssertRetrying`, `AssertStepRan`, `AssertStepNotRan`, `AssertStepTries`도 제공합니다. 각각 실행을 반환하므로 연결해서 호출할 수 있습니다.
 
 <!-- Steps have names, so a test may replace a step's output with `workflowtest.WithStep` instead of faking the service the step calls: -->
 단계에는 이름이 있으므로, 테스트에서 단계가 호출하는 서비스를 페이크로 대체하는 대신 `workflowtest.WithStep`로 단계의 출력을 대체할 수 있습니다:
@@ -1184,14 +1184,14 @@ run := workflowtest.Start(client, workflows.Checkout{OrderID: 1},
 ```
 
 <!-- A replaced step records as completed after 0 tries, so `run.AssertStepTries("charge card", 0)` checks that the test's output was used. -->
-대체된 단계는 0번 시도한 후 완료된 것으로 기록되므로, `run.AssertStepTries("charge card", 0)`는 테스트의 출력이 사용되었는지 확인합니다.
+대체한 단계는 시도 횟수 0으로 완료 상태를 기록하므로, `run.AssertStepTries("charge card", 0)`으로 테스트의 출력이 사용되었는지 확인할 수 있습니다.
 
 <a name="testing-waits-and-resumes"></a>
 <!-- ### Testing waits and resumes -->
 ### Testing waits and resumes
 
 <!-- When a workflow waits with `WaitFor` or reads an inbox, check its token with `run.AssertWaitingFor`, then call `run.Resume` with a value. `Resume` gives the token the value and advances the run at once: -->
-워크플로가 `WaitFor`로 대기하거나 인박스를 읽을 때는 `run.AssertWaitingFor`로 해당 토큰을 확인한 다음, 값을 전달하여 `run.Resume`를 호출하세요. `Resume`는 토큰에 값을 전달하고 즉시 실행을 진행합니다:
+워크플로가 `WaitFor`로 기다리거나 받은 편지함을 읽을 때는 `run.AssertWaitingFor`로 토큰을 확인한 뒤 값과 함께 `run.Resume`을 호출하세요. `Resume`은 토큰에 값을 전달하고 즉시 실행을 진행합니다.
 
 ```go
 func TestApprovedExpensesArePaidOut(t *testing.T) {

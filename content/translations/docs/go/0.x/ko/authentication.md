@@ -259,7 +259,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- When the email or password is wrong, `Attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If you set `Username` on `auth.Session`, the error goes on that field instead, so give the form field the same name. -->
-이메일이나 비밀번호가 잘못되면 `Attempt`는 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "입력한 자격 증명이 등록된 정보와 일치하지 않습니다."라는 오류와 함께 폼으로 돌아가며, JSON 클라이언트는 `422`를 받습니다. `auth.Session`에 `Username`을 설정했다면 해당 필드에 오류가 표시되므로 폼 필드에도 같은 이름을 지정하세요.
+이메일이나 비밀번호가 잘못되면 `Attempt`는 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "These credentials do not match our records."라는 오류와 함께 폼으로 돌아가며, JSON 클라이언트는 `422`를 받습니다. `auth.Session`에 `Username`을 설정했다면 해당 필드에 오류가 표시되므로 폼 필드에도 같은 이름을 지정하세요.
 
 <!-- If your login page also has a registration form, validate the login form with `r.ValidateIn[Login]("login")` instead of `r.Validate`. The credentials error then goes in the `login` error bag with the form's other errors, so a view reads it with `{{error "email" "login"}}`. To learn more, check out the validation guide's section on [pages with several forms](validation.md#pages-with-several-forms). -->
 로그인 페이지에 가입 폼도 있다면 `r.Validate` 대신 `r.ValidateIn[Login]("login")`으로 로그인 폼의 유효성을 검증하세요. 그러면 자격 증명 오류가 폼의 다른 오류와 함께 `login` 오류 백에 들어가므로, 뷰에서 `{{error "email" "login"}}`으로 읽을 수 있습니다. 자세한 내용은 유효성 검증 가이드의 [pages with several forms](validation.md#pages-with-several-forms)를 확인하세요.

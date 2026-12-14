@@ -289,7 +289,7 @@ res, err := importing.Wait()
 ```
 
 <!-- The process stops when the context you give `Start` ends, so a process that a handler starts stops when the request ends. `PID` returns the operating system's process ID. `Done` returns a channel that Laravel closes once the process has finished, so you may wait for the process in a `select`. To start a [shell command](#shell-commands) instead, use `StartShell`. -->
-`Start`에 전달한 컨텍스트가 끝나면 프로세스도 중지되므로 핸들러에서 시작한 프로세스는 요청 종료 시 중지됩니다. `PID`는 운영체제 프로세스 ID를 반환하고, `Done`은 종료 시 Laravel이 닫는 채널을 반환하여 `select`로 기다릴 수 있게 합니다. [shell command](#shell-commands)를 시작하려면 `StartShell`을 사용하세요.
+`Start`에 전달한 컨텍스트가 종료되면 프로세스가 중지되므로, 핸들러가 시작한 프로세스는 요청이 종료되면 중지됩니다. `PID`는 운영 체제의 프로세스 ID를 반환합니다. `Done`는 프로세스가 종료되면 Laravel이 닫는 채널을 반환하므로, `select`에서 프로세스를 기다릴 수 있습니다. 대신 [shell command](#shell-commands)를 시작하려면 `StartShell`를 사용하세요.
 
 <a name="reading-output-as-it-arrives"></a>
 <!-- ### Reading output as it arrives -->
@@ -496,7 +496,7 @@ processes := processtest.New(client).
 ### Preventing stray processes
 
 <!-- A process that no pattern matches gets an empty, successful result. To make sure your test fakes every process it expects, call `PreventStrayProcesses`. A process that no pattern matches then fails with `process.ErrNotFaked`, and the error names the command: -->
-일치하는 패턴이 없으면 빈 성공 결과를 받습니다. 테스트가 예상하는 모든 프로세스를 fake로 처리하게 하려면 `PreventStrayProcesses`를 호출하세요. 그러면 패턴이 없는 프로세스는 명령어가 포함된 `process.ErrNotFaked` 오류로 실패합니다.
+어떤 패턴과도 일치하지 않는 프로세스는 비어 있는 성공 결과를 받습니다. 테스트에서 예상하는 모든 프로세스를 가짜로 대체하도록 하려면 `PreventStrayProcesses`를 호출하세요. 그러면 어떤 패턴과도 일치하지 않는 프로세스는 `process.ErrNotFaked` 오류로 실패하며, 오류에 해당 명령이 명시됩니다:
 
 ```go
 processes := processtest.New(client).
@@ -539,4 +539,4 @@ processes.AssertRanWhere(func(cmd *process.Command) bool {
 ```
 
 <!-- For other checks, `Ran()` returns every command that ran, in the order they ran. -->
-다른 검사는 `Ran()`으로 실행한 모든 명령어를 실행 순서대로 가져올 수 있습니다.
+다른 항목을 확인할 수 있도록 `Ran()`는 실행된 모든 명령을 실행된 순서대로 반환합니다.

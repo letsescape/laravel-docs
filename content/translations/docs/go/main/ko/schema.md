@@ -55,10 +55,10 @@
 ## Introduction
 
 <!-- Each database spells `CREATE TABLE` and `ALTER TABLE` a little differently, so a table written in SQL for PostgreSQL may not run on the SQLite database on a teammate's laptop. Laravel's schema builder lets you describe your tables, columns, and indexes once in Go. Laravel then writes the SQL for your database, so the same code runs on PostgreSQL, MySQL, MariaDB, and SQLite. -->
-데이터베이스마다 `CREATE TABLE`와 `ALTER TABLE`의 구문이 조금씩 다르므로, PostgreSQL용 SQL로 작성한 테이블은 팀원의 노트북에 있는 SQLite 데이터베이스에서 실행되지 않을 수 있습니다. Laravel의 스키마 빌더를 사용하면 테이블, 컬럼, 인덱스를 Go로 한 번만 정의하면 됩니다. 그러면 Laravel이 해당 데이터베이스에 맞는 SQL을 작성하므로 동일한 코드가 PostgreSQL, MySQL, MariaDB, SQLite에서 실행됩니다.
+데이터베이스마다 `CREATE TABLE`과 `ALTER TABLE`의 문법이 조금씩 달라, PostgreSQL용 SQL로 작성한 테이블이 팀원 노트북의 SQLite 데이터베이스에서는 실행되지 않을 수 있습니다. Laravel의 스키마 빌더를 사용하면 Go로 테이블, 컬럼, 인덱스를 한 번만 정의할 수 있습니다. Laravel이 사용하는 데이터베이스에 맞는 SQL을 작성하므로 같은 코드가 PostgreSQL, MySQL, MariaDB, SQLite에서 실행됩니다.
 
 <!-- You'll use the schema builder in [migrations](migrations.md) most of the time. The functions of the `schema` package change the tables of the database that `ctx` runs on, which in a migration is the migration's transaction. For example, this migration passes `schema.Create` a function that describes a `posts` table: -->
-스키마 빌더는 대부분 [migrations](migrations.md)에서 사용하게 됩니다. `schema` 패키지의 함수는 `ctx`가 실행되는 데이터베이스의 테이블을 변경하며, 마이그레이션에서는 마이그레이션의 트랜잭션에서 실행됩니다. 예를 들어, 다음 마이그레이션은 `posts` 테이블을 정의하는 함수를 `schema.Create`에 전달합니다:
+스키마 빌더는 대부분 [migrations](migrations.md)에서 사용합니다. `schema` 패키지의 함수는 `ctx`가 실행되는 데이터베이스의 테이블을 변경하며, 마이그레이션에서는 해당 마이그레이션의 트랜잭션에서 실행됩니다. 예를 들어 다음 마이그레이션은 `posts` 테이블을 정의하는 함수를 `schema.Create`에 전달합니다.
 
 ```go
 // database/migrations/2026_11_10_120000_create_posts_table.go
@@ -86,7 +86,7 @@ func createPostsTable(ctx context.Context) error {
 ```
 
 <!-- Each function in the `schema` package runs its change as soon as you call it and returns an error, so a migration that makes several changes checks each error before it makes the next change: -->
-`schema` 패키지의 각 함수는 호출하는 즉시 변경 사항을 실행하고 오류를 반환하므로, 여러 변경을 수행하는 마이그레이션은 다음 변경을 수행하기 전에 각 오류를 확인합니다:
+`schema` 패키지의 각 함수는 호출하는 즉시 변경을 실행하고 오류를 반환하므로, 여러 변경을 수행하는 마이그레이션에서는 다음 변경을 하기 전에 각각의 오류를 확인합니다.
 
 ```go
 if err := schema.DropIfExists(ctx, "drafts"); err != nil {
@@ -105,7 +105,7 @@ return schema.Rename(ctx, "articles", "posts")
 ### Creating tables
 
 <!-- To create a new table, pass `schema.Create` the table's name and a function. The function receives a `*schema.Blueprint`, and you add the table's columns, indexes, and foreign keys to the blueprint: -->
-새 테이블을 만들려면 `schema.Create`에 테이블 이름과 함수를 전달합니다. 이 함수는 `*schema.Blueprint`를 받으며, 이 블루프린트에 테이블의 컬럼, 인덱스, 외래 키를 추가합니다:
+새 테이블을 만들려면 `schema.Create`에 테이블 이름과 함수를 전달하세요. 이 함수는 `*schema.Blueprint`를 받으며, 여기에 테이블의 컬럼, 인덱스, 외래 키를 추가합니다.
 
 ```go
 return schema.Create(ctx, "flights", func(table *schema.Blueprint) {
@@ -121,7 +121,7 @@ return schema.Create(ctx, "flights", func(table *schema.Blueprint) {
 ### Changing tables
 
 <!-- To change a table that already exists, call `schema.Alter` with the same kind of function. `Alter` adds each column you define to the table, while methods such as `RenameColumn` and `DropColumn` change the columns the table already has: -->
-기존 테이블을 변경하려면 같은 형식의 함수를 전달하여 `schema.Alter`를 호출합니다. `Alter`는 정의한 각 컬럼을 테이블에 추가하고, `RenameColumn`와 `DropColumn` 같은 메서드는 테이블의 기존 컬럼을 변경합니다:
+기존 테이블을 변경하려면 같은 형태의 함수를 사용하여 `schema.Alter`를 호출하세요. `Alter`는 정의한 각 컬럼을 테이블에 추가하며, `RenameColumn`과 `DropColumn` 같은 메서드는 테이블의 기존 컬럼을 변경합니다.
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -139,7 +139,7 @@ SQLite는 테이블을 그대로 둔 채 컬럼을 변경하거나 삭제하거�
 ### Renaming and dropping tables
 
 <!-- To give a table a new name, call `schema.Rename`. To delete a table and its rows, call `schema.Drop` or `schema.DropIfExists`: -->
-테이블의 이름을 바꾸려면 `schema.Rename`를 호출합니다. 테이블과 해당 행을 삭제하려면 `schema.Drop` 또는 `schema.DropIfExists`를 호출합니다:
+테이블 이름을 바꾸려면 `schema.Rename`을 호출하세요. 테이블과 그 행을 삭제하려면 `schema.Drop`이나 `schema.DropIfExists`를 호출하세요.
 
 ```go
 if err := schema.Rename(ctx, "articles", "posts"); err != nil {
@@ -150,14 +150,14 @@ return schema.Drop(ctx, "legacy_posts")
 ```
 
 <!-- `Drop` returns an error when the table doesn't exist, and `DropIfExists` doesn't. Renaming a table doesn't rename its indexes or foreign keys, so a later migration drops them by their old names, such as `articles_user_id_foreign`. -->
-테이블이 존재하지 않으면 `Drop`은 오류를 반환하지만, `DropIfExists`은 오류를 반환하지 않습니다. 테이블 이름을 변경해도 해당 테이블의 인덱스나 외래 키 이름은 변경되지 않으므로, 이후 마이그레이션에서는 `articles_user_id_foreign`과 같은 기존 이름으로 이를 삭제합니다.
+테이블이 없으면 `Drop`은 오류를 반환하지만 `DropIfExists`는 반환하지 않습니다. 테이블 이름을 바꿔도 인덱스나 외래 키의 이름은 바뀌지 않으므로, 이후 마이그레이션에서 삭제할 때는 `articles_user_id_foreign` 같은 기존 이름을 사용합니다.
 
 <a name="table-options"></a>
 <!-- ### Table options -->
 ### Table options
 
 <!-- You may set these options on the blueprint in `Create`. MySQL and MariaDB use all of them, and other databases ignore the options they don't support: -->
-`Create`의 블루프린트에서 다음 옵션을 설정할 수 있습니다. MySQL과 MariaDB는 이 옵션을 모두 사용하며, 다른 데이터베이스는 지원하지 않는 옵션을 무시합니다:
+`Create`의 블루프린트에서 다음 옵션을 설정할 수 있습니다. MySQL과 MariaDB는 모든 옵션을 사용하며, 다른 데이터베이스는 지원하지 않는 옵션을 무시합니다.
 
 <!--
 | Method | Effect |
@@ -170,11 +170,11 @@ return schema.Drop(ctx, "legacy_posts")
 -->
 | 메서드 | 효과 |
 | --- | --- |
-| `table.Temporary()` | 현재 데이터베이스 세션에서만 볼 수 있는 임시 테이블을 생성합니다 |
-| `table.Engine("InnoDB")` | MySQL 및 MariaDB의 스토리지 엔진을 설정합니다 |
-| `table.Charset("utf8mb4")` | MySQL 및 MariaDB의 기본 문자 집합을 설정합니다 |
-| `table.Collation("utf8mb4_unicode_ci")` | MySQL 및 MariaDB의 기본 콜레이션을 설정합니다 |
-| `table.Comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. `Alter`에서도 작동합니다 |
+| `table.Temporary()` | 이 데이터베이스 세션에서만 보이는 임시 테이블을 만듭니다. |
+| `table.Engine("InnoDB")` | MySQL과 MariaDB의 스토리지 엔진을 설정합니다. |
+| `table.Charset("utf8mb4")` | MySQL과 MariaDB의 기본 문자 집합을 설정합니다. |
+| `table.Collation("utf8mb4_unicode_ci")` | MySQL과 MariaDB의 기본 정렬 규칙을 설정합니다. |
+| `table.Comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. `Alter`에서도 동작합니다. |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -185,7 +185,7 @@ return schema.Drop(ctx, "legacy_posts")
 ### Column types
 
 <!-- The blueprint has a method for each common column type. Unless the method is shown with `()`, it takes the column's name: -->
-블루프린트에는 일반적인 각 컬럼 타입에 해당하는 메서드가 있습니다. 메서드가 `()`와 함께 표시되지 않은 경우, 컬럼 이름을 인수로 받습니다:
+블루프린트는 일반적인 각 컬럼 타입에 해당하는 메서드를 제공합니다. `()`로 표시한 메서드가 아니면 컬럼 이름을 받습니다.
 
 <!--
 | Method | Column |
@@ -273,14 +273,14 @@ return schema.Drop(ctx, "legacy_posts")
 | `Vector` | `db.Vector` |
 
 <!-- When a column is `.Nullable()`, read it into a pointer to its type, such as `*string` or `*time.Time`. The pointer is nil when the column holds NULL. -->
-열이 `.Nullable()`인 경우, `*string` 또는 `*time.Time`와 같이 해당 타입의 포인터로 읽어 들이세요. 열의 값이 NULL이면 포인터는 nil입니다.
+컬럼이 `.Nullable()`이면 `*string`이나 `*time.Time`처럼 해당 타입의 포인터로 읽으세요. 컬럼 값이 NULL이면 포인터는 nil입니다.
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
 ### Column modifiers
 
 <!-- Columns are `not null` unless you say otherwise. To change a column's definition, chain modifiers onto the column. For example, this column holds up to 50 characters, allows NULL, and has a comment: -->
-별도로 지정하지 않으면 열은 `not null`입니다. 열의 정의를 변경하려면 열에 수정자를 체이닝하세요. 예를 들어, 이 열은 최대 50자를 저장하고, NULL을 허용하며, 주석이 있습니다:
+별도로 지정하지 않으면 컬럼은 `not null`입니다. 컬럼 정의를 변경하려면 컬럼에 수정자를 연결하세요. 예를 들어 다음 컬럼은 최대 50자를 저장하고 NULL을 허용하며 주석이 있습니다.
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -370,7 +370,7 @@ MySQL에서는 이 예제의 `(current_date)`처럼 표현식 기본값을 괄�
 ### Generated columns
 
 <!-- Sometimes a column's value always follows from other columns in the same row, such as a line item's total. A generated column lets the database compute that value for you. Pass the SQL expression to `StoredAs` or `VirtualAs`: -->
-품목의 합계처럼 컬럼 값이 항상 같은 행의 다른 컬럼에 의해 결정되는 경우가 있습니다. 생성 컬럼을 사용하면 데이터베이스가 이 값을 계산하게 할 수 있습니다. SQL 표현식을 `StoredAs` 또는 `VirtualAs`에 전달하세요:
+품목별 합계처럼 컬럼 값이 항상 같은 행의 다른 컬럼으로 결정되는 경우가 있습니다. 생성 컬럼을 사용하면 데이터베이스가 그 값을 계산합니다. `StoredAs`나 `VirtualAs`에 SQL 표현식을 전달하세요.
 
 ```go
 return schema.Create(ctx, "line_items", func(table *schema.Blueprint) {
@@ -382,14 +382,14 @@ return schema.Create(ctx, "line_items", func(table *schema.Blueprint) {
 ```
 
 <!-- `StoredAs` computes the value whenever a row is inserted or updated, and stores the value in the table. `VirtualAs` computes the value each time you read the column, and needs PostgreSQL 18 or later on PostgreSQL. -->
-`StoredAs`는 행이 삽입되거나 업데이트될 때마다 값을 계산하고 테이블에 저장합니다. `VirtualAs`는 컬럼을 읽을 때마다 값을 계산하며, PostgreSQL에서는 PostgreSQL 18 이상이 필요합니다.
+`StoredAs`는 행을 삽입하거나 갱신할 때마다 값을 계산하여 테이블에 저장합니다. `VirtualAs`는 컬럼을 읽을 때마다 값을 계산하며, PostgreSQL에서는 PostgreSQL 18 이상이 필요합니다.
 
 <a name="changing-columns"></a>
 <!-- ### Changing columns -->
 ### Changing columns
 
 <!-- To change an existing column's type or modifiers, define the column again in `Alter` and end the chain with `.Change()`: -->
-기존 컬럼의 타입이나 수정자를 변경하려면 `Alter`에서 컬럼을 다시 정의하고 `.Change()`로 체인을 끝내세요:
+기존 컬럼의 타입이나 수정자를 변경하려면 `Alter`에서 컬럼을 다시 정의하고 체인을 `.Change()`로 끝내세요.
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -398,10 +398,10 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ```
 
 <!-- The new definition replaces the old one, so list every modifier the column should keep. For example, a nullable column that you don't mark `.Nullable()` again becomes `not null`. -->
-새 정의가 이전 정의를 대체하므로 컬럼에 유지할 수정자를 모두 나열하세요. 예를 들어, null을 허용하는 컬럼에 `.Nullable()`를 다시 지정하지 않으면 `not null`이 됩니다.
+새 정의는 기존 정의를 대체하므로 컬럼이 유지해야 하는 수정자를 모두 나열하세요. 예를 들어 NULL을 허용하는 컬럼에 `.Nullable()`을 다시 표시하지 않으면 `not null`이 됩니다.
 
 <!-- When PostgreSQL can't convert a column's existing values to the new type on its own, pass a cast to `.Using`: -->
-PostgreSQL이 컬럼의 기존 값을 새 타입으로 자체 변환할 수 없는 경우 `.Using`에 캐스트를 전달하세요:
+PostgreSQL이 컬럼의 기존 값을 새 타입으로 직접 변환하지 못하면 `.Using`에 형 변환식을 전달하세요.
 
 ```go
 table.Date("birthday").Change().Using("birthday::date")
@@ -412,7 +412,7 @@ table.Date("birthday").Change().Using("birthday::date")
 ### Renaming and dropping columns
 
 <!-- To rename or remove columns, call `RenameColumn` and `DropColumn` in `Alter`: -->
-컬럼의 이름을 변경하거나 컬럼을 삭제하려면 `Alter`에서 `RenameColumn`과 `DropColumn`을 호출하세요:
+컬럼의 이름을 바꾸거나 삭제하려면 `Alter`에서 `RenameColumn`과 `DropColumn`을 호출하세요.
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -422,7 +422,7 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ```
 
 <!-- `DropColumn` takes one name or several, and also drops the indexes on those columns. You may also call `DropTimestamps`, `DropSoftDeletes`, `DropRememberToken`, and `DropMorphs` to drop the columns that `Timestamps`, `SoftDeletes`, `RememberToken`, and `Morphs` add. -->
-`DropColumn`은 하나 또는 여러 개의 이름을 받으며, 해당 컬럼의 인덱스도 삭제합니다. 또한 `DropTimestamps`, `DropSoftDeletes`, `DropRememberToken`, `DropMorphs`를 호출하여 `Timestamps`, `SoftDeletes`, `RememberToken`, `Morphs`이 추가하는 컬럼을 삭제할 수 있습니다.
+`DropColumn`은 하나 또는 여러 이름을 받으며 해당 컬럼의 인덱스도 삭제합니다. `DropTimestamps`, `DropSoftDeletes`, `DropRememberToken`, `DropMorphs`를 호출하여 각각 `Timestamps`, `SoftDeletes`, `RememberToken`, `Morphs`가 추가한 컬럼을 삭제할 수도 있습니다.
 
 <a name="indexes"></a>
 <!-- ## Indexes -->
@@ -433,7 +433,7 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ### Creating indexes
 
 <!-- An index lets the database find rows without reading the whole table, and a unique index also refuses a second row with the same value. You may add an index on one column with a column modifier, or an index on several columns with a blueprint method: -->
-인덱스를 사용하면 데이터베이스가 전체 테이블을 읽지 않고도 행을 찾을 수 있으며, 고유 인덱스는 동일한 값을 가진 두 번째 행도 허용하지 않습니다. 컬럼 수정자로 단일 컬럼에 인덱스를 추가하거나, 블루프린트 메서드로 여러 컬럼에 인덱스를 추가할 수 있습니다:
+인덱스를 사용하면 데이터베이스가 테이블 전체를 읽지 않고 행을 찾을 수 있으며, 고유 인덱스는 같은 값을 가진 두 번째 행도 거부합니다. 컬럼 수정자로 한 컬럼에 인덱스를 추가하거나 블루프린트 메서드로 여러 컬럼에 인덱스를 추가할 수 있습니다.
 
 ```go
 return schema.Create(ctx, "users", func(table *schema.Blueprint) {
@@ -461,9 +461,9 @@ return schema.Create(ctx, "users", func(table *schema.Blueprint) {
 | `Primary(columns...)` | 기본 키 |
 | `Unique(columns...)` | 고유 인덱스 |
 | `Index(columns...)` | 인덱스 |
-| `FullText(columns...)` | PostgreSQL, MySQL 및 MariaDB에서 [full-text search](queries.md#full-text-search)에 대한 전문 검색 인덱스 |
-| `SpatialIndex(columns...)` | SQLite를 제외한 데이터베이스에서 `Geometry` 또는 `Geography` 열에 생성하는 공간 인덱스 |
-| `VectorIndex(column)` | PostgreSQL과 MariaDB에서 [vector similarity](queries.md#vector-similarity) 검색을 위한 코사인 거리 인덱스 |
+| `FullText(columns...)` | PostgreSQL, MySQL, MariaDB의 [full-text search](queries.md#full-text-search)용 전문 인덱스 |
+| `SpatialIndex(columns...)` | SQLite를 제외한 데이터베이스에서 `Geometry` 또는 `Geography` 컬럼의 공간 인덱스 |
+| `VectorIndex(column)` | PostgreSQL과 MariaDB의 [vector similarity](queries.md#vector-similarity) 검색용 코사인 거리 인덱스 |
 
 <!-- Laravel names an index `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. To give an index another name, call `.Name`: -->
 Laravel은 인덱스 이름을 `{table}_{columns}_{kind}` 형식으로 지정합니다. 예를 들면 `users_email_unique` 또는 `users_team_id_created_at_index`입니다. 인덱스에 다른 이름을 지정하려면 `.Name`을 호출하세요:
@@ -473,7 +473,7 @@ table.Unique("team_id", "email").Name("users_team_email_unique")
 ```
 
 <!-- To choose an index algorithm, such as `gin` for a PostgreSQL `JSONB` column, call `.Algorithm`: -->
-PostgreSQL의 `JSONB` 컬럼에 사용할 `gin` 같은 인덱스 알고리즘을 선택하려면 `.Algorithm`를 호출하세요:
+PostgreSQL의 `JSONB` 컬럼에 사용하는 `gin`처럼 인덱스 알고리즘을 선택하려면 `.Algorithm`을 호출하세요.
 
 ```go
 table.Index("attributes").Algorithm("gin")
@@ -494,7 +494,7 @@ table.Index("last_seen_at").Online()
 ### Renaming and dropping indexes
 
 <!-- To drop or rename an index, pass the index's name in `Alter`: -->
-인덱스를 삭제하거나 이름을 변경하려면 `Alter`에 인덱스 이름을 전달하세요:
+인덱스를 삭제하거나 이름을 바꾸려면 `Alter`에서 인덱스 이름을 전달하세요.
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -512,7 +512,7 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ## Foreign keys
 
 <!-- A foreign key makes the database check that a row's key refers to a row that exists. For example, every post belongs to a user, so a post's `user_id` should always match a user's `id`. `Constrained` adds a foreign key to a key column, and finds the referenced table from the column's name, so `user_id` references `id` on `users`: -->
-외래 키는 행의 키가 실제로 존재하는 행을 참조하는지 데이터베이스가 확인하게 합니다. 예를 들어 모든 게시물은 사용자에게 속하므로, 게시물의 `user_id`는 항상 사용자의 `id`와 일치해야 합니다. `Constrained`는 키 컬럼에 외래 키를 추가하고 컬럼 이름으로 참조할 테이블을 찾으므로, `user_id`는 `users`의 `id`를 참조합니다:
+외래 키를 사용하면 데이터베이스가 행의 키가 실제로 존재하는 행을 참조하는지 확인합니다. 예를 들어 모든 게시물은 사용자에게 속하므로 게시물의 `user_id`는 항상 사용자의 `id`와 일치해야 합니다. `Constrained`는 키 컬럼에 외래 키를 추가하고 컬럼 이름으로 참조 테이블을 찾으므로, `user_id`는 `users`의 `id`를 참조합니다.
 
 ```go
 return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
@@ -522,7 +522,7 @@ return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
 ```
 
 <!-- When the column's name doesn't match the table, call `References` with the table's name, and the referenced column if it isn't `id`. To add a foreign key on columns you've already defined, such as a key made of several columns, pass the columns to `Foreign`. Chain column modifiers such as `.Nullable()` before `Constrained` or `References`, because those methods return the foreign key rather than the column: -->
-컬럼 이름이 테이블과 일치하지 않으면 `References`에 테이블 이름을 전달하여 호출하고, 참조할 컬럼이 `id`가 아니면 해당 컬럼도 전달하세요. 여러 컬럼으로 구성된 키처럼 이미 정의한 컬럼에 외래 키를 추가하려면 `Foreign`에 컬럼을 전달하세요. `Constrained` 또는 `References`는 컬럼이 아닌 외래 키를 반환하므로, `.Nullable()` 같은 컬럼 수정자는 이 메서드들보다 앞에 연결하세요:
+컬럼 이름이 테이블과 일치하지 않으면 테이블 이름을 전달하여 `References`를 호출하고, 참조 컬럼이 `id`가 아니면 그 컬럼도 전달하세요. 여러 컬럼으로 구성된 키처럼 이미 정의한 컬럼에 외래 키를 추가하려면 `Foreign`에 컬럼을 전달하세요. `Constrained`나 `References`는 컬럼 대신 외래 키를 반환하므로, `.Nullable()` 같은 컬럼 수정자는 이 메서드들 앞에 연결하세요.
 
 ```go
 table.ForeignID("author_id").Nullable().References("users").NullOnDelete()
@@ -531,7 +531,7 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 ```
 
 <!-- When the referenced row is deleted or its key changes, the database needs to know what to do with the rows that refer to it. Choose with these methods: -->
-참조된 행이 삭제되거나 해당 행의 키가 변경되면, 데이터베이스는 이를 참조하는 행을 어떻게 처리할지 알아야 합니다. 다음 메서드로 처리 방식을 선택하세요:
+참조 대상 행이 삭제되거나 키가 변경될 때, 데이터베이스는 이를 참조하는 행을 어떻게 처리할지 알아야 합니다. 다음 메서드로 선택하세요.
 
 <!--
 | Method | Effect |
@@ -543,13 +543,13 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 -->
 | 메서드 | 효과 |
 | --- | --- |
-| `CascadeOnDelete()`, `CascadeOnUpdate()` | 행을 삭제하거나 해당 행의 키를 변경합니다 |
-| `RestrictOnDelete()`, `RestrictOnUpdate()` | 변경을 거부함 |
-| `NullOnDelete()`, `NullOnUpdate()` | 키를 NULL로 설정 |
-| `NoActionOnDelete()`, `NoActionOnUpdate()` | 문 실행이 끝날 때 검사하여 변경을 거부함 |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | 행을 삭제하거나 키를 변경합니다. |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | 변경을 거부합니다. |
+| `NullOnDelete()`, `NullOnUpdate()` | 키를 NULL로 설정합니다. |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | 문장 끝에서 검사하여 변경을 거부합니다. |
 
 <!-- Laravel names a foreign key `{table}_{columns}_foreign`, such as `posts_user_id_foreign`, and you may give it another name with `.Name`. To drop a foreign key, pass its name to `DropForeign`. To drop a foreign key and its column together, call `DropConstrainedForeignID` with the column's name: -->
-Laravel은 외래 키의 이름을 `posts_user_id_foreign`처럼 `{table}_{columns}_foreign` 형식으로 지정하며, `.Name`로 다른 이름을 지정할 수 있습니다. 외래 키를 삭제하려면 해당 이름을 `DropForeign`에 전달하세요. 외래 키와 해당 컬럼을 함께 삭제하려면 컬럼 이름으로 `DropConstrainedForeignID`를 호출하세요:
+Laravel은 `posts_user_id_foreign`처럼 외래 키 이름을 `{table}_{columns}_foreign`으로 지정하며, `.Name`으로 다른 이름을 지정할 수 있습니다. 외래 키를 삭제하려면 `DropForeign`에 이름을 전달하세요. 외래 키와 컬럼을 함께 삭제하려면 컬럼 이름을 전달하여 `DropConstrainedForeignID`를 호출하세요.
 
 ```go
 table.DropForeign("posts_user_id_foreign")
@@ -561,7 +561,7 @@ table.DropConstrainedForeignID("author_id")
 ### Turning foreign key checks off
 
 <!-- When you clear or seed related tables, foreign keys force an order on you. For example, you'd have to delete the comments before the posts they belong to. `schema.WithoutForeignKeyConstraints` runs your function in a transaction with foreign key checks off, and turns the checks back on when the transaction ends, even if your function returns an error. You may call it in a migration, a [seeder](seeding.md), or a console command: -->
-관련 테이블을 비우거나 초기 데이터를 채울 때는 외래 키 때문에 정해진 순서를 따라야 합니다. 예를 들어 게시글을 삭제하기 전에 해당 게시글에 속한 댓글을 먼저 삭제해야 합니다. `schema.WithoutForeignKeyConstraints`는 외래 키 검사를 끈 상태로 트랜잭션 안에서 함수를 실행하고, 함수가 오류를 반환하더라도 트랜잭션이 끝나면 검사를 다시 켭니다. 마이그레이션, [seeder](seeding.md) 또는 콘솔 명령에서 호출할 수 있습니다:
+관련 테이블을 비우거나 시드 데이터를 넣을 때 외래 키는 처리 순서를 강제합니다. 예를 들어 게시물을 삭제하기 전에 그 게시물의 댓글을 삭제해야 합니다. `schema.WithoutForeignKeyConstraints`는 외래 키 검사를 끈 트랜잭션에서 함수를 실행하며, 함수가 오류를 반환하더라도 트랜잭션이 끝나면 검사를 다시 켭니다. 마이그레이션, [seeder](seeding.md), 콘솔 명령어에서 호출할 수 있습니다.
 
 ```go
 err := schema.WithoutForeignKeyConstraints(ctx, func(ctx context.Context) error {
@@ -576,10 +576,10 @@ err := schema.WithoutForeignKeyConstraints(ctx, func(ctx context.Context) error 
 ```
 
 <!-- Run the queries inside with the function's `ctx`, because the checks are off only on the transaction's connection. -->
-검사는 트랜잭션의 연결에서만 꺼지므로, 함수 내부의 쿼리는 해당 함수의 `ctx`를 사용하여 실행하세요.
+외래 키 검사는 트랜잭션의 연결에서만 꺼지므로, 내부 쿼리는 함수의 `ctx`로 실행하세요.
 
 <!-- On PostgreSQL and SQLite, every reference must be valid again by the time your function returns. SQLite checks every reference before the commit. PostgreSQL can't turn checks off, so it only delays the checks of foreign keys created with `.Deferrable()` until the commit: -->
-PostgreSQL과 SQLite에서는 함수가 반환될 때까지 모든 참조가 다시 유효해져야 합니다. SQLite는 커밋 전에 모든 참조를 검사합니다. PostgreSQL은 검사를 끌 수 없으므로, `.Deferrable()`로 생성한 외래 키의 검사만 커밋 시점까지 지연합니다:
+PostgreSQL과 SQLite에서는 함수가 반환될 때까지 모든 참조가 다시 유효해야 합니다. SQLite는 커밋 전에 모든 참조를 검사합니다. PostgreSQL은 검사를 끌 수 없으므로, `.Deferrable()`로 만든 외래 키의 검사만 커밋까지 지연합니다.
 
 ```go
 table.ForeignID("post_id").Constrained().Deferrable()
@@ -601,17 +601,17 @@ return schema.Create(ctx, "products", func(table *schema.Blueprint) {
 ```
 
 <!-- A check's condition can't take bound arguments, so write each value into the SQL. To remove a check, pass its name to `table.DropCheck("products_price_check")` in `Alter`. -->
-체크 제약 조건에는 바인딩된 인수를 사용할 수 없으므로 각 값을 SQL에 직접 작성하세요. 체크 제약 조건을 제거하려면 `Alter`에서 해당 이름을 `table.DropCheck("products_price_check")`에 전달하세요.
+검사 조건은 바인딩된 인수를 받을 수 없으므로 각 값을 SQL에 직접 작성하세요. 검사를 제거하려면 `Alter` 안에서 `table.DropCheck("products_price_check")`에 이름을 전달하세요.
 
 <a name="vector-columns"></a>
 <!-- ## Vector columns -->
 ## Vector columns
 
 <!-- If your application searches documents by meaning, such as finding help articles similar to a user's question, you'll store an embedding for each document in a vector column. A vector column holds the number of dimensions your AI model's embeddings have, and works with [vector similarity](queries.md#vector-similarity) queries. Vector columns work on PostgreSQL with the pgvector extension, and on MariaDB 11.7 or later. -->
-애플리케이션에서 사용자의 질문과 유사한 도움말 문서를 찾는 것처럼 의미를 기준으로 문서를 검색한다면, 각 문서의 임베딩을 벡터 컬럼에 저장하게 됩니다. 벡터 컬럼은 AI 모델의 임베딩이 갖는 차원 수를 담으며, [vector similarity](queries.md#vector-similarity) 쿼리와 함께 사용할 수 있습니다. 벡터 컬럼은 pgvector 확장을 사용하는 PostgreSQL과 MariaDB 11.7 이상에서 작동합니다.
+사용자 질문과 유사한 도움말을 찾는 것처럼 애플리케이션이 의미로 문서를 검색한다면 각 문서의 임베딩을 벡터 컬럼에 저장합니다. 벡터 컬럼은 AI 모델의 임베딩 차원 수에 맞춰 값을 저장하고 [vector similarity](queries.md#vector-similarity) 쿼리와 함께 사용합니다. 벡터 컬럼은 pgvector 확장을 설치한 PostgreSQL과 MariaDB 11.7 이상에서 동작합니다.
 
 <!-- On PostgreSQL, `schema.EnsureVectorExtension` installs pgvector if the database doesn't have the extension yet. MariaDB has vectors built in, so on MariaDB the function does nothing: -->
-PostgreSQL에서는 데이터베이스에 아직 pgvector 확장이 없으면 `schema.EnsureVectorExtension`가 이를 설치합니다. MariaDB에는 벡터가 내장되어 있으므로 MariaDB에서는 이 함수가 아무 작업도 하지 않습니다:
+PostgreSQL에서 데이터베이스에 확장이 아직 없으면 `schema.EnsureVectorExtension`이 pgvector를 설치합니다. MariaDB는 벡터를 기본 제공하므로 이 함수는 MariaDB에서 아무 작업도 하지 않습니다.
 
 ```go
 func createDocumentsTable(ctx context.Context) error {
@@ -638,7 +638,7 @@ func createDocumentsTable(ctx context.Context) error {
 새 테이블에서는 즉시 완료되는 변경도 사용량이 많은 운영 테이블에서는 데이터베이스가 행을 복사하거나 테이블에 잠금을 유지하는 동안 몇 분간 작업을 차단할 수 있습니다. PostgreSQL에서는 [`.Online()`](#creating-indexes)을 사용하여 인덱스를 생성하세요.
 
 <!-- On MySQL and MariaDB, `.Instant()` adds, changes, or drops a column by changing only the table's metadata, without copying its rows. `.Lock(...)` on a column, an index, or a foreign key sets the strongest lock the database may take while it makes the change: `schema.LockNone` lets reads and writes go on, and `schema.LockShared` lets reads go on while writes wait. If the database can't make the change within those limits, the statement fails rather than copy or lock the table, so you find out before a deploy stalls. Other databases ignore both: -->
-MySQL과 MariaDB에서 `.Instant()`은 행을 복사하지 않고 테이블의 메타데이터만 변경하여 컬럼을 추가, 변경 또는 삭제합니다. 컬럼, 인덱스 또는 외래 키에 지정하는 `.Lock(...)`은 변경 중 데이터베이스가 획득할 수 있는 잠금의 최대 강도를 설정합니다. `schema.LockNone`는 읽기와 쓰기가 계속 진행되도록 허용하고, `schema.LockShared`은 쓰기가 대기하는 동안 읽기가 계속 진행되도록 허용합니다. 데이터베이스가 이러한 제한 내에서 변경을 수행할 수 없으면 테이블을 복사하거나 잠그는 대신 해당 구문이 실패하므로 배포가 멈추기 전에 문제를 알 수 있습니다. 다른 데이터베이스는 둘 다 무시합니다:
+MySQL과 MariaDB에서 `.Instant()`는 행을 복사하지 않고 테이블 메타데이터만 변경하여 컬럼을 추가, 변경, 삭제합니다. 컬럼, 인덱스, 외래 키에 지정한 `.Lock(...)`은 변경 중 데이터베이스가 획득할 수 있는 최대 잠금 수준을 설정합니다. `schema.LockNone`은 읽기와 쓰기를 계속 허용하고, `schema.LockShared`는 쓰기를 대기시키면서 읽기를 허용합니다. 데이터베이스가 이 제한 내에서 변경할 수 없으면 테이블을 복사하거나 잠그는 대신 문장이 실패하므로 배포가 멈추기 전에 알 수 있습니다. 다른 데이터베이스는 두 옵션을 모두 무시합니다.
 
 ```go
 return schema.Alter(ctx, "orders", func(table *schema.Blueprint) {
@@ -653,7 +653,7 @@ return schema.Alter(ctx, "orders", func(table *schema.Blueprint) {
 ## Inspecting the schema
 
 <!-- Sometimes a migration needs to know what the database already has, such as whether an earlier deploy added a column by hand. `schema.HasTable` and `schema.HasColumn` read the database's current schema: -->
-마이그레이션에서는 이전 배포 때 컬럼을 수동으로 추가했는지 등 데이터베이스에 이미 무엇이 있는지 알아야 할 때가 있습니다. `schema.HasTable`과 `schema.HasColumn`은 데이터베이스의 현재 스키마를 읽습니다:
+이전 배포에서 수동으로 컬럼을 추가했는지 확인하는 등, 마이그레이션이 데이터베이스의 현재 구성을 알아야 할 때가 있습니다. `schema.HasTable`과 `schema.HasColumn`은 데이터베이스의 현재 스키마를 읽습니다.
 
 ```go
 has, err := schema.HasColumn(ctx, "users", "email")
@@ -670,7 +670,7 @@ return nil
 ```
 
 <!-- The `schema` package has these functions for reading the database's schema: -->
-`schema` 패키지는 데이터베이스의 스키마를 읽기 위한 다음 함수를 제공합니다:
+`schema` 패키지는 데이터베이스 스키마를 읽는 다음 함수를 제공합니다.
 
 <!--
 | Function | Returns |
@@ -701,4 +701,4 @@ indexed, err := schema.HasIndex(ctx, "orders", "user_id", "created_at")
 ```
 
 <!-- `Columns` returns each column's type and default as the database reports them, so the same column reads differently on PostgreSQL, MySQL, MariaDB, and SQLite. -->
-`Columns`는 각 열의 타입과 기본값을 데이터베이스가 보고하는 그대로 반환하므로, 같은 열도 PostgreSQL, MySQL, MariaDB, SQLite에서 다르게 표시됩니다.
+`Columns`는 데이터베이스가 보고하는 각 컬럼의 타입과 기본값을 그대로 반환하므로, 같은 컬럼도 PostgreSQL, MySQL, MariaDB, SQLite에서 다르게 읽힙니다.

@@ -47,7 +47,7 @@
 ## Introduction
 
 <!-- Middleware let you inspect and filter the HTTP requests that enter your application. For example, Laravel includes a middleware that checks whether the user is signed in. If they aren't, the middleware redirects them to your application's login page. If they are, the middleware lets the request continue on to your handler. -->
-미들웨어를 사용하면 애플리케이션으로 들어오는 HTTP 요청을 검사하고 필터링할 수 있습니다. 예를 들어 Laravel에는 사용자의 로그인 여부를 확인하는 미들웨어가 포함되어 있습니다. 사용자가 로그인하지 않았다면 미들웨어는 사용자를 애플리케이션의 로그인 페이지로 리디렉션합니다. 로그인했다면 요청이 핸들러로 계속 진행되도록 합니다.
+미들웨어를 사용하면 애플리케이션으로 들어오는 HTTP 요청을 검사하고 필터링할 수 있습니다. 예를 들어, Laravel에는 사용자가 로그인했는지 확인하는 미들웨어가 포함되어 있습니다. 로그인하지 않았다면 미들웨어가 사용자를 애플리케이션의 로그인 페이지로 리디렉션합니다. 로그인했다면 요청이 핸들러로 계속 전달되도록 합니다.
 
 <!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, one middleware might check that the user has a paid subscription, and another might add a header to every response. Laravel includes several middleware of its own, such as the ones that start the session and protect your forms from cross-site request forgery. Each request's body size and running time also have limits, which you set on the route rather than with middleware. To learn more, check out the routing guide's sections on [request limits](routing.md#request-limits) and [timeouts](routing.md#timeouts). -->
 인증 외에도 다양한 작업을 위한 미들웨어를 직접 작성할 수 있습니다. 예를 들어 어떤 미들웨어는 사용자가 유료 구독을 보유하고 있는지 확인하고, 다른 미들웨어는 모든 응답에 헤더를 추가할 수 있습니다. Laravel에는 세션을 시작하거나 폼을 크로스 사이트 요청 위조로부터 보호하는 미들웨어 등 여러 자체 미들웨어가 포함되어 있습니다. 각 요청의 본문 크기와 실행 시간에도 제한이 있으며, 이는 미들웨어가 아닌 라우트에서 설정합니다. 자세한 내용은 라우팅 가이드의 [request limits](routing.md#request-limits) 및 [timeouts](routing.md#timeouts) 섹션을 참고하세요.
@@ -289,7 +289,7 @@ route.Prefix("/reports").Middleware(subscribers()...).Group(func(route *routing.
 ### Excluding middleware
 
 <!-- Sometimes a route shouldn't run one of its group's middleware. For example, a user whose subscription has lapsed still needs to reach the billing page to renew it. Chain `Without` onto that route: -->
-때로는 라우트가 자신이 속한 그룹의 미들웨어 중 하나를 실행하지 않아야 할 수 있습니다. 예를 들어 구독이 만료된 사용자도 구독을 갱신하려면 결제 페이지에 접근할 수 있어야 합니다. 해당 라우트에 `Without`를 체이닝하세요:
+라우트에서 소속 그룹의 특정 미들웨어를 실행하면 안 되는 경우가 있습니다. 예를 들어 구독이 만료된 사용자도 갱신을 위해 결제 페이지에는 접근할 수 있어야 합니다. 해당 라우트에 `Without`을 연결합니다.
 
 ```go
 account := route.Middleware(auth.Authenticate{}, billing.Subscribed{})
@@ -343,7 +343,7 @@ go run . route:list --middleware
 ## Laravel's default middleware
 
 <!-- A new Laravel application comes with several middleware already registered. Some run on every request, such as the ones that trim whitespace from form input and answer cross-origin requests to your API. Others run only for routes in the `web` group, where they start the session, encrypt your cookies, and protect your forms from cross-site request forgery. You don't need to set any of them up yourself, but it helps to know what each one does. They run in the order listed, and each is a type in the `middleware` package: -->
-새 Laravel 애플리케이션에는 여러 미들웨어가 이미 등록되어 있습니다. 폼 입력에서 공백을 제거하고 API에 대한 교차 출처 요청에 응답하는 미들웨어처럼 일부는 모든 요청에서 실행됩니다. 다른 미들웨어는 `web` 그룹의 라우트에서만 실행되며, 세션을 시작하고 쿠키를 암호화하며 교차 사이트 요청 위조로부터 폼을 보호합니다. 이러한 미들웨어를 직접 설정할 필요는 없지만, 각각 어떤 역할을 하는지 알아두면 도움이 됩니다. 미들웨어는 나열된 순서대로 실행되며, 각각은 `middleware` 패키지에 있는 타입입니다:
+새 Laravel 애플리케이션에는 여러 미들웨어가 등록되어 있습니다. 폼 입력의 앞뒤 공백을 제거하거나 API에 대한 교차 출처 요청에 응답하는 미들웨어는 모든 요청에서 실행됩니다. 다른 미들웨어는 `web` 그룹의 라우트에서만 실행하며 세션을 시작하고 쿠키를 암호화하며 사이트 간 요청 위조로부터 폼을 보호합니다. 직접 설정할 필요는 없지만 각각의 역할을 알아 두면 유용합니다. 아래 순서대로 실행되며 모두 `middleware` 패키지의 타입입니다.
 
 <!--
 | Middleware | Where | What it does |
@@ -375,7 +375,7 @@ go run . route:list --middleware
 | `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md)에서 설명하는 대로, 상태를 변경하는 교차 사이트 요청을 거부합니다. |
 
 <!-- The `api` group is empty. New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
-`api` 그룹은 비어 있습니다. 새 애플리케이션은 `bootstrap/app.go`의 `web` 그룹 끝에 미들웨어 두 개도 추가합니다. [`auth.Session`](authentication.md#the-session-middleware)는 로그인한 사용자를 찾고, [`inertia.Middleware`](inertia.md#the-inertia-middleware)는 Inertia 페이지를 렌더링합니다.
+`api` 그룹은 비어 있습니다. 새 애플리케이션은 `bootstrap/app.go`에서 `web` 그룹에 두 미들웨어도 추가합니다. [`auth.Session`](authentication.md#the-session-middleware)은 로그인한 사용자를 찾고 [`inertia.Middleware`](inertia.md#the-inertia-middleware)는 Inertia 페이지를 렌더링합니다.
 
 <a name="customizing-the-defaults"></a>
 <!-- ### Customizing the defaults -->
@@ -407,10 +407,10 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ### Trusting proxies
 
 <!-- When your application runs behind a load balancer that terminates TLS, the load balancer describes the original request in `X-Forwarded-*` headers: the visitor's IP address, and whether they used HTTPS. Any client can send those headers, so Laravel ignores them unless the request came through a proxy you trust. Without a trusted proxy, `r.IP()` returns your load balancer's address, and the URLs your application generates start with `http://`. -->
-애플리케이션이 TLS를 종료하는 로드 밸런서 뒤에서 실행되면 로드 밸런서는 `X-Forwarded-*` 헤더에 원래 요청의 정보, 즉 방문자의 IP 주소와 HTTPS 사용 여부를 담습니다. 어떤 클라이언트든 이 헤더를 보낼 수 있으므로, Laravel은 신뢰하는 프록시를 거쳐 온 요청이 아니면 이 헤더를 무시합니다. 신뢰하는 프록시가 없으면 `r.IP()`는 로드 밸런서의 주소를 반환하고, 애플리케이션이 생성하는 URL은 `http://`로 시작합니다.
+TLS를 종료하는 로드 밸런서 뒤에서 애플리케이션을 실행하면 로드 밸런서는 방문자의 IP 주소와 HTTPS 사용 여부 같은 원래 요청 정보를 `X-Forwarded-*` 헤더에 담습니다. 어떤 클라이언트든 이 헤더를 보낼 수 있으므로 Laravel은 신뢰하는 프록시를 거친 요청이 아니면 무시합니다. 신뢰하는 프록시가 없으면 `r.IP()`는 로드 밸런서 주소를 반환하고 생성하는 URL은 `http://`로 시작합니다.
 
 <!-- List your load balancer's IP addresses or networks in the `Middleware` option of `bootstrap/app.go`: -->
-`bootstrap/app.go`의 `Middleware` 옵션에 로드 밸런서의 IP 주소나 네트워크를 나열하세요:
+`bootstrap/app.go`의 `Middleware` 옵션에 로드 밸런서의 IP 주소나 네트워크를 나열합니다.
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -439,7 +439,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 Laravel은 요청의 호스트를 기반으로 비밀번호 재설정 링크와 같은 절대 URL을 생성하므로, 위조된 `Host` 헤더로 인해 이러한 링크가 다른 사이트를 가리킬 수 있습니다. 프로덕션 환경에서 Laravel은 `APP_URL`에 지정된 호스트와 그 하위 도메인에 대한 요청에만 응답하며, 다른 호스트에 대한 요청에는 `400 Bad Request`를 반환합니다. `local` 및 `testing` 환경에서는 Laravel이 호스트를 검사하지 않으므로 어떤 주소에서든 개발할 수 있습니다.
 
 <!-- If your application also serves other hosts, replace `TrustHosts` with one that lists them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-애플리케이션이 다른 호스트에서도 서비스를 제공한다면, 해당 호스트를 나열한 것으로 `TrustHosts`를 교체하세요. 이 목록은 기본 목록을 대체하므로 `APP_URL`의 호스트도 포함해야 합니다. `*.example.com`는 `example.com`의 모든 하위 도메인을 의미하지만, `example.com` 자체는 포함하지 않습니다:
+애플리케이션이 다른 호스트에서도 서비스를 제공한다면, `TrustHosts`를 해당 호스트가 나열된 것으로 교체하세요. 이 목록은 기본값을 대체하므로 `APP_URL`의 호스트도 포함하세요. `*.example.com`는 `example.com`의 모든 하위 도메인을 의미하지만, `example.com` 자체는 포함하지 않습니다:
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -454,7 +454,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ### Security headers
 
 <!-- Laravel adds two security headers to every response, including error pages and the files in your `public` directory, to protect your visitors against clickjacking and content sniffing: -->
-Laravel은 클릭재킹과 콘텐츠 스니핑으로부터 방문자를 보호하기 위해 오류 페이지와 `public` 디렉터리의 파일을 포함한 모든 응답에 두 가지 보안 헤더를 추가합니다:
+Laravel은 클릭재킹과 콘텐츠 스니핑으로부터 방문자를 보호하기 위해 오류 페이지와 `public` 디렉터리 파일을 포함한 모든 응답에 두 보안 헤더를 추가합니다.
 
 <!--
 | Header | What it does |
@@ -481,7 +481,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ```
 
 <!-- Then exclude `SecurityHeaders` from the widget's route in `routes/web.go`: -->
-그런 다음 `routes/web.go`에서 위젯의 라우트에 적용되는 `SecurityHeaders`를 제외하세요:
+그런 다음 `routes/web.go`의 위젯 라우트에서 `SecurityHeaders`를 제외합니다.
 
 ```go
 route.Get("/widget", widget.Show).Without(middleware.SecurityHeaders{})
@@ -573,4 +573,4 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 Laravel은 감싼 함수를 기준으로 래핑된 미들웨어를 구분합니다. 래핑된 미들웨어를 [exclude](#excluding-middleware)하거나 [remove](#customizing-the-defaults)하려면 `Without(web.WrapMiddleware(headers.Handler))`처럼 동일한 함수를 다시 감싸세요.
 
 <!-- If you'd like to serve a standard `http.Handler` from a route instead, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
-대신 라우트에서 표준 `http.Handler`를 제공하려면 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers) 섹션을 참고하세요.
+대신 라우트에서 표준 `http.Handler`를 제공하려면 핸들러 가이드의 [standard handlers](handlers.md#standard-handlers)를 참고하세요.

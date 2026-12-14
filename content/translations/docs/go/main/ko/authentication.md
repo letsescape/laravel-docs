@@ -71,7 +71,7 @@
 ### Your user type
 
 <!-- Your user is a [model](models.md) with an `ID`, a `Password` that holds the password's [hash](hashing.md), and a `RememberToken`. Laravel reads those fields by name. The `User` model in new applications, in `models/user.go`, looks like this: -->
-사용자는 `ID`, 비밀번호의 [hash](hashing.md)를 저장하는 `Password`, 그리고 `RememberToken`를 갖는 [model](models.md)입니다. Laravel은 이름으로 해당 필드를 읽습니다. 새 애플리케이션의 `models/user.go`에 있는 `User` 모델은 다음과 같습니다:
+사용자는 `ID`, 비밀번호 [hash](hashing.md)를 보관하는 `Password`, `RememberToken`을 가진 [model](models.md)입니다. Laravel은 이름으로 이 필드를 읽습니다. 새 애플리케이션의 `models/user.go`에 있는 `User` 모델은 다음과 같습니다.
 
 ```go
 package models
@@ -123,7 +123,7 @@ func createUsersTable(ctx context.Context) error {
 ### The session middleware
 
 <!-- The `auth.Session` middleware keeps the logged-in user's ID in the session, and loads the user on each request. It needs the session, so append it to the `web` group, after `StartSession`. New applications do this in `bootstrap/app.go`: -->
-`auth.Session` 미들웨어는 로그인한 사용자의 ID를 세션에 저장하고, 요청마다 사용자를 불러옵니다. 세션이 필요하므로 `web` 그룹의 `StartSession` 뒤에 추가하세요. 새 애플리케이션에서는 `bootstrap/app.go`에서 이 작업을 수행합니다:
+`auth.Session` 미들웨어는 로그인한 사용자 ID를 세션에 보관하고 요청마다 사용자를 불러옵니다. 세션이 필요하므로 `web` 그룹의 `StartSession` 뒤에 추가하세요. 새 애플리케이션은 `bootstrap/app.go`에서 이를 설정합니다.
 
 ```go
 import (
@@ -178,7 +178,7 @@ route.Get("/login", sessions.Create).Name("login")
 ## Logging users in
 
 <!-- Users log in through a form on your login page. The handler that the form posts to checks the user's email and password, then stores the user in the session, so your handlers can retrieve them on later requests. -->
-사용자는 로그인 페이지의 폼을 통해 로그인합니다. 폼이 POST 요청을 보내는 핸들러는 사용자의 이메일과 비밀번호를 확인한 다음 사용자를 세션에 저장하여, 이후 요청에서 핸들러가 사용자를 가져올 수 있도록 합니다.
+사용자는 로그인 페이지의 폼으로 로그인합니다. 폼이 POST 요청을 보내는 핸들러는 이메일과 비밀번호를 확인한 다음 사용자를 세션에 저장합니다. 이후 요청의 핸들러에서 해당 사용자를 조회할 수 있습니다.
 
 <a name="attempting-a-login"></a>
 <!-- ### Attempting a login -->
@@ -225,7 +225,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- When the email or password is wrong, `Attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If you set the middleware's `Username`, the error goes on that field instead, so give the form field the same name. -->
-이메일이나 비밀번호가 잘못되면 `Attempt`는 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "이 인증 정보는 저장된 정보와 일치하지 않습니다."라는 메시지를 표시하며 폼으로 돌아가고, JSON 클라이언트는 `422`을 받습니다. 미들웨어의 `Username`를 설정하면 오류가 대신 해당 필드에 표시되므로, 폼 필드에도 같은 이름을 지정하세요.
+이메일이나 비밀번호가 잘못되면 `Attempt`는 [validation](validation.md) 오류를 반환합니다. 브라우저는 `email` 필드에 "These credentials do not match our records."라는 메시지를 표시하며 폼으로 돌아가고, JSON 클라이언트는 `422`을 받습니다. 미들웨어의 `Username`를 설정하면 오류가 대신 해당 필드에 표시되므로, 폼 필드에도 같은 이름을 지정하세요.
 
 <!-- On success, `Attempt` gives the session a new ID and stores the user in it. `auth.RedirectIntended` sends the user to the page they tried to visit before [`Authenticate`](#redirecting-guests) sent them to log in, or else to the path you give it. -->
 성공하면 `Attempt`는 세션에 새 ID를 부여하고 그 안에 사용자를 저장합니다. `auth.RedirectIntended`는 [`Authenticate`](#redirecting-guests)가 사용자를 로그인 페이지로 보내기 전에 사용자가 방문하려던 페이지로 사용자를 보내거나, 그런 페이지가 없으면 지정한 경로로 보냅니다.
@@ -314,10 +314,10 @@ func Store(r *web.Request) *web.Response {
 ### Handling a failed login yourself
 
 <!-- `Attempt` calls `auth.Validate`, then `auth.Login`. When you'd like to decide what a failed login does, call both functions yourself. `Validate` returns the user whose email and password match, without logging them in, or nil. -->
-`Attempt`는 `auth.Validate`를 호출한 다음 `auth.Login`을 호출합니다. 로그인 실패 시 수행할 작업을 직접 결정하려면 두 함수를 직접 호출하세요. `Validate`는 이메일과 비밀번호가 일치하는 사용자를 로그인시키지 않고 반환하거나, nil을 반환합니다.
+`Attempt`는 `auth.Validate`를 호출한 다음 `auth.Login`을 호출합니다. 로그인 실패 시 동작을 직접 결정하려면 두 함수를 직접 호출하세요. `Validate`는 로그인하지 않고 이메일과 비밀번호가 일치하는 사용자 또는 nil을 반환합니다.
 
 <!-- For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in: -->
-예를 들어, `users` 테이블에 null을 허용하는 `suspended_at` 열이 있고, `User`가 이를 `SuspendedAt *time.Time` 필드에 보관한다고 가정해 보겠습니다. [above](#attempting-a-login)의 `Login` 폼을 처리하는 이 핸들러는 실패한 시도를 기록하고 이용이 정지된 사용자에게 로그인할 수 없는 이유를 알려줍니다:
+예를 들어 `users` 테이블에 널을 허용하는 `suspended_at` 컬럼이 있고, `User`가 이를 `SuspendedAt *time.Time` 필드에 보관한다고 가정하겠습니다. [above](#attempting-a-login)의 `Login` 폼에 대한 다음 핸들러는 실패한 시도를 기록하고 정지된 사용자에게 로그인할 수 없는 이유를 알려줍니다.
 
 ```go
 import (
@@ -507,10 +507,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 ### Redirecting guests
 
 <!-- `Authenticate` sends a guest to the route named [`login`](#naming-pages). If the guest was visiting a page with `GET`, `Authenticate` stores that page's URL in the session, so `auth.RedirectIntended` can send them there once they log in. A request that expects JSON, or an application without a `login` route, gets a `401` instead. -->
-`Authenticate`는 게스트를 [`login`](#naming-pages)이라는 이름의 라우트로 보냅니다. 게스트가 `GET`으로 페이지를 방문 중이었다면, `Authenticate`는 해당 페이지의 URL을 세션에 저장하여 로그인 후 `auth.RedirectIntended`가 게스트를 그곳으로 보낼 수 있도록 합니다. JSON을 기대하는 요청이거나 애플리케이션에 `login` 라우트가 없는 경우에는 대신 `401`을 반환합니다.
+`Authenticate`는 게스트를 [`login`](#naming-pages)이라는 이름의 라우트로 보냅니다. 게스트가 `GET`으로 페이지를 방문했다면 `Authenticate`가 해당 URL을 세션에 저장하므로, 로그인 후 `auth.RedirectIntended`가 그곳으로 이동시킬 수 있습니다. JSON을 기대하는 요청이나 `login` 라우트가 없는 애플리케이션에는 대신 `401`을 반환합니다.
 
 <!-- A handler or a form may also send a guest to the login page by failing with `auth.ErrUnauthenticated`. -->
-핸들러나 폼도 `auth.ErrUnauthenticated` 오류로 실패하여 게스트를 로그인 페이지로 보낼 수 있습니다.
+핸들러나 폼에서 `auth.ErrUnauthenticated` 오류를 반환하여 게스트를 로그인 페이지로 보낼 수도 있습니다.
 
 <a name="pages-for-guests-only"></a>
 <!-- ### Pages for guests only -->
@@ -531,7 +531,7 @@ route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Route
 ## Logging out
 
 <!-- To log the user out, call `auth.Logout`. It removes the session's data, gives the session a new ID and CSRF token, and logs out the user's "remember me" cookies on every device: -->
-사용자를 로그아웃하려면 `auth.Logout`를 호출하세요. 이 함수는 세션 데이터를 제거하고, 세션에 새 ID와 CSRF 토큰을 부여하며, 모든 기기에서 사용자의 "로그인 상태 유지" 쿠키를 로그아웃 처리합니다:
+사용자를 로그아웃시키려면 `auth.Logout`을 호출하세요. 세션 데이터를 제거하고 새 세션 ID와 CSRF 토큰을 부여하며, 모든 기기에서 사용자의 "자동 로그인" 쿠키를 로그아웃 처리합니다.
 
 ```go
 import (
@@ -758,7 +758,7 @@ func Me(r *web.Request) *web.Response {
 ## Testing
 
 <!-- To send a test request as a logged-in user, use `ActingAs` on the test client: -->
-로그인한 사용자로 테스트 요청을 보내려면 테스트 클라이언트에서 `ActingAs`를 사용하세요:
+로그인한 사용자로 테스트 요청을 보내려면 테스트 클라이언트에서 `ActingAs`를 사용하세요.
 
 ```go
 package feature_test

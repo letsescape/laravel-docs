@@ -151,7 +151,7 @@ func Show(r *web.Request) *web.Response {
 ## Declaring relationships
 
 <!-- Each kind of relationship holds either one related model or many of them. For example, a post has one author but many comments, so its `User` field is a pointer and its `Comments` field is a slice. To declare a relationship, tag a field with the kind of relationship and give the field the type that this table lists: -->
-각 종류의 관계는 하나 또는 여러 개의 관련 모델을 담습니다. 예를 들어 게시물에는 작성자가 한 명이지만 댓글은 여러 개이므로, `User` 필드는 포인터이고 `Comments` 필드는 슬라이스입니다. 관계를 선언하려면 필드에 관계의 종류를 나타내는 태그를 지정하고, 이 표에 나열된 타입을 필드에 지정하세요:
+각 관계 유형은 하나 또는 여러 개의 관련 모델을 담습니다. 예를 들어 게시물에는 작성자가 한 명이지만 댓글은 여러 개이므로, `User` 필드는 포인터이고 `Comments` 필드는 슬라이스입니다. 관계를 선언하려면 필드에 관계 유형을 나타내는 태그를 지정하고, 이 표에 나열된 타입을 해당 필드에 지정하세요:
 
 <!--
 | Tag | Field type | Holds |
@@ -217,7 +217,7 @@ type Post struct {
 ```
 
 <!-- If your columns don't follow the convention, name them in the tag. `foreign_key` is this model's column, and `owner_key` is the related model's column that it matches. For example, this `Author` relationship reads the post's `author_email` column, which holds a user's `email` instead of their ID: -->
-열이 규칙을 따르지 않으면 태그에 열 이름을 지정하세요. `foreign_key`는 현재 모델의 열이고, `owner_key`는 이 열과 일치하는 관련 모델의 열입니다. 예를 들어, 이 `Author` 관계는 게시물의 `author_email` 열을 읽으며, 이 열에는 사용자의 ID 대신 `email`가 저장됩니다:
+컬럼이 규칙을 따르지 않으면 태그에 이름을 지정하세요. `foreign_key`는 현재 모델의 컬럼이고 `owner_key`는 그 값과 일치하는 관련 모델의 컬럼입니다. 예를 들어 다음 `Author` 연관관계는 사용자 ID 대신 사용자의 `email`을 보관하는 게시물의 `author_email` 컬럼을 읽습니다:
 
 ```go
 Author *User `json:"author,omitzero" model:"belongs_to,foreign_key=author_email,owner_key=email"`
@@ -250,7 +250,7 @@ Profile *Profile `json:"profile,omitzero" model:"has_one"`
 ```
 
 <!-- If the related model's column has another name, or holds something other than this model's ID, name the columns with `foreign_key` and `local_key`. For example, this relationship holds the posts whose `author_email` column matches the user's `email`: -->
-관련 모델의 열 이름이 다르거나 이 모델의 ID가 아닌 다른 값을 담고 있다면, `foreign_key` 및 `local_key`로 열 이름을 지정하세요. 예를 들어, 이 관계는 `author_email` 열이 사용자의 `email`와 일치하는 게시물을 담습니다:
+관련 모델의 컬럼 이름이 다르거나 현재 모델의 ID 외의 값을 보관한다면 `foreign_key`와 `local_key`로 컬럼을 지정하세요. 예를 들어 다음 연관관계는 `author_email` 컬럼이 사용자의 `email`과 일치하는 게시물을 보관합니다:
 
 ```go
 AuthoredPosts []Post `json:"authored_posts,omitzero" model:"has_many,foreign_key=author_email,local_key=email"`
@@ -261,7 +261,7 @@ AuthoredPosts []Post `json:"authored_posts,omitzero" model:"has_many,foreign_key
 ### Belongs to many
 
 <!-- Some relationships go both ways. For example, a post may have many tags, and each tag may be on many posts. A `belongs_to_many` relationship links two models like these through a join table, where each row holds the key of one post and the key of one tag. Declare the relationship on both models: -->
-일부 관계는 양방향입니다. 예를 들어, 게시물 하나에 여러 태그가 있을 수 있고, 각 태그는 여러 게시물에 달릴 수 있습니다. `belongs_to_many` 관계는 조인 테이블을 통해 이러한 두 모델을 연결하며, 조인 테이블의 각 행에는 게시물 하나의 키와 태그 하나의 키가 저장됩니다. 두 모델 모두에 관계를 선언하세요:
+일부 연관관계는 양방향으로 여러 모델을 연결합니다. 예를 들어 게시물은 여러 태그를 가질 수 있고 각 태그는 여러 게시물에 붙을 수 있습니다. `belongs_to_many`는 조인 테이블을 통해 이러한 두 모델을 연결합니다. 각 행에는 게시물 하나의 키와 태그 하나의 키가 저장됩니다. 양쪽 모델에 연관관계를 선언하세요:
 
 ```go
 // models/post.go
@@ -284,7 +284,7 @@ type Tag struct {
 ```
 
 <!-- By default, Laravel expects these names for the join table and its columns: -->
-기본적으로 Laravel은 조인 테이블과 해당 열에 다음 이름이 사용된다고 가정합니다:
+기본적으로 Laravel은 조인 테이블과 컬럼이 다음 이름을 사용한다고 간주합니다:
 
 <!--
 | Option | Default | For `Post` and `Tag` |
@@ -295,12 +295,12 @@ type Tag struct {
 -->
 | 옵션 | 기본값 | `Post` 및 `Tag`의 경우 |
 | --- | --- | --- |
-| `table` | 두 모델의 타입 이름을 스네이크 케이스로 변환하고 알파벳순으로 정렬한 뒤 `_`로 연결한 이름 | `post_tag` |
+| `table` | 두 모델의 타입 이름을 스네이크 케이스로 변환하고 알파벳순으로 정렬한 뒤 `_`로 연결 | `post_tag` |
 | `parent_column` | 이 모델의 타입 이름을 스네이크 케이스로 변환한 뒤 `_id`을 붙인 이름 | `post_id` |
 | `related_column` | 관련 모델의 타입 이름을 스네이크 케이스로 변환한 뒤 `_id`을 붙인 이름 | `tag_id` |
 
 <!-- Create the join table in a [migration](migrations.md). Give its two key columns a unique index so that a post can't get the same tag twice: -->
-[migration](migrations.md)에서 조인 테이블을 생성하세요. 게시글에 같은 태그가 두 번 연결되지 않도록 두 키 컬럼에 고유 인덱스를 지정하세요:
+[migration](migrations.md)에서 조인 테이블을 생성하세요. 게시물에 같은 태그가 두 번 연결되지 않도록 두 키 컬럼에 고유 인덱스를 지정하세요:
 
 ```go
 // database/migrations/2026_11_10_130000_create_post_tag_table.go
@@ -323,7 +323,7 @@ func createPostTagTable(ctx context.Context) error {
 ```
 
 <!-- If your join table or its columns have other names, pass the options in the tag. For example, this relationship reads a user's roles from a `role_user` table whose user column is `member_id`: -->
-조인 테이블이나 컬럼의 이름이 다르면 태그에 옵션을 전달하세요. 예를 들어, 이 관계는 사용자 컬럼이 `member_id`인 `role_user` 테이블에서 사용자의 역할을 읽습니다:
+조인 테이블이나 컬럼 이름이 다르면 태그에 옵션을 전달하세요. 예를 들어 다음 연관관계는 사용자 컬럼이 `member_id`인 `role_user` 테이블에서 사용자 역할을 읽습니다:
 
 ```go
 Roles []Role `json:"roles,omitzero" model:"belongs_to_many,table=role_user,parent_column=member_id,related_column=role_id"`
@@ -334,7 +334,7 @@ Roles []Role `json:"roles,omitzero" model:"belongs_to_many,table=role_user,paren
 ### Has one of many
 
 <!-- Sometimes a model has many related models, but you often need only one of them. For example, a user may have placed many orders, while their account page shows only the latest one. Declare a `has_one` field with the `of_many` option next to the `has_many` field: -->
-모델에 관련 모델이 여러 개 있어도 그중 하나만 필요한 경우가 많습니다. 예를 들어, 사용자가 여러 번 주문했더라도 계정 페이지에는 가장 최근 주문만 표시할 수 있습니다. `has_many` 필드 옆에 `of_many` 옵션을 지정한 `has_one` 필드를 선언하세요:
+모델에 관련 모델이 여러 개 있어도 그중 하나만 필요한 경우가 많습니다. 예를 들어 사용자가 여러 번 주문했어도 계정 페이지에는 최근 주문만 표시할 수 있습니다. `has_many` 필드 옆에 `of_many` 옵션이 있는 `has_one` 필드를 선언하세요:
 
 ```go
 // models/user.go
@@ -356,7 +356,7 @@ LargestOrder *Order `json:"largest_order,omitzero" model:"has_one,of_many=max:pr
 ```
 
 <!-- If two orders share the largest price, Laravel picks the order with the larger ID, and `min:` picks the order with the smaller ID. An order whose column is NULL is never picked. `morph_one` and [`has_one_through`](#has-many-through) relationships accept `of_many` too. -->
-두 주문의 가격이 모두 최고가라면 Laravel은 ID가 더 큰 주문을 선택하고, `min:`는 ID가 더 작은 주문을 선택합니다. 해당 컬럼이 NULL인 주문은 절대 선택되지 않습니다. `morph_one` 및 [`has_one_through`](#has-many-through) 관계도 `of_many`를 지원합니다.
+최고 금액이 같은 주문이 둘이면 Laravel은 ID가 더 큰 주문을 선택하고, `min:`은 ID가 더 작은 주문을 선택합니다. 해당 컬럼이 NULL인 주문은 선택하지 않습니다. `morph_one`과 [`has_one_through`](#has-many-through) 연관관계도 `of_many`를 지원합니다.
 
 <!-- A `has_one` relationship with `of_many` works like any other `has_one` relationship. You may load it with `With`, count it, query it with `model.Related`, and filter by it with `WhereHas`. A condition applies to the order that the relationship picked. For example, this query finds the users whose latest order is still pending, not the users who have any pending order: -->
 `of_many`가 지정된 `has_one` 관계는 다른 `has_one` 관계와 동일하게 작동합니다. `With`로 로드하고, 개수를 세고, `model.Related`로 조회하고, `WhereHas`로 필터링할 수 있습니다. 조건은 관계가 선택한 주문에 적용됩니다. 예를 들어, 다음 쿼리는 대기 중인 주문이 하나라도 있는 사용자가 아니라 가장 최근 주문이 아직 대기 중인 사용자를 찾습니다:
@@ -406,7 +406,7 @@ authors, err := model.Query[models.User]().Has("published_posts").With("publishe
 ```
 
 <!-- Every kind of relationship except `morph_to` accepts `scope`. If the tag names a method that doesn't exist, or a method that doesn't take and return the related model's builder, Laravel panics the first time you use the relationship and names the method it expects. -->
-`morph_to`을 제외한 모든 종류의 관계는 `scope`을 지원합니다. 태그에 지정된 메서드가 존재하지 않거나 관련 모델의 빌더를 인자로 받아 반환하는 메서드가 아닌 경우, Laravel은 해당 관계를 처음 사용할 때 패닉을 발생시키고 예상하는 메서드 이름을 알려줍니다.
+`morph_to`를 제외한 모든 종류의 연관관계가 `scope`를 지원합니다. 태그가 존재하지 않는 메서드나 관련 모델의 빌더를 받고 반환하지 않는 메서드를 지정하면, Laravel은 연관관계를 처음 사용할 때 패닉을 발생시키고 필요한 메서드를 알려줍니다.
 
 <!-- A `belongs_to_many` scope may also filter by the columns of the join table. For example, this scope keeps the roles whose `role_user` row holds the level `admin`: -->
 `belongs_to_many` 스코프는 조인 테이블의 열을 기준으로 필터링할 수도 있습니다. 예를 들어, 다음 스코프는 `role_user` 행의 레벨이 `admin`인 역할만 남깁니다:
@@ -442,7 +442,7 @@ err := model.AttachWith(r, &user, "admin_roles", map[int64]db.Values{
 ### Has one through and has many through
 
 <!-- A through relationship reaches distant rows through an intermediate model. For example, a project may have many environments, and each environment may have many deployments. The `deployments` table has no column that refers to a project, but a project's deployments are the deployments of its environments. Declare a `has_many_through` relationship that goes through the project's environments: -->
-through 관계는 중간 모델을 통해 멀리 떨어진 행에 접근합니다. 예를 들어, 프로젝트에는 여러 환경이 있을 수 있고 각 환경에는 여러 배포가 있을 수 있습니다. `deployments` 테이블에는 프로젝트를 참조하는 열이 없지만, 프로젝트의 배포는 해당 프로젝트에 속한 환경의 배포입니다. 프로젝트의 환경을 거치는 `has_many_through` 관계를 선언하세요:
+경유 연관관계는 중간 모델을 거쳐 멀리 있는 행에 도달합니다. 예를 들어 프로젝트는 여러 환경을 가질 수 있고 각 환경은 여러 배포를 가질 수 있습니다. `deployments` 테이블에는 프로젝트를 참조하는 컬럼이 없지만, 프로젝트의 배포는 해당 프로젝트 환경의 배포입니다. 프로젝트 환경을 거치는 `has_many_through` 연관관계를 선언하세요:
 
 ```go
 // models/project.go
@@ -511,21 +511,21 @@ for _, post := range posts {
 게시물 쿼리가 먼저 실행됩니다. 그런 다음 쿼리 하나를 더 실행하여 모든 게시물의 작성자를 로드하고, Laravel이 각 작성자를 해당 게시물의 `User` 필드에 넣습니다. 여러 관계를 로드하려면 `With("user", "comments", "tags")`처럼 각 관계의 이름을 지정하세요. 게시물이 몇 개이든 각 관계는 쿼리를 하나씩 실행합니다.
 
 <!-- `With` works with every method that reads models, including `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID`, and the [paginators](pagination.md). -->
-`With`는 `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID`, [paginators](pagination.md)를 포함하여 모델을 읽는 모든 메서드에서 사용할 수 있습니다.
+`With`는 `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID` 및 [paginators](pagination.md)를 포함하여 모델을 읽는 모든 메서드에서 작동합니다.
 
 <a name="nested-eager-loading"></a>
 <!-- ### Nested eager loading -->
 ### Nested eager loading
 
 <!-- Sometimes you need the relationships of the related models too, such as the author of each comment on a post. To load them, join the relationship names with a dot. This query loads each post's author, each post's comments, and each comment's author: -->
-게시물에 달린 각 댓글의 작성자처럼 관련 모델의 관계도 필요할 때가 있습니다. 이를 로드하려면 관계 이름을 점으로 연결하세요. 다음 쿼리는 각 게시물의 작성자, 각 게시물의 댓글, 각 댓글의 작성자를 로드합니다:
+게시물의 각 댓글 작성자처럼 관련 모델의 연관관계도 필요할 때가 있습니다. 로드하려면 연관관계 이름을 점으로 연결하세요. 다음 쿼리는 각 게시물의 작성자, 댓글, 각 댓글의 작성자를 로드합니다:
 
 ```go
 posts, err := model.Query[models.Post]().With("user", "comments.user").Get(r)
 ```
 
 <!-- Each level runs one query, so this example runs four queries: the posts, their authors, their comments, and the comments' authors. -->
-각 수준에서 쿼리를 하나씩 실행하므로 이 예제에서는 게시물, 게시물의 작성자, 게시물의 댓글, 댓글의 작성자를 조회하는 쿼리 총 네 개를 실행합니다.
+단계마다 쿼리 한 번을 실행하므로 이 예제는 게시물, 게시물 작성자, 댓글, 댓글 작성자를 위해 총 네 번의 쿼리를 실행합니다.
 
 <a name="constraining-eager-loads"></a>
 <!-- ### Constraining eager loads -->
@@ -674,14 +674,14 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- To load relationships into a slice of models, use `model.LoadMany`. Like `With`, it runs one query for each relationship, however many models the slice holds: -->
-모델 슬라이스에 관계를 로드하려면 `model.LoadMany`을 사용하세요. `With`과 마찬가지로 슬라이스에 포함된 모델 수에 관계없이 관계마다 쿼리 하나를 실행합니다:
+모델 슬라이스에 연관관계를 로드하려면 `model.LoadMany`를 사용하세요. `With`처럼 슬라이스의 모델 수와 관계없이 각 연관관계에 쿼리 한 번을 실행합니다:
 
 ```go
 err := model.LoadMany(r, users, "posts")
 ```
 
 <!-- `Load` and `LoadMany` run their queries every time and replace whatever the relationship fields already hold. If some of your models may already hold a relationship, use `model.LoadMissing` or `model.LoadManyMissing` instead. For example, a helper might prepare a feed of posts with their authors, while some of its callers already loaded the authors with `With`. `LoadManyMissing` loads authors only into the posts whose `User` field is nil, and runs no query when every post already holds its author: -->
-`Load`과 `LoadMany`은 매번 쿼리를 실행하고 관계 필드에 이미 들어 있는 값을 모두 대체합니다. 일부 모델에 관계가 이미 들어 있을 수 있다면 대신 `model.LoadMissing` 또는 `model.LoadManyMissing`을 사용하세요. 예를 들어 헬퍼가 작성자를 포함한 게시물 피드를 준비하는데, 일부 호출자는 이미 `With`로 작성자를 로드했을 수 있습니다. `LoadManyMissing`은 `User` 필드가 nil인 게시물에만 작성자를 로드하며, 모든 게시물에 작성자가 이미 들어 있으면 쿼리를 실행하지 않습니다:
+`Load`와 `LoadMany`는 매번 쿼리를 실행하고 연관관계 필드의 기존 값을 교체합니다. 일부 모델에 이미 연관관계가 있다면 대신 `model.LoadMissing` 또는 `model.LoadManyMissing`을 사용하세요. 예를 들어 헬퍼가 게시물과 작성자 피드를 준비하는데 일부 호출자가 이미 `With`로 작성자를 로드했을 수 있습니다. `LoadManyMissing`은 `User` 필드가 nil인 게시물에만 작성자를 로드하며, 모든 게시물에 작성자가 있으면 쿼리를 실행하지 않습니다:
 
 ```go
 func withAuthors(ctx context.Context, posts []models.Post) error {
@@ -764,7 +764,7 @@ comments, err := model.Related[models.Comment](&post, "comments").
 ## Filtering by related models
 
 <!-- Sometimes you want only the models that have related models. For example, an authors page might list only the users who have written a post. Pass the relationship to `Has`. To find the users who haven't written a post, use `DoesntHave`: -->
-관련 모델이 있는 모델만 필요한 경우가 있습니다. 예를 들어, 작성자 페이지에는 게시물을 작성한 사용자만 나열할 수 있습니다. `Has`에 관계를 전달하세요. 게시물을 작성하지 않은 사용자를 찾으려면 `DoesntHave`를 사용하세요:
+관련 모델이 있는 모델만 필요한 경우가 있습니다. 예를 들어 작성자 페이지에는 게시물을 작성한 사용자만 표시할 수 있습니다. `Has`에 연관관계를 전달하세요. 게시물을 작성하지 않은 사용자는 `DoesntHave`로 찾습니다:
 
 ```go
 authors, err := model.Query[models.User]().Has("posts").Get(r)
@@ -1036,7 +1036,7 @@ if len(changes.Attached) > 0 {
 ### Writing join-row columns
 
 <!-- A join table often holds more than the two keys. For example, a user may hold each role at a level, so `role_user` has a `level` column next to `user_id` and `role_id`. When an admin grants a user a role, the admin page also sets the level. `model.AttachWith` and `model.SyncWith` take a map from each related model's ID to the column values of its join row: -->
-조인 테이블에는 두 키 외에도 다른 정보가 저장되는 경우가 많습니다. 예를 들어 사용자가 각 역할을 특정 수준으로 보유할 수 있으므로, `role_user`에는 `user_id` 및 `role_id` 외에 `level` 열이 있습니다. 관리자가 사용자에게 역할을 부여할 때 관리자 페이지에서 수준도 설정합니다. `model.AttachWith`와 `model.SyncWith`는 각 관련 모델의 ID를 해당 조인 행의 열 값에 매핑하는 맵을 받습니다:
+조인 테이블에는 두 키 외의 값도 저장하는 경우가 많습니다. 예를 들어 사용자가 각 역할을 특정 수준으로 보유하면 `role_user`에는 `user_id`, `role_id` 외에 `level` 컬럼이 있습니다. 관리자가 사용자에게 역할을 부여할 때 관리 페이지는 수준도 설정합니다. `model.AttachWith`와 `model.SyncWith`는 각 관련 모델 ID를 해당 조인 행의 컬럼 값에 매핑한 맵을 받습니다:
 
 ```go
 type GrantRole struct {
@@ -1247,14 +1247,14 @@ func createCommentsTable(ctx context.Context) error {
 ```
 
 <!-- `Morphs("commentable")` adds `commentable_type`, a string, and `commentable_id`, a big integer. Use `UUIDMorphs` or `ULIDMorphs` when the parents have UUID or ULID keys, and the `Nullable` forms when a row may belong to nothing. -->
-`Morphs("commentable")`는 문자열인 `commentable_type`와 큰 정수인 `commentable_id`를 추가합니다. 부모의 키가 UUID 또는 ULID이면 `UUIDMorphs` 또는 `ULIDMorphs`를 사용하고, 행이 아무것에도 속하지 않을 수 있으면 `Nullable` 형태를 사용하세요.
+`Morphs("commentable")`은 문자열 `commentable_type`과 큰 정수 `commentable_id`를 추가합니다. 부모의 키가 UUID 또는 ULID라면 `UUIDMorphs`나 `ULIDMorphs`를 사용하고, 아무 부모에도 속하지 않을 수 있는 행이라면 `Nullable` 형태를 사용하세요.
 
 <a name="declaring-polymorphic-relationships"></a>
 <!-- ### Declaring polymorphic relationships -->
 ### Declaring polymorphic relationships
 
 <!-- A comment's parent may be a post or a video, so the comment's relationship field holds an interface that both `*Post` and `*Video` implement. Declare the interface beside the `Comment` model, give the interface an unexported method, and tag the field `model:"morph_to"`: -->
-댓글의 부모는 게시물 또는 동영상일 수 있으므로, 댓글의 관계 필드는 `*Post`와 `*Video`가 모두 구현하는 인터페이스를 담습니다. `Comment` 모델 옆에 인터페이스를 선언하고, 인터페이스에 외부로 공개되지 않는 메서드를 정의한 다음, 필드에 `model:"morph_to"` 태그를 지정하세요:
+댓글의 부모는 게시물이나 동영상일 수 있으므로 댓글의 연관관계 필드는 `*Post`와 `*Video`가 모두 구현하는 인터페이스를 보관합니다. `Comment` 모델 옆에 인터페이스를 선언하고 내보내지 않는 메서드를 추가한 뒤, 필드에 `model:"morph_to"` 태그를 지정하세요:
 
 ```go
 // models/comment.go
@@ -1278,7 +1278,7 @@ type Comment struct {
 ```
 
 <!-- Then give each parent model the interface's method. With that method in place, the compiler rejects any other model that you try to set as a comment's parent: -->
-그런 다음 각 부모 모델에 인터페이스의 메서드를 추가합니다. 이 메서드가 있으면 댓글의 부모로 다른 모델을 설정하려고 할 때 컴파일러가 이를 거부합니다:
+그런 다음 각 부모 모델에 인터페이스의 메서드를 추가하세요. 이 메서드가 있으면 다른 모델을 댓글의 부모로 설정하려 할 때 컴파일러가 거부합니다:
 
 ```go
 // models/post.go
@@ -1291,7 +1291,7 @@ func (*Video) commentable() {}
 ```
 
 <!-- A `morph_to` field reads the two columns named after the field, so `Commentable` reads `commentable_type` and `commentable_id`. If those columns are nullable, make both column fields pointers, `*string` and `*int64`. -->
-`morph_to` 필드는 해당 필드의 이름을 기반으로 명명된 두 컬럼을 읽으므로, `Commentable`는 `commentable_type`와 `commentable_id`를 읽습니다. 이 컬럼들이 null을 허용한다면 두 컬럼 필드를 모두 포인터인 `*string`와 `*int64`로 만드세요.
+`morph_to` 필드는 해당 필드의 이름을 따서 명명된 두 컬럼을 읽으므로, `Commentable`는 `commentable_type`와 `commentable_id`를 읽습니다. 이 컬럼들이 null을 허용한다면 두 컬럼 필드를 모두 포인터인 `*string`와 `*int64`로 만드세요.
 
 <!-- The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold, such as after you rename `Clip` to `Video`, give the model a `MorphName` method: -->
 타입 컬럼은 각 모델의 morph 이름을 저장합니다. 기본적으로 모델의 morph 이름은 타입 이름을 스네이크 케이스로 변환한 것이므로, `Post`에 달린 댓글은 `post`를 저장하고 `BlogPost`에 달린 댓글은 `blog_post`를 저장합니다. 따라서 Go 타입의 이름을 바꾸면 해당 행에 필요한 이름도 바뀝니다. `Clip`의 이름을 `Video`로 바꾼 경우처럼 행에 이미 저장된 이름을 유지하려면 모델에 `MorphName` 메서드를 추가하세요:
@@ -1301,7 +1301,7 @@ func (Video) MorphName() string { return "clip" }
 ```
 
 <!-- Go can't list the types that implement an interface, so you list every model that a type column may name in the `Morphs` field of your application's options, in `bootstrap/app.go`. Each `morph_to` relationship reads the models in `Morphs` that implement its interface: -->
-Go는 인터페이스를 구현하는 타입을 나열할 수 없으므로, `bootstrap/app.go`에 있는 애플리케이션 옵션의 `Morphs` 필드에 타입 컬럼이 가리킬 수 있는 모든 모델을 나열해야 합니다. 각 `morph_to` 관계는 `Morphs`에 있는 모델 중 해당 인터페이스를 구현하는 모델을 읽습니다:
+Go는 인터페이스를 구현하는 타입을 나열할 수 없으므로, 타입 컬럼이 지정할 수 있는 모든 모델을 `bootstrap/app.go`의 애플리케이션 옵션 `Morphs` 필드에 나열해야 합니다. 각 `morph_to` 연관관계는 `Morphs` 중 자신의 인터페이스를 구현하는 모델을 읽습니다:
 
 ```go
 // bootstrap/app.go
@@ -1366,7 +1366,7 @@ func Index(r *web.Request) *web.Response {
 ```
 
 <!-- Laravel runs one query for each type that the comments refer to, so loading 50 comments on posts and videos takes three queries. If a comment's parent has been deleted, the comment loads a nil `Commentable`. -->
-Laravel은 댓글이 참조하는 타입마다 쿼리를 하나씩 실행하므로, 게시물과 동영상의 댓글 50개를 로드하려면 쿼리 세 개가 필요합니다. 댓글의 부모가 삭제된 경우 해당 댓글의 `Commentable`은 nil로 로드됩니다.
+Laravel은 댓글이 참조하는 타입마다 쿼리를 하나씩 실행하므로, 게시물과 동영상에 달린 댓글 50개를 로드하려면 쿼리 세 개가 필요합니다. 댓글의 부모가 삭제된 경우, 해당 댓글의 `Commentable`은 nil로 로드됩니다.
 
 <!-- Each kind of parent has relationships of its own, such as a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model: -->
 각 종류의 부모에는 게시물의 작성자나 동영상의 채널처럼 고유한 관계가 있습니다. 이러한 관계를 로드하려면 관계가 필요한 부모 모델마다 `WithQuery`을 한 번씩 호출하세요. Laravel은 각 함수를 해당 함수의 모델에 대한 쿼리에서만 실행합니다:
@@ -1390,7 +1390,7 @@ comments, err := model.Query[models.Comment]().
 ### Filtering by the model a relationship refers to
 
 <!-- You may filter by a `morph_to` relationship as you filter by other relationships. `Has("commentable")` keeps the comments whose parent still exists, and `DoesntHave("commentable")` keeps the comments whose parent doesn't. To filter by the parent's columns, pass `WhereHas` a function that takes one parent model's builder. `WhereHas` then keeps only the comments on that kind of model. For example, this query finds the comments on posts whose titles mention Go, and skips every comment on a video: -->
-다른 관계로 필터링할 때와 마찬가지로 `morph_to` 관계로 필터링할 수 있습니다. `Has("commentable")`은 부모가 여전히 존재하는 댓글을 남기고, `DoesntHave("commentable")`은 부모가 존재하지 않는 댓글을 남깁니다. 부모의 컬럼으로 필터링하려면 부모 모델 하나의 빌더를 인수로 받는 함수를 `WhereHas`에 전달하세요. 그러면 `WhereHas`은 해당 종류의 모델에 달린 댓글만 남깁니다. 예를 들어 다음 쿼리는 제목에 Go가 언급된 게시물의 댓글을 찾고, 동영상의 모든 댓글은 건너뜁니다:
+다른 연관관계처럼 `morph_to`로도 필터링할 수 있습니다. `Has("commentable")`은 부모가 아직 있는 댓글을, `DoesntHave("commentable")`은 부모가 없는 댓글을 남깁니다. 부모 컬럼으로 필터링하려면 부모 모델 하나의 빌더를 받는 함수를 `WhereHas`에 전달하세요. 그러면 `WhereHas`는 해당 종류의 모델에 달린 댓글만 남깁니다. 예를 들어 다음 쿼리는 제목에 Go가 포함된 게시물의 댓글을 찾고 동영상 댓글은 모두 건너뜁니다:
 
 ```go
 aboutGo, err := model.Query[models.Comment]().
@@ -1421,7 +1421,7 @@ onVideos, err := model.Query[models.Comment]().
 ### Writing polymorphic relationships
 
 <!-- When you [create a comment through its parent's relationship](#creating-related-models), Laravel sets both the type column and the key column. For example, this code creates a comment on a post: -->
-[create a comment through its parent's relationship](#creating-related-models)을 수행하면 Laravel이 타입 컬럼과 키 컬럼을 모두 설정합니다. 예를 들어 다음 코드는 게시물에 댓글을 생성합니다:
+[create a comment through its parent's relationship](#creating-related-models)를 사용하면 Laravel이 타입 컬럼과 키 컬럼을 모두 설정합니다. 예를 들어 다음 코드는 게시물에 댓글을 생성합니다:
 
 ```go
 comment := models.Comment{Body: form.Body}
@@ -1431,7 +1431,7 @@ if err := model.CreateRelated(r, &post, "comments", &comment); err != nil {
 ```
 
 <!-- To set the parent directly, pass any model that implements the interface to `model.Associate`. It sets the type and key columns and puts a copy of the parent in the `Commentable` field, so reading `comment.Commentable` afterward runs no query: -->
-부모를 직접 설정하려면 인터페이스를 구현하는 모델을 `model.Associate`에 전달하세요. 이 함수는 타입 및 키 컬럼을 설정하고 부모의 복사본을 `Commentable` 필드에 넣으므로, 이후 `comment.Commentable`을 읽을 때 쿼리가 실행되지 않습니다:
+부모를 직접 설정하려면 인터페이스를 구현한 모델을 `model.Associate`에 전달하세요. 타입과 키 컬럼을 설정하고 `Commentable` 필드에 부모 복사본을 넣으므로 이후 `comment.Commentable`을 읽어도 쿼리를 실행하지 않습니다:
 
 ```go
 comment := models.Comment{Body: "Great video!"}
@@ -1443,10 +1443,10 @@ if err := model.Create(r, &comment); err != nil {
 ```
 
 <!-- To move a comment to another parent, associate the new parent and then save the comment with `model.Save(r, &comment)`. -->
-댓글을 다른 부모로 옮기려면 새 부모를 연결한 다음 `model.Save(r, &comment)`으로 댓글을 저장하세요.
+댓글을 다른 부모로 옮기려면 새 부모를 연결한 뒤 `model.Save(r, &comment)`로 댓글을 저장하세요.
 
 <!-- Sometimes a form names the parent. For example, an image's edit form might let the user pick the post or user that owns the image from a list. Take the parent's type and key as form fields, and find the parent with `model.FindMorph`. Its type argument is the `morph_to` relationship's interface, and it only finds models in `Morphs` that implement that interface: -->
-폼에서 부모를 지정하는 경우도 있습니다. 예를 들어 이미지 편집 폼에서 사용자가 이미지를 소유한 게시물이나 사용자를 목록에서 선택하도록 할 수 있습니다. 부모의 타입과 키를 폼 필드로 받고, `model.FindMorph`으로 부모를 찾으세요. 타입 인자는 `morph_to` 관계의 인터페이스이며, `Morphs`에 있는 모델 중 해당 인터페이스를 구현하는 모델만 찾습니다:
+폼에서 부모를 지정할 때도 있습니다. 예를 들어 이미지 편집 폼에서 이미지 소유자인 게시물이나 사용자를 목록에서 고르게 할 수 있습니다. 부모의 타입과 키를 폼 필드로 받고 `model.FindMorph`로 부모를 찾으세요. 타입 인수는 `morph_to` 연관관계의 인터페이스이며, `Morphs`에 있는 모델 중 해당 인터페이스를 구현한 것만 찾습니다:
 
 ```go
 type ImageOwner struct {
@@ -1487,14 +1487,14 @@ func UpdateOwner(r *web.Request) *web.Response {
 ```
 
 <!-- If the type names none of the interface's models, or no row of that model has the key, `FindMorph` returns a `*db.NotFoundError`. Passing that error to `web.Fail` responds with a 404. -->
-타입이 해당 인터페이스의 모델 중 어느 것도 가리키지 않거나, 해당 모델에 그 키를 가진 행이 없으면 `FindMorph`은 `*db.NotFoundError`을 반환합니다. 이 오류를 `web.Fail`에 전달하면 404으로 응답합니다.
+타입이 인터페이스의 어떤 모델도 가리키지 않거나 해당 모델에 키와 일치하는 행이 없으면 `FindMorph`는 `*db.NotFoundError`를 반환합니다. 이 오류를 `web.Fail`에 전달하면 404로 응답합니다.
 
 <a name="many-to-many-polymorphic-relationships"></a>
 <!-- ### Many-to-many polymorphic relationships -->
 ### Many-to-many polymorphic relationships
 
 <!-- Tags are a common use of a polymorphic many-to-many relationship. For example, a post may have many tags and a video may have many tags, while each tag may be on many posts and many videos. One `taggables` join table holds every link. Each row holds the tag's key, along with the type and key of the model that the tag is on: -->
-태그는 다형성 다대다 관계의 일반적인 사용 사례입니다. 예를 들어 게시물 하나에 여러 태그가 있고 동영상 하나에도 여러 태그가 있을 수 있으며, 각 태그는 여러 게시물과 여러 동영상에 붙을 수 있습니다. 하나의 `taggables` 조인 테이블이 모든 연결을 저장합니다. 각 행은 태그의 키와 함께 태그가 붙은 모델의 타입과 키를 저장합니다:
+태그는 다형적 다대다 연관관계의 대표적인 사용 예입니다. 예를 들어 게시물과 동영상이 각각 여러 태그를 가질 수 있으며, 각 태그도 여러 게시물과 동영상에 붙을 수 있습니다. `taggables` 조인 테이블 하나가 모든 연결을 저장합니다. 각 행은 태그 키와 함께 태그가 붙은 모델의 타입과 키를 보관합니다:
 
 ```go
 func createTaggablesTable(ctx context.Context) error {
@@ -1508,7 +1508,7 @@ func createTaggablesTable(ctx context.Context) error {
 ```
 
 <!-- Each model that can be tagged declares a `morph_to_many` relationship, and the `Tag` model declares one `morphed_by_many` relationship for each type that it tags. The `name` option is the prefix of the join table's type and key columns, so `name=taggable` reads `taggable_type` and `taggable_id`: -->
-태그를 붙일 수 있는 각 모델은 `morph_to_many` 관계를 선언하고, `Tag` 모델은 태그를 붙이는 각 타입에 대해 `morphed_by_many` 관계를 하나씩 선언합니다. `name` 옵션은 조인 테이블의 타입 및 키 컬럼에 붙는 접두사이므로, `name=taggable`는 `taggable_type`과 `taggable_id`을 읽습니다:
+태그를 붙일 수 있는 각 모델은 `morph_to_many` 연관관계를 선언하고, `Tag` 모델은 태그를 붙이는 각 타입에 대해 `morphed_by_many`를 하나씩 선언합니다. `name` 옵션은 조인 테이블의 타입 및 키 컬럼 접두사이므로 `name=taggable`은 `taggable_type`과 `taggable_id`를 읽습니다:
 
 ```go
 // models/post.go

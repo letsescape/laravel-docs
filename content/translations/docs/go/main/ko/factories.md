@@ -66,7 +66,7 @@ posts := client.CreateMany(3, factories.Post.For("user", user))
 ```
 
 <!-- New applications include a factory for the `User` model in `database/factories/user.go`: -->
-새 애플리케이션에는 `database/factories/user.go`에 `User` 모델의 팩토리가 포함되어 있습니다:
+새 애플리케이션에는 `database/factories/user.go`에 `User` 모델의 팩토리가 포함됩니다.
 
 ```go
 // database/factories/user.go

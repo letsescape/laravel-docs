@@ -126,7 +126,7 @@ var All = []laravel.Listener{
 ```
 
 <!-- An event may have any number of listeners. They run one after another, in the order you list them. -->
-이벤트에는 리스너를 개수 제한 없이 둘 수 있습니다. 리스너는 나열한 순서대로 하나씩 실행됩니다.
+이벤트에는 원하는 만큼 리스너를 둘 수 있습니다. 나열한 순서대로 하나씩 실행합니다.
 
 <a name="listening-for-several-events"></a>
 <!-- ### Listening for several events -->
@@ -594,7 +594,7 @@ func TestReservingStock(t *testing.T) {
 ```
 
 <!-- With [`RefreshDatabase`](testing.md#refreshing-the-database), listeners that wait for a commit still run once your application's own transaction commits, even though the test rolls everything back afterwards. -->
-[`RefreshDatabase`](testing.md#refreshing-the-database)을 사용하면 테스트가 나중에 모든 것을 롤백하더라도, 커밋을 기다리는 리스너는 애플리케이션 자체 트랜잭션이 커밋되면 실행됩니다.
+[`RefreshDatabase`](testing.md#refreshing-the-database)를 사용하면 테스트가 나중에 모두 롤백하더라도 애플리케이션 자체 트랜잭션이 커밋될 때 대기 리스너가 실행됩니다.
 
 <a name="testing-queued-listeners"></a>
 <!-- ### Testing queued listeners -->

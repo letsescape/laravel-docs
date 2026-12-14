@@ -347,7 +347,7 @@ route.Get("/files/{path...}", files.Show)
 ### Restricting parameter values
 
 <!-- A parameter matches any text in its segment, but many routes only make sense for some values. For example, a user's ID is a number, so `/users/taylor` should be a `404` rather than reach your handler. Chain `Where` onto the route with the parameter's name and a constraint from the `routing` package: -->
-매개변수는 구간 내 모든 텍스트와 일치하지만 특정 값만 받아야 하는 라우트도 많습니다. 예를 들어 사용자 ID가 숫자라면 `/users/taylor`은 핸들러까지 전달하지 말고 `404`를 반환해야 합니다. 라우트에 `Where`를 체이닝하고 매개변수 이름과 `routing` 패키지의 제약 조건을 전달하세요.
+파라미터는 구간 내 모든 텍스트와 일치하지만 특정 값만 받아야 하는 라우트도 많습니다. 예를 들어 사용자 ID가 숫자라면 `/users/taylor`은 핸들러까지 전달하지 말고 `404`를 반환해야 합니다. 라우트에 `Where`를 체이닝하고 파라미터 이름과 `routing` 패키지의 제약 조건을 전달하세요.
 
 ```go
 import "github.com/laravel/go-framework/routing"
@@ -370,7 +370,7 @@ route.Get("/users/{user}", users.Show).Where("user", routing.Number)
 | `routing.Matches(pattern)` | 문자열 전체가 정규 표현식과 일치하는 값 |
 
 <!-- For example, a store may sell only movies, songs, and paintings, and its posts may have slugs of lowercase letters, digits, and dashes: -->
-예를 들어 상점에서 영화, 노래, 그림만 판매하고 게시물의 슬러그에는 소문자, 숫자, 하이픈만 허용할 수 있습니다.
+예를 들어, 상점에서는 영화, 노래, 그림만 판매하고, 게시물의 슬러그는 소문자, 숫자, 대시로 구성될 수 있습니다:
 
 ```go
 route.Get("/categories/{category}", categories.Show).
@@ -380,7 +380,7 @@ route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+
 ```
 
 <!-- With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own. -->
-이 라우트에서 `/categories/songs`는 상점의 노래 목록을 열고 `/categories/podcasts`는 `404`를 반환합니다. 제약 조건의 타입은 `func(string) bool`이므로 직접 작성한 함수도 전달할 수 있습니다.
+이 라우트에서 `/categories/songs`는 상점의 노래에 접근하고, `/categories/podcasts`는 `404`가 됩니다. 제약 조건은 `func(string) bool`이므로 직접 만든 함수를 전달할 수도 있습니다.
 
 <!-- If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
 관리자 라우트마다 쓰는 `id`처럼 여러 라우트가 같은 매개변수를 사용한다면 라우터에 `Where`를 호출하세요. 반환된 라우터에 등록한 라우트에는 그 매개변수의 제약 조건이 적용됩니다. 해당 매개변수가 없는 라우트에는 영향을 주지 않습니다. 같은 매개변수에 라우트 자체의 `Where`가 있으면 라우터의 제약 조건을 대체합니다.
@@ -452,7 +452,7 @@ route.Get("/users/{user}", users.Show).Name("users.show")
 ```
 
 <!-- In a handler or middleware, pass the name and the route's parameters to `urls.Route` to generate the route's URL, or to `web.RedirectRoute` to redirect to it: -->
-핸들러나 미들웨어에서 라우트 이름과 매개변수를 `urls.Route`에 전달하면 URL을 생성합니다. `web.RedirectRoute`에 전달하면 해당 라우트로 리디렉션합니다.
+핸들러나 미들웨어에서 라우트 이름과 파라미터를 `urls.Route`에 전달하면 URL을 생성합니다. `web.RedirectRoute`에 전달하면 해당 라우트로 리디렉션합니다.
 
 ```go
 import (
@@ -640,7 +640,7 @@ route.Resource("photos", routing.Resource{
 생략한 필드에는 라우트가 생성되지 않습니다. 예를 들어 사진 목록과 상세 정보만 제공하는 API는 `Index`와 `Show`만 설정합니다.
 
 <!-- The parameter is the singular of the resource's name, with dashes written as underscores. So `photos` has `{photo}`, and `blog-posts` has `{blog_post}`, which a handler reads with `r.PathValue("blog_post")`. If you'd like another name, set the `Parameter` field: -->
-매개변수 이름은 리소스 이름을 단수형으로 바꾸고 하이픈을 밑줄로 바꾼 값입니다. 따라서 `photos`에는 `{photo}`, `blog-posts`에는 `{blog_post}`가 사용됩니다. 핸들러는 `r.PathValue("blog_post")`로 값을 읽습니다. 다른 이름을 쓰려면 `Parameter` 필드를 설정하세요.
+파라미터 이름은 리소스 이름을 단수형으로 바꾸고 하이픈을 밑줄로 바꾼 값입니다. 따라서 `photos`에는 `{photo}`, `blog-posts`에는 `{blog_post}`가 사용됩니다. 핸들러는 `r.PathValue("blog_post")`로 값을 읽습니다. 다른 이름을 쓰려면 `Parameter` 필드를 설정하세요.
 
 ```go
 route.Resource("categories", routing.Resource{
@@ -657,7 +657,7 @@ route.Resource("categories", routing.Resource{
 ### Nested resources
 
 <!-- Some resources only make sense inside another one. For example, every comment in a photo gallery is posted on a photo. You'd list the comments on photo 42 at `/photos/42/comments`, and show a single comment at `/photos/42/comments/7`. To nest a resource like this, register it on a group with the parent's path as its prefix and a [name prefix](#route-name-prefixes). The comment handlers then read both the `photo` and `comment` parameters: -->
-다른 리소스 안에서만 의미가 있는 리소스도 있습니다. 예를 들어 사진 갤러리에서 댓글은 항상 특정 사진에 달립니다. 사진 42의 댓글 목록은 `/photos/42/comments`, 댓글 하나는 `/photos/42/comments/7`에 표시할 수 있습니다. 이런 리소스를 중첩하려면 상위 경로를 접두사로 지정하고 [name prefix](#route-name-prefixes)를 설정한 그룹에 등록하세요. 댓글 핸들러는 `photo`와 `comment` 매개변수를 모두 읽을 수 있습니다.
+다른 리소스 안에서만 의미가 있는 리소스도 있습니다. 예를 들어 사진 갤러리에서 댓글은 항상 특정 사진에 달립니다. 사진 42의 댓글 목록은 `/photos/42/comments`, 댓글 하나는 `/photos/42/comments/7`에 표시할 수 있습니다. 이런 리소스를 중첩하려면 상위 경로를 접두사로 지정하고 [name prefix](#route-name-prefixes)를 설정한 그룹에 등록하세요. 댓글 핸들러는 `photo`와 `comment` 파라미터를 모두 읽을 수 있습니다.
 
 ```go
 route.Prefix("/photos/{photo}").Name("photos.").Resource("comments", routing.Resource{
@@ -801,7 +801,7 @@ if r.RouteIs("admin.*") {
 ## Request limits
 
 <!-- A server that accepts request bodies of any size lets one client fill its memory or disk. So Laravel limits every request body, and responds with a `413 Content Too Large` when a request goes over a limit: -->
-서버가 요청 본문을 크기 제한 없이 받으면 클라이언트 하나가 메모리나 디스크를 모두 차지할 수 있습니다. Laravel은 모든 요청 본문에 제한을 적용하고 한도를 초과하는 요청에 `413 Content Too Large`를 반환합니다.
+크기에 제한 없이 요청 본문을 허용하는 서버는 클라이언트 하나가 메모리나 디스크를 가득 채울 수 있게 합니다. 따라서 Laravel은 모든 요청 본문에 제한을 적용하고, 요청이 제한을 초과하면 `413 Content Too Large`로 응답합니다:
 
 <!-- | Limit | Default | What it limits | | --- | --- | --- | | `Body` | 2 MiB | The size of a JSON or form body. | | `Uploads` | 16 MiB | The size of a multipart body, including its files. | | `Fields` | 1000 | The number of fields in a body. | | `Files` | 20 | The number of files in a body. | -->
 | 제한 | 기본값 | 제한 대상 |
@@ -828,7 +828,7 @@ route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
 ## Timeouts
 
 <!-- A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route. -->
-느린 쿼리를 무기한 기다리는 핸들러는 연결을 계속 점유합니다. 이런 핸들러가 많아지면 다른 방문자가 연결할 자리가 없어집니다. 그래서 각 라우트의 기본 응답 제한 시간은 30초입니다. 더 오래 걸리면 방문자는 `503 Service Unavailable` 응답을 받고 Laravel은 라우트 이름을 포함한 오류를 보고합니다.
+느린 쿼리를 무한정 기다리는 핸들러는 연결을 열린 상태로 유지하며, 이런 핸들러가 많아지면 다른 방문자를 위한 여유가 없어집니다. 따라서 각 라우트에는 응답할 시간이 30초 주어집니다. 라우트가 이보다 오래 걸리면 방문자는 `503 Service Unavailable` 응답을 받고, Laravel은 해당 라우트의 이름이 포함된 오류를 보고합니다.
 
 <!-- Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
 대용량 보고서를 생성하는 라우트 등에는 시간이 더 필요할 수 있습니다. 라우트나 그룹에서 `Timeout`을 호출해 제한 시간을 바꾸세요. 0으로 설정하면 시간 제한을 없앱니다.
@@ -845,7 +845,7 @@ exports := route.Prefix("/exports").Timeout(5 * time.Minute)
 제한 시간은 라우트 미들웨어와 핸들러에 적용됩니다. 응답 전송에는 적용되지 않으므로 [streamed response](responses.md#streamed-responses)나 대용량 다운로드는 제한 시간이 지난 뒤에도 계속될 수 있습니다.
 
 > [!WARNING]
-> 제한 시간이 되면 Laravel은 방문자에게 응답하고 [request's context](context.md#when-a-request-ends)를 취소합니다. 핸들러 자체를 강제로 중단할 수는 없습니다. 각 쿼리와 HTTP 호출에도 `r`을 전달해 해당 작업도 중단되도록 하세요.
+> 제한 시간에 도달하면 Laravel은 방문자에게 응답하고 [request's context](context.md#when-a-request-ends)를 취소하지만, 핸들러를 중지할 수는 없습니다. 모든 쿼리와 HTTP 호출에 `r`를 전달하여 해당 작업도 중지되도록 하세요.
 
 <a name="cors"></a>
 <!-- ## CORS -->

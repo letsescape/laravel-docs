@@ -109,7 +109,7 @@ Slack 메시지를 보내기 전에 Slack 앱을 만드세요. 앱은 메시지�
 5. 앱이 메시지를 게시할 각 채널에서 `/invite @YourApp`을 입력하여 앱을 초대합니다.
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
-초대 없이 모든 공개 채널에 메시지를 게시하려면 `chat:write.public` 범위도 추가하세요. 비공개 채널에는 항상 초대가 필요합니다.
+초대 없이 공개 채널에 게시하려면 `chat:write.public` 스코프도 추가하세요. 비공개 채널에는 항상 초대가 필요합니다.
 
 <!-- Laravel reads the token into `cfg.Slack.BotToken`. When your messages have buttons or menus, you'll also set `SLACK_SIGNING_SECRET`, as [Receiving interactions](#receiving-interactions) describes. To let other workspaces add your app, you'll set `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` as well, as [Distributing your app](#distributing-your-app) describes. -->
 Laravel은 토큰을 읽어 `cfg.Slack.BotToken`에 저장합니다. 메시지에 버튼이나 메뉴가 있으면 [Receiving interactions](#receiving-interactions)에 설명된 대로 `SLACK_SIGNING_SECRET`도 설정합니다. 다른 워크스페이스에서 앱을 추가할 수 있도록 하려면 [Distributing your app](#distributing-your-app)에 설명된 대로 `SLACK_CLIENT_ID`와 `SLACK_CLIENT_SECRET`도 설정합니다.
@@ -287,7 +287,7 @@ Slack이 다른 이유로 메시지를 거부하면 `channel_not_found` 또는 `
 ## Buttons and menus
 
 <!-- Some messages ask for a response, such as a payment alert with a **Refund** button or an incident with a menu to set its priority. When someone clicks a button or picks from a menu, Slack sends a request to your application. Laravel checks that Slack signed the request, then runs the button's action, which may update the message or reply to the person who clicked. -->
-일부 메시지는 **환불** 버튼이 있는 결제 알림이나 우선순위를 설정하는 메뉴가 있는 인시던트처럼 응답을 요청합니다. 누군가 버튼을 클릭하거나 메뉴에서 항목을 선택하면 Slack이 애플리케이션에 요청을 보냅니다. Laravel은 Slack이 요청에 서명했는지 확인한 다음 버튼의 액션을 실행합니다. 이 액션은 메시지를 업데이트하거나 클릭한 사람에게 답글을 보낼 수 있습니다.
+**Refund** 버튼이 있는 결제 알림이나 우선순위 설정 메뉴가 있는 사고 알림처럼 응답을 요청하는 메시지도 있습니다. 누군가 버튼을 누르거나 메뉴를 선택하면 Slack이 애플리케이션에 요청을 보냅니다. Laravel은 Slack의 서명을 확인한 뒤 버튼의 액션을 실행하며 액션은 메시지를 갱신하거나 누른 사람에게 답할 수 있습니다.
 
 <a name="receiving-interactions"></a>
 <!-- ### Receiving interactions -->

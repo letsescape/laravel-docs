@@ -27,10 +27,10 @@
 ## Introduction
 
 <!-- Text messages reach users who aren't looking at their email, which makes them a good fit for sign-in codes and urgent alerts. The `sms` package sends text messages through [Telnyx](https://telnyx.com) in production, and writes them to your log in development. -->
-문자 메시지는 이메일을 확인하지 않는 사용자에게도 전달되므로 로그인 코드와 긴급 알림에 적합합니다. `sms` 패키지는 프로덕션 환경에서는 [Telnyx](https://telnyx.com)을 통해 문자 메시지를 전송하고, 개발 환경에서는 로그에 기록합니다.
+문자 메시지는 이메일을 확인하지 않는 사용자에게도 도달하므로 로그인 코드와 긴급 알림에 적합합니다. `sms` 패키지는 프로덕션에서는 [Telnyx](https://telnyx.com)를 통해 문자 메시지를 보내고, 개발 환경에서는 로그에 기록합니다.
 
 <!-- When you want to reach users on more than one channel, such as an email and a text message about the same paid invoice, send a [notification](notifications.md#sms-messages) instead. Notifications send their text messages with the configuration on this page. -->
-동일한 결제 완료 청구서에 대한 이메일과 문자 메시지처럼 여러 채널로 사용자에게 연락하려면 대신 [notification](notifications.md#sms-messages)을 보내세요. 알림은 이 페이지의 설정을 사용하여 문자 메시지를 전송합니다.
+결제된 동일 청구서를 이메일과 문자 메시지로 알리는 등 여러 채널로 사용자에게 연락하려면 [notification](notifications.md#sms-messages)을 보내세요. 알림은 이 페이지의 설정으로 문자 메시지를 보냅니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -60,7 +60,7 @@
 ### Telnyx
 
 <!-- Create an API key in the Telnyx portal, then select the `telnyx` sender: -->
-Telnyx 포털에서 API 키를 만든 다음, `telnyx` 발신자를 선택하세요:
+Telnyx 포털에서 API 키를 만든 다음 `telnyx` 발신자를 선택하세요.
 
 ```ini
 SMS_SENDER=telnyx
@@ -69,10 +69,10 @@ TELNYX_KEY=KEY0123
 ```
 
 <!-- Telnyx needs to know which number a message comes from, so set `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID`, or both. With only a messaging profile, Telnyx picks a number from the profile's number pool. -->
-Telnyx는 메시지가 어떤 번호에서 발신되는지 알아야 하므로 `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID` 또는 둘 다 설정하세요. 메시징 프로필만 설정하면 Telnyx가 해당 프로필의 번호 풀에서 번호를 선택합니다.
+Telnyx는 메시지의 발신 번호를 알아야 하므로 `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID` 또는 둘 다 설정하세요. 메시징 프로필만 설정하면 Telnyx가 프로필의 번호 풀에서 번호를 선택합니다.
 
 <!-- `Send` returns once Telnyx accepts a message, but a carrier may still refuse to deliver it. US carriers, for example, block messages from numbers that aren't registered for 10DLC. You'll find those failures in the message's status in the Telnyx portal, not in an error from `Send`. -->
-`Send`는 Telnyx가 메시지를 수락하면 반환되지만, 통신사가 여전히 메시지 전달을 거부할 수 있습니다. 예를 들어 미국 통신사는 10DLC에 등록되지 않은 번호에서 오는 메시지를 차단합니다. 이러한 실패는 `Send`의 오류가 아니라 Telnyx 포털의 메시지 상태에서 확인할 수 있습니다.
+`Send`는 Telnyx가 메시지를 수락하면 반환되지만, 통신사가 여전히 전달을 거부할 수 있습니다. 예를 들어 미국 통신사는 10DLC에 등록되지 않은 번호에서 보낸 메시지를 차단합니다. 이러한 실패는 `Send`의 오류가 아니라 Telnyx 포털의 메시지 상태에서 확인할 수 있습니다.
 
 <a name="adding-senders"></a>
 <!-- ### Adding senders -->

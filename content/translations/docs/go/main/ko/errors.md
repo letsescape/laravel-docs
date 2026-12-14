@@ -125,7 +125,7 @@ if err != nil {
 `errors.Is` 및 `errors.As`는 감싼 오류 안에서도 원래 오류를 찾으며, 감싼 오류는 원래 오류의 상태를 유지합니다.
 
 <!-- Context is for you, not your visitors. Laravel logs the whole message, but a response shows only the message of the error that chose the status. So a wrapped `404` still tells the visitor "Not Found", and your context may safely name IDs and tenants. -->
-맥락은 방문자가 아닌 여러분을 위한 것입니다. Laravel은 전체 메시지를 로그에 기록하지만, 응답에는 상태를 결정한 오류의 메시지만 표시됩니다. 따라서 감싼 `404`도 방문자에게는 여전히 "찾을 수 없음"이라고 알리며, 맥락에는 ID와 테넌트를 안전하게 명시할 수 있습니다.
+맥락은 방문자가 아닌 여러분을 위한 것입니다. Laravel은 전체 메시지를 로그에 기록하지만, 응답에는 상태를 결정한 오류의 메시지만 표시됩니다. 따라서 감싼 `404`도 방문자에게는 여전히 "Not Found"라고 알리며, 맥락에는 ID와 테넌트를 안전하게 명시할 수 있습니다.
 
 <a name="errors-with-their-own-status"></a>
 <!-- ### Errors with their own status -->

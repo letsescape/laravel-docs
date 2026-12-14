@@ -59,7 +59,7 @@ Laravel의 `web.Request`를 사용하면 애플리케이션이 현재 처리 중
 ## Typed, validated input
 
 <!-- To receive a form's input as a type of your own, describe the fields in a struct with `json` tags, give the struct a `Rules` method, and call `r.Validate` in your handler. For example, this handler receives a new user's name and email address: -->
-폼의 입력을 직접 정의한 타입으로 받으려면, `json` 태그를 사용해 구조체의 필드를 정의하고, 구조체에 `Rules` 메서드를 추가한 다음, 핸들러에서 `r.Validate`를 호출하세요. 예를 들어, 다음 핸들러는 새 사용자의 이름과 이메일 주소를 받습니다:
+폼 입력을 자체 타입으로 받으려면 `json` 태그를 사용한 구조체에 필드를 정의하고, 구조체에 `Rules` 메서드를 추가한 뒤 핸들러에서 `r.Validate`를 호출하세요. 예를 들어 다음 핸들러는 새 사용자의 이름과 이메일 주소를 받습니다:
 
 ```go
 package users
@@ -202,10 +202,10 @@ token := r.BearerToken()
 ## Content negotiation
 
 <!-- Sometimes one URL serves several kinds of clients, such as a browser that wants an HTML page and a script that wants JSON. Each client lists the types of response it can handle in its `Accept` header, and the request offers a few methods for reading that list. -->
-하나의 URL이 HTML 페이지를 원하는 브라우저와 JSON을 원하는 스크립트처럼 여러 종류의 클라이언트에 응답할 때가 있습니다. 각 클라이언트는 처리할 수 있는 응답 유형을 `Accept` 헤더에 나열하며, 요청 객체는 이 목록을 읽는 몇 가지 메서드를 제공합니다.
+하나의 URL이 HTML 페이지를 원하는 브라우저와 JSON을 원하는 스크립트 등 여러 종류의 클라이언트를 지원할 수 있습니다. 각 클라이언트는 처리 가능한 응답 타입을 `Accept` 헤더에 나열하며, 요청에는 이 목록을 읽는 메서드가 있습니다.
 
 <!-- To check whether the client accepts a type at all, use `r.Accepts`. For example, before you offer a CSV export of a report, you might check that the client can receive CSV: -->
-클라이언트가 특정 유형을 수용하는지 확인하려면 `r.Accepts`를 사용하세요. 예를 들어 보고서를 CSV로 내보내는 기능을 제공하기 전에 클라이언트가 CSV를 받을 수 있는지 확인할 수 있습니다:
+클라이언트가 특정 타입을 수용하는지 확인하려면 `r.Accepts`를 사용하세요. 예를 들어 보고서의 CSV 내보내기를 제공하기 전에 클라이언트가 CSV를 받을 수 있는지 확인할 수 있습니다:
 
 ```go
 if r.Accepts("text/csv") {
@@ -496,7 +496,7 @@ signature := r.Header.Get("Stripe-Signature")
 폼의 유효성 검사가 실패하면 Laravel은 폼의 입력을 [session](session.md#flash-data)에 플래시 데이터로 저장하여, 폼에서 사용자가 입력한 내용을 보여줄 수 있도록 합니다. 뷰에서는 보통 `old`로 이 이전 입력을 읽습니다. 자세한 내용은 템플릿 가이드의 [validation errors and old input](templates.md#validation-errors-and-old-input) 섹션을 참고하세요.
 
 <!-- If you'd like to read old input in a handler instead, use the session's `OldInput` method. It returns the field's value and whether the old input had the field: -->
-대신 핸들러에서 이전 입력을 읽으려면 세션의 `OldInput` 메서드를 사용하세요. 이 메서드는 필드의 값과 이전 입력에 해당 필드가 있었는지 여부를 반환합니다:
+핸들러에서 이전 입력을 읽으려면 세션의 `OldInput` 메서드를 사용하세요. 이 메서드는 필드의 값과 이전 입력에 해당 필드가 있었는지를 반환합니다:
 
 ```go
 email, ok := r.Session().OldInput("email")
@@ -514,7 +514,7 @@ return web.Back().WithInput(r.All())
 > If your application uses [Inertia](inertia.md), you don't need old input. Inertia forms keep the user's input in the browser.
 -->
 > [!NOTE]
-> 애플리케이션에서 [Inertia](inertia.md)을 사용한다면 이전 입력이 필요하지 않습니다. Inertia 폼은 사용자의 입력을 브라우저에 유지합니다.
+> 애플리케이션에서 [Inertia](inertia.md)을 사용한다면 이전 입력값이 필요하지 않습니다. Inertia 폼은 사용자의 입력값을 브라우저에 보관합니다.
 
 <a name="files"></a>
 <!-- ## Files -->

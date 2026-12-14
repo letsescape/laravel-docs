@@ -110,7 +110,7 @@ return web.JSON(map[string]any{"status": "ok", "version": "1.0.0"})
 ### HTML
 
 <!-- When you want to render an HTML page on the server, return a [view](views.md) with `web.View`. Pass the view's name and the data it renders: -->
-서버에서 HTML 페이지를 렌더링하려면 `web.View`로 [view](views.md)를 반환하세요. 뷰의 이름과 뷰에서 렌더링할 데이터를 전달하세요:
+서버에서 HTML 페이지를 렌더링하려면 `web.View`로 [view](views.md)를 반환합니다. 뷰 이름과 렌더링할 데이터를 전달합니다.
 
 ```go
 return web.View("posts.show", post)
@@ -128,7 +128,7 @@ return web.HTML(terms)
 ### Inertia
 
 <!-- If you'd like to build your frontend in React, Vue, or Svelte without building and maintaining a separate API, you may return an [Inertia](inertia.md) response instead of a server-rendered view. Pass the name of your frontend page component and its props to `inertia.Render`: -->
-별도의 API를 구축하고 유지 관리하지 않고 React, Vue 또는 Svelte로 프런트엔드를 구축하려면 서버에서 렌더링한 뷰 대신 [Inertia](inertia.md) 응답을 반환할 수 있습니다. 프런트엔드 페이지 컴포넌트의 이름과 props를 `inertia.Render`에 전달하세요:
+별도 API를 만들고 유지하지 않으면서 React, Vue, Svelte로 프런트엔드를 만들고 싶다면, 서버 렌더링 뷰 대신 [Inertia](inertia.md) 응답을 반환할 수 있습니다. 프런트엔드 페이지 컴포넌트 이름과 props를 `inertia.Render`에 전달합니다.
 
 ```go
 package posts
@@ -152,7 +152,7 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- To learn more about rendering Inertia pages, sharing data, and handling forms on the frontend, check out the [Inertia guide](inertia.md). -->
-Inertia 페이지 렌더링, 데이터 공유, 프런트엔드에서의 폼 처리에 대해 자세히 알아보려면 [Inertia guide](inertia.md)를 확인하세요.
+Inertia 페이지 렌더링, 데이터 공유, 프런트엔드의 폼 처리에 관한 자세한 내용은 [Inertia guide](inertia.md)를 참고하세요.
 
 <a name="created-and-no-content"></a>
 <!-- ### Created and no content -->
@@ -211,7 +211,7 @@ return web.Back().WithoutCookie("theme")
 ```
 
 <!-- To learn more about cookie lifetimes, attributes, and how Laravel encrypts cookies, check out the [cookies guide](cookies.md). -->
-쿠키의 수명, 속성, Laravel이 쿠키를 암호화하는 방식에 대해 자세히 알아보려면 [cookies guide](cookies.md)을 참고하세요.
+쿠키 수명, 속성, Laravel의 쿠키 암호화 방식에 관한 자세한 내용은 [cookies guide](cookies.md)를 참고하세요.
 
 <a name="redirects"></a>
 <!-- ## Redirects -->
@@ -227,7 +227,7 @@ return web.Back()
 ```
 
 <!-- You don't need to redirect back yourself when a submitted form is invalid. When you pass a validation error to `web.Fail`, Laravel redirects the user back to the form with the errors and their input. To learn more, check out the validation guide's section on [validation responses](validation.md#validation-responses). -->
-제출된 폼이 유효하지 않을 때 직접 이전 페이지로 리디렉션할 필요는 없습니다. `web.Fail`에 유효성 검사 오류를 전달하면 Laravel이 오류 및 사용자의 입력과 함께 사용자를 폼으로 다시 리디렉션합니다. 자세히 알아보려면 유효성 검사 가이드의 [validation responses](validation.md#validation-responses) 섹션을 참고하세요.
+제출한 폼이 유효하지 않을 때 직접 이전 페이지로 리다이렉트할 필요는 없습니다. 유효성 검증 오류를 `web.Fail`에 전달하면 Laravel이 오류와 입력값을 함께 전달하며 사용자를 폼으로 돌려보냅니다. 자세한 내용은 유효성 검증 가이드의 [validation responses](validation.md#validation-responses)를 참고하세요.
 
 <a name="redirecting-to-routes"></a>
 <!-- ### Redirecting to routes -->
@@ -314,7 +314,7 @@ return web.Redirect("/pricing").WithStatus(http.StatusMovedPermanently)
 ## Files
 
 <!-- Some files shouldn't be publicly accessible, such as invoices and reports that only their owner should see. After checking that the user has access, you may return a file on disk from your handler. -->
-소유자만 볼 수 있어야 하는 청구서나 보고서처럼 공개적으로 접근할 수 없어야 하는 파일도 있습니다. 사용자에게 접근 권한이 있는지 확인한 후 핸들러에서 디스크에 있는 파일을 반환할 수 있습니다.
+소유자만 볼 수 있어야 하는 청구서나 보고서처럼 일부 파일은 공개 접근을 허용하면 안 됩니다. 사용자에게 접근 권한이 있는지 확인한 뒤 핸들러에서 디스크의 파일을 반환할 수 있습니다.
 
 <a name="file-downloads"></a>
 <!-- ### File downloads -->
@@ -369,7 +369,7 @@ return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
 > Laravel serves the files in your `public` directory without a route. Use `web.File` and `web.Download` for private files that your handlers decide whether to serve.
 -->
 > [!NOTE]
-> Laravel은 라우트 없이 `public` 디렉터리의 파일을 제공합니다. 핸들러가 제공 여부를 결정하는 비공개 파일에는 `web.File`과 `web.Download`를 사용하세요.
+> Laravel은 라우트 없이 `public` 디렉터리의 파일을 제공합니다. 핸들러에서 제공 여부를 결정하는 비공개 파일에는 `web.File`와 `web.Download`를 사용하세요.
 
 <!--
 > [!WARNING]
@@ -482,14 +482,14 @@ return web.StreamDownload("posts.csv", func(w io.Writer) error {
 ```
 
 <!-- The route's [timeout](routing.md#timeouts) covers the handler but not the stream, so a stream may run for as long as it has something to send. -->
-라우트의 [timeout](routing.md#timeouts)은 핸들러에 적용되지만 스트림에는 적용되지 않으므로, 스트림은 전송할 내용이 있는 동안 계속 실행될 수 있습니다.
+라우트의 [timeout](routing.md#timeouts)은 핸들러에만 적용되고 스트림에는 적용되지 않으므로, 스트림은 전송할 내용이 있는 동안 계속 실행할 수 있습니다.
 
 <!--
 > [!NOTE]
 > Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the stream, not inside the function that writes it.
 -->
 > [!NOTE]
-> Laravel은 핸들러가 반환된 후, 응답 본문을 전송하기 전에 세션을 저장합니다. [session](session.md) 변경은 스트림을 작성하는 함수 내부가 아니라, 스트림을 반환하기 전에 핸들러에서 수행하세요.
+> Laravel은 핸들러가 반환된 후, 응답 본문을 전송하기 전에 세션을 저장합니다. [session](session.md) 변경은 스트림을 쓰는 함수 내부가 아니라, 스트림을 반환하기 전 핸들러에서 수행하세요.
 
 <!-- On the frontend, you may read a streamed response with the `useStream` hook from `@laravel/stream-react` or `@laravel/stream-vue`. Install the package for your frontend: -->
 프런트엔드에서는 `@laravel/stream-react` 또는 `@laravel/stream-vue`의 `useStream` 훅으로 스트리밍 응답을 읽을 수 있습니다. 프런트엔드에 맞는 패키지를 설치하세요:
@@ -545,7 +545,7 @@ func Index(r *web.Request) *web.Response {
 쿼리가 도중에 실패하면 Laravel은 오류를 보고하고 응답을 갑자기 종료하므로, 클라이언트는 완성된 것처럼 보이는 목록 대신 불완전한 JSON을 받게 됩니다.
 
 <!-- If you'd rather wrap the array in a JSON object under a top-level key, build a `web.JSONStream` with a `Key` and call its `Response` method: -->
-배열을 JSON 객체의 최상위 키 아래에 감싸려면, `Key`가 포함된 `web.JSONStream`을 만들고 `Response` 메서드를 호출하세요:
+배열을 JSON 객체의 최상위 키 아래에 넣으려면, `Key`를 지정한 `web.JSONStream`을 만들고 `Response` 메서드를 호출합니다.
 
 ```go
 return web.JSONStream[models.User]{
@@ -649,7 +649,7 @@ export default function Progress() {
 ## Responses of your own
 
 <!-- If several handlers in your application return the same kind of response, you may give it a function of its own that returns a `*web.Response`. For example, an API that queues background work might define an `Accepted` function that encodes a payload as JSON with a `202 Accepted` status: -->
-애플리케이션의 여러 핸들러가 같은 종류의 응답을 반환한다면, `*web.Response`를 반환하는 별도의 함수를 만들 수 있습니다. 예를 들어 백그라운드 작업을 큐에 넣는 API에서는 페이로드를 JSON으로 인코딩하고 `202 Accepted` 상태를 지정하는 `Accepted` 함수를 정의할 수 있습니다:
+여러 핸들러가 같은 종류의 응답을 반환한다면 `*web.Response`를 반환하는 별도 함수를 만들 수 있습니다. 예를 들어 백그라운드 작업을 큐에 넣는 API에서는 페이로드를 JSON으로 인코딩하고 `202 Accepted` 상태로 보내는 `Accepted` 함수를 정의할 수 있습니다.
 
 ```go
 package responses

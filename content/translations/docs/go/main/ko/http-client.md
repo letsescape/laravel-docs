@@ -63,7 +63,7 @@
 ## Introduction
 
 <!-- Most applications call other services' APIs. For example, you may fetch a user's GitHub profile, charge a card through a payment provider, or post to a customer's webhook. Laravel's HTTP client gives every request a timeout, retries a request when you ask it to, and turns failures into errors you can return with `web.Fail`. In your tests, you may fake every response, so your test suite never touches the network. -->
-대부분의 애플리케이션은 다른 서비스의 API를 호출합니다. 예를 들어 사용자의 GitHub 프로필을 가져오거나, 결제 제공업체를 통해 카드 결제를 처리하거나, 고객의 웹훅에 데이터를 전송할 수 있습니다. Laravel의 HTTP 클라이언트는 모든 요청에 타임아웃을 적용하고, 지정하면 요청을 재시도하며, 실패를 `web.Fail`로 반환할 수 있는 오류로 변환합니다. 테스트에서는 모든 응답을 가짜로 대체할 수 있으므로 테스트 스위트가 네트워크에 전혀 접근하지 않습니다.
+대부분의 애플리케이션은 다른 서비스의 API를 호출합니다. 예를 들어 사용자의 GitHub 프로필을 가져오거나, 결제 프로바이더로 카드를 결제하거나, 고객의 웹훅에 데이터를 전송할 수 있습니다. Laravel의 HTTP 클라이언트는 모든 요청에 타임아웃을 적용하고, 지정하면 요청을 재시도하며, 실패를 `web.Fail`로 반환할 수 있는 오류로 바꿉니다. 테스트에서는 모든 응답을 페이크로 대체하여 테스트 모음이 네트워크에 전혀 접근하지 않게 할 수 있습니다.
 
 <!-- The client lives in the `httpclient` package and is built on `net/http`. Every request takes a context, which carries your application's client. A handler passes `r`, and a job, listener, or command passes the `ctx` it received. Because each request goes through your application's client, your [settings](#configuring-the-client) and your tests' [fakes](#testing) apply to every request. -->
 클라이언트는 `httpclient` 패키지에 있으며 `net/http`를 기반으로 구축되었습니다. 모든 요청은 애플리케이션의 클라이언트를 담고 있는 컨텍스트를 받습니다. 핸들러는 `r`를 전달하고, 작업, 리스너 또는 명령은 전달받은 `ctx`를 전달합니다. 각 요청이 애플리케이션의 클라이언트를 거치므로 [settings](#configuring-the-client) 및 테스트의 [fakes](#testing)가 모든 요청에 적용됩니다.
@@ -101,7 +101,7 @@ func Show(r *web.Request) *web.Response {
 ### Responses
 
 <!-- A `*httpclient.Response` holds the response's `Status`, `Header`, `Body`, and final `URL` as fields. It also has these methods for inspecting the response: -->
-`*httpclient.Response`는 응답의 `Status`, `Header`, `Body` 및 최종 `URL`를 필드로 보유합니다. 또한 응답을 살펴볼 수 있는 다음 메서드를 제공합니다:
+`*httpclient.Response`는 응답의 `Status`, `Header`, `Body`, 최종 `URL`을 필드로 보관합니다. 응답을 살펴보는 다음 메서드도 제공합니다:
 
 <!--
 | Method | Returns |
@@ -144,7 +144,7 @@ if err := res.JSON(&user); err != nil {
 ### Request data
 
 <!-- Most APIs take JSON. To send a JSON body, use `JSON`, which takes any value that `encoding/json/v2` can encode: -->
-대부분의 API는 JSON을 받습니다. JSON 본문을 보내려면 `JSON`를 사용하세요. `encoding/json/v2`로 인코딩할 수 있는 모든 값을 받습니다:
+대부분의 API는 JSON을 받습니다. JSON 본문을 보내려면 `encoding/json/v2`가 인코딩할 수 있는 모든 값을 받는 `JSON`을 사용하세요:
 
 ```go
 res, err := httpclient.JSON(map[string]string{"name": "Steve", "role": "Network Administrator"}).
@@ -184,14 +184,14 @@ res, err := httpclient.Attach("report", httpclient.AttachFile("storage/app/repor
 ```
 
 <!-- `httpclient.AttachFile` streams a file from disk, and resolves a relative path against your application's base path. `httpclient.AttachData(data, "avatar.png")` sends bytes you already have in memory under the file name you give. The client guesses each file's content type from its name. To send a different name or content type, use `As` and `WithMime`: -->
-`httpclient.AttachFile`는 디스크의 파일을 스트리밍하며, 애플리케이션의 기본 경로를 기준으로 상대 경로를 해석합니다. `httpclient.AttachData(data, "avatar.png")`는 이미 메모리에 있는 바이트를 지정한 파일 이름으로 보냅니다. 클라이언트는 각 파일의 이름으로 콘텐츠 유형을 추정합니다. 다른 이름이나 콘텐츠 유형으로 보내려면 `As`와 `WithMime`를 사용하세요:
+`httpclient.AttachFile`은 디스크의 파일을 스트리밍하며, 상대 경로를 애플리케이션의 기본 경로를 기준으로 해석합니다. `httpclient.AttachData(data, "avatar.png")`는 이미 메모리에 있는 바이트를 지정한 파일 이름으로 보냅니다. 클라이언트는 각 파일의 이름으로 콘텐츠 타입을 추론합니다. 다른 이름이나 콘텐츠 타입으로 보내려면 `As`와 `WithMime`을 사용하세요:
 
 ```go
 httpclient.AttachFile("storage/app/exports/1234.tmp").As("export.csv").WithMime("text/csv")
 ```
 
 <!-- To forward a file that a user uploaded, attach the upload's `Attachment()`. The attachment keeps the file name the user gave and the content type that the file's bytes show. For example, this handler passes an uploaded photo on to a storage service: -->
-사용자가 업로드한 파일을 전달하려면 업로드의 `Attachment()`를 첨부하세요. 첨부 파일은 사용자가 지정한 파일 이름과 파일의 바이트가 나타내는 콘텐츠 유형을 유지합니다. 예를 들어, 다음 핸들러는 업로드된 사진을 스토리지 서비스로 전달합니다:
+사용자가 업로드한 파일을 전달하려면 업로드의 `Attachment()`를 첨부하세요. 이 첨부 파일은 사용자가 지정한 파일 이름과 파일 바이트에서 확인한 콘텐츠 타입을 유지합니다. 예를 들어 다음 핸들러는 업로드된 사진을 스토리지 서비스로 전달합니다:
 
 ```go
 type PhotoForm struct {
@@ -231,7 +231,7 @@ res, err := httpclient.Headers(map[string]string{"X-Tenant": "acme", "X-Locale":
 ```
 
 <!-- To say what content type you expect back, use `Accept`, or `AcceptJSON` for JSON: -->
-응답으로 받을 콘텐츠 유형을 지정하려면 `Accept`을 사용하고, JSON의 경우 `AcceptJSON`을 사용하세요:
+응답으로 기대하는 콘텐츠 타입을 지정하려면 `Accept`를 사용하고, JSON이라면 `AcceptJSON`을 사용하세요:
 
 ```go
 res, err := httpclient.AcceptJSON().Get(r, "https://example.com/users")
@@ -421,7 +421,7 @@ res, err := httpclient.Timeout(2*time.Second).
 ```
 
 <!-- With a `TotalTimeout` of 5 seconds, the client honors a `Retry-After` of 3 seconds when 3 seconds are left, even though each attempt may take only 2. A `Retry-After` of 24 hours returns the error at once. -->
-`TotalTimeout`이 5초인 경우, 각 시도에 허용되는 시간이 2에 불과하더라도 3초가 남아 있으면 클라이언트는 3초의 `Retry-After`를 따릅니다. `Retry-After`가 24시간이면 즉시 오류를 반환합니다.
+`TotalTimeout`이 5초이고 3초가 남았다면, 각 시도에 허용된 시간이 2초뿐이어도 클라이언트는 3초의 `Retry-After`를 따릅니다. `Retry-After`가 24시간이면 즉시 오류를 반환합니다.
 
 <!--
 > [!WARNING]
@@ -448,7 +448,7 @@ res, err := httpclient.Retry(3, 100*time.Millisecond).
 ### Error handling
 
 <!-- A 4xx or 5xx response isn't an error by itself. Usually, though, your code can't go on without a successful response. To treat a failed status as an error, call `EnsureSuccessful` on the client. Sending then returns a `*httpclient.StatusError` for any status outside 2xx: -->
-4xx 또는 5xx 응답 자체는 오류가 아닙니다. 하지만 일반적으로 성공 응답 없이는 코드를 계속 실행할 수 없습니다. 실패 상태를 오류로 처리하려면 클라이언트에서 `EnsureSuccessful`을 호출하세요. 그러면 요청을 전송할 때 2xx 범위 밖의 모든 상태에 대해 `*httpclient.StatusError`를 반환합니다:
+4xx나 5xx 응답 자체는 오류가 아닙니다. 하지만 보통 성공 응답 없이는 코드를 계속 실행할 수 없습니다. 실패 상태를 오류로 처리하려면 클라이언트에서 `EnsureSuccessful`을 호출하세요. 그러면 요청 전송 시 2xx 이외의 모든 상태에 대해 `*httpclient.StatusError`를 반환합니다:
 
 ```go
 res, err := httpclient.EnsureSuccessful().Get(r, "https://api.github.com/users/taylorotwell")
@@ -491,7 +491,7 @@ case err != nil:
 ```
 
 <!-- When a handler returns `web.Fail(err)`, Laravel [reports](errors.md) the error and responds with a `500`. The report names the URL and shows the start of the response's body: -->
-핸들러가 `web.Fail(err)`를 반환하면 Laravel은 오류를 [reports](errors.md)하고 `500`로 응답합니다. 보고서에는 URL과 응답 본문의 시작 부분이 표시됩니다:
+핸들러가 `web.Fail(err)`를 반환하면 Laravel은 오류를 [reports](errors.md)하고 `500`으로 응답합니다. 보고 내용에는 URL과 응답 본문의 시작 부분이 표시됩니다:
 
 ```text
 httpclient: the request to https://api.example.com/users returned 404 Not Found: {"message":"Not found"}
@@ -651,7 +651,7 @@ func Chat(r *web.Request) *web.Response {
 | `User-Agent` | `Laravel-Go/` 및 프레임워크 버전 |
 
 <!-- To change these settings for every request, set `HTTP` in the `laravel.Options` in `bootstrap/app.go`. Your function receives Laravel's client and returns the client your application uses: -->
-모든 요청에 대해 이 설정을 변경하려면 `bootstrap/app.go`의 `laravel.Options`에서 `HTTP`를 설정하세요. 이 함수는 Laravel의 클라이언트를 받아 애플리케이션에서 사용할 클라이언트를 반환합니다:
+모든 요청에 대해 이 설정을 바꾸려면 `bootstrap/app.go`의 `laravel.Options`에서 `HTTP`를 설정하세요. 이 함수는 Laravel의 클라이언트를 받고 애플리케이션이 사용할 클라이언트를 반환합니다:
 
 ```go
 HTTP: func(client *httpclient.Client) *httpclient.Client {
@@ -712,10 +712,10 @@ api := httpclient.Transport(transport).CheckRedirect(func(*http.Request, []*http
 ## Logging
 
 <!-- Each request logs a `debug` line that shows its method, URL, status, and `duration_ms`, or the error it failed with. To see these lines, set `LOG_LEVEL=debug`. URLs in logs and error messages leave out credentials and the query string, where API keys often appear. -->
-각 요청은 메서드, URL, 상태, `duration_ms` 또는 실패 원인이 된 오류를 보여 주는 `debug` 로그 행을 기록합니다. 이 로그 행을 보려면 `LOG_LEVEL=debug`를 설정하세요. 로그와 오류 메시지의 URL에서는 자격 증명과 API 키가 자주 포함되는 쿼리 문자열이 제외됩니다.
+각 요청은 메서드, URL, 상태, `duration_ms` 또는 실패한 오류를 보여 주는 `debug` 로그 한 줄을 남깁니다. 이 로그를 보려면 `LOG_LEVEL=debug`를 설정하세요. 로그와 오류 메시지의 URL에서는 자격 증명과 API 키가 자주 포함되는 쿼리 문자열을 제외합니다.
 
 <!-- When you [export traces](tracing.md#traces-across-services), each request and its retries form one span. Each attempt sends the W3C `traceparent` header, so the service you call can join the trace. -->
-[export traces](tracing.md#traces-across-services)하면 각 요청과 해당 요청의 재시도가 하나의 스팬을 구성합니다. 각 시도는 W3C `traceparent` 헤더를 전송하므로 호출하는 서비스가 트레이스에 참여할 수 있습니다.
+[export traces](tracing.md#traces-across-services)를 사용하면 각 요청과 재시도가 하나의 스팬을 구성합니다. 각 시도는 W3C `traceparent` 헤더를 보내므로 호출 대상 서비스가 트레이스에 참여할 수 있습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -884,7 +884,7 @@ github.AssertSent(func(req *httpclienttest.Request) bool { return req.HasFile("r
 ```
 
 <!-- For other checks, `Sent()` returns every request. `Recorded()` pairs each request with its fake response, which is nil for a request that got no response: -->
-그 밖의 검증을 위해 `Sent()`는 모든 요청을 반환합니다. `Recorded()`는 각 요청을 해당 모의 응답과 짝지으며, 응답을 받지 못한 요청의 모의 응답은 nil입니다:
+그 외의 검사를 위해 `Sent()`는 모든 요청을 반환합니다. `Recorded()`는 각 요청과 페이크 응답을 쌍으로 묶습니다. 응답을 받지 못한 요청의 응답은 nil입니다:
 
 ```go
 recorded := github.Recorded()
@@ -898,7 +898,7 @@ if recorded[0].Response.Status != 500 {
 ### Stray requests
 
 <!-- A request that no pattern matches gets an empty `200`. To make sure your test fakes every request it expects, call `PreventStrayRequests`. A request that no pattern matches then fails with `httpclient.ErrNotFaked`, and the error names the request's method and URL: -->
-어떤 패턴과도 일치하지 않는 요청은 빈 `200`를 받습니다. 테스트가 예상하는 모든 요청을 모의하도록 하려면 `PreventStrayRequests`를 호출하세요. 그러면 어떤 패턴과도 일치하지 않는 요청은 `httpclient.ErrNotFaked` 오류로 실패하며, 오류에 해당 요청의 메서드와 URL이 명시됩니다:
+어떤 패턴과도 일치하지 않는 요청은 빈 `200` 응답을 받습니다. 테스트가 예상하는 모든 요청을 페이크로 대체하는지 확인하려면 `PreventStrayRequests`를 호출하세요. 그러면 일치하는 패턴이 없는 요청은 `httpclient.ErrNotFaked`로 실패하며, 오류에 요청의 메서드와 URL이 표시됩니다:
 
 ```go
 github := httpclienttest.New(client).

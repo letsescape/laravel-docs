@@ -69,7 +69,7 @@ GOOGLE_REDIRECT_URI=/login/google/callback
 ### GitHub
 
 <!-- In your GitHub settings, open **Developer settings**, then **OAuth Apps**, and create a new application. Its **Authorization callback URL** is your callback URL. -->
-GitHub 설정에서 **개발자 설정**, **OAuth 앱**을 차례로 열고 새 애플리케이션을 만드세요. **인증 콜백 URL**에는 콜백 URL을 지정합니다.
+GitHub 설정에서 **개발자 설정**, **OAuth 앱**을 차례로 열고 새 애플리케이션을 만드세요. **인가 콜백 URL**에는 콜백 URL을 지정합니다.
 
 <!-- If your organization uses GitHub Enterprise Server, create the OAuth app on your enterprise instance and set `GITHUB_URL` to its base URL. Laravel redirects logins to that server and reads user profiles from `/api/v3`: -->
 조직에서 GitHub Enterprise Server를 사용하면 엔터프라이즈 인스턴스에 OAuth 앱을 만들고 `GITHUB_URL`을 해당 기본 URL로 설정하세요. Laravel은 로그인을 해당 서버로 리다이렉트하고 `/api/v3`에서 사용자 프로필을 읽습니다.
@@ -499,7 +499,7 @@ if profile.Provider == social.Google && profile.Raw["hd"] != "example.com" {
 Google, GitHub, Microsoft 외에도 GitLab, Okta, Keycloak 등 모든 OAuth 2.0 프로바이더를 원하는 이름으로 등록할 수 있습니다. 등록 후에는 `social.Redirect`, `social.User`, `FakeSocial`가 해당 프로바이더 이름을 받아들이고 기본 제공 프로바이더와 동일한 state 및 PKCE 검증을 수행하므로, 라우트, 콜백 핸들러, 테스트가 변경 없이 작동합니다. 프로바이더의 개발자 설정에서 `/auth/{provider}/callback`를 콜백 URL로 등록하세요(예: `/auth/gitlab/callback`).
 
 <!-- To add a provider, register a `social.OAuth2` entry in your options' `Register` function inside `bootstrap/app.go` with the provider's authorization URL, token URL, and user info URL. Reading settings from `app.Env()` respects `.env.testing` and `laraveltest.Env` in tests. For example, this registers GitLab and lets you point it at a self-hosted GitLab instance with `GITLAB_URL`: -->
-프로바이더를 추가하려면 `bootstrap/app.go`에 있는 옵션의 `Register` 함수에서 프로바이더의 인증 URL, 토큰 URL, 사용자 정보 URL로 `social.OAuth2` 항목을 등록하세요. `app.Env()`에서 설정을 읽으면 테스트에서 `.env.testing`와 `laraveltest.Env`가 반영됩니다. 예를 들어, 다음 코드는 GitLab을 등록하고 `GITLAB_URL`를 사용하여 자체 호스팅 GitLab 인스턴스를 가리키도록 설정할 수 있게 합니다:
+프로바이더를 추가하려면 `bootstrap/app.go`에 있는 옵션의 `Register` 함수에서 프로바이더의 인가 URL, 토큰 URL, 사용자 정보 URL로 `social.OAuth2` 항목을 등록하세요. `app.Env()`에서 설정을 읽으면 테스트에서 `.env.testing`와 `laraveltest.Env`가 반영됩니다. 예를 들어, 다음 코드는 GitLab을 등록하고 `GITLAB_URL`를 사용하여 자체 호스팅 GitLab 인스턴스를 가리키도록 설정할 수 있게 합니다:
 
 ```go
 // bootstrap/app.go
@@ -621,7 +621,7 @@ Laravel은 반환된 프로필의 `Provider`와 `Token`을 자동으로 채웁�
 ## Testing
 
 <!-- Your tests shouldn't log in to Google. The test client's `FakeSocial` method returns a client whose logins with a provider skip it. With that client, `social.Redirect` sends the user to a fake URL, and `social.User` returns the profile you give it, without asking the provider or checking the session: -->
-테스트에서 실제 Google 로그인을 수행하면 안 됩니다. 테스트 클라이언트의 `FakeSocial`은 프로바이더 접속을 건너뛰는 클라이언트를 반환합니다. 이 클라이언트에서 `social.Redirect`는 가짜 URL로 보내고, `social.User`는 프로바이더에 묻거나 세션을 확인하지 않고 지정한 프로필을 반환합니다.
+테스트에서 Google에 로그인해서는 안 됩니다. 테스트 클라이언트의 `FakeSocial` 메서드는 프로바이더를 통한 로그인 시 해당 프로바이더를 건너뛰는 클라이언트를 반환합니다. 이 클라이언트에서는 `social.Redirect`가 사용자를 가짜 URL로 보내고, `social.User`는 프로바이더에게 요청하거나 세션을 확인하지 않고 전달받은 프로필을 반환합니다:
 
 ```go
 package feature_test

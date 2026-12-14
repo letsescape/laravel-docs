@@ -233,7 +233,7 @@ func Index(r *web.Request) *web.Response {
 ## Standard handlers
 
 <!-- Much of Go's ecosystem is written for `net/http`, and many libraries give you an `http.Handler`, such as a Prometheus metrics endpoint or a reverse proxy. To serve one from your application, mount it with `route.Handle`. The handler then answers every method on its path: -->
-Go 생태계의 상당 부분은 `net/http`를 기반으로 작성되며, 많은 라이브러리가 Prometheus 메트릭 엔드포인트나 리버스 프록시 같은 `http.Handler`를 제공합니다. 애플리케이션에서 이를 제공하려면 `route.Handle`로 마운트하세요. 그러면 핸들러가 해당 경로의 모든 메서드에 응답합니다:
+Go 생태계의 많은 부분은 `net/http`를 사용하며 Prometheus 메트릭 엔드포인트나 리버스 프록시처럼 `http.Handler`를 제공하는 라이브러리가 많습니다. 애플리케이션에서 제공하려면 `route.Handle`로 마운트하세요. 그러면 해당 경로의 모든 메서드에 응답합니다.
 
 ```go
 import (
@@ -249,7 +249,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 ```
 
 <!-- The route still runs its middleware, so you may put a standard handler behind `auth.Authenticate`. Laravel leaves the request's body unread, so the standard handler can read the body itself. -->
-라우트는 여전히 미들웨어를 실행하므로, `auth.Authenticate` 뒤에 표준 핸들러를 배치할 수 있습니다. Laravel은 요청 본문을 읽지 않은 상태로 두므로, 표준 핸들러가 본문을 직접 읽을 수 있습니다.
+라우트는 여전히 미들웨어를 실행하므로 표준 핸들러에도 `auth.Authenticate`를 적용할 수 있습니다. Laravel은 요청 본문을 읽지 않으므로 표준 핸들러가 직접 읽을 수 있습니다.
 
 <!-- To mount a standard handler for one method, start the pattern with the method, as you would for an `http.ServeMux`. For example, a payment provider's library might give you a `webhook` handler for its `POST` requests: -->
 특정 메서드에 대해 표준 핸들러를 마운트하려면 `http.ServeMux`에서처럼 패턴을 해당 메서드로 시작하세요. 예를 들어 결제 서비스 제공업체의 라이브러리는 `POST` 요청을 처리하는 `webhook` 핸들러를 제공할 수 있습니다:

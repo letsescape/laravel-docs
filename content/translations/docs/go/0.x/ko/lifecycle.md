@@ -92,14 +92,14 @@ Laravel은 애플리케이션 상태를 전역 변수에 두지 않습니다. �
 그다음 모든 요청에서 실행하는 전역 [middleware](middleware.md)를 통과합니다. 보안 헤더 추가, 지원하지 않는 호스트 거부, CORS 응답, 폼 문자열 공백 제거를 수행합니다. 라우팅 전에 실행하므로 [method spoofing](routing.md#form-method-spoofing)이 HTML 폼의 `POST`를 라우트가 기대하는 `PUT`이나 `DELETE`로 바꿀 수 있습니다.
 
 <!-- Then the router finds the route that matches the request. If routes match the path but none of them accepts the request's method, the response is a `405`. If no route matches at all, Laravel serves the matching file from `public/`. If no file matches either, your [fallback route](routing.md#fallback-routes) handles the request, or the response is a `404`. -->
-이후 라우터가 일치하는 라우트를 찾습니다. 경로는 맞지만 메서드가 맞지 않으면 `405`입니다. 아무 라우트도 없으면 `public/`의 일치하는 파일을 제공합니다. 파일도 없다면 [fallback route](routing.md#fallback-routes)가 처리하거나 `404`를 반환합니다.
+이후 라우터가 일치하는 라우트를 찾습니다. 경로는 맞지만 메서드가 맞지 않으면 `405`입니다. 일치하는 라우트가 없으면 `public/`의 일치하는 파일을 제공합니다. 파일도 없다면 [fallback route](routing.md#fallback-routes)가 처리하거나 `404`를 반환합니다.
 
 <a name="the-route"></a>
 <!-- ### The route -->
 ### The route
 
 <!-- Once Laravel has the route, the route's [timeout](routing.md#timeouts) starts, and the request runs through the route's middleware, then its handler: -->
-라우트가 정해지면 [timeout](routing.md#timeouts)이 시작되고 요청은 라우트 미들웨어와 핸들러를 거칩니다.
+Laravel이 라우트를 찾으면 해당 라우트의 [timeout](routing.md#timeouts)가 시작되고, 요청은 라우트의 미들웨어를 거친 다음 핸들러를 거칩니다:
 
 <!--
 1. **The route file's middleware group.** Routes in `routes/web.go` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds session authentication and the Inertia middleware to the `web` group in `bootstrap/app.go`. Routes in `routes/api.go` run the `api` middleware group instead, which has no middleware until you add some, so API routes have no session or cookies.

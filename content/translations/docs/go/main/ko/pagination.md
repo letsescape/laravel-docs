@@ -95,7 +95,7 @@ subscribers, err := db.Table("subscribers").OrderBy("id").SimplePaginate[Subscri
 ### Paginating models
 
 <!-- You may also paginate a model query. Each row of a model query is already a model, so `Paginate` needs no brackets. For example, this handler lists published posts, newest first, using the `Post` model from the [models guide](models.md): -->
-모델 쿼리에도 페이지네이션을 적용할 수 있습니다. 모델 쿼리의 각 행은 이미 모델이므로 `Paginate`에는 대괄호가 필요하지 않습니다. 예를 들어, 이 핸들러는 [models guide](models.md)의 `Post` 모델을 사용하여 게시된 게시물을 최신순으로 나열합니다:
+모델 쿼리도 페이지로 나눌 수 있습니다. 모델 쿼리의 각 행은 이미 모델이므로 `Paginate`에 대괄호가 필요하지 않습니다. 예를 들어 다음 핸들러는 [models guide](models.md)의 `Post` 모델로 게시된 글을 최신순으로 나열합니다.
 
 ```go
 package posts
@@ -481,7 +481,7 @@ return web.View("posts.index", posts)
 ```
 
 <!-- Tailwind CSS generates only the classes it finds in your own files, so `resources/css/app.css` in new applications names the classes that these links use. If your application's stylesheet doesn't have this line, add it, or the links render unstyled: -->
-Tailwind CSS는 애플리케이션의 파일에서 찾은 클래스만 생성하므로, 새 애플리케이션의 `resources/css/app.css`에는 이 링크들이 사용하는 클래스가 명시되어 있습니다. 애플리케이션의 스타일시트에 이 줄이 없으면 추가하세요. 그렇지 않으면 링크에 스타일이 적용되지 않은 채 렌더링됩니다:
+Tailwind CSS는 직접 작성한 파일에서 찾은 클래스만 생성합니다. 따라서 새 애플리케이션의 `resources/css/app.css`에는 이 링크가 사용하는 클래스가 지정되어 있습니다. 애플리케이션의 스타일시트에 다음 줄이 없다면 추가하세요. 없으면 링크에 스타일이 적용되지 않습니다.
 
 ```css
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");

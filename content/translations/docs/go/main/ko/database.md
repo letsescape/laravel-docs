@@ -372,7 +372,7 @@ updated, err := result.RowsAffected()
 ### Binding values
 
 <!-- Each `?` binds one value, in the order you pass them. A value may be a string, a number, a `bool`, a `time.Time`, a `[]byte`, or a pointer to one of those, and a `nil` pointer binds `NULL`: -->
-각 `?`는 전달한 순서대로 값 하나를 바인딩합니다. 값은 문자열, 숫자, `bool`, `time.Time`, `[]byte` 또는 이들 중 하나를 가리키는 포인터일 수 있으며, `nil` 포인터는 `NULL`를 바인딩합니다:
+각 `?`는 전달한 순서대로 값 하나를 바인딩합니다. 문자열, 숫자, `bool`, `time.Time`, `[]byte` 또는 이들 타입의 포인터를 전달할 수 있으며, `nil` 포인터는 `NULL`로 바인딩됩니다.
 
 ```go
 var nickname *string // nil, so the column becomes NULL
@@ -421,7 +421,7 @@ result, err := db.Exec(ctx, "insert into users (name, email) values ?", db.Rows(
 ### Mapping rows to structs
 
 <!-- Most queries read rows into your own structs. Laravel matches each field to the column with the field's name in snake case, so `CreatedAt` reads `created_at` and `UserID` reads `user_id`. A `db` tag names another column, and `db:"-"` skips the field. Give a column that may be `NULL` a pointer field, which is `nil` for `NULL`: -->
-대부분의 쿼리는 행을 직접 정의한 구조체로 읽어 들입니다. Laravel은 각 필드를 해당 필드 이름의 스네이크 케이스에 해당하는 열과 연결하므로, `CreatedAt`는 `created_at`를 읽고 `UserID`는 `user_id`를 읽습니다. `db` 태그는 다른 열 이름을 지정하고, `db:"-"`는 해당 필드를 건너뜁니다. `NULL`일 수 있는 열에는 포인터 필드를 사용하세요. 이 필드는 `NULL`일 때 `nil`가 됩니다:
+대부분의 쿼리는 자체 구조체로 행을 읽습니다. Laravel은 각 필드를 해당 이름의 스네이크 케이스 컬럼과 연결하므로 `CreatedAt`은 `created_at`을, `UserID`는 `user_id`를 읽습니다. `db` 태그로 다른 컬럼을 지정할 수 있으며, `db:"-"`는 필드를 건너뜁니다. `NULL`이 가능한 컬럼에는 포인터 필드를 사용하세요. `NULL`이면 `nil`이 됩니다.
 
 ```go
 type Subscriber struct {
@@ -444,7 +444,7 @@ Go에서 단어 중간의 글자를 대문자로 표기하는 이름에 주의�
 Laravel은 대응하는 필드가 없는 컬럼을 건너뜁니다. [model](models.md) 또는 [query builder](queries.md) 쿼리가 모든 컬럼을 읽을 때 대응하는 컬럼이 없는 필드가 있으면 오류가 발생하므로, 태그에 오타가 있으면 `db: subscribers has no column git_hub_login for Subscriber.GitHubLogin` 오류로 실패합니다. 예제의 `Unread`처럼 컬럼이 아닌 필드에는 `db:"-"` 태그를 지정하세요. 포인터가 아닌 필드에 `NULL`이 있는 경우에도 오류가 발생합니다.
 
 <!-- When several tables share columns, such as `created_at` and `updated_at`, you may put those fields in a struct of their own and embed it. The embedded struct's fields map to columns as if the outer struct declared them: -->
-여러 테이블이 `created_at` 및 `updated_at` 같은 컬럼을 공유한다면, 해당 필드들을 별도의 구조체에 넣고 임베딩할 수 있습니다. 임베딩된 구조체의 필드는 바깥쪽 구조체에서 선언한 것처럼 컬럼에 매핑됩니다:
+여러 테이블이 `created_at`, `updated_at` 같은 컬럼을 공유하면 필드를 별도 구조체에 넣고 임베드할 수 있습니다. 임베드된 구조체의 필드는 바깥 구조체에서 직접 선언한 것처럼 컬럼에 매핑됩니다.
 
 ```go
 type Timestamps struct {
@@ -610,7 +610,7 @@ func AddShipping(ctx context.Context, id int64) error {
 `Decimal`은 `"149.99"`과 같은 문자열로 JSON에 인코딩되므로 JavaScript 클라이언트에서도 모든 자릿수가 유지됩니다. JSON 문자열, JSON 숫자 또는 폼 필드에서 디코딩할 수 있습니다.
 
 <!-- When a form has a `Decimal` field, [validation](validation.md#sizes-and-numbers) treats the field as a number. `rule.Min(0)` and `rule.Max(100)` compare its value, and `rule.DecimalBetween(0, 2)` limits how many decimal places it may have. Text that isn't a number fails with "The price field must be a number." A JSON number reaches the form as a `float64`, which holds about 15 digits, so a client that sends larger amounts should send them as strings: -->
-폼에 `Decimal` 필드가 있으면 [validation](validation.md#sizes-and-numbers)은 해당 필드를 숫자로 취급합니다. `rule.Min(0)`와 `rule.Max(100)`은 필드의 값을 비교하고, `rule.DecimalBetween(0, 2)`는 허용되는 소수 자릿수를 제한합니다. 숫자가 아닌 텍스트는 "price 필드는 숫자여야 합니다."라는 메시지와 함께 검증에 실패합니다. JSON 숫자는 약 15자리까지 담을 수 있는 `float64` 타입으로 폼에 전달되므로, 더 큰 수치를 보내는 클라이언트는 문자열로 보내야 합니다:
+폼에 `Decimal` 필드가 있으면 [validation](validation.md#sizes-and-numbers)은 해당 필드를 숫자로 취급합니다. `rule.Min(0)`와 `rule.Max(100)`은 필드의 값을 비교하고, `rule.DecimalBetween(0, 2)`는 허용되는 소수 자릿수를 제한합니다. 숫자가 아닌 텍스트는 "The price field must be a number."라는 메시지와 함께 검증에 실패합니다. JSON 숫자는 약 15자리까지 담을 수 있는 `float64` 타입으로 폼에 전달되므로, 더 큰 수치를 보내는 클라이언트는 문자열로 보내야 합니다:
 
 ```go
 import (
@@ -949,7 +949,7 @@ invoices, err := db.Table("invoices").Where("paid", "=", false).Count(ctx)
 ## Read and write connections
 
 <!-- As your traffic grows, you may want to send `select` statements to read replicas and every write to your primary database. List the replicas' hosts in `DB_READ_HOSTS`: -->
-트래픽이 늘어나면 `select` 문은 읽기 복제본으로 보내고 모든 쓰기는 기본 데이터베이스로 보내고 싶을 수 있습니다. `DB_READ_HOSTS`에 복제본의 호스트를 나열하세요:
+트래픽이 증가하면 `select` 문은 읽기 복제본으로 보내고 모든 쓰기는 주 데이터베이스로 보내고 싶을 수 있습니다. `DB_READ_HOSTS`에 복제본의 호스트를 나열하세요:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
@@ -1080,7 +1080,7 @@ func Options() laravel.Options {
 ## Using database/sql directly
 
 <!-- When you need something Laravel doesn't wrap, use `database/sql`'s own methods. A `*db.DB` has `ExecContext`, `QueryContext`, `QueryRowContext`, and `PrepareContext`, so you may pass it to a library that calls those methods, such as the code that [sqlc](https://sqlc.dev) generates. `db.From` returns the context's `*db.DB`. Inside `db.Transaction`, that `*db.DB` is the transaction, so the library's queries join the transaction: -->
-Laravel이 래핑하지 않는 기능이 필요하면 `database/sql` 자체 메서드를 사용하세요. `*db.DB`에는 `ExecContext`, `QueryContext`, `QueryRowContext`, `PrepareContext`가 있으므로 [sqlc](https://sqlc.dev)가 생성하는 코드처럼 이러한 메서드를 호출하는 라이브러리에 전달할 수 있습니다. `db.From`는 컨텍스트의 `*db.DB`를 반환합니다. `db.Transaction` 내부에서는 해당 `*db.DB`가 트랜잭션이므로 라이브러리의 쿼리가 트랜잭션에 참여합니다:
+Laravel이 감싸지 않는 기능이 필요하면 `database/sql` 자체 메서드를 사용하세요. `*db.DB`는 `ExecContext`, `QueryContext`, `QueryRowContext`, `PrepareContext`를 제공하므로, [sqlc](https://sqlc.dev)가 생성한 코드처럼 이 메서드를 호출하는 라이브러리에 전달할 수 있습니다. `db.From`은 컨텍스트의 `*db.DB`를 반환합니다. `db.Transaction` 안에서는 해당 `*db.DB`가 트랜잭션이므로 라이브러리 쿼리도 트랜잭션에 참여합니다.
 
 ```go
 // sqlc generated the queries package from your SQL.

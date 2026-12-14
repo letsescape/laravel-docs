@@ -176,7 +176,7 @@ Cloud에서는 애플리케이션이 Cloud가 지정한 주소와 포트에서 �
 - [The context](context.md)
 
 <!-- Once you're comfortable with the basics, you're ready to start building. These guides walk you through the pieces most applications use first, from defining routes and validating input to storing data and testing your work: -->
-기본 개념을 익혔다면 애플리케이션을 개발할 준비가 되었습니다. 다음 가이드에서는 라우트 정의와 입력 유효성 검사부터 데이터 저장과 테스트까지 대부분의 애플리케이션에서 처음 사용하는 기능을 설명합니다.
+기본 개념을 익혔다면 애플리케이션을 개발할 준비가 되었습니다. 다음 가이드에서는 라우트 정의와 입력 유효성 검증부터 데이터 저장과 테스트까지 대부분의 애플리케이션에서 처음 사용하는 기능을 설명합니다.
 
 <!-- - [Routing](routing.md) - [Validation](validation.md) - [Database](database.md) - [Models](models.md) - [Inertia](inertia.md) - [Testing](testing.md) -->
 - [Routing](routing.md)

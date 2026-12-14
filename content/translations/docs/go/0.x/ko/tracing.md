@@ -70,7 +70,7 @@ Laravel은 백그라운드에서 스팬을 일괄 처리하고 내보내므로, 
 ### Sentry
 
 <!-- [Sentry](https://sentry.io) accepts traces over OTLP. Find your project's OTLP traces endpoint and public key under **Client Keys (DSN)** in your project settings, then add them to your `.env` file: -->
-[Sentry](https://sentry.io)는 OTLP로 트레이스를 받습니다. 프로젝트 설정의 **Client Keys (DSN)**에서 프로젝트의 OTLP 트레이스 엔드포인트와 공개 키를 찾아 `.env` 파일에 추가하세요.
+[Sentry](https://sentry.io)는 OTLP로 트레이스를 받습니다. 프로젝트 설정의 **Client Keys (DSN)** 항목에서 프로젝트의 OTLP 트레이스 엔드포인트와 공개 키를 찾아 `.env` 파일에 추가하세요.
 
 ```ini
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://o123456.ingest.us.sentry.io/api/7891011/integration/otlp/v1/traces

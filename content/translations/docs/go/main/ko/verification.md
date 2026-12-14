@@ -191,7 +191,7 @@ func Verify(r *web.Request) *web.Response {
 -->
 - 게스트가 링크를 열면 먼저 로그인 페이지로 이동하고, 로그인하면 [`RedirectIntended`](authentication.md#attempting-a-login)가 해당 링크로 다시 이동시킵니다.
 - 만료되었거나 누군가 변경한 링크에는 [`urls.ErrExpired` or `urls.ErrInvalidSignature`](urls.md#responding-to-invalid-signed-routes)를 감싸는 `403`가 반환됩니다.
-- Laravel이 다른 사용자에게 보냈거나 사용자가 더 이상 사용하지 않는 주소로 보낸 링크에는 "이 인증 링크는 유효하지 않습니다."라는 메시지가 있는 `403`인 `auth.ErrInvalidVerificationLink`가 반환됩니다.
+- Laravel이 다른 사용자에게 보냈거나 사용자가 더 이상 사용하지 않는 주소로 보낸 링크에는 "This verification link is invalid."라는 메시지가 있는 `403`인 `auth.ErrInvalidVerificationLink`가 반환됩니다.
 
 <!-- A bare `403` page leaves a user with an old link stuck. To offer them a new link instead, check the error with `errors.Is` and send them to your notice page: -->
 `403` 페이지만 표시하면 오래된 링크를 가진 사용자는 더 이상 진행할 수 없습니다. 대신 새 링크를 제공하려면 `errors.Is`로 오류를 확인하고 안내 페이지로 이동시키세요:
@@ -237,7 +237,7 @@ route.Middleware(auth.Authenticate{}, auth.EnsureEmailIsVerified{}).Group(func(r
 ```
 
 <!-- `EnsureEmailIsVerified` sends an unverified user to your `verification.notice` page and stores the page they asked for in the session. Once they open the link, `RedirectIntended` in your `Verify` handler sends them back to that page. A request that expects JSON gets a `403` with "Your email address is not verified." -->
-`EnsureEmailIsVerified`는 인증하지 않은 사용자를 `verification.notice` 페이지로 보내고 사용자가 요청한 페이지를 세션에 저장합니다. 사용자가 링크를 열면 `Verify` 핸들러의 `RedirectIntended`가 해당 페이지로 다시 이동시킵니다. JSON을 기대하는 요청에는 "이메일 주소가 인증되지 않았습니다."라는 메시지가 있는 `403`가 반환됩니다.
+`EnsureEmailIsVerified`는 인증하지 않은 사용자를 `verification.notice` 페이지로 보내고 사용자가 요청한 페이지를 세션에 저장합니다. 사용자가 링크를 열면 `Verify` 핸들러의 `RedirectIntended`가 해당 페이지로 다시 이동시킵니다. JSON을 기대하는 요청에는 "Your email address is not verified."라는 메시지가 있는 `403`가 반환됩니다.
 
 <a name="changing-the-email"></a>
 <!-- ## Changing a user's email -->

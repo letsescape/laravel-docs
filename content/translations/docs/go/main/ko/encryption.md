@@ -38,7 +38,7 @@
 다른 서비스에 사용하는 사용자의 API 토큰처럼 나중에 다시 읽어야 할 비밀 정보를 저장해야 할 때가 있습니다. 해시에서는 원래 값을 복원할 수 없으므로 해시로는 해결할 수 없습니다. `crypt` 패키지는 AES-256으로 값을 암호화하고 각 값에 메시지 인증 코드(MAC)로 서명하므로, 누군가 변경한 값은 복호화에 실패합니다.
 
 <!-- Laravel also uses the encrypter for your [cookies](cookies.md#cookies-and-encryption), including the session cookie, so your application depends on it even if you never call the package yourself. -->
-Laravel은 세션 쿠키를 포함한 [cookies](cookies.md#cookies-and-encryption)에도 암호화 도구를 사용하므로, 패키지를 직접 호출하지 않더라도 애플리케이션은 이 도구에 의존합니다.
+Laravel은 세션 쿠키를 포함한 [cookies](cookies.md#cookies-and-encryption)에도 암호화기를 사용하므로, 직접 패키지를 호출하지 않더라도 애플리케이션은 암호화기에 의존합니다.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -65,7 +65,7 @@ go run . key:generate
 애플리케이션의 키를 변경하면 세션 쿠키를 포함한 모든 암호화된 쿠키를 읽을 수 없게 되므로 모든 방문자의 세션이 사라집니다. 이전 키로 암호화한 다른 데이터도 복호화할 수 없습니다.
 
 <!-- To avoid this, list your old keys in `APP_PREVIOUS_KEYS`, separated by commas, exactly as they were set in `APP_KEY`: -->
-이를 방지하려면 이전 키를 `APP_KEY`에 설정했던 그대로 쉼표로 구분하여 `APP_PREVIOUS_KEYS`에 나열하세요:
+이를 방지하려면 이전 키를 `APP_KEY`에 설정했던 형태 그대로 쉼표로 구분하여 `APP_PREVIOUS_KEYS`에 나열하세요.
 
 ```ini
 APP_KEY=base64:J63qRTDLub5NuZvP+kb8YIorGS6qFYHKVo6u7179stY=

@@ -919,7 +919,7 @@ ViewFuncs: func(ctx context.Context) template.FuncMap {
 추가할 수 있는 다른 함수(`str.Excerpt`, `number.FileSize`, `date.ForHumans` 포함)를 찾으려면 [strings and numbers guide](strings.md)와 [dates and time guide](time.md)를 살펴보세요.
 
 <!-- A view passes each value to a function as it is, without converting it. So a function that takes a `string` fails on a named string type, such as `type Status string`, and the render stops with the error "wrong type for value; expected string". To accept such values, take `any` and format the value with `fmt.Sprint`, or take your own type: -->
-뷰는 각 값을 변환하지 않고 그대로 함수에 전달합니다. 따라서 `string`을 받는 함수에 `type Status string`처럼 이름이 지정된 문자열 타입을 전달하면 실패하며, "값의 타입이 잘못되었습니다. string이 필요합니다" 오류와 함께 렌더링이 중단됩니다. 이러한 값을 받으려면 `any`를 받아 `fmt.Sprint`로 값의 형식을 지정하거나, 직접 정의한 타입을 받으세요:
+뷰는 각 값을 변환하지 않고 그대로 함수에 전달합니다. 따라서 `string`을 받는 함수에 `type Status string`처럼 이름이 지정된 문자열 타입을 전달하면 실패하며, "wrong type for value; expected string" 오류와 함께 렌더링이 중단됩니다. 이러한 값을 받으려면 `any`를 받아 `fmt.Sprint`로 값의 형식을 지정하거나, 직접 정의한 타입을 받으세요:
 
 ```go
 "headline": func(value any) string { return str.Headline(fmt.Sprint(value)) },

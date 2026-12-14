@@ -30,14 +30,14 @@
 요청에는 대시보드의 사용자 수와 주문 수처럼 서로 독립적인 여러 데이터가 필요한 경우가 많습니다. 이를 동시에 불러오면 응답 시간은 모든 쿼리의 실행 시간을 합한 값이 아니라 가장 느린 쿼리의 실행 시간만큼만 걸립니다. 주문이 배송되었음을 웹훅에 알리는 등의 다른 작업은 응답을 전혀 지연시킬 필요가 없습니다.
 
 <!-- The `task` package runs work concurrently, gives work a time limit, and starts work in a goroutine whose result you collect later. Prefer it to a bare `go` statement. Each function you pass receives a context that carries the caller's application, logged-in user, and trace, so queries, the cache, the HTTP client, and logging work in it as they do in your handler. A panic in the function comes back to you as an error that responds with a `500`, where a panic in a goroutine of your own ends the whole process. -->
-`task` 패키지는 작업을 동시에 실행하고, 작업에 시간 제한을 설정하며, 나중에 결과를 수집할 수 있도록 고루틴에서 작업을 시작합니다. `go` 문을 직접 사용하는 것보다 이 패키지를 사용하는 것이 좋습니다. 전달하는 각 함수는 호출자의 애플리케이션, 로그인한 사용자, 트레이스가 담긴 컨텍스트를 받으므로 쿼리, 캐시, HTTP 클라이언트, 로깅이 핸들러에서와 동일하게 작동합니다. 함수에서 발생한 패닉은 `500` 응답을 반환하는 오류로 전달되지만, 직접 만든 고루틴에서 발생한 패닉은 전체 프로세스를 종료합니다.
+`task` 패키지는 작업을 동시에 실행하고, 작업에 시간 제한을 설정하며, 나중에 결과를 수집할 수 있도록 고루틴에서 작업을 시작합니다. 단순한 `go` 문보다 이 패키지를 사용하는 것이 좋습니다. 전달하는 각 함수는 호출자의 애플리케이션, 로그인한 사용자, 트레이스가 담긴 컨텍스트를 받으므로 쿼리, 캐시, HTTP 클라이언트, 로깅이 핸들러에서와 동일하게 작동합니다. 함수에서 발생한 패닉은 `500` 응답을 반환하는 오류로 돌아오지만, 직접 만든 고루틴에서 발생한 패닉은 전체 프로세스를 종료합니다.
 
 <a name="running-work-concurrently"></a>
 <!-- ## Running work concurrently -->
 ## Running work concurrently
 
 <!-- To run several functions at once and wait for all of them, pass them to `task.Run`. Each function writes its own result, and `Run` returns once every function has returned, so the handler may read the results after it. For example, this dashboard handler counts users and orders concurrently: -->
-여러 함수를 한꺼번에 실행하고 모두 완료될 때까지 기다리려면 `task.Run`에 전달하세요. 각 함수는 자신의 결과를 기록하고, `Run`은 모든 함수가 반환된 후에 반환되므로 핸들러는 그 이후에 결과를 읽을 수 있습니다. 예를 들어 다음 대시보드 핸들러는 사용자 수와 주문 수를 동시에 집계합니다:
+여러 함수를 동시에 실행하고 모두 끝날 때까지 기다리려면 `task.Run`에 전달하세요. 각 함수는 자신의 결과를 기록하며, `Run`은 모든 함수가 반환한 뒤 반환하므로 핸들러는 그 후 결과를 읽을 수 있습니다. 예를 들어 다음 대시보드 핸들러는 사용자 수와 주문 수를 동시에 계산합니다:
 
 ```go
 package dashboard

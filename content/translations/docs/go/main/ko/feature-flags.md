@@ -244,7 +244,7 @@ var PurchaseButton = feature.Define("purchase-button", func(ctx context.Context,
 ## Checking features
 
 <!-- Every check names a feature and a scope, which is the user, team, or other value that the feature decides for. To check a feature, pass the scope to `feature.For`, then call `Active` or `Value` with the request or another context. -->
-모든 확인에서는 기능과 스코프를 지정합니다. 스코프는 기능이 결정을 내리는 대상인 사용자, 팀 또는 다른 값입니다. 기능을 확인하려면 스코프를 `feature.For`에 전달한 다음, 요청이나 다른 컨텍스트로 `Active` 또는 `Value`를 호출하세요.
+모든 확인은 기능과 스코프를 지정합니다. 스코프는 기능의 판단 대상인 사용자, 팀 또는 다른 값입니다. 기능을 확인하려면 스코프를 `feature.For`에 전달한 다음 요청이나 다른 컨텍스트로 `Active` 또는 `Value`를 호출하세요.
 
 <a name="users"></a>
 <!-- ### Users -->
@@ -437,7 +437,7 @@ route.Middleware(middleware.EnsureFeatureIsActive(features.NewAPI, loggedIn).Oth
 ```
 
 <!-- If your application uses [Inertia](inertia.md), add the map to the props that the `share` function in `bootstrap/app.go` returns, so every page receives it: -->
-애플리케이션에서 [Inertia](inertia.md)를 사용한다면 모든 페이지가 이 맵을 받을 수 있도록 `bootstrap/app.go`의 `share` 함수가 반환하는 props에 맵을 추가하세요:
+애플리케이션에서 [Inertia](inertia.md)를 사용한다면 모든 페이지가 이 값을 받도록 `bootstrap/app.go`의 `share` 함수가 반환하는 props에 맵을 추가하세요.
 
 ```go
 func share(r *web.Request) (inertia.Props, error) {

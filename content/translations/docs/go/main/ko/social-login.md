@@ -51,7 +51,7 @@
 ## Configuration
 
 <!-- Before your users can log in with a provider, create an OAuth application in that provider's developer console. The console gives you a client ID and a client secret, which you add to your `.env` file. Add only the providers your application offers: -->
-사용자가 프로바이더를 통해 로그인할 수 있도록 하려면 먼저 해당 프로바이더의 개발자 콘솔에서 OAuth 애플리케이션을 생성하세요. 콘솔에서 제공하는 클라이언트 ID와 클라이언트 시크릿을 `.env` 파일에 추가하세요. 애플리케이션에서 제공하는 프로바이더만 추가하세요:
+사용자가 프로바이더로 로그인하려면 먼저 해당 개발자 콘솔에서 OAuth 애플리케이션을 만들어야 합니다. 콘솔에서 받은 클라이언트 ID와 클라이언트 시크릿을 `.env` 파일에 추가하세요. 애플리케이션이 제공하는 프로바이더만 추가합니다.
 
 ```ini
 GOOGLE_CLIENT_ID=
@@ -68,7 +68,7 @@ MICROSOFT_CLIENT_SECRET=
 애플리케이션을 생성할 때 콘솔에서 콜백 URL도 요청합니다. 이는 사용자가 애플리케이션을 승인한 후 프로바이더가 사용자를 보내는 주소입니다. Laravel은 애플리케이션의 호스트에 `/auth/{provider}/callback` 경로가 있을 것으로 기대합니다. 예를 들면 `https://example.com/auth/google/callback`입니다. 로컬 개발을 위해 `http://localhost:8000/auth/google/callback`도 등록하세요.
 
 <!-- To use another callback URL, set `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, or `MICROSOFT_REDIRECT_URI` to the URL you registered with the provider, and give your [callback route](#routing) the same path. A path on its own is relative to the request's host: -->
-다른 콜백 URL을 사용하려면 `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI` 또는 `MICROSOFT_REDIRECT_URI`를 프로바이더에 등록한 URL로 설정하고, [callback route](#routing)에도 같은 경로를 지정하세요. 경로만 지정하면 요청 호스트를 기준으로 하는 상대 경로가 됩니다:
+다른 콜백 URL을 사용하려면 `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI` 또는 `MICROSOFT_REDIRECT_URI`를 프로바이더에 등록한 URL로 설정하고, [callback route](#routing)에도 동일한 경로를 지정하세요. 경로만 지정하면 요청 호스트를 기준으로 하는 상대 경로가 됩니다:
 
 ```ini
 GOOGLE_REDIRECT_URI=/login/google/callback
@@ -79,24 +79,24 @@ GOOGLE_REDIRECT_URI=/login/google/callback
 ### Google
 
 <!-- In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type **Web application**, and add your callback URL under **Authorized redirect URIs**. -->
-[Google Cloud console](https://console.cloud.google.com/apis/credentials)에서 **웹 애플리케이션** 유형의 **OAuth 클라이언트 ID**를 생성하고, **승인된 리디렉션 URI**에 콜백 URL을 추가하세요.
+[Google Cloud console](https://console.cloud.google.com/apis/credentials)에서 **웹 애플리케이션** 타입의 **OAuth 클라이언트 ID**를 만들고, **승인된 리디렉션 URI**에 콜백 URL을 추가하세요.
 
 <a name="github"></a>
 <!-- ### GitHub -->
 ### GitHub
 
 <!-- In your GitHub settings, open **Developer settings**, then **OAuth Apps**, and create a new application. Its **Authorization callback URL** is your callback URL. -->
-GitHub 설정에서 **개발자 설정**을 연 다음 **OAuth 앱**을 열고 새 애플리케이션을 생성하세요. 해당 애플리케이션의 **인증 콜백 URL**은 자신의 콜백 URL입니다.
+GitHub 설정에서 **개발자 설정**, **OAuth 앱**을 차례로 열고 새 애플리케이션을 만드세요. **인가 콜백 URL**에는 콜백 URL을 지정합니다.
 
 <a name="microsoft"></a>
 <!-- ### Microsoft -->
 ### Microsoft
 
 <!-- In the Microsoft Entra admin center, open **App registrations** and register a new application. Add your callback URL as a **Web** redirect URI, then create a client secret under **Certificates & secrets**. -->
-Microsoft Entra 관리 센터에서 **앱 등록**을 열고 새 애플리케이션을 등록하세요. 콜백 URL을 **웹** 리디렉션 URI로 추가한 다음, **인증서 및 비밀**에서 클라이언트 비밀을 만드세요.
+Microsoft Entra 관리 센터에서 **앱 등록**을 열고 새 애플리케이션을 등록하세요. 콜백 URL을 **웹** 리디렉션 URI로 추가한 다음 **인증서 및 비밀**에서 클라이언트 시크릿을 만듭니다.
 
 <!-- The **Supported account types** you pick must match `MICROSOFT_TENANT`: -->
-선택한 **지원되는 계정 유형**은 `MICROSOFT_TENANT`와 일치해야 합니다:
+선택한 **지원되는 계정 유형**은 `MICROSOFT_TENANT`와 일치해야 합니다.
 
 <!--
 | `MICROSOFT_TENANT` | Who can log in |
@@ -110,18 +110,18 @@ Microsoft Entra 관리 센터에서 **앱 등록**을 열고 새 애플리케이
 | --- | --- |
 | `common` | 회사, 학교 또는 개인 Microsoft 계정이 있는 모든 사용자. 기본값 |
 | `organizations` | 회사 또는 학교 계정이 있는 모든 사용자 |
-| `consumers` | 개인 Microsoft 계정이 있는 모든 사용자 |
+| `consumers` | 개인 Microsoft 계정이 있는 누구나 |
 | 테넌트 ID | 해당 조직에 속한 사람만 |
 
 <!-- Under **Token configuration**, add the `xms_edov` optional claim to the ID token. The claim tells Laravel whether a work or school account's email address belongs to the person logging in. Without it, Laravel reports those addresses as unverified, and your application can't [link the accounts](#linking-existing-accounts) to existing users. Personal Microsoft accounts don't need the claim. -->
-**Token configuration**에서 ID 토큰에 `xms_edov` 선택적 클레임을 추가하세요. 이 클레임은 회사 또는 학교 계정의 이메일 주소가 로그인하는 사람의 것인지 Laravel에 알려줍니다. 이 클레임이 없으면 Laravel은 해당 주소를 확인되지 않은 것으로 보고하며, 애플리케이션은 기존 사용자에게 [link the accounts](#linking-existing-accounts)할 수 없습니다. 개인 Microsoft 계정에는 이 클레임이 필요하지 않습니다.
+**토큰 구성**에서 ID 토큰에 선택적 클레임 `xms_edov`를 추가하세요. 이 클레임은 회사나 학교 계정의 이메일 주소가 로그인하는 사람의 것인지 Laravel에 알려줍니다. 이 클레임이 없으면 Laravel은 해당 주소를 미확인으로 처리하므로 애플리케이션이 기존 사용자에게 [link the accounts](#linking-existing-accounts)할 수 없습니다. 개인 Microsoft 계정에는 이 클레임이 필요하지 않습니다.
 
 <a name="preparing-your-users-table"></a>
 <!-- ## Preparing your users table -->
 ## Preparing your users table
 
 <!-- Your users table needs to record which provider account belongs to each user, so add `provider` and `provider_id` columns. Users who sign up through a provider have no password, so make the `password` column nullable too. This migration changes the `users` table that new applications create: -->
-users 테이블에는 각 사용자에게 어떤 프로바이더 계정이 연결되어 있는지 기록해야 하므로 `provider` 및 `provider_id` 열을 추가하세요. 프로바이더를 통해 가입하는 사용자에게는 비밀번호가 없으므로 `password` 열도 null을 허용하도록 설정하세요. 이 마이그레이션은 새 애플리케이션에서 생성하는 `users` 테이블을 변경합니다:
+users 테이블에는 각 사용자가 어떤 프로바이더 계정에 속하는지 기록해야 하므로 `provider`와 `provider_id` 컬럼을 추가합니다. 프로바이더를 통해 가입한 사용자에게는 비밀번호가 없으므로 `password` 컬럼도 nullable로 만듭니다. 다음 마이그레이션은 새 애플리케이션에서 만드는 `users` 테이블을 변경합니다.
 
 ```go
 // database/migrations/2026_11_12_000000_add_social_login_to_users_table.go
@@ -171,7 +171,7 @@ type User struct {
 ```
 
 <!-- Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md). -->
-비밀번호가 있는 사용자는 로그인 폼을 계속 사용할 수 있습니다. 프로바이더를 통해 가입한 사용자는 [password reset](passwords.md)으로 비밀번호를 설정하기 전까지 폼을 통해 로그인할 수 없습니다.
+비밀번호가 있는 사용자는 기존 로그인 폼을 계속 사용할 수 있습니다. 프로바이더로 가입한 사용자는 [password reset](passwords.md)으로 비밀번호를 설정하기 전까지 폼으로 로그인할 수 없습니다.
 
 <a name="authentication"></a>
 <!-- ## Authentication -->
@@ -212,7 +212,7 @@ func Redirect(r *web.Request) *web.Response {
 `social.Redirect`은 `google`, `github`, `microsoft`을 허용하므로 URL에 다른 프로바이더 이름이 포함된 요청은 `404`을 받습니다. 클라이언트 ID와 시크릿을 설정하지 않은 프로바이더도 `404`을 받으며, 로그의 경고에 설정해야 할 변수 이름이 표시됩니다.
 
 <!-- Link to the redirect route from your login page, with Inertia's `<Link>` or a plain `<a>` tag. `social.Redirect` tells Inertia to leave your application with a full page load: -->
-로그인 페이지에서 Inertia의 `<Link>` 또는 일반 `<a>` 태그로 리디렉션 라우트에 연결하세요. `social.Redirect`는 Inertia가 전체 페이지를 로드하여 애플리케이션을 벗어나도록 지시합니다:
+로그인 페이지에서 Inertia의 `<Link>`나 일반 `<a>` 태그로 리다이렉트 라우트에 연결합니다. `social.Redirect`는 전체 페이지 로드로 애플리케이션을 벗어나도록 Inertia에 알립니다.
 
 ```tsx
 import { Link } from "@inertiajs/react";
@@ -226,7 +226,7 @@ import { Link } from "@inertiajs/react";
 ### Logging the user in
 
 <!-- When the user approves your application, the provider sends them back to your callback route. There, `social.User` checks that the callback belongs to a login this user's session started, then asks the provider who the user is. This callback handler, in the same file, creates the user's account on their first visit and logs them in: -->
-사용자가 애플리케이션을 승인하면 프로바이더는 사용자를 콜백 라우트로 돌려보냅니다. 여기서 `social.User`는 콜백이 이 사용자의 세션에서 시작한 로그인에 해당하는지 확인한 다음, 프로바이더에게 사용자가 누구인지 요청합니다. 같은 파일에 있는 이 콜백 핸들러는 사용자가 처음 방문하면 계정을 생성하고 로그인시킵니다:
+사용자가 애플리케이션을 승인하면 프로바이더는 사용자를 콜백 라우트로 보냅니다. 여기서 `social.User`는 이 사용자 세션에서 시작한 로그인의 콜백인지 확인하고 프로바이더에 사용자 정보를 요청합니다. 같은 파일의 다음 콜백 핸들러는 첫 방문에 계정을 만들고 사용자를 로그인시킵니다.
 
 ```go
 package sociallogin
@@ -324,10 +324,10 @@ func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 ### Linking existing accounts
 
 <!-- Someone who signed up with a password may later click **Continue with Google**. The handler above finds their account by email address, links it to their Google account, and logs them in. -->
-비밀번호로 가입한 사용자가 나중에 **Google로 계속하기**를 클릭할 수 있습니다. 위 핸들러는 이메일 주소로 사용자의 계정을 찾아 Google 계정과 연결하고 로그인시킵니다.
+비밀번호로 가입한 사용자가 나중에 **Google로 계속하기**를 클릭할 수 있습니다. 위 핸들러는 이메일로 기존 계정을 찾아 Google 계정과 연결하고 로그인시킵니다.
 
 <!-- Before it links an account whose email address your application never verified, the handler removes the account's password and marks the address verified. Otherwise, someone could sign up with another person's address and a password of their own, and keep using that password after the address's owner links their Google account. Removing the password also logs out every session and remember cookie made with it. If the owner wants a password, they can set one with a [password reset](passwords.md). -->
-애플리케이션에서 이메일 주소를 한 번도 인증하지 않은 계정을 연결하기 전에, 핸들러는 계정의 비밀번호를 제거하고 해당 주소를 인증된 것으로 표시합니다. 그렇지 않으면 누군가가 다른 사람의 주소와 자신이 정한 비밀번호로 가입한 뒤, 주소 소유자가 Google 계정을 연결한 후에도 그 비밀번호를 계속 사용할 수 있습니다. 비밀번호를 제거하면 해당 비밀번호로 생성된 모든 세션과 로그인 유지 쿠키도 로그아웃 처리됩니다. 소유자가 비밀번호를 원하면 [password reset](passwords.md)을 통해 설정할 수 있습니다.
+애플리케이션에서 이메일을 확인한 적이 없는 계정을 연결하기 전에 핸들러는 그 계정의 비밀번호를 제거하고 주소를 확인 완료로 표시합니다. 그렇지 않으면 다른 사람의 주소와 자신이 정한 비밀번호로 가입한 사람이 주소 소유자가 Google 계정을 연결한 후에도 그 비밀번호를 계속 사용할 수 있습니다. 비밀번호를 제거하면 이를 사용해 만든 모든 세션과 기억하기 쿠키도 로그아웃됩니다. 소유자는 비밀번호가 필요하면 [password reset](passwords.md)으로 설정할 수 있습니다.
 
 <!-- Only link accounts by an email address that `VerifiedEmail` returns. It returns the address only when the provider confirmed that the user controls it. An unverified address could be anyone's: the administrator of any Microsoft organization can give one of their accounts your user's address. -->
 `VerifiedEmail`가 반환하는 이메일 주소로만 계정을 연결하세요. 이 함수는 프로바이더가 해당 주소에 대한 사용자의 제어 권한을 확인한 경우에만 주소를 반환합니다. 인증되지 않은 주소는 누구의 것이든 될 수 있습니다. 어떤 Microsoft 조직의 관리자든 자신이 관리하는 계정 중 하나에 여러분의 사용자 이메일 주소를 지정할 수 있습니다.
@@ -340,7 +340,7 @@ func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 ### When the user cancels
 
 <!-- When the user declines on the provider's consent screen, `social.User` returns `social.ErrDenied`. Passed to `web.Fail`, it responds with a `403`. Most applications send the user back to the login page instead, by checking for it first in the callback handler: -->
-사용자가 프로바이더의 동의 화면에서 거부하면 `social.User`는 `social.ErrDenied`를 반환합니다. 이를 `web.Fail`에 전달하면 `403`로 응답합니다. 대부분의 애플리케이션은 대신 콜백 핸들러에서 이를 먼저 확인하여 사용자를 로그인 페이지로 돌려보냅니다:
+사용자가 프로바이더 동의 화면에서 거절하면 `social.User`는 `social.ErrDenied`를 반환합니다. 이를 `web.Fail`에 전달하면 `403`으로 응답합니다. 대부분의 애플리케이션은 콜백 핸들러에서 먼저 확인하여 로그인 페이지로 돌려보냅니다.
 
 ```go
 profile, err := social.User(r, social.Provider(r.PathValue("provider")))
@@ -360,7 +360,7 @@ if err != nil {
 ### Access scopes and optional parameters
 
 <!-- Each provider asks for the user's profile and email address by default. To ask for more, such as access to the user's GitHub repositories, call `social.RedirectWith` with the scopes. They add to the defaults: -->
-각 프로바이더는 기본적으로 사용자의 프로필과 이메일 주소를 요청합니다. 사용자의 GitHub 저장소에 대한 접근 권한처럼 추가 권한을 요청하려면 범위를 지정하여 `social.RedirectWith`를 호출하세요. 지정한 범위는 기본 범위에 추가됩니다:
+각 프로바이더는 기본적으로 사용자 프로필과 이메일 주소를 요청합니다. GitHub 저장소 접근 등 더 많은 권한을 요청하려면 스코프를 지정하여 `social.RedirectWith`를 호출합니다. 지정한 스코프는 기본값에 추가됩니다.
 
 ```go
 func ConnectGitHub(r *web.Request) *web.Response {
@@ -369,14 +369,14 @@ func ConnectGitHub(r *web.Request) *web.Response {
 ```
 
 <!-- Some providers accept other parameters on the redirect. For example, `prompt=select_account` makes Google and Microsoft show their account chooser, even when the user is logged in to only one account: -->
-일부 프로바이더는 리디렉션 시 다른 매개변수도 허용합니다. 예를 들어, `prompt=select_account`는 사용자가 하나의 계정에만 로그인한 상태에서도 Google과 Microsoft가 계정 선택 화면을 표시하도록 합니다:
+일부 프로바이더는 리다이렉트 시 다른 파라미터도 받습니다. 예를 들어 `prompt=select_account`는 사용자가 계정 하나에만 로그인했어도 Google과 Microsoft가 계정 선택 화면을 표시하게 합니다.
 
 ```go
 return social.RedirectWith(r, social.Google, social.Options{Params: url.Values{"prompt": {"select_account"}}})
 ```
 
 <!-- Don't put `state`, `scope`, or `redirect_uri` in `Params`. Social login sets them itself, and `RedirectWith` panics on them. Use `Scopes` to ask for scopes. -->
-`Params`에 `state`, `scope` 또는 `redirect_uri`를 넣지 마세요. 소셜 로그인이 이를 직접 설정하며, `RedirectWith`는 이러한 값이 있으면 패닉을 발생시킵니다. 범위를 요청하려면 `Scopes`를 사용하세요.
+`Params`에 `state`, `scope`, `redirect_uri`를 넣지 마세요. 소셜 로그인이 직접 설정하며, 이를 넣으면 `RedirectWith`가 패닉을 발생시킵니다. 스코프 요청에는 `Scopes`를 사용하세요.
 
 <a name="retrieving-user-details"></a>
 <!-- ## Retrieving user details -->
@@ -414,7 +414,7 @@ return social.RedirectWith(r, social.Google, social.Options{Params: url.Values{"
 프로바이더가 보내지 않은 필드는 비어 있습니다. `Token` 필드의 `social.Token`는 `Access`에 액세스 토큰 자체를 담습니다. `Refresh` 및 `ExpiresAt` 필드는 프로바이더가 해당 값을 보내면 설정되며, `Scopes`에는 사용자가 부여한 범위가 나열됩니다. `social.Token`를 출력하면 액세스 토큰이 숨겨지지만, JSON으로 인코딩하면 숨겨지지 않습니다. 나중에 프로바이더의 API를 호출한다면 `social.Token`를 [encrypted column](encryption.md#encrypting-model-columns)에 저장하세요.
 
 <!-- For anything else the provider sends, read `Raw` in your callback. For Google and Microsoft, `Raw` holds the claims of the user's ID token. For GitHub, it holds the response of GitHub's `/user` API, which includes the user's company: -->
-프로바이더가 보내는 그 밖의 정보는 콜백에서 `Raw`를 읽어 확인하세요. Google과 Microsoft의 경우 `Raw`에는 사용자의 ID 토큰 클레임이 담깁니다. GitHub의 경우 사용자의 회사 정보가 포함된 GitHub `/user` API의 응답이 담깁니다:
+프로바이더가 보내는 나머지 정보는 콜백에서 `Raw`를 읽어 확인합니다. Google과 Microsoft에서는 `Raw`에 사용자 ID 토큰의 클레임이 담깁니다. GitHub에서는 사용자 회사 정보가 포함된 `/user` API 응답이 담깁니다.
 
 ```go
 company, _ := profile.Raw["company"].(string)
@@ -428,7 +428,7 @@ company, _ := profile.Raw["company"].(string)
 자신의 조직에 속한 Microsoft 계정만 로그인할 수 있도록 하려면 [`MICROSOFT_TENANT`](#microsoft)를 테넌트 ID로 설정하세요. 그러면 Microsoft가 다른 모든 사용자의 로그인을 거부합니다.
 
 <!-- Google needs a check in your callback handler, right after `social.User` returns the profile. Google Workspace accounts carry their domain in the `hd` claim, which personal accounts don't have: -->
-Google의 경우 콜백 핸들러에서 `social.User`가 프로필을 반환한 직후에 확인이 필요합니다. Google Workspace 계정은 `hd` 클레임에 도메인을 담고 있으며, 개인 계정에는 이 클레임이 없습니다:
+Google은 콜백 핸들러에서 `social.User`가 프로필을 반환한 직후 검사를 추가해야 합니다. Google Workspace 계정은 `hd` 클레임에 도메인이 있으며 개인 계정에는 없습니다.
 
 ```go
 if profile.Provider == social.Google && profile.Raw["hd"] != "example.com" {
@@ -437,7 +437,7 @@ if profile.Provider == social.Google && profile.Raw["hd"] != "example.com" {
 ```
 
 <!-- You may also pass `"hd": {"example.com"}` in [`Params`](#access-scopes-and-optional-parameters), so Google's account chooser offers only your organization's accounts. Keep the check anyway, since anyone can remove the parameter from the URL. -->
-[`Params`](#access-scopes-and-optional-parameters)에 `"hd": {"example.com"}`를 전달하여 Google 계정 선택기에 조직의 계정만 표시되도록 할 수도 있습니다. 누구나 URL에서 매개변수를 제거할 수 있으므로 확인 로직은 그대로 유지하세요.
+[`Params`](#access-scopes-and-optional-parameters)에 `"hd": {"example.com"}`도 전달하면 Google 계정 선택기에 조직 계정만 표시할 수 있습니다. 누구나 URL에서 파라미터를 제거할 수 있으므로 검사는 유지하세요.
 
 <a name="testing"></a>
 <!-- ## Testing -->

@@ -309,7 +309,7 @@ route.Get("/unsubscribe/{user}", newsletter.Unsubscribe).
 ```
 
 <!-- To ignore tracking parameters on every signed URL across your application, list them in the `APP_SIGNED_URL_IGNORE` environment variable instead. `r.HasValidSignature` ignores these parameters as well: -->
-애플리케이션의 모든 서명 URL에서 무시하려면 `APP_SIGNED_URL_IGNORE`에 지정하세요. `r.HasValidSignature`도 이를 무시합니다.
+애플리케이션의 모든 서명 URL에서 추적 파라미터를 무시하려면 `APP_SIGNED_URL_IGNORE` 환경 변수에 지정하세요. `r.HasValidSignature`도 이를 무시합니다.
 
 ```ini
 APP_SIGNED_URL_IGNORE=utm_source,utm_campaign,fbclid
@@ -326,7 +326,7 @@ TLS를 종료하는 로드 밸런서 뒤에서 실행하면 [trust the load bala
 ### Responding to invalid signed routes
 
 <!-- When someone opens a signed link that has expired or been modified, Laravel responds with a `403` error page that says "This link has expired" or "Invalid signature". The error that the `ValidateSignature` middleware fails with wraps `urls.ErrExpired` for a temporary link that has run out, or `urls.ErrInvalidSignature` for a missing or invalid signature, so `errors.Is` tells the two apart. -->
-누군가 만료되었거나 수정된 서명된 링크를 열면 Laravel은 "이 링크는 만료되었습니다" 또는 "유효하지 않은 서명"이라는 메시지가 표시된 `403` 오류 페이지로 응답합니다. `ValidateSignature` 미들웨어가 실패할 때 발생하는 오류는 임시 링크가 만료된 경우 `urls.ErrExpired`를, 서명이 없거나 유효하지 않은 경우 `urls.ErrInvalidSignature`를 래핑하므로, `errors.Is`로 두 경우를 구분할 수 있습니다.
+누군가 만료되었거나 수정된 서명된 링크를 열면 Laravel은 "This link has expired" 또는 "Invalid signature"라는 메시지가 표시된 `403` 오류 페이지로 응답합니다. `ValidateSignature` 미들웨어가 실패할 때 발생하는 오류는 임시 링크가 만료된 경우 `urls.ErrExpired`를, 서명이 없거나 유효하지 않은 경우 `urls.ErrInvalidSignature`를 래핑하므로, `errors.Is`로 두 경우를 구분할 수 있습니다.
 
 <!-- To render a custom response (offering to send a fresh link when one expires, for example), write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
 사용자 정의 응답을 렌더링하려면(예를 들어 링크가 만료되면 새 링크 전송을 제안하는 응답), `bootstrap` 패키지에 [`Render` function](errors.md#rendering-errors)를 작성하고 이를 `bootstrap/app.go`의 `Errors` 옵션에서 `Render`로 설정하세요:

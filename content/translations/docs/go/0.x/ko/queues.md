@@ -233,7 +233,7 @@ SQS의 15분 제한보다 긴 지연도 지정할 수 있으며 Laravel이 예�
 #### FIFO queues
 
 <!-- Any queue name ending in `.fifo` is treated as an SQS FIFO queue, which processes the jobs within each message group one at a time, in dispatch order. When `SQS_SUFFIX` is set, Laravel inserts it before `.fifo`, so `orders.fifo` becomes `orders-production.fifo`. Use `OnGroup` to assign a message group; jobs dispatched without one share a single group. For example, this handler gives each customer a group of their own, so one customer's orders ship in the order they were placed while other customers' orders ship alongside them: -->
-이름이 `.fifo`로 끝나면 메시지 그룹 안에서 디스패치 순서대로 하나씩 처리하는 SQS FIFO 큐로 취급합니다. `SQS_SUFFIX`는 `.fifo` 앞에 붙으므로 `orders.fifo`가 `orders-production.fifo`가 됩니다. `OnGroup`으로 그룹을 지정하며, 미지정 잡은 한 그룹을 공유합니다. 다음 핸들러는 고객별로 그룹을 나눠 한 고객의 주문은 주문 순서대로 배송하면서 다른 고객의 주문도 병행합니다.
+이름이 `.fifo`로 끝나면 메시지 그룹 안에서 디스패치 순서대로 하나씩 처리하는 SQS FIFO 큐로 취급합니다. `SQS_SUFFIX`를 설정하면 Laravel이 그 값을 `.fifo` 앞에 삽입하므로 `orders.fifo`가 `orders-production.fifo`가 됩니다. `OnGroup`으로 그룹을 지정하며, 미지정 잡은 한 그룹을 공유합니다. 다음 핸들러는 고객별로 그룹을 나눠 한 고객의 주문은 주문 순서대로 배송하면서 다른 고객의 주문도 병행합니다.
 
 ```go
 func Ship(r *web.Request) *web.Response {
@@ -364,7 +364,7 @@ var All = []any{
 ```
 
 <!-- A job may also live in your own package, beside the code that dispatches it. For example, a `FulfillOrder` job may live in `store`, beside the `store.PlaceOrder` function that queues it. If `FulfillOrder` lived in `jobs`, it would import `store` for its work while `store` imported `jobs` to dispatch it, and Go doesn't allow that import cycle. To write such a job, name its package before the type: -->
-잡은 디스패치하는 코드 옆의 자체 패키지에 둘 수도 있습니다. `FulfillOrder`를 큐에 넣는 `store.PlaceOrder` 옆의 `store`에 두는 식입니다. `FulfillOrder`가 `jobs`에 있으면 작업을 위해 `store`를 임포트하고 `store`는 디스패치하려고 `jobs`를 임포트하여 Go가 허용하지 않는 순환이 생깁니다. 이런 잡을 만들려면 타입 앞에 패키지 이름을 붙이세요.
+작업을 디스패치하는 코드 옆에, 자체 패키지 안에 작업을 둘 수도 있습니다. 예를 들어 `FulfillOrder` 작업은 이를 큐에 넣는 `store.PlaceOrder` 함수 옆의 `store`에 둘 수 있습니다. `FulfillOrder`이 `jobs`에 있다면, 작업을 수행하기 위해 `store`을 임포트하고, `store`은 이 작업을 디스패치하기 위해 `jobs`을 임포트하게 되는데, Go는 이러한 순환 임포트를 허용하지 않습니다. 이런 작업을 작성하려면 타입 앞에 패키지 이름을 지정하세요:
 
 ```shell
 laravel make:job store.FulfillOrder
@@ -711,7 +711,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
 | `Queue` | 디스패치 시 `OnQueue`을 호출하지 않을 때 사용할 기본 큐 | 연결의 기본 큐 |
-| `Tries` | 릴리스를 포함한 최대 시도 횟수 | `1` |
+| `Tries` | 큐로 반환하는 경우를 포함한 최대 시도 횟수 | `1` |
 | `Backoff` | 각 재시도 전 대기 시간 | 지연 없음 |
 | `Timeout` | 단일 시도의 최대 실행 시간 | 60초 |
 | `RetryFor` | 디스패치 후 작업을 재시도할 수 있는 시간 범위로, `Tries`을 대체함 | 제한 없음 |
@@ -733,7 +733,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 ### Limiting errors
 
 <!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly (for example, one waiting on an external rate limit) may need many attempts while still failing quickly if unexpected errors occur. Pair `RetryFor` with `MaxErrors`, so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
-[releases itself](#releasing-deleting-and-failing)를 반복하는 작업(예: 외부 요청 제한이 풀리기를 기다리는 작업)은 많은 시도가 필요할 수 있지만, 예상치 못한 오류가 발생하면 빠르게 실패해야 할 수도 있습니다. `RetryFor`와 `MaxErrors`를 함께 사용하면 작업이 지정된 시간 동안 계속 해제될 수 있으면서도 정해진 횟수만큼 오류가 발생한 후에는 영구적으로 실패하게 됩니다:
+[releases itself](#releasing-deleting-and-failing)를 반복하는 작업(예: 외부 요청 제한이 풀리기를 기다리는 작업)은 많은 시도가 필요할 수 있지만, 예상치 못한 오류가 발생하면 빠르게 실패해야 할 수도 있습니다. `RetryFor`와 `MaxErrors`를 함께 사용하면 작업이 지정된 시간 동안 계속 큐로 돌아갈 수 있으면서도 정해진 횟수만큼 오류가 발생한 후에는 영구적으로 실패하게 됩니다:
 
 ```go
 func (SyncContacts) JobOptions() queue.Options {
@@ -770,7 +770,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 ### Releasing, deleting, and failing
 
 <!-- A job may also control its own lifecycle by returning one of the queue's errors from `Handle`. For example, this job deletes itself if its podcast was deleted, and releases itself back onto the queue if the audio upload is still in progress: -->
-잡은 `Handle`에서 큐의 오류 중 하나를 반환하여 자신의 생명주기를 제어할 수도 있습니다. 예를 들어 다음 잡은 팟캐스트가 삭제되었으면 자신을 삭제하고, 오디오 업로드가 진행 중이면 다시 큐로 해제합니다.
+잡은 `Handle`에서 큐의 오류 중 하나를 반환하여 자신의 생명주기를 제어할 수도 있습니다. 예를 들어 다음 잡은 팟캐스트가 삭제되었으면 자신을 삭제하고, 오디오 업로드가 진행 중이면 다시 큐로 돌아갑니다.
 
 ```go
 func (ProcessPodcast) JobOptions() queue.Options {
@@ -799,12 +799,12 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 - `queue.Delete()` removes the job from the queue without retrying it.
 - `queue.Fail(err)` fails the job permanently with `err`, without further retries.
 -->
-- `queue.Release(delay)`는 지정된 지연 후 다시 실행하도록 잡을 큐에 돌려보냅니다. 해제도 `Tries`에 포함되므로, 자주 해제하는 잡은 [Limiting errors](#limiting-errors)에서 설명한 대로 `RetryFor`를 대신 사용해야 합니다.
+- `queue.Release(delay)`는 지정된 지연 후 다시 실행하도록 잡을 큐에 돌려보냅니다. 큐로 반환하는 경우도 `Tries`에 포함되므로, 자주 큐로 돌아가는 잡은 [Limiting errors](#limiting-errors)에서 설명한 대로 `RetryFor`를 대신 사용해야 합니다.
 - `queue.Delete()`는 재시도하지 않고 잡을 큐에서 제거합니다.
 - `queue.Fail(err)`는 추가 재시도 없이 `err`로 잡을 영구 실패 처리합니다.
 
 <!-- Any other error fails the attempt, and the worker retries the job if its options allow. The one exception is a [rate limit](rate-limiting.md#outside-a-request)'s `*rate.TooManyAttemptsError`: returning it releases the job back onto the queue until the rate limit allows it to run, and fails the job permanently if that wait would run past its `RetryFor`. -->
-그 밖의 오류는 시도를 실패 처리하며, 옵션에서 허용하면 워커가 재시도합니다. 유일한 예외는 [rate limit](rate-limiting.md#outside-a-request)의 `*rate.TooManyAttemptsError`입니다. 이를 반환하면 요청 제한이 실행을 허용할 때까지 잡을 큐로 다시 해제하며, 대기 시간이 `RetryFor`를 넘게 되면 잡을 영구 실패 처리합니다.
+그 밖의 오류는 시도를 실패 처리하며, 옵션에서 허용하면 워커가 재시도합니다. 유일한 예외는 [rate limit](rate-limiting.md#outside-a-request)의 `*rate.TooManyAttemptsError`입니다. 이를 반환하면 요청 제한이 실행을 허용할 때까지 잡을 큐로 돌려보내며, 대기 시간이 `RetryFor`를 넘게 되면 잡을 영구 실패 처리합니다.
 
 <a name="handling-failures"></a>
 <!-- ### Handling failures -->
@@ -884,7 +884,7 @@ func SkipUnverifiedUsers(userID int64) queue.Middleware {
 ```
 
 <!-- Middleware may also intercept errors returned by the job. For example, this middleware releases the job back onto the queue when `Handle` fails rather than failing the attempt: -->
-미들웨어는 잡이 반환한 오류를 가로챌 수도 있습니다. 예를 들어 다음 미들웨어는 `Handle`이 실패하면 시도를 실패 처리하는 대신 잡을 다시 큐로 해제합니다.
+미들웨어는 잡이 반환한 오류를 가로챌 수도 있습니다. 예를 들어 다음 미들웨어는 `Handle`이 실패하면 시도를 실패 처리하는 대신 잡을 다시 큐로 돌려보냅니다.
 
 ```go
 func ReleaseOnError(ctx context.Context, next func(ctx context.Context) error) error {
@@ -1935,7 +1935,7 @@ queued := queuetest.New(client, queuetest.Except(jobs.SendInvoice{}))
 ### Testing a job
 
 <!-- To test a job's `Handle` method directly, execute a single attempt with `client.Attempt` and assert on the outcome. For example, this test verifies that the [`ProcessPodcast` job](#releasing-deleting-and-failing) releases itself when the upload hasn't finished: -->
-잡의 `Handle` 메서드를 직접 테스트하려면 `client.Attempt`로 한 번의 시도를 실행하고 결과를 단언합니다. 예를 들어 다음 테스트는 업로드가 끝나지 않았을 때 [`ProcessPodcast` job](#releasing-deleting-and-failing)이 자신을 해제하는지 검증합니다.
+잡의 `Handle` 메서드를 직접 테스트하려면 `client.Attempt`로 한 번의 시도를 실행하고 결과를 단언합니다. 예를 들어 다음 테스트는 업로드가 끝나지 않았을 때 [`ProcessPodcast` job](#releasing-deleting-and-failing)이 큐로 돌아가는지 검증합니다.
 
 ```go
 func TestUploadingPodcastsAreReleased(t *testing.T) {

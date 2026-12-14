@@ -328,7 +328,7 @@ jobs/
 ```
 
 <!-- Every file inside `services/` is part of the same Go package (`package services`). Keeping ten integrations in one directory forces you to prefix every type and helper (`StripeClient`, `StripeError`, `SearchClient`, `SearchError`) so their names don't collide. Putting each integration in its own package keeps names crisp (`billing.Client`, `search.Client`, `geo.Geocoder`) and lets each package co-locate related code, such as putting `billing.Subscribed` middleware next to `billing.Client`. -->
-`services/`의 모든 파일은 같은 Go 패키지(`package services`)에 속합니다. 연동 열 개를 한 디렉터리에 두면 충돌 방지를 위해 모든 타입과 헬퍼에 `StripeClient`, `StripeError`, `SearchClient`, `SearchError` 같은 접두사가 필요합니다. 패키지를 나누면 `billing.Client`, `search.Client`, `geo.Geocoder`처럼 명확해지고, `billing.Subscribed` 미들웨어를 `billing.Client` 옆에 두는 등 관련 코드를 함께 둘 수 있습니다.
+`services/`의 모든 파일은 같은 Go 패키지(`package services`)에 속합니다. 연동 열 개를 한 디렉터리에 두면 충돌 방지를 위해 `StripeClient`, `StripeError`, `SearchClient`, `SearchError`처럼 모든 타입과 헬퍼의 이름에 접두사를 붙여야 합니다. 패키지를 나누면 `billing.Client`, `search.Client`, `geo.Geocoder`처럼 명확해지고, `billing.Subscribed` 미들웨어를 `billing.Client` 옆에 두는 등 관련 코드를 함께 둘 수 있습니다.
 
 <a name="what-belongs-on-services"></a>
 <!-- ### What belongs on `Services` -->

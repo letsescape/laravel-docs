@@ -411,7 +411,7 @@ client.NewBrowser().Post("/login", url.Values{"email": {user.Email}, "password":
 ```
 
 <!-- To learn more, check out the authentication guide's section on [testing](authentication.md#testing). -->
-자세한 내용은 인증 가이드의 [testing](authentication.md#testing) 섹션을 참고하세요.
+자세한 내용은 인증 가이드의 [testing](authentication.md#testing) 절을 참고하세요.
 
 <a name="following-redirects"></a>
 <!-- ### Following redirects -->
@@ -469,7 +469,7 @@ func TestSignUpsNeedAValidEmail(t *testing.T) {
 ```
 
 <!-- `From` sets the request's `Referer` header. `AssertRedirectBack` checks only the redirect, and `AssertRedirectBackWithoutErrors` also checks that validation passed. `AssertSessionHasInput` checks the [old input](validation.md#errors-and-old-input) that the next page's form shows, and password fields are never flashed. -->
-`From`는 요청의 `Referer` 헤더를 설정합니다. `AssertRedirectBack`는 리디렉션만 확인하고, `AssertRedirectBackWithoutErrors`는 유효성 검사를 통과했는지도 확인합니다. `AssertSessionHasInput`는 다음 페이지의 폼에 표시되는 [old input](validation.md#errors-and-old-input)를 확인하며, 비밀번호 필드는 절대 플래시되지 않습니다.
+`From`은 요청의 `Referer` 헤더를 설정합니다. `AssertRedirectBack`은 리다이렉트만, `AssertRedirectBackWithoutErrors`는 유효성 검증 통과 여부도 검사합니다. `AssertSessionHasInput`은 다음 페이지의 폼에 표시할 [old input](validation.md#errors-and-old-input)을 검사하며 비밀번호 필드는 플래시하지 않습니다.
 
 <a name="available-assertions"></a>
 <!-- ## Available assertions -->
@@ -768,7 +768,7 @@ client.Get(fmt.Sprintf("/users/%d", user.ID)).
 ```
 
 <!-- For deferred props, flash data, partial reloads, and checking every prop with `AssertInertiaMatches`, check out the Inertia guide's section on [testing pages](inertia.md#testing-pages). -->
-지연된 props, 플래시 데이터, 부분 새로고침, `AssertInertiaMatches`를 사용한 모든 prop 확인에 대해서는 Inertia 가이드의 [testing pages](inertia.md#testing-pages) 섹션을 참조하세요.
+지연 props, 플래시 데이터, 부분 새로고침, `AssertInertiaMatches`를 통한 모든 prop 검사는 Inertia 가이드의 [testing pages](inertia.md#testing-pages) 절을 참고하세요.
 
 <a name="testing-views"></a>
 <!-- ## Testing views -->
@@ -982,7 +982,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 ### Database assertions
 
 <!-- To check what your application wrote, use `AssertDatabaseHas` and the other database assertions on the client. Each one reads the table through the client's transaction: -->
-애플리케이션이 기록한 내용을 확인하려면 클라이언트의 `AssertDatabaseHas` 및 기타 데이터베이스 어서션을 사용하세요. 각 어서션은 클라이언트의 트랜잭션을 통해 테이블을 읽습니다:
+애플리케이션이 작성한 내용을 확인하려면 클라이언트의 `AssertDatabaseHas`와 다른 데이터베이스 단언을 사용합니다. 각각 클라이언트의 트랜잭션으로 테이블을 읽습니다.
 
 ```go
 client.Delete(fmt.Sprintf("/posts/%d", post.ID)).AssertRedirect("/posts")
@@ -1064,7 +1064,7 @@ func PopularPosts(ctx context.Context, user models.User) ([]models.Post, error) 
 ```
 
 <!-- This test creates two posts, then calls the function with the client's context: -->
-이 테스트는 게시물 두 개를 생성한 다음 클라이언트의 컨텍스트로 함수를 호출합니다:
+다음 테스트는 게시글 두 개를 만든 뒤 클라이언트 컨텍스트로 함수를 호출합니다.
 
 ```go
 package feature_test

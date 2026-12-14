@@ -35,7 +35,7 @@
 ## Configuration
 
 <!-- By default, Laravel hashes passwords with 12 rounds of bcrypt, which is fine for most applications. You may change the work factor with `BCRYPT_ROUNDS`. Each extra round doubles the time a hash takes: -->
-기본적으로 Laravel은 bcrypt를 12라운드 적용하여 비밀번호를 해싱하며, 이는 대부분의 애플리케이션에 적합합니다. `BCRYPT_ROUNDS`로 작업 계수를 변경할 수 있습니다. 라운드가 하나 늘어날 때마다 해싱에 걸리는 시간이 두 배가 됩니다:
+Laravel은 기본적으로 대부분의 애플리케이션에 적합한 bcrypt 12라운드로 비밀번호를 해싱합니다. `BCRYPT_ROUNDS`로 작업 비용을 바꿀 수 있습니다. 라운드가 하나 늘 때마다 해싱 시간이 두 배가 됩니다.
 
 ```ini
 BCRYPT_ROUNDS=12
@@ -103,7 +103,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- A handler passes `r`. A [seeder](seeding.md), a [command](console.md), or a [queued job](queues.md) passes the `ctx` it received: `hash.Make(ctx, "password")`. -->
-핸들러는 `r`을 전달합니다. [seeder](seeding.md), [command](console.md) 또는 [queued job](queues.md)은 전달받은 `ctx`을 전달합니다: `hash.Make(ctx, "password")`.
+핸들러는 `r`을 전달합니다. [seeder](seeding.md), [command](console.md), [queued job](queues.md)은 받은 `ctx`를 전달합니다. 예를 들어 `hash.Make(ctx, "password")`처럼 사용합니다.
 
 <a name="password-length"></a>
 <!-- #### Password length -->
@@ -131,7 +131,7 @@ Password string `json:"-"`
 ### Verifying that a password matches a hash
 
 <!-- `hash.Check` verifies that a plain-text password, such as the one from your form, matches the user's stored hash. It returns `false` for a wrong password, and for a hash it can't read: -->
-`hash.Check`는 폼에서 받은 비밀번호와 같은 평문 비밀번호가 사용자에게 저장된 해시와 일치하는지 확인합니다. 비밀번호가 틀리거나 해시를 읽을 수 없으면 `false`를 반환합니다:
+`hash.Check`는 폼에서 받은 일반 텍스트 비밀번호 등이 사용자의 저장된 해시와 일치하는지 확인합니다. 잘못된 비밀번호나 읽을 수 없는 해시에는 `false`를 반환합니다.
 
 ```go
 import "github.com/laravel/go-framework/hash"
@@ -142,7 +142,7 @@ if hash.Check(form.Password, user.Password) {
 ```
 
 <!-- To log a user in, use [`auth.Attempt`](authentication.md#attempting-a-login) instead. It checks the password for you, and takes as long to fail whether or not the account exists. -->
-사용자를 로그인시키려면 대신 [`auth.Attempt`](authentication.md#attempting-a-login)를 사용하세요. 비밀번호를 대신 확인하며, 계정 존재 여부와 관계없이 실패하는 데 걸리는 시간이 같습니다.
+사용자를 로그인시키려면 대신 [`auth.Attempt`](authentication.md#attempting-a-login)를 사용하세요. 비밀번호를 확인해 주며 계정 존재 여부와 관계없이 실패하는 데 같은 시간이 걸립니다.
 
 <a name="determining-if-a-password-needs-to-be-rehashed"></a>
 <!-- ### Determining if a password needs to be rehashed -->

@@ -510,7 +510,7 @@ route.Get("/widget", widget.Show).Without(middleware.SecurityHeaders{})
 ## Rate limiting
 
 <!-- Some routes are easy to abuse, such as a contact form that sends you an email or an API endpoint that does expensive work. To protect them, you may limit how many requests each client can make by adding a `Throttle` middleware to the route. Once a client goes over the limit, Laravel responds with a `429 Too Many Requests` until enough time has passed. For example, this route accepts up to 60 messages a minute from each client: -->
-메일을 보내는 문의 폼이나 비용이 큰 작업을 하는 API 엔드포인트처럼 악용하기 쉬운 라우트가 있습니다. 라우트에 `Throttle` 미들웨어를 추가해 클라이언트별 요청 수를 제한할 수 있습니다. 한도를 넘으면 충분한 시간이 지날 때까지 Laravel은 `429 Too Many Requests`로 응답합니다. 다음 라우트는 클라이언트마다 분당 최대 60개의 메시지를 받습니다.
+이메일을 보내는 문의 양식이나 처리 비용이 큰 작업을 수행하는 API 엔드포인트처럼 악용하기 쉬운 라우트가 있습니다. 이러한 라우트를 보호하려면 라우트에 `Throttle` 미들웨어를 추가하여 각 클라이언트가 보낼 수 있는 요청 수를 제한할 수 있습니다. 클라이언트가 제한을 초과하면 Laravel은 충분한 시간이 지날 때까지 `429 Too Many Requests`로 응답합니다. 예를 들어, 이 라우트는 각 클라이언트로부터 분당 최대 60개의 메시지를 받습니다:
 
 ```go
 import "go.laravel.com/middleware"

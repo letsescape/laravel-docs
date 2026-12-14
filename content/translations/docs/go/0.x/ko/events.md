@@ -397,7 +397,7 @@ func (j RewardGiftCard) Failed(ctx context.Context, err error) error {
 ### Debouncing listeners
 
 <!-- When an event fires repeatedly in quick succession, you may want to handle only the final occurrence. For example, a user who saves their profile five times in a minute should receive one confirmation email, not five. Listen for the [`model.Updated[models.User]`](models.md#events) event, and give the job a `DebounceFor` option and a `DebounceID` method that groups related events: -->
-이벤트가 짧은 간격으로 반복되면 마지막 것만 처리하고 싶을 수 있습니다. 1분 동안 프로필을 다섯 번 저장해도 확인 이메일은 하나만 보내는 식입니다. [`model.Updated[models.User]`](models.md#events)를 수신하고, 관련 이벤트를 묶는 `DebounceID`와 `DebounceFor` 옵션을 잡에 지정하세요.
+이벤트가 짧은 간격으로 반복되면 마지막 것만 처리하고 싶을 수 있습니다. 1분 동안 프로필을 다섯 번 저장해도 확인 이메일은 하나만 보내는 식입니다. [`model.Updated[models.User]`](models.md#events)를 수신하고, 잡에 `DebounceFor` 옵션을 설정하고 관련 이벤트를 묶는 `DebounceID` 메서드를 추가하세요.
 
 ```go
 // listeners/send_profile_updated_email.go
@@ -656,7 +656,7 @@ func TestPlacingAnOrderQueuesTheReceipt(t *testing.T) {
 이벤트 페이크는 리스너가 아예 실행되지 않도록 하므로 두 페이크가 모두 설치되어 있으면 큐에 아무것도 전달되지 않습니다. 큐에 등록되는 리스너를 테스트할 때는 큐 페이크만 사용하세요.
 
 <!-- To test the job's work (a release or a failure, for example), build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
-작업의 동작(예: 해제 또는 실패)을 테스트하려면 함수를 사용해 작업을 생성하고 [`client.Attempt`](queues.md#testing-a-job)로 한 번의 시도를 실행하세요:
+작업의 동작(예: 큐로 반환 또는 실패)을 테스트하려면 함수를 사용해 작업을 생성하고 [`client.Attempt`](queues.md#testing-a-job)로 한 번의 시도를 실행하세요:
 
 ```go
 job := listeners.QueueReceipt(events.OrderPlaced{

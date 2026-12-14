@@ -99,7 +99,7 @@ func ownsPost(user *models.User, post *models.Post) bool {
 ### Policy responses
 
 <!-- When `auth.Allow` denies an action, the user gets a `403` status and the default message "This action is unauthorized." To return a custom denial message instead, return `auth.Deny` with the message, or `nil` to allow the action: -->
-`auth.Allow`이 작업을 거부하면 사용자는 `403` 상태와 기본 메시지 "이 작업은 허가되지 않았습니다."를 받습니다. 대신 사용자 지정 거부 메시지를 반환하려면 메시지와 함께 `auth.Deny`를 반환하고, 작업을 허용하려면 `nil`을 반환하세요:
+`auth.Allow`이 작업을 거부하면 사용자는 `403` 상태와 기본 메시지 "This action is unauthorized."를 받습니다. 대신 사용자 지정 거부 메시지를 반환하려면 메시지와 함께 `auth.Deny`를 반환하고, 작업을 허용하려면 `nil`을 반환하세요:
 
 ```go
 func UpdatePost(post *models.Post) auth.Ability[models.User] {

@@ -148,7 +148,7 @@ func Store(r *web.Request) *web.Response {
 `Validate`는 구조체를 채우고 입력이 규칙을 충족하는지 확인합니다. 입력이 검증에 실패하면 `Validate`는 오류를 반환하며, 이 오류를 `web.Fail`에 그대로 전달하면 Laravel이 [validation responses](#validation-responses) 중 하나를 보냅니다. 각 필드의 규칙은 작성한 순서대로 실행됩니다. Laravel이 제공하는 모든 규칙을 보려면 [Available rules](#rules)를 확인하세요.
 
 <!-- You don't need a rule for a field's Go type, because Laravel checks the type for you. A `string` field accepts only text, and an `int` field accepts only whole numbers. For example, `age=abc` fails with "The age field must be an integer.", and the field's other rules don't run. To change that message, give the form a [custom message](#custom-messages-and-labels) for `age.integer`. -->
-Laravel이 타입을 검사하므로 필드의 Go 타입에 대한 규칙은 필요하지 않습니다. `string` 필드는 텍스트만 허용하고, `int` 필드는 정수만 허용합니다. 예를 들어, `age=abc`는 "age 필드는 정수여야 합니다."라는 메시지와 함께 검증에 실패하며, 해당 필드의 다른 규칙은 실행되지 않습니다. 이 메시지를 변경하려면 폼에 `age.integer`에 대한 [custom message](#custom-messages-and-labels)를 지정하세요.
+Laravel이 타입을 검사하므로 필드의 Go 타입에 대한 규칙은 필요하지 않습니다. `string` 필드는 텍스트만 허용하고, `int` 필드는 정수만 허용합니다. 예를 들어, `age=abc`는 "The age field must be an integer."라는 메시지와 함께 검증에 실패하며, 해당 필드의 다른 규칙은 실행되지 않습니다. 이 메시지를 변경하려면 폼에 `age.integer`에 대한 [custom message](#custom-messages-and-labels)를 지정하세요.
 
 <!-- If a rule's key names no field of the struct, such as a misspelled `"tilte"`, `Validate` panics the first time it validates the form, so your tests catch the typo before a visitor does. -->
 오타가 있는 `"tilte"`처럼 규칙의 키가 구조체의 어떤 필드와도 일치하지 않으면, `Validate`는 폼을 처음 검증할 때 패닉을 발생시킵니다. 따라서 방문자가 오타를 발견하기 전에 테스트에서 잡아낼 수 있습니다.
@@ -241,7 +241,7 @@ func Update(r *web.Request) *web.Response {
 | 두 필드 모두 생략 | 존재하지 않음 | 존재하지 않음 |
 | `name`을 `"Taylor"`로 전송 | 있음, `"Taylor"` | 없음 |
 | `bio`을 `null` 또는 빈 값으로 전송 | 없음 | 있음, `nil` |
-| `name`을 `null` 또는 빈 값으로 전송 | 실패: "name 필드는 필수입니다." | 없음 |
+| `name`을 `null` 또는 빈 값으로 전송 | 실패: "The name field is required." | 없음 |
 
 <!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". When a `Sometimes` field holds a struct, a missing field also skips the rules of the fields inside the struct, so `"address.city": {rule.Required}` applies only when the request sends an `address`. -->
 따라서 `Sometimes` 필드의 `rule.Required`는 "전송된 경우 비어 있지 않아야 함"을 의미합니다. `Sometimes` 필드가 구조체를 담고 있을 때 해당 필드가 누락되면 구조체 내부 필드의 규칙도 건너뛰므로, `"address.city": {rule.Required}`는 요청에서 `address`를 전송할 때만 적용됩니다.
@@ -848,8 +848,8 @@ func (StoreProduct) Rules() validation.Rules {
 | `After("starts_on")`, `AfterOrEqual("starts_on")` | 다른 필드의 날짜 또는 시간보다 이후이거나, 같거나 이후인 경우 |
 | `Before("ends_on")`, `BeforeOrEqual("ends_on")` | 다른 필드의 날짜 또는 시간보다 이전이거나, 같거나 이전인 경우 |
 | `DateEquals("starts_on")` | 다른 필드의 날짜 또는 시간과 같음 |
-| `AfterToday`, `TodayOrAfter` | 오늘 이후의 날짜 또는 오늘을 포함한 이후의 날짜 |
-| `BeforeToday`, `TodayOrBefore` | 오늘보다 이전인 날짜 또는 오늘이거나 그 이전인 날짜 |
+| `AfterToday`, `TodayOrAfter` | 각각 오늘보다 뒤인 날짜, 오늘 또는 그 이후 날짜 |
+| `BeforeToday`, `TodayOrBefore` | 각각 오늘보다 앞선 날짜, 오늘 또는 그 이전 날짜 |
 
 <!-- For example, a guest may book a stay that starts today or later, and ends on or after the day it starts: -->
 예를 들어, 투숙객은 오늘 이후에 시작하고 시작일 당일 또는 그 이후에 끝나는 숙박을 예약할 수 있습니다:
@@ -872,7 +872,7 @@ func (StoreBooking) Rules() validation.Rules {
 Laravel은 애플리케이션의 시계에서 가져온 UTC 기준 오늘 날짜와 날짜를 비교하므로, 테스트에서는 테스트 클라이언트의 `TravelTo`를 사용해 오늘 날짜를 바꿀 수 있습니다. 세계의 다른 지역에 있는 사용자에게는 오늘이 이미 내일일 수 있습니다.
 
 <!-- A comparison such as `After` compares two dates, or two timestamps. When both fields hold timestamps, the rule compares the moments they describe, not the clock times as written, so `2026-02-28T09:30:00-05:00` is after `2026-02-28T10:00:00Z`. A field that isn't a date or a timestamp fails with "The ends on field must be a valid date.", and a comparison of a date with a timestamp fails, as does a comparison with a field that's missing. -->
-`After` 같은 비교는 두 날짜 또는 두 타임스탬프를 비교합니다. 두 필드 모두 타임스탬프를 담고 있으면, 규칙은 표기된 시각이 아니라 해당 타임스탬프가 나타내는 실제 시점을 비교하므로 `2026-02-28T09:30:00-05:00`는 `2026-02-28T10:00:00Z`보다 이후입니다. 날짜도 타임스탬프도 아닌 필드는 "ends on 필드는 유효한 날짜여야 합니다."라는 메시지와 함께 검증에 실패하며, 날짜와 타임스탬프를 비교하는 경우나 누락된 필드와 비교하는 경우에도 검증에 실패합니다.
+`After` 같은 비교는 두 날짜 또는 두 타임스탬프를 비교합니다. 두 필드 모두 타임스탬프를 담고 있으면, 규칙은 표기된 시각이 아니라 해당 타임스탬프가 나타내는 실제 시점을 비교하므로 `2026-02-28T09:30:00-05:00`는 `2026-02-28T10:00:00Z`보다 이후입니다. 날짜도 타임스탬프도 아닌 필드는 "The ends on field must be a valid date."라는 메시지와 함께 검증에 실패하며, 날짜와 타임스탬프를 비교하는 경우나 누락된 필드와 비교하는 경우에도 검증에 실패합니다.
 
 <!-- A browser's `datetime-local` input sends local time without a UTC offset, such as `2026-02-28T09:30`, which a `time.Time` field can't read. Declare that field as a `string` with `rule.DateFormat("2006-01-02T15:04")`, and parse the text in the handler with `time.ParseInLocation`. -->
 브라우저의 `datetime-local` 입력은 `2026-02-28T09:30`처럼 UTC 오프셋이 없는 현지 시각을 전송하며, `time.Time` 필드는 이를 읽을 수 없습니다. 해당 필드를 `string`으로 선언하고 `rule.DateFormat("2006-01-02T15:04")`를 적용한 다음, 핸들러에서 `time.ParseInLocation`를 사용해 텍스트를 파싱하세요.
@@ -990,7 +990,7 @@ func (StoreMember) Rules() validation.Rules {
 ```
 
 <!-- Both rules query the request's [database](database.md). When they fail, the user sees messages such as "The email has already been taken." and "The selected team id is invalid." To check each ID in a list, give the rule to the list's items, as `tag_ids.*` does in this example. -->
-두 규칙 모두 요청의 [database](database.md)을 쿼리합니다. 검증에 실패하면 사용자에게 "이미 사용 중인 이메일입니다." 또는 "선택한 팀 ID가 유효하지 않습니다." 같은 메시지가 표시됩니다. 목록의 각 ID를 확인하려면 이 예제의 `tag_ids.*`처럼 목록의 항목에 규칙을 지정하세요.
+두 규칙 모두 요청의 [database](database.md)을 쿼리합니다. 검증에 실패하면 사용자에게 "The email has already been taken." 또는 "The selected team id is invalid." 같은 메시지가 표시됩니다. 목록의 각 ID를 확인하려면 이 예제의 `tag_ids.*`처럼 목록의 항목에 규칙을 지정하세요.
 
 <!-- PostgreSQL and SQLite compare text exactly, so `Unique` lets `Taylor@example.com` sign up when `taylor@example.com` already has an account. Lowercase email addresses with `strings.ToLower` before you validate and store them. -->
 PostgreSQL과 SQLite는 텍스트를 정확히 비교하므로, `Unique`은 `taylor@example.com`에 이미 계정이 있어도 `Taylor@example.com`의 가입을 허용합니다. 이메일 주소를 검증하고 저장하기 전에 `strings.ToLower`를 사용하여 소문자로 변환하세요.
@@ -1121,7 +1121,7 @@ func (UpdatePassword) Rules() validation.Rules {
 ```
 
 <!-- The rule fails with "The password is incorrect." for a wrong password and for a guest. It reads the user from the session or a [request guard](authentication.md#authenticating-requests-without-a-session), so it works on routes that run either. -->
-비밀번호가 틀리거나 게스트인 경우 이 규칙은 "비밀번호가 올바르지 않습니다."라는 메시지와 함께 실패합니다. 세션이나 [request guard](authentication.md#authenticating-requests-without-a-session)에서 사용자를 읽어 오므로, 둘 중 어느 것을 실행하는 라우트에서도 작동합니다.
+비밀번호가 틀리거나 게스트인 경우 이 규칙은 "The password is incorrect."라는 메시지와 함께 실패합니다. 세션이나 [request guard](authentication.md#authenticating-requests-without-a-session)에서 사용자를 읽어 오므로, 둘 중 어느 것을 실행하는 라우트에서도 작동합니다.
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1211,7 +1211,7 @@ func (StoreOrder) Rules() validation.Rules {
 ```
 
 <!-- Laravel keys each error by the path the request sent, such as `items.2.quantity`, and the message names the same path: "The items.2.quantity field must be between 1 and 99." To show a friendlier name in the message, give the field a [label](#custom-messages-and-labels). -->
-Laravel은 `items.2.quantity`처럼 요청에서 보낸 경로를 각 오류의 키로 사용하며, 메시지에도 같은 경로를 표시합니다: "items.2.quantity 필드는 1에서 99 사이여야 합니다." 메시지에 더 이해하기 쉬운 이름을 표시하려면 필드에 [label](#custom-messages-and-labels)을 지정하세요.
+Laravel은 `items.2.quantity`처럼 요청에서 보낸 경로를 각 오류의 키로 사용하며, 메시지에도 같은 경로를 표시합니다: "The items.2.quantity field must be between 1 and 99." 메시지에 더 이해하기 쉬운 이름을 표시하려면 필드에 [label](#custom-messages-and-labels)을 지정하세요.
 
 <!-- When a rule compares an item's field with another field of the same item, use a `*` in the other field's path too. Laravel matches the two `*`s to the same item, so `"items.*.price": {rule.GT("items.*.cost")}` compares each item's price with that item's own cost. -->
 규칙이 항목의 필드를 같은 항목의 다른 필드와 비교하는 경우, 다른 필드의 경로에도 `*`를 사용하세요. Laravel은 두 `*`를 같은 항목에 대응시키므로, `"items.*.price": {rule.GT("items.*.cost")}`는 각 항목의 가격을 해당 항목 자체의 원가와 비교합니다.

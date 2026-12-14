@@ -179,7 +179,7 @@ laravel search:index
 - **Meilisearch**는 설정이 반영되기 전에는 필터링과 정렬을 거부하므로 필터링, 정렬, 임베더 사용에 앞서 `search:index`를 실행해야 합니다. Laravel은 배포 직후의 검색에도 설정이 적용되도록 설정 업데이트가 완료될 때까지 기다립니다.
 - **Typesense**는 첫 쓰기 시 없는 컬렉션을 자동으로 생성하므로 기존 컬렉션에 새 태그 필드를 추가할 때만 `search:index`가 필요합니다.
 - **Turbopuffer**는 쓰기마다 네임스페이스를 생성하고 스키마를 자동으로 적용하므로, `search:index`를 먼저 실행하지 않아도 바로 문서를 쓰기 시작할 수 있습니다(실행하면 다음 쓰기에 앞서 스키마 변경이 반영됩니다).
-- **`database`와 `discard`**는 별도 인덱스를 유지하지 않으므로, `search:index`와 `search:delete-index`는 수행할 작업이 없다고 알립니다.
+- **`database`와 `discard`** 엔진은 별도 인덱스를 유지하지 않으므로, `search:index`와 `search:delete-index`는 수행할 작업이 없다고 알립니다.
 
 <!-- Neither Typesense nor Turbopuffer can change the type of an existing field, so after changing a tagged field's Go type, run `search:delete-index`, `search:index`, and `search:import` to rebuild the index. Running `search:index` again is safe when nothing changed, so you may still include it in your deploy script before `search:import`. -->
 Typesense와 Turbopuffer는 기존 필드의 타입을 변경할 수 없으므로 태그가 있는 필드의 Go 타입을 바꾼 뒤에는 `search:delete-index`, `search:index`, `search:import`를 실행하여 인덱스를 다시 만드세요. 변경 사항이 없어도 `search:index`를 다시 실행하는 것은 안전하므로 배포 스크립트에서 `search:import` 앞에 계속 포함해도 됩니다.
@@ -587,7 +587,7 @@ Laravel이 이 벡터를 저장하는 방식은 검색 엔진에 따라 달라�
 - **`database`** stores each model's embedding in a vector column named `embedding` on the model's table (supported on PostgreSQL with pgvector and MariaDB 11.7+).
 -->
 - **Meilisearch, Typesense, and Turbopuffer**는 각 모델의 임베딩을 다른 필드와 함께 검색 인덱스에 직접 저장하므로 데이터베이스 테이블에 `embedding` 컬럼이 필요하지 않습니다. `SearchEmbeddingDimensions`를 추가한 뒤 Meilisearch와 Typesense에서는 `search:index`를 실행하여 인덱스에 벡터 필드를 포함하고, [`search:import`](#importing-and-flushing)를 실행하여 기존 행을 임베딩하세요.
-- **`database`**는 각 모델의 임베딩을 모델 테이블의 `embedding`이라는 벡터 컬럼에 저장합니다(pgvector가 있는 PostgreSQL과 MariaDB 11.7+에서 지원).
+- **`database`** 엔진은 각 모델의 임베딩을 모델 테이블의 `embedding`이라는 벡터 컬럼에 저장합니다(pgvector가 있는 PostgreSQL과 MariaDB 11.7+에서 지원).
 
 <a name="storing-embeddings-in-your-database"></a>
 <!-- #### Storing embeddings in your database -->

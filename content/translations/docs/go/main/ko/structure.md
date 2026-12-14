@@ -50,7 +50,7 @@
 새 Laravel 애플리케이션에는 라우트, 핸들러, 모델, 페이지 컴포넌트를 위한 위치가 이미 마련되어 있으므로, 여러분과 팀원, 함께 코드를 작성하는 에이전트는 각 부분을 어디에서 찾을 수 있는지 알 수 있습니다. 이 구조는 출발점입니다. Laravel은 위치를 기준으로 코드를 찾지 않으므로, 애플리케이션에서 가장 이해하기 쉬운 위치로 패키지를 옮길 수 있습니다.
 
 <!-- As you work, a few paths appear that Git ignores: the `app` binary that `go build` writes, `node_modules/`, the assets Vite builds into `public/build/`, the SSR bundle in `bootstrap/ssr/`, and your `.env` file. -->
-작업하다 보면 Git이 무시하는 경로가 몇 가지 생깁니다. `go build`가 생성하는 `app` 바이너리, `node_modules/`, Vite가 `public/build/`에 빌드하는 에셋, `bootstrap/ssr/`의 SSR 번들, 그리고 `.env` 파일입니다.
+작업 중에는 Git이 무시하는 경로가 생깁니다. `go build`가 작성한 `app` 바이너리, `node_modules/`, Vite가 `public/build/`에 빌드한 에셋, `bootstrap/ssr/`의 SSR 번들, `.env` 파일입니다.
 
 <a name="the-root-directory"></a>
 <!-- ## The root directory -->
@@ -285,7 +285,7 @@ Laravel은 어떤 라우트와도 일치하지 않는 요청에 `public`의 파�
 ### The `resources` directory
 
 <!-- The `resources` directory holds your frontend's source, which Vite builds into `public/build/`, and your views: -->
-`resources` 디렉터리에는 Vite가 `public/build/`로 빌드하는 프런트엔드 소스와 뷰가 들어 있습니다:
+`resources` 디렉터리에는 Vite가 `public/build/`로 빌드하는 프런트엔드 소스와 뷰가 있습니다.
 
 <!--
 | Path | What it holds |

@@ -444,13 +444,13 @@ return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
 <!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
-예를 들어, `*billing.DeclinedError`(`402`)로 실패하면 컨텍스트를 추가해 래핑했더라도 "카드가 거절되었습니다: 잔액 부족"이 표시됩니다. `web.Abort`는 상태의 사유 문구("찾을 수 없음" 또는 "페이지 만료" 등)를 표시하며, 데이터베이스 행이 없으면 디버그 모드가 아닐 때 "찾을 수 없음"을 표시합니다. 서버 오류는 디버그 모드가 켜져 있거나 `web.Abort` 또는 `web.Abortf`를 사용한 경우가 아니면 "서버 오류"를 표시합니다.
+예를 들어, `*billing.DeclinedError`(`402`)로 실패하면 컨텍스트를 추가해 래핑했더라도 "The card was declined: insufficient funds"가 표시됩니다. `web.Abort`는 상태의 사유 문구("Not Found" 또는 "Page Expired" 등)를 표시하며, 데이터베이스 행이 없으면 디버그 모드가 아닐 때 "Not Found"를 표시합니다. 서버 오류는 디버그 모드가 켜져 있거나 `web.Abort` 또는 `web.Abortf`를 사용한 경우가 아니면 "Server Error"를 표시합니다.
 
 <!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTML 오류 페이지는 디버그 모드가 켜져 있든 꺼져 있든 상태 코드와 사유 문구("404 찾을 수 없음" 또는 "419 페이지 만료" 등)를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)에서 접근이 거부된 이유를 설명할 수 있습니다. 디버그 모드가 켜져 있으면 서버 오류는 대신 디버그 페이지를 렌더링합니다.
+HTML 오류 페이지는 디버그 모드가 켜져 있든 꺼져 있든 상태 코드와 사유 문구("404 Not Found" 또는 "419 Page Expired" 등)를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)에서 접근이 거부된 이유를 설명할 수 있습니다. 디버그 모드가 켜져 있으면 서버 오류는 대신 디버그 페이지를 렌더링합니다.
 
 <!-- To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows: -->
-오류 페이지를 사용자 지정하려면 `resources/views/errors/404.html`처럼 상태 코드를 이름으로 하는 [view](views.md)를 만드세요. 전용 뷰가 없는 상태에 사용할 대체 뷰를 `errors/4xx.html`와 `errors/5xx.html`에 만들 수도 있습니다. 각 뷰는 `Status`, 해당 상태의 `Title`("찾을 수 없음" 등), 페이지에 표시되는 `Message`가 포함된 `web.ErrorPage`를 받습니다:
+오류 페이지를 사용자 지정하려면 `resources/views/errors/404.html`처럼 상태 코드를 이름으로 하는 [view](views.md)를 만드세요. 전용 뷰가 없는 상태에 사용할 대체 뷰를 `errors/4xx.html`와 `errors/5xx.html`에 만들 수도 있습니다. 각 뷰는 `Status`, 해당 상태의 `Title`("Not Found" 등), 페이지에 표시되는 `Message`가 포함된 `web.ErrorPage`를 받습니다:
 
 ```html
 {{template "layout" .}}

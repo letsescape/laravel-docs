@@ -85,7 +85,7 @@ return web.Redirect("/settings").WithCookie(cookie.New("theme", "dark"))
 ```
 
 <!-- Attaching a cookie replaces any cookie already on the response with the same name, path, and domain. [Middleware](middleware.md#middleware-and-responses) may also attach cookies to the response that `next` returns. -->
-쿠키를 추가하면 응답에 이미 있는 쿠키 중 이름, 경로, 도메인이 같은 쿠키가 교체됩니다. [Middleware](middleware.md#middleware-and-responses)도 `next`이 반환하는 응답에 쿠키를 추가할 수 있습니다.
+쿠키를 첨부하면 응답에 이미 있는 쿠키 중 이름, 경로, 도메인이 같은 쿠키를 대체합니다. [Middleware](middleware.md#middleware-and-responses)에서도 `next`가 반환하는 응답에 쿠키를 첨부할 수 있습니다.
 
 <a name="cookie-attributes"></a>
 <!-- ### Cookie attributes -->

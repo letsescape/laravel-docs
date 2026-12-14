@@ -279,7 +279,7 @@ counter, err := countVisit.Run(r, redis.Connection(r, "default"), []string{"firs
 ```
 
 <!-- To learn more about writing Redis scripts, check out the [Redis Lua scripting documentation](https://redis.io/docs/latest/develop/programmability/eval-intro/). -->
-Redis 스크립트 작성에 대해 자세히 알아보려면 [Redis Lua scripting documentation](https://redis.io/docs/latest/develop/programmability/eval-intro/)을 참고하세요.
+Redis 스크립트 작성에 대해 자세히 알아보려면 [Redis Lua scripting documentation](https://redis.io/docs/latest/develop/programmability/eval-intro/)를 참고하세요.
 
 <a name="pubsub"></a>
 <!-- ## Pub / Sub -->

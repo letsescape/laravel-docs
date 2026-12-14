@@ -79,7 +79,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 ```
 
 <!-- `auth.Allow` returns `nil` when its argument is true, and otherwise a denial with a `403` and the message "This action is unauthorized." There's nothing to register: you import the `policies` package wherever you check an ability. -->
-`auth.Allow`는 인수가 참이면 `nil`을 반환하고, 그렇지 않으면 `403` 및 "이 작업을 수행할 권한이 없습니다."라는 메시지가 포함된 거부 결과를 반환합니다. 등록할 것은 없습니다. 어빌리티를 확인하는 곳에서 `policies` 패키지를 가져오기만 하면 됩니다.
+`auth.Allow`는 인수가 참이면 `nil`을 반환하고, 그렇지 않으면 `403` 및 "This action is unauthorized."라는 메시지가 포함된 거부 결과를 반환합니다. 등록할 것은 없습니다. 어빌리티를 확인하는 곳에서 `policies` 패키지를 가져오기만 하면 됩니다.
 
 <!-- Name each function after the action and the record, such as `ViewPost`, `CreatePost`, `UpdatePost`, and `DeletePost`. -->
 각 함수의 이름은 `ViewPost`, `CreatePost`, `UpdatePost`, `DeletePost`처럼 작업과 레코드를 따라 지으세요.
@@ -89,7 +89,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 ### Denying with a message
 
 <!-- A plain "This action is unauthorized." doesn't tell the user what went wrong. To tell them why they can't act, return a denial of your own with `auth.Deny`: -->
-단순히 "이 작업을 수행할 권한이 없습니다."라고만 하면 사용자는 무엇이 잘못되었는지 알 수 없습니다. 작업을 수행할 수 없는 이유를 알려주려면 `auth.Deny`으로 직접 정의한 거부 결과를 반환하세요:
+단순히 "This action is unauthorized."라고만 하면 사용자는 무엇이 잘못되었는지 알 수 없습니다. 작업을 수행할 수 없는 이유를 알려주려면 `auth.Deny`으로 직접 정의한 거부 결과를 반환하세요:
 
 ```go
 func UpdatePost(post *models.Post) auth.Ability[models.User] {
@@ -116,10 +116,10 @@ func UpdatePost(post *models.Post) auth.Ability[models.User] {
 -->
 | 함수 | 거부된 사용자에게 표시되는 내용 |
 | --- | --- |
-| `auth.Allow(false)` | "이 작업은 권한이 없습니다."라는 메시지가 포함된 `403` |
+| `auth.Allow(false)` | "This action is unauthorized."라는 메시지가 포함된 `403` |
 | `auth.Deny("...")` | 메시지가 포함된 `403`. |
 | `auth.DenyAsNotFound()` | 레코드가 존재하지 않는 것처럼 `404`을 받습니다. |
-| `auth.DenyWithStatus(401)` | 지정된 상태와 해당 상태의 표준 메시지(예: "권한 없음"). |
+| `auth.DenyWithStatus(401)` | 지정된 상태와 해당 상태의 표준 메시지(예: "Unauthorized"). |
 
 <!-- Use `DenyAsNotFound` to hide records from users who shouldn't know they exist, such as another team's projects. -->
 다른 팀의 프로젝트처럼 사용자가 존재를 알아서는 안 되는 레코드를 숨기려면 `DenyAsNotFound`를 사용하세요.

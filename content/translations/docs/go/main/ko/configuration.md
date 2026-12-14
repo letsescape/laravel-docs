@@ -31,7 +31,7 @@
 ## Introduction
 
 <!-- Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code. -->
-애플리케이션에는 데이터베이스 인증 정보, 메일 서버, 호출하는 서비스의 키처럼 로컬 컴퓨터와 서버에서 서로 다른 설정이 필요합니다. Laravel은 이러한 설정 대부분을 환경 변수에서 읽으므로 설정 코드를 작성할 일은 거의 없습니다.
+애플리케이션에는 데이터베이스 자격 증명, 메일 서버, 호출하는 서비스의 키처럼 로컬 컴퓨터와 서버에서 서로 다른 설정이 필요합니다. Laravel은 이러한 설정 대부분을 환경 변수에서 읽으므로 설정 코드를 작성할 일은 거의 없습니다.
 
 <!-- Laravel gives your code the settings as a typed `config.Config` struct. Each setting is a field, such as `cfg.App.Debug`, so a misspelled setting fails to compile instead of quietly reading an empty value. -->
 Laravel은 타입이 지정된 `config.Config` 구조체로 코드에 설정을 제공합니다. 각 설정은 `cfg.App.Debug` 같은 필드이므로 설정 이름에 오타가 있으면 아무런 알림 없이 빈 값을 읽는 대신 컴파일에 실패합니다.
@@ -41,7 +41,7 @@ Laravel은 타입이 지정된 `config.Config` 구조체로 코드에 설정을 
 ## Environment configuration
 
 <!-- It's often helpful to have different settings depending on where your application runs. For example, you may use the memory cache on your machine and Redis in production. -->
-애플리케이션이 실행되는 위치에 따라 설정을 다르게 지정하면 유용할 때가 많습니다. 예를 들어 로컬 컴퓨터에서는 메모리 캐시를 사용하고 프로덕션에서는 Redis를 사용할 수 있습니다.
+애플리케이션이 실행되는 위치에 따라 다른 설정을 사용하면 유용합니다. 예를 들어 로컬 컴퓨터에서는 메모리 캐시를 사용하고 운영 환경에서는 Redis를 사용할 수 있습니다.
 
 <!-- Laravel reads environment variables from the process and from the `.env` file in your application's root directory. A new application includes a `.env.example` file with the most common variables, and `go run . key:generate` copies it to `.env` for you: -->
 Laravel은 프로세스와 애플리케이션 루트 디렉터리의 `.env` 파일에서 환경 변수를 읽습니다. 새 애플리케이션에는 가장 일반적으로 쓰이는 변수가 담긴 `.env.example` 파일이 포함되며, `go run . key:generate` 명령이 이 파일을 `.env` 파일로 복사해 줍니다:
@@ -316,7 +316,7 @@ func Index(r *web.Request) *web.Response {
 ## Debug mode
 
 <!-- `APP_DEBUG` controls how much the visitor sees when something goes wrong. With debug mode on, a server error's [error page](errors.md#debug-mode) shows the error's message and type, and a panic's stack. With debug mode off, the page says only "Server Error". Your application's `.env.example` turns debug mode on for local development, and debug mode stays off unless you turn it on. -->
-`APP_DEBUG`는 문제가 발생했을 때 방문자에게 표시되는 정보의 양을 제어합니다. 디버그 모드를 켜면 서버 오류의 [error page](errors.md#debug-mode)에 오류 메시지와 유형, 패닉의 스택이 표시됩니다. 디버그 모드를 끄면 페이지에 "서버 오류"만 표시됩니다. 애플리케이션의 `.env.example`는 로컬 개발을 위해 디버그 모드를 켜며, 직접 켜지 않으면 디버그 모드는 꺼진 상태로 유지됩니다.
+`APP_DEBUG`는 문제가 발생했을 때 방문자에게 표시되는 정보의 양을 제어합니다. 디버그 모드를 켜면 서버 오류의 [error page](errors.md#debug-mode)에 오류 메시지와 유형, 패닉의 스택이 표시됩니다. 디버그 모드를 끄면 페이지에 "Server Error"만 표시됩니다. 애플리케이션의 `.env.example`는 로컬 개발을 위해 디버그 모드를 켜며, 직접 켜지 않으면 디버그 모드는 꺼진 상태로 유지됩니다.
 
 <!--
 > [!WARNING]
@@ -341,7 +341,7 @@ logo := config.From(ctx).App.PublicPath("images", "logo.svg")
 Laravel은 애플리케이션의 기본 경로에서 이 디렉터리들을 찾으며, [`web.File` and `web.Download`](responses.md#files)에 전달한 상대 경로도 기본 경로를 기준으로 해석합니다. 개발 중에는 어느 디렉터리에서 `go run` 또는 `go test`를 실행하든 `go.mod` 파일이 있는 디렉터리가 기본 경로입니다. 배포된 바이너리 옆에는 `go.mod` 파일이 없으므로, 바이너리를 실행한 디렉터리가 기본 경로가 됩니다.
 
 <!-- If a process manager starts your binary from somewhere else, set `APP_BASE_PATH` to the directory that holds `public` and `storage`: -->
-프로세스 관리자가 다른 위치에서 바이너리를 실행한다면, `APP_BASE_PATH`를 `public` 및 `storage`가 있는 디렉터리로 설정하세요:
+프로세스 관리자가 다른 위치에서 바이너리를 시작한다면 `APP_BASE_PATH`를 `public`과 `storage`가 있는 디렉터리로 설정합니다.
 
 ```ini
 APP_BASE_PATH=/var/www/app

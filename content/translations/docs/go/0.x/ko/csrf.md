@@ -57,7 +57,7 @@ Laravel은 기본적으로 이러한 요청으로부터 애플리케이션을 �
 ## Sending the token
 
 <!-- Most requests from your own pages pass the `Sec-Fetch-Site` check, so `ValidateCSRFToken` never needs to look at their CSRF token. However, older browsers don't send the `Sec-Fetch-Site` header, and no browser sends it over plain HTTP, so those requests must carry the token instead. To make sure every request works, send the CSRF token from all of your forms and JavaScript requests. -->
-자체 페이지의 대부분 요청은 `Sec-Fetch-Site` 검사를 통과하므로 `ValidateCSRFToken`이 토큰을 볼 필요가 없습니다. 하지만 구형 브라우저는 `Sec-Fetch-Site`를 보내지 않고 일반 HTTP에서는 모든 브라우저가 보내지 않으므로 이런 요청에는 토큰이 필요합니다. 모든 요청이 동작하도록 모든 폼과 JavaScript 요청에 CSRF 토큰을 보냅니다.
+자체 페이지에서 보내는 대부분의 요청은 `Sec-Fetch-Site` 검사를 통과하므로 `ValidateCSRFToken`는 해당 요청의 CSRF 토큰을 확인할 필요가 없습니다. 하지만 오래된 브라우저는 `Sec-Fetch-Site` 헤더를 보내지 않으며, 어떤 브라우저도 일반 HTTP에서는 이 헤더를 보내지 않으므로 이러한 요청에는 대신 토큰을 포함해야 합니다. 모든 요청이 정상적으로 작동하도록 모든 폼과 JavaScript 요청에서 CSRF 토큰을 보내세요.
 
 <a name="forms"></a>
 <!-- ### Forms -->
@@ -113,7 +113,7 @@ fetch("/messages", {
 웹훅에는 세션이 거의 필요 없으므로 보통 CSRF 보호를 적용하지 않는 `routes/api.go`가 적합합니다. `routes/web.go`에 두려면 `ValidateCSRFToken`에서 제외할 수 있습니다.
 
 <!-- To exclude several URIs at once, such as every webhook route, replace the `ValidateCSRFToken` middleware in `bootstrap/app.go` with one that lists the URIs to skip. A `*` matches any part of a URI, so `stripe/*` excludes `/stripe/webhook`, `/stripe/refunds`, and every other URI under `/stripe`: -->
-모든 웹훅처럼 여러 URI를 제외하려면 `bootstrap/app.go`의 `ValidateCSRFToken`을 제외 목록이 있는 것으로 교체합니다. `*`는 URI의 어떤 부분에도 일치하므로 `stripe/*`는 `/stripe/webhook`, `/stripe/refunds`와 `/stripe` 아래 모든 URI를 제외합니다.
+모든 웹훅 라우트처럼 여러 URI를 한 번에 제외하려면 `bootstrap/app.go`의 `ValidateCSRFToken` 미들웨어를 건너뛸 URI 목록이 지정된 미들웨어로 교체하세요. `*`는 URI의 어떤 부분과도 일치하므로, `stripe/*`는 `/stripe/webhook`, `/stripe/refunds` 및 `/stripe` 아래의 다른 모든 URI를 제외합니다:
 
 ```go
 import (

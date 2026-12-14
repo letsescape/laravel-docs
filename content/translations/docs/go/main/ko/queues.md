@@ -377,7 +377,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 ```
 
 <!-- When you write a job by hand, add it to `jobs.All` yourself: -->
-작업을 직접 작성할 때는 `jobs.All`에 직접 추가하세요:
+직접 작성한 잡은 `jobs.All`에도 직접 추가하세요.
 
 ```go
 // jobs/jobs.go
@@ -697,7 +697,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 | 옵션 | 의미 | 기본값 |
 | --- | --- | --- |
 | `Queue` | 작업을 디스패치할 때 다른 큐를 지정하지 않는 한 작업이 들어가는 큐 | 연결의 큐 |
-| `Tries` | 릴리스를 포함하여 작업이 실행될 수 있는 횟수 | `1` |
+| `Tries` | 큐로 반환하는 경우를 포함하여 작업이 실행될 수 있는 횟수 | `1` |
 | `Backoff` | 각 재시도 전 대기 시간 | 대기 없음 |
 | `Timeout` | 한 번의 실행에 허용되는 시간 | 60초 |
 | `RetryFor` | 디스패치된 후 작업이 다시 계속 실행될 수 있는 시간. `Tries`을 대체함 | 제한 없음 |

@@ -301,7 +301,7 @@ Laravel은 요청이 수행하는 작업을 더 이상 아무도 필요로 하�
 Go는 실행 중인 함수를 외부에서 중지할 수 없으므로 컨텍스트를 취소해도 핸들러가 종료되지는 않습니다. 대신 컨텍스트를 감시하는 작업이 종료됩니다. 예를 들어 `r`을 전달받은 쿼리는 곧 오류를 반환하고, 핸들러는 그 오류로 실패하며, Laravel은 오류를 보고하지 않고 응답합니다. 핸들러가 잘못한 일은 없기 때문입니다. 따라서 모든 쿼리와 호출에 `r`을 전달하는 핸들러에는 타임아웃과 종료를 처리하기 위한 다른 코드가 필요하지 않습니다.
 
 <!-- A loop that only computes, without waiting on a query or a call, never sees the cancellation. If the loop runs long, check the context yourself on each pass: -->
-쿼리나 호출을 기다리지 않고 계산만 하는 루프는 취소를 전혀 감지하지 못합니다. 루프가 오래 실행된다면 반복할 때마다 직접 컨텍스트를 확인하세요:
+쿼리나 호출을 기다리지 않고 계산만 하는 루프는 취소를 감지하지 못합니다. 오래 실행되는 루프라면 반복할 때마다 직접 컨텍스트를 확인하세요.
 
 ```go
 for _, row := range rows {
@@ -339,7 +339,7 @@ if errors.Is(context.Cause(r), web.ErrShutdown) {
 ## Running work after the response
 
 <!-- Some cleanup shouldn't make the visitor wait, such as removing a temporary file that a download sent. Register the cleanup with `r.OnFinish`, and Laravel runs it once the response has been sent, whether the request succeeded or failed: -->
-다운로드로 전송한 임시 파일을 삭제하는 것과 같은 일부 정리 작업 때문에 방문자가 기다리게 해서는 안 됩니다. `r.OnFinish`으로 정리 작업을 등록하면 요청의 성공 여부와 관계없이 응답을 보낸 후 Laravel이 실행합니다:
+다운로드로 전송한 임시 파일을 삭제하는 등의 정리 작업 때문에 방문자를 기다리게 해서는 안 됩니다. `r.OnFinish`에 정리 작업을 등록하면 요청의 성공 여부와 관계없이 응답 전송 후 Laravel이 실행합니다.
 
 ```go
 package reports

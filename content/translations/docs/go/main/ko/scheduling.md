@@ -54,7 +54,7 @@
 애플리케이션의 일부 작업은 요청에 대한 응답이 아니라 정해진 시간에 실행됩니다. 주간 요약을 보내거나 매일 밤 오래된 레코드를 삭제하는 작업이 그 예입니다. 이전에는 이러한 작업마다 서버에 cron 항목을 작성했을 수 있습니다. 이렇게 하면 일정이 소스 관리 시스템 대신 서버에 보관되므로, 일정을 확인하거나 변경할 때마다 서버에 로그인해야 합니다.
 
 <!-- Laravel's scheduler lets you define your schedule in your application's code, next to the commands it runs. The schedule goes through code review and deploys with the rest of your application, and your server needs only one cron entry, which runs the scheduler every minute. -->
-Laravel의 스케줄러를 사용하면 애플리케이션 코드에서 실행할 명령 옆에 일정을 정의할 수 있습니다. 일정은 코드 리뷰를 거치고 애플리케이션의 나머지 부분과 함께 배포되며, 서버에는 매분 스케줄러를 실행하는 cron 항목 하나만 있으면 됩니다.
+Laravel 스케줄러를 사용하면 실행할 명령어 옆에 애플리케이션 코드로 일정을 정의할 수 있습니다. 일정도 코드 리뷰를 거쳐 다른 애플리케이션 코드와 함께 배포됩니다. 서버에는 매분 스케줄러를 실행하는 cron 항목 하나만 필요합니다.
 
 <a name="defining-schedules"></a>
 <!-- ## Defining schedules -->
@@ -105,21 +105,21 @@ s.Exec("node", "scripts/report.js").Hourly()
 ```
 
 <!-- If a command line needs a shell's pipes or redirects, use `Shell`: -->
-명령줄에 셸의 파이프나 리디렉션이 필요하면 `Shell`를 사용하세요:
+명령줄에 셸 파이프나 리다이렉션이 필요하면 `Shell`을 사용하세요.
 
 ```go
 s.Shell("node scripts/report.js | gzip > storage/report.gz").Daily()
 ```
 
 <!-- Pass `Shell` only command lines you wrote, never user input. Every process runs in your application's base directory, so relative paths start there. -->
-`Shell`에는 직접 작성한 명령줄만 전달하고, 사용자 입력은 절대 전달하지 마세요. 모든 프로세스는 애플리케이션의 기본 디렉터리에서 실행되므로 상대 경로는 해당 디렉터리를 기준으로 합니다.
+`Shell`에는 직접 작성한 명령줄만 전달하고 사용자 입력은 절대 전달하지 마세요. 모든 프로세스는 애플리케이션의 기본 디렉터리에서 실행되므로 상대 경로는 이 디렉터리를 기준으로 합니다.
 
 <a name="scheduling-queued-jobs"></a>
 <!-- ### Scheduling queued jobs -->
 ### Scheduling queued jobs
 
 <!-- A scheduled function runs inside the `schedule:run` process, so a deploy or a crash can stop the function partway through. For work that takes more than a few seconds, schedule a [queued job](queues.md) with `Job`. When the task is due, the scheduler pushes the job onto your queue, and a worker runs it: -->
-예약된 함수는 `schedule:run` 프로세스 내에서 실행되므로 배포나 비정상 종료로 인해 실행 도중 중단될 수 있습니다. 몇 초 이상 걸리는 작업은 `Job`를 사용하여 [queued job](queues.md)을 예약하세요. 실행 시간이 되면 스케줄러가 작업을 큐에 넣고 워커가 실행합니다:
+예약된 함수는 `schedule:run` 프로세스 안에서 실행되므로 배포나 비정상 종료로 중간에 멈출 수 있습니다. 몇 초 이상 걸리는 처리는 `Job`으로 [queued job](queues.md)을 예약하세요. 실행 시각이 되면 스케줄러가 잡을 큐에 넣고 워커가 실행합니다.
 
 ```go
 s.Job(jobs.SendWeeklyDigest{}).WeeklyOn(time.Monday, "08:00")
@@ -133,7 +133,7 @@ s.Job(jobs.SendWeeklyDigest{}).WeeklyOn(time.Monday, "08:00")
 ## Running the scheduler
 
 <!-- The `schedule:run` command starts every task that's due in the current minute. On your server, add one cron entry that runs it every minute, using your built binary: -->
-`schedule:run` 명령은 현재 분에 실행하도록 예약된 모든 작업을 시작합니다. 서버에 빌드한 바이너리를 사용하여 매분 이 명령을 실행하는 cron 항목 하나를 추가하세요:
+`schedule:run` 명령어는 현재 분에 실행할 모든 작업을 시작합니다. 서버에는 빌드한 바이너리로 이 명령어를 매분 실행하는 cron 항목 하나를 추가하세요.
 
 ```cron
 * * * * * cd /path/to/your-app && ./app schedule:run >> /dev/null 2>&1
@@ -212,7 +212,7 @@ go run . schedule:list
 | `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1월 1일 자정 또는 지정한 월, 일, 시간 |
 
 <!-- You may narrow a frequency to certain days of the week with `Weekdays`, `Weekends`, or `Mondays` through `Sundays`. `Days(time.Sunday, time.Wednesday)` picks the days you name, and `At("13:00")` sets the time of day. This task runs every Monday at 13:00: -->
-`Weekdays`, `Weekends` 또는 `Mondays`부터 `Sundays`까지의 메서드로 실행 주기를 특정 요일로 제한할 수 있습니다. `Days(time.Sunday, time.Wednesday)`는 지정한 요일을 선택하고, `At("13:00")`는 하루 중 실행 시각을 설정합니다. 이 작업은 매주 월요일 13:00에 실행됩니다:
+`Weekdays`, `Weekends`, `Mondays`부터 `Sundays`까지의 메서드로 주기를 특정 요일에 한정할 수 있습니다. `Days(time.Sunday, time.Wednesday)`는 지정한 요일을 선택하고 `At("13:00")`는 하루 중 시각을 설정합니다. 다음 작업은 매주 월요일 13:00에 실행됩니다.
 
 ```go
 s.Command("reports:generate").Weekly().Mondays().At("13:00")
@@ -237,7 +237,7 @@ s.Command("emails:send").Daily().Environments("staging", "production")
 ```
 
 <!-- `When` runs a task only when a function of yours returns `true`, and `Skip` skips the task when its function returns `true`. If you add several `When` functions, the task runs only when every one of them returns `true`. A function that returns an error fails the task. For example, this task skips Christmas Day: -->
-`When`는 사용자가 작성한 함수가 `true`를 반환할 때만 작업을 실행하고, `Skip`는 해당 함수가 `true`를 반환하면 작업을 건너뜁니다. `When` 함수를 여러 개 추가하면 모든 함수가 `true`를 반환할 때만 작업이 실행됩니다. 함수가 오류를 반환하면 작업이 실패합니다. 예를 들어, 이 작업은 크리스마스 당일에는 실행을 건너뜁니다:
+`When`은 지정한 함수가 `true`를 반환할 때만 작업을 실행하고, `Skip`은 함수가 `true`를 반환하면 건너뜁니다. `When` 함수를 여러 개 추가하면 모두 `true`를 반환해야 작업이 실행됩니다. 함수가 오류를 반환하면 작업이 실패합니다. 예를 들어 다음 작업은 크리스마스에 실행하지 않습니다.
 
 ```go
 s.Command("emails:send").Daily().Skip(func(ctx context.Context) (bool, error) {
@@ -266,7 +266,7 @@ s.Command("reports:send").Timezone("America/Chicago").DailyAt("08:00")
 ## Preventing overlap
 
 <!-- By default, a task starts even if its previous run is still going. To skip a run while an earlier one is still in progress, use `WithoutOverlapping`: -->
-기본적으로 작업은 이전 실행이 아직 진행 중이어도 시작됩니다. 이전 실행이 진행 중일 때 실행을 건너뛰려면 `WithoutOverlapping`를 사용하세요:
+기본적으로 작업은 이전 실행이 진행 중이어도 시작합니다. 이전 실행이 끝나지 않았다면 새 실행을 건너뛰려면 `WithoutOverlapping`을 사용하세요.
 
 ```go
 s.Command("emails:send").EveryMinute().WithoutOverlapping()
@@ -287,14 +287,14 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 ```
 
 <!-- The lock expires after 24 hours, in case a crash leaves it behind. To choose a shorter time, use `WithoutOverlappingFor` with a length longer than the task's longest run: -->
-비정상 종료로 잠금이 남는 경우에 대비해 잠금은 24시간 후에 만료됩니다. 더 짧은 시간을 지정하려면 `WithoutOverlappingFor`을 사용하되, 작업의 최장 실행 시간보다 긴 기간을 지정하세요:
+비정상 종료로 잠금이 남는 경우에 대비해 잠금은 24시간 후에 만료됩니다. 더 짧은 시간을 지정하려면 작업의 최대 실행 시간보다 긴 기간을 `WithoutOverlappingFor`에 지정하세요:
 
 ```go
 s.Call("prune-recent-users", pruneRecentUsers).EveryMinute().WithoutOverlappingFor(10 * time.Minute)
 ```
 
 <!-- If a crash leaves a task's lock behind, the `schedule:clear-cache` command releases the overlap locks of every task. Run it only to recover from a crash, because it also releases the locks of tasks that are still running: -->
-비정상 종료로 작업의 잠금이 남으면 `schedule:clear-cache` 명령으로 모든 작업의 중복 실행 방지 잠금을 해제할 수 있습니다. 아직 실행 중인 작업의 잠금도 해제하므로, 비정상 종료에서 복구할 때만 실행하세요:
+비정상 종료로 작업 잠금이 남았다면 `schedule:clear-cache` 명령어로 모든 작업의 중복 실행 방지 잠금을 해제할 수 있습니다. 실행 중인 작업의 잠금도 해제하므로 비정상 종료에서 복구할 때만 실행하세요.
 
 ```shell
 go run . schedule:clear-cache
@@ -305,14 +305,14 @@ go run . schedule:clear-cache
 ## Running on one runner
 
 <!-- When `schedule:run` runs on several servers, every server runs every task. For example, if three servers run the scheduler, your Friday evening report is generated three times. `OnOneRunner` lets only one server run the task each minute: -->
-여러 서버에서 `schedule:run`이 실행되면 모든 서버가 모든 작업을 실행합니다. 예를 들어 서버 세 대가 스케줄러를 실행하면 금요일 저녁 보고서가 세 번 생성됩니다. `OnOneRunner`을 사용하면 매분 서버 한 대만 작업을 실행합니다:
+여러 서버에서 `schedule:run`을 실행하면 모든 서버가 모든 작업을 실행합니다. 예를 들어 세 서버가 스케줄러를 실행하면 금요일 저녁 보고서가 세 번 생성됩니다. `OnOneRunner`는 매분 한 서버만 작업을 실행하게 합니다.
 
 ```go
 s.Command("reports:generate").Fridays().At("17:00").OnOneRunner()
 ```
 
 <!-- The first server to reach the task takes a lock in your cache for that minute, and the other servers skip the task. Every server must share the same cache store, so set the store up as [preventing overlap](#preventing-overlap) describes. -->
-작업에 가장 먼저 도달한 서버가 해당 분에 대한 잠금을 캐시에 획득하고, 다른 서버는 작업을 건너뜁니다. 모든 서버가 같은 캐시 저장소를 공유해야 하므로, [preventing overlap](#preventing-overlap)에 설명된 대로 저장소를 설정하세요.
+작업에 먼저 도달한 서버가 해당 분의 잠금을 캐시에서 획득하고 다른 서버는 작업을 건너뜁니다. 모든 서버가 같은 캐시 저장소를 공유해야 하므로 [preventing overlap](#preventing-overlap)에 설명된 대로 저장소를 설정하세요.
 
 <!-- Servers recognize a task by its name, its schedule, and the command it runs. If you schedule one function or job type several times with different values, give each task its own name. For a job, set the name with `Name`: -->
 서버는 작업의 이름, 일정, 실행하는 명령으로 작업을 식별합니다. 하나의 함수나 작업 유형을 서로 다른 값으로 여러 번 예약한다면 각 작업에 고유한 이름을 지정하세요. 작업의 경우 `Name`으로 이름을 설정하세요:
@@ -339,7 +339,7 @@ s.Command("statements:send").Hourly()
 ```
 
 <!-- Here, `statements:send` waits for `accounts:reconcile` to finish, but `accounts:reconcile` doesn't wait for `reports:generate`, which started before it. If several steps must always run together, put them in one function or command. -->
-여기서 `statements:send`는 `accounts:reconcile`이 끝날 때까지 기다리지만, `accounts:reconcile`는 자신보다 먼저 시작된 `reports:generate`을 기다리지 않습니다. 여러 단계를 항상 함께 실행해야 한다면 하나의 함수나 명령에 넣으세요.
+여기서 `statements:send`는 `accounts:reconcile`이 끝나기를 기다리지만, `accounts:reconcile`은 먼저 시작한 `reports:generate`를 기다리지 않습니다. 여러 단계가 항상 함께 실행되어야 한다면 하나의 함수나 명령어에 넣으세요.
 
 <a name="sub-minute-tasks"></a>
 <!-- ## Sub-minute tasks -->
@@ -353,7 +353,7 @@ s.Command("orders:sync").EveryTenSeconds()
 ```
 
 <!-- When a sub-minute task is due, `schedule:run` keeps running for the rest of the minute and repeats the task within it. The other frequency methods still pick the minutes, so `EveryTenSeconds().Weekdays()` repeats only on weekdays. If a repeat comes due while the previous run is still going, the scheduler skips that repeat. Keep sub-minute tasks short by [scheduling a queued job](#scheduling-queued-jobs) for longer work, and use [`OnOneRunner`](#running-on-one-runner) when several servers run the scheduler. -->
-1분 미만 간격의 작업을 실행할 시간이 되면 `schedule:run`는 해당 분의 남은 시간 동안 계속 실행되면서 작업을 반복합니다. 다른 주기 메서드는 여전히 실행할 분을 선택하므로 `EveryTenSeconds().Weekdays()`는 평일에만 반복됩니다. 이전 실행이 아직 진행 중일 때 다음 반복 실행 시간이 되면 스케줄러는 해당 반복 실행을 건너뜁니다. 오래 걸리는 작업에는 [scheduling a queued job](#scheduling-queued-jobs) 방식을 사용하여 1분 미만 간격의 작업을 짧게 유지하고, 여러 서버에서 스케줄러를 실행할 때는 [`OnOneRunner`](#running-on-one-runner)을 사용하세요.
+1분 미만 주기 작업의 실행 시점이 되면, `schedule:run`는 해당 분의 남은 시간 동안 계속 실행되며 그 안에서 작업을 반복합니다. 다른 주기 메서드는 여전히 실행할 분을 선택하므로, `EveryTenSeconds().Weekdays()`는 평일에만 반복됩니다. 이전 실행이 아직 진행 중일 때 다음 반복 실행 시점이 되면 스케줄러는 해당 반복을 건너뜁니다. 오래 걸리는 작업에는 [scheduling a queued job](#scheduling-queued-jobs) 방식을 사용해 1분 미만 주기 작업을 짧게 유지하고, 여러 서버에서 스케줄러를 실행할 때는 [`OnOneRunner`](#running-on-one-runner)를 사용하세요.
 
 <!-- Because `schedule:run` keeps running, a process that started before a deploy runs your old code until its minute ends. To stop the process sooner, send it `SIGTERM` from your deploy script. The process then stops starting repeats and waits for the runs in progress to finish. -->
 `schedule:run`가 계속 실행되므로 배포 전에 시작된 프로세스는 해당 분이 끝날 때까지 이전 코드를 실행합니다. 프로세스를 더 일찍 중지하려면 배포 스크립트에서 해당 프로세스에 `SIGTERM`을 보내세요. 그러면 프로세스는 반복 실행을 더 이상 시작하지 않고 진행 중인 실행이 끝날 때까지 기다립니다.
@@ -366,7 +366,7 @@ s.Command("orders:sync").EveryTenSeconds()
 ## Task output
 
 <!-- The scheduler discards what a command, program, or shell command prints. To keep the output, use `SendOutputTo`, which replaces a file's contents with the output, or `AppendOutputTo`, which adds the output to the end of a file. A relative path starts at your application's base directory, and the file's directory must already exist: -->
-스케줄러는 명령, 프로그램 또는 셸 명령이 출력하는 내용을 버립니다. 출력을 보관하려면 파일 내용을 출력으로 대체하는 `SendOutputTo` 또는 파일 끝에 출력을 추가하는 `AppendOutputTo`을 사용하세요. 상대 경로는 애플리케이션의 기본 디렉터리를 기준으로 하며, 파일이 위치할 디렉터리는 이미 존재해야 합니다:
+스케줄러는 명령어, 프로그램, 셸 명령어의 출력을 버립니다. 출력을 보관하려면 파일 내용을 출력으로 바꾸는 `SendOutputTo`나 파일 끝에 덧붙이는 `AppendOutputTo`를 사용하세요. 상대 경로는 애플리케이션의 기본 디렉터리를 기준으로 하며, 파일을 담을 디렉터리는 미리 존재해야 합니다.
 
 ```go
 s.Command("emails:send").Daily().SendOutputTo("storage/logs/emails.log")
@@ -449,7 +449,7 @@ func (Package) Register(app *laravel.Registrar) error {
 ```
 
 <!-- Here, `GenerateReport` is the package's command. To learn more about writing packages, check out the [package guide](packages.md). -->
-여기서 `GenerateReport`는 패키지의 명령어입니다. 패키지 작성에 대해 자세히 알아보려면 [package guide](packages.md)를 참고하세요.
+여기서 `GenerateReport`는 패키지의 명령어입니다. 패키지 작성에 관한 자세한 내용은 [package guide](packages.md)를 참고하세요.
 
 <a name="ticks"></a>
 <!-- ## Ticks -->

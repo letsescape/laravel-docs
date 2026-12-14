@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- The `hash` package hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`hash` 패키지는 bcrypt로 사용자 비밀번호를 해싱합니다. Bcrypt는 해싱 시간을 조절하고 하드웨어가 빨라질수록 늘릴 수 있어 비밀번호에 적합합니다. 비밀번호 해싱은 느릴수록 좋습니다. 추측 한 번에 시간이 오래 걸릴수록 공격자가 훔친 해시를 해독하는 데도 더 오래 걸립니다.
+`hash` 패키지는 bcrypt로 사용자의 비밀번호를 해싱합니다. Bcrypt는 해싱에 걸리는 시간을 조정할 수 있고 하드웨어가 빨라질수록 그 시간을 늘릴 수 있어 비밀번호에 적합한 선택입니다. 비밀번호를 해싱할 때는 느릴수록 좋습니다. 비밀번호를 추측할 때마다 걸리는 시간이 길수록 공격자가 탈취한 해시를 해독하는 데 필요한 시간도 길어집니다.
 
 <!-- In most applications, you won't need to call the `hash` package often. [Authentication](authentication.md) checks password hashes when users log in, upgrades them automatically, and hashes new passwords when users change them. Call `hash.Make` yourself when you create a user, such as in a sign-up handler or a seeder. -->
 대부분의 애플리케이션에서는 `hash` 패키지를 자주 호출할 필요가 없습니다. [Authentication](authentication.md)은 로그인 시 해시를 확인하고 자동으로 갱신하며 비밀번호 변경 시 새 비밀번호를 해싱합니다. 가입 핸들러나 시더 등에서 사용자를 생성할 때 `hash.Make`를 직접 호출하세요.
@@ -99,10 +99,10 @@ func Store(r *web.Request) *web.Response {
 #### Password length
 
 <!-- Bcrypt uses only the first 72 bytes of a password, so `Make` refuses a longer one with `hash.ErrTooLong`, which responds with a `422` error page rather than sending the user back to the form. Give your password fields the `hash.Password` rule, as the sign-up form above does. A long password then fails validation instead, and the user sees "The password field must not be greater than 72 bytes." on the password field. -->
-Bcrypt는 비밀번호의 처음 72바이트만 사용하므로 `Make`는 더 긴 값을 `hash.ErrTooLong`으로 거부합니다. 이 오류는 사용자를 폼으로 돌려보내지 않고 `422` 오류 페이지로 응답합니다. 위 가입 폼처럼 비밀번호 필드에 `hash.Password` 규칙을 지정하세요. 그러면 긴 비밀번호는 유효성 검증에서 실패하고, 사용자에게 비밀번호 필드에서 "비밀번호 필드는 72바이트를 초과할 수 없습니다."라는 메시지가 표시됩니다.
+Bcrypt는 비밀번호의 처음 72바이트만 사용하므로 `Make`는 더 긴 값을 `hash.ErrTooLong`으로 거부합니다. 이 오류는 사용자를 폼으로 돌려보내지 않고 `422` 오류 페이지로 응답합니다. 위 가입 폼처럼 비밀번호 필드에 `hash.Password` 규칙을 지정하세요. 그러면 긴 비밀번호는 유효성 검증에서 실패하고, 사용자에게 비밀번호 필드에서 "The password field must not be greater than 72 bytes."라는 메시지가 표시됩니다.
 
 <!-- `rule.Max(72)` isn't enough, because it counts characters, and a character outside ASCII takes more than one byte. For example, a passphrase of 25 Japanese characters passes `rule.Max(72)`, but it takes 75 bytes. -->
-`rule.Max(72)`는 문자 수를 세므로 충분하지 않습니다. ASCII 외의 문자는 1바이트보다 큽니다. 예를 들어 일본어 25글자로 된 패스프레이즈은 `rule.Max(72)`를 통과하지만 75바이트를 차지합니다.
+`rule.Max(72)`는 문자 수를 세므로 충분하지 않습니다. ASCII 외의 문자는 1바이트보다 큽니다. 예를 들어 일본어 25글자로 된 패스프레이즈는 `rule.Max(72)`를 통과하지만 75바이트를 차지합니다.
 
 <a name="storing-hashes"></a>
 <!-- ### Storing hashes -->
@@ -148,7 +148,7 @@ if hash.Check(form.Password, user.Password) {
 ### Determining if a password needs to be rehashed
 
 <!-- When you raise `BCRYPT_ROUNDS`, the hashes already in your database keep their old rounds. `hash.NeedsRehash` returns `true` for a hash made with rounds other than your current setting. Hash the password again right after `Check` accepts it, while you still have the plain text: -->
-`BCRYPT_ROUNDS`를 늘려도 기존 데이터베이스 해시는 이전 라운드를 유지합니다. `hash.NeedsRehash`는 현재 설정과 다른 라운드로 만든 해시에 `true`를 반환합니다. `Check`가 승인한 직후 일반 텍스트가 있을 때 비밀번호를 다시 해싱하세요.
+`BCRYPT_ROUNDS`를 높여도 데이터베이스에 이미 저장된 해시는 기존 반복 횟수를 유지합니다. `hash.NeedsRehash`는 현재 설정과 다른 반복 횟수로 생성된 해시에 대해 `true`를 반환합니다. `Check`가 비밀번호를 올바른 것으로 확인한 직후, 아직 평문이 있을 때 비밀번호를 다시 해시하세요:
 
 ```go
 import (
@@ -175,4 +175,4 @@ if hash.Check(form.Password, user.Password) {
 ```
 
 <!-- `auth.Attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`auth.Attempt`가 이를 처리하므로 `BCRYPT_ROUNDS`를 늘린 뒤 각 사용자가 다음에 로그인하면 해시가 갱신됩니다. 새 해시는 [other devices](authentication.md#changing-a-password)에서도 로그아웃시키므로 라운드를 늘리면 각 사용자의 다른 기기를 한 번씩 로그아웃시킵니다.
+`auth.Attempt`가 이 작업을 대신 처리하므로, `BCRYPT_ROUNDS`를 높이면 각 사용자가 다음에 로그인할 때 해시가 업그레이드됩니다. 새 해시는 사용자를 [other devices](authentication.md#changing-a-password)에서도 로그아웃시키므로, 반복 횟수를 높이면 각 사용자는 다른 기기에서 한 번씩 로그아웃됩니다.

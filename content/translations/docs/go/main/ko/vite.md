@@ -99,7 +99,7 @@ laravel({
 ### In JavaScript and CSS
 
 <!-- When you import an image in a script, or refer to an image by a relative path in CSS, Vite puts a versioned copy in the build. For example, a page component might import the Laravel logo from `resources/images`: -->
-스크립트에서 이미지를 가져오거나 CSS에서 상대 경로로 이미지를 참조하면 Vite는 버전이 부여된 복사본을 빌드에 포함합니다. 예를 들어 페이지 컴포넌트에서 `resources/images`의 Laravel 로고를 가져올 수 있습니다:
+스크립트에서 이미지를 가져오거나 CSS에서 상대 경로로 이미지를 참조하면 Vite는 버전이 지정된 복사본을 빌드에 넣습니다. 예를 들어 페이지 컴포넌트에서 `resources/images`의 Laravel 로고를 가져올 수 있습니다.
 
 ```tsx
 import laravel from '../../images/laravel.svg';
@@ -110,7 +110,7 @@ export default function Welcome() {
 ```
 
 <!-- A relative path starts from the file that contains it, so `../../images` in a file in `resources/js/pages` points to `resources/images`. -->
-상대 경로는 해당 경로가 포함된 파일을 기준으로 하므로, `resources/js/pages`에 있는 파일의 `../../images`는 `resources/images`를 가리킵니다.
+상대 경로는 해당 경로가 작성된 파일을 기준으로 하므로 `resources/js/pages`에 있는 파일의 `../../images`는 `resources/images`를 가리킵니다.
 
 <a name="in-views"></a>
 <!-- ### In views -->
@@ -134,14 +134,14 @@ laravel({
 ```
 
 <!-- While the development server runs, `viteAsset` returns the server's URL for the file. If the build doesn't have the file, such as a file outside `assets` or one you added since your last build, the render fails with an error that names the file. `viteAsset` doesn't need a request, so it also works in [mail views](mail.md#mail-views) and in views that jobs render. -->
-개발 서버가 실행 중일 때 `viteAsset`는 해당 파일의 개발 서버 URL을 반환합니다. `assets` 외부의 파일이나 마지막 빌드 이후에 추가한 파일처럼 빌드에 해당 파일이 없다면, 파일 이름이 명시된 오류와 함께 렌더링이 실패합니다. `viteAsset`는 요청이 필요하지 않으므로 [mail views](mail.md#mail-views)와 작업이 렌더링하는 뷰에서도 작동합니다.
+개발 서버가 실행 중이면 `viteAsset`은 해당 파일의 개발 서버 URL을 반환합니다. `assets`에 포함되지 않은 파일이나 마지막 빌드 이후 추가한 파일처럼 빌드 결과에 파일이 없으면 파일명을 포함한 오류와 함께 렌더링이 실패합니다. `viteAsset`에는 요청이 필요하지 않으므로 [mail views](mail.md#mail-views)와 잡이 렌더링하는 뷰에서도 동작합니다.
 
 <a name="environment-variables"></a>
 <!-- ## Environment variables -->
 ## Environment variables
 
 <!-- Your scripts sometimes need a setting from your environment, such as the public key of an error tracker. Vite reads your `.env` file too, and passes the variables whose names start with `VITE_` to your scripts: -->
-스크립트에 오류 추적기의 공개 키와 같은 환경 설정이 필요할 때가 있습니다. Vite는 `.env` 파일도 읽으며, 이름이 `VITE_`로 시작하는 변수를 스크립트에 전달합니다:
+스크립트에 오류 추적 도구의 공개 키 같은 환경 설정값이 필요할 수 있습니다. Vite도 `.env` 파일을 읽으며 이름이 `VITE_`로 시작하는 변수를 스크립트에 전달합니다.
 
 ```ini
 VITE_SENTRY_DSN=https://4f2a9c1b@o1.ingest.sentry.io/7

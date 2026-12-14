@@ -236,7 +236,7 @@ func Update(r *web.Request) *web.Response {
 | 두 필드 모두 생략 | 없음 | 없음 |
 | `name`을 `"Taylor"`로 전송 | 있음, `"Taylor"` | 없음 |
 | `bio`을(를) `null` 또는 빈 값으로 보냄 | 없음 | 있음, `nil` |
-| `name`을 `null` 또는 빈 값으로 전송 | 실패: "name 필드는 필수입니다." | 없음 |
+| `name`을 `null` 또는 빈 값으로 전송 | 실패: "The name field is required." | 없음 |
 
 <!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". A field that can't hold `null` (for example, a `Sometimes[int]` quantity) fails as required when the request sends `null`, because the rules would otherwise skip the `null` and your handler would write a `0` that `Min` never checked. If `null` should clear the field, declare it as a pointer, as `Bio` is. You may pass `Sometimes` fields directly into [`db.Values`](models.md#updating-only-the-fields-a-request-sends): Laravel writes the fields the request sent and leaves out the ones it didn't. When you need to inspect a field yourself, `Get` returns its value and whether the request sent it. When a `Sometimes` field holds a struct, a missing field also skips that struct's rules, so an `Address`'s rules apply only when the request sends an `address`. -->
 따라서 `Sometimes` 필드의 `rule.Required`는 "전송된 경우 비어 있지 않아야 함"을 의미합니다. `null`를 담을 수 없는 필드(예: `Sometimes[int]` 수량)는 요청에서 `null`를 보내면 필수 값 검증에 실패합니다. 그렇지 않으면 규칙이 `null`를 건너뛰고 핸들러가 `Min`에서 검사하지 않은 `0`를 쓰게 되기 때문입니다. `null`로 필드를 비워야 한다면 `Bio`처럼 포인터로 선언하세요. `Sometimes` 필드는 [`db.Values`](models.md#updating-only-the-fields-a-request-sends)에 직접 전달할 수 있습니다. Laravel은 요청에서 보낸 필드만 쓰고 보내지 않은 필드는 제외합니다. 필드를 직접 검사해야 할 때는 `Get`가 해당 값과 요청에서 그 필드를 보냈는지 여부를 반환합니다. `Sometimes` 필드가 구조체를 담고 있으면 필드가 누락된 경우 해당 구조체의 규칙도 건너뜁니다. 따라서 `Address`의 규칙은 요청에서 `address`를 보낼 때만 적용됩니다.
@@ -1085,9 +1085,9 @@ func (f *StoreProduct) Rules() validation.Rules {
 | `Before(&f.EndsOn)` | 다른 필드의 날짜나 시간보다 이전이거나, 고정된 `date.Date` 또는 `time.Time`보다 이전인 경우 |
 | `BeforeOrEqual(&f.EndsOn)` | 다른 필드의 날짜나 시간 또는 고정된 `date.Date` 또는 `time.Time`와 같거나 그 이전인 경우 |
 | `DateEquals(&f.StartsOn)` | 다른 필드의 날짜 또는 시간과 같거나, 고정된 `date.Date` 또는 `time.Time`와 같음 |
-| `AfterToday` | 오늘 이후의 날짜 |
+| `AfterToday` | 오늘보다 뒤인 날짜 |
 | `TodayOrAfter` | 오늘 또는 그 이후 날짜 |
-| `BeforeToday` | 오늘 이전의 날짜 |
+| `BeforeToday` | 오늘보다 앞선 날짜 |
 | `TodayOrBefore` | 오늘 또는 그 이전 날짜 |
 
 <!-- An HTML `<input type="date">` submits a date like `2024-02-29`. Declare the field as a [`date.Date`](time.md#calendar-dates) from `go.laravel.com/date`, and Laravel checks that the value is a real calendar date, as the `Date` rule does. Your handler then receives a typed date: -->

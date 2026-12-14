@@ -39,10 +39,10 @@
 ## Introduction
 
 <!-- Migrations are like version control for your database. They let your team define the schema in code and share it. If you've ever had to tell a teammate to add a column to their local database after they pulled your changes, you've faced the problem that migrations solve. -->
-마이그레이션은 데이터베이스의 버전 관리와 같습니다. 팀에서 스키마를 코드로 정의하고 공유할 수 있게 해 줍니다. 팀원이 변경 사항을 가져온 후 로컬 데이터베이스에 컬럼을 추가하라고 알려 줘야 했던 적이 있다면, 마이그레이션이 해결하는 문제를 이미 경험한 것입니다.
+마이그레이션은 데이터베이스의 버전 관리와 같습니다. 팀이 스키마를 코드로 정의하고 공유하게 해줍니다. 변경 사항을 받은 팀원에게 로컬 데이터베이스에 컬럼을 추가하라고 알려줘야 했다면, 마이그레이션이 해결하는 문제를 겪은 것입니다.
 
 <!-- Each migration is a Go function in `database/migrations` that changes your schema with the [schema builder](schema.md) or with SQL. Laravel records each migration it runs in a `migrations` table, so the `migrate` command runs only the ones that a database hasn't seen. Migrations compile into your application's binary, so a deployed server runs them without your source files. -->
-각 마이그레이션은 `database/migrations`에 있는 Go 함수로, [schema builder](schema.md) 또는 SQL을 사용하여 스키마를 변경합니다. Laravel은 실행한 각 마이그레이션을 `migrations` 테이블에 기록하므로, `migrate` 명령은 해당 데이터베이스에서 아직 실행되지 않은 마이그레이션만 실행합니다. 마이그레이션은 애플리케이션 바이너리에 포함되어 컴파일되므로, 배포된 서버에서는 소스 파일 없이도 실행할 수 있습니다.
+각 마이그레이션은 `database/migrations`에 있는 Go 함수이며, [schema builder](schema.md) 또는 SQL로 스키마를 변경합니다. Laravel은 실행한 각 마이그레이션을 `migrations` 테이블에 기록하므로, `migrate` 명령어는 데이터베이스에서 아직 실행하지 않은 마이그레이션만 실행합니다. 마이그레이션은 애플리케이션 바이너리에 함께 컴파일되므로, 배포된 서버에서는 소스 파일 없이 실행할 수 있습니다.
 
 <a name="generating-migrations"></a>
 <!-- ## Generating migrations -->
@@ -145,7 +145,7 @@ var All = []db.Migration{
 ```
 
 <!-- The migration's `ctx` then carries the connection pool instead of a transaction. For example, this migration builds an index on PostgreSQL without blocking writes to `posts`: -->
-그러면 마이그레이션의 `ctx`에는 트랜잭션 대신 연결 풀이 포함됩니다. 예를 들어 다음 마이그레이션은 PostgreSQL에서 `posts`에 대한 쓰기를 차단하지 않고 인덱스를 생성합니다:
+그러면 마이그레이션의 `ctx`는 트랜잭션 대신 커넥션 풀을 전달합니다. 예를 들어 다음 마이그레이션은 `posts`에 대한 쓰기를 차단하지 않고 PostgreSQL에 인덱스를 생성합니다:
 
 ```go
 // database/migrations/2026_11_10_160000_index_posts_slug.go

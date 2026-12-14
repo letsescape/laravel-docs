@@ -145,7 +145,7 @@ Alpine의 `x-data`처럼 JavaScript를 담는 속성에서는 `json`을 사용�
 ### Comments
 
 <!-- `html/template` removes every HTML comment from a view, so `&lt;!-- ... --&gt;` never reaches the browser. When you want to leave a note for whoever edits the view next, write a template comment instead: -->
-`html/template`은 뷰에서 모든 HTML 주석을 제거하므로 `<!-- ... -->`은 브라우저에 전달되지 않습니다. 다음에 뷰를 편집할 사람을 위해 메모를 남기려면 대신 템플릿 주석을 작성하세요:
+`html/template`은 뷰에서 모든 HTML 주석을 제거하므로 `<!-- ... -->`는 브라우저에 전달되지 않습니다. 다음에 뷰를 수정할 사람에게 메모를 남기려면 템플릿 주석을 작성하세요.
 
 ```html
 {{/* The public page of a published post. */}}
@@ -153,7 +153,7 @@ Alpine의 `x-data`처럼 JavaScript를 담는 속성에서는 `json`을 사용�
 ```
 
 <!-- If a mail view needs Outlook's conditional comments, write them with the [`mso`](mail.md#outlook) function. -->
-메일 뷰에 Outlook의 조건부 주석이 필요하면 [`mso`](mail.md#outlook) 함수를 사용해 작성하세요.
+메일 뷰에 Outlook 조건부 주석이 필요하면 [`mso`](mail.md#outlook) 함수로 작성하세요.
 
 <a name="control-structures"></a>
 <!-- ## Control structures -->
@@ -329,7 +329,7 @@ Laravel은 각 뷰를 해당 뷰가 포함하는 파일들과 함께 파싱하�
 ```
 
 <!-- `template` passes one value. To pass several values, build a map with `dict`, which takes names and values in pairs: -->
-`template`은 값 하나를 전달합니다. 여러 값을 전달하려면 이름과 값을 쌍으로 받는 `dict`으로 맵을 만드세요:
+`template`은 값 하나를 전달합니다. 여러 값을 전달하려면 이름과 값을 쌍으로 받는 `dict`로 맵을 만드세요.
 
 ```html
 {{template "posts.card" (dict "Post" . "Compact" true)}}
@@ -352,7 +352,7 @@ Laravel은 각 뷰를 해당 뷰가 포함하는 파일들과 함께 파싱하�
 ```
 
 <!-- A view can't write the card's content inside the `template` call. Instead, the page writes each card's content as a block of its own, and `render` turns the block into HTML for the card to show. The block reads the data that you pass to `render`, which is the page's own data in this example: -->
-뷰에서는 `template` 호출 안에 카드의 콘텐츠를 작성할 수 없습니다. 대신 페이지에서 각 카드의 콘텐츠를 별도의 블록으로 작성하면, `render`이 블록을 카드에 표시할 HTML로 변환합니다. 블록은 `render`에 전달한 데이터를 읽으며, 이 예제에서는 페이지 자체의 데이터가 이에 해당합니다:
+뷰는 `template` 호출 안에 카드 내용을 작성할 수 없습니다. 대신 페이지에서 각 카드 내용을 별도 블록으로 작성하고, `render`가 블록을 카드에 표시할 HTML로 변환합니다. 블록은 `render`에 전달한 데이터를 읽으며, 이 예제에서는 페이지 자체 데이터입니다.
 
 ```html
 {{template "components.card" (dict "Title" "Orders" "Content" (render "orders" .))}}
@@ -363,7 +363,7 @@ Laravel은 각 뷰를 해당 뷰가 포함하는 파일들과 함께 파싱하�
 ```
 
 <!-- `render` escapes the block's values as it renders the block, so the card displays the HTML that `render` returns without escaping it again. -->
-`render`는 블록을 렌더링할 때 블록의 값을 이스케이프하므로, 카드는 `render`이 반환하는 HTML을 다시 이스케이프하지 않고 표시합니다.
+`render`는 블록을 렌더링하면서 블록의 값을 이스케이프하므로, 카드는 `render`가 반환한 HTML을 다시 이스케이프하지 않고 표시합니다.
 
 <a name="component-attributes"></a>
 <!-- ### Component attributes -->
@@ -478,7 +478,7 @@ Vite를 실행하고, 진입점을 나열하고, `viteAsset`가 찾을 수 있�
 ### URLs
 
 <!-- Writing URLs by hand means editing every view when a route's path changes. Instead, build the URL to a [named route](routing.md#named-routes) with `route`, which uses the host that the request arrived at. Give the route's parameters as names and values in pairs. A parameter that isn't in the route's path goes in the query string: -->
-URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수정해야 합니다. 대신 요청을 수신한 호스트를 사용하는 `route`로 [named route](routing.md#named-routes)에 대한 URL을 생성하세요. 라우트의 매개변수는 이름과 값을 쌍으로 지정하세요. 라우트 경로에 없는 매개변수는 쿼리 문자열에 들어갑니다:
+URL을 직접 작성하면 라우트 경로가 변경될 때 모든 뷰를 수정해야 합니다. 대신 요청이 도착한 호스트를 사용하는 `route`로 [named route](routing.md#named-routes)의 URL을 만드세요. 라우트 파라미터는 이름과 값을 쌍으로 지정합니다. 라우트 경로에 없는 파라미터는 쿼리 문자열에 들어갑니다.
 
 ```html
 <a href="{{route "posts.show" "post" .ID}}">{{.Title}}</a>
@@ -521,10 +521,10 @@ URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수�
 ```
 
 <!-- Name a nested field with dots, as in `{{old "address.city"}}`. `old` never returns password fields. -->
-`{{old "address.city"}}`처럼 점을 사용하여 중첩 필드의 이름을 지정하세요. `old`은 비밀번호 필드를 절대 반환하지 않습니다.
+`{{old "address.city"}}`처럼 중첩 필드는 점으로 이름을 지정하세요. `old`는 비밀번호 필드를 반환하지 않습니다.
 
 <!-- An edit form starts with the record's current values. Pass the current value to `old` as its default, whatever its type, and the field shows that value until the user submits the form. A number shows as text, and a `nil` pointer shows nothing. After a failed submission, the field shows what the user typed, and a field the user emptied stays empty: -->
-수정 폼은 레코드의 현재 값으로 시작합니다. 현재 값의 타입에 관계없이 이를 `old`에 기본값으로 전달하면 사용자가 폼을 제출할 때까지 필드에 해당 값이 표시됩니다. 숫자는 텍스트로 표시되고, `nil` 포인터는 아무것도 표시하지 않습니다. 제출에 실패하면 필드에는 사용자가 입력한 내용이 표시되고, 사용자가 비운 필드는 빈 상태로 유지됩니다:
+수정 폼은 레코드의 현재 값으로 시작합니다. 타입과 관계없이 현재 값을 `old`의 기본값으로 전달하면, 사용자가 폼을 제출할 때까지 필드에 그 값이 표시됩니다. 숫자는 텍스트로 표시되고 `nil` 포인터는 아무것도 표시하지 않습니다. 제출이 실패하면 사용자가 입력한 값이 표시되며, 사용자가 비운 필드는 빈 상태를 유지합니다.
 
 ```html
 <input name="title" value="{{old "title" .Book.Title}}">
@@ -556,7 +556,7 @@ URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수�
 ```
 
 <!-- To list every message above the form, loop over `errors`. It lists the fields in the order your form's struct declares them, so the list reads top to bottom like the form: -->
-폼 위에 모든 메시지를 나열하려면 `errors`을 순회하세요. 필드는 폼의 구조체에 선언된 순서대로 나열되므로 목록을 폼과 같은 순서로 위에서 아래로 읽을 수 있습니다:
+폼 위에 모든 메시지를 나열하려면 `errors`를 반복하세요. 폼 구조체의 선언 순서대로 필드를 나열하므로 폼과 같은 위에서 아래 순서로 읽을 수 있습니다.
 
 ```html
 {{with errors}}
@@ -587,7 +587,7 @@ URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수�
 ```
 
 <!-- Some links make sense only to users who may follow them, such as **Edit** on a post that its author is reading. To show a link only to those users, pass an [ability](authorization.md) to `can`, and `cannot` does the opposite. A view can only call the functions you give it, so add your policies to `ViewFuncs` in `bootstrap/app.go`, as the section on [functions of your own](#functions-of-your-own) shows. A view's values aren't pointers, so take the post as a value and pass its address to the policy: -->
-작성자가 읽고 있는 게시물의 **편집** 링크처럼, 일부 링크는 해당 링크를 이용할 권한이 있는 사용자에게만 의미가 있습니다. 그런 사용자에게만 링크를 표시하려면 [ability](authorization.md)을 `can`에 전달하세요. `cannot`은 그 반대로 동작합니다. 뷰는 제공된 함수만 호출할 수 있으므로, [functions of your own](#functions-of-your-own) 섹션에 나온 대로 `bootstrap/app.go`의 `ViewFuncs`에 정책을 추가하세요. 뷰의 값은 포인터가 아니므로 게시물을 값으로 받아 그 주소를 정책에 전달하세요:
+작성자가 읽는 게시물의 **수정** 링크처럼, 일부 링크는 해당 링크에 접근할 수 있는 사용자에게만 의미가 있습니다. 그런 사용자에게만 링크를 표시하려면 `can`에 [ability](authorization.md)를 전달하세요. `cannot`은 그 반대로 동작합니다. 뷰는 전달받은 함수만 호출할 수 있으므로 [functions of your own](#functions-of-your-own) 절처럼 `bootstrap/app.go`의 `ViewFuncs`에 폴리시를 추가하세요. 뷰의 값은 포인터가 아니므로 게시물을 값으로 받고 그 주소를 폴리시에 전달하세요.
 
 ```go
 "updatePost": func(post models.Post) auth.Ability[models.User] { return policies.UpdatePost(&post) },
@@ -603,21 +603,21 @@ URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수�
 ```
 
 <!-- `can` checks the ability as `auth.Can` does in a handler, so your handler doesn't need to work out which posts the user may edit. -->
-`can`은 핸들러에서 `auth.Can`이 하는 것처럼 권한을 확인하므로, 핸들러에서 사용자가 어떤 게시물을 편집할 수 있는지 판단할 필요가 없습니다.
+`can`은 핸들러의 `auth.Can`처럼 능력을 검사하므로, 핸들러에서 사용자가 어떤 게시물을 수정할 수 있는지 계산할 필요가 없습니다.
 
 <!--
 > [!WARNING]
 > Hiding a link doesn't protect the action behind it. The handler for the action must still call [`auth.Authorize`](authorization.md#checking-abilities).
 -->
 > [!WARNING]
-> 링크를 숨겨도 해당 링크가 실행하는 작업은 보호되지 않습니다. 해당 작업의 핸들러는 여전히 [`auth.Authorize`](authorization.md#checking-abilities)을 호출해야 합니다.
+> 링크를 숨겨도 그 링크가 실행하는 작업은 보호되지 않습니다. 해당 작업의 핸들러는 여전히 [`auth.Authorize`](authorization.md#checking-abilities)을 호출해야 합니다.
 
 <a name="session-data"></a>
 <!-- ### Session data -->
 ### Session data
 
 <!-- After a form saves, you'll often show a status message that the redirect [flashed](responses.md#redirecting-with-flashed-session-data) to the session. `session` reads a value from the session, and returns nothing when the session has no such value, so `with` skips its body: -->
-폼이 저장된 후에는 리디렉션이 세션에 [flashed](responses.md#redirecting-with-flashed-session-data)하는 상태 메시지를 표시하는 경우가 많습니다. `session`은 세션에서 값을 읽고, 세션에 해당 값이 없으면 아무것도 반환하지 않으므로 `with`은 본문을 건너뜁니다:
+폼을 저장한 뒤에는 리디렉션에서 세션에 [flashed](responses.md#redirecting-with-flashed-session-data)한 상태 메시지를 표시하는 경우가 많습니다. `session`은 세션 값을 읽고 해당 값이 없으면 아무것도 반환하지 않으므로 `with`는 본문을 건너뜁니다.
 
 ```html
 {{with session "status"}}<div class="alert">{{.}}</div>{{end}}
@@ -705,7 +705,7 @@ URL을 직접 작성하면 라우트의 경로가 바뀔 때 모든 뷰를 수�
 필드는 `Author.Name` 같은 중첩 필드나 맵의 키를 가리킬 수 있습니다. [`numeric.Decimal`](database.md#dates-times-and-decimals)로 저장된 금액은 각 함수에서 사용할 수 있으므로, `sum`는 금액을 정확하게 더하고 `sort`, `min`, `max`는 이를 숫자로 비교합니다. 빈 목록에 대한 `min`와 `max`는 아무것도 반환하지 않으므로 `default` 또는 `with`와 함께 사용하세요.
 
 <!-- For example, this orders page groups the orders by their status and shows each group's total: -->
-예를 들어, 이 주문 페이지는 주문을 상태별로 그룹화하고 각 그룹의 합계를 표시합니다:
+예를 들어, 이 주문 페이지는 주문을 상태별로 그룹화하고 각 그룹의 총액을 표시합니다:
 
 ```html
 {{range groupBy "Status" .Orders}}

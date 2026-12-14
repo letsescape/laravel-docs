@@ -83,7 +83,7 @@ Laravel은 백그라운드에서 스팬을 일괄 내보내므로 요청이 트�
 ### Sentry
 
 <!-- [Sentry](https://sentry.io) accepts traces over OTLP. You'll find your project's OTLP traces endpoint and public key under **Client Keys (DSN)** in the project's settings. Add the endpoint and key to your `.env` file: -->
-[Sentry](https://sentry.io)은 OTLP를 통해 트레이스를 수신합니다. 프로젝트 설정의 **Client Keys (DSN)**에서 프로젝트의 OTLP 트레이스 엔드포인트와 공개 키를 찾을 수 있습니다. 엔드포인트와 키를 `.env` 파일에 추가하세요:
+[Sentry](https://sentry.io)은 OTLP를 통해 트레이스를 수신합니다. 프로젝트 설정의 **Client Keys (DSN)** 항목에서 프로젝트의 OTLP 트레이스 엔드포인트와 공개 키를 찾을 수 있습니다. 엔드포인트와 키를 `.env` 파일에 추가하세요:
 
 ```ini
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://o123456.ingest.us.sentry.io/api/7891011/integration/otlp/v1/traces
@@ -290,4 +290,4 @@ func main() {
 그러면 Laravel은 `OTEL_*` 변수가 구성하는 익스포터 대신 지정한 프로바이더를 사용하고, 애플리케이션이 종료될 때 프로바이더를 종료합니다. `bootstrap/app.go` 대신 `main.go`에서 프로바이더를 설정하면 테스트에서 스팬이 출력되지 않습니다.
 
 <!-- Because `main` builds your provider before Laravel reads `.env`, OpenTelemetry's SDK reads variables such as `OTEL_SERVICE_NAME` and `OTEL_TRACES_SAMPLER` only from the process's environment, not from your `.env` file. To name your service in code instead, pass the provider a resource with `sdktrace.WithResource`. -->
-Laravel이 `.env`을 읽기 전에 `main`이 프로바이더를 생성하므로 OpenTelemetry SDK는 `OTEL_SERVICE_NAME` 및 `OTEL_TRACES_SAMPLER` 같은 변수를 `.env` 파일이 아닌 프로세스 환경에서만 읽습니다. 대신 코드에서 서비스 이름을 지정하려면 `sdktrace.WithResource`를 사용하여 프로바이더에 리소스를 전달하세요.
+Laravel이 `.env`를 읽기 전에 `main`이 프로바이더를 생성하므로 OpenTelemetry SDK는 `OTEL_SERVICE_NAME`, `OTEL_TRACES_SAMPLER` 같은 변수를 `.env` 파일이 아닌 프로세스 환경에서만 읽습니다. 코드에서 서비스 이름을 지정하려면 `sdktrace.WithResource`로 프로바이더에 리소스를 전달하세요.

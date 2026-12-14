@@ -367,7 +367,7 @@ recent, err := model.Query[models.Post]().
 ## Testing
 
 <!-- To test code that depends on the time, such as the trial in [Comparing dates](#comparing-dates), move the application's clock forward with the test client's `Travel` method instead of waiting: -->
-[Comparing dates](#comparing-dates)의 체험 기간처럼 시간에 의존하는 코드를 테스트하려면, 기다리는 대신 테스트 클라이언트의 `Travel` 메서드로 애플리케이션의 시계를 앞으로 이동하세요:
+[Comparing dates](#comparing-dates)의 체험 기간처럼 시간에 의존하는 코드를 테스트할 때는 기다리는 대신 테스트 클라이언트의 `Travel` 메서드로 애플리케이션 시계를 앞으로 이동합니다.
 
 ```go
 package feature_test

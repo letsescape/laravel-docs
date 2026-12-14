@@ -39,7 +39,7 @@
 ## Introduction
 
 <!-- Database tables are often related to one another. For example, a blog post belongs to the user who wrote it, and it may have many comments. Relationships let you declare these connections on your [models](models.md) once. You may then load the related models, filter by them, and create them without writing the join queries yourself. -->
-데이터베이스 테이블은 서로 연관되는 경우가 많습니다. 예를 들어 블로그 게시물은 작성한 사용자에게 속하며 여러 댓글을 가질 수 있습니다. 연관관계를 사용하면 이러한 연결을 [models](models.md)에 한 번 선언한 뒤 조인 쿼리를 직접 작성하지 않고도 관련 모델을 로드하고, 조건으로 필터링하고, 생성할 수 있습니다.
+데이터베이스 테이블은 서로 관련되어 있는 경우가 많습니다. 예를 들어 블로그 게시물은 이를 작성한 사용자에게 속하며, 여러 댓글이 달릴 수 있습니다. 관계를 사용하면 이러한 연결을 [models](models.md)에 한 번 선언할 수 있습니다. 그런 다음 조인 쿼리를 직접 작성하지 않고도 관련 모델을 로드하고, 관련 모델을 기준으로 필터링하고, 관련 모델을 생성할 수 있습니다.
 
 <!-- A relationship is a field of a model with a `model` tag that names the kind of relationship. For example, this `Post` belongs to a user and has many comments: -->
 연관관계는 종류를 지정하는 `model` 태그가 붙은 모델 필드입니다. 예를 들어 다음 `Post`는 사용자에게 속하며 여러 댓글을 가집니다:
@@ -1734,7 +1734,7 @@ type Tag struct {
 ```
 
 <!-- By default, the join table's name is `name` made plural, so `taggable` becomes `taggables`. The tag's column is the tag model's name in snake case followed by `_id`, so `Tag` reads `tag_id`. If your table or column has another name, set `table`, and set `related_column` on `morph_to_many` or `parent_column` on `morphed_by_many`. Each side of these relationships names its model types in its field, so they need no interface and no entry in `Morphs`. -->
-기본 조인 테이블 이름은 `name`의 복수형이므로 `taggable`은 `taggables`가 됩니다. 태그 컬럼은 태그 모델 이름의 스네이크 케이스에 `_id`를 붙이므로 `Tag`는 `tag_id`를 읽습니다. 테이블이나 컬럼 이름이 다르면 `table`을 설정하고, `morph_to_many`에는 `related_column`, `morphed_by_many`에는 `parent_column`을 설정하세요. 양쪽 연관관계는 필드에서 모델 타입을 지정하므로 인터페이스나 `Morphs` 항목이 필요하지 않습니다.
+기본적으로 조인 테이블의 이름은 `name`의 복수형이므로, `taggable`는 `taggables`가 됩니다. 태그 컬럼의 이름은 태그 모델 이름을 스네이크 케이스로 변환한 뒤 `_id`를 붙인 것이므로, `Tag`는 `tag_id`를 읽습니다. 테이블이나 컬럼의 이름이 다르면 `table`을 설정하고, `morph_to_many`에 `related_column`을 설정하거나 `morphed_by_many`에 `parent_column`을 설정하세요. 이 관계의 양쪽은 각자의 필드에 모델 타입을 명시하므로, 인터페이스나 `Morphs`의 항목이 필요하지 않습니다.
 
 <!-- These relationships work as [`belongs_to_many`](#belongs-to-many) relationships do, including an element type that [holds the join row](#defining-join-row-models). They read only the join rows that hold the model's morph name. `model.Attach`, `Detach`, `Sync`, `Toggle`, `UpdateJoinRow`, and `CreateRelated` write the `taggable_type` column for you, so syncing a post's tags never touches a video's tags: -->
 이 연관관계는 [holds the join row](#defining-join-row-models)를 지원하는 요소 타입을 포함하여 [`belongs_to_many`](#belongs-to-many)처럼 작동합니다. 모델의 morph 이름이 있는 조인 행만 읽습니다. `model.Attach`, `Detach`, `Sync`, `Toggle`, `UpdateJoinRow`, `CreateRelated`가 `taggable_type` 컬럼을 대신 기록하므로 게시물의 태그를 동기화해도 동영상 태그는 건드리지 않습니다:

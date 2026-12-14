@@ -352,7 +352,7 @@ mailable의 `Data`는 뷰의 `.`이며, 여기서는 주문입니다.
 이메일은 작업이나 명령에서 전송되는 경우가 많으므로 메일 뷰는 요청 없이 렌더링됩니다. 메일 뷰에서도 `route`, `url`, `config`를 사용할 수 있으며, 핸들러에서 이메일을 보내더라도 해당 URL은 `APP_URL`로 시작합니다. `old`와 `csrfField`처럼 요청을 읽는 함수는 렌더링을 실패하게 합니다.
 
 <!-- To show your logo in the header, set `MAIL_LOGO_URL` to a public URL. Use a PNG 64 pixels tall and at most 400 pixels wide, because Gmail and Outlook don't show SVG images. -->
-헤더에 로고를 표시하려면 `MAIL_LOGO_URL`를 공개 URL로 설정하세요. Gmail과 Outlook은 SVG 이미지를 표시하지 않으므로 높이가 64픽셀이고 너비가 최대 400픽셀인 PNG를 사용하세요.
+헤더에 로고를 표시하려면 `MAIL_LOGO_URL`에 공개 URL을 지정하세요. Gmail과 Outlook은 SVG 이미지를 표시하지 않으므로 높이 64픽셀, 너비 최대 400픽셀인 PNG를 사용하세요.
 
 <a name="mail-components"></a>
 <!-- ### Mail components -->

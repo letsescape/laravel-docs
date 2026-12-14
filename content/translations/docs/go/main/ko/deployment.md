@@ -35,14 +35,14 @@
 ## Introduction
 
 <!-- When you're ready to put your application in front of real users, you'll build it for production, give it a production environment, and keep its server, queue workers, and scheduler running. This guide walks through each step. If you'd rather not manage servers at all, skip ahead to [Laravel Cloud](#deploying-to-laravel-cloud), the fastest way to ship and scale a Laravel Go application. -->
-애플리케이션을 실제 사용자에게 제공할 준비가 되면 프로덕션용으로 빌드하고, 프로덕션 환경을 구성하고, 서버, 큐 워커, 스케줄러를 계속 실행해야 합니다. 이 가이드에서는 각 단계를 설명합니다. 서버를 전혀 관리하고 싶지 않다면 Laravel Go 애플리케이션을 배포하고 확장하는 가장 빠른 방법인 [Laravel Cloud](#deploying-to-laravel-cloud)로 건너뛰세요.
+실제 사용자에게 애플리케이션을 제공할 준비가 되면 프로덕션용으로 빌드하고 운영 환경을 설정한 다음 서버, 큐 워커, 스케줄러를 계속 실행해야 합니다. 이 안내는 각 단계를 설명합니다. 서버를 직접 관리하고 싶지 않다면 Laravel Go 애플리케이션을 가장 빠르게 출시하고 확장할 수 있는 [Laravel Cloud](#deploying-to-laravel-cloud)로 이동하세요.
 
 <a name="building-for-production"></a>
 <!-- ## Building for production -->
 ## Building for production
 
 <!-- Your application compiles to a single binary, with your migrations, seeders, and [views](views.md) built in. Build your frontend assets first, then the binary: -->
-애플리케이션은 마이그레이션, 시더, [views](views.md)이 내장된 단일 바이너리로 컴파일됩니다. 먼저 프런트엔드 에셋을 빌드한 다음 바이너리를 빌드하세요:
+애플리케이션은 마이그레이션, 시더, [views](views.md)를 포함한 단일 바이너리로 컴파일됩니다. 프런트엔드 자산을 먼저 빌드한 뒤 바이너리를 빌드하세요.
 
 ```shell
 npm run build
@@ -50,7 +50,7 @@ go build -o app .
 ```
 
 <!-- `go build` writes the binary to `app` in your application's directory. If your server runs a different operating system or processor than your machine, such as Linux on an x86 server while you work on a Mac, set `GOOS` and `GOARCH` when you build: -->
-`go build`는 애플리케이션 디렉터리의 `app`에 바이너리를 생성합니다. Mac에서 작업하지만 서버는 x86 기반 Linux를 사용하는 경우처럼 서버의 운영 체제나 프로세서가 작업 컴퓨터와 다르다면 빌드할 때 `GOOS` 및 `GOARCH`을 설정하세요:
+`go build`는 애플리케이션 디렉터리의 `app`에 바이너리를 생성합니다. Mac에서 개발하고 x86 Linux 서버에 배포하는 경우처럼 서버와 개발 머신의 운영체제나 프로세서가 다르면 빌드할 때 `GOOS`와 `GOARCH`를 설정하세요.
 
 ```shell
 GOOS=linux GOARCH=amd64 go build -o app .
@@ -76,7 +76,7 @@ Inertia의 [server-side rendering](inertia.md#server-side-rendering)을 사용�
 - `bootstrap/ssr/`: 서버 측 렌더링을 사용하는 경우
 
 <!-- Start the binary from your application's directory, the one that contains `public/` and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
-`public/` 및 `storage/`이 있는 애플리케이션 디렉터리에서 바이너리를 실행하세요. 프로세스 관리자가 다른 위치에서 바이너리를 실행한다면 [`APP_BASE_PATH`](configuration.md#the-base-path)를 애플리케이션 디렉터리로 설정하세요.
+`public/`과 `storage/`가 있는 애플리케이션 디렉터리에서 바이너리를 시작하세요. 프로세스 관리자가 다른 위치에서 시작한다면 [`APP_BASE_PATH`](configuration.md#the-base-path)를 애플리케이션 디렉터리로 설정합니다.
 
 <!--
 > [!NOTE]
@@ -101,21 +101,21 @@ DATABASE_URL=postgres://app:secret@db.internal/example
 ```
 
 <!-- Use a different key in production than on your machine. On [Laravel Cloud](#deploying-to-laravel-cloud), Cloud generates a separate key for each environment. On your own servers, generate one with `./app key:generate --show`. As your application grows, the [configuration guide](configuration.md) shows you how to add settings of your own and read them anywhere in your code. -->
-프로덕션에서는 로컬 머신과 다른 키를 사용하세요. [Laravel Cloud](#deploying-to-laravel-cloud)에서는 Cloud가 환경별로 별도의 키를 생성합니다. 자체 서버에서는 `./app key:generate --show` 명령으로 키를 생성하세요. 애플리케이션이 성장함에 따라 자체 설정을 추가하고 코드 어디에서나 읽는 방법은 [configuration guide](configuration.md)에서 확인할 수 있습니다.
+운영 환경에서는 개발 머신과 다른 키를 사용하세요. [Laravel Cloud](#deploying-to-laravel-cloud)는 환경마다 별도 키를 생성합니다. 직접 운영하는 서버에서는 `./app key:generate --show`로 생성하세요. 애플리케이션이 커질 때 사용자 정의 설정을 추가하고 코드 어디서든 읽는 방법은 [configuration guide](configuration.md)를 참고하세요.
 
 <!--
 > [!WARNING]
 > Always set `APP_DEBUG` to `false` in production. With debug mode on, a server error's page shows the error's message, and a panic's stack, to anyone who visits it.
 -->
 > [!WARNING]
-> 프로덕션에서는 항상 `APP_DEBUG`를 `false`로 설정하세요. 디버그 모드가 켜져 있으면 서버 오류 페이지를 방문하는 누구에게나 오류 메시지와 패닉의 스택이 표시됩니다.
+> 프로덕션에서는 항상 `APP_DEBUG`을 `false`로 설정하세요. 디버그 모드가 켜져 있으면 서버 오류 페이지를 방문하는 누구에게나 오류 메시지와 패닉의 스택이 표시됩니다.
 
 <a name="running-the-server"></a>
 <!-- ## Running the server -->
 ## Running the server
 
 <!-- Run the binary with no arguments to serve your application: -->
-인수 없이 바이너리를 실행하여 애플리케이션을 서비스하세요:
+인수 없이 바이너리를 실행하면 애플리케이션을 서비스합니다.
 
 ```shell
 ./app
@@ -130,7 +130,7 @@ SERVER_PORT=8000
 ```
 
 <!-- Run the server under a process manager, such as systemd or your container platform, so it starts with the machine and restarts if it stops. To deploy a new version, replace the binary and restart the process. -->
-systemd나 컨테이너 플랫폼 같은 프로세스 관리자로 서버를 실행하여 머신이 시작될 때 함께 시작되고, 중지되면 다시 시작되도록 하세요. 새 버전을 배포하려면 바이너리를 교체하고 프로세스를 다시 시작하세요.
+systemd나 컨테이너 플랫폼 같은 프로세스 관리자로 서버를 실행하면 머신 시작 시 함께 시작하고 중단될 경우 재시작할 수 있습니다. 새 버전을 배포하려면 바이너리를 교체하고 프로세스를 재시작하세요.
 
 <!-- When your process manager stops the old server with `SIGTERM`, Laravel stops accepting new connections and gives the requests in progress up to 20 seconds to finish. To change that limit, set `SERVER_SHUTDOWN_TIMEOUT` to a number of seconds a little below the time your process manager waits before it kills the process. To learn what else happens while the server stops, check out the request lifecycle guide's section on [shutting down](lifecycle.md#shutting-down). -->
 프로세스 관리자가 `SIGTERM`로 기존 서버를 중지하면 Laravel은 새 연결을 받지 않고, 진행 중인 요청이 완료될 때까지 최대 20초를 기다립니다. 이 제한을 변경하려면 `SERVER_SHUTDOWN_TIMEOUT`를 프로세스 관리자가 프로세스를 강제 종료하기 전에 기다리는 시간보다 조금 짧은 초 단위 값으로 설정하세요. 서버가 중지되는 동안 그 밖에 어떤 일이 일어나는지 알아보려면 요청 수명 주기 가이드의 [shutting down](lifecycle.md#shutting-down) 섹션을 확인하세요.
@@ -140,7 +140,7 @@ systemd나 컨테이너 플랫폼 같은 프로세스 관리자로 서버를 실
 ### Behind a load balancer
 
 <!-- Most production servers sit behind a load balancer that handles HTTPS. Tell Laravel to trust the load balancer in `bootstrap/app.go`, so `r.IP()` returns the visitor's address and the URLs your application generates start with `https://`: -->
-대부분의 프로덕션 서버는 HTTPS를 처리하는 로드 밸런서 뒤에 배치됩니다. `bootstrap/app.go`에서 Laravel이 로드 밸런서를 신뢰하도록 설정하면 `r.IP()`이 방문자의 주소를 반환하고 애플리케이션이 생성하는 URL이 `https://`로 시작합니다:
+대부분의 운영 서버는 HTTPS를 처리하는 로드 밸런서 뒤에 있습니다. `bootstrap/app.go`에서 Laravel이 로드 밸런서를 신뢰하게 설정하면 `r.IP()`가 방문자 주소를 반환하고 애플리케이션이 생성하는 URL이 `https://`로 시작합니다.
 
 ```go
 // bootstrap/app.go
@@ -157,14 +157,14 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ### Health checks
 
 <!-- Load balancers and uptime monitors often need a way to tell whether your application is running. Your application answers at `/up`, which responds with a `200` once your application has started. Point your load balancer's health check at this URL. If `/up` clashes with one of your routes, or your load balancer expects another path, the [routing guide](routing.md#the-health-route) shows you how to change it. -->
-로드 밸런서와 가동 시간 모니터에는 애플리케이션이 실행 중인지 확인할 방법이 필요한 경우가 많습니다. 애플리케이션은 `/up`에서 응답하며, 시작된 후에는 `200`을 반환합니다. 로드 밸런서의 상태 확인이 이 URL을 가리키도록 설정하세요. `/up`이 라우트 중 하나와 충돌하거나 로드 밸런서가 다른 경로를 요구하는 경우, [routing guide](routing.md#the-health-route)에서 변경 방법을 확인할 수 있습니다.
+로드 밸런서와 가동 시간 모니터는 애플리케이션의 실행 여부를 확인할 수단이 필요한 경우가 많습니다. 애플리케이션은 시작이 완료되면 `/up`에서 `200`으로 응답합니다. 로드 밸런서의 상태 검사에 이 URL을 사용하세요. `/up`이 다른 라우트와 충돌하거나 로드 밸런서에 다른 경로가 필요하면 [routing guide](routing.md#the-health-route)에서 변경 방법을 확인하세요.
 
 <a name="limiting-connections"></a>
 <!-- ### Limiting connections -->
 ### Limiting connections
 
 <!-- By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike or flood of slow clients can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. -->
-기본적으로 Laravel은 최대 8,192개의 동시 TCP 연결(유휴 keep-alive 연결 및 열려 있는 [event streams](responses.md#event-streams) 포함)을 허용하므로 갑작스러운 트래픽 급증이나 느린 클라이언트의 대량 유입으로 서버 메모리가 고갈되지 않습니다. 서버가 이 한도에 도달하면 새 연결은 열려 있는 연결 하나가 닫힐 때까지 대기합니다.
+Laravel은 갑작스러운 트래픽 증가나 느린 클라이언트의 대량 접속으로 서버 메모리가 고갈되지 않도록 기본적으로 동시 TCP 연결을 최대 8,192개까지 허용합니다. 유휴 keep-alive 연결과 열린 [event streams](responses.md#event-streams)도 포함됩니다. 한도에 도달하면 기존 연결이 닫힐 때까지 새 연결은 대기합니다.
 
 <!-- Adjust the limit with `SERVER_MAX_CONNECTIONS`: -->
 `SERVER_MAX_CONNECTIONS`으로 한도를 조정하세요:
@@ -181,7 +181,7 @@ SERVER_MAX_CONNECTIONS=2048
 ## Running migrations
 
 <!-- Run your [migrations](migrations.md) as part of each deploy, before the new version starts serving requests. In production, `migrate` asks you to confirm before it runs, so pass `--force` in a deploy script: -->
-배포할 때마다 새 버전이 요청 처리를 시작하기 전에 [migrations](migrations.md)을 실행하세요. 프로덕션에서는 `migrate`이 실행 전에 확인을 요청하므로 배포 스크립트에서 `--force`를 전달하세요:
+매번 배포할 때 새 버전이 요청을 처리하기 전에 [migrations](migrations.md)를 실행하세요. 프로덕션의 `migrate`는 실행 전 확인을 요구하므로 배포 스크립트에서는 `--force`를 전달하세요.
 
 ```shell
 ./app migrate --force
@@ -267,17 +267,17 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ## Queue workers and the scheduler
 
 <!-- If your application dispatches [queued jobs](queues.md), run at least one queue worker under your process manager, next to the server: -->
-애플리케이션이 [queued jobs](queues.md)를 디스패치한다면 프로세스 관리자 아래에서 서버와 함께 하나 이상의 큐 워커를 실행하세요:
+애플리케이션이 [queued jobs](queues.md)를 디스패치한다면 서버와 함께 프로세스 관리자 아래에서 큐 워커를 하나 이상 실행하세요.
 
 ```shell
 ./app queue:work
 ```
 
 <!-- A worker runs the code it was built with, so restart your workers on every deploy, as you restart the server. Run `./app queue:restart` after you replace the binary. Every worker finishes the jobs it's running and exits, and your process manager starts each worker again with the new binary. To learn more, check out the queues guide's section on [running workers in production](queues.md#running-workers-in-production). -->
-워커는 빌드 당시의 코드를 실행하므로 배포할 때마다 서버를 재시작하듯 워커도 재시작하세요. 바이너리를 교체한 후 `./app queue:restart`를 실행하세요. 각 워커는 실행 중인 작업을 마치고 종료되며, 프로세스 관리자가 새 바이너리로 각 워커를 다시 시작합니다. 자세한 내용은 큐 가이드의 [running workers in production](queues.md#running-workers-in-production) 섹션을 참고하세요.
+워커는 빌드 당시 코드를 실행하므로 배포할 때마다 서버와 함께 재시작해야 합니다. 바이너리를 바꾼 뒤 `./app queue:restart`를 실행하세요. 각 워커가 실행 중인 잡을 마치고 종료하면 프로세스 관리자가 새 바이너리로 다시 시작합니다. 자세한 내용은 큐 안내의 [running workers in production](queues.md#running-workers-in-production)을 확인하세요.
 
 <!-- If your application has [scheduled tasks](scheduling.md), add one cron entry that runs the scheduler every minute: -->
-애플리케이션에 [scheduled tasks](scheduling.md)가 있다면 매분 스케줄러를 실행하는 cron 항목 하나를 추가하세요:
+애플리케이션에 [scheduled tasks](scheduling.md)가 있다면 매분 스케줄러를 실행하는 cron 항목 하나를 추가하세요.
 
 ```cron
 * * * * * cd /path/to/app && ./app schedule:run >> /dev/null 2>&1
@@ -288,10 +288,10 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ## Deploying to Laravel Cloud
 
 <!-- [Laravel Cloud](https://laravel.com/cloud) is a fully managed platform from the team behind Laravel, and it's the best way to ship and scale your Laravel Go application. Push to Git, and Cloud builds your application, runs your migrations, and rolls out the new version with no downtime. -->
-[Laravel Cloud](https://laravel.com/cloud)는 Laravel을 만든 팀이 제공하는 완전 관리형 플랫폼으로, Laravel Go 애플리케이션을 배포하고 확장하는 가장 좋은 방법입니다. Git에 푸시하면 Cloud가 애플리케이션을 빌드하고, 마이그레이션을 실행하고, 다운타임 없이 새 버전을 배포합니다.
+[Laravel Cloud](https://laravel.com/cloud)는 Laravel 팀이 제공하는 완전 관리형 플랫폼이며 Laravel Go 애플리케이션을 출시하고 확장하는 가장 좋은 방법입니다. Git에 푸시하면 Cloud가 빌드와 마이그레이션을 실행하고 중단 없이 새 버전을 배포합니다.
 
 <!-- Cloud takes care of the parts of production that are hardest to get right: -->
-Cloud는 프로덕션 환경에서 제대로 처리하기 가장 어려운 부분들을 담당합니다:
+Cloud는 프로덕션 운영에서 올바르게 구성하기 어려운 부분을 처리합니다.
 
 <!--
 - [Autoscaling](https://laravel.com/cloud/docs/compute#autoscaling) that follows your traffic, and [scale-to-zero](https://laravel.com/cloud/docs/compute#scale-to-zero) when your application is idle, so you only pay for what you use
@@ -313,7 +313,7 @@ Cloud는 프로덕션 환경에서 제대로 처리하기 가장 어려운 부�
 - 별도의 설정이 필요 없는 HTTPS, 글로벌 [edge network](https://laravel.com/cloud/docs/network), [logs](https://laravel.com/cloud/docs/logs), [metrics](https://laravel.com/cloud/docs/metrics/overview)
 
 <!-- You don't need to configure Laravel for Cloud. When your application starts there, it listens on the address and port that Cloud gives it, so you don't set `SERVER_HOST` or `SERVER_PORT`, and it [trusts Cloud's proxies](middleware.md#trusting-proxies). Cloud also generates a separate `APP_KEY` for each environment. When you create your Cloud environment, add your frontend and Go builds to its build commands and your migrations to its deploy commands: -->
-Cloud를 위해 Laravel을 구성할 필요는 없습니다. 애플리케이션이 Cloud에서 시작되면 Cloud가 제공하는 주소와 포트에서 수신 대기하므로 `SERVER_HOST` 또는 `SERVER_PORT`을 설정하지 않아도 되며, [trusts Cloud's proxies](middleware.md#trusting-proxies). Cloud는 각 환경에 별도의 `APP_KEY`도 생성합니다. Cloud 환경을 생성할 때 빌드 명령에 프런트엔드 및 Go 빌드를 추가하고 배포 명령에 마이그레이션을 추가하세요:
+Cloud용 Laravel 설정은 필요 없습니다. Cloud에서 시작하면 제공받은 주소와 포트에서 수신하므로 `SERVER_HOST`와 `SERVER_PORT`를 설정하지 않으며 Cloud 프록시를 신뢰합니다（[trusts Cloud's proxies](middleware.md#trusting-proxies)）. 환경마다 별도 `APP_KEY`도 생성합니다. Cloud 환경을 만들 때 빌드 명령어에 프런트엔드와 Go 빌드를, 배포 명령어에 마이그레이션을 추가하세요.
 
 ```shell
 # Build commands
@@ -331,4 +331,4 @@ Cloud는 바이너리를 실행하여 애플리케이션을 제공합니다. 대
 Cloud는 [scheduled tasks](scheduling.md)도 실행하므로 관리할 cron 항목이 없습니다. Cloud의 [scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks)에 나온 대로 환경의 App 클러스터에서 **Scheduler** 토글을 활성화하면 Cloud가 매분 `schedule:run`을 실행합니다. 환경에서 여러 인스턴스를 실행하는 경우 한 번만 실행해야 하는 작업에 [`OnOneRunner`](scheduling.md#running-on-one-runner)을 지정하고, `CACHE_STORE`를 `database`와 같이 모든 인스턴스가 공유하는 저장소로 설정하세요.
 
 <!-- To deploy your first application, [get started with Laravel Cloud](https://laravel.com/cloud). -->
-첫 번째 애플리케이션을 배포하려면 [get started with Laravel Cloud](https://laravel.com/cloud).
+첫 애플리케이션을 배포하려면 [get started with Laravel Cloud](https://laravel.com/cloud)를 참고하세요.
