@@ -39,10 +39,10 @@
 ## Introduction
 
 <!-- Migrations are like version control for your database. They let your team define the schema in code and share it. If you've ever had to tell a teammate to add a column to their local database after they pulled your changes, you've faced the problem that migrations solve. -->
-マイグレーションは、データベースのバージョン管理のようなものです。チームでスキーマをコードとして定義し、共有できます。変更をプルしたチームメンバーに、ローカルデータベースにカラムを追加するよう伝えた経験があれば、それはマイグレーションが解決する問題に直面したということです。
+マイグレーションはデータベースのバージョン管理のようなものです。チームでスキーマをコードとして定義し、共有できます。変更を取り込んだチームメンバーにローカルデータベースへのカラム追加を依頼したことがあれば、それがマイグレーションで解決できる問題です。
 
 <!-- Each migration is a Go function in `database/migrations` that changes your schema with the [schema builder](schema.md) or with SQL. Laravel records each migration it runs in a `migrations` table, so the `migrate` command runs only the ones that a database hasn't seen. Migrations compile into your application's binary, so a deployed server runs them without your source files. -->
-各マイグレーションは、`database/migrations` 内の Go 関数で、[schema builder](schema.md) または SQL を使ってスキーマを変更します。Laravel は実行した各マイグレーションを `migrations` テーブルに記録するため、`migrate` コマンドは、そのデータベースでまだ実行されていないものだけを実行します。マイグレーションはアプリケーションのバイナリにコンパイルされるため、デプロイ先のサーバーではソースファイルなしで実行できます。
+各マイグレーションは `database/migrations` にある Go 関数で、[schema builder](schema.md) または SQL を使ってスキーマを変更します。Laravel は実行したマイグレーションを `migrations` テーブルに記録するため、`migrate` コマンドはそのデータベースで未実行のものだけを実行します。マイグレーションはアプリケーションのバイナリにコンパイルされるため、デプロイ先のサーバーはソースファイルなしで実行できます。
 
 <a name="generating-migrations"></a>
 <!-- ## Generating migrations -->
@@ -145,7 +145,7 @@ var All = []db.Migration{
 ```
 
 <!-- The migration's `ctx` then carries the connection pool instead of a transaction. For example, this migration builds an index on PostgreSQL without blocking writes to `posts`: -->
-すると、マイグレーションの`ctx`はトランザクションの代わりにコネクションプールを保持します。たとえば、次のマイグレーションは、`posts`への書き込みをブロックせずにPostgreSQLでインデックスを作成します。
+これにより、マイグレーションの `ctx` はトランザクションの代わりにコネクションプールを保持します。たとえば、次のマイグレーションは `posts` への書き込みをブロックせずに PostgreSQL でインデックスを作成します。
 
 ```go
 // database/migrations/2026_11_10_160000_index_posts_slug.go

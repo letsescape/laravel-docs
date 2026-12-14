@@ -233,7 +233,7 @@ SQS の 15 分の上限を超える遅延も指定でき、Laravel が予定時�
 #### FIFO queues
 
 <!-- Any queue name ending in `.fifo` is treated as an SQS FIFO queue, which processes the jobs within each message group one at a time, in dispatch order. When `SQS_SUFFIX` is set, Laravel inserts it before `.fifo`, so `orders.fifo` becomes `orders-production.fifo`. Use `OnGroup` to assign a message group; jobs dispatched without one share a single group. For example, this handler gives each customer a group of their own, so one customer's orders ship in the order they were placed while other customers' orders ship alongside them: -->
-名前が `.fifo` で終わるキューは SQS FIFO として扱い、メッセージグループ内を送信順に一つずつ処理します。`SQS_SUFFIX` は `.fifo` の前に挿入するため、`orders.fifo` は `orders-production.fifo` になります。`OnGroup` でグループを指定し、未指定のジョブは同じグループを共有します。次のハンドラーは顧客ごとに分け、顧客内では注文順に配送しつつ他の顧客とも並行処理します。
+名前が `.fifo` で終わるキューは SQS FIFO として扱い、メッセージグループ内を送信順に一つずつ処理します。`SQS_SUFFIX` を設定すると Laravel がその値を `.fifo` の前に挿入するため、`orders.fifo` は `orders-production.fifo` になります。`OnGroup` でグループを指定し、未指定のジョブは同じグループを共有します。次のハンドラーは顧客ごとに分け、顧客内では注文順に配送しつつ他の顧客とも並行処理します。
 
 ```go
 func Ship(r *web.Request) *web.Response {
@@ -711,7 +711,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 | オプション | 説明 | デフォルト |
 | --- | --- | --- |
 | `Queue` | ディスパッチ時に `OnQueue` を呼び出さない場合のデフォルトキュー | 接続のデフォルトキュー |
-| `Tries` | リリースを含む最大試行回数 | `1` |
+| `Tries` | キューに戻す場合を含む最大試行回数 | `1` |
 | `Backoff` | 各再試行までの待機時間 | 遅延なし |
 | `Timeout` | 1 回の試行の最大実行時間 | 60 秒 |
 | `RetryFor` | `Tries` に代わり、ディスパッチ後にジョブを再試行できる期間 | 制限なし |
@@ -733,7 +733,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 ### Limiting errors
 
 <!-- A job that [releases itself](#releasing-deleting-and-failing) repeatedly (for example, one waiting on an external rate limit) may need many attempts while still failing quickly if unexpected errors occur. Pair `RetryFor` with `MaxErrors`, so the job can keep releasing within the time window while failing permanently after a set number of errors: -->
-[releases itself](#releasing-deleting-and-failing)を繰り返すジョブ（たとえば、外部のレート制限の解除を待つジョブ）では、多くの試行が必要になる一方で、予期しないエラーが発生した場合には速やかに失敗させる必要があることがあります。`RetryFor`と`MaxErrors`を組み合わせると、ジョブは指定した時間枠内で解放を繰り返しながら、エラーが一定回数に達した時点で恒久的に失敗するようになります。
+[releases itself](#releasing-deleting-and-failing)を繰り返すジョブ（たとえば、外部のレート制限の解除を待つジョブ）では、多くの試行が必要になる一方で、予期しないエラーが発生した場合には速やかに失敗させる必要があることがあります。`RetryFor`と`MaxErrors`を組み合わせると、ジョブは指定した時間枠内で何度でもキューに戻りながら、エラーが一定回数に達した時点で恒久的に失敗するようになります。
 
 ```go
 func (SyncContacts) JobOptions() queue.Options {
@@ -770,7 +770,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 ### Releasing, deleting, and failing
 
 <!-- A job may also control its own lifecycle by returning one of the queue's errors from `Handle`. For example, this job deletes itself if its podcast was deleted, and releases itself back onto the queue if the audio upload is still in progress: -->
-ジョブは `Handle` からキューのエラーの一つを返し、自身のライフサイクルを制御することもできます。たとえば次のジョブは、ポッドキャストが削除されていれば自身を削除し、音声のアップロード中ならキューに戻して解放します。
+ジョブは `Handle` からキューのエラーの一つを返し、自身のライフサイクルを制御することもできます。たとえば次のジョブは、ポッドキャストが削除されていれば自身を削除し、音声のアップロード中ならキューに戻ります。
 
 ```go
 func (ProcessPodcast) JobOptions() queue.Options {
@@ -799,7 +799,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 - `queue.Delete()` removes the job from the queue without retrying it.
 - `queue.Fail(err)` fails the job permanently with `err`, without further retries.
 -->
-- `queue.Release(delay)` は、指定した遅延後に再実行するためジョブをキューへ戻します。解放も `Tries` に数えるため、頻繁に解放するジョブでは [Limiting errors](#limiting-errors) のように `RetryFor` を使うべきです。
+- `queue.Release(delay)` は、指定した遅延後に再実行するためジョブをキューへ戻します。キューに戻す場合も `Tries` に数えるため、頻繁にキューに戻るジョブでは [Limiting errors](#limiting-errors) のように `RetryFor` を使うべきです。
 - `queue.Delete()` は再試行せずにジョブをキューから削除します。
 - `queue.Fail(err)` は、それ以上再試行せずに `err` でジョブを恒久的に失敗させます。
 
@@ -884,7 +884,7 @@ func SkipUnverifiedUsers(userID int64) queue.Middleware {
 ```
 
 <!-- Middleware may also intercept errors returned by the job. For example, this middleware releases the job back onto the queue when `Handle` fails rather than failing the attempt: -->
-ミドルウェアはジョブから返されたエラーを処理することもできます。たとえば次のミドルウェアは、`Handle` が失敗した場合に試行を失敗させず、ジョブをキューへ戻して解放します。
+ミドルウェアはジョブから返されたエラーを処理することもできます。たとえば次のミドルウェアは、`Handle` が失敗した場合に試行を失敗させず、ジョブをキューへ戻します。
 
 ```go
 func ReleaseOnError(ctx context.Context, next func(ctx context.Context) error) error {
@@ -1341,7 +1341,7 @@ laravel queue:retry-batch 01a1cd68-56b9-78a0-97cb-35ffb6a41b05
 ### Pruning batches
 
 <!-- Completed batch records stay in the database until you prune them. `queue:prune-batches` removes batches that finished more than 24 hours ago. Pass `--hours` to keep them longer, and [schedule](scheduling.md) the command daily in `commands/schedule.go`: -->
-完了したバッチのレコードは、削除するまでデータベースに残ります。`queue:prune-batches` は完了から 24 時間以上経過したバッチを削除します。より長く保持するには `--hours` を渡し、`commands/schedule.go` でコマンドを毎日 [schedule](scheduling.md) します。
+完了したバッチのレコードは、削除するまでデータベースに残ります。`queue:prune-batches` は完了から 24 時間を超えたバッチを削除します。より長く保持するには `--hours` を渡し、`commands/schedule.go` でコマンドを毎日 [schedule](scheduling.md) します。
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
@@ -1935,7 +1935,7 @@ queued := queuetest.New(client, queuetest.Except(jobs.SendInvoice{}))
 ### Testing a job
 
 <!-- To test a job's `Handle` method directly, execute a single attempt with `client.Attempt` and assert on the outcome. For example, this test verifies that the [`ProcessPodcast` job](#releasing-deleting-and-failing) releases itself when the upload hasn't finished: -->
-ジョブの `Handle` メソッドを直接テストするには、`client.Attempt` で 1 回の試行を実行し、結果を検証します。たとえば次のテストは、アップロードが終わっていない場合に [`ProcessPodcast` job](#releasing-deleting-and-failing) が自身を解放することを確認します。
+ジョブの `Handle` メソッドを直接テストするには、`client.Attempt` で 1 回の試行を実行し、結果を検証します。たとえば次のテストは、アップロードが終わっていない場合に [`ProcessPodcast` job](#releasing-deleting-and-failing) がキューに戻ることを確認します。
 
 ```go
 func TestUploadingPodcastsAreReleased(t *testing.T) {

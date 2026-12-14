@@ -347,7 +347,7 @@ func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 パスワードで登録したユーザーが、後から **Google で続行** をクリックする場合があります。上のハンドラーはメールアドレスから既存アカウントを探し、Google アカウントと連携してログインさせます。
 
 <!-- Before it links an account whose email address your application never verified, the handler removes the account's password and marks the address verified. Otherwise, someone could sign up with another person's address and a password of their own, and keep using that password after the address's owner links their Google account. Removing the password also logs out every session and remember cookie made with it. If the owner wants a password, they can set one with a [password reset](passwords.md). -->
-アプリケーションでメールを確認していないアカウントを連携する前に、ハンドラーはパスワードを削除し、アドレスを確認済みにします。そうしないと、他人のアドレスと自分で決めたパスワードで登録した人が、所有者のGoogleアカウント連携後もそのパスワードを使えます。削除すると、そのパスワードで作られたすべてのセッションとログイン保持クッキーもログアウトします。所有者がパスワードを必要とする場合は、[password reset](passwords.md) で設定できます。
+アプリケーションでメールアドレスを一度も確認していないアカウントを連携する前に、ハンドラーはそのアカウントのパスワードを削除し、アドレスを確認済みにします。そうしないと、他人のアドレスと自分で決めたパスワードで登録した人が、アドレスの所有者がGoogleアカウントを連携した後も、そのパスワードを使い続けることができてしまいます。パスワードを削除すると、そのパスワードで作成されたすべてのセッションとログイン状態を保持するCookieもログアウトされます。所有者がパスワードを希望する場合は、[password reset](passwords.md)で設定できます。
 
 <!-- Only link accounts by an email address that `VerifiedEmail` returns. It returns the address only when the provider confirmed that the user controls it. An unverified address could be anyone's. For example, the administrator of any Microsoft organization can give one of their accounts your user's email address. Linking by that address would let them log in as your user. -->
 アカウントの紐付けには、`VerifiedEmail`が返すメールアドレスのみを使用してください。このメソッドは、ユーザーがそのアドレスを管理していることをプロバイダーが確認した場合にのみ、アドレスを返します。未確認のアドレスは誰のものかわかりません。たとえば、任意のMicrosoft組織の管理者は、自分が管理するアカウントのいずれかに、アプリケーションのユーザーのメールアドレスを設定できます。そのアドレスで紐付けると、その管理者がそのユーザーとしてログインできてしまいます。
@@ -621,7 +621,7 @@ Laravelは返されたプロフィールの `Provider` と `Token` を自動で�
 ## Testing
 
 <!-- Your tests shouldn't log in to Google. The test client's `FakeSocial` method returns a client whose logins with a provider skip it. With that client, `social.Redirect` sends the user to a fake URL, and `social.User` returns the profile you give it, without asking the provider or checking the session: -->
-テストで実際にGoogleへログインすべきではありません。テストクライアントの `FakeSocial` は、プロバイダへの接続を省略するクライアントを返します。そこで `social.Redirect` は偽のURLへ送り、`social.User` はプロバイダへの問い合わせやセッション確認を行わず、指定したプロフィールを返します。
+テストでは Google にログインすべきではありません。テストクライアントの `FakeSocial` メソッドは、プロバイダーを使ったログイン時にそのプロバイダーをスキップするクライアントを返します。このクライアントでは、`social.Redirect` はユーザーを偽の URL に送り、`social.User` はプロバイダーへの問い合わせやセッションのチェックを行わずに、指定したプロフィールを返します。
 
 ```go
 package feature_test

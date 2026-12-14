@@ -19,7 +19,7 @@
 ## Introduction
 
 <!-- When you're ready to put your application in front of real users, you'll build it for production, give it a production environment, and keep its server, queue workers, and scheduler running. This guide walks through each step. If you'd rather not manage servers at all, skip ahead to [Laravel Cloud](#deploying-to-laravel-cloud), the fastest way to ship and scale a Laravel Go application. -->
-実際のユーザーにアプリケーションを届けるには、本番用にビルドし、本番環境を用意し、サーバー、キューワーカー、スケジューラを稼働させます。このガイドでは各手順を説明します。サーバーの管理を任せたい場合は、Laravel Goアプリケーションを最も速く公開・拡張できる[Laravel Cloud](#deploying-to-laravel-cloud)へ進んでください。
+アプリケーションを実際のユーザーに公開する準備ができたら、本番用にビルドし、本番環境を用意して、サーバー、キューワーカー、スケジューラーを稼働させ続けます。このガイドでは、各手順を順に説明します。サーバーを一切管理したくない場合は、Laravel Goアプリケーションを公開してスケールさせる最も速い方法である[Laravel Cloud](#deploying-to-laravel-cloud)に進んでください。
 
 <a name="building-for-production"></a>
 <!-- ## Building for production -->
@@ -138,7 +138,7 @@ SERVER_SHUTDOWN_TIMEOUT=30
 ### Behind a load balancer
 
 <!-- Most production servers sit behind a load balancer that handles HTTPS. Tell Laravel to trust the load balancer in `bootstrap/app.go`, so `r.IP()` returns the visitor's address and the URLs your application generates start with `https://`: -->
-多くの本番サーバーはHTTPSを処理するロードバランサーの後ろにあります。`bootstrap/app.go` でロードバランサーを信頼するよう設定すると、`r.IP()` が訪問者のアドレスを返し、生成URLが `https://` から始まります。
+ほとんどの本番サーバーは、HTTPSを処理するロードバランサーの背後に配置されています。`bootstrap/app.go`でロードバランサーを信頼するようにLaravelを設定すると、`r.IP()`が訪問者のアドレスを返し、アプリケーションが生成するURLが`https://`で始まるようになります。
 
 ```go
 // bootstrap/app.go
@@ -260,7 +260,7 @@ Cloudはバイナリを実行してアプリケーションを配信します。
 アプリケーションのログ、スケジュールされたコマンドの出力、報告されたサーバーエラーは、Cloud の [Logs](https://laravel.com/cloud/docs/logs) ページへ自動的にストリーミングされます。
 
 <!-- Cloud runs your [scheduled tasks](scheduling.md) too, with no cron entry to manage. Enable the **Scheduler** toggle on your environment's App cluster, as Cloud's [scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks) shows, and Cloud runs `schedule:run` every minute. When your environment runs several instances, mark tasks that should run only once with [`OnOneRunner`](scheduling.md#running-on-one-runner), and set `CACHE_STORE` to a store every instance shares, such as `database`. -->
-Cloudはcronの管理なしで[scheduled tasks](scheduling.md)も実行します。[scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks)に従ってAppクラスターの**Scheduler**を有効にすると、毎分 `schedule:run` を実行します。複数インスタンスでは、1回だけ実行するタスクに[`OnOneRunner`](scheduling.md#running-on-one-runner)を指定し、`CACHE_STORE` を `database` など全インスタンスで共有するストアに設定してください。
+Cloud は [scheduled tasks](scheduling.md) も実行するため、cron エントリを管理する必要はありません。Cloud の [scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks) に示されているとおり、環境の App クラスターで **Scheduler** トグルを有効にすると、Cloud が毎分 `schedule:run` を実行します。環境で複数のインスタンスを実行する場合は、1 回だけ実行すべきタスクに [`OnOneRunner`](scheduling.md#running-on-one-runner) を指定し、`CACHE_STORE` を `database` などのすべてのインスタンスで共有するストアに設定してください。
 
 <!-- To deploy your first application, [get started with Laravel Cloud](https://laravel.com/cloud). -->
 最初のアプリケーションをデプロイするには、[get started with Laravel Cloud](https://laravel.com/cloud) を参照してください。

@@ -244,7 +244,7 @@ var PurchaseButton = feature.Define("purchase-button", func(ctx context.Context,
 ## Checking features
 
 <!-- Every check names a feature and a scope, which is the user, team, or other value that the feature decides for. To check a feature, pass the scope to `feature.For`, then call `Active` or `Value` with the request or another context. -->
-確認のたびに機能とスコープを指定します。スコープとは、その機能が判定の対象とするユーザー、チーム、またはその他の値です。機能を確認するには、スコープを`feature.For`に渡してから、リクエストまたは別のコンテキストを指定して`Active`または`Value`を呼び出します。
+各確認では機能とスコープを指定します。スコープとは、機能の判定対象となるユーザー、チーム、その他の値です。機能を確認するにはスコープを `feature.For` に渡し、リクエストや別のコンテキストで `Active` または `Value` を呼び出します。
 
 <a name="users"></a>
 <!-- ### Users -->

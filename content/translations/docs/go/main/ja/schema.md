@@ -55,10 +55,10 @@
 ## Introduction
 
 <!-- Each database spells `CREATE TABLE` and `ALTER TABLE` a little differently, so a table written in SQL for PostgreSQL may not run on the SQLite database on a teammate's laptop. Laravel's schema builder lets you describe your tables, columns, and indexes once in Go. Laravel then writes the SQL for your database, so the same code runs on PostgreSQL, MySQL, MariaDB, and SQLite. -->
-データベースごとに`CREATE TABLE`と`ALTER TABLE`の構文が少しずつ異なるため、PostgreSQL向けのSQLで記述したテーブルは、チームメンバーのノートPC上のSQLiteデータベースでは動作しない場合があります。Laravelのスキーマビルダーを使えば、テーブル、カラム、インデックスをGoで一度記述するだけで済みます。Laravelが使用するデータベースに合わせたSQLを生成するため、同じコードがPostgreSQL、MySQL、MariaDB、SQLiteで動作します。
+データベースごとに `CREATE TABLE` と `ALTER TABLE` の構文が少し異なるため、PostgreSQL 用の SQL で記述したテーブルが、チームメンバーのノートパソコンの SQLite データベースでは動作しないことがあります。Laravel のスキーマビルダーを使えば、テーブル、カラム、インデックスを Go で一度だけ定義できます。Laravel が使用するデータベース向けの SQL を生成するため、同じコードが PostgreSQL、MySQL、MariaDB、SQLite で動作します。
 
 <!-- You'll use the schema builder in [migrations](migrations.md) most of the time. The functions of the `schema` package change the tables of the database that `ctx` runs on, which in a migration is the migration's transaction. For example, this migration passes `schema.Create` a function that describes a `posts` table: -->
-スキーマビルダーは、主に[migrations](migrations.md)で使用します。`schema`パッケージの関数は、`ctx`が実行されるデータベースのテーブルを変更します。マイグレーションでは、これはマイグレーションのトランザクションです。たとえば、このマイグレーションでは、`posts`テーブルを記述する関数を`schema.Create`に渡しています。
+スキーマビルダーは主に [migrations](migrations.md) で使います。`schema` パッケージの関数は、`ctx` が実行されるデータベースのテーブルを変更します。マイグレーションでは、そのマイグレーションのトランザクション内で実行されます。例えば、次のマイグレーションは `posts` テーブルを定義する関数を `schema.Create` に渡します。
 
 ```go
 // database/migrations/2026_11_10_120000_create_posts_table.go
@@ -86,7 +86,7 @@ func createPostsTable(ctx context.Context) error {
 ```
 
 <!-- Each function in the `schema` package runs its change as soon as you call it and returns an error, so a migration that makes several changes checks each error before it makes the next change: -->
-`schema`パッケージの各関数は、呼び出すとすぐに変更を実行し、エラーを返します。そのため、複数の変更を行うマイグレーションでは、次の変更を行う前に各エラーを確認します。
+`schema` パッケージの各関数は、呼び出されるとすぐに変更を実行してエラーを返します。そのため、複数の変更を行うマイグレーションでは、次の変更に進む前に各エラーを確認します。
 
 ```go
 if err := schema.DropIfExists(ctx, "drafts"); err != nil {
@@ -105,7 +105,7 @@ return schema.Rename(ctx, "articles", "posts")
 ### Creating tables
 
 <!-- To create a new table, pass `schema.Create` the table's name and a function. The function receives a `*schema.Blueprint`, and you add the table's columns, indexes, and foreign keys to the blueprint: -->
-新しいテーブルを作成するには、`schema.Create`にテーブル名と関数を渡します。この関数は`*schema.Blueprint`を受け取り、そのブループリントにテーブルのカラム、インデックス、外部キーを追加します。
+新しいテーブルを作成するには、`schema.Create` にテーブル名と関数を渡してください。関数は `*schema.Blueprint` を受け取り、このブループリントにテーブルのカラム、インデックス、外部キーを追加します。
 
 ```go
 return schema.Create(ctx, "flights", func(table *schema.Blueprint) {
@@ -121,7 +121,7 @@ return schema.Create(ctx, "flights", func(table *schema.Blueprint) {
 ### Changing tables
 
 <!-- To change a table that already exists, call `schema.Alter` with the same kind of function. `Alter` adds each column you define to the table, while methods such as `RenameColumn` and `DropColumn` change the columns the table already has: -->
-既存のテーブルを変更するには、同じ形式の関数を渡して`schema.Alter`を呼び出します。`Alter`は定義した各カラムをテーブルに追加し、`RenameColumn`や`DropColumn`などのメソッドはテーブルにすでにあるカラムを変更します。
+既存のテーブルを変更するには、同じ形式の関数で `schema.Alter` を呼び出してください。`Alter` は定義した各カラムをテーブルに追加し、`RenameColumn` や `DropColumn` などのメソッドは既存のカラムを変更します。
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -139,7 +139,7 @@ SQLiteでは、テーブルをそのままの状態でカラムを変更した�
 ### Renaming and dropping tables
 
 <!-- To give a table a new name, call `schema.Rename`. To delete a table and its rows, call `schema.Drop` or `schema.DropIfExists`: -->
-テーブルに新しい名前を付けるには、`schema.Rename`を呼び出します。テーブルとその行を削除するには、`schema.Drop`または`schema.DropIfExists`を呼び出します。
+テーブル名を変更するには、`schema.Rename` を呼び出してください。テーブルとその行を削除するには、`schema.Drop` または `schema.DropIfExists` を呼び出してください。
 
 ```go
 if err := schema.Rename(ctx, "articles", "posts"); err != nil {
@@ -150,14 +150,14 @@ return schema.Drop(ctx, "legacy_posts")
 ```
 
 <!-- `Drop` returns an error when the table doesn't exist, and `DropIfExists` doesn't. Renaming a table doesn't rename its indexes or foreign keys, so a later migration drops them by their old names, such as `articles_user_id_foreign`. -->
-`Drop` はテーブルが存在しない場合にエラーを返しますが、`DropIfExists` は返しません。テーブル名を変更しても、そのインデックスや外部キーの名前は変更されないため、後続のマイグレーションでは `articles_user_id_foreign` などの元の名前でそれらを削除します。
+テーブルが存在しない場合、`Drop` はエラーを返しますが、`DropIfExists` は返しません。テーブル名を変更してもインデックスや外部キーの名前は変わらないため、後のマイグレーションで削除するときは `articles_user_id_foreign` などの元の名前を使います。
 
 <a name="table-options"></a>
 <!-- ### Table options -->
 ### Table options
 
 <!-- You may set these options on the blueprint in `Create`. MySQL and MariaDB use all of them, and other databases ignore the options they don't support: -->
-`Create` 内のブループリントで、これらのオプションを設定できます。MySQL と MariaDB はすべてのオプションを使用し、他のデータベースはサポートしていないオプションを無視します:
+`Create` のブループリントで、次のオプションを設定できます。MySQL と MariaDB はすべてのオプションを使い、その他のデータベースは対応していないオプションを無視します。
 
 <!--
 | Method | Effect |
@@ -170,11 +170,11 @@ return schema.Drop(ctx, "legacy_posts")
 -->
 | メソッド | 効果 |
 | --- | --- |
-| `table.Temporary()` | このデータベースセッションでのみ参照できる一時テーブルを作成します |
-| `table.Engine("InnoDB")` | MySQL と MariaDB のストレージエンジンを設定します |
-| `table.Charset("utf8mb4")` | MySQL と MariaDB のデフォルトの文字セットを設定します |
-| `table.Collation("utf8mb4_unicode_ci")` | MySQL と MariaDB のデフォルトの照合順序を設定します |
-| `table.Comment("Blog posts")` | PostgreSQL、MySQL、MariaDB でコメントを追加します。`Alter` でも動作します |
+| `table.Temporary()` | このデータベースセッションからだけ見える一時テーブルを作成します。 |
+| `table.Engine("InnoDB")` | MySQL と MariaDB のストレージエンジンを設定します。 |
+| `table.Charset("utf8mb4")` | MySQL と MariaDB のデフォルトの文字セットを設定します。 |
+| `table.Collation("utf8mb4_unicode_ci")` | MySQL と MariaDB のデフォルトの照合順序を設定します。 |
+| `table.Comment("Blog posts")` | PostgreSQL、MySQL、MariaDB でコメントを追加します。`Alter` でも動作します。 |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -185,7 +185,7 @@ return schema.Drop(ctx, "legacy_posts")
 ### Column types
 
 <!-- The blueprint has a method for each common column type. Unless the method is shown with `()`, it takes the column's name: -->
-ブループリントには、一般的なカラム型ごとにメソッドが用意されています。メソッドが `()` 付きで示されている場合を除き、カラム名を引数に取ります:
+ブループリントには、一般的な各カラム型に対応するメソッドがあります。`()` 付きで示したメソッド以外は、カラム名を受け取ります。
 
 <!--
 | Method | Column |
@@ -273,14 +273,14 @@ return schema.Drop(ctx, "legacy_posts")
 | `Vector` | `db.Vector` |
 
 <!-- When a column is `.Nullable()`, read it into a pointer to its type, such as `*string` or `*time.Time`. The pointer is nil when the column holds NULL. -->
-カラムが `.Nullable()` の場合は、`*string` や `*time.Time` など、その型へのポインタに読み込みます。カラムに NULL が格納されている場合、ポインタは nil になります。
+カラムが `.Nullable()` の場合は、`*string` や `*time.Time` など、その型へのポインタに読み取ってください。カラムの値が NULL の場合、ポインタは nil になります。
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
 ### Column modifiers
 
 <!-- Columns are `not null` unless you say otherwise. To change a column's definition, chain modifiers onto the column. For example, this column holds up to 50 characters, allows NULL, and has a comment: -->
-特に指定しない限り、カラムは `not null` です。カラムの定義を変更するには、カラムに修飾子をチェーンします。たとえば、このカラムは最大 50 文字を格納でき、NULL を許容し、コメントが付いています。
+特に指定しなければ、カラムは `not null` です。カラム定義を変更するには、カラムに修飾子をチェーンしてください。例えば、次のカラムは最大 50 文字を格納し、NULL を許可し、コメントを持ちます。
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -370,7 +370,7 @@ MySQL では、この例の `(current_date)` のように、式によるデフ�
 ### Generated columns
 
 <!-- Sometimes a column's value always follows from other columns in the same row, such as a line item's total. A generated column lets the database compute that value for you. Pass the SQL expression to `StoredAs` or `VirtualAs`: -->
-明細の合計のように、カラムの値が常に同じ行の他のカラムから決まる場合があります。生成カラムを使うと、その値をデータベースに計算させることができます。SQL 式を `StoredAs` または `VirtualAs` に渡してください:
+明細項目の合計など、カラムの値が常に同じ行のほかのカラムから決まる場合があります。生成カラムを使うと、データベースにその値を計算させられます。`StoredAs` または `VirtualAs` に SQL 式を渡してください。
 
 ```go
 return schema.Create(ctx, "line_items", func(table *schema.Blueprint) {
@@ -382,14 +382,14 @@ return schema.Create(ctx, "line_items", func(table *schema.Blueprint) {
 ```
 
 <!-- `StoredAs` computes the value whenever a row is inserted or updated, and stores the value in the table. `VirtualAs` computes the value each time you read the column, and needs PostgreSQL 18 or later on PostgreSQL. -->
-`StoredAs` は、行が挿入または更新されるたびに値を計算し、その値をテーブルに保存します。`VirtualAs` は、カラムを読み取るたびに値を計算し、PostgreSQL で使用する場合は PostgreSQL 18 以降が必要です。
+`StoredAs` は、行が挿入または更新されるたびに値を計算し、テーブルに保存します。`VirtualAs` はカラムを読み取るたびに値を計算し、PostgreSQL では PostgreSQL 18 以降が必要です。
 
 <a name="changing-columns"></a>
 <!-- ### Changing columns -->
 ### Changing columns
 
 <!-- To change an existing column's type or modifiers, define the column again in `Alter` and end the chain with `.Change()`: -->
-既存のカラムの型や修飾子を変更するには、`Alter` でカラムを再定義し、チェーンの末尾に `.Change()` を付けます:
+既存のカラムの型や修飾子を変更するには、`Alter` でカラムを再定義し、チェーンを `.Change()` で終えてください。
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -398,10 +398,10 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ```
 
 <!-- The new definition replaces the old one, so list every modifier the column should keep. For example, a nullable column that you don't mark `.Nullable()` again becomes `not null`. -->
-新しい定義は古い定義を置き換えるため、カラムに残す修飾子をすべて指定してください。たとえば、NULL を許容するカラムに再度 `.Nullable()` を指定しないと、そのカラムは `not null` になります。
+新しい定義は以前の定義を置き換えるため、カラムで維持する修飾子をすべて指定してください。例えば、NULL を許可するカラムに再び `.Nullable()` を付けないと、`not null` になります。
 
 <!-- When PostgreSQL can't convert a column's existing values to the new type on its own, pass a cast to `.Using`: -->
-PostgreSQL がカラムの既存の値を新しい型に自動で変換できない場合は、`.Using` にキャストを渡してください:
+PostgreSQL がカラムの既存の値を新しい型に自動で変換できない場合は、`.Using` にキャストを渡してください。
 
 ```go
 table.Date("birthday").Change().Using("birthday::date")
@@ -422,7 +422,7 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ```
 
 <!-- `DropColumn` takes one name or several, and also drops the indexes on those columns. You may also call `DropTimestamps`, `DropSoftDeletes`, `DropRememberToken`, and `DropMorphs` to drop the columns that `Timestamps`, `SoftDeletes`, `RememberToken`, and `Morphs` add. -->
-`DropColumn` は1つまたは複数の名前を受け取り、それらのカラムのインデックスも削除します。また、`DropTimestamps`、`DropSoftDeletes`、`DropRememberToken`、`DropMorphs` を呼び出して、`Timestamps`、`SoftDeletes`、`RememberToken`、`Morphs` が追加するカラムを削除することもできます。
+`DropColumn` は 1 つまたは複数の名前を受け取り、それらのカラムのインデックスも削除します。`DropTimestamps`、`DropSoftDeletes`、`DropRememberToken`、`DropMorphs` を呼び出して、それぞれ `Timestamps`、`SoftDeletes`、`RememberToken`、`Morphs` が追加するカラムを削除することもできます。
 
 <a name="indexes"></a>
 <!-- ## Indexes -->
@@ -461,9 +461,9 @@ return schema.Create(ctx, "users", func(table *schema.Blueprint) {
 | `Primary(columns...)` | 主キー |
 | `Unique(columns...)` | 一意インデックス |
 | `Index(columns...)` | インデックス |
-| `FullText(columns...)` | PostgreSQL、MySQL、MariaDB での [full-text search](queries.md#full-text-search) 用の全文インデックス |
-| `SpatialIndex(columns...)` | `Geometry` または `Geography` カラムの空間インデックス（SQLite を除く） |
-| `VectorIndex(column)` | PostgreSQLおよびMariaDBでの[vector similarity](queries.md#vector-similarity)検索用のコサイン距離インデックス |
+| `FullText(columns...)` | PostgreSQL、MySQL、MariaDB の [full-text search](queries.md#full-text-search) 用の全文インデックス |
+| `SpatialIndex(columns...)` | SQLite 以外で、`Geometry` または `Geography` カラムの空間インデックス |
+| `VectorIndex(column)` | PostgreSQL と MariaDB の [vector similarity](queries.md#vector-similarity) 検索用のコサイン距離インデックス |
 
 <!-- Laravel names an index `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. To give an index another name, call `.Name`: -->
 Laravel はインデックスに `{table}_{columns}_{kind}` という名前を付けます。たとえば、`users_email_unique` や `users_team_id_created_at_index` です。インデックスに別の名前を付けるには、`.Name` を呼び出します:
@@ -473,7 +473,7 @@ table.Unique("team_id", "email").Name("users_team_email_unique")
 ```
 
 <!-- To choose an index algorithm, such as `gin` for a PostgreSQL `JSONB` column, call `.Algorithm`: -->
-PostgreSQL の `JSONB` カラムに対する `gin` など、インデックスのアルゴリズムを選択するには、`.Algorithm` を呼び出します:
+PostgreSQL の `JSONB` カラムに使う `gin` などのインデックスアルゴリズムを選ぶには、`.Algorithm` を呼び出してください。
 
 ```go
 table.Index("attributes").Algorithm("gin")
@@ -494,7 +494,7 @@ table.Index("last_seen_at").Online()
 ### Renaming and dropping indexes
 
 <!-- To drop or rename an index, pass the index's name in `Alter`: -->
-インデックスを削除または名前変更するには、`Alter` にインデックス名を渡します:
+インデックスの削除や名前変更には、`Alter` でインデックス名を渡してください。
 
 ```go
 return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
@@ -512,7 +512,7 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 ## Foreign keys
 
 <!-- A foreign key makes the database check that a row's key refers to a row that exists. For example, every post belongs to a user, so a post's `user_id` should always match a user's `id`. `Constrained` adds a foreign key to a key column, and finds the referenced table from the column's name, so `user_id` references `id` on `users`: -->
-外部キーを使用すると、行のキーが存在する行を参照していることをデータベースが確認します。たとえば、すべての投稿はユーザーに属するため、投稿の `user_id` は常にユーザーの `id` と一致する必要があります。`Constrained` はキーカラムに外部キーを追加し、カラム名から参照先のテーブルを特定するため、`user_id` は `users` の `id` を参照します:
+外部キーは、行のキーが実在する行を参照していることをデータベースに確認させます。例えば、すべての記事はユーザーに属するため、記事の `user_id` は常にユーザーの `id` と一致する必要があります。`Constrained` はキーカラムに外部キーを追加し、カラム名から参照先テーブルを特定するため、`user_id` は `users` の `id` を参照します。
 
 ```go
 return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
@@ -522,7 +522,7 @@ return schema.Create(ctx, "posts", func(table *schema.Blueprint) {
 ```
 
 <!-- When the column's name doesn't match the table, call `References` with the table's name, and the referenced column if it isn't `id`. To add a foreign key on columns you've already defined, such as a key made of several columns, pass the columns to `Foreign`. Chain column modifiers such as `.Nullable()` before `Constrained` or `References`, because those methods return the foreign key rather than the column: -->
-カラム名がテーブルと一致しない場合は、テーブル名を指定して `References` を呼び出し、参照先のカラムが `id` でない場合はそのカラムも指定します。複数のカラムで構成されるキーなど、定義済みのカラムに外部キーを追加するには、`Foreign` にカラムを渡します。`Constrained` や `References` はカラムではなく外部キーを返すため、`.Nullable()` などのカラム修飾子は、それらのメソッドより前にチェーンします:
+カラム名がテーブルと一致しない場合は、テーブル名を渡して `References` を呼び出し、参照先のカラムが `id` でなければそのカラムも渡してください。複数カラムからなるキーなど、定義済みのカラムに外部キーを追加するには、`Foreign` にカラムを渡してください。`Constrained` や `References` はカラムではなく外部キーを返すため、`.Nullable()` などのカラム修飾子はそれらのメソッドの前にチェーンしてください。
 
 ```go
 table.ForeignID("author_id").Nullable().References("users").NullOnDelete()
@@ -531,7 +531,7 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 ```
 
 <!-- When the referenced row is deleted or its key changes, the database needs to know what to do with the rows that refer to it. Choose with these methods: -->
-参照先の行が削除されたり、そのキーが変更されたりした場合、データベースはその行を参照する行をどう処理するかを知る必要があります。次のメソッドで選択します。
+参照先の行が削除されたり、そのキーが変わったりした場合、データベースは参照元の行をどう扱うかを知る必要があります。次のメソッドで選択してください。
 
 <!--
 | Method | Effect |
@@ -543,13 +543,13 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 -->
 | メソッド | 効果 |
 | --- | --- |
-| `CascadeOnDelete()`, `CascadeOnUpdate()` | 行を削除するか、そのキーを変更します |
-| `RestrictOnDelete()`, `RestrictOnUpdate()` | 変更を拒否する |
-| `NullOnDelete()`, `NullOnUpdate()` | キーを NULL に設定する |
-| `NoActionOnDelete()`, `NoActionOnUpdate()` | ステートメントの終了時にチェックし、変更を拒否する |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | 行を削除するか、そのキーを変更します。 |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | 変更を拒否します。 |
+| `NullOnDelete()`, `NullOnUpdate()` | キーを NULL に設定します。 |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | 文の終わりで検査し、変更を拒否します。 |
 
 <!-- Laravel names a foreign key `{table}_{columns}_foreign`, such as `posts_user_id_foreign`, and you may give it another name with `.Name`. To drop a foreign key, pass its name to `DropForeign`. To drop a foreign key and its column together, call `DropConstrainedForeignID` with the column's name: -->
-Laravel は外部キーに `{table}_{columns}_foreign` という形式で名前を付けます。たとえば `posts_user_id_foreign` です。`.Name` で別の名前を指定することもできます。外部キーを削除するには、その名前を `DropForeign` に渡します。外部キーとそのカラムをまとめて削除するには、カラム名を指定して `DropConstrainedForeignID` を呼び出します:
+Laravel は、`posts_user_id_foreign` のように外部キーを `{table}_{columns}_foreign` と命名します。`.Name` で別の名前を付けることもできます。外部キーを削除するには、`DropForeign` に名前を渡してください。外部キーとそのカラムを一緒に削除するには、カラム名を渡して `DropConstrainedForeignID` を呼び出してください。
 
 ```go
 table.DropForeign("posts_user_id_foreign")
@@ -561,7 +561,7 @@ table.DropConstrainedForeignID("author_id")
 ### Turning foreign key checks off
 
 <!-- When you clear or seed related tables, foreign keys force an order on you. For example, you'd have to delete the comments before the posts they belong to. `schema.WithoutForeignKeyConstraints` runs your function in a transaction with foreign key checks off, and turns the checks back on when the transaction ends, even if your function returns an error. You may call it in a migration, a [seeder](seeding.md), or a console command: -->
-関連するテーブルのデータを削除したり、シードデータを投入したりする際は、外部キーによって処理の順序が制限されます。たとえば、投稿を削除する前に、その投稿に属するコメントを削除する必要があります。`schema.WithoutForeignKeyConstraints` は外部キーチェックを無効にしたトランザクション内で関数を実行し、関数がエラーを返した場合でも、トランザクションの終了時にチェックを再び有効にします。マイグレーション、[seeder](seeding.md)、またはコンソールコマンドで呼び出すことができます:
+関連するテーブルを空にしたりシードデータを投入したりするとき、外部キーによって処理順序が制約されます。例えば、記事を削除する前に、その記事のコメントを削除する必要があります。`schema.WithoutForeignKeyConstraints` は、外部キー検査を無効にしたトランザクションで関数を実行し、関数がエラーを返してもトランザクション終了時に検査を再び有効にします。マイグレーション、[seeder](seeding.md)、コンソールコマンドで呼び出せます。
 
 ```go
 err := schema.WithoutForeignKeyConstraints(ctx, func(ctx context.Context) error {
@@ -579,7 +579,7 @@ err := schema.WithoutForeignKeyConstraints(ctx, func(ctx context.Context) error 
 チェックが無効になるのはトランザクションの接続上だけなので、関数内のクエリはその関数の `ctx` を使って実行してください。
 
 <!-- On PostgreSQL and SQLite, every reference must be valid again by the time your function returns. SQLite checks every reference before the commit. PostgreSQL can't turn checks off, so it only delays the checks of foreign keys created with `.Deferrable()` until the commit: -->
-PostgreSQL と SQLite では、関数が戻るまでにすべての参照が再び有効になっている必要があります。SQLite はコミット前にすべての参照をチェックします。PostgreSQL ではチェックを無効にできないため、`.Deferrable()` で作成された外部キーのチェックだけをコミットまで遅延させます:
+PostgreSQL と SQLite では、関数が返るまでにすべての参照が再び有効になる必要があります。SQLite はコミット前にすべての参照を検査します。PostgreSQL は検査を無効にできないため、`.Deferrable()` で作成した外部キーの検査だけをコミットまで遅延します。
 
 ```go
 table.ForeignID("post_id").Constrained().Deferrable()
@@ -590,7 +590,7 @@ table.ForeignID("post_id").Constrained().Deferrable()
 ## Check constraints
 
 <!-- A check constraint is a condition every row must meet, such as a product price that's never negative. The database refuses any insert or update that breaks the condition, no matter which code writes the row. Give the check a name, and write its condition in SQL: -->
-チェック制約は、商品の価格が決して負にならないことなど、すべての行が満たさなければならない条件です。どのコードが行を書き込むかにかかわらず、データベースは条件に違反する挿入や更新を拒否します。チェック制約に名前を付け、その条件を SQL で記述します:
+チェック制約は、商品価格が負にならないことなど、すべての行が満たす必要のある条件です。どのコードが行を書き込んでも、データベースは条件に違反する挿入や更新を拒否します。チェックに名前を付け、条件を SQL で記述してください。
 
 ```go
 return schema.Create(ctx, "products", func(table *schema.Blueprint) {
@@ -601,17 +601,17 @@ return schema.Create(ctx, "products", func(table *schema.Blueprint) {
 ```
 
 <!-- A check's condition can't take bound arguments, so write each value into the SQL. To remove a check, pass its name to `table.DropCheck("products_price_check")` in `Alter`. -->
-チェック制約の条件にはバインド引数を使用できないため、各値を SQL に直接記述してください。チェック制約を削除するには、`Alter` 内でその名前を `table.DropCheck("products_price_check")` に渡します。
+チェック条件はバインドされた引数を受け取れないため、各値を SQL に直接記述してください。チェックを削除するには、`Alter` 内で `table.DropCheck("products_price_check")` に名前を渡してください。
 
 <a name="vector-columns"></a>
 <!-- ## Vector columns -->
 ## Vector columns
 
 <!-- If your application searches documents by meaning, such as finding help articles similar to a user's question, you'll store an embedding for each document in a vector column. A vector column holds the number of dimensions your AI model's embeddings have, and works with [vector similarity](queries.md#vector-similarity) queries. Vector columns work on PostgreSQL with the pgvector extension, and on MariaDB 11.7 or later. -->
-ユーザーの質問に似たヘルプ記事を見つけるなど、アプリケーションで意味に基づいてドキュメントを検索する場合は、各ドキュメントの埋め込みをベクトルカラムに保存します。ベクトルカラムは、AI モデルの埋め込みと同じ次元数を持ち、[vector similarity](queries.md#vector-similarity) クエリで使用できます。ベクトルカラムは、pgvector 拡張機能を備えた PostgreSQL と、MariaDB 11.7 以降で使用できます。
+ユーザーの質問に似たヘルプ記事を探すなど、アプリケーションが意味に基づいてドキュメントを検索する場合は、各ドキュメントの埋め込みをベクトルカラムに保存します。ベクトルカラムは AI モデルの埋め込みの次元数に合わせて値を保持し、[vector similarity](queries.md#vector-similarity) クエリとともに使います。ベクトルカラムは、pgvector 拡張を備えた PostgreSQL と MariaDB 11.7 以降で動作します。
 
 <!-- On PostgreSQL, `schema.EnsureVectorExtension` installs pgvector if the database doesn't have the extension yet. MariaDB has vectors built in, so on MariaDB the function does nothing: -->
-PostgreSQL では、データベースにまだ拡張機能がない場合、`schema.EnsureVectorExtension` が pgvector をインストールします。MariaDB はベクトルを標準でサポートしているため、MariaDB ではこの関数は何も行いません:
+PostgreSQL では、データベースにまだ拡張がなければ `schema.EnsureVectorExtension` が pgvector をインストールします。MariaDB はベクトルを組み込んでいるため、この関数は MariaDB では何もしません。
 
 ```go
 func createDocumentsTable(ctx context.Context) error {
@@ -638,7 +638,7 @@ func createDocumentsTable(ctx context.Context) error {
 新しいテーブルではすぐに完了する変更でも、稼働中の本番環境のテーブルでは、データベースが行をコピーしたりロックを保持したりする間、数分間にわたって処理をブロックすることがあります。PostgreSQL では、[`.Online()`](#creating-indexes) を使用してインデックスを作成してください。
 
 <!-- On MySQL and MariaDB, `.Instant()` adds, changes, or drops a column by changing only the table's metadata, without copying its rows. `.Lock(...)` on a column, an index, or a foreign key sets the strongest lock the database may take while it makes the change: `schema.LockNone` lets reads and writes go on, and `schema.LockShared` lets reads go on while writes wait. If the database can't make the change within those limits, the statement fails rather than copy or lock the table, so you find out before a deploy stalls. Other databases ignore both: -->
-MySQL と MariaDB では、`.Instant()` は行をコピーせず、テーブルのメタデータだけを変更してカラムを追加、変更、または削除します。カラム、インデックス、または外部キーに対する `.Lock(...)` は、変更中にデータベースが取得できるロックの強さの上限を設定します。`schema.LockNone` は読み取りと書き込みの継続を許可し、`schema.LockShared` は書き込みを待機させながら読み取りの継続を許可します。データベースがこれらの制限内で変更できない場合、テーブルのコピーやロックを行う代わりにステートメントが失敗するため、デプロイが停滞する前に問題を把握できます。他のデータベースでは、どちらも無視されます。
+MySQL と MariaDB では、`.Instant()` が行をコピーせずにテーブルのメタデータだけを変更して、カラムを追加、変更、削除します。カラム、インデックス、外部キーに指定する `.Lock(...)` は、変更中にデータベースが取得できる最も強いロックを設定します。`schema.LockNone` は読み書きを継続させ、`schema.LockShared` は書き込みを待機させつつ読み取りを許可します。その制限内で変更できない場合、テーブルをコピーまたはロックする代わりに文が失敗するため、デプロイが停滞する前に検知できます。その他のデータベースは両方を無視します。
 
 ```go
 return schema.Alter(ctx, "orders", func(table *schema.Blueprint) {
@@ -653,7 +653,7 @@ return schema.Alter(ctx, "orders", func(table *schema.Blueprint) {
 ## Inspecting the schema
 
 <!-- Sometimes a migration needs to know what the database already has, such as whether an earlier deploy added a column by hand. `schema.HasTable` and `schema.HasColumn` read the database's current schema: -->
-マイグレーションでは、以前のデプロイでカラムが手動で追加されたかどうかなど、データベースにすでに何が存在するかを確認する必要がある場合があります。`schema.HasTable` と `schema.HasColumn` は、データベースの現在のスキーマを読み取ります。
+以前のデプロイで手作業でカラムを追加したかどうかなど、マイグレーションでデータベースの既存の構成を知る必要がある場合があります。`schema.HasTable` と `schema.HasColumn` はデータベースの現在のスキーマを読み取ります。
 
 ```go
 has, err := schema.HasColumn(ctx, "users", "email")
@@ -701,4 +701,4 @@ indexed, err := schema.HasIndex(ctx, "orders", "user_id", "created_at")
 ```
 
 <!-- `Columns` returns each column's type and default as the database reports them, so the same column reads differently on PostgreSQL, MySQL, MariaDB, and SQLite. -->
-`Columns` は、各カラムの型とデフォルト値をデータベースが報告するそのままの形で返すため、同じカラムでも PostgreSQL、MySQL、MariaDB、SQLite では読み取られる内容が異なります。
+`Columns` は、各カラムの型とデフォルト値をデータベースが報告したまま返すため、同じカラムでも PostgreSQL、MySQL、MariaDB、SQLite では異なる値として読み取られます。

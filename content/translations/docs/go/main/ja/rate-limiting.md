@@ -400,7 +400,7 @@ func (j SendNewsletter) Handle(ctx context.Context) error {
 ```
 
 <!-- Because a rate-limited job may be released many times before it runs, give the job a `RetryFor` rather than a number of tries. To learn more, check out the queues guide's section on [limiting errors](queues.md#limiting-errors). When several kinds of job share one limit, put the check in [job middleware](queues.md#job-middleware) instead. -->
-レート制限されたジョブは、実行されるまでに何度も解放される可能性があるため、試行回数ではなく `RetryFor` を指定してください。詳しくは、キューガイドの [limiting errors](queues.md#limiting-errors) に関するセクションを参照してください。複数の種類のジョブが 1 つの制限を共有する場合は、代わりに [job middleware](queues.md#job-middleware) にチェックを配置してください。
+レート制限されたジョブは、実行されるまでに何度もキューに戻される可能性があるため、試行回数ではなく `RetryFor` を指定してください。詳しくは、キューガイドの [limiting errors](queues.md#limiting-errors) に関するセクションを参照してください。複数の種類のジョブが 1 つの制限を共有する場合は、代わりに [job middleware](queues.md#job-middleware) にチェックを配置してください。
 
 <a name="testing"></a>
 <!-- ## Testing -->

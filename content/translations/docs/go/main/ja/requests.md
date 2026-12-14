@@ -59,7 +59,7 @@ Laravelの`web.Request`を使うと、アプリケーションが現在処理し
 ## Typed, validated input
 
 <!-- To receive a form's input as a type of your own, describe the fields in a struct with `json` tags, give the struct a `Rules` method, and call `r.Validate` in your handler. For example, this handler receives a new user's name and email address: -->
-フォームの入力を独自の型として受け取るには、`json`タグを付けた構造体でフィールドを定義し、その構造体に`Rules`メソッドを持たせ、ハンドラー内で`r.Validate`を呼び出します。たとえば、次のハンドラーは新規ユーザーの名前とメールアドレスを受け取ります。
+フォームの入力を独自の型で受け取るには、`json` タグ付きの構造体でフィールドを定義し、構造体に `Rules` メソッドを追加して、ハンドラーで `r.Validate` を呼び出します。たとえば、次のハンドラーは新しいユーザーの名前とメールアドレスを受け取ります。
 
 ```go
 package users
@@ -120,7 +120,7 @@ func Index(r *web.Request) *web.Response {
 `web.Request`はGoの`*http.Request`を埋め込んでいるため、`net/http`でおなじみのフィールドやメソッドは、`r.Method`、`r.URL`、`r.Header`、`r.PathValue`など、通常どおりの名前で使えます。ライブラリが標準のリクエストを受け取る場合は、`r.Request`を渡すことができます。
 
 <!-- The request is also a `context.Context`. When you run a query, call the cache, or call a function of your own that takes a `ctx`, pass `r` itself. -->
-リクエストは`context.Context`でもあります。クエリの実行、キャッシュの呼び出し、または`ctx`を受け取る独自の関数の呼び出しを行う際は、`r`自体を渡してください。
+リクエストは`context.Context`でもあります。クエリの実行、キャッシュの呼び出し、または`ctx`を受け取る自作の関数の呼び出しでは、`r`自体を渡してください。
 
 <a name="request-path-host-and-method"></a>
 <!-- ## Request path, host, and method -->
@@ -205,7 +205,7 @@ token := r.BearerToken()
 HTML ページを求めるブラウザーや JSON を求めるスクリプトなど、1 つの URL が複数の種類のクライアントに対応する場合があります。各クライアントは、処理できるレスポンスの種類を `Accept` ヘッダーに列挙します。リクエストには、そのリストを読み取るためのメソッドがいくつか用意されています。
 
 <!-- To check whether the client accepts a type at all, use `r.Accepts`. For example, before you offer a CSV export of a report, you might check that the client can receive CSV: -->
-クライアントがある種類を受け入れるかどうかを確認するには、`r.Accepts` を使用します。たとえば、レポートの CSV エクスポートを提供する前に、クライアントが CSV を受信できるかを確認できます。
+クライアントが特定の型を受け入れるかを確認するには、`r.Accepts` を使います。たとえば、レポートの CSV エクスポートを提供する前に、クライアントが CSV を受信できるか確認できます。
 
 ```go
 if r.Accepts("text/csv") {

@@ -47,7 +47,7 @@
 ## Introduction
 
 <!-- Middleware let you inspect and filter the HTTP requests that enter your application. For example, Laravel includes a middleware that checks whether the user is signed in. If they aren't, the middleware redirects them to your application's login page. If they are, the middleware lets the request continue on to your handler. -->
-ミドルウェアを使うと、アプリケーションに届くHTTPリクエストを検査し、フィルタリングできます。たとえば、Laravelには、ユーザーがログインしているかどうかを確認するミドルウェアが含まれています。ログインしていない場合、ミドルウェアはユーザーをアプリケーションのログインページにリダイレクトします。ログインしている場合は、リクエストをハンドラーに進めます。
+ミドルウェアを使用すると、アプリケーションに入ってくるHTTPリクエストを検査し、フィルタリングできます。たとえば、Laravelにはユーザーがサインインしているかどうかを確認するミドルウェアが含まれています。サインインしていない場合、ミドルウェアはユーザーをアプリケーションのログインページにリダイレクトします。サインインしている場合、ミドルウェアはリクエストをハンドラーへ進めます。
 
 <!-- You may write middleware of your own for all kinds of tasks besides authentication. For example, one middleware might check that the user has a paid subscription, and another might add a header to every response. Laravel includes several middleware of its own, such as the ones that start the session and protect your forms from cross-site request forgery. Each request's body size and running time also have limits, which you set on the route rather than with middleware. To learn more, check out the routing guide's sections on [request limits](routing.md#request-limits) and [timeouts](routing.md#timeouts). -->
 認証以外にも、さまざまな処理のために独自のミドルウェアを作成できます。たとえば、あるミドルウェアではユーザーが有料サブスクリプションを契約しているかどうかを確認し、別のミドルウェアではすべてのレスポンスにヘッダーを追加するといった使い方ができます。Laravelには、セッションを開始するものや、クロスサイトリクエストフォージェリからフォームを保護するものなど、いくつかのミドルウェアが用意されています。各リクエストのボディサイズと実行時間にも制限があり、これらはミドルウェアではなくルートで設定します。詳しくは、ルーティングガイドの[request limits](routing.md#request-limits)と[timeouts](routing.md#timeouts)のセクションを参照してください。
@@ -231,7 +231,7 @@ func Options() laravel.Options {
 ### Assigning middleware to routes
 
 <!-- Most middleware belong on some routes rather than all of them. To assign a middleware to a single route, chain `Middleware` onto the route's definition in your route file: -->
-ほとんどのミドルウェアは、すべてのルートではなく一部のルートに配置します。単一のルートにミドルウェアを割り当てるには、ルートファイル内のルート定義に`Middleware`をチェーンします:
+ほとんどのミドルウェアは、すべてではなく一部のルートに適用します。単一のルートに割り当てるには、ルートファイルのルート定義に `Middleware` を連結します。
 
 ```go
 import (
@@ -248,7 +248,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 ```
 
 <!-- To assign a middleware to several routes, call `Middleware` on the router. It returns a [route group](routing.md#route-groups) whose routes all run the middleware: -->
-複数のルートにミドルウェアを割り当てるには、ルーターで `Middleware` を呼び出します。返される [route group](routing.md#route-groups) のすべてのルートで、そのミドルウェアが実行されます。
+複数のルートに割り当てるには、ルーターで `Middleware` を呼び出します。すべてのルートがそのミドルウェアを実行する [route group](routing.md#route-groups) を返します。
 
 ```go
 account := route.Middleware(auth.Authenticate{})
@@ -305,7 +305,7 @@ account.Get("/billing", subscriptions.Edit).Without(billing.Subscribed{})
 `Without` は型でミドルウェアを照合するため、`Without(billing.Plan{})` は `Name` が何であっても `billing.Plan` を除外します。
 
 <!-- `Without` can't exclude a global middleware, because global middleware run before Laravel matches a route. To change a global middleware, [replace or remove](#customizing-the-defaults) it. -->
-グローバルミドルウェアは Laravel がルートを照合する前に実行されるため、`Without` では除外できません。グローバルミドルウェアを変更するには、それを [replace or remove](#customizing-the-defaults) してください。
+グローバルミドルウェアは Laravel がルートを照合する前に実行されるため、`Without` ではグローバルミドルウェアを除外できません。グローバルミドルウェアを変更するには、[replace or remove](#customizing-the-defaults)してください。
 
 <a name="ordering"></a>
 <!-- ### Ordering -->
@@ -375,7 +375,7 @@ go run . route:list --middleware
 | `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md)で説明されているように、状態を変更するクロスサイトリクエストを拒否します。 |
 
 <!-- The `api` group is empty. New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
-`api`グループは空です。新しいアプリケーションでは、`bootstrap/app.go`の`web`グループに2つのミドルウェアも追加されます。[`auth.Session`](authentication.md#the-session-middleware)はログイン中のユーザーを見つけ、[`inertia.Middleware`](inertia.md#the-inertia-middleware)はInertiaページをレンダリングします。
+`api` グループは空です。新しいアプリケーションは、`bootstrap/app.go` で `web` グループに2つのミドルウェアも追加します。[`auth.Session`](authentication.md#the-session-middleware) はログインユーザーを取得し、[`inertia.Middleware`](inertia.md#the-inertia-middleware) はInertiaページをレンダリングします。
 
 <a name="customizing-the-defaults"></a>
 <!-- ### Customizing the defaults -->
@@ -410,7 +410,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 アプリケーションがTLSを終端するロードバランサーの背後で動作する場合、ロードバランサーは`X-Forwarded-*`ヘッダーで元のリクエストの情報を伝えます。これには訪問者のIPアドレスと、HTTPSを使用したかどうかが含まれます。これらのヘッダーはどのクライアントでも送信できるため、Laravelは信頼するプロキシを経由したリクエストでない限り、それらを無視します。信頼するプロキシがない場合、`r.IP()`はロードバランサーのアドレスを返し、アプリケーションが生成するURLは`http://`で始まります。
 
 <!-- List your load balancer's IP addresses or networks in the `Middleware` option of `bootstrap/app.go`: -->
-`bootstrap/app.go`の`Middleware`オプションに、ロードバランサーのIPアドレスまたはネットワークを列挙します。
+`bootstrap/app.go` の `Middleware` オプションに、ロードバランサーのIPアドレスまたはネットワークを列挙します。
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -439,7 +439,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 Laravel は、パスワードリセットリンクなどの絶対 URL をリクエストのホストから生成するため、偽造された `Host` ヘッダーによって、それらのリンクが別のサイトを指す可能性があります。本番環境では、Laravel は `APP_URL` のホストとそのサブドメインへのリクエストにのみ応答し、それ以外のホストには `400 Bad Request` を返します。`local` 環境と `testing` 環境では、Laravel はホストをチェックしないため、任意のアドレスで開発できます。
 
 <!-- If your application also serves other hosts, replace `TrustHosts` with one that lists them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-アプリケーションがほかのホストでもサービスを提供する場合は、`TrustHosts` をそれらのホストを列挙したものに置き換えてください。このリストはデフォルトのリストを置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` のすべてのサブドメインを意味しますが、`example.com` 自体は含みません:
+アプリケーションが他のホストにも対応する場合は、`TrustHosts` を、それらを列挙したものに置き換えてください。このリストはデフォルトのリストを置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` のすべてのサブドメインを意味しますが、`example.com` 自体は含みません:
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -454,7 +454,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ### Security headers
 
 <!-- Laravel adds two security headers to every response, including error pages and the files in your `public` directory, to protect your visitors against clickjacking and content sniffing: -->
-Laravel は、訪問者をクリックジャッキングとコンテンツスニッフィングから保護するために、エラーページや `public` ディレクトリ内のファイルを含むすべてのレスポンスに、2 つのセキュリティヘッダーを追加します:
+Laravelは、クリックジャッキングやコンテンツスニッフィングから訪問者を保護するため、エラーページと `public` ディレクトリのファイルを含むすべてのレスポンスに2つのセキュリティヘッダーを追加します。
 
 <!--
 | Header | What it does |
@@ -481,7 +481,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ```
 
 <!-- Then exclude `SecurityHeaders` from the widget's route in `routes/web.go`: -->
-次に、`routes/web.go` でウィジェットのルートから `SecurityHeaders` を除外します:
+その後、`routes/web.go` のウィジェットのルートから `SecurityHeaders` を除外します。
 
 ```go
 route.Get("/widget", widget.Show).Without(middleware.SecurityHeaders{})
@@ -507,7 +507,7 @@ route.Post("/messages", messages.Store).Middleware(middleware.Throttle{Limit: ra
 ```
 
 <!-- To learn more, including how to limit each user separately and how to set several limits on one route, check out the [rate limiting documentation](rate-limiting.md). -->
-ユーザーごとに個別に制限する方法や、1 つのルートに複数の制限を設定する方法など、詳しくは [rate limiting documentation](rate-limiting.md) を参照してください。
+ユーザーごとの制限や、1つのルートに複数の制限を設定する方法などについては、[rate limiting documentation](rate-limiting.md) を参照してください。
 
 <a name="cache-headers"></a>
 <!-- ## Cache headers -->
@@ -573,4 +573,4 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 Laravelは、ラップした関数によって、ラップされたミドルウェアを区別します。ラップされたミドルウェアを[exclude](#excluding-middleware)または[remove](#customizing-the-defaults)するには、`Without(web.WrapMiddleware(headers.Handler))`のように同じ関数を再度ラップします。
 
 <!-- If you'd like to serve a standard `http.Handler` from a route instead, check out the handlers guide's section on [standard handlers](handlers.md#standard-handlers). -->
-代わりにルートから標準の`http.Handler`を提供したい場合は、ハンドラガイドの[standard handlers](handlers.md#standard-handlers)のセクションを参照してください。
+ルートから標準の `http.Handler` を提供したい場合は、ハンドラガイドの [standard handlers](handlers.md#standard-handlers) を参照してください。

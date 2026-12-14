@@ -31,7 +31,7 @@
 ## Introduction
 
 <!-- Your application needs settings that differ between your machine and your servers, such as your database credentials, your mail server, and the keys for the services you call. Laravel reads most of these settings from environment variables, so you rarely need to write any configuration code. -->
-アプリケーションには、データベースの認証情報、メールサーバー、呼び出すサービスのキーなど、手元のマシンとサーバーで異なる設定が必要です。Laravel はこれらの設定のほとんどを環境変数から読み込むため、設定用のコードを書く必要はほとんどありません。
+アプリケーションには、データベースの認証情報、メールサーバー、呼び出すサービスのキーなど、手元のマシンとサーバーで異なる設定が必要です。Laravelはこれらの設定のほとんどを環境変数から読み込むため、設定用のコードを書く必要はほとんどありません。
 
 <!-- Laravel gives your code the settings as a typed `config.Config` struct. Each setting is a field, such as `cfg.App.Debug`, so a misspelled setting fails to compile instead of quietly reading an empty value. -->
 Laravel は、型付きの `config.Config` 構造体としてコードに設定を提供します。各設定は `cfg.App.Debug` のようなフィールドなので、設定名のスペルを間違えると、何も知らせずに空の値を読み込むのではなく、コンパイルに失敗します。
@@ -316,7 +316,7 @@ func Index(r *web.Request) *web.Response {
 ## Debug mode
 
 <!-- `APP_DEBUG` controls how much the visitor sees when something goes wrong. With debug mode on, a server error's [error page](errors.md#debug-mode) shows the error's message and type, and a panic's stack. With debug mode off, the page says only "Server Error". Your application's `.env.example` turns debug mode on for local development, and debug mode stays off unless you turn it on. -->
-`APP_DEBUG` は、問題が発生したときに訪問者に表示する情報の量を制御します。デバッグモードが有効な場合、サーバーエラーの [error page](errors.md#debug-mode) にはエラーのメッセージと型、およびパニックのスタックが表示されます。デバッグモードが無効な場合、ページには「サーバーエラー」とだけ表示されます。アプリケーションの `.env.example` はローカル開発用にデバッグモードを有効にします。デバッグモードは、自分で有効にしない限り無効のままです。
+`APP_DEBUG` は、問題が発生したときに訪問者に表示する情報の量を制御します。デバッグモードが有効な場合、サーバーエラーの [error page](errors.md#debug-mode) にはエラーのメッセージと型、およびパニックのスタックが表示されます。デバッグモードが無効な場合、ページには「Server Error」とだけ表示されます。アプリケーションの `.env.example` はローカル開発用にデバッグモードを有効にします。デバッグモードは、自分で有効にしない限り無効のままです。
 
 <!--
 > [!WARNING]
@@ -341,7 +341,7 @@ logo := config.From(ctx).App.PublicPath("images", "logo.svg")
 Laravel はアプリケーションのベースパス内でこれらのディレクトリを探し、[`web.File` and `web.Download`](responses.md#files) に渡した相対パスもベースパスを基準に解決します。開発中は、どのディレクトリから `go run` や `go test` を実行しても、`go.mod` ファイルがあるディレクトリがベースパスになります。デプロイされたバイナリには同じディレクトリに `go.mod` ファイルがないため、バイナリを起動したディレクトリがベースパスになります。
 
 <!-- If a process manager starts your binary from somewhere else, set `APP_BASE_PATH` to the directory that holds `public` and `storage`: -->
-プロセスマネージャーが別の場所からバイナリを起動する場合は、`APP_BASE_PATH` を `public` と `storage` があるディレクトリに設定してください。
+プロセスマネージャが別の場所からバイナリを起動する場合は、`APP_BASE_PATH` を `public` と `storage` のあるディレクトリに設定します。
 
 ```ini
 APP_BASE_PATH=/var/www/app

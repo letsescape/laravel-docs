@@ -236,7 +236,7 @@ func Update(r *web.Request) *web.Response {
 | 両方のフィールドを省略 | 存在しない | 存在しない |
 | `name` を `"Taylor"` として送信 | 存在する、`"Taylor"` | 存在しない |
 | `bio` を `null` または空白として送信 | 存在しない | 存在する、`nil` |
-| `name` を `null` または空欄で送信 | 失敗: 「name フィールドは必須です。」 | 存在しない |
+| `name` を `null` または空欄で送信 | 失敗: 「The name field is required.」 | 存在しない |
 
 <!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". A field that can't hold `null` (for example, a `Sometimes[int]` quantity) fails as required when the request sends `null`, because the rules would otherwise skip the `null` and your handler would write a `0` that `Min` never checked. If `null` should clear the field, declare it as a pointer, as `Bio` is. You may pass `Sometimes` fields directly into [`db.Values`](models.md#updating-only-the-fields-a-request-sends): Laravel writes the fields the request sent and leaves out the ones it didn't. When you need to inspect a field yourself, `Get` returns its value and whether the request sent it. When a `Sometimes` field holds a struct, a missing field also skips that struct's rules, so an `Address`'s rules apply only when the request sends an `address`. -->
 つまり、`Sometimes`フィールドの`rule.Required`は「送信された場合は空であってはならない」という意味です。`null`を保持できないフィールド（たとえば、`Sometimes[int]`の数量）は、リクエストが`null`を送信すると必須チェックに失敗します。そうしないと、ルールが`null`をスキップし、ハンドラーが`Min`で一度もチェックされていない`0`を書き込んでしまうためです。`null`でフィールドをクリアする必要がある場合は、`Bio`のようにポインターとして宣言してください。`Sometimes`フィールドは[`db.Values`](models.md#updating-only-the-fields-a-request-sends)に直接渡せます。Laravelはリクエストが送信したフィールドを書き込み、送信しなかったフィールドを除外します。フィールドを自分で確認する必要がある場合、`Get`はその値と、リクエストがそのフィールドを送信したかどうかを返します。`Sometimes`フィールドが構造体を保持している場合、フィールドが省略されると、その構造体のルールもスキップされます。そのため、`Address`のルールは、リクエストが`address`を送信した場合にのみ適用されます。

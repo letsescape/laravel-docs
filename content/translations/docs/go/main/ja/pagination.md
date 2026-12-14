@@ -95,7 +95,7 @@ subscribers, err := db.Table("subscribers").OrderBy("id").SimplePaginate[Subscri
 ### Paginating models
 
 <!-- You may also paginate a model query. Each row of a model query is already a model, so `Paginate` needs no brackets. For example, this handler lists published posts, newest first, using the `Post` model from the [models guide](models.md): -->
-モデルクエリもページ分割できます。モデルクエリの各行はすでにモデルなので、`Paginate`には角括弧が必要ありません。たとえば、このハンドラーは[models guide](models.md)の`Post`モデルを使用して、公開済みの投稿を新しい順に一覧表示します。
+モデルクエリもページ分割できます。モデルクエリの各行はすでにモデルであるため、`Paginate`に角括弧は不要です。たとえば、次のハンドラーは[models guide](models.md)の`Post`モデルを使い、公開済みの投稿を新しい順に一覧表示します。
 
 ```go
 package posts

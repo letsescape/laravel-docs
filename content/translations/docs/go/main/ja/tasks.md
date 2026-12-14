@@ -30,14 +30,14 @@
 リクエストでは、ダッシュボードに表示するユーザー数や注文数など、互いに独立した複数のデータが必要になることがよくあります。これらを並行して読み込むと、レスポンスにかかる時間は、すべてのクエリの所要時間の合計ではなく、最も遅いクエリの所要時間だけになります。注文の発送を Webhook に通知するような処理では、レスポンスを待たせる必要はまったくありません。
 
 <!-- The `task` package runs work concurrently, gives work a time limit, and starts work in a goroutine whose result you collect later. Prefer it to a bare `go` statement. Each function you pass receives a context that carries the caller's application, logged-in user, and trace, so queries, the cache, the HTTP client, and logging work in it as they do in your handler. A panic in the function comes back to you as an error that responds with a `500`, where a panic in a goroutine of your own ends the whole process. -->
-`task` パッケージは、処理を並行して実行したり、処理に時間制限を設けたり、後で結果を受け取る処理を goroutine で開始したりします。単独の `go` 文よりも、このパッケージを優先して使用してください。渡した各関数は、呼び出し元のアプリケーション、ログイン中のユーザー、トレースを保持するコンテキストを受け取るため、クエリ、キャッシュ、HTTP クライアント、ログ出力は、ハンドラー内と同じように動作します。関数内のパニックは、`500` を返すエラーとして返されますが、自分で作成した goroutine 内のパニックはプロセス全体を終了させます。
+`task` パッケージは、処理を並行して実行し、処理に制限時間を設け、後で結果を受け取る goroutine 内で処理を開始します。単独の `go` 文よりも、このパッケージを優先して使用してください。渡した各関数は、呼び出し元のアプリケーション、ログイン中のユーザー、トレースを保持するコンテキストを受け取るため、その中でもクエリ、キャッシュ、HTTP クライアント、ログ出力がハンドラー内と同じように機能します。関数内で発生したパニックは、`500` を返すエラーとして呼び出し元に戻されますが、自分で作成した goroutine 内でパニックが発生すると、プロセス全体が終了します。
 
 <a name="running-work-concurrently"></a>
 <!-- ## Running work concurrently -->
 ## Running work concurrently
 
 <!-- To run several functions at once and wait for all of them, pass them to `task.Run`. Each function writes its own result, and `Run` returns once every function has returned, so the handler may read the results after it. For example, this dashboard handler counts users and orders concurrently: -->
-複数の関数を同時に実行し、すべての完了を待つには、それらを `task.Run` に渡します。各関数は自身の結果を書き込み、すべての関数が戻ると `Run` が戻るため、ハンドラーはその後で結果を読み取れます。たとえば、次のダッシュボードのハンドラーは、ユーザー数と注文数を並行して数えます。
+複数の関数を同時に実行してすべての完了を待つには、`task.Run` に渡してください。各関数が結果を書き込み、すべての関数が戻った後に `Run` が戻るため、その後でハンドラーが結果を読めます。たとえば、このダッシュボードのハンドラーはユーザー数と注文数を同時に集計します:
 
 ```go
 package dashboard

@@ -51,10 +51,10 @@
 ## Introduction
 
 <!-- Some work in your application happens on a clock instead of in response to a request, such as sending a weekly digest or deleting stale records every night. In the past, you may have written a cron entry on your server for each of these tasks. That keeps your schedule on the server instead of in source control, and you have to log in to the server whenever you want to see or change it. -->
-アプリケーションの処理には、週次ダイジェストの送信や毎晩の古いレコードの削除など、リクエストに応じてではなく、時刻に基づいて実行されるものがあります。以前は、こうしたタスクごとにサーバー上でcronエントリを記述していたかもしれません。その場合、スケジュールはソース管理下ではなくサーバー上に置かれ、確認や変更のたびにサーバーにログインする必要があります。
+週次ダイジェストの送信や毎晩の古いレコードの削除など、アプリケーションにはリクエストへの応答ではなく時刻に基づいて行う処理があります。従来は処理ごとにサーバーのcronエントリーを記述していたかもしれません。この方法ではスケジュールがソース管理ではなくサーバーに置かれ、確認や変更のたびにサーバーへのログインが必要です。
 
 <!-- Laravel's scheduler lets you define your schedule in your application's code, next to the commands it runs. The schedule goes through code review and deploys with the rest of your application, and your server needs only one cron entry, which runs the scheduler every minute. -->
-Laravelのスケジューラーでは、アプリケーションのコード内で、実行するコマンドのすぐそばにスケジュールを定義できます。スケジュールはコードレビューを経て、アプリケーションの他の部分とともにデプロイされます。サーバーに必要なcronエントリは、毎分スケジューラーを実行する1つだけです。
+Laravelのスケジューラーでは、実行するコマンドとともにアプリケーションコード内でスケジュールを定義できます。スケジュールもコードレビューを受け、アプリケーションの他の部分と一緒にデプロイされます。サーバーに必要なのは、毎分スケジューラーを実行する1つのcronエントリーだけです。
 
 <a name="defining-schedules"></a>
 <!-- ## Defining schedules -->
@@ -105,35 +105,35 @@ s.Exec("node", "scripts/report.js").Hourly()
 ```
 
 <!-- If a command line needs a shell's pipes or redirects, use `Shell`: -->
-コマンドラインでシェルのパイプやリダイレクトが必要な場合は、`Shell`を使用してください:
+コマンドラインでシェルのパイプやリダイレクトが必要な場合は、`Shell`を使ってください。
 
 ```go
 s.Shell("node scripts/report.js | gzip > storage/report.gz").Daily()
 ```
 
 <!-- Pass `Shell` only command lines you wrote, never user input. Every process runs in your application's base directory, so relative paths start there. -->
-`Shell` には自分で書いたコマンドラインのみを渡し、ユーザー入力は決して渡さないでください。すべてのプロセスはアプリケーションのベースディレクトリで実行されるため、相対パスはそこを起点とします。
+`Shell`に渡すのは自分で記述したコマンドラインだけにし、ユーザー入力は絶対に渡さないでください。すべてのプロセスはアプリケーションのベースディレクトリで実行されるため、相対パスはそこが基準です。
 
 <a name="scheduling-queued-jobs"></a>
 <!-- ### Scheduling queued jobs -->
 ### Scheduling queued jobs
 
 <!-- A scheduled function runs inside the `schedule:run` process, so a deploy or a crash can stop the function partway through. For work that takes more than a few seconds, schedule a [queued job](queues.md) with `Job`. When the task is due, the scheduler pushes the job onto your queue, and a worker runs it: -->
-スケジュールされた関数は `schedule:run` プロセス内で実行されるため、デプロイやクラッシュによって途中で停止する可能性があります。数秒以上かかる処理には、`Job` を使って [queued job](queues.md) をスケジュールしてください。タスクの実行時刻になると、スケジューラがジョブをキューに追加し、ワーカーが実行します。
+スケジュールした関数は`schedule:run`プロセス内で実行されるため、デプロイやクラッシュで途中停止する可能性があります。数秒以上かかる処理は、`Job`で[queued job](queues.md)をスケジュールしてください。実行時刻になるとスケジューラーがジョブをキューへ追加し、ワーカーが実行します。
 
 ```go
 s.Job(jobs.SendWeeklyDigest{}).WeeklyOn(time.Monday, "08:00")
 ```
 
 <!-- List the job's type in `jobs.All`, as you would for any job you dispatch. -->
-ディスパッチする他のジョブと同様に、ジョブの型を `jobs.All` に列挙してください。
+他のディスパッチするジョブと同様に、ジョブの型を`jobs.All`に列挙してください。
 
 <a name="running-the-scheduler"></a>
 <!-- ## Running the scheduler -->
 ## Running the scheduler
 
 <!-- The `schedule:run` command starts every task that's due in the current minute. On your server, add one cron entry that runs it every minute, using your built binary: -->
-`schedule:run` コマンドは、現在の分に実行予定のすべてのタスクを開始します。サーバー上で、ビルド済みのバイナリを使ってこのコマンドを毎分実行する cron エントリを1つ追加してください。
+`schedule:run`コマンドは、現在の分に実行すべき全タスクを開始します。サーバーにはビルド済みのバイナリで毎分このコマンドを実行するcronエントリーを1つ追加してください。
 
 ```cron
 * * * * * cd /path/to/your-app && ./app schedule:run >> /dev/null 2>&1
@@ -212,7 +212,7 @@ go run . schedule:list
 | `Yearly()`, `YearlyOn(time.June, 1, "17:00")` | 1月1日の午前0時、または指定した月、日、時刻 |
 
 <!-- You may narrow a frequency to certain days of the week with `Weekdays`, `Weekends`, or `Mondays` through `Sundays`. `Days(time.Sunday, time.Wednesday)` picks the days you name, and `At("13:00")` sets the time of day. This task runs every Monday at 13:00: -->
-`Weekdays`、`Weekends`、または`Mondays`から`Sundays`までを使うと、実行頻度を特定の曜日に絞り込めます。`Days(time.Sunday, time.Wednesday)`は指定した曜日を選択し、`At("13:00")`は時刻を設定します。このタスクは毎週月曜日の13:00に実行されます:
+`Weekdays`、`Weekends`、`Mondays`から`Sundays`までのメソッドで、頻度を特定の曜日に絞れます。`Days(time.Sunday, time.Wednesday)`は指定した曜日を選び、`At("13:00")`は時刻を設定します。次のタスクは毎週月曜の13:00に実行されます。
 
 ```go
 s.Command("reports:generate").Weekly().Mondays().At("13:00")
@@ -266,7 +266,7 @@ s.Command("reports:send").Timezone("America/Chicago").DailyAt("08:00")
 ## Preventing overlap
 
 <!-- By default, a task starts even if its previous run is still going. To skip a run while an earlier one is still in progress, use `WithoutOverlapping`: -->
-デフォルトでは、前回の実行がまだ続いていてもタスクは開始されます。前の実行が進行中の場合に実行をスキップするには、`WithoutOverlapping`を使います:
+デフォルトでは、前回の実行が続いていてもタスクを開始します。前回の実行中に新しい実行を省略するには、`WithoutOverlapping`を使ってください。
 
 ```go
 s.Command("emails:send").EveryMinute().WithoutOverlapping()
@@ -287,14 +287,14 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 ```
 
 <!-- The lock expires after 24 hours, in case a crash leaves it behind. To choose a shorter time, use `WithoutOverlappingFor` with a length longer than the task's longest run: -->
-クラッシュによってロックが残った場合に備え、ロックは 24 時間後に期限切れになります。より短い時間を指定するには、`WithoutOverlappingFor` を使い、タスクの最長実行時間よりも長い時間を指定します。
+クラッシュによってロックが残った場合に備え、ロックは 24 時間後に期限切れになります。より短い時間を指定するには、タスクの最長実行時間よりも長い期間を指定して `WithoutOverlappingFor` を使用します。
 
 ```go
 s.Call("prune-recent-users", pruneRecentUsers).EveryMinute().WithoutOverlappingFor(10 * time.Minute)
 ```
 
 <!-- If a crash leaves a task's lock behind, the `schedule:clear-cache` command releases the overlap locks of every task. Run it only to recover from a crash, because it also releases the locks of tasks that are still running: -->
-クラッシュによってタスクのロックが残った場合、`schedule:clear-cache` コマンドですべてのタスクの重複実行防止ロックを解除できます。実行中のタスクのロックも解除されるため、クラッシュからの復旧時にのみ実行してください。
+クラッシュでタスクのロックが残った場合、`schedule:clear-cache`コマンドですべてのタスクの重複防止ロックを解除できます。実行中のタスクのロックも解除するため、クラッシュからの復旧時だけ実行してください。
 
 ```shell
 go run . schedule:clear-cache
@@ -312,7 +312,7 @@ s.Command("reports:generate").Fridays().At("17:00").OnOneRunner()
 ```
 
 <!-- The first server to reach the task takes a lock in your cache for that minute, and the other servers skip the task. Every server must share the same cache store, so set the store up as [preventing overlap](#preventing-overlap) describes. -->
-最初にタスクに到達したサーバーが、その分のロックをキャッシュ内で取得し、ほかのサーバーはタスクをスキップします。すべてのサーバーが同じキャッシュストアを共有する必要があるため、[preventing overlap](#preventing-overlap) の説明に従ってストアを設定してください。
+最初にタスクへ到達したサーバーがその分のロックをキャッシュで取得し、他のサーバーはタスクを省略します。全サーバーで同じキャッシュストアを共有する必要があるため、[preventing overlap](#preventing-overlap)の説明に従って設定してください。
 
 <!-- Servers recognize a task by its name, its schedule, and the command it runs. If you schedule one function or job type several times with different values, give each task its own name. For a job, set the name with `Name`: -->
 サーバーは、タスクの名前、スケジュール、実行するコマンドによってタスクを識別します。1 つの関数やジョブの型を異なる値で複数回スケジュールする場合は、各タスクに固有の名前を付けてください。ジョブの場合は、`Name` で名前を設定します。
@@ -323,7 +323,7 @@ s.Job(jobs.SendDigest{Plan: "free"}).Name("free-digest").Daily().OnOneRunner()
 ```
 
 <!-- `OnOneRunner` doesn't stop a long task from overlapping the next minute's run, so combine it with `WithoutOverlapping` when a run may last longer than a minute. -->
-`OnOneRunner` は、長時間かかるタスクが次の分の実行と重複するのを防ぎません。そのため、実行に 1 分以上かかる可能性がある場合は、`WithoutOverlapping` と組み合わせてください。
+`OnOneRunner` は、長時間かかるタスクが次の分の実行と重複するのを防ぎません。そのため、実行時間が 1 分を超える可能性がある場合は、`WithoutOverlapping` と組み合わせてください。
 
 <a name="running-tasks-in-order"></a>
 <!-- ## Running tasks in order -->
@@ -449,7 +449,7 @@ func (Package) Register(app *laravel.Registrar) error {
 ```
 
 <!-- Here, `GenerateReport` is the package's command. To learn more about writing packages, check out the [package guide](packages.md). -->
-ここで、`GenerateReport` はパッケージのコマンドです。パッケージの作成について詳しくは、[package guide](packages.md) を参照してください。
+ここで`GenerateReport`はパッケージのコマンドです。パッケージの作成については、[package guide](packages.md)を参照してください。
 
 <a name="ticks"></a>
 <!-- ## Ticks -->

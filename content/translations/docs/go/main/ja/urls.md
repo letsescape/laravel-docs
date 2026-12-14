@@ -366,7 +366,7 @@ if !r.HasValidSignature() {
 ### Responding to invalid signed routes
 
 <!-- A visitor who follows an expired link sees the `403` page, which says "This link has expired." To show a page of your own, such as one that offers to send a new link, [render the error yourself](errors.md#customizing-the-error-handler). The `ValidateSignature` middleware's error wraps `urls.ErrExpired` or `urls.ErrInvalidSignature`, so `errors.Is` tells the two apart: -->
-期限切れのリンクを開いたユーザーには、`403` ページが表示され、「このリンクは有効期限が切れています。」と表示されます。新しいリンクの送信を案内するページなど、独自のページを表示するには、[render the error yourself](errors.md#customizing-the-error-handler)。`ValidateSignature` ミドルウェアのエラーは `urls.ErrExpired` または `urls.ErrInvalidSignature` をラップしているため、`errors.Is` で両者を区別できます。
+期限切れのリンクを開いたユーザーには、`403` ページが表示され、「This link has expired.」と表示されます。新しいリンクの送信を案内するページなど、独自のページを表示するには、[render the error yourself](errors.md#customizing-the-error-handler)。`ValidateSignature` ミドルウェアのエラーは `urls.ErrExpired` または `urls.ErrInvalidSignature` をラップしているため、`errors.Is` で両者を区別できます。
 
 ```go
 package bootstrap

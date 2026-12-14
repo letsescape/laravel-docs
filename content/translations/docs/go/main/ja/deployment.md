@@ -42,7 +42,7 @@
 ## Building for production
 
 <!-- Your application compiles to a single binary, with your migrations, seeders, and [views](views.md) built in. Build your frontend assets first, then the binary: -->
-アプリケーションは、マイグレーション、シーダー、[views](views.md)を組み込んだ単一のバイナリにコンパイルされます。まずフロントエンドのアセットをビルドし、次にバイナリをビルドします。
+アプリケーションはマイグレーション、シーダ、[views](views.md)を内蔵した単一バイナリにコンパイルされます。先にフロントエンドのアセットを、その後にバイナリをビルドしてください。
 
 ```shell
 npm run build
@@ -50,33 +50,33 @@ go build -o app .
 ```
 
 <!-- `go build` writes the binary to `app` in your application's directory. If your server runs a different operating system or processor than your machine, such as Linux on an x86 server while you work on a Mac, set `GOOS` and `GOARCH` when you build: -->
-`go build`は、アプリケーションのディレクトリ内の`app`にバイナリを書き出します。Macで開発し、x86サーバー上のLinuxで実行する場合など、サーバーのオペレーティングシステムやプロセッサーが開発マシンと異なる場合は、ビルド時に`GOOS`と`GOARCH`を設定してください。
+`go build` はアプリケーションのディレクトリの `app` にバイナリを書き込みます。Macで開発してx86のLinuxサーバーに配置する場合など、サーバーのOSやプロセッサが異なる場合は、ビルド時に `GOOS` と `GOARCH` を設定してください。
 
 ```shell
 GOOS=linux GOARCH=amd64 go build -o app .
 ```
 
 <!-- If you use Inertia's [server-side rendering](inertia.md#server-side-rendering), build with `npm run build:ssr` instead, and set `INERTIA_SSR=true` in your production environment. -->
-Inertiaの[server-side rendering](inertia.md#server-side-rendering)を使用する場合は、代わりに`npm run build:ssr`でビルドし、本番環境で`INERTIA_SSR=true`を設定してください。
+Inertiaの[server-side rendering](inertia.md#server-side-rendering)を使う場合は、`npm run build:ssr` でビルドし、本番環境に `INERTIA_SSR=true` を設定してください。
 
 <a name="what-goes-on-the-server"></a>
 <!-- ## What goes on the server -->
 ## What goes on the server
 
 <!-- The binary holds your Go code and your views, but your application still reads a few directories while it runs. Put these next to the binary on your server: -->
-バイナリにはGoコードとビューが含まれていますが、アプリケーションは実行中にいくつかのディレクトリを読み込みます。サーバー上で、これらをバイナリと同じ階層に配置してください。
+バイナリにはGoのコードとビューが含まれますが、実行時にもいくつかのディレクトリを参照します。サーバーで次のディレクトリをバイナリと並べて配置してください。
 
 <!--
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`
 - `storage/`, which your application writes to, such as for uploads and log files
 - `bootstrap/ssr/`, if you use server-side rendering
 -->
-- `public/`：`npm run build`が`public/build/`に書き出すアセットを格納します
-- `storage/`：アップロードやログファイルなど、アプリケーションの書き込み先です
-- `bootstrap/ssr/`：サーバーサイドレンダリングを使用する場合に必要です
+- `npm run build` が `public/build/` に出力したアセットを含む `public/`
+- アップロードやログなど、アプリケーションが書き込む `storage/`
+- サーバーサイドレンダリングを使用する場合の `bootstrap/ssr/`
 
 <!-- Start the binary from your application's directory, the one that contains `public/` and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
-`public/`と`storage/`を含むアプリケーションのディレクトリからバイナリを起動してください。プロセスマネージャーが別の場所から起動する場合は、[`APP_BASE_PATH`](configuration.md#the-base-path)をアプリケーションのディレクトリに設定してください。
+`public/` と `storage/` があるアプリケーションのディレクトリからバイナリを起動してください。プロセスマネージャーが別の場所から起動する場合は、[`APP_BASE_PATH`](configuration.md#the-base-path)をアプリケーションのディレクトリに設定します。
 
 <!--
 > [!NOTE]
@@ -108,14 +108,14 @@ DATABASE_URL=postgres://app:secret@db.internal/example
 > Always set `APP_DEBUG` to `false` in production. With debug mode on, a server error's page shows the error's message, and a panic's stack, to anyone who visits it.
 -->
 > [!WARNING]
-> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効な場合、サーバーエラーのページには、アクセスしたすべての人にエラーメッセージとパニックのスタックが表示されます。
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグモードが有効だと、サーバーエラーのページを訪れた誰にでも、エラーメッセージやパニックのスタックが表示されます。
 
 <a name="running-the-server"></a>
 <!-- ## Running the server -->
 ## Running the server
 
 <!-- Run the binary with no arguments to serve your application: -->
-アプリケーションを提供するには、引数を指定せずにバイナリを実行してください。
+引数を付けずにバイナリを実行すると、アプリケーションの配信を開始します。
 
 ```shell
 ./app
@@ -130,7 +130,7 @@ SERVER_PORT=8000
 ```
 
 <!-- Run the server under a process manager, such as systemd or your container platform, so it starts with the machine and restarts if it stops. To deploy a new version, replace the binary and restart the process. -->
-マシンの起動時にサーバーが起動し、停止した場合に再起動するように、systemd やコンテナプラットフォームなどのプロセスマネージャーでサーバーを実行してください。新しいバージョンをデプロイするには、バイナリを置き換えてプロセスを再起動してください。
+systemd やコンテナプラットフォームなどのプロセスマネージャーでサーバーを実行し、マシンの起動時に開始し、停止時には再起動されるようにします。新しいバージョンをデプロイするときは、バイナリを置き換えてプロセスを再起動します。
 
 <!-- When your process manager stops the old server with `SIGTERM`, Laravel stops accepting new connections and gives the requests in progress up to 20 seconds to finish. To change that limit, set `SERVER_SHUTDOWN_TIMEOUT` to a number of seconds a little below the time your process manager waits before it kills the process. To learn what else happens while the server stops, check out the request lifecycle guide's section on [shutting down](lifecycle.md#shutting-down). -->
 プロセスマネージャーが `SIGTERM` で古いサーバーを停止すると、Laravel は新しい接続の受け入れを停止し、処理中のリクエストが完了するまで最大 20 秒待機します。この制限を変更するには、`SERVER_SHUTDOWN_TIMEOUT` に、プロセスマネージャーがプロセスを強制終了するまでの待機時間より少し短い秒数を設定してください。サーバーの停止中にほかに何が起こるかについては、リクエストライフサイクルガイドの [shutting down](lifecycle.md#shutting-down) のセクションを参照してください。
@@ -181,7 +181,7 @@ SERVER_MAX_CONNECTIONS=2048
 ## Running migrations
 
 <!-- Run your [migrations](migrations.md) as part of each deploy, before the new version starts serving requests. In production, `migrate` asks you to confirm before it runs, so pass `--force` in a deploy script: -->
-デプロイのたびに、新しいバージョンがリクエストの処理を開始する前に[migrations](migrations.md)を実行してください。本番環境では、`migrate`は実行前に確認を求めるため、デプロイスクリプトでは`--force`を渡してください。
+デプロイのたびに、新しいバージョンがリクエストを処理し始める前に [migrations](migrations.md) を実行します。本番では `migrate` が実行前に確認を求めるため、デプロイスクリプトでは `--force` を渡します。
 
 ```shell
 ./app migrate --force
@@ -267,7 +267,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ## Queue workers and the scheduler
 
 <!-- If your application dispatches [queued jobs](queues.md), run at least one queue worker under your process manager, next to the server: -->
-アプリケーションが [queued jobs](queues.md) をディスパッチする場合は、サーバーとともに、プロセスマネージャーの管理下で少なくとも1つのキューワーカーを実行します:
+アプリケーションが [queued jobs](queues.md) をディスパッチする場合は、サーバーとともに、プロセスマネージャーで少なくとも1つのキューワーカーを実行します。
 
 ```shell
 ./app queue:work
@@ -277,7 +277,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 ワーカーはビルド時のコードを実行するため、サーバーを再起動するのと同様に、デプロイのたびにワーカーを再起動してください。バイナリを置き換えた後に `./app queue:restart` を実行します。各ワーカーは実行中のジョブを完了してから終了し、プロセスマネージャーが新しいバイナリで各ワーカーを再度起動します。詳しくは、キューガイドの [running workers in production](queues.md#running-workers-in-production) のセクションを参照してください。
 
 <!-- If your application has [scheduled tasks](scheduling.md), add one cron entry that runs the scheduler every minute: -->
-アプリケーションに [scheduled tasks](scheduling.md) がある場合は、スケジューラーを毎分実行するcronエントリを1つ追加します:
+アプリケーションに [scheduled tasks](scheduling.md) がある場合は、毎分スケジューラーを実行する cron エントリを1つ追加します。
 
 ```cron
 * * * * * cd /path/to/app && ./app schedule:run >> /dev/null 2>&1
@@ -291,7 +291,7 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 [Laravel Cloud](https://laravel.com/cloud) は、Laravelを開発するチームが提供するフルマネージドプラットフォームであり、Laravel Goアプリケーションをリリースしてスケールさせる最適な方法です。Gitにプッシュすると、Cloudがアプリケーションをビルドし、マイグレーションを実行して、ダウンタイムなしで新しいバージョンを展開します。
 
 <!-- Cloud takes care of the parts of production that are hardest to get right: -->
-Cloudは、本番環境で適切に対応するのが特に難しい部分を処理します:
+Cloud は、本番運用で適切な構成が難しい次の部分を管理します。
 
 <!--
 - [Autoscaling](https://laravel.com/cloud/docs/compute#autoscaling) that follows your traffic, and [scale-to-zero](https://laravel.com/cloud/docs/compute#scale-to-zero) when your application is idle, so you only pay for what you use
@@ -331,4 +331,4 @@ Cloud はバイナリを実行してアプリケーションを提供します�
 Cloud は [scheduled tasks](scheduling.md) も実行するため、cron エントリを管理する必要はありません。Cloud の [scheduled tasks guide](https://laravel.com/cloud/docs/scheduled-tasks) に示されているとおり、環境の App クラスターで **Scheduler** トグルを有効にすると、Cloud が毎分 `schedule:run` を実行します。環境で複数のインスタンスを実行する場合は、1 回だけ実行すべきタスクに [`OnOneRunner`](scheduling.md#running-on-one-runner) を指定し、`CACHE_STORE` を `database` などのすべてのインスタンスで共有するストアに設定してください。
 
 <!-- To deploy your first application, [get started with Laravel Cloud](https://laravel.com/cloud). -->
-最初のアプリケーションをデプロイするには、[get started with Laravel Cloud](https://laravel.com/cloud)。
+最初のアプリケーションをデプロイするには、[get started with Laravel Cloud](https://laravel.com/cloud) を参照してください。

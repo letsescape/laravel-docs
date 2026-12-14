@@ -377,7 +377,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 ```
 
 <!-- When you write a job by hand, add it to `jobs.All` yourself: -->
-ジョブを手動で作成する場合は、自分で`jobs.All`に追加してください:
+手書きのジョブは `jobs.All` に自分で追加してください。
 
 ```go
 // jobs/jobs.go
@@ -697,7 +697,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 | オプション | 意味 | デフォルト |
 | --- | --- | --- |
 | `Queue` | ディスパッチ時に別のキューが指定されない限り、ジョブが入るキュー | 接続のキュー |
-| `Tries` | リリースを含め、ジョブを実行できる回数 | `1` |
+| `Tries` | キューに戻す場合を含め、ジョブを実行できる回数 | `1` |
 | `Backoff` | 各リトライ前の待機時間 | 待機なし |
 | `Timeout` | 1回の実行に許容される時間 | 60 秒 |
 | `RetryFor` | ディスパッチ後、ジョブが再び実行を続けられる時間。`Tries` を置き換えます | 制限なし |
@@ -715,7 +715,7 @@ func (ProcessPodcast) JobOptions() queue.Options {
 ### Limiting errors
 
 <!-- A job that [releases itself](#releasing-deleting-and-failing) often, such as one waiting on a rate limit, needs many runs, but should still give up if it keeps failing. Give it a `RetryFor`, so it may release itself for as long as that allows, and a `MaxErrors`, so it fails for good after that many errors: -->
-レート制限の解除を待つジョブなど、頻繁に [releases itself](#releasing-deleting-and-failing) するジョブは多くの実行回数を必要としますが、失敗が続く場合には処理を断念する必要があります。`RetryFor` を設定して、その期間内は自身をリリースできるようにし、`MaxErrors` を設定して、その回数のエラーが発生したら失敗が確定するようにします。
+レート制限の解除を待つジョブなど、頻繁に [releases itself](#releasing-deleting-and-failing) するジョブは多くの実行回数を必要としますが、失敗が続く場合には処理を断念する必要があります。`RetryFor` を設定して、その期間内はキューに戻れるようにし、`MaxErrors` を設定して、その回数のエラーが発生したら失敗が確定するようにします。
 
 ```go
 func (SyncContacts) JobOptions() queue.Options {
@@ -781,7 +781,7 @@ func (j ProcessPodcast) Handle(ctx context.Context) error {
 - `queue.Delete()` removes the job without running it again.
 - `queue.Fail(err)` fails the job for good with `err`, without retrying it.
 -->
-- `queue.Release(delay)` はジョブを元のキューに戻し、遅延時間が経過したら再実行されるようにします。次の実行はジョブの `Tries` にカウントされるため、頻繁に自身をリリースするジョブには、[Limiting errors](#limiting-errors) に示すように、代わりに `RetryFor` が必要です。
+- `queue.Release(delay)` はジョブを元のキューに戻し、遅延時間が経過したら再実行されるようにします。次の実行はジョブの `Tries` にカウントされるため、頻繁にキューに戻るジョブには、[Limiting errors](#limiting-errors) に示すように、代わりに `RetryFor` が必要です。
 - `queue.Delete()` はジョブを再実行せずに削除します。
 - `queue.Fail(err)` は再試行せず、`err` によってジョブの失敗を確定させます。
 
@@ -837,7 +837,7 @@ func MailRateLimit(ctx context.Context, next func(ctx context.Context) error) er
 ```
 
 <!-- Each release counts toward the job's `Tries`, so give a rate-limited job a `RetryFor` instead, as [Limiting errors](#limiting-errors) shows. -->
-解放するたびにジョブの`Tries`にカウントされるため、[Limiting errors](#limiting-errors)で示すように、レート制限のあるジョブには代わりに`RetryFor`を指定してください。
+キューに戻すたびにジョブの`Tries`にカウントされるため、[Limiting errors](#limiting-errors)で示すように、レート制限のあるジョブには代わりに`RetryFor`を指定してください。
 
 <!-- Sometimes a middleware needs data from the job it wraps, such as the ID of the user that a newsletter goes to. Write a function that takes the data and returns a `queue.Middleware`. For example, `SkipUnverifiedUsers` deletes the job when the user hasn't verified their email address: -->
 ミドルウェアには、ニュースレターの送信先ユーザーのIDなど、ラップするジョブのデータが必要になる場合があります。そのデータを受け取り、`queue.Middleware`を返す関数を記述してください。たとえば、`SkipUnverifiedUsers`は、ユーザーがメールアドレスを認証していない場合にジョブを削除します。
@@ -1532,7 +1532,7 @@ client.Attempt(jobs.ChargeInvoice{InvoiceID: 42}).AssertSucceeded()
 ```
 
 <!-- To test how a job behaves on a later try, such as a job that gives up on its third run, pass `queuetest.Number(3)` to set the run's number. The result that `client.Attempt` returns has `AssertSucceeded`, `AssertReleased`, `AssertReleasedAfter`, `AssertDeleted`, and `AssertFailed`, and `AssertFailedWith(target)` checks the error with `errors.Is`. A job that a [rate limit](#job-middleware) refuses releases until the limit allows it, as on a worker, unless its `RetryFor` ends first. An attempt doesn't retry the job or run its `Failed` method. -->
-3回目の実行で処理を断念するジョブなど、後続の試行でのジョブの動作をテストするには、`queuetest.Number(3)` を渡して実行回数を設定します。`client.Attempt` が返す結果には `AssertSucceeded`、`AssertReleased`、`AssertReleasedAfter`、`AssertDeleted`、`AssertFailed` があり、`AssertFailedWith(target)` は `errors.Is` を使ってエラーを確認します。[rate limit](#job-middleware) に拒否されたジョブは、ワーカー上での場合と同様に、制限によって実行が許可されるまでリリースされます。ただし、その前に `RetryFor` が終了する場合を除きます。試行では、ジョブの再試行も、その `Failed` メソッドの実行も行いません。
+3回目の実行で処理を断念するジョブなど、後続の試行でのジョブの動作をテストするには、`queuetest.Number(3)` を渡して実行回数を設定します。`client.Attempt` が返す結果には `AssertSucceeded`、`AssertReleased`、`AssertReleasedAfter`、`AssertDeleted`、`AssertFailed` があり、`AssertFailedWith(target)` は `errors.Is` を使ってエラーを確認します。[rate limit](#job-middleware) に拒否されたジョブは、ワーカー上での場合と同様に、制限によって実行が許可されるまでキューに戻されます。ただし、その前に `RetryFor` が終了する場合を除きます。試行では、ジョブの再試行も、その `Failed` メソッドの実行も行いません。
 
 <a name="testing-chains-and-batches"></a>
 <!-- ### Testing chains and batches -->

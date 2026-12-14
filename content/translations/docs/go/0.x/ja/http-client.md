@@ -215,7 +215,7 @@ Laravel はレスポンスの送信後に [deletes uploads](requests.md#keeping-
 ### Headers
 
 <!-- Many APIs ask for headers of their own, such as a tenant or an idempotency key. To add a header, use `Header`. To add several at once, use `Headers`. Each header replaces any earlier header with the same name: -->
-多くの API は、テナントや冪等性キーなどの独自のヘッダーを要求します。ヘッダーを追加するには `Header`、複数を一度に追加するには `Headers` を使います。各ヘッダーは、先に指定した同名のヘッダーを置き換えます。
+多くの API は、テナントや冪等性キーなど、独自のヘッダーを要求します。ヘッダーを追加するには、`Header` を使用します。一度に複数追加するには、`Headers` を使用します。各ヘッダーは、同じ名前の既存のヘッダーを置き換えます。
 
 ```go
 res, err := httpclient.Headers(map[string]string{"X-Tenant": "acme", "X-Locale": "en"}).

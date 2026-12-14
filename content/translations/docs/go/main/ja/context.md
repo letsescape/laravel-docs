@@ -301,7 +301,7 @@ Laravel は、リクエストの処理を誰も必要としなくなったとき
 Go は実行中の関数を外部から停止できないため、コンテキストをキャンセルしてもハンドラーは終了しません。代わりに、コンテキストを監視している処理が終了します。たとえば、`r` を受け取ったクエリはすぐにエラーを返し、ハンドラーはそのエラーで失敗しますが、ハンドラーに問題はなかったため、Laravel はエラーを報告せずにレスポンスを返します。そのため、すべてのクエリと呼び出しに `r` を渡すハンドラーには、タイムアウトやシャットダウンに対処するための追加コードは必要ありません。
 
 <!-- A loop that only computes, without waiting on a query or a call, never sees the cancellation. If the loop runs long, check the context yourself on each pass: -->
-クエリや呼び出しを待たずに計算だけを行うループは、キャンセルを検知しません。ループが長時間実行される場合は、反復のたびに自分でコンテキストを確認してください。
+クエリや呼び出しを待たずに計算だけを行うループは、キャンセルを検知しません。長く実行されるループでは、反復ごとにコンテキストを確認してください。
 
 ```go
 for _, row := range rows {
@@ -339,7 +339,7 @@ if errors.Is(context.Cause(r), web.ErrShutdown) {
 ## Running work after the response
 
 <!-- Some cleanup shouldn't make the visitor wait, such as removing a temporary file that a download sent. Register the cleanup with `r.OnFinish`, and Laravel runs it once the response has been sent, whether the request succeeded or failed: -->
-ダウンロードで送信した一時ファイルの削除など、訪問者を待たせるべきではない後処理もあります。`r.OnFinish` で後処理を登録すると、リクエストが成功したか失敗したかにかかわらず、レスポンスの送信後に Laravel が実行します。
+ダウンロードで送信した一時ファイルの削除など、後処理のために訪問者を待たせるべきでない場合があります。`r.OnFinish` に後処理を登録すると、リクエストの成功・失敗にかかわらず、レスポンス送信後に Laravel が実行します。
 
 ```go
 package reports

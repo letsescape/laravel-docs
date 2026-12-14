@@ -775,7 +775,7 @@ return web.Invalid("name", "This name is already in use.")
 ### Flash data
 
 <!-- After saving a form, you'll often want to show a toast or confirmation banner on the next page. Call `inertia.Flash`, which works like [session flash data](session.md#flash-data) but delivers the value in the page's `flash` field rather than its props, so the message doesn't reappear when the user navigates with their browser's back button: -->
-保存後に次ページへトーストなどを出すには `inertia.Flash` を使います。[session flash data](session.md#flash-data) と似ていますが、propsではなく `flash` に渡すため、戻るボタンで再表示されません。
+フォームの保存後に次のページでトーストや確認バナーを表示するには `inertia.Flash` を使います。[session flash data](session.md#flash-data) と似ていますが、propsではなく `flash` に渡すため、戻るボタンで再表示されません。
 
 ```go
 func Store(r *web.Request) *web.Response {

@@ -881,7 +881,7 @@ func TestPruningDeletesOnlyStaleDrafts(t *testing.T) {
 コマンドはテストのプロセス内で実行され、テストクライアントのデータベースを使用するため、テストで作成した行を参照できます。
 
 <!-- Laravel captures the command's two output streams separately. Results and messages, such as those from `Line`, `Table`, `Info`, and `Success`, go to standard output, so check them with `AssertOutputContains`. Warnings and errors from `Warn` and `Error` go to standard error, so check them with `AssertErrorOutputContains`. The error that `Run` returns goes to standard error too, as it does when you run the command yourself. For example, if `posts:prune` returned the error "Pass at least one day." for `--days=0`, this test would check for its message: -->
-Laravel はコマンドの2つの出力ストリームを個別にキャプチャします。`Line`、`Table`、`Info`、`Success` などによる結果やメッセージは標準出力に送られるため、`AssertOutputContains` で確認します。`Warn` と `Error` による警告やエラーは標準エラー出力に送られるため、`AssertErrorOutputContains` で確認します。`Run` が返すエラーも、自分でコマンドを実行した場合と同様に標準エラー出力に送られます。たとえば、`posts:prune` が `--days=0` に対して「少なくとも1日を指定してください。」というエラーを返した場合、次のテストでそのメッセージを確認できます。
+Laravel はコマンドの2つの出力ストリームを個別にキャプチャします。`Line`、`Table`、`Info`、`Success` などによる結果やメッセージは標準出力に送られるため、`AssertOutputContains` で確認します。`Warn` と `Error` による警告やエラーは標準エラー出力に送られるため、`AssertErrorOutputContains` で確認します。`Run` が返すエラーも、自分でコマンドを実行した場合と同様に標準エラー出力に送られます。たとえば、`posts:prune` が `--days=0` に対して「Pass at least one day.」というエラーを返した場合、次のテストでそのメッセージを確認できます。
 
 ```go
 client.Command("posts:prune --days=0").

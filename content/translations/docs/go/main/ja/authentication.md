@@ -71,7 +71,7 @@
 ### Your user type
 
 <!-- Your user is a [model](models.md) with an `ID`, a `Password` that holds the password's [hash](hashing.md), and a `RememberToken`. Laravel reads those fields by name. The `User` model in new applications, in `models/user.go`, looks like this: -->
-ユーザーは、`ID`、パスワードの[hash](hashing.md)を保持する`Password`、そして`RememberToken`を持つ[model](models.md)です。Laravelはこれらのフィールドを名前で読み取ります。新しいアプリケーションの`models/user.go`にある`User`モデルは、次のようになっています。
+ユーザーは、`ID`、パスワードの[hash](hashing.md)を保持する`Password`、`RememberToken`を持つ[model](models.md)です。Laravelは名前でこれらのフィールドを読み取ります。新しいアプリケーションの`models/user.go`にある`User`モデルは次のとおりです。
 
 ```go
 package models
@@ -123,7 +123,7 @@ func createUsersTable(ctx context.Context) error {
 ### The session middleware
 
 <!-- The `auth.Session` middleware keeps the logged-in user's ID in the session, and loads the user on each request. It needs the session, so append it to the `web` group, after `StartSession`. New applications do this in `bootstrap/app.go`: -->
-`auth.Session`ミドルウェアは、ログインしているユーザーのIDをセッションに保持し、リクエストごとにユーザーを読み込みます。セッションが必要なため、`web`グループの`StartSession`の後に追加してください。新しいアプリケーションでは、`bootstrap/app.go`でこれを行います:
+`auth.Session`ミドルウェアは、ログイン中のユーザーIDをセッションに保持し、リクエストごとにユーザーを読み込みます。セッションが必要なため、`web`グループの`StartSession`の後に追加してください。新しいアプリケーションでは、`bootstrap/app.go`でこれを設定します。
 
 ```go
 import (
@@ -178,14 +178,14 @@ route.Get("/login", sessions.Create).Name("login")
 ## Logging users in
 
 <!-- Users log in through a form on your login page. The handler that the form posts to checks the user's email and password, then stores the user in the session, so your handlers can retrieve them on later requests. -->
-ユーザーはログインページのフォームからログインします。フォームの送信先のハンドラーは、ユーザーのメールアドレスとパスワードを確認し、ユーザーをセッションに保存します。これにより、以降のリクエストでハンドラーがそのユーザーを取得できます。
+ユーザーはログインページのフォームでログインします。フォームのPOST先のハンドラは、メールアドレスとパスワードを確認してから、ユーザーをセッションに保存します。以降のリクエストでは、ハンドラからそのユーザーを取得できます。
 
 <a name="attempting-a-login"></a>
 <!-- ### Attempting a login -->
 ### Attempting a login
 
 <!-- In that handler, validate the form and pass the email and password to `auth.Attempt`. It finds the user, checks the password, and logs them in: -->
-そのハンドラーでフォームをバリデーションし、メールアドレスとパスワードを `auth.Attempt` に渡します。ユーザーを検索し、パスワードを確認して、ログインさせます。
+そのハンドラでフォームをバリデーションし、メールアドレスとパスワードを`auth.Attempt`に渡してください。ユーザーを探し、パスワードを確認してログインします。
 
 ```go
 package sessions
@@ -225,7 +225,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- When the email or password is wrong, `Attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If you set the middleware's `Username`, the error goes on that field instead, so give the form field the same name. -->
-メールアドレスまたはパスワードが間違っている場合、`Attempt` は [validation](validation.md) エラーを返します。ブラウザーはフォームに戻り、`email` フィールドに「これらの認証情報は登録情報と一致しません。」と表示されます。JSON クライアントには `422` が返されます。ミドルウェアの `Username` を設定した場合は、代わりにそのフィールドにエラーが表示されるため、フォームのフィールドにも同じ名前を付けてください。
+メールアドレスまたはパスワードが間違っている場合、`Attempt` は [validation](validation.md) エラーを返します。ブラウザーはフォームに戻り、`email` フィールドに「These credentials do not match our records.」と表示されます。JSON クライアントには `422` が返されます。ミドルウェアの `Username` を設定した場合は、代わりにそのフィールドにエラーが表示されるため、フォームのフィールドにも同じ名前を付けてください。
 
 <!-- On success, `Attempt` gives the session a new ID and stores the user in it. `auth.RedirectIntended` sends the user to the page they tried to visit before [`Authenticate`](#redirecting-guests) sent them to log in, or else to the path you give it. -->
 成功すると、`Attempt` はセッションに新しい ID を割り当て、ユーザーをセッションに保存します。`auth.RedirectIntended` は、[`Authenticate`](#redirecting-guests) によってログインへ誘導される前にユーザーがアクセスしようとしたページへユーザーをリダイレクトします。そのページがない場合は、指定したパスへリダイレクトします。
@@ -314,10 +314,10 @@ func Store(r *web.Request) *web.Response {
 ### Handling a failed login yourself
 
 <!-- `Attempt` calls `auth.Validate`, then `auth.Login`. When you'd like to decide what a failed login does, call both functions yourself. `Validate` returns the user whose email and password match, without logging them in, or nil. -->
-`Attempt`は`auth.Validate`を呼び出し、次に`auth.Login`を呼び出します。ログインに失敗したときの動作を自分で決めたい場合は、両方の関数を自分で呼び出してください。`Validate`は、メールアドレスとパスワードが一致するユーザーをログインさせずに返すか、nilを返します。
+`Attempt`は`auth.Validate`を呼び出してから`auth.Login`を呼び出します。ログイン失敗時の動作を自分で決めたい場合は、両方の関数を直接呼び出してください。`Validate`はログインせずに、メールアドレスとパスワードが一致するユーザー、またはnilを返します。
 
 <!-- For example, say your `users` table has a nullable `suspended_at` column, which your `User` holds in a `SuspendedAt *time.Time` field. This handler, for the `Login` form [above](#attempting-a-login), logs failed attempts and tells suspended users why they can't log in: -->
-たとえば、`users`テーブルにnullを許容する`suspended_at`カラムがあり、`User`がその値を`SuspendedAt *time.Time`フィールドに保持しているとします。[above](#attempting-a-login)の`Login`フォーム用のこのハンドラーは、失敗したログイン試行をログに記録し、利用停止中のユーザーにログインできない理由を伝えます。
+たとえば、`users`テーブルにNULLを許容する`suspended_at`カラムがあり、`User`がそれを`SuspendedAt *time.Time`フィールドに保持するとします。[above](#attempting-a-login)の`Login`フォーム用の次のハンドラは、失敗した試行をログに記録し、停止中のユーザーにログインできない理由を知らせます。
 
 ```go
 import (
@@ -480,7 +480,7 @@ func (j PublishPost) Handle(ctx context.Context) error {
 ## Protecting routes
 
 <!-- The `auth.Authenticate` middleware lets only logged-in users through. Attach it to a group of routes in your route file: -->
-`auth.Authenticate` ミドルウェアは、ログイン中のユーザーだけを通過させます。ルートファイル内のルートグループに適用します。
+`auth.Authenticate`ミドルウェアは、ログイン中のユーザーだけを通します。ルートファイル内のルートグループに適用してください。
 
 ```go
 package routes
@@ -531,7 +531,7 @@ route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Route
 ## Logging out
 
 <!-- To log the user out, call `auth.Logout`. It removes the session's data, gives the session a new ID and CSRF token, and logs out the user's "remember me" cookies on every device: -->
-ユーザーをログアウトさせるには、`auth.Logout` を呼び出します。セッションのデータを削除し、セッションに新しい ID と CSRF トークンを割り当て、すべてのデバイスでユーザーの「ログイン状態を保持する」Cookie をログアウトさせます。
+ユーザーをログアウトさせるには、`auth.Logout`を呼び出してください。セッションデータを削除し、新しいセッションIDとCSRFトークンを割り当て、すべてのデバイスでユーザーの「ログイン状態を保持する」クッキーをログアウトさせます。
 
 ```go
 import (
@@ -602,7 +602,7 @@ func LogoutOthers(r *web.Request) *web.Response {
 ## Changing a password
 
 <!-- To change the logged-in user's password, call `auth.UpdatePassword`. It hashes the password, stores the hash, and keeps the current device logged in. Ask for the current password too, so someone who finds the user's laptop unlocked can't take over the account: -->
-ログイン中のユーザーのパスワードを変更するには、`auth.UpdatePassword` を呼び出します。パスワードをハッシュ化してそのハッシュを保存し、現在のデバイスのログイン状態を維持します。ロックされていないユーザーのノートパソコンを見つけた人がアカウントを乗っ取れないように、現在のパスワードの入力も求めてください。
+ログイン中のユーザーのパスワードを変更するには、`auth.UpdatePassword`を呼び出してください。パスワードをハッシュ化して保存し、現在のデバイスのログインを維持します。ロックされていないノートパソコンを見つけた人にアカウントを乗っ取られないよう、現在のパスワードも求めてください。
 
 ```go
 import (
@@ -758,7 +758,7 @@ func Me(r *web.Request) *web.Response {
 ## Testing
 
 <!-- To send a test request as a logged-in user, use `ActingAs` on the test client: -->
-ログイン済みユーザーとしてテストリクエストを送信するには、テストクライアントで `ActingAs` を使用します。
+ログイン中のユーザーとしてテストリクエストを送るには、テストクライアントで`ActingAs`を使ってください。
 
 ```go
 package feature_test

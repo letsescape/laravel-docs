@@ -32,7 +32,7 @@
 多くのアプリケーションでは、新規ユーザーがサイト全体を利用する前に、メールアドレスが本人のものであることの確認を求めます。たとえば、ストアでは新規ユーザーがすぐに商品を閲覧できても、支払いができるようになるにはアドレスの確認が必要な場合があります。Laravelは署名付きの確認リンクをユーザーにメールで送信し、ユーザーがリンクを開くとそのリンクを検証して、指定したルートに未確認のユーザーがアクセスできないようにします。ルートとページはアプリケーション側で用意します。
 
 <!-- Before you start, set up [authentication](authentication.md), so users can log in. -->
-始める前に、ユーザーがログインできるように[authentication](authentication.md)を設定してください。
+始める前に、ユーザーがログインできるように [authentication](authentication.md) を設定してください。
 
 <a name="setting-up-verification"></a>
 <!-- ## Setting up verification -->
@@ -191,7 +191,7 @@ func Verify(r *web.Request) *web.Response {
 -->
 - ゲストがリンクを開くと、まずログインページに移動し、ログイン後に [`RedirectIntended`](authentication.md#attempting-a-login) によってそのリンクに戻ります。
 - 有効期限が切れたリンクや、誰かが変更したリンクでは、[`urls.ErrExpired` or `urls.ErrInvalidSignature`](urls.md#responding-to-invalid-signed-routes) をラップした `403` が返されます。
-- Laravel が別のユーザーに送信したリンクや、ユーザーが現在使用していないアドレスに送信したリンクでは、`auth.ErrInvalidVerificationLink`、つまり「この確認リンクは無効です。」というメッセージを含む `403` が返されます。
+- Laravel が別のユーザーに送信したリンクや、ユーザーが現在使用していないアドレスに送信したリンクでは、`auth.ErrInvalidVerificationLink`、つまり「This verification link is invalid.」というメッセージを含む `403` が返されます。
 
 <!-- A bare `403` page leaves a user with an old link stuck. To offer them a new link instead, check the error with `errors.Is` and send them to your notice page: -->
 単なる `403` ページでは、古いリンクを持つユーザーは先に進めません。代わりに新しいリンクを案内するには、`errors.Is` でエラーを確認し、通知ページに移動させます。
@@ -237,7 +237,7 @@ route.Middleware(auth.Authenticate{}, auth.EnsureEmailIsVerified{}).Group(func(r
 ```
 
 <!-- `EnsureEmailIsVerified` sends an unverified user to your `verification.notice` page and stores the page they asked for in the session. Once they open the link, `RedirectIntended` in your `Verify` handler sends them back to that page. A request that expects JSON gets a `403` with "Your email address is not verified." -->
-`EnsureEmailIsVerified` は、未確認のユーザーを `verification.notice` ページに移動させ、要求されたページをセッションに保存します。ユーザーがリンクを開くと、`Verify` ハンドラー内の `RedirectIntended` がそのページに戻します。JSON を期待するリクエストには、「メールアドレスが確認されていません。」というメッセージを含む `403` が返されます。
+`EnsureEmailIsVerified` は、未確認のユーザーを `verification.notice` ページに移動させ、要求されたページをセッションに保存します。ユーザーがリンクを開くと、`Verify` ハンドラー内の `RedirectIntended` がそのページに戻します。JSON を期待するリクエストには、「Your email address is not verified.」というメッセージを含む `403` が返されます。
 
 <a name="changing-the-email"></a>
 <!-- ## Changing a user's email -->

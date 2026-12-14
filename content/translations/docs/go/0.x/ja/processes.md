@@ -138,7 +138,7 @@ case err != nil:
 ### Shell commands
 
 <!-- Sometimes you need features that only a shell has, such as pipes, redirects, or globs. `Shell` runs a command line with the system's shell, which is `sh -c` on Unix and `cmd /C` on Windows: -->
-パイプ、リダイレクト、glob などシェル固有の機能が必要な場合があります。`Shell` は Unix の `sh -c`、Windows の `cmd /C` でコマンドラインを実行します。
+パイプ、リダイレクト、グロブなど、シェルにしかない機能が必要になることがあります。`Shell` はシステムのシェルでコマンドラインを実行します。Unix では `sh -c`、Windows では `cmd /C` が使われます:
 
 ```go
 res, err := process.Shell(r, "cat storage/logs/*.log | grep -c ERROR")
@@ -289,7 +289,7 @@ res, err := importing.Wait()
 ```
 
 <!-- The process stops when the context you give `Start` ends, so a process that a handler starts stops when the request ends. `PID` returns the operating system's process ID. `Done` returns a channel that Laravel closes once the process has finished, so you may wait for the process in a `select`. To start a [shell command](#shell-commands) instead, use `StartShell`. -->
-`Start` のコンテキストが終わると停止するため、ハンドラーから開始したプロセスはリクエスト終了で止まります。`PID` は OS のプロセス ID、`Done` は終了時に Laravel が閉じるチャネルを返すので `select` で待機できます。[shell command](#shell-commands) には `StartShell` を使います。
+`Start` に渡したコンテキストが終了するとプロセスは停止するため、ハンドラーが開始したプロセスはリクエストが終了すると停止します。`PID` はオペレーティングシステムのプロセス ID を返します。`Done` は、プロセスが終了すると Laravel が閉じるチャネルを返すため、`select` でプロセスを待機できます。代わりに [shell command](#shell-commands) を開始するには、`StartShell` を使用してください。
 
 <a name="reading-output-as-it-arrives"></a>
 <!-- ### Reading output as it arrives -->
@@ -397,7 +397,7 @@ if err != nil {
 ## Testing
 
 <!-- A test shouldn't depend on `ffmpeg` being installed or change your Git checkout. `processtest.New` installs a fake in your test's application, which records the application's processes instead of running them. By default, every process gets an empty, successful result: -->
-テストは `ffmpeg` のインストールに依存したり Git の作業状態を変更すべきではありません。`processtest.New` は fake を設定して実行の代わりに記録し、デフォルトでは空の成功結果を返します。
+テストは、`ffmpeg` がインストールされていることに依存したり、Git のチェックアウトを変更したりするべきではありません。`processtest.New` はテストのアプリケーションにフェイクを設定し、アプリケーションのプロセスを実行する代わりに記録します。デフォルトでは、すべてのプロセスが空の成功結果を受け取ります。
 
 ```go
 package feature_test
@@ -539,4 +539,4 @@ processes.AssertRanWhere(func(cmd *process.Command) bool {
 ```
 
 <!-- For other checks, `Ran()` returns every command that ran, in the order they ran. -->
-その他の検査では `Ran()` ですべてのコマンドを実行順に取得できます。
+その他の確認には、`Ran()` が実行されたすべてのコマンドを実行順に返します。

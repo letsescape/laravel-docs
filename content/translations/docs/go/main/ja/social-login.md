@@ -68,7 +68,7 @@ MICROSOFT_CLIENT_SECRET=
 アプリケーションを作成するとき、コンソールではコールバック URL も求められます。これは、ユーザーがアプリケーションを承認した後に、プロバイダーがユーザーを転送する先です。Laravel は、`https://example.com/auth/google/callback` のように、アプリケーションのホスト上の `/auth/{provider}/callback` を想定しています。ローカル開発では、`http://localhost:8000/auth/google/callback` も登録してください。
 
 <!-- To use another callback URL, set `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, or `MICROSOFT_REDIRECT_URI` to the URL you registered with the provider, and give your [callback route](#routing) the same path. A path on its own is relative to the request's host: -->
-別のコールバック URL を使うには、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、または `MICROSOFT_REDIRECT_URI` にプロバイダーに登録した URL を設定し、[callback route](#routing) にも同じパスを指定します。パスだけを指定した場合は、リクエストのホストからの相対パスになります。
+別のコールバックURLを使用するには、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、または`MICROSOFT_REDIRECT_URI`にプロバイダーに登録したURLを設定し、[callback route](#routing)にも同じパスを指定してください。パスのみを指定した場合は、リクエストのホストからの相対パスになります。
 
 ```ini
 GOOGLE_REDIRECT_URI=/login/google/callback
@@ -79,24 +79,24 @@ GOOGLE_REDIRECT_URI=/login/google/callback
 ### Google
 
 <!-- In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type **Web application**, and add your callback URL under **Authorized redirect URIs**. -->
-[Google Cloud console](https://console.cloud.google.com/apis/credentials) で、種類が **ウェブ アプリケーション**の **OAuth クライアント ID** を作成し、**承認済みのリダイレクト URI** にコールバック URL を追加します。
+[Google Cloud console](https://console.cloud.google.com/apis/credentials) で、種類が **ウェブ アプリケーション** の **OAuth クライアント ID** を作成し、**承認済みのリダイレクト URI** にコールバック URL を追加します。
 
 <a name="github"></a>
 <!-- ### GitHub -->
 ### GitHub
 
 <!-- In your GitHub settings, open **Developer settings**, then **OAuth Apps**, and create a new application. Its **Authorization callback URL** is your callback URL. -->
-GitHub の設定で、**開発者設定**、**OAuth アプリ**の順に開き、新しいアプリケーションを作成します。その**認可コールバック URL** が、コールバック URL です。
+GitHub の設定で **開発者設定**、**OAuth アプリ** の順に開き、新しいアプリケーションを作成します。**認可コールバック URL** にコールバック URL を指定します。
 
 <a name="microsoft"></a>
 <!-- ### Microsoft -->
 ### Microsoft
 
 <!-- In the Microsoft Entra admin center, open **App registrations** and register a new application. Add your callback URL as a **Web** redirect URI, then create a client secret under **Certificates & secrets**. -->
-Microsoft Entra 管理センターで **アプリの登録** を開き、新しいアプリケーションを登録します。コールバック URL を **Web** リダイレクト URI として追加し、**証明書とシークレット** でクライアント シークレットを作成します。
+Microsoft Entra 管理センターで **アプリの登録** を開き、新しいアプリケーションを登録します。コールバック URL を **Web** リダイレクト URI として追加し、**証明書とシークレット** でクライアントシークレットを作成します。
 
 <!-- The **Supported account types** you pick must match `MICROSOFT_TENANT`: -->
-選択する **サポートされているアカウントの種類** は、`MICROSOFT_TENANT` と一致している必要があります:
+選択する **サポートされているアカウントの種類** は `MICROSOFT_TENANT` と一致させる必要があります。
 
 <!--
 | `MICROSOFT_TENANT` | Who can log in |
@@ -111,7 +111,7 @@ Microsoft Entra 管理センターで **アプリの登録** を開き、新し�
 | `common` | 職場、学校、または個人の Microsoft アカウントを持つすべてのユーザー。デフォルト |
 | `organizations` | 職場または学校のアカウントを持つすべてのユーザー |
 | `consumers` | 個人用 Microsoft アカウントを持つすべてのユーザー |
-| テナント ID | その組織に所属するユーザーのみ |
+| テナント ID | その組織に属するユーザーのみ |
 
 <!-- Under **Token configuration**, add the `xms_edov` optional claim to the ID token. The claim tells Laravel whether a work or school account's email address belongs to the person logging in. Without it, Laravel reports those addresses as unverified, and your application can't [link the accounts](#linking-existing-accounts) to existing users. Personal Microsoft accounts don't need the claim. -->
 **Token configuration** で、ID トークンにオプションのクレーム `xms_edov` を追加します。このクレームは、職場または学校のアカウントのメールアドレスが、ログインする本人のものかどうかを Laravel に伝えます。このクレームがない場合、Laravel はそれらのアドレスを未確認として報告し、アプリケーションは既存のユーザーに [link the accounts](#linking-existing-accounts) できません。個人用 Microsoft アカウントには、このクレームは必要ありません。
@@ -121,7 +121,7 @@ Microsoft Entra 管理センターで **アプリの登録** を開き、新し�
 ## Preparing your users table
 
 <!-- Your users table needs to record which provider account belongs to each user, so add `provider` and `provider_id` columns. Users who sign up through a provider have no password, so make the `password` column nullable too. This migration changes the `users` table that new applications create: -->
-users テーブルには、各ユーザーに属するプロバイダーアカウントを記録する必要があるため、`provider` 列と `provider_id` 列を追加します。プロバイダー経由で登録するユーザーにはパスワードがないため、`password` 列も NULL を許容するようにします。このマイグレーションは、新しいアプリケーションで作成される `users` テーブルを変更します。
+usersテーブルには、各ユーザーに属するプロバイダアカウントを記録する必要があるため、`provider` と `provider_id` カラムを追加します。プロバイダ経由で登録したユーザーにはパスワードがないため、`password` カラムもnullableにします。次のマイグレーションは、新規アプリケーションで作成される `users` テーブルを変更します。
 
 ```go
 // database/migrations/2026_11_12_000000_add_social_login_to_users_table.go
@@ -145,7 +145,7 @@ func addSocialLoginToUsersTable(ctx context.Context) error {
 ```
 
 <!-- List it in `All`, in `database/migrations/migrations.go`, after the migration that creates the table: -->
-`database/migrations/migrations.go` 内の `All` に、テーブルを作成するマイグレーションの後でこれを追加します。
+`database/migrations/migrations.go` の `All` で、テーブルを作成するマイグレーションの後に追加します。
 
 ```go
 {Name: "2026_11_12_000000_add_social_login_to_users_table", Run: addSocialLoginToUsersTable},
@@ -171,7 +171,7 @@ type User struct {
 ```
 
 <!-- Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md). -->
-パスワードを持つユーザーは、引き続きログインフォームを使用できます。プロバイダー経由で登録したユーザーは、[password reset](passwords.md) でパスワードを設定するまで、フォームからログインできません。
+パスワードを持つユーザーには、引き続きログインフォームが使えます。プロバイダ経由で登録したユーザーは、[password reset](passwords.md) でパスワードを設定するまでフォームからログインできません。
 
 <a name="authentication"></a>
 <!-- ## Authentication -->
@@ -212,7 +212,7 @@ func Redirect(r *web.Request) *web.Response {
 `social.Redirect` は `google`、`github`、`microsoft` を受け付けるため、URL にそれ以外のプロバイダー名を指定したリクエストには `404` が返されます。クライアント ID とシークレットを設定していないプロバイダーにも `404` が返され、ログの警告に設定すべき変数の名前が示されます。
 
 <!-- Link to the redirect route from your login page, with Inertia's `<Link>` or a plain `<a>` tag. `social.Redirect` tells Inertia to leave your application with a full page load: -->
-ログインページから、Inertiaの`<Link>`または通常の`<a>`タグを使ってリダイレクトルートにリンクします。`social.Redirect`は、ページ全体を読み込んでアプリケーションから離れるようInertiaに指示します。
+ログインページでInertiaの `<Link>` または通常の `<a>` タグを使い、リダイレクトルートへリンクします。`social.Redirect` は、ページ全体を読み込んでアプリケーションから移動するようInertiaへ通知します。
 
 ```tsx
 import { Link } from "@inertiajs/react";
@@ -324,7 +324,7 @@ func findOrCreateUser(ctx context.Context, profile *social.Profile) (*models.Use
 ### Linking existing accounts
 
 <!-- Someone who signed up with a password may later click **Continue with Google**. The handler above finds their account by email address, links it to their Google account, and logs them in. -->
-パスワードを使って登録したユーザーが、後から**Googleで続行**をクリックすることがあります。上記のハンドラーは、メールアドレスでアカウントを検索し、Googleアカウントに連携してログインさせます。
+パスワードで登録したユーザーが、後から **Google で続行** をクリックする場合があります。上のハンドラーはメールアドレスから既存アカウントを探し、Google アカウントと連携してログインさせます。
 
 <!-- Before it links an account whose email address your application never verified, the handler removes the account's password and marks the address verified. Otherwise, someone could sign up with another person's address and a password of their own, and keep using that password after the address's owner links their Google account. Removing the password also logs out every session and remember cookie made with it. If the owner wants a password, they can set one with a [password reset](passwords.md). -->
 アプリケーションでメールアドレスを一度も確認していないアカウントを連携する前に、ハンドラーはそのアカウントのパスワードを削除し、アドレスを確認済みにします。そうしないと、他人のアドレスと自分で決めたパスワードで登録した人が、アドレスの所有者がGoogleアカウントを連携した後も、そのパスワードを使い続けることができてしまいます。パスワードを削除すると、そのパスワードで作成されたすべてのセッションとログイン状態を保持するCookieもログアウトされます。所有者がパスワードを希望する場合は、[password reset](passwords.md)で設定できます。
@@ -376,14 +376,14 @@ return social.RedirectWith(r, social.Google, social.Options{Params: url.Values{"
 ```
 
 <!-- Don't put `state`, `scope`, or `redirect_uri` in `Params`. Social login sets them itself, and `RedirectWith` panics on them. Use `Scopes` to ask for scopes. -->
-`Params` に `state`、`scope`、`redirect_uri` を入れないでください。ソーシャルログインがこれらを自動で設定するため、指定すると `RedirectWith` がパニックを起こします。スコープを要求するには `Scopes` を使用してください。
+`Params` に `state`、`scope`、`redirect_uri` を入れないでください。ソーシャルログインが設定するため、指定すると `RedirectWith` がパニックを起こします。スコープの要求には `Scopes` を使ってください。
 
 <a name="retrieving-user-details"></a>
 <!-- ## Retrieving user details -->
 ## Retrieving user details
 
 <!-- `social.User` returns a `*social.Profile`. These are its fields: -->
-`social.User` は `*social.Profile` を返します。そのフィールドは次のとおりです:
+`social.User`は`*social.Profile`を返します。そのフィールドは次のとおりです:
 
 <!--
 | Field | Type | What it holds |
@@ -428,7 +428,7 @@ company, _ := profile.Raw["company"].(string)
 自分の組織の Microsoft アカウントだけがログインできるようにするには、[`MICROSOFT_TENANT`](#microsoft) にテナント ID を設定します。すると、Microsoft はそれ以外のすべてのユーザーを拒否します。
 
 <!-- Google needs a check in your callback handler, right after `social.User` returns the profile. Google Workspace accounts carry their domain in the `hd` claim, which personal accounts don't have: -->
-Google では、コールバックハンドラー内で `social.User` がプロフィールを返した直後にチェックする必要があります。Google Workspace アカウントは `hd` クレームにドメインを含みますが、個人アカウントにはこのクレームがありません。
+Googleでは、コールバックハンドラーで `social.User` がプロフィールを返した直後に確認が必要です。Google Workspaceアカウントは `hd` クレームにドメインを持ちますが、個人アカウントにはありません。
 
 ```go
 if profile.Provider == social.Google && profile.Raw["hd"] != "example.com" {

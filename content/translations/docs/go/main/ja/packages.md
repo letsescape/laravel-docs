@@ -287,7 +287,7 @@ quote := inspire.From(r).Random()
 ```
 
 <!-- `From` panics if the application didn't list your package in `bootstrap.Options`, because that mistake is in the application's setup, not in any one request. -->
-アプリケーションが `bootstrap.Options` にパッケージを記載していない場合、`From` はパニックを起こします。この誤りは個々のリクエストではなく、アプリケーションの設定にあるためです。
+アプリケーションが `bootstrap.Options` にパッケージを列挙していない場合、`From` はパニックを発生させます。これは個々のリクエストではなく、アプリケーションの構成上の誤りだからです。
 
 <a name="routes"></a>
 <!-- ## Routes -->

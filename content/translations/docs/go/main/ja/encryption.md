@@ -38,7 +38,7 @@
 別のサービスで使うユーザーのAPIトークンなど、後で読み出す秘密情報を保存する必要がある場合があります。ハッシュからは元の値を取り出せないため、ハッシュでは対応できません。`crypt`パッケージはAES-256で値を暗号化し、それぞれにメッセージ認証コード（MAC）で署名するため、誰かが変更した値は復号できません。
 
 <!-- Laravel also uses the encrypter for your [cookies](cookies.md#cookies-and-encryption), including the session cookie, so your application depends on it even if you never call the package yourself. -->
-LaravelはセッションCookieを含む[cookies](cookies.md#cookies-and-encryption)にも暗号化機能を使用するため、自分でこのパッケージを呼び出すことがなくても、アプリケーションはこの機能に依存しています。
+Laravel はセッション Cookie を含む [cookies](cookies.md#cookies-and-encryption) にも暗号化機能を使うため、パッケージを直接呼び出さなくてもアプリケーションはこれに依存します。
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -65,7 +65,7 @@ go run . key:generate
 アプリケーションのキーを変更すると、セッションCookieを含むすべての暗号化されたCookieが読み取れなくなるため、すべての訪問者のセッションが失われます。古いキーで暗号化したほかのものも復号できなくなります。
 
 <!-- To avoid this, list your old keys in `APP_PREVIOUS_KEYS`, separated by commas, exactly as they were set in `APP_KEY`: -->
-これを避けるには、古いキーを`APP_KEY`に設定されていたとおりの形式で、カンマで区切って`APP_PREVIOUS_KEYS`に列挙してください:
+これを防ぐには、古いキーを `APP_KEY` に設定していたときの形式のまま、カンマ区切りで `APP_PREVIOUS_KEYS` に登録します。
 
 ```ini
 APP_KEY=base64:J63qRTDLub5NuZvP+kb8YIorGS6qFYHKVo6u7179stY=

@@ -70,7 +70,7 @@ Laravel はバックグラウンドでスパンをバッチ処理してエクス
 ### Sentry
 
 <!-- [Sentry](https://sentry.io) accepts traces over OTLP. Find your project's OTLP traces endpoint and public key under **Client Keys (DSN)** in your project settings, then add them to your `.env` file: -->
-[Sentry](https://sentry.io)はOTLPでトレースを受け取ります。プロジェクト設定の**Client Keys (DSN)**で、プロジェクトのOTLPトレースエンドポイントと公開キーを確認し、`.env`ファイルに追加してください。
+[Sentry](https://sentry.io)はOTLPでトレースを受け取ります。プロジェクト設定の **Client Keys (DSN)** で、プロジェクトのOTLPトレースエンドポイントと公開キーを確認し、`.env`ファイルに追加してください。
 
 ```ini
 OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://o123456.ingest.us.sentry.io/api/7891011/integration/otlp/v1/traces

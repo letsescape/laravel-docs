@@ -99,7 +99,7 @@ func ownsPost(user *models.User, post *models.Post) bool {
 ### Policy responses
 
 <!-- When `auth.Allow` denies an action, the user gets a `403` status and the default message "This action is unauthorized." To return a custom denial message instead, return `auth.Deny` with the message, or `nil` to allow the action: -->
-`auth.Allow`が操作を拒否すると、ユーザーには`403`ステータスとデフォルトのメッセージ「この操作は許可されていません。」が返されます。代わりに独自の拒否メッセージを返すには、メッセージを指定して`auth.Deny`を返します。操作を許可するには`nil`を返します。
+`auth.Allow`が操作を拒否すると、ユーザーには`403`ステータスとデフォルトのメッセージ「This action is unauthorized.」が返されます。代わりに独自の拒否メッセージを返すには、メッセージを指定して`auth.Deny`を返します。操作を許可するには`nil`を返します。
 
 ```go
 func UpdatePost(post *models.Post) auth.Ability[models.User] {
@@ -284,7 +284,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 ## Checking abilities
 
 <!-- Once your policy is written, check its abilities in your handlers with `auth.Authorize` or `auth.Can`, passing the request and the ability your policy function returns. -->
-作成後はハンドラーでリクエストと能力を `auth.Authorize` または `auth.Can` に渡して確認します。
+ポリシーの作成後は、ハンドラーでリクエストとポリシー関数が返す能力を `auth.Authorize` または `auth.Can` に渡して確認します。
 
 <!-- In this example, the handlers find the post with [`model.FromRoute`](models.md#finding-a-model-from-a-route). Only a user who may update the post sees its edit page, and the post's page tells the frontend whether to show a **Delete** button: -->
 次のハンドラーは [`model.FromRoute`](models.md#finding-a-model-from-a-route) で投稿を探します。更新できるユーザーだけが編集ページを見られ、投稿ページは**削除**ボタンを表示するかをフロントエンドへ伝えます。
@@ -378,7 +378,7 @@ if err := auth.Authorize(r, policies.MovePost(&post, &category)); err != nil {
 ### Authorizing a form
 
 <!-- A [form type](validation.md#authorizing-the-request) can authorize the incoming request itself, so every handler that validates the form checks the same ability and doesn't need to call `auth.Authorize`. Give the form type an `Authorize` method. When the ability needs a model, such as the post on a `/posts/{post}` route, find the model from the route and return `auth.Authorize`'s result: -->
-[form type](validation.md#authorizing-the-request) 自体で認可すれば全ハンドラーで同じ能力を検査でき、`auth.Authorize` の呼び出しは不要です。型に `Authorize` を追加します。`/posts/{post}` などのモデルが必要ならルートから探し、`auth.Authorize` の結果を返します。
+[form type](validation.md#authorizing-the-request) 自体でリクエストを認可すれば、そのフォームを検証するすべてのハンドラーが同じ能力を検査するため、各ハンドラーで `auth.Authorize` を呼ぶ必要はありません。型に `Authorize` メソッドを追加します。`/posts/{post}` ルートの投稿など、能力の検査にモデルが必要なら、ルートからモデルを取得し、`auth.Authorize` の結果を返します。
 
 ```go
 package posts
@@ -480,14 +480,14 @@ func Publish(ctx context.Context, author *models.User, post *models.Post) error 
 ## Sharing abilities with the frontend
 
 <!-- Your pages often need to know what the user may do, so they can hide an **Edit** button from someone who can't edit. Check the abilities on the server and pass the results to your views or Inertia pages. -->
-編集不能なユーザーに**編集**ボタンを隠すため、ページでも権限が必要です。サーバーで確認してビューや Inertia に渡します。
+編集できないユーザーに対して**編集**ボタンを非表示にするには、ページでもユーザーの権限を把握する必要があります。サーバーで権限を確認し、その結果をビューや Inertia ページに渡します。
 
 <a name="sharing-abilities-in-views"></a>
 <!-- ### In views -->
 ### In views
 
 <!-- In a server-rendered [view](views.md), pass the ability to the `can` function where the button is. `cannot` does the opposite. A view can only call the functions you give it, so add your policy functions to `ViewFuncs` in `bootstrap/app.go`, as the templates guide's section on [users and abilities](templates.md#users-and-abilities) shows. Then branch on the ability in your template: -->
-サーバーの [view](views.md) ではボタン位置の `can` に能力を渡します。`cannot` は逆です。渡した関数だけを呼べるため、[users and abilities](templates.md#users-and-abilities) のように `bootstrap/app.go` の `ViewFuncs` に追加して分岐します。
+サーバーの [view](views.md) ではボタン位置の `can` に能力を渡します。`cannot` は逆です。渡した関数だけを呼べるため、[users and abilities](templates.md#users-and-abilities) のように `bootstrap/app.go` の `ViewFuncs` にポリシー関数を追加し、テンプレート内で権限に応じて分岐します。
 
 ```html
 {{if can (updatePost .Post)}}

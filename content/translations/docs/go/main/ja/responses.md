@@ -110,7 +110,7 @@ return web.JSON(map[string]any{"status": "ok", "version": "1.0.0"})
 ### HTML
 
 <!-- When you want to render an HTML page on the server, return a [view](views.md) with `web.View`. Pass the view's name and the data it renders: -->
-サーバー上でHTMLページをレンダリングするには、`web.View`で[view](views.md)を返します。ビューの名前と、そのビューがレンダリングするデータを渡します。
+サーバーで HTML ページをレンダリングするには、`web.View` で [view](views.md) を返します。ビュー名とレンダリングするデータを渡します。
 
 ```go
 return web.View("posts.show", post)
@@ -128,7 +128,7 @@ return web.HTML(terms)
 ### Inertia
 
 <!-- If you'd like to build your frontend in React, Vue, or Svelte without building and maintaining a separate API, you may return an [Inertia](inertia.md) response instead of a server-rendered view. Pass the name of your frontend page component and its props to `inertia.Render`: -->
-別個のAPIを構築・保守せずにReact、Vue、Svelteでフロントエンドを構築したい場合は、サーバーでレンダリングするビューの代わりに[Inertia](inertia.md)レスポンスを返すことができます。フロントエンドのページコンポーネント名とそのpropsを`inertia.Render`に渡します:
+別の API を作成・維持せずに React、Vue、Svelte でフロントエンドを構築したい場合は、サーバー側のビューの代わりに [Inertia](inertia.md) レスポンスを返せます。フロントエンドのページコンポーネント名と props を `inertia.Render` に渡します。
 
 ```go
 package posts
@@ -152,7 +152,7 @@ func Show(r *web.Request) *web.Response {
 ```
 
 <!-- To learn more about rendering Inertia pages, sharing data, and handling forms on the frontend, check out the [Inertia guide](inertia.md). -->
-Inertiaページのレンダリング、データの共有、フロントエンドでのフォーム処理について詳しくは、[Inertia guide](inertia.md)をご覧ください。
+Inertia ページのレンダリング、データ共有、フロントエンドでのフォーム処理の詳細は、[Inertia guide](inertia.md) を参照してください。
 
 <a name="created-and-no-content"></a>
 <!-- ### Created and no content -->
@@ -227,7 +227,7 @@ return web.Back()
 ```
 
 <!-- You don't need to redirect back yourself when a submitted form is invalid. When you pass a validation error to `web.Fail`, Laravel redirects the user back to the form with the errors and their input. To learn more, check out the validation guide's section on [validation responses](validation.md#validation-responses). -->
-送信されたフォームが無効な場合、自分で元のページへリダイレクトする必要はありません。バリデーションエラーを`web.Fail`に渡すと、Laravelはエラーと入力内容を伴ってユーザーをフォームにリダイレクトします。詳しくは、バリデーションガイドの[validation responses](validation.md#validation-responses)のセクションを参照してください。
+送信されたフォームが無効な場合、自分で元のページに戻す必要はありません。バリデーションエラーを `web.Fail` に渡すと、Laravel はエラーと入力値を伴ってフォームへリダイレクトします。詳細はバリデーションガイドの [validation responses](validation.md#validation-responses) を参照してください。
 
 <a name="redirecting-to-routes"></a>
 <!-- ### Redirecting to routes -->
@@ -369,7 +369,7 @@ return web.DiskDownload(storage.From(r), "invoices/2026-11.pdf", "invoice.pdf")
 > Laravel serves the files in your `public` directory without a route. Use `web.File` and `web.Download` for private files that your handlers decide whether to serve.
 -->
 > [!NOTE]
-> Laravel は、`public` ディレクトリ内のファイルをルートなしで配信します。配信するかどうかをハンドラーで判断する非公開ファイルには、`web.File` と `web.Download` を使ってください。
+> Laravelは`public`ディレクトリ内のファイルをルートなしで配信します。配信するかどうかをハンドラーで判断する非公開ファイルには、`web.File`と`web.Download`を使用してください。
 
 <!--
 > [!WARNING]
@@ -482,14 +482,14 @@ return web.StreamDownload("posts.csv", func(w io.Writer) error {
 ```
 
 <!-- The route's [timeout](routing.md#timeouts) covers the handler but not the stream, so a stream may run for as long as it has something to send. -->
-ルートの[timeout](routing.md#timeouts)はハンドラーに適用されますが、ストリームには適用されないため、ストリームは送信するものがある限り実行を続けられます。
+ルートの [timeout](routing.md#timeouts) はハンドラーには適用されますが、ストリームには適用されません。そのため、送る内容がある限り実行を続けられます。
 
 <!--
 > [!NOTE]
 > Laravel saves the session after your handler returns and before it sends the response body. Make any [session](session.md) changes in the handler before returning the stream, not inside the function that writes it.
 -->
 > [!NOTE]
-> Laravelは、ハンドラーがリターンした後、レスポンス本文を送信する前にセッションを保存します。[session](session.md)の変更は、ストリームを書き出す関数内ではなく、ストリームを返す前にハンドラー内で行ってください。
+> Laravelはハンドラーが返った後、レスポンスボディを送信する前にセッションを保存します。[session](session.md)への変更は、ストリームを書き込む関数内ではなく、ストリームを返す前にハンドラー内で行ってください。
 
 <!-- On the frontend, you may read a streamed response with the `useStream` hook from `@laravel/stream-react` or `@laravel/stream-vue`. Install the package for your frontend: -->
 フロントエンドでは、`@laravel/stream-react` または `@laravel/stream-vue` の `useStream` フックでストリーミングレスポンスを読み取れます。フロントエンド用のパッケージをインストールしてください:
@@ -649,7 +649,7 @@ export default function Progress() {
 ## Responses of your own
 
 <!-- If several handlers in your application return the same kind of response, you may give it a function of its own that returns a `*web.Response`. For example, an API that queues background work might define an `Accepted` function that encodes a payload as JSON with a `202 Accepted` status: -->
-アプリケーション内の複数のハンドラーが同じ種類のレスポンスを返す場合は、`*web.Response` を返す専用の関数を用意できます。たとえば、バックグラウンド処理をキューに入れる API では、ペイロードを JSON にエンコードし、`202 Accepted` ステータスを付ける `Accepted` 関数を定義できます。
+複数のハンドラーが同じ種類のレスポンスを返す場合、`*web.Response` を返す専用関数を作れます。たとえばバックグラウンド処理をキューに入れる API では、ペイロードを JSON にエンコードして `202 Accepted` ステータスで送る `Accepted` 関数を定義できます。
 
 ```go
 package responses

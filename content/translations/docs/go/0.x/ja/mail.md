@@ -620,8 +620,8 @@ func Ship(r *web.Request) *web.Response {
 - **`Queue`** pushes the rendered email onto your [queue](#queueing-mail), and returns right away while a queue worker delivers it, with retries that survive crashes and deploys.
 - **`Send`** delivers the email straight away and waits for the provider's answer, returning the provider's error when it refuses the email. Laravel doesn't retry a failed send, so use `Send` in a command, or in a job that retries on its own:
 -->
-- **`Queue`**はレンダリングしたメールを[queue](#queueing-mail)に投入してすぐに戻ります。キューワーカーが配信し、クラッシュやデプロイをまたいでも再試行できます。
-- **`Send`**はただちに配信してプロバイダーの応答を待ち、メールが拒否されるとプロバイダーのエラーを返します。Laravelは送信失敗を再試行しないため、`Send`はコマンドや自身で再試行するジョブ内で使用します。
+- **`Queue`** はレンダリングしたメールを[queue](#queueing-mail)に投入してすぐに戻ります。キューワーカーが配信し、クラッシュやデプロイをまたいでも再試行できます。
+- **`Send`** はただちに配信してプロバイダーの応答を待ち、メールが拒否されるとプロバイダーのエラーを返します。Laravelは送信失敗を再試行しないため、`Send`はコマンドや自身で再試行するジョブ内で使用します。
 
 ```go
 err := mail.To(customer).Send(ctx, mails.OrderShipped{Order: order})
@@ -760,7 +760,7 @@ return web.RedirectRoute("orders.show", "order", order.ID)
 ## Attachments
 
 <!-- To attach files to an email, list them in the message's `Attachments`. For example, this mailable attaches an invoice PDF that your application rendered, along with your terms of service: -->
-メールにファイルを添付するには、メッセージの`Attachments`にファイルを列挙します。次のメーラブルは、アプリケーションが生成した請求書のPDFと利用規約を添付します。
+メールにファイルを添付するには、メッセージの `Attachments` にファイルを列挙します。たとえば、次の mailable は、アプリケーションがレンダリングした請求書の PDF と利用規約を添付します。
 
 ```go
 type InvoicePaid struct {

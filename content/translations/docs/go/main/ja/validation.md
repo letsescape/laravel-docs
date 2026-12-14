@@ -148,7 +148,7 @@ func Store(r *web.Request) *web.Response {
 `Validate`は構造体に値を格納し、入力がルールを満たしているかを検証します。入力が検証に失敗すると、`Validate`はエラーを返します。そのエラーをそのまま`web.Fail`に渡すと、Laravelが[validation responses](#validation-responses)のいずれかを送信します。各フィールドのルールは、記述した順序で実行されます。Laravelに用意されているすべてのルールについては、[Available rules](#rules)を参照してください。
 
 <!-- You don't need a rule for a field's Go type, because Laravel checks the type for you. A `string` field accepts only text, and an `int` field accepts only whole numbers. For example, `age=abc` fails with "The age field must be an integer.", and the field's other rules don't run. To change that message, give the form a [custom message](#custom-messages-and-labels) for `age.integer`. -->
-Laravelが型をチェックするため、フィールドのGoの型に対するルールは必要ありません。`string`フィールドはテキストのみを受け付け、`int`フィールドは整数のみを受け付けます。たとえば、`age=abc`は「ageフィールドは整数である必要があります。」というメッセージで検証に失敗し、そのフィールドの他のルールは実行されません。このメッセージを変更するには、フォームに`age.integer`用の[custom message](#custom-messages-and-labels)を設定します。
+Laravelが型をチェックするため、フィールドのGoの型に対するルールは必要ありません。`string`フィールドはテキストのみを受け付け、`int`フィールドは整数のみを受け付けます。たとえば、`age=abc`は「The age field must be an integer.」というメッセージで検証に失敗し、そのフィールドの他のルールは実行されません。このメッセージを変更するには、フォームに`age.integer`用の[custom message](#custom-messages-and-labels)を設定します。
 
 <!-- If a rule's key names no field of the struct, such as a misspelled `"tilte"`, `Validate` panics the first time it validates the form, so your tests catch the typo before a visitor does. -->
 スペルミスのある`"tilte"`のように、ルールのキーが構造体のどのフィールド名にも一致しない場合、`Validate`はフォームを初めて検証するときにパニックを起こすため、訪問者が気づく前にテストでタイプミスを検出できます。
@@ -241,7 +241,7 @@ func Update(r *web.Request) *web.Response {
 | 両方のフィールドを省略 | 存在しない | 存在しない |
 | `name` を `"Taylor"` として送信 | 存在する、`"Taylor"` | 存在しない |
 | `bio` を `null` または空欄で送信 | 存在しない | 存在する、`nil` |
-| `name` を `null` または空白として送信 | 失敗: 「name フィールドは必須です。」 | 存在しない |
+| `name` を `null` または空白として送信 | 失敗: 「The name field is required.」 | 存在しない |
 
 <!-- So `rule.Required` on a `Sometimes` field means "not empty, if sent". When a `Sometimes` field holds a struct, a missing field also skips the rules of the fields inside the struct, so `"address.city": {rule.Required}` applies only when the request sends an `address`. -->
 つまり、`Sometimes`フィールドの`rule.Required`は「送信された場合は空であってはならない」という意味です。`Sometimes`フィールドが構造体を保持している場合、そのフィールドが省略されると、構造体内のフィールドのルールもスキップされるため、`"address.city": {rule.Required}`はリクエストが`address`を送信した場合にのみ適用されます。
@@ -872,7 +872,7 @@ func (StoreBooking) Rules() validation.Rules {
 Laravel は、アプリケーションの時計から取得した UTC での今日の日付と日付を比較するため、テストではテストクライアントの `TravelTo` を使って今日の日付を変更できます。世界の別の地域にいるユーザーにとっては、今日はすでに明日になっているかもしれません。
 
 <!-- A comparison such as `After` compares two dates, or two timestamps. When both fields hold timestamps, the rule compares the moments they describe, not the clock times as written, so `2026-02-28T09:30:00-05:00` is after `2026-02-28T10:00:00Z`. A field that isn't a date or a timestamp fails with "The ends on field must be a valid date.", and a comparison of a date with a timestamp fails, as does a comparison with a field that's missing. -->
-`After` などの比較は、2 つの日付、または 2 つのタイムスタンプを比較します。両方のフィールドにタイムスタンプが格納されている場合、ルールは記載された時計上の時刻ではなく、それらが表す瞬間を比較するため、`2026-02-28T09:30:00-05:00` は `2026-02-28T10:00:00Z` より後になります。日付でもタイムスタンプでもないフィールドは「終了日フィールドは有効な日付でなければなりません。」というメッセージで検証に失敗します。また、日付とタイムスタンプの比較や、存在しないフィールドとの比較も失敗します。
+`After` などの比較は、2 つの日付、または 2 つのタイムスタンプを比較します。両方のフィールドにタイムスタンプが格納されている場合、ルールは記載された時計上の時刻ではなく、それらが表す瞬間を比較するため、`2026-02-28T09:30:00-05:00` は `2026-02-28T10:00:00Z` より後になります。日付でもタイムスタンプでもないフィールドは「The ends on field must be a valid date.」というメッセージで検証に失敗します。また、日付とタイムスタンプの比較や、存在しないフィールドとの比較も失敗します。
 
 <!-- A browser's `datetime-local` input sends local time without a UTC offset, such as `2026-02-28T09:30`, which a `time.Time` field can't read. Declare that field as a `string` with `rule.DateFormat("2006-01-02T15:04")`, and parse the text in the handler with `time.ParseInLocation`. -->
 ブラウザーの `datetime-local` 入力は、`2026-02-28T09:30` のように UTC オフセットのないローカル時刻を送信するため、`time.Time` フィールドでは読み取れません。そのフィールドを `rule.DateFormat("2006-01-02T15:04")` を指定した `string` として宣言し、ハンドラー内で `time.ParseInLocation` を使ってテキストを解析してください。
@@ -990,7 +990,7 @@ func (StoreMember) Rules() validation.Rules {
 ```
 
 <!-- Both rules query the request's [database](database.md). When they fail, the user sees messages such as "The email has already been taken." and "The selected team id is invalid." To check each ID in a list, give the rule to the list's items, as `tag_ids.*` does in this example. -->
-どちらのルールもリクエストの [database](database.md) にクエリを実行します。検証に失敗すると、「このメールアドレスはすでに使われています。」や「選択されたチーム ID は無効です。」などのメッセージがユーザーに表示されます。リスト内の各 ID を検証するには、この例の `tag_ids.*` のように、リストの各要素にルールを指定します。
+どちらのルールもリクエストの [database](database.md) にクエリを実行します。検証に失敗すると、「The email has already been taken.」や「The selected team id is invalid.」などのメッセージがユーザーに表示されます。リスト内の各 ID を検証するには、この例の `tag_ids.*` のように、リストの各要素にルールを指定します。
 
 <!-- PostgreSQL and SQLite compare text exactly, so `Unique` lets `Taylor@example.com` sign up when `taylor@example.com` already has an account. Lowercase email addresses with `strings.ToLower` before you validate and store them. -->
 PostgreSQL と SQLite はテキストを厳密に比較するため、`taylor@example.com` のアカウントがすでに存在していても、`Unique` は `Taylor@example.com` での登録を許可します。メールアドレスは、検証して保存する前に `strings.ToLower` で小文字に変換してください。
@@ -1121,7 +1121,7 @@ func (UpdatePassword) Rules() validation.Rules {
 ```
 
 <!-- The rule fails with "The password is incorrect." for a wrong password and for a guest. It reads the user from the session or a [request guard](authentication.md#authenticating-requests-without-a-session), so it works on routes that run either. -->
-パスワードが間違っている場合も、ゲストの場合も、このルールは「パスワードが正しくありません。」というメッセージで失敗します。セッションまたは [request guard](authentication.md#authenticating-requests-without-a-session) からユーザーを読み取るため、どちらを実行するルートでも動作します。
+パスワードが間違っている場合も、ゲストの場合も、このルールは「The password is incorrect.」というメッセージで失敗します。セッションまたは [request guard](authentication.md#authenticating-requests-without-a-session) からユーザーを読み取るため、どちらを実行するルートでも動作します。
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1211,7 +1211,7 @@ func (StoreOrder) Rules() validation.Rules {
 ```
 
 <!-- Laravel keys each error by the path the request sent, such as `items.2.quantity`, and the message names the same path: "The items.2.quantity field must be between 1 and 99." To show a friendlier name in the message, give the field a [label](#custom-messages-and-labels). -->
-Laravel は、`items.2.quantity` のようなリクエストで送信されたパスを各エラーのキーにし、メッセージにも同じパスを表示します: "items.2.quantity フィールドは 1 から 99 の間でなければなりません。" メッセージにわかりやすい名前を表示するには、フィールドに [label](#custom-messages-and-labels) を設定してください。
+Laravel は、`items.2.quantity` のようなリクエストで送信されたパスを各エラーのキーにし、メッセージにも同じパスを表示します: "The items.2.quantity field must be between 1 and 99." メッセージにわかりやすい名前を表示するには、フィールドに [label](#custom-messages-and-labels) を設定してください。
 
 <!-- When a rule compares an item's field with another field of the same item, use a `*` in the other field's path too. Laravel matches the two `*`s to the same item, so `"items.*.price": {rule.GT("items.*.cost")}` compares each item's price with that item's own cost. -->
 ルールである要素のフィールドを同じ要素の別のフィールドと比較する場合は、比較先のフィールドのパスにも `*` を使ってください。Laravel は 2 つの `*` を同じ要素に対応付けるため、`"items.*.price": {rule.GT("items.*.cost")}` は各要素の価格をその要素自身の原価と比較します。

@@ -141,7 +141,7 @@ route.Post("/stripe/webhook", webhooks.Stripe).Without(middleware.ValidateCSRFTo
 ## Accepting requests from subdomains
 
 <!-- Some applications span several subdomains that post to each other. For example, a page on `dashboard.example.com` might post a form to `example.com`. The browser marks that request as coming from the same site rather than the same origin, so `ValidateCSRFToken` checks it for a CSRF token. To let requests from your other subdomains through without a token, replace the middleware in `bootstrap/app.go` with one that sets `AllowSameSite`: -->
-複数のサブドメイン間で送信するアプリケーションもあります。たとえば `dashboard.example.com` から `example.com` へ送る場合、ブラウザーは同一オリジンでなく同一サイトとするため、`ValidateCSRFToken` がトークンを確認します。他のサブドメインからトークンなしで通すには、`bootstrap/app.go` で `AllowSameSite` を設定したミドルウェアへ置き換えます。
+アプリケーションによっては、相互にPOSTリクエストを送信する複数のサブドメインにまたがるものがあります。たとえば、`dashboard.example.com`上のページから`example.com`にフォームをPOSTする場合があります。ブラウザは、そのリクエストを同一オリジンではなく同一サイトからのものとして扱うため、`ValidateCSRFToken`はそのリクエストのCSRFトークンを検証します。他のサブドメインからのリクエストをトークンなしで通過させるには、`bootstrap/app.go`内のミドルウェアを、`AllowSameSite`を設定したものに置き換えます。
 
 ```go
 import (

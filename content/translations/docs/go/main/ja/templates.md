@@ -145,7 +145,7 @@ Alpine の `x-data` など、JavaScript を保持する属性では、`json` を
 ### Comments
 
 <!-- `html/template` removes every HTML comment from a view, so `&lt;!-- ... --&gt;` never reaches the browser. When you want to leave a note for whoever edits the view next, write a template comment instead: -->
-`html/template` はビューからすべての HTML コメントを削除するため、`<!-- ... -->` がブラウザーに届くことはありません。次にビューを編集する人にメモを残したい場合は、代わりにテンプレートコメントを書きます。
+`html/template` はビューからすべての HTML コメントを削除するため、`<!-- ... -->` はブラウザに届きません。次にビューを編集する人へメモを残す場合は、テンプレートコメントを記述してください。
 
 ```html
 {{/* The public page of a published post. */}}
@@ -153,7 +153,7 @@ Alpine の `x-data` など、JavaScript を保持する属性では、`json` を
 ```
 
 <!-- If a mail view needs Outlook's conditional comments, write them with the [`mso`](mail.md#outlook) function. -->
-メール用ビューで Outlook の条件付きコメントが必要な場合は、[`mso`](mail.md#outlook) 関数を使って記述してください。
+メールビューで Outlook の条件付きコメントが必要な場合は、[`mso`](mail.md#outlook) 関数で記述してください。
 
 <a name="control-structures"></a>
 <!-- ## Control structures -->
@@ -329,7 +329,7 @@ Laravelは各ビューを、そのビューがインクルードするファイ�
 ```
 
 <!-- `template` passes one value. To pass several values, build a map with `dict`, which takes names and values in pairs: -->
-`template` は値を1つ渡します。複数の値を渡すには、名前と値をペアで受け取る `dict` を使ってマップを作成します。
+`template` は 1 つの値を渡します。複数の値を渡すには、名前と値をペアで受け取る `dict` でマップを作成してください。
 
 ```html
 {{template "posts.card" (dict "Post" . "Compact" true)}}
@@ -352,7 +352,7 @@ Laravelは各ビューを、そのビューがインクルードするファイ�
 ```
 
 <!-- A view can't write the card's content inside the `template` call. Instead, the page writes each card's content as a block of its own, and `render` turns the block into HTML for the card to show. The block reads the data that you pass to `render`, which is the page's own data in this example: -->
-ビューでは、`template` の呼び出し内にカードの内容を記述できません。その代わりに、ページで各カードの内容を個別のブロックとして記述し、`render` がそのブロックをカードに表示するHTMLに変換します。ブロックは `render` に渡されたデータを読み取ります。この例では、ページ自体のデータです。
+ビューでは、`template` 呼び出しの中にカードの内容を書けません。代わりに、ページで各カードの内容を独立したブロックとして記述し、`render` でカードが表示する HTML に変換します。ブロックは `render` に渡したデータを読み取り、この例ではページ自身のデータを使います。
 
 ```html
 {{template "components.card" (dict "Title" "Orders" "Content" (render "orders" .))}}
@@ -363,7 +363,7 @@ Laravelは各ビューを、そのビューがインクルードするファイ�
 ```
 
 <!-- `render` escapes the block's values as it renders the block, so the card displays the HTML that `render` returns without escaping it again. -->
-`render` はブロックをレンダリングするときにブロック内の値をエスケープするため、カードは `render` が返す HTML を再度エスケープせずに表示します。
+`render` はブロックのレンダリング時にその値をエスケープするため、カードは `render` が返す HTML を再度エスケープせずに表示します。
 
 <a name="component-attributes"></a>
 <!-- ### Component attributes -->
@@ -478,7 +478,7 @@ Vite の実行方法、エントリーポイントの指定方法、`viteAsset` 
 ### URLs
 
 <!-- Writing URLs by hand means editing every view when a route's path changes. Instead, build the URL to a [named route](routing.md#named-routes) with `route`, which uses the host that the request arrived at. Give the route's parameters as names and values in pairs. A parameter that isn't in the route's path goes in the query string: -->
-URL を手書きすると、ルートのパスが変わるたびにすべてのビューを編集する必要があります。代わりに、リクエストを受信したホストを使用する `route` で、[named route](routing.md#named-routes) への URL を生成します。ルートのパラメーターは、名前と値のペアで指定してください。ルートのパスに含まれないパラメーターは、クエリ文字列に入ります：
+URL を手書きすると、ルートのパスが変わったときにすべてのビューを編集する必要があります。代わりに、リクエストを受けたホストを使う `route` で [named route](routing.md#named-routes) の URL を生成してください。ルートパラメータは名前と値のペアで渡します。ルートのパスにないパラメータはクエリ文字列に入ります。
 
 ```html
 <a href="{{route "posts.show" "post" .ID}}">{{.Title}}</a>
@@ -521,7 +521,7 @@ URL を手書きすると、ルートのパスが変わるたびにすべての�
 ```
 
 <!-- Name a nested field with dots, as in `{{old "address.city"}}`. `old` never returns password fields. -->
-ネストされたフィールドの名前は、`{{old "address.city"}}`のようにドットで区切ります。`old`がパスワードフィールドを返すことはありません。
+`{{old "address.city"}}` のように、ネストしたフィールド名はドットで指定してください。`old` はパスワードフィールドを返しません。
 
 <!-- An edit form starts with the record's current values. Pass the current value to `old` as its default, whatever its type, and the field shows that value until the user submits the form. A number shows as text, and a `nil` pointer shows nothing. After a failed submission, the field shows what the user typed, and a field the user emptied stays empty: -->
 編集フォームには、最初にレコードの現在の値が表示されます。型にかかわらず、現在の値を`old`にデフォルト値として渡すと、ユーザーがフォームを送信するまで、その値がフィールドに表示されます。数値はテキストとして表示され、`nil`ポインターの場合は何も表示されません。送信に失敗すると、フィールドにはユーザーが入力した内容が表示され、ユーザーが空にしたフィールドは空のままになります:
@@ -587,7 +587,7 @@ URL を手書きすると、ルートのパスが変わるたびにすべての�
 ```
 
 <!-- Some links make sense only to users who may follow them, such as **Edit** on a post that its author is reading. To show a link only to those users, pass an [ability](authorization.md) to `can`, and `cannot` does the opposite. A view can only call the functions you give it, so add your policies to `ViewFuncs` in `bootstrap/app.go`, as the section on [functions of your own](#functions-of-your-own) shows. A view's values aren't pointers, so take the post as a value and pass its address to the policy: -->
-投稿の著者がその投稿を読んでいるときの**編集**リンクのように、アクセスできるユーザーにだけ意味のあるリンクもあります。そのようなユーザーにだけリンクを表示するには、[ability](authorization.md)を`can`に渡します。`cannot`はその逆の動作をします。ビューは与えられた関数しか呼び出せないため、[functions of your own](#functions-of-your-own)のセクションで示すように、`bootstrap/app.go`の`ViewFuncs`にポリシーを追加してください。ビューの値はポインターではないため、投稿を値として受け取り、そのアドレスをポリシーに渡します:
+著者が閲覧する記事の **編集** リンクなど、一部のリンクはアクセス可能なユーザーにだけ意味があります。そのようなユーザーにだけリンクを表示するには、`can` に [ability](authorization.md) を渡してください。`cannot` は逆に動作します。ビューは渡された関数しか呼び出せないため、[functions of your own](#functions-of-your-own) の説明に従い、`bootstrap/app.go` の `ViewFuncs` にポリシーを追加してください。ビューの値はポインタではないため、記事を値として受け取り、そのアドレスをポリシーに渡してください。
 
 ```go
 "updatePost": func(post models.Post) auth.Ability[models.User] { return policies.UpdatePost(&post) },
@@ -603,21 +603,21 @@ URL を手書きすると、ルートのパスが変わるたびにすべての�
 ```
 
 <!-- `can` checks the ability as `auth.Can` does in a handler, so your handler doesn't need to work out which posts the user may edit. -->
-`can`は、ハンドラー内の`auth.Can`と同じように権限を確認するため、ユーザーがどの投稿を編集できるかをハンドラーで判断する必要はありません。
+`can` はハンドラ内の `auth.Can` と同じように能力を確認するため、ハンドラでユーザーが編集できる記事を判断する必要はありません。
 
 <!--
 > [!WARNING]
 > Hiding a link doesn't protect the action behind it. The handler for the action must still call [`auth.Authorize`](authorization.md#checking-abilities).
 -->
 > [!WARNING]
-> リンクを非表示にしても、そのリンク先のアクションは保護されません。そのアクションのハンドラーでは、引き続き[`auth.Authorize`](authorization.md#checking-abilities)を呼び出す必要があります。
+> リンクを非表示にしても、そのリンク先のアクションは保護されません。そのアクションのハンドラーでは、引き続き [`auth.Authorize`](authorization.md#checking-abilities) を呼び出す必要があります。
 
 <a name="session-data"></a>
 <!-- ### Session data -->
 ### Session data
 
 <!-- After a form saves, you'll often show a status message that the redirect [flashed](responses.md#redirecting-with-flashed-session-data) to the session. `session` reads a value from the session, and returns nothing when the session has no such value, so `with` skips its body: -->
-フォームの保存後には、リダイレクトがセッションに[flashed](responses.md#redirecting-with-flashed-session-data)したステータスメッセージを表示することがよくあります。`session`はセッションから値を読み取り、該当する値がセッションにない場合は何も返さないため、`with`はその本体をスキップします:
+フォームを保存した後は、リダイレクトがセッションに [flashed](responses.md#redirecting-with-flashed-session-data) したステータスメッセージをよく表示します。`session` はセッションの値を読み取り、該当する値がなければ何も返さないため、`with` は本体をスキップします。
 
 ```html
 {{with session "status"}}<div class="alert">{{.}}</div>{{end}}
@@ -705,7 +705,7 @@ URL を手書きすると、ルートのパスが変わるたびにすべての�
 フィールドには、`Author.Name`のようなネストされたフィールドや、マップのキーを指定できます。[`numeric.Decimal`](database.md#dates-times-and-decimals)として保持される金額は各関数で扱えるため、`sum`は金額を正確に加算し、`sort`、`min`、`max`は数値として比較します。空のリストに対する`min`と`max`は何も返さないため、`default`または`with`と組み合わせてください。
 
 <!-- For example, this orders page groups the orders by their status and shows each group's total: -->
-たとえば、この注文ページでは、注文をステータスごとにグループ化し、各グループの合計を表示します。
+たとえば、この注文ページでは注文をステータス別にグループ化し、各グループの合計を表示します。
 
 ```html
 {{range groupBy "Status" .Orders}}

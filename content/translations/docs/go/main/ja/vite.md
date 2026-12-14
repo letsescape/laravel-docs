@@ -99,7 +99,7 @@ laravel({
 ### In JavaScript and CSS
 
 <!-- When you import an image in a script, or refer to an image by a relative path in CSS, Vite puts a versioned copy in the build. For example, a page component might import the Laravel logo from `resources/images`: -->
-スクリプトで画像をインポートするか、CSS で相対パスを使って画像を参照すると、Vite はバージョン付きのコピーをビルドに含めます。たとえば、ページコンポーネントで `resources/images` から Laravel のロゴをインポートする場合は、次のようになります。
+スクリプトで画像をインポートするか、CSS で相対パスを使って画像を参照すると、Vite はバージョン付きのコピーをビルドに含めます。たとえば、ページコンポーネントは `resources/images` から Laravel のロゴをインポートできます。
 
 ```tsx
 import laravel from '../../images/laravel.svg';
@@ -134,14 +134,14 @@ laravel({
 ```
 
 <!-- While the development server runs, `viteAsset` returns the server's URL for the file. If the build doesn't have the file, such as a file outside `assets` or one you added since your last build, the render fails with an error that names the file. `viteAsset` doesn't need a request, so it also works in [mail views](mail.md#mail-views) and in views that jobs render. -->
-開発サーバーの実行中は、`viteAsset` はそのサーバー上のファイルの URL を返します。`assets` の外にあるファイルや、前回のビルド以降に追加したファイルなど、ビルドに含まれていないファイルの場合、レンダリングは失敗し、ファイル名を示すエラーが発生します。`viteAsset` はリクエストを必要としないため、[mail views](mail.md#mail-views) やジョブがレンダリングするビューでも動作します。
+開発サーバの実行中は、`viteAsset` はファイルの開発サーバ URL を返します。`assets` に含まれないファイルや前回のビルド後に追加したファイルなど、ビルド内にファイルが存在しない場合は、ファイル名を含むエラーでレンダリングが失敗します。`viteAsset` はリクエストを必要としないため、[mail views](mail.md#mail-views) やジョブがレンダリングするビューでも動作します。
 
 <a name="environment-variables"></a>
 <!-- ## Environment variables -->
 ## Environment variables
 
 <!-- Your scripts sometimes need a setting from your environment, such as the public key of an error tracker. Vite reads your `.env` file too, and passes the variables whose names start with `VITE_` to your scripts: -->
-スクリプトでは、エラートラッカーの公開キーなど、環境から設定を取得する必要がある場合があります。Vite は `.env` ファイルも読み込み、名前が `VITE_` で始まる変数をスクリプトに渡します。
+スクリプトがエラー追跡ツールの公開キーなど、環境の設定を必要とする場合があります。Vite も `.env` ファイルを読み込み、名前が `VITE_` で始まる変数をスクリプトに渡します。
 
 ```ini
 VITE_SENTRY_DSN=https://4f2a9c1b@o1.ingest.sentry.io/7

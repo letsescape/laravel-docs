@@ -444,13 +444,13 @@ return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
 <!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
-たとえば、`*billing.DeclinedError`（`402`）で失敗すると、コンテキストを付加してラップしていても、「カードが拒否されました: 残高不足」が生成されます。`web.Abort` はステータスの理由句（「見つかりません」や「ページの有効期限切れ」など）を生成し、データベースの行が見つからない場合は、デバッグモード以外では「見つかりません」が生成されます。サーバーの障害では、デバッグモードがオンになっているか、`web.Abort` または `web.Abortf` を使用した場合を除き、「サーバーエラー」が生成されます。
+たとえば、`*billing.DeclinedError`（`402`）で失敗すると、コンテキストを付加してラップしていても、「The card was declined: insufficient funds」が生成されます。`web.Abort` はステータスの理由句（「Not Found」や「Page Expired」など）を生成し、データベースの行が見つからない場合は、デバッグモード以外では「Not Found」が生成されます。サーバーの障害では、デバッグモードがオンになっているか、`web.Abort` または `web.Abortf` を使用した場合を除き、「Server Error」が生成されます。
 
 <!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTML エラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由句（「404 見つかりません」や「419 ページの有効期限切れ」など）が表示されます。`403` ページでは、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できるように、代わりにエラーのメッセージが表示されます。デバッグモードがオンの場合、サーバーの障害では代わりにデバッグページがレンダリングされます。
+HTML エラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由句（「404 Not Found」や「419 Page Expired」など）が表示されます。`403` ページでは、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できるように、代わりにエラーのメッセージが表示されます。デバッグモードがオンの場合、サーバーの障害では代わりにデバッグページがレンダリングされます。
 
 <!-- To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows: -->
-エラーページをカスタマイズするには、`resources/views/errors/404.html` のように、ステータスコードにちなんだ名前の[view](views.md)を作成します。専用のビューがないステータスに対応するために、`errors/4xx.html` と `errors/5xx.html` にフォールバック用のビューを作成することもできます。各ビューは、`Status`、その `Title`（「見つかりません」など）、ページに表示する `Message` を含む `web.ErrorPage` を受け取ります。
+エラーページをカスタマイズするには、`resources/views/errors/404.html` のように、ステータスコードにちなんだ名前の[view](views.md)を作成します。専用のビューがないステータスに対応するために、`errors/4xx.html` と `errors/5xx.html` にフォールバック用のビューを作成することもできます。各ビューは、`Status`、その `Title`（「Not Found」など）、ページに表示する `Message` を含む `web.ErrorPage` を受け取ります。
 
 ```html
 {{template "layout" .}}

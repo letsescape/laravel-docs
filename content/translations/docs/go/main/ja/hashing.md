@@ -103,7 +103,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- A handler passes `r`. A [seeder](seeding.md), a [command](console.md), or a [queued job](queues.md) passes the `ctx` it received: `hash.Make(ctx, "password")`. -->
-ハンドラーは `r` を渡します。[seeder](seeding.md)、[command](console.md)、または [queued job](queues.md) は、受け取った `ctx` を渡します：`hash.Make(ctx, "password")`。
+ハンドラーは `r` を渡します。[seeder](seeding.md)、[command](console.md)、[queued job](queues.md) は受け取った `ctx` を `hash.Make(ctx, "password")` のように渡します。
 
 <a name="password-length"></a>
 <!-- #### Password length -->

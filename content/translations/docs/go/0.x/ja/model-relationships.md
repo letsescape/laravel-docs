@@ -39,7 +39,7 @@
 ## Introduction
 
 <!-- Database tables are often related to one another. For example, a blog post belongs to the user who wrote it, and it may have many comments. Relationships let you declare these connections on your [models](models.md) once. You may then load the related models, filter by them, and create them without writing the join queries yourself. -->
-データベースのテーブルは互いに関連することがよくあります。例えばブログ記事は投稿したユーザーに属し、多数のコメントを持つことがあります。リレーションを使うと、これらのつながりを [models](models.md) に一度宣言すれば、結合クエリを自分で書かずに関連モデルの読み込み、絞り込み、作成ができます。
+データベースのテーブルは、多くの場合、互いに関連しています。たとえば、ブログの投稿は、それを書いたユーザーに属し、多くのコメントを持つことがあります。リレーションを使うと、こうしたつながりを[models](models.md)上で一度だけ宣言できます。その後は、結合クエリを自分で書かずに、関連するモデルの読み込み、それらによる絞り込み、作成を行えます。
 
 <!-- A relationship is a field of a model with a `model` tag that names the kind of relationship. For example, this `Post` belongs to a user and has many comments: -->
 リレーションは、種類を指定する `model` タグが付いたモデルのフィールドです。例えば次の `Post` はユーザーに属し、複数のコメントを持ちます：
@@ -1734,7 +1734,7 @@ type Tag struct {
 ```
 
 <!-- By default, the join table's name is `name` made plural, so `taggable` becomes `taggables`. The tag's column is the tag model's name in snake case followed by `_id`, so `Tag` reads `tag_id`. If your table or column has another name, set `table`, and set `related_column` on `morph_to_many` or `parent_column` on `morphed_by_many`. Each side of these relationships names its model types in its field, so they need no interface and no entry in `Morphs`. -->
-デフォルトの結合テーブル名は `name` の複数形で、`taggable` は `taggables` になります。タグのカラムはタグモデル名のスネークケースに `_id` を付けるため、`Tag` は `tag_id` を読みます。別名なら `table` を設定し、`morph_to_many` には `related_column`、`morphed_by_many` には `parent_column` を設定します。両側のリレーションはフィールドでモデル型を指定するため、インターフェースも `Morphs` への登録も不要です。
+デフォルトでは、中間テーブルの名前は `name` を複数形にしたものなので、`taggable` は `taggables` になります。タグのカラムは、タグモデルの名前をスネークケースにして `_id` を付けたものなので、`Tag` は `tag_id` を読み取ります。テーブルやカラムの名前が異なる場合は、`table` を設定し、`morph_to_many` の `related_column` または `morphed_by_many` の `parent_column` を設定します。これらのリレーションの各側はフィールドでモデルの型を指定するため、インターフェースも `Morphs` への登録も必要ありません。
 
 <!-- These relationships work as [`belongs_to_many`](#belongs-to-many) relationships do, including an element type that [holds the join row](#defining-join-row-models). They read only the join rows that hold the model's morph name. `model.Attach`, `Detach`, `Sync`, `Toggle`, `UpdateJoinRow`, and `CreateRelated` write the `taggable_type` column for you, so syncing a post's tags never touches a video's tags: -->
 これらのリレーションは、[holds the join row](#defining-join-row-models) を行う要素型も含め、[`belongs_to_many`](#belongs-to-many) と同様に動作します。モデルの morph 名を持つ結合行だけを読みます。`model.Attach`、`Detach`、`Sync`、`Toggle`、`UpdateJoinRow`、`CreateRelated` が `taggable_type` カラムを書き込むため、記事のタグを同期しても動画のタグは変更されません：

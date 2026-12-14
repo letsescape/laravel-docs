@@ -352,7 +352,7 @@ mailable の `Data` がビューの `.` であり、ここでは注文を表し�
 メールはジョブやコマンドから送信されることが多いため、メールビューはリクエストなしでレンダリングされます。その中でも `route`、`url`、`config` は使用でき、ハンドラーからメールを送信する場合でも、それらの URL は `APP_URL` で始まります。`old` や `csrfField` など、リクエストを読み取る関数を使うと、レンダリングが失敗します。
 
 <!-- To show your logo in the header, set `MAIL_LOGO_URL` to a public URL. Use a PNG 64 pixels tall and at most 400 pixels wide, because Gmail and Outlook don't show SVG images. -->
-ヘッダーにロゴを表示するには、`MAIL_LOGO_URL` に公開 URL を設定します。Gmail と Outlook は SVG 画像を表示しないため、高さ 64 ピクセル、幅が最大 400 ピクセルの PNG を使用してください。
+ヘッダーにロゴを表示するには、`MAIL_LOGO_URL`に公開URLを設定します。GmailとOutlookはSVG画像を表示しないため、高さ64ピクセル、幅400ピクセル以下のPNGを使用してください。
 
 <a name="mail-components"></a>
 <!-- ### Mail components -->
@@ -773,7 +773,7 @@ mail.Message{
 ```
 
 <!-- The view then shows the image with a `cid:` URL and the same content ID: -->
-ビューでは、`cid:` URL と同じコンテンツ ID を使って画像を表示します:
+ビューでは`cid:` URLと同じコンテンツIDを使って画像を表示します。
 
 ```html
 <img src="cid:logo" alt="Acme">

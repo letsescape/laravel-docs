@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- The `hash` package hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`hash` パッケージは bcryptでユーザーのパスワードをハッシュ化します。Bcrypt は処理時間を調整でき、ハードウェアの高速化に応じて増やせるため、パスワードに適しています。パスワードのハッシュ化は遅いほうが安全です。1回の推測に時間がかかるほど、盗まれたハッシュの解読にも時間がかかります。
+`hash` パッケージは、bcrypt を使ってユーザーのパスワードをハッシュ化します。Bcrypt はハッシュ化にかかる時間を調整でき、ハードウェアの高速化に合わせてその時間を延ばせるため、パスワードに適しています。パスワードのハッシュ化では、処理が遅いことが利点になります。推測を1回試すのに時間がかかるほど、攻撃者が盗んだハッシュを解読するのに必要な時間も長くなります。
 
 <!-- In most applications, you won't need to call the `hash` package often. [Authentication](authentication.md) checks password hashes when users log in, upgrades them automatically, and hashes new passwords when users change them. Call `hash.Make` yourself when you create a user, such as in a sign-up handler or a seeder. -->
 通常は `hash` パッケージを頻繁に呼ぶ必要はありません。[Authentication](authentication.md) がログイン時にハッシュを確認して自動更新し、パスワード変更時には新しい値をハッシュ化します。登録ハンドラーやシーダなどでユーザーを作成するときに `hash.Make` を直接呼び出してください。
@@ -42,7 +42,7 @@ BCRYPT_ROUNDS=12
 ### Hashing passwords
 
 <!-- You may hash a password by calling `hash.Make` with the context and the password. It hashes with the rounds that `BCRYPT_ROUNDS` sets, and returns the hash to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
-コンテキストとパスワードを渡して `hash.Make` を呼ぶと、`BCRYPT_ROUNDS` のラウンド数でハッシュ化し、users テーブルへ保存するハッシュを返します。次の登録ハンドラーはフォームのパスワードをハッシュ化してユーザーを作成します。
+コンテキストとパスワードを渡して `hash.Make` を呼び出すと、パスワードをハッシュ化できます。`BCRYPT_ROUNDS` で設定されたラウンド数でハッシュ化し、users テーブルに保存するハッシュを返します。このサインアップハンドラーは、フォームから受け取ったパスワードをハッシュ化し、ユーザーを作成します。
 
 ```go
 package registrations
@@ -99,7 +99,7 @@ func Store(r *web.Request) *web.Response {
 #### Password length
 
 <!-- Bcrypt uses only the first 72 bytes of a password, so `Make` refuses a longer one with `hash.ErrTooLong`, which responds with a `422` error page rather than sending the user back to the form. Give your password fields the `hash.Password` rule, as the sign-up form above does. A long password then fails validation instead, and the user sees "The password field must not be greater than 72 bytes." on the password field. -->
-Bcrypt はパスワードの先頭 72 バイトだけを使用するため、`Make` は長すぎる値を `hash.ErrTooLong` で拒否します。このエラーはユーザーをフォームに戻さず、`422` エラーページを返します。上の登録フォームのように、パスワードフィールドへ `hash.Password` ルールを指定してください。すると長いパスワードはバリデーションで失敗し、パスワードフィールドに「パスワードフィールドは 72 バイトを超えてはいけません。」と表示されます。
+Bcrypt はパスワードの先頭 72 バイトだけを使用するため、`Make` は長すぎる値を `hash.ErrTooLong` で拒否します。このエラーはユーザーをフォームに戻さず、`422` エラーページを返します。上の登録フォームのように、パスワードフィールドへ `hash.Password` ルールを指定してください。すると長いパスワードはバリデーションで失敗し、パスワードフィールドに「The password field must not be greater than 72 bytes.」と表示されます。
 
 <!-- `rule.Max(72)` isn't enough, because it counts characters, and a character outside ASCII takes more than one byte. For example, a passphrase of 25 Japanese characters passes `rule.Max(72)`, but it takes 75 bytes. -->
 `rule.Max(72)` は文字数を数えるため不十分です。ASCII 以外の文字は複数バイトになります。たとえば日本語25文字のパスフレーズは `rule.Max(72)` を通過しますが、75バイトです。
@@ -175,4 +175,4 @@ if hash.Check(form.Password, user.Password) {
 ```
 
 <!-- `auth.Attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`auth.Attempt` がこの処理を行うため、`BCRYPT_ROUNDS` を増やすと各ユーザーの次回ログイン時に更新されます。新しいハッシュは [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンドを増やすと各ユーザーはほかのデバイスから一度ログアウトされます。
+`auth.Attempt` がこれを行うため、`BCRYPT_ROUNDS` を引き上げると、各ユーザーのハッシュは次回のログイン時に更新されます。新しいハッシュはユーザーをその [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンド数を引き上げると、各ユーザーはほかのデバイスから一度ログアウトされます。

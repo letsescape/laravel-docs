@@ -93,7 +93,7 @@ func TestTheWelcomePageRenders(t *testing.T) {
 ## Writing tests
 
 <!-- Laravel tests are ordinary Go tests, so you run them with the tools you already use. A test is a function whose name starts with `Test`, in a file whose name ends in `_test.go`. -->
-Laravelのテストは通常のGoのテストなので、普段使っているツールで実行できます。テストは、名前が`_test.go`で終わるファイル内にある、名前が`Test`で始まる関数です。
+Laravelのテストは通常のGoのテストなので、使い慣れたツールで実行できます。テストは、名前が`_test.go`で終わるファイル内にある、名前が`Test`で始まる関数です。
 
 <!-- Your application's tests live in the `tests/feature` directory, in the `feature_test` package. New applications start with one test file, `tests/feature/welcome_test.go`, which checks the welcome page. Add a file beside it for each part of your application, such as `posts_test.go` for your posts. Each test builds your application with `tests.New`, which `tests/tests.go` defines: -->
 アプリケーションのテストは、`tests/feature`ディレクトリ内の`feature_test`パッケージに配置します。新しいアプリケーションには、ウェルカムページを検証するテストファイル`tests/feature/welcome_test.go`が1つ用意されています。投稿用の`posts_test.go`など、アプリケーションの各部分に対応するファイルを同じ場所に追加します。各テストは、`tests/tests.go`で定義されている`tests.New`を使ってアプリケーションを構築します。
@@ -757,7 +757,7 @@ client.GetJSON("/api/users").AssertJSONMatches(func(j *webtest.JSON) {
 ## Testing Inertia pages
 
 <!-- To test an [Inertia](inertia.md) page, call `AssertInertia` with the page's component, then check its props by their dot paths with `AssertProp` and `AssertPropMissing`: -->
-[Inertia](inertia.md) ページをテストするには、ページのコンポーネントを指定して `AssertInertia` を呼び出し、`AssertProp` と `AssertPropMissing` を使ってドット区切りのパスで props を検証します。
+[Inertia](inertia.md) ページをテストするには、ページのコンポーネントで `AssertInertia` を呼び出し、`AssertProp` と `AssertPropMissing` にドットパスを指定してpropsを確認します。
 
 ```go
 client.Get(fmt.Sprintf("/users/%d", user.ID)).

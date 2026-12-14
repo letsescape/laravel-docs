@@ -27,7 +27,7 @@
 ## Introduction
 
 <!-- Text messages reach users who aren't looking at their email, which makes them a good fit for sign-in codes and urgent alerts. The `sms` package sends text messages through [Telnyx](https://telnyx.com) in production, and writes them to your log in development. -->
-テキストメッセージはメールを確認していないユーザーにも届くため、サインインコードや緊急のアラートに適しています。`sms`パッケージは、本番環境では[Telnyx](https://telnyx.com)を通じてテキストメッセージを送信し、開発環境ではログに書き込みます。
+SMSはメールを確認していないユーザーにも届くため、サインインコードや緊急のアラートに適しています。`sms` パッケージは、本番環境では [Telnyx](https://telnyx.com) 経由でSMSを送信し、開発環境ではログに記録します。
 
 <!-- When you want to reach users on more than one channel, such as an email and a text message about the same paid invoice, send a [notification](notifications.md#sms-messages) instead. Notifications send their text messages with the configuration on this page. -->
 支払い済みの同じ請求書についてメールとテキストメッセージを送る場合など、複数のチャネルでユーザーに連絡したいときは、代わりに[notification](notifications.md#sms-messages)を送信してください。通知のテキストメッセージは、このページの設定を使用して送信されます。
@@ -60,7 +60,7 @@
 ### Telnyx
 
 <!-- Create an API key in the Telnyx portal, then select the `telnyx` sender: -->
-Telnyx ポータルで API キーを作成し、`telnyx` センダーを選択します:
+TelnyxポータルでAPIキーを作成し、`telnyx` 送信者を選択してください。
 
 ```ini
 SMS_SENDER=telnyx
@@ -69,10 +69,10 @@ TELNYX_KEY=KEY0123
 ```
 
 <!-- Telnyx needs to know which number a message comes from, so set `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID`, or both. With only a messaging profile, Telnyx picks a number from the profile's number pool. -->
-Telnyx はメッセージの送信元番号を把握する必要があるため、`SMS_FROM`、`TELNYX_MESSAGING_PROFILE_ID`、またはその両方を設定してください。メッセージングプロファイルのみを指定した場合、Telnyx はそのプロファイルの番号プールから番号を選択します。
+Telnyxにはメッセージの送信元番号が必要なため、`SMS_FROM`、`TELNYX_MESSAGING_PROFILE_ID`、または両方を設定してください。メッセージングプロファイルのみの場合、Telnyxはそのプロファイルの番号プールから番号を選びます。
 
 <!-- `Send` returns once Telnyx accepts a message, but a carrier may still refuse to deliver it. US carriers, for example, block messages from numbers that aren't registered for 10DLC. You'll find those failures in the message's status in the Telnyx portal, not in an error from `Send`. -->
-`Send` は Telnyx がメッセージを受け付けると戻りますが、その後も通信事業者が配信を拒否する可能性があります。たとえば、米国の通信事業者は、10DLC に登録されていない番号からのメッセージをブロックします。こうした失敗は、`Send` からのエラーではなく、Telnyx ポータルのメッセージのステータスで確認できます。
+`Send` はTelnyxがメッセージを受け付けると戻りますが、その後も通信事業者が配信を拒否する可能性があります。たとえば米国の通信事業者は、10DLCに登録されていない番号からのメッセージをブロックします。このような失敗は `Send` のエラーではなく、Telnyxポータルのメッセージステータスで確認できます。
 
 <a name="adding-senders"></a>
 <!-- ### Adding senders -->

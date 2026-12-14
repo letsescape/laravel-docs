@@ -990,7 +990,7 @@ func Decided(r *web.Request) *web.Response {
 `run.WaitFor`は1つの値を待ちます。投票や返信など、時間をかけて複数の値を受け取るには、`run.Inbox`でトークンの受信箱を開いてください。`Next`を呼ぶたびに次の値が届くまで実行が中断され、到着順に値を返します。
 
 <!-- For example, a large expense might need two managers to approve it. This workflow asks the approvers, then reads their votes. It rejects the expense as soon as anyone votes no, approves it once two different managers vote yes, and expires it when five days pass without a vote: -->
-たとえば、高額の経費には2人の管理者の承認が必要な場合があります。このワークフローは承認者に依頼してから投票を読み取ります。誰かが反対すると即座に却下し、異なる2人が賛成すると承認し、投票なしで5日経過すると期限切れにします。
+たとえば、高額な経費には2人の管理者による承認が必要な場合があります。このワークフローは承認者に依頼し、その後、投票を読み取ります。誰かが反対票を投じるとすぐに経費を却下し、異なる2人の管理者が賛成票を投じると承認し、投票がないまま5日間が経過すると期限切れにします。
 
 ```go
 type Vote struct {
@@ -1152,7 +1152,7 @@ laravel workflow:cancel --attribute tenant=acme --reason "the tenant closed thei
 ```
 
 <!-- Wake-ups are delayed queue jobs, so a worker that crashes between saving a run and queueing its wake-up, or a queue that someone cleared, can leave a run stranded. [Schedule](scheduling.md) `workflow:recover` and `workflow:prune` in `commands/schedule.go` to recover stranded runs and keep your workflow tables small: -->
-起動は遅延キュージョブなので、実行の保存から起動のキュー投入までにワーカーがクラッシュしたり、キューが消去されたりすると、実行が取り残されることがあります。復旧し、テーブルを小さく保つには、`commands/schedule.go`で`workflow:recover`と`workflow:prune`を[Schedule](scheduling.md)してください。
+ウェイクアップは遅延キュージョブなので、実行の保存からウェイクアップをキューに登録するまでの間にワーカーがクラッシュしたり、誰かがキューを消去したりすると、実行が取り残されることがあります。取り残された実行を復旧し、ワークフローテーブルを小さく保つには、`commands/schedule.go` で `workflow:recover` と `workflow:prune` を [Schedule](scheduling.md):
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {

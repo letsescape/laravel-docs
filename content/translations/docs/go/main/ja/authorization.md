@@ -79,7 +79,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 ```
 
 <!-- `auth.Allow` returns `nil` when its argument is true, and otherwise a denial with a `403` and the message "This action is unauthorized." There's nothing to register: you import the `policies` package wherever you check an ability. -->
-`auth.Allow`は、引数がtrueの場合は`nil`を返し、それ以外の場合は`403`と「この操作は許可されていません。」というメッセージを伴う拒否を返します。登録するものはありません。アビリティをチェックする場所で`policies`パッケージをインポートします。
+`auth.Allow`は、引数がtrueの場合は`nil`を返し、それ以外の場合は`403`と「This action is unauthorized.」というメッセージを伴う拒否を返します。登録するものはありません。アビリティをチェックする場所で`policies`パッケージをインポートします。
 
 <!-- Name each function after the action and the record, such as `ViewPost`, `CreatePost`, `UpdatePost`, and `DeletePost`. -->
 各関数には、`ViewPost`、`CreatePost`、`UpdatePost`、`DeletePost`のように、操作とレコードに基づいた名前を付けます。
@@ -89,7 +89,7 @@ func DeletePost(post *models.Post) auth.Ability[models.User] {
 ### Denying with a message
 
 <!-- A plain "This action is unauthorized." doesn't tell the user what went wrong. To tell them why they can't act, return a denial of your own with `auth.Deny`: -->
-単に「この操作は許可されていません。」と伝えるだけでは、何が問題なのかユーザーにはわかりません。操作できない理由を伝えるには、`auth.Deny`を使って独自の拒否を返します。
+単に「This action is unauthorized.」と伝えるだけでは、何が問題なのかユーザーにはわかりません。操作できない理由を伝えるには、`auth.Deny`を使って独自の拒否を返します。
 
 ```go
 func UpdatePost(post *models.Post) auth.Ability[models.User] {
@@ -116,7 +116,7 @@ func UpdatePost(post *models.Post) auth.Ability[models.User] {
 -->
 | 関数 | 拒否されたユーザーが受け取るもの |
 | --- | --- |
-| `auth.Allow(false)` | 「この操作は許可されていません。」というメッセージを含む `403` |
+| `auth.Allow(false)` | 「This action is unauthorized.」というメッセージを含む `403` |
 | `auth.Deny("...")` | メッセージ付きの `403`。 |
 | `auth.DenyAsNotFound()` | レコードが存在しないかのように、`404` が返されます。 |
 | `auth.DenyWithStatus(401)` | 指定されたステータスと、「Unauthorized」などの標準メッセージ。 |

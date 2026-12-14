@@ -194,7 +194,7 @@ type Geocoder interface {
 ```
 
 <!-- In `services/services.go`, type the field as the `geo.Geocoder` interface while wiring the production implementation in `New`: -->
-`services/services.go` の型を `geo.Geocoder` とし、`New` で本番用実装を接続します。
+`services/services.go` でフィールドの型を `geo.Geocoder` インターフェースとし、`New` で本番用実装を接続します。
 
 ```go
 // services/services.go
@@ -411,7 +411,7 @@ bootstrap -> handlers, jobs, commands -> orders -> services -> billing, search, 
 ## Testing with services
 
 <!-- Every test that calls `tests.New(t)` builds its own application with a fresh `*services.Services` instance created from the test's environment (`.env.testing` or `.env`, plus the overrides in `tests/tests.go` and any per-test `laraveltest.Env`). Because no test shares services with another, you have three clean ways to control external dependencies in your feature tests: -->
-`tests.New(t)` を呼ぶ各テストは、その環境（`.env.testing` または `.env`、`tests/tests.go` と個別の `laraveltest.Env` による上書き）から新しい `*services.Services` を構築します。共有しないため、機能テストの外部依存を次の三通りで制御できます。
+`tests.New(t)` を呼ぶ各テストは、その環境（`.env.testing` または `.env`、`tests/tests.go` と個別の `laraveltest.Env` による上書き）から新しい `*services.Services` インスタンスを作成し、独自のアプリケーションを構築します。テスト間でサービスを共有しないため、機能テストの外部依存を次の三通りで制御できます。
 
 <!--
 1. **Supply test environment variables.** Pass `laraveltest.Env` to `tests.New` when a test needs specific settings read by `services.New`, such as `laraveltest.Env(map[string]string{"BILLING_CURRENCY": "eur"})`.

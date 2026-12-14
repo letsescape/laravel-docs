@@ -151,7 +151,7 @@ func Show(r *web.Request) *web.Response {
 ## Declaring relationships
 
 <!-- Each kind of relationship holds either one related model or many of them. For example, a post has one author but many comments, so its `User` field is a pointer and its `Comments` field is a slice. To declare a relationship, tag a field with the kind of relationship and give the field the type that this table lists: -->
-各種類のリレーションは、関連するモデルを1つ、または複数保持します。たとえば、投稿には著者が1人、コメントが複数あるため、`User`フィールドはポインター、`Comments`フィールドはスライスになります。リレーションを宣言するには、フィールドにリレーションの種類を示すタグを付け、この表に示す型をそのフィールドに指定します。
+各種類のリレーションシップは、関連するモデルを1つ、または複数保持します。たとえば、投稿には著者が1人、コメントが複数あるため、`User` フィールドはポインタ、`Comments` フィールドはスライスになります。リレーションシップを宣言するには、フィールドにリレーションシップの種類を示すタグを付け、この表に記載されている型を指定します:
 
 <!--
 | Tag | Field type | Holds |
@@ -250,7 +250,7 @@ Profile *Profile `json:"profile,omitzero" model:"has_one"`
 ```
 
 <!-- If the related model's column has another name, or holds something other than this model's ID, name the columns with `foreign_key` and `local_key`. For example, this relationship holds the posts whose `author_email` column matches the user's `email`: -->
-関連モデルのカラムが別の名前である場合や、このモデルのID以外の値を保持する場合は、`foreign_key`と`local_key`でカラムを指定します。たとえば、このリレーションシップは、`author_email`カラムがユーザーの`email`と一致する投稿を保持します:
+関連モデルのカラム名が異なる場合や、このモデルの ID 以外の値を保持する場合は、`foreign_key` と `local_key` でカラムを指定します。例えば次のリレーションは、`author_email` カラムがユーザーの `email` と一致する記事を保持します：
 
 ```go
 AuthoredPosts []Post `json:"authored_posts,omitzero" model:"has_many,foreign_key=author_email,local_key=email"`
@@ -284,7 +284,7 @@ type Tag struct {
 ```
 
 <!-- By default, Laravel expects these names for the join table and its columns: -->
-デフォルトでは、Laravelは結合テーブルとそのカラムに次の名前を想定しています:
+デフォルトでは Laravel は結合テーブルとカラムに次の名前を想定します：
 
 <!--
 | Option | Default | For `Post` and `Tag` |
@@ -295,7 +295,7 @@ type Tag struct {
 -->
 | オプション | デフォルト | `Post` と `Tag` の場合 |
 | --- | --- | --- |
-| `table` | 両モデルの型名をスネークケースにし、アルファベット順に並べ、`_`で結合したもの | `post_tag` |
+| `table` | 両モデルの型名をスネークケースにし、アルファベット順に並べ、`_`で連結したもの | `post_tag` |
 | `parent_column` | このモデルの型名をスネークケースにし、その後に `_id` を付けたもの | `post_id` |
 | `related_column` | 関連モデルの型名をスネークケースにし、その後に `_id` を付けたもの | `tag_id` |
 
@@ -323,7 +323,7 @@ func createPostTagTable(ctx context.Context) error {
 ```
 
 <!-- If your join table or its columns have other names, pass the options in the tag. For example, this relationship reads a user's roles from a `role_user` table whose user column is `member_id`: -->
-中間テーブルやそのカラムの名前が異なる場合は、タグでオプションを指定します。例えば、このリレーションは、ユーザーのカラムが`member_id`である`role_user`テーブルからユーザーのロールを読み取ります。
+結合テーブルやカラムの名前が異なる場合は、タグにオプションを指定します。例えば次のリレーションは、ユーザーカラムが `member_id` である `role_user` テーブルからユーザーのロールを読みます：
 
 ```go
 Roles []Role `json:"roles,omitzero" model:"belongs_to_many,table=role_user,parent_column=member_id,related_column=role_id"`
@@ -406,7 +406,7 @@ authors, err := model.Query[models.User]().Has("published_posts").With("publishe
 ```
 
 <!-- Every kind of relationship except `morph_to` accepts `scope`. If the tag names a method that doesn't exist, or a method that doesn't take and return the related model's builder, Laravel panics the first time you use the relationship and names the method it expects. -->
-`morph_to`を除くすべての種類のリレーションで`scope`を指定できます。タグで指定されたメソッドが存在しない場合、またはそのメソッドが関連モデルのビルダーを受け取って返すものでない場合、Laravelはそのリレーションを初めて使用したときにパニックを起こし、期待するメソッド名を示します。
+`morph_to` を除くすべての種類のリレーションが `scope` を受け付けます。存在しないメソッドや、関連モデルのビルダを受け取り返す形式でないメソッドをタグで指定すると、Laravel はその関係を最初に使用するときにパニックを起こし、必要なメソッドを示します。
 
 <!-- A `belongs_to_many` scope may also filter by the columns of the join table. For example, this scope keeps the roles whose `role_user` row holds the level `admin`: -->
 `belongs_to_many`のスコープでは、結合テーブルのカラムによる絞り込みもできます。たとえば、このスコープは`role_user`の行のレベルが`admin`であるロールを残します。
@@ -442,7 +442,7 @@ err := model.AttachWith(r, &user, "admin_roles", map[int64]db.Values{
 ### Has one through and has many through
 
 <!-- A through relationship reaches distant rows through an intermediate model. For example, a project may have many environments, and each environment may have many deployments. The `deployments` table has no column that refers to a project, but a project's deployments are the deployments of its environments. Declare a `has_many_through` relationship that goes through the project's environments: -->
-throughリレーションは、中間モデルを通じて離れた行にアクセスします。たとえば、プロジェクトには複数の環境があり、各環境には複数のデプロイがある場合があります。`deployments`テーブルにはプロジェクトを参照するカラムがありませんが、プロジェクトのデプロイは、そのプロジェクトの各環境のデプロイです。プロジェクトの環境を経由する`has_many_through`リレーションを宣言します。
+経由リレーションは、中間モデルを通じて離れた行に到達します。例えばプロジェクトは複数の環境を持ち、各環境は複数のデプロイを持ちます。`deployments` テーブルにプロジェクトを参照するカラムはありませんが、プロジェクトのデプロイは、その環境のデプロイです。プロジェクトの環境を経由する `has_many_through` リレーションを宣言します：
 
 ```go
 // models/project.go
@@ -511,14 +511,14 @@ for _, post := range posts {
 まず、投稿を取得するクエリが実行されます。次に、もう1回のクエリでそれらすべての投稿の著者を読み込み、Laravelが各著者を対応する投稿の`User`フィールドに格納します。複数のリレーションを読み込むには、`With("user", "comments", "tags")`のようにそれぞれの名前を指定します。投稿が何件あっても、各リレーションにつき1回のクエリが実行されます。
 
 <!-- `With` works with every method that reads models, including `Get`, `First`, `Find`, `Sole`, `ChunkByID`, `LazyByID`, and the [paginators](pagination.md). -->
-`With`は、`Get`、`First`、`Find`、`Sole`、`ChunkByID`、`LazyByID`、[paginators](pagination.md)を含め、モデルを読み取るすべてのメソッドで使用できます。
+`With` は、`Get`、`First`、`Find`、`Sole`、`ChunkByID`、`LazyByID`、および [paginators](pagination.md) を含む、モデルを読み込むすべてのメソッドで使用できます。
 
 <a name="nested-eager-loading"></a>
 <!-- ### Nested eager loading -->
 ### Nested eager loading
 
 <!-- Sometimes you need the relationships of the related models too, such as the author of each comment on a post. To load them, join the relationship names with a dot. This query loads each post's author, each post's comments, and each comment's author: -->
-投稿に付いた各コメントの著者など、関連モデルのリレーションも必要になる場合があります。それらを読み込むには、リレーション名をドットでつなぎます。このクエリは、各投稿の著者、各投稿のコメント、各コメントの著者を読み込みます:
+記事の各コメントの著者など、関連モデル自身のリレーションも必要な場合があります。読み込むには関係名をドットで結びます。次のクエリは、各記事の著者、各記事のコメント、各コメントの著者を読み込みます：
 
 ```go
 posts, err := model.Query[models.Post]().With("user", "comments.user").Get(r)
@@ -1247,14 +1247,14 @@ func createCommentsTable(ctx context.Context) error {
 ```
 
 <!-- `Morphs("commentable")` adds `commentable_type`, a string, and `commentable_id`, a big integer. Use `UUIDMorphs` or `ULIDMorphs` when the parents have UUID or ULID keys, and the `Nullable` forms when a row may belong to nothing. -->
-`Morphs("commentable")`は、文字列型の`commentable_type`と大整数型の`commentable_id`を追加します。親のキーがUUIDまたはULIDの場合は`UUIDMorphs`または`ULIDMorphs`を使用し、行が何にも属さない可能性がある場合は`Nullable`形式を使用します。
+`Morphs("commentable")` は文字列の `commentable_type` と、大きな整数の `commentable_id` を追加します。親が UUID または ULID のキーを持つ場合は `UUIDMorphs` または `ULIDMorphs` を使い、どの親にも属さない可能性がある行には `Nullable` 形式を使用します。
 
 <a name="declaring-polymorphic-relationships"></a>
 <!-- ### Declaring polymorphic relationships -->
 ### Declaring polymorphic relationships
 
 <!-- A comment's parent may be a post or a video, so the comment's relationship field holds an interface that both `*Post` and `*Video` implement. Declare the interface beside the `Comment` model, give the interface an unexported method, and tag the field `model:"morph_to"`: -->
-コメントの親は記事または動画になる可能性があるため、コメントのリレーションフィールドには、`*Post`と`*Video`の両方が実装するインターフェースを保持します。`Comment`モデルのそばでインターフェースを宣言し、そのインターフェースに非公開のメソッドを定義して、フィールドに`model:"morph_to"`タグを付けます。
+コメントの親は記事か動画なので、コメントのリレーションフィールドは `*Post` と `*Video` の両方が実装するインターフェースを保持します。`Comment` モデルの隣にインターフェースを宣言し、エクスポートしないメソッドを追加して、フィールドに `model:"morph_to"` タグを付けます：
 
 ```go
 // models/comment.go
@@ -1291,7 +1291,7 @@ func (*Video) commentable() {}
 ```
 
 <!-- A `morph_to` field reads the two columns named after the field, so `Commentable` reads `commentable_type` and `commentable_id`. If those columns are nullable, make both column fields pointers, `*string` and `*int64`. -->
-`morph_to` フィールドは、そのフィールドにちなんだ名前の2つのカラムを読み取るため、`Commentable` は `commentable_type` と `commentable_id` を読み取ります。これらのカラムが NULL を許容する場合は、両方のカラムのフィールドをポインタ型の `*string` と `*int64` にします。
+`morph_to` フィールドは、そのフィールドにちなんで名付けられた 2 つの列を読み取るため、`Commentable` は `commentable_type` と `commentable_id` を読み取ります。これらの列が NULL を許容する場合は、両方の列フィールドをポインターの `*string` と `*int64` にしてください。
 
 <!-- The type column stores each model's morph name. By default, a model's morph name is its type's name in snake case, so a comment on a `Post` stores `post` and a comment on a `BlogPost` stores `blog_post`. Renaming a Go type therefore changes the name its rows need. To keep a name that rows already hold, such as after you rename `Clip` to `Video`, give the model a `MorphName` method: -->
 型カラムには、各モデルのモーフ名が格納されます。デフォルトでは、モデルのモーフ名はその型名をスネークケースにしたものなので、`Post` へのコメントには `post` が格納され、`BlogPost` へのコメントには `blog_post` が格納されます。そのため、Go の型名を変更すると、その型の行に必要な名前も変わります。`Clip` を `Video` に名前変更した後などに、行にすでに格納されている名前を維持するには、モデルに `MorphName` メソッドを実装します。
@@ -1301,7 +1301,7 @@ func (Video) MorphName() string { return "clip" }
 ```
 
 <!-- Go can't list the types that implement an interface, so you list every model that a type column may name in the `Morphs` field of your application's options, in `bootstrap/app.go`. Each `morph_to` relationship reads the models in `Morphs` that implement its interface: -->
-Go ではインターフェースを実装する型を列挙できないため、型カラムで指定される可能性のあるすべてのモデルを、`bootstrap/app.go` にあるアプリケーションのオプションの `Morphs` フィールドに列挙します。各 `morph_to` リレーションシップは、`Morphs` 内でそのインターフェースを実装しているモデルを読み取ります。
+Go はインターフェースを実装する型を列挙できないため、型カラムで指定可能な全モデルを `bootstrap/app.go` のアプリケーションオプションの `Morphs` フィールドに列挙します。各 `morph_to` リレーションは、`Morphs` に含まれ、自身のインターフェースを実装するモデルを読みます：
 
 ```go
 // bootstrap/app.go
@@ -1366,7 +1366,7 @@ func Index(r *web.Request) *web.Response {
 ```
 
 <!-- Laravel runs one query for each type that the comments refer to, so loading 50 comments on posts and videos takes three queries. If a comment's parent has been deleted, the comment loads a nil `Commentable`. -->
-Laravel はコメントが参照する型ごとに1つのクエリを実行するため、投稿と動画に付いた 50 件のコメントを読み込むには3つのクエリが必要です。コメントの親が削除されている場合、そのコメントの `Commentable` は nil として読み込まれます。
+Laravelは、コメントが参照する型ごとに1回のクエリを実行するため、投稿と動画に対する50件のコメントを読み込むには、3回のクエリが必要です。コメントの親が削除されている場合、そのコメントの`Commentable`はnilとして読み込まれます。
 
 <!-- Each kind of parent has relationships of its own, such as a post's author or a video's channel. To load those relationships, call `WithQuery` once for each parent model whose relationships you need. Laravel runs each function only on the query for that function's model: -->
 親の種類ごとに、投稿の著者や動画のチャンネルなど、独自のリレーションがあります。それらのリレーションを読み込むには、必要なリレーションを持つ親モデルごとに `WithQuery` を1回呼び出します。Laravel は各関数を、その関数のモデルに対するクエリでのみ実行します。
@@ -1421,7 +1421,7 @@ onVideos, err := model.Query[models.Comment]().
 ### Writing polymorphic relationships
 
 <!-- When you [create a comment through its parent's relationship](#creating-related-models), Laravel sets both the type column and the key column. For example, this code creates a comment on a post: -->
-[create a comment through its parent's relationship](#creating-related-models) を行うと、Laravel は型カラムとキーカラムの両方を設定します。たとえば、次のコードは投稿にコメントを作成します。
+[create a comment through its parent's relationship](#creating-related-models) を使用すると、Laravel が型カラムとキーカラムの両方を設定します。例えば次のコードは記事へのコメントを作成します：
 
 ```go
 comment := models.Comment{Body: form.Body}
@@ -1431,7 +1431,7 @@ if err := model.CreateRelated(r, &post, "comments", &comment); err != nil {
 ```
 
 <!-- To set the parent directly, pass any model that implements the interface to `model.Associate`. It sets the type and key columns and puts a copy of the parent in the `Commentable` field, so reading `comment.Commentable` afterward runs no query: -->
-親を直接設定するには、インターフェースを実装する任意のモデルを `model.Associate` に渡します。型とキーのカラムが設定され、親のコピーが `Commentable` フィールドに格納されるため、その後に `comment.Commentable` を読み取ってもクエリは実行されません:
+親を直接設定するには、インターフェースを実装するモデルを `model.Associate` に渡します。型とキーカラムを設定し、`Commentable` フィールドに親のコピーを格納するため、その後 `comment.Commentable` を読んでもクエリは実行されません：
 
 ```go
 comment := models.Comment{Body: "Great video!"}
@@ -1443,10 +1443,10 @@ if err := model.Create(r, &comment); err != nil {
 ```
 
 <!-- To move a comment to another parent, associate the new parent and then save the comment with `model.Save(r, &comment)`. -->
-コメントを別の親に移すには、新しい親を関連付けてから、`model.Save(r, &comment)` でコメントを保存します。
+コメントを別の親に移すには、新しい親を関連付けてから `model.Save(r, &comment)` でコメントを保存します。
 
 <!-- Sometimes a form names the parent. For example, an image's edit form might let the user pick the post or user that owns the image from a list. Take the parent's type and key as form fields, and find the parent with `model.FindMorph`. Its type argument is the `morph_to` relationship's interface, and it only finds models in `Morphs` that implement that interface: -->
-フォームで親を指定する場合もあります。たとえば、画像の編集フォームでは、その画像を所有する投稿またはユーザーをリストから選択できるようにすることがあります。親の型とキーをフォームフィールドとして受け取り、`model.FindMorph` で親を検索します。その型引数は `morph_to` リレーションのインターフェースであり、`Morphs` 内でそのインターフェースを実装するモデルのみが検索対象になります:
+フォームで親を指定することもあります。例えば画像の編集フォームで、画像を所有する記事やユーザーを一覧から選択させる場合です。親の型とキーをフォームフィールドとして受け取り、`model.FindMorph` で親を探します。型引数は `morph_to` リレーションのインターフェースで、`Morphs` に含まれ、そのインターフェースを実装するモデルだけを検索します：
 
 ```go
 type ImageOwner struct {
@@ -1487,7 +1487,7 @@ func UpdateOwner(r *web.Request) *web.Response {
 ```
 
 <!-- If the type names none of the interface's models, or no row of that model has the key, `FindMorph` returns a `*db.NotFoundError`. Passing that error to `web.Fail` responds with a 404. -->
-型がインターフェースのどのモデルも指していない場合、またはそのモデルに指定されたキーを持つ行がない場合、`FindMorph` は `*db.NotFoundError` を返します。そのエラーを `web.Fail` に渡すと、404 で応答します。
+型がそのインターフェースのどのモデルも指さない場合、またはそのモデルにキーを持つ行がない場合、`FindMorph` は `*db.NotFoundError` を返します。このエラーを `web.Fail` に渡すと 404 を返します。
 
 <a name="many-to-many-polymorphic-relationships"></a>
 <!-- ### Many-to-many polymorphic relationships -->

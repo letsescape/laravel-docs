@@ -290,4 +290,4 @@ func main() {
 するとLaravelは、`OTEL_*`変数で設定されるエクスポーターの代わりにこのプロバイダーを使用し、アプリケーションの終了時にプロバイダーをシャットダウンします。`bootstrap/app.go`ではなく`main.go`でプロバイダーを設定すると、テストでスパンが出力されなくなります。
 
 <!-- Because `main` builds your provider before Laravel reads `.env`, OpenTelemetry's SDK reads variables such as `OTEL_SERVICE_NAME` and `OTEL_TRACES_SAMPLER` only from the process's environment, not from your `.env` file. To name your service in code instead, pass the provider a resource with `sdktrace.WithResource`. -->
-`main`はLaravelが`.env`を読み込む前にプロバイダーを構築するため、OpenTelemetryのSDKは、`OTEL_SERVICE_NAME`や`OTEL_TRACES_SAMPLER`などの変数を`.env`ファイルからではなく、プロセスの環境からのみ読み取ります。代わりにコードでサービス名を指定するには、`sdktrace.WithResource`を使ってプロバイダーにリソースを渡してください。
+Laravelが`.env`を読み込む前に`main`がプロバイダーを作成するため、OpenTelemetryのSDKは`OTEL_SERVICE_NAME`や`OTEL_TRACES_SAMPLER`などの変数を、`.env`ファイルではなくプロセスの環境からだけ読み取ります。コードでサービス名を指定するには、`sdktrace.WithResource`でプロバイダーにリソースを渡してください。

@@ -204,7 +204,7 @@ link := urls.To(r, "/about") // "http://example.com/about"
 ### Package assets
 
 <!-- A [package](packages.md#assets) may serve its own CSS, JavaScript, and images. To generate the URL for one of those files, call `view.VendorAsset` with the package's asset namespace and the file's path. Laravel appends a hash of the file to the query string so browsers automatically fetch a fresh copy whenever the file changes: -->
-[package](packages.md#assets) の CSS、JavaScript、画像には `view.VendorAsset` へ名前空間とパスを渡します。クエリにハッシュを付けるため、変更時にブラウザーは自動的に新しいコピーを取得します。
+[package](packages.md#assets) は独自の CSS、JavaScript、画像を配信できます。これらのファイルの URL を生成するには、`view.VendorAsset` にパッケージのアセット名前空間とファイルのパスを渡します。Laravel がクエリにファイルのハッシュを付けるため、変更時にブラウザーは自動的に新しいコピーを取得します。
 
 ```go
 // "http://example.com/vendor/inspire/inspire.css?id=34b6aba934cd2bfe"
@@ -309,7 +309,7 @@ route.Get("/unsubscribe/{user}", newsletter.Unsubscribe).
 ```
 
 <!-- To ignore tracking parameters on every signed URL across your application, list them in the `APP_SIGNED_URL_IGNORE` environment variable instead. `r.HasValidSignature` ignores these parameters as well: -->
-全 URL で無視するには `APP_SIGNED_URL_IGNORE` に指定します。`r.HasValidSignature` も無視します。
+アプリケーションのすべての署名付き URL でトラッキングパラメータを無視するには、環境変数 `APP_SIGNED_URL_IGNORE` に指定します。`r.HasValidSignature` もこれらのパラメータを無視します。
 
 ```ini
 APP_SIGNED_URL_IGNORE=utm_source,utm_campaign,fbclid
@@ -326,7 +326,7 @@ TLS を終端するロードバランサーの背後では [trust the load balan
 ### Responding to invalid signed routes
 
 <!-- When someone opens a signed link that has expired or been modified, Laravel responds with a `403` error page that says "This link has expired" or "Invalid signature". The error that the `ValidateSignature` middleware fails with wraps `urls.ErrExpired` for a temporary link that has run out, or `urls.ErrInvalidSignature` for a missing or invalid signature, so `errors.Is` tells the two apart. -->
-有効期限が切れた、または変更された署名付きリンクを誰かが開くと、Laravelは「このリンクの有効期限が切れています」または「無効な署名です」と表示する`403`エラーページを返します。`ValidateSignature`ミドルウェアが失敗時に返すエラーは、一時リンクの有効期限が切れている場合は`urls.ErrExpired`を、署名がないか無効な場合は`urls.ErrInvalidSignature`をラップするため、`errors.Is`で両者を区別できます。
+有効期限が切れた、または変更された署名付きリンクを誰かが開くと、Laravelは「This link has expired」または「Invalid signature」と表示する`403`エラーページを返します。`ValidateSignature`ミドルウェアが失敗時に返すエラーは、一時リンクの有効期限が切れている場合は`urls.ErrExpired`を、署名がないか無効な場合は`urls.ErrInvalidSignature`をラップするため、`errors.Is`で両者を区別できます。
 
 <!-- To render a custom response (offering to send a fresh link when one expires, for example), write a [`Render` function](errors.md#rendering-errors) in the `bootstrap` package and set it as `Render` in the `Errors` option of `bootstrap/app.go`: -->
 カスタムレスポンスをレンダリングするには（たとえば、リンクの有効期限が切れたときに新しいリンクの送信を提案する場合）、`bootstrap`パッケージに[`Render` function](errors.md#rendering-errors)を記述し、`bootstrap/app.go`の`Errors`オプション内の`Render`として設定します。

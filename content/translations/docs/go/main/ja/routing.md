@@ -370,7 +370,7 @@ route.Get("/users/{user}", users.Show).Where("user", routing.Number)
 | `routing.Matches(pattern)` | 文字列全体が正規表現に一致する値 |
 
 <!-- For example, a store may sell only movies, songs, and paintings, and its posts may have slugs of lowercase letters, digits, and dashes: -->
-たとえば、ストアの商品カテゴリを映画、音楽、絵画に限定し、記事のスラッグには小文字、数字、ハイフンだけを許すとします。
+たとえば、あるストアでは映画、楽曲、絵画のみを販売し、その投稿のスラッグには小文字の英字、数字、ダッシュを使用するとします。
 
 ```go
 route.Get("/categories/{category}", categories.Show).
@@ -380,7 +380,7 @@ route.Get("/posts/{slug}", posts.Show).Where("slug", routing.Matches(`[a-z0-9-]+
 ```
 
 <!-- With these routes, `/categories/songs` reaches the store's songs and `/categories/podcasts` is a `404`. A constraint is a `func(string) bool`, so you may also pass a function of your own. -->
-これらのルートでは `/categories/songs` でストアの音楽一覧が開き、`/categories/podcasts` は `404` になります。制約は `func(string) bool` なので、自作の関数も渡せます。
+これらのルートでは、`/categories/songs` はストアの楽曲にアクセスし、`/categories/podcasts` は `404` になります。制約は `func(string) bool` なので、独自の関数を渡すこともできます。
 
 <!-- If many routes share a parameter, such as an `id` in every admin route, call `Where` on the router instead. The routes you register on the router it returns restrict the parameter, and routes without the parameter are unaffected. A route's own `Where` replaces the router's for the same parameter: -->
 すべての管理ルートの `id` など、複数のルートがパラメータを共有する場合は、ルータに対して `Where` を呼び出します。返されたルータに登録したルートでは、そのパラメータに制約が付きます。パラメータを持たないルートに影響はありません。同じパラメータにルート自身の `Where` があれば、ルータの制約を上書きします。
@@ -801,7 +801,7 @@ if r.RouteIs("admin.*") {
 ## Request limits
 
 <!-- A server that accepts request bodies of any size lets one client fill its memory or disk. So Laravel limits every request body, and responds with a `413 Content Too Large` when a request goes over a limit: -->
-サーバーがリクエストボディの大きさを制限しないと、1 つのクライアントがメモリやディスクを使い切る可能性があります。Laravel はすべてのリクエストボディに上限を適用し、超過すると `413 Content Too Large` を返します。
+任意のサイズのリクエストボディを受け入れるサーバーでは、1 つのクライアントがメモリやディスクを使い切ることができます。そのため、Laravel はすべてのリクエストボディに制限を設け、リクエストが制限を超えると `413 Content Too Large` を返します:
 
 <!-- | Limit | Default | What it limits | | --- | --- | --- | | `Body` | 2 MiB | The size of a JSON or form body. | | `Uploads` | 16 MiB | The size of a multipart body, including its files. | | `Fields` | 1000 | The number of fields in a body. | | `Files` | 20 | The number of files in a body. | -->
 | 制限 | 既定値 | 制限対象 |
@@ -828,7 +828,7 @@ route.Post("/videos", videos.Store).Limits(web.Limits{Uploads: 512 << 20})
 ## Timeouts
 
 <!-- A handler that waits forever on a slow query holds a connection open, and enough of them leave no room for other visitors. So each route has 30 seconds to answer. If a route takes longer, the visitor gets a `503 Service Unavailable`, and Laravel reports an error that names the route. -->
-遅いクエリをいつまでも待つハンドラは接続を占有します。そうした接続が増えると、他の訪問者が接続できなくなります。そのため各ルートの応答時間は 30 秒に制限されています。超過すると訪問者には `503 Service Unavailable` が返り、Laravel はルート名を含むエラーを報告します。
+遅いクエリをいつまでも待ち続けるハンドラーは接続を開いたままにし、そのようなハンドラーが増えると、他の訪問者を受け入れる余裕がなくなります。そのため、各ルートが応答するまでの時間は 30 秒に制限されています。ルートがそれより長くかかると、訪問者には `503 Service Unavailable` が返され、Laravel はそのルート名を含むエラーを報告します。
 
 <!-- Some routes need more time, such as one that builds a large report. Call `Timeout` on a route or a group to change its timeout. A timeout of zero lets the route take as long as it needs: -->
 大きなレポートを生成する場合など、より長い時間が必要なルートもあります。ルートまたはグループで `Timeout` を呼び出して制限時間を変更します。ゼロを指定すれば時間制限はなくなります。
@@ -845,7 +845,7 @@ exports := route.Prefix("/exports").Timeout(5 * time.Minute)
 タイムアウトの対象はルートミドルウェアとハンドラです。レスポンス送信は対象外なので、[streamed response](responses.md#streamed-responses) や大きなファイルのダウンロードは期限を過ぎても続けられます。
 
 > [!WARNING]
-> 期限に達すると Laravel は訪問者に応答して [request's context](context.md#when-a-request-ends) をキャンセルしますが、ハンドラ自体を強制停止することはできません。各クエリや HTTP 呼び出しに `r` を渡し、それらの処理も停止するようにしてください。
+> 制限時間に達すると、Laravel は訪問者に応答して [request's context](context.md#when-a-request-ends) をキャンセルしますが、ハンドラーを停止することはできません。すべてのクエリと HTTP 呼び出しに `r` を渡して、それらの処理も停止するようにしてください。
 
 <a name="cors"></a>
 <!-- ## CORS -->

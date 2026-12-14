@@ -50,7 +50,7 @@
 新しいLaravelアプリケーションには、ルート、ハンドラー、モデル、ページコンポーネントの置き場所があらかじめ用意されているため、あなたもチームメイトも、一緒にコードを書くエージェントも、各部分がどこにあるかを把握できます。この構成は出発点です。Laravelは場所を基準にコードを探すわけではないため、アプリケーション内で最も読みやすくなる場所にパッケージを移動できます。
 
 <!-- As you work, a few paths appear that Git ignores: the `app` binary that `go build` writes, `node_modules/`, the assets Vite builds into `public/build/`, the SSR bundle in `bootstrap/ssr/`, and your `.env` file. -->
-作業を進めると、Gitが無視するパスがいくつか現れます。`go build`が書き出す`app`バイナリ、`node_modules/`、Viteが`public/build/`にビルドするアセット、`bootstrap/ssr/`内のSSRバンドル、そして`.env`ファイルです。
+作業を進めると、Git が無視するパスが生成されます。`go build` が作る `app` バイナリ、`node_modules/`、Vite が `public/build/` に生成するアセット、`bootstrap/ssr/` の SSR バンドル、`.env` ファイルです。
 
 <a name="the-root-directory"></a>
 <!-- ## The root directory -->
@@ -285,7 +285,7 @@ Laravel は、どのルートにも一致しないリクエストに対して `p
 ### The `resources` directory
 
 <!-- The `resources` directory holds your frontend's source, which Vite builds into `public/build/`, and your views: -->
-`resources` ディレクトリには、Vite が `public/build/` にビルドするフロントエンドのソースと、ビューが格納されています:
+`resources` ディレクトリには、Vite が `public/build/` にビルドするフロントエンドのソースとビューを配置します。
 
 <!--
 | Path | What it holds |

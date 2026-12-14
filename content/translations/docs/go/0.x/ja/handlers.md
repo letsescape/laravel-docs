@@ -269,7 +269,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 ```
 
 <!-- The route still runs its middleware, so you may put a standard handler behind `auth.Authenticate`. Laravel leaves the request's body unread, so the standard handler can read the body itself. -->
-ルートのミドルウェアは実行されるため、標準ハンドラーにも `auth.Authenticate` を適用できます。Laravel は本文を読まず、標準ハンドラーが直接読み込めるようにします。
+ルートのミドルウェアは引き続き実行されるため、`auth.Authenticate` の後に標準ハンドラーを配置できます。Laravelはリクエストボディを読み取らずに残すため、標準ハンドラーが自分でボディを読み取れます。
 
 <!-- To mount a standard handler for one method, start the pattern with the method, as you would for an `http.ServeMux`. For example, a payment provider's library might give you a `webhook` handler for its `POST` requests: -->
 一つのメソッド用にマウントするには、`http.ServeMux` と同様にパターンの先頭へメソッドを付けます。例えば決済ライブラリが `POST` 用の `webhook` ハンドラーを提供する場合があります。

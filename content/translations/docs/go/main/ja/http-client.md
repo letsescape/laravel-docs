@@ -63,7 +63,7 @@
 ## Introduction
 
 <!-- Most applications call other services' APIs. For example, you may fetch a user's GitHub profile, charge a card through a payment provider, or post to a customer's webhook. Laravel's HTTP client gives every request a timeout, retries a request when you ask it to, and turns failures into errors you can return with `web.Fail`. In your tests, you may fake every response, so your test suite never touches the network. -->
-ほとんどのアプリケーションは、ほかのサービスのAPIを呼び出します。たとえば、ユーザーのGitHubプロフィールを取得したり、決済プロバイダーを通じてカードに請求したり、顧客のWebhookに投稿したりします。LaravelのHTTPクライアントは、すべてのリクエストにタイムアウトを設定し、指定に応じてリクエストを再試行し、失敗を`web.Fail`で返せるエラーに変換します。テストではすべてのレスポンスを偽装できるため、テストスイートがネットワークにアクセスすることはありません。
+ほとんどのアプリケーションは、ほかのサービスの API を呼び出します。たとえば、ユーザーの GitHub プロフィールを取得したり、決済プロバイダーを通じてカードに課金したり、顧客の Webhook に送信したりします。Laravel の HTTP クライアントはすべてのリクエストにタイムアウトを設定し、指定すれば再試行し、失敗を `web.Fail` で返せるエラーに変換します。テストではすべてのレスポンスをフェイクにできるため、テストスイートがネットワークにアクセスする必要はありません。
 
 <!-- The client lives in the `httpclient` package and is built on `net/http`. Every request takes a context, which carries your application's client. A handler passes `r`, and a job, listener, or command passes the `ctx` it received. Because each request goes through your application's client, your [settings](#configuring-the-client) and your tests' [fakes](#testing) apply to every request. -->
 クライアントは`httpclient`パッケージにあり、`net/http`を基盤に構築されています。すべてのリクエストは、アプリケーションのクライアントを保持するコンテキストを受け取ります。ハンドラーは`r`を渡し、ジョブ、リスナー、コマンドは受け取った`ctx`を渡します。各リクエストはアプリケーションのクライアントを経由するため、[settings](#configuring-the-client)とテストの[fakes](#testing)がすべてのリクエストに適用されます。
@@ -101,7 +101,7 @@ func Show(r *web.Request) *web.Response {
 ### Responses
 
 <!-- A `*httpclient.Response` holds the response's `Status`, `Header`, `Body`, and final `URL` as fields. It also has these methods for inspecting the response: -->
-`*httpclient.Response`は、レスポンスの`Status`、`Header`、`Body`、および最終的な`URL`をフィールドとして保持します。また、レスポンスを調べるための次のメソッドも備えています。
+`*httpclient.Response` は、レスポンスの `Status`、`Header`、`Body`、最終的な `URL` をフィールドとして保持します。レスポンスを調べるための次のメソッドもあります。
 
 <!--
 | Method | Returns |
@@ -144,7 +144,7 @@ if err := res.JSON(&user); err != nil {
 ### Request data
 
 <!-- Most APIs take JSON. To send a JSON body, use `JSON`, which takes any value that `encoding/json/v2` can encode: -->
-ほとんどのAPIはJSONを受け取ります。JSONボディを送信するには、`JSON`を使用します。これは、`encoding/json/v2`でエンコードできる任意の値を受け取ります:
+ほとんどの API は JSON を受け取ります。JSON ボディを送るには、`encoding/json/v2` がエンコードできる任意の値を受け取る `JSON` を使います。
 
 ```go
 res, err := httpclient.JSON(map[string]string{"name": "Steve", "role": "Network Administrator"}).
@@ -184,14 +184,14 @@ res, err := httpclient.Attach("report", httpclient.AttachFile("storage/app/repor
 ```
 
 <!-- `httpclient.AttachFile` streams a file from disk, and resolves a relative path against your application's base path. `httpclient.AttachData(data, "avatar.png")` sends bytes you already have in memory under the file name you give. The client guesses each file's content type from its name. To send a different name or content type, use `As` and `WithMime`: -->
-`httpclient.AttachFile`はディスクからファイルをストリーミングし、アプリケーションのベースパスを基準に相対パスを解決します。`httpclient.AttachData(data, "avatar.png")`は、すでにメモリにあるバイト列を、指定したファイル名で送信します。クライアントは各ファイルの名前からコンテンツタイプを推測します。別の名前やコンテンツタイプで送信するには、`As`と`WithMime`を使用します:
+`httpclient.AttachFile` はディスクからファイルをストリーミングし、相対パスをアプリケーションのベースパスを基準に解決します。`httpclient.AttachData(data, "avatar.png")` は、メモリ上のバイト列を指定したファイル名で送信します。クライアントは各ファイルの名前からコンテンツタイプを推測します。異なる名前やコンテンツタイプで送るには、`As` と `WithMime` を使います。
 
 ```go
 httpclient.AttachFile("storage/app/exports/1234.tmp").As("export.csv").WithMime("text/csv")
 ```
 
 <!-- To forward a file that a user uploaded, attach the upload's `Attachment()`. The attachment keeps the file name the user gave and the content type that the file's bytes show. For example, this handler passes an uploaded photo on to a storage service: -->
-ユーザーがアップロードしたファイルを転送するには、そのアップロードの`Attachment()`を添付します。添付ファイルは、ユーザーが指定したファイル名と、ファイルのバイト列が示すコンテンツタイプを保持します。たとえば、このハンドラはアップロードされた写真をストレージサービスに渡します:
+ユーザーがアップロードしたファイルを転送するには、アップロードの `Attachment()` を添付します。添付ファイルは、ユーザーが付けたファイル名とファイルのバイト列から判別したコンテンツタイプを保持します。たとえば、次のハンドラーはアップロードされた写真をストレージサービスへ転送します。
 
 ```go
 type PhotoForm struct {
@@ -354,7 +354,7 @@ res, err := httpclient.URLParameters("owner", "laravel", "repo", "framework").
 ### Timeouts
 
 <!-- A slow service shouldn't keep your users waiting forever. By default, a request waits up to 30 seconds for its whole response, and up to 10 seconds to connect. To change the limit for one request, use `Timeout`: -->
-応答の遅いサービスのために、ユーザーをいつまでも待たせるべきではありません。デフォルトでは、リクエストはレスポンス全体を受信するまで最大 30 秒、接続するまで最大 10 秒待機します。個別のリクエストの制限時間を変更するには、`Timeout` を使います:
+サービスが遅くても、ユーザーをいつまでも待たせるべきではありません。デフォルトでは、リクエストはレスポンス全体を最大 30 秒、接続を最大 10 秒待ちます。一つのリクエストの上限を変更するには、`Timeout` を使います。
 
 ```go
 res, err := httpclient.Timeout(3*time.Second).Get(r, "https://example.com")
@@ -421,7 +421,7 @@ res, err := httpclient.Timeout(2*time.Second).
 ```
 
 <!-- With a `TotalTimeout` of 5 seconds, the client honors a `Retry-After` of 3 seconds when 3 seconds are left, even though each attempt may take only 2. A `Retry-After` of 24 hours returns the error at once. -->
-`TotalTimeout` が 5 秒の場合、各試行に使える時間が 2 だけであっても、残り時間が 3 秒あれば、クライアントは 3 秒の `Retry-After` に従います。`Retry-After` が 24 時間の場合は、即座にエラーを返します。
+`TotalTimeout` が 5 秒で残りが 3 秒の場合、各試行に許される時間が 2 秒だけでも、クライアントは 3 秒の `Retry-After` に従います。`Retry-After` が 24 時間なら、即座にエラーを返します。
 
 <!--
 > [!WARNING]
@@ -448,7 +448,7 @@ res, err := httpclient.Retry(3, 100*time.Millisecond).
 ### Error handling
 
 <!-- A 4xx or 5xx response isn't an error by itself. Usually, though, your code can't go on without a successful response. To treat a failed status as an error, call `EnsureSuccessful` on the client. Sending then returns a `*httpclient.StatusError` for any status outside 2xx: -->
-4xx または 5xx のレスポンスは、それ自体ではエラーではありません。ただし通常、成功したレスポンスがなければコードの処理を続行できません。失敗を示すステータスをエラーとして扱うには、クライアントで `EnsureSuccessful` を呼び出します。すると、送信時に 2xx 以外のすべてのステータスに対して `*httpclient.StatusError` が返されます:
+4xx や 5xx のレスポンス自体はエラーではありません。ただし通常は、成功したレスポンスがなければ処理を続けられません。失敗ステータスをエラーとして扱うには、クライアントで `EnsureSuccessful` を呼び出してください。リクエストの送信時に、2xx 以外のすべてのステータスで `*httpclient.StatusError` を返すようになります。
 
 ```go
 res, err := httpclient.EnsureSuccessful().Get(r, "https://api.github.com/users/taylorotwell")
@@ -491,7 +491,7 @@ case err != nil:
 ```
 
 <!-- When a handler returns `web.Fail(err)`, Laravel [reports](errors.md) the error and responds with a `500`. The report names the URL and shows the start of the response's body: -->
-ハンドラーが`web.Fail(err)`を返すと、Laravelはエラーを[reports](errors.md)し、`500`で応答します。レポートにはURLとレスポンスボディの先頭部分が表示されます:
+ハンドラーが `web.Fail(err)` を返すと、Laravel はエラーを [reports](errors.md) し、`500` で応答します。レポートには URL とレスポンスボディの先頭が表示されます。
 
 ```text
 httpclient: the request to https://api.example.com/users returned 404 Not Found: {"message":"Not found"}
@@ -651,7 +651,7 @@ func Chat(r *web.Request) *web.Response {
 | `User-Agent` | `Laravel-Go/` とフレームワークのバージョン |
 
 <!-- To change these settings for every request, set `HTTP` in the `laravel.Options` in `bootstrap/app.go`. Your function receives Laravel's client and returns the client your application uses: -->
-すべてのリクエストでこれらの設定を変更するには、`bootstrap/app.go` の `laravel.Options` で `HTTP` を設定します。この関数は Laravel のクライアントを受け取り、アプリケーションで使用するクライアントを返します:
+すべてのリクエストに対してこれらの設定を変更するには、`bootstrap/app.go` の `laravel.Options` で `HTTP` を設定します。この関数は Laravel のクライアントを受け取り、アプリケーションが使うクライアントを返します。
 
 ```go
 HTTP: func(client *httpclient.Client) *httpclient.Client {
@@ -764,7 +764,7 @@ github := httpclienttest.New(client).
 ```
 
 <!-- To test what happens when a host can't be reached, use `httpclienttest.FailedConnection()`. Requests that match its pattern fail with a `*httpclient.ConnectionError`: -->
-ホストに接続できない場合の動作をテストするには、`httpclienttest.FailedConnection()` を使います。そのパターンに一致するリクエストは、`*httpclient.ConnectionError` で失敗します:
+ホストに到達できない場合の動作をテストするには、`httpclienttest.FailedConnection()` を使います。パターンに一致するリクエストは `*httpclient.ConnectionError` で失敗します。
 
 ```go
 github := httpclienttest.New(client).Respond("api.github.com/*", httpclienttest.FailedConnection())
@@ -801,7 +801,7 @@ func TestStockGivesUpWhenTheWarehouseIsDownForADay(t *testing.T) {
 ### Response sequences
 
 <!-- To test code that retries, you may want a URL to fail a few times and then succeed. `httpclienttest.NewSequence` gives each request the next answer in turn: -->
-リトライするコードをテストする際は、あるURLへのリクエストを数回失敗させてから成功させたい場合があります。`httpclienttest.NewSequence` は、各リクエストに次の応答を順番に返します:
+再試行するコードをテストする際、ある URL で数回失敗した後に成功させたい場合があります。`httpclienttest.NewSequence` は、各リクエストに次の応答を順番に返します。
 
 ```go
 github := httpclienttest.New(client).Respond("api.github.com/*", httpclienttest.NewSequence(
@@ -884,7 +884,7 @@ github.AssertSent(func(req *httpclienttest.Request) bool { return req.HasFile("r
 ```
 
 <!-- For other checks, `Sent()` returns every request. `Recorded()` pairs each request with its fake response, which is nil for a request that got no response: -->
-その他の確認のために、`Sent()` はすべてのリクエストを返します。`Recorded()` は各リクエストとそのフェイクレスポンスをペアにします。レスポンスを受け取らなかったリクエストでは、レスポンスは nil になります:
+ほかの確認には、`Sent()` がすべてのリクエストを返します。`Recorded()` は各リクエストとフェイクレスポンスを対にします。レスポンスを受け取らなかったリクエストでは、レスポンスは nil です。
 
 ```go
 recorded := github.Recorded()
@@ -898,7 +898,7 @@ if recorded[0].Response.Status != 500 {
 ### Stray requests
 
 <!-- A request that no pattern matches gets an empty `200`. To make sure your test fakes every request it expects, call `PreventStrayRequests`. A request that no pattern matches then fails with `httpclient.ErrNotFaked`, and the error names the request's method and URL: -->
-どのパターンにも一致しないリクエストには、空の `200` が返されます。テストで想定するすべてのリクエストが確実に模擬されるようにするには、`PreventStrayRequests` を呼び出します。すると、どのパターンにも一致しないリクエストは `httpclient.ErrNotFaked` で失敗し、エラーにはそのリクエストのメソッドと URL が示されます:
+どのパターンにも一致しないリクエストには、空の `200` レスポンスを返します。テストが想定するすべてのリクエストをフェイクにしていることを確認するには、`PreventStrayRequests` を呼び出してください。これにより、どのパターンにも一致しないリクエストは `httpclient.ErrNotFaked` で失敗し、エラーにはリクエストのメソッドと URL が示されます。
 
 ```go
 github := httpclienttest.New(client).

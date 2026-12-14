@@ -397,7 +397,7 @@ func (j RewardGiftCard) Failed(ctx context.Context, err error) error {
 ### Debouncing listeners
 
 <!-- When an event fires repeatedly in quick succession, you may want to handle only the final occurrence. For example, a user who saves their profile five times in a minute should receive one confirmation email, not five. Listen for the [`model.Updated[models.User]`](models.md#events) event, and give the job a `DebounceFor` option and a `DebounceID` method that groups related events: -->
-短時間にイベントが繰り返された場合、最後の一回だけを処理したいことがあります。一分間に五回プロフィールを保存しても、確認メールは一通で十分でしょう。[`model.Updated[models.User]`](models.md#events) を受け取り、関連イベントをまとめる `DebounceID` と `DebounceFor` をジョブへ設定します。
+短時間にイベントが繰り返された場合、最後の一回だけを処理したいことがあります。一分間に五回プロフィールを保存しても、確認メールは一通で十分でしょう。[`model.Updated[models.User]`](models.md#events) を受け取り、ジョブに `DebounceFor` オプションを設定し、関連イベントをまとめる `DebounceID` メソッドを追加します。
 
 ```go
 // listeners/send_profile_updated_email.go
@@ -656,7 +656,7 @@ func TestPlacingAnOrderQueuesTheReceipt(t *testing.T) {
 イベントのフェイクはリスナーの実行を完全に阻止するため、両方のフェイクを設定するとキューには何も届きません。キューに入るリスナーをテストするときは、キューのフェイクを単独で使用してください。
 
 <!-- To test the job's work (a release or a failure, for example), build the job with your function and run one attempt with [`client.Attempt`](queues.md#testing-a-job): -->
-ジョブの動作（たとえばリリースや失敗）をテストするには、関数でジョブを作成し、[`client.Attempt`](queues.md#testing-a-job)で1回の試行を実行します。
+ジョブの動作（たとえばキューに戻す処理や失敗）をテストするには、関数でジョブを作成し、[`client.Attempt`](queues.md#testing-a-job)で1回の試行を実行します。
 
 ```go
 job := listeners.QueueReceipt(events.OrderPlaced{

@@ -109,7 +109,7 @@ Slack メッセージを送信する前に、Slack アプリを作成します�
 5. アプリが投稿する各チャンネルで `/invite @YourApp` と入力して、そのチャンネルにアプリを招待します。
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
-招待なしで任意のパブリックチャンネルに投稿するには、`chat:write.public` スコープも追加します。プライベートチャンネルでは、常に招待が必要です。
+招待なしで任意の公開チャネルへ投稿するには、`chat:write.public` スコープも追加してください。非公開チャネルでは常に招待が必要です。
 
 <!-- Laravel reads the token into `cfg.Slack.BotToken`. When your messages have buttons or menus, you'll also set `SLACK_SIGNING_SECRET`, as [Receiving interactions](#receiving-interactions) describes. To let other workspaces add your app, you'll set `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` as well, as [Distributing your app](#distributing-your-app) describes. -->
 Laravel はトークンを `cfg.Slack.BotToken` に読み込みます。メッセージにボタンやメニューが含まれる場合は、[Receiving interactions](#receiving-interactions)で説明されているように、`SLACK_SIGNING_SECRET` も設定します。ほかのワークスペースでアプリを追加できるようにするには、[Distributing your app](#distributing-your-app)で説明されているように、`SLACK_CLIENT_ID` と `SLACK_CLIENT_SECRET` も設定します。

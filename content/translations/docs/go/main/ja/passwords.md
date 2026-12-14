@@ -234,7 +234,7 @@ func ResetPassword(r *web.Request) *web.Response {
 パスワードマネージャーがそのアカウントの新しいパスワードを保存できるように、メールアドレスのフィールドを読み取り専用にし、`autocomplete="username"` を指定してください。
 
 <!-- `ResetPassword` checks the reset token, stores the new password, and returns the user. When the reset token is wrong, has expired, or was used already, `ResetPassword` returns a validation error that puts "This password reset token is invalid." on the `email` field, so show that field's errors on your reset page. Like [changing a password](authentication.md#changing-a-password), a reset logs the user out on every device. -->
-`ResetPassword` はリセットトークンを確認し、新しいパスワードを保存して、ユーザーを返します。リセットトークンが間違っている場合、有効期限が切れている場合、またはすでに使用されている場合、`ResetPassword` は `email` フィールドに「このパスワードリセットトークンは無効です。」を設定するバリデーションエラーを返すため、リセットページにそのフィールドのエラーを表示してください。[changing a password](authentication.md#changing-a-password) と同様に、リセットするとユーザーはすべてのデバイスでログアウトされます。
+`ResetPassword` はリセットトークンを確認し、新しいパスワードを保存して、ユーザーを返します。リセットトークンが間違っている場合、有効期限が切れている場合、またはすでに使用されている場合、`ResetPassword` は `email` フィールドに「This password reset token is invalid.」を設定するバリデーションエラーを返すため、リセットページにそのフィールドのエラーを表示してください。[changing a password](authentication.md#changing-a-password) と同様に、リセットするとユーザーはすべてのデバイスでログアウトされます。
 
 <a name="logging-the-user-in-after-a-reset"></a>
 <!-- ### Logging the user in after a reset -->

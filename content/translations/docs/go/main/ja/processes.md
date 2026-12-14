@@ -201,7 +201,7 @@ res, err := process.Shell(r, "cat storage/logs/*.log | grep -c ERROR")
 > Never build a shell command from user input. `Shell(ctx, "convert "+name+" thumbnail.png")` lets a crafted file name run commands of its own. Pass user input to `Run` as an argument instead, where it stays one argument whatever it contains.
 -->
 > [!WARNING]
-> ユーザー入力からシェルコマンドを組み立ててはいけません。`Shell(ctx, "convert "+name+" thumbnail.png")` では、細工されたファイル名によってコマンドが実行される可能性があります。代わりに、ユーザー入力を引数として `Run` に渡してください。そうすれば、どのような内容が含まれていても、1 つの引数として扱われます。
+> ユーザー入力からシェルコマンドを組み立ててはいけません。`Shell(ctx, "convert "+name+" thumbnail.png")` では、細工されたファイル名によって任意のコマンドが実行される可能性があります。代わりに、ユーザー入力を引数として `Run` に渡してください。そうすれば、入力に何が含まれていても、1つの引数として扱われます。
 
 <a name="process-options"></a>
 <!-- ## Process options -->
@@ -479,7 +479,7 @@ func TestImportingRunsTheScript(t *testing.T) {
 > The [scheduler](scheduling.md) runs its `Exec` and `Shell` tasks without the `process` package, so a process fake doesn't cover them.
 -->
 > [!NOTE]
-> [scheduler](scheduling.md) は `process` パッケージを使わずに `Exec` タスクと `Shell` タスクを実行するため、プロセスのフェイクではこれらをカバーできません。
+> [scheduler](scheduling.md)は`process`パッケージを使わずに`Exec`タスクと`Shell`タスクを実行するため、プロセスのフェイクはこれらをカバーしません。
 
 <a name="faking-results"></a>
 <!-- ### Faking results -->

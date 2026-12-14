@@ -259,7 +259,7 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- When the email or password is wrong, `Attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If you set `Username` on `auth.Session`, the error goes on that field instead, so give the form field the same name. -->
-メールアドレスまたはパスワードが正しくない場合、`Attempt`は[validation](validation.md)エラーを返します。ブラウザは`email`フィールドに「入力された認証情報は登録情報と一致しません。」というエラーを表示してフォームに戻り、JSONクライアントには`422`を返します。`auth.Session`に`Username`を設定した場合、エラーはそのフィールドに付くため、フォームのフィールドにも同じ名前を付けてください。
+メールアドレスまたはパスワードが正しくない場合、`Attempt`は[validation](validation.md)エラーを返します。ブラウザは`email`フィールドに「These credentials do not match our records.」というエラーを表示してフォームに戻り、JSONクライアントには`422`を返します。`auth.Session`に`Username`を設定した場合、エラーはそのフィールドに付くため、フォームのフィールドにも同じ名前を付けてください。
 
 <!-- If your login page also has a registration form, validate the login form with `r.ValidateIn[Login]("login")` instead of `r.Validate`. The credentials error then goes in the `login` error bag with the form's other errors, so a view reads it with `{{error "email" "login"}}`. To learn more, check out the validation guide's section on [pages with several forms](validation.md#pages-with-several-forms). -->
 ログインページに登録フォームもある場合は、`r.Validate`の代わりに`r.ValidateIn[Login]("login")`でログインフォームをバリデーションしてください。認証情報のエラーは、フォームのほかのエラーと同じ`login`エラーバッグに入るため、ビューで`{{error "email" "login"}}`を使って読み取れます。詳細は、バリデーションガイドの[pages with several forms](validation.md#pages-with-several-forms)を参照してください。

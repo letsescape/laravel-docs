@@ -372,7 +372,7 @@ updated, err := result.RowsAffected()
 ### Binding values
 
 <!-- Each `?` binds one value, in the order you pass them. A value may be a string, a number, a `bool`, a `time.Time`, a `[]byte`, or a pointer to one of those, and a `nil` pointer binds `NULL`: -->
-各 `?` は、渡された順に1つの値をバインドします。値には文字列、数値、`bool`、`time.Time`、`[]byte`、またはこれらへのポインタを指定でき、`nil` ポインタは `NULL` をバインドします:
+各`?`は、渡した順序で1つの値をバインドします。値には、文字列、数値、`bool`、`time.Time`、`[]byte`、またはそれらへのポインタを使えます。`nil`ポインタは`NULL`としてバインドされます。
 
 ```go
 var nickname *string // nil, so the column becomes NULL
@@ -421,7 +421,7 @@ result, err := db.Exec(ctx, "insert into users (name, email) values ?", db.Rows(
 ### Mapping rows to structs
 
 <!-- Most queries read rows into your own structs. Laravel matches each field to the column with the field's name in snake case, so `CreatedAt` reads `created_at` and `UserID` reads `user_id`. A `db` tag names another column, and `db:"-"` skips the field. Give a column that may be `NULL` a pointer field, which is `nil` for `NULL`: -->
-ほとんどのクエリは、行を独自の構造体に読み込みます。Laravel は各フィールドを、フィールド名をスネークケースにした名前のカラムに対応付けるため、`CreatedAt` は `created_at` を、`UserID` は `user_id` を読み取ります。`db` タグは別のカラム名を指定し、`db:"-"` はそのフィールドをスキップします。`NULL` になる可能性があるカラムにはポインタ型のフィールドを用意してください。このフィールドは、`NULL` の場合に `nil` になります:
+ほとんどのクエリは、独自の構造体に行を読み込みます。Laravelは各フィールドを、フィールド名のスネークケースに対応するカラムにマッピングします。そのため、`CreatedAt`は`created_at`を、`UserID`は`user_id`を読み取ります。`db`タグで別のカラムを指定でき、`db:"-"`はフィールドをスキップします。`NULL`になり得るカラムにはポインタフィールドを使ってください。`NULL`の場合は`nil`になります。
 
 ```go
 type Subscriber struct {
@@ -444,7 +444,7 @@ Go で単語の途中が大文字になる名前には注意してください�
 Laravel は対応するフィールドがないカラムをスキップします。[model](models.md) または [query builder](queries.md) のクエリですべてのカラムを読み取る場合、対応するカラムがないフィールドはエラーになるため、タグのスペルを間違えると `db: subscribers has no column git_hub_login for Subscriber.GitHubLogin` で失敗します。カラムではないフィールドには、例の `Unread` と同様に `db:"-"` タグを付けてください。ポインタではないフィールドに `NULL` が入る場合もエラーになります。
 
 <!-- When several tables share columns, such as `created_at` and `updated_at`, you may put those fields in a struct of their own and embed it. The embedded struct's fields map to columns as if the outer struct declared them: -->
-複数のテーブルで `created_at` や `updated_at` などのカラムを共有している場合、それらのフィールドを専用の構造体にまとめて埋め込むことができます。埋め込まれた構造体のフィールドは、外側の構造体で宣言されているかのようにカラムにマッピングされます:
+複数のテーブルが`created_at`や`updated_at`などのカラムを共有する場合、これらのフィールドを独立した構造体にまとめて埋め込めます。埋め込んだ構造体のフィールドは、外側の構造体で宣言したかのようにカラムへマッピングされます。
 
 ```go
 type Timestamps struct {
@@ -610,7 +610,7 @@ func AddShipping(ctx context.Context, id int64) error {
 `Decimal`は、JavaScriptクライアントですべての桁を保持できるように、`"149.99"`のような文字列としてJSONにエンコードされます。JSON文字列、JSON数値、またはフォームフィールドからデコードできます。
 
 <!-- When a form has a `Decimal` field, [validation](validation.md#sizes-and-numbers) treats the field as a number. `rule.Min(0)` and `rule.Max(100)` compare its value, and `rule.DecimalBetween(0, 2)` limits how many decimal places it may have. Text that isn't a number fails with "The price field must be a number." A JSON number reaches the form as a `float64`, which holds about 15 digits, so a client that sends larger amounts should send them as strings: -->
-フォームに`Decimal`フィールドがある場合、[validation](validation.md#sizes-and-numbers)はそのフィールドを数値として扱います。`rule.Min(0)`と`rule.Max(100)`はその値を比較し、`rule.DecimalBetween(0, 2)`は許容される小数点以下の桁数を制限します。数値ではないテキストは「priceフィールドは数値である必要があります。」というメッセージで検証に失敗します。JSON数値は約15桁を保持する`float64`としてフォームに渡されるため、より大きな量を送信するクライアントは文字列として送信する必要があります。
+フォームに`Decimal`フィールドがある場合、[validation](validation.md#sizes-and-numbers)はそのフィールドを数値として扱います。`rule.Min(0)`と`rule.Max(100)`はその値を比較し、`rule.DecimalBetween(0, 2)`は許容される小数点以下の桁数を制限します。数値ではないテキストは「The price field must be a number.」というメッセージで検証に失敗します。JSON数値は約15桁を保持する`float64`としてフォームに渡されるため、より大きな量を送信するクライアントは文字列として送信する必要があります。
 
 ```go
 import (
@@ -949,7 +949,7 @@ invoices, err := db.Table("invoices").Where("paid", "=", false).Count(ctx)
 ## Read and write connections
 
 <!-- As your traffic grows, you may want to send `select` statements to read replicas and every write to your primary database. List the replicas' hosts in `DB_READ_HOSTS`: -->
-トラフィックが増えると、`select` 文をリードレプリカに送り、すべての書き込みをプライマリデータベースに送るようにしたくなるかもしれません。`DB_READ_HOSTS` にレプリカのホストを列挙します。
+トラフィックが増えるにつれて、`select` 文をリードレプリカに送り、すべての書き込みをプライマリデータベースに送るようにしたくなるかもしれません。レプリカのホストを `DB_READ_HOSTS` に列挙してください:
 
 ```ini
 DATABASE_URL=postgres://app:secret@primary.internal/app
@@ -1080,7 +1080,7 @@ func Options() laravel.Options {
 ## Using database/sql directly
 
 <!-- When you need something Laravel doesn't wrap, use `database/sql`'s own methods. A `*db.DB` has `ExecContext`, `QueryContext`, `QueryRowContext`, and `PrepareContext`, so you may pass it to a library that calls those methods, such as the code that [sqlc](https://sqlc.dev) generates. `db.From` returns the context's `*db.DB`. Inside `db.Transaction`, that `*db.DB` is the transaction, so the library's queries join the transaction: -->
-Laravel がラップしていない機能が必要な場合は、`database/sql`自体のメソッドを使います。`*db.DB`には`ExecContext`、`QueryContext`、`QueryRowContext`、`PrepareContext`があるため、[sqlc](https://sqlc.dev)が生成するコードなど、これらのメソッドを呼び出すライブラリに渡すことができます。`db.From`はコンテキストの`*db.DB`を返します。`db.Transaction`の中では、その`*db.DB`はトランザクションなので、ライブラリのクエリはそのトランザクションに参加します。
+Laravelがラップしていない機能が必要な場合は、`database/sql`自体のメソッドを使ってください。`*db.DB`には、`ExecContext`、`QueryContext`、`QueryRowContext`、`PrepareContext`があるため、[sqlc](https://sqlc.dev)が生成するコードなど、これらのメソッドを呼ぶライブラリに渡せます。`db.From`はコンテキストの`*db.DB`を返します。`db.Transaction`内では、その`*db.DB`がトランザクションなので、ライブラリのクエリもトランザクションに参加します。
 
 ```go
 // sqlc generated the queries package from your SQL.
