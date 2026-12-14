@@ -605,7 +605,7 @@ Paid: {{ totals.paid }}
 ### Assets with Vite
 
 <!-- The `vite` function renders script and stylesheet tags for your [Vite](https://vite.dev) entry points. While `npm run dev` is running, the tags point to Vite's development server for hot reloading; otherwise, they point to your production build from `npm run build`: -->
-`vite` は [Vite](https://vite.dev) のエントリーポイント用タグを描画します。`npm run dev` 実行中はホットリロード用開発サーバーを、それ以外は `npm run build` の本番ビルドを参照します。
+`vite` は [Vite](https://vite.dev) のエントリーポイント用にスクリプトとスタイルシートのタグを描画します。`npm run dev` 実行中はホットリロード用開発サーバーを、それ以外は `npm run build` の本番ビルドを参照します。
 
 ```html
 <head>
@@ -614,7 +614,7 @@ Paid: {{ totals.paid }}
 ```
 
 <!-- Every entry point must be listed in `input` inside `vite.config.ts`. New applications list `resources/js/app.tsx` (which imports `resources/css/app.css` for Inertia pages), so add `resources/css/app.css` to `input` if you load it directly in a server-rendered layout. For React entry points, include `{{ vite_react_refresh() }}` before `{{ vite(...) }}`. -->
-全エントリーポイントを `vite.config.ts` の `input` に指定してください。新規アプリには Inertia 用の `resources/css/app.css` を読み込む `resources/js/app.tsx` があるため、サーバー描画レイアウトで直接 CSS を読む場合は `resources/css/app.css` を `input` に追加します。React では `{{ vite(...) }}` の前に `{{ vite_react_refresh() }}` を置きます。
+全エントリーポイントを `vite.config.ts` の `input` に指定してください。新規アプリでは Inertia 用の `resources/css/app.css` を読み込む `resources/js/app.tsx` がここに指定されているため、サーバー描画レイアウトで直接 CSS を読む場合は `resources/css/app.css` を `input` に追加します。React では `{{ vite(...) }}` の前に `{{ vite_react_refresh() }}` を置きます。
 
 <!-- While Vite's dev server is running in debug mode, the browser also reloads automatically when your Rust application restarts with new code. -->
 Vite 開発サーバーのデバッグモードでは、Rust アプリが新しいコードで再起動するとブラウザーも自動更新します。
@@ -759,7 +759,7 @@ export default defineConfig({
 ```
 
 <!-- Call `csrf_token()` to output the raw CSRF token string for JavaScript clients sending an `X-CSRF-TOKEN` header. To learn more about sending the CSRF token from JavaScript, check out the CSRF protection guide's section on [JavaScript and Inertia](csrf.md#javascript-and-inertia). -->
-`X-CSRF-TOKEN` を送る JavaScript 用の生の文字列は `csrf_token()` で出力します。詳細は [JavaScript and Inertia](csrf.md#javascript-and-inertia) を参照してください。
+`X-CSRF-TOKEN` ヘッダーを送る JavaScript クライアント用に、`csrf_token()` で生の CSRF トークン文字列を出力します。詳細は [JavaScript and Inertia](csrf.md#javascript-and-inertia) を参照してください。
 
 <!-- Because HTML forms only support `GET` and `POST`, include a hidden `_method` field for `PUT`, `PATCH`, and `DELETE` routes using [form method spoofing](routing.md#form-method-spoofing): -->
 HTML フォームは `GET` と `POST` のみ対応するため、`PUT`、`PATCH`、`DELETE` には [form method spoofing](routing.md#form-method-spoofing) で非表示の `_method` を追加します。
@@ -778,7 +778,7 @@ HTML フォームは `GET` と `POST` のみ対応するため、`PUT`、`PATCH`
 ### Validation errors and old input
 
 <!-- When a form fails [validation](validation.md#validating-in-a-handler), Laravel redirects back and makes the validation errors and old input available to the view. Call `error(..)` to display a field's first error message (it returns nothing when the field has no errors, so it works in `if` checks too), and call `old(..)` to repopulate what the user typed (falling back to its second argument): -->
-フォームの [validation](validation.md#validating-in-a-handler) が失敗すると戻り先へリダイレクトし、エラーと以前の入力をビューへ渡します。`error(..)` は最初のエラーを表示し、なければ何も返さないため `if` にも使えます。`old(..)` は入力を復元し、なければ第 2 引数を使います。
+フォームの [validation](validation.md#validating-in-a-handler) が失敗すると戻り先へリダイレクトし、エラーと以前の入力をビューへ渡します。`error(..)` は指定したフィールドの最初のエラーメッセージを表示し、なければ何も返さないため `if` にも使えます。`old(..)` は入力を復元し、なければ第 2 引数を使います。
 
 ```html
 <input

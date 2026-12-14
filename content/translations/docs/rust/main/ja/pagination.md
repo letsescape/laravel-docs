@@ -211,7 +211,7 @@ pub async fn index(Valid(filters): Valid<Filters>) -> laravel::Result<Response> 
 ```
 
 <!-- To build page URLs from another path, such as `https://example.com/admin/users?page=2`, call `with_path`: -->
-`https://example.com/admin/users?page=2` などの別のパスからページ URL を生成するには、`with_path` を呼び出します:
+`https://example.com/admin/users?page=2` のように別のパスからページURLを生成するには、`with_path` を呼び出してください。
 
 ```rust
 let users = User::query().order_by(User::name).paginate(15).await?.with_path("/admin/users");
@@ -360,7 +360,7 @@ export default function Index({ users }) {
 ### Infinite scroll
 
 <!-- A feed often reads better as one long list that grows as the user scrolls than as numbered pages. Inertia's `<InfiniteScroll>` component loads the next page when the user nears the end of the list. Pass the paginator through `inertia::scroll_with`, which takes a callback that fetches the page: -->
-フィードは、番号付きのページよりも、ユーザーのスクロールに合わせて伸びる1つの長いリストのほうが読みやすいことがよくあります。Inertiaの`<InfiniteScroll>`コンポーネントは、ユーザーがリストの末尾に近づくと次のページを読み込みます。ページを取得するコールバックを受け取る`inertia::scroll_with`を通して、ページネーターを渡します。
+フィードは、ページ番号で区切るよりも、スクロールに応じて伸びる1本のリストのほうが読みやすいことがあります。Inertiaの `<InfiniteScroll>` コンポーネントは、ユーザーがリストの末尾に近づくと次のページを読み込みます。ページを取得するコールバックを受け取る `inertia::scroll_with` を通じて、ページネータを渡してください。
 
 ```rust
 use laravel::inertia::{self, Response, props};

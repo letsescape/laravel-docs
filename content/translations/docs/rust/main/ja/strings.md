@@ -94,7 +94,7 @@ prelude を使用していないファイルでは、`use laravel::str::Str` で
 | `"Ünïcödé".ascii()` | `Unicode` |
 
 <!-- A slug keeps accented letters, so `"Café".slug()` is `café`. To drop the accents too, call `ascii` first. -->
-スラッグではアクセント付きの文字が保持されるため、`"Café".slug()` は `café` になります。アクセントも取り除くには、先に `ascii` を呼び出してください。
+スラッグはアクセント付き文字を保持するため、`"Café".slug()` は `café` になります。アクセントも取り除くには、先に `ascii` を呼び出します。
 
 <a name="plurals"></a>
 <!-- ### Plurals -->
@@ -120,14 +120,14 @@ prelude を使用していないファイルでは、`use laravel::str::Str` で
 | `"people".singular()` | `person` |
 
 <!-- `plural` and `singular` use English rules. In a name such as `BlogPost`, they change the last word and keep its case. -->
-`plural` と `singular` は英語の規則を使用します。`BlogPost` のような名前では、最後の単語を変更し、その単語の大文字・小文字を維持します。
+`plural` と `singular` は英語の規則を使います。`BlogPost` のような名前では、最後の単語を変更し、大文字小文字を保持します。
 
 <a name="substrings"></a>
 <!-- ### Substrings -->
 ### Substrings
 
 <!-- These methods cut a string at a search string, a prefix, a suffix, or a number of characters: -->
-これらのメソッドは、検索文字列、接頭辞、接尾辞、または文字数を基準に文字列を切り出します。
+次のメソッドは、検索文字列、接頭辞、接尾辞、または文字数を基準に文字列を切り出します。
 
 <!--
 | Method | Result |
@@ -181,10 +181,10 @@ prelude を使用していないファイルでは、`use laravel::str::Str` で
 | `"Tacos are great!".swap(&[("Tacos", "Burritos"), ("great", "fantastic")])` | `Burritos are fantastic!` |
 
 <!-- `start` and `finish` add the prefix or suffix only when the string doesn't already have it, so `"/this/string".start("/")` is still `/this/string`. `replace_start` and `replace_end` change the text only when the string starts or ends with the search. -->
-`start` と `finish` は、文字列にその接頭辞や接尾辞がまだない場合にのみ追加するため、`"/this/string".start("/")` は `/this/string` のままです。`replace_start` と `replace_end` は、文字列が検索文字列で始まる場合、または終わる場合にのみテキストを変更します。
+`start` と `finish` は文字列に接頭辞や接尾辞がまだない場合だけ追加するため、`"/this/string".start("/")` は `/this/string` のままです。`replace_start` と `replace_end` は、文字列の先頭または末尾が検索対象と一致する場合だけ変更します。
 
 <!-- To replace every match, use the standard library's `replace`. To replace only the first, use `replacen(search, replace, 1)`. -->
-一致する箇所をすべて置換するには、標準ライブラリの `replace` を使用します。最初の一致だけを置換するには、`replacen(search, replace, 1)` を使用します。
+一致する箇所をすべて置換するには、標準ライブラリの `replace` を使います。最初の一致だけを置換するには、`replacen(search, replace, 1)` を使います。
 
 <a name="shortening-and-wrapping"></a>
 <!-- ### Shortening and wrapping -->
@@ -245,7 +245,7 @@ prelude を使用していないファイルでは、`use laravel::str::Str` で
 | `"(555) 123-4567".digits()` | `5551234567` |
 
 <!-- `mask` takes a range of character positions, counted from the start. To show only the last four digits of a 16-digit card number, mask `..12`. When the string is already as wide as the width you pass, the padding methods return it unchanged. -->
-`mask` は、先頭から数えた文字位置の範囲を受け取ります。16 桁のカード番号の末尾 4 桁だけを表示するには、`..12` をマスクします。文字列の幅が渡した幅とすでに同じ場合、パディングメソッドは文字列を変更せずに返します。
+`mask` は先頭から数えた文字位置の範囲を受け取ります。16桁のカード番号の下4桁だけを表示するには、`..12` をマスクします。文字列が指定した幅をすでに満たしている場合、パディング用メソッドは変更せずに返します。
 
 <a name="matching"></a>
 <!-- ### Matching -->
@@ -261,7 +261,7 @@ prelude を使用していないファイルでは、`use laravel::str::Str` で
 ```
 
 <!-- For a plain substring, prefix, or suffix, use the standard library's `contains`, `starts_with`, and `ends_with`. For more complex patterns, use the [`regex`](https://docs.rs/regex) crate. -->
-単純な部分文字列、接頭辞、接尾辞には、標準ライブラリの `contains`、`starts_with`、`ends_with` を使用します。より複雑なパターンには、[`regex`](https://docs.rs/regex) クレートを使用します。
+単純な部分文字列、接頭辞、接尾辞には、標準ライブラリの `contains`、`starts_with`、`ends_with` を使います。より複雑なパターンには [`regex`](https://docs.rs/regex) クレートを使います。
 
 <a name="random-strings-and-identifiers"></a>
 <!-- ## Random strings and identifiers -->

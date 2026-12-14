@@ -2000,7 +2000,7 @@ pub async fn show(mut user: User) -> laravel::Result<Json<User>> {
 ```
 
 <!-- Related models follow the same [serialization rules](models.md#serializing-models) as top-level models, so any fields marked `#[serde(skip)]` or `#[serde(skip_serializing)]` on a related model are also omitted from the response. If a model specifies `#[serde(rename_all = "camelCase")]`, relationship and aggregate keys follow the same casing rule (for example, `blogPosts`, `blogPostsCount`, and `blogPostsSumVotes`). -->
-関連モデルも最上位と同じ [serialization rules](models.md#serializing-models) に従い、`#[serde(skip)]` や `#[serde(skip_serializing)]` は除外されます。`#[serde(rename_all = "camelCase")]` はリレーションや集計キーにも適用され、`blogPosts`、`blogPostsCount`、`blogPostsSumVotes` などになります。
+関連モデルも最上位のモデルと同じ [serialization rules](models.md#serializing-models) に従い、`#[serde(skip)]` や `#[serde(skip_serializing)]` が付いたフィールドはレスポンスから除外されます。`#[serde(rename_all = "camelCase")]` はリレーションや集計キーにも適用され、`blogPosts`、`blogPostsCount`、`blogPostsSumVotes` などになります。
 
 <!-- #### Serializing aggregates -->
 #### Serializing aggregates

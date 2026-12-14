@@ -229,7 +229,7 @@ title: String,
 ### Validation responses
 
 <!-- When validation fails, Laravel responds based on the kind of request: -->
-検証に失敗すると、Laravel はリクエストの種類に応じて応答します。
+バリデーションに失敗すると、Laravelはリクエストの種類に応じて応答します。
 
 <!--
 - A browser form on a route in the `web` group gets a redirect back to the previous page. The errors and the submitted input go in the session, so the form can [show them](#errors-and-old-input).
@@ -243,7 +243,7 @@ title: String,
 - セッションのないルートへのブラウザリクエストでは、リダイレクトを通じてエラーを引き継げないため、`422` エラーページが返されます。
 
 <!-- The JSON response has a `message` with the first error and a count of the rest, and an `errors` object with each field's messages. Nested fields use dots in their keys: -->
-JSON レスポンスには、最初のエラーと残りのエラー数を含む `message` と、各フィールドのメッセージを含む `errors` オブジェクトがあります。ネストされたフィールドはキーにドットを使用します。
+JSONレスポンスの `message` は最初のエラーと残りの件数を含み、`errors` オブジェクトには各フィールドのメッセージが入ります。入れ子フィールドのキーにはドットを使います。
 
 ```json
 {
@@ -382,7 +382,7 @@ pub async fn update(Valid(team): Valid<UpdateTeam>) -> laravel::Result<Redirect>
 ### Authorizing the request
 
 <!-- `authorize` runs before validation. If it returns `false`, the request fails with a `403` and the message "This action is unauthorized.", and Laravel doesn't validate the input. `authorize` may load the user, read the route, or resolve services, and `?` works inside it. -->
-`authorize` はバリデーションの前に実行されます。`false` を返すと、リクエストは `403` と「この操作は許可されていません。」というメッセージで失敗し、Laravel は入力のバリデーションを行いません。`authorize` では、ユーザーの読み込み、ルートの読み取り、サービスの解決ができ、その内部では `?` も使えます。
+`authorize` はバリデーションの前に実行されます。`false` を返すと、リクエストは `403` と「This action is unauthorized.」というメッセージで失敗し、Laravel は入力のバリデーションを行いません。`authorize` では、ユーザーの読み込み、ルートの読み取り、サービスの解決ができ、その内部では `?` も使えます。
 
 <!-- To tell the user why you rejected the request, abort with your own message instead of returning `false`: -->
 リクエストを拒否した理由をユーザーに伝えるには、`false` を返す代わりに、独自のメッセージを指定して処理を中止します:
@@ -911,7 +911,7 @@ pub struct StoreAppointment {
 > An HTML `<input type="datetime-local">` submits a time without an offset, so it can't pass `datetime`. Validate it with `date_format("%Y-%m-%dT%H:%M")`, and choose the time zone in your handler.
 -->
 > [!NOTE]
-> HTML の `<input type="datetime-local">` はオフセットのない時刻を送信するため、`datetime` の検証を通過できません。`date_format("%Y-%m-%dT%H:%M")` で検証し、ハンドラー内でタイムゾーンを選択してください。
+> HTML の `<input type="datetime-local">` はオフセットを含まない時刻を送信するため、`datetime` に合格できません。`date_format("%Y-%m-%dT%H:%M")` で検証し、ハンドラーでタイムゾーンを選択してください。
 
 <a name="date-formats"></a>
 <!-- #### Date formats -->
@@ -1021,7 +1021,7 @@ pub struct StoreProduct {
 ```
 
 <!-- Rust's regex syntax doesn't support look-around or backreferences. -->
-Rust の正規表現構文は、先読み・後読みや後方参照をサポートしていません。
+Rustの正規表現構文は先読み・後読みや後方参照をサポートしません。
 
 <a name="presence-and-acceptance"></a>
 <!-- ### Presence and acceptance -->
@@ -1052,7 +1052,7 @@ Rust の正規表現構文は、先読み・後読みや後方参照をサポー
 空の値とは、`null`、空白のテキスト、または空のリストです。他のルールとは異なり、これらのルールは存在しないフィールドや空のフィールドをチェックします。いずれかのルールで検証に失敗すると、Laravel はそのフィールドの後続のルールをスキップします。`prohibited` は例外で、禁止されたフィールドの形式も不正な場合は、両方のエラーが表示されます。`required_if` のように、別のフィールドに値がある場合にのみ適用されるルールについては、[Conditional rules](#conditional-rules) を参照してください。
 
 <!-- Use `accepted` for a checkbox that the user must tick, such as accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-利用規約への同意など、ユーザーが必ずチェックする必要のあるチェックボックスには `accepted` を使用します。ブラウザはチェックされていないチェックボックスをまったく送信しないため、任意のチェックボックスの `bool` フィールドには `#[serde(default)]` を付けてください。これがないと、チェックされていない場合に「newsletter フィールドは必須です。」というエラーで検証に失敗します。
+利用規約への同意など、ユーザーが必ずチェックする必要のあるチェックボックスには `accepted` を使用します。ブラウザはチェックされていないチェックボックスをまったく送信しないため、任意のチェックボックスの `bool` フィールドには `#[serde(default)]` を付けてください。これがないと、チェックされていない場合に「The newsletter field is required.」というエラーで検証に失敗します。
 
 ```rust
 use laravel::hash::Password;
@@ -1197,7 +1197,7 @@ pub async fn store(project: Project, Valid(input): Valid<StoreIssue>) -> laravel
 ```
 
 <!-- A label from another project fails with "The selected label_ids.0 is invalid." -->
-別のプロジェクトのラベルは、「選択されたlabel_ids.0は無効です。」というメッセージで検証に失敗します。
+別のプロジェクトのラベルは、「The selected label_ids.0 is invalid.」というメッセージで検証に失敗します。
 
 <!-- When a condition needs a value from the handler, or a route parameter that isn't a model, add the rule with `validate_with`. Here, an invitation's email must be unique within the team in the route, not across all teams: -->
 条件にハンドラーの値や、モデルではないルートパラメーターが必要な場合は、`validate_with`を使ってルールを追加します。ここでは、招待のメールアドレスは、すべてのチーム全体ではなく、ルート内のチーム内で一意である必要があります。
@@ -1249,7 +1249,7 @@ pub struct UpdatePassword {
 ```
 
 <!-- The rule fails with "The password is incorrect." for a wrong password and for a guest. Like `ignore = user`, it reads the user from the session or a [request guard](authentication.md). -->
-パスワードが間違っている場合やゲストの場合、このルールは「パスワードが正しくありません。」というメッセージで失敗します。`ignore = user` と同様に、セッションまたは [request guard](authentication.md) からユーザーを読み取ります。
+パスワードが間違っている場合やゲストの場合、このルールは「The password is incorrect.」というメッセージで失敗します。`ignore = user` と同様に、セッションまたは [request guard](authentication.md) からユーザーを読み取ります。
 
 <a name="files"></a>
 <!-- ### Files -->
@@ -1311,7 +1311,7 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 `image`、`mimes`、`mime_types` は、ユーザーが付けたファイル名ではなくファイルの内容を検査するため、名前を変更したテキストファイルは `image` に合格しません。SVG はスクリプトを含む可能性があるため、`image` に合格しません。CSV などのシグネチャを持たない形式はこれらのルールに合格しないため、ファイル名を信頼する `extensions` で検査してください。
 
 <!-- The [`LimitUploads`](middleware.md#body-size) middleware rejects a form that's too large before validation reads it, so set its limit above your largest `max_kilobytes`. -->
-[`LimitUploads`](middleware.md#body-size) ミドルウェアは、バリデーションがフォームを読み取る前に大きすぎるフォームを拒否するため、その上限を `max_kilobytes` の最大値より大きく設定してください。
+[`LimitUploads`](middleware.md#body-size) ミドルウェアは、バリデーションがフォームを読み込む前に、大きすぎるフォームを拒否するため、その上限を最大の `max_kilobytes` より大きく設定してください。
 
 <a name="conditional-rules"></a>
 <!-- ## Conditional rules -->
@@ -1506,7 +1506,7 @@ pub struct UpdatePreferences {
 ## Custom messages and labels
 
 <!-- Every built-in rule has an English message with the field's name filled in, such as "The email field is required." Use `label` to give the field a friendlier name, and `messages(...)` to replace a rule's message: -->
-すべての組み込みルールには、「email フィールドは必須です。」のようにフィールド名が埋め込まれた英語のメッセージがあります。`label` を使ってフィールドにわかりやすい名前を付け、`messages(...)` を使ってルールのメッセージを置き換えます。
+すべての組み込みルールには、「The email field is required.」のようにフィールド名が埋め込まれた英語のメッセージがあります。`label` を使ってフィールドにわかりやすい名前を付け、`messages(...)` を使ってルールのメッセージを置き換えます。
 
 ```rust
 #[laravel::form]
@@ -1522,7 +1522,7 @@ pub struct StoreUser {
 ```
 
 <!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. Rules that name another field, such as `after("starts_on")`, use that field's label too. -->
-メールアドレスが未入力の場合は「メールアドレスを入力してください。」、無効な場合は「メールアドレスフィールドには有効なメールアドレスを指定してください。」と表示されるようになります。ラベルが変更するのはメッセージだけで、`errors` 内のフィールドのキーは変わりません。`after("starts_on")` のように別のフィールドを指定するルールでは、そのフィールドのラベルも使用します。
+メールアドレスが未入力の場合は「Please enter your email address.」、無効な場合は「The email address field must be a valid email address.」と表示されるようになります。ラベルが変更するのはメッセージだけで、`errors` 内のフィールドのキーは変わりません。`after("starts_on")` のように別のフィールドを指定するルールでは、そのフィールドのラベルも使用します。
 
 <!-- For a list, put the list's settings on the field and the items' settings inside `each(...)`: -->
 リストの場合は、リストの設定をフィールドに、項目の設定を `each(...)` 内に記述します。
@@ -1709,7 +1709,7 @@ impl Validate for StorePost {
 ## Testing
 
 <!-- The application's [test client](testing.md) has assertions for validation errors. They read the errors from a JSON response or from the session after a redirect: -->
-アプリケーションの [test client](testing.md) には、バリデーションエラー用のアサーションがあります。これらは JSON レスポンス、またはリダイレクト後のセッションからエラーを読み取ります。
+アプリケーションの [test client](testing.md) にはバリデーションエラー用のアサーションがあります。JSONレスポンスまたはリダイレクト後のセッションからエラーを読みます。
 
 ```rust
 use laravel::testing::prelude::*;

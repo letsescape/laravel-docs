@@ -32,7 +32,7 @@
 アプリケーションの奥深くにある関数は、アプリケーション自体を渡されていなくても、設定値やルートの URL、サービスを必要とすることがよくあります。Laravel はこれらをコンテキストに保持するため、`laravel::config`、`laravel::url::route`、`laravel::resolve` などのヘルパーがそれらを見つけられます。コンテキストは、アプリケーションの設定、ルート、サービスに加えて、現在のリクエストやコマンドに属する値を保持します。
 
 <!-- For example, any function in your application may build a user's profile URL without taking the application as an argument: -->
-たとえば、アプリケーション内のどの関数でも、アプリケーションを引数として受け取らずに、ユーザーのプロフィール URL を組み立てることができます。
+たとえば、アプリケーション内のどの関数でも、アプリケーションを引数として受け取ることなく、ユーザーのプロフィール URL を生成できます。
 
 ```rust
 use crate::http::handlers::users;
@@ -110,7 +110,7 @@ pub async fn find_user(id: i64) -> laravel::Result<Option<User>> {
 ### Once closures
 
 <!-- To memoize a value in the middle of a function, call `laravel::once` with a closure, or `laravel::once_for` with a key and a closure that receives it: -->
-関数の途中で値をメモ化するには、クロージャを渡して `laravel::once` を呼び出すか、キーとそのキーを受け取るクロージャを渡して `laravel::once_for` を呼び出します:
+関数の途中で値をメモ化するには、クロージャーを渡して `laravel::once` を呼び出すか、キーとそのキーを受け取るクロージャーを渡して `laravel::once_for` を呼び出します。
 
 ```rust
 use crate::models::User;
@@ -188,7 +188,7 @@ let plan: Option<String> = context::get_hidden("plan");
 ```
 
 <!-- Use [`laravel::task::spawn`](tasks.md#spawned-tasks) instead. It carries the current context and tracing span into the new task: -->
-代わりに[`laravel::task::spawn`](tasks.md#spawned-tasks)を使用してください。現在のコンテキストとトレーシングスパンを新しいタスクに引き継ぎます。
+代わりに [`laravel::task::spawn`](tasks.md#spawned-tasks) を使用します。現在のコンテキストとトレーシングスパンを新しいタスクへ引き継ぎます。
 
 ```rust
 use laravel::task;

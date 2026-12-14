@@ -160,7 +160,7 @@
 ### The `resources` directory
 
 <!-- The `resources` directory holds your frontend's source, which Vite builds into `public/build/`: -->
-`resources` ディレクトリにはフロントエンドのソースが格納されており、Vite がこれを `public/build/` にビルドします。
+`resources` ディレクトリにはフロントエンドのソースを配置し、Viteがそれを `public/build/` にビルドします。
 
 <!--
 | Path | What it holds |
@@ -201,7 +201,7 @@
 ## The `src` directory
 
 <!-- Most of your code lives in `src`, with a module for each kind of code, such as `routes` for your route files and `models` for your models. -->
-コードの大部分は`src`に配置され、ルートファイル用の`routes`やモデル用の`models`など、コードの種類ごとにモジュールが用意されています。
+コードの大部分は `src` に配置します。ルートファイル用の `routes` やモデル用の `models` など、コードの種類ごとにモジュールを用意します。
 
 <a name="configuring-your-application"></a>
 <!-- ### Configuring your application -->
@@ -217,7 +217,7 @@
 `src/testing.rs`は同じ`configure`関数から開始するため、テストでは実際に出荷するアプリケーションが実行されます。ここでは、テストを`.env`から分離する`for_testing`と、各テストに専用のデータベースを提供する`refresh_database`が追加されます。`#[laravel::test]`はその`create`関数を呼び出すため、[Configuring your tests](testing.md#configuring-your-tests)で説明されているとおり、テスト専用の設定はそこに追加してください。
 
 <!-- `src/lib.rs` declares your application's modules, as [Adding your own modules](#adding-your-own-modules) describes. -->
-[Adding your own modules](#adding-your-own-modules)で説明されているとおり、`src/lib.rs`はアプリケーションのモジュールを宣言します。
+`src/lib.rs` は、[Adding your own modules](#adding-your-own-modules)で説明するように、アプリケーションのモジュールを宣言します。
 
 <a name="routes-handlers-and-middleware"></a>
 <!-- ### Routes, handlers, and middleware -->
@@ -284,7 +284,7 @@
 | `src/features.rs` | あなたの[feature flags](feature-flags.md#defining-features)。 |
 
 <!-- Declare each new module in `src/lib.rs`, and declare its files in the module's `mod.rs`. This `jobs` module holds a `SendWelcomeEmail` job in `src/jobs/send_welcome_email.rs`: -->
-新しいモジュールはそれぞれ `src/lib.rs` で宣言し、そのファイルはモジュールの `mod.rs` で宣言します。この `jobs` モジュールには、`src/jobs/send_welcome_email.rs` に `SendWelcomeEmail` ジョブが含まれています。
+新しいモジュールをそれぞれ `src/lib.rs` で宣言し、そのファイルをモジュールの `mod.rs` で宣言してください。次の `jobs` モジュールは、`src/jobs/send_welcome_email.rs` に `SendWelcomeEmail` ジョブを配置します。
 
 ```rust
 // src/lib.rs

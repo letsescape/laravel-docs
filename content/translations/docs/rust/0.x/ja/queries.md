@@ -180,7 +180,7 @@ let rating: Option<f64> = db::table("reviews").avg("stars").await?;
 ### Chunking and streaming
 
 <!-- When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows, ordered by an integer key. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads: -->
-数千行を処理するときは、すべてを一度にメモリへ載せたくないでしょう。`chunk_by_id` は整数キー順の行のページをストリームで返します。各ページは前のページの最後のキーより後から始まるため、ループ中に読み取った行を更新や削除できます。
+数千行を処理する必要がある場合、すべての行を一度にメモリに保持するのは避けたいものです。`chunk_by_id` は、整数キーで並べられた行をページ単位のストリームとして返します。各ページは前のページの最後のキーより後から始まるため、ループ内で読み取った行を更新または削除できます:
 
 ```rust
 use laravel::db::{self, col, values};
@@ -667,7 +667,7 @@ db::table("users").order_by(col("created_at").desc()).order_by("name");
 ```
 
 <!-- `latest` and `oldest` sort by a date column, newest or oldest first, which covers most feeds and activity logs: -->
-`latest` と `oldest` は日付カラムを新しい順または古い順に並べ、多くのフィードやアクティビティログに使えます。
+`latest` と `oldest` は日付カラムで新しい順または古い順に並べ替えます。これで、ほとんどのフィードやアクティビティログに対応できます:
 
 ```rust
 db::table("logins").latest("created_at").limit(10);

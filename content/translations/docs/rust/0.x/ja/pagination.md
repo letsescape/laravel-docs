@@ -464,7 +464,7 @@ let users = User::query()
 ### Rendering links with Inertia
 
 <!-- Pass the paginator as a prop, such as `props! { users }`, and render its `links` with Inertia's `Link` component. The "Previous" and "Next" labels contain HTML entities, so render labels as HTML: -->
-`props! { users }` のようにページネータをpropとして渡し、Inertiaの `Link` コンポーネントで `links` を描画します。前へ・次へのラベルにはHTMLエンティティが含まれるため、HTMLとして描画してください。
+ページネーターを`props! { users }`などのpropとして渡し、その`links`をInertiaの`Link`コンポーネントで描画します。「Previous」と「Next」のラベルにはHTMLエンティティが含まれるため、ラベルをHTMLとして描画します。
 
 ```tsx
 import { Link } from '@inertiajs/react';

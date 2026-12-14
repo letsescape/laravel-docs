@@ -33,10 +33,10 @@
 ## Introduction
 
 <!-- Sometimes you need to store a secret that you'll read back later, such as a user's API token for another service. A [hash](hashing.md) won't do, because you can't get the value back from it. The `laravel::crypt` module encrypts values with AES-256 and signs each one with a message authentication code (MAC), so a value that someone has changed fails to decrypt. -->
-別のサービス用のユーザーのAPIトークンなど、後で読み出す秘密情報を保存する必要がある場合があります。[hash](hashing.md)では元の値を取り戻せないため、この用途には使えません。`laravel::crypt`モジュールはAES-256で値を暗号化し、メッセージ認証コード（MAC）で各値に署名するため、誰かが変更した値は復号に失敗します。
+別のサービスのユーザー API トークンなど、後で読み戻す必要がある秘密の値を保存することがあります。[hash](hashing.md) からは元の値を取り戻せないため、この用途には使えません。`laravel::crypt` モジュールは AES-256 で値を暗号化し、各値にメッセージ認証コード（MAC）で署名するため、改ざんされた値は復号に失敗します。
 
 <!-- Laravel also uses the encrypter for your [cookies](cookies.md), including the session cookie, so your application depends on it even if you never call the module yourself. -->
-LaravelはセッションCookieを含む[cookies](cookies.md)にも暗号化機能を使用するため、このモジュールを自分で呼び出すことがなくても、アプリケーションはこの機能に依存しています。
+Laravel はセッション Cookie を含む [cookies](cookies.md) にも暗号化機能を使います。そのため、モジュールを直接呼び出さなくても、アプリケーションは暗号化機能に依存します。
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -60,10 +60,10 @@ cargo run -- key:generate
 ### Rotating your encryption key
 
 <!-- If you change your application's key, every encrypted cookie becomes unreadable, including the session cookie, so all your users are logged out. Anything else you encrypted with the old key can't be decrypted either. -->
-アプリケーションのキーを変更すると、セッションCookieを含むすべての暗号化されたCookieが読み取れなくなるため、すべてのユーザーがログアウトされます。古いキーで暗号化した他のものも復号できなくなります。
+アプリケーションのキーを変更すると、セッション Cookie を含むすべての暗号化 Cookie が読み取れなくなり、全ユーザーがログアウトします。古いキーで暗号化した他の値も復号できなくなります。
 
 <!-- To avoid this, list your old keys in `APP_PREVIOUS_KEYS`, separated by commas, exactly as they were set in `APP_KEY`: -->
-これを避けるには、`APP_KEY`に設定されていたとおりの古いキーを、カンマで区切って`APP_PREVIOUS_KEYS`に列挙してください。
+これを防ぐには、古いキーを `APP_KEY` に設定していたときの形式のまま、カンマ区切りで `APP_PREVIOUS_KEYS` に登録します。
 
 ```ini
 APP_KEY="base64:J63qRTDLub5NuZvP+kb8YIorGS6qFYHKVo6u7179stY="
@@ -71,10 +71,10 @@ APP_PREVIOUS_KEYS="base64:2nLsGFGzyoae2ax3EF2Lyq/hH6QghBGLIq5uL+Gp8/w="
 ```
 
 <!-- Laravel always encrypts with the current key. To decrypt, it tries the current key first, then each previous key, so your users stay logged in, and the signed URLs and password reset links you've already sent keep working. -->
-Laravel は常に現在のキーで暗号化します。復号時には、まず現在のキーを試し、その後に以前のキーをそれぞれ試すため、ユーザーはログイン状態を維持でき、すでに送信した署名付き URL やパスワードリセットリンクも引き続き機能します。
+Laravel は常に現在のキーで暗号化します。復号時は現在のキーを最初に試し、その後に古いキーを順番に試します。そのため、ユーザーのログイン状態が維持され、すでに送信した署名付き URL とパスワードリセットリンクも引き続き機能します。
 
 <!-- To rotate the key, copy the current `APP_KEY` into `APP_PREVIOUS_KEYS`, then generate a new key. `key:generate` refuses to replace a key that's already set, so pass `--force`: -->
-キーをローテーションするには、現在の `APP_KEY` を `APP_PREVIOUS_KEYS` にコピーしてから、新しいキーを生成します。`key:generate` はすでに設定されているキーの置き換えを拒否するため、`--force` を指定してください。
+キーをローテーションするには、現在の `APP_KEY` を `APP_PREVIOUS_KEYS` にコピーしてから、新しいキーを生成します。`key:generate` は設定済みのキーの置き換えを拒否するため、`--force` を指定してください。
 
 ```shell
 cargo run -- key:generate --force
@@ -91,7 +91,7 @@ cargo run -- key:generate --force
 アプリケーションが保存する機密情報の多くは、ユーザーが設定ページに貼り付ける API トークンなど、モデル内に存在します。フィールドを `Encrypted<String>` として宣言すると、Laravel は作成や更新で値を書き込むたびに暗号化し、クエリでモデルを読み込むたびに復号します。コードでは平文の値を扱い、データベースには暗号文だけが保存されます。
 
 <!-- Ciphertext is longer than the value it encrypts, and its length varies, so give the column a `text` type in its migration, such as `table.text("github_token").nullable()`. Then declare the field on the model: -->
-暗号文は暗号化する値よりも長く、その長さも変わるため、マイグレーションでは `table.text("github_token").nullable()` のように、カラムに `text` 型を指定してください。その後、モデルでフィールドを宣言します。
+暗号文は元の値より長く、長さも変動します。そのため、マイグレーションでは `table.text("github_token").nullable()` のようにカラムを `text` 型にしてください。続いてモデルにフィールドを宣言します。
 
 ```rust
 // src/models/user.rs
@@ -161,7 +161,7 @@ pub async fn sync(user: Authenticated<User>) -> laravel::Result<Redirect> {
 ### Lists and structs
 
 <!-- To encrypt a list or a map, declare the field as `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, or `Encrypted<serde_json::Value>`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes: -->
-リストやマップを暗号化するには、フィールドを`Encrypted<Vec<T>>`、`Encrypted<HashMap<K, V>>`、または`Encrypted<serde_json::Value>`として宣言します。LaravelはそのJSONを暗号化します。このフィールドには、ユーザーの二要素認証のリカバリーコードが格納されます。
+リストやマップを暗号化するには、フィールドを `Encrypted<Vec<T>>`、`Encrypted<HashMap<K, V>>`、`Encrypted<serde_json::Value>` として宣言します。Laravel がその JSON を暗号化します。次のフィールドはユーザーの二要素認証のリカバリーコードを保持します。
 
 ```rust
 use laravel::crypt::Encrypted;
@@ -171,7 +171,7 @@ pub recovery_codes: Option<Encrypted<Vec<String>>>,
 ```
 
 <!-- A create or an update takes the plain list, as in `update!(user { recovery_codes: codes })`, and the loaded field derefs to it, so `user.recovery_codes.as_ref().map(|codes| codes.len())` counts the codes. -->
-作成や更新では、`update!(user { recovery_codes: codes })`のように通常のリストを受け取ります。読み込まれたフィールドは参照外しによってそのリストにアクセスできるため、`user.recovery_codes.as_ref().map(|codes| codes.len())`でコードの数を数えられます。
+作成・更新では、`update!(user { recovery_codes: codes })` のように平文のリストを渡します。読み込まれたフィールドはそのリストへ逆参照できるため、`user.recovery_codes.as_ref().map(|codes| codes.len())` でコード数を数えられます。
 
 <!-- To encrypt a struct of your own, derive [`db::Json`](models.md#column-types-of-your-own) on it, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment: -->
 独自の構造体を暗号化するには、JSONカラムの場合と同様に、その構造体で[`db::Json`](models.md#column-types-of-your-own)を導出します。ここでは、プロジェクトが各デプロイ後に呼び出すWebhookのURLと署名用シークレットを保存します。
@@ -289,7 +289,7 @@ pub async fn store(
 ### Decrypting a value
 
 <!-- You may decrypt a value with `decrypt_string`. It returns an error when the value can't be decrypted, such as when someone changed it, or when it was encrypted with a key you no longer have. This handler decrypts the token that the handler above stored, to sync the user's repositories: -->
-`decrypt_string`で値を復号できます。誰かが値を変更した場合や、すでに手元にないキーで暗号化されている場合など、値を復号できないときはエラーを返します。このハンドラーは、ユーザーのリポジトリを同期するために、上のハンドラーが保存したトークンを復号します。
+`decrypt_string` で値を復号できます。値が変更されている場合や、すでに失われたキーで暗号化された場合など、復号できないとエラーを返します。次のハンドラーは、上のハンドラーが保存したトークンを復号してユーザーのリポジトリを同期します。
 
 ```rust
 use laravel::auth::Authenticated;
@@ -312,14 +312,14 @@ pub async fn sync(user: Authenticated<User>) -> laravel::Result<Redirect> {
 ```
 
 <!-- When you don't need to handle the failure, return it with `crypt::decrypt_string(encrypted)?`, and the request gets a server error instead. -->
-失敗を処理する必要がない場合は、`crypt::decrypt_string(encrypted)?`でそのエラーを返すと、リクエストには代わりにサーバーエラーが返されます。
+失敗を個別に処理する必要がなければ、`crypt::decrypt_string(encrypted)?` で返せます。この場合、リクエストにはサーバーエラーが返されます。
 
 <a name="encrypting-other-types"></a>
 <!-- ### Encrypting other types -->
 ### Encrypting other types
 
 <!-- To encrypt a value that isn't a string, such as a struct, use `encrypt`. It encrypts any value that implements `Serialize`, as JSON, and `decrypt` turns it back into your type. This [social login](social-login.md) callback stores the tokens GitHub issues, in a nullable `github_token` column: -->
-構造体など、文字列以外の値を暗号化するには、`encrypt`を使用します。`Serialize`を実装する任意の値をJSONとして暗号化し、`decrypt`が元の型に戻します。この[social login](social-login.md)コールバックは、GitHubが発行するトークンを、NULLを許容する`github_token`カラムに保存します。
+構造体など文字列以外の値を暗号化するには `encrypt` を使います。`Serialize` を実装する値を JSON として暗号化し、`decrypt` で元の型に戻せます。次の [social login](social-login.md) コールバックは、GitHub が発行したトークンを null 許容の `github_token` カラムに保存します。
 
 ```rust
 use laravel::auth::Authenticated;
@@ -340,7 +340,7 @@ pub async fn github_callback(Authenticated(mut user): Authenticated<User>) -> la
 ```
 
 <!-- When you read the column back, name the type that `decrypt` should return: -->
-カラムの値を読み戻すときは、`decrypt`が返す型を指定します。
+カラムを読み戻す際に、`decrypt` が返す型を指定します。
 
 ```rust
 if let Some(encrypted) = &user.github_token {

@@ -78,7 +78,7 @@ impl InvoicePaid {
 ```
 
 <!-- Each method's second argument is the notifiable that receives the message, here a `&User`. Every method in one `impl` takes the same notifiable type. To send the notification to teams too, write a second `#[notification]` impl whose methods take `&Team`, as the [Slack example](#slack-messages) does. -->
-各メソッドの第2引数は、メッセージを受け取る通知対象で、ここでは`&User`です。1つの`impl`内のすべてのメソッドは、同じ通知対象の型を受け取ります。チームにも通知を送信するには、[Slack example](#slack-messages)と同様に、各メソッドが`&Team`を受け取る2つ目の`#[notification]` implを記述してください。
+各メソッドの第2引数は、メッセージを受け取る通知先で、ここでは `&User` です。1つの `impl` 内のすべてのメソッドは、同じ通知先の型を受け取ります。チームにも通知を送信するには、[Slack example](#slack-messages) と同様に、メソッドが `&Team` を受け取る2つ目の `#[notification]` impl を記述してください。
 
 <!-- Laravel calls these methods once for each notifiable, in the code that sends the notification, even when you queue it. URLs, configuration, and [context values](context.md) come from that code. The methods can't be `async`, so load what they need before you send. A method that can fail, such as one that builds a route URL, may return a `laravel::Result` of its message instead. An error fails the send before any message goes out. -->
 Laravelは、通知をキューに入れる場合でも、通知を送信するコード内で、通知対象ごとにこれらのメソッドを1回ずつ呼び出します。URL、設定、[context values](context.md)は、そのコードから取得されます。これらのメソッドは`async`にできないため、送信する前に必要なものを読み込んでください。ルートURLを構築するメソッドなど、失敗する可能性があるメソッドは、代わりにメッセージを`laravel::Result`で返すことができます。エラーが発生すると、メッセージが1つも送信される前に送信処理が失敗します。
@@ -112,7 +112,7 @@ Laravel は通知先のアドレスをメールの宛先に追加するため、
 ### SMS messages
 
 <!-- `sms` returns the text as a `String` or a `&str`, which goes out from your `SMS_FROM` number. To send from another number, return an `sms::Message` instead: -->
-`sms`はテキストを`String`または`&str`として返し、それが`SMS_FROM`の番号から送信されます。別の番号から送信するには、代わりに`sms::Message`を返してください。
+`sms` は `SMS_FROM` の番号から送るテキストを `String` または `&str` で返します。別の番号から送信するには `sms::Message` を返します。
 
 ```rust
 use laravel::sms;
@@ -186,7 +186,7 @@ impl ReceivesSlack for Team {
 これらのメソッドのいずれかが`None`を返すと、送信処理はエラーを出さずに、その通知先の該当チャンネルをスキップします。電話番号を登録せずにサインアップしたユーザーにも、メールは届きます。
 
 <!-- A notifiable needs an implementation for every channel its notifications build. Sending `InvoicePaid` to a type without `ReceivesSms` doesn't compile. -->
-通知対象には、その通知が構築するすべてのチャネルの実装が必要です。`ReceivesSms`を持たない型に`InvoicePaid`を送信するコードはコンパイルできません。
+通知先は、通知がメッセージを作るすべてのチャネルを実装する必要があります。`ReceivesSms` のない型へ `InvoicePaid` を送信するコードはコンパイルできません。
 
 <a name="sending-notifications"></a>
 <!-- ## Sending notifications -->
@@ -233,7 +233,7 @@ notification::to(teams.as_slice()).send(InvoicePaid { invoice }).await?;
 ### Queueing notifications
 
 <!-- `queue` sends the messages from a [queue worker](queues.md#running-the-worker), which retries each message when its provider fails, so start a worker before you queue notifications. Before you await `queue`, you may delay the messages and choose the queue their jobs go to: -->
-`queue`は[queue worker](queues.md#running-the-worker)からメッセージを送信し、プロバイダーで障害が発生した場合は各メッセージを再試行するため、通知をキューに入れる前にワーカーを起動してください。`queue`をawaitする前に、メッセージを遅延させ、そのジョブを入れるキューを選択できます。
+`queue` は [queue worker](queues.md#running-the-worker) からメッセージを送信し、プロバイダが失敗すると各メッセージを再試行します。通知をキューに入れる前にワーカーを起動してください。`queue` を await する前に、送信を遅らせたりジョブのキューを指定したりできます。
 
 ```rust
 use laravel::time::ToSpan;
@@ -284,7 +284,7 @@ impl InvoicePaid {
 ## Package channels
 
 <!-- Your users may want notifications where Laravel has no channel, such as Discord. A package can add that channel, and your notifications build its messages next to their email and text messages. -->
-ユーザーは、Discord など、Laravel にチャネルがない場所で通知を受け取りたい場合があります。パッケージでそのチャネルを追加すれば、通知はメールやテキストメッセージと並べて、そのチャネルのメッセージを構築できます。
+ユーザーが Discord など Laravel に標準チャネルがない場所での通知を望むことがあります。パッケージでチャネルを追加すると、メールや SMS と一緒にそのメッセージも作成できます。
 
 <a name="sending-through-a-package-channel"></a>
 <!-- ### Sending through a package channel -->
@@ -328,7 +328,7 @@ impl Receives<Discord> for User {
 ### Writing a channel
 
 <!-- A channel is a unit struct with `#[notification::channel]` on its `impl`. The `impl` holds an async `send` function that takes a route and a message, and returns once the provider accepts the message. This is the Discord channel the package would provide: -->
-チャネルは、`impl` に `#[notification::channel]` を付けたユニット構造体です。`impl` には、ルートとメッセージを受け取り、プロバイダーがメッセージを受け入れると戻る非同期の `send` 関数を定義します。パッケージが提供する Discord チャネルは次のようになります。
+チャネルは `impl` に `#[notification::channel]` を付けたユニット構造体です。`impl` にはルートとメッセージを受け取り、プロバイダが受け付けると戻る非同期 `send` 関数を定義します。パッケージで提供する Discord チャネルの例です。
 
 ```rust
 use laravel::http::client;
@@ -380,7 +380,7 @@ impl Discord {
 ## Testing
 
 <!-- Most tests should check that your code sent a notification, not that a provider delivered it. `notification::fake()` records notifications instead of sending them. The fake still builds and renders each message as a real send would, so a template error or an invalid phone number fails the test: -->
-ほとんどのテストでは、プロバイダーが通知を配信したことではなく、コードが通知を送信したことを確認すべきです。`notification::fake()` は通知を送信せずに記録します。フェイクでも、実際の送信と同じように各メッセージを構築してレンダリングするため、テンプレートのエラーや無効な電話番号があるとテストは失敗します。
+多くのテストでは、プロバイダによる配信ではなく、コードが通知を送ったことを検証します。`notification::fake()` は実際に送信せず通知を記録します。ただし実際の送信と同じように各メッセージを構築してレンダリングするため、テンプレートのエラーや無効な電話番号ではテストが失敗します。
 
 ```rust
 use laravel::model::create;

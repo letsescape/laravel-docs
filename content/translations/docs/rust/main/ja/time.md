@@ -79,7 +79,7 @@ now.weekday();       // Monday
 ### Timezones
 
 <!-- Laravel has no application-wide timezone setting. Its clock, time travel in tests, and [scheduled tasks](scheduling.md#timezones) all use UTC. Keep your dates in UTC while you calculate and store them, and convert them with `in_tz` when you show a user their local time: -->
-Laravel には、アプリケーション全体のタイムゾーン設定はありません。時計、テストでのタイムトラベル、[scheduled tasks](scheduling.md#timezones) はすべて UTC を使用します。日付の計算と保存には UTC を使い、ユーザーに現地時刻を表示するときに `in_tz` で変換してください。
+Laravel にはアプリケーション全体のタイムゾーン設定がありません。時計、テストの時間移動、[scheduled tasks](scheduling.md#timezones) はすべて UTC を使います。計算と保存は UTC で行い、ユーザーに現地時刻を表示するときに `in_tz` で変換してください。
 
 ```rust
 let chicago = laravel::now().in_tz("America/Chicago")?;
@@ -93,7 +93,7 @@ Jiff には IANA タイムゾーンデータベースが含まれているため
 ## Formatting dates
 
 <!-- To show a date, call `format` with `strftime`'s `%` directives: -->
-日付を表示するには、`strftime` の `%` ディレクティブを指定して `format` を呼び出します。
+日付を表示するには、`strftime` の `%` 指定子を使って `format` を呼び出します。
 
 ```rust
 use laravel::time::Dates;
@@ -107,7 +107,7 @@ now.format("%Y-%m-%d");          // 2026-10-05
 ```
 
 <!-- Jiff's documentation lists [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/). `format` panics on an invalid format, so cover the formats you write with a test. A `Timestamp` formats in UTC, so convert it with `in_tz` first to show a user's local time. -->
-Jiff のドキュメントには [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/) が記載されています。`format` は無効な書式を指定するとパニックになるため、記述した書式をテストで検証してください。`Timestamp` は UTC で書式設定されるため、ユーザーの現地時刻を表示するには、まず `in_tz` で変換してください。
+Jiff のドキュメントには [every directive](https://docs.rs/jiff/latest/jiff/fmt/strtime/) が一覧されています。無効な書式では `format` がパニックを起こすため、使用する書式をテストしてください。`Timestamp` は UTC で書式設定されるので、ユーザーの現地時刻を表示するには先に `in_tz` で変換します。
 
 <a name="dates-in-views"></a>
 <!-- ### Dates in views -->
@@ -128,7 +128,7 @@ Jiff のドキュメントには [every directive](https://docs.rs/jiff/latest/j
 ## Date arithmetic
 
 <!-- To find the date a week from now or three days ago, call `plus` or `minus` with a span. Each returns a new date and leaves the original as it was. `ToSpan`, which the prelude also imports, builds spans from integers in any unit: -->
-今から1週間後や3日前の日付を求めるには、期間を指定して `plus` または `minus` を呼び出します。どちらも新しい日付を返し、元の日付はそのまま保持します。prelude でもインポートされる `ToSpan` は、任意の単位の整数から期間を作成します:
+1 週間後や 3 日前の日付を求めるには、期間を渡して `plus` または `minus` を呼び出します。どちらも元の日付を変更せず新しい日付を返します。prelude に含まれる `ToSpan` は、整数から各種単位の期間を作成します。
 
 ```rust
 use laravel::time::{Dates, ToSpan};
@@ -297,7 +297,7 @@ Jiffの型はSerdeをサポートしています。`Timestamp`は、`"2026-10-05
 ## Testing
 
 <!-- To test code that depends on the time, such as the trial in [Comparing dates](#comparing-dates), move the application's clock forward with `travel` instead of waiting: -->
-[Comparing dates](#comparing-dates)のトライアルのように、時刻に依存するコードをテストするには、待機する代わりに`travel`でアプリケーションの時計を進めます。
+[Comparing dates](#comparing-dates) の試用期間など、時刻に依存するコードをテストするには、待機する代わりに `travel` でアプリケーションの時計を進めます。
 
 ```rust
 use app::models::User;

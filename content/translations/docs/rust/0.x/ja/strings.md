@@ -141,7 +141,7 @@ preludeをインポートしないファイルでは、`use laravel::str::Str` �
 | `"Hello   world".word_count()` | `2` |
 
 <!-- `limit` and `words` add the ending only when they cut the string, and the ending doesn't count toward the limit. `excerpt` returns the phrase with up to `radius` characters on each side, or `None` when the phrase isn't there. -->
-`limit` と `words` は文字列を切り詰めたときだけ末尾文字列を追加し、その末尾文字列は制限に含めません。`excerpt` はフレーズとその両側最大 `radius` 文字を返し、フレーズがない場合は `None` を返します。
+`limit` と `words` は、文字列を切り詰める場合にのみ末尾の文字列を追加し、その末尾の文字列は制限にカウントされません。`excerpt` は、フレーズの前後それぞれに最大 `radius` 文字を含めて返し、フレーズが存在しない場合は `None` を返します。
 
 <a name="padding-masking-and-cleaning"></a>
 <!-- ### Padding, masking, and cleaning -->

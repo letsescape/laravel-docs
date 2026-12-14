@@ -64,7 +64,7 @@ LOG_LEVEL=info,laravel::sms=debug
 ### Telnyx
 
 <!-- Create an API key in the Telnyx portal, then select the `telnyx` sender: -->
-Telnyx ポータルで API キーを作成し、`telnyx` センダーを選択します:
+TelnyxポータルでAPIキーを作成し、`telnyx` 送信者を選択してください。
 
 ```ini
 SMS_SENDER=telnyx
@@ -73,10 +73,10 @@ TELNYX_KEY=KEY0123
 ```
 
 <!-- Telnyx needs to know which number a message comes from, so set `SMS_FROM`, `TELNYX_MESSAGING_PROFILE_ID`, or both. With only a messaging profile, Telnyx picks a number from the profile's number pool. -->
-Telnyx はメッセージの送信元番号を把握する必要があるため、`SMS_FROM`、`TELNYX_MESSAGING_PROFILE_ID`、またはその両方を設定してください。メッセージングプロファイルのみを設定した場合、Telnyx はそのプロファイルの番号プールから番号を選択します。
+Telnyxにはメッセージの送信元番号が必要なため、`SMS_FROM`、`TELNYX_MESSAGING_PROFILE_ID`、または両方を設定してください。メッセージングプロファイルのみの場合、Telnyxはそのプロファイルの番号プールから番号を選びます。
 
 <!-- `send` returns once Telnyx accepts a message, but a carrier may still refuse to deliver it. US carriers, for example, block messages from numbers that aren't registered for 10DLC. You'll find those failures in the message's status in the Telnyx portal, not in an error from `send`. -->
-`send` は Telnyx がメッセージを受け付けると戻りますが、その後も通信事業者が配信を拒否する可能性があります。たとえば、米国の通信事業者は、10DLC に登録されていない番号からのメッセージをブロックします。こうした失敗は、`send` からのエラーではなく、Telnyx ポータルのメッセージステータスで確認できます。
+`send` はTelnyxがメッセージを受け付けると戻りますが、通信事業者が配信を拒否する場合もあります。たとえば米国の通信事業者は、10DLCに登録されていない番号からのメッセージをブロックします。これらの失敗は `send` のエラーではなく、Telnyxポータルのメッセージステータスで確認できます。
 
 <a name="adding-senders"></a>
 <a name="choosing-a-sender"></a>
@@ -139,7 +139,7 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 ```
 
 <!-- `send` waits for the provider to accept the message. To send from a number other than `SMS_FROM`, pass an `sms::Message`: -->
-`send` は、プロバイダーがメッセージを受け付けるまで待機します。`SMS_FROM` 以外の番号から送信するには、`sms::Message` を渡します:
+`send` はプロバイダーがメッセージを受け付けるまで待機します。`SMS_FROM` 以外の番号から送信するには、`sms::Message` を渡してください。
 
 ```rust
 use laravel::sms::{self, Message};
@@ -181,7 +181,7 @@ sms::to("+15555550123")
 ```
 
 <!-- The job holds the message encrypted with your application key, so you may queue sign-in codes. Like every job, it waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it. A retry doesn't text the customer twice, because every attempt sends Telnyx the same idempotency key. -->
-ジョブはアプリケーションキーで暗号化されたメッセージを保持するため、サインインコードをキューに入れることができます。他のすべてのジョブと同様に、現在の [database transaction](queues.md#database-transactions) がコミットされるまで待機し、ロールバックされると破棄されます。毎回の試行で同じ冪等性キーを Telnyx に送信するため、再試行しても顧客に SMS が二重に送信されることはありません。
+ジョブはアプリケーションキーで暗号化したメッセージを保持するため、サインインコードもキューに入れられます。他のジョブと同様、現在の[database transaction](queues.md#database-transactions)がコミットされるまで待機し、ロールバックされると破棄されます。各試行で同じ冪等性キーをTelnyxに送るため、再試行によって顧客に二重送信されることはありません。
 
 <a name="testing"></a>
 <!-- ## Testing -->
@@ -210,7 +210,7 @@ async fn customers_hear_when_their_order_ships(app: Application) -> laravel::Res
 ```
 
 <!-- The fake counts `send` as sent and `queue` as queued, and has assertions for each: -->
-フェイクは `send` を送信済み、`queue` をキューに追加済みとして数え、それぞれに対応するアサーションを提供します:
+fakeは `send` を送信済み、`queue` をキュー登録済みとして数え、それぞれのアサーションを提供します。
 
 <!--
 | Method | Asserts or returns |
@@ -220,15 +220,15 @@ async fn customers_hear_when_their_order_ships(app: Application) -> laravel::Res
 | `assert_nothing_sent()` | No message was sent or queued |
 | `sent()`, `queued()` | Each sent, or queued, message, in order |
 -->
-| メソッド | アサート内容または戻り値 |
+| メソッド | 検証内容または戻り値 |
 | --- | --- |
-| `assert_sent_where(predicate)`, `assert_queued_where(predicate)` | 送信済み、またはキューに登録済みのメッセージが述語に一致する |
-| `assert_sent_times(count)`, `assert_queued_times(count)` | 送信された、またはキューに追加されたメッセージがちょうど`count`件である |
-| `assert_nothing_sent()` | メッセージが送信もキューへの追加もされていない |
-| `sent()`, `queued()` | 送信済み、またはキューに追加済みの各メッセージ（順番どおり） |
+| `assert_sent_where(predicate)`, `assert_queued_where(predicate)` | 送信済みまたはキュー登録済みメッセージが条件に一致する |
+| `assert_sent_times(count)`, `assert_queued_times(count)` | 正確に `count` 件のメッセージが送信またはキュー登録された |
+| `assert_nothing_sent()` | 送信またはキュー登録されたメッセージがない |
+| `sent()`, `queued()` | 送信済みまたはキュー登録済みの各メッセージを順番に返す |
 
 <!-- The predicate receives the message, with `to()`, `from()`, and `text()`. A queued message also has `connection()`, `queue()`, and `delay()`, so you may check where its job would go: -->
-述語は、`to()`、`from()`、`text()`を持つメッセージを受け取ります。キューに入れられたメッセージには`connection()`、`queue()`、`delay()`もあるため、そのジョブの送信先を確認できます:
+条件関数は `to()`、`from()`、`text()` を持つメッセージを受け取ります。キュー登録済みのメッセージには `connection()`、`queue()`、`delay()` もあり、ジョブの送信先を確認できます。
 
 ```rust
 sms.assert_queued_where(|message| message.queue() == "sms" && message.delay() == 5.minutes());

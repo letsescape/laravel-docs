@@ -68,7 +68,7 @@ MICROSOFT_CLIENT_SECRET=
 アプリケーションを作成するとき、コンソールではコールバック URL も求められます。これは、ユーザーがアプリケーションを承認した後に、プロバイダーがユーザーを送り返す先です。Laravel は、`https://example.com/auth/google/callback` のように、アプリケーションの URL 上の `/auth/{provider}/callback` を想定しています。ローカル開発では、`http://localhost:8000/auth/google/callback` も登録してください。
 
 <!-- To use another callback URL, set `GOOGLE_REDIRECT_URI`, `GITHUB_REDIRECT_URI`, or `MICROSOFT_REDIRECT_URI` to the URL you registered with the provider, and give your [callback route](#routing) the same path. A path on its own is relative to your application's URL: -->
-別のコールバック URL を使うには、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、または `MICROSOFT_REDIRECT_URI` にプロバイダーに登録した URL を設定し、[callback route](#routing) にも同じパスを指定してください。パスだけを指定した場合は、アプリケーションの URL からの相対パスになります。
+別のコールバック URL を使用するには、`GOOGLE_REDIRECT_URI`、`GITHUB_REDIRECT_URI`、または `MICROSOFT_REDIRECT_URI` にプロバイダーに登録した URL を設定し、[callback route](#routing) にも同じパスを指定してください。パスのみを指定した場合は、アプリケーションの URL からの相対パスになります:
 
 ```ini
 GOOGLE_REDIRECT_URI=/login/google/callback
@@ -79,24 +79,24 @@ GOOGLE_REDIRECT_URI=/login/google/callback
 ### Google
 
 <!-- In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create an **OAuth client ID** of type **Web application**, and add your callback URL under **Authorized redirect URIs**. -->
-[Google Cloud console](https://console.cloud.google.com/apis/credentials) で、種類が **ウェブ アプリケーション**の **OAuth クライアント ID** を作成し、**承認済みのリダイレクト URI** にコールバック URL を追加します。
+[Google Cloud console](https://console.cloud.google.com/apis/credentials) で、種類が **ウェブ アプリケーション** の **OAuth クライアント ID** を作成し、**承認済みのリダイレクト URI** にコールバック URL を追加します。
 
 <a name="github"></a>
 <!-- ### GitHub -->
 ### GitHub
 
 <!-- In your GitHub settings, open **Developer settings**, then **OAuth Apps**, and create a new application. Its **Authorization callback URL** is your callback URL. -->
-GitHub の設定で、**開発者設定**、**OAuth アプリ**の順に開き、新しいアプリケーションを作成します。その**認可コールバック URL** が、あなたのコールバック URL です。
+GitHub の設定で **開発者設定**、**OAuth アプリ** の順に開き、新しいアプリケーションを作成します。**認可コールバック URL** にコールバック URL を指定します。
 
 <a name="microsoft"></a>
 <!-- ### Microsoft -->
 ### Microsoft
 
 <!-- In the Microsoft Entra admin center, open **App registrations** and register a new application. Add your callback URL as a **Web** redirect URI, then create a client secret under **Certificates & secrets**. -->
-Microsoft Entra 管理センターで **アプリの登録** を開き、新しいアプリケーションを登録します。コールバック URL を **Web** リダイレクト URI として追加し、**証明書とシークレット** でクライアント シークレットを作成します。
+Microsoft Entra 管理センターで **アプリの登録** を開き、新しいアプリケーションを登録します。コールバック URL を **Web** リダイレクト URI として追加し、**証明書とシークレット** でクライアントシークレットを作成します。
 
 <!-- The **Supported account types** you pick must match `MICROSOFT_TENANT`: -->
-選択する **サポートされているアカウントの種類** は、`MICROSOFT_TENANT` と一致している必要があります:
+選択する **サポートされているアカウントの種類** は `MICROSOFT_TENANT` と一致させる必要があります。
 
 <!--
 | `MICROSOFT_TENANT` | Who can log in |
@@ -170,7 +170,7 @@ pub struct User {
 ```
 
 <!-- Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md). -->
-パスワードを持つユーザーは、引き続きログインフォームを使用できます。プロバイダー経由で登録したユーザーは、[password reset](passwords.md) でパスワードを設定するまで、フォームからログインできません。
+パスワードを持つユーザーには、引き続きログインフォームが使えます。プロバイダ経由で登録したユーザーは、[password reset](passwords.md) でパスワードを設定するまでフォームからログインできません。
 
 <a name="authentication"></a>
 <!-- ## Authentication -->
@@ -214,7 +214,7 @@ pub async fn redirect(Params(provider): Params<Provider>) -> laravel::Result<Red
 `Params<Provider>` は `google`、`github`、`microsoft` を受け付けるため、それ以外のプロバイダーへのリクエストには `404` が返されます。クライアント ID とシークレットを設定していないプロバイダーにも `404` が返され、ログの警告に設定すべき変数名が示されます。
 
 <!-- Link to the redirect route from your login page. Inertia's `<Link>` works as well as a plain `<a>` tag. For a `<Link>` visit, `social::redirect` tells Inertia to leave your application with a full page load, since a background request can't follow the redirect to the provider: -->
-ログインページからリダイレクトルートへのリンクを設置します。通常の `<a>` タグと同様に、Inertia の `<Link>` も使えます。`<Link>` によるアクセスでは、バックグラウンドリクエストがプロバイダーへのリダイレクトをたどれないため、`social::redirect` はページ全体を読み込んでアプリケーションから離れるよう Inertia に指示します。
+ログインページからリダイレクトルートへリンクします。Inertia の `<Link>` は、通常の `<a>` タグと同様に使用できます。`<Link>` での遷移では、バックグラウンドリクエストがプロバイダへのリダイレクトを追えないため、`social::redirect` は Inertia にページ全体を読み込んでアプリケーション外へ移動するよう指示します。
 
 ```tsx
 import { Link } from "@inertiajs/react";
@@ -298,7 +298,7 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
 ### Linking existing accounts
 
 <!-- Someone who signed up with a password may later click **Continue with Google**. The handler above finds their account by email address, links it to their Google account, and logs them in. -->
-パスワードを使って登録したユーザーが、後から **Google で続行** をクリックすることがあります。上記のハンドラーは、メールアドレスでそのユーザーのアカウントを検索し、Google アカウントに紐付けてログインさせます。
+パスワードで登録したユーザーが、後から **Google で続行** をクリックする場合があります。上のハンドラーはメールアドレスから既存アカウントを探し、Google アカウントと連携してログインさせます。
 
 <!-- Before it links an account whose email address your application never verified, the handler removes the account's password. Without that step, an attacker could sign up with someone else's address and a password of their choosing, wait for the address's owner to log in with Google, and then log in to the owner's account with that password. Removing the password also logs out every session and remember cookie made with it. The provider just proved who owns the address, so the handler marks it verified. If the owner wants a password, they can set one with a [password reset](passwords.md). -->
 アプリケーションでメールアドレスを一度も確認していないアカウントを紐付ける前に、ハンドラーはそのアカウントのパスワードを削除します。この手順がなければ、攻撃者は他人のアドレスと自分で選んだパスワードで登録し、そのアドレスの所有者が Google でログインするのを待ってから、そのパスワードで所有者のアカウントにログインできてしまいます。パスワードを削除すると、そのパスワードで作成されたすべてのセッションとログイン状態を保持する Cookie もログアウトされます。プロバイダーがアドレスの所有者を証明したので、ハンドラーはそのアドレスを確認済みとしてマークします。所有者がパスワードを希望する場合は、[password reset](passwords.md) で設定できます。
@@ -401,7 +401,7 @@ let company = profile.raw["company"].as_str();
 自分の組織の Microsoft アカウントだけがログインできるようにするには、[`MICROSOFT_TENANT`](#microsoft) にテナント ID を設定してください。すると、Microsoft はそれ以外のすべてのユーザーを拒否します。
 
 <!-- Google needs a check in your callback handler, right after `social::user` returns the profile. Google Workspace accounts carry their domain in the `hd` claim, which personal accounts don't have: -->
-Google では、`social::user` がプロフィールを返した直後に、コールバックハンドラー内でチェックする必要があります。Google Workspace アカウントでは、`hd` クレームにドメインが含まれますが、個人アカウントにはこのクレームがありません。
+Google では、`social::user` がプロフィールを返した直後にコールバックハンドラーで検証します。Google Workspace アカウントは `hd` クレームにドメインを持ち、個人アカウントにはこのクレームがありません。
 
 ```rust
 laravel::abort_if(provider == Provider::Google && profile.raw["hd"] != "example.com", 403)?;
@@ -415,10 +415,10 @@ laravel::abort_if(provider == Provider::Google && profile.raw["hd"] != "example.
 ## Testing
 
 <!-- Your tests shouldn't log in to Google. `social::fake()` replaces every provider for as long as you hold the handle it returns. While it does, `social::redirect` sends the user to a fake URL, and `social::user` returns the user you give it, without asking the provider or checking the session. -->
-テストで Google にログインすべきではありません。`social::fake()` は、返されたハンドルを保持している間、すべてのプロバイダーを置き換えます。その間、`social::redirect` はユーザーを偽の URL に送り、`social::user` はプロバイダーへの問い合わせやセッションのチェックを行わずに、指定したユーザーを返します。
+テストでは Google にログインしないでください。`social::fake()` は、返したハンドルを保持する間、すべてのプロバイダを置き換えます。その間、`social::redirect` はフェイク URL へ送り、`social::user` はプロバイダへの問い合わせやセッション検証をせず、指定したユーザーを返します。
 
 <!-- Build that user with `social::User::fake`, which takes the provider's ID for the user: -->
-そのユーザーは、プロバイダーが割り当てたユーザー ID を受け取る `social::User::fake` で作成します。
+プロバイダ側のユーザー ID を受け取る `social::User::fake` で、そのユーザーを生成します。
 
 ```rust
 use laravel::auth::social::{self, Provider};

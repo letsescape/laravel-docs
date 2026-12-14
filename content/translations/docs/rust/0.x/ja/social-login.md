@@ -419,7 +419,7 @@ if let Some(token) = &user.github_token {
 ```
 
 <!-- For anything else the provider sends, read `raw` in your callback. For Google and Microsoft, `raw` holds the claims of the user's ID token. For GitHub, it holds the response of GitHub's `/user` API, which includes the user's company: -->
-プロバイダが送る他の情報はコールバックで `raw` から読み取ります。Google と Microsoft では `raw` にユーザーの ID トークンのクレームを保持し、GitHub では会社情報を含む `/user` API のレスポンスを保持します。
+プロバイダーが送信するその他の情報については、コールバック内で `raw` を読み取ってください。Google と Microsoft の場合、`raw` にはユーザーの ID トークンのクレームが格納されます。GitHub の場合は、ユーザーの会社情報を含む GitHub の `/user` API のレスポンスが格納されます。
 
 ```rust
 let company = profile.raw["company"].as_str();

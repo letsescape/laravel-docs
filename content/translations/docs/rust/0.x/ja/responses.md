@@ -458,7 +458,7 @@ pub async fn invoice(Params(id): Params<u64>) -> File {
 > リクエストから受け取った未加工のファイル名など、信頼できないユーザー入力から `File` のパスを直接組み立てないでください。`..` を含むパスや `/` で始まるパスは、ユーザーがディスク上の任意のファイルを読み取れるようにしてしまう可能性があります。代わりに、型付きの ID を使用するか、データベースからパスを取得するか、[filesystem disk](filesystem.md) を通じてファイルを配信してください。
 
 <!-- If a file is stored without an extension, specify its content type explicitly with `content_type`: -->
-拡張子のないファイルは `content_type` で明示します。
+拡張子のないファイルは `content_type` でコンテンツタイプを明示します。
 
 ```rust
 pub async fn avatar(Params(id): Params<u64>) -> File {

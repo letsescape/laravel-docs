@@ -113,7 +113,7 @@ laravel-rust = { path = "../rust-framework", features = ["database-postgres", "d
 | `database-sqlite` | エスキューライト |
 
 <!-- Without a driver feature, the `laravel::db` module doesn't exist, and the database session, cache, and queue drivers can't run. -->
-ドライバーのフィーチャーがない場合、`laravel::db` モジュールは存在せず、データベースのセッション、キャッシュ、キュードライバーは実行できません。
+ドライバ機能がなければ `laravel::db` モジュールは存在せず、データベースのセッション、キャッシュ、キュードライバも動作しません。
 
 <a name="sqlite"></a>
 <!-- ### SQLite -->
@@ -305,7 +305,7 @@ db::query!("DROP TABLE users").statement().await?;
 キャプチャには、`{email}`、`{user.id}`、`{form.address.city}`などの変数名やフィールド名を指定できます。マクロはそれぞれを借用するため、その後も変数を使い続けられます。受け付けるのは名前とフィールドのみなので、メソッド呼び出しなど、それ以外のものは先に計算して変数に格納してください。
 
 <!-- To match against a list, spread a `Vec`, array, or slice with `{...name}`. It binds one parameter per item: -->
-リストと照合するには、`Vec`、配列、またはスライスを`{...name}`で展開します。要素ごとに 1 つのパラメータをバインドします:
+リストと照合するには、`{...name}` を使って `Vec`、配列、またはスライスを展開します。各要素に対して 1 つのパラメータがバインドされます。
 
 ```rust
 use laravel::db;
@@ -672,7 +672,7 @@ db::transaction(async |tx| {
 別のトランザクションのクロージャ内で `db::transaction` を呼び出すと、セーブポイントが作成されます。内側のクロージャが失敗すると、その書き込みだけがロールバックされ、外側のトランザクションは続行されます。関数は自身の書き込みを `db::transaction` で囲むことができ、その関数をトランザクション内で呼び出すかどうかにかかわらず、同じように動作します。
 
 <!-- A few queries behave differently inside a transaction: -->
-トランザクション内では、一部のクエリの動作が異なります。
+一部のクエリは、トランザクション内では動作が異なります。
 
 <!--
 - A query from a task started with `task::spawn` fails, because the task could outlive the transaction. Await the work inside the transaction instead, or start it after the commit.

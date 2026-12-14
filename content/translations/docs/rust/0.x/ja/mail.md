@@ -601,15 +601,15 @@ pub async fn ship(Params(id): Params<i64>) -> laravel::Result<Redirect> {
 - **`queue`** pushes the rendered email onto your [queue](#queueing-mail), returning immediately while queue workers deliver it with automatic retries that survive crashes and deploys.
 - **`send`** delivers the email synchronously and waits for the provider's response, which is useful inside a console command or a background job that already handles retries:
 -->
-- **`queue`**はレンダリングしたメールを[queue](#queueing-mail)に投入してすぐに戻ります。キューワーカーが配信し、クラッシュやデプロイをまたいでも自動で再試行します。
-- **`send`**は同期的に配信し、プロバイダーの応答を待ちます。コンソールコマンドや、すでに再試行を処理するバックグラウンドジョブに適しています。
+- **`queue`** はレンダリングしたメールを[queue](#queueing-mail)に投入してすぐに戻ります。キューワーカーが配信し、クラッシュやデプロイをまたいでも自動で再試行します。
+- **`send`** は同期的に配信し、プロバイダーの応答を待ちます。コンソールコマンドや、すでに再試行を処理するバックグラウンドジョブに適しています。
 
 ```rust
 mail::to(&order.user).send(OrderShipped::new(order)?).await?;
 ```
 
 <!-- - **`send_background`** spawns an in-process task to deliver the email without waiting on the provider or requiring a queue worker, though it will not retry or survive a restart. -->
-- **`send_background`**はプロセス内にタスクを作成して配信します。プロバイダーを待つ必要もキューワーカーもありませんが、失敗時の再試行はなく、再起動するとタスクは失われます。
+- **`send_background`** はプロセス内にタスクを作成して配信します。プロバイダーを待つ必要もキューワーカーもありませんが、失敗時の再試行はなく、再起動するとタスクは失われます。
 
 <!-- If a mailable already defines its recipient using `#[mail(to)]`, you can skip `mail::to` altogether and pass the mailable straight to `mail::queue`, `mail::send`, or `mail::send_background`: -->
 mailableが`#[mail(to)]`で受信者を指定していれば、`mail::to`を省略し、`mail::queue`、`mail::send`、または`mail::send_background`に直接渡せます。

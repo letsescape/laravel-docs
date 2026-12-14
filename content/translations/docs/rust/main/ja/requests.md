@@ -368,7 +368,7 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 `parse`はフォームのテキストをフィールドが要求する型として読み取るため、`age=42`は`u32`になり、チェックされたチェックボックスの`on`は`true`になります。`address[city]`や`items[0][sku]`などのネストされたフィールドは、ネストされた構造体やリストにデシリアライズされます。
 
 <!-- If the input doesn't fit, `parse` fails with [`InvalidInput`](errors.md#invalid-input), which names every wrong field with a message such as "The email field is required." As with a failed validation, Laravel redirects a browser form back, and gives other requests a `422`. -->
-入力が型に適合しない場合、`parse` は [`InvalidInput`](errors.md#invalid-input) で失敗します。これには、問題のあるすべてのフィールド名と、「email フィールドは必須です。」などのメッセージが含まれます。バリデーションに失敗した場合と同様に、Laravel はブラウザのフォームを元のページにリダイレクトし、それ以外のリクエストには `422` を返します。
+入力が型に適合しない場合、`parse` は [`InvalidInput`](errors.md#invalid-input) で失敗します。これには、問題のあるすべてのフィールド名と、「The email field is required.」などのメッセージが含まれます。バリデーションに失敗した場合と同様に、Laravel はブラウザのフォームを元のページにリダイレクトし、それ以外のリクエストには `422` を返します。
 
 <a name="the-raw-body-and-json"></a>
 <!-- ### The raw body and JSON -->
@@ -396,7 +396,7 @@ pub async fn import(request: Request) -> laravel::Result<String> {
 ```
 
 <!-- A body that isn't JSON is a `400` error. JSON that doesn't fit the type is a `422` error that names the field, such as "The 1.sku field is required." -->
-JSON ではないボディは `400` エラーになります。型に適合しない JSON は、「1.sku フィールドは必須です。」のようにフィールド名を示す `422` エラーになります。
+JSON ではないボディは `400` エラーになります。型に適合しない JSON は、「The 1.sku field is required.」のようにフィールド名を示す `422` エラーになります。
 
 <!-- When you need the exact bytes the client sent, such as to verify a webhook's signature, use `content`. It returns `None` for `multipart/form-data` bodies: -->
 Webhook の署名を検証する場合など、クライアントが送信した正確なバイト列が必要なときは、`content` を使います。`multipart/form-data` のボディに対しては `None` を返します。

@@ -14,7 +14,7 @@
 ## Introduction
 
 <!-- The `laravel::hash` module hashes your users' passwords with bcrypt. Bcrypt is a great choice for passwords because you can tune how long a hash takes, and raise it as hardware gets faster. Slow is good when hashing passwords: the longer each guess takes, the longer an attacker needs to crack a stolen hash. -->
-`laravel::hash` モジュールは bcrypt でユーザーのパスワードをハッシュ化します。Bcrypt はハッシュ化にかかる時間を調整し、ハードウェアの高速化に応じて長くできるため、パスワードに適しています。パスワードのハッシュ化は遅いほど安全です。1 回の推測に時間がかかるほど、攻撃者が盗んだハッシュを解読する時間も長くなります。
+`laravel::hash` モジュールは、bcrypt を使ってユーザーのパスワードをハッシュ化します。Bcrypt はハッシュ化にかかる時間を調整でき、ハードウェアの高速化に合わせてその時間を増やせるため、パスワードに適しています。パスワードのハッシュ化では、時間がかかることが利点になります。推測を1回試すのに時間がかかるほど、攻撃者が盗んだハッシュを解読するのに必要な時間も長くなります。
 
 <!-- In most applications, you won't need to call this module directly. [Authentication](authentication.md) verifies and updates password hashes automatically, and [`create!` and `update!`](models.md#creating-models) hash plain passwords assigned to `PasswordHash` columns. Call `hash::make` directly when you need a hash outside a model write. -->
 ほとんどのアプリケーションでは、このモジュールを直接呼び出す必要はありません。[Authentication](authentication.md) がパスワードハッシュを自動的に検証・更新し、[`create!` and `update!`](models.md#creating-models) が `PasswordHash` カラムに代入した平文のパスワードをハッシュ化します。モデルの書き込み処理以外でハッシュが必要な場合は、`hash::make` を直接呼び出してください。

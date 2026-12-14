@@ -373,7 +373,7 @@ impl TryFrom<String> for Email {
 ```
 
 <!-- A fill struct field of type `Email` then rejects `"taylor"` with "The email field is invalid.", and `#[validate(unique(Customer::email))]` works on the field as it does on a `String`. Loading a model builds the value without the check, because the database holds values your code already accepted. -->
-これにより、型が `Email` の fill 構造体のフィールドは、「email フィールドが無効です。」というメッセージで `"taylor"` を拒否し、`#[validate(unique(Customer::email))]` は `String` の場合と同様にそのフィールドで機能します。モデルを読み込む際は、データベースにコードがすでに受け入れた値が保持されているため、チェックせずに値を構築します。
+これにより、型が `Email` の fill 構造体のフィールドは、「The email field is invalid.」というメッセージで `"taylor"` を拒否し、`#[validate(unique(Customer::email))]` は `String` の場合と同様にそのフィールドで機能します。モデルを読み込む際は、データベースにコードがすでに受け入れた値が保持されているため、チェックせずに値を構築します。
 
 <a name="retrieving-models"></a>
 <!-- ## Retrieving models -->

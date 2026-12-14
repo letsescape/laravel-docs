@@ -96,7 +96,7 @@ route.middleware(Authenticate).group(|route| {
 ## Sending verification links
 
 <!-- Send the first link as soon as a user signs up. Take `EmailVerification<User>` as a handler argument, and pass the new user to `send_link`. This sign-up handler creates the user, logs them in, and sends the link: -->
-ユーザーが登録したら、すぐに最初のリンクを送信してください。ハンドラーの引数として`EmailVerification<User>`を受け取り、新しいユーザーを`send_link`に渡します。この登録ハンドラーは、ユーザーを作成し、ログインさせてからリンクを送信します。
+ユーザーの登録直後に最初のリンクを送信してください。ハンドラーの引数として `EmailVerification<User>` を受け取り、新しいユーザーを `send_link` に渡します。次の登録ハンドラーはユーザーを作成してログインさせ、リンクを送信します。
 
 ```rust
 use laravel::auth::{Auth, EmailVerification};
@@ -159,14 +159,14 @@ pub async fn resend(user: Authenticated<User>, verification: EmailVerification<U
 ```
 
 <!-- The notice returns a `Response`, so that one branch can redirect and the other can render the page. -->
-通知は `Response` を返すため、一方の分岐ではリダイレクトし、もう一方ではページをレンダリングできます。
+一方の分岐でリダイレクトし、もう一方でページを描画できるよう、案内ハンドラーは `Response` を返します。
 
 <a name="verifying-the-email"></a>
 <!-- ## Verifying the email -->
 ## Verifying the email
 
 <!-- When the user opens the link, it runs the handler marked `#[laravel::auth::page(verify_email)]`. Call `verify` there: -->
-ユーザーがリンクを開くと、`#[laravel::auth::page(verify_email)]` が付いたハンドラーが実行されます。そこで `verify` を呼び出します。
+ユーザーがリンクを開くと、`#[laravel::auth::page(verify_email)]` を付けたハンドラーが実行されます。そこで `verify` を呼び出してください。
 
 ```rust
 use laravel::auth::EmailVerification;
@@ -260,7 +260,7 @@ pub async fn update_email(
 ## Customizing the verification email
 
 <!-- The verification email is `laravel::auth::VerificationEmail`, with the subject "Verify your email address". It uses the [mail components](mail.md#mail-components). To change its wording or layout, copy the framework's `resources/views/auth/verify-email.html` to `resources/views/vendor/laravel/auth/verify-email.html` in your application, and edit your copy. The view receives `url`, the link, and `minutes`, how long the link works. -->
-確認メールは `laravel::auth::VerificationEmail` で、件名は「メールアドレスを確認してください」です。[mail components](mail.md#mail-components) を使用しています。文言やレイアウトを変更するには、フレームワークの `resources/views/auth/verify-email.html` をアプリケーション内の `resources/views/vendor/laravel/auth/verify-email.html` にコピーし、そのコピーを編集してください。ビューは、リンクを表す `url` と、リンクの有効期間を表す `minutes` を受け取ります。
+確認メールは `laravel::auth::VerificationEmail` で、件名は「Verify your email address」です。[mail components](mail.md#mail-components) を使用しています。文言やレイアウトを変更するには、フレームワークの `resources/views/auth/verify-email.html` をアプリケーション内の `resources/views/vendor/laravel/auth/verify-email.html` にコピーし、そのコピーを編集してください。ビューは、リンクを表す `url` と、リンクの有効期間を表す `minutes` を受け取ります。
 
 <!-- To send a [mailable](mail.md#writing-mailables) of your own, build the link with `url`, and queue your mailable wherever you would call `send_link`. This `VerifyYourEmail` mailable greets the user by name, and renders `resources/views/mail/verify-your-email.html`: -->
 独自の [mailable](mail.md#writing-mailables) を送信するには、`url` でリンクを作成し、`send_link` を呼び出す箇所で独自の mailable をキューに追加してください。この `VerifyYourEmail` mailable は、ユーザーの名前を使って挨拶し、`resources/views/mail/verify-your-email.html` をレンダリングします:

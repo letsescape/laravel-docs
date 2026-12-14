@@ -341,7 +341,7 @@ pub async fn resend(
 ```
 
 <!-- Unlike `send_link`, your own email goes out even to a user who has already verified their email, so check first, as this handler does. -->
-独自のメールは `send_link` と異なり、認証済みのユーザーにも送信されるため、このハンドラーのように事前に確認してください。
+`send_link` とは異なり、独自のメールはメールアドレスを確認済みのユーザーにも送信されるため、このハンドラーのように、先に確認状態を調べてください。
 
 <a name="testing"></a>
 <!-- ## Testing -->

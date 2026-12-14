@@ -50,7 +50,7 @@ Laravelは、デフォルトでこれらのリクエストからアプリケー�
 ## How Laravel protects your application
 
 <!-- The `PreventRequestForgery` middleware in the `web` group checks each request in two steps: -->
-`web` グループ内の `PreventRequestForgery` ミドルウェアは、各リクエストを2つの手順でチェックします。
+`web` グループの `PreventRequestForgery` ミドルウェアは、各リクエストを2段階で検査します。
 
 <!--
 1. If the browser's `Sec-Fetch-Site` header says the request comes from the same origin, the middleware lets it through. Modern browsers send this header over HTTPS, so it covers nearly every request from your own pages.

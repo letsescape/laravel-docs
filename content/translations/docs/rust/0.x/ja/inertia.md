@@ -366,7 +366,7 @@ pub async fn show(post: Post) -> Page {
 ```
 
 <!-- On the frontend, `<WhenVisible>` watches the element with an `IntersectionObserver` and automatically requests the `comments` prop once it enters the viewport: -->
-`<WhenVisible>` は `IntersectionObserver` で監視し、画面に入ると `comments` を自動要求します。
+フロントエンドでは `<WhenVisible>` が `IntersectionObserver` で要素を監視し、その要素がビューポートに入ると `comments` propを自動要求します。
 
 ```tsx
 import { WhenVisible } from "@inertiajs/react";
@@ -661,7 +661,7 @@ invalid!(name => "This name is already in use.");
 ### Flash data
 
 <!-- After saving a form, you'll often want to show a toast or confirmation banner on the next page. Call `inertia::flash`, which works like [session flash data](session.md#flash-data) but delivers the value in the page's `flash` field rather than its props, so the message doesn't reappear when the user navigates with their browser's back button: -->
-保存後に次ページへトーストなどを出すには `inertia::flash` を使います。[session flash data](session.md#flash-data) と似ていますが、propsではなく `flash` に渡すため、戻るボタンで再表示されません。
+フォームの保存後に次のページでトーストや確認バナーを表示するには `inertia::flash` を使います。[session flash data](session.md#flash-data) と似ていますが、propsではなく `flash` に渡すため、戻るボタンで再表示されません。
 
 ```rust
 use laravel::inertia;
@@ -738,7 +738,7 @@ pub async fn billing() -> laravel::Result<HttpResponse> {
 ## Polling
 
 <!-- When a page needs to stay up to date on a regular interval without setting up WebSockets, use Inertia's `usePoll` hook. Pass the polling interval in milliseconds, and Inertia automatically reloads the page on that schedule and stops polling when the component unmounts: -->
-WebSocketを設定せず定期更新するには `usePoll` を使います。ミリ秒単位の間隔で自動再読み込みし、アンマウント時にポーリングを停止します。
+WebSocketを設定せず定期更新するには Inertia の `usePoll` フックを使います。ポーリング間隔をミリ秒単位で渡すと、Inertia がその間隔でページを自動再読み込みし、コンポーネントのアンマウント時にポーリングを停止します。
 
 ```tsx
 import { usePoll } from "@inertiajs/react";
@@ -870,7 +870,7 @@ orders => inertia::defer(async || Order::all().await)
 ### Broadcast new values
 
 <!-- By default, every open tab listening for an event sends a partial reload request back to your server, which can create a spike of traffic if a dashboard is open in thousands of browsers at once. To push updated prop values directly inside the broadcast payload instead, implement `broadcast_props` in a [custom `Broadcast` implementation](broadcasting.md#custom-broadcasts), keyed by prop name: -->
-通常は受信した全タブが部分リロードを送るため、数千のブラウザーで開くとトラフィックが急増します。更新値を配信データへ直接含めるには [custom `Broadcast` implementation](broadcasting.md#custom-broadcasts) の `broadcast_props` を実装し、prop名をキーにします。
+通常はイベントをリッスンしているすべてのタブがサーバーに部分リロードのリクエストを送るため、数千のブラウザーで同時にダッシュボードを開くとトラフィックが急増することがあります。更新値を配信データへ直接含めるには [custom `Broadcast` implementation](broadcasting.md#custom-broadcasts) の `broadcast_props` を実装し、prop名をキーにします。
 
 ```rust
 use laravel::broadcast::{Broadcast, Channel};
@@ -899,7 +899,7 @@ impl Broadcast for OrderUpdated {
 クライアントは追加HTTPなしで、そのpropsをブラウザー内で直接更新します。
 
 <!-- Inertia's client sends the page's socket ID on every request, so dispatching the event with `broadcast::event(event).to_others()` skips refreshing the tab that triggered the change. To learn more about broadcast dispatch options, check out the broadcasting guide's section on [dispatch options](broadcasting.md#dispatch-options). -->
-クライアントは毎回ソケットIDを送るため、`broadcast::event(event).to_others()` で発行すると変更元のタブを除外できます。詳細は [dispatch options](broadcasting.md#dispatch-options) を参照してください。
+クライアントはリクエストごとにページのソケットIDを送るため、`broadcast::event(event).to_others()` でイベントを発行すると変更元のタブの更新をスキップします。詳細は [dispatch options](broadcasting.md#dispatch-options) を参照してください。
 
 <!--
 > [!WARNING]
@@ -1089,7 +1089,7 @@ INERTIA_SSR=true
 ```
 
 <!-- During local development, Vite renders your pages on demand. In production, build the SSR bundle with `npm run build:ssr` and run the SSR server alongside your Laravel binary with `node bootstrap/ssr/app.js`. Make sure the bundle exists before starting your application, because outside debug mode Laravel checks for it only once on startup. -->
-開発ではViteが必要時に描画します。本番では `npm run build:ssr` で構築し、Laravelバイナリとともに `node bootstrap/ssr/app.js` を実行します。デバッグ以外では起動時に一度だけ確認するため、先にバンドルを用意してください。
+開発ではViteが必要時に描画します。本番では `npm run build:ssr` でSSRバンドルを構築し、`node bootstrap/ssr/app.js` でLaravelバイナリとともにSSRサーバーを実行します。デバッグ以外では起動時に一度だけ確認するため、先にバンドルを用意してください。
 
 <!-- If the SSR server is unreachable or a page fails to render, Laravel falls back to normal client-side rendering automatically. -->
 SSRサーバーに到達できないか描画に失敗すると、自動で通常のクライアントレンダリングに戻ります。

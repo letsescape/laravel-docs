@@ -396,7 +396,7 @@ use laravel::http::middleware::{ConvertEmptyStringsToNull, PreventRequestForgery
 TLS を終端するロードバランサーの背後でアプリケーションを実行する場合、ロードバランサーは `X-Forwarded-*` ヘッダーに元のリクエストの情報、つまりクライアントの IP アドレスと HTTPS を使用したかどうかを記述します。これらのヘッダーはどのクライアントでも送信できるため、Laravel は、信頼するプロキシを経由したリクエストでない限り、それらを無視します。信頼するプロキシがない場合、`request.ip()` はロードバランサーのアドレスになり、URL は `http://` で始まります。
 
 <!-- List your load balancer's IP addresses or networks in `src/app.rs`: -->
-ロードバランサーの IP アドレスまたはネットワークを `src/app.rs` に列挙します:
+`src/app.rs` にロードバランサーの IP アドレスまたはネットワークを列挙します。
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -425,7 +425,7 @@ TLS を終端するロードバランサーの背後でアプリケーション�
 Laravel は、パスワードリセットリンクなどの絶対 URL をリクエストのホストから構築するため、`Host` ヘッダーが偽造されると、それらのリンクが別のサイトを指す可能性があります。本番環境では、Laravel は `APP_URL` に含まれるホストとそのサブドメインへのリクエストにのみ応答し、その他のホストには `400 Bad Request` を返します。`local` 環境と `testing` 環境では、ホストをチェックしません。
 
 <!-- If your application also serves other hosts, list them. The list replaces the default, so include your `APP_URL`'s host too. `*.example.com` means every subdomain of `example.com`, but not `example.com` itself: -->
-アプリケーションがほかのホストでもリクエストを受け付ける場合は、それらをリストに指定してください。このリストはデフォルトの設定を置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` のすべてのサブドメインを意味しますが、`example.com` 自体は含みません:
+アプリケーションがほかのホストでもリクエストを処理する場合は、それらを列挙してください。このリストはデフォルトを置き換えるため、`APP_URL` のホストも含めてください。`*.example.com` は `example.com` のすべてのサブドメインを意味しますが、`example.com` 自体は含みません:
 
 ```rust
 .with_middleware(|middleware, _| {
@@ -448,7 +448,7 @@ Laravel は、パスワードリセットリンクなどの絶対 URL をリク�
 JSON やフォームなど、メモリに読み込まれるボディの上限は 2 MB です。ファイルがディスクにストリーミングされるマルチパートフォームの上限は 16 MB です。これを超えるボディには、ボディが一切読み込まれない場合でも、ルートのミドルウェアとハンドラーが実行される前に `413 Content Too Large` レスポンスが返されます。また、フォームには最大 1,000 個のフィールドを含めることができ、最大 20 個のファイルをアップロードできます。これらの上限は `SERVER_MAX_INPUT_VARS` と `SERVER_MAX_FILE_UPLOADS` で引き上げることができます。
 
 <!-- `LimitBody` sets the limit for bodies read into memory, and `LimitUploads` sets the limit for multipart forms: -->
-`LimitBody` はメモリに読み込まれるボディの上限を設定し、`LimitUploads` はマルチパートフォームの上限を設定します:
+`LimitBody` はメモリに読み込むボディの上限を設定し、`LimitUploads` はマルチパートフォームの上限を設定します。
 
 ```rust
 use laravel::http::middleware::{LimitBody, LimitUploads};
@@ -517,7 +517,7 @@ route
 ```
 
 <!-- `CacheHeaders` changes only successful responses to `GET` and `HEAD` requests, so error pages are never cached. -->
-`CacheHeaders`が変更するのは、`GET`リクエストと`HEAD`リクエストに対する成功レスポンスだけなので、エラーページがキャッシュされることはありません。
+`CacheHeaders` は `GET` リクエストと `HEAD` リクエストに対する成功レスポンスのみを変更するため、エラーページがキャッシュされることはありません。
 
 <!--
 > [!WARNING]
@@ -531,7 +531,7 @@ route
 ## Tower layers
 
 <!-- Laravel is built on Axum, so any Tower layer may be a middleware. Add the layer's crate to your `Cargo.toml`, such as `tower-http` with its `compression-gzip` feature, and wrap the layer with `layer`: -->
-LaravelはAxum上に構築されているため、どのTowerレイヤーもミドルウェアとして使用できます。`compression-gzip`機能を有効にした`tower-http`など、レイヤーのクレートを`Cargo.toml`に追加し、`layer`でレイヤーをラップします。
+Laravel は Axum ベースなので、任意の Tower レイヤーをミドルウェアにできます。`compression-gzip` を有効にした `tower-http` などのクレートを `Cargo.toml` に追加し、`layer` で包みます。
 
 ```rust
 use laravel::http::layer;

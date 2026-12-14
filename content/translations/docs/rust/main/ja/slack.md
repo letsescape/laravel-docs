@@ -97,7 +97,7 @@ Slack メッセージを送信する前に、Slack アプリを作成します�
 5. アプリが投稿する各チャンネルで `/invite @YourApp` と入力して、そのチャンネルにアプリを招待します。
 
 <!-- To post to any public channel without an invitation, add the `chat:write.public` scope too. Private channels always need the invitation. -->
-招待なしで任意のパブリックチャンネルに投稿するには、`chat:write.public` スコープも追加します。プライベートチャンネルでは常に招待が必要です。
+招待なしで任意の公開チャネルへ投稿するには、`chat:write.public` スコープも追加してください。非公開チャネルでは常に招待が必要です。
 
 <!-- When your messages have buttons or menus, you'll also set `SLACK_SIGNING_SECRET`, as [Receiving interactions](#receiving-interactions) describes. An application that posts only to its customers' workspaces stores a token for each workspace instead, and may leave `SLACK_BOT_TOKEN` unset. See [Posting to your users' workspaces](#posting-to-your-users-workspaces). -->
 メッセージにボタンやメニューがある場合は、[Receiving interactions](#receiving-interactions)で説明されているように、`SLACK_SIGNING_SECRET` も設定します。顧客のワークスペースにのみ投稿するアプリケーションでは、代わりにワークスペースごとにトークンを保存し、`SLACK_BOT_TOKEN` は未設定のままにしておくことができます。[Posting to your users' workspaces](#posting-to-your-users-workspaces)を参照してください。
@@ -184,7 +184,7 @@ let text = slack::markdown!(
 ```
 
 <!-- Never pass text that users wrote to `Markdown::raw`. -->
-ユーザーが書いたテキストを`Markdown::raw`に渡してはいけません。
+ユーザーが書いたテキストを `Markdown::raw` へ渡してはいけません。
 
 <a name="blocks"></a>
 <!-- ### Blocks -->
@@ -361,7 +361,7 @@ Button::action("Refund", Refund { invoice_id: 42 }).danger().confirm("Refund $1,
 `handle` は `self` を受け取り、必要に応じて `&Interaction`、`Inject<T>` サービス、`Section<T>` 設定セクションも受け取ります。戻り値は `()` または `laravel::Result<()>` です。
 
 <!-- The message stores the action's fields, so keep them to IDs and load the rest in `handle`. Nobody can change the fields, because Slack signs each request, but anyone who can see the message can click the button. Always check in `handle` that the person who clicked may do what the action does, as `Refund` does above. -->
-メッセージにはアクションのフィールドが保存されるため、フィールドは ID だけにし、残りは `handle` で読み込んでください。Slack が各リクエストに署名するため、誰もフィールドを変更できませんが、メッセージを見られる人なら誰でもボタンをクリックできます。上記の `Refund` と同様に、クリックした人にそのアクションの処理を実行する権限があることを、必ず `handle` で確認してください。
+メッセージにはアクションのフィールドが保存されるため、IDだけにして残りは `handle` で読み込んでください。Slackが各リクエストに署名するためフィールドは改変できませんが、メッセージを見られる人は誰でもボタンを押せます。上の `Refund` のように、操作した人がそのアクションを実行する権限を持つか、`handle` で必ず確認してください。
 
 <!-- The action runs as a [queued job](queues.md), so `#[slack::action(..)]` takes the same options as [`#[job]`](queues.md#job-options), such as `queue = "slack"` and `tries = 3`. Slack sends the action's name back with each click, and the name defaults to the type's path. Before you move or rename an action, give it its old path with `name = ".."`. Otherwise the buttons in messages you've already sent stop working. -->
 アクションは [queued job](queues.md) として実行されるため、`#[slack::action(..)]` は `queue = "slack"` や `tries = 3` など、[`#[job]`](queues.md#job-options) と同じオプションを受け取ります。Slack はクリックされるたびにアクションの名前を送り返します。この名前のデフォルトは型のパスです。アクションを移動したり名前を変更したりする前に、`name = ".."` で元のパスを指定してください。そうしないと、すでに送信したメッセージ内のボタンが機能しなくなります。

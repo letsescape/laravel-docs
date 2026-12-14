@@ -192,7 +192,7 @@ if laravel::now().is_between(&starts_at, &ends_at) {
 ### The time between dates
 
 <!-- To show how many days a trial has left, count the whole days until it ends with `diff_in_days`. `diff_in_hours`, `diff_in_minutes`, and `diff_in_seconds` count the other units. The result is negative when the other date is earlier: -->
-試用期間の残り日数を表示するには、`diff_in_days` で終了までの完全な日数を数えます。ほかの単位には `diff_in_hours`、`diff_in_minutes`、`diff_in_seconds` を使います。比較先の日付が過去なら結果は負になります。
+トライアルの残り日数を表示するには、`diff_in_days` で終了までの満日数を数えます。`diff_in_hours`、`diff_in_minutes`、`diff_in_seconds` はほかの単位で数えます。相手の日付のほうが前の場合、結果は負になります:
 
 ```rust
 let trial_ends_at = user.created_at.plus(30.days());

@@ -396,7 +396,7 @@ app.post("/posts")
 ```
 
 <!-- The test client follows each redirect with a `GET` and carries the cookies along, so the session and its flashed data reach the final page. It stops at a redirect to another site, such as a payment provider, and returns that redirect for you to check with `assert_redirect_to`. -->
-テストクライアントは、Cookieを引き継ぎながら`GET`で各リダイレクトをたどるため、セッションとそのフラッシュデータが最終ページに届きます。決済プロバイダーなどの別のサイトへのリダイレクトで停止し、そのリダイレクトを返すので、`assert_redirect_to`で確認できます。
+クライアントは各リダイレクトを `GET` で追い、Cookie も引き継ぐため、セッションとフラッシュデータが最終ページに届きます。決済プロバイダなど別サイトへの転送では停止してそのレスポンスを返すため、`assert_redirect_to` で検証できます。
 
 <a name="available-assertions"></a>
 <!-- ## Available assertions -->
@@ -621,7 +621,7 @@ touch src/app.rs && cargo test
 ```
 
 <!-- Each test runs in a transaction that's never committed, so its changes disappear when the test ends. Keep these differences in mind: -->
-各テストはコミットされることのないトランザクション内で実行されるため、テストが終了すると変更は消えます。次の違いに注意してください。
+各テストはコミットされないトランザクション内で実行されるため、テストが終了すると変更は消えます。次の違いに注意してください。
 
 <!--
 - Auto-increment IDs keep counting from one test to the next, because a rollback doesn't reset them. Assert the IDs that your application returns, not fixed ones such as `1`.
@@ -731,7 +731,7 @@ async fn cancelling_an_import_fails_it(app: Application) {
 | `assert_model_missing(&model)` | モデルのテーブルに、そのモデルのキーを持つ行が存在しないこと |
 
 <!-- `null` matches SQL NULL, and numbers and booleans match however the database stores them. Write dates and times in the database's own text format: PostgreSQL writes a `timestamptz` as `2026-10-23 12:00:00+00`, and MySQL writes a `DATETIME` as `2026-10-23 12:00:00`. When `assert_database_has` fails, it shows the rows that came closest, in that format. -->
-`null` は SQL NULL に一致し、数値と真偽値はデータベースでの格納方法にかかわらず一致します。日付と時刻は、データベース固有のテキスト形式で記述してください。PostgreSQL は `timestamptz` を `2026-10-23 12:00:00+00` として、MySQL は `DATETIME` を `2026-10-23 12:00:00` として出力します。`assert_database_has` が失敗すると、最も近い行がその形式で表示されます。
+`null` は SQL NULL と一致し、数値と真偽値はデータベースでの保存形式にかかわらず一致します。日付と時刻は、データベース固有のテキスト形式で記述してください。PostgreSQL は `timestamptz` を `2026-10-23 12:00:00+00` として書き出し、MySQL は `DATETIME` を `2026-10-23 12:00:00` として書き出します。`assert_database_has` が失敗すると、最も近い行がその形式で表示されます。
 
 <!-- To read a connection other than the default, name it with `connection`, as in `app.assert_database_count("audits", 1).connection("reporting").await`. -->
 デフォルト以外の接続から読み取るには、`app.assert_database_count("audits", 1).connection("reporting").await` のように `connection` で接続名を指定します。

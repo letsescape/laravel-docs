@@ -42,7 +42,7 @@
 ### Creating the application
 
 <!-- You describe your application in `src/app.rs`, where the `configure` function calls `Application::configure()`. The builder collects your providers, routes, middleware, and other settings, but nothing runs yet. The `main` function in `src/main.rs` calls `run` on the builder: -->
-アプリケーションは`src/app.rs`に記述します。ここでは`configure`関数が`Application::configure()`を呼び出します。ビルダーはプロバイダー、ルート、ミドルウェア、その他の設定を収集しますが、この時点ではまだ何も実行されません。`src/main.rs`内の`main`関数が、ビルダーの`run`を呼び出します。
+アプリケーションは `src/app.rs` に定義し、その `configure` 関数で `Application::configure()` を呼び出します。ビルダはプロバイダ、ルート、ミドルウェアなどの設定を集めますが、この時点ではまだ実行しません。`src/main.rs` の `main` 関数がビルダの `run` を呼び出します。
 
 ```rust
 use std::process::ExitCode;
@@ -74,10 +74,10 @@ fn main() -> ExitCode {
 ### Booting
 
 <!-- Next, the application boots. Every provider's `boot` method runs, followed by the `booted` callbacks in `src/app.rs`. The application boots once, before it serves its first request or runs a command, and every request and command after that shares its [services](container.md#services-are-shared). If a boot hook returns an error, the application stops before it handles anything. -->
-次に、アプリケーションが起動します。すべてのプロバイダーの`boot`メソッドが実行され、その後に`src/app.rs`内の`booted`コールバックが実行されます。アプリケーションの起動は、最初のリクエストを処理するか、コマンドを実行する前に一度だけ行われ、それ以降のすべてのリクエストとコマンドはアプリケーションの[services](container.md#services-are-shared)を共有します。起動フックがエラーを返すと、アプリケーションは何も処理する前に停止します。
+次にアプリケーションが起動します。すべてのプロバイダの `boot` メソッドが実行され、その後に `src/app.rs` の `booted` コールバックが実行されます。アプリケーションは最初のリクエストやコマンドを処理する前に一度だけ起動し、それ以降のすべてのリクエストとコマンドで [services](container.md#services-are-shared) を共有します。起動フックがエラーを返すと、アプリケーションは何も処理せずに停止します。
 
 <!-- Booting doesn't build your services. Laravel builds each one the first time something asks for it, such as a handler's `Inject<T>` argument, and shares it from then on. -->
-起動時にサービスが構築されるわけではありません。Laravelは、ハンドラーの`Inject<T>`引数などから初めて要求されたときに各サービスを構築し、それ以降はそのサービスを共有します。
+起動時にサービスが構築されるわけではありません。Laravel は、ハンドラーの `Inject<T>` 引数などからサービスが初めて要求されたときに構築し、それ以降は共有します。
 
 <!-- Once the application boots, `run` serves it, on `127.0.0.1:8000` by default. When you name a [console command](console.md), such as `cargo run -- route:list`, `run` runs that command instead, with the same configuration and services. -->
 アプリケーションが起動すると、`run` がデフォルトで `127.0.0.1:8000` 上でアプリケーションを提供します。`cargo run -- route:list` などの [console command](console.md) を指定すると、`run` は代わりに同じ設定とサービスでそのコマンドを実行します。
@@ -98,10 +98,10 @@ fn main() -> ExitCode {
 ### Global middleware and routing
 
 <!-- Next, the request passes through the global [middleware](middleware.md), which run on every request. They reject hosts your application doesn't serve, answer CORS requests, and trim the strings in form input. They run before routing, so [method spoofing](routing.md#form-method-spoofing) can turn an HTML form's `POST` into the `PUT` or `DELETE` your route expects. -->
-次に、リクエストは、すべてのリクエストで実行されるグローバルな [middleware](middleware.md) を通過します。これらは、アプリケーションがサービスを提供していないホストを拒否し、CORS リクエストに応答し、フォーム入力の文字列の前後にある空白を除去します。ルーティングの前に実行されるため、[method spoofing](routing.md#form-method-spoofing) は HTML フォームの `POST` を、ルートが想定する `PUT` または `DELETE` に変換できます。
+次に、リクエストはすべてのリクエストで実行されるグローバル [middleware](middleware.md) を通ります。これらはアプリケーションが提供しないホストを拒否し、CORS リクエストに応答し、フォーム入力の文字列の前後の空白を除去します。ルーティングより先に実行されるため、[method spoofing](routing.md#form-method-spoofing) により HTML フォームの `POST` をルートが期待する `PUT` や `DELETE` に変換できます。
 
 <!-- Then the router finds the route that matches the request. If no route matches, Laravel serves the matching file from `public/`. If no file matches either, your fallback route handles the request, or the response is a `404`. -->
-その後、ルーターはリクエストに一致するルートを探します。一致するルートがない場合、Laravel は `public/` から一致するファイルを提供します。一致するファイルもない場合は、フォールバックルートがリクエストを処理するか、レスポンスが `404` になります。
+続いてルーターがリクエストに一致するルートを探します。一致するルートがなければ、Laravel は `public/` から一致するファイルを配信します。ファイルもなければフォールバックルートがリクエストを処理し、それもなければレスポンスは `404` になります。
 
 <a name="the-route"></a>
 <!-- ### The route -->

@@ -95,7 +95,7 @@ impl PostPolicy {
 ### Policy responses
 
 <!-- A method that returns `false` denies the action with a `403` and the message "This action is unauthorized." To tell the user why, return an `Access` instead: -->
-`false`を返すメソッドは、`403`と「この操作は許可されていません。」というメッセージで操作を拒否します。ユーザーに理由を伝えるには、代わりに`Access`を返します。
+`false`を返すメソッドは、`403`と「This action is unauthorized.」というメッセージで操作を拒否します。ユーザーに理由を伝えるには、代わりに`Access`を返します。
 
 ```rust
 use laravel::auth::{Access, policy};
@@ -335,7 +335,7 @@ impl PostPolicy {
 ```
 
 <!-- Pass two or three arguments as a tuple, in the method's order: -->
-2つまたは3つの引数を、メソッドの順序に従ってタプルとして渡します。
+2 つまたは 3 つの引数は、メソッドと同じ順序のタプルとして渡します。
 
 ```rust
 user.authorize(PostPolicy::move_to, (&post, &category)).await?;
@@ -380,7 +380,7 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 ### Checking types other than users
 
 <!-- A policy may decide abilities for a type other than your user, such as a team whose plan limits how many projects it has. Implement `Authorizable` for the type with an empty `impl`, and write the policy with the type first: -->
-ポリシーでは、プランによってプロジェクト数が制限されるチームなど、ユーザー以外の型のアビリティを判定することもできます。その型に対して空の`impl`で`Authorizable`を実装し、その型を最初の引数とするポリシーを記述します。
+プランによってプロジェクト数が制限されるチームなど、ユーザー以外の型にもポリシーで権限を決められます。その型に空の `impl` で `Authorizable` を実装し、ポリシーの最初の引数にその型を使います。
 
 ```rust
 use laravel::auth::{Authorizable, policy};
@@ -472,7 +472,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 ## Testing
 
 <!-- To test a handler's authorization, send requests as different users with [`acting_as`](authentication.md#testing), and check each response: -->
-ハンドラーの認可をテストするには、[`acting_as`](authentication.md#testing) を使って異なるユーザーとしてリクエストを送信し、各レスポンスを確認します。
+ハンドラーの認可をテストするには、[`acting_as`](authentication.md#testing) を使って異なるユーザーとしてリクエストを送信し、それぞれのレスポンスを確認します。
 
 ```rust
 use laravel::model::create;

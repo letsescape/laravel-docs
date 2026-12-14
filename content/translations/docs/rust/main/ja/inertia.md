@@ -450,7 +450,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 `Error` コンポーネントは、共有 props に加えて、`status` と `message` の props を受け取ります。メッセージは、[error page](errors.md#error-pages) が表示するものと同じです。取得に失敗した共有 prop はエラーページから除外されるため、ここでは共有 props をオプショナルとして読み取ってください。JSON を期待するリクエストには引き続き JSON が返され、[debug mode](errors.md#debug-mode) でのエラーでは引き続きデバッグページが表示されます。
 
 <!-- On routes that run the middleware, the error page replaces your [error views](errors.md#error-pages). A URL that matches no route doesn't run the middleware. That's why the skeleton's web routes end with a fallback route, `route.fallback(async || laravel::abort(404))`, so "not found" pages render as the error page too. -->
-ミドルウェアが実行されるルートでは、エラーページが [error views](errors.md#error-pages) に置き換わって表示されます。どのルートにも一致しない URL では、ミドルウェアは実行されません。そのため、スケルトンの Web ルートの末尾にはフォールバックルート `route.fallback(async || laravel::abort(404))` があり、「見つかりません」ページもエラーページとしてレンダリングされます。
+ミドルウェアが実行されるルートでは、[error views](errors.md#error-pages) の代わりにエラーページが表示されます。どのルートにも一致しない URL では、ミドルウェアは実行されません。そのため、スケルトンの Web ルートの末尾にはフォールバックルート `route.fallback(async || laravel::abort(404))` があり、「見つかりません」ページもエラーページとしてレンダリングされます。
 
 <a name="rendering-an-error-as-a-page"></a>
 <!-- ### Rendering an error as a page -->

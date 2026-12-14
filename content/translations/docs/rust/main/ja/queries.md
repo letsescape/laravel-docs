@@ -151,7 +151,7 @@ let titles: Vec<String> = db::table("posts")
 ```
 
 <!-- To turn a missing row into a `404` response, use `or_abort` from the prelude: -->
-行が見つからない場合に `404` レスポンスを返すには、prelude の `or_abort` を使います:
+行が存在しない場合に `404` レスポンスへ変換するには、prelude の `or_abort` を使います。
 
 ```rust
 pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<User>> {
@@ -251,7 +251,7 @@ let users = db::table("users")
 ```
 
 <!-- An array holds items of one type. To mix names and expressions, pass a tuple: -->
-配列には同じ型の要素を格納します。名前と式を混在させるには、タプルを渡します:
+配列の要素は同じ型でなければなりません。名前と式を混在させるにはタプルを渡します。
 
 ```rust
 let totals = db::table("orders")

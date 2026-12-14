@@ -89,7 +89,7 @@ pub async fn sign_up(Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
 #### Password fields
 
 <!-- Declare password fields in your forms as `Password` rather than `String`. Its debug output is `Password([redacted])`, so the plain-text password stays out of your logs. -->
-フォームのパスワードフィールドは、`String` ではなく `Password` として宣言してください。そのデバッグ出力は `Password([redacted])` なので、平文のパスワードがログに残りません。
+フォームのパスワードフィールドは `String` ではなく `Password` として宣言してください。デバッグ出力が `Password([redacted])` になるため、平文のパスワードがログに残りません。
 
 <!-- `Password` also enforces bcrypt's length limit. Bcrypt uses only the first 72 bytes of a password, so `make` refuses a longer one with a `422` error. A `Password` field fails validation instead, with a message on the field that you can show the user. -->
 `Password` は bcrypt の長さ制限も適用します。Bcrypt はパスワードの最初の 72 バイトしか使用しないため、`make` はそれより長いパスワードを `422` エラーで拒否します。`Password` フィールドでは代わりにバリデーションが失敗し、ユーザーに表示できるメッセージがそのフィールドに設定されます。
@@ -99,7 +99,7 @@ pub async fn sign_up(Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
 ### Storing hashes
 
 <!-- Store a hash in a `PasswordHash` field. [Database queries](database.md) bind and read it as text, and its debug output is `PasswordHash([redacted])`: -->
-ハッシュは `PasswordHash` フィールドに保存します。[Database queries](database.md) はこれをテキストとしてバインドおよび読み取りし、デバッグ出力は `PasswordHash([redacted])` になります:
+ハッシュは `PasswordHash` フィールドに保存してください。[Database queries](database.md) はこれをテキストとしてバインド・読み取りし、デバッグ出力は `PasswordHash([redacted])` になります。
 
 ```rust
 use laravel::hash::PasswordHash;
@@ -134,7 +134,7 @@ if hash::check(&form.password, &user.password).await {
 ```
 
 <!-- To log a user in, use [`Auth::attempt`](authentication.md#attempting-a-login) instead. It checks the password for you, and takes as long to fail whether or not the account exists. -->
-ユーザーをログインさせるには、代わりに [`Auth::attempt`](authentication.md#attempting-a-login) を使用します。パスワードをチェックし、アカウントの有無にかかわらず、失敗するまでに同じ時間がかかります。
+ユーザーをログインさせる場合は、[`Auth::attempt`](authentication.md#attempting-a-login) を使ってください。パスワードを確認し、アカウントの有無にかかわらず失敗まで同じ時間をかけます。
 
 <a name="determining-if-a-password-needs-to-be-rehashed"></a>
 <!-- ### Determining if a password needs to be rehashed -->
@@ -157,4 +157,4 @@ if hash::check(&form.password, &user.password).await {
 ```
 
 <!-- `Auth::attempt` does this for you, so after you raise `BCRYPT_ROUNDS`, each user's hash upgrades the next time they log in. A new hash also logs the user out of their [other devices](authentication.md#changing-a-password), so raising the rounds logs each user out of their other devices once. -->
-`Auth::attempt` がこの処理を行うため、`BCRYPT_ROUNDS` を増やすと、各ユーザーのハッシュは次回ログイン時に更新されます。新しいハッシュはユーザーを [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンド数を増やすと、各ユーザーはほかのデバイスから一度ログアウトされます。
+`Auth::attempt` がこの処理を行うため、`BCRYPT_ROUNDS` を増やすと、各ユーザーの次回ログイン時にハッシュが更新されます。新しいハッシュはユーザーを [other devices](authentication.md#changing-a-password) からもログアウトさせるため、ラウンド数を増やすと各ユーザーはほかのデバイスから一度ログアウトします。

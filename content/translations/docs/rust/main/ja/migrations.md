@@ -43,10 +43,10 @@
 ## Introduction
 
 <!-- Migrations are like version control for your database. They let your team define the schema in code and share it. If you've ever had to tell a teammate to add a column to their local database after they pulled your changes, you've faced the problem that migrations solve. -->
-マイグレーションは、データベースのバージョン管理のようなものです。チームでスキーマをコードとして定義し、共有できます。変更をプルしたチームメンバーに、ローカルのデータベースにカラムを追加するよう伝えたことがあるなら、それこそがマイグレーションで解決できる問題です。
+マイグレーションはデータベースのバージョン管理のようなものです。チームでスキーマをコードとして定義し、共有できます。変更を取り込んだチームメンバーにローカルデータベースへのカラム追加を依頼したことがあれば、それがマイグレーションで解決できる問題です。
 
 <!-- Each migration is a Rust file in `database/migrations` that changes your schema with the [schema builder](schema.md) or with SQL. Laravel records each migration it runs in a `migrations` table, so the `migrate` command runs only the ones that a database hasn't seen. Migrations compile into your application's binary, so a deployed server runs them without your source files. -->
-各マイグレーションは、[schema builder](schema.md)またはSQLでスキーマを変更する、`database/migrations`内のRustファイルです。Laravelは実行した各マイグレーションを`migrations`テーブルに記録するため、`migrate`コマンドはそのデータベースでまだ実行されていないものだけを実行します。マイグレーションはアプリケーションのバイナリにコンパイルされるため、デプロイ先のサーバーではソースファイルなしで実行できます。
+各マイグレーションは `database/migrations` 内の Rust ファイルで、[schema builder](schema.md) または SQL を使ってスキーマを変更します。Laravel は実行したマイグレーションを `migrations` テーブルに記録するため、`migrate` コマンドはそのデータベースで未実行のものだけを実行します。マイグレーションはアプリケーションのバイナリにコンパイルされるため、デプロイ先ではソースファイルなしで実行できます。
 
 <a name="generating-migrations"></a>
 <!-- ## Generating migrations -->
@@ -199,7 +199,7 @@ cargo run -- migrate
 新しいマシンでは、接続で指定したデータベースがまだ存在しない場合があります。PostgreSQL、MySQL、MariaDB では、`migrate` と `migrate:fresh` がデータベースの作成を提案し、`--force` は確認せずに作成します。Laravel は接続の認証情報を使ってデータベースを作成するため、接続ユーザーにはデータベースを作成する権限が必要です。
 
 <!-- SQLite creates the database file itself when the connection URL ends in `?mode=rwc`, as the [database guide](database.md#sqlite) shows. -->
-[database guide](database.md#sqlite) に示されているように、接続 URL が `?mode=rwc` で終わる場合、SQLite はデータベースファイルを自動的に作成します。
+SQLite は、[database guide](database.md#sqlite) に記載されているように、接続 URL の末尾が `?mode=rwc` の場合、データベースファイルを自動で作成します。
 
 <a name="checking-which-migrations-have-run"></a>
 <!-- ### Checking which migrations have run -->

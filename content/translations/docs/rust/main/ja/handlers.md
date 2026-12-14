@@ -190,7 +190,7 @@ Axum のどのエクストラクターも使えますが、Axum の `Query` と 
 ### When a function can't handle requests
 
 <!-- When a function can't handle requests, its route fails to compile with "this function can't handle requests". The usual cause is an argument that reads the body, such as `Request`, before another argument. To find the argument that's wrong, add `#[debug_handler]` to the handler: -->
-関数がリクエストを処理できない場合、そのルートは「この関数はリクエストを処理できません」というエラーでコンパイルに失敗します。よくある原因は、`Request` などのボディを読み取る引数が、別の引数より前にあることです。問題のある引数を見つけるには、ハンドラーに `#[debug_handler]` を追加します。
+関数がリクエストを処理できない場合、そのルートは「this function can't handle requests」というエラーでコンパイルに失敗します。よくある原因は、`Request` などのボディを読み取る引数が、別の引数より前にあることです。問題のある引数を見つけるには、ハンドラーに `#[debug_handler]` を追加します。
 
 ```rust
 use laravel::prelude::*;

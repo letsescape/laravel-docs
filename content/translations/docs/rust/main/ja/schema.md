@@ -369,7 +369,7 @@ tx.schema()
 ```
 
 <!-- A model reads a column's database default when you mark its field [`#[default]`](models.md#table-and-column-names). -->
-フィールドに [`#[default]`](models.md#table-and-column-names) を指定すると、モデルはそのカラムのデータベースのデフォルト値を読み取ります。
+フィールドに[`#[default]`](models.md#table-and-column-names)を付けると、モデルはそのカラムのデータベースのデフォルト値を読み取ります。
 
 <a name="generated-columns"></a>
 <!-- ### Generated columns -->

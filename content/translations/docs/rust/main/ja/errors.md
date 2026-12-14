@@ -187,7 +187,7 @@ return Err(laravel::Error::new(409, BookingConflict));
 ### Adding context
 
 <!-- An error such as "No such file or directory" doesn't say what your application was doing. To record what it was doing, call `context` on the `laravel::Error`: -->
-「そのようなファイルやディレクトリはありません」のようなエラーでは、アプリケーションが何をしていたのかがわかりません。何をしていたのかを記録するには、`laravel::Error`で`context`を呼び出します:
+「No such file or directory」のようなエラーでは、アプリケーションが何をしていたのかがわかりません。何をしていたのかを記録するには、`laravel::Error`で`context`を呼び出します:
 
 ```rust
 let post = Post::find_or_fail(id)
@@ -199,7 +199,7 @@ let post = Post::find_or_fail(id)
 コンテキストがエラーのメッセージになり、元のメッセージがその原因になるため、ログには ``the post `42` can't be loaded: no such table: posts`` と表示されます。エラーの型とステータスは維持されるため、コンテキストを付加した `404` も `404` のままです。anyhow の `Context` トレイトで追加したコンテキストも同じように機能します。
 
 <!-- Context is for you, not your users. Laravel logs and reports it, and the [debug page](#debug-mode) shows it, but responses leave it out, so it may name IDs and tenants. A `404` with context still tells the user "Not Found". To write a message for users, see [Error pages](#error-pages). -->
-コンテキストは開発者向けであり、ユーザー向けではありません。Laravel はコンテキストをログに記録して報告し、[debug page](#debug-mode) にも表示しますが、レスポンスには含めないため、ID やテナントを記載できます。コンテキストを付加した `404` でも、ユーザーには「見つかりません」と伝えます。ユーザー向けのメッセージを書くには、[Error pages](#error-pages) を参照してください。
+コンテキストは開発者向けであり、ユーザー向けではありません。Laravel はコンテキストをログに記録して報告し、[debug page](#debug-mode) にも表示しますが、レスポンスには含めないため、ID やテナントを記載できます。コンテキストを付加した `404` でも、ユーザーには「Not Found」と伝えます。ユーザー向けのメッセージを書くには、[Error pages](#error-pages) を参照してください。
 
 <a name="http-errors"></a>
 <!-- ## HTTP errors -->
@@ -374,10 +374,10 @@ laravel::abort!(404, "That post doesn't exist.");
 ```
 
 <!-- A `BookingConflict` [with a `409` status](#errors-with-their-own-status) gives the JSON message "This time slot is already booked", even with context added. A missing row gives the message of `ModelNotFound`, which names the model and the key. A failure gives "Server Error" unless debug mode is on or you raised it with `abort_with`. -->
-[with a `409` status](#errors-with-their-own-status) `BookingConflict` は、コンテキストが追加されていても、JSON メッセージ「この時間枠はすでに予約されています」を返します。行が見つからない場合は、モデルとキーを示す `ModelNotFound` のメッセージを返します。失敗の場合は、デバッグモードが有効であるか、`abort_with` でその失敗を発生させた場合を除き、「サーバーエラー」を返します。
+[with a `409` status](#errors-with-their-own-status) `BookingConflict` は、コンテキストが追加されていても、JSON メッセージ「This time slot is already booked」を返します。行が見つからない場合は、モデルとキーを示す `ModelNotFound` のメッセージを返します。失敗の場合は、デバッグモードが有効であるか、`abort_with` でその失敗を発生させた場合を除き、「Server Error」を返します。
 
 <!-- An error page shows the status and its reason, such as "404 Not Found" or "419 Page Expired", whether debug mode is on or off. A `403` page shows the error's message instead, so a [policy's denial](authorization.md#denying-with-a-message) can tell the user why. With debug mode on, a failure renders the debug page instead. -->
-エラーページには、デバッグモードの有効・無効にかかわらず、「404 見つかりません」や「419 ページの有効期限切れ」など、ステータスとその理由が表示されます。`403` ページには代わりにエラーのメッセージが表示されるため、[policy's denial](authorization.md#denying-with-a-message)によってユーザーに理由を伝えられます。デバッグモードが有効な場合、失敗時には代わりにデバッグページが表示されます。
+エラーページには、デバッグモードの有効・無効にかかわらず、「404 Not Found」や「419 Page Expired」など、ステータスとその理由が表示されます。`403` ページには代わりにエラーのメッセージが表示されるため、[policy's denial](authorization.md#denying-with-a-message)によってユーザーに理由を伝えられます。デバッグモードが有効な場合、失敗時には代わりにデバッグページが表示されます。
 
 <!-- To give your error pages your application's look, add a [view](views.md) named for a status, such as `resources/views/errors/404.html`. You may also add a view for a whole class of statuses, `errors/4xx.html` or `errors/5xx.html`, which renders when no view matches the exact status. The view receives the `status` and the `message` that the built-in page shows: -->
 エラーページの見た目をアプリケーションに合わせるには、`resources/views/errors/404.html` のように、ステータスにちなんだ名前の[view](views.md)を追加します。ステータスの分類全体に対応するビューとして、`errors/4xx.html` または `errors/5xx.html` を追加することもできます。これらは、ステータスに完全に一致するビューがない場合に表示されます。ビューは、組み込みのページに表示される `status` と `message` を受け取ります。

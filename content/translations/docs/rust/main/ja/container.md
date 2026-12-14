@@ -96,7 +96,7 @@ impl Stripe {
 ```
 
 <!-- Register the service in `src/app.rs` with `with_services`. `singleton` registers an async factory that runs the first time something asks for the service: -->
-`src/app.rs`で`with_services`を使ってサービスを登録します。`singleton`は、サービスが初めて要求されたときに実行される非同期ファクトリーを登録します。
+`src/app.rs` の `with_services` でサービスを登録します。`singleton` は、サービスが初めて要求されたときに実行する非同期ファクトリーを登録します。
 
 ```rust
 // src/app.rs
@@ -223,7 +223,7 @@ pub struct Checkout {
 実装名を指定せずにコードからサービスを使用したい場合は、トレイトの契約としてサービスを登録します。利用側のコードは `Inject<dyn Billing>` を要求するため、Stripe から Paddle に移行する際は登録を1か所変更するだけで、ハンドラーを変更する必要はありません。
 
 <!-- Rust can't call `async fn` trait methods through `dyn Trait`, so add the `async-trait` crate to your `Cargo.toml` and put `#[async_trait]` on the trait and on each implementation: -->
-Rust は `dyn Trait` を介して `async fn` のトレイトメソッドを呼び出せないため、`Cargo.toml` に `async-trait` クレートを追加し、トレイトと各実装に `#[async_trait]` を付けます。
+Rust は `dyn Trait` を通して `async fn` トレイトメソッドを呼べないため、`Cargo.toml` に `async-trait` クレートを追加し、トレイトと各実装に `#[async_trait]` を付けます。
 
 ```toml
 [dependencies]
@@ -297,7 +297,7 @@ Application::configure().with_services(|app| {
 ### In handlers
 
 <!-- Handlers take an `Inject<T>` argument, which dereferences to the service: -->
-ハンドラーは、サービスへと参照外しされる `Inject<T>` 引数を受け取ります。
+ハンドラーは、サービスへ逆参照できる `Inject<T>` 引数を受け取ります。
 
 ```rust
 use laravel::prelude::*;
@@ -312,14 +312,14 @@ pub async fn store(stripe: Inject<Stripe>) -> laravel::Result<Redirect> {
 ```
 
 <!-- [Middleware functions](middleware.md#middleware-arguments), [jobs](queues.md), [listeners](events.md), and [console commands](console.md) take services as `Inject<T>` arguments the same way. -->
-[Middleware functions](middleware.md#middleware-arguments)、[jobs](queues.md)、[listeners](events.md)、[console commands](console.md) も同様に、サービスを `Inject<T>` 引数として受け取ります。
+[Middleware functions](middleware.md#middleware-arguments)、[jobs](queues.md)、[listeners](events.md)、[console commands](console.md) も、同じように `Inject<T>` 引数でサービスを受け取ります。
 
 <a name="anywhere-else"></a>
 <!-- ### Anywhere else -->
 ### Anywhere else
 
 <!-- Code without handler arguments, such as a scheduled task or the closure given to [`once`](context.md#memoizing-with-once), can call `laravel::resolve`. Resolving may build the service, so `.await` it: -->
-スケジュールされたタスクや [`once`](context.md#memoizing-with-once) に渡すクロージャなど、ハンドラー引数を持たないコードでは、`laravel::resolve` を呼び出せます。解決時にサービスが構築される場合があるため、`.await` してください。
+スケジュールタスクや [`once`](context.md#memoizing-with-once) に渡すクロージャーなど、ハンドラー引数を持たないコードからは `laravel::resolve` を呼べます。解決時にサービスを生成する可能性があるため、`.await` してください。
 
 ```rust
 use crate::services::stripe::Stripe;
@@ -400,7 +400,7 @@ impl Visits {
 ### Locks and `.await`
 
 <!-- Release a `Mutex` lock before you `.await`. A handler that holds the standard library's lock across an `.await` doesn't compile, and the error points at the route that registers it: "this function can't handle requests". If you see that error, add [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests) to the handler, and the compiler names the lock and the `.await` it's held across. To fix it, move the lock into a block of its own: -->
-`.await` する前に `Mutex` のロックを解放してください。`.await` をまたいで標準ライブラリのロックを保持するハンドラはコンパイルできず、エラーはそのハンドラを登録するルートを指します：「この関数はリクエストを処理できません」。このエラーが表示されたら、ハンドラに [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests) を追加すると、コンパイラがロックと、そのロックを保持したまままたいでいる `.await` を示します。修正するには、ロックを専用のブロック内に移動します：
+`.await` する前に `Mutex` のロックを解放してください。`.await` をまたいで標準ライブラリのロックを保持するハンドラはコンパイルできず、エラーはそのハンドラを登録するルートを指します：「this function can't handle requests」。このエラーが表示されたら、ハンドラに [`#[laravel::routing::debug_handler]`](handlers.md#when-a-function-cant-handle-requests) を追加すると、コンパイラがロックと、そのロックを保持したまままたいでいる `.await` を示します。修正するには、ロックを専用のブロック内に移動します：
 
 ```rust
 use laravel::http::client;
@@ -437,8 +437,8 @@ pub async fn show(visits: Inject<Visits>, request: Request) -> laravel::Result<R
 - **Services depend on each other in a cycle.** "`A` depends on itself: A → B → A".
 - **A factory fails or panics.** The error names the service, and keeps the factory's own error and [status](errors.md#errors-with-their-own-status).
 -->
-- **サービスが見つからない。** 「`Orders` が必要とする `Database` サービスがありません：`#[singleton]` 関数、`app.singleton(..)`、または `app.instance(..)` で登録してください」。サービスを含むモジュールが `src/lib.rs` で宣言されていることを確認してください。
-- **サービス間に循環依存がある。** 「`A` が自分自身に依存しています：A → B → A」。
+- **サービスが見つからない。** 「there's no `Database` service, which `Orders` needs: register it with a `#[singleton]` function, `app.singleton(..)` or `app.instance(..)`」。サービスを含むモジュールが `src/lib.rs` で宣言されていることを確認してください。
+- **サービス間に循環依存がある。** 「`A` depends on itself: A → B → A」。
 - **ファクトリが失敗するか、パニックを起こす。** エラーにはサービス名が示され、ファクトリ自体のエラーと [status](errors.md#errors-with-their-own-status) が保持されます。
 
 <!-- For an `Inject<T>` argument, the request responds with a server error, and Laravel [reports](errors.md#reporting-errors) the error. `laravel::resolve` returns the error, and a boot hook that fails stops the application from booting. -->

@@ -42,17 +42,17 @@
 リセットメールは`mail::to(&user)`に送信されるため、[Recipients](mail.md#recipients)で示すように、`User`モデルには`From<&User> for Address`が必要です。メールは[queued](mail.md#queueing-mail)されるため、レスポンスはメールプロバイダーの処理を待ちません。また、メールを送信するには[queue worker](queues.md#running-the-worker)を実行する必要があります。
 
 <!-- Laravel keeps reset tokens in your default [cache](cache.md) store. When you run more than one server, use a store that every server shares, such as `database` or `redis`, not `memory`. -->
-Laravelはリセットトークンをデフォルトの[cache](cache.md)ストアに保存します。複数のサーバーを実行する場合は、`memory`ではなく、`database`や`redis`など、すべてのサーバーで共有するストアを使用してください。
+Laravel は既定の [cache](cache.md) ストアにリセットトークンを保存します。複数のサーバーで運用する場合は、`memory` ではなく `database` や `redis` など、すべてのサーバーが共有するストアを使用してください。
 
 <!-- Reset links start with the request's host. In production, Laravel answers only requests for the host in your `APP_URL` and its subdomains, so a forged `Host` header can't point a link at another site. If you serve other domains too, add them to your [trusted hosts](middleware.md#trusting-hosts). -->
-リセットリンクはリクエストのホストで始まります。本番環境では、Laravelは`APP_URL`で指定したホストとそのサブドメインへのリクエストにのみ応答するため、偽造された`Host`ヘッダーでリンクを別のサイトに向けることはできません。他のドメインでもサービスを提供する場合は、それらを[trusted hosts](middleware.md#trusting-hosts)に追加してください。
+リセットリンクはリクエストのホストで始まります。本番環境では、Laravel は `APP_URL` のホストとそのサブドメインへのリクエストにのみ応答するため、偽造した `Host` ヘッダーで別のサイトへのリンクを作ることはできません。ほかのドメインも提供する場合は、[trusted hosts](middleware.md#trusting-hosts) に追加してください。
 
 <a name="routing"></a>
 <!-- ## Routing -->
 ## Routing
 
 <!-- A reset needs four routes: two to show the forgot password form and send the link, and two to show the reset form and save the new password. Add them to your `web` routes, behind `RedirectIfAuthenticated`, which sends a user who is already logged in to their home page instead: -->
-リセットには4つのルートが必要です。パスワードを忘れた場合のフォームを表示してリンクを送信するための2つと、リセットフォームを表示して新しいパスワードを保存するための2つです。これらを`web`ルートに追加し、`RedirectIfAuthenticated`を適用してください。これにより、ログイン済みのユーザーは代わりにホームページへ転送されます。
+リセットには 4 つのルートが必要です。パスワードを忘れた場合のフォーム表示とリンク送信に 2 つ、リセットフォームの表示と新しいパスワードの保存に 2 つを使います。ログイン済みユーザーをホームページに移動させる `RedirectIfAuthenticated` の下に、これらを `web` ルートとして追加してください。
 
 ```rust
 use laravel::auth::RedirectIfAuthenticated;
@@ -151,14 +151,14 @@ pub async fn reset_password(passwords: Passwords<User>, Valid(form): Valid<Reset
 パスワードマネージャーがそのアカウントの新しいパスワードを保存できるように、メールアドレスのフィールドを読み取り専用にし、`autocomplete="username"` を指定してください。
 
 <!-- `reset` checks the token, stores the new password, and returns the user. A token works once, for 60 minutes. When the token is wrong or has expired, `reset` returns a validation error, with "This password reset token is invalid." on the `email` field, so show that field's errors. Like [changing a password](authentication.md#changing-a-password), a reset logs the user out on every device. -->
-`reset` はトークンを確認し、新しいパスワードを保存して、ユーザーを返します。トークンは 60 分間有効で、1回だけ使用できます。トークンが間違っているか有効期限が切れている場合、`reset` は `email` フィールドに「このパスワードリセットトークンは無効です。」というバリデーションエラーを返すため、そのフィールドのエラーを表示してください。[changing a password](authentication.md#changing-a-password)と同様に、リセットするとすべてのデバイスでユーザーがログアウトされます。
+`reset` はトークンを確認し、新しいパスワードを保存して、ユーザーを返します。トークンは 60 分間有効で、1回だけ使用できます。トークンが間違っているか有効期限が切れている場合、`reset` は `email` フィールドに「This password reset token is invalid.」というバリデーションエラーを返すため、そのフィールドのエラーを表示してください。[changing a password](authentication.md#changing-a-password)と同様に、リセットするとすべてのデバイスでユーザーがログアウトされます。
 
 <a name="logging-in-after-a-reset"></a>
 <!-- ### Logging the user in after a reset -->
 ### Logging the user in after a reset
 
 <!-- `reset` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `reset` returns to `login`: -->
-`reset` はユーザーをログインさせません。ログインページに移動させる代わりにログインさせるには、`reset` が返すユーザーを `login` に渡します。
+`reset` はユーザーをログインさせません。ログインページに送る代わりにログインさせるには、`reset` が返したユーザーを `login` に渡してください。
 
 ```rust
 use laravel::auth::{Auth, Passwords};
@@ -211,7 +211,7 @@ pub async fn show_reset_password(
 ## Customizing the reset email
 
 <!-- The reset email is `laravel::auth::ResetPasswordEmail`, with the subject "Reset your password". It uses the [mail components](mail.md#mail-components). To change its wording or layout, copy the framework's `resources/views/auth/reset-password.html` to `resources/views/vendor/laravel/auth/reset-password.html` in your application, and edit your copy. The view receives `url`, the link, and `minutes`, how long the link works. -->
-リセットメールは `laravel::auth::ResetPasswordEmail` で、件名は「パスワードをリセット」です。[mail components](mail.md#mail-components) を使用します。文言やレイアウトを変更するには、フレームワークの `resources/views/auth/reset-password.html` をアプリケーション内の `resources/views/vendor/laravel/auth/reset-password.html` にコピーし、そのコピーを編集します。ビューは、リンクである `url` と、リンクの有効期間である `minutes` を受け取ります。
+リセットメールは `laravel::auth::ResetPasswordEmail` で、件名は「Reset your password」です。[mail components](mail.md#mail-components) を使用します。文言やレイアウトを変更するには、フレームワークの `resources/views/auth/reset-password.html` をアプリケーション内の `resources/views/vendor/laravel/auth/reset-password.html` にコピーし、そのコピーを編集します。ビューは、リンクである `url` と、リンクの有効期間である `minutes` を受け取ります。
 
 <!-- To send a [mailable](mail.md#writing-mailables) of your own, such as a `ResetYourPassword` email that greets the user by name, call `send_reset_link_with` instead. It makes the token and passes the user and the token to your closure, which builds the link and queues the email. The token works only with the email you passed in, so put that same email in the link: -->
 ユーザーの名前を使って挨拶する `ResetYourPassword` メールなど、独自の [mailable](mail.md#writing-mailables) を送信するには、代わりに `send_reset_link_with` を呼び出します。これはトークンを生成し、ユーザーとトークンをクロージャに渡します。そのクロージャでリンクを作成し、メールをキューに入れます。トークンは渡したメールアドレスでのみ機能するため、リンクにも同じメールアドレスを含めてください:

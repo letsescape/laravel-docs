@@ -166,7 +166,7 @@ impl ReceivesSlack for Team {
 ```
 
 <!-- When one of these methods returns `None`, the send skips that channel for that notifiable without an error. A user who signed up without a phone number still gets the email. -->
-これらのメソッドが `None` を返した場合、その通知先への該当チャネルの送信をエラーなしでスキップします。電話番号なしで登録したユーザーもメールは受け取れます。
+これらのメソッドのいずれかが`None`を返すと、送信処理はエラーを出さずに、その通知先の該当チャンネルをスキップします。電話番号を登録せずにサインアップしたユーザーにも、メールは届きます。
 
 <!-- A notifiable needs an implementation for every channel its notifications build. Sending `InvoicePaid` to a type without `ReceivesSms` doesn't compile. -->
 通知先は、通知がメッセージを作るすべてのチャネルを実装する必要があります。`ReceivesSms` のない型へ `InvoicePaid` を送信するコードはコンパイルできません。

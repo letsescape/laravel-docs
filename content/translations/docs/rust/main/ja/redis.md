@@ -77,7 +77,7 @@ REDIS_URL=rediss://app:secret@redis.internal:6380
 ```
 
 <!-- Percent-encode the characters that mean something in a URL, such as `@`, `:`, `/`, and `#`, so the password `p@ss` becomes `p%40ss`. -->
-`@`、`:`、`/`、`#` など、URL 内で意味を持つ文字はパーセントエンコードしてください。たとえば、パスワード `p@ss` は `p%40ss` になります。
+`@`、`:`、`/`、`#` などURLで意味を持つ文字はパーセントエンコードします。たとえば、パスワード `p@ss` は `p%40ss` になります。
 
 <!--
 > [!WARNING]

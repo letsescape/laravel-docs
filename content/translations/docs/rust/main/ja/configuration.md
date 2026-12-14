@@ -334,7 +334,7 @@ let key = &laravel::config().section::<Stripe>().key;
 > Always set `APP_DEBUG` to `false` in production. Debug pages can show your users sensitive details about your application.
 -->
 > [!WARNING]
-> 本番環境では、必ず`APP_DEBUG`を`false`に設定してください。デバッグページには、アプリケーションに関する機密情報がユーザーに表示される可能性があります。
+> 本番環境では、必ず `APP_DEBUG` を `false` に設定してください。デバッグページには、アプリケーションに関する機密情報がユーザーに表示される可能性があります。
 
 <a name="the-base-path"></a>
 <!-- ## The base path -->

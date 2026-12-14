@@ -157,7 +157,7 @@ RESEND_KEY=re_123
 #### Templates and topics
 
 <!-- Resend can store an email's design as a hosted template, and lets recipients unsubscribe by topic. `with` adds an option that only the `resend` transport reads: -->
-Resend はメールのデザインをホスト型テンプレートとして保存でき、受信者はトピックごとに配信を停止できます。`with` は、`resend` トランスポートだけが読み取るオプションを追加します。
+Resendではメールのデザインをホスト型テンプレートに保存し、受信者がトピック別に購読を解除できます。`with`は`resend`トランスポートだけが読み取るオプションを追加します。
 
 ```rust
 use laravel::mail::{Message, resend};
@@ -174,7 +174,7 @@ Message::new()
 ```
 
 <!-- A Resend template supplies the body, so the first message has no `view`, `html`, or `text`. Other transports ignore Resend's options, so a template email fails on SES, which has no body to send. -->
-Resend テンプレートが本文を提供するため、最初のメッセージには `view`、`html`、`text` がありません。他のトランスポートは Resend のオプションを無視するため、SES では送信する本文がなく、テンプレートを使ったメールの送信は失敗します。
+Resendのテンプレートが本文を提供するため、最初のメッセージには`view`、`html`、`text`がありません。他のトランスポートはResendのオプションを無視します。そのためSESでこのテンプレートメールを送信すると、本文がなく失敗します。
 
 <a name="amazon-ses"></a>
 <!-- ### Amazon SES -->
@@ -427,7 +427,7 @@ mail::to("ops@example.com")
 | `head` | `<head>` 内の追加タグ | 空 |
 
 <!-- Every mail view can read `app_name`, `app_url`, and `mail_logo`, from `APP_NAME`, `APP_URL`, and `MAIL_LOGO_URL`. -->
-すべてのメールビューで、`APP_NAME`、`APP_URL`、`MAIL_LOGO_URL`からそれぞれ取得した`app_name`、`app_url`、`mail_logo`を参照できます。
+すべてのメールビューは、`APP_NAME`、`APP_URL`、`MAIL_LOGO_URL`から`app_name`、`app_url`、`mail_logo`を読み取ることができます。
 
 <a name="plain-text-versions"></a>
 <!-- ### Plain text versions -->
@@ -459,7 +459,7 @@ Track your order: https://acme.test/orders/42/track
 ### Customizing the layout
 
 <!-- To give every email the same footer, header, or extra CSS, write your own base view. Extend `laravel::mail.message` and override its blocks: -->
-すべてのメールに同じフッター、ヘッダー、または追加のCSSを適用するには、独自のベースビューを作成します。`laravel::mail.message`を継承し、そのブロックをオーバーライドします。
+すべてのメールでフッター、ヘッダー、追加のCSSを共通化するには、独自のベースビューを作成します。`laravel::mail.message`を継承してブロックを上書きします。
 
 ```html
 <!-- resources/views/mail/base.html -->
@@ -478,7 +478,7 @@ Track your order: https://acme.test/orders/42/track
 ```
 
 <!-- Then extend your base view instead of `laravel::mail.message`: -->
-次に、`laravel::mail.message`の代わりに独自のベースビューを継承します。
+次に`laravel::mail.message`の代わりに独自のベースビューを継承します。
 
 ```html
 <!-- resources/views/mail/order-shipped.html -->
@@ -493,7 +493,7 @@ Track your order: https://acme.test/orders/42/track
 ```
 
 <!-- The generated text body uses your blocks too. CSS in the `head` block may restyle headings, paragraphs, links, lists, and tables. It can't change the components' colors, because some mail clients ignore `<style>` blocks, so the components set their styles inline. To change those, [copy the components](#customizing-the-components). -->
-生成されるテキスト本文でも、独自のブロックが使われます。`head`ブロック内のCSSでは、見出し、段落、リンク、リスト、テーブルのスタイルを変更できます。コンポーネントの色は変更できません。一部のメールクライアントは`<style>`ブロックを無視するため、コンポーネントではスタイルをインラインで設定しているからです。それらを変更するには、[copy the components](#customizing-the-components)。
+自動生成されるテキスト本文にも同じブロックが使われます。`head`ブロックのCSSで見出し、段落、リンク、リスト、表のスタイルを変更できます。一部のメールクライアントは`<style>`ブロックを無視するため、コンポーネントの色はインラインで指定され、ここでは変更できません。変更するには[copy the components](#customizing-the-components)の手順に従います。
 
 <a name="customizing-the-components"></a>
 <!-- ### Customizing the components -->
@@ -516,7 +516,7 @@ Track your order: https://acme.test/orders/42/track
 | `laravel::mail.layout` | `resources/views/vendor/laravel/mail/layout.html` |
 
 <!-- A copy of `components.html` replaces every component, so keep the ones you don't change. In a component, `{% if mail_text %}` chooses the markup of the text render. -->
-`components.html`のコピーはすべてのコンポーネントを置き換えるため、変更しないものも残してください。コンポーネント内では、`{% if mail_text %}`がテキストレンダリングのマークアップを選択します。
+`components.html`のコピーはすべてのコンポーネントを置き換えるため、変更しないものも残してください。コンポーネント内では`{% if mail_text %}`でテキストのレンダリングに使うマークアップを選択します。
 
 <a name="previewing-mail"></a>
 <!-- ### Previewing mail -->
@@ -642,7 +642,7 @@ mail::to(&customer)
 ```
 
 <!-- Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. Like every job, the email waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it. -->
-Laravel はメールをキューに入れる際にレンダリングし、アプリケーションキーで暗号化するため、パスワードリセットリンクやその他の機密情報はキュー内で安全に保たれます。他のすべてのジョブと同様に、メールは現在の [database transaction](queues.md#database-transactions) がコミットされるまで待機し、ロールバックされると破棄されます。
+Laravelはキュー投入時にメールをレンダリングし、アプリケーションキーで暗号化するため、パスワード再設定リンクなどの秘密情報がキュー内でも保護されます。他のジョブと同様、現在の[database transaction](queues.md#database-transactions)がコミットされるまで待ち、ロールバックされれば破棄されます。
 
 <!-- The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `send`: -->
 メールの内容はキューに入れた時点で確定するため、遅延送信されるメールにはその時点の注文が表示されます。送信時点のデータをメールに表示する必要がある場合は、データを読み込んで `send` を呼び出す独自の [job](queues.md) をディスパッチします。
@@ -775,7 +775,7 @@ Message::new()
 ## Tracing and logging
 
 <!-- Laravel [traces](tracing.md) each email in a `mail.render` span and a `mail.send` span. The spans carry the mailable's type, the mailer, and IDs, but not addresses, subjects, or bodies. A queued email's job continues the trace of the code that queued it. Each successful send also writes a `debug` line under the `laravel::mail` target, as [Framework log lines](logging.md#framework-log-lines) describes. -->
-Laravel は、各メールを `mail.render` スパンと `mail.send` スパンで [traces](tracing.md) します。スパンには mailable の型、メーラー、ID が含まれますが、アドレス、件名、本文は含まれません。キューに入れたメールのジョブは、そのメールをキューに入れたコードのトレースを引き継ぎます。送信が成功するたびに、[Framework log lines](logging.md#framework-log-lines) の説明に従って、`laravel::mail` ターゲットに `debug` の行も書き込まれます。
+Laravelはメールごとの[traces](tracing.md)を`mail.render`スパンと`mail.send`スパンに記録します。スパンにはmailableの型、メーラー、IDが含まれ、アドレス、件名、本文は含まれません。キュー上のメールジョブは投入元のトレースを引き継ぎます。配信が成功するたびに`debug`レベルのログが`laravel::mail`ターゲットに記録されます。詳細は[Framework log lines](logging.md#framework-log-lines)を参照してください。
 
 <a name="writing-a-transport"></a>
 <!-- ## Writing a transport -->

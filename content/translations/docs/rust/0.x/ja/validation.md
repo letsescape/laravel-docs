@@ -1373,7 +1373,7 @@ pub struct StoreDevice {
 #### Regular expressions
 
 <!-- Patterns use [Rust regex syntax](https://docs.rs/regex/latest/regex/#syntax), without `/` delimiters. A pattern matches anywhere in the text, so anchor it with `\A` and `\z` to match the whole value: -->
-パターンは `/` 区切りなしの [Rust regex syntax](https://docs.rs/regex/latest/regex/#syntax) を使います。テキストのどこでも一致するため、値全体と照合するには `\A` と `\z` で囲みます。
+パターンには [Rust regex syntax](https://docs.rs/regex/latest/regex/#syntax) を使用し、`/` の区切り文字は付けません。パターンはテキスト内のどの位置でも一致するため、値全体に一致させるには `\A` と `\z` で位置を固定してください:
 
 ```rust
 #[laravel::input]
@@ -1415,7 +1415,7 @@ Rustの正規表現構文は先読み・後読みや後方参照をサポート�
 空の値とは、`null`、空白のテキスト、または空のリストです。他のルールとは異なり、これらのルールは存在しないフィールドや空のフィールドもチェックします。いずれかのルールで検証に失敗すると、Laravelはそのフィールドの後続のルールをスキップします。唯一の例外は`prohibited`です。ユーザーが送信すべきでないフィールドの形式も不正な場合、ユーザーには両方のエラーが表示されます。`required_if`のように、別のフィールドが特定の値を持つ場合にのみ適用されるルールについては、[conditional rules](#conditional-rules)を参照してください。
 
 <!-- Use `accepted` for a checkbox that the user must tick, like accepting your terms of service. A browser doesn't submit an unchecked checkbox at all, so give an optional checkbox's `bool` field `#[serde(default)]`. Without it, an unchecked box fails with "The newsletter field is required.": -->
-利用規約への同意など、ユーザーが必ずチェックを入れる必要があるチェックボックスには`accepted`を使用します。ブラウザはチェックされていないチェックボックスをまったく送信しないため、任意のチェックボックスの`bool`フィールドには`#[serde(default)]`を指定してください。これがないと、チェックされていない場合に「newsletterフィールドは必須です。」というエラーで検証に失敗します。
+利用規約への同意など、ユーザーが必ずチェックを入れる必要があるチェックボックスには`accepted`を使用します。ブラウザはチェックされていないチェックボックスをまったく送信しないため、任意のチェックボックスの`bool`フィールドには`#[serde(default)]`を指定してください。これがないと、チェックされていない場合に「The newsletter field is required.」というエラーで検証に失敗します。
 
 ```rust
 use laravel::hash::Password;
@@ -2011,7 +2011,7 @@ pub struct UpdateRoles {
 ## Custom messages and labels
 
 <!-- Every built-in rule has an English message with the field's name filled in, like "The email field is required." To show a different name in the messages ("email address" instead of "email", for example), set the field's `label`. To replace a rule's message, chain `.message(...)` directly onto the rule: -->
-すべての組み込みルールには、「emailフィールドは必須です。」のように、フィールド名が埋め込まれた英語のメッセージがあります。メッセージに別の名前を表示するには（たとえば「email」の代わりに「メールアドレス」）、フィールドの`label`を設定します。ルールのメッセージを置き換えるには、ルールに直接`.message(...)`をチェーンします。
+すべての組み込みルールには、「The email field is required.」のように、フィールド名が埋め込まれた英語のメッセージがあります。メッセージに別の名前を表示するには（たとえば「email」の代わりに「email address」）、フィールドの`label`を設定します。ルールのメッセージを置き換えるには、ルールに直接`.message(...)`をチェーンします。
 
 ```rust
 #[laravel::input]
@@ -2029,7 +2029,7 @@ pub struct StoreUser {
 これでメール未入力時は "Please enter your email address.", 不正時は "The email address field must be a valid email address." になります。ラベルはメッセージだけを変え、`errors` のキーは変えません。
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
-ルールのメッセージで別のフィールドに言及する場合、そのフィールドのラベルも使用されます。たとえば、`starts_on`のラベルが「到着日」で、`ends_on`のラベルが「出発日」の場合、`ends_on`の`after(starts_on)`ルールに違反すると、「出発日フィールドには、到着日より後の日付を指定する必要があります。」というメッセージが表示されます。
+ルールのメッセージで別のフィールドに言及する場合、そのフィールドのラベルも使用されます。たとえば、`starts_on`のラベルが「arrival date」で、`ends_on`のラベルが「departure date」の場合、`ends_on`の`after(starts_on)`ルールに違反すると、「The departure date field must be a date after arrival date.」というメッセージが表示されます。
 
 <!-- For a list, put rules that check the whole list (like `distinct`) on the field. Put rules that check one item inside `each(...)`. You may give either kind of rule a custom message, and you may chain `.label(...)` onto `each(...)` to name the items: -->
 リストの場合、リスト全体をチェックするルール（`distinct`など）はフィールドに指定します。個々の項目をチェックするルールは`each(...)`内に指定します。どちらの種類のルールにもカスタムメッセージを設定でき、`each(...)`に`.label(...)`をチェーンして項目に名前を付けることもできます。
@@ -2196,7 +2196,7 @@ slug: String,
 ### Asynchronous checks
 
 <!-- Rules are async, so a rule may query the database or send an HTTP request, and return their errors with `?`. Say your application keeps a `BlockedDomain` model of email domains it doesn't accept for sign-ups. A `unique(BlockedDomain::domain)` rule would compare the whole address with the column, so this rule looks up only the part after the `@`: -->
-ルールは非同期なので、データベース照会やHTTPリクエストを行い、`?` でエラーを返せます。登録不可のメールドメインを `BlockedDomain` に保持する場合、`unique(BlockedDomain::domain)` はアドレス全体を比較するので、次のルールは `@` より後だけを検索します。
+ルールは非同期なので、データベースへのクエリや HTTP リクエストの送信を行い、それらのエラーを `?` で返すことができます。アプリケーションが、ユーザー登録で受け付けないメールドメインを `BlockedDomain` モデルで管理しているとします。`unique(BlockedDomain::domain)` ルールではアドレス全体をカラムと比較するため、このルールでは `@` より後の部分だけを検索します。
 
 ```rust
 use laravel::validation::{Field, RuleError, ValidationRule};

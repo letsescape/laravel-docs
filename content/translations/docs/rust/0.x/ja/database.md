@@ -188,7 +188,7 @@ database.add_connection(
 ### Driver options
 
 <!-- For TLS, Unix sockets, or other settings that don't fit in a URL, build the connection in `src/config/database.rs` from SQLx's options for your driver. `initialize` runs SQL each time the pool opens a new connection: -->
-TLS、Unix ソケットなど URL で表しにくい設定は、`src/config/database.rs` で SQLx のドライバオプションから構築します。`initialize` は新しい接続を開くたびに SQL を実行します。
+TLS、Unixソケット、その他URLでは指定できない設定には、使用するドライバーのSQLxオプションから`src/config/database.rs`で接続を構築します。`initialize`は、プールが新しい接続を開くたびにSQLを実行します:
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Database};
@@ -222,7 +222,7 @@ fn database(env: &Env) -> Database {
 ## Running queries
 
 <!-- Once your connection is configured, you may run queries with the `db::query!` macro. Write your SQL as usual, and wrap any Rust variable in braces. The macro binds each one as a query parameter, so a variable can never inject SQL. This handler finds a user by the ID in the URL, and responds with a `404` when there's no such user: -->
-設定後は `db::query!` で実行できます。通常の SQL に Rust 変数を波括弧で入れます。各値はパラメータにバインドされるため SQL インジェクションはできません。次のハンドラーは URL の ID でユーザーを検索し、なければ `404` を返します。
+接続を設定すると、`db::query!`マクロでクエリを実行できます。通常どおりにSQLを記述し、Rust変数を波括弧で囲みます。マクロは各変数をクエリパラメーターとしてバインドするため、変数によってSQLが注入されることはありません。このハンドラーはURL内のIDでユーザーを検索し、該当するユーザーがいない場合は`404`を返します:
 
 ```rust
 use laravel::db;
@@ -241,14 +241,14 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<String> {
 ```
 
 <!-- The macro runs the query on your default connection. It doesn't check the SQL against your schema when you compile, so a misspelled column is an error when the query runs, not a compile error. -->
-マクロはデフォルト接続で実行します。コンパイル時にスキーマと照合しないため、カラム名の誤記は実行時エラーになります。
+マクロはデフォルトの接続でクエリを実行します。コンパイル時にSQLをスキーマと照合しないため、カラム名のスペルミスはコンパイルエラーではなく、クエリ実行時のエラーになります。
 
 <a name="running-a-select-query"></a>
 <!-- ### Running a select query -->
 ### Running a select query
 
 <!-- `select` returns every matching row, and `select_one` returns the first, if there is one. Read a row's columns with `try_get`, by name or by zero-based position: -->
-`select` は一致する全行、`select_one` は存在すれば最初の行を返します。`try_get` に名前か 0 始まりの位置を渡して読みます。
+`select`は一致するすべての行を返し、`select_one`は行があれば最初の行を返します。行のカラムは、`try_get`を使って名前または0から始まる位置で読み取ります:
 
 ```rust
 use laravel::db;
@@ -969,7 +969,7 @@ db::transaction(async |_| place_order(1, 4_999).await).await?;
 ### Managing a transaction yourself
 
 <!-- `db::transaction` commits and rolls back for you, and it's the right choice for most code. When you need to decide yourself when to commit or roll back, call `db::begin`, or `begin` on a connection. Calling `begin` on a transaction creates a savepoint: -->
-`db::transaction` はコミットとロールバックを任せられ、多くのコードに適しています。自分で決める場合は `db::begin` または接続の `begin` を使います。トランザクションの `begin` はセーブポイントを作ります。
+`db::transaction`はコミットとロールバックを自動で行うため、ほとんどのコードに適しています。コミットやロールバックのタイミングを自分で決める必要がある場合は、`db::begin`を呼び出すか、接続上で`begin`を呼び出します。トランザクション上で`begin`を呼び出すと、セーブポイントが作成されます。
 
 ```rust
 use laravel::db;
@@ -1057,14 +1057,14 @@ db::using_connection("tenant_42", async {
 ```
 
 <!-- The default goes back to the previous one when the future finishes. Tasks you start with `task::spawn` inherit the override, but raw Tokio tasks don't. -->
-future 終了後は元に戻ります。`task::spawn` のタスクは上書きを継承しますが、生の Tokio タスクは継承しません。
+Futureが終了すると、デフォルトの接続は以前の接続に戻ります。`task::spawn`で開始したタスクはこの上書きを引き継ぎますが、Tokioのタスクを直接開始した場合は引き継ぎません。
 
 <a name="laziness-and-dynamic-connections"></a>
 <!-- ### Adding connections at runtime -->
 ### Adding connections at runtime
 
 <!-- You can register and remove named connections at runtime by injecting `DatabaseManager`. Calling `add_connection` registers a connection lazily without opening its pool until the first query runs, and `remove_connection` unregisters it and closes its pool once active queries finish: -->
-`DatabaseManager` を注入して実行中に登録・削除できます。`add_connection` は初回クエリまで開かず遅延登録し、`remove_connection` は登録解除して実行中クエリ完了後にプールを閉じます。
+`DatabaseManager` を注入すると、実行時に名前付き接続を登録・削除できます。`add_connection` は接続を遅延登録し、初回クエリまでプールを開きません。`remove_connection` は登録を解除し、実行中のクエリが完了するとプールを閉じます。
 
 ```rust
 use laravel::config::database::ConnectionConfig;

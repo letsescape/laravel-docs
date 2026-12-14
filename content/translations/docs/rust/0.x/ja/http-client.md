@@ -447,7 +447,7 @@ client::get("https://api.github.com/users/taylorotwell")
 ```
 
 <!-- With `total_timeout(5.seconds())`, a 3-second `Retry-After` is honored when 3 seconds remain even though each individual attempt is capped at 2 seconds, while a 24-hour `Retry-After` fails immediately. -->
-`total_timeout(5.seconds())` では、個別試行が2秒でも残り3秒なら3秒の `Retry-After` を尊重します。24時間の `Retry-After` は即座に失敗します。
+`total_timeout(5.seconds())` では、各試行の上限が2秒でも残り3秒なら3秒の `Retry-After` を尊重します。24時間の `Retry-After` は即座に失敗します。
 
 <!-- To retry only specific errors, pass a predicate to `retry_when` (attempts are 1-indexed): -->
 特定のエラーだけを再試行するには、`retry_when` に条件関数を渡します（試行番号は1始まりです）。
@@ -908,7 +908,7 @@ fakeでもフックと再試行ロジックは実行されますが、試行間�
 ### Response sequences
 
 <!-- Return a sequence of different responses for the same URL pattern using `client::sequence()`, which is useful for testing retries: -->
-同じURLに順番に異なる応答を返す `client::sequence()` は再試行テストに便利です。
+同じURLパターンに順番に異なる応答を返す `client::sequence()` は再試行テストに便利です。
 
 ```rust
 use laravel::http::client;

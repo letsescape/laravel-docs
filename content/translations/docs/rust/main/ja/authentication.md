@@ -124,7 +124,7 @@ tx.schema()
 ### Registering the session guard
 
 <!-- The session guard keeps the logged-in user's ID in the session, and asks a provider for the user on each request. When your users are a model, the provider is `model::Users`, which finds them with the model's queries. Register the guard with it in `src/app.rs`: -->
-セッションガードは、ログイン中のユーザーの ID をセッションに保持し、リクエストごとにプロバイダーにユーザーを問い合わせます。ユーザーがモデルである場合、プロバイダーは `model::Users` で、モデルのクエリを使ってユーザーを検索します。`src/app.rs` で、このプロバイダーを使ってガードを登録します:
+セッションガードはログインしたユーザーの ID をセッションに保存し、リクエストごとにプロバイダへユーザーを要求します。ユーザーがモデルの場合、モデルのクエリで検索する `model::Users` がプロバイダになります。`src/app.rs` でこのプロバイダを使ってガードを登録します。
 
 ```rust
 use laravel::model;
@@ -187,14 +187,14 @@ pub async fn show_login() -> laravel::Result<inertia::Response> {
 ## Logging users in
 
 <!-- Users log in through a form on your login page. The handler that the form posts to checks the user's email and password, then stores the user in the session, so your handlers can retrieve them on later requests. -->
-ユーザーはログインページのフォームからログインします。フォームの送信先のハンドラーは、ユーザーのメールアドレスとパスワードを確認し、ユーザーをセッションに保存します。これにより、以降のリクエストでハンドラーがユーザーを取得できるようになります。
+ユーザーはログインページのフォームからログインします。フォームの送信先ハンドラーがメールアドレスとパスワードを確認し、ユーザーをセッションに保存することで、以降のリクエストのハンドラーで取得できるようにします。
 
 <a name="attempting-a-login"></a>
 <!-- ### Attempting a login -->
 ### Attempting a login
 
 <!-- In that handler, take `Auth<User>` as an argument and call `attempt` with the email and password from the form. It finds the user, checks the password, and logs them in: -->
-そのハンドラーで、`Auth<User>` を引数として受け取り、フォームのメールアドレスとパスワードを渡して `attempt` を呼び出します。これにより、ユーザーを検索し、パスワードを確認して、ログインさせます。
+そのハンドラーで `Auth<User>` を引数として受け取り、フォームのメールアドレスとパスワードを渡して `attempt` を呼び出します。ユーザーを検索し、パスワードを確認してログインさせます。
 
 ```rust
 use laravel::auth::Auth;
@@ -221,7 +221,7 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<Login>) -> laravel::Resu
 ```
 
 <!-- When the email or password is wrong, `attempt` returns a [validation](validation.md) error. The browser goes back to the form with "These credentials do not match our records." on the `email` field, and a JSON client gets a `422`. If `User` marks a field `#[auth(username)]`, the error goes on that field instead, so give the form field the same name. -->
-メールアドレスまたはパスワードが間違っている場合、`attempt` は [validation](validation.md) エラーを返します。ブラウザーはフォームに戻り、`email` フィールドに「これらの認証情報は登録情報と一致しません。」と表示されます。JSON クライアントには `422` が返されます。`User` がフィールドに `#[auth(username)]` を付けている場合、エラーは代わりにそのフィールドに設定されるため、フォームのフィールドにも同じ名前を付けてください。
+メールアドレスまたはパスワードが間違っている場合、`attempt` は [validation](validation.md) エラーを返します。ブラウザーはフォームに戻り、`email` フィールドに「These credentials do not match our records.」と表示されます。JSON クライアントには `422` が返されます。`User` がフィールドに `#[auth(username)]` を付けている場合、エラーは代わりにそのフィールドに設定されるため、フォームのフィールドにも同じ名前を付けてください。
 
 <!-- On success, `attempt` gives the session a new ID, stores the user in it, and returns the user. `Redirect::intended` sends the user to the page they tried to visit before [`Authenticate`](#redirecting-guests) sent them to log in, or else to the route you give it. -->
 成功すると、`attempt` はセッションに新しい ID を割り当て、そこにユーザーを保存し、ユーザーを返します。`Redirect::intended` は、[`Authenticate`](#redirecting-guests) によってログインに誘導される前にユーザーがアクセスしようとしたページにユーザーを移動させます。そのようなページがない場合は、指定されたルートに移動させます。
@@ -367,7 +367,7 @@ Laravelはリクエストごとに一度だけユーザーを読み込むため�
 ## Protecting routes
 
 <!-- The `Authenticate` middleware lets only logged-in users through. Attach it to a group of routes in your route file: -->
-`Authenticate`ミドルウェアは、ログイン済みのユーザーだけを通します。ルートファイル内のルートグループに適用します:
+`Authenticate` ミドルウェアはログイン済みユーザーだけを通します。ルートファイルでルートのグループに付けてください。
 
 ```rust
 use laravel::auth::Authenticate;
@@ -426,7 +426,7 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
 ```
 
 <!-- After a logout, the browser's back button can still show pages the user saw while logged in. With [Inertia](inertia.md#history-encryption), turn on history encryption in your Inertia middleware, and call `clear_history` when the user logs out, as above. The back button then can't restore those pages: -->
-ログアウト後も、ブラウザーの戻るボタンで、ユーザーがログイン中に閲覧したページが表示されることがあります。[Inertia](inertia.md#history-encryption)を使用する場合は、Inertiaミドルウェアで履歴の暗号化を有効にし、上記のようにユーザーのログアウト時に`clear_history`を呼び出します。これにより、戻るボタンでそれらのページを復元できなくなります:
+ログアウト後も、ブラウザーの戻るボタンでログイン中に見たページが表示される場合があります。[Inertia](inertia.md#history-encryption) では Inertia ミドルウェアで履歴の暗号化を有効にし、上記のようにログアウト時に `clear_history` を呼び出してください。戻るボタンでもそのページを復元できなくなります。
 
 ```rust
 impl inertia::Middleware for HandleInertiaRequests {
@@ -477,7 +477,7 @@ pub async fn logout_other_devices(auth: Auth<User>, Valid(form): Valid<LogoutOth
 ## Changing a password
 
 <!-- To change the logged-in user's password, call `update_password`. It hashes the password, stores the hash, and keeps the current device logged in. Ask for the current password too, so someone who finds the user's laptop unlocked can't take over the account: -->
-ログイン中のユーザーのパスワードを変更するには、`update_password` を呼び出します。パスワードをハッシュ化してハッシュを保存し、現在のデバイスのログイン状態を維持します。ロックされていないユーザーのノートパソコンを見つけた人がアカウントを乗っ取れないように、現在のパスワードの入力も求めてください:
+ログイン済みユーザーのパスワードを変更するには、`update_password` を呼び出します。パスワードをハッシュ化して保存し、現在の端末のログインを維持します。ロックされていないノートパソコンを見つけた人にアカウントを奪われないよう、現在のパスワードも要求してください。
 
 ```rust
 use laravel::auth::Auth;
@@ -643,7 +643,7 @@ pub async fn me(Authenticated(user): Authenticated<User>) -> Json<User> {
 ## Testing
 
 <!-- To send a test request as a logged-in user, use `acting_as`: -->
-ログイン済みのユーザーとしてテストリクエストを送信するには、`acting_as` を使用します。
+ログイン済みユーザーとしてテストリクエストを送るには、`acting_as` を使います。
 
 ```rust
 use laravel::model::create;
