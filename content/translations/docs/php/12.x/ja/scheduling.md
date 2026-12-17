@@ -159,52 +159,93 @@ Schedule::exec('node /home/forge/script.js')->daily();
 <!-- We've already seen a few examples of how you may configure a task to run at specified intervals. However, there are many more task schedule frequencies that you may assign to a task: -->
 指定した間隔でタスクを実行するように構成する方法の例をいくつか見てきました。ただし、タスクに割り当てることができるタスクスケジュールの頻度は他にもたくさんあります。
 
-<!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
-| 方法                             | 説明                                              |
+<!--
+| Method                             | Description                                              |
 | ---------------------------------- | -------------------------------------------------------- |
-| `->cron('* * * * *');`             | カスタム cron スケジュールでタスクを実行します。                  |
-| `->everySecond();`                 | タスクを毎秒実行します。                               |
-| `->everyTwoSeconds();`             | タスクを 2 秒ごとに実行します。                          |
-| `->everyFiveSeconds();`            | タスクを 5 秒ごとに実行します。                         |
-| `->everyTenSeconds();`             | タスクを 10 秒ごとに実行します。                          |
-| `->everyFifteenSeconds();`         | タスクを 15 秒ごとに実行します。                      |
-| `->everyTwentySeconds();`          | タスクを 20 秒ごとに実行します。                       |
-| `->everyThirtySeconds();`          | タスクを 30 秒ごとに実行します。                       |
-| `->everyMinute();`                 | タスクを毎分実行します。                               |
-| `->everyTwoMinutes();`             | タスクを 2 分ごとに実行します。                          |
-| `->everyThreeMinutes();`           | タスクを 3 分ごとに実行します。                        |
-| `->everyFourMinutes();`            | タスクを 4 分ごとに実行します。                         |
-| `->everyFiveMinutes();`            | タスクを 5 分ごとに実行します。                         |
-| `->everyTenMinutes();`             | タスクを 10 分ごとに実行します。                          |
-| `->everyFifteenMinutes();`         | タスクを 15 分ごとに実行します。                      |
-| `->everyThirtyMinutes();`          | タスクを 30 分ごとに実行します。                       |
-| `->hourly();`                      | タスクを 1 時間ごとに実行します。                                 |
-| `->hourlyAt(17);`                  | タスクを毎時 17 分に実行します。     |
-| `->everyOddHour($minutes = 0);`    | 奇数時間ごとにタスクを実行します。                             |
-| `->everyTwoHours($minutes = 0);`   | タスクを 2 時間ごとに実行します。                            |
-| `->everyThreeHours($minutes = 0);` | タスクを 3 時間ごとに実行します。                          |
-| `->everyFourHours($minutes = 0);`  | タスクを 4 時間ごとに実行します。                           |
-| `->everySixHours($minutes = 0);`   | タスクを 6 時間ごとに実行します。                            |
-| `->daily();`                       | タスクを毎日深夜に実行します。                      |
-| `->dailyAt('13:00');`              | タスクを毎日 13:00 に実行します。                         |
-| `->twiceDaily(1, 13);`             | タスクを毎日 1:00 と 13:00 に実行します。                      |
-| `->twiceDailyAt(1, 13, 15);`       | タスクを毎日 1:15 と 13:15 に実行します。                      |
-| `->daysOfMonth([1, 10, 20]);`      | 毎月の特定の日にタスクを実行します。              |
-| `->weekly();`                      | タスクを毎週日曜日の 00:00 に実行します。                      |
-| `->weeklyOn(1, '8:00');`           | タスクを毎週月曜日の 8:00 に実行します。               |
-| `->monthly();`                     | タスクを毎月 1 日の 00:00 に実行します。   |
-| `->monthlyOn(4, '15:00');`         | 毎月 4 日の 15:00 にタスクを実行します。            |
-| `->twiceMonthly(1, 16, '13:00');`  | タスクを毎月 1 日と 16 日の 13:00 に実行します。       |
-| `->lastDayOfMonth('15:00');`       | タスクは月の最終日の 15:00 に実行します。      |
-| `->quarterly();`                   | タスクは各四半期の初日の 00:00 に実行します。 |
-| `->quarterlyOn(4, '14:00');`       | タスクを四半期ごとに 4 日の 14:00 に実行します。          |
-| `->yearly();`                      | 毎年初日の 00:00 にタスクを実行します。    |
-| `->yearlyOn(6, 1, '17:00');`       | タスクは毎年 6 月 1 日の 17:00 に実行します。            |
-| `->timezone('America/New_York');`  | タスクのタイムゾーンを設定します。                           |
+| `->cron('* * * * *');`             | Run the task on a custom cron schedule.                  |
+| `->everySecond();`                 | Run the task every second.                               |
+| `->everyTwoSeconds();`             | Run the task every two seconds.                          |
+| `->everyFiveSeconds();`            | Run the task every five seconds.                         |
+| `->everyTenSeconds();`             | Run the task every ten seconds.                          |
+| `->everyFifteenSeconds();`         | Run the task every fifteen seconds.                      |
+| `->everyTwentySeconds();`          | Run the task every twenty seconds.                       |
+| `->everyThirtySeconds();`          | Run the task every thirty seconds.                       |
+| `->everyMinute();`                 | Run the task every minute.                               |
+| `->everyTwoMinutes();`             | Run the task every two minutes.                          |
+| `->everyThreeMinutes();`           | Run the task every three minutes.                        |
+| `->everyFourMinutes();`            | Run the task every four minutes.                         |
+| `->everyFiveMinutes();`            | Run the task every five minutes.                         |
+| `->everyTenMinutes();`             | Run the task every ten minutes.                          |
+| `->everyFifteenMinutes();`         | Run the task every fifteen minutes.                      |
+| `->everyThirtyMinutes();`          | Run the task every thirty minutes.                       |
+| `->hourly();`                      | Run the task every hour.                                 |
+| `->hourlyAt(17);`                  | Run the task every hour at 17 minutes past the hour.     |
+| `->everyOddHour($minutes = 0);`    | Run the task every odd hour.                             |
+| `->everyTwoHours($minutes = 0);`   | Run the task every two hours.                            |
+| `->everyThreeHours($minutes = 0);` | Run the task every three hours.                          |
+| `->everyFourHours($minutes = 0);`  | Run the task every four hours.                           |
+| `->everySixHours($minutes = 0);`   | Run the task every six hours.                            |
+| `->daily();`                       | Run the task every day at midnight.                      |
+| `->dailyAt('13:00');`              | Run the task every day at 13:00.                         |
+| `->twiceDaily(1, 13);`             | Run the task daily at 1:00 & 13:00.                      |
+| `->twiceDailyAt(1, 13, 15);`       | Run the task daily at 1:15 & 13:15.                      |
+| `->daysOfMonth([1, 10, 20]);`      | Run the task on specific days of the month.              |
+| `->weekly();`                      | Run the task every Sunday at 00:00.                      |
+| `->weeklyOn(1, '8:00');`           | Run the task every week on Monday at 8:00.               |
+| `->monthly();`                     | Run the task on the first day of every month at 00:00.   |
+| `->monthlyOn(4, '15:00');`         | Run the task every month on the 4th at 15:00.            |
+| `->twiceMonthly(1, 16, '13:00');`  | Run the task monthly on the 1st and 16th at 13:00.       |
+| `->lastDayOfMonth('15:00');`       | Run the task on the last day of the month at 15:00.      |
+| `->quarterly();`                   | Run the task on the first day of every quarter at 00:00. |
+| `->quarterlyOn(4, '14:00');`       | Run the task every quarter on the 4th at 14:00.          |
+| `->yearly();`                      | Run the task on the first day of every year at 00:00.    |
+| `->yearlyOn(6, 1, '17:00');`       | Run the task every year on June 1st at 17:00.            |
+| `->timezone('America/New_York');`  | Set the timezone for the task.                           |
+-->
+| メソッド | 説明 |
+| ---------------------------------- | -------------------------------------------------------- |
+| `->cron('* * * * *');` | カスタムcronスケジュールでタスクを実行します。 |
+| `->everySecond();` | タスクを毎秒実行します。 |
+| `->everyTwoSeconds();` | タスクを2秒ごとに実行します。 |
+| `->everyFiveSeconds();` | タスクを5秒ごとに実行します。 |
+| `->everyTenSeconds();` | タスクを10秒ごとに実行します。 |
+| `->everyFifteenSeconds();` | タスクを15秒ごとに実行します。 |
+| `->everyTwentySeconds();` | タスクを20秒ごとに実行します。 |
+| `->everyThirtySeconds();` | タスクを30秒ごとに実行します。 |
+| `->everyMinute();` | タスクを毎分実行します。 |
+| `->everyTwoMinutes();` | タスクを2分ごとに実行します。 |
+| `->everyThreeMinutes();` | タスクを3分ごとに実行します。 |
+| `->everyFourMinutes();` | タスクを4分ごとに実行します。 |
+| `->everyFiveMinutes();` | タスクを5分ごとに実行します。 |
+| `->everyTenMinutes();` | タスクを10分ごとに実行します。 |
+| `->everyFifteenMinutes();` | タスクを15分ごとに実行します。 |
+| `->everyThirtyMinutes();` | タスクを30分ごとに実行します。 |
+| `->hourly();` | タスクを毎時実行します。 |
+| `->hourlyAt(17);` | タスクを毎時17分に実行します。 |
+| `->everyOddHour($minutes = 0);` | タスクを奇数時に実行します。 |
+| `->everyTwoHours($minutes = 0);` | タスクを2時間ごとに実行します。 |
+| `->everyThreeHours($minutes = 0);` | タスクを3時間ごとに実行します。 |
+| `->everyFourHours($minutes = 0);` | タスクを4時間ごとに実行します。 |
+| `->everySixHours($minutes = 0);` | タスクを6時間ごとに実行します。 |
+| `->daily();` | タスクを毎日午前0時に実行します。 |
+| `->dailyAt('13:00');` | タスクを毎日13:00に実行します。 |
+| `->twiceDaily(1, 13);` | タスクを毎日1:00と13:00に実行します。 |
+| `->twiceDailyAt(1, 13, 15);` | タスクを毎日1:15と13:15に実行します。 |
+| `->daysOfMonth([1, 10, 20]);` | タスクを毎月の指定した日に実行します。 |
+| `->weekly();` | タスクを毎週日曜日の00:00に実行します。 |
+| `->weeklyOn(1, '8:00');` | タスクを毎週月曜日の8:00に実行します。 |
+| `->monthly();` | タスクを毎月1日の00:00に実行します。 |
+| `->monthlyOn(4, '15:00');` | タスクを毎月4日の15:00に実行します。 |
+| `->twiceMonthly(1, 16, '13:00');` | タスクを毎月1日と16日の13:00に実行します。 |
+| `->lastDayOfMonth('15:00');` | タスクを毎月末日の15:00に実行します。 |
+| `->quarterly();` | タスクを四半期の初日の00:00に実行します。 |
+| `->quarterlyOn(4, '14:00');` | タスクを四半期ごとの4日の14:00に実行します。 |
+| `->yearly();` | タスクを毎年の初日の00:00に実行します。 |
+| `->yearlyOn(6, 1, '17:00');` | タスクを毎年6月1日の17:00に実行します。 |
+| `->timezone('America/New_York');` | タスクのタイムゾーンを設定します。 |
 
-<!-- </div> -->
 </div>
 
 <!-- These methods may be combined with additional constraints to create even more finely tuned schedules that only run on certain days of the week. For example, you may schedule a command to run weekly on Monday: -->
@@ -229,27 +270,43 @@ Schedule::command('foo')
 <!-- A list of additional schedule constraints may be found below: -->
 追加のスケジュール制約のリストは以下にあります。
 
-<!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
-| 方法                                   | 説明                                            |
+<!--
+| Method                                   | Description                                            |
 | ---------------------------------------- | ------------------------------------------------------ |
-| `->weekdays();`                          | タスクを平日に限定します。                            |
-| `->weekends();`                          | タスクを週末に限定します。                            |
-| `->sundays();`                           | タスクを日曜日に限定します。                              |
-| `->mondays();`                           | タスクを月曜日に限定します。                              |
-| `->tuesdays();`                          | タスクを火曜日に限定します。                             |
-| `->wednesdays();`                        | タスクを水曜日に限定します。                           |
-| `->thursdays();`                         | タスクを木曜日に限定します。                            |
-| `->fridays();`                           | タスクを金曜日に限定します。                              |
-| `->saturdays();`                         | タスクを土曜日に限定します。                            |
-| `->days(array\|mixed);`                  | タスクを特定の日に限定します。                       |
-| `->between($startTime, $endTime);`       | タスクを開始時間と終了時間の間に実行するように制限します。     |
-| `->unlessBetween($startTime, $endTime);` | 開始時刻と終了時刻の間にタスクが実行されないように制限します。 |
-| `->when(Closure);`                       | 真実のテストに基づいてタスクを制限します。                  |
-| `->environments($env);`                  | タスクを特定の環境に限定します。               |
+| `->weekdays();`                          | Limit the task to weekdays.                            |
+| `->weekends();`                          | Limit the task to weekends.                            |
+| `->sundays();`                           | Limit the task to Sunday.                              |
+| `->mondays();`                           | Limit the task to Monday.                              |
+| `->tuesdays();`                          | Limit the task to Tuesday.                             |
+| `->wednesdays();`                        | Limit the task to Wednesday.                           |
+| `->thursdays();`                         | Limit the task to Thursday.                            |
+| `->fridays();`                           | Limit the task to Friday.                              |
+| `->saturdays();`                         | Limit the task to Saturday.                            |
+| `->days(array\|mixed);`                  | Limit the task to specific days.                       |
+| `->between($startTime, $endTime);`       | Limit the task to run between start and end times.     |
+| `->unlessBetween($startTime, $endTime);` | Limit the task to not run between start and end times. |
+| `->when(Closure);`                       | Limit the task based on a truth test.                  |
+| `->environments($env);`                  | Limit the task to specific environments.               |
+-->
+| メソッド | 説明 |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `->weekdays();` | タスクを平日のみに制限します。 |
+| `->weekends();` | タスクを週末のみに制限します。 |
+| `->sundays();` | タスクを日曜日のみに制限します。 |
+| `->mondays();` | タスクを月曜日のみに制限します。 |
+| `->tuesdays();` | タスクを火曜日のみに制限します。 |
+| `->wednesdays();` | タスクを水曜日のみに制限します。 |
+| `->thursdays();` | タスクを木曜日のみに制限します。 |
+| `->fridays();` | タスクを金曜日のみに制限します。 |
+| `->saturdays();` | タスクを土曜日のみに制限します。 |
+| `->days(array\|mixed);` | タスクを特定の曜日のみに制限します。 |
+| `->between($startTime, $endTime);` | タスクを開始時刻から終了時刻までの間にのみ実行するよう制限します。 |
+| `->unlessBetween($startTime, $endTime);` | タスクを開始時刻から終了時刻までの間は実行しないよう制限します。 |
+| `->when(Closure);` | 真偽値の判定に基づいてタスクを制限します。 |
+| `->environments($env);` | タスクを特定の環境のみに制限します。 |
 
-<!-- </div> -->
 </div>
 
 <a name="day-constraints"></a>
@@ -363,8 +420,12 @@ Schedule::command('report:generate')
 'schedule_timezone' => 'America/Chicago',
 ```
 
+<!--
 > [!WARNING]
-> 一部のタイムゾーンでは夏時間が採用されていることに注意してください。夏時間の変更が発生すると、スケジュールされたタスクが 2 回実行されるか、まったく実行されない場合があります。このため、可能な限りタイムゾーンのスケジュールを回避することをお勧めします。
+> Remember that some timezones utilize daylight savings time. When daylight saving time changes occur, your scheduled task may run twice or even not run at all. For this reason, we recommend avoiding timezone scheduling when possible.
+-->
+> [!WARNING]
+> 一部のタイムゾーンではサマータイムが採用されていることに注意してください。サマータイムへの切り替え時には、スケジュールされたタスクが2回実行されたり、まったく実行されなかったりする場合があります。このため、可能な限りタイムゾーンを指定したスケジューリングは避けることを推奨します。
 
 <a name="preventing-task-overlaps"></a>
 <!-- ### Preventing Task Overlaps -->
@@ -390,14 +451,21 @@ Schedule::command('emails:send')->withoutOverlapping(10);
 ```
 
 <!-- Behind the scenes, the `withoutOverlapping` method utilizes your application's [cache](/docs/12.x/cache) to obtain locks. If necessary, you can clear these cache locks using the `schedule:clear-cache` Artisan command. This is typically only necessary if a task becomes stuck due to an unexpected server problem. -->
-バックグラウンドで、`withoutOverlapping` メソッドはアプリケーションの [cache](/docs/12.x/cache) を利用してロックを取得します。必要に応じて、`schedule:clear-cache` Artisan コマンドを使用してこれらのキャッシュ ロックをクリアできます。これは通常、予期しないサーバーの問題によりタスクが停止した場合にのみ必要になります。
+`withoutOverlapping`メソッドは、内部的にアプリケーションの[cache](/docs/12.x/cache)を使用してロックを取得します。必要に応じて、`schedule:clear-cache` Artisanコマンドを使用してこれらのキャッシュロックをクリアできます。通常、これは予期しないサーバの問題によってタスクが停止した場合にのみ必要です。
+
+<!-- If a task is still running when its lock expires, a new instance may begin before the previous one has finished. When that earlier instance eventually finishes, it will clear the "without overlapping" lock, even if the lock now belongs to a newer instance of the task, allowing the next run to begin while that instance is still working. The expiration you pass to `withoutOverlapping` should therefore be longer than the longest your task can legitimately run. -->
+ロックの有効期限が切れた時点でタスクがまだ実行中の場合、前のインスタンスが終了する前に新しいインスタンスが開始されることがあります。先に開始されたインスタンスが最終的に終了すると、ロックがその時点でタスクの新しいインスタンスに属していても「重複防止」ロックがクリアされるため、そのインスタンスがまだ動作している間に次の実行が開始される可能性があります。そのため、`withoutOverlapping`に渡す有効期限は、タスクが正常に実行され得る最長時間よりも長くする必要があります。
 
 <a name="running-tasks-on-one-server"></a>
 <!-- ### Running Tasks on One Server -->
 ### Running Tasks on One Server
 
+<!--
 > [!WARNING]
-> この機能を利用するには、アプリケーションは、アプリケーションのデフォルトのキャッシュ ドライバとして `database`、`memcached`、`dynamodb`、または `redis` キャッシュ ドライバを使用している必要があります。さらに、すべてのサーバーが同じ中央キャッシュ サーバーと通信している必要があります。
+> To utilize this feature, your application must be using the `database`, `memcached`, `dynamodb`, or `redis` cache driver as your application's default cache driver. In addition, all servers must be communicating with the same central cache server.
+-->
+> [!WARNING]
+> この機能を利用するには、アプリケーションのデフォルトのキャッシュドライバとして、`database`、`memcached`、`dynamodb`、`redis`のいずれかのキャッシュドライバを使用する必要があります。また、すべてのサーバが同じ中央キャッシュサーバと通信している必要があります。
 
 <!-- If your application's scheduler is running on multiple servers, you may limit a scheduled job to only execute on a single server. For instance, assume you have a scheduled task that generates a new report every Friday night. If the task scheduler is running on three worker servers, the scheduled task will run on all three servers and generate the report three times. Not good! -->
 アプリケーションのスケジューラが複数のサーバーで実行されている場合は、スケジュールされたジョブを単一のサーバーでのみ実行するように制限できます。たとえば、毎週金曜日の夜に新しいレポートを生成するスケジュールされたタスクがあるとします。タスク スケジューラが 3 台のワーカー サーバーで実行されている場合、スケジュールされたタスクは 3 台すべてのサーバーで実行され、レポートが 3 回生成されます。良くない！
@@ -465,8 +533,12 @@ Schedule::command('analytics:report')
     ->runInBackground();
 ```
 
+<!--
 > [!WARNING]
-> `runInBackground` メソッドは、`command` および `exec` メソッドを介してタスクをスケジュールする場合にのみ使用できます。
+> The `runInBackground` method may only be used when scheduling tasks via the `command` and `exec` methods.
+-->
+> [!WARNING]
+> `runInBackground`メソッドは、`command`および`exec`メソッドを使用してタスクをスケジュールする場合にのみ使用できます。
 
 <a name="maintenance-mode"></a>
 <!-- ### Maintenance Mode -->
@@ -612,8 +684,12 @@ Schedule::command('report:generate')
     ->emailOutputOnFailure('taylor@example.com');
 ```
 
+<!--
 > [!WARNING]
-> `emailOutputTo`、`emailOutputOnFailure`、`sendOutputTo`、および `appendOutputTo` メソッドは、`command` および `exec` メソッド専用です。
+> The `emailOutputTo`, `emailOutputOnFailure`, `sendOutputTo`, and `appendOutputTo` methods are exclusive to the `command` and `exec` methods.
+-->
+> [!WARNING]
+> `emailOutputTo`、`emailOutputOnFailure`、`sendOutputTo`、`appendOutputTo`メソッドは、`command`および`exec`メソッドでのみ使用できます。
 
 <a name="task-hooks"></a>
 <!-- ## Task Hooks -->
@@ -714,6 +790,15 @@ Laravel は、スケジューリングプロセス中にさまざまな [events]
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
+<!--
+| Event Name                                                  |
+| ----------------------------------------------------------- |
+| `Illuminate\Console\Events\ScheduledTaskStarting`           |
+| `Illuminate\Console\Events\ScheduledTaskFinished`           |
+| `Illuminate\Console\Events\ScheduledBackgroundTaskFinished` |
+| `Illuminate\Console\Events\ScheduledTaskSkipped`            |
+| `Illuminate\Console\Events\ScheduledTaskFailed`             |
+-->
 | イベント名                                                  |
 | ----------------------------------------------------------- |
 | `Illuminate\Console\Events\ScheduledTaskStarting`           |

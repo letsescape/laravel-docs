@@ -492,8 +492,12 @@ public function largestOrder(): HasOne
 }
 ```
 
+<!--
 > [!WARNING]
-> PostgreSQL は UUID 列に対する `MAX` 関数の実行をサポートしていないため、現時点では、PostgreSQL UUID 列と組み合わせて one-of-many リレーションシップを使用することはできません。
+> Because PostgreSQL does not support executing the `MAX` function against UUID columns, it is not currently possible to use one-of-many relationships in combination with PostgreSQL UUID columns.
+-->
+> [!WARNING]
+> PostgreSQLはUUIDカラムに対する`MAX`関数の実行をサポートしていないため、現在、one-of-manyリレーションをPostgreSQLのUUIDカラムと組み合わせて使用することはできません。
 
 <a name="converting-many-relationships-to-has-one-relationships"></a>
 <!-- #### Converting "Many" Relationships to Has One Relationships -->
@@ -974,8 +978,12 @@ return $this->belongsToMany(Role::class)->withPivot('active', 'created_by');
 return $this->belongsToMany(Role::class)->withTimestamps();
 ```
 
+<!--
 > [!WARNING]
-> Eloquent が自動的に管理するタイムスタンプを利用する中間テーブルには、`created_at` と `updated_at` の両方のタイムスタンプカラムが必要です。
+> Intermediate tables that utilize Eloquent's automatically maintained timestamps are required to have both `created_at` and `updated_at` timestamp columns.
+-->
+> [!WARNING]
+> Eloquentが自動的に管理するタイムスタンプを利用する中間テーブルには、`created_at`と`updated_at`の両方のタイムスタンプカラムが必要です。
 
 <a name="customizing-the-pivot-attribute-name"></a>
 <!-- #### Customizing the `pivot` Attribute Name -->
@@ -1038,8 +1046,15 @@ return $this->belongsToMany(Podcast::class)
     ->wherePivotNotNull('expired_at');
 ```
 
+<!--
+> [!NOTE]
+> When filtering by a pivot value that comes from user input, you should always specify the operator explicitly: `->wherePivot('invite_code', '=', $code)`.
+-->
+> [!NOTE]
+> ユーザー入力から取得したpivot値でフィルタリングする場合は、常に演算子を明示的に指定してください：`->wherePivot('invite_code', '=', $code)`。
+
 <!-- The `wherePivot` adds a where clause constraint to the query, but does not add the specified value when creating new models via the defined relationship. If you need to both query and create relationships with a particular pivot value, you may use the `withPivotValue` method: -->
-`wherePivot` はクエリに where 句制約を追加しますが、定義された関係を介して新しいモデルを作成するときに指定された値は追加しません。特定のピボット値のクエリと関係の作成の両方が必要な場合は、`withPivotValue` メソッドを使用できます。
+`wherePivot`はクエリにwhere句の制約を追加しますが、定義されたリレーションを通じて新しいモデルを作成する際に、指定した値は追加しません。特定のpivot値でリレーションのクエリと作成の両方を行う必要がある場合は、`withPivotValue`メソッドを使用できます：
 
 ```php
 return $this->belongsToMany(Role::class)
@@ -1105,8 +1120,12 @@ class RoleUser extends Pivot
 }
 ```
 
+<!--
 > [!WARNING]
-> ピボットモデルでは `SoftDeletes` トレイトを使用できません。ピボットレコードをソフトデリートする必要がある場合は、ピボットモデルを実際の Eloquent モデルに変換することを検討してください。
+> Pivot models may not use the `SoftDeletes` trait. If you need to soft delete pivot records consider converting your pivot model to an actual Eloquent model.
+-->
+> [!WARNING]
+> Pivotモデルでは`SoftDeletes`トレイトを使用できません。Pivotレコードをソフトデリートする必要がある場合は、pivotモデルを実際のEloquentモデルに変換することを検討してください。
 
 <a name="custom-pivot-models-and-incrementing-ids"></a>
 <!-- #### Custom Pivot Models and Incrementing IDs -->
@@ -1470,8 +1489,12 @@ public function bestImage(): MorphOne
 }
 ```
 
+<!--
 > [!NOTE]
-> より高度な「多数の中の一つ」の関係を構築することが可能です。詳細については、[has one of many documentation](#advanced-has-one-of-many-relationships) を参照してください。
+> It is possible to construct more advanced "one of many" relationships. For more information, please consult the [has one of many documentation](#advanced-has-one-of-many-relationships).
+-->
+> [!NOTE]
+> より高度な「one of many」リレーションを構築することもできます。詳しくは、[has one of many documentation](#advanced-has-one-of-many-relationships)を参照してください。
 
 <a name="many-to-many-polymorphic-relations"></a>
 <!-- ### Many to Many (Polymorphic) -->
@@ -1503,8 +1526,12 @@ taggables
     taggable_type - string
 ```
 
+<!--
 > [!NOTE]
-> ポリモーフィックな多対多リレーションについて詳しく学ぶ前に、一般的な [many-to-many relationships](#many-to-many) のドキュメントを読むとよいでしょう。
+> Before diving into polymorphic many-to-many relationships, you may benefit from reading the documentation on typical [many-to-many relationships](#many-to-many).
+-->
+> [!NOTE]
+> ポリモーフィックな多対多リレーションを詳しく見ていく前に、一般的な[many-to-many relationships](#many-to-many)のドキュメントを読むと役立つ場合があります。
 
 <a name="many-to-many-polymorphic-model-structure"></a>
 <!-- #### Model Structure -->
@@ -1641,8 +1668,12 @@ $alias = $post->getMorphClass();
 $class = Relation::getMorphedModel($alias);
 ```
 
+<!--
 > [!WARNING]
-> 既存のアプリケーションに「morph map」を追加する場合、データベース内のすべての morphable な `*_type` カラム値のうち、完全修飾クラス名が残っているものを「map」名に変換する必要があります。
+> When adding a "morph map" to your existing application, every morphable `*_type` column value in your database that still contains a fully-qualified class will need to be converted to its "map" name.
+-->
+> [!WARNING]
+> 既存のアプリケーションに「morph map」を追加する場合、データベース内のポリモーフィックな`*_type`カラムの値のうち、完全修飾クラスがまだ含まれているものはすべて、その「マップ」名に変換する必要があります。
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->
@@ -1663,8 +1694,12 @@ Order::resolveRelationUsing('customer', function (Order $orderModel) {
 });
 ```
 
+<!--
 > [!WARNING]
-> 動的なリレーションを定義する場合は、Eloquent のリレーションメソッドに必ず明示的なキー名の引数を指定してください。
+> When defining dynamic relationships, always provide explicit key name arguments to the Eloquent relationship methods.
+-->
+> [!WARNING]
+> 動的リレーションを定義する際は、Eloquentのリレーションメソッドにキー名の引数を必ず明示的に指定してください。
 
 <a name="querying-relations"></a>
 <!-- ## Querying Relations -->
@@ -1823,8 +1858,12 @@ $posts = Post::whereHas('comments', function (Builder $query) {
 }, '>=', 10)->get();
 ```
 
+<!--
 > [!WARNING]
-> Eloquent は現在、データベースをまたいでリレーションの存在をクエリする機能をサポートしていません。リレーションは同じデータベース内に存在している必要があります。
+> Eloquent does not currently support querying for relationship existence across databases. The relationships must exist within the same database.
+-->
+> [!WARNING]
+> Eloquentは現在、データベースをまたいだリレーションの存在を確認するクエリをサポートしていません。リレーションは同じデータベース内に存在する必要があります。
 
 <a name="many-to-many-relationship-existence-queries"></a>
 <!-- #### Many to Many Relationship Existence Queries -->
@@ -1859,13 +1898,20 @@ use App\Models\Post;
 $posts = Post::whereRelation('comments', 'is_approved', false)->get();
 ```
 
-<!-- Of course, like calls to the query builder's `where` method, you may also specify an operator: -->
-もちろん、クエリビルダの `where` メソッドの呼び出しと同様に、演算子を指定することもできます。
+<!-- You may also specify an operator: -->
+演算子を指定することもできます。
 
 ```php
 $posts = Post::whereRelation(
     'comments', 'created_at', '>=', now()->minus(hours: 1)
 )->get();
+```
+
+<!-- Unlike the query builder's `where` method, when the operator is omitted, the `whereRelation`, `orWhereRelation`, `whereDoesntHaveRelation`, `orWhereDoesntHaveRelation`, `whereMorphRelation`, `orWhereMorphRelation`, `whereMorphDoesntHaveRelation`, and `orWhereMorphDoesntHaveRelation` methods may interpret a value such as `<>` as the operator. When the value comes from user input, you should always specify the operator explicitly: -->
+クエリビルダの`where`メソッドとは異なり、`whereRelation`、`orWhereRelation`、`whereDoesntHaveRelation`、`orWhereDoesntHaveRelation`、`whereMorphRelation`、`orWhereMorphRelation`、`whereMorphDoesntHaveRelation`、`orWhereMorphDoesntHaveRelation`メソッドでは、演算子を省略すると、`<>`のような値が演算子として解釈される場合があります。値がユーザー入力から取得される場合は、必ず演算子を明示的に指定してください。
+
+```php
+$posts = Post::whereRelation('comments', 'author_id', '=', $request->input('author'))->get();
 ```
 
 <a name="querying-relationship-absence"></a>
@@ -2302,8 +2348,12 @@ $activities = ActivityFeed::query()
 $books = Book::with('author:id,name,book_id')->get();
 ```
 
+<!--
 > [!WARNING]
-> この機能を使用する場合、取得するカラムの一覧には必ず `id` カラムと、関連する外部キーのカラムを含めてください。
+> When using this feature, you should always include the `id` column and any relevant foreign key columns in the list of columns you wish to retrieve.
+-->
+> [!WARNING]
+> この機能を使用する場合は、取得するカラムのリストに`id`カラムと関連する外部キーカラムを必ず含めてください。
 
 <a name="eager-loading-by-default"></a>
 <!-- #### Eager Loading by Default -->
@@ -2506,8 +2556,12 @@ $activities = ActivityFeed::with('parentable')
 <!-- ### Automatic Eager Loading -->
 ### Automatic Eager Loading
 
+<!--
 > [!WARNING]
-> この機能は、コミュニティからのフィードバックを収集するために現在ベータ版です。この機能の動作と機能は、パッチ リリースでも変更される可能性があります。
+> This feature is currently in beta in order to gather community feedback. The behavior and functionality of this feature may change even on patch releases.
+-->
+> [!WARNING]
+> この機能はコミュニティからのフィードバックを集めるため、現在ベータ版となっています。この機能の動作や機能は、パッチリリースでも変更される可能性があります。
 
 <!-- In many cases, Laravel can automatically eager load the relationships you access. To enable automatic eager loading, you should invoke the `Model::automaticallyEagerLoadRelationships` method within the `boot` method of your application's `AppServiceProvider`: -->
 多くの場合、Laravel はアクセスする関係を自動的に Eager ロードできます。自動 Eager ローディングを有効にするには、アプリケーションの `AppServiceProvider` の `boot` メソッド内で `Model::automaticallyEagerLoadRelationships` メソッドを呼び出す必要があります。
@@ -2709,8 +2763,12 @@ $user->posts()->createManyQuietly([
 <!-- You may also use the `findOrNew`, `firstOrNew`, `firstOrCreate`, and `updateOrCreate` methods to [create and update models on relationships](/docs/12.x/eloquent#upserts). -->
 `findOrNew`、`firstOrNew`、`firstOrCreate`、`updateOrCreate` メソッドを使用して、リレーション上のモデルを[create and update models on relationships](/docs/12.x/eloquent#upserts)することもできます。
 
+<!--
 > [!NOTE]
-> `create` メソッドを使用する前に、[mass assignment](/docs/12.x/eloquent#mass-assignment) のドキュメントを必ず確認してください。
+> Before using the `create` method, be sure to review the [mass assignment](/docs/12.x/eloquent#mass-assignment) documentation.
+-->
+> [!NOTE]
+> `create`メソッドを使用する前に、必ず[mass assignment](/docs/12.x/eloquent#mass-assignment)のドキュメントを確認してください。
 
 <a name="updating-belongs-to-relationships"></a>
 <!-- ### Belongs To Relationships -->
@@ -2894,6 +2952,9 @@ class Comment extends Model
 }
 ```
 
+<!--
 > [!WARNING]
-> 子モデルを Eloquent の `save` メソッドで更新した場合にのみ、親モデルのタイムスタンプも更新されます。
-
+> Parent model timestamps will only be updated if the child model is updated using Eloquent's `save` method.
+-->
+> [!WARNING]
+> 親モデルのタイムスタンプは、子モデルがEloquentの`save`メソッドを使用して更新された場合にのみ更新されます。

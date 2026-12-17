@@ -492,8 +492,12 @@ public function largestOrder(): HasOne
 }
 ```
 
+<!--
 > [!WARNING]
-> PostgreSQL은 UUID 컬럼에 대해 `MAX` 함수를 실행하는 기능을 지원하지 않으므로, 현재 PostgreSQL UUID 컬럼과 one-of-many 연관관계를 함께 사용할 수 없습니다.
+> Because PostgreSQL does not support executing the `MAX` function against UUID columns, it is not currently possible to use one-of-many relationships in combination with PostgreSQL UUID columns.
+-->
+> [!WARNING]
+> PostgreSQL은 UUID 컬럼에 대해 `MAX` 함수를 실행하는 것을 지원하지 않으므로, 현재 PostgreSQL UUID 컬럼과 일대다 중 하나 연관관계를 함께 사용할 수 없습니다.
 
 <a name="converting-many-relationships-to-has-one-relationships"></a>
 <!-- #### Converting "Many" Relationships to Has One Relationships -->
@@ -974,6 +978,10 @@ return $this->belongsToMany(Role::class)->withPivot('active', 'created_by');
 return $this->belongsToMany(Role::class)->withTimestamps();
 ```
 
+<!--
+> [!WARNING]
+> Intermediate tables that utilize Eloquent's automatically maintained timestamps are required to have both `created_at` and `updated_at` timestamp columns.
+-->
 > [!WARNING]
 > Eloquent가 자동으로 관리하는 타임스탬프를 사용하는 중간 테이블에는 `created_at` 및 `updated_at` 타임스탬프 컬럼이 모두 있어야 합니다.
 
@@ -1038,8 +1046,15 @@ return $this->belongsToMany(Podcast::class)
     ->wherePivotNotNull('expired_at');
 ```
 
+<!--
+> [!NOTE]
+> When filtering by a pivot value that comes from user input, you should always specify the operator explicitly: `->wherePivot('invite_code', '=', $code)`.
+-->
+> [!NOTE]
+> 사용자 입력에서 가져온 피벗 값으로 필터링할 때는 항상 연산자를 명시적으로 지정해야 합니다: `->wherePivot('invite_code', '=', $code)`.
+
 <!-- The `wherePivot` adds a where clause constraint to the query, but does not add the specified value when creating new models via the defined relationship. If you need to both query and create relationships with a particular pivot value, you may use the `withPivotValue` method: -->
-`wherePivot`은 쿼리에 WHERE 조건만 추가하며, 새 모델 생성 시에는 해당 값을 세팅하지 않습니다. 둘 다 적용하려면, `withPivotValue`를 사용합니다:
+`wherePivot`는 쿼리에 where 절 제약 조건을 추가하지만, 정의된 연관관계를 통해 새 모델을 생성할 때 지정된 값을 추가하지는 않습니다. 특정 피벗 값으로 연관관계를 조회하고 생성해야 한다면 `withPivotValue` 메서드를 사용할 수 있습니다:
 
 ```php
 return $this->belongsToMany(Role::class)
@@ -1105,8 +1120,12 @@ class RoleUser extends Pivot
 }
 ```
 
+<!--
 > [!WARNING]
-> Pivot 모델은 `SoftDeletes` 트레이트를 사용할 수 없습니다. Pivot 레코드를 소프트 삭제해야 한다면 pivot 모델을 실제 Eloquent 모델로 변환하는 것을 고려하세요.
+> Pivot models may not use the `SoftDeletes` trait. If you need to soft delete pivot records consider converting your pivot model to an actual Eloquent model.
+-->
+> [!WARNING]
+> 피벗 모델에서는 `SoftDeletes` 트레이트를 사용할 수 없습니다. 피벗 레코드를 소프트 삭제해야 한다면 피벗 모델을 실제 Eloquent 모델로 변환하는 것을 고려하세요.
 
 <a name="custom-pivot-models-and-incrementing-ids"></a>
 <!-- #### Custom Pivot Models and Incrementing IDs -->
@@ -1470,8 +1489,12 @@ public function bestImage(): MorphOne
 }
 ```
 
+<!--
 > [!NOTE]
-> 더 고급 "여러 항목 중 하나" 연관관계를 구성할 수도 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)를 참고하세요.
+> It is possible to construct more advanced "one of many" relationships. For more information, please consult the [has one of many documentation](#advanced-has-one-of-many-relationships).
+-->
+> [!NOTE]
+> 더 고급 형태의 "일대다 중 하나" 연관관계를 구성할 수 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)을 참고하세요.
 
 <a name="many-to-many-polymorphic-relations"></a>
 <!-- ### Many to Many (Polymorphic) -->
@@ -1503,8 +1526,12 @@ taggables
     taggable_type - string
 ```
 
+<!--
 > [!NOTE]
-> 다형 다대다 연관관계를 살펴보기 전에 일반적인 [many-to-many relationships](#many-to-many)에 대한 문서를 읽어보면 도움이 될 수 있습니다.
+> Before diving into polymorphic many-to-many relationships, you may benefit from reading the documentation on typical [many-to-many relationships](#many-to-many).
+-->
+> [!NOTE]
+> 다형성 다대다 연관관계를 살펴보기 전에 일반적인 [many-to-many relationships](#many-to-many)에 관한 문서를 읽어두면 도움이 될 수 있습니다.
 
 <a name="many-to-many-polymorphic-model-structure"></a>
 <!-- #### Model Structure -->
@@ -1641,8 +1668,12 @@ $alias = $post->getMorphClass();
 $class = Relation::getMorphedModel($alias);
 ```
 
+<!--
 > [!WARNING]
-> 기존 애플리케이션에 "morph map"을 추가할 경우, 데이터베이스에 아직 완전한 클래스명으로 저장되어 있는 모든 morphable `*_type` 컬럼 값을 "map" 이름으로 변환해야 합니다.
+> When adding a "morph map" to your existing application, every morphable `*_type` column value in your database that still contains a fully-qualified class will need to be converted to its "map" name.
+-->
+> [!WARNING]
+> 기존 애플리케이션에 "morph map"을 추가할 때는 데이터베이스의 다형성 `*_type` 컬럼 값 중 여전히 정규화된 전체 클래스명이 들어 있는 모든 값을 해당 "맵" 이름으로 변환해야 합니다.
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->
@@ -1663,8 +1694,12 @@ Order::resolveRelationUsing('customer', function (Order $orderModel) {
 });
 ```
 
+<!--
 > [!WARNING]
-> 동적 연관관계를 정의할 때는 Eloquent 연관관계 메서드에 항상 명시적인 키 이름 인수를 제공해야 합니다.
+> When defining dynamic relationships, always provide explicit key name arguments to the Eloquent relationship methods.
+-->
+> [!WARNING]
+> 동적 연관관계를 정의할 때는 항상 Eloquent 연관관계 메서드에 키 이름 인수를 명시적으로 전달해야 합니다.
 
 <a name="querying-relations"></a>
 <!-- ## Querying Relations -->
@@ -1823,8 +1858,12 @@ $posts = Post::whereHas('comments', function (Builder $query) {
 }, '>=', 10)->get();
 ```
 
+<!--
 > [!WARNING]
-> Eloquent는 현재 데이터베이스 간 연관관계 존재 여부를 쿼리할 수 없습니다. 연관관계는 동일한 데이터베이스 내에 존재해야 합니다.
+> Eloquent does not currently support querying for relationship existence across databases. The relationships must exist within the same database.
+-->
+> [!WARNING]
+> Eloquent는 현재 여러 데이터베이스에 걸친 연관관계 존재 여부 쿼리를 지원하지 않습니다. 연관관계는 같은 데이터베이스 내에 존재해야 합니다.
 
 <a name="many-to-many-relationship-existence-queries"></a>
 <!-- #### Many to Many Relationship Existence Queries -->
@@ -1859,13 +1898,20 @@ use App\Models\Post;
 $posts = Post::whereRelation('comments', 'is_approved', false)->get();
 ```
 
-<!-- Of course, like calls to the query builder's `where` method, you may also specify an operator: -->
-물론 쿼리 빌더의 `where` 메서드를 호출할 때처럼 연산자를 지정할 수도 있습니다.
+<!-- You may also specify an operator: -->
+연산자를 지정할 수도 있습니다:
 
 ```php
 $posts = Post::whereRelation(
     'comments', 'created_at', '>=', now()->minus(hours: 1)
 )->get();
+```
+
+<!-- Unlike the query builder's `where` method, when the operator is omitted, the `whereRelation`, `orWhereRelation`, `whereDoesntHaveRelation`, `orWhereDoesntHaveRelation`, `whereMorphRelation`, `orWhereMorphRelation`, `whereMorphDoesntHaveRelation`, and `orWhereMorphDoesntHaveRelation` methods may interpret a value such as `<>` as the operator. When the value comes from user input, you should always specify the operator explicitly: -->
+쿼리 빌더의 `where` 메서드와 달리, 연산자를 생략하면 `whereRelation`, `orWhereRelation`, `whereDoesntHaveRelation`, `orWhereDoesntHaveRelation`, `whereMorphRelation`, `orWhereMorphRelation`, `whereMorphDoesntHaveRelation`, `orWhereMorphDoesntHaveRelation` 메서드는 `<>`와 같은 값을 연산자로 해석할 수 있습니다. 값이 사용자 입력에서 오는 경우에는 항상 연산자를 명시적으로 지정해야 합니다:
+
+```php
+$posts = Post::whereRelation('comments', 'author_id', '=', $request->input('author'))->get();
 ```
 
 <a name="querying-relationship-absence"></a>
@@ -2302,8 +2348,12 @@ $activities = ActivityFeed::query()
 $books = Book::with('author:id,name,book_id')->get();
 ```
 
+<!--
 > [!WARNING]
-> 이 기능을 사용할 때는 조회하려는 컬럼 목록에 항상 `id` 컬럼과 관련된 외래 키 컬럼을 포함해야 합니다.
+> When using this feature, you should always include the `id` column and any relevant foreign key columns in the list of columns you wish to retrieve.
+-->
+> [!WARNING]
+> 이 기능을 사용할 때는 조회할 컬럼 목록에 항상 `id` 컬럼과 관련된 모든 외래 키 컬럼을 포함해야 합니다.
 
 <a name="eager-loading-by-default"></a>
 <!-- #### Eager Loading by Default -->
@@ -2506,8 +2556,12 @@ $activities = ActivityFeed::with('parentable')
 <!-- ### Automatic Eager Loading -->
 ### Automatic Eager Loading
 
+<!--
 > [!WARNING]
-> 이 기능은 현재 커뮤니티 피드백을 수집하기 위해 베타 상태입니다. 이 기능의 동작과 기능은 패치 릴리스에서도 변경될 수 있습니다.
+> This feature is currently in beta in order to gather community feedback. The behavior and functionality of this feature may change even on patch releases.
+-->
+> [!WARNING]
+> 이 기능은 커뮤니티의 피드백을 수집하기 위해 현재 베타 단계에 있습니다. 이 기능의 동작과 기능은 패치 릴리스에서도 변경될 수 있습니다.
 
 <!-- In many cases, Laravel can automatically eager load the relationships you access. To enable automatic eager loading, you should invoke the `Model::automaticallyEagerLoadRelationships` method within the `boot` method of your application's `AppServiceProvider`: -->
 많은 경우 Laravel은 사용자가 접근하는 연관관계를 자동으로 즉시 로드할 수 있습니다. 자동 즉시 로드를 활성화하려면 애플리케이션의 `AppServiceProvider`에 있는 `boot` 메서드 안에서 `Model::automaticallyEagerLoadRelationships` 메서드를 호출해야 합니다.
@@ -2709,8 +2763,12 @@ $user->posts()->createManyQuietly([
 <!-- You may also use the `findOrNew`, `firstOrNew`, `firstOrCreate`, and `updateOrCreate` methods to [create and update models on relationships](/docs/12.x/eloquent#upserts). -->
 `findOrNew`, `firstOrNew`, `firstOrCreate`, `updateOrCreate` 메서드를 사용해 [create and update models on relationships](/docs/12.x/eloquent#upserts)에 설명된 것처럼 연관관계에서 모델을 생성하거나 수정할 수도 있습니다.
 
+<!--
 > [!NOTE]
-> `create` 메서드를 사용하기 전에 반드시 [mass assignment](/docs/12.x/eloquent#mass-assignment) 문서를 검토하세요.
+> Before using the `create` method, be sure to review the [mass assignment](/docs/12.x/eloquent#mass-assignment) documentation.
+-->
+> [!NOTE]
+> `create` 메서드를 사용하기 전에 반드시 [mass assignment](/docs/12.x/eloquent#mass-assignment) 문서를 확인하세요.
 
 <a name="updating-belongs-to-relationships"></a>
 <!-- ### Belongs To Relationships -->
@@ -2894,5 +2952,9 @@ class Comment extends Model
 }
 ```
 
+<!--
 > [!WARNING]
-> 부모 모델의 타임스탬프는 자식 모델을 Eloquent의 `save` 메서드를 사용해 업데이트한 경우에만 업데이트됩니다.
+> Parent model timestamps will only be updated if the child model is updated using Eloquent's `save` method.
+-->
+> [!WARNING]
+> 부모 모델의 타임스탬프는 Eloquent의 `save` 메서드를 사용하여 자식 모델을 업데이트한 경우에만 업데이트됩니다.

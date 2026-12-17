@@ -159,52 +159,93 @@ Schedule::exec('node /home/forge/script.js')->daily();
 <!-- We've already seen a few examples of how you may configure a task to run at specified intervals. However, there are many more task schedule frequencies that you may assign to a task: -->
 지정된 간격으로 작업을 실행하도록 설정하는 몇 가지 예제를 이미 살펴보았습니다. 하지만 작업에 지정할 수 있는 스케줄 주기는 훨씬 더 다양합니다.
 
-<!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
-| 메서드                                  | 설명                                                      |
-| -------------------------------------- | --------------------------------------------------------- |
-| `->cron('* * * * *');`                 | 커스텀 크론 스케줄로 작업을 실행합니다.                       |
-| `->everySecond();`                     | 매초마다 작업을 실행합니다.                                   |
-| `->everyTwoSeconds();`                 | 2초마다 작업을 실행합니다.                                    |
-| `->everyFiveSeconds();`                | 5초마다 작업을 실행합니다.                                    |
-| `->everyTenSeconds();`                 | 10초마다 작업을 실행합니다.                                   |
-| `->everyFifteenSeconds();`             | 15초마다 작업을 실행합니다.                                   |
-| `->everyTwentySeconds();`              | 20초마다 작업을 실행합니다.                                   |
-| `->everyThirtySeconds();`              | 30초마다 작업을 실행합니다.                                   |
-| `->everyMinute();`                     | 매 분마다 작업을 실행합니다.                                   |
-| `->everyTwoMinutes();`                 | 2분마다 작업을 실행합니다.                                    |
-| `->everyThreeMinutes();`               | 3분마다 작업을 실행합니다.                                    |
-| `->everyFourMinutes();`                | 4분마다 작업을 실행합니다.                                    |
-| `->everyFiveMinutes();`                | 5분마다 작업을 실행합니다.                                    |
-| `->everyTenMinutes();`                 | 10분마다 작업을 실행합니다.                                   |
-| `->everyFifteenMinutes();`             | 15분마다 작업을 실행합니다.                                   |
-| `->everyThirtyMinutes();`              | 30분마다 작업을 실행합니다.                                   |
-| `->hourly();`                          | 1시간마다 작업을 실행합니다.                                   |
-| `->hourlyAt(17);`                      | 매 시간 17분에 작업을 실행합니다.                              |
-| `->everyOddHour($minutes = 0);`        | 홀수 시간마다 작업을 실행합니다.                               |
-| `->everyTwoHours($minutes = 0);`       | 2시간마다 작업을 실행합니다.                                   |
-| `->everyThreeHours($minutes = 0);`     | 3시간마다 작업을 실행합니다.                                   |
-| `->everyFourHours($minutes = 0);`      | 4시간마다 작업을 실행합니다.                                   |
-| `->everySixHours($minutes = 0);`       | 6시간마다 작업을 실행합니다.                                   |
-| `->daily();`                           | 매일 자정에 작업을 실행합니다.                                 |
-| `->dailyAt('13:00');`                  | 매일 13:00에 작업을 실행합니다.                               |
-| `->twiceDaily(1, 13);`                 | 매일 1:00, 13:00에 작업을 실행합니다.                          |
-| `->twiceDailyAt(1, 13, 15);`           | 매일 1:15, 13:15에 작업을 실행합니다.                          |
-| `->daysOfMonth([1, 10, 20]);`          | 매월 지정된 날짜에 작업을 실행합니다.                           |
-| `->weekly();`                          | 매주 일요일 00:00에 작업을 실행합니다.                          |
-| `->weeklyOn(1, '8:00');`               | 매주 월요일 8:00에 작업을 실행합니다.                           |
-| `->monthly();`                         | 매월 1일 00:00에 작업을 실행합니다.                             |
-| `->monthlyOn(4, '15:00');`             | 매월 4일 15:00에 작업을 실행합니다.                             |
-| `->twiceMonthly(1, 16, '13:00');`      | 매월 1일, 16일 13:00에 작업을 실행합니다.                        |
-| `->lastDayOfMonth('15:00');`           | 매월 마지막 날 15:00에 작업을 실행합니다.                        |
-| `->quarterly();`                       | 분기 첫날 00:00에 작업을 실행합니다.                             |
-| `->quarterlyOn(4, '14:00');`           | 매 분기 4일 14:00에 작업을 실행합니다.                           |
-| `->yearly();`                          | 매년 1월 1일 00:00에 작업을 실행합니다.                          |
-| `->yearlyOn(6, 1, '17:00');`           | 매년 6월 1일 17:00에 작업을 실행합니다.                          |
-| `->timezone('America/New_York');`      | 작업의 타임존을 설정합니다.                                      |
+<!--
+| Method                             | Description                                              |
+| ---------------------------------- | -------------------------------------------------------- |
+| `->cron('* * * * *');`             | Run the task on a custom cron schedule.                  |
+| `->everySecond();`                 | Run the task every second.                               |
+| `->everyTwoSeconds();`             | Run the task every two seconds.                          |
+| `->everyFiveSeconds();`            | Run the task every five seconds.                         |
+| `->everyTenSeconds();`             | Run the task every ten seconds.                          |
+| `->everyFifteenSeconds();`         | Run the task every fifteen seconds.                      |
+| `->everyTwentySeconds();`          | Run the task every twenty seconds.                       |
+| `->everyThirtySeconds();`          | Run the task every thirty seconds.                       |
+| `->everyMinute();`                 | Run the task every minute.                               |
+| `->everyTwoMinutes();`             | Run the task every two minutes.                          |
+| `->everyThreeMinutes();`           | Run the task every three minutes.                        |
+| `->everyFourMinutes();`            | Run the task every four minutes.                         |
+| `->everyFiveMinutes();`            | Run the task every five minutes.                         |
+| `->everyTenMinutes();`             | Run the task every ten minutes.                          |
+| `->everyFifteenMinutes();`         | Run the task every fifteen minutes.                      |
+| `->everyThirtyMinutes();`          | Run the task every thirty minutes.                       |
+| `->hourly();`                      | Run the task every hour.                                 |
+| `->hourlyAt(17);`                  | Run the task every hour at 17 minutes past the hour.     |
+| `->everyOddHour($minutes = 0);`    | Run the task every odd hour.                             |
+| `->everyTwoHours($minutes = 0);`   | Run the task every two hours.                            |
+| `->everyThreeHours($minutes = 0);` | Run the task every three hours.                          |
+| `->everyFourHours($minutes = 0);`  | Run the task every four hours.                           |
+| `->everySixHours($minutes = 0);`   | Run the task every six hours.                            |
+| `->daily();`                       | Run the task every day at midnight.                      |
+| `->dailyAt('13:00');`              | Run the task every day at 13:00.                         |
+| `->twiceDaily(1, 13);`             | Run the task daily at 1:00 & 13:00.                      |
+| `->twiceDailyAt(1, 13, 15);`       | Run the task daily at 1:15 & 13:15.                      |
+| `->daysOfMonth([1, 10, 20]);`      | Run the task on specific days of the month.              |
+| `->weekly();`                      | Run the task every Sunday at 00:00.                      |
+| `->weeklyOn(1, '8:00');`           | Run the task every week on Monday at 8:00.               |
+| `->monthly();`                     | Run the task on the first day of every month at 00:00.   |
+| `->monthlyOn(4, '15:00');`         | Run the task every month on the 4th at 15:00.            |
+| `->twiceMonthly(1, 16, '13:00');`  | Run the task monthly on the 1st and 16th at 13:00.       |
+| `->lastDayOfMonth('15:00');`       | Run the task on the last day of the month at 15:00.      |
+| `->quarterly();`                   | Run the task on the first day of every quarter at 00:00. |
+| `->quarterlyOn(4, '14:00');`       | Run the task every quarter on the 4th at 14:00.          |
+| `->yearly();`                      | Run the task on the first day of every year at 00:00.    |
+| `->yearlyOn(6, 1, '17:00');`       | Run the task every year on June 1st at 17:00.            |
+| `->timezone('America/New_York');`  | Set the timezone for the task.                           |
+-->
+| 메서드 | 설명 |
+| ---------------------------------- | -------------------------------------------------------- |
+| `->cron('* * * * *');` | 사용자 지정 cron 스케줄에 따라 작업을 실행합니다. |
+| `->everySecond();` | 매초 작업을 실행합니다. |
+| `->everyTwoSeconds();` | 2초마다 작업을 실행합니다. |
+| `->everyFiveSeconds();` | 5초마다 작업을 실행합니다. |
+| `->everyTenSeconds();` | 10초마다 작업을 실행합니다. |
+| `->everyFifteenSeconds();` | 15초마다 작업을 실행합니다. |
+| `->everyTwentySeconds();` | 20초마다 작업을 실행합니다. |
+| `->everyThirtySeconds();` | 30초마다 작업을 실행합니다. |
+| `->everyMinute();` | 매분 작업을 실행합니다. |
+| `->everyTwoMinutes();` | 2분마다 작업을 실행합니다. |
+| `->everyThreeMinutes();` | 3분마다 작업을 실행합니다. |
+| `->everyFourMinutes();` | 4분마다 작업을 실행합니다. |
+| `->everyFiveMinutes();` | 5분마다 작업을 실행합니다. |
+| `->everyTenMinutes();` | 10분마다 작업을 실행합니다. |
+| `->everyFifteenMinutes();` | 15분마다 작업을 실행합니다. |
+| `->everyThirtyMinutes();` | 30분마다 작업을 실행합니다. |
+| `->hourly();` | 매시간 작업을 실행합니다. |
+| `->hourlyAt(17);` | 매시간 17분에 작업을 실행합니다. |
+| `->everyOddHour($minutes = 0);` | 매 홀수 시각에 작업을 실행합니다. |
+| `->everyTwoHours($minutes = 0);` | 2시간마다 작업을 실행합니다. |
+| `->everyThreeHours($minutes = 0);` | 3시간마다 작업을 실행합니다. |
+| `->everyFourHours($minutes = 0);` | 4시간마다 작업을 실행합니다. |
+| `->everySixHours($minutes = 0);` | 6시간마다 작업을 실행합니다. |
+| `->daily();` | 매일 자정에 작업을 실행합니다. |
+| `->dailyAt('13:00');` | 매일 13:00에 작업을 실행합니다. |
+| `->twiceDaily(1, 13);` | 매일 1:00 & 13:00에 작업을 실행합니다. |
+| `->twiceDailyAt(1, 13, 15);` | 매일 1:15 & 13:15에 작업을 실행합니다. |
+| `->daysOfMonth([1, 10, 20]);` | 매월 특정 날짜에 작업을 실행합니다. |
+| `->weekly();` | 매주 일요일 00:00에 작업을 실행합니다. |
+| `->weeklyOn(1, '8:00');` | 매주 월요일 8:00에 작업을 실행합니다. |
+| `->monthly();` | 매월 첫날 00:00에 작업을 실행합니다. |
+| `->monthlyOn(4, '15:00');` | 매월 4일 15:00에 작업을 실행합니다. |
+| `->twiceMonthly(1, 16, '13:00');` | 매월 1일과 16일 13:00에 작업을 실행합니다. |
+| `->lastDayOfMonth('15:00');` | 매월 마지막 날 15:00에 작업을 실행합니다. |
+| `->quarterly();` | 매 분기 첫날 00:00에 작업을 실행합니다. |
+| `->quarterlyOn(4, '14:00');` | 매 분기 4일 14:00에 작업을 실행합니다. |
+| `->yearly();` | 매년 첫날 00:00에 작업을 실행합니다. |
+| `->yearlyOn(6, 1, '17:00');` | 매년 6월 1일 17:00에 작업을 실행합니다. |
+| `->timezone('America/New_York');` | 작업의 시간대를 설정합니다. |
 
-<!-- </div> -->
 </div>
 
 <!-- These methods may be combined with additional constraints to create even more finely tuned schedules that only run on certain days of the week. For example, you may schedule a command to run weekly on Monday: -->
@@ -229,27 +270,43 @@ Schedule::command('foo')
 <!-- A list of additional schedule constraints may be found below: -->
 추가 스케줄 제약 조건 목록은 아래에서 확인할 수 있습니다.
 
-<!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
-| 메서드                                       | 설명                                                 |
-| -------------------------------------------- | --------------------------------------------------- |
-| `->weekdays();`                              | 평일(월~금요일)에만 작업을 제한합니다.                 |
-| `->weekends();`                              | 주말(토,일)에만 작업을 제한합니다.                    |
-| `->sundays();`                               | 일요일에만 작업을 제한합니다.                         |
-| `->mondays();`                               | 월요일에만 작업을 제한합니다.                         |
-| `->tuesdays();`                              | 화요일에만 작업을 제한합니다.                         |
-| `->wednesdays();`                            | 수요일에만 작업을 제한합니다.                         |
-| `->thursdays();`                             | 목요일에만 작업을 제한합니다.                         |
-| `->fridays();`                               | 금요일에만 작업을 제한합니다.                         |
-| `->saturdays();`                             | 토요일에만 작업을 제한합니다.                         |
-| `->days(array\|mixed);`                      | 지정한 요일에만 작업을 제한합니다.                     |
-| `->between($startTime, $endTime);`           | 시작~종료 시간 사이에만 작업을 실행합니다.             |
-| `->unlessBetween($startTime, $endTime);`     | 지정 시간대에는 작업을 실행하지 않습니다.              |
-| `->when(Closure);`                           | 조건 클로저가 true인 경우에만 작업을 실행합니다.        |
-| `->environments($env);`                      | 지정한 환경에서만 작업을 실행합니다.                   |
+<!--
+| Method                                   | Description                                            |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `->weekdays();`                          | Limit the task to weekdays.                            |
+| `->weekends();`                          | Limit the task to weekends.                            |
+| `->sundays();`                           | Limit the task to Sunday.                              |
+| `->mondays();`                           | Limit the task to Monday.                              |
+| `->tuesdays();`                          | Limit the task to Tuesday.                             |
+| `->wednesdays();`                        | Limit the task to Wednesday.                           |
+| `->thursdays();`                         | Limit the task to Thursday.                            |
+| `->fridays();`                           | Limit the task to Friday.                              |
+| `->saturdays();`                         | Limit the task to Saturday.                            |
+| `->days(array\|mixed);`                  | Limit the task to specific days.                       |
+| `->between($startTime, $endTime);`       | Limit the task to run between start and end times.     |
+| `->unlessBetween($startTime, $endTime);` | Limit the task to not run between start and end times. |
+| `->when(Closure);`                       | Limit the task based on a truth test.                  |
+| `->environments($env);`                  | Limit the task to specific environments.               |
+-->
+| 메서드 | 설명 |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `->weekdays();` | 작업을 평일에만 실행하도록 제한합니다. |
+| `->weekends();` | 작업을 주말에만 실행하도록 제한합니다. |
+| `->sundays();` | 작업을 일요일에만 실행하도록 제한합니다. |
+| `->mondays();` | 작업을 월요일에만 실행하도록 제한합니다. |
+| `->tuesdays();` | 작업을 화요일에만 실행하도록 제한합니다. |
+| `->wednesdays();` | 작업을 수요일에만 실행하도록 제한합니다. |
+| `->thursdays();` | 작업을 목요일에만 실행하도록 제한합니다. |
+| `->fridays();` | 작업을 금요일에만 실행하도록 제한합니다. |
+| `->saturdays();` | 작업을 토요일에만 실행하도록 제한합니다. |
+| `->days(array\|mixed);` | 작업을 특정 요일에만 실행하도록 제한합니다. |
+| `->between($startTime, $endTime);` | 작업을 시작 시간과 종료 시간 사이에만 실행하도록 제한합니다. |
+| `->unlessBetween($startTime, $endTime);` | 작업이 시작 시간과 종료 시간 사이에 실행되지 않도록 제한합니다. |
+| `->when(Closure);` | 참 여부 검사에 따라 작업을 제한합니다. |
+| `->environments($env);` | 작업을 특정 환경에서만 실행하도록 제한합니다. |
 
-<!-- </div> -->
 </div>
 
 <a name="day-constraints"></a>
@@ -363,8 +420,12 @@ Schedule::command('report:generate')
 'schedule_timezone' => 'America/Chicago',
 ```
 
+<!--
 > [!WARNING]
-> 일부 타임존은 서머타임(일광 절약 시간제)을 사용합니다. 이로 인한 변화가 있을 때 예약된 작업이 한 번 더 실행되거나 아예 실행되지 않을 수 있습니다. 따라서 가능하면 타임존 스케줄링 사용을 피하는 것이 좋습니다.
+> Remember that some timezones utilize daylight savings time. When daylight saving time changes occur, your scheduled task may run twice or even not run at all. For this reason, we recommend avoiding timezone scheduling when possible.
+-->
+> [!WARNING]
+> 일부 시간대에서는 일광 절약 시간을 사용합니다. 일광 절약 시간이 변경되면 예약된 작업이 두 번 실행되거나 아예 실행되지 않을 수 있습니다. 따라서 가능하면 시간대를 지정하여 작업을 예약하지 않는 것이 좋습니다.
 
 <a name="preventing-task-overlaps"></a>
 <!-- ### Preventing Task Overlaps -->
@@ -390,14 +451,21 @@ Schedule::command('emails:send')->withoutOverlapping(10);
 ```
 
 <!-- Behind the scenes, the `withoutOverlapping` method utilizes your application's [cache](/docs/12.x/cache) to obtain locks. If necessary, you can clear these cache locks using the `schedule:clear-cache` Artisan command. This is typically only necessary if a task becomes stuck due to an unexpected server problem. -->
-내부적으로 `withoutOverlapping` 메서드는 잠금을 얻기 위해 애플리케이션의 [cache](/docs/12.x/cache)를 사용합니다. 필요한 경우 `schedule:clear-cache` Artisan 명령어를 사용하여 이러한 캐시 잠금을 지울 수 있습니다. 일반적으로 이는 예기치 못한 서버 문제로 작업이 멈춘 경우에만 필요합니다.
+내부적으로 `withoutOverlapping` 메서드는 잠금을 획득하기 위해 애플리케이션의 [cache](/docs/12.x/cache)를 사용합니다. 필요한 경우 `schedule:clear-cache` Artisan 명령어로 이러한 캐시 잠금을 해제할 수 있습니다. 일반적으로 예상치 못한 서버 문제로 작업이 멈춘 경우에만 필요합니다.
+
+<!-- If a task is still running when its lock expires, a new instance may begin before the previous one has finished. When that earlier instance eventually finishes, it will clear the "without overlapping" lock, even if the lock now belongs to a newer instance of the task, allowing the next run to begin while that instance is still working. The expiration you pass to `withoutOverlapping` should therefore be longer than the longest your task can legitimately run. -->
+잠금이 만료될 때 작업이 여전히 실행 중이면 이전 인스턴스가 완료되기 전에 새 인스턴스가 시작될 수 있습니다. 이후 이전 인스턴스가 완료되면 잠금이 이미 해당 작업의 새 인스턴스에 속해 있더라도 "without overlapping" 잠금을 해제하므로, 새 인스턴스가 아직 작업 중인 상태에서 다음 실행이 시작될 수 있습니다. 따라서 `withoutOverlapping`에 전달하는 만료 시간은 작업이 정상적으로 실행될 수 있는 최대 시간보다 길어야 합니다.
 
 <a name="running-tasks-on-one-server"></a>
 <!-- ### Running Tasks on One Server -->
 ### Running Tasks on One Server
 
+<!--
 > [!WARNING]
-> 이 기능을 사용하려면 애플리케이션이 기본 캐시 드라이버로 `database`, `memcached`, `dynamodb`, 또는 `redis` 캐시 드라이버를 사용해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
+> To utilize this feature, your application must be using the `database`, `memcached`, `dynamodb`, or `redis` cache driver as your application's default cache driver. In addition, all servers must be communicating with the same central cache server.
+-->
+> [!WARNING]
+> 이 기능을 사용하려면 애플리케이션의 기본 캐시 드라이버로 `database`, `memcached`, `dynamodb` 또는 `redis` 캐시 드라이버를 사용해야 합니다. 또한 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
 
 <!-- If your application's scheduler is running on multiple servers, you may limit a scheduled job to only execute on a single server. For instance, assume you have a scheduled task that generates a new report every Friday night. If the task scheduler is running on three worker servers, the scheduled task will run on all three servers and generate the report three times. Not good! -->
 애플리케이션의 스케줄러가 여러 서버에서 실행 중이라면, 스케줄된 작업이 하나의 서버에서만 실행되도록 제한할 수 있습니다. 예를 들어 매주 금요일 밤에 새 보고서를 생성하는 스케줄된 작업이 있다고 가정해 보겠습니다. 작업 스케줄러가 세 대의 워커 서버에서 실행 중이라면, 스케줄된 작업은 세 서버 모두에서 실행되어 보고서가 세 번 생성됩니다. 좋지 않습니다!
@@ -465,6 +533,10 @@ Schedule::command('analytics:report')
     ->runInBackground();
 ```
 
+<!--
+> [!WARNING]
+> The `runInBackground` method may only be used when scheduling tasks via the `command` and `exec` methods.
+-->
 > [!WARNING]
 > `runInBackground` 메서드는 `command` 및 `exec` 메서드로 작업을 예약할 때만 사용할 수 있습니다.
 
@@ -612,8 +684,12 @@ Schedule::command('report:generate')
     ->emailOutputOnFailure('taylor@example.com');
 ```
 
+<!--
 > [!WARNING]
-> `emailOutputTo`, `emailOutputOnFailure`, `sendOutputTo`, `appendOutputTo` 메서드는 `command` 및 `exec` 메서드에서만 사용할 수 있습니다.
+> The `emailOutputTo`, `emailOutputOnFailure`, `sendOutputTo`, and `appendOutputTo` methods are exclusive to the `command` and `exec` methods.
+-->
+> [!WARNING]
+> `emailOutputTo`, `emailOutputOnFailure`, `sendOutputTo` 및 `appendOutputTo` 메서드는 `command` 및 `exec` 메서드에서만 사용할 수 있습니다.
 
 <a name="task-hooks"></a>
 <!-- ## Task Hooks -->
@@ -714,7 +790,16 @@ Laravel은 스케줄링 과정에서 다양한 [events](/docs/12.x/events)를 �
 <!-- <div class="overflow-auto"> -->
 <div class="overflow-auto">
 
-| 이벤트 이름                                                 |
+<!--
+| Event Name                                                  |
+| ----------------------------------------------------------- |
+| `Illuminate\Console\Events\ScheduledTaskStarting`           |
+| `Illuminate\Console\Events\ScheduledTaskFinished`           |
+| `Illuminate\Console\Events\ScheduledBackgroundTaskFinished` |
+| `Illuminate\Console\Events\ScheduledTaskSkipped`            |
+| `Illuminate\Console\Events\ScheduledTaskFailed`             |
+-->
+| 이벤트 이름                                                  |
 | ----------------------------------------------------------- |
 | `Illuminate\Console\Events\ScheduledTaskStarting`           |
 | `Illuminate\Console\Events\ScheduledTaskFinished`           |
