@@ -2,11 +2,12 @@ name: Sync Homepage
 
 on:
   schedule:
-    - cron: '27 13 */2 * *'  # 매월 홀수일 22:27 KST
+    - cron: '0 3 */2 * *'  # 매월 홀수일 03:00 KST
+      timezone: 'Asia/Seoul'
   workflow_dispatch:
     inputs:
       mode:
-        description: 처리 방식 (예약 실행은 plan)
+        description: 처리 방식 (예약 실행은 run)
         type: choice
         default: plan
         options: [plan, sync, translate, run]
@@ -42,11 +43,11 @@ jobs:
     uses: ./.github/workflows/sync-content.yml
     with:
       group: home
-      mode: ${{ inputs.mode || 'plan' }}
+      mode: ${{ github.event_name == 'schedule' && 'run' || inputs.mode }}
       target: ${{ inputs.target }}
       model: ${{ inputs.model }}
-      allow_api: ${{ inputs.allow_api || false }}
-      publish: ${{ inputs.publish || false }}
+      allow_api: ${{ github.event_name == 'schedule' || inputs.allow_api }}
+      publish: ${{ github.event_name == 'schedule' || inputs.publish }}
       checkpoint_run_id: ${{ inputs.checkpoint_run_id }}
       checkpoint_name: ${{ inputs.checkpoint_name }}
     secrets:

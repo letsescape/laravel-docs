@@ -7,13 +7,15 @@
 
 | 워크플로 | 대상 | 예약 시각 (KST) |
 | --- | --- | --- |
-| [Sync Documents](../.github/workflows/sync-documents.yml) | PHP·Rust·Go 문서 | 매월 홀수일 22:17 |
-| [Sync Homepage](../.github/workflows/sync-homepage.yml) | 홈 기사·행사 | 매월 홀수일 22:27 |
+| [Sync Documents](../.github/workflows/sync-documents.yml) | PHP·Rust·Go 문서 | 매월 홀수일 04:00 |
+| [Sync Homepage](../.github/workflows/sync-homepage.yml) | 홈 기사·행사 | 매월 홀수일 03:00 |
 
-예약 실행은 변경을 확인하는 `plan` 모드입니다. 번역하거나 배포하지 않습니다.
+예약 실행은 `mode=run`, `allow_api=true`, `publish=true`로 원문을 동기화하고 변경분을 번역합니다.
+반영할 후보가 있으면 사이트 검증을 통과한 후 `main`에 반영하고 배포합니다.
 월말에는 실행 간격이 정확히 48시간이 아닐 수 있습니다.
 
-수동 실행에서 대상과 처리 방식을 선택합니다.
+수동 실행에서는 대상과 처리 방식을 선택합니다.
+기본 모드는 `plan`입니다.
 문서 버전을 지정할 때는 해당 버전을 지원하는 대상도 선택합니다.
 예를 들어 PHP 13.x는 `target=docs.php`와 `version=13.x`를 함께 지정합니다.
 
@@ -27,7 +29,7 @@
 
 API 번역에는 `allow_api=true`가 필요합니다.
 후보를 반영하려면 `main` 브랜치에서 `translate`, `migrate` 또는 `run`을 선택하고 `publish=true`를 지정합니다.
-두 옵션의 기본값은 모두 `false`입니다.
+수동 실행에서 두 옵션의 기본값은 모두 `false`입니다.
 `publish=true`이면 사이트 검증을 통과한 후보를 반영하고 배포합니다.
 
 `sync`와 `translate`를 나눠 실행할 때는 같은 대상·버전을 선택합니다.
