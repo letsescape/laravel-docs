@@ -63,8 +63,12 @@ php artisan octane:install
 <!-- [FrankenPHP](https://frankenphp.dev) is a PHP application server, written in Go, that supports modern web features like early hints, Brotli, and Zstandard compression. When you install Octane and choose FrankenPHP as your server, Octane will automatically download and install the FrankenPHP binary for you. -->
 [FrankenPHP](https://frankenphp.dev) は Go で書かれた PHP アプリケーション サーバーで、初期ヒント、Brotli、Zstandard 圧縮などの最新の Web 機能をサポートします。 Octane をインストールし、サーバーとして FrankenPHP を選択すると、Octane は自動的に FrankenPHP バイナリをダウンロードしてインストールします。
 
+<!--
 > [!WARNING]
-> FrankenPHP の静的バイナリには独自の PHP が含まれているため、システムにインストールされた PHP を更新しても、Octane が使用する PHP のバージョンは更新されません。バンドルされている PHP のバージョンは、`./frankenphp version` コマンドで確認できます。PHP のセキュリティアップデートを適用するには、プロジェクトのルートディレクトリにある `frankenphp` バイナリを削除し、`php artisan octane:install --server=frankenphp` Artisan コマンドを実行して最新リリースをダウンロードした後、Octane を再起動してください。FrankenPHP をシステム全体にインストールしている場合は、インストール時に使用した方法で更新してください。
+> The FrankenPHP static binary includes its own copy of PHP, so updating your system's PHP installation will not update the PHP version used by Octane. You may check the bundled PHP version using the `./frankenphp version` command. To apply PHP security updates, delete the `frankenphp` binary from your project's root directory and run the `php artisan octane:install --server=frankenphp` Artisan command to download the latest release, then restart Octane. If FrankenPHP is installed system-wide, update it using the method you used to install it.
+-->
+> [!WARNING]
+> FrankenPHPの静的バイナリにはPHPが同梱されているため、システムにインストールされたPHPを更新しても、Octaneが使用するPHPのバージョンは更新されません。同梱されているPHPのバージョンは、`./frankenphp version`コマンドで確認できます。PHPのセキュリティアップデートを適用するには、プロジェクトのルートディレクトリから`frankenphp`バイナリを削除し、`php artisan octane:install --server=frankenphp` Artisanコマンドを実行して最新リリースをダウンロードしてから、Octaneを再起動してください。FrankenPHPがシステム全体にインストールされている場合は、インストール時と同じ方法で更新してください。
 
 <a name="frankenphp-via-laravel-sail"></a>
 <!-- #### FrankenPHP via Laravel Sail -->
@@ -254,8 +258,12 @@ Open Swoole で Laravel Octane を使用すると、同時タスク、ティッ�
 <!-- #### Swoole via Laravel Sail -->
 #### Swoole via Laravel Sail
 
+<!--
 > [!WARNING]
-> Sail 経由で Octane アプリケーションを提供する前に、Laravel Sail が最新バージョンであることを確認し、アプリケーションのルート ディレクトリ内で `./vendor/bin/sail build --no-cache` を実行してください。
+> Before serving an Octane application via Sail, ensure you have the latest version of Laravel Sail and execute `./vendor/bin/sail build --no-cache` within your application's root directory.
+-->
+> [!WARNING]
+> Sail経由でOctaneアプリケーションを実行する前に、Laravel Sailが最新バージョンであることを確認し、アプリケーションのルートディレクトリで`./vendor/bin/sail build --no-cache`を実行してください。
 
 <!-- Alternatively, you may develop your Swoole based Octane application using [Laravel Sail](/docs/13.x/sail), the official Docker based development environment for Laravel. Laravel Sail includes the Swoole extension by default. However, you will still need to adjust the `docker-compose.yml` file used by Sail. -->
 あるいは、Laravel の公式 Docker ベース開発環境である [Laravel Sail](/docs/13.x/sail) を使用して、Swoole ベースの Octane アプリケーションを開発することもできます。 Laravel Sail にはデフォルトで Swoole 拡張機能が含まれています。ただし、Sail で使用される `docker-compose.yml` ファイルを調整する必要があります。
@@ -341,8 +349,12 @@ stopwaitsecs=3600
 <!-- ### Serving Your Application via Nginx -->
 ### Serving Your Application via Nginx
 
+<!--
 > [!NOTE]
-> 独自のサーバー構成を管理する準備がまだ整っていない場合、または堅牢な Laravel Octane アプリケーションを実行するために必要なさまざまなサービスをすべて構成することに慣れていない場合は、フルマネージド Laravel Octane サポートを提供する [Laravel Cloud](https://cloud.laravel.com) をチェックしてください。
+> If you aren't quite ready to manage your own server configuration or aren't comfortable configuring all of the various services needed to run a robust Laravel Octane application, check out [Laravel Cloud](https://cloud.laravel.com), which offers fully-managed Laravel Octane support.
+-->
+> [!NOTE]
+> 独自のサーバ設定を管理する準備がまだ整っていない場合や、堅牢なLaravel Octaneアプリケーションの実行に必要なさまざまなサービスの設定に不安がある場合は、フルマネージドのLaravel Octaneサポートを提供する[Laravel Cloud](https://cloud.laravel.com)をご確認ください。
 
 <!-- In production environments, you should serve your Octane application behind a traditional web server such as Nginx or Apache. Doing so will allow the web server to serve your static assets such as images and stylesheets, as well as manage your SSL certificate termination. -->
 運用環境では、Nginx や Apache などの従来の Web サーバーの背後で Octane アプリケーションを提供する必要があります。これにより、Web サーバーが画像やスタイルシートなどの静的資産を提供したり、SSL の終端処理を管理したりできるようになります。
@@ -395,6 +407,7 @@ server {
         proxy_set_header Scheme $scheme;
         proxy_set_header SERVER_PORT $server_port;
         proxy_set_header REMOTE_ADDR $remote_addr;
+        proxy_set_header HTTPS $https;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
@@ -468,8 +481,12 @@ php artisan octane:start --max-requests=250
 <!-- This setting defines the maximum number of seconds that an incoming request is allowed to execute before being terminated. Setting this value to `0` will disable the execution time limit entirely. This configuration option is particularly useful for applications that handle long-running requests, such as file uploads, data processing, or API calls to external services. -->
 この設定は、受信リクエストが終了するまでに実行を許可される最大秒数を定義します。この値を `0` に設定すると、実行時間制限が完全に無効になります。この構成オプションは、ファイルのアップロード、データ処理、外部サービスへの API 呼び出しなど、長時間実行されるリクエストを処理するアプリケーションに特に役立ちます。
 
+<!--
 > [!WARNING]
-> `max_execution_time` 構成を変更する場合、変更を有効にするために Octane サーバーを再起動する必要があります。
+> When you modify the `max_execution_time` configuration, you must restart the Octane server for the changes to take effect.
+-->
+> [!WARNING]
+> `max_execution_time`の設定を変更した場合、変更を反映するにはOctaneサーバを再起動する必要があります。
 
 <a name="reloading-the-workers"></a>
 <!-- ### Reloading the Workers -->
@@ -610,8 +627,12 @@ $service->method($request->input('name'));
 <!-- The global `request` helper will always return the request the application is currently handling and is therefore safe to use within your application. -->
 グローバル `request` ヘルパは、アプリケーションが現在処理しているリクエストを常に返すため、アプリケーション内で安全に使用できます。
 
+<!--
 > [!NOTE]
-> コントローラのメソッドやルートのクロージャで `Illuminate\Http\Request` インスタンスをタイプヒントしても問題ありません。
+> It is acceptable to type-hint the `Illuminate\Http\Request` instance on your controller methods and route closures.
+-->
+> [!NOTE]
+> コントローラのメソッドやルートのクロージャでは、`Illuminate\Http\Request`インスタンスを型宣言しても問題ありません。
 
 <a name="configuration-repository-injection"></a>
 <!-- ### Configuration Repository Injection -->
@@ -690,8 +711,12 @@ public function index(Request $request): array
 <!-- ## Concurrent Tasks -->
 ## Concurrent Tasks
 
+<!--
 > [!WARNING]
-> この機能には [Swoole](#swoole) が必要です。
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> この機能には[Swoole](#swoole)が必要です。
 
 <!-- When using Swoole, you may execute operations concurrently via light-weight background tasks. You may accomplish this using Octane's `concurrently` method. You may combine this method with PHP array destructuring to retrieve the results of each operation: -->
 Swoole を使用する場合、軽量のバックグラウンド タスクを介して操作を同時に実行できます。これは、Octane の `concurrently` メソッドを使用して実現できます。このメソッドと PHP の配列の分割代入を組み合わせて、各操作の結果を取得できます。
@@ -721,8 +746,12 @@ php artisan octane:start --workers=4 --task-workers=6
 <!-- ## Ticks and Intervals -->
 ## Ticks and Intervals
 
+<!--
 > [!WARNING]
-> この機能には [Swoole](#swoole) が必要です。
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> この機能には[Swoole](#swoole)が必要です。
 
 <!-- When using Swoole, you may register "tick" operations that will be executed every specified number of seconds. You may register "tick" callbacks via the `tick` method. The first argument provided to the `tick` method should be a string that represents the name of the ticker. The second argument should be a callable that will be invoked at the specified interval. -->
 Swooleを使用する場合、指定した秒数ごとに実行される「ティック」操作を登録できます。 `tick` メソッドを介して「ティック」コールバックを登録できます。 `tick` メソッドに指定される最初の引数は、ティッカーの名前を表す文字列である必要があります。 2 番目の引数は、指定された間隔で呼び出される呼び出し可能引数である必要があります。
@@ -748,8 +777,12 @@ Octane::tick('simple-ticker', fn () => ray('Ticking...'))
 <!-- ## The Octane Cache -->
 ## The Octane Cache
 
+<!--
 > [!WARNING]
-> この機能には [Swoole](#swoole) が必要です。
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> この機能には[Swoole](#swoole)が必要です。
 
 <!-- When using Swoole, you may leverage the Octane cache driver, which provides read and write speeds of up to 2 million operations per second. Therefore, this cache driver is an excellent choice for applications that need extreme read / write speeds from their caching layer. -->
 Swoole を使用する場合は、1 秒あたり最大 200 万回の読み取りおよび書き込み速度を提供する Octane キャッシュ ドライバを利用できます。したがって、このキャッシュ ドライバは、キャッシュ層からの非常に高い読み取り/書き込み速度を必要とするアプリケーションにとって優れた選択肢です。
@@ -761,8 +794,12 @@ Swoole を使用する場合は、1 秒あたり最大 200 万回の読み取り
 Cache::store('octane')->put('framework', 'Laravel', 30);
 ```
 
+<!--
 > [!NOTE]
-> Octane キャッシュで許可されるエントリの最大数は、アプリケーションの `octane` 構成ファイルで定義できます。
+> The maximum number of entries allowed in the Octane cache may be defined in your application's `octane` configuration file.
+-->
+> [!NOTE]
+> Octaneキャッシュに格納できるエントリの最大数は、アプリケーションの`octane`設定ファイルで定義できます。
 
 <a name="cache-intervals"></a>
 <!-- ### Cache Intervals -->
@@ -783,8 +820,12 @@ Cache::store('octane')->interval('random', function () {
 <!-- ## Tables -->
 ## Tables
 
+<!--
 > [!WARNING]
-> この機能には [Swoole](#swoole) が必要です。
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> この機能には[Swoole](#swoole)が必要です。
 
 <!-- When using Swoole, you may define and interact with your own arbitrary [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table). Swoole tables provide extreme performance throughput and the data in these tables can be accessed by all workers on the server. However, the data within them will be lost when the server is restarted. -->
 Swoole を使用する場合、独自の任意の [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table) を定義して操作できます。 Swoole テーブルは優れたパフォーマンス スループットを提供し、これらのテーブル内のデータにはサーバー上のすべてのワーカーがアクセスできます。ただし、サーバーを再起動すると、その中のデータは失われます。
@@ -815,5 +856,9 @@ Octane::table('example')->set('uuid', [
 return Octane::table('example')->get('uuid');
 ```
 
+<!--
 > [!WARNING]
-> Swoole テーブルでサポートされている列タイプは、`string`、`int`、および `float` です。
+> The column types supported by Swoole tables are: `string`, `int`, and `float`.
+-->
+> [!WARNING]
+> Swooleテーブルがサポートするカラムの型は、`string`、`int`、`float`です。

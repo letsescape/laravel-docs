@@ -741,6 +741,18 @@ $response->userMessageId;
 $response->assistantMessageId;
 ```
 
+<!-- By default, the AI SDK generates a title for each new conversation by making an additional AI request. If you would like to disable AI-generated conversation titles, you may set the `ai.conversations.generate_title` configuration option to `false` in your application's `config/ai.php` configuration file: -->
+デフォルトでは、AI SDK は追加の AI リクエストを行い、新しい会話ごとにタイトルを生成します。AI による会話タイトルの生成を無効にするには、アプリケーションの `config/ai.php` 設定ファイルで `ai.conversations.generate_title` 設定オプションを `false` に設定します。
+
+```php
+'conversations' => [
+    'generate_title' => false,
+],
+```
+
+<!-- When AI-generated conversation titles are disabled, a truncated version of the initial prompt will be used as the conversation's title instead. -->
+AI による会話タイトルの生成を無効にすると、代わりに最初のプロンプトを短縮したものが会話のタイトルとして使用されます。
+
 <a name="conversation-participants"></a>
 <!-- #### Conversation Participants -->
 #### Conversation Participants
@@ -3817,11 +3829,10 @@ $response = (new SalesCoach)->prompt(
 ### Agents
 
 <!-- To fake an agent's responses during tests, call the `fake` method on the agent class. You may optionally provide an array of responses or a closure: -->
-テスト中にエージェントの応答を偽装するには、エージェント クラスで `fake` メソッドを呼び出します。必要に応じて、応答の配列またはクロージャを指定できます。
+テスト中にエージェントのレスポンスを偽装するには、エージェントクラスの `fake` メソッドを呼び出します。必要に応じて、レスポンスの配列またはクロージャを指定できます。
 
 ```php
 use App\Ai\Agents\SalesCoach;
-use Laravel\Ai\Prompts\AgentPrompt;
 
 // Automatically generate a fixed response for every prompt...
 SalesCoach::fake();
@@ -3833,13 +3844,13 @@ SalesCoach::fake([
 ]);
 
 // Dynamically handle prompt responses based on the incoming prompt...
-SalesCoach::fake(function (AgentPrompt $prompt) {
-    return 'Response for: '.$prompt->prompt;
+SalesCoach::fake(function (string $prompt) {
+    return 'Response for: '.$prompt;
 });
 ```
 
 <!-- When faking an agent that returns structured output, you may provide arrays as responses. The agent will return a structured response containing the given data: -->
-構造化された出力を返すエージェントをフェイクする場合、レスポンスとして配列を指定できます。エージェントは、与えたデータを含む構造化レスポンスを返します:
+構造化出力を返すエージェントを偽装する場合は、レスポンスとして配列を指定できます。エージェントは、指定されたデータを含む構造化レスポンスを返します。
 
 ```php
 SalesCoach::fake([

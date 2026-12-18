@@ -109,8 +109,12 @@ use App\Notifications\InvoicePaid;
 $user->notify(new InvoicePaid($invoice));
 ```
 
+<!--
 > [!NOTE]
-> どのモデルでも `Notifiable` トレイトを使用できることに注意してください。 `User` モデルに含めるだけに限定されるわけではありません。
+> Remember, you may use the `Notifiable` trait on any of your models. You are not limited to only including it on your `User` model.
+-->
+> [!NOTE]
+> `Notifiable`トレイトは、どのモデルでも使用できます。`User`モデルだけに含める必要はありません。
 
 <a name="using-the-notification-facade"></a>
 <!-- ### Using the Notification Facade -->
@@ -139,8 +143,12 @@ Notification::sendNow($developers, new DeploymentCompleted($deployment));
 <!-- Every notification class has a `via` method that determines on which channels the notification will be delivered. Notifications may be sent on the `mail`, `database`, `broadcast`, `vonage`, and `slack` channels. -->
 すべての通知クラスには、通知が配信されるチャネルを決定する `via` メソッドがあります。通知は、`mail`、`database`、`broadcast`、`vonage`、および `slack` チャネルで送信される場合があります。
 
+<!--
 > [!NOTE]
-> Telegram や Pusher などの他の配信チャネルを使用したい場合は、コミュニティ主導の [Laravel Notification Channels website](http://laravel-notification-channels.com) をチェックしてください。
+> If you would like to use other delivery channels such as Telegram or Pusher, check out the community driven [Laravel Notification Channels website](http://laravel-notification-channels.com).
+-->
+> [!NOTE]
+> TelegramやPusherなどの他の配信チャネルを使用する場合は、コミュニティ主導の[Laravel Notification Channels website](http://laravel-notification-channels.com)を確認してください。
 
 <!-- The `via` method receives a `$notifiable` instance, which will be an instance of the class to which the notification is being sent. You may use `$notifiable` to determine which channels the notification should be delivered on: -->
 `via` メソッドは、通知の送信先となるクラスのインスタンスとなる `$notifiable` インスタンスを受け取ります。 `$notifiable` を使用して、通知を配信するチャネルを決定できます。
@@ -161,8 +169,12 @@ public function via(object $notifiable): array
 <!-- ### Queueing Notifications -->
 ### Queueing Notifications
 
+<!--
 > [!WARNING]
-> 通知をキューに入れる前に、キューを設定し、[start a worker](/docs/13.x/queues#running-the-queue-worker) の手順でワーカーを起動する必要があります。
+> Before queueing notifications, you should configure your queue and [start a worker](/docs/13.x/queues#running-the-queue-worker).
+-->
+> [!WARNING]
+> 通知をキューに投入する前に、キューを設定し、[start a worker](/docs/13.x/queues#running-the-queue-worker)を行う必要があります。
 
 <!-- Sending notifications can take time, especially if the channel needs to make an external API call to deliver the notification. To speed up your application's response time, let your notification be queued by adding the `ShouldQueue` interface and `Queueable` trait to your class. The interface and trait are already imported for all notifications generated using the `make:notification` command, so you may immediately add them to your notification class: -->
 特にチャネルが通知を配信するために外部 API 呼び出しを行う必要がある場合、通知の送信には時間がかかることがあります。アプリケーションの応答時間を短縮するには、`ShouldQueue` インターフェイスと `Queueable` トレイトをクラスに追加して、通知をキューに入れます。インターフェイスと特性は、`make:notification` コマンドを使用して生成されたすべての通知に対してすでにインポートされているため、通知クラスにすぐに追加できます。
@@ -234,6 +246,13 @@ public function withDelay(object $notifiable): array
     ];
 }
 ```
+
+<!--
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+-->
+> [!WARNING]
+> Amazon SQSキューサービスの最大遅延時間は15分です。
 
 <a name="customizing-the-notification-queue-connection"></a>
 <!-- #### Customizing the Notification Queue Connection -->
@@ -381,8 +400,12 @@ public function retryUntil(): DateTime
 }
 ```
 
+<!--
 > [!NOTE]
-> これらのジョブの属性とメソッドの詳細については、[queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout) のドキュメントを参照してください。
+> For more information on these job attributes and methods, please review the documentation on [queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout).
+-->
+> [!NOTE]
+> これらのジョブ属性とメソッドの詳細については、[queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout)のドキュメントを参照してください。
 
 <a name="queued-notification-middleware"></a>
 <!-- #### Queued Notification Middleware -->
@@ -451,8 +474,12 @@ class InvoicePaid extends Notification implements ShouldQueue
 }
 ```
 
+<!--
 > [!NOTE]
-> これらの問題の回避方法の詳細については、[queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions) に関するドキュメントを参照してください。
+> To learn more about working around these issues, please review the documentation regarding [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions).
+-->
+> [!NOTE]
+> これらの問題を回避する方法については、[queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions)に関するドキュメントを参照してください。
 
 <a name="determining-if-the-queued-notification-should-be-sent"></a>
 <!-- #### Determining if a Queued Notification Should Be Sent -->
@@ -559,16 +586,24 @@ public function toMail(object $notifiable): MailMessage
 }
 ```
 
+<!--
 > [!NOTE]
-> `toMail` メソッドで `$this->invoice->id` を使用していることに注意してください。通知がメッセージを生成するために必要なデータを通知のコンストラクターに渡すことができます。
+> Note we are using `$this->invoice->id` in our `toMail` method. You may pass any data your notification needs to generate its message into the notification's constructor.
+-->
+> [!NOTE]
+> `toMail`メソッドで`$this->invoice->id`を使用していることに注意してください。通知がメッセージを生成するために必要なデータは、通知のコンストラクタに渡すことができます。
 
 <!-- In this example, we register a greeting, a line of text, a call to action, and then another line of text. These methods provided by the `MailMessage` object make it simple and fast to format small transactional emails. The mail channel will then translate the message components into a beautiful, responsive HTML email template with a plain-text counterpart. Here is an example of an email generated by the `mail` channel: -->
 この例では、挨拶、テキスト行、行動喚起、そして別のテキスト行を登録します。 `MailMessage` オブジェクトによって提供されるこれらのメソッドにより、小規模なトランザクション電子メールのフォーマットが簡単かつ迅速になります。次に、メール チャネルは、メッセージ コンポーネントを、美しいレスポンシブな HTML 電子メール テンプレートと、それに対応するプレーン テキスト版に変換します。 `mail` チャネルによって生成された電子メールの例を次に示します。
 
 <img src="https://laravel.com/img/docs/notification-example-2.png"/>
 
+<!--
 > [!NOTE]
-> メール通知を送信するときは、`config/app.php` 構成ファイルで `name` 構成オプションを必ず設定してください。この値は、メール通知メッセージのヘッダーとフッターで使用されます。
+> When sending mail notifications, be sure to set the `name` configuration option in your `config/app.php` configuration file. This value will be used in the header and footer of your mail notification messages.
+-->
+> [!NOTE]
+> メール通知を送信する際は、必ず`config/app.php`設定ファイルで`name`設定オプションを指定してください。この値はメール通知メッセージのヘッダとフッタで使用されます。
 
 <a name="error-messages"></a>
 <!-- #### Error Messages -->
@@ -763,8 +798,12 @@ public function toMail(object $notifiable): MailMessage
 }
 ```
 
+<!--
 > [!NOTE]
-> 通知メール メッセージによって提供される `attach` メソッドは、[attachable objects](/docs/13.x/mail#attachable-objects) も受け入れます。詳細については、包括的な [attachable object documentation](/docs/13.x/mail#attachable-objects) を参照してください。
+> The `attach` method offered by notification mail messages also accepts [attachable objects](/docs/13.x/mail#attachable-objects). Please consult the comprehensive [attachable object documentation](/docs/13.x/mail#attachable-objects) to learn more.
+-->
+> [!NOTE]
+> 通知メールメッセージの `attach` メソッドは、[attachable objects](/docs/13.x/mail#attachable-objects) も受け付けます。詳しくは、[attachable object documentation](/docs/13.x/mail#attachable-objects) を参照してください。
 
 <!-- When attaching files to a message, you may also specify the display name and / or MIME type by passing an `array` as the second argument to the `attach` method: -->
 メッセージにファイルを添付するときは、`array` を `attach` メソッドの 2 番目の引数として渡すことで、表示名や MIME タイプを指定することもできます。
@@ -1018,8 +1057,12 @@ Thanks,<br>
 </x-mail::message>
 ```
 
+<!--
 > [!NOTE]
-> Markdown メールを作成するときは、過剰なインデントを使用しないでください。 Markdown 標準に従って、Markdown パーサーはインデントされたコンテンツをコード ブロックとしてレンダリングします。
+> Do not use excess indentation when writing Markdown emails. Per Markdown standards, Markdown parsers will render indented content as code blocks.
+-->
+> [!NOTE]
+> Markdown メールを書く際は、過剰にインデントしないでください。Markdown の標準に従い、Markdown パーサはインデントされた内容をコードブロックとしてレンダリングします。
 
 <a name="button-component"></a>
 <!-- #### Button Component -->
@@ -1123,8 +1166,12 @@ php artisan make:notifications-table
 php artisan migrate
 ```
 
+<!--
 > [!NOTE]
-> 通知対象モデルが [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys) を使用している場合は、通知テーブルの移行で `morphs` メソッドを [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) または [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs) に置き換える必要があります。
+> If your notifiable models are using [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys), you should replace the `morphs` method with [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) or [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs) in the notification table migration.
+-->
+> [!NOTE]
+> 通知対象のモデルが [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys) を使用している場合は、通知テーブルのマイグレーションで `morphs` メソッドを [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) または [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs) に置き換えてください。
 
 <a name="formatting-database-notifications"></a>
 <!-- ### Formatting Database Notifications -->
@@ -1215,8 +1262,12 @@ foreach ($user->readNotifications as $notification) {
 }
 ```
 
+<!--
 > [!NOTE]
-> JavaScript クライアントから通知にアクセスするには、現在のユーザーなどの通知可能なエンティティ宛ての通知を返すアプリケーションの通知コントローラを定義する必要があります。その後、JavaScript クライアントからそのコントローラの URL に対して HTTP リクエストを行うことができます。
+> To access your notifications from your JavaScript client, you should define a notification controller for your application which returns the notifications for a notifiable entity, such as the current user. You may then make an HTTP request to that controller's URL from your JavaScript client.
+-->
+> [!NOTE]
+> JavaScript クライアントから通知にアクセスするには、現在のユーザーなどの通知対象エンティティの通知を返す通知コントローラをアプリケーションに定義してください。その後、JavaScript クライアントからそのコントローラの URL に HTTP リクエストを送信できます。
 
 <a name="marking-notifications-as-read"></a>
 <!-- ### Marking Notifications as Read -->
@@ -1863,8 +1914,12 @@ class User extends Authenticatable
 <!-- ### Notifying External Slack Workspaces -->
 ### Notifying External Slack Workspaces
 
+<!--
 > [!NOTE]
-> 外部 Slack ワークスペースに通知を送信する前に、Slack アプリが [distributed](#slack-app-distribution) である必要があります。
+> Before sending notifications to external Slack workspaces, your Slack App must be [distributed](#slack-app-distribution).
+-->
+> [!NOTE]
+> 外部の Slack ワークスペースに通知を送信する前に、Slack App を [distributed](#slack-app-distribution) する必要があります。
 
 <!-- Of course, you will often want to send notifications to the Slack workspaces owned by your application's users. To do so, you will first need to obtain a Slack OAuth token for the user. Thankfully, [Laravel Socialite](/docs/13.x/socialite) includes a Slack driver that will allow you to easily authenticate your application's users with Slack and [obtain a bot token](/docs/13.x/socialite#slack-bot-scopes). -->
 もちろん、アプリケーションのユーザーが所有する Slack ワークスペースに通知を送信したい場合もよくあります。これを行うには、まずユーザーの Slack OAuth トークンを取得する必要があります。ありがたいことに、[Laravel Socialite](/docs/13.x/socialite) には、Slack でアプリケーションのユーザーを簡単に認証し、[obtain a bot token](/docs/13.x/socialite#slack-bot-scopes) の手順でボットトークンを取得できる Slack ドライバが含まれています。

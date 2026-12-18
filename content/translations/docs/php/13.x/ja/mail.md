@@ -456,8 +456,12 @@ public function content(): Content
 }
 ```
 
+<!--
 > [!NOTE]
-> すべての電子メール テンプレートを格納する `resources/views/mail` ディレクトリを作成することもできます。ただし、`resources/views` ディレクトリ内のどこにでも自由に配置できます。
+> You may wish to create a `resources/views/mail` directory to house all of your email templates; however, you are free to place them wherever you wish within your `resources/views` directory.
+-->
+> [!NOTE]
+> すべてのメールテンプレートを格納するために`resources/views/mail`ディレクトリを作成することもできますが、`resources/views`ディレクトリ内の好きな場所に配置できます。
 
 <a name="plain-text-emails"></a>
 <!-- #### Plain Text Emails -->
@@ -735,8 +739,12 @@ public function attachments(): array
 </body>
 ```
 
+<!--
 > [!WARNING]
-> プレーン テキスト メッセージはインライン添付ファイルを利用しないため、`$message` 変数はプレーン テキスト メッセージ テンプレートでは使用できません。
+> The `$message` variable is not available in plain-text message templates since plain-text messages do not utilize inline attachments.
+-->
+> [!WARNING]
+> プレーンテキストメッセージではインライン添付ファイルを使用しないため、プレーンテキストメッセージのテンプレートでは`$message`変数を使用できません。
 
 <a name="embedding-raw-data-attachments"></a>
 <!-- #### Embedding Raw Data Attachments -->
@@ -974,11 +982,19 @@ Thanks,<br>
 </x-mail::message>
 ```
 
+<!--
 > [!NOTE]
-> Markdown メールを作成するときは、過剰なインデントを使用しないでください。 Markdown 標準に従って、Markdown パーサーはインデントされたコンテンツをコード ブロックとしてレンダリングします。
+> Do not use excess indentation when writing Markdown emails. Per Markdown standards, Markdown parsers will render indented content as code blocks.
+-->
+> [!NOTE]
+> Markdownメールを記述する際は、過度にインデントしないでください。Markdownの仕様に従い、Markdownパーサはインデントされた内容をコードブロックとしてレンダリングします。
 
+<!--
 > [!WARNING]
-> Blade の `{{ }}` による出力は HTML をエスケープしますが、Markdown はエスケープしません。そのため、リンクや画像などのユーザー入力データに含まれる Markdown 構文がメール内でレンダリングされます。リンクや画像の構文をエスケープするには、`AppServiceProvider` の `boot` メソッドで `Illuminate\Mail\Markdown::withSecuredEncoding()` を呼び出してください。
+> Blade's `{{ }}` echo statements escape HTML but not Markdown, so Markdown syntax within user-supplied data, such as links and images, will be rendered in the email. To escape link and image syntax, invoke `Illuminate\Mail\Markdown::withSecuredEncoding()` in the `boot` method of your `AppServiceProvider`.
+-->
+> [!WARNING]
+> Bladeの`{{ }}` echo文はHTMLをエスケープしますが、Markdownはエスケープしません。そのため、ユーザーが提供したデータ内のリンクや画像などのMarkdown構文は、メール内でレンダリングされます。リンクと画像の構文をエスケープするには、`AppServiceProvider`の`boot`メソッドで`Illuminate\Mail\Markdown::withSecuredEncoding()`を呼び出してください。
 
 <a name="button-component"></a>
 <!-- #### Button Component -->
@@ -1156,6 +1172,13 @@ Mail::to($request->user())
     ->later(now()->plus(minutes: 10), new OrderShipped($order));
 ```
 
+<!--
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+-->
+> [!WARNING]
+> Amazon SQSキューサービスの最大遅延時間は15分です。
+
 <a name="pushing-to-specific-queues"></a>
 <!-- #### Pushing to Specific Queues -->
 #### Pushing to Specific Queues
@@ -1248,8 +1271,12 @@ class OrderShipped extends Mailable implements ShouldQueue
 }
 ```
 
+<!--
 > [!NOTE]
-> これらの問題の回避方法の詳細については、[queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions) に関するドキュメントを参照してください。
+> To learn more about working around these issues, please review the documentation regarding [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions).
+-->
+> [!NOTE]
+> これらの問題を回避する方法については、[queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions)に関するドキュメントを参照してください。
 
 <a name="queued-email-failures"></a>
 <!-- #### Queued Email Failures -->

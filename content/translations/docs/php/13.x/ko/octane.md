@@ -63,8 +63,12 @@ php artisan octane:install
 <!-- [FrankenPHP](https://frankenphp.dev) is a PHP application server, written in Go, that supports modern web features like early hints, Brotli, and Zstandard compression. When you install Octane and choose FrankenPHP as your server, Octane will automatically download and install the FrankenPHP binary for you. -->
 [FrankenPHP](https://frankenphp.dev)는 Go 언어로 작성된 PHP 애플리케이션 서버로, early hints, Brotli, Zstandard 압축 등 최신 웹 기능을 지원합니다. Octane과 함께 FrankenPHP를 서버로 선택하면, 필요 시 Octane이 FrankenPHP 바이너리를 자동으로 다운로드 및 설치합니다.
 
+<!--
 > [!WARNING]
-> FrankenPHP 정적 바이너리에는 자체 PHP 사본이 포함되어 있으므로, 시스템의 PHP를 업데이트해도 Octane이 사용하는 PHP 버전은 업데이트되지 않습니다. `./frankenphp version` 명령어로 번들에 포함된 PHP 버전을 확인할 수 있습니다. PHP 보안 업데이트를 적용하려면 프로젝트 루트 디렉터리에서 `frankenphp` 바이너리를 삭제하고 `php artisan octane:install --server=frankenphp` Artisan 명령어를 실행해 최신 릴리스를 다운로드한 다음 Octane을 다시 시작합니다. FrankenPHP가 시스템 전체에 설치되어 있다면 설치할 때 사용한 방법으로 업데이트합니다.
+> The FrankenPHP static binary includes its own copy of PHP, so updating your system's PHP installation will not update the PHP version used by Octane. You may check the bundled PHP version using the `./frankenphp version` command. To apply PHP security updates, delete the `frankenphp` binary from your project's root directory and run the `php artisan octane:install --server=frankenphp` Artisan command to download the latest release, then restart Octane. If FrankenPHP is installed system-wide, update it using the method you used to install it.
+-->
+> [!WARNING]
+> FrankenPHP 정적 바이너리에는 자체 PHP가 포함되어 있으므로 시스템에 설치된 PHP를 업데이트해도 Octane에서 사용하는 PHP 버전은 업데이트되지 않습니다. `./frankenphp version` 명령어로 함께 제공되는 PHP 버전을 확인할 수 있습니다. PHP 보안 업데이트를 적용하려면 프로젝트의 루트 디렉터리에서 `frankenphp` 바이너리를 삭제하고 `php artisan octane:install --server=frankenphp` Artisan 명령어를 실행하여 최신 릴리스를 다운로드한 다음 Octane을 재시작합니다. FrankenPHP가 시스템 전체에 설치되어 있다면 설치할 때 사용한 방법으로 업데이트합니다.
 
 <a name="frankenphp-via-laravel-sail"></a>
 <!-- #### FrankenPHP via Laravel Sail -->
@@ -254,8 +258,12 @@ Laravel Octane을 Open Swoole과 함께 사용할 경우, 동시 작업, 틱, �
 <!-- #### Swoole via Laravel Sail -->
 #### Swoole via Laravel Sail
 
+<!--
 > [!WARNING]
-> Sail로 Octane 애플리케이션을 서비스하기 전, Laravel Sail의 최신 버전이 설치되어 있는지 확인하고, 애플리케이션 루트에서 `./vendor/bin/sail build --no-cache`를 실행하세요.
+> Before serving an Octane application via Sail, ensure you have the latest version of Laravel Sail and execute `./vendor/bin/sail build --no-cache` within your application's root directory.
+-->
+> [!WARNING]
+> Sail을 통해 Octane 애플리케이션을 제공하기 전에 최신 버전의 Laravel Sail이 설치되어 있는지 확인하고 애플리케이션의 루트 디렉터리에서 `./vendor/bin/sail build --no-cache`을 실행합니다.
 
 <!-- Alternatively, you may develop your Swoole based Octane application using [Laravel Sail](/docs/13.x/sail), the official Docker based development environment for Laravel. Laravel Sail includes the Swoole extension by default. However, you will still need to adjust the `docker-compose.yml` file used by Sail. -->
 또는 [Laravel Sail](/docs/13.x/sail)이라는 공식 Docker 기반 개발 환경을 사용하여 Swoole 기반 Octane 애플리케이션을 개발할 수도 있습니다. Laravel Sail에는 기본적으로 Swoole 확장이 포함되어 있습니다. 하지만 Sail에서 사용하는 `docker-compose.yml` 파일에는 별도 설정이 필요합니다.
@@ -341,8 +349,12 @@ stopwaitsecs=3600
 <!-- ### Serving Your Application via Nginx -->
 ### Serving Your Application via Nginx
 
+<!--
 > [!NOTE]
-> 서버 설정을 직접 관리하거나 다양한 서비스를 직접 구성하는 것에 익숙하지 않다면, [Laravel Cloud](https://cloud.laravel.com)를 참고하세요. Laravel Cloud는 완전 관리형 Laravel Octane 서비스를 제공합니다.
+> If you aren't quite ready to manage your own server configuration or aren't comfortable configuring all of the various services needed to run a robust Laravel Octane application, check out [Laravel Cloud](https://cloud.laravel.com), which offers fully-managed Laravel Octane support.
+-->
+> [!NOTE]
+> 서버 설정을 직접 관리할 준비가 되지 않았거나 안정적인 Laravel Octane 애플리케이션을 실행하는 데 필요한 여러 서비스를 설정하는 것이 익숙하지 않다면, 완전 관리형 Laravel Octane 지원을 제공하는 [Laravel Cloud](https://cloud.laravel.com)을 확인해 보세요.
 
 <!-- In production environments, you should serve your Octane application behind a traditional web server such as Nginx or Apache. Doing so will allow the web server to serve your static assets such as images and stylesheets, as well as manage your SSL certificate termination. -->
 운영 환경에서는 Octane 애플리케이션을 Nginx 또는 Apache와 같은 일반적인 웹 서버 뒤에서 서비스하는 것이 좋습니다. 이렇게 하면 웹 서버가 이미지, 스타일시트 등 정적 자산을 제공하고 SSL 종단도 처리할 수 있습니다.
@@ -395,6 +407,7 @@ server {
         proxy_set_header Scheme $scheme;
         proxy_set_header SERVER_PORT $server_port;
         proxy_set_header REMOTE_ADDR $remote_addr;
+        proxy_set_header HTTPS $https;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
@@ -468,8 +481,12 @@ php artisan octane:start --max-requests=250
 <!-- This setting defines the maximum number of seconds that an incoming request is allowed to execute before being terminated. Setting this value to `0` will disable the execution time limit entirely. This configuration option is particularly useful for applications that handle long-running requests, such as file uploads, data processing, or API calls to external services. -->
 이 설정은 각 요청이 종료되기 전 허용되는 최대 초(second)를 의미합니다. 이 값을 `0`으로 설정하면 실행 시간 제한이 해제됩니다. 이 옵션은 파일 업로드, 데이터 처리, 외부 서비스 API 호출 등 장시간 실행되는 요청을 처리하는 애플리케이션에서 특히 유용합니다.
 
+<!--
 > [!WARNING]
-> `max_execution_time` 설정을 변경했다면, 변경 사항을 적용하기 위해 Octane 서버를 반드시 재시작해야 합니다.
+> When you modify the `max_execution_time` configuration, you must restart the Octane server for the changes to take effect.
+-->
+> [!WARNING]
+> `max_execution_time` 설정을 수정한 경우 변경 사항을 적용하려면 Octane 서버를 재시작해야 합니다.
 
 <a name="reloading-the-workers"></a>
 <!-- ### Reloading the Workers -->
@@ -610,8 +627,12 @@ $service->method($request->input('name'));
 <!-- The global `request` helper will always return the request the application is currently handling and is therefore safe to use within your application. -->
 글로벌 `request` 헬퍼는 항상 현재 애플리케이션이 처리 중인 최신 request를 반환하므로 안전하게 사용할 수 있습니다.
 
+<!--
 > [!NOTE]
-> 컨트롤러 메서드나 라우트 클로저에서 `Illuminate\Http\Request` 인스턴스를 타입힌트해도 괜찮습니다.
+> It is acceptable to type-hint the `Illuminate\Http\Request` instance on your controller methods and route closures.
+-->
+> [!NOTE]
+> 컨트롤러 메서드와 라우트 클로저에서 `Illuminate\Http\Request` 인스턴스에 타입 힌트를 지정해도 됩니다.
 
 <a name="configuration-repository-injection"></a>
 <!-- ### Configuration Repository Injection -->
@@ -690,8 +711,12 @@ public function index(Request $request): array
 <!-- ## Concurrent Tasks -->
 ## Concurrent Tasks
 
+<!--
 > [!WARNING]
-> 이 기능은 [Swoole](#swoole)이 필요합니다.
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> 이 기능을 사용하려면 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may execute operations concurrently via light-weight background tasks. You may accomplish this using Octane's `concurrently` method. You may combine this method with PHP array destructuring to retrieve the results of each operation: -->
 Swoole을 사용할 때, 가벼운 백그라운드 작업을 통해 여러 작업을 동시 실행할 수 있습니다. Octane의 `concurrently` 메서드를 활용하면 여러 작업을 손쉽게 병렬로 실행할 수 있습니다. PHP 배열 구조분해(destructuring)와 결합해, 각 작업 결과를 바로 받아올 수 있습니다:
@@ -721,8 +746,12 @@ php artisan octane:start --workers=4 --task-workers=6
 <!-- ## Ticks and Intervals -->
 ## Ticks and Intervals
 
+<!--
 > [!WARNING]
-> 이 기능은 [Swoole](#swoole)이 필요합니다.
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> 이 기능을 사용하려면 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may register "tick" operations that will be executed every specified number of seconds. You may register "tick" callbacks via the `tick` method. The first argument provided to the `tick` method should be a string that represents the name of the ticker. The second argument should be a callable that will be invoked at the specified interval. -->
 Swoole을 사용할 때, 특정 초 간격마다 실행되는 "tick" 작업을 등록할 수 있습니다. `tick` 메서드로 "tick" 콜백을 등록할 수 있고, `tick` 메서드의 첫 번째 인자로 ticker의 이름을 나타내는 문자열, 두 번째 인자로 지정된 간격마다 호출될 콜러블을 전달합니다.
@@ -748,8 +777,12 @@ Octane::tick('simple-ticker', fn () => ray('Ticking...'))
 <!-- ## The Octane Cache -->
 ## The Octane Cache
 
+<!--
 > [!WARNING]
-> 이 기능은 [Swoole](#swoole)이 필요합니다.
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> 이 기능을 사용하려면 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may leverage the Octane cache driver, which provides read and write speeds of up to 2 million operations per second. Therefore, this cache driver is an excellent choice for applications that need extreme read / write speeds from their caching layer. -->
 Swoole을 사용할 때, Octane 캐시 드라이버를 사용할 수 있습니다. 이 드라이버는 최대 초당 200만 회의 읽기/쓰기 속도를 자랑하며, 극한의 캐싱이 필요한 애플리케이션에서 강력한 선택지입니다.
@@ -761,8 +794,12 @@ Swoole을 사용할 때, Octane 캐시 드라이버를 사용할 수 있습니�
 Cache::store('octane')->put('framework', 'Laravel', 30);
 ```
 
+<!--
 > [!NOTE]
-> Octane 캐시에 허용되는 최대 항목 수는 애플리케이션의 `octane` 설정 파일에서 지정할 수 있습니다.
+> The maximum number of entries allowed in the Octane cache may be defined in your application's `octane` configuration file.
+-->
+> [!NOTE]
+> Octane 캐시에 허용되는 최대 항목 수는 애플리케이션의 `octane` 설정 파일에서 정의할 수 있습니다.
 
 <a name="cache-intervals"></a>
 <!-- ### Cache Intervals -->
@@ -783,8 +820,12 @@ Cache::store('octane')->interval('random', function () {
 <!-- ## Tables -->
 ## Tables
 
+<!--
 > [!WARNING]
-> 이 기능은 [Swoole](#swoole)이 필요합니다.
+> This feature requires [Swoole](#swoole).
+-->
+> [!WARNING]
+> 이 기능을 사용하려면 [Swoole](#swoole)이 필요합니다.
 
 <!-- When using Swoole, you may define and interact with your own arbitrary [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table). Swoole tables provide extreme performance throughput and the data in these tables can be accessed by all workers on the server. However, the data within them will be lost when the server is restarted. -->
 Swoole을 사용할 경우, [Swoole tables](https://www.swoole.co.uk/docs/modules/swoole-table)을 직접 정의하고 사용할 수 있습니다. Swoole 테이블은 매우 높은 성능을 제공하며, 서버의 모든 워커가 테이블의 데이터에 접근할 수 있습니다. 단, 서버 재시작 시 테이블의 모든 데이터는 손실됩니다.
@@ -815,5 +856,9 @@ Octane::table('example')->set('uuid', [
 return Octane::table('example')->get('uuid');
 ```
 
+<!--
+> [!WARNING]
+> The column types supported by Swoole tables are: `string`, `int`, and `float`.
+-->
 > [!WARNING]
 > Swoole 테이블에서 지원하는 컬럼 타입은 `string`, `int`, `float`입니다.

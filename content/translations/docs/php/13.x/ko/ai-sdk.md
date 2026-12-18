@@ -741,6 +741,18 @@ $response->userMessageId;
 $response->assistantMessageId;
 ```
 
+<!-- By default, the AI SDK generates a title for each new conversation by making an additional AI request. If you would like to disable AI-generated conversation titles, you may set the `ai.conversations.generate_title` configuration option to `false` in your application's `config/ai.php` configuration file: -->
+기본적으로 AI SDK는 추가 AI 요청을 통해 새 대화마다 제목을 생성합니다. AI가 생성하는 대화 제목을 비활성화하려면 애플리케이션의 `config/ai.php` 설정 파일에서 `ai.conversations.generate_title` 설정 옵션을 `false`로 지정하면 됩니다:
+
+```php
+'conversations' => [
+    'generate_title' => false,
+],
+```
+
+<!-- When AI-generated conversation titles are disabled, a truncated version of the initial prompt will be used as the conversation's title instead. -->
+AI가 생성하는 대화 제목을 비활성화하면 대신 초기 프롬프트를 잘라낸 내용이 대화 제목으로 사용됩니다.
+
 <a name="conversation-participants"></a>
 <!-- #### Conversation Participants -->
 #### Conversation Participants
@@ -3817,11 +3829,10 @@ $response = (new SalesCoach)->prompt(
 ### Agents
 
 <!-- To fake an agent's responses during tests, call the `fake` method on the agent class. You may optionally provide an array of responses or a closure: -->
-테스트 중에 에이전트의 응답을 가짜로 처리하려면 에이전트 클래스에서 `fake` 메서드를 호출합니다. 선택적으로 응답 배열이나 클로저를 제공할 수 있습니다.
+테스트 중 에이전트의 응답을 가짜로 처리하려면 에이전트 클래스에서 `fake` 메서드를 호출합니다. 선택적으로 응답 배열이나 클로저를 전달할 수 있습니다:
 
 ```php
 use App\Ai\Agents\SalesCoach;
-use Laravel\Ai\Prompts\AgentPrompt;
 
 // Automatically generate a fixed response for every prompt...
 SalesCoach::fake();
@@ -3833,13 +3844,13 @@ SalesCoach::fake([
 ]);
 
 // Dynamically handle prompt responses based on the incoming prompt...
-SalesCoach::fake(function (AgentPrompt $prompt) {
-    return 'Response for: '.$prompt->prompt;
+SalesCoach::fake(function (string $prompt) {
+    return 'Response for: '.$prompt;
 });
 ```
 
 <!-- When faking an agent that returns structured output, you may provide arrays as responses. The agent will return a structured response containing the given data: -->
-구조화된 출력을 반환하는 에이전트를 faking할 때는 배열을 응답으로 제공할 수 있습니다. 에이전트는 주어진 데이터를 포함하는 구조화된 응답을 반환합니다:
+구조화 출력을 반환하는 에이전트를 가짜로 처리할 때는 배열을 응답으로 전달할 수 있습니다. 에이전트는 전달된 데이터를 포함하는 구조화된 응답을 반환합니다:
 
 ```php
 SalesCoach::fake([

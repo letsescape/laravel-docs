@@ -109,8 +109,12 @@ use App\Notifications\InvoicePaid;
 $user->notify(new InvoicePaid($invoice));
 ```
 
+<!--
 > [!NOTE]
-> `Notifiable` 트레이트는 어떤 모델에든 사용할 수 있다는 점을 기억하세요. `User` 모델에만 포함하는 것에 국한되지 않습니다.
+> Remember, you may use the `Notifiable` trait on any of your models. You are not limited to only including it on your `User` model.
+-->
+> [!NOTE]
+> `Notifiable` 트레이트는 모든 모델에서 사용할 수 있습니다. `User` 모델에만 포함해야 하는 것은 아닙니다.
 
 <a name="using-the-notification-facade"></a>
 <!-- ### Using the Notification Facade -->
@@ -139,8 +143,12 @@ Notification::sendNow($developers, new DeploymentCompleted($deployment));
 <!-- Every notification class has a `via` method that determines on which channels the notification will be delivered. Notifications may be sent on the `mail`, `database`, `broadcast`, `vonage`, and `slack` channels. -->
 모든 알림 클래스에는 알림이 어떤 채널로 전달될지를 결정하는 `via` 메서드가 있습니다. 알림은 `mail`, `database`, `broadcast`, `vonage`, `slack` 채널로 전송할 수 있습니다.
 
+<!--
 > [!NOTE]
-> Telegram이나 Pusher 같은 다른 전달 채널을 사용하고 싶다면, 커뮤니티가 운영하는 [Laravel Notification Channels website](http://laravel-notification-channels.com)를 확인하십시오.
+> If you would like to use other delivery channels such as Telegram or Pusher, check out the community driven [Laravel Notification Channels website](http://laravel-notification-channels.com).
+-->
+> [!NOTE]
+> Telegram이나 Pusher 같은 다른 전송 채널을 사용하려면 커뮤니티에서 운영하는 [Laravel Notification Channels website](http://laravel-notification-channels.com)을 확인하세요.
 
 <!-- The `via` method receives a `$notifiable` instance, which will be an instance of the class to which the notification is being sent. You may use `$notifiable` to determine which channels the notification should be delivered on: -->
 `via` 메서드는 알림이 전송될 클래스의 인스턴스인 `$notifiable` 인스턴스를 전달받습니다. `$notifiable`을 사용해 알림이 어떤 채널로 전달되어야 하는지 결정할 수 있습니다.
@@ -161,8 +169,12 @@ public function via(object $notifiable): array
 <!-- ### Queueing Notifications -->
 ### Queueing Notifications
 
+<!--
 > [!WARNING]
-> 알림을 큐에 넣기 전에 큐를 설정하고 [start a worker](/docs/13.x/queues#running-the-queue-worker)에 따라 워커를 시작해야 합니다.
+> Before queueing notifications, you should configure your queue and [start a worker](/docs/13.x/queues#running-the-queue-worker).
+-->
+> [!WARNING]
+> 알림을 큐에 넣기 전에 큐를 설정하고 [start a worker](/docs/13.x/queues#running-the-queue-worker)해야 합니다.
 
 <!-- Sending notifications can take time, especially if the channel needs to make an external API call to deliver the notification. To speed up your application's response time, let your notification be queued by adding the `ShouldQueue` interface and `Queueable` trait to your class. The interface and trait are already imported for all notifications generated using the `make:notification` command, so you may immediately add them to your notification class: -->
 알림 전송에는 시간이 걸릴 수 있습니다. 특히 채널이 알림을 전달하기 위해 외부 API 호출을 해야 한다면 더 그렇습니다. 애플리케이션의 응답 시간을 빠르게 하려면 알림 클래스에 `ShouldQueue` 인터페이스와 `Queueable` 트레이트를 추가하여 알림이 큐에 들어가도록 하십시오. `make:notification` 명령어로 생성된 모든 알림에는 이 인터페이스와 트레이트가 이미 import되어 있으므로, 바로 알림 클래스에 추가할 수 있습니다.
@@ -234,6 +246,13 @@ public function withDelay(object $notifiable): array
     ];
 }
 ```
+
+<!--
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+-->
+> [!WARNING]
+> Amazon SQS 큐 서비스의 최대 지연 시간은 15분입니다.
 
 <a name="customizing-the-notification-queue-connection"></a>
 <!-- #### Customizing the Notification Queue Connection -->
@@ -381,8 +400,12 @@ public function retryUntil(): DateTime
 }
 ```
 
+<!--
 > [!NOTE]
-> 이러한 작업 속성과 메서드에 대한 자세한 내용은 [queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout) 문서를 확인하십시오.
+> For more information on these job attributes and methods, please review the documentation on [queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout).
+-->
+> [!NOTE]
+> 이러한 잡 속성과 메서드에 관한 자세한 내용은 [queued jobs](/docs/13.x/queues#max-job-attempts-and-timeout) 문서를 참조하세요.
 
 <a name="queued-notification-middleware"></a>
 <!-- #### Queued Notification Middleware -->
@@ -450,8 +473,13 @@ class InvoicePaid extends Notification implements ShouldQueue
     }
 }
 ```
+
+<!--
 > [!NOTE]
-> 이러한 문제를 우회하는 방법을 더 알아보려면 [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions)에 관한 문서를 확인하십시오.
+> To learn more about working around these issues, please review the documentation regarding [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions).
+-->
+> [!NOTE]
+> 이러한 문제를 해결하는 방법에 관해 자세히 알아보려면 [queued jobs and database transactions](/docs/13.x/queues#jobs-and-database-transactions) 문서를 참조하세요.
 
 <a name="determining-if-the-queued-notification-should-be-sent"></a>
 <!-- #### Determining if a Queued Notification Should Be Sent -->
@@ -558,16 +586,24 @@ public function toMail(object $notifiable): MailMessage
 }
 ```
 
+<!--
 > [!NOTE]
-> `toMail` 메서드에서 `$this->invoice->id`를 사용하고 있다는 점에 주목하십시오. 알림 메시지를 생성하는 데 필요한 모든 데이터를 알림의 생성자에 전달할 수 있습니다.
+> Note we are using `$this->invoice->id` in our `toMail` method. You may pass any data your notification needs to generate its message into the notification's constructor.
+-->
+> [!NOTE]
+> `toMail` 메서드에서 `$this->invoice->id`을 사용한다는 점에 유의하세요. 알림이 메시지를 생성하는 데 필요한 모든 데이터를 알림의 생성자에 전달할 수 있습니다.
 
 <!-- In this example, we register a greeting, a line of text, a call to action, and then another line of text. These methods provided by the `MailMessage` object make it simple and fast to format small transactional emails. The mail channel will then translate the message components into a beautiful, responsive HTML email template with a plain-text counterpart. Here is an example of an email generated by the `mail` channel: -->
 이 예시에서는 인사말, 텍스트 줄, 행동 유도, 그리고 또 다른 텍스트 줄을 등록합니다. `MailMessage` 객체가 제공하는 이러한 메서드를 사용하면 작은 트랜잭션 이메일을 쉽고 빠르게 구성할 수 있습니다. 그런 다음 메일 채널은 메시지 구성 요소를 보기 좋은 반응형 HTML 이메일 템플릿과 그에 대응하는 일반 텍스트 버전으로 변환합니다. 다음은 `mail` 채널이 생성한 이메일 예시입니다.
 
 <img src="https://laravel.com/img/docs/notification-example-2.png"/>
 
+<!--
 > [!NOTE]
-> 메일 알림을 보낼 때는 `config/app.php` 설정 파일의 `name` 설정 옵션을 반드시 지정하십시오. 이 값은 메일 알림 메시지의 헤더와 푸터에서 사용됩니다.
+> When sending mail notifications, be sure to set the `name` configuration option in your `config/app.php` configuration file. This value will be used in the header and footer of your mail notification messages.
+-->
+> [!NOTE]
+> 메일 알림을 보낼 때는 `config/app.php` 설정 파일에서 `name` 설정 옵션을 반드시 지정하세요. 이 값은 메일 알림 메시지의 헤더와 푸터에 사용됩니다.
 
 <a name="error-messages"></a>
 <!-- #### Error Messages -->
@@ -762,8 +798,12 @@ public function toMail(object $notifiable): MailMessage
 }
 ```
 
+<!--
 > [!NOTE]
-> 알림 메일 메시지가 제공하는 `attach` 메서드는 [attachable objects](/docs/13.x/mail#attachable-objects)도 받을 수 있습니다. 더 자세히 알아보려면 종합적인 [attachable object documentation](/docs/13.x/mail#attachable-objects)를 참고하십시오.
+> The `attach` method offered by notification mail messages also accepts [attachable objects](/docs/13.x/mail#attachable-objects). Please consult the comprehensive [attachable object documentation](/docs/13.x/mail#attachable-objects) to learn more.
+-->
+> [!NOTE]
+> 알림 메일 메시지가 제공하는 `attach` 메서드는 [attachable objects](/docs/13.x/mail#attachable-objects)도 허용합니다. 자세한 내용은 종합적인 [attachable object documentation](/docs/13.x/mail#attachable-objects)를 참조하세요.
 
 <!-- When attaching files to a message, you may also specify the display name and / or MIME type by passing an `array` as the second argument to the `attach` method: -->
 메시지에 파일을 첨부할 때는 `attach` 메서드의 두 번째 인수로 `array`를 전달하여 표시 이름 및 / 또는 MIME 타입을 지정할 수도 있습니다.
@@ -1016,8 +1056,12 @@ Thanks,<br>
 </x-mail::message>
 ```
 
+<!--
 > [!NOTE]
-> Markdown 이메일을 작성할 때 과도한 들여쓰기를 사용하지 마십시오. Markdown 표준에 따라 Markdown 파서는 들여쓰기된 내용을 코드 블록으로 렌더링합니다.
+> Do not use excess indentation when writing Markdown emails. Per Markdown standards, Markdown parsers will render indented content as code blocks.
+-->
+> [!NOTE]
+> Markdown 이메일을 작성할 때는 과도하게 들여쓰지 마세요. Markdown 표준에 따라 Markdown 파서는 들여쓴 콘텐츠를 코드 블록으로 렌더링합니다.
 
 <a name="button-component"></a>
 <!-- #### Button Component -->
@@ -1121,8 +1165,12 @@ php artisan make:notifications-table
 php artisan migrate
 ```
 
+<!--
 > [!NOTE]
-> 알림을 받을 수 있는 모델이 [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys)를 사용한다면, 알림 테이블 마이그레이션에서 `morphs` 메서드를 [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) 또는 [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs)로 바꿔야 합니다.
+> If your notifiable models are using [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys), you should replace the `morphs` method with [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) or [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs) in the notification table migration.
+-->
+> [!NOTE]
+> 알림 대상 모델이 [UUID or ULID primary keys](/docs/13.x/eloquent#uuid-and-ulid-keys)를 사용하는 경우, 알림 테이블 마이그레이션에서 `morphs` 메서드를 [uuidMorphs](/docs/13.x/migrations#column-method-uuidMorphs) 또는 [ulidMorphs](/docs/13.x/migrations#column-method-ulidMorphs)로 교체해야 합니다.
 
 <a name="formatting-database-notifications"></a>
 <!-- ### Formatting Database Notifications -->
@@ -1213,8 +1261,12 @@ foreach ($user->readNotifications as $notification) {
 }
 ```
 
+<!--
 > [!NOTE]
-> JavaScript 클라이언트에서 알림에 접근하려면, 현재 사용자와 같은 알림 수신 가능 엔티티의 알림을 반환하는 알림 컨트롤러를 애플리케이션에 정의해야 합니다. 그런 다음 JavaScript 클라이언트에서 해당 컨트롤러의 URL로 HTTP 요청을 보낼 수 있습니다.
+> To access your notifications from your JavaScript client, you should define a notification controller for your application which returns the notifications for a notifiable entity, such as the current user. You may then make an HTTP request to that controller's URL from your JavaScript client.
+-->
+> [!NOTE]
+> JavaScript 클라이언트에서 알림에 접근하려면 현재 사용자와 같은 알림 대상 엔티티의 알림을 반환하는 알림 컨트롤러를 애플리케이션에 정의해야 합니다. 그런 다음 JavaScript 클라이언트에서 해당 컨트롤러의 URL로 HTTP 요청을 보낼 수 있습니다.
 
 <a name="marking-notifications-as-read"></a>
 <!-- ### Marking Notifications as Read -->
@@ -1859,8 +1911,12 @@ class User extends Authenticatable
 <!-- ### Notifying External Slack Workspaces -->
 ### Notifying External Slack Workspaces
 
+<!--
 > [!NOTE]
-> 외부 Slack 워크스페이스로 알림을 보내기 전에 Slack App이 [distributed](#slack-app-distribution)되어 있어야 합니다.
+> Before sending notifications to external Slack workspaces, your Slack App must be [distributed](#slack-app-distribution).
+-->
+> [!NOTE]
+> 외부 Slack 워크스페이스에 알림을 보내기 전에 Slack App이 [distributed](#slack-app-distribution)이어야 합니다.
 
 <!-- Of course, you will often want to send notifications to the Slack workspaces owned by your application's users. To do so, you will first need to obtain a Slack OAuth token for the user. Thankfully, [Laravel Socialite](/docs/13.x/socialite) includes a Slack driver that will allow you to easily authenticate your application's users with Slack and [obtain a bot token](/docs/13.x/socialite#slack-bot-scopes). -->
 물론 애플리케이션 사용자가 소유한 Slack 워크스페이스로 알림을 보내고 싶은 경우가 많습니다. 이를 위해서는 먼저 사용자에 대한 Slack OAuth 토큰을 얻어야 합니다. 다행히 [Laravel Socialite](/docs/13.x/socialite)는 Slack 드라이버를 포함하고 있어 애플리케이션 사용자를 Slack으로 쉽게 인증하고 [obtain a bot token](/docs/13.x/socialite#slack-bot-scopes)에 설명된 봇 토큰을 얻을 수 있습니다.

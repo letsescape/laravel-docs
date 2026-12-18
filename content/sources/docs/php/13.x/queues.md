@@ -3002,6 +3002,9 @@ class ProcessPodcast implements ShouldQueue
 }
 ```
 
+> [!NOTE]
+> When using Amazon SQS, a job's backoff may be up to 12 hours.
+
 <a name="cleaning-up-after-failed-jobs"></a>
 ### Cleaning Up After Failed Jobs
 
@@ -3562,6 +3565,16 @@ Bus::assertBatched(function (PendingBatch $batch) {
         fn (ProcessCsvRow $job) => $job->row === 3,
     ]);
 });
+```
+
+If you only need to assert that a given job was dispatched within a batch, you may use the `assertBatchedJob` method. This method searches the jobs in every dispatched batch, including jobs within chains. Like the `assertDispatched` method, you may pass an integer to assert that the job was batched a given number of times, an array of expected property values, or a closure that receives the job instance:
+
+```php
+Bus::assertBatchedJob(ProcessCsvRow::class, 3);
+
+Bus::assertBatchedJob(ProcessCsvRow::class, ['row' => 1]);
+
+Bus::assertBatchedJob(fn (ProcessCsvRow $job) => $job->row === 2);
 ```
 
 You may use the `assertBatchCount` method to assert that a given number of batches were dispatched:

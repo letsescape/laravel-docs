@@ -325,10 +325,11 @@ $response = Http::retry(3, function (int $attempt, Exception $exception) {
 $response = Http::retry([100, 200])->post(/* ... */);
 ```
 
-<!-- If needed, you may pass a third argument to the `retry` method. The third argument should be a callable that determines if the retries should actually be attempted. For example, you may wish to only retry the request if the initial request encounters an `ConnectionException`: -->
-必要に応じて、`retry` メソッドに 3 番目の引数を渡すことができます。 3 番目の引数は、実際に再試行するかどうかを決定する呼び出し可能引数である必要があります。たとえば、最初のリクエストで `ConnectionException` が発生した場合にのみリクエストを再試行したい場合があります。
+<!-- If needed, you may pass a third argument to the `retry` method. The third argument should be a callable that determines if the retries should actually be attempted. For example, you may wish to only retry the request if the initial request encounters a `ConnectionException`: -->
+必要に応じて、`retry` メソッドに第3引数を渡すことができます。第3引数には、実際に再試行するかどうかを判定する callable を指定します。たとえば、最初のリクエストで `ConnectionException` が発生した場合にのみ、リクエストを再試行できます。
 
 ```php
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Throwable;
 
@@ -338,7 +339,7 @@ $response = Http::retry(3, 100, function (Throwable $exception, PendingRequest $
 ```
 
 <!-- If a request attempt fails, you may wish to make a change to the request before a new attempt is made. You can achieve this by modifying the request argument provided to the callable you provided to the `retry` method. For example, you might want to retry the request with a new authorization token if the first attempt returned an authentication error: -->
-リクエストの試行が失敗した場合は、新たな試行を行う前にリクエストを変更することができます。これを実現するには、`retry` メソッドに指定した呼び出し可能オブジェクトに指定したリクエスト引数を変更します。たとえば、最初の試行で認証エラーが返された場合は、新しい認可トークンを使用してリクエストを再試行することができます。
+リクエストが失敗した場合、次の試行前にリクエストを変更したいことがあります。これを実現するには、`retry` メソッドに渡した callable に提供されるリクエスト引数を変更します。たとえば、最初の試行で認証エラーが返された場合、新しい認可トークンを使ってリクエストを再試行できます。
 
 ```php
 use Illuminate\Http\Client\PendingRequest;

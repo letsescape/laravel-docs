@@ -134,7 +134,25 @@ Scout::removeFromSearchUsing(RemoveFromSearchUniquely::class);
 ```
 
 <!-- These jobs use Laravel's [unique job locks](/docs/13.x/queues#unique-jobs) to avoid dispatching duplicate queued indexing operations for the same searchable model records while a matching job is already queued. -->
-이러한 잡은 일치하는 잡이 이미 큐에 등록되어 있는 동안 동일한 검색 가능한 모델 레코드에 대해 중복된 인덱싱 작업이 큐에 등록되는 것을 방지하기 위해 Laravel의 [unique job locks](/docs/13.x/queues#unique-jobs)를 사용합니다.
+이 잡은 Laravel의 [unique job locks](/docs/13.x/queues#unique-jobs)을 사용하여 일치하는 잡이 이미 큐에 있는 동안 동일한 검색 가능 모델 레코드에 대해 중복된 인덱싱 작업이 큐에 디스패치되지 않도록 합니다.
+
+<a name="job-attempts-and-backoff"></a>
+<!-- #### Job Attempts and Backoff -->
+#### Job Attempts and Backoff
+
+<!-- Some search engines may occasionally be unavailable or slow to respond, causing Scout's indexing jobs to fail. To give your search engine time to recover, you may configure the [maximum attempts](/docs/13.x/queues#max-attempts), [backoff](/docs/13.x/queues#dealing-with-failed-jobs), and [maximum exceptions](/docs/13.x/queues#max-exceptions) of the `MakeSearchable` and `RemoveFromSearch` jobs by adding a `jobs` option to your `config/scout.php` configuration file: -->
+일부 검색 엔진은 간혹 사용할 수 없거나 응답이 느려 Scout의 인덱싱 잡이 실패할 수 있습니다. 검색 엔진이 복구할 시간을 확보하려면 `config/scout.php` 설정 파일에 `jobs` 옵션을 추가하여 `MakeSearchable` 및 `RemoveFromSearch` 잡의 [maximum attempts](/docs/13.x/queues#max-attempts), [backoff](/docs/13.x/queues#dealing-with-failed-jobs), [maximum exceptions](/docs/13.x/queues#max-exceptions)을 설정할 수 있습니다:
+
+```php
+'jobs' => [
+    'tries' => 3,
+    'backoff' => [1, 5, 10],
+    'max_exceptions' => 2,
+],
+```
+
+<!-- If you have registered custom job classes using the `Scout::makeSearchableUsing` or `Scout::removeFromSearchUsing` methods, any `tries`, `backoff`, or `maxExceptions` values defined by those classes will take precedence over these options. -->
+`Scout::makeSearchableUsing` 또는 `Scout::removeFromSearchUsing` 메서드를 사용하여 커스텀 잡 클래스를 등록한 경우, 해당 클래스에 정의된 `tries`, `backoff`, `maxExceptions` 값이 이 옵션보다 우선합니다.
 
 <a name="driver-prerequisites"></a>
 <!-- ## Driver Prerequisites -->
@@ -270,6 +288,56 @@ class Post extends Model
 }
 ```
 
+<!-- Alternatively, you may list the model's searchable fields using the `SearchUsing` attribute. Scout will build the model's searchable array from these fields, so you do not need to define a `toSearchableArray` method. You may include the attributes of related models using "dot" notation, and values within JSON columns using the `->` operator: -->
+또는 `SearchUsing` 속성을 사용하여 모델의 검색 가능 필드를 나열할 수 있습니다. Scout가 이 필드를 바탕으로 모델의 검색 가능 배열을 생성하므로 `toSearchableArray` 메서드를 정의할 필요가 없습니다. "점" 표기법으로 연관된 모델의 속성을, `->` 연산자로 JSON 컬럼 내의 값을 포함할 수 있습니다:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Attributes\SearchUsing;
+use Laravel\Scout\Searchable;
+
+#[SearchUsing(['title', 'body', 'meta->subtitle', 'author.name', 'tags.name'])]
+class Post extends Model
+{
+    use Searchable;
+}
+```
+
+<!-- The searchable array for this model will contain the post's `title` and `body`, the `subtitle` within its `meta` JSON column, the name of its author, and a list of its tags' names. Scout will eager load the `author` and `tags` relationships before the models are indexed. When using the [database engine](#database-engine), related fields are searched using a "where exists" query against the related model's table. -->
+이 모델의 검색 가능 배열에는 게시물의 `title`와 `body`, `meta` JSON 컬럼 내의 `subtitle`, 작성자 이름, 태그 이름 목록이 포함됩니다. Scout는 모델을 인덱싱하기 전에 `author`와 `tags` 연관관계를 이거 로딩합니다. [database engine](#database-engine)을 사용할 때는 연관된 모델의 테이블에 대해 "where exists" 쿼리를 사용하여 연관 필드를 검색합니다.
+
+<!-- The `SearchUsing` attribute is inherited, so models extending `Post` will be searched using the same fields. -->
+`SearchUsing` 속성은 상속되므로 `Post`를 확장하는 모델도 동일한 필드를 사용하여 검색됩니다.
+
+<!-- Related and JSON fields are indexed as nested objects, so the searchable array above contains an `author` object with a `name` key. If you would like to index a field under a flat name instead, give it an alias using a string key: -->
+연관 필드와 JSON 필드는 중첩 객체로 인덱싱되므로 위의 검색 가능 배열에는 `name` 키를 가진 `author` 객체가 포함됩니다. 대신 필드를 평면적인 이름으로 인덱싱하려면 문자열 키를 사용하여 별칭을 지정합니다:
+
+```php
+#[SearchUsing(['title', 'body', 'subtitle' => 'meta->subtitle', 'author' => 'author.name', 'tags' => 'tags.name'])]
+class Post extends Model
+{
+    use Searchable;
+}
+```
+
+<!-- An aliased field is indexed under its alias, so the searchable array for this model contains `subtitle`, `author`, and `tags` keys. You may use the alias in [where clauses](#where-clauses) on every engine, and anywhere the field's path is accepted, such as the `SearchUsingPrefix` attribute. When using the database or collection engines, Scout translates a where clause on an alias into a query against the related model or JSON column: -->
+별칭이 지정된 필드는 해당 별칭으로 인덱싱되므로 이 모델의 검색 가능 배열에는 `subtitle`, `author`, `tags` 키가 포함됩니다. 모든 엔진에서 [where clauses](#where-clauses)에 별칭을 사용할 수 있으며, `SearchUsingPrefix` 속성과 같이 필드 경로를 사용할 수 있는 모든 곳에서도 별칭을 사용할 수 있습니다. 데이터베이스 또는 컬렉션 엔진을 사용할 때 Scout는 별칭에 대한 where 절을 연관된 모델이나 JSON 컬럼에 대한 쿼리로 변환합니다:
+
+```php
+$posts = Post::search('Laravel')->where('author', 'Taylor Otwell')->get();
+```
+
+<!--
+> [!NOTE]
+> Third-party engines can only filter on the fields in a model's searchable array, so any field you filter by must be listed in the `SearchUsing` attribute.
+-->
+> [!NOTE]
+> 서드파티 엔진은 모델의 검색 가능 배열에 있는 필드로만 필터링할 수 있으므로, 필터링에 사용하는 모든 필드를 `SearchUsing` 속성에 나열해야 합니다.
+
 <a name="configuring-search-engines-per-model"></a>
 <!-- #### Configuring Model Engines -->
 #### Configuring Model Engines
@@ -309,8 +377,12 @@ class User extends Model
 <!-- ### Database Engine -->
 ### Database Engine
 
+<!--
 > [!WARNING]
-> 데이터베이스 엔진은 현재 MySQL과 PostgreSQL을 지원하며, 두 데이터베이스 모두 빠른 전체 텍스트 컬럼 인덱싱을 지원합니다.
+> The database engine currently supports MySQL and PostgreSQL, both of which provide support for fast, full-text column indexing.
+-->
+> [!WARNING]
+> 데이터베이스 엔진은 현재 MySQL과 PostgreSQL을 지원하며, 둘 다 빠른 전체 텍스트 컬럼 인덱싱을 지원합니다.
 
 <!-- The `database` engine uses MySQL / PostgreSQL full-text indexes and `LIKE` clauses to search your existing database directly. For many applications, this is the simplest and most practical way to add search — no external service or additional infrastructure required. -->
 `database` 엔진은 MySQL / PostgreSQL 전체 텍스트 인덱스와 `LIKE` 절을 사용하여 기존 데이터베이스를 직접 검색합니다. 많은 애플리케이션에서 검색을 추가하는 가장 단순하고 실용적인 방법입니다. 외부 서비스나 추가 인프라가 필요하지 않습니다.
@@ -378,8 +450,32 @@ public function toSearchableArray(): array
 }
 ```
 
+<!-- These attributes may also be assigned to the model class, alongside the [SearchUsing](#configuring-searchable-data) attribute. When the `toSearchableArray` method is assigned the same attribute, the attribute on the method takes precedence: -->
+이러한 속성은 [SearchUsing](#configuring-searchable-data) 속성과 함께 모델 클래스에도 지정할 수 있습니다. `toSearchableArray` 메서드에 같은 속성이 지정된 경우 메서드의 속성이 우선합니다.
+
+```php
+use Laravel\Scout\Attributes\SearchUsing;
+use Laravel\Scout\Attributes\SearchUsingFullText;
+use Laravel\Scout\Attributes\SearchUsingPrefix;
+
+#[SearchUsing(['id', 'name', 'email', 'bio', 'company.name'])]
+#[SearchUsingPrefix(['id', 'email', 'company.name'])]
+#[SearchUsingFullText(['bio'])]
+class User extends Model
+{
+    use Searchable;
+}
+```
+
+<!-- When searching a related field, such as `company.name`, Scout uses the search strategies of the related model. For example, if the `Company` model assigns the `SearchUsingFullText` attribute to its `name` column, the `company.name` field will be searched using the full-text index. You may also assign the `SearchUsingPrefix` attribute to a related field directly. -->
+`company.name`과 같은 연관 필드를 검색할 때 Scout는 연관 모델의 검색 전략을 사용합니다. 예를 들어 `Company` 모델의 `name` 컬럼에 `SearchUsingFullText` 속성이 지정되어 있으면 `company.name` 필드는 전체 텍스트 인덱스를 사용하여 검색됩니다. 연관 필드에 `SearchUsingPrefix` 속성을 직접 지정할 수도 있습니다.
+
+<!--
 > [!WARNING]
-> 컬럼에 전문 검색 쿼리 제약 조건을 지정하기 전에 해당 컬럼에 [full text index](/docs/13.x/migrations#available-index-types)가 할당되어 있는지 확인하세요.
+> Before specifying that a column should use full text query constraints, ensure that the column has been assigned a [full text index](/docs/13.x/migrations#available-index-types).
+-->
+> [!WARNING]
+> 컬럼에 전체 텍스트 쿼리 제약 조건을 사용하도록 지정하기 전에 해당 컬럼에 [full text index](/docs/13.x/migrations#available-index-types)가 지정되어 있는지 확인해야 합니다.
 
 <a name="postgresql-full-text-search"></a>
 <!-- #### PostgreSQL Full-Text Search -->
@@ -475,8 +571,12 @@ public function toSearchableArray(): array
 <!-- By default, Scout retries searches using trigram matching only when the initial search returns no results. Set `trigram_mode` to `blend` to include trigram matches alongside full-text matches and incorporate trigram similarity into relevance ranking. -->
 기본적으로 Scout는 최초 검색 결과가 없을 때만 트라이그램 매칭을 사용해 검색을 다시 시도합니다. 전문 검색 결과에 트라이그램 매칭 결과도 포함하고 관련도 순위에 트라이그램 유사도를 반영하려면 `trigram_mode`를 `blend`로 설정합니다.
 
+<!--
 > [!WARNING]
-> Trigram 매칭을 사용하려면 연결의 검색 경로에서 `pg_trgm` 확장을 사용할 수 있어야 합니다. Trigram 컬럼을 지정하면 `searchable` 마이그레이션 메서드가 확장을 생성하므로, 마이그레이션을 실행하는 데이터베이스 사용자에게 확장을 생성할 권한이 있어야 합니다.
+> Trigram matching requires the `pg_trgm` extension to be available on the connection's search path. When trigram columns are provided, the `searchable` migration method creates the extension, so the database user running migrations must have permission to create it.
+-->
+> [!WARNING]
+> 트라이그램 매칭을 사용하려면 연결의 검색 경로에서 `pg_trgm` 확장을 사용할 수 있어야 합니다. 트라이그램 컬럼이 제공되면 `searchable` 마이그레이션 메서드가 확장을 생성하므로, 마이그레이션을 실행하는 데이터베이스 사용자에게 확장 생성 권한이 있어야 합니다.
 
 <!-- You may override the `mode`, `language`, `rank`, `trigram`, and `trigram_mode` options for an individual search using the `options` method: -->
 `options` 메서드를 사용하면 개별 검색에서 `mode`, `language`, `rank`, `trigram`, `trigram_mode` 옵션을 재정의할 수 있습니다.
@@ -563,8 +663,12 @@ class Post extends Model
 }
 ```
 
+<!--
 > [!NOTE]
-> database 엔진을 사용하면 `searchableAs` 메서드와 `SearchableAs` 속성은 아무런 영향을 미치지 않습니다. database 엔진은 항상 모델의 데이터베이스 테이블을 직접 검색합니다.
+> The `searchableAs` method and `SearchableAs` attribute have no effect when using the database engine, which always searches the model's database table directly.
+-->
+> [!NOTE]
+> 데이터베이스 엔진을 사용할 때는 `searchableAs` 메서드와 `SearchableAs` 속성이 적용되지 않습니다. 데이터베이스 엔진은 항상 모델의 데이터베이스 테이블을 직접 검색합니다.
 
 <a name="configuring-the-model-id"></a>
 <!-- #### Configuring the Model ID -->
@@ -1006,8 +1110,12 @@ source 속성은 모델의 `toSearchableArray` 출력에 포함되어야 합니�
 <!-- ## Third-Party Engine Indexing -->
 ## Third-Party Engine Indexing
 
+<!--
 > [!NOTE]
-> 이 절에서 설명하는 색인 기능은 주로 타사 엔진(Algolia, Meilisearch, Typesense 또는 Turbopuffer)을 사용할 때 관련이 있습니다. 데이터베이스 엔진은 데이터베이스 테이블을 직접 검색하므로 수동으로 색인을 관리할 필요가 없습니다.
+> The indexing features described in this section are primarily relevant when using a third-party engine (Algolia, Meilisearch, Typesense, or Turbopuffer). The database engine searches your database tables directly, so it does not require manual index management.
+-->
+> [!NOTE]
+> 이 섹션에서 설명하는 인덱싱 기능은 주로 서드파티 엔진(Algolia, Meilisearch, Typesense 또는 Turbopuffer)을 사용할 때 관련이 있습니다. 데이터베이스 엔진은 데이터베이스 테이블을 직접 검색하므로 인덱스를 수동으로 관리할 필요가 없습니다.
 
 <a name="batch-import"></a>
 <!-- ### Batch Import -->
@@ -1053,8 +1161,12 @@ protected function makeAllSearchableUsing(Builder $query): Builder
 }
 ```
 
+<!--
 > [!WARNING]
-> 큐를 사용해 모델을 일괄 가져오면 `makeAllSearchableUsing` 메서드에서 미리 로드한 연관관계는 작업 처리 시 전체가 다시 조회됩니다([retrieved again in their entirety](/docs/13.x/queues#handling-relationships)). 따라서 적용했던 제약 조건이 사라집니다. 연관관계에 제약 조건을 적용하려면 작업 내에서 실행되는 [`makeSearchableUsing`](#modifying-records-before-importing) 메서드에서 대신 미리 로드하세요.
+> When using a queue to batch import models, relationships eager loaded by the `makeAllSearchableUsing` method are [retrieved again in their entirety](/docs/13.x/queues#handling-relationships) when the job is processed, so any constraints applied to them are lost. If you need to constrain a relationship, eager load it in the [`makeSearchableUsing`](#modifying-records-before-importing) method instead, which runs within the job.
+-->
+> [!WARNING]
+> 큐를 사용하여 모델을 일괄 임포트할 때 `makeAllSearchableUsing` 메서드로 지연 즉시 로딩한 연관관계는 잡이 처리될 때 [retrieved again in their entirety](/docs/13.x/queues#handling-relationships)되므로, 해당 연관관계에 적용한 제약 조건이 모두 사라집니다. 연관관계에 제약 조건을 적용해야 한다면 대신 잡 내에서 실행되는 [`makeSearchableUsing`](#modifying-records-before-importing) 메서드에서 즉시 로딩하세요.
 
 <a name="adding-records"></a>
 <!-- ### Adding Records -->
@@ -1100,8 +1212,12 @@ $user->orders()->searchable();
 $orders->searchable();
 ```
 
+<!--
 > [!NOTE]
-> `searchable` 메서드는 "업서트" 작업으로 볼 수 있습니다. 즉, 모델 레코드가 이미 인덱스에 있으면 업데이트되고, 검색 인덱스에 없으면 인덱스에 추가됩니다.
+> The `searchable` method can be considered an "upsert" operation. In other words, if the model record is already in your index, it will be updated. If it does not exist in the search index, it will be added to the index.
+-->
+> [!NOTE]
+> `searchable` 메서드는 "upsert" 작업으로 볼 수 있습니다. 즉, 모델 레코드가 이미 인덱스에 있으면 업데이트되고, 검색 인덱스에 없으면 인덱스에 추가됩니다.
 
 <a name="updating-records"></a>
 <!-- ### Updating Records -->
@@ -1255,8 +1371,12 @@ public function shouldBeSearchable(): bool
 <!-- The `shouldBeSearchable` method is only applied when manipulating models through the `save` and `create` methods, queries, or relationships. Directly making models or collections searchable using the `searchable` method will override the result of the `shouldBeSearchable` method. -->
 `shouldBeSearchable` 메서드는 `save` 및 `create` 메서드, 쿼리 또는 연관관계를 통해 모델을 조작할 때만 적용됩니다. `searchable` 메서드를 사용하여 모델이나 컬렉션을 직접 검색 가능하게 만들면 `shouldBeSearchable` 메서드의 결과를 덮어씁니다.
 
+<!--
 > [!WARNING]
-> `shouldBeSearchable` 메서드는 Scout의 "database" 엔진을 사용할 때 적용되지 않습니다. 검색 가능한 데이터가 모두 항상 데이터베이스에 저장되기 때문입니다. 데이터베이스 엔진에서 비슷한 동작을 구현하려면 대신 [where clauses](#where-clauses)를 사용해야 합니다.
+> The `shouldBeSearchable` method is not applicable when using Scout's "database" engine, as all searchable data is always stored in the database. To achieve similar behavior when using the database engine, you should use [where clauses](#where-clauses) instead.
+-->
+> [!WARNING]
+> Scout의 "database" 엔진을 사용할 때는 검색 가능한 모든 데이터가 항상 데이터베이스에 저장되므로 `shouldBeSearchable` 메서드를 적용할 수 없습니다. database 엔진을 사용하면서 비슷한 동작을 구현하려면 대신 [where clauses](#where-clauses)를 사용해야 합니다.
 
 <a name="searching"></a>
 <!-- ## Searching -->
@@ -1382,8 +1502,12 @@ $orders = Order::search('Star Trek')->whereNotIn(
 )->get();
 ```
 
+<!--
 > [!WARNING]
-> 애플리케이션에서 Meilisearch를 사용한다면 Scout의 "where" 절을 사용하기 전에 애플리케이션의 [filterable attributes](#meilisearch-index-settings)를 설정해야 합니다.
+> If your application is using Meilisearch, you must configure your application's [filterable attributes](#meilisearch-index-settings) before utilizing Scout's "where" clauses.
+-->
+> [!WARNING]
+> 애플리케이션에서 Meilisearch를 사용하는 경우 Scout의 "where" 절을 사용하기 전에 애플리케이션의 [filterable attributes](#meilisearch-index-settings)를 설정해야 합니다.
 
 <a name="customizing-the-eloquent-results-query"></a>
 <!-- #### Customizing the Eloquent Results Query -->
@@ -1456,8 +1580,12 @@ Route::get('/orders', function (Request $request) {
 });
 ```
 
+<!--
 > [!WARNING]
-> 검색 엔진은 Eloquent 모델의 글로벌 스코프 정의를 알지 못하므로, Scout 페이지네이션을 사용하는 애플리케이션에서는 글로벌 스코프를 사용해서는 안 됩니다. 또는 Scout를 통해 검색할 때 글로벌 스코프의 제약 조건을 다시 구현해야 합니다.
+> Since search engines are not aware of your Eloquent model's global scope definitions, you should not utilize global scopes in applications that utilize Scout pagination. Or, you should recreate the global scope's constraints when searching via Scout.
+-->
+> [!WARNING]
+> 검색 엔진은 Eloquent 모델의 글로벌 스코프 정의를 인식하지 못하므로 Scout 페이지네이션을 사용하는 애플리케이션에서는 글로벌 스코프를 사용하지 않아야 합니다. 또는 Scout를 통해 검색할 때 글로벌 스코프의 제약 조건을 다시 구현해야 합니다.
 
 <a name="soft-deleting"></a>
 <!-- ### Soft Deleting -->
@@ -1483,8 +1611,12 @@ $orders = Order::search('Star Trek')->withTrashed()->get();
 $orders = Order::search('Star Trek')->onlyTrashed()->get();
 ```
 
+<!--
 > [!NOTE]
-> 소프트 삭제된 모델을 `forceDelete`로 영구 삭제하면 Scout가 검색 인덱스에서 자동으로 제거합니다.
+> When a soft deleted model is permanently deleted using `forceDelete`, Scout will remove it from the search index automatically.
+-->
+> [!NOTE]
+> 소프트 삭제된 모델을 `forceDelete`를 사용하여 영구 삭제하면 Scout가 검색 인덱스에서도 해당 모델을 자동으로 제거합니다.
 
 <a name="customizing-engine-searches"></a>
 <!-- ### Customizing Engine Searches -->

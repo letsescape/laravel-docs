@@ -77,8 +77,12 @@ Laravel 큐는 [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.
 <!-- Laravel's queue configuration options are stored in your application's `config/queue.php` configuration file. In this file, you will find connection configurations for each of the queue drivers that are included with the framework, including the database, [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), and [Beanstalkd](https://beanstalkd.github.io/) drivers, as well as a synchronous driver that will execute jobs immediately (for use during development or testing). A `null` queue driver is also included which discards queued jobs. -->
 Laravel의 큐 설정 옵션은 애플리케이션의 `config/queue.php` 설정 파일에 저장됩니다. 이 파일에는 프레임워크에 포함된 각 큐 드라이버의 연결 설정이 들어 있습니다. 여기에는 데이터베이스, [Amazon SQS](https://aws.amazon.com/sqs/), [Redis](https://redis.io), [Beanstalkd](https://beanstalkd.github.io/) 드라이버뿐 아니라 잡을 즉시 실행하는 동기 드라이버도 포함됩니다. 동기 드라이버는 개발이나 테스트 중에 사용할 수 있습니다. 큐에 들어온 잡을 버리는 `null` 큐 드라이버도 포함되어 있습니다.
 
+<!--
 > [!NOTE]
-> Laravel Horizon은 Redis로 구동되는 큐를 위한 아름다운 대시보드이자 설정 시스템입니다. 자세한 내용은 전체 [Horizon documentation](/docs/13.x/horizon)을 참고하세요.
+> Laravel Horizon is a beautiful dashboard and configuration system for your Redis powered queues. Check out the full [Horizon documentation](/docs/13.x/horizon) for more information.
+-->
+> [!NOTE]
+> Laravel Horizon은 Redis 기반 큐를 위한 아름다운 대시보드이자 설정 시스템입니다. 자세한 내용은 전체 [Horizon documentation](/docs/13.x/horizon)를 확인하세요.
 
 <a name="connections-vs-queues"></a>
 <!-- ### Connections vs. Queues -->
@@ -134,8 +138,12 @@ php artisan migrate
 <!-- If multiple instances of your application share a Redis server, each instance should use its own [key prefix](/docs/13.x/redis#key-prefixes) or Redis database. Otherwise, the queue worker of one instance may process jobs dispatched by another instance. -->
 애플리케이션 인스턴스 여러 개가 Redis 서버를 공유한다면 각 인스턴스는 자체 [key prefix](/docs/13.x/redis#key-prefixes) 또는 Redis 데이터베이스를 사용해야 합니다. 그렇지 않으면 한 인스턴스의 큐 워커가 다른 인스턴스에서 디스패치한 잡을 처리할 수 있습니다.
 
+<!--
 > [!WARNING]
-> `redis` 큐 드라이버는 `serializer` 및 `compression` Redis 옵션을 지원하지 않습니다.
+> The `serializer` and `compression` Redis options are not supported by the `redis` queue driver.
+-->
+> [!WARNING]
+> `redis` 큐 드라이버는 Redis의 `serializer` 및 `compression` 옵션을 지원하지 않습니다.
 
 <a name="redis-cluster"></a>
 <!-- ##### Redis Cluster -->
@@ -176,8 +184,12 @@ Redis 큐를 사용할 때는 `block_for` 설정 옵션을 사용하여, 잡이 
 ],
 ```
 
+<!--
 > [!WARNING]
-> `block_for`를 `0`으로 설정하면 큐 워커가 잡을 사용할 수 있을 때까지 무기한 차단됩니다. 또한 다음 잡이 처리될 때까지 `SIGTERM`과 같은 신호도 처리되지 않습니다.
+> Setting `block_for` to `0` will cause queue workers to block indefinitely until a job is available. This will also prevent signals such as `SIGTERM` from being handled until the next job has been processed.
+-->
+> [!WARNING]
+> `block_for`를 `0`로 설정하면 큐 워커는 사용할 수 있는 잡이 생길 때까지 무기한 블로킹됩니다. 이 경우 다음 잡이 처리될 때까지 `SIGTERM`와 같은 시그널도 처리되지 않습니다.
 
 <a name="sqs-overflow-storage"></a>
 <!-- #### SQS Overflow Storage -->
@@ -247,8 +259,12 @@ php artisan make:job ProcessPodcast
 <!-- The generated class will implement the `Illuminate\Contracts\Queue\ShouldQueue` interface, indicating to Laravel that the job should be pushed onto the queue to run asynchronously. -->
 생성된 클래스는 `Illuminate\Contracts\Queue\ShouldQueue` 인터페이스를 구현합니다. 이는 해당 잡이 비동기로 실행되도록 큐에 넣어야 한다는 것을 Laravel에 알려줍니다.
 
+<!--
 > [!NOTE]
-> 잡 스텁은 [stub publishing](/docs/13.x/artisan#stub-customization)을 사용해 커스터마이즈할 수 있습니다.
+> Job stubs may be customized using [stub publishing](/docs/13.x/artisan#stub-customization).
+-->
+> [!NOTE]
+> [stub publishing](/docs/13.x/artisan#stub-customization)을 사용하여 잡 스텁을 사용자 지정할 수 있습니다.
 
 <a name="class-structure"></a>
 <!-- ### Class Structure -->
@@ -314,8 +330,12 @@ $this->app->bindMethod([ProcessPodcast::class, 'handle'], function (ProcessPodca
 });
 ```
 
+<!--
 > [!WARNING]
-> 바이너리 데이터(예: 원시 이미지 콘텐츠)는 큐에 등록할 잡에 전달하기 전에 `base64_encode` 함수를 통해 전달해야 합니다. 그렇지 않으면 큐에 등록할 때 잡이 JSON으로 제대로 직렬화되지 않을 수 있습니다.
+> Binary data, such as raw image contents, should be passed through the `base64_encode` function before being passed to a queued job. Otherwise, the job may not properly serialize to JSON when being placed on the queue.
+-->
+> [!WARNING]
+> 원시 이미지 콘텐츠와 같은 바이너리 데이터는 큐에 등록되는 잡에 전달하기 전에 `base64_encode` 함수를 거쳐야 합니다. 그렇지 않으면 잡을 큐에 넣을 때 JSON으로 제대로 직렬화되지 않을 수 있습니다.
 
 <a name="handling-relationships"></a>
 <!-- #### Queued Relationships -->
@@ -396,11 +416,19 @@ class ProcessPodcast implements ShouldQueue
 <!-- ### Unique Jobs -->
 ### Unique Jobs
 
+<!--
 > [!WARNING]
-> 고유 잡은 [locks](/docs/13.x/cache#atomic-locks)을 지원하는 캐시 드라이버가 필요합니다. 현재 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버가 원자적 락을 지원합니다.
+> Unique jobs require a cache driver that supports [locks](/docs/13.x/cache#atomic-locks). Currently, the `memcached`, `redis`, `dynamodb`, `database`, `file`, and `array` cache drivers support atomic locks.
+-->
+> [!WARNING]
+> 고유 잡에는 [locks](/docs/13.x/cache#atomic-locks)을 지원하는 캐시 드라이버가 필요합니다. 현재 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버가 원자적 락을 지원합니다.
 
+<!--
 > [!WARNING]
-> 고유 잡 제약 조건은 배치 내 잡에는 적용되지 않습니다.
+> Unique job constraints do not apply to jobs within batches.
+-->
+> [!WARNING]
+> 고유 잡 제약 조건은 배치 내의 잡에 적용되지 않습니다.
 
 <!-- Sometimes, you may want to ensure that only one instance of a specific job is on the queue at any point in time. You may do so by implementing the `ShouldBeUnique` interface on your job class. This interface does not require you to define any additional methods on your class: -->
 때로는 특정 잡의 인스턴스가 어느 시점에도 큐에 하나만 존재하도록 보장하고 싶을 수 있습니다. 잡 클래스에 `ShouldBeUnique` 인터페이스를 구현하면 그렇게 할 수 있습니다. 이 인터페이스는 클래스에 추가 메서드를 정의할 것을 요구하지 않습니다.
@@ -454,8 +482,12 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 <!-- In the example above, the `UpdateSearchIndex` job is unique by a product ID. So, any new dispatches of the job with the same product ID will be ignored until the existing job has completed processing. In addition, if the existing job is not processed within one hour, the unique lock will be released and another job with the same unique key can be dispatched to the queue. -->
 위 예제에서 `UpdateSearchIndex` 잡은 제품 ID를 기준으로 고유합니다. 따라서 같은 제품 ID를 가진 새 잡 디스패치는 기존 잡 처리가 완료될 때까지 무시됩니다. 또한 기존 잡이 한 시간 안에 처리되지 않으면 고유 락이 해제되고, 같은 고유 키를 가진 다른 잡을 큐에 디스패치할 수 있습니다.
 
+<!--
 > [!WARNING]
-> 애플리케이션이 여러 웹 서버 또는 컨테이너에서 잡을 디스패치한다면, Laravel이 잡의 고유 여부를 정확하게 판단할 수 있도록 모든 서버가 동일한 중앙 캐시 서버와 통신하는지 확인해야 합니다.
+> If your application dispatches jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server so that Laravel can accurately determine if a job is unique.
+-->
+> [!WARNING]
+> 애플리케이션이 여러 웹 서버나 컨테이너에서 잡을 디스패치하는 경우, Laravel이 잡의 고유 여부를 정확하게 판단할 수 있도록 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
 
 <a name="keeping-jobs-unique-until-processing-begins"></a>
 <!-- #### Keeping Jobs Unique Until Processing Begins -->
@@ -501,8 +533,12 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 }
 ```
 
+<!--
 > [!NOTE]
-> 잡의 동시 처리만 제한하려는 경우에는 대신 [WithoutOverlapping](/docs/13.x/queues#preventing-job-overlaps) 잡 미들웨어를 사용하세요.
+> If you only need to limit the concurrent processing of a job, use the [WithoutOverlapping](/docs/13.x/queues#preventing-job-overlaps) job middleware instead.
+-->
+> [!NOTE]
+> 잡의 동시 처리만 제한해야 한다면 대신 [WithoutOverlapping](/docs/13.x/queues#preventing-job-overlaps) 잡 미들웨어를 사용하세요.
 
 <a name="debounced-jobs"></a>
 <!-- ### Debounced Jobs -->
@@ -574,11 +610,19 @@ public function debounceVia(): Repository
 <!-- If a debounced job is superseded by a newer dispatch, Laravel will dispatch the `Illuminate\Queue\Events\JobDebounced` event and remove the superseded job from the queue. -->
 디바운스된 작업이 더 새로운 디스패치로 대체되면, Laravel은 `Illuminate\Queue\Events\JobDebounced` 이벤트를 디스패치하고 대체된 작업을 큐에서 제거합니다.
 
+<!--
 > [!WARNING]
-> 디바운스된 잡과 고유 잡은 함께 사용할 수 없습니다. `DebounceFor` 속성을 사용하는 잡은 `ShouldBeUnique`를 구현해서는 안 됩니다.
+> Debounced jobs and unique jobs are mutually exclusive. A job using the `DebounceFor` attribute should not implement `ShouldBeUnique`.
+-->
+> [!WARNING]
+> 디바운스된 잡과 고유 잡은 함께 사용할 수 없습니다. `DebounceFor` 속성을 사용하는 잡은 `ShouldBeUnique`를 구현하지 않아야 합니다.
 
+<!--
 > [!WARNING]
-> 애플리케이션이 여러 웹 서버 또는 컨테이너에서 디바운스된 잡을 디스패치한다면, 모든 서버가 동일한 중앙 캐시 서버와 통신하는지 확인해야 합니다.
+> If your application dispatches debounced jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server.
+-->
+> [!WARNING]
+> 애플리케이션이 여러 웹 서버나 컨테이너에서 디바운스된 잡을 디스패치한다면, 모든 서버가 동일한 중앙 캐시 서버와 통신하도록 해야 합니다.
 
 <a name="encrypted-jobs"></a>
 <!-- ### Encrypted Jobs -->
@@ -681,6 +725,10 @@ public function middleware(): array
 }
 ```
 
+<!--
+> [!NOTE]
+> Job middleware can also be assigned to [queueable event listeners](/docs/13.x/events#queued-event-listeners), [mailables](/docs/13.x/mail#queueing-mail), and [notifications](/docs/13.x/notifications#queueing-notifications).
+-->
 > [!NOTE]
 > 잡 미들웨어는 [queueable event listeners](/docs/13.x/events#queued-event-listeners), [mailables](/docs/13.x/mail#queueing-mail), [notifications](/docs/13.x/notifications#queueing-notifications)에도 할당할 수 있습니다.
 
@@ -863,8 +911,12 @@ public function middleware(): array
 }
 ```
 
+<!--
 > [!WARNING]
-> `WithoutOverlapping` 미들웨어를 사용하려면 [locks](/docs/13.x/cache#atomic-locks)을 지원하는 캐시 드라이버가 필요합니다. 현재 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버가 원자적 락을 지원합니다.
+> The `WithoutOverlapping` middleware requires a cache driver that supports [locks](/docs/13.x/cache#atomic-locks). Currently, the `memcached`, `redis`, `dynamodb`, `database`, `file`, and `array` cache drivers support atomic locks.
+-->
+> [!WARNING]
+> `WithoutOverlapping` 미들웨어에는 [locks](/docs/13.x/cache#atomic-locks)를 지원하는 캐시 드라이버가 필요합니다. 현재 `memcached`, `redis`, `dynamodb`, `database`, `file`, `array` 캐시 드라이버가 원자적 잠금을 지원합니다.
 
 <a name="sharing-lock-keys"></a>
 <!-- #### Sharing Lock Keys Across Job Classes -->
@@ -1248,6 +1300,10 @@ class PodcastController extends Controller
 ProcessPodcast::dispatch($podcast)->withoutDelay();
 ```
 
+<!--
+> [!WARNING]
+> The Amazon SQS queue service has a maximum delay time of 15 minutes.
+-->
 > [!WARNING]
 > Amazon SQS 큐 서비스의 최대 지연 시간은 15분입니다.
 
@@ -1387,8 +1443,12 @@ class SyncPodcasts implements PreparesForDispatch, ShouldQueue
 <!-- If a transaction is rolled back due to an exception that occurs during the transaction, the jobs that were dispatched during that transaction will be discarded. -->
 트랜잭션 중에 발생한 예외로 인해 트랜잭션이 롤백되면, 해당 트랜잭션 중에 디스패치된 작업은 폐기됩니다.
 
+<!--
 > [!NOTE]
-> `after_commit` 설정 옵션을 `true`로 설정하면 열려 있는 모든 데이터베이스 트랜잭션이 커밋된 후 큐에 등록된 이벤트 리스너, 메일러블, 알림 및 브로드캐스트 이벤트도 디스패치됩니다.
+> Setting the `after_commit` configuration option to `true` will also cause any queued event listeners, mailables, notifications, and broadcast events to be dispatched after all open database transactions have been committed.
+-->
+> [!NOTE]
+> `after_commit` 설정 옵션을 `true`로 지정하면 큐에 추가된 이벤트 리스너, 메일러블, 알림, 브로드캐스트 이벤트도 열려 있는 모든 데이터베이스 트랜잭션이 커밋된 후에 디스패치됩니다.
 
 <a name="specifying-commit-dispatch-behavior-inline"></a>
 <!-- #### Specifying Commit Dispatch Behavior Inline -->
@@ -1443,8 +1503,12 @@ Bus::chain([
 ])->dispatch();
 ```
 
+<!--
 > [!WARNING]
-> 잡 내부에서 `$this->delete()` 메서드를 사용해 잡을 삭제해도 연결된 잡이 처리되는 것을 막을 수 없습니다. 체인 내의 잡이 실패한 경우에만 체인의 실행이 중단됩니다.
+> Deleting jobs using the `$this->delete()` method within the job will not prevent chained jobs from being processed. The chain will only stop executing if a job in the chain fails.
+-->
+> [!WARNING]
+> 잡 내에서 `$this->delete()` 메서드로 잡을 삭제해도 체인에 연결된 잡의 처리는 중단되지 않습니다. 체인은 체인에 있는 잡이 실패한 경우에만 실행을 중단합니다.
 
 <a name="chain-connection-queue"></a>
 <!-- #### Chain Connection and Queue -->
@@ -1504,8 +1568,12 @@ Bus::chain([
 })->dispatch();
 ```
 
+<!--
 > [!WARNING]
-> 체인 콜백은 직렬화된 후 Laravel 큐에서 나중에 실행되므로, 체인 콜백 내에서 `$this` 변수를 사용해서는 안 됩니다.
+> Since chain callbacks are serialized and executed at a later time by the Laravel queue, you should not use the `$this` variable within chain callbacks.
+-->
+> [!WARNING]
+> 체인 콜백은 직렬화되어 나중에 Laravel 큐에서 실행되므로, 체인 콜백 내에서 `$this` 변수를 사용해서는 안 됩니다.
 
 <a name="customizing-the-queue-and-connection"></a>
 <!-- ### Customizing the Queue and Connection -->
@@ -1688,8 +1756,12 @@ Queue::route([
 ]);
 ```
 
+<!--
 > [!NOTE]
-> 큐 라우팅은 잡별로 해당 잡에서 계속 재정의할 수 있습니다.
+> Queue routing can still be overridden by the job on a per-job basis.
+-->
+> [!NOTE]
+> 큐 라우팅은 여전히 개별 잡에서 재정의할 수 있습니다.
 
 <!-- You may use the `forward` method to forward jobs from one queue to another queue and / or connection. This is useful when you need to change queue infrastructure without modifying individual jobs or dispatch locations: -->
 `forward` 메서드를 사용하면 잡을 한 큐에서 다른 큐 또는 연결로 전달할 수 있습니다. 개별 잡이나 디스패치 위치를 수정하지 않고 큐 인프라를 변경해야 할 때 유용합니다.
@@ -1744,8 +1816,12 @@ Queue::forward([
 <!-- You likely do not want to keep attempting a job indefinitely. Therefore, Laravel provides various ways to specify how many times or for how long a job may be attempted. -->
 대부분의 경우 작업을 무한정 계속 시도하고 싶지는 않을 것입니다. 따라서 Laravel은 작업을 몇 번까지 또는 얼마 동안 시도할 수 있는지 지정하는 여러 방법을 제공합니다.
 
+<!--
 > [!NOTE]
-> 기본적으로 Laravel은 잡을 한 번만 시도합니다. 잡에서 `WithoutOverlapping` 또는 `RateLimited`와 같은 미들웨어를 사용하거나 수동으로 잡을 다시 릴리스하는 경우에는 `tries` 옵션을 통해 허용되는 시도 횟수를 늘려야 할 가능성이 높습니다.
+> By default, Laravel will only attempt a job once. If your job uses middleware like `WithoutOverlapping` or `RateLimited`, or if you're manually releasing jobs, you will likely need to increase the number of allowed attempts via the `tries` option.
+-->
+> [!NOTE]
+> 기본적으로 Laravel은 잡을 한 번만 시도합니다. 잡에서 `WithoutOverlapping` 또는 `RateLimited` 같은 미들웨어를 사용하거나 잡을 수동으로 다시 큐에 넣는 경우, `tries` 옵션으로 허용되는 시도 횟수를 늘려야 할 수 있습니다.
 
 <!-- One approach to specifying the maximum number of times a job may be attempted is via the `--tries` switch on the Artisan command line. This will apply to all jobs processed by the worker unless the job being processed specifies the number of times it may be attempted: -->
 작업을 시도할 수 있는 최대 횟수를 지정하는 한 가지 방법은 Artisan 명령줄에서 `--tries` 스위치를 사용하는 것입니다. 처리 중인 작업 자체에서 시도 횟수를 지정하지 않는 한, 이 값은 워커가 처리하는 모든 작업에 적용됩니다.
@@ -1841,8 +1917,12 @@ class ProcessPodcast implements ShouldQueue
 <!-- If a `retryUntil` method or property is defined on the job class, it takes precedence over the `RetryFor` attribute. -->
 잡 클래스에 `retryUntil` 메서드나 프로퍼티가 정의되어 있으면 `RetryFor` 속성보다 우선 적용됩니다.
 
+<!--
 > [!NOTE]
-> [queued event listeners](/docs/13.x/events#queued-event-listeners)와 [queued notifications](/docs/13.x/notifications#queueing-notifications)에 `Tries` 또는 `RetryFor` 속성을 정의하거나 `retryUntil` 메서드를 정의할 수도 있습니다.
+> You may also define a `Tries` or `RetryFor` attribute or `retryUntil` method on your [queued event listeners](/docs/13.x/events#queued-event-listeners) and [queued notifications](/docs/13.x/notifications#queueing-notifications).
+-->
+> [!NOTE]
+> [queued event listeners](/docs/13.x/events#queued-event-listeners) 및 [queued notifications](/docs/13.x/notifications#queueing-notifications)에도 `Tries` 또는 `RetryFor` 속성이나 `retryUntil` 메서드를 정의할 수 있습니다.
 
 <a name="max-exceptions"></a>
 <!-- #### Max Exceptions -->
@@ -1975,8 +2055,12 @@ class ProcessPodcast implements ShouldQueue
 <!-- Sometimes, IO blocking processes such as sockets or outgoing HTTP connections may not respect your specified timeout. Therefore, when using these features, you should always attempt to specify a timeout using their APIs as well. For example, when using [Guzzle](https://docs.guzzlephp.org), you should always specify a connection and request timeout value. -->
 소켓이나 외부 HTTP 연결처럼 IO를 블로킹하는 프로세스는 지정한 타임아웃을 따르지 않을 수 있습니다. 따라서 이러한 기능을 사용할 때는 해당 API에서도 항상 타임아웃을 지정하려고 해야 합니다. 예를 들어 [Guzzle](https://docs.guzzlephp.org)을 사용할 때는 항상 연결 타임아웃과 요청 타임아웃 값을 지정해야 합니다.
 
+<!--
 > [!WARNING]
-> 작업 타임아웃을 지정하려면 [PCNTL](https://www.php.net/manual/en/book.pcntl.php) PHP 확장 기능이 설치되어 있어야 합니다. 또한 잡의 "timeout" 값은 항상 ["retry after"](#job-expiration) 값보다 작아야 합니다. 그렇지 않으면 잡이 실제 실행을 완료하거나 타임아웃되기 전에 다시 시도될 수 있습니다. `queue:work` 명령어를 `--once` 옵션과 함께 호출하면 `--timeout` 옵션이 적용되지 않습니다.
+> The [PCNTL](https://www.php.net/manual/en/book.pcntl.php) PHP extension must be installed in order to specify job timeouts. In addition, a job's "timeout" value should always be less than its ["retry after"](#job-expiration) value. Otherwise, the job may be re-attempted before it has actually finished executing or timed out. The `--timeout` option has no effect when the `queue:work` command is invoked with the `--once` option.
+-->
+> [!WARNING]
+> 잡의 타임아웃을 지정하려면 [PCNTL](https://www.php.net/manual/en/book.pcntl.php) PHP 확장이 설치되어 있어야 합니다. 또한 잡의 "timeout" 값은 항상 ["retry after"](#job-expiration) 값보다 작아야 합니다. 그렇지 않으면 잡의 실행이 실제로 완료되거나 타임아웃되기 전에 다시 시도될 수 있습니다. `queue:work` 명령어를 `--once` 옵션과 함께 실행하면 `--timeout` 옵션은 적용되지 않습니다.
 
 <a name="failing-on-timeout"></a>
 <!-- #### Failing on Timeout -->
@@ -1999,8 +2083,12 @@ class ProcessPodcast implements ShouldQueue
 }
 ```
 
+<!--
 > [!NOTE]
-> 기본적으로 잡 시간이 초과되면 시도 횟수 1회를 소모하고 큐로 다시 반환됩니다(재시도가 허용된 경우). 하지만 시간 초과 시 잡이 실패하도록 설정하면 tries에 설정된 값과 관계없이 재시도되지 않습니다.
+> By default, when a job times out, it consumes one attempt and is released back to the queue (if retries are allowed). However, if you configure the job to fail on timeout, it will not be retried, regardless of the value set for tries.
+-->
+> [!NOTE]
+> 기본적으로 잡이 타임아웃되면 시도 횟수 한 번을 사용하고 큐에 다시 들어갑니다(재시도가 허용된 경우). 하지만 타임아웃 시 잡이 실패하도록 설정하면 시도 횟수에 설정된 값과 관계없이 재시도되지 않습니다.
 
 <a name="sqs-fifo-and-fair-queues"></a>
 <!-- ### SQS FIFO and Fair Queues -->
@@ -2187,14 +2275,22 @@ php artisan queue:work redis
 php artisan queue:work database
 ```
 
+<!--
 > [!NOTE]
-> `sync`, `background` 또는 `deferred` 큐 드라이버를 사용하는 연결에서는 해당 드라이버가 현재 PHP 프로세스 내에서 잡을 처리하므로 워커를 실행할 필요가 없습니다.
+> You do not need to run a worker for connections using the `sync`, `background`, or `deferred` queue drivers since those drivers process jobs within the current PHP process.
+-->
+> [!NOTE]
+> `sync`, `background` 또는 `deferred` 큐 드라이버를 사용하는 연결은 워커를 실행할 필요가 없습니다. 해당 드라이버는 현재 PHP 프로세스 내에서 잡을 처리하기 때문입니다.
 
 <!-- When a queue connection operation fails and failover is activated, Laravel will dispatch the `Illuminate\Queue\Events\QueueFailedOver` event, allowing you to report or log that a queue connection has failed. -->
 큐 연결 작업이 실패하여 장애 조치가 활성화되면, Laravel은 `Illuminate\Queue\Events\QueueFailedOver` 이벤트를 디스패치합니다. 이를 통해 큐 연결 실패를 보고하거나 로그로 남길 수 있습니다.
 
+<!--
 > [!NOTE]
-> Laravel Horizon을 사용하는 경우 Horizon은 Redis 큐만 관리한다는 점을 기억하세요. 장애 조치 목록에 `database`가 포함되어 있다면 Horizon과 함께 일반적인 `php artisan queue:work database` 프로세스도 실행해야 합니다.
+> If you use Laravel Horizon, remember that Horizon manages Redis queues only. If your failover list includes `database`, you should run a regular `php artisan queue:work database` process alongside Horizon.
+-->
+> [!NOTE]
+> Laravel Horizon을 사용하는 경우 Horizon은 Redis 큐만 관리한다는 점에 유의하세요. 장애 조치 목록에 `database`가 포함되어 있다면 Horizon과 함께 일반 `php artisan queue:work database` 프로세스도 실행해야 합니다.
 
 <a name="error-handling"></a>
 <!-- ### Error Handling -->
@@ -2284,8 +2380,12 @@ $this->fail($exception);
 $this->fail('Something went wrong.');
 ```
 
+<!--
 > [!NOTE]
-> 실패한 잡에 대한 자세한 내용은 [documentation on dealing with job failures](#dealing-with-failed-jobs)를 참고하세요.
+> For more information on failed jobs, check out the [documentation on dealing with job failures](#dealing-with-failed-jobs).
+-->
+> [!NOTE]
+> 실패한 잡에 대한 자세한 내용은 [documentation on dealing with job failures](#dealing-with-failed-jobs)을 확인하세요.
 
 <a name="fail-jobs-on-exceptions"></a>
 <!-- #### Failing Jobs on Specific Exceptions -->
@@ -2440,8 +2540,12 @@ return $batch->id;
 <!-- The batch's ID, which may be accessed via the `$batch->id` property, may be used to [query the Laravel command bus](#inspecting-batches) for information about the batch after it has been dispatched. -->
 `$batch->id` 속성으로 접근할 수 있는 배치의 ID는 배치가 디스패치된 뒤 [query the Laravel command bus](#inspecting-batches) 문서의 설명에 따라 해당 배치 정보를 조회하는 데 사용할 수 있습니다.
 
+<!--
 > [!WARNING]
-> 배치 콜백은 직렬화된 후 Laravel 큐에 의해 나중에 실행되므로 콜백 내에서 `$this` 변수를 사용해서는 안 됩니다. 또한 배치 잡은 데이터베이스 트랜잭션으로 래핑되므로 암시적 커밋을 발생시키는 데이터베이스 문을 잡 내에서 실행해서는 안 됩니다.
+> Since batch callbacks are serialized and executed at a later time by the Laravel queue, you should not use the `$this` variable within the callbacks. In addition, since batched jobs are wrapped within database transactions, database statements that trigger implicit commits should not be executed within the jobs.
+-->
+> [!WARNING]
+> 배치 콜백은 직렬화되어 나중에 Laravel 큐에서 실행되므로 콜백 내에서 `$this` 변수를 사용하지 않아야 합니다. 또한 배치에 포함된 잡은 데이터베이스 트랜잭션으로 감싸지므로 잡 내에서 암묵적 커밋을 발생시키는 데이터베이스 구문을 실행하지 않아야 합니다.
 
 <a name="naming-batches"></a>
 <!-- #### Naming Batches -->
@@ -2561,8 +2665,12 @@ public function handle(): void
 }
 ```
 
+<!--
 > [!WARNING]
-> 동일한 배치에 속한 잡 내부에서만 배치에 잡을 추가할 수 있습니다.
+> You may only add jobs to a batch from within a job that belongs to the same batch.
+-->
+> [!WARNING]
+> 배치에 잡을 추가하려면 같은 배치에 속한 잡 내에서만 가능합니다.
 
 <a name="inspecting-batches"></a>
 <!-- ### Inspecting Batches -->
@@ -2851,8 +2959,12 @@ dispatch(function () use ($podcast) {
 });
 ```
 
+<!--
 > [!WARNING]
-> `catch` 콜백은 직렬화된 후 Laravel 큐에 의해 나중에 실행되므로 `catch` 콜백 안에서 `$this` 변수를 사용해서는 안 됩니다.
+> Since `catch` callbacks are serialized and executed at a later time by the Laravel queue, you should not use the `$this` variable within `catch` callbacks.
+-->
+> [!WARNING]
+> `catch` 콜백은 직렬화되어 나중에 Laravel 큐에서 실행되므로 `catch` 콜백 내에서 `$this` 변수를 사용하지 않아야 합니다.
 
 <a name="running-the-queue-worker"></a>
 <!-- ## Running the Queue Worker -->
@@ -2869,8 +2981,12 @@ Laravel에는 큐 워커를 시작하고 큐에 새 작업이 추가될 때 이�
 php artisan queue:work
 ```
 
+<!--
 > [!NOTE]
-> `queue:work` 프로세스를 백그라운드에서 영구적으로 실행하려면 [Supervisor](#supervisor-configuration)와 같은 프로세스 모니터를 사용해 큐 워커가 중지되지 않도록 해야 합니다.
+> To keep the `queue:work` process running permanently in the background, you should use a process monitor such as [Supervisor](#supervisor-configuration) to ensure that the queue worker does not stop running.
+-->
+> [!NOTE]
+> `queue:work` 프로세스를 백그라운드에서 계속 실행하려면 [Supervisor](#supervisor-configuration)와 같은 프로세스 모니터를 사용하여 큐 워커가 중단되지 않도록 해야 합니다.
 
 <!-- You may include the `-v` flag when invoking the `queue:work` command if you would like the processed job IDs, connection names, and queue names to be included in the command's output: -->
 처리된 작업 ID, 연결 이름, 큐 이름을 명령어 출력에 포함하려면 `queue:work` 명령어를 실행할 때 `-v` 플래그를 포함할 수 있습니다.
@@ -3029,8 +3145,12 @@ php artisan queue:restart
 <!-- This command will instruct all queue workers to gracefully exit after they finish processing their current job so that no existing jobs are lost. Since the queue workers will exit when the `queue:restart` command is executed, you should be running a process manager such as [Supervisor](#supervisor-configuration) to automatically restart the queue workers. -->
 이 명령어는 기존 작업이 손실되지 않도록 모든 큐 워커에게 현재 작업 처리를 마친 뒤 정상적으로 종료하라고 지시합니다. `queue:restart` 명령어가 실행되면 큐 워커가 종료되므로, 큐 워커를 자동으로 재시작하려면 [Supervisor](#supervisor-configuration)와 같은 프로세스 매니저를 실행하고 있어야 합니다.
 
+<!--
 > [!NOTE]
-> 큐는 재시작 신호를 저장하는 데 [cache](/docs/13.x/cache)를 사용하므로, 이 기능을 사용하기 전에 애플리케이션에 캐시 드라이버가 올바르게 구성되어 있는지 확인해야 합니다.
+> The queue uses the [cache](/docs/13.x/cache) to store restart signals, so you should verify that a cache driver is properly configured for your application before using this feature.
+-->
+> [!NOTE]
+> 큐는 재시작 신호를 저장하는 데 [cache](/docs/13.x/cache)을 사용하므로 이 기능을 사용하기 전에 애플리케이션에 캐시 드라이버가 제대로 설정되어 있는지 확인해야 합니다.
 
 <a name="reacting-to-worker-signals"></a>
 <!-- ### Reacting to Worker Signals -->
@@ -3105,8 +3225,12 @@ class ImportProducts implements ShouldQueue, Interruptible
 <!-- In your `config/queue.php` configuration file, each queue connection defines a `retry_after` option. This option specifies how many seconds the queue connection should wait before retrying a job that is being processed. For example, if the value of `retry_after` is set to `90`, the job will be released back onto the queue if it has been processing for 90 seconds without being released or deleted. Typically, you should set the `retry_after` value to the maximum number of seconds your jobs should reasonably take to complete processing. -->
 `config/queue.php` 설정 파일에서 각 큐 연결은 `retry_after` 옵션을 정의합니다. 이 옵션은 처리 중인 작업을 다시 시도하기 전에 큐 연결이 몇 초 동안 기다려야 하는지를 지정합니다. 예를 들어 `retry_after` 값이 `90`으로 설정되어 있으면, 작업이 큐에 반환되거나 삭제되지 않은 상태로 90초 동안 처리되고 있을 때 해당 작업은 다시 큐로 반환됩니다. 일반적으로 `retry_after` 값은 작업이 합리적으로 완료되는 데 걸릴 수 있는 최대 시간(초)으로 설정해야 합니다.
 
+<!--
 > [!WARNING]
-> `retry_after` 값을 포함하지 않는 유일한 큐 연결은 Amazon SQS입니다. SQS는 AWS 콘솔에서 관리하는 [Default Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html)을 기준으로 잡을 재시도합니다.
+> The only queue connection which does not contain a `retry_after` value is Amazon SQS. SQS will retry the job based on the [Default Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html) which is managed within the AWS console.
+-->
+> [!WARNING]
+> `retry_after` 값이 없는 유일한 큐 연결은 Amazon SQS입니다. SQS는 AWS 콘솔에서 관리하는 [Default Visibility Timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/AboutVT.html)에 따라 잡을 재시도합니다.
 
 <a name="worker-timeouts"></a>
 <!-- #### Worker Timeouts -->
@@ -3122,8 +3246,12 @@ php artisan queue:work --timeout=60
 <!-- The `retry_after` configuration option and the `--timeout` CLI option are different, but work together to ensure that jobs are not lost and that jobs are only successfully processed once. -->
 `retry_after` 설정 옵션과 `--timeout` CLI 옵션은 서로 다르지만, 함께 동작하여 작업이 유실되지 않도록 하고 작업이 한 번만 성공적으로 처리되도록 보장합니다.
 
+<!--
 > [!WARNING]
-> `--timeout` 값은 항상 `retry_after` 설정값보다 몇 초 이상 짧아야 합니다. 이렇게 하면 멈춘 잡을 처리 중인 워커가 잡을 다시 시도하기 전에 항상 종료됩니다. `--timeout` 옵션이 `retry_after` 설정값보다 길면 잡이 두 번 처리될 수 있습니다.
+> The `--timeout` value should always be at least several seconds shorter than your `retry_after` configuration value. This will ensure that a worker processing a frozen job is always terminated before the job is retried. If your `--timeout` option is longer than your `retry_after` configuration value, your jobs may be processed twice.
+-->
+> [!WARNING]
+> `--timeout` 값은 항상 `retry_after` 설정값보다 최소 몇 초 짧아야 합니다. 이렇게 하면 멈춘 잡을 처리하는 워커가 잡을 재시도하기 전에 항상 종료됩니다. `--timeout` 옵션이 `retry_after` 설정값보다 길면 잡이 두 번 처리될 수 있습니다.
 
 <a name="pausing-and-resuming-queue-workers"></a>
 <!-- ### Pausing and Resuming Queue Workers -->
@@ -3204,8 +3332,12 @@ public function boot(): void
 }
 ```
 
+<!--
 > [!WARNING]
-> 인터럽트 폴링을 비활성화하면 워커는 비활성화된 기능에 따라 `queue:restart` 또는 `queue:pause` 명령에 응답하지 않습니다.
+> When interruption polling is disabled, workers will not respond to `queue:restart` or `queue:pause` commands (depending on which features are disabled).
+-->
+> [!WARNING]
+> 인터럽트 폴링이 비활성화되면 워커는 `queue:restart` 또는 `queue:pause` 명령어에 응답하지 않습니다(비활성화된 기능에 따라 다름).
 
 <a name="supervisor-configuration"></a>
 <!-- ## Supervisor Configuration -->
@@ -3228,8 +3360,12 @@ Supervisor는 Linux 운영 체제용 프로세스 모니터이며, `queue:work` 
 sudo apt-get install supervisor
 ```
 
+<!--
 > [!NOTE]
-> Supervisor를 직접 구성하고 관리하는 일이 부담스럽게 느껴진다면, Laravel 큐 워커를 실행하기 위한 완전 관리형 플랫폼을 제공하는 [Laravel Cloud](https://cloud.laravel.com)를 사용해 보세요.
+> If configuring and managing Supervisor yourself sounds overwhelming, consider using [Laravel Cloud](https://cloud.laravel.com), which provides a fully-managed platform for running Laravel queue workers.
+-->
+> [!NOTE]
+> Supervisor를 직접 설정하고 관리하기가 부담스럽다면 Laravel 큐 워커를 실행할 수 있는 완전 관리형 플랫폼을 제공하는 [Laravel Cloud](https://cloud.laravel.com) 사용을 고려해 보세요.
 
 <a name="configuring-supervisor"></a>
 <!-- #### Configuring Supervisor -->
@@ -3256,8 +3392,12 @@ stopwaitsecs=3600
 <!-- In this example, the `numprocs` directive will instruct Supervisor to run eight `queue:work` processes and monitor all of them, automatically restarting them if they fail. You should change the `command` directive of the configuration to reflect your desired queue connection and worker options. -->
 이 예제에서 `numprocs` 지시어는 Supervisor에게 여덟 개의 `queue:work` 프로세스를 실행하고 모두 모니터링하며, 실패하면 자동으로 다시 시작하도록 지시합니다. 설정의 `command` 지시어는 원하는 큐 연결과 워커 옵션에 맞게 변경해야 합니다.
 
+<!--
 > [!WARNING]
-> `stopwaitsecs`의 값이 가장 오래 실행되는 잡에 소요되는 시간(초)보다 큰지 확인해야 합니다. 그렇지 않으면 Supervisor가 잡 처리가 끝나기 전에 잡을 종료할 수 있습니다.
+> You should ensure that the value of `stopwaitsecs` is greater than the number of seconds consumed by your longest running job. Otherwise, Supervisor may kill the job before it is finished processing.
+-->
+> [!WARNING]
+> `stopwaitsecs` 값이 가장 오래 실행되는 잡의 소요 시간(초)보다 큰지 확인해야 합니다. 그렇지 않으면 Supervisor가 잡의 처리가 완료되기 전에 잡을 종료할 수 있습니다.
 
 <a name="starting-supervisor"></a>
 <!-- #### Starting Supervisor -->
@@ -3354,6 +3494,13 @@ class ProcessPodcast implements ShouldQueue
 }
 ```
 
+<!--
+> [!NOTE]
+> When using Amazon SQS, a job's backoff may be up to 12 hours.
+-->
+> [!NOTE]
+> Amazon SQS를 사용할 때 잡의 백오프는 최대 12시간까지 가능합니다.
+
 <a name="cleaning-up-after-failed-jobs"></a>
 <!-- ### Cleaning Up After Failed Jobs -->
 ### Cleaning Up After Failed Jobs
@@ -3401,8 +3548,12 @@ class ProcessPodcast implements ShouldQueue
 }
 ```
 
+<!--
 > [!WARNING]
-> `failed` 메서드를 호출하기 전에 잡의 새 인스턴스가 생성되므로, `handle` 메서드 내에서 발생했을 수 있는 모든 클래스 프로퍼티 수정 사항은 손실됩니다.
+> A new instance of the job is instantiated before invoking the `failed` method; therefore, any class property modifications that may have occurred within the `handle` method will be lost.
+-->
+> [!WARNING]
+> `failed` 메서드를 호출하기 전에 잡의 새 인스턴스가 생성되므로, `handle` 메서드 내에서 변경된 클래스 프로퍼티는 모두 사라집니다.
 
 <!-- A failed job is not necessarily one that encountered an unhandled exception. A job may also be considered failed when it has exhausted all of its allowed attempts. These attempts can be consumed in several ways: -->
 실패한 작업이 반드시 처리되지 않은 예외를 만난 작업만을 의미하지는 않습니다. 허용된 모든 시도 횟수를 소진한 작업도 실패한 것으로 간주될 수 있습니다. 이러한 시도 횟수는 여러 방식으로 소모될 수 있습니다.
@@ -3465,8 +3616,12 @@ php artisan queue:retry all
 php artisan queue:forget 91401d2c-0784-4f43-824c-34f94a33c24d
 ```
 
+<!--
 > [!NOTE]
-> [Horizon](/docs/13.x/horizon)을 사용할 때는 실패한 잡을 삭제하려면 `queue:forget` 명령어 대신 `horizon:forget` 명령어를 사용해야 합니다.
+> When using [Horizon](/docs/13.x/horizon), you should use the `horizon:forget` command to delete a failed job instead of the `queue:forget` command.
+-->
+> [!NOTE]
+> [Horizon](/docs/13.x/horizon)을 사용할 때는 실패한 잡을 삭제하기 위해 `queue:forget` 명령어 대신 `horizon:forget` 명령어를 사용해야 합니다.
 
 <!-- To delete all of your failed jobs from the `failed_jobs` table, you may use the `queue:flush` command: -->
 `failed_jobs` 테이블에서 모든 실패한 작업을 삭제하려면 `queue:flush` 명령어를 사용할 수 있습니다.
@@ -3609,8 +3764,12 @@ class AppServiceProvider extends ServiceProvider
 <!-- ## Clearing Jobs From Queues -->
 ## Clearing Jobs From Queues
 
+<!--
 > [!NOTE]
-> [Horizon](/docs/13.x/horizon)을 사용하는 경우 큐에서 잡을 삭제하려면 `queue:clear` 명령어 대신 `horizon:clear` 명령어를 사용해야 합니다.
+> When using [Horizon](/docs/13.x/horizon), you should use the `horizon:clear` command to clear jobs from the queue instead of the `queue:clear` command.
+-->
+> [!NOTE]
+> [Horizon](/docs/13.x/horizon)을 사용할 때는 큐에서 잡을 비우기 위해 `queue:clear` 명령어 대신 `horizon:clear` 명령어를 사용해야 합니다.
 
 <!-- If you would like to delete all jobs from the default queue of the default connection, you may do so using the `queue:clear` Artisan command: -->
 기본 연결의 기본 큐에서 모든 작업을 삭제하려면 `queue:clear` Artisan 명령어를 사용할 수 있습니다.
@@ -3626,8 +3785,12 @@ php artisan queue:clear
 php artisan queue:clear redis --queue=emails
 ```
 
+<!--
 > [!WARNING]
-> 큐에서 잡을 삭제하는 기능은 SQS, Redis, 데이터베이스 큐 드라이버에서만 사용할 수 있습니다. 또한 SQS 메시지 삭제 프로세스에는 최대 60초가 걸리므로, 큐를 비운 후 최대 60초 이내에 SQS 큐로 전송된 잡도 삭제될 수 있습니다.
+> Clearing jobs from queues is only available for the SQS, Redis, and database queue drivers. In addition, the SQS message deletion process takes up to 60 seconds, so jobs sent to the SQS queue up to 60 seconds after you clear the queue might also be deleted.
+-->
+> [!WARNING]
+> 큐에서 잡을 비우는 기능은 SQS, Redis, 데이터베이스 큐 드라이버에서만 사용할 수 있습니다. 또한 SQS 메시지 삭제 과정에는 최대 60초가 걸리므로 큐를 비운 후 최대 60초 이내에 SQS 큐로 전송된 잡도 삭제될 수 있습니다.
 
 <a name="monitoring-your-queues"></a>
 <!-- ## Monitoring Your Queues -->
@@ -3974,8 +4137,19 @@ Bus::assertBatched(function (PendingBatch $batch) {
 });
 ```
 
+<!-- If you only need to assert that a given job was dispatched within a batch, you may use the `assertBatchedJob` method. This method searches the jobs in every dispatched batch, including jobs within chains. Like the `assertDispatched` method, you may pass an integer to assert that the job was batched a given number of times, an array of expected property values, or a closure that receives the job instance: -->
+특정 잡이 배치 내에서 디스패치되었는지만 단언해야 한다면 `assertBatchedJob` 메서드를 사용할 수 있습니다. 이 메서드는 체인 내의 잡을 포함하여 디스패치된 모든 배치의 잡을 검색합니다. `assertDispatched` 메서드와 마찬가지로, 잡이 지정된 횟수만큼 배치에 포함되었는지 단언하는 정수, 예상 프로퍼티 값의 배열 또는 잡 인스턴스를 받는 클로저를 전달할 수 있습니다:
+
+```php
+Bus::assertBatchedJob(ProcessCsvRow::class, 3);
+
+Bus::assertBatchedJob(ProcessCsvRow::class, ['row' => 1]);
+
+Bus::assertBatchedJob(fn (ProcessCsvRow $job) => $job->row === 2);
+```
+
 <!-- You may use the `assertBatchCount` method to assert that a given number of batches were dispatched: -->
-주어진 개수의 배치가 디스패치되었는지 검증하려면 `assertBatchCount` 메서드를 사용할 수 있습니다.
+`assertBatchCount` 메서드를 사용하여 지정된 수의 배치가 디스패치되었는지 단언할 수 있습니다:
 
 ```php
 Bus::assertBatchCount(3);
