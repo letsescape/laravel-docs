@@ -443,14 +443,14 @@ JSON では、メッセージはステータスコードを設定したエラー
 return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
-<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
-たとえば、`*billing.DeclinedError`（`402`）で失敗すると、コンテキストを付加してラップしていても、「The card was declined: insufficient funds」が生成されます。`web.Abort` はステータスの理由句（「Not Found」や「Page Expired」など）を生成し、データベースの行が見つからない場合は、デバッグモード以外では「Not Found」が生成されます。サーバーの障害では、デバッグモードがオンになっているか、`web.Abort` または `web.Abortf` を使用した場合を除き、「Server Error」が生成されます。
+<!-- For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Service Unavailable"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`. -->
+例えば、`*billing.DeclinedError`（`402`）で失敗した場合、コンテキストでラップしていても「The card was declined: insufficient funds」が表示されます。`web.Abort`はステータスの理由フレーズ（「Not Found」や「Service Unavailable」など）を表示し、データベースの行が見つからない場合は、デバッグモード以外では「Not Found」が表示されます。サーバ障害の場合は、デバッグモードがオンの場合、または`web.Abort`か`web.Abortf`を使用した場合を除き、「Server Error」が表示されます。
 
-<!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTML エラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由句（「404 Not Found」や「419 Page Expired」など）が表示されます。`403` ページでは、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できるように、代わりにエラーのメッセージが表示されます。デバッグモードがオンの場合、サーバーの障害では代わりにデバッグページがレンダリングされます。
+<!-- HTML error pages display the status code and reason phrase (like "404 Not Found" or "503 Service Unavailable"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
+HTMLエラーページには、デバッグモードのオン・オフにかかわらず、ステータスコードと理由フレーズ（「404 Not Found」や「503 Service Unavailable」など）が表示されます。`403`ページには代わりにエラーメッセージが表示されるため、[policy's denial](authorization.md#denying-with-a-message)でアクセスが拒否された理由を説明できます。デバッグモードがオンの場合、サーバ障害では代わりにデバッグページが表示されます。
 
 <!-- To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows: -->
-エラーページをカスタマイズするには、`resources/views/errors/404.html` のように、ステータスコードにちなんだ名前の[view](views.md)を作成します。専用のビューがないステータスに対応するために、`errors/4xx.html` と `errors/5xx.html` にフォールバック用のビューを作成することもできます。各ビューは、`Status`、その `Title`（「Not Found」など）、ページに表示する `Message` を含む `web.ErrorPage` を受け取ります。
+エラーページをカスタマイズするには、`resources/views/errors/404.html`のように、ステータスコードにちなんだ名前の[view](views.md)を作成します。専用のビューがないステータスに対応するため、`errors/4xx.html`と`errors/5xx.html`にフォールバックビューを作成することもできます。各ビューには、`Status`、その`Title`（「Not Found」など）、およびページに表示される`Message`を含む`web.ErrorPage`が渡されます。
 
 ```html
 {{template "layout" .}}
@@ -516,11 +516,11 @@ func reportError(ctx context.Context, err error) {
 }
 ```
 
-<!-- If your error tracker integrates with `slog`, such as Sentry, you don't need a `Report` function. Laravel logs every failure at the `error` level, so [adding the tracker's `slog` handler](logging.md#sentry) captures them automatically. -->
-Sentryのようにエラートラッカーが`slog`と統合される場合、`Report`関数は不要です。Laravelはすべての障害を`error`レベルで記録するため、[adding the tracker's `slog` handler](logging.md#sentry)により自動で収集できます。
+<!-- To send failures to Sentry, check out the logging guide's section on [Sentry](logging.md#sentry) for a complete `Report` hook example. -->
+障害をSentryに送信するには、`Report`フックの完全な例について、ログガイドの[Sentry](logging.md#sentry)のセクションを参照してください。
 
 <!-- A Go error carries no stack trace. To help you find where a failure happened, Laravel adds a `location` field to the log line, holding the file and line where a handler or middleware called `web.Fail`, `web.Abort`, or `web.Abortf`. Every reported error also records its Go `type`: -->
-Goのエラーにはスタックトレースがありません。障害の発生場所を特定できるよう、Laravelは、ハンドラーやミドルウェアが`web.Fail`、`web.Abort`、`web.Abortf`を呼び出したファイルと行を、ログの`location`フィールドに追加します。報告したすべてのエラーには、Goの`type`も記録されます。
+Goのエラーにはスタックトレースが含まれません。障害が発生した場所を特定できるように、Laravelはログ行に`location`フィールドを追加します。このフィールドには、ハンドラまたはミドルウェアが`web.Fail`、`web.Abort`、または`web.Abortf`を呼び出したファイルと行が格納されます。報告されたすべてのエラーには、Goの`type`も記録されます。
 
 ```text
 level=ERROR msg="charge failed: connection refused" method=POST path=/orders location=/srv/app/handlers/orders/orders.go:42 type=*net.OpError request_id=6f1c0a9d2b3e4f5a8c7d9e0f1a2b3c4d
@@ -563,7 +563,10 @@ func renderError(r *web.Request, err error) *web.Response {
 ```
 
 <!-- Laravel sends whatever response `Render` returns, so set its status with `WithStatus` when it shows an error, or the response will be `200 OK`. When `Render` builds a page of its own, show the error with `web.PublicMessage(r, err)` rather than `err.Error()`, so the page leaves out your context and says "Server Error" for a failure outside debug mode. -->
-Laravelは`Render`が返すレスポンスをそのまま送信します。エラーを表示する場合は`WithStatus`でステータスを設定してください。設定しないと`200 OK`になります。`Render`で独自ページを作る場合は、`err.Error()`ではなく`web.PublicMessage(r, err)`でエラーを表示してください。これにより、コンテキストを除外し、デバッグモード以外の障害を「Server Error」と表示できます。
+Laravelは`Render`が返すレスポンスをそのまま送信するため、エラーを表示する場合は`WithStatus`でステータスを設定してください。そうしないと、レスポンスは`200 OK`になります。`Render`が独自のページを生成する場合は、`err.Error()`ではなく`web.PublicMessage(r, err)`でエラーを表示してください。これにより、ページにはコンテキストが表示されず、デバッグモード以外での障害には「Server Error」と表示されます。
+
+<!-- If your application uses Inertia, you may also use `Render` with `middleware.ErrCSRFTokenMismatch` to redirect users back to their form with a message when a CSRF token expires. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
+アプリケーションでInertiaを使用している場合は、CSRFトークンの有効期限が切れたときに、`Render`を`middleware.ErrCSRFTokenMismatch`とともに使用して、メッセージを表示しながらユーザーをフォームにリダイレクトすることもできます。詳しくは、Inertiaガイドの[expired pages](inertia.md#expired-pages)のセクションを参照してください。
 
 <a name="adjusting-every-error-response"></a>
 <!-- ### Adjusting every error response -->
@@ -577,9 +580,6 @@ func finishError(r *web.Request, res *web.Response, err error) *web.Response {
 	return res.WithHeader("Cache-Control", "no-store")
 }
 ```
-
-<!-- If your application uses Inertia, you may also use `Respond` to redirect users back to their form with a message when a `419` page-expired error occurs. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
-Inertiaを使う場合は、`419`のページ期限切れエラーで、`Respond`を使ってユーザーをメッセージ付きでフォームへ戻すこともできます。詳細はInertiaガイドの[expired pages](inertia.md#expired-pages)を参照してください。
 
 <a name="keeping-input-out-of-old-input"></a>
 <!-- ### Keeping input out of old input -->

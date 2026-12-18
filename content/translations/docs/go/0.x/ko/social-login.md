@@ -168,8 +168,21 @@ type User struct {
 }
 ```
 
+<!-- `Password` is now a `*string`, so `AuthPassword` returns `""` for a user without one: -->
+`Password`는 이제 `*string`이므로, 비밀번호가 없는 사용자에 대해 `AuthPassword`는 `""`를 반환합니다:
+
+```go
+func (u User) AuthPassword() string {
+	if u.Password == nil {
+		return ""
+	}
+
+	return *u.Password
+}
+```
+
 <!-- Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md). -->
-비밀번호가 있는 사용자는 기존 로그인 폼을 계속 사용할 수 있습니다. 프로바이더로 가입한 사용자는 [password reset](passwords.md)으로 비밀번호를 설정하기 전까지 폼으로 로그인할 수 없습니다.
+로그인 폼은 비밀번호가 있는 사용자에게 계속 작동합니다. 프로바이더를 통해 가입한 사용자는 [password reset](passwords.md)로 비밀번호를 설정하기 전까지 폼을 통해 로그인할 수 없습니다.
 
 <a name="authentication"></a>
 <!-- ## Authentication -->

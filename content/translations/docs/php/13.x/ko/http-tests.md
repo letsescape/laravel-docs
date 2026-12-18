@@ -104,6 +104,10 @@ class ExampleTest extends TestCase
 <!-- In general, each of your tests should only make one request to your application. Unexpected behavior may occur if multiple requests are executed within a single test method. -->
 일반적으로 각 테스트는 애플리케이션에 대해 하나의 요청만 수행해야 합니다. 단일 테스트 메서드 내에서 여러 요청이 실행되면 예기치 않은 동작이 발생할 수 있습니다.
 
+<!--
+> [!NOTE]
+> For convenience, the CSRF middleware is automatically disabled when running tests.
+-->
 > [!NOTE]
 > 편의를 위해 테스트를 실행할 때 CSRF 미들웨어가 자동으로 비활성화됩니다.
 
@@ -535,8 +539,12 @@ expect($response['created'])->toBeTrue();
 $this->assertTrue($response['created']);
 ```
 
+<!--
 > [!NOTE]
-> `assertJson` 메소드는 응답을 배열로 변환하여 지정된 배열이 애플리케이션에서 반환된 JSON 응답 내에 존재하는지 확인합니다. 따라서 JSON 응답에 다른 속성이 있는 경우 지정된 조각이 존재하는 한 이 테스트는 계속 통과됩니다.
+> The `assertJson` method converts the response to an array to verify that the given array exists within the JSON response returned by the application. So, if there are other properties in the JSON response, this test will still pass as long as the given fragment is present.
+-->
+> [!NOTE]
+> `assertJson` 메서드는 응답을 배열로 변환하여 주어진 배열이 애플리케이션에서 반환한 JSON 응답에 존재하는지 확인합니다. 따라서 JSON 응답에 다른 프로퍼티가 있더라도 주어진 조각이 존재하면 이 테스트는 통과합니다.
 
 <a name="verifying-exact-match"></a>
 <!-- #### Asserting Exact JSON Matches -->
@@ -1110,7 +1118,7 @@ Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션을 
 
 <div class="collection-method-list" markdown="1">
 
-<!-- [assertAccepted](#assert-accepted) [assertBadRequest](#assert-bad-request) [assertClientError](#assert-client-error) [assertConflict](#assert-conflict) [assertCookie](#assert-cookie) [assertCookieExpired](#assert-cookie-expired) [assertCookieNotExpired](#assert-cookie-not-expired) [assertCookieMissing](#assert-cookie-missing) [assertCreated](#assert-created) [assertDontSee](#assert-dont-see) [assertDontSeeHtml](#assert-dont-see-html) [assertDontSeeText](#assert-dont-see-text) [assertDownload](#assert-download) [assertExactJson](#assert-exact-json) [assertExactJsonStructure](#assert-exact-json-structure) [assertFailedDependency](#assert-failed-dependency) [assertForbidden](#assert-forbidden) [assertFound](#assert-found) [assertGone](#assert-gone) [assertHeader](#assert-header) [assertHeaderContains](#assert-header-contains) [assertHeaderMissing](#assert-header-missing) [assertInternalServerError](#assert-internal-server-error) [assertJson](#assert-json) [assertJsonCount](#assert-json-count) [assertJsonFragment](#assert-json-fragment) [assertJsonIsArray](#assert-json-is-array) [assertJsonIsObject](#assert-json-is-object) [assertJsonMissing](#assert-json-missing) [assertJsonMissingExact](#assert-json-missing-exact) [assertJsonMissingValidationErrors](#assert-json-missing-validation-errors) [assertJsonPath](#assert-json-path) [assertJsonPaths](#assert-json-paths) [assertJsonMissingPath](#assert-json-missing-path) [assertJsonMissingPaths](#assert-json-missing-paths) [assertJsonStructure](#assert-json-structure) [assertJsonValidationErrors](#assert-json-validation-errors) [assertJsonValidationErrorFor](#assert-json-validation-error-for) [assertLocation](#assert-location) [assertMethodNotAllowed](#assert-method-not-allowed) [assertMovedPermanently](#assert-moved-permanently) [assertContent](#assert-content) [assertNoContent](#assert-no-content) [assertStreamed](#assert-streamed) [assertStreamedContent](#assert-streamed-content) [assertNotFound](#assert-not-found) [assertOk](#assert-ok) [assertPaymentRequired](#assert-payment-required) [assertPlainCookie](#assert-plain-cookie) [assertRedirect](#assert-redirect) [assertRedirectBack](#assert-redirect-back) [assertRedirectBackWithErrors](#assert-redirect-back-with-errors) [assertRedirectBackWithoutErrors](#assert-redirect-back-without-errors) [assertRedirectContains](#assert-redirect-contains) [assertRedirectToRoute](#assert-redirect-to-route) [assertRedirectToSignedRoute](#assert-redirect-to-signed-route) [assertRequestTimeout](#assert-request-timeout) [assertSee](#assert-see) [assertSeeHtml](#assert-see-html) [assertSeeHtmlInOrder](#assert-see-html-in-order) [assertSeeInOrder](#assert-see-in-order) [assertSeeText](#assert-see-text) [assertSeeTextInOrder](#assert-see-text-in-order) [assertServerError](#assert-server-error) [assertServiceUnavailable](#assert-service-unavailable) [assertSessionHas](#assert-session-has) [assertSessionHasInput](#assert-session-has-input) [assertSessionHasAll](#assert-session-has-all) [assertSessionHasErrors](#assert-session-has-errors) [assertSessionHasErrorsIn](#assert-session-has-errors-in) [assertSessionHasNoErrors](#assert-session-has-no-errors) [assertSessionDoesntHaveErrors](#assert-session-doesnt-have-errors) [assertSessionMissing](#assert-session-missing) [assertSessionMissingInput](#assert-session-missing-input) [assertStatus](#assert-status) [assertSuccessful](#assert-successful) [assertTooManyRequests](#assert-too-many-requests) [assertUnauthorized](#assert-unauthorized) [assertUnprocessable](#assert-unprocessable) [assertUnsupportedMediaType](#assert-unsupported-media-type) [assertValid](#assert-valid) [assertInvalid](#assert-invalid) [assertViewHas](#assert-view-has) [assertViewHasAll](#assert-view-has-all) [assertViewIs](#assert-view-is) [assertViewMissing](#assert-view-missing) -->
+<!--
 [assertAccepted](#assert-accepted)
 [assertBadRequest](#assert-bad-request)
 [assertClientError](#assert-client-error)
@@ -1155,7 +1163,9 @@ Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션을 
 [assertContent](#assert-content)
 [assertNoContent](#assert-no-content)
 [assertStreamed](#assert-streamed)
+[assertNotStreamed](#assert-not-streamed)
 [assertStreamedContent](#assert-streamed-content)
+[assertStreamedJsonContent](#assert-streamed-json-content)
 [assertNotFound](#assert-not-found)
 [assertOk](#assert-ok)
 [assertPaymentRequired](#assert-payment-required)
@@ -1165,6 +1175,97 @@ Laravel의 `Illuminate\Testing\TestResponse` 클래스는 애플리케이션을 
 [assertRedirectBackWithErrors](#assert-redirect-back-with-errors)
 [assertRedirectBackWithoutErrors](#assert-redirect-back-without-errors)
 [assertRedirectContains](#assert-redirect-contains)
+[assertRedirectToAction](#assert-redirect-to-action)
+[assertRedirectToRoute](#assert-redirect-to-route)
+[assertRedirectToSignedRoute](#assert-redirect-to-signed-route)
+[assertRequestTimeout](#assert-request-timeout)
+[assertSee](#assert-see)
+[assertSeeHtml](#assert-see-html)
+[assertSeeHtmlInOrder](#assert-see-html-in-order)
+[assertSeeInOrder](#assert-see-in-order)
+[assertSeeText](#assert-see-text)
+[assertSeeTextInOrder](#assert-see-text-in-order)
+[assertServerError](#assert-server-error)
+[assertServiceUnavailable](#assert-service-unavailable)
+[assertSessionHas](#assert-session-has)
+[assertSessionHasInput](#assert-session-has-input)
+[assertSessionHasAll](#assert-session-has-all)
+[assertSessionHasErrors](#assert-session-has-errors)
+[assertSessionHasErrorsIn](#assert-session-has-errors-in)
+[assertSessionHasNoErrors](#assert-session-has-no-errors)
+[assertSessionDoesntHaveErrors](#assert-session-doesnt-have-errors)
+[assertSessionMissing](#assert-session-missing)
+[assertSessionMissingInput](#assert-session-missing-input)
+[assertStatus](#assert-status)
+[assertSuccessful](#assert-successful)
+[assertTooManyRequests](#assert-too-many-requests)
+[assertUnauthorized](#assert-unauthorized)
+[assertUnprocessable](#assert-unprocessable)
+[assertUnsupportedMediaType](#assert-unsupported-media-type)
+[assertValid](#assert-valid)
+[assertInvalid](#assert-invalid)
+[assertViewHas](#assert-view-has)
+[assertViewHasAll](#assert-view-has-all)
+[assertViewIs](#assert-view-is)
+[assertViewMissing](#assert-view-missing)
+-->
+[assertAccepted](#assert-accepted)
+[assertBadRequest](#assert-bad-request)
+[assertClientError](#assert-client-error)
+[assertConflict](#assert-conflict)
+[assertCookie](#assert-cookie)
+[assertCookieExpired](#assert-cookie-expired)
+[assertCookieNotExpired](#assert-cookie-not-expired)
+[assertCookieMissing](#assert-cookie-missing)
+[assertCreated](#assert-created)
+[assertDontSee](#assert-dont-see)
+[assertDontSeeHtml](#assert-dont-see-html)
+[assertDontSeeText](#assert-dont-see-text)
+[assertDownload](#assert-download)
+[assertExactJson](#assert-exact-json)
+[assertExactJsonStructure](#assert-exact-json-structure)
+[assertFailedDependency](#assert-failed-dependency)
+[assertForbidden](#assert-forbidden)
+[assertFound](#assert-found)
+[assertGone](#assert-gone)
+[assertHeader](#assert-header)
+[assertHeaderContains](#assert-header-contains)
+[assertHeaderMissing](#assert-header-missing)
+[assertInternalServerError](#assert-internal-server-error)
+[assertJson](#assert-json)
+[assertJsonCount](#assert-json-count)
+[assertJsonFragment](#assert-json-fragment)
+[assertJsonIsArray](#assert-json-is-array)
+[assertJsonIsObject](#assert-json-is-object)
+[assertJsonMissing](#assert-json-missing)
+[assertJsonMissingExact](#assert-json-missing-exact)
+[assertJsonMissingValidationErrors](#assert-json-missing-validation-errors)
+[assertJsonPath](#assert-json-path)
+[assertJsonPaths](#assert-json-paths)
+[assertJsonMissingPath](#assert-json-missing-path)
+[assertJsonMissingPaths](#assert-json-missing-paths)
+[assertJsonStructure](#assert-json-structure)
+[assertJsonValidationErrors](#assert-json-validation-errors)
+[assertJsonValidationErrorFor](#assert-json-validation-error-for)
+[assertLocation](#assert-location)
+[assertMethodNotAllowed](#assert-method-not-allowed)
+[assertMovedPermanently](#assert-moved-permanently)
+[assertContent](#assert-content)
+[assertNoContent](#assert-no-content)
+[assertStreamed](#assert-streamed)
+[assertNotStreamed](#assert-not-streamed)
+[assertStreamedContent](#assert-streamed-content)
+[assertStreamedJsonContent](#assert-streamed-json-content)
+[assertNotFound](#assert-not-found)
+[assertOk](#assert-ok)
+[assertPaymentRequired](#assert-payment-required)
+[assertPlainCookie](#assert-plain-cookie)
+[assertRedirect](#assert-redirect)
+[assertRedirectBack](#assert-redirect-back)
+[assertRedirectBackWithErrors](#assert-redirect-back-with-errors)
+[assertRedirectBackWithoutErrors](#assert-redirect-back-without-errors)
+[assertRedirectContains](#assert-redirect-contains)
+[assertRedirectToAction](#assert-redirect-to-action)
 [assertRedirectToRoute](#assert-redirect-to-route)
 [assertRedirectToSignedRoute](#assert-redirect-to-signed-route)
 [assertRequestTimeout](#assert-request-timeout)
@@ -1564,8 +1665,12 @@ $response->assertJsonMissingExact(array $data);
 $response->assertJsonMissingValidationErrors($keys);
 ```
 
+<!--
 > [!NOTE]
-> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 확인할 수 있습니다.
+> The more generic [assertValid](#assert-valid) method may be used to assert that a response does not have validation errors that were returned as JSON **and** that no errors were flashed to session storage.
+-->
+> [!NOTE]
+> 더 범용적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검증 오류가 없고, **또한** 세션 스토리지에 플래시된 오류도 없음을 단언할 수 있습니다.
 
 <a name="assert-json-path"></a>
 <!-- #### assertJsonPath -->
@@ -1746,8 +1851,12 @@ $response->assertJsonStructure([
 $response->assertJsonValidationErrors(array $data, $responseKey = 'errors');
 ```
 
+<!--
 > [!NOTE]
-> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 확인할 수 있습니다.
+> The more generic [assertInvalid](#assert-invalid) method may be used to assert that a response has validation errors returned as JSON **or** that errors were flashed to session storage.
+-->
+> [!NOTE]
+> 더 범용적인 [assertInvalid](#assert-invalid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검증 오류가 **있거나** 세션 스토리지에 플래시된 오류가 있음을 단언할 수 있습니다.
 
 <a name="assert-json-validation-error-for"></a>
 <!-- #### assertJsonValidationErrorFor -->
@@ -1820,10 +1929,21 @@ $response->assertNoContent($status = 204);
 #### assertStreamed
 
 <!-- Assert that the response was a streamed response: -->
-응답이 스트리밍된 응답인지 확인합니다.
+응답이 스트리밍 응답이었음을 단언합니다:
 
-```
+```php
 $response->assertStreamed();
+```
+
+<a name="assert-not-streamed"></a>
+<!-- #### assertNotStreamed -->
+#### assertNotStreamed
+
+<!-- Assert that the response was not a streamed response: -->
+응답이 스트리밍 응답이 아니었음을 단언합니다:
+
+```php
+$response->assertNotStreamed();
 ```
 
 <a name="assert-streamed-content"></a>
@@ -1835,6 +1955,17 @@ $response->assertStreamed();
 
 ```php
 $response->assertStreamedContent($value);
+```
+
+<a name="assert-streamed-json-content"></a>
+<!-- #### assertStreamedJsonContent -->
+#### assertStreamedJsonContent
+
+<!-- Assert that the given data matches the streamed JSON response content: -->
+주어진 데이터가 스트리밍된 JSON 응답 콘텐츠와 일치함을 단언합니다:
+
+```php
+$response->assertStreamedJsonContent($value);
 ```
 
 <a name="assert-not-found"></a>
@@ -1936,6 +2067,17 @@ $response->assertRedirectBackWithoutErrors();
 
 ```php
 $response->assertRedirectContains($string);
+```
+
+<a name="assert-redirect-to-action"></a>
+<!-- #### assertRedirectToAction -->
+#### assertRedirectToAction
+
+<!-- Assert that the response is a redirect to the given [controller action](/docs/13.x/controllers): -->
+응답이 지정된 [controller action](/docs/13.x/controllers)로 리다이렉트되는지 검증합니다:
+
+```php
+$response->assertRedirectToAction($name, parameters: []);
 ```
 
 <a name="assert-redirect-to-route"></a>
@@ -2151,8 +2293,12 @@ $response->assertSessionHasErrors([
 ]);
 ```
 
+<!--
 > [!NOTE]
-> 보다 일반적인 [assertInvalid](#assert-invalid) 메서드를 사용하면 응답에 JSON으로 반환된 유효성 검사 오류가 있거나 **오류가 세션 저장소에 플래시되었음**을 확인할 수 있습니다.
+> The more generic [assertInvalid](#assert-invalid) method may be used to assert that a response has validation errors returned as JSON **or** that errors were flashed to session storage.
+-->
+> [!NOTE]
+> 더 범용적인 [assertInvalid](#assert-invalid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검증 오류가 있는지 **또는** 오류가 세션 저장소에 플래시되었는지 검증할 수 있습니다.
 
 <a name="assert-session-has-errors-in"></a>
 <!-- #### assertSessionHasErrorsIn -->
@@ -2187,8 +2333,12 @@ $response->assertSessionHasNoErrors();
 $response->assertSessionDoesntHaveErrors($keys = [], $format = null, $errorBag = 'default');
 ```
 
+<!--
 > [!NOTE]
-> 보다 일반적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검사 오류가 없고 **오류가 세션 저장소에 플래시되지 않았음**을 확인할 수 있습니다.
+> The more generic [assertValid](#assert-valid) method may be used to assert that a response does not have validation errors that were returned as JSON **and** that no errors were flashed to session storage.
+-->
+> [!NOTE]
+> 더 범용적인 [assertValid](#assert-valid) 메서드를 사용하여 응답에 JSON으로 반환된 유효성 검증 오류가 없는지 **그리고** 오류가 세션 저장소에 플래시되지 않았는지 검증할 수 있습니다.
 
 <a name="assert-session-missing"></a>
 <!-- #### assertSessionMissing -->

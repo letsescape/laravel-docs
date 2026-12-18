@@ -48,8 +48,19 @@ Laravel의 데이터베이스 쿼리 빌더는 데이터베이스 쿼리를 생�
 <!-- The Laravel query builder uses PDO parameter binding to protect your application against SQL injection attacks. There is no need to clean or sanitize strings passed to the query builder as query bindings. -->
 Laravel 쿼리 빌더는 PDO 매개변수 바인딩을 사용하여 SQL 주입 공격으로부터 애플리케이션을 보호합니다. 쿼리 빌더에 쿼리 바인딩으로 전달된 문자열을 정리하거나 정제할 필요가 없습니다.
 
+<!--
 > [!WARNING]
-> PDO는 열 이름 바인딩을 지원하지 않습니다. 따라서 "순서 기준" 열을 포함하여 쿼리에서 참조하는 열 이름을 사용자 입력이 지시하도록 허용해서는 안 됩니다.
+> PDO does not support binding column names. Therefore, you should never allow user input to dictate the column names referenced by your queries, including "order by" columns.
+-->
+> [!WARNING]
+> PDO는 컬럼 이름 바인딩을 지원하지 않습니다. 따라서 "order by" 컬럼을 포함하여 쿼리에서 참조하는 컬럼 이름이 사용자 입력에 따라 결정되도록 해서는 절대 안 됩니다.
+
+<!--
+> [!WARNING]
+> Only the value of a where clause is bound as a query parameter. When passing user input to a method that accepts both an operator and a value, such as `whereNot`, `whereRelation`, or `wherePivot`, you should always specify the operator explicitly. For example, use `whereNot('email', '=', $email)` instead of `whereNot('email', $email)`. When the operator is omitted, these methods may interpret a value such as `<>` as the operator.
+-->
+> [!WARNING]
+> where 절의 값만 쿼리 파라미터로 바인딩됩니다. `whereNot`, `whereRelation`, `wherePivot`처럼 연산자와 값을 모두 받는 메서드에 사용자 입력을 전달할 때는 항상 연산자를 명시해야 합니다. 예를 들어 `whereNot('email', $email)` 대신 `whereNot('email', '=', $email)`를 사용합니다. 연산자를 생략하면 이러한 메서드는 `<>`와 같은 값을 연산자로 해석할 수 있습니다.
 
 <a name="running-database-queries"></a>
 <!-- ## Running Database Queries -->
@@ -97,8 +108,12 @@ foreach ($users as $user) {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel 컬렉션은 데이터 매핑 및 축소를 위한 다양하고 매우 강력한 메서드를 제공합니다. Laravel 컬렉션에 대한 자세한 내용은 [collection documentation](/docs/13.x/collections)를 확인하세요.
+> Laravel collections provide a variety of extremely powerful methods for mapping and reducing data. For more information on Laravel collections, check out the [collection documentation](/docs/13.x/collections).
+-->
+> [!NOTE]
+> Laravel 컬렉션은 데이터를 매핑하고 리듀싱하기 위한 다양한 강력한 메서드를 제공합니다. Laravel 컬렉션에 관한 자세한 내용은 [collection documentation](/docs/13.x/collections)을 참고하세요.
 
 <a name="retrieving-a-single-row-column-from-a-table"></a>
 <!-- #### Retrieving a Single Row / Column From a Table -->
@@ -227,8 +242,12 @@ DB::table('users')->where(function ($query) {
 });
 ```
 
+<!--
 > [!WARNING]
-> 청크 콜백 내에서 레코드를 업데이트하거나 삭제할 때 기본 키 또는 외래 키에 대한 변경 사항이 청크 쿼리에 영향을 미칠 수 있습니다. 이로 인해 청크 결과에 레코드가 포함되지 않을 가능성이 있습니다.
+> When updating or deleting records inside the chunk callback, any changes to the primary key or foreign keys could affect the chunk query. This could potentially result in records not being included in the chunked results.
+-->
+> [!WARNING]
+> 청크 콜백 내에서 레코드를 업데이트하거나 삭제할 때 기본 키 또는 외래 키가 변경되면 청크 쿼리에 영향을 줄 수 있습니다. 이로 인해 레코드가 청크로 나눈 결과에 포함되지 않을 수 있습니다.
 
 <a name="streaming-results-lazily"></a>
 <!-- ### Streaming Results Lazily -->
@@ -257,8 +276,12 @@ DB::table('users')->where('active', false)
     });
 ```
 
+<!--
 > [!WARNING]
-> 레코드를 반복하는 동안 레코드를 업데이트하거나 삭제할 때 기본 키 또는 외래 키에 대한 변경 사항이 청크 쿼리에 영향을 미칠 수 있습니다. 이로 인해 잠재적으로 레코드가 결과에 포함되지 않을 수 있습니다.
+> When updating or deleting records while iterating over them, any changes to the primary key or foreign keys could affect the chunk query. This could potentially result in records not being included in the results.
+-->
+> [!WARNING]
+> 레코드를 순회하면서 업데이트하거나 삭제할 때 기본 키 또는 외래 키가 변경되면 청크 쿼리에 영향을 줄 수 있습니다. 이로 인해 레코드가 결과에 포함되지 않을 수 있습니다.
 
 <a name="aggregates"></a>
 <!-- ### Aggregates -->
@@ -351,8 +374,12 @@ $users = DB::table('users')
     ->get();
 ```
 
+<!--
 > [!WARNING]
-> 원시 문은 쿼리에 문자열로 주입되므로 SQL 주입 취약점이 발생하지 않도록 매우 주의해야 합니다.
+> Raw statements will be injected into the query as strings, so you should be extremely careful to avoid creating SQL injection vulnerabilities.
+-->
+> [!WARNING]
+> Raw 구문은 문자열로 쿼리에 삽입되므로 SQL 인젝션 취약점이 발생하지 않도록 각별히 주의해야 합니다.
 
 <a name="raw-methods"></a>
 <!-- ### Raw Methods -->
@@ -530,8 +557,12 @@ $users = DB::table('users')
 <!-- #### Lateral Joins -->
 #### Lateral Joins
 
+<!--
 > [!WARNING]
-> 측면 조인은 현재 PostgreSQL, MySQL >= 8.0.14 및 SQL Server에서 지원됩니다.
+> Lateral joins are currently supported by PostgreSQL, MySQL >= 8.0.14, and SQL Server.
+-->
+> [!WARNING]
+> Lateral 조인은 현재 PostgreSQL, MySQL >= 8.0.14, SQL Server에서 지원됩니다.
 
 <!-- You may use the `joinLateral` and `leftJoinLateral` methods to perform a "lateral join" with a subquery. Each of these methods receives two arguments: the subquery and its table alias. The join condition(s) should be specified within the `where` clause of the given subquery. Lateral joins are evaluated for each row and can reference columns outside the subquery. -->
 하위 쿼리로 "측면 조인"을 수행하려면 `joinLateral` 및 `leftJoinLateral` 메서드를 사용할 수 있습니다. 이러한 각 메서드는 하위 쿼리와 해당 테이블 별칭이라는 두 가지 인수를 받습니다. 조인 조건은 해당 하위 쿼리의 `where` 절 내에 지정되어야 합니다. 측면 조인은 각 행에 대해 평가되며 하위 쿼리 외부의 열을 참조할 수 있습니다.
@@ -638,11 +669,19 @@ $users = DB::table('users')->where([
 ])->get();
 ```
 
+<!--
 > [!WARNING]
-> PDO는 열 이름 바인딩을 지원하지 않습니다. 따라서 "순서 기준" 열을 포함하여 쿼리에서 참조하는 열 이름을 사용자 입력이 지시하도록 허용해서는 안 됩니다.
+> PDO does not support binding column names. Therefore, you should never allow user input to dictate the column names referenced by your queries, including "order by" columns.
+-->
+> [!WARNING]
+> PDO는 컬럼 이름 바인딩을 지원하지 않습니다. 따라서 "order by" 컬럼을 포함하여 쿼리에서 참조하는 컬럼 이름이 사용자 입력에 따라 결정되도록 해서는 절대 안 됩니다.
 
+<!--
 > [!WARNING]
-> MySQL 및 MariaDB는 문자열과 숫자 비교에서 자동으로 문자열을 정수로 타입 변환합니다. 이 과정에서 숫자가 아닌 문자열이 `0`으로 변환되어 예상치 못한 결과가 발생할 수 있습니다. 예를 들어 테이블에 값이 `aaa`인 `secret` 열이 있고 `User::where('secret', 0)`를 실행하면 해당 행이 반환됩니다. 이를 방지하려면 쿼리에서 사용하기 전에 모든 값이 적절한 유형으로 변환되었는지 확인하세요.
+> MySQL and MariaDB automatically typecast strings to integers in string-number comparisons. In this process, non-numeric strings are converted to `0`, which can lead to unexpected results. For example, if your table has a `secret` column with a value of `aaa` and you run `User::where('secret', 0)`, that row will be returned. To avoid this, ensure all values are typecast to their appropriate types before using them in queries.
+-->
+> [!WARNING]
+> MySQL과 MariaDB는 문자열과 숫자를 비교할 때 문자열을 자동으로 정수로 형변환합니다. 이 과정에서 숫자가 아닌 문자열은 `0`으로 변환되므로 예상치 못한 결과가 발생할 수 있습니다. 예를 들어 테이블에 값이 `aaa`인 `secret` 컬럼이 있고 `User::where('secret', 0)`를 실행하면 해당 행이 반환됩니다. 이를 방지하려면 쿼리에서 값을 사용하기 전에 모두 적절한 타입으로 형변환해야 합니다.
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->
@@ -680,8 +719,12 @@ $users = DB::table('users')
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ```
 
+<!--
 > [!WARNING]
-> 전역 범위가 적용될 때 예기치 않은 동작을 방지하려면 항상 `orWhere` 호출을 그룹화해야 합니다.
+> You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
+-->
+> [!WARNING]
+> 글로벌 스코프가 적용될 때 예상치 못한 동작을 방지하려면 항상 `orWhere` 호출을 그룹화해야 합니다.
 
 <a name="where-not-clauses"></a>
 <!-- ### Where Not Clauses -->
@@ -696,6 +739,15 @@ $products = DB::table('products')
         $query->where('clearance', true)
             ->orWhere('price', '<', 10);
         })
+    ->get();
+```
+
+<!-- The `whereNot` and `orWhereNot` methods also accept a column, operator, and value: -->
+`whereNot` 및 `orWhereNot` 메서드는 컬럼, 연산자, 값도 인수로 받습니다.
+
+```php
+$users = DB::table('users')
+    ->whereNot('email', '=', $email)
     ->get();
 ```
 
@@ -718,7 +770,7 @@ $users = DB::table('users')
 ```
 
 <!-- The query above will result in the following SQL: -->
-위의 쿼리는 다음 SQL을 생성합니다.
+위 쿼리는 다음 SQL을 생성합니다.
 
 ```sql
 SELECT *
@@ -744,7 +796,7 @@ $posts = DB::table('posts')
 ```
 
 <!-- The query above will result in the following SQL: -->
-위의 쿼리는 다음 SQL을 생성합니다.
+위 쿼리는 다음 SQL을 생성합니다.
 
 ```sql
 SELECT *
@@ -770,7 +822,7 @@ $albums = DB::table('albums')
 ```
 
 <!-- The query above will result in the following SQL: -->
-위의 쿼리는 다음 SQL을 생성합니다.
+위 쿼리는 다음 SQL을 생성합니다.
 
 ```sql
 SELECT *
@@ -905,8 +957,12 @@ $users = DB::table('users')
     ->get();
 ```
 
+<!--
 > [!WARNING]
-> `whereLike` 대/소문자 구분 검색 옵션은 현재 SQL Server에서 지원되지 않습니다.
+> The `whereLike` case-sensitive search option is currently not supported on SQL Server.
+-->
+> [!WARNING]
+> `whereLike`의 대소문자 구분 검색 옵션은 현재 SQL Server에서 지원되지 않습니다.
 
 <!-- **whereIn / whereNotIn / orWhereIn / orWhereNotIn** -->
 **whereIn / whereNotIn / orWhereIn / orWhereNotIn**
@@ -951,8 +1007,12 @@ select * from comments where user_id in (
 )
 ```
 
+<!--
 > [!NOTE]
-> 쿼리에 대규모 정수 바인딩 배열을 추가하는 경우 `whereIntegerInRaw` 또는 `whereIntegerNotInRaw` 메서드를 사용하면 메모리 사용량을 크게 줄일 수 있습니다.
+> If you are adding a large array of integer bindings to your query, the `whereIntegerInRaw` or `whereIntegerNotInRaw` methods may be used to greatly reduce your memory usage.
+-->
+> [!NOTE]
+> 쿼리에 대량의 정수 바인딩 배열을 추가하는 경우, `whereIntegerInRaw` 또는 `whereIntegerNotInRaw` 메서드를 사용하여 메모리 사용량을 크게 줄일 수 있습니다.
 
 <!-- **whereBetween / orWhereBetween** -->
 **whereBetween / orWhereBetween**
@@ -1218,8 +1278,12 @@ $users = DB::table('users')
 select * from users where name = 'John' and (votes > 100 or title = 'Admin')
 ```
 
+<!--
 > [!WARNING]
-> 전역 범위가 적용될 때 예기치 않은 동작을 방지하려면 항상 `orWhere` 호출을 그룹화해야 합니다.
+> You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
+-->
+> [!WARNING]
+> 전역 스코프가 적용될 때 예상치 못한 동작이 발생하지 않도록 `orWhere` 호출은 항상 그룹으로 묶어야 합니다.
 
 <a name="advanced-where-clauses"></a>
 <!-- ## Advanced Where Clauses -->
@@ -1303,8 +1367,12 @@ $incomes = Income::where('amount', '<', function (Builder $query) {
 <!-- ### Full Text Where Clauses -->
 ### Full Text Where Clauses
 
+<!--
 > [!WARNING]
-> 전체 텍스트 where 절은 현재 MariaDB, MySQL 및 PostgreSQL에서 지원됩니다.
+> Full text where clauses are currently supported by MariaDB, MySQL, and PostgreSQL.
+-->
+> [!WARNING]
+> 전체 텍스트 where 절은 현재 MariaDB, MySQL, PostgreSQL에서 지원됩니다.
 
 <!-- The `whereFullText` and `orWhereFullText` methods may be used to add full text "where" clauses to a query for columns that have [full text indexes](/docs/13.x/migrations#available-index-types). These methods will be transformed into the appropriate SQL for the underlying database system by Laravel. For example, a `MATCH AGAINST` clause will be generated for applications utilizing MariaDB or MySQL: -->
 `whereFullText` 및 `orWhereFullText` 메서드는 [full text indexes](/docs/13.x/migrations#available-index-types)가 있는 열의 쿼리에 전체 텍스트 "where" 절을 추가하는 데 사용할 수 있습니다. 이러한 메소드는 Laravel에 의해 기본 데이터베이스 시스템에 적합한 SQL로 변환됩니다. 예를 들어, MariaDB 또는 MySQL을 활용하는 애플리케이션에 대해 `MATCH AGAINST` 절이 생성됩니다.
@@ -1319,8 +1387,12 @@ $users = DB::table('users')
 <!-- ### Vector Similarity Clauses -->
 ### Vector Similarity Clauses
 
+<!--
 > [!NOTE]
-> 벡터 유사성 절은 현재 `pgvector` 확장을 사용하는 PostgreSQL 연결과 MariaDB 11.7 이상에서 지원됩니다. 벡터 열 및 인덱스 정의에 대한 자세한 내용은 [migration documentation](/docs/13.x/migrations#available-column-types)를 참조하세요.
+> Vector similarity clauses are currently supported on PostgreSQL connections using the `pgvector` extension and MariaDB 11.7 or later. For information on defining vector columns and indexes, consult the [migration documentation](/docs/13.x/migrations#available-column-types).
+-->
+> [!NOTE]
+> 벡터 유사도 절은 현재 `pgvector` 확장 기능을 사용하는 PostgreSQL 연결과 MariaDB 11.7 이상에서 지원됩니다. 벡터 컬럼과 인덱스를 정의하는 방법은 [migration documentation](/docs/13.x/migrations#available-column-types)을 참고하세요.
 
 <!-- The `whereVectorSimilarTo` method filters results by cosine similarity to a given vector and orders the results by relevance. The `minSimilarity` threshold should be a value between `0.0` and `1.0`, where `1.0` is identical: -->
 `whereVectorSimilarTo` 메서드는 주어진 벡터에 대한 코사인 유사성을 기준으로 결과를 필터링하고 관련성에 따라 결과를 정렬합니다. `minSimilarity` 임계값은 `0.0`과 `1.0` 사이의 값이어야 합니다. 여기서 `1.0`은 두 벡터가 동일함을 나타냅니다.
@@ -1642,8 +1714,12 @@ $id = DB::table('users')->insertGetId(
 );
 ```
 
+<!--
 > [!WARNING]
-> PostgreSQL을 사용할 때 `insertGetId` 메서드는 자동 증가 열의 이름이 `id`일 것으로 예상합니다. 다른 "시퀀스"에서 ID를 검색하려면 열 이름을 `insertGetId` 메소드의 두 번째 매개변수로 전달할 수 있습니다.
+> When using PostgreSQL the `insertGetId` method expects the auto-incrementing column to be named `id`. If you would like to retrieve the ID from a different "sequence", you may pass the column name as the second parameter to the `insertGetId` method.
+-->
+> [!WARNING]
+> PostgreSQL을 사용할 때 `insertGetId` 메서드는 자동 증가 컬럼의 이름이 `id`일 것으로 기대합니다. 다른 "시퀀스"에서 ID를 가져오려면 `insertGetId` 메서드의 두 번째 파라미터로 컬럼 이름을 전달할 수 있습니다.
 
 <a name="upserts"></a>
 <!-- ### Upserts -->
@@ -1666,8 +1742,12 @@ DB::table('flights')->upsert(
 <!-- In the example above, Laravel will attempt to insert two records. If a record already exists with the same `departure` and `destination` column values, Laravel will update that record's `price` column. -->
 위의 예에서 Laravel은 두 개의 레코드를 삽입하려고 시도합니다. 동일한 `departure` 및 `destination` 열 값을 가진 레코드가 이미 존재하는 경우 Laravel은 해당 레코드의 `price` 열을 업데이트합니다.
 
+<!--
 > [!WARNING]
-> SQL Server를 제외한 모든 데이터베이스에서는 `upsert` 메서드의 두 번째 인수 열에 "기본" 또는 "고유" 인덱스가 있어야 합니다. 또한 MariaDB 및 MySQL 데이터베이스 드라이버는 `upsert` 메서드의 두 번째 인수를 무시하고 항상 테이블의 "기본" 및 "고유" 인덱스를 사용하여 기존 레코드를 검색합니다.
+> All databases except SQL Server require the columns in the second argument of the `upsert` method to have a "primary" or "unique" index. In addition, the MariaDB and MySQL database drivers ignore the second argument of the `upsert` method and always use the "primary" and "unique" indexes of the table to detect existing records.
+-->
+> [!WARNING]
+> SQL Server를 제외한 모든 데이터베이스에서는 `upsert` 메서드의 두 번째 인수에 지정된 컬럼에 "기본" 또는 "고유" 인덱스가 있어야 합니다. 또한 MariaDB와 MySQL 데이터베이스 드라이버는 `upsert` 메서드의 두 번째 인수를 무시하고, 기존 레코드를 감지할 때 항상 테이블의 "기본" 및 "고유" 인덱스를 사용합니다.
 
 <a name="update-statements"></a>
 <!-- ## Update Statements -->

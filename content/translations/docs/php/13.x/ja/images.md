@@ -38,8 +38,12 @@ $path = Image::fromStorage('avatars/photo.jpg', 'public')
     ->storePublicly('avatars', 'public');
 ```
 
+<!--
 > [!NOTE]
-> 画像処理は CPU とメモリを大量に消費する可能性があります。大規模な画像処理は、アップロードを受け取る HTTP リクエスト中に実行するのではなく、[queued job](/docs/13.x/queues) で処理することを検討してください。
+> Image manipulation can be CPU and memory-intensive. Consider performing large image processing workloads on a [queued job](/docs/13.x/queues) instead of during the HTTP request that receives the upload.
+-->
+> [!NOTE]
+> 画像操作はCPUとメモリを大量に消費する場合があります。大量の画像処理は、アップロードを受け付けるHTTPリクエスト中ではなく、[queued job](/docs/13.x/queues)で実行することを検討してください。
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -435,30 +439,31 @@ class VipsDriver implements Driver
 }
 ```
 
-> [!NOTE]
-> カスタム画像ドライバの実装方法をより深く理解するには、フレームワークに組み込まれている `Illuminate\Image\Drivers\InterventionDriver` クラスを確認してください。
+<!-- Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register custom drivers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs: -->
+カスタムドライバを実装したら、`Image`ファサードの`extend`メソッドを使って登録できます。通常、これはサービスプロバイダの`boot`メソッドで行います。アプリケーションがキューワーカーを使用する場合は、ジョブ間でスコープ付きインスタンスがフラッシュされた後にカスタムドライバが再適用されるよう、`Image::resolved()`で登録してください。
 
-<!-- Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider: -->
-カスタムドライバを実装したら、`Image` ファサードの `extend` メソッドを使って登録できます。通常は、サービスプロバイダの `boot` メソッドで登録します。
 
 ```php
 use App\Images\VipsDriver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Image;
+use Illuminate\Image\ImageManager;
 
 /**
  * Bootstrap any application services.
  */
 public function boot(): void
 {
-    Image::extend('vips', function (Application $app) {
-        return new VipsDriver;
+    Image::resolved(function (ImageManager $images) {
+        $images->extend('vips', function (Application $app) {
+            return new VipsDriver;
+        });
     });
 }
 ```
 
 <!-- After registering the driver, you may use it for a specific image using the `using` method: -->
-ドライバを登録したら、`using` メソッドを使って特定の画像で使用できます。
+ドライバを登録した後、`using`メソッドを使って特定の画像に使用できます。
 
 ```php
 $image = $request->image('avatar')
@@ -497,16 +502,19 @@ class Pixelate implements Transformation
 }
 ```
 
-<!-- Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider: -->
-次に、`Image` ファサードの `transformUsing` メソッドを使って、変換とドライバのハンドラを登録します。通常は、サービスプロバイダの `boot` メソッドで登録します。
+<!-- Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register transformation handlers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs: -->
+次に、`Image`ファサードの`transformUsing`メソッドを使って、変換とドライバのハンドラを登録します。通常、これはサービスプロバイダの`boot`メソッドで行います。アプリケーションがキューワーカーを使用する場合は、ジョブ間でスコープ付きインスタンスがフラッシュされた後に変換ハンドラが再適用されるよう、`Image::resolved()`で登録してください。
 
 ```php
 use App\Images\Transformations\Pixelate;
+use Illuminate\Image\ImageManager;
 use Illuminate\Support\Facades\Image;
 use Intervention\Image\Interfaces\ImageInterface;
 
-Image::transformUsing('gd', Pixelate::class, function (ImageInterface $image, Pixelate $transformation) {
-    return $image->pixelate($transformation->size);
+Image::resolved(function (ImageManager $images) {
+    $images->transformUsing('gd', Pixelate::class, function (ImageInterface $image, Pixelate $transformation) {
+        return $image->pixelate($transformation->size);
+    });
 });
 ```
 

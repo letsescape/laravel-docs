@@ -91,9 +91,9 @@ If you'd like to change the tables (for example, to add an index), replace the m
 
 ```rust
 // database/migrations/2026_01_01_000000_create_workflow_tables.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("workflow_runs", |table| {
             table.string("id").length(36).primary();

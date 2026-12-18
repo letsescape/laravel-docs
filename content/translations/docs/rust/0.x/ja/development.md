@@ -247,14 +247,14 @@ Laravelの予測しやすいディレクトリ構成、強い静的型付け、�
 Rust向けLaravelは急速に進化しているため、学習データやWeb検索に頼るAIエージェントは、古いシグネチャを推測したり、他のフレームワークのAPIと混同したりする可能性があります。これを防ぐため、`laravel-rust` crateには、アプリケーションが依存する正確なバージョンのMarkdownガイド一式が同梱されています。
 
 <!-- The `writing-laravel-rust-apps` skill includes a small helper script that prints the path to the installed documentation directory for your current `Cargo.lock`: -->
-`writing-laravel-rust-apps` スキルには、現在の `Cargo.lock` に対応するインストール済みドキュメントディレクトリのパスを表示する小さなヘルパースクリプトがあります。
+`writing-laravel-rust-apps`スキルには、現在の`Cargo.lock`に対応するインストール済みドキュメントのディレクトリパスを出力する、小さなヘルパスクリプトが含まれています。
 
 ```shell
-.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh
+node .agents/skills/writing-laravel-rust-apps/scripts/docs-path.mjs
 ```
 
 <!-- Agents run this script to read `<docs>/documentation.md` and open the exact guide for the feature they're working on before writing code. You can run the script yourself anytime you want to search or browse the offline guides that match your application's installed version. -->
-エージェントはコードを書く前にこのスクリプトを実行し、`<docs>/documentation.md` を読んで、対象機能の正確なガイドを開きます。インストール済みバージョンに対応するオフラインガイドを検索、閲覧したいときには、自分で実行することもできます。
+エージェントはコードを書く前にこのスクリプトを実行して`<docs>/documentation.md`を読み、作業中の機能に対応するガイドを開きます。アプリケーションにインストールされているバージョンに対応するオフラインガイドを検索または閲覧したいときは、いつでも自分でスクリプトを実行できます。
 
 <a name="developing-with-cloud-agents"></a>
 <!-- ### Developing with cloud agents -->

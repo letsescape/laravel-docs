@@ -379,9 +379,9 @@ In JSON, the message comes from the error that set the status code, whether pass
 return web.Abortf(http.StatusNotFound, "That post doesn't exist.")
 ```
 
-For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Page Expired"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`.
+For example, failing with a `*billing.DeclinedError` (`402`) produces "The card was declined: insufficient funds", even if you wrapped context around it. `web.Abort` produces the status's reason phrase (like "Not Found" or "Service Unavailable"), and a missing database row produces "Not Found" outside debug mode. Server failures produce "Server Error" unless debug mode is on or you used `web.Abort` or `web.Abortf`.
 
-HTML error pages display the status code and reason phrase (like "404 Not Found" or "419 Page Expired"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead.
+HTML error pages display the status code and reason phrase (like "404 Not Found" or "503 Service Unavailable"), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead.
 
 To customize your error pages, create a [view](views.md) named after the status code, for example `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives a `web.ErrorPage` with the `Status`, its `Title` (like "Not Found"), and the `Message` the page shows:
 
@@ -442,7 +442,7 @@ func reportError(ctx context.Context, err error) {
 }
 ```
 
-If your error tracker integrates with `slog`, such as Sentry, you don't need a `Report` function. Laravel logs every failure at the `error` level, so [adding the tracker's `slog` handler](logging.md#sentry) captures them automatically.
+To send failures to Sentry, check out the logging guide's section on [Sentry](logging.md#sentry) for a complete `Report` hook example.
 
 A Go error carries no stack trace. To help you find where a failure happened, Laravel adds a `location` field to the log line, holding the file and line where a handler or middleware called `web.Fail`, `web.Abort`, or `web.Abortf`. Every reported error also records its Go `type`:
 
@@ -482,6 +482,8 @@ func renderError(r *web.Request, err error) *web.Response {
 
 Laravel sends whatever response `Render` returns, so set its status with `WithStatus` when it shows an error, or the response will be `200 OK`. When `Render` builds a page of its own, show the error with `web.PublicMessage(r, err)` rather than `err.Error()`, so the page leaves out your context and says "Server Error" for a failure outside debug mode.
 
+If your application uses Inertia, you may also use `Render` with `middleware.ErrCSRFTokenMismatch` to redirect users back to their form with a message when a CSRF token expires. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages).
+
 <a name="adjusting-every-error-response"></a>
 ### Adjusting every error response
 
@@ -492,8 +494,6 @@ func finishError(r *web.Request, res *web.Response, err error) *web.Response {
 	return res.WithHeader("Cache-Control", "no-store")
 }
 ```
-
-If your application uses Inertia, you may also use `Respond` to redirect users back to their form with a message when a `419` page-expired error occurs. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages).
 
 <a name="keeping-input-out-of-old-input"></a>
 ### Keeping input out of old input

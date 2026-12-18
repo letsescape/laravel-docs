@@ -111,13 +111,13 @@ Microsoft Entra 管理センターで **アプリの登録** を開き、新し�
 ## Preparing your users table
 
 <!-- Your `users` table needs `provider` and `provider_id` columns to store each user's linked social account, and a nullable `password` column for users who sign up without a password. This migration updates the default `users` table: -->
-`users` テーブルには、連携したソーシャルアカウントを保存する `provider` と `provider_id` カラム、およびパスワードなしで登録するユーザーのための null 許容の `password` カラムが必要です。次のマイグレーションで標準の `users` テーブルを更新します。
+各ユーザーに紐づくソーシャルアカウントを保存するために、`users`テーブルには`provider`カラムと`provider_id`カラムが必要です。また、パスワードなしで登録するユーザーのために、NULLを許容する`password`カラムも必要です。このマイグレーションはデフォルトの`users`テーブルを更新します:
 
 ```rust
 // database/migrations/2026_11_06_120000_add_social_login_to_users_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("users", |table| {
             table.string("password").nullable().change();
@@ -131,7 +131,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, like `google` or `github`: -->
-次に、`User` モデルにフィールドを追加し、パスワードを `Option` にします。`Provider` フィールドには、`google` や `github` などのプロバイダー名を保存します。
+次に、`User`モデルにフィールドを追加し、パスワードを`Option`にします。`Provider`フィールドには、`google`や`github`のようなプロバイダ名を保存します:
 
 ```rust
 // src/models/user.rs
@@ -257,11 +257,11 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
         return Ok(linked);
     }
 
-    let Some(email) = profile.verified_email() else {
+    let Some(email) = profile.verified_email().map(str::to_lowercase) else {
         return Ok(None);
     };
 
-    if let Some(mut user) = User::first_where(User::email.eq(email)).await? {
+    if let Some(mut user) = User::first_where(User::email.eq(&email)).await? {
         if user.email_verified_at.is_none() {
             update!(user { password: None, email_verified_at: laravel::now() }).await?;
         }
@@ -274,8 +274,8 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
     }
 
     let user = create!(User {
-        name: profile.name.as_deref().unwrap_or(email),
-        email,
+        name: profile.name.as_deref().unwrap_or(&email),
+        email: &email,
         email_verified_at: laravel::now(),
         provider: &profile.provider,
         provider_id: &profile.id,
@@ -287,7 +287,7 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
 ```
 
 <!-- The handler finds a returning user by their ID at the provider, which stays the same when they change their email address there. Always look users up by `profile.provider` and `profile.id` first, and never by email alone. -->
-ハンドラーは、プロバイダ側の ID で再訪ユーザーを探します。この ID は、そこでメールアドレスを変えても変わりません。常に最初に `profile.provider` と `profile.id` で検索し、メールアドレスだけで検索しないでください。
+ハンドラは、プロバイダでのIDを使って既存ユーザーを検索します。このIDは、ユーザーがそのプロバイダでメールアドレスを変更しても変わりません。必ず最初に`profile.provider`と`profile.id`でユーザーを検索し、メールアドレスだけでは検索しないでください。
 
 <!-- The provider confirmed the new user's email address, so the handler marks it verified, and the user doesn't get a [verification email](verification.md). When the provider sends no verified address, the handler sends the user back to the login page with a message instead. -->
 プロバイダが新規ユーザーのメールアドレスを確認済みなので、ハンドラーは検証済みとして記録し、[verification email](verification.md) を送信しません。検証済みアドレスがない場合は、メッセージを付けてログインページへ戻します。

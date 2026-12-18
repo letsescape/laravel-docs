@@ -42,7 +42,7 @@ BCRYPT_ROUNDS=12
 ### Hashing passwords
 
 <!-- You may hash a password by calling `make`. It returns a [`PasswordHash`](#storing-hashes) to store in your users table. This sign-up handler hashes the password from its form and creates the user: -->
-`make`를 호출하여 비밀번호를 해시할 수 있습니다. 이 함수는 사용자 테이블에 저장할 [`PasswordHash`](#storing-hashes)를 반환합니다. 다음 가입 핸들러는 폼의 비밀번호를 해시하고 사용자를 생성합니다.
+`make`을 호출하여 비밀번호를 해시할 수 있습니다. 사용자 테이블에 저장할 [`PasswordHash`](#storing-hashes)을 반환합니다. 다음 가입 핸들러는 폼의 비밀번호를 해시하고 사용자를 생성합니다:
 
 ```rust
 use laravel::hash::{self, Password};
@@ -54,6 +54,7 @@ use laravel::prelude::*;
 pub struct SignUp {
     #[validate(required, max_length(255))]
     name: String,
+    #[transform(lowercase)]
     #[validate(required, email)]
     email: String,
     #[validate(required, password, confirmed)]
@@ -70,7 +71,7 @@ pub async fn sign_up(Valid(form): Valid<SignUp>) -> laravel::Result<Redirect> {
 ```
 
 <!-- Because `create!` and `update!` hash plain-text passwords automatically when assigning to a `PasswordHash` column, the handler above could skip `hash::make` and pass `password: &form.password` directly. Call `hash::make` yourself when you need the hash outside a model operation. -->
-`create!`와 `update!`는 `PasswordHash` 컬럼에 할당된 평문 비밀번호를 자동으로 해시하므로, 위 핸들러에서 `hash::make`를 생략하고 `password: &form.password`를 직접 전달할 수도 있습니다. 모델 작업 외부에서 해시가 필요할 때 `hash::make`를 직접 호출하세요.
+`create!`과 `update!`은 `PasswordHash` 컬럼에 할당할 때 평문 비밀번호를 자동으로 해시하므로, 위 핸들러에서는 `hash::make`을 생략하고 `password: &form.password`를 직접 전달할 수 있습니다. 모델 작업 외부에서 해시가 필요한 경우에는 `hash::make`을 직접 호출하세요.
 
 <a name="password-fields"></a>
 <!-- #### Password fields -->

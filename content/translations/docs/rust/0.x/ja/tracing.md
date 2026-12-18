@@ -84,8 +84,8 @@ OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=https://o123456.ingest.us.sentry.io/api/78910
 OTEL_EXPORTER_OTLP_TRACES_HEADERS="x-sentry-auth=sentry sentry_key=your-public-key"
 ```
 
-<!-- To forward errors to Sentry as well, check out the logging guide's section on [Sentry](logging.md#sentry). -->
-エラーもSentryに転送するには、ログガイドの[Sentry](logging.md#sentry)の節を参照してください。
+<!-- If you'd rather send traces, errors, and logs through Sentry's own SDK without enabling the `opentelemetry` feature, check out the logging guide's section on [Sentry](logging.md#sentry). -->
+`opentelemetry`機能を有効にせずに、Sentry独自のSDKを通じてトレース、エラー、ログを送信する場合は、ログガイドの[Sentry](logging.md#sentry)に関するセクションを参照してください。
 
 <a name="sampling"></a>
 <!-- ### Sampling -->
@@ -153,13 +153,13 @@ Laravel は OpenTelemetry のセマンティック規約に従って、各スパ
 Laravel は、リクエストが `5xx` ステータスを返した場合、コマンドがエラーで終了した場合、ジョブの試行、スケジュールされたタスク、tick、バックグラウンドタスク、ワークフローの実行、またはワークフローのステップが失敗した場合、あるいはデータベースクエリ、キャッシュ操作、Redis コマンド、外部へのリクエスト、メール送信、または SMS 送信が失敗した場合に、スパンを失敗としてマークします。
 
 <!-- When your own code fails a span (for example, a handler returning `laravel::Error::msg("the payment gateway timed out")`), the span shows your error's message, so your tracing tool tells you why it failed. When the error came from Laravel, the span shows a short summary instead, because the error's message can quote your users' data. For example, a PostgreSQL error that quotes the value it couldn't cast shows `database error 22P02`, a rejected outgoing request shows `HTTP 404` without the response body, and a Resend rejection shows `Resend rejected the email with HTTP 422` without Resend's message, and a value Laravel couldn't decode or encode as JSON shows `JSON error` without quoting the value. The summary wins even when your code adds context to Laravel's error. Every failed span also records `error.type` (`22P02`, `404`, or `timeout`), so you can group failures in your tracing tool. Your logs and error reports still receive the full error. -->
-独自のコードによってスパンが失敗した場合（たとえば、ハンドラーが `laravel::Error::msg("the payment gateway timed out")` を返した場合）、スパンにはそのエラーのメッセージが表示されるため、トレーシングツールで失敗の理由を確認できます。エラーが Laravel に由来する場合は、エラーメッセージにユーザーのデータが引用される可能性があるため、スパンには代わりに短い要約が表示されます。たとえば、キャストできなかった値を引用する PostgreSQL エラーには `database error 22P02` が表示され、拒否された外部へのリクエストにはレスポンスボディを含めずに `HTTP 404` が表示され、Resend による拒否には Resend のメッセージを含めずに `Resend rejected the email with HTTP 422` が表示されます。また、Laravel が JSON としてデコードまたはエンコードできなかった値については、その値を引用せずに `JSON error` が表示されます。独自のコードが Laravel のエラーにコンテキストを追加した場合でも、要約が優先されます。失敗したすべてのスパンには `error.type`（`22P02`、`404`、または `timeout`）も記録されるため、トレーシングツールで失敗をグループ化できます。ログとエラーレポートには引き続き完全なエラーが渡されます。
+独自のコードでスパンを失敗させた場合（例えば、ハンドラが`laravel::Error::msg("the payment gateway timed out")`を返した場合）、スパンにはエラーメッセージが表示されるため、トレースツールで失敗の原因を確認できます。Laravelから発生したエラーの場合は、エラーメッセージにユーザーのデータが引用される可能性があるため、代わりに短い要約が表示されます。例えば、castできなかった値を引用するPostgreSQLエラーは`database error 22P02`と表示され、拒否された送信リクエストはレスポンス本文を含めずに`HTTP 404`と表示され、Resendによる拒否はResendのメッセージを含めずに`Resend rejected the email with HTTP 422`と表示されます。また、LaravelがJSONとしてデコードまたはエンコードできなかった値は、その値を引用せずに`JSON error`と表示されます。独自のコードでLaravelのエラーにコンテキストを追加した場合も、要約が優先されます。失敗したすべてのスパンには`error.type`（`22P02`、`404`、または`timeout`）も記録されるため、トレースツールで失敗をグループ化できます。ログとエラーレポートには、引き続きエラーの全内容が送られます。
 
-<!-- Spans never include bound query parameters, Redis command arguments, phone numbers, or email addresses, subjects, and bodies. Laravel replaces every literal in a query's SQL with `?`, so `where email = 'taylor@laravel.com'` is exported as `where email = ?`. An outgoing request's URL keeps its query string's parameter names but replaces their values with `REDACTED`. -->
-スパンには、バインドされたクエリパラメーター、Redis コマンドの引数、電話番号、メールアドレス、メールの件名や本文は一切含まれません。Laravel はクエリの SQL 内のすべてのリテラルを `?` に置き換えるため、`where email = 'taylor@laravel.com'` は `where email = ?` としてエクスポートされます。外部へのリクエストの URL では、クエリ文字列のパラメーター名は保持されますが、その値は `REDACTED` に置き換えられます。
+<!-- Spans never include bound query parameters, Redis command arguments, phone numbers, or email addresses, subjects, and bodies. Laravel replaces every literal in a query's SQL with `?`, so `where email = 'taylor@laravel.com'` is exported as `where email = ?`. An outgoing request's URL keeps its query string's parameter names but replaces their values with `REDACTED`. Requests sent with [`redact_url`](http-client.md#authentication) (including Slack webhooks and interaction replies) keep only the scheme and host. -->
+スパンには、バインドされたクエリパラメータ、Redisコマンドの引数、電話番号、メールアドレス、件名、本文は一切含まれません。LaravelはクエリのSQL内のすべてのリテラルを`?`に置き換えるため、`where email = 'taylor@laravel.com'`は`where email = ?`としてエクスポートされます。送信リクエストのURLでは、クエリ文字列のパラメータ名は保持されますが、値は`REDACTED`に置き換えられます。[`redact_url`](http-client.md#authentication)で送信されたリクエスト（SlackのWebhookとインタラクションへの返信を含む）では、スキームとホストのみが保持されます。
 
 <!-- When the HTTP client retries a request, each attempt is a span of its own, and each retry records `http.request.resend_count`. A request that gets a `503` and then succeeds shows as one failed span followed by one successful span. -->
-HTTP クライアントがリクエストを再試行する場合、各試行がそれぞれ独立したスパンとなり、再試行ごとに `http.request.resend_count` が記録されます。`503` を受け取った後に成功したリクエストは、1 つの失敗したスパンに続いて 1 つの成功したスパンとして表示されます。
+HTTPクライアントがリクエストを再試行すると、各試行はそれぞれ独立したスパンとなり、各再試行には`http.request.resend_count`が記録されます。`503`を受け取った後に成功したリクエストは、失敗したスパンに続いて成功したスパンが表示されます。
 
 <!--
 > [!WARNING]
@@ -213,11 +213,11 @@ let posts = load_posts(&user)
     .await?;
 ```
 
-<!-- Laravel exports spans at the `debug` level and above, so `trace_span!` stays out of exported traces. Any messages you [log](logging.md) inside a span at or above your configured log level are attached to that span as events. Laravel's own log lines are attached with only their IDs, counts, durations, and names, and a line about an error shows the error's summary, as a failed span does. The `log` mailer's and SMS sender's previews of a message stay in your local log, and so do lines that other libraries log, such as SQLx's statement lines, which quote your SQL with its values. -->
-Laravelは `debug` 以上のスパンをエクスポートするため、`trace_span!` はエクスポートされるトレースに含まれません。スパン内で設定済みログレベル以上の[log](logging.md)を記録すると、そのスパンのイベントとして添付されます。Laravel自身のログ行にはID、件数、所要時間、名前だけが添付され、エラーの行には失敗スパンと同様に要約が表示されます。`log` メーラーとSMS送信処理のメッセージプレビューはローカルログに留まります。値を含むSQLを出力するSQLxの文のログなど、他のライブラリのログも同様です。
+<!-- Laravel exports spans at the `debug` level and above, so `trace_span!` stays out of exported traces. Any messages you [log](logging.md) inside a span at or above your configured log level are attached to that span as events. Laravel's own log lines are attached with only their IDs, counts, durations, and names, and a line about an error shows the error's summary, as a failed span does. The `log` mailer's and SMS sender's previews of a message stay in your local log, and so do lines that other libraries log, such as raw driver debug lines. -->
+Laravelは`debug`レベル以上のスパンをエクスポートするため、`trace_span!`はエクスポートされるトレースに含まれません。スパン内で[log](logging.md)メッセージのうち、設定されたログレベル以上のものは、そのスパンにイベントとして付加されます。Laravel自身のログ行はID、件数、所要時間、名前のみが付加され、エラーに関する行には、失敗したスパンと同様にエラーの要約が表示されます。`log`メーラとSMS送信機能によるメッセージのプレビューはローカルログに残り、ドライバの生のデバッグ行など、他のライブラリが記録する行も同様です。
 
 <!-- A background task spawned with [`task::spawn`](tasks.md#spawned-tasks) inherits the active span automatically. A task spawned with `tokio::spawn` does not, so its queries appear in separate traces. -->
-[`task::spawn`](tasks.md#spawned-tasks)で起動したバックグラウンドタスクは、アクティブなスパンを自動的に継承します。`tokio::spawn` では継承しないため、そのクエリは別のトレースに表示されます。
+[`task::spawn`](tasks.md#spawned-tasks)で生成されたバックグラウンドタスクは、アクティブなスパンを自動的に継承します。`tokio::spawn`で生成されたタスクは継承しないため、そのクエリは別のトレースに表示されます。
 
 <a name="traces-across-services"></a>
 <!-- ## Traces across services -->

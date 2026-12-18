@@ -394,10 +394,11 @@ head::merge(
 ```
 
 <!-- For any other schema.org type, build it dynamically with `Thing` (for example, `Thing::new("Recipe").set("name", "Pancakes")`). If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
-その他の schema.org 型は、`Thing` を使って動的に構築します（例：`Thing::new("Recipe").set("name", "Pancakes")`）。アプリケーション全体でカスタムスキーマ型を再利用する場合は、`Serialize` 構造体に `Schema` を実装します：
+その他の schema.org 型は、`Thing` を使って動的に構築します（例：`Thing::new("Recipe").set("name", "Pancakes")`）。カスタムスキーマ型をアプリケーション全体で再利用する場合は、`Serialize` 構造体に `Schema` を実装します：
 
 ```rust
 use laravel::head::schema::Schema;
+use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -413,7 +414,7 @@ impl Schema for JobPosting {
 ```
 
 <!-- Omit empty fields rather than passing empty strings or `None`. In [debug mode](configuration.md#debug-mode), a schema containing an empty value fails to render and reports the offending field path; in production, Laravel logs a warning and omits the schema. -->
-空文字列や `None` を渡さず、空のフィールドは省略します。[debug mode](configuration.md#debug-mode) では、空の値を含むスキーマはレンダリングに失敗し、問題のフィールドのパスを報告します。本番では警告を記録してスキーマを省きます。
+空の文字列や `None` を渡すのではなく、空のフィールドは省略してください。[debug mode](configuration.md#debug-mode) では、空の値を含むスキーマはレンダリングされず、問題のあるフィールドのパスが報告されます。本番環境では、Laravel は警告をログに記録し、スキーマを省略します。
 
 <a name="testing-the-head"></a>
 <!-- ## Testing the head -->

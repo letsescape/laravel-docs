@@ -810,11 +810,14 @@ signedIn.Middleware(auth.RequireVerifiedEmail{}).Resource("photos", routing.Reso
 route.Fallback(pages.NotFound)
 ```
 
-<!-- New applications end `routes/web.go` with a fallback that returns `web.Abort(http.StatusNotFound)`. A fallback in `routes/web.go` runs the `web` middleware group like the file's other routes, so unknown pages render as your Inertia [error page](inertia.md#error-pages). A fallback handles only paths under its group's prefix. For example, a fallback registered on `route.Prefix("/v2")` handles unknown paths under `/v2`, and the fallback at the end of `routes/web.go` handles everything else. -->
-新規アプリケーションでは `routes/web.go` の末尾に `web.Abort(http.StatusNotFound)` を返すフォールバックがあります。`routes/web.go` のフォールバックも同じファイルの他のルートと同じ `web` ミドルウェアグループで動くため、未知のページには Inertia の [error page](inertia.md#error-pages) が表示されます。フォールバックは自身のグループのプレフィックス配下だけを処理します。たとえば `route.Prefix("/v2")` に登録したフォールバックは `/v2` 以下の未知のパスを処理し、残りは `routes/web.go` 末尾のフォールバックが処理します。
+<!-- New applications end `routes/web.go` with a fallback that returns `web.Abort(http.StatusNotFound)`. A fallback in `routes/web.go` runs the `web` middleware group like the file's other routes, so unknown pages render as your Inertia [error page](inertia.md#error-pages). A fallback handles only paths under its group's prefix. For example, a fallback registered on `route.Prefix("/v2")` handles unknown paths under `/v2`, and the fallback at the end of `routes/web.go` handles everything else. You don't need to write an API fallback yourself: Laravel already answers unknown paths under `/api` with a JSON `404`. -->
+新しいアプリケーションでは、`routes/web.go`の末尾に`web.Abort(http.StatusNotFound)`を返すフォールバックがあります。`routes/web.go`のフォールバックは、同じファイル内の他のルートと同様に`web`ミドルウェアグループを実行するため、存在しないページにはInertiaの[error page](inertia.md#error-pages)が表示されます。フォールバックが処理するのは、そのグループのプレフィックス配下のパスのみです。たとえば、`route.Prefix("/v2")`に登録されたフォールバックは`/v2`配下の存在しないパスを処理し、`routes/web.go`の末尾にあるフォールバックはそれ以外をすべて処理します。APIのフォールバックを自分で記述する必要はありません。Laravelは`/api`配下の存在しないパスに対して、すでにJSONの`404`を返します。
+
+<!-- A fallback handles `GET` and `HEAD` requests. Any other request to an unknown path, such as a form posted to a page that doesn't exist, gets a `404` without running the fallback or its middleware. That way, a `POST` to a missing page gets a `404` rather than a `403` from CSRF protection. Under `/api`, that `404` is JSON too. -->
+フォールバックは`GET`と`HEAD`のリクエストを処理します。存在しないページへのフォームの送信など、それ以外の存在しないパスへのリクエストには、フォールバックやそのミドルウェアを実行せずに`404`が返されます。これにより、存在しないページへの`POST`には、CSRF保護による`403`ではなく`404`が返されます。`/api`配下では、その`404`もJSON形式になります。
 
 <!-- Before a request reaches your fallback, Laravel serves a matching file from your application's `public` directory, if there is one. For example, a request for `/robots.txt` gets `public/robots.txt`. -->
-リクエストがフォールバックに届く前に、Laravel はアプリケーションの `public` ディレクトリに一致するファイルがあればそれを返します。たとえば `/robots.txt` のリクエストには `public/robots.txt` を返します。
+リクエストがフォールバックに到達する前に、Laravelはアプリケーションの`public`ディレクトリに一致するファイルがあれば、それを返します。たとえば、`/robots.txt`へのリクエストには`public/robots.txt`が返されます。
 
 <a name="form-method-spoofing"></a>
 <!-- ## Form method spoofing -->

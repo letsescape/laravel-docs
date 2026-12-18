@@ -37,20 +37,20 @@ Laravelはデフォルトでこのようなリクエストからアプリケー�
 ## How Laravel protects your application
 
 <!-- The `ValidateCSRFToken` middleware in the `web` group checks each request in two steps: -->
-`web` グループの `ValidateCSRFToken` は二段階でリクエストを検査します。
+`web`グループの`ValidateCSRFToken`ミドルウェアは、各リクエストを2段階でチェックします。
 
 <!--
 1. If the browser's `Sec-Fetch-Site` header says the request comes from your application's own origin, the middleware lets the request through. Modern browsers send this header over HTTPS, so this step covers nearly every request from your own pages.
-2. Otherwise, the request must carry the CSRF token stored in the user's [session](session.md). If the token is missing or doesn't match, the middleware rejects the request with a `419` response.
+2. Otherwise, the request must carry the CSRF token stored in the user's [session](session.md). If the token is missing or doesn't match, the middleware rejects the request with a `403` response carrying an `X-CSRF-Error: token-mismatch` header.
 -->
-1. `Sec-Fetch-Site` がアプリケーションと同一オリジンからのリクエストを示す場合は通します。最新のブラウザーは HTTPS でこのヘッダーを送るため、自サイトのほぼ全リクエストが該当します。
-2. それ以外では、ユーザーの [session](session.md) に保存された CSRF トークンが必要です。欠落または不一致なら `419` レスポンスで拒否します。
+1. ブラウザの`Sec-Fetch-Site`ヘッダが、リクエストの送信元がアプリケーション自身のオリジンであることを示している場合、ミドルウェアはリクエストを通過させます。最新のブラウザはHTTPS経由でこのヘッダを送信するため、このステップで自分のページからのほぼすべてのリクエストを処理できます。
+2. それ以外の場合、リクエストにはユーザーの[session](session.md)に保存されたCSRFトークンが含まれている必要があります。トークンがないか一致しない場合、ミドルウェアは`X-CSRF-Error: token-mismatch`ヘッダを含む`403`レスポンスを返してリクエストを拒否します。
 
 <!-- Another site can't read your user's token, so it can't forge a request that carries it. Laravel also changes the token each time the user signs in or out. -->
-別サイトはユーザーのトークンを読めないため、それを含むリクエストを偽造できません。Laravel はログインとログアウトのたびにトークンを変更します。
+別のサイトはユーザーのトークンを読み取れないため、そのトークンを含むリクエストを偽造できません。Laravelは、ユーザーがサインインまたはサインアウトするたびにトークンを変更します。
 
-<!-- If your application uses [Inertia](inertia.md), you may send users back to their form with a message instead of showing them the `419` page. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
-アプリケーションで [Inertia](inertia.md) を使用している場合、`419` ページを表示する代わりに、メッセージとともにユーザーをフォームへ戻すことができます。詳細はInertiaガイドの [expired pages](inertia.md#expired-pages) を参照してください。
+<!-- If your application uses [Inertia](inertia.md), you may send users back to their form with a message instead of showing them the `403` page. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
+アプリケーションで[Inertia](inertia.md)を使用している場合は、`403`ページを表示する代わりに、メッセージとともにユーザーをフォームに戻すことができます。詳しくは、Inertiaガイドの[expired pages](inertia.md#expired-pages)に関するセクションを参照してください。
 
 <a name="sending-the-token"></a>
 <!-- ## Sending the token -->

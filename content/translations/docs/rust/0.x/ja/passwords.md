@@ -70,7 +70,7 @@ route.middleware(RedirectIfAuthenticated).group(|route| {
 ## Sending reset links
 
 <!-- Your forgot password page should show a form with an `email` field. When the user submits it, validate the email and pass it to `send_reset_link`, which emails the user a link to your reset page: -->
-パスワードを忘れた場合のページには、`email` フィールドのあるフォームを表示してください。送信されたメールアドレスを検証して `send_reset_link` に渡すと、リセットページへのリンクがユーザーにメールで送られます。
+パスワードを忘れた場合のページには、`email`フィールドを含むフォームを表示してください。ユーザーがフォームを送信したら、メールアドレスをバリデーションして`send_reset_link`に渡します。これにより、リセットページへのリンクがユーザーにメールで送信されます。
 
 ```rust
 use laravel::auth::Passwords;
@@ -80,6 +80,7 @@ use laravel::prelude::*;
 #[laravel::input]
 #[validate(anyone)]
 pub struct ForgotPassword {
+    #[transform(lowercase)]
     #[validate(required, email)]
     email: String,
 }
@@ -102,7 +103,7 @@ pub async fn send_reset_link(
 ```
 
 <!-- When no user matches the email, `send_reset_link` sends nothing and returns the same outcome so the response never reveals whether an account exists. Keep your status message identical in both cases. If the user requests another link within 60 seconds, `send_reset_link` skips sending; otherwise, the new link replaces the previous one. -->
-メールアドレスに一致するユーザーがいない場合、`send_reset_link` は何も送信せずに同じ結果を返すため、レスポンスからアカウントの有無が分かることはありません。両方の場合で同じステータスメッセージを使ってください。ユーザーが 60 秒以内に再度リンクを要求すると、`send_reset_link` は送信を省略し、それ以外では新しいリンクが前のリンクを置き換えます。
+メールアドレスに一致するユーザーがいない場合、`send_reset_link`は何も送信せず、同じ結果を返します。そのため、レスポンスからアカウントの存在が明らかになることはありません。どちらの場合もステータスメッセージを同一にしてください。ユーザーが60秒以内に別のリンクをリクエストした場合、`send_reset_link`は送信をスキップします。それ以外の場合、新しいリンクが以前のリンクに置き換わります。
 
 <a name="resetting-the-password"></a>
 <!-- ## Resetting the password -->
@@ -112,7 +113,7 @@ pub async fn send_reset_link(
 メールのリンクは `#[laravel::auth::page(reset_password)]` で [marked](authentication.md#marking-pages) したハンドラーを開きます。リセットトークンは `{token}` ルートパラメーター、メールアドレスはクエリ文字列で届きます。たとえば `https://acme.test/reset-password/4Fq…?email=taylor%40laravel.com` の形式です。
 
 <!-- Your reset page should show a form with the email, a new password and its confirmation, and the token in a hidden field. When the user submits it, pass the form's values to `reset`: -->
-リセットページには、メールアドレス、新しいパスワードとその確認、トークンを含む隠しフィールドのあるフォームを表示してください。送信されたフォームの値を `reset` に渡します。
+リセットページには、メールアドレス、新しいパスワードとその確認用フィールド、およびトークンを格納する非表示フィールドを含むフォームを表示してください。ユーザーがフォームを送信したら、フォームの値を`reset`に渡します。
 
 ```rust
 use laravel::auth::Passwords;
@@ -125,6 +126,7 @@ use laravel::prelude::*;
 pub struct ResetPassword {
     #[validate(required)]
     token: String,
+    #[transform(lowercase)]
     #[validate(required, email)]
     email: String,
     #[validate(required, password, confirmed)]

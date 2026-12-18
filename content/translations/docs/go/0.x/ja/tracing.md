@@ -150,20 +150,20 @@ Laravel は、リクエストが `5xx` ステータスを返した場合、コ�
 ### What spans export
 
 <!-- Traces often leave your infrastructure for a hosted tool, so Laravel keeps your users' data out of them. Spans never include bound query parameters, Redis command arguments, cached values, email addresses, subjects, and bodies, the phone numbers and text of SMS messages, or the bodies of outgoing requests' responses: -->
-トレースはホスト型ツールに送られ、インフラストラクチャの外に出ることが多いため、Laravel はユーザーのデータをトレースに含めません。スパンには、バインドされたクエリパラメーター、Redis コマンドの引数、キャッシュされた値、メールアドレス、件名、本文、SMS メッセージの電話番号とテキスト、外向きリクエストのレスポンス本文が含まれることはありません。
+トレースはホスト型ツールに送られる際にインフラストラクチャの外部に出ることが多いため、Laravelはユーザーのデータをトレースに含めません。スパンには、バインドされたクエリパラメータ、Redisコマンドの引数、キャッシュされた値、メールアドレス、メールの件名と本文、SMSメッセージの電話番号とテキスト、外部へのリクエストに対するレスポンスの本文は含まれません:
 
 <!--
 - A query's `db.query.text` is its SQL with each literal replaced by `?`, so `where email = 'taylor@laravel.com'` exports as `where email = ?`. Placeholders like `$1` stay as you wrote them.
-- An outgoing request's `url.full` leaves out any user name and password, and replaces each query string value with `REDACTED`, so `?token=abc` exports as `?token=REDACTED`.
+- An outgoing request's `url.full` leaves out any user name and password, and replaces each query string value with `REDACTED`, so `?token=abc` exports as `?token=REDACTED`. Requests sent with [`httpclient.RedactURL`](http-client.md#authentication) (including Slack webhooks and interaction replies) keep only the scheme and host.
 - When one of Laravel's own operations fails, the span records the failure's kind as `error.type` and a short description that holds no data, such as `database error 22P02` for a value PostgreSQL couldn't cast, `redis error WRONGTYPE`, `HTTP 404`, `timeout`, `cache decode failed`, or `Resend rejected the email with HTTP 422`. The same description replaces the error's message on a request, command, or job span whose error wraps one of these failures (for example, an error you return as `fmt.Errorf("charge: %w", err)`).
 - A JSON error, which can quote the value it couldn't handle, is recorded as `JSON error`, with `error.type` set to `json`. That includes a queued job whose payload no longer decodes, a JSON response that can't encode, and any `encoding/json` error your own code wraps.
 - Any other error from your own code keeps its message (like `the payment gateway timed out`), with `error.type` set to `_OTHER`, because you wrote the message.
 -->
-- クエリの `db.query.text` は、各リテラルを `?` に置き換えた SQL です。そのため、`where email = 'taylor@laravel.com'` は `where email = ?` としてエクスポートされます。`$1` のようなプレースホルダーは、記述したまま保持されます。
-- 外向きリクエストの `url.full` では、ユーザー名とパスワードが除外され、各クエリ文字列の値が `REDACTED` に置き換えられます。そのため、`?token=abc` は `?token=REDACTED` としてエクスポートされます。
-- Laravel 自体の操作が失敗すると、スパンには失敗の種類が `error.type` として記録され、データを含まない短い説明も記録されます。たとえば、PostgreSQL がキャストできなかった値に対する `database error 22P02`、`redis error WRONGTYPE`、`HTTP 404`、`timeout`、`cache decode failed`、`Resend rejected the email with HTTP 422` などです。これらの失敗のいずれかをラップするエラー（たとえば、`fmt.Errorf("charge: %w", err)` として返すエラー）があるリクエスト、コマンド、またはジョブのスパンでも、エラーメッセージが同じ説明に置き換えられます。
-- JSON エラーには処理できなかった値が含まれることがあるため、`JSON error` として記録され、`error.type` は `json` に設定されます。これには、ペイロードをデコードできなくなったキュー内のジョブ、エンコードできない JSON レスポンス、自分のコードでラップしたあらゆる `encoding/json` エラーが含まれます。
-- 自分のコードから発生するその他のエラーでは、メッセージを自分で記述しているため、そのメッセージ（`the payment gateway timed out` など）が保持され、`error.type` は `_OTHER` に設定されます。
+- クエリの`db.query.text`は、SQLの各リテラルを`?`に置き換えたものです。そのため、`where email = 'taylor@laravel.com'`は`where email = ?`としてエクスポートされます。`$1`のようなプレースホルダは記述したまま保持されます。
+- 外部へのリクエストの`url.full`では、ユーザー名とパスワードが除外され、クエリ文字列の各値が`REDACTED`に置き換えられます。そのため、`?token=abc`は`?token=REDACTED`としてエクスポートされます。[`httpclient.RedactURL`](http-client.md#authentication)で送信されたリクエスト（SlackのWebhookとインタラクションへの返信を含む）では、スキームとホストのみが保持されます。
+- Laravel自体の操作が失敗した場合、スパンは失敗の種類を`error.type`として記録し、データを含まない短い説明を記録します。たとえば、PostgreSQLがcastできなかった値の場合は`database error 22P02`、または`redis error WRONGTYPE`、`HTTP 404`、`timeout`、`cache decode failed`、`Resend rejected the email with HTTP 422`です。リクエスト、コマンド、ジョブのスパンで、エラーがこれらの失敗のいずれかをラップしている場合（たとえば、`fmt.Errorf("charge: %w", err)`として返すエラー）、そのエラーメッセージも同じ説明に置き換えられます。
+- JSONエラーには処理できなかった値が引用されることがあるため、`JSON error`として記録され、`error.type`は`json`に設定されます。これには、ペイロードをデコードできなくなったキュージョブ、エンコードできないJSONレスポンス、および独自のコードがラップするすべての`encoding/json`エラーが含まれます。
+- 独自のコードから発生したその他のエラーは、メッセージを自分で記述したものなので、そのメッセージ（`the payment gateway timed out`など）が保持され、`error.type`は`_OTHER`に設定されます。
 
 <!-- The full error still reaches your logs and your [error reporting](errors.md#reporting-errors), so you can see exactly what went wrong there. -->
 完全なエラーは引き続きログと [error reporting](errors.md#reporting-errors) に届くため、そこで何が問題だったのかを正確に確認できます。

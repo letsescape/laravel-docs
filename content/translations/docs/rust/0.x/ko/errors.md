@@ -170,19 +170,19 @@ pub enum PaymentError {
 상태는 숫자 코드(`402`) 또는 `StatusCode` 상수(`StatusCode::PAYMENT_REQUIRED`)일 수 있습니다.
 
 <!-- You can't derive `Status` on an error type defined in another crate. Instead, map its status inside `with_errors` in `src/app.rs`. Mapping a type there also overrides a derived status, like one from a package: -->
-다른 크레이트에 정의된 오류 타입에는 `Status`을 derive할 수 없습니다. 대신 `src/app.rs`의 `with_errors` 안에서 해당 타입의 상태 코드를 매핑하세요. 여기서 타입을 매핑하면 패키지에서 derive한 상태 코드와 같은 기존 상태 코드도 재정의됩니다:
+다른 크레이트에 정의된 오류 타입에는 `Status`을 derive할 수 없습니다. 대신 `src/app.rs`의 `with_errors` 안에서 해당 상태를 매핑합니다. 여기에서 타입을 매핑하면 패키지에서 제공하는 상태처럼 derive된 상태도 재정의합니다:
 
 ```rust
 use laravel::prelude::*;
 
 Application::configure()
     .with_errors(|errors, _| {
-        errors.status::<laravel::db::sqlx::Error>(503);
+        errors.status::<laravel::db::DatabaseError>(503);
     })
 ```
 
 <!-- To assign a status to a single error at the point you return it, wrap it with `laravel::Error::new`: -->
-반환하는 시점에 개별 오류에 상태를 지정하려면 `laravel::Error::new`로 감쌉니다.
+오류를 반환하는 시점에 해당 오류 하나에 상태를 할당하려면 `laravel::Error::new`으로 감쌉니다:
 
 ```rust
 return Err(laravel::Error::new(409, BookingConflict));
@@ -396,13 +396,13 @@ laravel::abort!(404, "That post doesn't exist.");
 ```
 
 <!-- For example, returning `BookingConflict` (`409`) produces `"This time slot is already booked"`, even if you attached internal context. A missing model produces `ModelNotFound`'s message naming the model and key, while server failures return `"Server Error"` unless debug mode is enabled or you used `abort_with`. -->
-예를 들어 `BookingConflict`(`409`)를 반환하면 내부 컨텍스트를 첨부했더라도 `"This time slot is already booked"`가 생성됩니다. 모델이 없으면 모델 이름과 키가 명시된 `ModelNotFound`의 메시지가 생성됩니다. 반면 서버 실패는 디버그 모드가 활성화되어 있거나 `abort_with`를 사용한 경우가 아니면 `"Server Error"`를 반환합니다.
+예를 들어 `BookingConflict`(`409`)을 반환하면 내부 컨텍스트를 첨부했더라도 `"This time slot is already booked"`가 생성됩니다. 모델이 없으면 모델과 키를 명시하는 `ModelNotFound`의 메시지가 생성되며, 서버 장애는 디버그 모드가 활성화되어 있거나 `abort_with`를 사용한 경우가 아니면 `"Server Error"`를 반환합니다.
 
-<!-- HTML error pages display the status code and reason phrase (`"404 Not Found"` or `"419 Page Expired"`), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
-HTML 오류 페이지는 디버그 모드의 활성화 여부와 관계없이 상태 코드와 사유 문구(`"404 Not Found"` 또는 `"419 Page Expired"`)를 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하여 [policy's denial](authorization.md#denying-with-a-message)에서 접근이 거부된 이유를 설명할 수 있게 합니다. 디버그 모드가 활성화되어 있으면 서버 실패 시 대신 디버그 페이지를 렌더링합니다.
+<!-- HTML error pages display the status code and reason phrase (`"404 Not Found"` or `"503 Service Unavailable"`), whether debug mode is on or off. A `403` page displays the error's message instead so a [policy's denial](authorization.md#denying-with-a-message) can explain why access was refused. When debug mode is on, server failures render the debug page instead. -->
+HTML 오류 페이지는 디버그 모드의 활성화 여부와 관계없이 상태 코드와 사유 구문(`"404 Not Found"` 또는 `"503 Service Unavailable"`)을 표시합니다. `403` 페이지는 대신 오류 메시지를 표시하므로 [policy's denial](authorization.md#denying-with-a-message)에서 액세스가 거부된 이유를 설명할 수 있습니다. 디버그 모드가 활성화된 경우 서버 장애가 발생하면 대신 디버그 페이지를 렌더링합니다.
 
 <!-- To customize your error pages, create a [view](views.md) named after the status code, like `resources/views/errors/404.html`. You may also create fallback views at `errors/4xx.html` and `errors/5xx.html` for any status without a dedicated view. Each view receives `status` and `message`: -->
-오류 페이지를 사용자 지정하려면 `resources/views/errors/404.html`처럼 상태 코드를 이름으로 하는 [view](views.md)을 만드세요. 전용 뷰가 없는 상태에 사용할 대체 뷰를 `errors/4xx.html` 및 `errors/5xx.html`에 만들 수도 있습니다. 각 뷰는 `status` 및 `message`을 받습니다:
+오류 페이지를 사용자 지정하려면 `resources/views/errors/404.html`처럼 상태 코드의 이름을 딴 [view](views.md)를 생성합니다. 전용 뷰가 없는 상태에 대비해 `errors/4xx.html`와 `errors/5xx.html`에 폴백 뷰를 생성할 수도 있습니다. 각 뷰는 `status`와 `message`를 전달받습니다:
 
 ```html
 {% extends "layouts.app" %}
@@ -467,8 +467,24 @@ errors.report_all(|error| {
 });
 ```
 
+<!-- By default, Laravel captures stack traces only when `APP_DEBUG=true`. If your error reporter needs stack traces in production, enable `capture_backtraces` inside `with_errors` and read the frames with `error.frames()`: -->
+기본적으로 Laravel은 `APP_DEBUG=true`일 때만 스택 트레이스를 캡처합니다. 프로덕션에서 오류 리포터에 스택 트레이스가 필요한 경우 `with_errors` 안에서 `capture_backtraces`을 활성화하고 `error.frames()`으로 프레임을 읽습니다:
+
+```rust
+errors
+    .capture_backtraces(true)
+    .report_all(|error| {
+        let frames = error.frames();
+
+        // ...
+    });
+```
+
+<!-- Laravel captures backtraces only for `5xx` failures and caught panics, skips `4xx` client errors, and keeps stack traces out of HTTP responses while `APP_DEBUG=false`. To include source file names and line numbers in release builds, add `debug = "line-tables-only"` under `[profile.release]` in your `Cargo.toml`. -->
+Laravel은 `5xx` 장애와 포착된 패닉에 대해서만 백트레이스를 캡처하고, `4xx` 클라이언트 오류는 건너뛰며, `APP_DEBUG=false`인 동안 HTTP 응답에 스택 트레이스를 포함하지 않습니다. 릴리스 빌드에 소스 파일 이름과 줄 번호를 포함하려면 `Cargo.toml`의 `[profile.release]` 아래에 `debug = "line-tables-only"`을 추가합니다.
+
 <!-- If your error tracker integrates with `tracing`, such as Sentry, you don't need a custom reporter. Laravel logs every failure at the `error` level, so [adding the tracker's tracing layer](logging.md#sentry) captures them automatically. -->
-Sentry처럼 오류 추적 서비스가 `tracing`과 통합된다면 사용자 지정 리포터가 필요 없습니다. Laravel이 모든 실패를 `error` 레벨로 기록하므로 [adding the tracker's tracing layer](logging.md#sentry)로 레이어를 추가하면 자동으로 수집됩니다.
+오류 추적기가 Sentry처럼 `tracing`과 통합되는 경우 사용자 지정 리포터가 필요하지 않습니다. Laravel은 모든 장애를 `error` 레벨로 로깅하므로 [adding the tracker's tracing layer](logging.md#sentry)하면 자동으로 캡처됩니다.
 
 <a name="ignoring-errors-by-type"></a>
 <!-- ### Ignoring errors by type -->
@@ -522,6 +538,9 @@ errors.render(|error: &PaymentError, request, status| {
 });
 ```
 
+<!-- If your application uses Inertia, you may also use `render` with `TokenMismatch` to redirect users back to their form with a message when a CSRF token expires. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
+애플리케이션에서 Inertia를 사용한다면 CSRF 토큰이 만료될 때 `render`와 `TokenMismatch`를 함께 사용하여 사용자에게 메시지를 표시하고 폼으로 다시 리다이렉트할 수도 있습니다. 자세한 내용은 Inertia 가이드의 [expired pages](inertia.md#expired-pages) 섹션을 참고하세요.
+
 <a name="adjusting-every-error-response"></a>
 <!-- ### Adjusting every error response -->
 ### Adjusting every error response
@@ -534,9 +553,6 @@ errors.respond(|response, _error, _request| {
     response.with_header("cache-control", "no-store")
 });
 ```
-
-<!-- If your application uses Inertia, you may also use `respond` to redirect users back to their form with a message when a `419` page-expired error occurs. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages). -->
-Inertia를 사용한다면 `419` 페이지 만료 오류가 발생했을 때 `respond`로 메시지와 함께 사용자를 폼으로 되돌려 보낼 수도 있습니다. 자세한 내용은 Inertia 가이드의 [expired pages](inertia.md#expired-pages) 절을 참고하세요.
 
 <a name="keeping-input-out-of-old-input"></a>
 <!-- ### Keeping input out of old input -->
@@ -561,7 +577,7 @@ errors.dont_flash(["ssn", "card.number", "card.cvc"]);
 ### Inspecting errors
 
 <!-- Inside reporters, responders, and tests, you may inspect a `laravel::Error` with these methods: -->
-리포터, 리스폰더 및 테스트 내에서 다음 메서드로 `laravel::Error`을 검사할 수 있습니다:
+리포터, 응답자, 테스트 내부에서 다음 메서드를 사용하여 `laravel::Error`를 살펴볼 수 있습니다:
 
 <!--
 | Method | Returns |
@@ -571,14 +587,16 @@ errors.dont_flash(["ssn", "card.number", "card.cvc"]);
 | `downcast_ref::<PaymentError>()` | The underlying `PaymentError`, if it is one. |
 | `chain()` | Its context messages, followed by the error and its causes. |
 | `location()` | Where it was created (for example, `src/http/handlers/orders.rs:42:31`). |
+| `frames()` | Structured stack `Frame` values (`function`, `file`, `line`, `column`, `in_app`), most recent call first, or a single frame from `location()`. |
 -->
-| 메서드 | 반환값 |
+| 메서드 | 반환 값 |
 | --- | --- |
-| `status()` | 해당 오류의 상태 코드(예: `StatusCode::PAYMENT_REQUIRED`). |
+| `status()` | 상태 코드(예: `StatusCode::PAYMENT_REQUIRED`). |
 | `is::<PaymentError>()` | `PaymentError`인지 여부. |
-| `downcast_ref::<PaymentError>()` | 내부 오류가 `PaymentError`인 경우 해당 오류. |
-| `chain()` | 컨텍스트 메시지에 이어 오류와 그 원인들. |
+| `downcast_ref::<PaymentError>()` | 해당하는 경우 내부의 `PaymentError`. |
+| `chain()` | 컨텍스트 메시지와 그 뒤에 이어지는 오류 및 원인. |
 | `location()` | 생성된 위치(예: `src/http/handlers/orders.rs:42:31`). |
+| `frames()` | 가장 최근 호출부터 정렬된 구조화된 스택 `Frame` 값(`function`, `file`, `line`, `column`, `in_app`) 또는 `location()`의 단일 프레임. |
 
 <a name="testing-errors"></a>
 <!-- ## Testing errors -->

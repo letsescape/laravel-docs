@@ -282,7 +282,7 @@ produces the following tags in the document's `<head>`:
 <meta name="twitter:image:alt" content="Introducing head metadata">
 ```
 
-Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title` or `og:description` you set:
+Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title`, `og:description`, or `og:image` you set:
 
 ```go
 head.Merge(r, head.Head{Meta: map[string]string{"og:title": "Read this first"}})

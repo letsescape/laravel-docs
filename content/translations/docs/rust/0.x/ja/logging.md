@@ -23,10 +23,10 @@
 ## Introduction
 
 <!-- To help you understand what's happening inside your application when something goes wrong, Laravel provides structured logging out of the box. You may write log messages to standard error, daily log files, or both, formatted as plain text or JSON. Laravel automatically tags every log entry with the request, command, or job that produced it so you can trace a single operation through busy production logs. -->
-Laravelは問題が起きたときにアプリケーション内部の状況を把握できるよう、構造化ロギングを標準で提供します。ログメッセージは標準エラー出力、日別ログファイル、またはその両方へ、プレーンテキストやJSON形式で書き込めます。Laravelは各ログ項目に生成元のリクエスト、コマンド、ジョブを自動的に付加するため、大量の本番ログの中でも1つの処理を追跡できます。
+問題が発生したときにアプリケーション内部で何が起きているかを把握できるよう、Laravelは構造化ログを標準で提供しています。ログメッセージは標準エラー出力、日別ログファイル、またはその両方に、プレーンテキストまたはJSON形式で書き込めます。Laravelは各ログエントリに、その生成元のリクエスト、コマンド、またはジョブを自動的にタグ付けするため、ログの多い本番環境でも個々の操作を追跡できます。
 
-<!-- You write log messages using the [`tracing`](https://docs.rs/tracing) crate's macros. Because Laravel builds on `tracing`, every crate in your dependency tree that uses `tracing` (including packages and SQLx) writes to the same channels in the same format. -->
-ログメッセージは [`tracing`](https://docs.rs/tracing) クレートのマクロで記述します。Laravelは `tracing` を基盤とするため、依存関係ツリー内で `tracing` を利用するすべてのクレート（パッケージやSQLxを含む）が同じチャネルへ同じ形式で書き込みます。
+<!-- You write log messages using the [`tracing`](https://docs.rs/tracing) crate's macros. Because Laravel builds on `tracing`, every crate in your dependency tree that uses `tracing` (including packages and database drivers) writes to the same channels in the same format. -->
+ログメッセージは[`tracing`](https://docs.rs/tracing)クレートのマクロを使って書き込みます。Laravelは`tracing`を基盤としているため、依存関係ツリー内で`tracing`を使うすべてのクレート（パッケージやデータベースドライバを含む）が、同じチャネルに同じ形式で書き込みます。
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -65,17 +65,17 @@ Laravel は、ログを設定する際に次の環境変数を読み取ります
 ### Log levels
 
 <!-- The log level controls which messages Laravel records: `trace`, `debug`, `info`, `warn`, or `error`. Laravel writes messages at the configured level and above, so `info` records `info`, `warn`, and `error` messages. To disable logging entirely, set the level to `off`. -->
-ログレベルはLaravelが記録するメッセージを制御し、`trace`、`debug`、`info`、`warn`、`error` があります。設定したレベル以上のメッセージを記録するため、`info` では `info`、`warn`、`error` が記録されます。ロギングを完全に無効にするには、レベルを `off` に設定します。
+ログレベルは、Laravelが記録するメッセージを`trace`、`debug`、`info`、`warn`、`error`のいずれかで制御します。Laravelは設定されたレベル以上のメッセージを書き込むため、`info`では`info`、`warn`、`error`のメッセージが記録されます。ログを完全に無効にするには、レベルを`off`に設定します。
 
-<!-- You may also set different levels per module using `tracing`'s filter syntax. For example, this filter enables `debug` logs for your application while keeping SQLx at `warn`: -->
-`tracing` のフィルター構文でモジュールごとに異なるレベルも設定できます。たとえば、このフィルターはアプリケーションの `debug` ログを有効にし、SQLxは `warn` に保ちます。
+<!-- You may also set different levels per module using `tracing`'s filter syntax. For example, this filter enables `debug` logs for your application while keeping HTTP client logs at `warn`: -->
+`tracing`のフィルタ構文を使って、モジュールごとに異なるレベルを設定することもできます。たとえば、次のフィルタはアプリケーションの`debug`ログを有効にし、HTTPクライアントのログは`warn`に保ちます。
 
 ```ini
-LOG_LEVEL=info,app=debug,sqlx=warn
+LOG_LEVEL=info,app=debug,hyper=warn
 ```
 
 <!-- `RUST_LOG` accepts the same filter syntax. If both variables are set, `RUST_LOG` takes precedence, so a `RUST_LOG` exported in your shell overrides the `LOG_LEVEL` in `.env`. -->
-`RUST_LOG` も同じフィルター構文を使います。両方が設定されている場合は `RUST_LOG` が優先されるため、シェルでエクスポートした `RUST_LOG` は `.env` の `LOG_LEVEL` を上書きします。
+`RUST_LOG`にも同じフィルタ構文を使用できます。両方の変数が設定されている場合は`RUST_LOG`が優先されるため、シェルでエクスポートされた`RUST_LOG`は、`.env`内の`LOG_LEVEL`より優先されます。
 
 <a name="formats"></a>
 <!-- ### Formats -->
@@ -314,11 +314,11 @@ ERROR request{id=… method=GET path=/reports}: laravel::errors: panic at src/ht
 <!-- ## Framework log lines -->
 ## Framework log lines
 
-<!-- Laravel logs its internal activity under `laravel::` targets. Most of these entries are emitted at the `debug` level, so they stay quiet under the default `info` level. To inspect them, raise a target's level in `LOG_LEVEL`. For example, this filter logs every database query and cache operation: -->
-Laravelは内部動作を `laravel::` ターゲットに記録します。多くは `debug` レベルのため、デフォルトの `info` では表示されません。調べるには `LOG_LEVEL` でターゲットのレベルを上げます。たとえば、次のフィルターはすべてのデータベースクエリとキャッシュ操作を記録します。
+<!-- Laravel logs its internal activity under `laravel::` targets. Most of these entries are emitted at the `debug` level, so they stay quiet under the default `info` level. To inspect them, raise a target's level in `LOG_LEVEL`. For example, this filter logs every cache and outgoing HTTP operation: -->
+Laravelは内部の動作を`laravel::`ターゲットにログ出力します。これらのエントリのほとんどは`debug`レベルで出力されるため、デフォルトの`info`レベルでは表示されません。確認するには、`LOG_LEVEL`でターゲットのレベルを上げます。たとえば、次のフィルタはすべてのキャッシュ操作と送信HTTP操作をログに記録します。
 
 ```ini
-LOG_LEVEL=info,laravel::cache=debug,sqlx::query=debug
+LOG_LEVEL=info,laravel::cache=debug,laravel::http::client=debug
 ```
 
 <!--
@@ -333,23 +333,21 @@ LOG_LEVEL=info,laravel::cache=debug,sqlx::query=debug
 | `laravel::redis` | `debug` | Each [Redis](redis.md) command, without its arguments |
 | `laravel::mail` | `debug` | Each email sent by a [mailer](mail.md#tracing-and-logging) |
 | `laravel::view` | `debug` | Each rendered [view](views.md), including `duration_ms` |
-| `sqlx::query` | `debug` | Each [database](database.md) statement (statements slower than one second log at `warn`) |
 -->
-| ターゲット | レベル | 記録する内容 |
+| ターゲット | レベル | ログに記録される内容 |
 | --- | --- | --- |
-| `laravel::request` | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト（`status`と`duration_ms`を含む） |
-| `laravel::console` | `debug` | 完了した各[console command](console.md)（`exit_code`と`duration_ms`を含む） |
-| `laravel::queue` | `debug` | 処理された各[job](queues.md)（`outcome`と`duration_ms`を含む） |
-| `laravel::workflow` | `warn` | 再試行される、失敗した各 [workflow](workflows.md) ステップの試行。`run`、`step`、`error` を含む |
-| `laravel::http::client` | `debug` | 完了した各[outgoing request](http-client.md)（`status`または`error`、および`duration_ms`を含む） |
+| `laravel::request` | ローカルでは`info`、それ以外では`debug` | 完了した各リクエスト。`status`と`duration_ms`を含みます |
+| `laravel::console` | `debug` | 完了した各[console command](console.md)。`exit_code`と`duration_ms`を含みます |
+| `laravel::queue` | `debug` | 処理された各[job](queues.md)。`outcome`と`duration_ms`を含みます |
+| `laravel::workflow` | `warn` | 失敗して再試行される各[workflow](workflows.md)ステップの試行。`run`、`step`、`error`を含みます |
+| `laravel::http::client` | `debug` | 完了した各[outgoing request](http-client.md)。`status`または`error`と、`duration_ms`を含みます |
 | `laravel::cache` | `debug` | [cache](cache.md#logging)が読み取り、書き込み、または削除する各キー |
-| `laravel::redis` | `debug` | 各[Redis](redis.md)コマンド（引数を除く） |
-| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging) によって送信された各メール |
-| `laravel::view` | `debug` | レンダリングされた各[view](views.md)（`duration_ms`を含む） |
-| `sqlx::query` | `debug` | 各 [database](database.md) ステートメント（実行に1秒を超える時間がかかるステートメントは `warn` でログに記録されます） |
+| `laravel::redis` | `debug` | 各[Redis](redis.md)コマンド。引数は含みません |
+| `laravel::mail` | `debug` | [mailer](mail.md#tracing-and-logging)によって送信された各メール |
+| `laravel::view` | `debug` | レンダリングされた各[view](views.md)。`duration_ms`を含みます |
 
 <!-- Request lines log at `info` only while `APP_ENV` is `local`, so you can watch requests in your terminal as you develop. In production, your hosting platform's access logs typically already record each request, so Laravel logs these lines at `debug` to avoid writing every request twice. If nothing in front of your application keeps access logs, you may turn the lines back on: -->
-リクエスト行は `APP_ENV` が `local` のときだけ `info` で記録され、開発中にターミナルで確認できます。本番ではホスティング基盤のアクセスログが通常すでに各リクエストを記録するため、Laravelは二重記録を避けるよう `debug` にします。アプリケーションの前段でアクセスログを保存していない場合は、これらの行を再び有効にできます。
+リクエストのログ行は、`APP_ENV`が`local`の場合にのみ`info`で記録されるため、開発中にターミナルでリクエストを確認できます。本番環境では通常、ホスティングプラットフォームのアクセスログに各リクエストがすでに記録されるため、Laravelは各リクエストを二重に記録しないよう、これらの行を`debug`で記録します。アプリケーションの前段にアクセスログを保持するものがない場合は、これらの行を再び有効にできます。
 
 ```ini
 LOG_LEVEL=info,laravel::request=debug
@@ -369,29 +367,57 @@ LOG_LEVEL=info,laravel::request=debug
 <!-- ### Sentry -->
 ### Sentry
 
-<!-- To send errors to [Sentry](https://sentry.io), add the `sentry` crate (with its `tracing` feature) and `tracing-subscriber` to your `Cargo.toml`. Then register Sentry's `tracing` layer for errors and initialize Sentry in a boot hook in `src/app.rs`: -->
-[Sentry](https://sentry.io) にエラーを送るには、`Cargo.toml` に `sentry` クレート（`tracing` 機能付き）と `tracing-subscriber` を追加します。次にエラー用のSentryの `tracing` レイヤーを登録し、`src/app.rs` の起動フックでSentryを初期化します。
+<!-- To send errors, traces, and logs to [Sentry](https://sentry.io), add the `sentry` crate (with its `tracing` feature) and `tracing-subscriber` to your `Cargo.toml`: -->
+エラー、トレース、ログを[Sentry](https://sentry.io)に送信するには、`sentry`クレートを`tracing`機能とともに、また`tracing-subscriber`を`Cargo.toml`に追加します。
+
+```toml
+[dependencies]
+sentry = { version = "0.49", features = ["tracing"] }
+tracing-subscriber = "0.3"
+```
+
+<!-- Then register Sentry's `tracing` layers and initialize Sentry in a boot hook in `src/app.rs`: -->
+次に、`src/app.rs`の起動フックでSentryの`tracing`レイヤーを登録し、Sentryを初期化します。
 
 ```rust
 // src/app.rs
 use laravel::prelude::*;
+use sentry::integrations::tracing::{ErrorLayer, LogLayer, SpanLayer};
 use tracing_subscriber::Layer;
 use tracing_subscriber::filter::LevelFilter;
 
 Application::configure()
     .with_logging(|logging, _| {
-        logging.layer(
-            sentry::integrations::tracing::layer().with_filter(LevelFilter::ERROR),
-        );
+        logging
+            .layer(SpanLayer::new().with_filter(LevelFilter::DEBUG))
+            .layer(LogLayer::new().with_filter(LevelFilter::INFO))
+            .layer(ErrorLayer::new().with_filter(LevelFilter::ERROR));
     })
     .with_services(|app| {
-        app.singleton(|_| async { Ok(sentry::init(sentry::ClientOptions::new())) });
+        app.singleton(|_| async {
+            Ok(sentry::init(sentry::ClientOptions::new().traces_sample_rate(1.0)))
+        });
     })
     .booted(|app| async move { app.resolve::<sentry::ClientInitGuard>().await.map(drop) })
 ```
 
-<!-- Initialize Sentry in the boot hook rather than in `main`. Laravel loads `.env` into the process environment right before booting, so `sentry::init` picks up the `SENTRY_DSN` defined there. Storing the `ClientInitGuard` in the container ensures Sentry flushes any pending events when your application exits, which keeps errors from short-lived console commands from being dropped. -->
-Sentryは `main` ではなく起動フックで初期化してください。Laravelは起動直前に `.env` をプロセス環境に読み込むため、`sentry::init` はそこで定義した `SENTRY_DSN` を取得します。`ClientInitGuard` をコンテナに保持すると、アプリケーション終了時にSentryが保留中のイベントを送信し、短時間で終了するコンソールコマンドのエラーが失われるのを防げます。
+<!-- Each layer handles a different signal: -->
+各レイヤーは異なるシグナルを処理します。
 
-<!-- Because the error handler logs every server failure at the `error` level, failures arrive in Sentry alongside errors you log yourself. Note that Sentry's tracing layer doesn't automatically include values you [added to the request context](#adding-context). To include those context values (or forward failures to a service without a tracing layer), register an error [reporter](errors.md#reporting-errors) and read them with `context::all()`. -->
-エラーハンドラーはすべてのサーバー障害を `error` レベルで記録するため、自分で記録したエラーとともにSentryへ届きます。Sentryのtracingレイヤーは [added to the request context](#adding-context) の値を自動では含めません。これらの値を含める場合や、tracingレイヤーを持たないサービスへ障害を転送する場合は、エラー [reporter](errors.md#reporting-errors) を登録し、`context::all()` で値を取得してください。
+<!--
+- `SpanLayer` records each request, console command, and queued job as a trace (named by route, like `GET /users/{user}`), with database queries, cache operations, and outgoing HTTP requests as child spans. The `DEBUG` filter includes database, cache, and Redis spans.
+- `LogLayer` forwards log lines at `info` and above to Sentry's logs, linked to the active trace.
+- `ErrorLayer` opens a Sentry issue for each line logged at `error`, capturing both unhandled server failures and errors you log yourself.
+-->
+- `SpanLayer`は各リクエスト、コンソールコマンド、キューに入れられたジョブをトレースとして記録します。トレースには`GET /users/{user}`のようにルートに基づいて名前が付けられ、データベースクエリ、キャッシュ操作、外部へのHTTPリクエストが子スパンとして記録されます。`DEBUG`フィルタにはデータベース、キャッシュ、Redisのスパンが含まれます。
+- `LogLayer`は、`info`以上のログ行をアクティブなトレースに関連付けてSentryのログに転送します。
+- `ErrorLayer`は、`error`で記録されたログ行ごとにSentryのissueを作成し、未処理のサーバ障害と自分でログに記録したエラーの両方を取得します。
+
+<!-- A `traces_sample_rate` of `1.0` captures every trace; in production, lower it (for example, `0.1` for 10%) to control volume. -->
+`traces_sample_rate`を`1.0`にすると、すべてのトレースが取得されます。本番環境では、量を制御するためにこの値を下げてください（例えば、10%の場合は`0.1`）。
+
+<!-- Initialize Sentry in the boot hook rather than in `main`. Laravel loads `.env` into the process environment right before booting, so `sentry::init` picks up the `SENTRY_DSN` defined there. Storing the `ClientInitGuard` in the container ensures Sentry flushes any pending events when your application exits, which keeps errors from short-lived console commands from being dropped. -->
+Sentryは`main`ではなく起動フックで初期化します。Laravelは起動の直前に`.env`をプロセス環境に読み込むため、`sentry::init`はそこで定義された`SENTRY_DSN`を取得します。`ClientInitGuard`をコンテナに保存することで、アプリケーションの終了時にSentryが保留中のイベントを確実にフラッシュし、短時間で終了するコンソールコマンドのエラーが失われるのを防ぎます。
+
+<!-- Note that Sentry's layers don't automatically include values you [added to the request context](#adding-context). To include those context values (or forward failures to a service without a tracing layer), register an error [reporter](errors.md#reporting-errors) and read them with `context::all()`. -->
+Sentryのレイヤーには、[added to the request context](#adding-context)値が自動的に含まれないことに注意してください。これらのコンテキスト値を含めるには（またはトレースレイヤーのないサービスに障害を転送するには）、エラーの[reporter](errors.md#reporting-errors)を登録し、`context::all()`で値を読み取ります。

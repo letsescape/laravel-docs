@@ -1,6 +1,7 @@
 <!-- # Laravel AI SDK -->
 # Laravel AI SDK
 
+<!--
 - [Introduction](#introduction)
 - [Installation](#installation)
     - [Configuration](#configuration)
@@ -48,6 +49,71 @@
     - [Using Stored Files in Conversations](#using-stored-files-in-conversations)
 - [Vector Stores](#vector-stores)
     - [Adding Files to Stores](#adding-files-to-stores)
+    - [Listing Store Documents](#listing-store-documents)
+- [Usage](#usage)
+- [Failover](#failover)
+- [Testing](#testing)
+    - [Agents](#testing-agents)
+    - [Images](#testing-images)
+    - [Audio](#testing-audio)
+    - [Transcriptions](#testing-transcriptions)
+    - [Embeddings](#testing-embeddings)
+    - [Reranking](#testing-reranking)
+    - [Classification](#testing-classification)
+    - [Files](#testing-files)
+    - [Vector Stores](#testing-vector-stores)
+- [Events](#events)
+
+<a name="introduction"></a>
+-->
+- [Introduction](#introduction)
+- [Installation](#installation)
+    - [Configuration](#configuration)
+    - [Custom Base URLs](#custom-base-urls)
+    - [OpenAI-Compatible Providers](#openai-compatible-providers)
+    - [On-Demand Providers](#on-demand-providers)
+    - [Provider Support](#provider-support)
+- [Agents](#agents)
+    - [Prompting](#prompting)
+    - [Conversation Context](#conversation-context)
+    - [Structured Output](#structured-output)
+    - [Attachments](#attachments)
+    - [Streaming](#streaming)
+    - [Broadcasting](#broadcasting)
+    - [Queueing](#queueing)
+    - [Tools](#tools)
+    - [Deferred Tool Loading](#deferred-tool-loading)
+    - [File Storage Tools](#file-storage-tools)
+    - [MCP Tools](#mcp-tools)
+    - [Skills](#skills)
+    - [Provider Tools](#provider-tools)
+    - [Sub-Agents](#sub-agents)
+    - [Middleware](#middleware)
+    - [Anonymous Agents](#anonymous-agents)
+    - [Agent Configuration](#agent-configuration)
+    - [Provider Options](#provider-options)
+    - [Prompt Caching](#prompt-caching)
+- [Human Tool Approval](#human-tool-approval)
+    - [Complete Approval Flow](#complete-approval-flow)
+- [Images](#images)
+- [Audio (TTS)](#audio)
+- [Transcription (STT)](#transcription)
+- [Text Summarization](#text-summarization)
+- [Embeddings](#embeddings)
+    - [Multimodal Embeddings](#multimodal-embeddings)
+    - [Querying Embeddings](#querying-embeddings)
+    - [Caching Embeddings](#caching-embeddings)
+- [Reranking](#reranking)
+    - [Reranking Collections](#reranking-collections)
+- [Classification](#classification)
+    - [Classifying Images](#classifying-images)
+    - [Yes or No Decisions](#yes-or-no-decisions)
+    - [Choosing From Collections](#choosing-from-collections)
+- [Files](#files)
+    - [Using Stored Files in Conversations](#using-stored-files-in-conversations)
+- [Vector Stores](#vector-stores)
+    - [Adding Files to Stores](#adding-files-to-stores)
+    - [Listing Store Documents](#listing-store-documents)
 - [Usage](#usage)
 - [Failover](#failover)
 - [Testing](#testing)
@@ -67,7 +133,10 @@
 ## Introduction
 
 <!-- The [Laravel AI SDK](https://github.com/laravel/ai) provides a unified, expressive API for interacting with AI providers such as OpenAI, Anthropic, Gemini, and more. With the AI SDK, you can build intelligent agents with tools and structured output, generate images, synthesize and transcribe audio, create vector embeddings, and much more — all using a consistent, Laravel-friendly interface. -->
-[Laravel AI SDK](https://github.com/laravel/ai) は、OpenAI、Anthropic、Gemini などの AI プロバイダと対話するための統合された表現力豊かな API を提供します。 AI SDK を使用すると、一貫した Laravel フレンドリーなインターフェイスを使用して、ツールと構造化された出力を備えたインテリジェント エージェントの構築、画像の生成、音声の合成と文字起こし、ベクトル埋め込みの作成などを行うことができます。
+[Laravel AI SDK](https://github.com/laravel/ai)は、OpenAI、Anthropic、Gemini などの AI プロバイダと連携するための、統一された表現力豊かな API を提供します。AI SDK を使用すると、ツールと構造化出力を備えたインテリジェントなエージェントの構築、画像の生成、音声の合成と文字起こし、ベクトル埋め込みの作成などを、一貫した Laravel に親和性の高いインターフェイスですべて行えます。
+
+<!-- To connect your agents to Slack, Telegram, GitHub, or web chat, use [Laravel Converse](/docs/13.x/converse). To start a new agent with everything already wired together, use [Agent Kit](/docs/13.x/agent-kit). -->
+エージェントを Slack、Telegram、GitHub、またはウェブチャットに接続するには、[Laravel Converse](/docs/13.x/converse)を使用します。すべてが接続された状態で新しいエージェントを始めるには、[Agent Kit](/docs/13.x/agent-kit)を使用します。
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -254,8 +323,12 @@ OpenAI互換プロバイダは、テキスト生成、ストリーミング、�
 ],
 ```
 
+<!--
 > [!NOTE]
-> OpenAI互換プロバイダとGroqプロバイダは話者分離をサポートしていません。これらのプロバイダを使用しているときに `diarize` メソッドを呼び出すと、例外がスローされます。
+> OpenAI-compatible and Groq providers do not support diarization. Invoking the `diarize` method when using these providers will throw an exception.
+-->
+> [!NOTE]
+> OpenAI 互換プロバイダと Groq プロバイダは、話者分離をサポートしていません。これらのプロバイダを使用しているときに`diarize`メソッドを呼び出すと、例外がスローされます。
 
 <a name="openai-compatible-classification"></a>
 <!-- #### OpenAI-Compatible Classification -->
@@ -323,8 +396,12 @@ public function provider(): Provider
 }
 ```
 
+<!--
 > [!NOTE]
-> オンデマンドプロバイダは、上記の例のように配列で渡してください。オンデマンドプロバイダの設定配列で `name` を指定する場合、組み込みプロバイダや `config/ai.php` 設定ファイルで定義したプロバイダと同じ名前を使用してはいけません。
+> You should pass on-demand providers within an array, as shown in the examples above. If you give an on-demand provider a `name` in its configuration array, the name may not match a built-in provider or a provider defined in your `config/ai.php` configuration file.
+-->
+> [!NOTE]
+> 上記の例のように、オンデマンドプロバイダは配列に入れて渡す必要があります。オンデマンドプロバイダの設定配列に`name`を指定する場合、その名前は組み込みプロバイダまたは`config/ai.php`設定ファイルで定義されたプロバイダと一致してはいけません。
 
 <a name="provider-support"></a>
 <!-- ### Provider Support -->
@@ -521,8 +598,8 @@ $response = Embeddings::for(['Hello world'])->generate(provider: 'openrouter');
 $response->raw?->json('usage.cost');
 ```
 
-> [!NOTE]
-> `raw` プロパティは、レスポンスをストリーミングしている場合、HTTP クライアントではなく AWS SDK 経由で API を呼び出す Bedrock プロバイダを使用している場合、[cache](#caching-embeddings)からのみ提供された埋め込みの場合、シリアライズ済みレスポンスの場合、および `withRawResponse` で明示的に指定されていないフェイクレスポンスの場合は、`null` です。
+<!-- > **Note:** The `raw` property is `null` when streaming a response, when using the Bedrock provider (which performs its API calls via the AWS SDK instead of an HTTP client), on embeddings that were entirely served from the [cache](#caching-embeddings), on serialized responses, and on faked responses unless one is provided explicitly via `withRawResponse`. -->
+> **Note:** レスポンスのストリーミング時、Bedrock プロバイダの使用時（HTTP クライアントではなく AWS SDK を介して API 呼び出しを行います）、完全に[cache](#caching-embeddings)から返された埋め込み、シリアライズされたレスポンス、および`withRawResponse`を介して明示的に指定されていないフェイクレスポンスでは、`raw`プロパティは`null`です。
 
 <a name="conversation-context"></a>
 <!-- ### Conversation Context -->
@@ -569,8 +646,8 @@ $response = (new SalesCoach)
 <!-- #### Remembering Conversations -->
 #### Remembering Conversations
 
-> [!WARNING]
-> `RemembersConversations` トレイトを使用する前に、`vendor:publish` Artisan コマンドで AI SDK のマイグレーションを公開し、実行してください。このマイグレーションによって、会話を保存するために必要なデータベーステーブルが作成されます。
+<!-- > **Warning:** Before using the `RemembersConversations` trait, you should publish and run the AI SDK migrations using the `vendor:publish` Artisan command. These migrations will create the necessary database tables to store conversations. -->
+> **Warning:** `RemembersConversations`トレイトを使用する前に、`vendor:publish` Artisan コマンドを使用して AI SDK のマイグレーションを公開し、実行する必要があります。これらのマイグレーションにより、会話を保存するために必要なデータベーステーブルが作成されます。
 
 <!-- If you would like Laravel to automatically store and retrieve conversation history for your agent, you may use the `RemembersConversations` trait. This trait provides a simple way to persist conversation messages to the database without manually implementing the `Conversational` interface: -->
 Laravel にエージェントの会話履歴を自動的に保存および取得させたい場合は、`RemembersConversations` トレイトを使用できます。このトレイトは、`Conversational` インターフェイスを手動で実装せずに、データベースに会話メッセージを永続化する簡単な方法を提供します。
@@ -710,8 +787,12 @@ $participant = $conversation->participant;
 <!-- If your application uses multiple participant model types, you should consider defining an [Eloquent morph map](/docs/13.x/eloquent-relationships#custom-polymorphic-types) so that stored participant types are not coupled to your model class names. -->
 アプリケーションで複数の参加者モデルの種類を使用している場合は、保存される参加者タイプがモデルクラス名に依存しないよう、[Eloquent morph map](/docs/13.x/eloquent-relationships#custom-polymorphic-types) の定義を検討してください。
 
+<!--
 > [!WARNING]
-> `continue` メソッドと `continueOrStart` メソッドは、指定された参加者がその会話の所有者であるかを確認しません。会話を続行する前に、アプリケーションで会話へのアクセスを認可してください。
+> The `continue` and `continueOrStart` methods do not verify that the given participant owns the conversation. Your application should authorize access to the conversation before continuing it.
+-->
+> [!WARNING]
+> `continue`メソッドと`continueOrStart`メソッドは、指定された参加者が会話の所有者であることを検証しません。アプリケーションでは、会話を続行する前にその会話へのアクセスを認可する必要があります。
 
 <a name="inspecting-stored-conversations"></a>
 <!-- #### Inspecting Stored Conversations -->
@@ -1070,11 +1151,14 @@ return (new SalesCoach)
 <!-- #### Frontend Integration -->
 #### Frontend Integration
 
-<!-- Chat interfaces built with libraries such as Vercel's `useChat` or CopilotKit already render messages, tool calls, and approval prompts, so your application only needs to handle the requests they send. Each request contains the conversation history, the newest user message, and any tool approval responses. -->
-Vercel の `useChat` や CopilotKit などのライブラリで構築されたチャットインターフェイスは、メッセージ、ツール呼び出し、承認プロンプトをすでに描画するため、アプリケーションではそれらが送信するリクエストを処理するだけで済みます。各リクエストには、会話履歴、最新のユーザーメッセージ、ツールの承認レスポンスが含まれます。
+<!-- To add a chat interface to your application's pages, use the [Laravel Converse web chat](/docs/13.x/converse#web-chat). -->
+アプリケーションのページにチャットインターフェースを追加するには、[Laravel Converse web chat](/docs/13.x/converse#web-chat)を使用します。
+
+<!-- If you're building your own interface with a library such as Vercel's `useChat` or CopilotKit, your application only needs to handle the requests it sends. Each request contains the conversation history, the newest user message, and any tool approval responses. -->
+Vercelの`useChat`やCopilotKitなどのライブラリを使って独自のインターフェースを構築する場合、アプリケーションはそのインターフェースが送信するリクエストだけを処理すれば十分です。各リクエストには会話履歴、最新のユーザーメッセージ、ツールの承認に対する応答が含まれます。
 
 <!-- The `Vercel::chat` and `AgentUserInteraction::chat` methods convert such a request into an object that may be passed directly to an agent's `stream` method: -->
-`Vercel::chat` と `AgentUserInteraction::chat` メソッドは、このようなリクエストをエージェントの `stream` メソッドに直接渡せるオブジェクトへ変換します。
+`Vercel::chat`メソッドと`AgentUserInteraction::chat`メソッドは、このようなリクエストをエージェントの`stream`メソッドに直接渡せるオブジェクトに変換します。
 
 ```php
 use Laravel\Ai\Vercel\Vercel;
@@ -1092,8 +1176,12 @@ Route::post('/chat', function (Request $request) {
 <!-- If the request contains [approval decisions](#human-tool-approval), the agent will resume using those decisions. Otherwise, the agent is prompted with the request's newest user message and attachments. The `protocol` method returns the protocol used by the client. -->
 リクエストに [approval decisions](#human-tool-approval) が含まれている場合、エージェントはその決定を使用して処理を再開します。それ以外の場合、エージェントにはリクエストに含まれる最新のユーザーメッセージと添付ファイルが提示されます。`protocol` メソッドは、クライアントが使用したプロトコルを返します。
 
+<!--
 > [!NOTE]
-> `Conversational` インターフェースを実装するエージェントは自身の履歴を読み込むため、`withMessages` メソッドは省略できます。
+> Agents that implement the `Conversational` interface load their own history, so the `withMessages` method may be omitted.
+-->
+> [!NOTE]
+> `Conversational`インターフェースを実装するエージェントは自分自身の履歴を読み込むため、`withMessages`メソッドは省略できます。
 
 <!-- The `AgentUserInteraction::chat` method provides the same API for AG-UI clients, in addition to the request's thread and run IDs: -->
 `AgentUserInteraction::chat` メソッドは、リクエストのスレッドIDと実行IDに加えて、AG-UI クライアントにも同じ API を提供します。
@@ -1491,8 +1579,12 @@ Anthropic を使用する場合、`withProviderOptions` メソッドを使って
     ->withProviderOptions(['cache_control' => ['type' => 'ephemeral']]),
 ```
 
+<!--
 > [!WARNING]
-> ツール検索に対応していないプロバイダでは、遅延ツールを黙って破棄せず、例外が発生します。また、Anthropic では少なくとも1つのツールを `ToolSearch` ラッパーの外側に指定する必要があります。
+> Providers that do not support tool search will throw an exception rather than silently discarding the deferred tools. In addition, Anthropic requires that at least one tool is provided outside of the `ToolSearch` wrapper.
+-->
+> [!WARNING]
+> ツール検索をサポートしていないプロバイダは、遅延ツールを黙って破棄するのではなく、例外をスローします。また、Anthropicでは`ToolSearch`ラッパーの外に少なくとも1つのツールを指定する必要があります。
 
 <a name="file-storage-tools"></a>
 <!-- ### File Storage Tools -->
@@ -1534,8 +1626,12 @@ return FileStorage::all('s3')
 <!-- If your application uses [Laravel MCP](/docs/13.x/mcp), you may give your agents tools exposed by [Model Context Protocol](https://modelcontextprotocol.io) servers. Using the [Laravel MCP client](/docs/13.x/mcp#client), you may connect to a remote or local MCP server and pass its tools directly to your agent. -->
 アプリケーションで [Laravel MCP](/docs/13.x/mcp) を使用している場合、[Model Context Protocol](https://modelcontextprotocol.io) サーバーが公開するツールをエージェントに提供できます。[Laravel MCP client](/docs/13.x/mcp#client) を使用すると、リモートまたはローカルの MCP サーバーに接続し、そのツールをエージェントへ直接渡せます。
 
+<!--
 > [!NOTE]
-> MCP toolsを使用するには、アプリケーションに [Laravel MCP](/docs/13.x/mcp) パッケージをインストールする必要があります。
+> MCP tools require the [Laravel MCP](/docs/13.x/mcp) package to be installed in your application.
+-->
+> [!NOTE]
+> MCPツールを使用するには、アプリケーションに[Laravel MCP](/docs/13.x/mcp)パッケージをインストールする必要があります。
 
 <!-- Because an MCP client's `tools` method returns a collection, spread it into your agent's `tools` array using the `...` operator: -->
 MCP クライアントの `tools` メソッドはコレクションを返すため、`...` 演算子を使ってエージェントの `tools` 配列にスプレッドします。
@@ -1706,8 +1802,12 @@ Web 検索ツールを構成して、検索数を制限したり、結果を特�
 );
 ```
 
+<!--
 > [!NOTE]
-> Groq は GPT-OSS モデルでのみウェブ検索をサポートしており、`max`、`allow`、`location` メソッドは無視します。
+> Groq only supports web search on its GPT-OSS models, and ignores the `max`, `allow`, and `location` methods.
+-->
+> [!NOTE]
+> GroqはGPT-OSSモデルでのみWeb検索をサポートし、`max`、`allow`、`location`メソッドを無視します。
 
 <a name="web-fetch"></a>
 <!-- #### Web Fetch -->
@@ -1816,8 +1916,12 @@ OpenAI または Azure を使用する場合は、プロバイダオプション
 ]);
 ```
 
+<!--
 > [!NOTE]
-> Groqでは、GPT-OSSモデルのみがコード実行をサポートしています。
+> Groq only supports code execution on its GPT-OSS models.
+-->
+> [!NOTE]
+> GroqはGPT-OSSモデルでのみコード実行をサポートしています。
 
 <a name="sub-agents"></a>
 <!-- ### Sub-Agents -->
@@ -1898,8 +2002,12 @@ class RefundsAgent implements Agent, CanActAsTool, HasTools
 <!-- If a sub-agent does not implement `CanActAsTool`, Laravel will use the agent's class basename as the tool name and a generic description that asks the parent agent to pass a clear, self-contained task description. Each sub-agent invocation runs in isolation and does not receive the parent agent's conversation history. -->
 サブエージェントが `CanActAsTool` を実装していない場合、Laravel はエージェントのクラスのベース名をツール名として使用し、親エージェントに明確な自己完結型タスクの説明を渡すように要求する一般的な説明を使用します。各サブエージェントの呼び出しは独立して実行され、親エージェントの会話履歴を受け取りません。
 
+<!--
 > [!WARNING]
-> サブエージェントは現在、[human approval](#human-tool-approval) が必要なツールをサポートしていません。サブエージェントが承認を必要とするツールを使うと、処理が一時停止します。しかし、親エージェントには通常のツール結果が返されるため、アプリケーションに承認待ちであることを通知しないまま処理を続行します。承認が必要なツールは、トップレベルエージェントに登録してください。
+> Sub-agents do not currently support tools that require [human approval](#human-tool-approval). If a sub-agent's tool requires approval, the sub-agent pauses. However, the parent agent receives a normal tool result and continues its run without notifying your application of the pending approval. Register tools that require approval on the top-level agent.
+-->
+> [!WARNING]
+> サブエージェントは現在、[human approval](#human-tool-approval)を必要とするツールをサポートしていません。サブエージェントのツールに承認が必要な場合、サブエージェントは一時停止します。ただし、親エージェントは通常のツール結果を受け取り、承認待ちであることをアプリケーションに通知せずに実行を続けます。承認が必要なツールはトップレベルのエージェントに登録してください。
 
 <!-- When the parent agent is [streaming](#streaming), its sub-agents stream as well, unless they produce [structured output](#structured-output). For streaming sub-agents, the parent agent emits preliminary `ToolResult` events containing the text the sub-agent has produced so far. The tool call's final result follows these events, so you may skip preliminary events when iterating events manually: -->
 親エージェントが[streaming](#streaming)している場合、[structured output](#structured-output)を生成するサブエージェントを除き、そのサブエージェントもストリーミングします。ストリーミング中のサブエージェントについて、親エージェントはサブエージェントがそれまでに生成したテキストを含む予備の `ToolResult` イベントを出力します。ツール呼び出しの最終結果はこれらのイベントの後に続くため、イベントを手動で反復処理する場合は予備イベントをスキップできます。
@@ -2205,8 +2313,12 @@ class ComplexReasoner implements Agent
 }
 ```
 
+<!--
 > [!NOTE]
-> `UseCheapestModel` と `UseSmartestModel` が選択するモデルは、プロバイダから新しいモデルがリリースされると、Laravel AI SDK のリリースごとに変更される場合があります。モデルを切り替えると、挙動の変化、非推奨のパラメータ、コストの大幅な違いが生じる可能性があります。安定した予測可能なモデルと料金を求める場合は、`Model` 属性を使ってモデルを明示してください。
+> The underlying model selected by `UseCheapestModel` and `UseSmartestModel` may change between releases of the Laravel AI SDK as providers release new models. Switching models can introduce behavioral changes, deprecated parameters, and significant cost differences. If you need a stable, predictable model and pricing, specify the model explicitly using the `Model` attribute.
+-->
+> [!NOTE]
+> `UseCheapestModel`と`UseSmartestModel`によって選択される基盤モデルは、プロバイダが新しいモデルをリリースするにつれて、Laravel AI SDKのリリース間で変更される可能性があります。モデルを切り替えると、動作の変更、パラメータの非推奨化、大幅なコストの違いが生じる可能性があります。安定した予測可能なモデルと料金が必要な場合は、`Model`属性を使用してモデルを明示的に指定してください。
 
 <a name="provider-options"></a>
 <!-- ### Provider Options -->
@@ -2340,15 +2452,23 @@ class SalesCoach implements Agent
 <!-- Alternatively, Anthropic's automatic caching may be enabled via a top-level `cache_control` [provider option](#provider-options). This places a single breakpoint after the last block of the request, so the breakpoint advances as the conversation grows and each turn reads the previous turns from the cache. Both mechanisms may be combined. -->
 また、トップレベルの `cache_control` [provider option](#provider-options) を使って、Anthropic の自動キャッシュを有効にすることもできます。これによりリクエストの最後のブロックの後ろに1つのブレークポイントが設定されるため、会話が進むにつれてブレークポイントも移動し、各ターンでは直前までのターンをキャッシュから読み取ります。どちらの仕組みも組み合わせて使用できます。
 
+<!--
 > [!WARNING]
-> プロバイダはツール、指示、メッセージの順にプロンプトを構築するため、指示を1時間キャッシュする場合は、ツール定義も1時間キャッシュする必要があります。異なる期間を指定すると、`InvalidArgumentException` がスローされます。
+> Because providers build prompts in the order tools, instructions, and messages, caching instructions for an hour also requires caching tool definitions for an hour. Mixing the two throws an `InvalidArgumentException`.
+-->
+> [!WARNING]
+> プロバイダはツール、指示、メッセージの順にプロンプトを構築するため、指示を1時間キャッシュするには、ツール定義も1時間キャッシュする必要があります。両者を混在させると`InvalidArgumentException`がスローされます。
 
 <a name="human-tool-approval"></a>
 <!-- ## Human Tool Approval -->
 ## Human Tool Approval
 
+<!--
 > [!WARNING]
-> ツールの承認後に実行を再開するには、一時停止したターンの履歴を利用できる必要があります。`RemembersConversations` トレイトを使用するエージェントなど、`Conversational` エージェントを使用するか、アプリケーションのフロントエンドから [`withMessages` method](#conversation-context) を使って履歴を渡してください。どちらも行わないエージェントは、ツールが一時停止したときに `ApprovalNotResumableException` をスローします。
+> Tool approval requires the paused turn's history to be available when the run is resumed. You should either use a `Conversational` agent, such as one using the `RemembersConversations` trait, or provide the history from your application's frontend using the [`withMessages` method](#conversation-context). Agents that do neither will throw an `ApprovalNotResumableException` when a tool pauses.
+-->
+> [!WARNING]
+> ツールの承認には、実行の再開時に一時停止したターンの履歴を利用できる必要があります。`RemembersConversations`トレイトを使用するものなどの`Conversational`エージェントを使用するか、[`withMessages` method](#conversation-context)を使用してアプリケーションのフロントエンドから履歴を提供してください。どちらも行わないエージェントでは、ツールが一時停止すると`ApprovalNotResumableException`がスローされます。
 
 <!-- Tools that perform sensitive or irreversible actions may require human approval before they are executed. To make a tool approvable, implement the `Approvable` contract and use the `InteractsWithApprovals` trait. Approvable tools require approval by default: -->
 機密性の高い操作や取り消せない操作を実行するツールでは、実行前に人間の承認が必要になる場合があります。ツールを承認可能にするには、`Approvable` コントラクトを実装し、`InteractsWithApprovals` トレイトを使用します。承認可能なツールは、デフォルトで承認が必要です。
@@ -2463,8 +2583,12 @@ $response = (new FileAssistant)
     ]));
 ```
 
+<!--
 > [!WARNING]
-> 一時停止されたターンは、一時停止した参加者ではなく、会話と保留中のツール呼び出しに基づいて照合されます。そのため、ターンを再開する前に、[complete approval flow](#complete-approval-flow) の例のように会話へのアクセスを認可するか、会話ストアの `conversationBelongsTo` メソッドを使ってアクセス権を確認してください。
+> Paused turns are matched by their conversation and pending tool calls, not by the participant that paused them. Therefore, your application should authorize access to the conversation before resuming it, as demonstrated in the [complete approval flow](#complete-approval-flow), or verify access using the conversation store's `conversationBelongsTo` method.
+-->
+> [!WARNING]
+> 一時停止したターンは、それを一時停止した参加者ではなく、会話と承認待ちのツール呼び出しによって照合されます。そのため、[complete approval flow](#complete-approval-flow)に示すように、会話を再開する前にアプリケーションでその会話へのアクセスを認可するか、会話ストアの`conversationBelongsTo`メソッドを使用してアクセスを検証してください。
 
 <!-- The boolean values `true` and `false` may be used as shorthand for approval and rejection. Every pending tool call must receive a decision. Unknown, missing, or previously resolved tool call IDs will cause an `ApprovalMismatchException` to be thrown. You may provide a default for calls without an explicit decision using the `approveRemaining` or `rejectRemaining` methods: -->
 ブール値の `true` と `false` は、それぞれ承認と拒否の略記として使用できます。保留中のすべてのツール呼び出しには、判定を与える必要があります。不明なツール呼び出し ID、判定が指定されていないツール呼び出し ID、またはすでに解決済みのツール呼び出し ID があると、`ApprovalMismatchException` がスローされます。明示的な判定がない呼び出しに対しては、`approveRemaining` または `rejectRemaining` メソッドを使用してデフォルトの判定を指定できます。
@@ -2888,8 +3012,12 @@ Document::fromString('Laravel is a PHP framework.', 'text/plain');
 Document::fromUpload($request->file('report'));
 ```
 
+<!--
 > [!NOTE]
-> VoyageAI では、1つのリクエスト内でリモート URL のメディアと Base64 エンコードされたメディアを混在させることはできません。ローカルファイル、保存済みファイル、アップロードされたファイルは Base64 エンコードされたコンテンツとして送信されます。テキスト入力は、どちらのメディアソースとも組み合わせられます。利用可能なマルチモーダルモデルと入力については、プロバイダのドキュメントを確認してください。
+> VoyageAI does not allow remote URL media and Base64-encoded media to be mixed in a single request. Local, stored, and uploaded files are sent as Base64-encoded content, and text inputs may be combined with either media source. Consult your provider's documentation to determine which multimodal models and inputs are available.
+-->
+> [!NOTE]
+> VoyageAIでは、リモート URLのメディアとBase64エンコードされたメディアを単一のリクエストに混在させることはできません。ローカルファイル、保存済みファイル、アップロードされたファイルはBase64エンコードされたコンテンツとして送信され、テキスト入力はどちらのメディアソースとも組み合わせることができます。利用可能なマルチモーダルモデルと入力については、プロバイダのドキュメントを確認してください。
 
 <a name="querying-embeddings"></a>
 <!-- ### Querying Embeddings -->
@@ -2969,8 +3097,12 @@ $documents = Document::query()
 <!-- If you would like to give an agent the ability to perform similarity searches as a tool, check out the [Similarity Search](#similarity-search) tool documentation. -->
 エージェントにツールとして類似性検索を実行できるようにしたい場合は、[Similarity Search](#similarity-search) ツールのドキュメントを確認してください。
 
+<!--
 > [!NOTE]
-> ベクトルクエリは現在、`pgvector` 拡張機能を使用する PostgreSQL 接続、またはネイティブのベクトルサポートを備えた MariaDB 11.7 以降で利用できます。
+> Vector queries are currently supported on PostgreSQL connections using the `pgvector` extension, or on MariaDB 11.7 or later using its native vector support.
+-->
+> [!NOTE]
+> ベクトルクエリは現在、`pgvector`拡張機能を使用するPostgreSQL接続、またはネイティブのベクトルサポートを使用するMariaDB 11.7以降でサポートされています。
 
 <a name="caching-embeddings"></a>
 <!-- ### Caching Embeddings -->
@@ -3099,8 +3231,12 @@ $reranked = $posts->rerank(
 <!-- ## Classification -->
 ## Classification
 
+<!--
 > [!WARNING]
-> 分類機能は現在実験的な機能であり、AI SDK の今後のマイナーリリースで API が変更される可能性があります。
+> Classification is currently experimental and its API may change in future minor releases of the AI SDK.
+-->
+> [!WARNING]
+> 分類は現在実験的な機能であり、そのAPIはAI SDKの今後のマイナーリリースで変更される可能性があります。
 
 <!-- Classification allows you to ask a fixed set of questions about a given string or array of data and receive a typed answer, backed by a probability, for each question instead of free-form text. This is useful for routing, moderation, and scoring, where you need to compare an answer against a threshold or make assertions about it in your tests. -->
 Classification を使うと、指定した文字列またはデータ配列に対してあらかじめ定めた質問を行い、自由形式のテキストではなく、各質問への型付きの回答とその確率を受け取れます。これは、回答をしきい値と比較したり、テストで回答をアサーションしたりする必要があるルーティング、モデレーション、スコアリングに役立ちます。
@@ -3500,8 +3636,8 @@ $document->id;
 $document->fileId;
 ```
 
-> [!NOTE]
-> 通常、保存済みのファイルをベクトルストアに追加すると、返されるドキュメント ID は以前に割り当てられた ID と一致します。ただし、ベクトルストレージプロバイダによっては、新しい別の「ドキュメント ID」を返す場合があります。そのため、後で参照できるよう、両方の ID をデータベースに保存しておくことをおすすめします。
+<!-- > **Note:** Typically, when adding previously stored files to vector stores, the returned document ID will match the file's previously assigned ID; however, some vector storage providers may return a new, different "document ID". Therefore, it's recommended that you always store both IDs in your database for future reference. -->
+> **Note:** 通常、保存済みのファイルをベクトルストアに追加すると、返されるドキュメント ID はファイルに以前割り当てられた ID と一致します。ただし、ベクトルストレージのプロバイダによっては、新しい別の「ドキュメント ID」が返される場合があります。そのため、後で参照できるよう、両方の ID を常にデータベースに保存することをおすすめします。
 
 <!-- When adding a file to a Gemini store, Laravel waits for the import to finish so that the document is searchable once the call returns. A `Laravel\Ai\Exceptions\AiException` will be thrown if the import fails or exceeds five minutes, so you may wish to add Gemini files from a [queued job](/docs/13.x/queues). -->
 Gemini ストアにファイルを追加すると、Laravel はインポートが完了するまで待機するため、呼び出しが返ると同時にドキュメントを検索できます。インポートに失敗した場合や5分を超えた場合は `Laravel\Ai\Exceptions\AiException` がスローされるため、Gemini ファイルは [queued job](/docs/13.x/queues) から追加するとよいでしょう。
@@ -3529,6 +3665,48 @@ $store->remove('file_id');
 
 ```php
 $store->remove('file_abc123', deleteFile: true);
+```
+
+<a name="listing-store-documents"></a>
+<!-- ### Listing Store Documents -->
+### Listing Store Documents
+
+<!-- **Supported providers:** OpenAI, Azure, Gemini -->
+**対応プロバイダ:** OpenAI, Azure, Gemini
+
+<!-- To list the documents in a store, use the `documents` method. This method returns a [lazy collection](/docs/13.x/collections#lazy-collections), so each page of documents is only requested from the provider as you iterate over the collection: -->
+ストア内のドキュメントを一覧表示するには、`documents` メソッドを使用します。このメソッドは [lazy collection](/docs/13.x/collections#lazy-collections) を返すため、コレクションを反復処理する際に、ドキュメントの各ページが必要に応じてプロバイダにリクエストされます。
+
+```php
+use Laravel\Ai\Stores;
+
+$store = Stores::get('store_id');
+
+foreach ($store->documents() as $document) {
+    $document->id;
+    $document->fileId;
+    $document->status;
+    $document->metadata;
+}
+```
+
+<!-- The `status` property is a `Laravel\Ai\Enums\StoreDocumentStatus` enum value of `Completed`, `Pending`, or `Failed`, or `null` if the provider does not report a status. You may use the `completed` method to determine if the provider has finished processing a document. Any metadata that was attached when the file was added is returned as an array. -->
+`status` プロパティは、`Completed`、`Pending`、`Failed` のいずれかの `Laravel\Ai\Enums\StoreDocumentStatus` enum 値です。プロバイダがステータスを報告しない場合は `null` です。プロバイダがドキュメントの処理を完了したかどうかは、`completed` メソッドで確認できます。ファイルの追加時に付加されたメタデータは、配列として返されます。
+
+<!-- A document's ID is not always the same as the ID of the file it was created from, so you should pass the document itself, or its `id`, to the `remove` method. Gemini does not return the ID of the original file, so the `fileId` property will be `null` for Gemini stores. -->
+ドキュメントの ID は、作成元のファイルの ID と必ずしも同じではないため、`remove` メソッドにはドキュメント自体またはその `id` を渡すようにしてください。Gemini は元のファイルの ID を返さないため、Gemini ストアでは `fileId` プロパティは `null` になります。
+
+<!-- Since removing documents changes the pages returned by the provider, you should gather the documents you wish to remove using the `collect` method before removing them: -->
+ドキュメントを削除するとプロバイダから返されるページが変わるため、削除前に `collect` メソッドを使用して削除対象のドキュメントを集めてください。
+
+```php
+use Laravel\Ai\Enums\StoreDocumentStatus;
+use Laravel\Ai\Responses\Data\StoreDocument;
+
+$store->documents()
+    ->filter(fn (StoreDocument $document) => $document->status === StoreDocumentStatus::Failed)
+    ->collect()
+    ->each(fn (StoreDocument $document) => $store->remove($document));
 ```
 
 <a name="usage"></a>
@@ -3711,8 +3889,8 @@ foreach ($response as $event) {
 $response->reasoning; // 'They asked about pricing.'
 ```
 
-> [!NOTE]
-> 構造化出力を返すエージェントに対して `Agent::fake()` を呼び出し、偽の出力を明示的に指定していない場合、Laravel はエージェントに定義された出力スキーマに一致する偽のデータを自動的に生成します。
+<!-- > **Note:** When `Agent::fake()` is invoked on an agent that returns structured output and fake output was not explicitly provided, Laravel will automatically generate fake data that matches your agent's defined output schema. -->
+> **Note:** 構造化出力を返すエージェントで `Agent::fake()` が呼び出され、偽の出力が明示的に指定されていない場合、Laravel はエージェントに定義された出力スキーマに一致する偽のデータを自動的に生成します。
 
 <!-- After prompting the agent, you may make assertions about the prompts that were received: -->
 エージェントにプロンプトを出した後、受け取ったプロンプトについてアサーションを行うことができます。
@@ -4247,6 +4425,22 @@ $store->add(Document::fromString('Hello, World!', 'text/plain')->as('hello.txt')
 
 $store->assertAdded(fn (StorableFile $file) => $file->name() === 'hello.txt');
 $store->assertAdded(fn (StorableFile $file) => $file->content() === 'Hello, World!');
+```
+
+<!-- When store operations are faked, files added to a store are returned by the store's `documents` method, and removed files are not. You may also seed a fake store with documents using the `withDocuments` method, which accepts file IDs or `StoreDocument` instances: -->
+ストア操作を偽装すると、ストアに追加されたファイルはストアの `documents` メソッドから返され、削除されたファイルは返されません。`withDocuments` メソッドを使用して、偽のストアにドキュメントをシードすることもできます。このメソッドはファイル ID または `StoreDocument` インスタンスを受け取ります。
+
+```php
+use Laravel\Ai\Enums\StoreDocumentStatus;
+use Laravel\Ai\Responses\Data\StoreDocument;
+use Laravel\Ai\Stores;
+
+Stores::fake()->withDocuments('store_id', [
+    'file_id',
+    new StoreDocument('document_id', status: StoreDocumentStatus::Pending),
+]);
+
+$documents = Stores::get('store_id')->documents();
 ```
 
 <a name="events"></a>

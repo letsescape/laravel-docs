@@ -48,8 +48,19 @@ Laravel のデータベース クエリビルダは、データベース クエ�
 <!-- The Laravel query builder uses PDO parameter binding to protect your application against SQL injection attacks. There is no need to clean or sanitize strings passed to the query builder as query bindings. -->
 Laravel クエリビルダは、PDO パラメーター バインディングを使用して、アプリケーションを SQL インジェクション攻撃から保護します。クエリ バインディングとしてクエリビルダに渡される文字列をクリーンアップまたはサニタイズする必要はありません。
 
+<!--
 > [!WARNING]
-> PDOはカラム名のバインドをサポートしていません。そのため、「order by」句のカラムを含め、クエリで参照するカラム名をユーザー入力によって決定できるようにしてはいけません。
+> PDO does not support binding column names. Therefore, you should never allow user input to dictate the column names referenced by your queries, including "order by" columns.
+-->
+> [!WARNING]
+> PDOはカラム名のバインドをサポートしていません。そのため、「order by」のカラムを含め、クエリで参照するカラム名をユーザー入力によって決定できるようにしてはいけません。
+
+<!--
+> [!WARNING]
+> Only the value of a where clause is bound as a query parameter. When passing user input to a method that accepts both an operator and a value, such as `whereNot`, `whereRelation`, or `wherePivot`, you should always specify the operator explicitly. For example, use `whereNot('email', '=', $email)` instead of `whereNot('email', $email)`. When the operator is omitted, these methods may interpret a value such as `<>` as the operator.
+-->
+> [!WARNING]
+> クエリパラメータとしてバインドされるのは、where句の値のみです。`whereNot`、`whereRelation`、`wherePivot`のように演算子と値の両方を受け取るメソッドにユーザー入力を渡す場合は、必ず演算子を明示的に指定してください。たとえば、`whereNot('email', $email)`の代わりに`whereNot('email', '=', $email)`を使用します。演算子を省略すると、これらのメソッドは`<>`のような値を演算子として解釈する場合があります。
 
 <a name="running-database-queries"></a>
 <!-- ## Running Database Queries -->
@@ -97,8 +108,12 @@ foreach ($users as $user) {
 }
 ```
 
+<!--
 > [!NOTE]
-> Laravel のコレクションには、データのマッピングや縮約に使える非常に強力なメソッドが数多く用意されています。Laravel のコレクションについて詳しくは、[collection documentation](/docs/13.x/collections)を参照してください。
+> Laravel collections provide a variety of extremely powerful methods for mapping and reducing data. For more information on Laravel collections, check out the [collection documentation](/docs/13.x/collections).
+-->
+> [!NOTE]
+> Laravelのコレクションは、データのマッピングや集約に使用できる非常に強力なメソッドを多数提供しています。Laravelのコレクションの詳細については、[collection documentation](/docs/13.x/collections)を参照してください。
 
 <a name="retrieving-a-single-row-column-from-a-table"></a>
 <!-- #### Retrieving a Single Row / Column From a Table -->
@@ -227,8 +242,12 @@ DB::table('users')->where(function ($query) {
 });
 ```
 
+<!--
 > [!WARNING]
-> チャンクコールバック内でレコードを更新または削除する場合、主キーや外部キーを変更するとチャンククエリに影響する可能性があります。その結果、チャンク処理の結果に含まれないレコードが発生するおそれがあります。
+> When updating or deleting records inside the chunk callback, any changes to the primary key or foreign keys could affect the chunk query. This could potentially result in records not being included in the chunked results.
+-->
+> [!WARNING]
+> チャンクのコールバック内でレコードを更新または削除する場合、主キーや外部キーを変更すると、チャンクのクエリに影響する可能性があります。その結果、レコードがチャンク処理の結果に含まれなくなる可能性があります。
 
 <a name="streaming-results-lazily"></a>
 <!-- ### Streaming Results Lazily -->
@@ -257,8 +276,12 @@ DB::table('users')->where('active', false)
     });
 ```
 
+<!--
 > [!WARNING]
-> レコードを反復処理しながら更新または削除する場合、主キーや外部キーを変更するとチャンククエリに影響する可能性があります。その結果、レコードが結果に含まれなくなる可能性があります。
+> When updating or deleting records while iterating over them, any changes to the primary key or foreign keys could affect the chunk query. This could potentially result in records not being included in the results.
+-->
+> [!WARNING]
+> レコードを反復処理しながら更新または削除する場合、主キーや外部キーを変更すると、チャンクのクエリに影響する可能性があります。その結果、レコードが結果に含まれなくなる可能性があります。
 
 <a name="aggregates"></a>
 <!-- ### Aggregates -->
@@ -351,8 +374,12 @@ $users = DB::table('users')
     ->get();
 ```
 
+<!--
 > [!WARNING]
-> Raw ステートメントは文字列としてクエリに挿入されるため、SQL インジェクションの脆弱性を生じさせないよう十分に注意してください。
+> Raw statements will be injected into the query as strings, so you should be extremely careful to avoid creating SQL injection vulnerabilities.
+-->
+> [!WARNING]
+> 生のステートメントは文字列としてクエリに挿入されるため、SQLインジェクションの脆弱性を生じさせないよう細心の注意を払う必要があります。
 
 <a name="raw-methods"></a>
 <!-- ### Raw Methods -->
@@ -530,8 +557,12 @@ $users = DB::table('users')
 <!-- #### Lateral Joins -->
 #### Lateral Joins
 
+<!--
 > [!WARNING]
-> Lateral join は現在、PostgreSQL、MySQL >= 8.0.14、SQL Server でサポートされています。
+> Lateral joins are currently supported by PostgreSQL, MySQL >= 8.0.14, and SQL Server.
+-->
+> [!WARNING]
+> Lateral joinは現在、PostgreSQL、MySQL >= 8.0.14、SQL Serverでサポートされています。
 
 <!-- You may use the `joinLateral` and `leftJoinLateral` methods to perform a "lateral join" with a subquery. Each of these methods receives two arguments: the subquery and its table alias. The join condition(s) should be specified within the `where` clause of the given subquery. Lateral joins are evaluated for each row and can reference columns outside the subquery. -->
 `joinLateral` メソッドと `leftJoinLateral` メソッドを使用して、サブクエリとの「横結合」を実行できます。これらの各メソッドは、サブクエリとそのテーブル エイリアスの 2 つの引数を受け取ります。結合条件は、指定されたサブクエリの `where` 句内で指定する必要があります。横方向結合は行ごとに評価され、サブクエリの外部の列を参照できます。
@@ -638,11 +669,19 @@ $users = DB::table('users')->where([
 ])->get();
 ```
 
+<!--
 > [!WARNING]
-> PDO はカラム名のバインドをサポートしていません。そのため、クエリで参照するカラム名（「order by」句のカラムを含む）をユーザー入力で決められるようにしてはいけません。
+> PDO does not support binding column names. Therefore, you should never allow user input to dictate the column names referenced by your queries, including "order by" columns.
+-->
+> [!WARNING]
+> PDOはカラム名のバインドをサポートしていません。そのため、「order by」のカラムを含め、クエリで参照するカラム名をユーザー入力によって決定できるようにしてはいけません。
 
+<!--
 > [!WARNING]
-> MySQL と MariaDB は、文字列と数値を比較するときに文字列を自動的に整数へ型変換します。この処理では、数値以外の文字列が `0` に変換されるため、予期しない結果につながる可能性があります。たとえば、テーブルの `secret` カラムに `aaa` という値があり、`User::where('secret', 0)` を実行すると、その行が返されます。これを避けるには、クエリで使用する前に、すべての値を適切な型へ型変換してください。
+> MySQL and MariaDB automatically typecast strings to integers in string-number comparisons. In this process, non-numeric strings are converted to `0`, which can lead to unexpected results. For example, if your table has a `secret` column with a value of `aaa` and you run `User::where('secret', 0)`, that row will be returned. To avoid this, ensure all values are typecast to their appropriate types before using them in queries.
+-->
+> [!WARNING]
+> MySQL と MariaDB は、文字列と数値の比較時に文字列を自動的に整数へ型変換します。この過程で、数値以外の文字列は `0` に変換されるため、予期しない結果になることがあります。例えば、テーブルに値が `aaa` である `secret` カラムがあり、`User::where('secret', 0)` を実行すると、その行が返されます。これを避けるには、クエリで値を使用する前に、すべての値を適切な型に変換してください。
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->
@@ -680,8 +719,12 @@ $users = DB::table('users')
 select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 ```
 
+<!--
 > [!WARNING]
-> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
+> You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
+-->
+> [!WARNING]
+> グローバルスコープが適用されたときに予期しない動作を避けるため、`orWhere` の呼び出しは常にグループ化してください。
 
 <a name="where-not-clauses"></a>
 <!-- ### Where Not Clauses -->
@@ -696,6 +739,15 @@ $products = DB::table('products')
         $query->where('clearance', true)
             ->orWhere('price', '<', 10);
         })
+    ->get();
+```
+
+<!-- The `whereNot` and `orWhereNot` methods also accept a column, operator, and value: -->
+`whereNot` メソッドと `orWhereNot` メソッドは、カラム、演算子、値も受け取ります。
+
+```php
+$users = DB::table('users')
+    ->whereNot('email', '=', $email)
     ->get();
 ```
 
@@ -718,7 +770,7 @@ $users = DB::table('users')
 ```
 
 <!-- The query above will result in the following SQL: -->
-上のクエリを実行すると、次の SQL が生成されます。
+上記のクエリは、次の SQL になります。
 
 ```sql
 SELECT *
@@ -744,7 +796,7 @@ $posts = DB::table('posts')
 ```
 
 <!-- The query above will result in the following SQL: -->
-上記のクエリを実行すると、次の SQL が生成されます。
+上記のクエリは、次の SQL になります。
 
 ```sql
 SELECT *
@@ -770,7 +822,7 @@ $albums = DB::table('albums')
 ```
 
 <!-- The query above will result in the following SQL: -->
-上記のクエリを実行すると、次の SQL が生成されます。
+上記のクエリは、次の SQL になります。
 
 ```sql
 SELECT *
@@ -905,8 +957,12 @@ $users = DB::table('users')
     ->get();
 ```
 
+<!--
 > [!WARNING]
-> SQL Server では、`whereLike` の大文字と小文字を区別する検索オプションは現在サポートされていません。
+> The `whereLike` case-sensitive search option is currently not supported on SQL Server.
+-->
+> [!WARNING]
+> `whereLike` の大文字と小文字を区別する検索オプションは、現在 SQL Server ではサポートされていません。
 
 <!-- **whereIn / whereNotIn / orWhereIn / orWhereNotIn** -->
 **whereIn / whereNotIn / orWhereIn / orWhereNotIn**
@@ -951,8 +1007,12 @@ select * from comments where user_id in (
 )
 ```
 
+<!--
 > [!NOTE]
-> クエリに大量の整数バインディングを追加する場合は、`whereIntegerInRaw` または `whereIntegerNotInRaw` メソッドを使うと、メモリ使用量を大幅に削減できます。
+> If you are adding a large array of integer bindings to your query, the `whereIntegerInRaw` or `whereIntegerNotInRaw` methods may be used to greatly reduce your memory usage.
+-->
+> [!NOTE]
+> クエリに整数のバインディングを含む大きな配列を追加する場合は、`whereIntegerInRaw` または `whereIntegerNotInRaw` メソッドを使用すると、メモリ使用量を大幅に削減できます。
 
 <!-- **whereBetween / orWhereBetween** -->
 **whereBetween / orWhereBetween**
@@ -1218,8 +1278,12 @@ $users = DB::table('users')
 select * from users where name = 'John' and (votes > 100 or title = 'Admin')
 ```
 
+<!--
 > [!WARNING]
-> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
+> You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
+-->
+> [!WARNING]
+> グローバルスコープが適用されたときに予期しない動作が発生しないように、`orWhere`の呼び出しは常にグループ化してください。
 
 <a name="advanced-where-clauses"></a>
 <!-- ## Advanced Where Clauses -->
@@ -1303,8 +1367,12 @@ $incomes = Income::where('amount', '<', function (Builder $query) {
 <!-- ### Full Text Where Clauses -->
 ### Full Text Where Clauses
 
+<!--
 > [!WARNING]
-> フルテキストの where 句は現在、MariaDB、MySQL、PostgreSQL でサポートされています。
+> Full text where clauses are currently supported by MariaDB, MySQL, and PostgreSQL.
+-->
+> [!WARNING]
+> 全文検索のwhere句は、現在MariaDB、MySQL、PostgreSQLでサポートされています。
 
 <!-- The `whereFullText` and `orWhereFullText` methods may be used to add full text "where" clauses to a query for columns that have [full text indexes](/docs/13.x/migrations#available-index-types). These methods will be transformed into the appropriate SQL for the underlying database system by Laravel. For example, a `MATCH AGAINST` clause will be generated for applications utilizing MariaDB or MySQL: -->
 `whereFullText` メソッドと `orWhereFullText` メソッドを使用すると、[full text indexes](/docs/13.x/migrations#available-index-types) が設定されたカラムを対象とするクエリに、フルテキスト検索用の「where」句を追加できます。Laravel は、これらのメソッドを使用して、基盤となるデータベースシステムに適した SQL に変換します。たとえば、MariaDB または MySQL を使用するアプリケーションでは、`MATCH AGAINST` 句が生成されます。
@@ -1319,8 +1387,12 @@ $users = DB::table('users')
 <!-- ### Vector Similarity Clauses -->
 ### Vector Similarity Clauses
 
+<!--
 > [!NOTE]
-> ベクトル類似度の条件は、現在、`pgvector` 拡張機能を使用する PostgreSQL 接続と、MariaDB 11.7 以降でサポートされています。ベクトルのカラムとインデックスの定義については、[migration documentation](/docs/13.x/migrations#available-column-types)を参照してください。
+> Vector similarity clauses are currently supported on PostgreSQL connections using the `pgvector` extension and MariaDB 11.7 or later. For information on defining vector columns and indexes, consult the [migration documentation](/docs/13.x/migrations#available-column-types).
+-->
+> [!NOTE]
+> ベクトル類似度句は、現在`pgvector`拡張機能を使用するPostgreSQL接続とMariaDB 11.7以降でサポートされています。ベクトルカラムとインデックスの定義については、[migration documentation](/docs/13.x/migrations#available-column-types)を参照してください。
 
 <!-- The `whereVectorSimilarTo` method filters results by cosine similarity to a given vector and orders the results by relevance. The `minSimilarity` threshold should be a value between `0.0` and `1.0`, where `1.0` is identical: -->
 `whereVectorSimilarTo` メソッドは、指定されたベクトルに対するコサイン類似度によって結果をフィルター処理し、関連性によって結果を順序付けします。 `minSimilarity` しきい値は、`0.0` と `1.0` の間の値である必要があります。ここで、`1.0` は同一です。
@@ -1642,8 +1714,12 @@ $id = DB::table('users')->insertGetId(
 );
 ```
 
+<!--
 > [!WARNING]
-> PostgreSQLを使用する場合、`insertGetId` メソッドは自動インクリメントするカラムの名前が `id` であることを前提とします。別の「sequence」からIDを取得する場合は、`insertGetId` メソッドの第2引数としてカラム名を渡してください。
+> When using PostgreSQL the `insertGetId` method expects the auto-incrementing column to be named `id`. If you would like to retrieve the ID from a different "sequence", you may pass the column name as the second parameter to the `insertGetId` method.
+-->
+> [!WARNING]
+> PostgreSQLを使用する場合、`insertGetId`メソッドは自動インクリメントカラムの名前が`id`であることを前提としています。別の「シーケンス」からIDを取得する場合は、`insertGetId`メソッドの第2引数にカラム名を渡せます。
 
 <a name="upserts"></a>
 <!-- ### Upserts -->
@@ -1666,8 +1742,12 @@ DB::table('flights')->upsert(
 <!-- In the example above, Laravel will attempt to insert two records. If a record already exists with the same `departure` and `destination` column values, Laravel will update that record's `price` column. -->
 上の例では、Laravel は 2 つのレコードを挿入しようとします。同じ `departure` 列値と `destination` 列値を持つレコードがすでに存在する場合、Laravel はそのレコードの `price` 列を更新します。
 
+<!--
 > [!WARNING]
-> SQL Server を除くすべてのデータベースでは、`upsert` メソッドの 2 番目の引数の列に「プライマリ」または「一意」インデックスが必要です。さらに、MariaDB および MySQL データベース ドライバは、`upsert` メソッドの 2 番目の引数を無視し、常にテーブルの「プライマリ」インデックスと「一意」インデックスを使用して既存のレコードを検出します。
+> All databases except SQL Server require the columns in the second argument of the `upsert` method to have a "primary" or "unique" index. In addition, the MariaDB and MySQL database drivers ignore the second argument of the `upsert` method and always use the "primary" and "unique" indexes of the table to detect existing records.
+-->
+> [!WARNING]
+> SQL Server以外のすべてのデータベースでは、`upsert`メソッドの第2引数で指定するカラムに「primary」または「unique」インデックスが必要です。また、MariaDBとMySQLのデータベースドライバは、`upsert`メソッドの第2引数を無視し、既存のレコードを検出するために常にテーブルの「primary」および「unique」インデックスを使用します。
 
 <a name="update-statements"></a>
 <!-- ## Update Statements -->

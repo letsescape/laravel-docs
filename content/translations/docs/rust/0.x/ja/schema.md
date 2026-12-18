@@ -32,13 +32,13 @@
 データベースエンジンごとに `CREATE TABLE` や `ALTER TABLE` のDDL構文が少し異なるため、PostgreSQL向けの生のスキーマSQLがローカルテストのSQLiteでは失敗する場合があります。Laravelのスキーマビルダでは、Rustでテーブル、カラム、インデックスを一度定義するだけで、PostgreSQL、MySQL、MariaDB、SQLiteに応じたSQLを生成できます。
 
 <!-- Most schema changes live inside [migrations](migrations.md). You may call `schema()` on the migration's transaction to create or alter tables: -->
-スキーマの変更は通常[migrations](migrations.md)内に記述します。マイグレーションのトランザクションで `schema()` を呼び出し、テーブルの作成や変更を行えます。
+ほとんどのスキーマ変更は[migrations](migrations.md)内に記述します。マイグレーションのトランザクションで`schema()`を呼び出して、テーブルを作成または変更できます。
 
 ```rust
 // database/migrations/2026_10_27_143000_create_posts_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             table.id();
@@ -56,7 +56,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Each schema operation runs when you `.await` it, so call `tx.schema()` again for each additional statement inside your migration's `migrate` function: -->
-各スキーマ操作は `.await` で実行されるため、マイグレーションの `migrate` 関数内で文を追加するたびに `tx.schema()` を呼び出してください。
+各スキーマ操作は`.await`すると実行されるため、マイグレーションの`migrate`関数内でステートメントを追加するたびに、`tx.schema()`を再度呼び出します。
 
 ```rust
 tx.schema().drop_if_exists("drafts").await?;
@@ -131,13 +131,22 @@ tx.schema().drop_if_exists("drafts").await?;
 <!-- You may configure these table options inside `create`. MySQL and MariaDB honor all of them, while other databases ignore options they do not support: -->
 `create` 内で次のテーブルオプションを指定できます。MySQLとMariaDBはすべてを反映し、他のデータベースは対応しないオプションを無視します。
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `table.temporary()` | Creates a temporary table, which only this database session sees |
+| `table.engine("InnoDB")` | Sets the MySQL and MariaDB storage engine |
+| `table.charset("utf8mb4")` | Sets the MySQL and MariaDB default character set |
+| `table.collation("utf8mb4_unicode_ci")` | Sets the MySQL and MariaDB default collation |
+| `table.comment("Blog posts")` | Adds a comment on PostgreSQL, MySQL, and MariaDB. It works in `alter` too |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `table.temporary()` | 現在のデータベースセッションだけが参照できる一時テーブルを作成 |
-| `table.engine("InnoDB")` | MySQLとMariaDBのストレージエンジンを設定 |
-| `table.charset("utf8mb4")` | MySQLとMariaDBのデフォルト文字セットを設定 |
-| `table.collation("utf8mb4_unicode_ci")` | MySQLとMariaDBのデフォルト照合順序を設定 |
-| `table.comment("Blog posts")` | PostgreSQL、MySQL、MariaDBでコメントを追加。`alter` でも使用可能 |
+| `table.temporary()` | このデータベースセッションからのみ参照できる一時テーブルを作成します |
+| `table.engine("InnoDB")` | MySQLとMariaDBのストレージエンジンを設定します |
+| `table.charset("utf8mb4")` | MySQLとMariaDBのデフォルトの文字セットを設定します |
+| `table.collation("utf8mb4_unicode_ci")` | MySQLとMariaDBのデフォルトの照合順序を設定します |
+| `table.comment("Blog posts")` | PostgreSQL、MySQL、MariaDBでコメントを追加します。`alter`でも動作します |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -150,57 +159,107 @@ tx.schema().drop_if_exists("drafts").await?;
 <!-- The schema builder provides methods for adding every common column type to your table blueprint. Unless noted with `()`, each method accepts the column's name: -->
 スキーマビルダは、一般的なカラム型をテーブルのBlueprintに追加するメソッドを提供します。`()` と記したものを除き、各メソッドはカラム名を受け取ります。
 
+<!--
+| Method | Column |
+| --- | --- |
+| `id()` | An auto-incrementing big integer primary key named `id` |
+| `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | An auto-incrementing integer primary key of that size |
+| `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | An integer of that size |
+| `float`, `double` | A floating-point number |
+| `decimal(name, total, places)` | An exact decimal with `total` digits, `places` of them after the decimal point |
+| `boolean` | A boolean |
+| `char`, `string` | Text of up to 255 characters. Set another length with `.length(n)` |
+| `tiny_text`, `text`, `medium_text`, `long_text` | Longer text. Only MySQL and MariaDB distinguish the sizes |
+| `enumeration(name, ["draft", "published"])` | Text restricted to the listed allowed values |
+| `set(name, values)` | A MySQL and MariaDB `set` |
+| `json`, `jsonb` | A JSON document. Only PostgreSQL distinguishes `jsonb` |
+| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz` |
+| `date_time` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
+| `timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
+| `timestamps()` | Nullable `created_at` and `updated_at` timestamps |
+| `soft_deletes()` | A nullable `deleted_at` timestamp |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | The same columns with a time zone: `timestamp with time zone` on PostgreSQL, and the same as `timestamp` on other databases |
+| `year` | A year |
+| `binary` | Binary data |
+| `uuid`, `ulid` | A UUID or ULID |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | A key of another table, ready for [a foreign key](#foreign-keys) |
+| `ip_address`, `mac_address` | A network address, stored as text |
+| `geometry`, `geography` | A spatial value. PostgreSQL needs the PostGIS extension |
+| `vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
+| `morphs`, `uuid_morphs`, `ulid_morphs`, and their `nullable_` forms | `{name}_type` and `{name}_id` columns with an index on both |
+| `remember_token()` | A nullable `remember_token` of 100 characters |
+-->
 | メソッド | カラム |
 | --- | --- |
-| `id()` | `id` という名前の自動増分の大きな整数の主キー |
-| `increments`、`big_increments`、`medium_increments`、`small_increments`、`tiny_increments` | 対応するサイズの自動増分整数の主キー |
-| `integer`、`big_integer`、`medium_integer`、`small_integer`、`tiny_integer` | 対応するサイズの整数 |
-| `float`、`double` | 浮動小数点数 |
-| `decimal(name, total, places)` | 全体が `total` 桁、そのうち小数部が `places` 桁の正確な十進数 |
+| `id()` | `id`という名前の自動インクリメントする大きな整数の主キー |
+| `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | 指定されたサイズの自動インクリメントする整数の主キー |
+| `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | 指定されたサイズの整数 |
+| `float`, `double` | 浮動小数点数 |
+| `decimal(name, total, places)` | 全`total`桁で、小数点以下が`places`桁の厳密な小数 |
 | `boolean` | 真偽値 |
-| `char`、`string` | 最大255文字のテキスト。`.length(n)` で長さを変更 |
-| `tiny_text`、`text`、`medium_text`、`long_text` | 長いテキスト。サイズを区別するのはMySQLとMariaDBのみ |
-| `enumeration(name, ["draft", "published"])` | 列挙した許可値に制限したテキスト |
-| `set(name, values)` | MySQLとMariaDBの `set` |
-| `json`、`jsonb` | JSONドキュメント。`jsonb` を区別するのはPostgreSQLのみ |
-| `date`、`time`、`time_tz` | 暦の日付または時刻。`time_tz` のタイムゾーンを保存するのはPostgreSQLのみ |
-| `date_time` | 場所にかかわらず9時の予定など、タイムゾーンのない暦上の日付と時刻 |
-| `timestamp` | LaravelがUTCで書き込む時点。PostgreSQLは `timestamp`、MySQL、MariaDB、SQLiteは `datetime` |
-| `timestamps()` | NULL許容の `created_at` と `updated_at` タイムスタンプ |
-| `soft_deletes()` | NULL許容の `deleted_at` タイムスタンプ |
+| `char`, `string` | 最大255文字のテキスト。`.length(n)`で別の長さを設定できます |
+| `tiny_text`, `text`, `medium_text`, `long_text` | より長いテキスト。サイズを区別するのはMySQLとMariaDBのみです |
+| `enumeration(name, ["draft", "published"])` | 列挙された許可値に制限されたテキスト |
+| `set(name, values)` | MySQLとMariaDBの`set` |
+| `json`, `jsonb` | JSONドキュメント。`jsonb`を区別するのはPostgreSQLのみです |
+| `date`, `time`, `time_tz` | 暦上の日付または時刻。`time_tz`のタイムゾーンを保存するのはPostgreSQLのみです |
+| `date_time` | タイムゾーンを持たない時計上の日付と時刻。例えば、場所に関係なく9:00に予定された約束です |
+| `timestamp` | ある時点を表し、LaravelがUTCで書き込む値。PostgreSQLでは`timestamp`、MySQL、MariaDB、SQLiteでは`datetime`です |
+| `timestamps()` | nullを許容する`created_at`と`updated_at`のタイムスタンプ |
+| `soft_deletes()` | nullを許容する`deleted_at`タイムスタンプ |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | タイムゾーン付きの同じカラム。PostgreSQLでは`timestamp with time zone`、他のデータベースでは`timestamp`と同じです |
 | `year` | 年 |
 | `binary` | バイナリデータ |
-| `uuid`、`ulid` | UUIDまたはULID |
-| `foreign_id`、`foreign_uuid`、`foreign_ulid` | 外部キーに使う別テーブルのキー（[a foreign key](#foreign-keys)） |
-| `ip_address`、`mac_address` | テキストで保存するネットワークアドレス |
-| `geometry`、`geography` | 空間値。PostgreSQLではPostGIS拡張が必要 |
+| `uuid`, `ulid` | UUIDまたはULID |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | [a foreign key](#foreign-keys)に対応した、別のテーブルのキー |
+| `ip_address`, `mac_address` | テキストとして保存されるネットワークアドレス |
+| `geometry`, `geography` | 空間値。PostgreSQLにはPostGIS拡張が必要です |
 | `vector(name, dimensions)` | [vector columns](#vector-columns)用の固定長の埋め込み |
-| `morphs`、`uuid_morphs`、`ulid_morphs` と各 `nullable_` 形式 | 両方にインデックスを持つ `{name}_type` と `{name}_id` カラム |
-| `remember_token()` | NULL許容の100文字の `remember_token` |
+| `morphs`, `uuid_morphs`, `ulid_morphs`と、それぞれの`nullable_`形式 | 両方にインデックスを設定した`{name}_type`と`{name}_id`のカラム |
+| `remember_token()` | nullを許容する100文字の`remember_token` |
 
 <!-- Each column decodes into the same Rust type across every supported database, whether you map it onto a [model](models.md) or a [`db::FromRow`](database.md#mapping-rows-to-structs) struct: -->
 各カラムは[model](models.md)にマッピングしても、[`db::FromRow`](database.md#mapping-rows-to-structs)構造体にマッピングしても、すべての対応データベースで同じRust型にデコードされます。
 
-| カラム | Rustの型 |
+<!--
+| Columns | Rust type |
 | --- | --- |
-| `id`、`foreign_id` と整数型 | `i64` または `i32` などの小さい整数 |
+| `id`, `foreign_id`, and the integers | `i64`, or a smaller integer such as `i32` |
 | `float`, `double` | `f64` |
 | `decimal` | `laravel::numeric::Decimal` |
 | `boolean` | `bool` |
-| `char`、`string`、テキスト型、`enumeration`、`set`、`mac_address` | `String` |
-| `json`、`jsonb` | `serde_json::Value` または `db::Json<T>` で囲んだ独自の型 |
+| `char`, `string`, the text types, `enumeration`, `set`, and `mac_address` | `String` |
+| `json`, `jsonb` | `serde_json::Value`, or your own type in `db::Json<T>` |
 | `date` | `laravel::time::civil::Date` |
 | `time`, `time_tz` | `laravel::time::civil::Time` |
-| `timestamps()`、`soft_deletes()` などの日付・時刻型 | `laravel::time::Timestamp`、暦上の時刻には `civil::DateTime` |
+| `timestamps()`, `soft_deletes()`, their `_tz` forms, and the other date and time types | `laravel::time::Timestamp`, or `civil::DateTime` for a wall-clock time |
 | `year` | `i32` |
 | `binary` | `Vec<u8>` |
 | `uuid`, `foreign_uuid` | `laravel::str::Uuid` |
 | `ulid`, `foreign_ulid` | `laravel::str::Ulid` |
 | `ip_address` | `std::net::IpAddr` |
 | `vector` | `laravel::db::Vector` |
+-->
+| カラム | Rustの型 |
+| --- | --- |
+| `id`、`foreign_id`、および整数型 | `i64`、または`i32`のようなより小さい整数型 |
+| `float`、`double` | `f64` |
+| `decimal` | `laravel::numeric::Decimal` |
+| `boolean` | `bool` |
+| `char`、`string`、テキスト型、`enumeration`、`set`、および`mac_address` | `String` |
+| `json`、`jsonb` | `serde_json::Value`、または`db::Json<T>`内の独自の型 |
+| `date` | `laravel::time::civil::Date` |
+| `time`、`time_tz` | `laravel::time::civil::Time` |
+| `timestamps()`、`soft_deletes()`、それらの`_tz`形式、およびその他の日付と時刻の型 | `laravel::time::Timestamp`、または壁時計の時刻には`civil::DateTime` |
+| `year` | `i32` |
+| `binary` | `Vec<u8>` |
+| `uuid`、`foreign_uuid` | `laravel::str::Uuid` |
+| `ulid`、`foreign_ulid` | `laravel::str::Ulid` |
+| `ip_address` | `std::net::IpAddr` |
+| `vector` | `laravel::db::Vector` |
 
 <!-- When a column is marked `.nullable()`, wrap its corresponding Rust field type in `Option<T>`. -->
-カラムを `.nullable()` にした場合、対応するRustのフィールド型を `Option<T>` で囲んでください。
+カラムが`.nullable()`としてマークされている場合は、対応する Rust のフィールド型を`Option<T>`でラップします。
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
@@ -217,24 +276,44 @@ tx.schema()
     .await?;
 ```
 
+<!--
+| Modifier | Effect |
+| --- | --- |
+| `.nullable()` | Allows NULL |
+| `.default(value)` | Sets a column's [default value](#defaults) when omitted on insert |
+| `.use_current()` | Defaults a date or time column to the current time |
+| `.use_current_on_update()` | On MySQL and MariaDB, sets a timestamp to the current time whenever its row changes |
+| `.stored_as(expr)`, `.virtual_as(expr)` | Defines a [generated column](#generated-columns) |
+| `.unsigned()` | Makes an integer unsigned on MySQL and MariaDB |
+| `.auto_increment()` | Makes an integer auto-incrementing, which also makes it the primary key |
+| `.starting_value(1000)` | Sets the first value of an auto-incrementing column on PostgreSQL, MySQL, and MariaDB |
+| `.length(n)` | Sets the length of a `string`, `char`, or `binary` column |
+| `.precision(n)` | Sets the fractional digits of seconds for a time column (overriding the connection's [time precision](database.md#time-precision)), or sets the bits of a float |
+| `.comment(text)` | Adds a comment on PostgreSQL, MySQL, and MariaDB |
+| `.charset(name)`, `.collation(name)` | Sets a text column's character set on MySQL and MariaDB, or its collation |
+| `.after(column)`, `.first()` | Places a new column on MySQL and MariaDB |
+| `.invisible()` | Leaves the column out of `select *` on MySQL and MariaDB |
+| `.instant()`, `.lock(Lock::None)` | On MySQL and MariaDB, alters [large tables](#changing-large-tables) without copying rows or blocking writes |
+| `.primary()`, `.unique()`, `.index()`, `.full_text()`, `.spatial_index()` | Adds an [index](#indexes) on the column |
+-->
 | 修飾子 | 効果 |
 | --- | --- |
-| `.nullable()` | NULLを許可 |
-| `.default(value)` | 挿入時に省略したカラムの[default value](#defaults)を設定 |
-| `.use_current()` | 日付・時刻カラムのデフォルトを現在時刻に設定 |
-| `.use_current_on_update()` | MySQLとMariaDBで、行の変更時にタイムスタンプを現在時刻に設定 |
-| `.stored_as(expr)`、`.virtual_as(expr)` | [generated column](#generated-columns)を定義 |
-| `.unsigned()` | MySQLとMariaDBで整数を符号なしに設定 |
-| `.auto_increment()` | 整数を自動増分にし、主キーにも設定 |
-| `.starting_value(1000)` | PostgreSQL、MySQL、MariaDBで自動増分の開始値を設定 |
-| `.length(n)` | `string`、`char`、`binary` カラムの長さを設定 |
-| `.precision(n)` | 接続の[time precision](database.md#time-precision)を上書きして時刻カラムの秒の小数桁数を設定、または浮動小数点数のビット数を設定 |
-| `.comment(text)` | PostgreSQL、MySQL、MariaDBでコメントを追加 |
-| `.charset(name)`、`.collation(name)` | MySQLとMariaDBでテキストカラムの文字セット、または照合順序を設定 |
-| `.after(column)`、`.first()` | MySQLとMariaDBで新規カラムの位置を指定 |
-| `.invisible()` | MySQLとMariaDBで `select *` の対象からカラムを除外 |
-| `.instant()`、`.lock(Lock::None)` | MySQLとMariaDBで行のコピーや書き込みのブロックをせず[large tables](#changing-large-tables)を変更 |
-| `.primary()`、`.unique()`、`.index()`、`.full_text()`、`.spatial_index()` | カラムに[index](#indexes)を追加 |
+| `.nullable()` | NULL を許可します |
+| `.default(value)` | 挿入時に省略された場合のカラムの [default value](#defaults) を設定します |
+| `.use_current()` | 日付または時刻カラムのデフォルト値を現在時刻に設定します |
+| `.use_current_on_update()` | MySQL と MariaDB で、行が変更されるたびにタイムスタンプを現在時刻に設定します |
+| `.stored_as(expr)`, `.virtual_as(expr)` | [generated column](#generated-columns) を定義します |
+| `.unsigned()` | MySQL と MariaDB で、整数を符号なしにします |
+| `.auto_increment()` | 整数を自動インクリメントにし、主キーにも設定します |
+| `.starting_value(1000)` | PostgreSQL、MySQL、MariaDB で、自動インクリメントカラムの最初の値を設定します |
+| `.length(n)` | `string`、`char`、または `binary` カラムの長さを設定します |
+| `.precision(n)` | 時刻カラムの秒の小数桁数を設定するか（接続の [time precision](database.md#time-precision) を上書きします）、浮動小数点数のビット数を設定します |
+| `.comment(text)` | PostgreSQL、MySQL、MariaDB でコメントを追加します |
+| `.charset(name)`, `.collation(name)` | MySQL と MariaDB で、テキストカラムの文字セットまたは照合順序を設定します |
+| `.after(column)`, `.first()` | MySQL と MariaDB で新しいカラムを配置します |
+| `.invisible()` | MySQL と MariaDB で、カラムを `select *` から除外します |
+| `.instant()`, `.lock(Lock::None)` | MySQL と MariaDB で、行をコピーしたり書き込みをブロックしたりせずに [large tables](#changing-large-tables) を変更します |
+| `.primary()`, `.unique()`, `.index()`, `.full_text()`, `.spatial_index()` | カラムに [index](#indexes) を追加します |
 
 <!-- To place several new columns after a given column on MySQL and MariaDB, add them inside `table.after(column, |table| { .. })`, where each column is placed immediately after the previous column: -->
 MySQLとMariaDBで特定のカラムの後に複数のカラムを追加するには、`table.after(column, |table| { .. })` 内で定義します。各カラムは直前のカラムのすぐ後ろに配置されます。
@@ -368,14 +447,24 @@ tx.schema()
     .await?;
 ```
 
+<!--
+| Method | Index |
+| --- | --- |
+| `primary(columns)` | The primary key |
+| `unique(columns)` | A unique index |
+| `index(columns)` | An index |
+| `full_text(columns)` | A full-text index for [`db::search`](queries.md#full-text-search), on PostgreSQL, MySQL, and MariaDB |
+| `spatial_index(columns)` | A spatial index, except on SQLite |
+| `vector_index(column)` | Cosine-distance index for [vector columns](#vector-columns) |
+-->
 | メソッド | インデックス |
 | --- | --- |
 | `primary(columns)` | 主キー |
-| `unique(columns)` | ユニークインデックス |
+| `unique(columns)` | 一意インデックス |
 | `index(columns)` | インデックス |
-| `full_text(columns)` | PostgreSQL、MySQL、MariaDBの[`db::search`](queries.md#full-text-search)用全文検索インデックス |
-| `spatial_index(columns)` | SQLite以外の空間インデックス |
-| `vector_index(column)` | [vector columns](#vector-columns)用コサイン距離インデックス |
+| `full_text(columns)` | PostgreSQL、MySQL、MariaDBでの[`db::search`](queries.md#full-text-search)の全文検索インデックス |
+| `spatial_index(columns)` | SQLiteを除く空間インデックス |
+| `vector_index(column)` | [vector columns](#vector-columns)のコサイン距離インデックス |
 
 <!-- Laravel generates index names using the convention `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. You can specify a custom name with `.name(..)`: -->
 Laravelは `users_email_unique` や `users_team_id_created_at_index` のように、`{table}_{columns}_{kind}` の規則で名前を生成します。`.name(..)` で独自の名前を指定できます。
@@ -442,12 +531,20 @@ table.foreign(["order_number"]).references("orders", ["number"]).cascade_on_upda
 <!-- Configure delete and update actions with these methods: -->
 次のメソッドで削除と更新の動作を設定します。
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `cascade_on_delete()`, `cascade_on_update()` | Deletes the row, or changes its key |
+| `restrict_on_delete()`, `restrict_on_update()` | Refuses the change |
+| `null_on_delete()`, `null_on_update()` | Sets the key to NULL |
+| `no_action_on_delete()`, `no_action_on_update()` | Refuses the change, checked at the end of the statement |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `cascade_on_delete()`、`cascade_on_update()` | 行の削除またはキーの変更 |
-| `restrict_on_delete()`、`restrict_on_update()` | 変更を拒否 |
-| `null_on_delete()`、`null_on_update()` | キーをNULLに設定 |
-| `no_action_on_delete()`、`no_action_on_update()` | 文の終了時に検査し、変更を拒否 |
+| `cascade_on_delete()`, `cascade_on_update()` | 行を削除するか、そのキーを変更します |
+| `restrict_on_delete()`, `restrict_on_update()` | 変更を拒否します |
+| `null_on_delete()`, `null_on_update()` | キーをNULLに設定します |
+| `no_action_on_delete()`, `no_action_on_update()` | ステートメントの終了時にチェックし、変更を拒否します |
 
 <!-- Laravel generates foreign key names using the convention `{table}_{columns}_foreign` (such as `posts_user_id_foreign`), or you can specify a custom name with `.name(..)`. You may drop a foreign key by name or by its columns, or call `drop_constrained_foreign_id` to drop both the constraint and its column in one step: -->
 Laravelは `posts_user_id_foreign` のように `{table}_{columns}_foreign` の規則で外部キー名を生成し、`.name(..)` で独自に指定することもできます。名前やカラムで外部キーを削除するか、`drop_constrained_foreign_id` で制約とカラムを一度に削除できます。
@@ -536,15 +633,15 @@ tx.schema()
 ## Changing large tables
 
 <!-- A change that completes instantly on a new table can block a busy production table for minutes if the database rewrites rows or locks writes. Each database engine provides specific options to keep tables available during alterations. -->
-新しいテーブルなら即座に終わる変更も、行の書き換えや書き込みロックが発生すると、アクセスの多い本番テーブルを数分間ブロックする場合があります。各エンジンは変更中もテーブルを利用可能に保つための固有のオプションを提供します。
+新しいテーブルでは即座に完了する変更でも、データベースが行を書き換えたり書き込みをロックしたりする場合は、稼働中の本番テーブルを数分間ブロックする可能性があります。各データベースエンジンには、変更中もテーブルを利用可能に保つための専用のオプションが用意されています。
 
-<!-- On PostgreSQL, creating an index normally blocks writes to the table until the index finishes building. Chain `.online()` to emit `CREATE INDEX CONCURRENTLY` so writes can continue. Because PostgreSQL does not allow concurrent index creation inside a transaction, place it in a [non-transactional migration](migrations.md#running-a-migration-without-a-transaction) that accepts `&AnyConnection`. Other databases ignore `.online()`: -->
-PostgreSQLで通常のインデックスを作成すると、完成までテーブルへの書き込みをブロックします。`.online()` をチェーンすると `CREATE INDEX CONCURRENTLY` を生成し、書き込みを継続できます。トランザクション内での同時作成は許されないため、`&AnyConnection` を受け取る[non-transactional migration](migrations.md#running-a-migration-without-a-transaction)に配置してください。他のデータベースは `.online()` を無視します。
+<!-- On PostgreSQL, creating an index normally blocks writes to the table until the index finishes building. Chain `.online()` to emit `CREATE INDEX CONCURRENTLY` so writes can continue. Because PostgreSQL does not allow concurrent index creation inside a transaction, place it in a [non-transactional migration](migrations.md#running-a-migration-without-a-transaction) that accepts `&Connection`. Other databases ignore `.online()`: -->
+PostgreSQLでは、通常、インデックスの作成が完了するまでテーブルへの書き込みがブロックされます。`.online()`をチェーンして`CREATE INDEX CONCURRENTLY`を発行することで、書き込みを継続できます。PostgreSQLではトランザクション内での同時インデックス作成が許可されていないため、`&Connection`を受け取る[non-transactional migration](migrations.md#running-a-migration-without-a-transaction)に記述してください。他のデータベースでは`.online()`は無視されます。
 
 ```rust
-use laravel::db::AnyConnection;
+use laravel::db::Connection;
 
-pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
+pub async fn migrate(db: &Connection) -> laravel::Result<()> {
     db.schema()
         .alter("users", |table| {
             table.index("last_seen_at").online();
@@ -554,7 +651,7 @@ pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
 ```
 
 <!-- On MySQL and MariaDB, chaining `.instant()` adds, modifies, or drops a column by updating only table metadata without copying rows. Chaining `.lock(..)` on a column, index, or foreign key caps the locking level allowed for the statement: `Lock::None` permits concurrent reads and writes, while `Lock::Shared` permits concurrent reads. If the database cannot perform the operation under those constraints, the statement fails instead of copying or locking the table. Other databases ignore both options: -->
-MySQLとMariaDBで `.instant()` を指定すると、行をコピーせずテーブルのメタデータだけを更新してカラムを追加、変更、削除します。カラム、インデックス、外部キーに `.lock(..)` を指定すると、文に許可するロックレベルを制限できます。`Lock::None` は同時読み書き、`Lock::Shared` は同時読み取りを許可します。その制約内で実行できなければ、テーブルをコピーしたりロックしたりせず文が失敗します。他のデータベースは両方を無視します。
+MySQLとMariaDBでは、`.instant()`をチェーンすると、行をコピーせずにテーブルのメタデータのみを更新してカラムを追加、変更、または削除します。カラム、インデックス、または外部キーに`.lock(..)`をチェーンすると、そのステートメントに許可されるロックレベルの上限を設定できます。`Lock::None`は同時の読み取りと書き込みを許可し、`Lock::Shared`は同時の読み取りを許可します。データベースがこれらの制約の下で操作を実行できない場合、テーブルをコピーまたはロックする代わりに、ステートメントは失敗します。他のデータベースでは、どちらのオプションも無視されます。
 
 ```rust
 use laravel::db::schema::Lock;
@@ -584,14 +681,24 @@ if tx.schema().has_column("users", "email").await? {
 }
 ```
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `has_table(table)` | Whether the table exists |
+| `has_column(table, column)`, `has_columns(table, columns)` | Whether the table has the given column, or all of the given columns |
+| `has_index(table, index)`, `has_unique(table, index)` | Whether the table has an index or unique index with that name or on those columns |
+| `has_view(view)` | Whether the view exists |
+| `tables()`, `views()`, `types()` | The database's tables, views, and PostgreSQL types |
+| `columns(table)`, `indexes(table)`, `foreign_keys(table)` | The table's columns, indexes, and foreign keys |
+-->
 | メソッド | 戻り値 |
 | --- | --- |
-| `has_table(table)` | テーブルが存在するか |
-| `has_column(table, column)`、`has_columns(table, columns)` | 指定カラム、または指定した全カラムを持つか |
-| `has_index(table, index)`、`has_unique(table, index)` | 指定名、または指定カラムのインデックスやユニークインデックスを持つか |
-| `has_view(view)` | ビューが存在するか |
-| `tables()`、`views()`、`types()` | データベースのテーブル、ビュー、PostgreSQLの型 |
-| `columns(table)`、`indexes(table)`、`foreign_keys(table)` | テーブルのカラム、インデックス、外部キー |
+| `has_table(table)` | テーブルが存在するかどうか |
+| `has_column(table, column)`, `has_columns(table, columns)` | テーブルに指定されたカラム、または指定されたすべてのカラムがあるかどうか |
+| `has_index(table, index)`, `has_unique(table, index)` | テーブルに指定された名前、または指定されたカラムに対するインデックスもしくはユニークインデックスがあるかどうか |
+| `has_view(view)` | ビューが存在するかどうか |
+| `tables()`, `views()`, `types()` | データベースのテーブル、ビュー、PostgreSQLの型 |
+| `columns(table)`, `indexes(table)`, `foreign_keys(table)` | テーブルのカラム、インデックス、外部キー |
 
 <!-- Column type names and default expressions are returned in each database engine's native format, so they vary across PostgreSQL, MySQL, MariaDB, and SQLite. -->
 カラム型名とデフォルト式は各エンジン固有の形式で返されるため、PostgreSQL、MySQL、MariaDB、SQLiteで異なります。

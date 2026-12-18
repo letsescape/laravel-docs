@@ -326,8 +326,8 @@ head.Merge(r, head.Head{
 <meta name="twitter:image:alt" content="Introducing head metadata">
 ```
 
-<!-- Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title` or `og:description` you set: -->
-페이지에 `Type` 같은 Open Graph 필드가 하나라도 있으면 `og:title`과 `og:description`은 페이지의 제목과 설명을 대체 값으로 사용합니다. 마찬가지로 페이지에 `TwitterCard`이 있으면 Twitter 태그는 Open Graph 값을 대체 값으로 사용합니다. 소셜 사이트에 다른 텍스트를 제공하려면 `Meta`에서 태그를 설정하세요. `Meta` 항목은 항상 이러한 대체 값보다 우선하며, Twitter 태그는 설정한 `og:title` 또는 `og:description`을 따릅니다:
+<!-- Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title`, `og:description`, or `og:image` you set: -->
+페이지에 `Type` 같은 Open Graph 필드가 하나라도 있으면 `og:title`과 `og:description`는 페이지의 제목과 설명을 대체값으로 사용합니다. 마찬가지로 페이지에 `TwitterCard`가 있으면 Twitter 태그는 Open Graph 값을 대체값으로 사용합니다. 소셜 사이트에 다른 텍스트를 제공하려면 `Meta`에서 태그를 설정합니다. `Meta` 항목은 항상 이러한 대체값보다 우선하며, Twitter 태그는 설정한 `og:title`, `og:description` 또는 `og:image`을 따릅니다:
 
 ```go
 head.Merge(r, head.Head{Meta: map[string]string{"og:title": "Read this first"}})

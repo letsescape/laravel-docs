@@ -133,13 +133,22 @@ return schema.Drop(ctx, "legacy_posts")
 <!-- You may set these options on the blueprint in `Create`. MySQL and MariaDB use all of them, and other databases ignore the options they don't support: -->
 `Create` のブループリントで、次のオプションを設定できます。MySQL と MariaDB はすべてのオプションを使い、その他のデータベースは対応していないオプションを無視します。
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `table.Temporary()` | Creates a temporary table, which only this database session sees |
+| `table.Engine("InnoDB")` | Sets the MySQL and MariaDB storage engine |
+| `table.Charset("utf8mb4")` | Sets the MySQL and MariaDB default character set |
+| `table.Collation("utf8mb4_unicode_ci")` | Sets the MySQL and MariaDB default collation |
+| `table.Comment("Blog posts")` | Adds a comment on PostgreSQL, MySQL, and MariaDB. It works in `Alter` too |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `table.Temporary()` | このデータベースセッションからだけ見える一時テーブルを作成します。 |
-| `table.Engine("InnoDB")` | MySQL と MariaDB のストレージエンジンを設定します。 |
-| `table.Charset("utf8mb4")` | MySQL と MariaDB のデフォルトの文字セットを設定します。 |
-| `table.Collation("utf8mb4_unicode_ci")` | MySQL と MariaDB のデフォルトの照合順序を設定します。 |
-| `table.Comment("Blog posts")` | PostgreSQL、MySQL、MariaDB でコメントを追加します。`Alter` でも動作します。 |
+| `table.Temporary()` | このデータベースセッションからのみ参照できる一時テーブルを作成します |
+| `table.Engine("InnoDB")` | MySQLとMariaDBのストレージエンジンを設定します |
+| `table.Charset("utf8mb4")` | MySQLとMariaDBのデフォルトの文字セットを設定します |
+| `table.Collation("utf8mb4_unicode_ci")` | MySQLとMariaDBのデフォルトの照合順序を設定します |
+| `table.Comment("Blog posts")` | PostgreSQL、MySQL、MariaDBでコメントを追加します。`Alter`でも機能します |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -152,56 +161,105 @@ return schema.Drop(ctx, "legacy_posts")
 <!-- The blueprint has a method for each common column type. Unless the method is shown with `()`, it takes the column's name: -->
 ブループリントには、一般的な各カラム型に対応するメソッドがあります。`()` 付きで示したメソッド以外は、カラム名を受け取ります。
 
+<!--
+| Method | Column |
+| --- | --- |
+| `ID()` | An auto-incrementing big integer primary key named `id` |
+| `Increments`, `BigIncrements`, `MediumIncrements`, `SmallIncrements`, `TinyIncrements` | An auto-incrementing integer primary key of that size |
+| `Integer`, `BigInteger`, `MediumInteger`, `SmallInteger`, `TinyInteger` | An integer of that size |
+| `Float`, `Double` | A floating-point number |
+| `Decimal(name, total, places)` | An exact decimal with `total` digits, `places` of them after the decimal point |
+| `Boolean` | A boolean |
+| `Char`, `String` | Text of up to 255 characters. Set another length with `.Length(n)` |
+| `TinyText`, `Text`, `MediumText`, `LongText` | Longer text. Only MySQL and MariaDB distinguish the sizes |
+| `Enum(name, "draft", "published")` | Text that must be one of the listed values |
+| `Set(name, "parking", "wifi")` | Any number of the listed values, on MySQL and MariaDB |
+| `JSON`, `JSONB` | A JSON document. Only PostgreSQL distinguishes `JSONB` |
+| `Date`, `Time`, `TimeTZ` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `TimeTZ` |
+| `DateTime` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
+| `Timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
+| `Timestamps()` | Nullable `created_at` and `updated_at` timestamps |
+| `SoftDeletes()` | A nullable `deleted_at` timestamp |
+| `TimestampTZ`, `TimestampsTZ()`, `SoftDeletesTZ()` | The same columns with a time zone: `timestamp with time zone` on PostgreSQL, and the same as `Timestamp` on other databases |
+| `Year` | A year |
+| `Binary` | Binary data |
+| `UUID`, `ULID` | A UUID or ULID |
+| `ForeignID`, `ForeignUUID`, `ForeignULID` | A key of another table, ready for [a foreign key](#foreign-keys) |
+| `IPAddress`, `MACAddress` | A network address |
+| `Geometry`, `Geography` | A spatial value. PostgreSQL needs the PostGIS extension |
+| `Vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
+| `Morphs`, `UUIDMorphs`, `ULIDMorphs`, and their `Nullable` forms | `{name}_type` and `{name}_id` columns with an index on both |
+| `RememberToken()` | A nullable `remember_token` of 100 characters |
+-->
 | メソッド | カラム |
 | --- | --- |
-| `ID()` | `id` という名前の自動増分の大きな整数の主キー |
-| `Increments`, `BigIncrements`, `MediumIncrements`, `SmallIncrements`, `TinyIncrements` | それぞれのサイズの自動増分整数の主キー |
-| `Integer`, `BigInteger`, `MediumInteger`, `SmallInteger`, `TinyInteger` | それぞれのサイズの整数 |
+| `ID()` | `id`という名前の自動インクリメントする大きな整数の主キー |
+| `Increments`, `BigIncrements`, `MediumIncrements`, `SmallIncrements`, `TinyIncrements` | 指定されたサイズの自動インクリメントする整数の主キー |
+| `Integer`, `BigInteger`, `MediumInteger`, `SmallInteger`, `TinyInteger` | 指定されたサイズの整数 |
 | `Float`, `Double` | 浮動小数点数 |
-| `Decimal(name, total, places)` | 全体が `total` 桁で、小数部が `places` 桁の正確な十進数 |
+| `Decimal(name, total, places)` | 全体で`total`桁、そのうち小数点以下が`places`桁の正確な十進数 |
 | `Boolean` | 真偽値 |
-| `Char`, `String` | 最大 255 文字のテキスト。`.Length(n)` で別の長さを設定します。 |
-| `TinyText`, `Text`, `MediumText`, `LongText` | より長いテキスト。サイズを区別するのは MySQL と MariaDB だけです。 |
-| `Enum(name, "draft", "published")` | 列挙した値のいずれかでなければならないテキスト |
-| `Set(name, "parking", "wifi")` | MySQL と MariaDB で、列挙した値のうち任意の数の値 |
-| `JSON`, `JSONB` | JSON ドキュメント。`JSONB` を区別するのは PostgreSQL だけです。 |
-| `Date`, `Time`, `TimeTZ` | 暦上の日付または時刻。`TimeTZ` のタイムゾーンを保存するのは PostgreSQL だけです。 |
-| `DateTime` | 開催場所にかかわらず 9:00 の予定など、タイムゾーンのない現地の日時 |
-| `Timestamp` | Laravel が UTC で書き込む特定の時点。PostgreSQL では `timestamp`、MySQL、MariaDB、SQLite では `datetime` です。 |
-| `Timestamps()` | NULL を許可する `created_at` と `updated_at` のタイムスタンプ |
-| `SoftDeletes()` | NULL を許可する `deleted_at` のタイムスタンプ |
+| `Char`, `String` | 最大255文字のテキスト。`.Length(n)`で別の長さを設定できます |
+| `TinyText`, `Text`, `MediumText`, `LongText` | より長いテキスト。サイズを区別するのはMySQLとMariaDBのみです |
+| `Enum(name, "draft", "published")` | 列挙された値のいずれかでなければならないテキスト |
+| `Set(name, "parking", "wifi")` | MySQLとMariaDBでは、列挙された値を任意の数だけ指定できます |
+| `JSON`, `JSONB` | JSONドキュメント。`JSONB`を区別するのはPostgreSQLのみです |
+| `Date`, `Time`, `TimeTZ` | 日付または時刻。`TimeTZ`のタイムゾーンを保存するのはPostgreSQLのみです |
+| `DateTime` | 開催場所にかかわらず9:00に行われる予定のような、タイムゾーンを持たない現地の日付と時刻 |
+| `Timestamp` | LaravelがUTCで書き込む時点。PostgreSQLでは`timestamp`、MySQL、MariaDB、SQLiteでは`datetime` |
+| `Timestamps()` | nullを許容する`created_at`と`updated_at`のタイムスタンプ |
+| `SoftDeletes()` | nullを許容する`deleted_at`タイムスタンプ |
+| `TimestampTZ`, `TimestampsTZ()`, `SoftDeletesTZ()` | タイムゾーン付きの同じカラム。PostgreSQLでは`timestamp with time zone`、その他のデータベースでは`Timestamp`と同じです |
 | `Year` | 年 |
 | `Binary` | バイナリデータ |
-| `UUID`, `ULID` | UUID または ULID |
-| `ForeignID`, `ForeignUUID`, `ForeignULID` | [a foreign key](#foreign-keys) を設定できる、別のテーブルのキー |
+| `UUID`, `ULID` | UUIDまたはULID |
+| `ForeignID`, `ForeignUUID`, `ForeignULID` | [a foreign key](#foreign-keys)に使用できる、別のテーブルのキー |
 | `IPAddress`, `MACAddress` | ネットワークアドレス |
-| `Geometry`, `Geography` | 空間値。PostgreSQL では PostGIS 拡張が必要です。 |
-| `Vector(name, dimensions)` | [vector columns](#vector-columns) 用の固定長の埋め込み |
-| `Morphs`、`UUIDMorphs`、`ULIDMorphs`、およびそれぞれの `Nullable` 形式 | 両カラムを対象としたインデックスを持つ `{name}_type` と `{name}_id` カラム |
-| `RememberToken()` | NULL を許可する 100 文字の `remember_token` |
+| `Geometry`, `Geography` | 空間値。PostgreSQLにはPostGIS拡張が必要です |
+| `Vector(name, dimensions)` | [vector columns](#vector-columns)用の固定長の埋め込み |
+| `Morphs`, `UUIDMorphs`, `ULIDMorphs`とその`Nullable`形式 | 両方にインデックスが設定された`{name}_type`と`{name}_id`のカラム |
+| `RememberToken()` | nullを許容する100文字の`remember_token` |
 
 <!-- Each column reads into the same Go type on every database, whether you scan it into a [model](models.md) or your own struct: -->
 [model](models.md) に読み取る場合も独自の構造体に読み取る場合も、各カラムはどのデータベースでも同じ Go の型に読み取られます。
 
-| カラム | Go の型 |
+<!--
+| Columns | Go type |
 | --- | --- |
-| `ID`、`ForeignID`、および整数型 | `int64`、または `int32` などのより小さい整数 |
+| `ID`, `ForeignID`, and the integers | `int64`, or a smaller integer such as `int32` |
 | `Float`, `Double` | `float64` |
-| `Decimal` | 桁が失われない [`numeric.Decimal`](database.md#dates-times-and-decimals) |
+| `Decimal` | [`numeric.Decimal`](database.md#dates-times-and-decimals), so no digits are lost |
 | `Boolean` | `bool` |
-| `Char`、`String`、テキスト型、`Enum`、`Set`、`ULID`、`MACAddress` | `string` |
-| `UUID`, `ForeignUUID` | 標準ライブラリの `uuid` パッケージの `uuid.UUID` |
-| `IPAddress` | `net/netip` の `netip.Addr` |
-| `JSON`, `JSONB` | [`db.JSON`](database.md#json-columns-and-types-of-your-own) 内の独自の型、または `string` や `[]byte` |
-| `Date` | [`date.Date`](time.md#calendar-dates)、または `time.Time` |
-| `DateTime`、`Timestamp`、および `Timestamps()` と `SoftDeletes()` のカラム | `time.Time` |
+| `Char`, `String`, the text types, `Enum`, `Set`, `ULID`, and `MACAddress` | `string` |
+| `UUID`, `ForeignUUID` | `uuid.UUID`, from the standard library's `uuid` package |
+| `IPAddress` | `netip.Addr`, from `net/netip` |
+| `JSON`, `JSONB` | Your own type in [`db.JSON`](database.md#json-columns-and-types-of-your-own), or `string` or `[]byte` |
+| `Date` | [`date.Date`](time.md#calendar-dates), or `time.Time` |
+| `DateTime`, `Timestamp`, `TimestampTZ`, and the columns of `Timestamps()`, `SoftDeletes()`, and their `TZ` forms | `time.Time` |
 | `Time`, `TimeTZ` | `string` |
+| `Year` | `int64` |
+| `Binary` | `[]byte` |
+| `Vector` | `db.Vector` |
+-->
+| カラム | Goの型 |
+| --- | --- |
+| `ID`、`ForeignID`、および整数型 | `int64`、または`int32`のようなより小さい整数型 |
+| `Float`、`Double` | `float64` |
+| `Decimal` | [`numeric.Decimal`](database.md#dates-times-and-decimals)。桁が失われることはありません |
+| `Boolean` | `bool` |
+| `Char`、`String`、テキスト型、`Enum`、`Set`、`ULID`、および`MACAddress` | `string` |
+| `UUID`、`ForeignUUID` | 標準ライブラリの`uuid`パッケージにある`uuid.UUID` |
+| `IPAddress` | `net/netip`の`netip.Addr` |
+| `JSON`、`JSONB` | [`db.JSON`](database.md#json-columns-and-types-of-your-own)内の独自の型、または`string`か`[]byte` |
+| `Date` | [`date.Date`](time.md#calendar-dates)、または`time.Time` |
+| `DateTime`、`Timestamp`、`TimestampTZ`、および`Timestamps()`、`SoftDeletes()`とその`TZ`形式のカラム | `time.Time` |
+| `Time`、`TimeTZ` | `string` |
 | `Year` | `int64` |
 | `Binary` | `[]byte` |
 | `Vector` | `db.Vector` |
 
 <!-- When a column is `.Nullable()`, read it into a pointer to its type, such as `*string` or `*time.Time`. The pointer is nil when the column holds NULL. -->
-カラムが `.Nullable()` の場合は、`*string` や `*time.Time` など、その型へのポインタに読み取ってください。カラムの値が NULL の場合、ポインタは nil になります。
+カラムが`.Nullable()`の場合は、`*string`や`*time.Time`のように、その型へのポインタに読み込みます。カラムの値がNULLの場合、ポインタはnilになります。
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
@@ -216,24 +274,44 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 })
 ```
 
+<!--
+| Modifier | Effect |
+| --- | --- |
+| `.Nullable()` | Allows NULL |
+| `.Default(value)` | Sets the column's [default value](#defaults) for an insert that leaves it out |
+| `.UseCurrent()` | Defaults a date or time column to the current time |
+| `.UseCurrentOnUpdate()` | On MySQL and MariaDB, sets a timestamp to the current time whenever its row changes |
+| `.StoredAs(expr)`, `.VirtualAs(expr)` | Defines a [generated column](#generated-columns) |
+| `.Unsigned()` | Makes a number unsigned on MySQL and MariaDB |
+| `.AutoIncrement()` | Makes an integer auto-incrementing, which also makes it the primary key |
+| `.StartingValue(1000)` | Sets the first value of an auto-incrementing column on PostgreSQL, MySQL, and MariaDB |
+| `.Length(n)` | Sets the length of a `String`, `Char`, or `Binary` column |
+| `.Precision(n)` | Sets the fractional digits of seconds a time column keeps, in place of the connection's [time precision](database.md#time-precision), or the bits of a `Float` |
+| `.Comment(text)` | Adds a comment on PostgreSQL, MySQL, and MariaDB |
+| `.Charset(name)`, `.Collation(name)` | Sets a text column's character set on MySQL and MariaDB, or its collation |
+| `.After(column)`, `.First()` | Places a new column on MySQL and MariaDB |
+| `.Invisible()` | Leaves the column out of `select *` on MySQL and MariaDB |
+| `.Instant()`, `.Lock(schema.LockNone)` | On MySQL and MariaDB, changes a [large table](#changing-large-tables) without copying its rows or blocking writes |
+| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | Adds an [index](#indexes) on the column |
+-->
 | 修飾子 | 効果 |
 | --- | --- |
-| `.Nullable()` | NULL を許可します。 |
-| `.Default(value)` | 挿入時にカラムを省略した場合の [default value](#defaults) を設定します。 |
-| `.UseCurrent()` | 日付や時刻のカラムのデフォルト値を現在時刻にします。 |
-| `.UseCurrentOnUpdate()` | MySQL と MariaDB で、行が変更されるたびにタイムスタンプを現在時刻に設定します。 |
-| `.StoredAs(expr)`, `.VirtualAs(expr)` | [generated column](#generated-columns) を定義します。 |
-| `.Unsigned()` | MySQL と MariaDB で数値を符号なしにします。 |
-| `.AutoIncrement()` | 整数を自動増分にし、主キーにも設定します。 |
-| `.StartingValue(1000)` | PostgreSQL、MySQL、MariaDB で自動増分カラムの最初の値を設定します。 |
-| `.Length(n)` | `String`、`Char`、`Binary` カラムの長さを設定します。 |
-| `.Precision(n)` | 接続の [time precision](database.md#time-precision) に代わり、時刻カラムで保持する秒の小数桁数、または `Float` のビット数を設定します。 |
-| `.Comment(text)` | PostgreSQL、MySQL、MariaDB でコメントを追加します。 |
-| `.Charset(name)`, `.Collation(name)` | MySQL と MariaDB でテキストカラムの文字セットを設定するか、照合順序を設定します。 |
-| `.After(column)`, `.First()` | MySQL と MariaDB で新しいカラムの位置を指定します。 |
-| `.Invisible()` | MySQL と MariaDB で `select *` からカラムを除外します。 |
-| `.Instant()`, `.Lock(schema.LockNone)` | MySQL と MariaDB で、行のコピーや書き込みのブロックをせずに [large table](#changing-large-tables) を変更します。 |
-| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | カラムに [index](#indexes) を追加します。 |
+| `.Nullable()` | NULLを許可します |
+| `.Default(value)` | カラムを省略した挿入時に使用する[default value](#defaults)を設定します |
+| `.UseCurrent()` | 日付または時刻カラムのデフォルト値を現在時刻に設定します |
+| `.UseCurrentOnUpdate()` | MySQLとMariaDBでは、行が変更されるたびにタイムスタンプを現在時刻に設定します |
+| `.StoredAs(expr)`, `.VirtualAs(expr)` | [generated column](#generated-columns)を定義します |
+| `.Unsigned()` | MySQLとMariaDBで数値を符号なしにします |
+| `.AutoIncrement()` | 整数を自動インクリメントにし、主キーにも設定します |
+| `.StartingValue(1000)` | PostgreSQL、MySQL、MariaDBで自動インクリメントカラムの初期値を設定します |
+| `.Length(n)` | `String`、`Char`、`Binary`カラムの長さを設定します |
+| `.Precision(n)` | 接続の[time precision](database.md#time-precision)の代わりに時刻カラムが保持する秒の小数部の桁数、または`Float`のビット数を設定します |
+| `.Comment(text)` | PostgreSQL、MySQL、MariaDBでコメントを追加します |
+| `.Charset(name)`, `.Collation(name)` | MySQLとMariaDBでテキストカラムの文字セットまたは照合順序を設定します |
+| `.After(column)`, `.First()` | MySQLとMariaDBで新しいカラムを配置します |
+| `.Invisible()` | MySQLとMariaDBでカラムを`select *`から除外します |
+| `.Instant()`, `.Lock(schema.LockNone)` | MySQLとMariaDBで、行をコピーせず、書き込みをブロックせずに[large table](#changing-large-tables)を変更します |
+| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | カラムに[index](#indexes)を追加します |
 
 <!-- To add several columns after a given column on MySQL or MariaDB, such as the lines of an address after `password`, define them inside `table.After`. Each column goes right after the column before it, so the columns keep the order you write them in. Other databases add the columns at the end of the table: -->
 MySQL や MariaDB で、`password` の後に住所の各行を追加するなど、特定のカラムの後に複数のカラムを追加するには、`table.After` の中で定義してください。各カラムは直前のカラムのすぐ後に配置されるため、記述した順序が維持されます。その他のデータベースでは、テーブルの末尾にカラムを追加します。
@@ -353,14 +431,24 @@ return schema.Create(ctx, "users", func(table *schema.Blueprint) {
 })
 ```
 
+<!--
+| Method | Index |
+| --- | --- |
+| `Primary(columns...)` | The primary key |
+| `Unique(columns...)` | A unique index |
+| `Index(columns...)` | An index |
+| `FullText(columns...)` | A full-text index for a [full-text search](queries.md#full-text-search), on PostgreSQL, MySQL, and MariaDB |
+| `SpatialIndex(columns...)` | A spatial index on a `Geometry` or `Geography` column, except on SQLite |
+| `VectorIndex(column)` | A cosine-distance index for [vector similarity](queries.md#vector-similarity) search, on PostgreSQL and MariaDB |
+-->
 | メソッド | インデックス |
 | --- | --- |
 | `Primary(columns...)` | 主キー |
-| `Unique(columns...)` | 一意インデックス |
+| `Unique(columns...)` | ユニークインデックス |
 | `Index(columns...)` | インデックス |
-| `FullText(columns...)` | PostgreSQL、MySQL、MariaDB の [full-text search](queries.md#full-text-search) 用の全文インデックス |
-| `SpatialIndex(columns...)` | SQLite 以外で、`Geometry` または `Geography` カラムの空間インデックス |
-| `VectorIndex(column)` | PostgreSQL と MariaDB の [vector similarity](queries.md#vector-similarity) 検索用のコサイン距離インデックス |
+| `FullText(columns...)` | PostgreSQL、MySQL、MariaDBにおける[full-text search](queries.md#full-text-search)の全文検索インデックス |
+| `SpatialIndex(columns...)` | SQLiteを除く、`Geometry`または`Geography`カラムの空間インデックス |
+| `VectorIndex(column)` | PostgreSQLとMariaDBにおける[vector similarity](queries.md#vector-similarity)検索用のコサイン距離インデックス |
 
 <!-- Laravel names an index `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. To give an index another name, call `.Name`: -->
 Laravel は、`users_email_unique` や `users_team_id_created_at_index` のように、インデックスを `{table}_{columns}_{kind}` と命名します。別の名前を付けるには、`.Name` を呼び出してください。
@@ -423,12 +511,20 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 <!-- When the referenced row is deleted or its key changes, the database needs to know what to do with the rows that refer to it. Choose with these methods: -->
 参照先の行が削除されたり、そのキーが変わったりした場合、データベースは参照元の行をどう扱うかを知る必要があります。次のメソッドで選択してください。
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | Deletes the row, or changes its key |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | Refuses the change |
+| `NullOnDelete()`, `NullOnUpdate()` | Sets the key to NULL |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | Refuses the change, checked at the end of the statement |
+-->
 | メソッド | 効果 |
 | --- | --- |
-| `CascadeOnDelete()`, `CascadeOnUpdate()` | 行を削除するか、そのキーを変更します。 |
-| `RestrictOnDelete()`, `RestrictOnUpdate()` | 変更を拒否します。 |
-| `NullOnDelete()`, `NullOnUpdate()` | キーを NULL に設定します。 |
-| `NoActionOnDelete()`, `NoActionOnUpdate()` | 文の終わりで検査し、変更を拒否します。 |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | 行を削除するか、そのキーを変更します |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | 変更を拒否します |
+| `NullOnDelete()`, `NullOnUpdate()` | キーをNULLに設定します |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | 変更を拒否します。チェックはステートメントの終了時に行われます |
 
 <!-- Laravel names a foreign key `{table}_{columns}_foreign`, such as `posts_user_id_foreign`, and you may give it another name with `.Name`. To drop a foreign key, pass its name to `DropForeign`. To drop a foreign key and its column together, call `DropConstrainedForeignID` with the column's name: -->
 Laravel は、`posts_user_id_foreign` のように外部キーを `{table}_{columns}_foreign` と命名します。`.Name` で別の名前を付けることもできます。外部キーを削除するには、`DropForeign` に名前を渡してください。外部キーとそのカラムを一緒に削除するには、カラム名を渡して `DropConstrainedForeignID` を呼び出してください。
@@ -574,15 +670,26 @@ return nil
 <!-- The `schema` package has these functions for reading the database's schema: -->
 `schema` パッケージには、データベースのスキーマを読み取るための次の関数があります。
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `HasTable(ctx, table)` | Whether the table exists |
+| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | Whether the table has the column, or every one of the columns |
+| `HasView(ctx, view)` | Whether the view exists |
+| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | Whether the table has an index, or a unique index, with that name or on those columns in order |
+| `Tables(ctx)`, `Views(ctx)` | The database's tables and views |
+| `Columns(ctx, table)`, `Indexes(ctx, table)`, `ForeignKeys(ctx, table)` | The table's columns, indexes, and foreign keys |
+| `Types(ctx)` | A PostgreSQL database's own types, such as its enums |
+-->
 | 関数 | 戻り値 |
 | --- | --- |
 | `HasTable(ctx, table)` | テーブルが存在するかどうか |
-| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | テーブルに指定したカラム、または指定したすべてのカラムがあるかどうか |
+| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | テーブルにそのカラム、または指定されたすべてのカラムがあるかどうか |
 | `HasView(ctx, view)` | ビューが存在するかどうか |
-| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | テーブルに指定した名前のインデックスや一意インデックス、または指定した順序のカラムを対象とするインデックスがあるかどうか |
+| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | テーブルにその名前の、または指定されたカラムをその順序で対象とするインデックスまたはユニークインデックスがあるかどうか |
 | `Tables(ctx)`, `Views(ctx)` | データベースのテーブルとビュー |
 | `Columns(ctx, table)`, `Indexes(ctx, table)`, `ForeignKeys(ctx, table)` | テーブルのカラム、インデックス、外部キー |
-| `Types(ctx)` | 列挙型など、PostgreSQL データベース独自の型 |
+| `Types(ctx)` | PostgreSQL データベース固有の enum などの型 |
 
 <!-- `Columns` returns each column's type and default as the database reports them, so the same column reads differently on PostgreSQL, MySQL, MariaDB, and SQLite. -->
 `Columns` は、各カラムの型とデフォルト値をデータベースが報告したまま返すため、同じカラムでも PostgreSQL、MySQL、MariaDB、SQLite では異なる値として読み取られます。

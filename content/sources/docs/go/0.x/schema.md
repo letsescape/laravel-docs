@@ -151,6 +151,7 @@ The blueprint has a method for each common column type. Unless the method is sho
 | `Timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
 | `Timestamps()` | Nullable `created_at` and `updated_at` timestamps |
 | `SoftDeletes()` | A nullable `deleted_at` timestamp |
+| `TimestampTZ`, `TimestampsTZ()`, `SoftDeletesTZ()` | The same columns with a time zone: `timestamp with time zone` on PostgreSQL, and the same as `Timestamp` on other databases |
 | `Year` | A year |
 | `Binary` | Binary data |
 | `UUID`, `ULID` | A UUID or ULID |
@@ -174,7 +175,7 @@ Each column reads into the same Go type on every database, whether you scan it i
 | `IPAddress` | `netip.Addr`, from `net/netip` |
 | `JSON`, `JSONB` | Your own type in [`db.JSON`](database.md#json-columns-and-types-of-your-own), or `string` or `[]byte` |
 | `Date` | [`date.Date`](time.md#calendar-dates), or `time.Time` |
-| `DateTime`, `Timestamp`, and the columns of `Timestamps()` and `SoftDeletes()` | `time.Time` |
+| `DateTime`, `Timestamp`, `TimestampTZ`, and the columns of `Timestamps()`, `SoftDeletes()`, and their `TZ` forms | `time.Time` |
 | `Time`, `TimeTZ` | `string` |
 | `Year` | `int64` |
 | `Binary` | `[]byte` |

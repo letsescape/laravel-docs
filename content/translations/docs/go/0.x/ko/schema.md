@@ -133,13 +133,22 @@ return schema.Drop(ctx, "legacy_posts")
 <!-- You may set these options on the blueprint in `Create`. MySQL and MariaDB use all of them, and other databases ignore the options they don't support: -->
 `Create`의 블루프린트에서 다음 옵션을 설정할 수 있습니다. MySQL과 MariaDB는 모든 옵션을 사용하며, 다른 데이터베이스는 지원하지 않는 옵션을 무시합니다.
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `table.Temporary()` | Creates a temporary table, which only this database session sees |
+| `table.Engine("InnoDB")` | Sets the MySQL and MariaDB storage engine |
+| `table.Charset("utf8mb4")` | Sets the MySQL and MariaDB default character set |
+| `table.Collation("utf8mb4_unicode_ci")` | Sets the MySQL and MariaDB default collation |
+| `table.Comment("Blog posts")` | Adds a comment on PostgreSQL, MySQL, and MariaDB. It works in `Alter` too |
+-->
 | 메서드 | 효과 |
 | --- | --- |
-| `table.Temporary()` | 이 데이터베이스 세션에서만 보이는 임시 테이블을 만듭니다. |
-| `table.Engine("InnoDB")` | MySQL과 MariaDB의 스토리지 엔진을 설정합니다. |
-| `table.Charset("utf8mb4")` | MySQL과 MariaDB의 기본 문자 집합을 설정합니다. |
-| `table.Collation("utf8mb4_unicode_ci")` | MySQL과 MariaDB의 기본 정렬 규칙을 설정합니다. |
-| `table.Comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. `Alter`에서도 동작합니다. |
+| `table.Temporary()` | 현재 데이터베이스 세션에서만 볼 수 있는 임시 테이블을 생성합니다 |
+| `table.Engine("InnoDB")` | MySQL과 MariaDB의 스토리지 엔진을 설정합니다 |
+| `table.Charset("utf8mb4")` | MySQL과 MariaDB의 기본 문자 집합을 설정합니다 |
+| `table.Collation("utf8mb4_unicode_ci")` | MySQL과 MariaDB의 기본 콜레이션을 설정합니다 |
+| `table.Comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. `Alter`에서도 작동합니다 |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -152,56 +161,105 @@ return schema.Drop(ctx, "legacy_posts")
 <!-- The blueprint has a method for each common column type. Unless the method is shown with `()`, it takes the column's name: -->
 블루프린트는 일반적인 각 컬럼 타입에 해당하는 메서드를 제공합니다. `()`로 표시한 메서드가 아니면 컬럼 이름을 받습니다.
 
+<!--
+| Method | Column |
+| --- | --- |
+| `ID()` | An auto-incrementing big integer primary key named `id` |
+| `Increments`, `BigIncrements`, `MediumIncrements`, `SmallIncrements`, `TinyIncrements` | An auto-incrementing integer primary key of that size |
+| `Integer`, `BigInteger`, `MediumInteger`, `SmallInteger`, `TinyInteger` | An integer of that size |
+| `Float`, `Double` | A floating-point number |
+| `Decimal(name, total, places)` | An exact decimal with `total` digits, `places` of them after the decimal point |
+| `Boolean` | A boolean |
+| `Char`, `String` | Text of up to 255 characters. Set another length with `.Length(n)` |
+| `TinyText`, `Text`, `MediumText`, `LongText` | Longer text. Only MySQL and MariaDB distinguish the sizes |
+| `Enum(name, "draft", "published")` | Text that must be one of the listed values |
+| `Set(name, "parking", "wifi")` | Any number of the listed values, on MySQL and MariaDB |
+| `JSON`, `JSONB` | A JSON document. Only PostgreSQL distinguishes `JSONB` |
+| `Date`, `Time`, `TimeTZ` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `TimeTZ` |
+| `DateTime` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
+| `Timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
+| `Timestamps()` | Nullable `created_at` and `updated_at` timestamps |
+| `SoftDeletes()` | A nullable `deleted_at` timestamp |
+| `TimestampTZ`, `TimestampsTZ()`, `SoftDeletesTZ()` | The same columns with a time zone: `timestamp with time zone` on PostgreSQL, and the same as `Timestamp` on other databases |
+| `Year` | A year |
+| `Binary` | Binary data |
+| `UUID`, `ULID` | A UUID or ULID |
+| `ForeignID`, `ForeignUUID`, `ForeignULID` | A key of another table, ready for [a foreign key](#foreign-keys) |
+| `IPAddress`, `MACAddress` | A network address |
+| `Geometry`, `Geography` | A spatial value. PostgreSQL needs the PostGIS extension |
+| `Vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
+| `Morphs`, `UUIDMorphs`, `ULIDMorphs`, and their `Nullable` forms | `{name}_type` and `{name}_id` columns with an index on both |
+| `RememberToken()` | A nullable `remember_token` of 100 characters |
+-->
 | 메서드 | 컬럼 |
 | --- | --- |
 | `ID()` | 이름이 `id`인 자동 증가 큰 정수 기본 키 |
 | `Increments`, `BigIncrements`, `MediumIncrements`, `SmallIncrements`, `TinyIncrements` | 해당 크기의 자동 증가 정수 기본 키 |
 | `Integer`, `BigInteger`, `MediumInteger`, `SmallInteger`, `TinyInteger` | 해당 크기의 정수 |
-| `Float`, `Double` | 부동소수점 수 |
-| `Decimal(name, total, places)` | 전체 `total`자리 중 소수점 아래가 `places`자리인 정확한 십진수 |
+| `Float`, `Double` | 부동 소수점 숫자 |
+| `Decimal(name, total, places)` | 전체 `total`자리 중 소수점 이하가 `places`자리인 정확한 십진수 |
 | `Boolean` | 불리언 |
-| `Char`, `String` | 최대 255자의 텍스트. `.Length(n)`으로 다른 길이를 설정합니다. |
-| `TinyText`, `Text`, `MediumText`, `LongText` | 더 긴 텍스트. MySQL과 MariaDB만 크기를 구분합니다. |
+| `Char`, `String` | 최대 255자의 텍스트. `.Length(n)`으로 다른 길이를 설정할 수 있습니다 |
+| `TinyText`, `Text`, `MediumText`, `LongText` | 더 긴 텍스트. MySQL과 MariaDB에서만 크기를 구분합니다 |
 | `Enum(name, "draft", "published")` | 나열된 값 중 하나여야 하는 텍스트 |
-| `Set(name, "parking", "wifi")` | MySQL과 MariaDB에서 나열된 값 중 임의 개수의 값 |
-| `JSON`, `JSONB` | JSON 문서. PostgreSQL만 `JSONB`를 구분합니다. |
-| `Date`, `Time`, `TimeTZ` | 달력 날짜 또는 하루 중 시각. PostgreSQL만 `TimeTZ`의 시간대를 저장합니다. |
-| `DateTime` | 장소와 무관하게 9시에 잡힌 약속처럼 시간대가 없는 현지 날짜와 시각 |
-| `Timestamp` | Laravel이 UTC로 기록하는 특정 시점. PostgreSQL에서는 `timestamp`, MySQL, MariaDB, SQLite에서는 `datetime`입니다. |
-| `Timestamps()` | NULL을 허용하는 `created_at` 및 `updated_at` 타임스탬프 |
-| `SoftDeletes()` | NULL을 허용하는 `deleted_at` 타임스탬프 |
+| `Set(name, "parking", "wifi")` | MySQL과 MariaDB에서 나열된 값 중 임의의 개수만큼 선택한 값 |
+| `JSON`, `JSONB` | JSON 문서. PostgreSQL에서만 `JSONB`를 구분합니다 |
+| `Date`, `Time`, `TimeTZ` | 달력 날짜 또는 시각. PostgreSQL에서만 `TimeTZ`의 시간대를 저장합니다 |
+| `DateTime` | 장소에 관계없이 9:00에 잡힌 약속과 같이, 시간대가 없는 현지 날짜와 시각 |
+| `Timestamp` | Laravel이 UTC로 기록하는 특정 시점. PostgreSQL에서는 `timestamp`, MySQL, MariaDB, SQLite에서는 `datetime` |
+| `Timestamps()` | nullable `created_at` 및 `updated_at` 타임스탬프 |
+| `SoftDeletes()` | nullable `deleted_at` 타임스탬프 |
+| `TimestampTZ`, `TimestampsTZ()`, `SoftDeletesTZ()` | 시간대가 있는 동일한 컬럼. PostgreSQL에서는 `timestamp with time zone`이며, 다른 데이터베이스에서는 `Timestamp`와 동일합니다 |
 | `Year` | 연도 |
 | `Binary` | 바이너리 데이터 |
 | `UUID`, `ULID` | UUID 또는 ULID |
-| `ForeignID`, `ForeignUUID`, `ForeignULID` | [a foreign key](#foreign-keys)를 설정할 수 있는 다른 테이블의 키 |
+| `ForeignID`, `ForeignUUID`, `ForeignULID` | [a foreign key](#foreign-keys)에 사용할 수 있는 다른 테이블의 키 |
 | `IPAddress`, `MACAddress` | 네트워크 주소 |
-| `Geometry`, `Geography` | 공간 값. PostgreSQL에는 PostGIS 확장이 필요합니다. |
-| `Vector(name, dimensions)` | [vector columns](#vector-columns)용 고정 길이 임베딩 |
-| `Morphs`, `UUIDMorphs`, `ULIDMorphs` 및 각각의 `Nullable` 형식 | 두 컬럼을 묶은 인덱스를 가진 `{name}_type` 및 `{name}_id` 컬럼 |
-| `RememberToken()` | NULL을 허용하는 100자의 `remember_token` |
+| `Geometry`, `Geography` | 공간 값. PostgreSQL에는 PostGIS 확장 프로그램이 필요합니다 |
+| `Vector(name, dimensions)` | [vector columns](#vector-columns)에 사용할 고정 길이 임베딩 |
+| `Morphs`, `UUIDMorphs`, `ULIDMorphs` 및 이들의 `Nullable` 형태 | 두 컬럼에 인덱스가 설정된 `{name}_type` 및 `{name}_id` 컬럼 |
+| `RememberToken()` | 100자의 nullable `remember_token` |
 
 <!-- Each column reads into the same Go type on every database, whether you scan it into a [model](models.md) or your own struct: -->
 컬럼을 [model](models.md)로 읽든 자체 구조체로 읽든, 모든 데이터베이스에서 각 컬럼은 같은 Go 타입으로 읽힙니다.
 
+<!--
+| Columns | Go type |
+| --- | --- |
+| `ID`, `ForeignID`, and the integers | `int64`, or a smaller integer such as `int32` |
+| `Float`, `Double` | `float64` |
+| `Decimal` | [`numeric.Decimal`](database.md#dates-times-and-decimals), so no digits are lost |
+| `Boolean` | `bool` |
+| `Char`, `String`, the text types, `Enum`, `Set`, `ULID`, and `MACAddress` | `string` |
+| `UUID`, `ForeignUUID` | `uuid.UUID`, from the standard library's `uuid` package |
+| `IPAddress` | `netip.Addr`, from `net/netip` |
+| `JSON`, `JSONB` | Your own type in [`db.JSON`](database.md#json-columns-and-types-of-your-own), or `string` or `[]byte` |
+| `Date` | [`date.Date`](time.md#calendar-dates), or `time.Time` |
+| `DateTime`, `Timestamp`, `TimestampTZ`, and the columns of `Timestamps()`, `SoftDeletes()`, and their `TZ` forms | `time.Time` |
+| `Time`, `TimeTZ` | `string` |
+| `Year` | `int64` |
+| `Binary` | `[]byte` |
+| `Vector` | `db.Vector` |
+-->
 | 컬럼 | Go 타입 |
 | --- | --- |
-| `ID`, `ForeignID` 및 정수 타입 | `int64` 또는 `int32` 같은 더 작은 정수 |
+| `ID`, `ForeignID` 및 정수 타입 | `int64` 또는 `int32`과 같은 더 작은 정수 타입 |
 | `Float`, `Double` | `float64` |
-| `Decimal` | 자릿수가 손실되지 않는 [`numeric.Decimal`](database.md#dates-times-and-decimals) |
+| `Decimal` | 자릿수 손실이 없는 [`numeric.Decimal`](database.md#dates-times-and-decimals) |
 | `Boolean` | `bool` |
-| `Char`, `String`, 텍스트 타입, `Enum`, `Set`, `ULID`, `MACAddress` | `string` |
+| `Char`, `String`, 텍스트 타입, `Enum`, `Set`, `ULID` 및 `MACAddress` | `string` |
 | `UUID`, `ForeignUUID` | 표준 라이브러리의 `uuid` 패키지에 있는 `uuid.UUID` |
 | `IPAddress` | `net/netip`의 `netip.Addr` |
-| `JSON`, `JSONB` | [`db.JSON`](database.md#json-columns-and-types-of-your-own)으로 감싼 자체 타입, 또는 `string`이나 `[]byte` |
+| `JSON`, `JSONB` | [`db.JSON`](database.md#json-columns-and-types-of-your-own)의 자체 타입 또는 `string`이나 `[]byte` |
 | `Date` | [`date.Date`](time.md#calendar-dates) 또는 `time.Time` |
-| `DateTime`, `Timestamp`, `Timestamps()` 및 `SoftDeletes()`의 컬럼 | `time.Time` |
+| `DateTime`, `Timestamp`, `TimestampTZ` 및 `Timestamps()`, `SoftDeletes()`와 그 `TZ` 형태의 컬럼 | `time.Time` |
 | `Time`, `TimeTZ` | `string` |
 | `Year` | `int64` |
 | `Binary` | `[]byte` |
 | `Vector` | `db.Vector` |
 
 <!-- When a column is `.Nullable()`, read it into a pointer to its type, such as `*string` or `*time.Time`. The pointer is nil when the column holds NULL. -->
-컬럼이 `.Nullable()`이면 `*string`이나 `*time.Time`처럼 해당 타입의 포인터로 읽으세요. 컬럼 값이 NULL이면 포인터는 nil입니다.
+컬럼이 `.Nullable()`인 경우 `*string` 또는 `*time.Time`와 같이 해당 타입의 포인터로 읽습니다. 컬럼에 NULL이 들어 있으면 포인터는 nil입니다.
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
@@ -216,24 +274,44 @@ return schema.Alter(ctx, "users", func(table *schema.Blueprint) {
 })
 ```
 
+<!--
+| Modifier | Effect |
+| --- | --- |
+| `.Nullable()` | Allows NULL |
+| `.Default(value)` | Sets the column's [default value](#defaults) for an insert that leaves it out |
+| `.UseCurrent()` | Defaults a date or time column to the current time |
+| `.UseCurrentOnUpdate()` | On MySQL and MariaDB, sets a timestamp to the current time whenever its row changes |
+| `.StoredAs(expr)`, `.VirtualAs(expr)` | Defines a [generated column](#generated-columns) |
+| `.Unsigned()` | Makes a number unsigned on MySQL and MariaDB |
+| `.AutoIncrement()` | Makes an integer auto-incrementing, which also makes it the primary key |
+| `.StartingValue(1000)` | Sets the first value of an auto-incrementing column on PostgreSQL, MySQL, and MariaDB |
+| `.Length(n)` | Sets the length of a `String`, `Char`, or `Binary` column |
+| `.Precision(n)` | Sets the fractional digits of seconds a time column keeps, in place of the connection's [time precision](database.md#time-precision), or the bits of a `Float` |
+| `.Comment(text)` | Adds a comment on PostgreSQL, MySQL, and MariaDB |
+| `.Charset(name)`, `.Collation(name)` | Sets a text column's character set on MySQL and MariaDB, or its collation |
+| `.After(column)`, `.First()` | Places a new column on MySQL and MariaDB |
+| `.Invisible()` | Leaves the column out of `select *` on MySQL and MariaDB |
+| `.Instant()`, `.Lock(schema.LockNone)` | On MySQL and MariaDB, changes a [large table](#changing-large-tables) without copying its rows or blocking writes |
+| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | Adds an [index](#indexes) on the column |
+-->
 | 수정자 | 효과 |
 | --- | --- |
-| `.Nullable()` | NULL을 허용합니다. |
-| `.Default(value)` | 삽입 시 컬럼을 생략했을 때 사용할 [default value](#defaults)를 설정합니다. |
-| `.UseCurrent()` | 날짜나 시간 컬럼의 기본값을 현재 시각으로 설정합니다. |
-| `.UseCurrentOnUpdate()` | MySQL과 MariaDB에서 행이 변경될 때마다 타임스탬프를 현재 시각으로 설정합니다. |
-| `.StoredAs(expr)`, `.VirtualAs(expr)` | [generated column](#generated-columns)을 정의합니다. |
-| `.Unsigned()` | MySQL과 MariaDB에서 숫자를 부호 없는 값으로 만듭니다. |
-| `.AutoIncrement()` | 정수를 자동 증가 값으로 만들며 기본 키로도 설정합니다. |
-| `.StartingValue(1000)` | PostgreSQL, MySQL, MariaDB에서 자동 증가 컬럼의 첫 값을 설정합니다. |
-| `.Length(n)` | `String`, `Char`, `Binary` 컬럼의 길이를 설정합니다. |
-| `.Precision(n)` | 연결의 [time precision](database.md#time-precision) 대신 시간 컬럼이 유지할 초의 소수 자릿수를 설정하거나, `Float`의 비트 수를 설정합니다. |
-| `.Comment(text)` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. |
-| `.Charset(name)`, `.Collation(name)` | MySQL과 MariaDB에서 텍스트 컬럼의 문자 집합을 설정하거나, 정렬 규칙을 설정합니다. |
-| `.After(column)`, `.First()` | MySQL과 MariaDB에서 새 컬럼의 위치를 지정합니다. |
-| `.Invisible()` | MySQL과 MariaDB에서 `select *`에서 컬럼을 제외합니다. |
-| `.Instant()`, `.Lock(schema.LockNone)` | MySQL과 MariaDB에서 행을 복사하거나 쓰기를 차단하지 않고 [large table](#changing-large-tables)을 변경합니다. |
-| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | 컬럼에 [index](#indexes)를 추가합니다. |
+| `.Nullable()` | NULL을 허용합니다 |
+| `.Default(value)` | 컬럼을 생략한 삽입에 사용할 컬럼의 [default value](#defaults)을 설정합니다 |
+| `.UseCurrent()` | 날짜 또는 시간 컬럼의 기본값을 현재 시간으로 설정합니다 |
+| `.UseCurrentOnUpdate()` | MySQL과 MariaDB에서 행이 변경될 때마다 타임스탬프를 현재 시간으로 설정합니다 |
+| `.StoredAs(expr)`, `.VirtualAs(expr)` | [generated column](#generated-columns)을 정의합니다 |
+| `.Unsigned()` | MySQL과 MariaDB에서 숫자를 부호 없는 숫자로 만듭니다 |
+| `.AutoIncrement()` | 정수를 자동 증가하도록 설정하며, 이 경우 해당 컬럼이 기본 키가 됩니다 |
+| `.StartingValue(1000)` | PostgreSQL, MySQL, MariaDB에서 자동 증가 컬럼의 첫 번째 값을 설정합니다 |
+| `.Length(n)` | `String`, `Char` 또는 `Binary` 컬럼의 길이를 설정합니다 |
+| `.Precision(n)` | 연결의 [time precision](database.md#time-precision) 대신 시간 컬럼에 저장할 초의 소수 자릿수를 설정하거나, `Float`의 비트 수를 설정합니다 |
+| `.Comment(text)` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다 |
+| `.Charset(name)`, `.Collation(name)` | MySQL과 MariaDB에서 텍스트 컬럼의 문자 집합 또는 콜레이션을 설정합니다 |
+| `.After(column)`, `.First()` | MySQL과 MariaDB에서 새 컬럼의 위치를 지정합니다 |
+| `.Invisible()` | MySQL과 MariaDB에서 `select *`에 컬럼을 포함하지 않습니다 |
+| `.Instant()`, `.Lock(schema.LockNone)` | MySQL과 MariaDB에서 행을 복사하거나 쓰기를 차단하지 않고 [large table](#changing-large-tables)을 변경합니다 |
+| `.Primary()`, `.Unique()`, `.Index()`, `.FullText()`, `.SpatialIndex()` | 컬럼에 [index](#indexes)을 추가합니다 |
 
 <!-- To add several columns after a given column on MySQL or MariaDB, such as the lines of an address after `password`, define them inside `table.After`. Each column goes right after the column before it, so the columns keep the order you write them in. Other databases add the columns at the end of the table: -->
 MySQL이나 MariaDB에서 `password` 뒤에 주소의 각 줄을 추가하는 것처럼 특정 컬럼 뒤에 여러 컬럼을 추가하려면 `table.After` 안에서 정의하세요. 각 컬럼은 이전 컬럼 바로 뒤에 배치되므로 작성한 순서가 유지됩니다. 다른 데이터베이스는 테이블 끝에 컬럼을 추가합니다.
@@ -353,14 +431,24 @@ return schema.Create(ctx, "users", func(table *schema.Blueprint) {
 })
 ```
 
+<!--
+| Method | Index |
+| --- | --- |
+| `Primary(columns...)` | The primary key |
+| `Unique(columns...)` | A unique index |
+| `Index(columns...)` | An index |
+| `FullText(columns...)` | A full-text index for a [full-text search](queries.md#full-text-search), on PostgreSQL, MySQL, and MariaDB |
+| `SpatialIndex(columns...)` | A spatial index on a `Geometry` or `Geography` column, except on SQLite |
+| `VectorIndex(column)` | A cosine-distance index for [vector similarity](queries.md#vector-similarity) search, on PostgreSQL and MariaDB |
+-->
 | 메서드 | 인덱스 |
 | --- | --- |
 | `Primary(columns...)` | 기본 키 |
 | `Unique(columns...)` | 고유 인덱스 |
 | `Index(columns...)` | 인덱스 |
-| `FullText(columns...)` | PostgreSQL, MySQL, MariaDB의 [full-text search](queries.md#full-text-search)용 전문 인덱스 |
-| `SpatialIndex(columns...)` | SQLite를 제외한 데이터베이스에서 `Geometry` 또는 `Geography` 컬럼의 공간 인덱스 |
-| `VectorIndex(column)` | PostgreSQL과 MariaDB의 [vector similarity](queries.md#vector-similarity) 검색용 코사인 거리 인덱스 |
+| `FullText(columns...)` | PostgreSQL, MySQL, MariaDB에서 [full-text search](queries.md#full-text-search)에 대한 전문 검색 인덱스 |
+| `SpatialIndex(columns...)` | SQLite를 제외한 데이터베이스에서 `Geometry` 또는 `Geography` 컬럼에 대한 공간 인덱스 |
+| `VectorIndex(column)` | PostgreSQL과 MariaDB에서 [vector similarity](queries.md#vector-similarity) 검색을 위한 코사인 거리 인덱스 |
 
 <!-- Laravel names an index `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. To give an index another name, call `.Name`: -->
 Laravel은 `users_email_unique`나 `users_team_id_created_at_index`처럼 인덱스 이름을 `{table}_{columns}_{kind}`로 지정합니다. 다른 이름을 지정하려면 `.Name`을 호출하세요.
@@ -423,12 +511,20 @@ table.Foreign("order_number").References("orders", "number").CascadeOnUpdate()
 <!-- When the referenced row is deleted or its key changes, the database needs to know what to do with the rows that refer to it. Choose with these methods: -->
 참조 대상 행이 삭제되거나 키가 변경될 때, 데이터베이스는 이를 참조하는 행을 어떻게 처리할지 알아야 합니다. 다음 메서드로 선택하세요.
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | Deletes the row, or changes its key |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | Refuses the change |
+| `NullOnDelete()`, `NullOnUpdate()` | Sets the key to NULL |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | Refuses the change, checked at the end of the statement |
+-->
 | 메서드 | 효과 |
 | --- | --- |
-| `CascadeOnDelete()`, `CascadeOnUpdate()` | 행을 삭제하거나 키를 변경합니다. |
-| `RestrictOnDelete()`, `RestrictOnUpdate()` | 변경을 거부합니다. |
-| `NullOnDelete()`, `NullOnUpdate()` | 키를 NULL로 설정합니다. |
-| `NoActionOnDelete()`, `NoActionOnUpdate()` | 문장 끝에서 검사하여 변경을 거부합니다. |
+| `CascadeOnDelete()`, `CascadeOnUpdate()` | 행을 삭제하거나 해당 키를 변경합니다 |
+| `RestrictOnDelete()`, `RestrictOnUpdate()` | 변경을 거부합니다 |
+| `NullOnDelete()`, `NullOnUpdate()` | 키를 NULL로 설정합니다 |
+| `NoActionOnDelete()`, `NoActionOnUpdate()` | 변경을 거부하며, 명령문이 끝날 때 검사합니다 |
 
 <!-- Laravel names a foreign key `{table}_{columns}_foreign`, such as `posts_user_id_foreign`, and you may give it another name with `.Name`. To drop a foreign key, pass its name to `DropForeign`. To drop a foreign key and its column together, call `DropConstrainedForeignID` with the column's name: -->
 Laravel은 `posts_user_id_foreign`처럼 외래 키 이름을 `{table}_{columns}_foreign`으로 지정하며, `.Name`으로 다른 이름을 지정할 수 있습니다. 외래 키를 삭제하려면 `DropForeign`에 이름을 전달하세요. 외래 키와 컬럼을 함께 삭제하려면 컬럼 이름을 전달하여 `DropConstrainedForeignID`를 호출하세요.
@@ -574,15 +670,26 @@ return nil
 <!-- The `schema` package has these functions for reading the database's schema: -->
 `schema` 패키지는 데이터베이스 스키마를 읽는 다음 함수를 제공합니다.
 
+<!--
+| Function | Returns |
+| --- | --- |
+| `HasTable(ctx, table)` | Whether the table exists |
+| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | Whether the table has the column, or every one of the columns |
+| `HasView(ctx, view)` | Whether the view exists |
+| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | Whether the table has an index, or a unique index, with that name or on those columns in order |
+| `Tables(ctx)`, `Views(ctx)` | The database's tables and views |
+| `Columns(ctx, table)`, `Indexes(ctx, table)`, `ForeignKeys(ctx, table)` | The table's columns, indexes, and foreign keys |
+| `Types(ctx)` | A PostgreSQL database's own types, such as its enums |
+-->
 | 함수 | 반환값 |
 | --- | --- |
-| `HasTable(ctx, table)` | 테이블이 존재하는지 여부 |
-| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | 테이블에 해당 컬럼 또는 지정한 모든 컬럼이 있는지 여부 |
-| `HasView(ctx, view)` | 뷰가 존재하는지 여부 |
-| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | 테이블에 해당 이름의 인덱스 또는 고유 인덱스가 있거나, 지정한 순서의 컬럼에 해당 인덱스가 있는지 여부 |
+| `HasTable(ctx, table)` | 테이블 존재 여부 |
+| `HasColumn(ctx, table, column)`, `HasColumns(ctx, table, columns...)` | 테이블에 해당 컬럼 또는 지정된 모든 컬럼이 있는지 여부 |
+| `HasView(ctx, view)` | 뷰 존재 여부 |
+| `HasIndex(ctx, table, nameOrColumns...)`, `HasUnique(...)` | 테이블에 해당 이름의 인덱스 또는 고유 인덱스가 있거나, 지정된 컬럼에 해당 순서대로 인덱스 또는 고유 인덱스가 있는지 여부 |
 | `Tables(ctx)`, `Views(ctx)` | 데이터베이스의 테이블과 뷰 |
 | `Columns(ctx, table)`, `Indexes(ctx, table)`, `ForeignKeys(ctx, table)` | 테이블의 컬럼, 인덱스, 외래 키 |
-| `Types(ctx)` | 열거형 같은 PostgreSQL 데이터베이스의 자체 타입 |
+| `Types(ctx)` | enum과 같은 PostgreSQL 데이터베이스 자체의 타입 |
 
 <!-- `Columns` returns each column's type and default as the database reports them, so the same column reads differently on PostgreSQL, MySQL, MariaDB, and SQLite. -->
 `Columns`는 데이터베이스가 보고하는 각 컬럼의 타입과 기본값을 그대로 반환하므로, 같은 컬럼도 PostgreSQL, MySQL, MariaDB, SQLite에서 다르게 읽힙니다.

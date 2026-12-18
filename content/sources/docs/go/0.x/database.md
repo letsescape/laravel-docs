@@ -708,6 +708,8 @@ Inside the function, everything that runs with its context joins the transaction
 
 Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction.
 
+To check whether a context is inside an active transaction, call `db.InTransaction(ctx)`. To check a named connection, pass `db.InTransaction` the context that `db.Connection` returns.
+
 A few queries behave differently inside a transaction:
 
 - A goroutine that you start yourself and that queries after `Transaction` returns fails with `db.ErrTransactionEnded`, because the transaction is gone. Wait for the work inside the function, or give the goroutine `db.Outside(ctx)`.

@@ -1,13 +1,14 @@
 <!-- # Database -->
 # Database
 
+<!--
 - [Introduction](#introduction)
 - [Configuration](#configuration)
     - [Drivers](#drivers)
     - [SQLite](#sqlite)
     - [Defining more connections](#defining-more-connections)
     - [Time precision](#time-precision)
-    - [Driver options](#typed-options-and-session-policy)
+    - [Connection options and session initialization](#typed-options-and-session-policy)
 - [Running queries](#raw-queries)
     - [Running a select query](#running-a-select-query)
     - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
@@ -30,18 +31,50 @@
 - [Read and write connections](#read-and-write-connections)
     - [Preventing stale reads across requests](#preventing-stale-database-reads)
 - [Listening for queries](#query-diagnostics)
-- [Native SQLx access](#native-sqlx-access)
+- [Testing](#testing)
+
+<a name="introduction"></a>
+-->
+- [Introduction](#introduction)
+- [Configuration](#configuration)
+    - [Drivers](#drivers)
+    - [SQLite](#sqlite)
+    - [Defining more connections](#defining-more-connections)
+    - [Time precision](#time-precision)
+    - [Connection options and session initialization](#typed-options-and-session-policy)
+- [Running queries](#raw-queries)
+    - [Running a select query](#running-a-select-query)
+    - [Running insert, update, and delete statements](#running-insert-update-and-delete-statements)
+    - [Binding values](#captured-bindings)
+    - [Mapping rows to structs](#mapping-rows-to-structs)
+    - [Returning inserted IDs and rows](#typed-and-bulk-returning-writes)
+    - [JSON columns](#json-collections-and-identifiers)
+    - [Enums, UUIDs, and IP addresses](#enums-and-ip-addresses)
+    - [Dates and timestamps](#dates-and-timestamps)
+    - [Decimals](#decimals)
+    - [Streaming results](#scalars-streaming-and-multiple-results)
+    - [Handling errors](#metadata-errors-and-escaping)
+- [Transactions](#transactions)
+    - [Handling deadlocks](#retrying-concurrency-failures)
+    - [After-commit work](#after-commit-work-from-business-logic)
+    - [Managing a transaction yourself](#managing-a-transaction-yourself)
+- [Using multiple connections](#driver-neutral-connections)
+    - [Scoped default connections](#scoped-default-connections)
+    - [Adding connections at runtime](#laziness-and-dynamic-connections)
+- [Read and write connections](#read-and-write-connections)
+    - [Preventing stale reads across requests](#preventing-stale-database-reads)
+- [Listening for queries](#query-diagnostics)
 - [Testing](#testing)
 
 <a name="introduction"></a>
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- Almost every modern web application interacts with a database. Built on [SQLx](https://github.com/launchbadge/sqlx), Laravel provides first-party support for PostgreSQL, MySQL, MariaDB, and SQLite, whether you are working with raw SQL via `db::query!`, the fluent [query builder](queries.md), or [models](models.md). -->
-거의 모든 현대 웹 애플리케이션은 데이터베이스와 상호작용합니다. [SQLx](https://github.com/launchbadge/sqlx)를 기반으로 하는 Laravel은 `db::query!`의 원시 SQL, 플루언트 [query builder](queries.md), [models](models.md) 중 무엇을 사용하든 PostgreSQL, MySQL, MariaDB, SQLite를 공식 지원합니다.
+<!-- Almost every modern web application interacts with a database. Laravel provides first-party support for PostgreSQL, MySQL, MariaDB, and SQLite, whether you are working with raw SQL via `db::query!`, the fluent [query builder](queries.md), or [models](models.md). -->
+거의 모든 최신 웹 애플리케이션은 데이터베이스와 상호작용합니다. Laravel은 `db::query!`를 통한 원시 SQL, 플루언트 [query builder](queries.md) 또는 [models](models.md) 중 무엇을 사용하든 PostgreSQL, MySQL, MariaDB, SQLite를 공식 지원합니다.
 
 <!-- Most of your application's queries will go through models and the query builder. This guide walks through configuring your database connections, working with transactions and read replicas, and writing raw SQL when a query is clearest in SQL itself. To create and modify tables, see [migrations](migrations.md). -->
-대부분의 쿼리는 모델과 쿼리 빌더를 통해 실행합니다. 이 가이드는 연결 설정, 트랜잭션과 읽기 복제본 사용, SQL로 표현하는 것이 가장 명확할 때 원시 SQL을 작성하는 방법을 설명합니다. 테이블 생성과 변경은 [migrations](migrations.md)를 참고하세요.
+애플리케이션의 쿼리는 대부분 모델과 쿼리 빌더를 통해 실행됩니다. 이 가이드에서는 데이터베이스 연결을 설정하고, 트랜잭션과 읽기 복제본을 사용하며, SQL로 직접 표현하는 것이 가장 명확한 쿼리에 원시 SQL을 작성하는 방법을 설명합니다. 테이블을 생성하고 수정하려면 [migrations](migrations.md)를 참조하세요.
 
 <a name="configuration"></a>
 <!-- ## Configuration -->
@@ -113,7 +146,7 @@ DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&sync
 ### Defining more connections
 
 <!-- When your application talks to more than one database, such as a separate reporting database, register additional named connections in `src/config/database.rs`. Start from `Database::from_env(env)` so your default connection continues to read `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`, `DB_TIME_PRECISION`, and the [read and write](#read-and-write-connections) variables from the environment: -->
-별도 보고용 데이터베이스처럼 여러 데이터베이스와 통신한다면 `src/config/database.rs`에 이름이 있는 연결을 추가하세요. 기본 연결이 환경에서 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`, `DB_TIME_PRECISION`, [read and write](#read-and-write-connections) 변수를 계속 읽도록 `Database::from_env(env)`에서 시작하세요.
+별도의 보고용 데이터베이스처럼 애플리케이션이 둘 이상의 데이터베이스와 통신하는 경우, `src/config/database.rs`에 이름이 지정된 연결을 추가로 등록합니다. 기본 연결이 환경에서 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`, `DB_TIME_PRECISION` 및 [read and write](#read-and-write-connections) 변수를 계속 읽도록 `Database::from_env(env)`에서 시작합니다:
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Database};
@@ -125,7 +158,7 @@ fn database(env: &Env) -> Database {
 
     database.add_connection(
         "reporting",
-        ConnectionConfig::new(env.get("REPORTING_DATABASE_URL").unwrap_or_default())
+        ConnectionConfig::new(env.get::<String>("REPORTING_DATABASE_URL").unwrap_or_default())
             .max_connections(20),
     );
 
@@ -134,7 +167,7 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- By default, each connection maintains a pool of up to 10 open connections. Under heavy concurrency, you can raise the default connection's pool size with `DB_MAX_CONNECTIONS`, keeping the combined total across all application instances below your database server's connection limit: -->
-각 연결은 기본적으로 최대 10개의 열린 연결 풀을 유지합니다. 동시성이 높으면 `DB_MAX_CONNECTIONS`로 기본 연결의 풀 크기를 늘릴 수 있습니다. 모든 애플리케이션 인스턴스의 합계가 데이터베이스 서버의 연결 한도를 넘지 않게 하세요.
+기본적으로 각 연결은 최대 10개의 열린 연결로 구성된 풀을 유지합니다. 동시 요청이 많은 경우 `DB_MAX_CONNECTIONS`로 기본 연결의 풀 크기를 늘릴 수 있으며, 이때 모든 애플리케이션 인스턴스의 연결 수 합계는 데이터베이스 서버의 연결 제한 미만으로 유지해야 합니다:
 
 ```ini
 DB_MAX_CONNECTIONS=20
@@ -181,32 +214,25 @@ database.add_connection(
 > If you change `DB_TIME_PRECISION` in an application that has already run migrations, write a new migration to update your existing time columns with `.precision(n).change()`.
 -->
 > [!NOTE]
-> 이미 마이그레이션을 실행한 애플리케이션에서 `DB_TIME_PRECISION`를 변경하는 경우, `.precision(n).change()`로 기존 시간 컬럼을 업데이트하는 새 마이그레이션을 작성하세요.
+> 이미 마이그레이션을 실행한 애플리케이션에서 `DB_TIME_PRECISION`를 변경하는 경우, 기존 시간 컬럼을 `.precision(n).change()`로 업데이트하는 새 마이그레이션을 작성하세요.
 
 <a name="typed-options-and-session-policy"></a>
-<!-- ### Driver options -->
-### Driver options
+<!-- ### Connection options and session initialization -->
+### Connection options and session initialization
 
-<!-- For TLS, Unix sockets, or other settings that don't fit in a URL, build the connection in `src/config/database.rs` from SQLx's options for your driver. `initialize` runs SQL each time the pool opens a new connection: -->
-TLS, Unix 소켓 등 URL에 넣기 어려운 설정은 `src/config/database.rs`에서 드라이버의 SQLx 옵션으로 연결을 구성하세요. `initialize`는 풀이 새 연결을 열 때마다 SQL을 실행합니다.
+<!-- Configure TLS, timeouts, or driver-specific settings through URL query parameters (such as `sslmode=require` on PostgreSQL, `ssl-mode=REQUIRED` on MySQL, or `journal_mode=wal` and `busy_timeout=5000` on SQLite). When you need to run SQL statements each time the pool opens a new physical connection, call `initialize` in `src/config/database.rs`: -->
+TLS, 타임아웃 또는 드라이버별 설정은 URL 쿼리 파라미터를 통해 구성합니다. 예를 들어 PostgreSQL에서는 `sslmode=require`, MySQL에서는 `ssl-mode=REQUIRED`, SQLite에서는 `journal_mode=wal`와 `busy_timeout=5000`를 사용합니다. 풀이 새 물리적 연결을 열 때마다 SQL 문을 실행해야 한다면 `src/config/database.rs`에서 `initialize`를 호출합니다:
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Database};
 use laravel::config::{self, Env};
-use laravel::db::sqlx::postgres::{PgConnectOptions, PgSslMode};
 
 #[config::section]
 fn database(env: &Env) -> Database {
     let mut database = Database::from_env(env);
 
-    let postgres = ConnectionConfig::postgres(
-        PgConnectOptions::new()
-            .host("db.internal")
-            .username("app")
-            .database("app")
-            .ssl_mode(PgSslMode::Require),
-    )
-    .initialize("SET search_path TO app, public");
+    let postgres = ConnectionConfig::new(env.string("DATABASE_URL"))
+        .initialize("SET search_path TO app, public");
 
     database.add_connection("postgres", postgres);
 
@@ -214,8 +240,11 @@ fn database(env: &Env) -> Database {
 }
 ```
 
-<!-- `ConnectionConfig::mysql`, `ConnectionConfig::mariadb`, and `ConnectionConfig::sqlite` accept the same builder options. When replacing the default connection with driver options, chain `max_connections` or `time_precision` directly on the `ConnectionConfig` if you need a custom pool size or time precision. -->
-`ConnectionConfig::mysql`, `ConnectionConfig::mariadb`, `ConnectionConfig::sqlite`도 같은 빌더 옵션을 받습니다. 드라이버 옵션으로 기본 연결을 교체하면서 풀 크기나 시간 정밀도를 바꾸려면 `ConnectionConfig`에 `max_connections`나 `time_precision`을 직접 연결하세요.
+<!-- When replacing the default connection in code, set fields such as `max_connections` or `time_precision` on the `ConnectionConfig` if you need values other than the defaults. -->
+코드에서 기본 연결을 교체할 때 기본값이 아닌 값이 필요하다면 `ConnectionConfig`에 `max_connections` 또는 `time_precision`과 같은 필드를 설정합니다.
+
+<!-- PostgreSQL keeps its default `plan_cache_mode` (`auto`), which uses custom plans for the first five runs of a prepared statement and switches to a generic plan when PostgreSQL estimates it is as cheap. That default is right for most applications. If a query on a heavily skewed column, a partial index, or a `LIKE` prefix degrades after repeated executions, you may force custom plans per connection with `initialize("SET plan_cache_mode = 'force_custom_plan'")`. When connecting through a transaction-mode pooler such as PgBouncer, add `statement_cache_capacity=0` to the connection URL (or call `.statement_cache_capacity(0)` on `PostgresOptions`) so Laravel uses unnamed statements. -->
+PostgreSQL은 기본 `plan_cache_mode`(`auto`)를 유지합니다. 이 설정은 준비된 문을 처음 다섯 번 실행할 때 커스텀 플랜을 사용하고, PostgreSQL이 제네릭 플랜의 비용이 같다고 추정하면 제네릭 플랜으로 전환합니다. 이 기본값은 대부분의 애플리케이션에 적합합니다. 데이터가 심하게 편중된 컬럼, 부분 인덱스 또는 `LIKE` 접두사를 사용하는 쿼리의 성능이 반복 실행 후 저하된다면, `initialize("SET plan_cache_mode = 'force_custom_plan'")`을 사용해 연결별로 커스텀 플랜을 강제할 수 있습니다. PgBouncer와 같은 트랜잭션 모드 풀러를 통해 연결할 때는 연결 URL에 `statement_cache_capacity=0`를 추가하거나 `PostgresOptions`에서 `.statement_cache_capacity(0)`를 호출하여 Laravel이 이름 없는 문을 사용하도록 합니다.
 
 <a name="raw-queries"></a>
 <!-- ## Running queries -->
@@ -353,7 +382,34 @@ let users = db::query!("SELECT * FROM users WHERE role IN ({...roles})")
 ```
 
 <!-- An empty list returns an error without running the query, so check for one first when the list comes from input. Place captures outside SQL quotes and comments, and write a literal brace as `{{` or `}}`. -->
-빈 목록은 쿼리를 실행하지 않고 오류를 반환하므로, 목록이 입력에서 오는 경우 먼저 비어 있는지 확인하세요. 캡처는 SQL 따옴표와 주석 밖에 배치하고, 리터럴 중괄호는 `{{` 또는 `}}`로 작성하세요.
+빈 리스트는 쿼리를 실행하지 않고 오류를 반환하므로, 리스트가 입력에서 온 경우 먼저 비어 있는지 확인합니다. 캡처는 SQL 인용부호와 주석 밖에 배치하고, 리터럴 중괄호는 `{{` 또는 `}}`로 작성합니다.
+
+<!--
+> [!NOTE]
+> On PostgreSQL, string, `Ulid`, JSON, and `Vector` bindings leave their SQL type for PostgreSQL to infer so native enums, `citext`, and `char(n)` indexes work without casts. When a raw SQL expression gives PostgreSQL no column or operator to infer the type from, such as `concat('%', {search}, '%')` or `({status} IS NULL OR status = {status})`, cast the placeholder in SQL:
+>
+> ```rust
+> let search = "taylor";
+>
+> let users = db::query!(
+>     "SELECT * FROM users WHERE name ILIKE concat('%', {search}::text, '%')"
+> )
+> .select()
+> .await?;
+> ```
+-->
+> [!NOTE]
+> PostgreSQL에서 문자열, `Ulid`, JSON, `Vector` 바인딩은 PostgreSQL이 SQL 타입을 추론하도록 하므로 네이티브 enum, `citext`, `char(n)` 인덱스가 cast 없이 동작합니다. `concat('%', {search}, '%')` 또는 `({status} IS NULL OR status = {status})`처럼 원시 SQL 표현식에 PostgreSQL이 타입을 추론할 컬럼이나 연산자가 없는 경우에는 SQL에서 플레이스홀더를 cast합니다.
+>
+> ```rust
+> let search = "taylor";
+>
+> let users = db::query!(
+>     "SELECT * FROM users WHERE name ILIKE concat('%', {search}::text, '%')"
+> )
+> .select()
+> .await?;
+> ```
 
 <a name="bulk-row-expansion"></a>
 <!-- #### Inserting many rows -->
@@ -454,16 +510,16 @@ struct Subscriber {
 ```
 
 <!-- For custom conversions, such as parsing an IANA timezone name from a text column into a `TimeZone`, implement `db::Decode`. `index` is the column's zero-based position in the row, which you can pass to `row.try_get` to read the underlying database value: -->
-텍스트 컬럼의 IANA 시간대 이름을 `TimeZone`으로 파싱하는 등 사용자 정의 변환에는 `db::Decode`를 구현하세요. `index`는 행에서 0부터 시작하는 컬럼 위치이며 `row.try_get`에 전달하여 원래 값을 읽을 수 있습니다.
+텍스트 컬럼의 IANA 시간대 이름을 파싱하여 `TimeZone`로 변환하는 등 사용자 정의 변환을 수행하려면 `db::Decode`을 구현합니다. `index`는 행에서 0부터 시작하는 컬럼의 위치이며, 이를 `row.try_get`에 전달하여 기본 데이터베이스 값을 읽을 수 있습니다.
 
 ```rust
-use laravel::db::{AnyRow, Decode};
+use laravel::db::{Decode, Row};
 use laravel::time::tz::TimeZone;
 
 struct UserTimeZone(TimeZone);
 
 impl Decode for UserTimeZone {
-    fn decode(row: &AnyRow, index: usize) -> laravel::Result<Self> {
+    fn decode(row: &Row, index: usize) -> laravel::Result<Self> {
         let name: String = row.try_get(index)?;
 
         Ok(Self(TimeZone::get(&name)?))
@@ -512,14 +568,14 @@ let user = db::query!("UPDATE users SET name = {name} WHERE id = {id} RETURNING 
 | `UPDATE` | `update_returning_as` | `update_returning_all_as` |
 | `DELETE` | `delete_returning_as` | `delete_returning_all_as` |
 -->
-| SQL 문 | 첫 번째 행, `Option<T>` 형식 | 모든 행, `Vec<T>` 형식 |
+| 문 | `Option<T>` 타입의 첫 번째 행 | `Vec<T>` 타입의 모든 행 |
 | --- | --- | --- |
 | `INSERT` | `insert_returning_as` | `insert_returning_all_as` |
 | `UPDATE` | `update_returning_as` | `update_returning_all_as` |
 | `DELETE` | `delete_returning_as` | `delete_returning_all_as` |
 
-<!-- Each method also has a raw variant without the `_as` suffix (`insert_returning` or `update_returning_all`), which returns `AnyRow` values you can read with `try_get`: -->
-각 메서드에는 `_as` 접미사가 없는 원시 버전(`insert_returning` 또는 `update_returning_all`)도 있으며, 이 버전은 `try_get`로 읽을 수 있는 `AnyRow` 값을 반환합니다:
+<!-- Each method also has a raw variant without the `_as` suffix (`insert_returning` or `update_returning_all`), which returns `Row` values you can read with `try_get`: -->
+각 메서드에는 `_as` 접미사가 없는 raw 변형(`insert_returning` 또는 `update_returning_all`)도 있으며, `try_get`로 읽을 수 있는 `Row` 값을 반환합니다:
 
 ```rust
 if let Some(row) = db::query!(
@@ -886,7 +942,10 @@ let order_id: i64 = db::transaction(async |tx| {
 클로저 안에서 해당 연결의 모든 쿼리는 `tx`를 거치지 않아도 트랜잭션에 참여합니다. 헬퍼 함수의 일반 `db::query!`나 모델 쿼리도 미커밋 행을 볼 수 있고 쓰기도 함께 롤백됩니다. 데이터베이스 세션, 캐시, 큐 저장소, `unique`와 `exists` [validation rules](validation.md#database-records), 대기하는 리스너도 활성 트랜잭션에 참여합니다.
 
 <!-- Calling `db::transaction` inside another transaction's closure creates a savepoint. When the inner closure fails, only its writes roll back, and the outer transaction carries on. A function may wrap its own writes in `db::transaction`, and it works the same whether or not you call it inside your transaction. -->
-다른 트랜잭션 클로저에서 `db::transaction`을 호출하면 세이브포인트가 생성됩니다. 내부가 실패하면 내부 쓰기만 롤백하고 외부 트랜잭션은 계속됩니다. 함수에서 자체 쓰기를 `db::transaction`으로 감싸도 외부 트랜잭션 안에서 호출하는지와 관계없이 동일하게 작동합니다.
+다른 트랜잭션의 클로저 안에서 `db::transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 클로저가 실패하면 해당 클로저의 쓰기 작업만 롤백되고 외부 트랜잭션은 계속 진행됩니다. 함수는 자체 쓰기 작업을 `db::transaction`으로 감쌀 수 있으며, 트랜잭션 안에서 호출하는지 여부와 관계없이 동일하게 동작합니다.
+
+<!-- To check whether a transaction is open on the default connection, call `db::in_transaction()`. To check another connection, call `in_transaction()` on that connection. -->
+기본 연결에서 트랜잭션이 열려 있는지 확인하려면 `db::in_transaction()`을 호출합니다. 다른 연결을 확인하려면 해당 연결에서 `in_transaction()`을 호출합니다.
 
 <!-- A few queries behave differently inside a transaction: -->
 일부 쿼리는 트랜잭션 안에서 다르게 동작합니다:
@@ -1240,45 +1299,7 @@ use laravel::time::ToSpan;
 ```
 
 <!-- The listener receives a `QueryInfo` for every successful query across all connections, including the begins, commits, rollbacks, and savepoints of [transactions](#transactions), exposing `connection`, `sql`, `elapsed`, `location`, and `bindings`. Each entry in `query.bindings` provides the parameter's Rust `type_name` while leaving `value` as `None` by default so passwords and tokens stay out of your logs. -->
-리스너는 모든 연결에서 성공한 쿼리마다 `QueryInfo`를 받습니다. [transactions](#transactions)의 시작·커밋·롤백·세이브포인트도 포함하며 `connection`, `sql`, `elapsed`, `location`, `bindings`를 제공합니다. `query.bindings`의 각 항목은 Rust `type_name`을 제공하지만 비밀번호와 토큰이 로그에 남지 않도록 `value`는 기본적으로 `None`입니다.
-
-<a name="native-sqlx-access"></a>
-<!-- ## Native SQLx access -->
-## Native SQLx access
-
-<!-- When you need something Laravel doesn't wrap (like a type only one database has), use SQLx directly. Laravel re-exports it as `laravel::db::sqlx`. `db::default_connection_for` and `db::connection_for` return a connection for one driver, whose queries bind values with `bind` and return SQLx's own rows: -->
-Laravel이 래핑하지 않는 기능(예: 특정 데이터베이스에만 있는 타입)이 필요하면 SQLx를 직접 사용하세요. Laravel은 이를 `laravel::db::sqlx`로 다시 내보냅니다. `db::default_connection_for`과 `db::connection_for`는 단일 드라이버용 연결을 반환하며, 이 연결의 쿼리는 `bind`으로 값을 바인딩하고 SQLx 자체의 행을 반환합니다:
-
-```rust
-use laravel::db::{self, sqlx::{Postgres, Row}};
-
-let connection = db::default_connection_for::<Postgres>()?;
-
-let rows = connection
-    .query("SELECT name FROM users WHERE tags @> $1")
-    .bind(vec!["beta"])
-    .select()
-    .await?;
-
-let names = rows.iter().map(|row| row.try_get("name")).collect::<Result<Vec<String>, _>>()?;
-```
-
-<!-- PostgreSQL numbers its placeholders `$1`, `$2`, and so on, while MySQL and SQLite use `?`. For SQLx's own query functions, check out a native connection from the pool with `acquire`. It goes back to the pool when you drop it, so drop it as soon as you're done: -->
-PostgreSQL 자리표시자는 `$1`, `$2` 등 번호를 쓰며 MySQL과 SQLite는 `?`를 씁니다. SQLx 함수를 쓰려면 `acquire`로 풀에서 네이티브 연결을 얻으세요. 버리면 풀로 돌아가므로 사용 후 즉시 해제하세요.
-
-```rust
-let mut native = connection.acquire().await?;
-
-let count: i64 = db::sqlx::query_scalar("SELECT count(*) FROM users")
-    .fetch_one(&mut *native)
-    .await?;
-```
-
-<!-- In a transaction that you begin on such a connection, run SQLx queries on `tx.native()` instead, so they join the transaction. -->
-이러한 연결에서 시작한 트랜잭션에서는 SQLx 쿼리가 트랜잭션에 참여하도록 `tx.native()`에서 실행하세요.
-
-<!-- Queries you run on a native connection skip Laravel's query listeners and sticky reads. After writing through one on a sticky connection, call `connection.set_record_modification_state(true)`. -->
-네이티브 연결에서 실행하는 쿼리는 Laravel의 쿼리 리스너와 스티키 읽기를 건너뜁니다. 스티키 연결에서 네이티브 연결을 통해 쓰기를 수행한 후에는 `connection.set_record_modification_state(true)`를 호출하세요.
+리스너는 모든 연결에서 성공한 쿼리마다 `QueryInfo`을 받습니다. 여기에는 [transactions](#transactions)의 시작, 커밋, 롤백, 세이브포인트도 포함되며, `connection`, `sql`, `elapsed`, `location`, `bindings`에 접근할 수 있습니다. `query.bindings`의 각 항목은 파라미터의 Rust `type_name`을 제공하면서 `value`은 기본적으로 `None`으로 유지하므로 비밀번호와 토큰이 로그에 남지 않습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

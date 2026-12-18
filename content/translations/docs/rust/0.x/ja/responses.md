@@ -54,10 +54,11 @@ pub fn routes(route: &mut Router) {
 ```
 
 <!-- When building an API or returning structured data, wrap any `Serialize` value in `Json`. Laravel serializes the value and sets the `Content-Type` header to `application/json`: -->
-API を作成したり構造化データを返したりする場合は、`Serialize` 値を `Json` で包みます。Laravel は値をシリアライズし、`Content-Type` を `application/json` に設定します。
+API を構築する場合や構造化データを返す場合は、任意の `Serialize` 値を `Json` でラップします。Laravel は値をシリアライズし、`Content-Type` ヘッダを `application/json` に設定します。
 
 ```rust
 use laravel::prelude::*;
+use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct Health {
@@ -74,7 +75,7 @@ pub async fn health() -> Json<Health> {
 ```
 
 <!-- For quick, ad-hoc JSON payloads where defining a struct feels like overkill, you may use `serde_json::json!` instead: -->
-構造体を定義するほどではない簡単な一時的 JSON ペイロードには、`serde_json::json!` を使えます。
+構造体を定義するほどではない、その場限りの JSON ペイロードには、代わりに `serde_json::json!` を使用できます。
 
 ```rust
 use laravel::prelude::*;
@@ -556,11 +557,11 @@ pub async fn deploy() -> Streamed {
 }
 ```
 
-<!-- `sender.send` fails once the client disconnects, so `?` stops the closure cleanly. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and closes the response abruptly, so the client can tell the stream was cut short. -->
-切断すると `sender.send` が失敗し、`?` がクロージャを終了します。別のエラーの場合は Laravel が報告して（[reports](errors.md#reporting-errors)）レスポンスを突然閉じ、クライアントが途中終了を認識できるようにします。
+<!-- When the client disconnects, Laravel drops the closure at its current `.await` and `sender.send` fails without reporting an error, so `?` stops the closure cleanly. If you need async cleanup to run after a client leaves, move `sender` into `laravel::task::background` and wait on `sender.closed()`. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and closes the response abruptly, so the client can tell the stream was cut short. -->
+クライアントが切断されると、Laravel はその時点の `.await` でクロージャを破棄し、`sender.send` はエラーを報告せずに失敗します。そのため、`?` はクロージャを正常に停止します。クライアントの切断後に非同期のクリーンアップを実行する必要がある場合は、`sender` を `laravel::task::background` に移動し、`sender.closed()` を待機します。クロージャがそれ以外のエラーを返した場合、Laravel はそのエラーを[reports](errors.md#reporting-errors)、レスポンスを突然閉じるため、クライアントはストリームが途中で切断されたことを検知できます。
 
 <!-- Streamed responses use `text/plain` by default. To send another content type, chain `content_type` onto the response: -->
-ストリーミングのデフォルトは `text/plain` です。別の型には `content_type` をつなぎます。
+ストリーミングレスポンスは、デフォルトで `text/plain` を使用します。別のコンテンツタイプを送信するには、レスポンスに `content_type` をチェーンします。
 
 ```rust
 pub async fn answer() -> Streamed {
@@ -710,11 +711,11 @@ pub async fn progress(mut export: Export) -> EventStream {
 }
 ```
 
-<!-- `sender.send` fails once the client disconnects, so `?` stops the closure cleanly. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. -->
-クライアントが切断すると `sender.send` が失敗し、`?` がクロージャを終了します。別のエラーなら報告し（[reports](errors.md#reporting-errors)）、最後の `</stream>` イベントを送らず終了します。
+<!-- When the client disconnects, Laravel drops the closure at its current `.await` and `sender.send` fails without reporting an error, so `?` stops the closure cleanly. If you need async cleanup to run after a client leaves, move `sender` into `laravel::task::background` and wait on `sender.closed()`. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. -->
+クライアントが切断されると、Laravel はその時点の `.await` でクロージャを破棄し、`sender.send` はエラーを報告せずに失敗します。そのため、`?` はクロージャを正常に停止します。クライアントの切断後に非同期のクリーンアップを実行する必要がある場合は、`sender` を `laravel::task::background` に移動し、`sender.closed()` を待機します。クロージャがそれ以外のエラーを返した場合、Laravel はそのエラーを[reports](errors.md#reporting-errors)、最後の `</stream>` イベントを送信せずにストリームを終了します。
 
 <!-- If you'd like to give an event a custom name that the browser can listen for separately, wrap its data in an `Event`: -->
-ブラウザーが個別に購読できる独自のイベント名を付けるには、データを `Event` で包みます。
+ブラウザが個別にリッスンできるカスタム名をイベントに付けるには、そのデータを `Event` でラップします。
 
 ```rust
 use laravel::http::sse::Event;
@@ -772,10 +773,11 @@ EventStream::new(events).without_end_event();
 ## Responses of your own
 
 <!-- If several handlers in your application return the same kind of response, you may wrap it in a type of your own that implements `IntoResponse`. For example, an API that queues background work might define an `Accepted` type that serializes a payload as JSON with a `202 Accepted` status: -->
-複数のハンドラーが同種のレスポンスを返す場合、`IntoResponse` を実装する独自型で包めます。たとえばバックグラウンド処理をキューに入れる API は、JSON ペイロードと `202 Accepted` を返す `Accepted` 型を定義できます。
+アプリケーション内の複数のハンドラが同じ種類のレスポンスを返す場合、`IntoResponse` を実装する独自の型でレスポンスをラップできます。例えば、バックグラウンド処理をキューに投入する API では、ペイロードを JSON にシリアライズし、ステータスを `202 Accepted` に設定する `Accepted` 型を定義できます。
 
 ```rust
 use laravel::prelude::*;
+use serde::Serialize;
 
 pub struct Accepted<T>(pub T);
 
@@ -787,7 +789,7 @@ impl<T: Serialize> IntoResponse for Accepted<T> {
 ```
 
 <!-- Handlers may now return `Accepted(job)` directly, and because `Accepted` implements `IntoResponse`, it also gains `with_header`, `with_headers`, `with_cookie`, and `without_cookie`. -->
-これでハンドラーは `Accepted(job)` を直接返せます。`Accepted` は `IntoResponse` を実装しているため、`with_header`、`with_headers`、`with_cookie`、`without_cookie` も利用できます。
+これでハンドラは `Accepted(job)` を直接返せます。また、`Accepted` は `IntoResponse` を実装しているため、`with_header`、`with_headers`、`with_cookie`、`without_cookie` も利用できるようになります。
 
 <a name="testing"></a>
 <!-- ## Testing -->

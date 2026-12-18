@@ -69,13 +69,13 @@ laravel::feature::table!();
 ```
 
 <!-- If you'd like to customize the table (using a different table name or adding a column, for example), replace the macro with the migration it stands for and edit it: -->
-테이블을 사용자 지정하려면(예를 들어 다른 테이블 이름을 사용하거나 열을 추가하려면), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요:
+테이블을 사용자 지정하려면(예를 들어 다른 테이블 이름을 사용하거나 컬럼을 추가하려면) 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정합니다:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("features", |table| {
             table.id();
@@ -90,7 +90,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Keep the unique index on `name` and `scope` so concurrent first-time checks for the same user always converge on a single stored value. -->
-동일 사용자의 최초 확인이 동시에 실행되어도 저장된 값 하나로 수렴하도록 `name`과 `scope`의 고유 인덱스를 유지하세요.
+같은 사용자에 대해 처음으로 동시에 확인하더라도 항상 저장된 하나의 값으로 수렴하도록 `name`와 `scope`의 고유 인덱스를 유지합니다.
 
 <a name="defining-features"></a>
 <!-- ## Defining features -->
@@ -597,8 +597,8 @@ pub async fn update(
 }
 ```
 
-<!-- The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
-JSON 값은 플래그가 기대하는 타입(`ButtonColor::SeafoamGreen`의 경우 `"seafoam-green"`)으로 역직렬화되어야 합니다. 유효하지 않은 JSON 값은 저장소를 수정하지 않고 플래그 이름이 명시된 `422` 응답을 반환합니다. 애플리케이션에 정의된 모든 플래그를 나열하려면 `feature::defined()`를 호출하세요.
+<!-- The JSON value must deserialize into the flag's expected type (`true` for a `bool` flag, `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
+JSON 값은 플래그에 필요한 타입으로 역직렬화되어야 합니다(`bool` 플래그에는 `true`, `ButtonColor::SeafoamGreen`에는 `"seafoam-green"`). 유효하지 않은 JSON 값은 스토어를 수정하지 않고 플래그 이름이 포함된 `422` 응답을 반환합니다. 애플리케이션에 정의된 모든 플래그를 나열하려면 `feature::defined()`를 호출합니다.
 
 <a name="custom-stores"></a>
 <!-- ## Custom stores -->

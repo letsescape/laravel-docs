@@ -258,6 +258,19 @@ let response = client::get("https://api.example.com/events")
     .await?;
 ```
 
+Some services put a secret directly in the URL path, such as Discord or Slack incoming webhooks. Call `redact_url` so traces, debug logs, debug output, and error messages keep only the URL's scheme and host (such as `https://discord.com`) instead of recording the path:
+
+```rust
+use laravel::http::client;
+use serde_json::json;
+
+client::post(webhook_url)
+    .redact_url()
+    .json(json!({ "content": "Deployed to production." }))
+    .ensure_successful()
+    .await?;
+```
+
 In production applications, keep API keys and tokens out of your source code by storing them in a [custom config section](configuration.md#your-own-config-sections) and injecting that section into your handler or service:
 
 ```rust

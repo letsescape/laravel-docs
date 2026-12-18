@@ -54,10 +54,11 @@ pub fn routes(route: &mut Router) {
 ```
 
 <!-- When building an API or returning structured data, wrap any `Serialize` value in `Json`. Laravel serializes the value and sets the `Content-Type` header to `application/json`: -->
-API를 만들거나 구조화 데이터를 반환할 때는 `Serialize` 값을 `Json`으로 감쌉니다. Laravel은 값을 직렬화하고 `Content-Type` 헤더를 `application/json`으로 설정합니다.
+API를 구축하거나 구조화된 데이터를 반환할 때는 `Serialize` 값을 `Json`으로 감쌉니다. Laravel은 값을 직렬화하고 `Content-Type` 헤더를 `application/json`으로 설정합니다:
 
 ```rust
 use laravel::prelude::*;
+use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct Health {
@@ -74,7 +75,7 @@ pub async fn health() -> Json<Health> {
 ```
 
 <!-- For quick, ad-hoc JSON payloads where defining a struct feels like overkill, you may use `serde_json::json!` instead: -->
-구조체 정의까지 하기에는 간단한 임시 JSON 페이로드라면 `serde_json::json!`을 대신 사용할 수 있습니다.
+구조체를 정의하기에는 과하다고 느껴지는 간단한 임시 JSON 페이로드에는 대신 `serde_json::json!`을 사용할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -556,11 +557,11 @@ pub async fn deploy() -> Streamed {
 }
 ```
 
-<!-- `sender.send` fails once the client disconnects, so `?` stops the closure cleanly. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and closes the response abruptly, so the client can tell the stream was cut short. -->
-클라이언트 연결이 끊기면 `sender.send`가 실패하므로 `?`가 클로저를 깔끔하게 중단합니다. 다른 오류를 반환하면 Laravel이 이를 보고하고([reports](errors.md#reporting-errors)) 응답을 갑자기 닫아 클라이언트가 스트림 중단을 알아차릴 수 있게 합니다.
+<!-- When the client disconnects, Laravel drops the closure at its current `.await` and `sender.send` fails without reporting an error, so `?` stops the closure cleanly. If you need async cleanup to run after a client leaves, move `sender` into `laravel::task::background` and wait on `sender.closed()`. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and closes the response abruptly, so the client can tell the stream was cut short. -->
+클라이언트 연결이 끊어지면 Laravel은 현재 `.await`에서 클로저를 드롭하고 `sender.send`은 오류를 보고하지 않고 실패하므로, `?`가 클로저를 정상적으로 중단합니다. 클라이언트 연결이 끊어진 후 비동기 정리 작업을 실행해야 한다면 `sender`를 `laravel::task::background`로 옮기고 `sender.closed()`를 기다립니다. 클로저가 다른 오류를 반환하면 Laravel은 해당 오류를 [reports](errors.md#reporting-errors)하고 응답을 갑자기 닫으므로, 클라이언트는 스트림이 중간에 끊겼음을 알 수 있습니다.
 
 <!-- Streamed responses use `text/plain` by default. To send another content type, chain `content_type` onto the response: -->
-스트리밍 응답의 기본 타입은 `text/plain`입니다. 다른 타입으로 보내려면 `content_type`을 연결합니다.
+스트리밍 응답은 기본적으로 `text/plain`을 사용합니다. 다른 콘텐츠 타입을 보내려면 응답에 `content_type`을 체이닝합니다:
 
 ```rust
 pub async fn answer() -> Streamed {
@@ -710,11 +711,11 @@ pub async fn progress(mut export: Export) -> EventStream {
 }
 ```
 
-<!-- `sender.send` fails once the client disconnects, so `?` stops the closure cleanly. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. -->
-클라이언트가 끊기면 `sender.send`가 실패하므로 `?`가 클로저를 중단합니다. 다른 오류라면 Laravel이 보고하고([reports](errors.md#reporting-errors)) 마지막 `</stream>` 이벤트 없이 스트림을 종료합니다.
+<!-- When the client disconnects, Laravel drops the closure at its current `.await` and `sender.send` fails without reporting an error, so `?` stops the closure cleanly. If you need async cleanup to run after a client leaves, move `sender` into `laravel::task::background` and wait on `sender.closed()`. If the closure returns any other error, Laravel [reports](errors.md#reporting-errors) it and ends the stream without sending the final `</stream>` event. -->
+클라이언트 연결이 끊어지면 Laravel은 현재 `.await`에서 클로저를 드롭하고 `sender.send`은 오류를 보고하지 않고 실패하므로, `?`가 클로저를 정상적으로 중단합니다. 클라이언트 연결이 끊어진 후 비동기 정리 작업을 실행해야 한다면 `sender`를 `laravel::task::background`로 옮기고 `sender.closed()`를 기다립니다. 클로저가 다른 오류를 반환하면 Laravel은 해당 오류를 [reports](errors.md#reporting-errors)하고 마지막 `</stream>` 이벤트를 보내지 않은 채 스트림을 종료합니다.
 
 <!-- If you'd like to give an event a custom name that the browser can listen for separately, wrap its data in an `Event`: -->
-브라우저에서 따로 수신할 이벤트 이름을 지정하려면 데이터를 `Event`로 감쌉니다.
+브라우저가 별도로 수신할 수 있도록 이벤트에 사용자 지정 이름을 지정하려면 이벤트 데이터를 `Event`으로 감쌉니다:
 
 ```rust
 use laravel::http::sse::Event;
@@ -772,10 +773,11 @@ EventStream::new(events).without_end_event();
 ## Responses of your own
 
 <!-- If several handlers in your application return the same kind of response, you may wrap it in a type of your own that implements `IntoResponse`. For example, an API that queues background work might define an `Accepted` type that serializes a payload as JSON with a `202 Accepted` status: -->
-여러 핸들러가 같은 종류의 응답을 반환하면 `IntoResponse`를 구현한 자체 타입으로 감쌀 수 있습니다. 예를 들어 백그라운드 작업을 큐에 넣는 API는 JSON 페이로드와 `202 Accepted`를 반환하는 `Accepted` 타입을 정의할 수 있습니다.
+애플리케이션의 여러 핸들러가 같은 종류의 응답을 반환한다면, `IntoResponse`을 구현하는 자체 타입으로 응답을 감쌀 수 있습니다. 예를 들어 백그라운드 작업을 큐에 추가하는 API는 페이로드를 JSON으로 직렬화하고 `202 Accepted` 상태로 반환하는 `Accepted` 타입을 정의할 수 있습니다:
 
 ```rust
 use laravel::prelude::*;
+use serde::Serialize;
 
 pub struct Accepted<T>(pub T);
 
@@ -787,7 +789,7 @@ impl<T: Serialize> IntoResponse for Accepted<T> {
 ```
 
 <!-- Handlers may now return `Accepted(job)` directly, and because `Accepted` implements `IntoResponse`, it also gains `with_header`, `with_headers`, `with_cookie`, and `without_cookie`. -->
-이제 핸들러는 `Accepted(job)`을 직접 반환할 수 있습니다. `Accepted`가 `IntoResponse`를 구현하므로 `with_header`, `with_headers`, `with_cookie`, `without_cookie`도 제공됩니다.
+이제 핸들러는 `Accepted(job)`을 직접 반환할 수 있으며, `Accepted`이 `IntoResponse`을 구현하므로 `with_header`, `with_headers`, `with_cookie`, `without_cookie`도 사용할 수 있습니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

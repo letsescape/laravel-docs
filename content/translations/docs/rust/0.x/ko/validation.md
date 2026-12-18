@@ -213,10 +213,11 @@ pub struct EditProfile {
 ### Enum and ID fields
 
 <!-- A form often offers a fixed set of choices, such as whether a new post is a draft or published right away. To accept one of those choices, declare the field as your own enum and derive `Enum` for it, as you would for an [enum column](models.md#enum-columns). The field then accepts only the variants' Serde names, so with `#[serde(rename_all = "snake_case")]`, `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation: -->
-폼은 새 게시물을 초안으로 둘지 바로 발행할지처럼 고정된 선택지를 제공하는 경우가 많습니다. 이를 받으려면 필드를 직접 만든 열거형으로 선언하고 [enum column](models.md#enum-columns)처럼 `Enum`을 파생합니다. 필드는 변형의 Serde 이름만 받으므로 `#[serde(rename_all = "snake_case")]`이면 `visibility=published`는 `Visibility::Published`로 디코딩되고 `visibility=archived`는 검증에 실패합니다.
+폼에서는 새 게시물을 임시 저장할지 바로 게시할지와 같이 고정된 선택지를 제공하는 경우가 많습니다. 이러한 선택지 중 하나를 받으려면 필드를 직접 정의한 enum으로 선언하고 [enum column](models.md#enum-columns)에서처럼 `Enum`를 derive합니다. 그러면 필드는 variant의 Serde 이름만 허용하므로, `#[serde(rename_all = "snake_case")]`를 사용하면 `visibility=published`는 `Visibility::Published`로 디코딩되고 `visibility=archived`는 유효성 검증에 실패합니다:
 
 ```rust
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -234,7 +235,7 @@ pub struct StorePost {
 ```
 
 <!-- Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
-`one_of` 및 `distinct` 같은 규칙은 Serde 이름으로 배리언트를 비교하므로, 배리언트의 Rust 이름 대신 `one_of("draft")`를 작성하세요.
+`one_of` 및 `distinct` 같은 규칙은 variant를 Serde 이름으로 비교하므로, variant의 Rust 이름 대신 `one_of("draft")`를 작성합니다.
 
 <!-- Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps: -->
 일부 애플리케이션은 ID를 자체 타입으로 감싸므로, `UserId`이 들어갈 자리에 `CategoryId`를 전달할 수 없습니다. 이러한 래퍼에 `Newtype`를 파생시키면 필드가 감싸진 타입과 동일한 입력을 받아 유효성을 검사합니다:
@@ -969,11 +970,12 @@ pub async fn import(Authenticated(user): Authenticated<User>) -> laravel::Result
 목록 페이지는 흔히 `/issues?priority=high&assignee=7`과 같이 쿼리 문자열에서 필터를 읽습니다. 사용자는 이러한 URL을 북마크에 추가하고 공유하므로, 더 이상 유효하지 않은 값이 필터로 전달될 수 있습니다. 북마크를 연 사용자에게는 오류를 표시할 폼이 있는 이전 페이지가 없으므로, 뒤로 리디렉션해도 도움이 되지 않습니다. 잘못된 필터를 제외하고 목록을 표시하는 편이 낫습니다.
 
 <!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (for example, an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
-필터 구조체에 `#[laravel::query]`를 지정하고 `Query<T>`로 추출하세요. 대체 값(`Option<T>`, `#[default]` 또는 `#[default = value]`)이 있는 모든 필드는 잘못된 값을 허용합니다. 매개변수가 비어 있거나, 디코딩할 수 없거나(예: 알 수 없는 열거형 값 또는 `i64`에 대한 `assignee=abc`), `#[validate(..)]` 규칙을 통과하지 못하면 Laravel은 해당 필드를 버리고 대체 값을 사용하며 나머지는 그대로 유지합니다:
+필터 구조체에 `#[laravel::query]`를 표시하고 `Query<T>`로 추출합니다. 대체값(`Option<T>`, `#[default]` 또는 `#[default = value]`)이 있는 모든 필드에는 관대한 처리가 적용됩니다. 파라미터가 비어 있거나, 디코딩되지 않거나(예를 들어 알 수 없는 enum 값이나 `i64`에 대한 `assignee=abc`), `#[validate(..)]` 규칙을 통과하지 못하면 Laravel은 해당 필드를 버리고 대체값을 사용하면서 나머지는 유지합니다:
 
 ```rust
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Enum)]
 #[serde(rename_all = "snake_case")]

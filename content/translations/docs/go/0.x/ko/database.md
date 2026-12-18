@@ -835,10 +835,13 @@ order, err := db.TransactionValue(r, func(ctx context.Context) (models.Order, er
 함수 내부에서 해당 컨텍스트로 실행되는 모든 작업은 트랜잭션에 참여합니다. 원시 쿼리, [query builder](queries.md), [model](models.md) 쓰기와 그 훅, [factories](factories.md), [`Unique` and `Exists`](validation.md#database-records) 유효성 검사 규칙, 그리고 컨텍스트를 전달받는 사용자 정의 함수가 모두 포함됩니다. 캐시가 같은 데이터베이스에 있으면 [database cache store](cache.md#the-database-store)에 대한 쓰기도 참여합니다.
 
 <!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
-이미 트랜잭션에 참여 중인 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 함수가 실패하면 해당 함수의 쓰기만 롤백되고 외부 트랜잭션은 계속됩니다. 따라서 `accounts.Transfer` 같은 함수는 자체 쓰기를 `db.Transaction`으로 감쌀 수 있으며, 호출자가 트랜잭션에 참여 중인지와 관계없이 동일하게 작동합니다.
+이미 트랜잭션에 속한 컨텍스트로 `db.Transaction`을 호출하면 세이브포인트가 생성됩니다. 내부 함수가 실패하면 해당 함수의 쓰기만 롤백되고 외부 트랜잭션은 계속 진행됩니다. 따라서 `accounts.Transfer` 같은 함수는 자체 쓰기 작업을 `db.Transaction`로 감쌀 수 있으며, 호출자가 트랜잭션에 속해 있는지와 관계없이 동일하게 동작합니다.
+
+<!-- To check whether a context is inside an active transaction, call `db.InTransaction(ctx)`. To check a named connection, pass `db.InTransaction` the context that `db.Connection` returns. -->
+컨텍스트가 활성 트랜잭션에 속해 있는지 확인하려면 `db.InTransaction(ctx)`을 호출합니다. 이름이 지정된 연결을 확인하려면 `db.Connection`가 반환하는 컨텍스트를 `db.InTransaction`에 전달합니다.
 
 <!-- A few queries behave differently inside a transaction: -->
-일부 쿼리는 트랜잭션 내부에서 다르게 동작합니다:
+일부 쿼리는 트랜잭션 내에서 다르게 동작합니다:
 
 <!--
 - A goroutine that you start yourself and that queries after `Transaction` returns fails with `db.ErrTransactionEnded`, because the transaction is gone. Wait for the work inside the function, or give the goroutine `db.Outside(ctx)`.

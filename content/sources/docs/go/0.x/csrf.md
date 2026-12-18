@@ -33,11 +33,11 @@ Laravel protects your application from these requests by default. The `web` [mid
 The `ValidateCSRFToken` middleware in the `web` group checks each request in two steps:
 
 1. If the browser's `Sec-Fetch-Site` header says the request comes from your application's own origin, the middleware lets the request through. Modern browsers send this header over HTTPS, so this step covers nearly every request from your own pages.
-2. Otherwise, the request must carry the CSRF token stored in the user's [session](session.md). If the token is missing or doesn't match, the middleware rejects the request with a `419` response.
+2. Otherwise, the request must carry the CSRF token stored in the user's [session](session.md). If the token is missing or doesn't match, the middleware rejects the request with a `403` response carrying an `X-CSRF-Error: token-mismatch` header.
 
 Another site can't read your user's token, so it can't forge a request that carries it. Laravel also changes the token each time the user signs in or out.
 
-If your application uses [Inertia](inertia.md), you may send users back to their form with a message instead of showing them the `419` page. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages).
+If your application uses [Inertia](inertia.md), you may send users back to their form with a message instead of showing them the `403` page. To learn more, check out the Inertia guide's section on [expired pages](inertia.md#expired-pages).
 
 <a name="sending-the-token"></a>
 ## Sending the token

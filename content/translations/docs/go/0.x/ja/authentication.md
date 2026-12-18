@@ -47,13 +47,16 @@ Laravelは、パスワードの確認、[session](session.md)と「ログイン�
 <!-- ### Your user type -->
 ### Your user type
 
-<!-- Your user is a [model](models.md) with an `ID`, a `Password` that holds the password's [hash](hashing.md), and a `RememberToken`. Laravel reads those fields by name. The `User` model in new applications, in `models/user.go`, looks like this: -->
-ユーザーは、`ID`、パスワードの[hash](hashing.md)を保持する`Password`、`RememberToken`を持つ[model](models.md)です。Laravelは名前でこれらのフィールドを読み取ります。新しいアプリケーションの`models/user.go`にある`User`モデルは次のとおりです。
+<!-- Your user is a [model](models.md) that implements `auth.Authenticatable`. Its methods return the user's ID, the password's [hash](hashing.md), and the remember token. The `User` model in new applications, in `models/user.go`, looks like this: -->
+ユーザーは、`auth.Authenticatable`を実装する[model](models.md)です。そのメソッドは、ユーザーの ID、パスワードの[hash](hashing.md)、および remember トークンを返します。新しいアプリケーションの`models/user.go`にある`User`モデルは、次のようになっています。
 
 ```go
 package models
 
-import "time"
+import (
+	"strconv"
+	"time"
+)
 
 type User struct {
 	ID              int64      `json:"id"`
@@ -65,10 +68,26 @@ type User struct {
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }
+
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
+}
 ```
 
 <!-- The `json:"-"` tags keep the password hash and the remember token out of every page and JSON response that holds a user, so keep them when you add fields of your own. -->
-`json:"-"`タグは、ユーザーを含むすべてのページとJSONレスポンスから、パスワードハッシュとログイン状態保持トークンを除外します。独自のフィールドを追加する際も、このタグを保持してください。
+`json:"-"`タグは、ユーザーを含むすべてのページと JSON レスポンスにパスワードのハッシュと remember トークンが含まれないようにします。そのため、独自のフィールドを追加する際も、これらのタグを残してください。
 
 <!-- The `users` table needs a `password` column and a nullable `remember_token` column. The [migration](migrations.md) in new applications creates both: -->
 `users`テーブルには、`password`カラムと、NULLを許容する`remember_token`カラムが必要です。新しいアプリケーションの[migration](migrations.md)は、両方を作成します。
@@ -161,10 +180,14 @@ func (Users) FindForLogin(ctx context.Context, email string) (*User, error) {
 
 	return auth.Found(&user, err)
 }
+
+func (u Users) FindByEmail(ctx context.Context, email string) (*User, error) {
+	return u.FindForLogin(ctx, email)
+}
 ```
 
 <!-- Then register the type in `bootstrap/app.go` with your user type as the type parameter: -->
-次に、ユーザーの型を型パラメータに指定し、`bootstrap/app.go`にこの型を登録してください。
+次に、ユーザー型を型パラメータとして、`bootstrap/app.go`にその型を登録します。
 
 ```go
 Users: []laravel.UserProvider{laravel.Users[models.User](models.Users{})},

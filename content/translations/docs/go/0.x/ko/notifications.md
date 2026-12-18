@@ -399,14 +399,14 @@ func (m Message) Validate() error {
 var Channel = notification.NewChannel("discord", Notifiable.DiscordWebhookURL, send)
 
 func send(ctx context.Context, webhookURL string, message Message) error {
-	_, err := httpclient.JSON(message).EnsureSuccessful().Post(ctx, webhookURL)
+	_, err := httpclient.RedactURL().JSON(message).EnsureSuccessful().Post(ctx, webhookURL)
 
 	return err
 }
 ```
 
 <!-- The send function's argument types become the channel's route and message types. A queued job stores both as JSON, so they must encode to JSON and decode back, as a string and a struct with `json` tags do. The send function receives the worker's or the sender's `ctx`, so it may read configuration and the application's services (for example, an API token). -->
-전송 함수의 인수 타입은 채널의 라우트 및 메시지 타입이 됩니다. 큐에 넣은 작업은 둘 다 JSON으로 저장하므로, 문자열과 `json` 태그가 있는 구조체처럼 JSON으로 인코딩하고 다시 디코딩할 수 있어야 합니다. 전송 함수는 워커 또는 발신자의 `ctx`를 받으므로 설정과 애플리케이션의 서비스(예: API 토큰)를 읽을 수 있습니다.
+send 함수의 인수 타입이 채널의 라우트 타입과 메시지 타입이 됩니다. 큐에 등록된 잡은 둘 다 JSON으로 저장하므로, 문자열과 `json` 태그가 있는 구조체처럼 JSON으로 인코딩하고 다시 디코딩할 수 있어야 합니다. send 함수는 워커 또는 발신자의 `ctx`를 전달받으므로 설정과 애플리케이션의 서비스(예: API 토큰)를 읽을 수 있습니다.
 
 <!-- When the message type has a `Validate() error` method, as `Message` does, Laravel calls it on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, like Discord's 2,000 characters. -->
 메시지 타입에 `Message`처럼 `Validate() error` 메서드가 있으면, Laravel은 알림이 각 메시지를 생성할 때 해당 메서드를 호출합니다. 그러면 프로바이더가 거부할 메시지는 큐 워커가 아니라 메시지를 전송하는 코드와 테스트에서 실패합니다. Discord의 2,000자 제한처럼 프로바이더가 문서에 명시한 제한에 사용하세요.

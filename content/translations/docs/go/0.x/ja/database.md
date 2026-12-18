@@ -835,7 +835,10 @@ order, err := db.TransactionValue(r, func(ctx context.Context) (models.Order, er
 関数内では、そのコンテキストで実行されるものすべてがトランザクションに参加します。生のクエリ、[query builder](queries.md)、[model](models.md)の書き込みとそのフック、[factories](factories.md)、[`Unique` and `Exists`](validation.md#database-records)バリデーションルール、そしてコンテキストを渡した独自の関数が対象です。キャッシュが同じデータベースにある場合は、[database cache store](cache.md#the-database-store)への書き込みも参加します。
 
 <!-- Calling `db.Transaction` with a context that's already in a transaction creates a savepoint. When the inner function fails, only its writes roll back, and the outer transaction carries on. So a function like `accounts.Transfer` may wrap its own writes in `db.Transaction`, and it works the same whether or not its caller is in a transaction. -->
-すでにトランザクション内にあるコンテキストで`db.Transaction`を呼び出すと、セーブポイントが作成されます。内側の関数が失敗すると、その関数による書き込みだけがロールバックされ、外側のトランザクションは続行されます。そのため、`accounts.Transfer`のような関数は、自身の書き込みを`db.Transaction`で囲むことができ、呼び出し元がトランザクション内にあるかどうかにかかわらず同じように動作します。
+すでにトランザクション内にあるコンテキストで`db.Transaction`を呼び出すと、セーブポイントが作成されます。内側の関数が失敗すると、その関数による書き込みのみがロールバックされ、外側のトランザクションは続行されます。そのため、`accounts.Transfer`のような関数は自身の書き込みを`db.Transaction`で囲むことができ、呼び出し元がトランザクション内にあるかどうかにかかわらず同じように動作します。
+
+<!-- To check whether a context is inside an active transaction, call `db.InTransaction(ctx)`. To check a named connection, pass `db.InTransaction` the context that `db.Connection` returns. -->
+コンテキストがアクティブなトランザクション内にあるかどうかを確認するには、`db.InTransaction(ctx)`を呼び出します。名前付き接続を確認するには、`db.Connection`が返すコンテキストを`db.InTransaction`に渡します。
 
 <!-- A few queries behave differently inside a transaction: -->
 一部のクエリは、トランザクション内では動作が異なります。

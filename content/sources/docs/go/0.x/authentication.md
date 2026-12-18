@@ -39,12 +39,15 @@ New applications include a `User` model, a migration for the `users` table, and 
 <a name="your-user-type"></a>
 ### Your user type
 
-Your user is a [model](models.md) with an `ID`, a `Password` that holds the password's [hash](hashing.md), and a `RememberToken`. Laravel reads those fields by name. The `User` model in new applications, in `models/user.go`, looks like this:
+Your user is a [model](models.md) that implements `auth.Authenticatable`. Its methods return the user's ID, the password's [hash](hashing.md), and the remember token. The `User` model in new applications, in `models/user.go`, looks like this:
 
 ```go
 package models
 
-import "time"
+import (
+	"strconv"
+	"time"
+)
 
 type User struct {
 	ID              int64      `json:"id"`
@@ -55,6 +58,22 @@ type User struct {
 	RememberToken   *string    `json:"-"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
+}
+
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
 }
 ```
 
@@ -142,6 +161,10 @@ func (Users) FindForLogin(ctx context.Context, email string) (*User, error) {
 	user, err := model.Query[User]().WhereNull("suspended_at").Where("email", "=", email).First(ctx)
 
 	return auth.Found(&user, err)
+}
+
+func (u Users) FindByEmail(ctx context.Context, email string) (*User, error) {
+	return u.FindForLogin(ctx, email)
 }
 ```
 

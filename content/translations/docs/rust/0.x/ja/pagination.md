@@ -179,39 +179,68 @@ LIMIT 16
 <!-- Every paginator (`Paginator`, `SimplePaginator`, and `CursorPaginator`) provides these methods: -->
 すべてのページネータ（`Paginator`、`SimplePaginator`、`CursorPaginator`）は次のメソッドを提供します。
 
+<!--
+| Method | Description |
+| --- | --- |
+| `items()`, `into_items()` | Returns a slice (`&[T]`) or owned `Vec<T>` of the items on the current page. |
+| `per_page()` | Returns the number of items per page. |
+| `has_more_pages()` | Returns whether another page follows the current page. |
+| `previous_page_url()`, `next_page_url()` | Returns the URL for the previous or next page, or `None` at either end. |
+| `map(f)` | Transforms each item on the current page using the closure `f`. |
+| `with_query_string()`, `appends(query)`, `with_path(path)` | Customizes the generated pagination URLs. |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `items()`, `into_items()` | 現在のページの項目をスライス（`&[T]`）、または所有する `Vec<T>` として返します。 |
+| `items()`, `into_items()` | 現在のページの項目のスライス（`&[T]`）または所有された`Vec<T>`を返します。 |
 | `per_page()` | 1ページあたりの項目数を返します。 |
-| `has_more_pages()` | 現在のページの後に次のページがあるかを返します。 |
-| `previous_page_url()`, `next_page_url()` | 前後のページのURLを返し、先頭または末尾では `None` を返します。 |
-| `map(f)` | クロージャ `f` で現在のページの各項目を変換します。 |
-| `with_query_string()`, `appends(query)`, `with_path(path)` | 生成されるページネーションURLをカスタマイズします。 |
+| `has_more_pages()` | 現在のページの次にページがあるかどうかを返します。 |
+| `previous_page_url()`, `next_page_url()` | 前または次のページのURLを返します。前または次のページがない場合は`None`を返します。 |
+| `map(f)` | クロージャ`f`を使用して、現在のページの各項目を変換します。 |
+| `with_query_string()`, `appends(query)`, `with_path(path)` | 生成されるページネーションのURLをカスタマイズします。 |
 
 <!-- Offset-based paginators (`Paginator` and `SimplePaginator`) also provide: -->
 オフセットベースのページネータ（`Paginator` と `SimplePaginator`）は次のメソッドも提供します。
 
+<!--
+| Method | Description |
+| --- | --- |
+| `current_page()` | Returns the current 1-based page number. |
+| `url(page)` | Generates the URL for a given page number. |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `current_page()` | 1から始まる現在のページ番号を返します。 |
-| `url(page)` | 指定したページ番号のURLを生成します。 |
+| `current_page()` | 現在のページ番号を1から始まる値で返します。 |
+| `url(page)` | 指定されたページ番号のURLを生成します。 |
 
 <!-- `Paginator` (returned by `paginate`) adds methods based on the total row count: -->
 `paginate` が返す `Paginator` は、総行数に基づくメソッドを追加で提供します。
 
+<!--
+| Method | Description |
+| --- | --- |
+| `total()` | Returns the total number of matching rows across all pages. |
+| `last_page()` | Returns the page number of the final page. |
+| `on_each_side(count)` | Sets how many page links appear on each side of the current page in `links`. |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `total()` | 全ページにわたる条件に一致した行の総数を返します。 |
-| `last_page()` | 最後のページ番号を返します。 |
-| `on_each_side(count)` | `links` で現在のページの両側に表示するページリンク数を設定します。 |
+| `total()` | 全ページにわたる一致する行の総数を返します。 |
+| `last_page()` | 最終ページのページ番号を返します。 |
+| `on_each_side(count)` | `links`で現在のページの両側に表示するページリンクの数を設定します。 |
 
 <!-- `CursorPaginator` (returned by `cursor_paginate`) adds cursor helpers: -->
 `cursor_paginate` が返す `CursorPaginator` はカーソルのヘルパを追加で提供します。
 
+<!--
+| Method | Description |
+| --- | --- |
+| `previous_cursor()`, `next_cursor()` | Returns the encoded cursor for the previous or next page, or `None` at either end. |
+| `on_first_page()` | Returns whether the current page is the first page. |
+-->
 | メソッド | 説明 |
 | --- | --- |
-| `previous_cursor()`, `next_cursor()` | 前後のページのエンコード済みカーソルを返し、先頭または末尾では `None` を返します。 |
-| `on_first_page()` | 現在のページが最初のページかを返します。 |
+| `previous_cursor()`, `next_cursor()` | 前または次のページのエンコードされたカーソルを返します。それぞれの端では `None` を返します。 |
+| `on_first_page()` | 現在のページが最初のページかどうかを返します。 |
 
 <a name="customizing-pagination-urls"></a>
 <!-- ### Customizing pagination URLs -->
@@ -403,8 +432,8 @@ let users = User::query()
 ]
 ```
 
-<!-- `SimplePaginator` omits `last_page`, `last_page_url`, `links`, and `total` from its JSON output. `CursorPaginator` serializes `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, and `prev_page_url`. -->
-`SimplePaginator` のJSON出力では `last_page`、`last_page_url`、`links`、`total` が省略されます。`CursorPaginator` は `data`、`path`、`per_page`、`next_cursor`、`next_page_url`、`prev_cursor`、`prev_page_url` をシリアライズします。
+<!-- `SimplePaginator` omits `last_page`, `last_page_url`, `links`, and `total` from its JSON output and includes `current_page_url`. `CursorPaginator` serializes `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, and `prev_page_url`. -->
+`SimplePaginator`はJSON出力から`last_page`、`last_page_url`、`links`、`total`を省略し、`current_page_url`を含めます。`CursorPaginator`は`data`、`path`、`per_page`、`next_cursor`、`next_page_url`、`prev_cursor`、`prev_page_url`をシリアライズします。
 
 <a name="rendering-links-in-views"></a>
 <!-- ### Rendering links in views -->

@@ -88,9 +88,9 @@ By default, the `database` store uses your default database connection. You may 
 
 ```rust
 // database/migrations/0001_01_01_000001_create_cache_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("cache", |table| {
             table.string("key").primary();

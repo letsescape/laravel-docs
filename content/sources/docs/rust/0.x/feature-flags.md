@@ -56,9 +56,9 @@ If you'd like to customize the table (using a different table name or adding a c
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("features", |table| {
             table.id();
@@ -515,7 +515,7 @@ pub async fn update(
 }
 ```
 
-The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`.
+The JSON value must deserialize into the flag's expected type (`true` for a `bool` flag, `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`.
 
 <a name="custom-stores"></a>
 ## Custom stores

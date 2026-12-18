@@ -13,6 +13,7 @@
     - [Slack](#slack)
     - [Telegram](#telegram)
     - [GitHub](#github)
+    - [Microsoft Teams](#microsoft-teams)
 - [Defining Bots](#defining-bots)
     - [Chatting From the Terminal](#chatting-from-the-terminal)
     - [Debouncing Messages](#debouncing-messages)
@@ -75,6 +76,7 @@
     - [Slack](#slack)
     - [Telegram](#telegram)
     - [GitHub](#github)
+    - [Microsoft Teams](#microsoft-teams)
 - [Defining Bots](#defining-bots)
     - [Chatting From the Terminal](#chatting-from-the-terminal)
     - [Debouncing Messages](#debouncing-messages)
@@ -128,11 +130,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- [Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats. -->
-[Laravel Converse](https://github.com/laravel/converse)는 Slack, Telegram, GitHub 및 자체 애플리케이션의 웹 페이지에서 소통하는 챗봇을 구축할 수 있는 통합 API를 제공합니다. 봇을 한 번 작성하면 Converse가 각 플랫폼의 웹훅, 스레드, 메시지 형식을 처리합니다.
+<!-- [Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, Microsoft Teams, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats. -->
+[Laravel Converse](https://github.com/laravel/converse)는 Slack, Telegram, GitHub, Microsoft Teams와 자체 애플리케이션의 웹 페이지에서 소통하는 챗봇을 구축할 수 있는 통합 API를 제공합니다. 봇을 한 번 작성하면 Converse가 각 플랫폼의 웹훅, 스레드, 메시지 형식을 처리합니다.
 
 <!-- For example, you might build a support bot that answers questions in your team's Slack channels, replies to new GitHub issues, and chats with customers on your application's help page. Converse also integrates with the [Laravel AI SDK](/docs/13.x/ai-sdk), so an AI agent can answer your bot's messages while Converse manages conversation memory, typing indicators, [tools](#agent-tools), and [tool approvals](#tool-approvals). -->
-예를 들어, 팀의 Slack 채널에서 질문에 답하고, 새로운 GitHub 이슈에 응답하며, 애플리케이션의 도움말 페이지에서 고객과 대화하는 지원 봇을 만들 수 있습니다. Converse는 [Laravel AI SDK](/docs/13.x/ai-sdk)와도 통합되므로, Converse가 대화 메모리, 입력 중 표시, [tools](#agent-tools) 및 [tool approvals](#tool-approvals)을 관리하는 동안 AI 에이전트가 봇의 메시지에 응답할 수 있습니다.
+예를 들어 팀의 Slack 채널에서 질문에 답하고, 새로운 GitHub 이슈에 답변하며, 애플리케이션의 도움말 페이지에서 고객과 대화하는 지원 봇을 구축할 수 있습니다. Converse는 [Laravel AI SDK](/docs/13.x/ai-sdk)와도 통합되므로 AI 에이전트가 봇의 메시지에 답하는 동안 Converse가 대화 메모리, 입력 중 표시, [tools](#agent-tools), [tool approvals](#tool-approvals)을 관리할 수 있습니다.
 
 <!-- If you're starting a new agent project from scratch, check out [Agent Kit](/docs/13.x/agent-kit), which ships with Converse and the AI SDK already configured. -->
 새로운 에이전트 프로젝트를 처음부터 시작한다면, Converse와 AI SDK가 이미 구성된 상태로 제공되는 [Agent Kit](/docs/13.x/agent-kit)을 살펴보세요.
@@ -203,6 +205,13 @@ Converse는 설정을 `config/converse.php`에 저장합니다. `connections` �
         'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
     ],
 
+    'teams' => [
+        'driver' => 'teams',
+        'client_id' => env('TEAMS_CLIENT_ID'),
+        'client_secret' => env('TEAMS_CLIENT_SECRET'),
+        'tenant_id' => env('TEAMS_TENANT_ID'),
+    ],
+
     'web' => [
         'driver' => 'web',
         // ...
@@ -211,7 +220,7 @@ Converse는 설정을 `config/converse.php`에 저장합니다. `connections` �
 ```
 
 <!-- Because each connection represents one account, you may define multiple connections using the same driver, such as two Slack connections for separate Slack workspaces. To learn about the `web` connection's options, check out [running web turns](#running-web-turns). -->
-각 연결은 하나의 계정을 나타내므로, 별도의 Slack 워크스페이스를 위한 두 개의 Slack 연결처럼 동일한 드라이버를 사용하는 여러 연결을 정의할 수 있습니다. `web` 연결의 옵션에 대해 알아보려면 [running web turns](#running-web-turns)를 참고하세요.
+각 연결은 하나의 계정을 나타내므로, 별도의 Slack 워크스페이스를 위한 두 개의 Slack 연결처럼 같은 드라이버를 사용하는 연결을 여러 개 정의할 수 있습니다. `web` 연결의 옵션에 대해서는 [running web turns](#running-web-turns)을 참고하세요.
 
 <a name="webhooks"></a>
 <!-- ### Webhooks -->
@@ -256,8 +265,8 @@ CONVERSE_TURN_TIMEOUT=180
 <!-- ### Rate Limits -->
 ### Rate Limits
 
-<!-- When Slack, Telegram, or GitHub rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`: -->
-Slack, Telegram 또는 GitHub가 API 요청에 속도 제한을 적용하면, Converse는 해당 플랫폼에서 요구하는 시간만큼 기다린 후 다시 시도합니다. 기본적으로 5초 이하의 짧은 대기 시간에는 Converse가 작업을 일시 중지하고 그 자리에서 요청을 다시 시도합니다. `config/converse.php`의 `turns` 배열에 `rate_limit_wait`를 추가하여 이 임계값을 조정할 수 있습니다:
+<!-- When Slack, Telegram, GitHub, or Microsoft Teams rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`: -->
+Slack, Telegram, GitHub 또는 Microsoft Teams가 API 요청의 속도를 제한하면 Converse는 플랫폼에서 지정한 시간 동안 기다린 후 재시도합니다. 기본적으로 최대 5초의 짧은 대기 시간에는 Converse가 잡을 일시 중지하고 같은 자리에서 요청을 재시도합니다. `config/converse.php`의 `turns` 배열에 `rate_limit_wait`을 추가하여 이 기준값을 조정할 수 있습니다:
 
 ```php
 'turns' => [
@@ -304,11 +313,11 @@ Converse는 [files users send](#attachments)을 애플리케이션의 기본 파
 <!-- ## Platforms -->
 ## Platforms
 
-<!-- Converse ships with drivers for Slack, Telegram, and GitHub. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/). -->
-Converse는 Slack, Telegram, GitHub용 드라이버를 제공합니다. 각 플랫폼에는 자체 자격 증명이 필요하며, [Laravel Cloud](https://cloud.laravel.com) 도메인이나 [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev) 또는 [Ngrok](https://ngrok.com/)의 터널과 같은 공개 HTTPS URL로 웹훅을 전송합니다.
+<!-- Converse ships with drivers for Slack, Telegram, GitHub, and Microsoft Teams. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/). -->
+Converse는 Slack, Telegram, GitHub, Microsoft Teams용 드라이버를 제공합니다. 각 플랫폼에는 별도의 인증 정보가 필요하며, [Laravel Cloud](https://cloud.laravel.com) 도메인이나 [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev) 또는 [Ngrok](https://ngrok.com/)의 터널과 같은 공개 HTTPS URL로 웹훅을 보냅니다.
 
 <!-- Run the `converse:setup` Artisan command to connect a platform and write its credentials to your local `.env` file. If the webhook URL points at a deployed environment, copy those variables into your production environment as well. You may re-run `converse:setup` whenever your URL changes, and pass `--bot` when several bots share a connection. -->
-`converse:setup` Artisan 명령어를 실행하여 플랫폼을 연결하고 해당 자격 증명을 로컬 `.env` 파일에 기록하세요. 웹훅 URL이 배포된 환경을 가리키는 경우, 해당 변수들을 프로덕션 환경에도 복사하세요. URL이 변경될 때마다 `converse:setup`을 다시 실행할 수 있으며, 여러 봇이 하나의 연결을 공유하는 경우 `--bot`을 전달하세요.
+`converse:setup` Artisan 명령어를 실행하여 플랫폼을 연결하고 인증 정보를 로컬 `.env` 파일에 기록합니다. 웹훅 URL이 배포된 환경을 가리킨다면 해당 변수들을 프로덕션 환경에도 복사합니다. URL이 변경될 때마다 `converse:setup`를 다시 실행할 수 있으며, 여러 봇이 연결을 공유하는 경우 `--bot`을 전달합니다.
 
 <a name="slack"></a>
 <!-- ### Slack -->
@@ -558,14 +567,67 @@ GitHub는 대화형 버튼을 지원하지 않으므로, [tool approval](#tool-a
 GitHub에서 이벤트의 [user](#bot-events)의 `id` 메서드는 `taylorotwell` 같은 작성자의 GitHub 로그인 이름을 반환합니다.
 
 <!-- Your bot may add and remove the eight reactions GitHub supports, which map to these `Emoji` enum cases: `ThumbsUp`, `ThumbsDown`, `Laugh`, `Thinking`, `Heart`, `Party`, `Rocket`, and `Eyes`. GitHub doesn't deliver reaction events to your bot, and while your bot may edit an issue or pull request body, it can't delete it. To check which other features GitHub supports, check out the [capabilities](#capabilities) table. -->
-봇은 GitHub가 지원하는 8가지 반응을 추가하거나 제거할 수 있으며, 이 반응은 `Emoji` 열거형의 다음 케이스에 매핑됩니다: `ThumbsUp`, `ThumbsDown`, `Laugh`, `Thinking`, `Heart`, `Party`, `Rocket`, `Eyes`. GitHub는 봇에 반응 이벤트를 전달하지 않으며, 봇은 이슈나 풀 리퀘스트의 본문을 수정할 수 있지만 삭제할 수는 없습니다. GitHub가 지원하는 다른 기능을 확인하려면 [capabilities](#capabilities) 표를 참고하세요.
+봇은 GitHub가 지원하는 8가지 리액션을 추가하거나 제거할 수 있습니다. 이 리액션은 다음 `Emoji` enum 케이스에 대응합니다: `ThumbsUp`, `ThumbsDown`, `Laugh`, `Thinking`, `Heart`, `Party`, `Rocket`, `Eyes`. GitHub는 리액션 이벤트를 봇에 전달하지 않으며, 봇은 이슈나 풀 리퀘스트의 본문을 수정할 수 있지만 삭제할 수는 없습니다. GitHub가 지원하는 다른 기능을 확인하려면 [capabilities](#capabilities) 표를 참고하세요.
+
+<a name="microsoft-teams"></a>
+<!-- ### Microsoft Teams -->
+### Microsoft Teams
+
+<!-- On Microsoft Teams, a personal chat with your bot is a direct message, and a group chat is a channel with a single thread. In a Teams channel, each post and its replies form a thread, so your bot answers in the reply chain where it was mentioned. -->
+Microsoft Teams에서 봇과의 개인 채팅은 다이렉트 메시지이며, 그룹 채팅은 단일 스레드가 있는 채널입니다. Teams 채널에서는 각 게시물과 그에 대한 답글이 하나의 스레드를 이루므로, 봇은 자신이 멘션된 답글 체인에서 응답합니다.
+
+<!-- The fastest way to connect a Teams bot is `converse:setup`. Make sure you've [registered your bot on the `teams` connection](#webhooks) first, then run: -->
+Teams 봇을 연결하는 가장 빠른 방법은 `converse:setup`입니다. 먼저 [registered your bot on the `teams` connection](#webhooks) 확인한 다음 실행합니다:
+
+```shell
+php artisan converse:setup teams
+```
+
+<!-- You'll need a Microsoft 365 account that may upload custom Teams apps. The command can't set the bot's messaging endpoint for you, so it shows your webhook URL and walks you through creating the bot in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots). Once you paste the bot ID, client secret, and tenant ID, the command checks them with Microsoft Entra and writes `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, and `TEAMS_TENANT_ID` to `.env`. -->
+사용자 지정 Teams 앱을 업로드할 수 있는 Microsoft 365 계정이 필요합니다. 이 명령어는 봇의 메시징 엔드포인트를 설정할 수 없으므로 웹훅 URL을 표시하고 [Teams Developer Portal](https://dev.teams.microsoft.com/bots)에서 봇을 만드는 과정을 안내합니다. 봇 ID, 클라이언트 시크릿, 테넌트 ID를 붙여 넣으면 명령어가 Microsoft Entra로 이를 확인하고 `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, `TEAMS_TENANT_ID`를 `.env`에 기록합니다.
+
+<a name="configuring-microsoft-teams-manually"></a>
+<!-- #### Configuring Microsoft Teams Manually -->
+#### Configuring Microsoft Teams Manually
+
+<!-- If you'd rather configure the bot yourself, open **Tools > Bot management** in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots) and create a new bot. Under **Configure**, choose **HTTPS endpoint** and enter your bot's [webhook URL](#webhooks), such as `https://example.com/converse/support/teams`. Under **Client secrets**, add a secret and copy its value. Then add the bot ID, the secret, and your Microsoft Entra tenant ID to `.env`: -->
+봇을 직접 설정하려면 [Teams Developer Portal](https://dev.teams.microsoft.com/bots)에서 **Tools > Bot management**를 열고 새 봇을 만듭니다. **Configure**에서 **HTTPS endpoint**를 선택하고 `https://example.com/converse/support/teams`와 같은 봇의 [webhook URL](#webhooks)를 입력합니다. **Client secrets**에서 시크릿을 추가하고 해당 값을 복사합니다. 그런 다음 봇 ID, 시크릿, Microsoft Entra 테넌트 ID를 `.env`에 추가합니다:
+
+```ini
+TEAMS_CLIENT_ID=00000000-0000-0000-0000-000000000000
+TEAMS_CLIENT_SECRET=your-client-secret
+TEAMS_TENANT_ID=00000000-0000-0000-0000-000000000000
+```
+
+<!-- To message the bot, add it to a Teams app under **Apps > App features > Bot** in the Developer Portal and choose **Preview in Teams**. -->
+봇에 메시지를 보내려면 Developer Portal의 **Apps > App features > Bot**에서 Teams 앱에 봇을 추가하고 **Preview in Teams**를 선택합니다.
+
+<!--
+> [!WARNING]
+> When `TEAMS_TENANT_ID` is empty, the bot is multi-tenant and accepts messages from any Microsoft 365 organization that installs it. Set the tenant ID to limit the bot to your own organization.
+-->
+> [!WARNING]
+> `TEAMS_TENANT_ID`이 비어 있으면 봇은 멀티 테넌트로 동작하며, 봇을 설치한 모든 Microsoft 365 조직의 메시지를 수락합니다. 봇을 자체 조직으로 제한하려면 테넌트 ID를 설정합니다.
+
+<a name="microsoft-teams-platform-differences"></a>
+<!-- #### Microsoft Teams Platform Differences -->
+#### Microsoft Teams Platform Differences
+
+<!-- By default, Teams sends your bot only the channel and group chat messages that mention it. Converse removes the bot's own mention from the message text, and turns mentions of other people into `@Name`. -->
+기본적으로 Teams는 봇을 멘션한 채널 및 그룹 채팅 메시지만 봇에 전송합니다. Converse는 메시지 텍스트에서 봇 자체에 대한 멘션을 제거하고, 다른 사람에 대한 멘션은 `@Name`으로 변환합니다.
+
+<!-- On Teams, an event's [user](#bot-events) `id` method returns the person's Microsoft Entra object ID, or their Teams user ID when Teams doesn't send one. Converse posts plain strings as plain text. To format a message or mention a user, send a [`Markdown` instance](#sending-messages). -->
+Teams에서 이벤트의 [user](#bot-events) `id` 메서드는 해당 사용자의 Microsoft Entra 개체 ID를 반환하며, Teams가 개체 ID를 보내지 않으면 Teams 사용자 ID를 반환합니다. Converse는 일반 문자열을 서식 없는 텍스트로 게시합니다. 메시지에 서식을 적용하거나 사용자를 멘션하려면 [`Markdown` instance](#sending-messages)를 전송합니다.
+
+<!-- Converse renders [cards](#cards) as Adaptive Cards, so buttons, menus, and [tool approvals](#tool-approvals) work as they do on Slack. Teams bots can't add reactions or send ephemeral messages, and Converse doesn't download files users send on Teams. To check which other features Teams supports, check out the [capabilities](#capabilities) table. -->
+Converse는 [cards](#cards)을 Adaptive Cards로 렌더링하므로 버튼, 메뉴, [tool approvals](#tool-approvals)이 Slack에서와 같이 작동합니다. Teams 봇은 반응을 추가하거나 임시 메시지를 보낼 수 없으며, Converse는 사용자가 Teams에서 보낸 파일을 다운로드하지 않습니다. Teams가 지원하는 다른 기능을 확인하려면 [capabilities](#capabilities) 표를 참조하세요.
 
 <a name="github-installation-tokens"></a>
 <!-- #### GitHub Installation Tokens -->
 #### GitHub Installation Tokens
 
 <!-- Sometimes another GitHub client, such as GitHub's MCP server, should act as your bot. Instead of signing a GitHub App token yourself, you may ask the GitHub driver for an installation access token using the `installationToken` method. Since `Converse::connection` may return any driver, check for the `GithubDriver` before calling it: -->
-때로는 GitHub의 MCP 서버 같은 다른 GitHub 클라이언트가 봇으로 동작해야 합니다. GitHub 앱 토큰에 직접 서명하는 대신, `installationToken` 메서드를 사용하여 GitHub 드라이버에 설치 액세스 토큰을 요청할 수 있습니다. `Converse::connection`는 어떤 드라이버든 반환할 수 있으므로, 호출하기 전에 `GithubDriver`인지 확인하세요:
+GitHub의 MCP 서버와 같은 다른 GitHub 클라이언트가 봇 역할을 해야 할 때가 있습니다. GitHub App 토큰에 직접 서명하는 대신 `installationToken` 메서드로 GitHub 드라이버에 설치 액세스 토큰을 요청할 수 있습니다. `Converse::connection`은 어떤 드라이버든 반환할 수 있으므로, 이 메서드를 호출하기 전에 `GithubDriver`인지 확인하세요.
 
 ```php
 use Laravel\Converse\Drivers\Github\GithubDriver;
@@ -579,7 +641,7 @@ if ($github instanceof GithubDriver) {
 ```
 
 <!-- By default, the token can only reach the repository you name, which makes it safe to hand to an agent's tools. If the client needs every repository your GitHub App's installation serves, set the `scoped` argument to `false`. Converse then returns the same token it uses for its own GitHub requests: -->
-기본적으로 토큰은 지정한 저장소에만 접근할 수 있으므로 에이전트의 도구에 안전하게 전달할 수 있습니다. 클라이언트가 GitHub 앱 설치가 담당하는 모든 저장소에 접근해야 한다면, `scoped` 인수를 `false`로 설정하세요. 그러면 Converse는 자체 GitHub 요청에 사용하는 것과 동일한 토큰을 반환합니다:
+기본적으로 토큰은 지정한 리포지터리에만 접근할 수 있으므로 에이전트의 툴에 안전하게 전달할 수 있습니다. 클라이언트가 GitHub App의 설치가 제공하는 모든 리포지터리에 접근해야 한다면 `scoped` 인수를 `false`로 설정하세요. 그러면 Converse는 자체 GitHub 요청에 사용하는 것과 동일한 토큰을 반환합니다.
 
 ```php
 $token = $github->installationToken('laravel/converse', scoped: false);
@@ -1636,8 +1698,8 @@ $thread->addReaction($messageId, Emoji::ThumbsUp);
 <!-- ### Typing Indicators -->
 ### Typing Indicators
 
-<!-- Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram ignores the text, and on platforms without typing indicators such as GitHub, both methods do nothing: -->
-`updateStatus`을 호출하면 플랫폼의 입력 중 표시가 나타나고, `clearStatus`을 호출하면 숨겨집니다. Slack과 `converse:chat`는 전달한 상태 텍스트도 표시하며, 생략하면 기본값으로 "is thinking..."을 표시합니다. Slack은 스레드 안에서만 상태 텍스트를 표시하고, Telegram은 텍스트를 무시하며, GitHub처럼 입력 중 표시가 없는 플랫폼에서는 두 메서드 모두 아무 동작도 하지 않습니다:
+<!-- Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram and Teams ignore the text, and on platforms without typing indicators such as GitHub, both methods do nothing: -->
+플랫폼의 입력 중 표시를 표시하려면 `updateStatus`을 호출하고 숨기려면 `clearStatus`을 호출하세요. Slack과 `converse:chat`은 전달한 상태 텍스트도 표시하며, 생략하면 기본값인 "is thinking..."을 표시합니다. Slack은 스레드 내에서만 상태 텍스트를 표시하고, Telegram과 Teams는 텍스트를 무시하며, GitHub처럼 입력 중 표시가 없는 플랫폼에서는 두 메서드 모두 아무 동작도 하지 않습니다.
 
 ```php
 $thread->updateStatus('Searching the docs...');
@@ -1667,8 +1729,8 @@ $thread->forgetMeta('step');
 <!-- ### Message History -->
 ### Message History
 
-<!-- Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram, Converse returns the messages stored in your database for that thread instead: -->
-`messages`을 호출하면 스레드에서 최신순으로 최대 500개의 메시지를 가져옵니다. 더 오래된 메시지를 페이지 단위로 가져오려면 읽은 메시지 중 가장 오래된 메시지의 ID를 `cursor`로 전달하세요. Telegram처럼 기록 API가 없는 플랫폼에서는 Converse가 대신 해당 스레드의 데이터베이스에 저장된 메시지를 반환합니다:
+<!-- Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram and Teams, Converse returns the messages stored in your database for that thread instead: -->
+`messages`을 호출하면 스레드에서 최대 500개의 메시지를 최신순으로 가져옵니다. 더 이전 메시지를 페이지 단위로 가져오려면 읽은 메시지 중 가장 오래된 메시지의 ID를 `cursor`로 전달하세요. Telegram과 Teams처럼 히스토리 API가 없는 플랫폼에서는 Converse가 대신 해당 스레드에 대해 데이터베이스에 저장된 메시지를 반환합니다.
 
 ```php
 foreach ($thread->messages(limit: 20) as $message) {
@@ -1734,35 +1796,35 @@ if ($thread->supports(Capability::EditMessage)) {
 <div class="overflow-auto">
 
 <!--
-| Capability | Slack | Telegram | GitHub |
-| --- | --- | --- | --- |
-| `EditMessage` | Yes | Yes | Yes |
-| `DeleteMessage` | Yes | Yes | Yes |
-| `AddReaction` | Yes | Yes | Yes |
-| `RemoveReaction` | Yes | Yes | Yes |
-| `UpdateStatus` | Yes | Yes | No |
-| `SendAttachment` | Yes | Yes | No |
-| `DownloadAttachment` | Yes | Yes | No |
-| `SendEphemeralMessage` | Yes | No | No |
-| `OpenDirectMessage` | Yes | Yes | No |
-| `ListMessages` | Yes | No | Yes |
-| `GetUser` | Yes | No | Yes |
-| `GetChannel` | Yes | Yes | Yes |
+| Capability | Slack | Telegram | GitHub | Teams |
+| --- | --- | --- | --- | --- |
+| `EditMessage` | Yes | Yes | Yes | Yes |
+| `DeleteMessage` | Yes | Yes | Yes | Yes |
+| `AddReaction` | Yes | Yes | Yes | No |
+| `RemoveReaction` | Yes | Yes | Yes | No |
+| `UpdateStatus` | Yes | Yes | No | Yes |
+| `SendAttachment` | Yes | Yes | No | No |
+| `DownloadAttachment` | Yes | Yes | No | No |
+| `SendEphemeralMessage` | Yes | No | No | No |
+| `OpenDirectMessage` | Yes | Yes | No | No |
+| `ListMessages` | Yes | No | Yes | No |
+| `GetUser` | Yes | No | Yes | No |
+| `GetChannel` | Yes | Yes | Yes | No |
 -->
-| 기능 | Slack | Telegram | GitHub |
-| --- | --- | --- | --- |
-| `EditMessage` | 예 | 예 | 예 |
-| `DeleteMessage` | 예 | 예 | 예 |
-| `AddReaction` | 예 | 예 | 예 |
-| `RemoveReaction` | 예 | 예 | 예 |
-| `UpdateStatus` | 예 | 예 | 아니요 |
-| `SendAttachment` | 예 | 예 | 아니요 |
-| `DownloadAttachment` | 예 | 예 | 아니요 |
-| `SendEphemeralMessage` | 예 | 아니요 | 아니요 |
-| `OpenDirectMessage` | 예 | 예 | 아니요 |
-| `ListMessages` | 예 | 아니요 | 예 |
-| `GetUser` | 예 | 아니요 | 예 |
-| `GetChannel` | 예 | 예 | 예 |
+| 기능 | Slack | Telegram | GitHub | Teams |
+| --- | --- | --- | --- | --- |
+| `EditMessage` | 예 | 예 | 예 | 예 |
+| `DeleteMessage` | 예 | 예 | 예 | 예 |
+| `AddReaction` | 예 | 예 | 예 | 아니요 |
+| `RemoveReaction` | 예 | 예 | 예 | 아니요 |
+| `UpdateStatus` | 예 | 예 | 아니요 | 예 |
+| `SendAttachment` | 예 | 예 | 아니요 | 아니요 |
+| `DownloadAttachment` | 예 | 예 | 아니요 | 아니요 |
+| `SendEphemeralMessage` | 예 | 아니요 | 아니요 | 아니요 |
+| `OpenDirectMessage` | 예 | 예 | 아니요 | 아니요 |
+| `ListMessages` | 예 | 아니요 | 예 | 아니요 |
+| `GetUser` | 예 | 아니요 | 예 | 아니요 |
+| `GetChannel` | 예 | 예 | 예 | 아니요 |
 
 </div>
 
@@ -1770,8 +1832,8 @@ if ($thread->supports(Capability::EditMessage)) {
 <!-- ## Cards -->
 ## Cards
 
-<!-- Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, and GitHub receives GitHub Flavored Markdown. On the `web` connection, cards render only their fallback text without buttons or menus: -->
-카드는 각 드라이버가 기본 형식으로 렌더링하는 구조화된 메시지입니다. Slack은 Block Kit 블록을, Telegram은 인라인 키보드가 포함된 서식 있는 텍스트를, GitHub는 GitHub Flavored Markdown을 받습니다. `web` 연결에서는 카드가 버튼이나 메뉴 없이 대체 텍스트만 렌더링합니다:
+<!-- Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, GitHub receives GitHub Flavored Markdown, and Microsoft Teams receives Adaptive Cards. On the `web` connection, cards render only their fallback text without buttons or menus: -->
+카드는 각 드라이버가 네이티브로 렌더링하는 구조화된 메시지입니다. Slack은 Block Kit 블록을, Telegram은 인라인 키보드가 포함된 서식 있는 텍스트를, GitHub는 GitHub Flavored Markdown을, Microsoft Teams는 Adaptive Cards를 받습니다. `web` 연결에서는 카드가 버튼이나 메뉴 없이 대체 텍스트만 렌더링합니다:
 
 ```php
 use Laravel\Converse\Cards\Actions;
@@ -1945,8 +2007,8 @@ Actions::make(
 );
 ```
 
-<!-- Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, and GitHub renders the options as text. -->
-Slack은 `Select`을 드롭다운 메뉴로, `RadioSelect`을 라디오 버튼으로 렌더링합니다. Telegram은 각 옵션을 버튼으로 렌더링하고, GitHub는 옵션을 텍스트로 렌더링합니다.
+<!-- Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, Teams renders `Select` as a dropdown and `RadioSelect` as radio buttons with a submit button, and GitHub renders the options as text. -->
+Slack은 `Select`을 드롭다운 메뉴로, `RadioSelect`을 라디오 버튼으로 렌더링합니다. Telegram은 각 옵션을 버튼으로 렌더링하고, Teams는 `Select`를 드롭다운으로, `RadioSelect`을 제출 버튼이 있는 라디오 버튼으로 렌더링하며, GitHub는 옵션을 텍스트로 렌더링합니다.
 
 <a name="link-buttons"></a>
 <!-- ### Link Buttons -->
@@ -1984,6 +2046,17 @@ GitHub의 경우, 댓글의 Markdown을 원시 페이로드의 `body` 키에 넣
 
 ```php
 ->withRaw('github', ['body' => "> [!TIP]\n> **Version 2.0** has shipped."]);
+```
+
+<!-- For Microsoft Teams, pass the Adaptive Card itself as the raw payload: -->
+Microsoft Teams에서는 Adaptive Card 자체를 원시 페이로드로 전달합니다:
+
+```php
+->withRaw('teams', [
+    'type' => 'AdaptiveCard',
+    'version' => '1.5',
+    'body' => [['type' => 'TextBlock', 'text' => '**Version 2.0** has shipped.', 'wrap' => true]],
+]);
 ```
 
 <a name="attachments"></a>

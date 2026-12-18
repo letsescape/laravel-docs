@@ -121,7 +121,7 @@ Load balancers and uptime monitors often need a way to tell whether your applica
 <a name="limiting-connections"></a>
 ### Limiting connections
 
-By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike or flood of slow clients can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes.
+By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. So that slow clients can't hold those connections, Laravel closes a connection whose request headers take longer than 10 seconds, and ends a request whose body stops arriving for 60 seconds.
 
 The default works well for most applications, though you may adjust it with the `SERVER_MAX_CONNECTIONS` environment variable:
 
@@ -130,6 +130,14 @@ SERVER_MAX_CONNECTIONS=2048
 ```
 
 Lower the limit on memory-constrained servers, such as a 512 MB container, or raise it if your application holds thousands of long-lived connections open at once. You may also set `SERVER_MAX_CONNECTIONS=0` to disable the limit.
+
+If clients upload request bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with the `SERVER_BODY_TIMEOUT` environment variable, in seconds:
+
+```ini
+SERVER_BODY_TIMEOUT=120
+```
+
+Setting `SERVER_BODY_TIMEOUT=0` removes the limit, letting a client that stops sending its body hold a connection until the request's [timeout](routing.md#timeouts) ends it. That timeout doesn't cover a form's body, which Laravel reads before it matches a route, so keep the limit unless a proxy in front of your server enforces its own.
 
 <a name="running-migrations"></a>
 ## Running migrations

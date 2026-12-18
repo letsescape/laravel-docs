@@ -620,12 +620,13 @@ let posts = Post::query()
 ```
 
 <!-- Here are all of the comparison and ordering methods available on typed columns: -->
-型付きカラムで利用できる比較と並べ替えのメソッドは次のとおりです。
+型付きカラムで使用できる比較および並べ替えのメソッドは次のとおりです。
 
 <!--
 | Method | Columns | SQL |
 | --- | --- | --- |
 | `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Every column | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_distinct_from(value)` | Every column | A null-safe `<>`, such as `is distinct from` on PostgreSQL |
 | `is_in(values)`, `is_not_in(values)` | Every column | `in (...)`, `not in (...)`. An empty `is_in` matches no rows, an empty `is_not_in` matches every row, and a [subquery](#comparing-with-subqueries) matches the rows it returns |
 | `between(low, high)` | Every column | `between ... and ...` |
 | `is_null()`, `is_not_null()` | `Option<T>` columns | `is null`, `is not null` |
@@ -639,15 +640,16 @@ let posts = Post::query()
 | メソッド | カラム | SQL |
 | --- | --- | --- |
 | `eq`, `ne`, `lt`, `le`, `gt`, `ge` | すべてのカラム | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_distinct_from(value)` | すべてのカラム | PostgreSQL の `is distinct from` のような、null セーフな `<>` |
 | `is_in(values)`, `is_not_in(values)` | すべてのカラム | `in (...)`, `not in (...)`。空の `is_in` はどの行にも一致せず、空の `is_not_in` はすべての行に一致し、[subquery](#comparing-with-subqueries) はそれが返す行に一致します |
 | `between(low, high)` | すべてのカラム | `between ... and ...` |
 | `is_null()`, `is_not_null()` | `Option<T>` カラム | `is null`, `is not null` |
-| `like(pattern)` | `String` および `Option<String>` のカラム | `like`（`%` と `_` はワイルドカード） |
-| `like_case_sensitive(pattern)` | `String` および `Option<String>` のカラム | すべてのデータベースで大文字と小文字を区別する `like` |
-| `starts_with`, `ends_with`, `contains` | `String` および `Option<String>` のカラム | `like`。ただし、テキスト内の `%` と `_` はそれぞれ自身にのみ一致します |
-| `is_past()`, `is_future()` | `Timestamp`および`Option<Timestamp>`のカラム | [current time](queries.md#dates)を`<`または`>` |
-| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` および `Option<Timestamp>` のカラム | カラムの日付が UTC での今日の日付に対して `=`、`<`、または `>` |
-| `asc()`, `desc()` | すべてのカラム | 並び順 |
+| `like(pattern)` | `String` と `Option<String>` のカラム | `like`。`%` と `_` はワイルドカードです |
+| `like_case_sensitive(pattern)` | `String` と `Option<String>` のカラム | すべてのデータベースで大文字と小文字を区別する `like` |
+| `starts_with`, `ends_with`, `contains` | `String` と `Option<String>` のカラム | `like`。テキスト内の `%` と `_` はそれぞれ自身にのみ一致します |
+| `is_past()`, `is_future()` | `Timestamp` と `Option<Timestamp>` のカラム | [current time](queries.md#dates) を `<` または `>` |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` と `Option<Timestamp>` のカラム | カラムの日付が UTC の今日の日付に対して `=`、`<`、または `>` |
+| `asc()`, `desc()` | すべてのカラム | 並べ替え |
 
 <!-- You may also pass typed columns anywhere the query builder expects a column, including `order_by`, `pluck`, and `group_by([Post::user_id])`. -->
 `order_by`、`pluck`、`group_by([Post::user_id])` など、クエリビルダがカラムを受け取る場所であれば、どこでも型付きカラムを渡せます。

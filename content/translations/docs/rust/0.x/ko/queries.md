@@ -509,10 +509,10 @@ db::table("users").filter(col("options->languages").json_length().gt(1));
 ```
 
 <!-- On PostgreSQL, MySQL, and MariaDB, `json_contains` can also match partial JSON objects, like `col("options").json_contains(json!({ "theme": "dark" }))`. SQLite supports only single values and arrays of values, so passing a JSON object returns an error. -->
-PostgreSQL, MySQL 및 MariaDB에서는 `json_contains`로 `col("options").json_contains(json!({ "theme": "dark" }))`와 같이 부분 JSON 객체도 일치시킬 수 있습니다. SQLite는 단일 값과 값의 배열만 지원하므로 JSON 객체를 전달하면 오류를 반환합니다.
+PostgreSQL, MySQL, MariaDB에서는 `json_contains`를 사용해 `col("options").json_contains(json!({ "theme": "dark" }))`처럼 부분적인 JSON 객체도 일치시킬 수 있습니다. SQLite는 단일 값과 값의 배열만 지원하므로 JSON 객체를 전달하면 오류가 반환됩니다.
 
-<!-- A selected JSON path decodes into a `String` when it holds text. PostgreSQL, MySQL, and MariaDB return extracted JSON numbers and booleans as text, whereas SQLite returns them as numbers (`1` or `0` for booleans), so compare non-text JSON values in a condition rather than selecting them directly. -->
-선택한 JSON 경로에 텍스트가 들어 있으면 `String`으로 디코딩됩니다. PostgreSQL, MySQL 및 MariaDB는 추출한 JSON 숫자와 불리언을 텍스트로 반환하지만, SQLite는 숫자로 반환합니다(불리언의 경우 `1` 또는 `0`). 따라서 텍스트가 아닌 JSON 값은 직접 선택하지 말고 조건에서 비교하세요.
+<!-- A selected JSON path decodes into a `String` when it holds text. PostgreSQL, MySQL, and MariaDB return extracted JSON numbers and booleans as text, whereas SQLite returns them as numbers (`1` or `0` for booleans), so compare non-text JSON values in a condition rather than selecting them directly. A JSON `null` reads as `NULL` on every database, so it decodes into `None` and matches `is_null`, not the text `"null"`. On MySQL and MariaDB, these reads don't use a functional index on `json_unquote(json_extract(..))`, so to index a JSON path, add an indexed generated column and filter on that column. -->
+선택한 JSON 경로에 텍스트가 들어 있으면 `String`으로 디코딩됩니다. PostgreSQL, MySQL, MariaDB는 추출한 JSON 숫자와 불리언을 텍스트로 반환하는 반면, SQLite는 숫자(불리언의 경우 `1` 또는 `0`)로 반환합니다. 따라서 텍스트가 아닌 JSON 값은 직접 선택하지 말고 조건에서 비교하세요. JSON `null`은 모든 데이터베이스에서 `NULL`로 읽히므로 `None`으로 디코딩되며, 텍스트 `"null"`이 아니라 `is_null`에 일치합니다. MySQL과 MariaDB에서는 이러한 읽기에 `json_unquote(json_extract(..))`의 함수형 인덱스를 사용하지 않으므로, JSON 경로에 인덱스를 적용하려면 인덱스가 있는 생성 컬럼을 추가하고 해당 컬럼으로 필터링하세요.
 
 <a name="dates"></a>
 <!-- ### Dates -->
@@ -855,10 +855,10 @@ let popular = db::table("posts").filter(db::raw!("views > {views}") & col("draft
 ```
 
 <!-- When you need to construct raw SQL dynamically at runtime, wrap the string in `AssertSqlSafe` after verifying that it contains no untrusted user input. Laravel embeds the string verbatim without parameter bindings: -->
-런타임에 원시 SQL을 동적으로 구성해야 한다면 신뢰할 수 없는 사용자 입력이 없는지 검증한 뒤 문자열을 `AssertSqlSafe`로 감싸세요. Laravel은 파라미터 바인딩 없이 문자열을 그대로 삽입합니다.
+런타임에 원시 SQL을 동적으로 구성해야 하는 경우, 문자열에 신뢰할 수 없는 사용자 입력이 포함되어 있지 않은지 확인한 후 `AssertSqlSafe`으로 감싸세요. Laravel은 파라미터 바인딩 없이 문자열을 그대로 삽입합니다:
 
 ```rust
-use laravel::db::sqlx::AssertSqlSafe;
+use laravel::db::AssertSqlSafe;
 
 let latest = true;
 let function = if latest { "max" } else { "min" };
@@ -1011,8 +1011,8 @@ db::table("users")
 db::table("users").filter(col("id").eq(1)).increment("votes", 5).await?;
 ```
 
-<!-- To update a single field inside a JSON column without overwriting the rest of the document, use `->` syntax in the column key. The parent key along the path must already exist: -->
-JSON 문서의 나머지를 덮어쓰지 않고 필드 하나만 갱신하려면 컬럼 키에 `->` 문법을 사용하세요. 경로의 부모 키는 이미 존재해야 합니다.
+<!-- To update a single field inside a JSON column without overwriting the rest of the document, use `->` syntax in the column key: -->
+문서의 나머지 부분을 덮어쓰지 않고 JSON 컬럼 내부의 단일 필드를 업데이트하려면 컬럼 키에 `->` 구문을 사용하세요:
 
 ```rust
 db::table("users").filter(col("id").eq(1)).update(values! { "options->theme": "dark" }).await?;

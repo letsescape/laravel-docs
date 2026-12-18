@@ -403,15 +403,17 @@ Logger: slog.New(web.LogHandler(slog.NewJSONHandler(os.Stdout, nil))),
 <!-- ### Sentry -->
 ### Sentry
 
-<!-- To send errors to [Sentry](https://sentry.io), add Sentry's Go SDK and its `slog` handler to your application: -->
-[Sentry](https://sentry.io) にエラーを送信するには、Sentry の Go SDK とその `slog` ハンドラーをアプリケーションに追加します：
+<!-- To send errors and logs to [Sentry](https://sentry.io), add Sentry's Go SDK, its `slog` handler, and its OpenTelemetry module to your application: -->
+エラーとログを[Sentry](https://sentry.io)に送信するには、SentryのGo SDK、その`slog`ハンドラ、およびOpenTelemetryモジュールをアプリケーションに追加します。
 
 ```shell
-go get github.com/getsentry/sentry-go github.com/getsentry/sentry-go/slog
+go get github.com/getsentry/sentry-go \
+    github.com/getsentry/sentry-go/slog \
+    github.com/getsentry/sentry-go/otel
 ```
 
-<!-- Then initialize Sentry and register its handler for errors with the `LogHandler` option in `bootstrap/app.go`: -->
-次に Sentry を初期化し、`bootstrap/app.go` の `LogHandler` オプションでエラー用ハンドラーを登録します：
+<!-- Then initialize Sentry and register its `slog` handler with `LogHandler` in `bootstrap/app.go`: -->
+次に、`bootstrap/app.go`でSentryを初期化し、その`slog`ハンドラを`LogHandler`に登録します。
 
 ```go
 package bootstrap
@@ -422,16 +424,19 @@ import (
 	"time"
 
 	"github.com/getsentry/sentry-go"
+	sentryotel "github.com/getsentry/sentry-go/otel"
 	sentryslog "github.com/getsentry/sentry-go/slog"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+	"go.laravel.com/log"
 	"go.laravel.com/web"
 )
 
 func Options() laravel.Options {
 	return laravel.Options{
 		LogHandler: errorTracking,
+		Errors:     web.Errors{Report: reportError},
 
 		// ...
 	}
@@ -445,42 +450,33 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 		Dsn:         env.String("SENTRY_DSN", ""),
 		Environment: env.String("APP_ENV", "production"),
 		Transport:   transport,
+		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
+			return append(integrations, sentryotel.NewOtelIntegration())
+		},
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	errors := sentryslog.Option{
-		LogLevel: []slog.Level{slog.LevelError},
+	logs := sentryslog.Option{
+		LogLevel: []slog.Level{slog.LevelInfo, slog.LevelWarn, slog.LevelError},
 	}.NewSentryHandler(context.Background())
 
-	return slog.NewMultiHandler(next, web.LogHandler(errors)), nil
+	return slog.NewMultiHandler(next, web.LogHandler(logs)), nil
 }
 ```
 
-<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
-Sentry は `services.New` ではなく `LogHandler` で初期化してください。Laravel はサービスより先にロガーを構築し、Sentry のハンドラーは、そのハンドラーが作成された時点で存在するクライアントを通じて送信します。この関数は `.env` ファイルの値を受け取るため、`SENTRY_DSN` はそこから読み取られます。`SENTRY_DSN` が空の場合（たとえば開発時やテスト時）、Sentry は何も送信せず、`SENTRY_DSN` が無効な場合はアプリケーションが起動しなくなります。
+<!-- Initialize Sentry in `LogHandler` rather than `services.New`, because Laravel builds your logger before your services. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing. Wrapping Sentry's `slog` handler with `web.LogHandler` attaches the request ID, command, job, or task, and any [context values](#adding-context) to each log line. -->
+Laravelはサービスより先にロガーを構築するため、Sentryは`services.New`ではなく`LogHandler`で初期化します。`SENTRY_DSN`が空の場合（開発時やテスト時など）、Sentryは何も送信しません。Sentryの`slog`ハンドラを`web.LogHandler`でラップすると、各ログ行にリクエストID、コマンド、ジョブ、またはタスクと、すべての[context values](#adding-context)が付加されます。
 
-<!-- Because the error handler logs every server failure at the `error` level, failures arrive in Sentry as log lines alongside errors you log yourself. Wrapping Sentry's handler with `web.LogHandler` gives each line the request ID, the job or task, and the [values you added to the request context](#adding-context). -->
-エラーハンドラーはすべてのサーバー障害を `error` レベルでログに記録するため、障害は、自分でログに記録したエラーとともにログ行として Sentry に届きます。Sentry のハンドラーを `web.LogHandler` でラップすると、各行にリクエスト ID、ジョブまたはタスク、および [values you added to the request context](#adding-context) が付与されます。
-
-<!-- To also open a Sentry issue with a stack for each server error, send the error from your [report hook](errors.md#reporting-errors). Laravel calls the hook with each server error that a request, `r.Report`, or `laravel.Report` reports, and with the error that fails a command, a queued job, or a scheduled task. This hook tags the error with the request's ID and the values you added to the request's context: -->
-サーバーエラーごとにスタック付きの Sentry イシューも作成するには、[report hook](errors.md#reporting-errors) からエラーを送信します。Laravel はリクエスト、`r.Report`、`laravel.Report` が報告した各サーバーエラーと、コマンド、キュージョブ、スケジュールタスクを失敗させたエラーを渡してこのフックを呼び出します。このフックは、リクエスト ID とリクエストコンテキストに追加した値をエラーにタグ付けします：
+<!-- Sentry's `slog` handler only records log lines and does not open issues. To open a Sentry issue for each reported failure, forward errors from the [report hook](errors.md#reporting-errors) wired above: -->
+Sentryの`slog`ハンドラはログ行を記録するだけで、issueを作成しません。報告された障害ごとにSentryのissueを作成するには、上記で設定した[report hook](errors.md#reporting-errors)からエラーを転送します。
 
 ```go
-package bootstrap
-
-import (
-	"context"
-
-	"github.com/getsentry/sentry-go"
-
-	"go.laravel.com/log"
-	"go.laravel.com/web"
-)
-
 func reportError(ctx context.Context, err error) {
-	sentry.WithScope(func(scope *sentry.Scope) {
+	hub := sentry.CurrentHub()
+
+	hub.WithScope(func(scope *sentry.Scope) {
 		if id := web.RequestID(ctx); id != "" {
 			scope.SetTag("request_id", id)
 		}
@@ -488,10 +484,10 @@ func reportError(ctx context.Context, err error) {
 			scope.SetTag(attr.Key, attr.Value.String())
 		}
 
-		sentry.CaptureException(err)
+		hub.Client().CaptureException(err, &sentry.EventHint{Context: ctx}, scope)
 	})
 }
 ```
 
-<!-- Then set the hook in `bootstrap/app.go` with `Errors: web.Errors{Report: reportError}`. The sync transport sends each issue before the hook returns, so an error isn't lost when a deploy stops the server right after it. To export traces to Sentry too, check out the tracing guide's section on [Sentry](tracing.md#sentry). -->
-次に `bootstrap/app.go` で `Errors: web.Errors{Report: reportError}` を指定してフックを設定します。同期トランスポートはフックが戻る前に各イシューを送信するため、直後にデプロイでサーバーが停止してもエラーが失われません。トレースも Sentry にエクスポートするには、トレーシングガイドの [Sentry](tracing.md#sentry) を参照してください。
+<!-- Passing `ctx` in `EventHint` lets the OpenTelemetry integration link each issue to the trace of the failing request, command, or job when you [export traces to Sentry](tracing.md#sentry). Using `NewHTTPSyncTransport` ensures each issue finishes sending before the hook returns, so errors aren't dropped during a shutdown or deploy. -->
+`EventHint`で`ctx`を渡すと、[export traces to Sentry](tracing.md#sentry)時に、OpenTelemetry連携によって各issueが失敗したリクエスト、コマンド、またはジョブのトレースに関連付けられます。`NewHTTPSyncTransport`を使用すると、フックが返る前に各issueの送信が完了するため、シャットダウンやデプロイ中にエラーが失われません。

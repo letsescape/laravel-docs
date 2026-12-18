@@ -46,9 +46,9 @@ Each migration defines a single public `migrate` function that Laravel executes 
 
 ```rust
 // database/migrations/2026_10_27_143000_create_posts_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             table.id();
@@ -65,7 +65,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 
 To see every column type, index, and constraint available on the table blueprint, check out the [Schema Builder](schema.md) guide. Migrations may also execute queries with the same [query API](database.md#raw-queries) as the rest of your application (for example, running `db::query!` to backfill a new column). Because `migrate` runs inside your application context, `config()` and container services are available as well.
 
-When `migrate` accepts `&mut AnyTransaction<'_>`, Laravel wraps both your migration and its entry in the `migrations` table inside a single transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the file and re-run `migrate`. Any query executed on the migration's connection automatically participates in the transaction.
+When `migrate` accepts `&mut Transaction<'_>`, Laravel wraps both your migration and its entry in the `migrations` table inside a single transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the file and re-run `migrate`. Any query executed on the migration's connection automatically participates in the transaction.
 
 MySQL and MariaDB issue an implicit commit whenever a DDL statement like `CREATE TABLE` runs, so a failed migration on those engines can leave earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration file.
 
@@ -96,9 +96,9 @@ Migrations are forward-only: there is no `down` function or rollback command. Ro
 
 ```rust
 // database/migrations/2026_11_02_090000_drop_posts_published_at.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("posts", |table| {
             table.drop_column("published_at");
@@ -115,13 +115,13 @@ Laravel tracks each migration by its filename (without `.rs`). Once a migration 
 <a name="running-a-migration-without-a-transaction"></a>
 ### Running a migration without a transaction
 
-Some statements cannot execute inside a transaction, such as an [`online`](schema.md#changing-large-tables) concurrent index build on PostgreSQL, and large data backfills often need to commit in batches rather than holding a single long-running transaction. To opt out of the automatic transaction, accept `&AnyConnection` instead of `&mut AnyTransaction<'_>`:
+Some statements cannot execute inside a transaction, such as an [`online`](schema.md#changing-large-tables) concurrent index build on PostgreSQL, and large data backfills often need to commit in batches rather than holding a single long-running transaction. To opt out of the automatic transaction, accept `&Connection` instead of `&mut Transaction<'_>`:
 
 ```rust
 // database/migrations/2026_10_27_160000_index_posts_slug.rs
-use laravel::db::AnyConnection;
+use laravel::db::Connection;
 
-pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
+pub async fn migrate(db: &Connection) -> laravel::Result<()> {
     // A failed concurrent build leaves an invalid index behind, so drop it before trying again.
     db.query("DROP INDEX CONCURRENTLY IF EXISTS posts_slug_index").statement().await?;
 
@@ -144,9 +144,9 @@ While most applications target a single database engine, packages often ship mig
 
 ```rust
 // database/migrations/2026_10_28_090000_index_published_posts.rs
-use laravel::db::{AnyTransaction, Driver};
+use laravel::db::{Transaction, Driver};
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     // MySQL and MariaDB have no partial indexes, so they index every row...
     let sql = match tx.driver() {
         Driver::Postgres | Driver::Sqlite => {
@@ -208,7 +208,7 @@ During local development, you may want to rebuild your database from scratch. Th
 laravel migrate:fresh
 ```
 
-`migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact.
+`migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops materialized views, foreign tables, functions, procedures, aggregates, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext` or PostGIS) and their objects intact.
 
 To seed the database immediately after rebuilding it, pass `--seed` to run your [default seeder](seeding.md), or pass `--seeder=posts` to run a specific seeder:
 

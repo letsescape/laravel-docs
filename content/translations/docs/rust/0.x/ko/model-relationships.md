@@ -215,13 +215,13 @@ pub struct Tag {
 기본적으로 두 모델의 스네이크 케이스 이름을 알파벳순으로 밑줄로 연결해 조인 테이블명을 만듭니다. 따라서 `Post`, `Tag`는 `post_tag`를 사용하며, 외래 키는 각 모델명에 `_id`를 붙인 `post_id`, `tag_id`입니다.
 
 <!-- Create the join table in a [migration](migrations.md), adding a unique index on the pair of foreign keys so the same tag cannot be attached to a post twice: -->
-[migration](migrations.md)에서 조인 테이블을 만들고 외래 키 쌍에 고유 인덱스를 추가해 같은 태그가 게시물에 두 번 연결되지 않게 합니다.
+[migration](migrations.md)에서 조인 테이블을 생성하고 외래 키 쌍에 고유 인덱스를 추가하여 같은 태그를 게시물에 두 번 연결할 수 없도록 합니다:
 
 ```rust
 // database/migrations/2026_11_07_120000_create_post_tag_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("post_tag", |table| {
             table.foreign_id("post_id").constrained().cascade_on_delete();
@@ -234,7 +234,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- To customize the join table or column names, pass them as attribute arguments: -->
-테이블명이나 컬럼명을 바꾸려면 속성 인수로 전달합니다.
+조인 테이블이나 컬럼 이름을 사용자 지정하려면 속성 인수로 전달합니다:
 
 ```rust
 #[belongs_to_many(

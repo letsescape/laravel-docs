@@ -150,20 +150,20 @@ Laravel은 OpenTelemetry의 시맨틱 규약에 따라 각 스팬에 이름을 �
 ### What spans export
 
 <!-- Traces often leave your infrastructure for a hosted tool, so Laravel keeps your users' data out of them. Spans never include bound query parameters, Redis command arguments, cached values, email addresses, subjects, and bodies, the phone numbers and text of SMS messages, or the bodies of outgoing requests' responses: -->
-트레이스는 인프라 외부의 호스팅 도구로 전송되는 경우가 많으므로 Laravel은 트레이스에 사용자 데이터를 포함하지 않습니다. 스팬에는 바인딩된 쿼리 매개변수, Redis 명령 인수, 캐시된 값, 이메일 주소, 제목 및 본문, SMS 메시지의 전화번호와 텍스트, 외부로 보내는 요청에 대한 응답 본문이 절대 포함되지 않습니다:
+트레이스는 호스팅된 툴로 전송되면서 인프라 외부로 나가는 경우가 많으므로, Laravel은 트레이스에 사용자의 데이터가 포함되지 않도록 합니다. 스팬에는 바인딩된 쿼리 파라미터, Redis 명령어 인수, 캐시된 값, 이메일 주소, 제목과 본문, SMS 메시지의 전화번호와 텍스트, 아웃바운드 요청에 대한 응답의 본문이 포함되지 않습니다:
 
 <!--
 - A query's `db.query.text` is its SQL with each literal replaced by `?`, so `where email = 'taylor@laravel.com'` exports as `where email = ?`. Placeholders like `$1` stay as you wrote them.
-- An outgoing request's `url.full` leaves out any user name and password, and replaces each query string value with `REDACTED`, so `?token=abc` exports as `?token=REDACTED`.
+- An outgoing request's `url.full` leaves out any user name and password, and replaces each query string value with `REDACTED`, so `?token=abc` exports as `?token=REDACTED`. Requests sent with [`httpclient.RedactURL`](http-client.md#authentication) (including Slack webhooks and interaction replies) keep only the scheme and host.
 - When one of Laravel's own operations fails, the span records the failure's kind as `error.type` and a short description that holds no data, such as `database error 22P02` for a value PostgreSQL couldn't cast, `redis error WRONGTYPE`, `HTTP 404`, `timeout`, `cache decode failed`, or `Resend rejected the email with HTTP 422`. The same description replaces the error's message on a request, command, or job span whose error wraps one of these failures (for example, an error you return as `fmt.Errorf("charge: %w", err)`).
 - A JSON error, which can quote the value it couldn't handle, is recorded as `JSON error`, with `error.type` set to `json`. That includes a queued job whose payload no longer decodes, a JSON response that can't encode, and any `encoding/json` error your own code wraps.
 - Any other error from your own code keeps its message (like `the payment gateway timed out`), with `error.type` set to `_OTHER`, because you wrote the message.
 -->
-- 쿼리의 `db.query.text`는 각 리터럴을 `?`로 바꾼 SQL이므로, `where email = 'taylor@laravel.com'`는 `where email = ?`로 내보내집니다. `$1` 같은 플레이스홀더는 작성한 그대로 유지됩니다.
-- 외부로 보내는 요청의 `url.full`는 사용자 이름과 비밀번호를 제외하고 각 쿼리 문자열 값을 `REDACTED`로 바꾸므로, `?token=abc`는 `?token=REDACTED`로 내보내집니다.
-- Laravel 자체 작업 중 하나가 실패하면 스팬은 실패 종류를 `error.type`로 기록하고, 데이터가 포함되지 않은 짧은 설명을 기록합니다. 예를 들어 PostgreSQL이 형 변환하지 못한 값에 대한 `database error 22P02`, `redis error WRONGTYPE`, `HTTP 404`, `timeout`, `cache decode failed` 또는 `Resend rejected the email with HTTP 422`가 있습니다. 요청, 명령 또는 작업 스팬의 오류가 이러한 실패 중 하나를 래핑하는 경우(예: `fmt.Errorf("charge: %w", err)`로 반환하는 오류), 해당 오류 메시지도 같은 설명으로 대체됩니다.
-- 처리하지 못한 값을 인용할 수 있는 JSON 오류는 `JSON error`로 기록되며, `error.type`는 `json`로 설정됩니다. 여기에는 페이로드를 더 이상 디코딩할 수 없는 대기열 작업, 인코딩할 수 없는 JSON 응답, 직접 작성한 코드가 래핑하는 모든 `encoding/json` 오류가 포함됩니다.
-- 직접 작성한 코드에서 발생하는 그 밖의 오류는 메시지를 직접 작성했으므로 해당 메시지(예: `the payment gateway timed out`)를 유지하며, `error.type`는 `_OTHER`로 설정됩니다.
+- 쿼리의 `db.query.text`은 각 리터럴을 `?`로 바꾼 SQL이므로, `where email = 'taylor@laravel.com'`는 `where email = ?`로 내보냅니다. `$1` 같은 플레이스홀더는 작성한 그대로 유지됩니다.
+- 아웃바운드 요청의 `url.full`은 사용자 이름과 비밀번호를 제외하고 각 쿼리 문자열 값을 `REDACTED`로 바꾸므로, `?token=abc`은 `?token=REDACTED`로 내보냅니다. [`httpclient.RedactURL`](http-client.md#authentication)로 보낸 요청은 Slack 웹훅과 인터랙션 응답을 포함해 스킴과 호스트만 유지합니다.
+- Laravel 자체 작업 중 하나가 실패하면 스팬은 실패 종류를 `error.type`로 기록하고, 데이터가 포함되지 않은 짧은 설명을 기록합니다. 예를 들어 PostgreSQL이 cast하지 못한 값에 대해서는 `database error 22P02`을, 그 외에는 `redis error WRONGTYPE`, `HTTP 404`, `timeout`, `cache decode failed` 또는 `Resend rejected the email with HTTP 422`을 기록합니다. 요청, 명령어 또는 잡 스팬의 오류가 이러한 실패 중 하나를 감싸는 경우에도 오류 메시지가 동일한 설명으로 대체됩니다. 예를 들어 `fmt.Errorf("charge: %w", err)`로 반환하는 오류가 여기에 해당합니다.
+- 처리하지 못한 값을 인용할 수 있는 JSON 오류는 `JSON error`로 기록되며, `error.type`은 `json`로 설정됩니다. 여기에는 더 이상 디코딩되지 않는 페이로드를 가진 큐에 등록된 잡, 인코딩할 수 없는 JSON 응답, 자체 코드에서 감싸는 모든 `encoding/json` 오류가 포함됩니다.
+- 자체 코드에서 발생한 그 밖의 오류는 직접 작성한 메시지이므로 `the payment gateway timed out` 같은 메시지를 유지하며, `error.type`은 `_OTHER`로 설정됩니다.
 
 <!-- The full error still reaches your logs and your [error reporting](errors.md#reporting-errors), so you can see exactly what went wrong there. -->
 전체 오류는 여전히 로그와 [error reporting](errors.md#reporting-errors)에 전달되므로, 그곳에서 무엇이 잘못되었는지 정확히 확인할 수 있습니다.

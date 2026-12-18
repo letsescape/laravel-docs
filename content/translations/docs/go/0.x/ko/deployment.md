@@ -161,18 +161,28 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 <!-- ### Limiting connections -->
 ### Limiting connections
 
-<!-- By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike or flood of slow clients can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. -->
-Laravel은 갑작스러운 트래픽 증가나 느린 클라이언트의 대량 접속으로 서버 메모리가 고갈되지 않도록 기본적으로 동시 TCP 연결을 최대 8,192개까지 허용합니다. 유휴 keep-alive 연결과 열린 [event streams](responses.md#event-streams)도 포함됩니다. 한도에 도달하면 기존 연결이 닫힐 때까지 새 연결은 대기합니다.
+<!-- By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. So that slow clients can't hold those connections, Laravel closes a connection whose request headers take longer than 10 seconds, and ends a request whose body stops arriving for 60 seconds. -->
+기본적으로 Laravel은 갑작스러운 트래픽 급증으로 서버의 메모리가 고갈되지 않도록 최대 8,192개의 동시 TCP 연결을 허용합니다. 여기에는 유휴 keep-alive 연결과 열려 있는 [event streams](responses.md#event-streams)도 포함됩니다. 서버가 이 제한에 도달하면 새로운 연결은 열려 있는 연결이 닫힐 때까지 대기합니다. 느린 클라이언트가 연결을 계속 점유하지 못하도록 Laravel은 요청 헤더를 받는 데 10초를 초과하는 연결을 닫고, 본문 수신이 60초 동안 중단된 요청을 종료합니다.
 
 <!-- The default works well for most applications, though you may adjust it with the `SERVER_MAX_CONNECTIONS` environment variable: -->
-기본값은 대부분의 애플리케이션에 적합하지만 `SERVER_MAX_CONNECTIONS` 환경 변수로 조정할 수 있습니다.
+기본값은 대부분의 애플리케이션에 적합하지만, `SERVER_MAX_CONNECTIONS` 환경 변수로 조정할 수 있습니다:
 
 ```ini
 SERVER_MAX_CONNECTIONS=2048
 ```
 
 <!-- Lower the limit on memory-constrained servers, such as a 512 MB container, or raise it if your application holds thousands of long-lived connections open at once. You may also set `SERVER_MAX_CONNECTIONS=0` to disable the limit. -->
-512 MB 컨테이너처럼 메모리가 제한된 서버에서는 한도를 낮추고, 장시간 유지하는 연결 수천 개를 동시에 여는 애플리케이션에서는 높이세요. `SERVER_MAX_CONNECTIONS=0`을 설정하면 한도를 없앨 수도 있습니다.
+512 MB 컨테이너처럼 메모리가 제한된 서버에서는 제한을 낮추고, 애플리케이션이 수천 개의 장기 연결을 동시에 유지한다면 제한을 높이세요. `SERVER_MAX_CONNECTIONS=0`을 설정하여 제한을 해제할 수도 있습니다.
+
+<!-- If clients upload request bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with the `SERVER_BODY_TIMEOUT` environment variable, in seconds: -->
+불안정한 모바일 네트워크를 통한 대용량 업로드처럼 클라이언트가 요청 본문을 업로드하는 중에 오랫동안 전송을 멈추는 경우, `SERVER_BODY_TIMEOUT` 환경 변수를 초 단위로 설정해 시간을 더 줄 수 있습니다:
+
+```ini
+SERVER_BODY_TIMEOUT=120
+```
+
+<!-- Setting `SERVER_BODY_TIMEOUT=0` removes the limit, letting a client that stops sending its body hold a connection until the request's [timeout](routing.md#timeouts) ends it. That timeout doesn't cover a form's body, which Laravel reads before it matches a route, so keep the limit unless a proxy in front of your server enforces its own. -->
+`SERVER_BODY_TIMEOUT=0`을 설정하면 제한이 해제되어, 본문 전송을 중단한 클라이언트가 요청의 [timeout](routing.md#timeouts)에 의해 연결이 종료될 때까지 연결을 점유할 수 있습니다. 이 타임아웃은 폼 본문에는 적용되지 않으며, Laravel은 라우트를 매칭하기 전에 폼 본문을 읽습니다. 따라서 서버 앞단의 프록시가 자체 제한을 적용하지 않는 한 이 제한을 유지하세요.
 
 <a name="running-migrations"></a>
 <!-- ## Running migrations -->

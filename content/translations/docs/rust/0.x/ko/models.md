@@ -620,12 +620,13 @@ let posts = Post::query()
 ```
 
 <!-- Here are all of the comparison and ordering methods available on typed columns: -->
-타입이 있는 컬럼에서 사용할 수 있는 비교 및 정렬 메서드 전체는 다음과 같습니다.
+타입이 지정된 컬럼에서 사용할 수 있는 모든 비교 및 정렬 메서드는 다음과 같습니다:
 
 <!--
 | Method | Columns | SQL |
 | --- | --- | --- |
 | `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Every column | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_distinct_from(value)` | Every column | A null-safe `<>`, such as `is distinct from` on PostgreSQL |
 | `is_in(values)`, `is_not_in(values)` | Every column | `in (...)`, `not in (...)`. An empty `is_in` matches no rows, an empty `is_not_in` matches every row, and a [subquery](#comparing-with-subqueries) matches the rows it returns |
 | `between(low, high)` | Every column | `between ... and ...` |
 | `is_null()`, `is_not_null()` | `Option<T>` columns | `is null`, `is not null` |
@@ -636,18 +637,19 @@ let posts = Post::query()
 | `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` and `Option<Timestamp>` columns | The column's date `=`, `<`, or `>` today's date in UTC |
 | `asc()`, `desc()` | Every column | An ordering |
 -->
-| 메서드 | 열 | SQL |
+| 메서드 | 컬럼 | SQL |
 | --- | --- | --- |
-| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | 모든 열 | `=`, `<>`, `<`, `<=`, `>`, `>=` |
-| `is_in(values)`, `is_not_in(values)` | 모든 열 | `in (...)`, `not in (...)`. 빈 `is_in`는 어떤 행과도 일치하지 않고, 빈 `is_not_in`는 모든 행과 일치하며, [subquery](#comparing-with-subqueries)는 자신이 반환하는 행과 일치합니다 |
-| `between(low, high)` | 모든 열 | `between ... and ...` |
-| `is_null()`, `is_not_null()` | `Option<T>` 열 | `is null`, `is not null` |
-| `like(pattern)` | `String` 및 `Option<String>` 열 | `like`, 여기서 `%` 및 `_`는 와일드카드 |
-| `like_case_sensitive(pattern)` | `String` 및 `Option<String>` 열 | 모든 데이터베이스에서 대소문자를 구분하는 `like` |
-| `starts_with`, `ends_with`, `contains` | `String` 및 `Option<String>` 열 | `like`, 텍스트의 `%` 및 `_`는 자기 자신과만 일치 |
-| `is_past()`, `is_future()` | `Timestamp` 및 `Option<Timestamp>` 열 | [current time](queries.md#dates)를 `<` 또는 `>` |
-| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` 및 `Option<Timestamp>` 열 | 열의 날짜가 UTC 기준 오늘 날짜와 `=`, `<` 또는 `>` |
-| `asc()`, `desc()` | 모든 열 | 정렬 |
+| `eq`, `ne`, `lt`, `le`, `gt`, `ge` | 모든 컬럼 | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_distinct_from(value)` | 모든 컬럼 | PostgreSQL의 `is distinct from`와 같은 null 안전 `<>` |
+| `is_in(values)`, `is_not_in(values)` | 모든 컬럼 | `in (...)`, `not in (...)`. 빈 `is_in`는 어떤 행과도 일치하지 않고, 빈 `is_not_in`는 모든 행과 일치하며, [subquery](#comparing-with-subqueries)는 반환하는 행과 일치합니다 |
+| `between(low, high)` | 모든 컬럼 | `between ... and ...` |
+| `is_null()`, `is_not_null()` | `Option<T>` 컬럼 | `is null`, `is not null` |
+| `like(pattern)` | `String` 및 `Option<String>` 컬럼 | `like`. 여기서 `%`와 `_`는 와일드카드입니다 |
+| `like_case_sensitive(pattern)` | `String` 및 `Option<String>` 컬럼 | 모든 데이터베이스에서 대소문자를 구분하는 `like` |
+| `starts_with`, `ends_with`, `contains` | `String` 및 `Option<String>` 컬럼 | `like`. 텍스트의 `%`와 `_`는 각각 자신과만 일치합니다 |
+| `is_past()`, `is_future()` | `Timestamp` 및 `Option<Timestamp>` 컬럼 | [current time](queries.md#dates)을 `<` 또는 `>` |
+| `is_today()`, `is_before_today()`, `is_after_today()` | `Timestamp` 및 `Option<Timestamp>` 컬럼 | 컬럼의 날짜와 UTC 기준 오늘 날짜를 `=`, `<` 또는 `>`로 비교 |
+| `asc()`, `desc()` | 모든 컬럼 | 정렬 |
 
 <!-- You may also pass typed columns anywhere the query builder expects a column, including `order_by`, `pluck`, and `group_by([Post::user_id])`. -->
 `order_by`, `pluck`, `group_by([Post::user_id])` 등 쿼리 빌더가 컬럼을 받는 모든 위치에 타입이 있는 컬럼을 전달할 수도 있습니다.

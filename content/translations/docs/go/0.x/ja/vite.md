@@ -74,8 +74,12 @@ laravel({
 <!-- `viteReactRefresh` turns on React Fast Refresh, which updates a component in place without losing its state. It only writes a script while the development server runs, and it must come before `vite`. If you don't use React, leave it out. If your application uses Inertia, its [root view](inertia.md#the-root-view) loads your scripts with these same two helpers. -->
 `viteReactRefresh` は、状態を失わずにコンポーネントをその場で更新する React Fast Refresh を有効にします。開発サーバの実行中だけスクリプトを生成し、必ず `vite` より前に置く必要があります。React を使わない場合は省略してください。Inertia を使うアプリケーションの [root view](inertia.md#the-root-view) も、同じ2つのヘルパでスクリプトを読み込みます。
 
+<!--
 > [!NOTE]
-> `npm run build` を実行するか開発サーバを起動するまでは、`vite` はタグの代わりに HTML コメントを生成し、警告を記録します。ページにスタイルが適用されない場合は、アセットをビルド済みか確認してください。
+> Until you run `npm run build` or start the development server, `vite` writes an HTML comment in place of the tags and logs a warning. If a page shows up with no styles, check whether you've built your assets yet.
+-->
+> [!NOTE]
+> `npm run build`を実行するか開発サーバを起動するまで、`vite`はタグの代わりにHTMLコメントを出力し、警告をログに記録します。ページにスタイルが適用されていない場合は、アセットをビルドしたかどうかを確認してください。
 
 <a name="processing-static-assets"></a>
 <!-- ## Processing static assets -->
@@ -144,8 +148,12 @@ VITE_SENTRY_DSN=https://4f2a9c1b@o1.ingest.sentry.io/7
 const dsn = import.meta.env.VITE_SENTRY_DSN;
 ```
 
+<!--
 > [!WARNING]
-> すべての `VITE_` 変数はブラウザがダウンロードする JavaScript に含まれるため、秘密情報を決して入れないでください。
+> Every `VITE_` variable ends up in the JavaScript that browsers download, so never put a secret in one.
+-->
+> [!WARNING]
+> `VITE_`変数はすべてブラウザがダウンロードするJavaScriptに含まれるため、機密情報を入れないでください。
 
 <a name="content-security-policy"></a>
 <!-- ## Content Security Policy -->
@@ -192,11 +200,11 @@ Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 },
 ```
 
-<!-- The tags that `vite` and `viteReactRefresh` write now carry the nonce, as in `<script type="module" src="/build/assets/app-4f2a.js" nonce="...">`, so your pages and your Inertia root view keep loading their scripts. With `'strict-dynamic'`, the browser also runs the scripts that your entry points import. -->
-これで `vite` と `viteReactRefresh` が生成するタグには `<script type="module" src="/build/assets/app-4f2a.js" nonce="...">` のように nonce が付き、ページと Inertia のルートビューは引き続きスクリプトを読み込めます。`'strict-dynamic'` を使うと、ブラウザはエントリポイントがインポートするスクリプトも実行します。
+<!-- The tags that `vite` and `viteReactRefresh` write now carry the nonce, as in `<script type="module" src="/build/assets/app-4f2a.js" nonce="...">`, so your pages and your Inertia root view keep loading their scripts. Laravel's built-in error pages put the nonce on their inline styles and scripts too. With `'strict-dynamic'`, the browser also runs the scripts that your entry points import. -->
+`vite`と`viteReactRefresh`が出力するタグには、`<script type="module" src="/build/assets/app-4f2a.js" nonce="...">`のようにnonceが付くため、ページやInertiaのルートビューで引き続きスクリプトを読み込めます。Laravelの組み込みエラーページでも、インラインスタイルとスクリプトにnonceが付きます。`'strict-dynamic'`を使用すると、ブラウザはエントリポイントがインポートするスクリプトも実行します。
 
 <!-- A script you write in a view needs the nonce as well, such as a script in your layout that applies the visitor's dark theme before the page draws. `cspNonce` returns the request's nonce in any view: -->
-描画前に訪問者のダークテーマを適用するレイアウトのスクリプトなど、ビューに直接記述するスクリプトにも nonce が必要です。`cspNonce` はすべてのビューでリクエストの nonce を返します。
+ビューに記述するスクリプトにもnonceが必要です。たとえば、ページが描画される前に訪問者のダークテーマを適用するレイアウト内のスクリプトにも必要です。`cspNonce`は、どのビューでもリクエストのnonceを返します。
 
 ```html
 <script nonce="{{cspNonce}}">

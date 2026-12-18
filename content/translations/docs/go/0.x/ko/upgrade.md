@@ -9,6 +9,134 @@
 
 ---
 
+<a name="v0-3-0"></a>
+<!-- ## v0.3.0 -->
+## v0.3.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### CSRF token mismatches return `403` with `middleware.ErrCSRFTokenMismatch` -->
+#### CSRF token mismatches return `403` with `middleware.ErrCSRFTokenMismatch`
+
+<!-- `middleware.ValidateCSRFToken` now rejects missing or mismatched CSRF tokens with `403 Forbidden`, `middleware.ErrCSRFTokenMismatch`, and an `X-CSRF-Error: token-mismatch` response header instead of the non-standard `419 Page Expired` status code. The built-in `419` "Page Expired" reason phrase override has also been removed because IETF `draft-ietf-httpbis-pre-denied` assigns `419` to `Purpose Declined`. -->
+이제 `middleware.ValidateCSRFToken`는 CSRF 토큰이 없거나 일치하지 않으면 비표준 상태 코드인 `419 Page Expired` 대신 `403 Forbidden`, `middleware.ErrCSRFTokenMismatch`, `X-CSRF-Error: token-mismatch` 응답 헤더를 반환하며 요청을 거부합니다. IETF의 `draft-ietf-httpbis-pre-denied`가 `419`을 `Purpose Declined`에 할당하므로 기본 제공되는 `419` "Page Expired" 사유 구문 재정의도 제거되었습니다.
+
+<!-- **What to search for:** `419` and `Page Expired` across `bootstrap/`, `handlers/`, and `tests/`. -->
+**검색할 항목:** `bootstrap/`, `handlers/`, `tests/` 전체에서 `419` 및 `Page Expired`.
+
+<!-- If you handle expired Inertia forms in `bootstrap/app.go`, match `middleware.ErrCSRFTokenMismatch` with `errors.Is` in `Errors.Render` (or `Errors.Respond`) instead of checking `res.Status == 419` so other `403` responses, such as authorization denials, are not redirected: -->
+`bootstrap/app.go`에서 만료된 Inertia 폼을 처리한다면, 인가 거부와 같은 다른 `403` 응답이 리디렉션되지 않도록 `res.Status == 419`를 확인하는 대신 `Errors.Render`(또는 `Errors.Respond`)에서 `errors.Is`를 사용해 `middleware.ErrCSRFTokenMismatch`과 일치하는지 확인합니다:
+
+```go
+func renderError(r *web.Request, err error) *web.Response {
+	if errors.Is(err, middleware.ErrCSRFTokenMismatch) && r.Header.Get("X-Inertia") != "" {
+		return web.Back().
+			WithStatus(http.StatusSeeOther).
+			With("status", "The page expired. Please try again.")
+	}
+
+	return nil
+}
+```
+
+<!-- Frontend code that checked for `status === 419` (such as an Inertia `httpException` listener or `fetch` handler) should check the `X-CSRF-Error` response header (`headers["x-csrf-error"] === "token-mismatch"`) instead. -->
+`status === 419`을 확인하던 프런트엔드 코드(Inertia `httpException` 리스너 또는 `fetch` 핸들러 등)는 대신 `X-CSRF-Error` 응답 헤더(`headers["x-csrf-error"] === "token-mismatch"`)를 확인해야 합니다.
+
+---
+
+<!-- #### Maintenance mode has been removed -->
+#### Maintenance mode has been removed
+
+<!-- Laravel no longer has a maintenance mode. The `down` and `up` commands, `laravel.IsDownForMaintenance`, and `middleware.PreventRequestsDuringMaintenance` have been removed, and the default global middleware no longer reads the down file on every request. -->
+Laravel에 더 이상 유지보수 모드가 없습니다. `down` 및 `up` 명령어, `laravel.IsDownForMaintenance`, `middleware.PreventRequestsDuringMaintenance`이 제거되었으며, 기본 전역 미들웨어는 더 이상 요청마다 down 파일을 읽지 않습니다.
+
+<!-- **What to search for:** `IsDownForMaintenance`, `PreventRequestsDuringMaintenance`, and `down` or `up` commands in deploy scripts and CI. -->
+**검색할 항목:** `IsDownForMaintenance`, `PreventRequestsDuringMaintenance` 및 배포 스크립트와 CI의 `down` 또는 `up` 명령어.
+
+<!-- Remove `middleware.PreventRequestsDuringMaintenance{}` if you listed it in your own middleware stack, and remove `down` and `up` from your deploy scripts. To take an application offline during a deploy, use your load balancer or hosting platform instead. -->
+직접 구성한 미들웨어 스택에 `middleware.PreventRequestsDuringMaintenance{}`을 추가했다면 이를 제거하고, 배포 스크립트에서 `down` 및 `up`를 제거합니다. 배포 중에 애플리케이션을 오프라인으로 전환하려면 대신 로드 밸런서나 호스팅 플랫폼을 사용합니다.
+
+---
+
+<!-- #### Your user type implements `auth.Authenticatable` -->
+#### Your user type implements `auth.Authenticatable`
+
+<!-- Authentication no longer reads your user type's `ID`, `Password`, `RememberToken`, `Email`, and `EmailVerifiedAt` fields by name. Your user type implements `auth.Authenticatable` instead, and `auth.MustVerifyEmail` if it uses [email verification](verification.md). The compiler now checks these methods wherever authentication logs a user in, so a user type that lacks one stops the build rather than panicking at the first login. `auth.RequireVerifiedEmail` is the exception: it checks for `auth.MustVerifyEmail` when a logged-in user reaches it, and panics if the type lacks it. -->
+인증은 더 이상 사용자 타입의 `ID`, `Password`, `RememberToken`, `Email`, `EmailVerifiedAt` 필드를 이름으로 읽지 않습니다. 대신 사용자 타입은 `auth.Authenticatable`를 구현하고, [email verification](verification.md)을 사용하는 경우 `auth.MustVerifyEmail`도 구현합니다. 이제 컴파일러가 인증 과정에서 사용자를 로그인시키는 모든 위치에서 이 메서드들을 검사하므로, 메서드가 하나라도 없는 사용자 타입은 첫 로그인 시 패닉을 일으키는 대신 빌드를 중단시킵니다. `auth.RequireVerifiedEmail`은 예외입니다. 로그인한 사용자가 여기에 도달하면 `auth.MustVerifyEmail`의 존재를 확인하고, 타입에 해당 항목이 없으면 패닉을 일으킵니다.
+
+<!-- **What to search for:** the user type passed to `auth.Session`, `auth.ModelUsers`, and `laravel.Users`, usually `models.User`. -->
+**검색 대상:** `auth.Session`, `auth.ModelUsers`, `laravel.Users`에 전달되는 사용자 타입으로, 보통 `models.User`입니다.
+
+<!-- Add these methods to `models/user.go`, and import `strconv`: -->
+`models/user.go`에 다음 메서드를 추가하고 `strconv`을 임포트합니다:
+
+```go
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
+}
+```
+
+<!-- If your application uses email verification, also implement `auth.MustVerifyEmail` on `User`: -->
+애플리케이션에서 이메일 인증을 사용하는 경우 `User`에 `auth.MustVerifyEmail`도 구현합니다:
+
+```go
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
+}
+```
+
+<!-- Keep the value receivers. A pointer receiver doesn't satisfy the interface. If your `Password` is a `*string`, as it is for [social login](social-login.md), return `""` when it's nil. -->
+값 리시버를 그대로 유지합니다. 포인터 리시버는 인터페이스를 충족하지 않습니다. [social login](social-login.md)에서와 같이 `Password`이 `*string`인 경우, nil이면 `""`을 반환합니다.
+
+<!-- `AuthIdentifier` must return the same text for an ID as before, `fmt.Sprint` of the `ID` field, or existing sessions and remember cookies stop matching their users. `strconv.FormatInt` gives that text for an `int64` ID. -->
+`AuthIdentifier`은 ID에 대해 이전과 동일한 텍스트인 `ID` 필드의 `fmt.Sprint`을 반환해야 합니다. 그렇지 않으면 기존 세션과 로그인 유지 쿠키가 해당 사용자와 더 이상 일치하지 않습니다. `strconv.FormatInt`은 `int64` ID에 대해 해당 텍스트를 반환합니다.
+
+<!-- Laravel also no longer recognizes an `EmailVerified` bool field, or an `EmailVerifiedAt` of type `time.Time` or `sql.NullTime`. Whatever your fields are, `HasVerifiedEmail` now decides. -->
+Laravel은 `EmailVerified` bool 필드나 `time.Time` 또는 `sql.NullTime` 타입의 `EmailVerifiedAt`도 더 이상 인식하지 않습니다. 어떤 필드를 사용하든 이제 `HasVerifiedEmail`이 결정합니다.
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Fallbacks handle only `GET` and `HEAD`.** Any other request to an unknown path, such as a form posted to a page that doesn't exist, now gets a `404` without running the fallback or its middleware, so it no longer gets a `403` from `ValidateCSRFToken`. Under the API prefix, that `404` is JSON. If a fallback must accept other methods, such as one that forwards requests to another application, register it with `route.Any("/{path...}", ..)` instead.
+- **Mounted storage disks are regular routes.** `route:list` now shows each mounted local disk as `GET|HEAD|PUT /storage/{path...}` instead of an `ANY` fallback. The route names, such as `storage.public`, don't change.
+- **Remove the CSRF workaround on the web fallback (optional).** If you added `.Without(middleware.ValidateCSRFToken{})` to the fallback in `routes/web.go`, remove it:
+-->
+- **폴백은 `GET`과 `HEAD`만 처리합니다.** 존재하지 않는 페이지에 폼을 전송하는 경우처럼 알 수 없는 경로에 대한 그 밖의 요청은 이제 폴백이나 그 미들웨어를 실행하지 않고 `404`를 반환하므로, 더 이상 `ValidateCSRFToken`에서 `403`을 받지 않습니다. API 접두사 아래에서는 해당 `404`가 JSON입니다. 요청을 다른 애플리케이션으로 전달하는 폴백처럼 다른 메서드도 허용해야 한다면 대신 `route.Any("/{path...}", ..)`으로 등록합니다.
+- **마운트된 스토리지 디스크는 일반 라우트입니다.** 이제 `route:list`은 마운트된 각 로컬 디스크를 `ANY` 폴백이 아닌 `GET|HEAD|PUT /storage/{path...}`로 표시합니다. `storage.public`과 같은 라우트 이름은 변경되지 않습니다.
+- **웹 폴백의 CSRF 우회 방법을 제거합니다(선택 사항).** `routes/web.go`의 폴백에 `.Without(middleware.ValidateCSRFToken{})`을 추가했다면 제거합니다:
+
+```go
+// Before
+route.Fallback(func(*web.Request) *web.Response {
+	return web.Abort(http.StatusNotFound)
+}).Without(middleware.ValidateCSRFToken{})
+
+// After
+route.Fallback(func(*web.Request) *web.Response {
+	return web.Abort(http.StatusNotFound)
+})
+```
+
+---
+
 <a name="v0-2-0"></a>
 <!-- ## v0.2.0 -->
 ## v0.2.0

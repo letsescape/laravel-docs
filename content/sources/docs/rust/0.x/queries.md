@@ -432,7 +432,7 @@ db::table("users").filter(col("options->languages").json_length().gt(1));
 
 On PostgreSQL, MySQL, and MariaDB, `json_contains` can also match partial JSON objects, like `col("options").json_contains(json!({ "theme": "dark" }))`. SQLite supports only single values and arrays of values, so passing a JSON object returns an error.
 
-A selected JSON path decodes into a `String` when it holds text. PostgreSQL, MySQL, and MariaDB return extracted JSON numbers and booleans as text, whereas SQLite returns them as numbers (`1` or `0` for booleans), so compare non-text JSON values in a condition rather than selecting them directly.
+A selected JSON path decodes into a `String` when it holds text. PostgreSQL, MySQL, and MariaDB return extracted JSON numbers and booleans as text, whereas SQLite returns them as numbers (`1` or `0` for booleans), so compare non-text JSON values in a condition rather than selecting them directly. A JSON `null` reads as `NULL` on every database, so it decodes into `None` and matches `is_null`, not the text `"null"`. On MySQL and MariaDB, these reads don't use a functional index on `json_unquote(json_extract(..))`, so to index a JSON path, add an indexed generated column and filter on that column.
 
 <a name="dates"></a>
 ### Dates
@@ -722,7 +722,7 @@ let popular = db::table("posts").filter(db::raw!("views > {views}") & col("draft
 When you need to construct raw SQL dynamically at runtime, wrap the string in `AssertSqlSafe` after verifying that it contains no untrusted user input. Laravel embeds the string verbatim without parameter bindings:
 
 ```rust
-use laravel::db::sqlx::AssertSqlSafe;
+use laravel::db::AssertSqlSafe;
 
 let latest = true;
 let function = if latest { "max" } else { "min" };
@@ -855,7 +855,7 @@ For updating numeric columns like counters or balances, the query builder provid
 db::table("users").filter(col("id").eq(1)).increment("votes", 5).await?;
 ```
 
-To update a single field inside a JSON column without overwriting the rest of the document, use `->` syntax in the column key. The parent key along the path must already exist:
+To update a single field inside a JSON column without overwriting the rest of the document, use `->` syntax in the column key:
 
 ```rust
 db::table("users").filter(col("id").eq(1)).update(values! { "options->theme": "dark" }).await?;

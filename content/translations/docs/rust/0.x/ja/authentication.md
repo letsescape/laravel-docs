@@ -47,7 +47,7 @@ Laravel は [sessions](session.md) と「ログイン状態を保持する」Coo
 ### Your user type
 
 <!-- Your user is a [model](models.md) that derives `Authenticatable`. The derive reads the user's ID, password hash, and remember token from the `id`, `password`, and `remember_token` fields. The default `User` model in `src/models/user.rs` looks like this: -->
-ユーザーは `Authenticatable` を派生する [model](models.md) です。この派生マクロは `id`、`password`、`remember_token` フィールドからユーザー ID、パスワードハッシュ、ログイン保持トークンを読み取ります。`src/models/user.rs` のデフォルトの `User` モデルは次のとおりです。
+ユーザーは、`Authenticatable`を導出する[model](models.md)です。deriveは、`id`、`password`、`remember_token`フィールドからユーザーのID、パスワードハッシュ、リメンバートークンを読み取ります。`src/models/user.rs`のデフォルトの`User`モデルは次のようになります：
 
 ```rust
 use laravel::auth::{Authenticatable, RememberToken};
@@ -58,7 +58,7 @@ use laravel::time::Timestamp;
 #[model]
 #[derive(Authenticatable)]
 pub struct User {
-    pub id: i64,
+    pub id: u64,
     pub name: String,
     pub email: String,
     pub email_verified_at: Option<Timestamp>,
@@ -72,7 +72,7 @@ pub struct User {
 ```
 
 <!-- Neither `PasswordHash` nor `RememberToken` implements `Serialize`, so `User` compiles only once you skip both fields. That way, neither the password hash nor the remember token can leak into a page or JSON response. -->
-`PasswordHash`も`RememberToken`も`Serialize`を実装していないため、両方のフィールドをスキップして初めて`User`がコンパイルできます。これにより、パスワードハッシュもログイン状態を保持するためのトークンも、ページやJSONレスポンスに漏れることがなくなります。
+`PasswordHash`と`RememberToken`はいずれも`Serialize`を実装していないため、両方のフィールドをスキップして初めて`User`がコンパイルされます。これにより、パスワードハッシュもリメンバートークンもページやJSONレスポンスに漏れることはありません。
 
 <!-- Users log in with their email address. To log them in by another column, like a username, mark its field with `#[auth(username)]`. -->
 ユーザーはメールアドレスでログインします。ユーザー名など、別のカラムでログインできるようにするには、そのフィールドに`#[auth(username)]`を付けます。

@@ -266,10 +266,11 @@ route.get("/archive/{year?}/{month?}", archive::show);
 ```
 
 <!-- This route matches `/archive`, `/archive/2026`, and `/archive/2026/10`. Give each optional parameter an `Option` type, and choose defaults in your handler. This handler receives the parameters in a struct, which keeps them named and organized, so `params.year` can't be mixed up with `params.month`: -->
-このルートは`/archive`、`/archive/2026`、`/archive/2026/10`に一致します。省略可能な各パラメーターを`Option`型にし、ハンドラー内でデフォルト値を決めてください。このハンドラーは名前付きの構造体フィールドでパラメーターを受け取るため、`params.year`と`params.month`を取り違えずに済みます。
+このルートは`/archive`、`/archive/2026`、`/archive/2026/10`に一致します。各オプションパラメータに`Option`型を指定し、ハンドラでデフォルト値を決めます。このハンドラはパラメータを構造体で受け取ります。構造体ではパラメータに名前が付き、整理されるため、`params.year`と`params.month`を取り違えることがありません。
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 pub struct ArchiveParams {
@@ -286,17 +287,18 @@ pub async fn show(Params(params): Params<ArchiveParams>) -> String {
 ```
 
 <!-- A tuple works too, and is shorter when you have one or two parameters. For example, `Params<(u16, Option<u8>)>` fits `/archive/{year}/{month?}`. -->
-タプルも使用でき、パラメーターが1つか2つなら短く書けます。たとえば`/archive/{year}/{month?}`には`Params<(u16, Option<u8>)>`が適合します。
+タプルも使用でき、パラメータが1つか2つの場合はより簡潔です。例えば、`Params<(u16, Option<u8>)>`は`/archive/{year}/{month?}`に適しています。
 
 <a name="restricting-parameter-values"></a>
 <!-- ### Restricting parameter values -->
 ### Restricting parameter values
 
 <!-- A parameter that doesn't parse into its type is a `404`, so the type you choose is also the parameter's constraint. To accept only a fixed set of values (for example, the categories of a store), receive the parameter as an enum: -->
-パラメータをその型にパースできない場合は`404`になるため、選択した型はパラメータの制約にもなります。決まった値の集合（たとえばストアのカテゴリ）のみを受け付けるには、パラメータをenumとして受け取ります:
+パラメータをその型にパースできない場合は`404`となるため、選択した型がパラメータの制約にもなります。固定された値の集合（例えば、店舗のカテゴリ）だけを受け付けるには、パラメータを列挙型として受け取ります。
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -316,7 +318,7 @@ pub async fn show(Params(category): Params<Category>) -> &'static str {
 ```
 
 <!-- With this handler on `/categories/{category}`, `/categories/songs` reaches the handler and `/categories/podcasts` is a `404`. -->
-このハンドラーを`/categories/{category}`に登録すると、`/categories/songs`はハンドラーに到達し、`/categories/podcasts`には`404`が返ります。
+このハンドラを`/categories/{category}`に設定すると、`/categories/songs`はハンドラに到達し、`/categories/podcasts`は`404`になります。
 
 <a name="records-in-route-parameters"></a>
 <!-- ### Models in route parameters -->
@@ -344,10 +346,11 @@ let post: Post = request.model("post").await?;
 ```
 
 <!-- A handler may take a model and other route parameters together. Take the model as its own argument, and the other parameters with `Params`. A struct works best here, because it only names the parameters you want and leaves out the model's. For example, for a route on `/posts/{post}/comments/{sort}`: -->
-ハンドラーはモデルとほかのルートパラメーターを一緒に受け取れます。モデルは独立した引数で受け取り、残りは`Params`で受け取ってください。モデル用のパラメーターを除いて必要なものだけを名前で指定できるので、ここでは構造体が適しています。`/posts/{post}/comments/{sort}`のルートを例に挙げます。
+ハンドラはモデルと他のルートパラメータを一緒に受け取ることができます。モデルは独立した引数として受け取り、他のパラメータは`Params`で受け取ります。この場合、構造体には必要なパラメータだけを指定し、モデルのパラメータを含めずに済むため、構造体が最適です。例えば、`/posts/{post}/comments/{sort}`のルートでは次のようになります。
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 use crate::models::Post;
 
@@ -763,12 +766,15 @@ route.middleware(Authenticate).group(|route| {
 route.fallback(pages::not_found);
 ```
 
-<!-- Your application's fallback, `async || laravel::abort(404)`, renders unknown pages with its Inertia [error page](errors.md#error-pages). A fallback in your web route file runs the `web` middleware group, like the file's other routes. A fallback handles only URIs under its group's prefix, so, for example, an API's fallback handles `/api/..` and your web fallback handles everything else. -->
-アプリケーションのフォールバック`async || laravel::abort(404)`は、未知のページをInertiaの[error page](errors.md#error-pages)で表示します。Webルートファイル内のフォールバックは、同じファイルのほかのルートと同様に`web`ミドルウェアグループを実行します。フォールバックの対象はグループのプレフィックス配下のURIに限られます。たとえばAPIのフォールバックが`/api/..`を担当し、残りをWebのフォールバックが担当します。
+<!-- Your application's fallback, `async || laravel::abort(404)`, renders unknown pages with its Inertia [error page](errors.md#error-pages). A fallback in `src/routes/web.rs` runs the `web` middleware group, like the file's other routes. A fallback handles only URIs under its group's prefix, so, for example, a fallback in `src/routes/api.rs` handles `/api/..` and your web fallback handles everything else. You don't need to write an API fallback yourself: Laravel already answers unknown URIs under `/api` with a JSON `404`. -->
+アプリケーションのフォールバックである`async || laravel::abort(404)`は、不明なページに対してInertiaの[error page](errors.md#error-pages)を表示します。`src/routes/web.rs`のフォールバックは、そのファイル内の他のルートと同様に、`web`ミドルウェアグループを実行します。フォールバックは所属するグループのプレフィックス配下のURIだけを処理します。例えば、`src/routes/api.rs`のフォールバックは`/api/..`を処理し、Webのフォールバックはそれ以外のすべてを処理します。APIのフォールバックを自分で記述する必要はありません。Laravelは`/api`配下の不明なURIに対して、すでにJSONの`404`を返します。
+
+<!-- A fallback handles `GET` and `HEAD` requests. Any other request to an unknown URI, such as a form posted to a page that doesn't exist, gets a `404` without running the fallback or its middleware. That way, a `POST` to a missing page gets a `404` rather than a `403` from CSRF protection. Under `/api`, that `404` is JSON too. -->
+フォールバックは`GET`および`HEAD`リクエストを処理します。存在しないページへのフォーム送信など、不明なURIに対するそれ以外のリクエストには、フォールバックやそのミドルウェアを実行せずに`404`を返します。これにより、存在しないページへの`POST`には、CSRF保護による`403`ではなく`404`が返されます。`/api`配下では、その`404`もJSONです。
 
 <a name="static-files"></a>
 <!-- Before a request reaches your fallback, Laravel serves a matching file from your `public` directory, if there is one. -->
-`public`ディレクトリにリクエストと一致するファイルがあれば、Laravelはフォールバックに渡す前にそのファイルを配信します。
+リクエストがフォールバックに到達する前に、Laravelは`public`ディレクトリ内に一致するファイルがあれば、そのファイルを返します。
 
 <a name="form-method-spoofing"></a>
 <!-- ## Form method spoofing -->

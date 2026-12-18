@@ -70,7 +70,7 @@ route.middleware(RedirectIfAuthenticated).group(|route| {
 ## Sending reset links
 
 <!-- Your forgot password page should show a form with an `email` field. When the user submits it, validate the email and pass it to `send_reset_link`, which emails the user a link to your reset page: -->
-비밀번호 찾기 페이지에는 `email` 필드가 있는 폼을 표시해야 합니다. 사용자가 제출하면 이메일을 검증하고 `send_reset_link`에 전달합니다. 이 메서드는 재설정 페이지 링크를 사용자에게 이메일로 보냅니다.
+비밀번호 찾기 페이지에는 `email` 필드가 있는 양식이 표시되어야 합니다. 사용자가 양식을 제출하면 이메일의 유효성을 검증하고 `send_reset_link`에 전달합니다. 그러면 사용자에게 비밀번호 재설정 페이지로 연결되는 링크가 이메일로 전송됩니다:
 
 ```rust
 use laravel::auth::Passwords;
@@ -80,6 +80,7 @@ use laravel::prelude::*;
 #[laravel::input]
 #[validate(anyone)]
 pub struct ForgotPassword {
+    #[transform(lowercase)]
     #[validate(required, email)]
     email: String,
 }
@@ -102,7 +103,7 @@ pub async fn send_reset_link(
 ```
 
 <!-- When no user matches the email, `send_reset_link` sends nothing and returns the same outcome so the response never reveals whether an account exists. Keep your status message identical in both cases. If the user requests another link within 60 seconds, `send_reset_link` skips sending; otherwise, the new link replaces the previous one. -->
-이메일과 일치하는 사용자가 없으면 `send_reset_link`는 아무것도 보내지 않고 같은 결과를 반환하므로 응답에서 계정의 존재 여부가 드러나지 않습니다. 두 경우 모두 같은 상태 메시지를 사용하세요. 사용자가 60초 이내에 다시 링크를 요청하면 `send_reset_link`는 전송을 건너뛰며, 그 외에는 새 링크가 이전 링크를 대체합니다.
+이메일과 일치하는 사용자가 없으면 `send_reset_link`는 아무것도 전송하지 않고 동일한 결과를 반환하므로, 응답에서 계정의 존재 여부가 드러나지 않습니다. 두 경우 모두 상태 메시지를 동일하게 유지합니다. 사용자가 60초 이내에 다른 링크를 요청하면 `send_reset_link`는 전송을 건너뜁니다. 그렇지 않으면 새 링크가 이전 링크를 대체합니다.
 
 <a name="resetting-the-password"></a>
 <!-- ## Resetting the password -->
@@ -112,7 +113,7 @@ pub async fn send_reset_link(
 이메일의 링크는 `#[laravel::auth::page(reset_password)]`로 [marked](authentication.md#marking-pages) 처리한 핸들러를 엽니다. 재설정 토큰은 `{token}` 라우트 파라미터로, 이메일 주소는 쿼리 문자열로 전달됩니다. 예를 들면 `https://acme.test/reset-password/4Fq…?email=taylor%40laravel.com`입니다.
 
 <!-- Your reset page should show a form with the email, a new password and its confirmation, and the token in a hidden field. When the user submits it, pass the form's values to `reset`: -->
-재설정 페이지에는 이메일, 새 비밀번호와 확인용 비밀번호, 숨겨진 토큰 필드를 포함한 폼을 표시해야 합니다. 사용자가 제출하면 폼의 값을 `reset`에 전달합니다.
+비밀번호 재설정 페이지에는 이메일, 새 비밀번호와 비밀번호 확인을 입력하는 양식이 표시되어야 하며, 토큰은 숨겨진 필드에 포함되어야 합니다. 사용자가 양식을 제출하면 양식의 값을 `reset`에 전달합니다:
 
 ```rust
 use laravel::auth::Passwords;
@@ -125,6 +126,7 @@ use laravel::prelude::*;
 pub struct ResetPassword {
     #[validate(required)]
     token: String,
+    #[transform(lowercase)]
     #[validate(required, email)]
     email: String,
     #[validate(required, password, confirmed)]

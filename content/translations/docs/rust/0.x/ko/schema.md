@@ -32,13 +32,13 @@
 데이터베이스 엔진마다 `CREATE TABLE`과 `ALTER TABLE`의 DDL 문법이 조금씩 다르므로 PostgreSQL용 원시 스키마 SQL이 로컬 테스트의 SQLite에서는 실패할 수 있습니다. Laravel 스키마 빌더는 Rust로 테이블, 컬럼, 인덱스를 한 번 정의하면 PostgreSQL, MySQL, MariaDB, SQLite에 맞는 SQL을 생성합니다.
 
 <!-- Most schema changes live inside [migrations](migrations.md). You may call `schema()` on the migration's transaction to create or alter tables: -->
-대부분의 스키마 변경은 [migrations](migrations.md) 안에 둡니다. 마이그레이션의 트랜잭션에서 `schema()`를 호출해 테이블을 생성하거나 변경할 수 있습니다.
+대부분의 스키마 변경은 [migrations](migrations.md) 안에서 이루어집니다. 마이그레이션의 트랜잭션에서 `schema()`을 호출하여 테이블을 생성하거나 변경할 수 있습니다:
 
 ```rust
 // database/migrations/2026_10_27_143000_create_posts_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             table.id();
@@ -56,7 +56,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Each schema operation runs when you `.await` it, so call `tx.schema()` again for each additional statement inside your migration's `migrate` function: -->
-각 스키마 작업은 `.await`할 때 실행되므로 마이그레이션의 `migrate` 함수에서 구문을 추가할 때마다 `tx.schema()`를 다시 호출하세요.
+각 스키마 작업은 `.await`할 때 실행되므로, 마이그레이션의 `migrate` 함수 안에서 구문을 추가할 때마다 `tx.schema()`을 다시 호출합니다:
 
 ```rust
 tx.schema().drop_if_exists("drafts").await?;
@@ -131,13 +131,22 @@ tx.schema().drop_if_exists("drafts").await?;
 <!-- You may configure these table options inside `create`. MySQL and MariaDB honor all of them, while other databases ignore options they do not support: -->
 `create` 안에서 다음 테이블 옵션을 설정할 수 있습니다. MySQL과 MariaDB는 모두 적용하고, 다른 데이터베이스는 지원하지 않는 옵션을 무시합니다.
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `table.temporary()` | Creates a temporary table, which only this database session sees |
+| `table.engine("InnoDB")` | Sets the MySQL and MariaDB storage engine |
+| `table.charset("utf8mb4")` | Sets the MySQL and MariaDB default character set |
+| `table.collation("utf8mb4_unicode_ci")` | Sets the MySQL and MariaDB default collation |
+| `table.comment("Blog posts")` | Adds a comment on PostgreSQL, MySQL, and MariaDB. It works in `alter` too |
+-->
 | 메서드 | 효과 |
 | --- | --- |
-| `table.temporary()` | 현재 데이터베이스 세션에만 보이는 임시 테이블 생성 |
-| `table.engine("InnoDB")` | MySQL과 MariaDB의 저장 엔진 설정 |
-| `table.charset("utf8mb4")` | MySQL과 MariaDB의 기본 문자 집합 설정 |
-| `table.collation("utf8mb4_unicode_ci")` | MySQL과 MariaDB의 기본 정렬 규칙 설정 |
-| `table.comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석 추가. `alter`에서도 사용 가능 |
+| `table.temporary()` | 현재 데이터베이스 세션에서만 볼 수 있는 임시 테이블을 생성합니다 |
+| `table.engine("InnoDB")` | MySQL과 MariaDB의 스토리지 엔진을 설정합니다 |
+| `table.charset("utf8mb4")` | MySQL과 MariaDB의 기본 문자 집합을 설정합니다 |
+| `table.collation("utf8mb4_unicode_ci")` | MySQL과 MariaDB의 기본 콜레이션을 설정합니다 |
+| `table.comment("Blog posts")` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다. `alter`에서도 동작합니다 |
 
 <a name="columns"></a>
 <!-- ## Columns -->
@@ -150,48 +159,98 @@ tx.schema().drop_if_exists("drafts").await?;
 <!-- The schema builder provides methods for adding every common column type to your table blueprint. Unless noted with `()`, each method accepts the column's name: -->
 스키마 빌더는 테이블 블루프린트에 일반적인 모든 컬럼 타입을 추가하는 메서드를 제공합니다. `()`로 표시한 경우를 제외하면 각 메서드는 컬럼 이름을 받습니다.
 
+<!--
+| Method | Column |
+| --- | --- |
+| `id()` | An auto-incrementing big integer primary key named `id` |
+| `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | An auto-incrementing integer primary key of that size |
+| `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | An integer of that size |
+| `float`, `double` | A floating-point number |
+| `decimal(name, total, places)` | An exact decimal with `total` digits, `places` of them after the decimal point |
+| `boolean` | A boolean |
+| `char`, `string` | Text of up to 255 characters. Set another length with `.length(n)` |
+| `tiny_text`, `text`, `medium_text`, `long_text` | Longer text. Only MySQL and MariaDB distinguish the sizes |
+| `enumeration(name, ["draft", "published"])` | Text restricted to the listed allowed values |
+| `set(name, values)` | A MySQL and MariaDB `set` |
+| `json`, `jsonb` | A JSON document. Only PostgreSQL distinguishes `jsonb` |
+| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz` |
+| `date_time` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
+| `timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
+| `timestamps()` | Nullable `created_at` and `updated_at` timestamps |
+| `soft_deletes()` | A nullable `deleted_at` timestamp |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | The same columns with a time zone: `timestamp with time zone` on PostgreSQL, and the same as `timestamp` on other databases |
+| `year` | A year |
+| `binary` | Binary data |
+| `uuid`, `ulid` | A UUID or ULID |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | A key of another table, ready for [a foreign key](#foreign-keys) |
+| `ip_address`, `mac_address` | A network address, stored as text |
+| `geometry`, `geography` | A spatial value. PostgreSQL needs the PostGIS extension |
+| `vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
+| `morphs`, `uuid_morphs`, `ulid_morphs`, and their `nullable_` forms | `{name}_type` and `{name}_id` columns with an index on both |
+| `remember_token()` | A nullable `remember_token` of 100 characters |
+-->
 | 메서드 | 컬럼 |
 | --- | --- |
-| `id()` | `id`라는 자동 증가 큰 정수 기본 키 |
+| `id()` | 이름이 `id`인 자동 증가 큰 정수 기본 키 |
 | `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | 해당 크기의 자동 증가 정수 기본 키 |
 | `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | 해당 크기의 정수 |
-| `float`, `double` | 부동소수점 수 |
-| `decimal(name, total, places)` | 전체 `total`자리 중 소수점 아래 `places`자리인 정확한 십진수 |
+| `float`, `double` | 부동 소수점 숫자 |
+| `decimal(name, total, places)` | 전체 자릿수가 `total`이고 소수점 이하 자릿수가 `places`인 정확한 십진수 |
 | `boolean` | 불리언 |
-| `char`, `string` | 최대 255자 텍스트. `.length(n)`으로 다른 길이 지정 |
-| `tiny_text`, `text`, `medium_text`, `long_text` | 긴 텍스트. MySQL과 MariaDB만 크기를 구분 |
-| `enumeration(name, ["draft", "published"])` | 나열한 허용값으로 제한한 텍스트 |
-| `set(name, values)` | MySQL과 MariaDB의 `set` |
-| `json`, `jsonb` | JSON 문서. PostgreSQL만 `jsonb`를 구분 |
-| `date`, `time`, `time_tz` | 달력 날짜 또는 하루 중 시각. PostgreSQL만 `time_tz`의 시간대 저장 |
-| `date_time` | 어디서든 9시에 하는 약속처럼 시간대 없는 현지 날짜와 시각 |
-| `timestamp` | Laravel이 UTC로 쓰는 한 시점. PostgreSQL은 `timestamp`, MySQL·MariaDB·SQLite는 `datetime` |
-| `timestamps()` | nullable인 `created_at`과 `updated_at` 타임스탬프 |
-| `soft_deletes()` | nullable인 `deleted_at` 타임스탬프 |
+| `char`, `string` | 최대 255자의 텍스트. `.length(n)`로 다른 길이를 설정할 수 있습니다 |
+| `tiny_text`, `text`, `medium_text`, `long_text` | 더 긴 텍스트. MySQL과 MariaDB에서만 크기를 구분합니다 |
+| `enumeration(name, ["draft", "published"])` | 나열된 허용 값으로 제한되는 텍스트 |
+| `set(name, values)` | MySQL 및 MariaDB의 `set` |
+| `json`, `jsonb` | JSON 문서. PostgreSQL에서만 `jsonb`를 구분합니다 |
+| `date`, `time`, `time_tz` | 달력 날짜 또는 하루 중 시간. PostgreSQL에서만 `time_tz`의 시간대를 저장합니다 |
+| `date_time` | 시간대가 없는 현지 날짜와 시간. 예를 들어 장소에 관계없이 9:00에 잡힌 약속 |
+| `timestamp` | Laravel이 UTC로 기록하는 특정 시점: PostgreSQL에서는 `timestamp`, MySQL, MariaDB, SQLite에서는 `datetime` |
+| `timestamps()` | nullable `created_at` 및 `updated_at` 타임스탬프 |
+| `soft_deletes()` | nullable `deleted_at` 타임스탬프 |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | 시간대가 있는 동일한 컬럼: PostgreSQL에서는 `timestamp with time zone`, 다른 데이터베이스에서는 `timestamp`와 동일 |
 | `year` | 연도 |
-| `binary` | 이진 데이터 |
+| `binary` | 바이너리 데이터 |
 | `uuid`, `ulid` | UUID 또는 ULID |
-| `foreign_id`, `foreign_uuid`, `foreign_ulid` | 외래 키에 사용할 다른 테이블의 키([a foreign key](#foreign-keys)) |
-| `ip_address`, `mac_address` | 텍스트로 저장한 네트워크 주소 |
-| `geometry`, `geography` | 공간 값. PostgreSQL에는 PostGIS 확장 필요 |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | [a foreign key](#foreign-keys)에 사용할 수 있도록 준비된 다른 테이블의 키 |
+| `ip_address`, `mac_address` | 텍스트로 저장되는 네트워크 주소 |
+| `geometry`, `geography` | 공간 값. PostgreSQL에서는 PostGIS 확장이 필요합니다 |
 | `vector(name, dimensions)` | [vector columns](#vector-columns)용 고정 길이 임베딩 |
-| `morphs`, `uuid_morphs`, `ulid_morphs`와 각각의 `nullable_` 형태 | 두 컬럼을 함께 인덱싱하는 `{name}_type`과 `{name}_id` 컬럼 |
-| `remember_token()` | nullable인 100자 `remember_token` |
+| `morphs`, `uuid_morphs`, `ulid_morphs` 및 해당 `nullable_` 형태 | 두 컬럼에 인덱스가 설정된 `{name}_type` 및 `{name}_id` 컬럼 |
+| `remember_token()` | 100자의 nullable `remember_token` |
 
 <!-- Each column decodes into the same Rust type across every supported database, whether you map it onto a [model](models.md) or a [`db::FromRow`](database.md#mapping-rows-to-structs) struct: -->
 각 컬럼은 [model](models.md)이나 [`db::FromRow`](database.md#mapping-rows-to-structs) 구조체에 매핑하든 지원하는 모든 데이터베이스에서 같은 Rust 타입으로 디코딩됩니다.
 
-| 컬럼 | Rust 타입 |
+<!--
+| Columns | Rust type |
 | --- | --- |
-| `id`, `foreign_id`와 정수 타입 | `i64` 또는 `i32` 같은 작은 정수 |
+| `id`, `foreign_id`, and the integers | `i64`, or a smaller integer such as `i32` |
 | `float`, `double` | `f64` |
 | `decimal` | `laravel::numeric::Decimal` |
 | `boolean` | `bool` |
-| `char`, `string`, 텍스트 타입, `enumeration`, `set`, `mac_address` | `String` |
-| `json`, `jsonb` | `serde_json::Value` 또는 `db::Json<T>`로 감싼 사용자 정의 타입 |
+| `char`, `string`, the text types, `enumeration`, `set`, and `mac_address` | `String` |
+| `json`, `jsonb` | `serde_json::Value`, or your own type in `db::Json<T>` |
 | `date` | `laravel::time::civil::Date` |
 | `time`, `time_tz` | `laravel::time::civil::Time` |
-| `timestamps()`, `soft_deletes()`와 그 밖의 날짜·시각 타입 | `laravel::time::Timestamp` 또는 현지 시각용 `civil::DateTime` |
+| `timestamps()`, `soft_deletes()`, their `_tz` forms, and the other date and time types | `laravel::time::Timestamp`, or `civil::DateTime` for a wall-clock time |
+| `year` | `i32` |
+| `binary` | `Vec<u8>` |
+| `uuid`, `foreign_uuid` | `laravel::str::Uuid` |
+| `ulid`, `foreign_ulid` | `laravel::str::Ulid` |
+| `ip_address` | `std::net::IpAddr` |
+| `vector` | `laravel::db::Vector` |
+-->
+| 컬럼 | Rust 타입 |
+| --- | --- |
+| `id`, `foreign_id` 및 정수 타입 | `i64` 또는 `i32`과 같은 더 작은 정수 타입 |
+| `float`, `double` | `f64` |
+| `decimal` | `laravel::numeric::Decimal` |
+| `boolean` | `bool` |
+| `char`, `string`, 텍스트 타입, `enumeration`, `set` 및 `mac_address` | `String` |
+| `json`, `jsonb` | `serde_json::Value` 또는 `db::Json<T>`의 사용자 정의 타입 |
+| `date` | `laravel::time::civil::Date` |
+| `time`, `time_tz` | `laravel::time::civil::Time` |
+| `timestamps()`, `soft_deletes()`, 해당 타입의 `_tz` 형태 및 기타 날짜와 시간 타입 | `laravel::time::Timestamp` 또는 시계상의 시각에는 `civil::DateTime` |
 | `year` | `i32` |
 | `binary` | `Vec<u8>` |
 | `uuid`, `foreign_uuid` | `laravel::str::Uuid` |
@@ -200,7 +259,7 @@ tx.schema().drop_if_exists("drafts").await?;
 | `vector` | `laravel::db::Vector` |
 
 <!-- When a column is marked `.nullable()`, wrap its corresponding Rust field type in `Option<T>`. -->
-컬럼에 `.nullable()`을 지정하면 해당 Rust 필드 타입을 `Option<T>`로 감싸세요.
+컬럼이 `.nullable()`로 표시된 경우, 해당 Rust 필드 타입을 `Option<T>`로 감쌉니다.
 
 <a name="column-modifiers"></a>
 <!-- ### Column modifiers -->
@@ -217,24 +276,44 @@ tx.schema()
     .await?;
 ```
 
+<!--
+| Modifier | Effect |
+| --- | --- |
+| `.nullable()` | Allows NULL |
+| `.default(value)` | Sets a column's [default value](#defaults) when omitted on insert |
+| `.use_current()` | Defaults a date or time column to the current time |
+| `.use_current_on_update()` | On MySQL and MariaDB, sets a timestamp to the current time whenever its row changes |
+| `.stored_as(expr)`, `.virtual_as(expr)` | Defines a [generated column](#generated-columns) |
+| `.unsigned()` | Makes an integer unsigned on MySQL and MariaDB |
+| `.auto_increment()` | Makes an integer auto-incrementing, which also makes it the primary key |
+| `.starting_value(1000)` | Sets the first value of an auto-incrementing column on PostgreSQL, MySQL, and MariaDB |
+| `.length(n)` | Sets the length of a `string`, `char`, or `binary` column |
+| `.precision(n)` | Sets the fractional digits of seconds for a time column (overriding the connection's [time precision](database.md#time-precision)), or sets the bits of a float |
+| `.comment(text)` | Adds a comment on PostgreSQL, MySQL, and MariaDB |
+| `.charset(name)`, `.collation(name)` | Sets a text column's character set on MySQL and MariaDB, or its collation |
+| `.after(column)`, `.first()` | Places a new column on MySQL and MariaDB |
+| `.invisible()` | Leaves the column out of `select *` on MySQL and MariaDB |
+| `.instant()`, `.lock(Lock::None)` | On MySQL and MariaDB, alters [large tables](#changing-large-tables) without copying rows or blocking writes |
+| `.primary()`, `.unique()`, `.index()`, `.full_text()`, `.spatial_index()` | Adds an [index](#indexes) on the column |
+-->
 | 수정자 | 효과 |
 | --- | --- |
-| `.nullable()` | NULL 허용 |
-| `.default(value)` | 삽입 시 생략된 컬럼의 [default value](#defaults) 설정 |
-| `.use_current()` | 날짜·시각 컬럼의 기본값을 현재 시각으로 지정 |
-| `.use_current_on_update()` | MySQL과 MariaDB에서 행이 바뀔 때마다 타임스탬프를 현재 시각으로 설정 |
-| `.stored_as(expr)`, `.virtual_as(expr)` | [generated column](#generated-columns) 정의 |
-| `.unsigned()` | MySQL과 MariaDB에서 정수를 부호 없는 타입으로 지정 |
-| `.auto_increment()` | 정수를 자동 증가로 지정하며 기본 키로도 설정 |
-| `.starting_value(1000)` | PostgreSQL, MySQL, MariaDB에서 자동 증가 컬럼의 첫 값 지정 |
-| `.length(n)` | `string`, `char`, `binary` 컬럼의 길이 설정 |
-| `.precision(n)` | 연결의 [time precision](database.md#time-precision)을 재정의해 시각 컬럼의 초 소수 자릿수를 지정하거나 부동소수점 비트 수 설정 |
-| `.comment(text)` | PostgreSQL, MySQL, MariaDB에서 주석 추가 |
-| `.charset(name)`, `.collation(name)` | MySQL과 MariaDB에서 텍스트 컬럼의 문자 집합 설정 또는 정렬 규칙 설정 |
-| `.after(column)`, `.first()` | MySQL과 MariaDB에서 새 컬럼 위치 지정 |
-| `.invisible()` | MySQL과 MariaDB에서 `select *` 대상에서 컬럼 제외 |
-| `.instant()`, `.lock(Lock::None)` | MySQL과 MariaDB에서 행을 복사하거나 쓰기를 차단하지 않고 [large tables](#changing-large-tables) 변경 |
-| `.primary()`, `.unique()`, `.index()`, `.full_text()`, `.spatial_index()` | 컬럼에 [index](#indexes) 추가 |
+| `.nullable()` | NULL을 허용합니다 |
+| `.default(value)` | 삽입 시 생략된 컬럼의 [default value](#defaults)을 설정합니다 |
+| `.use_current()` | 날짜 또는 시간 컬럼의 기본값을 현재 시간으로 설정합니다 |
+| `.use_current_on_update()` | MySQL과 MariaDB에서 행이 변경될 때마다 타임스탬프를 현재 시간으로 설정합니다 |
+| `.stored_as(expr)`, `.virtual_as(expr)` | [generated column](#generated-columns)을 정의합니다 |
+| `.unsigned()` | MySQL과 MariaDB에서 정수를 부호 없는 정수로 만듭니다 |
+| `.auto_increment()` | 정수가 자동 증가하도록 설정하며, 해당 컬럼을 기본 키로도 만듭니다 |
+| `.starting_value(1000)` | PostgreSQL, MySQL, MariaDB에서 자동 증가 컬럼의 첫 번째 값을 설정합니다 |
+| `.length(n)` | `string`, `char` 또는 `binary` 컬럼의 길이를 설정합니다 |
+| `.precision(n)` | 시간 컬럼의 초 단위 소수 자릿수를 설정하여 연결의 [time precision](database.md#time-precision)을 재정의하거나, 부동 소수점 수의 비트 수를 설정합니다 |
+| `.comment(text)` | PostgreSQL, MySQL, MariaDB에서 주석을 추가합니다 |
+| `.charset(name)`, `.collation(name)` | MySQL과 MariaDB에서 텍스트 컬럼의 문자 집합 또는 콜레이션을 설정합니다 |
+| `.after(column)`, `.first()` | MySQL과 MariaDB에서 새 컬럼의 위치를 지정합니다 |
+| `.invisible()` | MySQL과 MariaDB에서 `select *`에 컬럼을 포함하지 않습니다 |
+| `.instant()`, `.lock(Lock::None)` | MySQL과 MariaDB에서 행을 복사하거나 쓰기를 차단하지 않고 [large tables](#changing-large-tables)을 변경합니다 |
+| `.primary()`, `.unique()`, `.index()`, `.full_text()`, `.spatial_index()` | 컬럼에 [index](#indexes)을 추가합니다 |
 
 <!-- To place several new columns after a given column on MySQL and MariaDB, add them inside `table.after(column, |table| { .. })`, where each column is placed immediately after the previous column: -->
 MySQL과 MariaDB에서 특정 컬럼 뒤에 여러 컬럼을 추가하려면 `table.after(column, |table| { .. })` 안에 정의하세요. 각 컬럼은 바로 앞 컬럼 뒤에 배치됩니다.
@@ -368,14 +447,24 @@ tx.schema()
     .await?;
 ```
 
+<!--
+| Method | Index |
+| --- | --- |
+| `primary(columns)` | The primary key |
+| `unique(columns)` | A unique index |
+| `index(columns)` | An index |
+| `full_text(columns)` | A full-text index for [`db::search`](queries.md#full-text-search), on PostgreSQL, MySQL, and MariaDB |
+| `spatial_index(columns)` | A spatial index, except on SQLite |
+| `vector_index(column)` | Cosine-distance index for [vector columns](#vector-columns) |
+-->
 | 메서드 | 인덱스 |
 | --- | --- |
 | `primary(columns)` | 기본 키 |
 | `unique(columns)` | 고유 인덱스 |
 | `index(columns)` | 인덱스 |
-| `full_text(columns)` | PostgreSQL, MySQL, MariaDB에서 [`db::search`](queries.md#full-text-search)용 전문 검색 인덱스 |
+| `full_text(columns)` | PostgreSQL, MySQL, MariaDB에서 [`db::search`](queries.md#full-text-search)에 대한 전문 인덱스 |
 | `spatial_index(columns)` | SQLite를 제외한 공간 인덱스 |
-| `vector_index(column)` | [vector columns](#vector-columns)용 코사인 거리 인덱스 |
+| `vector_index(column)` | [vector columns](#vector-columns)에 대한 코사인 거리 인덱스 |
 
 <!-- Laravel generates index names using the convention `{table}_{columns}_{kind}`, such as `users_email_unique` or `users_team_id_created_at_index`. You can specify a custom name with `.name(..)`: -->
 Laravel은 `users_email_unique`나 `users_team_id_created_at_index`처럼 `{table}_{columns}_{kind}` 규칙으로 인덱스 이름을 생성합니다. `.name(..)`으로 직접 이름을 지정할 수 있습니다.
@@ -442,12 +531,20 @@ table.foreign(["order_number"]).references("orders", ["number"]).cascade_on_upda
 <!-- Configure delete and update actions with these methods: -->
 다음 메서드로 삭제와 갱신 동작을 설정합니다.
 
+<!--
+| Method | Effect |
+| --- | --- |
+| `cascade_on_delete()`, `cascade_on_update()` | Deletes the row, or changes its key |
+| `restrict_on_delete()`, `restrict_on_update()` | Refuses the change |
+| `null_on_delete()`, `null_on_update()` | Sets the key to NULL |
+| `no_action_on_delete()`, `no_action_on_update()` | Refuses the change, checked at the end of the statement |
+-->
 | 메서드 | 효과 |
 | --- | --- |
-| `cascade_on_delete()`, `cascade_on_update()` | 행을 삭제하거나 키 변경 |
-| `restrict_on_delete()`, `restrict_on_update()` | 변경 거부 |
-| `null_on_delete()`, `null_on_update()` | 키를 NULL로 설정 |
-| `no_action_on_delete()`, `no_action_on_update()` | 구문 종료 시 검사하여 변경 거부 |
+| `cascade_on_delete()`, `cascade_on_update()` | 행을 삭제하거나 키를 변경합니다 |
+| `restrict_on_delete()`, `restrict_on_update()` | 변경을 거부합니다 |
+| `null_on_delete()`, `null_on_update()` | 키를 NULL로 설정합니다 |
+| `no_action_on_delete()`, `no_action_on_update()` | 변경을 거부하며, 문의 끝에서 검사합니다 |
 
 <!-- Laravel generates foreign key names using the convention `{table}_{columns}_foreign` (such as `posts_user_id_foreign`), or you can specify a custom name with `.name(..)`. You may drop a foreign key by name or by its columns, or call `drop_constrained_foreign_id` to drop both the constraint and its column in one step: -->
 Laravel은 `posts_user_id_foreign`처럼 `{table}_{columns}_foreign` 규칙으로 외래 키 이름을 생성하며 `.name(..)`으로 직접 지정할 수도 있습니다. 이름이나 컬럼으로 외래 키를 삭제하거나 `drop_constrained_foreign_id`로 제약 조건과 컬럼을 한 번에 삭제할 수 있습니다.
@@ -536,15 +633,15 @@ tx.schema()
 ## Changing large tables
 
 <!-- A change that completes instantly on a new table can block a busy production table for minutes if the database rewrites rows or locks writes. Each database engine provides specific options to keep tables available during alterations. -->
-새 테이블에서 즉시 끝나는 변경도 데이터베이스가 행을 다시 쓰거나 쓰기를 잠그면 사용량이 많은 운영 테이블을 몇 분 동안 차단할 수 있습니다. 각 데이터베이스 엔진은 변경 중에도 테이블을 사용할 수 있도록 전용 옵션을 제공합니다.
+새 테이블에서는 즉시 완료되는 변경이라도 데이터베이스가 행을 다시 쓰거나 쓰기를 잠그면 사용량이 많은 프로덕션 테이블을 몇 분 동안 차단할 수 있습니다. 각 데이터베이스 엔진은 변경 중에도 테이블을 사용할 수 있도록 특정 옵션을 제공합니다.
 
-<!-- On PostgreSQL, creating an index normally blocks writes to the table until the index finishes building. Chain `.online()` to emit `CREATE INDEX CONCURRENTLY` so writes can continue. Because PostgreSQL does not allow concurrent index creation inside a transaction, place it in a [non-transactional migration](migrations.md#running-a-migration-without-a-transaction) that accepts `&AnyConnection`. Other databases ignore `.online()`: -->
-PostgreSQL의 일반적인 인덱스 생성은 완료될 때까지 테이블 쓰기를 차단합니다. `.online()`을 연결하면 `CREATE INDEX CONCURRENTLY`를 생성해 쓰기를 계속할 수 있습니다. PostgreSQL은 트랜잭션 안에서 동시 인덱스 생성을 허용하지 않으므로 `&AnyConnection`을 받는 [non-transactional migration](migrations.md#running-a-migration-without-a-transaction)에 두세요. 다른 데이터베이스는 `.online()`을 무시합니다.
+<!-- On PostgreSQL, creating an index normally blocks writes to the table until the index finishes building. Chain `.online()` to emit `CREATE INDEX CONCURRENTLY` so writes can continue. Because PostgreSQL does not allow concurrent index creation inside a transaction, place it in a [non-transactional migration](migrations.md#running-a-migration-without-a-transaction) that accepts `&Connection`. Other databases ignore `.online()`: -->
+PostgreSQL에서는 인덱스를 생성할 때 일반적으로 인덱스 빌드가 완료될 때까지 테이블에 대한 쓰기가 차단됩니다. 쓰기를 계속할 수 있도록 `.online()`을 체이닝하여 `CREATE INDEX CONCURRENTLY`를 출력합니다. PostgreSQL은 트랜잭션 내에서 동시 인덱스 생성을 허용하지 않으므로, `&Connection`을 받는 [non-transactional migration](migrations.md#running-a-migration-without-a-transaction)에 작성합니다. 다른 데이터베이스는 `.online()`을 무시합니다:
 
 ```rust
-use laravel::db::AnyConnection;
+use laravel::db::Connection;
 
-pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
+pub async fn migrate(db: &Connection) -> laravel::Result<()> {
     db.schema()
         .alter("users", |table| {
             table.index("last_seen_at").online();
@@ -554,7 +651,7 @@ pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
 ```
 
 <!-- On MySQL and MariaDB, chaining `.instant()` adds, modifies, or drops a column by updating only table metadata without copying rows. Chaining `.lock(..)` on a column, index, or foreign key caps the locking level allowed for the statement: `Lock::None` permits concurrent reads and writes, while `Lock::Shared` permits concurrent reads. If the database cannot perform the operation under those constraints, the statement fails instead of copying or locking the table. Other databases ignore both options: -->
-MySQL과 MariaDB에서 `.instant()`를 연결하면 행을 복사하지 않고 테이블 메타데이터만 갱신해 컬럼을 추가·수정·삭제합니다. 컬럼, 인덱스, 외래 키에 `.lock(..)`을 연결하면 구문이 허용하는 잠금 수준을 제한합니다. `Lock::None`은 동시 읽기와 쓰기를, `Lock::Shared`는 동시 읽기를 허용합니다. 이 조건으로 작업할 수 없으면 테이블을 복사하거나 잠그는 대신 구문이 실패합니다. 다른 데이터베이스는 두 옵션을 무시합니다.
+MySQL과 MariaDB에서는 `.instant()`을 체이닝하여 행을 복사하지 않고 테이블 메타데이터만 업데이트해 컬럼을 추가, 수정 또는 삭제합니다. 컬럼, 인덱스 또는 외래 키에 `.lock(..)`을 체이닝하면 해당 문에 허용되는 잠금 수준의 상한이 설정됩니다. `Lock::None`는 동시 읽기와 쓰기를 허용하고, `Lock::Shared`는 동시 읽기를 허용합니다. 데이터베이스가 이러한 제약 조건에서 작업을 수행할 수 없으면 테이블을 복사하거나 잠그는 대신 문이 실패합니다. 다른 데이터베이스는 두 옵션을 모두 무시합니다:
 
 ```rust
 use laravel::db::schema::Lock;
@@ -584,11 +681,21 @@ if tx.schema().has_column("users", "email").await? {
 }
 ```
 
+<!--
+| Method | Returns |
+| --- | --- |
+| `has_table(table)` | Whether the table exists |
+| `has_column(table, column)`, `has_columns(table, columns)` | Whether the table has the given column, or all of the given columns |
+| `has_index(table, index)`, `has_unique(table, index)` | Whether the table has an index or unique index with that name or on those columns |
+| `has_view(view)` | Whether the view exists |
+| `tables()`, `views()`, `types()` | The database's tables, views, and PostgreSQL types |
+| `columns(table)`, `indexes(table)`, `foreign_keys(table)` | The table's columns, indexes, and foreign keys |
+-->
 | 메서드 | 반환값 |
 | --- | --- |
 | `has_table(table)` | 테이블 존재 여부 |
-| `has_column(table, column)`, `has_columns(table, columns)` | 해당 컬럼 또는 지정한 모든 컬럼의 존재 여부 |
-| `has_index(table, index)`, `has_unique(table, index)` | 해당 이름 또는 해당 컬럼에 인덱스나 고유 인덱스가 있는지 여부 |
+| `has_column(table, column)`, `has_columns(table, columns)` | 테이블에 지정된 컬럼 또는 지정된 모든 컬럼이 있는지 여부 |
+| `has_index(table, index)`, `has_unique(table, index)` | 테이블에 해당 이름의 인덱스나 고유 인덱스가 있거나 해당 컬럼에 대한 인덱스나 고유 인덱스가 있는지 여부 |
 | `has_view(view)` | 뷰 존재 여부 |
 | `tables()`, `views()`, `types()` | 데이터베이스의 테이블, 뷰, PostgreSQL 타입 |
 | `columns(table)`, `indexes(table)`, `foreign_keys(table)` | 테이블의 컬럼, 인덱스, 외래 키 |

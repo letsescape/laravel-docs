@@ -326,8 +326,8 @@ head.Merge(r, head.Head{
 <meta name="twitter:image:alt" content="Introducing head metadata">
 ```
 
-<!-- Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title` or `og:description` you set: -->
-ページに`Type`などのOpen Graphフィールドが1つでもあると、`og:title`と`og:description`はページのタイトルと説明にフォールバックします。同様に、ページに`TwitterCard`があると、TwitterタグはOpen Graphの値にフォールバックします。ソーシャルサイトに異なるテキストを提供するには、`Meta`でタグを設定します。`Meta`のエントリは常にこれらのフォールバックより優先され、Twitterタグは設定した`og:title`または`og:description`に従います。
+<!-- Once a page has any Open Graph field, like `Type`, `og:title` and `og:description` fall back to the page's title and description. Similarly, once a page has a `TwitterCard`, the Twitter tags fall back to the Open Graph values. To give social sites different text, set the tag in `Meta`. A `Meta` entry always takes precedence over these fallbacks, and the Twitter tags follow an `og:title`, `og:description`, or `og:image` you set: -->
+ページに`Type`などのOpen Graphフィールドが1つでもある場合、`og:title`と`og:description`はページのタイトルと説明にフォールバックします。同様に、ページに`TwitterCard`がある場合、TwitterタグはOpen Graphの値にフォールバックします。ソーシャルサイトに異なるテキストを表示するには、`Meta`でタグを設定します。`Meta`のエントリは常にこれらのフォールバックより優先され、Twitterタグは設定した`og:title`、`og:description`、または`og:image`に従います。
 
 ```go
 head.Merge(r, head.Head{Meta: map[string]string{"og:title": "Read this first"}})

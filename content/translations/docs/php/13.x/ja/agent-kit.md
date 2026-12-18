@@ -36,11 +36,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- [Agent Kit](https://github.com/laravel/agent-kit) is a Laravel starter kit for building AI agents that work alongside your team in Slack, Telegram, and GitHub. It brings together the [Laravel AI SDK](/docs/13.x/ai-sdk) for writing your agents and tools, [Laravel Converse](/docs/13.x/converse) for connecting them to chat platforms, and [Laravel MCP](/docs/13.x/mcp) for calling tools on external MCP servers. Conversation memory, webhook routing, and queue processing are already configured, so you can focus on what your agent does. -->
-[Agent Kit](https://github.com/laravel/agent-kit)は、Slack、Telegram、GitHubでチームとともに働くAIエージェントを構築するためのLaravelスターターキットです。エージェントとツールを作成するための[Laravel AI SDK](/docs/13.x/ai-sdk)、それらをチャットプラットフォームに接続するための[Laravel Converse](/docs/13.x/converse)、外部MCPサーバー上のツールを呼び出すための[Laravel MCP](/docs/13.x/mcp)を組み合わせています。会話メモリ、Webhookルーティング、キュー処理は設定済みなので、エージェントの動作に集中できます。
+<!-- [Agent Kit](https://github.com/laravel/agent-kit) is a Laravel starter kit for building AI agents that work alongside your team in Slack, Telegram, GitHub, and Microsoft Teams. It brings together the [Laravel AI SDK](/docs/13.x/ai-sdk) for writing your agents and tools, [Laravel Converse](/docs/13.x/converse) for connecting them to chat platforms, and [Laravel MCP](/docs/13.x/mcp) for calling tools on external MCP servers. Conversation memory, webhook routing, and queue processing are already configured, so you can focus on what your agent does. -->
+[Agent Kit](https://github.com/laravel/agent-kit)は、Slack、Telegram、GitHub、Microsoft Teamsでチームと一緒に作業するAIエージェントを構築するためのLaravelスターターキットです。エージェントとツールを作成するための[Laravel AI SDK](/docs/13.x/ai-sdk)、チャットプラットフォームに接続するための[Laravel Converse](/docs/13.x/converse)、外部MCPサーバのツールを呼び出すための[Laravel MCP](/docs/13.x/mcp)を組み合わせています。会話の記憶、Webhookルーティング、キュー処理はすでに設定されているため、エージェントの動作に集中できます。
 
 <!-- Agent Kit doesn't include a web frontend or user authentication. If you want users to chat with your agent on your application's own pages, start from one of Laravel's full-stack [starter kits](/docs/13.x/starter-kits) and follow the Converse [web chat guide](/docs/13.x/converse#web-chat) instead. -->
-Agent Kitには、Webフロントエンドやユーザー認証は含まれていません。アプリケーション独自のページでユーザーがエージェントとチャットできるようにしたい場合は、代わりにLaravelのフルスタックの[starter kits](/docs/13.x/starter-kits)のいずれかを使って始め、Converseの[web chat guide](/docs/13.x/converse#web-chat)に従ってください。
+Agent Kitには、Webフロントエンドやユーザー認証は含まれていません。アプリケーション独自のページでユーザーがエージェントとチャットできるようにするには、代わりにLaravelのフルスタック[starter kits](/docs/13.x/starter-kits)のいずれかから始め、Converseの[web chat guide](/docs/13.x/converse#web-chat)に従ってください。
 
 <a name="creating-an-application"></a>
 <!-- ## Creating an Application -->
@@ -458,21 +458,21 @@ php artisan converse:setup slack
 天気エージェントがSlackで質問に回答できるようになったので、その機能を拡張する準備が整いました。構造化された出力を返す、[human tool approval](/docs/13.x/ai-sdk#human-tool-approval)を必須にする、プロバイダーのフェイルオーバーを設定する、テストでエージェントをフェイクする方法については、[AI SDK documentation](/docs/13.x/ai-sdk)を参照してください。
 
 <!-- To send interactive cards, handle slash commands, or react to messages in chat, check out the [Converse documentation](/docs/13.x/converse). Its [AI agents](/docs/13.x/converse#ai-agents) section explains [built-in agent tools](/docs/13.x/converse#agent-tools), [tool approvals](/docs/13.x/converse#tool-approvals), and [scheduled turns](/docs/13.x/converse#scheduled-turns). -->
-インタラクティブなカードを送信する、スラッシュコマンドを処理する、チャットのメッセージにリアクションする方法については、[Converse documentation](/docs/13.x/converse)を参照してください。その[AI agents](/docs/13.x/converse#ai-agents)セクションでは、[built-in agent tools](/docs/13.x/converse#agent-tools)、[tool approvals](/docs/13.x/converse#tool-approvals)、[scheduled turns](/docs/13.x/converse#scheduled-turns)について説明しています。
+インタラクティブなカードの送信、スラッシュコマンドの処理、チャット内のメッセージへのリアクションについては、[Converse documentation](/docs/13.x/converse)を参照してください。[AI agents](/docs/13.x/converse#ai-agents)のセクションでは、[built-in agent tools](/docs/13.x/converse#agent-tools)、[tool approvals](/docs/13.x/converse#tool-approvals)、[scheduled turns](/docs/13.x/converse#scheduled-turns)について説明しています。
 
-<!-- You may also connect your bot to [Telegram](/docs/13.x/converse#telegram) or [GitHub](/docs/13.x/converse#github). Add the connections in `routes/bot.php`: -->
-ボットを[Telegram](/docs/13.x/converse#telegram)や[GitHub](/docs/13.x/converse#github)に接続することもできます。`routes/bot.php`に接続を追加してください:
+<!-- You may also connect your bot to [Telegram](/docs/13.x/converse#telegram), [GitHub](/docs/13.x/converse#github), or [Microsoft Teams](/docs/13.x/converse#microsoft-teams). Add the connections in `routes/bot.php`: -->
+ボットを[Telegram](/docs/13.x/converse#telegram)、[GitHub](/docs/13.x/converse#github)、[Microsoft Teams](/docs/13.x/converse#microsoft-teams)に接続することもできます。`routes/bot.php`に接続を追加してください。
 
 ```php
 use App\Ai\Agents\Assistant;
 use Laravel\Converse\Facades\Converse;
 
 Converse::agent('weather', Assistant::class)
-    ->connection('slack', 'telegram', 'github');
+    ->connection('slack', 'telegram', 'github', 'teams');
 ```
 
 <!-- Then run `converse:setup` for each new connection, such as `php artisan converse:setup telegram`. -->
-次に、`php artisan converse:setup telegram`のように、新しい接続ごとに`converse:setup`を実行してください。
+次に、新しい接続ごとに`converse:setup`を実行します。たとえば、`php artisan converse:setup telegram`を実行します。
 
 <!-- Agent Kit also ships with [Laravel MCP](/docs/13.x/mcp), and `config/mcp.php` already defines clients for GitHub, Linear, and Playwright. To give your agent the [tools from an MCP server](/docs/13.x/ai-sdk#mcp-tools), return them from its `tools` method in `app/Ai/Agents/Assistant.php`: -->
 Agent Kitには[Laravel MCP](/docs/13.x/mcp)も同梱されており、`config/mcp.php`にはGitHub、Linear、Playwright用のクライアントがすでに定義されています。エージェントに[tools from an MCP server](/docs/13.x/ai-sdk#mcp-tools)を提供するには、`app/Ai/Agents/Assistant.php`内の`tools`メソッドからそれらを返してください:

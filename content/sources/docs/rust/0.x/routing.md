@@ -236,6 +236,7 @@ This route matches `/archive`, `/archive/2026`, and `/archive/2026/10`. Give eac
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 pub struct ArchiveParams {
@@ -260,6 +261,7 @@ A parameter that doesn't parse into its type is a `404`, so the type you choose 
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -305,6 +307,7 @@ A handler may take a model and other route parameters together. Take the model a
 
 ```rust
 use laravel::prelude::*;
+use serde::Deserialize;
 
 use crate::models::Post;
 
@@ -629,7 +632,9 @@ Without a fallback, a request that matches no route gets a `404` page. The `fall
 route.fallback(pages::not_found);
 ```
 
-Your application's fallback, `async || laravel::abort(404)`, renders unknown pages with its Inertia [error page](errors.md#error-pages). A fallback in your web route file runs the `web` middleware group, like the file's other routes. A fallback handles only URIs under its group's prefix, so, for example, an API's fallback handles `/api/..` and your web fallback handles everything else.
+Your application's fallback, `async || laravel::abort(404)`, renders unknown pages with its Inertia [error page](errors.md#error-pages). A fallback in `src/routes/web.rs` runs the `web` middleware group, like the file's other routes. A fallback handles only URIs under its group's prefix, so, for example, a fallback in `src/routes/api.rs` handles `/api/..` and your web fallback handles everything else. You don't need to write an API fallback yourself: Laravel already answers unknown URIs under `/api` with a JSON `404`.
+
+A fallback handles `GET` and `HEAD` requests. Any other request to an unknown URI, such as a form posted to a page that doesn't exist, gets a `404` without running the fallback or its middleware. That way, a `POST` to a missing page gets a `404` rather than a `403` from CSRF protection. Under `/api`, that `404` is JSON too.
 
 <a name="static-files"></a>
 Before a request reaches your fallback, Laravel serves a matching file from your `public` directory, if there is one.

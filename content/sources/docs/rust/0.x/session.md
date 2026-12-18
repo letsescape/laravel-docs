@@ -56,7 +56,7 @@ The `cookie` driver works well as long as your sessions stay small. Browsers ign
 <a name="the-database-session-table"></a>
 ### The database session table
 
-The `database` driver stores sessions in a `sessions` table. New applications include this table in their initial migration alongside the `users` table. If your application doesn't have it yet, add a [migration](migrations.md) that holds only the `session::table!` macro, which creates the table:
+The `database` driver stores sessions in a `sessions` table. New applications include a migration that creates this table. If your application doesn't have it yet, add a [migration](migrations.md) that holds only the `session::table!` macro, which creates the table:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
@@ -67,13 +67,13 @@ If you'd like to change the table (for example, storing UUIDs in `user_id` becau
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("sessions", |table| {
             table.string("id").primary();
-            table.big_integer("user_id").nullable().index();
+            table.foreign_id("user_id").nullable().index();
             table.string("ip_address").length(45).nullable();
             table.text("user_agent").nullable();
             table.long_text("payload");

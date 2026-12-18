@@ -38,8 +38,12 @@ $path = Image::fromStorage('avatars/photo.jpg', 'public')
     ->storePublicly('avatars', 'public');
 ```
 
+<!--
 > [!NOTE]
-> 이미지 조작은 CPU와 메모리를 많이 사용할 수 있습니다. 업로드를 수신하는 HTTP 요청 중에 처리하는 대신 대규모 이미지 처리 작업은 [queued job](/docs/13.x/queues)에서 수행하는 것을 고려하세요.
+> Image manipulation can be CPU and memory-intensive. Consider performing large image processing workloads on a [queued job](/docs/13.x/queues) instead of during the HTTP request that receives the upload.
+-->
+> [!NOTE]
+> 이미지 조작은 CPU와 메모리를 많이 사용할 수 있습니다. 대규모 이미지 처리 작업은 업로드를 받는 HTTP 요청 중에 수행하는 대신 [queued job](/docs/13.x/queues)에서 수행하는 것을 고려하세요.
 
 <a name="installation"></a>
 <!-- ## Installation -->
@@ -435,30 +439,31 @@ class VipsDriver implements Driver
 }
 ```
 
-> [!NOTE]
-> 사용자 지정 이미지 드라이버를 구현하는 방법을 더 잘 이해하려면 프레임워크에 내장된 `Illuminate\Image\Drivers\InterventionDriver` 클래스를 참고할 수 있습니다.
+<!-- Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register custom drivers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs: -->
+커스텀 드라이버를 구현한 후에는 `Image` 파사드의 `extend` 메서드를 사용하여 등록할 수 있습니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 등록해야 합니다. 애플리케이션에서 큐 워커를 사용하는 경우, 잡 사이에 스코프가 지정된 인스턴스가 비워진 후 커스텀 드라이버가 다시 적용되도록 `Image::resolved()`로 등록하세요:
 
-<!-- Once you have implemented your custom driver, you may register it using the `Image` facade's `extend` method. Typically, this should be done in the `boot` method of a service provider: -->
-사용자 정의 드라이버를 구현한 후에는 `Image` 파사드의 `extend` 메서드를 사용해 등록할 수 있습니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 등록합니다:
 
 ```php
 use App\Images\VipsDriver;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Image;
+use Illuminate\Image\ImageManager;
 
 /**
  * Bootstrap any application services.
  */
 public function boot(): void
 {
-    Image::extend('vips', function (Application $app) {
-        return new VipsDriver;
+    Image::resolved(function (ImageManager $images) {
+        $images->extend('vips', function (Application $app) {
+            return new VipsDriver;
+        });
     });
 }
 ```
 
 <!-- After registering the driver, you may use it for a specific image using the `using` method: -->
-드라이버를 등록한 후에는 `using` 메서드를 사용해 특정 이미지에 적용할 수 있습니다.
+드라이버를 등록한 후에는 `using` 메서드를 사용하여 특정 이미지에 해당 드라이버를 사용할 수 있습니다:
 
 ```php
 $image = $request->image('avatar')
@@ -497,21 +502,24 @@ class Pixelate implements Transformation
 }
 ```
 
-<!-- Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider: -->
-다음으로 `Image` 파사드의 `transformUsing` 메서드를 사용해 변환 및 드라이버의 핸들러를 등록합니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 이 작업을 수행해야 합니다:
+<!-- Next, register a handler for the transformation and driver using the `Image` facade's `transformUsing` method. Typically, this should be done in the `boot` method of a service provider. If your application uses queue workers, register transformation handlers with `Image::resolved()` so they are re-applied after scoped instances are flushed between jobs: -->
+다음으로 `Image` 파사드의 `transformUsing` 메서드를 사용하여 변환과 드라이버에 대한 핸들러를 등록합니다. 일반적으로 서비스 프로바이더의 `boot` 메서드에서 등록해야 합니다. 애플리케이션에서 큐 워커를 사용하는 경우, 잡 사이에 스코프가 지정된 인스턴스가 비워진 후 변환 핸들러가 다시 적용되도록 `Image::resolved()`로 등록하세요:
 
 ```php
 use App\Images\Transformations\Pixelate;
+use Illuminate\Image\ImageManager;
 use Illuminate\Support\Facades\Image;
 use Intervention\Image\Interfaces\ImageInterface;
 
-Image::transformUsing('gd', Pixelate::class, function (ImageInterface $image, Pixelate $transformation) {
-    return $image->pixelate($transformation->size);
+Image::resolved(function (ImageManager $images) {
+    $images->transformUsing('gd', Pixelate::class, function (ImageInterface $image, Pixelate $transformation) {
+        return $image->pixelate($transformation->size);
+    });
 });
 ```
 
 <!-- Once the transformation handler has been registered, you may apply the transformation to an image: -->
-변환 핸들러를 등록한 후 이미지에 변환을 적용할 수 있습니다.
+변환 핸들러를 등록한 후에는 이미지에 변환을 적용할 수 있습니다:
 
 ```php
 use App\Images\Transformations\Pixelate;

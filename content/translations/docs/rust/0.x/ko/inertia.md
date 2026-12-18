@@ -1,6 +1,7 @@
 <!-- # Inertia -->
 # Inertia
 
+<!--
 - [Introduction](#introduction)
 - [The Inertia middleware](#the-inertia-middleware)
 - [The root view](#the-root-view)
@@ -29,6 +30,42 @@
 - [History encryption](#history-encryption)
 - [Asset versioning](#asset-versioning)
 - [Server-side rendering](#server-side-rendering)
+- [Inspecting requests with DevTools](#inspecting-requests-with-devtools)
+- [Testing pages](#testing-pages)
+    - [Scoping assertions](#scoping-assertions)
+    - [Testing partial reloads](#testing-partial-reloads)
+
+<a name="introduction"></a>
+-->
+- [Introduction](#introduction)
+- [The Inertia middleware](#the-inertia-middleware)
+- [The root view](#the-root-view)
+    - [Using another root view](#using-another-root-view)
+- [Rendering pages](#rendering-pages)
+    - [Props](#props)
+    - [Deferred props](#deferred-props)
+    - [Load when visible](#load-when-visible)
+    - [Lazy and other props](#lazy-deferred-and-other-props)
+- [Shared data](#shared-data)
+- [Links and prefetching](#links-and-prefetching)
+    - [Prefetching](#prefetching)
+- [Forms](#forms)
+    - [Validation errors](#validation-errors)
+    - [Flash data](#flash-data)
+    - [Redirects](#redirects)
+- [Polling](#polling)
+- [Live props](#live-props)
+    - [Set up the client](#set-up-the-client)
+    - [Listen on one channel](#listen-on-one-channel)
+    - [Throttle refreshes](#throttle-refreshes)
+    - [Broadcast new values](#broadcast-new-values)
+- [Error pages](#error-pages)
+    - [Rendering an error as a page](#rendering-an-error-as-a-page)
+    - [Expired pages](#expired-pages)
+- [History encryption](#history-encryption)
+- [Asset versioning](#asset-versioning)
+- [Server-side rendering](#server-side-rendering)
+- [Inspecting requests with DevTools](#inspecting-requests-with-devtools)
 - [Testing pages](#testing-pages)
     - [Scoping assertions](#scoping-assertions)
     - [Testing partial reloads](#testing-partial-reloads)
@@ -979,42 +1016,46 @@ Application::configure()
 <!-- ### Expired pages -->
 ### Expired pages
 
-<!-- A request that fails [CSRF protection](csrf.md#how-laravel-protects-your-application) receives a `419 Page Expired` response. Modern browsers on HTTPS pass origin verification, but on plain HTTP or older browsers a user whose session expired while a form was open gets a `419`. Because CSRF protection runs before `HandleInertiaRequests`, Laravel renders the built-in `419` page and Inertia's client displays it in a modal over the form. -->
-[CSRF protection](csrf.md#how-laravel-protects-your-application)에 실패하면 `419 Page Expired`를 받습니다. HTTPS의 최신 브라우저는 출처 검증을 통과하지만 일반 HTTP나 구형 브라우저에서는 폼을 연 동안 세션이 만료되면 `419`를 받습니다. CSRF 보호가 `HandleInertiaRequests`보다 먼저 실행되므로 기본 `419` 페이지가 렌더링되고 Inertia는 폼 위 모달에 표시합니다.
+<!-- A request that fails [CSRF protection](csrf.md#how-laravel-protects-your-application) receives a `403` `TokenMismatch` error. Modern browsers on HTTPS pass origin verification, but on plain HTTP or older browsers a user whose session expired while a form was open hits a token mismatch. Because CSRF protection runs before `HandleInertiaRequests`, Laravel renders the built-in `403` page and Inertia's client displays it in a modal over the form. -->
+[CSRF protection](csrf.md#how-laravel-protects-your-application)에 실패한 요청에는 `403` `TokenMismatch` 오류가 반환됩니다. HTTPS를 사용하는 최신 브라우저는 출처 검증을 통과하지만, 일반 HTTP나 오래된 브라우저에서는 폼을 열어 둔 상태에서 세션이 만료된 사용자가 토큰 불일치를 겪습니다. CSRF 보호가 `HandleInertiaRequests`보다 먼저 실행되므로 Laravel은 내장 `403` 페이지를 렌더링하고 Inertia 클라이언트는 이를 폼 위에 모달로 표시합니다.
 
-<!-- For a smoother experience, redirect the user back to their form with a notice by registering a [responder](errors.md#adjusting-every-error-response) in `src/app.rs`: -->
-더 자연스럽게 안내하려면 `src/app.rs`에 [responder](errors.md#adjusting-every-error-response)를 등록해 알림과 함께 폼으로 돌려보내세요.
+<!-- For a smoother experience, redirect the user back to their form with a notice by registering a [renderer](errors.md#rendering-errors) for `TokenMismatch` in `src/app.rs`: -->
+더 원활한 사용 환경을 위해 `src/app.rs`에서 `TokenMismatch`에 대한 [renderer](errors.md#rendering-errors)를 등록하여 사용자를 안내 메시지와 함께 해당 폼으로 리다이렉트합니다:
 
 ```rust
+use laravel::http::middleware::TokenMismatch;
 use laravel::prelude::*;
 
 Application::configure()
     .with_errors(|errors, _| {
-        errors.respond(|response, _error, request| {
-            if response.status() == 419 && request.header("X-Inertia").is_some() {
-                return Redirect::back()
-                    .status(303)
-                    .with("status", "The page expired. Please try again.")
-                    .into_response();
+        errors.render(|_: &TokenMismatch, request, _| {
+            if request.header("X-Inertia").is_some() {
+                return Some(
+                    Redirect::back()
+                        .status(303)
+                        .with("status", "The page expired. Please try again."),
+                );
             }
 
-            response
+            None
         });
     })
 ```
 
-<!-- Keep both the `X-Inertia` header check and the `303` status code: -->
-`X-Inertia` 헤더 검사와 `303` 상태 코드를 모두 유지하세요.
+<!-- Keep all three parts of this renderer: -->
+이 렌더러의 세 부분을 모두 유지합니다:
 
 <!--
-- Checking `X-Inertia` limits the redirect to Inertia visits so JSON clients still receive a `419` JSON response and cross-site form submissions still receive an error page.
+- Matching `TokenMismatch` targets CSRF token failures only, so other `403` responses, such as authorization denials, still render as usual.
+- Checking `X-Inertia` limits the redirect to Inertia visits so JSON clients still receive a `403` JSON response and cross-site form submissions still receive an error page.
 - Returning `303` instructs the browser to follow the redirect with a `GET` request. Because `HandleInertiaRequests` hasn't run yet, Laravel hasn't converted `302` to `303` for `PUT`, `PATCH`, or `DELETE` requests, and a `302` would repeat the original request method.
 -->
-- `X-Inertia`를 검사하면 리디렉션을 Inertia 방문으로 제한하므로 JSON 클라이언트에는 `419` JSON을, 교차 사이트 폼 제출에는 오류 페이지를 계속 반환합니다.
-- `303`은 브라우저가 `GET`으로 리디렉션을 따르게 합니다. `HandleInertiaRequests`가 아직 실행되지 않아 `PUT`, `PATCH`, `DELETE`의 `302`를 `303`으로 바꾸지 않았으므로 `302`는 원래 메서드를 반복합니다.
+- `TokenMismatch`에 일치시키면 CSRF 토큰 실패만 대상으로 하므로 인가 거부와 같은 다른 `403` 응답은 평소처럼 렌더링됩니다.
+- `X-Inertia`를 확인하면 리다이렉트가 Inertia 방문으로 제한되므로 JSON 클라이언트는 여전히 `403` JSON 응답을 받고, 크로스 사이트 폼 제출에는 여전히 오류 페이지가 반환됩니다.
+- `303`을 반환하면 브라우저에 `GET` 요청으로 리다이렉트를 따르도록 지시합니다. `HandleInertiaRequests`이 아직 실행되지 않았으므로 Laravel은 `PUT`, `PATCH` 또는 `DELETE` 요청에 대해 `302`를 `303`으로 변환하지 않은 상태이며, `302`는 원래 요청 메서드를 반복하게 됩니다.
 
 <!-- Because `HandleInertiaRequests` hasn't run yet, use `Redirect::with` to store the notice as [session flash data](session.md#flash-data). To display the notice, read `status` from the session in `HandleInertiaRequests::share`. The destination page receives the notice as `props.status`, not in its `flash` field: -->
-`HandleInertiaRequests`가 아직 실행되지 않았으므로 `Redirect::with`로 알림을 [session flash data](session.md#flash-data)에 저장하세요. `HandleInertiaRequests::share`에서 세션의 `status`를 읽어 표시합니다. 대상 페이지는 `flash` 대신 `props.status`로 받습니다.
+`HandleInertiaRequests`이 아직 실행되지 않았으므로 `Redirect::with`을 사용하여 안내 메시지를 [session flash data](session.md#flash-data)로 저장합니다. 안내 메시지를 표시하려면 `HandleInertiaRequests::share`에서 세션의 `status`를 읽습니다. 대상 페이지는 안내 메시지를 `flash` 필드가 아닌 `props.status`로 받습니다:
 
 ```rust
 async fn share(&self, request: &Request) -> laravel::Result<Props> {
@@ -1022,6 +1063,20 @@ async fn share(&self, request: &Request) -> laravel::Result<Props> {
         status => request.session()?.get::<String>("status"),
     })
 }
+```
+
+<!-- If you'd rather handle expired forms on the frontend without redirecting away from unsaved input, listen for Inertia's `httpException` event in `resources/js/app.tsx` and check the `X-CSRF-Error` header that Laravel sends on token mismatches: -->
+저장되지 않은 입력을 벗어나도록 리다이렉트하지 않고 프런트엔드에서 만료된 폼을 처리하려면 `resources/js/app.tsx`에서 Inertia의 `httpException` 이벤트를 수신하고 Laravel이 토큰 불일치 시 전송하는 `X-CSRF-Error` 헤더를 확인합니다:
+
+```tsx
+import { router } from "@inertiajs/react";
+
+router.on("httpException", (event) => {
+    if (event.detail.response.headers["x-csrf-error"] === "token-mismatch") {
+        event.preventDefault();
+        // Show a notice or dialog prompting the user to refresh...
+    }
+});
 ```
 
 <a name="history-encryption"></a>
@@ -1099,7 +1154,24 @@ SSR 서버에 접근할 수 없거나 렌더링에 실패하면 일반 클라이
 > If you deploy to [Laravel Cloud](https://laravel.com/cloud), Cloud can build and run your Inertia SSR server for you automatically with no extra server management.
 -->
 > [!NOTE]
-> [Laravel Cloud](https://laravel.com/cloud)에 배포하면 Cloud가 추가적인 서버 관리 없이 Inertia SSR 서버를 자동으로 빌드하고 실행해 줄 수 있습니다.
+> [Laravel Cloud](https://laravel.com/cloud)에 배포하면 Cloud가 추가 서버 관리 없이 Inertia SSR 서버를 자동으로 빌드하고 실행할 수 있습니다.
+
+<a name="inspecting-requests-with-devtools"></a>
+<!-- ## Inspecting requests with DevTools -->
+## Inspecting requests with DevTools
+
+<!-- Use the [Inertia DevTools extension](https://inertiajs.com/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
+[Inertia DevTools extension](https://inertiajs.com/docs/devtools)을 사용하여 방문의 props, 상태, 일치하는 라우트를 확인할 수 있습니다. 기록을 시작하려면 `.env`에서 `INERTIA_DEVTOOLS_ENABLED=true`으로 설정하고 애플리케이션을 다시 시작합니다. `localhost` 또는 `127.0.0.1`에서 앱을 연 다음 브라우저 개발자 도구에서 **Inertia** 탭을 선택합니다.
+
+<!-- Laravel records only when `APP_ENV=local` and the browser connects over loopback. It keeps recent entries in memory and does not record request bodies or credential headers. For client-side details such as visit grouping, run the Vite development server. -->
+Laravel은 `APP_ENV=local`이고 브라우저가 루프백을 통해 연결된 경우에만 기록합니다. 최근 항목은 메모리에 보관하며 요청 본문이나 인증 정보 헤더는 기록하지 않습니다. 방문 그룹화와 같은 클라이언트 측 세부 정보를 확인하려면 Vite 개발 서버를 실행합니다.
+
+<!-- If you reach your local application through another host, such as a tunnel or a remote development environment, list that host in `INERTIA_DEVTOOLS_HOSTS`, separated by commas. A name such as `*.example.com` matches every subdomain of `example.com`. Laravel then records requests to those hosts from any address when `APP_ENV=local`: -->
+터널이나 원격 개발 환경 등 다른 호스트를 통해 로컬 애플리케이션에 접속하는 경우 `INERTIA_DEVTOOLS_HOSTS`에 해당 호스트를 쉼표로 구분하여 나열합니다. `*.example.com`과 같은 이름은 `example.com`의 모든 서브도메인과 일치합니다. 그러면 Laravel은 `APP_ENV=local`일 때 모든 주소에서 해당 호스트로 보내는 요청을 기록합니다:
+
+```ini
+INERTIA_DEVTOOLS_HOSTS=*.ngrok.app
+```
 
 <a name="testing-pages"></a>
 <!-- ## Testing pages -->

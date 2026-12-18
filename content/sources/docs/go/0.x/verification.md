@@ -19,7 +19,9 @@ Before you start, set up [authentication](authentication.md), so users can log i
 <a name="setting-up-verification"></a>
 ## Setting up verification
 
-Laravel reads the user's address from the `Email` field of your `User` model and the verification time from its `EmailVerifiedAt` field, and sets the `email_verified_at` column when the user verifies. New applications already have both fields on `User`, in `models/user.go`, and their `users` migration creates the nullable `email_verified_at` column:
+To enable email verification, implement `auth.MustVerifyEmail` on your `User` model on top of [`auth.Authenticatable`](authentication.md#your-user-type). `HasVerifiedEmail` reports whether the user has verified their address, and `EmailForVerification` returns the address to verify.
+
+New applications already include the `Email` and `EmailVerifiedAt` fields on `User` in `models/user.go` and create the nullable `email_verified_at` column in the `users` migration. If your application doesn't have these methods, add both to `models/user.go`:
 
 ```go
 package models
@@ -31,6 +33,14 @@ type User struct {
 	Email           string     `json:"email"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	// ...
+}
+
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
 }
 ```
 
@@ -144,7 +154,7 @@ import (
 
 func Notice(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 
@@ -153,7 +163,7 @@ func Notice(r *web.Request) *web.Response {
 
 func Resend(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 
@@ -245,10 +255,10 @@ route.Middleware(auth.Authenticate{}, auth.RequireVerifiedEmail{}).Group(func(ro
 
 `RequireVerifiedEmail` redirects an unverified user to your `verification.notice` page. Once they open the link, `RedirectIntended` in your `Verify` handler sends them back to the page they originally requested. A request that expects JSON gets a `403` instead.
 
-To check whether a user has verified their email in your own code, check their `EmailVerifiedAt` field:
+To check whether a user has verified their email in your own code, call `HasVerifiedEmail`:
 
 ```go
-if user.EmailVerifiedAt == nil {
+if !user.HasVerifiedEmail() {
 	// ...
 }
 ```
@@ -363,7 +373,7 @@ func (m VerifyYourEmail) Build() mail.Message {
 
 func Resend(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 

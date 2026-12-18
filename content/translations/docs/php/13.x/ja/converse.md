@@ -13,6 +13,7 @@
     - [Slack](#slack)
     - [Telegram](#telegram)
     - [GitHub](#github)
+    - [Microsoft Teams](#microsoft-teams)
 - [Defining Bots](#defining-bots)
     - [Chatting From the Terminal](#chatting-from-the-terminal)
     - [Debouncing Messages](#debouncing-messages)
@@ -75,6 +76,7 @@
     - [Slack](#slack)
     - [Telegram](#telegram)
     - [GitHub](#github)
+    - [Microsoft Teams](#microsoft-teams)
 - [Defining Bots](#defining-bots)
     - [Chatting From the Terminal](#chatting-from-the-terminal)
     - [Debouncing Messages](#debouncing-messages)
@@ -128,11 +130,11 @@
 <!-- ## Introduction -->
 ## Introduction
 
-<!-- [Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats. -->
-[Laravel Converse](https://github.com/laravel/converse)は、Slack、Telegram、GitHub、そして独自のアプリケーションのWebページでコミュニケーションを行うチャットボットを構築するための統一されたAPIを提供します。ボットを一度記述すれば、Converseが各プラットフォームのWebhook、スレッド、メッセージ形式を処理します。
+<!-- [Laravel Converse](https://github.com/laravel/converse) gives you a unified API for building chat bots that communicate across Slack, Telegram, GitHub, Microsoft Teams, and your own application's web pages. You write your bot once, and Converse handles each platform's webhooks, threads, and message formats. -->
+[Laravel Converse](https://github.com/laravel/converse)は、Slack、Telegram、GitHub、Microsoft Teams、および自分のアプリケーションのウェブページでやり取りするチャットボットを構築するための統一 API を提供します。ボットを一度作成すれば、Converse が各プラットフォームの Webhook、スレッド、メッセージ形式を処理します。
 
 <!-- For example, you might build a support bot that answers questions in your team's Slack channels, replies to new GitHub issues, and chats with customers on your application's help page. Converse also integrates with the [Laravel AI SDK](/docs/13.x/ai-sdk), so an AI agent can answer your bot's messages while Converse manages conversation memory, typing indicators, [tools](#agent-tools), and [tool approvals](#tool-approvals). -->
-例えば、チームのSlackチャンネルで質問に答え、新しいGitHubのIssueに返信し、アプリケーションのヘルプページで顧客とチャットするサポートボットを構築できます。Converseは[Laravel AI SDK](/docs/13.x/ai-sdk)とも統合されているため、Converseが会話メモリ、入力中インジケーター、[tools](#agent-tools)、[tool approvals](#tool-approvals)を管理する間、AIエージェントがボットのメッセージに応答できます。
+例えば、チームの Slack チャネルで質問に答え、新しい GitHub issue に返信し、アプリケーションのヘルプページで顧客とチャットするサポートボットを構築できます。Converse は[Laravel AI SDK](/docs/13.x/ai-sdk)とも連携するため、Converse が会話の記憶、入力中の表示、[tools](#agent-tools)、[tool approvals](#tool-approvals)を管理する一方で、AI エージェントがボットのメッセージに応答できます。
 
 <!-- If you're starting a new agent project from scratch, check out [Agent Kit](/docs/13.x/agent-kit), which ships with Converse and the AI SDK already configured. -->
 新しいエージェントプロジェクトをゼロから始める場合は、ConverseとAI SDKが設定済みの状態で提供される[Agent Kit](/docs/13.x/agent-kit)をご覧ください。
@@ -203,6 +205,13 @@ Converseの設定は`config/converse.php`に保存されます。その`connecti
         'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
     ],
 
+    'teams' => [
+        'driver' => 'teams',
+        'client_id' => env('TEAMS_CLIENT_ID'),
+        'client_secret' => env('TEAMS_CLIENT_SECRET'),
+        'tenant_id' => env('TEAMS_TENANT_ID'),
+    ],
+
     'web' => [
         'driver' => 'web',
         // ...
@@ -211,7 +220,7 @@ Converseの設定は`config/converse.php`に保存されます。その`connecti
 ```
 
 <!-- Because each connection represents one account, you may define multiple connections using the same driver, such as two Slack connections for separate Slack workspaces. To learn about the `web` connection's options, check out [running web turns](#running-web-turns). -->
-各接続は1つのアカウントを表すため、別々のSlackワークスペース用に2つのSlack接続を定義するなど、同じドライバーを使用する複数の接続を定義できます。`web`接続のオプションについては、[running web turns](#running-web-turns)を参照してください。
+各接続は一つのアカウントに対応するため、別々の Slack ワークスペース用に二つの Slack 接続を定義するなど、同じドライバを使用する複数の接続を定義できます。`web`接続のオプションについては、[running web turns](#running-web-turns)を参照してください。
 
 <a name="webhooks"></a>
 <!-- ### Webhooks -->
@@ -256,8 +265,8 @@ CONVERSE_TURN_TIMEOUT=180
 <!-- ### Rate Limits -->
 ### Rate Limits
 
-<!-- When Slack, Telegram, or GitHub rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`: -->
-Slack、Telegram、GitHubがAPIリクエストにレート制限を適用した場合、Converseはプラットフォームが指定した時間だけ待機してから再試行します。待機時間が短い場合（デフォルトでは5秒以内）、Converseはジョブを一時停止し、その場でリクエストを再試行します。`config/converse.php`の`turns`配列に`rate_limit_wait`を追加すると、このしきい値を調整できます。
+<!-- When Slack, Telegram, GitHub, or Microsoft Teams rate-limits an API request, Converse waits for the duration the platform asks for before retrying. For short waits, up to 5 seconds by default, Converse pauses the job and retries the request in place. You may adjust that threshold by adding `rate_limit_wait` to the `turns` array in `config/converse.php`: -->
+Slack、Telegram、GitHub、Microsoft Teams が API リクエストをレート制限した場合、Converse はプラットフォームが指定した時間だけ待ってから再試行します。デフォルトで5秒以下の短い待機時間の場合、Converse はジョブを一時停止し、その場でリクエストを再試行します。このしきい値は、`config/converse.php`の`turns`配列に`rate_limit_wait`を追加して調整できます。
 
 ```php
 'turns' => [
@@ -304,11 +313,11 @@ Converseは[files users send](#attachments)をアプリケーションのデフ�
 <!-- ## Platforms -->
 ## Platforms
 
-<!-- Converse ships with drivers for Slack, Telegram, and GitHub. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/). -->
-ConverseにはSlack、Telegram、GitHub用のドライバーが付属しています。各プラットフォームにはそれぞれ専用の認証情報が必要で、[Laravel Cloud](https://cloud.laravel.com)のドメインや[Laravel Herd](https://herd.laravel.com)、[Expose](https://expose.dev)、[Ngrok](https://ngrok.com/)のトンネルなど、公開HTTPS URLにWebhookを送信します。
+<!-- Converse ships with drivers for Slack, Telegram, GitHub, and Microsoft Teams. Each platform requires its own credentials and sends webhooks to a public HTTPS URL, such as your [Laravel Cloud](https://cloud.laravel.com) domain or a tunnel from [Laravel Herd](https://herd.laravel.com), [Expose](https://expose.dev), or [Ngrok](https://ngrok.com/). -->
+Converse には Slack、Telegram、GitHub、Microsoft Teams 用のドライバが付属しています。各プラットフォームにはそれぞれ認証情報が必要で、[Laravel Cloud](https://cloud.laravel.com)のドメインや、[Laravel Herd](https://herd.laravel.com)、[Expose](https://expose.dev)、[Ngrok](https://ngrok.com/)によるトンネルなど、公開 HTTPS URL に Webhook を送信します。
 
 <!-- Run the `converse:setup` Artisan command to connect a platform and write its credentials to your local `.env` file. If the webhook URL points at a deployed environment, copy those variables into your production environment as well. You may re-run `converse:setup` whenever your URL changes, and pass `--bot` when several bots share a connection. -->
-`converse:setup` Artisanコマンドを実行してプラットフォームに接続し、その認証情報をローカルの`.env`ファイルに書き込みます。Webhook URLがデプロイ済みの環境を指している場合は、それらの変数を本番環境にもコピーしてください。URLが変わるたびに`converse:setup`を再実行できます。また、複数のボットが接続を共有する場合は`--bot`を渡してください。
+`converse:setup` Artisan コマンドを実行してプラットフォームに接続し、認証情報をローカルの`.env`ファイルに書き込みます。Webhook URL がデプロイ済みの環境を指している場合は、それらの変数を本番環境にもコピーしてください。URL が変更されたときはいつでも`converse:setup`を再実行できます。また、複数のボットが接続を共有する場合は`--bot`を渡します。
 
 <a name="slack"></a>
 <!-- ### Slack -->
@@ -558,14 +567,67 @@ GitHub はインタラクティブなボタンをサポートしていないた�
 GitHub では、イベントの [user](#bot-events) の `id` メソッドは、`taylorotwell` などの投稿者の GitHub ログイン名を返します。
 
 <!-- Your bot may add and remove the eight reactions GitHub supports, which map to these `Emoji` enum cases: `ThumbsUp`, `ThumbsDown`, `Laugh`, `Thinking`, `Heart`, `Party`, `Rocket`, and `Eyes`. GitHub doesn't deliver reaction events to your bot, and while your bot may edit an issue or pull request body, it can't delete it. To check which other features GitHub supports, check out the [capabilities](#capabilities) table. -->
-ボットは GitHub がサポートする 8 種類のリアクションを追加および削除できます。これらは、`Emoji` 列挙型のケースである `ThumbsUp`、`ThumbsDown`、`Laugh`、`Thinking`、`Heart`、`Party`、`Rocket`、`Eyes` に対応します。GitHub はリアクションイベントをボットに配信しません。また、ボットは Issue またはプルリクエストの本文を編集できますが、削除することはできません。GitHub がサポートするその他の機能を確認するには、[capabilities](#capabilities) の表を参照してください。
+ボットは、GitHub がサポートする8種類のリアクションを追加および削除できます。これらは次の`Emoji`列挙型のケースに対応します。`ThumbsUp`、`ThumbsDown`、`Laugh`、`Thinking`、`Heart`、`Party`、`Rocket`、`Eyes`。GitHub はリアクションイベントをボットに配信しません。また、ボットは issue やプルリクエストの本文を編集できますが、削除はできません。GitHub がサポートするその他の機能については、[capabilities](#capabilities)の表を参照してください。
+
+<a name="microsoft-teams"></a>
+<!-- ### Microsoft Teams -->
+### Microsoft Teams
+
+<!-- On Microsoft Teams, a personal chat with your bot is a direct message, and a group chat is a channel with a single thread. In a Teams channel, each post and its replies form a thread, so your bot answers in the reply chain where it was mentioned. -->
+Microsoft Teamsでは、ボットとの個人チャットはダイレクトメッセージであり、グループチャットは単一のスレッドを持つチャネルです。Teamsのチャネルでは、各投稿とその返信がスレッドを形成するため、ボットはメンションされた返信チェーン内で回答します。
+
+<!-- The fastest way to connect a Teams bot is `converse:setup`. Make sure you've [registered your bot on the `teams` connection](#webhooks) first, then run: -->
+Teamsボットに接続する最も簡単な方法は`converse:setup`です。まず[registered your bot on the `teams` connection](#webhooks)ことを確認してから、次のコマンドを実行します。
+
+```shell
+php artisan converse:setup teams
+```
+
+<!-- You'll need a Microsoft 365 account that may upload custom Teams apps. The command can't set the bot's messaging endpoint for you, so it shows your webhook URL and walks you through creating the bot in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots). Once you paste the bot ID, client secret, and tenant ID, the command checks them with Microsoft Entra and writes `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, and `TEAMS_TENANT_ID` to `.env`. -->
+カスタムTeamsアプリをアップロードできるMicrosoft 365アカウントが必要です。このコマンドではボットのメッセージングエンドポイントを設定できないため、Webhook URLを表示し、[Teams Developer Portal](https://dev.teams.microsoft.com/bots)でボットを作成する手順を案内します。ボットID、クライアントシークレット、テナントIDを貼り付けると、コマンドはMicrosoft Entraでそれらを確認し、`TEAMS_CLIENT_ID`、`TEAMS_CLIENT_SECRET`、`TEAMS_TENANT_ID`を`.env`に書き込みます。
+
+<a name="configuring-microsoft-teams-manually"></a>
+<!-- #### Configuring Microsoft Teams Manually -->
+#### Configuring Microsoft Teams Manually
+
+<!-- If you'd rather configure the bot yourself, open **Tools > Bot management** in the [Teams Developer Portal](https://dev.teams.microsoft.com/bots) and create a new bot. Under **Configure**, choose **HTTPS endpoint** and enter your bot's [webhook URL](#webhooks), such as `https://example.com/converse/support/teams`. Under **Client secrets**, add a secret and copy its value. Then add the bot ID, the secret, and your Microsoft Entra tenant ID to `.env`: -->
+ボットを自分で設定する場合は、[Teams Developer Portal](https://dev.teams.microsoft.com/bots)で**Tools > Bot management**を開き、新しいボットを作成します。**Configure**で**HTTPS endpoint**を選択し、ボットの[webhook URL](#webhooks)を入力します。例えば、`https://example.com/converse/support/teams`です。**Client secrets**でシークレットを追加し、その値をコピーします。次に、ボットID、シークレット、Microsoft EntraテナントIDを`.env`に追加します。
+
+```ini
+TEAMS_CLIENT_ID=00000000-0000-0000-0000-000000000000
+TEAMS_CLIENT_SECRET=your-client-secret
+TEAMS_TENANT_ID=00000000-0000-0000-0000-000000000000
+```
+
+<!-- To message the bot, add it to a Teams app under **Apps > App features > Bot** in the Developer Portal and choose **Preview in Teams**. -->
+ボットにメッセージを送信するには、Developer Portalの**Apps > App features > Bot**でTeamsアプリにボットを追加し、**Preview in Teams**を選択します。
+
+<!--
+> [!WARNING]
+> When `TEAMS_TENANT_ID` is empty, the bot is multi-tenant and accepts messages from any Microsoft 365 organization that installs it. Set the tenant ID to limit the bot to your own organization.
+-->
+> [!WARNING]
+> `TEAMS_TENANT_ID`が空の場合、ボットはマルチテナントとなり、インストールしたすべてのMicrosoft 365組織からのメッセージを受け入れます。ボットを自分の組織に限定するには、テナントIDを設定します。
+
+<a name="microsoft-teams-platform-differences"></a>
+<!-- #### Microsoft Teams Platform Differences -->
+#### Microsoft Teams Platform Differences
+
+<!-- By default, Teams sends your bot only the channel and group chat messages that mention it. Converse removes the bot's own mention from the message text, and turns mentions of other people into `@Name`. -->
+デフォルトでは、Teamsはボットをメンションしたチャネルおよびグループチャットのメッセージのみをボットに送信します。Converseはメッセージテキストからボット自身へのメンションを削除し、他の人へのメンションを`@Name`に変換します。
+
+<!-- On Teams, an event's [user](#bot-events) `id` method returns the person's Microsoft Entra object ID, or their Teams user ID when Teams doesn't send one. Converse posts plain strings as plain text. To format a message or mention a user, send a [`Markdown` instance](#sending-messages). -->
+Teamsでは、イベントの[user](#bot-events)の`id`メソッドは、その人のMicrosoft EntraオブジェクトIDを返します。TeamsがオブジェクトIDを送信しない場合は、その人のTeamsユーザーIDを返します。Converseは通常の文字列をプレーンテキストとして投稿します。メッセージを整形したり、ユーザーをメンションしたりするには、[`Markdown` instance](#sending-messages)を送信します。
+
+<!-- Converse renders [cards](#cards) as Adaptive Cards, so buttons, menus, and [tool approvals](#tool-approvals) work as they do on Slack. Teams bots can't add reactions or send ephemeral messages, and Converse doesn't download files users send on Teams. To check which other features Teams supports, check out the [capabilities](#capabilities) table. -->
+Converse は [cards](#cards) を Adaptive Cards としてレンダリングするため、ボタン、メニュー、[tool approvals](#tool-approvals) は Slack と同じように動作します。Teams のボットはリアクションの追加やエフェメラルメッセージの送信ができず、Converse は Teams でユーザーが送信したファイルをダウンロードしません。Teams がサポートするその他の機能については、[capabilities](#capabilities) の表を確認してください。
 
 <a name="github-installation-tokens"></a>
 <!-- #### GitHub Installation Tokens -->
 #### GitHub Installation Tokens
 
 <!-- Sometimes another GitHub client, such as GitHub's MCP server, should act as your bot. Instead of signing a GitHub App token yourself, you may ask the GitHub driver for an installation access token using the `installationToken` method. Since `Converse::connection` may return any driver, check for the `GithubDriver` before calling it: -->
-GitHub の MCP サーバーなど、別の GitHub クライアントをボットとして動作させる必要がある場合があります。GitHub App トークンに自分で署名する代わりに、`installationToken` メソッドを使用して GitHub ドライバーにインストールアクセストークンを要求できます。`Converse::connection` はどのドライバーを返す可能性もあるため、呼び出す前に `GithubDriver` であることを確認してください:
+GitHub の MCP サーバのような別の GitHub クライアントをボットとして動作させるべき場合があります。GitHub App トークンに自分で署名する代わりに、`installationToken` メソッドを使用して GitHub ドライバからインストールアクセストークンを取得できます。`Converse::connection` は任意のドライバを返す可能性があるため、メソッドを呼び出す前に `GithubDriver` を確認してください。
 
 ```php
 use Laravel\Converse\Drivers\Github\GithubDriver;
@@ -579,14 +641,14 @@ if ($github instanceof GithubDriver) {
 ```
 
 <!-- By default, the token can only reach the repository you name, which makes it safe to hand to an agent's tools. If the client needs every repository your GitHub App's installation serves, set the `scoped` argument to `false`. Converse then returns the same token it uses for its own GitHub requests: -->
-デフォルトでは、トークンは指定したリポジトリにのみアクセスできるため、エージェントのツールに安全に渡せます。クライアントが GitHub App のインストールで扱うすべてのリポジトリを必要とする場合は、`scoped` 引数を `false` に設定します。すると、Converse は自身の GitHub リクエストに使用するものと同じトークンを返します:
+デフォルトでは、トークンは指定したリポジトリにしかアクセスできないため、エージェントのツールに安全に渡せます。クライアントが GitHub App のインストール対象となるすべてのリポジトリにアクセスする必要がある場合は、`scoped` 引数を `false` に設定してください。Converse は、自身の GitHub リクエストに使用するものと同じトークンを返します。
 
 ```php
 $token = $github->installationToken('laravel/converse', scoped: false);
 ```
 
 <!-- GitHub installation tokens expire after an hour. Converse caches each token and replaces it before it expires, so you should call `installationToken` each time you need a token instead of storing the value yourself. -->
-GitHubのインストールトークンは1時間後に期限切れになります。Converseは各トークンをキャッシュし、期限切れになる前に置き換えるため、値を自分で保存するのではなく、トークンが必要になるたびに`installationToken`を呼び出してください。
+GitHub インストールトークンは1時間後に期限切れになります。Converse は各トークンをキャッシュし、期限が切れる前に置き換えるため、値を自分で保存する代わりに、トークンが必要になるたびに `installationToken` を呼び出してください。
 
 <a name="defining-bots"></a>
 <!-- ## Defining Bots -->
@@ -1636,8 +1698,8 @@ $thread->addReaction($messageId, Emoji::ThumbsUp);
 <!-- ### Typing Indicators -->
 ### Typing Indicators
 
-<!-- Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram ignores the text, and on platforms without typing indicators such as GitHub, both methods do nothing: -->
-`updateStatus` を呼び出すとプラットフォームの入力中インジケータが表示され、`clearStatus` を呼び出すと非表示になります。Slack と `converse:chat` では、渡したステータステキストも表示され、省略した場合はデフォルトで「is thinking...」になります。Slack はスレッド内でのみステータステキストを表示し、Telegram はテキストを無視します。GitHub など、入力中インジケータのないプラットフォームでは、どちらのメソッドも何もしません。
+<!-- Call `updateStatus` to show the platform's typing indicator and `clearStatus` to hide it. Slack and `converse:chat` also display the status text you pass, defaulting to "is thinking..." when omitted. Slack shows status text only inside threads, Telegram and Teams ignore the text, and on platforms without typing indicators such as GitHub, both methods do nothing: -->
+プラットフォームの入力中インジケータを表示するには `updateStatus` を、非表示にするには `clearStatus` を呼び出します。Slack と `converse:chat` では、渡したステータステキストも表示されます。省略した場合のデフォルトは "is thinking..." です。Slack はスレッド内でのみステータステキストを表示し、Telegram と Teams はテキストを無視します。GitHub のように入力中インジケータがないプラットフォームでは、どちらのメソッドも何もしません。
 
 ```php
 $thread->updateStatus('Searching the docs...');
@@ -1667,8 +1729,8 @@ $thread->forgetMeta('step');
 <!-- ### Message History -->
 ### Message History
 
-<!-- Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram, Converse returns the messages stored in your database for that thread instead: -->
-`messages`を呼び出すと、スレッドから最大500件のメッセージを新しい順に取得できます。さらに過去のメッセージを取得するには、読み取った最も古いメッセージのIDを`cursor`として渡します。Telegramなど、履歴APIがないプラットフォームでは、Converseは代わりに、そのスレッドについてデータベースに保存されているメッセージを返します。
+<!-- Call `messages` to retrieve up to 500 messages from the thread, newest first. Pass the oldest message ID you've read as `cursor` to page further back. On platforms without a history API, such as Telegram and Teams, Converse returns the messages stored in your database for that thread instead: -->
+`messages` を呼び出すと、スレッドから最大 500 件のメッセージを新しい順に取得できます。さらに過去のメッセージを取得するには、読み取った中で最も古いメッセージの ID を `cursor` として渡します。Telegram や Teams のように履歴 API がないプラットフォームでは、Converse は代わりに、そのスレッドについてデータベースに保存されたメッセージを返します。
 
 ```php
 foreach ($thread->messages(limit: 20) as $message) {
@@ -1734,35 +1796,35 @@ if ($thread->supports(Capability::EditMessage)) {
 <div class="overflow-auto">
 
 <!--
-| Capability | Slack | Telegram | GitHub |
-| --- | --- | --- | --- |
-| `EditMessage` | Yes | Yes | Yes |
-| `DeleteMessage` | Yes | Yes | Yes |
-| `AddReaction` | Yes | Yes | Yes |
-| `RemoveReaction` | Yes | Yes | Yes |
-| `UpdateStatus` | Yes | Yes | No |
-| `SendAttachment` | Yes | Yes | No |
-| `DownloadAttachment` | Yes | Yes | No |
-| `SendEphemeralMessage` | Yes | No | No |
-| `OpenDirectMessage` | Yes | Yes | No |
-| `ListMessages` | Yes | No | Yes |
-| `GetUser` | Yes | No | Yes |
-| `GetChannel` | Yes | Yes | Yes |
+| Capability | Slack | Telegram | GitHub | Teams |
+| --- | --- | --- | --- | --- |
+| `EditMessage` | Yes | Yes | Yes | Yes |
+| `DeleteMessage` | Yes | Yes | Yes | Yes |
+| `AddReaction` | Yes | Yes | Yes | No |
+| `RemoveReaction` | Yes | Yes | Yes | No |
+| `UpdateStatus` | Yes | Yes | No | Yes |
+| `SendAttachment` | Yes | Yes | No | No |
+| `DownloadAttachment` | Yes | Yes | No | No |
+| `SendEphemeralMessage` | Yes | No | No | No |
+| `OpenDirectMessage` | Yes | Yes | No | No |
+| `ListMessages` | Yes | No | Yes | No |
+| `GetUser` | Yes | No | Yes | No |
+| `GetChannel` | Yes | Yes | Yes | No |
 -->
-| 機能 | Slack | Telegram | GitHub |
-| --- | --- | --- | --- |
-| `EditMessage` | はい | はい | はい |
-| `DeleteMessage` | はい | はい | はい |
-| `AddReaction` | はい | はい | はい |
-| `RemoveReaction` | はい | はい | はい |
-| `UpdateStatus` | はい | はい | いいえ |
-| `SendAttachment` | はい | はい | いいえ |
-| `DownloadAttachment` | はい | はい | いいえ |
-| `SendEphemeralMessage` | はい | いいえ | いいえ |
-| `OpenDirectMessage` | はい | はい | いいえ |
-| `ListMessages` | はい | いいえ | はい |
-| `GetUser` | はい | いいえ | はい |
-| `GetChannel` | はい | はい | はい |
+| 機能 | Slack | Telegram | GitHub | Teams |
+| --- | --- | --- | --- | --- |
+| `EditMessage` | はい | はい | はい | はい |
+| `DeleteMessage` | はい | はい | はい | はい |
+| `AddReaction` | はい | はい | はい | いいえ |
+| `RemoveReaction` | はい | はい | はい | いいえ |
+| `UpdateStatus` | はい | はい | いいえ | はい |
+| `SendAttachment` | はい | はい | いいえ | いいえ |
+| `DownloadAttachment` | はい | はい | いいえ | いいえ |
+| `SendEphemeralMessage` | はい | いいえ | いいえ | いいえ |
+| `OpenDirectMessage` | はい | はい | いいえ | いいえ |
+| `ListMessages` | はい | いいえ | はい | いいえ |
+| `GetUser` | はい | いいえ | はい | いいえ |
+| `GetChannel` | はい | はい | はい | いいえ |
 
 </div>
 
@@ -1770,8 +1832,8 @@ if ($thread->supports(Capability::EditMessage)) {
 <!-- ## Cards -->
 ## Cards
 
-<!-- Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, and GitHub receives GitHub Flavored Markdown. On the `web` connection, cards render only their fallback text without buttons or menus: -->
-カードは、各ドライバーがネイティブにレンダリングする構造化されたメッセージです。Slack は Block Kit ブロックを、Telegram はインラインキーボード付きの書式設定されたテキストを、GitHub は GitHub Flavored Markdown を受け取ります。`web` 接続では、カードはボタンやメニューなしでフォールバックテキストのみをレンダリングします:
+<!-- Cards are structured messages that each driver renders natively. Slack receives Block Kit blocks, Telegram receives formatted text with an inline keyboard, GitHub receives GitHub Flavored Markdown, and Microsoft Teams receives Adaptive Cards. On the `web` connection, cards render only their fallback text without buttons or menus: -->
+カードは、各ドライバがネイティブにレンダリングする構造化メッセージです。Slack には Block Kit ブロック、Telegram にはインラインキーボード付きの書式設定されたテキスト、GitHub には GitHub Flavored Markdown、Microsoft Teams には Adaptive Cards が送られます。`web` 接続では、カードはボタンやメニューなしでフォールバックテキストのみがレンダリングされます:
 
 ```php
 use Laravel\Converse\Cards\Actions;
@@ -1945,8 +2007,8 @@ Actions::make(
 );
 ```
 
-<!-- Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, and GitHub renders the options as text. -->
-Slackは`Select`をドロップダウンメニューとして、`RadioSelect`をラジオボタンとして表示します。Telegramは各選択肢をボタンとして表示し、GitHubは選択肢をテキストとして表示します。
+<!-- Slack renders `Select` as a dropdown menu and `RadioSelect` as radio buttons. Telegram renders each option as a button, Teams renders `Select` as a dropdown and `RadioSelect` as radio buttons with a submit button, and GitHub renders the options as text. -->
+Slack は `Select` をドロップダウンメニュー、`RadioSelect` をラジオボタンとしてレンダリングします。Telegram は各選択肢をボタンとして、Teams は `Select` をドロップダウン、`RadioSelect` を送信ボタン付きのラジオボタンとして、GitHub は選択肢をテキストとしてレンダリングします。
 
 <a name="link-buttons"></a>
 <!-- ### Link Buttons -->
@@ -1984,6 +2046,17 @@ GitHubでは、コメントのMarkdownを生のペイロードの`body`キーに
 
 ```php
 ->withRaw('github', ['body' => "> [!TIP]\n> **Version 2.0** has shipped."]);
+```
+
+<!-- For Microsoft Teams, pass the Adaptive Card itself as the raw payload: -->
+Microsoft Teams の場合は、Adaptive Card 自体を生のペイロードとして渡します:
+
+```php
+->withRaw('teams', [
+    'type' => 'AdaptiveCard',
+    'version' => '1.5',
+    'body' => [['type' => 'TextBlock', 'text' => '**Version 2.0** has shipped.', 'wrap' => true]],
+]);
 ```
 
 <a name="attachments"></a>

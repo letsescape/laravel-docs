@@ -179,39 +179,68 @@ LIMIT 16
 <!-- Every paginator (`Paginator`, `SimplePaginator`, and `CursorPaginator`) provides these methods: -->
 모든 페이지네이터(`Paginator`, `SimplePaginator`, `CursorPaginator`)는 다음 메서드를 제공합니다.
 
+<!--
+| Method | Description |
+| --- | --- |
+| `items()`, `into_items()` | Returns a slice (`&[T]`) or owned `Vec<T>` of the items on the current page. |
+| `per_page()` | Returns the number of items per page. |
+| `has_more_pages()` | Returns whether another page follows the current page. |
+| `previous_page_url()`, `next_page_url()` | Returns the URL for the previous or next page, or `None` at either end. |
+| `map(f)` | Transforms each item on the current page using the closure `f`. |
+| `with_query_string()`, `appends(query)`, `with_path(path)` | Customizes the generated pagination URLs. |
+-->
 | 메서드 | 설명 |
 | --- | --- |
-| `items()`, `into_items()` | 현재 페이지 항목의 슬라이스(`&[T]`) 또는 소유권을 가진 `Vec<T>`를 반환합니다. |
+| `items()`, `into_items()` | 현재 페이지의 항목에 대한 슬라이스(`&[T]`) 또는 소유된 `Vec<T>`를 반환합니다. |
 | `per_page()` | 페이지당 항목 수를 반환합니다. |
-| `has_more_pages()` | 현재 페이지 뒤에 다음 페이지가 있는지 반환합니다. |
-| `previous_page_url()`, `next_page_url()` | 이전 또는 다음 페이지 URL을 반환하며 양 끝에서는 `None`을 반환합니다. |
-| `map(f)` | 클로저 `f`로 현재 페이지의 각 항목을 변환합니다. |
-| `with_query_string()`, `appends(query)`, `with_path(path)` | 생성된 페이지네이션 URL을 변경합니다. |
+| `has_more_pages()` | 현재 페이지 뒤에 다른 페이지가 있는지 반환합니다. |
+| `previous_page_url()`, `next_page_url()` | 이전 또는 다음 페이지의 URL을 반환하며, 양 끝에서는 `None`를 반환합니다. |
+| `map(f)` | 클로저 `f`을 사용하여 현재 페이지의 각 항목을 변환합니다. |
+| `with_query_string()`, `appends(query)`, `with_path(path)` | 생성되는 페이지네이션 URL을 사용자 지정합니다. |
 
 <!-- Offset-based paginators (`Paginator` and `SimplePaginator`) also provide: -->
 오프셋 기반 페이지네이터(`Paginator`, `SimplePaginator`)는 다음 메서드도 제공합니다.
 
+<!--
+| Method | Description |
+| --- | --- |
+| `current_page()` | Returns the current 1-based page number. |
+| `url(page)` | Generates the URL for a given page number. |
+-->
 | 메서드 | 설명 |
 | --- | --- |
 | `current_page()` | 1부터 시작하는 현재 페이지 번호를 반환합니다. |
-| `url(page)` | 지정한 페이지 번호의 URL을 생성합니다. |
+| `url(page)` | 지정된 페이지 번호의 URL을 생성합니다. |
 
 <!-- `Paginator` (returned by `paginate`) adds methods based on the total row count: -->
 `paginate`가 반환하는 `Paginator`는 전체 행 수를 바탕으로 하는 메서드를 추가로 제공합니다.
 
+<!--
+| Method | Description |
+| --- | --- |
+| `total()` | Returns the total number of matching rows across all pages. |
+| `last_page()` | Returns the page number of the final page. |
+| `on_each_side(count)` | Sets how many page links appear on each side of the current page in `links`. |
+-->
 | 메서드 | 설명 |
 | --- | --- |
-| `total()` | 모든 페이지에서 조건에 맞는 전체 행 수를 반환합니다. |
-| `last_page()` | 마지막 페이지 번호를 반환합니다. |
-| `on_each_side(count)` | `links`에서 현재 페이지 양쪽에 표시할 페이지 링크 수를 설정합니다. |
+| `total()` | 모든 페이지에서 일치하는 행의 총 개수를 반환합니다. |
+| `last_page()` | 마지막 페이지의 페이지 번호를 반환합니다. |
+| `on_each_side(count)` | `links`에서 현재 페이지의 양쪽에 표시할 페이지 링크의 개수를 설정합니다. |
 
 <!-- `CursorPaginator` (returned by `cursor_paginate`) adds cursor helpers: -->
 `cursor_paginate`가 반환하는 `CursorPaginator`는 커서 헬퍼를 추가로 제공합니다.
 
+<!--
+| Method | Description |
+| --- | --- |
+| `previous_cursor()`, `next_cursor()` | Returns the encoded cursor for the previous or next page, or `None` at either end. |
+| `on_first_page()` | Returns whether the current page is the first page. |
+-->
 | 메서드 | 설명 |
 | --- | --- |
-| `previous_cursor()`, `next_cursor()` | 이전 또는 다음 페이지의 인코딩된 커서를 반환하며 양 끝에서는 `None`을 반환합니다. |
-| `on_first_page()` | 현재 페이지가 첫 페이지인지 반환합니다. |
+| `previous_cursor()`, `next_cursor()` | 이전 또는 다음 페이지의 인코딩된 커서를 반환하며, 양 끝에서는 `None`를 반환합니다. |
+| `on_first_page()` | 현재 페이지가 첫 페이지인지 여부를 반환합니다. |
 
 <a name="customizing-pagination-urls"></a>
 <!-- ### Customizing pagination URLs -->
@@ -403,8 +432,8 @@ let users = User::query()
 ]
 ```
 
-<!-- `SimplePaginator` omits `last_page`, `last_page_url`, `links`, and `total` from its JSON output. `CursorPaginator` serializes `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, and `prev_page_url`. -->
-`SimplePaginator`의 JSON 출력에는 `last_page`, `last_page_url`, `links`, `total`이 없습니다. `CursorPaginator`는 `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, `prev_page_url`을 직렬화합니다.
+<!-- `SimplePaginator` omits `last_page`, `last_page_url`, `links`, and `total` from its JSON output and includes `current_page_url`. `CursorPaginator` serializes `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, and `prev_page_url`. -->
+`SimplePaginator`은 JSON 출력에서 `last_page`, `last_page_url`, `links`, `total`를 생략하고 `current_page_url`를 포함합니다. `CursorPaginator`은 `data`, `path`, `per_page`, `next_cursor`, `next_page_url`, `prev_cursor`, `prev_page_url`을 직렬화합니다.
 
 <a name="rendering-links-in-views"></a>
 <!-- ### Rendering links in views -->

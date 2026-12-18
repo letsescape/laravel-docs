@@ -69,13 +69,13 @@ laravel::feature::table!();
 ```
 
 <!-- If you'd like to customize the table (using a different table name or adding a column, for example), replace the macro with the migration it stands for and edit it: -->
-テーブルをカスタマイズしたい場合（たとえば、別のテーブル名を使う、カラムを追加するなど）は、マクロを、それが表すマイグレーションに置き換えて編集してください。
+テーブルをカスタマイズする場合（別のテーブル名を使用する、カラムを追加するなど）は、マクロをそれが表すマイグレーションに置き換えて編集します。
 
 ```rust
 // database/migrations/2026_01_01_000000_create_features_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("features", |table| {
             table.id();
@@ -90,7 +90,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Keep the unique index on `name` and `scope` so concurrent first-time checks for the same user always converge on a single stored value. -->
-同じユーザーに対する初回チェックが並行して実行されても、一つの保存値に収束するように、`name` と `scope` のユニークインデックスを維持してください。
+同じユーザーに対する初回チェックが並行して実行されても、常に単一の保存値に収束するように、`name`と`scope`の一意インデックスを維持してください。
 
 <a name="defining-features"></a>
 <!-- ## Defining features -->
@@ -597,8 +597,8 @@ pub async fn update(
 }
 ```
 
-<!-- The JSON value must deserialize into the flag's expected type (`"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
-JSON 値は、フラグが期待する型（`ButtonColor::SeafoamGreen` の場合は `"seafoam-green"`）にデシリアライズできる必要があります。無効な JSON 値の場合、ストアを変更せずに、フラグ名を示す `422` レスポンスが返されます。アプリケーションで定義されているすべてのフラグを一覧表示するには、`feature::defined()` を呼び出します。
+<!-- The JSON value must deserialize into the flag's expected type (`true` for a `bool` flag, `"seafoam-green"` for `ButtonColor::SeafoamGreen`). An invalid JSON value returns a `422` response naming the flag without modifying the store. To list every flag defined in your application, call `feature::defined()`. -->
+JSON値は、フラグが想定する型（`bool`フラグの場合は`true`、`ButtonColor::SeafoamGreen`の場合は`"seafoam-green"`）にデシリアライズできる必要があります。無効なJSON値の場合、ストアを変更せずに、フラグ名を示す`422`レスポンスが返されます。アプリケーションで定義されているすべてのフラグを一覧表示するには、`feature::defined()`を呼び出します。
 
 <a name="custom-stores"></a>
 <!-- ## Custom stores -->

@@ -139,6 +139,18 @@ type User struct {
 }
 ```
 
+`Password` is now a `*string`, so `AuthPassword` returns `""` for a user without one:
+
+```go
+func (u User) AuthPassword() string {
+	if u.Password == nil {
+		return ""
+	}
+
+	return *u.Password
+}
+```
+
 Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md).
 
 <a name="authentication"></a>

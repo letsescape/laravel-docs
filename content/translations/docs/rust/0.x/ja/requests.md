@@ -268,11 +268,12 @@ Laravelのデフォルトのミドルウェアは、パスワードを除くす�
 ### Query string input
 
 <!-- A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
-検索ページや一覧ページでは通常、`/products?status=archived&max_price=50` のようなクエリ文字列からフィルターを読み取ります。構造体に `#[laravel::query]` を付け、ハンドラーで `Query<T>` 引数を受け取ってください。これはクエリ文字列のみを読み取り、リクエストにボディがあっても無視し、テキストを日付、列挙型、数値、その他の型付きフィールドに解析します。
+検索ページや一覧ページでは、通常、`/products?status=archived&max_price=50`のようにクエリ文字列からフィルタを読み取ります。構造体に`#[laravel::query]`を付け、ハンドラで`Query<T>`引数を受け取ります。これはクエリ文字列のみを読み取り、リクエストにボディがあっても無視し、テキストを日付、列挙型、数値などの型付きフィールドにパースします。
 
 ```rust
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]

@@ -24,8 +24,11 @@
 <!-- ## Setting up verification -->
 ## Setting up verification
 
-<!-- Laravel reads the user's address from the `Email` field of your `User` model and the verification time from its `EmailVerifiedAt` field, and sets the `email_verified_at` column when the user verifies. New applications already have both fields on `User`, in `models/user.go`, and their `users` migration creates the nullable `email_verified_at` column: -->
-Laravel은 `User` 모델의 `Email` 필드에서 사용자 주소를, `EmailVerifiedAt` 필드에서 인증 시간을 읽습니다. 사용자가 인증하면 `email_verified_at` 컬럼을 설정합니다. 새 애플리케이션의 `models/user.go`에 있는 `User`에는 이미 두 필드가 있으며, `users` 마이그레이션은 null을 허용하는 `email_verified_at` 컬럼을 만듭니다.
+<!-- To enable email verification, implement `auth.MustVerifyEmail` on your `User` model on top of [`auth.Authenticatable`](authentication.md#your-user-type). `HasVerifiedEmail` reports whether the user has verified their address, and `EmailForVerification` returns the address to verify. -->
+이메일 인증을 활성화하려면 `User` 모델에 [`auth.Authenticatable`](authentication.md#your-user-type) 외에 `auth.MustVerifyEmail`을 구현합니다. `HasVerifiedEmail`은 사용자가 이메일 주소를 인증했는지 알려주고, `EmailForVerification`는 인증할 주소를 반환합니다.
+
+<!-- New applications already include the `Email` and `EmailVerifiedAt` fields on `User` in `models/user.go` and create the nullable `email_verified_at` column in the `users` migration. If your application doesn't have these methods, add both to `models/user.go`: -->
+새 애플리케이션의 `models/user.go`에 있는 `User`에는 이미 `Email` 및 `EmailVerifiedAt` 필드가 포함되어 있으며, `users` 마이그레이션에서 nullable `email_verified_at` 컬럼을 생성합니다. 애플리케이션에 이 메서드가 없다면 두 메서드를 모두 `models/user.go`에 추가합니다:
 
 ```go
 package models
@@ -38,10 +41,18 @@ type User struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	// ...
 }
+
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
+}
 ```
 
 <!-- Laravel sends verification links with the [mail](mail.md) system, to the address that your `User` model's `MailAddress` method returns. Add this method to your `User` model in `models/user.go`, as the mail guide's section on [recipients](mail.md#recipients) describes: -->
-Laravel은 [mail](mail.md) 시스템을 사용하여 `User` 모델의 `MailAddress` 메서드가 반환하는 주소로 인증 링크를 보냅니다. 메일 가이드의 [recipients](mail.md#recipients) 절에서 설명하는 대로 `models/user.go`의 `User` 모델에 이 메서드를 추가하세요.
+Laravel은 [mail](mail.md) 시스템을 사용하여 `User` 모델의 `MailAddress` 메서드가 반환하는 주소로 인증 링크를 보냅니다. 메일 가이드의 [recipients](mail.md#recipients) 섹션에 설명된 대로 `models/user.go`의 `User` 모델에 이 메서드를 추가합니다:
 
 ```go
 func (u User) MailAddress() mail.Address {
@@ -142,7 +153,7 @@ func Store(r *web.Request) *web.Response {
 `SendVerificationLink`는 60분 동안 유효한 서명된 링크를 담은 `auth.VerificationEmail`을 [queues](mail.md#queueing-mail)에 등록합니다. 따라서 요청은 메일 프로바이더를 기다리지 않으며 워커가 이메일을 보냅니다. 사용자의 이메일이 이미 인증되었다면 아무 작업도 하지 않습니다.
 
 <!-- Emails get lost and links expire, so the notice page has a form that asks for a new link, which posts to the `Resend` handler. Both handlers send a user who has already verified their email, such as in another tab, on to the page they wanted: -->
-이메일은 유실될 수 있고 링크는 만료되므로 안내 페이지에 새 링크를 요청하는 폼을 두고 `Resend` 핸들러에 POST합니다. 두 핸들러 모두 다른 탭 등에서 이미 이메일을 인증한 사용자를 원래 가려던 페이지로 보냅니다.
+이메일이 유실되거나 링크가 만료될 수 있으므로, 안내 페이지에는 새 링크를 요청하는 폼이 있으며 이 폼은 `Resend` 핸들러로 요청을 보냅니다. 두 핸들러 모두 다른 탭 등에서 이미 이메일을 인증한 사용자를 원래 방문하려던 페이지로 보냅니다:
 
 ```go
 package verification
@@ -157,7 +168,7 @@ import (
 
 func Notice(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 
@@ -166,7 +177,7 @@ func Notice(r *web.Request) *web.Response {
 
 func Resend(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 
@@ -181,7 +192,7 @@ func Resend(r *web.Request) *web.Response {
 ```
 
 <!-- Inertia pages receive flashed messages in their `flash` field, so `Resend` flashes its status with [`inertia.Flash`](inertia.md#flash-data) before it redirects. -->
-Inertia 페이지는 `flash` 필드로 플래시 메시지를 받으므로 `Resend`는 리다이렉트 전에 [`inertia.Flash`](inertia.md#flash-data)로 상태를 플래시합니다.
+Inertia 페이지는 `flash` 필드에서 플래시 메시지를 받으므로, `Resend`은 리다이렉트하기 전에 [`inertia.Flash`](inertia.md#flash-data)로 상태를 플래시합니다.
 
 <a name="verifying-the-email"></a>
 <!-- ## Verifying the email -->
@@ -271,13 +282,13 @@ route.Middleware(auth.Authenticate{}, auth.RequireVerifiedEmail{}).Group(func(ro
 ```
 
 <!-- `RequireVerifiedEmail` redirects an unverified user to your `verification.notice` page. Once they open the link, `RedirectIntended` in your `Verify` handler sends them back to the page they originally requested. A request that expects JSON gets a `403` instead. -->
-`RequireVerifiedEmail`은 미인증 사용자를 `verification.notice` 페이지로 리다이렉트합니다. 사용자가 링크를 열면 `Verify` 핸들러의 `RedirectIntended`가 처음 요청한 페이지로 돌려보냅니다. JSON을 기대하는 요청에는 대신 `403`이 반환됩니다.
+`RequireVerifiedEmail`는 인증되지 않은 사용자를 `verification.notice` 페이지로 리다이렉트합니다. 사용자가 링크를 열면 `Verify` 핸들러의 `RedirectIntended`가 사용자를 원래 요청한 페이지로 돌려보냅니다. JSON을 기대하는 요청에는 대신 `403`가 반환됩니다.
 
-<!-- To check whether a user has verified their email in your own code, check their `EmailVerifiedAt` field: -->
-코드에서 사용자가 이메일을 인증했는지 확인하려면 `EmailVerifiedAt` 필드를 확인하세요.
+<!-- To check whether a user has verified their email in your own code, call `HasVerifiedEmail`: -->
+자체 코드에서 사용자가 이메일을 인증했는지 확인하려면 `HasVerifiedEmail`을 호출합니다:
 
 ```go
-if user.EmailVerifiedAt == nil {
+if !user.HasVerifiedEmail() {
 	// ...
 }
 ```
@@ -371,7 +382,7 @@ laravel vendor:publish auth verify-email
 ```
 
 <!-- To send a [mailable](mail.md#writing-mailables) of your own, such as one with another subject, call `auth.SendVerificationLinkWith` wherever you would call `SendVerificationLink`. It takes a function that receives the user and their signed link. This `VerifyYourEmail` mailable greets the user by name, and renders `resources/views/mails/verify-your-email.html`: -->
-제목이 다른 메일 등 직접 만든 [mailable](mail.md#writing-mailables)을 보내려면 `SendVerificationLink`를 호출하던 곳에서 `auth.SendVerificationLinkWith`를 호출하세요. 사용자와 서명된 링크를 받는 함수를 인수로 받습니다. 다음 `VerifyYourEmail` 메일러블은 사용자 이름으로 인사하고 `resources/views/mails/verify-your-email.html`을 렌더링합니다.
+제목이 다른 메일 등 자체 [mailable](mail.md#writing-mailables)을 보내려면 `SendVerificationLink`를 호출하는 곳에서 대신 `auth.SendVerificationLinkWith`을 호출합니다. 이 메서드는 사용자와 해당 사용자의 서명된 링크를 받는 함수를 인수로 받습니다. 다음 `VerifyYourEmail` mailable은 사용자의 이름을 부르며 인사하고 `resources/views/mails/verify-your-email.html`를 렌더링합니다:
 
 ```go
 import (
@@ -400,7 +411,7 @@ func (m VerifyYourEmail) Build() mail.Message {
 
 func Resend(r *web.Request) *web.Response {
 	user := r.User[models.User]()
-	if user.EmailVerifiedAt != nil {
+	if user.HasVerifiedEmail() {
 		return auth.RedirectIntended("/dashboard")
 	}
 
@@ -422,7 +433,7 @@ func Resend(r *web.Request) *web.Response {
 ```
 
 <!-- Like `SendVerificationLink`, `SendVerificationLinkWith` calls your function only for a user who hasn't verified their email yet. To put the link in another email regardless, such as a welcome email, call `auth.VerificationLink(r, user)`, which returns the link. -->
-`SendVerificationLink`와 마찬가지로 `SendVerificationLinkWith`는 아직 이메일을 인증하지 않은 사용자에 대해서만 함수를 호출합니다. 인증 여부와 관계없이 환영 이메일 같은 다른 메일에 링크를 넣으려면 링크를 반환하는 `auth.VerificationLink(r, user)`를 호출하세요.
+`SendVerificationLink`와 마찬가지로 `SendVerificationLinkWith`은 아직 이메일을 인증하지 않은 사용자에 대해서만 함수를 호출합니다. 이메일 인증 여부와 관계없이 환영 이메일과 같은 다른 이메일에 링크를 넣으려면 링크를 반환하는 `auth.VerificationLink(r, user)`를 호출합니다.
 
 <a name="testing"></a>
 <!-- ## Testing -->

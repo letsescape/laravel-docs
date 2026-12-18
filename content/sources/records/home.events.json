@@ -1,21 +1,12 @@
 [
   {
-    "date": "2026-12-12",
-    "endDate": "2026-12-12",
+    "date": "2027-01-21",
+    "endDate": "2027-01-21",
     "format": "Laravel Meetup",
-    "id": "241",
-    "location": "Canvas 1331(Canvas Workspace)",
-    "title": "Laravel Bengaluru: December Meetup",
-    "url": "https://luma.com/76yo7tkk"
-  },
-  {
-    "date": "2026-12-17",
-    "endDate": "2026-12-17",
-    "format": "Laravel Meetup",
-    "id": "240",
-    "location": "T16 - BOUTIQUE OFFICE",
-    "title": "Laravel Greece - Athens December Meetup",
-    "url": "https://luma.com/zzro331d"
+    "id": "247",
+    "location": "P2B Haus 吉祥寺",
+    "title": "Laravel Tokyo Kickoff Party",
+    "url": "https://luma.com/gop36ao4"
   },
   {
     "date": "2027-03-20",

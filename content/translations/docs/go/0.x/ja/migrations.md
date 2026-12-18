@@ -273,8 +273,8 @@ Migration                                Batch  Status
 <!-- ### Rebuilding the database -->
 ### Rebuilding the database
 
-<!-- During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact: -->
-ローカル開発中には、データベースを最初から再構築したい場合があります。`migrate:fresh` コマンドは、データベース内のすべてのテーブルとビューを削除してから、すべてのマイグレーションを最初から実行します。PostgreSQL では、検索パス上のスキーマにある関数、プロシージャ、カスタム型（列挙型を含む）、ドメイン、シーケンスも削除しますが、インストール済みの拡張機能（`citext` など）とそのオブジェクトはそのまま残します。
+<!-- During local development, you may want to rebuild your database from scratch. The `migrate:fresh` command drops every table and view in the database, then runs all of your migrations from the beginning. On PostgreSQL, it also drops materialized views, foreign tables, functions, procedures, aggregates, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext` or PostGIS) and their objects intact: -->
+ローカル開発中に、データベースを最初から再構築したい場合があります。`migrate:fresh`コマンドはデータベース内のすべてのテーブルとビューを削除し、すべてのマイグレーションを最初から実行します。PostgreSQLでは、検索パス上のスキーマにあるマテリアライズドビュー、外部テーブル、関数、プロシージャ、集約、カスタム型（enumを含む）、ドメイン、シーケンスも削除しますが、インストール済みの拡張機能（`citext`やPostGISなど）とそのオブジェクトはそのまま残します:
 
 ```shell
 laravel migrate:fresh

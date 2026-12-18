@@ -215,13 +215,13 @@ pub struct Tag {
 デフォルトの結合テーブル名は、両モデルのスネークケース名をアルファベット順にアンダースコアで連結します。`Post` と `Tag` は `post_tag` を使い、外部キーは各モデル名に `_id` を付けた `post_id` と `tag_id` になります。
 
 <!-- Create the join table in a [migration](migrations.md), adding a unique index on the pair of foreign keys so the same tag cannot be attached to a post twice: -->
-[migration](migrations.md) で結合テーブルを作り、外部キーの組に一意インデックスを追加して、同じタグを投稿に二重に関連付けられないようにします。
+[migration](migrations.md)で結合テーブルを作成し、同じタグを投稿に2回関連付けられないように、外部キーの組み合わせにユニークインデックスを追加します:
 
 ```rust
 // database/migrations/2026_11_07_120000_create_post_tag_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("post_tag", |table| {
             table.foreign_id("post_id").constrained().cascade_on_delete();
@@ -234,7 +234,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- To customize the join table or column names, pass them as attribute arguments: -->
-テーブル名やカラム名を変更するには属性の引数で指定します。
+結合テーブル名やカラム名をカスタマイズするには、属性の引数として指定します:
 
 ```rust
 #[belongs_to_many(

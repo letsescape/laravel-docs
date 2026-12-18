@@ -88,9 +88,9 @@ Your `users` table needs `provider` and `provider_id` columns to store each user
 
 ```rust
 // database/migrations/2026_11_06_120000_add_social_login_to_users_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("users", |table| {
             table.string("password").nullable().change();
@@ -220,11 +220,11 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
         return Ok(linked);
     }
 
-    let Some(email) = profile.verified_email() else {
+    let Some(email) = profile.verified_email().map(str::to_lowercase) else {
         return Ok(None);
     };
 
-    if let Some(mut user) = User::first_where(User::email.eq(email)).await? {
+    if let Some(mut user) = User::first_where(User::email.eq(&email)).await? {
         if user.email_verified_at.is_none() {
             update!(user { password: None, email_verified_at: laravel::now() }).await?;
         }
@@ -237,8 +237,8 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
     }
 
     let user = create!(User {
-        name: profile.name.as_deref().unwrap_or(email),
-        email,
+        name: profile.name.as_deref().unwrap_or(&email),
+        email: &email,
         email_verified_at: laravel::now(),
         provider: &profile.provider,
         provider_id: &profile.id,

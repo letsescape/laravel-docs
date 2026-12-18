@@ -242,8 +242,12 @@ Laravel の組み込み検証ルールには、それぞれエラー メッセ�
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/13.x/localization). -->
 さらに、このファイルを別の言語ディレクトリにコピーして、メッセージをアプリケーションの言語に翻訳することもできます。 Laravel ローカリゼーションの詳細については、完全な [localization documentation](/docs/13.x/localization) を確認してください。
 
+<!--
 > [!NOTE]
-> デフォルトでは、Laravel アプリケーションのスケルトンに `lang` ディレクトリは含まれていません。Laravel の言語ファイルをカスタマイズする場合は、`lang:publish` Artisan コマンドで公開できます。
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> デフォルトでは、Laravelのアプリケーションのひな形には`lang`ディレクトリは含まれていません。Laravelの言語ファイルをカスタマイズする場合は、`lang:publish` Artisanコマンドで公開できます。
 
 <a name="quick-xhr-requests-and-validation"></a>
 <!-- #### XHR Requests and Validation -->
@@ -389,8 +393,12 @@ public function rules(): array
 }
 ```
 
+<!--
 > [!NOTE]
-> `rules` メソッドのシグネチャ内で必要な依存関係をタイプヒントで指定できます。これらは、Laravel [service container](/docs/13.x/container) を通じて自動的に解決されます。
+> You may type-hint any dependencies you require within the `rules` method's signature. They will automatically be resolved via the Laravel [service container](/docs/13.x/container).
+-->
+> [!NOTE]
+> `rules`メソッドのシグネチャで、必要な依存関係を型ヒントとして指定できます。これらはLaravelの[service container](/docs/13.x/container)を通じて自動的に解決されます。
 
 <!-- So, how are the validation rules evaluated? All you need to do is type-hint the request on your controller method. The incoming form request is validated before the controller method is called, meaning you do not need to clutter your controller with any validation logic: -->
 では、検証ルールはどのように評価されるのでしょうか?必要なのは、コントローラ メソッドでリクエストをタイプヒントすることだけです。受信したフォームリクエストはコントローラメソッドが呼び出される前に検証されます。つまり、コントローラに検証ロジックを複雑にする必要はありません。
@@ -419,8 +427,12 @@ public function store(StorePostRequest $request): RedirectResponse
 <!-- If validation fails, a redirect response will be generated to send the user back to their previous location. The errors will also be flashed to the session so they are available for display. If the request was an XHR request, an HTTP response with a 422 status code will be returned to the user including a [JSON representation of the validation errors](#validation-error-response-format). -->
 検証が失敗した場合は、ユーザーを以前の場所に戻すリダイレクト応答が生成されます。エラーはセッションにもフラッシュされるので、表示できるようになります。リクエストが XHR リクエストの場合、[JSON representation of the validation errors](#validation-error-response-format) を含む 422 ステータス コードを含む HTTP 応答がユーザーに返されます。
 
+<!--
 > [!NOTE]
-> Inertia を利用した Laravel フロントエンドにリアルタイムのフォームリクエスト検証を追加する必要がありますか? [Laravel Precognition](/docs/13.x/precognition) をチェックしてください。
+> Need to add real-time form request validation to your Inertia powered Laravel frontend? Check out [Laravel Precognition](/docs/13.x/precognition).
+-->
+> [!NOTE]
+> Inertiaを使用したLaravelフロントエンドに、フォームリクエストのリアルタイムバリデーションを追加する必要がありますか？[Laravel Precognition](/docs/13.x/precognition)をご覧ください。
 
 <a name="performing-additional-validation-on-form-requests"></a>
 <!-- #### Performing Additional Validation -->
@@ -668,8 +680,12 @@ public function authorize(): bool
 }
 ```
 
+<!--
 > [!NOTE]
-> `authorize` メソッドのシグネチャ内で必要な依存関係をタイプヒントで指定できます。これらは、Laravel [service container](/docs/13.x/container) を通じて自動的に解決されます。
+> You may type-hint any dependencies you need within the `authorize` method's signature. They will automatically be resolved via the Laravel [service container](/docs/13.x/container).
+-->
+> [!NOTE]
+> `authorize`メソッドのシグネチャで、必要な依存関係を型ヒントとして指定できます。これらはLaravelの[service container](/docs/13.x/container)を通じて自動的に解決されます。
 
 <a name="customizing-the-error-messages"></a>
 <!-- ### Customizing the Error Messages -->
@@ -1082,8 +1098,12 @@ Laravel の組み込み検証ルールには、それぞれエラー メッセ�
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/13.x/localization). -->
 さらに、このファイルを別の言語ディレクトリにコピーして、メッセージをアプリケーションの言語に翻訳することもできます。 Laravel ローカリゼーションの詳細については、完全な [localization documentation](/docs/13.x/localization) を確認してください。
 
+<!--
 > [!NOTE]
-> デフォルトでは、Laravel アプリケーションのスケルトンに `lang` ディレクトリは含まれていません。Laravel の言語ファイルをカスタマイズする場合は、`lang:publish` Artisan コマンドで公開できます。
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> デフォルトでは、Laravelのアプリケーションのひな形には`lang`ディレクトリは含まれていません。Laravelの言語ファイルをカスタマイズする場合は、`lang:publish` Artisanコマンドで公開できます。
 
 <a name="custom-messages-for-specific-attributes"></a>
 <!-- #### Custom Messages for Specific Attributes -->
@@ -1114,8 +1134,12 @@ Laravel の組み込みエラー メッセージの多くには、検証中の�
 ],
 ```
 
+<!--
 > [!NOTE]
-> デフォルトでは、Laravel アプリケーションのスケルトンに `lang` ディレクトリは含まれていません。Laravel の言語ファイルをカスタマイズする場合は、`lang:publish` Artisan コマンドで公開できます。
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> デフォルトでは、Laravelのアプリケーションのひな形には`lang`ディレクトリは含まれていません。Laravelの言語ファイルをカスタマイズする場合は、`lang:publish` Artisanコマンドで公開できます。
 
 <a name="specifying-values-in-language-files"></a>
 <!-- ### Specifying Values in Language Files -->
@@ -1148,8 +1172,12 @@ The credit card number field is required when payment type is cc.
 ],
 ```
 
+<!--
 > [!NOTE]
-> デフォルトでは、Laravel アプリケーションのスケルトンに `lang` ディレクトリは含まれていません。Laravel の言語ファイルをカスタマイズする場合は、`lang:publish` Artisan コマンドで公開できます。
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> デフォルトでは、Laravelのアプリケーションのひな形には`lang`ディレクトリは含まれていません。Laravelの言語ファイルをカスタマイズする場合は、`lang:publish` Artisanコマンドで公開できます。
 
 <!-- After defining this value, the validation rule will produce the following error message: -->
 この値を定義すると、検証ルールによって次のエラー メッセージが生成されます。
@@ -2026,8 +2054,12 @@ Validator::fakeDnsLookups();
 'email' => ['required', 'email:rfc,dns'],
 ```
 
+<!--
 > [!WARNING]
-> `dns` および `spoof` バリデーターには、PHP `intl` 拡張機能が必要です。
+> The `dns` and `spoof` validators require the PHP `intl` extension.
+-->
+> [!WARNING]
+> `dns`と`spoof`のバリデータには、PHPの`intl`拡張が必要です。
 
 <a name="rule-encoding"></a>
 <!-- #### encoding:*encoding_type* -->
@@ -2254,8 +2286,12 @@ Validator::make($data, [
 'photo' => ['required', 'extensions:jpg,png'],
 ```
 
+<!--
 > [!WARNING]
-> ユーザーが割り当てた拡張子のみによるファイルの検証に依存しないでください。通常、このルールは常に [mimes](#rule-mimes) ルールまたは [mimetypes](#rule-mimetypes) ルールと組み合わせて使用する必要があります。
+> You should never rely on validating a file by its user-assigned extension alone. This rule should typically always be used in combination with the [mimes](#rule-mimes) or [mimetypes](#rule-mimetypes) rules.
+-->
+> [!WARNING]
+> ファイルのバリデーションをユーザーが指定した拡張子だけに頼ってはいけません。このルールは通常、必ず[mimes](#rule-mimes)または[mimetypes](#rule-mimetypes)ルールと組み合わせて使用してください。
 
 <a name="rule-file"></a>
 <!-- #### file -->
@@ -2299,8 +2335,12 @@ Validator::make($data, [
 <!-- The file under validation must be an image (jpg, jpeg, png, bmp, gif, webp, avif, heic, or heif). -->
 検証対象のファイルは、jpg、jpeg、png、bmp、gif、webp、avif、heic、または heif 形式の画像である必要があります。
 
+<!--
 > [!WARNING]
-> デフォルトでは、XSS 脆弱性の可能性があるため、画像ルールは SVG ファイルを許可しません。 SVG ファイルを許可する必要がある場合は、`allow_svg` ディレクティブを `image` ルール (`image:allow_svg`) に指定できます。
+> By default, the image rule does not allow SVG files due to the possibility of XSS vulnerabilities. If you need to allow SVG files, you may provide the `allow_svg` directive to the `image` rule (`image:allow_svg`).
+-->
+> [!WARNING]
+> デフォルトでは、imageルールはXSS脆弱性の可能性があるため、SVGファイルを許可しません。SVGファイルを許可する必要がある場合は、`image`ルールに`allow_svg`ディレクティブを指定できます（`image:allow_svg`）。
 
 <a name="rule-in"></a>
 <!-- #### in:_foo_,_bar_,... -->
@@ -2373,8 +2413,12 @@ Validator::make($input, [
 'age' => ['integer:strict']
 ```
 
+<!--
 > [!WARNING]
-> この検証ルールは、入力が「整数」変数タイプであることを検証するのではなく、入力が PHP の `FILTER_VALIDATE_INT` ルールで受け入れられるタイプであることのみを検証します。入力が数値であることを検証する必要がある場合は、このルールを [the `numeric` validation rule](#rule-numeric) と組み合わせて使用してください。
+> This validation rule does not verify that the input is of the "integer" variable type, only that the input is of a type accepted by PHP's `FILTER_VALIDATE_INT` rule. If you need to validate the input as being a number please use this rule in combination with [the `numeric` validation rule](#rule-numeric).
+-->
+> [!WARNING]
+> このバリデーションルールは、入力の変数型が「integer」であることを検証するのではなく、PHPの`FILTER_VALIDATE_INT`ルールが受け入れる型であることだけを検証します。入力が数値であることを検証する必要がある場合は、このルールを[the `numeric` validation rule](#rule-numeric)と組み合わせて使用してください。
 
 <a name="rule-ip"></a>
 <!-- #### ip -->
@@ -2502,8 +2546,12 @@ Validator::make($input, [
 <!-- This validation rule does not verify agreement between the MIME type and the extension the user assigned to the file. For example, the `mimes:png` validation rule would consider a file containing valid PNG content to be a valid PNG image, even if the file is named `photo.txt`. If you would like to validate the user-assigned extension of the file, you may use the [extensions](#rule-extensions) rule. -->
 この検証ルールは、MIME タイプとユーザーがファイルに割り当てた拡張子との間の一致を検証しません。たとえば、`mimes:png` 検証ルールでは、ファイルの名前が `photo.txt` であっても、有効な PNG コンテンツを含むファイルは有効な PNG イメージであると見なされます。ユーザーが割り当てたファイルの拡張子を検証したい場合は、[extensions](#rule-extensions) ルールを使用できます。
 
+<!--
 > [!WARNING]
-> 画像の検証に通っても、`.php` 拡張子で保存されたファイルが PHP として実行されるのを防ぐことはできません。GIF または JPEG のマジックバイトで始まるファイルは、PHP のペイロードを含んでいても `mimes:gif` または `mimes:jpg` の検証に通ることがあります。アップロードファイルの保存には、必ず `hashName()` などで生成したファイル名を使用し、storage ディレクトリ内で PHP が実行されないよう Web サーバを設定してください。
+> Passing image validation does not prevent a file from being executed as PHP if it is stored with a `.php` extension. A file that begins with GIF or JPEG magic bytes can pass `mimes:gif` or `mimes:jpg` validation while also containing a PHP payload. Always use a system-generated filename (e.g. `hashName()`) when storing uploaded files, and configure your web server to deny PHP execution inside storage directories.
+-->
+> [!WARNING]
+> 画像のバリデーションに通っても、ファイルが`.php`拡張子で保存された場合にPHPとして実行されることは防げません。GIFまたはJPEGのマジックバイトで始まるファイルは、PHPペイロードを含んでいても、`mimes:gif`または`mimes:jpg`のバリデーションに通る可能性があります。アップロードされたファイルを保存する際は、必ずシステムが生成したファイル名（例：`hashName()`）を使用し、ストレージディレクトリ内でのPHPの実行を拒否するようWebサーバを設定してください。
 
 <a name="rule-min"></a>
 <!-- #### min:_value_ -->
@@ -3020,8 +3068,12 @@ Validator::make($data, [
 ]);
 ```
 
+<!--
 > [!WARNING]
-> ユーザー制御のリクエスト入力を `ignore` メソッドに渡さないでください。代わりに、Eloquent モデル インスタンスからの自動インクリメント ID や UUID など、システムが生成した一意の ID のみを渡す必要があります。そうしないと、アプリケーションが SQL インジェクション攻撃に対して脆弱になります。
+> You should never pass any user controlled request input into the `ignore` method. Instead, you should only pass a system generated unique ID such as an auto-incrementing ID or UUID from an Eloquent model instance. Otherwise, your application will be vulnerable to an SQL injection attack.
+-->
+> [!WARNING]
+> ユーザーが制御できるリクエスト入力を`ignore`メソッドに渡してはいけません。代わりに、Eloquentモデルインスタンスの自動インクリメントIDやUUIDなど、システムが生成した一意のIDのみを渡してください。そうしないと、アプリケーションがSQLインジェクション攻撃に対して脆弱になります。
 
 <!-- Instead of passing the model key's value to the `ignore` method, you may also pass the entire model instance. Laravel will automatically extract the key from the model: -->
 モデル キーの値を `ignore` メソッドに渡す代わりに、モデル インスタンス全体を渡すこともできます。 Laravel はモデルからキーを自動的に抽出します。
@@ -3177,8 +3229,12 @@ $validator = Validator::make($data, [
 <!-- In the example above, the `email` field will only be validated if it is present in the `$data` array. -->
 上記の例では、`email` フィールドは、`$data` 配列に存在する場合にのみ検証されます。
 
+<!--
 > [!NOTE]
-> 常に存在する必要がある一方、空の値を許容するフィールドを検証する場合は、[this note on optional fields](#a-note-on-optional-fields) を確認してください。
+> If you are attempting to validate a field that should always be present but may be empty, check out [this note on optional fields](#a-note-on-optional-fields).
+-->
+> [!NOTE]
+> 常に存在する必要があるものの、空でもよいフィールドをバリデーションする場合は、[this note on optional fields](#a-note-on-optional-fields)を参照してください。
 
 <a name="complex-conditional-validation"></a>
 <!-- #### Complex Conditional Validation -->
@@ -3216,8 +3272,12 @@ $validator->sometimes(['reason', 'cost'], 'required', function (Fluent $input) {
 });
 ```
 
+<!--
 > [!NOTE]
-> クロージャーに渡される `$input` パラメーターは `Illuminate\Support\Fluent` のインスタンスとなり、検証中の入力およびファイルにアクセスするために使用できます。
+> The `$input` parameter passed to your closure will be an instance of `Illuminate\Support\Fluent` and may be used to access your input and files under validation.
+-->
+> [!NOTE]
+> クロージャに渡される`$input`パラメータは`Illuminate\Support\Fluent`のインスタンスであり、バリデーション対象の入力やファイルにアクセスするために使用できます。
 
 <a name="complex-conditional-array-validation"></a>
 <!-- #### Complex Conditional Array Validation -->
@@ -3446,11 +3506,19 @@ Validator::validate($input, [
 ]);
 ```
 
+<!--
 > [!NOTE]
-> 画像の寸法の検証に関する詳細については、[dimension rule documentation](#rule-dimensions) を参照してください。
+> More information regarding validating image dimensions may be found in the [dimension rule documentation](#rule-dimensions).
+-->
+> [!NOTE]
+> 画像の寸法のバリデーションについて詳しくは、[dimension rule documentation](#rule-dimensions)を参照してください。
 
+<!--
 > [!WARNING]
-> XSS 脆弱性の可能性があるため、デフォルトでは、`image` ルールは SVG ファイルを許可しません。 SVG ファイルを許可する必要がある場合は、`allowSvg: true` を `image` ルールに渡すことができます: `File::image(allowSvg: true)`。
+> By default, the `image` rule does not allow SVG files due to the possibility of XSS vulnerabilities. If you need to allow SVG files, you may pass `allowSvg: true` to the `image` rule: `File::image(allowSvg: true)`.
+-->
+> [!WARNING]
+> デフォルトでは、`image`ルールはXSSの脆弱性が生じる可能性があるため、SVGファイルを許可しません。SVGファイルを許可する必要がある場合は、`image`ルールに`allowSvg: true`を渡すことができます: `File::image(allowSvg: true)`。
 
 <a name="validating-files-image-dimensions"></a>
 <!-- #### Validating Image Dimensions -->
@@ -3470,8 +3538,12 @@ File::image()->dimensions(
 );
 ```
 
+<!--
 > [!NOTE]
-> 画像の寸法の検証に関する詳細については、[dimension rule documentation](#rule-dimensions) を参照してください。
+> More information regarding validating image dimensions may be found in the [dimension rule documentation](#rule-dimensions).
+-->
+> [!NOTE]
+> 画像の寸法のバリデーションについて詳しくは、[dimension rule documentation](#rule-dimensions)を参照してください。
 
 <a name="validating-passwords"></a>
 <!-- ## Validating Passwords -->
@@ -3604,8 +3676,8 @@ Password::defaults(function () {
 <!-- ## Deriving Rules From JSON Schemas -->
 ## Deriving Rules From JSON Schemas
 
-<!-- If your application describes data schemas using Laravel's [JSON Schema](/docs/13.x/ai-sdk#tool-input-schemas) builder or raw JSON Schema definitions (such as tool inputs in [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)), you may use the `JsonSchema::rules` method to automatically derive Laravel validation rules from an object schema: -->
-アプリケーションで、Laravel の [JSON Schema](/docs/13.x/ai-sdk#tool-input-schemas) ビルダや、[Laravel MCP](/docs/13.x/mcp#tool-input-schemas) のツール入力などに使われる生の JSON Schema 定義を使ってデータスキーマを記述している場合、`JsonSchema::rules` メソッドを使うと、オブジェクトスキーマから Laravel のバリデーションルールを自動的に生成できます。
+<!-- If your application describes data schemas using Laravel's [JSON Schema](/docs/13.x/ai-sdk#tools) builder or raw JSON Schema definitions (such as tool inputs in [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)), you may use the `JsonSchema::rules` method to automatically derive Laravel validation rules from an object schema: -->
+アプリケーションがLaravelの[JSON Schema](/docs/13.x/ai-sdk#tools)ビルダまたは生のJSON Schema定義（[Laravel MCP](/docs/13.x/mcp#tool-input-schemas)のツール入力など）を使用してデータスキーマを記述している場合、`JsonSchema::rules`メソッドを使用して、オブジェクトスキーマからLaravelのバリデーションルールを自動的に導出できます:
 
 ```php
 use Illuminate\JsonSchema\JsonSchema;

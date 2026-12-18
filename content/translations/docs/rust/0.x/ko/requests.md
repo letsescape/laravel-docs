@@ -268,11 +268,12 @@ Laravel의 기본 미들웨어는 비밀번호를 제외한 모든 입력값의 
 ### Query string input
 
 <!-- A search or listing page usually reads its filters from the query string, like `/products?status=archived&max_price=50`. Mark a struct with `#[laravel::query]` and take a `Query<T>` argument in your handler. It reads only the query string, ignoring any body the request has, and parses text into dates, enums, numbers, and other typed fields: -->
-검색 또는 목록 페이지는 일반적으로 `/products?status=archived&max_price=50`와 같은 쿼리 문자열에서 필터를 읽습니다. 구조체에 `#[laravel::query]`를 지정하고 핸들러에서 `Query<T>` 인자를 받으세요. 쿼리 문자열만 읽고 요청에 포함된 본문은 무시하며, 텍스트를 날짜, 열거형, 숫자 및 기타 타입이 지정된 필드로 파싱합니다:
+검색 페이지나 목록 페이지에서는 일반적으로 `/products?status=archived&max_price=50`처럼 쿼리 문자열에서 필터를 읽습니다. 구조체에 `#[laravel::query]`을 표시하고 핸들러에서 `Query<T>` 인수를 받습니다. 요청 본문은 무시하고 쿼리 문자열만 읽어 텍스트를 날짜, 열거형, 숫자 및 기타 타입이 지정된 필드로 파싱합니다:
 
 ```rust
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]

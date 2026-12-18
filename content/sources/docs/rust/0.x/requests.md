@@ -238,6 +238,7 @@ A search or listing page usually reads its filters from the query string, like `
 ```rust
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]

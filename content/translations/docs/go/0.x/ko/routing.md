@@ -810,11 +810,14 @@ signedIn.Middleware(auth.RequireVerifiedEmail{}).Resource("photos", routing.Reso
 route.Fallback(pages.NotFound)
 ```
 
-<!-- New applications end `routes/web.go` with a fallback that returns `web.Abort(http.StatusNotFound)`. A fallback in `routes/web.go` runs the `web` middleware group like the file's other routes, so unknown pages render as your Inertia [error page](inertia.md#error-pages). A fallback handles only paths under its group's prefix. For example, a fallback registered on `route.Prefix("/v2")` handles unknown paths under `/v2`, and the fallback at the end of `routes/web.go` handles everything else. -->
-새 애플리케이션의 `routes/web.go` 끝에는 `web.Abort(http.StatusNotFound)`를 반환하는 폴백이 있습니다. `routes/web.go`의 폴백은 파일 내 다른 라우트와 같은 `web` 미들웨어 그룹에서 실행되므로 알 수 없는 페이지에는 Inertia [error page](inertia.md#error-pages)가 표시됩니다. 폴백은 자신의 그룹 접두사 아래 경로만 처리합니다. 예를 들어 `route.Prefix("/v2")`에 등록한 폴백은 `/v2` 아래의 알 수 없는 경로를 처리하고, `routes/web.go` 끝의 폴백은 나머지를 처리합니다.
+<!-- New applications end `routes/web.go` with a fallback that returns `web.Abort(http.StatusNotFound)`. A fallback in `routes/web.go` runs the `web` middleware group like the file's other routes, so unknown pages render as your Inertia [error page](inertia.md#error-pages). A fallback handles only paths under its group's prefix. For example, a fallback registered on `route.Prefix("/v2")` handles unknown paths under `/v2`, and the fallback at the end of `routes/web.go` handles everything else. You don't need to write an API fallback yourself: Laravel already answers unknown paths under `/api` with a JSON `404`. -->
+새 애플리케이션의 `routes/web.go`는 `web.Abort(http.StatusNotFound)`을 반환하는 폴백으로 끝납니다. `routes/web.go`의 폴백은 해당 파일의 다른 라우트와 마찬가지로 `web` 미들웨어 그룹을 실행하므로, 알 수 없는 페이지는 Inertia [error page](inertia.md#error-pages)로 렌더링됩니다. 폴백은 해당 그룹의 접두사 아래에 있는 경로만 처리합니다. 예를 들어 `route.Prefix("/v2")`에 등록된 폴백은 `/v2` 아래의 알 수 없는 경로를 처리하고, `routes/web.go` 끝의 폴백은 나머지 모든 경로를 처리합니다. API 폴백을 직접 작성할 필요는 없습니다. Laravel이 이미 `/api` 아래의 알 수 없는 경로에 JSON `404`으로 응답합니다.
+
+<!-- A fallback handles `GET` and `HEAD` requests. Any other request to an unknown path, such as a form posted to a page that doesn't exist, gets a `404` without running the fallback or its middleware. That way, a `POST` to a missing page gets a `404` rather than a `403` from CSRF protection. Under `/api`, that `404` is JSON too. -->
+폴백은 `GET` 및 `HEAD` 요청을 처리합니다. 존재하지 않는 페이지에 폼을 전송하는 경우처럼 알 수 없는 경로에 대한 그 밖의 요청에는 폴백이나 해당 미들웨어를 실행하지 않고 `404`을 반환합니다. 따라서 존재하지 않는 페이지에 대한 `POST` 요청에는 CSRF 보호에 따른 `403` 대신 `404`을 반환합니다. `/api` 아래에서는 이 `404`도 JSON 형식입니다.
 
 <!-- Before a request reaches your fallback, Laravel serves a matching file from your application's `public` directory, if there is one. For example, a request for `/robots.txt` gets `public/robots.txt`. -->
-요청이 폴백에 도달하기 전에 Laravel은 애플리케이션의 `public` 디렉터리에서 일치하는 파일을 찾아 제공할 수 있습니다. 예를 들어 `/robots.txt` 요청에는 `public/robots.txt` 파일을 반환합니다.
+요청이 폴백에 도달하기 전에 Laravel은 애플리케이션의 `public` 디렉터리에 일치하는 파일이 있으면 해당 파일을 제공합니다. 예를 들어 `/robots.txt` 요청에는 `public/robots.txt`을 반환합니다.
 
 <a name="form-method-spoofing"></a>
 <!-- ## Form method spoofing -->

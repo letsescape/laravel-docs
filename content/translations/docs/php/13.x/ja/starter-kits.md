@@ -1,6 +1,7 @@
 <!-- # Starter Kits -->
 # Starter Kits
 
+<!--
 - [Introduction](#introduction)
 - [Creating an Application Using a Starter Kit](#creating-an-application)
 - [Available Starter Kits](#available-starter-kits)
@@ -8,6 +9,34 @@
     - [Svelte](#svelte)
     - [Vue](#vue)
     - [Livewire](#livewire)
+    - [Agent Kit](#agent-kit)
+- [Starter Kit Customization](#starter-kit-customization)
+    - [React](#react-customization)
+    - [Svelte](#svelte-customization)
+    - [Vue](#vue-customization)
+    - [Livewire](#livewire-customization)
+- [Authentication](#authentication)
+    - [Enabling and Disabling Features](#enabling-and-disabling-features)
+    - [Customizing User Creation and Password Reset](#customizing-actions)
+    - [Two-Factor Authentication](#two-factor-authentication)
+    - [Rate Limiting](#rate-limiting)
+- [Teams](#teams)
+- [WorkOS AuthKit Authentication](#workos)
+    - [Configuring Your WorkOS Starter Kit](#configuring-your-workos-starter-kit)
+- [Inertia SSR](#inertia-ssr)
+- [Community Maintained Starter Kits](#community-maintained-starter-kits)
+- [Frequently Asked Questions](#faqs)
+
+<a name="introduction"></a>
+-->
+- [Introduction](#introduction)
+- [Creating an Application Using a Starter Kit](#creating-an-application)
+- [Available Starter Kits](#available-starter-kits)
+    - [React](#react)
+    - [Svelte](#svelte)
+    - [Vue](#vue)
+    - [Livewire](#livewire)
+    - [Agent Kit](#agent-kit)
 - [Starter Kit Customization](#starter-kit-customization)
     - [React](#react-customization)
     - [Svelte](#svelte-customization)
@@ -123,7 +152,18 @@ Vue スターター キットは、Vue Composition API、TypeScript、Tailwind�
 Livewire は、PHP だけを使用して動的でリアクティブなフロントエンド UI を構築する強力な方法です。これは、主に Blade テンプレートを使用し、React、Svelte、Vue などの JavaScript 駆動の SPA フレームワークのよりシンプルな代替手段を探しているチームに最適です。
 
 <!-- The Livewire starter kit utilizes Livewire, Tailwind, and the [Flux UI](https://fluxui.dev) component library. -->
-Livewire スターター キットは、Livewire、Tailwind、および [Flux UI](https://fluxui.dev) コンポーネント ライブラリを利用します。
+Livewireスターターキットは、Livewire、Tailwind、および[Flux UI](https://fluxui.dev)コンポーネントライブラリを利用しています。
+
+<a name="agent-kit"></a>
+<!-- ### Agent Kit -->
+### Agent Kit
+
+<!-- [Agent Kit](/docs/13.x/agent-kit) is a starter kit for building AI agents that work in Slack, Telegram, and GitHub. Unlike the other starter kits, it doesn't include a web frontend or user authentication. You may create an Agent Kit application using Composer: -->
+[Agent Kit](/docs/13.x/agent-kit)は、Slack、Telegram、GitHubで動作するAIエージェントを構築するためのスターターキットです。他のスターターキットとは異なり、Webフロントエンドやユーザー認証は含まれていません。Composerを使用してAgent Kitアプリケーションを作成できます。
+
+```shell
+composer create-project laravel/agent-kit my-agent
+```
 
 <a name="starter-kit-customization"></a>
 <!-- ## Starter Kit Customization -->

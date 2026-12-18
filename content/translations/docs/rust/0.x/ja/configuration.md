@@ -96,7 +96,7 @@ if matches!(environment, Environment::Local | Environment::Staging) {
 ほとんどの設定は環境変数で指定できますが、一部の設定にはコードが必要です（たとえば、追加のキャッシュストアや2つ目のデータベース接続）。そのような設定には、`src/config/`に設定ファイルを作成してください。アプリケーションにはデータベースとCORSの設定ファイルがすでに含まれているため、それらを編集することもできます。
 
 <!-- A configuration file is a function marked `#[config::section]` that receives the environment and returns one of the framework's sections. For example, to add a second database connection for a reporting database in `src/config/database.rs`, start from `Database::from_env(env)` and register the extra connection: -->
-設定ファイルは、`#[config::section]`が付けられた関数で、環境を受け取り、フレームワークのセクションのいずれかを返します。たとえば、`src/config/database.rs`にレポート用データベースへの2つ目のデータベース接続を追加するには、`Database::from_env(env)`を起点として追加の接続を登録します:
+設定ファイルは、`#[config::section]`が付いた関数で、環境を受け取り、フレームワークのセクションのいずれかを返します。例えば、`src/config/database.rs`でレポート用データベースへの2つ目の接続を追加するには、`Database::from_env(env)`から始めて、追加の接続を登録します。
 
 ```rust
 // src/config/database.rs
@@ -109,7 +109,7 @@ fn database(env: &Env) -> Database {
 
     database.add_connection(
         "reporting",
-        ConnectionConfig::new(env.get("REPORTING_DATABASE_URL").unwrap_or_default()),
+        ConnectionConfig::new(env.get::<String>("REPORTING_DATABASE_URL").unwrap_or_default()),
     );
 
     database
@@ -117,7 +117,7 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- `Database::from_env` reads your default connection from `DB_CONNECTION`, `DATABASE_URL`, and `DB_MAX_CONNECTIONS`. The [database guide](database.md#configuration) covers connections in detail. -->
-`Database::from_env`は、`DB_CONNECTION`、`DATABASE_URL`、`DB_MAX_CONNECTIONS`からデフォルトの接続を読み取ります。接続については、[database guide](database.md#configuration)で詳しく説明しています。
+`Database::from_env`は、`DB_CONNECTION`、`DATABASE_URL`、`DB_MAX_CONNECTIONS`からデフォルトの接続を読み取ります。[database guide](database.md#configuration)では接続について詳しく説明しています。
 
 <!-- When you create a new configuration file (like `src/config/cache.rs`), add a `mod` line for it to `src/config/mod.rs`: -->
 新しい設定ファイル（`src/config/cache.rs`など）を作成したら、そのファイルに対応する`mod`行を`src/config/mod.rs`に追加してください:

@@ -368,7 +368,11 @@ impl DiscordMessage {
 #[notification::channel(name = "discord")]
 impl Discord {
     async fn send(webhook_url: String, message: DiscordMessage) -> laravel::Result<()> {
-        client::post(webhook_url).json(&message).ensure_successful().await?;
+        client::post(webhook_url)
+            .redact_url()
+            .json(&message)
+            .ensure_successful()
+            .await?;
 
         Ok(())
     }
@@ -387,7 +391,7 @@ impl Discord {
 ```
 
 <!-- `send`'s argument types become the channel's route and message types. Both must implement `Serialize` and `Deserialize`, because a queued job stores them. `send` runs in the application's context, so it may read configuration and resolve services, including a [config section](configuration.md#your-own-config-sections) that holds an API token. -->
-`send` の引数の型が、チャンネルのルートとメッセージの型になります。キューに入れられたジョブがこれらを保存するため、どちらも `Serialize` と `Deserialize` を実装する必要があります。`send` はアプリケーションのコンテキストで実行されるため、API トークンを保持する [config section](configuration.md#your-own-config-sections) を含め、設定の読み取りやサービスの解決を行えます。
+`send`の引数の型は、チャネルのルートとメッセージの型になります。キューに入れられたジョブが両方を保存するため、どちらも`Serialize`と`Deserialize`を実装する必要があります。`send`はアプリケーションのコンテキストで実行されるため、設定の読み取りや、APIトークンを保持する[config section](configuration.md#your-own-config-sections)を含むサービスの解決が可能です。
 
 <!-- The optional `check` function runs on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
 省略可能な `check` 関数は、通知が各メッセージを構築する際に、そのメッセージに対して実行されます。これにより、プロバイダーが拒否するようなメッセージは、キューワーカー上ではなく、送信するコード内やテストで失敗します。Discord の 2,000 文字という制限など、プロバイダーが文書化している制限に使用してください。

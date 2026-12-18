@@ -52,13 +52,13 @@ laravel make:migration create_posts_table
 ## Migration structure
 
 <!-- Each migration defines a single public `migrate` function that Laravel executes once per database. For example, this migration creates a `posts` table using the [schema builder](schema.md), generating the appropriate SQL for PostgreSQL, MySQL, MariaDB, or SQLite automatically: -->
-各マイグレーションは、Laravel がデータベースごとに1回実行する公開 `migrate` 関数を1つ定義します。たとえば次のマイグレーションは [schema builder](schema.md) を使って `posts` テーブルを作成し、PostgreSQL、MySQL、MariaDB、SQLite に適した SQL を自動生成します。
+各マイグレーションは、Laravelがデータベースごとに一度実行する単一の公開`migrate`関数を定義します。たとえば、次のマイグレーションは[schema builder](schema.md)を使用して`posts`テーブルを作成し、PostgreSQL、MySQL、MariaDB、SQLiteに適したSQLを自動的に生成します。
 
 ```rust
 // database/migrations/2026_10_27_143000_create_posts_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("posts", |table| {
             table.id();
@@ -74,13 +74,13 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- To see every column type, index, and constraint available on the table blueprint, check out the [Schema Builder](schema.md) guide. Migrations may also execute queries with the same [query API](database.md#raw-queries) as the rest of your application (for example, running `db::query!` to backfill a new column). Because `migrate` runs inside your application context, `config()` and container services are available as well. -->
-テーブルブループリントで利用できるすべてのカラム型、インデックス、制約については、[Schema Builder](schema.md) ガイドを参照してください。マイグレーションでは、アプリケーションの他の部分と同じ [query API](database.md#raw-queries) を使用してクエリを実行することもできます（たとえば、`db::query!` を実行して新しいカラムにデータを補完できます）。`migrate` はアプリケーションのコンテキスト内で実行されるため、`config()` やコンテナのサービスも利用できます。
+テーブルのブループリントで使用できるすべてのカラム型、インデックス、制約については、[Schema Builder](schema.md)ガイドを参照してください。マイグレーションでは、アプリケーションの他の部分と同じ[query API](database.md#raw-queries)を使ってクエリを実行することもできます（たとえば、`db::query!`を実行して新しいカラムにデータを補完できます）。`migrate`はアプリケーションのコンテキスト内で実行されるため、`config()`やコンテナのサービスも使用できます。
 
-<!-- When `migrate` accepts `&mut AnyTransaction<'_>`, Laravel wraps both your migration and its entry in the `migrations` table inside a single transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the file and re-run `migrate`. Any query executed on the migration's connection automatically participates in the transaction. -->
-`migrate` が `&mut AnyTransaction<'_>` を受け取る場合、Laravel はマイグレーションと `migrations` テーブル内の対応するエントリの両方を、単一のトランザクションで囲みます。PostgreSQL と SQLite では、マイグレーションが失敗すると、スキーマ変更が部分的に残ることなく完全にロールバックされるため、ファイルを修正して `migrate` を再実行できます。マイグレーションの接続で実行されるクエリは、すべて自動的にそのトランザクションに参加します。
+<!-- When `migrate` accepts `&mut Transaction<'_>`, Laravel wraps both your migration and its entry in the `migrations` table inside a single transaction. On PostgreSQL and SQLite, a failed migration rolls back cleanly without leaving partial schema changes behind, so you can fix the file and re-run `migrate`. Any query executed on the migration's connection automatically participates in the transaction. -->
+`migrate`が`&mut Transaction<'_>`を受け取る場合、Laravelはマイグレーションと`migrations`テーブル内のそのエントリを単一のトランザクションにまとめます。PostgreSQLとSQLiteでは、マイグレーションが失敗するとスキーマの変更が中途半端に残ることなくロールバックされるため、ファイルを修正して`migrate`を再実行できます。マイグレーションの接続で実行されるクエリはすべて、自動的にトランザクションに参加します。
 
 <!-- MySQL and MariaDB issue an implicit commit whenever a DDL statement like `CREATE TABLE` runs, so a failed migration on those engines can leave earlier statements applied. To avoid half-applied migrations on MySQL and MariaDB, keep each table change in its own migration file. -->
-MySQL と MariaDB は、`CREATE TABLE` のような DDL 文が実行されるたびに暗黙的なコミットを行うため、これらのエンジンでは、マイグレーションが失敗しても、それ以前の文が適用されたままになることがあります。MySQL と MariaDB でマイグレーションが部分的に適用されるのを避けるには、テーブルの変更をそれぞれ個別のマイグレーションファイルに記述してください。
+MySQLとMariaDBは、`CREATE TABLE`のようなDDL文が実行されるたびに暗黙的なコミットを行うため、これらのデータベースエンジンではマイグレーションが失敗しても、それ以前の文が適用されたままになることがあります。MySQLとMariaDBでマイグレーションが中途半端に適用されるのを避けるため、テーブルの変更はそれぞれ個別のマイグレーションファイルに記述してください。
 
 <a name="framework-tables"></a>
 <!-- ### Framework tables -->
@@ -119,13 +119,13 @@ laravel::cache::tables!();
 ### Changing a migration that has run
 
 <!-- Migrations are forward-only: there is no `down` function or rollback command. Rolling back a schema change in production is often unsafe because dropping tables or columns risks losing live data, so modifying or undoing a previous migration in a live application is done by writing a new forward migration (for example, dropping a column added earlier): -->
-マイグレーションは前進のみです。`down` 関数やロールバックコマンドはありません。本番環境でスキーマの変更をロールバックすることは、テーブルやカラムの削除によって稼働中のデータが失われるおそれがあるため、安全でない場合がよくあります。そのため、稼働中のアプリケーションで以前のマイグレーションを変更したり、その変更を取り消したりするには、新しい前進マイグレーションを作成します（たとえば、以前追加したカラムを削除します）。
+マイグレーションは前方への変更のみを扱います。`down`関数やロールバックコマンドはありません。本番環境でスキーマの変更をロールバックすると、テーブルやカラムの削除によって稼働中のデータが失われるおそれがあり、安全でないことが多いため、稼働中のアプリケーションで以前のマイグレーションを変更または取り消すには、新しい前方へのマイグレーションを作成します（たとえば、以前追加したカラムを削除します）。
 
 ```rust
 // database/migrations/2026_11_02_090000_drop_posts_published_at.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("posts", |table| {
             table.drop_column("published_at");
@@ -135,7 +135,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Laravel tracks each migration by its filename (without `.rs`). Once a migration has run in a shared or production environment, never edit or rename it: an edited migration will not run again, and a renamed migration will run a second time. -->
-Laravel は `.rs` を除いたファイル名で各マイグレーションを追跡します。共有環境や本番環境で一度実行したものは、編集や名前変更をしてはいけません。編集しても再実行されず、名前を変えるともう一度実行されます。
+Laravelは各マイグレーションをファイル名（`.rs`を除く）で追跡します。共有環境または本番環境で実行されたマイグレーションは、決して編集したり名前を変更したりしないでください。編集したマイグレーションは再実行されず、名前を変更したマイグレーションはもう一度実行されます。
 
 <!--
 > [!NOTE]
@@ -148,14 +148,14 @@ Laravel は `.rs` を除いたファイル名で各マイグレーションを�
 <!-- ### Running a migration without a transaction -->
 ### Running a migration without a transaction
 
-<!-- Some statements cannot execute inside a transaction, such as an [`online`](schema.md#changing-large-tables) concurrent index build on PostgreSQL, and large data backfills often need to commit in batches rather than holding a single long-running transaction. To opt out of the automatic transaction, accept `&AnyConnection` instead of `&mut AnyTransaction<'_>`: -->
-PostgreSQL の [`online`](schema.md#changing-large-tables) による並行インデックス作成など、トランザクション内で実行できない文もあります。大量のデータ補完では、長いトランザクションを維持するよりもバッチごとにコミットする必要があることもあります。自動トランザクションを無効にするには、`&mut AnyTransaction<'_>` の代わりに `&AnyConnection` を受け取ります。
+<!-- Some statements cannot execute inside a transaction, such as an [`online`](schema.md#changing-large-tables) concurrent index build on PostgreSQL, and large data backfills often need to commit in batches rather than holding a single long-running transaction. To opt out of the automatic transaction, accept `&Connection` instead of `&mut Transaction<'_>`: -->
+PostgreSQLでの[`online`](schema.md#changing-large-tables)を使用した並行インデックス構築など、一部の文はトランザクション内で実行できません。また、大量のデータを補完する場合は、単一の長時間実行されるトランザクションを維持するのではなく、バッチ単位でコミットする必要があることが多くあります。自動トランザクションを無効にするには、`&mut Transaction<'_>`の代わりに`&Connection`を受け取ります。
 
 ```rust
 // database/migrations/2026_10_27_160000_index_posts_slug.rs
-use laravel::db::AnyConnection;
+use laravel::db::Connection;
 
-pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
+pub async fn migrate(db: &Connection) -> laravel::Result<()> {
     // A failed concurrent build leaves an invalid index behind, so drop it before trying again.
     db.query("DROP INDEX CONCURRENTLY IF EXISTS posts_slug_index").statement().await?;
 
@@ -170,20 +170,20 @@ pub async fn migrate(db: &AnyConnection) -> laravel::Result<()> {
 ```
 
 <!-- Each statement commits immediately, and Laravel records the migration once `migrate` returns `Ok(())`. If a non-transactional migration fails partway through, statements that already ran remain applied and the next `migrate` run will execute the file from the top, so write these migrations to be idempotent (using `IF EXISTS` above, for example). -->
-各ステートメントは即座にコミットされ、`migrate` が `Ok(())` を返すと、Laravel はマイグレーションを記録します。トランザクションを使用しないマイグレーションが途中で失敗すると、実行済みのステートメントは適用されたままになり、次回の `migrate` の実行時にはファイルの先頭から実行されます。そのため、これらのマイグレーションは冪等になるように記述してください（たとえば、上記の `IF EXISTS` を使用します）。
+各文は直ちにコミットされ、`migrate`が`Ok(())`を返すとLaravelがマイグレーションを記録します。トランザクションを使用しないマイグレーションが途中で失敗した場合、すでに実行された文は適用されたままとなり、次回の`migrate`実行時にはファイルが先頭から実行されます。そのため、これらのマイグレーションは冪等になるように記述してください（たとえば、上記の`IF EXISTS`を使用します）。
 
 <a name="supporting-several-databases"></a>
 <!-- ### Supporting several databases -->
 ### Supporting several databases
 
 <!-- While most applications target a single database engine, packages often ship migrations that need to run on whichever database an application uses. The schema builder translates portable schema definitions for you, whereas raw SQL is sent as written. When a migration requires engine-specific SQL, branch on `tx.driver()`: -->
-多くのアプリケーションは単一のデータベースエンジンを対象としますが、パッケージのマイグレーションは利用先の任意のデータベースで動作する必要があります。スキーマビルダーは移植可能なスキーマ定義を変換しますが、生の SQL はそのまま送信されます。エンジン固有の SQL が必要な場合は `tx.driver()` で分岐します。
+ほとんどのアプリケーションは単一のデータベースエンジンを対象としますが、パッケージにはアプリケーションが使用するどのデータベースでも実行できる必要があるマイグレーションが含まれることがよくあります。スキーマビルダは移植可能なスキーマ定義を変換しますが、生の SQL は記述されたまま送信されます。マイグレーションにエンジン固有の SQL が必要な場合は、`tx.driver()`に応じて分岐します:
 
 ```rust
 // database/migrations/2026_10_28_090000_index_published_posts.rs
-use laravel::db::{AnyTransaction, Driver};
+use laravel::db::{Transaction, Driver};
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     // MySQL and MariaDB have no partial indexes, so they index every row...
     let sql = match tx.driver() {
         Driver::Postgres | Driver::Sqlite => {
@@ -257,11 +257,11 @@ Migration                                  Batch  Status
 laravel migrate:fresh
 ```
 
-<!-- `migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops functions, procedures, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext`) and their objects intact. -->
-`migrate:fresh` は、Laravel のマイグレーション以外で作成されたテーブルも含め、データベース内のすべてのテーブルを削除するため、別のアプリケーションと共有しているデータベースに対して実行することは避けてください。PostgreSQL では、インストール済みの拡張機能（`citext` など）とそのオブジェクトはそのまま残し、検索パス上のスキーマにある関数、プロシージャ、カスタム型（列挙型を含む）、ドメイン、シーケンスも削除します。
+<!-- `migrate:fresh` drops all tables in the database, including tables created outside Laravel migrations, so avoid running it against a database shared with another application. On PostgreSQL, it also drops materialized views, foreign tables, functions, procedures, aggregates, custom types (including enums), domains, and sequences in the schemas on your search path while leaving installed extensions (like `citext` or PostGIS) and their objects intact. -->
+`migrate:fresh`は、Laravel のマイグレーション以外で作成されたテーブルを含め、データベース内のすべてのテーブルを削除するため、別のアプリケーションと共有しているデータベースに対して実行することは避けてください。PostgreSQL では、検索パス上のスキーマにあるマテリアライズドビュー、外部テーブル、関数、プロシージャ、集約、カスタム型（列挙型を含む）、ドメイン、シーケンスも削除しますが、インストール済みの拡張機能（`citext`や PostGIS など）とそのオブジェクトはそのまま残します。
 
 <!-- To seed the database immediately after rebuilding it, pass `--seed` to run your [default seeder](seeding.md), or pass `--seeder=posts` to run a specific seeder: -->
-データベースを再構築した直後にシードを投入するには、`--seed` を渡して [default seeder](seeding.md) を実行するか、`--seeder=posts` を渡して特定のシーダーを実行してください。
+データベースの再構築直後にシードするには、`--seed`を渡して[default seeder](seeding.md)を実行するか、`--seeder=posts`を渡して特定のシーダを実行します:
 
 ```shell
 laravel migrate:fresh --seed

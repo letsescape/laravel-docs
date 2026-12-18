@@ -83,8 +83,8 @@ SESSION_ENCRYPT=false
 <!-- ### The database session table -->
 ### The database session table
 
-<!-- The `database` driver stores sessions in a `sessions` table. New applications include this table in their initial migration alongside the `users` table. If your application doesn't have it yet, add a [migration](migrations.md) that holds only the `session::table!` macro, which creates the table: -->
-`database` 드라이버는 `sessions` 테이블에 세션을 저장합니다. 새 애플리케이션의 초기 마이그레이션에는 `users` 테이블과 함께 이 테이블이 포함됩니다. 아직 테이블이 없다면 이를 생성하는 `session::table!` 매크로만 포함한 [migration](migrations.md)을 추가하세요.
+<!-- The `database` driver stores sessions in a `sessions` table. New applications include a migration that creates this table. If your application doesn't have it yet, add a [migration](migrations.md) that holds only the `session::table!` macro, which creates the table: -->
+`database` 드라이버는 세션을 `sessions` 테이블에 저장합니다. 새 애플리케이션에는 이 테이블을 생성하는 마이그레이션이 포함되어 있습니다. 애플리케이션에 아직 이 마이그레이션이 없다면, 테이블을 생성하는 `session::table!` 매크로만 포함된 [migration](migrations.md)을 추가합니다:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
@@ -92,17 +92,17 @@ laravel::session::table!();
 ```
 
 <!-- If you'd like to change the table (for example, storing UUIDs in `user_id` because your users use UUIDs as primary keys), replace the macro with the migration it stands for and edit it. For UUIDs, define `user_id` with `table.uuid("user_id")`: -->
-테이블을 변경하려면(예를 들어, 사용자가 UUID를 기본 키로 사용하므로 `user_id`에 UUID를 저장하는 경우), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요. UUID의 경우 `table.uuid("user_id")`를 사용하여 `user_id`을 정의하세요:
+테이블을 변경하려면(예를 들어 사용자가 UUID를 기본 키로 사용하므로 `user_id`에 UUID를 저장하려면) 매크로를 해당 마이그레이션으로 대체하고 수정합니다. UUID를 사용하려면 `table.uuid("user_id")`로 `user_id`을 정의합니다:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_sessions_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("sessions", |table| {
             table.string("id").primary();
-            table.big_integer("user_id").nullable().index();
+            table.foreign_id("user_id").nullable().index();
             table.string("ip_address").length(45).nullable();
             table.text("user_agent").nullable();
             table.long_text("payload");
@@ -113,7 +113,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Each row records the signed-in user's ID, IP address, and user agent from the session's most recent request, which makes it possible to display a list of active devices to your users. -->
-각 행은 해당 세션의 가장 최근 요청에서 로그인한 사용자의 ID, IP 주소, 사용자 에이전트를 기록하므로 사용자에게 활성 기기 목록을 표시할 수 있습니다.
+각 행에는 세션의 가장 최근 요청에서 확인된 로그인한 사용자의 ID, IP 주소, 사용자 에이전트가 기록되므로 사용자에게 활성 기기 목록을 표시할 수 있습니다.
 
 <!-- By default, the `database` driver uses your default [database connection](database.md#configuration) and a table named `sessions`. To use a different connection or table name, set `SESSION_CONNECTION` or `SESSION_TABLE`. -->
 `database` 드라이버는 기본적으로 기본 [database connection](database.md#configuration)과 `sessions` 테이블을 사용합니다. 다른 연결이나 테이블을 사용하려면 `SESSION_CONNECTION` 또는 `SESSION_TABLE`을 설정하세요.

@@ -1,6 +1,7 @@
 <!-- # Starter Kits -->
 # Starter Kits
 
+<!--
 - [Introduction](#introduction)
 - [Creating an Application Using a Starter Kit](#creating-an-application)
 - [Available Starter Kits](#available-starter-kits)
@@ -8,6 +9,34 @@
     - [Svelte](#svelte)
     - [Vue](#vue)
     - [Livewire](#livewire)
+    - [Agent Kit](#agent-kit)
+- [Starter Kit Customization](#starter-kit-customization)
+    - [React](#react-customization)
+    - [Svelte](#svelte-customization)
+    - [Vue](#vue-customization)
+    - [Livewire](#livewire-customization)
+- [Authentication](#authentication)
+    - [Enabling and Disabling Features](#enabling-and-disabling-features)
+    - [Customizing User Creation and Password Reset](#customizing-actions)
+    - [Two-Factor Authentication](#two-factor-authentication)
+    - [Rate Limiting](#rate-limiting)
+- [Teams](#teams)
+- [WorkOS AuthKit Authentication](#workos)
+    - [Configuring Your WorkOS Starter Kit](#configuring-your-workos-starter-kit)
+- [Inertia SSR](#inertia-ssr)
+- [Community Maintained Starter Kits](#community-maintained-starter-kits)
+- [Frequently Asked Questions](#faqs)
+
+<a name="introduction"></a>
+-->
+- [Introduction](#introduction)
+- [Creating an Application Using a Starter Kit](#creating-an-application)
+- [Available Starter Kits](#available-starter-kits)
+    - [React](#react)
+    - [Svelte](#svelte)
+    - [Vue](#vue)
+    - [Livewire](#livewire)
+    - [Agent Kit](#agent-kit)
 - [Starter Kit Customization](#starter-kit-customization)
     - [React](#react-customization)
     - [Svelte](#svelte-customization)
@@ -124,6 +153,17 @@ Livewire는 PHP만으로 동적이고 반응형인 프론트엔드 UI를 만들 
 
 <!-- The Livewire starter kit utilizes Livewire, Tailwind, and the [Flux UI](https://fluxui.dev) component library. -->
 Livewire 스타터 키트는 Livewire, Tailwind, [Flux UI](https://fluxui.dev) 컴포넌트 라이브러리를 사용합니다.
+
+<a name="agent-kit"></a>
+<!-- ### Agent Kit -->
+### Agent Kit
+
+<!-- [Agent Kit](/docs/13.x/agent-kit) is a starter kit for building AI agents that work in Slack, Telegram, and GitHub. Unlike the other starter kits, it doesn't include a web frontend or user authentication. You may create an Agent Kit application using Composer: -->
+[Agent Kit](/docs/13.x/agent-kit)은 Slack, Telegram, GitHub에서 작동하는 AI 에이전트를 구축하기 위한 스타터 키트입니다. 다른 스타터 키트와 달리 웹 프런트엔드나 사용자 인증을 포함하지 않습니다. Composer를 사용하여 Agent Kit 애플리케이션을 생성할 수 있습니다:
+
+```shell
+composer create-project laravel/agent-kit my-agent
+```
 
 <a name="starter-kit-customization"></a>
 <!-- ## Starter Kit Customization -->

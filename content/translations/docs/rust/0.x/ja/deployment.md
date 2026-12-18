@@ -152,18 +152,35 @@ systemd やコンテナプラットフォームなどのプロセスマネージ
 <!-- ### Limiting connections -->
 ### Limiting connections
 
-<!-- By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike or flood of slow clients can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. -->
-Laravel は、急なトラフィック増加や低速なクライアントの大量接続でサーバーのメモリを使い果たさないよう、デフォルトで同時 TCP 接続を最大8,192件に制限します。アイドル状態の keep-alive 接続と開いた [event streams](responses.md#event-streams) も含みます。上限に達すると、既存の接続が閉じるまで新しい接続は待機します。
+<!-- By default, Laravel accepts up to 8,192 concurrent TCP connections (including idle keep-alive connections and open [event streams](responses.md#event-streams)) so a sudden traffic spike can't exhaust your server's memory. Once the server reaches that limit, new connections wait until an open one closes. -->
+デフォルトでは、突然のトラフィックの急増によってサーバのメモリが枯渇しないよう、Laravelは最大8,192個の同時TCP接続を受け付けます（アイドル状態のkeep-alive接続と開いている[event streams](responses.md#event-streams)を含みます）。サーバがこの上限に達すると、新しい接続は開いている接続が閉じるまで待機します。
 
 <!-- The default works well for most applications, though you may adjust it with the `SERVER_MAX_CONNECTIONS` environment variable: -->
-デフォルト値はほとんどのアプリケーションに適していますが、`SERVER_MAX_CONNECTIONS` 環境変数で調整できます。
+デフォルト値はほとんどのアプリケーションに適していますが、環境変数`SERVER_MAX_CONNECTIONS`で調整できます。
 
 ```ini
 SERVER_MAX_CONNECTIONS=2048
 ```
 
 <!-- Lower the limit on memory-constrained servers, such as a 512 MB container, or raise it if your application holds thousands of long-lived connections open at once. You may also set `SERVER_MAX_CONNECTIONS=0` to disable the limit. -->
-512 MB のコンテナなど、メモリの限られたサーバーでは上限を下げ、長時間維持する接続を数千件同時に開く場合は上限を上げます。`SERVER_MAX_CONNECTIONS=0` を設定すると制限を無効にもできます。
+512 MBのコンテナなど、メモリに制約のあるサーバでは上限を下げ、アプリケーションが数千もの長時間維持される接続を同時に開いたままにする場合は上限を上げてください。また、`SERVER_MAX_CONNECTIONS=0`を設定して上限を無効にすることもできます。
+
+<!-- Laravel also closes connections that remain idle without sending a request for 75 seconds, without affecting active requests, [event streams](responses.md#event-streams), or upgraded connections. You may adjust this timeout in seconds with `SERVER_IDLE_TIMEOUT`, or set it to `0` to disable it: -->
+Laravelは、リクエストを送信せずに75秒間アイドル状態が続いた接続も閉じます。アクティブなリクエスト、[event streams](responses.md#event-streams)、アップグレードされた接続には影響しません。このタイムアウトは`SERVER_IDLE_TIMEOUT`で秒単位に調整するか、`0`に設定して無効にできます。
+
+```ini
+SERVER_IDLE_TIMEOUT=75
+```
+
+<!-- If a reverse proxy or load balancer sits in front of your server, keep `SERVER_IDLE_TIMEOUT` above the proxy's upstream idle timeout so the proxy does not reuse a closing connection. -->
+サーバの前段にリバースプロキシやロードバランサがある場合、プロキシが閉じかけている接続を再利用しないように、`SERVER_IDLE_TIMEOUT`をプロキシのアップストリームのアイドルタイムアウトより大きくしてください。
+
+<!-- So that slow clients can't hold connections, a request whose body stops arriving for 60 seconds fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
+低速なクライアントが接続を保持し続けないよう、リクエストボディの到着が60秒間停止すると、そのリクエストは`408`レスポンスで失敗します。不安定なモバイルネットワーク経由での大容量アップロードなど、クライアントが長い間隔を空けてボディをアップロードする場合は、`SERVER_BODY_TIMEOUT`で秒単位に時間を延ばすか、`0`に設定して上限を無効にできます。
+
+```ini
+SERVER_BODY_TIMEOUT=120
+```
 
 <a name="running-migrations"></a>
 <!-- ## Running migrations -->

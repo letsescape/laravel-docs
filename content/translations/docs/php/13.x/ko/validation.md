@@ -242,8 +242,12 @@ Laravel에 내장된 각 유효성 검증 규칙에는 애플리케이션의 `la
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/13.x/localization). -->
 또한 이 파일을 다른 언어 디렉터리로 복사해 애플리케이션 언어에 맞게 메시지를 번역할 수 있습니다. Laravel 현지화에 대해 더 알아보려면 전체 [localization documentation](/docs/13.x/localization)를 확인하세요.
 
+<!--
 > [!NOTE]
-> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel의 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령어로 게시할 수 있습니다.
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령어로 해당 파일을 게시할 수 있습니다.
 
 <a name="quick-xhr-requests-and-validation"></a>
 <!-- #### XHR Requests and Validation -->
@@ -389,8 +393,12 @@ public function rules(): array
 }
 ```
 
+<!--
 > [!NOTE]
-> `rules` 메서드 시그니처 안에서 필요한 의존성을 타입 힌트로 지정할 수 있습니다. 해당 의존성은 Laravel [service container](/docs/13.x/container)를 통해 자동으로 해결됩니다.
+> You may type-hint any dependencies you require within the `rules` method's signature. They will automatically be resolved via the Laravel [service container](/docs/13.x/container).
+-->
+> [!NOTE]
+> `rules` 메서드의 시그니처에 필요한 의존성을 타입 힌트로 지정할 수 있습니다. 의존성은 Laravel [service container](/docs/13.x/container)를 통해 자동으로 해석됩니다.
 
 <!-- So, how are the validation rules evaluated? All you need to do is type-hint the request on your controller method. The incoming form request is validated before the controller method is called, meaning you do not need to clutter your controller with any validation logic: -->
 그렇다면 유효성 검증 규칙은 어떻게 평가될까요? 컨트롤러 메서드에서 요청을 타입 힌트로 지정하기만 하면 됩니다. 들어오는 폼 요청은 컨트롤러 메서드가 호출되기 전에 유효성 검증됩니다. 즉, 컨트롤러에 유효성 검증 로직을 어지럽게 넣을 필요가 없습니다.
@@ -419,8 +427,12 @@ public function store(StorePostRequest $request): RedirectResponse
 <!-- If validation fails, a redirect response will be generated to send the user back to their previous location. The errors will also be flashed to the session so they are available for display. If the request was an XHR request, an HTTP response with a 422 status code will be returned to the user including a [JSON representation of the validation errors](#validation-error-response-format). -->
 유효성 검증에 실패하면 사용자를 이전 위치로 되돌려 보내는 리다이렉트 응답이 생성됩니다. 오류도 세션에 플래시되어 표시할 수 있게 됩니다. 요청이 XHR 요청이었다면, [JSON representation of the validation errors](#validation-error-response-format)을 포함한 422 상태 코드의 HTTP 응답이 사용자에게 반환됩니다.
 
+<!--
 > [!NOTE]
-> Inertia 기반 Laravel 프론트엔드에 실시간 폼 요청 유효성 검증을 추가해야 하나요? [Laravel Precognition](/docs/13.x/precognition)을 확인하세요.
+> Need to add real-time form request validation to your Inertia powered Laravel frontend? Check out [Laravel Precognition](/docs/13.x/precognition).
+-->
+> [!NOTE]
+> Inertia 기반 Laravel 프런트엔드에 실시간 폼 요청 유효성 검증을 추가해야 하나요? [Laravel Precognition](/docs/13.x/precognition)을 확인하세요.
 
 <a name="performing-additional-validation-on-form-requests"></a>
 <!-- #### Performing Additional Validation -->
@@ -667,8 +679,12 @@ public function authorize(): bool
 }
 ```
 
+<!--
 > [!NOTE]
-> `authorize` 메서드 시그니처 안에는 필요한 모든 의존성을 type-hint할 수 있습니다. 해당 의존성은 Laravel [service container](/docs/13.x/container)를 통해 자동으로 resolve됩니다.
+> You may type-hint any dependencies you need within the `authorize` method's signature. They will automatically be resolved via the Laravel [service container](/docs/13.x/container).
+-->
+> [!NOTE]
+> `authorize` 메서드의 시그니처에 필요한 의존성을 타입 힌트로 지정할 수 있습니다. 의존성은 Laravel [service container](/docs/13.x/container)를 통해 자동으로 해석됩니다.
 
 <a name="customizing-the-error-messages"></a>
 <!-- ### Customizing the Error Messages -->
@@ -1080,8 +1096,12 @@ Laravel의 각 내장 validation rule에는 애플리케이션의 `lang/en/valid
 <!-- In addition, you may copy this file to another language directory to translate the messages for your application's language. To learn more about Laravel localization, check out the complete [localization documentation](/docs/13.x/localization). -->
 또한 이 파일을 다른 언어 디렉터리로 복사하여 애플리케이션 언어에 맞게 메시지를 번역할 수 있습니다. Laravel 현지화에 대해 더 알아보려면 전체 [localization documentation](/docs/13.x/localization)를 확인하십시오.
 
+<!--
 > [!NOTE]
-> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel의 언어 파일을 사용자 정의하려면 `lang:publish` Artisan 명령어로 게시할 수 있습니다.
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령어로 해당 파일을 게시할 수 있습니다.
 
 <a name="custom-messages-for-specific-attributes"></a>
 <!-- #### Custom Messages for Specific Attributes -->
@@ -1112,8 +1132,12 @@ Laravel의 내장 오류 메시지 중 다수는 유효성 검증 중인 필드 
 ],
 ```
 
+<!--
 > [!NOTE]
-> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel의 언어 파일을 사용자 정의하려면 `lang:publish` Artisan 명령어로 게시할 수 있습니다.
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령어로 해당 파일을 게시할 수 있습니다.
 
 <a name="specifying-values-in-language-files"></a>
 <!-- ### Specifying Values in Language Files -->
@@ -1146,8 +1170,12 @@ The credit card number field is required when payment type is cc.
 ],
 ```
 
+<!--
 > [!NOTE]
-> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel의 언어 파일을 사용자 정의하려면 `lang:publish` Artisan 명령어로 게시할 수 있습니다.
+> By default, the Laravel application skeleton does not include the `lang` directory. If you would like to customize Laravel's language files, you may publish them via the `lang:publish` Artisan command.
+-->
+> [!NOTE]
+> 기본적으로 Laravel 애플리케이션 스켈레톤에는 `lang` 디렉터리가 포함되어 있지 않습니다. Laravel 언어 파일을 사용자 지정하려면 `lang:publish` Artisan 명령어로 해당 파일을 게시할 수 있습니다.
 
 <!-- After defining this value, the validation rule will produce the following error message: -->
 이 값을 정의한 후에는 validation rule이 다음 오류 메시지를 생성합니다:
@@ -2022,8 +2050,12 @@ Validator::fakeDnsLookups();
 'email' => ['required', 'email:rfc,dns'],
 ```
 
+<!--
 > [!WARNING]
-> `dns` 및 `spoof` validator를 사용하려면 PHP `intl` 확장이 필요합니다.
+> The `dns` and `spoof` validators require the PHP `intl` extension.
+-->
+> [!WARNING]
+> `dns` 및 `spoof` 유효성 검증기에는 PHP `intl` 확장이 필요합니다.
 
 <a name="rule-encoding"></a>
 <!-- #### encoding:*encoding_type* -->
@@ -2250,8 +2282,12 @@ Validator::make($data, [
 'photo' => ['required', 'extensions:jpg,png'],
 ```
 
+<!--
 > [!WARNING]
-> 파일을 사용자가 지정한 확장자만으로 검증하는 방식에 절대 의존해서는 안 됩니다. 이 규칙은 일반적으로 항상 [mimes](#rule-mimes) 또는 [mimetypes](#rule-mimetypes) 규칙과 함께 사용해야 합니다.
+> You should never rely on validating a file by its user-assigned extension alone. This rule should typically always be used in combination with the [mimes](#rule-mimes) or [mimetypes](#rule-mimetypes) rules.
+-->
+> [!WARNING]
+> 사용자가 지정한 확장자만으로 파일의 유효성을 검증해서는 안 됩니다. 이 규칙은 일반적으로 항상 [mimes](#rule-mimes) 또는 [mimetypes](#rule-mimetypes) 규칙과 함께 사용해야 합니다.
 
 <a name="rule-file"></a>
 <!-- #### file -->
@@ -2295,8 +2331,12 @@ Validator::make($data, [
 <!-- The file under validation must be an image (jpg, jpeg, png, bmp, gif, webp, avif, heic, or heif). -->
 유효성 검증 중인 파일은 이미지(jpg, jpeg, png, bmp, gif, webp, avif, heic 또는 heif)여야 합니다.
 
+<!--
 > [!WARNING]
-> 기본적으로 image 규칙은 XSS 취약점 가능성 때문에 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 하는 경우 `image` 규칙에 `allow_svg` 지시어를 제공할 수 있습니다(`image:allow_svg`).
+> By default, the image rule does not allow SVG files due to the possibility of XSS vulnerabilities. If you need to allow SVG files, you may provide the `allow_svg` directive to the `image` rule (`image:allow_svg`).
+-->
+> [!WARNING]
+> 기본적으로 image 규칙은 XSS 취약점의 가능성 때문에 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 한다면 `image` 규칙에 `allow_svg` 지시어를 지정할 수 있습니다(`image:allow_svg`).
 
 <a name="rule-in"></a>
 <!-- #### in:_foo_,_bar_,... -->
@@ -2369,8 +2409,12 @@ Validator::make($input, [
 'age' => ['integer:strict']
 ```
 
+<!--
 > [!WARNING]
-> 이 유효성 검증 규칙은 입력값이 "integer" 변수 타입인지 확인하지 않고, PHP의 `FILTER_VALIDATE_INT` 규칙이 허용하는 타입인지 여부만 확인합니다. 입력값이 숫자인지 검증해야 한다면 이 규칙을 [the `numeric` validation rule](#rule-numeric)과 함께 사용하십시오.
+> This validation rule does not verify that the input is of the "integer" variable type, only that the input is of a type accepted by PHP's `FILTER_VALIDATE_INT` rule. If you need to validate the input as being a number please use this rule in combination with [the `numeric` validation rule](#rule-numeric).
+-->
+> [!WARNING]
+> 이 유효성 검증 규칙은 입력이 "integer" 변수 타입인지 확인하지 않고, PHP의 `FILTER_VALIDATE_INT` 규칙에서 허용하는 타입인지 확인합니다. 입력이 숫자인지 검증해야 한다면 이 규칙을 [the `numeric` validation rule](#rule-numeric)와 함께 사용하세요.
 
 <a name="rule-ip"></a>
 <!-- #### ip -->
@@ -2497,8 +2541,12 @@ Validator::make($input, [
 <!-- This validation rule does not verify agreement between the MIME type and the extension the user assigned to the file. For example, the `mimes:png` validation rule would consider a file containing valid PNG content to be a valid PNG image, even if the file is named `photo.txt`. If you would like to validate the user-assigned extension of the file, you may use the [extensions](#rule-extensions) rule. -->
 이 유효성 검증 규칙은 MIME 타입과 사용자가 파일에 지정한 확장자가 일치하는지 확인하지 않습니다. 예를 들어 `mimes:png` 유효성 검증 규칙은 파일 이름이 `photo.txt`이더라도, 파일 내용이 유효한 PNG 콘텐츠라면 유효한 PNG 이미지로 간주합니다. 사용자가 지정한 파일 확장자를 검증하려면 [extensions](#rule-extensions) 규칙을 사용할 수 있습니다.
 
+<!--
 > [!WARNING]
-> 이미지 유효성 검증을 통과하더라도 파일을 `.php` 확장자로 저장하면 PHP로 실행될 수 있습니다. GIF 또는 JPEG 매직 바이트로 시작하는 파일은 PHP 페이로드를 포함하면서도 `mimes:gif` 또는 `mimes:jpg` 유효성 검증을 통과할 수 있습니다. 업로드한 파일을 저장할 때는 항상 시스템이 생성한 파일 이름(예: `hashName()`)을 사용하고, 웹 서버에서 스토리지 디렉터리 내 PHP 실행을 차단하도록 설정하세요.
+> Passing image validation does not prevent a file from being executed as PHP if it is stored with a `.php` extension. A file that begins with GIF or JPEG magic bytes can pass `mimes:gif` or `mimes:jpg` validation while also containing a PHP payload. Always use a system-generated filename (e.g. `hashName()`) when storing uploaded files, and configure your web server to deny PHP execution inside storage directories.
+-->
+> [!WARNING]
+> 이미지 유효성 검증을 통과하더라도 파일이 `.php` 확장자로 저장되어 있으면 PHP로 실행될 수 있습니다. GIF 또는 JPEG 매직 바이트로 시작하는 파일은 PHP 페이로드를 포함하면서도 `mimes:gif` 또는 `mimes:jpg` 유효성 검증을 통과할 수 있습니다. 업로드된 파일을 저장할 때는 항상 시스템에서 생성한 파일 이름(예: `hashName()`)을 사용하고, 스토리지 디렉터리 내에서 PHP 실행을 차단하도록 웹 서버를 설정하세요.
 
 <a name="rule-min"></a>
 <!-- #### min:_value_ -->
@@ -3014,8 +3062,12 @@ Validator::make($data, [
 ]);
 ```
 
+<!--
 > [!WARNING]
-> 사용자가 제어할 수 있는 요청 입력값을 `ignore` 메서드에 절대 전달해서는 안 됩니다. 대신 Eloquent 모델 인스턴스에서 가져온 자동 증가 ID나 UUID처럼 시스템에서 생성한 고유 ID만 전달해야 합니다. 그렇지 않으면 애플리케이션이 SQL 인젝션 공격에 취약해집니다.
+> You should never pass any user controlled request input into the `ignore` method. Instead, you should only pass a system generated unique ID such as an auto-incrementing ID or UUID from an Eloquent model instance. Otherwise, your application will be vulnerable to an SQL injection attack.
+-->
+> [!WARNING]
+> 사용자가 제어하는 요청 입력은 `ignore` 메서드에 절대 전달해서는 안 됩니다. 대신 Eloquent 모델 인스턴스의 자동 증가 ID나 UUID처럼 시스템에서 생성한 고유 ID만 전달해야 합니다. 그렇지 않으면 애플리케이션이 SQL 인젝션 공격에 취약해집니다.
 
 <!-- Instead of passing the model key's value to the `ignore` method, you may also pass the entire model instance. Laravel will automatically extract the key from the model: -->
 모델 키의 값을 `ignore` 메서드에 전달하는 대신, 전체 모델 인스턴스를 전달할 수도 있습니다. Laravel은 모델에서 키를 자동으로 추출합니다.
@@ -3171,8 +3223,12 @@ $validator = Validator::make($data, [
 <!-- In the example above, the `email` field will only be validated if it is present in the `$data` array. -->
 위 예제에서 `email` 필드는 `$data` 배열에 존재하는 경우에만 유효성 검증됩니다.
 
+<!--
 > [!NOTE]
-> 항상 존재해야 하지만 비어 있을 수 있는 필드를 검증하려는 경우, [this note on optional fields](#a-note-on-optional-fields)을 확인하십시오.
+> If you are attempting to validate a field that should always be present but may be empty, check out [this note on optional fields](#a-note-on-optional-fields).
+-->
+> [!NOTE]
+> 항상 존재해야 하지만 비어 있을 수 있는 필드의 유효성을 검증하려면 [this note on optional fields](#a-note-on-optional-fields)을 참고하세요.
 
 <a name="complex-conditional-validation"></a>
 <!-- #### Complex Conditional Validation -->
@@ -3210,8 +3266,12 @@ $validator->sometimes(['reason', 'cost'], 'required', function (Fluent $input) {
 });
 ```
 
+<!--
 > [!NOTE]
-> 클로저에 전달되는 `$input` 매개변수는 `Illuminate\Support\Fluent`의 인스턴스이며, 유효성 검증 중인 입력값과 파일에 접근하는 데 사용할 수 있습니다.
+> The `$input` parameter passed to your closure will be an instance of `Illuminate\Support\Fluent` and may be used to access your input and files under validation.
+-->
+> [!NOTE]
+> 클로저에 전달되는 `$input` 파라미터는 `Illuminate\Support\Fluent`의 인스턴스이며, 이를 사용해 유효성 검증 대상 입력과 파일에 접근할 수 있습니다.
 
 <a name="complex-conditional-array-validation"></a>
 <!-- #### Complex Conditional Array Validation -->
@@ -3440,11 +3500,19 @@ Validator::validate($input, [
 ]);
 ```
 
+<!--
 > [!NOTE]
-> 이미지 크기 유효성 검증에 대한 자세한 정보는 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
+> More information regarding validating image dimensions may be found in the [dimension rule documentation](#rule-dimensions).
+-->
+> [!NOTE]
+> 이미지 크기 유효성 검증에 관한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
 
+<!--
 > [!WARNING]
-> 기본적으로 `image` 규칙은 XSS 취약점 가능성 때문에 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 한다면 `image` 규칙에 `allowSvg: true`를 전달할 수 있습니다: `File::image(allowSvg: true)`.
+> By default, the `image` rule does not allow SVG files due to the possibility of XSS vulnerabilities. If you need to allow SVG files, you may pass `allowSvg: true` to the `image` rule: `File::image(allowSvg: true)`.
+-->
+> [!WARNING]
+> 기본적으로 `image` 규칙은 XSS 취약점이 발생할 가능성이 있으므로 SVG 파일을 허용하지 않습니다. SVG 파일을 허용해야 한다면 `image` 규칙에 `allowSvg: true`를 전달할 수 있습니다: `File::image(allowSvg: true)`.
 
 <a name="validating-files-image-dimensions"></a>
 <!-- #### Validating Image Dimensions -->
@@ -3463,8 +3531,13 @@ File::image()->dimensions(
         ->maxHeight(500)
 );
 ```
+
+<!--
 > [!NOTE]
-> 이미지 크기 유효성 검증에 대한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
+> More information regarding validating image dimensions may be found in the [dimension rule documentation](#rule-dimensions).
+-->
+> [!NOTE]
+> 이미지 크기 유효성 검증에 관한 자세한 내용은 [dimension rule documentation](#rule-dimensions)에서 확인할 수 있습니다.
 
 <a name="validating-passwords"></a>
 <!-- ## Validating Passwords -->
@@ -3597,8 +3670,8 @@ Password::defaults(function () {
 <!-- ## Deriving Rules From JSON Schemas -->
 ## Deriving Rules From JSON Schemas
 
-<!-- If your application describes data schemas using Laravel's [JSON Schema](/docs/13.x/ai-sdk#tool-input-schemas) builder or raw JSON Schema definitions (such as tool inputs in [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)), you may use the `JsonSchema::rules` method to automatically derive Laravel validation rules from an object schema: -->
-애플리케이션에서 Laravel의 [JSON Schema](/docs/13.x/ai-sdk#tool-input-schemas) 빌더 또는 원시 JSON Schema 정의(예: [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)의 도구 입력)를 사용해 데이터 스키마를 설명하는 경우, `JsonSchema::rules` 메서드를 사용하면 객체 스키마에서 Laravel 유효성 검증 규칙을 자동으로 도출할 수 있습니다.
+<!-- If your application describes data schemas using Laravel's [JSON Schema](/docs/13.x/ai-sdk#tools) builder or raw JSON Schema definitions (such as tool inputs in [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)), you may use the `JsonSchema::rules` method to automatically derive Laravel validation rules from an object schema: -->
+애플리케이션에서 Laravel의 [JSON Schema](/docs/13.x/ai-sdk#tools) 빌더 또는 원시 JSON Schema 정의(예: [Laravel MCP](/docs/13.x/mcp#tool-input-schemas)의 툴 입력)를 사용하여 데이터 스키마를 기술한다면, `JsonSchema::rules` 메서드로 객체 스키마에서 Laravel 유효성 검증 규칙을 자동으로 도출할 수 있습니다:
 
 ```php
 use Illuminate\JsonSchema\JsonSchema;
@@ -3848,5 +3921,9 @@ Validator::make($input, $rules)->passes(); // true
 php artisan make:rule Uppercase --implicit
 ```
 
+<!--
 > [!WARNING]
-> "암묵적" 규칙은 속성이 필수임을 *암시*할 뿐입니다. 누락되었거나 비어 있는 속성을 실제로 유효하지 않은 것으로 처리할지는 직접 결정해야 합니다.
+> An "implicit" rule only _implies_ that the attribute is required. Whether it actually invalidates a missing or empty attribute is up to you.
+-->
+> [!WARNING]
+> "암묵적" 규칙은 속성이 필수임을 _암시할_ 뿐입니다. 누락되었거나 비어 있는 속성을 실제로 유효하지 않게 처리할지는 직접 결정합니다.

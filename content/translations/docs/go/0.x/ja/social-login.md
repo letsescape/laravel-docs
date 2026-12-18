@@ -168,8 +168,21 @@ type User struct {
 }
 ```
 
+<!-- `Password` is now a `*string`, so `AuthPassword` returns `""` for a user without one: -->
+`Password`は`*string`になったため、パスワードを持たないユーザーに対して`AuthPassword`は`""`を返します。
+
+```go
+func (u User) AuthPassword() string {
+	if u.Password == nil {
+		return ""
+	}
+
+	return *u.Password
+}
+```
+
 <!-- Your login form keeps working for users who have a password. A user who signed up through a provider can't log in through the form until they set a password with a [password reset](passwords.md). -->
-パスワードを持つユーザーには、引き続きログインフォームが使えます。プロバイダ経由で登録したユーザーは、[password reset](passwords.md) でパスワードを設定するまでフォームからログインできません。
+パスワードを持つユーザーは、引き続きログインフォームを使用できます。プロバイダを通じて登録したユーザーは、[password reset](passwords.md)でパスワードを設定するまで、フォームからログインできません。
 
 <a name="authentication"></a>
 <!-- ## Authentication -->

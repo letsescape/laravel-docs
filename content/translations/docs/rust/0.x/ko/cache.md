@@ -106,13 +106,13 @@ laravel migrate
 ```
 
 <!-- By default, the `database` store uses your default database connection. You may point it at another connection or table using `DB_CACHE_CONNECTION` and `DB_CACHE_TABLE`, and customize locks independently with `DB_CACHE_LOCK_CONNECTION` and `DB_CACHE_LOCK_TABLE`. If you rename a table, replace the macro with the migration it stands for and change the table names to match: -->
-`database` 저장소는 기본 데이터베이스 연결을 사용합니다. `DB_CACHE_CONNECTION`과 `DB_CACHE_TABLE`로 다른 연결이나 테이블을 지정할 수 있으며, 잠금은 `DB_CACHE_LOCK_CONNECTION`과 `DB_CACHE_LOCK_TABLE`로 별도 설정할 수 있습니다. 테이블 이름을 바꾸면 매크로를 그에 해당하는 마이그레이션으로 교체하고 테이블 이름을 맞추세요.
+기본적으로 `database` 스토어는 기본 데이터베이스 연결을 사용합니다. `DB_CACHE_CONNECTION` 및 `DB_CACHE_TABLE`를 사용하여 다른 연결이나 테이블을 지정하고, `DB_CACHE_LOCK_CONNECTION` 및 `DB_CACHE_LOCK_TABLE`로 잠금을 별도로 설정할 수 있습니다. 테이블 이름을 변경하는 경우 매크로를 해당 마이그레이션으로 대체하고 테이블 이름을 일치하도록 변경합니다:
 
 ```rust
 // database/migrations/0001_01_01_000001_create_cache_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("cache", |table| {
             table.string("key").primary();
@@ -132,7 +132,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Laravel automatically prunes expired rows roughly once an hour, so no scheduled task is required. To prune expired entries immediately, run `cache:prune` (passing an optional store name to target a specific store): -->
-Laravel은 약 한 시간마다 만료된 행을 자동 정리하므로 예약 작업이 필요 없습니다. 만료 항목을 즉시 정리하려면 `cache:prune`을 실행하세요. 특정 저장소를 대상으로 하려면 선택적으로 저장소 이름을 전달합니다.
+Laravel은 만료된 행을 약 한 시간에 한 번 자동으로 정리하므로 예약된 작업이 필요하지 않습니다. 만료된 항목을 즉시 정리하려면 `cache:prune`을 실행합니다. 특정 스토어를 대상으로 하려면 선택적으로 스토어 이름을 전달합니다:
 
 ```shell
 laravel cache:prune

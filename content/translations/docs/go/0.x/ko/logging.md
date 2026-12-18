@@ -403,15 +403,17 @@ Logger: slog.New(web.LogHandler(slog.NewJSONHandler(os.Stdout, nil))),
 <!-- ### Sentry -->
 ### Sentry
 
-<!-- To send errors to [Sentry](https://sentry.io), add Sentry's Go SDK and its `slog` handler to your application: -->
-[Sentry](https://sentry.io)로 오류를 보내려면 애플리케이션에 Sentry의 Go SDK와 `slog` 핸들러를 추가하세요:
+<!-- To send errors and logs to [Sentry](https://sentry.io), add Sentry's Go SDK, its `slog` handler, and its OpenTelemetry module to your application: -->
+오류와 로그를 [Sentry](https://sentry.io)로 보내려면 Sentry의 Go SDK, `slog` 핸들러, OpenTelemetry 모듈을 애플리케이션에 추가합니다:
 
 ```shell
-go get github.com/getsentry/sentry-go github.com/getsentry/sentry-go/slog
+go get github.com/getsentry/sentry-go \
+    github.com/getsentry/sentry-go/slog \
+    github.com/getsentry/sentry-go/otel
 ```
 
-<!-- Then initialize Sentry and register its handler for errors with the `LogHandler` option in `bootstrap/app.go`: -->
-그런 다음 Sentry를 초기화하고 `bootstrap/app.go`의 `LogHandler` 옵션으로 오류용 핸들러를 등록하세요:
+<!-- Then initialize Sentry and register its `slog` handler with `LogHandler` in `bootstrap/app.go`: -->
+그런 다음 Sentry를 초기화하고 `bootstrap/app.go`에서 `slog` 핸들러를 `LogHandler`에 등록합니다:
 
 ```go
 package bootstrap
@@ -422,16 +424,19 @@ import (
 	"time"
 
 	"github.com/getsentry/sentry-go"
+	sentryotel "github.com/getsentry/sentry-go/otel"
 	sentryslog "github.com/getsentry/sentry-go/slog"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
+	"go.laravel.com/log"
 	"go.laravel.com/web"
 )
 
 func Options() laravel.Options {
 	return laravel.Options{
 		LogHandler: errorTracking,
+		Errors:     web.Errors{Report: reportError},
 
 		// ...
 	}
@@ -445,42 +450,33 @@ func errorTracking(next slog.Handler, env *config.Env) (slog.Handler, error) {
 		Dsn:         env.String("SENTRY_DSN", ""),
 		Environment: env.String("APP_ENV", "production"),
 		Transport:   transport,
+		Integrations: func(integrations []sentry.Integration) []sentry.Integration {
+			return append(integrations, sentryotel.NewOtelIntegration())
+		},
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	errors := sentryslog.Option{
-		LogLevel: []slog.Level{slog.LevelError},
+	logs := sentryslog.Option{
+		LogLevel: []slog.Level{slog.LevelInfo, slog.LevelWarn, slog.LevelError},
 	}.NewSentryHandler(context.Background())
 
-	return slog.NewMultiHandler(next, web.LogHandler(errors)), nil
+	return slog.NewMultiHandler(next, web.LogHandler(logs)), nil
 }
 ```
 
-<!-- Initialize Sentry in `LogHandler` rather than in `services.New`. Laravel builds your logger before your services, and Sentry's handler sends through the client that exists when the handler is made. The function receives your `.env` file's values, so `SENTRY_DSN` is read from there. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing, and a `SENTRY_DSN` that isn't valid stops your application from starting. -->
-Sentry는 `services.New` 대신 `LogHandler`에서 초기화하세요. Laravel은 서비스보다 먼저 로거를 생성하며, Sentry 핸들러는 핸들러가 생성될 때 존재하는 클라이언트를 통해 전송합니다. 이 함수는 `.env` 파일의 값을 전달받으므로 `SENTRY_DSN`는 해당 파일에서 읽습니다. `SENTRY_DSN`가 비어 있으면(예: 개발 및 테스트 환경) Sentry는 아무것도 전송하지 않으며, `SENTRY_DSN`가 유효하지 않으면 애플리케이션이 시작되지 않습니다.
+<!-- Initialize Sentry in `LogHandler` rather than `services.New`, because Laravel builds your logger before your services. When `SENTRY_DSN` is empty (in development and tests, for example), Sentry sends nothing. Wrapping Sentry's `slog` handler with `web.LogHandler` attaches the request ID, command, job, or task, and any [context values](#adding-context) to each log line. -->
+Laravel은 서비스를 생성하기 전에 로거를 생성하므로 `services.New`이 아닌 `LogHandler`에서 Sentry를 초기화합니다. 예를 들어 개발 및 테스트 환경에서 `SENTRY_DSN`가 비어 있으면 Sentry는 아무것도 보내지 않습니다. Sentry의 `slog` 핸들러를 `web.LogHandler`로 감싸면 각 로그 줄에 요청 ID, 명령어, 잡 또는 작업과 모든 [context values](#adding-context)이 추가됩니다.
 
-<!-- Because the error handler logs every server failure at the `error` level, failures arrive in Sentry as log lines alongside errors you log yourself. Wrapping Sentry's handler with `web.LogHandler` gives each line the request ID, the job or task, and the [values you added to the request context](#adding-context). -->
-오류 핸들러가 모든 서버 실패를 `error` 수준으로 기록하므로, 실패는 직접 기록한 오류와 함께 로그 줄로 Sentry에 전달됩니다. Sentry 핸들러를 `web.LogHandler`로 감싸면 각 로그 줄에 요청 ID, 작업 또는 태스크, 그리고 [values you added to the request context](#adding-context)가 포함됩니다.
-
-<!-- To also open a Sentry issue with a stack for each server error, send the error from your [report hook](errors.md#reporting-errors). Laravel calls the hook with each server error that a request, `r.Report`, or `laravel.Report` reports, and with the error that fails a command, a queued job, or a scheduled task. This hook tags the error with the request's ID and the values you added to the request's context: -->
-각 서버 오류에 대해 스택이 포함된 Sentry 이슈도 생성하려면 [report hook](errors.md#reporting-errors)에서 오류를 보내세요. Laravel은 요청, `r.Report`, `laravel.Report`가 보고한 각 서버 오류와 명령어, 큐에 넣은 잡, 예약 작업을 실패하게 한 오류로 이 훅을 호출합니다. 다음 훅은 오류에 요청 ID와 요청 컨텍스트에 추가한 값을 태그합니다:
+<!-- Sentry's `slog` handler only records log lines and does not open issues. To open a Sentry issue for each reported failure, forward errors from the [report hook](errors.md#reporting-errors) wired above: -->
+Sentry의 `slog` 핸들러는 로그 줄만 기록하며 이슈를 생성하지 않습니다. 보고된 실패마다 Sentry 이슈를 생성하려면 위에서 연결한 [report hook](errors.md#reporting-errors)에서 오류를 전달합니다:
 
 ```go
-package bootstrap
-
-import (
-	"context"
-
-	"github.com/getsentry/sentry-go"
-
-	"go.laravel.com/log"
-	"go.laravel.com/web"
-)
-
 func reportError(ctx context.Context, err error) {
-	sentry.WithScope(func(scope *sentry.Scope) {
+	hub := sentry.CurrentHub()
+
+	hub.WithScope(func(scope *sentry.Scope) {
 		if id := web.RequestID(ctx); id != "" {
 			scope.SetTag("request_id", id)
 		}
@@ -488,10 +484,10 @@ func reportError(ctx context.Context, err error) {
 			scope.SetTag(attr.Key, attr.Value.String())
 		}
 
-		sentry.CaptureException(err)
+		hub.Client().CaptureException(err, &sentry.EventHint{Context: ctx}, scope)
 	})
 }
 ```
 
-<!-- Then set the hook in `bootstrap/app.go` with `Errors: web.Errors{Report: reportError}`. The sync transport sends each issue before the hook returns, so an error isn't lost when a deploy stops the server right after it. To export traces to Sentry too, check out the tracing guide's section on [Sentry](tracing.md#sentry). -->
-그런 다음 `bootstrap/app.go`에서 `Errors: web.Errors{Report: reportError}`로 훅을 설정하세요. 동기 전송 방식은 훅이 반환되기 전에 각 이슈를 전송하므로, 직후 배포로 서버가 중지되어도 오류가 유실되지 않습니다. 트레이스도 Sentry로 내보내려면 트레이싱 가이드의 [Sentry](tracing.md#sentry) 절을 참고하세요.
+<!-- Passing `ctx` in `EventHint` lets the OpenTelemetry integration link each issue to the trace of the failing request, command, or job when you [export traces to Sentry](tracing.md#sentry). Using `NewHTTPSyncTransport` ensures each issue finishes sending before the hook returns, so errors aren't dropped during a shutdown or deploy. -->
+`EventHint`에 `ctx`을 전달하면 [export traces to Sentry](tracing.md#sentry)할 때 OpenTelemetry 통합이 각 이슈를 실패한 요청, 명령어 또는 잡의 트레이스에 연결할 수 있습니다. `NewHTTPSyncTransport`을 사용하면 훅이 반환되기 전에 각 이슈의 전송이 완료되므로 종료 또는 배포 중에 오류가 누락되지 않습니다.

@@ -258,8 +258,15 @@ res, err := httpclient.BasicAuth("taylor@laravel.com", "secret").Get(r, "https:/
 res, err := httpclient.Header("X-Api-Key", "your-api-key").Get(r, "https://api.example.com/events")
 ```
 
+<!-- Some services put a secret directly in the URL path, such as Discord or Slack incoming webhooks. Call `RedactURL` so traces, debug logs, and error messages keep only the URL's scheme and host (such as `https://discord.com`) instead of recording the path: -->
+DiscordやSlackの受信Webhookなど、一部のサービスではシークレットをURLパスに直接含めます。`RedactURL`を呼び出すと、トレース、デバッグログ、エラーメッセージにはパスが記録されず、URLのスキームとホスト（`https://discord.com`など）のみが残ります。
+
+```go
+_, err := httpclient.RedactURL().JSON(message).EnsureSuccessful().Post(r, webhookURL)
+```
+
 <!-- In production applications, keep keys and tokens out of your source code. Read each one from [a setting of your own](configuration.md#your-own-settings) in `services.New`, and store it on your application's services: -->
-本番アプリケーションでは、ソースコードにキーやトークンを含めないでください。`services.New` で [a setting of your own](configuration.md#your-own-settings) からそれぞれを読み取り、アプリケーションのサービスに保存します。
+本番アプリケーションでは、キーやトークンをソースコードに含めないようにしてください。それぞれを`services.New`の[a setting of your own](configuration.md#your-own-settings)から読み込み、アプリケーションのサービスに保存します。
 
 ```go
 // services/services.go

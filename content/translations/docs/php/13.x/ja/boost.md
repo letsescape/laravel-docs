@@ -61,8 +61,12 @@ php artisan boost:install
 <!-- Once Laravel Boost has been installed, you're ready to start coding with Cursor, Claude Code, or your AI agent of choice. -->
 Laravel Boost がインストールされたら、Cursor、Claude Code、または選択した AI エージェントを使用してコーディングを開始する準備が整います。
 
+<!--
 > [!NOTE]
-> `boost:install` および `boost:update` の実行時にこれらのファイルは自動的に再生成されるため、生成された MCP 設定ファイル（`.mcp.json`）、ガイドラインファイル（`CLAUDE.md`、`AGENTS.md`、`junie/` など）、`boost.json` 設定ファイルをアプリケーションの `.gitignore` に自由に追加できます。
+> Feel free to add the generated MCP configuration file (`.mcp.json`), guideline files (`CLAUDE.md`, `AGENTS.md`, `junie/`, etc.), and the `boost.json` configuration file to your application's `.gitignore`, as these files are automatically regenerated when running `boost:install` and `boost:update`.
+-->
+> [!NOTE]
+> 生成された MCP 設定ファイル（`.mcp.json`）、ガイドラインファイル（`CLAUDE.md`、`AGENTS.md`、`junie/`など）、および `boost.json` 設定ファイルは、アプリケーションの `.gitignore` に追加してかまいません。これらのファイルは、`boost:install` と `boost:update` の実行時に自動的に再生成されます。
 
 <a name="set-up-your-agents"></a>
 <!-- ### Set Up Your Agents -->
@@ -144,19 +148,30 @@ Laravel Boost は、AI エージェントが Laravel アプリケーションと
 
 <div class="overflow-auto">
 
-<!-- | Name | Notes | | -------------------- | ----------------------------------------------------------------------------------------------------------- | | Application Info | Read PHP & Laravel versions, database engine, list of ecosystem packages with versions, and Eloquent models | | Browser Logs | Read logs and errors from the browser | | Database Connections | Inspect available database connections, including the default connection | | Database Query | Execute a query against the database | | Database Schema | Read the database schema | | Get Absolute URL | Convert relative path URIs to absolute so agents generate valid URLs | | Last Error | Read the last error from the application's log files | | Read Log Entries | Read the last N log entries | | Record Rule | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it | | Search Docs | Query the Laravel hosted documentation API service to retrieve documentation based on installed packages | -->
-| 名前                 | 説明                                                                                                       |
-| -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| アプリケーション情報 | PHP と Laravel のバージョン、データベースエンジン、バージョン付きエコシステムパッケージの一覧、Eloquent モデルを読み取ります |
-| ブラウザログ         | ブラウザからログとエラーを読み取ります                                                                   |
-| データベース接続     | デフォルト接続を含む、利用可能なデータベース接続を調査します                                             |
-| データベースクエリ   | データベースに対してクエリを実行します                                                                   |
-| データベーススキーマ | データベーススキーマを読み取ります                                                                       |
-| 絶対 URL の取得      | 相対パス URI を絶対 URI に変換し、エージェントが有効な URL を生成できるようにします                       |
-| 最後のエラー         | アプリケーションのログファイルから最後のエラーを読み取ります                                             |
-| ログエントリの読み取り | 最後の N 件のログエントリを読み取ります                                                                  |
-| ルールの記録         | 将来のエージェントが継承できるよう、永続的な [project rule](#project-rules) を `.ai/rules` に記録します |
-| ドキュメントの検索   | インストール済みパッケージに基づいてドキュメントを取得するため、Laravel がホストするドキュメント API サービスにクエリを実行します |
+<!--
+| Name                 | Notes                                                                                                       |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Browser Logs         | Read logs and errors from the browser                                                                       |
+| Database Connections | Inspect available database connections, including the default connection                                    |
+| Database Query       | Execute a query against the database                                                                        |
+| Database Schema      | Read the database schema                                                                                    |
+| Get Absolute URL     | Convert relative path URIs to absolute so agents generate valid URLs                                        |
+| Last Error           | Read the last error from the application's log files                                                        |
+| Read Log Entries     | Read the last N log entries                                                                                 |
+| Record Rule          | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it                |
+| Search Docs          | Query the Laravel hosted documentation API service to retrieve documentation based on installed packages    |
+-->
+| 名前 | 説明 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- |
+| ブラウザログ | ブラウザのログとエラーを読み取ります |
+| データベース接続 | デフォルト接続を含む、利用可能なデータベース接続を確認します |
+| データベースクエリ | データベースに対してクエリを実行します |
+| データベーススキーマ | データベーススキーマを読み取ります |
+| 絶対 URL の取得 | 相対パスの URI を絶対 URI に変換し、エージェントが有効な URL を生成できるようにします |
+| 最後のエラー | アプリケーションのログファイルから最後のエラーを読み取ります |
+| ログエントリの読み取り | 直近の N 件のログエントリを読み取ります |
+| ルールの記録 | 永続的な [project rule](#project-rules) を `.ai/rules` に記録し、今後のエージェントが引き継げるようにします |
+| ドキュメント検索 | Laravel がホストするドキュメント API サービスに問い合わせ、インストール済みパッケージに基づいてドキュメントを取得します |
 
 </div>
 
@@ -229,8 +244,8 @@ Laravel Boost には、次のパッケージとフレームワークの AI ガ�
 
 </div>
 
-> [!NOTE]
-> AI ガイドラインを最新の状態に保つには、[Keeping Boost Resources Updated](#keeping-boost-resources-updated) セクションを参照してください。
+<!-- > **Note:** To keep your AI guidelines up-to-date, see the [Keeping Boost Resources Updated](#keeping-boost-resources-updated) section. -->
+> **注:** AI ガイドラインを最新の状態に保つには、[Keeping Boost Resources Updated](#keeping-boost-resources-updated)セクションを参照してください。
 
 <a name="adding-custom-ai-guidelines"></a>
 <!-- ### Adding Custom AI Guidelines -->
@@ -311,8 +326,8 @@ $result = PackageName::featureTwo($param1, $param2);
 
 </div>
 
-> [!NOTE]
-> スキルを最新の状態に保つには、[Keeping Boost Resources Updated](#keeping-boost-resources-updated) セクションを参照してください。
+<!-- > **Note:** To keep your skills up-to-date, see the [Keeping Boost Resources Updated](#keeping-boost-resources-updated) section. -->
+> **注:** スキルを最新の状態に保つには、[Keeping Boost Resources Updated](#keeping-boost-resources-updated)セクションを参照してください。
 
 <a name="custom-skills"></a>
 <!-- ### Custom Skills -->
@@ -448,8 +463,12 @@ Before planning or editing, find the row whose globs match the file's path and r
 | app/Models/** | .ai/rules/models.md |
 ```
 
+<!--
 > [!NOTE]
-> `.mcp.json` と生成されたガイドラインファイルとは異なり、チームでルールを共有できるように、`.ai/rules` ディレクトリはソース管理にコミットしてください。
+> Unlike the `.mcp.json` and generated guideline files, the `.ai/rules` directory should be committed to source control so that your rules are shared with your team.
+-->
+> [!NOTE]
+> `.mcp.json`や生成されたガイドラインファイルとは異なり、`.ai/rules`ディレクトリは、ルールをチームで共有できるようにソース管理にコミットしてください。
 
 <a name="recording-rules"></a>
 <!-- ### Recording Rules -->

@@ -83,8 +83,8 @@ SESSION_ENCRYPT=false
 <!-- ### The database session table -->
 ### The database session table
 
-<!-- The `database` driver stores sessions in a `sessions` table. New applications include this table in their initial migration alongside the `users` table. If your application doesn't have it yet, generate a [migration](migrations.md), which `make:migration` also adds to the `All` list in `database/migrations/migrations.go`: -->
-`database` 드라이버는 `sessions` 테이블에 세션을 저장합니다. 새 애플리케이션의 초기 마이그레이션에는 `users` 테이블과 함께 이 테이블이 포함됩니다. 아직 없다면 [migration](migrations.md)을 생성하세요. `make:migration`은 이를 `database/migrations/migrations.go`의 `All` 목록에도 추가합니다.
+<!-- The `database` driver stores sessions in a `sessions` table. New applications include a migration that creates this table. If your application doesn't have it yet, generate a [migration](migrations.md), which `make:migration` also adds to the `All` list in `database/migrations/migrations.go`: -->
+`database` 드라이버는 세션을 `sessions` 테이블에 저장합니다. 새 애플리케이션에는 이 테이블을 생성하는 마이그레이션이 포함되어 있습니다. 애플리케이션에 아직 이 마이그레이션이 없다면 [migration](migrations.md)를 생성하세요. `make:migration`는 이를 `database/migrations/migrations.go`의 `All` 목록에도 추가합니다:
 
 ```shell
 laravel make:migration create_sessions_table

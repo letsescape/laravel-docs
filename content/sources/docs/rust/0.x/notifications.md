@@ -324,7 +324,11 @@ impl DiscordMessage {
 #[notification::channel(name = "discord")]
 impl Discord {
     async fn send(webhook_url: String, message: DiscordMessage) -> laravel::Result<()> {
-        client::post(webhook_url).json(&message).ensure_successful().await?;
+        client::post(webhook_url)
+            .redact_url()
+            .json(&message)
+            .ensure_successful()
+            .await?;
 
         Ok(())
     }

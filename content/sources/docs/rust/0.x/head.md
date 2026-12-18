@@ -346,6 +346,7 @@ For any other schema.org type, build it dynamically with `Thing` (for example, `
 
 ```rust
 use laravel::head::schema::Schema;
+use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]

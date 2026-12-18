@@ -528,6 +528,7 @@ Here are all of the comparison and ordering methods available on typed columns:
 | Method | Columns | SQL |
 | --- | --- | --- |
 | `eq`, `ne`, `lt`, `le`, `gt`, `ge` | Every column | `=`, `<>`, `<`, `<=`, `>`, `>=` |
+| `is_distinct_from(value)` | Every column | A null-safe `<>`, such as `is distinct from` on PostgreSQL |
 | `is_in(values)`, `is_not_in(values)` | Every column | `in (...)`, `not in (...)`. An empty `is_in` matches no rows, an empty `is_not_in` matches every row, and a [subquery](#comparing-with-subqueries) matches the rows it returns |
 | `between(low, high)` | Every column | `between ... and ...` |
 | `is_null()`, `is_not_null()` | `Option<T>` columns | `is null`, `is not null` |

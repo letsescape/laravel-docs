@@ -219,6 +219,12 @@ For an API that expects a key in a header of its own, send the header with `Head
 res, err := httpclient.Header("X-Api-Key", "your-api-key").Get(r, "https://api.example.com/events")
 ```
 
+Some services put a secret directly in the URL path, such as Discord or Slack incoming webhooks. Call `RedactURL` so traces, debug logs, and error messages keep only the URL's scheme and host (such as `https://discord.com`) instead of recording the path:
+
+```go
+_, err := httpclient.RedactURL().JSON(message).EnsureSuccessful().Post(r, webhookURL)
+```
+
 In production applications, keep keys and tokens out of your source code. Read each one from [a setting of your own](configuration.md#your-own-settings) in `services.New`, and store it on your application's services:
 
 ```go

@@ -199,9 +199,9 @@ Create the join table in a [migration](migrations.md), adding a unique index on 
 
 ```rust
 // database/migrations/2026_11_07_120000_create_post_tag_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("post_tag", |table| {
             table.foreign_id("post_id").constrained().cascade_on_delete();

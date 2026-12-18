@@ -645,8 +645,8 @@ pub async fn csp_headers(request: Request, next: Next) -> Response {
 }
 ```
 
-<!-- Once set, every `<script>` and `<link>` tag that `vite(...)` and `vite_react_refresh()` emit includes `nonce="..."`. For an inline script in a template, such as applying a visitor's theme before the page paints, call `csp_nonce()`: -->
-설정 후 `vite(...)`와 `vite_react_refresh()`가 만드는 모든 `<script>`와 `<link>`에 `nonce="..."`가 붙습니다. 페이지가 표시되기 전에 테마를 적용하는 등의 인라인 스크립트에서는 `csp_nonce()`를 호출하세요.
+<!-- Once set, every `<script>` and `<link>` tag that `vite(...)` and `vite_react_refresh()` emit includes `nonce="..."`. Laravel's built-in error pages carry the nonce on their inline styles and scripts as well, so they render under the same policy. For an inline script in a template, such as applying a visitor's theme before the page paints, call `csp_nonce()`: -->
+설정한 후에는 `vite(...)`와 `vite_react_refresh()`가 출력하는 모든 `<script>` 및 `<link>` 태그에 `nonce="..."`가 포함됩니다. Laravel의 내장 오류 페이지도 인라인 스타일과 스크립트에 nonce를 포함하므로 동일한 정책에 따라 렌더링됩니다. 페이지가 그려지기 전에 방문자의 테마를 적용하는 경우처럼 템플릿에서 인라인 스크립트를 사용하려면 `csp_nonce()`를 호출합니다:
 
 ```html
 <script nonce="{{ csp_nonce() }}">

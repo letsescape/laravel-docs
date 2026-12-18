@@ -213,10 +213,11 @@ pub struct EditProfile {
 ### Enum and ID fields
 
 <!-- A form often offers a fixed set of choices, such as whether a new post is a draft or published right away. To accept one of those choices, declare the field as your own enum and derive `Enum` for it, as you would for an [enum column](models.md#enum-columns). The field then accepts only the variants' Serde names, so with `#[serde(rename_all = "snake_case")]`, `visibility=published` decodes to `Visibility::Published` and `visibility=archived` fails validation: -->
-フォームでは、新規投稿を下書きにするか即時公開するかなど、固定の選択肢を提供することがよくあります。受け取るには独自の列挙型でフィールドを宣言し、[enum column](models.md#enum-columns) と同様に `Enum` を導出します。フィールドはバリアントのSerde名だけを受け付けるため、`#[serde(rename_all = "snake_case")]` なら `visibility=published` は `Visibility::Published` になり、`visibility=archived` はバリデーションに失敗します。
+フォームでは、新しい投稿を下書きにするかすぐに公開するかなど、固定された選択肢が提示されることがよくあります。その選択肢のいずれかを受け付けるには、[enum column](models.md#enum-columns)の場合と同様に、フィールドを独自のenumとして宣言し、`Enum`をderiveします。すると、フィールドは各バリアントのSerde名のみを受け付けます。そのため、`#[serde(rename_all = "snake_case")]`では、`visibility=published`は`Visibility::Published`にデコードされ、`visibility=archived`はバリデーションに失敗します:
 
 ```rust
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -234,7 +235,7 @@ pub struct StorePost {
 ```
 
 <!-- Rules like `one_of` and `distinct` compare a variant by its Serde name, so write `one_of("draft")` rather than the variant's Rust name. -->
-`one_of` や `distinct` などのルールは、バリアントを Serde 名で比較するため、バリアントの Rust 名ではなく `one_of("draft")` と記述してください。
+`one_of`や`distinct`などのルールは、バリアントをSerde名で比較するため、バリアントのRust名ではなく`one_of("draft")`を記述します。
 
 <!-- Some applications wrap IDs in their own types, so a `CategoryId` can't be passed where a `UserId` belongs. Derive `Newtype` for such a wrapper, and the field accepts and validates the same input as the type it wraps: -->
 アプリケーションによっては、ID を独自の型でラップし、`UserId` が必要な箇所に `CategoryId` を渡せないようにしています。このようなラッパーに `Newtype` を derive すると、そのフィールドはラップしている型と同じ入力を受け付け、検証します:
@@ -969,11 +970,12 @@ pub async fn import(Authenticated(user): Authenticated<User>) -> laravel::Result
 一覧ページでは、`/issues?priority=high&assignee=7`のようにクエリ文字列からフィルターを読み取ることがよくあります。ユーザーはそれらのURLをブックマークしたり共有したりするため、フィルターに、すでに無効になった値が渡されることがあります。ブックマークを開いたユーザーには、エラーを表示するフォームのある前のページがないため、元のページにリダイレクトしても役に立ちません。無効なフィルターを除外して一覧を表示するほうが適切です。
 
 <!-- Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`. Every field with a fallback (`Option<T>`, `#[default]`, or `#[default = value]`) is lenient: if a parameter is blank, doesn't decode (for example, an unknown enum value or `assignee=abc` for an `i64`), or fails its `#[validate(..)]` rules, Laravel drops that field and uses its fallback while keeping the rest: -->
-フィルター構造体に `#[laravel::query]` を付け、`Query<T>` で抽出します。フォールバック（`Option<T>`、`#[default]`、または `#[default = value]`）を持つすべてのフィールドは、不正な値を許容します。パラメーターが空の場合、デコードできない場合（たとえば、未知の列挙型の値や、`i64` に対する `assignee=abc`）、または `#[validate(..)]` のルールを満たさない場合、Laravel はそのフィールドを破棄してフォールバックを使用し、残りのフィールドは保持します。
+フィルタの構造体に`#[laravel::query]`を指定し、`Query<T>`で抽出します。フォールバック（`Option<T>`、`#[default]`、または`#[default = value]`）を持つフィールドはすべて寛容に扱われます。パラメータが空欄である、デコードできない（たとえば、不明なenum値や`i64`に対する`assignee=abc`）、または`#[validate(..)]`ルールに失敗した場合、Laravelはそのフィールドを破棄してフォールバックを使用し、残りのフィールドは保持します:
 
 ```rust
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Enum)]
 #[serde(rename_all = "snake_case")]

@@ -394,10 +394,11 @@ head::merge(
 ```
 
 <!-- For any other schema.org type, build it dynamically with `Thing` (for example, `Thing::new("Recipe").set("name", "Pancakes")`). If you reuse a custom schema type across your application, implement `Schema` for a `Serialize` struct: -->
-그 밖의 schema.org 타입은 `Thing`을 사용해 동적으로 생성하세요(예: `Thing::new("Recipe").set("name", "Pancakes")`). 애플리케이션 전반에서 사용자 정의 스키마 타입을 재사용한다면, `Serialize` 구조체에 `Schema`을 구현하세요:
+그 밖의 schema.org 타입은 `Thing`를 사용해 동적으로 구성합니다(예: `Thing::new("Recipe").set("name", "Pancakes")`). 애플리케이션 전반에서 사용자 정의 스키마 타입을 재사용한다면 `Serialize` 구조체에 `Schema`를 구현합니다:
 
 ```rust
 use laravel::head::schema::Schema;
+use serde::Serialize;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -413,7 +414,7 @@ impl Schema for JobPosting {
 ```
 
 <!-- Omit empty fields rather than passing empty strings or `None`. In [debug mode](configuration.md#debug-mode), a schema containing an empty value fails to render and reports the offending field path; in production, Laravel logs a warning and omits the schema. -->
-빈 문자열이나 `None`을 전달하는 대신 빈 필드를 생략합니다. [debug mode](configuration.md#debug-mode)에서는 빈 값이 든 스키마가 렌더링에 실패하고 해당 필드 경로를 보고합니다. 운영 환경에서는 Laravel이 경고를 기록하고 스키마를 생략합니다.
+빈 문자열이나 `None`를 전달하는 대신 빈 필드는 생략합니다. [debug mode](configuration.md#debug-mode)에서는 빈 값이 포함된 스키마를 렌더링하지 못하고 문제가 되는 필드 경로를 보고합니다. 프로덕션에서는 Laravel이 경고를 로그에 기록하고 해당 스키마를 생략합니다.
 
 <a name="testing-the-head"></a>
 <!-- ## Testing the head -->

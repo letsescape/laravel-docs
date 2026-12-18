@@ -182,6 +182,7 @@ A form often offers a fixed set of choices, such as whether a new post is a draf
 
 ```rust
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -860,6 +861,7 @@ Mark your filter struct with `#[laravel::query]` and extract it with `Query<T>`.
 ```rust
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize, Serialize, Enum)]
 #[serde(rename_all = "snake_case")]

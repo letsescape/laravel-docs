@@ -156,13 +156,13 @@ laravel migrate
 ```
 
 <!-- If you customize `DB_QUEUE_TABLE` or `DB_QUEUE_FAILED_TABLE`, replace the macro with the migration it stands for and change the table names to match: -->
-`DB_QUEUE_TABLE` または `DB_QUEUE_FAILED_TABLE` をカスタマイズする場合は、マクロをそれが表すマイグレーションに置き換え、テーブル名を一致するように変更してください:
+`DB_QUEUE_TABLE`または`DB_QUEUE_FAILED_TABLE`をカスタマイズする場合は、マクロをそのマクロが表すマイグレーションに置き換え、それに合わせてテーブル名を変更してください。
 
 ```rust
 // database/migrations/0001_01_01_000002_create_jobs_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("jobs", |table| {
             table.id();

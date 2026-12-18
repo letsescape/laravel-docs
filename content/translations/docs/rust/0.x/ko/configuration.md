@@ -96,7 +96,7 @@ if matches!(environment, Environment::Local | Environment::Staging) {
 대부분의 설정은 환경 변수로 처리할 수 있지만, 일부 설정에는 코드가 필요합니다(예: 추가 캐시 저장소나 두 번째 데이터베이스 연결). 이러한 설정을 위해 `src/config/`에 구성 파일을 작성하세요. 애플리케이션에는 데이터베이스와 CORS용 구성 파일이 이미 포함되어 있으므로, 해당 파일을 수정할 수도 있습니다.
 
 <!-- A configuration file is a function marked `#[config::section]` that receives the environment and returns one of the framework's sections. For example, to add a second database connection for a reporting database in `src/config/database.rs`, start from `Database::from_env(env)` and register the extra connection: -->
-구성 파일은 `#[config::section]` 표시가 있는 함수로, 환경을 받아 프레임워크의 구성 섹션 중 하나를 반환합니다. 예를 들어, `src/config/database.rs`에 보고용 데이터베이스를 위한 두 번째 데이터베이스 연결을 추가하려면 `Database::from_env(env)`에서 시작하여 추가 연결을 등록하세요:
+설정 파일은 `#[config::section]`로 표시된 함수로, 환경을 전달받아 프레임워크의 섹션 중 하나를 반환합니다. 예를 들어 `src/config/database.rs`에서 보고용 데이터베이스에 대한 두 번째 데이터베이스 연결을 추가하려면 `Database::from_env(env)`에서 시작하여 추가 연결을 등록합니다:
 
 ```rust
 // src/config/database.rs
@@ -109,7 +109,7 @@ fn database(env: &Env) -> Database {
 
     database.add_connection(
         "reporting",
-        ConnectionConfig::new(env.get("REPORTING_DATABASE_URL").unwrap_or_default()),
+        ConnectionConfig::new(env.get::<String>("REPORTING_DATABASE_URL").unwrap_or_default()),
     );
 
     database
@@ -117,7 +117,7 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- `Database::from_env` reads your default connection from `DB_CONNECTION`, `DATABASE_URL`, and `DB_MAX_CONNECTIONS`. The [database guide](database.md#configuration) covers connections in detail. -->
-`Database::from_env`는 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`에서 기본 연결을 읽습니다. [database guide](database.md#configuration)에서 연결을 자세히 다룹니다.
+`Database::from_env`는 `DB_CONNECTION`, `DATABASE_URL`, `DB_MAX_CONNECTIONS`에서 기본 연결을 읽습니다. [database guide](database.md#configuration)에서 연결을 자세히 설명합니다.
 
 <!-- When you create a new configuration file (like `src/config/cache.rs`), add a `mod` line for it to `src/config/mod.rs`: -->
 새 구성 파일(예: `src/config/cache.rs`)을 만들면 `src/config/mod.rs`에 해당 파일을 위한 `mod` 줄을 추가하세요:

@@ -9,6 +9,134 @@
 
 ---
 
+<a name="v0-3-0"></a>
+<!-- ## v0.3.0 -->
+## v0.3.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### CSRF token mismatches return `403` with `middleware.ErrCSRFTokenMismatch` -->
+#### CSRF token mismatches return `403` with `middleware.ErrCSRFTokenMismatch`
+
+<!-- `middleware.ValidateCSRFToken` now rejects missing or mismatched CSRF tokens with `403 Forbidden`, `middleware.ErrCSRFTokenMismatch`, and an `X-CSRF-Error: token-mismatch` response header instead of the non-standard `419 Page Expired` status code. The built-in `419` "Page Expired" reason phrase override has also been removed because IETF `draft-ietf-httpbis-pre-denied` assigns `419` to `Purpose Declined`. -->
+`middleware.ValidateCSRFToken`は、CSRFトークンが存在しないか一致しない場合、非標準のステータスコード`419 Page Expired`ではなく、`403 Forbidden`、`middleware.ErrCSRFTokenMismatch`、および`X-CSRF-Error: token-mismatch`レスポンスヘッダを返してリクエストを拒否するようになりました。また、IETFの`draft-ietf-httpbis-pre-denied`では`419`が`Purpose Declined`に割り当てられているため、組み込みの`419`「Page Expired」理由フレーズのオーバーライドも削除されました。
+
+<!-- **What to search for:** `419` and `Page Expired` across `bootstrap/`, `handlers/`, and `tests/`. -->
+**検索対象:** `bootstrap/`、`handlers/`、`tests/`内の`419`と`Page Expired`。
+
+<!-- If you handle expired Inertia forms in `bootstrap/app.go`, match `middleware.ErrCSRFTokenMismatch` with `errors.Is` in `Errors.Render` (or `Errors.Respond`) instead of checking `res.Status == 419` so other `403` responses, such as authorization denials, are not redirected: -->
+`bootstrap/app.go`で期限切れのInertiaフォームを処理している場合は、`res.Status == 419`を確認する代わりに、`Errors.Render`（または`Errors.Respond`）内で`errors.Is`を使って`middleware.ErrCSRFTokenMismatch`に一致するかを確認してください。これにより、認可の拒否など、他の`403`レスポンスがリダイレクトされなくなります。
+
+```go
+func renderError(r *web.Request, err error) *web.Response {
+	if errors.Is(err, middleware.ErrCSRFTokenMismatch) && r.Header.Get("X-Inertia") != "" {
+		return web.Back().
+			WithStatus(http.StatusSeeOther).
+			With("status", "The page expired. Please try again.")
+	}
+
+	return nil
+}
+```
+
+<!-- Frontend code that checked for `status === 419` (such as an Inertia `httpException` listener or `fetch` handler) should check the `X-CSRF-Error` response header (`headers["x-csrf-error"] === "token-mismatch"`) instead. -->
+`status === 419`を確認していたフロントエンドコード（Inertiaの`httpException`リスナや`fetch`ハンドラなど）では、代わりに`X-CSRF-Error`レスポンスヘッダ（`headers["x-csrf-error"] === "token-mismatch"`）を確認してください。
+
+---
+
+<!-- #### Maintenance mode has been removed -->
+#### Maintenance mode has been removed
+
+<!-- Laravel no longer has a maintenance mode. The `down` and `up` commands, `laravel.IsDownForMaintenance`, and `middleware.PreventRequestsDuringMaintenance` have been removed, and the default global middleware no longer reads the down file on every request. -->
+Laravelのメンテナンスモードは廃止されました。`down`および`up`コマンド、`laravel.IsDownForMaintenance`、`middleware.PreventRequestsDuringMaintenance`が削除され、デフォルトのグローバルミドルウェアはリクエストごとにdownファイルを読み取らなくなりました。
+
+<!-- **What to search for:** `IsDownForMaintenance`, `PreventRequestsDuringMaintenance`, and `down` or `up` commands in deploy scripts and CI. -->
+**検索対象:** `IsDownForMaintenance`、`PreventRequestsDuringMaintenance`、およびデプロイスクリプトとCI内の`down`または`up`コマンド。
+
+<!-- Remove `middleware.PreventRequestsDuringMaintenance{}` if you listed it in your own middleware stack, and remove `down` and `up` from your deploy scripts. To take an application offline during a deploy, use your load balancer or hosting platform instead. -->
+独自のミドルウェアスタックに`middleware.PreventRequestsDuringMaintenance{}`を登録している場合は削除し、デプロイスクリプトから`down`と`up`を削除してください。デプロイ中にアプリケーションをオフラインにするには、代わりにロードバランサまたはホスティングプラットフォームを使用してください。
+
+---
+
+<!-- #### Your user type implements `auth.Authenticatable` -->
+#### Your user type implements `auth.Authenticatable`
+
+<!-- Authentication no longer reads your user type's `ID`, `Password`, `RememberToken`, `Email`, and `EmailVerifiedAt` fields by name. Your user type implements `auth.Authenticatable` instead, and `auth.MustVerifyEmail` if it uses [email verification](verification.md). The compiler now checks these methods wherever authentication logs a user in, so a user type that lacks one stops the build rather than panicking at the first login. `auth.RequireVerifiedEmail` is the exception: it checks for `auth.MustVerifyEmail` when a logged-in user reaches it, and panics if the type lacks it. -->
+認証処理では、ユーザー型の`ID`、`Password`、`RememberToken`、`Email`、`EmailVerifiedAt`フィールドを名前で読み取らなくなりました。代わりに、ユーザー型は`auth.Authenticatable`を実装し、[email verification](verification.md)を使用する場合は`auth.MustVerifyEmail`も実装します。コンパイラは、認証処理でユーザーをログインさせるすべての箇所でこれらのメソッドをチェックするようになりました。そのため、いずれかのメソッドがないユーザー型では、最初のログイン時にパニックになるのではなく、ビルドが停止します。`auth.RequireVerifiedEmail`は例外です。ログイン済みのユーザーがそこに到達したときに`auth.MustVerifyEmail`をチェックし、型にそれがなければパニックになります。
+
+<!-- **What to search for:** the user type passed to `auth.Session`, `auth.ModelUsers`, and `laravel.Users`, usually `models.User`. -->
+**検索対象:** `auth.Session`、`auth.ModelUsers`、`laravel.Users`に渡されるユーザー型。通常は`models.User`です。
+
+<!-- Add these methods to `models/user.go`, and import `strconv`: -->
+`models/user.go`に次のメソッドを追加し、`strconv`をインポートします。
+
+```go
+func (u User) AuthIdentifier() string {
+	return strconv.FormatInt(u.ID, 10)
+}
+
+func (u User) AuthPassword() string {
+	return u.Password
+}
+
+func (u User) AuthRememberToken() string {
+	if u.RememberToken == nil {
+		return ""
+	}
+
+	return *u.RememberToken
+}
+```
+
+<!-- If your application uses email verification, also implement `auth.MustVerifyEmail` on `User`: -->
+アプリケーションでメールアドレスの確認を使用している場合は、`User`に`auth.MustVerifyEmail`も実装します。
+
+```go
+func (u User) HasVerifiedEmail() bool {
+	return u.EmailVerifiedAt != nil
+}
+
+func (u User) EmailForVerification() string {
+	return u.Email
+}
+```
+
+<!-- Keep the value receivers. A pointer receiver doesn't satisfy the interface. If your `Password` is a `*string`, as it is for [social login](social-login.md), return `""` when it's nil. -->
+値レシーバをそのまま使用してください。ポインタレシーバはインターフェースを満たしません。[social login](social-login.md)の場合のように`Password`が`*string`である場合は、nilのときに`""`を返します。
+
+<!-- `AuthIdentifier` must return the same text for an ID as before, `fmt.Sprint` of the `ID` field, or existing sessions and remember cookies stop matching their users. `strconv.FormatInt` gives that text for an `int64` ID. -->
+`AuthIdentifier`は、IDに対して従来と同じテキスト、つまり`ID`フィールドの`fmt.Sprint`を返す必要があります。そうしないと、既存のセッションとログイン状態を記憶するCookieがユーザーと一致しなくなります。`strconv.FormatInt`は、`int64`のIDに対してそのテキストを返します。
+
+<!-- Laravel also no longer recognizes an `EmailVerified` bool field, or an `EmailVerifiedAt` of type `time.Time` or `sql.NullTime`. Whatever your fields are, `HasVerifiedEmail` now decides. -->
+Laravelは、`EmailVerified`というboolフィールドや、`time.Time`型または`sql.NullTime`型の`EmailVerifiedAt`も認識しなくなりました。フィールドがどのようなものであっても、現在は`HasVerifiedEmail`が判定します。
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Fallbacks handle only `GET` and `HEAD`.** Any other request to an unknown path, such as a form posted to a page that doesn't exist, now gets a `404` without running the fallback or its middleware, so it no longer gets a `403` from `ValidateCSRFToken`. Under the API prefix, that `404` is JSON. If a fallback must accept other methods, such as one that forwards requests to another application, register it with `route.Any("/{path...}", ..)` instead.
+- **Mounted storage disks are regular routes.** `route:list` now shows each mounted local disk as `GET|HEAD|PUT /storage/{path...}` instead of an `ANY` fallback. The route names, such as `storage.public`, don't change.
+- **Remove the CSRF workaround on the web fallback (optional).** If you added `.Without(middleware.ValidateCSRFToken{})` to the fallback in `routes/web.go`, remove it:
+-->
+- **フォールバックは`GET`と`HEAD`のみを処理します。** 存在しないページへのフォーム送信など、不明なパスへのその他のリクエストには、フォールバックやそのミドルウェアを実行せずに`404`が返されるようになりました。そのため、`ValidateCSRFToken`から`403`が返されることはなくなりました。APIプレフィックス以下では、その`404`はJSONです。リクエストを別のアプリケーションに転送するフォールバックなど、他のメソッドを受け付ける必要がある場合は、代わりに`route.Any("/{path...}", ..)`で登録してください。
+- **マウントされたストレージディスクは通常のルートです。** `route:list`には、マウントされた各ローカルディスクが`ANY`フォールバックではなく`GET|HEAD|PUT /storage/{path...}`として表示されるようになりました。`storage.public`などのルート名は変わりません。
+- **WebフォールバックのCSRF回避策を削除します（任意）。** `routes/web.go`のフォールバックに`.Without(middleware.ValidateCSRFToken{})`を追加していた場合は、削除してください。
+
+```go
+// Before
+route.Fallback(func(*web.Request) *web.Response {
+	return web.Abort(http.StatusNotFound)
+}).Without(middleware.ValidateCSRFToken{})
+
+// After
+route.Fallback(func(*web.Request) *web.Response {
+	return web.Abort(http.StatusNotFound)
+})
+```
+
+---
+
 <a name="v0-2-0"></a>
 <!-- ## v0.2.0 -->
 ## v0.2.0

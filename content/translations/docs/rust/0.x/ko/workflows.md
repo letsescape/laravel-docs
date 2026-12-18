@@ -99,13 +99,13 @@ laravel::workflow::tables!();
 ```
 
 <!-- If you'd like to change the tables (for example, to add an index), replace the macro with the migration it stands for and edit it: -->
-테이블을 변경하려면(예: 인덱스 추가), 매크로를 해당 매크로가 나타내는 마이그레이션으로 바꾸고 수정하세요:
+테이블을 변경하려면(예를 들어 인덱스를 추가하려면) 매크로를 해당 매크로가 나타내는 마이그레이션으로 대체하고 수정합니다:
 
 ```rust
 // database/migrations/2026_01_01_000000_create_workflow_tables.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("workflow_runs", |table| {
             table.string("id").length(36).primary();

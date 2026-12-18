@@ -300,8 +300,22 @@ let response = client::get("https://api.example.com/events")
     .await?;
 ```
 
+<!-- Some services put a secret directly in the URL path, such as Discord or Slack incoming webhooks. Call `redact_url` so traces, debug logs, debug output, and error messages keep only the URL's scheme and host (such as `https://discord.com`) instead of recording the path: -->
+Discord 또는 Slack 수신 웹훅처럼 일부 서비스는 URL 경로에 비밀 정보를 직접 포함합니다. 추적 정보, 디버그 로그, 디버그 출력 및 오류 메시지에 경로를 기록하는 대신 URL의 스킴과 호스트(예: `https://discord.com`)만 남기도록 `redact_url`를 호출합니다:
+
+```rust
+use laravel::http::client;
+use serde_json::json;
+
+client::post(webhook_url)
+    .redact_url()
+    .json(json!({ "content": "Deployed to production." }))
+    .ensure_successful()
+    .await?;
+```
+
 <!-- In production applications, keep API keys and tokens out of your source code by storing them in a [custom config section](configuration.md#your-own-config-sections) and injecting that section into your handler or service: -->
-프로덕션에서는 API 키와 토큰을 소스 코드에 넣지 않도록 [custom config section](configuration.md#your-own-config-sections)에 저장하고 그 설정을 핸들러나 서비스에 주입하세요.
+운영 애플리케이션에서는 API 키와 토큰을 [custom config section](configuration.md#your-own-config-sections)에 저장하고 해당 섹션을 핸들러 또는 서비스에 주입하여 소스 코드에 포함되지 않도록 합니다:
 
 ```rust
 // src/config/services.rs

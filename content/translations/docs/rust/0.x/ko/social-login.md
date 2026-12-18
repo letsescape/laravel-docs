@@ -111,13 +111,13 @@ Microsoft Entra 관리 센터에서 **앱 등록**을 열고 새 애플리케이
 ## Preparing your users table
 
 <!-- Your `users` table needs `provider` and `provider_id` columns to store each user's linked social account, and a nullable `password` column for users who sign up without a password. This migration updates the default `users` table: -->
-`users` 테이블에는 연결된 소셜 계정을 저장할 `provider`와 `provider_id` 컬럼, 비밀번호 없이 가입한 사용자를 위한 nullable `password` 컬럼이 필요합니다. 다음 마이그레이션은 기본 `users` 테이블을 갱신합니다.
+`users` 테이블에는 각 사용자에게 연결된 소셜 계정을 저장할 `provider` 및 `provider_id` 컬럼과 비밀번호 없이 가입한 사용자를 위한 nullable `password` 컬럼이 필요합니다. 다음 마이그레이션은 기본 `users` 테이블을 업데이트합니다:
 
 ```rust
 // database/migrations/2026_11_06_120000_add_social_login_to_users_table.rs
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("users", |table| {
             table.string("password").nullable().change();
@@ -131,7 +131,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 ```
 
 <!-- Then add the fields to your `User` model, and make its password an `Option`. A `Provider` field stores the provider's name, like `google` or `github`: -->
-그런 다음 `User` 모델에 필드를 추가하고 비밀번호를 `Option`로 만드세요. `Provider` 필드는 `google` 또는 `github`와 같은 프로바이더의 이름을 저장합니다:
+그런 다음 `User` 모델에 필드를 추가하고 비밀번호를 `Option`로 만듭니다. `Provider` 필드에는 `google` 또는 `github`와 같은 프로바이더의 이름이 저장됩니다:
 
 ```rust
 // src/models/user.rs
@@ -257,11 +257,11 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
         return Ok(linked);
     }
 
-    let Some(email) = profile.verified_email() else {
+    let Some(email) = profile.verified_email().map(str::to_lowercase) else {
         return Ok(None);
     };
 
-    if let Some(mut user) = User::first_where(User::email.eq(email)).await? {
+    if let Some(mut user) = User::first_where(User::email.eq(&email)).await? {
         if user.email_verified_at.is_none() {
             update!(user { password: None, email_verified_at: laravel::now() }).await?;
         }
@@ -274,8 +274,8 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
     }
 
     let user = create!(User {
-        name: profile.name.as_deref().unwrap_or(email),
-        email,
+        name: profile.name.as_deref().unwrap_or(&email),
+        email: &email,
         email_verified_at: laravel::now(),
         provider: &profile.provider,
         provider_id: &profile.id,
@@ -287,7 +287,7 @@ async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<U
 ```
 
 <!-- The handler finds a returning user by their ID at the provider, which stays the same when they change their email address there. Always look users up by `profile.provider` and `profile.id` first, and never by email alone. -->
-핸들러는 프로바이더 측 사용자 ID로 재방문 사용자를 찾습니다. 이 ID는 사용자가 프로바이더 측에서 이메일 주소를 변경해도 동일하게 유지됩니다. 항상 `profile.provider`와 `profile.id`로 사용자를 먼저 조회하고, 이메일만으로 조회해서는 안 됩니다.
+핸들러는 기존 사용자를 프로바이더의 ID로 찾습니다. 이 ID는 사용자가 해당 프로바이더에서 이메일 주소를 변경해도 그대로 유지됩니다. 항상 먼저 `profile.provider`과 `profile.id`로 사용자를 찾고, 이메일만으로 찾아서는 안 됩니다.
 
 <!-- The provider confirmed the new user's email address, so the handler marks it verified, and the user doesn't get a [verification email](verification.md). When the provider sends no verified address, the handler sends the user back to the login page with a message instead. -->
 프로바이더가 신규 사용자의 이메일을 확인했으므로 핸들러는 검증 완료로 표시하고 [verification email](verification.md)을 보내지 않습니다. 검증된 주소가 전달되지 않으면 메시지와 함께 로그인 페이지로 돌려보냅니다.
