@@ -155,6 +155,35 @@ class ProviderTests(unittest.TestCase):
             translator.translate({"source": "two"}, str)
         self.assertEqual(translator.calls, 1)
 
+    def test_budget_settles_each_response_including_repairs_and_skips_cache_hits(self):
+        replies = iter([Reply('bad', input_tokens=100, output_tokens=20),
+                        Reply('ok', input_tokens=200, output_tokens=1500)])
+        translator = self.translator(lambda *_: next(replies), max_tokens=10000)
+
+        def validate(text):
+            if text == 'bad':
+                raise SyncError('invalid_json', 'invalid')
+            return text
+
+        self.assertEqual(translator.translate({}, validate), 'ok')
+        self.assertEqual(translator.translate({}, validate), 'ok')
+        with self.assertRaisesRegex(SyncError, '토큰 한도'):
+            translator.translate({'source': 'next'}, validate)
+        self.assertEqual(translator.calls, 2)
+        self.assertEqual(translator.tokens, 1820)
+        self.assertGreater(translator.reserved_tokens, translator.max_tokens)
+
+    def test_budget_keeps_reservation_for_incomplete_usage(self):
+        for inputs, outputs in [(None, None), (50, None), (None, 20), (-1, 20)]:
+            with self.subTest(inputs=inputs, outputs=outputs):
+                reply = Reply('ok', input_tokens=inputs, output_tokens=outputs)
+                translator = self.translator(lambda *_: reply, max_tokens=10000)
+                translator.translate({'id': [inputs, outputs]}, str)
+                with self.assertRaisesRegex(SyncError, '토큰 한도'):
+                    translator.translate({'source': 'next'}, str)
+                self.assertEqual(translator.calls, 1)
+                self.assertEqual(translator.tokens, translator.reserved_tokens)
+
     def test_oversize_never_calls_adapter(self):
         translator = self.translator(lambda *_: self.fail("called"))
         with self.assertRaisesRegex(SyncError, "분할"):
@@ -170,6 +199,7 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(translator.calls, 3)
         self.assertTrue(translator.attempts[0]['uncertain'])
         self.assertEqual(translator.attempts[0]['request_id'], 'request-1')
+        self.assertEqual(translator.tokens, translator.reserved_tokens)
         def delayed(*_):
             raise ProviderError('http_429', retry=True, delay=120)
         translator = Translator(self.primary, cache=self.cache, adapter=delayed, clock=lambda: 0,
@@ -338,8 +368,12 @@ Path(args[args.index('--output-last-message')+1]).write_text('translated')
         }
         for name, body in responses.items():
             with self.subTest(provider=name):
+                body["usage"] = ({"prompt_tokens": 100, "completion_tokens": 20} if name == "openrouter"
+                                 else {"input_tokens": 100, "output_tokens": 20})
                 adapter, config, requests = self.api(httpx.Response(200, json=body), name)
-                self.assertEqual(adapter(config, "prompt", 1).text, "ok")
+                reply = adapter(config, "prompt", 1)
+                self.assertEqual(reply.text, "ok")
+                self.assertEqual((reply.input_tokens, reply.output_tokens), (100, 20))
                 self.assertEqual(len(requests), 1)
                 if name == "openrouter":
                     payload = json.loads(requests[0].content)

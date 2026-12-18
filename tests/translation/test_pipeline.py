@@ -156,6 +156,23 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(fixed, result)
                     self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
 
+    def test_warning_repair_identifies_missing_japanese_emphasis(self):
+        source = '> [!WARNING]\n> This rule only _implies_ that the attribute is required.\n'
+        translator = self.translator()
+
+        def adapter(config, prompt, timeout):
+            if translator.calls == 1:
+                return Reply(json.dumps({'0': '> ⟦P0⟧\n> 必須であることを_示す_だけです。'}))
+            self.assertIn('field 0', prompt)
+            self.assertIn('*text*', prompt)
+            return Reply(json.dumps({'0': '> ⟦P0⟧\n> 必須であることを*示す*だけです。'}))
+
+        translator.adapter = adapter
+        result, _ = render(source, version='13.x', locale='ja', framework='php',
+                           document='validation.md', translator=translator)
+        self.assertIn('> [!WARNING]\n> 必須であることを*示す*だけです。', result)
+        self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
+
     def test_inline_signature_allows_reordering_but_preserves_protected_values(self):
         source = 'Use **only** `run` with [guide](guide.md), ![icon](icon.png) and <kbd>A</kbd>.'
         reordered = '<kbd>A</kbd> ![아이콘](icon.png) [안내](guide.md) `run` **만** 사용합니다.'

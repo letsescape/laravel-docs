@@ -156,7 +156,8 @@ def run_units(selections, *, root: Path, cache: Path, translator, mode: str = "r
         report["cli_calls"] = sum(a["provider"] == "cli" for a in translator.attempts)
         report["attempts"] = translator.attempts
         report["reused_chunks"] = translator.reused
-        report["reserved_tokens"] = translator.tokens
+        report["reserved_tokens"] = translator.reserved_tokens
+        report["budget_tokens"] = translator.tokens
         report["exit_code"] = int(any(u["status"] in {"failed", "incomplete"} for u in report["units"]))
         return report
     finally:
@@ -180,7 +181,7 @@ def parser():
     cli.add_argument("--max-calls", type=int, default=100)
     cli.add_argument("--max-unit-calls", type=int, default=60)
     cli.add_argument("--max-tokens", type=int, default=1000000,
-                     help="실행 전체의 보수적 토큰 예약 한도 (provider 사용량과 다름)")
+                     help="실행 전체의 토큰 한도 (사용량을 확인할 수 없는 요청은 예약량으로 계산)")
     cli.add_argument("--seconds", type=int, default=3000)
     cli.add_argument("--input-report", type=Path)
     cli.add_argument("--checkout", type=Path)

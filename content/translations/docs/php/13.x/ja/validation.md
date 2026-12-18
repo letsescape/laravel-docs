@@ -3855,5 +3855,9 @@ Validator::make($input, $rules)->passes(); // true
 php artisan make:rule Uppercase --implicit
 ```
 
+<!--
+> [!WARNING]
+> An "implicit" rule only _implies_ that the attribute is required. Whether it actually invalidates a missing or empty attribute is up to you.
+-->
 > [!WARNING]
 > 「暗黙の」ルールは、属性が必須であることを _暗黙的に示す_ だけです。欠落している属性または空の属性を実際に無効にするかどうかは、ユーザー次第です。

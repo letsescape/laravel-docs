@@ -195,8 +195,8 @@ class ApiAdapter:
             input_tokens = usage.get("input_tokens", usage.get("prompt_tokens"))
             output_tokens = usage.get("output_tokens", usage.get("completion_tokens"))
             return Reply(result, request_id or str(data.get("id", ""))[:200],
-                         int(input_tokens) if input_tokens is not None else None,
-                         int(output_tokens) if output_tokens is not None else None)
+                         input_tokens if type(input_tokens) is int else None,
+                         output_tokens if type(output_tokens) is int else None)
         except ProviderError as exc:
             exc.http_status = response.status_code
             raise
@@ -273,7 +273,7 @@ class Translator:
         self.providers, self.cache, self.adapter = (primary, *backups), cache, adapter
         self.max_calls, self.max_tokens = max_calls, max_tokens
         self.clock, self.sleep, self.deadline = clock, sleep, clock() + seconds
-        self.calls = self.tokens = self.reused = 0
+        self.calls = self.tokens = self.reserved_tokens = self.reused = 0
         self.attempts = []
         self.context = {}
 
@@ -315,6 +315,7 @@ class Translator:
                     raise SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
                 self.calls += 1
                 self.tokens += reserved
+                self.reserved_tokens += reserved
                 event = {**self.context, **{k: payload[k] for k in ("document", "locale", "id") if k in payload},
                          "translation_id": key[:16], "provider": config.name, "model": config.model,
                          "attempt": index * 2 + provider_attempt, "provider_attempt": provider_attempt,
@@ -323,6 +324,10 @@ class Translator:
                 started = self.clock()
                 try:
                     reply = self.adapter(config, request, min(config.timeout, remaining))
+                    # 번역 검증에 실패한 응답도 토큰을 사용한다. 사용량이 불완전하면 예약량을 유지한다.
+                    if (reply.input_tokens is not None and reply.input_tokens >= 0
+                            and reply.output_tokens is not None and reply.output_tokens >= 0):
+                        self.tokens += reply.input_tokens + reply.output_tokens - reserved
                     event.update(request_id=safe_detail(reply.request_id), input_tokens=reply.input_tokens,
                                  output_tokens=reply.output_tokens, duration_ms=round((self.clock() - started) * 1000))
                     try:

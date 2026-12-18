@@ -529,7 +529,12 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             for item in pending:
                 key = str(item["index"])
                 result = restore(values[key], item["protected"])
-                if signature(result) != signature(item["body"]):
+                expected = signature(item["body"])
+                actual = signature(result)
+                if actual.count(["em_open"]) < expected.count(["em_open"]):
+                    raise SyncError("markdown_structure", f"field {key}: missing italic emphasis. "
+                                    "Use *text* when underscores touch adjacent letters.")
+                if actual != expected:
                     raise SyncError("markdown_structure", f"번역이 Markdown 구조를 변경했습니다: {key}")
                 restored[key] = result
             return restored

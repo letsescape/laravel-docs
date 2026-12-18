@@ -313952,7 +313952,7 @@
     "validation.md": {
       "locales": {
         "ja": {
-          "output_hash": "1a0ddc5efde9741252eb6a18d4394c66ee6b23066021970d644c98455c4f9b2e",
+          "output_hash": "177c61975ed39135ab867333a6acddc3e2c3cf7d88be5c20b9b3c46b93324d1c",
           "policy": 3,
           "source_hash": "0c6a3613974f0b48d9ff16772be95179bc6411eb7b986fae25848eba851fe993",
           "units": [
@@ -320237,11 +320237,11 @@
               "start": 169388
             },
             {
-              "end": 169537,
+              "end": 169702,
               "id": "6d666f155747ddff3b06-785",
               "input": "ec52662354808108bd07cdbb5320b5d701a4b518c9cda048768e3299a8cc469f",
-              "output_hash": "93b6c8bf852cf2069ccf05ee4a72eb59b6b2982c2f17fcc2d928464caf61372b",
-              "reusable": false,
+              "output_hash": "bd9a902f18d43e153263715d452e101f1a099f70a0218410527c6e4d5b9676b4",
+              "reusable": true,
               "start": 169445
             }
           ]
