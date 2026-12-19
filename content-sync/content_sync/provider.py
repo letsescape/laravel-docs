@@ -34,7 +34,8 @@ PRESERVED_NAMES = frozenset((
     "Amazon Cashier-Paddle IDs PHP REPL AWS S3 EC2 SQS SES GCP JWT SAML OIDC JSON JSON-LD YAML CSV XML HTML CSS SQL "
     "REST RPC MIME UTF-8 UUID ULID RFC API URL URI HTTP HTTPS SSL TLS TCP UDP IP DNS FTP SSH CLI GUI IDE SPA SSR CSR "
     "ORM DTO MVC CRUD ACID XSS CSRF CORS SSO MFA 2FA RBAC ACL ID JS TS MD GET POST PUT PATCH DELETE HEAD OPTIONS MCP AI LLM SDK"
-).split()) | {"SQL Server", "Google Cloud"}
+).split()) | {"SQL Server", "Google Cloud", "Laravel Cloud", "Anthropic", "OpenAI", "Gemini", "xAI",
+              "Ollama", "ElevenLabs", "TypeSafe"}
 
 
 @dataclass(frozen=True)

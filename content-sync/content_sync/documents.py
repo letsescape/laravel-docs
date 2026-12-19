@@ -12,7 +12,7 @@ from urllib.parse import urlsplit, urlunsplit
 from markdown_it import MarkdownIt
 
 from .common import SyncError, digest, fingerprint
-from .provider import Translator, translated_fields
+from .provider import PRESERVED_NAMES, Translator, translated_fields
 
 
 PARSER = MarkdownIt("commonmark", {"html": True}).enable("table")
@@ -436,6 +436,13 @@ def matching_records(units: list[Unit], old_units: list[Unit], records: list[dic
     return matches
 
 
+def needs_translation(masked: str, *, table_row: bool = False) -> bool:
+    text = re.sub(r"⟦P\d+⟧", "", masked)
+    if table_row:
+        text = "".join(cell for cell in text.split("|") if cell.strip() not in PRESERVED_NAMES)
+    return any(char.isalpha() for char in text)
+
+
 def translate_table(body: str, translator: Translator, payload: dict) -> str:
     lines = body.splitlines()
     if len(lines) < 2:
@@ -468,6 +475,8 @@ def translate_table(body: str, translator: Translator, payload: dict) -> str:
         if index == 1:
             continue
         masked, protected = protect(line)
+        if not needs_translation(masked, table_row=True):
+            continue
         key = str(index)
         row_size = len(json.dumps({key: masked, "numbers": number_context({key: protected})}, ensure_ascii=False).encode())
         if pending and size + row_size > 12000:
@@ -594,7 +603,9 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             masked, protected = protect(body)
             context = unit_context(units, index)
             trailing = unit.text[len(unit.text.rstrip()):]
-            if unit.kind == "table":
+            if not needs_translation(masked):
+                output = unit.text
+            elif unit.kind == "table":
                 flush()
                 payload = {"locale": locale, "framework": framework, "document": document, **context}
                 translated = translate_table(body, translator, payload)

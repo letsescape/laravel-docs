@@ -250,6 +250,27 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(repeated, result)
         self.assertEqual(translator.calls, 1)
 
+    def test_table_skips_model_rows_but_translates_headers_and_prose(self):
+        source = ('| Provider | Model |\n| --- | --- |\n| Laravel Cloud | `model-1` |\n'
+                  '| Anthropic | `model-2` |\n| ElevenLabs | - |\n| Gemini | Run task. |')
+        translator = self.translator()
+        def adapter(config, prompt, timeout):
+            payload = json.loads(next(line for line in reversed(prompt.splitlines()) if line.startswith('{')))
+            self.assertEqual(payload['fields'], {'0': '| Provider | Model |', '5': '| Gemini | Run task. |'})
+            return Reply(json.dumps({'0': '| 프로바이더 | 모델 |', '5': '| Gemini | 작업을 실행합니다. |'}))
+        translator.adapter = adapter
+        result = translate_table(source, translator, {'locale': 'ko'})
+        self.assertEqual(result, source.replace('Provider | Model', '프로바이더 | 모델')
+                         .replace('Run task.', '작업을 실행합니다.'))
+
+    def test_protected_toc_with_trailing_anchor_skips_translation(self):
+        source = '# Events\n\n- [Introduction](#intro)\n    - [Events](#events)\n\n<a name="intro"></a>\n## Introduction\n'
+        translator = self.translator()
+        result, _ = render(source, version='0.x', locale='ja', framework='go',
+                           document='events.md', translator=translator)
+        self.assertEqual(translator.calls, 0)
+        self.assertEqual(without_annotations(result, source), source)
+
     def test_large_table_splits_batches_and_preserves_each_row(self):
         source = '| Method | Description |\n| --- | --- |\n' + ''.join(
             f'| `task{index}()` | Run task. {"More details. " * 40}|\n' for index in range(60))
