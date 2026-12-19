@@ -1166,7 +1166,7 @@ protected function makeAllSearchableUsing(Builder $query): Builder
 > When using a queue to batch import models, relationships eager loaded by the `makeAllSearchableUsing` method are [retrieved again in their entirety](/docs/13.x/queues#handling-relationships) when the job is processed, so any constraints applied to them are lost. If you need to constrain a relationship, eager load it in the [`makeSearchableUsing`](#modifying-records-before-importing) method instead, which runs within the job.
 -->
 > [!WARNING]
-> 큐를 사용하여 모델을 일괄 임포트할 때 `makeAllSearchableUsing` 메서드로 지연 즉시 로딩한 연관관계는 잡이 처리될 때 [retrieved again in their entirety](/docs/13.x/queues#handling-relationships)되므로, 해당 연관관계에 적용한 제약 조건이 모두 사라집니다. 연관관계에 제약 조건을 적용해야 한다면 대신 잡 내에서 실행되는 [`makeSearchableUsing`](#modifying-records-before-importing) 메서드에서 즉시 로딩하세요.
+> 큐를 사용해 모델을 일괄 가져오면 `makeAllSearchableUsing` 메서드에서 미리 로드한 연관관계는 작업 처리 시 전체가 다시 조회됩니다([retrieved again in their entirety](/docs/13.x/queues#handling-relationships)). 따라서 적용했던 제약 조건이 사라집니다. 연관관계에 제약 조건을 적용하려면 작업 내에서 실행되는 [`makeSearchableUsing`](#modifying-records-before-importing) 메서드에서 대신 미리 로드하세요.
 
 <a name="adding-records"></a>
 <!-- ### Adding Records -->
@@ -1376,7 +1376,7 @@ public function shouldBeSearchable(): bool
 > The `shouldBeSearchable` method is not applicable when using Scout's "database" engine, as all searchable data is always stored in the database. To achieve similar behavior when using the database engine, you should use [where clauses](#where-clauses) instead.
 -->
 > [!WARNING]
-> Scout의 "database" 엔진을 사용할 때는 검색 가능한 모든 데이터가 항상 데이터베이스에 저장되므로 `shouldBeSearchable` 메서드를 적용할 수 없습니다. database 엔진을 사용하면서 비슷한 동작을 구현하려면 대신 [where clauses](#where-clauses)를 사용해야 합니다.
+> `shouldBeSearchable` 메서드는 Scout의 "database" 엔진을 사용할 때 적용되지 않습니다. 검색 가능한 데이터가 모두 항상 데이터베이스에 저장되기 때문입니다. 데이터베이스 엔진에서 비슷한 동작을 구현하려면 대신 [where clauses](#where-clauses)를 사용해야 합니다.
 
 <a name="searching"></a>
 <!-- ## Searching -->
@@ -1616,7 +1616,7 @@ $orders = Order::search('Star Trek')->onlyTrashed()->get();
 > When a soft deleted model is permanently deleted using `forceDelete`, Scout will remove it from the search index automatically.
 -->
 > [!NOTE]
-> 소프트 삭제된 모델을 `forceDelete`를 사용하여 영구 삭제하면 Scout가 검색 인덱스에서도 해당 모델을 자동으로 제거합니다.
+> 소프트 삭제된 모델을 `forceDelete`로 영구 삭제하면 Scout가 검색 인덱스에서 자동으로 제거합니다.
 
 <a name="customizing-engine-searches"></a>
 <!-- ### Customizing Engine Searches -->

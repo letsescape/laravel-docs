@@ -82,7 +82,7 @@ Laravel의 큐 설정 옵션은 애플리케이션의 `config/queue.php` 설정 
 > Laravel Horizon is a beautiful dashboard and configuration system for your Redis powered queues. Check out the full [Horizon documentation](/docs/13.x/horizon) for more information.
 -->
 > [!NOTE]
-> Laravel Horizon은 Redis 기반 큐를 위한 아름다운 대시보드이자 설정 시스템입니다. 자세한 내용은 전체 [Horizon documentation](/docs/13.x/horizon)를 확인하세요.
+> Laravel Horizon은 Redis로 구동되는 큐를 위한 아름다운 대시보드이자 설정 시스템입니다. 자세한 내용은 전체 [Horizon documentation](/docs/13.x/horizon)을 참고하세요.
 
 <a name="connections-vs-queues"></a>
 <!-- ### Connections vs. Queues -->
@@ -189,7 +189,7 @@ Redis 큐를 사용할 때는 `block_for` 설정 옵션을 사용하여, 잡이 
 > Setting `block_for` to `0` will cause queue workers to block indefinitely until a job is available. This will also prevent signals such as `SIGTERM` from being handled until the next job has been processed.
 -->
 > [!WARNING]
-> `block_for`를 `0`로 설정하면 큐 워커는 사용할 수 있는 잡이 생길 때까지 무기한 블로킹됩니다. 이 경우 다음 잡이 처리될 때까지 `SIGTERM`와 같은 시그널도 처리되지 않습니다.
+> `block_for`를 `0`으로 설정하면 큐 워커가 잡을 사용할 수 있을 때까지 무기한 차단됩니다. 또한 다음 잡이 처리될 때까지 `SIGTERM`과 같은 신호도 처리되지 않습니다.
 
 <a name="sqs-overflow-storage"></a>
 <!-- #### SQS Overflow Storage -->
@@ -487,7 +487,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 > If your application dispatches jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server so that Laravel can accurately determine if a job is unique.
 -->
 > [!WARNING]
-> 애플리케이션이 여러 웹 서버나 컨테이너에서 잡을 디스패치하는 경우, Laravel이 잡의 고유 여부를 정확하게 판단할 수 있도록 모든 서버가 동일한 중앙 캐시 서버와 통신해야 합니다.
+> 애플리케이션이 여러 웹 서버 또는 컨테이너에서 잡을 디스패치한다면, Laravel이 잡의 고유 여부를 정확하게 판단할 수 있도록 모든 서버가 동일한 중앙 캐시 서버와 통신하는지 확인해야 합니다.
 
 <a name="keeping-jobs-unique-until-processing-begins"></a>
 <!-- #### Keeping Jobs Unique Until Processing Begins -->
@@ -615,14 +615,14 @@ public function debounceVia(): Repository
 > Debounced jobs and unique jobs are mutually exclusive. A job using the `DebounceFor` attribute should not implement `ShouldBeUnique`.
 -->
 > [!WARNING]
-> 디바운스된 잡과 고유 잡은 함께 사용할 수 없습니다. `DebounceFor` 속성을 사용하는 잡은 `ShouldBeUnique`를 구현하지 않아야 합니다.
+> 디바운스된 잡과 고유 잡은 함께 사용할 수 없습니다. `DebounceFor` 속성을 사용하는 잡은 `ShouldBeUnique`를 구현해서는 안 됩니다.
 
 <!--
 > [!WARNING]
 > If your application dispatches debounced jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server.
 -->
 > [!WARNING]
-> 애플리케이션이 여러 웹 서버나 컨테이너에서 디바운스된 잡을 디스패치한다면, 모든 서버가 동일한 중앙 캐시 서버와 통신하도록 해야 합니다.
+> 애플리케이션이 여러 웹 서버 또는 컨테이너에서 디바운스된 잡을 디스패치한다면, 모든 서버가 동일한 중앙 캐시 서버와 통신하는지 확인해야 합니다.
 
 <a name="encrypted-jobs"></a>
 <!-- ### Encrypted Jobs -->
@@ -2088,7 +2088,7 @@ class ProcessPodcast implements ShouldQueue
 > By default, when a job times out, it consumes one attempt and is released back to the queue (if retries are allowed). However, if you configure the job to fail on timeout, it will not be retried, regardless of the value set for tries.
 -->
 > [!NOTE]
-> 기본적으로 잡이 타임아웃되면 시도 횟수 한 번을 사용하고 큐에 다시 들어갑니다(재시도가 허용된 경우). 하지만 타임아웃 시 잡이 실패하도록 설정하면 시도 횟수에 설정된 값과 관계없이 재시도되지 않습니다.
+> 기본적으로 잡 시간이 초과되면 시도 횟수 1회를 소모하고 큐로 다시 반환됩니다(재시도가 허용된 경우). 하지만 시간 초과 시 잡이 실패하도록 설정하면 tries에 설정된 값과 관계없이 재시도되지 않습니다.
 
 <a name="sqs-fifo-and-fair-queues"></a>
 <!-- ### SQS FIFO and Fair Queues -->
@@ -2280,7 +2280,7 @@ php artisan queue:work database
 > You do not need to run a worker for connections using the `sync`, `background`, or `deferred` queue drivers since those drivers process jobs within the current PHP process.
 -->
 > [!NOTE]
-> `sync`, `background` 또는 `deferred` 큐 드라이버를 사용하는 연결은 워커를 실행할 필요가 없습니다. 해당 드라이버는 현재 PHP 프로세스 내에서 잡을 처리하기 때문입니다.
+> `sync`, `background` 또는 `deferred` 큐 드라이버를 사용하는 연결에서는 해당 드라이버가 현재 PHP 프로세스 내에서 잡을 처리하므로 워커를 실행할 필요가 없습니다.
 
 <!-- When a queue connection operation fails and failover is activated, Laravel will dispatch the `Illuminate\Queue\Events\QueueFailedOver` event, allowing you to report or log that a queue connection has failed. -->
 큐 연결 작업이 실패하여 장애 조치가 활성화되면, Laravel은 `Illuminate\Queue\Events\QueueFailedOver` 이벤트를 디스패치합니다. 이를 통해 큐 연결 실패를 보고하거나 로그로 남길 수 있습니다.
@@ -2385,7 +2385,7 @@ $this->fail('Something went wrong.');
 > For more information on failed jobs, check out the [documentation on dealing with job failures](#dealing-with-failed-jobs).
 -->
 > [!NOTE]
-> 실패한 잡에 대한 자세한 내용은 [documentation on dealing with job failures](#dealing-with-failed-jobs)을 확인하세요.
+> 실패한 잡에 대한 자세한 내용은 [documentation on dealing with job failures](#dealing-with-failed-jobs)를 참고하세요.
 
 <a name="fail-jobs-on-exceptions"></a>
 <!-- #### Failing Jobs on Specific Exceptions -->
@@ -2670,7 +2670,7 @@ public function handle(): void
 > You may only add jobs to a batch from within a job that belongs to the same batch.
 -->
 > [!WARNING]
-> 배치에 잡을 추가하려면 같은 배치에 속한 잡 내에서만 가능합니다.
+> 동일한 배치에 속한 잡 내부에서만 배치에 잡을 추가할 수 있습니다.
 
 <a name="inspecting-batches"></a>
 <!-- ### Inspecting Batches -->
@@ -3150,7 +3150,7 @@ php artisan queue:restart
 > The queue uses the [cache](/docs/13.x/cache) to store restart signals, so you should verify that a cache driver is properly configured for your application before using this feature.
 -->
 > [!NOTE]
-> 큐는 재시작 신호를 저장하는 데 [cache](/docs/13.x/cache)을 사용하므로 이 기능을 사용하기 전에 애플리케이션에 캐시 드라이버가 제대로 설정되어 있는지 확인해야 합니다.
+> 큐는 재시작 신호를 저장하는 데 [cache](/docs/13.x/cache)를 사용하므로, 이 기능을 사용하기 전에 애플리케이션에 캐시 드라이버가 올바르게 구성되어 있는지 확인해야 합니다.
 
 <a name="reacting-to-worker-signals"></a>
 <!-- ### Reacting to Worker Signals -->
@@ -3337,7 +3337,7 @@ public function boot(): void
 > When interruption polling is disabled, workers will not respond to `queue:restart` or `queue:pause` commands (depending on which features are disabled).
 -->
 > [!WARNING]
-> 인터럽트 폴링이 비활성화되면 워커는 `queue:restart` 또는 `queue:pause` 명령어에 응답하지 않습니다(비활성화된 기능에 따라 다름).
+> 인터럽트 폴링을 비활성화하면 워커는 비활성화된 기능에 따라 `queue:restart` 또는 `queue:pause` 명령에 응답하지 않습니다.
 
 <a name="supervisor-configuration"></a>
 <!-- ## Supervisor Configuration -->
@@ -3553,7 +3553,7 @@ class ProcessPodcast implements ShouldQueue
 > A new instance of the job is instantiated before invoking the `failed` method; therefore, any class property modifications that may have occurred within the `handle` method will be lost.
 -->
 > [!WARNING]
-> `failed` 메서드를 호출하기 전에 잡의 새 인스턴스가 생성되므로, `handle` 메서드 내에서 변경된 클래스 프로퍼티는 모두 사라집니다.
+> `failed` 메서드를 호출하기 전에 잡의 새 인스턴스가 생성되므로, `handle` 메서드 내에서 발생했을 수 있는 모든 클래스 프로퍼티 수정 사항은 손실됩니다.
 
 <!-- A failed job is not necessarily one that encountered an unhandled exception. A job may also be considered failed when it has exhausted all of its allowed attempts. These attempts can be consumed in several ways: -->
 실패한 작업이 반드시 처리되지 않은 예외를 만난 작업만을 의미하지는 않습니다. 허용된 모든 시도 횟수를 소진한 작업도 실패한 것으로 간주될 수 있습니다. 이러한 시도 횟수는 여러 방식으로 소모될 수 있습니다.
@@ -3769,7 +3769,7 @@ class AppServiceProvider extends ServiceProvider
 > When using [Horizon](/docs/13.x/horizon), you should use the `horizon:clear` command to clear jobs from the queue instead of the `queue:clear` command.
 -->
 > [!NOTE]
-> [Horizon](/docs/13.x/horizon)을 사용할 때는 큐에서 잡을 비우기 위해 `queue:clear` 명령어 대신 `horizon:clear` 명령어를 사용해야 합니다.
+> [Horizon](/docs/13.x/horizon)을 사용하는 경우 큐에서 잡을 삭제하려면 `queue:clear` 명령어 대신 `horizon:clear` 명령어를 사용해야 합니다.
 
 <!-- If you would like to delete all jobs from the default queue of the default connection, you may do so using the `queue:clear` Artisan command: -->
 기본 연결의 기본 큐에서 모든 작업을 삭제하려면 `queue:clear` Artisan 명령어를 사용할 수 있습니다.
@@ -3790,7 +3790,7 @@ php artisan queue:clear redis --queue=emails
 > Clearing jobs from queues is only available for the SQS, Redis, and database queue drivers. In addition, the SQS message deletion process takes up to 60 seconds, so jobs sent to the SQS queue up to 60 seconds after you clear the queue might also be deleted.
 -->
 > [!WARNING]
-> 큐에서 잡을 비우는 기능은 SQS, Redis, 데이터베이스 큐 드라이버에서만 사용할 수 있습니다. 또한 SQS 메시지 삭제 과정에는 최대 60초가 걸리므로 큐를 비운 후 최대 60초 이내에 SQS 큐로 전송된 잡도 삭제될 수 있습니다.
+> 큐에서 잡을 삭제하는 기능은 SQS, Redis, 데이터베이스 큐 드라이버에서만 사용할 수 있습니다. 또한 SQS 메시지 삭제 프로세스에는 최대 60초가 걸리므로, 큐를 비운 후 최대 60초 이내에 SQS 큐로 전송된 잡도 삭제될 수 있습니다.
 
 <a name="monitoring-your-queues"></a>
 <!-- ## Monitoring Your Queues -->

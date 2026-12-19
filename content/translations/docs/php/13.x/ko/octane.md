@@ -263,7 +263,7 @@ Laravel Octane을 Open Swoole과 함께 사용할 경우, 동시 작업, 틱, �
 > Before serving an Octane application via Sail, ensure you have the latest version of Laravel Sail and execute `./vendor/bin/sail build --no-cache` within your application's root directory.
 -->
 > [!WARNING]
-> Sail을 통해 Octane 애플리케이션을 제공하기 전에 최신 버전의 Laravel Sail이 설치되어 있는지 확인하고 애플리케이션의 루트 디렉터리에서 `./vendor/bin/sail build --no-cache`을 실행합니다.
+> Sail로 Octane 애플리케이션을 서비스하기 전, Laravel Sail의 최신 버전이 설치되어 있는지 확인하고, 애플리케이션 루트에서 `./vendor/bin/sail build --no-cache`를 실행하세요.
 
 <!-- Alternatively, you may develop your Swoole based Octane application using [Laravel Sail](/docs/13.x/sail), the official Docker based development environment for Laravel. Laravel Sail includes the Swoole extension by default. However, you will still need to adjust the `docker-compose.yml` file used by Sail. -->
 또는 [Laravel Sail](/docs/13.x/sail)이라는 공식 Docker 기반 개발 환경을 사용하여 Swoole 기반 Octane 애플리케이션을 개발할 수도 있습니다. Laravel Sail에는 기본적으로 Swoole 확장이 포함되어 있습니다. 하지만 Sail에서 사용하는 `docker-compose.yml` 파일에는 별도 설정이 필요합니다.
@@ -486,7 +486,7 @@ php artisan octane:start --max-requests=250
 > When you modify the `max_execution_time` configuration, you must restart the Octane server for the changes to take effect.
 -->
 > [!WARNING]
-> `max_execution_time` 설정을 수정한 경우 변경 사항을 적용하려면 Octane 서버를 재시작해야 합니다.
+> `max_execution_time` 설정을 변경했다면, 변경 사항을 적용하기 위해 Octane 서버를 반드시 재시작해야 합니다.
 
 <a name="reloading-the-workers"></a>
 <!-- ### Reloading the Workers -->

@@ -991,7 +991,7 @@ class DescribeWeatherPrompt extends Prompt
 > The description is a critical part of the prompt's metadata, as it helps AI models understand when and how to get the best use out of the prompt.
 -->
 > [!NOTE]
-> 설명은 AI 모델이 프롬프트를 언제 어떻게 가장 잘 활용할지 이해하는 데 도움이 되므로 프롬프트 메타데이터의 중요한 부분입니다.
+> 설명은 프롬프트 메타데이터에서 핵심적인 부분입니다. AI 모델이 프롬프트를 언제, 어떻게 가장 효과적으로 활용할 수 있는지 이해하는 데 도움이 되기 때문입니다.
 
 <a name="prompt-arguments"></a>
 <!-- ### Prompt Arguments -->
@@ -1282,7 +1282,7 @@ class WeatherGuidelinesResource extends Resource
 > The description is a critical part of the resource's metadata, as it helps AI models understand when and how to use the resource effectively.
 -->
 > [!NOTE]
-> 설명은 AI 모델이 리소스를 언제, 어떻게 효과적으로 사용해야 하는지 이해하는 데 도움이 되므로 리소스 메타데이터의 중요한 부분입니다.
+> 설명은 리소스 메타데이터에서 중요한 부분입니다. AI 모델이 리소스를 언제, 어떻게 효과적으로 사용해야 하는지 이해하는 데 도움이 되기 때문입니다.
 
 <a name="resource-templates"></a>
 <!-- ### Resource Templates -->
@@ -2414,7 +2414,7 @@ Mcp::registerClient('projects', fn () => Client::web('https://projects.example.c
 > The `clientId` and `clientSecret` arguments may be omitted. Laravel will use a [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration#client-id-metadata-documents) when the authorization server supports them, falling back to [dynamic client registration](https://datatracker.ietf.org/doc/html/rfc7591) for legacy servers.
 -->
 > [!NOTE]
-> `clientId` 및 `clientSecret` 인수는 생략할 수 있습니다. 인가 서버가 이를 지원하면 Laravel은 [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration#client-id-metadata-documents)를 사용하고, 레거시 서버에서는 [dynamic client registration](https://datatracker.ietf.org/doc/html/rfc7591)를 대신 사용합니다.
+> `clientId` 및 `clientSecret` 인수는 생략할 수 있습니다. Laravel은 인가 서버가 지원하는 경우 [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration#client-id-metadata-documents)를 사용하고, 레거시 서버에서는 [dynamic client registration](https://datatracker.ietf.org/doc/html/rfc7591)을 대신 사용합니다.
 
 <!-- The authorization server must advertise support for the `S256` PKCE code challenge method in its authorization server metadata. Laravel will reject the authorization attempt if PKCE support is not advertised. -->
 인가 서버는 인가 서버 메타데이터에서 `S256` PKCE 코드 챌린지 메서드 지원을 명시해야 합니다. PKCE 지원이 명시되지 않으면 Laravel은 인가 시도를 거부합니다.
