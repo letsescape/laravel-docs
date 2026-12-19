@@ -189,7 +189,7 @@ class PipelineTests(unittest.TestCase):
         source = 'Use *only* here.\n'
         output = '<!-- Use *only* here. -->\n여기에서만 사용합니다.\n'
         state = map_existing(source, output, version='13.x')
-        self.assertTrue(state['units'][0]['reusable'])
+        self.assertNotIn('reusable', state['units'][0])
 
     def test_master_root_api_link_uses_latest_stable_version(self):
         source = ('- ## Basics\n    - [API Documentation](https://api.laravel.com/docs/12.x)\n'
@@ -598,14 +598,14 @@ class PipelineTests(unittest.TestCase):
         output, state = render(source, version='0.x', locale='ja', framework='go',
                                document='guide.md', translator=translator)
         state['policy'] = POLICY - 1
-        self.assertTrue(state['units'][-1].get('reusable', True))
-        self.assertFalse(map_existing(source, output, version='0.x')['units'][-1]['reusable'])
+        state['units'][-1]['reusable'] = False
+        self.assertNotIn('reusable', map_existing(source, output, version='0.x')['units'][-1])
         translator = self.translator()
         result, upgraded = render(source, version='0.x', locale='ja', framework='go', document='guide.md',
                                   translator=translator, previous_source=source, previous_output=output, state=state)
         self.assertEqual(result, output)
         self.assertEqual(translator.calls, 0)
-        self.assertTrue(upgraded['units'][-1]['reusable'])
+        self.assertNotIn('reusable', upgraded['units'][-1])
         target = Target('docs.go', 'documents', versions=('0.x',))
         snapshot = Snapshot(target.id, '0.x', 'one', {
             'documentation.md': b'- [Guide](guide.md)\n', 'guide.md': source.encode(),
@@ -620,7 +620,7 @@ class PipelineTests(unittest.TestCase):
         files, _ = build_collection(snapshot, target, Reader(self.root), translator)
         upgraded = json.loads(files['content/state/docs.go/0.x.json'])
         for locale in ('ko', 'ja'):
-            self.assertTrue(upgraded['files']['guide.md']['locales'][locale]['units'][-1]['reusable'])
+            self.assertNotIn('reusable', upgraded['files']['guide.md']['locales'][locale]['units'][-1])
 
     def test_annotations_after_lists_belong_to_the_following_paragraph(self):
         source = '# Events\n\n- `Created`\n- `Deleted`\n\nListen to these events.\n'
@@ -658,15 +658,15 @@ class PipelineTests(unittest.TestCase):
             self.assertIn(f'<!-- {word} paragraph. -->', result)
         self.assertEqual(len(state['units']), 4)
 
-    def test_legacy_paragraph_expanded_as_a_list_has_a_bounded_nonreusable_range(self):
+    def test_legacy_paragraph_expanded_as_a_list_has_a_bounded_range(self):
         source = '# Guide\n\nUse A and B.\n\nContinue here.\n'
         output = '# Guide\n\n<!-- Use A and B. -->\n다음을 사용하세요:\n- A\n- B\n\n<!-- Continue here. -->\n여기서 계속하세요.\n'
         state = map_existing(source, output, version='13.x')
         first, second = state['units'][1:]
-        self.assertFalse(first['reusable'])
+        self.assertNotIn('reusable', first)
         self.assertIn('- B', output[first['start']:first['end']])
         self.assertNotIn('Continue here', output[first['start']:first['end']])
-        self.assertTrue(second['reusable'])
+        self.assertEqual(first['end'], second['start'])
 
     def test_legacy_presentation_changes_do_not_rewrite_existing_bytes(self):
         source = '# Guide\n\n<style>p {color:red}</style>\n\n## Details {.method}\n\n<img src="image.png">\n\n    value();\n'
@@ -691,6 +691,38 @@ class PipelineTests(unittest.TestCase):
         state = map_existing(source, output, version='13.x')
         self.assertEqual(len(state['units']), 3)
         self.assertNotEqual(state['units'][1]['id'], state['units'][2]['id'])
+        translator = self.translator()
+        result, updated = render(source + '\n## More\n', version='13.x', locale='ko', framework='php',
+                                 document='guide.md', translator=translator,
+                                 previous_source=source, previous_output=output, state=state)
+        self.assertEqual(translator.calls, 0)
+        self.assertTrue(result.startswith(output))
+        self.assertEqual([u['id'] for u in updated['units'][:3]], [u['id'] for u in state['units']])
+
+    def test_reordered_repetitions_follow_their_original_neighbors(self):
+        first = 'First.\n\nRepeat.\n\nEnd.\n'
+        second = 'Second.\n\nRepeat.\n\nEnd.\n'
+        source = '# Guide\n\n' + first + '\n' + second
+        output = ('# Guide\n\nFirst.\n\n<!-- Repeat. -->\n첫 번째.\n\nEnd.\n\n'
+                  'Second.\n\n<!-- Repeat. -->\n두 번째.\n\nEnd.\n')
+        translator = self.translator()
+        changed = '# Guide\n\n' + second + '\n' + first
+        result, _ = render(changed, version='13.x', locale='ko', framework='php', document='guide.md',
+                           translator=translator, previous_source=source, previous_output=output)
+        self.assertEqual(translator.calls, 0)
+        self.assertEqual(without_annotations(result, changed), changed.replace('Repeat.', '두 번째.', 1)
+                         .replace('Repeat.', '첫 번째.'))
+
+    def test_added_repetition_does_not_overwrite_the_existing_translation_or_id(self):
+        source = '# Guide\n\nBefore.\n\nRepeat.\n\nAfter.\n'
+        output = source.replace('Repeat.', '<!-- Repeat. -->\n기존 번역.')
+        changed = source.replace('Before.', 'New.\n\nRepeat.\n\nBefore.')
+        translator = self.translator()
+        result, state = render(changed, version='13.x', locale='ko', framework='php', document='guide.md',
+                               translator=translator, previous_source=source, previous_output=output)
+        self.assertIn('번역 Repeat.', result)
+        self.assertTrue(result.endswith(output.split('Before.')[1]))
+        self.assertEqual(len({u['id'] for u in state['units']}), len(state['units']))
 
     def test_missing_original_paragraph_is_not_accepted_as_migration(self):
         source = '# Guide\n\nFirst.\n\nSecond.\n'
@@ -698,11 +730,37 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(SyncError):
             map_existing(source, output, version='13.x')
 
-    def test_unannotated_quote_is_preserved_but_not_approved_for_reuse(self):
+    def test_unannotated_quote_is_reused_even_with_legacy_flag_and_new_heading(self):
         source = '# Guide\n\n> [!WARNING]\n> Keep this condition.\n'
         output = '# Guide\n\n> [!WARNING]\n> 이 조건을 유지하세요.\n'
         state = map_existing(source, output, version='13.x')
-        self.assertFalse(state['units'][-1]['reusable'])
+        self.assertNotIn('reusable', state['units'][-1])
+        state['units'][-1]['reusable'] = False
+        translator = self.translator()
+        result, updated = render(source.replace('Guide', 'Tips'), version='13.x', locale='ko', framework='php',
+                                 document='guide.md', translator=translator,
+                                 previous_source=source, previous_output=output, state=state)
+        self.assertEqual(translator.calls, 0)
+        self.assertTrue(result.endswith('> [!WARNING]\n> 이 조건을 유지하세요.\n'))
+        self.assertNotIn('reusable', updated['units'][-1])
+
+    def test_neighbor_change_reuses_legacy_translation_and_checks_its_hash(self):
+        source = '# Guide\n\n> Read this.\n\nOld text.\n'
+        output = '# Guide\n\n> 읽어 보세요.\n\n<!-- Old text. -->\n기존 설명입니다.\n'
+        state = map_existing(source, output, version='13.x')
+        state['units'][1]['reusable'] = False
+        def update():
+            return render(source.replace('Old', 'New'), version='13.x', locale='ko', framework='php',
+                          document='guide.md', translator=self.translator(),
+                          previous_source=source, previous_output=output, state=state)
+        result, updated = update()
+        self.assertIn('> 읽어 보세요.', result)
+        self.assertIn('번역 New text.', result)
+        self.assertNotEqual(updated['units'][1]['input'], state['units'][1]['input'])
+        state['units'][1]['output_hash'] = 'invalid'
+        with self.assertRaises(SyncError) as caught:
+            update()
+        self.assertEqual(caught.exception.code, 'state_mismatch')
 
     def test_update_keeps_existing_route_metadata_and_anchor_aliases(self):
         previous = '# Guide\n\n<a name="details"></a>\n## Details\n\nOld text.\n'

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections import Counter
+from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
 from html.parser import HTMLParser
@@ -392,13 +392,48 @@ def number_context(fields: dict[str, list[str]]) -> dict:
     return {key: values for key, values in numbers.items() if values}
 
 
-def input_key(unit: Unit, previous: str, following: str) -> str:
-    return fingerprint({"text": unit.text, "kind": unit.kind, "context": unit.context,
-                        "previous": previous[-500:], "following": following[:500], "policy": POLICY})
+def unit_context(units: list[Unit], index: int) -> dict:
+    return {"context": units[index].context,
+            "previous": units[index - 1].text[-500:] if index else "",
+            "following": units[index + 1].text[:500] if index + 1 < len(units) else ""}
+
+
+def input_key(units: list[Unit], index: int) -> str:
+    unit = units[index]
+    return fingerprint({"text": unit.text, "kind": unit.kind, **unit_context(units, index), "policy": POLICY})
 
 
 def identity(unit: Unit) -> str:
     return fingerprint([unit.kind, unit.text.strip(), unit.context])
+
+
+def matching_records(units: list[Unit], old_units: list[Unit], records: list[dict],
+                     inputs: list[str]) -> dict[int, dict]:
+    def positions(items, keys):
+        groups = defaultdict(list)
+        for index, unit in enumerate(items):
+            groups[unit.kind, unit.text, keys[index] if keys is not None else None].append(index)
+        return groups
+
+    matches, used = {}, set()
+    def match(keys=None, old_keys=None):
+        old = positions(old_units, old_keys)
+        for group, indices in positions(units, keys).items():
+            previous = old.get(group, [])
+            if len(indices) != len(previous) or (keys is None and len(indices) > 1):
+                continue
+            remaining = [i for i in indices if i not in matches]
+            available = [i for i in previous if i not in used]
+            for index, prior in zip(remaining, available, strict=True):
+                matches[index] = records[prior]
+                used.add(prior)
+
+    # 문맥이 같은 원문을 먼저 연결하고, 같은 절의 반복 문장은 등장 순서를 유지한다.
+    match(inputs, [record["input"] for record in records])
+    match([unit.context for unit in units], [unit.context for unit in old_units])
+    # 제목까지 바뀐 경우 문서 양쪽에서 한 번만 나오는 원문을 재사용한다.
+    match()
+    return matches
 
 
 def translate_table(body: str, translator: Translator, payload: dict) -> str:
@@ -453,31 +488,24 @@ def map_existing(source: str, translated: str, *, version: str, trusted: bool = 
     records = []
     for index, (original, output) in enumerate(zip(original_units, localized, strict=True)):
         clean = without_annotations(output.text, source)
-        reusable = True
         omitted_style = not clean and original.kind == "html_block" and original.text.strip().startswith("<style>")
-        if not omitted_style and not migration_matches(original.text, clean, version):
-            if not original.fixed and has_annotation(original, output):
-                reusable = False
-            else:
-                raise SyncError("needs_mapping", f"기존 번역 구조를 확인할 수 없습니다: 단위 {index + 1}")
-        if not trusted and not original.fixed and original.text.strip() != clean.strip():
+        if (not omitted_style and not migration_matches(original.text, clean, version)
+                and (original.fixed or not has_annotation(original, output))):
+            raise SyncError("needs_mapping", f"기존 번역 구조를 확인할 수 없습니다: 단위 {index + 1}")
+        if (not trusted and not original.fixed and original.text.strip() != clean.strip()
+                and original.kind not in {"blockquote", "table", "bullet_list", "ordered_list"}):
             annotated = " ".join(annotation_text(m[1]) for m in COMMENT.finditer(output.text))
             source_text = annotation_text(without_anchors(original.text))
             if source_text not in annotated:
-                # 목록·인용·표는 하위 문단별 원문 주석을 가진다.
                 prose = [t.content for t in tokens(original.text) if t.type == "inline"]
                 if original.kind == "html_block" and re.search(r"<table\b", original.text):
                     prose = [re.sub(r"</?table\b[^>]*>", "", original.text).strip()]
                 mapped = prose and all(annotation_text(p) in annotated or annotation_text(p) in unescape(annotated) for p in prose)
                 if not mapped:
-                    if original.kind not in {"blockquote", "table", "bullet_list", "ordered_list"}:
-                        raise SyncError("needs_mapping", f"기존 번역의 원문 대응이 불명확합니다: 단위 {index + 1}")
-                    reusable = False
-        before = original_units[index - 1].text if index else ""
-        after = original_units[index + 1].text if index + 1 < len(original_units) else ""
+                    raise SyncError("needs_mapping", f"기존 번역의 원문 대응이 불명확합니다: 단위 {index + 1}")
         records.append({"id": f"{identity(original)[:20]}-{index}",
-                        "input": input_key(original, before, after), "start": output.start, "end": output.end,
-                        "output_hash": digest(output.text), "reusable": reusable})
+                        "input": input_key(original_units, index), "start": output.start, "end": output.end,
+                        "output_hash": digest(output.text)})
     if "".join(translated[r["start"]:r["end"]] for r in records) != translated:
         raise SyncError("needs_mapping", "기존 번역 바이트를 그대로 조립할 수 없습니다.")
     return {"policy": POLICY, "source_hash": digest(source), "output_hash": digest(translated), "units": records}
@@ -493,18 +521,13 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             state = map_existing(previous, previous_output, version=version)
         if state.get("source_hash") != digest(previous):
             raise SyncError("state_mismatch", "저장한 원문 해시와 공개 원문이 다릅니다.")
-        if state.get("output_hash") != digest(previous_output):
-            if current != previous:
-                raise SyncError("manual_conflict", "원문과 수동 번역이 함께 변경됐습니다.")
-            adopted = map_existing(previous, previous_output, version=version, trusted=True)
+        edited = state.get("output_hash") != digest(previous_output)
+        if edited and current != previous:
+            raise SyncError("manual_conflict", "원문과 수동 번역이 함께 변경됐습니다.")
+        if edited or state.get("policy") != POLICY:
+            adopted = map_existing(previous, previous_output, version=version, trusted=edited)
             for old, new in zip(state["units"], adopted["units"], strict=True):
                 new["id"] = old["id"]
-            state = adopted
-        elif state.get("policy") != POLICY:
-            adopted = map_existing(previous, previous_output, version=version)
-            for old, new in zip(state["units"], adopted["units"], strict=True):
-                new["id"] = old["id"]
-                new["reusable"] = old.get("reusable", True)
             state = adopted
         if current == previous:
             return previous_output, state
@@ -513,11 +536,9 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
     old_records = state.get("units", []) if state else []
     if state and len(old_records) != len(old_units):
         raise SyncError("state_mismatch", "저장한 번역 단위와 원문이 일치하지 않습니다.")
-    identities = Counter(identity(u) for u in old_units)
-    old_by_identity = {identity(u): (u, r) for u, r in zip(old_units, old_records) if identities[identity(u)] == 1}
-    fixed_texts = Counter((u.kind, u.text.strip()) for u in old_units if u.fixed)
-    old_fixed = {(u.kind, u.text.strip()): (u, r) for u, r in zip(old_units, old_records)
-                 if u.fixed and fixed_texts[(u.kind, u.text.strip())] == 1}
+    inputs = [input_key(units, i) for i in range(len(units))]
+    matches = matching_records(units, old_units, old_records, inputs) if old_records else {}
+    used_ids = {prior["id"] for prior in matches.values()}
     results, records, pending = [], [], []
     def flush():
         if not pending:
@@ -547,19 +568,19 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             results[item["index"]] = item["leading"] + annotate(item["body"]) + translated[str(item["index"])] + item["trailing"]
         pending.clear()
     for index, unit in enumerate(units):
-        before = units[index - 1].text if index else ""
-        after = units[index + 1].text if index + 1 < len(units) else ""
-        key = input_key(unit, before, after)
-        prior = old_by_identity.get(identity(unit))
-        if prior is None and unit.fixed:
-            prior = old_fixed.get((unit.kind, unit.text.strip()))
-        identifier = prior[1]["id"] if prior else f"{identity(unit)[:20]}-{index}"
+        prior = matches.get(index)
+        if prior:
+            identifier = prior["id"]
+        else:
+            prefix, suffix = identity(unit)[:20], index
+            while f"{prefix}-{suffix}" in used_ids:
+                suffix += 1
+            identifier = f"{prefix}-{suffix}"
+            used_ids.add(identifier)
         output = None
-        if (prior and prior[1].get("reusable", True) and (unit.fixed or prior[1]["input"] == key)
-                and previous_output is not None):
-            old_record = prior[1]
-            output = previous_output[old_record["start"]:old_record["end"]]
-            if digest(output) != old_record["output_hash"]:
+        if prior and previous_output is not None:
+            output = previous_output[prior["start"]:prior["end"]]
+            if digest(output) != prior["output_hash"]:
                 raise SyncError("state_mismatch", "기존 번역 조각의 해시가 다릅니다.")
         elif unit.fixed:
             if unit.heading_span:
@@ -571,7 +592,7 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             leading = re.match(r'\A(?:\s|<a\s+(?:name|id)=["\'][^"\']+["\']\s*>\s*</a>)*', unit.text)[0]
             body = unit.text[len(leading):].rstrip()
             masked, protected = protect(body)
-            context = {"context": unit.context, "previous": before[-500:], "following": after[:500]}
+            context = unit_context(units, index)
             trailing = unit.text[len(unit.text.rstrip()):]
             if unit.kind == "table":
                 flush()
@@ -588,7 +609,7 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
                 pending.append({"index": index, "masked": masked, "protected": protected, "body": body,
                                 "leading": leading, "trailing": trailing, "context": context, "size": size})
         results.append(output)
-        records.append({"id": identifier, "input": key})
+        records.append({"id": identifier, "input": inputs[index]})
     flush()
     if previous_output and results and not FRONTMATTER.match(current) and not FRONTMATTER.match(results[0]):
         metadata = FRONTMATTER.match(previous_output)

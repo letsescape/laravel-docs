@@ -195,11 +195,8 @@ def build_collection(snapshot, target, reader, translator, *, document: str | No
                     try:
                         metadata = map_existing(raw.decode(), prior.decode(), version=version)
                         if old_state and old_state.get("units"):
-                            same_output = old_state.get("output_hash") == digest(prior)
                             for old, new in zip(old_state["units"], metadata["units"], strict=True):
                                 new["id"] = old["id"]
-                                if same_output:
-                                    new["reusable"] = old.get("reusable", True)
                     except SyncError as exc:
                         if exc.code != "needs_mapping":
                             raise
