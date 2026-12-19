@@ -174,7 +174,7 @@ public function via(object $notifiable): array
 > Before queueing notifications, you should configure your queue and [start a worker](/docs/13.x/queues#running-the-queue-worker).
 -->
 > [!WARNING]
-> 通知をキューに投入する前に、キューを設定し、[start a worker](/docs/13.x/queues#running-the-queue-worker)を行う必要があります。
+> 通知をキューに入れる前に、キューを設定し、[start a worker](/docs/13.x/queues#running-the-queue-worker) の手順でワーカーを起動する必要があります。
 
 <!-- Sending notifications can take time, especially if the channel needs to make an external API call to deliver the notification. To speed up your application's response time, let your notification be queued by adding the `ShouldQueue` interface and `Queueable` trait to your class. The interface and trait are already imported for all notifications generated using the `make:notification` command, so you may immediately add them to your notification class: -->
 特にチャネルが通知を配信するために外部 API 呼び出しを行う必要がある場合、通知の送信には時間がかかることがあります。アプリケーションの応答時間を短縮するには、`ShouldQueue` インターフェイスと `Queueable` トレイトをクラスに追加して、通知をキューに入れます。インターフェイスと特性は、`make:notification` コマンドを使用して生成されたすべての通知に対してすでにインポートされているため、通知クラスにすぐに追加できます。
@@ -1919,7 +1919,7 @@ class User extends Authenticatable
 > Before sending notifications to external Slack workspaces, your Slack App must be [distributed](#slack-app-distribution).
 -->
 > [!NOTE]
-> 外部の Slack ワークスペースに通知を送信する前に、Slack App を [distributed](#slack-app-distribution) する必要があります。
+> 外部 Slack ワークスペースに通知を送信する前に、Slack アプリが [distributed](#slack-app-distribution) である必要があります。
 
 <!-- Of course, you will often want to send notifications to the Slack workspaces owned by your application's users. To do so, you will first need to obtain a Slack OAuth token for the user. Thankfully, [Laravel Socialite](/docs/13.x/socialite) includes a Slack driver that will allow you to easily authenticate your application's users with Slack and [obtain a bot token](/docs/13.x/socialite#slack-bot-scopes). -->
 もちろん、アプリケーションのユーザーが所有する Slack ワークスペースに通知を送信したい場合もよくあります。これを行うには、まずユーザーの Slack OAuth トークンを取得する必要があります。ありがたいことに、[Laravel Socialite](/docs/13.x/socialite) には、Slack でアプリケーションのユーザーを簡単に認証し、[obtain a bot token](/docs/13.x/socialite#slack-bot-scopes) の手順でボットトークンを取得できる Slack ドライバが含まれています。

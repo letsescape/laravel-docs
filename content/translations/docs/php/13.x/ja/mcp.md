@@ -1282,7 +1282,7 @@ class WeatherGuidelinesResource extends Resource
 > The description is a critical part of the resource's metadata, as it helps AI models understand when and how to use the resource effectively.
 -->
 > [!NOTE]
-> 説明はリソースのメタデータの重要な部分です。AI モデルがリソースをいつ、どのように効果的に使用するかを理解するのに役立ちます。
+> 説明はリソースのメタデータの重要な要素です。AIモデルがリソースをいつ、どのように使えば効果的かを理解するうえで役立ちます。
 
 <a name="resource-templates"></a>
 <!-- ### Resource Templates -->

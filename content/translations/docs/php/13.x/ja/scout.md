@@ -576,7 +576,7 @@ public function toSearchableArray(): array
 > Trigram matching requires the `pg_trgm` extension to be available on the connection's search path. When trigram columns are provided, the `searchable` migration method creates the extension, so the database user running migrations must have permission to create it.
 -->
 > [!WARNING]
-> トライグラムマッチングには、接続の検索パスで`pg_trgm`拡張機能が利用可能である必要があります。トライグラムカラムが指定されている場合、`searchable`マイグレーションメソッドが拡張機能を作成するため、マイグレーションを実行するデータベースユーザーには、それを作成する権限が必要です。
+> トライグラム照合を使うには、接続の検索パス上で `pg_trgm` 拡張機能を利用できる必要があります。トライグラムカラムを指定すると、マイグレーションの `searchable` メソッドが拡張機能を作成するため、マイグレーションを実行するデータベースユーザーには拡張機能を作成する権限が必要です。
 
 <!-- You may override the `mode`, `language`, `rank`, `trigram`, and `trigram_mode` options for an individual search using the `options` method: -->
 `options` メソッドを使うと、個々の検索で `mode`、`language`、`rank`、`trigram`、`trigram_mode` オプションを上書きできます。
@@ -1166,7 +1166,7 @@ protected function makeAllSearchableUsing(Builder $query): Builder
 > When using a queue to batch import models, relationships eager loaded by the `makeAllSearchableUsing` method are [retrieved again in their entirety](/docs/13.x/queues#handling-relationships) when the job is processed, so any constraints applied to them are lost. If you need to constrain a relationship, eager load it in the [`makeSearchableUsing`](#modifying-records-before-importing) method instead, which runs within the job.
 -->
 > [!WARNING]
-> キューを使用してモデルをバッチインポートする場合、`makeAllSearchableUsing`メソッドによってEagerロードされたリレーションは、ジョブの処理時に[retrieved again in their entirety](/docs/13.x/queues#handling-relationships)ため、適用された制約は失われます。リレーションに制約を適用する必要がある場合は、代わりにジョブ内で実行される[`makeSearchableUsing`](#modifying-records-before-importing)メソッドでEagerロードしてください。
+> キューを使ってモデルを一括インポートする場合、`makeAllSearchableUsing` メソッドで Eager Load したリレーションは、ジョブの処理時に全件が再取得されます（[retrieved again in their entirety](/docs/13.x/queues#handling-relationships)）。そのため、適用した制約は失われます。リレーションに制約を適用する必要がある場合は、代わりにジョブ内で実行される [`makeSearchableUsing`](#modifying-records-before-importing) メソッドで Eager Load してください。
 
 <a name="adding-records"></a>
 <!-- ### Adding Records -->

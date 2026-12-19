@@ -487,7 +487,7 @@ class UpdateSearchIndex implements ShouldQueue, ShouldBeUnique
 > If your application dispatches jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server so that Laravel can accurately determine if a job is unique.
 -->
 > [!WARNING]
-> アプリケーションが複数のWebサーバやコンテナからジョブをディスパッチする場合は、Laravelがジョブの一意性を正確に判断できるよう、すべてのサーバが同じ中央キャッシュサーバと通信するようにしてください。
+> アプリケーションが複数のWebサーバーやコンテナからジョブをディスパッチする場合は、Laravelがジョブの一意性を正確に判定できるよう、すべてのサーバーが同じ中央キャッシュサーバーと通信することを確認してください。
 
 <a name="keeping-jobs-unique-until-processing-begins"></a>
 <!-- #### Keeping Jobs Unique Until Processing Begins -->
@@ -615,14 +615,14 @@ public function debounceVia(): Repository
 > Debounced jobs and unique jobs are mutually exclusive. A job using the `DebounceFor` attribute should not implement `ShouldBeUnique`.
 -->
 > [!WARNING]
-> デバウンスされたジョブとユニークジョブは相互に排他的です。`DebounceFor` 属性を使用するジョブは、`ShouldBeUnique` を実装しないでください。
+> デバウンスされたジョブとユニークジョブは両立しません。`DebounceFor` 属性を使用するジョブでは、`ShouldBeUnique` を実装しないでください。
 
 <!--
 > [!WARNING]
 > If your application dispatches debounced jobs from multiple web servers or containers, you should ensure that all of your servers are communicating with the same central cache server.
 -->
 > [!WARNING]
-> アプリケーションが複数のWebサーバまたはコンテナからデバウンスされたジョブをディスパッチする場合は、すべてのサーバが同じ中央キャッシュサーバと通信するようにしてください。
+> アプリケーションが複数の Web サーバーやコンテナからデバウンスされたジョブをディスパッチする場合は、すべてのサーバーが同じ中央キャッシュサーバーと通信していることを確認してください。
 
 <a name="encrypted-jobs"></a>
 <!-- ### Encrypted Jobs -->
@@ -1922,7 +1922,7 @@ class ProcessPodcast implements ShouldQueue
 > You may also define a `Tries` or `RetryFor` attribute or `retryUntil` method on your [queued event listeners](/docs/13.x/events#queued-event-listeners) and [queued notifications](/docs/13.x/notifications#queueing-notifications).
 -->
 > [!NOTE]
-> [queued event listeners](/docs/13.x/events#queued-event-listeners)と[queued notifications](/docs/13.x/notifications#queueing-notifications)に、`Tries`または`RetryFor`属性、または`retryUntil`メソッドを定義することもできます。
+> `Tries` 属性、`RetryFor` 属性、または `retryUntil` メソッドは、[queued event listeners](/docs/13.x/events#queued-event-listeners) や [queued notifications](/docs/13.x/notifications#queueing-notifications) にも定義できます。
 
 <a name="max-exceptions"></a>
 <!-- #### Max Exceptions -->
@@ -2088,7 +2088,7 @@ class ProcessPodcast implements ShouldQueue
 > By default, when a job times out, it consumes one attempt and is released back to the queue (if retries are allowed). However, if you configure the job to fail on timeout, it will not be retried, regardless of the value set for tries.
 -->
 > [!NOTE]
-> デフォルトでは、ジョブがタイムアウトすると、試行回数が1回消費され、キューに戻されます（再試行が許可されている場合）。ただし、タイムアウト時にジョブを失敗させるように設定すると、triesに設定された値にかかわらず、ジョブは再試行されません。
+> デフォルトでは、ジョブがタイムアウトすると1回分の試行を消費し、再試行が許可されている場合はキューに戻されます。ただし、タイムアウト時にジョブを失敗させるよう設定した場合、tries に設定した値にかかわらず再試行されません。
 
 <a name="sqs-fifo-and-fair-queues"></a>
 <!-- ### SQS FIFO and Fair Queues -->
@@ -2290,7 +2290,7 @@ php artisan queue:work database
 > If you use Laravel Horizon, remember that Horizon manages Redis queues only. If your failover list includes `database`, you should run a regular `php artisan queue:work database` process alongside Horizon.
 -->
 > [!NOTE]
-> Laravel Horizonを使用する場合、HorizonはRedisキューのみを管理することに注意してください。フェイルオーバーリストに`database`が含まれている場合は、Horizonとともに通常の`php artisan queue:work database`プロセスを実行してください。
+> Laravel Horizon を使用する場合は、Horizon が管理するのは Redis キューだけであることに注意してください。フェイルオーバーリストに `database` が含まれている場合は、Horizon と並行して通常の `php artisan queue:work database` プロセスを実行してください。
 
 <a name="error-handling"></a>
 <!-- ### Error Handling -->
@@ -2986,7 +2986,7 @@ php artisan queue:work
 > To keep the `queue:work` process running permanently in the background, you should use a process monitor such as [Supervisor](#supervisor-configuration) to ensure that the queue worker does not stop running.
 -->
 > [!NOTE]
-> `queue:work`プロセスをバックグラウンドで常に実行し続けるには、[Supervisor](#supervisor-configuration)などのプロセス監視ツールを使用して、キューワーカーの実行が停止しないようにしてください。
+> `queue:work` プロセスをバックグラウンドで常時実行するには、[Supervisor](#supervisor-configuration) などのプロセスモニタを使用して、キューワーカーが停止しないようにしてください。
 
 <!-- You may include the `-v` flag when invoking the `queue:work` command if you would like the processed job IDs, connection names, and queue names to be included in the command's output: -->
 処理されたジョブ ID、接続名、およびキュー名をコマンドの出力に含めたい場合は、`queue:work` コマンドを呼び出すときに `-v` フラグを含めることができます。
@@ -3337,7 +3337,7 @@ public function boot(): void
 > When interruption polling is disabled, workers will not respond to `queue:restart` or `queue:pause` commands (depending on which features are disabled).
 -->
 > [!WARNING]
-> 中断のポーリングが無効な場合、ワーカーは`queue:restart`または`queue:pause`コマンドに応答しません（無効にした機能によって異なります）。
+> 割り込みポーリングを無効にすると、ワーカーは無効にした機能に応じて、`queue:restart` または `queue:pause` コマンドに応答しなくなります。
 
 <a name="supervisor-configuration"></a>
 <!-- ## Supervisor Configuration -->
@@ -3790,7 +3790,7 @@ php artisan queue:clear redis --queue=emails
 > Clearing jobs from queues is only available for the SQS, Redis, and database queue drivers. In addition, the SQS message deletion process takes up to 60 seconds, so jobs sent to the SQS queue up to 60 seconds after you clear the queue might also be deleted.
 -->
 > [!WARNING]
-> キューからのジョブの消去は、SQS、Redis、データベースのキュードライバでのみ利用できます。また、SQSのメッセージ削除処理には最大60秒かかるため、キューを消去してから60秒以内にSQSキューに送信されたジョブも削除される可能性があります。
+> キューからジョブを削除できるのは、SQS、Redis、データベースのキュードライバを使用している場合だけです。また、SQS のメッセージ削除処理には最大 60 秒かかるため、キューをクリアしてから 60 秒以内に SQS キューへ送信されたジョブも削除される可能性があります。
 
 <a name="monitoring-your-queues"></a>
 <!-- ## Monitoring Your Queues -->
