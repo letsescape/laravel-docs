@@ -1,5 +1,19 @@
 [
   {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.888",
+    "publishedAt": "2026-12-18T16:11:00+00:00",
+    "title": "How Conimex IT shipped 3 features in 10 days with Laravel Boost",
+    "url": "https://laravel.com/blog/conimex-it-three-features-ten-days-laravel-boost"
+  },
+  {
+    "author": "André Valentin",
+    "id": "https://laravel.com/laravel-blog.post.885",
+    "publishedAt": "2026-12-14T19:56:00+00:00",
+    "title": "Post-quantum cryptography at Laravel: where we stand",
+    "url": "https://laravel.com/blog/post-quantum-cryptography-at-laravel-where-we-stand"
+  },
+  {
     "author": "Taylor Otwell",
     "id": "https://laravel.com/laravel-blog.post.883",
     "publishedAt": "2026-12-02T18:08:00+00:00",

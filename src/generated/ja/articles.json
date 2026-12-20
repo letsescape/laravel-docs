@@ -1,23 +1,23 @@
 [
   {
+    "author": "Ana Tavares",
+    "id": "https://laravel.com/laravel-blog.post.888",
+    "publishedAt": "2026-12-18T16:11:00+00:00",
+    "title": "Conimex ITがLaravel Boostを使って10日間で3つの機能をリリースした方法",
+    "url": "https://laravel.com/blog/conimex-it-three-features-ten-days-laravel-boost"
+  },
+  {
+    "author": "André Valentin",
+    "id": "https://laravel.com/laravel-blog.post.885",
+    "publishedAt": "2026-12-14T19:56:00+00:00",
+    "title": "Laravelにおける耐量子暗号：現状",
+    "url": "https://laravel.com/blog/post-quantum-cryptography-at-laravel-where-we-stand"
+  },
+  {
     "author": "Taylor Otwell",
     "id": "https://laravel.com/laravel-blog.post.883",
     "publishedAt": "2026-12-02T18:08:00+00:00",
     "title": "Laravel Go のご紹介",
     "url": "https://laravel.com/blog/introducing-laravel-for-go"
-  },
-  {
-    "author": "Aaron Francis",
-    "id": "https://laravel.com/laravel-blog.post.875",
-    "publishedAt": "2026-12-01T18:46:00+00:00",
-    "title": "Laravel Rustが登場、そしてLaravel Cloudであなたのフレームワークが動くようになりました",
-    "url": "https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework"
-  },
-  {
-    "author": "Taylor Otwell",
-    "id": "https://laravel.com/laravel-blog.post.873",
-    "publishedAt": "2026-12-01T18:35:00+00:00",
-    "title": "Laravelコミュニティへの手紙",
-    "url": "https://laravel.com/blog/a-letter-to-the-laravel-community"
   }
 ]
