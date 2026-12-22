@@ -1,5 +1,12 @@
 [
   {
+    "author": "Abby Gilson",
+    "id": "https://laravel.com/laravel-blog.post.889",
+    "publishedAt": "2026-12-22T15:00:00+00:00",
+    "title": "イベントチームがLaraconのチケット販売システムを構築",
+    "url": "https://laravel.com/blog/the-events-team-built-the-laracon-ticketing-system"
+  },
+  {
     "author": "Ana Tavares",
     "id": "https://laravel.com/laravel-blog.post.888",
     "publishedAt": "2026-12-18T16:11:00+00:00",
@@ -12,12 +19,5 @@
     "publishedAt": "2026-12-14T19:56:00+00:00",
     "title": "Laravelにおける耐量子暗号：現状",
     "url": "https://laravel.com/blog/post-quantum-cryptography-at-laravel-where-we-stand"
-  },
-  {
-    "author": "Taylor Otwell",
-    "id": "https://laravel.com/laravel-blog.post.883",
-    "publishedAt": "2026-12-02T18:08:00+00:00",
-    "title": "Laravel Go のご紹介",
-    "url": "https://laravel.com/blog/introducing-laravel-for-go"
   }
 ]
