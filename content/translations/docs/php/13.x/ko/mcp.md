@@ -1920,7 +1920,7 @@ class ReleaseChecklist extends Skill
 ```
 
 <!-- Only `SKILL.md` appears in `resources/list`, while all supporting files in the directory are readable through `resources/read`. Dotfiles and symbolic links are skipped, and each skill is limited to 512 files and 16 MiB. -->
-`resources/list`에는 `SKILL.md`만 표시되지만, 디렉터리의 모든 지원 파일은 `resources/read`를 통해 읽을 수 있습니다. 점으로 시작하는 파일과 심볼릭 링크는 건너뛰며, 각 스킬은 파일 512개와 16 MiB로 제한됩니다.
+`resources/list`에는 `SKILL.md`만 표시되지만, 디렉터리의 모든 지원 파일은 `resources/read`를 통해 읽을 수 있습니다. 점으로 시작하는 파일과 심볼릭 링크는 제외되며, 스킬 하나당 파일은 최대 512개, 크기는 최대 16 MiB로 제한됩니다.
 
 <!-- If your skills are not stored on disk, such as skills stored in your database, you may define them from their contents using the `Skill::make` method. The `SKILL.md` frontmatter is generated from the given name and description, and the keys of the `files` array are the paths of supporting files within the skill. Since the `$skills` property is read after your server's `boot` method runs, you may build the list for each request: -->
 데이터베이스에 저장된 스킬처럼 스킬이 디스크에 저장되어 있지 않은 경우 `Skill::make` 메서드를 사용하여 내용으로부터 스킬을 정의할 수 있습니다. `SKILL.md`의 프런트매터는 지정된 이름과 설명을 기반으로 생성되며, `files` 배열의 키는 스킬 내 지원 파일의 경로입니다. `$skills` 프로퍼티는 서버의 `boot` 메서드가 실행된 후에 읽히므로 요청마다 목록을 구성할 수 있습니다:
@@ -2096,7 +2096,7 @@ public function handle(Request $request): Response
 ```
 
 <!-- Capability objects declared as arrays (including empty objects such as `['sampling' => ['tools' => []]]`) evaluate to `true`. Boolean capability flags are returned as declared, so `['roots' => ['listChanged' => true]]` returns `true` for `roots.listChanged` while `['sampling' => ['enabled' => false]]` returns `false` for `sampling.enabled`. -->
-배열로 선언된 기능 객체는 `['sampling' => ['tools' => []]]`과 같은 빈 객체를 포함하여 `true`로 평가됩니다. 불리언 기능 플래그는 선언된 대로 반환되므로 `['roots' => ['listChanged' => true]]`는 `roots.listChanged`에 대해 `true`를 반환하고, `['sampling' => ['enabled' => false]]`는 `sampling.enabled`에 대해 `false`을 반환합니다.
+배열로 선언한 기능 객체는 `['sampling' => ['tools' => []]]`처럼 비어 있어도 `true`로 평가됩니다. 불리언 기능 플래그는 선언한 값을 그대로 반환합니다. 따라서 `['roots' => ['listChanged' => true]]`의 경우 `roots.listChanged`는 `true`를 반환하고, `['sampling' => ['enabled' => false]]`의 경우 `sampling.enabled`는 `false`를 반환합니다.
 
 <!-- Since extension identifiers such as `io.modelcontextprotocol/ui` contain dots, you should use the `clientSupportsExtension` method to determine if the client declared an extension. This method accepts a `Laravel\Mcp\Enums\Extension` case or an extension identifier string: -->
 `io.modelcontextprotocol/ui`와 같은 확장 식별자에는 점이 포함되므로 클라이언트가 확장을 선언했는지 확인하려면 `clientSupportsExtension` 메서드를 사용해야 합니다. 이 메서드는 `Laravel\Mcp\Enums\Extension` 케이스 또는 확장 식별자 문자열을 받습니다:

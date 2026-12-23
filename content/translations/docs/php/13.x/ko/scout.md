@@ -134,7 +134,7 @@ Scout::removeFromSearchUsing(RemoveFromSearchUniquely::class);
 ```
 
 <!-- These jobs use Laravel's [unique job locks](/docs/13.x/queues#unique-jobs) to avoid dispatching duplicate queued indexing operations for the same searchable model records while a matching job is already queued. -->
-이 잡은 Laravel의 [unique job locks](/docs/13.x/queues#unique-jobs)을 사용하여 일치하는 잡이 이미 큐에 있는 동안 동일한 검색 가능 모델 레코드에 대해 중복된 인덱싱 작업이 큐에 디스패치되지 않도록 합니다.
+이 잡들은 Laravel의 [unique job locks](/docs/13.x/queues#unique-jobs)를 사용합니다. 같은 검색 가능 모델 레코드의 인덱싱 잡이 이미 큐에 있으면 동일한 작업을 다시 큐에 넣지 않습니다.
 
 <a name="job-attempts-and-backoff"></a>
 <!-- #### Job Attempts and Backoff -->
@@ -475,7 +475,7 @@ class User extends Model
 > Before specifying that a column should use full text query constraints, ensure that the column has been assigned a [full text index](/docs/13.x/migrations#available-index-types).
 -->
 > [!WARNING]
-> 컬럼에 전체 텍스트 쿼리 제약 조건을 사용하도록 지정하기 전에 해당 컬럼에 [full text index](/docs/13.x/migrations#available-index-types)가 지정되어 있는지 확인해야 합니다.
+> 컬럼에 전문 검색 쿼리 제약 조건을 지정하기 전에 해당 컬럼에 [full text index](/docs/13.x/migrations#available-index-types)가 할당되어 있는지 확인하세요.
 
 <a name="postgresql-full-text-search"></a>
 <!-- #### PostgreSQL Full-Text Search -->
