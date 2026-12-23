@@ -186,6 +186,14 @@ test('preparation rejects generated-path symlinks and manifest traversal before 
 
 test('Git dates come from managed translations and pages, not generated copies', async t => {
   const {root} = fixture(t);
+  // 임시 저장소를 만들 때와 Docusaurus가 이력을 읽을 때 같은 Git 환경을 사용한다.
+  const local = execFileSync('git', ['rev-parse', '--local-env-vars'], {encoding: 'utf8'});
+  for (const key of local.trim().split('\n')) {
+    const value = process.env[key];
+    if (value === undefined) continue;
+    delete process.env[key];
+    t.after(() => { process.env[key] = value; });
+  }
   const env = {...process.env, GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.com',
     GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.com',
     GIT_AUTHOR_DATE: '2020-02-03T04:05:06Z', GIT_COMMITTER_DATE: '2020-02-03T04:05:06Z'};
