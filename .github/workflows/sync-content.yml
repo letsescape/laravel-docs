@@ -133,7 +133,7 @@ jobs:
           PY
       - name: Restore checkpoint
         if: steps.checkpoint.outputs.name != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           github-token: ${{ github.token }}
           run-id: ${{ steps.checkpoint.outputs.run_id }}
