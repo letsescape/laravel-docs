@@ -121,8 +121,16 @@ class SourcesTests(unittest.TestCase):
         git('config', 'uploadpack.allowAnySHA1InWant', 'true')
         target = Target('docs.rust', 'documents', repository=upstream.as_uri(), source_root='docs', versions=('main',))
         trace = root / 'trace.jsonl'
-        with patch.dict(os.environ, {'GIT_TRACE2_EVENT': str(trace)}):
+        caller = root / 'caller'
+        git('init', str(caller))
+        git('-C', str(caller), 'remote', 'add', 'origin', 'https://example.invalid/caller')
+        config = caller / '.git/config'
+        original = config.read_bytes()
+        with patch.dict(os.environ, {'GIT_TRACE2_EVENT': str(trace), 'GIT_DIR': str(caller / '.git'),
+                                     'GIT_INDEX_FILE': str(caller / '.git/index')}):
             snapshot = collect_git(target, 'main', root / 'cache')
+        self.assertEqual(config.read_bytes(), original)
+        self.assertFalse((caller / '.git/FETCH_HEAD').exists())
         fetches = [event for line in trace.read_text().splitlines()
                    if (event := json.loads(line)).get('event') == 'start' and 'fetch' in event.get('argv', [])]
         self.assertEqual(len(fetches), 2)
@@ -137,7 +145,7 @@ class SourcesTests(unittest.TestCase):
         self.assertEqual(len(fetches), 1)
         objects = subprocess.run(['git', '-C', str(root / 'cache/rust/main'), 'rev-list',
                                   '--objects', '--missing=print', snapshot.revision],
-                                 check=True, capture_output=True, text=True).stdout
+                                 env=env, check=True, capture_output=True, text=True).stdout
         self.assertIn('?' + git('rev-parse', 'HEAD:unrelated.md'), objects)
         with self.assertRaises(SyncError): collect_git(target, 'missing', root / 'cache')
         git('mv', 'LICENSE', 'LICENSE.md')

@@ -15,7 +15,7 @@ import httpx
 from defusedxml import ElementTree
 from defusedxml.common import DefusedXmlException
 
-from .common import SyncError, digest, fingerprint, json_bytes, read_json, relative_path, write_bytes
+from .common import SyncError, digest, fingerprint, git_environment, json_bytes, read_json, relative_path, write_bytes
 from .targets import Target
 
 
@@ -224,13 +224,14 @@ def collect_git(target: Target, version: str, cache: Path, deadline=None) -> Sna
     deadline = min(deadline or float("inf"), time.monotonic() + 300)
     directory = cache / target.framework / version
     directory.mkdir(parents=True, exist_ok=True)
+    env = git_environment()
     def git(*args, input=None):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise SyncError("deadline", "Git 수집 기한에 도달했습니다.")
         try:
             return subprocess.run(["git", "-C", str(directory), *args], check=True, capture_output=True,
-                                  input=input, timeout=min(180, remaining)).stdout
+                                  env=env, input=input, timeout=min(180, remaining)).stdout
         except (OSError, subprocess.SubprocessError) as exc:
             detail = getattr(exc, 'stderr', None)
             detail = detail.decode(errors='replace') if isinstance(detail, bytes) else detail

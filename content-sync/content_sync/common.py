@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -12,6 +13,16 @@ class SyncError(Exception):
     def __init__(self, code: str, message: str):
         super().__init__(message)
         self.code = code
+
+
+def git_environment() -> dict[str, str]:
+    # 훅에서 상속한 저장소 경로와 인덱스가 git -C의 대상을 덮어쓰지 않게 한다.
+    try:
+        local = subprocess.run(["git", "rev-parse", "--local-env-vars"], check=True,
+                               capture_output=True, text=True, timeout=10).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SyncError("source_git", "Git 저장소 환경 변수를 확인할 수 없습니다.") from exc
+    return {key: value for key, value in os.environ.items() if key not in local}
 
 
 def digest(value: bytes | str) -> str:

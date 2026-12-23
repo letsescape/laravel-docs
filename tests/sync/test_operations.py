@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from content_sync.common import json_bytes
 from content_sync.publication import Reader, candidate
@@ -70,6 +71,15 @@ class ApplyTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             return main(['apply', '--root', str(ROOT), '--input-report', str(self.report),
                          '--checkout', str(self.checkout), *extra])
+
+    def test_apply_uses_checkout_instead_of_hook_repository(self):
+        self.prepare()
+        caller = self.base / 'caller'
+        self.git('init', str(caller))
+        (caller / 'dirty.txt').write_text('unrelated')
+        with patch.dict(os.environ, {'GIT_DIR': str(caller / '.git'), 'GIT_WORK_TREE': str(caller)}):
+            self.assertEqual(self.apply(), 0)
+        self.assertTrue((self.checkout / 'src/generated/ko/articles.json').is_file())
 
     def test_new_base_requires_explicit_revalidation_and_same_pipeline(self):
         self.prepare()
@@ -170,6 +180,7 @@ class WorkflowTests(unittest.TestCase):
         arguments = result.stdout.splitlines()
         self.assertIn('model with spaces', arguments)
         self.assertIn('--allow-api', arguments)
+        self.assertTrue({'--max-calls', '--max-unit-calls', '--max-tokens'}.isdisjoint(arguments))
         self.assertEqual(arguments[-3:], ['--model', 'model with spaces', '--allow-api'])
 
     def test_prepare_preserves_environment_models_without_a_model_argument(self):
