@@ -43,7 +43,7 @@ jobs:
           python-version: '3.14'
       - name: Download candidates
         if: inputs.candidates_artifact != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.candidates_artifact }}
           path: ${{ runner.temp }}/content-candidates
@@ -98,8 +98,14 @@ jobs:
             cat "$RUNNER_TEMP/site.log" >&2
             exit 1
           fi
-          PLAYWRIGHT_SKIP_WEBSERVER=1 npm run test:e2e -- \
-            tests/e2e/homepage.spec.ts tests/e2e/framework-landings.spec.ts tests/e2e/document-markdown.spec.ts --reporter=line
+          export PLAYWRIGHT_SKIP_WEBSERVER=1
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # 빌드 산출물은 make preflight에서 검사하고, 메뉴 너비는 대표 구간만 검사한다.
+            npm run test:e2e -- --grep-invert 'build\.spec\.ts|@extended-viewport' --workers=2 --reporter=line
+          else
+            npm run test:e2e -- \
+              tests/e2e/homepage.spec.ts tests/e2e/framework-landings.spec.ts tests/e2e/document-markdown.spec.ts --reporter=line
+          fi
           test -z "$(git status --porcelain --untracked-files=no)"
       - name: Upload validated site
         if: github.event_name != 'pull_request' && steps.source.outputs.changed == 'true'
