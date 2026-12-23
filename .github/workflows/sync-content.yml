@@ -158,7 +158,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           rm -f ".cache/content-sync/$GROUP/report.json"
-          args=("$MODE" --seconds 3000 --max-calls 100 --cache ".cache/content-sync/$GROUP")
+          args=("$MODE" --seconds 3000 --cache ".cache/content-sync/$GROUP")
           if [ -n "$TARGET" ]; then args+=(--target "$TARGET"); else args+=(--group "$GROUP"); fi
           if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
           if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi

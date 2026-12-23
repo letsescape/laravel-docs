@@ -49,7 +49,7 @@ def emit_source_warnings(unit: dict) -> None:
 
 
 def run_units(selections, *, root: Path, cache: Path, translator, mode: str = "run", document=None,
-              source_loader=None, now=None, max_unit_calls=60) -> dict:
+              source_loader=None, now=None, max_unit_calls: int | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     report = {"schema": 1, "started_at": now.isoformat(), "mode": mode,
               "units": [], "candidates": [], "api_calls": 0, "cli_calls": 0}
@@ -66,7 +66,9 @@ def run_units(selections, *, root: Path, cache: Path, translator, mode: str = "r
             start_calls = translator.calls
             translator.context = {"target": target.id, "version": version}
             original_limit = translator.max_calls
-            translator.max_calls = min(original_limit, start_calls + max_unit_calls)
+            if max_unit_calls is not None:
+                unit_limit = start_calls + max_unit_calls
+                translator.max_calls = unit_limit if original_limit is None else min(original_limit, unit_limit)
             try:
                 pending = cache / "snapshots" / f"{fingerprint(key)}.json"
                 snapshot = load_snapshot(pending) if mode in {"run", "translate"} else None
@@ -178,11 +180,11 @@ def parser():
     cli.add_argument("--model", help="OpenAI/Codex 모델을 OPENAI_MODEL 대신 지정")
     cli.add_argument("--allow-api", action="store_true")
     cli.add_argument("--cli-auth-dir", type=Path, default=Path.home() / ".codex")
-    cli.add_argument("--max-calls", type=int, default=100)
-    cli.add_argument("--max-unit-calls", type=int, default=60)
-    cli.add_argument("--max-tokens", type=int, default=1000000,
+    cli.add_argument("--max-calls", type=int, help="전체 호출 한도 (0이면 캐시만 사용)")
+    cli.add_argument("--max-unit-calls", type=int, help="대상·버전별 호출 한도")
+    cli.add_argument("--max-tokens", type=int,
                      help="실행 전체의 토큰 한도 (사용량을 확인할 수 없는 요청은 예약량으로 계산)")
-    cli.add_argument("--seconds", type=int, default=3000)
+    cli.add_argument("--seconds", type=int, help="실행 시간 한도(초)")
     cli.add_argument("--input-report", type=Path)
     cli.add_argument("--checkout", type=Path)
     cli.add_argument("--revalidate-base", action="store_true", help="입력·파이프라인이 같으면 새 기준에 적용하고 사이트를 다시 검증")
@@ -222,7 +224,8 @@ def main(argv=None) -> int:
             print(json.dumps({"changed": changed, "next": "사이트 검증 후 명시적으로 commit·push"}, ensure_ascii=False))
             return 0
         selections = select_targets(targets, target=args.target, group=args.group, version=args.version, document=args.document)
-        if args.max_calls < 0 or args.max_unit_calls <= 0 or args.max_tokens <= 0 or args.seconds <= 0:
+        if ((args.max_calls is not None and args.max_calls < 0)
+                or any(limit is not None and limit <= 0 for limit in (args.max_unit_calls, args.max_tokens, args.seconds))):
             raise SyncError("invalid_budget", "호출·토큰·시간 한도를 확인하세요.")
         translating = args.command in {"run", "translate"}
         environment = os.environ.get("CONTENT_SYNC_ENV") or "local"

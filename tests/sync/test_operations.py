@@ -180,6 +180,7 @@ class WorkflowTests(unittest.TestCase):
         arguments = result.stdout.splitlines()
         self.assertIn('model with spaces', arguments)
         self.assertIn('--allow-api', arguments)
+        self.assertTrue({'--max-calls', '--max-unit-calls', '--max-tokens'}.isdisjoint(arguments))
         self.assertEqual(arguments[-3:], ['--model', 'model with spaces', '--allow-api'])
 
     def test_prepare_preserves_environment_models_without_a_model_argument(self):

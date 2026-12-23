@@ -268,12 +268,13 @@ class CliAdapter:
 
 class Translator:
     def __init__(self, primary: ProviderConfig, *, cache: Path, adapter: Callable,
-                 backups: tuple[ProviderConfig, ...] = (), max_calls: int = 100,
-                 max_tokens: int = 1000000, seconds: float = 3000,
+                 backups: tuple[ProviderConfig, ...] = (), max_calls: int | None = None,
+                 max_tokens: int | None = None, seconds: float | None = None,
                  clock=time.monotonic, sleep=time.sleep):
         self.providers, self.cache, self.adapter = (primary, *backups), cache, adapter
         self.max_calls, self.max_tokens = max_calls, max_tokens
-        self.clock, self.sleep, self.deadline = clock, sleep, clock() + seconds
+        self.clock, self.sleep = clock, sleep
+        self.deadline = clock() + seconds if seconds is not None else float("inf")
         self.calls = self.tokens = self.reserved_tokens = self.reused = 0
         self.attempts = []
         self.context = {}
@@ -305,14 +306,16 @@ class Translator:
             limit = 3 if config.name == "cli" else 2
             for provider_attempt in range(1, limit + 1):
                 remaining = self.deadline - self.clock()
-                if remaining <= 0 or self.calls >= self.max_calls:
-                    raise SyncError("budget_exhausted", "실행 시간 또는 호출 한도에 도달했습니다.")
+                if remaining <= 0:
+                    raise SyncError("deadline", "번역 요청 전에 실행 기한에 도달했습니다.")
+                if self.max_calls is not None and self.calls >= self.max_calls:
+                    raise SyncError("budget_exhausted", "번역 호출 한도에 도달했습니다.")
                 request = prompt + feedback
                 # UTF-8 바이트 수는 서로 다른 provider tokenizer에 대한 보수적인 상한이다.
                 reserved = len(request.encode()) + 128 + config.output_tokens
                 if reserved > config.context_tokens:
                     raise SyncError("request_too_large", "안전하게 분할할 수 없는 번역 단위입니다.")
-                if self.tokens + reserved > self.max_tokens:
+                if self.max_tokens is not None and self.tokens + reserved > self.max_tokens:
                     raise SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
                 self.calls += 1
                 self.tokens += reserved

@@ -155,6 +155,16 @@ class ProviderTests(unittest.TestCase):
             translator.translate({"source": "two"}, str)
         self.assertEqual(translator.calls, 1)
 
+    def test_only_explicit_deadline_stops_new_requests(self):
+        now = 0
+        limited = self.translator(lambda *_: self.fail('expired'), clock=lambda: now, seconds=3000)
+        default = self.translator(lambda *_: Reply('ok'), clock=lambda: now)
+        now = 3000
+        with self.assertRaises(SyncError) as error:
+            limited.translate({}, str)
+        self.assertEqual(error.exception.code, 'deadline')
+        self.assertEqual(default.translate({}, str), 'ok')
+
     def test_budget_settles_each_response_including_repairs_and_skips_cache_hits(self):
         replies = iter([Reply('bad', input_tokens=100, output_tokens=20),
                         Reply('ok', input_tokens=200, output_tokens=1500)])

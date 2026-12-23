@@ -415,6 +415,40 @@ class StageTests(unittest.TestCase):
             self.assertEqual(main(['run', '--group', 'docs', '--allow-api']), 2)
         self.assertIn('CONTENT_SYNC_ENV', error.getvalue())
 
+    def test_translation_defaults_process_all_documents_and_reuse_cached_results(self):
+        files = {f'guide-{i}.md': b'# Guide\n\nNew document.\n' for i in range(64)}
+        files['documentation.md'] = b'- [Guide](guide-0.md)\n'
+        snapshot = Snapshot('docs.go', '0.x', 'one', files, [], {'complete': True, 'base_snapshot_hash': None})
+        save_snapshot(self.cache / 'snapshots' / f'{fingerprint("docs.go/0.x")}.json', snapshot)
+        args = ['translate', '--root', str(self.root), '--cache', str(self.cache),
+                '--target', 'docs.go', '--version', '0.x', '--allow-api']
+        env = {'CONTENT_SYNC_ENV': 'production', 'OPENAI_MODEL': 'test', 'OPENAI_API_KEY': 'fixture-key',
+               'ANTHROPIC_API_KEY': '', 'OPENROUTER_API_KEY': ''}
+        with patch.dict(os.environ, env), redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                patch('content_sync.runner.ApiAdapter.__call__', side_effect=self.translator().adapter) as api:
+            self.assertEqual(main(args), 0)
+            report = json.loads((self.cache / 'report.json').read_text())
+            self.assertEqual(report['units'][0]['status'], 'ready')
+            self.assertEqual(report['api_calls'], 128)
+            self.assertGreater(report['budget_tokens'], 1_000_000)
+            self.assertEqual(main([*args, '--max-calls', '0']), 0)
+            self.assertEqual(api.call_count, 128)
+            self.assertEqual(json.loads((self.cache / 'report.json').read_text())['reused_chunks'], 128)
+
+    def test_explicit_call_limits_apply_per_unit_and_across_units(self):
+        targets = [Target('docs.go', 'documents', versions=('0.x',)), Target('docs.rust', 'documents', versions=('0.x',))]
+        files = {'documentation.md': b'- [Guide](guide.md)\n', 'guide.md': b'# Guide\n\nNew document.\n'}
+        for total, expected in [(None, [1, 1]), (1, [1, 0]), (0, [0, 0])]:
+            with self.subTest(total=total), redirect_stderr(io.StringIO()):
+                translator = self.translator()
+                translator.cache = self.cache / str(total)
+                translator.max_calls = total
+                report = run_units([(target, '0.x') for target in targets], root=self.root, cache=self.cache,
+                                   translator=translator, max_unit_calls=1,
+                                   source_loader=lambda t, v: Snapshot(t.id, v, 'one', files, [], {'complete': True}))
+                self.assertEqual([unit['calls'] for unit in report['units']], expected)
+                self.assertEqual([unit['code'] for unit in report['units']], ['budget_exhausted'] * 2)
+
     def test_cli_token_budget_prevents_provider_call(self):
         save_snapshot(self.pending, self.snapshot)
         with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
