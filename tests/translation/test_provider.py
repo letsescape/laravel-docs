@@ -1,8 +1,10 @@
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
@@ -154,6 +156,30 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(resumed.translate(payload, validate), result)
         self.assertEqual(resumed.reused, 1)
 
+    def test_blocked_backup_reports_stop_in_attempts_and_stderr(self):
+        for limits, reason in [({'max_calls': 2}, 'budget_exhausted'),
+                               ({'max_tokens': 20000}, 'budget_exhausted'),
+                               ({'seconds': 2}, 'deadline')]:
+            with self.subTest(limits=limits):
+                calls = []
+
+                def adapter(config, *_):
+                    calls.append(config.name)
+                    return Reply('{}')
+
+                translator = self.translator(adapter, backups=(self.backup,), clock=lambda: len(calls), **limits)
+                with redirect_stderr(io.StringIO()) as output, self.assertRaises(SyncError) as error:
+                    translator.translate({}, lambda text: translated_fields(text, {'title': 'Title'}, 'ko'))
+                self.assertEqual(error.exception.code, reason)
+                self.assertEqual(calls, ['openai', 'openai'])
+                self.assertEqual([e['action'] for e in translator.attempts], ['repair', 'stop'])
+                last = translator.attempts[-1]
+                self.assertEqual(last['error'], 'field_mismatch')
+                self.assertEqual(last['stop_reason'], reason)
+                self.assertNotIn('failover', last)
+                self.assertEqual([json.loads(line.removeprefix('content-sync attempt '))
+                                  for line in output.getvalue().splitlines()], translator.attempts)
+
     def test_invalid_translations_stop_after_two_attempts_per_api_and_preserve_last_error(self):
         def adapter(config, *_):
             return Reply('{"title":"제목 ⟦P9⟧"}' if config.name == 'openrouter' else '{}')
@@ -258,6 +284,41 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, 'deadline')
         self.assertEqual(translator.calls, 1)
 
+    def test_long_retry_after_or_insufficient_time_uses_available_backup(self):
+        for delay, seconds in [(60, 60), (61, None), (2900, 3000)]:
+            with self.subTest(delay=delay, seconds=seconds):
+                def adapter(config, *_):
+                    if config == self.primary:
+                        raise ProviderError('http_429', retry=True, failover=True, delay=delay)
+                    return Reply('ok')
+                translator = Translator(self.primary, cache=self.cache, adapter=adapter, backups=(self.backup,),
+                                        clock=lambda: 0, seconds=seconds, sleep=lambda _: self.fail('unexpected wait'))
+                self.assertEqual(translator.translate({'id': delay}, str), 'ok')
+                self.assertEqual([(e['attempt'], e['action']) for e in translator.attempts],
+                                 [(1, 'fallback'), (2, 'success')])
+                self.assertEqual(translator.attempts[0]['failover'], self.backup.name)
+
+    def test_retry_after_is_logged_before_waiting_and_never_shortened(self):
+        for delay, backups in [(60, (self.backup,)), (7200, ())]:
+            with self.subTest(delay=delay), redirect_stderr(io.StringIO()) as output:
+                calls, waits = [], []
+
+                def adapter(config, *_):
+                    calls.append(config.name)
+                    if len(calls) == 1:
+                        raise ProviderError('http_503', retry=True, failover=True, delay=delay)
+                    return Reply('ok')
+
+                def sleep(wait):
+                    waits.append(wait)
+                    self.assertIn('http_503', output.getvalue())
+                    self.assertIn(str(delay), output.getvalue())
+
+                translator = Translator(self.primary, cache=self.cache, adapter=adapter, backups=backups, sleep=sleep)
+                self.assertEqual(translator.translate({}, str), 'ok')
+                self.assertEqual(waits, [delay])
+                self.assertEqual(calls, ['openai', 'openai'])
+
     def test_three_providers_retry_once_each_and_preserve_failure_details(self):
         calls = []
         def adapter(config, *_):
@@ -308,11 +369,17 @@ class ProviderTests(unittest.TestCase):
         translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/second')))
         translator.translate({}, str)
         self.assertEqual(translator.calls, 0)
-        limited = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/third')), max_calls=3)
+        waits = []
+        limited = Translator(self.primary, cache=self.cache, adapter=adapter, sleep=waits.append,
+                             backups=(self.backup, ProviderConfig('openrouter', 'vendor/third')), max_calls=3)
         with self.assertRaises(SyncError) as error:
             limited.translate({}, str)
         self.assertEqual(error.exception.code, 'budget_exhausted')
         self.assertEqual(limited.calls, 3)
+        self.assertEqual(len(waits), 1)
+        self.assertEqual(limited.attempts[-1]['action'], 'stop')
+        self.assertEqual(limited.attempts[-1]['stop_reason'], 'budget_exhausted')
+        self.assertNotIn('retry_after_seconds', limited.attempts[-1])
 
     def test_cached_reply_is_revalidated_before_reuse(self):
         translator = self.translator(lambda *_: Reply('old'))
@@ -505,8 +572,6 @@ Path(args[args.index('--output-last-message')+1]).write_text('translated')
 
     @patch.dict(os.environ, {'OPENAI_API_KEY': 'fixture-secret-key'})
     def test_error_details_are_recorded_without_api_keys_or_response_body(self):
-        import io
-        from contextlib import redirect_stderr
         adapter, config, _ = self.api(httpx.Response(401, headers={'x-request-id': 'request-42'}, json={
             'error': {'code': 'invalid_api_key', 'message': 'Invalid key fixture-secret-key and sk-partial***123.\nRetry.'},
             'private_body': 'must-not-log',

@@ -22,6 +22,7 @@ from .common import SyncError, fingerprint, read_json, write_bytes, json_bytes
 
 
 PROMPTS = Path(__file__).resolve().parents[1] / "prompts"
+MAX_WAIT_BEFORE_FALLBACK_SECONDS = 60
 PRESERVED_NAMES = frozenset((
     "Laravel Illuminate Artisan Blade Eloquent Tinker Composer Cashier Spark Forge Vapor Cloud Nightwatch Pulse "
     "Pennant Reverb Octane Horizon Telescope Folio Volt Inertia Livewire Jetstream Sanctum Passport Fortify "
@@ -301,28 +302,50 @@ class Translator:
                 return result
             except SyncError:
                 pass
+
+        def log_attempt(event):
+            print("content-sync attempt " + json.dumps(event, ensure_ascii=False), file=sys.stderr, flush=True)
+
+        start_calls = self.calls
+        pending = None
         for index, config in enumerate(self.providers):
             feedback = ""
             limit = 3 if config.name == "cli" else 2
             for provider_attempt in range(1, limit + 1):
-                remaining = self.deadline - self.clock()
-                if remaining <= 0:
-                    raise SyncError("deadline", "번역 요청 전에 실행 기한에 도달했습니다.")
-                if self.max_calls is not None and self.calls >= self.max_calls:
-                    raise SyncError("budget_exhausted", "번역 호출 한도에 도달했습니다.")
                 request = prompt + feedback
                 # UTF-8 바이트 수는 서로 다른 provider tokenizer에 대한 보수적인 상한이다.
                 reserved = len(request.encode()) + 128 + config.output_tokens
-                if reserved > config.context_tokens:
-                    raise SyncError("request_too_large", "안전하게 분할할 수 없는 번역 단위입니다.")
-                if self.max_tokens is not None and self.tokens + reserved > self.max_tokens:
-                    raise SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
+                blocked = None
+                if self.max_calls is not None and self.calls >= self.max_calls:
+                    blocked = SyncError("budget_exhausted", "번역 호출 한도에 도달했습니다.")
+                elif reserved > config.context_tokens:
+                    blocked = SyncError("request_too_large", "안전하게 분할할 수 없는 번역 단위입니다.")
+                elif self.max_tokens is not None and self.tokens + reserved > self.max_tokens:
+                    blocked = SyncError("budget_exhausted", "실행 토큰 한도에 도달했습니다.")
+                elif pending is not None and pending["action"] == "retry":
+                    wait = pending["retry_after_seconds"]
+                    print(f"content-sync wait {config.name} {pending['error']}: {wait:g}s", file=sys.stderr, flush=True)
+                    self.sleep(wait)
+
+                remaining = self.deadline - self.clock()
+                if remaining <= 0:
+                    blocked = SyncError("deadline", "번역 요청 전에 실행 기한에 도달했습니다.")
+
+                # 이전 시도의 다음 동작은 후속 요청이 가능한지 확인한 뒤 기록한다.
+                if pending is not None:
+                    if blocked is not None:
+                        pending.update(action="stop", stop_reason=blocked.code)
+                        pending.pop("failover", None)
+                        pending.pop("retry_after_seconds", None)
+                    log_attempt(pending)
+                if blocked is not None:
+                    raise blocked
                 self.calls += 1
                 self.tokens += reserved
                 self.reserved_tokens += reserved
                 event = {**self.context, **{k: payload[k] for k in ("document", "locale", "id") if k in payload},
                          "translation_id": key[:16], "provider": config.name, "model": config.model,
-                         "attempt": index * 2 + provider_attempt, "provider_attempt": provider_attempt,
+                         "attempt": self.calls - start_calls, "provider_attempt": provider_attempt,
                          "call": self.calls, "action": "stop"}
                 self.attempts.append(event)
                 started = self.clock()
@@ -357,20 +380,25 @@ class Translator:
                                  message=safe_detail(exc.message or str(exc)), duration_ms=round((self.clock() - started) * 1000))
                     if not exc.retry:
                         raise
-                    if provider_attempt == limit:
-                        if exc.failover and index + 1 < len(self.providers):
-                            event.update(action="fallback", failover=self.providers[index + 1].name)
-                            break
-                        raise
                     wait = max(exc.delay, min(2 ** (provider_attempt - 1) + random.random(), 10))
-                    if self.clock() + wait >= self.deadline:
+                    remaining = self.deadline - self.clock()
+                    can_fallback = exc.failover and index + 1 < len(self.providers) and remaining > 0
+                    if can_fallback and (provider_attempt == limit or wait >= remaining
+                                         or wait > MAX_WAIT_BEFORE_FALLBACK_SECONDS):
+                        event.update(action="fallback", failover=self.providers[index + 1].name)
+                        break
+                    if provider_attempt == limit:
+                        raise
+                    if wait >= remaining:
                         event["stop_reason"] = "deadline"
                         raise SyncError("deadline", "재시도 대기 전에 실행 기한에 도달했습니다.") from None
                     event.update(action="retry", retry_after_seconds=wait)
-                    self.sleep(wait)
                 finally:
                     event.setdefault("duration_ms", round((self.clock() - started) * 1000))
-                    print("content-sync attempt " + json.dumps(event, ensure_ascii=False), file=sys.stderr, flush=True)
+                    if event["action"] in {"success", "stop"}:
+                        log_attempt(event)
+                    else:
+                        pending = event
         raise SyncError("translation_failed", "번역을 완료하지 못했습니다.")
 
 
