@@ -200,7 +200,7 @@ def main(argv=None) -> int:
             if not args.input_report or not args.checkout or args.checkout.resolve() == args.root.resolve():
                 raise SyncError("isolated_checkout", "--input-report와 원본과 다른 --checkout을 지정하세요.")
             env = git_environment()
-            status = subprocess.run(["git", "-C", str(args.checkout), "status", "--porcelain"],
+            status = subprocess.run(["git", "status", "--porcelain"], cwd=args.checkout,
                                     env=env, check=True, text=True, capture_output=True)
             if status.stdout:
                 raise SyncError("dirty_checkout", "깨끗한 격리 checkout에서만 후보를 적용할 수 있습니다.")
@@ -209,14 +209,14 @@ def main(argv=None) -> int:
             if report.get('pipeline_hash') != pipeline_hash(args.checkout):
                 raise SyncError('pipeline_changed', '후보 생성 후 동기화 코드·정책이 변경됐습니다. 후보를 다시 생성하세요.')
             if report.get("base_commit"):
-                current = subprocess.run(["git", "-C", str(args.checkout), "rev-parse", "HEAD"],
+                current = subprocess.run(["git", "rev-parse", "HEAD"], cwd=args.checkout,
                                          env=env, check=True, text=True, capture_output=True).stdout.strip()
                 if current != report["base_commit"] and not args.revalidate_base:
                     raise SyncError("base_changed", "후보 기준 commit과 checkout이 다릅니다.")
             paths = [path for entry in report["candidates"] for path, value in entry["files"].items()
                      if value["data"] is not None]
             if paths:
-                ignored = subprocess.run(["git", "-C", str(args.checkout), "check-ignore", "--stdin", "-z"],
+                ignored = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=args.checkout,
                                          env=env, input="\0".join(paths) + "\0", text=True, capture_output=True)
                 if ignored.returncode != 1:
                     raise SyncError("ignored_candidate", "후보 경로의 Git 추적 제외 여부를 확인하세요: " + ignored.stdout.replace("\0", ", "))
@@ -260,7 +260,7 @@ def main(argv=None) -> int:
         cache = args.cache or args.root / ".cache/content-sync"
         translator = Translator(providers[0], backups=tuple(providers[1:]), cache=cache / "translations", adapter=adapter,
                                 max_calls=args.max_calls, max_tokens=args.max_tokens, seconds=args.seconds)
-        base = subprocess.run(["git", "-C", str(args.root), "rev-parse", "HEAD"],
+        base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=args.root,
                               env=git_environment(), text=True, capture_output=True)
         report = run_units(selections, root=args.root, cache=cache, translator=translator, mode=args.command,
                            document=args.document, max_unit_calls=args.max_unit_calls)

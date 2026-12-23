@@ -383,8 +383,8 @@ class Translator:
                     wait = max(exc.delay, min(2 ** (provider_attempt - 1) + random.random(), 10))
                     remaining = self.deadline - self.clock()
                     can_fallback = exc.failover and index + 1 < len(self.providers) and remaining > 0
-                    if can_fallback and (provider_attempt == limit or wait >= remaining
-                                         or wait > MAX_WAIT_BEFORE_FALLBACK_SECONDS):
+                    should_fallback = provider_attempt == limit or wait >= remaining or wait > MAX_WAIT_BEFORE_FALLBACK_SECONDS
+                    if can_fallback and should_fallback:
                         event.update(action="fallback", failover=self.providers[index + 1].name)
                         break
                     if provider_attempt == limit:
