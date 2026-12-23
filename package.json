@@ -26,15 +26,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/letsescape/laravel-docs-web.git"
+    "url": "git+https://github.com/letsescape/laravel-docs.git"
   },
   "keywords": [],
   "author": "kimchanhyung98",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/letsescape/laravel-docs-web/issues"
+    "url": "https://github.com/letsescape/laravel-docs/issues"
   },
-  "homepage": "https://github.com/letsescape/laravel-docs-web#readme",
+  "homepage": "https://github.com/letsescape/laravel-docs#readme",
   "engines": {
     "node": ">=24"
   },

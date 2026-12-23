@@ -29,13 +29,13 @@ export const announcement: AnnouncementConfig = {
   locales: {
     ko: {
       label: '중요 보안 공지',
-      message: '라라벨 좋아요 (˃̵͈᷄⌓˂̵͈᷅)',
+      message: '취약점 대응 업데이트',
       linkText: 'Read',
       dismissLabel: '보안 공지 닫기',
     },
     ja: {
       label: '重要なセキュリティのお知らせ',
-      message: 'Laravelが好きです (˃̵͈᷄⌓˂̵͈᷅)',
+      message: '脆弱性対応の最新情報',
       linkText: 'Read',
       dismissLabel: 'セキュリティのお知らせを閉じる',
     },
