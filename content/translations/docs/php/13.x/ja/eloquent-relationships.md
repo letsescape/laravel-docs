@@ -1720,7 +1720,7 @@ $class = Relation::getMorphedModel($alias);
 > When adding a "morph map" to your existing application, every morphable `*_type` column value in your database that still contains a fully-qualified class will need to be converted to its "map" name.
 -->
 > [!WARNING]
-> 既存のアプリケーションに「morph map」を追加する場合、データベース内のポリモーフィックな`*_type`カラムの値のうち、完全修飾クラスがまだ含まれているものはすべて、その「マップ」名に変換する必要があります。
+> 既存のアプリケーションに「morph map」を追加する場合、データベース内でポリモーフィックなリレーションに使う `*_type` カラムに残っている完全修飾クラス名を、すべてマップで指定した別名に置き換える必要があります。
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->

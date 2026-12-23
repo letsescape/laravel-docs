@@ -1920,7 +1920,7 @@ class ReleaseChecklist extends Skill
 ```
 
 <!-- Only `SKILL.md` appears in `resources/list`, while all supporting files in the directory are readable through `resources/read`. Dotfiles and symbolic links are skipped, and each skill is limited to 512 files and 16 MiB. -->
-`resources/list` に表示されるのは `SKILL.md` のみですが、ディレクトリ内のすべての補助ファイルは `resources/read` を通じて読み取れます。ドットファイルとシンボリックリンクはスキップされ、各スキルは 512 ファイル、16 MiB に制限されます。
+`resources/list` に表示されるのは `SKILL.md` だけですが、ディレクトリ内の補助ファイルはすべて `resources/read` で読み取れます。ドットファイルとシンボリックリンクはスキップされ、各スキルのファイル数は 512 個、サイズは 16 MiB までに制限されます。
 
 <!-- If your skills are not stored on disk, such as skills stored in your database, you may define them from their contents using the `Skill::make` method. The `SKILL.md` frontmatter is generated from the given name and description, and the keys of the `files` array are the paths of supporting files within the skill. Since the `$skills` property is read after your server's `boot` method runs, you may build the list for each request: -->
 データベースに保存されたスキルなど、スキルがディスク上に保存されていない場合は、`Skill::make` メソッドを使用してその内容からスキルを定義できます。`SKILL.md` のフロントマターは指定された名前と説明から生成され、`files` 配列のキーはスキル内の補助ファイルのパスになります。`$skills` プロパティはサーバの `boot` メソッドの実行後に読み取られるため、リクエストごとにリストを構築できます。

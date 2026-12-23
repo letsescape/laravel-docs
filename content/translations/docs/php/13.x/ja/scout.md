@@ -475,7 +475,7 @@ class User extends Model
 > Before specifying that a column should use full text query constraints, ensure that the column has been assigned a [full text index](/docs/13.x/migrations#available-index-types).
 -->
 > [!WARNING]
-> カラムに全文検索クエリの制約を使用するよう指定する前に、そのカラムに[full text index](/docs/13.x/migrations#available-index-types)が割り当てられていることを確認してください。
+> カラムに全文検索のクエリ制約を指定する前に、そのカラムに [full text index](/docs/13.x/migrations#available-index-types) が作成されていることを確認してください。
 
 <a name="postgresql-full-text-search"></a>
 <!-- #### PostgreSQL Full-Text Search -->

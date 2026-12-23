@@ -425,7 +425,7 @@ Schedule::command('report:generate')
 > Remember that some timezones utilize daylight savings time. When daylight saving time changes occur, your scheduled task may run twice or even not run at all. For this reason, we recommend avoiding timezone scheduling when possible.
 -->
 > [!WARNING]
-> 一部のタイムゾーンではサマータイムが採用されていることに注意してください。サマータイムへの切り替え時には、スケジュールされたタスクが2回実行されたり、まったく実行されなかったりする場合があります。このため、可能な限りタイムゾーンを指定したスケジューリングは避けることを推奨します。
+> 一部のタイムゾーンではサマータイムが採用されていることに注意してください。サマータイムの開始時や終了時には、スケジュールされたタスクが2回実行されたり、まったく実行されなかったりする場合があります。このため、可能な限りタイムゾーンを指定したスケジューリングは避けることを推奨します。
 
 <a name="preventing-task-overlaps"></a>
 <!-- ### Preventing Task Overlaps -->

@@ -1054,7 +1054,7 @@ return $this->belongsToMany(Podcast::class)
 > ユーザー入力から取得したpivot値でフィルタリングする場合は、常に演算子を明示的に指定してください：`->wherePivot('invite_code', '=', $code)`。
 
 <!-- The `wherePivot` adds a where clause constraint to the query, but does not add the specified value when creating new models via the defined relationship. If you need to both query and create relationships with a particular pivot value, you may use the `withPivotValue` method: -->
-`wherePivot`はクエリにwhere句の制約を追加しますが、定義されたリレーションを通じて新しいモデルを作成する際に、指定した値は追加しません。特定のpivot値でリレーションのクエリと作成の両方を行う必要がある場合は、`withPivotValue`メソッドを使用できます：
+`wherePivot` はクエリに where 句の制約を追加しますが、定義したリレーションを通じて新しいモデルを作成するときに、指定した値は追加しません。特定のピボット値を使ってリレーションの検索と作成の両方を行うには、`withPivotValue` メソッドを使用できます。
 
 ```php
 return $this->belongsToMany(Role::class)
@@ -1125,7 +1125,7 @@ class RoleUser extends Pivot
 > Pivot models may not use the `SoftDeletes` trait. If you need to soft delete pivot records consider converting your pivot model to an actual Eloquent model.
 -->
 > [!WARNING]
-> Pivotモデルでは`SoftDeletes`トレイトを使用できません。Pivotレコードをソフトデリートする必要がある場合は、pivotモデルを実際のEloquentモデルに変換することを検討してください。
+> ピボットモデルでは `SoftDeletes` トレイトを使用できません。ピボットレコードをソフトデリートする必要がある場合は、ピボットモデルを実際の Eloquent モデルに変換することを検討してください。
 
 <a name="custom-pivot-models-and-incrementing-ids"></a>
 <!-- #### Custom Pivot Models and Incrementing IDs -->
@@ -1673,7 +1673,7 @@ $class = Relation::getMorphedModel($alias);
 > When adding a "morph map" to your existing application, every morphable `*_type` column value in your database that still contains a fully-qualified class will need to be converted to its "map" name.
 -->
 > [!WARNING]
-> 既存のアプリケーションに「morph map」を追加する場合、データベース内のポリモーフィックな`*_type`カラムの値のうち、完全修飾クラスがまだ含まれているものはすべて、その「マップ」名に変換する必要があります。
+> 既存のアプリケーションに「morph map」を追加する場合、データベース内でポリモーフィックなリレーションに使う `*_type` カラムに残っている完全修飾クラス名を、すべてマップで指定した別名に置き換える必要があります。
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->

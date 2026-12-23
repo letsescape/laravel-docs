@@ -240,7 +240,7 @@ DB::table('users')->where(function ($query) {
 > When updating or deleting records inside the chunk callback, any changes to the primary key or foreign keys could affect the chunk query. This could potentially result in records not being included in the chunked results.
 -->
 > [!WARNING]
-> チャンクのコールバック内でレコードを更新または削除する場合、主キーや外部キーを変更すると、チャンクのクエリに影響する可能性があります。その結果、チャンク化された結果にレコードが含まれなくなる可能性があります。
+> チャンクのコールバック内でレコードを更新または削除する際、主キーや外部キーを変更すると、チャンクを取得するクエリに影響することがあります。その結果、一部のレコードが取得結果から漏れるおそれがあります。
 
 <a name="streaming-results-lazily"></a>
 <!-- ### Streaming Results Lazily -->
@@ -372,7 +372,7 @@ $users = DB::table('users')
 > Raw statements will be injected into the query as strings, so you should be extremely careful to avoid creating SQL injection vulnerabilities.
 -->
 > [!WARNING]
-> 生のステートメントは文字列としてクエリに挿入されるため、SQLインジェクションの脆弱性を生じさせないよう、十分に注意してください。
+> 生の SQL 文は文字列としてクエリに挿入されるため、SQL インジェクションの脆弱性を生じさせないよう十分に注意してください。
 
 <a name="raw-methods"></a>
 <!-- ### Raw Methods -->
@@ -717,7 +717,7 @@ select * from users where votes > 100 or (name = 'Abigail' and votes > 50)
 > You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
 -->
 > [!WARNING]
-> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere`の呼び出しは常にグループ化してください。
+> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
 
 <a name="where-not-clauses"></a>
 <!-- ### Where Not Clauses -->
@@ -1262,7 +1262,7 @@ select * from users where name = 'John' and (votes > 100 or title = 'Admin')
 > You should always group `orWhere` calls in order to avoid unexpected behavior when global scopes are applied.
 -->
 > [!WARNING]
-> グローバルスコープが適用されたときに予期しない動作が発生しないように、`orWhere`の呼び出しは常にグループ化するべきです。
+> グローバルスコープが適用されたときに予期しない動作が発生しないよう、`orWhere` の呼び出しは必ずグループ化してください。
 
 <a name="advanced-where-clauses"></a>
 <!-- ## Advanced Where Clauses -->
