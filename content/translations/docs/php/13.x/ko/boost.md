@@ -157,11 +157,11 @@ Laravel Boost는 AI 에이전트가 Laravel 애플리케이션과 상호작용�
 | Database Schema      | Read the database schema                                                                                    |
 | Get Absolute URL     | Convert relative path URIs to absolute so agents generate valid URLs                                        |
 | Last Error           | Read the last error from the application's log files                                                        |
-| Read Log Entries     | Read the last N log entries                                                                                 |
+| Read Log Entries     | Read the last N log entries, optionally from a specific log channel                                         |
 | Record Rule          | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it                |
 | Search Docs          | Query the Laravel hosted documentation API service to retrieve documentation based on installed packages    |
 -->
-| 이름 | 설명 |
+| 이름 | 참고 사항 |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Browser Logs | 브라우저의 로그와 오류를 읽습니다 |
 | Database Connections | 기본 연결을 포함하여 사용 가능한 데이터베이스 연결을 확인합니다 |
@@ -169,9 +169,9 @@ Laravel Boost는 AI 에이전트가 Laravel 애플리케이션과 상호작용�
 | Database Schema | 데이터베이스 스키마를 읽습니다 |
 | Get Absolute URL | 에이전트가 유효한 URL을 생성하도록 상대 경로 URI를 절대 경로 URI로 변환합니다 |
 | Last Error | 애플리케이션 로그 파일에서 마지막 오류를 읽습니다 |
-| Read Log Entries | 마지막 N개의 로그 항목을 읽습니다 |
-| Record Rule | 이후 에이전트가 이어받을 수 있도록 지속적으로 유지되는 [project rule](#project-rules)을 `.ai/rules`에 기록합니다 |
-| Search Docs | Laravel에서 호스팅하는 문서 API 서비스에 쿼리하여 설치된 패키지를 기반으로 문서를 검색합니다 |
+| Read Log Entries | 마지막 N개의 로그 항목을 읽으며, 특정 로그 채널을 선택할 수도 있습니다 |
+| Record Rule | 지속적인 [project rule](#project-rules)을 `.ai/rules`에 기록하여 이후 에이전트가 이를 상속하도록 합니다 |
+| Search Docs | Laravel에서 호스팅하는 문서 API 서비스에 쿼리하여 설치된 패키지를 기준으로 문서를 검색합니다 |
 
 </div>
 

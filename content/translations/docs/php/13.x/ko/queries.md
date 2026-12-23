@@ -1881,6 +1881,16 @@ DB::table('users')
     ->get();
 ```
 
+<!-- When using PostgreSQL, you may use the `lockForNoKeyUpdate` method to acquire a weaker "for no key update" lock. This lock still prevents the selected records from being modified, but it does not block inserts into other tables whose foreign keys reference those records. On other databases, this method behaves the same as `lockForUpdate`: -->
+PostgreSQL을 사용할 때는 `lockForNoKeyUpdate` 메서드로 더 약한 "for no key update" 잠금을 획득할 수 있습니다. 이 잠금은 선택한 레코드의 수정을 방지하지만, 해당 레코드를 참조하는 외래 키가 있는 다른 테이블에 대한 삽입은 차단하지 않습니다. 다른 데이터베이스에서 이 메서드는 `lockForUpdate`과 동일하게 동작합니다:
+
+```php
+DB::table('users')
+    ->where('votes', '>', 100)
+    ->lockForNoKeyUpdate()
+    ->get();
+```
+
 <!-- While not obligatory, it is recommended to wrap pessimistic locks within a [transaction](/docs/13.x/database#database-transactions). This ensures that the data retrieved remains unaltered in the database until the entire operation completes. In case of a failure, the transaction will roll back any changes and release the locks automatically: -->
 필수는 아니지만 [transaction](/docs/13.x/database#database-transactions) 내에서 비관적 잠금을 래핑하는 것이 좋습니다. 이렇게 하면 검색된 데이터가 전체 작업이 완료될 때까지 데이터베이스에서 변경되지 않은 상태로 유지됩니다. 실패할 경우 트랜잭션은 모든 변경 사항을 롤백하고 자동으로 잠금을 해제합니다.
 

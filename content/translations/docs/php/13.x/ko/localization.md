@@ -245,6 +245,13 @@ echo __('messages.welcome', ['name' => 'dayle']);
 'goodbye' => 'Goodbye, :Name', // Goodbye, Dayle
 ```
 
+<!--
+> [!WARNING]
+> The `__` function does not escape the translation string or its replacement values. When displaying a translation string in a Blade template, you should use the `{{ }}` echo syntax so that the output is escaped. The `@lang` and `@choice` Blade directives display the translation string without escaping it, like the `{!! !!}` syntax, so you should escape any user supplied replacement values yourself: `@lang('messages.welcome', ['name' => e($user->name)])`.
+-->
+> [!WARNING]
+> `__` 함수는 번역 문자열이나 대체 값을 이스케이프하지 않습니다. Blade 템플릿에 번역 문자열을 표시할 때는 출력이 이스케이프되도록 `{{ }}` echo 구문을 사용해야 합니다. `@lang` 및 `@choice` Blade 디렉티브는 `{!! !!}` 구문과 마찬가지로 번역 문자열을 이스케이프하지 않고 표시하므로, 사용자가 제공한 대체 값은 직접 이스케이프해야 합니다. `@lang('messages.welcome', ['name' => e($user->name)])`.
+
 <a name="object-replacement-formatting"></a>
 <!-- #### Object Replacement Formatting -->
 #### Object Replacement Formatting

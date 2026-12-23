@@ -157,21 +157,21 @@ Laravel Boost は、AI エージェントが Laravel アプリケーションと
 | Database Schema      | Read the database schema                                                                                    |
 | Get Absolute URL     | Convert relative path URIs to absolute so agents generate valid URLs                                        |
 | Last Error           | Read the last error from the application's log files                                                        |
-| Read Log Entries     | Read the last N log entries                                                                                 |
+| Read Log Entries     | Read the last N log entries, optionally from a specific log channel                                         |
 | Record Rule          | Record a durable [project rule](#project-rules) into `.ai/rules` so future agents inherit it                |
 | Search Docs          | Query the Laravel hosted documentation API service to retrieve documentation based on installed packages    |
 -->
 | 名前 | 説明 |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | ブラウザログ | ブラウザのログとエラーを読み取ります |
-| データベース接続 | デフォルト接続を含む、利用可能なデータベース接続を確認します |
+| データベース接続 | デフォルト接続を含む、利用可能なデータベース接続を調べます |
 | データベースクエリ | データベースに対してクエリを実行します |
-| データベーススキーマ | データベーススキーマを読み取ります |
-| 絶対 URL の取得 | 相対パスの URI を絶対 URI に変換し、エージェントが有効な URL を生成できるようにします |
+| データベーススキーマ | データベースのスキーマを読み取ります |
+| 絶対 URL の取得 | エージェントが有効な URL を生成できるように、相対パスの URI を絶対 URI に変換します |
 | 最後のエラー | アプリケーションのログファイルから最後のエラーを読み取ります |
-| ログエントリの読み取り | 直近の N 件のログエントリを読み取ります |
-| ルールの記録 | 永続的な [project rule](#project-rules) を `.ai/rules` に記録し、今後のエージェントが引き継げるようにします |
-| ドキュメント検索 | Laravel がホストするドキュメント API サービスに問い合わせ、インストール済みパッケージに基づいてドキュメントを取得します |
+| ログエントリの読み取り | 最後の N 件のログエントリを、必要に応じて特定のログチャネルから読み取ります |
+| ルールの記録 | 将来のエージェントが継承できるように、永続的な [project rule](#project-rules) を `.ai/rules` に記録します |
+| ドキュメントの検索 | Laravel がホストするドキュメント API サービスにクエリを送り、インストール済みのパッケージに基づいてドキュメントを取得します |
 
 </div>
 

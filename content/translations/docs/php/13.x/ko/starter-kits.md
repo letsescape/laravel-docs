@@ -1,7 +1,6 @@
 <!-- # Starter Kits -->
 # Starter Kits
 
-<!--
 - [Introduction](#introduction)
 - [Creating an Application Using a Starter Kit](#creating-an-application)
 - [Available Starter Kits](#available-starter-kits)
@@ -19,33 +18,7 @@
     - [Enabling and Disabling Features](#enabling-and-disabling-features)
     - [Customizing User Creation and Password Reset](#customizing-actions)
     - [Two-Factor Authentication](#two-factor-authentication)
-    - [Rate Limiting](#rate-limiting)
-- [Teams](#teams)
-- [WorkOS AuthKit Authentication](#workos)
-    - [Configuring Your WorkOS Starter Kit](#configuring-your-workos-starter-kit)
-- [Inertia SSR](#inertia-ssr)
-- [Community Maintained Starter Kits](#community-maintained-starter-kits)
-- [Frequently Asked Questions](#faqs)
-
-<a name="introduction"></a>
--->
-- [Introduction](#introduction)
-- [Creating an Application Using a Starter Kit](#creating-an-application)
-- [Available Starter Kits](#available-starter-kits)
-    - [React](#react)
-    - [Svelte](#svelte)
-    - [Vue](#vue)
-    - [Livewire](#livewire)
-    - [Agent Kit](#agent-kit)
-- [Starter Kit Customization](#starter-kit-customization)
-    - [React](#react-customization)
-    - [Svelte](#svelte-customization)
-    - [Vue](#vue-customization)
-    - [Livewire](#livewire-customization)
-- [Authentication](#authentication)
-    - [Enabling and Disabling Features](#enabling-and-disabling-features)
-    - [Customizing User Creation and Password Reset](#customizing-actions)
-    - [Two-Factor Authentication](#two-factor-authentication)
+    - [Passkeys](#passkeys)
     - [Rate Limiting](#rate-limiting)
 - [Teams](#teams)
 - [WorkOS AuthKit Authentication](#workos)
@@ -518,6 +491,9 @@ use Laravel\Fortify\Features;
         'confirm' => true,
         'confirmPassword' => true,
     ]),
+    Features::passkeys([
+        'confirmPassword' => true,
+    ]),
 ],
 ```
 
@@ -576,6 +552,16 @@ public function create(array $input): User
 
 <!-- The `confirm` option requires users to verify a code before 2FA is fully enabled, while `confirmPassword` requires password confirmation before enabling or disabling 2FA. For more details, see [Fortify's two-factor authentication documentation](/docs/13.x/fortify#two-factor-authentication). -->
 `confirm` 옵션은 2FA가 완전히 활성화되기 전에 사용자가 코드를 확인하도록 요구하며, `confirmPassword`는 2FA를 활성화하거나 비활성화하기 전에 비밀번호 확인을 요구합니다. 자세한 내용은 [Fortify's two-factor authentication documentation](/docs/13.x/fortify#two-factor-authentication)를 참고하십시오.
+
+<a name="passkeys"></a>
+<!-- ### Passkeys -->
+### Passkeys
+
+<!-- Starter kits include built-in passkey support, allowing users to sign in with Face ID, Touch ID, Windows Hello, or a hardware security key instead of a password. Passkeys are enabled by default via `Features::passkeys()` in your application's `config/fortify.php` configuration file. -->
+스타터 키트는 패스키를 기본으로 지원하므로 사용자는 비밀번호 대신 Face ID, Touch ID, Windows Hello 또는 하드웨어 보안 키로 로그인할 수 있습니다. 패스키는 애플리케이션의 `config/fortify.php` 설정 파일에서 `Features::passkeys()`를 통해 기본적으로 활성화됩니다.
+
+<!-- The `confirmPassword` option requires password confirmation before a user registers or deletes a passkey. For more details, see [Fortify's passkeys documentation](/docs/13.x/fortify#passkeys). -->
+`confirmPassword` 옵션을 사용하면 사용자가 패스키를 등록하거나 삭제하기 전에 비밀번호를 확인해야 합니다. 자세한 내용은 [Fortify's passkeys documentation](/docs/13.x/fortify#passkeys)을 참고하세요.
 
 <a name="rate-limiting"></a>
 <!-- ### Rate Limiting -->

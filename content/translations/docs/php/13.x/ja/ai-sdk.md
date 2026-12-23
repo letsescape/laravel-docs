@@ -178,6 +178,7 @@ DEEPSEEK_API_KEY=
 ELEVENLABS_API_KEY=
 GEMINI_API_KEY=
 GROQ_API_KEY=
+LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=
 MISTRAL_API_KEY=
 OLLAMA_API_KEY=
 OPENAI_API_KEY=
@@ -412,16 +413,27 @@ AI SDK は、その機能全体にわたってさまざまなプロバイダを�
 
 <div class="overflow-auto">
 
-<!-- | Feature | Providers | |---|---| | Text | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere | | Images | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter | | TTS | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter | | STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter | | Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter | | Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter | | Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter | | Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter | -->
-| 機能 | プロバイダ |
+<!--
+| Feature | Providers |
 |---|---|
-| テキスト | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere |
-| 画像 | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
+| Text | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
+| Images | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
 | TTS | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter |
 | STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
-| 埋め込み | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter |
+| Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud |
+| Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
+| Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter, Laravel Cloud |
+| Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
+-->
+| 機能 | プロバイダ |
+|---|---|
+| テキスト | OpenAI, OpenAI互換, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
+| 画像 | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
+| 音声合成 | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter |
+| 音声認識 | OpenAI, OpenAI互換, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
+| 埋め込み | OpenAI, OpenAI互換, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud |
 | リランキング | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
-| 分類 | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter |
+| 分類 | OpenAI, OpenAI互換, Gemini, TypeSafe, OpenRouter, Laravel Cloud |
 | ファイル | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
 
 </div>
@@ -2464,12 +2476,32 @@ class SalesCoach implements Agent
 <!-- Alternatively, Anthropic's automatic caching may be enabled via a top-level `cache_control` [provider option](#provider-options). This places a single breakpoint after the last block of the request, so the breakpoint advances as the conversation grows and each turn reads the previous turns from the cache. Both mechanisms may be combined. -->
 また、トップレベルの `cache_control` [provider option](#provider-options) を使って、Anthropic の自動キャッシュを有効にすることもできます。これによりリクエストの最後のブロックの後ろに1つのブレークポイントが設定されるため、会話が進むにつれてブレークポイントも移動し、各ターンでは直前までのターンをキャッシュから読み取ります。どちらの仕組みも組み合わせて使用できます。
 
+<!-- The `CacheMessages` attribute is the attribute equivalent of automatic caching. It places a breakpoint after the last message, so the breakpoint advances as the conversation grows, and it accepts an optional `'1h'` TTL. It is supported by the `anthropic`, `bedrock`, and `openrouter` providers: -->
+`CacheMessages` 属性は、自動キャッシュに相当する属性です。最後のメッセージの後にブレークポイントを配置するため、会話が進むにつれてブレークポイントも移動します。また、オプションで `'1h'` の TTL を指定できます。この属性は `anthropic`、`bedrock`、`openrouter` プロバイダでサポートされています。
+
+```php
+use Laravel\Ai\Attributes\CacheMessages;
+use Laravel\Ai\Attributes\CacheToolDefinitions;
+
+#[CacheToolDefinitions]
+#[CacheMessages]
+class SalesCoach implements Agent
+{
+    use Promptable;
+
+    // ...
+}
+```
+
+<!-- If you also pass a top-level `cache_control` provider option, it takes precedence over the `CacheMessages` attribute. -->
+トップレベルの `cache_control` プロバイダオプションも渡した場合、`CacheMessages` 属性より優先されます。
+
 <!--
 > [!WARNING]
-> Because providers build prompts in the order tools, instructions, and messages, caching instructions for an hour also requires caching tool definitions for an hour. Mixing the two throws an `InvalidArgumentException`.
+> Providers build prompts in the order tools, instructions, and messages, so a one-hour breakpoint may not follow a shorter-lived one. For example, `#[CacheToolDefinitions('1h')]` with `#[CacheInstructions('5m')]` is allowed, but `#[CacheInstructions('1h')]` with `#[CacheToolDefinitions('5m')]` throws an `InvalidArgumentException`. Likewise, a one-hour `CacheMessages` attribute or top-level `cache_control` option throws if your instructions or tool definitions are cached for less than an hour.
 -->
 > [!WARNING]
-> プロバイダはツール、指示、メッセージの順にプロンプトを構築するため、指示を1時間キャッシュするには、ツール定義も1時間キャッシュする必要があります。両者を混在させると`InvalidArgumentException`がスローされます。
+> プロバイダはツール、指示、メッセージの順にプロンプトを構築するため、1時間のブレークポイントを、それより有効期間の短いブレークポイントの後に配置することはできません。たとえば、`#[CacheToolDefinitions('1h')]` と `#[CacheInstructions('5m')]` の組み合わせは許可されますが、`#[CacheInstructions('1h')]` と `#[CacheToolDefinitions('5m')]` の組み合わせでは `InvalidArgumentException` がスローされます。同様に、指示またはツール定義のキャッシュ期間が1時間未満の場合、1時間の `CacheMessages` 属性またはトップレベルの `cache_control` オプションを指定すると例外がスローされます。
 
 <a name="human-tool-approval"></a>
 <!-- ## Human Tool Approval -->
@@ -3329,8 +3361,8 @@ $result->meta->provider;
 <!-- ### Classifying Images -->
 ### Classifying Images
 
-<!-- When using the OpenAI, OpenAI-compatible, Gemini, TypeSafe, or OpenRouter providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments): -->
-OpenAI、OpenAI互換、Gemini、TypeSafe、またはOpenRouterプロバイダを使用する場合、画像を `of` メソッドの第2引数に渡すと、指定したコンテンツとあわせて分類できます。画像は[file classes used for attachments](#attachments)を使って作成できます。
+<!-- When using the OpenAI, OpenAI-compatible, Gemini, TypeSafe, OpenRouter, or Laravel Cloud providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments): -->
+OpenAI、OpenAI互換、Gemini、TypeSafe、OpenRouter、Laravel Cloud プロバイダを使用する場合、画像を `of` メソッドの第2引数として渡すことで、指定されたコンテンツとともに分類できます。画像は同じ [file classes used for attachments](#attachments) を使用して作成できます。
 
 ```php
 use Laravel\Ai\Classification;

@@ -178,6 +178,7 @@ DEEPSEEK_API_KEY=
 ELEVENLABS_API_KEY=
 GEMINI_API_KEY=
 GROQ_API_KEY=
+LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=
 MISTRAL_API_KEY=
 OLLAMA_API_KEY=
 OPENAI_API_KEY=
@@ -412,16 +413,27 @@ AI SDK는 다양한 기능에서 여러 프로바이더를 지원합니다. 다�
 
 <div class="overflow-auto">
 
-<!-- | Feature | Providers | |---|---| | Text | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere | | Images | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter | | TTS | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter | | STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter | | Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter | | Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter | | Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter | | Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter | -->
-| 기능 | 프로바이더 |
+<!--
+| Feature | Providers |
 |---|---|
-| 텍스트 | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere |
-| 이미지 | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
+| Text | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
+| Images | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
 | TTS | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter |
 | STT | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
-| 임베딩 | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter |
+| Embeddings | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud |
+| Reranking | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
+| Classification | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter, Laravel Cloud |
+| Files | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
+-->
+| 기능 | 프로바이더 |
+|---|---|
+| 텍스트 | OpenAI, OpenAI Compatible, Anthropic, Gemini, Azure, Bedrock, Groq, xAI, DeepSeek, Mistral, Ollama, OpenRouter, Cohere, Laravel Cloud |
+| 이미지 | OpenAI, Gemini, xAI, Azure, Bedrock, OpenRouter |
+| 텍스트 음성 변환 | OpenAI, ElevenLabs, Gemini, Mistral, OpenRouter |
+| 음성 텍스트 변환 | OpenAI, OpenAI Compatible, ElevenLabs, Groq, Mistral, Gemini, OpenRouter |
+| 임베딩 | OpenAI, OpenAI Compatible, Gemini, Azure, Bedrock, Cohere, Mistral, Jina, VoyageAI, Ollama, OpenRouter, Laravel Cloud |
 | 리랭킹 | Cohere, Jina, VoyageAI, Bedrock, OpenRouter |
-| 분류 | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter |
+| 분류 | OpenAI, OpenAI Compatible, Gemini, TypeSafe, OpenRouter, Laravel Cloud |
 | 파일 | OpenAI, Anthropic, Gemini, Azure, OpenRouter |
 
 </div>
@@ -2464,12 +2476,32 @@ class SalesCoach implements Agent
 <!-- Alternatively, Anthropic's automatic caching may be enabled via a top-level `cache_control` [provider option](#provider-options). This places a single breakpoint after the last block of the request, so the breakpoint advances as the conversation grows and each turn reads the previous turns from the cache. Both mechanisms may be combined. -->
 또는 최상위 `cache_control` [provider option](#provider-options)을 통해 Anthropic의 자동 캐싱을 활성화할 수 있습니다. 이렇게 하면 요청의 마지막 블록 다음에 단일 중단점이 설정되므로, 대화가 길어질수록 중단점이 앞으로 이동하고 각 턴은 이전 턴을 캐시에서 읽습니다. 두 메커니즘을 함께 사용할 수도 있습니다.
 
+<!-- The `CacheMessages` attribute is the attribute equivalent of automatic caching. It places a breakpoint after the last message, so the breakpoint advances as the conversation grows, and it accepts an optional `'1h'` TTL. It is supported by the `anthropic`, `bedrock`, and `openrouter` providers: -->
+`CacheMessages` 속성은 자동 캐싱에 해당하는 속성입니다. 마지막 메시지 뒤에 중단점을 배치하므로 대화가 길어짐에 따라 중단점도 이동하며, 선택적으로 `'1h'` TTL을 지정할 수 있습니다. 이 속성은 `anthropic`, `bedrock`, `openrouter` 프로바이더에서 지원됩니다:
+
+```php
+use Laravel\Ai\Attributes\CacheMessages;
+use Laravel\Ai\Attributes\CacheToolDefinitions;
+
+#[CacheToolDefinitions]
+#[CacheMessages]
+class SalesCoach implements Agent
+{
+    use Promptable;
+
+    // ...
+}
+```
+
+<!-- If you also pass a top-level `cache_control` provider option, it takes precedence over the `CacheMessages` attribute. -->
+최상위 `cache_control` 프로바이더 옵션도 전달하면 이 옵션이 `CacheMessages` 속성보다 우선합니다.
+
 <!--
 > [!WARNING]
-> Because providers build prompts in the order tools, instructions, and messages, caching instructions for an hour also requires caching tool definitions for an hour. Mixing the two throws an `InvalidArgumentException`.
+> Providers build prompts in the order tools, instructions, and messages, so a one-hour breakpoint may not follow a shorter-lived one. For example, `#[CacheToolDefinitions('1h')]` with `#[CacheInstructions('5m')]` is allowed, but `#[CacheInstructions('1h')]` with `#[CacheToolDefinitions('5m')]` throws an `InvalidArgumentException`. Likewise, a one-hour `CacheMessages` attribute or top-level `cache_control` option throws if your instructions or tool definitions are cached for less than an hour.
 -->
 > [!WARNING]
-> 프로바이더는 툴, 지침, 메시지 순서로 프롬프트를 구성하므로 지침을 한 시간 동안 캐시하려면 툴 정의도 한 시간 동안 캐시해야 합니다. 두 캐시 시간을 다르게 설정하면 `InvalidArgumentException`이 발생합니다.
+> 프로바이더는 툴, 지시사항, 메시지 순서로 프롬프트를 구성하므로 한 시간짜리 중단점이 더 짧은 중단점 뒤에 올 수 없습니다. 예를 들어 `#[CacheToolDefinitions('1h')]`와 `#[CacheInstructions('5m')]`를 함께 사용하는 것은 허용되지만, `#[CacheInstructions('1h')]`와 `#[CacheToolDefinitions('5m')]`를 함께 사용하면 `InvalidArgumentException`이 발생합니다. 마찬가지로 지시사항이나 툴 정의가 한 시간 미만으로 캐시되는 경우, 한 시간짜리 `CacheMessages` 속성이나 최상위 `cache_control` 옵션을 사용하면 예외가 발생합니다.
 
 <a name="human-tool-approval"></a>
 <!-- ## Human Tool Approval -->
@@ -3329,8 +3361,8 @@ $result->meta->provider;
 <!-- ### Classifying Images -->
 ### Classifying Images
 
-<!-- When using the OpenAI, OpenAI-compatible, Gemini, TypeSafe, or OpenRouter providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments): -->
-OpenAI, OpenAI-compatible, Gemini, TypeSafe 또는 OpenRouter 프로바이더를 사용할 때는 이미지를 `of` 메서드의 두 번째 인수로 전달해 주어진 콘텐츠와 함께 분류할 수 있습니다. 이미지는 [file classes used for attachments](#attachments)와 동일한 클래스를 사용해 만들 수 있습니다.
+<!-- When using the OpenAI, OpenAI-compatible, Gemini, TypeSafe, OpenRouter, or Laravel Cloud providers, images may be classified alongside the given content by passing them as the second argument to the `of` method. Images may be created using the same [file classes used for attachments](#attachments): -->
+OpenAI, OpenAI 호환, Gemini, TypeSafe, OpenRouter 또는 Laravel Cloud 프로바이더를 사용하는 경우, 이미지를 `of` 메서드의 두 번째 인수로 전달하여 주어진 콘텐츠와 함께 분류할 수 있습니다. 이미지는 동일한 [file classes used for attachments](#attachments)를 사용하여 생성할 수 있습니다:
 
 ```php
 use Laravel\Ai\Classification;
