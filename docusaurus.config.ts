@@ -127,7 +127,6 @@ const config: Config = {
       // 영어 원문 병기 주석(<!-- ... -->)은 빌드 산출물에 노출하지 않는 소스 전용 메타데이터
       // `comments: true`이면 remark 단계에서 주석 제거
       // 주석 본문의 `*/`(예: addSelect(DB::raw(/* ... */)))로 인한 MDX(JSX {/* */}) 파싱 오류 방지
-      // verify.py는 원시 소스를 읽으므로 병기 검증에는 영향 없음
       comments: true,
       admonitions: false,
       headingIds: false,
