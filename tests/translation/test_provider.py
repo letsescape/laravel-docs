@@ -96,8 +96,8 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(second.translate({"source": "Title"}, validate), {"title": "제목"})
         self.assertEqual(second.calls, 0)
 
-    def test_content_repair_stops_after_one_retry_without_failover(self):
-        translator = self.translator(lambda *_: Reply('{}'), backups=(self.backup,))
+    def test_content_repair_stops_after_one_retry_without_backup(self):
+        translator = self.translator(lambda *_: Reply('{}'))
         with self.assertRaises(SyncError):
             translator.translate({}, lambda text: translated_fields(text, {"title": "Title"}, "ko"))
         self.assertEqual(translator.calls, 2)
@@ -113,7 +113,7 @@ class ProviderTests(unittest.TestCase):
 
     def test_content_repair_identifies_the_field_and_missing_marker(self):
         def adapter(config, prompt, timeout):
-            if 'field title' in prompt and 'missing' in prompt and '⟦P0⟧' in prompt:
+            if 'field title' in prompt and '⟦P0⟧ expected 1, got 0' in prompt:
                 return Reply('{"title":"제목 ⟦P0⟧"}')
             return Reply('{"title":"제목"}')
         translator = self.translator(adapter)
@@ -123,13 +123,49 @@ class ProviderTests(unittest.TestCase):
 
     def test_content_repair_identifies_a_duplicated_marker(self):
         def adapter(config, prompt, timeout):
-            if "field 33" in prompt and "unexpected ['⟦P2⟧']" in prompt:
+            if 'field 33' in prompt and '⟦P2⟧ expected 1, got 2' in prompt:
                 return Reply('{"33":"요청을 ⟦P2⟧에 전달하면 응답합니다."}')
             return Reply('{"33":"⟦P2⟧에 전달합니다. ⟦P2⟧가 응답합니다."}')
         translator = self.translator(adapter)
         actual = translator.translate({}, lambda value: translated_fields(value, {'33': 'Pass to ⟦P2⟧, which responds.'}, 'ko'))
         self.assertEqual(actual['33'].count('⟦P2⟧'), 1)
         self.assertEqual(translator.calls, 2)
+
+    def test_repeated_marker_failure_uses_backup_and_caches_only_valid_translation(self):
+        fields = {'272': 'Use ⟦P2⟧ (which accepts a single middleware or ⟦P3⟧).'}
+        payload = {'locale': 'ko', 'document': 'ai.md', 'fields': fields}
+        prompts = []
+        def adapter(config, prompt, timeout):
+            prompts.append(prompt)
+            if config == self.primary:
+                return Reply('{"272":"⟦P2⟧를 씁니다. ⟦P2⟧는 미들웨어 하나 또는 ⟦P3⟧을 받습니다."}')
+            return Reply('{"272":"미들웨어 하나 또는 ⟦P3⟧을 받는 ⟦P2⟧를 씁니다."}')
+        def validate(text):
+            return translated_fields(text, fields, 'ko')
+        translator = self.translator(adapter, backups=(self.backup,))
+        result = translator.translate(payload, validate)
+        self.assertEqual(result['272'].count('⟦P2⟧'), 1)
+        self.assertIn('field 272: ⟦P2⟧ expected 1, got 2', prompts[1])
+        self.assertEqual(prompts[0], prompts[2])
+        self.assertEqual([e['action'] for e in translator.attempts], ['repair', 'fallback', 'success'])
+        self.assertEqual(translator.attempts[1]['failover'], self.backup.name)
+        self.assertEqual(translator.attempts[2]['provider'], self.backup.name)
+        resumed = self.translator(adapter, backups=(self.backup,), max_calls=0)
+        self.assertEqual(resumed.translate(payload, validate), result)
+        self.assertEqual(resumed.reused, 1)
+
+    def test_invalid_translations_stop_after_two_attempts_per_api_and_preserve_last_error(self):
+        def adapter(config, *_):
+            return Reply('{"title":"제목 ⟦P9⟧"}' if config.name == 'openrouter' else '{}')
+        translator = self.translator(adapter, backups=(self.backup, ProviderConfig('openrouter', 'vendor/last')))
+        with self.assertRaises(SyncError) as error:
+            translator.translate({}, lambda text: translated_fields(text, {'title': 'Title'}, 'ko'))
+        self.assertEqual(error.exception.code, 'protected_content')
+        self.assertIn('⟦P9⟧ expected 0, got 1', str(error.exception))
+        self.assertEqual([e['provider'] for e in translator.attempts], ['openai'] * 2 + ['claude'] * 2 + ['openrouter'] * 2)
+        self.assertEqual([e['action'] for e in translator.attempts],
+                         ['repair', 'fallback', 'repair', 'fallback', 'repair', 'stop'])
+        self.assertEqual(list(self.cache.iterdir()), [])
 
     def test_rate_limit_retries_before_switching_provider(self):
         calls = []
@@ -140,13 +176,16 @@ class ProviderTests(unittest.TestCase):
             self.translator(adapter, backups=(self.backup,)).translate({}, str)
         self.assertEqual(calls, ["openai"] * 2 + ["claude"] * 2)
 
-    def test_fatal_error_is_not_retried(self):
-        def adapter(*_):
-            raise ProviderError("refusal")
-        translator = self.translator(adapter, backups=(self.backup,))
-        with self.assertRaises(ProviderError):
-            translator.translate({}, str)
-        self.assertEqual(translator.calls, 1)
+    def test_fatal_errors_are_not_retried_or_sent_to_backups(self):
+        for code in ('refusal', 'invalid_response', 'incomplete', 'empty_response'):
+            with self.subTest(code=code):
+                def adapter(*_):
+                    raise ProviderError(code)
+                translator = self.translator(adapter, backups=(self.backup,))
+                with self.assertRaises(ProviderError) as error:
+                    translator.translate({}, str)
+                self.assertEqual(error.exception.code, code)
+                self.assertEqual(translator.calls, 1)
 
     def test_budget_prevents_call_and_changed_input_invalidates_cache(self):
         translator = self.translator(lambda *_: Reply('ok'), max_calls=1)

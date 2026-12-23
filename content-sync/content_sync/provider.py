@@ -338,9 +338,12 @@ class Translator:
                         result = validate(reply.text)
                     except SyncError as exc:
                         event.update(error=exc.code, message=safe_detail(str(exc)))
-                        feedback = f"\nThe previous response failed validation: {exc.code}: {exc}. Correct it."
                         if provider_attempt == limit:
+                            if config.name != "cli" and index + 1 < len(self.providers):
+                                event.update(action="fallback", failover=self.providers[index + 1].name)
+                                break
                             raise
+                        feedback = f"\nThe previous response failed validation: {exc.code}: {exc}. Correct it."
                         event["action"] = "repair"
                         continue
                     event["action"] = "success"
@@ -385,9 +388,13 @@ def translated_fields(text: str, expected: dict[str, str], locale: str) -> dict[
         actual_markers = Counter(re.findall(r"⟦P\d+⟧", value))
         expected_markers = Counter(re.findall(r"⟦P\d+⟧", source))
         if actual_markers != expected_markers:
-            missing = list((expected_markers - actual_markers).elements())
-            added = list((actual_markers - expected_markers).elements())
-            raise SyncError("protected_content", f"field {key}: missing {missing}, unexpected {added}. Preserve the source occurrence count for every marker.")
+            counts = ", ".join(
+                f"{marker} expected {expected_markers[marker]}, got {actual_markers[marker]}"
+                for marker in expected_markers | actual_markers
+                if expected_markers[marker] != actual_markers[marker]
+            )
+            raise SyncError("protected_content", f"field {key}: {counts}. Use the exact expected counts. "
+                            "Rephrase repeated references with pronouns when needed.")
         pattern = r"[가-힣]" if locale == "ko" else r"[ぁ-んァ-ヶ一-龯]"
         prose = re.sub(r"⟦P\d+⟧", "", source)
         if locale == "ko" and re.search(r"\bproviders?\b", prose, re.I) and re.search(r"제공자|공급자", value):
