@@ -70,7 +70,9 @@ for (const {lang, prefix, docs} of locales) {
 
   for (const width of [320, 390, 767, 768, 799, 800, 912, 913, 940, 941, 960, 1023, 1024, 1280, 1440, 1536, 1920, 2560, 3440, 3840]) {
     for (const path of pages) {
-      test(`${lang} ${width}px ${path} header controls fit`, async ({page}) => {
+      test(`${lang} ${width}px ${path} header controls fit`, {
+        tag: [390, 800, 1024].includes(width) ? [] : ['@extended-viewport'],
+      }, async ({page}) => {
         await page.setViewportSize({width, height: 900});
         await page.goto(prefix + path, {waitUntil: 'domcontentloaded'});
         await expect(page.locator('html')).toHaveAttribute('data-has-hydrated', 'true');

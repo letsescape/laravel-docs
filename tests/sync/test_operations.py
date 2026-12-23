@@ -287,6 +287,33 @@ class WorkflowTests(unittest.TestCase):
                                 {'PREPARE_RESULT': 'success', 'SYNC_OUTCOME': 'failure', 'RELEASE_RESULT': 'skipped'})
             self.assertNotEqual(result.returncode, 0)
 
+    def test_site_browser_coverage_for_pull_requests_and_releases(self):
+        for event in ('pull_request', 'push', 'schedule', 'workflow_dispatch'):
+            with self.subTest(event=event):
+                result = self.shell('site-release.yml', 'Validate site',
+                                    {'RUNNER_TEMP': '.', 'GITHUB_EVENT_NAME': event}, '''
+npm() { if [ "$2" = test:e2e ]; then printf '%s\\n' "$@"; fi; }
+make() { :; }
+npx() { :; }
+curl() { :; }
+git() { :; }
+''')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                args = result.stdout.splitlines()
+                self.assertIn('test:e2e', args)
+                specs = [arg for arg in args if arg.endswith('.spec.ts')]
+                if event == 'pull_request':
+                    self.assertEqual(specs, [])
+                    self.assertIn('--grep-invert', args)
+                    excluded = args[args.index('--grep-invert') + 1]
+                    self.assertRegex('build.spec.ts', excluded)
+                    self.assertRegex('@extended-viewport', excluded)
+                    self.assertNotRegex('navbar.spec.ts', excluded)
+                else:
+                    self.assertNotIn('--grep-invert', args)
+                    self.assertCountEqual(specs, ['tests/e2e/homepage.spec.ts', 'tests/e2e/framework-landings.spec.ts',
+                                                  'tests/e2e/document-markdown.spec.ts'])
+
     def test_site_server_failure_stops_before_browser_tests_and_prints_log(self):
         with tempfile.TemporaryDirectory() as temporary:
             result = self.shell('site-release.yml', 'Validate site', {'RUNNER_TEMP': temporary}, '''
