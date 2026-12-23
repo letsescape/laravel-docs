@@ -372,7 +372,7 @@ $users = DB::table('users')
 > Raw statements will be injected into the query as strings, so you should be extremely careful to avoid creating SQL injection vulnerabilities.
 -->
 > [!WARNING]
-> 로우 구문은 문자열로 쿼리에 삽입되므로 SQL 인젝션 취약점이 생기지 않도록 각별히 주의해야 합니다.
+> 원시 SQL 구문은 문자열로 쿼리에 삽입되므로 SQL 인젝션 취약점이 생기지 않도록 각별히 주의해야 합니다.
 
 <a name="raw-methods"></a>
 <!-- ### Raw Methods -->
@@ -674,7 +674,7 @@ $users = DB::table('users')->where([
 > MySQL and MariaDB automatically typecast strings to integers in string-number comparisons. In this process, non-numeric strings are converted to `0`, which can lead to unexpected results. For example, if your table has a `secret` column with a value of `aaa` and you run `User::where('secret', 0)`, that row will be returned. To avoid this, ensure all values are typecast to their appropriate types before using them in queries.
 -->
 > [!WARNING]
-> MySQL과 MariaDB는 문자열과 숫자를 비교할 때 문자열을 자동으로 정수로 타입 변환합니다. 이 과정에서 숫자가 아닌 문자열은 `0`로 변환되므로 예상치 못한 결과가 발생할 수 있습니다. 예를 들어 테이블의 `secret` 컬럼에 `aaa` 값이 있고 `User::where('secret', 0)`를 실행하면 해당 행이 반환됩니다. 이를 방지하려면 쿼리에서 값을 사용하기 전에 모두 적절한 타입으로 변환해야 합니다.
+> MySQL과 MariaDB는 문자열과 숫자를 비교할 때 문자열을 자동으로 정수로 타입 변환합니다. 이 과정에서 숫자가 아닌 문자열은 `0`으로 변환되므로 예상치 못한 결과가 발생할 수 있습니다. 예를 들어 테이블의 `secret` 컬럼에 `aaa` 값이 있고 `User::where('secret', 0)`를 실행하면 해당 행이 반환됩니다. 이를 방지하려면 쿼리에서 값을 사용하기 전에 모두 적절한 타입으로 변환해야 합니다.
 
 <a name="or-where-clauses"></a>
 <!-- ### Or Where Clauses -->

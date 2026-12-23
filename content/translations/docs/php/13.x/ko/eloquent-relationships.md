@@ -496,7 +496,7 @@ public function largestOrder(): HasOne
 > Because PostgreSQL does not support executing the `MAX` function against UUID columns, it is not currently possible to use one-of-many relationships in combination with PostgreSQL UUID columns.
 -->
 > [!WARNING]
-> PostgreSQL은 UUID 컬럼에 대해 `MAX` 함수를 실행하는 것을 지원하지 않으므로, 현재 PostgreSQL UUID 컬럼과 일대다 중 하나 연관관계를 함께 사용할 수 없습니다.
+> PostgreSQL에서는 UUID 컬럼에 `MAX` 함수를 사용할 수 없습니다. 따라서 현재 여러 모델 중 하나를 선택하는 연관관계에는 PostgreSQL의 UUID 컬럼을 사용할 수 없습니다.
 
 <a name="converting-many-relationships-to-has-one-relationships"></a>
 <!-- #### Converting "Many" Relationships to Has One Relationships -->
@@ -1541,7 +1541,7 @@ public function bestImage(): MorphOne
 > It is possible to construct more advanced "one of many" relationships. For more information, please consult the [has one of many documentation](#advanced-has-one-of-many-relationships).
 -->
 > [!NOTE]
-> 더 고급 일대다 중 하나 연관관계를 구성할 수 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)을 참고하세요.
+> 여러 모델 중 하나를 선택하는 연관관계를 더 정교하게 구성할 수도 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)을 참고하세요.
 
 <a name="many-to-many-polymorphic-relations"></a>
 <!-- ### Many to Many (Polymorphic) -->

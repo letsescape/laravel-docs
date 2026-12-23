@@ -497,7 +497,7 @@ public function largestOrder(): HasOne
 > Because PostgreSQL does not support executing the `MAX` function against UUID columns, it is not currently possible to use one-of-many relationships in combination with PostgreSQL UUID columns.
 -->
 > [!WARNING]
-> PostgreSQL은 UUID 컬럼에 대해 `MAX` 함수를 실행하는 것을 지원하지 않으므로, 현재 PostgreSQL UUID 컬럼과 일대다 중 하나 연관관계를 함께 사용할 수 없습니다.
+> PostgreSQL에서는 UUID 컬럼에 `MAX` 함수를 사용할 수 없습니다. 따라서 현재 여러 모델 중 하나를 선택하는 연관관계에는 PostgreSQL의 UUID 컬럼을 사용할 수 없습니다.
 
 <a name="converting-many-relationships-to-has-one-relationships"></a>
 <!-- #### Converting "Many" Relationships to Has One Relationships -->
@@ -1494,7 +1494,7 @@ public function bestImage(): MorphOne
 > It is possible to construct more advanced "one of many" relationships. For more information, please consult the [has one of many documentation](#advanced-has-one-of-many-relationships).
 -->
 > [!NOTE]
-> 더 고급 형태의 "일대다 중 하나" 연관관계를 구성할 수 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)을 참고하세요.
+> 여러 모델 중 하나를 선택하는 연관관계를 더 정교하게 구성할 수도 있습니다. 자세한 내용은 [has one of many documentation](#advanced-has-one-of-many-relationships)을 참고하세요.
 
 <a name="many-to-many-polymorphic-relations"></a>
 <!-- ### Many to Many (Polymorphic) -->
@@ -1673,7 +1673,7 @@ $class = Relation::getMorphedModel($alias);
 > When adding a "morph map" to your existing application, every morphable `*_type` column value in your database that still contains a fully-qualified class will need to be converted to its "map" name.
 -->
 > [!WARNING]
-> 기존 애플리케이션에 "morph map"을 추가할 때는 데이터베이스의 다형성 `*_type` 컬럼 값 중 여전히 정규화된 전체 클래스명이 들어 있는 모든 값을 해당 "맵" 이름으로 변환해야 합니다.
+> 기존 애플리케이션에 "morph map"을 추가할 때는 데이터베이스의 다형성 `*_type` 컬럼에 남아 있는 전체 클래스명(네임스페이스 포함)을 모두 맵에 지정한 별칭으로 바꿔야 합니다.
 
 <a name="dynamic-relationships"></a>
 <!-- ### Dynamic Relationships -->
