@@ -639,7 +639,7 @@ err := db.Table("documents").Insert(ctx, db.Values{
 ```
 
 <!-- `WhereVectorSimilarTo(column, target, minSimilarity)` filters to rows whose similarity to the target is at least `minSimilarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically: -->
-`WhereVectorSimilarTo(column, target, minSimilarity)`는 대상과의 유사도가 `minSimilarity` 이상인 행을 필터링하고 가장 가까운 일치 항목부터 정렬합니다. 코사인 유사도의 범위는 -1에서 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩을 자동으로 생성하고 캐시합니다:
+`WhereVectorSimilarTo(column, target, minSimilarity)`는 대상과의 유사도가 `minSimilarity` 이상인 행만 남기고 가장 유사한 결과부터 정렬합니다. 코사인 유사도의 범위는 -1에서 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩을 자동으로 생성하고 캐시합니다:
 
 ```go
 type Document struct {
@@ -667,7 +667,7 @@ documents, err := db.Table("documents").
 ```
 
 <!-- The embedding you search with must have as many dimensions as the column. To find the closest rows however similar they are, such as the five documents nearest to a search phrase or to the document a reader is viewing, use `OrderByVectorDistance("embedding", document.Embedding)` (or pass a plain string) with a limit. A stored vector scans into a `db.Vector` field, which you may pass to either method as it is. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings). -->
-검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 유사도와 관계없이 가장 가까운 행을 찾으려면, 예를 들어 검색 문구나 독자가 보고 있는 문서에 가장 가까운 문서 다섯 개를 찾으려면 제한을 지정하여 `OrderByVectorDistance("embedding", document.Embedding)`를 사용하거나 일반 문자열을 전달합니다. 저장된 벡터는 `db.Vector` 필드로 스캔되며, 이를 두 메서드 중 어느 쪽에든 그대로 전달할 수 있습니다. 임베딩 생성, 캐싱, 쿼리에 관한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)를 참고하세요.
+검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 유사도와 관계없이 가장 가까운 행을 일정 개수만큼 찾으려면 `OrderByVectorDistance("embedding", document.Embedding)`를 사용하고 반환할 행 수를 제한합니다. 벡터 대신 일반 문자열을 전달해도 됩니다. 예를 들어 검색 문구나 독자가 보고 있는 문서에 가장 가까운 문서 다섯 개를 찾을 수 있습니다. 저장된 벡터는 `db.Vector` 필드로 스캔되며, 이를 두 메서드 중 어느 쪽에든 그대로 전달할 수 있습니다. 임베딩 생성, 캐싱, 쿼리에 관한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)를 참고하세요.
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->

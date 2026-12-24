@@ -219,7 +219,7 @@ PostgreSQL은 기본 `plan_cache_mode`(`auto`)를 유지합니다. 이 설정은
 ### Short-lived passwords
 
 <!-- Some databases log in with a password that expires, such as an [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html) for Amazon RDS or Aurora, which is valid for 15 minutes, or a password that a secrets manager rotates. Instead of putting the password in `DATABASE_URL`, give the connection a `password_provider`. The pool calls it each time it opens a physical connection, with the host, port, and user that connection logs in to, and logs in with the password it returns: -->
-일부 데이터베이스는 15분 동안 유효한 Amazon RDS 또는 Aurora용 [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html)이나 시크릿 관리자가 교체하는 비밀번호처럼 만료되는 비밀번호로 로그인합니다. 비밀번호를 `DATABASE_URL`에 넣는 대신 연결에 `password_provider`을 지정합니다. 풀은 물리적 연결을 열 때마다 해당 연결이 로그인할 호스트, 포트, 사용자 정보와 함께 이를 호출하고, 반환된 비밀번호로 로그인합니다:
+일부 데이터베이스는 15분 동안 유효한 Amazon RDS 또는 Aurora용 [IAM authentication token](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.html)이나 시크릿 관리자가 교체하는 비밀번호처럼 만료되는 비밀번호로 로그인합니다. 비밀번호를 `DATABASE_URL`에 넣는 대신 연결에 `password_provider`를 지정합니다. 풀은 물리적 연결을 열 때마다 해당 연결이 로그인할 호스트, 포트, 사용자 정보와 함께 이를 호출하고, 반환된 비밀번호로 로그인합니다:
 
 ```rust
 use laravel::config::database::{ConnectionConfig, Database};
@@ -249,7 +249,7 @@ fn database(env: &Env) -> Database {
 ```
 
 <!-- The provider only runs when a connection opens, so a connection that has logged in keeps working after its password expires. The connection's `max_lifetime`, 30 minutes by default, still replaces connections as usual, and each replacement asks for a new password. The provider runs within the connection's `acquire_timeout`, and when it returns an error, acquiring the connection fails with that error. Each reader and writer host gets its own request, so a token that's signed for one host isn't used for another. Schema dumps and loads pass the provider's password to `pg_dump`, `psql`, `mysqldump`, and `mysql` as well. SQLite connections don't have a password and refuse a provider. -->
-프로바이더는 연결을 열 때만 실행되므로, 로그인한 연결은 비밀번호가 만료된 후에도 계속 작동합니다. 연결의 `max_lifetime`은 기본적으로 30분이며, 평소처럼 연결을 교체하고 교체할 때마다 새 비밀번호를 요청합니다. 프로바이더는 연결의 `acquire_timeout` 내에서 실행되며, 오류를 반환하면 해당 오류와 함께 연결 획득이 실패합니다. 각 읽기 및 쓰기 호스트에는 별도의 요청이 전달되므로 한 호스트에 대해 서명된 토큰이 다른 호스트에 사용되지 않습니다. 스키마 덤프와 로드에서도 프로바이더의 비밀번호가 `pg_dump`, `psql`, `mysqldump`, `mysql`에 전달됩니다. SQLite 연결에는 비밀번호가 없으며 프로바이더를 허용하지 않습니다.
+프로바이더는 연결을 열 때만 실행되므로, 로그인한 연결은 비밀번호가 만료된 후에도 계속 작동합니다. 연결은 기존과 같이 `max_lifetime`(기본값 30분)에 따라 교체되며, 교체할 때마다 새 비밀번호를 요청합니다. 프로바이더는 연결의 `acquire_timeout` 내에서 실행되며, 오류를 반환하면 해당 오류와 함께 연결 획득이 실패합니다. 각 읽기 및 쓰기 호스트에는 별도의 요청이 전달되므로 한 호스트에 대해 서명된 토큰이 다른 호스트에 사용되지 않습니다. 스키마 덤프와 로드에서도 프로바이더의 비밀번호가 `pg_dump`, `psql`, `mysqldump`, `mysql`에 전달됩니다. SQLite 연결에는 비밀번호가 없으며 프로바이더를 허용하지 않습니다.
 
 <!-- For RDS and Aurora IAM authentication, sign tokens inside the provider (for example with `aws-sdk-rds`), leave the password out of `DATABASE_URL`, and require TLS: -->
 RDS 및 Aurora IAM 인증의 경우 프로바이더 내부에서 토큰에 서명하고(예: `aws-sdk-rds` 사용), `DATABASE_URL`에 비밀번호를 포함하지 않으며, TLS를 필수로 설정합니다:
@@ -259,7 +259,7 @@ DATABASE_URL=postgres://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?sslmode
 ```
 
 <!-- For MySQL or Aurora MySQL IAM authentication, add `enable_cleartext_plugin=true` to the connection URL alongside a TLS mode that encrypts the connection (`ssl-mode=require`, `verify-ca`, or `verify-full`), or call `.enable_cleartext_plugin(true)` on `MySqlOptions`: -->
-MySQL 또는 Aurora MySQL IAM 인증의 경우 연결을 암호화하는 TLS 모드(`ssl-mode=require`, `verify-ca` 또는 `verify-full`)와 함께 연결 URL에 `enable_cleartext_plugin=true`을 추가하거나, `MySqlOptions`에서 `.enable_cleartext_plugin(true)`을 호출합니다:
+MySQL 또는 Aurora MySQL IAM 인증의 경우 연결을 암호화하는 TLS 모드(`ssl-mode=require`, `verify-ca` 또는 `verify-full`)와 함께 연결 URL에 `enable_cleartext_plugin=true`를 추가하거나, `MySqlOptions`에서 `.enable_cleartext_plugin(true)`를 호출합니다:
 
 ```ini
 DATABASE_URL=mysql://app@my-db.abc123.us-east-1.rds.amazonaws.com/app?ssl-mode=verify-full&ssl-ca=/etc/ssl/rds-global-bundle.pem&enable_cleartext_plugin=true
@@ -985,7 +985,7 @@ let order_id: i64 = db::transaction(async |tx| {
 -->
 - `task::spawn`으로 시작한 작업의 쿼리는 실패합니다. 작업이 트랜잭션보다 오래 지속될 수 있기 때문입니다. 대신 트랜잭션 내부에서 작업이 완료될 때까지 기다리거나 커밋 후에 작업을 시작합니다.
 - 트랜잭션이 롤백되더라도 감사 항목을 유지하려면 `db::default_connection()?.outside_transaction()`을 사용하여 기록합니다. SQLite에서는 대신 트랜잭션 전이나 후에 항목을 기록합니다. Laravel은 쓰기 가능한 SQLite 연결에서 트랜잭션이 시작되자마자 쓰기 잠금을 획득합니다.
-- MySQL과 SQLite에서는 `each` 클로저 내부의 쿼리가 실패합니다. 커서가 트랜잭션의 연결을 점유하기 때문입니다. 먼저 `select`으로 행을 읽습니다.
+- MySQL과 SQLite에서는 `each` 클로저 내부의 쿼리가 실패합니다. 커서가 트랜잭션의 연결을 점유하기 때문입니다. 먼저 `select`로 행을 읽습니다.
 - MySQL은 테이블을 변경하는 구문(예: `CREATE TABLE`)을 실행할 때 트랜잭션을 커밋하므로, 스키마 변경은 트랜잭션 밖에서 수행합니다.
 
 <a name="retrying-concurrency-failures"></a>
@@ -1053,7 +1053,7 @@ db::transaction(async |_| place_order(1, 4_999).await).await?;
 ### Observing a transaction
 
 <!-- Sometimes you need to know whether a transaction committed or rolled back, such as recording metrics or writing an audit log. Call `db::observe_transaction()` inside a transaction to get a `TransactionObserver` you can await in a [background task](tasks.md#managed-background-work): -->
-메트릭을 기록하거나 감사 로그를 작성하는 경우처럼 트랜잭션이 커밋되었는지 롤백되었는지 알아야 할 때가 있습니다. 트랜잭션 내부에서 `db::observe_transaction()`을 호출하면 [background task](tasks.md#managed-background-work)에서 완료를 기다릴 수 있는 `TransactionObserver`을 얻습니다:
+메트릭을 기록하거나 감사 로그를 작성하는 경우처럼 트랜잭션이 커밋되었는지 롤백되었는지 알아야 할 때가 있습니다. 트랜잭션 내부에서 `db::observe_transaction()`을 호출하면 [background task](tasks.md#managed-background-work)에서 완료를 기다릴 수 있는 `TransactionObserver`를 얻습니다:
 
 ```rust
 use laravel::db::{self, TransactionOutcome};
@@ -1083,13 +1083,13 @@ pub fn track_order_outcome(order_id: i64) -> laravel::Result<()> {
 ```
 
 <!-- `db::observe_transaction()` returns `None` outside a transaction. If you're [managing the transaction yourself](#managing-a-transaction-yourself), call `transaction.observe()` directly. -->
-`db::observe_transaction()`는 트랜잭션 외부에서 `None`을 반환합니다. [managing the transaction yourself](#managing-a-transaction-yourself)에는 `transaction.observe()`를 직접 호출하세요.
+`db::observe_transaction()`은 트랜잭션 외부에서 `None`을 반환합니다. 트랜잭션을 직접 관리하는 경우([managing the transaction yourself](#managing-a-transaction-yourself))에는 `transaction.observe()`를 직접 호출하세요.
 
 <!-- `observer.wait().await` resolves once the transaction finishes and its connection returns to the pool. It yields `Committed` when the outermost transaction commits, `RolledBack` when it rolls back or is dropped, and `Unknown` if the connection drops before the database replies. Don't call `observer.wait().await` inside the transaction you're observing, since the transaction can't finish until its closure returns. -->
-`observer.wait().await`는 트랜잭션이 종료되고 해당 연결이 풀로 반환되면 완료됩니다. 가장 바깥쪽 트랜잭션이 커밋되면 `Committed`을, 롤백되거나 드롭되면 `RolledBack`를, 데이터베이스가 응답하기 전에 연결이 끊어지면 `Unknown`을 반환합니다. 트랜잭션은 클로저가 반환될 때까지 종료될 수 없으므로 관찰 중인 트랜잭션 내부에서 `observer.wait().await`를 호출하지 마세요.
+`observer.wait().await`는 트랜잭션이 종료되고 해당 연결이 풀로 반환되면 완료됩니다. 가장 바깥쪽 트랜잭션이 커밋되면 `Committed`를, 롤백되거나 드롭되면 `RolledBack`을, 데이터베이스가 응답하기 전에 연결이 끊어지면 `Unknown`을 반환합니다. 트랜잭션은 클로저가 반환될 때까지 종료될 수 없으므로 관찰 중인 트랜잭션 내부에서 `observer.wait().await`를 호출하지 마세요.
 
 <!-- To check whether a transaction has finished without waiting, call `observer.outcome()`: -->
-기다리지 않고 트랜잭션이 종료되었는지 확인하려면 `observer.outcome()`를 호출하세요:
+기다리지 않고 트랜잭션이 종료되었는지 확인하려면 `observer.outcome()`을 호출하세요:
 
 ```rust
 if let Some(outcome) = observer.outcome() {

@@ -102,7 +102,7 @@ func Options() laravel.Options {
 多くのアプリケーションでは、まず `routes/web.go` にルートを定義します。ブラウザがアクセスするこれらのページは `web` の [middleware group](middleware.md#middleware-groups) 内で実行され、暗号化された Cookie、[session](session.md)、[CSRF protection](csrf.md) を利用できます。
 
 <!-- If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. Routes in the `api` middleware group are stateless by default. You may [authenticate API requests](api-authentication.md) with personal access tokens or let your own frontend use its session cookie. -->
-他のアプリケーション、スクリプト、またはサービスがアプリケーションの API を呼び出す場合は、それらのルートを `routes/api.go` に定義します。`api` ミドルウェアグループのルートは、デフォルトではステートレスです。パーソナルアクセストークンを使用して[authenticate API requests](api-authentication.md)ことも、独自のフロントエンドでセッション Cookie を使用することもできます。
+他のアプリケーション、スクリプト、またはサービスがアプリケーションの API を呼び出す場合は、それらのルートを `routes/api.go` に定義します。`api` ミドルウェアグループのルートは、デフォルトではステートレスです。パーソナルアクセストークンで API リクエストを認証する方法（[authenticate API requests](api-authentication.md)）と、独自のフロントエンドでセッション Cookie を使用する方法があります。
 
 <!-- Laravel adds `/api` to the start of every path in `routes/api.go`, so a `/users` route defined in that file answers at `/api/users`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options. -->
 Laravel は `routes/api.go` 内のすべてのパスの先頭に `/api` を追加するため、そのファイルで定義した `/users` ルートは `/api/users` で応答します。これらのルートの[errors](errors.md)は常に JSON です。アプリケーションに API がない場合は、オプションに `API` を含めないでください。

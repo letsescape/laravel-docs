@@ -176,7 +176,7 @@ SERVER_IDLE_TIMEOUT=75
 서버 앞에 리버스 프록시나 로드 밸런서가 있다면, 프록시가 닫히는 중인 연결을 재사용하지 않도록 `SERVER_IDLE_TIMEOUT`을 프록시의 업스트림 유휴 타임아웃보다 크게 유지하세요.
 
 <!-- So that slow clients can't hold connections, a request whose body arrives slower than 16 KB per 60 seconds on average fails with a `408` response. If clients upload bodies with long pauses, such as large uploads over unreliable mobile networks, you may give them more time with `SERVER_BODY_TIMEOUT`, in seconds, or set it to `0` to disable the limit: -->
-느린 클라이언트가 연결을 계속 점유하지 못하도록, 요청 본문이 60초당 평균 16 KB보다 느리게 도착하면 해당 요청은 `408` 응답과 함께 실패합니다. 불안정한 모바일 네트워크에서 대용량 파일을 업로드하는 경우처럼 클라이언트가 긴 간격을 두고 본문을 업로드한다면, `SERVER_BODY_TIMEOUT`에 초 단위로 시간을 지정해 더 많은 시간을 허용하거나 `0`로 설정해 제한을 비활성화할 수 있습니다:
+느린 클라이언트가 연결을 계속 점유하지 못하도록, 요청 본문이 60초당 평균 16 KB보다 느리게 도착하면 해당 요청은 `408` 응답과 함께 실패합니다. 불안정한 모바일 네트워크에서 대용량 파일을 업로드하는 경우처럼 클라이언트가 긴 간격을 두고 본문을 업로드한다면, `SERVER_BODY_TIMEOUT`에 초 단위로 시간을 지정해 더 많은 시간을 허용하거나 `0`으로 설정해 제한을 비활성화할 수 있습니다:
 
 ```ini
 SERVER_BODY_TIMEOUT=120

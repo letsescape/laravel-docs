@@ -35,7 +35,7 @@
 Laravelは、パスワードの確認、[session](session.md)と「ログイン状態を保持する」クッキーによるログイン状態の維持、[resetting forgotten passwords](passwords.md)、[verifying email addresses](verification.md)に対応したセッションベースの認証を備えています。ページとフォームはアプリケーションで用意します。Google、GitHub、Microsoftでログインできるようにするには、[social login guide](social-login.md)を参照してください。
 
 <!-- Authentication works through a "guard" and a "user provider". The guard identifies the user for each incoming request, while the provider loads that user from storage, typically your `users` table. The `auth.Session` middleware uses a cookie on `web` routes. On `api` routes, you may [issue personal access tokens or share your frontend's session](api-authentication.md). -->
-認証は「ガード」と「ユーザプロバイダ」を通じて動作します。ガードは受信リクエストごとにユーザを識別し、プロバイダはストレージ（通常は`users`テーブル）からそのユーザを読み込みます。`auth.Session`ミドルウェアは`web`ルートでCookieを使用します。`api`ルートでは、[issue personal access tokens or share your frontend's session](api-authentication.md)できます。
+認証は「ガード」と「ユーザプロバイダ」を通じて動作します。ガードは受信リクエストごとにユーザを識別し、プロバイダはストレージ（通常は`users`テーブル）からそのユーザを読み込みます。`auth.Session`ミドルウェアは`web`ルートでCookieを使用します。`api`ルートでは、パーソナルアクセストークンを発行するか、フロントエンドのセッションを共有できます（[issue personal access tokens or share your frontend's session](api-authentication.md)）。
 
 <!-- Once authentication determines who the user is, [authorization](authorization.md) decides which actions they may perform. -->
 認証でユーザーを識別した後、[authorization](authorization.md)によって、そのユーザーが実行できる操作を決定します。

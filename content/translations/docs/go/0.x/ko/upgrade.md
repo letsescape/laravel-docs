@@ -18,7 +18,7 @@
 ### Mailables and notifications receive the context
 
 <!-- A mailable's `Build` method and a notification's `Messages` method now take a `context.Context` first, so they can [translate their text](localization.md#queued-jobs-and-emails) and build URLs. Add the argument to each one: -->
-이제 mailable의 `Build` 메서드와 알림의 `Messages` 메서드는 [translate their text](localization.md#queued-jobs-and-emails)하고 URL을 생성할 수 있도록 `context.Context`를 첫 번째 인수로 받습니다. 각 메서드에 인수를 추가합니다:
+이제 메일러블의 `Build` 메서드와 알림의 `Messages` 메서드는 텍스트를 번역하고([translate their text](localization.md#queued-jobs-and-emails)) URL을 생성할 수 있도록 `context.Context`를 첫 번째 인수로 받습니다. 각 메서드에 인수를 추가합니다:
 
 <!--
 | Before | After |
@@ -32,13 +32,13 @@
 | `func (n InvoicePaid) Messages(user *models.User) (notification.Messages, error)` | `func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notification.Messages, error)` |
 
 <!-- If a test calls `Build` or `Messages` itself, pass `client.Context()`. -->
-테스트에서 `Build` 또는 `Messages`을 직접 호출하는 경우 `client.Context()`를 전달합니다.
+테스트에서 `Build` 또는 `Messages`를 직접 호출하는 경우 `client.Context()`를 전달합니다.
 
 <!-- ### `Input.Mismatches` takes the context -->
 ### `Input.Mismatches` takes the context
 
 <!-- If you call `Mismatches` on a `validation.Input` yourself, pass the context whose language the messages should use: `input.Mismatches(ctx)`. -->
-`validation.Input`에서 `Mismatches`을 직접 호출하는 경우 메시지에 사용할 언어가 지정된 컨텍스트를 전달합니다: `input.Mismatches(ctx)`.
+`validation.Input`에서 `Mismatches`를 직접 호출하는 경우 메시지에 사용할 언어가 지정된 컨텍스트를 전달합니다: `input.Mismatches(ctx)`.
 
 <a name="v0-5-0-behavioral-changes"></a>
 <!-- ### Behavioral changes and optional cleanups -->
@@ -49,7 +49,7 @@
 - **IPv6 rate limits.** Guest limits and login throttling now count every address in an IPv6 `/64` network together. IPv4 limits still apply per address. If you build your own rate limit keys from the client's IP address, use `r.IPNetwork()` to get the same behavior.
 -->
 - **데이터베이스 연결 끊김.** 쿼리 실행 중 연결이 끊기면 Laravel은 다시 연결하여 쿼리를 한 번 더 실행합니다. 여기에는 쓰기 작업도 포함되지만, 트랜잭션 내의 쿼리는 포함되지 않습니다. 연결이 끊기기 전에 데이터베이스가 쓰기 작업을 커밋했다면 재시도로 인해 해당 작업이 두 번 적용될 수 있습니다. 주문 생성처럼 반복되어서는 안 되는 쓰기 작업은 고유 인덱스로 보호합니다.
-- **IPv6 요청 제한.** 이제 게스트 요청 제한과 로그인 시도 제한은 IPv6 `/64` 네트워크의 모든 주소를 함께 집계합니다. IPv4 제한은 여전히 주소별로 적용됩니다. 클라이언트의 IP 주소를 사용하여 요청 제한 키를 직접 만드는 경우, 동일하게 동작하도록 `r.IPNetwork()`을 사용합니다.
+- **IPv6 요청 제한.** 이제 게스트 요청 제한과 로그인 시도 제한은 IPv6 `/64` 네트워크의 모든 주소를 함께 집계합니다. IPv4 제한은 여전히 주소별로 적용됩니다. 클라이언트의 IP 주소를 사용하여 요청 제한 키를 직접 만드는 경우, 동일하게 동작하도록 `r.IPNetwork()`를 사용합니다.
 
 ---
 

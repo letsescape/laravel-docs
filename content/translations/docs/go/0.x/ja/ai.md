@@ -172,7 +172,7 @@ LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=your-gateway-key
 > The Laravel Cloud Model Gateway does not fetch remote file URLs. Attach inline bytes, local files, storage paths, or uploads instead of `ai.FromURL`.
 -->
 > [!NOTE]
-> Laravel Cloud Model GatewayはリモートファイルのURLを取得しません。`ai.FromURL`の代わりに、インラインのバイト列、ローカルファイル、ストレージパス、またはアップロードを添付してください。
+> Laravel Cloud Model GatewayはリモートURLからファイルを取得しません。`ai.FromURL`の代わりに、インラインのバイト列、ローカルファイル、ストレージパス、またはアップロードを添付してください。
 
 <a name="anthropic"></a>
 <!-- ### Anthropic -->
@@ -275,7 +275,7 @@ TYPESAFE_CLASSIFICATION_MODEL=jev-1.14.0
 ### Ollama
 
 <!-- Point `AI_PROVIDER=ollama` at a local Ollama server to run models on your own machine without an API key: -->
-`AI_PROVIDER=ollama` にローカルの Ollama サーバを指定すると、API キーなしで自分のマシン上でモデルを実行できます。
+`AI_PROVIDER=ollama` と設定してローカルの Ollama サーバを使用すると、API キーなしで自分のマシン上でモデルを実行できます。
 
 ```env
 AI_PROVIDER=ollama
@@ -819,7 +819,7 @@ func ChatAGUI(r *web.Request) *web.Response {
 ```
 
 <!-- Some AG-UI clients, such as [TanStack AI](https://tanstack.com/ai), choose their own `threadId` and `runId`, send them with each request, and expect to see them again in the response. By default, Laravel reports the [conversation's](#storing-conversations) ID as the `threadId` and generates a new `runId` for each prompt. To report the client's IDs instead, pass them to `ThreadID` and `RunID` before you call `AGUI`: -->
-[TanStack AI](https://tanstack.com/ai)などの一部のAG-UIクライアントは、独自の`threadId`と`runId`を選び、各リクエストで送信して、レスポンスにも同じものが含まれることを期待します。デフォルトでは、Laravelは[conversation's](#storing-conversations) IDを`threadId`として報告し、プロンプトごとに新しい`runId`を生成します。代わりにクライアントのIDを報告するには、`AGUI`を呼び出す前に、それらを`ThreadID`と`RunID`に渡します。
+[TanStack AI](https://tanstack.com/ai)などの一部のAG-UIクライアントは、独自の`threadId`と`runId`を選び、各リクエストで送信して、レスポンスにも同じものが含まれることを期待します。デフォルトでは、Laravelは会話 ID（[conversation's](#storing-conversations) ID）を`threadId`として報告し、プロンプトごとに新しい`runId`を生成します。代わりにクライアントのIDを報告するには、`AGUI`を呼び出す前に、それらを`ThreadID`と`RunID`に渡します。
 
 ```go
 type AGUIInput struct {
@@ -955,7 +955,7 @@ var All = []db.Migration{
 ```
 
 <!-- Next, scope the first turn to an owner with `.ForUser(...)` and pass the returned `ConversationID` to `.Continue(conversationID, owner)` on every follow-up turn: -->
-次に、`.ForUser(...)`を使用して最初のターンをオーナーに紐付け、後続の各ターンで返された`ConversationID`を`.Continue(conversationID, owner)`に渡します。
+次に、`.ForUser(...)`を使用して最初のターンをオーナーに紐付け、最初のターンで返された`ConversationID`を後続の各ターンで`.Continue(conversationID, owner)`に渡します。
 
 ```go
 // Start a new conversation owned by the signed-in user...
@@ -1561,7 +1561,7 @@ var DeleteFile = ai.Function("delete_file", "Delete a file from storage.",
 ```
 
 <!-- When blanket approval is too strict, call `.NeedsApprovalWhen(fn)` to decide dynamically from the tool's arguments: -->
-一律の承認では厳しすぎる場合は、`.NeedsApprovalWhen(fn)`を呼び出してツールの引数に基づいて動的に判断します。
+すべての呼び出しで承認を求めるのが厳しすぎる場合は、`.NeedsApprovalWhen(fn)`を呼び出してツールの引数に基づいて動的に判断します。
 
 ```go
 type RefundInput struct {
@@ -1799,7 +1799,7 @@ func ApproveRefund(r *web.Request) *web.Response {
 ## Images
 
 <!-- The `ai.Image` helper generates and edits images through `gemini`, `openai`, `xai`, or any `OpenAICompatible` provider. Calling `Bytes()` on the returned `*ai.ImageResponse` gives you the raw encoded image bytes (`[]byte`, such as PNG or JPEG) alongside its `MimeType()`, ready to return from an HTTP handler with `Response()`, encode with `DataURL()`, or [store on disk](#storing-images): -->
-`ai.Image`ヘルパは、`gemini`、`openai`、`xai`、または任意の`OpenAICompatible`プロバイダを通じて画像を生成、編集します。返された`*ai.ImageResponse`で`Bytes()`を呼び出すと、エンコードされた生の画像バイト列（PNGやJPEGなどの`[]byte`）とその`MimeType()`が得られます。これらは`Response()`を使用してHTTPハンドラから返す、`DataURL()`でエンコードする、または[store on disk](#storing-images)する準備ができています。
+`ai.Image`ヘルパは、`gemini`、`openai`、`xai`、または任意の`OpenAICompatible`プロバイダを通じて画像を生成、編集します。返された`*ai.ImageResponse`では、`Bytes()`でPNGやJPEGなどの形式にエンコードされた画像の生のバイト列（`[]byte`）を、`MimeType()`で画像のMIMEタイプを取得できます。画像は`Response()`を使ってHTTPハンドラから返したり、`DataURL()`でエンコードしたり、ディスクに保存したりできます（[store on disk](#storing-images)）。
 
 ```go
 // handlers/images.go
@@ -1856,7 +1856,7 @@ dataURL := img.DataURL()
 #### Editing images
 
 <!-- To edit an existing image or guide the style of a new one, attach reference images with `.Attach(...)` or `.Upload(file)`. You may pass any `ai.Attachment` from storage, a local path, a URL, raw bytes, or an uploaded `*web.Upload` file from a request: -->
-既存の画像を編集したり、新しい画像のスタイルを指定したりするには、`.Attach(...)`または`.Upload(file)`で参照画像を添付します。ストレージ、ローカルパス、URL、生のバイト列、またはリクエストからアップロードされた`*web.Upload`ファイルから、任意の`ai.Attachment`を渡せます。
+既存の画像を編集したり、新しい画像のスタイルを指定したりするには、`.Attach(...)`または`.Upload(file)`で参照画像を添付します。ストレージ、ローカルパス、URL、生のバイト列から作成した`ai.Attachment`、またはリクエストでアップロードされた`*web.Upload`ファイルを渡せます。
 
 ```go
 styled, err := ai.Image("Make this photo look like an oil painting.").
@@ -1922,7 +1922,7 @@ custom, err := ai.Image("A minimalist mountain cabin at dusk").
 ### Storing images
 
 <!-- Every `*ai.ImageResponse` and `ai.GeneratedImage` provides `.Store(ctx, directory, opts...)` and `.StoreAs(ctx, directory, name, opts...)` to write the generated image to your configured [storage disks](filesystem.md). Both methods write to your default disk, or to a named disk when you pass `ai.Disk(name)`. If `name` omits a file extension, Laravel appends the extension matching the image's MIME type (also available from `.Extension()`): -->
-すべての`*ai.ImageResponse`と`ai.GeneratedImage`には、生成された画像を設定済みの[storage disks](filesystem.md)に書き込むための`.Store(ctx, directory, opts...)`と`.StoreAs(ctx, directory, name, opts...)`が用意されています。どちらのメソッドもデフォルトのディスクに書き込みますが、`ai.Disk(name)`を渡すと名前付きディスクに書き込みます。`name`にファイル拡張子がない場合、Laravelは画像のMIMEタイプに対応する拡張子を追加します。MIMEタイプは`.Extension()`からも取得できます。
+すべての`*ai.ImageResponse`と`ai.GeneratedImage`には、生成された画像を設定済みの[storage disks](filesystem.md)に書き込むための`.Store(ctx, directory, opts...)`と`.StoreAs(ctx, directory, name, opts...)`が用意されています。どちらのメソッドもデフォルトのディスクに書き込みますが、`ai.Disk(name)`を渡すと名前付きディスクに書き込みます。`name`にファイル拡張子がない場合、Laravelは画像のMIMEタイプに対応する拡張子を追加します。この拡張子は`.Extension()`からも取得できます。
 
 ```go
 img, err := ai.Image("A vintage travel poster of Lisbon").
@@ -1953,7 +1953,7 @@ publicPath, err := img.StoreAs(
 ## Audio
 
 <!-- The `ai.Audio` helper turns text into spoken audio using `openai`, `gemini`, `eleven`, or any `OpenAICompatible` provider. The returned `*ai.AudioResponse` holds the raw encoded audio file bytes (`res.Bytes`, such as MP3 or WAV) alongside `res.MimeType`, ready to return from an HTTP handler with `Response()`, embed in an `<audio>` tag with `DataURL()`, or [store on disk](#storing-audio): -->
-`ai.Audio`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAICompatible`プロバイダを使ってテキストを音声に変換します。返された`*ai.AudioResponse`は、エンコードされた音声ファイルの生のバイト列（MP3やWAVなどの`res.Bytes`）を`res.MimeType`とともに保持し、`Response()`を使ってHTTPハンドラから返したり、`DataURL()`を使って`<audio>`タグに埋め込んだり、[store on disk](#storing-audio)したりできます。
+`ai.Audio`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAICompatible`プロバイダを使ってテキストを音声に変換します。返された`*ai.AudioResponse`は、エンコードされた音声ファイルの生のバイト列（MP3やWAVなどの`res.Bytes`）を`res.MimeType`とともに保持し、`Response()`を使ってHTTPハンドラから返したり、`DataURL()`を使って`<audio>`タグに埋め込んだり、ディスクに保存したりできます（[store on disk](#storing-audio)）。
 
 ```go
 // handlers/audio.go
@@ -2016,7 +2016,7 @@ OpenAIとElevenLabsはデフォルトでMP3音声（`audio/mpeg`）を返しま�
 ### Storing audio
 
 <!-- Store generated audio on your application's [storage disks](filesystem.md) with `.Store(ctx, directory, opts...)` or `.StoreAs(ctx, directory, name, opts...)`. Pass `ai.Disk(...)` to write to a named disk such as `public` or `s3`. If `name` omits a file extension, Laravel appends `.mp3` or `.wav` from the audio's MIME type automatically (or inspect `audio.Extension()`): -->
-`.Store(ctx, directory, opts...)`または`.StoreAs(ctx, directory, name, opts...)`を使用して、生成された音声をアプリケーションの[storage disks](filesystem.md)に保存します。`ai.Disk(...)`を渡すと、`public`や`s3`などの名前付きディスクに書き込めます。`name`にファイル拡張子がない場合、Laravelは音声のMIMEタイプに基づいて`.mp3`または`.wav`を自動的に追加します（または`audio.Extension()`を確認できます）。
+`.Store(ctx, directory, opts...)`または`.StoreAs(ctx, directory, name, opts...)`を使用して、生成された音声をアプリケーションの[storage disks](filesystem.md)に保存します。`ai.Disk(...)`を渡すと、`public`や`s3`などの名前付きディスクに書き込めます。`name`にファイル拡張子がない場合、Laravelは音声のMIMEタイプに基づいて`.mp3`または`.wav`を自動的に追加します。この拡張子は`audio.Extension()`でも確認できます。
 
 ```go
 audio, err := ai.Audio("Thanks for subscribing.").Female().Run(r)
@@ -2042,7 +2042,7 @@ publicPath, err := audio.StoreAs(
 ## Transcriptions
 
 <!-- The `ai.Transcribe` helper converts spoken audio into text using `openai`, `gemini`, `eleven`, or any `OpenAICompatible` provider. For example, a podcast or meeting handler can accept an uploaded recording and transcribe it directly with `ai.TranscribeUpload`: -->
-`ai.Transcribe`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAICompatible`プロバイダを使用して、音声音声をテキストに変換します。たとえば、ポッドキャストや会議のハンドラは、アップロードされた録音を受け取り、`ai.TranscribeUpload`で直接文字起こしできます。
+`ai.Transcribe`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAICompatible`プロバイダを使用して、音声をテキストに変換します。たとえば、ポッドキャストや会議のハンドラは、アップロードされた録音を受け取り、`ai.TranscribeUpload`で直接文字起こしできます。
 
 ```go
 // handlers/voice_notes.go
@@ -2353,7 +2353,7 @@ joint, err := ai.EmbedInput(ai.MultimodalEmbedding(
 > On Laravel Cloud, pass attachments from bytes, a local path, or a storage disk rather than a remote URL, keep audio and video clips at 30 seconds or under, and use [smaller batches](#batching-and-streaming) if a batch's encoded files exceed 10 MiB.
 -->
 > [!NOTE]
-> Laravel Cloudでは、添付ファイルをリモートURLではなく、バイト列、ローカルパス、またはストレージディスクから渡し、音声と動画のクリップを30秒以下にしてください。また、バッチのエンコード済みファイルが10 MiBを超える場合は[smaller batches](#batching-and-streaming)を使用してください。
+> Laravel Cloudでは、添付ファイルをリモートURLではなく、バイト列、ローカルパス、またはストレージディスクから渡し、音声と動画のクリップを30秒以下にしてください。また、バッチ内のエンコード済みファイルの合計サイズが10 MiBを超える場合は、より小さなバッチに分割してください（[smaller batches](#batching-and-streaming)）。
 
 <a name="querying-embeddings"></a>
 <!-- ### Querying embeddings -->
@@ -2589,7 +2589,7 @@ for chunk, err := range ai.Embeddings(contents...).Batch(256).Concurrency(4).Str
 ```
 
 <!-- Because `ai.Embedding`, `ai.EmbeddingResponse`, and `ai.EmbeddingsResponse` serialize cleanly to JSON, you can also return embeddings directly from durable [workflow](workflows.md) steps so retries never re-bill completed embedding work. -->
-`ai.Embedding`、`ai.EmbeddingResponse`、`ai.EmbeddingsResponse`は問題なくJSONにシリアライズできるため、耐久性のある[workflow](workflows.md)ステップから埋め込みを直接返すこともできます。これにより、再試行時に完了済みの埋め込み処理に対して再度課金されることがなくなります。
+`ai.Embedding`、`ai.EmbeddingResponse`、`ai.EmbeddingsResponse`は問題なくJSONにシリアライズできるため、実行状態を永続化する[workflow](workflows.md)のステップから埋め込みを直接返すこともできます。これにより、再試行時に完了済みの埋め込み処理に対して再度課金されることがなくなります。
 
 <a name="classification"></a>
 <!-- ## Classification -->
@@ -2654,7 +2654,7 @@ if err != nil {
 ```
 
 <!-- To classify into a slice of domain structs and receive the winning item back directly, call `ai.ChooseFrom`: -->
-ドメイン構造体のスライスに分類し、選ばれた項目を直接受け取るには、`ai.ChooseFrom`を呼び出します。
+ドメイン構造体のスライスの各要素を分類先の候補とし、選ばれた項目を直接受け取るには、`ai.ChooseFrom`を呼び出します。
 
 ```go
 department, matched, err := ai.ChooseFrom(

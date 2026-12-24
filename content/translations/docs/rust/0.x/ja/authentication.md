@@ -691,7 +691,7 @@ route
 ## Events
 
 <!-- You may want to record when a user logs in or notify them when they reset their password. Laravel provides the following [events](events.md) in `laravel::auth::events`. For events that carry a user, replace `U` with your user type, such as `LoggedIn<User>`: -->
-ユーザのログイン時に記録を残したり、パスワードのリセット時にユーザに通知したりするとよい場合があります。Laravelは`laravel::auth::events`に以下の[events](events.md)を用意しています。ユーザを含むイベントでは、`U`を`LoggedIn<User>`などのユーザ型に置き換えてください。
+ユーザのログイン時に記録を残したり、パスワードのリセット時にユーザに通知したりするとよい場合があります。Laravelは`laravel::auth::events`に以下の[events](events.md)を用意しています。ユーザを含むイベントでは、`U`をアプリケーションのユーザ型に置き換えます。たとえば、`LoggedIn<User>`のように指定します。
 
 <!--
 | Event | Dispatched when |
@@ -756,10 +756,10 @@ pub async fn record_last_login(event: Event<LoggedIn<User>>) -> laravel::Result<
 制限された試行では、`AttemptingLogin`と`LoginFailed`の代わりに`LoginThrottled`が発火します。その`ip`フィールドと`retry_after`フィールドから、どのクライアントが上限に達したか、またどのくらい待つ必要があるかがわかります。
 
 <!-- Laravel [reports](errors.md#reporting-errors) listener errors without interrupting authentication, even when listeners run [after a transaction commits](events.md#database-transactions). If the transaction rolls back, Laravel discards the pending events. -->
-Laravelは、リスナが[after a transaction commits](events.md#database-transactions)場合でも、認証を中断せずにリスナのエラーを[reports](errors.md#reporting-errors)します。トランザクションがロールバックされた場合、Laravelは保留中のイベントを破棄します。
+Laravelは、トランザクションのコミット後にリスナが実行される場合（[after a transaction commits](events.md#database-transactions)）でも、認証を中断せずにリスナのエラーを報告します（[reports](errors.md#reporting-errors)）。トランザクションがロールバックされた場合、Laravelは保留中のイベントを破棄します。
 
 <!-- Your application decides when a user has registered. In the [sign-up handler](#logging-in-a-user-you-already-have), you may dispatch `Registered` after creating the user and before calling `login`. Like other events you [dispatch yourself](events.md), this call returns listener errors to your application: -->
-ユーザーが登録されたタイミングは、アプリケーションが決定します。[sign-up handler](#logging-in-a-user-you-already-have)では、ユーザーを作成した後、`login`を呼び出す前に`Registered`をディスパッチできます。[dispatch yourself](events.md)他のイベントと同様に、この呼び出しはリスナのエラーをアプリケーションに返します:
+ユーザーが登録されたタイミングは、アプリケーションが決定します。[sign-up handler](#logging-in-a-user-you-already-have)では、ユーザーを作成した後、`login`を呼び出す前に`Registered`をディスパッチできます。自身でディスパッチする他のイベント（[dispatch yourself](events.md)）と同様に、この呼び出しはリスナのエラーをアプリケーションに返します:
 
 ```rust
 use laravel::auth::events::Registered;
@@ -768,7 +768,7 @@ laravel::event::dispatch(Registered { user: user.clone() }).await?;
 ```
 
 <!-- Authenticating a user with a [request guard](#request-guards) or setting a user with `acting_as` in a test doesn't fire login events. -->
-テストで[request guard](#request-guards)を使ってユーザーを認証するか、`acting_as`でユーザーを設定しても、ログインイベントは発火しません。
+[request guard](#request-guards)を使ってユーザーを認証したり、テストで`acting_as`を使ってユーザーを設定したりしても、ログインイベントは発火しません。
 
 <a name="testing"></a>
 <!-- ## Testing -->

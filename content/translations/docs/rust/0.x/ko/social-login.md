@@ -383,7 +383,7 @@ let profile = social::provider(Provider::GOOGLE)
 ```
 
 <!-- When using `client`, Laravel ignores the provider's environment variables, so you may leave them unset. Make sure each callback URL you supply is registered with your OAuth provider. -->
-`client`을 사용하면 Laravel은 프로바이더의 환경 변수를 무시하므로 해당 변수를 설정하지 않아도 됩니다. 제공하는 각 콜백 URL이 OAuth 프로바이더에 등록되어 있는지 확인하세요.
+`client`를 사용하면 Laravel은 프로바이더의 환경 변수를 무시하므로 해당 변수를 설정하지 않아도 됩니다. 제공하는 각 콜백 URL이 OAuth 프로바이더에 등록되어 있는지 확인하세요.
 
 <a name="retrieving-user-details"></a>
 <!-- ## Retrieving user details -->

@@ -1083,7 +1083,7 @@ pub fn track_order_outcome(order_id: i64) -> laravel::Result<()> {
 ```
 
 <!-- `db::observe_transaction()` returns `None` outside a transaction. If you're [managing the transaction yourself](#managing-a-transaction-yourself), call `transaction.observe()` directly. -->
-`db::observe_transaction()` はトランザクションの外では `None` を返します。[managing the transaction yourself](#managing-a-transaction-yourself)場合は、`transaction.observe()` を直接呼び出してください。
+`db::observe_transaction()` はトランザクションの外では `None` を返します。トランザクションを自分で管理する場合（[managing the transaction yourself](#managing-a-transaction-yourself)）は、`transaction.observe()` を直接呼び出してください。
 
 <!-- `observer.wait().await` resolves once the transaction finishes and its connection returns to the pool. It yields `Committed` when the outermost transaction commits, `RolledBack` when it rolls back or is dropped, and `Unknown` if the connection drops before the database replies. Don't call `observer.wait().await` inside the transaction you're observing, since the transaction can't finish until its closure returns. -->
 `observer.wait().await` は、トランザクションが終了し、その接続がプールに戻ると完了します。最も外側のトランザクションがコミットされると `Committed`、ロールバックまたはドロップされると `RolledBack`、データベースが応答する前に接続が切断されると `Unknown` を返します。トランザクションはクロージャが戻るまで終了できないため、監視対象のトランザクション内で `observer.wait().await` を呼び出さないでください。

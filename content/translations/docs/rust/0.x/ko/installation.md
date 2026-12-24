@@ -185,7 +185,7 @@ cargo run --release
 ```
 
 <!-- If you use Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering), set `INERTIA_SSR=true` and build with `npm run build:ssr` instead. Then run `node bootstrap/ssr/app.js` alongside your application. -->
-Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering)를 사용하는 경우에는 대신 `INERTIA_SSR=true`을 설정하고 `npm run build:ssr`로 빌드합니다. 그런 다음 애플리케이션과 함께 `node bootstrap/ssr/app.js`을 실행합니다.
+Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-rendering)을 사용하는 경우에는 대신 `INERTIA_SSR=true`를 설정하고 `npm run build:ssr`로 빌드합니다. 그런 다음 애플리케이션과 함께 `node bootstrap/ssr/app.js`를 실행합니다.
 
 <!-- When you're ready to put your application on a server, the [deployment guide](deployment.md) walks you through building, configuring, and running it in production. -->
 애플리케이션을 서버에 배포할 때는 [deployment guide](deployment.md)를 참고하세요. 운영 환경에서 빌드하고 설정하고 실행하는 방법을 설명합니다.

@@ -186,7 +186,7 @@ pub async fn import_contacts(working_dir: PathBuf) -> laravel::Result<()> {
 핸들러가 오류를 반환하더라도 Laravel은 동일한 컨텍스트 내에서 각 콜백을 등록 순서대로 실행합니다. 콜백이 실패하거나 패닉이 발생하면 Laravel은 이를 보고하고 응답이나 종료 코드에 영향을 주지 않은 채 나머지 콜백을 계속 실행합니다.
 
 <!-- For HTTP requests, finish callbacks run before the response is sent. If you don't want a callback to delay the response, spawn a [background task](tasks.md#managed-background-work) instead. -->
-HTTP 요청에서는 응답을 보내기 전에 종료 콜백을 실행합니다. 콜백으로 인해 응답이 지연되는 것을 원하지 않는다면 대신 [background task](tasks.md#managed-background-work)을 생성하세요.
+HTTP 요청에서는 응답을 보내기 전에 종료 콜백을 실행합니다. 콜백으로 인해 응답이 지연되는 것을 원하지 않는다면 대신 [background task](tasks.md#managed-background-work)를 생성하세요.
 
 <a name="deduplicating-callbacks"></a>
 <!-- #### Deduplicating callbacks -->

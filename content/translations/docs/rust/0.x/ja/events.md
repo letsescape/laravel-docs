@@ -135,7 +135,7 @@ Application::configure()
 ### Listing listeners
 
 <!-- The `event:list` command lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners): -->
-`event:list`コマンドは、登録されているすべてのリスナを、実行順にイベントごとに一覧表示します。[at dispatch](#running-listeners-in-the-transaction)と[queued listeners](#queued-listeners)を実行するリスナには印が付きます。
+`event:list`コマンドは、登録されているすべてのリスナを、実行順にイベントごとに一覧表示します。イベントのディスパッチ時に実行されるリスナ（[at dispatch](#running-listeners-in-the-transaction)）とキューに登録されるリスナ（[queued listeners](#queued-listeners)）には印が付きます。
 
 ```shell
 laravel event:list

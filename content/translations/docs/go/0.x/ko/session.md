@@ -22,7 +22,7 @@
 HTTP는 상태를 유지하지 않으므로 세션은 여러 요청에 걸쳐 사용자 정보를 저장하는 수단을 제공합니다. 예를 들어 로그인한 사용자를 추적하고, 사용자가 선택한 색상 테마를 저장하거나 리다이렉트 이후까지 상태 메시지를 전달합니다.
 
 <!-- Laravel's `StartSession` middleware loads the session at the beginning of each request and saves it when the response is sent. Because the `web` [middleware group](middleware.md#middleware-groups) includes `StartSession`, every route in `routes/web.go` automatically has access to the session. Routes in `routes/api.go` are stateless by default. -->
-Laravel의 `StartSession` 미들웨어는 각 요청이 시작될 때 세션을 불러오고 응답이 전송될 때 세션을 저장합니다. `web` [middleware group](middleware.md#middleware-groups)에 `StartSession`가 포함되어 있으므로 `routes/web.go`의 모든 라우트에서 자동으로 세션에 접근할 수 있습니다. `routes/api.go`의 라우트는 기본적으로 상태를 유지하지 않습니다.
+Laravel의 `StartSession` 미들웨어는 각 요청이 시작될 때 세션을 불러오고 응답이 전송될 때 세션을 저장합니다. `web` [middleware group](middleware.md#middleware-groups)에 `StartSession`이 포함되어 있으므로 `routes/web.go`의 모든 라우트에서 자동으로 세션에 접근할 수 있습니다. `routes/api.go`의 라우트는 기본적으로 상태를 유지하지 않습니다.
 
 <a name="configuration"></a>
 <!-- ### Configuration -->

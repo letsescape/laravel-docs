@@ -109,8 +109,8 @@ Laravelは状態をグローバル変数に持たず、各リクエスト、ジ�
 <a name="sending-the-response"></a>
 -->
 1. **ルートファイルのミドルウェアグループ。** `routes/web.go`内のルートは`web` [middleware group](middleware.md#laravels-default-middleware)のミドルウェアを実行します。これらのミドルウェアはCookieを復号し、セッションを開始し、CSRFトークンを検証します。また、アプリケーションは`bootstrap/app.go`内の`web`グループにセッション認証とInertiaミドルウェアを追加します。`routes/api.go`内のルートは、代わりに`api`ミドルウェアグループを実行します。
-2. **ルート独自のミドルウェア。** これらは、`auth.Authenticate`のように、ルートまたはそのルートを含むルートグループに[middleware you assign](middleware.md#assigning-middleware-to-routes)ものです。
-3. **ハンドラ。** Laravelは最初にリクエストのボディを読み取るため、ボディの形式が不正な場合や[too large](routing.md#request-limits)場合は、コードに渡される前に失敗します。その後、[handler](handlers.md)がアプリケーションの処理を実行し、`*web.Response`を返します。
+2. **ルート独自のミドルウェア。** これらは、`auth.Authenticate`のように、ルートまたはそのルートを含むルートグループに自分で割り当てるミドルウェアです（[middleware you assign](middleware.md#assigning-middleware-to-routes)）。
+3. **ハンドラ。** Laravelは最初にリクエストのボディを読み取るため、ボディの形式が不正な場合やボディが大きすぎる場合（[too large](routing.md#request-limits)）は、コードに渡される前に失敗します。その後、[handler](handlers.md)がアプリケーションの処理を実行し、`*web.Response`を返します。
 
 <a name="sending-the-response"></a>
 <!-- ### Sending the response -->

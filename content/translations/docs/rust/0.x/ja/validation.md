@@ -801,7 +801,7 @@ export default function PostTitle() {
 ユーザーが最終的にフォームを送信すると、Laravelは通常どおりすべてのフィールドをバリデーションします。`GET`および`DELETE`リクエストはデータをリクエストボディではなくクエリ文字列に含めるため、ルートには必ず`POST`、`PUT`、または`PATCH`を使用してください。
 
 <!-- Keep in mind that Laravel still runs your [`rules` function](#adding-rules-from-the-request) during a live check, even when the user has only filled in one field so far. If another field in your input struct is still blank or hasn't finished being typed, `self` may hold a default value for it while your `rules` method runs, such as `0` for an empty integer input. -->
-ユーザーがまだ1つのフィールドしか入力していない場合でも、Laravelはライブチェック中に[`rules` function](#adding-rules-from-the-request)を実行することに注意してください。入力struct内の別のフィールドが空欄のままか、まだ入力途中の場合、`rules`メソッドの実行中、`self`はそのフィールドのデフォルト値を保持している可能性があります。例えば、整数入力が空の場合は`0`になります。
+ユーザーがまだ1つのフィールドしか入力していない場合でも、Laravelはライブチェック中に[`rules` function](#adding-rules-from-the-request)を実行することに注意してください。入力構造体内の別のフィールドが空欄のままか、まだ入力途中の場合、`rules`メソッドの実行中、`self`はそのフィールドのデフォルト値を保持している可能性があります。例えば、整数入力が空の場合は`0`になります。
 
 <a name="handling-file-uploads"></a>
 <!-- #### Handling file uploads -->
@@ -868,7 +868,7 @@ pub async fn record_activity(request: Request, next: Next) -> Response {
 ```
 
 <!-- Global middleware runs before Laravel matches a route, so `request.is_precognitive()` isn't known yet. In global middleware, call `request.is_attempting_precognition()` instead to check whether the client sent the `Precognition: true` header (though the header alone doesn't guarantee the matched route enables Precognition). -->
-グローバルミドルウェアはLaravelがルートを照合する前に実行されるため、`request.is_precognitive()`はまだ判明していません。グローバルミドルウェアでは、代わりに`request.is_attempting_precognition()`を呼び出して、クライアントが`Precognition: true`ヘッダを送信したかどうかを確認します（ただし、ヘッダだけでは、マッチしたルートでPrecognitionが有効になっていることは保証されません）。
+グローバルミドルウェアはLaravelがルートを照合する前に実行されるため、この時点では`request.is_precognitive()`の戻り値はまだ確定していません。グローバルミドルウェアでは、代わりに`request.is_attempting_precognition()`を呼び出して、クライアントが`Precognition: true`ヘッダを送信したかどうかを確認します（ただし、ヘッダだけでは、マッチしたルートでPrecognitionが有効になっていることは保証されません）。
 
 <a name="testing-precognition"></a>
 <!-- #### Testing Precognition -->

@@ -116,7 +116,7 @@ pub async fn index() -> laravel::Result<Json<Paginator<Post>>> {
 ```
 
 <!-- Paginated model queries eager-load any relationships passed to [`with`](model-relationships.md), like `get`. If you want to expose only selected fields, call `map` and return the resulting paginator as JSON. Using the same `Post` model and imports, the handler becomes: -->
-페이지네이션된 모델 쿼리는 `get`처럼 [`with`](model-relationships.md)에 전달된 모든 연관관계를 즉시 로드합니다. 선택한 필드만 노출하려면 `map`를 호출하고 그 결과로 얻은 페이지네이터를 JSON으로 반환합니다. 동일한 `Post` 모델과 import를 사용하면 핸들러는 다음과 같습니다:
+페이지네이션된 모델 쿼리는 `get`처럼 [`with`](model-relationships.md)에 전달된 모든 연관관계를 즉시 로드합니다. 선택한 필드만 노출하려면 `map`을 호출하고 그 결과로 얻은 페이지네이터를 JSON으로 반환합니다. 동일한 `Post` 모델과 import를 사용하면 핸들러는 다음과 같습니다:
 
 ```rust
 use serde::Serialize;
@@ -141,7 +141,7 @@ pub async fn index() -> laravel::Result<Json<Paginator<PostSummary>>> {
 ```
 
 <!-- Each item in `data` now contains only `id` and `title`. Pagination fields such as `current_page` and `total` stay alongside `data` at the top level, and the pagination links are preserved. -->
-이제 `data`의 각 항목에는 `id`와 `title`만 포함됩니다. `current_page` 및 `total`와 같은 페이지네이션 필드는 최상위 레벨에서 `data`와 함께 유지되며, 페이지네이션 링크도 보존됩니다.
+이제 `data`의 각 항목에는 `id`와 `title`만 포함됩니다. `current_page` 및 `total`과 같은 페이지네이션 필드는 최상위 레벨에서 `data`와 함께 유지되며, 페이지네이션 링크도 보존됩니다.
 
 <a name="cursor-pagination"></a>
 <!-- ### Cursor pagination -->

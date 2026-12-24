@@ -102,7 +102,7 @@ func Options() laravel.Options {
 대부분의 애플리케이션은 `routes/web.go`에 라우트를 정의하는 것부터 시작합니다. 브라우저가 방문하는 이 페이지들은 `web` [middleware group](middleware.md#middleware-groups)에서 실행되며 암호화된 쿠키, [session](session.md), [CSRF protection](csrf.md)를 사용합니다.
 
 <!-- If other applications, scripts, or services will call your application's API, define those routes in `routes/api.go`. Routes in the `api` middleware group are stateless by default. You may [authenticate API requests](api-authentication.md) with personal access tokens or let your own frontend use its session cookie. -->
-다른 애플리케이션, 스크립트 또는 서비스가 애플리케이션의 API를 호출한다면 해당 라우트를 `routes/api.go`에 정의합니다. `api` 미들웨어 그룹의 라우트는 기본적으로 상태를 유지하지 않습니다. 개인 액세스 토큰으로 [authenticate API requests](api-authentication.md)하거나 자체 프론트엔드에서 세션 쿠키를 사용하도록 할 수 있습니다.
+다른 애플리케이션, 스크립트 또는 서비스가 애플리케이션의 API를 호출한다면 해당 라우트를 `routes/api.go`에 정의합니다. `api` 미들웨어 그룹의 라우트는 기본적으로 상태를 유지하지 않습니다. 개인 액세스 토큰으로 API 요청을 인증하거나([authenticate API requests](api-authentication.md)) 자체 프론트엔드에서 세션 쿠키를 사용하도록 할 수 있습니다.
 
 <!-- Laravel adds `/api` to the start of every path in `routes/api.go`, so a `/users` route defined in that file answers at `/api/users`. The [errors](errors.md) of these routes are always JSON. If your application has no API, leave `API` out of the options. -->
 Laravel은 `routes/api.go`의 모든 경로 앞에 `/api`를 추가하므로, 해당 파일에 정의된 `/users` 라우트는 `/api/users`에서 응답합니다. 이 라우트의 [errors](errors.md)는 항상 JSON입니다. 애플리케이션에 API가 없다면 옵션에서 `API`를 제외합니다.

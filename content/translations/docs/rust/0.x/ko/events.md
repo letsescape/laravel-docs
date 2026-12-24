@@ -135,21 +135,21 @@ Application::configure()
 ### Listing listeners
 
 <!-- The `event:list` command lists every registered listener under its event, in the order the listeners run. It marks listeners that run [at dispatch](#running-listeners-in-the-transaction) and [queued listeners](#queued-listeners): -->
-`event:list` 명령어는 등록된 모든 리스너를 실행 순서에 따라 해당 이벤트 아래에 나열합니다. [at dispatch](#running-listeners-in-the-transaction) 및 [queued listeners](#queued-listeners) 실행되는 리스너에는 표시가 붙습니다:
+`event:list` 명령어는 등록된 모든 리스너를 실행 순서에 따라 해당 이벤트 아래에 나열합니다. 이벤트를 디스패치할 때 실행되는 리스너([at dispatch](#running-listeners-in-the-transaction))와 큐에 등록되는 리스너([queued listeners](#queued-listeners))를 구분해 표시합니다:
 
 ```shell
 laravel event:list
 ```
 
 <!-- Names are shortened to their last path segments. Pass `-vv` to show full paths, `--event` to show only events whose name contains some text, or `--json` to print the listeners as JSON: -->
-이름은 경로의 마지막 세그먼트로 줄여서 표시합니다. 전체 경로를 표시하려면 `-vv`, 이름에 특정 텍스트가 포함된 이벤트만 표시하려면 `--event`, 리스너를 JSON으로 출력하려면 `--json`를 전달합니다:
+이름은 경로의 마지막 세그먼트로 줄여서 표시합니다. 전체 경로를 표시하려면 `-vv`, 이름에 특정 텍스트가 포함된 이벤트만 표시하려면 `--event`, 리스너를 JSON으로 출력하려면 `--json`을 전달합니다:
 
 ```shell
 laravel event:list --event=OrderPlaced
 ```
 
 <!-- A listener that appears twice runs twice, which `event:list` makes easy to spot. -->
-두 번 나타나는 리스너는 두 번 실행되며, `event:list`을 사용하면 이를 쉽게 확인할 수 있습니다.
+두 번 나타나는 리스너는 두 번 실행되며, `event:list`를 사용하면 이를 쉽게 확인할 수 있습니다.
 
 <a name="dispatching-events"></a>
 <!-- ## Dispatching events -->

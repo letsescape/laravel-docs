@@ -110,7 +110,7 @@ fetch("/messages", {
 一部のURIをCSRF保護から除外する必要が生じる場合もあります。たとえば、Stripeで決済を処理してWebhookを使用する場合、Stripeのサーバーはアプリケーションへ直接POSTリクエストを送信し、ユーザーのCSRFトークンを知ることはできません。該当する場合は、プロバイダーが送信する署名でこれらのリクエストを検証してください。
 
 <!-- A webhook rarely needs the session, so the best place for it is usually `routes/api.go`. Laravel skips CSRF checks on stateless API requests, even when you [enable sessions for your frontend](api-authentication.md#single-page-apps). If you'd like to keep a webhook in `routes/web.go`, you may exclude it from `ValidateCSRFToken` instead. -->
-Webhook がセッションを必要とすることはほとんどないため、通常は `routes/api.go` に配置するのが最適です。Laravel は、[enable sessions for your frontend](api-authentication.md#single-page-apps) 場合でも、ステートレスな API リクエストの CSRF チェックをスキップします。Webhook を `routes/web.go` に残したい場合は、代わりに `ValidateCSRFToken` から除外できます。
+Webhook がセッションを必要とすることはほとんどないため、通常は `routes/api.go` に配置するのが最適です。Laravel は、フロントエンドでセッションを有効にした場合（[enable sessions for your frontend](api-authentication.md#single-page-apps)）でも、ステートレスな API リクエストの CSRF チェックをスキップします。Webhook を `routes/web.go` に残したい場合は、代わりに `ValidateCSRFToken` から除外できます。
 
 <!-- To exclude several URIs at once, such as every webhook route, replace the `ValidateCSRFToken` middleware in `bootstrap/app.go` with one that lists the URIs to skip. A `*` matches any part of a URI, so `stripe/*` excludes `/stripe/webhook`, `/stripe/refunds`, and every other URI under `/stripe`: -->
 複数の URI を除外するには、`bootstrap/app.go` の `ValidateCSRFToken` を除外リスト付きに置き換えます。`*` は URI の任意部分に一致するため、`stripe/*` は `/stripe/webhook`、`/stripe/refunds` と `/stripe` 以下の全 URI を除外します。

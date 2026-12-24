@@ -298,14 +298,14 @@ locale := lang.Locale(r)
 ## Translating Laravel's messages
 
 <!-- Laravel includes built-in messages for features like validation errors, failed logins, pagination links, and password reset emails. To publish those strings into a language file for translation, run the `lang:publish` command with the language code: -->
-Laravelには、バリデーションエラー、ログイン失敗、ページネーションリンク、パスワードリセットメールなどの機能向けのメッセージが組み込まれています。これらの文字列を翻訳用の言語ファイルに公開するには、言語コードを指定して`lang:publish`コマンドを実行します。
+Laravelには、バリデーションエラー、ログイン失敗、ページネーションリンク、パスワードリセットメールなどの機能向けのメッセージが組み込まれています。これらの文字列を翻訳用の言語ファイルに書き出すには、言語コードを指定して`lang:publish`コマンドを実行します。
 
 ```shell
 laravel lang:publish es
 ```
 
 <!-- The command adds every message to `lang/es.json` with an empty translation for you to fill in, creating the file if you don't have one. The first time, it also creates `lang/lang.go` and reminds you to [register your translations](#configuration). Until you translate a message, it appears in your fallback language or in English. -->
-このコマンドは、すべてのメッセージを空の翻訳とともに`lang/es.json`に追加します。ファイルが存在しない場合は作成します。初回は`lang/lang.go`も作成し、[register your translations](#configuration)よう通知します。メッセージを翻訳するまでは、フォールバック言語または英語で表示されます。
+このコマンドは、すべてのメッセージを空の翻訳とともに`lang/es.json`に追加します。ファイルが存在しない場合は作成します。初回は`lang/lang.go`も作成し、翻訳を登録するように案内します（[register your translations](#configuration)）。メッセージを翻訳するまでは、フォールバック言語または英語で表示されます。
 
 <!-- Run the command again after you upgrade Laravel to add any new messages. It sorts the file alphabetically and never changes the translations you've written. -->
 Laravelのアップグレード後にコマンドを再実行すると、新しいメッセージが追加されます。このコマンドはファイルをアルファベット順に並べ替えますが、記入済みの翻訳を変更することはありません。

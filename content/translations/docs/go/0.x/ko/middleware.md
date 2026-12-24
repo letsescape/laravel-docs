@@ -403,7 +403,7 @@ team.Get("/team/audit-log", auditlog.Index).Middleware(billing.Plan{Name: "enter
 | `ValidateCSRFToken` | `web` | [CSRF protection](csrf.md)에서 설명하는 대로, 상태를 변경하는 크로스 사이트 요청을 거부합니다. |
 
 <!-- New applications also append two middleware to the `web` group in `bootstrap/app.go`. [`auth.Session`](authentication.md#the-session-middleware) finds the signed-in user, and [`inertia.Middleware`](inertia.md#the-inertia-middleware) renders your Inertia pages. -->
-새 애플리케이션은 `bootstrap/app.go`의 `web` 그룹에도 두 개의 미들웨어를 추가합니다. [`auth.Session`](authentication.md#the-session-middleware)는 로그인한 사용자를 찾고, [`inertia.Middleware`](inertia.md#the-inertia-middleware)는 Inertia 페이지를 렌더링합니다.
+새 애플리케이션은 `bootstrap/app.go`의 `web` 그룹에도 두 개의 미들웨어를 추가합니다. [`auth.Session`](authentication.md#the-session-middleware)은 로그인한 사용자를 찾고, [`inertia.Middleware`](inertia.md#the-inertia-middleware)는 Inertia 페이지를 렌더링합니다.
 
 <a name="customizing-the-defaults"></a>
 <!-- ### Customizing the defaults -->

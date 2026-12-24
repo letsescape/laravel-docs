@@ -561,7 +561,7 @@ pub async fn store(Valid(form): Valid<NewPodcast>) -> laravel::Result<Redirect> 
 ```
 
 <!-- Awaiting `dispatch` returns `Some(JobId)` when the job was pushed (or held for a database transaction to commit), matching the ID exposed by `attempt.id()` and the [failed jobs](#failed-jobs) commands, or `None` when a [unique job](#unique-jobs) already holds its lock. You may dispatch jobs from route handlers, console commands, scheduled tasks, event listeners, or other jobs. -->
-`dispatch`을 await하면 잡이 큐에 추가되었거나 데이터베이스 트랜잭션의 커밋을 기다리도록 보류된 경우 `Some(JobId)`를 반환합니다. 이 값은 `attempt.id()`와 [failed jobs](#failed-jobs) 명령어에서 표시하는 ID와 일치합니다. [unique job](#unique-jobs)이 이미 락을 보유하고 있으면 `None`를 반환합니다. 라우트 핸들러, 콘솔 명령어, 예약된 작업, 이벤트 리스너 또는 다른 잡에서 잡을 디스패치할 수 있습니다.
+`dispatch`를 await하면 잡이 큐에 추가되었거나 데이터베이스 트랜잭션의 커밋을 기다리도록 보류된 경우 `Some(JobId)`를 반환합니다. 이 값은 `attempt.id()`와 [failed jobs](#failed-jobs) 명령어에서 표시하는 ID와 일치합니다. [unique job](#unique-jobs)이 이미 락을 보유하고 있으면 `None`을 반환합니다. 라우트 핸들러, 콘솔 명령어, 예약된 작업, 이벤트 리스너 또는 다른 잡에서 잡을 디스패치할 수 있습니다.
 
 <a name="connections-queues-and-delays"></a>
 <!-- ### Connections, queues, and delays -->
@@ -650,14 +650,14 @@ queue::bulk(jobs).on_queue("notifications").await?;
 ```
 
 <!-- `queue::bulk` accepts a single job, an iterator of jobs of the same type, or a tuple of jobs of different types, returning `Vec<Option<JobId>>` in order with `None` for any unique job skipped because its lock is held. If pushing fails partway through, earlier jobs in the batch may already be queued. When you need to track a group of jobs together or run callbacks once they complete, use a [job batch](#job-batches) instead. -->
-`queue::bulk`은 단일 잡, 같은 타입의 잡을 담은 이터레이터 또는 서로 다른 타입의 잡을 담은 튜플을 받아 `Vec<Option<JobId>>`를 순서대로 반환합니다. 락이 보유 중이어서 건너뛴 고유 잡에는 `None`가 반환됩니다. 큐에 추가하는 도중 실패하면 배치의 앞선 잡은 이미 큐에 추가되었을 수 있습니다. 여러 잡을 함께 추적하거나 완료 후 콜백을 실행해야 한다면 대신 [job batch](#job-batches)를 사용하세요.
+`queue::bulk`는 단일 잡, 같은 타입의 잡을 담은 이터레이터 또는 서로 다른 타입의 잡을 담은 튜플을 받아 `Vec<Option<JobId>>`를 순서대로 반환합니다. 락이 보유 중이어서 건너뛴 고유 잡에는 `None`이 반환됩니다. 큐에 추가하는 도중 실패하면 배치의 앞선 잡은 이미 큐에 추가되었을 수 있습니다. 여러 잡을 함께 추적하거나 완료 후 콜백을 실행해야 한다면 대신 [job batch](#job-batches)를 사용하세요.
 
 <a name="unique-jobs"></a>
 <!-- ### Unique jobs -->
 ### Unique jobs
 
 <!-- Sometimes you want to ensure that only one instance of a job is on the queue at any given time. Add `unique` to the `#[job]` attribute to prevent duplicate dispatches while an existing instance is waiting or running: -->
-어느 시점에든 큐에 잡의 인스턴스가 하나만 존재하도록 보장해야 할 때가 있습니다. 기존 인스턴스가 대기 중이거나 실행 중일 때 중복 디스패치를 방지하려면 `#[job]` 속성에 `unique`을 추가하세요:
+어느 시점에든 큐에 잡의 인스턴스가 하나만 존재하도록 보장해야 할 때가 있습니다. 기존 인스턴스가 대기 중이거나 실행 중일 때 중복 디스패치를 방지하려면 `#[job]` 속성에 `unique`를 추가하세요:
 
 ```rust
 use laravel::queue::{Queueable, job};
@@ -674,7 +674,7 @@ impl UpdateSearchIndex {
 ```
 
 <!-- While `UpdateSearchIndex` is queued or running, Laravel silently ignores additional dispatches across all connections and queues. The lock is released automatically once the job finishes or fails permanently. -->
-`UpdateSearchIndex`이 큐에 있거나 실행 중인 동안 Laravel은 모든 연결과 큐에서 추가 디스패치를 알림 없이 무시합니다. 잡이 완료되거나 영구적으로 실패하면 락이 자동으로 해제됩니다.
+`UpdateSearchIndex`가 큐에 있거나 실행 중인 동안 Laravel은 모든 연결과 큐에서 추가 디스패치를 알림 없이 무시합니다. 잡이 완료되거나 영구적으로 실패하면 락이 자동으로 해제됩니다.
 
 <!--
 > [!WARNING]
@@ -688,7 +688,7 @@ impl UpdateSearchIndex {
 #### Unique ID and lock duration
 
 <!-- By default, uniqueness applies to the job type as a whole. If you want to allow concurrent jobs for different records (for example, updating search indexes for different products at the same time), define a `unique_id` method returning any type that implements `Display`. You can also pass `unique_for` instead of `unique` to cap how long the lock is held: -->
-기본적으로 고유성은 잡 타입 전체에 적용됩니다. 서로 다른 레코드에 대한 잡을 동시에 실행하려면(예를 들어 서로 다른 제품의 검색 인덱스를 동시에 업데이트하려면) `Display`을 구현하는 임의의 타입을 반환하는 `unique_id` 메서드를 정의하세요. 락이 유지되는 시간의 상한을 설정하려면 `unique` 대신 `unique_for`를 전달할 수도 있습니다:
+기본적으로 고유성은 잡 타입 전체에 적용됩니다. 서로 다른 레코드에 대한 잡을 동시에 실행하려면(예를 들어 서로 다른 제품의 검색 인덱스를 동시에 업데이트하려면) `Display`를 구현하는 임의의 타입을 반환하는 `unique_id` 메서드를 정의하세요. 락이 유지되는 시간의 상한을 설정하려면 `unique` 대신 `unique_for`를 전달할 수도 있습니다:
 
 ```rust
 use laravel::queue::{Queueable, job};
@@ -711,10 +711,10 @@ impl UpdateSearchIndex {
 ```
 
 <!-- With `unique_for = 1.hours()`, Laravel ignores duplicate dispatches for the same product until the job finishes, fails permanently, or an hour passes (including delays and retries). Setting a lock duration also prevents a lost or cleared job from holding the lock indefinitely. -->
-`unique_for = 1.hours()`을 설정하면 Laravel은 잡이 완료되거나 영구적으로 실패하거나 한 시간이 지날 때까지 같은 제품에 대한 중복 디스패치를 무시합니다. 이 시간에는 지연과 재시도도 포함됩니다. 락 유지 시간을 설정하면 유실되거나 삭제된 잡이 락을 무기한 보유하는 것도 방지할 수 있습니다.
+`unique_for = 1.hours()`를 설정하면 Laravel은 잡이 완료되거나 영구적으로 실패하거나 한 시간이 지날 때까지 같은 제품에 대한 중복 디스패치를 무시합니다. 이 시간에는 지연과 재시도도 포함됩니다. 락 유지 시간을 설정하면 유실되거나 삭제된 잡이 락을 무기한 보유하는 것도 방지할 수 있습니다.
 
 <!-- Jobs dispatched inside a [chain](#job-chains) release their lock before the next job in the chain is dispatched; if the next job's lock is already held, the remainder of the chain is skipped. Jobs in [batches](#job-batches) and direct `dispatch_sync` calls bypass uniqueness. If you want to keep the *latest* dispatch rather than the first, use a [debounced job](#debounced-jobs) instead. -->
-[chain](#job-chains) 내에서 디스패치된 잡은 체인의 다음 잡이 디스패치되기 전에 락을 해제합니다. 다음 잡의 락이 이미 보유 중이면 체인의 나머지 부분을 건너뜁니다. [batches](#job-batches)의 잡과 직접 호출하는 `dispatch_sync`는 고유성 검사를 우회합니다. 첫 번째 디스패치가 아닌 *가장 최근* 디스패치를 유지하려면 대신 [debounced job](#debounced-jobs)를 사용하세요.
+[chain](#job-chains) 내에서 디스패치된 잡은 체인의 다음 잡이 디스패치되기 전에 락을 해제합니다. 다음 잡의 락이 이미 보유 중이면 체인의 나머지 부분을 건너뜁니다. [batches](#job-batches)의 잡과 직접 호출하는 `dispatch_sync`는 고유성 검사를 우회합니다. 첫 번째 디스패치가 아닌 *가장 최근* 디스패치를 유지하려면 대신 [debounced job](#debounced-jobs)을 사용하세요.
 
 <a name="debounced-jobs"></a>
 <!-- ### Debounced jobs -->
@@ -800,16 +800,16 @@ impl ProcessPodcast {
 -->
 | 옵션 | 설명 | 기본값 |
 | --- | --- | --- |
-| `queue = "podcasts"` | 디스패치할 때 `on_queue`을 지정하지 않은 경우 사용할 기본 큐 | 연결의 기본 큐 |
-| `tries = 3` | 릴리스를 포함한 최대 시도 횟수 | `1` |
-| `backoff = 30.seconds()` | 재시도 전 대기 시간 또는 `[10.seconds(), 1.minutes()]`과 같은 목록 | 지연 없음 |
+| `queue = "podcasts"` | 디스패치할 때 `on_queue`를 지정하지 않은 경우 사용할 기본 큐 | 연결의 기본 큐 |
+| `tries = 3` | 잡을 큐로 돌려보낸 경우도 포함한 최대 시도 횟수 | `1` |
+| `backoff = 30.seconds()` | 재시도 전 대기 시간 또는 `[10.seconds(), 1.minutes()]`와 같은 목록 | 지연 없음 |
 | `timeout = 2.minutes()` | 단일 시도의 최대 실행 시간 | 60초 |
-| `retry_for = 1.hours()` | `tries`을 대체하며, 디스패치 후 잡을 재시도할 수 있는 시간 범위 | 제한 없음 |
+| `retry_for = 1.hours()` | `tries`를 대체하며, 디스패치 후 잡을 재시도할 수 있는 시간 범위 | 제한 없음 |
 | `max_errors = 3` | [stopping retries](#limiting-errors) 전까지 허용되는 최대 실패 횟수 | `tries`에 따라 결정 |
 | `unique`, `unique_for` | [unique jobs](#unique-jobs)의 중복 디스패치 무시 | 중복 허용 |
 | `debounce_for`, `max_wait` | [debounced jobs](#debounced-jobs)의 중복 제거 시간 범위 | 디바운스하지 않음 |
 | `name = "podcasts.process"` | 큐 페이로드에 저장되는 안정적인 [job name](#job-names) | 타입의 경로 |
-| `fail_when_missing_models` | [a model row is missing](#models-in-jobs)일 때 잡을 실패 처리 | 잡 삭제 |
+| `fail_when_missing_models` | 모델의 행이 없으면([a model row is missing](#models-in-jobs)) 잡을 실패 처리 | 잡 삭제 |
 
 <!-- Job options are attached to the job type, so updating them applies to jobs already sitting on the queue once you deploy the new code. -->
 잡 옵션은 잡 타입에 연결되므로 새 코드를 배포하면 변경 사항이 이미 큐에 있는 잡에도 적용됩니다.
@@ -1661,7 +1661,7 @@ laravel queue:retry all
 ```
 
 <!-- When you retry a [unique job](#unique-jobs), Laravel takes a fresh lock. If another dispatch holds the lock, `queue:retry` leaves the failed job in place so you can retry it later. -->
-[unique job](#unique-jobs)을 재시도하면 Laravel은 새로 락을 획득합니다. 다른 디스패치가 락을 보유하고 있으면 `queue:retry`은 실패한 잡을 그대로 두므로 나중에 재시도할 수 있습니다.
+[unique job](#unique-jobs)을 재시도하면 Laravel은 새로 락을 획득합니다. 다른 디스패치가 락을 보유하고 있으면 `queue:retry`는 실패한 잡을 그대로 두므로 나중에 재시도할 수 있습니다.
 
 <!-- To delete a single failed job, pass its ID to `queue:forget`. To clear the entire table, run `queue:flush`, or pass `--hours=48` to delete only jobs that failed more than 48 hours ago. You can schedule `queue:flush` to keep the table manageable: -->
 실패한 잡 하나를 삭제하려면 `queue:forget`에 ID를 전달합니다. 전체 테이블을 비우려면 `queue:flush`를 실행하고, 48시간이 지난 실패 잡만 삭제하려면 `--hours=48`을 전달하세요. 테이블 관리가 용이하도록 `queue:flush`를 예약할 수 있습니다.
@@ -1679,7 +1679,7 @@ laravel queue:clear redis --queue=emails
 ```
 
 <!-- Because clearing can't be undone, `queue:clear` asks for confirmation in production. Pass `--force` to skip the prompt. -->
-비우기는 되돌릴 수 없으므로 프로덕션 환경에서는 `queue:clear`이 확인을 요청합니다. 확인 메시지를 건너뛰려면 `--force`을 전달하세요.
+비우기는 되돌릴 수 없으므로 프로덕션 환경에서는 `queue:clear`가 확인을 요청합니다. 확인 메시지를 건너뛰려면 `--force`를 전달하세요.
 
 <!--
 > [!NOTE]
@@ -1699,7 +1699,7 @@ laravel queue:clear redis --queue=emails
 `JobProcessed`와 `JobFailed` 모두 `JobInfo` 타입의 `event.job` 필드를 포함합니다. `id`, `name`, `connection`, `queue`, 1부터 시작하는 `attempt` 번호로 잡을 설명합니다.
 
 <!-- `JobProcessed` fires after every attempt with `event.duration` and `event.outcome`, which is one of `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, or `Failed`. For `Retrying` and `Failed` outcomes, and for `Released` when a rate limit releases the job, `event.error` is `Some` with the error. Otherwise, `event.error` is `None`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds: -->
-`JobProcessed`는 시도할 때마다 `event.duration` 및 `event.outcome`와 함께 발생합니다. 후자는 `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, `Failed` 중 하나입니다. 결과가 `Retrying`이나 `Failed`인 경우, 그리고 속도 제한으로 잡이 릴리스되어 결과가 `Released`인 경우에는 `event.error`이 오류를 담은 `Some`입니다. 그 외의 경우에는 `event.error`이 `None`입니다. [a model's row was deleted](#models-in-jobs) 때문에 워커가 삭제한 잡은 `MissingModels`을 보고하므로, 잡을 실패 처리하지 않고도 해당 잡을 집계하거나 알림을 발생시킬 수 있습니다. 예를 들어 다음 리스너는 잡에 30초가 넘게 걸릴 때마다 경고를 로그에 기록합니다:
+`JobProcessed`는 각 시도가 끝날 때마다 `event.duration` 및 `event.outcome`과 함께 발생합니다. 후자는 `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, `Failed` 중 하나입니다. 결과가 `Retrying`이나 `Failed`인 경우, 그리고 요청 횟수 제한으로 잡이 큐에 반환되어 결과가 `Released`인 경우에는 `event.error`가 오류를 담은 `Some`입니다. 그 외의 경우에는 `event.error`가 `None`입니다. 모델의 행이 삭제되어([a model's row was deleted](#models-in-jobs)) 워커가 삭제한 잡은 `MissingModels`를 보고하므로, 잡을 실패 처리하지 않고도 해당 잡을 집계하거나 알림을 발생시킬 수 있습니다. 예를 들어 다음 리스너는 잡에 30초가 넘게 걸릴 때마다 경고를 로그에 기록합니다:
 
 ```rust
 use laravel::event::{Event, listener};
@@ -2058,7 +2058,7 @@ let queue = queue::fake().except::<SendInvoice>();
 ```
 
 <!-- The fake tracks [unique jobs](#unique-jobs) without taking locks in your application's cache. Dropping the handle removes the fake and its locks. -->
-이 페이크는 애플리케이션 캐시에서 락을 획득하지 않고 [unique jobs](#unique-jobs)을 추적합니다. 핸들을 드롭하면 페이크와 그 락이 제거됩니다.
+이 페이크는 애플리케이션 캐시에서 락을 획득하지 않고 [unique jobs](#unique-jobs)를 추적합니다. 핸들을 드롭하면 페이크와 그 락이 제거됩니다.
 
 <a name="testing-a-job"></a>
 <!-- ### Testing a job -->
@@ -2143,7 +2143,7 @@ queue.assert_batched(|batch| {
 조건자 안에서 `then()`, `catch()`, `finally()`, `allows_failures()`도 확인할 수 있습니다. 배치가 디스패치되지 않았는지 확인하려면 `queue.assert_nothing_batched()`를 호출하세요.
 
 <!-- When you want to assert on the jobs inside a batch without indexing into `batch.jobs()` or unwrapping chains by hand, use `assert_batched_job`, `assert_batched_job_times`, or `assert_batched_job_where`. These assertions search every dispatched batch and flatten any chains inside a batch: -->
-`batch.jobs()`에 인덱스로 접근하거나 체인을 직접 언래핑하지 않고 배치 내의 잡을 단언하려면 `assert_batched_job`, `assert_batched_job_times` 또는 `assert_batched_job_where`을 사용합니다. 이 단언은 디스패치된 모든 배치를 검색하고 배치 내의 모든 체인을 평탄화합니다:
+`batch.jobs()`에 인덱스로 접근하거나 체인을 직접 언래핑하지 않고 배치 내의 잡을 단언하려면 `assert_batched_job`, `assert_batched_job_times` 또는 `assert_batched_job_where`를 사용합니다. 이 단언은 디스패치된 모든 배치를 검색하고 배치 내의 모든 체인을 평탄화합니다:
 
 ```rust
 queue.assert_batched_job::<ImportCsv>();
@@ -2153,7 +2153,7 @@ queue.assert_batched_job_where::<ImportCsv>(|job| job.rows == (1..=100));
 ```
 
 <!-- You may also call `batched_jobs::<T>()` to retrieve every batched job of a type in dispatch order. -->
-`batched_jobs::<T>()`을 호출하여 특정 타입의 배치된 모든 잡을 디스패치 순서대로 가져올 수도 있습니다.
+`batched_jobs::<T>()`를 호출하여 특정 타입의 배치된 모든 잡을 디스패치 순서대로 가져올 수도 있습니다.
 
 <!-- Because the fake does not execute batch callbacks, you can test callbacks directly with `app.callback`. By default, the callback receives a synthetic single-job batch, which you can customize with `total_jobs`, `failed_jobs`, and related builders: -->
 페이크는 배치 콜백을 실행하지 않으므로 `app.callback`으로 직접 테스트할 수 있습니다. 기본적으로 콜백은 잡 하나짜리 합성 배치를 받으며 `total_jobs`, `failed_jobs` 및 관련 빌더로 바꿀 수 있습니다.

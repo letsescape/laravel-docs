@@ -69,7 +69,7 @@ func (n InvoicePaid) Messages(ctx context.Context, user *models.User) (notificat
 ```
 
 <!-- The method's second argument is the notifiable that receives the messages, here a `*models.User`, and its type decides who the notification can go to. To send the same news to teams too, write a second notification type whose `Messages` method takes a `*models.Team`, as the [Slack example](#slack-messages) does. -->
-메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `*models.User`입니다. 이 인수의 타입에 따라 알림을 보낼 수 있는 대상이 결정됩니다. 같은 소식을 팀에도 보내려면 [Slack example](#slack-messages)처럼 `Messages` 메서드가 `*models.Team`를 받는 두 번째 알림 타입을 작성합니다.
+메서드의 두 번째 인수는 메시지를 받는 알림 수신 대상이며, 여기서는 `*models.User`입니다. 이 인수의 타입에 따라 알림을 보낼 수 있는 대상이 결정됩니다. 같은 소식을 팀에도 보내려면 [Slack example](#slack-messages)처럼 `Messages` 메서드가 `*models.Team`을 받는 두 번째 알림 타입을 작성합니다.
 
 <!-- Laravel calls `Messages` once for each notifiable, in the handler or job that sends the notification, before it sends anything. Use its `ctx` to build URLs or read your configuration. Load the models you need before you send the notification, and give the notification a field for each one, because a query in `Messages` runs again for every notifiable. If `Messages` returns an error, the send stops before any message goes out. -->
 Laravel은 알림을 보내는 핸들러나 잡에서 메시지를 전송하기 전에 알림 수신 대상마다 `Messages`를 한 번씩 호출합니다. URL을 생성하거나 설정을 읽을 때는 해당 `ctx`를 사용합니다. 알림을 보내기 전에 필요한 모델을 로드하고 각 모델에 해당하는 필드를 알림에 추가합니다. `Messages`의 쿼리는 알림 수신 대상마다 다시 실행되기 때문입니다. `Messages`가 오류를 반환하면 메시지가 전송되기 전에 발송이 중단됩니다.

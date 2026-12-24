@@ -171,7 +171,7 @@ if err != nil {
 ```
 
 <!-- You choose the names of your scopes and [check them](#checking-scopes) on the routes or inside the handlers and policies that require them. -->
-スコープの名前は自分で決め、ルート上、またはそのスコープを必要とするハンドラやポリシー内で[check them](#checking-scopes)。
+スコープの名前は自分で決め、そのスコープが必要なルート、ハンドラ、ポリシーでスコープを確認します（[check them](#checking-scopes)）。
 
 <!-- In an account settings UI, you'll typically display the available scopes as checkboxes and let the user choose which permissions to grant the new token. Validate the submitted list against your application's allowed scopes before passing it to `auth.WithScopes`: -->
 アカウント設定の UI では通常、利用可能なスコープをチェックボックスで表示し、新しいトークンに付与する権限をユーザーが選択できるようにします。送信されたリストを`auth.WithScopes`に渡す前に、アプリケーションで許可されているスコープに照らしてバリデーションします。
@@ -313,7 +313,7 @@ if err != nil {
 ```
 
 <!-- You can pass these records to an Inertia page or JSON response without exposing the credentials or their hashes. Each record includes the token's ID, name, scopes, and `created_at`, `last_used_at`, and `expires_at` timestamps. Laravel updates `last_used_at` at most once a minute so a user can see which devices are still active. -->
-認証情報やそのハッシュを公開せずに、これらのレコードを Inertia ページや JSON レスポンスに渡せます。各レコードには、トークンの ID、名前、スコープ、および `created_at`、`last_used_at`、`expires_at` のタイムスタンプが含まれます。Laravel は `last_used_at` を更新する頻度を1分に1回以下に抑えるため、ユーザはどのデバイスがまだアクティブかを確認できます。
+認証情報やそのハッシュを公開せずに、これらのレコードを Inertia ページや JSON レスポンスに渡せます。各レコードには、トークンの ID、名前、スコープ、および `created_at`、`last_used_at`、`expires_at` のタイムスタンプが含まれます。Laravel は、まだアクティブなデバイスをユーザが確認できるように、`last_used_at` を1分間に最大1回更新します。
 
 <!-- To revoke a single token, look it up through the logged-in user. For example, the handler for `DELETE /tokens/{id}` on your `web` routes might look like this: -->
 単一のトークンを取り消すには、ログイン中のユーザーを通じて検索します。例えば、`web`ルートの`DELETE /tokens/{id}`ハンドラは次のようになります。
@@ -359,7 +359,7 @@ if _, err := auth.RevokeAllTokens(r, models.CurrentUser(r)); err != nil {
 ### Pruning expired tokens
 
 <!-- An expired token stops working immediately, but stays in the database until you delete it. The `auth:prune-tokens` command deletes tokens that expired more than 24 hours ago. You may change the retention period with `--hours`, or [schedule](scheduling.md) the command to run daily in `commands/schedule.go`: -->
-期限切れのトークンは直ちに使用できなくなりますが、削除するまでデータベースに残ります。`auth:prune-tokens`コマンドは、24時間より前に期限切れになったトークンを削除します。`--hours`で保持期間を変更するか、`commands/schedule.go`でコマンドを毎日実行するように[schedule](scheduling.md)できます。
+期限切れのトークンは直ちに使用できなくなりますが、削除するまでデータベースに残ります。`auth:prune-tokens`コマンドは、24時間より前に期限切れになったトークンを削除します。`--hours`で保持期間を変更するか、`commands/schedule.go`でコマンドを毎日実行するようにスケジュールを設定できます（[schedule](scheduling.md)）。
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {

@@ -104,7 +104,7 @@ async fn lookup_order(order_id: u64) -> laravel::Result<String> {
 ```
 
 <!-- Prompt the agent and inspect the returned `Response<T>` for its output, token usage, and step history: -->
-エージェントにプロンプ​​トを送信し、返された`Response<T>`で出力、トークン使用量、ステップ履歴を確認します。
+エージェントにプロンプトを送信し、返された`Response<T>`で出力、トークン使用量、ステップ履歴を確認します。
 
 ```rust
 use laravel::ai::Agent;
@@ -594,14 +594,14 @@ Application::configure()
 Laravel は初回使用時にファクトリを遅延呼び出しし、[container](container.md) とプロバイダの `definition` を渡します。これにより、共有シングルトンを解決したり、定義からカスタム設定を読み取ったりできます。
 
 <!-- If you are shipping a custom provider in a package, register the driver by calling `app.ai().extend(...)` inside your [service provider's](packages.md#service-providers) `register` method so applications can reference it by name in their `Ai` configuration. -->
-パッケージにカスタムプロバイダを含めて配布する場合は、[service provider's](packages.md#service-providers) の `register` メソッド内で `app.ai().extend(...)` を呼び出してドライバを登録します。これにより、アプリケーションは `Ai` 設定でドライバを名前で参照できます。
+パッケージにカスタムプロバイダを含めて配布する場合は、サービスプロバイダ（[service provider's](packages.md#service-providers)）の `register` メソッド内で `app.ai().extend(...)` を呼び出してドライバを登録します。これにより、アプリケーションは `Ai` 設定でドライバを名前で参照できます。
 
 <a name="prompts"></a>
 <!-- ## Prompts -->
 ## Prompts
 
 <!-- When you need a quick generation without defining a dedicated agent struct, call `ai::prompt` for plain text or `ai::agent` when you want system instructions, tools, or structured output. Both return a `PendingPrompt` that you can `.await` or `.stream()`: -->
-専用のエージェント構造体を定義せずにすばやく生成する必要がある場合は、プレーンテキストには `ai::prompt` を、システム指示、ツール、構造化出力が必要な場合は `ai::agent` を呼び出します。どちらも、`.await` または `.stream()` できる `PendingPrompt` を返します:
+専用のエージェント構造体を定義せずにすばやく生成する必要がある場合は、プレーンテキストには `ai::prompt` を、システム指示、ツール、構造化出力が必要な場合は `ai::agent` を呼び出します。どちらも、`.await` または `.stream()` を使える `PendingPrompt` を返します:
 
 ```rust
 use laravel::ai;
@@ -905,7 +905,7 @@ pub async fn summarize(
 ```
 
 <!-- Awaiting `.prompt(...).await` waits for the full generation to finish before sending a single HTTP response; it does not stream. `Response<String>` returns `200 OK` plain text, a `Response<T>` with a structured output type returns `200 OK` JSON, and a response paused for tool approval returns `202 Accepted` JSON containing `pending_approvals`. -->
-`.prompt(...).await`をawaitすると、生成がすべて完了するまで待ってから単一のHTTPレスポンスを送信します。ストリーミングは行いません。`Response<String>`は`200 OK`のプレーンテキストを返し、構造化出力型を持つ`Response<T>`は`200 OK`のJSONを返します。ツールの承認待ちで一時停止したレスポンスは、`pending_approvals`を含む`202 Accepted`のJSONを返します。
+`.prompt(...).await`を使うと、生成がすべて完了するまで待ってから単一のHTTPレスポンスを送信します。ストリーミングは行いません。`Response<String>`は`200 OK`のプレーンテキストを返し、構造化出力型を持つ`Response<T>`は`200 OK`のJSONを返します。ツールの承認待ちで一時停止したレスポンスは、`pending_approvals`を含む`202 Accepted`のJSONを返します。
 
 <!-- To stream tokens to the browser as they arrive, call `.stream()` instead as shown in [HTTP streams](#http-streams). -->
 トークンを到着次第ブラウザにストリーミングするには、代わりに[HTTP streams](#http-streams)に示すように`.stream()`を呼び出します。
@@ -1056,7 +1056,7 @@ let response = ai::prompt("Generate the quarterly summary.")
 ```
 
 <!-- Each stream event is published immediately to the channel under its event name (such as `text_delta` and `finished`), and `broadcast` resolves to the final `Response<T>` once generation completes. -->
-各ストリームイベントは、イベント名（`text_delta`や`finished`など）でチャネルに直ちに配信され、生成が完了すると`broadcast`は最終的な`Response<T>`に解決されます。
+各ストリームイベントは、イベント名（`text_delta`や`finished`など）でチャネルに直ちに配信され、生成が完了すると`broadcast`は最終的な`Response<T>`を返します。
 
 <a name="conversations"></a>
 <!-- ## Storing conversations -->
@@ -1103,7 +1103,7 @@ pub async fn chat(user: &User) -> laravel::Result<String> {
 ```
 
 <!-- When an endpoint accepts an optional conversation ID (starting a new conversation when `None` and continuing when `Some`), pass it directly to `.conversation(...)`: -->
-エンドポイントがオプションの会話IDを受け取る場合（`None`の場合は新しい会話を開始し、`Some`の場合は会話を続行する場合）、そのIDを`.conversation(...)`に直接渡します。
+エンドポイントがオプションの会話IDを受け取る場合（`None`なら新しい会話を開始し、`Some`なら会話を続行します）、そのIDを`.conversation(...)`に直接渡します。
 
 ```rust
 let reply = SupportAgent
@@ -1982,7 +1982,7 @@ let decisions = Decisions::approve("call_abc")
 単一の呼び出しや一括処理には、`Decisions::approve(id)`、`Decisions::approve_all()`、`Decisions::reject(id, reason)`、`Decisions::reject_all(reason)`という簡潔なショートハンドが用意されています。
 
 <!-- If you aren't using database conversations, store `paused.messages` yourself (for example, in the session or cache) and pass them back to `resume_approvals`: -->
-データベース会話を使用していない場合は、`paused.messages`を自分で保存し（例えばセッションやキャッシュに保存します）、`resume_approvals`に渡してください。
+データベースに会話を保存していない場合は、`paused.messages`を自分で保存し（例えばセッションやキャッシュに保存します）、`resume_approvals`に渡してください。
 
 ```rust
 let final_response = BillingAgent { account_id: user.account_id }
@@ -2069,7 +2069,7 @@ pub async fn chat(
 ### Combining approvals with workflows
 
 <!-- When a tool approval might take hours or days (for example, waiting for a finance manager to review a large refund), you can pair tool approvals with durable [workflows](workflows.md). Because `Response`, `Message`, and `Decisions` all implement `Serialize` and `Deserialize`, a workflow can run the agent in one step, suspend durably with `run.wait_for` until a reviewer responds, and resume the agent in the next step without holding a queue worker open in the meantime: -->
-ツールの承認に数時間または数日かかる可能性がある場合（例えば、多額の返金を財務マネージャが確認するのを待つ場合）、ツール承認を耐久性のある[workflows](workflows.md)と組み合わせることができます。`Response`、`Message`、`Decisions`はいずれも`Serialize`と`Deserialize`を実装しているため、ワークフローはあるステップでエージェントを実行し、レビュー担当者が応答するまで`run.wait_for`で耐久的に中断し、その間キューワーカーを占有することなく、次のステップでエージェントを再開できます。
+ツールの承認に数時間または数日かかる可能性がある場合（例えば、多額の返金を財務マネージャが確認するのを待つ場合）、ツール承認を実行状態を永続化する[workflows](workflows.md)と組み合わせることができます。`Response`、`Message`、`Decisions`はいずれも`Serialize`と`Deserialize`を実装しているため、ワークフローはあるステップでエージェントを実行し、レビュー担当者が応答するまで`run.wait_for`で実行状態を保存して一時停止し、その間キューワーカーを占有することなく、次のステップでエージェントを再開できます。
 
 ```rust
 use laravel::ai::{Agent, Decisions};
@@ -2154,7 +2154,7 @@ pub async fn approve_refund(
 ## Images
 
 <!-- The `ai::image` helper generates and edits images through `gemini`, `openai`, `xai`, or any `OpenAiCompatible` provider. Calling `bytes()` on the returned `ImageResponse` gives you the raw encoded image bytes (`&[u8]`, such as PNG or JPEG) alongside its `mime_type()`, ready to return from an HTTP response, encode with `to_data_url()`, or [store on disk](#storing-images): -->
-`ai::image`ヘルパは、`gemini`、`openai`、`xai`、または任意の`OpenAiCompatible`プロバイダを通じて画像を生成・編集します。返された`ImageResponse`で`bytes()`を呼び出すと、エンコードされた画像の生バイト列（PNGやJPEGなどの`&[u8]`）と`mime_type()`を取得できます。これらはHTTPレスポンスとして返したり、`to_data_url()`でエンコードしたり、[store on disk](#storing-images)したりできます。
+`ai::image`ヘルパは、`gemini`、`openai`、`xai`、または任意の`OpenAiCompatible`プロバイダを通じて画像を生成・編集します。返された`ImageResponse`では、`bytes()`でPNGやJPEGなどの形式にエンコードされた画像の生のバイト列（`&[u8]`）を、`mime_type()`で画像のMIMEタイプを取得できます。画像はHTTPレスポンスとして返したり、`to_data_url()`でエンコードしたり、ディスクに保存したりできます（[store on disk](#storing-images)）。
 
 ```rust
 use laravel::ai;
@@ -2305,7 +2305,7 @@ let public_path = image
 ## Audio
 
 <!-- The `ai::audio` helper turns text into spoken audio using `openai`, `gemini`, `eleven`, or any `OpenAiCompatible` provider. Calling `bytes()` on the returned `AudioResponse` gives you the raw encoded audio file bytes (`&[u8]`, such as MP3 or WAV) alongside its `mime_type()`, ready to return from an HTTP handler, embed in an `<audio>` tag with `to_data_url()`, or [store on disk](#storing-audio): -->
-`ai::audio`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAiCompatible`プロバイダを使用してテキストを音声に変換します。返された`AudioResponse`で`bytes()`を呼び出すと、エンコードされた音声ファイルの生のバイト列（MP3やWAVなどの`&[u8]`）とその`mime_type()`を取得できます。これらはHTTPハンドラから返したり、`to_data_url()`を使用して`<audio>`タグに埋め込んだり、[store on disk](#storing-audio)したりできます。
+`ai::audio`ヘルパは、`openai`、`gemini`、`eleven`、または任意の`OpenAiCompatible`プロバイダを使用してテキストを音声に変換します。返された`AudioResponse`では、`bytes()`でMP3やWAVなどの形式にエンコードされた音声ファイルの生のバイト列（`&[u8]`）を、`mime_type()`で音声のMIMEタイプを取得できます。音声はHTTPハンドラから返したり、`to_data_url()`を使用して`<audio>`タグに埋め込んだり、ディスクに保存したりできます（[store on disk](#storing-audio)）。
 
 ```rust
 use laravel::ai;
@@ -2707,7 +2707,7 @@ let joint = ai::embed(EmbeddingInput::multimodal(
 > On Laravel Cloud, pass attachments from bytes, a local path, or a storage disk rather than a remote URL, keep audio and video clips at 30 seconds or under, and use [smaller batches](#batching-and-streaming) if a batch's encoded files exceed 10 MiB.
 -->
 > [!NOTE]
-> Laravel Cloudでは、添付ファイルをリモートURLではなく、バイト列、ローカルパス、またはストレージディスクから渡し、音声と動画のクリップを30秒以下にしてください。また、バッチのエンコード済みファイルが10 MiBを超える場合は、[smaller batches](#batching-and-streaming)を使用してください。
+> Laravel Cloudでは、添付ファイルをリモートURLではなく、バイト列、ローカルパス、またはストレージディスクから渡し、音声と動画のクリップを30秒以下にしてください。また、バッチ内のエンコード済みファイルの合計サイズが10 MiBを超える場合は、より小さなバッチに分割してください（[smaller batches](#batching-and-streaming)）。
 
 <a name="querying-embeddings"></a>
 <!-- ### Querying embeddings -->
@@ -2964,7 +2964,7 @@ while let Some(chunk) = stream.next().await {
 ## Classification
 
 <!-- When your application needs fast routing, spam filtering, moderation, or triage decisions, prompting a chat model and parsing prose adds latency and fragility. Classification models evaluate text, structured JSON, or images against typed questions and return calibrated probabilities directly. -->
-アプリケーションで高速なルーティング、スパムフィルタリング、モデレーション、トリアージの判断が必要な場合、チャットモデルにプロンプトを送り、文章を解析すると、遅延が生じ、脆弱性が増します。分類モデルは、型付きの質問に対してテキスト、構造化された JSON、または画像を評価し、較正された確率を直接返します。
+アプリケーションで高速なルーティング、スパムフィルタリング、モデレーション、トリアージの判断が必要な場合、チャットモデルにプロンプトを送り、文章を解析すると、遅延が生じ、処理が不安定になります。分類モデルは、型付きの質問に対してテキスト、構造化された JSON、または画像を評価し、較正された確率を直接返します。
 
 <!-- Laravel routes classification calls through `laravel-cloud` (`cloudflare/clef-2`) by default, and also supports TypeSafe (`jev-1.14`) and Google Gemini (`gemini-decision-2`). -->
 Laravel はデフォルトで分類呼び出しを `laravel-cloud`（`cloudflare/clef-2`）にルーティングし、TypeSafe（`jev-1.14`）と Google Gemini（`gemini-decision-2`）もサポートしています。

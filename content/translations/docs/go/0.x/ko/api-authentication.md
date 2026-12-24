@@ -40,7 +40,7 @@ Laravel은 GitHub의 개인 액세스 토큰에서 영감을 받아, 각 사용�
 ## Getting started
 
 <!-- To enable personal access tokens, set `m.Tokens` to `true` inside the `Middleware` function in `bootstrap/app.go` alongside your [session middleware](authentication.md#the-session-middleware). Tokens automatically reuse your existing [database connection](database.md#configuration) and user provider: -->
-개인 액세스 토큰을 활성화하려면 `bootstrap/app.go`의 `Middleware` 함수에서 [session middleware](authentication.md#the-session-middleware)와 함께 `m.Tokens`을 `true`로 설정합니다. 토큰은 기존 [database connection](database.md#configuration)와 사용자 프로바이더를 자동으로 재사용합니다:
+개인 액세스 토큰을 활성화하려면 `bootstrap/app.go`의 `Middleware` 함수에서 [session middleware](authentication.md#the-session-middleware)와 함께 `m.Tokens`를 `true`로 설정합니다. 토큰은 기존 [database connection](database.md#configuration)과 사용자 프로바이더를 자동으로 재사용합니다:
 
 ```go
 Middleware: func(m *laravel.Middleware, cfg *config.Config) {
@@ -65,7 +65,7 @@ laravel make:migration create_personal_access_tokens_table
 ```
 
 <!-- Replace the contents of the generated file in `database/migrations` with the following code, then run `laravel migrate`: -->
-`database/migrations`에 생성된 파일의 내용을 다음 코드로 바꾼 다음 `laravel migrate`을 실행합니다:
+`database/migrations`에 생성된 파일의 내용을 다음 코드로 바꾼 다음 `laravel migrate`를 실행합니다:
 
 ```go
 package migrations
@@ -159,7 +159,7 @@ Laravel은 자격 증명의 SHA-256 해시를 저장합니다. 평문은 `auth.N
 ### Token scopes
 
 <!-- By default, a personal access token is granted every scope. If you want to restrict what a token is allowed to do, pass `auth.WithScopes(...)` when creating it: -->
-기본적으로 개인 액세스 토큰에는 모든 스코프가 부여됩니다. 토큰이 수행할 수 있는 작업을 제한하려면 토큰을 생성할 때 `auth.WithScopes(...)`을 전달합니다:
+기본적으로 개인 액세스 토큰에는 모든 스코프가 부여됩니다. 토큰이 수행할 수 있는 작업을 제한하려면 토큰을 생성할 때 `auth.WithScopes(...)`를 전달합니다:
 
 ```go
 token, err := auth.CreateToken(r, models.CurrentUser(r), form.Name,
@@ -171,7 +171,7 @@ if err != nil {
 ```
 
 <!-- You choose the names of your scopes and [check them](#checking-scopes) on the routes or inside the handlers and policies that require them. -->
-스코프의 이름을 직접 정하고, 해당 스코프가 필요한 라우트나 핸들러 및 폴리시에서 [check them](#checking-scopes)을 수행합니다.
+스코프의 이름을 직접 정하고, 해당 스코프가 필요한 라우트, 핸들러 또는 폴리시에서 스코프를 확인합니다([check them](#checking-scopes)).
 
 <!-- In an account settings UI, you'll typically display the available scopes as checkboxes and let the user choose which permissions to grant the new token. Validate the submitted list against your application's allowed scopes before passing it to `auth.WithScopes`: -->
 계정 설정 UI에서는 일반적으로 사용 가능한 스코프를 체크박스로 표시하고, 사용자가 새 토큰에 부여할 권한을 선택하도록 합니다. 제출된 목록을 `auth.WithScopes`에 전달하기 전에 애플리케이션에서 허용하는 스코프에 해당하는지 유효성을 검증합니다:
@@ -279,7 +279,7 @@ route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 ```
 
 <!-- If the token lacks a required scope, Laravel returns a `403` response. You may also check an individual scope for the authenticated user with `auth.TokenCan(r, ...)` (or for a specific user with `auth.TokenCanFor(ctx, user, ...)`), and inspect the current token with `auth.CurrentToken(r)`: -->
-토큰에 필요한 스코프가 없으면 Laravel은 `403` 응답을 반환합니다. `auth.TokenCan(r, ...)`로 인증된 사용자의 개별 스코프를 확인하거나 `auth.TokenCanFor(ctx, user, ...)`로 특정 사용자의 개별 스코프를 확인하고, `auth.CurrentToken(r)`로 현재 토큰을 살펴볼 수도 있습니다:
+토큰에 필요한 스코프가 없으면 Laravel은 `403` 응답을 반환합니다. `auth.TokenCan(r, ...)`으로 인증된 사용자의 개별 스코프를 확인하거나 `auth.TokenCanFor(ctx, user, ...)`로 특정 사용자의 개별 스코프를 확인하고, `auth.CurrentToken(r)`으로 현재 토큰을 살펴볼 수도 있습니다:
 
 ```go
 if auth.TokenCan(r, "orders:create") {
@@ -288,7 +288,7 @@ if auth.TokenCan(r, "orders:create") {
 ```
 
 <!-- Scopes limit what a token can do on behalf of its owner, so you should still use a [policy](authorization.md) to verify the user's own permissions. For requests authenticated by a browser session, `auth.TokenCanFor(ctx, user, ...)` always returns `true`, allowing the same policy to protect both your web UI and your API routes: -->
-스코프는 토큰이 소유자를 대신하여 수행할 수 있는 작업을 제한하므로, 사용자의 권한 자체를 확인하려면 여전히 [policy](authorization.md)를 사용해야 합니다. 브라우저 세션으로 인증된 요청의 경우 `auth.TokenCanFor(ctx, user, ...)`은 항상 `true`를 반환하므로, 동일한 폴리시로 웹 UI와 API 라우트를 모두 보호할 수 있습니다:
+스코프는 토큰이 소유자를 대신하여 수행할 수 있는 작업을 제한하므로, 사용자의 권한 자체를 확인하려면 여전히 [policy](authorization.md)를 사용해야 합니다. 브라우저 세션으로 인증된 요청의 경우 `auth.TokenCanFor(ctx, user, ...)`는 항상 `true`를 반환하므로, 동일한 폴리시로 웹 UI와 API 라우트를 모두 보호할 수 있습니다:
 
 ```go
 func UpdateOrder(order *models.Order) auth.Ability[models.User] {
@@ -313,7 +313,7 @@ if err != nil {
 ```
 
 <!-- You can pass these records to an Inertia page or JSON response without exposing the credentials or their hashes. Each record includes the token's ID, name, scopes, and `created_at`, `last_used_at`, and `expires_at` timestamps. Laravel updates `last_used_at` at most once a minute so a user can see which devices are still active. -->
-자격 증명이나 그 해시를 노출하지 않고 이 레코드들을 Inertia 페이지나 JSON 응답에 전달할 수 있습니다. 각 레코드에는 토큰의 ID, 이름, 스코프와 `created_at`, `last_used_at`, `expires_at` 타임스탬프가 포함됩니다. Laravel은 사용자가 아직 활성 상태인 기기를 확인할 수 있도록 `last_used_at`를 분당 최대 한 번 업데이트합니다.
+자격 증명이나 그 해시를 노출하지 않고 이 레코드들을 Inertia 페이지나 JSON 응답에 전달할 수 있습니다. 각 레코드에는 토큰의 ID, 이름, 스코프와 `created_at`, `last_used_at`, `expires_at` 타임스탬프가 포함됩니다. Laravel은 사용자가 아직 활성 상태인 기기를 확인할 수 있도록 `last_used_at`을 분당 최대 한 번 업데이트합니다.
 
 <!-- To revoke a single token, look it up through the logged-in user. For example, the handler for `DELETE /tokens/{id}` on your `web` routes might look like this: -->
 토큰 하나를 폐기하려면 로그인한 사용자를 통해 해당 토큰을 조회합니다. 예를 들어 `web` 라우트에서 `DELETE /tokens/{id}`를 처리하는 핸들러는 다음과 같이 작성할 수 있습니다:
@@ -346,7 +346,7 @@ func Destroy(r *web.Request) *web.Response {
 ```
 
 <!-- If the ID was issued to another user, `auth.FindToken` returns `nil, nil` and the handler responds with a `404`. To revoke every token belonging to a user at once, call `auth.RevokeAllTokens`: -->
-해당 ID가 다른 사용자에게 발급된 토큰의 ID인 경우 `auth.FindToken`는 `nil, nil`을 반환하고 핸들러는 `404`로 응답합니다. 사용자에게 속한 모든 토큰을 한 번에 폐기하려면 `auth.RevokeAllTokens`를 호출합니다:
+해당 ID가 다른 사용자에게 발급된 토큰의 ID인 경우 `auth.FindToken`은 `nil, nil`을 반환하고 핸들러는 `404`로 응답합니다. 사용자에게 속한 모든 토큰을 한 번에 폐기하려면 `auth.RevokeAllTokens`를 호출합니다:
 
 ```go
 if _, err := auth.RevokeAllTokens(r, models.CurrentUser(r)); err != nil {
@@ -359,7 +359,7 @@ if _, err := auth.RevokeAllTokens(r, models.CurrentUser(r)); err != nil {
 ### Pruning expired tokens
 
 <!-- An expired token stops working immediately, but stays in the database until you delete it. The `auth:prune-tokens` command deletes tokens that expired more than 24 hours ago. You may change the retention period with `--hours`, or [schedule](scheduling.md) the command to run daily in `commands/schedule.go`: -->
-만료된 토큰은 즉시 작동을 멈추지만 삭제하기 전까지는 데이터베이스에 남아 있습니다. `auth:prune-tokens` 명령어는 24시간 전에 만료된 토큰 중 그 시간이 초과된 토큰을 삭제합니다. `--hours`로 보존 기간을 변경하거나, `commands/schedule.go`에서 명령어가 매일 실행되도록 [schedule](scheduling.md)할 수 있습니다:
+만료된 토큰은 즉시 작동을 멈추지만 삭제하기 전까지는 데이터베이스에 남아 있습니다. `auth:prune-tokens` 명령어는 만료된 지 24시간이 넘은 토큰을 삭제합니다. `--hours`로 보존 기간을 변경하거나, `commands/schedule.go`에서 명령어가 매일 실행되도록 예약할 수 있습니다([schedule](scheduling.md)):
 
 ```go
 func Schedule(ctx context.Context, s *schedule.Schedule) {
@@ -420,14 +420,14 @@ func Store(r *web.Request) *web.Response {
 ```
 
 <!-- If the credentials are incorrect, Laravel returns a `422` response with the validation error. Otherwise, the app should save the token in the device's secure storage and send it as a [bearer token](#protecting-routes) on subsequent requests. -->
-자격 증명이 올바르지 않으면 Laravel은 유효성 검증 오류와 함께 `422` 응답을 반환합니다. 그렇지 않으면 앱은 기기의 보안 저장소에 토큰을 저장하고 이후 요청에서 [bearer token](#protecting-routes)로 전송해야 합니다.
+자격 증명이 올바르지 않으면 Laravel은 유효성 검증 오류와 함께 `422` 응답을 반환합니다. 그렇지 않으면 앱은 기기의 보안 저장소에 토큰을 저장하고 이후 요청에서 [bearer token](#protecting-routes)으로 전송해야 합니다.
 
 <a name="logging-out"></a>
 <!-- ### Logging out -->
 ### Logging out
 
 <!-- When a user logs out on their phone, revoke only the token the phone sent. In the handler for a protected `DELETE /tokens/current` API route, retrieve the current token with `auth.CurrentToken(r)`: -->
-사용자가 휴대폰에서 로그아웃하면 휴대폰이 전송한 토큰만 폐기합니다. 보호된 `DELETE /tokens/current` API 라우트의 핸들러에서 `auth.CurrentToken(r)`로 현재 토큰을 가져옵니다:
+사용자가 휴대폰에서 로그아웃하면 휴대폰이 전송한 토큰만 폐기합니다. 보호된 `DELETE /tokens/current` API 라우트의 핸들러에서 `auth.CurrentToken(r)`으로 현재 토큰을 가져옵니다:
 
 ```go
 func Destroy(r *web.Request) *web.Response {
@@ -445,7 +445,7 @@ func Destroy(r *web.Request) *web.Response {
 ```
 
 <!-- The app may now discard its copy of the token. Calling `auth.Logout(r)` ends a browser session and requires a session, so reserve it for your web logout route. -->
-이제 앱은 보관 중인 토큰을 삭제할 수 있습니다. `auth.Logout(r)`를 호출하면 브라우저 세션이 종료되며 세션이 필요하므로, 웹 로그아웃 라우트에서만 사용합니다.
+이제 앱은 보관 중인 토큰을 삭제할 수 있습니다. `auth.Logout(r)`을 호출하면 브라우저 세션이 종료되며 세션이 필요하므로, 웹 로그아웃 라우트에서만 사용합니다.
 
 <a name="single-page-apps"></a>
 <!-- ## Authenticating single-page apps -->
@@ -515,7 +515,7 @@ const orders = await fetch('https://api.example.com/api/orders', {
 ### Sharing a session across subdomains
 
 <!-- If your frontend and API share an origin, you can leave the session cookie's domain unset. For a frontend on a separate subdomain, such as `app.example.com` calling `api.example.com`, share cookies across subdomains by setting `SESSION_DOMAIN=.example.com` in `.env`. -->
-프런트엔드와 API가 같은 오리진을 공유한다면 세션 쿠키의 도메인을 설정하지 않아도 됩니다. `app.example.com`에서 `api.example.com`을 호출하는 경우처럼 프런트엔드가 별도의 서브도메인에 있다면, `.env`에서 `SESSION_DOMAIN=.example.com`를 설정하여 서브도메인 간에 쿠키를 공유합니다.
+프런트엔드와 API가 같은 오리진을 공유한다면 세션 쿠키의 도메인을 설정하지 않아도 됩니다. `app.example.com`에서 `api.example.com`을 호출하는 경우처럼 프런트엔드가 별도의 서브도메인에 있다면, `.env`에서 `SESSION_DOMAIN=.example.com`을 설정하여 서브도메인 간에 쿠키를 공유합니다.
 
 <!-- In `bootstrap/app.go`, allow the exact frontend origin, set `AllowCredentials` to `true`, and include your login, logout, and `/csrf-cookie` routes in your [CORS paths](routing.md#cors) along with `api/*`: -->
 `bootstrap/app.go`에서 프런트엔드의 정확한 오리진을 허용하고, `AllowCredentials`를 `true`로 설정한 다음, [CORS paths](routing.md#cors)에 `api/*`와 함께 로그인, 로그아웃, `/csrf-cookie` 라우트를 포함합니다:
@@ -540,7 +540,7 @@ m.Replace(middleware.HandleCORS{
 ## Testing
 
 <!-- To test which routes a token with specific scopes may call, use `ActingAs` with `WithScopes` in a [feature test](testing.md). The test doesn't need to create a token: -->
-특정 스코프를 가진 토큰이 호출할 수 있는 라우트를 테스트하려면 [feature test](testing.md)에서 `ActingAs`과 `WithScopes`을 함께 사용합니다. 테스트에서 토큰을 생성할 필요는 없습니다:
+특정 스코프를 가진 토큰이 호출할 수 있는 라우트를 테스트하려면 [feature test](testing.md)에서 `ActingAs`와 `WithScopes`를 함께 사용합니다. 테스트에서 토큰을 생성할 필요는 없습니다:
 
 ```go
 func TestTheExportCannotCreateOrders(t *testing.T) {
@@ -555,4 +555,4 @@ func TestTheExportCannotCreateOrders(t *testing.T) {
 ```
 
 <!-- Without `WithScopes`, the user is granted every scope. -->
-`WithScopes`이 없으면 사용자에게 모든 스코프가 부여됩니다.
+`WithScopes`가 없으면 사용자에게 모든 스코프가 부여됩니다.

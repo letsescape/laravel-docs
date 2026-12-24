@@ -90,7 +90,7 @@ route.get("/status", status::show).without_middleware::<Throttle>();
 인증된 사용자의 요청은 기기와 IP 주소에 관계없이 사용자 ID별로 집계합니다. 게스트의 경우 Laravel은 [trusted proxies](middleware.md#trusting-proxies)가 보고하는 클라이언트 주소를 사용합니다. 각 IPv4 주소에는 별도의 제한이 적용됩니다. 같은 `/64` 네트워크에 속한 IPv6 주소는 제한을 공유하므로, 해당 네트워크 내에서 주소를 변경해도 집계가 초기화되지 않습니다.
 
 <!-- Laravel resolves the authenticated user from the session or from a [request guard](authentication.md#request-guards) like `ApiTokens`. Because request guards authenticate inside `Authenticate::via`, attach `Throttle` after it so the throttle can identify the user rather than counting them as a guest: -->
-Laravel은 세션이나 `ApiTokens` 같은 [request guard](authentication.md#request-guards)에서 인증된 사용자를 확인합니다. 요청 가드는 `Authenticate::via` 내부에서 인증을 수행하므로, 요청을 게스트의 요청으로 집계하지 않고 사용자를 식별할 수 있도록 그 뒤에 `Throttle`를 연결합니다:
+Laravel은 세션이나 `ApiTokens` 같은 [request guard](authentication.md#request-guards)에서 인증된 사용자를 확인합니다. 요청 가드는 `Authenticate::via` 내부에서 인증을 수행하므로, 요청을 게스트의 요청으로 집계하지 않고 사용자를 식별할 수 있도록 그 뒤에 `Throttle`을 연결합니다:
 
 ```rust
 use laravel::auth::Authenticate;
@@ -176,7 +176,7 @@ pub async fn throttle_api(
 ```
 
 <!-- Whereas `bucket` names the feature or group of routes being counted, `by` chooses who the counter tracks in place of the authenticated user or client network, and `global` shares one counter across all clients. You may combine `bucket` and `by` to keep separate counters per feature for the same key, or to carry over a team's usage when their plan limit changes. -->
-`bucket`가 집계할 기능이나 라우트 그룹의 이름을 지정하는 반면, `by`는 인증된 사용자나 클라이언트 네트워크 대신 카운터가 추적할 대상을 선택하고, `global`는 모든 클라이언트가 하나의 카운터를 공유하도록 합니다. `bucket`와 `by`를 함께 사용하면 같은 키에 대해 기능별로 별도의 카운터를 유지하거나, 팀의 플랜 제한이 변경될 때 사용량을 이어서 집계할 수 있습니다.
+`bucket`이 집계할 기능이나 라우트 그룹의 이름을 지정하는 반면, `by`는 인증된 사용자나 클라이언트 네트워크 대신 카운터가 추적할 대상을 선택하고, `global`은 모든 클라이언트가 하나의 카운터를 공유하도록 합니다. `bucket`과 `by`를 함께 사용하면 같은 키에 대해 기능별로 별도의 카운터를 유지하거나, 팀의 플랜 제한이 변경될 때 사용량을 이어서 집계할 수 있습니다.
 
 <!-- Then attach `throttle_api` to your routes or route groups: -->
 이제 라우트나 라우트 그룹에 `throttle_api`를 연결합니다.
@@ -262,7 +262,7 @@ pub async fn store(user: Authenticated<User>) -> laravel::Result<Redirect> {
 ### Clearing attempts
 
 <!-- Sometimes a successful action should reset a client's rate limit. On a login form, for example, [calling `throttle` on the login attempt](authentication.md#throttling-login-attempts) clears the count when the user signs in and reports any wait as a validation error. -->
-작업이 성공하면 클라이언트의 요청 횟수 제한을 초기화해야 하는 경우가 있습니다. 예를 들어 로그인 폼에서 [calling `throttle` on the login attempt](authentication.md#throttling-login-attempts)는 사용자가 로그인하면 집계를 초기화하고, 대기 시간이 있으면 유효성 검증 오류로 보고합니다.
+작업이 성공하면 클라이언트의 요청 횟수 제한을 초기화해야 하는 경우가 있습니다. 예를 들어 로그인 폼에서 로그인 시도 횟수를 제한하면([calling `throttle` on the login attempt](authentication.md#throttling-login-attempts)) 로그인 성공 시 집계를 초기화하고, 대기 시간이 있으면 유효성 검증 오류로 보고합니다.
 
 <!-- If you'd rather return a `429` response, you may manage the count yourself. Call `rate_limit::attempt` before checking the password so concurrent requests can't slip past the limit, then call `rate_limit::clear` after login succeeds: -->
 대신 `429` 응답을 반환하려면 집계를 직접 관리할 수 있습니다. 동시 요청이 제한을 우회하지 못하도록 비밀번호를 확인하기 전에 `rate_limit::attempt`를 호출한 다음, 로그인이 성공하면 `rate_limit::clear`를 호출합니다:
@@ -306,10 +306,10 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 ### Counting only some attempts
 
 <!-- Other times you only want to count failed attempts without letting a valid request clear previous failures. When redeeming a coupon code, for example, valid codes shouldn't count against the user's limit, and a valid code shouldn't reset their failed guesses. Call `check` to verify remaining capacity without incrementing the counter, then call `hit` only when the attempt fails. -->
-유효한 요청이 이전 실패 기록을 초기화하지 않으면서 실패한 시도만 집계해야 하는 경우도 있습니다. 예를 들어 쿠폰 코드를 사용할 때 유효한 코드는 사용자의 제한에 포함되어서는 안 되며, 유효한 코드가 실패한 추측의 집계를 초기화해서도 안 됩니다. `check`를 호출해 카운터를 증가시키지 않고 남은 횟수를 확인한 다음, 시도가 실패했을 때만 `hit`를 호출합니다.
+유효한 요청이 이전 실패 기록을 초기화하지 않으면서 실패한 시도만 집계해야 하는 경우도 있습니다. 예를 들어 쿠폰 코드를 사용할 때 유효한 코드는 사용자의 제한에 포함되어서는 안 되며, 유효한 코드가 실패한 추측의 집계를 초기화해서도 안 됩니다. `check`를 호출해 카운터를 증가시키지 않고 남은 횟수를 확인한 다음, 시도가 실패했을 때만 `hit`을 호출합니다.
 
 <!-- This handler allows 5 invalid coupon codes per hour for each user: -->
-이 핸들러는 각 사용자에게 시간당 5개의 유효하지 않은 쿠폰 코드를 허용합니다:
+이 핸들러는 사용자별로 잘못된 쿠폰 코드를 시간당 5회까지 입력하도록 허용합니다:
 
 ```rust
 use laravel::prelude::*;

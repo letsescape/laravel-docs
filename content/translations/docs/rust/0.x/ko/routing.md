@@ -346,14 +346,14 @@ let post: Post = request.model("post").await?;
 ```
 
 <!-- You may also call `request.bound()` without naming the parameter. Laravel uses the model's name in snake case: `{post}` for `Post` or `{blog_post}` for `BlogPost`. For example, on `/posts/{post}`, this retrieves the same post as `request.model("post")`: -->
-파라미터 이름을 지정하지 않고 `request.bound()`을 호출할 수도 있습니다. Laravel은 모델 이름을 스네이크 케이스로 사용합니다. 즉, `Post`에는 `{post}`을, `BlogPost`에는 `{blog_post}`을 사용합니다. 예를 들어 `/posts/{post}`에서 다음 코드는 `request.model("post")`과 동일한 게시물을 가져옵니다:
+파라미터 이름을 지정하지 않고 `request.bound()`를 호출할 수도 있습니다. Laravel은 모델 이름을 스네이크 케이스로 사용합니다. 즉, `Post`에는 `{post}`를, `BlogPost`에는 `{blog_post}`를 사용합니다. 예를 들어 `/posts/{post}`에서 다음 코드는 `request.model("post")`를 호출했을 때와 동일한 게시물을 가져옵니다:
 
 ```rust
 let post: Post = request.bound().await?;
 ```
 
 <!-- On `/posts/{post}/compare/{other}`, `request.bound()` still uses `{post}`. To retrieve the post named by `{other}`, pass `"other"` to `request.model`: -->
-`/posts/{post}/compare/{other}`에서 `request.bound()`은 여전히 `{post}`을 사용합니다. `{other}`으로 지정된 게시물을 가져오려면 `"other"`을 `request.model`에 전달합니다:
+`/posts/{post}/compare/{other}`에서 `request.bound()`는 여전히 `{post}`를 사용합니다. `{other}`로 지정된 게시물을 가져오려면 `"other"`를 `request.model`에 전달합니다:
 
 ```rust
 let other: Post = request.model("other").await?;

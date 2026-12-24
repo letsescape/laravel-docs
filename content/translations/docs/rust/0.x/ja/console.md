@@ -683,7 +683,7 @@ let user_id = console
 ```
 
 <!-- Because a search prompt can't define a default value, it fails with `PromptError::NonInteractive` when the command [runs unattended](#running-unattended). Accept the value as a command argument as well, and only prompt when the caller omits it. -->
-検索プロンプトにはデフォルト値を定義できないため、コマンドが[runs unattended](#running-unattended)の場合、`PromptError::NonInteractive`で失敗します。コマンドの引数としても値を受け取り、呼び出し元が値を省略した場合にのみプロンプトを表示してください。
+検索プロンプトにはデフォルト値を定義できないため、コマンドを無人で実行する場合（[runs unattended](#running-unattended)）、`PromptError::NonInteractive`で失敗します。コマンドの引数としても値を受け取り、呼び出し元が値を省略した場合にのみプロンプトを表示してください。
 
 <a name="autocomplete-and-multiline-answers"></a>
 <!-- ### Autocomplete and multiline answers -->

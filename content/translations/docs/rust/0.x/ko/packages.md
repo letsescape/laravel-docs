@@ -63,7 +63,7 @@ laravel-rust = { version = "0.1", default-features = false, features = ["databas
 ## Service providers
 
 <!-- A service provider is a struct that implements `ServiceProvider` and acts as the entry point for everything your package registers: -->
-서비스 프로바이더는 `ServiceProvider`을 구현하는 구조체로, 패키지가 등록하는 모든 항목의 진입점 역할을 합니다:
+서비스 프로바이더는 `ServiceProvider`를 구현하는 구조체로, 패키지가 등록하는 모든 항목의 진입점 역할을 합니다:
 
 ```rust
 use laravel::config::{Config, Env};
@@ -104,11 +104,11 @@ impl ServiceProvider for InspireServiceProvider {
 -->
 1. **`providers`는** 패키지에 포함된 [additional service providers](#registering-additional-providers)를 등록합니다. Laravel은 추가된 각 프로바이더의 `config`, `register`, `boot` 메서드를 부모 프로바이더의 해당 메서드 직후에 실행합니다.
 2. **`config`는** 모든 프로바이더에서 실행되어 기본 [configuration](#configuration)을 등록합니다. 이후 애플리케이션 설정이 실행되므로 애플리케이션 설정이 패키지 기본값보다 우선합니다.
-3. **`register`는** 모든 프로바이더에서 실행되어 서비스, 라우트, 뷰, 명령어 및 기타 훅을 바인딩합니다. 이 단계에서는 설정이 확정되므로 `app.config()`을 확인하여 등록할 항목을 결정할 수 있습니다.
-4. **`boot`은** 애플리케이션 시작 중에 요청을 처리하거나 명령어를 실행하기 전에 한 번 실행됩니다. 이를 사용해 서비스를 해결하고 [startup checks](#checks-at-boot)을 수행합니다.
+3. **`register`는** 모든 프로바이더에서 실행되어 서비스, 라우트, 뷰, 명령어 및 기타 훅을 바인딩합니다. 이 단계에서는 설정이 확정되므로 `app.config()`를 확인하여 등록할 항목을 결정할 수 있습니다.
+4. **`boot`는** 애플리케이션 시작 중에 요청을 처리하거나 명령어를 실행하기 전에 한 번 실행됩니다. 이를 사용해 서비스를 해결하고 [startup checks](#checks-at-boot)를 수행합니다.
 
 <!-- `register` cannot resolve services directly because services are constructed lazily on first use. When one service depends on another, resolve the dependency inside the service's factory, or in `boot`, which runs after every provider has finished registering. -->
-서비스는 처음 사용될 때 지연 생성되므로 `register`은 서비스를 직접 해결할 수 없습니다. 한 서비스가 다른 서비스에 의존하는 경우 해당 서비스의 팩토리 내부나 모든 프로바이더의 등록이 끝난 후 실행되는 `boot`에서 의존성을 해결합니다.
+서비스는 처음 사용될 때 지연 생성되므로 `register`는 서비스를 직접 해결할 수 없습니다. 한 서비스가 다른 서비스에 의존하는 경우 해당 서비스의 팩토리 내부나 모든 프로바이더의 등록이 끝난 후 실행되는 `boot`에서 의존성을 해결합니다.
 
 <a name="what-a-provider-can-add"></a>
 <!-- ### What a provider can add -->
@@ -232,7 +232,7 @@ impl RegistersHealthChecks for Registrar {
 ```
 
 <!-- Other packages and consuming applications can import `RegistersHealthChecks` and register checks inside their `register` method or `with_services` callback: -->
-다른 패키지와 이를 사용하는 애플리케이션은 `RegistersHealthChecks`을 가져와 `register` 메서드 또는 `with_services` 콜백 안에서 검사를 등록할 수 있습니다:
+다른 패키지와 이를 사용하는 애플리케이션은 `RegistersHealthChecks`를 가져와 `register` 메서드 또는 `with_services` 콜백 안에서 검사를 등록할 수 있습니다:
 
 ```rust
 use laravel::container::Registrar;
@@ -256,7 +256,7 @@ Application::configure()
 ```
 
 <!-- Once every service provider and `with_services` callback has finished running, Laravel registers each builder in the container as a singleton service of its type (unless the application explicitly replaced that type with `app.instance`, `app.singleton`, or `app.bind`). You can resolve it inside a service factory or `boot`, or inject it into a route handler with `Inject<HealthChecks>`: -->
-모든 서비스 프로바이더와 `with_services` 콜백의 실행이 끝나면 Laravel은 각 빌더를 해당 타입의 싱글턴 서비스로 컨테이너에 등록합니다. 단, 애플리케이션이 `app.instance`, `app.singleton` 또는 `app.bind`으로 해당 타입을 명시적으로 교체한 경우는 제외합니다. 서비스 팩토리나 `boot` 안에서 빌더를 resolve하거나, `Inject<HealthChecks>`으로 라우트 핸들러에 주입할 수 있습니다:
+모든 서비스 프로바이더와 `with_services` 콜백의 실행이 끝나면 Laravel은 각 빌더를 해당 타입의 싱글턴 서비스로 컨테이너에 등록합니다. 단, 애플리케이션이 `app.instance`, `app.singleton` 또는 `app.bind`로 해당 타입을 명시적으로 교체한 경우는 제외합니다. 서비스 팩토리나 `boot` 안에서는 컨테이너를 통해 빌더를 가져올 수 있습니다. `Inject<HealthChecks>`로 라우트 핸들러에 주입할 수도 있습니다:
 
 ```rust
 use laravel::prelude::*;
@@ -275,7 +275,7 @@ pub async fn health(checks: Inject<HealthChecks>) -> laravel::Result<&'static st
 > Laravel only binds a builder if something calls `app.builder::<T>()` during registration. Call `app.health_checks()` inside your package's own `register` method so `HealthChecks` is still available in the container when an application hasn't registered any checks.
 -->
 > [!NOTE]
-> Laravel은 등록 중에 무언가가 `app.builder::<T>()`을 호출한 경우에만 빌더를 바인딩합니다. 애플리케이션이 검사를 등록하지 않았더라도 컨테이너에서 `HealthChecks`을 사용할 수 있도록 패키지 자체의 `register` 메서드 안에서 `app.health_checks()`을 호출하세요.
+> Laravel은 등록 과정에서 `app.builder::<T>()`가 호출된 경우에만 빌더를 바인딩합니다. 애플리케이션이 검사를 등록하지 않았더라도 컨테이너에서 `HealthChecks`를 사용할 수 있도록 패키지 자체의 `register` 메서드 안에서 `app.health_checks()`를 호출하세요.
 
 <a name="installing-a-package"></a>
 <!-- ## Installing a package -->

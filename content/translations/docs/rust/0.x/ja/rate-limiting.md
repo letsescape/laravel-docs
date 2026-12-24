@@ -306,7 +306,7 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 ### Counting only some attempts
 
 <!-- Other times you only want to count failed attempts without letting a valid request clear previous failures. When redeeming a coupon code, for example, valid codes shouldn't count against the user's limit, and a valid code shouldn't reset their failed guesses. Call `check` to verify remaining capacity without incrementing the counter, then call `hit` only when the attempt fails. -->
-有効なリクエストによって過去の失敗をクリアせず、失敗した試行だけをカウントしたい場合もあります。例えば、クーポンコードを使用する場合、有効なコードはユーザーの制限に対してカウントせず、有効なコードによって推測の失敗もリセットしないようにすべきです。`check` を呼び出してカウンタを増やさずに残りの容量を確認し、試行が失敗した場合にのみ `hit` を呼び出します。
+有効なリクエストによって過去の失敗をクリアせず、失敗した試行だけをカウントしたい場合もあります。例えば、クーポンコードを使用する場合、有効なコードはユーザーの制限に対してカウントせず、有効なコードによって推測の失敗もリセットしないようにすべきです。`check` を呼び出してカウンタを増やさずに残りの試行回数を確認し、試行が失敗した場合にのみ `hit` を呼び出します。
 
 <!-- This handler allows 5 invalid coupon codes per hour for each user: -->
 このハンドラは、ユーザーごとに1時間あたり5回まで無効なクーポンコードの入力を許可します:

@@ -71,7 +71,7 @@ APP_FALLBACK_LOCALE=en
 ```
 
 <!-- Translations are compiled into your application's binary, like your [views](views.md). Embed the files in `lang/lang.go`, which `lang:publish` creates for you: -->
-번역은 [views](views.md)과 마찬가지로 애플리케이션의 바이너리에 컴파일됩니다. `lang:publish`가 생성하는 `lang/lang.go`에 파일을 임베딩합니다:
+번역은 [views](views.md)와 마찬가지로 애플리케이션의 바이너리에 컴파일됩니다. `lang:publish`가 생성하는 `lang/lang.go`에 파일을 임베딩합니다:
 
 ```go
 // lang/lang.go
@@ -103,7 +103,7 @@ func Options() laravel.Options {
 ## Writing translations
 
 <!-- Name each file after its language, such as `es.json`, `fr.json`, or `pt_BR.json` for Brazilian Portuguese. Use the exact English string as the key (including any placeholders and punctuation) and the translated string as the value: -->
-각 파일의 이름을 브라질 포르투갈어의 경우 `es.json`, `fr.json` 또는 `pt_BR.json`와 같이 해당 언어에 맞게 지정합니다. 정확한 영어 문자열을 키로 사용하고(플레이스홀더와 문장 부호 포함), 번역된 문자열을 값으로 사용합니다:
+각 언어에 맞게 파일 이름을 지정합니다. 예를 들어 스페인어는 `es.json`, 프랑스어는 `fr.json`, 브라질 포르투갈어는 `pt_BR.json`을 사용합니다. 정확한 영어 문자열을 키로 사용하고(플레이스홀더와 문장 부호 포함), 번역된 문자열을 값으로 사용합니다:
 
 ```json
 {
@@ -113,17 +113,17 @@ func Options() laravel.Options {
 ```
 
 <!-- When the current language has no translation for a text, or an empty one, Laravel looks in the language without its region, so `pt_BR` reads `pt.json`, and then in `APP_FALLBACK_LOCALE`. When no file translates the text, Laravel uses the English text as written. -->
-현재 언어에 해당 텍스트의 번역이 없거나 번역이 비어 있으면 Laravel은 지역을 제외한 언어에서 번역을 찾으므로 `pt_BR`는 `pt.json`를 읽고, 그다음 `APP_FALLBACK_LOCALE`에서 찾습니다. 어떤 파일에도 해당 텍스트의 번역이 없으면 Laravel은 작성된 영어 텍스트를 그대로 사용합니다.
+현재 언어에 해당 텍스트의 번역이 없거나 번역이 비어 있으면 Laravel은 지역을 제외한 언어에서 번역을 찾으므로 `pt_BR`은 `pt.json`을 읽고, 그다음 `APP_FALLBACK_LOCALE`에서 찾습니다. 어떤 파일에도 해당 텍스트의 번역이 없으면 Laravel은 작성된 영어 텍스트를 그대로 사용합니다.
 
 <!-- Laravel loads your translation files when the application starts. While [debug mode](configuration.md#debug-mode) is on, Laravel reads them again when you edit them, so you don't need to restart the server. If a file isn't valid, startup fails and prints an error naming the file. -->
-Laravel은 애플리케이션이 시작될 때 번역 파일을 로드합니다. [debug mode](configuration.md#debug-mode)이 켜져 있으면 파일을 수정할 때 Laravel이 다시 읽으므로 서버를 재시작할 필요가 없습니다. 파일이 유효하지 않으면 시작에 실패하고 해당 파일의 이름을 명시한 오류가 출력됩니다.
+Laravel은 애플리케이션이 시작될 때 번역 파일을 로드합니다. [debug mode](configuration.md#debug-mode)가 켜져 있으면 파일을 수정할 때 Laravel이 다시 읽으므로 서버를 재시작할 필요가 없습니다. 파일이 유효하지 않으면 시작에 실패하고 해당 파일의 이름을 명시한 오류가 출력됩니다.
 
 <a name="translating-text"></a>
 <!-- ## Translating text -->
 ## Translating text
 
 <!-- Pass the [context](context.md) and the English text to `lang.Get` to get it in the current language. In a handler, the context is the request, `r`. In a job, a command, or a mailable, it's the `ctx` that Laravel gives you. This handler flashes a translated status message after saving a profile: -->
-현재 언어로 된 텍스트를 가져오려면 [context](context.md)와 영어 텍스트를 `lang.Get`에 전달합니다. 핸들러에서 컨텍스트는 요청인 `r`입니다. 잡, 명령어 또는 메일에서는 Laravel이 제공하는 `ctx`입니다. 다음 핸들러는 프로필을 저장한 후 번역된 상태 메시지를 플래시합니다:
+현재 언어로 된 텍스트를 가져오려면 [context](context.md)와 영어 텍스트를 `lang.Get`에 전달합니다. 핸들러에서 컨텍스트는 요청인 `r`입니다. 잡, 명령어 또는 메일러블에서는 Laravel이 제공하는 `ctx`입니다. 다음 핸들러는 프로필을 저장한 후 번역된 상태 메시지를 플래시합니다:
 
 ```go
 import (
@@ -145,7 +145,7 @@ func Update(r *web.Request) *web.Response {
 ### Replacing placeholders
 
 <!-- You may define placeholders in your translation strings by prefixing them with a `:`, such as `:name`. When retrieving the translation with `lang.Get`, pass each placeholder's name and value after the text: -->
-번역 문자열에서 `:name`과 같이 앞에 `:`를 붙여 플레이스홀더를 정의할 수 있습니다. `lang.Get`로 번역을 가져올 때 텍스트 뒤에 각 플레이스홀더의 이름과 값을 전달합니다:
+번역 문자열에서 `:name`과 같이 앞에 `:`을 붙여 플레이스홀더를 정의할 수 있습니다. `lang.Get`으로 번역을 가져올 때 텍스트 뒤에 각 플레이스홀더의 이름과 값을 전달합니다:
 
 ```go
 greeting := lang.Get(r, "Welcome back, :name!", "name", user.Name)
@@ -184,7 +184,7 @@ comments := lang.Choice(r, count, ":count comment", ":count comments")
 ```
 
 <!-- You may pass additional placeholders after the plural text, as with `lang.Get`: -->
-`lang.Get`와 마찬가지로 복수형 텍스트 뒤에 추가 플레이스홀더를 전달할 수 있습니다:
+`lang.Get`과 마찬가지로 복수형 텍스트 뒤에 추가 플레이스홀더를 전달할 수 있습니다:
 
 ```go
 summary := lang.Choice(
@@ -262,7 +262,7 @@ summary := lang.Choice(
 들어오는 모든 요청은 설정된 `APP_LOCALE`에서 시작합니다. 방문자에게 다른 언어로 응답하려면 핸들러가 실행되기 전에 `lang.WithLocale`을 호출하고, 반환된 컨텍스트를 전달합니다. 선택한 로케일은 현재 요청에만 적용되므로 동시 요청이 서로 간섭하지 않습니다.
 
 <!-- A common approach is to negotiate the language from the browser's `Accept-Language` header using `r.PreferredLocale()`. This method matches the header against `APP_LOCALE` and the translation files in your `lang` directory, so a browser requesting `es-MX` automatically matches `lang/es.json`. You can apply it to every request by creating a middleware in `locales/locales.go`: -->
-일반적인 방법은 `r.PreferredLocale()`을 사용하여 브라우저의 `Accept-Language` 헤더에서 사용할 언어를 결정하는 것입니다. 이 메서드는 헤더를 `APP_LOCALE` 및 `lang` 디렉터리의 번역 파일과 대조하므로, `es-MX`을 요청하는 브라우저는 자동으로 `lang/es.json`과 일치합니다. `locales/locales.go`에 미들웨어를 만들어 모든 요청에 적용할 수 있습니다:
+일반적인 방법은 `r.PreferredLocale()`을 사용하여 브라우저의 `Accept-Language` 헤더에서 사용할 언어를 결정하는 것입니다. 이 메서드는 헤더를 `APP_LOCALE` 및 `lang` 디렉터리의 번역 파일과 대조하므로, `es-MX`를 요청하는 브라우저는 자동으로 `lang/es.json`과 일치합니다. `locales/locales.go`에 미들웨어를 만들어 모든 요청에 적용할 수 있습니다:
 
 ```go
 package locales
@@ -298,14 +298,14 @@ locale := lang.Locale(r)
 ## Translating Laravel's messages
 
 <!-- Laravel includes built-in messages for features like validation errors, failed logins, pagination links, and password reset emails. To publish those strings into a language file for translation, run the `lang:publish` command with the language code: -->
-Laravel에는 유효성 검증 오류, 로그인 실패, 페이지네이션 링크, 비밀번호 재설정 이메일 등의 기능에 사용할 기본 제공 메시지가 포함되어 있습니다. 이 문자열을 번역할 언어 파일에 게시하려면 언어 코드와 함께 `lang:publish` 명령어를 실행합니다:
+Laravel에는 유효성 검증 오류, 로그인 실패, 페이지네이션 링크, 비밀번호 재설정 이메일 등의 기능에 사용할 기본 제공 메시지가 포함되어 있습니다. 번역할 수 있도록 이 문자열을 언어 파일에 내보내려면 언어 코드와 함께 `lang:publish` 명령어를 실행합니다:
 
 ```shell
 laravel lang:publish es
 ```
 
 <!-- The command adds every message to `lang/es.json` with an empty translation for you to fill in, creating the file if you don't have one. The first time, it also creates `lang/lang.go` and reminds you to [register your translations](#configuration). Until you translate a message, it appears in your fallback language or in English. -->
-이 명령어는 `lang/es.json`에 모든 메시지를 추가하고 번역을 입력할 수 있도록 번역 부분을 비워 둡니다. 파일이 없으면 새로 생성합니다. 처음 실행할 때는 `lang/lang.go`도 생성하고 [register your translations](#configuration)하라는 안내를 표시합니다. 메시지를 번역하기 전까지는 대체 언어 또는 영어로 표시됩니다.
+이 명령어는 `lang/es.json`에 모든 메시지를 추가하고 번역을 입력할 수 있도록 번역 부분을 비워 둡니다. 파일이 없으면 새로 생성합니다. 처음 실행할 때는 `lang/lang.go`도 생성하고 번역을 등록하라는 안내를 표시합니다([register your translations](#configuration)). 메시지를 번역하기 전까지는 대체 언어 또는 영어로 표시됩니다.
 
 <!-- Run the command again after you upgrade Laravel to add any new messages. It sorts the file alphabetically and never changes the translations you've written. -->
 Laravel을 업그레이드한 후 명령어를 다시 실행하여 새로 추가된 메시지를 반영합니다. 이 명령어는 파일을 알파벳순으로 정렬하며 작성한 번역은 절대 변경하지 않습니다.
@@ -325,7 +325,7 @@ Laravel을 업그레이드한 후 명령어를 다시 실행하여 새로 추가
 ```
 
 <!-- Any custom messages you write in English with `.Message(...)` or inside a custom rule with `field.Fail(...)` are translated by their English text as well, so the [custom messages and labels](validation.md#custom-messages-and-labels) you define in English work in every language: -->
-`.Message(...)`를 사용하거나 사용자 지정 규칙 안에서 `field.Fail(...)`를 사용해 영어로 작성한 사용자 지정 메시지도 영어 텍스트를 기준으로 번역되므로, 영어로 정의한 [custom messages and labels](validation.md#custom-messages-and-labels)가 모든 언어에서 동작합니다:
+`.Message(...)`를 사용하거나 사용자 지정 규칙 안에서 `field.Fail(...)`을 사용해 영어로 작성한 사용자 지정 메시지도 영어 텍스트를 기준으로 번역되므로, 영어로 정의한 [custom messages and labels](validation.md#custom-messages-and-labels)가 모든 언어에서 동작합니다:
 
 ```go
 type StoreUser struct {
@@ -382,7 +382,7 @@ Laravel은 `:attribute`를 채우기 전에 메시지 템플릿과 필드 레이
 ### Writing in the recipient's language
 
 <!-- Laravel allows you to send emails and [notifications](notifications.md) in a locale other than the request's current locale, and preserves that locale when the message is queued. Call `Locale` when sending to switch into the desired language while the mailable or notification is evaluated, then revert back to the request's locale once it finishes: -->
-Laravel에서는 요청의 현재 로케일과 다른 로케일로 이메일과 [notifications](notifications.md)를 보낼 수 있으며, 메시지가 큐에 추가될 때 해당 로케일을 유지합니다. 전송할 때 `Locale`를 호출하면 mailable 또는 알림을 평가하는 동안 원하는 언어로 전환하고, 완료되면 요청의 로케일로 되돌립니다:
+Laravel에서는 요청의 현재 로케일과 다른 로케일로 이메일과 [notifications](notifications.md)를 보낼 수 있으며, 메시지가 큐에 추가될 때 해당 로케일을 유지합니다. 전송할 때 `Locale`을 호출하면 mailable 또는 알림을 평가하는 동안 원하는 언어로 전환하고, 완료되면 요청의 로케일로 되돌립니다:
 
 ```go
 err := mail.To(&user).
@@ -431,17 +431,17 @@ func (u User) PreferredLocale() string {
 ```
 
 <!-- Once your model has this method, you no longer need to call `Locale` on each send: -->
-모델에 이 메서드가 있으면 메시지를 보낼 때마다 `Locale`를 호출할 필요가 없습니다:
+모델에 이 메서드가 있으면 메시지를 보낼 때마다 `Locale`을 호출할 필요가 없습니다:
 
 ```go
 err := mail.To(&user).Queue(r, mails.OrderShipped{OrderID: order.ID})
 ```
 
 <!-- When the method returns an empty string, Laravel uses the locale of the request or job that sends the message. -->
-이 메서드가 빈 문자열을 반환하면 Laravel은 메시지를 보내는 요청 또는 잡의 로캘을 사용합니다.
+이 메서드가 빈 문자열을 반환하면 Laravel은 메시지를 보내는 요청 또는 잡의 로케일을 사용합니다.
 
 <!-- When you notify multiple recipients, each person receives the notification in their own preferred language. When sending a single email to several recipients, Laravel uses their preferred language only if every recipient shares the same locale. -->
-여러 수신자에게 알림을 보내면 각 수신자는 자신이 선호하는 언어로 알림을 받습니다. 여러 수신자에게 이메일 하나를 보낼 때는 모든 수신자의 로캘이 같을 때만 Laravel이 해당 언어를 사용합니다.
+여러 수신자에게 알림을 보내면 각 수신자는 자신이 선호하는 언어로 알림을 받습니다. 여러 수신자에게 이메일 하나를 보낼 때는 모든 수신자의 로케일이 같을 때만 Laravel이 해당 언어를 사용합니다.
 
 <a name="package-translations"></a>
 <!-- ## Package translations -->

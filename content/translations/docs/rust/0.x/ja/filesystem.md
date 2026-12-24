@@ -460,7 +460,7 @@ if let Some(path) = storage::disk("local")?.path("imports/orders.csv")? {
 `storage::path` 関数は、デフォルトディスクに対して同じ処理を行います。
 
 <!-- A [read-through disk](#read-through-disks) returns its primary disk's path, even for a file that so far exists only on its fallback, and a [fake](#testing) disk returns a path inside its temporary directory. Neither the file nor its parent directories have to exist yet, so make sure the directory exists (for example with `make_directory`) before handing the path to a program that writes to it. Laravel's own reads and writes refuse a symbolic link that leads outside the disk's root, but a program you hand the path to follows it. -->
-[read-through disk](#read-through-disks) は、これまでフォールバックにしか存在しないファイルについても、プライマリディスクのパスを返します。また、[fake](#testing) ディスクは一時ディレクトリ内のパスを返します。ファイルもその親ディレクトリもまだ存在している必要はないため、パスを書き込みを行うプログラムに渡す前に、ディレクトリが存在することを確認してください（例えば `make_directory` を使用します）。Laravel 自体の読み取りと書き込みは、ディスクのルート外につながるシンボリックリンクを拒否しますが、パスを渡されたプログラムはそのリンクをたどります。
+[read-through disk](#read-through-disks) は、これまでフォールバックにしか存在しないファイルについても、プライマリディスクのパスを返します。また、[fake](#testing) ディスクは一時ディレクトリ内のパスを返します。ファイルもその親ディレクトリもまだ存在している必要はないため、書き込みを行うプログラムにパスを渡す前に、ディレクトリが存在することを確認してください（例えば `make_directory` を使用します）。Laravel 自体の読み取りと書き込みは、ディスクのルート外につながるシンボリックリンクを拒否しますが、パスを渡されたプログラムはそのリンクをたどります。
 
 <a name="file-metadata"></a>
 <!-- ### File metadata -->

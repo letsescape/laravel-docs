@@ -109,8 +109,8 @@ Laravel이 라우트를 찾으면 해당 라우트의 [timeout](routing.md#timeo
 <a name="sending-the-response"></a>
 -->
 1. **라우트 파일의 미들웨어 그룹.** `routes/web.go`의 라우트는 `web` [middleware group](middleware.md#laravels-default-middleware)의 미들웨어를 실행합니다. 이 미들웨어는 쿠키를 복호화하고 세션을 시작하며 CSRF 토큰을 검사합니다. 애플리케이션은 `bootstrap/app.go`의 `web` 그룹에 세션 인증과 Inertia 미들웨어도 추가합니다. 반면 `routes/api.go`의 라우트는 `api` 미들웨어 그룹을 실행합니다.
-2. **라우트 자체의 미들웨어.** `auth.Authenticate`처럼 라우트 또는 해당 라우트를 포함하는 라우트 그룹에 [middleware you assign](middleware.md#assigning-middleware-to-routes)입니다.
-3. **핸들러.** Laravel은 요청의 본문을 먼저 읽으므로, 본문 형식이 잘못되었거나 [too large](routing.md#request-limits)인 경우 코드에서 본문을 처리하기 전에 실패합니다. 그다음 [handler](handlers.md)가 애플리케이션의 작업을 수행하고 `*web.Response`를 반환합니다.
+2. **라우트 자체의 미들웨어.** `auth.Authenticate`처럼 라우트 또는 해당 라우트를 포함하는 라우트 그룹에 직접 할당하는 미들웨어입니다([middleware you assign](middleware.md#assigning-middleware-to-routes)).
+3. **핸들러.** Laravel은 요청의 본문을 먼저 읽으므로, 본문 형식이 잘못되었거나 본문이 너무 큰 경우([too large](routing.md#request-limits)) 코드에서 본문을 처리하기 전에 실패합니다. 그다음 [handler](handlers.md)가 애플리케이션의 작업을 수행하고 `*web.Response`를 반환합니다.
 
 <a name="sending-the-response"></a>
 <!-- ### Sending the response -->

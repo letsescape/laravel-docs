@@ -110,7 +110,7 @@ fetch("/messages", {
 일부 URI를 CSRF 보호에서 제외해야 할 때도 있습니다. 예를 들어 Stripe로 결제를 처리하고 웹훅을 사용한다면 Stripe 서버가 애플리케이션에 직접 POST 요청을 보내며 Stripe는 사용자 CSRF 토큰을 알 수 없습니다. 해당하는 경우 프로바이더가 보내는 서명으로 이러한 요청을 검증하세요.
 
 <!-- A webhook rarely needs the session, so the best place for it is usually `routes/api.go`. Laravel skips CSRF checks on stateless API requests, even when you [enable sessions for your frontend](api-authentication.md#single-page-apps). If you'd like to keep a webhook in `routes/web.go`, you may exclude it from `ValidateCSRFToken` instead. -->
-웹훅은 세션이 필요한 경우가 드물기 때문에 대개 `routes/api.go`에 두는 것이 가장 좋습니다. Laravel은 [enable sessions for your frontend](api-authentication.md#single-page-apps)하더라도 상태 비저장 API 요청에 대해서는 CSRF 검사를 건너뜁니다. 웹훅을 `routes/web.go`에 유지하려면 대신 `ValidateCSRFToken`에서 제외할 수 있습니다.
+웹훅은 세션이 필요한 경우가 드물기 때문에 대개 `routes/api.go`에 두는 것이 가장 좋습니다. Laravel은 프런트엔드에 세션을 활성화하더라도([enable sessions for your frontend](api-authentication.md#single-page-apps)) 상태 비저장 API 요청에 대해서는 CSRF 검사를 건너뜁니다. 웹훅을 `routes/web.go`에 유지하려면 대신 `ValidateCSRFToken`에서 제외할 수 있습니다.
 
 <!-- To exclude several URIs at once, such as every webhook route, replace the `ValidateCSRFToken` middleware in `bootstrap/app.go` with one that lists the URIs to skip. A `*` matches any part of a URI, so `stripe/*` excludes `/stripe/webhook`, `/stripe/refunds`, and every other URI under `/stripe`: -->
 모든 웹훅 라우트처럼 여러 URI를 한 번에 제외하려면 `bootstrap/app.go`의 `ValidateCSRFToken` 미들웨어를 건너뛸 URI 목록이 지정된 미들웨어로 교체하세요. `*`는 URI의 어떤 부분과도 일치하므로, `stripe/*`는 `/stripe/webhook`, `/stripe/refunds` 및 `/stripe` 아래의 다른 모든 URI를 제외합니다:

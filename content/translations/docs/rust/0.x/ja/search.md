@@ -733,7 +733,7 @@ Application::configure()
 ```
 
 <!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `create!` and after updates to marked fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-Laravelは[syncs](#keeping-the-index-in-sync)たびにモデルの埋め込みを生成します（1回の呼び出しにつき最大100行）。`database`エンジンでは、Laravelは`create!`の後やマークされたフィールドの更新後にもモデルの埋め込みを生成し、別の同期を発生させずにベクトルを`embedding`カラムに保存します。既存の行の埋め込みを生成するには、[`search:import`](#importing-and-flushing)を実行します。
+Laravelはモデルを同期するたびに（[syncs](#keeping-the-index-in-sync)）埋め込みを生成します（1回の呼び出しにつき最大100行）。`database`エンジンでは、Laravelは`create!`の後やマークされたフィールドの更新後にもモデルの埋め込みを生成し、別の同期を発生させずにベクトルを`embedding`カラムに保存します。既存の行の埋め込みを生成するには、[`search:import`](#importing-and-flushing)を実行します。
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->

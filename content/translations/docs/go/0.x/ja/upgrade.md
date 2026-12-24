@@ -18,7 +18,7 @@
 ### Mailables and notifications receive the context
 
 <!-- A mailable's `Build` method and a notification's `Messages` method now take a `context.Context` first, so they can [translate their text](localization.md#queued-jobs-and-emails) and build URLs. Add the argument to each one: -->
-Mailableの`Build`メソッドと通知の`Messages`メソッドは、[translate their text](localization.md#queued-jobs-and-emails)してURLを構築できるよう、最初の引数として`context.Context`を受け取るようになりました。それぞれに引数を追加してください:
+Mailableの`Build`メソッドと通知の`Messages`メソッドは、テキストを翻訳し（[translate their text](localization.md#queued-jobs-and-emails)）、URLを構築できるよう、最初の引数として`context.Context`を受け取るようになりました。それぞれに引数を追加してください:
 
 <!--
 | Before | After |

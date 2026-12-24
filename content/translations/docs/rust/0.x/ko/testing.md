@@ -601,7 +601,7 @@ app.get("/posts")
 | --- | --- |
 | `assert_see(text)`, `assert_dont_see(text)` | 본문에 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 일반 텍스트와 HTML 이스케이프된 텍스트를 모두 매칭합니다. |
 | `assert_see_in_order(&[..])` | 본문에 각 문자열이 순서대로 포함되어 있는지 검증합니다. |
-| `assert_see_text(text)`, `assert_dont_see_text(text)` | 태그를 무시하고 문자 참조를 디코딩하며 공백을 축약한 후, 본문의 텍스트에 해당 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 태그가 먼저 제거되므로 마크업이 없는지 검증하려면 `assert_dont_see_html`를 사용합니다. |
+| `assert_see_text(text)`, `assert_dont_see_text(text)` | 태그를 무시하고 문자 참조를 디코딩하며 공백을 축약한 후, 본문의 텍스트에 해당 텍스트가 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. 태그가 먼저 제거되므로 마크업이 없는지 검증하려면 `assert_dont_see_html`을 사용합니다. |
 | `assert_see_text_in_order(&[..])` | 본문의 텍스트에 각 문자열이 순서대로 포함되어 있는지 검증합니다. |
 | `assert_see_html(markup)`, `assert_dont_see_html(markup)` | 본문에 원시 HTML 마크업이 그대로 포함되어 있는지 또는 포함되어 있지 않은지 검증합니다. |
 
@@ -644,7 +644,7 @@ app.post("/settings/password")
 ### Inspecting responses directly
 
 <!-- For custom assertions, inspect the response directly with `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, and `json()`. Use `bytes()` for binary downloads because `text()` replaces invalid UTF-8. -->
-사용자 정의 단언에는 `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, `json()`로 응답을 직접 확인합니다. `text()`는 유효하지 않은 UTF-8을 대체하므로 바이너리 다운로드에는 `bytes()`를 사용합니다.
+사용자 정의 단언에는 `status()`, `header(name)`, `cookie(name)`, `bytes()`, `text()`, `json()`으로 응답을 직접 확인합니다. `text()`는 유효하지 않은 UTF-8을 대체하므로 바이너리 다운로드에는 `bytes()`를 사용합니다.
 
 <!-- Because each assertion borrows the response, bind it to a variable if you also want to reuse its cookies or print its body while debugging: -->
 각 단언은 응답을 빌려 사용하므로, 디버깅 중에 응답의 쿠키를 재사용하거나 본문을 출력하려면 응답을 변수에 바인딩합니다:

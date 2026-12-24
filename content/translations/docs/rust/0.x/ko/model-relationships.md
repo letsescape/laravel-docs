@@ -901,7 +901,7 @@ users.load_where(User::posts, Post::published_at.is_not_null()).await?;
 ```
 
 <!-- To sort or limit the posts as well, pass a [constrained relationship](#constraining-eager-loads) to `load`: -->
-게시물을 정렬하거나 개수도 제한하려면 `load`에 [constrained relationship](#constraining-eager-loads)를 전달합니다:
+게시물 정렬이나 개수 제한도 적용하려면 `load`에 [constrained relationship](#constraining-eager-loads)를 전달합니다:
 
 ```rust
 user.load(User::posts.query(|posts| {
@@ -1143,7 +1143,7 @@ pub async fn update(post: Post, Valid(input): Valid<PostTags>) -> laravel::Resul
 ```
 
 <!-- If the post may already have some of the tags, use `attach_missing` to add the others without removing any existing tags: -->
-게시물에 일부 태그가 이미 있을 수 있다면 `attach_missing`를 사용하여 기존 태그를 제거하지 않고 나머지 태그를 추가합니다:
+게시물에 일부 태그가 이미 있을 수 있다면 `attach_missing`을 사용하여 기존 태그를 제거하지 않고 나머지 태그를 추가합니다:
 
 ```rust
 post.tags().attach_missing([2, 3]).await?;
@@ -1157,7 +1157,7 @@ post.tags().toggle([&rust, &release]).await?;
 ```
 
 <!-- `attach_missing`, `sync`, and `toggle` return a `model::SyncChanges` struct listing the `attached`, `detached`, and `updated` keys: -->
-`attach_missing`, `sync`, `toggle`는 `attached`, `detached`, `updated` 키를 나열하는 `model::SyncChanges` 구조체를 반환합니다:
+`attach_missing`, `sync`, `toggle`은 `attached`, `detached`, `updated` 키를 나열하는 `model::SyncChanges` 구조체를 반환합니다:
 
 ```rust
 let changes = post.tags().sync([2, 3]).await?;
@@ -1168,7 +1168,7 @@ if !changes.attached.is_empty() {
 ```
 
 <!-- To set extra columns on join rows as you link them, pair each model or key with `db::values!`. `attach` and `toggle` write those columns on new rows. `attach_missing` and `sync` also update existing rows for the keys you pass: -->
-연결할 때 조인 행에 추가 컬럼을 설정하려면 각 모델 또는 키를 `db::values!`와 짝지어 전달합니다. `attach`와 `toggle`는 새 행에 해당 컬럼을 기록합니다. `attach_missing`와 `sync`는 전달한 키에 해당하는 기존 행도 업데이트합니다:
+연결할 때 조인 행에 추가 컬럼을 설정하려면 각 모델 또는 키를 `db::values!`와 짝지어 전달합니다. `attach`와 `toggle`은 새 행에 해당 컬럼을 기록합니다. `attach_missing`과 `sync`는 전달한 키에 해당하는 기존 행도 업데이트합니다:
 
 ```rust
 use laravel::db;

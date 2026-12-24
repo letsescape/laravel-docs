@@ -729,7 +729,7 @@ busiest, err := model.Query[models.User]().
 ```
 
 <!-- A [filtered relationship](#filtered-relationships) counts only the rows its scope keeps, so `OrderByCountDesc("published_posts")` ranks users by their published posts. You may also sort by a relationship's [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence). -->
-[filtered relationship](#filtered-relationships)는 해당 스코프가 유지하는 행만 계산하므로, `OrderByCountDesc("published_posts")`는 사용자를 게시된 게시물 수에 따라 정렬합니다. 연관관계의 [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence)를 기준으로 정렬할 수도 있습니다.
+[filtered relationship](#filtered-relationships)은 해당 스코프가 유지하는 행만 계산하므로, `OrderByCountDesc("published_posts")`는 사용자를 게시된 게시물 수에 따라 정렬합니다. 연관관계의 [sum, average, minimum, or maximum](#sums-extremes-averages-and-existence)을 기준으로 정렬할 수도 있습니다.
 
 <a name="eager-loading"></a>
 <!-- ## Eager loading -->

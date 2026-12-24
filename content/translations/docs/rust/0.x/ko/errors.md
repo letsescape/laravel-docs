@@ -589,7 +589,7 @@ errors.respond(|response, error, request| {
 ```
 
 <!-- To inspect or reformat rendered errors only on specific routes, call `response.error()` inside a route middleware. It returns `Some(&laravel::Error)` when the error handler rendered the response, and `None` for normal responses. Unmatched `404` and `405` requests skip route middleware, so prefer `errors.respond` when you want one format across your entire API. -->
-특정 라우트에서만 렌더링된 오류를 검사하거나 형식을 변경하려면 라우트 미들웨어 안에서 `response.error()`를 호출합니다. 오류 핸들러가 응답을 렌더링한 경우에는 `Some(&laravel::Error)`을, 일반 응답에는 `None`를 반환합니다. 일치하는 라우트가 없는 `404` 및 `405` 요청은 라우트 미들웨어를 건너뛰므로, API 전체에 하나의 형식을 적용하려면 `errors.respond`를 사용하는 것이 좋습니다.
+특정 라우트에서만 렌더링된 오류를 검사하거나 형식을 변경하려면 라우트 미들웨어 안에서 `response.error()`를 호출합니다. 오류 핸들러가 응답을 렌더링한 경우에는 `Some(&laravel::Error)`를, 일반 응답에는 `None`을 반환합니다. 일치하는 라우트가 없는 `404` 및 `405` 요청은 라우트 미들웨어를 건너뛰므로, API 전체에 하나의 형식을 적용하려면 `errors.respond`를 사용하는 것이 좋습니다.
 
 <a name="keeping-input-out-of-old-input"></a>
 <!-- ### Keeping input out of old input -->

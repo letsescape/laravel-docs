@@ -346,10 +346,10 @@ Application::configure()
 ```
 
 <!-- Reverb runs this middleware on every incoming request to the Reverb server, including WebSocket upgrades (`/app/{key}`), the publishing API (`/apps`), and the `/up` health check. It runs once when a connection opens rather than on each WebSocket message. If you want to skip checks on a specific endpoint like `/up`, inspect `request.path()`, and returning a response before calling `next` sends a plain HTTP response without upgrading the connection. -->
-Reverb는 WebSocket 업그레이드(`/app/{key}`), 발행 API(`/apps`), `/up` 상태 확인을 포함하여 Reverb 서버로 들어오는 모든 요청에 이 미들웨어를 실행합니다. 미들웨어는 각 WebSocket 메시지가 아니라 연결이 열릴 때 한 번 실행됩니다. `/up`와 같은 특정 엔드포인트에서 검사를 건너뛰려면 `request.path()`를 확인합니다. 또한 `next`를 호출하기 전에 응답을 반환하면 연결을 업그레이드하지 않고 일반 HTTP 응답을 보냅니다.
+Reverb는 WebSocket 업그레이드(`/app/{key}`), 발행 API(`/apps`), `/up` 상태 확인을 포함하여 Reverb 서버로 들어오는 모든 요청에 이 미들웨어를 실행합니다. 미들웨어는 각 WebSocket 메시지가 아니라 연결이 열릴 때 한 번 실행됩니다. `/up`과 같은 특정 엔드포인트에서 검사를 건너뛰려면 `request.path()`를 확인합니다. 또한 `next`를 호출하기 전에 응답을 반환하면 연결을 업그레이드하지 않고 일반 HTTP 응답을 보냅니다.
 
 <!-- Because Reverb serves its own routes, your application's global, `web`, and `api` middleware don't run here, so Reverb middleware doesn't have a session, cookies, or a logged-in user, though it can still read `laravel::config()` and resolve [services](container.md). Returning an error like `abort(403)` responds with that status code and an empty body, and server errors or panics are still reported to your [error reporters](errors.md#reporting-errors). -->
-Reverb는 자체 라우트를 제공하므로 애플리케이션의 전역, `web`, `api` 미들웨어는 여기서 실행되지 않습니다. 따라서 Reverb 미들웨어에는 세션, 쿠키, 로그인한 사용자가 없지만, `laravel::config()`를 읽고 [services](container.md)를 확인할 수는 있습니다. `abort(403)`와 같은 오류를 반환하면 해당 상태 코드와 빈 본문으로 응답하며, 서버 오류나 패닉은 여전히 [error reporters](errors.md#reporting-errors)에 보고됩니다.
+Reverb는 자체 라우트를 제공하므로 애플리케이션의 전역, `web`, `api` 미들웨어는 여기서 실행되지 않습니다. 따라서 Reverb 미들웨어에는 세션, 쿠키, 로그인한 사용자가 없지만, `laravel::config()`를 읽고 컨테이너에서 [services](container.md)를 가져올 수는 있습니다. `abort(403)`과 같은 오류를 반환하면 해당 상태 코드와 빈 본문으로 응답하며, 서버 오류나 패닉은 여전히 [error reporters](errors.md#reporting-errors)에 보고됩니다.
 
 <a name="production"></a>
 <!-- ## Production -->

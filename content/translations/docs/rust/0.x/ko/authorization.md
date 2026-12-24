@@ -452,7 +452,7 @@ pub async fn update(post: Post, Valid(input): Valid<UpdatePost>) -> laravel::Res
 ```
 
 <!-- For an ability without a record, leave out the arguments: `#[validate(authorize(PostPolicy::create))]`. -->
-레코드가 없는 ability의 경우 인수를 생략합니다: `#[validate(authorize(PostPolicy::create))]`.
+특정 레코드와 관련 없는 권한의 경우 인수를 생략합니다: `#[validate(authorize(PostPolicy::create))]`.
 
 <a name="checking-types-other-than-users"></a>
 <!-- ### Checking types other than users -->

@@ -1001,7 +1001,7 @@ pub async fn show(Params(run_id): Params<RunId>) -> laravel::Result<Json<RunInfo
 `RunInfo`는 `status()`, 시도 횟수와 시간 정보를 포함한 `steps()`, `output::<T>()`, `error()`, `attributes()`, `waiting_for()`를 제공합니다. 대기 기록의 `timed_out()`은 타임아웃된 대기와 재개된 대기를 구분합니다.
 
 <!-- You may use `workflow::runs()` to read all recent runs, newest first. By default, Laravel returns up to 50 matches. Use `limit` to request more or fewer runs. For example, you may want to show only the last ten failed charges for a tenant: -->
-`workflow::runs()`를 사용하여 최근 실행을 최신순으로 모두 조회할 수 있습니다. 기본적으로 Laravel은 일치하는 실행을 최대 50개 반환합니다. 더 많거나 적은 수의 실행을 요청하려면 `limit`를 사용합니다. 예를 들어 특정 테넌트의 최근 실패한 결제 열 건만 표시할 수 있습니다:
+`workflow::runs()`를 사용하여 최근 실행을 최신순으로 모두 조회할 수 있습니다. 기본적으로 Laravel은 일치하는 실행을 최대 50개 반환합니다. 더 많거나 적은 수의 실행을 요청하려면 `limit`을 사용합니다. 예를 들어 특정 테넌트의 최근 실패한 결제 열 건만 표시할 수 있습니다:
 
 ```rust
 use laravel::workflow::{self, RunSummary, Status};
@@ -1017,7 +1017,7 @@ pub async fn failed_charges() -> laravel::Result<Vec<RunSummary>> {
 ```
 
 <!-- Each `RunSummary` includes the run's ID, workflow name, status, attributes, and timestamps. Pass `summary.id` to `workflow::find` when you need the steps, output, or error. -->
-각 `RunSummary`에는 실행 ID, 워크플로 이름, 상태, 속성 및 타임스탬프가 포함됩니다. 단계, 출력 또는 오류가 필요한 경우 `summary.id`을 `workflow::find`에 전달합니다.
+각 `RunSummary`에는 실행 ID, 워크플로 이름, 상태, 속성 및 타임스탬프가 포함됩니다. 단계, 출력 또는 오류가 필요한 경우 `summary.id`를 `workflow::find`에 전달합니다.
 
 <!-- Call `workflow::cancel(run_id)` to stop an active run and dispatch `RunCancelled`, matching the `workflow:cancel` command. Any currently executing step finishes, and no further steps start. You can optionally attach a reason that appears in `workflow:show`, `RunInfo::error()`, and the `RunCancelled` event: -->
 활성 실행을 중지하고 `RunCancelled`를 디스패치하려면 `workflow::cancel(run_id)`를 호출하세요. 이는 `workflow:cancel` 명령어와 같은 동작입니다. 현재 실행 중인 단계는 끝까지 진행되지만, 그 뒤의 단계는 시작하지 않습니다. 선택적으로 사유를 첨부할 수 있으며, 이 사유는 `workflow:show`, `RunInfo::error()`, `RunCancelled` 이벤트에 표시됩니다.
@@ -1027,7 +1027,7 @@ workflow::cancel(run_id).reason("the customer closed their account").await?;
 ```
 
 <!-- If a run failed during a service outage, you can retry it once the service recovers. `workflow::retry` queues the run again and reuses the results of completed steps. It returns `false` if the run doesn't exist, hasn't failed, or Laravel has purged its data: -->
-서비스 중단 중에 실행이 실패했다면 서비스가 복구된 후 재시도할 수 있습니다. `workflow::retry`는 실행을 다시 큐에 넣고 완료된 단계의 결과를 재사용합니다. 실행이 존재하지 않거나, 실패하지 않았거나, Laravel이 해당 데이터를 삭제한 경우 `false`을 반환합니다:
+서비스 중단 중에 실행이 실패했다면 서비스가 복구된 후 재시도할 수 있습니다. `workflow::retry`는 실행을 다시 큐에 넣고 완료된 단계의 결과를 재사용합니다. 실행이 존재하지 않거나, 실패하지 않았거나, Laravel이 해당 데이터를 삭제한 경우 `false`를 반환합니다:
 
 ```rust
 if !laravel::workflow::retry(run_id).await? {

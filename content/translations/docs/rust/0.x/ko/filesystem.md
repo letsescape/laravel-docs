@@ -172,7 +172,7 @@ AWS_URL=https://cdn.example.com
 `AWS_URL`은 [public file URLs](#file-urls)의 기본 URL(예: CDN 도메인)을 설정합니다. 파일을 공개적으로 읽을 수 있는지는 버킷 정책이 제어합니다. Laravel은 객체 ACL을 절대 변경하지 않으므로, 비공개 버킷의 공개 URL을 생성해도 파일이 노출되지 않습니다.
 
 <!-- Set `AWS_PREFIX` to store files under a prefix. With `AWS_PREFIX=team`, writing `reports/may.pdf` creates the object `team/reports/may.pdf`. Public and temporary URLs include `team/`, while listings return `reports/may.pdf`. -->
-접두사 아래에 파일을 저장하려면 `AWS_PREFIX`를 설정합니다. `AWS_PREFIX=team`로 설정한 경우 `reports/may.pdf`를 쓰면 `team/reports/may.pdf` 객체가 생성됩니다. 공개 URL과 임시 URL에는 `team/`가 포함되지만, 목록 조회 시에는 `reports/may.pdf`가 반환됩니다.
+접두사 아래에 파일을 저장하려면 `AWS_PREFIX`를 설정합니다. `AWS_PREFIX=team`으로 설정한 경우 `reports/may.pdf`를 쓰면 `team/reports/may.pdf` 객체가 생성됩니다. 공개 URL과 임시 URL에는 `team/`가 포함되지만, 목록 조회 시에는 `reports/may.pdf`가 반환됩니다.
 
 <!-- To configure another disk, add an `S3Disk` in `src/config/filesystems.rs`: -->
 다른 디스크를 설정하려면 `src/config/filesystems.rs`에 `S3Disk`를 추가합니다:
@@ -199,7 +199,7 @@ filesystems.add_disk(
 #### Timeouts
 
 <!-- By default, an S3 disk waits up to 3.1 seconds to open a connection, and once connected it has no request timeout. To cap how long S3 operations can wait, chain `connect_timeout` and `timeout` onto your `S3Disk` configuration: -->
-기본적으로 S3 디스크는 연결이 수립될 때까지 최대 3.1초 동안 기다리며, 연결된 후에는 요청 타임아웃이 없습니다. S3 작업의 대기 시간에 상한을 설정하려면 `S3Disk` 설정에 `connect_timeout`과 `timeout`를 체이닝합니다:
+기본적으로 S3 디스크는 연결이 수립될 때까지 최대 3.1초 동안 기다리며, 연결된 후에는 요청 타임아웃이 없습니다. S3 작업의 대기 시간에 상한을 설정하려면 `S3Disk` 설정에 `connect_timeout`과 `timeout`을 체이닝합니다:
 
 ```rust
 use laravel::config::filesystems::S3Disk;
@@ -407,7 +407,7 @@ let url = storage::temporary_url("invoices/1.pdf", 5.minutes()).await?;
 로컬 디스크에서는 Laravel이 `APP_KEY`로 URL에 서명하고 디스크의 [mount](#the-public-disk)에서 제공합니다. S3와 Laravel Cloud에서는 사전 서명된 URL이 브라우저를 버킷으로 직접 연결합니다.
 
 <!-- To generate a temporary URL that tells the browser to download the file instead of displaying it, call `temporary_url` on a `storage::download` response. You may also use `name` to suggest a filename and `content_type` to set the file's MIME type: -->
-브라우저에 파일을 표시하는 대신 다운로드하도록 지시하는 임시 URL을 생성하려면 `storage::download` 응답에서 `temporary_url`를 호출합니다. `name`로 파일 이름을 제안하고 `content_type`로 파일의 MIME 타입을 설정할 수도 있습니다:
+브라우저에 파일을 표시하는 대신 다운로드하도록 지시하는 임시 URL을 생성하려면 `storage::download` 응답에서 `temporary_url`을 호출합니다. `name`으로 파일 이름을 제안하고 `content_type`으로 파일의 MIME 타입을 설정할 수도 있습니다:
 
 ```rust
 let url = storage::download("invoices/1.pdf")?

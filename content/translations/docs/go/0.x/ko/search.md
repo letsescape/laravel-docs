@@ -670,7 +670,7 @@ return laravel.Options{
 ```
 
 <!-- Laravel embeds a model whenever it [syncs](#keeping-the-index-in-sync) (up to 100 rows per call). On the `database` engine, Laravel still embeds models after `model.Create` and after updates to tagged fields, saving the vector to the `embedding` column without triggering another sync. To embed rows that already exist, run [`search:import`](#importing-and-flushing). -->
-Laravel은 모델이 [syncs](#keeping-the-index-in-sync)될 때마다 임베딩합니다(호출당 최대 100개 행). `database` 엔진에서도 Laravel은 `model.Create` 후와 태그가 지정된 필드를 업데이트한 후에 모델을 임베딩하며, 추가 동기화를 트리거하지 않고 벡터를 `embedding` 컬럼에 저장합니다. 이미 존재하는 행을 임베딩하려면 [`search:import`](#importing-and-flushing)를 실행합니다.
+Laravel은 모델을 동기화할 때마다([syncs](#keeping-the-index-in-sync)) 임베딩을 생성합니다(호출당 최대 100개 행). `database` 엔진에서도 Laravel은 `model.Create` 후와 태그가 지정된 필드를 업데이트한 후에 모델을 임베딩하며, 추가 동기화를 트리거하지 않고 벡터를 `embedding` 컬럼에 저장합니다. 이미 존재하는 행을 임베딩하려면 [`search:import`](#importing-and-flushing)를 실행합니다.
 
 <a name="customizing-the-embedded-text"></a>
 <!-- #### Customizing the embedded text -->

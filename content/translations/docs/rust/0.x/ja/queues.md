@@ -809,7 +809,7 @@ impl ProcessPodcast {
 | `unique`、`unique_for` | [unique jobs](#unique-jobs)の重複したディスパッチを無視する | 重複を受け付ける |
 | `debounce_for`、`max_wait` | [debounced jobs](#debounced-jobs)の重複排除時間枠 | デバウンスなし |
 | `name = "podcasts.process"` | キューのペイロードに保存される安定した[job name](#job-names) | 型のパス |
-| `fail_when_missing_models` | [a model row is missing](#models-in-jobs)の場合にジョブを失敗させる | ジョブを削除する |
+| `fail_when_missing_models` | モデルの行がない場合（[a model row is missing](#models-in-jobs)）にジョブを失敗させる | ジョブを削除する |
 
 <!-- Job options are attached to the job type, so updating them applies to jobs already sitting on the queue once you deploy the new code. -->
 ジョブのオプションは型に紐付くため、新しいコードをデプロイするとキュー内の既存ジョブにも変更が適用されます。
@@ -1699,7 +1699,7 @@ laravel queue:clear redis --queue=emails
 `JobProcessed` と `JobFailed` はどちらも `JobInfo` 型の `event.job` を含み、`id`、`name`、`connection`、`queue`、1始まりの `attempt` 番号でジョブを表します。
 
 <!-- `JobProcessed` fires after every attempt with `event.duration` and `event.outcome`, which is one of `Succeeded`, `Released`, `Deleted`, `Debounced`, `MissingModels`, `Retrying`, or `Failed`. For `Retrying` and `Failed` outcomes, and for `Released` when a rate limit releases the job, `event.error` is `Some` with the error. Otherwise, `event.error` is `None`. A job the worker deleted because [a model's row was deleted](#models-in-jobs) reports `MissingModels`, so you may count or alert on those jobs without failing them. For example, this listener logs a warning whenever a job takes longer than 30 seconds: -->
-`JobProcessed`は各試行の後に発火し、`event.duration`と`event.outcome`を含みます。後者は`Succeeded`、`Released`、`Deleted`、`Debounced`、`MissingModels`、`Retrying`、`Failed`のいずれかです。結果が`Retrying`または`Failed`の場合、およびレート制限によってジョブがキューに戻されたときの`Released`の場合、`event.error`はエラーを含む`Some`になります。それ以外の場合、`event.error`は`None`になります。[a model's row was deleted](#models-in-jobs)が原因でワーカーが削除したジョブは`MissingModels`を報告するため、そのようなジョブを失敗させずにカウントしたり、アラートを出したりできます。たとえば、次のリスナはジョブに30秒を超える時間がかかるたびに警告をログに記録します。
+`JobProcessed`は各試行の後に発火し、`event.duration`と`event.outcome`を含みます。後者は`Succeeded`、`Released`、`Deleted`、`Debounced`、`MissingModels`、`Retrying`、`Failed`のいずれかです。結果が`Retrying`または`Failed`の場合、およびレート制限によってジョブがキューに戻されたときの`Released`の場合、`event.error`はエラーを含む`Some`になります。それ以外の場合、`event.error`は`None`になります。モデルの行が削除されたために（[a model's row was deleted](#models-in-jobs)）ワーカーが削除したジョブは`MissingModels`を報告するため、そのようなジョブを失敗させずにカウントしたり、アラートを出したりできます。たとえば、次のリスナはジョブに30秒を超える時間がかかるたびに警告をログに記録します。
 
 ```rust
 use laravel::event::{Event, listener};

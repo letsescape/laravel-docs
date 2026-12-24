@@ -106,8 +106,8 @@ let users: Vec<User> = active.order_by("id").limit(20).get().await?;
 | `first::<T>()` | 첫 번째 행 또는 `None` |
 | `first_or_fail::<T>()` | 첫 번째 행. 일치하는 행이 없으면 `404` |
 | `find::<T>(id)` | `id` 컬럼이 `id`와 같은 행 또는 `None` |
-| `find_or_fail::<T>(id)` | 지정된 `id`을 가진 행. 일치하는 행이 없으면 `404` |
-| `sole::<T>()` | 일치하는 유일한 행. 일치하는 행이 없으면 `404`로, 여러 행이 일치하면 `500`로 실패 |
+| `find_or_fail::<T>(id)` | 지정된 `id`를 가진 행. 일치하는 행이 없으면 `404` |
+| `sole::<T>()` | 일치하는 유일한 행. 일치하는 행이 없으면 `404`로, 여러 행이 일치하면 `500`으로 실패 |
 | `value::<T>(column)` | 첫 번째 행의 한 컬럼 또는 `None` |
 | `pluck::<T>(column)` | 모든 행의 한 컬럼을 `Vec<T>`로 반환 |
 | `exists()` | 일치하는 행이 있는지 여부 |
@@ -141,7 +141,7 @@ pub async fn show(Params(id): Params<i64>) -> laravel::Result<Json<User>> {
 ```
 
 <!-- To return a `404` when no row matches another condition, use `first_or_fail`: -->
-다른 조건과 일치하는 행이 없을 때 `404`을 반환하려면 `first_or_fail`을 사용합니다:
+다른 조건과 일치하는 행이 없을 때 `404`를 반환하려면 `first_or_fail`을 사용합니다:
 
 ```rust
 let user: User = db::table("users")
@@ -194,7 +194,7 @@ let rating: Option<f64> = db::table("reviews").avg("stars").await?;
 ### Chunking and streaming
 
 <!-- When you need to work through thousands of rows, you don't want them all in memory at once. `chunk_by_id` returns a stream of pages of rows ordered by a unique, non-null key, such as an integer, UUID, ULID, or string. Each page starts after the last key of the previous one, so the loop may update or delete the rows it reads: -->
-수천 개의 행을 처리해야 할 때는 모든 행을 한 번에 메모리에 올리지 않는 것이 좋습니다. `chunk_by_id`은 정수, UUID, ULID 또는 문자열과 같이 고유하고 null이 아닌 키를 기준으로 정렬된 행의 페이지 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음에서 시작하므로 반복문에서 읽은 행을 업데이트하거나 삭제할 수 있습니다:
+수천 개의 행을 처리해야 할 때는 모든 행을 한 번에 메모리에 올리지 않는 것이 좋습니다. `chunk_by_id`는 정수, UUID, ULID 또는 문자열과 같이 고유하고 null이 아닌 키를 기준으로 정렬된 행의 페이지 스트림을 반환합니다. 각 페이지는 이전 페이지의 마지막 키 다음에서 시작하므로 반복문에서 읽은 행을 업데이트하거나 삭제할 수 있습니다:
 
 ```rust
 use laravel::db::{self, col, values};
@@ -369,10 +369,10 @@ where "published" = $1
 여러 `filter` 호출은 `and`로 결합되며 생성되는 SQL에서 각 호출은 별도의 괄호로 감싸집니다. 이렇게 분리되므로 한 `filter` 안의 `or`(`|`)가 다른 `filter`로 추가한 조건을 우회하지 않습니다.
 
 <!-- A condition is a value, so you may name it, pass it to a function, and build it in a loop. To match any condition in a list, use `db::any`. To match every condition, use `db::all`. -->
-조건은 값이므로 이름을 붙이거나 함수에 전달하고 반복문에서 만들 수 있습니다. 목록의 조건 중 하나라도 일치시키려면 `db::any`을 사용합니다. 모든 조건을 일치시키려면 `db::all`을 사용합니다.
+조건은 값이므로 이름을 붙이거나 함수에 전달하고 반복문에서 만들 수 있습니다. 목록의 조건 중 하나라도 일치시키려면 `db::any`를 사용합니다. 모든 조건을 일치시키려면 `db::all`을 사용합니다.
 
 <!-- On a search form, you usually want to skip fields the user left blank. `eq_if_some` and `contains_if_some` apply `eq` and `contains` only when you supply a value. For `None`, they return `None`, which `filter` skips. -->
-검색 폼에서는 보통 사용자가 비워 둔 필드를 건너뜁니다. `eq_if_some`과 `contains_if_some`은 값을 제공한 경우에만 각각 `eq`와 `contains`을 적용합니다. `None`인 경우에는 `None`를 반환하며, `filter`은 이를 건너뜁니다.
+검색 폼에서는 보통 사용자가 비워 둔 필드를 건너뜁니다. `eq_if_some`과 `contains_if_some`은 값을 제공한 경우에만 각각 `eq`와 `contains`를 적용합니다. `None`인 경우에는 `None`을 반환하며, `filter`는 이를 건너뜁니다.
 
 <!-- For example, this handler reads its filters from the [query string](requests.md#query-string-input). A request to `/users?role=admin&name=Taylor` finds admins whose names contain "Taylor". If you supply both a name and an email address, `db::any_present` joins those conditions with `or`. If you supply neither, Laravel filters only by role: -->
 예를 들어 이 핸들러는 [query string](requests.md#query-string-input)에서 필터를 읽습니다. `/users?role=admin&name=Taylor`에 대한 요청은 이름에 "Taylor"가 포함된 관리자를 찾습니다. 이름과 이메일 주소를 모두 제공하면 `db::any_present`가 해당 조건을 `or`로 결합합니다. 어느 것도 제공하지 않으면 Laravel은 역할로만 필터링합니다:
@@ -405,7 +405,7 @@ pub async fn index(
 ```
 
 <!-- An empty search form shows everyone. In contrast, `db::any` with no conditions matches no rows. `db::all` with no conditions matches every row. -->
-검색 폼이 비어 있으면 모든 사용자가 표시됩니다. 반면 조건이 없는 `db::any`은 어떤 행과도 일치하지 않습니다. 조건이 없는 `db::all`은 모든 행과 일치합니다.
+검색 폼이 비어 있으면 모든 사용자가 표시됩니다. 반면 조건이 없는 `db::any`는 어떤 행과도 일치하지 않습니다. 조건이 없는 `db::all`은 모든 행과 일치합니다.
 
 <a name="lists-and-ranges"></a>
 <!-- ### Lists and ranges -->
@@ -652,7 +652,7 @@ db::table("documents")
 ```
 
 <!-- `similar_to(column, embedding, min_similarity)` filters to rows whose similarity to the target is at least `min_similarity`, ordering the closest matches first. Cosine similarity ranges from -1 to 1, where vectors pointing in the same direction score 1, perpendicular vectors score 0, and opposite vectors score -1. Passing a plain string generates and caches the search embedding automatically: -->
-`similar_to(column, embedding, min_similarity)`는 대상과의 유사도가 `min_similarity` 이상인 행을 필터링하고 가장 유사한 결과부터 정렬합니다. 코사인 유사도의 범위는 -1부터 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 서로 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩이 자동으로 생성되고 캐시됩니다:
+`similar_to(column, embedding, min_similarity)`는 대상과의 유사도가 `min_similarity` 이상인 행만 남기고 가장 유사한 결과부터 정렬합니다. 코사인 유사도의 범위는 -1부터 1까지이며, 같은 방향을 가리키는 벡터의 점수는 1, 서로 수직인 벡터의 점수는 0, 반대 방향인 벡터의 점수는 -1입니다. 일반 문자열을 전달하면 검색 임베딩이 자동으로 생성되고 캐시됩니다:
 
 ```rust
 #[derive(db::FromRow)]
@@ -682,7 +682,7 @@ let documents: Vec<Document> = db::table("documents")
 ```
 
 <!-- The embedding you search with must have as many dimensions as the column. For more control, `col("embedding").cosine_distance(...)` accepts either a string or a vector and returns an expression you may select, filter, and order by. To learn more about generating, caching, and querying embeddings, check out the [AI SDK guide](ai.md#querying-embeddings). -->
-검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 더 세밀하게 제어하려면 문자열 또는 벡터를 받아 선택, 필터링, 정렬에 사용할 수 있는 표현식을 반환하는 `col("embedding").cosine_distance(...)`을 사용합니다. 임베딩의 생성, 캐싱, 쿼리에 대한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)을 참고하세요.
+검색에 사용하는 임베딩의 차원 수는 컬럼의 차원 수와 같아야 합니다. 더 세밀하게 제어하려면 문자열 또는 벡터를 받아 선택, 필터링, 정렬에 사용할 수 있는 표현식을 반환하는 `col("embedding").cosine_distance(...)`를 사용합니다. 임베딩의 생성, 캐싱, 쿼리에 대한 자세한 내용은 [AI SDK guide](ai.md#querying-embeddings)를 참고하세요.
 
 <a name="ordering-grouping-limit-and-offset"></a>
 <!-- ## Ordering, grouping, limit, and offset -->

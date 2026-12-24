@@ -118,7 +118,7 @@ Laravel에는 기본 활성화된 `inertia` Cargo 기능으로 Inertia 지원이
 > This guide covers how Inertia integrates with Laravel and its most common features. For complete details on client-side features such as persistent layouts, manual visits, scroll management, and Vue or Svelte adapters, check out the [Inertia documentation](https://laravel.com/inertia/docs).
 -->
 > [!NOTE]
-> 이 가이드에서는 Inertia가 Laravel과 통합되는 방식과 가장 일반적으로 사용되는 기능을 다룹니다. 지속 레이아웃, 수동 방문, 스크롤 관리, Vue 또는 Svelte 어댑터 등 클라이언트 측 기능에 대한 자세한 내용은 [Inertia documentation](https://laravel.com/inertia/docs)를 확인하세요.
+> 이 가이드에서는 Inertia가 Laravel과 통합되는 방식과 가장 일반적으로 사용되는 기능을 다룹니다. 지속 레이아웃, 수동 방문, 스크롤 관리, Vue 또는 Svelte 어댑터 등 클라이언트 측 기능에 대한 자세한 내용은 [Inertia documentation](https://laravel.com/inertia/docs)을 확인하세요.
 
 <a name="the-inertia-middleware"></a>
 <!-- ## The Inertia middleware -->
@@ -675,7 +675,7 @@ pub async fn store(
 > To learn more about file uploads, resetting fields, dirty state, and other client-side form options, check out the [Inertia forms documentation](https://laravel.com/inertia/docs/forms).
 -->
 > [!NOTE]
-> 파일 업로드, 필드 초기화, 변경 상태 및 기타 클라이언트 측 폼 옵션에 대해 자세히 알아보려면 [Inertia forms documentation](https://laravel.com/inertia/docs/forms)를 확인하세요.
+> 파일 업로드, 필드 초기화, 변경 상태 및 기타 클라이언트 측 폼 옵션에 대해 자세히 알아보려면 [Inertia forms documentation](https://laravel.com/inertia/docs/forms)을 확인하세요.
 
 <a name="validation-errors"></a>
 <!-- ### Validation errors -->
@@ -1161,7 +1161,7 @@ SSR 서버에 접근할 수 없거나 렌더링에 실패하면 일반 클라이
 ## Inspecting requests with DevTools
 
 <!-- Use the [Inertia DevTools extension](https://laravel.com/inertia/docs/devtools) to inspect the props, status, and matched route for a visit. To start recording, set `INERTIA_DEVTOOLS_ENABLED=true` in `.env` and restart the application. Open the app on `localhost` or `127.0.0.1`, then select the **Inertia** tab in your browser's developer tools. -->
-[Inertia DevTools extension](https://laravel.com/inertia/docs/devtools)를 사용하여 방문의 props, 상태 및 일치하는 라우트를 확인합니다. 기록을 시작하려면 `.env`에서 `INERTIA_DEVTOOLS_ENABLED=true`를 설정하고 애플리케이션을 다시 시작합니다. `localhost` 또는 `127.0.0.1`에서 애플리케이션을 연 다음 브라우저 개발자 도구에서 **Inertia** 탭을 선택합니다.
+[Inertia DevTools extension](https://laravel.com/inertia/docs/devtools)을 사용하여 방문의 props, 상태 및 일치하는 라우트를 확인합니다. 기록을 시작하려면 `.env`에서 `INERTIA_DEVTOOLS_ENABLED=true`를 설정하고 애플리케이션을 다시 시작합니다. `localhost` 또는 `127.0.0.1`에서 애플리케이션을 연 다음 브라우저 개발자 도구에서 **Inertia** 탭을 선택합니다.
 
 <!-- Laravel records only when `APP_ENV=local` and the browser connects over loopback. It keeps recent entries in memory and does not record request bodies or credential headers. For client-side details such as visit grouping, run the Vite development server. -->
 Laravel은 `APP_ENV=local`이고 브라우저가 루프백을 통해 연결된 경우에만 기록합니다. 최근 항목은 메모리에 보관하며 요청 본문이나 인증 정보 헤더는 기록하지 않습니다. 방문 그룹화와 같은 클라이언트 측 세부 정보를 확인하려면 Vite 개발 서버를 실행합니다.

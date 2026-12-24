@@ -326,7 +326,7 @@ pub struct User {
 ```
 
 <!-- If you don't need a dedicated struct, fields may also use `Json<Vec<T>>`, `Json<HashMap<K, V>>`, or `serde_json::Value`. You can pass a plain `T` or `&T` to a `Json<T>` column in `create!`, `update!`, and fill structs, so a form's `tags: Vec<String>` validated with `each(..)` fills a `tags: Json<Vec<String>>` column. -->
-전용 구조체가 필요하지 않다면 필드에 `Json<Vec<T>>`, `Json<HashMap<K, V>>` 또는 `serde_json::Value`를 사용할 수도 있습니다. `create!`, `update!` 및 fill 구조체에서 `Json<T>` 컬럼에 일반 `T` 또는 `&T`를 전달할 수 있으므로, `each(..)`로 유효성을 검증한 폼의 `tags: Vec<String>`로 `tags: Json<Vec<String>>` 컬럼을 채울 수 있습니다.
+전용 구조체가 필요하지 않다면 필드에 `Json<Vec<T>>`, `Json<HashMap<K, V>>` 또는 `serde_json::Value`를 사용할 수도 있습니다. `create!`, `update!` 및 fill 구조체에서 `Json<T>` 컬럼에 일반 `T` 또는 `&T`를 전달할 수 있으므로, `each(..)`로 유효성을 검증한 폼의 `tags: Vec<String>`으로 `tags: Json<Vec<String>>` 컬럼을 채울 수 있습니다.
 
 <!-- To fill a JSON column from a form, mark its struct `#[laravel::input]` instead of deriving `Deserialize`. Each field can then have its own [validation rules](validation.md#nested-objects): -->
 폼의 데이터로 JSON 컬럼을 채우려면 해당 구조체에 `Deserialize`를 derive하는 대신 `#[laravel::input]`를 지정하세요. 그러면 각 필드에 개별적으로 [validation rules](validation.md#nested-objects)를 지정할 수 있습니다:
@@ -1030,7 +1030,7 @@ route.get("/authors/{author}/posts/{post}", posts::show).scope_bindings();
 ```
 
 <!-- In this handler, extract `post: Post` and look up the author with `request.model::<User>("author").await?`. If you use a parent parameter name that matches neither the parent model's parameter name nor a `#[belongs_to]` relationship on the child, Laravel cannot match the two models and binds the child without scoping. -->
-이 핸들러에서 `post: Post`을 추출하고 `request.model::<User>("author").await?`로 작성자를 조회합니다. 부모 파라미터 이름이 부모 모델의 파라미터 이름이나 자식의 `#[belongs_to]` 연관관계와 모두 일치하지 않으면 Laravel은 두 모델을 매칭할 수 없으므로 스코프를 적용하지 않고 자식을 바인딩합니다.
+이 핸들러에서 `post: Post`를 추출하고 `request.model::<User>("author").await?`로 작성자를 조회합니다. 부모 파라미터 이름이 부모 모델의 파라미터 이름과도, 자식의 `#[belongs_to]` 연관관계와도 일치하지 않으면 Laravel은 두 모델을 매칭할 수 없으므로 스코프를 적용하지 않고 자식을 바인딩합니다.
 
 <!-- If two bound models share multiple relationships and none matches the parameter names, Laravel responds with a `500` error listing the ambiguous relationships. If the handler binds both models and no relationship exists between them, Laravel also responds with a `500` error instead of binding a record the parent does not own. When the preceding parameter is a plain parameter rather than a bound model, such as `/locales/{locale}/posts/{post}`, the child binds without scoping. -->
 바인딩된 두 모델이 여러 연관관계를 공유하고 그중 어느 것도 파라미터 이름과 일치하지 않으면 Laravel은 모호한 연관관계를 나열하는 `500` 오류를 응답합니다. 핸들러가 두 모델을 모두 바인딩하고 두 모델 사이에 연관관계가 없는 경우에도 Laravel은 부모가 소유하지 않은 레코드를 바인딩하는 대신 `500` 오류를 응답합니다. `/locales/{locale}/posts/{post}`처럼 앞에 오는 파라미터가 바인딩된 모델이 아닌 일반 파라미터인 경우에는 자식이 스코프 없이 바인딩됩니다.
