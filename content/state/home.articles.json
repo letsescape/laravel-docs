@@ -1,12 +1,6 @@
 {
   "locales": {
     "ja": {
-      "https://laravel.com/laravel-blog.post.885": {
-        "title": {
-          "output": "fe670c56b056c44e9c3838e2aeb3843c9b8cbb4813df9e38c115e76dde29b652",
-          "source": "802e23ee6c2f15eae66075c3a7f0198e5b54274e8c25aadd881ee8a1e87cf5d2"
-        }
-      },
       "https://laravel.com/laravel-blog.post.888": {
         "title": {
           "output": "c5f988f6e538f8114a3b43f670acdd4b43bc0b5401790fd20e64e9e6727d3077",
@@ -18,15 +12,15 @@
           "output": "2a537a01befd4876605fa16ee7a7444206df5ea5ffef64caf46bbba3b4dc6d19",
           "source": "ed618df733a8f6bb89860699555cf1690d8a6518c8a7f9f2946ee4c86dbcb760"
         }
+      },
+      "https://laravel.com/laravel-blog.post.890": {
+        "title": {
+          "output": "d7ed9e33c66085974ba4273335952547c96365a0baebbb7ebcb67ed2d3ac2f40",
+          "source": "48c93a5f574eefa8f5774407a921e2e390b903b10094c0dbf03e166bb0e27245"
+        }
       }
     },
     "ko": {
-      "https://laravel.com/laravel-blog.post.885": {
-        "title": {
-          "output": "db3917ae0671c3cba504291ccb1fa2f9c4e1d1f9e5f438c7979eb9c6aba1447e",
-          "source": "802e23ee6c2f15eae66075c3a7f0198e5b54274e8c25aadd881ee8a1e87cf5d2"
-        }
-      },
       "https://laravel.com/laravel-blog.post.888": {
         "title": {
           "output": "c4f2c87c5c6cfca86720559057bb49ea5a700ff7e74e63ea9b90ed4eddccca1d",
@@ -38,11 +32,17 @@
           "output": "4840e4d6bc448b4d5cb92a1861c6549b0844cf47cf170c02018619dad3f7d906",
           "source": "ed618df733a8f6bb89860699555cf1690d8a6518c8a7f9f2946ee4c86dbcb760"
         }
+      },
+      "https://laravel.com/laravel-blog.post.890": {
+        "title": {
+          "output": "a7687e3a8a2e47778993657bf81f64a19d309ee4e75456584addc9edb3f73762",
+          "source": "48c93a5f574eefa8f5774407a921e2e390b903b10094c0dbf03e166bb0e27245"
+        }
       }
     }
   },
   "policy": 1,
-  "revision": "74d38654f9bcf2b27a8ba2eea93add55b7c475c9a10fe728574f8ba0b1fa810f",
-  "snapshot_hash": "9f7ef75e1e77e241bc93629a8ea9db3c1ad5b6afa2d76f52409f45f8858f840a",
-  "source_hash": "74d38654f9bcf2b27a8ba2eea93add55b7c475c9a10fe728574f8ba0b1fa810f"
+  "revision": "bc27b11af144f178d98377ddcbccb0f540a6fa134cb98d4a62349449ad471188",
+  "snapshot_hash": "41b2da15fb38b3bf5a898feb0fe8ac55c1ac602517c7f702b08e6d27e13cc4bd",
+  "source_hash": "bc27b11af144f178d98377ddcbccb0f540a6fa134cb98d4a62349449ad471188"
 }

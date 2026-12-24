@@ -1,5 +1,12 @@
 [
   {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.890",
+    "publishedAt": "2026-12-23T14:05:00+00:00",
+    "title": "スプレッドシートを減らし、Laraconをもっと",
+    "url": "https://laravel.com/blog/fewer-spreadsheets-more-laracon"
+  },
+  {
     "author": "Abby Gilson",
     "id": "https://laravel.com/laravel-blog.post.889",
     "publishedAt": "2026-12-22T15:00:00+00:00",
@@ -12,12 +19,5 @@
     "publishedAt": "2026-12-18T16:11:00+00:00",
     "title": "Conimex ITがLaravel Boostを使って10日間で3つの機能をリリースした方法",
     "url": "https://laravel.com/blog/conimex-it-three-features-ten-days-laravel-boost"
-  },
-  {
-    "author": "André Valentin",
-    "id": "https://laravel.com/laravel-blog.post.885",
-    "publishedAt": "2026-12-14T19:56:00+00:00",
-    "title": "Laravelにおける耐量子暗号：現状",
-    "url": "https://laravel.com/blog/post-quantum-cryptography-at-laravel-where-we-stand"
   }
 ]

@@ -1,5 +1,12 @@
 [
   {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.890",
+    "publishedAt": "2026-12-23T14:05:00+00:00",
+    "title": "Fewer spreadsheets, more Laracon",
+    "url": "https://laravel.com/blog/fewer-spreadsheets-more-laracon"
+  },
+  {
     "author": "Abby Gilson",
     "id": "https://laravel.com/laravel-blog.post.889",
     "publishedAt": "2026-12-22T15:00:00+00:00",

@@ -1,5 +1,12 @@
 [
   {
+    "author": "Sam",
+    "id": "https://laravel.com/laravel-blog.post.890",
+    "publishedAt": "2026-12-23T14:05:00+00:00",
+    "title": "스프레드시트는 줄이고, Laracon은 더 많이",
+    "url": "https://laravel.com/blog/fewer-spreadsheets-more-laracon"
+  },
+  {
     "author": "Abby Gilson",
     "id": "https://laravel.com/laravel-blog.post.889",
     "publishedAt": "2026-12-22T15:00:00+00:00",
@@ -12,12 +19,5 @@
     "publishedAt": "2026-12-18T16:11:00+00:00",
     "title": "Conimex IT가 Laravel Boost로 10일 만에 기능 3개를 출시한 방법",
     "url": "https://laravel.com/blog/conimex-it-three-features-ten-days-laravel-boost"
-  },
-  {
-    "author": "André Valentin",
-    "id": "https://laravel.com/laravel-blog.post.885",
-    "publishedAt": "2026-12-14T19:56:00+00:00",
-    "title": "Laravel의 양자내성 암호: 현재 상황",
-    "url": "https://laravel.com/blog/post-quantum-cryptography-at-laravel-where-we-stand"
   }
 ]
