@@ -169,11 +169,26 @@ export const assertSafeHtmlElement = (node, filePath = '<Markdown>') => {
   }
 };
 
+const normalizeTableWrapper = (node) => {
+  if (node.tagName !== 'div' || node.properties?.style !== 'overflow-x: auto; white-space: nowrap;') {
+    return;
+  }
+  const content = node.children.filter(
+    (child) => child.type !== 'comment' && !(child.type === 'text' && !child.value.trim()),
+  );
+  if (content.length === 1 && content[0].tagName === 'table') {
+    delete node.properties.style;
+    node.properties.className ??= [];
+    node.properties.className.push('nowrap-table');
+  }
+};
+
 export default function safeHtmlPlugin() {
   return (tree, file) => {
     const filePath = String(file.path || '<Markdown>');
     const listIds = new Set();
     visit(tree, 'element', (node) => {
+      normalizeTableWrapper(node);
       assertSafeHtmlElement(node, filePath);
       const id = node.properties?.id;
       if (node.tagName !== 'div' || (id !== 'collection-method-list' && id !== 'software-list')) return;

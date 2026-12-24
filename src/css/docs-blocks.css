@@ -154,6 +154,10 @@
     white-space: normal;
   }
 
+  .theme-doc-markdown .nowrap-table .docs-table-scroll :is(table, code) {
+    white-space: nowrap;
+  }
+
   .theme-doc-markdown .docs-table-scroll th {
     vertical-align: bottom;
     color: var(--docs-muted-text);

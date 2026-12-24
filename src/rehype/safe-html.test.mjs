@@ -47,6 +47,24 @@ test('keeps the first list anchor and styles repeated lists without duplicate ID
   }
 });
 
+test('replaces the upstream table wrapper style with a class and keeps HTML checks', async () => {
+  const style = 'overflow-x: auto; white-space: nowrap;';
+  const table = '<table><tr><td>Model</td></tr></table>';
+  const tree = await parse(
+    `<div class="other" style="${style}">\n<!-- source -->\n${table}\n</div>`,
+  );
+  assert.deepEqual(tree.children[0].properties, {className: ['other', 'nowrap-table']});
+
+  for (const markdown of [
+    `<div style="${style}">text</div>`,
+    `<div style="${style} position: fixed;">${table}</div>`,
+    `<div style="${style}" onclick="alert(1)">${table}</div>`,
+    `<div style="${style}"><table onmouseover="alert(1)"></table></div>`,
+  ]) {
+    await assert.rejects(() => parse(markdown), /unsafe raw HTML/, markdown);
+  }
+});
+
 test('rejects active and embedding elements after HTML parsing', async () => {
   for (const markdown of [
     '<script src="https://example.com/payload.js"></script>',
