@@ -885,7 +885,7 @@ assert!(import.failed_at.is_some());
 <a name="fakes"></a>
 ## Fakes
 
-Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`.
+Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each fake function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`.
 
 Check out each subsystem's testing guide for its fake and assertion API:
 
@@ -896,6 +896,7 @@ Check out each subsystem's testing guide for its fake and assertion API:
 - [HTTP client](http-client.md#testing) (`client::fake`)
 - [Mail](mail.md#testing) (`mail::fake`)
 - [Notifications](notifications.md#testing) (`notification::fake`)
+- [Pauses](tasks.md#testing-pauses) (`task::fake_sleep`)
 - [Processes](processes.md#testing) (`process::fake`)
 - [Queues](queues.md#testing) (`queue::fake`)
 - [SMS](sms.md#testing) (`sms::fake`)

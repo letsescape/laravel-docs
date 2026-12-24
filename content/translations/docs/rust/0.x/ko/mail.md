@@ -50,14 +50,16 @@ Laravel은 SMTP 전송기를 기본 제공하지 않습니다. 애플리케이�
 | `MAIL_MAILER` | The default mailer | `log` |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't set its own | `hello@example.com`, named after `APP_NAME` |
 | `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The default queue connection and queue |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | How many times a worker tries each [queued email](#queueing-mail), and the seconds between tries, separated by commas | `3` and `10,60` |
 | `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
 -->
 | 변수 | 설정 대상 | 기본값 |
 | --- | --- | --- |
 | `MAIL_MAILER` | 기본 메일러 | `log` |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 별도로 설정하지 않은 모든 이메일의 발신자 | `hello@example.com`, 이름은 `APP_NAME`에서 따옴 |
-| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)이(가) 전달되는 위치 | 기본 큐 연결 및 큐 |
-| `MAIL_LOGO_URL` | [email header](#mail-views)의 이미지 | 없음. 따라서 헤더에 `APP_NAME` 표시 |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 직접 설정하지 않은 모든 이메일의 발신자 | `hello@example.com`, 이름은 `APP_NAME`을 따름 |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)이 들어갈 위치 | 기본 큐 연결과 큐 |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | 워커가 각 [queued email](#queueing-mail)을 시도하는 횟수와 시도 사이의 간격(초). 간격은 쉼표로 구분 | `3` 및 `10,60` |
+| `MAIL_LOGO_URL` | [email header](#mail-views)에 표시할 이미지 | 없음. 따라서 헤더에 `APP_NAME`이 표시됨 |
 
 <a name="mailers"></a>
 <!-- ### Mailers -->
@@ -233,6 +235,31 @@ pub struct OrderShipped {
 pub struct OrderShipped {
     pub order_id: i64,
     pub url: String,
+}
+```
+
+<!-- When the subject depends on more than its placeholders, such as a condition or a [plural](localization.md#plurals), write a method and name it as the `subject`: -->
+조건이나 [plural](localization.md#plurals)처럼 플레이스홀더 외의 요소에 따라 제목이 달라지는 경우, 메서드를 작성하고 이를 `subject`로 지정합니다:
+
+```rust
+use laravel::lang;
+
+#[derive(Mailable)]
+#[mail(subject = Self::subject)]
+pub struct CartReminder {
+    pub name: String,
+    pub items: u32,
+}
+
+impl CartReminder {
+    fn subject(&self) -> String {
+        lang::choice!(
+            self.items,
+            ":name, you left :count item in your cart",
+            ":name, you left :count items in your cart",
+            name = self.name,
+        )
+    }
 }
 ```
 
@@ -677,6 +704,25 @@ mail::to(&order.user)
     .await?;
 ```
 
+<!-- A worker tries to send each queued email three times. It waits 10 seconds before the second try and a minute before the third. If your mail provider is down for longer than that, the email becomes a [failed job](queues.md#failed-jobs), and the customer doesn't receive it. To keep trying for longer, set `MAIL_TRIES` and `MAIL_BACKOFF` in `.env`. These variables cover all queued email, including the password reset and verification emails that Laravel sends: -->
+워커는 큐에 추가된 각 이메일의 발송을 세 번 시도합니다. 두 번째 시도 전에는 10초, 세 번째 시도 전에는 1분을 기다립니다. 메일 프로바이더의 장애가 그보다 오래 지속되면 이메일은 [failed job](queues.md#failed-jobs)이 되고 고객에게 전달되지 않습니다. 더 오래 재시도하려면 `.env`에서 `MAIL_TRIES`와 `MAIL_BACKOFF`를 설정합니다. 이 변수는 Laravel이 보내는 비밀번호 재설정 및 인증 이메일을 포함하여 큐에 추가된 모든 이메일에 적용됩니다:
+
+```ini
+MAIL_TRIES=8
+MAIL_BACKOFF=10,60,600
+```
+
+<!-- With these values, the worker waits 10 seconds, then a minute, then 10 minutes before each remaining try. To choose different values for one email, call `tries` and `backoff` when you queue it: -->
+이 값을 사용하면 워커는 10초, 그다음에는 1분, 이후 남은 각 시도 전에는 10분을 기다립니다. 특정 이메일에 다른 값을 사용하려면 큐에 추가할 때 `tries`와 `backoff`를 호출합니다:
+
+```rust
+mail::to(&order.user)
+    .queue(OrderShipped::new(order)?)
+    .tries(5)
+    .backoff([30.seconds(), 5.minutes()])
+    .await?;
+```
+
 <!-- Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. Like every job, the email waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it. -->
 Laravel은 큐에 넣을 때 메일을 렌더링하고 애플리케이션 키로 암호화하므로 비밀번호 재설정 링크와 기타 비밀 값이 큐에서도 보호됩니다. 모든 잡과 마찬가지로 현재 [database transaction](queues.md#database-transactions)의 커밋을 기다리며 롤백하면 메일을 폐기합니다.
 
@@ -897,6 +943,17 @@ impl Transport for PostmarkTransport {
 
 <!-- The transport receives an email that Laravel has already rendered and validated. Return provider errors from `send` so queue workers retry failed deliveries. A `4xx` response from `ensure_successful`, other than `408`, `409`, or `429`, fails the email immediately without retrying because repeating the request would receive the same rejection. -->
 전송기는 Laravel이 렌더링과 검증을 마친 메일을 받습니다. 큐 워커가 배달 실패를 재시도하도록 `send`에서 프로바이더 오류를 반환하세요. `ensure_successful`가 받은 `4xx` 응답 중 `408`, `409`, `429` 이외의 응답은 다시 보내도 똑같이 거절되므로 재시도 없이 즉시 실패합니다.
+
+<!-- Some providers accept the request with a `200` response, then report in its body that they can't deliver the email, such as when the recipient's address has bounced before. To fail those emails without retrying, return a `laravel::queue::Refused` error. For example, if the provider's response has a `bounced` field, `send` may check it before it returns the message's ID: -->
+일부 프로바이더는 `200` 응답으로 요청을 수락한 후, 수신자의 주소로 보낸 이메일이 이전에 반송된 경우처럼 이메일을 전달할 수 없다는 사실을 응답 본문에 표시합니다. 이러한 이메일을 재시도하지 않고 실패 처리하려면 `laravel::queue::Refused` 오류를 반환합니다. 예를 들어 프로바이더의 응답에 `bounced` 필드가 있다면, `send`에서 메시지 ID를 반환하기 전에 이 필드를 확인할 수 있습니다:
+
+```rust
+use laravel::queue::Refused;
+
+if accepted.bounced {
+    return Err(Refused::new("the recipient's address bounced").into());
+}
+```
 
 <!-- Register the transport driver and add a mailer for it in `src/app.rs`. The driver factory runs lazily on the mailer's first send (if you are shipping a reusable transport as a crate, register it inside a [service provider](packages.md#service-providers) instead): -->
 `src/app.rs`에서 전송 드라이버를 등록하고 해당 드라이버용 메일러를 추가하세요. 드라이버 팩토리는 메일러의 첫 발송 시 지연 실행됩니다. 전송기를 재사용 가능한 크레이트로 배포한다면 [service provider](packages.md#service-providers) 안에서 등록하세요.

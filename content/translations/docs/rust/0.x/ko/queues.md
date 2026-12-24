@@ -48,6 +48,9 @@
     - [Pausing queues](#pausing-queues)
     - [Counting jobs](#counting-jobs)
 - [Failed jobs](#failed-jobs)
+    - [Retrying failed jobs](#retrying-failed-jobs)
+    - [Deleting failed jobs](#deleting-failed-jobs)
+    - [Clearing queues](#clearing-queues)
 - [Events](#events)
 - [Writing a driver](#writing-a-driver)
 - [Testing](#testing)
@@ -1652,6 +1655,10 @@ if let Some(sizes) = queue::manager().sizes("database", "emails").await? {
 laravel queue:failed
 ```
 
+<a name="retrying-failed-jobs"></a>
+<!-- ### Retrying failed jobs -->
+### Retrying failed jobs
+
 <!-- To retry a failed job, pass its ID to `queue:retry`, or pass `all` to retry every failed job. Retried jobs are pushed back onto their original connection and queue with a fresh attempt count: -->
 실패한 잡을 재시도하려면 `queue:retry`에 ID를 전달하거나 `all`로 모두 재시도하세요. 재시도한 잡은 시도 횟수를 초기화하고 원래 연결과 큐에 다시 넣습니다.
 
@@ -1663,6 +1670,35 @@ laravel queue:retry all
 <!-- When you retry a [unique job](#unique-jobs), Laravel takes a fresh lock. If another dispatch holds the lock, `queue:retry` leaves the failed job in place so you can retry it later. -->
 [unique job](#unique-jobs)을 재시도하면 Laravel은 새로 락을 획득합니다. 다른 디스패치가 락을 보유하고 있으면 `queue:retry`는 실패한 잡을 그대로 두므로 나중에 재시도할 수 있습니다.
 
+<a name="retrying-from-application-code"></a>
+<!-- #### Retrying from application code -->
+#### Retrying from application code
+
+<!-- Sometimes you may want to retry a job without shell access. For example, an operations page might list failed imports beside a "Retry" button for your support team. In the button's handler, pass the job's ID to `queue::retry`, which returns `false` when no failed job has that ID, such as when a teammate has already retried it: -->
+때로는 셸에 접근하지 않고 잡을 재시도해야 할 수 있습니다. 예를 들어 운영 페이지에서 실패한 가져오기 작업을 나열하고 지원팀을 위한 "Retry" 버튼을 각 항목 옆에 표시할 수 있습니다. 버튼의 핸들러에서 잡의 ID를 `queue::retry`에 전달합니다. 해당 ID를 가진 실패한 잡이 없으면, 예를 들어 팀원이 이미 재시도한 경우에는 `false`를 반환합니다:
+
+```rust
+use laravel::queue::{self, JobId};
+
+pub async fn retry(Params(id): Params<JobId>) -> laravel::Result<Redirect> {
+    if !queue::retry(id).await? {
+        return Err(laravel::abort(404));
+    }
+
+    Ok(Redirect::back())
+}
+```
+
+<!-- To build the list itself, query the `failed_jobs` table with the [query builder](queries.md). The `job_id` column holds the ID that `queue::retry` expects. -->
+목록을 만들려면 [query builder](queries.md)를 사용해 `failed_jobs` 테이블을 쿼리합니다. `job_id` 컬럼에는 `queue::retry`가 필요로 하는 ID가 들어 있습니다.
+
+<!-- If the job can't be retried, `queue::retry` returns an error and leaves the failed job in place. This happens when another dispatch holds a unique job's lock, or when the job belongs to a cancelled [batch](#job-batches), which includes any batch without `allow_failures` once one of its jobs fails. -->
+잡을 재시도할 수 없으면 `queue::retry`는 오류를 반환하고 실패한 잡을 그대로 둡니다. 이는 다른 디스패치가 고유 잡의 잠금을 보유하고 있거나 잡이 취소된 [batch](#job-batches)에 속한 경우에 발생합니다. `allow_failures`가 없는 배치는 잡 중 하나가 실패하면 취소된 배치에 해당합니다.
+
+<a name="deleting-failed-jobs"></a>
+<!-- ### Deleting failed jobs -->
+### Deleting failed jobs
+
 <!-- To delete a single failed job, pass its ID to `queue:forget`. To clear the entire table, run `queue:flush`, or pass `--hours=48` to delete only jobs that failed more than 48 hours ago. You can schedule `queue:flush` to keep the table manageable: -->
 실패한 잡 하나를 삭제하려면 `queue:forget`에 ID를 전달합니다. 전체 테이블을 비우려면 `queue:flush`를 실행하고, 48시간이 지난 실패 잡만 삭제하려면 `--hours=48`을 전달하세요. 테이블 관리가 용이하도록 `queue:flush`를 예약할 수 있습니다.
 
@@ -1670,6 +1706,17 @@ laravel queue:retry all
 laravel queue:forget 0199f3c2-5b8d-7f3e-9a16-2d4b8e0c7f53
 laravel queue:flush --hours=48
 ```
+
+<!--
+> [!NOTE]
+> When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running CLI commands against your server.
+-->
+> [!NOTE]
+> [Laravel Cloud managed queues](#laravel-cloud)을 사용하는 경우, 영구적으로 실패한 작업은 데이터베이스의 `failed_jobs` 테이블 대신 Laravel Cloud 대시보드에서 추적됩니다. 서버에서 CLI 명령을 실행하지 않고도 대시보드에서 직접 오류 세부 정보와 페이로드를 확인하고, 실패한 작업을 개별적으로 또는 일괄적으로 재시도하며, 실패 기록을 삭제할 수 있습니다.
+
+<a name="clearing-queues"></a>
+<!-- ### Clearing queues -->
+### Clearing queues
 
 <!-- To delete all pending jobs from a queue, run `queue:clear`: -->
 큐의 모든 대기 잡을 삭제하려면 `queue:clear`를 실행하세요.
@@ -1680,13 +1727,6 @@ laravel queue:clear redis --queue=emails
 
 <!-- Because clearing can't be undone, `queue:clear` asks for confirmation in production. Pass `--force` to skip the prompt. -->
 비우기는 되돌릴 수 없으므로 프로덕션 환경에서는 `queue:clear`가 확인을 요청합니다. 확인 메시지를 건너뛰려면 `--force`를 전달하세요.
-
-<!--
-> [!NOTE]
-> When using [Laravel Cloud managed queues](#laravel-cloud), permanently failed jobs are tracked in the Laravel Cloud dashboard rather than your database's `failed_jobs` table. You can inspect error details and payloads, retry individual or bulk failed jobs, and delete failed records directly from the dashboard without running CLI commands against your server.
--->
-> [!NOTE]
-> [Laravel Cloud managed queues](#laravel-cloud)을 사용하는 경우, 영구적으로 실패한 작업은 데이터베이스의 `failed_jobs` 테이블 대신 Laravel Cloud 대시보드에서 추적됩니다. 서버에서 CLI 명령을 실행하지 않고도 대시보드에서 직접 오류 세부 정보와 페이로드를 확인하고, 실패한 작업을 개별적으로 또는 일괄적으로 재시도하며, 실패 기록을 삭제할 수 있습니다.
 
 <a name="events"></a>
 <!-- ## Events -->

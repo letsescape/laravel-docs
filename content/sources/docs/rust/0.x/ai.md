@@ -127,11 +127,11 @@ AI support is an optional Cargo feature so applications that do not use it pay z
 laravel-rust = { version = "1", features = ["ai"] }
 ```
 
-Laravel reads provider settings from your `.env` file. Set `AI_PROVIDER` to choose the default text provider (`anthropic`, `openai`, `gemini`, `xai`, `laravel-cloud`, `ollama`, or a custom name you register in configuration). You may also choose separate default providers for embeddings (`AI_EMBEDDINGS_PROVIDER`), classification (`AI_CLASSIFICATION_PROVIDER`), image generation (`AI_IMAGES_PROVIDER`), audio generation (`AI_AUDIO_PROVIDER`), and transcription (`AI_TRANSCRIPTION_PROVIDER`):
+Laravel reads provider settings from your `.env` file. Set `AI_PROVIDER` to choose the default text provider (`laravel-cloud`, `anthropic`, `openai`, `gemini`, `xai`, `ollama`, or a custom name you register in configuration). You may also choose separate default providers for embeddings (`AI_EMBEDDINGS_PROVIDER`), classification (`AI_CLASSIFICATION_PROVIDER`), image generation (`AI_IMAGES_PROVIDER`), audio generation (`AI_AUDIO_PROVIDER`), and transcription (`AI_TRANSCRIPTION_PROVIDER`):
 
 ```ini
-AI_PROVIDER=anthropic
-AI_EMBEDDINGS_PROVIDER=openai
+AI_PROVIDER=laravel-cloud
+AI_EMBEDDINGS_PROVIDER=laravel-cloud
 AI_CLASSIFICATION_PROVIDER=laravel-cloud
 AI_IMAGES_PROVIDER=gemini
 AI_AUDIO_PROVIDER=openai
@@ -147,11 +147,9 @@ The [Laravel Cloud Model Gateway](https://laravel.com/cloud/docs/model-gateway) 
 - **Unified balance and spending caps:** Draw from a single credit balance and set per-key monthly spending limits to prevent runaway AI or agent costs.
 - **Automatic environment wiring:** Attaching the Model Gateway resource to an environment on Laravel Cloud injects `LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY` automatically, with usage tracking in the Cloud dashboard.
 
-For local development, you can mint a gateway key from the Cloud dashboard or with the Cloud CLI and add it to `.env`:
+Because `laravel-cloud` is the default provider for text, embeddings, and classification, local development only needs a gateway key. Mint one from the Cloud dashboard or with the Cloud CLI and add it to `.env`:
 
 ```ini
-AI_PROVIDER=laravel-cloud
-AI_EMBEDDINGS_PROVIDER=laravel-cloud
 LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=your-gateway-key
 ```
 
@@ -162,7 +160,7 @@ Requests go to `https://gateway.laravel.cloud` by default (`LARAVEL_CLOUD_MODEL_
 <a name="anthropic"></a>
 ### Anthropic
 
-To use Anthropic's Messages API, set `ANTHROPIC_API_KEY` in your `.env` file. You can also configure the default model or tier models (`Model::Cheapest` and `Model::Smartest`) through environment variables:
+To use Anthropic's Messages API, set `ANTHROPIC_API_KEY` and switch `AI_PROVIDER` to `anthropic` in your `.env` file. You can also configure the default model or tier models (`Model::Cheapest` and `Model::Smartest`) through environment variables:
 
 ```ini
 AI_PROVIDER=anthropic
@@ -171,6 +169,44 @@ ANTHROPIC_MODEL=claude-sonnet-5-5
 ```
 
 Override the tier models with `ANTHROPIC_CHEAPEST_MODEL` and `ANTHROPIC_SMARTEST_MODEL`, or point at a custom endpoint with `ANTHROPIC_BASE_URL`.
+
+<a name="anthropic-beta-headers"></a>
+#### Beta headers
+
+Anthropic releases some features in beta first, enabled through an `anthropic-beta` HTTP header. To send a beta header (or any custom header) with your Anthropic requests, customize the `anthropic` provider in `src/app.rs`:
+
+```rust
+use laravel::config::ai::{Ai, Anthropic};
+
+.with_config(|config, env| {
+    let mut ai = Ai::from_env(env);
+
+    ai.add_provider(
+        "anthropic",
+        Anthropic::from_env(env)
+            .header("anthropic-beta", "server-side-fallback-2026-07-01"),
+    );
+
+    config.set(ai);
+})
+```
+
+To enable several beta features at once, list their names in one header, separated by commas. If you only want a beta header on certain prompts, register the configuration under its own provider name instead and select it with `.provider(...)`.
+
+If a beta feature also expects its own field in the request body, pass it under `anthropic` with `provider_options`:
+
+```rust
+use laravel::ai::{self, ProviderOptions};
+use serde_json::json;
+
+let options = ProviderOptions::new()
+    .set("anthropic", "fallbacks", json!("default"));
+
+let response = ai::prompt("What drives the vacancy loss in this deal?")
+    .provider("anthropic")
+    .provider_options(options)
+    .await?;
+```
 
 <a name="openai"></a>
 ### OpenAI
@@ -232,7 +268,7 @@ To call TypeSafe's Jev classification models directly, set `TYPESAFE_API_KEY` an
 ```ini
 AI_CLASSIFICATION_PROVIDER=typesafe
 TYPESAFE_API_KEY=your-api-key
-TYPESAFE_CLASSIFICATION_MODEL=jev-1.14
+TYPESAFE_CLASSIFICATION_MODEL=jev-1.14.0
 ```
 
 You may set `TYPESAFE_URL` to target a custom base URL. TypeSafe is a classification provider and does not support text generation or embeddings.
@@ -300,7 +336,7 @@ Providers that support [classification](#classification) define a default decisi
 | Provider | Model |
 | --- | --- |
 | Laravel Cloud | `cloudflare/clef-2` |
-| TypeSafe | `jev-1.14` |
+| TypeSafe | `jev-1.14.0` |
 | Gemini | `gemini-decision-2` |
 
 </div>
@@ -646,8 +682,10 @@ When an agent needs per-invocation state, dynamic instructions, or custom loop h
 use laravel::ai::{self, Agent};
 use laravel::prelude::*;
 
+use crate::models::User;
+
 pub struct BillingAgent {
-    pub account_id: i64,
+    pub user: User,
 }
 
 #[ai::agent(
@@ -658,7 +696,7 @@ pub struct BillingAgent {
 )]
 impl Agent for BillingAgent {
     fn instructions(&self) -> String {
-        format!("You assist account #{} with invoices and refunds.", self.account_id)
+        format!("You help {} with invoices and refunds.", self.user.name)
     }
 }
 ```
@@ -687,7 +725,7 @@ use laravel::ai::Agent;
 
 use crate::ai::agents::BillingAgent;
 
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Why was my invoice higher this month?")
     .model("claude-opus-5-5")
     .max_steps(5)
@@ -701,7 +739,7 @@ use laravel::ai::{Agent, Attachment};
 
 use crate::ai::agents::BillingAgent;
 
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Review the line items on this invoice.")
     .attach(Attachment::from_storage("invoices/2026-04.pdf"))
     .await?;
@@ -712,7 +750,7 @@ let response = BillingAgent { account_id: 42 }
 `Response<T>` holds the parsed `output` (`String` for plain-text agents, or your [structured output](#structured-output) type) alongside the raw final-step `text`, any model `reasoning`, `citations` collected from web search tools, and the `provider` and `model` that answered:
 
 ```rust
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Why was my invoice higher this month?")
     .await?;
 
@@ -751,6 +789,19 @@ When a provider reports [prompt caching](#prompt-caching) or reasoning usage, `c
 let cached = response.usage.cache_read_input_tokens.unwrap_or(0);
 let uncached = response.usage.uncached_input_tokens();
 ```
+
+Some providers also report details that affect what a request costs but aren't token counts, such as Anthropic's `speed` and web search count. Each step's `raw_usage` holds the provider's own `usage` object as a `serde_json::Value`, so you can read any field the provider sends:
+
+```rust
+for step in &response.steps {
+    let speed = step.raw_usage["speed"].as_str();
+    let searches = step.raw_usage["server_tool_use"]["web_search_requests"].as_u64();
+
+    tracing::info!(step = step.number, speed, searches, "Step finished");
+}
+```
+
+The keys inside `raw_usage` differ between providers. A key the provider didn't send reads as `null`, so `as_str` and `as_u64` return `None` for it.
 
 `response.steps` records every completed model turn in order, while `response.stopped_by` tells you why the loop ended (for example, `StoppedBy::Model`, `StoppedBy::MaxSteps`, or `StoppedBy::Approval`).
 
@@ -856,12 +907,48 @@ pub async fn ag_ui_chat(message: String) -> Stream<String> {
 }
 ```
 
+Some AG-UI clients, such as [TanStack AI](https://tanstack.com/ai), choose their own `threadId` and `runId`, send them with each request, and expect to see them again in the response. By default, Laravel reports the [conversation's](#conversations) ID as the `threadId` and generates a new `runId` for each prompt. To report the client's IDs instead, pass them to `thread_id` and `run_id`:
+
+```rust
+#[laravel::input]
+#[serde(rename_all = "camelCase")]
+#[validate(authenticated)]
+pub struct ChatInput {
+    pub message: String,
+    pub thread_id: String,
+    pub run_id: String,
+}
+
+pub async fn chat(Valid(input): Valid<ChatInput>) -> Stream<String> {
+    ai::agent("You are a helpful assistant.")
+        .prompt(input.message)
+        .stream()
+        .ag_ui()
+        .thread_id(input.thread_id)
+        .run_id(input.run_id)
+}
+```
+
 When a browser disconnects mid-stream, Laravel drops the stream receiver and cancels the upstream provider request immediately so you stop paying for unused tokens.
+
+To record how a streamed response ends, attach `on_finish`, which receives the final `Response<T>`, and `on_error`, which receives the error when the stream fails, such as when the provider is overloaded partway through. If the browser disconnects first, Laravel runs `on_abort` instead:
+
+```rust
+use laravel::ai::{self, Stream};
+
+pub async fn chat(message: String) -> Stream {
+    ai::prompt(message)
+        .stream()
+        .on_finish(async |response| record_usage(response.usage).await)
+        .on_error(async |error| record_failure(&error).await)
+        .on_abort(|| tracing::info!("client disconnected mid-stream"))
+}
+```
 
 <a name="consuming-streams-in-rust"></a>
 ### Consuming streams in Rust
 
-`Stream<T>` implements `futures_util::Stream<Item = laravel::Result<Event<T>>>`, so you can iterate over events in Rust, attach `on_finish` or `on_abort` callbacks, or call `.finish().await` to collect the final `Response<T>`:
+`Stream<T>` implements `futures_util::Stream<Item = laravel::Result<Event<T>>>`, so you can iterate over events in Rust, attach `on_finish`, `on_error`, or `on_abort` callbacks, or call `.finish().await` to collect the final `Response<T>`:
 
 ```rust
 use futures_util::StreamExt;
@@ -1417,7 +1504,7 @@ let tools = Tools::new()
     .with(tools::code_execution());
 ```
 
-`ai::tools` provides `web_search()`, `web_fetch()`, `code_execution()`, and `file_search(store_ids)`.
+`ai::tools` provides `web_search()`, `web_fetch()`, `code_execution()`, and `file_search(store_ids)`. The Laravel Cloud Model Gateway doesn't run provider tools, so `laravel-cloud` refuses them before sending the request.
 
 <a name="tool-choice-and-repair"></a>
 ### Tool choice and repair
@@ -1630,31 +1717,42 @@ When blanket approval is too strict, pass a predicate with `approve = predicate`
 
 ```rust
 use laravel::ai::{self, Approval};
+use laravel::prelude::*;
+
+use crate::models::Order;
+use crate::policies::order::OrderPolicy;
 
 /// Issue a refund for an order.
-#[ai::tool(approve = requires_manager_approval)]
+#[ai::tool(approve = requires_confirmation)]
 async fn issue_refund(
     agent: &BillingAgent,
     order_id: u64,
     amount: u64,
 ) -> laravel::Result<String> {
+    let order = Order::find_or_fail(order_id).await?;
+
+    agent.user.authorize(OrderPolicy::refund, &order).await?;
+
     // Process the refund...
+
     Ok(format!("Refunded {amount} cents on order #{order_id}."))
 }
 
-fn requires_manager_approval(
+fn requires_confirmation(
     _agent: &BillingAgent,
     order_id: &u64,
     amount: &u64,
 ) -> Option<Approval> {
     (*amount > 5_000).then(|| {
         Approval::required(format!(
-            "Refund of ${:.2} on order #{order_id} exceeds the $50 limit.",
+            "Refund ${:.2} on order #{order_id}?",
             *amount as f64 / 100.0
         ))
     })
 }
 ```
+
+Approving a tool call doesn't check that the user is allowed to perform the action, so authorize the action inside the tool, as you would in a route handler. In this example, the `refund` method of `OrderPolicy` decides whether the user may refund the order. To learn more about writing policies, check out the [authorization guide](authorization.md#writing-policies).
 
 You can also override a tool's approval setting per agent in `fn tools(&self)` using `.without_approval()` or `.require_approval(...)`:
 
@@ -1672,7 +1770,7 @@ fn tools(&self) -> Tools<Self> {
 When a gated tool is called, `prompt().await` pauses cleanly without executing the tool, sets `response.is_awaiting_approval()` to `true`, and populates `response.pending_approvals`. Each `PendingApproval` gives you the tool call's `id`, `tool` name, proposed `arguments`, and optional `reason`:
 
 ```rust
-let response = BillingAgent { account_id: user.account_id }
+let response = BillingAgent { user: user.clone() }
     .for_user(&user)
     .prompt("Refund $120 on order #99.")
     .await?;
@@ -1693,7 +1791,7 @@ let decisions = Decisions::new()
     .with("call_abc", Decision::approve())
     .with("call_def", Decision::reject("The invoice must be retained."));
 
-let response = BillingAgent { account_id: user.account_id }
+let response = BillingAgent { user: user.clone() }
     .for_user(&user)
     .resume(conversation_id)
     .approvals(decisions)
@@ -1719,7 +1817,7 @@ For single-call or bulk cases, `Decisions::approve(id)`, `Decisions::approve_all
 If you aren't using database conversations, store `paused.messages` yourself (for example, in the session or cache) and pass them back to `resume_approvals`:
 
 ```rust
-let final_response = BillingAgent { account_id: user.account_id }
+let final_response = BillingAgent { user }
     .resume_approvals(paused.messages, decisions)
     .await?;
 ```
@@ -1736,7 +1834,7 @@ In a web application, a single chat endpoint can handle both new user messages a
 ```rust
 use std::collections::HashMap;
 
-use laravel::ai::{Agent, Decision};
+use laravel::ai::{Agent, Decision, Decisions};
 use laravel::auth::Authenticated;
 use laravel::prelude::*;
 use serde_json::json;
@@ -1748,7 +1846,7 @@ use crate::models::User;
 #[validate(authenticated)]
 pub struct ChatInput {
     pub message: Option<String>,
-    pub decisions: Option<HashMap<String, Decision>>,
+    pub decisions: Option<HashMap<String, bool>>,
 }
 
 pub async fn chat(
@@ -1756,11 +1854,19 @@ pub async fn chat(
     Params(conversation_id): Params<String>,
     Valid(input): Valid<ChatInput>,
 ) -> laravel::Result<Json<serde_json::Value>> {
-    let agent = BillingAgent { account_id: user.account_id }
+    let agent = BillingAgent { user: user.clone() }
         .for_user(&user)
         .resume(conversation_id);
 
     let response = if let Some(decisions) = input.decisions {
+        let decisions: Decisions = decisions
+            .into_iter()
+            .map(|(id, approved)| match approved {
+                true => (id, Decision::approve()),
+                false => (id, Decision::reject("The user declined.")),
+            })
+            .collect();
+
         agent.approvals(decisions).await?
     } else if let Some(message) = input.message {
         agent.prompt(message).await?
@@ -1777,18 +1883,13 @@ pub async fn chat(
 }
 ```
 
-When the response status is `awaiting_approval`, your frontend renders the pending calls in `approvals` and posts the user's choices back to the same endpoint keyed by tool call ID:
+When the response status is `awaiting_approval`, your frontend renders the pending calls in `approvals` and posts the user's choices back to the same endpoint, with `true` or `false` for each tool call ID:
 
 ```json
 {
     "decisions": {
-        "call_abc": {
-            "action": "approve"
-        },
-        "call_def": {
-            "action": "reject",
-            "reason": "The invoice must be retained."
-        }
+        "call_abc": true,
+        "call_def": false
     }
 }
 ```
@@ -1804,10 +1905,11 @@ use laravel::queue::Queueable;
 use laravel::workflow::{Run, workflow};
 
 use crate::ai::BillingAgent;
+use crate::models::User;
 
 #[derive(Queueable)]
 pub struct ProcessRefund {
-    pub account_id: i64,
+    pub user: User,
     pub order_id: u64,
 }
 
@@ -1817,7 +1919,7 @@ impl ProcessRefund {
         let paused = run
             .step(
                 "draft refund",
-                BillingAgent { account_id: self.account_id }
+                BillingAgent { user: self.user.clone() }
                     .prompt(format!("Refund order #{}", self.order_id)),
             )
             .await?;
@@ -1835,7 +1937,7 @@ impl ProcessRefund {
 
             run.step(
                 "finish refund",
-                BillingAgent { account_id: self.account_id }
+                BillingAgent { user: self.user.clone() }
                     .resume_approvals(paused.messages, decisions),
             )
             .await?;
@@ -2303,7 +2405,7 @@ use laravel::config::ai::{Ai, OpenAiCompatible};
 ```
 
 > [!NOTE]
-> Anthropic does not offer an embeddings endpoint, so `AI_EMBEDDINGS_PROVIDER` defaults to `openai` even when `AI_PROVIDER` is `anthropic`. Set `AI_EMBEDDINGS_PROVIDER` to `openai`, `gemini`, `laravel-cloud`, `ollama`, or another embedding-capable provider in `.env`.
+> Anthropic does not offer an embeddings endpoint, so `AI_EMBEDDINGS_PROVIDER` defaults to `laravel-cloud` even when `AI_PROVIDER` is `anthropic`. Set `AI_EMBEDDINGS_PROVIDER` to `laravel-cloud`, `openai`, `gemini`, `ollama`, or another embedding-capable provider in `.env`.
 
 <a name="multimodal-embeddings"></a>
 ### Multimodal embeddings
@@ -2606,7 +2708,7 @@ Because `Embedding`, `EmbeddingResponse`, and `EmbeddingsResponse` implement `Se
 
 When your application needs fast routing, spam filtering, moderation, or triage decisions, prompting a chat model and parsing prose adds latency and fragility. Classification models evaluate text, structured JSON, or images against typed questions and return calibrated probabilities directly.
 
-Laravel routes classification calls through `laravel-cloud` (`cloudflare/clef-2`) by default, and also supports TypeSafe (`jev-1.14`) and Google Gemini (`gemini-decision-2`).
+Laravel routes classification calls through `laravel-cloud` (`cloudflare/clef-2`) by default, and also supports TypeSafe (`jev-1.14.0`) and Google Gemini (`gemini-decision-2`).
 
 <a name="yes-no-decisions"></a>
 ### Yes / no decisions
@@ -2850,7 +2952,7 @@ let review = ai::classify(&listing.description)
     .await?;
 ```
 
-Cloudflare Clef 2 and TypeSafe Jev accept up to 32 image attachments per request. Google Gemini's decision models accept images, audio, video, and PDF attachments.
+Cloudflare Clef 2 and TypeSafe Jev accept up to 32 image attachments per request. Clef 2 accepts PNG, JPEG, and WebP images and needs text or structured data alongside them. Google Gemini's decision models accept images, audio, video, and PDF attachments.
 
 <a name="classification-providers-and-failover"></a>
 ### Classification providers and failover

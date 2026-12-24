@@ -97,19 +97,21 @@ laravel::cache::tables!();
 <!--
 | Macro | Creates |
 | --- | --- |
+| `laravel::auth::tokens_table!()` | The [personal access tokens](api-authentication.md#the-tokens-table) table |
 | `laravel::cache::tables!()` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
 | `laravel::feature::table!()` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
 | `laravel::queue::tables!()` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
 | `laravel::session::table!()` | The [session driver's](session.md#the-database-session-table) `sessions` table |
 | `laravel::workflow::tables!()` | The [workflow store's](workflows.md#the-workflow-tables) five `workflow_*` tables |
 -->
-| マクロ | 作成対象 |
+| マクロ | 作成されるもの |
 | --- | --- |
-| `laravel::cache::tables!()` | [cache store's](cache.md#the-database-store) `cache` および `cache_locks` テーブル |
-| `laravel::feature::table!()` | [feature flag store's](feature-flags.md#the-features-table) `features` テーブル |
-| `laravel::queue::tables!()` | [queue's](queues.md#the-jobs-table)の`jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs`テーブル |
-| `laravel::session::table!()` | [session driver's](session.md#the-database-session-table) `sessions` テーブル |
-| `laravel::workflow::tables!()` | [workflow store's](workflows.md#the-workflow-tables) の5つの `workflow_*` テーブル |
+| `laravel::auth::tokens_table!()` | [personal access tokens](api-authentication.md#the-tokens-table)テーブル |
+| `laravel::cache::tables!()` | [cache store's](cache.md#the-database-store)`cache`テーブルと`cache_locks`テーブル |
+| `laravel::feature::table!()` | [feature flag store's](feature-flags.md#the-features-table)`features`テーブル |
+| `laravel::queue::tables!()` | [queue's](queues.md#the-jobs-table)`jobs`、`failed_jobs`、`job_batches`、`job_batch_jobs`テーブル |
+| `laravel::session::table!()` | [session driver's](session.md#the-database-session-table)`sessions`テーブル |
+| `laravel::workflow::tables!()` | [workflow store's](workflows.md#the-workflow-tables)5つの`workflow_*`テーブル |
 
 <!-- Each macro defines the migration's `migrate` function and runs it in a transaction. If you'd like to change one of these tables later (renaming it or adding a column, for example), replace the macro with the migration its guide shows and edit it. A migration that has already run doesn't run again, so make changes to a table that already exists in a new migration. -->
 各マクロはマイグレーションの `migrate` 関数を定義し、トランザクション内で実行します。後でこれらのテーブルを変更する場合（名前の変更やカラムの追加など）は、マクロをそのガイドに示されているマイグレーションに置き換えて編集してください。実行済みのマイグレーションは再実行されないため、既存のテーブルへの変更は新しいマイグレーションで行ってください。

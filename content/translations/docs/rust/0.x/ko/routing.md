@@ -86,8 +86,11 @@ Application::configure()
 <!-- For most applications, you'll start by defining routes in `src/routes/web.rs`. Routes registered with `web` run within the `web` [middleware group](middleware.md#middleware-groups), which provides sessions, encrypted cookies, and [CSRF protection](csrf.md). -->
 대부분의 애플리케이션에서는 먼저 `src/routes/web.rs`에서 라우트를 정의합니다. `web`으로 등록한 라우트는 세션, 암호화된 쿠키, [CSRF protection](csrf.md)를 제공하는 `web` [middleware group](middleware.md#middleware-groups) 안에서 실행됩니다.
 
-<!-- If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes registered with `api` are stateless and run within the `api` middleware group. Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`: -->
-다른 애플리케이션, 스크립트, 서비스가 호출할 API의 라우트는 `src/routes/api.rs`에 정의하세요. `api`로 등록한 라우트는 상태를 유지하지 않으며 `api` 미들웨어 그룹 안에서 실행됩니다. Laravel은 `src/routes/api.rs`에 정의한 모든 URI 앞에 `/api`를 붙입니다. 따라서 그 파일의 `/users` 라우트는 `/api/users` 요청에 응답합니다. 접두사는 `api_prefix`로 변경할 수 있습니다.
+<!-- If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes in the `api` middleware group are stateless by default. You may [authenticate API requests](api-authentication.md) with personal access tokens or let your own frontend use its session cookie. -->
+다른 애플리케이션, 스크립트 또는 서비스가 애플리케이션의 API를 호출한다면 해당 라우트를 `src/routes/api.rs`에 정의합니다. `api` 미들웨어 그룹의 라우트는 기본적으로 상태를 유지하지 않습니다. 개인 액세스 토큰으로 API 요청을 인증하거나([authenticate API requests](api-authentication.md)) 자체 프런트엔드에서 세션 쿠키를 사용하도록 할 수 있습니다.
+
+<!-- Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`: -->
+Laravel은 `src/routes/api.rs`에 있는 모든 URI의 시작 부분에 `/api`를 추가하므로, 해당 파일에 정의된 `/users` 라우트는 `/api/users`에 응답합니다. `api_prefix`로 접두사를 변경할 수 있습니다:
 
 ```rust
 routing.api(routes::api::routes).api_prefix("/api/v1");

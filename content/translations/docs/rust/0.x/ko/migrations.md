@@ -97,6 +97,7 @@ laravel::cache::tables!();
 <!--
 | Macro | Creates |
 | --- | --- |
+| `laravel::auth::tokens_table!()` | The [personal access tokens](api-authentication.md#the-tokens-table) table |
 | `laravel::cache::tables!()` | The [cache store's](cache.md#the-database-store) `cache` and `cache_locks` tables |
 | `laravel::feature::table!()` | The [feature flag store's](feature-flags.md#the-features-table) `features` table |
 | `laravel::queue::tables!()` | The [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches`, and `job_batch_jobs` tables |
@@ -105,6 +106,7 @@ laravel::cache::tables!();
 -->
 | 매크로 | 생성 대상 |
 | --- | --- |
+| `laravel::auth::tokens_table!()` | [personal access tokens](api-authentication.md#the-tokens-table) 테이블 |
 | `laravel::cache::tables!()` | [cache store's](cache.md#the-database-store) `cache` 및 `cache_locks` 테이블 |
 | `laravel::feature::table!()` | [feature flag store's](feature-flags.md#the-features-table) `features` 테이블 |
 | `laravel::queue::tables!()` | [queue's](queues.md#the-jobs-table) `jobs`, `failed_jobs`, `job_batches` 및 `job_batch_jobs` 테이블 |

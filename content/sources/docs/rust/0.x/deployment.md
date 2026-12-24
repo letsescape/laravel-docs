@@ -39,6 +39,7 @@ The binary holds your Rust code, but your application still reads a few director
 
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`
 - `resources/views/`, which holds your [views](views.md) and the root view every page renders in
+- `lang/`, which holds your [translations](localization.md), if your application is translated
 - `storage/`, which your application writes to, such as for uploads and log files
 - `bootstrap/ssr/`, if you use server-side rendering
 
@@ -196,6 +197,8 @@ npm ci && npm run build
 # Deploy commands
 example-app migrate --force
 ```
+
+Replace `example-app` with the `name` in your `Cargo.toml` file, because Cargo names your binary after your package. Cloud copies the binary to `/var/www/bin` and adds that directory to your `PATH`, so you don't need to write the full path. For example, you may run `example-app migrate:status` from your environment's [**Commands** tab](https://laravel.com/cloud/docs/environments#commands).
 
 Cloud runs your binary to serve your application. For queued jobs, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud` to use Cloud's [managed queues](queues.md#laravel-cloud). For [broadcasting](broadcasting.md), use Cloud's managed Reverb instead of running the local [`reverb:start`](websockets.md) server in production.
 

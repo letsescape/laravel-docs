@@ -41,6 +41,7 @@ The mail configuration names the default mailer, the sender, and the mailers the
 | `MAIL_MAILER` | The default mailer | `log` |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't name its own | `hello@example.com`, named after `APP_NAME` |
 | `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The queue's default connection, and that connection's default queue |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | How many times a worker tries each [queued email](#queueing-mail), and the seconds between tries, separated by commas | `3` and `10,60` |
 | `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
 
 <a name="mailers"></a>
@@ -557,7 +558,21 @@ err := mail.To(customer).
 	Queue(r, mails.OrderShipped{Order: order})
 ```
 
-Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. The worker tries three times, ten seconds and then a minute apart. When the provider rejects the email for good, such as for an address that doesn't exist, the job fails without another try, and `laravel queue:failed` lists it. Like every job, an email queued with a transaction's `ctx` waits for the [transaction](queues.md#jobs-and-database-transactions) to commit, and a rollback discards it.
+A worker tries to send each queued email three times. It waits 10 seconds before the second try and a minute before the third. If your mail provider is down for longer than that, the email becomes a [failed job](queues.md#failed-jobs), and the customer doesn't receive it. To keep trying for longer, set `MAIL_TRIES` and `MAIL_BACKOFF` in `.env`. These variables cover all queued email, including the password reset and verification emails that Laravel sends:
+
+```ini
+MAIL_TRIES=8
+MAIL_BACKOFF=10,60,600
+```
+
+With these values, the worker waits 10 seconds, then a minute, then 10 minutes before each remaining try. To choose different values for one email, call `Tries` and `Backoff` before you queue it:
+
+```go
+err := mail.To(customer).
+	Tries(5).
+	Backoff(30*time.Second, 5*time.Minute).
+	Queue(r, mails.OrderShipped{Order: order})
+```
 
 The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `Send`:
 

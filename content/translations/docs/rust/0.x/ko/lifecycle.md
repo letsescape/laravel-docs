@@ -97,12 +97,14 @@ fn main() -> ExitCode {
 일치하는 라우트는 미들웨어를 실행한 다음 핸들러를 실행합니다.
 
 <!--
-1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead, which has no middleware until you add some, so API routes have no session or cookies.
+1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead.
 2. **The route's own middleware.** These are the [middleware you assign](middleware.md#assigning-middleware-to-routes) to the route or to a route group that contains it, such as `Authenticate`.
 3. **The handler.** It does your application's work and returns a response.
+
+<a name="sending-the-response"></a>
 -->
-1. **라우트 파일의 미들웨어 그룹.** `src/routes/web.rs`의 라우트는 쿠키를 복호화하고 세션을 시작하며 CSRF 토큰을 검사하는 `web` [middleware group](middleware.md#laravels-default-middleware)을 실행합니다. 애플리케이션은 Inertia 페이지와 데이터를 공유하는 `HandleInertiaRequests`도 `web` 그룹에 추가합니다. `src/routes/api.rs`의 라우트는 `api` 미들웨어 그룹을 실행하며, 직접 추가하기 전에는 미들웨어가 없으므로 API 라우트에는 세션이나 쿠키가 없습니다.
-2. **라우트 자체의 미들웨어.** `Authenticate`처럼 라우트나 해당 라우트를 포함한 라우트 그룹에 할당하는 [middleware you assign](middleware.md#assigning-middleware-to-routes)입니다.
+1. **라우트 파일의 미들웨어 그룹.** `src/routes/web.rs`의 라우트는 `web` [middleware group](middleware.md#laravels-default-middleware)의 미들웨어를 실행합니다. 이 미들웨어는 쿠키를 복호화하고 세션을 시작하며 CSRF 토큰을 확인합니다. 애플리케이션은 `web` 그룹에 `HandleInertiaRequests`도 추가하며, 이는 Inertia 페이지와 데이터를 공유합니다. `src/routes/api.rs`의 라우트는 대신 `api` 미들웨어 그룹을 실행합니다.
+2. **라우트 자체의 미들웨어.** 라우트 또는 해당 라우트가 속한 라우트 그룹에 지정하는 미들웨어([middleware you assign](middleware.md#assigning-middleware-to-routes))로, `Authenticate` 등이 있습니다.
 3. **핸들러.** 애플리케이션의 작업을 수행하고 응답을 반환합니다.
 
 <a name="sending-the-response"></a>

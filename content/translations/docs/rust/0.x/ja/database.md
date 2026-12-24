@@ -16,9 +16,12 @@
     - [Mapping rows to structs](#mapping-rows-to-structs)
     - [Returning inserted IDs and rows](#typed-and-bulk-returning-writes)
     - [JSON columns](#json-collections-and-identifiers)
-    - [Enums, UUIDs, and IP addresses](#enums-and-ip-addresses)
+    - [UUIDs and ULIDs](#uuids-and-ulids)
+    - [Enums](#enums)
+    - [IP addresses](#ip-addresses)
     - [Dates and timestamps](#dates-and-timestamps)
     - [Decimals](#decimals)
+    - [Custom database types](#custom-database-types)
     - [Streaming results](#scalars-streaming-and-multiple-results)
     - [Handling errors](#metadata-errors-and-escaping)
 - [Transactions](#transactions)
@@ -107,6 +110,13 @@ URL で SQLite の [`journal_mode`](https://www.sqlite.org/pragma.html#pragma_jo
 
 ```ini
 DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal
+```
+
+<!-- To open the file through a particular [SQLite VFS](https://www.sqlite.org/vfs.html), name it with `vfs`. The VFS may be one that SQLite includes, such as `unix-dotfile`, or one your application registers before it connects: -->
+特定の[SQLite VFS](https://www.sqlite.org/vfs.html)を使用してファイルを開くには、`vfs`で指定します。VFSには、`unix-dotfile`のようにSQLiteに含まれるものか、アプリケーションが接続前に登録するものを指定できます。
+
+```ini
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&vfs=unix-dotfile
 ```
 
 <a name="defining-more-connections"></a>
@@ -646,9 +656,28 @@ let preferences: Preferences = row.try_get("preferences")?;
 <!-- A `Vec` or other collection captured as `{roles}` binds as a single JSON value, while `{...roles}` spreads it into one parameter per item. PostgreSQL and MySQL store JSON in native JSON columns, and SQLite stores it as text. -->
 `{roles}` の `Vec` などは単一 JSON 値としてバインドし、`{...roles}` は項目ごとに展開します。PostgreSQL と MySQL はネイティブ JSON カラム、SQLite はテキストで保存します。
 
-<a name="enums-and-ip-addresses"></a>
-<!-- ### Enums, UUIDs, and IP addresses -->
-### Enums, UUIDs, and IP addresses
+<a name="uuids-and-ulids"></a>
+<!-- ### UUIDs and ULIDs -->
+### UUIDs and ULIDs
+
+<!-- For UUIDs and ULIDs, use `laravel::str::Uuid` and `laravel::str::Ulid`. A `Uuid` binds as a native UUID on PostgreSQL and as text on other databases, and a `Ulid` always binds as text: -->
+UUIDとULIDには、それぞれ`laravel::str::Uuid`と`laravel::str::Ulid`を使用します。`Uuid`はPostgreSQLではネイティブのUUIDとして、その他のデータベースではテキストとしてバインドされます。`Ulid`は常にテキストとしてバインドされます。
+
+```rust
+use laravel::db;
+use laravel::str::{self, Ulid, Uuid};
+
+let id: Uuid = str::uuid();
+let trace_id: Ulid = str::ulid();
+
+db::query!("INSERT INTO logins (id, trace_id) VALUES ({id}, {trace_id})")
+    .insert()
+    .await?;
+```
+
+<a name="enums"></a>
+<!-- ### Enums -->
+### Enums
 
 <!-- To store an enum without fields as text, derive `Enum`, which the [prelude](prelude.md) imports. It uses the same names as Serde, so `#[serde(rename_all)]` and `#[serde(rename)]` decide what's stored: -->
 フィールドなしの列挙型をテキスト保存するには [prelude](prelude.md) の `Enum` を導出します。Serde と同じ名前を使うため `#[serde(rename_all)]` と `#[serde(rename)]` が保存値を決めます。
@@ -694,24 +723,23 @@ db::query!("UPDATE orders SET payment_method = {method} WHERE id = {id}")
     .await?;
 ```
 
-<!-- For UUIDs and ULIDs, use `laravel::str::Uuid` and `laravel::str::Ulid`. A `Uuid` binds as a native UUID on PostgreSQL and as text on other databases, and a `Ulid` always binds as text. `IpAddr` binds as text too, so store it in a text column, as the schema builder's `ip_address` column does: -->
-UUID と ULID には `laravel::str::Uuid`、`laravel::str::Ulid` を使います。`Uuid` は PostgreSQL でネイティブ UUID、それ以外はテキスト、`Ulid` は常にテキストです。`IpAddr` もテキストなので、スキーマビルダの `ip_address` と同様にテキストカラムに保存します。
+<a name="ip-addresses"></a>
+<!-- ### IP addresses -->
+### IP addresses
+
+<!-- Use `std::net::IpAddr` (or `Ipv4Addr` and `Ipv6Addr`) to read and write `ip_address` columns, whether your database stores them as PostgreSQL's native `inet` type or as text: -->
+`ip_address`カラムの読み書きには、データベースがPostgreSQLのネイティブ`inet`型とテキストのどちらで保存しているかにかかわらず、`std::net::IpAddr`（または`Ipv4Addr`と`Ipv6Addr`）を使用します。
 
 ```rust
 use std::net::IpAddr;
 
 use laravel::db;
-use laravel::str::{self, Ulid, Uuid};
 
-let id: Uuid = str::uuid();
-let trace_id: Ulid = str::ulid();
 let ip_address: IpAddr = "203.0.113.7".parse()?;
 
-db::query!(
-    "INSERT INTO logins (id, trace_id, ip_address) VALUES ({id}, {trace_id}, {ip_address})"
-)
-.insert()
-.await?;
+db::query!("INSERT INTO logins (ip_address) VALUES ({ip_address})")
+    .insert()
+    .await?;
 ```
 
 <a name="dates-and-timestamps"></a>
@@ -795,6 +823,100 @@ let total: Decimal = order.try_get("total")?;
 
 <!-- `Decimal` maps to `NUMERIC` on PostgreSQL, `DECIMAL` on MySQL, and `NUMERIC` or text on SQLite. Parse decimals from strings rather than floats so they preserve every digit. Because SQLite has no native exact decimal type and stores fractional `NUMERIC` values as floating-point numbers (roughly 15 digits of precision), store higher-precision decimals in a text column on SQLite. -->
 `Decimal` は、PostgreSQL では `NUMERIC`、MySQL では `DECIMAL`、SQLite では `NUMERIC` またはテキストにマッピングされます。すべての桁を保持できるよう、小数は浮動小数点数ではなく文字列からパースしてください。SQLite にはネイティブの正確な小数型がなく、小数部分を持つ `NUMERIC` 値は浮動小数点数（精度は約 15 桁）として格納されるため、SQLite ではより高精度な小数をテキスト列に格納してください。
+
+<a name="custom-database-types"></a>
+<!-- ### Custom database types -->
+### Custom database types
+
+<!-- Your database may have column types that Laravel doesn't provide a Rust type for, especially if you use PostgreSQL extensions. For example, PostgreSQL's `ltree` extension stores a category's place in a tree as a path, such as `books.science`, and can find everything below `books` with a single condition. You may use a column like this in your queries and models by defining a Rust type for it. -->
+データベースには、LaravelがRustの型を提供していないカラム型がある場合があります。特にPostgreSQLの拡張機能を使用している場合はそうです。例えば、PostgreSQLの`ltree`拡張機能は、ツリー内のカテゴリの位置を`books.science`のようなパスとして保存し、単一の条件で`books`の下にあるすべての項目を検索できます。このようなカラムにはRustの型を定義することで、クエリやモデルで使用できます。
+
+<!-- First, create the column in a migration. The `raw_column` method accepts the column's type as SQL: -->
+まず、マイグレーションでカラムを作成します。`raw_column`メソッドはカラムの型をSQLとして受け取ります。
+
+```rust
+tx.query("CREATE EXTENSION IF NOT EXISTS ltree").statement().await?;
+
+tx.schema()
+    .create("categories", |table| {
+        table.id();
+        table.string("name");
+        table.raw_column("path", "ltree").unique();
+    })
+    .await?;
+```
+
+<!-- Next, define the Rust type and implement `db::Decode` to read it. The `row.raw` method returns the column's `bytes`, along with the `type_name` of the column so that you can reject a column of another type. PostgreSQL sends each type in its own binary format. An `ltree` arrives as a version number, which is always `1`, followed by the path's text: -->
+次に、Rustの型を定義し、それを読み取るために`db::Decode`を実装します。`row.raw`メソッドは、カラムの`bytes`と`type_name`を返します。これにより、別の型のカラムを拒否できます。PostgreSQLは各型をそれぞれ固有のバイナリ形式で送信します。`ltree`は、常に`1`であるバージョン番号に続いてパスのテキストが送られます。
+
+```rust
+use laravel::db::{Decode, Row, Value};
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct CategoryPath(pub String);
+
+impl Decode for CategoryPath {
+    fn decode(row: &Row, index: usize) -> laravel::Result<Self> {
+        let column = row.raw(index)?;
+
+        match (column.type_name, column.bytes) {
+            ("ltree", [1, path @ ..]) => {
+                Ok(Self(std::str::from_utf8(path)?.to_owned()))
+            }
+            (name, _) => Err(laravel::Error::msg(format!(
+                "can't read `{name}` as a category path"
+            ))),
+        }
+    }
+}
+```
+
+<!-- Finally, convert the type into a `db::Value` so that you can save it and use it in conditions. PostgreSQL converts text to the column's type for you, so return the value as you would write it in SQL: -->
+最後に、型を`db::Value`に変換して、保存したり条件で使用したりできるようにします。PostgreSQLがテキストをカラムの型に変換するため、SQLで記述するのと同じ形式で値を返します。
+
+```rust
+impl From<&CategoryPath> for Value<'_> {
+    fn from(path: &CategoryPath) -> Self {
+        path.0.clone().into()
+    }
+}
+
+impl From<CategoryPath> for Value<'_> {
+    fn from(path: CategoryPath) -> Self {
+        path.0.into()
+    }
+}
+```
+
+<!-- You may now use `CategoryPath` as a field on a [model](models.md) or a `db::FromRow` struct: -->
+これで、`CategoryPath`を[model](models.md)または`db::FromRow`構造体のフィールドとして使用できます。
+
+```rust
+#[model]
+pub struct Category {
+    pub id: i64,
+    pub name: String,
+    pub path: CategoryPath,
+}
+
+let science = CategoryPath("books.science".into());
+
+let category = Category::first_where(Category::path.eq(science)).await?;
+```
+
+<!-- If the column is nullable, implement `db::Nullable` as well so that you can save an `Option<CategoryPath>`: -->
+カラムがnullを許容する場合は、`Option<CategoryPath>`を保存できるように、`db::Nullable`も実装します。
+
+```rust
+use laravel::db::Nullable;
+
+impl Nullable for CategoryPath {
+    fn null() -> Value<'static> {
+        Value::Text(None)
+    }
+}
+```
 
 <a name="scalars-streaming-and-multiple-results"></a>
 <!-- ### Streaming results -->

@@ -246,6 +246,12 @@
           "type": "doc"
         },
         {
+          "id": "localization",
+          "key": "doc:localization",
+          "label": "Localization",
+          "type": "doc"
+        },
+        {
           "id": "packages",
           "key": "doc:packages",
           "label": "Package Development",
@@ -381,6 +387,18 @@
           "id": "authentication",
           "key": "doc:authentication",
           "label": "Authentication",
+          "type": "doc"
+        },
+        {
+          "id": "two-factor-authentication",
+          "key": "doc:two-factor-authentication",
+          "label": "Two-Factor Authentication",
+          "type": "doc"
+        },
+        {
+          "id": "api-authentication",
+          "key": "doc:api-authentication",
+          "label": "API Authentication",
           "type": "doc"
         },
         {

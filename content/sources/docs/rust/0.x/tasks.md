@@ -4,6 +4,7 @@
 - [Running operations concurrently](#concurrent-operations)
     - [Limiting concurrency](#limiting-concurrency)
 - [Time limits and pauses](#time-limits-and-pauses)
+    - [Testing pauses](#testing-pauses)
 - [Background work](#managed-background-work)
 - [Spawned tasks](#spawned-tasks)
 - [Blocking work](#blocking-work)
@@ -134,6 +135,40 @@ use laravel::task;
 
 task::sleep(500.milliseconds()).await;
 ```
+
+<a name="testing-pauses"></a>
+### Testing pauses
+
+A pause that protects a rate limit in production only slows down your tests. For example, suppose `import_products` fetches three pages of products from a supplier's API and sleeps for one second after each page. Call `task::fake_sleep()` before you run the import, and every `task::sleep` in your application returns at once. The fake records each duration, so your test can still check that the import paces its requests:
+
+```rust
+use app::services::suppliers::import_products;
+use laravel::http::client;
+use laravel::task;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn imports_pace_their_requests(app: Application) -> laravel::Result<()> {
+    let _http = client::fake();
+    let sleeps = task::fake_sleep();
+
+    import_products().await?;
+
+    assert_eq!(sleeps.slept(), [1.seconds(), 1.seconds(), 1.seconds()]);
+
+    Ok(())
+}
+```
+
+Bind the fake to a variable, because dropping it restores real pauses.
+
+Faked sleeps leave your application's clock alone. If your code sleeps and then reads [`laravel::now()`](time.md#the-current-time), such as a loop that polls a payment's status until a deadline passes, chain `and_travel` to also move the clock forward by each sleep:
+
+```rust
+let sleeps = task::fake_sleep().and_travel();
+```
+
+As with [time travel](testing.md#time-travel), the clock then stands still between sleeps until you call `app.travel_back()`.
 
 <a name="managed-background-work"></a>
 ## Background work

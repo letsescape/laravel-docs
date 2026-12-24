@@ -1067,13 +1067,12 @@ assert!(import.failed_at.is_some());
 <!-- ## Fakes -->
 ## Fakes
 
-<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each `fake()` function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
-テストで外部 API を呼び出したり、実際のメールを送信したり、外部プロセスを実行したりする代わりに、Laravel には呼び出しを横取りしてアサーション用に記録する組み込みのフェイクが用意されています。各 `fake()` 関数は、ドロップされるまで有効なガードハンドルを返すため、`let _ = ...` で破棄せず、変数に束縛してください（`let mail = mail::fake();`）。
+<!-- Instead of hitting external APIs, sending real emails, or running external processes in your tests, Laravel provides built-in fakes that intercept calls and record them for assertions. Each fake function returns a guard handle that stays active until dropped, so bind it to a variable (`let mail = mail::fake();`) rather than discarding it with `let _ = ...`. -->
+テストで外部 API にアクセスしたり、実際のメールを送信したり、外部プロセスを実行したりする代わりに、Laravel が提供する組み込みのフェイクを使用できます。フェイクは呼び出しをインターセプトし、アサーション用に記録します。各フェイク関数は、ドロップされるまで有効なガードハンドルを返すため、`let _ = ...`で破棄するのではなく、変数にバインドしてください（`let mail = mail::fake();`）。
 
 <!-- Check out each subsystem's testing guide for its fake and assertion API: -->
 フェイクとアサーションの API については、各サブシステムのテストガイドを参照してください:
 
-<!--
 - [Broadcasting](broadcasting.md#testing) (`broadcast::fake`)
 - [Events](events.md#testing-events) (`event::fake`)
 - [Feature flags](feature-flags.md#testing) (`feature::fake`)
@@ -1081,17 +1080,7 @@ assert!(import.failed_at.is_some());
 - [HTTP client](http-client.md#testing) (`client::fake`)
 - [Mail](mail.md#testing) (`mail::fake`)
 - [Notifications](notifications.md#testing) (`notification::fake`)
-- [Processes](processes.md#testing) (`process::fake`)
-- [Queues](queues.md#testing) (`queue::fake`)
-- [SMS](sms.md#testing) (`sms::fake`)
--->
-- [Broadcasting](broadcasting.md#testing) (`broadcast::fake`)
-- [Events](events.md#testing-events) (`event::fake`)
-- [Feature flags](feature-flags.md#testing) (`feature::fake`)
-- [File storage](filesystem.md#testing) (`storage::fake`)
-- [HTTP client](http-client.md#testing) (`client::fake`)
-- [Mail](mail.md#testing) (`mail::fake`)
-- [Notifications](notifications.md#testing) (`notification::fake`)
+- [Pauses](tasks.md#testing-pauses) (`task::fake_sleep`)
 - [Processes](processes.md#testing) (`process::fake`)
 - [Queues](queues.md#testing) (`queue::fake`)
 - [SMS](sms.md#testing) (`sms::fake`)

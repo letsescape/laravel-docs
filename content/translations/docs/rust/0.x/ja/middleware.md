@@ -407,6 +407,19 @@ TLS を終端するロードバランサーの背後で動作する場合、元�
 <!-- On [Laravel Cloud](https://laravel.com/cloud), you don't need to configure anything. Unless you list proxies yourself, Laravel trusts the proxy that calls your application there, as `"*"` does. -->
 [Laravel Cloud](https://laravel.com/cloud) では、何も設定する必要はありません。プロキシを自分で列挙しない限り、Laravel は `"*"` と同様に、そこでアプリケーションを呼び出すプロキシを信頼します。
 
+<!-- By default, Laravel believes every `X-Forwarded-*` header that a trusted proxy sends, including `X-Forwarded-Host`, which replaces the request's host. Some proxies set `X-Forwarded-For` themselves but pass `X-Forwarded-Host` along exactly as the client sent it, so a client could choose the host in the URLs your application generates. If your proxy does this, list the headers it sets with `trust_forwarded_headers`: -->
+デフォルトでは、Laravelは信頼されたプロキシが送信するすべての`X-Forwarded-*`ヘッダを信頼します。これには、リクエストのホストを置き換える`X-Forwarded-Host`も含まれます。一部のプロキシは`X-Forwarded-For`を自ら設定しますが、`X-Forwarded-Host`はクライアントが送信したとおりにそのまま転送するため、クライアントがアプリケーションの生成するURLのホストを選択できる可能性があります。プロキシがこのように動作する場合は、`trust_forwarded_headers`でプロキシが設定するヘッダを列挙してください。
+
+```rust
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["10.0.0.0/8"]);
+    middleware.trust_forwarded_headers(["X-Forwarded-For", "X-Forwarded-Proto"]);
+})
+```
+
+<!-- Laravel removes the forwarded headers you leave out from every request. In this example, `request.ip()` still returns the client's address, while `request.origin()` uses the host your proxy sent in the `Host` header. -->
+Laravelは、列挙しなかった転送ヘッダをすべてのリクエストから削除します。この例では、`request.ip()`は引き続きクライアントのアドレスを返し、`request.origin()`はプロキシが`Host`ヘッダで送信したホストを使用します。
+
 <!--
 > [!WARNING]
 > If requests pass through more than one proxy, such as a CDN in front of your load balancer, `"*"` reports the address of the proxy before the last one. List the networks of every proxy instead, so Laravel skips them all and finds the client.

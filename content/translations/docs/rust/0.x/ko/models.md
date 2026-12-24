@@ -1385,8 +1385,8 @@ Post::upsert(posts, [Post::id], [Post::votes, Post::views]).await?;
 User::upsert(users, [User::email], (User::name, User::email_verified_at)).await?;
 ```
 
-<!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. PostgreSQL and SQLite require a unique index on the identifying columns. MySQL and MariaDB detect conflicts using every primary or unique index on the table, as with the [query builder's `upsert`](queries.md#upserts). -->
-이메일이 일치하는 사용자가 이미 있으면, `upsert`는 `name`와 `updated_at`만 업데이트하고 나머지 모든 열은 그대로 둡니다. PostgreSQL과 SQLite에서는 식별에 사용하는 열에 고유 인덱스가 필요합니다. MySQL과 MariaDB는 [query builder's `upsert`](queries.md#upserts)와 마찬가지로 테이블의 모든 기본 키 인덱스 또는 고유 인덱스를 사용하여 충돌을 감지합니다.
+<!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. The identifying columns must have a unique index, as with the [query builder's `upsert`](queries.md#upserts). -->
+일치하는 이메일을 가진 사용자가 이미 있으면 `upsert`는 `name`과 `updated_at`만 업데이트하고 다른 컬럼은 그대로 둡니다. [query builder's `upsert`](queries.md#upserts)와 마찬가지로 식별 컬럼에는 고유 인덱스가 있어야 합니다.
 
 <!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent like `user: &user` instead). -->
 `insert`와 `upsert`는 모델을 하이드레이션하지 않고 행을 기록하므로, [hooks](#hooks)을 실행하거나 [events](#events)를 디스패치하거나 중첩된 관련 모델을 생성하지 않습니다(대신 `user: &user`처럼 기존 부모를 전달하세요).

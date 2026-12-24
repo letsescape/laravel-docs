@@ -109,8 +109,8 @@ fetch("/messages", {
 <!-- Sometimes you may need to exclude a few URIs from CSRF protection. For example, if you process payments with Stripe and use its webhooks, Stripe's servers post to your application directly, and Stripe has no way of knowing your user's CSRF token. When applicable, verify those requests with the signature the provider sends instead. -->
 一部のURIをCSRF保護から除外する必要が生じる場合もあります。たとえば、Stripeで決済を処理してWebhookを使用する場合、Stripeのサーバーはアプリケーションへ直接POSTリクエストを送信し、ユーザーのCSRFトークンを知ることはできません。該当する場合は、プロバイダが送信する署名でこれらのリクエストを検証してください。
 
-<!-- A webhook rarely needs the session, so the best place for it is usually `src/routes/api.rs`, which CSRF protection doesn't cover. If you'd like to keep a webhook in `src/routes/web.rs`, you may exclude it from `PreventRequestForgery` instead. -->
-Webhookがセッションを必要とすることはまれなため、通常はCSRF保護の対象外である `src/routes/api.rs` に配置するのが適切です。`src/routes/web.rs` にWebhookを配置したい場合は、`PreventRequestForgery` の対象から除外できます。
+<!-- A webhook rarely needs the session, so the best place for it is usually `src/routes/api.rs`. Laravel skips CSRF checks on stateless API requests, even when you [enable sessions for your frontend](api-authentication.md#single-page-apps). If you'd like to keep a webhook in `src/routes/web.rs`, you may exclude it from `PreventRequestForgery` instead. -->
+Webhook がセッションを必要とすることはほとんどないため、通常は `src/routes/api.rs` に配置するのが最適です。Laravel は、フロントエンドでセッションを有効にした（[enable sessions for your frontend](api-authentication.md#single-page-apps)）場合でも、ステートレスな API リクエストの CSRF チェックをスキップします。Webhook を `src/routes/web.rs` に置いたままにしたい場合は、代わりに `PreventRequestForgery` の対象から除外できます。
 
 <!-- To exclude several URIs at once, such as every webhook route, replace the `PreventRequestForgery` middleware in `src/app.rs` with one that lists the URIs to skip. A `*` matches any part of a URI, so `stripe/*` excludes `/stripe/webhook`, `/stripe/refunds`, and every other URI under `/stripe`: -->
 すべてのWebhookルートなど、複数のURIを一度に除外するには、`src/app.rs` の `PreventRequestForgery` ミドルウェアを、除外するURIを列挙したものに置き換えます。`*` はURIの任意の部分に一致するため、`stripe/*` は `/stripe/webhook`、`/stripe/refunds`、その他の `/stripe` 配下のすべてのURIを除外します。

@@ -109,8 +109,8 @@ fetch("/messages", {
 <!-- Sometimes you may need to exclude a few URIs from CSRF protection. For example, if you process payments with Stripe and use its webhooks, Stripe's servers post to your application directly, and Stripe has no way of knowing your user's CSRF token. When applicable, verify those requests with the signature the provider sends instead. -->
 일부 URI를 CSRF 보호에서 제외해야 할 때도 있습니다. 예를 들어 Stripe로 결제를 처리하고 웹훅을 사용한다면 Stripe 서버가 애플리케이션에 직접 POST 요청을 보내며 Stripe는 사용자 CSRF 토큰을 알 수 없습니다. 해당하는 경우 프로바이더가 보내는 서명으로 이러한 요청을 검증하세요.
 
-<!-- A webhook rarely needs the session, so the best place for it is usually `src/routes/api.rs`, which CSRF protection doesn't cover. If you'd like to keep a webhook in `src/routes/web.rs`, you may exclude it from `PreventRequestForgery` instead. -->
-웹훅은 세션이 필요한 경우가 드물므로 보통 CSRF 보호가 적용되지 않는 `src/routes/api.rs`에 두는 것이 가장 좋습니다. 웹훅을 `src/routes/web.rs`에 유지하려면 `PreventRequestForgery`에서 제외할 수 있습니다.
+<!-- A webhook rarely needs the session, so the best place for it is usually `src/routes/api.rs`. Laravel skips CSRF checks on stateless API requests, even when you [enable sessions for your frontend](api-authentication.md#single-page-apps). If you'd like to keep a webhook in `src/routes/web.rs`, you may exclude it from `PreventRequestForgery` instead. -->
+웹훅에는 세션이 필요한 경우가 드물기 때문에 보통 `src/routes/api.rs`에 두는 것이 가장 좋습니다. 프런트엔드에서 세션을 활성화하더라도([enable sessions for your frontend](api-authentication.md#single-page-apps)) Laravel은 상태 비저장 API 요청에 대해 CSRF 검사를 건너뜁니다. 웹훅을 `src/routes/web.rs`에 유지하려면 대신 `PreventRequestForgery`에서 제외할 수 있습니다.
 
 <!-- To exclude several URIs at once, such as every webhook route, replace the `PreventRequestForgery` middleware in `src/app.rs` with one that lists the URIs to skip. A `*` matches any part of a URI, so `stripe/*` excludes `/stripe/webhook`, `/stripe/refunds`, and every other URI under `/stripe`: -->
 모든 웹훅 라우트처럼 여러 URI를 한꺼번에 제외하려면 `src/app.rs`의 `PreventRequestForgery` 미들웨어를 제외할 URI 목록이 있는 인스턴스로 교체하세요. `*`는 URI의 모든 부분과 일치하므로 `stripe/*`는 `/stripe/webhook`, `/stripe/refunds` 및 `/stripe` 아래의 다른 모든 URI를 제외합니다.

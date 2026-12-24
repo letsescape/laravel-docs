@@ -139,7 +139,7 @@ pub async fn notice(user: Authenticated<User>) -> Response {
         return Redirect::intended(dashboard::show, ()).into_response();
     }
 
-    inertia::render("auth/VerifyEmail", props! { "email" => &user.email }).into_response()
+    inertia::render("Auth/VerifyEmail", props! { "email" => &user.email }).into_response()
 }
 
 pub async fn resend(

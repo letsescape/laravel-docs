@@ -255,18 +255,18 @@ pub async fn sync(user: Authenticated<User>) -> laravel::Result<Redirect> {
 <!-- ### Lists and structs -->
 ### Lists and structs
 
-<!-- To encrypt a list or a map, declare the field as `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, or `Encrypted<serde_json::Value>`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes: -->
-リストやマップを暗号化するには、フィールドを `Encrypted<Vec<T>>`、`Encrypted<HashMap<K, V>>`、`Encrypted<serde_json::Value>` として宣言します。Laravel がその JSON を暗号化します。次のフィールドはユーザーの二要素認証のリカバリーコードを保持します。
+<!-- To encrypt a list or a map, declare the field as `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, or `Encrypted<serde_json::Value>`, and Laravel encrypts its JSON. For example, your `User` model might store a list of emergency phone numbers: -->
+リストまたはマップを暗号化するには、フィールドを `Encrypted<Vec<T>>`、`Encrypted<HashMap<K, V>>`、または `Encrypted<serde_json::Value>` として宣言します。Laravel がその JSON を暗号化します。例えば、`User` モデルに緊急連絡先の電話番号のリストを保存できます。
 
 ```rust
 use laravel::crypt::Encrypted;
 
 #[serde(skip)]
-pub recovery_codes: Option<Encrypted<Vec<String>>>,
+pub emergency_numbers: Option<Encrypted<Vec<String>>>,
 ```
 
-<!-- A create or an update takes the plain list, as in `update!(user { recovery_codes: codes })`, and the loaded field derefs to it, so `user.recovery_codes.as_ref().map(|codes| codes.len())` counts the codes. -->
-作成・更新では、`update!(user { recovery_codes: codes })` のように平文のリストを渡します。読み込まれたフィールドはそのリストへ逆参照できるため、`user.recovery_codes.as_ref().map(|codes| codes.len())` でコード数を数えられます。
+<!-- Pass the plain list to `create!` or `update!`, as in `update!(user { emergency_numbers: numbers })`. When you load the user, you may count the numbers with `user.emergency_numbers.as_ref().map(|numbers| numbers.len())`. -->
+`update!(user { emergency_numbers: numbers })` のように、暗号化していないリストを `create!` または `update!` に渡します。ユーザーを読み込む際は、`user.emergency_numbers.as_ref().map(|numbers| numbers.len())` で電話番号の数を数えることができます。
 
 <!-- To encrypt a struct of your own, derive [`db::Json`](database.md#json-collections-and-identifiers) on it, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment: -->
 独自の構造体を暗号化するには、JSON カラムと同様に [`db::Json`](database.md#json-collections-and-identifiers) を derive します。次の例では、プロジェクトが各デプロイ後に呼び出す Webhook の URL と署名用のシークレットを保存します。

@@ -182,6 +182,63 @@ filesystems.add_disk(
 
 The `timeout` limit applies to each individual request attempt (the AWS SDK retries timed-out attempts automatically) and includes the time spent uploading a file's contents, so choose a value large enough for your biggest uploads.
 
+<a name="s3-encryption-and-storage-class"></a>
+#### Encryption and storage class
+
+If your bucket's policy rejects uploads that don't request server-side encryption, every write from a default S3 disk fails with `AccessDenied`. To request encryption for every file a disk stores, chain `server_side_encryption` onto your `S3Disk` configuration. You may also choose the KMS key that encrypts the files, and a cheaper storage class for files you rarely read:
+
+```rust
+use laravel::config::filesystems::S3Disk;
+
+filesystems.add_disk(
+    "uploads",
+    S3Disk::new("acme-uploads", "eu-west-1")
+        .server_side_encryption("aws:kms")
+        .kms_key_id("alias/uploads")
+        .bucket_key_enabled()
+        .storage_class("STANDARD_IA"),
+);
+```
+
+If you'd rather use keys that S3 manages, pass `AES256` to `server_side_encryption` and leave out `kms_key_id` and `bucket_key_enabled`. The `bucket_key_enabled` method turns on an S3 Bucket Key, which lowers your KMS costs by making fewer requests to KMS.
+
+The disk applies these options to the files it writes and copies, and to [temporary upload URLs](#temporary-urls). For those URLs, the options are part of `upload.headers`, so S3 rejects an upload that leaves them out.
+
+<a name="s3-client"></a>
+#### Using the S3 client
+
+S3 can do more than a disk has methods for, such as changing the `Cache-Control` header of a file you've already uploaded. For these requests, call `s3_bucket` to get the disk's own AWS SDK client along with its bucket name. The `key` method turns a path on the disk into an object key, including the disk's prefix. Import SDK types from `laravel::storage::aws_sdk_s3` so your code always matches the version of the SDK that Laravel uses:
+
+```rust
+use laravel::storage;
+use laravel::storage::aws_sdk_s3::types::{
+    MetadataDirective, ServerSideEncryption, StorageClass,
+};
+
+let uploads = storage::disk("uploads")?.s3_bucket().await?;
+
+let key = uploads.key("photos/hero.jpg")?;
+
+uploads
+    .client
+    .copy_object()
+    .bucket(&uploads.bucket)
+    .key(&key)
+    .copy_source(format!("{}/{key}", uploads.bucket))
+    .metadata_directive(MetadataDirective::Replace)
+    .cache_control("max-age=31536000")
+    .content_type("image/jpeg")
+    .server_side_encryption(ServerSideEncryption::AwsKms)
+    .ssekms_key_id("alias/uploads")
+    .storage_class(StorageClass::StandardIa)
+    .send()
+    .await?;
+```
+
+The client sends exactly the request you build, without the disk's encryption and storage class. This example sets them again, along with the content type, because S3 doesn't keep them when it replaces a file's metadata. S3 also expects `copy_source` to be URL-encoded, so encode the key if your paths contain spaces or other special characters.
+
+The `s3_bucket` method returns an error for disks that aren't on S3, including a [fake](#testing) disk in your tests.
+
 <a name="read-through-disks"></a>
 ### Read-through disks
 
@@ -533,6 +590,31 @@ Use `storage::delete` to remove a file. Deleting a path that does not exist succ
 use laravel::storage;
 
 storage::delete("avatars/1.png").await?;
+```
+
+To delete several files at once, pass their paths to `delete_many`. On S3 and Laravel Cloud disks, each request deletes up to 1,000 files:
+
+```rust
+storage::delete_many([
+    "reports/january.csv", 
+    "reports/february.csv"
+]).await?;
+```
+
+If some of the files can't be deleted, Laravel still deletes the others and returns a `storage::DeleteFailed` error, which lists each remaining path and the reason:
+
+```rust
+use laravel::storage::{self, DeleteFailed};
+
+if let Err(error) = storage::delete_many(&paths).await {
+    let Some(failed) = error.downcast_ref::<DeleteFailed>() else {
+        return Err(error);
+    };
+
+    for (path, reason) in failed.failures() {
+        tracing::warn!("{path} is still on the disk: {reason:#}");
+    }
+}
 ```
 
 <a name="directories"></a>

@@ -47,14 +47,16 @@
 | `MAIL_MAILER` | The default mailer | `log` |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't name its own | `hello@example.com`, named after `APP_NAME` |
 | `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The queue's default connection, and that connection's default queue |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | How many times a worker tries each [queued email](#queueing-mail), and the seconds between tries, separated by commas | `3` and `10,60` |
 | `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
 -->
 | 변수 | 설정 항목 | 기본값 |
 | --- | --- | --- |
 | `MAIL_MAILER` | 기본 메일러 | `log` |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 별도로 지정하지 않은 모든 이메일의 발신자 | `hello@example.com`, 이름은 `APP_NAME`에서 따옴 |
-| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)의 대상 위치 | 큐의 기본 연결 및 해당 연결의 기본 큐 |
-| `MAIL_LOGO_URL` | [email header](#mail-views)의 이미지 | 없음, 따라서 헤더에 `APP_NAME` 표시 |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 발신자를 따로 지정하지 않은 모든 이메일의 발신자 | `hello@example.com`, 이름은 `APP_NAME`을 따름 |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)이 전달되는 위치 | 큐의 기본 연결과 해당 연결의 기본 큐 |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | 워커가 각 [queued email](#queueing-mail)을 시도하는 횟수와 쉼표로 구분된 시도 간 간격(초) | `3` 및 `10,60` |
+| `MAIL_LOGO_URL` | [email header](#mail-views)의 이미지 | 없음. 따라서 헤더에 `APP_NAME`이 표시됨 |
 
 <a name="mailers"></a>
 <!-- ### Mailers -->
@@ -692,8 +694,23 @@ err := mail.To(customer).
 	Queue(r, mails.OrderShipped{Order: order})
 ```
 
-<!-- Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. The worker tries three times, ten seconds and then a minute apart. When the provider rejects the email for good, such as for an address that doesn't exist, the job fails without another try, and `laravel queue:failed` lists it. Like every job, an email queued with a transaction's `ctx` waits for the [transaction](queues.md#jobs-and-database-transactions) to commit, and a rollback discards it. -->
-Laravel은 메일을 큐에 넣을 때 본문을 렌더링하고 애플리케이션 키로 암호화합니다. 따라서 비밀번호 재설정 링크와 기타 비밀 정보가 큐에서도 보호됩니다. 워커는 총 세 번 시도하며 첫 재시도까지 10초, 다음 재시도까지 1분을 기다립니다. 주소가 존재하지 않는 등 프로바이더가 메일을 영구적으로 거부하면 잡은 즉시 실패하고 `laravel queue:failed`에 표시됩니다. 다른 잡과 마찬가지로 트랜잭션의 `ctx`로 큐에 넣은 메일은 [transaction](queues.md#jobs-and-database-transactions)이 커밋될 때까지 기다리며, 롤백되면 폐기됩니다.
+<!-- A worker tries to send each queued email three times. It waits 10 seconds before the second try and a minute before the third. If your mail provider is down for longer than that, the email becomes a [failed job](queues.md#failed-jobs), and the customer doesn't receive it. To keep trying for longer, set `MAIL_TRIES` and `MAIL_BACKOFF` in `.env`. These variables cover all queued email, including the password reset and verification emails that Laravel sends: -->
+워커는 큐에 추가된 각 이메일을 세 번 전송 시도합니다. 두 번째 시도 전에는 10초, 세 번째 시도 전에는 1분을 기다립니다. 메일 프로바이더의 장애가 그보다 오래 지속되면 해당 이메일은 [failed job](queues.md#failed-jobs)이 되어 고객에게 전달되지 않습니다. 더 오래 재시도하려면 `.env`에서 `MAIL_TRIES`와 `MAIL_BACKOFF`를 설정합니다. 이 변수는 Laravel이 보내는 비밀번호 재설정 및 인증 이메일을 포함하여 큐에 추가된 모든 이메일에 적용됩니다:
+
+```ini
+MAIL_TRIES=8
+MAIL_BACKOFF=10,60,600
+```
+
+<!-- With these values, the worker waits 10 seconds, then a minute, then 10 minutes before each remaining try. To choose different values for one email, call `Tries` and `Backoff` before you queue it: -->
+이 값을 사용하면 워커는 10초, 그다음 1분을 기다린 후 나머지 각 시도 전에는 10분을 기다립니다. 특정 이메일에 다른 값을 지정하려면 해당 이메일을 큐에 추가하기 전에 `Tries`와 `Backoff`를 호출합니다:
+
+```go
+err := mail.To(customer).
+	Tries(5).
+	Backoff(30*time.Second, 5*time.Minute).
+	Queue(r, mails.OrderShipped{Order: order})
+```
 
 <!-- The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `Send`: -->
 메일 내용은 큐에 넣을 때 확정되므로 지연 발송 메일은 그 시점의 주문 상태를 보여줍니다. 발송 시점의 데이터를 보여줘야 한다면 직접 만든 [job](queues.md)에서 데이터를 불러와 `Send`를 호출하세요.

@@ -261,45 +261,14 @@ pub async fn store(user: Authenticated<User>) -> laravel::Result<Redirect> {
 <!-- ### Clearing attempts -->
 ### Clearing attempts
 
-<!-- Sometimes a successful action should reset a client's rate limit. On a login form, for example, [calling `throttle` on the login attempt](authentication.md#throttling-login-attempts) clears the count when the user signs in and reports any wait as a validation error. -->
-작업이 성공하면 클라이언트의 요청 횟수 제한을 초기화해야 하는 경우가 있습니다. 예를 들어 로그인 폼에서 로그인 시도 횟수를 제한하면([calling `throttle` on the login attempt](authentication.md#throttling-login-attempts)) 로그인 성공 시 집계를 초기화하고, 대기 시간이 있으면 유효성 검증 오류로 보고합니다.
-
-<!-- If you'd rather return a `429` response, you may manage the count yourself. Call `rate_limit::attempt` before checking the password so concurrent requests can't slip past the limit, then call `rate_limit::clear` after login succeeds: -->
-대신 `429` 응답을 반환하려면 집계를 직접 관리할 수 있습니다. 동시 요청이 제한을 우회하지 못하도록 비밀번호를 확인하기 전에 `rate_limit::attempt`를 호출한 다음, 로그인이 성공하면 `rate_limit::clear`를 호출합니다:
+<!-- Sometimes a successful action should reset a client's rate limit. For instance, Laravel [limits login attempts](authentication.md#throttling-login-attempts) and clears the count when the password matches. To reset a limit of your own, pass the same key to `rate_limit::clear` after the action succeeds: -->
+성공한 작업으로 클라이언트의 요청 제한을 초기화해야 하는 경우가 있습니다. 예를 들어 Laravel은 로그인 시도 횟수를 제한하고([limits login attempts](authentication.md#throttling-login-attempts)) 비밀번호가 일치하면 횟수를 초기화합니다. 직접 설정한 제한을 초기화하려면 작업이 성공한 후 동일한 키를 `rate_limit::clear`에 전달합니다:
 
 ```rust
-use laravel::auth::Auth;
-use laravel::hash::Password;
-use laravel::prelude::*;
-use laravel::rate_limit::{self, Limit};
-use laravel::validation::ValidRequest;
+use laravel::rate_limit;
 
-#[laravel::input]
-#[validate(anyone)]
-pub struct Login {
-    #[validate(required, email)]
-    email: String,
-    #[validate(required)]
-    password: Password,
-}
-
-pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
-    let limit = Limit::per_minute(5);
-
-    let key = format!("login:{}|{}", login.email.ascii().to_lowercase(), login.request().ip_network());
-
-    rate_limit::attempt(&key, limit).await??;
-
-    auth.attempt(&login.email, &login.password).await?;
-
-    rate_limit::clear(&key).await?;
-
-    Ok(Redirect::intended(dashboard::show, ()))
-}
+rate_limit::clear(&format!("invitations:{}", user.id)).await?;
 ```
-
-<!-- The handler extracts [`ValidRequest`](validation.md#reading-the-request-with-the-input) instead of `Valid` so it can read both the validated `Login` fields and the client's network. `ip_network()` returns the IPv4 address or the IPv6 `/64` network, such as `2001:db8::/64`. -->
-핸들러는 유효성 검증을 마친 `Login` 필드와 클라이언트의 네트워크를 모두 읽을 수 있도록 `Valid` 대신 [`ValidRequest`](validation.md#reading-the-request-with-the-input)를 추출합니다. `ip_network()`는 IPv4 주소 또는 `2001:db8::/64`와 같은 IPv6 `/64` 네트워크를 반환합니다.
 
 <a name="counting-only-some-attempts"></a>
 <!-- ### Counting only some attempts -->

@@ -78,7 +78,9 @@ Application::configure()
 
 For most applications, you'll start by defining routes in `src/routes/web.rs`. Routes registered with `web` run within the `web` [middleware group](middleware.md#middleware-groups), which provides sessions, encrypted cookies, and [CSRF protection](csrf.md).
 
-If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes registered with `api` are stateless and run within the `api` middleware group. Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`:
+If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes in the `api` middleware group are stateless by default. You may [authenticate API requests](api-authentication.md) with personal access tokens or let your own frontend use its session cookie.
+
+Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`:
 
 ```rust
 routing.api(routes::api::routes).api_prefix("/api/v1");

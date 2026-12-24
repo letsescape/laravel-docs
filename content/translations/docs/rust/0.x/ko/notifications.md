@@ -239,8 +239,8 @@ notification::to(&user)
 <!-- `queue` dispatches one job for each notifiable and channel, as [queued mail](mail.md#queueing-mail) and [queued SMS](sms.md#queueing-messages) do. Three users and two channels make six jobs, and a failed text message retries only that text message, never the email. -->
 `queue`는 [queued mail](mail.md#queueing-mail)과 [queued SMS](sms.md#queueing-messages)처럼 수신 대상과 채널 조합마다 잡 하나를 발송합니다. 사용자 세 명과 채널 두 개면 잡 여섯 개가 생성되며, 문자 메시지가 실패하면 해당 문자만 재시도하고 이메일은 재시도하지 않습니다.
 
-<!-- Without `on_connection` and `on_queue`, email jobs use `MAIL_QUEUE_CONNECTION` and `MAIL_QUEUE`, text message jobs use `SMS_QUEUE_CONNECTION` and `SMS_QUEUE`, and Slack and package channel jobs use the default connection and queue. -->
-`on_connection`과 `on_queue`를 지정하지 않으면 이메일 잡은 `MAIL_QUEUE_CONNECTION`과 `MAIL_QUEUE`를, 문자 메시지 잡은 `SMS_QUEUE_CONNECTION`과 `SMS_QUEUE`를 사용하며, Slack과 패키지 채널 잡은 기본 연결과 큐를 사용합니다.
+<!-- Without `on_connection` and `on_queue`, email jobs use `MAIL_QUEUE_CONNECTION` and `MAIL_QUEUE`, text message jobs use `SMS_QUEUE_CONNECTION` and `SMS_QUEUE`, and Slack and package channel jobs use the default connection and queue. Email jobs also follow [`MAIL_TRIES` and `MAIL_BACKOFF`](mail.md#queueing-mail). -->
+`on_connection`과 `on_queue`을 지정하지 않으면 이메일 잡은 `MAIL_QUEUE_CONNECTION`과 `MAIL_QUEUE`를 사용하고, 문자 메시지 잡은 `SMS_QUEUE_CONNECTION`과 `SMS_QUEUE`를 사용하며, Slack 및 패키지 채널 잡은 기본 커넥션과 큐를 사용합니다. 이메일 잡은 [`MAIL_TRIES` and `MAIL_BACKOFF`](mail.md#queueing-mail)도 따릅니다.
 
 <!-- If you queue a notification inside a [database transaction](database.md#transactions), Laravel waits to dispatch the jobs until the transaction commits. If the transaction rolls back, the queued notifications are discarded so users are never notified about changes that were not saved. -->
 [database transaction](database.md#transactions) 안에서 알림을 큐에 넣으면 Laravel은 트랜잭션이 커밋될 때까지 잡 발송을 기다립니다. 트랜잭션이 롤백되면 큐에 넣은 알림을 버리므로 저장되지 않은 변경 사항을 사용자에게 알리지 않습니다.
@@ -395,6 +395,20 @@ impl Discord {
 
 <!-- The optional `check` function runs on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
 선택 사항인 `check` 함수는 알림이 각 메시지를 생성할 때 해당 메시지에 대해 실행됩니다. 따라서 프로바이더가 거부할 메시지는 큐 워커에서가 아니라 메시지를 보내는 코드와 테스트에서 실패합니다. Discord의 2,000자 제한처럼 프로바이더가 문서에 명시한 제한에 사용하세요.
+
+<!-- When `send` returns an error, a queued notification tries again, unless the error came from a `4xx` response other than `408`, `409`, or `429`. The error that `ensure_successful` returns for a deleted webhook's `404` already stops the retries. If your channel sends through a provider's own client crate, or the provider reports failures another way, return a `laravel::queue::Refused` error for a message that can never be delivered. For example, if a chat provider's reply has an `error` field that says the user blocked your bot, `send` may check it before it returns: -->
+`send`가 오류를 반환하면 큐에 추가된 알림은 다시 시도됩니다. 단, 오류가 `408`, `409`, `429` 이외의 `4xx` 응답에서 발생한 경우에는 다시 시도하지 않습니다. 삭제된 웹훅의 `404`에 대해 `ensure_successful`가 반환하는 오류는 이미 재시도를 중단합니다. 채널이 프로바이더 자체 클라이언트 크레이트를 통해 전송하거나 프로바이더가 다른 방식으로 실패를 보고하는 경우, 절대 전달될 수 없는 메시지에 대해서는 `laravel::queue::Refused` 오류를 반환합니다. 예를 들어 채팅 프로바이더의 응답에 사용자가 봇을 차단했다고 알리는 `error` 필드가 있다면, `send`가 반환하기 전에 이를 확인할 수 있습니다.
+
+```rust
+use laravel::queue::Refused;
+
+if reply.error.as_deref() == Some("bot_blocked") {
+    return Err(Refused::new("the user blocked the bot").into());
+}
+```
+
+<!-- The reason you pass to `Refused::new` appears in your logs and with the failed job, so leave out secrets such as a webhook URL. -->
+`Refused::new`에 전달하는 이유는 로그와 실패한 잡에 표시되므로 웹훅 URL과 같은 비밀 정보는 제외합니다.
 
 <!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (for example, `discord_notifications::channels::Discord`). -->
 사용자 정의 채널의 알림을 큐에 등록하면 Laravel은 워커가 어느 채널의 `send` 함수를 호출해야 하는지 알 수 있도록 큐에 등록된 작업의 페이로드에 채널의 `name`를 기록합니다. `name`를 생략하면 Laravel은 구조체의 전체 Rust 모듈 경로(예: `discord_notifications::channels::Discord`)를 기본값으로 사용합니다.

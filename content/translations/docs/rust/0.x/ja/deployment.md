@@ -49,13 +49,15 @@ Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-ren
 <!--
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`
 - `resources/views/`, which holds your [views](views.md) and the root view every page renders in
+- `lang/`, which holds your [translations](localization.md), if your application is translated
 - `storage/`, which your application writes to, such as for uploads and log files
 - `bootstrap/ssr/`, if you use server-side rendering
 -->
-- `public/` は、`npm run build` が `public/build/` に出力するアセットを格納します。
-- `resources/views/` は、[views](views.md) と、すべてのページをレンダリングするルートビューを格納します。
-- `storage/` には、アップロードやログファイルなど、アプリケーションが書き込むデータを格納します。
-- サーバーサイドレンダリングを使用する場合は `bootstrap/ssr/` も必要です。
+- `public/`：`npm run build`が`public/build/`に書き出すアセットを格納します
+- `resources/views/`：[views](views.md)と、すべてのページがその中にレンダリングされるルートビューを格納します
+- `lang/`：アプリケーションを翻訳している場合に、[translations](localization.md)を格納します
+- `storage/`：アップロードやログファイルなど、アプリケーションが書き込みを行うディレクトリです
+- `bootstrap/ssr/`：サーバサイドレンダリングを使用する場合に必要です
 
 <!-- Start the binary from your application's directory, the one that contains `public/`, `resources/`, and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
 `public/`、`resources/`、`storage/` を含むアプリケーションのディレクトリからバイナリを起動します。プロセスマネージャーが別の場所から起動する場合は、[`APP_BASE_PATH`](configuration.md#the-base-path) にアプリケーションのディレクトリを設定してください。
@@ -264,6 +266,9 @@ npm ci && npm run build
 # Deploy commands
 example-app migrate --force
 ```
+
+<!-- Replace `example-app` with the `name` in your `Cargo.toml` file, because Cargo names your binary after your package. Cloud copies the binary to `/var/www/bin` and adds that directory to your `PATH`, so you don't need to write the full path. For example, you may run `example-app migrate:status` from your environment's [**Commands** tab](https://laravel.com/cloud/docs/environments#commands). -->
+Cargoはパッケージにちなんでバイナリに名前を付けるため、`example-app`を`Cargo.toml`ファイル内の`name`に置き換えてください。Cloudはバイナリを`/var/www/bin`にコピーし、そのディレクトリを`PATH`に追加するため、フルパスを記述する必要はありません。たとえば、環境の[**Commands** tab](https://laravel.com/cloud/docs/environments#commands)から`example-app migrate:status`を実行できます。
 
 <!-- Cloud runs your binary to serve your application. For queued jobs, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud` to use Cloud's [managed queues](queues.md#laravel-cloud). For [broadcasting](broadcasting.md), use Cloud's managed Reverb instead of running the local [`reverb:start`](websockets.md) server in production. -->
 Cloud はバイナリを実行してアプリケーションを配信します。キュージョブには `sqs` 機能を有効にして `QUEUE_CONNECTION=cloud` を設定し、Cloud の [managed queues](queues.md#laravel-cloud) を使用してください。[broadcasting](broadcasting.md) では、本番でローカルの [`reverb:start`](websockets.md) サーバーを起動する代わりに、Cloud のマネージド Reverb を使用します。

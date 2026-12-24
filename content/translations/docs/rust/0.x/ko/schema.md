@@ -173,7 +173,7 @@ tx.schema().drop_if_exists("drafts").await?;
 | `enumeration(name, ["draft", "published"])` | Text restricted to the listed allowed values |
 | `set(name, values)` | A MySQL and MariaDB `set` |
 | `json`, `jsonb` | A JSON document. Only PostgreSQL distinguishes `jsonb` |
-| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz` |
+| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz`, and Laravel reads the value as its time in UTC |
 | `date_time` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
 | `timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
 | `timestamps()` | Nullable `created_at` and `updated_at` timestamps |
@@ -183,11 +183,13 @@ tx.schema().drop_if_exists("drafts").await?;
 | `binary` | Binary data |
 | `uuid`, `ulid` | A UUID or ULID |
 | `foreign_id`, `foreign_uuid`, `foreign_ulid` | A key of another table, ready for [a foreign key](#foreign-keys) |
-| `ip_address`, `mac_address` | A network address, stored as text |
+| `ip_address` | An IPv4 or IPv6 address, stored as `inet` on PostgreSQL and as text on other databases |
+| `mac_address` | A MAC address stored as text |
 | `geometry`, `geography` | A spatial value. PostgreSQL needs the PostGIS extension |
 | `vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
 | `morphs`, `uuid_morphs`, `ulid_morphs`, and their `nullable_` forms | `{name}_type` and `{name}_id` columns with an index on both |
 | `remember_token()` | A nullable `remember_token` of 100 characters |
+| `raw_column(name, "ltree")` | Any other type your database supports, written as SQL. To read the column, [define a Rust type for it](database.md#custom-database-types) |
 -->
 | 메서드 | 컬럼 |
 | --- | --- |
@@ -198,25 +200,27 @@ tx.schema().drop_if_exists("drafts").await?;
 | `decimal(name, total, places)` | 전체 자릿수가 `total`이고 소수점 이하 자릿수가 `places`인 정확한 십진수 |
 | `boolean` | 불리언 |
 | `char`, `string` | 최대 255자의 텍스트. `.length(n)`로 다른 길이를 설정할 수 있습니다 |
-| `tiny_text`, `text`, `medium_text`, `long_text` | 더 긴 텍스트. MySQL과 MariaDB에서만 크기를 구분합니다 |
+| `tiny_text`, `text`, `medium_text`, `long_text` | 더 긴 텍스트. MySQL과 MariaDB만 크기를 구분합니다 |
 | `enumeration(name, ["draft", "published"])` | 나열된 허용 값으로 제한되는 텍스트 |
-| `set(name, values)` | MySQL 및 MariaDB의 `set` |
-| `json`, `jsonb` | JSON 문서. PostgreSQL에서만 `jsonb`를 구분합니다 |
-| `date`, `time`, `time_tz` | 달력 날짜 또는 하루 중 시간. PostgreSQL에서만 `time_tz`의 시간대를 저장합니다 |
-| `date_time` | 시간대가 없는 현지 날짜와 시간. 예를 들어 장소에 관계없이 9:00에 잡힌 약속 |
-| `timestamp` | Laravel이 UTC로 기록하는 특정 시점: PostgreSQL에서는 `timestamp`, MySQL, MariaDB, SQLite에서는 `datetime` |
+| `set(name, values)` | MySQL과 MariaDB의 `set` |
+| `json`, `jsonb` | JSON 문서. PostgreSQL만 `jsonb`를 구분합니다 |
+| `date`, `time`, `time_tz` | 달력상의 날짜 또는 하루 중 시각. PostgreSQL만 `time_tz`의 시간대를 저장하며, Laravel은 값을 UTC 기준 시각으로 읽습니다 |
+| `date_time` | 시간대가 없는 현지 날짜와 시각. 예를 들어 장소에 관계없이 9:00에 잡힌 약속 |
+| `timestamp` | Laravel이 UTC로 기록하는 특정 시점. PostgreSQL에서는 `timestamp`, MySQL, MariaDB, SQLite에서는 `datetime` |
 | `timestamps()` | nullable `created_at` 및 `updated_at` 타임스탬프 |
 | `soft_deletes()` | nullable `deleted_at` 타임스탬프 |
-| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | 시간대가 있는 동일한 컬럼: PostgreSQL에서는 `timestamp with time zone`, 다른 데이터베이스에서는 `timestamp`와 동일 |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | 시간대가 포함된 동일한 컬럼. PostgreSQL에서는 `timestamp with time zone`, 다른 데이터베이스에서는 `timestamp`와 동일 |
 | `year` | 연도 |
 | `binary` | 바이너리 데이터 |
 | `uuid`, `ulid` | UUID 또는 ULID |
-| `foreign_id`, `foreign_uuid`, `foreign_ulid` | [a foreign key](#foreign-keys)에 사용할 수 있도록 준비된 다른 테이블의 키 |
-| `ip_address`, `mac_address` | 텍스트로 저장되는 네트워크 주소 |
-| `geometry`, `geography` | 공간 값. PostgreSQL에서는 PostGIS 확장이 필요합니다 |
-| `vector(name, dimensions)` | [vector columns](#vector-columns)용 고정 길이 임베딩 |
-| `morphs`, `uuid_morphs`, `ulid_morphs` 및 해당 `nullable_` 형태 | 두 컬럼에 인덱스가 설정된 `{name}_type` 및 `{name}_id` 컬럼 |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | 외래 키로 사용할 수 있는 다른 테이블의 키([a foreign key](#foreign-keys)) |
+| `ip_address` | IPv4 또는 IPv6 주소. PostgreSQL에서는 `inet`으로, 다른 데이터베이스에서는 텍스트로 저장됩니다 |
+| `mac_address` | 텍스트로 저장되는 MAC 주소 |
+| `geometry`, `geography` | 공간 값. PostgreSQL에는 PostGIS 확장이 필요합니다 |
+| `vector(name, dimensions)` | 벡터 컬럼용 고정 길이 임베딩([vector columns](#vector-columns)) |
+| `morphs`, `uuid_morphs`, `ulid_morphs` 및 이들의 `nullable_` 형태 | `{name}_type` 및 `{name}_id` 컬럼. 두 컬럼에 인덱스가 설정됩니다 |
 | `remember_token()` | 100자의 nullable `remember_token` |
+| `raw_column(name, "ltree")` | 데이터베이스가 지원하는 그 밖의 타입을 SQL로 작성한 것. 컬럼을 읽으려면 해당 Rust 타입을 정의합니다([define a Rust type for it](database.md#custom-database-types)) |
 
 <!-- Each column decodes into the same Rust type across every supported database, whether you map it onto a [model](models.md) or a [`db::FromRow`](database.md#mapping-rows-to-structs) struct: -->
 각 컬럼은 [model](models.md)이나 [`db::FromRow`](database.md#mapping-rows-to-structs) 구조체에 매핑하든 지원하는 모든 데이터베이스에서 같은 Rust 타입으로 디코딩됩니다.

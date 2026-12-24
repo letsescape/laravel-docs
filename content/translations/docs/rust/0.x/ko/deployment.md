@@ -49,13 +49,15 @@ Inertia [server-side rendering](https://laravel.com/inertia/docs/server-side-ren
 <!--
 - `public/`, which holds the assets that `npm run build` writes to `public/build/`
 - `resources/views/`, which holds your [views](views.md) and the root view every page renders in
+- `lang/`, which holds your [translations](localization.md), if your application is translated
 - `storage/`, which your application writes to, such as for uploads and log files
 - `bootstrap/ssr/`, if you use server-side rendering
 -->
-- `public/`은 `npm run build`가 `public/build/`에 생성하는 에셋을 보관합니다.
-- `resources/views/`는 [views](views.md)와 모든 페이지가 렌더링되는 루트 뷰를 보관합니다.
-- `storage/`에는 업로드와 로그 파일 등 애플리케이션이 쓰는 데이터가 저장됩니다.
-- 서버 사이드 렌더링을 사용한다면 `bootstrap/ssr/`도 필요합니다.
+- `npm run build`이 `public/build/`에 기록하는 에셋이 들어 있는 `public/`
+- [views](views.md) 및 모든 페이지가 렌더링되는 루트 뷰가 들어 있는 `resources/views/`
+- 애플리케이션이 번역된 경우 [translations](localization.md)이 들어 있는 `lang/`
+- 애플리케이션이 업로드 파일이나 로그 파일 등을 기록하는 `storage/`
+- 서버 측 렌더링을 사용하는 경우 `bootstrap/ssr/`
 
 <!-- Start the binary from your application's directory, the one that contains `public/`, `resources/`, and `storage/`. If your process manager starts it from somewhere else, set [`APP_BASE_PATH`](configuration.md#the-base-path) to your application's directory. -->
 `public/`, `resources/`, `storage/`가 있는 애플리케이션 디렉터리에서 바이너리를 시작하세요. 프로세스 관리자가 다른 위치에서 시작한다면 [`APP_BASE_PATH`](configuration.md#the-base-path)를 애플리케이션 디렉터리로 설정하세요.
@@ -264,6 +266,9 @@ npm ci && npm run build
 # Deploy commands
 example-app migrate --force
 ```
+
+<!-- Replace `example-app` with the `name` in your `Cargo.toml` file, because Cargo names your binary after your package. Cloud copies the binary to `/var/www/bin` and adds that directory to your `PATH`, so you don't need to write the full path. For example, you may run `example-app migrate:status` from your environment's [**Commands** tab](https://laravel.com/cloud/docs/environments#commands). -->
+Cargo는 패키지 이름을 바이너리 이름으로 사용하므로 `example-app`을 `Cargo.toml` 파일의 `name`으로 바꿉니다. Cloud는 바이너리를 `/var/www/bin`에 복사하고 해당 디렉터리를 `PATH`에 추가하므로 전체 경로를 작성할 필요가 없습니다. 예를 들어 환경의 [**Commands** tab](https://laravel.com/cloud/docs/environments#commands)에서 `example-app migrate:status`를 실행할 수 있습니다.
 
 <!-- Cloud runs your binary to serve your application. For queued jobs, enable the `sqs` feature and set `QUEUE_CONNECTION=cloud` to use Cloud's [managed queues](queues.md#laravel-cloud). For [broadcasting](broadcasting.md), use Cloud's managed Reverb instead of running the local [`reverb:start`](websockets.md) server in production. -->
 Cloud는 바이너리를 실행해 애플리케이션을 서비스합니다. 큐 잡에는 `sqs` 기능을 활성화하고 `QUEUE_CONNECTION=cloud`를 설정해 Cloud의 [managed queues](queues.md#laravel-cloud)를 사용하세요. [broadcasting](broadcasting.md)에는 프로덕션에서 로컬 [`reverb:start`](websockets.md) 서버를 실행하는 대신 Cloud의 관리형 Reverb를 사용하세요.

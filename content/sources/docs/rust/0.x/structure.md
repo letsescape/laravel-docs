@@ -35,6 +35,7 @@ As you work, a few paths appear that Git ignores: Cargo's build output in `targe
 | `database/seeders/` | Your application's [database seeders](seeding.md) for populating initial or test data. |
 | `src/` | Your application's [Rust code](#the-src-directory). |
 | `resources/` | Your [frontend source](#the-resources-directory), including page components, views, and styles. |
+| `lang/` | Your [translations](localization.md). New applications don't include this directory, so create it when you add a language. |
 | `public/` | Publicly served static assets, including `favicon.ico` and the compiled Vite bundle in `public/build/`. |
 | `storage/` | [Generated application files](#the-storage-directory) like uploads and logs. |
 | `bootstrap/ssr/` | The [server-side rendering](inertia.md#server-side-rendering) bundle that `npm run build:ssr` builds. |

@@ -593,7 +593,7 @@ let busiest = User::query()
     .await?;
 ```
 
-Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers.
+Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers. You may also filter and sort by a relationship's [sum, average, minimum, or maximum](#other-aggregate-functions).
 
 <a name="eager-loading"></a>
 ## Eager loading
@@ -755,6 +755,21 @@ The return type depends on the aggregate and column type:
 | `sum(column)` | Numeric columns | `i64` for integers, `f64` for floats, `Decimal` for decimals (`0` when no related rows exist) |
 | `avg(column)` | Numeric columns | `Option<f64>` |
 | `max(column)`, `min(column)` | Numbers, text, dates, and times | `Option<T>` for the column's inner type |
+
+You may also call `sum`, `avg`, `min`, or `max` on the relationship itself to sort or filter the parent query (using the same comparisons as [relationship counts](#filtering-by-the-number-of-related-rows)). For models with no related rows, `sum` evaluates to `0` while `avg`, `min`, and `max` evaluate to `NULL`, so add `.has(...)` when you want to exclude them:
+
+```rust
+let top_authors = User::query()
+    .with_sum(User::posts, Post::votes)
+    .order_by(User::posts.sum(Post::votes).desc())
+    .paginate(25)
+    .await?;
+
+let admired = User::query()
+    .filter(User::posts.avg(Post::votes).ge(10.0))
+    .get()
+    .await?;
+```
 
 Use `with_exists` to check whether any related row exists and read the boolean via `exists()`. Like `with_count`, it accepts a single relationship or a tuple:
 

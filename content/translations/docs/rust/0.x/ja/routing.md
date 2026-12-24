@@ -86,8 +86,11 @@ Application::configure()
 <!-- For most applications, you'll start by defining routes in `src/routes/web.rs`. Routes registered with `web` run within the `web` [middleware group](middleware.md#middleware-groups), which provides sessions, encrypted cookies, and [CSRF protection](csrf.md). -->
 多くのアプリケーションでは、まず`src/routes/web.rs`でルートを定義します。`web`で登録したルートは`web` [middleware group](middleware.md#middleware-groups)内で実行され、セッション、暗号化されたCookie、[CSRF protection](csrf.md)を利用できます。
 
-<!-- If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes registered with `api` are stateless and run within the `api` middleware group. Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`: -->
-ほかのアプリケーション、スクリプト、サービスが呼び出すAPIのルートは`src/routes/api.rs`で定義してください。`api`で登録したルートはステートレスで、`api`ミドルウェアグループ内で実行されます。Laravelは`src/routes/api.rs`内のすべてのURIに`/api`を付けるため、そこで定義した`/users`ルートは`/api/users`に応答します。プレフィックスは`api_prefix`で変更できます。
+<!-- If other applications, scripts, or services will call your application's API, define those routes in `src/routes/api.rs`. Routes in the `api` middleware group are stateless by default. You may [authenticate API requests](api-authentication.md) with personal access tokens or let your own frontend use its session cookie. -->
+他のアプリケーション、スクリプト、またはサービスがアプリケーションの API を呼び出す場合は、それらのルートを `src/routes/api.rs` で定義します。`api` ミドルウェアグループのルートは、デフォルトではステートレスです。パーソナルアクセストークンを使用して API リクエストを認証する（[authenticate API requests](api-authentication.md)）か、独自のフロントエンドでセッション Cookie を使用できます。
+
+<!-- Laravel adds `/api` to the start of every URI in `src/routes/api.rs`, so a `/users` route defined in that file responds to `/api/users`. You may change the prefix with `api_prefix`: -->
+Laravel は `src/routes/api.rs` 内のすべての URI の先頭に `/api` を追加するため、そのファイルで定義された `/users` ルートは `/api/users` に応答します。プレフィックスは `api_prefix` で変更できます:
 
 ```rust
 routing.api(routes::api::routes).api_prefix("/api/v1");

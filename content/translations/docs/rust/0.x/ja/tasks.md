@@ -5,6 +5,7 @@
 - [Running operations concurrently](#concurrent-operations)
     - [Limiting concurrency](#limiting-concurrency)
 - [Time limits and pauses](#time-limits-and-pauses)
+    - [Testing pauses](#testing-pauses)
 - [Background work](#managed-background-work)
 - [Spawned tasks](#spawned-tasks)
 - [Blocking work](#blocking-work)
@@ -150,6 +151,45 @@ use laravel::task;
 
 task::sleep(500.milliseconds()).await;
 ```
+
+<a name="testing-pauses"></a>
+<!-- ### Testing pauses -->
+### Testing pauses
+
+<!-- A pause that protects a rate limit in production only slows down your tests. For example, suppose `import_products` fetches three pages of products from a supplier's API and sleeps for one second after each page. Call `task::fake_sleep()` before you run the import, and every `task::sleep` in your application returns at once. The fake records each duration, so your test can still check that the import paces its requests: -->
+本番環境でレート制限を守るための待機は、テストを遅くするだけです。たとえば、`import_products`が仕入先のAPIから商品の3ページを取得し、各ページの取得後に1秒間スリープするとします。インポートを実行する前に`task::fake_sleep()`を呼び出すと、アプリケーション内のすべての`task::sleep`がすぐに返ります。フェイクは各待機時間を記録するため、テストではインポートがリクエストの間隔を調整していることを引き続き確認できます。
+
+```rust
+use app::services::suppliers::import_products;
+use laravel::http::client;
+use laravel::task;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn imports_pace_their_requests(app: Application) -> laravel::Result<()> {
+    let _http = client::fake();
+    let sleeps = task::fake_sleep();
+
+    import_products().await?;
+
+    assert_eq!(sleeps.slept(), [1.seconds(), 1.seconds(), 1.seconds()]);
+
+    Ok(())
+}
+```
+
+<!-- Bind the fake to a variable, because dropping it restores real pauses. -->
+フェイクがドロップされると実際の待機に戻るため、変数にバインドしてください。
+
+<!-- Faked sleeps leave your application's clock alone. If your code sleeps and then reads [`laravel::now()`](time.md#the-current-time), such as a loop that polls a payment's status until a deadline passes, chain `and_travel` to also move the clock forward by each sleep: -->
+フェイク化されたスリープは、アプリケーションの時計には影響しません。期限が過ぎるまで支払いのステータスをポーリングするループのように、コードがスリープした後に[`laravel::now()`](time.md#the-current-time)を読み取る場合は、`and_travel`をチェーンして、スリープのたびに時計も進めます。
+
+```rust
+let sleeps = task::fake_sleep().and_travel();
+```
+
+<!-- As with [time travel](testing.md#time-travel), the clock then stands still between sleeps until you call `app.travel_back()`. -->
+[time travel](testing.md#time-travel)と同様に、`app.travel_back()`を呼び出すまで、スリープとスリープの間は時計が止まったままになります。
 
 <a name="managed-background-work"></a>
 <!-- ## Background work -->

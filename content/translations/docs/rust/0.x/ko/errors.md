@@ -484,6 +484,9 @@ errors
 <!-- Laravel captures backtraces only for `5xx` failures and caught panics, skips `4xx` client errors, and keeps stack traces out of HTTP responses while `APP_DEBUG=false`. To include source file names and line numbers in release builds, add `debug = "line-tables-only"` under `[profile.release]` in your `Cargo.toml`. -->
 Laravel은 `5xx` 장애와 포착된 패닉에 대해서만 백트레이스를 캡처하고, `4xx` 클라이언트 오류는 건너뛰며, `APP_DEBUG=false`인 동안 HTTP 응답에 스택 트레이스를 포함하지 않습니다. 릴리스 빌드에 소스 파일 이름과 줄 번호를 포함하려면 `Cargo.toml`의 `[profile.release]` 아래에 `debug = "line-tables-only"`을 추가합니다.
 
+<!-- On Laravel Cloud, turning on error monitoring for an environment sets the `LARAVEL_CLOUD_ERROR_MONITORING` variable, which turns `capture_backtraces` on without any change to your application. It also sends every reported failure to the environment's Issues page, with its stack trace and what was running: a request's method, URL, route, and headers, or a command's name and command line. -->
+Laravel Cloud에서 환경의 오류 모니터링을 켜면 `LARAVEL_CLOUD_ERROR_MONITORING` 변수가 설정되어 애플리케이션을 변경하지 않아도 `capture_backtraces`가 활성화됩니다. 또한 보고된 모든 실패를 스택 트레이스와 실행 중이던 작업의 정보와 함께 해당 환경의 Issues 페이지로 전송합니다. 요청의 경우 메서드, URL, 라우트, 헤더가 포함되고, 명령어의 경우 이름과 명령줄이 포함됩니다.
+
 <a name="ignoring-errors-by-type"></a>
 <!-- ### Ignoring errors by type -->
 ### Ignoring errors by type

@@ -43,6 +43,7 @@ The mail configuration names the default mailer, the sender, and the mailers the
 | `MAIL_MAILER` | The default mailer | `log` |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't set its own | `hello@example.com`, named after `APP_NAME` |
 | `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The default queue connection and queue |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | How many times a worker tries each [queued email](#queueing-mail), and the seconds between tries, separated by commas | `3` and `10,60` |
 | `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
 
 <a name="mailers"></a>
@@ -187,6 +188,30 @@ You can customize the subject, HTML view, and plain-text view using options in `
 pub struct OrderShipped {
     pub order_id: i64,
     pub url: String,
+}
+```
+
+When the subject depends on more than its placeholders, such as a condition or a [plural](localization.md#plurals), write a method and name it as the `subject`:
+
+```rust
+use laravel::lang;
+
+#[derive(Mailable)]
+#[mail(subject = Self::subject)]
+pub struct CartReminder {
+    pub name: String,
+    pub items: u32,
+}
+
+impl CartReminder {
+    fn subject(&self) -> String {
+        lang::choice!(
+            self.items,
+            ":name, you left :count item in your cart",
+            ":name, you left :count items in your cart",
+            name = self.name,
+        )
+    }
 }
 ```
 
@@ -543,6 +568,23 @@ mail::to(&order.user)
     .await?;
 ```
 
+A worker tries to send each queued email three times. It waits 10 seconds before the second try and a minute before the third. If your mail provider is down for longer than that, the email becomes a [failed job](queues.md#failed-jobs), and the customer doesn't receive it. To keep trying for longer, set `MAIL_TRIES` and `MAIL_BACKOFF` in `.env`. These variables cover all queued email, including the password reset and verification emails that Laravel sends:
+
+```ini
+MAIL_TRIES=8
+MAIL_BACKOFF=10,60,600
+```
+
+With these values, the worker waits 10 seconds, then a minute, then 10 minutes before each remaining try. To choose different values for one email, call `tries` and `backoff` when you queue it:
+
+```rust
+mail::to(&order.user)
+    .queue(OrderShipped::new(order)?)
+    .tries(5)
+    .backoff([30.seconds(), 5.minutes()])
+    .await?;
+```
+
 Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. Like every job, the email waits for the current [database transaction](queues.md#database-transactions) to commit, and a rollback discards it.
 
 The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `send`:
@@ -740,6 +782,16 @@ impl Transport for PostmarkTransport {
 ```
 
 The transport receives an email that Laravel has already rendered and validated. Return provider errors from `send` so queue workers retry failed deliveries. A `4xx` response from `ensure_successful`, other than `408`, `409`, or `429`, fails the email immediately without retrying because repeating the request would receive the same rejection.
+
+Some providers accept the request with a `200` response, then report in its body that they can't deliver the email, such as when the recipient's address has bounced before. To fail those emails without retrying, return a `laravel::queue::Refused` error. For example, if the provider's response has a `bounced` field, `send` may check it before it returns the message's ID:
+
+```rust
+use laravel::queue::Refused;
+
+if accepted.bounced {
+    return Err(Refused::new("the recipient's address bounced").into());
+}
+```
 
 Register the transport driver and add a mailer for it in `src/app.rs`. The driver factory runs lazily on the mailer's first send (if you are shipping a reusable transport as a crate, register it inside a [service provider](packages.md#service-providers) instead):
 

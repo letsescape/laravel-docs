@@ -173,7 +173,7 @@ tx.schema().drop_if_exists("drafts").await?;
 | `enumeration(name, ["draft", "published"])` | Text restricted to the listed allowed values |
 | `set(name, values)` | A MySQL and MariaDB `set` |
 | `json`, `jsonb` | A JSON document. Only PostgreSQL distinguishes `jsonb` |
-| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz` |
+| `date`, `time`, `time_tz` | A calendar date or a time of day. Only PostgreSQL stores the time zone of `time_tz`, and Laravel reads the value as its time in UTC |
 | `date_time` | A wall-clock date and time without a time zone, such as an appointment at 9:00 wherever it takes place |
 | `timestamp` | A moment in time, which Laravel writes in UTC: `timestamp` on PostgreSQL, and `datetime` on MySQL, MariaDB, and SQLite |
 | `timestamps()` | Nullable `created_at` and `updated_at` timestamps |
@@ -183,40 +183,44 @@ tx.schema().drop_if_exists("drafts").await?;
 | `binary` | Binary data |
 | `uuid`, `ulid` | A UUID or ULID |
 | `foreign_id`, `foreign_uuid`, `foreign_ulid` | A key of another table, ready for [a foreign key](#foreign-keys) |
-| `ip_address`, `mac_address` | A network address, stored as text |
+| `ip_address` | An IPv4 or IPv6 address, stored as `inet` on PostgreSQL and as text on other databases |
+| `mac_address` | A MAC address stored as text |
 | `geometry`, `geography` | A spatial value. PostgreSQL needs the PostGIS extension |
 | `vector(name, dimensions)` | A fixed-length embedding for [vector columns](#vector-columns) |
 | `morphs`, `uuid_morphs`, `ulid_morphs`, and their `nullable_` forms | `{name}_type` and `{name}_id` columns with an index on both |
 | `remember_token()` | A nullable `remember_token` of 100 characters |
+| `raw_column(name, "ltree")` | Any other type your database supports, written as SQL. To read the column, [define a Rust type for it](database.md#custom-database-types) |
 -->
 | メソッド | カラム |
 | --- | --- |
 | `id()` | `id`という名前の自動インクリメントする大きな整数の主キー |
-| `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | 指定されたサイズの自動インクリメントする整数の主キー |
-| `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | 指定されたサイズの整数 |
+| `increments`, `big_increments`, `medium_increments`, `small_increments`, `tiny_increments` | それぞれのサイズの自動インクリメントする整数の主キー |
+| `integer`, `big_integer`, `medium_integer`, `small_integer`, `tiny_integer` | それぞれのサイズの整数 |
 | `float`, `double` | 浮動小数点数 |
-| `decimal(name, total, places)` | 全`total`桁で、小数点以下が`places`桁の厳密な小数 |
+| `decimal(name, total, places)` | 全体で`total`桁、小数点以下が`places`桁の正確な小数 |
 | `boolean` | 真偽値 |
-| `char`, `string` | 最大255文字のテキスト。`.length(n)`で別の長さを設定できます |
+| `char`, `string` | 最大255文字のテキスト。`.length(n)`で別の長さを設定します |
 | `tiny_text`, `text`, `medium_text`, `long_text` | より長いテキスト。サイズを区別するのはMySQLとMariaDBのみです |
-| `enumeration(name, ["draft", "published"])` | 列挙された許可値に制限されたテキスト |
+| `enumeration(name, ["draft", "published"])` | 指定された許容値に制限されるテキスト |
 | `set(name, values)` | MySQLとMariaDBの`set` |
 | `json`, `jsonb` | JSONドキュメント。`jsonb`を区別するのはPostgreSQLのみです |
-| `date`, `time`, `time_tz` | 暦上の日付または時刻。`time_tz`のタイムゾーンを保存するのはPostgreSQLのみです |
-| `date_time` | タイムゾーンを持たない時計上の日付と時刻。例えば、場所に関係なく9:00に予定された約束です |
-| `timestamp` | ある時点を表し、LaravelがUTCで書き込む値。PostgreSQLでは`timestamp`、MySQL、MariaDB、SQLiteでは`datetime`です |
-| `timestamps()` | nullを許容する`created_at`と`updated_at`のタイムスタンプ |
-| `soft_deletes()` | nullを許容する`deleted_at`タイムスタンプ |
-| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | タイムゾーン付きの同じカラム。PostgreSQLでは`timestamp with time zone`、他のデータベースでは`timestamp`と同じです |
+| `date`, `time`, `time_tz` | 暦上の日付または時刻。`time_tz`のタイムゾーンを保存するのはPostgreSQLのみで、Laravelはその値をUTCの時刻として読み取ります |
+| `date_time` | タイムゾーンを含まない、時計上の日付と時刻。たとえば、場所を問わず9:00に行われる予定です |
+| `timestamp` | 時間上の一時点。LaravelはUTCで書き込みます。PostgreSQLでは`timestamp`、MySQL、MariaDB、SQLiteでは`datetime`です |
+| `timestamps()` | null許容の`created_at`および`updated_at`タイムスタンプ |
+| `soft_deletes()` | null許容の`deleted_at`タイムスタンプ |
+| `timestamp_tz`, `timestamps_tz()`, `soft_deletes_tz()` | タイムゾーンを含む同じカラム。PostgreSQLでは`timestamp with time zone`、その他のデータベースでは`timestamp`と同じです |
 | `year` | 年 |
 | `binary` | バイナリデータ |
 | `uuid`, `ulid` | UUIDまたはULID |
-| `foreign_id`, `foreign_uuid`, `foreign_ulid` | [a foreign key](#foreign-keys)に対応した、別のテーブルのキー |
-| `ip_address`, `mac_address` | テキストとして保存されるネットワークアドレス |
-| `geometry`, `geography` | 空間値。PostgreSQLにはPostGIS拡張が必要です |
+| `foreign_id`, `foreign_uuid`, `foreign_ulid` | [a foreign key](#foreign-keys)に使用できる、別のテーブルのキー |
+| `ip_address` | IPv4またはIPv6アドレス。PostgreSQLでは`inet`として、その他のデータベースではテキストとして保存されます |
+| `mac_address` | テキストとして保存されるMACアドレス |
+| `geometry`, `geography` | 空間値。PostgreSQLにはPostGIS拡張機能が必要です |
 | `vector(name, dimensions)` | [vector columns](#vector-columns)用の固定長の埋め込み |
-| `morphs`, `uuid_morphs`, `ulid_morphs`と、それぞれの`nullable_`形式 | 両方にインデックスを設定した`{name}_type`と`{name}_id`のカラム |
-| `remember_token()` | nullを許容する100文字の`remember_token` |
+| `morphs`, `uuid_morphs`, `ulid_morphs`およびその`nullable_`形式 | `{name}_type`および`{name}_id`カラム。両方にインデックスが付いています |
+| `remember_token()` | 100文字のnull許容`remember_token` |
+| `raw_column(name, "ltree")` | データベースがサポートするその他の任意の型をSQLで記述します。カラムを読み取るには、Rustの型を定義します（[define a Rust type for it](database.md#custom-database-types)） |
 
 <!-- Each column decodes into the same Rust type across every supported database, whether you map it onto a [model](models.md) or a [`db::FromRow`](database.md#mapping-rows-to-structs) struct: -->
 各カラムは[model](models.md)にマッピングしても、[`db::FromRow`](database.md#mapping-rows-to-structs)構造体にマッピングしても、すべての対応データベースで同じRust型にデコードされます。

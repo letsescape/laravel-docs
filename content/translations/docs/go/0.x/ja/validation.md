@@ -1381,8 +1381,22 @@ func Update(r *web.Request) *web.Response {
 }
 ```
 
-<!-- The date comparison rules, including `After` and `TodayOrAfter`, only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-`After` や `TodayOrAfter` を含む日付比較ルールは、標準形式のみを認識します。そのため、別の形式で届く日付を比較するには、ハンドラー内で解析し、そこで比較してください。
+<!-- The date comparison rules, including `After` and `TodayOrAfter`, read a field in its own `DateFormat`, so you may compare dates that arrive in another format too: -->
+`After`や`TodayOrAfter`などの日付比較ルールは、各フィールドをそれぞれの`DateFormat`で読み取るため、別の形式で渡された日付も比較できます。
+
+```go
+type StoreBooking struct {
+	StartsOn string `json:"starts_on"`
+	EndsOn   string `json:"ends_on"`
+}
+
+func (f *StoreBooking) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.StartsOn, rule.Required, rule.DateFormat("02/01/2006")),
+		rule.Field(&f.EndsOn, rule.Required, rule.DateFormat("02/01/2006"), rule.After(&f.StartsOn)),
+	)
+}
+```
 
 <a name="formats"></a>
 <!-- ### Formats -->
@@ -2213,12 +2227,14 @@ rule.Field(&f.Username, rule.Func(func(ctx context.Context, field validation.Fie
 - `Value` is the bound Go value on the struct, a `validation.File` for an upload, or `nil` when the field is missing or `null`. You may also read it with `String`, `Number`, or `File` when writing a rule that handles several field types.
 - `Path` is the field's path (for example, `items.7.slug`).
 - `Other("country")` returns another field of the same struct. In a [nested struct's rules](#nested-objects), `Other("country")` reads the same address's country. Use "dot" notation to reach into a nested object, as in `Other("shipping.country")`.
+- `Rules()` returns the rules declared for the field.
 - `Input()` returns the whole request's input, for reading a field outside the current struct (like a top-level `currency` from inside an order item's rules).
 -->
-- `Value` は、構造体にバインドされた Go の値、アップロードの場合は `validation.File`、フィールドが存在しないか `null` の場合は `nil` です。複数のフィールド型を扱うルールを書く場合は、`String`、`Number`、`File` で読み取ることもできます。
-- `Path` はフィールドのパスです（例：`items.7.slug`）。
-- `Other("country")` は、同じ構造体の別のフィールドを返します。[nested struct's rules](#nested-objects) では、`Other("country")` は同じ住所の国を読み取ります。ネストされたオブジェクトにアクセスするには、`Other("shipping.country")` のように「ドット」記法を使います。
-- `Input()` はリクエストの入力全体を返し、現在の構造体の外にあるフィールドを読み取るために使います（注文項目のルール内からトップレベルの `currency` を読み取る場合など）。
+- `Value`は、構造体にバインドされたGoの値、アップロードの場合は`validation.File`、フィールドが存在しないか`null`の場合は`nil`です。複数のフィールド型を扱うルールを作成する際は、`String`、`Number`、`File`を使って値を読み取ることもできます。
+- `Path`はフィールドのパスです（例：`items.7.slug`）。
+- `Other("country")`は同じ構造体の別のフィールドを返します。[nested struct's rules](#nested-objects)では、`Other("country")`は同じ住所の国を読み取ります。`Other("shipping.country")`のようにドット記法を使うと、ネストされたオブジェクト内のフィールドにアクセスできます。
+- `Rules()`はフィールドに宣言されたルールを返します。
+- `Input()`はリクエスト全体の入力を返し、現在の構造体の外にあるフィールドを読み取るために使用します（たとえば、注文項目のルール内からトップレベルの`currency`を読み取る場合）。
 
 <!-- `Fail`'s message may use `:attribute` for the field's label, and `:index` and `:position` for an item in a list. To replace a custom rule's message on a particular field, wrap the rule with `rule.Message(rules.Slug{}, "Choose a valid :attribute.")`. To add placeholders of your own, return a `*validation.Failure` whose `Replace` fills them in: -->
 `Fail` のメッセージでは、フィールドのラベルに `:attribute` を、リスト内の項目に `:index` と `:position` を使えます。特定のフィールドでカスタムルールのメッセージを置き換えるには、ルールを `rule.Message(rules.Slug{}, "Choose a valid :attribute.")` でラップします。独自のプレースホルダーを追加するには、`Replace` でそれらを埋める `*validation.Failure` を返します。

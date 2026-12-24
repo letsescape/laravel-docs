@@ -5,6 +5,7 @@
 - [Running operations concurrently](#concurrent-operations)
     - [Limiting concurrency](#limiting-concurrency)
 - [Time limits and pauses](#time-limits-and-pauses)
+    - [Testing pauses](#testing-pauses)
 - [Background work](#managed-background-work)
 - [Spawned tasks](#spawned-tasks)
 - [Blocking work](#blocking-work)
@@ -150,6 +151,45 @@ use laravel::task;
 
 task::sleep(500.milliseconds()).await;
 ```
+
+<a name="testing-pauses"></a>
+<!-- ### Testing pauses -->
+### Testing pauses
+
+<!-- A pause that protects a rate limit in production only slows down your tests. For example, suppose `import_products` fetches three pages of products from a supplier's API and sleeps for one second after each page. Call `task::fake_sleep()` before you run the import, and every `task::sleep` in your application returns at once. The fake records each duration, so your test can still check that the import paces its requests: -->
+운영 환경에서 요청 속도 제한을 지키기 위한 일시 중지는 테스트 속도만 늦춥니다. 예를 들어 `import_products`가 공급업체의 API에서 상품을 세 페이지에 걸쳐 가져오고 각 페이지를 가져온 후 1초 동안 대기한다고 가정해 보겠습니다. 가져오기를 실행하기 전에 `task::fake_sleep()`을 호출하면 애플리케이션의 모든 `task::sleep`이 즉시 반환됩니다. 페이크가 각 대기 시간을 기록하므로 테스트에서 가져오기 요청의 속도가 조절되는지 확인할 수 있습니다:
+
+```rust
+use app::services::suppliers::import_products;
+use laravel::http::client;
+use laravel::task;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn imports_pace_their_requests(app: Application) -> laravel::Result<()> {
+    let _http = client::fake();
+    let sleeps = task::fake_sleep();
+
+    import_products().await?;
+
+    assert_eq!(sleeps.slept(), [1.seconds(), 1.seconds(), 1.seconds()]);
+
+    Ok(())
+}
+```
+
+<!-- Bind the fake to a variable, because dropping it restores real pauses. -->
+페이크를 드롭하면 실제 일시 중지가 복원되므로 변수에 바인딩합니다.
+
+<!-- Faked sleeps leave your application's clock alone. If your code sleeps and then reads [`laravel::now()`](time.md#the-current-time), such as a loop that polls a payment's status until a deadline passes, chain `and_travel` to also move the clock forward by each sleep: -->
+페이크 대기는 애플리케이션의 시계에 영향을 주지 않습니다. 코드가 대기한 후 [`laravel::now()`](time.md#the-current-time)를 읽는 경우, 예를 들어 기한이 지날 때까지 결제 상태를 폴링하는 루프에서는 `and_travel`을 체이닝하여 각 대기 시간만큼 시계도 앞으로 이동시킵니다:
+
+```rust
+let sleeps = task::fake_sleep().and_travel();
+```
+
+<!-- As with [time travel](testing.md#time-travel), the clock then stands still between sleeps until you call `app.travel_back()`. -->
+[time travel](testing.md#time-travel)과 마찬가지로, 이후 `app.travel_back()`을 호출할 때까지 대기와 대기 사이에는 시계가 멈춰 있습니다.
 
 <a name="managed-background-work"></a>
 <!-- ## Background work -->

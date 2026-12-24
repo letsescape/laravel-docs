@@ -239,8 +239,8 @@ notification::to(&user)
 <!-- `queue` dispatches one job for each notifiable and channel, as [queued mail](mail.md#queueing-mail) and [queued SMS](sms.md#queueing-messages) do. Three users and two channels make six jobs, and a failed text message retries only that text message, never the email. -->
 `queue` は [queued mail](mail.md#queueing-mail) や [queued SMS](sms.md#queueing-messages) と同様に、通知先とチャネルの組み合わせごとに一つのジョブを投入します。ユーザー 3 人とチャネル 2 個ならジョブは 6 個です。SMS が失敗してもその SMS だけを再試行し、メールは再試行しません。
 
-<!-- Without `on_connection` and `on_queue`, email jobs use `MAIL_QUEUE_CONNECTION` and `MAIL_QUEUE`, text message jobs use `SMS_QUEUE_CONNECTION` and `SMS_QUEUE`, and Slack and package channel jobs use the default connection and queue. -->
-`on_connection` と `on_queue` を指定しない場合、メールのジョブは `MAIL_QUEUE_CONNECTION` と `MAIL_QUEUE`、SMS のジョブは `SMS_QUEUE_CONNECTION` と `SMS_QUEUE` を使い、Slack とパッケージチャネルのジョブはデフォルトの接続とキューを使います。
+<!-- Without `on_connection` and `on_queue`, email jobs use `MAIL_QUEUE_CONNECTION` and `MAIL_QUEUE`, text message jobs use `SMS_QUEUE_CONNECTION` and `SMS_QUEUE`, and Slack and package channel jobs use the default connection and queue. Email jobs also follow [`MAIL_TRIES` and `MAIL_BACKOFF`](mail.md#queueing-mail). -->
+`on_connection`と`on_queue`がない場合、メールジョブは`MAIL_QUEUE_CONNECTION`と`MAIL_QUEUE`を使用し、テキストメッセージジョブは`SMS_QUEUE_CONNECTION`と`SMS_QUEUE`を使用します。Slackとパッケージチャネルのジョブはデフォルトの接続とキューを使用します。メールジョブは[`MAIL_TRIES` and `MAIL_BACKOFF`](mail.md#queueing-mail)にも従います。
 
 <!-- If you queue a notification inside a [database transaction](database.md#transactions), Laravel waits to dispatch the jobs until the transaction commits. If the transaction rolls back, the queued notifications are discarded so users are never notified about changes that were not saved. -->
 [database transaction](database.md#transactions) 内で通知をキューに入れた場合、Laravel はコミットまでジョブの投入を待ちます。ロールバックされた場合は通知を破棄するため、保存されていない変更をユーザーへ知らせることはありません。
@@ -395,6 +395,20 @@ impl Discord {
 
 <!-- The optional `check` function runs on each message as the notification builds it. A message the provider would refuse then fails in the code that sends it, and in your tests, rather than on the queue worker. Use it for limits the provider documents, such as Discord's 2,000 characters. -->
 省略可能な `check` 関数は、通知が各メッセージを構築する際に、そのメッセージに対して実行されます。これにより、プロバイダーが拒否するようなメッセージは、キューワーカー上ではなく、送信するコード内やテストで失敗します。Discord の 2,000 文字という制限など、プロバイダーが文書化している制限に使用してください。
+
+<!-- When `send` returns an error, a queued notification tries again, unless the error came from a `4xx` response other than `408`, `409`, or `429`. The error that `ensure_successful` returns for a deleted webhook's `404` already stops the retries. If your channel sends through a provider's own client crate, or the provider reports failures another way, return a `laravel::queue::Refused` error for a message that can never be delivered. For example, if a chat provider's reply has an `error` field that says the user blocked your bot, `send` may check it before it returns: -->
+`send`がエラーを返すと、キューに入れられた通知は再試行されます。ただし、エラーが`408`、`409`、`429`以外の`4xx`レスポンスによるものである場合を除きます。削除されたWebhookの`404`に対して`ensure_successful`が返すエラーでは、再試行はすでに停止されます。チャネルがプロバイダ独自のクライアントクレートを通じて送信する場合や、プロバイダが別の方法で失敗を報告する場合は、配信不可能なメッセージに対して`laravel::queue::Refused`エラーを返します。例えば、チャットプロバイダの応答に、ユーザーがボットをブロックしたことを示す`error`フィールドがある場合、`send`は処理を返す前にそれを確認できます。
+
+```rust
+use laravel::queue::Refused;
+
+if reply.error.as_deref() == Some("bot_blocked") {
+    return Err(Refused::new("the user blocked the bot").into());
+}
+```
+
+<!-- The reason you pass to `Refused::new` appears in your logs and with the failed job, so leave out secrets such as a webhook URL. -->
+`Refused::new`に渡す理由はログと失敗したジョブに表示されるため、Webhook URLなどの秘密情報は含めないでください。
 
 <!-- When you queue a notification for a custom channel, Laravel records the channel's `name` in the queued job payload so workers know which channel's `send` function to invoke. If you omit `name`, Laravel defaults to the struct's full Rust module path (for example, `discord_notifications::channels::Discord`). -->
 カスタムチャンネルへの通知をキューに入れると、Laravel はそのチャンネルの `name` をキュー内のジョブのペイロードに記録し、ワーカーがどのチャンネルの `send` 関数を呼び出すべきか判断できるようにします。`name` を省略すると、Laravel はデフォルトで構造体の完全な Rust モジュールパス（たとえば `discord_notifications::channels::Discord`）を使用します。

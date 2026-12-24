@@ -1385,8 +1385,8 @@ Post::upsert(posts, [Post::id], [Post::votes, Post::views]).await?;
 User::upsert(users, [User::email], (User::name, User::email_verified_at)).await?;
 ```
 
-<!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. PostgreSQL and SQLite require a unique index on the identifying columns. MySQL and MariaDB detect conflicts using every primary or unique index on the table, as with the [query builder's `upsert`](queries.md#upserts). -->
-メールアドレスが一致するユーザーがすでに存在する場合、`upsert` は `name` と `updated_at` のみを更新し、ほかのすべてのカラムは変更しません。PostgreSQL と SQLite では、識別に使うカラムに一意インデックスが必要です。MySQL と MariaDB は、[query builder's `upsert`](queries.md#upserts) と同様に、テーブル上のすべての主キーインデックスまたは一意インデックスを使って競合を検出します。
+<!-- When a user with a matching email already exists, `upsert` updates only `name` and `updated_at` while leaving all other columns untouched. The identifying columns must have a unique index, as with the [query builder's `upsert`](queries.md#upserts). -->
+一致するメールアドレスを持つユーザーがすでに存在する場合、`upsert`は`name`と`updated_at`のみを更新し、他のすべてのカラムは変更しません。クエリビルダの[query builder's `upsert`](queries.md#upserts)と同様に、識別に使用するカラムには一意のインデックスが必要です。
 
 <!-- Because `insert` and `upsert` write rows without hydrating models, they do not run [hooks](#hooks), dispatch [events](#events), or create nested related models (pass an existing parent like `user: &user` instead). -->
 `insert` と `upsert` はモデルをハイドレートせずに行を書き込むため、[hooks](#hooks) の実行、[events](#events) のディスパッチ、ネストされた関連モデルの作成は行いません（代わりに `user: &user` のように既存の親を渡してください）。

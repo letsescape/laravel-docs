@@ -47,14 +47,16 @@
 | `MAIL_MAILER` | The default mailer | `log` |
 | `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | The sender of every email that doesn't name its own | `hello@example.com`, named after `APP_NAME` |
 | `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | Where [queued email](#queueing-mail) goes | The queue's default connection, and that connection's default queue |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | How many times a worker tries each [queued email](#queueing-mail), and the seconds between tries, separated by commas | `3` and `10,60` |
 | `MAIL_LOGO_URL` | The image in the [email header](#mail-views) | None, so the header shows `APP_NAME` |
 -->
 | 変数 | 設定内容 | デフォルト |
 | --- | --- | --- |
 | `MAIL_MAILER` | デフォルトのメーラー | `log` |
-| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 送信者を個別に指定していないすべてのメールの送信者 | `hello@example.com`、名前は `APP_NAME` に由来 |
-| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail) の送信先 | キューのデフォルト接続、およびその接続のデフォルトキュー |
-| `MAIL_LOGO_URL` | [email header](#mail-views)内の画像 | なし。そのため、ヘッダーには`APP_NAME`が表示されます |
+| `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | 送信者を個別に指定していないすべてのメールの送信者 | `hello@example.com`、名前は`APP_NAME`に基づく |
+| `MAIL_QUEUE_CONNECTION`, `MAIL_QUEUE` | [queued email](#queueing-mail)の送信先 | キューのデフォルト接続と、その接続のデフォルトキュー |
+| `MAIL_TRIES`, `MAIL_BACKOFF` | ワーカーが各[queued email](#queueing-mail)を試行する回数と、試行間の秒数（カンマ区切り） | `3`と`10,60` |
+| `MAIL_LOGO_URL` | [email header](#mail-views)の画像 | なし。そのため、ヘッダーには`APP_NAME`が表示されます |
 
 <a name="mailers"></a>
 <!-- ### Mailers -->
@@ -692,8 +694,23 @@ err := mail.To(customer).
 	Queue(r, mails.OrderShipped{Order: order})
 ```
 
-<!-- Laravel renders the email when you queue it, and encrypts it with your application key, so password reset links and other secrets are safe in the queue. The worker tries three times, ten seconds and then a minute apart. When the provider rejects the email for good, such as for an address that doesn't exist, the job fails without another try, and `laravel queue:failed` lists it. Like every job, an email queued with a transaction's `ctx` waits for the [transaction](queues.md#jobs-and-database-transactions) to commit, and a rollback discards it. -->
-Laravelはメールをキューに入れる際に本文をレンダリングし、アプリケーションキーで暗号化します。パスワードリセットリンクなどの機密情報はキュー内でも保護されます。ワーカーは合計3回試行します。最初の再試行までは10秒、次の再試行までは1分待ちます。アドレスが存在しないなどの理由でプロバイダーがメールを恒久的に拒否すると、ジョブは直ちに失敗し、`laravel queue:failed`に表示されます。他のジョブと同様に、トランザクションの`ctx`でキューに入れたメールは[transaction](queues.md#jobs-and-database-transactions)がコミットされるまで待ち、ロールバックされると破棄されます。
+<!-- A worker tries to send each queued email three times. It waits 10 seconds before the second try and a minute before the third. If your mail provider is down for longer than that, the email becomes a [failed job](queues.md#failed-jobs), and the customer doesn't receive it. To keep trying for longer, set `MAIL_TRIES` and `MAIL_BACKOFF` in `.env`. These variables cover all queued email, including the password reset and verification emails that Laravel sends: -->
+ワーカーは、キューに入れられた各メールの送信を3回試みます。2回目の試行前に10秒、3回目の試行前に1分待ちます。メールプロバイダの停止がそれより長く続くと、メールは[failed job](queues.md#failed-jobs)になり、顧客には届きません。より長く試行を続けるには、`.env`で`MAIL_TRIES`と`MAIL_BACKOFF`を設定します。これらの変数は、Laravelが送信するパスワードリセットメールや確認メールを含む、キューに入れられたすべてのメールに適用されます:
+
+```ini
+MAIL_TRIES=8
+MAIL_BACKOFF=10,60,600
+```
+
+<!-- With these values, the worker waits 10 seconds, then a minute, then 10 minutes before each remaining try. To choose different values for one email, call `Tries` and `Backoff` before you queue it: -->
+これらの値を設定すると、ワーカーは10秒、次に1分、その後は残りの各試行の前に10分待ちます。特定のメールに異なる値を設定するには、キューに入れる前に`Tries`と`Backoff`を呼び出します:
+
+```go
+err := mail.To(customer).
+	Tries(5).
+	Backoff(30*time.Second, 5*time.Minute).
+	Queue(r, mails.OrderShipped{Order: order})
+```
 
 <!-- The email's content is fixed when you queue it, so a delayed email shows the order as it was then. When an email must show data as of sending, dispatch a [job](queues.md) of your own that loads the data and calls `Send`: -->
 メールの内容はキュー投入時に確定するので、遅延配信でもその時点の注文状態が表示されます。配信時点のデータが必要なら、独自の[job](queues.md)をディスパッチしてデータを読み込み、`Send`を呼び出します。

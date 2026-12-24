@@ -228,42 +228,13 @@ pub async fn store(user: Authenticated<User>) -> laravel::Result<Redirect> {
 <a name="clearing-attempts"></a>
 ### Clearing attempts
 
-Sometimes a successful action should reset a client's rate limit. On a login form, for example, [calling `throttle` on the login attempt](authentication.md#throttling-login-attempts) clears the count when the user signs in and reports any wait as a validation error.
-
-If you'd rather return a `429` response, you may manage the count yourself. Call `rate_limit::attempt` before checking the password so concurrent requests can't slip past the limit, then call `rate_limit::clear` after login succeeds:
+Sometimes a successful action should reset a client's rate limit. For instance, Laravel [limits login attempts](authentication.md#throttling-login-attempts) and clears the count when the password matches. To reset a limit of your own, pass the same key to `rate_limit::clear` after the action succeeds:
 
 ```rust
-use laravel::auth::Auth;
-use laravel::hash::Password;
-use laravel::prelude::*;
-use laravel::rate_limit::{self, Limit};
-use laravel::validation::ValidRequest;
+use laravel::rate_limit;
 
-#[laravel::input]
-#[validate(anyone)]
-pub struct Login {
-    #[validate(required, email)]
-    email: String,
-    #[validate(required)]
-    password: Password,
-}
-
-pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
-    let limit = Limit::per_minute(5);
-
-    let key = format!("login:{}|{}", login.email.ascii().to_lowercase(), login.request().ip_network());
-
-    rate_limit::attempt(&key, limit).await??;
-
-    auth.attempt(&login.email, &login.password).await?;
-
-    rate_limit::clear(&key).await?;
-
-    Ok(Redirect::intended(dashboard::show, ()))
-}
+rate_limit::clear(&format!("invitations:{}", user.id)).await?;
 ```
-
-The handler extracts [`ValidRequest`](validation.md#reading-the-request-with-the-input) instead of `Valid` so it can read both the validated `Login` fields and the client's network. `ip_network()` returns the IPv4 address or the IPv6 `/64` network, such as `2001:db8::/64`.
 
 <a name="counting-only-some-attempts"></a>
 ### Counting only some attempts

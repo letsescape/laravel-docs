@@ -1463,8 +1463,18 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 }
 ```
 
-<!-- The date comparison rules (`after`, `today_or_after`, and the rest) only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-날짜 비교 규칙(`after`, `today_or_after` 등)은 표준 형식만 인식합니다. 따라서 다른 형식으로 전달된 날짜를 비교하려면 핸들러에서 파싱하고 그곳에서 비교하세요.
+<!-- The date comparison rules (`after`, `today_or_after`, and the rest) read a field in its own `date_format`, so you may compare dates that arrive in another format too: -->
+날짜 비교 규칙(`after`, `today_or_after` 및 나머지 규칙)은 각 필드의 `date_format`에 따라 값을 읽으므로, 다른 형식으로 전달되는 날짜도 비교할 수 있습니다:
+
+```rust
+#[laravel::input]
+pub struct StoreBooking {
+    #[validate(required, date_format("%d/%m/%Y"))]
+    starts_on: String,
+    #[validate(required, date_format("%d/%m/%Y"), after(starts_on))]
+    ends_on: String,
+}
+```
 
 <a name="formats"></a>
 <!-- ### Formats -->
@@ -2170,18 +2180,20 @@ pub struct OrderItem {
 | `min_items(1)` | Has at least 1 item |
 | `max_items(10)` | Has at most 10 items |
 | `distinct` | Has no duplicate items |
+| `distinct(email)` | Has no two items with the same `email` |
 | `contains(["editor", "reviewer"])` | Includes every one of the listed values |
 | `doesnt_contain(["admin", "owner"])` | Includes none of the listed values |
 | `list` | Has keys `0`, `1`, `2`, and so on, in order |
 -->
-| 속성 | 목록이 다음 조건을 충족하면 통과 |
+| 속성 | 리스트가 통과하는 조건 |
 | --- | --- |
-| `min_items(1)` | 항목이 1개 이상 있음 |
-| `max_items(10)` | 항목이 10개 이하임 |
-| `distinct` | 중복된 항목이 없음 |
-| `contains(["editor", "reviewer"])` | 나열된 값을 모두 포함함 |
-| `doesnt_contain(["admin", "owner"])` | 나열된 값을 하나도 포함하지 않음 |
-| `list` | 키가 `0`, `1`, `2` 등의 순서로 있음 |
+| `min_items(1)` | 항목이 1개 이상입니다 |
+| `max_items(10)` | 항목이 10개 이하입니다 |
+| `distinct` | 중복된 항목이 없습니다 |
+| `distinct(email)` | `email`이 같은 항목이 없습니다 |
+| `contains(["editor", "reviewer"])` | 나열된 값을 모두 포함합니다 |
+| `doesnt_contain(["admin", "owner"])` | 나열된 값을 하나도 포함하지 않습니다 |
+| `list` | 키가 `0`, `1`, `2` 등의 순서로 되어 있습니다 |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
 `Option<Vec<T>>`는 누락된 목록을, `Vec<Option<T>>`는 `null` 항목을 허용합니다.
@@ -2200,6 +2212,28 @@ pub struct UpdateRoles {
     roles: Vec<String>,
 }
 ```
+
+<!-- Sometimes only one field of each item must be different. For example, when a form invites several people to a team, two invitees may share a name, but each needs their own email address. `distinct` on its own compares whole items, so it wouldn't catch two invitees who share an address but have different names. Name the field inside `distinct` to compare only that field: -->
+각 항목에서 특정 필드 하나만 서로 달라야 할 때가 있습니다. 예를 들어 폼을 통해 여러 사람을 팀에 초대할 때, 초대 대상자들의 이름은 같을 수 있지만 각자 고유한 이메일 주소가 필요합니다. `distinct`만 사용하면 항목 전체를 비교하므로 주소는 같지만 이름이 다른 두 초대 대상자를 찾아내지 못합니다. 해당 필드만 비교하려면 `distinct` 안에 필드 이름을 지정합니다:
+
+```rust
+#[laravel::input]
+pub struct StoreInvites {
+    #[validate(required, max_items(50), distinct(email))]
+    invitees: Vec<Invitee>,
+}
+
+#[laravel::input]
+pub struct Invitee {
+    #[validate(required, max_length(255))]
+    name: String,
+    #[validate(required, email)]
+    email: String,
+}
+```
+
+<!-- If the first and third invitees have the same address, Laravel adds an error to both `invitees.0.email` and `invitees.2.email`, so your page can mark each one. `distinct(email)` skips items that leave the field blank. To check a second field on its own, add another rule, as in `distinct(email), distinct(phone)`. -->
+첫 번째와 세 번째 초대 대상자의 주소가 같으면 Laravel은 `invitees.0.email`과 `invitees.2.email` 모두에 오류를 추가하므로 페이지에서 각각을 표시할 수 있습니다. `distinct(email)`는 해당 필드가 비어 있는 항목을 건너뜁니다. 두 번째 필드를 별도로 검사하려면 `distinct(email), distinct(phone)`처럼 규칙을 하나 더 추가합니다.
 
 <a name="custom-messages-and-labels"></a>
 <!-- ## Custom messages and labels -->
@@ -2220,8 +2254,8 @@ pub struct StoreUser {
 }
 ```
 
-<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. -->
-이제 이메일이 없으면 "Please enter your email address.", 잘못되면 "The email address field must be a valid email address."로 표시됩니다. 레이블은 메시지만 바꾸며 `errors`의 필드 키는 바꾸지 않습니다.
+<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. To show messages and labels in your users' languages, add their translations as the [Localization](localization.md#validation-messages) guide describes. -->
+이제 이메일이 누락되면 "Please enter your email address."가 표시되고, 이메일이 유효하지 않으면 "The email address field must be a valid email address."가 표시됩니다. 레이블은 메시지만 변경하며 `errors`의 필드 키는 변경하지 않습니다. 사용자의 언어로 메시지와 레이블을 표시하려면 [Localization](localization.md#validation-messages) 가이드에서 설명하는 대로 번역을 추가합니다.
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
 규칙의 메시지에서 다른 필드를 언급할 때는 해당 필드의 레이블도 사용합니다. 예를 들어 `starts_on`의 레이블이 "arrival date"고 `ends_on`의 레이블이 "departure date"면, `ends_on`의 `after(starts_on)` 규칙은 검증에 실패할 때 "The departure date field must be a date after arrival date."라는 메시지를 표시합니다.

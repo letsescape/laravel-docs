@@ -21,9 +21,12 @@
 - [Joins](#joins)
 - [Unions](#unions)
 - [Raw expressions](#raw-expressions)
+    - [Capturing expressions](#capturing-expressions)
 - [Inserts](#inserts)
     - [Upserts](#upserts)
 - [Updates](#updates)
+    - [Update or insert](#update-or-insert)
+    - [Updating from another source](#updating-from-another-source)
 - [Deletes](#deletes)
 - [Connections and transactions](#connections-and-transactions)
     - [Pessimistic locking](#pessimistic-locking)
@@ -892,6 +895,36 @@ let views = 1000;
 let popular = db::table("posts").filter(db::raw!("views > {views}") & col("draft").eq(false));
 ```
 
+<a name="capturing-expressions"></a>
+<!-- ### Capturing expressions -->
+### Capturing expressions
+
+<!-- When you write a reusable helper for a database-specific function or operator, such as a PostGIS spatial check or a PostgreSQL `ltree` operator, you don't want to hard-code column names into the SQL string. Captures in `db::raw!` accept query expressions such as columns, conditions, subqueries, and other raw fragments in addition to bound values. -->
+PostGIS 공간 검사나 PostgreSQL `ltree` 연산자처럼 데이터베이스별 함수나 연산자를 위한 재사용 가능한 헬퍼를 작성할 때는 컬럼 이름을 SQL 문자열에 하드코딩하지 않는 것이 좋습니다. `db::raw!`의 캡처는 바인딩된 값뿐 아니라 컬럼, 조건, 서브쿼리 및 기타 원시 구문과 같은 쿼리 표현식도 받습니다.
+
+<!-- Accept `impl db::IntoExpr` in your helper, convert each argument with `into_expr()`, and embed it in `db::raw!`. Laravel quotes column identifiers, binds values as parameters, and updates table aliases automatically, whether you pass `col(...)` or a typed [model](models.md) column: -->
+헬퍼에서 `impl db::IntoExpr`을 받고, 각 인수를 `into_expr()`로 변환한 다음 `db::raw!`에 삽입합니다. `col(...)` 또는 타입이 지정된 [model](models.md) 컬럼 중 어느 것을 전달하든 Laravel은 컬럼 식별자를 따옴표로 감싸고, 값을 파라미터로 바인딩하며, 테이블 별칭을 자동으로 갱신합니다:
+
+```rust
+use laravel::db::{self, Condition, IntoExpr, col};
+
+pub fn intersects(left: impl IntoExpr, right: impl IntoExpr) -> Condition {
+    let (left, right) = (left.into_expr(), right.into_expr());
+
+    db::raw!("st_intersects({left}, {right})").into()
+}
+
+let nearby = db::table("stores")
+    .filter(intersects(col("stores.location"), delivery_zone))
+    .get()
+    .await?;
+
+let nearby = Store::query()
+    .filter(intersects(Store::location, delivery_zone))
+    .get()
+    .await?;
+```
+
 <!-- When you need to construct raw SQL dynamically at runtime, wrap the string in `AssertSqlSafe` after verifying that it contains no untrusted user input. Laravel embeds the string verbatim without parameter bindings: -->
 런타임에 원시 SQL을 동적으로 구성해야 하는 경우, 문자열에 신뢰할 수 없는 사용자 입력이 포함되어 있지 않은지 확인한 후 `AssertSqlSafe`으로 감싸세요. Laravel은 파라미터 바인딩 없이 문자열을 그대로 삽입합니다:
 
@@ -1012,8 +1045,8 @@ db::table("flights")
     .await?;
 ```
 
-<!-- On PostgreSQL and SQLite, the identifying columns must have a unique index. MySQL and MariaDB ignore the list of identifying columns and detect conflicts using every primary or unique index on the table. -->
-PostgreSQL과 SQLite에서는 식별 컬럼에 고유 인덱스가 있어야 합니다. MySQL과 MariaDB는 식별 컬럼 목록을 무시하고 테이블의 모든 기본 키와 고유 인덱스로 충돌을 감지합니다.
+<!-- The identifying columns must have a unique index. When an incoming row conflicts with an existing row on another unique index, `upsert` fails with a unique violation. -->
+식별 컬럼에는 고유 인덱스가 있어야 합니다. 새로 들어오는 행이 다른 고유 인덱스에서 기존 행과 충돌하면 `upsert`는 고유 제약 조건 위반으로 실패합니다.
 
 <!-- When you need to compute updated values from the existing row rather than replacing them outright, pass `values!` as the third argument and reference the incoming values with `db::excluded(column)`. Qualify existing columns with the table name so PostgreSQL can distinguish them from incoming values. For example, this upsert increments a page's view count when the path already exists: -->
 기존 값을 그대로 교체하지 않고 계산하여 갱신하려면 세 번째 인수에 `values!`를 전달하고 `db::excluded(column)`으로 새 입력값을 참조하세요. PostgreSQL이 기존 컬럼과 새 값을 구분하도록 기존 컬럼에는 테이블명을 붙이세요. 예를 들어 다음 upsert는 경로가 이미 있으면 페이지 조회 수를 증가시킵니다.
@@ -1056,6 +1089,13 @@ db::table("users").filter(col("id").eq(1)).increment("votes", 5).await?;
 db::table("users").filter(col("id").eq(1)).update(values! { "options->theme": "dark" }).await?;
 ```
 
+<!-- Table-level updates and deletes cannot include joins, `having`, unions, ordering, or limits. If you need to constrain a write using those clauses, filter by a subquery (`col("id").is_in(db::table(..))`) instead. [Model queries](models.md#deleting-models) wrap the query in a subquery for you automatically, so they support joins, ordering, and limits directly. -->
+테이블 수준의 업데이트와 삭제에는 조인, `having`, 유니온, 정렬 또는 제한을 포함할 수 없습니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면, 대신 하위 쿼리(`col("id").is_in(db::table(..))`)로 필터링하세요. [Model queries](models.md#deleting-models)는 쿼리를 자동으로 하위 쿼리로 감싸므로 조인, 정렬 및 제한을 직접 지원합니다.
+
+<a name="update-or-insert"></a>
+<!-- ### Update or insert -->
+### Update or insert
+
 <!-- If you want to update an existing record or insert it if no matching record exists, use `update_or_insert`. The first `values!` argument defines the attributes used to locate an existing row, and the second provides the values to update or insert: -->
 기존 레코드를 갱신하고 없으면 삽입하려면 `update_or_insert`를 사용하세요. 첫 번째 `values!` 인수는 기존 행을 찾을 속성을 정의하고, 두 번째는 갱신하거나 삽입할 값을 제공합니다.
 
@@ -1071,8 +1111,53 @@ db::table("users")
 <!-- Because `update_or_insert` checks for a matching row before writing, two concurrent requests may both insert. Prefer [`upsert`](#upserts) when you need atomic conflict handling. -->
 `update_or_insert`는 쓰기 전에 일치하는 행을 확인하므로, 동시에 들어온 두 요청이 모두 삽입을 수행할 수 있습니다. 원자적 충돌 처리가 필요하다면 [`upsert`](#upserts)를 사용하는 것이 좋습니다.
 
-<!-- Table-level updates and deletes cannot include joins, `having`, unions, ordering, or limits. If you need to constrain a write using those clauses, filter by a subquery (`col("id").is_in(db::table(..))`) instead. [Model queries](models.md#deleting-models) wrap the query in a subquery for you automatically, so they support joins, ordering, and limits directly. -->
-테이블 수준의 업데이트와 삭제에는 조인, `having`, 유니온, 정렬 또는 제한을 포함할 수 없습니다. 이러한 절을 사용하여 쓰기 대상을 제한해야 한다면, 대신 하위 쿼리(`col("id").is_in(db::table(..))`)로 필터링하세요. [Model queries](models.md#deleting-models)는 쿼리를 자동으로 하위 쿼리로 감싸므로 조인, 정렬 및 제한을 직접 지원합니다.
+<a name="updating-from-another-source"></a>
+<!-- ### Updating from another source -->
+### Updating from another source
+
+<!-- Sometimes each row needs a different new value, and those values come from another table or query. For example, a store that processes a day of returns at once needs to add a different quantity to each product's stock. Use `update_from` to update every product in one statement. Pass it the source of the values, the condition that pairs its rows with the table's rows, and the values to set: -->
+각 행에 서로 다른 새 값이 필요하고 그 값이 다른 테이블이나 쿼리에서 오는 경우가 있습니다. 예를 들어 하루치 반품을 한꺼번에 처리하는 상점은 각 상품의 재고에 서로 다른 수량을 더해야 합니다. `update_from`을 사용하면 한 문으로 모든 상품을 갱신할 수 있습니다. 값의 소스, 소스의 행과 테이블의 행을 연결하는 조건, 설정할 값을 전달합니다:
+
+```rust
+use laravel::db::{self, col, values};
+
+let returned = db::table("returns")
+    .select(("product_id", col("quantity").sum().alias("quantity")))
+    .filter(col("processed_at").is_null())
+    .group_by(["product_id"]);
+
+db::table("products")
+    .update_from(
+        db::sub(returned, "returned"),
+        col("returned.product_id").eq(col("products.id")),
+        values! { stock: col("products.stock") + col("returned.quantity") },
+    )
+    .await?;
+```
+
+<!-- Products without a matching row keep their stock. Because the statement reads two sources, qualify each column you read with its table, as in `products.stock`. The source should have at most one row for each row you update, so group it first when it could have more. Model queries provide `update_from` too, and it sets the model's `updated_at` timestamp. -->
+일치하는 행이 없는 상품은 재고를 그대로 유지합니다. 이 문은 두 소스를 읽으므로 `products.stock`처럼 읽는 각 컬럼에 테이블 이름을 명시합니다. 소스에는 갱신할 각 행에 대해 최대 한 행만 있어야 하므로, 그보다 많을 수 있다면 먼저 그룹화합니다. 모델 쿼리도 `update_from`을 제공하며, 이 메서드는 모델의 `updated_at` 타임스탬프를 설정합니다.
+
+<!-- If the new values are already in your application, such as the counts from a warehouse scan, you may pass them as a raw source instead. On PostgreSQL, `unnest` turns lists into rows: -->
+창고 스캔으로 얻은 수량처럼 새 값이 이미 애플리케이션에 있다면 대신 원시 소스로 전달할 수 있습니다. PostgreSQL에서 `unnest`은 리스트를 행으로 변환합니다:
+
+```rust
+let ids = vec![1_i64, 2, 3];
+let counts = vec![40_i64, 12, 0];
+
+let source = db::raw!(
+    "unnest(array[{...ids}]::bigint[], array[{...counts}]::bigint[]) \
+     as counted (id, stock)"
+);
+
+db::table("products")
+    .update_from(
+        source,
+        col("counted.id").eq(col("products.id")),
+        values! { stock: col("counted.stock") },
+    )
+    .await?;
+```
 
 <a name="deletes"></a>
 <!-- ## Deletes -->
@@ -1163,6 +1248,10 @@ db::transaction(async |_| {
 <!-- Locking queries always run against the primary writer connection. SQLite does not support row-level locks, but because it permits only one writer at a time, you can safely retry contested transactions with [`db::transaction_with_attempts`](database.md#retrying-concurrency-failures). -->
 잠금 쿼리는 항상 기본 쓰기 연결에서 실행됩니다. SQLite는 행 단위 잠금을 지원하지 않지만 동시에 하나의 쓰기만 허용하므로 [`db::transaction_with_attempts`](database.md#retrying-concurrency-failures)로 충돌한 트랜잭션을 안전하게 재시도할 수 있습니다.
 
+<a name="skipping-or-failing-on-locked-rows"></a>
+<!-- #### Skipping or failing on locked rows -->
+#### Skipping or failing on locked rows
+
 <!-- By default, a locking query waits until conflicting locks are released. Call `skip_locked()` to omit rows locked by other transactions, which is useful when multiple workers claim jobs from a shared table, or call `no_wait()` to fail immediately when a row is locked. On MySQL, both methods require MySQL 8.0 or later; on MariaDB, `skip_locked` requires MariaDB 10.6 or later: -->
 기본적으로 잠금 쿼리는 충돌하는 잠금이 해제될 때까지 기다립니다. 여러 워커가 공유 테이블에서 잡을 가져가는 경우처럼 다른 트랜잭션이 잠근 행을 제외하려면 `skip_locked()`를 호출하세요. 잠긴 행에서 즉시 실패하려면 `no_wait()`를 호출합니다. MySQL에서는 둘 다 8.0 이상이 필요하며, MariaDB의 `skip_locked`는 10.6 이상이 필요합니다.
 
@@ -1172,6 +1261,38 @@ let next: Option<i64> = db::table("exports")
     .order_by("id")
     .skip_locked()
     .value("id")
+    .await?;
+```
+
+<a name="locking-specific-tables"></a>
+<!-- #### Locking specific tables -->
+#### Locking specific tables
+
+<!-- When a query joins other tables, a lock covers the rows of every table it reads. If you only intend to change one of them, call `lock_only` with that table's name or alias, so other transactions may still lock the rest. For example, this query locks an order but not its customer. On MySQL, `lock_only` requires MySQL 8.0 or later, and MariaDB locks the rows of every table regardless: -->
+쿼리가 다른 테이블을 조인하면 잠금은 읽는 모든 테이블의 행에 적용됩니다. 그중 하나만 변경할 예정이라면 해당 테이블의 이름이나 별칭을 인수로 `lock_only`를 호출하여 다른 트랜잭션이 나머지 테이블을 잠글 수 있도록 합니다. 예를 들어 다음 쿼리는 주문은 잠그지만 해당 고객은 잠그지 않습니다. MySQL에서 `lock_only`는 MySQL 8.0 이상이 필요하며, MariaDB는 이와 관계없이 모든 테이블의 행을 잠급니다:
+
+```rust
+let status: Option<String> = db::table("orders as o")
+    .join("customers as c", col("c.id").eq(col("o.customer_id")))
+    .filter(col("o.id").eq(42) & col("c.active").eq(true))
+    .lock_for_update()
+    .lock_only(["o"])
+    .value("o.status")
+    .await?;
+```
+
+<a name="non-key-updates"></a>
+<!-- #### Non-key updates -->
+#### Non-key updates
+
+<!-- On PostgreSQL, `lock_for_update` also makes other transactions wait before they insert a row whose foreign key references the locked row, such as a new order for a locked customer. If you won't change the locked row's key or delete the row, use `lock_for_no_key_update` to let those inserts through. MySQL and MariaDB have no such lock, so there it works like `lock_for_update`: -->
+PostgreSQL에서 `lock_for_update`은 잠긴 고객의 새 주문처럼 잠긴 행을 외래 키로 참조하는 행을 다른 트랜잭션이 삽입하기 전에도 대기하게 합니다. 잠긴 행의 키를 변경하거나 행을 삭제하지 않을 예정이라면 `lock_for_no_key_update`을 사용하여 이러한 삽입을 허용합니다. MySQL과 MariaDB에는 이러한 잠금이 없으므로 해당 데이터베이스에서는 `lock_for_update`처럼 동작합니다:
+
+```rust
+let credit: Option<i64> = db::table("customers")
+    .filter(col("id").eq(7))
+    .lock_for_no_key_update()
+    .value("credit")
     .await?;
 ```
 

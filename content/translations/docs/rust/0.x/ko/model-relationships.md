@@ -658,8 +658,8 @@ let busiest = User::query()
     .await?;
 ```
 
-<!-- Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers. -->
-연관관계 개수는 정수와의 `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `between` 비교를 지원합니다.
+<!-- Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers. You may also filter and sort by a relationship's [sum, average, minimum, or maximum](#other-aggregate-functions). -->
+연관관계의 개수는 0 이상의 정수를 사용한 `eq`, `ne`, `lt`, `le`, `gt`, `ge` 및 `between`를 지원합니다. 연관관계의 [sum, average, minimum, or maximum](#other-aggregate-functions)을 기준으로 필터링하고 정렬할 수도 있습니다.
 
 <a name="eager-loading"></a>
 <!-- ## Eager loading -->
@@ -846,6 +846,22 @@ for user in &users {
 | `sum(column)` | 숫자형 열 | 정수는 `i64`, 부동소수점 수는 `f64`, 십진수는 `Decimal` (관련 행이 없으면 `0`) |
 | `avg(column)` | 숫자형 열 | `Option<f64>` |
 | `max(column)`, `min(column)` | 숫자, 텍스트, 날짜 및 시간 | 열의 내부 타입에 대한 `Option<T>` |
+
+<!-- You may also call `sum`, `avg`, `min`, or `max` on the relationship itself to sort or filter the parent query (using the same comparisons as [relationship counts](#filtering-by-the-number-of-related-rows)). For models with no related rows, `sum` evaluates to `0` while `avg`, `min`, and `max` evaluate to `NULL`, so add `.has(...)` when you want to exclude them: -->
+연관관계 자체에서 `sum`, `avg`, `min` 또는 `max`를 호출하여 부모 쿼리를 정렬하거나 필터링할 수도 있습니다([relationship counts](#filtering-by-the-number-of-related-rows)와 동일한 비교 사용). 관련 행이 없는 모델의 경우 `sum`는 `0`으로 평가되는 반면, `avg`, `min`, `max`는 `NULL`로 평가되므로 이러한 모델을 제외하려면 `.has(...)`를 추가합니다:
+
+```rust
+let top_authors = User::query()
+    .with_sum(User::posts, Post::votes)
+    .order_by(User::posts.sum(Post::votes).desc())
+    .paginate(25)
+    .await?;
+
+let admired = User::query()
+    .filter(User::posts.avg(Post::votes).ge(10.0))
+    .get()
+    .await?;
+```
 
 <!-- Use `with_exists` to check whether any related row exists and read the boolean via `exists()`. Like `with_count`, it accepts a single relationship or a tuple: -->
 `with_exists`로 관련 행 존재 여부를 확인하고 `exists()`로 불리언을 읽습니다. `with_count`처럼 단일 연관관계나 튜플을 받습니다.

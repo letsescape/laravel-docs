@@ -1463,8 +1463,18 @@ pub async fn update(Valid(form): Valid<UpdateProfile>) -> laravel::Result<Redire
 }
 ```
 
-<!-- The date comparison rules (`after`, `today_or_after`, and the rest) only understand the standard formats. So to compare a date that arrives in another format, parse it in your handler and compare it there. -->
-日付比較ルール（`after`、`today_or_after` など）が認識するのは標準形式のみです。そのため、別の形式で届いた日付を比較するには、ハンドラー内で解析し、そこで比較してください。
+<!-- The date comparison rules (`after`, `today_or_after`, and the rest) read a field in its own `date_format`, so you may compare dates that arrive in another format too: -->
+日付比較ルール（`after`、`today_or_after`など）は、各フィールドをそのフィールド固有の`date_format`で読み取るため、別の形式で届く日付も比較できます。
+
+```rust
+#[laravel::input]
+pub struct StoreBooking {
+    #[validate(required, date_format("%d/%m/%Y"))]
+    starts_on: String,
+    #[validate(required, date_format("%d/%m/%Y"), after(starts_on))]
+    ends_on: String,
+}
+```
 
 <a name="formats"></a>
 <!-- ### Formats -->
@@ -2170,18 +2180,20 @@ pub struct OrderItem {
 | `min_items(1)` | Has at least 1 item |
 | `max_items(10)` | Has at most 10 items |
 | `distinct` | Has no duplicate items |
+| `distinct(email)` | Has no two items with the same `email` |
 | `contains(["editor", "reviewer"])` | Includes every one of the listed values |
 | `doesnt_contain(["admin", "owner"])` | Includes none of the listed values |
 | `list` | Has keys `0`, `1`, `2`, and so on, in order |
 -->
-| 属性 | リストが条件を満たす場合 |
+| 属性 | リストが次の条件を満たす場合にパス |
 | --- | --- |
 | `min_items(1)` | 項目が1個以上ある |
 | `max_items(10)` | 項目が10個以下である |
 | `distinct` | 重複する項目がない |
+| `distinct(email)` | 同じ`email`を持つ項目がない |
 | `contains(["editor", "reviewer"])` | 列挙された値をすべて含む |
-| `doesnt_contain(["admin", "owner"])` | 列挙された値を一つも含まない |
-| `list` | キーが`0`、`1`、`2`のように順番に並んでいる |
+| `doesnt_contain(["admin", "owner"])` | 列挙された値をいずれも含まない |
+| `list` | キーが`0`、`1`、`2`、...の順に並んでいる |
 
 <!-- `Option<Vec<T>>` accepts a missing list, and `Vec<Option<T>>` accepts `null` items. -->
 `Option<Vec<T>>` は欠落リスト、`Vec<Option<T>>` は `null` 項目を受け付けます。
@@ -2200,6 +2212,28 @@ pub struct UpdateRoles {
     roles: Vec<String>,
 }
 ```
+
+<!-- Sometimes only one field of each item must be different. For example, when a form invites several people to a team, two invitees may share a name, but each needs their own email address. `distinct` on its own compares whole items, so it wouldn't catch two invitees who share an address but have different names. Name the field inside `distinct` to compare only that field: -->
+各項目の特定のフィールドだけが異なっている必要がある場合もあります。たとえば、フォームから複数の人をチームに招待する場合、招待する人の名前は同じでも、それぞれ固有のメールアドレスが必要です。`distinct`だけでは項目全体を比較するため、アドレスが同じで名前が異なる招待者を検出できません。そのフィールドだけを比較するには、`distinct`内でフィールド名を指定します。
+
+```rust
+#[laravel::input]
+pub struct StoreInvites {
+    #[validate(required, max_items(50), distinct(email))]
+    invitees: Vec<Invitee>,
+}
+
+#[laravel::input]
+pub struct Invitee {
+    #[validate(required, max_length(255))]
+    name: String,
+    #[validate(required, email)]
+    email: String,
+}
+```
+
+<!-- If the first and third invitees have the same address, Laravel adds an error to both `invitees.0.email` and `invitees.2.email`, so your page can mark each one. `distinct(email)` skips items that leave the field blank. To check a second field on its own, add another rule, as in `distinct(email), distinct(phone)`. -->
+最初と3番目の招待者のアドレスが同じ場合、Laravelは`invitees.0.email`と`invitees.2.email`の両方にエラーを追加するため、ページでそれぞれにエラーを表示できます。`distinct(email)`は、フィールドが空の項目をスキップします。別のフィールドも個別にチェックするには、`distinct(email), distinct(phone)`のように別のルールを追加します。
 
 <a name="custom-messages-and-labels"></a>
 <!-- ## Custom messages and labels -->
@@ -2220,8 +2254,8 @@ pub struct StoreUser {
 }
 ```
 
-<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. -->
-これでメール未入力時は "Please enter your email address.", 不正時は "The email address field must be a valid email address." になります。ラベルはメッセージだけを変え、`errors` のキーは変えません。
+<!-- A missing email now reads "Please enter your email address.", and an invalid one reads "The email address field must be a valid email address." Labels change only the message, not the field's key in `errors`. To show messages and labels in your users' languages, add their translations as the [Localization](localization.md#validation-messages) guide describes. -->
+メールアドレスがない場合は「Please enter your email address.」と表示され、無効な場合は「The email address field must be a valid email address.」と表示されます。ラベルによって変わるのはメッセージだけで、`errors`内のフィールドのキーは変わりません。ユーザーの言語でメッセージとラベルを表示するには、[Localization](localization.md#validation-messages)ガイドの説明に従って翻訳を追加します。
 
 <!-- When a rule's message mentions another field, it uses that field's label too. For example, if `starts_on` has the label "arrival date", and `ends_on` has the label "departure date", the `after(starts_on)` rule on `ends_on` fails with "The departure date field must be a date after arrival date." -->
 ルールのメッセージで別のフィールドに言及する場合、そのフィールドのラベルも使用されます。たとえば、`starts_on`のラベルが「arrival date」で、`ends_on`のラベルが「departure date」の場合、`ends_on`の`after(starts_on)`ルールに違反すると、「The departure date field must be a date after arrival date.」というメッセージが表示されます。

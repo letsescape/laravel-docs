@@ -658,8 +658,8 @@ let busiest = User::query()
     .await?;
 ```
 
-<!-- Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers. -->
-リレーション件数は整数との `eq`、`ne`、`lt`、`le`、`gt`、`ge`、`between` をサポートします。
+<!-- Relationship counts support `eq`, `ne`, `lt`, `le`, `gt`, `ge`, and `between` with whole numbers. You may also filter and sort by a relationship's [sum, average, minimum, or maximum](#other-aggregate-functions). -->
+リレーションの件数では、非負の整数に対して`eq`、`ne`、`lt`、`le`、`gt`、`ge`、`between`を使用できます。また、リレーションの[sum, average, minimum, or maximum](#other-aggregate-functions)でフィルタリングやソートを行うこともできます。
 
 <a name="eager-loading"></a>
 <!-- ## Eager loading -->
@@ -846,6 +846,22 @@ for user in &users {
 | `sum(column)` | 数値型のカラム | 整数の場合は`i64`、浮動小数点数の場合は`f64`、小数の場合は`Decimal`（関連する行が存在しない場合は`0`） |
 | `avg(column)` | 数値型のカラム | `Option<f64>` |
 | `max(column)`, `min(column)` | 数値、テキスト、日付、時刻 | カラムの内部型に対する `Option<T>` |
+
+<!-- You may also call `sum`, `avg`, `min`, or `max` on the relationship itself to sort or filter the parent query (using the same comparisons as [relationship counts](#filtering-by-the-number-of-related-rows)). For models with no related rows, `sum` evaluates to `0` while `avg`, `min`, and `max` evaluate to `NULL`, so add `.has(...)` when you want to exclude them: -->
+リレーション自体に対して`sum`、`avg`、`min`、`max`を呼び出し、親クエリのソートやフィルタリングを行うこともできます（[relationship counts](#filtering-by-the-number-of-related-rows)と同じ比較を使用します）。関連する行がないモデルでは、`sum`は`0`に評価され、`avg`、`min`、`max`は`NULL`に評価されるため、これらのモデルを除外する場合は`.has(...)`を追加します：
+
+```rust
+let top_authors = User::query()
+    .with_sum(User::posts, Post::votes)
+    .order_by(User::posts.sum(Post::votes).desc())
+    .paginate(25)
+    .await?;
+
+let admired = User::query()
+    .filter(User::posts.avg(Post::votes).ge(10.0))
+    .get()
+    .await?;
+```
 
 <!-- Use `with_exists` to check whether any related row exists and read the boolean via `exists()`. Like `with_count`, it accepts a single relationship or a tuple: -->
 `with_exists` で関連行の存在を調べ、`exists()` で真偽値を読みます。`with_count` 同様、単一リレーションかタプルを受け取ります。

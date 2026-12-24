@@ -41,6 +41,7 @@
 | `database/seeders/` | Your application's [database seeders](seeding.md) for populating initial or test data. |
 | `src/` | Your application's [Rust code](#the-src-directory). |
 | `resources/` | Your [frontend source](#the-resources-directory), including page components, views, and styles. |
+| `lang/` | Your [translations](localization.md). New applications don't include this directory, so create it when you add a language. |
 | `public/` | Publicly served static assets, including `favicon.ico` and the compiled Vite bundle in `public/build/`. |
 | `storage/` | [Generated application files](#the-storage-directory) like uploads and logs. |
 | `bootstrap/ssr/` | The [server-side rendering](inertia.md#server-side-rendering) bundle that `npm run build:ssr` builds. |
@@ -48,19 +49,20 @@
 -->
 | 경로 | 포함 내용 |
 | --- | --- |
-| `Cargo.toml` | 프로젝트 이름, 의존성 및 [Cargo features](database.md#drivers)(데이터베이스 드라이버 포함). |
-| `build.rs` | 새 데이터베이스 마이그레이션이 추가되면 다시 빌드를 실행하는 Cargo 빌드 스크립트입니다. |
-| `.env` | 데이터베이스 URL 및 암호화 키와 같은 [environment configuration](configuration.md#environment-configuration). |
-| `package.json` | 프런트엔드 의존성과 npm 스크립트(예: `npm run dev`). |
-| `vite.config.ts` | 플러그인, 프런트엔드 진입점, `npm run check`에서 적용하는 포맷팅 및 린트 규칙을 포함한 Vite 설정. |
-| `database/migrations/` | 애플리케이션의 [database migrations](migrations.md). |
+| `Cargo.toml` | 프로젝트 이름, 의존성 및 [Cargo features](database.md#drivers)(데이터베이스 드라이버 포함)입니다. |
+| `build.rs` | 새 데이터베이스 마이그레이션이 추가되면 다시 빌드하도록 트리거하는 Cargo 빌드 스크립트입니다. |
+| `.env` | 데이터베이스 URL과 암호화 키 등의 [environment configuration](configuration.md#environment-configuration)입니다. |
+| `package.json` | 프론트엔드 의존성과 npm 스크립트(예: `npm run dev`)입니다. |
+| `vite.config.ts` | 플러그인, 프론트엔드 진입점, `npm run check`가 적용하는 포맷 및 린트 규칙을 포함한 Vite 설정입니다. |
+| `database/migrations/` | 애플리케이션의 [database migrations](migrations.md)입니다. |
 | `database/seeders/` | 초기 데이터나 테스트 데이터를 채우기 위한 애플리케이션의 [database seeders](seeding.md)입니다. |
-| `src/` | 애플리케이션의 [Rust code](#the-src-directory). |
-| `resources/` | 페이지 컴포넌트, 뷰, 스타일을 포함한 [frontend source](#the-resources-directory). |
-| `public/` | `favicon.ico` 및 `public/build/`에 있는 컴파일된 Vite 번들을 포함하여 공개적으로 제공되는 정적 에셋. |
-| `storage/` | 업로드 및 로그와 같은 [Generated application files](#the-storage-directory). |
-| `bootstrap/ssr/` | `npm run build:ssr`이 빌드하는 [server-side rendering](inertia.md#server-side-rendering) 번들. |
-| `tests/` | 프로젝트의 [tests](#the-tests-directory). |
+| `src/` | 애플리케이션의 [Rust code](#the-src-directory)입니다. |
+| `resources/` | 페이지 컴포넌트, 뷰, 스타일을 포함한 [frontend source](#the-resources-directory)입니다. |
+| `lang/` | [translations](localization.md)입니다. 새 애플리케이션에는 이 디렉터리가 포함되어 있지 않으므로 언어를 추가할 때 생성합니다. |
+| `public/` | `favicon.ico`와 `public/build/`에 있는 컴파일된 Vite 번들을 포함하여 공개적으로 제공되는 정적 에셋입니다. |
+| `storage/` | 업로드 파일과 로그처럼 [Generated application files](#the-storage-directory)입니다. |
+| `bootstrap/ssr/` | `npm run build:ssr`이 빌드하는 [server-side rendering](inertia.md#server-side-rendering) 번들입니다. |
+| `tests/` | 프로젝트의 [tests](#the-tests-directory)입니다. |
 
 <!-- You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests import your code under that name (for example, `use app::models::User`). -->
 `Cargo.toml`의 `[package]` 섹션에서 프로젝트 이름을 변경할 수 있습니다. 다만 Laravel과 테스트에서 해당 이름으로 코드를 가져오므로(예: `use app::models::User`), `[lib]` 이름은 `app`로 유지하세요.

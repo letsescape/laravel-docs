@@ -255,18 +255,18 @@ pub async fn sync(user: Authenticated<User>) -> laravel::Result<Redirect> {
 <!-- ### Lists and structs -->
 ### Lists and structs
 
-<!-- To encrypt a list or a map, declare the field as `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, or `Encrypted<serde_json::Value>`, and Laravel encrypts its JSON. This field holds a user's two-factor recovery codes: -->
-리스트나 맵을 암호화하려면 필드를 `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, `Encrypted<serde_json::Value>`로 선언하세요. Laravel이 JSON을 암호화합니다. 다음 필드는 사용자의 2단계 인증 복구 코드를 보관합니다.
+<!-- To encrypt a list or a map, declare the field as `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>`, or `Encrypted<serde_json::Value>`, and Laravel encrypts its JSON. For example, your `User` model might store a list of emergency phone numbers: -->
+리스트나 맵을 암호화하려면 필드를 `Encrypted<Vec<T>>`, `Encrypted<HashMap<K, V>>` 또는 `Encrypted<serde_json::Value>`로 선언합니다. 그러면 Laravel이 해당 JSON을 암호화합니다. 예를 들어 `User` 모델에 비상 전화번호 목록을 저장할 수 있습니다:
 
 ```rust
 use laravel::crypt::Encrypted;
 
 #[serde(skip)]
-pub recovery_codes: Option<Encrypted<Vec<String>>>,
+pub emergency_numbers: Option<Encrypted<Vec<String>>>,
 ```
 
-<!-- A create or an update takes the plain list, as in `update!(user { recovery_codes: codes })`, and the loaded field derefs to it, so `user.recovery_codes.as_ref().map(|codes| codes.len())` counts the codes. -->
-생성이나 수정은 `update!(user { recovery_codes: codes })`처럼 평문 리스트를 받습니다. 로드한 필드는 해당 리스트로 역참조되므로 `user.recovery_codes.as_ref().map(|codes| codes.len())`으로 코드 개수를 셀 수 있습니다.
+<!-- Pass the plain list to `create!` or `update!`, as in `update!(user { emergency_numbers: numbers })`. When you load the user, you may count the numbers with `user.emergency_numbers.as_ref().map(|numbers| numbers.len())`. -->
+`update!(user { emergency_numbers: numbers })`처럼 암호화하지 않은 리스트를 `create!` 또는 `update!`에 전달합니다. 사용자를 불러온 후에는 `user.emergency_numbers.as_ref().map(|numbers| numbers.len())`로 전화번호 개수를 셀 수 있습니다.
 
 <!-- To encrypt a struct of your own, derive [`db::Json`](database.md#json-collections-and-identifiers) on it, as you would for a JSON column. Here, a project stores the URL and signing secret of a webhook it calls after each deployment: -->
 직접 정의한 구조체를 암호화하려면 JSON 컬럼과 마찬가지로 [`db::Json`](database.md#json-collections-and-identifiers)을 파생하세요. 다음 예제에서 프로젝트는 배포 후 호출하는 웹훅의 URL과 서명 비밀값을 저장합니다.

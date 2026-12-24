@@ -136,12 +136,12 @@ AIサポートはオプションのCargo機能であるため、使用しない�
 laravel-rust = { version = "1", features = ["ai"] }
 ```
 
-<!-- Laravel reads provider settings from your `.env` file. Set `AI_PROVIDER` to choose the default text provider (`anthropic`, `openai`, `gemini`, `xai`, `laravel-cloud`, `ollama`, or a custom name you register in configuration). You may also choose separate default providers for embeddings (`AI_EMBEDDINGS_PROVIDER`), classification (`AI_CLASSIFICATION_PROVIDER`), image generation (`AI_IMAGES_PROVIDER`), audio generation (`AI_AUDIO_PROVIDER`), and transcription (`AI_TRANSCRIPTION_PROVIDER`): -->
-Laravelは`.env`ファイルからプロバイダの設定を読み込みます。デフォルトのテキストプロバイダを選択するには、`AI_PROVIDER`を設定します（`anthropic`、`openai`、`gemini`、`xai`、`laravel-cloud`、`ollama`、または設定に登録したカスタム名）。埋め込み（`AI_EMBEDDINGS_PROVIDER`）、分類（`AI_CLASSIFICATION_PROVIDER`）、画像生成（`AI_IMAGES_PROVIDER`）、音声生成（`AI_AUDIO_PROVIDER`）、文字起こし（`AI_TRANSCRIPTION_PROVIDER`）には、それぞれ別のデフォルトプロバイダを選択することもできます。
+<!-- Laravel reads provider settings from your `.env` file. Set `AI_PROVIDER` to choose the default text provider (`laravel-cloud`, `anthropic`, `openai`, `gemini`, `xai`, `ollama`, or a custom name you register in configuration). You may also choose separate default providers for embeddings (`AI_EMBEDDINGS_PROVIDER`), classification (`AI_CLASSIFICATION_PROVIDER`), image generation (`AI_IMAGES_PROVIDER`), audio generation (`AI_AUDIO_PROVIDER`), and transcription (`AI_TRANSCRIPTION_PROVIDER`): -->
+Laravelは`.env`ファイルからプロバイダの設定を読み込みます。`AI_PROVIDER`を設定して、デフォルトのテキストプロバイダ（`laravel-cloud`、`anthropic`、`openai`、`gemini`、`xai`、`ollama`、または設定で登録したカスタム名）を選択します。埋め込み（`AI_EMBEDDINGS_PROVIDER`）、分類（`AI_CLASSIFICATION_PROVIDER`）、画像生成（`AI_IMAGES_PROVIDER`）、音声生成（`AI_AUDIO_PROVIDER`）、文字起こし（`AI_TRANSCRIPTION_PROVIDER`）には、それぞれ別のデフォルトプロバイダを選択することもできます:
 
 ```ini
-AI_PROVIDER=anthropic
-AI_EMBEDDINGS_PROVIDER=openai
+AI_PROVIDER=laravel-cloud
+AI_EMBEDDINGS_PROVIDER=laravel-cloud
 AI_CLASSIFICATION_PROVIDER=laravel-cloud
 AI_IMAGES_PROVIDER=gemini
 AI_AUDIO_PROVIDER=openai
@@ -164,12 +164,10 @@ AI_TRANSCRIPTION_PROVIDER=openai
 - **残高と支出上限の一元管理:** 共通のクレジット残高を使用し、キーごとに月間支出上限を設定することで、AIやエージェントのコストが膨らむのを防ぎます。
 - **環境への自動設定:** Laravel Cloudの環境にModel Gatewayリソースを追加すると、`LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY`が自動的に注入され、Cloudダッシュボードで使用状況を追跡できます。
 
-<!-- For local development, you can mint a gateway key from the Cloud dashboard or with the Cloud CLI and add it to `.env`: -->
-ローカル開発では、CloudダッシュボードまたはCloud CLIからゲートウェイキーを発行し、`.env`に追加できます。
+<!-- Because `laravel-cloud` is the default provider for text, embeddings, and classification, local development only needs a gateway key. Mint one from the Cloud dashboard or with the Cloud CLI and add it to `.env`: -->
+`laravel-cloud`はテキスト、埋め込み、分類のデフォルトプロバイダであるため、ローカル開発にはゲートウェイキーだけが必要です。CloudダッシュボードまたはCloud CLIでキーを発行し、`.env`に追加します:
 
 ```ini
-AI_PROVIDER=laravel-cloud
-AI_EMBEDDINGS_PROVIDER=laravel-cloud
 LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=your-gateway-key
 ```
 
@@ -183,8 +181,8 @@ LARAVEL_CLOUD_MODEL_GATEWAY_API_KEY=your-gateway-key
 <!-- ### Anthropic -->
 ### Anthropic
 
-<!-- To use Anthropic's Messages API, set `ANTHROPIC_API_KEY` in your `.env` file. You can also configure the default model or tier models (`Model::Cheapest` and `Model::Smartest`) through environment variables: -->
-AnthropicのMessages APIを使用するには、`.env`ファイルで`ANTHROPIC_API_KEY`を設定します。デフォルトモデルまたはティアモデル（`Model::Cheapest`と`Model::Smartest`）を環境変数で設定することもできます。
+<!-- To use Anthropic's Messages API, set `ANTHROPIC_API_KEY` and switch `AI_PROVIDER` to `anthropic` in your `.env` file. You can also configure the default model or tier models (`Model::Cheapest` and `Model::Smartest`) through environment variables: -->
+AnthropicのMessages APIを使用するには、`.env`ファイルで`ANTHROPIC_API_KEY`を設定し、`AI_PROVIDER`を`anthropic`に切り替えます。デフォルトモデルやティアモデル（`Model::Cheapest`と`Model::Smartest`）も環境変数で設定できます:
 
 ```ini
 AI_PROVIDER=anthropic
@@ -194,6 +192,48 @@ ANTHROPIC_MODEL=claude-sonnet-5-5
 
 <!-- Override the tier models with `ANTHROPIC_CHEAPEST_MODEL` and `ANTHROPIC_SMARTEST_MODEL`, or point at a custom endpoint with `ANTHROPIC_BASE_URL`. -->
 `ANTHROPIC_CHEAPEST_MODEL`と`ANTHROPIC_SMARTEST_MODEL`でティアモデルを上書きするか、`ANTHROPIC_BASE_URL`でカスタムエンドポイントを指定します。
+
+<a name="anthropic-beta-headers"></a>
+<!-- #### Beta headers -->
+#### Beta headers
+
+<!-- Anthropic releases some features in beta first, enabled through an `anthropic-beta` HTTP header. To send a beta header (or any custom header) with your Anthropic requests, customize the `anthropic` provider in `src/app.rs`: -->
+Anthropicは一部の機能を最初にベータ版としてリリースし、`anthropic-beta` HTTPヘッダで有効にします。Anthropicへのリクエストでベータヘッダ（または任意のカスタムヘッダ）を送信するには、`src/app.rs`で`anthropic`プロバイダをカスタマイズします:
+
+```rust
+use laravel::config::ai::{Ai, Anthropic};
+
+.with_config(|config, env| {
+    let mut ai = Ai::from_env(env);
+
+    ai.add_provider(
+        "anthropic",
+        Anthropic::from_env(env)
+            .header("anthropic-beta", "server-side-fallback-2026-07-01"),
+    );
+
+    config.set(ai);
+})
+```
+
+<!-- To enable several beta features at once, list their names in one header, separated by commas. If you only want a beta header on certain prompts, register the configuration under its own provider name instead and select it with `.provider(...)`. -->
+複数のベータ機能を一度に有効にするには、名前をカンマで区切って一つのヘッダに列挙します。特定のプロンプトにのみベータヘッダを付けたい場合は、代わりに設定を別のプロバイダ名で登録し、`.provider(...)`で選択します。
+
+<!-- If a beta feature also expects its own field in the request body, pass it under `anthropic` with `provider_options`: -->
+ベータ機能がリクエスト本文にも専用のフィールドを必要とする場合は、`provider_options`を使って`anthropic`の下に渡します:
+
+```rust
+use laravel::ai::{self, ProviderOptions};
+use serde_json::json;
+
+let options = ProviderOptions::new()
+    .set("anthropic", "fallbacks", json!("default"));
+
+let response = ai::prompt("What drives the vacancy loss in this deal?")
+    .provider("anthropic")
+    .provider_options(options)
+    .await?;
+```
 
 <a name="openai"></a>
 <!-- ### OpenAI -->
@@ -269,7 +309,7 @@ TypeSafe の Jev 分類モデルを直接呼び出すには、`TYPESAFE_API_KEY`
 ```ini
 AI_CLASSIFICATION_PROVIDER=typesafe
 TYPESAFE_API_KEY=your-api-key
-TYPESAFE_CLASSIFICATION_MODEL=jev-1.14
+TYPESAFE_CLASSIFICATION_MODEL=jev-1.14.0
 ```
 
 <!-- You may set `TYPESAFE_URL` to target a custom base URL. TypeSafe is a classification provider and does not support text generation or embeddings. -->
@@ -372,13 +412,13 @@ OLLAMA_EMBEDDING_MODEL=nomic-embed-text
 | Provider | Model |
 | --- | --- |
 | Laravel Cloud | `cloudflare/clef-2` |
-| TypeSafe | `jev-1.14` |
+| TypeSafe | `jev-1.14.0` |
 | Gemini | `gemini-decision-2` |
 -->
 | プロバイダ | モデル |
 | --- | --- |
 | Laravel Cloud | `cloudflare/clef-2` |
-| TypeSafe | `jev-1.14` |
+| TypeSafe | `jev-1.14.0` |
 | Gemini | `gemini-decision-2` |
 
 </div>
@@ -761,8 +801,10 @@ pub struct TicketSummarizer;
 use laravel::ai::{self, Agent};
 use laravel::prelude::*;
 
+use crate::models::User;
+
 pub struct BillingAgent {
-    pub account_id: i64,
+    pub user: User,
 }
 
 #[ai::agent(
@@ -773,7 +815,7 @@ pub struct BillingAgent {
 )]
 impl Agent for BillingAgent {
     fn instructions(&self) -> String {
-        format!("You assist account #{} with invoices and refunds.", self.account_id)
+        format!("You help {} with invoices and refunds.", self.user.name)
     }
 }
 ```
@@ -805,7 +847,7 @@ use laravel::ai::Agent;
 
 use crate::ai::agents::BillingAgent;
 
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Why was my invoice higher this month?")
     .model("claude-opus-5-5")
     .max_steps(5)
@@ -820,7 +862,7 @@ use laravel::ai::{Agent, Attachment};
 
 use crate::ai::agents::BillingAgent;
 
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Review the line items on this invoice.")
     .attach(Attachment::from_storage("invoices/2026-04.pdf"))
     .await?;
@@ -833,7 +875,7 @@ let response = BillingAgent { account_id: 42 }
 `Response<T>`には、解析済みの`output`（プレーンテキストのエージェントでは`String`、それ以外では指定した[structured output](#structured-output)型）に加え、最終ステップの生の`text`、モデルの`reasoning`、Web検索ツールから収集された`citations`、応答した`provider`と`model`が格納されます。
 
 ```rust
-let response = BillingAgent { account_id: 42 }
+let response = BillingAgent { user }
     .prompt("Why was my invoice higher this month?")
     .await?;
 
@@ -875,6 +917,21 @@ tracing::info!(
 let cached = response.usage.cache_read_input_tokens.unwrap_or(0);
 let uncached = response.usage.uncached_input_tokens();
 ```
+
+<!-- Some providers also report details that affect what a request costs but aren't token counts, such as Anthropic's `speed` and web search count. Each step's `raw_usage` holds the provider's own `usage` object as a `serde_json::Value`, so you can read any field the provider sends: -->
+一部のプロバイダは、Anthropicの`speed`やWeb検索回数など、トークン数ではないもののリクエストの料金に影響する詳細も報告します。各ステップの`raw_usage`には、プロバイダ独自の`usage`オブジェクトが`serde_json::Value`として保持されるため、プロバイダが送信する任意のフィールドを読み取れます。
+
+```rust
+for step in &response.steps {
+    let speed = step.raw_usage["speed"].as_str();
+    let searches = step.raw_usage["server_tool_use"]["web_search_requests"].as_u64();
+
+    tracing::info!(step = step.number, speed, searches, "Step finished");
+}
+```
+
+<!-- The keys inside `raw_usage` differ between providers. A key the provider didn't send reads as `null`, so `as_str` and `as_u64` return `None` for it. -->
+`raw_usage`内のキーはプロバイダによって異なります。プロバイダが送信しなかったキーは`null`として読み取られるため、`as_str`と`as_u64`はそのキーに対して`None`を返します。
 
 <!-- `response.steps` records every completed model turn in order, while `response.stopped_by` tells you why the loop ended (for example, `StoppedBy::Model`, `StoppedBy::MaxSteps`, or `StoppedBy::Approval`). -->
 `response.steps`には完了したモデルのターンがすべて順に記録され、`response.stopped_by`はループが終了した理由（`StoppedBy::Model`、`StoppedBy::MaxSteps`、`StoppedBy::Approval`など）を示します。
@@ -993,15 +1050,53 @@ pub async fn ag_ui_chat(message: String) -> Stream<String> {
 }
 ```
 
+<!-- Some AG-UI clients, such as [TanStack AI](https://tanstack.com/ai), choose their own `threadId` and `runId`, send them with each request, and expect to see them again in the response. By default, Laravel reports the [conversation's](#conversations) ID as the `threadId` and generates a new `runId` for each prompt. To report the client's IDs instead, pass them to `thread_id` and `run_id`: -->
+[TanStack AI](https://tanstack.com/ai)などの一部のAG-UIクライアントは、独自の`threadId`と`runId`を選択して各リクエストに含め、レスポンスにも同じIDが含まれることを期待します。デフォルトでは、Laravelは[conversation's](#conversations) IDを`threadId`として報告し、プロンプトごとに新しい`runId`を生成します。代わりにクライアントのIDを報告するには、`thread_id`と`run_id`にIDを渡します。
+
+```rust
+#[laravel::input]
+#[serde(rename_all = "camelCase")]
+#[validate(authenticated)]
+pub struct ChatInput {
+    pub message: String,
+    pub thread_id: String,
+    pub run_id: String,
+}
+
+pub async fn chat(Valid(input): Valid<ChatInput>) -> Stream<String> {
+    ai::agent("You are a helpful assistant.")
+        .prompt(input.message)
+        .stream()
+        .ag_ui()
+        .thread_id(input.thread_id)
+        .run_id(input.run_id)
+}
+```
+
 <!-- When a browser disconnects mid-stream, Laravel drops the stream receiver and cancels the upstream provider request immediately so you stop paying for unused tokens. -->
 ブラウザがストリームの途中で切断されると、Laravel はストリームレシーバを破棄し、上流のプロバイダへのリクエストを即座にキャンセルするため、未使用のトークンに対する料金が発生しなくなります。
+
+<!-- To record how a streamed response ends, attach `on_finish`, which receives the final `Response<T>`, and `on_error`, which receives the error when the stream fails, such as when the provider is overloaded partway through. If the browser disconnects first, Laravel runs `on_abort` instead: -->
+ストリーミングレスポンスがどのように終了したかを記録するには、最終的な`Response<T>`を受け取る`on_finish`と、処理の途中でプロバイダが過負荷になるなどしてストリームが失敗したときにエラーを受け取る`on_error`を設定します。ブラウザが先に切断された場合、Laravelは代わりに`on_abort`を実行します。
+
+```rust
+use laravel::ai::{self, Stream};
+
+pub async fn chat(message: String) -> Stream {
+    ai::prompt(message)
+        .stream()
+        .on_finish(async |response| record_usage(response.usage).await)
+        .on_error(async |error| record_failure(&error).await)
+        .on_abort(|| tracing::info!("client disconnected mid-stream"))
+}
+```
 
 <a name="consuming-streams-in-rust"></a>
 <!-- ### Consuming streams in Rust -->
 ### Consuming streams in Rust
 
-<!-- `Stream<T>` implements `futures_util::Stream<Item = laravel::Result<Event<T>>>`, so you can iterate over events in Rust, attach `on_finish` or `on_abort` callbacks, or call `.finish().await` to collect the final `Response<T>`: -->
-`Stream<T>` は `futures_util::Stream<Item = laravel::Result<Event<T>>>` を実装しているため、Rust でイベントを反復処理したり、`on_finish` または `on_abort` コールバックを追加したり、`.finish().await` を呼び出して最終的な `Response<T>` を収集したりできます。
+<!-- `Stream<T>` implements `futures_util::Stream<Item = laravel::Result<Event<T>>>`, so you can iterate over events in Rust, attach `on_finish`, `on_error`, or `on_abort` callbacks, or call `.finish().await` to collect the final `Response<T>`: -->
+`Stream<T>`は`futures_util::Stream<Item = laravel::Result<Event<T>>>`を実装しているため、Rustでイベントを反復処理したり、`on_finish`、`on_error`、`on_abort`のコールバックを設定したり、`.finish().await`を呼び出して最終的な`Response<T>`を取得したりできます。
 
 ```rust
 use futures_util::StreamExt;
@@ -1653,8 +1748,8 @@ let tools = Tools::new()
     .with(tools::code_execution());
 ```
 
-<!-- `ai::tools` provides `web_search()`, `web_fetch()`, `code_execution()`, and `file_search(store_ids)`. -->
-`ai::tools`は、`web_search()`、`web_fetch()`、`code_execution()`、`file_search(store_ids)`を提供します。
+<!-- `ai::tools` provides `web_search()`, `web_fetch()`, `code_execution()`, and `file_search(store_ids)`. The Laravel Cloud Model Gateway doesn't run provider tools, so `laravel-cloud` refuses them before sending the request. -->
+`ai::tools`は`web_search()`、`web_fetch()`、`code_execution()`、`file_search(store_ids)`を提供します。Laravel Cloud Model Gatewayはプロバイダツールを実行しないため、`laravel-cloud`はリクエストを送信する前にそれらを拒否します。
 
 <a name="tool-choice-and-repair"></a>
 <!-- ### Tool choice and repair -->
@@ -1889,31 +1984,43 @@ async fn delete_file(path: String) -> laravel::Result<String> {
 
 ```rust
 use laravel::ai::{self, Approval};
+use laravel::prelude::*;
+
+use crate::models::Order;
+use crate::policies::order::OrderPolicy;
 
 /// Issue a refund for an order.
-#[ai::tool(approve = requires_manager_approval)]
+#[ai::tool(approve = requires_confirmation)]
 async fn issue_refund(
     agent: &BillingAgent,
     order_id: u64,
     amount: u64,
 ) -> laravel::Result<String> {
+    let order = Order::find_or_fail(order_id).await?;
+
+    agent.user.authorize(OrderPolicy::refund, &order).await?;
+
     // Process the refund...
+
     Ok(format!("Refunded {amount} cents on order #{order_id}."))
 }
 
-fn requires_manager_approval(
+fn requires_confirmation(
     _agent: &BillingAgent,
     order_id: &u64,
     amount: &u64,
 ) -> Option<Approval> {
     (*amount > 5_000).then(|| {
         Approval::required(format!(
-            "Refund of ${:.2} on order #{order_id} exceeds the $50 limit.",
+            "Refund ${:.2} on order #{order_id}?",
             *amount as f64 / 100.0
         ))
     })
 }
 ```
+
+<!-- Approving a tool call doesn't check that the user is allowed to perform the action, so authorize the action inside the tool, as you would in a route handler. In this example, the `refund` method of `OrderPolicy` decides whether the user may refund the order. To learn more about writing policies, check out the [authorization guide](authorization.md#writing-policies). -->
+ツール呼び出しの承認時には、ユーザーがその操作を実行する権限を持っているかは確認されません。そのため、ルートハンドラと同様に、ツール内で操作を認可してください。この例では、`OrderPolicy`の`refund`メソッドが、ユーザーが注文を返金できるかどうかを判断します。ポリシーの作成について詳しくは、認可ガイドを確認してください（[authorization guide](authorization.md#writing-policies)）。
 
 <!-- You can also override a tool's approval setting per agent in `fn tools(&self)` using `.without_approval()` or `.require_approval(...)`: -->
 `fn tools(&self)`で`.without_approval()`または`.require_approval(...)`を使用して、ツールの承認設定をエージェントごとに上書きすることもできます。
@@ -1934,7 +2041,7 @@ fn tools(&self) -> Tools<Self> {
 承認が必要なツールが呼び出されると、`prompt().await`はツールを実行せずに正常に一時停止し、`response.is_awaiting_approval()`を`true`に設定して、`response.pending_approvals`に値を格納します。各`PendingApproval`から、ツール呼び出しの`id`、`tool`名、提案された`arguments`、およびオプションの`reason`を取得できます。
 
 ```rust
-let response = BillingAgent { account_id: user.account_id }
+let response = BillingAgent { user: user.clone() }
     .for_user(&user)
     .prompt("Refund $120 on order #99.")
     .await?;
@@ -1956,7 +2063,7 @@ let decisions = Decisions::new()
     .with("call_abc", Decision::approve())
     .with("call_def", Decision::reject("The invoice must be retained."));
 
-let response = BillingAgent { account_id: user.account_id }
+let response = BillingAgent { user: user.clone() }
     .for_user(&user)
     .resume(conversation_id)
     .approvals(decisions)
@@ -1985,7 +2092,7 @@ let decisions = Decisions::approve("call_abc")
 データベースに会話を保存していない場合は、`paused.messages`を自分で保存し（例えばセッションやキャッシュに保存します）、`resume_approvals`に渡してください。
 
 ```rust
-let final_response = BillingAgent { account_id: user.account_id }
+let final_response = BillingAgent { user }
     .resume_approvals(paused.messages, decisions)
     .await?;
 ```
@@ -2006,7 +2113,7 @@ Webアプリケーションでは、単一のチャットエンドポイント�
 ```rust
 use std::collections::HashMap;
 
-use laravel::ai::{Agent, Decision};
+use laravel::ai::{Agent, Decision, Decisions};
 use laravel::auth::Authenticated;
 use laravel::prelude::*;
 use serde_json::json;
@@ -2018,7 +2125,7 @@ use crate::models::User;
 #[validate(authenticated)]
 pub struct ChatInput {
     pub message: Option<String>,
-    pub decisions: Option<HashMap<String, Decision>>,
+    pub decisions: Option<HashMap<String, bool>>,
 }
 
 pub async fn chat(
@@ -2026,11 +2133,19 @@ pub async fn chat(
     Params(conversation_id): Params<String>,
     Valid(input): Valid<ChatInput>,
 ) -> laravel::Result<Json<serde_json::Value>> {
-    let agent = BillingAgent { account_id: user.account_id }
+    let agent = BillingAgent { user: user.clone() }
         .for_user(&user)
         .resume(conversation_id);
 
     let response = if let Some(decisions) = input.decisions {
+        let decisions: Decisions = decisions
+            .into_iter()
+            .map(|(id, approved)| match approved {
+                true => (id, Decision::approve()),
+                false => (id, Decision::reject("The user declined.")),
+            })
+            .collect();
+
         agent.approvals(decisions).await?
     } else if let Some(message) = input.message {
         agent.prompt(message).await?
@@ -2047,19 +2162,14 @@ pub async fn chat(
 }
 ```
 
-<!-- When the response status is `awaiting_approval`, your frontend renders the pending calls in `approvals` and posts the user's choices back to the same endpoint keyed by tool call ID: -->
-レスポンスのステータスが`awaiting_approval`の場合、フロントエンドは`approvals`内の保留中の呼び出しを表示し、ツール呼び出しIDをキーとしてユーザーの選択を同じエンドポイントにPOSTします。
+<!-- When the response status is `awaiting_approval`, your frontend renders the pending calls in `approvals` and posts the user's choices back to the same endpoint, with `true` or `false` for each tool call ID: -->
+レスポンスのステータスが`awaiting_approval`の場合、フロントエンドは`approvals`内の保留中の呼び出しを表示し、各ツール呼び出しIDに対して`true`または`false`を指定して、ユーザーの選択を同じエンドポイントにPOSTします。
 
 ```json
 {
     "decisions": {
-        "call_abc": {
-            "action": "approve"
-        },
-        "call_def": {
-            "action": "reject",
-            "reason": "The invoice must be retained."
-        }
+        "call_abc": true,
+        "call_def": false
     }
 }
 ```
@@ -2077,10 +2187,11 @@ use laravel::queue::Queueable;
 use laravel::workflow::{Run, workflow};
 
 use crate::ai::BillingAgent;
+use crate::models::User;
 
 #[derive(Queueable)]
 pub struct ProcessRefund {
-    pub account_id: i64,
+    pub user: User,
     pub order_id: u64,
 }
 
@@ -2090,7 +2201,7 @@ impl ProcessRefund {
         let paused = run
             .step(
                 "draft refund",
-                BillingAgent { account_id: self.account_id }
+                BillingAgent { user: self.user.clone() }
                     .prompt(format!("Refund order #{}", self.order_id)),
             )
             .await?;
@@ -2108,7 +2219,7 @@ impl ProcessRefund {
 
             run.step(
                 "finish refund",
-                BillingAgent { account_id: self.account_id }
+                BillingAgent { user: self.user.clone() }
                     .resume_approvals(paused.messages, decisions),
             )
             .await?;
@@ -2629,10 +2740,10 @@ use laravel::config::ai::{Ai, OpenAiCompatible};
 
 <!--
 > [!NOTE]
-> Anthropic does not offer an embeddings endpoint, so `AI_EMBEDDINGS_PROVIDER` defaults to `openai` even when `AI_PROVIDER` is `anthropic`. Set `AI_EMBEDDINGS_PROVIDER` to `openai`, `gemini`, `laravel-cloud`, `ollama`, or another embedding-capable provider in `.env`.
+> Anthropic does not offer an embeddings endpoint, so `AI_EMBEDDINGS_PROVIDER` defaults to `laravel-cloud` even when `AI_PROVIDER` is `anthropic`. Set `AI_EMBEDDINGS_PROVIDER` to `laravel-cloud`, `openai`, `gemini`, `ollama`, or another embedding-capable provider in `.env`.
 -->
 > [!NOTE]
-> Anthropicは埋め込みエンドポイントを提供していないため、`AI_PROVIDER`が`anthropic`の場合でも、`AI_EMBEDDINGS_PROVIDER`のデフォルトは`openai`になります。`.env`で`AI_EMBEDDINGS_PROVIDER`を`openai`、`gemini`、`laravel-cloud`、`ollama`、または埋め込みに対応する別のプロバイダに設定してください。
+> Anthropicは埋め込みエンドポイントを提供していないため、`AI_PROVIDER`が`anthropic`の場合でも、`AI_EMBEDDINGS_PROVIDER`のデフォルトは`laravel-cloud`です。`.env`で、`AI_EMBEDDINGS_PROVIDER`に`laravel-cloud`、`openai`、`gemini`、`ollama`、または埋め込みに対応した別のプロバイダを設定してください。
 
 <a name="multimodal-embeddings"></a>
 <!-- ### Multimodal embeddings -->
@@ -2966,8 +3077,8 @@ while let Some(chunk) = stream.next().await {
 <!-- When your application needs fast routing, spam filtering, moderation, or triage decisions, prompting a chat model and parsing prose adds latency and fragility. Classification models evaluate text, structured JSON, or images against typed questions and return calibrated probabilities directly. -->
 アプリケーションで高速なルーティング、スパムフィルタリング、モデレーション、トリアージの判断が必要な場合、チャットモデルにプロンプトを送り、文章を解析すると、遅延が生じ、処理が不安定になります。分類モデルは、型付きの質問に対してテキスト、構造化された JSON、または画像を評価し、較正された確率を直接返します。
 
-<!-- Laravel routes classification calls through `laravel-cloud` (`cloudflare/clef-2`) by default, and also supports TypeSafe (`jev-1.14`) and Google Gemini (`gemini-decision-2`). -->
-Laravel はデフォルトで分類呼び出しを `laravel-cloud`（`cloudflare/clef-2`）にルーティングし、TypeSafe（`jev-1.14`）と Google Gemini（`gemini-decision-2`）もサポートしています。
+<!-- Laravel routes classification calls through `laravel-cloud` (`cloudflare/clef-2`) by default, and also supports TypeSafe (`jev-1.14.0`) and Google Gemini (`gemini-decision-2`). -->
+Laravelはデフォルトで分類の呼び出しを`laravel-cloud`（`cloudflare/clef-2`）にルーティングし、TypeSafe（`jev-1.14.0`）とGoogle Gemini（`gemini-decision-2`）にも対応しています。
 
 <a name="yes-no-decisions"></a>
 <!-- ### Yes / no decisions -->
@@ -3234,8 +3345,8 @@ let review = ai::classify(&listing.description)
     .await?;
 ```
 
-<!-- Cloudflare Clef 2 and TypeSafe Jev accept up to 32 image attachments per request. Google Gemini's decision models accept images, audio, video, and PDF attachments. -->
-Cloudflare Clef 2と TypeSafe Jev は、リクエストごとに最大32枚の画像の添付を受け付けます。Google Gemini の決定モデルは、画像、音声、動画、PDF の添付を受け付けます。
+<!-- Cloudflare Clef 2 and TypeSafe Jev accept up to 32 image attachments per request. Clef 2 accepts PNG, JPEG, and WebP images and needs text or structured data alongside them. Google Gemini's decision models accept images, audio, video, and PDF attachments. -->
+Cloudflare Clef 2とTypeSafe Jevは、リクエストごとに最大32枚の画像添付ファイルを受け付けます。Clef 2はPNG、JPEG、WebP画像を受け付け、画像とともにテキストまたは構造化データが必要です。Google Geminiの判断モデルは、画像、音声、動画、PDFの添付ファイルを受け付けます。
 
 <a name="classification-providers-and-failover"></a>
 <!-- ### Classification providers and failover -->

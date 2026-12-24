@@ -9,6 +9,70 @@
 
 ---
 
+<a name="v0-5-0"></a>
+<!-- ## v0.5.0 -->
+## v0.5.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Dispatching a job returns an `Option` -->
+#### Dispatching a job returns an `Option`
+
+<!-- Awaiting a dispatch now tells you whether Laravel queued the job. It returns `None` when a [unique job](queues.md#unique-jobs) is skipped because another dispatch already holds its lock: -->
+이제 디스패치를 await하면 Laravel이 잡을 큐에 추가했는지 알 수 있습니다. 다른 디스패치가 이미 잠금을 보유하고 있어 [unique job](queues.md#unique-jobs)이 건너뛰어진 경우에는 `None`을 반환합니다:
+
+<!--
+| Call | Before | After |
+| --- | --- | --- |
+| `queue::dispatch(job).await?` | `JobId` | `Option<JobId>` |
+| `queue::bulk(jobs).await?` | `Vec<JobId>` | `Vec<Option<JobId>>` |
+| `queue::chain(jobs).await?` | `ChainDispatched` | `Option<ChainDispatched>` |
+-->
+| 호출 | 이전 | 이후 |
+| --- | --- | --- |
+| `queue::dispatch(job).await?` | `JobId` | `Option<JobId>` |
+| `queue::bulk(jobs).await?` | `Vec<JobId>` | `Vec<Option<JobId>>` |
+| `queue::chain(jobs).await?` | `ChainDispatched` | `Option<ChainDispatched>` |
+
+<!-- Calls that ignore the returned value don't change. If you store or return the ID, handle `None`. A job that isn't unique always returns `Some`. -->
+반환값을 무시하는 호출은 변경할 필요가 없습니다. ID를 저장하거나 반환한다면 `None`을 처리해야 합니다. 고유하지 않은 잡은 항상 `Some`을 반환합니다.
+
+<!-- **What to search for:** `JobId`, `ChainDispatched`, and `let` bindings of `queue::dispatch`, `queue::bulk`, and `queue::chain` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`와 `tests/` 전반에서 `JobId`, `ChainDispatched`, 그리고 `queue::dispatch`, `queue::bulk`, `queue::chain`의 `let` 바인딩.
+
+<!-- #### `retry_on_lost_connection` has been removed -->
+#### `retry_on_lost_connection` has been removed
+
+<!-- Laravel now retries queries after a lost connection by default, so `Query::retry_on_lost_connection` no longer exists. Remove each call to it. -->
+이제 Laravel은 연결이 끊어진 후 기본적으로 쿼리를 재시도하므로 `Query::retry_on_lost_connection`가 더 이상 존재하지 않습니다. 해당 메서드를 호출하는 부분을 모두 제거하세요.
+
+<!-- **What to search for:** `retry_on_lost_connection` across `src/`, `database/`, and `tests/`. -->
+**검색할 항목:** `src/`, `database/`, `tests/` 전반에서 `retry_on_lost_connection`.
+
+<!-- #### `config::app::App` has `locale` and `fallback_locale` fields -->
+#### `config::app::App` has `locale` and `fallback_locale` fields
+
+<!-- `laravel::config::app::App` gains `locale` and `fallback_locale`, read from `APP_LOCALE` and `APP_FALLBACK_LOCALE`. Both default to `en`. A struct literal that lists every field no longer compiles. Add both fields, or fill the fields you don't set with `..App::from_env(env)`. -->
+`laravel::config::app::App`에 `APP_LOCALE`과 `APP_FALLBACK_LOCALE`에서 값을 읽는 `locale`과 `fallback_locale`가 추가되었습니다. 두 필드의 기본값은 모두 `en`입니다. 모든 필드를 나열하는 구조체 리터럴은 더 이상 컴파일되지 않습니다. 두 필드를 모두 추가하거나, 설정하지 않은 필드를 `..App::from_env(env)`로 채우세요.
+
+<!-- **What to search for:** `App {` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`와 `tests/` 전반에서 `App {`.
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Lost database connections.** If the connection drops while a query runs, Laravel reconnects and runs the query once more. This includes writes, but not cursors or queries inside a transaction. If the database committed a write before the connection dropped, the retry can apply it twice. Protect writes that must not repeat, such as creating an order, with a unique index.
+- **IPv6 rate limits.** Guest limits and login throttling now count every address in an IPv6 `/64` network together. IPv4 limits still apply per address. If you build your own rate limit keys from `request.ip()`, use `request.ip_network()` to get the same behavior.
+-->
+- **데이터베이스 연결 끊김.** 쿼리가 실행되는 동안 연결이 끊어지면 Laravel은 다시 연결하고 쿼리를 한 번 더 실행합니다. 여기에는 쓰기도 포함되지만, 커서나 트랜잭션 내부의 쿼리는 포함되지 않습니다. 연결이 끊어지기 전에 데이터베이스가 쓰기를 커밋했다면 재시도로 인해 쓰기가 두 번 적용될 수 있습니다. 주문 생성처럼 반복되어서는 안 되는 쓰기는 고유 인덱스로 보호하세요.
+- **IPv6 요청 횟수 제한.** 이제 비인증 사용자 제한과 로그인 스로틀링은 IPv6 `/64` 네트워크의 모든 주소를 함께 집계합니다. IPv4 제한은 여전히 주소별로 적용됩니다. `request.ip()`에서 직접 요청 횟수 제한 키를 만든다면, 동일한 동작을 위해 `request.ip_network()`를 사용하세요.
+
+---
+
 <a name="v0-4-0"></a>
 <!-- ## v0.4.0 -->
 ## v0.4.0
@@ -85,6 +149,24 @@ route
 
 <!-- **What to search for:** route paths that nest a `{child:key}` parameter under another parameter, `scope_bindings`, and `impl RouteModel` across `src/`. -->
 **검색할 항목:** 다른 파라미터 아래에 `{child:key}` 파라미터가 중첩된 라우트 경로, `scope_bindings`, `impl RouteModel`을 `src/` 전체에서 검색합니다.
+
+<!-- #### `RequestGuard::user` takes `&mut Request` -->
+#### `RequestGuard::user` takes `&mut Request`
+
+<!-- `laravel::auth::RequestGuard::user` now takes `request: &mut Request` instead of `request: &Request` so guards can attach verified credentials, such as token scopes, to `request.extensions_mut()`. Update your `RequestGuard` implementations to accept `&mut Request`. -->
+이제 `laravel::auth::RequestGuard::user`는 `request: &Request` 대신 `request: &mut Request`를 받으므로 가드가 토큰 스코프와 같은 검증된 자격 증명을 `request.extensions_mut()`에 추가할 수 있습니다. `RequestGuard` 구현에서 `&mut Request`를 받도록 수정하세요.
+
+<!-- **What to search for:** `impl RequestGuard for` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`와 `tests/` 전체에서 `impl RequestGuard for`을 검색합니다.
+
+<!-- #### `S3Disk` has `prefix`, `connect_timeout`, and `timeout` fields -->
+#### `S3Disk` has `prefix`, `connect_timeout`, and `timeout` fields
+
+<!-- `laravel::config::filesystems::S3Disk` gains `prefix`, `connect_timeout`, and `timeout`. `S3Disk::from_env` reads `prefix` from `AWS_PREFIX`. A struct literal that lists every field no longer compiles. Add `prefix: String::new()`, `connect_timeout: None`, and `timeout: None`, or fill the fields you don't set with `..S3Disk::from_env(env)` or `..S3Disk::new(bucket, region)`. -->
+`laravel::config::filesystems::S3Disk`에 `prefix`, `connect_timeout`, `timeout`이 추가됩니다. `S3Disk::from_env`는 `AWS_PREFIX`에서 `prefix`를 읽습니다. 모든 필드를 나열하는 구조체 리터럴은 더 이상 컴파일되지 않습니다. `prefix: String::new()`, `connect_timeout: None`, `timeout: None`을 추가하거나 설정하지 않은 필드를 `..S3Disk::from_env(env)` 또는 `..S3Disk::new(bucket, region)`로 채웁니다.
+
+<!-- **What to search for:** `S3Disk {` across `src/` and `tests/`. -->
+**검색할 항목:** `src/`와 `tests/` 전체에서 `S3Disk {`를 검색합니다.
 
 ---
 

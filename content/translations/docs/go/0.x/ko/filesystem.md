@@ -7,6 +7,7 @@
     - [Laravel Cloud Object Storage](#laravel-cloud-object-storage)
     - [S3-compatible disks](#s3-compatible-disks)
         - [Timeouts](#s3-timeouts)
+        - [Encryption and storage class](#s3-encryption-and-storage-class)
         - [AWS credentials](#aws-credentials)
     - [Read-through disks](#read-through-disks)
 - [Obtaining disk instances](#obtaining-disk-instances)
@@ -196,6 +197,27 @@ cfg.Filesystems.Disks["documents"] = config.S3Disk{
 
 <!-- `Timeout` applies to each request, including the time it takes to send the file. For multipart uploads, each part gets its own timeout. For downloads, the timeout ends when S3 returns the response headers, so you can take longer to read the file. -->
 `Timeout`은 파일을 전송하는 데 걸리는 시간을 포함하여 각 요청에 적용됩니다. 멀티파트 업로드에서는 각 파트에 별도의 타임아웃이 적용됩니다. 다운로드의 경우 S3가 응답 헤더를 반환하면 타임아웃이 종료되므로 파일을 읽는 데 더 오랜 시간이 걸려도 됩니다.
+
+<a name="s3-encryption-and-storage-class"></a>
+<!-- #### Encryption and storage class -->
+#### Encryption and storage class
+
+<!-- If your bucket's policy rejects uploads that don't request server-side encryption, every write from a default S3 disk fails with `AccessDenied`. To request encryption for every file a disk stores, set `ServerSideEncryption` on your `config.S3Disk`. You may also choose the KMS key that encrypts the files, and a cheaper storage class for files you rarely read: -->
+버킷 정책에서 서버 측 암호화를 요청하지 않는 업로드를 거부하면 기본 S3 디스크의 모든 쓰기 작업이 `AccessDenied` 오류로 실패합니다. 디스크에 저장하는 모든 파일의 암호화를 요청하려면 `config.S3Disk`에서 `ServerSideEncryption`을 설정합니다. 파일을 암호화할 KMS 키와 자주 읽지 않는 파일을 위한 더 저렴한 스토리지 클래스도 선택할 수 있습니다:
+
+```go
+cfg.Filesystems.Disks["uploads"] = config.S3Disk{
+	Bucket:               "acme-uploads",
+	Region:               "eu-west-1",
+	ServerSideEncryption: "aws:kms",
+	KMSKeyID:             "alias/uploads",
+	BucketKeyEnabled:     true,
+	StorageClass:         "STANDARD_IA",
+}
+```
+
+<!-- If you'd rather use keys that S3 manages, set `ServerSideEncryption` to `AES256` and leave out `KMSKeyID` and `BucketKeyEnabled`. `BucketKeyEnabled` turns on an S3 Bucket Key, which lowers your KMS costs by making fewer requests to KMS. -->
+S3에서 관리하는 키를 사용하려면 `ServerSideEncryption`을 `AES256`로 설정하고 `KMSKeyID`와 `BucketKeyEnabled`는 생략합니다. `BucketKeyEnabled`는 S3 Bucket Key를 활성화하여 KMS에 보내는 요청 수를 줄임으로써 KMS 비용을 낮춥니다.
 
 <a name="aws-credentials"></a>
 <!-- #### AWS credentials -->

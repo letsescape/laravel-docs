@@ -70,7 +70,7 @@ Then the router finds the route that matches the request. If no route matches, L
 
 The matched route runs its middleware, then its handler:
 
-1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead, which has no middleware until you add some, so API routes have no session or cookies.
+1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead.
 2. **The route's own middleware.** These are the [middleware you assign](middleware.md#assigning-middleware-to-routes) to the route or to a route group that contains it, such as `Authenticate`.
 3. **The handler.** It does your application's work and returns a response.
 

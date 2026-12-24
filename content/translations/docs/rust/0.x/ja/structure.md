@@ -41,26 +41,28 @@
 | `database/seeders/` | Your application's [database seeders](seeding.md) for populating initial or test data. |
 | `src/` | Your application's [Rust code](#the-src-directory). |
 | `resources/` | Your [frontend source](#the-resources-directory), including page components, views, and styles. |
+| `lang/` | Your [translations](localization.md). New applications don't include this directory, so create it when you add a language. |
 | `public/` | Publicly served static assets, including `favicon.ico` and the compiled Vite bundle in `public/build/`. |
 | `storage/` | [Generated application files](#the-storage-directory) like uploads and logs. |
 | `bootstrap/ssr/` | The [server-side rendering](inertia.md#server-side-rendering) bundle that `npm run build:ssr` builds. |
 | `tests/` | Your [tests](#the-tests-directory). |
 -->
-| パス | 内容 |
+| パス | 格納される内容 |
 | --- | --- |
-| `Cargo.toml` | プロジェクトの名前、依存関係、および[Cargo features](database.md#drivers)（データベースドライバーを含む）。 |
+| `Cargo.toml` | プロジェクト名、依存関係、[Cargo features](database.md#drivers)（データベースドライバを含む）。 |
 | `build.rs` | 新しいデータベースマイグレーションが追加されたときに再ビルドを実行する Cargo ビルドスクリプト。 |
-| `.env` | データベースのURLや暗号化キーなどの[environment configuration](configuration.md#environment-configuration)。 |
-| `package.json` | フロントエンドの依存関係と npm スクリプト（例：`npm run dev`）。 |
-| `vite.config.ts` | プラグイン、フロントエンドのエントリーポイント、`npm run check` によって適用されるフォーマットおよび lint のルールを含む Vite の設定。 |
+| `.env` | データベース URL や暗号化キーなどの[environment configuration](configuration.md#environment-configuration)。 |
+| `package.json` | フロントエンドの依存関係と npm スクリプト（`npm run dev`など）。 |
+| `vite.config.ts` | プラグイン、フロントエンドのエントリポイント、`npm run check`で適用されるフォーマットと lint のルールを含む Vite の設定。 |
 | `database/migrations/` | アプリケーションの[database migrations](migrations.md)。 |
-| `database/seeders/` | 初期データやテストデータを投入するための、アプリケーションの[database seeders](seeding.md)。 |
+| `database/seeders/` | 初期データやテストデータを投入するためのアプリケーションの[database seeders](seeding.md)。 |
 | `src/` | アプリケーションの[Rust code](#the-src-directory)。 |
-| `resources/` | ページコンポーネント、ビュー、スタイルを含む、あなたの[frontend source](#the-resources-directory)。 |
-| `public/` | `favicon.ico`や`public/build/`内のコンパイル済みViteバンドルなど、公開配信される静的アセット。 |
-| `storage/` | アップロードやログなどの[Generated application files](#the-storage-directory)。 |
-| `bootstrap/ssr/` | `npm run build:ssr` がビルドする [server-side rendering](inertia.md#server-side-rendering) バンドル。 |
-| `tests/` | あなたの[tests](#the-tests-directory)。 |
+| `resources/` | ページコンポーネント、ビュー、スタイルを含む[frontend source](#the-resources-directory)。 |
+| `lang/` | [translations](localization.md)。新しいアプリケーションにはこのディレクトリが含まれていないため、言語を追加する際に作成してください。 |
+| `public/` | `favicon.ico`や`public/build/`内のコンパイル済み Vite バンドルを含む、公開される静的アセット。 |
+| `storage/` | アップロードファイルやログなどの[Generated application files](#the-storage-directory)。 |
+| `bootstrap/ssr/` | `npm run build:ssr`がビルドする[server-side rendering](inertia.md#server-side-rendering)バンドル。 |
+| `tests/` | アプリケーションのテスト（[tests](#the-tests-directory)）。 |
 
 <!-- You may rename your project in the `[package]` section of `Cargo.toml`. Keep the `[lib]` name `app`, though, because Laravel and your tests import your code under that name (for example, `use app::models::User`). -->
 `Cargo.toml` の `[package]` セクションでプロジェクト名を変更できます。ただし、`[lib]` の名前は `app` のままにしてください。Laravel とテストはその名前でコードをインポートするためです（例：`use app::models::User`）。

@@ -97,13 +97,15 @@ fn main() -> ExitCode {
 一致したルートは、ミドルウェアを実行してからハンドラーを実行します。
 
 <!--
-1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead, which has no middleware until you add some, so API routes have no session or cookies.
+1. **The route file's middleware group.** Routes in `src/routes/web.rs` run the middleware in the `web` [middleware group](middleware.md#laravels-default-middleware), which decrypt cookies, start the session, and check the CSRF token. Your application also adds `HandleInertiaRequests` to the `web` group, which shares data with your Inertia pages. Routes in `src/routes/api.rs` run the `api` middleware group instead.
 2. **The route's own middleware.** These are the [middleware you assign](middleware.md#assigning-middleware-to-routes) to the route or to a route group that contains it, such as `Authenticate`.
 3. **The handler.** It does your application's work and returns a response.
+
+<a name="sending-the-response"></a>
 -->
-1. **ルートファイルのミドルウェアグループ。** `src/routes/web.rs` のルートは、Cookie の復号、セッションの開始、CSRF トークンの検査を行う `web` [middleware group](middleware.md#laravels-default-middleware) を実行します。アプリケーションは、Inertia ページとデータを共有する `HandleInertiaRequests` も `web` グループに追加します。`src/routes/api.rs` のルートは `api` ミドルウェアグループを実行します。このグループには追加するまでミドルウェアがないため、API ルートにはセッションも Cookie もありません。
-2. **ルート固有のミドルウェア。** `Authenticate` など、ルートまたはそのルートを含むグループに割り当てる [middleware you assign](middleware.md#assigning-middleware-to-routes) です。
-3. **ハンドラー。** アプリケーションの処理を行い、レスポンスを返します。
+1. **ルートファイルのミドルウェアグループ。** `src/routes/web.rs`内のルートは、`web`の[middleware group](middleware.md#laravels-default-middleware)に含まれるミドルウェアを実行します。これらのミドルウェアはCookieを復号し、セッションを開始して、CSRFトークンを確認します。また、アプリケーションは`HandleInertiaRequests`を`web`グループに追加します。これはInertiaページとデータを共有します。`src/routes/api.rs`内のルートは、代わりに`api`ミドルウェアグループを実行します。
+2. **ルート自体のミドルウェア。** これらは、ルートまたはそのルートを含むルートグループに割り当てるミドルウェア（[middleware you assign](middleware.md#assigning-middleware-to-routes)）で、`Authenticate`などがあります。
+3. **ハンドラ。** アプリケーションの処理を行い、レスポンスを返します。
 
 <a name="sending-the-response"></a>
 <!-- ### Sending the response -->

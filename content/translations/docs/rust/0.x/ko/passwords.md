@@ -86,7 +86,7 @@ pub struct ForgotPassword {
 }
 
 pub async fn show_forgot_password() -> Page {
-    inertia::render("auth/ForgotPassword", props! {})
+    inertia::render("Auth/ForgotPassword", props! {})
 }
 
 pub async fn send_reset_link(
@@ -145,7 +145,7 @@ pub async fn show_reset_password(
     Query(ResetLink { email }): Query<ResetLink>,
 ) -> Page {
     inertia::render(
-        "auth/ResetPassword",
+        "Auth/ResetPassword",
         props! { "token" => token, "email" => email },
     )
 }
@@ -170,8 +170,8 @@ pub async fn reset_password(
 <!-- ### Logging the user in after a reset -->
 ### Logging the user in after a reset
 
-<!-- `reset` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `reset` returns to `login`: -->
-`reset`은 사용자를 로그인시키지 않습니다. 로그인 페이지로 보내는 대신 로그인시키려면 `reset`이 반환한 사용자를 `login`에 전달합니다.
+<!-- `reset` doesn't log the user in. To log them in instead of sending them to the login page, pass the user that `reset` returns to `login`. Call `with_two_factor()` so users who have enabled [two-factor authentication](two-factor-authentication.md) still need to enter a code: -->
+`reset`은 사용자를 로그인시키지 않습니다. 사용자를 로그인 페이지로 보내는 대신 로그인시키려면 `reset`이 반환하는 사용자를 `login`에 전달합니다. `with_two_factor()`를 호출하여 [two-factor authentication](two-factor-authentication.md)을 활성화한 사용자가 여전히 코드를 입력하도록 합니다:
 
 ```rust
 use laravel::auth::{Auth, Passwords};
@@ -184,7 +184,7 @@ pub async fn reset_password(
 ) -> laravel::Result<Redirect> {
     let user = passwords.reset(&form.email, &form.token, &form.password).await?;
 
-    auth.login(&user).await?;
+    auth.login(&user).with_two_factor().await?;
 
     Ok(redirect!(dashboard::show))
 }
@@ -209,11 +209,11 @@ pub async fn show_reset_password(
     Query(ResetLink { email }): Query<ResetLink>,
 ) -> laravel::Result<Page> {
     if passwords.validate(&email, &token).await?.is_none() {
-        return Ok(inertia::render("auth/ResetLinkExpired", props! {}));
+        return Ok(inertia::render("Auth/ResetLinkExpired", props! {}));
     }
 
     Ok(inertia::render(
-        "auth/ResetPassword",
+        "Auth/ResetPassword",
         props! { "token" => token, "email" => email },
     ))
 }

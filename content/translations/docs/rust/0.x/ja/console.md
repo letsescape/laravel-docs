@@ -332,16 +332,36 @@ impl ImportUsers {
 <!-- Laravel automatically releases the lock as soon as your command finishes, even if it returns an error. If the process is killed or interrupted before it can release the lock, the lock expires automatically after one hour. -->
 Laravelは、コマンドがエラーを返した場合でも、終了するとすぐにロックを解放します。ロックを解放する前にプロセスが強制終了または中断された場合、ロックは1時間後に自動的に期限切れになります。
 
-<!-- To change that fallback expiration, define an `isolation_lock_expires_at` method on your command struct. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires: -->
-このフォールバックの有効期限を変更するには、コマンドの構造体に`isolation_lock_expires_at`メソッドを定義します。ロックの期限が切れると別のインスタンスを起動できるため、コマンドの想定実行時間より長い期間を指定してください。
+<!-- For a command that runs every few minutes, an hour is a long time to stay blocked after a crash. To change that fallback expiration, add `isolated_for` to the `#[command]` attribute. Choose a duration longer than the command's expected runtime, since another instance can start once the lock expires: -->
+数分おきに実行されるコマンドでは、クラッシュ後に1時間ブロックされたままになるのは長すぎます。このフォールバックの有効期限を変更するには、`#[command]`属性に`isolated_for`を追加します。ロックの有効期限が切れると別のインスタンスが開始される可能性があるため、コマンドの想定実行時間より長い期間を指定してください:
 
 ```rust
+use laravel::console::command;
+
+#[command("feeds:sync", isolated, isolated_for = 10.minutes())]
+async fn sync_feeds() {
+    // ...
+}
+```
+
+<!-- If the expiration depends on the command's arguments, define an `isolated_for` method on a [command struct](#command-structs) instead. For example, you may give a full import more time than an incremental one: -->
+有効期限がコマンドの引数に依存する場合は、代わりに[command struct](#command-structs)に`isolated_for`メソッドを定義します。例えば、完全インポートには増分インポートより長い時間を設定できます:
+
+```rust
+use laravel::console::clap;
 use laravel::time::{Span, ToSpan};
+
+#[derive(clap::Parser)]
+#[command(name = "users:import")]
+struct ImportUsers {
+    #[arg(long)]
+    full: bool,
+}
 
 #[laravel::console::command(isolated)]
 impl ImportUsers {
-    fn isolation_lock_expires_at(&self) -> Span {
-        15.minutes()
+    fn isolated_for(&self) -> Span {
+        if self.full { 2.hours() } else { 15.minutes() }
     }
 
     async fn handle(self) {

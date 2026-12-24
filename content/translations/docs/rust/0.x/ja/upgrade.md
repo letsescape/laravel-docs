@@ -9,6 +9,70 @@
 
 ---
 
+<a name="v0-5-0"></a>
+<!-- ## v0.5.0 -->
+## v0.5.0
+
+<!-- ### Breaking API changes -->
+### Breaking API changes
+
+<!-- #### Dispatching a job returns an `Option` -->
+#### Dispatching a job returns an `Option`
+
+<!-- Awaiting a dispatch now tells you whether Laravel queued the job. It returns `None` when a [unique job](queues.md#unique-jobs) is skipped because another dispatch already holds its lock: -->
+ディスパッチを待機すると、Laravelがジョブをキューに投入したかどうかがわかるようになりました。別のディスパッチがすでにロックを保持しているために[unique job](queues.md#unique-jobs)がスキップされた場合は、`None`が返されます：
+
+<!--
+| Call | Before | After |
+| --- | --- | --- |
+| `queue::dispatch(job).await?` | `JobId` | `Option<JobId>` |
+| `queue::bulk(jobs).await?` | `Vec<JobId>` | `Vec<Option<JobId>>` |
+| `queue::chain(jobs).await?` | `ChainDispatched` | `Option<ChainDispatched>` |
+-->
+| 呼び出し | 変更前 | 変更後 |
+| --- | --- | --- |
+| `queue::dispatch(job).await?` | `JobId` | `Option<JobId>` |
+| `queue::bulk(jobs).await?` | `Vec<JobId>` | `Vec<Option<JobId>>` |
+| `queue::chain(jobs).await?` | `ChainDispatched` | `Option<ChainDispatched>` |
+
+<!-- Calls that ignore the returned value don't change. If you store or return the ID, handle `None`. A job that isn't unique always returns `Some`. -->
+戻り値を無視する呼び出しに変更はありません。IDを保存または返す場合は、`None`を処理してください。一意でないジョブは常に`Some`を返します。
+
+<!-- **What to search for:** `JobId`, `ChainDispatched`, and `let` bindings of `queue::dispatch`, `queue::bulk`, and `queue::chain` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`全体で、`JobId`、`ChainDispatched`、および`queue::dispatch`、`queue::bulk`、`queue::chain`の`let`バインディングを検索します。
+
+<!-- #### `retry_on_lost_connection` has been removed -->
+#### `retry_on_lost_connection` has been removed
+
+<!-- Laravel now retries queries after a lost connection by default, so `Query::retry_on_lost_connection` no longer exists. Remove each call to it. -->
+Laravelは接続が切断された後、デフォルトでクエリを再試行するようになったため、`Query::retry_on_lost_connection`は存在しなくなりました。これを呼び出している箇所をすべて削除してください。
+
+<!-- **What to search for:** `retry_on_lost_connection` across `src/`, `database/`, and `tests/`. -->
+**検索対象:** `src/`、`database/`、`tests/`全体で`retry_on_lost_connection`を検索します。
+
+<!-- #### `config::app::App` has `locale` and `fallback_locale` fields -->
+#### `config::app::App` has `locale` and `fallback_locale` fields
+
+<!-- `laravel::config::app::App` gains `locale` and `fallback_locale`, read from `APP_LOCALE` and `APP_FALLBACK_LOCALE`. Both default to `en`. A struct literal that lists every field no longer compiles. Add both fields, or fill the fields you don't set with `..App::from_env(env)`. -->
+`laravel::config::app::App`に、`APP_LOCALE`と`APP_FALLBACK_LOCALE`から読み取られる`locale`と`fallback_locale`が追加されます。どちらもデフォルトは`en`です。すべてのフィールドを列挙する構造体リテラルはコンパイルできなくなります。両方のフィールドを追加するか、設定しないフィールドを`..App::from_env(env)`で補ってください。
+
+<!-- **What to search for:** `App {` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`全体で`App {`を検索します。
+
+---
+
+<!-- ### Behavioral changes and optional cleanups -->
+### Behavioral changes and optional cleanups
+
+<!--
+- **Lost database connections.** If the connection drops while a query runs, Laravel reconnects and runs the query once more. This includes writes, but not cursors or queries inside a transaction. If the database committed a write before the connection dropped, the retry can apply it twice. Protect writes that must not repeat, such as creating an order, with a unique index.
+- **IPv6 rate limits.** Guest limits and login throttling now count every address in an IPv6 `/64` network together. IPv4 limits still apply per address. If you build your own rate limit keys from `request.ip()`, use `request.ip_network()` to get the same behavior.
+-->
+- **データベース接続の切断。** クエリの実行中に接続が切断されると、Laravelは再接続してクエリをもう一度実行します。これには書き込みも含まれますが、カーソルやトランザクション内のクエリは含まれません。接続が切断される前にデータベースが書き込みをコミットしていた場合、再試行によって書き込みが二重に適用される可能性があります。注文の作成など、繰り返してはならない書き込みは一意インデックスで保護してください。
+- **IPv6のレート制限。** ゲストの制限とログインのスロットリングでは、IPv6の`/64`ネットワーク内のすべてのアドレスがまとめてカウントされるようになりました。IPv4の制限は引き続きアドレスごとに適用されます。`request.ip()`から独自のレート制限キーを作成している場合は、同じ動作にするために`request.ip_network()`を使用してください。
+
+---
+
 <a name="v0-4-0"></a>
 <!-- ## v0.4.0 -->
 ## v0.4.0
@@ -85,6 +149,24 @@ route
 
 <!-- **What to search for:** route paths that nest a `{child:key}` parameter under another parameter, `scope_bindings`, and `impl RouteModel` across `src/`. -->
 **検索対象:** `src/`内の、別のパラメータの下に`{child:key}`パラメータをネストするルートパス、`scope_bindings`、`impl RouteModel`。
+
+<!-- #### `RequestGuard::user` takes `&mut Request` -->
+#### `RequestGuard::user` takes `&mut Request`
+
+<!-- `laravel::auth::RequestGuard::user` now takes `request: &mut Request` instead of `request: &Request` so guards can attach verified credentials, such as token scopes, to `request.extensions_mut()`. Update your `RequestGuard` implementations to accept `&mut Request`. -->
+`laravel::auth::RequestGuard::user`は`request: &Request`ではなく`request: &mut Request`を受け取るようになりました。これにより、ガードはトークンスコープなどの検証済み認証情報を`request.extensions_mut()`に付加できます。`RequestGuard`の実装を更新し、`&mut Request`を受け取るようにしてください。
+
+<!-- **What to search for:** `impl RequestGuard for` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`内の`impl RequestGuard for`。
+
+<!-- #### `S3Disk` has `prefix`, `connect_timeout`, and `timeout` fields -->
+#### `S3Disk` has `prefix`, `connect_timeout`, and `timeout` fields
+
+<!-- `laravel::config::filesystems::S3Disk` gains `prefix`, `connect_timeout`, and `timeout`. `S3Disk::from_env` reads `prefix` from `AWS_PREFIX`. A struct literal that lists every field no longer compiles. Add `prefix: String::new()`, `connect_timeout: None`, and `timeout: None`, or fill the fields you don't set with `..S3Disk::from_env(env)` or `..S3Disk::new(bucket, region)`. -->
+`laravel::config::filesystems::S3Disk`に`prefix`、`connect_timeout`、`timeout`が追加されます。`S3Disk::from_env`は`AWS_PREFIX`から`prefix`を読み取ります。すべてのフィールドを列挙した構造体リテラルはコンパイルできなくなります。`prefix: String::new()`、`connect_timeout: None`、`timeout: None`を追加するか、設定しないフィールドを`..S3Disk::from_env(env)`または`..S3Disk::new(bucket, region)`で補ってください。
+
+<!-- **What to search for:** `S3Disk {` across `src/` and `tests/`. -->
+**検索対象:** `src/`と`tests/`内の`S3Disk {`。
 
 ---
 

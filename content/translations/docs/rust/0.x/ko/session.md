@@ -21,8 +21,8 @@
 <!-- Since HTTP is stateless, sessions provide a way to store information about a user across multiple requests. For example, sessions keep track of who is logged in, store the color theme a user selected, or carry a status message across a redirect. -->
 HTTP는 상태를 유지하지 않으므로 세션을 사용하면 여러 요청에 걸쳐 사용자 정보를 저장할 수 있습니다. 예를 들어 로그인한 사용자를 추적하거나, 사용자가 선택한 색상 테마를 저장하거나, 리다이렉트 후에도 상태 메시지를 전달할 수 있습니다.
 
-<!-- Laravel's `StartSession` middleware loads the session at the beginning of each request and saves it when the response is sent. Because the `web` [middleware group](middleware.md#middleware-groups) includes `StartSession`, every route in `src/routes/web.rs` automatically has access to the session. Routes in `src/routes/api.rs` are stateless and don't start a session. -->
-Laravel의 `StartSession` 미들웨어는 각 요청이 시작될 때 세션을 읽고 응답을 보낼 때 저장합니다. `web` [middleware group](middleware.md#middleware-groups)에 `StartSession`이 포함되므로 `src/routes/web.rs`의 모든 라우트는 자동으로 세션에 접근할 수 있습니다. `src/routes/api.rs`의 라우트는 상태를 유지하지 않으며 세션을 시작하지 않습니다.
+<!-- Laravel's `StartSession` middleware loads the session at the beginning of each request and saves it when the response is sent. Because the `web` [middleware group](middleware.md#middleware-groups) includes `StartSession`, every route in `src/routes/web.rs` automatically has access to the session. Routes in `src/routes/api.rs` are stateless by default. -->
+Laravel의 `StartSession` 미들웨어는 각 요청이 시작될 때 세션을 로드하고 응답을 보낼 때 세션을 저장합니다. `web` [middleware group](middleware.md#middleware-groups)에 `StartSession`이 포함되어 있으므로 `src/routes/web.rs`의 모든 라우트에서 자동으로 세션에 접근할 수 있습니다. `src/routes/api.rs`의 라우트는 기본적으로 상태를 유지하지 않습니다.
 
 <a name="configuration"></a>
 <!-- ### Configuration -->
