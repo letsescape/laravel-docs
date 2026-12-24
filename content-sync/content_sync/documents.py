@@ -565,6 +565,15 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
                     raise SyncError("markdown_structure", f"field {key}: missing italic emphasis. "
                                     "Use *text* when underscores touch adjacent letters.")
                 if actual != expected:
+                    expected_bold = expected.count(["strong_open"])
+                    actual_bold = actual.count(["strong_open"])
+                    if actual_bold < expected_bold:
+                        hint = f"field {key}: expected {expected_bold} bold spans, got {actual_bold}. Preserve **...**."
+                        if marker := re.search(r"\*\*(⟦P\d+⟧)\*\*", item["masked"]):
+                            particle = "는" if locale == "ko" else "は"
+                            hint += (f" Put particles inside the closing ** for every bold marker, "
+                                     f"e.g. **{marker[1]}{particle}**.")
+                        raise SyncError("markdown_structure", hint)
                     raise SyncError("markdown_structure", f"번역이 Markdown 구조를 변경했습니다: {key}")
                 restored[key] = result
             return restored

@@ -156,6 +156,31 @@ class PipelineTests(unittest.TestCase):
                     self.assertIn(fixed, result)
                     self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
 
+    def test_provider_list_repair_keeps_particles_inside_bold_markers(self):
+        source = '1. **`providers`** registers providers.\n2. **`boot`** runs once.\n'
+        for locale, particle, first, second in [
+            ('ko', '는', '프로바이더를 등록합니다.', '한 번 실행됩니다.'),
+            ('ja', 'は', 'プロバイダーを登録します。', '一度実行されます。'),
+        ]:
+            with self.subTest(locale=locale):
+                translator = self.translator()
+                broken = f'⟦P0⟧. **⟦P1⟧**{particle} {first}\n⟦P2⟧. **⟦P3⟧**{particle} {second}'
+                fixed = broken.replace(f'**{particle}', f'{particle}**')
+
+                def adapter(config, prompt, timeout):
+                    if translator.calls == 1:
+                        return Reply(json.dumps({'0': broken}))
+                    self.assertIn('field 0', prompt)
+                    self.assertIn('expected 2 bold spans, got 0', prompt)
+                    self.assertIn(f'**⟦P1⟧{particle}**', prompt)
+                    return Reply(json.dumps({'0': fixed}))
+
+                translator.adapter = adapter
+                result, _ = render(source, version='0.x', locale=locale, framework='rust',
+                                   document='packages.md', translator=translator)
+                self.assertEqual(signature(without_annotations(result, source)), signature(source))
+                self.assertEqual([event['action'] for event in translator.attempts], ['repair', 'success'])
+
     def test_warning_repair_identifies_missing_japanese_emphasis(self):
         source = '> [!WARNING]\n> This rule only _implies_ that the attribute is required.\n'
         translator = self.translator()
