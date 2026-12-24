@@ -67,6 +67,29 @@ class StageTests(unittest.TestCase):
                 self.assertEqual(plan['added'], [dates[-1]])
                 self.assertEqual(plan['deleted'], [dates[0]])
                 self.assertEqual(plan['unchanged'], 2)
+                self.assertEqual(plan['missing'], [])
+                self.assertEqual(plan['manual'], [])
+
+    def test_homepage_plan_reports_missing_and_manually_edited_locales(self):
+        with patch('content_sync.runner.collect', return_value=self.snapshot):
+            first = self.run_stage('run')
+            apply_candidates(self.root, first['candidates'], {self.target.id: self.target})
+            korean = self.root / 'src/generated/ko/articles.json'
+            rows = json.loads(korean.read_text())
+            rows[0]['title'] = '개발자'
+            korean.write_text(json.dumps(rows))
+            (self.root / 'src/generated/ja/articles.json').write_text('[]')
+
+            plan = self.run_stage('plan')['units'][0]['plan']
+            self.assertEqual(plan['missing'], ['ja/1'])
+            self.assertEqual(plan['manual'], ['ko/1'])
+            self.assertEqual(plan['unchanged'], 1)
+            self.assertEqual(self.run_stage('run')['units'][0]['plan'], plan)
+
+            korean.write_text('[]')
+            plan = self.run_stage('plan')['units'][0]['plan']
+            self.assertEqual(plan['missing'], ['ko/1', 'ja/1'])
+            self.assertEqual(plan['added'], [])
 
     def test_manual_edit_during_translation_cannot_become_the_new_candidate_base(self):
         path = self.root / 'src/generated/ko/articles.json'

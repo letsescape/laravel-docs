@@ -1,5 +1,5 @@
 from .common import digest, fingerprint
-from .records import selected_records
+from .records import FIELDS, selected_records
 
 
 def changes(snapshot, target, reader, now) -> dict:
@@ -30,16 +30,29 @@ def changes(snapshot, target, reader, now) -> dict:
         result["deleted"] = sorted(previous_names - set(snapshot.files))
         return result
     previous = reader.json(f"content/sources/records/{target.id}.json", [])
-    published = {row["id"] for locale in ("ko", "ja")
-                 for row in reader.json(f"src/generated/{locale}/{target.kind}.json", [])}
-    prior = {row["id"]: row for row in previous if row["id"] in published}
+    state = reader.json(f"content/state/{target.id}.json", {}).get("locales", {})
+    translations = {locale: {row["id"]: row for row in reader.json(f"src/generated/{locale}/{target.kind}.json", [])}
+                    for locale in ("ko", "ja")}
+    published = set().union(*translations.values())
+    known = published.union(*state.values())
+    prior = {row["id"]: row for row in previous if row["id"] in known}
     selected = selected_records(target.kind, snapshot.records, now)
     for row in selected:
-        if row["id"] not in prior:
-            result["added"].append(row["id"])
-        elif fingerprint(row) != fingerprint(prior[row["id"]]):
-            result["changed"].append(row["id"])
+        identifier = row["id"]
+        if identifier not in prior:
+            result["added"].append(identifier)
+            continue
+        if fingerprint(row) != fingerprint(prior[identifier]):
+            result["changed"].append(identifier)
         else:
             result["unchanged"] += 1
+        for locale, rows in translations.items():
+            saved = state.get(locale, {}).get(identifier, {})
+            output = rows.get(identifier, {})
+            if any(not output.get(field) for field in FIELDS[target.kind]):
+                result["missing"].append(f"{locale}/{identifier}")
+            elif any(field in saved and fingerprint(output[field]) != saved[field].get("output")
+                     for field in FIELDS[target.kind]):
+                result["manual"].append(f"{locale}/{identifier}")
     result["deleted"] = sorted(published - {row["id"] for row in selected})
     return result
