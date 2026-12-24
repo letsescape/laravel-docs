@@ -392,6 +392,23 @@ def number_context(fields: dict[str, list[str]]) -> dict:
     return {key: values for key, values in numbers.items() if values}
 
 
+def document_marker_context(fields: dict[str, list[str]]) -> dict:
+    context = {"numbers": number_context(fields)}
+    inline = {}
+    for key, values in fields.items():
+        for index, value in enumerate(values):
+            if value.startswith("`"):
+                label = value
+            elif link := re.match(rf"({LINK_LABEL})(?:\(|\[)", value):
+                label = link[1][1:-1]
+            else:
+                continue
+            inline.setdefault(key, {})[f"⟦P{index}⟧"] = label
+    if inline:
+        context["inline"] = inline
+    return context
+
+
 def unit_context(units: list[Unit], index: int) -> dict:
     return {"context": units[index].context,
             "previous": units[index - 1].text[-500:] if index else "",
@@ -465,7 +482,7 @@ def translate_table(body: str, translator: Translator, payload: dict) -> str:
                 raise SyncError("table_structure", "번역이 표의 Markdown 구조를 변경했습니다.")
             return restored
         values = translator.translate({**payload, "header": lines[0], "fields": pending,
-                                       "numbers": number_context(markers),
+                                       **document_marker_context(markers),
                                        "output": "JSON object with exactly the same row IDs; keep each row on one line"}, validate)
         for key, value in values.items():
             rows[int(key)] = value
@@ -478,7 +495,7 @@ def translate_table(body: str, translator: Translator, payload: dict) -> str:
         if not needs_translation(masked, table_row=True):
             continue
         key = str(index)
-        row_size = len(json.dumps({key: masked, "numbers": number_context({key: protected})}, ensure_ascii=False).encode())
+        row_size = len(json.dumps({key: masked, **document_marker_context({key: protected})}, ensure_ascii=False).encode())
         if pending and size + row_size > 12000:
             flush()
             size = 0
@@ -579,7 +596,7 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
             return restored
         payload = {"locale": locale, "framework": framework, "document": document,
                    "units": [{"id": str(item["index"]), **item["context"]} for item in pending],
-                   "numbers": number_context({str(item["index"]): item["protected"] for item in pending}),
+                   **document_marker_context({str(item["index"]): item["protected"] for item in pending}),
                    "fields": fields, "output": "JSON object with exactly the same field IDs; preserve each field's Markdown structure"}
         translated = translator.translate(payload, validate)
         for item in pending:
@@ -623,7 +640,7 @@ def render(source: str, *, version: str, locale: str, framework: str, document: 
                 output = leading + annotate(body) + translated + trailing
             else:
                 size = len(json.dumps({"text": masked, **context,
-                                       "numbers": number_context({str(index): protected})}, ensure_ascii=False).encode())
+                                       **document_marker_context({str(index): protected})}, ensure_ascii=False).encode())
                 if pending and (len(pending) >= 8 or size + sum(item["size"] for item in pending) > 12000):
                     flush()
                 pending.append({"index": index, "masked": masked, "protected": protected, "body": body,

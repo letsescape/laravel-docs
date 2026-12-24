@@ -343,6 +343,25 @@ class PipelineTests(unittest.TestCase):
                            document='tips.md', translator=translator)
         self.assertEqual(without_annotations(result, source), '2027년 Laravel 13 팁 5가지.\n')
 
+    def test_document_inline_context_preserves_code_and_link_markers(self):
+        source = ('Set `OPENAI_API_KEY` and [check it](#check) after 5 minutes.\n\n'
+                  '| Event | When |\n| --- | --- |\n| `Logout` | Call `logout()`. |\n')
+        translator = self.translator()
+        def adapter(config, prompt, timeout):
+            payload = json.loads(next(line for line in reversed(prompt.splitlines()) if line.startswith('{')))
+            if 'header' in payload:
+                self.assertEqual(payload['inline'], {'2': {'⟦P0⟧': '`Logout`', '⟦P1⟧': '`logout()`'}})
+                return Reply(json.dumps({'0': '| 이벤트 | 시점 |', '2': '| ⟦P0⟧ | ⟦P1⟧을 호출합니다. |'}))
+            self.assertEqual(payload['inline'], {'0': {'⟦P0⟧': '`OPENAI_API_KEY`', '⟦P1⟧': 'check it'}})
+            self.assertEqual(payload['numbers'], {'0': {'⟦P2⟧': '5'}})
+            return Reply(json.dumps({'0': '⟦P0⟧를 설정하고 ⟦P2⟧분 후에 확인합니다(⟦P1⟧).'}))
+        translator.adapter = adapter
+        result, _ = render(source, version='0.x', locale='ko', framework='rust',
+                           document='ai.md', translator=translator)
+        self.assertEqual(without_annotations(result, source),
+                         '`OPENAI_API_KEY`를 설정하고 5분 후에 확인합니다([check it](#check)).\n\n'
+                         '| 이벤트 | 시점 |\n| --- | --- |\n| `Logout` | `logout()`을 호출합니다. |\n')
+
     def test_home_numeric_markers_include_their_values(self):
         target = Target('home.articles', 'articles')
         snapshot = Snapshot(target.id, None, 'one', {}, [{'id': 'one', 'title': '5 tips for Laravel 13 in 2027',
