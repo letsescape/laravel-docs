@@ -1,23 +1,19 @@
-name: Validate and Release Site
+name: '[Shared] Build and Deploy'
 
 on:
   workflow_call:
     inputs:
-      source_sha:
-        type: string
-        required: true
       candidates_artifact:
         type: string
-        default: ''
 
 jobs:
   build:
+    name: Build and Validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
     concurrency:
       group: ${{ inputs.candidates_artifact != '' && 'content-sync-writer' || format('site-build-{0}', github.run_id) }}
       queue: max
-      cancel-in-progress: false
     outputs:
       sha: ${{ steps.source.outputs.sha }}
       changed: ${{ steps.source.outputs.changed }}
@@ -35,7 +31,7 @@ jobs:
           fi
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.candidates_artifact != '' && 'main' || inputs.source_sha }}
+          ref: ${{ inputs.candidates_artifact != '' && 'main' || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
@@ -138,13 +134,13 @@ jobs:
           echo "Validated commit: $SOURCE_SHA; Pages artifact: $ARTIFACT_ID" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
+    name: Deploy
     needs: build
     if: github.event_name != 'pull_request' && needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     concurrency:
       group: github-pages-production
       queue: max
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

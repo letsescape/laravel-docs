@@ -7,35 +7,22 @@
 
 | 워크플로 | 대상 | 예약 시각 (KST) |
 | --- | --- | --- |
-| [Sync Documents](../.github/workflows/sync-documents.yml) | PHP·Rust·Go 문서 | 매월 홀수일 04:00 |
-| [Sync Homepage](../.github/workflows/sync-homepage.yml) | 홈 기사·행사 | 매월 홀수일 03:00 |
+| [`[Sync] Documents`](../.github/workflows/sync-documents.yml) | PHP·Rust·Go 문서 | 매월 홀수일 04:00 |
+| [`[Sync] Homepage`](../.github/workflows/sync-homepage.yml) | 홈 기사·행사 | 매월 홀수일 03:00 |
 
-예약 실행은 `mode=run`, `allow_api=true`, `publish=true`로 원문을 동기화하고 변경분을 번역합니다.
-반영할 후보가 있으면 사이트 검증을 통과한 후 `main`에 반영하고 배포합니다.
 월말에는 실행 간격이 정확히 48시간이 아닐 수 있습니다.
 
-수동 실행에서는 대상과 처리 방식을 선택합니다.
-기본 모드는 `plan`입니다.
-문서 버전을 지정할 때는 해당 버전을 지원하는 대상도 선택합니다.
-예를 들어 PHP 13.x는 `target=docs.php`와 `version=13.x`를 함께 지정합니다.
+수동 실행과 예약 실행은 모두 `main`에서 해당 워크플로의 전체 대상을 동기화합니다.
+수동 실행에서는 OpenAI 모델 ID만 지정할 수 있습니다.
+비워 두면 저장소 변수 `OPENAI_MODEL`을 사용합니다.
 
-| 모드 | 동작 |
-| --- | --- |
-| `plan` | 원문 변경을 확인합니다. 번역용 스냅샷은 저장하지 않습니다. |
-| `sync` | 원문 스냅샷을 저장합니다. 번역하거나 공개 콘텐츠를 변경하지 않습니다. |
-| `translate` | 저장된 스냅샷으로 번역·검증·후보 생성을 수행합니다. |
-| `migrate` | 문서 대상에서 기존 원문·번역을 이관할 후보를 생성합니다. |
-| `run` | 재개할 수 있는 스냅샷을 사용하거나 최신 원문을 수집한 뒤 번역합니다. |
+같은 그룹의 최근 유효한 체크포인트를 자동으로 복원해 미완료 작업을 이어갑니다.
+변경분은 실제 번역 API로 번역합니다.
+반영할 후보가 있으면 사이트 검증을 통과한 후 `main`에 반영하고 배포합니다.
+체크포인트와 배포 파일은 7일간 보관합니다.
 
-API 번역에는 `allow_api=true`가 필요합니다.
-후보를 반영하려면 `main` 브랜치에서 `translate`, `migrate` 또는 `run`을 선택하고 `publish=true`를 지정합니다.
-수동 실행에서 두 옵션의 기본값은 모두 `false`입니다.
-`publish=true`이면 사이트 검증을 통과한 후보를 반영하고 배포합니다.
-
-`sync`와 `translate`를 나눠 실행할 때는 같은 대상·버전을 선택합니다.
-같은 브랜치·그룹의 최근 유효한 checkpoint를 자동 복원합니다.
-특정 실행의 원문을 번역하려면 `checkpoint_run_id`와 `checkpoint_name`을 함께 지정합니다.
-checkpoint와 배포 artifact는 7일 보관합니다.
+두 워크플로는 [동기화·번역](../.github/workflows/shared-sync-translate.yml)과 [빌드·검증·배포](../.github/workflows/shared-build-deploy.yml) 작업을 공유합니다.
+번역 없이 현재 `main`을 다시 배포하려면 [`[Site] Deploy`](../.github/workflows/site-deploy.yml)를 실행합니다.
 
 ## AI 설정
 
@@ -48,7 +35,6 @@ Actions에서는 API 키를 저장소 Secrets에, 모델을 Variables에 등록�
 | OpenRouter | `OPENROUTER_API_KEY` | `OPENROUTER_MODEL` |
 
 키가 없는 API는 건너뜁니다. 키가 있는 API의 모델은 반드시 지정합니다.
-수동 실행의 `model`은 OpenAI 모델만 덮어씁니다.
 OpenRouter 모델은 `제공사/모델ID` 형식이며 추론 강도는 `low`로 실행합니다.
 
 연결·timeout·429·5xx·인증·잔액·모델 오류는 같은 API로 1회 재시도한 뒤 다음 API로 전환합니다.
@@ -75,7 +61,15 @@ API가 입력·출력 토큰 수를 모두 반환하면 번역 검증 결과와 
 사용량을 확인할 수 없는 호출은 예약량을 그대로 집계합니다.
 보고서의 `reserved_tokens`는 누적 예약량이며 `budget_tokens`는 정산 후 누적 토큰 수입니다.
 
-## 수동 운영 명령
+## 로컬 실행 명령
+
+| 모드 | 동작 |
+| --- | --- |
+| `plan` | 원문 변경을 확인합니다. 번역용 스냅샷은 저장하지 않습니다. |
+| `sync` | 원문 스냅샷을 저장합니다. 번역하거나 공개 콘텐츠를 변경하지 않습니다. |
+| `translate` | 저장된 스냅샷으로 번역·검증·후보 생성을 수행합니다. |
+| `migrate` | 문서 대상에서 기존 원문·번역을 이관할 후보를 생성합니다. |
+| `run` | 재개할 수 있는 스냅샷을 사용하거나 최신 원문을 수집한 뒤 번역합니다. |
 
 명령은 저장소 루트에서 실행합니다.
 로컬 설정은 루트의 `.env`에서 읽으며, 변수 이름은 [환경변수 예제](../.env.example)를 참조합니다.

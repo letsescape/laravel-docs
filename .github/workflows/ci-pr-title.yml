@@ -1,4 +1,4 @@
-name: PR Title Check
+name: '[CI] PR Title Check'
 
 on:
   pull_request:
@@ -39,9 +39,6 @@ jobs:
           # Validate the format without restricting type or scope to a fixed list.
           types: |
             [a-z]+
-
-          # Scope is optional (allows both `type: title` and `type(scope): title`)
-          requireScope: false
 
           # Match the same `type(scope): text` structure as the local validator.
           headerPattern: '^([a-z]+)(?:\(([a-z0-9_-]+)\))?:\s+(\S.*)$'

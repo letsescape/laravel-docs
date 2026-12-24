@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: '[Site] Deploy'
 
 on:
   pull_request:
@@ -17,17 +17,15 @@ concurrency:
 
 jobs:
   validate:
+    name: Pull Request
     if: github.event_name == 'pull_request'
-    uses: ./.github/workflows/site-release.yml
-    with:
-      source_sha: ${{ github.sha }}
+    uses: ./.github/workflows/shared-build-deploy.yml
   release:
+    name: Site
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
       actions: read
       pages: write
       id-token: write
-    uses: ./.github/workflows/site-release.yml
-    with:
-      source_sha: ${{ github.sha }}
+    uses: ./.github/workflows/shared-build-deploy.yml

@@ -1,4 +1,4 @@
-name: Branch Name Check
+name: '[CI] Branch Name Check'
 
 on:
   pull_request:

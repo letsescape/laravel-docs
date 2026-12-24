@@ -138,7 +138,7 @@ class ApplyTests(unittest.TestCase):
         (self.checkout / 'candidate.txt').write_text('validated')
         self.commit()
         candidate_sha = self.git('rev-parse', 'HEAD')
-        script = workflow_script('site-release.yml', 'Push validated content')
+        script = workflow_script('shared-build-deploy.yml', 'Push validated content')
         env = {**self.env, 'PUSH_TOKEN': 'fixture', 'EXPECTED_SHA': candidate_sha,
                'GITHUB_SERVER_URL': str(self.base), 'GITHUB_REPOSITORY': 'remote'}
         lost_response = '''git() {
@@ -172,67 +172,56 @@ class WorkflowTests(unittest.TestCase):
                                   env={**os.environ, **(env or {})}, capture_output=True, text=True)
 
     def test_prepare_preserves_exit_status_and_literal_arguments(self):
-        env = {'MODE': 'run', 'GROUP': 'docs', 'TARGET': 'docs.go', 'VERSION': 'main',
-               'CONTENT_SYNC_ENV': 'production', 'MODEL': 'model with spaces', 'ALLOW_API': 'true'}
-        result = self.shell('sync-content.yml', 'Sync or translate content', env,
+        env = {'GROUP': 'docs', 'MODEL': 'model with spaces'}
+        result = self.shell('shared-sync-translate.yml', 'Sync and translate content', env,
                             'uv() { printf "%s\\n" "$@"; return 1; }\n')
         self.assertEqual(result.returncode, 1)
         arguments = result.stdout.splitlines()
-        self.assertIn('model with spaces', arguments)
+        start = arguments.index('content-sync/main.py') + 1
+        self.assertEqual(arguments[start:start + 3], ['run', '--group', 'docs'])
         self.assertIn('--allow-api', arguments)
         self.assertTrue({'--max-calls', '--max-unit-calls', '--max-tokens'}.isdisjoint(arguments))
-        self.assertEqual(arguments[-3:], ['--model', 'model with spaces', '--allow-api'])
+        self.assertEqual(arguments[-2:], ['--model', 'model with spaces'])
 
     def test_prepare_preserves_environment_models_without_a_model_argument(self):
-        env = {'MODE': 'translate', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '',
-               'CONTENT_SYNC_ENV': 'production', 'MODEL': '', 'ALLOW_API': 'true',
+        env = {'GROUP': 'home', 'CONTENT_SYNC_ENV': 'production', 'MODEL': '',
                'OPENAI_MODEL': 'primary env', 'ANTHROPIC_MODEL': 'fallback env', 'OPENROUTER_MODEL': 'vendor/last'}
-        result = self.shell('sync-content.yml', 'Sync or translate content', env,
+        result = self.shell('shared-sync-translate.yml', 'Sync and translate content', env,
                             'uv() { printf "%s\\n" "$CONTENT_SYNC_ENV" "$OPENAI_MODEL" "$ANTHROPIC_MODEL" "$OPENROUTER_MODEL" "$@"; }\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = result.stdout.splitlines()
         self.assertEqual(arguments[:4], ['production', 'primary env', 'fallback env', 'vendor/last'])
+        self.assertEqual(arguments[arguments.index('--group') + 1], 'home')
+        self.assertIn('--allow-api', arguments)
         self.assertNotIn('--model', arguments)
 
-    def test_publish_rejects_modes_without_candidates_before_work_starts(self):
-        env = {'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': '',
-               'GITHUB_REF': 'refs/heads/main'}
-        for mode in ('plan', 'sync', 'translate', 'run', 'migrate'):
-            for publish in ('true', 'false'):
-                with self.subTest(mode=mode, publish=publish):
-                    result = self.shell('sync-content.yml', 'Validate group and checkpoint selection',
-                                        {**env, 'MODE': mode, 'PUBLISH': publish})
-                    rejected = publish == 'true' and mode in {'plan', 'sync'}
-                    self.assertEqual(result.returncode != 0, rejected, result.stderr)
-                    if rejected:
-                        self.assertIn('publish', result.stderr)
+    def test_only_main_and_known_groups_can_start_translation(self):
+        for ref in ('refs/heads/main', 'refs/heads/feature', 'refs/tags/main'):
+            for group in ('docs', 'home', 'metrics'):
+                with self.subTest(ref=ref, group=group):
+                    result = self.shell('shared-sync-translate.yml', 'Validate branch and group',
+                                        {'GITHUB_REF': ref, 'GROUP': group})
+                    self.assertEqual(result.returncode == 0, ref == 'refs/heads/main' and group in {'docs', 'home'})
 
-    def test_publish_rejects_non_main_refs_before_translation(self):
-        env = {'MODE': 'run', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
-        for ref in ('refs/heads/feature', 'refs/tags/main'):
-            for publish in ('true', 'false'):
-                with self.subTest(ref=ref, publish=publish):
-                    result = self.shell('sync-content.yml', 'Validate group and checkpoint selection',
-                                        {**env, 'GITHUB_REF': ref, 'PUBLISH': publish})
-                    self.assertEqual(result.returncode != 0, publish == 'true', result.stderr)
-
-    def test_plan_summary_reports_change_counts_and_notice(self):
+    def test_run_summary_reports_change_counts_and_notice(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'content-sync').symlink_to(ROOT / 'content-sync', target_is_directory=True)
             report = root / '.cache/content-sync/docs/report.json'
             report.parent.mkdir(parents=True)
-            report.write_text(json.dumps({'mode': 'plan', 'candidates': [], 'units': [
-                {'target': 'docs.rust', 'version': '0.x', 'status': 'planned', 'calls': 0,
+            report.write_text(json.dumps({'schema': 1, 'mode': 'run', 'exit_code': 0,
+                'candidates': [{'target': 'docs.rust', 'version': '0.x'}], 'units': [
+                {'target': 'docs.rust', 'version': '0.x', 'status': 'ready', 'calls': 0,
                  'plan': {'added': ['new.md'], 'changed': ['a.md', 'b.md'], 'deleted': [],
                           'missing': [], 'manual': ['ko/a.md']}}]}))
             summary = root / 'summary'
-            script = workflow_script('sync-content.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
+            script = workflow_script('shared-sync-translate.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
             result = subprocess.run(['bash', '-e', '-c', script], cwd=root, capture_output=True, text=True,
                 env={**os.environ, 'GROUP': 'docs', 'GITHUB_OUTPUT': str(root / 'output'),
                      'GITHUB_STEP_SUMMARY': str(summary), 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1'})
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('| docs.rust/0.x | planned | 1 | 2 | 0 | 0 | 1 | 0 |', summary.read_text())
+            self.assertIn('| docs.rust/0.x | ready | 1 | 2 | 0 | 0 | 1 | 0 |', summary.read_text())
+            self.assertIn('candidates=1', (root / 'output').read_text().splitlines())
             self.assertIn('::notice', result.stdout)
 
     def test_invalid_report_and_missing_report_leave_failure_summary(self):
@@ -245,7 +234,7 @@ class WorkflowTests(unittest.TestCase):
                 {'target': 'docs.rust', 'version': '0.x', 'status': 'failed', 'calls': 0,
                  'code': 'internal_error', 'message': 'missing | field\nnext', 'revision': 'abc', 'resume': True}]}))
             summary = root / 'summary'
-            script = workflow_script('sync-content.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
+            script = workflow_script('shared-sync-translate.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
             env = {**os.environ, 'GROUP': 'docs', 'GITHUB_OUTPUT': str(root / 'output'),
                    'GITHUB_STEP_SUMMARY': str(summary), 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1'}
             result = subprocess.run(['bash', '-e', '-c', script], cwd=root, capture_output=True, text=True, env=env)
@@ -282,7 +271,7 @@ class WorkflowTests(unittest.TestCase):
                  'code': 'http_503', 'message': 'All APIs failed'}], 'attempts': translator.attempts}
             report_path.write_text(json.dumps(report))
             summary = root / 'summary'
-            script = workflow_script('sync-content.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
+            script = workflow_script('shared-sync-translate.yml', 'Read candidate report').replace('python - ', f'{sys.executable} - ')
             result = subprocess.run(['bash', '-e', '-c', script], cwd=root, capture_output=True, text=True,
                 env={**os.environ, 'GROUP': 'docs', 'GITHUB_OUTPUT': str(root / 'output'),
                      'GITHUB_STEP_SUMMARY': str(summary), 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1'})
@@ -294,14 +283,14 @@ class WorkflowTests(unittest.TestCase):
             self.assertIn('unavailable &#124; &lt;details&gt;', text)
             self.assertIn('| 6 · 2 | openrouter · vendor/last | 503 |', text)
             self.assertTrue(report_path.is_file())
-            result = self.shell('sync-content.yml', 'Preserve incomplete status',
+            result = self.shell('shared-sync-translate.yml', 'Preserve incomplete status',
                                 {'PREPARE_RESULT': 'success', 'SYNC_OUTCOME': 'failure', 'RELEASE_RESULT': 'skipped'})
             self.assertNotEqual(result.returncode, 0)
 
     def test_site_browser_coverage_for_pull_requests_and_releases(self):
         for event in ('pull_request', 'push', 'schedule', 'workflow_dispatch'):
             with self.subTest(event=event):
-                result = self.shell('site-release.yml', 'Validate site',
+                result = self.shell('shared-build-deploy.yml', 'Validate site',
                                     {'RUNNER_TEMP': '.', 'GITHUB_EVENT_NAME': event}, '''
 npm() { if [ "$2" = test:e2e ]; then printf '%s\\n' "$@"; fi; }
 make() { :; }
@@ -327,7 +316,7 @@ git() { :; }
 
     def test_site_server_failure_stops_before_browser_tests_and_prints_log(self):
         with tempfile.TemporaryDirectory() as temporary:
-            result = self.shell('site-release.yml', 'Validate site', {'RUNNER_TEMP': temporary}, '''
+            result = self.shell('shared-build-deploy.yml', 'Validate site', {'RUNNER_TEMP': temporary}, '''
 npm() {
   if [ "$2" = serve ]; then echo 'server failed'; return 1; fi
   if [ "$2" = test:e2e ]; then echo 'browser tests ran'; fi
@@ -342,14 +331,6 @@ git() { :; }
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('browser tests ran', result.stdout)
         self.assertIn('Site preview did not start', result.stderr)
-
-    def test_group_and_checkpoint_rejections(self):
-        base = {'MODE': 'sync', 'GROUP': 'docs', 'TARGET': '', 'VERSION': '', 'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
-        for values in ({'MODE': 'unknown'}, {'GROUP': 'metrics'}, {'TARGET': 'home.articles'}, {'CHECKPOINT_RUN': '123'},
-                       {'GROUP': 'home', 'VERSION': 'main'}):
-            result = self.shell('sync-content.yml', 'Validate group and checkpoint selection', {**base, **values})
-            self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(self.shell('sync-content.yml', 'Validate group and checkpoint selection', base).returncode, 0)
 
     def test_checkpoint_selection_restores_latest_same_branch_and_group(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -372,29 +353,34 @@ git() { :; }
             output = root / 'output'
             env = {'PATH': f'{root}{os.pathsep}{os.environ["PATH"]}', 'ARTIFACT_FIXTURE': str(fixture),
                    'GROUP': 'docs', 'GITHUB_REF_NAME': 'main', 'GITHUB_REPOSITORY': 'fixture/repository',
-                   'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(root / 'summary'),
-                   'CHECKPOINT_RUN': '', 'CHECKPOINT_NAME': ''}
-            result = self.shell('sync-content.yml', 'Select checkpoint', env)
+                   'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(root / 'summary')}
+            result = self.shell('shared-sync-translate.yml', 'Select checkpoint', env)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(output.read_text().splitlines(), ['run_id=2', 'name=content-sync-docs-checkpoint-2-1'])
-            executable.write_text('#!/bin/sh\nexit 99\n')
+            fixture.write_text(json.dumps([{'artifacts': []}]))
             output.write_text('')
-            result = self.shell('sync-content.yml', 'Select checkpoint',
-                                {**env, 'CHECKPOINT_RUN': '10', 'CHECKPOINT_NAME': 'explicit-checkpoint'})
+            result = self.shell('shared-sync-translate.yml', 'Select checkpoint', env)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(output.read_text().splitlines(), ['run_id=10', 'name=explicit-checkpoint'])
+            self.assertEqual(output.read_text().splitlines(), ['run_id=', 'name='])
 
     def test_release_branch_and_partial_failure_status(self):
         for ref_type, ref_name, status in [('branch', 'main', 0), ('branch', 'feature', 1), ('tag', 'main', 1)]:
-            result = self.shell('site-release.yml', 'Validate deployment branch',
+            result = self.shell('shared-build-deploy.yml', 'Validate deployment branch',
                                 {'REF_TYPE': ref_type, 'REF_NAME': ref_name})
             self.assertEqual(result.returncode, status)
-        for prepare, sync, release, success in [('success', 'failure', 'success', False),
-                ('failure', '', 'skipped', False), ('success', 'success', 'failure', False),
-                ('success', 'success', 'skipped', True), ('success', 'success', 'success', True)]:
-            result = self.shell('sync-content.yml', 'Preserve incomplete status',
+        for prepare, sync, release, errors in [
+                ('success', 'failure', 'success', ['동기화·번역']),
+                ('failure', '', 'skipped', ['동기화·번역']),
+                ('success', 'success', 'failure', ['사이트 검증·배포']),
+                ('success', 'failure', 'failure', ['동기화·번역', '사이트 검증·배포']),
+                ('success', 'success', 'skipped', []),
+                ('success', 'success', 'success', [])]:
+            result = self.shell('shared-sync-translate.yml', 'Preserve incomplete status',
                                 {'PREPARE_RESULT': prepare, 'SYNC_OUTCOME': sync, 'RELEASE_RESULT': release})
-            self.assertEqual(result.returncode == 0, success)
+            self.assertEqual(result.returncode == 0, not errors)
+            self.assertEqual(result.stdout.count('::error::'), len(errors))
+            for error in errors:
+                self.assertIn(error, result.stdout)
 
     def test_deploy_gate_skips_old_artifact_even_when_newer_build_failed(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -403,7 +389,7 @@ git() { :; }
                 output = root / current
                 env = {'CURRENT_SHA': current, 'EXPECTED_SHA': 'same', 'GITHUB_REPOSITORY': 'fixture',
                        'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(root / 'summary')}
-                result = self.shell('site-release.yml', 'Skip superseded deployment', env,
+                result = self.shell('shared-build-deploy.yml', 'Skip superseded deployment', env,
                                     'gh() { printf "%s" "$CURRENT_SHA"; }\n')
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(output.read_text().strip(), expected)
